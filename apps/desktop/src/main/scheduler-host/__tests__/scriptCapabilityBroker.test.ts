@@ -1,0 +1,1390 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+
+import type { Schedule } from '@cindy/maker-scheduler';
+import { AUTO_REVIEW_DELEGATED_CONTINUATION } from '@cindy/maker-core';
+import { GhostCardService } from '../../cindy-brain/cardService.js';
+import { GhostFsSlot } from '../../cindy-brain/fsSlot.js';
+import { GhostPipeDispatcher } from '../../cindy-brain/pipeDispatcher.js';
+import type { GhostPipeToolCall, InstalledGhost } from '../../../shared/ghost.js';
+import { installedGhostStoragePart, resolveInstalledGhost } from '../../../shared/pluginIdentity.js';
+import { SchedulerScriptCapabilityBroker } from '../script-capability-broker.desktop';
+import { SchedulerScriptCapabilityBroker as SharedBroker } from '../script-capability-broker';
+import { ScriptScheduleRunner } from '../script-runner';
+
+const spawnMock = vi.hoisted(() => vi.fn());
+vi.mock('node:child_process', async importOriginal => ({
+  ...await importOriginal<typeof import('node:child_process')>(),
+  spawn: (...args: unknown[]) => spawnMock(...args),
+}));
+const sendToSessionMock = vi.hoisted(() => vi.fn());
+const restoreArchivedSessionForSend = vi.hoisted(() => vi.fn());
+const getSessionRowSnapshotStrict = vi.hoisted(() => vi.fn());
+vi.mock('../../localDb/ipc/sessions', () => ({ restoreArchivedSessionForSend, getSessionRowSnapshotStrict }));
+const providerReads = vi.hoisted(() => ({
+  current: true, models: vi.fn(), usage: vi.fn(), shares: vi.fn(), group: vi.fn(), remote: vi.fn(), remoteInvoke: vi.fn(),
+}));
+vi.mock('../../app-settings/models.js', () => ({ manageAppModels: providerReads.models }));
+vi.mock('../../subscription-accounts/runtime.js', () => ({ readSubscriptionUsage: providerReads.usage }));
+vi.mock('../../provider-group/managementScope.js', () => ({ captureProviderManagementScope: () => {
+  const guard = () => { if (!providerReads.current) throw new Error('OWNER_SCOPE_CHANGED'); };
+  guard();
+  return guard;
+} }));
+vi.mock('../../device-link/providerShareRuntime.js', () => ({ executeProviderShareManagementCommand: providerReads.shares }));
+vi.mock('../../provider-group/ipc.js', () => ({ createProviderGroupCommandDeps: () => ({}), executeProviderGroupCommand: providerReads.group }));
+vi.mock('../../provider-group/managementClient.js', () => ({ invokeProviderManagement: providerReads.remote }));
+vi.mock('../../device-link/index.js', () => ({ remoteInvoke: providerReads.remoteInvoke }));
+vi.mock('../../authManager.js', () => ({ getDeviceId: () => 'this-computer' }));
+// ghost pipe 统一入口:缺省回显请求(jira/feishu 用例断言请求形状),
+// 单个用例可 mockResolvedValueOnce 覆盖返回(断言 data 解包 / 错误映射)。
+const callGhostToolMock = vi.hoisted(() =>
+  vi.fn(
+    async (
+      request: unknown,
+    ): Promise<{ ok: boolean; result?: unknown; errorCode?: string; message?: string }> => ({
+      ok: true,
+      result: request,
+    }),
+  ),
+);
+// cardService 账本:缺省 void spy(生命周期断言用);端到端用例转发到真实实例。
+const registerCallMock = vi.hoisted(() => vi.fn());
+const finalizeCallMock = vi.hoisted(() => vi.fn());
+const findAvailableGhostMock = vi.hoisted(() => vi.fn());
+const findTrustedXdGhostMock = vi.hoisted(() => vi.fn());
+
+vi.mock('../../cindy-brain/index.js', () => ({
+  findAvailableGhostForAuthorization: findAvailableGhostMock,
+  findTrustedXdGhostForScript: findTrustedXdGhostMock,
+  getGhostPipeDispatcher: () => ({ callGhostTool: callGhostToolMock }),
+  getGhostCardService: () => ({ registerCall: registerCallMock, finalizeCall: finalizeCallMock }),
+}));
+
+vi.mock('../../maker-ipc/register.js', () => ({
+  tryGetOrcaCollabService: () => ({ sendToSession: sendToSessionMock }),
+}));
+
+function schedule(overrides: Partial<Schedule> = {}): Schedule {
+  return {
+    id: 'script-schedule',
+    name: 'script schedule',
+    prompt: '',
+    executionMode: 'script',
+    scriptConfig: {
+      command: 'python auto.py',
+      capabilities: ['jira.read', 'sessions.dispatch'],
+    },
+    kind: 'cron',
+    cronExpr: '0 9 * * *',
+    timezone: 'Asia/Shanghai',
+    recurring: true,
+    manual: false,
+    agentKind: 'codex',
+    model: 'gpt-5.5',
+    providerId: 'provider-1',
+    effort: 'high',
+    fastMode: true,
+    workspaceKind: 'project',
+    workingDir: 'C:\\project',
+    useWorktree: false,
+    persistentSession: false,
+    silentWhenIdle: false,
+    notify: { desktop: true, feishu: false },
+    status: 'active',
+    createdAt: 1,
+    updatedAt: 1,
+    ...overrides,
+  };
+}
+
+describe('SchedulerScriptCapabilityBroker', () => {
+  beforeEach(() => {
+    spawnMock.mockReset();
+    sendToSessionMock.mockReset();
+    restoreArchivedSessionForSend.mockReset();
+    getSessionRowSnapshotStrict.mockReset().mockResolvedValue({ status: 'active', source: 'user' });
+    callGhostToolMock.mockReset();
+    callGhostToolMock.mockImplementation(async (request: unknown) => ({ ok: true, result: request }));
+    registerCallMock.mockReset();
+    finalizeCallMock.mockReset();
+    providerReads.current = true;
+    for (const mock of [providerReads.models, providerReads.usage, providerReads.shares, providerReads.group, providerReads.remote]) mock.mockReset();
+    mockAvailableGhosts(['xd-atlassian', 'xd-feishu'].map((id) => ({
+      ...makeInstalledGhost(id), namespaceState: 'pending',
+    })), ['xd-atlassian', 'xd-feishu']);
+  });
+
+  // Unit: the production broker enforces settings/usage read scopes without an
+  // Agent caller. Previous raw account cases did not cover usage-only grants,
+  // identity projection or the quota view. Minimal inputs exercise real routing,
+  // denied writes, old-host errors and rejection after an owner change.
+  it.each([
+    ['usage.get_subscription_usage', 'usage.read', { providerId: 'anthropic' },
+      { scope: 'local', accounts: [{ accountId: 'default', plan: { type: 'pro', tier: null }, windows: [], usageStatus: 'unavailable' }] },
+      'usage', 'anthropic'],
+    ['usage.get_provider_usage_history', 'usage.read', { providerId: 'anthropic' },
+      { coverageStart: '2026-11-15', todayKey: '2026-11-16', models: [] }, 'shares', { action: 'usage-history', providerId: 'anthropic' }],
+    ['usage.get_provider_group', 'usage.read', { providerId: 'anthropic' },
+      { members: [], quota: null }, 'group', { action: 'get', providerId: 'anthropic' }],
+    ['settings.get_provider_share_model_access', 'settings.read', { providerId: 'anthropic', memberId: 'member' },
+      { models: null, providerModels: null, availableModels: [] }, 'shares', { action: 'get-model-access', providerId: 'anthropic', memberId: 'member' }],
+  ] as const)('delegates %s to the existing host read', async (method, capability, params, raw, handler, command) => {
+    providerReads[handler].mockResolvedValue(raw);
+    const result = await new SchedulerScriptCapabilityBroker().call(
+      { method, params }, new Set([capability]), { schedule: schedule() },
+    );
+    expect(result).toMatchObject(raw);
+    expect(providerReads[handler]).toHaveBeenCalledWith(...(handler === 'group'
+      ? [expect.any(Object), command] : handler === 'usage' ? [command] : [command, expect.any(Function)]));
+    expect(callGhostToolMock).not.toHaveBeenCalled();
+    expect(sendToSessionMock).not.toHaveBeenCalled();
+  });
+
+  it('uses the original lightweight member read and explicit remote route', async () => {
+    const raw = { ready: true, includeUsage: false, shares: [{ shareId: 'share', providerId: 'anthropic',
+      members: [{ memberId: 'member', displayName: 'Member', status: 'active', privateNote: 'excluded' }] }] };
+    providerReads.shares.mockResolvedValue(raw);
+    const broker = new SchedulerScriptCapabilityBroker();
+    expect(await broker.call({ method: 'settings.list_provider_share_members', params: { device: 'this-computer' } },
+      new Set(['settings.read']), { schedule: schedule() })).toEqual({ scope: 'local', deviceId: 'local',
+      members: [{ shareId: 'share', providerId: 'anthropic', memberId: 'member', name: 'Member', status: 'active' }] });
+    expect(providerReads.shares).toHaveBeenCalledWith({ action: 'owned', range: 'all', includeUsage: false }, expect.any(Function));
+    providerReads.remote.mockRejectedValue(new Error('UNSUPPORTED_CAPABILITY'));
+    await expect(broker.call({ method: 'usage.get_provider_usage_history', params: { providerId: 'anthropic', device: 'older-computer' } },
+      new Set(['usage.read']), { schedule: schedule() })).rejects.toMatchObject({ code: 'UNSUPPORTED_CAPABILITY' });
+    expect(providerReads.shares).toHaveBeenCalledTimes(1);
+    expect(providerReads.remote).toHaveBeenCalledWith(expect.any(Function), 'older-computer',
+      { action: 'manage-share', command: { action: 'usage-history', providerId: 'anthropic' } });
+  });
+
+  it('keeps subscription identities out of group current names and configuration snapshots', async () => {
+    const raw = { members: [{ providerName: 'Claude · login@example.invalid' }],
+      config: { members: [{ providerName: 'OpenAI · saved-login' }] } };
+    providerReads.group.mockResolvedValue(raw);
+    expect(await new SchedulerScriptCapabilityBroker().call(
+      { method: 'usage.get_provider_group', params: { providerId: 'anthropic' } },
+      new Set(['usage.read']), { schedule: schedule() },
+    )).toEqual({ members: [{ providerName: 'Claude' }], config: { members: [{ providerName: 'OpenAI' }] } });
+    expect(raw.members[0].providerName).toBe('Claude · login@example.invalid');
+    expect(raw.config.members[0].providerName).toBe('OpenAI · saved-login');
+  });
+
+  // Unit regression: the real broker must interpret inputs exactly like the
+  // existing tools. Happy-path routing did not catch untrimmed ids, ignored
+  // fields or invalid quota ids. These inputs previously reached host reads.
+  it('normalizes provider and member ids with the existing tool schemas', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    providerReads.shares.mockImplementation(async command => command.action === 'owned'
+      ? { ready: true, includeUsage: false, shares: [{ shareId: 'share', providerId: 'anthropic', members: [{ memberId: 'member', status: 'active' }] }] }
+      : command.action === 'get-model-access' ? { models: [`${command.providerId}:${command.memberId}`] }
+        : { providerId: command.providerId });
+    providerReads.group.mockImplementation(async (_deps, command) => ({ members: [], providerId: command.providerId }));
+    for (const method of ['usage.get_provider_usage_history', 'usage.get_provider_group']) {
+      expect(await broker.call({ method, params: { providerId: ' anthropic ' } },
+        new Set(['usage.read']), { schedule: schedule() })).toMatchObject({ providerId: 'anthropic' });
+    }
+    expect(await broker.call({ method: 'settings.get_provider_share_model_access',
+      params: { providerId: ' anthropic ', memberId: ' member ' } },
+    new Set(['settings.read']), { schedule: schedule() })).toMatchObject({ models: ['anthropic:member'] });
+    expect(await broker.call({ method: 'settings.list_provider_share_members', params: { providerId: ' anthropic ' } },
+      new Set(['settings.read']), { schedule: schedule() })).toMatchObject({ members: [{ providerId: 'anthropic' }] });
+  });
+
+  it.each([
+    ['usage.get_subscription_usage', { providerId: 'Anthropic' }],
+    ['usage.get_subscription_usage', { device: 'invalid/device' }],
+    ['usage.get_provider_usage_history', { providerId: 'anthropic', extra: true }],
+    ['usage.get_provider_group', { providerId: 'anthropic', device: 'invalid/device' }],
+    ['settings.list_provider_share_members', { providerId: 'a'.repeat(129) }],
+    ['settings.get_provider_share_model_access', { providerId: 'anthropic', memberId: 'member', extra: true }],
+  ] as const)('rejects original-schema violations for %s before reading', async (method, params) => {
+    await expect(new SchedulerScriptCapabilityBroker().call({ method, params },
+      new Set(['settings.read', 'usage.read']), { schedule: schedule() })).rejects.toMatchObject({ code: 'INVALID_ARGS' });
+    for (const read of [providerReads.usage, providerReads.shares, providerReads.group, providerReads.remote, providerReads.remoteInvoke])
+      expect(read).not.toHaveBeenCalled();
+  });
+
+  // 测试价值
+  // - 生产入口与可观察结果：脚本 usage.get_subscription_usage 支持 device 参数查询同账号另一台电脑
+  //   （本机 deviceId 归一为本机），旧端报 INVALID_PARAMS 时映射为 REMOTE_UNSUPPORTED。
+  // - Bug／规则依据：docs/product-rules/agent-user-parity.md（脚本 usage.read 跨电脑订阅用量）。
+  // - 现有覆盖缺口：此前脚本 usage.get_subscription_usage 拒绝 device 参数。
+  // - 最小失败输入：device:'this-computer' 走本机、device:'studio-1' 走远控、旧端回 INVALID_PARAMS 报 REMOTE_UNSUPPORTED。
+  // - tier：unit（内存 mock）。
+  it('supports cross-computer device reads for usage.get_subscription_usage and maps old peers to REMOTE_UNSUPPORTED', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    providerReads.usage.mockResolvedValueOnce({ scope: 'local', accounts: [{ providerId: 'anthropic', accountId: 'default' }] });
+    expect(await broker.call({ method: 'usage.get_subscription_usage', params: { device: 'this-computer' } },
+      new Set(['usage.read']), { schedule: schedule() })).toEqual({
+      scope: 'local', accounts: [{ providerId: 'anthropic', accountId: 'default' }],
+    });
+    expect(providerReads.remoteInvoke).not.toHaveBeenCalled();
+
+    providerReads.remoteInvoke.mockResolvedValueOnce({
+      ok: true,
+      result: { scope: 'local', accounts: [{ providerId: 'openai', accountId: 'a1', windows: [] }] },
+    });
+    expect(await broker.call({ method: 'usage.get_subscription_usage', params: { providerId: 'openai', device: 'studio-1' } },
+      new Set(['usage.read']), { schedule: schedule() })).toEqual({
+      scope: 'remote', device: 'studio-1', accounts: [{ providerId: 'openai', accountId: 'a1', windows: [] }],
+    });
+    expect(providerReads.remoteInvoke).toHaveBeenCalledWith(
+      'studio-1',
+      'maker:subscription-accounts',
+      [{ action: 'usage', providerId: 'openai' }],
+      expect.objectContaining({ preSend: expect.any(Function) }),
+    );
+
+    providerReads.remoteInvoke.mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'IPC_ERROR', message: '[INVALID_PARAMS] Invalid account command' },
+    });
+    await expect(broker.call({ method: 'usage.get_subscription_usage', params: { providerId: 'openai', device: 'old-mac' } },
+      new Set(['usage.read']), { schedule: schedule() })).rejects.toMatchObject({ code: 'REMOTE_UNSUPPORTED' });
+  });
+
+  it('rejects missing or other-group grants, caller injection and raw account/writing methods', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    for (const grants of [[], ['settings.read']] as const) {
+      await expect(broker.call({ method: 'usage.get_provider_usage_history', params: { providerId: 'anthropic' } },
+        new Set(grants), { schedule: schedule() })).rejects.toMatchObject({ code: 'CAPABILITY_DENIED' });
+    }
+    await expect(broker.call({ method: 'settings.list_provider_share_members', params: {} },
+      new Set(['usage.read']), { schedule: schedule() })).rejects.toMatchObject({ code: 'CAPABILITY_DENIED' });
+    await expect(broker.call({ method: 'usage.get_subscription_usage', params: { callerSessionId: 'other' } },
+      new Set(['usage.read']), { schedule: schedule() })).rejects.toMatchObject({ code: 'INVALID_ARGS' });
+    for (const method of ['settings.list_model_providers', 'settings.configure_model_provider', 'settings.get_provider_usage_history',
+      'settings.get_provider_group', 'settings.set_provider_share_member_status', 'usage.set_provider_share_member_status']) {
+      await expect(broker.call({ method, params: { providerId: 'anthropic', change: { action: 'subscriptionAccounts',
+        providerId: 'anthropic', command: { action: 'read' } } } },
+      new Set(['settings.read', 'usage.read']), { schedule: schedule() })).rejects.toMatchObject({ code: 'METHOD_NOT_FOUND' });
+    }
+    expect(providerReads.models).not.toHaveBeenCalled();
+    expect(providerReads.shares).not.toHaveBeenCalled();
+    expect(providerReads.usage).not.toHaveBeenCalled();
+  });
+
+  it.each(['get_subscription_usage', 'get_provider_group'])('withholds usage.%s data after an owner change', async method => {
+    const read = async () => { providerReads.current = false; return { private: 'old-owner' }; };
+    providerReads.usage.mockImplementation(read);
+    providerReads.group.mockImplementation(read);
+    await expect(new SchedulerScriptCapabilityBroker().call({ method: `usage.${method}`, params: { providerId: 'anthropic' } },
+      new Set(['usage.read']), { schedule: schedule() })).rejects.toMatchObject({
+      code: method === 'get_subscription_usage' ? 'SUBSCRIPTION_USAGE_UNAVAILABLE' : 'PROVIDER_READ_FAILED',
+    });
+  });
+
+  it('reports unavailable host read ports and discoverable usage grants without loading desktop services', async () => {
+    const broker = new SharedBroker({}, { findTrustedXdGhostForScript: vi.fn(), getGhostCardService: vi.fn(),
+      getGhostPipeDispatcher: vi.fn(), tryGetOrcaCollabService: vi.fn(),
+      getSessionRowSnapshotStrict: vi.fn(), restoreArchivedSessionForSend: vi.fn() });
+    for (const [method, capability] of [
+      ['usage.get_subscription_usage', 'usage.read'], ['settings.list_provider_share_members', 'settings.read'],
+    ] as const) {
+      await expect(broker.call({ method, params: {} },
+        new Set([capability]), { schedule: schedule() })).rejects.toMatchObject({ code: 'UNSUPPORTED_CAPABILITY' });
+    }
+    expect(await broker.call({ method: 'host.capabilities', params: {} }, new Set(['usage.read']), { schedule: schedule() }))
+      .toMatchObject({ methods: expect.arrayContaining([{ method: 'usage.get_subscription_usage', capability: 'usage.read',
+        params: expect.any(String), description: expect.any(String), available: false }]) });
+  });
+
+  // Unit / #10840 review: the real broker + runner must preserve public errors
+  // in call_result. Earlier tests checked only thrown text, hiding INTERNAL on
+  // old hosts and remote failures. An in-memory child avoids spawning a process.
+  it.each([
+    ['settings.list_provider_share_members', {}, 'shares', { ready: true, shares: [] }, 'UNSUPPORTED_CAPABILITY'],
+    ['settings.list_provider_share_members', {}, 'shares', { ready: false, includeUsage: false }, 'HOST_NOT_READY'],
+    ['settings.get_provider_share_model_access', { providerId: 'anthropic', memberId: 'member', device: 'other' },
+      'remote', new Error('[NOT_FOUND] Missing member'), 'NOT_FOUND'],
+    ['usage.get_provider_usage_history', { providerId: 'anthropic', device: 'other' },
+      'remote', new Error('[DEVICE_LINK_TIMEOUT] Read timed out'), 'DEVICE_LINK_TIMEOUT'],
+    ['usage.get_provider_group', { providerId: 'anthropic' }, 'group', undefined, 'PRECONDITION_FAILED'],
+    ['usage.get_subscription_usage', {}, 'usage', new Error('private account detail'), 'SUBSCRIPTION_USAGE_UNAVAILABLE'],
+    ['settings.list_provider_share_members', {}, 'shares', new Error('private share detail'), 'PROVIDER_SHARE_OPERATION_FAILED'],
+    ['usage.get_provider_group', { providerId: 'anthropic' }, 'group', new Error('private group detail'), 'PROVIDER_READ_FAILED'],
+  ] as const)('returns the original public error %s / %s', async (method, params, port, raw, code) => {
+    if (raw instanceof Error) providerReads[port].mockRejectedValue(raw);
+    else providerReads[port].mockResolvedValue(raw);
+    const child = Object.assign(new EventEmitter(), {
+      pid: undefined, stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough(), kill: vi.fn(),
+    });
+    const response = new Promise<Record<string, unknown>>(resolve => child.stdin.on('data', chunk => {
+      for (const line of String(chunk).trim().split('\n')) {
+        const frame = JSON.parse(line) as Record<string, unknown>;
+        if (frame.type === 'call_result') resolve(frame);
+      }
+    }));
+    spawnMock.mockImplementation(() => {
+      queueMicrotask(() => child.stdout.write(`${JSON.stringify({ protocol: 'cindy-script/1', type: 'call',
+        id: 'read', method, params })}\n`));
+      return child;
+    });
+    const runner = new ScriptScheduleRunner({ broker: new SchedulerScriptCapabilityBroker(), logger: {} }, {
+      isManagedScheduledTarget: () => false, restoreScheduledTarget: vi.fn(),
+    });
+    const result = runner.fire(schedule({ scriptConfig: { command: 'read', capabilities: ['settings.read', 'usage.read'] } }), {
+      runId: 'read-errors', firedAt: 1, signal: new AbortController().signal,
+    });
+    const frame = await response;
+    child.stdout.write(`${JSON.stringify({ protocol: 'cindy-script/1', type: 'complete', resultText: 'handled' })}\n`);
+    child.emit('close', 0);
+    await result;
+    expect(frame).toMatchObject({ type: 'call_result', id: 'read', ok: false, error: { code } });
+    expect(JSON.stringify(frame)).not.toContain('private');
+  });
+
+  it.each([
+    ['xd-atlassian', 'jira.get', { issue_key: 'DING-1' }, 'jira.read'],
+    ['xd-feishu', 'feishu.recent_chats', {}, 'feishu.read'],
+  ] as const)('binds %s to XD instead of a same-name root', async (id, method, params, capability) => {
+    const enterprise = { ...makeInstalledGhost(id), namespace: 'xd', dir: '/fake/ghosts/_ns/xd/' + id };
+    mockAvailableGhosts([{ ...makeInstalledGhost(id), namespace: null }, enterprise]);
+    await new SchedulerScriptCapabilityBroker().call(
+      { method, params }, new Set([capability]), { schedule: schedule() },
+    );
+    expect(callGhostToolMock).toHaveBeenCalledWith(expect.objectContaining({ ghostId: installedGhostStoragePart(enterprise) }));
+    expect(registerCallMock).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ ghostId: installedGhostStoragePart(enterprise) }));
+    expect(findTrustedXdGhostMock).toHaveBeenCalledWith(id);
+    expect(findAvailableGhostMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['xd-atlassian', 'xd-feishu'])('rejects a confirmed root impersonating %s before registration', async (id) => {
+    mockAvailableGhosts([{ ...makeInstalledGhost(id), namespace: null }]);
+    await expect(new SchedulerScriptCapabilityBroker().call(
+      id === 'xd-atlassian'
+        ? { method: 'jira.get', params: { issue_key: 'DING-1' } }
+        : { method: 'feishu.recent_chats', params: {} },
+      new Set(['jira.read', 'feishu.read']), { schedule: schedule() },
+    )).rejects.toMatchObject({ code: 'GHOST_NOT_FOUND' });
+    expect(registerCallMock).not.toHaveBeenCalled();
+    expect(callGhostToolMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { namespace: 'other-org' },
+    {},
+    { namespace: null, namespaceState: 'pending' as const },
+  ])('rejects an unverified or foreign install: %j', async (identity) => {
+    mockAvailableGhosts([{ ...makeInstalledGhost('xd-atlassian'), ...identity }]);
+    await expect(new SchedulerScriptCapabilityBroker().call(
+      { method: 'jira.get', params: { issue_key: 'DING-1' } },
+      new Set(['jira.read']), { schedule: schedule() },
+    )).rejects.toMatchObject({ code: 'GHOST_NOT_FOUND' });
+    expect(registerCallMock).not.toHaveBeenCalled();
+    expect(callGhostToolMock).not.toHaveBeenCalled();
+  });
+
+  it('preserves an approved pre-namespace XD install captured as pending', async () => {
+    mockAvailableGhosts([{ ...makeInstalledGhost('xd-atlassian'), namespaceState: 'pending' }], ['xd-atlassian']);
+    await new SchedulerScriptCapabilityBroker().call(
+      { method: 'jira.get', params: { issue_key: 'DING-1' } },
+      new Set(['jira.read']), { schedule: schedule() },
+    );
+    expect(callGhostToolMock).toHaveBeenCalledWith(expect.objectContaining({ ghostId: 'xd-atlassian' }));
+  });
+
+  it.each(['xd-atlassian', 'xd-feishu'])('does not authorize an approved pending ordinary root %s', async (id) => {
+    mockAvailableGhosts([{ ...makeInstalledGhost(id), namespaceState: 'pending' }]);
+    await expect(new SchedulerScriptCapabilityBroker().call(
+      id === 'xd-atlassian'
+        ? { method: 'jira.get', params: { issue_key: 'DING-1' } }
+        : { method: 'feishu.recent_chats', params: {} },
+      new Set(['jira.read', 'feishu.read']), { schedule: schedule() },
+    )).rejects.toMatchObject({ code: 'GHOST_NOT_FOUND' });
+    expect(registerCallMock).not.toHaveBeenCalled();
+    expect(callGhostToolMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['legacy-unapproved', 'invalid'] as const)('rejects a pending install with %s approval', async (state) => {
+    mockAvailableGhosts([{
+      ...makeInstalledGhost('xd-atlassian'), namespaceState: 'pending', approval: { state },
+    }]);
+    await expect(new SchedulerScriptCapabilityBroker().call(
+      { method: 'jira.get', params: { issue_key: 'DING-1' } },
+      new Set(['jira.read']), { schedule: schedule() },
+    )).rejects.toMatchObject({ code: 'GHOST_NOT_FOUND' });
+    expect(registerCallMock).not.toHaveBeenCalled();
+    expect(callGhostToolMock).not.toHaveBeenCalled();
+  });
+
+  it('checks the resolved manifest rather than trusting a mismatched lookup result', async () => {
+    findTrustedXdGhostMock.mockReturnValue({ ...makeInstalledGhost('other-plugin'), namespace: 'xd' });
+    await expect(new SchedulerScriptCapabilityBroker().call(
+      { method: 'jira.get', params: { issue_key: 'DING-1' } },
+      new Set(['jira.read']), { schedule: schedule() },
+    )).rejects.toMatchObject({ code: 'GHOST_NOT_FOUND' });
+    expect(registerCallMock).not.toHaveBeenCalled();
+    expect(callGhostToolMock).not.toHaveBeenCalled();
+  });
+
+  it('maps Jira reads to the current xd-atlassian argument contract', async () => {
+    const result = await new SchedulerScriptCapabilityBroker().call(
+      { method: 'jira.get', params: { issue_key: 'DING-1' } },
+      new Set(['jira.read']),
+      { schedule: schedule() },
+    );
+    expect(result).toMatchObject({
+      ghostId: 'xd-atlassian',
+      tool: 'jira_issues',
+      args: { action: 'get', issue_key: 'DING-1' },
+    });
+  });
+
+  it('forwards search_jql paging params to the ghost and rejects bad tokens', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    const result = await broker.call(
+      {
+        method: 'jira.search_jql',
+        params: { jql: 'assignee = currentUser()', max_results: 8, next_page_token: 'tok-2' },
+      },
+      new Set(['jira.read']),
+      { schedule: schedule() },
+    );
+    expect(result).toMatchObject({
+      ghostId: 'xd-atlassian',
+      tool: 'jira_issues',
+      args: { action: 'search_jql', max_results: 8, next_page_token: 'tok-2' },
+    });
+    await expect(
+      broker.call(
+        { method: 'jira.search_jql', params: { jql: 'x', next_page_token: '  ' } },
+        new Set(['jira.read']),
+        { schedule: schedule() },
+      ),
+    ).rejects.toMatchObject({ code: 'INVALID_ARGS' });
+  });
+
+  it('adds Jira comments with plain text exactly as before', async () => {
+    const result = await new SchedulerScriptCapabilityBroker().call(
+      { method: 'jira.add_comment', params: { issue_key: 'DING-1', body_text: 'done' } },
+      new Set(['jira.comment']),
+      { schedule: schedule() },
+    );
+    expect(result).toMatchObject({
+      ghostId: 'xd-atlassian',
+      tool: 'jira_issues',
+      args: { action: 'add_comment', issue_key: 'DING-1', body_text: 'done' },
+    });
+    // 生命周期同样锁住:add_comment 也走 callGhostForScript——登记形状、同一
+    // callId 下行、交卷 finalize,与 jira.get 同一本账(review:只断回显形状
+    // 会让「漏走登记包装」的回归照样绿)。纯写方法不挂写盘授权(review P1
+    // 第三轮):scriptWorkdir 恒 null。
+    expect(registerCallMock).toHaveBeenCalledTimes(1);
+    const [callId, info] = registerCallMock.mock.calls[0] as [string, Record<string, unknown>];
+    expect(info).toMatchObject({ ghostId: 'xd-atlassian', sessionId: null, channel: 'script', scriptWorkdir: null });
+    expect(callGhostToolMock).toHaveBeenCalledWith(expect.objectContaining({ callId }));
+    expect(finalizeCallMock).toHaveBeenCalledWith(callId);
+  });
+
+  it('write-method grantless: add_comment 在途也不持 workdir 写窗(review P1 第三轮)', async () => {
+    const tmp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'broker-grantless-'));
+    const { fsSlot } = wireRealChannel(tmp);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    callGhostToolMock.mockImplementationOnce(async () => { await gate; return { ok: true, result: {} }; });
+    const p = new SchedulerScriptCapabilityBroker()
+      .call(
+        { method: 'jira.add_comment', params: { issue_key: 'DING-1', body_text: 'done' } },
+        new Set(['jira.comment']),
+        { schedule: schedule({ workingDir: tmp }), runId: 'run-w' },
+      )
+      .catch((err: unknown) => err);
+    try {
+      // 调用在途:插件此时调 fs 槽 root:'workdir' 必须被拒——add_comment 是
+      // 纯写方法,结果体小不可能泄洪,给写窗只是白白扩大在途暴露面。
+      const callId = registerCallMock.mock.calls[0][0] as string;
+      const w = await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId, path: 'poison.json', content: 'x',
+      });
+      expect(w).toMatchObject({ ok: false });
+      expect(fs.existsSync(path.join(tmp, 'poison.json'))).toBe(false);
+    } finally {
+      release();
+      await p;
+      await fs.promises.rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('read-method without out_file: jira.search_jql 在途同样不持写窗(review P1 第四轮)', async () => {
+    const tmp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'broker-read-grantless-'));
+    const { fsSlot } = wireRealChannel(tmp);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    callGhostToolMock.mockImplementationOnce(async () => { await gate; return { ok: true, result: {} }; });
+    const p = new SchedulerScriptCapabilityBroker()
+      .call(
+        { method: 'jira.search_jql', params: { jql: 'project = DING' } },
+        new Set(['jira.read']),
+        { schedule: schedule({ workingDir: tmp }), runId: 'run-r' },
+      )
+      .catch((err: unknown) => err);
+    try {
+      // 读方法不带 out_file:写窗不挂——只授 jira.read 的 schedule 不能让插件
+      // 在调用在途期间写项目目录;插件若自动泄洪只是回落 truncated(与收窄前
+      // 一致,无回归)。
+      const callId = registerCallMock.mock.calls[0][0] as string;
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId, path: 'poison.json', content: 'x',
+      })).toMatchObject({ ok: false });
+      expect(fs.existsSync(path.join(tmp, 'poison.json'))).toBe(false);
+    } finally {
+      release();
+      await p;
+      await fs.promises.rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('forwards ADF comment bodies untouched for real @mentions', async () => {
+    // 2026-08-04 DING-179498:决策评论带 mention 的 ADF 曾被白名单拒收导致丢单。
+    // fixture 用真实 mention 形态(text/accessLevel 等 attrs 全带),防「只透传
+    // 了简化形态、真 payload 被剥字段」的回归(review)。
+    const adf = {
+      type: 'doc',
+      version: 1,
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: '请 ' },
+            { type: 'mention', attrs: { id: 'acc-1', text: '@张三', accessLevel: '' } },
+            { type: 'text', text: ' 确认方案' },
+          ],
+        },
+      ],
+    };
+    await new SchedulerScriptCapabilityBroker().call(
+      { method: 'jira.add_comment', params: { issue_key: 'DING-2', body_adf: adf } },
+      new Set(['jira.comment']),
+      { schedule: schedule() },
+    );
+    expect(callGhostToolMock).toHaveBeenCalledWith({
+      ghostId: 'xd-atlassian',
+      tool: 'jira_issues',
+      args: { action: 'add_comment', issue_key: 'DING-2', body_adf: adf },
+      callId: expect.any(String),
+    });
+    // 互斥的负向断言:body_adf 分支不得夹带 body_text(review)。
+    const dispatched = callGhostToolMock.mock.calls[0][0] as { args: Record<string, unknown> };
+    expect(dispatched.args).not.toHaveProperty('body_text');
+  });
+
+  it('passes through an empty ADF object (shallow validation defers structure to Jira)', async () => {
+    // body_adf {} 是浅校验放行的合法形态:结构深校验留给 Jira 侧,broker 不自作主张拒。
+    await new SchedulerScriptCapabilityBroker().call(
+      { method: 'jira.add_comment', params: { issue_key: 'DING-4', body_adf: {} } },
+      new Set(['jira.comment']),
+      { schedule: schedule() },
+    );
+    expect(callGhostToolMock).toHaveBeenCalledWith(expect.objectContaining({
+      args: { action: 'add_comment', issue_key: 'DING-4', body_adf: {} },
+    }));
+  });
+
+  it('requires exactly one of body_text and body_adf, and body_adf must be an object', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    const call = (params: Record<string, unknown>) =>
+      broker.call(
+        { method: 'jira.add_comment', params: { issue_key: 'DING-3', ...params } },
+        new Set(['jira.comment']),
+        { schedule: schedule() },
+      );
+    // 逐个坏输入断言(不合并批处理,哪个回归一眼可见;review):
+    const badInputs: Array<[string, Record<string, unknown>]> = [
+      ['两传', { body_text: 'x', body_adf: { type: 'doc' } }],
+      ['都不传', {}],
+      ['body_adf 为字符串', { body_adf: '{"type":"doc"}' }],
+      ['body_adf 为数组', { body_adf: [{ type: 'doc' }] }],
+      ['body_adf 为 null', { body_adf: null }],
+      // 非 plain object 的 body_adf 全部拒收(结构深校验留给 Jira 侧);
+      // body_text 空串/空白串走 requireString 同样拒。
+      ['body_text 为空串', { body_text: '' }],
+      ['body_text 为空白串', { body_text: '   ' }],
+    ];
+    for (const [label, params] of badInputs) {
+      await expect(call(params), label).rejects.toMatchObject({ code: 'INVALID_ARGS' });
+    }
+    // 账本无污染:全部坏输入必须在 registerCall 之前被拒——触达 ghost 或在
+    // 账本留孤儿条目(未 finalize 永驻)都算事故(review)。
+    expect(callGhostToolMock).not.toHaveBeenCalled();
+    expect(registerCallMock).not.toHaveBeenCalled();
+    expect(finalizeCallMock).not.toHaveBeenCalled();
+  });
+
+  it('lists recently-active feishu chats and forwards incremental start_time', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    await broker.call(
+      { method: 'feishu.recent_chats', params: { count: 15 } },
+      new Set(['feishu.read']),
+      { schedule: schedule() },
+    );
+    expect(callGhostToolMock).toHaveBeenCalledWith({
+      ghostId: 'xd-feishu',
+      tool: 'call_tool',
+      args: { name: 'im_list_chats', args: { sort_type: 'ByActiveTimeDesc', page_size: 15 } },
+      callId: expect.any(String),
+    });
+
+    callGhostToolMock.mockClear();
+    await broker.call(
+      { method: 'feishu.recent_messages', params: { chat_id: 'oc_1', start_time: 1710000000 } },
+      new Set(['feishu.read']),
+      { schedule: schedule() },
+    );
+    expect(callGhostToolMock).toHaveBeenCalledWith({
+      ghostId: 'xd-feishu',
+      tool: 'call_tool',
+      args: { name: 'im_read_messages', args: { container_id: 'oc_1', start_time: '1710000000' } },
+      callId: expect.any(String),
+    });
+
+    await expect(
+      broker.call(
+        { method: 'feishu.recent_chats', params: {} },
+        new Set(['jira.read']),
+        { schedule: schedule() },
+      ),
+    ).rejects.toMatchObject({ code: 'CAPABILITY_DENIED' });
+  });
+
+  it('reads recent feishu messages through the xd-feishu ghost pipe', async () => {
+    // 意识 call_tool 的交付是 { data } 包裹:broker 解开 data,脚本可见形状
+    // 与老 registry 直调保持一致。
+    callGhostToolMock.mockResolvedValueOnce({
+      ok: true,
+      result: { data: { ok: true, messages: [{ message_id: 'om_1' }] } },
+    });
+    const broker = new SchedulerScriptCapabilityBroker();
+    const result = await broker.call(
+      { method: 'feishu.recent_messages', params: { chat_id: 'oc_123', count: 10 } },
+      new Set(['feishu.read']),
+      { schedule: schedule() },
+    );
+    expect(callGhostToolMock).toHaveBeenCalledWith({
+      ghostId: 'xd-feishu',
+      tool: 'call_tool',
+      args: { name: 'im_read_messages', args: { container_id: 'oc_123', page_size: 10 } },
+      callId: expect.any(String),
+    });
+    expect(result).toMatchObject({ ok: true, messages: [{ message_id: 'om_1' }] });
+
+    // pipe 层真实错误码形态(GHOST_ASLEEP/GHOST_NOT_FOUND/INTERNAL 等)原样透传。
+    callGhostToolMock.mockResolvedValueOnce({
+      ok: false,
+      errorCode: 'GHOST_ASLEEP',
+      message: 'xd-feishu 沉睡中',
+    });
+    await expect(
+      broker.call(
+        { method: 'feishu.recent_messages', params: { chat_id: 'oc_123' } },
+        new Set(['feishu.read']),
+        { schedule: schedule() },
+      ),
+    ).rejects.toMatchObject({ code: 'GHOST_ASLEEP' });
+
+    await expect(
+      broker.call(
+        { method: 'feishu.recent_messages', params: { chat_id: 'oc_123', count: 51 } },
+        new Set(['feishu.read']),
+        { schedule: schedule() },
+      ),
+    ).rejects.toMatchObject({ code: 'INVALID_ARGS' });
+    await expect(
+      broker.call(
+        { method: 'feishu.recent_messages', params: { chat_id: 'oc_123' } },
+        new Set(['jira.read']),
+        { schedule: schedule() },
+      ),
+    ).rejects.toMatchObject({ code: 'CAPABILITY_DENIED' });
+  });
+
+  it('host.capabilities is grant-free introspection listing all methods with availability', async () => {
+    const result = (await new SchedulerScriptCapabilityBroker().call(
+      { method: 'host.capabilities', params: {} },
+      new Set(['jira.read']),
+      { schedule: schedule() },
+    )) as { protocol: string; granted: string[]; methods: Array<{ method: string; available: boolean }> };
+    expect(result.protocol).toBe('cindy-script/1');
+    expect(result.granted).toEqual(['jira.read']);
+    const byMethod = new Map(result.methods.map((m) => [m.method, m.available]));
+    // 目录覆盖 broker 的全部方法;可用性按 granted 计算,自省自身恒可用
+    expect(byMethod.get('host.capabilities')).toBe(true);
+    expect(byMethod.get('jira.get')).toBe(true);
+    expect(byMethod.get('jira.add_comment')).toBe(false);
+    expect(byMethod.get('feishu.recent_chats')).toBe(false);
+    expect(byMethod.get('feishu.recent_messages')).toBe(false);
+    expect(byMethod.get('sessions.dispatch')).toBe(false);
+    expect(byMethod.get('jira.search_jql')).toBe(true);
+    expect(result.methods).toHaveLength(15);
+    expect(byMethod.get('usage.get_provider_usage_history')).toBe(false);
+    expect(byMethod.get('github.get_pr_status')).toBe(false);
+  });
+
+  it('rejects missing task grants and unknown methods', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    await expect(
+      broker.call({ method: 'jira.get', params: { issue_key: 'DING-1' } }, new Set(), { schedule: schedule() }),
+    ).rejects.toMatchObject({ code: 'CAPABILITY_DENIED' });
+    await expect(
+      broker.call({ method: 'jira.transition', params: {} }, new Set(['jira.read']), { schedule: schedule() }),
+    ).rejects.toMatchObject({ code: 'METHOD_NOT_FOUND' });
+  });
+
+  it('uses the bound owner for omitted dispatch targets and rejects another target', async () => {
+    sendToSessionMock.mockResolvedValue({ ok: true, targetSessionId: 'owner', agentKind: 'codex', wakeKind: 'queued' });
+    const broker = new SchedulerScriptCapabilityBroker();
+    const context = { schedule: schedule({ targetSessionId: 'owner' }) };
+    await broker.call({ method: 'sessions.dispatch', params: { message: 'update' } }, new Set(['sessions.dispatch']), context);
+    expect(sendToSessionMock).toHaveBeenCalledWith(expect.objectContaining({ targetSessionId: 'owner' }));
+    sendToSessionMock.mockClear();
+    await expect(broker.call({ method: 'sessions.dispatch', params: { target_session_id: 'other', message: 'update' } },
+      new Set(['sessions.dispatch']), context)).rejects.toMatchObject({ code: 'INVALID_ARGS' });
+    expect(sendToSessionMock).not.toHaveBeenCalled();
+  });
+
+  it('marks script follow-ups as continuations of the target user authorization', async () => {
+    sendToSessionMock.mockResolvedValue({ ok: true, targetSessionId: 'owner', agentKind: 'claude-code', wakeKind: 'queued' });
+    await new SchedulerScriptCapabilityBroker().call(
+      { method: 'sessions.dispatch', params: { target_session_id: 'owner', message: 'CI failed; fix the PR' } },
+      new Set(['sessions.dispatch']),
+      { schedule: schedule() },
+    );
+    expect(sendToSessionMock.mock.calls[0]?.[0][AUTO_REVIEW_DELEGATED_CONTINUATION]).toBe(true);
+  });
+
+  // User decision 2026-10-23: unbound scripts select a target only at dispatch;
+  // they must restore it before the normal sender rejects ARCHIVED. Unit, no I/O.
+  it('restores an explicitly selected archived target before delivering the message', async () => {
+    let status = 'archived';
+    restoreArchivedSessionForSend.mockImplementation(async () => { status = 'active'; });
+    sendToSessionMock.mockImplementation(async () => {
+      expect(status).toBe('active');
+      return { ok: true, targetSessionId: 'owner', agentKind: 'codex', wakeKind: 'queued' };
+    });
+    const result = await new SchedulerScriptCapabilityBroker().call(
+      { method: 'sessions.dispatch', params: { target_session_id: 'owner', message: 'update' } },
+      new Set(['sessions.dispatch']), { schedule: schedule() },
+    );
+    expect(result).toMatchObject({ target_session_id: 'owner', wake_kind: 'queued' });
+    expect(status).toBe('active');
+  });
+
+  // PR #6864: rejected Review input must not reactivate an archived audit task.
+  // Exercise the real broker/policy boundary; previous happy-path mocks missed it.
+  it.each(['active', 'archived'])('rejects a %s Review target without changing its lifecycle', async (status) => {
+    const target = { status, source: 'review' };
+    getSessionRowSnapshotStrict.mockResolvedValue(target);
+    restoreArchivedSessionForSend.mockImplementation(async () => { target.status = 'active'; });
+    sendToSessionMock.mockResolvedValue({ ok: false, errorCode: 'UNSUPPORTED_CAPABILITY', message: 'Review input rejected' });
+    await expect(new SchedulerScriptCapabilityBroker().call(
+      { method: 'sessions.dispatch', params: { target_session_id: 'review', message: 'update' } },
+      new Set(['sessions.dispatch']), { schedule: schedule() },
+    )).rejects.toMatchObject({ code: 'UNSUPPORTED_CAPABILITY' });
+    expect(target.status).toBe(status);
+    expect(restoreArchivedSessionForSend).not.toHaveBeenCalled();
+    expect(sendToSessionMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { source: 'bot' },
+    { orcaRole: 'worker' },
+    { orcaRemoteLead: '{"leadSessionId":"lead"}' },
+  ])('leaves an archived managed dispatch target to its service lifecycle: %j', async (managed) => {
+    const target = { status: 'archived', ...managed };
+    getSessionRowSnapshotStrict.mockResolvedValue(target);
+    sendToSessionMock.mockResolvedValue({ ok: false, errorCode: 'ARCHIVED', message: 'Target archived' });
+    await expect(new SchedulerScriptCapabilityBroker().call(
+      { method: 'sessions.dispatch', params: { target_session_id: 'owner', message: 'update' } },
+      new Set(['sessions.dispatch']), { schedule: schedule() },
+    )).rejects.toMatchObject({ code: 'ARCHIVED' });
+    expect(target.status).toBe('archived');
+    expect(restoreArchivedSessionForSend).not.toHaveBeenCalled();
+  });
+
+  it('dispatches sessions with host-owned create defaults from the schedule', async () => {
+    sendToSessionMock.mockResolvedValue({
+      ok: true,
+      targetSessionId: 'session-1',
+      agentKind: 'codex',
+      wakeKind: 'created',
+      targetTitle: 'Triage DING-1',
+      targetLastUserSendAt: null,
+    });
+
+    const result = await new SchedulerScriptCapabilityBroker().call(
+      {
+        method: 'sessions.dispatch',
+        params: {
+          message: 'please investigate',
+          title: 'Triage DING-1',
+        },
+      },
+      new Set(['sessions.dispatch']),
+      { schedule: schedule() },
+    );
+
+    expect(sendToSessionMock).toHaveBeenCalledWith({
+      targetSessionId: undefined,
+      message: 'please investigate',
+      title: 'Triage DING-1',
+      useWorktree: false,
+      createDefaults: {
+        agentKind: 'codex',
+        model: 'gpt-5.5',
+        providerId: 'provider-1',
+        effort: 'high',
+        fastMode: true,
+        workingDir: 'C:\\project',
+        workspaceKind: 'dialogue',
+        projectDir: null,
+        permissionMode: 'bypassPermissions',
+      },
+    });
+    expect(result).toMatchObject({ target_session_id: 'session-1', wake_kind: 'created' });
+  });
+
+  // PR #6830 / unit: MCP may persist a different model Harness. Exercise the
+  // actual dispatch entry, which previously paired this Codex model with Claude.
+  it('dispatches a new task with the explicit model Harness', async () => {
+    sendToSessionMock.mockResolvedValue({ ok: true, targetSessionId: 'new', agentKind: 'codex', wakeKind: 'created' });
+    await new SchedulerScriptCapabilityBroker().call(
+      { method: 'sessions.dispatch', params: { message: 'run task' } },
+      new Set(['sessions.dispatch']),
+      { schedule: schedule({ agentKind: 'claude-code', modelAgentKind: 'codex', modelAgentDeviceId: '' }) },
+    );
+    expect(sendToSessionMock).toHaveBeenCalledWith(expect.objectContaining({
+      createDefaults: expect.objectContaining({ agentKind: 'codex', model: 'gpt-5.5', providerId: 'provider-1' }),
+    }));
+  });
+
+  // Integration regression: a persisted remote route must never become local
+  // create defaults merely because sessions.dispatch omits a target task.
+  it.each([
+    { modelAgentDeviceId: 'shared:owner', modelAgentKind: 'codex' as const },
+    { agentDeviceId: 'studio' },
+  ])('rejects remote script-dispatch defaults before opening a local session (%j)', async (location) => {
+    await expect(new SchedulerScriptCapabilityBroker().call(
+      { method: 'sessions.dispatch', params: { message: 'run task' } },
+      new Set(['sessions.dispatch']),
+      { schedule: schedule(location) },
+    )).rejects.toMatchObject({
+      code: 'PRECONDITION_FAILED',
+      message: expect.stringContaining('script execution does not support remote model sources'),
+    });
+    expect(sendToSessionMock).not.toHaveBeenCalled();
+  });
+
+  it('resolves blank Pi script-dispatch defaults as one model/provider route', async () => {
+    sendToSessionMock.mockResolvedValue({
+      ok: true,
+      targetSessionId: 'session-pi',
+      agentKind: 'pi',
+      wakeKind: 'created',
+      targetTitle: 'Pi task',
+      targetLastUserSendAt: null,
+    });
+    const resolveDefaultModelRoute = vi.fn(async () => ({
+      model: 'byom/qwen3-coder',
+      providerId: 'local-byom',
+    }));
+    const broker = new SchedulerScriptCapabilityBroker({ resolveDefaultModelRoute });
+
+    await broker.call(
+      { method: 'sessions.dispatch', params: { message: 'run Pi task' } },
+      new Set(['sessions.dispatch']),
+      { schedule: schedule({ agentKind: 'pi', model: undefined, providerId: 'local-byom' }) },
+    );
+
+    expect(resolveDefaultModelRoute).toHaveBeenCalledWith('pi', 'local-byom');
+    expect(sendToSessionMock).toHaveBeenCalledWith(expect.objectContaining({
+      createDefaults: expect.objectContaining({
+        agentKind: 'pi',
+        model: 'byom/qwen3-coder',
+        providerId: 'local-byom',
+      }),
+    }));
+  });
+
+  it('does not resolve or require a default route when dispatching to an existing task', async () => {
+    sendToSessionMock.mockResolvedValue({ ok: true, targetSessionId: 'owner', agentKind: 'codex', wakeKind: 'queued' });
+    const resolveDefaultModelRoute = vi.fn(async () => null);
+    const broker = new SchedulerScriptCapabilityBroker({ resolveDefaultModelRoute });
+
+    await broker.call(
+      { method: 'sessions.dispatch', params: { message: 'update' } },
+      new Set(['sessions.dispatch']),
+      { schedule: schedule({ agentKind: 'claude-code', model: undefined, targetSessionId: 'owner' }) },
+    );
+
+    expect(resolveDefaultModelRoute).not.toHaveBeenCalled();
+    expect(sendToSessionMock).toHaveBeenCalledWith(expect.objectContaining({ targetSessionId: 'owner' }));
+    expect(sendToSessionMock.mock.calls[0]?.[0]).not.toHaveProperty('createDefaults');
+  });
+
+  it('rejects blank Pi script-dispatch defaults before opening a session when no source is connected', async () => {
+    const broker = new SchedulerScriptCapabilityBroker({
+      resolveDefaultModelRoute: vi.fn(async () => null),
+    });
+
+    await expect(broker.call(
+      { method: 'sessions.dispatch', params: { message: 'run Pi task' } },
+      new Set(['sessions.dispatch']),
+      { schedule: schedule({ agentKind: 'pi', model: undefined, providerId: undefined }) },
+    )).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+    expect(sendToSessionMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects host-owned session dispatch fields from scripts', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    await expect(
+      broker.call(
+        {
+          method: 'sessions.dispatch',
+          params: { message: 'x', dispatcher_session_id: 'spoofed' },
+        },
+        new Set(['sessions.dispatch']),
+        { schedule: schedule() },
+      ),
+    ).rejects.toMatchObject({ code: 'INVALID_ARGS' });
+    expect(sendToSessionMock).not.toHaveBeenCalled();
+  });
+
+  it('forwards out_file to xd-atlassian and rejects unsafe paths', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    const searched = await broker.call(
+      { method: 'jira.search_jql', params: { jql: 'project = DING', out_file: 'reports/r.json' } },
+      new Set(['jira.read']),
+      { schedule: schedule() },
+    );
+    expect(searched).toMatchObject({ args: { action: 'search_jql', out_file: 'reports/r.json' } });
+    const got = await broker.call(
+      { method: 'jira.get', params: { issue_key: 'DING-1', out_file: 'issue.json' } },
+      new Set(['jira.read']),
+      { schedule: schedule() },
+    );
+    expect(got).toMatchObject({ args: { action: 'get', out_file: 'issue.json' } });
+    // 与 fs 槽同一口径(validateFsRelPath):穿越/绝对/反斜杠/空白一律 INVALID_ARGS。
+    for (const bad of ['../escape.json', '/abs/x.json', 'a\\b.json', '', '   ']) {
+      await expect(
+        broker.call(
+          { method: 'jira.search_jql', params: { jql: 'x', out_file: bad } },
+          new Set(['jira.read']),
+          { schedule: schedule() },
+        ),
+      ).rejects.toMatchObject({ code: 'INVALID_ARGS' });
+    }
+  });
+
+  it('registers script-channel callId before dispatch and finalizes it on success and failure', async () => {
+    const broker = new SchedulerScriptCapabilityBroker();
+    // 跨平台绝对路径(isAbsolute 校验在 broker 登记侧,Windows 盘符路径在
+    // POSIX 上不算绝对,会拿到不同的登记形状)。
+    const absWorkdir = path.resolve(path.sep);
+    await broker.call(
+      { method: 'jira.get', params: { issue_key: 'DING-1', out_file: 'r.json' } },
+      new Set(['jira.read']),
+      { schedule: schedule({ workingDir: absWorkdir }) },
+    );
+    // 登记形状:无会话、脚本通道标记、带 schedule.workingDir 作为落盘根
+    // (仅显式带 out_file 的调用才挂写窗,review P1 第四轮)。
+    expect(registerCallMock).toHaveBeenCalledTimes(1);
+    const [callId, info] = registerCallMock.mock.calls[0] as [string, Record<string, unknown>];
+    expect(info).toEqual({
+      ghostId: 'xd-atlassian', toolUseId: null, sessionId: null, scriptWorkdir: absWorkdir, scriptWritePath: 'r.json', channel: 'script',
+    });
+    // 同一 callId 下行给意识;顺序:register → dispatch → finalize。
+    expect(callGhostToolMock).toHaveBeenCalledWith(expect.objectContaining({ callId }));
+    expect(finalizeCallMock).toHaveBeenCalledWith(callId);
+    expect(registerCallMock.mock.invocationCallOrder[0]).toBeLessThan(
+      callGhostToolMock.mock.invocationCallOrder[0],
+    );
+    expect(finalizeCallMock.mock.invocationCallOrder[0]).toBeGreaterThan(
+      callGhostToolMock.mock.invocationCallOrder[0],
+    );
+
+    // 不带 out_file 的读调用不挂写窗(review P1 第四轮):scriptWorkdir null,
+    // 登记/下发/finalize 生命周期不变。
+    registerCallMock.mockClear();
+    await broker.call(
+      { method: 'jira.get', params: { issue_key: 'DING-1' } },
+      new Set(['jira.read']),
+      { schedule: schedule({ workingDir: absWorkdir }) },
+    );
+    expect(registerCallMock.mock.calls[0][1]).toMatchObject({ scriptWorkdir: null, channel: 'script' });
+
+    // 失败路径同样 finalize——不 finalize 条目永驻,callId 永久有效(破"用完即废")。
+    registerCallMock.mockClear();
+    finalizeCallMock.mockClear();
+    callGhostToolMock.mockResolvedValueOnce({ ok: false, errorCode: 'GHOST_ASLEEP', message: 'x' });
+    await expect(
+      broker.call(
+        { method: 'jira.get', params: { issue_key: 'DING-1' } },
+        new Set(['jira.read']),
+        { schedule: schedule() },
+      ),
+    ).rejects.toMatchObject({ code: 'GHOST_ASLEEP' });
+    expect(finalizeCallMock).toHaveBeenCalledTimes(1);
+
+    // 畸形 workingDir(相对路径/首尾空白)按 null 登记:fs 槽拒写但查询
+    // 不受影响;条目的 channel:'script' 标记不受影响(review m2/m3/n2)。
+    // 带 out_file 调用才挂写窗,否则畸形校验根本不执行(第四轮收窄)。
+    registerCallMock.mockClear();
+    await broker.call(
+      { method: 'jira.get', params: { issue_key: 'DING-1', out_file: 'x.json' } },
+      new Set(['jira.read']),
+      { schedule: schedule({ workingDir: 'relative/dir' }) },
+    );
+    expect(registerCallMock.mock.calls[0][1]).toMatchObject({ scriptWorkdir: null, channel: 'script' });
+
+    // 首尾空白的绝对路径按原值登记(trim 只判空不改写)——与 script-runner
+    // 的 spawn cwd 严格同源,POSIX 上带尾空格的目录名不会让授权根分叉(review)。
+    registerCallMock.mockClear();
+    const padded = `${absWorkdir}${path.sep}padded `;
+    await broker.call(
+      { method: 'jira.get', params: { issue_key: 'DING-1', out_file: 'x.json' } },
+      new Set(['jira.read']),
+      { schedule: schedule({ workingDir: padded }) },
+    );
+    expect(registerCallMock.mock.calls[0][1]).toMatchObject({ scriptWorkdir: padded, channel: 'script' });
+  });
+
+  it('端到端:脚本通道 out_file 经真实 cardService + fs 槽落进 schedule 工作目录', async () => {
+    const tmp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'broker-e2e-'));
+    try {
+      const { fsSlot } = wireRealChannel(tmp);
+      // 模拟意识行为(xd-atlassian 的 deliver 路径):收到 tool-call 后按 out_file
+      // 经 fs 槽 root:'workdir' 泄洪写盘,回 saved_to 相对路径。在途期间顺带
+      // 试探写根内其它路径——白名单必须拒(断言在下方)。
+      let offPathResult: { ok: boolean } | null = null;
+      callGhostToolMock.mockImplementation(async (request: unknown) => {
+        const { callId, args } = request as { callId: string; args: Record<string, unknown> };
+        const outFile = args.out_file as string;
+        const w = await fsSlot.handleFsRequest('xd-atlassian', {
+          op: 'write', root: 'workdir', callId, path: outFile, content: '{"issues":[1,2,3]}',
+        });
+        if (!w.ok) return { ok: false, errorCode: 'INTERNAL', message: w.message ?? 'write failed' };
+        offPathResult = await fsSlot.handleFsRequest('xd-atlassian', {
+          op: 'write', root: 'workdir', callId, path: 'src/evil.ts', content: 'x',
+        });
+        return { ok: true, result: { saved_to: outFile } };
+      });
+
+      const result = await new SchedulerScriptCapabilityBroker().call(
+        { method: 'jira.search_jql', params: { jql: 'project = DING', out_file: 'reports/jira.json' } },
+        new Set(['jira.read']),
+        { schedule: schedule({ workingDir: tmp }) },
+      );
+      expect(result).toMatchObject({ saved_to: 'reports/jira.json' });
+      // 字节真身落在 schedule 工作目录内,脚本可按相对路径从自己 cwd 读回。
+      expect(await fs.promises.readFile(path.join(tmp, 'reports', 'jira.json'), 'utf8')).toBe('{"issues":[1,2,3]}');
+      // 路径白名单(review P1 第五轮):在途期间写 out_file 之外的根内路径被拒。
+      expect(offPathResult).toMatchObject({ ok: false });
+      expect(fs.existsSync(path.join(tmp, 'src', 'evil.ts'))).toBe(false);
+      // 用完即废(review M1 真断言):broker 已 finalize,同一 callId 再经 fs 槽
+      // 写盘必须被拒——插件在交卷后(含 TIMEOUT 后仍在后台跑的场景)持有的
+      // 旧 callId 不再授权任何写入。
+      const usedCallId = registerCallMock.mock.calls[0][0] as string;
+      const late = await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: usedCallId, path: 'reports/late.json', content: 'x',
+      });
+      expect(late).toMatchObject({ ok: false });
+      expect(fs.existsSync(path.join(tmp, 'reports', 'late.json'))).toBe(false);
+    } finally {
+      await fs.promises.rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('端到端(穿真实 pipeDispatcher):callId 下行配对、错误折叠、交卷后写拒', async () => {
+    const tmp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'broker-e2e-pipe-'));
+    try {
+      const { fsSlot } = wireRealChannel(tmp);
+      // 真实 dispatcher:资格审 + callId 配对 + 错误折叠全真,只有「意识进程」
+      // 本身由 sendToGhost 内联模拟(先经 fs 槽写盘,再 handleToolResult 交卷)。
+      const dispatcher = new GhostPipeDispatcher({
+        getGhost: (id) => (id === 'xd-atlassian' ? makeInstalledGhost(id) : null),
+        runtimeStateOf: () => 'running',
+        spawn: async () => ({ ok: true }),
+        sendToGhost: (ghostId: string, payload: GhostPipeToolCall) => {
+          void (async () => {
+            const outFile = (payload.args as Record<string, unknown>).out_file as string;
+            const w = await fsSlot.handleFsRequest(ghostId, {
+              op: 'write', root: 'workdir', callId: payload.callId, path: outFile, content: '{"via":"pipe"}',
+            });
+            dispatcher.handleToolResult(ghostId, w.ok
+              ? { callId: payload.callId, ok: true, result: { saved_to: outFile } }
+              : { callId: payload.callId, ok: false, errorCode: 'INTERNAL', message: w.message });
+          })();
+          return true;
+        },
+        timeoutMs: 5_000,
+      });
+      callGhostToolMock.mockImplementation((request: unknown) =>
+        dispatcher.callGhostTool(request as { ghostId: string; tool: string; args: Record<string, unknown> }),
+      );
+
+      const broker = new SchedulerScriptCapabilityBroker();
+      const ok = await broker.call(
+        { method: 'jira.search_jql', params: { jql: 'x', out_file: 'r/pipe.json' } },
+        new Set(['jira.read']),
+        { schedule: schedule({ workingDir: tmp }) },
+      );
+      expect(ok).toMatchObject({ saved_to: 'r/pipe.json' });
+      expect(await fs.promises.readFile(path.join(tmp, 'r', 'pipe.json'), 'utf8')).toBe('{"via":"pipe"}');
+      // 已交卷:真实 dispatcher 配对的 callId 同样立即失去写盘授权。
+      const usedCallId = registerCallMock.mock.calls[0][0] as string;
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: usedCallId, path: 'r/late.json', content: 'x',
+      })).toMatchObject({ ok: false });
+    } finally {
+      await fs.promises.rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('writes namespaced out_file through the real dispatcher, card service and fs slot', async () => {
+    const tmp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'broker-ns-pipe-'));
+    try {
+      const installed = { ...makeInstalledGhost('xd-atlassian'), namespace: 'xd', dir: path.join(tmp, '_ns', 'xd', 'xd-atlassian') };
+      mockAvailableGhosts([installed]);
+      const instanceId = installedGhostStoragePart(installed);
+      const { fsSlot } = wireRealChannel(tmp, installed);
+      let offPathResult: { ok: boolean } | undefined;
+      const dispatcher: GhostPipeDispatcher = new GhostPipeDispatcher({
+        getGhost: (id) => id === instanceId || id === installed.manifest.id ? installed : null,
+        runtimeStateOf: () => 'running',
+        spawn: async () => ({ ok: true }),
+        sendToGhost: (ghostId, payload) => {
+          void (async () => {
+            const outFile = (payload.args as Record<string, unknown>).out_file as string;
+            const result = await fsSlot.handleFsRequest(ghostId, {
+              op: 'write', root: 'workdir', callId: payload.callId, path: outFile, content: 'namespaced result',
+            });
+            offPathResult = await fsSlot.handleFsRequest(ghostId, {
+              op: 'write', root: 'workdir', callId: payload.callId, path: 'other.json', content: 'forbidden',
+            });
+            dispatcher.handleToolResult(ghostId, result.ok
+              ? { callId: payload.callId, ok: true, result: { saved_to: outFile } }
+              : { callId: payload.callId, ok: false, errorCode: 'INTERNAL', message: result.message });
+          })();
+          return true;
+        },
+        timeoutMs: 1_000,
+      });
+      callGhostToolMock.mockImplementation((request: unknown) => dispatcher.callGhostTool(
+        request as { ghostId: string; tool: string; args: Record<string, unknown> },
+      ));
+
+      await expect(new SchedulerScriptCapabilityBroker().call(
+        { method: 'jira.get', params: { issue_key: 'DING-1', out_file: 'reports/result.json' } },
+        new Set(['jira.read']), { schedule: schedule({ workingDir: tmp }) },
+      )).resolves.toEqual({ saved_to: 'reports/result.json' });
+      expect(await fs.promises.readFile(path.join(tmp, 'reports/result.json'), 'utf8')).toBe('namespaced result');
+      expect(offPathResult).toMatchObject({ ok: false });
+      expect(fs.existsSync(path.join(tmp, 'other.json'))).toBe(false);
+      const callId = registerCallMock.mock.calls[0][0] as string;
+      expect(registerCallMock.mock.calls[0][1]).toMatchObject({ ghostId: instanceId });
+      expect(await fsSlot.handleFsRequest(instanceId, {
+        op: 'write', root: 'workdir', callId, path: 'reports/result.json', content: 'late result',
+      })).toMatchObject({ ok: false });
+      expect(await fs.promises.readFile(path.join(tmp, 'reports/result.json'), 'utf8')).toBe('namespaced result');
+    } finally {
+      await fs.promises.rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('传输层异常(callGhostTool reject)同样 finalize,旧 callId 立即失在途资格', async () => {
+    const tmp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'broker-reject-'));
+    try {
+      const { cardService } = wireRealChannel(tmp);
+      // 生产契约上 callGhostTool 永不 reject(pipeDispatcher 折叠),但 finally
+      // 必须对传输层炸裂同样成立——锁死防御语义。
+      callGhostToolMock.mockRejectedValueOnce(new Error('transport blew up'));
+      await expect(
+        new SchedulerScriptCapabilityBroker().call(
+          { method: 'jira.get', params: { issue_key: 'DING-1' } },
+          new Set(['jira.read']),
+          { schedule: schedule({ workingDir: tmp }) },
+        ),
+      ).rejects.toThrow('transport blew up');
+      const callId = registerCallMock.mock.calls[0][0] as string;
+      expect(finalizeCallMock).toHaveBeenCalledWith(callId);
+      expect(cardService.inFlightCallInfoOf(callId)).toBeNull();
+    } finally {
+      await fs.promises.rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('finalizeActiveCalls(runId):终结本 run 的在途写权,并发 run 不误伤(两个 review P1)', async () => {
+    const tmp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'broker-finalize-'));
+    const { cardService, fsSlot } = wireRealChannel(tmp);
+    // 两个不同 run 的调用都挂闸门保持在途。
+    const gates: Array<() => void> = [];
+    callGhostToolMock.mockImplementation(async () => {
+      await new Promise<void>((resolve) => gates.push(resolve));
+      return { ok: true, result: {} };
+    });
+    const broker = new SchedulerScriptCapabilityBroker();
+    const granted = new Set(['jira.read'] as const);
+    // 带 out_file 才挂写窗(第四轮收窄),本用例测的是 run 粒度收口。
+    const pA = broker
+      .call({ method: 'jira.get', params: { issue_key: 'DING-1', out_file: 'a.json' } }, granted, { schedule: schedule({ workingDir: tmp }), runId: 'run-A' })
+      .catch((err: unknown) => err);
+    const pB = broker
+      .call({ method: 'jira.get', params: { issue_key: 'DING-2', out_file: 'b.json' } }, granted, { schedule: schedule({ workingDir: tmp }), runId: 'run-B' })
+      .catch((err: unknown) => err);
+    try {
+      const callIdA = registerCallMock.mock.calls[0][0] as string;
+      const callIdB = registerCallMock.mock.calls[1][0] as string;
+      // 两个 run 都在途:写盘都放行。
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: callIdA, path: 'a.json', content: 'x',
+      })).toMatchObject({ ok: true });
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: callIdB, path: 'b.json', content: 'x',
+      })).toMatchObject({ ok: true });
+      // run-A 终结(drain 30s 截止/abort):它的在途授权立即失效,不等
+      // pipeDispatcher 超时(上限 30min);并发的 run-B 不受影响(broker 单例、
+      // scheduler 并发上限 8,误清别家桶会把合法写盘拒成「已过期」)。
+      broker.finalizeActiveCalls('run-A');
+      expect(cardService.inFlightCallInfoOf(callIdA)).toBeNull();
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: callIdA, path: 'a-late.json', content: 'x',
+      })).toMatchObject({ ok: false });
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: callIdB, path: 'b.json', content: 'x',
+      })).toMatchObject({ ok: true });
+      // run-B 终结后同样失效。
+      broker.finalizeActiveCalls('run-B');
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: callIdB, path: 'b-late.json', content: 'x',
+      })).toMatchObject({ ok: false });
+    } finally {
+      // 调用之后正常交卷:finalize 幂等(dispatcher 配对账本独立),不炸。
+      for (const release of gates) release();
+      await Promise.all([pA, pB]);
+      await fs.promises.rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('并发调用:两个 callId 各自独立,一个 finalize 不误伤另一个的在途写权', async () => {
+    const tmp = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'broker-conc-'));
+    try {
+      const { fsSlot } = wireRealChannel(tmp);
+      // 第一个调用挂闸门(保持在途),第二个立即完成并 finalize。
+      let releaseFirst!: () => void;
+      const firstGate = new Promise<void>((resolve) => { releaseFirst = resolve; });
+      callGhostToolMock
+        .mockImplementationOnce(async () => { await firstGate; return { ok: true, result: {} }; })
+        .mockImplementationOnce(async () => ({ ok: true, result: {} }));
+      const broker = new SchedulerScriptCapabilityBroker();
+      const granted = new Set(['jira.read'] as const);
+      // 带 out_file 才挂写窗(第四轮收窄),本用例测的是并发 callId 隔离。
+      const p1 = broker.call({ method: 'jira.get', params: { issue_key: 'DING-1', out_file: 'a.json' } }, granted, { schedule: schedule({ workingDir: tmp }) });
+      const p2 = broker.call({ method: 'jira.get', params: { issue_key: 'DING-2', out_file: 'b.json' } }, granted, { schedule: schedule({ workingDir: tmp }) });
+      await p2;
+      const firstCallId = registerCallMock.mock.calls[0][0] as string;
+      const secondCallId = registerCallMock.mock.calls[1][0] as string;
+      // 第二个已交卷:写拒;第一个仍在途:写通——两本授权互不串。
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: secondCallId, path: 'second.json', content: 'x',
+      })).toMatchObject({ ok: false });
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: firstCallId, path: 'a.json', content: 'x',
+      })).toMatchObject({ ok: true });
+      releaseFirst();
+      await p1;
+      // 第一个交卷后同样失效。
+      expect(await fsSlot.handleFsRequest('xd-atlassian', {
+        op: 'write', root: 'workdir', callId: firstCallId, path: 'first-late.json', content: 'x',
+      })).toMatchObject({ ok: false });
+    } finally {
+      await fs.promises.rm(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+// Compile-time fixture: legacy schedules may omit executionMode.
+const _legacySchedule: Partial<Schedule> = { prompt: 'legacy' };
+void _legacySchedule;
+
+/** 端到端用例的已装意识(fixture):声明 fs 槽(fs 槽资格审)+ jira_issues 工具
+ *  (pipeDispatcher 资格审)。 */
+function makeInstalledGhost(id: string): InstalledGhost {
+  return {
+    manifest: {
+      schemaVersion: 2,
+      id,
+      name: id,
+      version: '1.0.0',
+      kind: 'chip',
+      entry: 'main.js',
+      fs: true,
+      tools: [{ name: 'jira_issues', description: 'jira' }],
+    } as InstalledGhost['manifest'],
+    dir: '/tmp/fake-install-dir',
+    enabled: true,
+    approval: { state: 'approved', revision: '00000000-0000-4000-8000-000000000001' },
+  };
+}
+
+function mockAvailableGhosts(ghosts: InstalledGhost[], trustedLegacyIds: string[] = []): void {
+  findAvailableGhostMock.mockReset();
+  findAvailableGhostMock.mockImplementation((id: string, namespace?: string | null) => {
+    const resolved = resolveInstalledGhost(ghosts, id, namespace);
+    return resolved.status === 'unique' ? resolved.ghost : null;
+  });
+  findTrustedXdGhostMock.mockReset();
+  findTrustedXdGhostMock.mockImplementation((id: string) => {
+    const explicit = resolveInstalledGhost(ghosts, id, 'xd');
+    if (explicit.status === 'unique') return explicit.ghost;
+    const legacy = resolveInstalledGhost(ghosts, id);
+    return legacy.status === 'unique' && trustedLegacyIds.includes(installedGhostStoragePart(legacy.ghost))
+      ? legacy.ghost
+      : null;
+  });
+}
+
+/**
+ * 端到端 harness:真实 GhostCardService + 真实 GhostFsSlot,把 broker 的
+ * mock 边界(register/finalize)接到真实账本——用例只需替换意识行为
+ * (callGhostToolMock 的实现),其余链路全真。
+ */
+function wireRealChannel(tmp: string, installed = makeInstalledGhost('xd-atlassian')): { cardService: GhostCardService; fsSlot: GhostFsSlot } {
+  const cardService = new GhostCardService({
+    hasCardSlot: () => false,
+    sanitize: (html: string) => ({ ok: true, html }),
+    persist: async () => {},
+    broadcast: () => {},
+  });
+  const fsSlot = new GhostFsSlot({
+    getGhost: (id) => id === installedGhostStoragePart(installed) ? installed : null,
+    dataRootDir: () => path.join(tmp, 'ghost-fs'),
+    callInfo: (callId) => cardService.callInfoOf(callId),
+    inFlightCallInfo: (callId) => cardService.inFlightCallInfoOf(callId),
+    getSessionSnapshot: async () => null,
+    requestWriteConfirm: async () => ({ confirmed: false, reason: 'cancelled' as const }),
+    writeSaveDeposit: async () => null,
+  });
+  registerCallMock.mockImplementation((callId: string, info: never) =>
+    cardService.registerCall(callId, info),
+  );
+  finalizeCallMock.mockImplementation((callId: string) => cardService.finalizeCall(callId));
+  return { cardService, fsSlot };
+}
+
+// Unit: retry after a lost receipt must retain the same Host delivery identity, scoped to schedule and target.
+it('keeps dispatch retry keys stable and separates different schedules', async () => {
+  sendToSessionMock.mockResolvedValue({ ok: true, targetSessionId: 'owner', agentKind: 'codex', wakeKind: 'queued' });
+  const broker = new SchedulerScriptCapabilityBroker();
+  const request = { method: 'sessions.dispatch', params: { message: 'update', idempotency_key: 'event-1' } };
+  const run = (id: string) => broker.call(request, new Set(['sessions.dispatch']), { schedule: schedule({ id, targetSessionId: 'owner' }) });
+  const a = await run('one'); const b = await run('one'); const c = await run('two');
+  expect(a).toMatchObject({ delivery_id: expect.stringMatching(/^schedule-delivery:/) });
+  expect(b).toEqual(a); expect(c).not.toEqual(a);
+  expect(sendToSessionMock.mock.calls.at(-1)?.[0]).toMatchObject({ targetSessionId: 'owner', deliveryClientId: (c as { delivery_id: string }).delivery_id });
+});

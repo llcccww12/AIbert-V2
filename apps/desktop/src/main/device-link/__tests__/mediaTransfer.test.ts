@@ -1,0 +1,1203 @@
+/**
+ * mediaTransfer.test.ts — device-link OSS 中转 client 的传输编排契约。
+ * ---------------------------------------------------------------------------
+ * mock electron net.fetch + globalThis.fetch + serverApiClient.serverApiFetch + fs,只验编排:
+ *   - 上传:小文件整体 PUT(ArrayBuffer body,带 Content-Length)/ 大文件流式 PUT(ReadableStream + duplex half)
+ *   - presign 走 serverApiFetch、OSS PUT 走 undici(globalThis.fetch)、OSS GET 走 net.fetch(绝对 URL)
+ *   - OSS PUT 的传输栈回退:undici 网络层失败 → Electron net.fetch 重试一次
+ *   - 下载整文件 / range 流式(206 不当错误,透传原始 Response)
+ *   - delete 失败被吞(best-effort 清理,不阻断主流程)
+ *   - ext / mime 推断
+ *
+ * 两个 fetch 分开 mock:PUT 与 GET 走的是不同网络栈(undici 不吃系统代理,
+ * Electron net 吃),把它们混成一个 mock 就测不出回退是否真的换了栈。
+ */
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest';
+import { createHash } from 'node:crypto';
+import { PassThrough, Readable, addAbortSignal } from 'node:stream';
+
+/** Electron net.fetch(Chromium 网络栈):OSS GET / range,以及 PUT 的回退跳。 */
+const netFetchMock = vi.hoisted(() => vi.fn());
+/** globalThis.fetch(Node undici):OSS PUT 主路径。 */
+const undiciFetchMock = vi.hoisted(() => vi.fn());
+vi.mock('electron', () => ({ net: { fetch: netFetchMock } }));
+vi.mock('../agentNetDeviceDirectory.js', () => ({ readCurrentDeviceDirectory: vi.fn() }));
+// The API assembly imports these modules statically. Media requests never read
+// device-management secrets or enumerate devices; fail if that boundary changes.
+vi.mock('../agentNetRuntime.js', () => ({
+  agentNetClientForRelay: () => { throw new Error('unexpected device-management runtime'); },
+  // The API assembly registers the device-list reader at load; registering reads nothing.
+  useDeviceLinkDeviceList: () => {},
+}));
+vi.mock('../../appSessionState.js', () => ({
+  activeOwnerScopeKey: () => { throw new Error('unexpected device-management owner read'); },
+  isAppSessionBoundaryPending: () => { throw new Error('unexpected device-management boundary read'); },
+}));
+vi.mock('../selfHostedRelayConfig.js', () => ({
+  readRelaySecrets: () => { throw new Error('unexpected device-management secret read'); },
+}));
+vi.stubGlobal('fetch', undiciFetchMock);
+
+const apiFetch = vi.hoisted(() => vi.fn());
+vi.mock('../../serverApiClient.desktop.js', () => ({
+  serverApiFetch: apiFetch,
+  ServerApiError: class extends Error {},
+}));
+
+vi.mock('../../appCapabilities.js', () => ({
+  requireAppCapability: vi.fn(),
+}));
+
+// presign 经 deviceLinkApi 发往当前中转;未启用自建中转时即官方清单里的 device-link 地址。
+vi.mock('../../clientEndpointsService.js', () => ({
+  getClientEndpoint: () => 'http://relay.test:3335',
+}));
+
+vi.mock('../../logger.js', () => ({
+  createLogger: () => ({ info: vi.fn(), debug: vi.fn(), warn: vi.fn(), error: vi.fn() }),
+}));
+
+const statMock = vi.hoisted(() => vi.fn());
+const readFileMock = vi.hoisted(() => vi.fn());
+const createReadStreamMock = vi.hoisted(() => vi.fn());
+const createWriteStreamMock = vi.hoisted(() => vi.fn());
+const renameMock = vi.hoisted(() => vi.fn());
+const rmMock = vi.hoisted(() => vi.fn());
+vi.mock('node:fs/promises', () => ({
+  stat: statMock,
+  readFile: readFileMock,
+  rename: renameMock,
+  rm: rmMock,
+}));
+vi.mock('node:fs', () => ({
+  createReadStream: createReadStreamMock,
+  createWriteStream: createWriteStreamMock,
+}));
+
+import {
+  uploadLocalFile,
+  uploadBuffer,
+  downloadToFile,
+  downloadToBuffer,
+  openMediaStream,
+  removeRemote,
+  __testing,
+} from '../mediaTransfer.desktop.js';
+import { setSelfHostedRelaySource } from '../selfHostedRelayRouting.js';
+import { installAgentNetMediaBackend, type AgentNetMediaBackend } from '../agentNetMediaRouting.js';
+
+const PUT_PATH = '/api/device-link/media/presign-put';
+const GET_PATH = '/api/device-link/media/presign-get';
+const DEL_PATH = '/api/device-link/media';
+const KEY = 'cindy/device-link/user-aaa/uuid.png';
+
+/** 默认 presign 路由:put→putUrl/key、get→getUrl、delete→deleted。 */
+function wirePresign() {
+  apiFetch.mockImplementation(async (path: string) => {
+    if (path === PUT_PATH) return { putUrl: 'https://oss.example/put', key: KEY, expiresAt: 'x' };
+    if (path === GET_PATH) return { getUrl: 'https://oss.example/get', expiresAt: 'x' };
+    if (path === DEL_PATH) return { deleted: true };
+    throw new Error(`unexpected path ${path}`);
+  });
+}
+
+function okPut() {
+  undiciFetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => '' });
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  // 传输栈记忆跨用例泄漏会让"先走哪条栈"的断言互相污染。
+  __testing.electronNetPreferredHosts.clear();
+  wirePresign();
+  renameMock.mockResolvedValue(undefined);
+  rmMock.mockResolvedValue(undefined);
+  createWriteStreamMock.mockImplementation(() => new PassThrough());
+});
+afterEach(() => installAgentNetMediaBackend(null));
+
+// Gap: the legacy orchestration tests did not run the installed V2 media port. Preserve the public
+// mediaTransfer entry and ensure neither encrypted traffic nor encrypted-only failures use a legacy presign.
+it('uploads through the encrypted backend and never requests a legacy object URL', async () => {
+  const backend: AgentNetMediaBackend = { guard: () => () => {}, available: () => true, cacheScope: () => 'test',
+    async upload(size, contentType, read) {
+      expect(Buffer.from(await read(0, size))).toEqual(Buffer.from('private-attachment'));
+      return { key: 'agent-net-v3/encrypted-reference', size, contentType, sha256: 'verified-hash' };
+    }, open: async () => new Response('private-attachment', { headers: { 'content-type': 'image/png' } }), remove: async () => {} };
+  installAgentNetMediaBackend(backend);
+  const uploaded = await uploadBuffer(Buffer.from('private-attachment'), { ext: 'png' });
+  expect(uploaded.key).toBe('agent-net-v3/encrypted-reference');
+  expect((await downloadToBuffer(uploaded.key)).bytes.toString()).toBe('private-attachment');
+  expect(apiFetch).not.toHaveBeenCalled(); expect(netFetchMock).not.toHaveBeenCalled(); expect(undiciFetchMock).not.toHaveBeenCalled();
+});
+it('rejects legacy media before fetching a presign when encrypted-only is required', async () => {
+  installAgentNetMediaBackend({ guard: () => () => {}, available: () => false, cacheScope: () => '',
+    assertLegacyAllowed() { throw new Error('AGENT_NET_ENCRYPTED_MEDIA_REQUIRED'); },
+    upload: async () => null, open: async () => new Response(), remove: async () => {} });
+  await expect(uploadBuffer(Buffer.from('private-attachment'), { ext: 'png' })).rejects.toThrow('AGENT_NET_ENCRYPTED_MEDIA_REQUIRED');
+  await expect(downloadToBuffer(KEY)).rejects.toThrow('AGENT_NET_ENCRYPTED_MEDIA_REQUIRED');
+  expect(apiFetch).not.toHaveBeenCalled(); expect(netFetchMock).not.toHaveBeenCalled(); expect(undiciFetchMock).not.toHaveBeenCalled();
+});
+
+// docs/self-hosted-relay-plan.md §7:共享任务附件的成员授权在官方服务,走自建中转时不能向中转换地址。
+describe('走自建中转时的对象路由', () => {
+  const relay = {
+    baseUrl: 'http://192.168.1.20:47820', credential: 'relay-credential', role: 'member' as const,
+    relayId: 'r', name: 'Home', deviceId: 'pc', signingSeed: 'A'.repeat(43), ownerPublicKey: 'A'.repeat(43),
+  };
+  const lastBaseUrl = () => {
+    const baseUrl = apiFetch.mock.calls.at(-1)?.[1]?.baseUrl;
+    return typeof baseUrl === 'function' ? baseUrl() : baseUrl;
+  };
+  beforeEach(() => {
+    setSelfHostedRelaySource(() => relay);
+    netFetchMock.mockResolvedValue(new Response(new Uint8Array([1]), { status: 200 }));
+  });
+  afterEach(() => setSelfHostedRelaySource(null));
+
+  it('共享任务附件向官方换地址', async () => {
+    await downloadToBuffer('cindy/device-link/shared-task/task-a/member/file.png');
+    expect(lastBaseUrl()).toBe('http://relay.test:3335');
+  });
+
+  it('普通对象跟随当前中转', async () => {
+    await downloadToBuffer('cindy/device-link/account/file.png');
+    expect(lastBaseUrl()).toBe(relay.baseUrl);
+  });
+});
+
+describe('uploadLocalFile — 小文件整体 PUT', () => {
+  beforeEach(() => {
+    statMock.mockResolvedValue({ isFile: () => true, size: 100 });
+    readFileMock.mockResolvedValue(Buffer.alloc(100, 7));
+    okPut();
+  });
+
+  it('presign-put 带 size/ext/contentType + relay baseUrl,PUT body 为 ArrayBuffer + Content-Length + acl:private', async () => {
+    const r = await uploadLocalFile('/tmp/a.png');
+    // presign 走 relay base URL
+    expect(apiFetch).toHaveBeenCalledWith(
+      PUT_PATH,
+      expect.objectContaining({
+        method: 'POST',
+        body: { size: 100, ext: 'png', contentType: 'image/png' },
+        baseUrl: expect.any(Function),
+      }),
+    );
+    const relayBaseUrl = apiFetch.mock.calls[0]?.[1]?.baseUrl;
+    expect(typeof relayBaseUrl === 'function' ? relayBaseUrl() : relayBaseUrl).toBe(
+      'http://relay.test:3335',
+    );
+    const [url, init] = undiciFetchMock.mock.calls[0];
+    expect(url).toBe('https://oss.example/put');
+    expect(init.method).toBe('PUT');
+    expect(init.body).toBeInstanceOf(ArrayBuffer);
+    expect(init.duplex).toBeUndefined();
+    // Content-Length 不手动设(undici 自动计算;手动设无意义且历史上撞过 Chromium net.fetch 限制)
+    expect(init.headers['Content-Length']).toBeUndefined();
+    expect(init.headers['Content-Type']).toBe('image/png');
+    // 隐私关键:device-link 媒体对象一律 private(canonical header,与 server signPutUrl 签名一致)
+    expect(init.headers['x-oss-object-acl']).toBe('private');
+    expect(r).toEqual({
+      key: KEY,
+      size: 100,
+      contentType: 'image/png',
+      sha256: createHash('sha256').update(Buffer.alloc(100, 7)).digest('hex'),
+    });
+  });
+
+  it('PUT 成功后取消响应体,及时归还底层连接', async () => {
+    const cancel = vi.fn().mockResolvedValue(undefined);
+    undiciFetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: { cancel },
+      text: async () => '',
+    });
+
+    await uploadLocalFile('/tmp/a.png');
+
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('contentType 可显式覆盖', async () => {
+    await uploadLocalFile('/tmp/a.bin', { contentType: 'application/x-custom' });
+    expect(apiFetch).toHaveBeenCalledWith(
+      PUT_PATH,
+      expect.objectContaining({
+        body: expect.objectContaining({ contentType: 'application/x-custom' }),
+      }),
+    );
+  });
+
+  it('OSS PUT 非 2xx → 抛错,且不换传输栈重试(应用层拒绝,换栈没用)', async () => {
+    undiciFetchMock.mockResolvedValue({ ok: false, status: 403, text: async () => '<Error/>' });
+    await expect(uploadLocalFile('/tmp/a.png')).rejects.toThrow(/OSS PUT 失败 \(403\)/);
+    expect(netFetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['stat', 'presign', 'read', 'put'])('stops a stale attachment after %s and cleans any staged object', async stage => {
+    let current = true;
+    const assertCurrent = () => { if (!current) throw new Error('stale attachment'); };
+    if (stage === 'stat') statMock.mockImplementationOnce(async () => { current = false; return { isFile: () => true, size: 100 }; });
+    if (stage === 'presign') apiFetch.mockImplementationOnce(async () => { current = false; return { putUrl: 'https://oss.example/put', key: KEY }; });
+    if (stage === 'read') readFileMock.mockImplementationOnce(async () => { current = false; return Buffer.alloc(100); });
+    if (stage === 'put') undiciFetchMock.mockImplementationOnce(async () => { current = false; return { ok: true, status: 200 }; });
+    await expect(uploadLocalFile('/tmp/a.png', { assertCurrent })).rejects.toThrow('stale attachment');
+    expect(apiFetch.mock.calls.map(([path]) => path)).toEqual(stage === 'stat' ? [] : [PUT_PATH, DEL_PATH]);
+    expect(undiciFetchMock).toHaveBeenCalledTimes(stage === 'put' ? 1 : 0);
+    expect(netFetchMock).not.toHaveBeenCalled();
+  });
+
+  it('取消上传 → 立刻中止 PUT,不换传输栈重试,并删除已签发的对象', async () => {
+    const abort = new AbortController();
+    undiciFetchMock.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_, reject) => {
+          init.signal?.addEventListener('abort', () =>
+            reject(new DOMException('aborted', 'AbortError')),
+          );
+          abort.abort();
+        }),
+    );
+    await expect(uploadLocalFile('/tmp/a.png', { signal: abort.signal })).rejects.toThrow(
+      'UPLOAD_CANCELLED',
+    );
+    expect(undiciFetchMock).toHaveBeenCalledTimes(1);
+    expect(netFetchMock).not.toHaveBeenCalled();
+    expect(apiFetch.mock.calls.map(([path]) => path)).toEqual([PUT_PATH, DEL_PATH]);
+    // Already cancelled: nothing is presigned or sent.
+    apiFetch.mockClear();
+    undiciFetchMock.mockClear();
+    await expect(uploadLocalFile('/tmp/a.png', { signal: abort.signal })).rejects.toThrow();
+    expect(apiFetch).not.toHaveBeenCalled();
+    expect(undiciFetchMock).not.toHaveBeenCalled();
+  });
+
+  it('预签名无响应时取消 → 立即中止,不发 PUT;清理删除有期限且取消不等它', async () => {
+    const abort = new AbortController();
+    apiFetch.mockImplementation((path: string) =>
+      path === PUT_PATH ? new Promise(() => {}) : Promise.resolve({ deleted: true }),
+    );
+    const upload = uploadLocalFile('/tmp/a.png', { signal: abort.signal });
+    await vi.waitFor(() => expect(apiFetch).toHaveBeenCalled());
+    abort.abort();
+    await expect(upload).rejects.toThrow('UPLOAD_CANCELLED');
+    expect(undiciFetchMock).not.toHaveBeenCalled();
+    // A cancelled PUT does not wait for the (possibly hanging) delete; the delete itself is bounded.
+    apiFetch.mockClear();
+    apiFetch.mockImplementation((path: string) =>
+      path === PUT_PATH
+        ? Promise.resolve({ putUrl: 'https://oss.example/put', key: KEY, expiresAt: 'x' })
+        : new Promise(() => {}),
+    );
+    const second = new AbortController();
+    undiciFetchMock.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_, reject) => {
+          init.signal?.addEventListener('abort', () =>
+            reject(new DOMException('aborted', 'AbortError')),
+          );
+          second.abort();
+        }),
+    );
+    await expect(uploadLocalFile('/tmp/a.png', { signal: second.signal })).rejects.toThrow(
+      'UPLOAD_CANCELLED',
+    );
+    const deleteCall = apiFetch.mock.calls.find(([path]) => path === DEL_PATH);
+    expect(deleteCall?.[1]).toMatchObject({ method: 'DELETE', timeoutMs: 15_000 });
+  });
+
+  it('路径不是文件 → 抛错', async () => {
+    statMock.mockResolvedValue({ isFile: () => false, size: 0 });
+    await expect(uploadLocalFile('/tmp/dir')).rejects.toThrow();
+  });
+
+  it('超过 2GB 上限 → 抛错,不 presign 不 PUT(客户端真实大小自校)', async () => {
+    statMock.mockResolvedValue({ isFile: () => true, size: __testing.MAX_MEDIA_BYTES + 1 });
+    await expect(uploadLocalFile('/tmp/huge.mp4')).rejects.toThrow(/超过上限/);
+    expect(apiFetch).not.toHaveBeenCalled();
+    expect(undiciFetchMock).not.toHaveBeenCalled();
+    expect(netFetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('uploadLocalFile — bounded snapshots', () => {
+  // #6530 / r4322420399, unit: the OSS entry must classify pathless local fd denials,
+  // unlike fetch failures. Existing source-error tests cover EIO, not permission recovery.
+  it.each(['buffer', 'bounded-stream', 'large-stream'] as const)(
+    'returns a safe access error for a pathless %s source denial', async mode => {
+      const size = mode === 'large-stream' ? __testing.STREAM_THRESHOLD + 1 : 100;
+      statMock.mockResolvedValue({ isFile: () => true, size });
+      const denial = Object.assign(new Error('read denied'), {
+        code: 'EACCES', syscall: mode === 'buffer' ? 'fstat' : 'read',
+      });
+      if (mode === 'buffer') readFileMock.mockRejectedValueOnce(denial);
+      createReadStreamMock.mockImplementation(() => new Readable({
+        read() { this.destroy(denial); },
+      }));
+      undiciFetchMock.mockImplementation(drainingPut);
+      const failure = await uploadLocalFile('/private/source.xlsx',
+        mode === 'bounded-stream' ? { maxBytes: size } : undefined).catch(error => error);
+      expect(failure).toMatchObject({ code: 'DEVICE_LINK_MEDIA_ACCESS_DENIED' });
+      expect(String(failure)).not.toContain('/private/');
+      expect(failure).not.toHaveProperty('path');
+      expect(failure).not.toHaveProperty('cause');
+      expect(netFetchMock).not.toHaveBeenCalled();
+      if (mode !== 'large-stream') expect(undiciFetchMock).not.toHaveBeenCalled();
+      expect(apiFetch).toHaveBeenCalledWith(
+        DEL_PATH, expect.objectContaining({ method: 'DELETE', body: { key: KEY } }),
+      );
+    },
+  );
+
+  it.each(['network', 'other-source'] as const)(
+    'does not label %s permission errors as attachment access denial', async kind => {
+      statMock.mockResolvedValue({ isFile: () => true, size: 100 });
+      const denial = Object.assign(new Error('permission failure'), kind === 'network'
+        ? { code: 'EACCES', syscall: 'connect' }
+        : { code: 'EPERM', syscall: 'read', path: '/other/source' });
+      readFileMock.mockResolvedValue(Buffer.alloc(100));
+      if (kind === 'other-source') readFileMock.mockRejectedValueOnce(denial);
+      undiciFetchMock.mockRejectedValue(denial);
+      netFetchMock.mockRejectedValue(denial);
+      const failure = await uploadLocalFile('/private/source.xlsx').catch(error => error);
+      expect(failure).toBeInstanceOf(Error);
+      expect(failure.code).not.toBe('DEVICE_LINK_MEDIA_ACCESS_DENIED');
+      if (kind === 'other-source') expect(failure).toBe(denial);
+    },
+  );
+
+  it.each([NaN, Infinity, -1, 1.5, 99])(
+    'rejects invalid or exceeded budget %s before presign',
+    async (maxBytes) => {
+      statMock.mockResolvedValue({ isFile: () => true, size: 100 });
+      await expect(uploadLocalFile('/tmp/a.bin', { maxBytes })).rejects.toThrow();
+      expect(apiFetch).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([0, 100])(
+    'uploads bounded small files of %s bytes without an unbounded read',
+    async (size) => {
+      statMock.mockResolvedValue({ isFile: () => true, size });
+      createReadStreamMock.mockImplementation(() =>
+        Readable.from(size ? [Buffer.alloc(size)] : []),
+      );
+      okPut();
+      await expect(uploadLocalFile('/tmp/a.bin', { maxBytes: size })).resolves.toMatchObject({
+        size,
+      });
+      expect(createReadStreamMock).toHaveBeenCalledWith('/tmp/a.bin', { end: size });
+      expect(readFileMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects small-file growth before PUT and removes the presigned object', async () => {
+    statMock.mockResolvedValue({ isFile: () => true, size: 100 });
+    createReadStreamMock.mockImplementation(() => Readable.from([Buffer.alloc(101)]));
+    await expect(uploadLocalFile('/tmp/a.bin', { maxBytes: 100 })).rejects.toThrow(
+      'REMOTE_FILE_TOO_LARGE',
+    );
+    expect(undiciFetchMock).not.toHaveBeenCalled();
+    expect(readFileMock).not.toHaveBeenCalled();
+    expect(apiFetch).toHaveBeenCalledWith(DEL_PATH, expect.objectContaining({ method: 'DELETE' }));
+  });
+
+  it('rejects streaming growth before forwarding excess bytes without retrying the source failure', async () => {
+    const size = __testing.STREAM_THRESHOLD + 1;
+    statMock.mockResolvedValue({ isFile: () => true, size });
+    createReadStreamMock.mockImplementation(() =>
+      Readable.from([Buffer.alloc(size), Buffer.alloc(1)]),
+    );
+    let received = 0;
+    undiciFetchMock.mockImplementation(async (_url, init) => {
+      for await (const chunk of init.body) received += chunk.length;
+      return { ok: true, status: 200 };
+    });
+    await expect(uploadLocalFile('/tmp/a.bin', { maxBytes: size })).rejects.toThrow();
+    expect(received).toBeLessThanOrEqual(size);
+    expect(createReadStreamMock).toHaveBeenCalledWith('/tmp/a.bin', { end: size });
+    expect(netFetchMock).not.toHaveBeenCalled();
+    expect(apiFetch).toHaveBeenCalledWith(DEL_PATH, expect.objectContaining({ method: 'DELETE' }));
+  });
+});
+
+describe('uploadLocalFile — 流式上传取消', () => {
+  it('取消时等源文件流真正关闭后才返回(Windows 删除暂存目录前文件必须已关闭)', async () => {
+    const size = __testing.STREAM_THRESHOLD + 1;
+    statMock.mockResolvedValue({ isFile: () => true, size });
+    // Slow close, like a busy disk: a caller that settles early would observe `closed === false`.
+    const source = new Readable({
+      read() {
+        this.push(Buffer.alloc(1024, 1));
+      },
+      destroy(error, callback) {
+        setTimeout(() => callback(error), 30);
+      },
+    });
+    createReadStreamMock.mockImplementation(() => source);
+    const abort = new AbortController();
+    undiciFetchMock.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_, reject) => {
+          init.signal?.addEventListener('abort', () =>
+            reject(new DOMException('aborted', 'AbortError')),
+          );
+          abort.abort();
+        }),
+    );
+    const settled = await uploadLocalFile('/tmp/big.mp4', { signal: abort.signal }).then(
+      () => ({ error: '', closed: source.closed }),
+      (error: Error) => ({ error: error.message, closed: source.closed }),
+    );
+    expect(settled).toEqual({ error: 'UPLOAD_CANCELLED', closed: true });
+  });
+});
+
+describe('uploadLocalFile — 小文件预读取消', () => {
+  it('预读卡在慢盘时取消 → 立即停止读取,等读流关闭后返回,不发 PUT', async () => {
+    statMock.mockResolvedValue({ isFile: () => true, size: 100 });
+    let source!: Readable;
+    // A read that never completes, honouring the signal the way fs streams do.
+    createReadStreamMock.mockImplementation((_path: string, options: { signal?: AbortSignal }) => {
+      source = new Readable({
+        read() {},
+        destroy(error, callback) {
+          setTimeout(() => callback(error), 30);
+        },
+      });
+      return options.signal ? addAbortSignal(options.signal, source) : source;
+    });
+    const abort = new AbortController();
+    const upload = uploadLocalFile('/tmp/a.png', { maxBytes: 100, signal: abort.signal });
+    await vi.waitFor(() => expect(createReadStreamMock).toHaveBeenCalled());
+    abort.abort();
+    const settled = await upload.then(
+      () => ({ failed: false, closed: source.closed }),
+      () => ({ failed: true, closed: source.closed }),
+    );
+    expect(settled).toEqual({ failed: true, closed: true });
+    expect(undiciFetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('uploadLocalFile — 换栈重试后取消', () => {
+  it('等所有尝试打开过的源文件流都关闭后才返回', async () => {
+    const size = __testing.STREAM_THRESHOLD + 1;
+    statMock.mockResolvedValue({ isFile: () => true, size });
+    // The first attempt's stream closes more slowly than the retry's.
+    const slowSource = (closeMs: number) =>
+      new Readable({
+        read() {
+          this.push(Buffer.alloc(1024, 1));
+        },
+        destroy(error, callback) {
+          setTimeout(() => callback(error), closeMs);
+        },
+      });
+    const sources = [slowSource(60), slowSource(10)];
+    const opened: Readable[] = [];
+    createReadStreamMock.mockImplementation(() => {
+      const source = sources.shift()!;
+      opened.push(source);
+      return source;
+    });
+    // undici fails at the network layer → retry via Electron net, which the user cancels.
+    undiciFetchMock.mockRejectedValue(new TypeError('fetch failed'));
+    const abort = new AbortController();
+    netFetchMock.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_, reject) => {
+          init.signal?.addEventListener('abort', () =>
+            reject(new DOMException('aborted', 'AbortError')),
+          );
+          abort.abort();
+        }),
+    );
+    const settled = await uploadLocalFile('/tmp/big.mp4', { signal: abort.signal }).then(
+      () => ({ error: '', closed: opened.map((source) => source.closed) }),
+      (error: Error) => ({ error: error.message, closed: opened.map((source) => source.closed) }),
+    );
+    expect(settled).toEqual({ error: 'UPLOAD_CANCELLED', closed: [true, true] });
+  });
+});
+
+describe('uploadLocalFile — 大文件流式 PUT', () => {
+  it('超阈值 → body 为 ReadableStream + duplex half,不读进内存', async () => {
+    const size = __testing.STREAM_THRESHOLD + 1;
+    statMock.mockResolvedValue({ isFile: () => true, size });
+    // 用复用的 1 MiB chunk 产出阈值+1 字节，避免测试自身分配 64 MiB 连续 Buffer。
+    const chunk = Buffer.alloc(1024 * 1024, 0x62);
+    createReadStreamMock.mockImplementation(() =>
+      Readable.from(
+        (function* chunks() {
+          for (let offset = 0; offset < __testing.STREAM_THRESHOLD; offset += chunk.length)
+            yield chunk;
+          yield Buffer.from([0x21]);
+        })(),
+      ),
+    );
+    undiciFetchMock.mockImplementation(drainingPut);
+    const result = await uploadLocalFile('/tmp/big.mp4');
+    expect(readFileMock).not.toHaveBeenCalled(); // 流式不读全文件
+    const [, init] = undiciFetchMock.mock.calls[0];
+    expect(init.body).toBeInstanceOf(ReadableStream);
+    expect(init.duplex).toBe('half');
+    expect(init.headers['Content-Type']).toBe('video/mp4');
+    expect(result.size).toBe(size);
+    expect(result.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+/**
+ * 回归:被控端在代理 / 分流网络里,undici 直连 OSS 全挂而 Electron net 能通,
+ * 导致手机端所有 OSS 中转预览(PDF / 图片原图 / 视频 / 导出分享)只回一句裸
+ * 'TypeError: fetch failed'。PUT 因此必须能换栈重试,并把 cause 展开出来。
+ */
+describe('putBytesToOss — 传输栈回退', () => {
+  /** 带签名 query 的 presign URL:用于确认错误串不外泄可复用的上传凭证。 */
+  const SIGNED_PUT_URL =
+    'https://oss-cn-hangzhou.example/bucket/obj.png?OSSAccessKeyId=AK-TEST&Signature=SECRET-SIG';
+
+  function wireSignedPresign() {
+    apiFetch.mockImplementation(async (path: string) => {
+      if (path === PUT_PATH) return { putUrl: SIGNED_PUT_URL, key: KEY, expiresAt: 'x' };
+      if (path === DEL_PATH) return { deleted: true };
+      throw new Error(`unexpected path ${path}`);
+    });
+  }
+
+  beforeEach(() => {
+    statMock.mockResolvedValue({ isFile: () => true, size: 100 });
+    readFileMock.mockResolvedValue(Buffer.alloc(100, 7));
+  });
+
+  it('undici 网络层失败 → 改走 Electron net 重试成功,PUT 契约不变', async () => {
+    undiciFetchMock.mockRejectedValue(new TypeError('fetch failed'));
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => '' });
+
+    const r = await uploadLocalFile('/tmp/a.png');
+
+    expect(r.key).toBe(KEY);
+    expect(netFetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = netFetchMock.mock.calls[0];
+    expect(url).toBe('https://oss.example/put');
+    expect(init.method).toBe('PUT');
+    // ACL header 与签名绑定:回退跳必须照带,否则 OSS 只会 403,不会静默降级成公开对象。
+    expect(init.headers['x-oss-object-acl']).toBe('private');
+    expect(init.body).toBeInstanceOf(ArrayBuffer);
+    // 上传最终成功,不该顺手把对象删掉。
+    expect(apiFetch).not.toHaveBeenCalledWith(DEL_PATH, expect.anything());
+  });
+
+  it('两跳都失败 → 用户可见串只留可判因的 errno,host / 完整链路 / presign 签名都不外泄', async () => {
+    wireSignedPresign();
+    const undiciErr = new TypeError('fetch failed');
+    undiciErr.cause = Object.assign(new Error('connect ETIMEDOUT 10.0.0.1:443'), {
+      code: 'ETIMEDOUT',
+    });
+    undiciFetchMock.mockRejectedValue(undiciErr);
+    netFetchMock.mockRejectedValue(new TypeError('net::ERR_PROXY_CONNECTION_FAILED'));
+
+    const message = await uploadLocalFile('/tmp/a.png').catch((err: Error) => err.message);
+
+    expect(message).toContain('ETIMEDOUT');
+    expect(message).toContain('net::ERR_PROXY_CONNECTION_FAILED');
+    // 这条会原样显示在手机预览页:host、地址族与完整 cause 链只进主进程日志。
+    expect(message).not.toContain('oss-cn-hangzhou.example');
+    expect(message).not.toContain('10.0.0.1');
+    expect(message).not.toContain('SECRET-SIG');
+    expect(message).not.toContain('AK-TEST');
+  });
+
+  it('happy-eyeballs 的 AggregateError → 可见串仍给出地址族的真实 errno', async () => {
+    // undici 开着 autoSelectFamily 时,每个地址族的 errno 只存在于聚合分支里,
+    // 只沿 cause 链找会退化成一句没信息量的 NETWORK_ERROR。
+    const undiciErr = new TypeError('fetch failed');
+    undiciErr.cause = new AggregateError([
+      Object.assign(new Error('connect ECONNREFUSED 10.0.0.1:443'), { code: 'ECONNREFUSED' }),
+      Object.assign(new Error('connect ETIMEDOUT [::1]:443'), { code: 'ETIMEDOUT' }),
+    ]);
+    undiciFetchMock.mockRejectedValue(undiciErr);
+    netFetchMock.mockRejectedValue(new TypeError('net::ERR_PROXY_CONNECTION_FAILED'));
+
+    const message = await uploadLocalFile('/tmp/a.png').catch((err: Error) => err.message);
+
+    expect(message).toContain('ECONNREFUSED');
+    expect(message).not.toContain('NETWORK_ERROR');
+    expect(message).not.toContain('10.0.0.1');
+  });
+
+  it('换栈成功后按 host 记住,下一次直接走 Electron net,不再白等 undici 超时', async () => {
+    undiciFetchMock.mockRejectedValue(new TypeError('fetch failed'));
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => '' });
+
+    await uploadLocalFile('/tmp/a.png');
+    expect(undiciFetchMock).toHaveBeenCalledTimes(1);
+
+    await uploadLocalFile('/tmp/b.png');
+    expect(undiciFetchMock).toHaveBeenCalledTimes(1); // 第二次没再碰 undici
+    expect(netFetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('命中记忆的成功不续期,TTL 到点仍会重新探测 undici', async () => {
+    undiciFetchMock.mockRejectedValue(new TypeError('fetch failed'));
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => '' });
+    await uploadLocalFile('/tmp/a.png');
+    const firstStamp = __testing.electronNetPreferredHosts.get('oss.example');
+    expect(firstStamp).toBeTypeOf('number');
+
+    // 记忆有效期内再传若干次,时间戳必须保持首次回退那一刻。
+    await uploadLocalFile('/tmp/b.png');
+    await uploadLocalFile('/tmp/c.png');
+
+    expect(__testing.electronNetPreferredHosts.get('oss.example')).toBe(firstStamp);
+  });
+
+  it('记忆命中的 Electron 跳被 HTTP 拒绝 → 仍回落 undici,并清掉这条记忆', async () => {
+    // 记忆只是顺序优化,不该让结果比默认顺序更糟:Electron 是"对自定义 header
+    // 不可靠"的那条,它的 403 不能当最终结论,否则环境一变就卡到 TTL 到期。
+    __testing.electronNetPreferredHosts.set('oss.example', Date.now());
+    netFetchMock.mockResolvedValue({ ok: false, status: 403, text: async () => '<Error/>' });
+    undiciFetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => '' });
+
+    const r = await uploadLocalFile('/tmp/a.png');
+
+    expect(r.key).toBe(KEY);
+    expect(netFetchMock).toHaveBeenCalledTimes(1);
+    expect(undiciFetchMock).toHaveBeenCalledTimes(1);
+    expect(__testing.electronNetPreferredHosts.has('oss.example')).toBe(false);
+  });
+
+  it('记忆命中跳被拒 + 默认栈网络失败 → 可见串只留 errno,不混入中间态的 HTTP 码', async () => {
+    // 那一跳的 403 是"已判定不可信、已换栈"的中间态;混进可见串会把人往权限
+    // 方向带,而真正卡住的是后面这跳的网络故障。
+    __testing.electronNetPreferredHosts.set('oss.example', Date.now());
+    netFetchMock.mockResolvedValue({ ok: false, status: 403, text: async () => '' });
+    const undiciErr = new TypeError('fetch failed');
+    undiciErr.cause = Object.assign(new Error('connect ETIMEDOUT 10.0.0.1:443'), {
+      code: 'ETIMEDOUT',
+    });
+    undiciFetchMock.mockRejectedValue(undiciErr);
+
+    const message = await uploadLocalFile('/tmp/a.png').catch((err: Error) => err.message);
+
+    expect(message).toContain('ETIMEDOUT');
+    expect(message).not.toContain('403');
+    expect(message).not.toContain('HTTP_');
+  });
+
+  it('两跳都被 HTTP 拒绝 → 抛默认栈的状态码结论', async () => {
+    __testing.electronNetPreferredHosts.set('oss.example', Date.now());
+    netFetchMock.mockResolvedValue({ ok: false, status: 403, text: async () => '' });
+    undiciFetchMock.mockResolvedValue({ ok: false, status: 403, text: async () => '' });
+
+    await expect(uploadLocalFile('/tmp/a.png')).rejects.toThrow(/OSS PUT 失败 \(403\)/);
+    expect(apiFetch).toHaveBeenCalledWith(
+      DEL_PATH,
+      expect.objectContaining({ method: 'DELETE', body: { key: KEY } }),
+    );
+  });
+
+  // 海外加速兜底:presign-put 可选返回 accelerateUrl(同一 bucket/key)。只有普通地址两栈都因
+  // 网络层失败才换加速线路;HTTP 拒绝不换(加速解决不了签名/权限,还要多付加速流量费),
+  // 没有或无效的 accelerateUrl 时调用序列与原来完全一致。
+  it.each([
+    { name: '普通地址网络失败 → 加速地址成功', accelerateUrl: 'https://bucket.oss-accelerate.example/obj.png?Signature=ACC', normal: 'network', outcome: 'ok',
+      calls: ['undici https://oss.example/put', 'electron-net https://oss.example/put', 'undici https://bucket.oss-accelerate.example/obj.png?Signature=ACC'] },
+    { name: '普通地址被 HTTP 403 拒绝 → 不走加速', accelerateUrl: 'https://bucket.oss-accelerate.example/obj.png?Signature=ACC', normal: 'http-403', outcome: 'OSS PUT 失败 (403)',
+      calls: ['undici https://oss.example/put'] },
+    { name: '没有加速地址 → 两栈失败即结束', accelerateUrl: undefined, normal: 'network', outcome: 'OSS 上传失败',
+      calls: ['undici https://oss.example/put', 'electron-net https://oss.example/put'] },
+    { name: '加速地址无效 → 视同没有', accelerateUrl: 'javascript:alert(1)', normal: 'network', outcome: 'OSS 上传失败',
+      calls: ['undici https://oss.example/put', 'electron-net https://oss.example/put'] },
+    { name: 'HTTPS 地址解析失败 → 视同没有', accelerateUrl: 'https://[bad', normal: 'network', outcome: 'OSS 上传失败',
+      calls: ['undici https://oss.example/put', 'electron-net https://oss.example/put'] },
+  ] as const)('$name', async ({ accelerateUrl, normal, outcome, calls }) => {
+    apiFetch.mockImplementation(async (path: string) => {
+      if (path === PUT_PATH) return { putUrl: 'https://oss.example/put', key: KEY, expiresAt: 'x', ...(accelerateUrl ? { accelerateUrl } : {}) };
+      if (path === DEL_PATH) return { deleted: true };
+      throw new Error(`unexpected path ${path}`);
+    });
+    const seen: string[] = [];
+    const route = (transport: string) => async (url: string, init: RequestInit) => {
+      seen.push(`${transport} ${url}`);
+      // 加速地址与普通地址是同一份签名契约:ACL 头照带,body 复用同一份字节。
+      expect((init.headers as Record<string, string>)['x-oss-object-acl']).toBe('private');
+      expect(init.body).toBeInstanceOf(ArrayBuffer);
+      if (url === accelerateUrl) return { ok: true, status: 200, text: async () => '' };
+      if (normal === 'http-403') return { ok: false, status: 403, text: async () => '' };
+      throw new TypeError('fetch failed');
+    };
+    undiciFetchMock.mockImplementation(route('undici'));
+    netFetchMock.mockImplementation(route('electron-net'));
+
+    const result = uploadLocalFile('/fixture/a.png');
+    if (outcome === 'ok') {
+      expect((await result).key).toBe(KEY);
+      expect(apiFetch).not.toHaveBeenCalledWith(DEL_PATH, expect.anything());
+    } else {
+      await expect(result).rejects.toThrow(outcome);
+      expect(apiFetch).toHaveBeenCalledWith(DEL_PATH, expect.objectContaining({ body: { key: KEY } }));
+    }
+    expect(seen).toEqual(calls);
+  });
+
+  it('写入记忆时顺手清掉过期条目,长跑进程不会攒下一堆一次性 host', async () => {
+    // 清理原本只在"再次命中同一 host"时发生,多 region / 多 bucket 场景下这张
+    // 表会在 main 进程整个生命周期里只增不减。
+    __testing.electronNetPreferredHosts.set(
+      'stale-1.example',
+      Date.now() - __testing.TRANSPORT_PREFERENCE_TTL_MS - 1,
+    );
+    __testing.electronNetPreferredHosts.set('fresh.example', Date.now());
+    undiciFetchMock.mockRejectedValue(new TypeError('fetch failed'));
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => '' });
+
+    await uploadLocalFile('/tmp/a.png');
+
+    expect(__testing.electronNetPreferredHosts.has('stale-1.example')).toBe(false);
+    expect(__testing.electronNetPreferredHosts.has('fresh.example')).toBe(true);
+    expect(__testing.electronNetPreferredHosts.has('oss.example')).toBe(true);
+  });
+
+  it('记忆过期后回到 undici 主路径', async () => {
+    undiciFetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => '' });
+    __testing.electronNetPreferredHosts.set(
+      'oss.example',
+      Date.now() - __testing.TRANSPORT_PREFERENCE_TTL_MS - 1,
+    );
+
+    await uploadLocalFile('/tmp/a.png');
+
+    expect(undiciFetchMock).toHaveBeenCalledTimes(1);
+    expect(netFetchMock).not.toHaveBeenCalled();
+    expect(__testing.electronNetPreferredHosts.has('oss.example')).toBe(false);
+  });
+
+  it('undici 恢复可用后清掉记忆', async () => {
+    __testing.electronNetPreferredHosts.set('oss.example', Date.now());
+    netFetchMock.mockRejectedValue(new TypeError('net::ERR_FAILED'));
+    undiciFetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => '' });
+
+    await uploadLocalFile('/tmp/a.png');
+
+    expect(netFetchMock).toHaveBeenCalledTimes(1); // 记忆让它先试 Electron net
+    expect(undiciFetchMock).toHaveBeenCalledTimes(1);
+    expect(__testing.electronNetPreferredHosts.has('oss.example')).toBe(false);
+  });
+
+  it('流式 body 换栈时重新开流并关掉被放弃的那条,摘要按重传的字节算', async () => {
+    const size = __testing.STREAM_THRESHOLD + 1;
+    statMock.mockResolvedValue({ isFile: () => true, size });
+    const chunk = Buffer.alloc(1024 * 1024, 0x62);
+    const opened: Readable[] = [];
+    createReadStreamMock.mockImplementation(() => {
+      const source = Readable.from(
+        (function* chunks() {
+          for (let offset = 0; offset < __testing.STREAM_THRESHOLD; offset += chunk.length) {
+            yield chunk;
+          }
+          yield Buffer.from([0x21]);
+        })(),
+      );
+      opened.push(source);
+      return source;
+    });
+    undiciFetchMock.mockRejectedValue(new TypeError('fetch failed'));
+    netFetchMock.mockImplementation(drainingPut);
+
+    const r = await uploadLocalFile('/tmp/big.mp4');
+
+    // 两跳各开一次流:流只能消费一次,回退不重开就会传 0 字节还算出错误摘要。
+    expect(createReadStreamMock).toHaveBeenCalledTimes(2);
+    // 被放弃的那条必须关掉,否则每次换栈上传都漏一个 fd。
+    expect(opened[0].destroyed).toBe(true);
+    expect(r.size).toBe(size);
+    expect(r.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('源流异步读盘失败 → 不换栈重试,原样抛源错误(不埋进两栈汇总里)', async () => {
+    const size = __testing.STREAM_THRESHOLD + 1;
+    statMock.mockResolvedValue({ isFile: () => true, size });
+    // 真实的 createReadStream 失败是异步 'error' 事件,不在调用点 throw。
+    createReadStreamMock.mockImplementation(
+      () =>
+        new Readable({
+          read() {
+            this.destroy(Object.assign(new Error('EIO: read failed'), { code: 'EIO' }));
+          },
+        }),
+    );
+    undiciFetchMock.mockImplementation(drainingPut);
+
+    await expect(uploadLocalFile('/tmp/broken.mp4')).rejects.toThrow('EIO: read failed');
+
+    expect(netFetchMock).not.toHaveBeenCalled();
+    expect(createReadStreamMock).toHaveBeenCalledTimes(1);
+    // 本地故障也要清掉已 presign 的对象。
+    expect(apiFetch).toHaveBeenCalledWith(
+      DEL_PATH,
+      expect.objectContaining({ method: 'DELETE', body: { key: KEY } }),
+    );
+  });
+});
+
+describe('uploadBuffer — 内存字节(base64 附件)', () => {
+  it.each(['presign', 'put'])('discards a stale in-memory attachment after %s', async stage => {
+    let current = true;
+    if (stage === 'presign') apiFetch.mockImplementationOnce(async () => { current = false; return { putUrl: 'https://oss.example/put', key: KEY }; });
+    else undiciFetchMock.mockImplementationOnce(async () => { current = false; return { ok: true, status: 200 }; });
+    await expect(uploadBuffer(Buffer.from([1]), { ext: 'png', assertCurrent: () => { if (!current) throw new Error('stale'); } })).rejects.toThrow('stale');
+    expect(apiFetch.mock.calls.map(([path]) => path)).toEqual([PUT_PATH, DEL_PATH]);
+    expect(undiciFetchMock).toHaveBeenCalledTimes(stage === 'put' ? 1 : 0);
+  });
+
+  it('presign-put 带 size/ext/contentType,整体 PUT,返回 key', async () => {
+    okPut();
+    const r = await uploadBuffer(Buffer.from([1, 2, 3, 4, 5]), {
+      ext: 'png',
+      contentType: 'image/png',
+    });
+    expect(apiFetch).toHaveBeenCalledWith(
+      PUT_PATH,
+      expect.objectContaining({ body: { size: 5, ext: 'png', contentType: 'image/png' } }),
+    );
+    const [url, init] = undiciFetchMock.mock.calls[0];
+    expect(url).toBe('https://oss.example/put');
+    expect(init.body).toBeInstanceOf(ArrayBuffer);
+    expect(init.headers['Content-Length']).toBeUndefined();
+    expect(r).toEqual({
+      key: KEY,
+      size: 5,
+      contentType: 'image/png',
+      sha256: createHash('sha256')
+        .update(Buffer.from([1, 2, 3, 4, 5]))
+        .digest('hex'),
+    });
+  });
+
+  it('空字节 → 抛错,不上传', async () => {
+    await expect(uploadBuffer(Buffer.alloc(0), { ext: 'png' })).rejects.toThrow(/空字节/);
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('downloadToFile — 原子完整性校验', () => {
+  it.each([403, 500])('preserves a safe code and HTTP %s without publishing a file', async (status) => {
+    netFetchMock.mockResolvedValue({ ok: false, status });
+    await expect(downloadToFile(KEY, '/tmp/final.bin')).rejects.toMatchObject({ code: 'OSS_DOWNLOAD_FAILED', status });
+    expect(createWriteStreamMock).not.toHaveBeenCalled();
+    expect(renameMock).not.toHaveBeenCalled();
+  });
+
+  it('拒绝超出声明大小的流，不发布目标文件', async () => {
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, body: webBody(Uint8Array.from([1, 2, 3])) });
+    await expect(downloadToFile(KEY, '/tmp/final.bin', { size: 1, sha256: 'a'.repeat(64) }))
+      .rejects.toThrow('附件下载超出声明大小');
+    expect(renameMock).not.toHaveBeenCalled();
+    expect(rmMock).toHaveBeenCalledWith(expect.stringMatching(/\.part$/), { force: true });
+  });
+  it('大小和 SHA-256 都匹配后才发布目标文件', async () => {
+    const bytes = Uint8Array.from([1, 2, 3]);
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, body: webBody(bytes) });
+    const expected = {
+      size: bytes.byteLength,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    };
+
+    await expect(downloadToFile(KEY, '/tmp/final.bin', expected)).resolves.toBeUndefined();
+
+    expect(createWriteStreamMock.mock.calls[0]?.[0]).toMatch(/\.part$/);
+    expect(renameMock).toHaveBeenCalledWith(expect.stringMatching(/\.part$/), '/tmp/final.bin');
+    expect(rmMock).not.toHaveBeenCalled();
+  });
+
+  it('截断时删除 part 文件且不发布', async () => {
+    const bytes = Uint8Array.from([1, 2, 3]);
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, body: webBody(bytes) });
+
+    await expect(
+      downloadToFile(KEY, '/tmp/final.bin', {
+        size: 4,
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+      }),
+    ).rejects.toThrow(/下载不完整/);
+
+    expect(renameMock).not.toHaveBeenCalled();
+    expect(rmMock).toHaveBeenCalledWith(expect.stringMatching(/\.part$/), { force: true });
+  });
+
+  it('同长度内容损坏时由 SHA-256 发现并清理', async () => {
+    const expectedBytes = Uint8Array.from([1, 2, 3]);
+    const actualBytes = Uint8Array.from([1, 2, 4]);
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, body: webBody(actualBytes) });
+
+    await expect(
+      downloadToFile(KEY, '/tmp/final.bin', {
+        size: expectedBytes.byteLength,
+        sha256: createHash('sha256').update(expectedBytes).digest('hex'),
+      }),
+    ).rejects.toThrow(/完整性校验失败/);
+
+    expect(renameMock).not.toHaveBeenCalled();
+    expect(rmMock).toHaveBeenCalled();
+  });
+});
+
+/**
+ * 回归(2026-10-31):手机发来的附件取件卡在 presign / OSS 响应上永不结束,被控端一直不回复;
+ * 手机超时后只能当作「结果未知」反复重发,任务的第一条消息始终进不去。首次数据前必须在
+ * 最短的 15s 等待窗口内以带码错误结束(上层据此回 DEVICE_LINK_MEDIA_TRANSFER_FAILED),
+ * 但只要数据还在到,就不能按总耗时截断大附件。
+ */
+describe('downloadToFile — 无进展超时', () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+  afterEach(() => vi.useRealTimers());
+  const never = () => new Promise<never>(() => {});
+
+  it.each([
+    ['presign 无响应', 8_000, () => apiFetch.mockImplementationOnce(never)],
+    ['OSS 响应头无响应', 12_000, () => netFetchMock.mockImplementationOnce(never)],
+    [
+      '正文传到一半停住',
+      15_000,
+      () =>
+        netFetchMock.mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          body: new ReadableStream({ start: (c) => c.enqueue(Uint8Array.from([1])) }),
+        }),
+    ],
+  ])('%s → 超时报 OSS_DOWNLOAD_STALLED,不发布文件', async (_case, waitMs, stall) => {
+    stall();
+    const settled = expect(downloadToFile(KEY, '/tmp/final.bin')).rejects.toMatchObject({
+      code: 'OSS_DOWNLOAD_STALLED',
+    });
+    await vi.advanceTimersByTimeAsync(waitMs);
+    await settled;
+    expect(renameMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['响应头', '首个正文字节'])('申请地址已耗时后%s停滞,累计等待仍短于手机 15s 窗口', async (phase) => {
+    apiFetch.mockImplementationOnce(() => new Promise((resolve) => {
+      setTimeout(() => resolve({ getUrl: 'https://oss.example/get', expiresAt: 'x' }), 7_000);
+    }));
+    if (phase === '响应头') netFetchMock.mockImplementationOnce(never);
+    else netFetchMock.mockImplementationOnce(() => new Promise((resolve) => {
+      setTimeout(() => resolve({ ok: true, status: 200, body: new ReadableStream() }), 1_000);
+    }));
+    const failed = vi.fn();
+    const download = downloadToFile(KEY, '/tmp/final.bin').catch(failed);
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(failed).toHaveBeenCalledWith(expect.objectContaining({ code: 'OSS_DOWNLOAD_STALLED' }));
+    await download;
+    expect(renameMock).not.toHaveBeenCalled();
+  });
+
+  it('数据持续到达时总耗时超过上限也照常完成', async () => {
+    const bytes = Uint8Array.from([1, 2, 3]);
+    let next = 0;
+    netFetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      // 每 10s 到一个字节,总计 40s:每段都短于无进展上限,总时长远超它。
+      body: new ReadableStream({
+        pull: (c) =>
+          new Promise<void>((resolve) =>
+            setTimeout(() => {
+              if (next < bytes.length) c.enqueue(bytes.subarray(next, ++next));
+              else c.close();
+              resolve();
+            }, 10_000),
+          ),
+      }),
+    });
+    const done = downloadToFile(KEY, '/tmp/final.bin', {
+      size: bytes.byteLength,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+    await vi.advanceTimersByTimeAsync(45_000);
+    await expect(done).resolves.toBeUndefined();
+    expect(renameMock).toHaveBeenCalledWith(expect.stringMatching(/\.part$/), '/tmp/final.bin');
+  });
+
+  it('调用方取消仍按取消结束,不报成超时', async () => {
+    netFetchMock.mockImplementationOnce(never);
+    const caller = new AbortController();
+    const reason = new Error('cancelled by caller');
+    const settled = expect(
+      downloadToFile(KEY, '/tmp/final.bin', undefined, undefined, caller.signal),
+    ).rejects.toBe(reason);
+    await vi.advanceTimersByTimeAsync(0);
+    caller.abort(reason);
+    await settled;
+  });
+});
+
+describe('downloadToBuffer', () => {
+  it('presign-get + GET 整文件 → Buffer + contentType', async () => {
+    const ab = new Uint8Array([1, 2, 3]).buffer;
+    netFetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      arrayBuffer: async () => ab,
+      headers: { get: (h: string) => (h === 'content-type' ? 'image/png' : null) },
+    });
+    const r = await downloadToBuffer(KEY);
+    expect(apiFetch).toHaveBeenCalledWith(
+      GET_PATH,
+      expect.objectContaining({ body: { key: KEY } }),
+    );
+    expect(netFetchMock.mock.calls[0][0]).toBe('https://oss.example/get');
+    expect([...r.bytes]).toEqual([1, 2, 3]);
+    expect(r.contentType).toBe('image/png');
+  });
+
+  it('GET 失败 → 抛错', async () => {
+    netFetchMock.mockResolvedValue({ ok: false, status: 404, text: async () => '' });
+    await expect(downloadToBuffer(KEY)).rejects.toThrow(/OSS GET/);
+  });
+});
+
+describe('openMediaStream — range 流式', () => {
+  it('带 Range → 转发 Range 头,返回原始 206 Response(不 buffer)', async () => {
+    const resp = { ok: true, status: 206, headers: { get: () => null } };
+    netFetchMock.mockResolvedValue(resp);
+    const out = await openMediaStream(KEY, 'bytes=0-1023');
+    const [url, init] = netFetchMock.mock.calls[0];
+    expect(url).toBe('https://oss.example/get');
+    expect(init.headers['Range']).toBe('bytes=0-1023');
+    expect(out).toBe(resp); // 原样透传
+  });
+
+  it('无 Range → 整文件 GET,不带 Range 头', async () => {
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, headers: { get: () => null } });
+    await openMediaStream(KEY);
+    const [, init] = netFetchMock.mock.calls[0];
+    expect(init.headers['Range']).toBeUndefined();
+  });
+
+  it('非 2xx/206 → 抛错', async () => {
+    netFetchMock.mockResolvedValue({ ok: false, status: 500, headers: { get: () => null } });
+    await expect(openMediaStream(KEY, 'bytes=0-1')).rejects.toThrow(/OSS GET/);
+  });
+});
+
+describe('removeRemote — best-effort', () => {
+  it('成功 → DELETE 带 key', async () => {
+    await removeRemote(KEY);
+    expect(apiFetch).toHaveBeenCalledWith(
+      DEL_PATH,
+      expect.objectContaining({ method: 'DELETE', body: { key: KEY } }),
+    );
+  });
+
+  it('server 报错 → 吞掉不抛(清理失败不阻断主流程)', async () => {
+    apiFetch.mockRejectedValue(new Error('boom'));
+    await expect(removeRemote(KEY)).resolves.toBeUndefined();
+  });
+});
+
+describe('__testing.extOf / mimeOf', () => {
+  it('extOf:取小写裸扩展名,无扩展名 → bin', () => {
+    expect(__testing.extOf('/tmp/A.PNG')).toBe('png');
+    expect(__testing.extOf('/tmp/clip.MP4')).toBe('mp4');
+    expect(__testing.extOf('/tmp/noext')).toBe('bin');
+  });
+  it('mimeOf:已知映射 / 未知回落 octet-stream', () => {
+    expect(__testing.mimeOf('mp4')).toBe('video/mp4');
+    expect(__testing.mimeOf('png')).toBe('image/png');
+    expect(__testing.mimeOf('xyz')).toBe('application/octet-stream');
+  });
+});
+
+describe('integrity regression coverage', () => {
+  it('deletes the OSS object when streamed bytes no longer match the presigned size', async () => {
+    const actualSize = __testing.STREAM_THRESHOLD + 1;
+    statMock.mockResolvedValue({ isFile: () => true, size: actualSize + 1 });
+    const chunk = Buffer.alloc(1024 * 1024, 0x62);
+    createReadStreamMock.mockImplementation(() =>
+      Readable.from(
+        (function* chunks() {
+          for (let offset = 0; offset < __testing.STREAM_THRESHOLD; offset += chunk.length) {
+            yield chunk;
+          }
+          yield Buffer.from([0x21]);
+        })(),
+      ),
+    );
+    undiciFetchMock.mockImplementation(drainingPut);
+
+    await expect(uploadLocalFile('/tmp/changed.mp4')).rejects.toThrow();
+    expect(apiFetch).toHaveBeenCalledWith(
+      DEL_PATH,
+      expect.objectContaining({ method: 'DELETE', body: { key: KEY } }),
+    );
+  });
+
+  it('deletes the OSS object when a streamed PUT fails on both transports', async () => {
+    const size = __testing.STREAM_THRESHOLD + 1;
+    statMock.mockResolvedValue({ isFile: () => true, size });
+    createReadStreamMock.mockImplementation(() => Readable.from([Buffer.alloc(1024, 0x62)]));
+    undiciFetchMock.mockRejectedValue(
+      Object.assign(new Error('socket reset'), { code: 'ECONNRESET' }),
+    );
+    netFetchMock.mockRejectedValue(new TypeError('net::ERR_CONNECTION_RESET'));
+
+    await expect(uploadLocalFile('/tmp/interrupted.mp4')).rejects.toThrow(
+      /ECONNRESET.*net::ERR_CONNECTION_RESET/,
+    );
+    expect(apiFetch).toHaveBeenCalledWith(
+      DEL_PATH,
+      expect.objectContaining({ method: 'DELETE', body: { key: KEY } }),
+    );
+  });
+
+  it('deletes the OSS object when the source stream errors while being read', async () => {
+    const size = __testing.STREAM_THRESHOLD + 1;
+    statMock.mockResolvedValue({ isFile: () => true, size });
+    createReadStreamMock.mockImplementation(() => {
+      throw new Error('source read failed');
+    });
+
+    await expect(uploadLocalFile('/tmp/source-error.mp4')).rejects.toThrow('source read failed');
+    // 源流打不开是本机故障,换传输栈重试没有意义。
+    expect(netFetchMock).not.toHaveBeenCalled();
+    expect(apiFetch).toHaveBeenCalledWith(
+      DEL_PATH,
+      expect.objectContaining({ method: 'DELETE', body: { key: KEY } }),
+    );
+  });
+
+  it('reports progress while bytes are written to the random part file', async () => {
+    const bytes = Uint8Array.from([1, 2, 3]);
+    netFetchMock.mockResolvedValue({ ok: true, status: 200, body: webBody(bytes) });
+    const onProgress = vi.fn();
+
+    await downloadToFile(KEY, '/tmp/final.bin', undefined, onProgress);
+
+    expect(onProgress).toHaveBeenCalledWith(bytes.byteLength);
+  });
+});
+
+/** 像 undici / Chromium 那样把流式 body 抽干后回 200(不抽干 counter 不会 flush)。 */
+async function drainingPut(_url: string, init: RequestInit) {
+  if (init.body instanceof ReadableStream) {
+    const reader = init.body.getReader();
+    while (!(await reader.read()).done) {
+      /* drain */
+    }
+  }
+  return { ok: true, status: 200, text: async () => '' };
+}
+
+function webBody(bytes: Uint8Array): ReadableStream<Uint8Array> {
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
+  });
+}

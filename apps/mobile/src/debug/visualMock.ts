@@ -1,0 +1,1489 @@
+import { DEVICE_LINK_USAGE_WIDGET_SNAPSHOT_CHANNEL, type MobileUsageWidgetSnapshotResult } from '@cindy/maker-shared/device-link-contract';
+import { findRemoteHistoryView } from '@/session/remoteHistoryViews';
+import { pluginPreviewFixture } from './pluginPreviewFixture';
+import { groupExecutionVisualFixture } from './groupExecutionVisualFixture';
+import { attachmentPreviewFixture } from "./attachmentPreviewFixture";
+import { AUDIO_ATTACHMENT_FIXTURE, audioAttachmentFixture, audioFixtureTracks } from "./audioAttachmentFixture";
+import { githubPrVisualFixture } from './githubPrVisualFixture';
+import { groupMaskVisualFixture } from './groupMaskVisualFixture';
+import { groupSettingsVisualFixture } from './groupSettingsVisualFixture';
+import { groupMentionVisualFixture } from './groupMentionVisualFixture';
+import { groupLinkVisualFixture } from './groupLinkVisualFixture';
+import { sessionImportVisualFixture } from './sessionImportVisualFixture';
+import { SHARED_REMOTE_CONTROL_FIXTURE } from '@cindy/maker-shared/fixtures';
+import { buildUiMockRows, UI_MOCK_PI_CONTEXT_USAGE, UI_MOCK_SHOWCASE_PROJECTS, type UiMockSessionRow } from '@cindy/maker-shared/ui-mock';
+import { projectHistoryView } from '@cindy/maker-shared/message-window';
+import { TASK_TAG_COLORS, type TaskTagRequest, type TaskTagResult } from '@cindy/maker-shared';
+import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND } from '@cindy/maker-shared/botGroupChat';
+import { ApiError, type ApiFetchOptions } from '@/api/client';
+import { DeviceLinkError, ORCA_WORKER_PERMISSION_PREFERENCE, ORCA_WORKER_PREFS_WINDOW_UNAVAILABLE, REMOTE_RESOURCE_GET_CHANNEL, type DeviceView, type LinkAcceptPayload, type RemoteResource, type RemoteResourceRef } from '@cindy/device-link';
+import type { MobileUser } from '@/auth/AuthContext';
+import { getMobileAuthOwner, setMobileAuthOwner } from '@/auth/authOwnerGeneration';
+import { refreshRemoteProjectAliases, setRemoteProjectAliasesAccount } from '@/session/remoteProjectAliases';
+import { PROJECT_AUTO_ICON_CHANNEL, PROJECT_ICON_IMAGE_CHANNEL, isProjectImageDraft, PROJECT_ALIASES_GET_CHANNEL, PROJECT_SETTINGS_SET_CHANNEL, validProjectIcon } from '@cindy/maker-shared/project-alias-sync';
+import { MOBILE_VISUAL_MOCK_REALDATA_URL } from '@/config/env';
+import { MOBILE_ALBERT_BRAND, MOBILE_BRAND_NAME } from '@/config/branding';
+import type { DeviceLinkContextValue, DeviceLinkInvokeOptions } from '@/device-link/DeviceLinkContext';
+import type {
+  FileBrowserListAllFilesResult,
+  FileBrowserReadFileResult,
+  FileBrowserSearchCollectResult,
+  FileBrowserThumbnailResult,
+  FileBrowserCapsResult,
+  MobileMakerTransport,
+  RemoteDirectoryListResult,
+  RemotePathStatResult,
+  RemoteTextFilePreviewResult,
+} from '@/device-link/mobileMakerTransport';
+import { remoteSessionStore } from '@/session/remoteSessionStore';
+import { readRemoteCollectionCache } from '@/device-link/remoteResourceAvailability';
+import { pluginVisualFixture } from '@/debug/pluginVisualFixture';
+import { prCardVisualFixture } from '@/debug/prCardVisualFixture';
+import { mailDraftCardFixture, mailVisualFixture, VISUAL_MAIL_DRAFT_CALL_ID, VISUAL_MAIL_DRAFT_SESSION_ID } from '@/debug/mailVisualFixture';
+import { teammateVisualFixture, teammateVisualReplyAt, VISUAL_TEAMMATE_SESSION_ID, VISUAL_TEAMMATE_THREAD_ROOT_ID, visualTeammateThreads } from '@/debug/teammateVisualFixture';
+import { markdownPreviewFixture } from '@/debug/markdownPreviewFixture';
+import type { InputProjection, PendingInteraction, QueuedRemoteMessage, RemoteMessage, RemoteSession } from '@/session/types';
+
+export const VISUAL_MOCK_DEVICE_ID = 'cindy-visual-mock-mac';
+export const VISUAL_MOCK_DEVICE_NAME = 'Mac Studio';
+export const VISUAL_MOCK_OFFLINE_DEVICE_ID = 'cindy-visual-mock-offline-mac';
+const VISUAL_MOCK_REALDATA_DEVICE_ID = 'cindy-realdata-mac';
+const VISUAL_MOCK_REALDATA_DEVICE_NAME = 'CINDY Real Data Mac';
+export const VISUAL_MOCK_SESSION_ID = 'session-primary';
+const retainedInputSession = 'visual-retained-inputs';
+export const VISUAL_REALDATA_TIMEOUT_MS = 5_000;
+
+interface VisualRealDataSnapshot {
+  schema: 'cindy-mobile-visual-realdata-v1';
+  device: {
+    deviceId: string;
+    name: string;
+    platform?: string;
+    appVersion?: string;
+  };
+  selectedSessionId: string | null;
+  sessions: RemoteSession[];
+  messagesBySession: Record<string, RemoteMessage[]>;
+  pendingInteractionsBySession?: Record<string, PendingInteraction[]>;
+  projectionsBySession?: Record<string, InputProjection>;
+}
+
+// Explicit DEV mock replay: empty history first, then a delayed first row.
+// Changing the suffix varies delivery around the native transition/reveal window.
+const entryReplayCounts = new Map<string, number>();
+function entryReplayMessages(sessionId: string): RemoteMessage[] {
+  if (!entryReplayCounts.has(sessionId)) {
+    entryReplayCounts.set(sessionId, 0);
+    const index = Number(sessionId.split('-').at(-1)) || 0;
+    const delay = index >= 60 ? 10_000 : [0, 16, 100, 299, 301, 1200][index % 6];
+    for (const [count, at] of [[1, delay], [2, delay + 400], [3, delay + 800]] as const) {
+      setTimeout(() => {
+        entryReplayCounts.set(sessionId, count);
+        findRemoteHistoryView(VISUAL_MOCK_DEVICE_ID, sessionId)?.invalidate();
+      }, at);
+    }
+    if (index >= 20) setTimeout(() => {
+      // Explicit test-only CPU stall overlaps initial reveal. Never runs for regular mock tasks.
+      const until = performance.now() + 900;
+      while (performance.now() < until) { /* simulate a busy JS thread */ }
+    }, delay + 550);
+    return [];
+  }
+  return [
+    message(sessionId, 'replay-user', 'user', 'First message after an empty task', -3000),
+    message(sessionId, 'replay-progress', 'assistant', 'The task is running.', -2000),
+    message(sessionId, 'replay-result', 'assistant', `Completed replay ${sessionId.split('-').at(-1)}. This result must be visible.`, -1000),
+  ].slice(0, entryReplayCounts.get(sessionId));
+}
+// Synthetic Codex interaction replay for the native mobile acceptance loop.
+// Uses real cards/stores; only the remote host receipt is supplied by this fixture.
+const codexQuestionSession = 'visual-codex-questions';
+const codexUrlSession = 'visual-codex-url';
+const codexFormSession = 'visual-codex-form';
+let codexFormAnswers: Record<string, string> | null = null;
+const codexFormQuestions = () => [
+  { id: 'name', question: 'Name', answerConstraints: { required: true, minLength: 3, maxLength: 5 } },
+  { id: 'kind', question: 'Kind', options: [{ label: 'Personal' }, { label: 'Other' }],
+    answerConstraints: { required: true, choices: ['Personal', 'Other'] } },
+];
+const codexQuestionIds = [0, 1].map((i) => JSON.stringify(['request_user_input_async', 'visual-codex', i]));
+let codexQuestionAnswers: Record<string, string> | null = null;
+let codexUrlCompleted = false;
+const codexQuestions = () => codexQuestionIds.map((id) => ({ id, question: '验收结果？', options: [{ label: 'A' }, { label: 'B' }] }));
+// Explicit mock task: the old peer accepts an input, but only the second
+// confirmation page contains its saved row. The normal task screen and outbox
+// own the transition, queue and retry button.
+const outboxConfirmationSession = 'visual-outbox-confirmation';
+const outboxFailureSession = 'visual-outbox-failure';
+const outboxRetrySession = 'visual-outbox-retry';
+const outboxConfirmationRows: RemoteMessage[] = [];
+const outboxRetryRows: RemoteMessage[] = [];
+let unconfirmedVisualRow: RemoteMessage | undefined;
+let outboxConfirmationReadMissed = false;
+let missedOutboxClientId: string | undefined;
+let outboxRetryHostUpgraded = false;
+const NOW = Date.parse('2026-07-18T08:00:00.000Z');
+const ISO_NOW = new Date(NOW).toISOString();
+// Built on first use: this module is imported by production code, and only the dev mock reads it.
+let uiMockRows: ReturnType<typeof buildUiMockRows> | null = null;
+const getUiMockRows = () =>
+  (uiMockRows ??= buildUiMockRows({ now: NOW, projectRoot: '/Users/demo/Projects' }));
+const IMAGE_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABaAgMAAABCqLXBAAAADFBMVEX9/f2BgoIgISTY2NXfCK5xAAAACXBIWXMAAAsTAAALEwEAmpwYAAACCklEQVR42uWXsU7DMBBAk1rqgKyy9xM6nVSJoQv9BJaKlbVh4QcQfEIXWMsQiSZFav8Ao0hMGVhY+IRMmTogVebslsah1Hd0QYKrYrXOq+98Pp99QcAW+bUDPrtF9U5gt8q7kGfmgRwlAwGmxW7zLjdvu931v5lqxYCSU2VY6KWkPNgBIxpMFI7ZSknVg3SOIzZjei7tETa9OQ22jJGdPg2GE2wKjh+n+Aw54PAPguFmUWM/6MSP8oKdCrz2gk6gjbygE3l3vwzWN8doJxjWN0y8E2zUwcmeYFIueKrR5IIzmQS/HXHcE2O+CjngSAaZUUmCNmoKBtjPJECbAdqfBzSYyACEbNLgNMiEyYAM0ORpBmjWM8gaDFBIUEGDqVpybASQ1WRe3fx9UXcPHmKgntdgLdGf1B0uXIf7wD5OZrOEHtXmIJEmtdBhBqvI5gSueuIELnsrmC0UscCbarv6wUtmkkp0wQPv9bvhbklwrJfWABLUWkfGgLOtJcS7hxtmCL6l6Uy/bAUFigPOEET3POrSC0ZIoFgDvKo7htC6mK7B3Ufc1IKLMTbKe2jOLLi8wqb0HsPHuhIvqJmgcEHlAQ9dsPSAronf616Dej9QccHyn1y5aDn/ydWVfRlmX6/ZF3ZWCYDHuWQVFXZcVpmCKV7Rhc/AFj6C48esqtrIoktIQYuE1XhAfgL4ANer/BnN/IZTAAAAAElFTkSuQmCC';
+
+export const visualMockUser: MobileUser = {
+  id: 'visual-mock-user',
+  name: 'Visual Mock User',
+  avatar: null,
+  email: MOBILE_ALBERT_BRAND ? 'visual-mock@albert.local' : 'visual-mock@cindy.local',
+  membershipKind: 'personal',
+  membershipRole: 'owner',
+  orgId: null,
+  orgName: null,
+  orgLogoUrl: null,
+  passportId: 'visual-mock-passport',
+};
+
+let realDataSnapshot: VisualRealDataSnapshot | null = null;
+let realDataLoadPromise: Promise<VisualRealDataSnapshot | null> | null = null;
+let preparedContextPromise: Promise<DeviceLinkContextValue> | null = null;
+let didWarnRealDataLoad = false;
+const deletedDeviceIds = new Set<string>();
+// Synthetic task edits last only for this mock process; never touch real-data snapshots.
+const taskMetaOverrides = new Map<string, Partial<RemoteSession>>();
+const renamedDevices = new Map<string, string>();
+// 模拟电脑上的协同角色清单：最近使用在前，增删只在本次进程内生效。
+let workerRoles: Array<{ role: string; [key: string]: unknown }> = [
+  { role: 'reviewer' }, { role: 'developer' }, { role: 'tester' },
+];
+
+export function visualMockDevices(): DeviceView[] {
+  const realData = realDataSnapshot;
+  const awaitingRealData = MOBILE_VISUAL_MOCK_REALDATA_URL && !didWarnRealDataLoad;
+  const desktopDevice = realData
+    ? {
+        deviceId: realData.device.deviceId,
+        name: realData.device.name,
+        platform: realData.device.platform ?? 'darwin',
+        appVersion: realData.device.appVersion ?? '0.0.0-realdata-preview',
+      }
+    : {
+        deviceId: awaitingRealData ? VISUAL_MOCK_REALDATA_DEVICE_ID : VISUAL_MOCK_DEVICE_ID,
+        name: awaitingRealData ? VISUAL_MOCK_REALDATA_DEVICE_NAME : VISUAL_MOCK_DEVICE_NAME,
+        platform: 'darwin',
+        appVersion: awaitingRealData ? '0.0.0-realdata-preview' : '0.0.0-visual-mock',
+      };
+  return [
+    {
+      deviceId: 'visual-mock-phone',
+      name: 'iPhone 17 Pro',
+      platform: 'ios',
+      appVersion: '1.0.0',
+      lastSeenAt: ISO_NOW,
+      online: true,
+      busy: false,
+      remoteControlEnabled: false,
+      isSelf: true,
+    },
+    {
+      deviceId: desktopDevice.deviceId,
+      name: desktopDevice.name,
+      platform: desktopDevice.platform,
+      appVersion: desktopDevice.appVersion,
+      lastSeenAt: ISO_NOW,
+      online: true,
+      busy: false,
+      remoteControlEnabled: true,
+      isSelf: false,
+    },
+    // Opt-in six-computer glance scene; regular mocks and imported data stay unchanged.
+    ...(!realData && !awaitingRealData && process.env.EXPO_PUBLIC_CINDY_GLANCE_MULTI_DEVICE_DEMO === '1'
+      ? ['Studio', 'MacBook Pro', 'Windows PC', 'Mac mini', 'Linux Desktop'].map((name, index) => ({
+        deviceId: `visual-glance-computer-${index}`, name: `Demo ${name}`,
+        platform: 'darwin', appVersion: '0.0.0-visual-mock', lastSeenAt: ISO_NOW,
+        online: true, busy: false, remoteControlEnabled: true, isSelf: false,
+      })) : []),
+    {
+      deviceId: VISUAL_MOCK_OFFLINE_DEVICE_ID,
+      name: 'CINDY Offline Mock Mac',
+      platform: 'darwin',
+      appVersion: '0.0.0-visual-mock',
+      lastSeenAt: ISO_NOW,
+      online: false,
+      busy: false,
+      remoteControlEnabled: false,
+      isSelf: false,
+    },
+  ].filter((device) => !deletedDeviceIds.has(device.deviceId))
+    .map((device) => ({ ...device, name: renamedDevices.get(device.deviceId) ?? device.name }));
+}
+
+const visualProjectNames = new Map<string, string>();
+const visualProjectIcons = new Map<string, string>();
+const visualProjectImages = new Map<string, string>();
+let visualProjectImageRevision = 0;
+function visualProjectInfo() {
+  return {
+    aliases: Array.from(visualProjectNames, ([projectKey, alias]) => ({ projectKey, alias })),
+    icons: Object.fromEntries(visualProjectIcons),
+    platform: 'darwin',
+    settingsSupported: true,
+    settingsVersion: 5,
+    ownerStamp: { dataOwnerId: visualMockUser.id, ownerGeneration: 1 },
+  };
+}
+
+export function seedVisualMockStore(): void {
+  // The startup/home-entry gate needs the same owner as the mock AuthProvider.
+  setMobileAuthOwner(visualMockUser.id);
+  const seededRealData = seedRealDataStore(realDataSnapshot);
+  if (seededRealData) return;
+  setRemoteProjectAliasesAccount(visualMockUser.id, getMobileAuthOwner().generation);
+  void refreshRemoteProjectAliases(VISUAL_MOCK_DEVICE_ID, async () => visualProjectInfo());
+
+  // The mock auth owner is generation zero. Establish its empty in-memory roster cache
+  // before the six-host scene's ordinary roster replies populate it.
+  if (process.env.EXPO_PUBLIC_CINDY_GLANCE_MULTI_DEVICE_DEMO === '1')
+    readRemoteCollectionCache(`${visualMockUser.id}:0`, 'teammates');
+  const sessions = visualMockSessions();
+  remoteSessionStore.setDeviceIdentity(visualMockDevices().map((device) => ({
+    deviceId: device.deviceId,
+    name: device.name,
+  })));
+  remoteSessionStore.setDeviceSessions(VISUAL_MOCK_DEVICE_ID, VISUAL_MOCK_DEVICE_NAME, sessions);
+  for (const session of sessions) {
+    remoteSessionStore.setMessages(session.id, visualMockMessages(session.id));
+    remoteSessionStore.setInputProjection(session.id, visualMockProjection(session.id));
+    remoteSessionStore.setPendingInteractions(session.id, visualMockPendingInteractions(session.id));
+  }
+  remoteSessionStore.setActiveSessionSnapshots(VISUAL_MOCK_DEVICE_ID, [
+    { sessionId: 'visual-running', isTurnRunning: true, activityPhase: 'running', activityAttention: false },
+    { sessionId: 'visual-automation-running', isTurnRunning: true, activityPhase: 'running', activityAttention: false },
+    { sessionId: 'visual-pending', isTurnRunning: true, activityPhase: 'needs-interaction', activityAttention: true },
+  ]);
+  void loadVisualRealDataSnapshot().then((snapshot) => {
+    seedRealDataStore(snapshot);
+  });
+}
+
+/** Import before mounting Home: otherwise its cached list races the default
+ * eight demo tasks and a presence snapshot with the placeholder device name.
+ * Sharing the preparation also avoids double seeding under StrictMode. */
+export function prepareVisualMockDeviceLinkContext(): Promise<DeviceLinkContextValue> {
+  preparedContextPromise ??= loadVisualRealDataSnapshot().then(() => {
+    seedVisualMockStore();
+    return createVisualMockDeviceLinkContext();
+  });
+  return preparedContextPromise;
+}
+
+export function createVisualMockDeviceLinkContext(): DeviceLinkContextValue {
+  const realData = realDataSnapshot;
+  const awaitingRealData = MOBILE_VISUAL_MOCK_REALDATA_URL && !didWarnRealDataLoad;
+  const deviceId = realData?.device.deviceId
+    ?? (awaitingRealData ? VISUAL_MOCK_REALDATA_DEVICE_ID : VISUAL_MOCK_DEVICE_ID);
+  const deviceName = realData?.device.name
+    ?? (awaitingRealData ? VISUAL_MOCK_REALDATA_DEVICE_NAME : VISUAL_MOCK_DEVICE_NAME);
+  return {
+    status: 'online',
+    recoveringDeviceIds: new Set(),
+    readDeviceList: async () => ({ devices: visualMockDevices() }),
+    connectionIssue: null,
+    presenceVersion: 1,
+    connectionEpoch: 1,
+    rosterVersion: 0,
+    getSubscriptionIdentity: () => 1,
+    lastPresenceSnapshot: {
+      deviceId,
+      deviceName,
+      platform: realData?.device.platform ?? 'darwin',
+      appVersion: realData?.device.appVersion ?? '0.0.0-visual-mock',
+      online: true,
+      remoteControlEnabled: true,
+      busy: false,
+      lastSeenAt: NOW,
+    },
+    getPresenceAvailability: (candidateDeviceId: string) =>
+      candidateDeviceId === deviceId ? true
+        : visualMockDevices().find(device => device.deviceId === candidateDeviceId)?.online === true ? true : null,
+    openLink: async (): Promise<LinkAcceptPayload> => ({
+      appVersion: '0.0.0-visual-mock',
+      allowlistHash: 'visual-mock',
+    }),
+    reopenLink: async (): Promise<LinkAcceptPayload> => ({
+      appVersion: '0.0.0-visual-mock',
+      allowlistHash: 'visual-mock',
+    }),
+    recoverWaitingPeer: async () => true,
+    closeLink: () => undefined,
+    invoke: visualMockInvoke,
+    subscribe: async () => undefined,
+    unsubscribe: async () => undefined,
+    onAgentsChanged: () => () => undefined,
+    onRemoteResourceChanged: () => () => undefined,
+  };
+}
+
+async function visualMockInvoke<T = unknown>(
+  _deviceId: string,
+  channel: string,
+  args: unknown[] = [],
+  options?: DeviceLinkInvokeOptions,
+): Promise<T> {
+  if (channel === DEVICE_LINK_USAGE_WIDGET_SNAPSHOT_CHANNEL && _deviceId === VISUAL_MOCK_DEVICE_ID) {
+    const now = new Date();
+    const readings = [
+      { id: 'claude', name: 'Claude Pro', value: '68', fill: 0.68, resetMinutes: 7210, when: '5天' },
+      { id: 'codex', name: 'ChatGPT Plus', value: '42', fill: 0.42, resetMinutes: 2162, when: '1天12时' },
+      { id: 'grok', name: 'SuperGrok', value: '22', fill: 0.22, resetMinutes: 43, when: '42分' },
+      { id: 'cindy', name: `${MOBILE_BRAND_NAME} AI 余额`, value: '¥128.50', fill: 1, resetMinutes: null, when: '' },
+    ] as const;
+    return { ok: true, snapshot: {
+      version: 1, generatedAtMs: now.getTime(), updatedAtMs: now.getTime(), locale: 'zh-CN', moneySymbol: '¥',
+      sources: readings.map(reading => ({
+        id: reading.id, name: reading.name, value: reading.value, fill: reading.fill,
+        monogram: reading.name[0]!, logo: reading.id,
+        kind: reading.id === 'cindy' ? 'balance' : 'subscription',
+        label: null, unit: reading.id === 'cindy' ? null : '%',
+        level: reading.fill <= 0.3 ? 'warn' : 'normal',
+        when: reading.when, resetsAtMs: reading.resetMinutes == null ? null : now.getTime() + reading.resetMinutes * 60_000,
+        reserve: false, emphasized: reading.id === 'claude', unusedAtReset: reading.id === 'grok',
+      })),
+      usage: { scope: 'local',
+        days: Array.from({ length: 30 }, (_, i) => {
+          const date = new Date(now);
+          date.setDate(date.getDate() - 29 + i);
+          return date.toLocaleDateString('sv-SE');
+        }),
+        daily: Array.from({ length: 30 }, (_, i) => ({
+          tokens: [32000 + (i * 19731 % 156000), 21000 + (i * 27651 % 93000), 6000 + (i * 11721 % 38000)],
+          money: [8.12, 5.18, 1.20], paid: 1.20,
+        })),
+      },
+      strings: { today: '今日用量', scopeLocal: '这台电脑', dailyAverage: '日均', resetsIn: '{{duration}}后重置',
+        'durationShort.days': '{{d}}天', 'durationShort.hours': '{{h}}时', 'durationShort.minutes': '{{m}}分',
+        'durationShort.daysHours': '{{d}}天{{h}}时', 'durationShort.hoursMinutes': '{{h}}时{{m}}分',
+        updatedHours: '{{n}} 小时前更新', updatedDays: '{{n}} 天前更新' },
+    } } satisfies MobileUsageWidgetSnapshotResult as T;
+  }
+  // The extra computers have no recent work; sample tasks belong to their original host.
+  if (_deviceId.startsWith('visual-glance-computer-')) {
+    if (channel === 'local-db:sessions:list') return [] as T;
+    if (channel === 'local-db:history:query') return { ok: true, sessions: [], hasMore: false } as T;
+    if (channel === 'maker:bot-delegations:list') return { ok: true, delegations: [] } as T;
+  }
+  if (channel === 'local-db:messages:around-client-id' && typeof args[0] === 'string' && args[0].startsWith('qa-process-')) {
+    if (args[0] === 'qa-process-unavailable') throw new Error('Process unavailable');
+    return [
+      { clientId: 'qa-source', role: 'user', content: 'Weather request' },
+      ...(args[0] === 'qa-process-tools' ? [
+        { clientId: 'qa-note', role: 'assistant', content: '我先查询天气。', agentMeta: { assistantPhase: 'commentary' } },
+        { clientId: 'qa-tool', role: 'tool_use', content: { toolName: 'Weather', toolUseId: 'qa-tool', input: { city: 'Shanghai' } } },
+        { clientId: 'qa-result', role: 'tool_result', toolUseId: 'qa-tool', content: 'Sunny, 20°C' },
+      ] : []),
+      { clientId: 'qa-final', role: 'assistant', content: 'Final answer', agentMeta: { assistantPhase: 'final_answer', turnCompleted: true } },
+    ] as T;
+  }
+  // Keep the real remote viewer in its initial waiting state for UI screenshots.
+  // Only the __DEV__ mock provider reaches this; no computer is contacted.
+  if (channel === 'device-link:remote-desktop:v1') return new Promise<T>(() => {});
+  const execution = groupExecutionVisualFixture(channel, args);
+  if (execution !== undefined) return execution as T;
+  const github = githubPrVisualFixture(channel, args[0]);
+  if (github !== undefined) return github as T;
+  const mask = groupMaskVisualFixture(channel, args[0]);
+  if (mask !== undefined) return mask as T;
+  const groupSettings = groupSettingsVisualFixture(channel, args[0]);
+  if (groupSettings !== undefined) return groupSettings as T;
+  const groupMention = groupMentionVisualFixture(channel, args[0]);
+  if (groupMention !== undefined) return groupMention as T;
+  const groupLinks = groupLinkVisualFixture(channel, args[0]);
+  if (groupLinks !== undefined) return groupLinks as T;
+  const sessionImport = sessionImportVisualFixture(channel, args[0]);
+  if (sessionImport !== undefined) return sessionImport as T;
+  if (channel === REMOTE_RESOURCE_GET_CHANNEL) {
+    const ref = (args[0] as { ref?: RemoteResourceRef } | undefined)?.ref;
+    if (ref?.collectionId === 'teammates' && ref.kind === 'bot' && ref.id === AUDIO_ATTACHMENT_FIXTURE) {
+      return {
+        ref, revision: '1', display: { title: 'Audio Attachment QA',
+          avatar: { kind: 'asset', value: 'cindy://avatar/preset/cindy', fallbackText: MOBILE_BRAND_NAME[0]! } },
+        links: [{ rel: 'conversation', target: { kind: 'session', sessionId: AUDIO_ATTACHMENT_FIXTURE } }],
+        actions: [], blocks: [],
+      } satisfies RemoteResource as T;
+    }
+  }
+  // #6713 native regression: open /companions/groups/table-qa?deviceId=cindy-visual-mock-mac.
+  // Only reachable through the existing __DEV__ visual-mock provider; no real account or server.
+  if (process.env.EXPO_PUBLIC_CINDY_GROUP_TABLE_DEMO === '1'
+    && channel === 'maker:remote-resources:get'
+    && (args[0] as { ref?: { collectionId?: string; id?: string } })?.ref?.collectionId === BOT_GROUP_REMOTE_COLLECTION_ID
+    && (args[0] as { ref?: { id?: string } })?.ref?.id === 'table-qa') {
+    const content = [
+      '窄屏表格：短表铺满正文，宽表横向滑动。',
+      '', '| A | B |', '| --- | --- |', '| 1 | 2 |', '| 3 | [链接](https://example.com) |',
+      '', '| ![x](https://example.com/a.png) | ![](https://example.com/b.png) |', '| --- | --- |',
+      '| ![](https://example.com/b.png) | ![y](https://example.com/a.png) |',
+      '', '| 项目 | 说明 | 状态 | 最后一列 |', '| --- | --- | --- | --- |',
+      '| A | **长说明在单元格内换行，行高应随内容增加，下一行仍按相同列宽对齐。** | 完成 | 末列可见 |',
+      '| B | | 进行中 | 末列第二行 |',
+      '', '~~~text', 'code | unchanged', '~~~',
+      '', '表格后正文：上下滚动仍可阅读。',
+    ].join('\n');
+    return {
+      ref: { collectionId: BOT_GROUP_REMOTE_COLLECTION_ID, kind: BOT_GROUP_REMOTE_RESOURCE_KIND, id: 'table-qa' }, revision: '1',
+      display: { title: 'Table QA · Synthetic data' }, actions: [], links: [],
+      blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: content, data: {
+        id: 'table-qa', name: 'Table QA · Synthetic data',
+        members: [{ botId: 'table-bot', name: 'QA Partner', status: 'active' }],
+        messages: [{ id: 'table-message', sequence: 1, kind: 'message', authorKind: 'bot',
+          authorBotId: 'table-bot', authorName: 'QA Partner', content, createdAt: NOW }],
+        plans: [], createdAt: NOW, updatedAt: NOW,
+      } }],
+    } as T;
+  }
+  if (channel === "device-link:media:fetch") {
+    const request = (args[0] ?? {}) as { url?: string; skipCache?: boolean };
+    const fixture = await audioAttachmentFixture(request) ?? attachmentPreviewFixture(request.url ?? "");
+    if (fixture) return fixture as T;
+  }
+  if (channel === 'maker:resolve-interaction' && ['visual-codex-question-request', 'visual-codex-url-request', 'visual-codex-form-request'].includes(String(args[0]))) {
+    const decision = args[1] as { kind?: string; answers?: Record<string, string>; behavior?: string; inProgress?: boolean };
+    if (decision.inProgress) return { accepted: true } as T;
+    const id = args[0] === 'visual-codex-form-request' ? codexFormSession : args[0] === 'visual-codex-question-request' ? codexQuestionSession : codexUrlSession;
+    if (id === codexFormSession) codexFormAnswers = decision.answers ?? {};
+    else if (id === codexQuestionSession) codexQuestionAnswers = decision.answers ?? {};
+    else codexUrlCompleted = true;
+    remoteSessionStore.setPendingInteractions(id, []);
+    findRemoteHistoryView(VISUAL_MOCK_DEVICE_ID, id)?.invalidate();
+    return { accepted: true } as T;
+  }
+  const realData = await loadVisualRealDataSnapshot();
+  const previewResult = realData ? undefined : pluginPreviewFixture(channel, args);
+  if (previewResult !== undefined) return previewResult as T;
+  const mailResult = realData ? undefined : (mailVisualFixture(channel, args) ?? mailDraftCardFixture(channel, args));
+  if (mailResult !== undefined) return mailResult as T;
+  const pluginResult = realData ? undefined : pluginVisualFixture(channel, args);
+  if (pluginResult !== undefined) return pluginResult as T;
+  const prCardResult = realData ? undefined : prCardVisualFixture(channel, args);
+  if (prCardResult !== undefined) return prCardResult as T;
+  const teammateResult = realData ? undefined : teammateVisualFixture(channel, args);
+  if (teammateResult !== undefined) return teammateResult as T;
+  if (channel === 'local-db:task-tags:execute') {
+    const request = args[0] as TaskTagRequest;
+    if (request.action !== 'list' && request.action !== 'get') {
+      throw new Error('Task tag mutations are not implemented in visual mock');
+    }
+    const sessions = realData?.sessions ?? visualMockSessions();
+    const tags = [...new Map(sessions.flatMap((session) => session.tags ?? [])
+      .map((tag) => [tag.id, tag])).values()];
+    return {
+      tags,
+      supportedColors: [...TASK_TAG_COLORS],
+      sessions: request.action === 'get'
+        ? sessions.filter((session) => request.sessionIds.includes(session.id))
+          .map((session) => ({ sessionId: session.id, tags: session.tags ?? [] }))
+        : [],
+    } satisfies TaskTagResult as T;
+  }
+  if (realData && channel === 'local-db:sessions:patch-meta') throw new Error('UNSUPPORTED_CAPABILITY');
+  if (realData) {
+    switch (channel) {
+      case 'local-db:sessions:list':
+        return realDataSessions(realData, args[0] as string | undefined) as T;
+      case 'local-db:sessions:get':
+        return realDataSession(realData, String(args[0] ?? realData.selectedSessionId ?? '')) as T;
+      case 'local-db:messages:list':
+        return (realData.messagesBySession[String(args[0] ?? realData.selectedSessionId ?? '')] ?? []) as T;
+      case 'local-db:messages:view': {
+        const sessionId = String(args[0] ?? realData.selectedSessionId ?? '');
+        return { version: 1, items: projectHistoryView(realData.messagesBySession[sessionId] ?? [], false),
+          hasMore: false, nextCursor: null } as T;
+      }
+      case 'maker:get-pending-interactions':
+        return (realData.pendingInteractionsBySession?.[String(args[0] ?? realData.selectedSessionId ?? '')] ?? []) as T;
+      case 'maker:input:get-projection':
+        return realDataProjection(realData, String(args[0] ?? realData.selectedSessionId ?? '')) as T;
+      case 'maker:list-active':
+        return [] as T;
+    }
+  }
+  if (!realData && _deviceId === VISUAL_MOCK_DEVICE_ID) {
+    if (args[0] === outboxFailureSession && channel === 'maker:input:get-projection'
+      && (args[1] as { deliveryClientIds?: string[] } | undefined)?.deliveryClientIds?.length) {
+      throw new Error('Visual fixture: delivery refused before enqueue');
+    }
+    if (args[0] === outboxRetrySession) {
+      options?.preSend?.();
+      switch (channel) {
+        case 'maker:input:enqueue': {
+          const input = args[1] as QueuedRemoteMessage;
+          // Lose the first input, then require the original ID at the retry.
+          if (!missedOutboxClientId) {
+            missedOutboxClientId = input.clientId;
+            throw new DeviceLinkError('INVOKE_TIMEOUT', 'Visual fixture: first reply lost');
+          }
+          if ((!outboxRetryRows.length && missedOutboxClientId !== input.clientId)
+            || outboxRetryRows.some(row => row.clientId === input.clientId)) {
+            throw new Error('Visual fixture: invalid retry');
+          }
+          outboxRetryRows.push(message(outboxRetrySession, input.clientId, 'user', input.persistedContent,
+            Date.now() - NOW, { rowid: outboxRetryRows.length + 1 }));
+          findRemoteHistoryView(VISUAL_MOCK_DEVICE_ID, outboxRetrySession)?.invalidate();
+          return visualMockProjection(outboxRetrySession) as T;
+        }
+        case 'local-db:messages:around-client-id': {
+          if (!outboxRetryHostUpgraded) throw new DeviceLinkError('CHANNEL_NOT_ALLOWED', 'Visual fixture: old peer');
+          const found = outboxRetryRows.filter(row => row.clientId === args[1]);
+          if (!found.length) throw new DeviceLinkError('NOT_FOUND', 'Visual fixture: no such message');
+          return found as T;
+        }
+        case 'local-db:messages:view':
+          if (options?.legacyHistoryConfirmation) outboxRetryHostUpgraded = true;
+          break;
+      }
+    }
+    if (args[0] === outboxConfirmationSession) {
+      switch (channel) {
+        case 'maker:input:enqueue': {
+          options?.preSend?.();
+          const input = args[1] as QueuedRemoteMessage;
+          const row = message(outboxConfirmationSession, input.clientId, 'user', input.persistedContent,
+            Date.now() - NOW, { rowid: outboxConfirmationRows.length + 1 });
+          if (!unconfirmedVisualRow && !outboxConfirmationRows.length) {
+            unconfirmedVisualRow = row;
+          } else if (input.clientId === unconfirmedVisualRow?.clientId
+            || outboxConfirmationRows.some((saved) => saved.clientId === input.clientId)) {
+            throw new Error('Visual fixture: duplicate input');
+          } else {
+            outboxConfirmationRows.push(row);
+            findRemoteHistoryView(VISUAL_MOCK_DEVICE_ID, outboxConfirmationSession)?.invalidate();
+          }
+          return visualMockProjection(outboxConfirmationSession) as T;
+        }
+        case 'local-db:messages:around-client-id':
+          throw new DeviceLinkError('CHANNEL_NOT_ALLOWED', 'Visual fixture: old peer');
+        case 'local-db:messages:view':
+          if (options?.legacyHistoryConfirmation && unconfirmedVisualRow) {
+            options.preSend?.();
+            if (outboxConfirmationReadMissed) {
+              outboxConfirmationRows.push(unconfirmedVisualRow);
+              unconfirmedVisualRow = undefined;
+              findRemoteHistoryView(VISUAL_MOCK_DEVICE_ID, outboxConfirmationSession)?.invalidate();
+            } else outboxConfirmationReadMissed = true;
+          }
+          break;
+      }
+    }
+  }
+  switch (channel) {
+    case PROJECT_ALIASES_GET_CHANNEL:
+      return visualProjectInfo() as T;
+    case PROJECT_AUTO_ICON_CHANNEL:
+      return {image:null,source:'',kind:'none',candidate:false} as T;
+    case PROJECT_ICON_IMAGE_CHANNEL:
+      return (visualProjectImages.get((args[0] as { projectKey: string }).projectKey) ?? null) as T;
+    case PROJECT_SETTINGS_SET_CHANNEL: {
+      const request = args[0] as { projectKey: string; field: string; value: string | null | { name?: string; icon?: string | null }; dataOwnerId: string; ownerGeneration: number };
+      if (request.dataOwnerId !== visualMockUser.id || request.ownerGeneration !== 1) throw new Error('Project account changed');
+      const changes = request.field === 'profile' ? request.value as { name?: string; icon?: string | null }
+        : request.field === 'name' ? { name: request.value as string } : { icon: request.value as string | null };
+      if ('name' in changes) {
+        if (typeof changes.name !== 'string' || changes.name.trim().length > 80) throw new Error('Invalid name');
+        const name = changes.name.trim();
+        if (name) visualProjectNames.set(request.projectKey, name); else visualProjectNames.delete(request.projectKey);
+      }
+      if ('icon' in changes) {
+        if (isProjectImageDraft(changes.icon)) {
+          visualProjectImages.set(request.projectKey, changes.icon);
+          // Valid content address; bytes live only in this mock instance.
+          visualProjectIcons.set(request.projectKey, `cindy-media://blobs/${(++visualProjectImageRevision).toString(16).padStart(64, '0')}.png`);
+        } else if (changes.icon === null || validProjectIcon(changes.icon)) {
+          if (changes.icon) visualProjectIcons.set(request.projectKey, changes.icon); else visualProjectIcons.delete(request.projectKey);
+          visualProjectImages.delete(request.projectKey);
+        } else throw new Error('Invalid icon');
+      }
+      return visualProjectInfo() as T;
+    }
+    case 'maker:get-context-usage':
+      return UI_MOCK_PI_CONTEXT_USAGE as T;
+    case 'maker:regenerate-title':
+      return { title: 'Visual rename draft' } as T;
+    case 'maker:predict-prompt':
+      return { prompt: (args[0] as { sessionId?: string } | undefined)?.sessionId === 'visual-prompt-recommendation'
+        ? '继续跟进 PR #4670' : null } as T;
+    case 'local-db:sessions:patch-meta': {
+      const id = String(args[0]);
+      const original = visualMockSessions('all').find(session => session.id === id);
+      if (!original) throw new Error('NOT_FOUND');
+      const patch = args[1] as Partial<RemoteSession>;
+      const until = patch.status !== undefined ? null : patch.snoozedUntil;
+      const next = { ...taskMetaOverrides.get(id), ...patch,
+        ...(until !== undefined ? { snoozedUntil: until, snoozedAt: until ? new Date().toISOString() : null } : {}) };
+      taskMetaOverrides.set(id, next);
+      return { ...original, ...next } as T;
+    }
+    case 'local-db:sessions:list':
+      return visualMockSessions((typeof args[0] === 'string' ? args[0] : args[1]) as string | undefined) as T;
+    case 'local-db:history:query':
+      return { ok: true, sessions: visualMockSessions('all').filter(
+          (row) => row.source === 'bot'), hasMore: false } as T;
+    case 'local-db:sessions:get-many':
+      return (args[0] as string[]).map(visualMockSession) as T;
+    case 'local-db:sessions:get':
+      return visualMockSession(String(args[0] ?? VISUAL_MOCK_SESSION_ID)) as T;
+    case 'local-db:messages:work-details': {
+      const rows = visualMockMessages(String(args[0]));
+      const ref = args[1] as { firstMessageId: string; lastMessageId: string };
+      const first = rows.findIndex((row) => row.id === ref.firstMessageId);
+      const last = rows.findIndex((row) => row.id === ref.lastMessageId);
+      return { version: 1, messages: first >= 0 && last >= first ? rows.slice(first, last + 1) : [], hasMore: false, nextCursor: null } as T;
+    }
+    case 'local-db:messages:view-intent': return undefined as T;
+    case 'local-db:messages:around-client-id': {
+      const rows = visualMockMessages(String(args[0]));
+      const index = rows.findIndex((row) => row.clientId === args[1]);
+      const radius = Math.max(0, Number((args[2] as { radius?: number } | undefined)?.radius ?? 0));
+      return (index < 0 ? [] : rows.slice(Math.max(0, index - radius), index + radius + 1)) as T;
+    }
+    case 'local-db:messages:list':
+      return visualMockMessages(String(args[0] ?? VISUAL_MOCK_SESSION_ID)) as T;
+    case 'local-db:messages:view': {
+      const sessionId = String(args[0] ?? VISUAL_MOCK_SESSION_ID);
+      return { version: 1, items: projectHistoryView(visualMockMessages(sessionId),
+        sessionId.includes('running')), hasMore: false, nextCursor: null } as T;
+    }
+    case 'maker:get-pending-interactions':
+      return visualMockPendingInteractions(String(args[0] ?? VISUAL_MOCK_SESSION_ID)) as T;
+    case 'maker:input:get-projection':
+      return visualMockProjection(String(args[0] ?? VISUAL_MOCK_SESSION_ID)) as T;
+    case 'maker:list-active':
+      return [
+        { sessionId: 'visual-running', agentKind: 'cc', isTurnRunning: true },
+        { sessionId: 'visual-automation-running', agentKind: 'cc', isTurnRunning: true },
+      ] as T;
+    case 'maker:get-capabilities':
+      return visualMockCapabilities() as T;
+    case 'maker:provider:list':
+      return { providers: [] } as T;
+    case 'maker:api-key:present':
+      return { present: true } as T;
+    case 'maker:usage:model-pricing':
+      return {
+        'claude-sonnet-4-6': { inputUsdPerMtok: 3, outputUsdPerMtok: 15 },
+        'gpt-5.5': { inputUsdPerMtok: 2, outputUsdPerMtok: 10 },
+      } as T;
+    case 'maker:usage:account':
+      return {
+        windows: [
+          { label: '5h', used: 42, limit: 100 },
+          { label: 'weekly', used: 180, limit: 500 },
+        ],
+      } as T;
+    case 'maker:usage:codex-rate-limits':
+      return { account: {}, rateLimits: {}, rateLimitsByLimitId: null,
+        rateLimitResetCredits: null, resetOffer: null } as T;
+    case 'maker:schedule:list':
+      return visualMockSchedules() as T;
+    case 'maker:schedule:get':
+      return (visualMockSchedules().find((item) => item.id === args[0]) ?? visualMockSchedules()[0]) as T;
+    case 'maker:schedule:list-runs':
+      return visualMockScheduleRuns(String(args[0] ?? 'visual-schedule-1')) as T;
+    case 'maker:schedule:list-sidebar-index-runs': {
+      const schedule = visualMockSchedules()[0];
+      return { runs: visualMockScheduleRuns(schedule.id).map(run => ({
+        ...run, runId: run.id, scheduleName: schedule.name, scheduleStatus: schedule.status,
+      })) } as T;
+    }
+    case 'maker:schedule:list-templates':
+      return visualMockScheduleTemplates() as T;
+    case 'file-browser:remote-op':
+      return handleVisualMockFileBrowser(args[0]) as T;
+    case 'fs:list-dir':
+      return visualMockDirectory() as T;
+    case 'fs:stat-path':
+      return { kind: 'dir', resolvedPath: '/repo/xdt-maker' } satisfies RemotePathStatResult as T;
+    case 'text-file:read-preview': {
+      const path = String((args[0] as { filePath?: string })?.filePath ?? "");
+      const fixture = attachmentPreviewFixture(
+        `xdt-file://open?path=${encodeURIComponent(path)}`,
+      );
+      if (fixture && /\.(mmd|mermaid|md|json)$/.test(path))
+        return {
+          success: true,
+          data: globalThis.atob(fixture.inlineBase64),
+          size: fixture.size,
+        } as T;
+      return visualMockTextPreview() as T;
+    }
+    case 'maker:list-agent-commands':
+      return { success: true, commands: [{ kind: 'agent-builtin', name: 'status', description: 'Show status' }] } as T;
+    case 'maker:list-agent-skills':
+      return { success: true, skills: [{ kind: 'agent-skill', name: 'visual-check', source: 'skill' }] } as T;
+    case 'maker:scan-at-resources':
+      return { success: true, items: [{ type: 'file', name: 'README.md', relPath: 'README.md' }] } as T;
+    case 'maker:goal:get-status':
+      return null as T;
+    case 'maker:plugins:get-state':
+      // 协同插件在模拟电脑上是开着的(项目与对话任务都可用)。
+      return (args[0] === 'collab' ? { effectiveEnabled: true, collabWorkspaceKind: args[2] } : {}) as T;
+    case ORCA_WORKER_PERMISSION_PREFERENCE:
+      if (args.length > 0) throw new Error(`[PRECONDITION_FAILED] ${ORCA_WORKER_PREFS_WINDOW_UNAVAILABLE}`);
+      return { defaultMode: 'bypassPermissions', override: 'bypassPermissions', canSkipFullAccessConfirmation: true } as T;
+    case 'maker:worker-roles:get':
+      return { roles: workerRoles } as T;
+    case 'maker:worker-roles:apply': {
+      const { kind, ...entry } = args[0] as { kind: string; role: string };
+      const rest = workerRoles.filter((item) => item.role !== entry.role);
+      workerRoles = kind === 'remember' ? [entry, ...rest] : rest;
+      return { ok: true } as T;
+    }
+    default:
+      return {} as T;
+  }
+}
+
+export async function visualMockApiFetch<T>(path: string, options?: Omit<ApiFetchOptions, 'token'>): Promise<T> {
+  await loadVisualRealDataSnapshot();
+  if (path === '/api/device-link/devices') return { devices: visualMockDevices() } as T;
+  if (path.startsWith('/api/device-link/devices/')) {
+    const device = visualMockDevices().find((item) => path === `/api/device-link/devices/${encodeURIComponent(item.deviceId)}`);
+    if (!device) throw new ApiError('NOT_FOUND', 404, 'Device not found');
+    if (options?.method === 'DELETE') {
+      if (device.online) throw new ApiError('ALREADY_EXISTS', 409, 'Device is online');
+      deletedDeviceIds.add(device.deviceId);
+      renamedDevices.delete(device.deviceId);
+      return { deviceId: device.deviceId, deleted: true } as T;
+    }
+    if (options?.method === 'PATCH') {
+      const name = (options.body as { name?: unknown } | undefined)?.name;
+      if (typeof name !== 'string' || !name.trim()) throw new ApiError('INVALID_ARGUMENT', 400, 'Device name is required');
+      renamedDevices.set(device.deviceId, name.trim());
+    }
+    return { deviceId: device.deviceId, name: renamedDevices.get(device.deviceId) ?? device.name } as T;
+  }
+  if (path === '/api/device-link/media/presign-get') return { url: IMAGE_DATA_URL } as T;
+  if (path === '/api/device-link/media/presign-put') return { url: IMAGE_DATA_URL, key: 'visual-mock-upload' } as T;
+  if (path === '/api/device-link/media') return { url: IMAGE_DATA_URL } as T;
+  return {} as T;
+}
+
+async function loadVisualRealDataSnapshot(): Promise<VisualRealDataSnapshot | null> {
+  if (!MOBILE_VISUAL_MOCK_REALDATA_URL) return null;
+  if (realDataSnapshot) return realDataSnapshot;
+  if (!realDataLoadPromise) {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error('Visual snapshot load timed out'));
+        controller.abort();
+      }, VISUAL_REALDATA_TIMEOUT_MS);
+    });
+    // Bound both fetch and body reading, even if the transport ignores abort.
+    // Publish only the race winner so late responses cannot replace the fallback.
+    const request = (async () => {
+      const response = await fetch(MOBILE_VISUAL_MOCK_REALDATA_URL, {
+        cache: 'no-store', signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return normalizeRealDataSnapshot(await response.json());
+    })();
+    realDataLoadPromise = Promise.race([request, timeout])
+      .then((snapshot) => {
+        realDataSnapshot = snapshot;
+        return snapshot;
+      })
+      .catch((error) => {
+        if (!didWarnRealDataLoad) {
+          didWarnRealDataLoad = true;
+          console.warn('[visualMock] failed to load real data snapshot', error);
+        }
+        return null;
+      })
+      .finally(() => clearTimeout(timer));
+  }
+  return realDataLoadPromise;
+}
+
+function normalizeRealDataSnapshot(raw: unknown): VisualRealDataSnapshot {
+  const snapshot = raw as Partial<VisualRealDataSnapshot> | null;
+  if (
+    !snapshot
+    || snapshot.schema !== 'cindy-mobile-visual-realdata-v1'
+    || !snapshot.device
+    || typeof snapshot.device.deviceId !== 'string'
+    || typeof snapshot.device.name !== 'string'
+    || !Array.isArray(snapshot.sessions)
+    || !snapshot.messagesBySession
+  ) {
+    throw new Error('invalid real data snapshot');
+  }
+  return {
+    schema: 'cindy-mobile-visual-realdata-v1',
+    device: snapshot.device,
+    selectedSessionId: typeof snapshot.selectedSessionId === 'string' ? snapshot.selectedSessionId : null,
+    sessions: snapshot.sessions,
+    messagesBySession: snapshot.messagesBySession,
+    pendingInteractionsBySession: snapshot.pendingInteractionsBySession ?? {},
+    projectionsBySession: snapshot.projectionsBySession ?? {},
+  };
+}
+
+function seedRealDataStore(snapshot: VisualRealDataSnapshot | null): boolean {
+  if (!snapshot) return false;
+  remoteSessionStore.setDeviceIdentity(visualMockDevices().map((device) => ({
+    deviceId: device.deviceId,
+    name: device.name,
+  })));
+  remoteSessionStore.setDeviceSessions(snapshot.device.deviceId, snapshot.device.name, snapshot.sessions);
+  for (const session of snapshot.sessions) {
+    remoteSessionStore.setMessages(session.id, snapshot.messagesBySession[session.id] ?? []);
+    remoteSessionStore.setInputProjection(session.id, realDataProjection(snapshot, session.id));
+    remoteSessionStore.setPendingInteractions(
+      session.id,
+      snapshot.pendingInteractionsBySession?.[session.id] ?? [],
+    );
+  }
+  remoteSessionStore.setActiveSessionSnapshots(snapshot.device.deviceId, []);
+  return true;
+}
+
+function realDataSessions(snapshot: VisualRealDataSnapshot, statusFilter?: string): RemoteSession[] {
+  if (statusFilter === 'automation') return snapshot.sessions.filter((session) => session.source === 'scheduler');
+  if (statusFilter === 'archived') return snapshot.sessions.filter((session) => session.status === 'archived');
+  return snapshot.sessions;
+}
+
+function realDataSession(snapshot: VisualRealDataSnapshot, sessionId: string): RemoteSession {
+  return (
+    snapshot.sessions.find((session) => session.id === sessionId)
+    ?? snapshot.sessions.find((session) => session.id === snapshot.selectedSessionId)
+    ?? snapshot.sessions[0]
+  );
+}
+
+function realDataProjection(snapshot: VisualRealDataSnapshot, sessionId: string): InputProjection {
+  return (
+    snapshot.projectionsBySession?.[sessionId] ?? {
+    ...visualMockProjection(sessionId),
+    pendingQueue: [],
+    queueExpanded: false,
+  }
+  );
+}
+
+function visualMockSessions(statusFilter?: string): RemoteSession[] {
+  const catalog = getUiMockRows().sessions.map(catalogSession).map(session => ({ ...session, ...taskMetaOverrides.get(session.id) }));
+  if (statusFilter === 'archived') return catalog.filter((session) => session.status === 'archived');
+  const sessions = [
+    visualMockSession(AUDIO_ATTACHMENT_FIXTURE),
+    { ...catalog.find(session => session.id === 'ui-mock-rich-answer')!, id: retainedInputSession,
+      title: '评审记录', preview: '先核对今天的交付时间。', _count: { messages: 2 } },
+    { ...catalog.find(session => session.id === 'ui-mock-rich-answer')!, id: 'visual-teammate-process', source: 'bot' as const, title: MOBILE_BRAND_NAME, companion: { id: 'cindy-default', role: 'canonical' as const } },
+    ...catalog.filter((session) => statusFilter === 'all' || session.status === 'active'),
+    sessionFromShared(SHARED_REMOTE_CONTROL_FIXTURE.sessions.primary, {
+      preview: '请检查手机版远程控制的 shared core 迁移。',
+    }),
+    sessionFromShared(SHARED_REMOTE_CONTROL_FIXTURE.sessions.orcaLead, {
+      preview: 'Lead 正在分配移动端 UI 检查任务。',
+    }),
+    sessionFromShared(SHARED_REMOTE_CONTROL_FIXTURE.sessions.orcaWorker, {
+      preview: 'Worker 正在回传截图证据。',
+    }),
+  ];
+  if (statusFilter === 'automation') return sessions.filter((session) => session.source === 'scheduler');
+  return sessions;
+}
+
+/** Shared UI mock catalog (`@cindy/maker-shared/ui-mock`), shown as tasks on the mock Mac. */
+function catalogSession(row: UiMockSessionRow): RemoteSession {
+  const iso = (ms: number) => new Date(ms).toISOString();
+  return {
+    id: row.id,
+    userId: visualMockUser.id,
+    title: row.title,
+    workingDir: row.workingDir ?? `/Users/demo/Library/Application Support/Cindy/dialogues/${row.id}`,
+    workspaceKind: row.workspaceKind,
+    model: row.model,
+    effort: row.effort,
+    permissionMode: row.permissionMode,
+    fastMode: row.fastMode,
+    status: row.status,
+    agentKind: row.agentKind,
+    source: row.source,
+    // Overlay existing catalog tasks with exact ownership, just as the mock host's
+    // runtime overlays running/queued state. No extra task titles or private data.
+    ...(row.id === 'visual-automation-running' ? { source: 'bot', companion: { id: 'cindy-default', role: 'routine' } } : {}),
+    ...(row.id === 'ui-mock-long-title' ? { source: 'bot', companion: { id: 'visual-bot-lizi', role: 'channel', channel: 'telegram' } } : {}),
+    pinnedAt: row.pinnedAt === null ? null : iso(row.pinnedAt),
+    userSendAt: iso(row.userSendAt),
+    createdAt: iso(row.createdAt),
+    updatedAt: iso(row.updatedAt),
+    preview: row.preview,
+    _count: { messages: row.messageCount },
+    ...(row.id === 'visual-prompt-recommendation' ? { lastTurnEndedAt: row.updatedAt } : {}),
+  };
+}
+
+function visualMockSession(id: string): RemoteSession {
+  if (id === outboxConfirmationSession || id === outboxFailureSession || id === outboxRetrySession) {
+    return { ...visualMockSession('ui-mock-rich-answer'), id,
+      title: id === outboxConfirmationSession ? 'Delivery confirmation'
+        : id === outboxRetrySession ? 'Delivery retry' : 'Send failure',
+      _count: { messages: visualMockMessages(id).length } };
+  }
+  if (id === AUDIO_ATTACHMENT_FIXTURE) {
+    const row = getUiMockRows().sessions.find(session => session.id === 'ui-mock-rich-answer')!;
+    return { ...catalogSession(row), id, source: 'bot', title: 'Audio Attachment QA',
+      companion: { id, role: 'canonical' } };
+  }
+  if (id === codexQuestionSession || id === codexUrlSession || id === codexFormSession) return { ...visualMockSession('ui-mock-rich-answer'), id,
+    title: id === codexFormSession ? 'Codex 表单验收' : id === codexQuestionSession ? 'Codex 提问验收' : 'Codex 链接确认验收', agentKind: 'codex', _count: { messages: 3 } };
+  if (id.startsWith('visual-entry-replay-')) return { ...visualMockSession('ui-mock-rich-answer'), id, title: id, _count: { messages: 0 } };
+  if (id === 'visual-teammate-b2b') return { ...visualMockSession('ui-mock-rich-answer'), id, source: 'bot', title: `${MOBILE_BRAND_NAME} · 内部通讯`,
+    companion: { id: 'visual-bot-b2b', role: 'canonical' } };
+  if (id === 'visual-teammate-process') return { ...visualMockSession('ui-mock-rich-answer'), id, source: 'bot', title: MOBILE_BRAND_NAME, companion: { id: 'cindy-default', role: 'canonical' } };
+  if (id === VISUAL_MAIL_DRAFT_SESSION_ID) return { ...visualMockSession('ui-mock-rich-answer'), id, title: '回复试玩反馈' };
+  if (id === VISUAL_TEAMMATE_SESSION_ID || id.startsWith(`${VISUAL_TEAMMATE_SESSION_ID}:`)
+    || [...visualTeammateThreads.values()].some(
+      (thread) => thread.sessionId === id)) return {
+    ...visualMockSession('ui-mock-rich-answer'), id, source: 'bot', title: `${MOBILE_BRAND_NAME} · 演示群任务`,
+  };
+  return (
+    visualMockSessions('all').find((session) => session.id === id) ?? visualMockSessions()[0]
+  );
+}
+
+function sessionFromShared(
+  source: typeof SHARED_REMOTE_CONTROL_FIXTURE.sessions.primary,
+  patch: Partial<RemoteSession> = {},
+): RemoteSession {
+  return {
+    ...source,
+    userId: visualMockUser.id,
+    source: source.orcaRole ? 'orca' : 'desktop',
+    pinnedAt: null,
+    userSendAt: new Date(NOW - 30_000).toISOString(),
+    createdAt: new Date(NOW - 300_000).toISOString(),
+    updatedAt: new Date(NOW - 20_000).toISOString(),
+    _count: { messages: source.id === VISUAL_MOCK_SESSION_ID ? SHARED_REMOTE_CONTROL_FIXTURE.rawMessages.length : 2 },
+    ...patch,
+  };
+}
+
+function visualMockMessages(sessionId: string): RemoteMessage[] {
+  if (sessionId === retainedInputSession) return [
+    message(sessionId, 'new-input', 'user', '先核对今天的交付时间。', -2000),
+    message(sessionId, 'new-reply', 'assistant', '今天下午四点交付。', -1000),
+  ];
+  if (sessionId === outboxConfirmationSession) return [...outboxConfirmationRows];
+  if (sessionId === outboxRetrySession) return [...outboxRetryRows];
+  if (sessionId === outboxFailureSession) return [];
+  if (sessionId === codexFormSession) return [
+    message(sessionId, 'codex-form-context', 'assistant', 'MCP 表单验收：必填、长度限制和精确枚举。', -3000),
+    ...(codexFormAnswers === null ? [] : [message(sessionId, 'codex-form-result', 'assistant', JSON.stringify(codexFormAnswers), -1000)]),
+  ];
+  if (sessionId === codexQuestionSession) return [
+    message(sessionId, 'codex-user', 'user', '请分别核对文字与文件的结果。', -3000),
+    message(sessionId, 'codex-context', 'assistant', '文字与文件需要分别确认。两道题的标题相同，请第一题选 A，第二题选 B。你可以先收起回答区，继续阅读或输入消息。', -2000),
+    message(sessionId, 'codex-ask', 'ask_user', { requestId: 'visual-codex-question-request', questions: codexQuestions(),
+      status: codexQuestionAnswers === null ? 'pending' : 'answered', answers: codexQuestionAnswers }, -1000),
+  ];
+  if (sessionId === codexUrlSession) return [message(sessionId, 'codex-url-context', 'assistant',
+    codexUrlCompleted ? '链接请求已回传。' : '服务请求你打开链接，完成后再确认。', -1000)];
+  if (sessionId.startsWith('visual-entry-replay-')) return entryReplayMessages(sessionId);
+  if (sessionId === 'visual-teammate-b2b') {
+    const trace = (direction: 'received' | 'sent', sequence: number) => ({ botDirectMessage: {
+      v: 1, threadId: 'visual-b2b-thread', viewerBotId: 'visual-bot-b2b', peerBotId: 'visual-bot-lizi',
+      peerBotName: 'LiZi', direction, sequence, preview: sequence === 1 ? '请核对版式。' : '已核对，入口左对齐。',
+    } });
+    return [
+      message(sessionId, 'b2b-received', 'assistant', '', -90000, { agentMeta: trace('received', 1) }),
+      message(sessionId, 'bot-dm:visual-b2b-thread:delivery', 'user', '[UI_ACTION_TRIGGER]请核对版式。', -89000),
+      message(sessionId, 'b2b-thinking', 'thinking', { text: '核对版式', durationMs: 1000 }, -80000, { agentMeta: { botPrivateReply: true } }),
+      message(sessionId, 'b2b-send', 'tool_use', { toolName: 'mcp:cindy_helper:send_to_agent', toolUseId: 'b2b-send', input: { target_id: 'visual-bot-lizi', message: '已核对，入口左对齐。' } }, -75000, { agentMeta: { botPrivateReply: true } }),
+      message(sessionId, 'b2b-sent', 'assistant', '', -70000, { agentMeta: trace('sent', 2) }),
+      message(sessionId, 'b2b-send-result', 'tool_result', { ok: true, accepted: true }, -69000, { toolUseId: 'b2b-send', agentMeta: { botPrivateReply: true } }),
+      message(sessionId, 'b2b-internal', 'assistant', 'B2B-INTERNAL-HIDDEN', -65000, { agentMeta: { botPrivateReply: true, assistantPhase: 'final_answer', turnCompleted: true } }),
+      message(sessionId, 'b2b-owner', 'user', '把核对结果告诉我。', -30000),
+      message(sessionId, 'b2b-owner-answer', 'assistant', '入口已经左对齐，完整往来可以点开查看。', -20000, { agentMeta: { assistantPhase: 'final_answer', turnCompleted: true } }),
+    ];
+  }
+  if (sessionId === VISUAL_MAIL_DRAFT_SESSION_ID) return [
+    message(sessionId, 'mail-draft-user', 'user', '帮我回复 Avery，说两个问题都记下了，约下周二或周三下午通话。', -60000),
+    message(sessionId, 'mail-draft-call', 'tool_use', { toolName: 'mcp__cindy__ghost_call', input: { ghost_id: 'google-gmail', tool: 'gmail_run' }, toolUseId: 'mail-draft-call' }, -50000),
+    message(sessionId, 'mail-draft-result', 'tool_result', JSON.stringify({ ok: true, result: { draft: 'saved', xdt_card_id: VISUAL_MAIL_DRAFT_CALL_ID } }), -49000, { toolUseId: 'mail-draft-call' }),
+    message(sessionId, 'mail-draft-answer', 'assistant', '草稿已经写好，抄送了 Sam 和试玩团队。确认没问题就点发送。', -45000, { agentMeta: { assistantPhase: 'final_answer', turnCompleted: true } }),
+  ];
+  if (sessionId === AUDIO_ATTACHMENT_FIXTURE) return [
+    message(sessionId, 'fixture-audio-user', 'user', 'Preview the audio samples.', -10_000),
+    message(sessionId, 'fixture-audio-tool', 'tool_use', { toolName: 'mcp:cindy:ghost_call', toolUseId: 'fixture-audio-tool' }, -9_000),
+    message(sessionId, 'fixture-audio-result', 'tool_result', { xdt_audio_tracks: audioFixtureTracks }, -8_000, { toolUseId: 'fixture-audio-tool' }),
+    message(sessionId, 'fixture-audio-done', 'assistant', 'Here are the audio samples.', -7_000, {
+      agentMeta: { assistantPhase: 'final_answer', turnCompleted: true },
+    }),
+  ];
+  if (sessionId === 'visual-teammate-process') return [
+    message(sessionId, 'fixture-process-source', 'user', '帮我整理任务和 PR 的进展。', -420_000),
+    message(sessionId, 'fixture-first-work', 'thinking', { text: '核对任务记录', durationMs: 1000 }, -80000),
+    message(sessionId, 'fixture-note1', 'assistant', '我先核对任务的最近进展，再看未完成 PR 的阻塞点。', -70000, { agentMeta: { assistantPhase: 'commentary' } }),
+    message(sessionId, 'fixture-read', 'tool_use', { toolName: 'Read', input: { file_path: '/repo/tasks.md' }, toolUseId: 'fixture-read' }, -65000),
+    message(sessionId, 'fixture-read-result', 'tool_result', 'Error: file not found', -64000, { toolUseId: 'fixture-read' }),
+    message(sessionId, 'fixture-note2', 'assistant', '刚才的读取没有完成。我会保留已有记录，换一种方式继续核对。', -60000, { agentMeta: { assistantPhase: 'commentary' } }),
+    message(sessionId, 'fixture-model-switch', 'agent_switch', { fromAgentKind: 'pi', toAgentKind: 'codex', fromModel: 'quota-test', toModel: 'gpt-6.1-sol' }, -55000),
+    message(sessionId, 'fixture-second-work', 'thinking', { text: '继续核对当前状态', durationMs: 1000 }, -50000),
+    message(sessionId, 'fixture-search', 'tool_use', { toolName: 'Grep', input: { pattern: 'task', path: '/repo' }, toolUseId: 'fixture-search' }, -45000),
+    message(sessionId, 'fixture-search-result', 'tool_result', 'Found task records', -44000, { toolUseId: 'fixture-search' }),
+    message(sessionId, 'fixture-note3', 'assistant', '任务与 PR 的信息已核对，正在整理摘要。', -40000, { agentMeta: { assistantPhase: 'commentary' } }),
+    message(sessionId, 'fixture-result', 'assistant', '任务与 PR 的进展已整理，需要跟进的两项工作已列出。', -30000, { agentMeta: { assistantPhase: 'final_answer', turnCompleted: true } }),
+  ];
+  const topic = [...visualTeammateThreads.values()].find(
+    (thread) => thread.sessionId === sessionId);
+  if (topic) return topic.replyCount ? [
+    message(sessionId, 'visual-topic-user', 'user', '把移动端和群聊的话题入口统一起来。', -180_000),
+    message(sessionId, 'visual-topic-reply', 'assistant', '两处都会使用堆叠头像，回复数和时间保持同一字号。', -120_000),
+  ] : [];
+  if (sessionId === VISUAL_TEAMMATE_SESSION_ID || sessionId.startsWith(`${VISUAL_TEAMMATE_SESSION_ID}:`)) {
+    const rows = visualMockMessages('ui-mock-rich-answer');
+    const messages = rows.map((row, index) => ({
+      ...row, id: `${sessionId}-${row.id}`, clientId: `${sessionId}-${row.clientId}`, sessionId,
+      createdAt: new Date(teammateVisualReplyAt(sessionId) - (rows.length - 1 - index) * 1_000).toISOString(),
+    }));
+    return sessionId === VISUAL_TEAMMATE_SESSION_ID ? [...messages,
+      message(sessionId, VISUAL_TEAMMATE_THREAD_ROOT_ID, 'assistant', '我们在话题里确认移动端样式，主聊天继续处理其他事情。', -300_000)] : messages;
+  }
+  if (sessionId === VISUAL_MOCK_SESSION_ID) {
+    return SHARED_REMOTE_CONTROL_FIXTURE.rawMessages.map((message) => ({
+      ...message,
+      sessionId,
+      role: message.role === 'tool_use' ? 'tool_use' : message.role,
+    }) as RemoteMessage,
+    );
+  }
+  if (sessionId === "ui-mock-showcase-feedback-zh")
+    return [
+      message(
+        sessionId,
+        "attachment-preview-mixed",
+        "user",
+        {
+          text: "附件预览验收：图片、视频、PDF、文本使用同一条消息的集合。",
+          images: [
+            {
+              name: "sample.webp",
+              url: "xdt-file://open?path=%2Fattachment-preview%2Fsample.webp",
+              mimeType: "image/webp",
+            },
+          ],
+          files: [
+            "sample.mp4",
+            "sample.pdf",
+            "code.json",
+            "large.json",
+            "cube.gltf",
+            "flow.mmd",
+          ].map((name) => ({ name, path: `/attachment-preview/${name}` })),
+        },
+        0,
+      ),
+    ];
+  const running = sessionId.includes('running');
+  const catalog = getUiMockRows().messages.filter((row) => row.sessionId === sessionId);
+  if (catalog.length > 0) {
+    const lastAssistant = catalog.map((row) => row.role).lastIndexOf('assistant');
+    return catalog.map((row, index) => {
+      const streaming = running && index === lastAssistant;
+      return {
+        id: row.id,
+        clientId: row.clientId,
+        sessionId: row.sessionId,
+        role: row.role,
+        content: streaming ? { text: row.content, isStreaming: true } : row.content,
+        toolUseId: row.toolUseId,
+        agentMeta: streaming ? { isStreaming: true } : (row.agentMeta ?? null),
+        createdAt: new Date(row.createdAt).toISOString(),
+      } as RemoteMessage;
+    });
+  }
+  const title = visualMockSession(sessionId).title;
+  return [
+    message(sessionId, `${sessionId}-user`, 'user', `Open ${title} on iOS.`, -50_000),
+    message(sessionId, `${sessionId}-assistant`, 'assistant', `Mock desktop fixture for ${title}.`, -30_000),
+  ];
+}
+
+function message(
+  sessionId: string,
+  clientId: string,
+  role: RemoteMessage['role'],
+  content: unknown,
+  offsetMs: number,
+  patch: Partial<RemoteMessage> = {},
+): RemoteMessage {
+  return {
+    id: clientId,
+    clientId,
+    sessionId,
+    role,
+    content,
+    toolUseId: null,
+    agentMeta: null,
+    createdAt: new Date(NOW + offsetMs).toISOString(),
+    ...patch,
+  };
+}
+
+function visualMockPendingInteractions(sessionId: string): PendingInteraction[] {
+  // 代输入 in English: a Mac app asks for an account; long purpose and note exercise wrapping.
+  if (sessionId === 'visual-input-handoff') return [{ request: {
+    kind: 'input_handoff', requestId: 'visual-input-handoff-request', revision: 1, phase: 'ready',
+    purpose: 'Sign in to your mail account so the app can finish syncing your inbox',
+    note: 'Use the same account you added on your other devices.',
+    requester: 'Set up the Mac mail app',
+    source: { app: 'Mail' }, stepNumber: 1, remoteInput: true,
+    controls: [
+      { id: 'c0', kind: 'text', label: 'Email address', contentType: 'email' },
+      { id: 'c1', kind: 'text', label: 'Password', contentType: 'password' },
+    ],
+  } }];
+  if (sessionId === 'visual-issue-confirm') return [{ request: {
+    kind: 'issue_confirm', requestId: 'visual-issue-confirm-request', remoteConfirmSupported: true,
+    draft: { title: '手机无法完成问题反馈确认', type: 'bug',
+      body: '## 问题描述\n在 iPhone 上反馈问题时，确认卡提示只能回电脑处理。\n\n## 预期行为\n可以直接在手机上检查内容、确认并提交反馈。' },
+    env: { appVersion: '开发预览', platform: 'darwin', arch: 'arm64', osVersion: 'macOS',
+      harness: 'Claude Code', modelId: 'claude-sonnet-5', region: 'global' },
+    submissionIdentity: { kind: 'platform', login: 'cindy-bot' },
+    githubUserIdentity: { kind: 'github-user', login: 'demo-user' }, suggestedPublicName: '匿名用户',
+  } }];
+  if (sessionId === codexFormSession) return codexFormAnswers === null ? [{ request: {
+    kind: 'ask_user_question', requestId: 'visual-codex-form-request', questions: codexFormQuestions(),
+  } }] : [];
+  if (sessionId === codexQuestionSession) return codexQuestionAnswers === null ? [{ persistId: 'codex-ask', request: {
+    kind: 'ask_user_question', requestId: 'visual-codex-question-request', delivery: 'async', questions: codexQuestions(),
+  } }] : [];
+  if (sessionId === codexUrlSession) return codexUrlCompleted ? [] : [{ request: {
+    kind: 'permission', requestId: 'visual-codex-url-request', toolName: 'mcp_url',
+    description: '在网页完成操作后返回并确认。', input: { url: 'https://example.com/connect', serverName: 'Example' },
+  } }];
+  if (sessionId !== 'visual-pending') return [];
+  return [
+    {
+      request: {
+        kind: 'permission',
+        requestId: 'visual-permission-1',
+        toolName: 'Bash',
+        input: { command: 'pnpm --filter mobile test:e2e:visual' },
+      },
+    },
+    {
+      request: {
+        kind: 'ask_user_question',
+        requestId: 'visual-ask-1',
+        header: '测试计划',
+        questions: [{
+          question: 'iOS 视觉回归先覆盖哪一类交互?',
+          options: [
+            { label: 'Pending 队列', description: '覆盖当前和后续待处理请求。' },
+            { label: '消息渲染', description: '覆盖会话内容的展示模型。' },
+          ],
+        }],
+      },
+    },
+  ];
+}
+
+function visualMockProjection(sessionId: string): InputProjection {
+  const queueExample: QueuedRemoteMessage = {
+    clientId: 'visual-queue-1',
+    text: 'Review the visual baseline queue item before sending.',
+    persistedContent: 'Review the visual baseline queue item before sending.',
+    model: 'claude-sonnet-4-6',
+    effort: 'medium',
+    permissionMode: 'ask',
+    workingDir: '/repo/xdt-maker',
+    createOpts: {
+      agentKind: 'claude-code',
+      workingDir: '/repo/xdt-maker',
+      model: 'claude-sonnet-4-6',
+      effort: 'medium',
+      permissionMode: 'ask',
+    },
+    chatMessage: {
+      clientId: 'visual-queue-1',
+      role: 'user',
+      content: 'Review the visual baseline queue item before sending.',
+      createdAt: ISO_NOW,
+    },
+  };
+  const unsentText = '把评审记录整理成三条待办。';
+  return {
+    sessionId,
+    pendingQueue: sessionId === 'visual-queue' ? [queueExample] : [],
+    ...(sessionId === retainedInputSession ? { unsentInputs: [{
+      generation: 'fixture-generation', receivedAt: Date.parse(ISO_NOW) - 4000,
+      item: { ...queueExample, clientId: 'failed-input', text: unsentText, persistedContent: unsentText,
+        chatMessage: { ...queueExample.chatMessage, clientId: 'failed-input', content: unsentText } },
+    }] } : {}),
+    steeringQueueClientIds: [],
+    queuePaused: false,
+    queueExpanded: sessionId === 'visual-queue',
+    queueInteractionLocks: [],
+    queueEditLocks: [],
+    queueAbortPending: false,
+    error: null,
+    errorRetryText: null,
+    credentialSwitchWait: null,
+  };
+}
+
+function visualMockCapabilities(): unknown {
+  return {
+    availableModels: [
+      {
+        id: 'claude-sonnet-4-6',
+        displayName: 'Claude Sonnet 4.6',
+        description: 'Default remote Claude model',
+        contextWindow: 200000,
+        efforts: ['low', 'medium', 'high', 'xhigh'],
+        effortDisplayNames: { xhigh: 'Max' },
+        defaultEffort: 'medium',
+        supportsFastMode: true,
+      },
+      {
+        id: 'gpt-5.5',
+        displayName: 'GPT-5.5',
+        contextWindow: 200000,
+        efforts: ['low', 'medium', 'high'],
+        defaultEffort: 'medium',
+        supportsFastMode: true,
+      },
+    ],
+    hasFastMode: true,
+    effortLevels: [
+      { id: 'low', displayName: 'Low' },
+      { id: 'medium', displayName: 'Medium' },
+      { id: 'high', displayName: 'High' },
+      { id: 'xhigh', displayName: 'Extra High' },
+    ],
+    permissionModes: [
+      { id: 'ask', displayName: 'Ask' },
+      { id: 'acceptEdits', displayName: 'Accept Edits' },
+      { id: 'auto', displayName: 'Auto Approval' },
+      { id: 'bypassPermissions', displayName: 'Full Access' },
+      { id: 'plan', displayName: 'Plan' },
+    ],
+    // 模拟电脑支持协同：+ 面板里的「协同模式」表单可以直接看，不显示「版本过旧」。
+    supportsOrcaWorkerPermissionMode: true,
+  };
+}
+
+function visualMockSchedules(): ReturnType<MobileMakerTransport['schedule']['list']> extends Promise<infer T> ? T : never {
+  return [
+    {
+      id: 'visual-schedule-1',
+      name: 'Visual Baseline Schedule',
+      prompt: 'Keep visual fixtures fresh',
+      status: 'active',
+      recurring: false,
+      manual: true,
+      agentKind: 'claude-code',
+      workspaceKind: 'project',
+      workingDir: '/repo/xdt-maker',
+      updatedAt: NOW,
+      lastFiredAt: NOW - 120000,
+      nextFireAt: null,
+    },
+  ];
+}
+
+function visualMockScheduleRuns(_scheduleId: string): ReturnType<MobileMakerTransport['schedule']['listRuns']> extends Promise<infer T> ? T : never {
+  return [
+    {
+      id: 'visual-run-snapshot-failed',
+      scheduleId: 'visual-schedule-1',
+      sessionId: 'ui-mock-rich-answer',
+      status: 'failed',
+      firedAt: NOW - 30000,
+      finishedAt: NOW - 14000,
+      errorMsg: 'Snapshot operation deadline exceeded',
+    },
+    {
+      id: 'visual-run-quota-failed',
+      scheduleId: 'visual-schedule-1',
+      sessionId: 'visual-automation-unread',
+      status: 'failed',
+      firedAt: NOW - 60000,
+      finishedAt: NOW - 44000,
+      errorMsg: "You've hit your usage limit. Try again later.",
+    },
+    {
+      id: 'visual-run-running',
+      scheduleId: 'visual-schedule-1',
+      sessionId: 'visual-automation-running',
+      status: 'running',
+      firedAt: NOW - 90000,
+    },
+    {
+      id: 'visual-run-unread',
+      scheduleId: 'visual-schedule-1',
+      sessionId: 'visual-automation-unread',
+      status: 'success',
+      firedAt: NOW - 180000,
+      finishedAt: NOW - 170000,
+      resultText: 'Visual automation completed',
+    },
+  ];
+}
+
+function visualMockScheduleTemplates(): ReturnType<MobileMakerTransport['schedule']['listTemplates']> extends Promise<infer T> ? T : never {
+  return [
+    {
+      id: 'visual-template',
+      name: 'Mobile visual check',
+      description: 'Run iOS UI parity checks',
+      category: 'quality',
+      source: 'builtin',
+      prompt: 'Check {{target}}',
+      cronExpr: '0 10 * * *',
+      timezone: 'Asia/Shanghai',
+      recurring: true,
+      agentKind: 'claude-code',
+      parameters: [{ key: 'target', label: 'Target', type: 'string', required: true, default: 'mobile' }],
+    },
+  ];
+}
+
+function handleVisualMockFileBrowser(input: unknown): unknown {
+  const op = input && typeof input === 'object' && 'op' in input ? String(input.op) : '';
+  const shared = sharedUiMockFiles(input);
+  if (shared !== undefined) return shared;
+  if (op === 'caps') return { ok: true, gzip: true, fileRead: true } satisfies FileBrowserCapsResult & { fileRead: boolean };
+  // Reuse the synthetic PDF bytes so the multi-file browser can exercise the real reader.
+  if (op === 'fileUrl' && (input as { relPath?: string }).relPath === 'quarterly-report.pdf')
+    return { ok: true, url: 'xdt-file://open?path=%2Fattachment-preview%2Fsample.pdf' };
+  if (op === 'listDir') return visualMockFileBrowserEntries();
+  if (op === 'listAllFiles') {
+    return {
+      files: ['README.md', 'apps/mobile/app/_layout.tsx', 'packages/maker-shared/src/fixtures.ts'],
+      truncated: false,
+      elapsedMs: 8,
+    } satisfies FileBrowserListAllFilesResult;
+  }
+  if (op === 'readFile') return visualMockReadFile(input);
+  if (op === 'searchCollect') {
+    return {
+      matches: [
+        { relPath: 'README.md', lineNumber: 1, lineText: '# CINDY visual mock fixture' },
+        { relPath: 'apps/mobile/app/_layout.tsx', lineNumber: 18, lineText: 'DeviceLinkProvider' },
+      ],
+      truncated: false,
+      totalMatches: 2,
+      totalFiles: 3,
+    } satisfies FileBrowserSearchCollectResult;
+  }
+  if (op === 'thumbnail') {
+    return {
+      ok: true,
+      dataBase64: IMAGE_DATA_URL.replace(/^data:image\/png;base64,/, ''),
+      mimeType: 'image/webp',
+      width: 160,
+      height: 90,
+      size: 512,
+      mtimeMs: NOW,
+    } satisfies FileBrowserThumbnailResult;
+  }
+  return visualMockFileBrowserEntries();
+}
+
+/** Serve only the showcase project files Desktop seeds, without touching a real filesystem. */
+function sharedUiMockFiles(input: unknown): unknown {
+  if (!input || typeof input !== 'object') return undefined;
+  const request = input as Record<string, unknown>;
+  const workdir = String(request.workdir ?? '').replace(/\\/g, '/').replace(/\/$/, '');
+  const project = UI_MOCK_SHOWCASE_PROJECTS.find(
+    (item) => workdir === `/Users/demo/Projects/${item.name}`);
+  if (!project) return undefined; // Keep the existing media/Markdown regression fixtures.
+  const relPath = String(request.relPath ?? '').replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/$/, '');
+  const paths = Object.keys(project.files).sort();
+  if (request.op === 'caps') return { ok: true, completeDirectoryListing: true } satisfies FileBrowserCapsResult;
+  if (request.op === 'listAllFiles') {
+    const cap = typeof request.cap === 'number' && request.cap > 0 ? request.cap : paths.length;
+    return { files: paths.slice(0, cap), truncated: paths.length > cap, elapsedMs: 0 } satisfies FileBrowserListAllFilesResult;
+  }
+  if (request.op === 'listDir') {
+    const prefix = relPath ? `${relPath}/` : '';
+    const entries = new Map<string, { type: 'file' | 'directory'; name: string; relPath: string; size: number; mtimeMs: number;
+      }>();
+    for (const path of paths) {
+      if (!path.startsWith(prefix)) continue;
+      const remainder = path.slice(prefix.length);
+      const name = remainder.split('/')[0];
+      const directory = remainder.includes('/');
+      entries.set(name, { type: directory ? 'directory' : 'file', name, relPath: `${prefix}${name}`, size: directory ? 0 : new TextEncoder().encode(project.files[path]).byteLength, mtimeMs: NOW });
+    }
+    return [...entries.values()].sort((a, b) => Number(b.type === 'directory') - Number(a.type === 'directory') || a.name.localeCompare(b.name));
+  }
+  if (request.op === 'readFile') {
+    if (!Object.hasOwn(project.files, relPath)) return { ok: false, code: 'READ_FAILED', message: 'File not found in the demo project.' } satisfies FileBrowserReadFileResult;
+    const content = project.files[relPath];
+    return { ok: true, data: { relPath, content, size: new TextEncoder().encode(content).byteLength, mtimeMs: NOW } } satisfies FileBrowserReadFileResult;
+  }
+  if (request.op === 'searchCollect') {
+    const normalize = (value: string) => request.caseSensitive === true ? value : value.toLowerCase();
+    const query = normalize(String(request.query ?? ''));
+    const found = query ? paths.flatMap((path) => project.files[path].split('\n').flatMap((line, index) =>
+      normalize(line).includes(query) ? [{ relPath: path, lineNumber: index + 1, lineText: line }] : [],
+    )) : [];
+    const cap = typeof request.maxMatches === 'number' && request.maxMatches > 0 ? Math.min(500, request.maxMatches) : 500;
+    const matches = found.slice(0, cap);
+    return { matches, truncated: found.length > cap, totalMatches: matches.length, totalFiles: new Set(matches.map((item) => item.relPath)).size } satisfies FileBrowserSearchCollectResult;
+  }
+  if (request.op === 'thumbnail') return { ok: false, code: 'THUMB_UNSUPPORTED' } satisfies FileBrowserThumbnailResult;
+  return { ok: false, message: 'Unsupported demo file operation.' };
+}
+
+function visualMockDirectory(): RemoteDirectoryListResult {
+  return {
+    resolvedPath: '/repo/xdt-maker',
+    parent: '/repo',
+    entries: [
+      { kind: 'dir', name: 'apps', path: '/repo/xdt-maker/apps' },
+      { kind: 'dir', name: 'packages', path: '/repo/xdt-maker/packages' },
+      { kind: 'file', name: 'README.md', path: '/repo/xdt-maker/README.md' },
+      { kind: 'file', name: 'visual-report.md', path: '/repo/xdt-maker/visual-report.md' },
+      { kind: 'file', name: 'demo.mp4', path: '/repo/xdt-maker/demo.mp4' },
+    ],
+  };
+}
+
+function visualMockFileBrowserEntries() {
+  return [
+    { type: 'directory', name: 'apps', relPath: 'apps', size: 0, mtimeMs: NOW - 1_800_000 },
+    { type: 'directory', name: 'packages', relPath: 'packages', size: 0, mtimeMs: NOW - 1_500_000 },
+    { type: 'file', name: 'README.md', relPath: 'README.md', size: 4820, mtimeMs: NOW - 900_000 },
+    { type: 'file', name: 'visual-report.md', relPath: 'visual-report.md', size: 78, mtimeMs: NOW - 300_000 },
+    { type: 'file', name: 'chart.png', relPath: 'chart.png', size: 48_112, mtimeMs: NOW - 240_000 },
+    { type: 'file', name: 'quarterly-report.pdf', relPath: 'quarterly-report.pdf', size: 248_000, mtimeMs: NOW - 180_000 },
+    { type: 'file', name: 'demo.mp4', relPath: 'demo.mp4', size: 4_820_000, mtimeMs: NOW - 120_000 },
+  ];
+}
+
+function visualMockReadFile(input: unknown): FileBrowserReadFileResult {
+  const relPath = input && typeof input === 'object' && 'relPath' in input
+    ? String(input.relPath) : 'visual-report.md';
+  const content = relPath === 'README.md' ? markdownPreviewFixture
+    : '# Next file\n\nSwipe right to return to the Markdown reading fixture.';
+  return {
+    ok: true,
+    data: {
+      relPath,
+      content,
+      size: content.length,
+      mtimeMs: NOW,
+    },
+  };
+}
+
+function visualMockTextPreview(): RemoteTextFilePreviewResult {
+  return { success: true, data: '# Visual mock\n\nPreview text from fixture.', size: 42, limitMb: 5 };
+}

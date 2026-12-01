@@ -1,0 +1,384 @@
+/**
+ * git-review git runner.
+ *
+ * Unlike worktree/gitExec, this runner supports stdin, timeouts, allowed
+ * non-zero exit codes, and explicit stdout guards for large diff reads.
+ */
+
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { getDeviceLinkInvokeContext } from '../device-link/invoke-context.js';
+
+export interface GitRunResult {
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+}
+
+export interface GitRunBufferResult {
+  stdout: Buffer;
+  stderr: string;
+  exitCode: number;
+}
+
+export class GitRunError extends Error {
+  readonly args: readonly string[];
+  readonly cwd?: string;
+  readonly exitCode: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly cause?: Error;
+
+  constructor(opts: {
+    args: readonly string[];
+    cwd?: string;
+    exitCode: number | null;
+    stdout: string;
+    stderr: string;
+    cause?: Error;
+    message?: string;
+  }) {
+    super(
+      opts.message ??
+        `git ${opts.args.join(' ')} failed${
+          opts.exitCode === null ? '' : ` with exit code ${opts.exitCode}`
+        }: ${opts.stderr.trim() || opts.cause?.message || '<no stderr>'}`,
+    );
+    this.name = 'GitRunError';
+    this.args = opts.args;
+    this.cwd = opts.cwd;
+    this.exitCode = opts.exitCode;
+    this.stdout = opts.stdout;
+    this.stderr = opts.stderr;
+    this.cause = opts.cause;
+  }
+}
+
+export interface GitRunOptions {
+  cwd?: string;
+  stdin?: string | Buffer;
+  timeoutMs?: number;
+  maxStdoutBytes?: number;
+  allowedExitCodes?: readonly number[];
+  extraEnv?: Record<string, string | undefined>;
+  signal?: AbortSignal;
+  /**
+   * Run git in its own process group and end the whole group on timeout or abort. Network commands
+   * (`pull` starts `fetch`, which starts the transport helper) otherwise leave children running that
+   * hold the output pipes; POSIX only.
+   */
+  killProcessGroup?: boolean;
+}
+
+export interface GitRunBufferOptions extends GitRunOptions {
+  maxStdoutBytes?: number;
+}
+
+/**
+ * Request-scoped Git execution surface. SSH review installs one of these for
+ * the lifetime of an IPC request, while local review keeps using spawn below.
+ * AsyncLocalStorage prevents concurrent local/remote review panes from sharing
+ * a host or working directory.
+ */
+export interface GitExecutionBackend {
+  run(args: readonly string[], opts?: GitRunOptions): Promise<GitRunResult>;
+  runBuffer(args: readonly string[], opts?: GitRunBufferOptions): Promise<GitRunBufferResult>;
+}
+
+const executionBackend = new AsyncLocalStorage<GitExecutionBackend>();
+
+export function withGitExecutionBackend<T>(backend: GitExecutionBackend, task: () => Promise<T>): Promise<T> {
+  return executionBackend.run(backend, task);
+}
+
+const DEFAULT_TIMEOUT_MS = 30_000;
+
+/** Ends a git process: its whole group when it has one, else itself. */
+function stopChild(child: ChildProcess, group: boolean) {
+  if (group && child.pid !== undefined) {
+    try { process.kill(-child.pid, 'SIGTERM'); return; } catch { /* the group is already gone */ }
+  }
+  child.kill();
+}
+
+function buildEnv(extraEnv?: Record<string, string | undefined>): NodeJS.ProcessEnv {
+  return {
+    ...process.env,
+    GIT_TERMINAL_PROMPT: '0',
+    GIT_ASKPASS: '',
+    SSH_ASKPASS: '',
+    LC_ALL: 'C',
+    ...extraEnv,
+  };
+}
+
+async function runGitOnce(args: readonly string[], opts: GitRunOptions = {}): Promise<GitRunResult> {
+  const allowed = new Set(opts.allowedExitCodes ?? [0]);
+  const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  if (opts.signal?.aborted) {
+    throw new GitRunError({
+      args,
+      cwd: opts.cwd,
+      exitCode: null,
+      stdout: '',
+      stderr: '',
+      message: `git ${args.join(' ')} aborted`,
+    });
+  }
+
+  return new Promise((resolve, reject) => {
+    const group = opts.killProcessGroup === true && process.platform !== 'win32';
+    const child = spawn('git', [...args], {
+      cwd: opts.cwd,
+      env: buildEnv(opts.extraEnv),
+      stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true,
+      ...(group ? { detached: true } : {}),
+    });
+
+    const stdoutChunks: Buffer[] = [];
+    const stderrChunks: Buffer[] = [];
+    let stdoutBytes = 0;
+    let settled = false;
+    let stdoutTooLarge = false;
+    let timer: NodeJS.Timeout | null = null;
+
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      opts.signal?.removeEventListener('abort', abort);
+      fn();
+    };
+
+    const abort = () => {
+      stopChild(child, group);
+      finish(() => {
+        reject(
+          new GitRunError({
+            args,
+            cwd: opts.cwd,
+            exitCode: null,
+            stdout: Buffer.concat(stdoutChunks).toString('utf8'),
+            stderr: Buffer.concat(stderrChunks).toString('utf8'),
+            message: `git ${args.join(' ')} aborted`,
+          }),
+        );
+      });
+    };
+
+    // A timeout settles right away: children of git that outlive it may keep the pipes open.
+    timer = setTimeout(() => {
+      stopChild(child, group);
+      finish(() => reject(new GitRunError({
+        args,
+        cwd: opts.cwd,
+        exitCode: null,
+        stdout: Buffer.concat(stdoutChunks).toString('utf8'),
+        stderr: Buffer.concat(stderrChunks).toString('utf8'),
+        message: `git ${args.join(' ')} timed out after ${timeoutMs}ms`,
+      })));
+    }, timeoutMs);
+
+    opts.signal?.addEventListener('abort', abort, { once: true });
+
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdoutBytes += chunk.length;
+      if (opts.maxStdoutBytes !== undefined && stdoutBytes > opts.maxStdoutBytes) {
+        stdoutTooLarge = true;
+        child.kill();
+        return;
+      }
+      stdoutChunks.push(chunk);
+    });
+    child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk));
+    child.on('error', (err) => {
+      finish(() => {
+        reject(
+          new GitRunError({
+            args,
+            cwd: opts.cwd,
+            exitCode: null,
+            stdout: Buffer.concat(stdoutChunks).toString('utf8'),
+            stderr: Buffer.concat(stderrChunks).toString('utf8'),
+            cause: err,
+          }),
+        );
+      });
+    });
+    child.on('close', (code) => {
+      finish(() => {
+        const stdout = Buffer.concat(stdoutChunks).toString('utf8');
+        const stderr = Buffer.concat(stderrChunks).toString('utf8');
+        if (stdoutTooLarge) {
+          reject(
+            new GitRunError({
+              args,
+              cwd: opts.cwd,
+              exitCode: code,
+              stdout,
+              stderr,
+              message: `git ${args.join(' ')} exceeded stdout limit of ${opts.maxStdoutBytes} bytes`,
+            }),
+          );
+          return;
+        }
+        const exitCode = code ?? 0;
+        if (!allowed.has(exitCode)) {
+          reject(new GitRunError({ args, cwd: opts.cwd, exitCode, stdout, stderr }));
+          return;
+        }
+        resolve({ stdout, stderr, exitCode });
+      });
+    });
+
+    if (opts.stdin !== undefined) child.stdin.end(opts.stdin);
+    else child.stdin.end();
+  });
+}
+
+async function runGitBufferOnce(args: readonly string[], opts: GitRunBufferOptions = {}): Promise<GitRunBufferResult> {
+  const allowed = new Set(opts.allowedExitCodes ?? [0]);
+  const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  if (opts.signal?.aborted) {
+    throw new GitRunError({
+      args,
+      cwd: opts.cwd,
+      exitCode: null,
+      stdout: '',
+      stderr: '',
+      message: `git ${args.join(' ')} aborted`,
+    });
+  }
+
+  return new Promise((resolve, reject) => {
+    const group = opts.killProcessGroup === true && process.platform !== 'win32';
+    const child = spawn('git', [...args], {
+      cwd: opts.cwd,
+      env: buildEnv(opts.extraEnv),
+      stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true,
+      ...(group ? { detached: true } : {}),
+    });
+
+    const stdoutChunks: Buffer[] = [];
+    const stderrChunks: Buffer[] = [];
+    let stdoutBytes = 0;
+    let settled = false;
+    let stdoutTooLarge = false;
+    let timer: NodeJS.Timeout | null = null;
+
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      opts.signal?.removeEventListener('abort', abort);
+      fn();
+    };
+
+    const abort = () => {
+      stopChild(child, group);
+      finish(() => {
+        reject(
+          new GitRunError({
+            args,
+            cwd: opts.cwd,
+            exitCode: null,
+            stdout: Buffer.concat(stdoutChunks).toString('utf8'),
+            stderr: Buffer.concat(stderrChunks).toString('utf8'),
+            message: `git ${args.join(' ')} aborted`,
+          }),
+        );
+      });
+    };
+
+    // A timeout settles right away: children of git that outlive it may keep the pipes open.
+    timer = setTimeout(() => {
+      stopChild(child, group);
+      finish(() => reject(new GitRunError({
+        args,
+        cwd: opts.cwd,
+        exitCode: null,
+        stdout: Buffer.concat(stdoutChunks).toString('utf8'),
+        stderr: Buffer.concat(stderrChunks).toString('utf8'),
+        message: `git ${args.join(' ')} timed out after ${timeoutMs}ms`,
+      })));
+    }, timeoutMs);
+
+    opts.signal?.addEventListener('abort', abort, { once: true });
+
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdoutBytes += chunk.length;
+      if (opts.maxStdoutBytes !== undefined && stdoutBytes > opts.maxStdoutBytes) {
+        stdoutTooLarge = true;
+        child.kill();
+        return;
+      }
+      stdoutChunks.push(chunk);
+    });
+    child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk));
+    child.on('error', (err) => {
+      finish(() => {
+        reject(
+          new GitRunError({
+            args,
+            cwd: opts.cwd,
+            exitCode: null,
+            stdout: Buffer.concat(stdoutChunks).toString('utf8'),
+            stderr: Buffer.concat(stderrChunks).toString('utf8'),
+            cause: err,
+          }),
+        );
+      });
+    });
+    child.on('close', (code) => {
+      finish(() => {
+        const stdout = Buffer.concat(stdoutChunks);
+        const stderr = Buffer.concat(stderrChunks).toString('utf8');
+        if (stdoutTooLarge) {
+          reject(
+            new GitRunError({
+              args,
+              cwd: opts.cwd,
+              exitCode: code,
+              stdout: stdout.toString('utf8'),
+              stderr,
+              message: `git ${args.join(' ')} exceeded stdout limit of ${opts.maxStdoutBytes} bytes`,
+            }),
+          );
+          return;
+        }
+        const exitCode = code ?? 0;
+        if (!allowed.has(exitCode)) {
+          reject(new GitRunError({ args, cwd: opts.cwd, exitCode, stdout: stdout.toString('utf8'), stderr }));
+          return;
+        }
+        resolve({ stdout, stderr, exitCode });
+      });
+    });
+
+    if (opts.stdin !== undefined) child.stdin.end(opts.stdin);
+    else child.stdin.end();
+  });
+}
+
+async function localReviewArgs(args: readonly string[], opts: GitRunOptions): Promise<readonly string[]> {
+  if (!getDeviceLinkInvokeContext()?.sharedTask) return args;
+  const { gitDriverIsolationArgs, snapshotGitIsolationArgs } = await import('../git-snapshot/isolatedGitExec.js');
+  const base = snapshotGitIsolationArgs(process.platform === 'win32' ? 'NUL' : '/dev/null');
+  const keys = await runGitOnce([...base, 'config', '--null', '--name-only', '--list'], { cwd: opts.cwd });
+  const command = args[0] === 'diff' ? ['diff', '--no-textconv', '--no-ext-diff', ...args.slice(1)] : args;
+  return ['--no-optional-locks', ...base, ...gitDriverIsolationArgs(keys.stdout), ...command];
+}
+
+export async function runGit(args: readonly string[], opts: GitRunOptions = {}): Promise<GitRunResult> {
+  const backend = executionBackend.getStore();
+  return backend ? backend.run(args, opts) : runGitOnce(await localReviewArgs(args, opts), opts);
+}
+
+export async function runGitBuffer(args: readonly string[], opts: GitRunBufferOptions = {}): Promise<GitRunBufferResult> {
+  const backend = executionBackend.getStore();
+  return backend ? backend.runBuffer(args, opts) : runGitBufferOnce(await localReviewArgs(args, opts), opts);
+}

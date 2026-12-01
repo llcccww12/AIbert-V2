@@ -1,0 +1,7 @@
+{
+  "productName": "AIbert Updater",
+  "identifier": "com.aibert.desktop.updater",
+  "bundle": {
+    "icon": ["../../resources/icon-albert.ico", "../../resources/icon-albert.png"]
+  }
+}

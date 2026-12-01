@@ -1,0 +1,511 @@
+/**
+ * Regression coverage for plugin settings layout, fresh-page lifecycle and GitHub release checks.
+ * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+ * @vitest-environment jsdom
+ */
+
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StrictMode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const authState = vi.hoisted(() => ({
+  mode: 'cloud' as 'signed-out' | 'local' | 'cloud',
+  dataOwnerId: 'owner-a' as string | null,
+}));
+const directoryPicker = vi.hoisted(() =>
+  vi.fn<(props: Record<string, unknown>) => null>(() => null),
+);
+vi.mock('@/components/new-chat/AddRemoteProjectDialog', () => ({
+  AddRemoteProjectDialog: directoryPicker,
+}));
+
+import type { InstalledGhost } from '../../../shared/ghost';
+import { GhostSettingsWebview } from '../GhostSettingsWebview';
+import {
+  __resetGhostSettingsHeightCacheForTest,
+  loadGhostSettingsHeight,
+  saveGhostSettingsHeight,
+} from '../ghostSettingsHeight';
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => authState,
+}));
+
+beforeEach(() => {
+  authState.mode = 'cloud';
+  authState.dataOwnerId = 'owner-a';
+  localStorage.clear();
+  __resetGhostSettingsHeightCacheForTest();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  directoryPicker.mockClear();
+});
+
+function renderSettings(settingsHeight?: number, measuredHeight?: number) {
+  const capturePage = vi.fn();
+  const executeJavaScript = vi
+    .fn()
+    .mockImplementation((script: unknown) =>
+      Promise.resolve(
+        measuredHeight !== undefined && String(script).includes('var bottom=r.bottom')
+          ? measuredHeight
+          : String(script).includes('scrolled:')
+            ? { scrolled: false, dirty: false }
+            : undefined,
+      ),
+    );
+  const originalCreateElement = document.createElement.bind(document);
+
+  vi.spyOn(document, 'createElement').mockImplementation(((
+    tagName: string,
+    options?: ElementCreationOptions,
+  ) => {
+    const element = originalCreateElement(tagName, options);
+    if (tagName.toLowerCase() === 'webview') {
+      Object.assign(element, {
+        executeJavaScript,
+        insertCSS: vi.fn().mockResolvedValue('theme-css'),
+        removeInsertedCSS: vi.fn().mockResolvedValue(undefined),
+        capturePage,
+      });
+    }
+    return element;
+  }) as typeof document.createElement);
+
+  const ghost = {
+    enabled: true,
+    dir: '/tmp/example',
+    manifest: {
+      id: 'example-settings-layout',
+      name: 'Example',
+      version: '1.0.0',
+      settingsHtml: 'settings.html',
+      settingsHeight,
+    },
+  } as InstalledGhost;
+
+  const view = render(<GhostSettingsWebview ghost={ghost} />);
+  const webview = view.container.querySelector('webview');
+  if (!webview) throw new Error('Expected settings webview');
+  webview.dispatchEvent(new Event('dom-ready'));
+
+  const host = view.container.querySelector<HTMLElement>('[data-ghost-webview]');
+  if (!host) throw new Error('Expected settings webview host');
+
+  return { capturePage, executeJavaScript, ghost, host, view, webview };
+}
+
+describe('GhostSettingsWebview layout ownership', () => {
+  const releaseGhost = {
+    enabled: false, dir: '/plugins/example', namespace: 'local', namespaceState: 'confirmed',
+    manifest: { id: 'example-plugin', name: 'Example', githubRelease: 'example/plugin', version: '0.2.14', settingsHtml: 'settings.html' },
+  } as InstalledGhost;
+
+  // Unit / plugin settings: opening the real release row should offer an update
+  // without a click. The previous coverage checked only the manual path.
+  it('checks once on open and installs the selected GitHub release only on click', async () => {
+    const githubRelease = vi.fn()
+      .mockResolvedValueOnce({ status: 'available', release: { version: '0.2.15', assetId: 42 } })
+      .mockResolvedValueOnce({ status: 'updated', version: '0.2.15' });
+    vi.stubGlobal('electronAPI', { ghosts: { githubRelease }, pluginMarket: { onInstallProgress: () => () => {} } });
+    render(<StrictMode><GhostSettingsWebview ghost={releaseGhost} appearance="plugin" /></StrictMode>);
+    const install = await screen.findByRole('button', { name: 'settings.ghosts.detail.githubRelease.update' });
+    expect(githubRelease).toHaveBeenCalledExactlyOnceWith('check', expect.any(String), undefined);
+    fireEvent.click(install);
+    await screen.findByText('settings.ghosts.detail.githubRelease.updated');
+    expect(githubRelease).toHaveBeenLastCalledWith('update', expect.any(String), 42);
+    expect(screen.queryByRole('button', { name: 'settings.ghosts.detail.githubRelease.update' })).toBeNull();
+  });
+
+  // Unit / duplicate update: reopening settings mid-download must show the running
+  // operation until it settles, without submitting a second update.
+  it('keeps a running GitHub update visible across a settings remount', async () => {
+    let finish!: () => void;
+    const available = { status: 'available', release: { version: '0.2.15', assetId: 42 } };
+    const githubRelease = vi.fn().mockResolvedValueOnce(available)
+      .mockImplementationOnce(() => new Promise(resolve => {
+        finish = () => resolve({ status: 'updated', version: '0.2.15' });
+      })).mockResolvedValue({ status: 'current', release: available.release });
+    vi.stubGlobal('electronAPI', { ghosts: { githubRelease }, pluginMarket: { onInstallProgress: () => () => {} } });
+    const first = render(<GhostSettingsWebview ghost={releaseGhost} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'settings.ghosts.detail.githubRelease.update' }));
+    first.unmount();
+    render(<GhostSettingsWebview ghost={releaseGhost} />);
+    expect(screen.getByText('settings.ghosts.detail.githubRelease.updating')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'settings.ghosts.detail.githubRelease.check' }).hasAttribute('disabled')).toBe(true);
+    expect(githubRelease).toHaveBeenCalledTimes(2);
+    await act(async () => finish());
+    await screen.findByText('settings.ghosts.detail.githubRelease.current');
+  });
+
+  // Unit / request budget: a hidden detail must not start I/O, and a rapid reopen
+  // while the first check is pending should use its result and still allow retry.
+  it('defers a hidden check and shares the pending result on reopen', async () => {
+    let finish!: (value: { status: 'sign-in' }) => void;
+    const pending = new Promise<{ status: 'sign-in' }>(resolve => { finish = resolve; });
+    const githubRelease = vi.fn().mockReturnValueOnce(pending).mockResolvedValueOnce({ status: 'empty' });
+    vi.stubGlobal('electronAPI', { ghosts: { githubRelease } });
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    const opening = render(<GhostSettingsWebview ghost={releaseGhost} />);
+    expect(githubRelease).not.toHaveBeenCalled();
+
+    visibility.mockReturnValue('visible');
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    expect(githubRelease).toHaveBeenCalledTimes(1);
+    opening.unmount();
+    render(<GhostSettingsWebview ghost={releaseGhost} />);
+    expect(githubRelease).toHaveBeenCalledTimes(1);
+    await act(async () => { finish({ status: 'sign-in' }); });
+
+    expect(screen.getByRole('button', { name: 'settings.ghosts.detail.githubRelease.connect' })).toBeTruthy();
+    expect(githubRelease).toHaveBeenCalledExactlyOnceWith('check', expect.any(String), undefined);
+    fireEvent.click(screen.getByRole('button', { name: 'settings.ghosts.detail.githubRelease.check' }));
+    await screen.findByText('settings.ghosts.detail.githubRelease.empty');
+    expect(githubRelease).toHaveBeenCalledTimes(2);
+  });
+
+  // Unit / UX-05: the theme/layout readiness barrier may exceed 300ms. Existing
+  // opacity/height cases did not verify a readable wait inside that same space.
+  it.each([true, false])('shows delayed loading only while a settings guest is still preparing: slow=%s', async slow => {
+    vi.useFakeTimers();
+    const { host, webview, executeJavaScript } = renderSettings(undefined, 80);
+    let finish!: (value: number) => void;
+    if (slow) executeJavaScript.mockImplementation(() => new Promise<number>(resolve => { finish = resolve; }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(299); });
+    expect(screen.queryByRole('status')).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    if (slow) {
+      const status = screen.getByRole('status');
+      expect(status.textContent).toContain('ccAgent.common.loading');
+      expect(status.closest('[data-ghost-webview]')).toBe(host);
+      expect(host.style.height).toBe('160px');
+      executeJavaScript.mockResolvedValue(80);
+      await act(async () => { finish(80); });
+    }
+    expect(screen.queryByRole('status')).toBeNull();
+    expect((webview as HTMLElement).style.opacity).toBe('1');
+  });
+
+  it('separates an unavailable remote page from a guest crash and reloads without replaying a save', async () => {
+    let receive!: (value: { viewId: string; status: 'unavailable' | 'write-unconfirmed' }) => void;
+    const open = vi.fn().mockRejectedValueOnce(new Error('TIMEOUT')).mockResolvedValue({
+      id: 'view-b',
+      partition: 'remote-plugin-settings:view-b',
+      src: 'cindy-ghost://example-settings-layout/settings.html',
+    });
+    vi.stubGlobal('electronAPI', {
+      ghosts: {
+        openRemoteSettings: open,
+        closeRemoteSettings: vi.fn(async () => {}),
+        onRemoteSettingsDirectory: () => () => {},
+        onRemoteSettingsStatus: (listener: typeof receive) => {
+          receive = listener;
+          return () => {};
+        },
+      },
+    });
+    const { ghost, view } = renderSettings();
+    view.rerender(<GhostSettingsWebview ghost={ghost} remoteDeviceId="B" />);
+    await screen.findByText('settings.ghosts.remote.configurationReadFailed');
+    expect(screen.queryByText('settings.ghosts.panelError.crashed')).toBeNull();
+    expect(view.container.querySelector('webview')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'settings.ghosts.remote.refreshConfiguration' }));
+    await waitFor(() => expect(view.container.querySelector('webview')).not.toBeNull());
+    act(() => receive({ viewId: 'unrelated', status: 'write-unconfirmed' }));
+    expect(screen.queryByText('settings.ghosts.remote.settingsWriteUnconfirmed')).toBeNull();
+    act(() => receive({ viewId: 'view-b', status: 'write-unconfirmed' }));
+    expect(screen.getByText('settings.ghosts.remote.settingsWriteUnconfirmed')).toBeTruthy();
+    expect(view.container.querySelector('webview')).not.toBeNull();
+    act(() => receive({ viewId: 'view-b', status: 'unavailable' }));
+    expect(screen.getByText('settings.ghosts.remote.configurationReadFailed')).toBeTruthy();
+    expect(screen.getByText('settings.ghosts.remote.settingsWriteUnconfirmed')).toBeTruthy();
+    expect(view.container.querySelector('webview')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'settings.ghosts.remote.refreshConfiguration' }));
+    await waitFor(() => expect(view.container.querySelector('webview')).not.toBeNull());
+    expect(open).toHaveBeenCalledTimes(3);
+    expect(screen.queryByText('settings.ghosts.remote.settingsWriteUnconfirmed')).toBeNull();
+    fireEvent(view.container.querySelector('webview')!, new Event('render-process-gone'));
+    expect(screen.getByText('settings.ghosts.panelError.crashed')).toBeTruthy();
+  });
+
+  it('keeps the target page and directory picker bound to B, and closes the lease on unmount', async () => {
+    let receive!: (value: { viewId: string; request: { id: string; expiresAt: number } }) => void;
+    const unsubscribe = vi.fn(),
+      answer = vi.fn(async () => {}),
+      close = vi.fn(async () => {});
+    const open = vi.fn(async () => ({
+      id: 'view-b',
+      partition: 'remote-plugin-settings:view-b',
+      src: 'cindy-ghost://example-settings-layout/settings.html',
+    }));
+    vi.stubGlobal('electronAPI', {
+      ghosts: {
+        openRemoteSettings: open,
+        closeRemoteSettings: close,
+        answerRemoteSettingsDirectory: answer,
+        onRemoteSettingsStatus: () => () => {},
+        onRemoteSettingsDirectory: (listener: typeof receive) => {
+          receive = listener;
+          return unsubscribe;
+        },
+      },
+    });
+    const { ghost, view } = renderSettings();
+    view.rerender(<GhostSettingsWebview ghost={ghost} remoteDeviceId="B" />);
+    await waitFor(() =>
+      expect(view.container.querySelector('webview')?.getAttribute('partition')).toBe(
+        'remote-plugin-settings:view-b',
+      ),
+    );
+    expect(open).toHaveBeenCalledWith(
+      expect.objectContaining({ deviceId: 'B', instanceId: 'example-settings-layout' }),
+    );
+    act(() =>
+      receive({
+        viewId: 'foreign-view',
+        request: { id: 'foreign', expiresAt: Date.now() + 90_000 },
+      }),
+    );
+    expect(directoryPicker).not.toHaveBeenCalled();
+    act(() =>
+      receive({ viewId: 'view-b', request: { id: 'directory-b', expiresAt: Date.now() + 90_000 } }),
+    );
+    const props = directoryPicker.mock.calls.at(-1)?.[0] as unknown as {
+      fixedDeviceId: string;
+      onProjectAdded(target: unknown): Promise<void>;
+      onOpenChange(open: boolean): void;
+    };
+    expect(props.fixedDeviceId).toBe('B');
+    await expect(
+      props.onProjectAdded({ kind: 'device-link', deviceId: 'C', path: '/other' }),
+    ).rejects.toThrow();
+    expect(answer).not.toHaveBeenCalled();
+    await act(async () => {
+      await props.onProjectAdded({ kind: 'device-link', deviceId: 'B', path: '/target/folder' });
+      props.onOpenChange(false);
+    });
+    expect(answer).toHaveBeenCalledExactlyOnceWith({
+      viewId: 'view-b',
+      requestId: 'directory-b',
+      path: '/target/folder',
+    });
+    view.unmount();
+    expect(unsubscribe).toHaveBeenCalled();
+    expect(close).toHaveBeenCalledWith('view-b');
+  });
+  it('recreates the settings guest when a same-version source gets a new receipt', () => {
+    const { ghost, view } = renderSettings();
+    const approved = { ...ghost, approval: { state: 'approved' as const, revision: 'receipt-a' } };
+    view.rerender(<GhostSettingsWebview ghost={approved} />);
+    const original = view.container.querySelector('webview');
+    view.rerender(
+      <GhostSettingsWebview
+        ghost={{ ...approved, approval: { state: 'approved', revision: 'receipt-b' } }}
+      />,
+    );
+    const replacement = view.container.querySelector('webview');
+    expect(replacement).not.toBe(original);
+    expect(original?.isConnected).toBe(false);
+    expect(replacement?.getAttribute('src')).toBe(original?.getAttribute('src'));
+    view.rerender(
+      <GhostSettingsWebview
+        ghost={{ ...approved, approval: { state: 'approved', revision: 'receipt-b' } }}
+      />,
+    );
+    expect(view.container.querySelector('webview')).toBe(replacement);
+  });
+  it('keeps an in-place settings page on its physical WebView partition', () => {
+    const { ghost, view, webview } = renderSettings();
+    expect(webview.getAttribute('partition')).toBe('cindy-ghost-example-settings-layout');
+    view.rerender(
+      <GhostSettingsWebview
+        ghost={{
+          ...ghost,
+          dir: '/ghosts/example-settings-layout',
+          instanceKey: 'example-settings-layout',
+          namespace: 'acme',
+        }}
+      />,
+    );
+    expect(view.container.querySelector('webview')?.getAttribute('partition')).toBe(
+      'cindy-ghost-example-settings-layout',
+    );
+  });
+  it('keeps account status visible and the plugin form collapsed without a duplicate title', () => {
+    const { ghost, view } = renderSettings();
+    view.rerender(
+      <GhostSettingsWebview
+        ghost={ghost}
+        title="Duplicate title"
+        account={<span>Connected account</span>}
+      />,
+    );
+    expect(view.queryByText('Duplicate title')).toBeNull();
+    expect(view.getByText('Connected account')).toBeTruthy();
+    const disclosure = view.container.querySelector('details');
+    expect(disclosure).toBeTruthy();
+    expect(disclosure?.open).toBe(false);
+    expect(disclosure?.querySelector('webview')).toBeTruthy();
+  });
+  it('does not inject responsive width rules into fixed-height guests', async () => {
+    const { executeJavaScript, host } = renderSettings(360);
+
+    await waitFor(() => expect(executeJavaScript).toHaveBeenCalledWith('void 0'));
+    expect(
+      executeJavaScript.mock.calls.some(([script]) => String(script).includes('__xdt_settings_w')),
+    ).toBe(false);
+    expect(host.classList.contains('overflow-hidden')).toBe(false);
+  });
+
+  it('keeps exactly one account row across owner changes and repeated refreshes', () => {
+    const { ghost, view } = renderSettings();
+    for (const owner of ['owner-a', 'owner-b', 'owner-a', 'owner-c']) {
+      authState.dataOwnerId = owner;
+      for (let reloadKey = 0; reloadKey < 3; reloadKey++) {
+        view.rerender(
+          <GhostSettingsWebview
+            ghost={ghost}
+            reloadKey={reloadKey}
+            account={<span>Connected account</span>}
+          />,
+        );
+        expect(view.getAllByText('Connected account')).toHaveLength(1);
+        expect(view.container.querySelectorAll('details')).toHaveLength(1);
+      }
+    }
+  });
+
+  it('keeps responsive containment for auto-height guests', async () => {
+    const { executeJavaScript, host } = renderSettings();
+
+    await waitFor(() =>
+      expect(
+        executeJavaScript.mock.calls.some(([script]) =>
+          String(script).includes('__xdt_settings_w'),
+        ),
+      ).toBe(true),
+    );
+    const responsiveScript = executeJavaScript.mock.calls
+      .map(([script]) => String(script))
+      .find((script) => script.includes('__xdt_settings_w'));
+    expect(responsiveScript).toContain('box-sizing:border-box!important');
+    expect(responsiveScript).toContain('min-width:0!important');
+    expect(responsiveScript).toContain('max-width:100%!important');
+    expect(host.classList.contains('overflow-hidden')).toBe(true);
+  });
+
+  it('recreates settings WebView when owner changes for the same ghostId', () => {
+    const { ghost, view, webview: ownerAWebview } = renderSettings();
+
+    authState.dataOwnerId = 'owner-b';
+    view.rerender(<GhostSettingsWebview ghost={ghost} />);
+
+    const ownerBWebview = view.container.querySelector('webview');
+    expect(ownerBWebview).not.toBeNull();
+    expect(ownerBWebview).not.toBe(ownerAWebview);
+  });
+
+  it('does not reuse owner A measured height for owner B first frame', async () => {
+    const { ghost, host: ownerAHost, view } = renderSettings(undefined, 432);
+    await waitFor(() => expect(ownerAHost.style.height).toBe('432px'));
+
+    authState.dataOwnerId = 'owner-b';
+    view.rerender(<GhostSettingsWebview ghost={ghost} />);
+
+    const ownerBHost = view.container.querySelector<HTMLElement>('[data-ghost-webview]');
+    expect(ownerBHost).not.toBeNull();
+    expect(ownerBHost?.style.height).toBe('160px');
+  });
+
+  it.each([
+    ['version', false],
+    ['version', true],
+    ['id', false],
+    ['id', true],
+  ] as const)('resets guest state when %s changes in place (cached: %s)', async (field, cached) => {
+    const { ghost, host, view, webview } = renderSettings(undefined, 432);
+    await waitFor(() => expect(host.style.height).toBe('432px'));
+    const updated = {
+      ...ghost,
+      manifest: { ...ghost.manifest, [field]: field === 'version' ? '2.0.0' : 'another-plugin' },
+    };
+    if (cached) {
+      saveGhostSettingsHeight('owner-a', updated.manifest.id, updated.manifest.version, 240);
+    }
+
+    view.rerender(<GhostSettingsWebview ghost={updated} />);
+
+    expect(webview.isConnected).toBe(false);
+    expect(view.container.querySelector('webview')).not.toBe(webview);
+    // 新 guest 尚未 dom-ready，首帧也不能复用旧组件的高度。
+    expect(view.container.querySelector<HTMLElement>('[data-ghost-webview]')?.style.height).toBe(
+      cached ? '240px' : '160px',
+    );
+  });
+
+  it('reopens a fresh guest with height-only spacing, without replaying or capturing old UI', async () => {
+    vi.useFakeTimers();
+    const legacyKey = 'ghostSettings.snapshot.v2.owner-a:example-settings-layout';
+    localStorage.setItem(
+      legacyKey,
+      JSON.stringify({
+        height: 432,
+        version: '1.0.0',
+        dataUrl: 'data:image/png;base64,stale-nickname-and-open-menu',
+      }),
+    );
+    const { capturePage, ghost, host, view, webview } = renderSettings(undefined, 432);
+    expect(host.style.height).toBe('432px');
+    expect(host.querySelector('img')).toBeNull();
+    expect(localStorage.getItem(legacyKey)).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(capturePage).not.toHaveBeenCalled();
+    view.unmount();
+
+    const reopened = render(<GhostSettingsWebview ghost={ghost} />);
+    const freshGuest = reopened.container.querySelector('webview');
+    expect(freshGuest).not.toBe(webview);
+    expect(webview.isConnected).toBe(false);
+    expect(
+      reopened.container.querySelector<HTMLElement>('[data-ghost-webview]')?.style.height,
+    ).toBe('432px');
+    expect(reopened.container.querySelector('img')).toBeNull();
+    freshGuest?.dispatchEvent(new Event('dom-ready'));
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(capturePage).not.toHaveBeenCalled();
+  });
+
+  it('does not persist an asynchronous measurement after its guest is unmounted', async () => {
+    const { executeJavaScript, ghost, view } = renderSettings();
+    let finishMeasurement!: (height: number) => void;
+    const pendingHeight = new Promise<number>((resolve) => {
+      finishMeasurement = resolve;
+    });
+    executeJavaScript.mockImplementation((script: unknown) =>
+      String(script).includes('var bottom=r.bottom') ? pendingHeight : Promise.resolve(undefined),
+    );
+    await waitFor(() =>
+      expect(
+        executeJavaScript.mock.calls.some(([script]) =>
+          String(script).includes('var bottom=r.bottom'),
+        ),
+      ).toBe(true),
+    );
+    view.unmount();
+    await act(async () => {
+      finishMeasurement(432);
+    });
+    expect(
+      loadGhostSettingsHeight('owner-a', ghost.manifest.id, ghost.manifest.version),
+    ).toBeNull();
+  });
+});

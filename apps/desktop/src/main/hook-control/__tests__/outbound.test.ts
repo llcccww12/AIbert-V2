@@ -1,0 +1,676 @@
+/**
+ * hook-control/outbound 单测: xdt 引用收集/去重/限额与正文变换。
+ * IO 全注入(readFile / resolveImageUrl), 不碰真盘。
+ */
+
+import path from 'node:path';
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  buildHookPromptNote,
+  collectOutboundAttachments,
+  hasOutboundRefs,
+  guessMime,
+  resolveRelativeImageRefs,
+  xdtFileUrlToAbsPath,
+} from '../outbound';
+
+const log = { warn: vi.fn() };
+
+beforeEach(() => {
+  log.warn.mockClear();
+});
+
+describe('buildHookPromptNote', () => {
+  it('Telegram 告知 Agent 使用 Rich Markdown 内容标准，Slack 保持原提示', () => {
+    const telegram = buildHookPromptNote('telegram');
+    expect(telegram).toContain('[Telegram 回复格式]');
+    expect(telegram).toContain('GitHub Flavored Markdown');
+    expect(telegram).toContain('不要输出原始 HTML');
+    expect(telegram).toContain('不要在最终正文中复述过程');
+    expect(telegram).toContain('附件发送不完整');
+    expect(telegram).not.toContain('静默丢弃');
+    expect(buildHookPromptNote('slack')).not.toContain('[Telegram 回复格式]');
+  });
+
+  it('X 渠道使用中性回复说明, 明确付费账号不受 280 字符限制', () => {
+    const x = buildHookPromptNote('x');
+    expect(x).toContain('本会话来自 X。');
+    expect(x).toContain('[X 回复说明]');
+    expect(x).not.toContain('回答方式与普通任务及其他渠道保持一致');
+    expect(x).toContain('当前账号为付费账号');
+    expect(x).toContain('不受 280 个字符限制');
+    expect(x).toContain('无需针对当前渠道调整回答篇幅');
+    expect(x).not.toContain('不要主动压缩或删减必要内容');
+    expect(x).toContain('按桌面版规则拼出正式正文');
+    expect(x).toContain('以一条回复发回 X');
+    expect(x).toContain('正文可以使用标题、列表、表格');
+    expect(x).toContain('发布时会转换为纯文本');
+    expect(x).toContain('上述附件引用除外');
+    expect(x).toContain('在 X 中除上述附件引用外,尽量避免输出其他 URL 链接');
+    expect(x).toContain('不要解释或复述这些格式要求');
+    expect(x).toContain('作为 X 附件发回');
+    expect(x).not.toContain('X (Twitter)');
+    expect(x).not.toContain('公开回帖');
+    expect(x).not.toContain('最后一条助手消息');
+    expect(x).not.toContain('[Telegram 回复格式]');
+    expect(x).not.toContain('本会话来自 Slack');
+    expect(buildHookPromptNote('slack')).not.toContain('[X 回复说明]');
+  });
+
+  it('X 提示词保留渠道名和正式正文拼接机制', () => {
+    const x = buildHookPromptNote('x');
+    // 机制侧: session-runner 的 turnTextsFor 对所有 IM 取 observer.finalText() 当
+    // 公开正文; X 的单条限制只在发送层生效。提示词只陈述这条必要机制。
+    expect(x).toContain('本会话来自 X。');
+    expect(x).toContain('按桌面版规则拼出正式正文');
+    expect(x).toContain('以一条回复发回 X');
+    expect(x).not.toContain('只有你的最后一条消息会被发出');
+    expect(x).not.toContain('最后一条助手消息');
+  });
+
+  it('官方飞书 / Lark 说明点名渠道与格式, 且不把个人飞书机器人当作当前对话的出口', () => {
+    // 回归依据: 未登记的 provider 会落到 Slack 文案, 模型被告知「本会话来自 Slack」
+    // 且「除非用户要求发到飞书」才用 cindy_feishu_bot —— 在飞书里这句话自相矛盾。
+    const feishu = buildHookPromptNote('feishu');
+    expect(feishu).toContain('本会话来自 飞书 / Lark。');
+    expect(feishu).toContain('作为 飞书 / Lark 附件发回');
+    expect(feishu).toContain('[飞书回复格式]');
+    expect(feishu).toContain('回复会自动发回当前飞书 / Lark 对话');
+    expect(feishu).toContain('那是用户另行配置的个人机器人');
+    expect(feishu).not.toContain('本会话来自 Slack');
+    expect(feishu).not.toContain('除非用户明确要求发到飞书');
+    expect(feishu).not.toContain('[Telegram 回复格式]');
+    expect(buildHookPromptNote('slack')).not.toContain('[飞书回复格式]');
+  });
+
+  it('官方 Discord 说明点名渠道与格式, 且不把个人 Discord 机器人(cindy_discord)当作当前对话的出口', () => {
+    // 回归依据: 未登记的 provider 会落到 Slack 文案(「本会话来自 Slack」), 模型会按 Slack 排版,
+    // 还可能去调用户另配的个人 Discord bot 工具回帖, 把同一结果发两遍或发到别的频道。
+    const discord = buildHookPromptNote('discord');
+    expect(discord).toContain('本会话来自 Discord。');
+    expect(discord).toContain('作为 Discord 附件发回');
+    expect(discord).toContain('[Discord 回复格式]');
+    expect(discord).toContain('回复会自动发回当前 Discord 对话');
+    expect(discord).toContain('不要用 cindy_discord 发送或读取这条对话');
+    expect(discord).not.toContain('本会话来自 Slack');
+    expect(discord).not.toContain('[Telegram 回复格式]');
+    expect(buildHookPromptNote('slack')).not.toContain('cindy_discord');
+  });
+
+  it('所有平台都在开头声明「不是用户消息」,防止模型把渠道说明当成用户请求(2026-07 实踩)', () => {
+    for (const im of ['telegram', 'slack', 'x', 'feishu', 'discord'] as const) {
+      const note = buildHookPromptNote(im);
+      // guard 必须在附件正文之前出现,才能在模型读到附件指令前先定性。
+      expect(note).toContain('不是用户发来的消息');
+      expect(note).toContain('不要把它当作用户的请求');
+      expect(note.indexOf('不是用户发来的消息')).toBeLessThan(note.indexOf('要把文件发给用户'));
+    }
+  });
+});
+
+function deps(
+  files: Record<string, Buffer>,
+  opts: {
+    allowedFileRoots?: string[];
+    realpaths?: Record<string, string>;
+  } = {},
+) {
+  return {
+    resolveImageUrl: (url: string) => ({
+      absPath: url.replace('xdt-image://', '/cache/').replace('cindy-media://', '/blobs/'),
+    }),
+    allowedFileRoots: opts.allowedFileRoots,
+    realpath: vi.fn(
+      async (absPath: string) => opts.realpaths?.[path.resolve(absPath)] ?? path.resolve(absPath),
+    ),
+    readFile: vi.fn(async (absPath: string) => {
+      const buf = files[absPath];
+      if (!buf) throw new Error(`ENOENT: ${absPath}`);
+      return buf;
+    }),
+    log,
+  };
+}
+
+describe('collectOutboundAttachments', () => {
+  it.each([String.raw`C:\task\shot.png`, 'C:/task/shot.png', '/home/task/shot.png'])(
+    'recognizes standalone foreign paths without reading them: %s', async (source) => {
+      const text = `![shot](${source})`;
+      const io = deps({});
+      expect(hasOutboundRefs(text)).toBe(true);
+      const result = await collectOutboundAttachments(text, [], io);
+      expect(result.text).toContain('🖼️ _shot_');
+      expect(result.text).not.toContain(source);
+      expect(result.skipped).toBe(1);
+      expect(result.attachments).toEqual([]);
+      expect(io.realpath).not.toHaveBeenCalled();
+      expect(io.readFile).not.toHaveBeenCalled();
+    },
+  );
+
+  it('deduplicates bytes while preserving each caption for repeated image URLs', async () => {
+    const url = 'xdt-image://img1.png';
+    const text = `![overview](${url})\n![detail][same]\n![](${url})\n\n[same]: ${url}\n\n\`![example](${url})\``;
+    const r = await collectOutboundAttachments(
+      text,
+      [],
+      deps({ '/cache/img1.png': Buffer.from('png') }),
+    );
+    expect(r.attachments).toHaveLength(1);
+    expect(r.text).toBe(`🖼️ _overview_\n🖼️ _detail_\n\n\n\n\n\`![example](${url})\``);
+    expect(r.skipped).toBe(0);
+  });
+
+  it('图片引用 + 旁路图去重收集, 正文替换成提示; 文件链接剥离', async () => {
+    const text =
+      '成果:\n![效果图](xdt-image://img1.png)\n详见 [报告](xdt-file:///out/report.md) 收工';
+    const r = await collectOutboundAttachments(
+      text,
+      ['/cache/img1.png', '/cache/extra.png'],
+      deps(
+        {
+          '/cache/img1.png': Buffer.from('png1'),
+          '/cache/extra.png': Buffer.from('png2'),
+          '/out/report.md': Buffer.from('# 报告'),
+        },
+        { allowedFileRoots: ['/out'] },
+      ),
+    );
+    expect(r.attachments.map((a) => a.name)).toEqual(['img1.png', 'extra.png', 'report.md']);
+    expect(r.attachments[0].mimeType).toBe('image/png');
+    expect(r.attachments[2].mimeType).toBe('text/markdown');
+    expect(r.text).toContain('🖼️ _效果图_');
+    expect(r.text).not.toContain('xdt-image://');
+    expect(r.text).not.toContain('xdt-file://');
+    expect(r.skipped).toBe(0);
+  });
+
+  it('未闭合 file 引用在前仍收集后续合法图片(#1856 review P2:共享解析器畸形恢复)', async () => {
+    // 修复前: 畸形候选把 good.png 的右括号当自己的结尾, 图整个不收集,
+    // 正文变换还会把含合法引用的整段错误改写成失败文件标签。
+    const text = '[bad](xdt-file://unterminated ![good](xdt-image://good.png) 完事';
+    const r = await collectOutboundAttachments(
+      text,
+      [],
+      deps({ '/cache/good.png': Buffer.from('png-good') }),
+    );
+    expect(r.attachments.map((a) => a.name)).toEqual(['good.png']);
+    expect(r.text).toContain('🖼️ _good_');
+    expect(r.text).toContain('[bad](xdt-file://unterminated');
+    expect(r.text).not.toContain('xdt-image://');
+    expect(r.skipped).toBe(0);
+  });
+
+  it('方括号文件名附件走全流程被收集(#1856 review P1:畸形恢复判据不能误伤合法 URL)', async () => {
+    const text = '详见 [报告](xdt-file:///out/report[final].pdf) 收工';
+    const r = await collectOutboundAttachments(
+      text,
+      [],
+      deps({ '/out/report[final].pdf': Buffer.from('%PDF-1.4') }, { allowedFileRoots: ['/out'] }),
+    );
+    expect(r.attachments.map((a) => a.name)).toEqual(['report[final].pdf']);
+    expect(r.text).not.toContain('xdt-file://');
+    expect(r.skipped).toBe(0);
+  });
+
+  it('cindy-media 图片引用同样收集(媒体总仓双协议;只认 xdt-image 会让 hook Slack 拿不到生成图)', async () => {
+    const hash = 'b'.repeat(64);
+    const text = `画好了 ![猫](cindy-media://blobs/${hash}.png)`;
+    const r = await collectOutboundAttachments(
+      text,
+      [],
+      deps({
+        [`/blobs/blobs/${hash}.png`]: Buffer.from('png-bytes'),
+      }),
+    );
+    expect(r.attachments.map((a) => a.name)).toEqual([`${hash}.png`]);
+    expect(r.attachments[0].mimeType).toBe('image/png');
+    expect(r.text).not.toContain('cindy-media://');
+    expect(r.skipped).toBe(0);
+  });
+
+  it('读盘失败 / 解析失败只跳过并计数, 不抛错', async () => {
+    const text = '![a](xdt-image://gone.png) [b](xdt-file:///tmp/missing.bin)';
+    const r = await collectOutboundAttachments(text, [], {
+      resolveImageUrl: () => {
+        throw new Error('not found');
+      },
+      allowedFileRoots: ['/tmp'],
+      realpath: async (absPath: string) => path.resolve(absPath),
+      readFile: async () => {
+        throw new Error('ENOENT');
+      },
+      log,
+    });
+    expect(r.attachments).toHaveLength(0);
+    expect(r.skipped).toBe(2);
+    // 失败引用不再谎称已发送，且明确告知用户附件没有完整送达。
+    expect(r.text).not.toContain('xdt-file://');
+    expect(r.text).not.toContain('已作为附件发送');
+    expect(r.text).toContain('🖼️ _a_');
+    expect(r.text).toContain('b');
+    expect(r.text).toContain('Attachment delivery incomplete: 2 items could not be sent (a, b).');
+  });
+
+  it('未导入的本地图片按说明点名, 提示文案由调用方按界面语言给出', async () => {
+    // 2026-10-26 Slack 实踩: 工作目录外的预览图没有入库, 群里只看到英文计数,
+    // 不知道是哪几张没发出去。
+    const r = await collectOutboundAttachments(
+      '![首页纪念行](/tmp/preview/banner.png)\n\n![](/tmp/preview/stars-dark.png)',
+      [],
+      {
+        resolveImageUrl: () => {
+          throw new Error('local images are never resolved here');
+        },
+        formatIncompleteNotice: (names) => `未发送：${names.join('、')}`,
+        log,
+      },
+    );
+    expect(r.attachments).toHaveLength(0);
+    expect(r.skipped).toBe(2);
+    expect(r.text).toContain('🖼️ _首页纪念行_');
+    expect(r.text).not.toContain('/tmp/preview');
+    expect(r.text).toContain('未发送：首页纪念行、stars-dark.png');
+
+    // Windows-style remote paths must not leak their directories on a POSIX host.
+    const win = await collectOutboundAttachments('![](C:\\Users\\alice\\private.png)', [], {
+      resolveImageUrl: () => {
+        throw new Error('unused');
+      },
+      formatIncompleteNotice: (names) => names.join('|'),
+      log,
+    });
+    expect(win.text).toContain('private.png');
+    expect(win.text).not.toContain('alice');
+  });
+
+  it('refScanText: 引用范围可宽于正文, 正文变换仍只作用于正文', async () => {
+    // X 只发一条公开回帖, 而图常贴在被折叠的工作过程里。两者绑在一起的话那些
+    // 图会静默丢失(PR #1272 review 指出) —— 所以扫描范围与正文范围分开。
+    const turnText = '先看图 ![图](xdt-image://chart.png)\n\n结论: 趋势向上。';
+    const publicText = '结论: 趋势向上。';
+    const r = await collectOutboundAttachments(publicText, [], {
+      ...deps({ '/cache/chart.png': Buffer.from('png') }),
+      refScanText: turnText,
+    });
+    expect(r.attachments.map((a) => a.name)).toEqual(['chart.png']);
+    // 正文不该被扩回整轮 —— 扩大的只是"哪些引用要收"。
+    expect(r.text).toBe(publicText);
+    expect(r.text).not.toContain('先看图');
+    expect(r.skipped).toBe(0);
+  });
+
+  it('refScanText 省略时按 finalText 扫描(既有行为不变)', async () => {
+    const r = await collectOutboundAttachments(
+      '成果 ![图](xdt-image://chart.png)',
+      [],
+      deps({ '/cache/chart.png': Buffer.from('png') }),
+    );
+    expect(r.attachments.map((a) => a.name)).toEqual(['chart.png']);
+    expect(r.text).toContain('🖼️ _图_');
+  });
+
+  it('同一路径重复引用只收一份', async () => {
+    const text = '![x](xdt-image://same.png) 再看一遍 ![x](xdt-image://same.png)';
+    const r = await collectOutboundAttachments(
+      text,
+      ['/cache/same.png'],
+      deps({
+        '/cache/same.png': Buffer.from('bytes'),
+      }),
+    );
+    expect(r.attachments).toHaveLength(1);
+  });
+
+  it('不读取 allowedFileRoots 之外的 xdt-file 本地路径', async () => {
+    const d = deps(
+      {
+        '/repo/report.md': Buffer.from('ok'),
+        '/Users/me/.ssh/id_rsa': Buffer.from('secret'),
+      },
+      { allowedFileRoots: ['/repo'] },
+    );
+
+    const r = await collectOutboundAttachments(
+      '[报告](xdt-file:///repo/report.md) [secret](xdt-file:///Users/me/.ssh/id_rsa)',
+      [],
+      d,
+    );
+
+    expect(r.attachments.map((a) => a.name)).toEqual(['report.md']);
+    expect(d.readFile).toHaveBeenCalledWith('/repo/report.md');
+    expect(d.readFile).not.toHaveBeenCalledWith('/Users/me/.ssh/id_rsa');
+    expect(r.skipped).toBe(1);
+    expect(r.text).not.toContain('xdt-file://');
+  });
+
+  it('未提供 allowedFileRoots 时 fail-closed, 不读取 xdt-file', async () => {
+    const d = deps({ '/repo/report.md': Buffer.from('ok') });
+
+    const r = await collectOutboundAttachments('[报告](xdt-file:///repo/report.md)', [], d);
+
+    expect(r.attachments).toHaveLength(0);
+    expect(d.readFile).not.toHaveBeenCalled();
+    expect(r.skipped).toBe(1);
+  });
+
+  it('拒绝相对路径与非法编码的 xdt-file，且坏链接不拖垮其余回复', async () => {
+    const d = deps(
+      {
+        '/repo/report.md': Buffer.from('ok'),
+      },
+      { allowedFileRoots: ['/repo'] },
+    );
+
+    const r = await collectOutboundAttachments(
+      '[relative](xdt-file://report.md) [bad](xdt-file:///repo/50%.md) [ok](xdt-file:///repo/report.md)',
+      [],
+      d,
+    );
+
+    expect(r.attachments.map((a) => a.name)).toEqual(['report.md']);
+    expect(d.readFile).toHaveBeenCalledTimes(1);
+    expect(r.skipped).toBe(2);
+    expect(r.text).toContain('relative');
+    expect(r.text).toContain('bad');
+    expect(r.text).not.toContain('xdt-file://');
+    expect(r.text).toContain('Attachment delivery incomplete: 2 items');
+    expect(log.warn).toHaveBeenCalledWith(
+      'outbound file attachment skipped because xdt-file URL was invalid',
+    );
+  });
+
+  it('拒绝 realpath 指向 workspace 外的 symlink 路径', async () => {
+    const d = deps(
+      {
+        '/repo/link-to-secret': Buffer.from('secret'),
+      },
+      {
+        allowedFileRoots: ['/repo'],
+        realpaths: {
+          [path.resolve('/repo')]: path.resolve('/repo'),
+          [path.resolve('/repo/link-to-secret')]: path.resolve('/Users/me/.ssh/id_rsa'),
+        },
+      },
+    );
+
+    const r = await collectOutboundAttachments('[secret](xdt-file:///repo/link-to-secret)', [], d);
+
+    expect(r.attachments).toHaveLength(0);
+    expect(d.readFile).not.toHaveBeenCalled();
+    expect(r.skipped).toBe(1);
+  });
+
+  it('多 allowed roots 时单个 root realpath 失败仍继续检查后续 root', async () => {
+    const d = deps(
+      {
+        '/repo/sub/report.md': Buffer.from('ok'),
+      },
+      {
+        allowedFileRoots: ['/repo', '/repo/sub'],
+      },
+    );
+    d.realpath.mockImplementation(async (absPath: string) => {
+      if (path.resolve(absPath) === path.resolve('/repo')) throw new Error('ENOENT');
+      return path.resolve(absPath);
+    });
+
+    const r = await collectOutboundAttachments('[报告](xdt-file:///repo/sub/report.md)', [], d);
+
+    expect(r.attachments.map((a) => a.name)).toEqual(['report.md']);
+    expect(d.readFile).toHaveBeenCalledWith('/repo/sub/report.md');
+    expect(r.skipped).toBe(0);
+  });
+});
+
+// 实踩(2026-11-17 官方飞书): 截图超过单图 5 MiB 上限时只提示「未能发送」, 用户不知道原因, 图也看不到。
+// 入口: collectOutboundAttachments; 可观察结果: 发出的附件字节 / 文件名 / MIME, 或正文里的提示。
+// 既有用例没有覆盖超限图片(unit, 压缩器注入, 不依赖 sharp)。
+describe('images over the per-image limit', () => {
+  const big = Buffer.alloc(5 * 1024 * 1024 + 1, 1);
+
+  it('sends a locally compressed copy instead of dropping the image', async () => {
+    const shrinkImage = vi.fn(async () => ({ buffer: Buffer.from('small'), mime: 'image/webp' }));
+    const r = await collectOutboundAttachments('![首页](xdt-image://big.png)', [], {
+      ...deps({ '/cache/big.png': big }), shrinkImage,
+    });
+    // 按引用比对: 对 5 MiB 的缓冲做深比较要好几秒。
+    const [bytes, mimeType, maxBytes] = shrinkImage.mock.calls[0]! as unknown as [Buffer, string, number];
+    expect(bytes).toBe(big);
+    expect([mimeType, maxBytes]).toEqual(['image/png', 5 * 1024 * 1024]);
+    expect(r.skipped).toBe(0);
+    expect(r.attachments).toEqual([
+      { name: 'big.webp', mimeType: 'image/webp', dataBase64: Buffer.from('small').toString('base64') },
+    ]);
+    expect(r.text).toBe('🖼️ _首页_');
+  });
+
+  it('names the image and the limit when it cannot be compressed far enough', async () => {
+    const r = await collectOutboundAttachments('![首页](xdt-image://big.png)', [], {
+      ...deps({ '/cache/big.png': big }),
+      shrinkImage: async () => null,
+      formatIncompleteNotice: (names) => `未发送：${names.join('、')}`,
+      formatOverLimitName: (name, limitMiB) => `${name}（超过 ${limitMiB} MB 上限）`,
+    });
+    expect(r.attachments).toEqual([]);
+    expect(r.text).toContain('未发送：首页（超过 5 MB 上限）');
+  });
+
+  // 评审 #11136: 回复里按本机路径引用的图片超过导入上限(20 MiB)时不会入库, 走不到压缩那一步,
+  // 提示里只有图片名。收集器自己不读没导入的本机路径, 由调用方告知是否超限。
+  it('names the import limit for a local image that was too large to import', async () => {
+    const r = await collectOutboundAttachments('![大图](/work/huge.png) ![丢了](/work/gone.png)', [], {
+      ...deps({}),
+      localImageOverLimitMiB: (absPath) => (absPath === '/work/huge.png' ? 20 : undefined),
+      formatIncompleteNotice: (names) => `未发送：${names.join('、')}`,
+      formatOverLimitName: (name, limitMiB) => `${name}（超过 ${limitMiB} MB 上限）`,
+    });
+    expect(r.attachments).toEqual([]);
+    expect(r.text).toContain('未发送：大图（超过 20 MB 上限）、丢了');
+  });
+
+  it('leaves animated formats alone and still reports them', async () => {
+    const shrinkImage = vi.fn(async () => ({ buffer: Buffer.from('small'), mime: 'image/webp' }));
+    const r = await collectOutboundAttachments('![动图](xdt-image://big.gif)', [], {
+      ...deps({ '/cache/big.gif': big }), shrinkImage,
+    });
+    expect(shrinkImage).not.toHaveBeenCalled();
+    expect(r.attachments).toEqual([]);
+    expect(r.text).toContain('动图 (over 5 MB)');
+  });
+});
+
+// 实踩(2026-11-17 官方飞书): 回复里写 `![加载态](evidence/loading-68.png)`, 图片没发出, 引用原样进了
+// 飞书卡片, 整张卡被平台拒绝, 答案没送达。入口: resolveRelativeImageRefs(正文, 工作目录); 可观察结果:
+// 哪些引用被补成工作目录内的绝对路径(之后与绝对路径的图片走同一条导入发送流程)。此前只认绝对路径(unit)。
+describe('relative image references', () => {
+  const root = path.resolve('/repo');
+  const inside = (rel: string) => path.resolve(root, rel);
+  const io = (files: string[], realpaths: Record<string, string> = {}) => ({
+    realpath: async (p: string) => {
+      const abs = path.resolve(p);
+      if (abs !== root && !files.includes(abs)) throw new Error('ENOENT');
+      return realpaths[abs] ?? abs;
+    },
+    isFile: async (p: string) => files.includes(path.resolve(p)) || Object.values(realpaths).includes(p),
+  });
+
+  it('resolves images inside the working directory, including percent-encoded names', async () => {
+    const text = '![加载态](evidence/loading-68.png) ![二](./shots/my%20shot.jpg) ![远程](https://example.com/a.png) ![绝对](/tmp/a.png)';
+    const resolved = await resolveRelativeImageRefs(text, [root], io([inside('evidence/loading-68.png'), inside('shots/my shot.jpg')]));
+    expect([...resolved]).toEqual([
+      ['evidence/loading-68.png', inside('evidence/loading-68.png')],
+      ['./shots/my%20shot.jpg', inside('shots/my shot.jpg')],
+    ]);
+  });
+
+  it('ignores missing files, non-images, code examples and anything outside the working directory', async () => {
+    const outside = path.resolve('/secret/key.png');
+    const text = [
+      '![缺失](evidence/missing.png)', '![文档](docs/readme.md)', '`![示例](evidence/loading-68.png)`',
+      '![越界](../secret/key.png)', '![链接](link.png)',
+    ].join('\n');
+    const resolved = await resolveRelativeImageRefs(text, [root], io(
+      [inside('docs/readme.md'), outside, inside('link.png')],
+      { [inside('link.png')]: outside }, // 符号链接指到工作目录之外
+    ));
+    expect([...resolved]).toEqual([]);
+    expect([...(await resolveRelativeImageRefs('![a](evidence/a.png)', [], io([inside('evidence/a.png')])))]).toEqual([]);
+  });
+});
+
+describe('辅助函数', () => {
+  it('xdtFileUrlToAbsPath: Windows 盘符路径剥掉多余前导斜杠(2026-07-16 实踩:附件被判目录外静默丢弃)', () => {
+    expect(xdtFileUrlToAbsPath('xdt-file:///C:\\Users\\x\\wd\\hello.txt')).toBe(
+      'C:\\Users\\x\\wd\\hello.txt',
+    );
+    expect(xdtFileUrlToAbsPath('xdt-file:///C:/Users/x/wd/hello.txt')).toBe(
+      'C:/Users/x/wd/hello.txt',
+    );
+    // Unix 绝对路径不受影响(前导 / 就是根)
+    expect(xdtFileUrlToAbsPath('xdt-file:///home/u/f.txt')).toBe('/home/u/f.txt');
+    // URL 编码照常解
+    expect(xdtFileUrlToAbsPath('xdt-file:///C:/Users/x/%E6%8A%A5%E5%91%8A.md')).toBe(
+      'C:/Users/x/报告.md',
+    );
+    expect(() => xdtFileUrlToAbsPath('xdt-file://relative.txt')).toThrow('absolute path');
+    expect(() => xdtFileUrlToAbsPath('xdt-file:///C:\\dir\\a 50%.txt')).toThrow(URIError);
+  });
+
+  it('hasOutboundRefs / guessMime', () => {
+    expect(hasOutboundRefs('纯文本')).toBe(false);
+    expect(hasOutboundRefs('![a](xdt-image://x)')).toBe(true);
+    expect(hasOutboundRefs('[a](xdt-file:///x)')).toBe(true);
+    expect(guessMime('/a/b.PNG')).toBe('image/png');
+    expect(guessMime('/a/voice.ogg')).toBe('audio/ogg');
+    expect(guessMime('/a/clip.mp4')).toBe('video/mp4');
+    expect(guessMime('/a/report.pdf')).toBe('application/pdf');
+    expect(guessMime('/a/b.tar.gz')).toBe('application/octet-stream');
+  });
+});
+
+// X video regression: real collector input -> attachment bytes/MIME/caption.
+// Existing image and xdt-file cases did not cover managed video links (unit tier).
+describe('X managed video delivery', () => {
+  // #6447: plain-label coverage missed nested visible text (unit, collector output).
+  it.each([
+    ['**成片**', '成片'],
+    ['`clip.mp4`', 'clip.mp4'],
+    ['![封面](https://example.com/cover.png)', '封面'],
+  ])('preserves the visible caption in %s', async (label, expected) => {
+    const result = await collectOutboundAttachments(
+      `[${label}](cindy-media://blobs/clip.mp4)`, [],
+      { ...deps({ '/blobs/blobs/clip.mp4': Buffer.from('video') }), provider: 'x' },
+    );
+    expect(result.text.trim()).toBe(expected);
+    expect(result.attachments).toHaveLength(1);
+  });
+
+  it('collects a video link and generated-media side channel once, with the file limit', async () => {
+    const bytes = Buffer.alloc(6 * 1024 * 1024, 1);
+    const io = deps({ '/blobs/blobs/clip.mp4': bytes });
+    const result = await collectOutboundAttachments(
+      '完成 [视频][clip]\n\n[clip]: cindy-media://blobs/clip.mp4', ['/blobs/blobs/clip.mp4'], { ...io, provider: 'x' },
+    );
+    expect(result.attachments).toHaveLength(1);
+    expect(result.attachments[0]?.mimeType).toBe('video/mp4');
+    expect(Buffer.from(result.attachments[0]!.dataBase64, 'base64').equals(bytes)).toBe(true);
+    expect(result.text.trim()).toBe('完成 视频');
+    expect(result.skipped).toBe(0);
+  });
+
+  // 线上回归：Agent 中途导入的预览图经工具结果旁路带上，与 MP4 混发被服务端 X_MEDIA_COMBINATION 拒绝，
+  // 整条回帖连正文都没发出。相邻用例只测单个附件，未覆盖组合规则。unit，入口是出站收集器；
+  // 最小失败输入：一个正文视频 + 一张旁路图。
+  it.each([
+    ['旁路预览图让位给正文视频', '[视频](cindy-media://blobs/clip.mp4)', ['/blobs/preview.jpg'], ['clip.mp4'], []],
+    ['旁路视频不抢正文视频', '[视频](cindy-media://blobs/clip.mp4)', ['/blobs/other.mp4'], ['clip.mp4'], []],
+    ['旁路 GIF 不抢正文图片', '![封面](cindy-media://blobs/cover.jpg)', ['/blobs/a.gif'], ['cover.jpg'], []],
+    ['旁路视频不抢正文图片', '![封面](cindy-media://blobs/cover.jpg)', ['/blobs/other.mp4'], ['cover.jpg'], []],
+    ['正文图片与视频并存时点名没发出的图片', '![封面](cindy-media://blobs/cover.jpg)\n[视频](cindy-media://blobs/clip.mp4)', [], ['clip.mp4'], ['封面']],
+    ['GIF 不与图片混发', '![动图](cindy-media://blobs/a.gif)', ['/blobs/preview.jpg'], ['a.gif'], []],
+    ['第二个视频保留说明并点名', '[甲](xdt-file:///w/a.mp4) [乙](xdt-file:///w/b.mp4)', [], ['a.mp4'], ['乙']],
+    ['图片最多四张，旁路图先让位', '![1](cindy-media://blobs/1.png)![2](cindy-media://blobs/2.png)![3](cindy-media://blobs/3.png)![4](cindy-media://blobs/4.png)', ['/blobs/preview.jpg'], ['1.png', '2.png', '3.png', '4.png'], []],
+    ['第五张正文图片被点名', '![1](cindy-media://blobs/1.png)![2](cindy-media://blobs/2.png)![3](cindy-media://blobs/3.png)![4](cindy-media://blobs/4.png)![5](cindy-media://blobs/5.png)', [], ['1.png', '2.png', '3.png', '4.png'], ['5']],
+  ])('keeps a reply within X media combinations: %s', async (_name, reply, tools, sent, omitted) => {
+    const bytes = Buffer.from('media');
+    const files = Object.fromEntries(['clip.mp4', 'cover.jpg', 'a.gif', '1.png', '2.png', '3.png', '4.png', '5.png']
+      .map((name) => ['/blobs/blobs/' + name, bytes]));
+    const io = deps({ ...files, '/blobs/preview.jpg': bytes, '/blobs/a.gif': bytes, '/blobs/other.mp4': bytes, '/w/a.mp4': bytes, '/w/b.mp4': bytes }, { allowedFileRoots: ['/w'] });
+    const result = await collectOutboundAttachments(reply, tools, { ...io, provider: 'x' });
+    expect(result.attachments.map((item) => item.name)).toEqual(sent);
+    expect(result.skipped).toBe(omitted.length);
+    if (omitted.length) expect(result.text).toContain('Attachment delivery incomplete');
+    else expect(result.text).not.toContain('Attachment delivery incomplete');
+    for (const name of omitted) expect(result.text).toContain(name);
+  });
+
+  // 分块转传：视频不进内存、不受 10 MiB 限制；失败时正文照发并点名。unit，入口是出站收集器。
+  // 相邻用例都走内联。最小失败输入：一个超过内联上限的视频。
+  it('relays a video of any size without reading it', async () => {
+    const io = deps({ '/blobs/preview.jpg': Buffer.from('preview') });
+    const relayVideo = vi.fn(async () => '700');
+    const result = await collectOutboundAttachments('做好了\n\n[成片](cindy-media://blobs/clip.mp4)', ['/blobs/preview.jpg'], {
+      ...io, provider: 'x', relayVideo,
+    });
+    expect(relayVideo).toHaveBeenCalledExactlyOnceWith('/blobs/blobs/clip.mp4', 'video/mp4');
+    expect(io.readFile).toHaveBeenCalledTimes(1); // 只读了让位的预览图
+    expect(result).toMatchObject({ attachments: [], xMediaIds: ['700'], skipped: 0 });
+    expect(result.text.trim()).toBe('做好了\n\n成片');
+  });
+
+  it('keeps the caption and names the video when the relay fails', async () => {
+    const io = deps({ '/w/clip.mp4': Buffer.from('video') }, { allowedFileRoots: ['/w'] });
+    const relayVideo = vi.fn(async () => { throw Object.assign(new Error('no'), { code: 'X_MEDIA_REJECTED' }); });
+    const result = await collectOutboundAttachments('做好了 [成片](xdt-file:///w/clip.mp4)', [], { ...io, provider: 'x', relayVideo });
+    expect(result).toMatchObject({ attachments: [], xMediaIds: [], skipped: 1 });
+    expect(result.text).toContain('成片');
+    expect(result.text).toContain('Attachment delivery incomplete');
+    expect(result.text).not.toContain('xdt-file');
+  });
+
+  it('still rejects a video over the inline limit on a server without relay', async () => {
+    const io = deps({ '/blobs/blobs/clip.mp4': Buffer.alloc(10 * 1024 * 1024 + 1, 1) });
+    const result = await collectOutboundAttachments('[成片](cindy-media://blobs/clip.mp4)', [], { ...io, provider: 'x' });
+    expect(result).toMatchObject({ attachments: [], xMediaIds: [], skipped: 1 });
+  });
+
+  it('does not upload code examples and reports an unreadable managed video', async () => {
+    const io = deps({});
+    const result = await collectOutboundAttachments(
+      '`[demo](cindy-media://blobs/example.mp4)`\n[视频](cindy-media://blobs/missing.mp4)', [], { ...io, provider: 'x' },
+    );
+    expect(result.attachments).toEqual([]);
+    expect(io.readFile).toHaveBeenCalledTimes(1);
+    expect(result.skipped).toBe(1);
+    expect(result.text).not.toContain('cindy-media://blobs/missing.mp4');
+    expect(result.text).toContain('Attachment delivery incomplete');
+  });
+
+  it('keeps other channel collection unchanged', async () => {
+    const io = deps({ '/blobs/blobs/clip.mp4': Buffer.from('clip') });
+    const text = '[视频](cindy-media://blobs/clip.mp4)';
+    const result = await collectOutboundAttachments(text, [], { ...io, provider: 'telegram' });
+    expect(result.attachments).toEqual([]);
+    expect(io.readFile).not.toHaveBeenCalled();
+    expect(result.text).toBe(text);
+  });
+});
+
+// #6447: declared tool media and Markdown share the production collector.
+// Unit: a managed WebM must never reach the X transport (no transcoding contract).
+it.each(['markdown', 'tool'] as const)('X rejects unsupported WebM from %s with an explicit warning', async (source) => {
+  const url = `cindy-media://blobs/${'a'.repeat(64)}.webm`;
+  const readFile = vi.fn(async () => Buffer.from('webm'));
+  const result = await collectOutboundAttachments(source === 'markdown' ? `[clip](${url})` : 'clip',
+    source === 'tool' ? ['/blobs/clip.webm'] : [], {
+      provider: 'x', log, readFile,
+      resolveImageUrl: () => ({ absPath: '/blobs/clip.webm', mimeType: 'video/webm' }),
+    });
+  expect(result.attachments).toEqual([]);
+  expect(result.text).toContain('clip');
+  expect(result.text).toContain('Attachment delivery incomplete');
+  expect(readFile).not.toHaveBeenCalled();
+});

@@ -1,0 +1,11 @@
+@font-face {
+  font-family: 'Dancing Script';
+  src: url('../../assets/fonts/dancing-script-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.albert-home-wordmark {
+  font-family: 'Dancing Script', cursive;
+}

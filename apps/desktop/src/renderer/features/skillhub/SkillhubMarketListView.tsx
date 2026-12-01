@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { buildMarketSkillRoute } from './lib/detailRoutes';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -45,20 +46,22 @@ const SORT_OPTIONS: Array<{ value: SortBy; labelKey: string }> = [
 ];
 
 export function SkillhubMarketListView({ active = true }: { active?: boolean } = {}) {
-  return <SkillhubMarketListViewInner active={active} />;
+  const { albertProfile } = useAuth();
+  return <SkillhubMarketListViewInner key={ALBERT_DESKTOP_BRAND ? albertProfile?.id ?? 'signed-out' : undefined} active={active} />;
 }
 
 function SkillhubMarketListViewInner({ active }: { active: boolean }) {
   const { t } = useTranslation();
   const target = useSkillhubTarget();
-  const { user, isInitializing } = useAuth();
+  const { user, albertProfile, isInitializing } = useAuth();
+  const accountReady = ALBERT_DESKTOP_BRAND ? !!albertProfile : !!user;
   const identityPolicy = useSkillhubIdentityPolicy(user);
   const { update, updatingNames, isUpdating } = useMarketSkillUpdate();
   const location = useLocation();
   const navigate = useNavigate();
   const initialSearch = new URLSearchParams(location.search);
   const marketState = location.state as { freshEntry?: boolean; initialVisibility?: Visibility } | null;
-  const initialVisibility = initialSearch.get('visibility') === 'mine' ? 'mine' : marketState?.initialVisibility === 'all' ||
+  const initialVisibility = ALBERT_DESKTOP_BRAND ? 'all' : initialSearch.get('visibility') === 'mine' ? 'mine' : marketState?.initialVisibility === 'all' ||
     marketState?.initialVisibility === 'mine'
     ? marketState.initialVisibility
     : undefined;
@@ -79,13 +82,13 @@ function SkillhubMarketListViewInner({ active }: { active: boolean }) {
     loadMore,
     reload,
   } = useMarketList(initialVisibility, {
-    enabled: active,
+    enabled: active && (!ALBERT_DESKTOP_BRAND || accountReady),
     initialScope: 'market',
     initialSort: SORT_OPTIONS.find((option) => option.value === initialSearch.get('sort'))?.value,
     initialSearchQuery: initialSearch.get('q') ?? '',
     initialCategoryFilter: initialSearch.get('category') ?? CATEGORY_ALL,
   });
-  const { categories } = useCategoryList();
+  const { categories } = useCategoryList('market', ALBERT_DESKTOP_BRAND ? albertProfile?.id ?? null : undefined);
 
   // 「我的发布」按归属(个人 / 各团队)分组渲染;空组不显示(groupMineByOwner 只对有 item 的 owner 建组)。
   const isMineView = visibility === 'mine';
@@ -187,7 +190,7 @@ function SkillhubMarketListViewInner({ active }: { active: boolean }) {
     <MarketCard
       key={skill.name}
       skill={skill}
-      primaryAction={user
+      primaryAction={accountReady
         ? (() => {
             const action = marketCardPrimaryAction({
               isMine: skill.isMine,
@@ -199,7 +202,7 @@ function SkillhubMarketListViewInner({ active }: { active: boolean }) {
         : 'none'}
       allowPrivateVisibilityLabel={visibility === 'mine'}
       onClone={handleClone}
-      onUpdate={user ? update : undefined}
+      onUpdate={accountReady ? update : undefined}
       updating={updatingNames.has(skill.name)}
       onManageAction={management.handleManageAction}
       onClick={handleCardClick}
@@ -246,7 +249,7 @@ function SkillhubMarketListViewInner({ active }: { active: boolean }) {
         {/* toolbar-right — gap 8 */}
         <div className="flex items-center" style={{ gap: 'var(--space-2)', ...WINDOW_NO_DRAG_STYLE }}>
           {/* sort-dropdown */}
-          <DropdownMenu>
+          {!ALBERT_DESKTOP_BRAND && <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
@@ -273,7 +276,7 @@ function SkillhubMarketListViewInner({ active }: { active: boolean }) {
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu>}
 
           {/* category-dropdown — 单选,默认「全部」;broker /categories 未接通时(空列表)自动隐藏 */}
           {categories.length > 0 ? (
@@ -314,7 +317,7 @@ function SkillhubMarketListViewInner({ active }: { active: boolean }) {
             </DropdownMenu>
           ) : null}
 
-          <SegmentedControl
+          {!ALBERT_DESKTOP_BRAND && <SegmentedControl
             role="radiogroup"
             aria-label={t('skillhub.market.chipAll')}
             optionClassName="px-3 text-12"
@@ -326,7 +329,7 @@ function SkillhubMarketListViewInner({ active }: { active: boolean }) {
                 ? [{ value: 'mine' as const, label: t('skillhub.market.chipMine') }]
                 : []),
             ]}
-          />
+          />}
         </div>
       </div>
 
@@ -349,7 +352,7 @@ function SkillhubMarketListViewInner({ active }: { active: boolean }) {
             </div>
           ) : error && items.length === 0 ? null : items.length === 0 ? (
             <div className="flex h-full items-center justify-center">
-              <p className="text-sm text-[var(--cmd-palette-item-meta)]">{t('skillhub.market.noResults')}</p>
+              <p className="text-sm text-[var(--cmd-palette-item-meta)]">{t(ALBERT_DESKTOP_BRAND && !accountReady ? 'skillhub.home.enterpriseSignIn' : 'skillhub.market.noResults')}</p>
             </div>
           ) : (
             <div

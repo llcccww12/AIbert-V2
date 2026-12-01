@@ -198,6 +198,7 @@ export const ruRU = {
     statistics: "Статистика",
     usageRecords: "История использования",
     aiResources: "Управление ресурсами",
+    advancedResources: "Расширенные ресурсы",
     billingManagement: "Управление оплатой",
     systemSettings: "Системные настройки",
   },
@@ -730,18 +731,6 @@ export const ruRU = {
       deleteDialogDescription:
         "Удалить «{{skill}}»? Это действие нельзя отменить.",
     },
-    experts: {
-      ...enUS.pages.experts,
-      avatar: "Аватар",
-      uploadAvatar: "Загрузить аватар",
-      replaceAvatar: "Заменить аватар",
-      avatarTooLarge: "Размер аватара не должен превышать 1 МиБ",
-      avatarInvalid: "Выберите корректное изображение PNG, JPG/JPEG или WebP",
-      personalExpert: "Личный эксперт",
-      title: "Эксперты",
-      description:
-        "Управляйте отраслевыми экспертами и настройками их возможностей.",
-    },
     tools: {
       ...enUS.pages.tools,
       saveToolSettings: "Сохранить",
@@ -750,40 +739,6 @@ export const ruRU = {
       title: "Коннекторы",
       description:
         "Настройте серверы MCP, к которым могут подключаться клиенты.",
-    },
-    rules: {
-      forcedEnabled: "Обязательное",
-      notForcedEnabled: "Необязательное",
-      title: "Правила",
-      description:
-        "Управляйте инструкциями, политиками поведения и ограничениями безопасности организации.",
-      add: "Добавить правило",
-      dialogTitle: "Добавить правило",
-      editDialogTitle: "Изменить правило",
-      name: "Название",
-      namePlaceholder: "Введите название правила",
-      ruleDescription: "Описание",
-      ruleDescriptionPlaceholder: "Кратко опишите назначение правила",
-      content: "Содержание правила",
-      contentPlaceholder: "Введите правила, которым должен следовать агент",
-      type: "Тип",
-      systemRule: "Системное правило",
-      userRule: "Пользовательское правило",
-      creator: "Автор",
-      forcedScope: "Обязательное правило",
-      forcedScopePlaceholder: "Необязательное (включено по умолчанию)",
-      forcedScopeDescription:
-        "Обязательные правила нельзя отключить. Необязательные изначально включены; затем их состоянием управляет агент.",
-      usageScope: "Область использования",
-      creatorOnly: "Только автор",
-      cancel: "Отмена",
-      create: "Добавить правило",
-      save: "Сохранить изменения",
-      edit: "Изменить",
-      delete: "Удалить",
-      deleteDialogTitle: "Удалить правило?",
-      deleteDialogDescription:
-        "Удалить правило «{{rule}}»? Это действие нельзя отменить.",
     },
     membersAndGroups: {
       creationResult: {
@@ -1159,6 +1114,17 @@ export const ruRU = {
       },
     },
     otherSettings: {
+      sessionReporting: {
+        title: "Настройки записи сеансов",
+        mode: "Данные для сбора",
+        off: "Отключить запись сеансов",
+        stats: "Только статистика",
+        full: "Статистика и текст сообщений пользователя",
+        save: "Сохранить",
+        saved: "Настройки записи сеансов сохранены",
+        description: "Если сбор текста включён, новые сообщения пользователя отображаются в истории сообщений. Несохранённый текст восстановить нельзя.",
+        missingText: "Текст некоторых сообщений не был собран. Вы можете изменить настройки сбора для будущих сообщений.",
+      },
       about: "О программе",
       mcpNetwork: {
         title: "Сетевой доступ MCP",

@@ -20,6 +20,7 @@ import { createGunzip } from 'node:zlib';
 import { pipeline } from 'node:stream/promises';
 import { app } from 'electron';
 import { extract as extractTar } from 'tar';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
 
 import {
   type BinaryProvisioner,
@@ -40,8 +41,9 @@ import { createDownloadProgressReporter } from '../downloader/progressReporter.j
 import {
   fetchManifest,
   getCachedManifest,
-  getBaseUrl,
+  getAgentRuntimeBaseUrl,
   getPlatformKey,
+  isIsolatedAgentRuntimeUpdate,
 } from '../manifestService.js';
 
 // ── 私有路径 helpers（顶层 function，无 export）─────────────────────────────
@@ -316,7 +318,8 @@ export function createBinaryProvisioner(config: BinaryProvisionerConfig): Binary
           // Optional assets (currently Pi) must remain disabled when the
           // manifest is unavailable; a stale local install may have been
           // withdrawn for this platform/channel and must not be resurrected.
-          const local = config.optionalAsset
+          const isolated = BRAND_IDENTITY === AIBERT_BRAND_IDENTITY && isIsolatedAgentRuntimeUpdate();
+          const local = config.optionalAsset && !isolated
             ? null
             : findLatestVerifiedBinary(config.installSubdir, binaryName);
           if (local) {
@@ -406,7 +409,7 @@ export function createBinaryProvisioner(config: BinaryProvisionerConfig): Binary
 
         // 5. 计算下载目标路径（gz 中间文件加 .gz 后缀，tar-gz-dir 落整包归档，
         //    raw 直接落到 binaryName）
-        const url = resolveVendorAssetUrl(getBaseUrl(), asset);
+        const url = resolveVendorAssetUrl(getAgentRuntimeBaseUrl(), asset);
         const useGzMid = config.artifact.kind === 'gz' && asset.file.endsWith('.gz');
         const downloadDest = config.artifact.kind === 'tar-gz-dir'
           ? path.join(versionDir, `${binaryName}.dist.tar.gz`)
@@ -447,6 +450,7 @@ export function createBinaryProvisioner(config: BinaryProvisionerConfig): Binary
           targetPath: downloadDest,
           sha256: asset.sha256.toLowerCase(),
           expectedSize: asset.size,
+          ...(BRAND_IDENTITY === AIBERT_BRAND_IDENTITY ? { redirect: 'error' as const } : {}),
           signal: opts?.signal,
           // 可选 Pi 不该在 CDN 故障时做六轮重试拖住启动；一次连接失败就降级，
           // 持续有进度的正常下载仍可在宿主总 deadline 内完成。

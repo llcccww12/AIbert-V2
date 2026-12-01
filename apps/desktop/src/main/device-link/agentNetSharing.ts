@@ -1,3 +1,5 @@
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { getAlbertApiSession } from '../albertApiClient.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -12,13 +14,13 @@ import { AgentNetSharingClient, AgentNetSharingTransport, buildAgentNetSharingIn
 import { identityFromSeed, signature, verifyCertificate, verifyDelegation, verifySignature, type Identity } from '@cindy/agent-net-relay';
 import { AgentNetClient } from '@cindy/agent-net-relay/client';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
-import { getCurrentUserId, getDeviceId, getAuthState, getActiveAuthRealm } from '../authManager.js';
+import { getCurrentUserId, getDeviceId, getAuthState, getActiveAuthRealm } from './sharingIdentity.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 import { serverApiFetch } from '../serverApiClient.desktop.js';
 import { agentNetClientForRelay, agentNetPeerSnapshot, agentNetRelayRoute, currentAgentNetClient, currentAgentNetScopedTarget, isAgentNetActive, openScopedAgentNetAppSocket,
   outgoingAgentNetClient, outgoingAgentNetClientForRelay, setAgentNetScopedSessionRoute } from './agentNetRuntime.js';
-import { currentOfficialAgentNetClient, officialAgentNetBase, outgoingOfficialAgentNetClient } from './agentNetOfficial.js';
+import { currentOfficialAgentNetClient, officialAgentNetBase, officialAgentNetSlot, outgoingOfficialAgentNetClient } from './agentNetOfficial.js';
 import type { DeviceLinkPeerLinkView, DeviceLinkProviderShareRouteView } from '../../shared/deviceLinkIpc.js';
 import { relayDataPath, secureStorageAvailable, readRelayConfig } from './selfHostedRelayConfig.js';
 import { activeSelfHostedRelay } from './selfHostedRelayRouting.js';
@@ -118,7 +120,7 @@ function routeValid(route: AgentNetSharingRoute, outgoing = false): boolean {
     encodeAgentNetSharingInvitation(publicReceipt(route, 'A'.repeat(43)));
     const url = new URL(server);
     const secure = url.protocol === 'https:' || url.protocol === 'http:' &&
-      (['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || !memberId && !!hostClient(route, outgoing));
+      (['localhost', '127.0.0.1', '[::1]', 'aibert.localhost'].includes(url.hostname) || !memberId && !!hostClient(route, outgoing));
     return secure && !url.username && !url.password && !url.hash && !url.search
       && server === server.replace(/\/+$/, '') && (memberId === undefined || /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(memberId))
       && (seed === undefined || seedValid(seed)) && (memberId === undefined) === (seed === undefined)
@@ -135,13 +137,16 @@ function retire(state: Session): void {
   state.clients.clear(); state.leases.clear(); state.connections.clear(); state.sockets.clear();
 }
 function owner(): Session {
-  const account = getCurrentUserId(), key = activeOwnerScopeKey(), auth = getClientEndpoint('authApiBaseUrl');
+  const account = getCurrentUserId(), ownerScope = activeOwnerScopeKey();
+  const auth = ALBERT_DESKTOP_BRAND ? officialAgentNetBase() : getClientEndpoint('authApiBaseUrl');
+  const key = ALBERT_DESKTOP_BRAND ? JSON.stringify([ownerScope, account, auth]) : ownerScope;
   if (!account || !getAuthState().isAuthenticated || isAppSessionBoundaryPending()) throw new Error('AGENT_NET_OWNER_CHANGED');
   if (session?.key === key) { session.guard(); return session; }
   if (session) retire(session);
   const guard = () => {
-    if (!getAuthState().isAuthenticated || getCurrentUserId() !== account || activeOwnerScopeKey() !== key
-      || isAppSessionBoundaryPending() || getClientEndpoint('authApiBaseUrl') !== auth) throw new Error('AGENT_NET_OWNER_CHANGED');
+    if (!getAuthState().isAuthenticated || getCurrentUserId() !== account || activeOwnerScopeKey() !== ownerScope
+      || isAppSessionBoundaryPending()
+      || (ALBERT_DESKTOP_BRAND ? officialAgentNetBase() : getClientEndpoint('authApiBaseUrl')) !== auth) throw new Error('AGENT_NET_OWNER_CHANGED');
   };
   session = { key, ...readVault(), guard, clients: new Map(), connections: new Map(), leases: new Set(), committed: new Map(), sockets: new Map(),
     lists: new Map(), unavailableProviderOrigins: new Set(), providerListReads: new Set() };
@@ -150,7 +155,8 @@ function owner(): Session {
 /** Reads the current owner's sharing vault; never writes or publishes a session.
  * `outgoing` validates LAN host routes with the handover-close authority. */
 function readVault(outgoing = false): Pick<Session, 'files' | 'vault'> {
-  const files = { 2: relayDataPath('agent-net', 'sharing-v2.enc'), 3: relayDataPath('agent-net', 'sharing-v3.enc') };
+  const pathParts = ALBERT_DESKTOP_BRAND ? ['agent-net', officialAgentNetSlot()] : ['agent-net'];
+  const files = { 2: relayDataPath(...pathParts, 'sharing-v2.enc'), 3: relayDataPath(...pathParts, 'sharing-v3.enc') };
   const read = (version: RouteVersion): VaultFile => {
     const file = files[version];
     if (!fs.existsSync(file)) return { version, seed: randomBytes(32).toString('base64url'), routes: [] };
@@ -251,6 +257,7 @@ function assertPrivateGuest(route: AgentNetSharingRoute): void {
 }
 function business(state: Session, route: AgentNetSharingRoute): AgentNetSharingClient {
   state.guard();
+  if (ALBERT_DESKTOP_BRAND && route.server !== officialAgentNetBase()) throw new Error('SHARING_SERVER_MISMATCH');
   const member = hostClient(route);
   if (route.v === 3 && !route.memberId && !route.guest && !member) throw new Error('AGENT_NET_SHARING_MEMBER_UNAVAILABLE');
   const key = JSON.stringify([route.v, route.server, route.networkId, route.rootPublicKey, member?.certificate.signature ?? null]);
@@ -264,6 +271,14 @@ function business(state: Session, route: AgentNetSharingRoute): AgentNetSharingC
     signer: signer(identity), hash, assertCurrent: state.guard, fetch: outboundFetch, ownerPinnedHttp: !!member,
     memberAuthorization: member ? (method, path, body) => { state.guard(); return member.header(method, path, body); } : undefined,
     async getIdentityCard(nonce) {
+      if (ALBERT_DESKTOP_BRAND) {
+        const api = await getAlbertApiSession();
+        state.guard();
+        if (route.server !== api.origin) throw new Error('SHARING_SERVER_MISMATCH');
+        return api.json<{ card: string; expiresAt: string }>('/api/v1/shared-task-identity', {
+          method: 'POST', body: { nonce }, timeoutMs: 5000, redactErrorDetails: true,
+        });
+      }
       return serverApiFetch<{ card: string; expiresAt: string }>('/api/me/identity-card', { method: 'POST',
         body: { audience: 'cindy-agent-net-sharing', purpose: 'network-session', nonce },
         baseUrl: () => { state.guard(); return getClientEndpoint('authApiBaseUrl'); }, timeoutMs: 12_000,
@@ -536,7 +551,7 @@ export function captureAgentNetSharingBoundaryClose(token: string, authBase: str
   };
 }
 export function agentNetSharingInvitation(kind: Kind, resourceId: string, invitation: string,
-  app: 'cindy' | 'cindycn' | 'cindydev'): string | null {
+  app: 'aibert' | 'cindy' | 'cindycn' | 'cindydev'): string | null {
   const route = agentNetSharingRoute(kind, resourceId); if (!route) return null;
   return buildAgentNetSharingInvitation(publicReceipt(route, invitation), route.server, app);
 }
@@ -654,7 +669,9 @@ export async function listAgentNetProviderShares(received: boolean, legacy: () =
     ...(values.some(v => v.status === 'rejected') ? { authorityIncomplete: true } : {}) };
 }
 export async function joinAgentNetSharedTask(input: string, displayName: string): Promise<Awaited<ReturnType<SharedTaskApi['join']>> | null> {
-  const parsed = parseAgentNetSharingInvitation(input, 'shared-task'); if (!parsed) return null;
+  const parsed = parseAgentNetSharingInvitation(input, 'shared-task');
+  if (ALBERT_DESKTOP_BRAND && parsed?.server !== officialAgentNetBase()) throwIpcError('REGION_MISMATCH', 'Use an invitation from your AIbert server');
+  if (!parsed) return null;
   const state = owner(), { invitation, ...receipt } = parsed.receipt;
   const route: AgentNetSharingRoute = { ...receipt, server: parsed.server, guest: true };
   const pinned = state.vault.routes.find(r => r.kind === route.kind && r.resourceId === route.resourceId);

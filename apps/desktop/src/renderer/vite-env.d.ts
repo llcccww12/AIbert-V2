@@ -2439,8 +2439,14 @@ interface ElectronAPI {
   authBeginAddAccount: () => Promise<DesktopLoginActionResult>;
   authCancelAddAccount: () => Promise<void>;
   authEnterLocal: () => Promise<AuthStateChangePayload>;
-  getAlbertServerUrl: () => Promise<string | null>;
-  signInToAlbert: (serverUrl: string) => Promise<AuthStateChangePayload>;
+  getAlbertAccountProfile: () => Promise<import('../shared/albertAccountProfile').AlbertAccountProfile | null>;
+  listAlbertMcpConnectors: () => Promise<import('../shared/customMcp').AlbertMcpConnector[]>;
+  signInToAlbert: () => Promise<{
+    state: AuthStateChangePayload;
+    profile: import('../shared/albertAccountProfile').AlbertAccountProfile;
+  }>;
+  updateAlbertAvatar: (avatar: import('../main/profileEdit').AvatarAction) =>
+    Promise<import('../shared/albertAccountProfile').AlbertAccountProfile>;
   getAlbertFeedbackAvailability: () => Promise<import('../shared/albertFeedback').AlbertFeedbackAvailability>;
   submitAlbertFeedback: (input: import('../shared/albertFeedback').AlbertFeedbackInput) =>
     Promise<import('../shared/albertFeedback').AlbertFeedbackResult>;
@@ -4518,7 +4524,6 @@ interface ElectronAPI {
     onChanged(cb: (event: { providerId: string }) => void): () => void;
   };
   deviceLink: {
-    cloudComputerEntry(): Promise<unknown>;
     confirmSkillMutation: (deviceId: string, operationId: string) => Promise<import('../shared/remoteSkills').RemoteSkillReceipt>;
     pickPluginPackage: (deviceId: string) => Promise<{ attachment: string } | null>;
     taskMigration: (deviceId: string | null, request: import('@cindy/device-link').TaskMigrationRequest) => Promise<import('@cindy/device-link').TaskMigrationView>;

@@ -254,22 +254,6 @@ func (q *Queries) CompleteSettlement(ctx context.Context, id string) (pgconn.Com
 	return q.db.Exec(ctx, completeSettlement, id)
 }
 
-const computeAccountStart = `-- name: ComputeAccountStart :one
-SELECT period_start_at FROM credit_accounts WHERE user_id=$1 AND period_start_at<=$2 AND period_end_at>$2 ORDER BY period_start_at DESC LIMIT 1 FOR UPDATE
-`
-
-type ComputeAccountStartParams struct {
-	UserID string
-	At     time.Time
-}
-
-func (q *Queries) ComputeAccountStart(ctx context.Context, arg ComputeAccountStartParams) (time.Time, error) {
-	row := q.db.QueryRow(ctx, computeAccountStart, arg.UserID, arg.At)
-	var period_start_at time.Time
-	err := row.Scan(&period_start_at)
-	return period_start_at, err
-}
-
 const copyActivityBatch = `-- name: CopyActivityBatch :one
 SELECT billing_copy_activity_batch($1::text,1000)::integer
 `

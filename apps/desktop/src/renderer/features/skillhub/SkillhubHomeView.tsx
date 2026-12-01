@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { Button } from '@/components/ui/button';
 import { CatalogDeviceScope, type CatalogDeviceControl } from '@/features/plugin/useCatalogDevice';
 import { useSkillhubTarget } from './SkillhubTargetContext';
@@ -20,6 +21,7 @@ import {
   Bot,
   ChevronRight,
   Package,
+  RefreshCw,
   SquareTerminal,
   Upload,
   type LucideIcon,
@@ -90,6 +92,7 @@ export function SkillhubHomeView(
     onSelectCatalogTab?: (tab: 'plugins' | 'skills') => void;
   } = {},
 ) {
+  const { albertProfile } = useAuth();
   return (
     <CatalogDeviceScope>
       {(device, online, generation, deviceControl) =>
@@ -104,7 +107,7 @@ export function SkillhubHomeView(
             onSelectCatalogTab={props.onSelectCatalogTab}
           /></Suspense>
         ) : (
-          <SkillhubHomeContent deviceControl={deviceControl} {...props} />
+          <SkillhubHomeContent key={ALBERT_DESKTOP_BRAND ? albertProfile?.id ?? 'signed-out' : undefined} deviceControl={deviceControl} {...props} />
         )
       }
     </CatalogDeviceScope>
@@ -135,9 +138,10 @@ export function SkillhubHomeContent({
   const normalizedQuery = query.trim().toLocaleLowerCase();
 
   // 未登录也请求公开 Skill 目录；登录身份只扩大服务端可见范围。
-  const { user } = useAuth();
+  const { user, albertProfile } = useAuth();
+  const accountReady = ALBERT_DESKTOP_BRAND ? !!albertProfile : !!user;
   const marketUpdate = useMarketSkillUpdate();
-  const showOrganization = user?.membershipKind === 'org';
+  const showOrganization = !ALBERT_DESKTOP_BRAND && user?.membershipKind === 'org';
   const marketFilter: HomeMarketFilter = catalogTab === 'organization' ? 'organization' : 'public';
   const marketRequest = useMemo(() => homeMarketQuery(marketFilter), [marketFilter]);
 
@@ -159,14 +163,14 @@ export function SkillhubHomeContent({
     setVisibility,
     loadMore: loadMoreMarket,
   } = useMarketList('all', {
-    enabled: active && catalogTab !== 'local',
+    enabled: active && catalogTab !== 'local' && (!ALBERT_DESKTOP_BRAND || accountReady),
     initialScope: 'market',
     initialSort: 'trending',
     initialSearchQuery: initialSearch.get('q') ?? '',
     initialCategoryFilter: initialSearch.get('category') ?? CATEGORY_ALL,
   });
   const categoryScope = marketRequest.scope === 'team' ? 'team' : 'market';
-  const { categories } = useCategoryList(categoryScope);
+  const { categories } = useCategoryList(categoryScope, ALBERT_DESKTOP_BRAND ? albertProfile?.id ?? null : undefined);
   const previousMarketRequest = useRef(marketRequest);
   useEffect(() => {
     setCatalogScope(marketRequest.scope);
@@ -342,7 +346,7 @@ export function SkillhubHomeContent({
                     {t('skillhub.home.title')}
                   </h1>
                   <p className="mt-2 max-w-2xl text-14 leading-6 text-[var(--text-secondary)]">
-                    {t('skillhub.home.description')}
+                    {t(ALBERT_DESKTOP_BRAND ? 'skillhub.home.enterpriseDescription' : 'skillhub.home.description')}
                   </p>
                 </div>
                 {deviceControl && <CatalogTargetControls computer={deviceControl} />}
@@ -370,10 +374,22 @@ export function SkillhubHomeContent({
                     label:
                       tab === 'local'
                         ? t('skillhub.home.local')
-                        : t(`skillhub.home.catalogFilter.${tab}`),
+                        : t(ALBERT_DESKTOP_BRAND ? 'skillhub.home.enterpriseTab' : `skillhub.home.catalogFilter.${tab}`),
                   }))}
                 />
-                <button
+                {ALBERT_DESKTOP_BRAND && accountReady && showMarketCatalog && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={reloadMarket}
+                    disabled={marketLoading}
+                  >
+                    <RefreshCw size={14} aria-hidden="true" />
+                    {t('skillhub.home.enterpriseRefresh')}
+                  </Button>
+                )}
+                {(!ALBERT_DESKTOP_BRAND || accountReady) && <button
                   type="button"
                   onClick={openMarket}
                   className={cn(
@@ -384,7 +400,7 @@ export function SkillhubHomeContent({
                 >
                   {t('skillhub.home.catalogMore')}
                   <ChevronRight size={13} strokeWidth={1.8} aria-hidden="true" />
-                </button>
+                </button>}
               </div>
               {showMarketCatalog && categories.length > 0 ? (
                 <SkillCategoryFilterBar
@@ -401,7 +417,11 @@ export function SkillhubHomeContent({
             {showMarketCatalog ? (
               <section className="plugin-motion-page-section min-w-0">
                 <MarketListError error={marketError} loading={marketLoading} onRetry={reloadMarket} />
-                {(marketLoading || !marketResponseCurrent) && catalogItems.length === 0 ? (
+                {ALBERT_DESKTOP_BRAND && !accountReady ? (
+                  <div className="rounded-xl border border-[var(--border-default)] px-4 py-5 text-13 text-[var(--text-secondary)]">
+                    {t('skillhub.home.enterpriseSignIn')}
+                  </div>
+                ) : (marketLoading || !marketResponseCurrent) && catalogItems.length === 0 ? (
                   // 占位骨架:与真实卡片同栅格、同行数、同高度,内容到位后原地替换不跳动。
                   <div className={PLUGIN_MANAGEMENT_CARD_GRID_CLASS} aria-hidden>
                     {Array.from({ length: MARKET_PAGE_SIZE }).map((_, i) => (
@@ -421,7 +441,8 @@ export function SkillhubHomeContent({
                   </div>
                 ) : marketError && catalogItems.length === 0 ? null : catalogItems.length === 0 ? (
                   <div className="rounded-xl border-[0.5px] border-[var(--border-default)] px-4 py-5 text-13 leading-5 text-[var(--text-secondary)]">
-                    {t('skillhub.home.catalogEmpty')}
+                    {t(ALBERT_DESKTOP_BRAND && !normalizedQuery && categoryFilter === CATEGORY_ALL
+                      ? 'skillhub.home.enterpriseEmpty' : 'skillhub.home.catalogEmpty')}
                   </div>
                 ) : (
                   <div className={cn('plugin-motion-stagger', PLUGIN_MANAGEMENT_CARD_GRID_CLASS)}>
@@ -430,7 +451,7 @@ export function SkillhubHomeContent({
                         key={skillhubCatalogKey(s.name, s.catalogScope)}
                         skill={s}
                         onClick={openCatalogSkill}
-                        onUpdate={user ? marketUpdate.update : undefined}
+                        onUpdate={accountReady ? marketUpdate.update : undefined}
                         updating={marketUpdate.updatingNames.has(s.name)}
                       />
                     ))}

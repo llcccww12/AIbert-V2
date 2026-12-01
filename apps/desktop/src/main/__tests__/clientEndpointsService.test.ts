@@ -85,6 +85,7 @@ import {
   type BlockingResolveDeps,
   type ManifestPromptContext,
 } from '../clientEndpointsService';
+import * as privateClientEndpoints from '../clientEndpointsService.aibert';
 
 afterEach(() => {
   resetClientEndpointsForTest();
@@ -261,6 +262,18 @@ describe('resolveEndpointSource(清单来源三选一)', () => {
   ] as const)('%s', (_label, input, expected) => {
     expect(resolveEndpointSource({ ...input, repoRoot: REPO_ROOT })).toEqual(expected);
   });
+});
+
+// The private build must reach server entry without requesting an upstream
+// manifest. The client later obtains its login and model origin from user input.
+it('exposes no default upstream endpoints to the private build', async () => {
+  await expect(privateClientEndpoints.initClientEndpoints()).resolves.toBe(true);
+  expect(privateClientEndpoints.getClientEndpointRealmConfig().crossRealmOrgLoginEnabled).toBe(false);
+  await expect(privateClientEndpoints.loadClientEndpointsForRealm('global')).resolves.toMatchObject({
+    authApiBaseUrl: '',
+    cdnBaseUrl: '',
+  });
+  expect(netRequest).not.toHaveBeenCalled();
 });
 
 describe('localhost 开发端点的 realm 固定', () => {

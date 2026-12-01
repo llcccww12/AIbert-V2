@@ -28,6 +28,7 @@ export interface SharedTaskHostOptions {
   creationState?: SharedTaskCreationState;
   /** Bound at construction to this profile/auth/region generation. */
   isCurrent(): boolean;
+  checkMemberAccess?(sessionId: string, accountId: string): Promise<boolean>;
   readSession(sessionId: string): Promise<{ id: string; title: string; status: string; source?: string | null } | null>;
   /** Teardown only the affected sharedTask/member, not the shared relay connection. */
   revoke(sharedTaskId: string, memberId?: string): void;
@@ -454,8 +455,10 @@ export class SharedTaskHost {
       displayName: entry.detail!.memberLabels.find((label) => label.memberId === member.memberId)?.displayName ?? member.accountId,
     });
     const isCurrent = () => !this.disposed && this.options.isCurrent() && captured.isCurrent();
+    const checkMemberAccess = this.options.checkMemberAccess;
     return {
       author, isCurrent,
+      ...(checkMemberAccess ? { checkCurrentMemberAccess: () => checkMemberAccess(author.sessionId, author.accountId) } : {}),
       authorize: (operation: string, queueItem?: SharedTaskQueueItem) =>
         isCurrent() && entry.access.authorize(caller, author.sessionId, operation, queueItem).allowed,
     };

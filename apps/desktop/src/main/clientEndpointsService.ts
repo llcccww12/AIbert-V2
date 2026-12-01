@@ -990,13 +990,12 @@ function getLogDirSafe(): string | null {
 }
 
 /**
- * 启动第一步(先于一切更新检查):阻断式解析清单(packaged=CDN;dev=本地文件,
+ * 启动第一步(先于一切更新检查):阻断式解析清单(普通安装包=CDN;dev=本地文件,
  * --endpoints-cdn 时同 packaged)。返回 true = 可以继续启动;false = 用户在
  * 错误框选择退出(app.exit 已调用,调用方必须立即 return,不再继续启动流程)。
  */
 export async function initClientEndpoints(): Promise<boolean> {
   // A verified Make profile carries the original Dev's public service configuration.
-  // Ordinary packaged apps still use CDN; ambient file/env overrides cannot enable this path.
   const versionSnapshot = getCindyVersionEndpointOverride();
   const source: EndpointSource = versionSnapshot
     ? { kind: 'file', filePath: 'Cindy Make' }
@@ -1020,7 +1019,7 @@ export async function initClientEndpoints(): Promise<boolean> {
     [ENDPOINT_MANIFEST_BASE_URL, ENDPOINT_MANIFEST_PEER_BASE_URL],
     knownRegionDomains,
   );
-  if (untrustedBootstrap) {
+  if (source.kind === 'cdn' && untrustedBootstrap) {
     log.error(
       'bootstrap host %s is outside REGION_ENDPOINT_DOMAIN [%s]; offline start will be unavailable until the list is updated',
       untrustedBootstrap,

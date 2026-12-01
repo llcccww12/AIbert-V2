@@ -1,8 +1,9 @@
 import { httpsUrl, PluginProtocolError, string } from './internal/parse.js';
 
-/** Host-only opt-in. Packaged clients must never supply this development origin. */
+/** Host-only opt-ins for local storage and isolated AIbert package tests. */
 export interface PluginObjectUrlOptions {
   developmentObjectOrigin?: string;
+  isolatedMarketOrigin?: string;
 }
 
 /** Delivery objects default to HTTPS; only the exact local storage adapter may use HTTP. */
@@ -16,6 +17,9 @@ export function parsePluginObjectUrl(
   try { url = new URL(text); } catch { throw new PluginProtocolError(`${path} 必须是 HTTPS URL`); }
   if (url.username || url.password) throw new PluginProtocolError(`${path} 不允许 URL 用户信息`);
   if (url.protocol === 'https:') return httpsUrl(text, path);
+  if (options?.isolatedMarketOrigin === url.origin && url.protocol === 'http:' &&
+      (['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) || url.hostname.endsWith('.localhost')) &&
+      url.pathname === '/api/public/v1/plugin-object' && !url.hash) return text;
   if (options?.developmentObjectOrigin) {
     let origin: URL | undefined;
     try { origin = new URL(options.developmentObjectOrigin); } catch { /* Reject invalid policy. */ }

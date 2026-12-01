@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -70,7 +70,7 @@ function AccountMenuAvatar({ account }: { account: DesktopSavedAccount }) {
 }
 
 export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSectionProps) {
-  const { user, mode, dataOwnerId, isCanary, listAccounts, syncAccounts, switchAccount, exitLocalMode } =
+  const { user, mode, dataOwnerId, isCanary, listAccounts, syncAccounts, switchAccount, signInToAlbert, albertProfile } =
     useAuth();
   const confirmDialog = useOptionalConfirmDialog();
   const navigate = useNavigate();
@@ -109,15 +109,15 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
   // 头像地址变化(设置页改头像 / 服务端资料更新)时重置加载失败标记,
   // 让新地址有机会渲染,而不是永远停在首字母兜底。
   const isLocal = mode === 'local';
-  const usesAlbertEmailSignIn = ALBERT_DESKTOP_BRAND && isLocal;
-  const localLabel = usesAlbertEmailSignIn
-    ? t('settings.userProfile.local.signIn')
+  const showAlbertSignIn = ALBERT_DESKTOP_BRAND && isLocal && !albertProfile;
+  const localLabel = showAlbertSignIn
+    ? t(addingAccount ? 'login.albertDevWaiting' : 'settings.userProfile.local.signIn')
     : t('settings.userProfile.local.name');
-  const displayName = user?.name ?? (isLocal ? localLabel : '');
-  const moreLabel = usesAlbertEmailSignIn
+  const displayName = albertProfile?.name ?? user?.name ?? (isLocal ? localLabel : '');
+  const moreLabel = showAlbertSignIn
     ? localLabel
     : t('sidebar.user.moreLabel', { name: displayName });
-  const avatarUrl = user?.avatar ?? null;
+  const avatarUrl = albertProfile?.avatar ?? user?.avatar ?? null;
   useEffect(() => {
     setAvatarError(false);
   }, [avatarUrl]);
@@ -139,7 +139,7 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
   const initial = displayName.charAt(0).toUpperCase();
   // 未登录(跳过登录)态没有身份可展示:头像兜底用中性人形图标,而不是拿状态文案
   // 取首字——那会渲染成「未」/「N」这类无意义字符,且四语各不相同。
-  const showNotSignedInGlyph = !user && isLocal;
+  const showNotSignedInGlyph = !user && isLocal && !albertProfile;
   const appDisplayVersion = window.electronAPI.appDisplayVersion;
   const appDisplayVersionDetail = window.electronAPI.appDisplayVersionDetail;
   // 版本行的区域前缀。「哪些区域要标」只有 CINDY_REGION_CODE 一个事实源(issue
@@ -172,17 +172,16 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
     if (addingAccount) return;
     setAddingAccount(true);
     try {
-      if (!(await confirmRunningTaskInterruption())) return;
-      if (usesAlbertEmailSignIn) {
-        await exitLocalMode();
-        await navigate('/login');
+      if (signInToAlbert) {
+        await signInToAlbert();
         return;
       }
+      if (!(await confirmRunningTaskInterruption())) return;
       await navigate('/add-account', {
         state: { returnTo: `${location.pathname}${location.search}` },
       });
     } catch {
-      toast.error(t('sidebar.accountSwitcher.startFailed'));
+      toast.error(signInToAlbert ? t('login.albertDevFailed') : t('sidebar.accountSwitcher.startFailed'));
     } finally {
       setAddingAccount(false);
     }
@@ -313,7 +312,12 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
     );
   };
 
-  const renderMoreMenu = (trigger: ReactNode) => (
+  const directSignIn = showAlbertSignIn && Boolean(signInToAlbert);
+  const signInTrigger = directSignIn ? {
+    disabled: addingAccount,
+    onClick: () => void openAddAccount(),
+  } : {};
+  const renderMoreMenu = (trigger: ReactElement) => directSignIn ? trigger : (
     <DropdownMenu onOpenChange={(open) => open && void refreshSavedAccounts()}>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" sideOffset={8} className="min-w-[190px]">
@@ -328,7 +332,7 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
         savedAccounts.some((account) => !account.isCurrent) ? (
           <DropdownMenuSeparator />
         ) : null}
-        {mode === 'local' ? (
+        {isLocal && !ALBERT_DESKTOP_BRAND ? (
           <DropdownMenuItem
             disabled={addingAccount}
             onSelect={() => void openAddAccount()}
@@ -341,9 +345,7 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
             )}
             {addingAccount
               ? t('sidebar.accountSwitcher.adding')
-              : usesAlbertEmailSignIn
-                ? t('login.emailCode')
-                : t('login.signIn')}
+              : t('login.signIn')}
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem onSelect={openSettings} className="gap-2.5">
@@ -392,13 +394,14 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
           <Tip text={moreLabel} side="right">
             {renderMoreMenu(
               <button
+                {...signInTrigger}
                 aria-label={moreLabel}
                 className="flex min-w-0 items-center justify-center text-left"
               >
                 <div className="relative h-9 w-9 shrink-0">
-                  {user?.avatar && !avatarError ? (
+                  {avatarUrl && !avatarError ? (
                     <img
-                      src={user.avatar}
+                      src={avatarUrl}
                       alt={displayName}
                       className="h-9 w-9 rounded-full object-cover"
                       onError={() => setAvatarError(true)}
@@ -461,6 +464,7 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
       >
         {renderMoreMenu(
           <button
+            {...signInTrigger}
             aria-label={moreLabel}
             className={cn('flex min-w-0 flex-1 items-center gap-2.5', 'text-left')}
           >
@@ -469,9 +473,9 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
               className="relative h-[27px] w-[27px] shrink-0"
               title={isCanary ? t('sidebar.user.canaryBadge') : undefined}
             >
-              {user?.avatar && !avatarError ? (
+              {avatarUrl && !avatarError ? (
                 <img
-                  src={user.avatar}
+                  src={avatarUrl}
                   alt={displayName}
                   className={cn('h-[27px] w-[27px] rounded-full object-cover')}
                   onError={() => setAvatarError(true)}
@@ -518,7 +522,7 @@ export function UserInfoSection({ isCollapsed, onOpenUpdateNotice }: UserInfoSec
               <p className="truncate text-14 font-semibold leading-[1.286] text-[var(--sidebar-user-card-text)]">
                 {displayName}
               </p>
-              {!usesAlbertEmailSignIn && (
+              {!showAlbertSignIn && (
                 <p
                   className="flex min-w-0 items-center gap-1 text-10 leading-[1.3] text-[var(--sidebar-user-card-text)]"
                   title={visibleVersionLabelDetail}

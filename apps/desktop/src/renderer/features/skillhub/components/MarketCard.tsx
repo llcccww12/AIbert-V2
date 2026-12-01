@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Clock3, Download, Eye, Pencil, Trash2, type LucideIcon } from 'lucide-react';
@@ -197,7 +198,7 @@ export function MarketCard({
           className="ml-auto inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--chat-input-chip-bg)] text-[var(--settings-section-desc)]"
           style={{ height: '20px', padding: '0 var(--space-2)', fontSize: 'var(--text-11)' }}
         >
-          {visibilityLabel(skill, allowPrivateVisibilityLabel)}
+          {ALBERT_DESKTOP_BRAND ? t('skillhub.home.enterpriseTab') : visibilityLabel(skill, allowPrivateVisibilityLabel)}
         </span>
       </div>
 
@@ -230,7 +231,7 @@ export function MarketCard({
             <Clock3 size={12} className="shrink-0" />
             <span className="truncate">{skill.relativeTime}</span>
           </span>
-          <span
+          {!ALBERT_DESKTOP_BRAND && <span
             className="flex shrink-0 items-center"
             style={{ gap: 'var(--space-1)' }}
             title={t('skillhub.marketCard.downloadsLabel')}
@@ -238,7 +239,7 @@ export function MarketCard({
           >
             <Download size={12} className="shrink-0" />
             <span>{downloads}</span>
-          </span>
+          </span>}
         </div>
         <div className="flex max-w-full flex-wrap items-center gap-2">
           <MarketInstallStatus skill={skill} onUpdate={onUpdate} updating={updating} />

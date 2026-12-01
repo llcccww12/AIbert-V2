@@ -8,7 +8,7 @@ import { atomicWriteFileSync } from '../../utils/atomicWriteFile.js';
 import { initialDownloadProgress } from '../../../shared/downloadProgress';
 
 vi.mock('electron', () => ({ net: { fetch: vi.fn() } }));
-vi.mock('../../manifestService.js', () => ({ getBaseUrl: () => 'https://hotfix.cindy.app/cindy', getPlatformKey: () => 'darwin-arm64' }));
+vi.mock('../../manifestService.js', () => ({ getAgentRuntimeBaseUrl: () => 'https://hotfix.cindy.app/cindy', getPlatformKey: () => 'darwin-arm64' }));
 const roots: string[] = [];
 afterEach(async () => { await Promise.all(roots.splice(0).map(root => fs.rm(root, { recursive: true, force: true }))); });
 const executable = process.platform === 'win32' ? 'pi.exe' : 'pi';

@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron';
-import { getCurrentUserId } from '../authManager.js';
+import { getCurrentUserId } from './sharingIdentity.js';
 import { SHARED_TASK_ACCOUNT_CHANNEL, SHARED_TASK_HOST_CHANNEL } from '@cindy/device-link';
 import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer.js';
 import { throwIpcError } from '../utils/ipcValidate.js';

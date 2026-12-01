@@ -1,12 +1,12 @@
 package audit
 
 import (
+	"aibertai.local/backend/internal/envconfig"
+	"aibertai.local/backend/internal/web"
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
-	"aibertai.local/backend/internal/envconfig"
-	"aibertai.local/backend/internal/web"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -54,11 +54,7 @@ func (s *Service) Purge(ctx context.Context) (int64, error) {
 	if retention <= 0 {
 		return 0, nil
 	}
-	tag, err := s.pool.Exec(ctx, "DELETE FROM audits WHERE occurred_at < $1", time.Now().UTC().Add(-retention))
-	if err != nil {
-		return 0, err
-	}
-	return tag.RowsAffected(), nil
+	return sqlc.New(s.pool).PurgeBefore(ctx, time.Now().UTC().Add(-retention))
 }
 
 // Run 每天清理一次过期审计记录，直到 ctx 结束。

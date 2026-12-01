@@ -27,6 +27,20 @@ function verifyArchive(path, asset) {
   return assertSha256({ actualHex: sha256File(path), expected: asset.sha256, label: path });
 }
 
+function publishArchive(stage, directory, sourceDirectory, asset) {
+  const pending = join(stage, asset.name);
+  copyFileSync(join(sourceDirectory, asset.name), pending);
+  const sha256 = verifyArchive(pending, asset);
+  const target = join(directory, asset.name);
+  try {
+    linkSync(pending, target);
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    verifyArchive(target, asset);
+  }
+  return { sha256, size: asset.size };
+}
+
 // The feed is public. All output directories must stay inside its dedicated root.
 function releaseSubdir(root, ...segments) {
   let dir = root;
@@ -72,13 +86,21 @@ function publish(buildInfoPath, noticePath) {
       platformKey !== `${platform}-${arch}`) {
     throw new Error('需要来自 AIbert 的有版本 macOS 或 Windows build-info.json');
   }
-  const files = Array.isArray(info.files) ? info.files.filter((file) => file?.role === 'hotfix') : [];
-  const [asset] = files;
   const base = artifactBaseName({ version, versionless: false, aibert: true });
-  const expectedName = `${base}${platform === 'darwin' ? `-${arch}` : ''}-hotfix.zip`;
-  if (files.length !== 1 || asset.name !== expectedName ||
-      !Number.isSafeInteger(asset.size) || asset.size <= 0) {
-    throw new Error(`build-info.json 必须包含 ${expectedName} 的更新包记录`);
+  const mac = platform === 'darwin';
+  const archiveBase = mac ? `${base}-${arch}` : base;
+  const installers = mac ? [`${archiveBase}.dmg`, `${archiveBase}.zip`] : [`${base}-Setup.exe`];
+  const files = Array.isArray(info.files) ? info.files : [];
+  const allowed = { hotfix: [`${archiveBase}-hotfix.zip`], installer: installers };
+  const assets = {};
+  for (const [role, names] of Object.entries(allowed)) {
+    const candidates = files.filter((file) => file?.role === role);
+    const [asset] = candidates;
+    if (candidates.length !== 1 || !names.includes(asset.name) ||
+        !Number.isSafeInteger(asset.size) || asset.size <= 0) {
+      throw new Error(`build-info.json 必须包含 ${names.join(' 或 ')} 的归档记录`);
+    }
+    assets[role] = asset;
   }
   const notice = noticePath ? JSON.parse(readFileSync(noticePath, 'utf8')) : null;
   if (noticePath && (notice?.version !== version || !hasRenderableContent(notice))) {
@@ -90,11 +112,7 @@ function publish(buildInfoPath, noticePath) {
     throw new Error('请先启动隔离后台以创建桌面发布目录');
   }
 
-  const source = join(dirname(buildInfoPath), asset.name);
-  const sourceInfo = lstatSync(source);
-  if (!sourceInfo.isFile() || sourceInfo.size !== asset.size) {
-    throw new Error(`更新包不存在或大小不符：${source}`);
-  }
+  const sourceDirectory = dirname(buildInfoPath);
   const manifestPath = join(releaseDir, `manifest-${platformKey}.json`);
   const stage = join(releaseDir, `.publish-${platformKey}`);
   try {
@@ -113,18 +131,20 @@ function publish(buildInfoPath, noticePath) {
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
     }
-    const pending = join(stage, asset.name);
-    copyFileSync(source, pending);
-    const sha256 = verifyArchive(pending, asset);
-    const archiveDir = releaseSubdir(releaseDir, 'releases', platformKey, version);
-    const archive = join(archiveDir, asset.name);
-    try {
-      // A hard link publishes verified bytes atomically and never overwrites a release.
-      linkSync(pending, archive);
-    } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
-      verifyArchive(archive, asset);
+    for (const asset of Object.values(assets)) {
+      const source = join(sourceDirectory, asset.name);
+      const stat = lstatSync(source);
+      if (!stat.isFile() || stat.size !== asset.size) {
+        throw new Error(`归档不存在或大小不符：${source}`);
+      }
     }
+    const archiveDir = releaseSubdir(releaseDir, 'releases', platformKey, version);
+    const published = Object.fromEntries(Object.entries(assets).map(([role, asset]) => [
+      role, {
+        file: `releases/${platformKey}/${version}/${asset.name}`,
+        ...publishArchive(stage, archiveDir, sourceDirectory, asset),
+      },
+    ]));
 
     if (notice) {
       const noticeDir = releaseSubdir(releaseDir, 'notice', platformKey);
@@ -136,7 +156,7 @@ function publish(buildInfoPath, noticePath) {
     publishJson(stage, manifestPath, {
       app: {
         version,
-        hotfix: { file: `releases/${platformKey}/${version}/${asset.name}`, sha256, size: asset.size },
+        ...published,
       },
     });
     console.log(`已发布隔离更新 ${version} (${platformKey})`);

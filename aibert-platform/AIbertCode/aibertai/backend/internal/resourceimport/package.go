@@ -58,9 +58,7 @@ type Entry struct {
 
 type AgentResources struct {
 	Skills     []Entry `json:"skills"`
-	Rules      []Entry `json:"rules"`
 	Connectors []Entry `json:"connectors"`
-	Experts    []Entry `json:"experts"`
 }
 
 type DesignResources struct {
@@ -367,8 +365,7 @@ func ParseReader(reader io.ReaderAt, size int64) (Package, error) {
 	sections := []struct {
 		kind, directory, extension string
 		items                      *[]Entry
-	}{{"skill", "skills", ".zip", &m.AgentResources.Skills}, {"rule", "rules", ".json", &m.AgentResources.Rules},
-		{"connector", "connectors", ".json", &m.AgentResources.Connectors}, {"expert", "experts", ".zip", &m.AgentResources.Experts}}
+	}{{"skill", "skills", ".zip", &m.AgentResources.Skills}, {"connector", "connectors", ".json", &m.AgentResources.Connectors}}
 	used := map[string]string{}
 	for _, section := range sections {
 		for i := range *section.items {

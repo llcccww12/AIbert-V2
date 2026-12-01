@@ -68,13 +68,21 @@ type DownloadLinks = Partial<Record<DownloadKey, string>>
 function downloadUrl(value: unknown) {
   if (typeof value !== "string") return null
   const url = value.trim()
-  if (url.startsWith("/") && !url.startsWith("//")) return url
+  if (url.startsWith("/") && !url.startsWith("//") && !url.includes("\\")) return url
   if (!/^https?:\/\//i.test(url)) return null
   try {
     return new URL(url).href
   } catch {
     return null
   }
+}
+
+async function fetchLinks(path: string, signal: AbortSignal): Promise<DownloadLinks> {
+  const response = await fetch(path, { signal, cache: "no-store" })
+  if (!response.ok) return {}
+  const links: unknown = await response.json()
+  if (!links || typeof links !== "object" || Array.isArray(links)) return {}
+  return Object.fromEntries(Object.entries(links).filter(([, url]) => downloadUrl(url)))
 }
 
 export function ClientDownloads() {
@@ -87,17 +95,13 @@ export function ClientDownloads() {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch("/downloads.json", { signal: controller.signal, cache: "no-store" })
-      .then((response) => {
-        if (!response.ok) throw new Error("Download configuration unavailable")
-        return response.json() as Promise<DownloadLinks>
+    Promise.all([
+      fetchLinks("/downloads.json", controller.signal).catch(() => ({})),
+      fetchLinks("/api/public/v1/desktop-releases/downloads.json", controller.signal).catch(() => ({})),
+    ])
+      .then(([configured, published]) => {
+        if (!controller.signal.aborted) setLinks({ ...configured, ...published })
       })
-      .then((value) => {
-        if (value && typeof value === "object" && !Array.isArray(value)) {
-          setLinks(value)
-        }
-      })
-      .catch(() => undefined)
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false)
       })

@@ -129,42 +129,6 @@ func (l *acpLive) enableSessionSkill(sessionID, skillID string) error {
 	return l.save(session)
 }
 
-type expertConnectorLink struct {
-	ID       string `json:"id"`
-	Required bool   `json:"required"`
-}
-
-// personalExpertInput is the backend body for POST /api/v1/experts. DSH
-// plugins are left unset, so the expert keeps every default capability.
-func personalExpertInput(name, description, prompt string, skills []string, connectors []expertConnectorLink) (map[string]any, error) {
-	name, description = strings.TrimSpace(name), strings.TrimSpace(description)
-	if name == "" || utf8.RuneCountInString(name) > 200 || utf8.RuneCountInString(description) > 2000 ||
-		strings.TrimSpace(prompt) == "" || len(prompt) > 32<<10 || !utf8.ValidString(name+description+prompt) ||
-		len(skills) > 50 || len(connectors) > 50 {
-		return nil, errors.New("expert_input_invalid")
-	}
-	seen := map[string]bool{}
-	skillIDs := make([]string, 0, len(skills))
-	for _, id := range skills {
-		if !validUUID(id) || seen[id] {
-			return nil, errors.New("expert_input_invalid")
-		}
-		seen[id] = true
-		skillIDs = append(skillIDs, id)
-	}
-	links := make([]map[string]any, 0, len(connectors))
-	for _, link := range connectors {
-		if !validUUID(link.ID) || seen[link.ID] {
-			return nil, errors.New("expert_input_invalid")
-		}
-		seen[link.ID] = true
-		links = append(links, map[string]any{"connector_id": link.ID, "required": link.Required})
-	}
-	return map[string]any{"name": name, "description": description, "prompt": prompt, "skill_ids": skillIDs, "connectors": links}, nil
-}
-
-// platformResourceCatalog lists what a new expert may reference: the
-// account's skills and remote connectors, with names for the model.
 func (h *relaySessionHost) platformResourceCatalog(ctx context.Context) (map[string]any, error) {
 	auth, err := h.live.authorization(ctx)
 	if err != nil {

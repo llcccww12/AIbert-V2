@@ -32,27 +32,30 @@ INITIAL_ADMIN_PASSWORD=$admin_password
 POSTGRES_PASSWORD=$database_password
 S3_ACCESS_KEY=aibertai
 S3_SECRET_KEY=$storage_secret
+SHARED_RELAY_KEY=$(openssl rand -hex 32)
 CONFIG
     printf 'Created deploy/.env. Read the initial administrator password from that file.\n'
     ;;
   up)
     [[ $# == 1 ]] || usage
     [[ -f .env ]] || usage
+    if ! grep -q '^SHARED_RELAY_KEY=' .env; then
+      (umask 077; printf '\nSHARED_RELAY_KEY=%s\n' "$(openssl rand -hex 32)" >>.env)
+    fi
     # Bind-mounted input directories remain local to this deployment.
-    (umask 077; mkdir -p data/design-cache data/releases)
+    (umask 077; mkdir -p data/design-cache data/releases/desktop data/plugin-market)
     compose=(docker compose --env-file .env -f compose.yaml)
     "${compose[@]}" config --quiet
     design_cache=$("${compose[@]}" config --environment | awk '/^DESIGN_PUBLIC_CACHE_DIR=/ { sub(/^[^=]*=/, ""); print }')
     if [[ -n "$design_cache" ]]; then
       python3 ../backend/tools/designcache/sync.py data/design-cache --verify
     fi
-    "${compose[@]}" build admin backend
-    "${compose[@]}" run --rm --no-deps backend verify-host-release
+    "${compose[@]}" build admin backend sharing-relay
     "${compose[@]}" up -d --wait --wait-timeout 90 postgres object-storage
-    "${compose[@]}" stop admin backend
+    "${compose[@]}" stop admin sharing-relay backend
     "${compose[@]}" run --rm migrate
     "${compose[@]}" run --rm --no-deps backend migrate-resource-bucket --if-default
-    "${compose[@]}" up -d --wait --wait-timeout 180 backend admin
+    "${compose[@]}" up -d --wait --wait-timeout 180 backend sharing-relay admin
     ;;
   *) usage ;;
 esac

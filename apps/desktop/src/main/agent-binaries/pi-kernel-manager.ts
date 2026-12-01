@@ -1,10 +1,11 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { net } from 'electron';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
 import type { PiKernelSource } from '../../shared/piKernel.js';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 import { withSecurityBoundaryLock } from '../device-link/crossProcessLock.js';
-import { getBaseUrl, getPlatformKey } from '../manifestService.js';
+import { getAgentRuntimeBaseUrl, getPlatformKey, isIsolatedAgentRuntimeUpdate } from '../manifestService.js';
 import { probeBinaryVersion, isBinaryVersionNotOlder } from './binary-version-probe.js';
 import { installPiBinaryRelease, parsePiRelease, piBinaryUpdateDefaults, piBinaryUpdateError, type PiBinaryRelease } from './pi-self-update.js';
 import { PiKernelError, resolveSelectedPiBinary, VERSION } from './pi-kernel-selection.js';
@@ -13,7 +14,7 @@ import { PiKernelManagerCore, type PiKernelRelease as PiKernelReleaseCore } from
 // Moved to pi-kernel-selection.ts (no Electron); the Settings, IPC and MCP callers import it from here.
 export { PiKernelError };
 
-interface Release extends PiBinaryRelease { size?: number; publishedAt?: string; releaseUrl?: string }
+interface Release extends PiBinaryRelease { publishedAt?: string; releaseUrl?: string }
 
 export function parseOfficialPiRelease(value: unknown, base: string, platform = process.platform): Release {
   const asset = (value as { pi?: Record<string, unknown> } | null)?.pi;
@@ -34,7 +35,8 @@ export function parseOfficialPiRelease(value: unknown, base: string, platform = 
 }
 
 async function lookupRelease(source: PiKernelSource, signal: AbortSignal): Promise<Release> {
-  if (source === 'upstream') {
+  const isolated = BRAND_IDENTITY === AIBERT_BRAND_IDENTITY && isIsolatedAgentRuntimeUpdate();
+  if (source === 'upstream' && !isolated) {
     const data = await piBinaryUpdateDefaults.fetchRelease(signal);
     let release: PiBinaryRelease;
     try { release = parsePiRelease(data, process.platform, process.arch); }
@@ -45,11 +47,20 @@ async function lookupRelease(source: PiKernelSource, signal: AbortSignal): Promi
       releaseUrl: `https://github.com/earendil-works/pi/releases/tag/v${release.version}` };
   }
   // Explicit recovery always uses release, never the user's app beta/canary channel.
-  const base = getBaseUrl();
-  const response = await net.fetch(`${base}/manifest-${getPlatformKey()}.json?t=${Date.now()}`, { signal });
+  const base = getAgentRuntimeBaseUrl();
+  if (!base) throw new Error('Runtime release feed is not configured');
+  const response = await net.fetch(`${base}/manifest-${getPlatformKey()}.json?t=${Date.now()}`,
+    isolated ? { signal, redirect: 'error' } : { signal });
   if (!response.ok) throw new Error('Official Pi release unavailable');
   const data: unknown = await response.json();
-  try { return parseOfficialPiRelease(data, base); }
+  try {
+    const previous = isolated && source === 'official'
+      ? (data as { piPrevious?: unknown } | null)?.piPrevious : undefined;
+    const release = parseOfficialPiRelease(previous ? { pi: previous } : data, base);
+    if (!isolated) return release;
+    if (!Number.isSafeInteger(release.size) || !release.size) throw new Error('Missing Pi archive size');
+    return { ...release, redirect: 'error', releaseUrl: `https://github.com/earendil-works/pi/releases/tag/v${release.version}` };
+  }
   catch (error) { throw piBinaryUpdateError(error, 'asset-validation'); }
 }
 async function lookup(source: PiKernelSource, signal: AbortSignal): Promise<Release> {

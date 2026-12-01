@@ -1,3 +1,4 @@
+import type { AlbertAccountProfile } from '../../shared/albertAccountProfile';
 import type { AuthFlowState } from '@cindy/auth-client';
 import {
   readHostUnavailableReason,
@@ -78,7 +79,7 @@ export interface AuthService extends AuthStateObserver {
   beginAddAccount(): Promise<DesktopLoginActionResult>;
   cancelAddAccount(): Promise<void>;
   enterLocalMode(): Promise<AuthState>;
-  signInToAlbert(serverUrl: string): Promise<AuthState>;
+  signInToAlbert(): Promise<{ state: AuthState; profile: AlbertAccountProfile }>;
   exitLocalMode(): Promise<AuthState>;
   getAccountDeletionAvailability(): Promise<DesktopAccountDeletionAvailabilityResult>;
   requestAccountDeletionChallenge(): Promise<DesktopAccountDeletionChallengeResult>;
@@ -212,8 +213,9 @@ export function createAuthService(): AuthService {
       return window.electronAPI.authEnterLocal() as Promise<AuthState>;
     },
 
-    async signInToAlbert(serverUrl) {
-      return normalizeAuthState(await window.electronAPI.signInToAlbert(serverUrl));
+    async signInToAlbert() {
+      const { state, profile } = await window.electronAPI.signInToAlbert();
+      return { state: normalizeAuthState(state), profile };
     },
 
     async exitLocalMode(): Promise<AuthState> {

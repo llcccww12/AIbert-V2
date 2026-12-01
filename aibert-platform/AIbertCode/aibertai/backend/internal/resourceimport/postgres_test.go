@@ -154,19 +154,8 @@ func taggedFixture(t *testing.T, version int64, tags []string) []byte {
 	return packageFixture(t, func(m *Manifest, files map[string][]byte) {
 		m.Version, m.ReleaseID = version, fmt.Sprintf("6321da1e-bf59-41a1-9ae9-%012d", version)
 		m.AgentResources.Skills[0].Tags = tags
-		files["agent/rules/demo.json"] = []byte(`{"slug":"demo-rule","name":"Demo rule","content":"Rule content"}`)
 		files["agent/connectors/demo.json"] = []byte(`{"slug":"demo-connector","name":"Demo connector","config":{"transport":"http","url":"https://example.com/mcp","timeout_ms":60000,"auth":{"mode":"none"},"header_schema":[]}}`)
-		expert, err := makeZIP(map[string][]byte{
-			"expert.json":      []byte(`{"slug":"demo-expert","name":"Demo expert","prompt_path":"agents/expert.md","depends_on":{}}`),
-			"agents/expert.md": []byte("Expert prompt"),
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-		files["agent/experts/demo.zip"] = expert
-		m.AgentResources.Rules = []Entry{{Type: "rule", Slug: "demo-rule", Name: "Demo rule", Tags: tags, Path: "agent/rules/demo.json", SHA256: digest(files["agent/rules/demo.json"])}}
 		m.AgentResources.Connectors = []Entry{{Type: "connector", Slug: "demo-connector", Name: "Demo connector", Tags: tags, Path: "agent/connectors/demo.json", SHA256: digest(files["agent/connectors/demo.json"])}}
-		m.AgentResources.Experts = []Entry{{Type: "expert", Slug: "demo-expert", Name: "Demo expert", Tags: tags, Path: "agent/experts/demo.zip", SHA256: digest(expert)}}
 	})
 }
 
@@ -179,8 +168,8 @@ func TestImportTags(t *testing.T) {
 		t.Helper()
 		data := taggedFixture(t, version, tags)
 		preview := f.post(data, nil, http.StatusOK)
-		if len(preview.Changes) != 4 {
-			t.Fatalf("四类资源未完整预览: %+v", preview)
+		if len(preview.Changes) != 2 {
+			t.Fatalf("技能和连接器未完整预览: %+v", preview)
 		}
 		for _, change := range preview.Changes {
 			if change.Action != action {
@@ -239,8 +228,8 @@ func TestImportTags(t *testing.T) {
 	}
 	f.post(data, &preview, http.StatusOK)
 
-	f.exec(`CREATE FUNCTION reject_expert_tag() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.resource_type='expert' THEN RAISE EXCEPTION 'test tag failure'; END IF; RETURN NEW; END $$;
-CREATE TRIGGER reject_expert_tag BEFORE INSERT ON resource_tags FOR EACH ROW EXECUTE FUNCTION reject_expert_tag()`)
+	f.exec(`CREATE FUNCTION reject_connector_tag() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.resource_type='connector' THEN RAISE EXCEPTION 'test tag failure'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER reject_connector_tag BEFORE INSERT ON resource_tags FOR EACH ROW EXECUTE FUNCTION reject_connector_tag()`)
 	data = taggedFixture(t, 23, []string{"应回滚的新标签"})
 	preview = f.post(data, nil, http.StatusOK)
 	f.post(data, &preview, http.StatusInternalServerError)

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useAuth } from '@/contexts/AuthContext';
@@ -71,7 +72,7 @@ export function StartupLogSupport() {
         content={
           open ? (
             <div className="flex flex-col gap-5">
-              <UploadLogsActionRow presentation="dialog" upload={upload} />
+              {!ALBERT_DESKTOP_BRAND && <UploadLogsActionRow presentation="dialog" upload={upload} />}
               <OpenLogsRow presentation="dialog" />
             </div>
           ) : undefined

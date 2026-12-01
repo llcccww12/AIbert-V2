@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AlbertAccountProfile } from '../../shared/albertAccountProfile';
 
 const mocks = vi.hoisted(() => ({
   writeText: vi.fn(),
@@ -32,6 +33,8 @@ const mocks = vi.hoisted(() => ({
       orgSlug: string | null;
     } | null,
     mode: 'cloud' as 'cloud' | 'local',
+    albertProfile: null as AlbertAccountProfile | null,
+    updateAlbertAvatar: vi.fn(async () => undefined),
     exitLocalMode: vi.fn(),
   },
 }));
@@ -104,6 +107,7 @@ describe('UserProfileCard copy user ID', () => {
       orgSlug: null,
     };
     mocks.authState.mode = 'cloud';
+    mocks.authState.albertProfile = null;
     mocks.authState.exitLocalMode.mockReset();
     mocks.handleLogout.mockReset();
   });
@@ -218,6 +222,25 @@ describe('UserProfileCard copy user ID', () => {
 
     expect(screen.queryByRole('button', { name: 'settings.logout.aria' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'sidebar.user.menuAddAccount' })).toBeNull();
+  });
+
+  it('displays a signed-in AIbert profile without requiring a cloud identity', () => {
+    mocks.authState.mode = 'local';
+    mocks.authState.user = null;
+    mocks.authState.albertProfile = {
+      id: 'test-albert-id',
+      name: 'AIbert test member',
+      email: 'member@example.test',
+      avatar: 'https://deployment.example.test/avatar.png',
+    };
+    renderCard();
+
+    expect(screen.getByText('AIbert test member')).toBeTruthy();
+    expect(screen.getByText('member@example.test')).toBeTruthy();
+    expect(screen.getByRole('img').getAttribute('src')).toBe(mocks.authState.albertProfile.avatar);
+    fireEvent.click(screen.getAllByRole('button', { name: 'settings.userProfile.edit.changeAvatar' })[0]!);
+    expect(screen.getByTestId('profile-edit-dialog')).toBeTruthy();
+    expect(screen.queryByTestId('contact-change-action')).toBeNull();
   });
 
   it('shows an error toast when clipboard access fails', async () => {

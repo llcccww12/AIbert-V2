@@ -46,25 +46,6 @@ GROUP BY
     resource_type,
     resource_id;
 
--- name: ListSharedExpertSkills :many
-SELECT DISTINCT jsonb_build_object('kind', 'skill', 'id', s.id, 'required', false)
-FROM experts e
-JOIN expert_skills x ON x.expert_id = e.id
-JOIN skills s ON s.id = x.skill_id
-WHERE e.id::text = ANY(sqlc.arg(expert_ids)::text[])
-    AND e.ownership_type = 'user' AND e.enabled AND e.deleted_at IS NULL
-    AND s.ownership_type = 'user' AND s.owner_user_id = e.owner_user_id
-    AND s.enabled AND s.deleted_at IS NULL;
-
--- name: ListSharedExpertConnectors :many
-SELECT DISTINCT jsonb_build_object('kind', 'connector', 'id', c.id, 'required', false)
-FROM experts e
-JOIN expert_connectors x ON x.expert_id = e.id
-JOIN connectors c ON c.id = x.connector_id
-WHERE e.id::text = ANY(sqlc.arg(expert_ids)::text[])
-    AND e.ownership_type = 'user' AND e.enabled AND e.deleted_at IS NULL
-    AND c.ownership_type = 'user' AND c.owner_user_id = e.owner_user_id
-    AND c.enabled AND c.deleted_at IS NULL;
 -- name: ListSkillTags :many
 SELECT
     jsonb_build_object('id', t.id, 'name', t.name)
@@ -85,24 +66,6 @@ WHERE rt.resource_type = sqlc.arg(resource_type)::text
     AND t.deleted_at IS NULL
 ORDER BY lower(t.name), t.id;
 
--- name: CatalogRules :many
-SELECT jsonb_build_object(
-    'id', t.id,
-    'ownership_type', t.ownership_type,
-    'owner_user_id', t.owner_user_id,
-    'enabled', t.enabled,
-    'revision', t.revision,
-    'name', t.name,
-    'description', t.description,
-    'name_i18n', t.name_i18n,
-    'description_i18n', t.description_i18n,
-    'content', t.content
-)
-FROM rules t
-WHERE t.deleted_at IS NULL
-    AND (sqlc.arg(all_resources)::boolean
-        OR t.id::text = ANY(sqlc.arg(resource_ids)::text[]));
-
 -- name: CatalogSkills :many
 SELECT jsonb_build_object(
     'id', t.id,
@@ -110,6 +73,7 @@ SELECT jsonb_build_object(
     'owner_user_id', t.owner_user_id,
     'enabled', t.enabled,
     'revision', t.revision,
+    'updated_at', t.updated_at,
     'name', t.name,
     'description', t.description,
     'name_i18n', t.name_i18n,
@@ -121,26 +85,6 @@ SELECT jsonb_build_object(
     'file_count', t.file_count
 )
 FROM skills t
-WHERE t.deleted_at IS NULL
-    AND (sqlc.arg(all_resources)::boolean
-        OR t.id::text = ANY(sqlc.arg(resource_ids)::text[]));
-
--- name: CatalogExperts :many
-SELECT jsonb_build_object(
-    'id', t.id,
-    'ownership_type', t.ownership_type,
-    'owner_user_id', t.owner_user_id,
-    'enabled', t.enabled,
-    'revision', t.revision,
-    'name', t.name,
-    'description', t.description,
-    'name_i18n', t.name_i18n,
-    'description_i18n', t.description_i18n,
-    'prompt', t.prompt,
-    'dsh_plugins', t.dsh_plugins, 'canvas_tools', t.canvas_tools,
-    'avatar_s3_key', t.avatar_s3_key
-)
-FROM experts t
 WHERE t.deleted_at IS NULL
     AND (sqlc.arg(all_resources)::boolean
         OR t.id::text = ANY(sqlc.arg(resource_ids)::text[]));
@@ -167,66 +111,13 @@ FROM connectors t
 WHERE t.deleted_at IS NULL
     AND (sqlc.arg(all_resources)::boolean
         OR t.id::text = ANY(sqlc.arg(resource_ids)::text[]));
--- name: CatalogRuleLinks :many
-SELECT to_jsonb(t)
-FROM expert_rules t
-WHERE sqlc.arg(all_resources)::boolean
-    OR expert_id::text = ANY(sqlc.arg(expert_ids)::text[])
-ORDER BY expert_id;
-
--- name: CatalogSkillLinks :many
-SELECT to_jsonb(t)
-FROM expert_skills t
-WHERE sqlc.arg(all_resources)::boolean
-    OR expert_id::text = ANY(sqlc.arg(expert_ids)::text[])
-ORDER BY expert_id;
-
--- name: CatalogConnectorLinks :many
-SELECT to_jsonb(t)
-FROM expert_connectors t
-WHERE sqlc.arg(all_resources)::boolean
-    OR expert_id::text = ANY(sqlc.arg(expert_ids)::text[])
-ORDER BY expert_id;
-
--- name: CatalogRulesPage :one
-WITH candidates AS (
-    SELECT id, ownership_type, owner_user_id, name, description, name_i18n, description_i18n, enabled
-    FROM rules
-    WHERE sqlc.arg(resource_type)::text = 'rule' AND deleted_at IS NULL
-), matching AS (
-    SELECT c.id
-    FROM candidates c
-    WHERE c.enabled
-        AND (c.ownership_type <> 'system' OR sqlc.arg(system_access)::boolean)
-        AND ((c.ownership_type = 'user' AND c.owner_user_id::text = sqlc.arg(user_id)::text)
-            OR c.id::text = ANY(sqlc.arg(granted_ids)::text[]))
-        AND (sqlc.arg(owner_filter)::text IN ('', 'all')
-            OR (sqlc.arg(owner_filter)::text = 'team' AND c.ownership_type = 'system')
-            OR (sqlc.arg(owner_filter)::text = 'mine' AND c.ownership_type = 'user' AND c.owner_user_id::text = sqlc.arg(user_id)::text)
-            OR (sqlc.arg(owner_filter)::text = 'shared' AND c.ownership_type = 'user' AND c.owner_user_id::text <> sqlc.arg(user_id)::text))
-        AND (sqlc.arg(search_query)::text = ''
-            OR strpos(lower(c.name || ' ' || COALESCE((
-                SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
-                FROM jsonb_each(c.name_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), sqlc.arg(search_query)::text) > 0
-            OR strpos(lower(c.description || ' ' || COALESCE((
-                SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
-                FROM jsonb_each(c.description_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), sqlc.arg(search_query)::text) > 0)
-        AND COALESCE(cardinality(sqlc.arg(tag_ids)::text[]), 0) = 0
-)
-SELECT ARRAY(SELECT id::text FROM matching ORDER BY id
-    LIMIT sqlc.arg(page_size)::integer OFFSET sqlc.arg(page_offset)::integer)::text[] AS resource_ids,
-    (SELECT count(*) FROM matching)::bigint AS total_count;
-
-
 -- name: CatalogSkillsPage :one
 WITH candidates AS (
-    SELECT id, ownership_type, owner_user_id, name, description, name_i18n, description_i18n, enabled
+    SELECT id, ownership_type, owner_user_id, name, description, name_i18n, description_i18n, enabled, updated_at
     FROM skills
     WHERE sqlc.arg(resource_type)::text = 'skill' AND deleted_at IS NULL
 ), matching AS (
-    SELECT c.id
+    SELECT c.id, c.updated_at
     FROM candidates c
     WHERE c.enabled
         AND (c.ownership_type <> 'system' OR sqlc.arg(system_access)::boolean)
@@ -253,45 +144,7 @@ WITH candidates AS (
                     AND t.id::text = ANY(sqlc.arg(tag_ids)::text[])
             )))
 )
-SELECT ARRAY(SELECT id::text FROM matching ORDER BY id
-    LIMIT sqlc.arg(page_size)::integer OFFSET sqlc.arg(page_offset)::integer)::text[] AS resource_ids,
-    (SELECT count(*) FROM matching)::bigint AS total_count;
-
-
--- name: CatalogExpertsPage :one
-WITH candidates AS (
-    SELECT id, ownership_type, owner_user_id, name, description, name_i18n, description_i18n, enabled
-    FROM experts
-    WHERE sqlc.arg(resource_type)::text = 'expert' AND deleted_at IS NULL
-), matching AS (
-    SELECT c.id
-    FROM candidates c
-    WHERE c.enabled
-        AND (c.ownership_type <> 'system' OR sqlc.arg(system_access)::boolean)
-        AND ((c.ownership_type = 'user' AND c.owner_user_id::text = sqlc.arg(user_id)::text)
-            OR c.id::text = ANY(sqlc.arg(granted_ids)::text[]))
-        AND (sqlc.arg(owner_filter)::text IN ('', 'all')
-            OR (sqlc.arg(owner_filter)::text = 'team' AND c.ownership_type = 'system')
-            OR (sqlc.arg(owner_filter)::text = 'mine' AND c.ownership_type = 'user' AND c.owner_user_id::text = sqlc.arg(user_id)::text)
-            OR (sqlc.arg(owner_filter)::text = 'shared' AND c.ownership_type = 'user' AND c.owner_user_id::text <> sqlc.arg(user_id)::text))
-        AND (sqlc.arg(search_query)::text = ''
-            OR strpos(lower(c.name || ' ' || COALESCE((
-                SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
-                FROM jsonb_each(c.name_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), sqlc.arg(search_query)::text) > 0
-            OR strpos(lower(c.description || ' ' || COALESCE((
-                SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
-                FROM jsonb_each(c.description_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), sqlc.arg(search_query)::text) > 0)
-        AND (COALESCE(cardinality(sqlc.arg(tag_ids)::text[]), 0) = 0
-            OR (sqlc.arg(resource_type)::text <> 'rule' AND EXISTS (
-                SELECT 1 FROM resource_tags rt JOIN tags t ON t.id = rt.tag_id
-                WHERE rt.resource_type = sqlc.arg(resource_type)::text
-                    AND rt.resource_id = c.id AND t.deleted_at IS NULL
-                    AND t.id::text = ANY(sqlc.arg(tag_ids)::text[])
-            )))
-)
-SELECT ARRAY(SELECT id::text FROM matching ORDER BY id
+SELECT ARRAY(SELECT id::text FROM matching ORDER BY CASE WHEN sqlc.arg(newest_first)::bool THEN updated_at END DESC NULLS LAST, id
     LIMIT sqlc.arg(page_size)::integer OFFSET sqlc.arg(page_offset)::integer)::text[] AS resource_ids,
     (SELECT count(*) FROM matching)::bigint AS total_count;
 

@@ -95,7 +95,7 @@ export class PortableAgentNetClient implements SocketClient {
     readonly rootPublicKey: string, readonly options: PortableClientOptions) {
     const url = new URL(base);
     if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:'
-      && !(url.protocol === 'http:' && (options.ownerPinnedHttp || ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))))) {
+      && !(url.protocol === 'http:' && (options.ownerPinnedHttp || ['localhost', '127.0.0.1', '[::1]', 'aibert.localhost'].includes(url.hostname))))) {
       throw new Error('SECURE_AGENT_NET_URL_REQUIRED');
     }
     this.base = stripTrailingSlashes(base);

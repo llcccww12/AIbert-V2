@@ -46,8 +46,6 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
-import type { EnvironmentBillingConfig } from "@/lib/environments"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import {
@@ -106,8 +104,6 @@ export function BillingSettingsPage() {
   const [settings, setSettings] = useState<BillingSettings | null>(null)
   const [quotas, setQuotas] = useState<Quotas | null>(null)
   const [pricing, setPricing] = useState<PricingSettings | null>(null)
-  const [environment, setEnvironment] =
-    useState<EnvironmentBillingConfig | null>(null)
   const [cycle, setCycle] = useState("weekly")
   const [cycleDialogOpen, setCycleDialogOpen] = useState(false)
   const [cycleValue, setCycleValue] = useState("weekly")
@@ -176,7 +172,6 @@ export function BillingSettingsPage() {
         .then((result) => {
           if (signal?.aborted) return
           setSettings(result)
-          setEnvironment(result.policy.environment)
           setSettingsLoadFailed(false)
           setPricing({
             input_credits_per_million_tokens:
@@ -282,7 +277,7 @@ export function BillingSettingsPage() {
     }
   }
   const save = async (
-    section: "environment" | "pricing" | "cycle" | "mode",
+    section: "pricing" | "cycle" | "mode",
     pricingOverride?: PricingSettings,
     cycleOverride?: string
   ): Promise<boolean> => {
@@ -290,13 +285,11 @@ export function BillingSettingsPage() {
     setBusy(section)
     try {
       const values =
-        section === "environment"
-          ? environment
-          : section === "pricing"
-            ? (pricingOverride ?? pricing)
-            : section === "cycle"
-              ? { quota_refresh_cycle: cycleOverride ?? cycle }
-              : { charging_mode: "local", enabled }
+        section === "pricing"
+          ? (pricingOverride ?? pricing)
+          : section === "cycle"
+            ? { quota_refresh_cycle: cycleOverride ?? cycle }
+            : { charging_mode: "local", enabled }
       const result = await api<BillingSettings>(
         `/api/admin/v1/billing/settings/${section}`,
         {
@@ -316,9 +309,7 @@ export function BillingSettingsPage() {
         title:
           section === "cycle"
             ? `重置设置已保存，将于 ${dateTime(result.next_refresh_at)} 重置，当前余额不变。`
-            : section === "environment"
-              ? "云电脑计费已保存，新单价在下次预付时生效，已付费小时不变。"
-              : "设置已保存，对新调用生效。",
+            : "设置已保存，对新调用生效。",
       })
     } catch (e) {
       showToast({ status: "error", title: (e as Error).message })
@@ -897,85 +888,6 @@ export function BillingSettingsPage() {
                     data-icon="inline-end"
                   />
                 </Button>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>云电脑扣费规则</CardTitle>
-                <CardDescription>
-                  设置云电脑每小时的积分消耗。
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {environment ? (
-                  <>
-                    <div className="flex items-center justify-between gap-4">
-                      <FieldLabel htmlFor="environment-billing-enabled">
-                        启用云电脑计费
-                      </FieldLabel>
-                      <Switch
-                        id="environment-billing-enabled"
-                        checked={environment.enabled}
-                        disabled={!!busy}
-                        onCheckedChange={(enabled) =>
-                          setEnvironment({ ...environment, enabled })
-                        }
-                      />
-                    </div>
-                    {(
-                      [
-                        [
-                          "cpu_credits_per_core_hour",
-                          "CPU 单价（积分 / 核 / 小时）",
-                        ],
-                        [
-                          "memory_credits_per_gib_hour",
-                          "内存单价（积分 / GiB / 小时）",
-                        ],
-                      ] as const
-                    ).map(([key, label]) => (
-                      <Field key={key}>
-                        <FieldLabel htmlFor={key}>{label}</FieldLabel>
-                        <Input
-                          id={key}
-                          inputMode="decimal"
-                          value={environment[key]}
-                          disabled={!!busy}
-                          onChange={(event) =>
-                            setEnvironment({
-                              ...environment,
-                              [key]: event.target.value,
-                            })
-                          }
-                        />
-                      </Field>
-                    ))}
-                    <p className="text-xs text-muted-foreground">
-                      支持 0 到 1000000
-                      积分，最多六位小数。关闭总计费开关时不扣费。
-                    </p>
-                    <Button
-                      disabled={
-                        !!busy ||
-                        !validCredits(environment.cpu_credits_per_core_hour) ||
-                        !validCredits(
-                          environment.memory_credits_per_gib_hour
-                        ) ||
-                        Number(environment.cpu_credits_per_core_hour) >
-                          1000000 ||
-                        Number(environment.memory_credits_per_gib_hour) >
-                          1000000 ||
-                        JSON.stringify(environment) ===
-                          JSON.stringify(settings?.policy.environment)
-                      }
-                      onClick={() => void save("environment")}
-                    >
-                      {busy === "environment" ? "保存中…" : "保存"}
-                    </Button>
-                  </>
-                ) : (
-                  loadState(settingsLoadFailed, retrySettings)
-                )}
               </CardContent>
             </Card>
           </div>

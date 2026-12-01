@@ -59,25 +59,7 @@ func newDSHGatewayRuntime(installation dshInstalledRuntime, journalRoot string, 
 		local.admitGoalInvocation = admission
 		return nil
 	}
-	resolvePlugins := func(ctx context.Context, expertID string) ([]string, error) {
-		auth, err := gateway.authorization(ctx)
-		if err != nil {
-			return nil, err
-		}
-		expert, err := gateway.client.desktopExpertManifest(ctx, auth, expertID)
-		if err != nil {
-			return nil, err
-		}
-		return dshDisabledPlugins(expert.DSHPlugins)
-	}
-	experts := &dshTeamExpertCache{load: func(ctx context.Context) ([]dshTeamExpert, error) {
-		auth, err := gateway.authorization(ctx)
-		if err != nil {
-			return nil, err
-		}
-		return gateway.client.dshTeamExperts(ctx, auth)
-	}}
-	return &dshRuntimeConfig{TeamExperts: experts.get, JournalRoot: journalRoot, SharedPluginHome: installation.Home, ResolveDisabledPlugins: resolvePlugins, ValidateLease: validate, BindLease: bind, Prepare: func(ctx context.Context, session acpSession) (*exec.Cmd, string, string, *dshLocalGateway, func(), error) {
+	return &dshRuntimeConfig{JournalRoot: journalRoot, SharedPluginHome: installation.Home, ValidateLease: validate, BindLease: bind, Prepare: func(ctx context.Context, session acpSession) (*exec.Cmd, string, string, *dshLocalGateway, func(), error) {
 		selected, err := validate(ctx, session)
 		if err != nil {
 			return nil, "", "", nil, nil, err
@@ -116,10 +98,8 @@ func newDSHGatewayRuntime(installation dshInstalledRuntime, journalRoot string, 
 			if installation.PlatformSkillsDir != "" {
 				local.platformSkillsDir = dshSessionSkillsDir(installation.PlatformSkillsDir, session.ID)
 			}
-			local.teamExperts = experts.get(ctx)
 		}
-		disabled, _ := ctx.Value(dshDisabledPluginsKey{}).([]string)
-		patch, err := local.Patch(base, selected, disabled...)
+		patch, err := local.Patch(base, selected)
 		if err != nil {
 			cleanup()
 			return nil, "", "", nil, nil, err

@@ -1,6 +1,6 @@
 # AIbertAI 管理平台
 
-本目录包含 Go 后端、Vite 管理后台与独立远程执行宿主。本机开发由 PostgreSQL、RustFS、Go HTTP 服务和 Vite 分别运行。员工端和浏览器管理台都通过 Vite 的统一入口访问后端。迁到内网服务器时，以目标机器的服务和地址完成部署配置与验收。
+本目录包含 Go 后端、Vite 管理后台和 Docker Compose 部署文件，随 AIbert 客户端源码一起维护。本机开发由 PostgreSQL、RustFS、Go HTTP 服务和 Vite 分别运行。员工端和浏览器管理台都通过 Vite 的统一入口访问后端。迁到内网服务器时，以目标机器的服务和地址完成部署配置与验收。
 
 ## 本机开发
 
@@ -56,14 +56,14 @@ pnpm exec vite --host 127.0.0.1 --strictPort --port 5173
 
 ## 内网服务器部署
 
-新服务器安装 Docker Engine、Docker Compose v2、Bash 和 OpenSSL 后，从本目录执行。把示例地址换成管理员和桌面端实际访问的完整地址，把邮箱换成自己的管理员邮箱。
+新服务器安装 Docker Engine、Docker Compose v2、Bash 和 OpenSSL 后，从本目录执行。本机联调用回环地址。企业成员跨设备使用时，请把示例地址改成实际访问的 HTTPS 地址，并配置下文的反向代理。共享邀请只接受 HTTPS 或本机回环地址。
 
 ```bash
-bash deploy/stack.sh init http://192.168.1.20:5173 admin@example.com
+bash deploy/stack.sh init http://127.0.0.1:5173 admin@example.com
 bash deploy/stack.sh up
 ```
 
-`init` 首次生成 `deploy/.env` 和独立密码。管理员初始密码在该文件的 `INITIAL_ADMIN_PASSWORD`，只在空库初始化时生效。已有部署保留该文件，拉取更新后直接执行 `up`。该命令构建管理后台和 Go 后端，启动 PostgreSQL、RustFS，完成数据库迁移，再启动支持设备 WebSocket 的统一入口。数据库、对象存储和设备签名密钥各自保存在 Docker 数据卷中。默认只对客户端开放 `5173`。升级迁移失败时，后端保持停止，先检查迁移错误再恢复服务。
+`init` 首次生成 `deploy/.env` 和独立密码。管理员初始密码在该文件的 `INITIAL_ADMIN_PASSWORD`，只在空库初始化时生效。已有部署保留该文件，拉取更新后直接执行 `up`。该命令构建管理后台和 Go 后端，启动 PostgreSQL、RustFS，完成数据库迁移，再启动支持设备 WebSocket 的统一入口和同机加密中转。数据库、对象存储、设备签名密钥和共享中转身份各自保存在 Docker 数据卷中。默认只对客户端开放 `5173`。升级迁移失败时，后端保持停止，先检查迁移错误再恢复服务。
 
 外面另有 HTTPS 反向代理时，将 `deploy/.env` 中的 `PUBLIC_URL` 填为外部 HTTPS 地址，按需设置 `LISTEN_HOST=127.0.0.1` 和 `LISTEN_PORT=5173`。外层代理须转发 API 及设备桥接、远程会话的 WebSocket Upgrade。桌面端登录地址、`PUBLIC_URL` 和 OAuth 元数据的 `issuer` 应完全一致。
 
@@ -71,15 +71,14 @@ bash deploy/stack.sh up
 
 - 统一入口的 `/readyz` 返回 HTTP 200，`/.well-known/oauth-authorization-server` 返回正确的 `issuer`。
 - 登录管理后台后配置并启用文本模型，授权给桌面账号或所在分组。用桌面端登录，检查「设置 → 模型」并发送一条测试消息。
-- `stack.sh up` 从当前源码构建 AMD64 和 ARM64 宿主安装器，随后台镜像提供，并在停止已有服务前校验两个架构的发布清单和 SHA-256。登录后台，在「云电脑 → 添加宿主机」生成命令。执行命令的目标 Linux 主机需要预先安装 Docker 并配置 gVisor，详见 [宿主安装说明](engine/INSTALL.md)。
-- 发布标签形如 `host-v26010101` 的 GitHub Release 时，工作流会附上两种架构的安装资源及压缩包校验和。使用固定发布版本时，将已校验的资源解压到 `deploy/data/releases/host-engine`，并将 `ENGINE_RELEASE_DIR=/data/releases/host-engine` 和 `ENGINE_VERSION=v26010101` 写入 `deploy/.env`。保留旧版本目录可继续分发旧安装命令需要的文件。默认镜像只提供当前构建版本，更新镜像后可重新生成安装命令。需要使用后台的宿主版本比较时，使用此类编号发布版本。
-- 云电脑工作负载使用独立的运行时发布件。按 [运行时说明](engine/RUNTIME.md) 准备该目录，在 `deploy/.env` 配置 `ENVIRONMENT_RUNTIME_DIR` 和 `ENVIRONMENT_RUNTIME_VERSION`。目录变量使用容器内的 `/data/releases/...` 路径。
-
+- `/api/agent-net/info` 通过统一入口返回同机共享中转信息。中转端口仅在后端的容器网络命名空间内监听。
+- 在「AI 资源」中打开「插件市场」「企业技能」或「MCP 连接器」。技能上传后为目标成员或分组授权，成员可从客户端企业技能目录下载安装到本机。停用后停止展示和下载，已保存到本机的文件由用户管理。连接器可以设置成员授权、凭证和可用工具，停用或撤权会阻止后续网关请求。
+- 将已审核的插件通过 [发布脚本](../../../scripts/aibert-dev/README.md#agent-运行时和插件市场)导入 `deploy/data/plugin-market`。管理台可上架、下架。部署方发布客户端安装包时使用 `deploy/data/releases/desktop`。
 迁移已有平台前，备份并恢复 PostgreSQL、RustFS、运行时状态目录和部署私密配置。迁移时尽量保留统一域名和端口，以延续原设备身份。更换登录地址时，桌面端会按新地址重新注册设备。首次初始化数据库只能得到一个空团队。若曾使用手工部署的 5173 静态代理，切换到此入口前先为新实例选择独立监听端口，避免和正在运行的服务冲突。保持已有服务运行时，也可优先将代理换成仓库内的 `admin/scripts/serve-admin.mjs`。
 
 ### 备份与发布目录清理
 
-数据库和对象存储都在 Docker 数据卷里，删容器就没了。`deploy/backup.sh` 用容器自带的 `pg_dump` 导出整库，再把对象存储的数据目录打成一个包，默认留在 `/root/AIbert-backups`，超过 14 天的自动轮换。脚本不写任何口令，恢复时用 `pg_restore` 和展开压缩包即可。
+数据库和对象存储都在 Docker 数据卷里，重建容器时继续使用原数据卷。`deploy/backup.sh` 用容器自带的 `pg_dump` 导出整库，再把对象存储的数据目录打成一个包，默认留在 `/root/AIbert-backups`，超过 14 天的自动轮换。脚本不写任何口令，恢复时用 `pg_restore` 和展开压缩包即可。
 
 ```bash
 bash deploy/backup.sh            # 生成一份备份，并清理过期的
@@ -130,7 +129,7 @@ python3 backend/tools/designcache/sync.py /srv/aibertai/design-cache --verify
 
 - **管理后台**支持成员、模型、知识库、资源和费用设置。在「其他设置 → 知识库设置」中选择已启用的 OpenAI 兼容 Embedding 模型作为默认模型。已有绑定的知识库可在详情页切换模型并重建索引。Reranker 通过兼容的 `/rerank` 接口调用，失败时沿用原排序。文档视觉解析使用支持图片输入的 Chat Completions 模型，解析 PDF 需要服务端 PATH 中的 Poppler `pdftoppm`。界面开发和验证见[管理后台说明](admin/README.md)。
 - **设计资源**通过后台导入资源包，或由部署方提供私有后端的本地目录缓存。设计案例、设计系统和媒体从已登录的 AIbertAI 服务读取。设计风格的目录与缩略图随员工端提供。[资源导入与缓存说明](design/design-resource-import.md)
-- **远程执行**使用后端中转和设备审批，身份保存在 `AIBERTAI_RUNTIME_STATE_DIR`。独立执行宿主另见 [Engine 说明](engine/README.md)，后端路由和授权见[远程执行中转](backend/README.md#远程执行中转)。
+- **远程执行**使用后端中转和设备审批，身份保存在 `AIBERTAI_RUNTIME_STATE_DIR`。后端路由和授权见[远程执行中转](backend/README.md#远程执行中转)。手工部署共享任务见[共享配置](../../../scripts/aibert-dev/README.md#企业技能mcp-与共享)。
 - **桌面端开发**常规改动用源码检查和针对性联调验证。安装包在需要跨设备验收或发版时构建。[桌面端构建与验收](../../AIbertAI/packaging/README.md)
 
 常规检查：
@@ -143,7 +142,7 @@ pnpm -C admin build
 
 ## 文档入口
 
-- 部署、地址、环境变量与升级由本页维护。宿主安装与运行时路径见 [宿主说明](engine/README.md)。
+- 部署、地址、环境变量与升级由本页维护。
 - 接口以 [OpenAPI](backend/api/README.md) 为准，排障、数据库和后端配置见 [后端说明](backend/README.md)。
 - 页面组件和浏览器验证见 [管理后台说明](admin/README.md)，桌面开发与构建见 [桌面端说明](../../AIbertAI/packaging/README.md)。
 

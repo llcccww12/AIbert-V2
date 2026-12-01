@@ -12,8 +12,6 @@ import (
 	"aibertai.local/backend/internal/audit"
 	"aibertai.local/backend/internal/billing"
 	"aibertai.local/backend/internal/endpoint"
-	"aibertai.local/backend/internal/envimage"
-	"aibertai.local/backend/internal/environment"
 	"aibertai.local/backend/internal/feedback"
 	"aibertai.local/backend/internal/imagegen"
 	"aibertai.local/backend/internal/kb"
@@ -30,22 +28,20 @@ import (
 
 type applicationHandler struct {
 	http.Handler
-	billing           *billing.Service
-	sessions          *session.Service
-	proxy             *proxy.Proxy
-	images            *imagegen.Service
-	videos            *videogen.Service
-	inputs            *imagegen.Inputs
-	endpoints         *endpoint.Service
-	runtimeKeys       *apikey.Service
-	relay             *relay.Service
-	feedback          *feedback.Service
-	connectors        *mcp.Service
-	knowledgeBases    *kb.Service
-	resourceImports   *resourceimport.Service
-	environmentImages *envimage.Service
-	environments      *environment.Service
-	audits            *audit.Service
+	billing         *billing.Service
+	sessions        *session.Service
+	proxy           *proxy.Proxy
+	images          *imagegen.Service
+	videos          *videogen.Service
+	inputs          *imagegen.Inputs
+	endpoints       *endpoint.Service
+	runtimeKeys     *apikey.Service
+	relay           *relay.Service
+	feedback        *feedback.Service
+	connectors      *mcp.Service
+	knowledgeBases  *kb.Service
+	resourceImports *resourceimport.Service
+	audits          *audit.Service
 }
 type modelBilling struct{ service *billing.Service }
 type modelUsageRecorder struct{ models *model.Postgres }

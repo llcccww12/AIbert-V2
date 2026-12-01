@@ -47,9 +47,5 @@ UPDATE device_client_connections SET
     ticket_hash=$2,scopes=$3,access_version=access_version + CASE WHEN scopes=$3 THEN 0 ELSE 1 END,expires_at=$4,ticket_version=ticket_version+1
 WHERE id=$1 RETURNING *;
 
--- name: RevokeTargetConnections :exec
-UPDATE device_client_connections SET revoked_at=now(),previous_ticket_hash=NULL,previous_expires_at=NULL
-WHERE user_id=$1 AND machine_id=$2 AND revoked_at IS NULL;
-
 -- name: PurgeExpiredConnections :exec
 DELETE FROM device_client_connections WHERE expires_at<now()-interval '1 day';

@@ -7,7 +7,7 @@ platform="$root/aibert-platform/AIbertCode/aibertai"
 state="${TMPDIR:-/tmp}/cindy-aibert-platform-dev"
 export PATH="$HOME/.local/share/cindy-dev/toolchain-22.22.3-11.28.9/node/bin:$PATH"
 
-mkdir -p "$state/bin" "$state/rustfs" "$state/runtime" "$state/desktop-releases"
+mkdir -p "$state/bin" "$state/rustfs" "$state/runtime" "$state/desktop-releases" "$state/plugin-market"
 chmod 700 "$state"
 : "${AIBERT_DEV_RUSTFS:=$(command -v rustfs || printf '%s' "$state/bin/rustfs")}"
 : "${AIBERT_DEV_MIGRATE:=$(command -v migrate || printf '%s' "$state/bin/migrate")}"
@@ -19,6 +19,10 @@ if [[ ! -f "$state/secrets" ]]; then
   } > "$state/secrets"
 fi
 source "$state/secrets"
+if [[ ! -s "$state/shared-relay-key" ]]; then
+  openssl rand -hex 32 > "$state/shared-relay-key"
+fi
+shared_relay_key="$(cat "$state/shared-relay-key")"
 
 if [[ ! -f "$state/postgres/PG_VERSION" ]]; then
   printf '%s\n' "$pg_password" | initdb -D "$state/postgres" -U cindy_aibert -A scram-sha-256 --pwfile=/dev/stdin >/dev/null
@@ -32,7 +36,7 @@ if ! psql -h 127.0.0.1 -p 55483 -U cindy_aibert -d postgres -tAc "select 1 from 
   createdb -h 127.0.0.1 -p 55483 -U cindy_aibert cindy_aibert
 fi
 
-origin=http://cindy-aibert.localhost:15183
+origin=http://aibert.localhost:15183
 database="postgres://cindy_aibert:$pg_password@127.0.0.1:55483/cindy_aibert?sslmode=disable"
 "$AIBERT_DEV_MIGRATE" -path "$platform/backend/migrations" -database "$database" up
 
@@ -60,17 +64,20 @@ start rustfs env RUSTFS_ACCESS_KEY=cindy-aibert-dev RUSTFS_SECRET_KEY="$s3_secre
 wait_http http://127.0.0.1:59083/health
 go -C "$platform/backend" build -buildvcs=false -o "$state/bin/server" ./cmd/server
 start backend env -i PATH="$PATH" AIBERTAI_DATABASE_URL="$database" AIBERTAI_HTTP_ADDR=127.0.0.1:18183 \
+  AIBERTAI_SHARED_RELAY_URL=http://127.0.0.1:18483 AIBERTAI_SHARED_RELAY_KEY="$shared_relay_key" \
   AIBERTAI_PUBLIC_URL="$origin" AIBERTAI_RUNTIME_STATE_DIR="$state/runtime" \
   AIBERTAI_DESKTOP_RELEASE_DIR="$state/desktop-releases" \
+  AIBERTAI_PLUGIN_MARKET_DIR="$state/plugin-market" \
   AIBERTAI_S3_ENDPOINT=http://127.0.0.1:59083 AIBERTAI_S3_FORCE_PATH_STYLE=true \
   AIBERTAI_S3_ACCESS_KEY=cindy-aibert-dev AIBERTAI_S3_SECRET_KEY="$s3_secret" \
-  AIBERTAI_INITIAL_ADMIN_EMAIL=admin@cindy-aibert.test AIBERTAI_INITIAL_ADMIN_PASSWORD="$admin_password" \
+  AIBERTAI_INITIAL_ADMIN_EMAIL=admin@aibert.test AIBERTAI_INITIAL_ADMIN_PASSWORD="$admin_password" \
   "$state/bin/server"
 wait_http http://127.0.0.1:18183/readyz
+start shared-relay env AIBERTAI_SHARED_RELAY_KEY="$shared_relay_key" node --import "$root/node_modules/tsx/dist/loader.mjs" "$root/scripts/aibert-dev/start-sharing-relay.mjs" "$state/shared-relay" http://127.0.0.1:18183 "$origin" 18483
+wait_http http://127.0.0.1:18483/api/agent-net/info
 
 cd "$platform/admin"
 start admin env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" AIBERTAI_DEV_BACKEND_URL=http://127.0.0.1:18183 \
-  VITE_ALBERT_DESKTOP_EMAIL_ONLY=1 \
   pnpm exec vite --host 127.0.0.1 --port 15183 --strictPort
 wait_http http://127.0.0.1:15183/.well-known/oauth-authorization-server
 printf 'AIbert dashboard: %s/console\nIsolated state: %s\n' "$origin" "$state"

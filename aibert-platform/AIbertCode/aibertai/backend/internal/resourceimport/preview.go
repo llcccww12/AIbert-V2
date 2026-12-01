@@ -105,7 +105,7 @@ func target(ctx context.Context, q resource.Queryer, b binding) (resource.Object
 
 func hasEnabledOverride(kind string, object resource.Object) bool {
 	overrides, _ := object["admin_overrides"].(map[string]any)
-	return slices.Contains([]string{"skill", "expert", "connector", "rule"}, kind) && overrides["enabled"] == true
+	return slices.Contains([]string{"skill", "connector"}, kind) && overrides["enabled"] == true
 }
 
 type desired struct {
@@ -116,19 +116,11 @@ type desired struct {
 }
 
 func desiredItems(r Resources, opts Options, existing map[string]binding, ctx context.Context, q resource.Queryer) ([]desired, error) {
-	out := make([]desired, 0, len(r.Skills)+len(r.Rules)+len(r.Connectors)+len(r.Experts))
+	out := make([]desired, 0, len(r.Skills)+len(r.Connectors))
 	for _, s := range r.Skills {
 		warning := slices.Clone(s.Normalizations)
 		out = append(out, desired{Kind: "skill", Slug: s.Entry.Slug, Name: s.Entry.Name, Source: s.SourceSHA, StoredSHA: "sha256:" + s.Package.SHA, Tags: s.Entry.Tags, Warnings: warning,
 			Fields: resource.Object{"name": s.Package.Name, "description": s.Package.Description, "file_tree_sha256": s.StoredFileSHA, "name_i18n": s.Entry.NameI18n, "description_i18n": s.Entry.DescriptionI18n}})
-	}
-	for _, r := range r.Rules {
-		source := r.Entry.SHA256
-		if source == "" {
-			source = resource.Hash(r.Content)
-		}
-		out = append(out, desired{Kind: "rule", Slug: r.Entry.Slug, Name: r.Entry.Name, Source: source, Tags: r.Entry.Tags,
-			Fields: resource.Object{"name": r.Entry.Name, "description": first(r.Entry.Description, description(r.Entry.DescriptionI18n)), "content": r.Content, "name_i18n": r.Entry.NameI18n, "description_i18n": r.Entry.DescriptionI18n}})
 	}
 	for _, c := range r.Connectors {
 		method, mode := "", "none"
@@ -156,16 +148,6 @@ func desiredItems(r Resources, opts Options, existing map[string]binding, ctx co
 				"oauth_mode": map[bool]string{true: "dynamic", false: ""}[method == "oauth"], "oauth_scopes": strings.Join(strings.Fields(c.OAuth.Scope), " "),
 				"avatar_sha256": c.AvatarSHA, "name_i18n": c.Entry.NameI18n, "description_i18n": c.Entry.DescriptionI18n}})
 	}
-	for _, e := range r.Experts {
-		skills, rules, connectors := slices.Clone(e.Skills), slices.Clone(e.Rules), slices.Clone(e.Connectors)
-		slices.Sort(skills)
-		slices.Sort(rules)
-		slices.Sort(connectors)
-		out = append(out, desired{Kind: "expert", Slug: e.Entry.Slug, Name: e.Entry.Name, Source: e.Entry.SHA256, Tags: e.Entry.Tags, Warnings: e.Warnings,
-			Fields: resource.Object{"name": e.Entry.Name, "prompt": e.Prompt, "avatar_sha256": e.AvatarSHA,
-				"skills": skills, "rules": rules, "connectors": connectors,
-				"name_i18n": e.Entry.NameI18n, "description_i18n": e.Entry.DescriptionI18n}})
-	}
 	for i := range out {
 		if out[i].Tags != nil {
 			out[i].Fields["tags"] = out[i].Tags
@@ -178,54 +160,6 @@ func desiredItems(r Resources, opts Options, existing map[string]binding, ctx co
 	}
 	slices.SortFunc(out, func(a, b desired) int { return strings.Compare(a.Slug, b.Slug) })
 	return out, nil
-}
-
-func checkReferences(ctx context.Context, q resource.Queryer, b binding, present map[string]bool, r Resources, bindings map[string]binding) ([]string, error) {
-	if b.Type != "rule" && b.Type != "skill" && b.Type != "connector" {
-		return nil, nil
-	}
-	ids, err := sqlc.New(q).ListImportReferences(ctx, sqlc.ListImportReferencesParams{Column1: b.Type, Column2: b.ID})
-	if err != nil {
-		return nil, err
-	}
-	var warnings []string
-	for _, reference := range ids {
-		id := reference.ID
-		needed := false
-		for slug, expert := range r.Experts {
-			bound, ok := bindings[slug]
-			if !ok || bound.Type != "expert" || bound.ID != id {
-				continue
-			}
-			if !present[slug] {
-				break
-			}
-			switch b.Type {
-			case "skill":
-				needed = slices.Contains(expert.Skills, b.Slug)
-			case "rule":
-				needed = slices.Contains(expert.Rules, b.Slug)
-			case "connector":
-				needed = slices.Contains(expert.Connectors, b.Slug)
-			}
-			break
-		}
-		if needed {
-			return nil, fmt.Errorf("资源 %s（%s）仍被本次保留的 Expert「%s」（%s）引用，请在完整资源包中保留此资源或解除引用", b.Slug, b.Type, reference.Name, id)
-		}
-		external := true
-		for _, old := range bindings {
-			if old.ID == id && old.Type == "expert" {
-				external = false
-				break
-			}
-		}
-		if external {
-			warnings = append(warnings, fmt.Sprintf("资源 %s（%s）仍被其他发布者或自建 Expert「%s」（%s）引用，已自动保留现有资源", b.Slug, b.Type, reference.Name, id))
-		}
-	}
-	slices.Sort(warnings)
-	return warnings, nil
 }
 
 func (s *Service) Evaluate(ctx context.Context, q resource.Queryer, p Package, r Resources, opts Options, packageSHA string) (Preview, error) {
@@ -305,18 +239,9 @@ func (s *Service) Evaluate(ctx context.Context, q resource.Queryer, p Package, r
 		if v, ok := obj["enabled"].(bool); !ok || (!v && !hasEnabledOverride(b.Type, obj)) {
 			return result, fmt.Errorf("将退役资源 %s 启停状态异常", slug)
 		}
-		warnings, err := checkReferences(ctx, q, b, present, r, current)
-		if err != nil {
-			return result, err
-		}
-		action := "retire"
-		if len(warnings) > 0 {
-			action = "retain"
-		} else {
-			result.RequiresConfirm = true
-		}
-		result.Changes = append(result.Changes, Change{Type: b.Type, Slug: slug, Name: obj.String("name"), Action: action,
-			ResourceID: b.ID, Revision: obj.Int("revision"), SourceSHA: b.SourceSHA, AppliedSHA: b.AppliedSHA, Warnings: warnings})
+		result.RequiresConfirm = true
+		result.Changes = append(result.Changes, Change{Type: b.Type, Slug: slug, Name: obj.String("name"), Action: "retire",
+			ResourceID: b.ID, Revision: obj.Int("revision"), SourceSHA: b.SourceSHA, AppliedSHA: b.AppliedSHA})
 	}
 	slices.SortFunc(result.Changes, func(a, b Change) int { return strings.Compare(a.Slug, b.Slug) })
 	result.PlanDigest = resource.Hash(resource.Object{"publisher": result.Publisher, "release_id": result.ReleaseID,

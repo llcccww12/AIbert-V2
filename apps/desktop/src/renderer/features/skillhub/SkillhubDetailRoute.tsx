@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +25,8 @@ export function SkillhubDetailRoute() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [search] = useSearchParams();
-  const { user } = useAuth();
+  const { user, albertProfile } = useAuth();
+  const accountReady = ALBERT_DESKTOP_BRAND ? !!albertProfile : !!user;
   const identity = useSkillhubIdentityPolicy(user);
   const owner = getDataOwnerGeneration();
   const { skills, bootstrapped, loading, learnSkillEnabled } = useSkillhub();
@@ -32,7 +34,7 @@ export function SkillhubDetailRoute() {
   const remoteName = search.get('remote')
     ?? (explicitLocal?.kind === 'skill' && !explicitLocal.builtIn ? explicitLocal.registrySkillName ?? explicitLocal.name : null);
   const catalogScope = search.has('remote') ? skillDetailCatalog(search) : explicitLocal?.registryEntry?.catalogScope;
-  const targetKey = JSON.stringify([owner, remoteName, catalogScope]);
+  const targetKey = JSON.stringify([owner, remoteName, catalogScope, ALBERT_DESKTOP_BRAND ? albertProfile?.id : undefined]);
   const [remote, setRemote] = useState<{ key: string; info: SkillhubInfoResult | null; failed: boolean } | null>(null);
   const [revision, setRevision] = useState(0);
   const reload = useCallback(() => setRevision((value) => value + 1), []);
@@ -44,7 +46,7 @@ export function SkillhubDetailRoute() {
   const commandPath = search.get('path');
   useEffect(() => { if (commandPath) void refresh(); }, [commandPath]);
   useEffect(() => {
-    if (!remoteName) return;
+    if (!remoteName || (ALBERT_DESKTOP_BRAND && !accountReady)) return;
     let cancelled = false;
     setRemote(null);
     void window.electronAPI.skillhub.info(remoteName, catalogScope).then((result) => {
@@ -54,7 +56,7 @@ export function SkillhubDetailRoute() {
       if (!cancelled && isDataOwnerGenerationCurrent(owner)) setRemote({ key: targetKey, info: null, failed: true });
     });
     return () => { cancelled = true; };
-  }, [remoteName, catalogScope, targetKey, owner, revision, showingMarket]);
+  }, [remoteName, catalogScope, targetKey, owner, revision, showingMarket, accountReady]);
 
   // A same-name market record is not an association for an unregistered local author folder.
   const info = remote?.key === targetKey && remote.info
@@ -112,17 +114,20 @@ export function SkillhubDetailRoute() {
         onUninstalled={() => info ? selectSource('market', null) : navigate(returnTo)} />
     ) : showingMarket && market ? (
       <SkillhubMarketDetailView key={`${owner.generation}:${remoteName}:${catalogScope}`} skill={market} onClose={() => navigate(returnTo)}
-        navigation={navigation()} primaryAction={user ? info?.canManage && identity.canWrite ? 'manage' : 'clone' : 'none'}
+        navigation={navigation()} primaryAction={accountReady ? info?.canManage && identity.canWrite ? 'manage' : 'clone' : 'none'}
         onClone={() => setPickerOpen(true)} onManageAction={management.handleManageAction} learnSkillEnabled={learnSkillEnabled}
-        onUpdate={user ? marketUpdate.update : undefined} updating={marketUpdate.updatingNames.has(market.name)}
+        onUpdate={accountReady ? marketUpdate.update : undefined} updating={marketUpdate.updatingNames.has(market.name)}
         localActions={selected ? <LocalSkillControls key={selected.id} skill={selected} disabled={marketUpdate.updatingNames.has(market.name)} /> : null} />
     ) : (
       <SkillDetailPage>
         <SkillDetailHeader title={remoteName ?? t('skillhub.home.title')} backLabel={t('skillhub.detail.backToSkillhub')} onBack={() => navigate(returnTo)} />
         {navigation()}
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-[var(--text-secondary)]">
-          {!bootstrapped || loading || (showingMarket && remoteName && remote?.key !== targetKey)
-            ? t('skillhub.detail.loadingContent') : t(remote?.failed ? 'skillhub.unifiedDetail.marketUnavailable' : 'skillhub.detail.notFound')}
+          {showingMarket && ALBERT_DESKTOP_BRAND && !accountReady
+            ? t('skillhub.home.enterpriseSignIn')
+            : !bootstrapped || loading || (showingMarket && remoteName && remote?.key !== targetKey)
+              ? t('skillhub.detail.loadingContent')
+              : t(remote?.failed ? 'skillhub.unifiedDetail.marketUnavailable' : 'skillhub.detail.notFound')}
           {remote?.key === targetKey && remote.failed && <Button onClick={reload}>{t('skillhub.unifiedDetail.retry')}</Button>}
         </div>
       </SkillDetailPage>

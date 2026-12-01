@@ -23,7 +23,7 @@ node scripts/examples/local-agent-client.mjs --discovery "<profile>/local-agent/
 
 开发构建在 **设置 → 远程连接 → 本机应用连接 → 开发连接** 提供“复制连接码”。正式构建隐藏这一行。Main 只从本进程当前持有租约、owner 仍有效的 ready server 内存生成码，不读取其他实例的发现文件；启动中、未登录/未进入本地模式、`HOST_IN_USE`、启动失败或已停止均不能复制。复制时重新查询当前状态。
 
-规范文本为 `cindy-local:v1:<port>:<instance>`：ASCII、总长60–64字符，`port` 为无前导零的十进制整数1..65535，`instance` 为已有API nonce（32字节随机值的43位无padding base64url）。原始输入最多256字符，只允许trim首尾空白，之后严格匹配上述格式；不接受内部空白、URL、host、path、query或额外字段。`v1` 对应RPC protocol=1；其他版本返回 `CONNECTION_CODE_UNSUPPORTED`，非法输入返回 `CONNECTION_CODE_INVALID`。
+规范文本为 `<品牌>-local:v1:<port>:<instance>`。Cindy 客户端生成 `cindy-local`，AIbert 生成 `aibert-local`，接码工具兼容两种前缀。文本为 ASCII，`port` 为无前导零的十进制整数 1..65535，`instance` 为已有 API nonce（32 字节随机值的 43 位无 padding base64url）。原始输入最多 256 字符，只允许 trim 首尾空白，之后严格匹配上述格式。内部空白、URL、host、path、query 和额外字段均视为非法输入。`v1` 对应 RPC protocol=1。其他版本返回 `CONNECTION_CODE_UNSUPPORTED`，非法输入返回 `CONNECTION_CODE_INVALID`。
 
 连接码是本机端点定位信息，不是grant/token，不包含账号、凭据、profile、源码目录、PID或稳定实例账本。没有短码服务、持久映射、公共实例目录、进程/端口扫描、TTL心跳或实例间通信。原API自己的 per-profile discovery、host.lock、owner-scoped grants和恢复记录继续保留；不是“整个API零文件”。
 

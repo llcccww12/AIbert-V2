@@ -57,7 +57,7 @@ export class AgentNetSharingClient {
   constructor(readonly options: SharingClientOptions) {
     const url = new URL(options.base);
     if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:' && !(url.protocol === 'http:'
-      && (options.ownerPinnedHttp || ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))))) throw new Error('SECURE_AGENT_NET_URL_REQUIRED');
+      && (options.ownerPinnedHttp || ['localhost', '127.0.0.1', '[::1]', 'aibert.localhost'].includes(url.hostname))))) throw new Error('SECURE_AGENT_NET_URL_REQUIRED');
     this.base = stripTrailingSlashes(options.base);
   }
   private current(check?: () => boolean) {

@@ -154,7 +154,7 @@ function SettingsViewContent() {
   const [isTabPending, startTransition] = useTransition();
   const { t } = useTranslation();
   const [searchActivation, setSearchActivation] = useState(0);
-  const { mode, dataOwnerId, user } = useAuth();
+  const { mode, dataOwnerId, user, albertProfile } = useAuth();
   const canAccessCloudInstances = useCloudInstanceAccess() === 'allowed';
   const managedCloudInstance = window.electronAPI?.hostSettings?.hostOwned === true;
   const menuWidth = outletContext?.sidebarWidth ?? DEFAULT_SETTINGS_MENU_WIDTH;
@@ -765,7 +765,7 @@ function SettingsViewContent() {
                     <BuiltinToolsSection workingDir={workingDir ?? undefined} />
                   </section>
                   <section aria-label={t(builtinToolsSettings.builtinTools.sectionKey)}>
-                    <McpServersSection />
+                    <McpServersSection account={albertProfile?.id} />
                   </section>
                 </SettingsSection>
               </div>

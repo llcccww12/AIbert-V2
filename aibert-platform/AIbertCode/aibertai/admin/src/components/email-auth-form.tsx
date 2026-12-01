@@ -28,14 +28,12 @@ export function EmailAuthForm({
   admin = false,
   disabled = false,
   hasProviders = false,
-  emailCodeOnly = false,
   onAuthenticated,
   onLoginMethodsChange,
 }: {
   admin?: boolean
   disabled?: boolean
   hasProviders?: boolean
-  emailCodeOnly?: boolean
   onAuthenticated: (user: AuthUser) => Promise<void> | void
   onLoginMethodsChange?: (available: boolean) => void
 }) {
@@ -57,10 +55,9 @@ export function EmailAuthForm({
     const controller = new AbortController()
     api<Methods>("/api/auth/v1/methods", { signal: controller.signal })
       .then((value) => {
-        const passwordEnabled = !emailCodeOnly && value.password_enabled
-        setMethods({ ...value, password_enabled: passwordEnabled })
-        setMode(passwordEnabled ? "password" : "login")
-        onLoginMethodsChange?.(passwordEnabled || value.email_code_enabled)
+        setMethods(value)
+        setMode(value.password_enabled ? "password" : "login")
+        onLoginMethodsChange?.(value.password_enabled || value.email_code_enabled)
       })
       .catch((reason: Error) => {
         if (reason.name !== "AbortError") {
@@ -79,7 +76,7 @@ export function EmailAuthForm({
         }
       })
     return () => controller.abort()
-  }, [emailCodeOnly, methodsRevision, onLoginMethodsChange, showToast, t])
+  }, [methodsRevision, onLoginMethodsChange, showToast, t])
 
   useEffect(() => {
     if (remaining <= 0) return

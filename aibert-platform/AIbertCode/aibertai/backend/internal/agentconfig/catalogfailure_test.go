@@ -51,14 +51,12 @@ func TestCatalogFailureIsolation(t *testing.T) {
 	}))
 	t.Cleanup(remote.Close)
 
-	connector, good, bad, expert := resource.ID(), resource.ID(), resource.ID(), resource.ID()
+	connector, good, bad := resource.ID(), resource.ID(), resource.ID()
 	catalogExec(t, r, "INSERT INTO connectors(id,owner_user_id,ownership_type,name,url,authorization_mode,authorization_method) VALUES($1,$2,'user','多凭证连接',$3,'independent','http_header')", connector, user, remote.URL)
 	for _, credential := range []struct{ id, account string }{{good, "good"}, {bad, "bad"}} {
 		headers, _ := json.Marshal(map[string]string{"X-Account": credential.account})
 		catalogExec(t, r, "INSERT INTO connector_credentials(id,connector_id,user_id,http_headers,config_revision) VALUES($1,$2,$3,$4::jsonb,1)", credential.id, connector, user, string(headers))
 	}
-	catalogExec(t, r, "INSERT INTO experts(id,owner_user_id,ownership_type,name,description,prompt,created_by_user_id) VALUES($1,$2,'user','故障隔离专家','测试连接故障隔离','保持正常业务',$2)", expert, user)
-	catalogExec(t, r, "INSERT INTO expert_connectors(expert_id,connector_id,required) VALUES($1,$2,true)", expert, connector)
 	handler := catalogHandler(t, r, user)
 
 	list := catalogRead(t, handler, user, "/connectors", "")
@@ -85,15 +83,8 @@ func TestCatalogFailureIsolation(t *testing.T) {
 	if calls.Load() != 0 || logs.Len() != 0 {
 		t.Fatalf("连接列表不应访问远端或产生发现失败日志: calls=%d logs=%s", calls.Load(), logs.String())
 	}
-	catalogRead(t, handler, user, "/experts", "")
-	manifest := catalogRead(t, handler, user, "/experts/"+expert+"/manifest", "")
-	var view resource.Object
-	if err := json.Unmarshal(manifest.Body.Bytes(), &view); err != nil || !view.Bool("available") {
-		t.Fatalf("故障不应阻断专家清单: %v, %v", view, err)
-	}
-
 	for _, credential := range []string{good, bad} {
-		input := resource.Object{"expert_id": expert, "connector_bindings": map[string]any{connector: credential}}
+		input := resource.Object{"connector_ids": []string{connector}, "connector_bindings": map[string]any{connector: credential}}
 		body, _ := json.Marshal(input)
 		req := httptest.NewRequest("POST", "/resources/resolve", bytes.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+user)

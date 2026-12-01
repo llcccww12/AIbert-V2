@@ -2,10 +2,10 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { applyResourceBatch } from "../src/lib/resource-batch.ts"
 
-const paths = { skill: "skills", expert: "experts", connector: "connectors", rule: "rules" }
+const paths = { skill: "skills", connector: "connectors" }
 const row = (id, extra = {}) => ({
   id, name: `Canonical ${id}`, description: `Description ${id}`, revision: 7,
-  ownership_type: "system", origin: "admin", content: "Original rule content", prompt: "Original expert prompt",
+  ownership_type: "system", origin: "admin",
   grants: [{ group_id: "required", usage_requirement: "required" }], ...extra,
 })
 
@@ -18,15 +18,15 @@ for (const [kind, endpoint] of Object.entries(paths)) {
       assert.deepEqual(calls.map(({ path, method, headers, body }) => [path, method, headers, JSON.parse(body)]), ["local", "package"].map((id) => [`/api/admin/v1/${endpoint}/${id}/enabled`, "PATCH", { "If-Match": '"7"' }, { enabled: action === "enable" }]))
     }
   })
-  test(`${kind}: tags preserve canonical required content and omit unrelated configuration`, async () => {
+  test(`${kind}: tags preserve name and description and omit unrelated configuration`, async () => {
     const calls = []
     const result = await applyResourceBatch(kind, [row("local"), row("package", { origin: "package" })], { action: "tags", tagIds: ["a", "a", "b"] }, async (path, init) => calls.push({ path, ...init }))
     assert.deepEqual(result, { succeeded: ["local"], skipped: ["package"], failed: [] })
     assert.equal(calls[0].path, `/api/admin/v1/${endpoint}/local`)
-    assert.deepEqual(JSON.parse(calls[0].body), { name: "Canonical local", description: "Description local", ...(kind === "expert" ? { prompt: "Original expert prompt" } : {}), ...(kind === "rule" ? { content: "Original rule content" } : {}), tag_ids: ["a", "b"] })
+    assert.deepEqual(JSON.parse(calls[0].body), { name: "Canonical local", description: "Description local", tag_ids: ["a", "b"] })
     await applyResourceBatch(kind, [row("local")], { action: "tags", tagIds: [] }, async (_, init) => assert.deepEqual(JSON.parse(init.body).tag_ids, []))
   })
-  test(`${kind}: authorization replaces scope using the grants API and preserves required rules`, async () => {
+  test(`${kind}: authorization replaces scope using the grants API and preserves existing usage requirements`, async () => {
     const calls = []
     await applyResourceBatch(kind, [row("package", { origin: "package" })], { action: "authorization", authorization: { groupIds: ["required", "new"], memberIds: ["member"] } }, async (path, init) => calls.push({ path, ...init }))
     assert.equal(calls[0].path, `/api/admin/v1/resources/${kind}/package/grants`)

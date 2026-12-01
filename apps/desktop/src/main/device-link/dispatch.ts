@@ -5157,6 +5157,16 @@ async function runInvoke(
   try {
     if (!sharedTask || !payload) throw new Error('SharedTask unavailable');
     assertSharedTaskInvoke(sharedTask, payload);
+    if (sharedTask.checkCurrentMemberAccess) {
+      const allowed = await sharedTask.checkCurrentMemberAccess().catch(() => null);
+      if (allowed === null) {
+        return { ok: false, error: { code: 'NOT_CONNECTED', message: 'Shared task authority temporarily unavailable' } };
+      }
+      if (!allowed) {
+        return { ok: false, error: { code: 'ACCESS_REVOKED', message: 'Shared task access revoked' } };
+      }
+      if (!sharedTask.isCurrent()) return sharedTaskAccessFailure(src, sharedTask);
+    }
     const result = await runDeviceLinkInvokeContext(
       { controllerDeviceId: src, channel: payload.channel, sharedTask, sharedTaskSetting: { admitted: false } },
       () => runAuthorizedInvoke(src, payload, timing),

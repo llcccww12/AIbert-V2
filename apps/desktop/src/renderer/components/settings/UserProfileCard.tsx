@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, Copy, LogOut, Pencil, UserPlus, UserRound } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOptionalConfirmDialog } from '@/components/ui/confirm-dialog-provider';
+import { useProductSignIn } from '@/hooks/useProductSignIn';
 import { useLogout } from '@/hooks/useLogout';
 import { ContactChangeAction } from './ContactChangeAction';
 import { ProfileEditDialog } from './ProfileEditDialog';
@@ -34,7 +35,9 @@ function abbreviateUserId(id: string): string {
 }
 
 export function UserProfileCard() {
-  const { user, mode, exitLocalMode } = useAuth();
+  const { user, mode, albertProfile, updateAlbertAvatar } = useAuth();
+  const account = albertProfile ?? user;
+  const handleLocalSignIn = useProductSignIn();
   const confirmDialog = useOptionalConfirmDialog();
   const { handleLogout } = useLogout();
   const navigate = useNavigate();
@@ -49,7 +52,7 @@ export function UserProfileCard() {
 
   // 换头像(服务端资料更新)后给新地址重试的机会,
   // 不让一次历史加载失败永远钉死在首字母兜底上。
-  const avatarUrl = user?.avatar ?? null;
+  const avatarUrl = account?.avatar ?? null;
   useEffect(() => {
     setAvatarError(false);
   }, [avatarUrl]);
@@ -59,17 +62,15 @@ export function UserProfileCard() {
     setOrgLogoError(false);
   }, [orgLogoUrl]);
 
-  const handleLocalSignIn = async () => {
-    try {
-      await exitLocalMode();
-    } catch {
-      // Continue to the login recovery surface; main remains fail closed while
-      // the durable owner transition is incomplete.
-    }
-    navigate('/login');
-  };
+  const avatarEditor = useMemo(() => albertProfile && updateAlbertAvatar ? {
+    title: t('settings.userProfile.edit.changeAvatar'),
+    getState: async () => ({ name: albertProfile.name, avatarUrl: albertProfile.avatar }),
+    save: updateAlbertAvatar,
+  } : undefined, [albertProfile, updateAlbertAvatar, t]);
 
-  if (!user && mode === 'local') {
+  const editLabel = avatarEditor?.title ?? t('settings.userProfile.edit.open');
+
+  if (!account && mode === 'local') {
     return (
       <div
         className={cn(
@@ -106,23 +107,23 @@ export function UserProfileCard() {
     );
   }
 
-  if (!user) return null;
+  if (!account) return null;
 
-  const displayName = user.name || t('settings.userProfile.fallbackName');
+  const displayName = account.name || t('settings.userProfile.fallbackName');
   const initial = displayName.charAt(0).toUpperCase();
   const avatarAlt = t('settings.userProfile.avatarAlt', { name: displayName });
   const organizationName =
-    user.membershipKind === 'org'
+    user?.membershipKind === 'org'
       ? user.orgName?.trim() ||
         user.orgSlug?.trim() ||
         t('settings.userProfile.organization.fallbackName')
       : null;
   const organizationRole =
-    user.membershipKind === 'org' ? t(getOrganizationRoleI18nKey(user.membershipRole)) : null;
+    user?.membershipKind === 'org' ? t(getOrganizationRoleI18nKey(user.membershipRole)) : null;
 
   const handleCopyUserId = async () => {
     try {
-      await navigator.clipboard.writeText(user.id);
+      await navigator.clipboard.writeText(account.id);
       toast.success(t('settings.userProfile.copyUserId.success'));
     } catch {
       toast.error(t('settings.userProfile.copyUserId.failed'));
@@ -164,16 +165,16 @@ export function UserProfileCard() {
       <button
         type="button"
         onClick={() => setEditOpen(true)}
-        aria-label={t('settings.userProfile.edit.open')}
-        title={t('settings.userProfile.edit.open')}
+        aria-label={editLabel}
+        title={editLabel}
         className={cn(
           'group relative h-[52px] w-[52px] shrink-0 cursor-pointer rounded-full',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring-soft)]',
         )}
       >
-        {user.avatar && !avatarError ? (
+        {avatarUrl && !avatarError ? (
           <img
-            src={user.avatar}
+            src={avatarUrl}
             alt={avatarAlt}
             className={cn(
               'h-[52px] w-[52px] rounded-full object-cover',
@@ -206,8 +207,8 @@ export function UserProfileCard() {
           <button
             type="button"
             onClick={() => setEditOpen(true)}
-            aria-label={t('settings.userProfile.edit.open')}
-            title={t('settings.userProfile.edit.open')}
+            aria-label={editLabel}
+            title={editLabel}
             className={cn(
               'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
               'text-[var(--text-tertiary)] transition-colors',
@@ -219,9 +220,9 @@ export function UserProfileCard() {
           </button>
         </div>
         <div className="mt-0.5 flex min-w-0 items-center gap-2">
-          {user.email ? (
-            <p className="min-w-0 truncate text-12 text-[var(--text-secondary)]" title={user.email}>
-              {user.email}
+          {account.email ? (
+            <p className="min-w-0 truncate text-12 text-[var(--text-secondary)]" title={account.email}>
+              {account.email}
             </p>
           ) : null}
           {/* User ID 仅作辅助核对:只显示末 4 位,点击仍复制完整值。 */}
@@ -239,12 +240,12 @@ export function UserProfileCard() {
             )}
           >
             <span id={userIdDescriptionId}>
-              {t('settings.userProfile.copyUserId.display', { id: abbreviateUserId(user.id) })}
+              {t('settings.userProfile.copyUserId.display', { id: abbreviateUserId(account.id) })}
             </span>
             <Copy aria-hidden="true" size={10} className="shrink-0" />
           </button>
           {/* 换绑登录手机号 / 邮箱:ID 行后的小号文字入口,不可换绑时自身不渲染。 */}
-          <ContactChangeAction />
+          {user && <ContactChangeAction />}
         </div>
         {organizationName && organizationRole && (
           <div className="mt-1 flex min-w-0 items-center gap-1.5 text-sm leading-5 text-[var(--text-secondary)]">
@@ -301,7 +302,7 @@ export function UserProfileCard() {
         </div>
       )}
 
-      <ProfileEditDialog open={editOpen} onOpenChange={setEditOpen} />
+      <ProfileEditDialog open={editOpen} onOpenChange={setEditOpen} avatarEditor={avatarEditor} />
     </div>
   );
 }

@@ -157,7 +157,7 @@ func (s *Service) RevokeGrant(ctx context.Context, id, reason string) error {
 
 func (s *Service) VerifyGrant(ctx context.Context, p Principal) (bool, error) {
 	if p.Purpose == "runtime" {
-		if allowed, err := s.runtimeAllowed(ctx, nil, p.UserID, p.MachineID); err != nil || !allowed {
+		if allowed, err := s.runtimeAllowed(ctx, nil, p.MachineID); err != nil || !allowed {
 			if err == nil {
 				err = ErrRuntimeUnavailable
 			}

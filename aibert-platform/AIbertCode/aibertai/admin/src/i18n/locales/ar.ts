@@ -185,6 +185,7 @@ export const ar = {
     statistics: "الإحصاءات",
     usageRecords: "سجل الاستخدام",
     aiResources: "إدارة الموارد",
+    advancedResources: "الموارد المتقدمة",
     billingManagement: "إدارة الفوترة",
     systemSettings: "إعدادات النظام",
   },
@@ -696,17 +697,6 @@ export const ar = {
       deleteDialogDescription:
         "هل تريد حذف «{{skill}}»؟ لا يمكن التراجع عن هذا الإجراء.",
     },
-    experts: {
-      ...enUS.pages.experts,
-      avatar: "الصورة الرمزية",
-      uploadAvatar: "رفع صورة رمزية",
-      replaceAvatar: "تغيير الصورة الرمزية",
-      avatarTooLarge: "يجب ألا يتجاوز حجم الصورة 1 MiB",
-      avatarInvalid: "اختر صورة صالحة بتنسيق PNG أو JPG/JPEG أو WebP",
-      personalExpert: "خبير شخصي",
-      title: "الخبراء",
-      description: "أدِر خبراء المجالات وإعدادات قدراتهم.",
-    },
     tools: {
       ...enUS.pages.tools,
       saveToolSettings: "حفظ",
@@ -715,39 +705,6 @@ export const ar = {
       title: "الموصلات",
       description:
         "قم بإعداد خوادم MCP التي يمكن للعملاء الاتصال بها واستخدامها.",
-    },
-    rules: {
-      forcedEnabled: "إلزامية",
-      notForcedEnabled: "اختيارية",
-      title: "القواعد",
-      description: "أدِر تعليمات المؤسسة وسياسات السلوك وقيود السلامة.",
-      add: "إضافة قاعدة",
-      dialogTitle: "إضافة قاعدة",
-      editDialogTitle: "تعديل القاعدة",
-      name: "الاسم",
-      namePlaceholder: "أدخل اسم القاعدة",
-      ruleDescription: "الوصف",
-      ruleDescriptionPlaceholder: "صف بإيجاز الغرض من القاعدة",
-      content: "محتوى القاعدة",
-      contentPlaceholder: "أدخل القواعد التي يجب على الوكيل اتباعها",
-      type: "النوع",
-      systemRule: "قاعدة النظام",
-      userRule: "قاعدة المستخدم",
-      creator: "المنشئ",
-      forcedScope: "قاعدة إلزامية",
-      forcedScopePlaceholder: "اختيارية (مفعّلة افتراضيًا)",
-      forcedScopeDescription:
-        "لا يمكن تعطيل القواعد الإلزامية. تبدأ القواعد الاختيارية مفعّلة، ثم يدير الوكيل حالتها.",
-      usageScope: "نطاق الاستخدام",
-      creatorOnly: "المنشئ فقط",
-      cancel: "إلغاء",
-      create: "إضافة القاعدة",
-      save: "حفظ التغييرات",
-      edit: "تعديل",
-      delete: "حذف",
-      deleteDialogTitle: "حذف القاعدة؟",
-      deleteDialogDescription:
-        "هل تريد حذف قاعدة «{{rule}}»؟ لا يمكن التراجع عن هذا الإجراء.",
     },
     membersAndGroups: {
       creationResult: {
@@ -1110,6 +1067,17 @@ export const ar = {
       },
     },
     otherSettings: {
+      sessionReporting: {
+        title: "إعدادات تسجيل الجلسات",
+        mode: "البيانات المراد جمعها",
+        off: "إيقاف تسجيل الجلسات",
+        stats: "الإحصاءات فقط",
+        full: "الإحصاءات ونص رسائل المستخدم",
+        save: "حفظ",
+        saved: "تم حفظ إعدادات تسجيل الجلسات",
+        description: "عند تفعيل تسجيل النص، تظهر رسائل المستخدم الجديدة في سجل الرسائل. لا يمكن استرداد النص الذي لم يُحفظ.",
+        missingText: "لم يُجمع نص بعض الرسائل. يمكنك تغيير البيانات التي ستُجمع للرسائل المستقبلية.",
+      },
       about: "حول",
       mcpNetwork: {
         title: "الوصول إلى شبكة MCP",

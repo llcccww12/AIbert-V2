@@ -76,7 +76,7 @@ test("model UI has translations in all supported locales", () => {
 })
 
 test("resource editors retain and save tags", async () => {
-  for (const page of ["models", "experts", "tools"]) {
+  for (const page of ["models", "tools"]) {
     const source = await readFile(
       new URL(`../src/pages/${page}-page.tsx`, import.meta.url),
       "utf8"
@@ -100,7 +100,6 @@ test("resource cards show configured tag names", async () => {
   assert.match(summary, /pages\.skills\.noTags/)
 
   for (const [page, item] of [
-    ["experts", "expert"],
     ["tools", "server"],
   ]) {
     const source = await readFile(

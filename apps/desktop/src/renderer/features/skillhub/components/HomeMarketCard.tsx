@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { MarketSkill } from '../hooks/useMarketList';
@@ -39,10 +40,10 @@ export function HomeMarketCard({ skill: s, onClick, onUpdate, updating }: Market
       )}
       <div className="flex flex-wrap items-center gap-2 text-11 text-[var(--cmd-palette-item-meta)]">
         <span className="min-w-0 truncate">{skillPublisherLabel(s)}</span>
-        <span className="inline-flex shrink-0 items-center gap-0.5">
+        {!ALBERT_DESKTOP_BRAND && <span className="inline-flex shrink-0 items-center gap-0.5">
           <Download size={11} />
           {s.downloads}
-        </span>
+        </span>}
       </div>
     </div>
   );

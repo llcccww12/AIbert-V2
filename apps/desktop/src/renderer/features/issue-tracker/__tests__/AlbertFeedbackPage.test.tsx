@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AlbertFeedbackInput, AlbertFeedbackResult } from '@/../shared/albertFeedback';
 import { AlbertFeedbackPage } from '../AlbertFeedbackPage';
 
-const mocks = vi.hoisted(() => ({ signIn: vi.fn(), error: vi.fn() }));
+const mocks = vi.hoisted(() => ({ signIn: vi.fn(async () => undefined), error: vi.fn() }));
 vi.mock('@/components/layout/windowDrag', () => ({ InvisibleWindowDragStrip: () => null }));
 vi.mock('@/features/cc-agent/useRegisterCCAgentSidebar', () => ({ useRegisterCCAgentSidebar: () => undefined }));
 vi.mock('@/hooks/useProductSignIn', () => ({ useProductSignIn: () => mocks.signIn }));
@@ -77,13 +77,14 @@ describe('AIbert feedback page', () => {
   });
 
   it('asks for product sign-in if no feedback session is available', async () => {
-    availability.mockResolvedValue('sign-in');
+    availability.mockResolvedValueOnce('sign-in');
     open();
 
     fireEvent.click(await screen.findByRole('button', { name: 'settings.userProfile.local.signIn' }));
     expect(screen.getByText('albertFeedback.signInRequired')).toBeTruthy();
     expect(screen.queryByTestId('albert-feedback-form')).toBeNull();
     expect(mocks.signIn).toHaveBeenCalledOnce();
+    expect(await screen.findByTestId('albert-feedback-form')).toBeTruthy();
     expect(submit).not.toHaveBeenCalled();
   });
 });

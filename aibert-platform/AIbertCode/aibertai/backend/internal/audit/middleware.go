@@ -179,7 +179,7 @@ func routeEvent(r *http.Request) Event {
 		if len(parts) > 1 {
 			event.TargetType = parts[1]
 		}
-	case "rules", "skills", "experts", "connectors", "tags":
+	case "skills", "connectors", "tags":
 		event.TargetType = strings.TrimSuffix(parts[0], "s")
 	case "connector-providers":
 		event.TargetType = "provider"

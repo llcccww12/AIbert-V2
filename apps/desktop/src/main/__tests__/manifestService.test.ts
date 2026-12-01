@@ -181,7 +181,7 @@ describe('AIbert application update source', () => {
 
   // Unit regression for the app update entry point: a packaged branded client
   // used to request Cindy's app manifest whenever the configured base was blank.
-  it.each(['', TEST_CDN_BASE_URL, new URL(TEST_CDN_BASE_URL).origin])('does not look up application updates with base %j', async (base) => {
+  it.each(['', TEST_CDN_BASE_URL, new URL(TEST_CDN_BASE_URL).origin, 'https://hotfix.cindy.app/cindy'])('does not look up application updates with base %j', async (base) => {
     vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', base);
     const service = await import('../manifestService');
     await expect(service.fetchAppUpdateManifest()).resolves.toBeNull();
@@ -189,24 +189,48 @@ describe('AIbert application update source', () => {
   });
 
   it('checks the dedicated feed without replacing the engine manifest', async () => {
-    vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', 'https://updates.aibert.test/releases/');
+    const base = 'http://127.0.0.1:15183/api/public/v1/desktop-releases';
+    vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', base);
+    vi.stubGlobal('__AIBERT_DESKTOP_ISOLATED_RELEASE__', true);
     const service = await import('../manifestService');
-    mockManifestResponse(RELEASE_MANIFEST);
-    await service.fetchManifest();
+    const engines = { codexPackage: {
+      version: '0.166.0', file: 'win32-x64/codex.tar.gz', sha256: 'a'.repeat(64), size: 123,
+    } };
+    mockManifestResponse(JSON.stringify(engines));
+    await expect(service.fetchManifest()).resolves.toEqual(engines);
+    expect(netRequest).toHaveBeenLastCalledWith({
+      url: expect.stringContaining(`${base}/runtimes/manifest-win32-x64.json?t=`),
+      redirect: 'error',
+    });
     mockManifestResponse(JSON.stringify({ app: { version: '9.0.1' } }));
 
     await expect(service.fetchAppUpdateManifest()).resolves.toMatchObject({ app: { version: '9.0.1' } });
     expect(netRequest).toHaveBeenLastCalledWith({
-      url: expect.stringMatching(/^https:\/\/updates\.aibert\.test\/releases\/manifest-win32-x64\.json\?t=\d+$/),
+      url: expect.stringContaining(`${base}/manifest-win32-x64.json?t=`),
       redirect: 'error',
     });
-    expect(service.getCachedManifest()).toMatchObject({ app: { version: '0.0.65' } });
+    expect(service.getCachedManifest()).toEqual(engines);
+  });
+
+  it('only enables the isolated runtime feed and rejects a path outside it', async () => {
+    vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', 'https://updates.aibert.test/releases/');
+    const service = await import('../manifestService');
+    await expect(service.fetchManifest()).resolves.toBeNull();
+    expect(netRequest).not.toHaveBeenCalled();
+
+    vi.stubGlobal('__AIBERT_DESKTOP_ISOLATED_RELEASE__', true);
+    vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', 'http://127.0.0.1:15183/releases');
+    mockManifestResponse(JSON.stringify({ pi: { version: '1.5.2', file: '../pi.tar.gz', sha256: 'a'.repeat(64), size: 123 } }));
+    await expect(service.fetchManifest()).resolves.toBeNull();
+    expect(service.getCachedManifest()).toBeNull();
   });
 
   // The only reason to permit HTTP in a versioned AIbert package is a
-  // deliberately isolated local macOS install test. Tier: unit.
-  it('accepts the local macOS feed only for an isolated release test', async () => {
+  // deliberately isolated local macOS install test, including a package whose
+  // private-server sign-in leaves the legacy CDN unset. Tier: unit.
+  it.each([TEST_CDN_BASE_URL, ''])('accepts the local macOS feed only for an isolated release test with legacy CDN %j', async (cdnBase) => {
     setRuntime('darwin', 'arm64');
+    getClientEndpoint.mockReturnValue(cdnBase);
     const base = 'http://127.0.0.1:15183/api/public/v1/desktop-releases';
     vi.stubGlobal('__AIBERT_APP_UPDATE_BASE_URL__', base);
     const service = await import('../manifestService');

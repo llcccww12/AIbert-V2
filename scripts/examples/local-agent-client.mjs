@@ -15,9 +15,10 @@ export class LocalAgentApiError extends Error {
 export function parseConnectionCode(input) {
   if (typeof input !== 'string' || input.length > 256) throw new LocalAgentApiError('CONNECTION_CODE_INVALID', 'Invalid connection code.');
   const code = input.trim();
-  if (/^cindy-local:v[0-9]+:/.test(code) && !code.startsWith('cindy-local:v1:'))
+  const prefix = /^(?:cindy|aibert)-local:v([0-9]+):/.exec(code);
+  if (prefix && prefix[1] !== '1')
     throw new LocalAgentApiError('CONNECTION_CODE_UNSUPPORTED', 'Unsupported connection code version.');
-  const match = /^cindy-local:v1:([1-9][0-9]{0,4}):([A-Za-z0-9_-]{43})$/.exec(code);
+  const match = prefix && /^([1-9][0-9]{0,4}):([A-Za-z0-9_-]{43})$/.exec(code.slice(prefix[0].length));
   if (!match || Number(match[1]) > 65535) throw new LocalAgentApiError('CONNECTION_CODE_INVALID', 'Invalid connection code.');
   return { protocol: 1, port: Number(match[1]), instance: match[2] };
 }

@@ -51,39 +51,6 @@ func TestCatalogBatchTags(t *testing.T) {
 	}
 }
 
-func TestCatalogReusesConnectorAcrossExperts(t *testing.T) {
-	r, user, other := catalogDatabase(t)
-	seedCatalog(t, r, user, other)
-	ids := []string{"10000000-0000-0000-0000-000000000001", "10000000-0000-0000-0000-000000000002"}
-	connector := ids[0]
-	for i, id := range ids {
-		catalogExec(t, r, "INSERT INTO expert_connectors(expert_id,connector_id,tool_allowlist) VALUES($1,$2,$3)", id, connector, []string{fmt.Sprintf("tool%d", i)})
-		catalogExec(t, r, "INSERT INTO mcp_tools(connector_id,name,enabled,config_revision) VALUES($1,$2,true,1)", connector, fmt.Sprintf("tool%d", i))
-	}
-	q := &catalogQueries{Queryer: r.store.Pool, counts: map[string]int{}}
-	c, err := r.loadSelected(t.Context(), q, user, "experts", ids)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for i, id := range ids {
-		manifest, err := r.manifest(t.Context(), q, c, id, user)
-		if err != nil {
-			t.Fatal(err)
-		}
-		conn := manifest["connectors"].([]resource.Object)[0]
-		tools := conn["tools"].([]resource.Object)
-		if len(tools) != 1 || tools[0].String("name") != fmt.Sprintf("tool%d", i) || conn.String("tools_version") != resource.Hash(tools) {
-			t.Fatalf("专家工具过滤或版本不正确: %v", conn)
-		}
-		if got := resource.Strings(conn["tool_allowlist"]); len(got) != 1 || got[0] != fmt.Sprintf("tool%d", i) {
-			t.Fatalf("专家工具允许规则丢失: %v", conn)
-		}
-	}
-	if q.counts["ListTools"] != 1 || q.counts["ListCatalogTools"] != 0 {
-		t.Fatalf("多个专家应复用同一次工具查询: %v", q.counts)
-	}
-}
-
 func TestCloneConnectorCredentials(t *testing.T) {
 	base := resource.Object{"credentials": []resource.Object{{"id": "credential", "name": "原始凭证"}}}
 	cloned := cloneConnector(base)

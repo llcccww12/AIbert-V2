@@ -11,6 +11,7 @@ import (
 
 type HostAuthorizer interface {
 	AuthenticateHost(context.Context, pgx.Tx, identity.Principal, string) (bool, error)
+	AuthenticateSharedTaskHost(context.Context, pgx.Tx, identity.Principal, string) (bool, error)
 }
 
 func (s *Service) WithHostAuthorizer(auth HostAuthorizer) *Service {

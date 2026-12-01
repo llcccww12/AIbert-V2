@@ -1,3 +1,4 @@
+import type { AlbertAccountProfile } from '../../shared/albertAccountProfile';
 import { closeFirstRunGuide } from '@/features/first-run-guide/firstRunGuideStore';
 import { resetTaskTagCatalogCache } from '@/features/task-tags/taskTagEvents';
 import {
@@ -120,7 +121,9 @@ export interface AuthContextValue {
   cancelAddAccount: () => Promise<void>;
   /** null explicitly marks clients that cannot create a local identity. */
   enterLocalMode: (() => Promise<void>) | null;
-  signInToAlbert: ((serverUrl: string) => Promise<void>) | null;
+  signInToAlbert: (() => Promise<void>) | null;
+  albertProfile?: AlbertAccountProfile | null;
+  updateAlbertAvatar?: (avatar: Parameters<Window['electronAPI']['updateAlbertAvatar']>[0]) => Promise<void>;
   exitLocalMode: () => Promise<void>;
   hasAccountDeletionReceipt: boolean;
   accountDeletionRestored: boolean;
@@ -179,6 +182,7 @@ export function AuthProvider({
   enableSessionExpiredPrompt?: boolean;
 }) {
   const [user, setUser] = useState<User | null>(null);
+  const [albertProfile, setAlbertProfile] = useState<AlbertAccountProfile | null>(null);
   const [mode, setMode] = useState<'signed-out' | 'local' | 'cloud'>('signed-out');
   const [dataOwnerId, setDataOwnerId] = useState<string | null>(null);
   const [dataOwnerRecoveryEpoch, setDataOwnerRecoveryEpoch] = useState(0);
@@ -656,10 +660,45 @@ export function AuthProvider({
     }
   }, [applyIncomingState, runDataOwnerBoundary]);
 
-  const signInToAlbert = useCallback(async (serverUrl: string) => {
-    const state = await runDataOwnerBoundary(() => authServiceRef.current!.signInToAlbert(serverUrl));
-    applyIncomingState(state);
-  }, [applyIncomingState, runDataOwnerBoundary]);
+  const albertProfileRevision = useRef(0);
+  const albertSignInPending = useRef<Promise<void> | null>(null);
+  const albertDesktop = ALBERT_DESKTOP_BRAND &&
+    window.electronAPI?.hostConnection?.client !== 'browser' &&
+    typeof window.electronAPI?.getAlbertAccountProfile === 'function';
+
+  useEffect(() => {
+    if (!albertDesktop) return;
+    const revision = ++albertProfileRevision.current;
+    if (mode !== 'local') {
+      setAlbertProfile(null);
+      return;
+    }
+    void window.electronAPI.getAlbertAccountProfile().then((profile) => {
+      if (revision === albertProfileRevision.current) setAlbertProfile(profile);
+    }).catch(() => undefined);
+    return () => { ++albertProfileRevision.current; };
+  }, [albertDesktop, mode, dataOwnerId, dataOwnerGeneration]);
+
+  const signInToAlbert = useCallback(() => {
+    if (albertSignInPending.current) return albertSignInPending.current;
+    const authorize = () => authServiceRef.current!.signInToAlbert();
+    // Signing in from the workspace keeps its data owner and running tasks.
+    const pending = (mode === 'local' ? authorize() : runDataOwnerBoundary(authorize))
+      .then(({ state, profile }) => {
+        ++albertProfileRevision.current;
+        applyIncomingState(state);
+        setAlbertProfile(profile);
+      }).finally(() => { albertSignInPending.current = null; });
+    albertSignInPending.current = pending;
+    return pending;
+  }, [mode, applyIncomingState, runDataOwnerBoundary]);
+
+  const updateAlbertAvatar = useCallback(async (avatar: Parameters<Window['electronAPI']['updateAlbertAvatar']>[0]) => {
+    if (avatar.type === 'keep') return;
+    const revision = ++albertProfileRevision.current;
+    const profile = await window.electronAPI.updateAlbertAvatar(avatar);
+    if (revision === albertProfileRevision.current) setAlbertProfile(profile);
+  }, []);
 
   const exitLocalMode = useCallback(async () => {
     const state = await runDataOwnerBoundary(() => authServiceRef.current!.exitLocalMode());
@@ -730,9 +769,9 @@ export function AuthProvider({
       enterLocalMode: window.electronAPI?.hostConnection?.client === 'browser' || ALBERT_DESKTOP_BRAND
         ? null
         : enterLocalMode,
-      signInToAlbert: window.electronAPI?.hostConnection?.client !== 'browser' && ALBERT_DESKTOP_BRAND
-        ? signInToAlbert
-        : null,
+      signInToAlbert: albertDesktop ? signInToAlbert : null,
+      albertProfile: mode === 'local' ? albertProfile : null,
+      updateAlbertAvatar: albertDesktop ? updateAlbertAvatar : undefined,
       exitLocalMode,
       hasAccountDeletionReceipt,
       accountDeletionRestored,
@@ -768,6 +807,9 @@ export function AuthProvider({
       cancelAddAccount,
       enterLocalMode,
       signInToAlbert,
+      albertDesktop,
+      albertProfile,
+      updateAlbertAvatar,
       exitLocalMode,
       hasAccountDeletionReceipt,
       accountDeletionRestored,

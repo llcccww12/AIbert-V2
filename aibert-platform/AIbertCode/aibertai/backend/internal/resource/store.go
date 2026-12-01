@@ -163,19 +163,7 @@ func CanUseSystem(ctx context.Context, q Queryer, user string) (bool, error) {
 }
 
 func Allowed(ctx context.Context, q Queryer, kind, id, user string) (bool, error) {
-	queries := sqlc.New(q)
-	ok, err := queries.HasAccess(ctx, sqlc.HasAccessParams{UserID: new(user), ResourceType: kind, ResourceID: id})
-	if err != nil || ok {
-		return ok, err
-	}
-	switch kind {
-	case "skill":
-		return queries.HasExpertSkillAccess(ctx, sqlc.HasExpertSkillAccessParams{UserID: user, ResourceID: id})
-	case "connector":
-		return queries.HasExpertConnectorAccess(ctx, sqlc.HasExpertConnectorAccessParams{UserID: user, ResourceID: id})
-	default:
-		return false, nil
-	}
+	return sqlc.New(q).HasAccess(ctx, sqlc.HasAccessParams{UserID: new(user), ResourceType: kind, ResourceID: id})
 }
 func Grants(ctx context.Context, q Queryer, kind, id string) ([]Object, error) {
 	grants, err := DecodeObjects(sqlc.New(q).ListGrants(ctx, sqlc.ListGrantsParams{ResourceType: kind, ResourceID: id}))
@@ -284,7 +272,6 @@ type Definition struct {
 	PersistOverride func(context.Context, pgx.Tx, Object) (bool, error)
 	Decorate        func(context.Context, Queryer, Object) error
 	UserDecorate    func(Object)
-	References      func(context.Context, pgx.Tx, string) ([]Object, error)
 	AfterSave       func(context.Context, string, Object, Object) error
 	DeleteFunc      func(context.Context, string, string, string) error
 }
@@ -677,15 +664,6 @@ func (c *CRUD) delete(ctx context.Context, actor, id, match string, personal boo
 	}
 	if match != fmt.Sprintf(`"%v"`, o["revision"]) {
 		return Conflict
-	}
-	if c.Def.References != nil {
-		refs, err := c.Def.References(ctx, tx, id)
-		if err != nil {
-			return err
-		}
-		if len(refs) > 0 {
-			return &Error{Status: 409, Code: "reference_conflict", Message: "资源仍被引用", References: refs}
-		}
 	}
 	if err = c.Def.Repository(tx).DeleteResource(ctx, id); err != nil {
 		return err

@@ -32,13 +32,13 @@ type catalogPage struct {
 	TotalCount  int64
 }
 
-func (r *Resources) page(ctx context.Context, q resource.Queryer, user, kind string, filter resource.CatalogFilter, tags []string, page, size int) (catalogPage, error) {
+func (r *Resources) page(ctx context.Context, q resource.Queryer, user, kind string, filter resource.CatalogFilter, newest bool, tags []string, page, size int) (catalogPage, error) {
 	system, err := resource.CanUseSystem(ctx, q, user)
 	if err != nil {
 		return catalogPage{}, err
 	}
 	queries := sqlc.New(q)
-	grants, err := r.grants(ctx, q, user, kind)
+	grants, err := r.grants(ctx, q, user)
 	if err != nil {
 		return catalogPage{}, err
 	}
@@ -49,20 +49,14 @@ func (r *Resources) page(ctx context.Context, q resource.Queryer, user, kind str
 			ids = append(ids, grant.String("id"))
 		}
 	}
-	args := sqlc.CatalogRulesPageParams{
+	args := sqlc.CatalogSkillsPageParams{
 		ResourceType: resourceType, SystemAccess: system, UserID: user, GrantedIds: ids,
-		OwnerFilter: filter.Owner, SearchQuery: strings.ToLower(filter.Query), TagIds: tags,
+		OwnerFilter: filter.Owner, NewestFirst: newest, SearchQuery: strings.ToLower(filter.Query), TagIds: tags,
 		PageOffset: int32((page - 1) * size), PageSize: int32(size),
 	}
 	switch kind {
-	case "rules":
-		row, err := queries.CatalogRulesPage(ctx, args)
-		return catalogPage(row), err
 	case "skills":
-		row, err := queries.CatalogSkillsPage(ctx, sqlc.CatalogSkillsPageParams(args))
-		return catalogPage(row), err
-	case "experts":
-		row, err := queries.CatalogExpertsPage(ctx, sqlc.CatalogExpertsPageParams(args))
+		row, err := queries.CatalogSkillsPage(ctx, args)
 		return catalogPage(row), err
 	case "connectors":
 		builtin, err := json.Marshal(knowledgeBaseConnector(user))

@@ -20,7 +20,7 @@ vi.mock('electron', () => ({ app: { getPath: () => mocks.userDataDir } }));
 vi.mock('../../manifestService.js', () => ({
   fetchManifest: mocks.fetchManifest,
   getCachedManifest: mocks.getCachedManifest,
-  getBaseUrl: () => 'https://cdn.test',
+  getAgentRuntimeBaseUrl: () => 'https://cdn.test',
   getPlatformKey: () => 'darwin-arm64',
 }));
 vi.mock('../manifest.js', () => ({

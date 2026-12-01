@@ -202,6 +202,7 @@ export const frFR = {
     statistics: "Statistiques",
     usageRecords: "Historique d'utilisation",
     aiResources: "Gestion des ressources",
+    advancedResources: "Ressources avancées",
     billingManagement: "Facturation",
     systemSettings: "Paramètres système",
   },
@@ -738,18 +739,6 @@ export const frFR = {
       deleteDialogDescription:
         "Supprimer « {{skill}} » ? Cette action est irréversible.",
     },
-    experts: {
-      ...enUS.pages.experts,
-      avatar: "Avatar",
-      uploadAvatar: "Importer un avatar",
-      replaceAvatar: "Remplacer l’avatar",
-      avatarTooLarge: "L’avatar ne doit pas dépasser 1 MiB",
-      avatarInvalid: "Choisissez une image PNG, JPG/JPEG ou WebP valide",
-      personalExpert: "Expert personnel",
-      title: "Experts",
-      description:
-        "Gérez les experts métier et les paramètres de leurs capacités.",
-    },
     tools: {
       ...enUS.pages.tools,
       saveToolSettings: "Enregistrer",
@@ -758,40 +747,6 @@ export const frFR = {
       title: "Connecteurs",
       description:
         "Configurez les serveurs MCP auxquels les clients peuvent se connecter.",
-    },
-    rules: {
-      forcedEnabled: "Obligatoire",
-      notForcedEnabled: "Facultative",
-      title: "Règles",
-      description:
-        "Gérez les instructions, les politiques de comportement et les contraintes de sécurité de l’organisation.",
-      add: "Ajouter une règle",
-      dialogTitle: "Ajouter une règle",
-      editDialogTitle: "Modifier la règle",
-      name: "Nom",
-      namePlaceholder: "Saisissez le nom de la règle",
-      ruleDescription: "Description",
-      ruleDescriptionPlaceholder: "Décrivez brièvement l’objectif de la règle",
-      content: "Contenu de la règle",
-      contentPlaceholder: "Saisissez les règles que l’Agent doit respecter",
-      type: "Type",
-      systemRule: "Règle système",
-      userRule: "Règle utilisateur",
-      creator: "Créateur",
-      forcedScope: "Règle obligatoire",
-      forcedScopePlaceholder: "Facultative (activée par défaut)",
-      forcedScopeDescription:
-        "Les règles obligatoires ne peuvent pas être désactivées. Les autres sont activées au départ, puis l’Agent gère leur état.",
-      usageScope: "Périmètre d’utilisation",
-      creatorOnly: "Créateur uniquement",
-      cancel: "Annuler",
-      create: "Ajouter la règle",
-      save: "Enregistrer",
-      edit: "Modifier",
-      delete: "Supprimer",
-      deleteDialogTitle: "Supprimer la règle ?",
-      deleteDialogDescription:
-        "Supprimer « {{rule}} » ? Cette action est irréversible.",
     },
     membersAndGroups: {
       creationResult: {
@@ -1173,6 +1128,17 @@ export const frFR = {
       },
     },
     otherSettings: {
+      sessionReporting: {
+        title: "Paramètres d’enregistrement des sessions",
+        mode: "Données à collecter",
+        off: "Désactiver l’enregistrement des sessions",
+        stats: "Statistiques uniquement",
+        full: "Statistiques et texte des messages utilisateur",
+        save: "Enregistrer",
+        saved: "Paramètres d’enregistrement des sessions enregistrés",
+        description: "Lorsque la collecte du texte est activée, les nouveaux messages utilisateur transmis apparaissent dans l’historique. Le texte qui n’a pas été enregistré ne peut pas être récupéré.",
+        missingText: "Le texte de certains messages n’a pas été collecté. Vous pouvez modifier les données collectées pour les prochains messages.",
+      },
       about: "À propos",
       mcpNetwork: {
         title: "Accès réseau MCP",

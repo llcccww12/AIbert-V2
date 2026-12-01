@@ -35,7 +35,7 @@ import { useAuth } from "@/hooks/use-auth"
 import { useBranding } from "@/hooks/use-branding"
 import { api } from "@/lib/api"
 import type { AuthUser } from "@/lib/auth-context"
-import { isSafeClientLaunchURL } from "@/lib/client-callback"
+import { isDesktopLoopbackRedirect, isSafeClientLaunchURL } from "@/lib/client-callback"
 import { TABLE_DATE_TIME_OPTIONS } from "@/lib/date-time"
 
 type Provider = { id: string; provider: string; name: string }
@@ -74,10 +74,6 @@ export function ClientLoginPage() {
   const callbackError = search.get("error") ?? ""
   const [request, setRequest] = useState<ClientRequest | null>(null)
   const [hasEmailLogin, setHasEmailLogin] = useState(false)
-  const [emailVerification, setEmailVerification] = useState<{
-    requestId: string
-    csrfToken: string
-  } | null>(null)
   const [oauthSubmitting, setOauthSubmitting] = useState("")
   const [launchURL, setLaunchURL] = useState("")
   const [error, setError] = useState("")
@@ -86,17 +82,9 @@ export function ClientLoginPage() {
   const [switchDialogOpen, setSwitchDialogOpen] = useState(false)
   const [switchError, setSwitchError] = useState("")
   const pendingAction = useRef<"approve" | "switch" | null>(null)
-  const emailCodeOnly =
-    import.meta.env.VITE_ALBERT_DESKTOP_EMAIL_ONLY === "1" &&
-    request?.client.client_id === "monkeyai-desktop" &&
-    /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/oauth\/callback$/.test(
-      request.client.redirect_uri
-    )
-  const authenticatedForRequest =
-    request?.authenticated &&
-    (!emailCodeOnly ||
-      (emailVerification?.requestId === requestId &&
-        emailVerification.csrfToken === request.csrf_token))
+  const desktopLoopback = request &&
+    isDesktopLoopbackRedirect(request.client.client_id, request.client.redirect_uri)
+  const authenticatedForRequest = request?.authenticated
   const lastLoginAt = request?.user?.last_login_at
     ? new Date(request.user.last_login_at)
     : null
@@ -188,11 +176,8 @@ export function ClientLoginPage() {
       const nextRequest = await api<ClientRequest>(
         `/api/auth/v1/client-requests/${encodeURIComponent(requestId)}`
       )
-      if (emailCodeOnly) {
-        if (!nextRequest.authenticated || nextRequest.user?.id !== user.id) {
-          throw new Error(errorMessages.session_failed)
-        }
-        setEmailVerification({ requestId, csrfToken: nextRequest.csrf_token })
+      if (!nextRequest.authenticated || nextRequest.user?.id !== user.id) {
+        throw new Error(errorMessages.session_failed)
       }
       setRequest(nextRequest)
       setError("")
@@ -222,7 +207,7 @@ export function ClientLoginPage() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgb(var(--primary-rgb)/0.14),transparent_48%)]" />
       <Card className="relative w-full max-w-md gap-6 border-border/80 bg-card/95 py-6 shadow-2xl shadow-black/5 backdrop-blur">
         <CardHeader className="items-center px-8 text-center">
-          {emailCodeOnly ? (
+          {desktopLoopback ? (
             <h1 className="text-2xl font-semibold">{productName}</h1>
           ) : (
             <div className="mx-auto mb-5 flex max-w-full items-center justify-center gap-3">
@@ -237,8 +222,8 @@ export function ClientLoginPage() {
           <CardDescription className="text-base text-foreground">
             {launchURL ? (
               "登录成功，正在返回应用，你可以关闭此页面。"
-            ) : emailCodeOnly && !authenticatedForRequest ? (
-              t("login.codeLogin")
+            ) : desktopLoopback && !authenticatedForRequest ? (
+              t("login.submit")
             ) : (
               <>
                 <strong className="mx-1 font-semibold">{productName}</strong>
@@ -279,12 +264,11 @@ export function ClientLoginPage() {
             <FieldGroup className="w-full">
               <EmailAuthForm
                 disabled={Boolean(oauthSubmitting)}
-                emailCodeOnly={emailCodeOnly}
-                hasProviders={!emailCodeOnly && request.providers.length > 0}
+                hasProviders={request.providers.length > 0}
                 onLoginMethodsChange={setHasEmailLogin}
                 onAuthenticated={completeEmailSignIn}
               />
-              {!emailCodeOnly && request.providers.length > 0 && (
+              {request.providers.length > 0 && (
                 <>
                   {hasEmailLogin && (
                     <Marker variant="separator">
@@ -374,74 +358,61 @@ export function ClientLoginPage() {
                 >
                   确认授权
                 </Button>
-                {emailCodeOnly ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    className="min-h-11 w-full cursor-pointer"
-                    disabled={submitting}
-                    onClick={() => setEmailVerification(null)}
+                <AlertDialog
+                  open={switchDialogOpen}
+                  onOpenChange={(open) => {
+                    if (pendingAction.current) return
+                    setSwitchDialogOpen(open)
+                    if (open) setSwitchError("")
+                  }}
+                >
+                  <AlertDialogTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        className="min-h-11 w-full cursor-pointer"
+                        disabled={submitting || switchingAccount}
+                      />
+                    }
                   >
                     切换账号
-                  </Button>
-                ) : (
-                  <AlertDialog
-                    open={switchDialogOpen}
-                    onOpenChange={(open) => {
-                      if (pendingAction.current) return
-                      setSwitchDialogOpen(open)
-                      if (open) setSwitchError("")
-                    }}
-                  >
-                    <AlertDialogTrigger
-                      render={
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="lg"
-                          className="min-h-11 w-full cursor-pointer"
-                          disabled={submitting || switchingAccount}
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>切换账号</AlertDialogTitle>
+                    </AlertDialogHeader>
+                    <AlertDialogDescription>
+                      当前账号将要登出。确认后可使用其他账号继续本次授权。
+                    </AlertDialogDescription>
+                    {switchError && (
+                      <Alert>
+                        <HugeiconsIcon
+                          icon={AlertCircleIcon}
+                          strokeWidth={2}
                         />
-                      }
-                    >
-                      切换账号
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>切换账号</AlertDialogTitle>
-                      </AlertDialogHeader>
-                      <AlertDialogDescription>
-                        当前账号将要登出。确认后可使用其他账号继续本次授权。
-                      </AlertDialogDescription>
-                      {switchError && (
-                        <Alert>
-                          <HugeiconsIcon
-                            icon={AlertCircleIcon}
-                            strokeWidth={2}
-                          />
-                          <AlertTitle>退出登录失败</AlertTitle>
-                          <AlertDescription>{switchError}</AlertDescription>
-                        </Alert>
-                      )}
-                      <AlertDialogFooter>
-                        <AlertDialogCancel
-                          type="button"
-                          disabled={switchingAccount}
-                        >
-                          取消
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                          type="button"
-                          loading={switchingAccount}
-                          onClick={() => void switchAccount()}
-                        >
-                          确认登出
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                )}
+                        <AlertTitle>退出登录失败</AlertTitle>
+                        <AlertDescription>{switchError}</AlertDescription>
+                      </Alert>
+                    )}
+                    <AlertDialogFooter>
+                      <AlertDialogCancel
+                        type="button"
+                        disabled={switchingAccount}
+                      >
+                        取消
+                      </AlertDialogCancel>
+                      <AlertDialogAction
+                        type="button"
+                        loading={switchingAccount}
+                        onClick={() => void switchAccount()}
+                      >
+                        确认登出
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </form>
           )}

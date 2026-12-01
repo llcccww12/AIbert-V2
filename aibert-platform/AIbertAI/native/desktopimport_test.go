@@ -91,7 +91,7 @@ func TestDesktopLegacyImportIntegration(t *testing.T) {
 			}
 		}
 		result := h.importLegacyResources(t.Context(), auth, key)
-		if result.Experts != 1 || result.Connectors != 2 || len(result.Pending) != 0 {
+		if result.Connectors != 2 || len(result.Pending) != 0 {
 			t.Fatalf("导入轮次 %d: %+v", i, result)
 		}
 	}
@@ -101,33 +101,19 @@ func TestDesktopLegacyImportIntegration(t *testing.T) {
 			t.Fatalf("原始数据有变化: %s: %v", name, err)
 		}
 	}
-	rows, err := c.desktopCatalog(t.Context(), auth, "experts")
-	if err != nil || len(rows) != 1 {
-		t.Fatalf("专家重复或未入库: %d %v", len(rows), err)
+	var connectorID string
+	for id := range h.importedResources.Local {
+		connectorID = id
 	}
-	var selected expertSelection
-	if err := json.Unmarshal(rows[0], &selected); err != nil {
-		t.Fatal(err)
+	if connectorID == "" {
+		t.Fatal("本机 MCP 未导入")
 	}
-	expert, err := h.resolveDesktopExpert(t.Context(), selected.ID)
-	if err != nil || len(expert.Connectors) != 1 || !expert.Connectors[0].Required {
-		t.Fatalf("专家或连接器依赖不可用: %+v, %v", expert, err)
-	}
-	instructions, err := c.expertInstructions(t.Context(), auth, expert)
-	if err != nil || !strings.Contains(instructions, "LEGACY_EXPERT_OK") ||
-		!strings.Contains(instructions, "Legacy rule marker") || !strings.Contains(instructions, "Legacy skill marker") {
-		t.Fatalf("旧专家指令未完整接入: %q %v", instructions, err)
-	}
-	imported := h.importedResources.Experts[expert.ID]
-	if !imported.Builtin.allows(legacyReadTool) || imported.Builtin.allows(legacyWriteTool) || len(imported.LocalTools) != 1 {
-		t.Fatalf("旧专家宿主工具或本机关联缺失: %+v", imported)
-	}
-	local, err := openLocalMCP(t.Context(), h.importedResources.Local[imported.LocalTools[0]], os.Args[0], profile)
+	local, err := openLocalMCP(t.Context(), h.importedResources.Local[connectorID], os.Args[0], profile)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer local.close()
-	localTools, err := local.tools(imported.LocalTools[0], h.importedResources.Local[imported.LocalTools[0]], nil)
+	localTools, err := local.tools(connectorID, h.importedResources.Local[connectorID], nil)
 	if err != nil || len(localTools) != 1 {
 		t.Fatalf("本机工具列表不可用: %v", err)
 	}
@@ -142,20 +128,22 @@ func TestDesktopLegacyImportIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	catalogMatches := 0
+	var remoteID string
 	for _, raw := range catalog {
 		var row connectorCatalogRow
-		if json.Unmarshal(raw, &row) == nil && row.Name == "Legacy status" && row.ID == expert.Connectors[0].ID {
+		if json.Unmarshal(raw, &row) == nil && row.Name == "Legacy status" {
 			catalogMatches++
+			remoteID = row.ID
 		}
 	}
 	if catalogMatches != 1 {
 		t.Fatalf("导入的连接器出现在目录 %d 次", catalogMatches)
 	}
 	prefs := h.live.connectorPrefs.normalized()
-	if !validUUID(prefs.Bindings[expert.Connectors[0].ID]) {
+	if !validUUID(prefs.Bindings[remoteID]) {
 		t.Fatal("导入的 Header 凭证未绑定")
 	}
-	prefs.Enabled["mcp/server/"+expert.Connectors[0].ID] = true
+	prefs.Enabled["mcp/server/"+remoteID] = true
 	tools, err := c.activeConnectorTools(t.Context(), auth, prefs)
 	if err != nil || len(tools) != 1 {
 		t.Fatalf("导入的 MCP 工具不可用: %+v %v", tools, err)
@@ -172,10 +160,10 @@ func TestDesktopLegacyImportIntegration(t *testing.T) {
 		}
 		rounds++
 		data, err := io.ReadAll(r.Body)
-		if err != nil || !strings.Contains(string(data), "Legacy rule marker") || !strings.Contains(string(data), "Legacy skill marker") {
-			return nil, fmt.Errorf("模型回合未携带旧专家指令")
+		if err != nil {
+			return nil, fmt.Errorf("读取模型回合失败")
 		}
-		body := `{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"LEGACY_EXPERT_OK LEGACY_MCP_OK"}}]}`
+		body := `{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"LEGACY_MCP_OK"}}]}`
 		if rounds == 1 {
 			body = fmt.Sprintf(`{"choices":[{"finish_reason":"tool_calls","message":{"role":"assistant","tool_calls":[{"id":"legacy-call","type":"function","function":{"name":%q,"arguments":"{}"}}]}}]}`, alias)
 		} else if !strings.Contains(string(data), "LEGACY_MCP_OK") {
@@ -184,14 +172,14 @@ func TestDesktopLegacyImportIntegration(t *testing.T) {
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body))}, nil
 	})
 	answer, _, runs, err := c.completeWorkspaceToolTurn(t.Context(), "openai_chat_completions", "test-key", "", "fixture-model",
-		nil, "核验状态。", nil, true, false, 1, tools, &workspaceToolPolicy{Instructions: instructions}, defaultModelInputBudget, nil,
+		nil, "核验状态。", nil, true, false, 1, tools, &workspaceToolPolicy{}, defaultModelInputBudget, nil,
 		func(_ toolConversationMessage, args toolArguments, step int) (string, error) {
 			if args.Connector == nil {
 				return "", fmt.Errorf("模型选择了意外的工具")
 			}
 			return c.callConnector(t.Context(), auth, "", "legacy-import-test", step, *args.Connector, args.JSON)
 		})
-	if err != nil || rounds != 2 || len(runs) != 1 || answer != "LEGACY_EXPERT_OK LEGACY_MCP_OK" {
-		t.Fatalf("新运行时专家回合异常: %q, %d 轮, %d 次工具调用: %v", answer, rounds, len(runs), err)
+	if err != nil || rounds != 2 || len(runs) != 1 || answer != "LEGACY_MCP_OK" {
+		t.Fatalf("连接器回合异常: %q, %d 轮, %d 次工具调用: %v", answer, rounds, len(runs), err)
 	}
 }

@@ -8,11 +8,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"aibertai.local/backend/internal/expert"
 	"aibertai.local/backend/internal/identity"
 	"aibertai.local/backend/internal/mcp"
 	"aibertai.local/backend/internal/resource"
-	"aibertai.local/backend/internal/rule"
 	"github.com/go-chi/chi/v5"
 )
 
@@ -31,9 +29,7 @@ func TestImportedResourcesEnabled(t *testing.T) {
 	store := resource.NewStore(f.pool)
 	router := chi.NewRouter()
 	router.Use(identity.NewService(f.pool, nil, "").RequireAdmin)
-	expert.NewService(store).RegisterAdmin(router)
 	mcp.NewService(store, "").RegisterAdmin(router)
-	rule.NewService(store).Register(router)
 	store.RegisterAdmin(router)
 	call := func(method, target, etag string, input any, want int) resource.Object {
 		t.Helper()
@@ -61,7 +57,7 @@ func TestImportedResourcesEnabled(t *testing.T) {
 	etag := func(o resource.Object) string { return fmt.Sprintf(`"%d"`, o.Int("revision")) }
 	type target struct{ kind, table, path, id string }
 	var targets []target
-	for _, item := range []struct{ kind, table string }{{"expert", "experts"}, {"connector", "connectors"}, {"rule", "rules"}} {
+	for _, item := range []struct{ kind, table string }{{"connector", "connectors"}, {"rule", "rules"}} {
 		id := current["demo-"+item.kind].ID
 		if id == "" {
 			t.Fatalf("missing imported %s", item.kind)
@@ -136,40 +132,4 @@ func TestImportedResourcesEnabled(t *testing.T) {
 	apply(taggedFixture(t, 36, []string{"再次恢复标签"}))
 	assertState(false, false)
 
-	t.Run("local rule tags preserve content and required grants", func(t *testing.T) {
-		created := call(http.MethodPost, "/rules", "", resource.Object{
-			"name": "local rule", "description": "canonical description", "content": "original content",
-			"grants": []resource.Object{{"user_id": f.actor, "usage_requirement": "required"}},
-		}, http.StatusOK)
-		path := "/rules/" + created.String("id")
-		tag := resource.ID()
-		f.exec("INSERT INTO tags(id,name,created_by_user_id) VALUES($1,'batch tag',$2)", tag, f.actor)
-		update := func(o resource.Object, tags []string, want int) resource.Object {
-			return call(http.MethodPut, path, etag(o), resource.Object{"name": o.String("name"), "description": o.String("description"), "content": o.String("content"), "tag_ids": tags}, want)
-		}
-		updated := update(created, []string{tag, tag}, http.StatusOK)
-		var links int
-		if err := f.pool.QueryRow(t.Context(), "SELECT count(*) FROM resource_tags WHERE resource_type='rule' AND resource_id=$1", created.String("id")).Scan(&links); err != nil || links != 1 {
-			t.Fatalf("rule tags not saved once: %d %v", links, err)
-		}
-		if updated.String("content") != "original content" || updated.String("description") != "canonical description" || !updated.Bool("enabled") {
-			t.Fatalf("tag update changed rule settings: %+v", updated)
-		}
-		if tags, ok := updated["tags"].([]any); !ok || len(tags) != 1 {
-			t.Fatalf("rule tags missing in response: %+v", updated)
-		}
-		var required bool
-		if err := f.pool.QueryRow(t.Context(), "SELECT usage_requirement='required' FROM resource_access_grants WHERE resource_type='rule' AND resource_id=$1 AND user_id=$2", created.String("id"), f.actor).Scan(&required); err != nil || !required {
-			t.Fatalf("tag update lost required authorization: %t %v", required, err)
-		}
-		update(updated, []string{resource.ID()}, http.StatusBadRequest)
-		after := call(http.MethodGet, path, "", nil, http.StatusOK)
-		if after.Int("revision") != updated.Int("revision") || len(after["tags"].([]any)) != 1 {
-			t.Fatalf("invalid tag update did not roll back: %+v", after)
-		}
-		cleared := update(after, []string{}, http.StatusOK)
-		if len(cleared["tags"].([]any)) != 0 {
-			t.Fatalf("empty tag update did not clear tags: %+v", cleared)
-		}
-	})
 }

@@ -157,6 +157,15 @@ func (q *Queries) DeleteModelCalls(ctx context.Context, dollar_1 []string) error
 	return err
 }
 
+const deleteSharedTaskGrants = `-- name: DeleteSharedTaskGrants :exec
+DELETE FROM session_shared_task_grants WHERE session_id = ANY($1::uuid[])
+`
+
+func (q *Queries) DeleteSharedTaskGrants(ctx context.Context, sessionIds []string) error {
+	_, err := q.db.Exec(ctx, deleteSharedTaskGrants, sessionIds)
+	return err
+}
+
 const deleteSkillEvents = `-- name: DeleteSkillEvents :exec
 DELETE FROM session_skill_events WHERE session_id=ANY($1::uuid[])
 `
@@ -279,6 +288,26 @@ func (q *Queries) GetTurnHash(ctx context.Context, arg GetTurnHashParams) ([]byt
 	return report_hash, err
 }
 
+const grantSharedTask = `-- name: GrantSharedTask :execrows
+INSERT INTO session_shared_task_grants (session_id, user_id, granted_by_user_id)
+VALUES ($1::uuid, $2::uuid, $3::uuid)
+ON CONFLICT (session_id, user_id) DO NOTHING
+`
+
+type GrantSharedTaskParams struct {
+	SessionID string
+	UserID    string
+	AdminID   string
+}
+
+func (q *Queries) GrantSharedTask(ctx context.Context, arg GrantSharedTaskParams) (int64, error) {
+	result, err := q.db.Exec(ctx, grantSharedTask, arg.SessionID, arg.UserID, arg.AdminID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const hasSnapshot = `-- name: HasSnapshot :one
 SELECT EXISTS(SELECT 1 FROM session_resource_snapshots WHERE session_id=$1::uuid AND snapshot_id=$2)
 `
@@ -325,6 +354,40 @@ func (q *Queries) InsertPlaceholder(ctx context.Context, arg InsertPlaceholderPa
 		arg.StartedAt,
 	)
 	return err
+}
+
+const listSharedTaskGrants = `-- name: ListSharedTaskGrants :many
+SELECT u.id::text AS user_id, u.name, stg.created_at
+FROM session_shared_task_grants stg
+JOIN users u ON u.id = stg.user_id
+WHERE stg.session_id = $1::uuid
+ORDER BY stg.created_at, u.id
+`
+
+type ListSharedTaskGrantsRow struct {
+	UserID    string
+	Name      string
+	CreatedAt time.Time
+}
+
+func (q *Queries) ListSharedTaskGrants(ctx context.Context, dollar_1 string) ([]ListSharedTaskGrantsRow, error) {
+	rows, err := q.db.Query(ctx, listSharedTaskGrants, dollar_1)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListSharedTaskGrantsRow{}
+	for rows.Next() {
+		var i ListSharedTaskGrantsRow
+		if err := rows.Scan(&i.UserID, &i.Name, &i.CreatedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listTurnFacts = `-- name: ListTurnFacts :many
@@ -467,6 +530,23 @@ WHERE id=($1::jsonb->>'id')::uuid
 func (q *Queries) RecomputeSession(ctx context.Context, payload []byte) error {
 	_, err := q.db.Exec(ctx, recomputeSession, payload)
 	return err
+}
+
+const revokeSharedTask = `-- name: RevokeSharedTask :execrows
+DELETE FROM session_shared_task_grants WHERE session_id = $1::uuid AND user_id = $2::uuid
+`
+
+type RevokeSharedTaskParams struct {
+	SessionID string
+	UserID    string
+}
+
+func (q *Queries) RevokeSharedTask(ctx context.Context, arg RevokeSharedTaskParams) (int64, error) {
+	result, err := q.db.Exec(ctx, revokeSharedTask, arg.SessionID, arg.UserID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const saveSession = `-- name: SaveSession :exec
@@ -678,6 +758,54 @@ WHERE id=($1::jsonb->>'id')::uuid
 func (q *Queries) SetState(ctx context.Context, payload []byte) error {
 	_, err := q.db.Exec(ctx, setState, payload)
 	return err
+}
+
+const sharedTaskAccess = `-- name: SharedTaskAccess :one
+SELECT task.owner_user_id::text AS owner_id,
+    EXISTS (
+        SELECT 1
+        FROM group_users owner_membership
+        JOIN group_users member_membership ON member_membership.group_id = owner_membership.group_id
+        JOIN groups team ON team.id = owner_membership.group_id
+        WHERE owner_membership.user_id = task.owner_user_id AND owner_membership.removed_at IS NULL
+          AND member_membership.user_id = member.id AND member_membership.removed_at IS NULL
+          AND team.deleted_at IS NULL AND team.id <> $1::uuid
+    ) AS same_group,
+    EXISTS (
+        SELECT 1 FROM session_shared_task_grants grant_row
+        WHERE grant_row.session_id = task.id AND grant_row.user_id = member.id
+    ) AS explicitly_granted
+FROM sessions task
+JOIN users owner_account ON owner_account.id = task.owner_user_id AND owner_account.status = 'active' AND owner_account.deleted_at IS NULL
+JOIN users member ON member.id = $2::uuid AND member.status = 'active' AND member.deleted_at IS NULL
+WHERE task.id = $3::uuid AND task.host_verified AND NOT task.placeholder
+  AND (task.owner_user_id = $4::uuid OR member.id = $4::uuid)
+  AND task.deleted_at IS NULL AND task.client_deleted_at IS NULL AND task.purged_at IS NULL
+`
+
+type SharedTaskAccessParams struct {
+	RootGroupID string
+	UserID      string
+	SessionID   string
+	CallerID    string
+}
+
+type SharedTaskAccessRow struct {
+	OwnerID           string
+	SameGroup         bool
+	ExplicitlyGranted bool
+}
+
+func (q *Queries) SharedTaskAccess(ctx context.Context, arg SharedTaskAccessParams) (SharedTaskAccessRow, error) {
+	row := q.db.QueryRow(ctx, sharedTaskAccess,
+		arg.RootGroupID,
+		arg.UserID,
+		arg.SessionID,
+		arg.CallerID,
+	)
+	var i SharedTaskAccessRow
+	err := row.Scan(&i.OwnerID, &i.SameGroup, &i.ExplicitlyGranted)
+	return i, err
 }
 
 const takeReportingRateLimit = `-- name: TakeReportingRateLimit :one

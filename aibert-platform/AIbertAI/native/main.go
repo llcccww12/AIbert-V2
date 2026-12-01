@@ -130,23 +130,6 @@ func main() {
 		}
 		return
 	}
-	if len(os.Args) > 1 && (os.Args[1] == "status" || os.Args[1] == "login" || os.Args[1] == "serve") {
-		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-		err := cloudCommand(ctx, os.Args[1:], os.Stdout)
-		stop()
-		if err != nil {
-			emitCloudError(os.Stdout, err)
-			os.Exit(1)
-		}
-		return
-	}
-	if len(os.Args) > 1 && os.Args[1] == "prepare-cloud-migration" {
-		if err := prepareCloudMigration(os.Args[2:], os.Stdout); err != nil {
-			emitCloudError(os.Stdout, err)
-			os.Exit(1)
-		}
-		return
-	}
 	if len(os.Args) == 3 && os.Args[1] == "verify-office-preview" {
 		if err := verifyOfficePreview(os.Stdin, os.Args[2]); err != nil {
 			fmt.Fprintln(os.Stderr, err)

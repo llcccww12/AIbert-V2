@@ -28,6 +28,12 @@ export interface CustomMcpConfig {
   headers: Record<string, string>;
 }
 
+export interface AlbertMcpConnector {
+  id: string;
+  name: string;
+  url?: string;
+}
+
 /** Optional runtime projection for capability pickers; omitted for configuration CRUD. */
 export interface CustomMcpListContext {
   agentKind: AgentKind;

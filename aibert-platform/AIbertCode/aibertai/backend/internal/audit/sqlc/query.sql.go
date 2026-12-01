@@ -150,3 +150,15 @@ func (q *Queries) Page(ctx context.Context, arg PageParams) ([]byte, error) {
 	err := row.Scan(&data)
 	return data, err
 }
+
+const purgeBefore = `-- name: PurgeBefore :execrows
+DELETE FROM audits WHERE occurred_at < $1
+`
+
+func (q *Queries) PurgeBefore(ctx context.Context, occurredAt time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, purgeBefore, occurredAt)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}

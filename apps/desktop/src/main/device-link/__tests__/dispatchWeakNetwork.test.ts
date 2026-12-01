@@ -93,6 +93,7 @@ import {
   setDispatchPresenceOfflineCheck,
   setSessionTextSnapshotReader,
   pushSessionActivityToController,
+  runInvoke,
   wireInboundDispatch,
   hasRemoteInvokeWorkForPeer,
 } from '../dispatch.desktop';
@@ -521,6 +522,31 @@ describe('[1] link-accept 发送失败的有限重试', () => {
     expect(client.closeLink).not.toHaveBeenCalled();
     expect(client.sendLinkAccept).toHaveBeenCalledTimes(1);
     expect(accepted).not.toHaveBeenCalled();
+  });
+
+  // Unit regression: a live encrypted membership can outlast an enterprise
+  // grant. The production dispatcher must reject the next input even while the
+  // previous capture still looks valid, and keep outages distinct from revoke.
+  it('rechecks enterprise access for each shared task input', async () => {
+    const peer = sharedTaskGuestPeer('task', 'member', 'guest-device');
+    const check = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false)
+      .mockRejectedValueOnce(new Error('Policy service offline'));
+    const input = { channel: 'maker:input:enqueue', args: ['session', { clientId: 'guest-input', text: 'test' }] };
+    const enqueue = vi.fn(() => ({ accepted: true }));
+    invokeRegistry.register(input.channel, enqueue);
+    sharedTask.capture.mockReturnValue({
+      author: { sharedTaskId: 'task', sessionId: 'session', memberId: 'member', accountId: 'guest', displayName: 'Guest' },
+      isCurrent: () => true, authorize: () => true, checkCurrentMemberAccess: check,
+    });
+    try {
+      await expect(runInvoke(peer, input)).resolves.toMatchObject({ ok: true });
+      await expect(runInvoke(peer, input)).resolves.toMatchObject({ ok: false, error: { code: 'ACCESS_REVOKED' } });
+      await expect(runInvoke(peer, input)).resolves.toMatchObject({ ok: false, error: { code: 'NOT_CONNECTED' } });
+      expect(enqueue).toHaveBeenCalledTimes(1);
+    } finally {
+      invokeRegistry.reset();
+      sharedTask.capture.mockReset();
+    }
   });
   it('declares history projection support in the host accept, including for legacy controllers', () => {
     const client = mkClient();

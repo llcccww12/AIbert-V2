@@ -28,33 +28,6 @@ func (q *Queries) CancelImportUpload(ctx context.Context, dollar_1 string) error
 	return err
 }
 
-const clearImportExpertConnectors = `-- name: ClearImportExpertConnectors :exec
-DELETE FROM expert_connectors WHERE expert_id=$1::uuid
-`
-
-func (q *Queries) ClearImportExpertConnectors(ctx context.Context, dollar_1 string) error {
-	_, err := q.db.Exec(ctx, clearImportExpertConnectors, dollar_1)
-	return err
-}
-
-const clearImportExpertRules = `-- name: ClearImportExpertRules :exec
-DELETE FROM expert_rules WHERE expert_id=$1::uuid
-`
-
-func (q *Queries) ClearImportExpertRules(ctx context.Context, dollar_1 string) error {
-	_, err := q.db.Exec(ctx, clearImportExpertRules, dollar_1)
-	return err
-}
-
-const clearImportExpertSkills = `-- name: ClearImportExpertSkills :exec
-DELETE FROM expert_skills WHERE expert_id=$1::uuid
-`
-
-func (q *Queries) ClearImportExpertSkills(ctx context.Context, dollar_1 string) error {
-	_, err := q.db.Exec(ctx, clearImportExpertSkills, dollar_1)
-	return err
-}
-
 const createImportBatch = `-- name: CreateImportBatch :exec
 INSERT INTO resource_imports (id,publisher,release_id,version,manifest_sha256,actor_user_id,status,result_counts)
 VALUES (($1::jsonb->>'id')::uuid,$1::jsonb->>'publisher',
@@ -89,30 +62,6 @@ FROM (SELECT $1::jsonb AS d) input
 
 func (q *Queries) CreateImportConnector(ctx context.Context, data []byte) error {
 	_, err := q.db.Exec(ctx, createImportConnector, data)
-	return err
-}
-
-const createImportExpert = `-- name: CreateImportExpert :exec
-INSERT INTO experts (id,created_by_user_id,owner_user_id,ownership_type,origin,name,description,prompt,
-                     avatar_s3_key,name_i18n,description_i18n)
-SELECT (d->>'id')::uuid,(d->>'actor_id')::uuid,(d->>'actor_id')::uuid,'system','package',d->>'name',d->>'description',d->>'prompt',
-       d->>'avatar_s3_key',d->'name_i18n',d->'description_i18n'
-FROM (SELECT $1::jsonb AS d) input
-`
-
-func (q *Queries) CreateImportExpert(ctx context.Context, data []byte) error {
-	_, err := q.db.Exec(ctx, createImportExpert, data)
-	return err
-}
-
-const createImportRule = `-- name: CreateImportRule :exec
-INSERT INTO rules (id,owner_user_id,ownership_type,origin,name,description,content,name_i18n,description_i18n)
-SELECT (d->>'id')::uuid,(d->>'actor_id')::uuid,'system','package',d->>'name',d->>'description',d->>'content',d->'name_i18n',d->'description_i18n'
-FROM (SELECT $1::jsonb AS d) input
-`
-
-func (q *Queries) CreateImportRule(ctx context.Context, data []byte) error {
-	_, err := q.db.Exec(ctx, createImportRule, data)
 	return err
 }
 
@@ -196,11 +145,7 @@ const getImportTarget = `-- name: GetImportTarget :one
 SELECT data FROM (
     SELECT id, to_jsonb(s) AS data FROM skills s WHERE $1::text = 'skill' AND id = $2::uuid AND deleted_at IS NULL
     UNION ALL
-    SELECT id, to_jsonb(r) AS data FROM rules r WHERE $1::text = 'rule' AND id = $2::uuid AND deleted_at IS NULL
-    UNION ALL
     SELECT id, to_jsonb(c) AS data FROM connectors c WHERE $1::text = 'connector' AND id = $2::uuid AND deleted_at IS NULL
-    UNION ALL
-    SELECT id, to_jsonb(e) AS data FROM experts e WHERE $1::text = 'expert' AND id = $2::uuid AND deleted_at IS NULL
 ) t LIMIT 1
 `
 
@@ -283,48 +228,6 @@ func (q *Queries) InvalidateImportTools(ctx context.Context, dollar_1 string) er
 	return err
 }
 
-const linkImportExpertConnector = `-- name: LinkImportExpertConnector :exec
-INSERT INTO expert_connectors(expert_id,connector_id) VALUES ($1::uuid,$2::uuid)
-`
-
-type LinkImportExpertConnectorParams struct {
-	Column1 string
-	Column2 string
-}
-
-func (q *Queries) LinkImportExpertConnector(ctx context.Context, arg LinkImportExpertConnectorParams) error {
-	_, err := q.db.Exec(ctx, linkImportExpertConnector, arg.Column1, arg.Column2)
-	return err
-}
-
-const linkImportExpertRule = `-- name: LinkImportExpertRule :exec
-INSERT INTO expert_rules(expert_id,rule_id) VALUES ($1::uuid,$2::uuid)
-`
-
-type LinkImportExpertRuleParams struct {
-	Column1 string
-	Column2 string
-}
-
-func (q *Queries) LinkImportExpertRule(ctx context.Context, arg LinkImportExpertRuleParams) error {
-	_, err := q.db.Exec(ctx, linkImportExpertRule, arg.Column1, arg.Column2)
-	return err
-}
-
-const linkImportExpertSkill = `-- name: LinkImportExpertSkill :exec
-INSERT INTO expert_skills(expert_id,skill_id) VALUES ($1::uuid,$2::uuid)
-`
-
-type LinkImportExpertSkillParams struct {
-	Column1 string
-	Column2 string
-}
-
-func (q *Queries) LinkImportExpertSkill(ctx context.Context, arg LinkImportExpertSkillParams) error {
-	_, err := q.db.Exec(ctx, linkImportExpertSkill, arg.Column1, arg.Column2)
-	return err
-}
-
 const listExpiredImportUploads = `-- name: ListExpiredImportUploads :many
 SELECT to_jsonb(u) FROM resource_import_uploads u WHERE expires_at<=now() AND cleaned_at IS NULL
 ORDER BY expires_at LIMIT 10 FOR UPDATE SKIP LOCKED
@@ -351,7 +254,7 @@ func (q *Queries) ListExpiredImportUploads(ctx context.Context) ([][]byte, error
 }
 
 const listImportBindings = `-- name: ListImportBindings :many
-SELECT to_jsonb(b) FROM resource_import_bindings b WHERE publisher = $1 ORDER BY slug
+SELECT to_jsonb(b) FROM resource_import_bindings b WHERE publisher = $1 AND resource_type IN ('skill', 'connector') ORDER BY slug
 `
 
 func (q *Queries) ListImportBindings(ctx context.Context, publisher string) ([][]byte, error) {
@@ -424,49 +327,6 @@ func (q *Queries) ListImportHistory(ctx context.Context, arg ListImportHistoryPa
 			return nil, err
 		}
 		items = append(items, data)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listImportReferences = `-- name: ListImportReferences :many
-SELECT id, name FROM (
-    SELECT e.id::text AS id, e.name FROM expert_skills l JOIN experts e ON e.id=l.expert_id
-    WHERE $1::text='skill' AND l.skill_id=$2::uuid AND e.deleted_at IS NULL AND e.enabled
-    UNION ALL
-    SELECT e.id::text AS id, e.name FROM expert_rules l JOIN experts e ON e.id=l.expert_id
-    WHERE $1::text='rule' AND l.rule_id=$2::uuid AND e.deleted_at IS NULL AND e.enabled
-    UNION ALL
-    SELECT e.id::text AS id, e.name FROM expert_connectors l JOIN experts e ON e.id=l.expert_id
-    WHERE $1::text='connector' AND l.connector_id=$2::uuid AND e.deleted_at IS NULL AND e.enabled
-) refs
-`
-
-type ListImportReferencesParams struct {
-	Column1 string
-	Column2 string
-}
-
-type ListImportReferencesRow struct {
-	ID   string
-	Name string
-}
-
-func (q *Queries) ListImportReferences(ctx context.Context, arg ListImportReferencesParams) ([]ListImportReferencesRow, error) {
-	rows, err := q.db.Query(ctx, listImportReferences, arg.Column1, arg.Column2)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []ListImportReferencesRow{}
-	for rows.Next() {
-		var i ListImportReferencesRow
-		if err := rows.Scan(&i.ID, &i.Name); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -547,17 +407,6 @@ func (q *Queries) LockImportConnector(ctx context.Context, dollar_1 string) (str
 	return id, err
 }
 
-const lockImportExpert = `-- name: LockImportExpert :one
-SELECT id::text FROM experts WHERE id = $1::uuid FOR UPDATE
-`
-
-func (q *Queries) LockImportExpert(ctx context.Context, dollar_1 string) (string, error) {
-	row := q.db.QueryRow(ctx, lockImportExpert, dollar_1)
-	var id string
-	err := row.Scan(&id)
-	return id, err
-}
-
 const lockImportPublisher = `-- name: LockImportPublisher :one
 SELECT pg_advisory_xact_lock($1::bigint)
 `
@@ -567,17 +416,6 @@ func (q *Queries) LockImportPublisher(ctx context.Context, dollar_1 int64) (inte
 	var pg_advisory_xact_lock interface{}
 	err := row.Scan(&pg_advisory_xact_lock)
 	return pg_advisory_xact_lock, err
-}
-
-const lockImportRule = `-- name: LockImportRule :one
-SELECT id::text FROM rules WHERE id = $1::uuid FOR UPDATE
-`
-
-func (q *Queries) LockImportRule(ctx context.Context, dollar_1 string) (string, error) {
-	row := q.db.QueryRow(ctx, lockImportRule, dollar_1)
-	var id string
-	err := row.Scan(&id)
-	return id, err
 }
 
 const lockImportSkill = `-- name: LockImportSkill :one
@@ -669,24 +507,6 @@ func (q *Queries) RetireImportConnector(ctx context.Context, dollar_1 string) er
 	return err
 }
 
-const retireImportExpert = `-- name: RetireImportExpert :exec
-UPDATE experts SET enabled=false,revision=revision+1,updated_at=now() WHERE id=$1::uuid
-`
-
-func (q *Queries) RetireImportExpert(ctx context.Context, dollar_1 string) error {
-	_, err := q.db.Exec(ctx, retireImportExpert, dollar_1)
-	return err
-}
-
-const retireImportRule = `-- name: RetireImportRule :exec
-UPDATE rules SET enabled=false,revision=revision+1,updated_at=now() WHERE id=$1::uuid
-`
-
-func (q *Queries) RetireImportRule(ctx context.Context, dollar_1 string) error {
-	_, err := q.db.Exec(ctx, retireImportRule, dollar_1)
-	return err
-}
-
 const retireImportSkill = `-- name: RetireImportSkill :exec
 UPDATE skills SET enabled=false,revision=revision+1,updated_at=now() WHERE id=$1::uuid
 `
@@ -732,28 +552,6 @@ FROM (SELECT $1::jsonb AS d) input WHERE id=(d->>'id')::uuid
 
 func (q *Queries) UpdateImportConnector(ctx context.Context, data []byte) error {
 	_, err := q.db.Exec(ctx, updateImportConnector, data)
-	return err
-}
-
-const updateImportExpert = `-- name: UpdateImportExpert :exec
-UPDATE experts SET origin='package',name=d->>'name',description=d->>'description',prompt=d->>'prompt',avatar_s3_key=d->>'avatar_s3_key',
-       name_i18n=d->'name_i18n',description_i18n=d->'description_i18n',enabled=COALESCE((d->>'enabled')::boolean,true),revision=revision+1,updated_at=now()
-FROM (SELECT $1::jsonb AS d) input WHERE id=(d->>'id')::uuid
-`
-
-func (q *Queries) UpdateImportExpert(ctx context.Context, data []byte) error {
-	_, err := q.db.Exec(ctx, updateImportExpert, data)
-	return err
-}
-
-const updateImportRule = `-- name: UpdateImportRule :exec
-UPDATE rules SET origin='package',name=d->>'name',description=d->>'description',content=d->>'content',name_i18n=d->'name_i18n',description_i18n=d->'description_i18n',
-       enabled=COALESCE((d->>'enabled')::boolean,true),revision=revision+1,updated_at=now()
-FROM (SELECT $1::jsonb AS d) input WHERE id=(d->>'id')::uuid
-`
-
-func (q *Queries) UpdateImportRule(ctx context.Context, data []byte) error {
-	_, err := q.db.Exec(ctx, updateImportRule, data)
 	return err
 }
 

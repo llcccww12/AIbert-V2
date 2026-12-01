@@ -73,16 +73,14 @@ Agent 使用 OAuth access token 按资源类型读取，整体 `GET /api/v1/conf
 | --- | --- |
 | `GET /api/v1/settings` | `version`、脱敏 `settings` |
 | `GET /api/v1/models` | `version`、`models`、`model_gateway` |
-| `GET /api/v1/rules` | `version`、`rules` |
 | `GET /api/v1/skills` | `version`、`skills` |
-| `GET /api/v1/experts` | `version`、`experts` |
 | `GET /api/v1/connectors` | `version`、`connectors` |
 
 各接口返回独立的 `ETag` 和 `Cache-Control: private, no-cache`；携带该接口上次的 `If-None-Match`，可见内容未变时返回 `304`。`version` 是实际下发内容的 SHA-256 摘要，空资源列表为 `[]`。客户端按服务端、用户和接口隔离缓存，收到 `200` 后替换该类资源，不能继续使用响应中已移除的授权项。旧的全局 `schema_version`、`updated_at` 不再下发。
 
-设置与模型由各自业务服务读取。规则、技能、连接器仅加载自身目录及必要授权；专家目录会检查规则、技能和连接器依赖，因此依赖变化仍可更新专家版本。某类资源读取失败返回错误，只影响依赖它的请求。
+设置与模型由各自业务服务读取。技能和连接器各加载自身目录及相应授权。某类资源读取失败只影响依赖它的请求。
 
-模型列表中的 `model_gateway.base_url` 为代理 `/v1` 地址，`authentication` 固定为 `api_key`。专家清单、资源 resolve、技能包下载以及连接器工具和认证接口沿用原路径与权限规则。
+模型列表中的 `model_gateway.base_url` 为代理 `/v1` 地址，`authentication` 固定为 `api_key`。资源解析、技能包下载以及连接器工具和认证接口沿用原路径与权限规则。
 
 模型列表每项的 `id` 为平台内部模型 UUID，`model` 为 `model_id@id` 格式，由数据库 `models.model_id` 中配置的上游模型名称与内部 UUID 拼接。调用模型代理时，请求体的 `model` 参数使用列表项的 `model`，由代理精确定位配置、检查权限并转换为上游模型名称；代理仍支持直接使用内部 UUID 或原始模型名称。
 
@@ -163,15 +161,10 @@ Agent 模型列表包含 `ownership_type`（固定为 `system` / `user`）及 `u
 
 个人知识库通过 `POST /api/v1/kb` 创建，`GET/PUT/DELETE /api/v1/kb/{id}` 中只有详情对接收方开放。所有者使用同一分享接口，`resources[].type` 为 `kb`。接收方按只读或读写授权使用内容；读写可以新增、编辑、移动和删除文档，不能转分享、修改库设置或删除整库。所有者目录与详情返回 `shared_users`、`shared_groups`，详情的 `grants` 包含逐主体的 `access_level`。撤销或删除后，接收方的读取和检索立即重新检查权限。
 
-个人规则通过 `POST /api/v1/rules` 创建，`GET/PUT/DELETE /api/v1/rules/{id}` 仅供创建者维护，修改和删除需要 `If-Match`。个人规则可由创建者分享给指定用户、分组或根分组使用，接收方不能读取详情或修改、删除、转分享；所有者目录与详情返回 `shared_users` 和 `shared_groups`，详情的 `grants` 包含对应只读分享授权。个人规则不会强制应用，即使历史授权标记为 `required`。撤销后目录、资源解析和个人专家依赖校验不再允许接收方使用，删除规则时一并清理授权。系统规则以授权记录确定可见范围，`usage_requirement=required` 表示当前用户不可关闭，`optional` 表示可关闭；同一规则在管理界面统一设置强制性，已有按用户分别配置强制性的授权仍可读取。规则目录返回 `required`；Agent 首次见到规则时默认开启，之后自行维护非强制规则的开关状态，授权撤销时不再使用该规则。`/api/v1/resources/resolve` 始终包含强制规则，可选规则由 Agent 在 `rule_ids` 中显式选取（专家引用的规则另行返回）。
+技能与工具（Connector）的管理详情及授权接口中，每条 `grants` 保留 `user_id`，并返回只读的 `user: {id, name, email}`；分组、全员授权或已删除用户的 `user` 为 `null`。停用用户仍保留展示信息，便于撤销授权。
 
-技能、规则、工具（Connector）和专家的管理详情及授权接口中，每条 `grants` 保留 `user_id`，并返回只读的 `user: {id, name, email}`；分组、全员授权或已删除用户的 `user` 为 `null`。停用用户仍保留展示信息，便于撤销授权。
+个人技能和 Connector的所有者目录及管理详情返回 `shared_users: [{id, name, email}]`，未共享时为 `[]`，排除已删除用户。接收方和系统资源目录不返回此字段；用户名或邮箱变化会更新所有者目录的 ETag。个人 Connector 共享后，接收方可发现和调用工具；独立认证仍使用接收方自己的凭证，不复制所有者凭证，也不开放连接的管理权限。无认证连接可直接使用；撤销后目录、图标、工具读取、认证和网关请求立即重新检查权限。
 
-个人规则、技能、Connector 和专家的所有者目录及管理详情返回 `shared_users: [{id, name, email}]`，未共享时为 `[]`，排除已删除用户。接收方和系统资源目录不返回此字段；用户名或邮箱变化会更新所有者目录的 ETag。个人 Connector 共享后，接收方可发现和调用工具；独立认证仍使用接收方自己的凭证，不复制所有者凭证，也不开放连接的管理权限。无认证连接可直接使用；撤销后目录、图标、工具读取、认证和网关请求立即重新检查权限。
-
-个人专家通过 `POST /api/v1/experts` 创建，`GET/PUT/DELETE /api/v1/experts/{id}` 仅供所有者维护，修改和删除需要 `If-Match`。创建需要 `name`、`prompt`，编辑只要求 `name`；省略其他字段保留原值。个人专家可引用自己可用的规则、技能和连接；分享不自动扩散依赖授权，引用创建者个人规则的专家在未将该规则分享给接收方时标记不可用；接收方没有系统规则或技能使用权限时清单同样标记不可用，且不能经专家路径下载未授权技能。系统专家保留固定系统规则、技能的委托读取语义。管理员可查看、治理删除个人专家，不能编辑、复制或调整其启用状态和共享范围。
-
-系统和个人专家均不绑定模型，创建、编辑、详情和清单不再声明或返回 `default_model_id`；客户端应在会话层独立选择模型。模型的启停、删除和授权变化不影响专家可用性或资源清单版本。
 
 可用列表仅下发启用的模型。上游地址和密钥不会下发给分享接收方；所有模型密钥都不在 API 响应中返回。管理员在 Agent 侧也需要得到分享才能使用他人的个人模型。
 
@@ -185,12 +178,11 @@ Agent 模型列表包含 `ownership_type`（固定为 `system` / `user`）及 `u
 
 请求参数采用字段白名单，密码、密钥、凭证、Header、OAuth Token、URL、内容正文及未知配置默认脱敏。JSON 捕获最多 64 KiB，超限、无效 JSON 和上传文件仅记录省略标记；失败原因只保存标准 HTTP 状态说明。来源 IP 取实际连接地址，不信任任意转发头；部署在反向代理后时显示代理地址。历史记录中未采集的 IP、请求 ID 等字段展示为空。
 
-
 ## 资源所有者
 
-模型、规则、技能、Connector 和专家的公开回包统一使用 `user: {id, name, email}`，移除 `owner_user_id` 和 `owner_name`。系统资源的 user 表示创建者，个人资源表示所有者。客户端使用 `ownership_type` 和 `user.id` 判断归属；姓名或邮箱变化会更新资源目录版本。数据库归属外键继续用于服务端权限校验。
+模型、技能和 Connector的公开回包统一使用 `user: {id, name, email}`，移除 `owner_user_id` 和 `owner_name`。系统资源的 user 表示创建者，个人资源表示所有者。客户端使用 `ownership_type` 和 `user.id` 判断归属；姓名或邮箱变化会更新资源目录版本。数据库归属外键继续用于服务端权限校验。
 
-凭证响应（含 `credentials` 和管理端工具上下文）也使用 `user: {id, name, email}`，不再返回 `user_id`。这里是凭证所属的平台用户，不是 Connector 所有者或上游 OAuth 账户；集中凭证返回 `user: null`。连接列表保留空 `tools` 数组及对应 `tools_version`，但不查询远端；独立认证的工具字段位于每份凭证下。为兼容旧客户端，专家 manifest 和资源解析继续返回 `tools` 与 `tools_version`，不返回 `tools_path`。独立认证在专家清单内嵌的每份当前用户凭证下返回工具与版本，resolve 选定后提升到连接对象；未认证凭证的工具为 `[]`。工具结构与 REST 工具接口一致（包含 `input_schema`），版本为工具内容的哈希；内置知识库直接返回本地定义，工具 ID 沿用工具名称。普通 MCP 保留既有工具 ID，未配置工具使用稳定 ID。工具也可通过下述实时 REST 接口或 MCP `tools/list` 获取。
+凭证响应（含 `credentials` 和管理端工具上下文）也使用 `user: {id, name, email}`，不再返回 `user_id`。这里是凭证所属的平台用户，不是 Connector 所有者或上游 OAuth 账户；集中凭证返回 `user: null`。连接列表保留空 `tools` 数组及对应 `tools_version`，但不查询远端；独立认证的工具字段位于每份凭证下。资源解析继续返回 `tools` 与 `tools_version`，不返回 `tools_path`。资源解析选定独立认证凭证后，将其工具与版本返回在连接对象上；未认证凭证的工具为 `[]`。工具结构与 REST 工具接口一致（包含 `input_schema`），版本为工具内容的哈希；内置知识库直接返回本地定义，工具 ID 沿用工具名称。普通 MCP 保留既有工具 ID，未配置工具使用稳定 ID。工具也可通过下述实时 REST 接口或 MCP `tools/list` 获取。
 
 ## MCP 代理
 
@@ -204,7 +196,7 @@ API Key 通过全局 `POST /api/v1/api-keys` 创建，负责认证调用用户�
 
 集中和独立认证的每份凭证都有独立地址；认证连接省略凭证 ID 时返回 `400 credential_selection_required`。集中凭证仅供有该连接使用权的用户调用，独立凭证还必须属于调用用户。免认证仍需平台 API Key 和连接使用权。请求 `/mcp` 返回 404。
 
-`GET /api/v1/connectors` 仅返回连接及凭证元数据（含内置知识库），保留 `tools: []` 与空数组对应的 `tools_version`，不发起远端工具查询；其 ETag 不随远端工具变化。专家清单、资源 resolve 和管理员专家预览保留实时 `tools` 与 `tools_version`，无工具时为 `[]`。目录版本及 ETag 随返回内容变化；兼容工具查询遇到 MCP 上游故障时记录 WARN 日志（事件 `mcp.catalog.tools.failed`，含 `connector_id`、凭证 ID `resource_id` 及 `upstream_error_code`），对应连接或凭证标记 `connection_status=error` 并返回 `tools: []` 及其哈希，不回退旧目录缓存，也不阻断其他连接、专家清单或资源解析。权限校验、数据库错误及请求取消仍正常返回；显式 REST 工具查询、连接测试和 MCP 调用仍报告实际错误。独立连接的每份 `credentials` 各自提供网关，resolve 选定后返回到连接对象，并按所选凭证获取工具；集中连接返回当前集中凭证的 ID 和地址。需要重新认证的凭证不下发可调用网关。示例：
+`GET /api/v1/connectors` 仅返回连接及凭证元数据（含内置知识库），保留 `tools: []` 与空数组对应的 `tools_version`，不发起远端工具查询；其 ETag 不随远端工具变化。资源解析 和管理员专家预览保留实时 `tools` 与 `tools_version`，无工具时为 `[]`。目录版本及 ETag 随返回内容变化；兼容工具查询遇到 MCP 上游故障时记录 WARN 日志（事件 `mcp.catalog.tools.failed`，含 `connector_id`、凭证 ID `resource_id` 及 `upstream_error_code`），对应连接或凭证标记 `connection_status=error` 并返回 `tools: []` 及其哈希，不回退旧目录缓存，也不阻断其他连接、专家清单或资源解析。权限校验、数据库错误及请求取消仍正常返回；显式 REST 工具查询、连接测试和 MCP 调用仍报告实际错误。独立连接的每份 `credentials` 各自提供网关，resolve 选定后返回到连接对象，并按所选凭证获取工具；集中连接返回当前集中凭证的 ID 和地址。需要重新认证的凭证不下发可调用网关。示例：
 
 ```json
 {
@@ -248,7 +240,7 @@ Accept: application/json, text/event-stream
 
 专家 manifest、资源 resolve 和管理员预览在服务端应用工具允许／排除规则，拒绝规则优先，`tools_version` 基于过滤后的工具计算；同时保留规则字段供客户端展示。代理校验用户的连接和凭证访问权及实时工具启停状态；请求中没有专家身份上下文，专家清单的过滤不构成代理授权边界。
 
-专家清单、资源 resolve、REST 工具接口及所有认证模式的 MCP `tools/list` 均实时发现远端工具，不回退旧目录。各认证模式保留历史工具 ID 和启停配置，独立认证的单价固定为零；无认证／集中认证叠加本地单价，没有配置记录时默认开启、单价为零。查询和连接测试均不创建工具记录。`PATCH /api/admin/v1/connectors/{id}/tools/{toolID}` 兼容省略 `name` 的旧请求：已有配置按 ID 更新，无认证／集中认证的新工具实时反查名称后创建配置；独立认证仅允许修改已有配置的开关，不新增配置。数据库历史目录记录不清理，但描述和 Schema 不再用于回包。连接器详情不再返回基于旧目录计算的 `tool_count`、`enabled_tool_count`。
+资源解析、REST 工具接口及所有认证模式的 MCP `tools/list` 均实时发现远端工具，不回退旧目录。各认证模式保留历史工具 ID 和启停配置，独立认证的单价固定为零；无认证／集中认证叠加本地单价，没有配置记录时默认开启、单价为零。查询和连接测试均不创建工具记录。`PATCH /api/admin/v1/connectors/{id}/tools/{toolID}` 兼容省略 `name` 的旧请求：已有配置按 ID 更新，无认证／集中认证的新工具实时反查名称后创建配置；独立认证仅允许修改已有配置的开关，不新增配置。数据库历史目录记录不清理，但描述和 Schema 不再用于回包。连接器详情不再返回基于旧目录计算的 `tool_count`、`enabled_tool_count`。
 
 入口为无状态 Streamable HTTP：POST 返回 JSON，通知返回空的 202，GET/DELETE 返回 405；不产生下游 `Mcp-Session-Id`，不提供主动推送、resources、prompts 或 sampling/elicitation。上游支持 HTTP POST 的 JSON/SSE 响应，每次调用独立握手并在结束后发送 DELETE 清理上游会话；不支持旧版 GET SSE 传输、跨调用上游会话状态或本地 stdio 进程。非空 Origin 必须与 `AIBERTAI_PUBLIC_URL` 同源。
 
@@ -263,7 +255,6 @@ OAuth MCP 创建、详情和管理列表响应提供 `callback_url`，格式为 
 `POST /api/admin/v1/connectors/{id}/oauth/authorizations`（集中认证）或 `POST /api/v1/connectors/{id}/oauth/authorizations`（独立认证）请求体为 `{"name":"凭证名称"}`，生成带 state 和 PKCE 的授权 URL，`redirect_uri` 与 `callback_url` 一致。浏览器回调无需登录凭据，服务端核验路径 id、state、事务有效期、发起人权限和配置版本，单次消费后交换 Token，并按集中或独立认证上下文保存。保存凭证后服务端自动测试 MCP 连接与工具发现，不保存工具目录，完成测试尝试后授权状态才变为 `succeeded`。成功页面提示返回 AIbertAI，发起端通过授权事务状态接口查询结果；连接测试失败不撤销已保存的认证，凭证的 `connection_status` 和 `last_error` 记录测试结果。
 
 原有 OAuth 应用需将统一的 `/oauth/connectors/callback` 更新为各 MCP 的专属地址，再重新发起授权。
-
 
 ## Connector 多凭证
 
@@ -311,17 +302,6 @@ OAuth MCP 创建、详情和管理列表响应提供 `callback_url`，格式为 
 免认证的 `credential_id` 为空字符串。上游测试失败返回 502 和脱敏错误，凭证仍保留，最近测试状态记录为 error。查看工具每次实时发现上游目录，失败直接返回错误；成功返回 `{"items":[...]}`；每项包含 `id`、上游 `name`、`description`、`input_schema`、`enabled` 和 `credits_per_call`。
 
 MCP Inspector 等标准 MCP 客户端单独调试时，复用全局创建的 `mcp:invoke` API Key，选择 Streamable HTTP，地址填写选中凭证的 `mcp_gateway.url`，Header 配置为 `Authorization: Bearer <api_key>`。更换凭证时切换地址，Key 可以继续使用。按上面的握手流程连接后，`tools/list` 仅返回该地址下可用的工具，`tools/call` 使用列表返回的工具名称。`ping` 仅检查网关是否响应，`tools/list` 每次实时发现工具；REST `/test` 用于显式检查并保存最近连接测试状态，不再维护目录缓存。
-
-## 宿主安装接入
-
-管理员安装命令、宿主列表和撤销接口位于 `admin.yaml`。独立宿主的注册、签名挑战、预检心跳和发行文件协议位于 `host.yaml`；不使用用户 OAuth token，不提供任意宿主命令执行。安装部署见 [说明](../../engine/INSTALL.md)。
-
-## 云端环境控制
-
-`admin.yaml` 定义环境预设、宿主可调度容量、用户额度与环境管理；`agent.yaml` 定义用户预设、本人额度与预留占用、环境列表、创建、启停和删除；`host.yaml` 定义签名 exchange 与规范化规格。用户接口显式要求 `environment:read` 或 `environment:manage`，不扩展旧 token 默认权限。环境与操作列表返回 `{items,page,page_size}`，每页最多 100 条。创建和修改返回 HTTP 202；停止／删除确认后才释放计算预留，持久存储继续保留。字段、幂等和状态判断见 [操作说明](../../design/environment-control.md)。
-
-客户端接口接入契约见 [云电脑客户端接口](../../design/environment-client-api.md)，包含权限、幂等、状态判断和现有中转连接；本仓不实现客户端界面。
-
 
 ### 知识库读写权限
 

@@ -13,10 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"aibertai.local/backend/internal/expert"
 	"aibertai.local/backend/internal/mcp"
 	"aibertai.local/backend/internal/resource"
-	"aibertai.local/backend/internal/rule"
 	"aibertai.local/backend/internal/skill"
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -82,19 +80,15 @@ func TestResourceOriginPagination(t *testing.T) {
 		return out
 	}
 	store := resource.NewStore(pool)
-	for _, kind := range []string{"skill", "expert", "connector", "rule"} {
+	for _, kind := range []string{"skill", "connector"} {
 		t.Run(kind, func(t *testing.T) {
 			router := chi.NewRouter()
 			table := kind + "s"
 			switch kind {
 			case "skill":
 				skill.NewService(store, nil).CRUD.Register(router)
-			case "expert":
-				expert.NewService(store).CRUD.Register(router)
 			case "connector":
 				mcp.NewService(store, "https://example.com").Connectors.Register(router)
-			case "rule":
-				rule.NewService(store).Register(router)
 			}
 			for _, n := range []int{10, 15, 20, 30, 40, 50, 60, 70, 80} {
 				ownership, origin := "system", "local"
@@ -112,12 +106,8 @@ func TestResourceOriginPagination(t *testing.T) {
 				switch kind {
 				case "skill":
 					query = `INSERT INTO skills(id,owner_user_id,ownership_type,origin,name,description,package_file_name,package_s3_key,package_size_bytes,package_sha256) VALUES($1,$2,$3,$4,$5,$6,'test.zip','test',0,'test')`
-				case "expert":
-					query = `INSERT INTO experts(id,owner_user_id,ownership_type,origin,name,description,prompt,created_by_user_id) VALUES($1,$2,$3,$4,$5,$6,$6,$2)`
 				case "connector":
 					query = `INSERT INTO connectors(id,owner_user_id,ownership_type,origin,name,description,url,authorization_mode) VALUES($1,$2,$3,$4,$5,$6,'https://example.com/mcp','none')`
-				case "rule":
-					query = `INSERT INTO rules(id,owner_user_id,ownership_type,origin,name,description,content) VALUES($1,$2,$3,$4,$5,$6,$6)`
 				}
 				exec(t, query, id(n), owner, ownership, origin, name, description)
 				if origin == "package" {

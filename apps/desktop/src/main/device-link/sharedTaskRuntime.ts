@@ -1,4 +1,5 @@
 import { SHARED_TASK_CAPABILITY } from '@cindy/device-link';
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import type { PeerLinks } from '@cindy/agent-net';
 import type { DelegationRequest } from '@cindy/agent-net-protocol';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
@@ -11,12 +12,13 @@ import {
   type PreparedSharedTaskClosure,
 } from '../localDb/sharedTasks.js';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from '../appSessionState.js';
-import { getAuthState, getCurrentUserId, getDeviceId, getActiveAuthRealm } from '../authManager.js';
+import { getAuthState, getCurrentUserId, getDeviceId, getActiveAuthRealm } from './sharingIdentity.js';
 import { createLogger } from '../logger.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { captureSharedTaskBoundaryClose, forgetSharedTaskList, sharedTaskApi } from './sharedTaskApi.js';
 import { SharedTaskHost, type SharedTaskCreationState } from './sharedTaskHost.js';
 import { setSharedTaskDispatchHost } from './sharedTaskDispatch.js';
+import { checkAlbertSharedTaskAccess } from './albertSharedTaskPolicy.js';
 
 const log = createLogger('shared-task');
 const LOCAL_JOURNAL_REFRESH_MS = 5_000;
@@ -61,6 +63,7 @@ export function startSharedTaskRuntime(options: {
   const host = new SharedTaskHost({
     api: sharedTaskApi, journal: createSharedTaskJournal(db.client),
     ownerAccountId, hostDeviceId: getDeviceId(), creationState, isCurrent: current,
+    checkMemberAccess: ALBERT_DESKTOP_BRAND ? checkAlbertSharedTaskAccess : undefined,
     async readSession(sessionId) {
       const rows = await db.client.query<{ id: string; title: string; status: string; source: string | null }>(
         'SELECT id, title, status, source FROM sessions WHERE id = ? LIMIT 1', [sessionId]);
@@ -159,9 +162,13 @@ export async function authorizeSharedTaskTransportRequest(request: DelegationReq
   await host.refresh(request.resourceId);
   if (tryGetSharedTaskHost() !== host) return false;
   const detail = host.detail(request.resourceId), member = detail?.guests.find(g => g.memberId === request.scope.memberId);
-  return !!detail && detail.hostDeviceId === request.hostDeviceId && member?.accountId === request.scope.guestSubject
+  if (!(detail && detail.hostDeviceId === request.hostDeviceId && member?.accountId === request.scope.guestSubject
     && member.version === request.scope.memberVersion && member.deviceIds.includes(request.guestDeviceId)
-    && host.authorize(request.resourceId, { accountId: member.accountId, deviceId: request.guestDeviceId }, detail.sessionId, 'history.read').allowed;
+    && host.authorize(request.resourceId, { accountId: member.accountId, deviceId: request.guestDeviceId }, detail.sessionId, 'history.read').allowed)) return false;
+  if (!ALBERT_DESKTOP_BRAND) return true;
+  const allowed = await checkAlbertSharedTaskAccess(detail.sessionId, member.accountId);
+  return allowed && tryGetSharedTaskHost() === host &&
+    host.authorize(request.resourceId, { accountId: member.accountId, deviceId: request.guestDeviceId }, detail.sessionId, 'history.read').allowed;
 }
 
 export function requireSharedTaskHost(): SharedTaskHost {

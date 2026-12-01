@@ -34,7 +34,7 @@ vi.mock('../../downloader/index.js', () => ({
 vi.mock('../../manifestService.js', () => ({
   fetchManifest: vi.fn(async () => ({ app: {} })),
   getCachedManifest: vi.fn(() => ({ app: {} })),
-  getBaseUrl: () => 'https://cdn.test',
+  getAgentRuntimeBaseUrl: () => 'https://cdn.test',
   getPlatformKey: () => 'darwin-arm64',
 }));
 

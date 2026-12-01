@@ -82,3 +82,25 @@ func TestReleaseFeedDisabledWithoutDirectory(t *testing.T) {
 		t.Fatalf("status = %d, want 404", res.Code)
 	}
 }
+
+func TestDownloadCatalogUsesPublishedInstaller(t *testing.T) {
+	dir := t.TempDir()
+	file := "releases/darwin-arm64/1.2.3/aibert-1.2.3-arm64.zip"
+	if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, file)), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, file), []byte("abc"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	manifest := `{"app":{"version":"1.2.3","installer":{"file":"` + file + `","size":3}}}`
+	if err := os.WriteFile(filepath.Join(dir, "manifest-darwin-arm64.json"), []byte(manifest), 0600); err != nil {
+		t.Fatal(err)
+	}
+	router := chi.NewRouter()
+	Register(router, dir)
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, prefix+"downloads.json", nil))
+	if want := "{\"macos_arm64\":\"" + prefix + file + "\"}\n"; response.Code != 200 || response.Body.String() != want {
+		t.Fatalf("status = %d, response = %s", response.Code, response.Body.String())
+	}
+}

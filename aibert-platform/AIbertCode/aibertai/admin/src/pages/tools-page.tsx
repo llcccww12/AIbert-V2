@@ -1,3 +1,4 @@
+import { EnterpriseResourceNav } from "@/components/enterprise-resource-nav"
 import {
   ConnectorCredentials,
   type ConnectorCredentialsHandle,
@@ -740,6 +741,7 @@ export function ToolsPage() {
 
   return (
     <section className="resource-page-layout">
+      <EnterpriseResourceNav />
       <ResourceList
         page={batch.page}
         error={subjects.error}

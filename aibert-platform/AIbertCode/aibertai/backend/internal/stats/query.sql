@@ -506,9 +506,7 @@ SELECT jsonb_build_object(
         'models', (SELECT count(*) FROM models WHERE owner_user_id = m.id AND deleted_at IS NULL),
         'knowledge_bases', NULL,
         'skills', (SELECT count(*) FROM skills WHERE owner_user_id = m.id AND origin = 'local' AND deleted_at IS NULL),
-        'experts', (SELECT count(*) FROM experts WHERE created_by_user_id = m.id AND origin = 'local' AND deleted_at IS NULL),
-        'connectors', (SELECT count(*) FROM connectors WHERE owner_user_id = m.id AND origin = 'local' AND deleted_at IS NULL),
-        'rules', (SELECT count(*) FROM rules WHERE owner_user_id = m.id AND origin = 'local' AND deleted_at IS NULL)),
+        'connectors', (SELECT count(*) FROM connectors WHERE owner_user_id = m.id AND origin = 'local' AND deleted_at IS NULL)),
     'activity', jsonb_build_object('from', b.first_day::text, 'until', b.today::text,
         'days', (SELECT jsonb_agg(jsonb_build_object('date', d.day::text, 'conversations', coalesce(a.conversations, 0)) ORDER BY d.day)
             FROM days d LEFT JOIN activity a ON a.day = d.day)),

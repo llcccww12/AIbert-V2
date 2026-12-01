@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"net/http"
 	"strings"
 	"time"
@@ -15,15 +14,15 @@ func (c *client) desktopCatalog(ctx context.Context, auth authorization, kind st
 	items := []json.RawMessage{}
 	for page := 1; page <= 100; page++ {
 		var result struct {
-			Models, Experts, Skills, Rules []json.RawMessage
-			Total                          int `json:"total_count"`
+			Models, Skills []json.RawMessage
+			Total          int `json:"total_count"`
 		}
 		path := fmt.Sprintf("/api/v1/%s?page=%d&page_size=100", kind, page)
 		if err := c.json(ctx, http.MethodGet, path, auth.Access, "", nil, &result); err != nil {
 			return nil, err
 		}
 		rows := map[string][]json.RawMessage{
-			"models": result.Models, "experts": result.Experts, "skills": result.Skills, "rules": result.Rules,
+			"models": result.Models, "skills": result.Skills,
 		}[kind]
 		items = append(items, rows...)
 		if len(rows) == 0 || len(items) >= result.Total {
@@ -201,13 +200,6 @@ func (h *relaySessionHost) desktopResource(ctx context.Context, method string, r
 			}
 			op.Verb, op.ETag, refresh = http.MethodDelete, p.ETag, true
 		}
-	case "_monkeyai/resources/experts/details":
-		if p.ID == "" {
-			return nil, errors.New("invalid_request")
-		}
-		op.Path = "/api/v1/experts/" + p.ID + "/manifest"
-	case "_monkeyai/resources/experts/tags":
-		op.Path = "/api/v1/experts/tags"
 	case "_monkeyai/resources/connectors/tags":
 		op.Path = "/api/v1/connectors/tags"
 	case "_monkeyai/resources/skills/content", "_monkeyai/resources/skills/manifest":
@@ -219,7 +211,7 @@ func (h *relaySessionHost) desktopResource(ctx context.Context, method string, r
 		op.Path = "/api/v1/skills/tags"
 	case "_monkeyai/resources/get", "_monkeyai/resources/save", "_monkeyai/resources/delete":
 		switch p.Kind {
-		case "expert", "connector", "rule", "skill":
+		case "connector", "skill":
 			op.Path = "/api/v1/" + p.Kind + "s"
 		default:
 			return nil, errors.New("resource_operation_unavailable")
@@ -333,65 +325,4 @@ func (h *relaySessionHost) setDesktopSessionModel(ctx context.Context, method st
 		return nil, err
 	}
 	return map[string]any{"model": row.Model, "thinking": row.Thinking}, nil
-}
-
-// bindDSHRules adds the rules turned on for this conversation (and rules an
-// administrator requires) to the turn. A rule the conversation has not
-// chosen follows the default from Settings.
-func (h *relaySessionHost) bindDSHRules(ctx context.Context, session acpSession) (context.Context, error) {
-	if h.live == nil || h.live.client == nil {
-		return ctx, nil
-	}
-	h.live.mu.Lock()
-	enabled := maps.Clone(h.live.connectorPrefs.Enabled)
-	chosen := session.ConnectorPreferences
-	if current, ok := h.live.sessions[session.ID]; ok && current.ConnectorPreferences != nil {
-		chosen = current.ConnectorPreferences
-	}
-	if enabled == nil {
-		enabled = map[string]bool{}
-	}
-	if chosen != nil {
-		for key, value := range chosen.Enabled {
-			if strings.HasPrefix(key, "rule/") {
-				enabled[key] = value
-			}
-		}
-	}
-	h.live.mu.Unlock()
-	auth, err := h.live.authorization(ctx)
-	if err != nil {
-		return ctx, err
-	}
-	rows, err := h.live.client.desktopCatalog(ctx, auth, "rules")
-	var status *backendHTTPError
-	if errors.As(err, &status) && status.Status == http.StatusNotFound {
-		return ctx, nil // backend without personal rules
-	}
-	if err != nil {
-		return ctx, err
-	}
-	var text strings.Builder
-	var applied []string
-	for _, raw := range rows {
-		var rule struct {
-			ID, Content string
-			Required    bool
-		}
-		if json.Unmarshal(raw, &rule) != nil || strings.TrimSpace(rule.Content) == "" ||
-			!rule.Required && !enabled["rule/server/"+rule.ID] {
-			continue
-		}
-		applied = append(applied, rule.ID)
-		text.WriteString("\n\n")
-		text.WriteString(strings.TrimSpace(rule.Content))
-		if text.Len() > 128<<10 {
-			return ctx, errors.New("rule_instructions_too_large")
-		}
-	}
-	if text.Len() == 0 {
-		return ctx, nil
-	}
-	ctx = context.WithValue(ctx, dshAppliedRulesKey{}, applied)
-	return context.WithValue(ctx, dshRuleInstructionsKey{}, strings.TrimSpace(text.String())), nil
 }

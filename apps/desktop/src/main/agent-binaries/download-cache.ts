@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { app } from 'electron';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
 import { createDownloader, type DownloadOptions, type DownloadResult } from '../downloader/index.js';
 import { withCrossProcessLock } from '../device-link/crossProcessLock.js';
-import { getBaseUrl, getPlatformKey } from '../manifestService.js';
+import { getAgentRuntimeBaseUrl, getPlatformKey } from '../manifestService.js';
 import { createLogger } from '../logger.js';
 import type { VendorAsset } from './manifest.js';
 import type { VendorKey } from './types.js';
@@ -19,7 +20,7 @@ function rootFor(vendor: VendorKey): string {
 }
 
 function identity(asset: VendorAsset): string {
-  return JSON.stringify({ source: getBaseUrl(), platform: getPlatformKey(), ...asset, sha256: asset.sha256.toLowerCase() });
+  return JSON.stringify({ source: getAgentRuntimeBaseUrl(), platform: getPlatformKey(), ...asset, sha256: asset.sha256.toLowerCase() });
 }
 
 function directoryFor(vendor: VendorKey, asset: VendorAsset): string | undefined {
@@ -72,10 +73,11 @@ export function prefetchBinaryDownload(vendor: VendorKey, asset: VendorAsset, si
       // as an installed runtime by either this process or an older Cindy version.
       backgroundDownload ??= createDownloader();
       await backgroundDownload({
-        url: `${getBaseUrl()}/${asset.file}`,
+        url: `${getAgentRuntimeBaseUrl()}/${asset.file}`,
         targetPath: path.join(directory, 'archive'),
         sha256: asset.sha256.toLowerCase(),
         expectedSize: asset.size,
+        ...(BRAND_IDENTITY === AIBERT_BRAND_IDENTITY ? { redirect: 'error' as const } : {}),
         signal,
         timeout: { totalMs: 180_000 },
         retry: { maxAttempts: 3 },

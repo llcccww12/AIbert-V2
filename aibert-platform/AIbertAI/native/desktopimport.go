@@ -13,7 +13,6 @@ import (
 	"net/url"
 	"os"
 	"path"
-	"reflect"
 	"slices"
 	"strings"
 )
@@ -21,7 +20,6 @@ import (
 const desktopImportReceipt = "legacy-resource-import-v3.json"
 
 type desktopImportResult struct {
-	Experts    int      `json:"experts"`
 	Connectors int      `json:"connectors"`
 	Pending    []string `json:"pending,omitempty"`
 }
@@ -52,14 +50,6 @@ type desktopImportedResource struct {
 	Credentials []struct {
 		ID, Name string
 	}
-}
-
-type legacyExpertBundle struct {
-	ID, Name, Description string
-	Version               int    `json:"schema_version"`
-	Prompt                string `json:"prompt_file"`
-	Rules, Skills         []struct{ Path string }
-	Builtin               builtinToolPreferences `json:"builtin_tools"`
 }
 
 func readLegacyResource(root *os.Root, file string, limit int64) ([]byte, error) {
@@ -256,32 +246,6 @@ func (h *relaySessionHost) importLegacyResources(ctx context.Context, auth autho
 			saveConnector(item.ID, entry)
 		}
 
-		experts, err := legacyIndex(engine, "experts")
-		if err != nil {
-			report.Pending = append(report.Pending, "legacy_expert_catalog_invalid")
-		}
-		seen := map[string]bool{}
-		for _, item := range experts.Resources {
-			if item.Origin != "local" || item.Scope != "mine" || item.ID == "" || seen[item.ID] {
-				continue
-			}
-			seen[item.ID] = true
-			input, runtime, err := legacyExpertInput(engine, item.Path, item.ID, connectors, imported.Local)
-			if err != nil {
-				report.Pending = append(report.Pending, err.Error())
-				continue
-			}
-			saved, err := c.importDesktopResource(ctx, auth, "experts", item.ID, input)
-			if err != nil {
-				report.Pending = append(report.Pending, "legacy_expert_import_failed")
-				continue
-			}
-			if len(runtime.LocalTools)+len(runtime.DesignTools)+len(runtime.Builtin.Whitelist)+len(runtime.Builtin.Blacklist) != 0 && !reflect.DeepEqual(imported.Experts[saved.ID], runtime) {
-				imported.Experts[saved.ID] = runtime
-				importedChanged = true
-			}
-			report.Experts++
-		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		report.Pending = append(report.Pending, "legacy_profile_unavailable")
 	}
@@ -300,7 +264,7 @@ func (h *relaySessionHost) importLegacyResources(ctx context.Context, auth autho
 	}
 	slices.Sort(report.Pending)
 	report.Pending = slices.Compact(report.Pending)
-	if len(report.Pending) == 0 && report.Connectors+report.Experts > 0 {
+	if len(report.Pending) == 0 && report.Connectors > 0 {
 		data, _ := json.Marshal(report)
 		if err := writeSourceState(state, desktopImportReceipt, data); err != nil {
 			report.Pending = []string{"legacy_import_receipt_unavailable"}
@@ -373,77 +337,4 @@ func legacyConnectorInput(entry legacyMCP) (map[string]any, error) {
 		input["http_headers"] = headers
 	}
 	return input, nil
-}
-
-func legacyExpertInput(root *os.Root, location, id string, connectors map[string]string, local map[string]legacyMCP) (map[string]any, importedExpertRuntime, error) {
-	var runtime importedExpertRuntime
-	location = path.Clean(location)
-	badBundle := errors.New("legacy_expert_bundle_invalid")
-	if !strings.HasPrefix(location, "experts/") {
-		return nil, runtime, badBundle
-	}
-	bundle, err := root.OpenRoot(location)
-	if err != nil {
-		return nil, runtime, badBundle
-	}
-	defer bundle.Close()
-	var manifest struct {
-		Version  int `json:"schema_version"`
-		Kind, ID string
-		Entry    string
-		Requires struct {
-			HostTools []string `json:"host_tools"`
-			MCP       []string `json:"agent_mcp_servers"`
-		}
-	}
-	data, err := readLegacyResource(bundle, "bundle.json", 1<<20)
-	if err != nil || json.Unmarshal(data, &manifest) != nil || manifest.Version != 1 || manifest.Kind != "expert" || manifest.ID != id {
-		return nil, runtime, badBundle
-	}
-	var expert legacyExpertBundle
-	data, err = readLegacyResource(bundle, manifest.Entry, 1<<20)
-	if err != nil || json.Unmarshal(data, &expert) != nil || expert.Version != 1 || expert.ID != id {
-		return nil, runtime, badBundle
-	}
-	runtime.Builtin = expert.Builtin
-	for _, name := range manifest.Requires.HostTools {
-		if designTool(name) {
-			runtime.DesignTools = append(runtime.DesignTools, name)
-			continue
-		}
-		if !slices.Contains(legacyWorkspaceToolNames, name) && name != workspaceReadTool && name != workspaceWriteTool && name != legacyPatchTool {
-			return nil, runtime, errors.New("legacy_expert_host_tools_unsupported")
-		}
-	}
-	links := []map[string]any{}
-	for _, key := range manifest.Requires.MCP {
-		connectorID := connectors[key]
-		if connectorID == "" {
-			return nil, runtime, errors.New("legacy_expert_connector_unavailable")
-		}
-		if _, exists := local[connectorID]; exists {
-			runtime.LocalTools = append(runtime.LocalTools, connectorID)
-			continue
-		}
-		links = append(links, map[string]any{"connector_id": connectorID, "required": true})
-	}
-	files := []string{expert.Prompt}
-	for _, rule := range expert.Rules {
-		files = append(files, rule.Path)
-	}
-	for _, skill := range expert.Skills {
-		files = append(files, path.Join(skill.Path, "SKILL.md"))
-	}
-	var instructions strings.Builder
-	for _, file := range files {
-		body, err := readLegacyResource(bundle, file, 256<<10)
-		if err != nil || instructions.Len()+len(body)+2 > 256<<10 {
-			return nil, runtime, badBundle
-		}
-		if instructions.Len() > 0 {
-			instructions.WriteString("\n\n")
-		}
-		instructions.Write(body)
-	}
-	return map[string]any{"name": expert.Name, "description": expert.Description, "prompt": instructions.String(), "connectors": links}, runtime, nil
 }

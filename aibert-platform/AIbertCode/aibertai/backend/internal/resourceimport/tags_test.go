@@ -23,7 +23,7 @@ func TestTaggedManifest(t *testing.T) {
 	if pkg.Manifest.ManifestSHA256 != digest(data) {
 		t.Fatal("带标签的 manifest 未使用实际文件指纹")
 	}
-	for _, entry := range append(append([]Entry{}, pkg.Manifest.AgentResources.Skills...), pkg.Manifest.AgentResources.Rules...) {
+	for _, entry := range pkg.Manifest.AgentResources.Skills {
 		if !slices.Equal(entry.Tags, []string{"测试办公"}) {
 			t.Fatalf("标签丢失: %+v", entry)
 		}

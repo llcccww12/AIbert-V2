@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import { desktopClientBuildEnv } from '../../scripts/shared/client-endpoint-build-env.mjs';
 import { cindyRuntimeSourcePlugin } from './cindy-runtime-source';
+import { guardPrivateServiceBundle } from './forge-guard-private-services';
 
 const configDir = path.dirname(fileURLToPath(import.meta.url));
 // 登录 scenario fixtures 的生产空 stub(implementation-plan Step 0 WHAT4 生产排除
@@ -18,12 +19,15 @@ const loginFixturesStub = path.resolve(
 const DEV_WATCH_BUILD_DELAY_MS = 250;
 
 export default defineConfig(({ mode }) => {
+  const aibertPackage = process.env.VITE_ALBERT_BRAND === '1';
+  const aibertDev = mode === 'development' && process.env.VITE_ALBERT_DEV === '1';
+  const privateDeployment = aibertPackage || aibertDev;
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   // Local dev does not go through dev-remote-env.mjs, so provide the same
   // production service endpoints from the shared config at bundle time. An
   // explicit .env/process override still wins, while API/Auth keep their
   // localhost defaults below.
-  const configuredClientEnv = desktopClientBuildEnv({ allowEnvOverride: false });
+  const configuredClientEnv = desktopClientBuildEnv({ allowEnvOverride: false, privateDeployment });
   const readViteEnv = (key: keyof typeof configuredClientEnv): string =>
     env[key] || process.env[key] || configuredClientEnv[key];
   // 非 VITE_* 的 main-only 变量（不暴露到 renderer/preload；编译期注入）
@@ -33,25 +37,35 @@ export default defineConfig(({ mode }) => {
     Object.prototype.hasOwnProperty.call(process.env, key)
       ? (process.env[key] ?? '')
       : (allEnv[key] ?? '');
-  const aibertPackage = process.env.VITE_ALBERT_BRAND === '1';
-  const aibertDev = mode === 'development' && process.env.VITE_ALBERT_DEV === '1';
   const aibertDevProfile = aibertDev && process.env.XDT_ISOLATED === '1'
     && process.env.XDT_ISOLATED_NAME === 'aibert-mvp';
   const aibertIsolatedRelease = (aibertDevProfile
     || (aibertPackage && readViteEnv('VITE_CINDY_AUTH_REGION') === 'dev'))
     && readMainEnvPreservingEmpty('AIBERT_DESKTOP_ISOLATED_RELEASE') === '1';
   return {
-    plugins: [cindyRuntimeSourcePlugin(path.resolve(configDir, '../..'), mode === 'development')],
+    plugins: [
+      cindyRuntimeSourcePlugin(path.resolve(configDir, '../..'), mode === 'development'),
+      ...(privateDeployment ? [guardPrivateServiceBundle()] : []),
+    ],
     resolve: {
       // 仅 fixtures 生产排除条件(v6.17 允许范围):production 构建把
       // '@cindy/auth-client/fixtures' 整模块替换为空 stub,dev 构建保留真模块。
-      alias:
-        mode === 'production'
-          ? [{ find: '@cindy/auth-client/fixtures', replacement: loginFixturesStub }]
-          : [],
+      alias: [
+        ...(mode === 'production' ? [{ find: '@cindy/auth-client/fixtures', replacement: loginFixturesStub }] : []),
+        ...(privateDeployment ? [
+          {
+            find: /^(?:\.\.?\/)+clientEndpointsService(?:\.js)?$/,
+            replacement: path.join(configDir, 'src/main/clientEndpointsService.aibert.ts'),
+          },
+          {
+            find: /^(?:\.\.?\/)+log-upload(?:\/index(?:\.js)?)?$/,
+            replacement: path.join(configDir, 'src/main/log-upload/localOnly.ts'),
+          },
+        ] : []),
+      ],
     },
     define: {
-      __ALBERT_DESKTOP_BRAND__: JSON.stringify(aibertPackage || aibertDev),
+      __ALBERT_DESKTOP_BRAND__: JSON.stringify(privateDeployment),
       __AIBERT_DESKTOP_IDENTITY__: JSON.stringify(aibertPackage || aibertDevProfile),
       __AIBERT_APP_UPDATE_BASE_URL__: JSON.stringify(
         aibertPackage || aibertIsolatedRelease ? readMainEnvPreservingEmpty('AIBERT_UPDATE_BASE_URL').trim() : '',
@@ -64,17 +78,17 @@ export default defineConfig(({ mode }) => {
       // 旧的 VITE_API_BASE_URL 等端点 define 随之退役)。dev 构建也注入 cn 值,
       // `--endpoints-cdn` 才能零配置直连线上清单。
       'import.meta.env.VITE_ENDPOINT_MANIFEST_BASE_URL': JSON.stringify(
-        readViteEnv('VITE_ENDPOINT_MANIFEST_BASE_URL'),
+        privateDeployment ? '' : readViteEnv('VITE_ENDPOINT_MANIFEST_BASE_URL'),
       ),
       'import.meta.env.VITE_ENDPOINT_MANIFEST_PEER_BASE_URL': JSON.stringify(
-        readViteEnv('VITE_ENDPOINT_MANIFEST_PEER_BASE_URL'),
+        privateDeployment ? '' : readViteEnv('VITE_ENDPOINT_MANIFEST_PEER_BASE_URL'),
       ),
       // 日志上报目标(main-only,不暴露到 renderer)。真值不进仓,由 package-desktop.mjs 经
       // scripts/shared/log-upload-build-env.mjs 从 config/log-upload.json 读出**本区域那一个**
       // 目标后注入。dev server / 未注入 ⇒ 空串 ⇒ 运行时判「未配置」、功能整体关闭。
       // ⚠️ main 侧必须写成完整的 `process.env.XDT_LOG_UPLOAD_TARGET` 才能被本 define 文本替换,
       // 见 main/log-upload/logUploadTarget.ts 的 injectedRaw()。
-      'process.env.XDT_LOG_UPLOAD_TARGET': JSON.stringify(readMainEnv('XDT_LOG_UPLOAD_TARGET')),
+      'process.env.XDT_LOG_UPLOAD_TARGET': JSON.stringify(privateDeployment ? '' : readMainEnv('XDT_LOG_UPLOAD_TARGET')),
       // Triage bot token (dev only — production 留空，BotTokenStore 走 safeStorage)
       'process.env.TRIAGE_BOT_TOKEN': JSON.stringify(readMainEnv('TRIAGE_BOT_TOKEN')),
       // Filo Google OAuth desktop client（main-only，仓库不保存实际值）。

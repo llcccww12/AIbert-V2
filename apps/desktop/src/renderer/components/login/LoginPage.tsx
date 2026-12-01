@@ -24,7 +24,6 @@ import { setLoginEmailCaptchaGate } from '@/lib/loginCaptchaGate';
 import { flashScrollbar } from '@/lib/scrollbarAutoHide';
 import { WindowControls } from '@/components/title-bar/WindowControls';
 import { CredentialStoreHelpDialog } from '@/components/auth/CredentialStoreHelpDialog';
-import { FormField } from '@/components/ui/form-field';
 import { useLogin, type UseLoginReturn } from '@/hooks/useLogin';
 import { endLoginFirstLaunchLightGate, loginFirstLaunchLightActive } from '@/hooks/useTheme';
 import { LOGIN_HANDOFF_TIMINGS, useLoginHandoff } from '@/contexts/LoginHandoffContext';
@@ -65,7 +64,6 @@ import { shouldLabelRegion } from '../../../shared/regionCode';
 import { LEGAL_LINKS } from '../../../shared/legalLinks';
 import { resolveIdentifierMethod } from '../../../shared/loginIdentifierMethod';
 import { hostStartFailureMessageKeys } from '../../../shared/hostStartFailure';
-import { parseAlbertServerUrl } from '../../../shared/albertServerUrl';
 import {
   ACCOUNT_LIST,
   DRAG_BAR_HEIGHT,
@@ -200,22 +198,8 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
   const albertLogin = !isAddAccount && Boolean(signInToAlbert);
   const hasIdentifierSkipEntry = !isAddAccount && enterLocalMode !== null;
   const compactIdentifier = ALBERT_DESKTOP_BRAND && !hasIdentifierSkipEntry;
-  const [enteredAlbertServerUrl, setEnteredAlbertServerUrl] = useState('');
-  const [boundAlbertServerUrl, setBoundAlbertServerUrl] = useState<string | null>(null);
-  const albertServerUrl = boundAlbertServerUrl ?? enteredAlbertServerUrl;
-  const [albertLoginError, setAlbertLoginError] = useState<'address' | 'sign-in' | null>(null);
+  const [albertLoginError, setAlbertLoginError] = useState(false);
   const [localModePending, setLocalModePending] = useState(false);
-
-  useEffect(() => {
-    if (!albertLogin) return;
-    let active = true;
-    void window.electronAPI.getAlbertServerUrl().then((savedUrl) => {
-      if (active && savedUrl) setBoundAlbertServerUrl(savedUrl);
-    }).catch(() => {
-      // A server address can still be entered if there is no readable saved address.
-    });
-    return () => { active = false; };
-  }, [albertLogin]);
 
   /* 会话切换进行中的**真值来源**。`localModePending` state 只用于按钮 disabled 视觉;
      guard 一律读这个 ref —— 点击可能落在 setState 与 re-render 之间,那时事件处理器
@@ -248,7 +232,7 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
       localModePendingRef.current ||
       !transition
     ) return;
-    if (albertLogin) setAlbertLoginError(null);
+    if (albertLogin) setAlbertLoginError(false);
     markLocalModeTransition(true);
     try {
       // AuthContext applies the committed owner state before GuestRoute navigates.
@@ -258,10 +242,10 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
       // 顺序是硬要求:先 enter-local(main 侧 isLocalMode() 转真)再落同意,这样
       // acceptPrivacyConsent 广播出来的 allowed 恒为 false,TapDB 不会被拉起来发
       // device_login。反过来会开出一个真实的上报窗口(codex 审查 P1,#907)。
-      persistPrivacyConsent();
+      if (!albertLogin) persistPrivacyConsent();
     } catch (error) {
       if (albertLogin) {
-        setAlbertLoginError('sign-in');
+        setAlbertLoginError(true);
         return;
       }
       // 两个调用点都是 requireConsent(() => void openLocalMode()):抛出去没人接,
@@ -1391,59 +1375,16 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
         node: (
           <LoginPanel testId="login-panel-albert-dev" compact>
             <LoginTitleBlock title={BRAND_NAME} subtitle={t('login.albertDevSubtitle')} compact />
-            <form
-              className="flex flex-col gap-5"
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (localModePendingRef.current) return;
-                const url = parseAlbertServerUrl(albertServerUrl);
-                if (!url) {
-                  setAlbertLoginError('address');
-                  event.currentTarget.querySelector('input')?.focus();
-                  return;
-                }
-                requireConsent(
-                  () => void completeLoginTransition(() => signInToAlbert(url)),
-                  { deferConsentPersist: true },
-                );
-              }}
+            <LoginPrimaryButton
+              compact
+              type="button"
+              loading={localModePending}
+              testId="login-albert-dev"
+              onClick={() => void completeLoginTransition(signInToAlbert)}
             >
-              <FormField
-                label={t('login.albertServerAddress')}
-                error={albertLoginError === 'address' ? t('login.albertServerAddressInvalid') : undefined}
-                hint={boundAlbertServerUrl ? t('login.albertServerAddressBound') : undefined}
-                required
-                reserveFeedback={!boundAlbertServerUrl}
-              >
-                {(control) => (
-                  <LoginInput
-                    {...control}
-                    compact
-                    type="url"
-                    inputMode="url"
-                    autoComplete="url"
-                    placeholder="https://aibert.example.com"
-                    value={albertServerUrl}
-                    disabled={localModePending}
-                    readOnly={Boolean(boundAlbertServerUrl)}
-                    onChange={(value) => {
-                      setEnteredAlbertServerUrl(value);
-                      setAlbertLoginError(null);
-                    }}
-                  />
-                )}
-              </FormField>
-              <LoginPrimaryButton
-                compact
-                type="submit"
-                loading={localModePending}
-                testId="login-albert-dev"
-              >
-                {t(localModePending ? 'login.albertDevWaiting' : 'login.emailCode')}
-              </LoginPrimaryButton>
-            </form>
-            {albertLoginError === 'sign-in' && <LoginErrorText compact>{t('login.albertDevFailed')}</LoginErrorText>}
+              {t(localModePending ? 'login.albertDevWaiting' : 'login.signIn')}
+            </LoginPrimaryButton>
+            {albertLoginError && <LoginErrorText compact>{t('login.albertDevFailed')}</LoginErrorText>}
           </LoginPanel>
         ),
       };
@@ -1771,10 +1712,10 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
       {/* 服务条款和隐私协议确认弹窗(figma 602:822/602:1249):个人登录链路在
           radio 未勾选时统一拦截;同意=勾选并续接,不同意=留在登录页。
           z-50 盖过 stage 与拖拽条(根 z-[9990] stacking context 内)。 */}
-      {consentDialogOpen && (
+      {!albertLogin && consentDialogOpen && (
         <LoginConsentDialog
           title={t('login.consentDialog.title')}
-          body={t(albertLogin ? 'login.albertDevConsentBody' : 'login.consentDialog.body')}
+          body={t('login.consentDialog.body')}
           agreeLabel={t('login.consentDialog.agree')}
           disagreeLabel={t('login.consentDialog.disagree')}
           onAgree={agreeConsent}

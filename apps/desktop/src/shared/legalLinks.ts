@@ -9,6 +9,7 @@
  */
 
 import { CURRENT_CINDY_REGION } from './brandRegion';
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 
 export interface LegalLinks {
   /** 服务条款 */
@@ -36,5 +37,7 @@ const GLOBAL_LEGAL_LINKS: LegalLinks = {
 
 /** 本构建区域的协议链接(dev 区域归 cn 系,与登录 identifier 形态同口径)。 */
 export const LEGAL_LINKS: LegalLinks =
-  CURRENT_CINDY_REGION === 'global' ? GLOBAL_LEGAL_LINKS : CN_LEGAL_LINKS;
+  ALBERT_DESKTOP_BRAND
+    ? { termsOfService: '', privacyPolicy: '', giftCardTerms: '' }
+    : CURRENT_CINDY_REGION === 'global' ? GLOBAL_LEGAL_LINKS : CN_LEGAL_LINKS;
 

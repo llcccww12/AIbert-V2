@@ -237,32 +237,6 @@ func (q *Queries) InvalidateTools(ctx context.Context, arg InvalidateToolsParams
 	return q.db.Exec(ctx, invalidateTools, arg.ConnectorID, arg.CredentialID)
 }
 
-const listConnectorReferences = `-- name: ListConnectorReferences :many
-SELECT jsonb_build_object('id', e.id, 'name', e.name, 'type', 'expert')
-FROM experts e JOIN expert_connectors x ON x.expert_id = e.id
-WHERE x.connector_id = $1 AND e.deleted_at IS NULL
-`
-
-func (q *Queries) ListConnectorReferences(ctx context.Context, connectorID string) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, listConnectorReferences, connectorID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := [][]byte{}
-	for rows.Next() {
-		var jsonb_build_object []byte
-		if err := rows.Scan(&jsonb_build_object); err != nil {
-			return nil, err
-		}
-		items = append(items, jsonb_build_object)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const listCredentials = `-- name: ListCredentials :many
 SELECT to_jsonb(c) FROM connector_credentials c
 WHERE connector_id = $1

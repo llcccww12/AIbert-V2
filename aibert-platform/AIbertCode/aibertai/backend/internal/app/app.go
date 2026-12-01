@@ -8,7 +8,8 @@ import (
 	"log/slog"
 	"net/http"
 	_ "net/http/pprof"
-	"path/filepath"
+	"os"
+
 	"strings"
 	"time"
 
@@ -21,10 +22,7 @@ import (
 	"aibertai.local/backend/internal/designcatalog"
 	"aibertai.local/backend/internal/desktoprelease"
 	"aibertai.local/backend/internal/endpoint"
-	"aibertai.local/backend/internal/enginehost"
-	"aibertai.local/backend/internal/envimage"
-	"aibertai.local/backend/internal/environment"
-	"aibertai.local/backend/internal/expert"
+
 	"aibertai.local/backend/internal/feedback"
 	"aibertai.local/backend/internal/group"
 	"aibertai.local/backend/internal/httpapi"
@@ -39,12 +37,12 @@ import (
 	"aibertai.local/backend/internal/kb"
 	"aibertai.local/backend/internal/mcp"
 	"aibertai.local/backend/internal/model"
+	"aibertai.local/backend/internal/pluginmarket"
 	"aibertai.local/backend/internal/proxy"
 	"aibertai.local/backend/internal/relay"
 	"aibertai.local/backend/internal/resource"
 	"aibertai.local/backend/internal/resourceimport"
-	"aibertai.local/backend/internal/rule"
-	"aibertai.local/backend/internal/runtimeartifact"
+
 	sessionreporting "aibertai.local/backend/internal/session"
 	"aibertai.local/backend/internal/setting"
 	"aibertai.local/backend/internal/skill"
@@ -61,25 +59,24 @@ import (
 )
 
 type App struct {
-	servers           []*http.Server
-	database          *pgxpool.Pool
-	shutdownTimeout   time.Duration
-	billing           *billing.Service
-	sessions          *sessionreporting.Service
-	proxy             *proxy.Proxy
-	images            *imagegen.Service
-	videos            *videogen.Service
-	inputs            *imagegen.Inputs
-	runtimeKeys       *apikey.Service
-	relay             *relay.Service
-	endpoints         *endpoint.Service
-	feedback          *feedback.Service
-	connectors        *mcp.Service
-	knowledgeBases    *kb.Service
-	resourceImports   *resourceimport.Service
-	environmentImages *envimage.Service
-	environments      *environment.Service
-	audits            *audit.Service
+	servers         []*http.Server
+	database        *pgxpool.Pool
+	shutdownTimeout time.Duration
+	billing         *billing.Service
+	sessions        *sessionreporting.Service
+	proxy           *proxy.Proxy
+	images          *imagegen.Service
+	videos          *videogen.Service
+	inputs          *imagegen.Inputs
+	runtimeKeys     *apikey.Service
+	relay           *relay.Service
+	endpoints       *endpoint.Service
+	feedback        *feedback.Service
+	connectors      *mcp.Service
+	knowledgeBases  *kb.Service
+	resourceImports *resourceimport.Service
+
+	audits *audit.Service
 }
 
 type MemberWriters func(*pgxpool.Pool) (member.UserWriter, member.GroupWriter, error)
@@ -151,37 +148,25 @@ func newApp(ctx context.Context, cfg config.Config, logger *slog.Logger, factory
 			ErrorLog:          logging.ErrorLog(logger),
 		},
 	}
-	if cfg.CloudBackendGateway != "" {
-		gateway, err := cloudGateway(cfg.CloudBackendGateway, cfg.PublicURL, handler)
-		if err != nil {
-			pool.Close()
-			if images := handler.(*applicationHandler).environmentImages; images != nil {
-				images.Close()
-			}
-			return nil, err
-		}
-		servers = append(servers, gateway)
-	}
 	return &App{
-		servers:           servers,
-		billing:           handler.(*applicationHandler).billing,
-		sessions:          handler.(*applicationHandler).sessions,
-		proxy:             handler.(*applicationHandler).proxy,
-		images:            handler.(*applicationHandler).images,
-		videos:            handler.(*applicationHandler).videos,
-		inputs:            handler.(*applicationHandler).inputs,
-		runtimeKeys:       handler.(*applicationHandler).runtimeKeys,
-		relay:             handler.(*applicationHandler).relay,
-		endpoints:         handler.(*applicationHandler).endpoints,
-		feedback:          handler.(*applicationHandler).feedback,
-		connectors:        handler.(*applicationHandler).connectors,
-		knowledgeBases:    handler.(*applicationHandler).knowledgeBases,
-		resourceImports:   handler.(*applicationHandler).resourceImports,
-		environmentImages: handler.(*applicationHandler).environmentImages,
-		environments:      handler.(*applicationHandler).environments,
-		audits:            handler.(*applicationHandler).audits,
-		database:          pool,
-		shutdownTimeout:   cfg.ShutdownTimeout,
+		servers:         servers,
+		billing:         handler.(*applicationHandler).billing,
+		sessions:        handler.(*applicationHandler).sessions,
+		proxy:           handler.(*applicationHandler).proxy,
+		images:          handler.(*applicationHandler).images,
+		videos:          handler.(*applicationHandler).videos,
+		inputs:          handler.(*applicationHandler).inputs,
+		runtimeKeys:     handler.(*applicationHandler).runtimeKeys,
+		relay:           handler.(*applicationHandler).relay,
+		endpoints:       handler.(*applicationHandler).endpoints,
+		feedback:        handler.(*applicationHandler).feedback,
+		connectors:      handler.(*applicationHandler).connectors,
+		knowledgeBases:  handler.(*applicationHandler).knowledgeBases,
+		resourceImports: handler.(*applicationHandler).resourceImports,
+
+		audits:          handler.(*applicationHandler).audits,
+		database:        pool,
+		shutdownTimeout: cfg.ShutdownTimeout,
 	}, nil
 }
 
@@ -233,9 +218,6 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	if err := identities.EnsureInitialAdmin(ctx, cfg.InitialAdminName, cfg.InitialAdminEmail, cfg.InitialAdminPassword); err != nil && !errors.Is(err, member.ErrWriterUnavailable) {
 		return nil, fmt.Errorf("初始化管理员: %w", err)
 	}
-	if err := rule.SeedPresets(ctx, pool); err != nil {
-		logging.Event(ctx, logger, slog.LevelWarn, "rule.presets.failed", "写入预置规则失败", "module", "rule", "operation", "SeedPresets", "error", err)
-	}
 	charges := billing.NewService(pool)
 	if err := charges.Initialize(ctx); err != nil {
 		return nil, fmt.Errorf("初始化计费: %w", err)
@@ -277,10 +259,8 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	models.WithImageCapabilities(imageService.Capabilities)
 	videoService := videogen.NewService(pool, storage, charges, modelRepo).WithProxyResolver(settings).WithPublicURL(cfg.PublicURL)
 	store := resource.NewStore(pool)
-	rules := rule.NewService(store)
 	skills := skill.NewService(store, storage)
 	connectors := mcp.NewService(store, cfg.PublicURL).WithStorage(storage).WithProxyResolver(settings).WithNetworkSettings(settings)
-	experts := expert.NewService(store).WithStorage(storage)
 	knowledgeBases := kb.NewService(store, models).WithStorage(storage).
 		WithDocumentVision(settings.DocumentVision).WithReranker(settings.Reranker)
 	settings.WithEmbeddingDefaultCheck(knowledgeBases.ValidateEmbeddingDefault)
@@ -298,22 +278,6 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	audits.RegisterAdmin(admin)
 	teamcapacity.New(pool).RegisterAdmin(admin)
 	identities.RegisterAdmin(admin)
-	engineHosts := enginehost.NewService(pool).WithInstallation(cfg.PublicURL, cfg.EngineReleaseDir, cfg.EngineVersion)
-	if cfg.EngineReleaseDir != "" {
-		stateDir := cfg.RuntimeStateDir
-		if stateDir == "" {
-			stateDir = "data/runtime"
-		}
-		key, err := enginehost.EnrollmentKey(filepath.Join(stateDir, "host-signing.key"))
-		if err != nil {
-			return nil, fmt.Errorf("初始化宿主接入签名: %w", err)
-		}
-		engineHosts.WithEnrollmentKey(key)
-	}
-	environments := environment.NewService(pool).WithBilling(charges)
-	engineHosts.WithCommands(environments)
-	environments.RegisterAdmin(admin)
-	engineHosts.RegisterAdmin(admin)
 	groupService := group.NewService(pool).WithAccountPreserver(charges).WithMemberWriter(groups)
 	groupService.RegisterAdmin(admin)
 	for _, registrar := range registrars {
@@ -328,21 +292,17 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	keys.RegisterAdmin(admin)
 	models.RegisterAdmin(admin)
 	store.RegisterAdmin(admin)
-	store.RegisterGrants(admin, map[string]*resource.CRUD{"rule": rules, "skill": skills.CRUD, "expert": experts.CRUD, "connector": connectors.Connectors, "kb": knowledgeBases.CRUD})
+	store.RegisterGrants(admin, map[string]*resource.CRUD{"skill": skills.CRUD, "connector": connectors.Connectors, "kb": knowledgeBases.CRUD})
 	resourceImports := resourceimport.NewService(pool, storage)
 	resourceImports.RegisterAdmin(admin)
-	rules.Register(admin)
 	skills.RegisterAdmin(admin)
 	connectors.RegisterAdmin(admin)
-	experts.RegisterAdmin(admin)
 	knowledgeBases.RegisterAdmin(admin)
-	resources.RegisterAdmin(admin)
 	feedbacks.RegisterAdmin(admin)
 	sessions.RegisterAdmin(admin)
 
 	agent := chi.NewRouter()
 	agent.Use(identities.RequireAgent)
-	environments.RegisterAgent(agent)
 	endpointStore := endpoint.NewPostgres(pool).WithDeviceAuthorizer(identities)
 	var instanceID string
 	for _, registrar := range registrars {
@@ -364,11 +324,9 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	group.NewService(pool).RegisterAgent(agent)
 	keys.RegisterAgent(agent)
 	models.RegisterAgent(agent)
-	rules.RegisterAgent(agent)
 	skills.RegisterAgent(agent)
-	experts.RegisterAgent(agent)
 	knowledgeBases.RegisterAgent(agent)
-	store.RegisterSharing(agent, map[string]resource.Shareable{"model": modelRepo, "rule": rules, "skill": skills.CRUD, "connector": connectors.Connectors, "expert": experts.CRUD, "kb": knowledgeBases.CRUD})
+	store.RegisterSharing(agent, map[string]resource.Shareable{"model": modelRepo, "skill": skills.CRUD, "connector": connectors.Connectors, "kb": knowledgeBases.CRUD})
 	settings.RegisterAgent(agent)
 	connectors.RegisterAgent(agent)
 	resources.RegisterAgent(agent)
@@ -391,8 +349,10 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	}).Get("/api/kb/{id}/assets/{name}", knowledgeBases.ServeAsset)
 	router.NotFound(web.NotFound)
 	router.MethodNotAllowed(web.MethodNotAllowed)
-	engineHosts.Register(router)
 	desktoprelease.Register(router, cfg.DesktopReleaseDir)
+	if err := pluginmarket.Register(router, admin, cfg.PluginMarketDir, cfg.PublicURL, identities.RequireAgent); err != nil {
+		return nil, fmt.Errorf("初始化插件市场: %w", err)
+	}
 	designs.RegisterCatalog(router, identities.RequireAgent)
 	sessionResolver := sessionAdapter{service: sessions}
 	modelProxy := proxy.NewProxy(modelResolver{service: models}, logger).
@@ -412,10 +372,11 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 		if err != nil {
 			return nil, fmt.Errorf("初始化远程执行中转: %w", err)
 		}
-		identities.WithDeviceAuthorization(runtimeRelay.Metadata()["server_id"].(string), runtimeRelay.DeviceAuthorizationKey(), executions).WithRuntimeAccess(environments)
-		environments.WithRuntime(cfg.PublicURL, runtimeRelay.Metadata()["server_id"].(string), identities).
-			WithDisconnect(runtimeRelay.DisconnectRuntime).WithReadiness(runtimeRelay).WithSourceRuntimeProvisioning()
+		identities.WithDeviceAuthorization(runtimeRelay.Metadata()["server_id"].(string), runtimeRelay.DeviceAuthorizationKey(), executions)
 		runtimeRelay.Register(router)
+		if err := runtimeRelay.RegisterSharedTasks(router, os.Getenv("AIBERTAI_SHARED_RELAY_URL"), os.Getenv("AIBERTAI_SHARED_RELAY_KEY"), sessions.AuthorizeRelaySharedTask); err != nil {
+			return nil, err
+		}
 		sessions.WithRuntimeStatus(runtimeRelay)
 		identities.WithRuntimeFeatures(func(ctx context.Context) (map[string]bool, error) {
 			enabled, err := sessions.IndexEnabled(ctx)
@@ -451,34 +412,8 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 			return audit.Actor{}
 		}
 	})(identities.AuthRouter())
-	if cfg.RuntimeReleaseDir != "" {
-		runtimes := runtimeartifact.New(cfg.RuntimeReleaseDir, cfg.RuntimeVersion)
-		environments.WithRuntimeCatalog(runtimes)
-		runtimes.RegisterHost(router)
-	}
-	var environmentImages *envimage.Service
-	if cfg.ImageStateDir != "" {
-		registryURL, err := cloudImageRegistryURL(cfg.CloudImageRegistry, cfg.Addr, cfg.PublicURL)
-		if err != nil {
-			return nil, err
-		}
-		environmentImages, err = envimage.New(ctx, cfg.ImageStateDir, registryURL)
-		if err != nil {
-			return nil, fmt.Errorf("初始化环境镜像仓库: %w", err)
-		}
-		environmentImages.WithAuthorize(engineHosts.RegistryAuthorized)
-		if cfg.ImageImportDir != "" {
-			if err := environmentImages.Import(ctx, cfg.ImageImportDir); err != nil {
-				environmentImages.Close()
-				return nil, fmt.Errorf("导入环境镜像资源: %w", err)
-			}
-		}
-		environments.WithImages(environmentImages)
-		environmentImages.RegisterAdmin(admin)
-		environmentImages.RegisterHost(router)
-	}
 	router.Mount("/", httpapi.New(logger, readiness{pool: pool, storage: storage, endpoints: endpoints}, admin, agent, auth))
-	return &applicationHandler{environments: environments, environmentImages: environmentImages, Handler: router, sessions: sessions, billing: charges, proxy: modelProxy, images: imageService, videos: videoService, inputs: imageInputs, endpoints: endpoints, relay: runtimeRelay, runtimeKeys: keys, feedback: feedbacks, connectors: connectors, knowledgeBases: knowledgeBases, resourceImports: resourceImports, audits: audits}, nil
+	return &applicationHandler{Handler: router, sessions: sessions, billing: charges, proxy: modelProxy, images: imageService, videos: videoService, inputs: imageInputs, endpoints: endpoints, relay: runtimeRelay, runtimeKeys: keys, feedback: feedbacks, connectors: connectors, knowledgeBases: knowledgeBases, resourceImports: resourceImports, audits: audits}, nil
 }
 
 type sessionAdapter struct{ service *sessionreporting.Service }
@@ -515,9 +450,6 @@ func (r modelResolver) Resolve(ctx context.Context, credential, requestedModel s
 
 func (a *App) Run(ctx context.Context) error {
 	defer a.database.Close()
-	if a.environmentImages != nil {
-		defer a.environmentImages.Close()
-	}
 	workerCtx, stopWorker := context.WithCancel(context.Background())
 	sessionsDone := make(chan struct{})
 	go func() {
@@ -528,13 +460,6 @@ func (a *App) Run(ctx context.Context) error {
 	}()
 	workerDone := make(chan struct{})
 	go func() { defer close(workerDone); a.billing.Run(workerCtx) }()
-	environmentDone := make(chan struct{})
-	go func() {
-		defer close(environmentDone)
-		if a.environments != nil {
-			a.environments.Run(workerCtx)
-		}
-	}()
 	relayDone := make(chan struct{})
 	go func() {
 		defer close(relayDone)
@@ -607,7 +532,6 @@ func (a *App) Run(ctx context.Context) error {
 	defer func() {
 		stopWorker()
 		<-workerDone
-		<-environmentDone
 		<-sessionsDone
 		<-relayDone
 		<-connectorsDone

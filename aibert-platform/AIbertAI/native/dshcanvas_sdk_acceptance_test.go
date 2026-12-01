@@ -511,15 +511,7 @@ func TestDSHCanvasSDKWorkerAcceptance(t *testing.T) {
 		request := &http.Request{Host: local.address, Header: http.Header{}}
 		request.Header.Set("Sec-WebSocket-Protocol", "monkeyai.v1, "+local.protocol)
 		runCtx := context.WithValue(ctx, goalRuntimeContext{}, newGoalRuntime())
-		if customGoal {
-			live.client, live.auth = client, authorization{Access: "test"}
-			var cleanup func()
-			runCtx, cleanup, err = host.bindDSHExpert(runCtx, session)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer cleanup()
-		}
+
 		runCtx = context.WithValue(runCtx, dshSideEffectRootKey{}, root)
 		if err := host.runDSHGoalTurn(runCtx, nil, request, session, &turn, false, true, func(map[string]any) error {
 			live.mu.Lock()

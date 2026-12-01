@@ -1,13 +1,3 @@
--- name: ListReferences :many
-SELECT
-    jsonb_build_object('id', e.id, 'name', e.name)
-FROM
-    experts e
-    JOIN expert_skills x ON x.expert_id = e.id
-WHERE
-    x.skill_id = $1
-    AND e.deleted_at IS NULL;
-
 -- name: ListTags :many
 SELECT
     jsonb_build_object('id', t.id, 'name', t.name)

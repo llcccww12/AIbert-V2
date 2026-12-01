@@ -44,14 +44,7 @@ func TestDSHAgentTeamCreationPreference(t *testing.T) {
 	if !read().Enabled {
 		t.Fatal("busy session lost its committed selection")
 	}
-	for _, tc := range []struct {
-		preset []string
-		want   bool
-	}{{nil, true}, {[]string{}, false}, {[]string{"tool-subagent"}, false}, {[]string{"tool-agent-team"}, true}} {
-		if (desktopExpert{DSHPlugins: tc.preset}).allowsAgentTeam() != tc.want {
-			t.Fatalf("wrong availability for preset %v", tc.preset)
-		}
-	}
+
 }
 
 func testDSHRestoredAgentTeamMode(t *testing.T, ctx context.Context, cfg *dshRuntimeConfig, row acpSession) {

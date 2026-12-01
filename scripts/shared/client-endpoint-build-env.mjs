@@ -85,12 +85,19 @@ export function loadPeerEndpointManifestBaseUrl(options = {}) {
 }
 
 /** Desktop 正式构建所需的公开 Vite 变量。 */
-export function desktopClientBuildEnv({ allowEnvOverride = true, authRegion, repoRoot } = {}) {
+export function desktopClientBuildEnv({ allowEnvOverride = true, authRegion, repoRoot, privateDeployment = false } = {}) {
   const region = resolveClientBuildRegion(
     authRegion ||
       process.env.CINDY_AUTH_REGION?.trim() ||
       (allowEnvOverride ? process.env.VITE_CINDY_AUTH_REGION?.trim() : ''),
   );
+  if (privateDeployment) {
+    return {
+      VITE_CINDY_AUTH_REGION: region,
+      VITE_ENDPOINT_MANIFEST_BASE_URL: '',
+      VITE_ENDPOINT_MANIFEST_PEER_BASE_URL: '',
+    };
+  }
   const override = allowEnvOverride
     ? process.env.VITE_ENDPOINT_MANIFEST_BASE_URL?.trim()
     : '';

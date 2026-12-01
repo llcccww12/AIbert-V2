@@ -826,7 +826,7 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
     <CatalogSectionHeader region="market"
       title={t(query.trim() ? 'settings.ghosts.page.marketSection' : 'settings.ghosts.page.allPlugins')}
       controls={!query.trim() && filterHost?.current ? visible ? createPortal(filtersView, filterHost.current) : null : filtersView} />
-    {cache.metadata?.unavailableReason ? <p className="mb-4 text-13 text-[var(--text-secondary)]">{t('settings.ghosts.market.unavailable')}</p> : null}
+    {cache.metadata?.unavailableReason && cache.error === null ? <p className="mb-4 text-13 text-[var(--text-secondary)]">{t('settings.ghosts.market.unavailable')}</p> : null}
     {cache.metadata?.organizationAccessError ? <p className="mb-4 text-13 text-[var(--text-secondary)]">{t(pluginMarketOrganizationAccessErrorKey(cache.metadata.organizationAccessError)!)}</p> : null}
     {cache.metadata?.unavailableCustomSourceNames.length ? <p className="mb-4 text-13 text-[var(--text-secondary)]">
       {t('settings.ghosts.market.customSourcesUnavailable', { names: cache.metadata.unavailableCustomSourceNames.join(', ') })}</p> : null}

@@ -201,6 +201,7 @@ export const deDE = {
     statistics: "Statistiken",
     usageRecords: "Nutzungsverlauf",
     aiResources: "Ressourcenverwaltung",
+    advancedResources: "Erweiterte Ressourcen",
     billingManagement: "Abrechnung",
     systemSettings: "Systemeinstellungen",
   },
@@ -736,18 +737,6 @@ export const deDE = {
       deleteDialogDescription:
         "„{{skill}}“ löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
     },
-    experts: {
-      ...enUS.pages.experts,
-      avatar: "Avatar",
-      uploadAvatar: "Avatar hochladen",
-      replaceAvatar: "Avatar ersetzen",
-      avatarTooLarge: "Der Avatar darf höchstens 1 MiB groß sein",
-      avatarInvalid: "Wählen Sie ein gültiges PNG-, JPG/JPEG- oder WebP-Bild",
-      personalExpert: "Persönlicher Experte",
-      title: "Experten",
-      description:
-        "Verwalten Sie Fachexperten und deren Fähigkeitseinstellungen.",
-    },
     tools: {
       ...enUS.pages.tools,
       saveToolSettings: "Speichern",
@@ -756,40 +745,6 @@ export const deDE = {
       title: "Konnektoren",
       description:
         "Konfigurieren Sie MCP-Server, die Clients verbinden und verwenden können.",
-    },
-    rules: {
-      forcedEnabled: "Verpflichtend",
-      notForcedEnabled: "Optional",
-      title: "Regeln",
-      description:
-        "Verwalten Sie Anweisungen, Verhaltensrichtlinien und Sicherheitsvorgaben der Organisation.",
-      add: "Regel hinzufügen",
-      dialogTitle: "Regel hinzufügen",
-      editDialogTitle: "Regel bearbeiten",
-      name: "Name",
-      namePlaceholder: "Regelnamen eingeben",
-      ruleDescription: "Beschreibung",
-      ruleDescriptionPlaceholder: "Beschreiben Sie kurz den Zweck der Regel",
-      content: "Regelinhalt",
-      contentPlaceholder: "Regeln eingeben, die der Agent befolgen muss",
-      type: "Typ",
-      systemRule: "Systemregel",
-      userRule: "Benutzerregel",
-      creator: "Erstellt von",
-      forcedScope: "Verbindliche Regel",
-      forcedScopePlaceholder: "Optional (standardmäßig aktiviert)",
-      forcedScopeDescription:
-        "Verbindliche Regeln können nicht deaktiviert werden. Optionale Regeln sind anfangs aktiviert; danach verwaltet der Agent ihren Status.",
-      usageScope: "Nutzungsbereich",
-      creatorOnly: "Nur der Ersteller",
-      cancel: "Abbrechen",
-      create: "Regel hinzufügen",
-      save: "Änderungen speichern",
-      edit: "Bearbeiten",
-      delete: "Löschen",
-      deleteDialogTitle: "Regel löschen?",
-      deleteDialogDescription:
-        "„{{rule}}“ löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
     },
     membersAndGroups: {
       creationResult: {
@@ -1175,6 +1130,17 @@ export const deDE = {
       },
     },
     otherSettings: {
+      sessionReporting: {
+        title: "Einstellungen für die Sitzungsaufzeichnung",
+        mode: "Zu erfassende Daten",
+        off: "Sitzungsaufzeichnung deaktivieren",
+        stats: "Nur Statistiken",
+        full: "Statistiken und Text der Benutzernachrichten",
+        save: "Speichern",
+        saved: "Einstellungen für die Sitzungsaufzeichnung gespeichert",
+        description: "Wenn Nachrichtentexte erfasst werden, erscheinen neu gemeldete Benutzernachrichten im Nachrichtenverlauf. Nicht gespeicherte Texte können nicht wiederhergestellt werden.",
+        missingText: "Einige Nachrichtentexte wurden nicht erfasst. Die Erfassung für künftige Nachrichten lässt sich ändern.",
+      },
       about: "Über",
       mcpNetwork: {
         title: "MCP-Netzwerkzugriff",

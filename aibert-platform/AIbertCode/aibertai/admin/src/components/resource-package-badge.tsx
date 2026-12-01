@@ -12,7 +12,7 @@ import { CONSOLE_ROUTES } from "@/lib/routes"
 export function ResourcePackageBadge({
   kind,
 }: {
-  kind: "skill" | "rule" | "connector" | "expert"
+  kind: "skill" | "connector"
 }) {
   const { t } = useTranslation()
   const description = t(`resources.packageImportedTooltips.${kind}`)

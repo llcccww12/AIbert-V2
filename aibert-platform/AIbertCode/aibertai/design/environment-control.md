@@ -94,7 +94,7 @@ generation 是当前读取到的目标代次。成功修改后代次加一；同
 
 ## 同步与恢复
 
-`POST /api/host/v1/exchange` 使用已登记 Ed25519 公钥验证签名，签名绑定后台地址、宿主、用途、一次性 challenge 与原始 payload 摘要。挑战与心跳共用，engine 按顺序请求。完整字段见 [host.yaml](../backend/api/host.yaml)。
+`POST /api/host/v1/exchange` 使用已登记 Ed25519 公钥验证签名，签名绑定后台地址、宿主、用途、一次性 challenge 与原始 payload 摘要。挑战与心跳共用，engine 按顺序请求。此协议随云电脑下线，历史契约可从 Git 查阅。
 
 每轮最多提交 16 个结果、获取 16 个目标。目标按环境 ID 使用 cursor 分页，一轮结束返回空 cursor；只有确认完成删除的环境才停止下发。后台在同一事务内处理结果和目标，跨宿主报告拒绝，旧代次结果确认后忽略，当前代次结果必须与 desired 一致或为 failed。签名挑战消费后同步失败需重新取挑战，执行结果保留到 acknowledged 返回。
 

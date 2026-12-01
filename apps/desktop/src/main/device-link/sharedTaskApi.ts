@@ -1,7 +1,8 @@
 import { buildSharedTaskInvitationLink, createSharedTaskApi, parseSharedTaskInvitation, sharedTaskAccountName, SharedTaskScopeChangedError, type SharedTaskListItem } from '@cindy/device-link';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
-import { getAccessToken, getActiveAuthRealm, getAuthState, getCurrentUserId } from '../authManager.js';
+import { getAccessToken, getActiveAuthRealm, getAuthState, getCurrentUserId } from './sharingIdentity.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { serverApiFetch } from '../serverApiClient.desktop.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
@@ -124,6 +125,11 @@ export const sharedTaskApi = {
   async invite(sharedTaskId: string) {
     const endpoint = getClientEndpoint('deviceLinkApiBaseUrl');
     const result = await accountApi.invite(sharedTaskId);
+    if (ALBERT_DESKTOP_BRAND) {
+      const invitationLink = agentNetSharingInvitation('shared-task', sharedTaskId, result.invitation, 'aibert');
+      if (!invitationLink) throwIpcError('DEVICE_LINK_NOT_CONNECTED', 'Encrypted sharing route required');
+      return { ...result, invitationLink };
+    }
     // Keep the bare token for older controlling clients; new clients copy the link.
     const region = import.meta.env.VITE_CINDY_AUTH_REGION;
     const app = region === 'cn' ? 'cindycn' : region === 'dev' ? 'cindydev' : 'cindy';

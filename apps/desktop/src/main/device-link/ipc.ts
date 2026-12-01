@@ -47,8 +47,7 @@ import {
   type LinkAcceptPayload,
 } from '@cindy/device-link';
 import { isMobilePlatform } from '@cindy/maker-shared/device-list';
-import { ServerApiError, serverApiFetch } from '../serverApiClient.desktop';
-import { getClientEndpoint } from '../clientEndpointsService.js';
+import { ServerApiError } from '../serverApiClient.desktop';
 import { deviceLinkApiFetch, resolveDeviceLinkApiBase } from './deviceLinkApi.desktop.js';
 import {
   __resetDirectoryThrottleForTests,
@@ -148,6 +147,8 @@ import {
   setPeerPathPreference,
 } from './settings-store.desktop';
 import { setAgentNetPeerPathPreference } from './agentNetRuntime.js';
+import { agentNetSharingRoute } from './agentNetSharing.js';
+import { privateSharingIdentity } from './sharingIdentity.js';
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState';
 import { setDirectoryThrottleOwnerSource } from './directoryThrottle.js';
 
@@ -183,6 +184,19 @@ function requireDeviceLinkCapability(): void {
   if (!getAppCapabilities().canUseDeviceLink) {
     throwIpcError('PERMISSION_DENIED', 'Device Link requires a Cindy account.');
   }
+}
+
+function requireDeviceLinkTarget(target: unknown, event?: Electron.IpcMainInvokeEvent): void {
+  const peer = parseSharedTaskPeer(target);
+  const identity = peer?.role === 'host' ? privateSharingIdentity() : null;
+  if (peer && identity && !isAppSessionBoundaryPending()) {
+    const route = agentNetSharingRoute('shared-task', peer.sharedTaskId);
+    if (route?.memberId && !route.retired && route.server === identity.origin && route.hostDeviceId === peer.deviceId) {
+      if (event) assertTrustedAppRendererEvent(event);
+      return;
+    }
+  }
+  requireDeviceLinkCapability();
 }
 
 type DeviceLinkServerDeviceView = Omit<DeviceLinkDeviceView, 'controlEnabled'> & {
@@ -296,7 +310,7 @@ export function defaultDeps(): DeviceLinkIpcDeps {
     closeLink: closeRemoteLink,
     replaceDeviceIdentity: () => replaceDeviceIdentityAndRestart(),
     invoke: (...args) => {
-      requireDeviceLinkCapability();
+      requireDeviceLinkTarget(args[0]);
       return remoteInvoke(...args);
     },
     invokeProviderShareHost: providerShareHostInvoke,
@@ -2112,13 +2126,6 @@ export function registerDeviceLinkIpc(deps: DeviceLinkIpcDeps = defaultDeps()): 
     const p = (payload ?? {}) as { deviceId?: unknown; enabled?: unknown };
     return handleSetDeviceControlEnabled(deps, p.deviceId, p.enabled);
   });
-  ipcMain.handle(DEVICE_LINK_INVOKE.CLOUD_COMPUTER_ENTRY, async event => {
-    assertTrustedAppRendererEvent(event);
-    return serverApiFetch<unknown>('/api/model-access/personal/cloud-computer/entry', {
-      baseUrl:() => getClientEndpoint('modelAccessApiBaseUrl'), cache:'no-store',
-      timeoutMs:5000, redactErrorDetails:true, expectedErrors:[{status:403},{status:404}],
-    });
-  });
   ipcMain.handle(
     DEVICE_LINK_INVOKE.LIST_DEVICES,
     gated(() => handleListDevices(deps)),
@@ -2158,18 +2165,18 @@ export function registerDeviceLinkIpc(deps: DeviceLinkIpcDeps = defaultDeps()): 
     return deps.replaceDeviceIdentity();
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.OPEN_LINK, (e, payload: unknown) => {
-    requireDeviceLinkCapability();
     const p = (payload ?? {}) as { deviceId?: unknown };
+    requireDeviceLinkTarget(p.deviceId, e);
     return handleOpenLink(diagnostics.forWindow(deps, e.sender.id), p.deviceId);
   });
-  ipcMain.handle(DEVICE_LINK_INVOKE.CLOSE_LINK, (_e, payload: unknown) => {
-    requireDeviceLinkCapability();
+  ipcMain.handle(DEVICE_LINK_INVOKE.CLOSE_LINK, (e, payload: unknown) => {
     const p = (payload ?? {}) as { deviceId?: unknown };
+    requireDeviceLinkTarget(p.deviceId, e);
     return handleCloseLink(deps, p.deviceId);
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.INVOKE, (e, payload: unknown) => {
-    requireDeviceLinkCapability();
     const p = (payload ?? {}) as { deviceId?: unknown; channel?: unknown; args?: unknown; scheduling?: unknown };
+    requireDeviceLinkTarget(p.deviceId, e);
     if (isRemoteSkillApproval(p.channel, p.args)) throwIpcError('PERMISSION_DENIED', 'Skill approval requires the native confirmation');
     if (typeof p.deviceId === 'string' && parseProviderShareAgentDeviceId(p.deviceId)) {
       assertTrustedAppRendererEvent(e);
@@ -2291,14 +2298,14 @@ export function registerDeviceLinkIpc(deps: DeviceLinkIpcDeps = defaultDeps()): 
     });
   };
   ipcMain.handle(DEVICE_LINK_INVOKE.SUBSCRIBE, (e, payload: unknown) => {
-    requireDeviceLinkCapability();
     const p = (payload ?? {}) as { deviceId?: unknown; topics?: unknown };
+    requireDeviceLinkTarget(p.deviceId, e);
     attachWindowCleanup(e.sender);
     return handleSubscribe(diagnostics.forWindow(deps, e.sender.id), p.deviceId, p.topics, e.sender.id);
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.UNSUBSCRIBE, (e, payload: unknown) => {
-    requireDeviceLinkCapability();
     const p = (payload ?? {}) as { deviceId?: unknown; topics?: unknown };
+    requireDeviceLinkTarget(p.deviceId, e);
     return handleUnsubscribe(
       diagnostics.forWindow(deps, e.sender.id), p.deviceId, p.topics, e.sender.id,
     );

@@ -323,6 +323,7 @@
     "waitingHost": "Waiting for the host to respond. You can continue sending messages.",
     "join": "Join Shared Task",
     "login": "Sign in to Cindy to join a task.",
+    "enterpriseUnavailable": "You are signed in. Shared tasks are unavailable on this AIbert server.",
     "invitation": "Invitation link or code",
     "dismiss": "Close Dialog",
     "title": "Share Task",
@@ -6789,20 +6790,6 @@
         "ssh": "SSH remote hosts",
         "hook": "Cindy IM bots"
       },
-      "cloudComputer": {
-        "title": "Cloud computer",
-        "hint": {
-          "addCloud": "Set up a cloud computer with Cindy installed. Once ready, it appears in your device list.",
-          "preparingCloud": "Your cloud computer is being prepared. It appears in your device list when ready.",
-          "manageCloud": "Start, stop, renew, reinstall and delete it on the web."
-        },
-        "actions": {
-          "addCloud": "Add cloud computer",
-          "preparingCloud": "View progress",
-          "manageCloud": "Manage cloud computer"
-        },
-        "openFailed": "Could not open the cloud computer page. Check your default browser settings."
-      },
       "hook": {
         "description": "Connect Slack, Telegram, Feishu / Lark and other channels to the same Cindy. Messages are dispatched to this device and share its project list and session runner; every project’s model and permissions are shared by all channels, while each channel keeps its own account link.",
         "slackDescription": "Bind Slack workspaces and hand tasks to Cindy from Slack.",
@@ -8908,6 +8895,7 @@
       },
       "install": "Install from file…",
       "empty": "No plugins installed yet",
+      "enterpriseEmptyHint": "Install from your enterprise marketplace, or import a plugin package.",
       "emptyHint": "Install from the market, or import a .cindy file from the menu above",
       "legacyRecovery": {
         "title": "Plugins from an older version are waiting to be restored",
@@ -10050,6 +10038,13 @@
     "mcp": {
       "title": "External tools",
       "subtitle": "Connect your own remote MCP servers. HTTP/Streamable HTTP servers work with both Claude and Codex; SSE is Claude-only.",
+      "enterprise": {
+        "title": "Enterprise MCP",
+        "description": "Browse tools from your signed-in server. Use an API key with MCP invocation permission when adding a tool.",
+        "authorizationRequired": "Authorize this tool on the server first",
+        "empty": "No enterprise MCP tools are available for your account.",
+        "unavailable": "Couldn't load enterprise MCP tools."
+      },
       "cancel": "Cancel",
       "save": "Save",
       "editAria": "Edit",
@@ -10444,11 +10439,8 @@
     "ssoRequired": "This organization requires SSO sign-in",
     "ssoEntry": "Sign in with enterprise SSO",
     "localModeEntry": "Skip Sign-In",
-    "albertDevSubtitle": "Verify your email in the browser to continue.",
+    "albertDevSubtitle": "Sign in with your browser to continue.",
     "albertDevWaiting": "Waiting for browser authorization",
-    "albertServerAddress": "Server address",
-    "albertServerAddressInvalid": "Enter the server’s HTTPS base URL. A private IPv4 address may use HTTP.",
-    "albertServerAddressBound": "This workspace is linked to this server.",
     "albertDevFailed": "{{appName}} sign-in failed. Check the server address and try again.",
     "localModeOpening": "Skipping sign-in…",
     "localModeDescription": "No Cindy account required. Data stays on this device; cloud models, cross-device access, and marketplace services are unavailable.",
@@ -10592,8 +10584,7 @@
       "createDescEmail": "Sign up with this email",
       "createDescPhone": "Sign up with this phone number",
       "createDescSocial": "Sign up with this {{provider}} account"
-    },
-    "albertDevConsentBody": "Read the upstream client’s <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy> before continuing."
+    }
   },
   "legalTermsUpdate": {
     "title": "Terms Updated",
@@ -20595,6 +20586,11 @@
         "organization": "Organization",
         "mine": "Managed"
       },
+      "enterpriseRefresh": "Refresh",
+      "enterpriseTab": "Enterprise skills",
+      "enterpriseDescription": "Find skills approved by your organization or manage the ones already on this device.",
+      "enterpriseSignIn": "Sign in to your enterprise server to browse assigned skills.",
+      "enterpriseEmpty": "No skills have been assigned to this account. Contact your administrator.",
       "catalogMore": "More",
       "loadMore": "Load more",
       "loadingMore": "Loading…",

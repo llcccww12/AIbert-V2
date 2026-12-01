@@ -1,26 +1,21 @@
 package main
 
 import (
-	"context"
 	"crypto/sha256"
 	"fmt"
 	"testing"
 )
 
 func TestTurnResourcesAndSkillEvents(t *testing.T) {
-	const expert, skill, rule, model = "a1bd985c-9f71-4b85-937a-c41b1b104d38", "a2bd985c-9f71-4b85-937a-c41b1b104d38", "a3bd985c-9f71-4b85-937a-c41b1b104d38", "a4bd985c-9f71-4b85-937a-c41b1b104d38"
-	manifest := desktopExpert{expertSelection: expertSelection{ID: expert}, Skills: []desktopExpertSkill{{ID: skill}}}
-	ctx := context.WithValue(t.Context(), dshExpertManifestKey{}, manifest)
-	ctx = context.WithValue(ctx, dshAppliedRulesKey{}, []string{rule})
+	const skill, model = "a2bd985c-9f71-4b85-937a-c41b1b104d38", "a4bd985c-9f71-4b85-937a-c41b1b104d38"
 	turn := acpTurn{Model: model}
-	turn.recordDSHResources(ctx, acpSession{ExpertID: expert})
+	turn.recordDSHResources(t.Context(), acpSession{})
 	turn.useResource("connector", "not-a-uuid")
-	turn.useResource("rule", rule)
-	if len(turn.Resources) != 4 {
+	if len(turn.Resources) != 1 {
 		t.Fatalf("resources = %+v", turn.Resources)
 	}
 	id, items := resourceSnapshot(turn.Resources)
-	if len(items) != 4 || items[0]["resource_id"] != expert || id == fmt.Sprintf("sha256:%x", sha256.Sum256([]byte("[]"))) {
+	if len(items) != 1 || items[0]["resource_id"] != model || id == fmt.Sprintf("sha256:%x", sha256.Sum256([]byte("[]"))) {
 		t.Fatalf("snapshot %s %+v", id, items)
 	}
 	if empty, _ := resourceSnapshot(nil); empty != fmt.Sprintf("sha256:%x", sha256.Sum256([]byte("[]"))) {

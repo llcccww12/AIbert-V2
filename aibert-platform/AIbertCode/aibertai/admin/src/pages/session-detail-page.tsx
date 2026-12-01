@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { SharedTaskGrantsCard } from "@/components/shared-task-grants-card"
 import { useAppToast } from "@/components/animated-toast-provider"
 import {
   AlertDialog,
@@ -204,6 +205,11 @@ export function SessionDetailPage() {
               ))}
             </CardContent>
           </Card>
+          <SharedTaskGrantsCard
+            key={sessionId}
+            sessionId={sessionId}
+            ownerId={data.owner_user_id}
+          />
           <p className="text-xs text-muted-foreground">
             {t(`${key}.window`)}: <ReportTime value={data.from} /> –{" "}
             <ReportTime value={data.until} /> ·{" "}

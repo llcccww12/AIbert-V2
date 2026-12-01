@@ -117,6 +117,14 @@ it.each(['shared-task', 'provider-share'] as const)('round-trips a %s web invita
   expect(parseSharedTaskInvitation(server + '/shared-task/join#' + receipt.invitation, 'https://another.example.test'))
     .toEqual({ ok: false, reason: 'different-server' });
 });
+it('round-trips an isolated AIbert shared task invitation through its native handoff', () => {
+  const server = 'http://aibert.localhost:15183';
+  const web = buildAgentNetSharingInvitation(receipt, server, 'aibert');
+  const native = 'aibert://shared-task/join?' + new URLSearchParams({ invitation: encodeAgentNetSharingInvitation(receipt), server });
+  expect(new URL(web).hash).toMatch(/\?app=aibert$/);
+  expect(parseAgentNetSharingInvitation(web, 'shared-task')).toEqual({ server, receipt });
+  expect(parseAgentNetSharingInvitation(native, 'shared-task')).toEqual({ server, receipt });
+});
 it('rejects altered receipt shape, mismatched kind and insecure or ambiguous handoffs', () => {
   const link = buildAgentNetSharingInvitation(receipt, 'https://relay.example.test');
   const raw = (value: object) => 'an2.' + toBase64Url(utf8(JSON.stringify(value)));

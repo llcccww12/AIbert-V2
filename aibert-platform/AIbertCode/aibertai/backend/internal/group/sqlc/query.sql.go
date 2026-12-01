@@ -541,15 +541,6 @@ func (q *Queries) TouchGrantedConnectors(ctx context.Context, groupID *string) (
 	return q.db.Exec(ctx, touchGrantedConnectors, groupID)
 }
 
-const touchGrantedExperts = `-- name: TouchGrantedExperts :execresult
-UPDATE experts SET updated_at = now(), revision = revision + 1
-WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 AND resource_type = 'expert')
-`
-
-func (q *Queries) TouchGrantedExperts(ctx context.Context, groupID *string) (pgconn.CommandTag, error) {
-	return q.db.Exec(ctx, touchGrantedExperts, groupID)
-}
-
 const touchGrantedModels = `-- name: TouchGrantedModels :execresult
 UPDATE models SET updated_at = now()
 WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 AND resource_type = 'model')
@@ -557,15 +548,6 @@ WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 
 
 func (q *Queries) TouchGrantedModels(ctx context.Context, groupID *string) (pgconn.CommandTag, error) {
 	return q.db.Exec(ctx, touchGrantedModels, groupID)
-}
-
-const touchGrantedRules = `-- name: TouchGrantedRules :execresult
-UPDATE rules SET updated_at = now(), revision = revision + 1
-WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 AND resource_type = 'rule')
-`
-
-func (q *Queries) TouchGrantedRules(ctx context.Context, groupID *string) (pgconn.CommandTag, error) {
-	return q.db.Exec(ctx, touchGrantedRules, groupID)
 }
 
 const touchGrantedSkills = `-- name: TouchGrantedSkills :execresult

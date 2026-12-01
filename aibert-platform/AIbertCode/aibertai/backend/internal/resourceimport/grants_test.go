@@ -16,7 +16,7 @@ func TestImportGrants(t *testing.T) {
 			apply := func(data []byte, action string) {
 				t.Helper()
 				preview := f.post(data, nil, http.StatusOK)
-				if len(preview.Changes) != 4 {
+				if len(preview.Changes) != 2 {
 					t.Fatalf("四类资源未完整预览: %+v", preview)
 				}
 				for _, change := range preview.Changes {

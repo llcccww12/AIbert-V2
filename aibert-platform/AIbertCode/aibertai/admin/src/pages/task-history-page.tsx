@@ -35,12 +35,10 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
 import { api } from "@/lib/api"
-import { base } from "@/lib/resources"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import {
   DropdownMenu,
@@ -99,13 +97,6 @@ type TaskHistorySummary = {
   window_from: string
 }
 
-type ExpertOption = {
-  id: string
-  name: string
-  ownership_type?: "system" | "user"
-  user?: { name?: string } | null
-}
-
 type TaskHistory = {
   items: TaskHistoryEntry[]
   has_next: boolean
@@ -113,14 +104,13 @@ type TaskHistory = {
   page_size: number
 }
 
-type SearchField = "taskName" | "user" | "expert" | "status" | "dateRange"
+type SearchField = "taskName" | "user" | "status" | "dateRange"
 type StatusFilter = "all" | "failed"
 
 type TaskHistoryFilters = {
   taskName: string
   userName: string
   userId: string
-  expertId: string
   status: StatusFilter
   startTime: Date | undefined
   endTime: Date | undefined
@@ -132,7 +122,6 @@ const EMPTY_FILTERS: TaskHistoryFilters = {
   taskName: "",
   userName: "",
   userId: "",
-  expertId: "",
   status: "all",
   startTime: undefined,
   endTime: undefined,
@@ -142,7 +131,6 @@ const TASK_QUERY_KEYS = [
   "task",
   "user",
   "user_id",
-  "expert_id",
   "status",
   "from",
   "until",
@@ -155,7 +143,6 @@ function taskFilterInput(filters: Record<string, string>): TaskHistoryFilters {
     taskName: filters.task ?? "",
     userName: filters.user_id ? "" : (filters.user ?? ""),
     userId: filters.user_id ?? "",
-    expertId: filters.expert_id ?? "",
     status: filters.status === "failed" ? "failed" : "all",
     startTime: queryDate(filters.from),
     endTime: queryDate(filters.until, true),
@@ -165,7 +152,6 @@ function activeTaskFields(filters: Record<string, string>): SearchField[] {
   return [
     ...(filters.task ? ["taskName" as const] : []),
     ...(filters.user || filters.user_id ? ["user" as const] : []),
-    ...(filters.expert_id ? ["expert" as const] : []),
     ...(filters.status === "failed" ? ["status" as const] : []),
     ...(filters.from || filters.until ? ["dateRange" as const] : []),
   ]
@@ -206,7 +192,6 @@ export function TaskHistoryPage() {
     user: filters.user_id ? "" : (filters.user ?? ""),
   })
   if (filters.user_id) filterParams.set("user_id", filters.user_id)
-  if (filters.expert_id) filterParams.set("expert_id", filters.expert_id)
   if (filters.status === "failed") filterParams.set("status", "failed")
   if (filters.from) filterParams.set("from", filters.from)
   if (filters.until) filterParams.set("until", filters.until)
@@ -221,27 +206,6 @@ export function TaskHistoryPage() {
     0,
     { retryAction: false }
   )
-  const [experts, setExperts] = useState<ExpertOption[]>([])
-  useEffect(() => {
-    const controller = new AbortController()
-    // Admins need the global picture, so list employee-created experts too.
-    const loadAll = async () => {
-      const all: ExpertOption[] = []
-      let cursor = ""
-      for (let i = 0; i < 10; i++) {
-        const data = await api<{ items?: ExpertOption[]; next_cursor?: string }>(
-          `${base}/experts?limit=500${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
-          { signal: controller.signal }
-        )
-        all.push(...(data.items ?? []))
-        cursor = data.next_cursor ?? ""
-        if (!cursor) break
-      }
-      setExperts(all)
-    }
-    loadAll().catch(() => {})
-    return () => controller.abort()
-  }, [])
   const [exporting, setExporting] = useState(false)
   const currentPage = request.data?.page ?? page
   useEffect(() => {
@@ -303,24 +267,6 @@ export function TaskHistoryPage() {
   const statusItems: { value: StatusFilter; label: string }[] = [
     { value: "all", label: t("pages.taskHistory.filters.statusAll") },
     { value: "failed", label: t("pages.taskHistory.filters.statusFailed") },
-  ]
-  const expertLabel = (expert: ExpertOption) =>
-    expert.ownership_type === "user" && expert.user?.name
-      ? `${expert.name} · ${expert.user.name}`
-      : expert.name
-  const expertGroups = [
-    {
-      label: t("pages.taskHistory.filters.expertSystem"),
-      items: experts.filter((expert) => expert.ownership_type !== "user"),
-    },
-    {
-      label: t("pages.taskHistory.filters.expertEmployee"),
-      items: experts.filter((expert) => expert.ownership_type === "user"),
-    },
-  ].filter((group) => group.items.length > 0)
-  const expertItems = [
-    { value: "", label: t("pages.taskHistory.filters.expertAll") },
-    ...experts.map((expert) => ({ value: expert.id, label: expertLabel(expert) })),
   ]
   const exportCsv = async () => {
     setExporting(true)
@@ -406,7 +352,6 @@ export function TaskHistoryPage() {
   const fieldOptions: { key: SearchField; label: string }[] = [
     { key: "taskName", label: t("pages.taskHistory.filters.taskName") },
     { key: "user", label: t("pages.billingDetails.filters.userPlaceholder") },
-    { key: "expert", label: t("pages.taskHistory.filters.expert") },
     { key: "status", label: t("pages.taskHistory.filters.status") },
     {
       key: "dateRange",
@@ -426,7 +371,6 @@ export function TaskHistoryPage() {
       task: filterInput.taskName,
       user: "",
       user_id: filterInput.userId.trim(),
-      expert_id: filterInput.expertId,
       status: filterInput.status === "failed" ? "failed" : "",
       from: queryDateValue(filterInput.startTime, filters.from, "from"),
       until: queryDateValue(
@@ -533,44 +477,6 @@ export function TaskHistoryPage() {
                   />
                 </Field>
               )}
-              {visibleFields.has("expert") && (
-                <Field className="sm:w-44">
-                  <FieldLabel className="sr-only">
-                    {t("pages.taskHistory.filters.expert")}
-                  </FieldLabel>
-                  <Select
-                    items={expertItems}
-                    value={filterInput.expertId}
-                    onValueChange={(value) =>
-                      setFilterInput((current) => ({
-                        ...current,
-                        expertId: value ?? "",
-                      }))
-                    }
-                  >
-                    <SelectTrigger aria-label={t("pages.taskHistory.filters.expert")}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent alignItemWithTrigger={false} align="start">
-                      <SelectGroup>
-                        <SelectItem value="">
-                          {t("pages.taskHistory.filters.expertAll")}
-                        </SelectItem>
-                      </SelectGroup>
-                      {expertGroups.map((group) => (
-                        <SelectGroup key={group.label}>
-                          <SelectLabel>{group.label}</SelectLabel>
-                          {group.items.map((expert) => (
-                            <SelectItem key={expert.id} value={expert.id}>
-                              {expertLabel(expert)}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-              )}
               {visibleFields.has("status") && (
                 <Field className="sm:w-40">
                   <FieldLabel className="sr-only">
@@ -671,11 +577,6 @@ export function TaskHistoryPage() {
                               ...current,
                               userId: "",
                               userName: "",
-                            }))
-                          if (!checked && key === "expert")
-                            setFilterInput((current) => ({
-                              ...current,
-                              expertId: "",
                             }))
                           if (!checked && key === "status")
                             setFilterInput((current) => ({

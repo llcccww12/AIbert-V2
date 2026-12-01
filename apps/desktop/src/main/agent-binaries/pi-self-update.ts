@@ -101,7 +101,10 @@ export async function installPiBinaryUpdate(
   }
 }
 
-export type PiBinaryRelease = ReturnType<typeof parsePiRelease>;
+export type PiBinaryRelease = ReturnType<typeof parsePiRelease> & {
+  size?: number;
+  redirect?: 'error';
+};
 
 function logCleanupFailure(target: 'staging' | 'unpublished-destination') {
   // Target label and code only: the path carries the user's profile directory.
@@ -138,6 +141,8 @@ export async function installPiBinaryRelease(
       await deps.download({
         url: release.url,
         sha256: release.sha256,
+        ...(release.size ? { expectedSize: release.size } : {}),
+        ...(release.redirect ? { redirect: release.redirect } : {}),
         targetPath: archive,
         signal,
         ...(reporter?.callbacks ?? {}),

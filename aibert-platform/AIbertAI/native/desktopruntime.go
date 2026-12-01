@@ -162,8 +162,6 @@ func (h *relaySessionHost) localQuery(ctx context.Context, method string, raw js
 		return h.desktopBilling(ctx, method, raw)
 	case "_monkeyai/profile/avatar":
 		return h.desktopAvatar(ctx, raw)
-	case "_monkeyai/environments/list", "_monkeyai/environments/get", "_monkeyai/environments/operations", "_monkeyai/environments/runtime", "_monkeyai/environments/change":
-		return h.desktopEnvironment(ctx, method, raw)
 	case "_monkeyai/preferences/model-thinking/set":
 		if err := h.live.saveDesktopSettings(method, raw); err != nil {
 			return nil, err
@@ -176,7 +174,7 @@ func (h *relaySessionHost) localQuery(ctx context.Context, method string, raw js
 	case "_monkeyai/config/models/get", "_monkeyai/config/models/save", "_monkeyai/config/models/delete", "_monkeyai/config/models/create-many", "_monkeyai/config/models/test", "_monkeyai/config/models/discover":
 		return h.desktopModelSettings(ctx, method, raw)
 	case "_monkeyai/resources/get", "_monkeyai/resources/save", "_monkeyai/resources/delete",
-		"_monkeyai/resources/experts/details", "_monkeyai/resources/experts/tags", "_monkeyai/resources/connectors/tags", "_monkeyai/resources/skills/tags",
+		"_monkeyai/resources/connectors/tags", "_monkeyai/resources/skills/tags",
 		"_monkeyai/resources/skills/content", "_monkeyai/resources/skills/manifest", "_monkeyai/resources/skills/create",
 		"_monkeyai/resources/connectors/test", "_monkeyai/resources/connectors/authorize",
 		"_monkeyai/resources/connectors/authorization", "_monkeyai/resources/connectors/credentials",

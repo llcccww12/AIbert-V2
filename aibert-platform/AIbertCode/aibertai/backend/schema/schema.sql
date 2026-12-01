@@ -2138,3 +2138,11 @@ ALTER TABLE video_inputs
 ALTER TABLE video_job_inputs
     ADD COLUMN download_token_hash text,
     ADD COLUMN download_expires_at timestamptz;
+
+CREATE TABLE session_shared_task_grants (
+    session_id uuid NOT NULL REFERENCES sessions (id) ON DELETE CASCADE,
+    user_id uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    granted_by_user_id uuid NOT NULL REFERENCES users (id),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (session_id, user_id)
+);

@@ -33,7 +33,7 @@ const FAKE_SHA = 'a'.repeat(64);
 vi.mock('../../manifestService.js', () => ({
   fetchManifest: vi.fn(async () => null),
   getCachedManifest: vi.fn(() => ({ app: {} })),
-  getBaseUrl: () => 'https://cdn.test',
+  getAgentRuntimeBaseUrl: () => 'https://cdn.test',
 }));
 
 vi.mock('../manifest.js', () => ({

@@ -41,7 +41,7 @@ func (h *relaySessionHost) dshNativeApproval(ctx context.Context, ws *websocket.
 	seen := map[string]bool{}
 	return func(raw json.RawMessage, turn *acpTurn) (string, error) {
 		var req struct{ SessionID, OperationID, ToolName, CallID, Reason string }
-		if _, err := strictDSHJSON(raw); err != nil || json.Unmarshal(raw, &req) != nil || req.SessionID != session.DSHSessionID || (req.ToolName != "bash" && req.ToolName != dshPluginManagerTool) || req.CallID == "" || len(req.CallID) > 1024 || seen[req.CallID] || turn == nil {
+		if _, err := strictDSHJSON(raw); err != nil || json.Unmarshal(raw, &req) != nil || req.SessionID != session.DSHSessionID || req.ToolName != "bash" || req.CallID == "" || len(req.CallID) > 1024 || seen[req.CallID] || turn == nil {
 			return "rejected", nil
 		}
 		seen[req.CallID] = true
@@ -70,25 +70,17 @@ func (h *relaySessionHost) dshNativeApproval(ctx context.Context, ws *websocket.
 		if dec.Decode(&input) != nil {
 			return "rejected", nil
 		}
-		manager := req.ToolName == dshPluginManagerTool
-		title, kind := req.Reason, "execute"
-		if manager {
-			title, kind = dshPluginApprovalTitle(input), "other"
-			if title == "" || !validUUID(turn.Operation) || req.OperationID != turn.Operation || !h.dshPluginManagerBound(ctx, session) {
-				return "rejected", nil
-			}
-		} else if !dshSandboxEscalationValid(input["sandbox_permissions"], input["justification"]) {
+		title := req.Reason
+		if !dshSandboxEscalationValid(input["sandbox_permissions"], input["justification"]) {
 			return "rejected", nil
-		} else if title == "" {
+		}
+		if title == "" {
 			title = "执行命令"
 		}
 		if h.live == nil || h.live.workspaces == nil || h.acpScope(request.WithContext(ctx), "files:write") != nil {
 			return "rejected", nil
 		}
 		valid := func(row acpSession) bool {
-			if manager && (row.ID != session.ID || row.ExpertID != session.ExpertID || row.ResourceRevision != session.ResourceRevision) {
-				return false
-			}
 			if row.DSHSessionID != session.DSHSessionID || row.CWD != session.CWD || row.Workspace != session.Workspace || row.ProjectID != session.ProjectID || len(row.Turns) == 0 {
 				return false
 			}
@@ -114,10 +106,10 @@ func (h *relaySessionHost) dshNativeApproval(ctx context.Context, ws *websocket.
 		}
 		_, background := ctx.Value(goalRuntimeContext{}).(*goalRuntime)
 		viewerDone, _ := ctx.Value(acpViewerDoneKey{}).(<-chan struct{})
-		trusted := !manager && h.local != nil && !background && viewerDone != nil && current.permissionMode() == modeFullAccess
+		trusted := h.local != nil && !background && viewerDone != nil && current.permissionMode() == modeFullAccess
 		if !trusted {
 			approvalCtx := context.WithValue(ctx, dshNativeApprovalWaitKey{}, true)
-			counts, err := h.requestDSHToolApproval(approvalCtx, ws, session.ID, run.Call.ID, title, req.ToolName, kind, input, false)
+			counts, err := h.requestDSHToolApproval(approvalCtx, ws, session.ID, run.Call.ID, title, req.ToolName, "execute", input, false)
 			turn.Permissions.Asked += counts.Asked
 			turn.Permissions.Allowed += counts.Allowed
 			turn.Permissions.Denied += counts.Denied
@@ -133,7 +125,7 @@ func (h *relaySessionHost) dshNativeApproval(ctx context.Context, ws *websocket.
 				return "rejected", err
 			}
 		}
-		if h.acpScope(request.WithContext(ctx), "files:write") != nil || manager && !h.dshPluginManagerBound(ctx, session) {
+		if h.acpScope(request.WithContext(ctx), "files:write") != nil {
 			return "rejected", nil
 		}
 		effect, err := h.beginDSHSideEffect(ctx, session.ID, turn.Operation, req.CallID, func(row acpSession) bool {
@@ -168,7 +160,7 @@ func (h *relaySessionHost) dshNativeApproval(ctx context.Context, ws *websocket.
 // A reused ID cannot be bound to a one-shot approval safely.
 func dshNativeApprovalHistory(ctx context.Context, session string, raw json.RawMessage, turn *acpTurn, fetch dshConnectorHistoryFetch) error {
 	var req struct{ SessionID, ToolName, CallID string }
-	if json.Unmarshal(raw, &req) != nil || req.SessionID != session || (req.ToolName != "bash" && req.ToolName != dshPluginManagerTool) || req.CallID == "" || turn == nil {
+	if json.Unmarshal(raw, &req) != nil || req.SessionID != session || req.ToolName != "bash" || req.CallID == "" || turn == nil {
 		return errors.New("dsh_native_approval_unverified")
 	}
 	var run *workspaceToolRun

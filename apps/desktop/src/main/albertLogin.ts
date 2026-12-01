@@ -1,14 +1,19 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { type AddressInfo } from 'node:net';
 import { app, shell } from 'electron';
 import type { CustomProviderConfig } from '@cindy/model-providers';
 import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { throwIpcError } from './utils/ipcValidate';
+import type { AlbertAccountProfile } from '../shared/albertAccountProfile';
 import { parseAlbertServerUrl } from '../shared/albertServerUrl';
 import { userDataPath } from './userDataPath';
 import { atomicWriteFileSync, readAtomicFileSync } from './utils/atomicWriteFile';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from './appSessionState';
 import { albertOAuthSecret } from './authManager';
+
+import { parseAvatarAction, validateAvatarUpload, type ProfileEditDeps } from './profileEdit';
 
 const clientId = 'monkeyai-desktop';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -18,6 +23,14 @@ interface AlbertProfileBinding {
   origin: string;
   accountId: string;
   machineId: string;
+  profile?: AlbertAccountProfile;
+}
+
+interface AlbertAccount {
+  id: string;
+  name: string;
+  email: string;
+  avatar_url?: string;
 }
 
 interface AlbertTokens {
@@ -34,7 +47,7 @@ interface SavedAlbertGrant extends AlbertProfileBinding {
 }
 
 let authorization: (AlbertProfileBinding & { tokens: AlbertTokens; expiresAt: number }) | null = null;
-let refreshPending: { owner: string; scope: string | undefined; result: Promise<AlbertTokens | null> } | null = null;
+let refreshPending: { owner: string; binding: AlbertProfileBinding; scope: string | undefined; result: Promise<AlbertTokens | null> } | null = null;
 
 function activeAlbertProfile(): AlbertProfileBinding | null {
   return getActiveAppSession().mode === 'local' && !isAppSessionBoundaryPending()
@@ -59,8 +72,10 @@ function readAlbertGrant(binding: AlbertProfileBinding): SavedAlbertGrant | null
 }
 
 function rememberAlbertAuthorization(binding: AlbertProfileBinding, tokens: AlbertTokens): void {
+  if (!albertOAuthSecret.write(JSON.stringify({ ...binding, refreshToken: tokens.refresh_token, scope: tokens.scope }))) {
+    throw new Error(`Could not save ${BRAND_NAME} authorization`);
+  }
   authorization = { ...binding, tokens, expiresAt: Date.now() + tokens.expires_in * 1000 };
-  albertOAuthSecret.write(JSON.stringify({ ...binding, refreshToken: tokens.refresh_token, scope: tokens.scope }));
 }
 
 export function clearAlbertAuthorization(accessToken?: string): void {
@@ -71,7 +86,19 @@ export function clearAlbertAuthorization(accessToken?: string): void {
 
 export function hasAlbertAuthorization(): boolean {
   const binding = activeAlbertProfile();
-  return Boolean(binding && (matchesAlbertProfile(binding, authorization) || refreshPending || readAlbertGrant(binding)));
+  return Boolean(binding && (matchesAlbertProfile(binding, authorization) ||
+    matchesAlbertProfile(binding, refreshPending?.binding ?? null) || readAlbertGrant(binding)));
+}
+
+export function getAlbertSharingIdentity() {
+  const binding = activeAlbertProfile();
+  return binding && hasAlbertAuthorization() ? binding : null;
+}
+
+export function getAlbertAccountScope(): string | null {
+  const binding = activeAlbertProfile();
+  return binding
+    ? JSON.stringify([activeOwnerScopeKey(), binding.origin, binding.accountId, binding.machineId]) : null;
 }
 
 export async function getAlbertAuthorization(): Promise<{ origin: string; accessToken: string } | null> {
@@ -93,7 +120,7 @@ export async function getAlbertAuthorization(): Promise<{ origin: string; access
     const result = exchangeAlbertTokens(binding.origin, {
       client_id: clientId, grant_type: 'refresh_token', refresh_token: saved.refreshToken,
     }).then((tokens) => {
-      if (activeOwnerScopeKey() !== scope || isAppSessionBoundaryPending()) return null;
+      if (activeOwnerScopeKey() !== scope || !matchesAlbertProfile(binding, activeAlbertProfile()) || authorization) return null;
       rememberAlbertAuthorization(binding, tokens);
       return tokens;
     }).catch((error: unknown) => {
@@ -101,15 +128,15 @@ export async function getAlbertAuthorization(): Promise<{ origin: string; access
       // receive this token. Other transport failures may follow a rotation.
       const code = (error as { cause?: { code?: string } } | null)?.cause?.code;
       if ((code === 'ENOTFOUND' || code === 'EAI_AGAIN' || code === 'ECONNREFUSED') &&
-          activeOwnerScopeKey() === scope && !isAppSessionBoundaryPending() &&
+          activeOwnerScopeKey() === scope && matchesAlbertProfile(binding, activeAlbertProfile()) && !authorization &&
           albertOAuthSecret.write(JSON.stringify(saved))) throw error;
       return null;
     }).finally(() => { refreshPending = null; });
-    refreshPending = { owner: scope, scope: saved.scope, result };
+    refreshPending = { owner: scope, binding, scope: saved.scope, result };
   }
-  if (refreshPending.owner !== scope) return null;
+  if (refreshPending.owner !== scope || !matchesAlbertProfile(binding, refreshPending.binding)) return null;
   const tokens = await refreshPending.result;
-  return tokens && activeOwnerScopeKey() === scope && !isAppSessionBoundaryPending()
+  return tokens && activeOwnerScopeKey() === scope && matchesAlbertProfile(binding, activeAlbertProfile())
     ? { origin: binding.origin, accessToken: tokens.access_token } : null;
 }
 
@@ -123,7 +150,8 @@ export async function getAlbertTelemetryAuthorization() {
   const binding = activeAlbertProfile();
   if (!binding) return null;
   const scope = authorization && matchesAlbertProfile(binding, authorization)
-    ? authorization.tokens.scope : (refreshPending?.owner === activeOwnerScopeKey() ? refreshPending.scope : readAlbertGrant(binding)?.scope);
+    ? authorization.tokens.scope : (refreshPending?.owner === activeOwnerScopeKey() &&
+      matchesAlbertProfile(binding, refreshPending.binding) ? refreshPending.scope : readAlbertGrant(binding)?.scope);
   if (!permitsAlbertTelemetry(scope)) return null;
   const access = await getAlbertAuthorization();
   const current = authorization;
@@ -143,6 +171,65 @@ function readAlbertProfileBinding(): AlbertProfileBinding | null {
     throw new Error(`Invalid ${BRAND_NAME} local profile binding`);
   }
   return { origin, accountId: data.accountId, machineId: data.machineId };
+}
+
+function saveAlbertProfile(binding: AlbertProfileBinding, account: AlbertAccount): AlbertAccountProfile {
+  if (account?.id !== binding.accountId ||
+      typeof account.name !== 'string' || typeof account.email !== 'string') {
+    throw new Error(`Invalid ${BRAND_NAME} account profile`);
+  }
+  let avatar: string | null = null;
+  if (typeof account.avatar_url === 'string' && account.avatar_url) {
+    const url = URL.parse(account.avatar_url, binding.origin);
+    if (url?.origin === binding.origin && !url.username && !url.password) avatar = url.href;
+  }
+  const profile = { id: account.id, name: account.name, email: account.email, avatar };
+  atomicWriteFileSync(userDataPath(profileBindingFile), JSON.stringify({ ...binding, profile }));
+  return profile;
+}
+
+export async function getAlbertAccountProfile(): Promise<AlbertAccountProfile | null> {
+  const binding = activeAlbertProfile();
+  if (!binding || !hasAlbertAuthorization()) return null;
+  const raw = readAtomicFileSync(userDataPath(profileBindingFile));
+  const cached = raw && (JSON.parse(raw) as AlbertProfileBinding).profile;
+  if (cached && cached.id === binding.accountId) return cached;
+
+  // Older installs have a saved grant but no copy of the account presentation.
+  const scope = activeOwnerScopeKey();
+  const access = await getAlbertAuthorization();
+  if (!access) return null;
+  const account = await request<AlbertAccount>(access.origin, '/api/v1/me', {
+    headers: { Authorization: `Bearer ${access.accessToken}` },
+  });
+  return scope === activeOwnerScopeKey() && matchesAlbertProfile(binding, activeAlbertProfile()) &&
+    authorization?.tokens.access_token === access.accessToken
+    ? saveAlbertProfile(binding, account) : null;
+}
+
+export async function updateAlbertAvatar(value: unknown, decode: ProfileEditDeps['decodeAvatarImage']) {
+  const avatar = parseAvatarAction(value);
+  if (!avatar || avatar.type === 'keep') throwIpcError('INVALID_PARAMS', 'Invalid avatar action');
+  if (avatar.type === 'set') validateAvatarUpload(avatar, decode);
+  const binding = activeAlbertProfile();
+  const scope = activeOwnerScopeKey();
+  const access = await getAlbertAuthorization();
+  if (!binding || !access || scope !== activeOwnerScopeKey() ||
+      !matchesAlbertProfile(binding, activeAlbertProfile()) || access.origin !== binding.origin) {
+    throwIpcError('PRECONDITION_FAILED', 'Sign in to update the avatar');
+  }
+  const headers = new Headers({ Authorization: `Bearer ${access.accessToken}` });
+  if (avatar.type === 'set') headers.set('Content-Type', avatar.mimeType);
+  const result = await request<{ user: AlbertAccount }>(binding.origin, '/api/v1/me/avatar', {
+    method: avatar.type === 'set' ? 'PUT' : 'DELETE',
+    headers,
+    body: avatar.type === 'set' ? Uint8Array.from(avatar.data) : undefined,
+  });
+  if (scope !== activeOwnerScopeKey() || !matchesAlbertProfile(binding, activeAlbertProfile()) ||
+      !hasAlbertAuthorization()) {
+    throwIpcError('PRECONDITION_FAILED', 'Account changed while saving the avatar');
+  }
+  return saveAlbertProfile(binding, result.user);
 }
 
 export function getAlbertServerUrl(): string | null {
@@ -174,34 +261,118 @@ async function exchangeAlbertTokens(origin: string, params: Record<string, strin
   return tokens;
 }
 
-async function authorizeInBrowser(origin: string): Promise<AlbertTokens> {
-  const metadata = await request<{
-    issuer: string; authorization_endpoint: string; token_endpoint: string;
-  }>(origin, '/.well-known/oauth-authorization-server');
-  const authorizationUrl = origin + '/oauth/authorize';
-  if (parseAlbertServerUrl(metadata?.issuer) !== origin ||
-    new URL(metadata.authorization_endpoint).href !== authorizationUrl ||
-    new URL(metadata.token_endpoint).href !== origin + '/oauth/token') {
-    throw new Error(`${BRAND_NAME} OAuth issuer does not match the entered server address`);
-  }
+function sendConnectPage(res: ServerResponse, language: string | undefined, boundOrigin: string | null, invalid = false) {
+  const zh = /^zh(?:-|,|;|$)/i.test(language ?? '');
+  // The saved origin already passed URL validation, but encode it for the HTML attribute.
+  const address = (boundOrigin ?? '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+  res.writeHead(invalid ? 400 : 200, {
+    'Content-Type': 'text/html; charset=utf-8',
+    // Keep the same-origin POST's Origin header without referring the backend to the loopback page.
+    'Referrer-Policy': 'same-origin',
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' http: https:; frame-ancestors 'none'; base-uri 'none'",
+    'X-Content-Type-Options': 'nosniff',
+  }).end(`<!doctype html>
+<html lang="${zh ? 'zh' : 'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>${zh ? '登录' : 'Sign in to'} ${BRAND_NAME}</title>
+<style>
+  :root{color-scheme:light dark;font:16px system-ui}
+  body{margin:0;min-height:100svh;display:grid;place-items:center;background:Canvas;color:CanvasText;padding:1rem;box-sizing:border-box}
+  main{box-sizing:border-box;width:min(100%,27rem);padding:2rem;border:1px solid color-mix(in srgb,CanvasText 16%,Canvas);border-radius:1rem}
+  h1{font-size:1.5rem;margin:0 0 1.5rem}
+  label{display:block;font-weight:600;margin-bottom:.5rem}
+  input,button{font:inherit;box-sizing:border-box;width:100%;padding:.7rem .85rem;border-radius:.5rem;border:1px solid color-mix(in srgb,CanvasText 30%,Canvas)}
+  input{background:Field;color:FieldText}
+  button{margin-top:1rem;background:CanvasText;color:Canvas;cursor:pointer}
+</style>
+<main><h1>${zh ? '登录' : 'Sign in to'} ${BRAND_NAME}</h1>
+<form method="post">
+<label for="server">${zh ? '服务器地址' : 'Server address'}</label>
+<input id="server" name="server" type="url" required maxlength="2048" value="${address}" placeholder="https://your-server.example.com"${boundOrigin ? ' readonly' : ' autofocus'}>
+${invalid ? `<p role="alert">${zh ? `无法连接 ${BRAND_NAME} 服务，请检查地址后重试。` : `Could not connect to ${BRAND_NAME}. Check the server address and try again.`}</p>` : ''}
+<button>${zh ? '继续' : 'Continue'}</button>
+</form></main></html>`);
+}
 
+async function readConnectAddress(req: IncomingMessage): Promise<string | null> {
+  if (!req.headers['content-type']?.startsWith('application/x-www-form-urlencoded')) return null;
+  let input = '';
+  for await (const chunk of req) {
+    input += chunk;
+    if (input.length > 8192) return null;
+  }
+  const addresses = new URLSearchParams(input).getAll('server');
+  return addresses.length === 1 ? parseAlbertServerUrl(addresses[0]) : null;
+}
+
+export async function authorizeInBrowser(
+  boundOrigin: string | null,
+  openBrowser = (url: string) => shell.openExternal(url),
+): Promise<{ origin: string; tokens: AlbertTokens }> {
   const state = randomBytes(32).toString('base64url');
   const verifier = randomBytes(32).toString('base64url');
   const challenge = createHash('sha256').update(verifier).digest('base64url');
   const callbackPath = '/oauth/callback';
-  const callback = Promise.withResolvers<string>();
+  const connectPath = `/connect/${randomBytes(24).toString('base64url')}`;
+  const callback = Promise.withResolvers<{ origin: string; tokens: AlbertTokens }>();
   let host: string;
-  const server = createServer({ headersTimeout: 5_000, maxHeaderSize: 8_192 }, (req, res) => {
+  let origin: string | null = null;
+  let submitting = false;
+  let redeemed = false;
+  let closed = false;
+  let authorizationUrl: string;
+  const server = createServer({ headersTimeout: 5_000, requestTimeout: 10_000, maxHeaderSize: 8_192 }, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
     const url = new URL('http://127.0.0.1' + (req.url?.startsWith('/') ? req.url : '/'));
-    const [returnedState, duplicate] = url.searchParams.getAll('state');
-    const matchesState = returnedState !== undefined && /^[\w-]{43}$/.test(returnedState) && duplicate === undefined &&
-      timingSafeEqual(Buffer.from(returnedState), Buffer.from(state));
-    if (req.method !== 'GET' || req.headers.host !== host || url.pathname !== callbackPath || !matchesState) {
+    if (req.headers.host !== host) {
       res.writeHead(400).end('Invalid authorization response');
       return;
     }
+    if (url.pathname === connectPath) {
+      const language = req.headers['accept-language'];
+      if (req.method === 'GET') {
+        sendConnectPage(res, language, boundOrigin);
+      } else if (req.method === 'POST' && req.headers.origin === `http://${host}` && !submitting && !origin) {
+        submitting = true;
+        void (async () => {
+          try {
+            const chosen = await readConnectAddress(req);
+            if (!chosen || (boundOrigin && chosen !== boundOrigin)) {
+              sendConnectPage(res, language, boundOrigin, true);
+              return;
+            }
+            const metadata = await request<{
+              issuer: string; authorization_endpoint: string; token_endpoint: string;
+            }>(chosen, '/.well-known/oauth-authorization-server');
+            if (parseAlbertServerUrl(metadata?.issuer) !== chosen ||
+                URL.parse(metadata.authorization_endpoint)?.href !== chosen + '/oauth/authorize' ||
+                URL.parse(metadata.token_endpoint)?.href !== chosen + '/oauth/token') {
+              sendConnectPage(res, language, boundOrigin, true);
+              return;
+            }
+            if (closed || res.destroyed) return;
+            origin = chosen;
+            res.writeHead(303, { Location: chosen + authorizationUrl }).end();
+          } catch {
+            if (!res.destroyed) sendConnectPage(res, language, boundOrigin, true);
+          } finally {
+            submitting = false;
+          }
+        })();
+      } else {
+        res.writeHead(400).end('Invalid sign-in request');
+      }
+      return;
+    }
+    const [returnedState, duplicate] = url.searchParams.getAll('state');
+    const matchesState = returnedState !== undefined && /^[\w-]{43}$/.test(returnedState) && duplicate === undefined &&
+      timingSafeEqual(Buffer.from(returnedState), Buffer.from(state));
+    if (req.method !== 'GET' || url.pathname !== callbackPath || !matchesState || !origin || redeemed) {
+      res.writeHead(400).end('Invalid authorization response');
+      return;
+    }
+    redeemed = true;
+    const verifiedOrigin = origin;
     const [code, duplicateCode] = url.searchParams.getAll('code');
     if (!code || duplicateCode !== undefined || code.length > 1024 || url.searchParams.has('error')) {
       const message = `${BRAND_NAME} authorization was not completed`;
@@ -209,9 +380,19 @@ async function authorizeInBrowser(origin: string): Promise<AlbertTokens> {
       callback.reject(new Error(message));
       return;
     }
-    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' })
-      .end(`${BRAND_NAME} sign-in complete. You can close this tab.`);
-    callback.resolve(code);
+    void exchangeAlbertTokens(verifiedOrigin, {
+      client_id: clientId, grant_type: 'authorization_code', redirect_uri: `http://${host}${callbackPath}`,
+      code_verifier: verifier, code,
+    }).then((tokens) => {
+      const zh = /^zh(?:-|,|;|$)/i.test(req.headers['accept-language'] ?? '');
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(
+        zh ? `${BRAND_NAME} 授权成功，可以返回桌面应用。` : `${BRAND_NAME} authorized. You can return to the desktop app.`
+      );
+      callback.resolve({ origin: verifiedOrigin, tokens });
+    }).catch((error: unknown) => {
+      res.writeHead(400).end(`${BRAND_NAME} authorization was not completed`);
+      callback.reject(error);
+    });
   });
 
   await new Promise<void>((resolve, reject) => {
@@ -224,28 +405,24 @@ async function authorizeInBrowser(origin: string): Promise<AlbertTokens> {
     client_id: clientId, response_type: 'code', redirect_uri: redirect,
     scope: 'device:bind session:report', state, code_challenge: challenge, code_challenge_method: 'S256',
   });
+  authorizationUrl = `/oauth/authorize?${query}`;
   const timeout = setTimeout(() => callback.reject(new Error(`${BRAND_NAME} authorization timed out`)), 120_000);
   try {
-    const [code] = await Promise.all([callback.promise, shell.openExternal(`${authorizationUrl}?${query}`)]);
-    return await exchangeAlbertTokens(origin, {
-      client_id: clientId, grant_type: 'authorization_code', redirect_uri: redirect,
-      code_verifier: verifier, code,
-    });
+    const [result] = await Promise.all([callback.promise, openBrowser(`http://${host}${connectPath}`)]);
+    return result;
   } finally {
+    closed = true;
     clearTimeout(timeout);
     server.close();
-    server.closeAllConnections();
+    server.closeIdleConnections();
   }
 }
 
-export async function connectAlbertModel(origin: string) {
+export async function connectAlbertModel() {
   const profile = readAlbertProfileBinding();
-  if (profile && profile.origin !== origin) {
-    throw new Error(`This local profile is linked to another ${BRAND_NAME} server`);
-  }
-  const tokens = await authorizeInBrowser(origin);
+  const { origin, tokens } = await authorizeInBrowser(profile?.origin ?? null);
   const headers = { Authorization: `Bearer ${tokens.access_token}` };
-  const account = await request<{ id: string }>(origin, '/api/v1/me', { headers });
+  const account = await request<AlbertAccount>(origin, '/api/v1/me', { headers });
   if (!uuid.test(account?.id)) throw new Error(`Missing ${BRAND_NAME} account`);
   if (profile && profile.accountId !== account.id) {
     throw new Error(`This local profile is linked to another ${BRAND_NAME} account`);
@@ -256,7 +433,34 @@ export async function connectAlbertModel(origin: string) {
   }>(origin, '/api/v1/models?page=1&page_size=100', { headers });
   const model = catalog.models.find((entry) => uuid.test(entry.id) && entry.kind === 'text' &&
     (entry.protocol === 'openai_chat_completions' || entry.protocol === 'openai_responses'));
-  if (!model) throw new Error(`No compatible ${BRAND_NAME} text model is available to this account`);
+  const modelConnection = model ? await provisionAlbertModel(origin, headers, model) : null;
+  return {
+    model: modelConnection,
+    rememberAuthorization: () => {
+      const saved = saveAlbertProfile(binding, account);
+      rememberAlbertAuthorization(binding, tokens);
+      return saved;
+    },
+    registerClient: () => request<unknown>(origin, `/api/v1/endpoints/${binding.machineId}`, {
+      method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        device_name: `${BRAND_NAME} Desktop`,
+        platform: process.platform === 'darwin' ? 'macos' : process.platform === 'win32' ? 'windows' : process.platform,
+        os_version: process.getSystemVersion(),
+        arch: process.arch,
+        client_version: app.getVersion(),
+        client_type: 'desktop',
+        client_name: BRAND_NAME,
+      }),
+    }),
+  };
+}
+
+async function provisionAlbertModel(
+  origin: string,
+  headers: Record<string, string>,
+  model: { id: string; display_name: string; protocol: string },
+) {
   const modelName = model.display_name === 'Cindy local fixture'
     ? `${BRAND_NAME} local fixture`
     : model.display_name || BRAND_NAME;
@@ -282,24 +486,6 @@ export async function connectAlbertModel(origin: string) {
   return {
     config,
     keys: { pi: key.api_key },
-    rememberAuthorization: () => rememberAlbertAuthorization(binding, tokens),
-    bindLocalProfile: () => {
-      if (!profile) {
-        atomicWriteFileSync(userDataPath(profileBindingFile), JSON.stringify(binding));
-      }
-    },
-    registerClient: () => request<unknown>(origin, `/api/v1/endpoints/${binding.machineId}`, {
-      method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        device_name: `${BRAND_NAME} Desktop`,
-        platform: process.platform === 'darwin' ? 'macos' : process.platform === 'win32' ? 'windows' : process.platform,
-        os_version: process.getSystemVersion(),
-        arch: process.arch,
-        client_version: app.getVersion(),
-        client_type: 'desktop',
-        client_name: BRAND_NAME,
-      }),
-    }),
     revoke: () => request<void>(origin, '/api/v1/api-keys/' + key.id, { method: 'DELETE', headers }),
   };
 }

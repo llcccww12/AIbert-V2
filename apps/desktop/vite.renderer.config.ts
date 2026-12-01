@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import crypto from 'node:crypto';
 import { ALBERT_BRAND_NAME } from '@cindy/maker-shared/branding';
+import { guardPrivateServiceBundle } from './forge-guard-private-services';
 
 const TIPTAP_AND_PROSEMIRROR_PACKAGES = [
   '@tiptap/core',
@@ -342,7 +343,7 @@ export default defineConfig(({ command }) => {
   const brandedConfig = albert ? {
     ...rendererConfig,
     define: { __ALBERT_DESKTOP_BRAND__: 'true', __AIBERT_DESKTOP_IDENTITY__: JSON.stringify(aibertIdentity) },
-    plugins: [...rendererConfig.plugins, {
+    plugins: [...rendererConfig.plugins, guardPrivateServiceBundle(), {
       name: 'albert-desktop-title',
       transformIndexHtml: (html: string) => html.replace('<title>Cindy</title>', `<title>${ALBERT_BRAND_NAME}</title>`),
     }],

@@ -24,21 +24,18 @@ type dshRuntimeConfig struct {
 	ContinueAfterFailedTurn bool
 	VerifiedResourceRoot    string
 	// JournalRoot holds each session's model-call journal (<root>/<session>/pending.json).
-	JournalRoot            string
-	SharedPluginHome       string
-	ResolveDisabledPlugins func(context.Context, string) ([]string, error)
-	LeasePool              *dshLeasePool
-	ValidateLease          func(context.Context, acpSession) (selectedModelConfig, error)
-	BindLease              func(context.Context, acpSession, string, *dshLocalGateway) error
-	Command                func(context.Context, acpSession) (*exec.Cmd, error)
-	Provider               func(context.Context, acpSession) (string, string, error)
-	Prepare                func(context.Context, acpSession) (*exec.Cmd, string, string, *dshLocalGateway, func(), error)
+	JournalRoot      string
+	SharedPluginHome string
+	LeasePool        *dshLeasePool
+	ValidateLease    func(context.Context, acpSession) (selectedModelConfig, error)
+	BindLease        func(context.Context, acpSession, string, *dshLocalGateway) error
+	Command          func(context.Context, acpSession) (*exec.Cmd, error)
+	Provider         func(context.Context, acpSession) (string, string, error)
+	Prepare          func(context.Context, acpSession) (*exec.Cmd, string, string, *dshLocalGateway, func(), error)
 	// SyncPlatformSkills refreshes the account's skills for DSH; nil when unavailable.
 	SyncPlatformSkills func(context.Context) error
 	// SessionSkills refreshes one conversation's enabled skills from the cache.
 	SessionSkills func(acpSession) error
-	// TeamExperts lists the platform experts offered as subagent presets.
-	TeamExperts func(context.Context) []dshTeamExpert
 }
 
 // dshInstalledRuntime describes a platform-provisioned SDK bundle. Env is an
@@ -768,8 +765,6 @@ type dshHostToolBridge struct {
 }
 
 type dshExpertInstructionsKey struct{}
-type dshRuleInstructionsKey struct{}
-type dshAppliedRulesKey struct{}
 type dshHostToolBridgesKey struct{}
 type dshSideEffectRootKey struct{}
 
@@ -820,15 +815,7 @@ func runDSHSessionWithProfile(ctx context.Context, cfg *dshRuntimeConfig, sessio
 		}
 	}
 	leased := cfg.LeasePool != nil && !reconcileOnly && ((!opts.SkipOperation && validUUID(operationID)) || (opts.LeaseControl && validUUID(leaseOperationID)))
-	disabled, bound := ctx.Value(dshDisabledPluginsKey{}).([]string)
-	if !bound && cfg.ResolveDisabledPlugins != nil && session.ExpertID != "" && session.ExpertID != designExpertID {
-		var err error
-		disabled, err = cfg.ResolveDisabledPlugins(ctx, session.ExpertID)
-		if err != nil {
-			return err
-		}
-		ctx = context.WithValue(ctx, dshDisabledPluginsKey{}, disabled)
-	}
+	var disabled []string
 	var slot *dshLeaseSlot
 	var sharedProfile dshSharedProfile
 	checkProfile := leased && cfg.SharedPluginHome != ""
@@ -1019,12 +1006,6 @@ func runDSHSessionWithProfile(ctx context.Context, cfg *dshRuntimeConfig, sessio
 		initialize["aibertaiHostSessionId"] = session.DSHSessionID
 	}
 	instructions, _ := ctx.Value(dshExpertInstructionsKey{}).(string)
-	if rules, _ := ctx.Value(dshRuleInstructionsKey{}).(string); rules != "" {
-		if len(instructions)+2+len(rules) > 256<<10 {
-			return errors.New("rule_instructions_too_large")
-		}
-		instructions = strings.TrimSpace(instructions + "\n\n" + rules)
-	}
 	const recoveryGuidance = "When a team member times out, check its current status. If it fails or reaches its output limit, check the existing files and shared task results before deciding what remains to validate, complete or delegate. Respect an employee's explicit stop and await their direction before restarting that work."
 	if session.AgentTeamEnabled != nil && *session.AgentTeamEnabled && (session.AgentTeamAvailable == nil || *session.AgentTeamAvailable) && len(instructions)+2+len(recoveryGuidance) <= 256<<10 {
 		instructions = strings.TrimSpace(instructions + "\n\n" + recoveryGuidance)
@@ -1035,14 +1016,6 @@ func runDSHSessionWithProfile(ctx context.Context, cfg *dshRuntimeConfig, sessio
 		} else {
 			initialize["aibertaiHostSessionId"] = session.DSHSessionID
 			initialize["aibertaiExpertInstructions"] = instructions
-		}
-	}
-	if skills, ok := ctx.Value(dshExpertSkillsKey{}).([]dshExpertSkill); ok && len(skills) > 0 && !reconcileOnly {
-		if leased {
-			binding["expertSkills"] = skills
-		} else {
-			initialize["aibertaiHostSessionId"] = session.DSHSessionID
-			initialize["aibertaiExpertSkills"] = skills
 		}
 	}
 	hostToolViews := map[string]dshHostTool{}

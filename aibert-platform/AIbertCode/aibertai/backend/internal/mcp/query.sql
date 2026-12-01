@@ -124,11 +124,6 @@ UPDATE connectors SET icon_s3_key = $2, revision = revision + 1, updated_at = no
 -- name: GetConnectorIcon :one
 SELECT icon_s3_key FROM connectors WHERE id = $1 AND deleted_at IS NULL;
 
--- name: ListConnectorReferences :many
-SELECT jsonb_build_object('id', e.id, 'name', e.name, 'type', 'expert')
-FROM experts e JOIN expert_connectors x ON x.expert_id = e.id
-WHERE x.connector_id = $1 AND e.deleted_at IS NULL;
-
 -- name: InvalidateConnectorTools :exec
 UPDATE mcp_tools SET deleted_at = now() WHERE connector_id = $1 AND deleted_at IS NULL;
 

@@ -33,6 +33,7 @@ import { isSecondaryWindow } from '@/lib/secondaryWindow';
 import { isSidebarWindow } from '@/lib/sidebarWindow';
 import { schedulePluginCatalogPrewarm } from '@/features/plugin/lib/prewarmPluginCatalog';
 import { installGithubStarPrompt } from '@/lib/githubStarPrompt';
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { createGithubStarPromptEnvironment } from '@/lib/githubStarPromptHost';
 import { ToastContainer } from '@/components/ui/toast';
 import { LegacyMigrationDialog } from '@/components/auth/LegacyMigrationDialog';
@@ -233,7 +234,7 @@ function MakerBootstrap() {
 
   useEffect(() => {
     if (!isAuthenticated || isSecondaryWindow() || isSidebarWindow()) return;
-    return installGithubStarPrompt(createGithubStarPromptEnvironment(router));
+    if (!ALBERT_DESKTOP_BRAND) return installGithubStarPrompt(createGithubStarPromptEnvironment(router));
   }, [isAuthenticated, dataOwnerId, dataOwnerRecoveryEpoch]);
 
   useEffect(() => {

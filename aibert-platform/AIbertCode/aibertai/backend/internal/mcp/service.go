@@ -73,9 +73,6 @@ func NewService(store *resource.Store, publicURL string) *Service {
 		},
 		PersistOverride: s.persistCredential,
 		Decorate:        s.decorateConnector, UserDecorate: userIcon,
-		References: func(ctx context.Context, tx pgx.Tx, id string) ([]resource.Object, error) {
-			return resource.DecodeObjects(sqlc.New(tx).ListConnectorReferences(ctx, id))
-		},
 	})
 	return s
 }

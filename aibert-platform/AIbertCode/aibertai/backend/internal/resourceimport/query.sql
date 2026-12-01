@@ -1,5 +1,5 @@
 -- name: ListImportBindings :many
-SELECT to_jsonb(b) FROM resource_import_bindings b WHERE publisher = $1 ORDER BY slug;
+SELECT to_jsonb(b) FROM resource_import_bindings b WHERE publisher = $1 AND resource_type IN ('skill', 'connector') ORDER BY slug;
 
 -- name: GetLatestImport :one
 SELECT version, release_id::text AS release_id, manifest_sha256
@@ -22,37 +22,15 @@ SELECT pg_advisory_xact_lock($1::bigint);
 -- name: LockImportSkill :one
 SELECT id::text FROM skills WHERE id = $1::uuid FOR UPDATE;
 
--- name: LockImportRule :one
-SELECT id::text FROM rules WHERE id = $1::uuid FOR UPDATE;
-
 -- name: LockImportConnector :one
 SELECT id::text FROM connectors WHERE id = $1::uuid FOR UPDATE;
-
--- name: LockImportExpert :one
-SELECT id::text FROM experts WHERE id = $1::uuid FOR UPDATE;
 
 -- name: GetImportTarget :one
 SELECT data FROM (
     SELECT id, to_jsonb(s) AS data FROM skills s WHERE $1::text = 'skill' AND id = $2::uuid AND deleted_at IS NULL
     UNION ALL
-    SELECT id, to_jsonb(r) AS data FROM rules r WHERE $1::text = 'rule' AND id = $2::uuid AND deleted_at IS NULL
-    UNION ALL
     SELECT id, to_jsonb(c) AS data FROM connectors c WHERE $1::text = 'connector' AND id = $2::uuid AND deleted_at IS NULL
-    UNION ALL
-    SELECT id, to_jsonb(e) AS data FROM experts e WHERE $1::text = 'expert' AND id = $2::uuid AND deleted_at IS NULL
 ) t LIMIT 1;
-
--- name: ListImportReferences :many
-SELECT id, name FROM (
-    SELECT e.id::text AS id, e.name FROM expert_skills l JOIN experts e ON e.id=l.expert_id
-    WHERE $1::text='skill' AND l.skill_id=$2::uuid AND e.deleted_at IS NULL AND e.enabled
-    UNION ALL
-    SELECT e.id::text AS id, e.name FROM expert_rules l JOIN experts e ON e.id=l.expert_id
-    WHERE $1::text='rule' AND l.rule_id=$2::uuid AND e.deleted_at IS NULL AND e.enabled
-    UNION ALL
-    SELECT e.id::text AS id, e.name FROM expert_connectors l JOIN experts e ON e.id=l.expert_id
-    WHERE $1::text='connector' AND l.connector_id=$2::uuid AND e.deleted_at IS NULL AND e.enabled
-) refs;
 
 -- name: GetImportSkillSHA :one
 SELECT package_sha256 FROM skills WHERE id=$1::uuid;
@@ -85,16 +63,6 @@ UPDATE skills SET origin='package',name=d->>'name',description=d->>'description'
        enabled=COALESCE((d->>'enabled')::boolean,true),revision=revision+1,updated_at=now()
 FROM (SELECT sqlc.arg(data)::jsonb AS d) input WHERE id=(d->>'id')::uuid;
 
--- name: CreateImportRule :exec
-INSERT INTO rules (id,owner_user_id,ownership_type,origin,name,description,content,name_i18n,description_i18n)
-SELECT (d->>'id')::uuid,(d->>'actor_id')::uuid,'system','package',d->>'name',d->>'description',d->>'content',d->'name_i18n',d->'description_i18n'
-FROM (SELECT sqlc.arg(data)::jsonb AS d) input;
-
--- name: UpdateImportRule :exec
-UPDATE rules SET origin='package',name=d->>'name',description=d->>'description',content=d->>'content',name_i18n=d->'name_i18n',description_i18n=d->'description_i18n',
-       enabled=COALESCE((d->>'enabled')::boolean,true),revision=revision+1,updated_at=now()
-FROM (SELECT sqlc.arg(data)::jsonb AS d) input WHERE id=(d->>'id')::uuid;
-
 -- name: CreateImportConnector :exec
 INSERT INTO connectors (id,owner_user_id,ownership_type,origin,name,description,url,
                         authorization_mode,authorization_method,oauth_config,timeout_ms,auth_header_name,icon_s3_key,name_i18n,description_i18n)
@@ -119,36 +87,6 @@ UPDATE mcp_tools SET deleted_at=now() WHERE connector_id=$1::uuid AND deleted_at
 UPDATE connector_credentials SET revoked_at=now(),revision=revision+1,updated_at=now()
 WHERE connector_id=$1::uuid AND revoked_at IS NULL;
 
--- name: CreateImportExpert :exec
-INSERT INTO experts (id,created_by_user_id,owner_user_id,ownership_type,origin,name,description,prompt,
-                     avatar_s3_key,name_i18n,description_i18n)
-SELECT (d->>'id')::uuid,(d->>'actor_id')::uuid,(d->>'actor_id')::uuid,'system','package',d->>'name',d->>'description',d->>'prompt',
-       d->>'avatar_s3_key',d->'name_i18n',d->'description_i18n'
-FROM (SELECT sqlc.arg(data)::jsonb AS d) input;
-
--- name: UpdateImportExpert :exec
-UPDATE experts SET origin='package',name=d->>'name',description=d->>'description',prompt=d->>'prompt',avatar_s3_key=d->>'avatar_s3_key',
-       name_i18n=d->'name_i18n',description_i18n=d->'description_i18n',enabled=COALESCE((d->>'enabled')::boolean,true),revision=revision+1,updated_at=now()
-FROM (SELECT sqlc.arg(data)::jsonb AS d) input WHERE id=(d->>'id')::uuid;
-
--- name: ClearImportExpertSkills :exec
-DELETE FROM expert_skills WHERE expert_id=$1::uuid;
-
--- name: ClearImportExpertRules :exec
-DELETE FROM expert_rules WHERE expert_id=$1::uuid;
-
--- name: ClearImportExpertConnectors :exec
-DELETE FROM expert_connectors WHERE expert_id=$1::uuid;
-
--- name: LinkImportExpertSkill :exec
-INSERT INTO expert_skills(expert_id,skill_id) VALUES ($1::uuid,$2::uuid);
-
--- name: LinkImportExpertRule :exec
-INSERT INTO expert_rules(expert_id,rule_id) VALUES ($1::uuid,$2::uuid);
-
--- name: LinkImportExpertConnector :exec
-INSERT INTO expert_connectors(expert_id,connector_id) VALUES ($1::uuid,$2::uuid);
-
 -- name: UpsertImportBinding :exec
 INSERT INTO resource_import_bindings(publisher,slug,resource_type,resource_id,source_sha256,applied_sha256,last_import_id)
 SELECT d->>'publisher',d->>'slug',d->>'resource_type',(d->>'resource_id')::uuid,d->>'source_sha256',d->>'applied_sha256',(d->>'last_import_id')::uuid
@@ -157,14 +95,8 @@ ON CONFLICT (publisher,slug) DO UPDATE SET source_sha256=EXCLUDED.source_sha256,
     applied_sha256=EXCLUDED.applied_sha256,last_import_id=EXCLUDED.last_import_id,
     retired_at=NULL,retired_import_id=NULL,updated_at=now();
 
--- name: RetireImportExpert :exec
-UPDATE experts SET enabled=false,revision=revision+1,updated_at=now() WHERE id=$1::uuid;
-
 -- name: RetireImportSkill :exec
 UPDATE skills SET enabled=false,revision=revision+1,updated_at=now() WHERE id=$1::uuid;
-
--- name: RetireImportRule :exec
-UPDATE rules SET enabled=false,revision=revision+1,updated_at=now() WHERE id=$1::uuid;
 
 -- name: RetireImportConnector :exec
 UPDATE connectors SET enabled=false,revision=revision+1,updated_at=now() WHERE id=$1::uuid;

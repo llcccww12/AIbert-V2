@@ -2,14 +2,12 @@ package main
 
 import (
 	"bytes"
-	"context"
 	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
 	"io"
 	"mime/multipart"
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -32,81 +30,6 @@ func desktopServiceResult(resp *http.Response, err error) (json.RawMessage, stri
 		return nil, failure.Error.Code
 	}
 	return nil, "unavailable"
-}
-
-func (h *relaySessionHost) desktopEnvironment(ctx context.Context, method string, raw json.RawMessage) (any, error) {
-	failure := func(code string, uncertain bool) (any, error) {
-		return map[string]any{"data": nil, "error": map[string]any{"code": code, "uncertain": uncertain}}, nil
-	}
-	var input struct {
-		ServerURL, UserID, ID, Name, Action string
-		Page, Generation                    int64
-		PageSize                            int64  `json:"page_size"`
-		RequestKey                          string `json:"request_key"`
-	}
-	if json.Unmarshal(raw, &input) != nil || input.UserID != h.local.userID || input.ServerURL != h.live.client.server {
-		return failure("invalid_request", false)
-	}
-	methodHTTP, path := http.MethodGet, "/api/v1/environments"
-	var body io.Reader
-	switch method {
-	case "_monkeyai/environments/get", "_monkeyai/environments/operations", "_monkeyai/environments/runtime":
-		if !validUUID(input.ID) {
-			return failure("invalid_request", false)
-		}
-		path += "/" + input.ID
-		if method == "_monkeyai/environments/operations" {
-			path += "/operations"
-		}
-		if method == "_monkeyai/environments/runtime" {
-			path += "/runtime"
-		}
-	case "_monkeyai/environments/change":
-		if input.RequestKey == "" || len(input.RequestKey) > 128 {
-			return failure("invalid_request", false)
-		}
-		methodHTTP = http.MethodPost
-		fields := map[string]any{"request_key": input.RequestKey}
-		if input.Action == "create" {
-			fields["name"] = input.Name
-		} else {
-			if !validUUID(input.ID) || input.Generation < 1 || input.Generation > maxGoalBudget {
-				return failure("invalid_request", false)
-			}
-			path += "/" + input.ID
-			switch input.Action {
-			case "start", "stop":
-				path += "/" + input.Action
-			case "upgrade_runtime":
-				path += "/runtime/upgrade"
-			case "delete":
-				methodHTTP = http.MethodDelete
-			default:
-				return failure("invalid_request", false)
-			}
-			fields["generation"] = input.Generation
-		}
-		data, _ := json.Marshal(fields)
-		body = bytes.NewReader(data)
-	}
-	if method == "_monkeyai/environments/list" || method == "_monkeyai/environments/operations" {
-		if input.Page < 1 || input.Page > 100000 || input.PageSize < 1 || input.PageSize > 100 {
-			return failure("invalid_request", false)
-		}
-		query := url.Values{"page": {strconv.FormatInt(input.Page, 10)}, "page_size": {strconv.FormatInt(input.PageSize, 10)}}
-		path += "?" + query.Encode()
-	}
-	auth, err := h.live.authorization(ctx)
-	if err != nil {
-		return failure("permission_denied", false)
-	}
-	resp, err := h.live.client.request(ctx, methodHTTP, path, auth.Access, "", "", "application/json", body,
-		400, 401, 403, 404, 409, 412, 422, 429, 500, 502, 503, 504)
-	data, code := desktopServiceResult(resp, err)
-	if code != "" {
-		return failure(code, methodHTTP != http.MethodGet && (err != nil || resp.StatusCode >= 500))
-	}
-	return map[string]any{"data": data}, nil
 }
 
 const desktopFeedbackRoute = "/_aibertai/feedback"

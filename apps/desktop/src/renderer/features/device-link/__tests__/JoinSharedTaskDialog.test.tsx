@@ -9,10 +9,12 @@ import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { toast } from '@/lib/toast';
 
 const state = vi.hoisted(() => ({ account: vi.fn(), host: vi.fn(), openLink: vi.fn(), closeLink: vi.fn(), invoke: vi.fn(), setSessions: vi.fn(), mergeSessions: vi.fn(), pin: vi.fn(), captureRead: vi.fn(), removeDevice: vi.fn(), getSessions: vi.fn(), rawSessions: vi.fn(), findById: vi.fn(), bind: vi.fn(), reset: vi.fn(), logToMain: vi.fn() }));
+const enterprise = vi.hoisted(() => ({ signedIn: false }));
 vi.mock('@/lib/sessionsStore', () => ({ sessionsStore: { findById: state.findById } }));
 vi.mock('@/lib/sessionService', () => ({ get: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, args?: { title?: string }) => key + (args?.title ? ':' + args.title : '') }) }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ dataOwnerId: 'guest', isAuthenticated: true, user: { name: 'Account Guest' } }) }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ dataOwnerId: 'guest', isAuthenticated: !enterprise.signedIn,
+  user: { name: 'Account Guest' }, albertProfile: enterprise.signedIn ? { name: 'Enterprise Guest' } : null }) }));
 vi.mock('@/lib/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock('../remoteProjectsStore', () => ({ remoteProjectsStore: { getDeviceName: () => undefined, setDeviceSessions: state.setSessions, mergeDeviceSessions: state.mergeSessions, pinSessionOrigin: state.pin, captureSessionRead: state.captureRead, removeDevice: state.removeDevice, getVisibleMergedRemoteSessions: state.getSessions, getDeviceSessions: state.rawSessions }, isRemoteDeviceMarkedDisconnected: () => false }));
 vi.mock('../useDeviceLinkDeviceList', () => ({ useDeviceLinkDeviceList: () => null }));
@@ -25,6 +27,7 @@ const joinedTask = { sharedTaskId: 'joined-1', sessionId: 'remote-task', hostDev
 let ownedItems = [...owned];
 let joinedItems = [joinedTask];
 beforeEach(() => {
+  enterprise.signedIn = false;
   vi.clearAllMocks(); setDataOwnerGeneration('guest'); ownedItems = [...owned]; joinedItems = [joinedTask];
   state.account.mockImplementation(async ({ action, sharedTaskId }) => {
     if (action === 'owned') return ownedItems;
@@ -51,6 +54,14 @@ beforeEach(() => {
   Object.assign(window, { electronAPI: { logToMain: state.logToMain, sharedTask: { account: state.account, host: state.host }, deviceLink: { openLink: state.openLink, closeLink: state.closeLink, invoke: state.invoke } } });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+it('explains unavailable sharing for a signed-in AIbert account', () => {
+  enterprise.signedIn = true;
+  render(<MemoryRouter><SharedTaskDialog open presentation="settings" onOpenChange={vi.fn()} /></MemoryRouter>);
+  expect(screen.getByText('sharedTask.enterpriseUnavailable')).toBeTruthy();
+  expect(screen.queryByText('sharedTask.login')).toBeNull();
+  expect(state.account).not.toHaveBeenCalled();
+});
 it.each(['cindy-make', 'cindy-make-merge'])('filters %s from owned and joined account management without the host upgrading', async source => {
   state.rawSessions.mockReturnValue([]);
   state.invoke.mockImplementation(async (_peer, _channel, [sessionId]) => ({ id: sessionId, source }));

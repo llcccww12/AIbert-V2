@@ -23,7 +23,7 @@ const loginHook = vi.hoisted(() => ({
     dispatchWithResult: vi.fn(async () => ({ success: true, code: null })),
     clearError: vi.fn(),
     enterLocalMode: vi.fn(async (): Promise<void> => undefined) as (() => Promise<void>) | null,
-    signInToAlbert: null as ((serverUrl: string) => Promise<void>) | null,
+    signInToAlbert: null as (() => Promise<void>) | null,
   },
 }));
 
@@ -65,7 +65,6 @@ async function identifierState(scenario: string): Promise<AuthFlowState> {
 
 const openExternal = vi.fn(async () => ({ success: true }));
 const enterLocalMode = vi.fn(async (): Promise<void> => undefined);
-const getAlbertServerUrl = vi.fn(async (): Promise<string | null> => null);
 // 协议门放行时会把「已同意」落到 main(TapDB 采集的前置条件,见
 // main/analytics-settings-store.ts)。它是 fire-and-forget,不参与登录派发时序。
 const acceptPrivacyConsent = vi.fn(async () => ({
@@ -92,12 +91,10 @@ function mount(state: AuthFlowState | null, extra?: Partial<typeof loginHook.val
 beforeEach(() => {
   openExternal.mockClear();
   enterLocalMode.mockClear();
-  getAlbertServerUrl.mockReset();
-  getAlbertServerUrl.mockResolvedValue(null);
   acceptPrivacyConsent.mockClear();
   Object.defineProperty(window, 'electronAPI', {
     configurable: true,
-    value: { platform: 'darwin', openExternal, acceptPrivacyConsent, getAlbertServerUrl },
+    value: { platform: 'darwin', openExternal, acceptPrivacyConsent },
   });
 });
 
@@ -106,59 +103,29 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-// Unit coverage of the AIbert login form's new deployment boundary. Adjacent
-// consent cases have no user-supplied destination. Reject one unsafe origin
-// before consent and forward only the explicitly submitted origin after consent.
-describe('AIbert deployment sign-in', () => {
-  it('reports an invalid deployment address in the field without prompting or signing in', () => {
+describe('AIbert browser sign-in', () => {
+  it('opens browser authorization without requiring a desktop address or upstream terms', async () => {
     const signInToAlbert = vi.fn(async () => undefined);
     mount(null, { signInToAlbert });
-    const address = screen.getByLabelText('login.albertServerAddress');
-    fireEvent.change(address, { target: { value: 'https://example.com/v1' } });
-    fireEvent.click(screen.getByRole('button', { name: 'login.emailCode' }));
-    expect(address.getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByText('login.albertServerAddressInvalid')).toBeTruthy();
-    expect(document.activeElement).toBe(address);
-    expect(screen.queryByRole('button', { name: 'login.consentDialog.agree' })).toBeNull();
-    expect(signInToAlbert).not.toHaveBeenCalled();
-  });
-
-  it('uses the first deployment address only after consent', async () => {
-    const signInToAlbert = vi.fn(async () => undefined);
-    mount(null, { signInToAlbert });
-    const address = screen.getByLabelText('login.albertServerAddress');
-    expect((address as HTMLInputElement).value).toBe('');
-    fireEvent.change(address, { target: { value: 'https://tenant.example.com:9443/' } });
-    fireEvent.click(screen.getByRole('button', { name: 'login.emailCode' }));
-    expect(signInToAlbert).not.toHaveBeenCalled();
+    expect(screen.queryByRole('textbox')).toBeNull();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'login.consentDialog.agree' }));
+      fireEvent.click(screen.getByRole('button', { name: 'login.signIn' }));
     });
-    expect(signInToAlbert).toHaveBeenCalledExactlyOnceWith('https://tenant.example.com:9443');
+    expect(signInToAlbert).toHaveBeenCalledExactlyOnceWith();
+    expect(screen.queryByRole('button', { name: 'login.consentDialog.agree' })).toBeNull();
+    expect(acceptPrivacyConsent).not.toHaveBeenCalled();
     expect(enterLocalMode).not.toHaveBeenCalled();
   });
 
-  it('keeps the saved workspace address fixed when login fails and is retried', async () => {
-    getAlbertServerUrl.mockResolvedValueOnce('https://saved.example.com');
+  it('lets the user retry when browser authorization fails', async () => {
     const signInToAlbert = vi.fn(async () => undefined).mockRejectedValueOnce(new Error('No connection'));
     mount(null, { signInToAlbert });
-    const address = await screen.findByDisplayValue('https://saved.example.com');
-    expect((address as HTMLInputElement).readOnly).toBe(true);
-    expect(screen.getByText('login.albertServerAddressBound')).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', { name: 'login.emailCode' }));
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'login.consentDialog.agree' }));
-    });
+    const button = screen.getByRole('button', { name: 'login.signIn' });
+    await act(async () => { fireEvent.click(button); });
     expect(screen.getByText('login.albertDevFailed')).toBeTruthy();
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'login.emailCode' }));
-    });
+    await act(async () => { fireEvent.click(button); });
     expect(screen.queryByText('login.albertDevFailed')).toBeNull();
-    expect(signInToAlbert.mock.calls).toEqual([
-      ['https://saved.example.com'],
-      ['https://saved.example.com'],
-    ]);
+    expect(signInToAlbert.mock.calls).toEqual([[], []]);
   });
 });
 

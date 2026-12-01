@@ -28,7 +28,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { app, shell } from 'electron';
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { createDownloadProgressReporter, download, DownloadError } from '../downloader/index.js';
+import { requestResponse } from '../downloader/http.js';
 import { isLocalSkillTargetCurrent, type LocalSkillTarget } from './localSkillTarget';
 import {
   isCindySkillEnabled,
@@ -55,6 +57,7 @@ import {
 import { registryService } from './registry';
 import type { StoredInstall } from './registry/types';
 import { computeFolderHash } from './folderHash';
+import { findZipSkillPackageRoot, relativizeZipEntry } from './importLocalSkill.pure';
 import {
   getSkillInstallLockOwner,
   skillInstallLockKey,
@@ -520,7 +523,13 @@ function safeJoin(dest: string, relPath: string): string | null {
 // ── 主入口：install ─────────────────────────────────────────────────────────
 
 export async function install(p: InstallParams, onProgress: ProgressCb, remoteGuard?: { current(): boolean; beforeCommit(): Promise<boolean> }): Promise<InstallResult> {
-  const userId = getCurrentUserId();
+  const privateAccount = ALBERT_DESKTOP_BRAND ? await import('../albertLogin.js') : undefined;
+  const privateCatalog = ALBERT_DESKTOP_BRAND ? await import('./albertCatalog.js') : undefined;
+  if (privateCatalog && !privateCatalog.isAlbertSkillId(p.name)) {
+    return { success: false, errorCode: 'NOT_FOUND', message: '此技能不在服务器目录中' };
+  }
+  const accountScope = privateAccount?.hasAlbertAuthorization() ? privateAccount.getAlbertAccountScope() : null;
+  const userId = getCurrentUserId() ?? (accountScope ? getCurrentDataOwnerId() : null);
   if (!userId) {
     onProgress({ phase: 'failed', name: p.name, errorCode: 'AUTH_REQUIRED', message: '未登录' });
     return { success: false, errorCode: 'AUTH_REQUIRED', message: '未登录' };
@@ -548,6 +557,11 @@ export async function install(p: InstallParams, onProgress: ProgressCb, remoteGu
     return { success: false, errorCode: resolved.error, message: resolved.message };
   }
   const logicalFinalDir = resolved.finalDir;
+  if (privateAccount && p.installPath &&
+      !pathTextEquals(logicalFinalDir, path.join(globalSkillsDir(), p.name)) &&
+      !projectWorkingDirFromSkillPath(logicalFinalDir)) {
+    return { success: false, errorCode: 'INTERNAL', message: '请选择全局或项目的技能目录' };
+  }
 
   // 共享安装锁（与 learn apply / uninstall 互斥,按 name 串行,fail-fast 不排队）
   const releaseLock = tryAcquireSkillInstallLock(p.name, 'market-install');
@@ -565,7 +579,9 @@ export async function install(p: InstallParams, onProgress: ProgressCb, remoteGu
     if (
       signal.aborted ||
       (remoteGuard !== undefined && !remoteGuard.current()) ||
-      !getAppCapabilities().canUseSkillHubCloud ||
+      (privateAccount
+        ? !accountScope || privateAccount.getAlbertAccountScope() !== accountScope || !privateAccount.hasAlbertAuthorization()
+        : !getAppCapabilities().canUseSkillHubCloud) ||
       getCurrentDataOwnerId() !== installOwnerId
     ) {
       ac.abort();
@@ -591,26 +607,26 @@ export async function install(p: InstallParams, onProgress: ProgressCb, remoteGu
     onProgress({ phase: 'fetching-info', name: p.name });
     if (checkAbort()) return { success: false, errorCode: 'CANCELLED', message: '已取消' };
 
-    let info: DownloadInfoResponse;
+    let info: Pick<DownloadInfoResponse, 'url' | 'fileHash' | 'fileSize' | 'zipSha256'>;
+    let privateDownload: Awaited<ReturnType<typeof import('./albertCatalog.js').getAlbertSkillDownload>> | undefined;
     let downloadVersion: string = p.version ?? '';
     try {
-      // 如果没传版本号，先查 hub 拿最新版本
-      if (!downloadVersion) {
-        const detail = await skillhubApiFetch<{ version: string }>(
-          withSkillhubCatalogScope(
-            `/api/skills-hub/skills/${encodeURIComponent(p.name)}`,
-            p.catalogScope,
-          ),
+      if (privateCatalog) {
+        privateDownload = await privateCatalog.getAlbertSkillDownload(p.name, p.version);
+        info = { ...privateDownload, fileHash: privateDownload.zipSha256 };
+        downloadVersion = privateDownload.version;
+      } else {
+        if (!downloadVersion) {
+          const detail = await skillhubApiFetch<{ version: string }>(
+            withSkillhubCatalogScope(`/api/skills-hub/skills/${encodeURIComponent(p.name)}`, p.catalogScope),
+          );
+          downloadVersion = detail.version;
+        }
+        const versionQs = downloadVersion ? `?version=${encodeURIComponent(downloadVersion)}` : '';
+        info = await skillhubApiFetch<DownloadInfoResponse>(
+          withSkillhubCatalogScope(`/api/skills-hub/skills/${encodeURIComponent(p.name)}/download${versionQs}`, p.catalogScope),
         );
-        downloadVersion = detail.version;
       }
-      const versionQs = downloadVersion ? `?version=${encodeURIComponent(downloadVersion)}` : '';
-      info = await skillhubApiFetch<DownloadInfoResponse>(
-        withSkillhubCatalogScope(
-          `/api/skills-hub/skills/${encodeURIComponent(p.name)}/download${versionQs}`,
-          p.catalogScope,
-        ),
-      );
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       const code: InstallErrorCode =
@@ -646,7 +662,15 @@ export async function install(p: InstallParams, onProgress: ProgressCb, remoteGu
     try {
       downloadDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-skill-download-'));
       const archive = path.join(downloadDir, 'skill.zip');
+      const request = privateDownload && {
+        redirect: 'error' as const,
+        isUrlAllowed: (url: string) => url === privateDownload.url,
+        request: async (url: string, init: RequestInit) => ({
+          response: await requestResponse(url, { ...init, headers: privateDownload.session.authorize(init.headers) }),
+        }),
+      };
       await download({
+        ...request,
         url: info.url,
         targetPath: archive,
         sha256: info.zipSha256,
@@ -702,11 +726,15 @@ export async function install(p: InstallParams, onProgress: ProgressCb, remoteGu
       if (entries.length > MAX_SKILL_ZIP_ENTRIES) {
         throw new Error(`zip entry 数量超过上限：${entries.length}/${MAX_SKILL_ZIP_ENTRIES}`);
       }
+      const root = privateDownload ? findZipSkillPackageRoot(entries.map(entry => entry.name)) : { packageRoot: '' };
+      if ('error' in root) throw new Error(root.error);
       let totalUncompressedBytes = 0;
       for (const entry of entries) {
         if (signal.aborted) throw new Error('CANCELLED');
         if (entry.name.startsWith('__MACOSX/')) continue;
-        const dest = safeJoin(stagingDir, entry.name);
+        const relative = privateDownload ? relativizeZipEntry(entry.name, root.packageRoot) : entry.name;
+        if (!relative) continue;
+        const dest = safeJoin(stagingDir, relative);
         if (!dest) {
           throw new Error(`非法 zip entry 路径：${entry.name}`);
         }
@@ -801,17 +829,19 @@ export async function install(p: InstallParams, onProgress: ProgressCb, remoteGu
 
     // 拉 hub 元数据 — 落盘 authorId 给渲染层兜底用（离线 fallback）。
     // 与 info / batch sync 使用同一 owner slug，组织归属不能换成当前成员 ID。
-    let authorId = '';
+    let authorId = privateDownload?.authorId ?? '';
     try {
-      const resp = await skillhubApiFetch<{
-        items: Array<{ slug: string; owner: { slug: string }; isMine: boolean }>;
-        availableCount?: number;
-      }>(withSkillhubCatalogScope('/api/skills-hub/skills/batch-detail', p.catalogScope), {
-        method: 'POST',
-        body: { slugs: [p.name] },
-      });
-      const matched = resp.items?.find((i) => i.slug === p.name);
-      authorId = matched?.owner.slug ?? '';
+      if (!privateDownload) {
+        const resp = await skillhubApiFetch<{
+          items: Array<{ slug: string; owner: { slug: string }; isMine: boolean }>;
+          availableCount?: number;
+        }>(withSkillhubCatalogScope('/api/skills-hub/skills/batch-detail', p.catalogScope), {
+          method: 'POST',
+          body: { slugs: [p.name] },
+        });
+        const matched = resp.items?.find((i) => i.slug === p.name);
+        authorId = matched?.owner.slug ?? '';
+      }
     } catch (err) {
       log.warn('[skillInstall] batch-detail after install warn:', err);
     }

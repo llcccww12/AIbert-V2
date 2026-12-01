@@ -7,7 +7,10 @@ import { identityFromSeed, publicBytes, verifyCertificate, type Identity } from 
 import { AgentNetClient, acceptEnrollment, createEnrollmentRequest } from '@cindy/agent-net-relay/client';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
-import { getActiveAuthRealm, getCurrentUserId, getDeviceId, getRetiredDeviceIds } from '../authManager.js';
+import { getActiveAuthRealm, getCurrentUserId, getDeviceId, getRetiredDeviceIds } from './sharingIdentity.js';
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { getAlbertApiSession } from '../albertApiClient.js';
+import { privateSharingIdentity } from './sharingIdentity.js';
 import { serverApiFetch } from '../serverApiClient.desktop.js';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 import { readRelaySecrets, writeRelaySecrets, relayDataPath, type RelaySecrets } from './selfHostedRelayConfig.js';
@@ -17,10 +20,10 @@ import { isTemporaryProviderMetadataFailure } from './providerMetadataContinuity
 
 const renewalMargin = 24 * 60 * 60_000;
 const inflight = new Map<string, Promise<AgentNetClient>>();
-export function officialAgentNetBase(): string { return getClientEndpoint('agentNetApiBaseUrl').replace(/\/+$/, ''); }
+export function officialAgentNetBase(): string { return (ALBERT_DESKTOP_BRAND ? privateSharingIdentity()?.origin ?? '' : getClientEndpoint('agentNetApiBaseUrl')).replace(/\/+$/, ''); }
 /** A stable namespace inside the existing account-scoped encrypted credential store. */
 export function officialAgentNetSlot(base = officialAgentNetBase()): string {
-  const bytes = createHash('sha256').update(JSON.stringify(['cindy-agent-net/official-vault/2', getActiveAuthRealm(), base])).digest().subarray(0, 16);
+  const bytes = createHash('sha256').update(JSON.stringify(['cindy-agent-net/official-vault/2', getActiveAuthRealm(), base, ...(ALBERT_DESKTOP_BRAND ? [getCurrentUserId(), getDeviceId()] : [])])).digest().subarray(0, 16);
   bytes[6] = (bytes[6] & 15) | 0x40; bytes[8] = (bytes[8] & 63) | 0x80;
   const hex = bytes.toString('hex');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
@@ -97,7 +100,7 @@ export function ensureOfficialAgentNetClient(name: string, options: { rejoin?: b
   assertCurrent();
   const url = new URL(base);
   if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:'
-    && !(url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)))) throw new Error('SECURE_AGENT_NET_URL_REQUIRED');
+    && !(url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]', 'aibert.localhost'].includes(url.hostname)))) throw new Error('SECURE_AGENT_NET_URL_REQUIRED');
   const routineKey = scope + '\0' + base;
   const rejoinKey = routineKey + '\0rejoin';
   const key = rejoin ? rejoinKey : routineKey;
@@ -125,7 +128,11 @@ export function ensureOfficialAgentNetClient(name: string, options: { rejoin?: b
     const keys = identity(slot, secrets);
     const request = createEnrollmentRequest(keys, name.trim().slice(0, 64) || 'Cindy');
     let response: unknown;
-    try { response = await serverApiFetch('/api/agent-net/enroll', {
+    try { response = ALBERT_DESKTOP_BRAND
+      ? await (await getAlbertApiSession()).json('/api/agent-net/enroll', {
+        method: 'POST', body: request, timeoutMs: 10_000, redactErrorDetails: true, beforeHop: assertCurrent,
+      })
+      : await serverApiFetch('/api/agent-net/enroll', {
       baseUrl: () => { assertCurrent(); return base; }, method: 'POST', body: rejoin ? { ...request, rejoin: true } : { ...request, reportRevocation: true },
       timeoutMs: 10_000, cache: 'no-store', logLabel: '/api/agent-net/enroll', redactErrorDetails: true,
       allowedRedactedErrorCodes: ['DEVICE_REVOKED', 'DEVICE_REENROLLMENT_REQUIRES_APPROVAL', 'ACCOUNT_AUTH_INVALID', 'ENROLLMENT_PROOF_INVALID'],

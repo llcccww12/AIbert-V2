@@ -3,13 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const origin = 'http://127.0.0.1:15183';
-const browserOrigin = 'http://cindy-aibert.localhost:15183';
+const browserOrigin = 'http://aibert.localhost:15183';
 const secrets = await readFile(join(tmpdir(), 'cindy-aibert-platform-dev', 'secrets'), 'utf8');
 const password = /^admin_password=(.+)$/m.exec(secrets)?.[1];
 if (!password) throw new Error('Run start-backend.sh first');
 const login = await fetch(origin + '/api/auth/v1/admin/login', {
   method: 'POST', headers: { 'Content-Type': 'application/json', Origin: browserOrigin },
-  body: JSON.stringify({ email: 'admin@cindy-aibert.test', password }),
+  body: JSON.stringify({ email: 'admin@aibert.test', password }),
 });
 if (!login.ok) throw new Error(`Local admin login failed: ${login.status} ${await login.text()}`);
 const cookie = login.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ');
@@ -27,8 +27,8 @@ if (process.argv.includes('--usage')) {
   console.log(JSON.stringify(usage));
 } else if (process.argv[2] === '--email-login') {
   const addresses = process.argv.slice(3).map((email) => email.toLowerCase());
-  if (addresses.some((email) => !/^[a-z0-9][a-z0-9_.+-]{0,63}@cindy-aibert\.test$/.test(email))) {
-    throw new Error('Use a fixture account ending in @cindy-aibert.test');
+  if (addresses.some((email) => !/^[a-z0-9][a-z0-9_.+-]{0,63}@aibert\.test$/.test(email))) {
+    throw new Error('Use a fixture account ending in @aibert.test');
   }
   const { settings } = await admin('/settings');
   const email = settings.find((setting) => setting.key === 'email');
@@ -39,7 +39,7 @@ if (process.argv.includes('--usage')) {
   await admin('/settings/email', 'PUT', {
     schema_version: email?.schema_version ?? 1,
     value: {
-      sender_name: 'Albert local fixture', sender_email: 'albert@cindy-aibert.test',
+      sender_name: 'Albert local fixture', sender_email: 'albert@aibert.test',
       smtp_host: '127.0.0.1', smtp_port: 19284, smtp_username: '', smtp_encryption: 'none',
     },
   });

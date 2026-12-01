@@ -2,10 +2,6 @@ export const LOGIN_PATH = "/login"
 export const CONSOLE_PATH = "/console"
 
 export const CONSOLE_ROUTES = {
-  cloudHosts: "/console/environments/cloud-hosts",
-  environments: "/console/environments/instances",
-  environmentCapacity: "/console/environments/capacity",
-  environmentQuotas: "/console/environments/quotas",
   overview: "/console/statistics/overview",
   realtimeStatus: "/console/statistics/models",
   taskHistory: "/console/statistics/task-history",
@@ -17,11 +13,9 @@ export const CONSOLE_ROUTES = {
   clientAnalysis: "/console/statistics/clients",
   models: "/console/resources/models",
   kb: "/console/resources/kb",
+  pluginMarket: "/console/resources/plugin-market",
   skills: "/console/resources/skills",
-  experts: "/console/resources/experts",
   tools: "/console/resources/tools",
-  dshGlobalPlugins: "/console/resources/dsh-plugins",
-  rules: "/console/resources/rules",
   resourceImports: "/console/resources/imports",
   billingDetails: "/console/billing/details",
   billingSettings: "/console/billing/settings",
@@ -29,19 +23,11 @@ export const CONSOLE_ROUTES = {
   feedback: "/console/settings/feedback",
   operationLogs: "/console/settings/operation-logs",
   otherSettings: "/console/settings/other",
-  engineHosts: "/console/settings/engine-hosts",
 } as const
 
 export const DEFAULT_CONSOLE_PATH = CONSOLE_ROUTES.realtimeStatus
 
 export const CONSOLE_PAGES = [
-  {
-    path: CONSOLE_ROUTES.cloudHosts,
-    sectionKey: "sections.aiResources",
-    sectionPath: CONSOLE_ROUTES.models,
-    titleKey: "environmentAdmin.cloudHostsTitle",
-    descriptionKey: "environmentAdmin.cloudHostsDescription",
-  },
   {
     path: CONSOLE_ROUTES.overview,
     sectionKey: "sections.statistics",
@@ -99,18 +85,18 @@ export const CONSOLE_PAGES = [
     descriptionKey: "pages.knowledgeBases.description",
   },
   {
+    path: CONSOLE_ROUTES.pluginMarket,
+    sectionKey: "sections.aiResources",
+    sectionPath: CONSOLE_ROUTES.models,
+    titleKey: "pages.pluginMarket.title",
+    descriptionKey: "pages.pluginMarket.description",
+  },
+  {
     path: CONSOLE_ROUTES.skills,
     sectionKey: "sections.aiResources",
     sectionPath: CONSOLE_ROUTES.models,
     titleKey: "pages.skills.title",
     descriptionKey: "pages.skills.description",
-  },
-  {
-    path: CONSOLE_ROUTES.experts,
-    sectionKey: "sections.aiResources",
-    sectionPath: CONSOLE_ROUTES.models,
-    titleKey: "pages.experts.title",
-    descriptionKey: "pages.experts.description",
   },
   {
     path: CONSOLE_ROUTES.tools,
@@ -120,23 +106,9 @@ export const CONSOLE_PAGES = [
     descriptionKey: "pages.tools.description",
   },
   {
-    path: CONSOLE_ROUTES.dshGlobalPlugins,
-    sectionKey: "sections.aiResources",
-    sectionPath: CONSOLE_ROUTES.models,
-    titleKey: "dshGlobal.title",
-    descriptionKey: "dshGlobal.scope",
-  },
-  {
-    path: CONSOLE_ROUTES.rules,
-    sectionKey: "sections.aiResources",
-    sectionPath: CONSOLE_ROUTES.models,
-    titleKey: "pages.rules.title",
-    descriptionKey: "pages.rules.description",
-  },
-  {
     path: CONSOLE_ROUTES.resourceImports,
-    sectionKey: "sections.aiResources",
-    sectionPath: CONSOLE_ROUTES.models,
+    sectionKey: "sections.advancedResources",
+    sectionPath: CONSOLE_ROUTES.resourceImports,
     titleKey: "pages.resourceImports.title",
     descriptionKey: "pages.resourceImports.description",
   },

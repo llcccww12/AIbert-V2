@@ -17,6 +17,7 @@ export default defineConfig({
       awaitWriteFinish: { stabilityThreshold: 200, pollInterval: 50 },
     },
     proxy: {
+      "/api/agent-net": { target: apiBackend, changeOrigin: true, ws: true },
       "^/api/v1/endpoints/connect$": {
         target: apiBackend,
         changeOrigin: true,

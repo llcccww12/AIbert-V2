@@ -86,6 +86,7 @@
   "session_not_registered": {"zh-CN":"会话尚未注册或已清除。","en-US":"The session has not been registered or has been removed."},
   "session_owned_by_other": {"zh-CN":"会话属于其他用户。","en-US":"The session belongs to another user."},
   "session_purged": {"zh-CN":"会话统计数据已清除。","en-US":"The session statistics have been purged."},
+  "shared_task_unavailable": {"zh-CN":"会话或成员无法接受共享授权。","en-US":"The task or member cannot be granted shared access."},
   "settings_unavailable": {"zh-CN":"认证配置暂不可用。","en-US":"The authentication settings are temporarily unavailable."},
   "setting_error": {"zh-CN":"设置操作失败。","en-US":"The settings operation failed."},
   "slow_down": {"zh-CN":"轮询过于频繁，请降低频率。","en-US":"Polling too frequently. Please reduce the polling rate."},

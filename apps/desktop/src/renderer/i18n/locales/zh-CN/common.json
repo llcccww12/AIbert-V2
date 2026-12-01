@@ -323,6 +323,7 @@
     "waitingHost": "等待房主处理，你可以继续发送消息。",
     "join": "加入共享任务",
     "login": "请登录 Cindy 后加入任务",
+    "enterpriseUnavailable": "账号已登录。当前 AIbert 服务器的共享任务服务尚未接通。",
     "invitation": "邀请链接或邀请码",
     "dismiss": "关闭弹窗",
     "title": "共享任务",
@@ -6746,20 +6747,6 @@
         "ssh": "SSH 远程主机",
         "hook": "Cindy IM 机器人"
       },
-      "cloudComputer": {
-        "title": "云主机",
-        "hint": {
-          "addCloud": "开通一台装好 Cindy 的云主机，开好后会自动出现在设备列表里。",
-          "preparingCloud": "云主机正在准备，好了会自动出现在设备列表里。",
-          "manageCloud": "开关机、续费、重装和删除在网页上操作。"
-        },
-        "actions": {
-          "addCloud": "添加云主机",
-          "preparingCloud": "查看进度",
-          "manageCloud": "管理云主机"
-        },
-        "openFailed": "云主机页面打开失败，请检查系统默认浏览器设置"
-      },
       "hook": {
         "description": "把 Slack、Telegram、飞书 / Lark 等渠道接入同一个 Cindy：消息都会派发到这台设备，共用这里的项目清单和任务；每个项目的模型和权限所有渠道共用一份，账号绑定按渠道分开保存。",
         "slackDescription": "绑定 Slack workspace，在 Slack 里 @Cindy 派发任务。",
@@ -8865,6 +8852,7 @@
       },
       "install": "从文件安装…",
       "empty": "还没有安装任何插件",
+      "enterpriseEmptyHint": "可以从企业插件市场安装，也可以导入插件包。",
       "emptyHint": "可从插件市场安装，或点击右上角导入 .cindy 文件",
       "legacyRecovery": {
         "title": "旧版本插件正在等待恢复",
@@ -10006,6 +9994,13 @@
     "mcp": {
       "title": "外部工具",
       "subtitle": "接入你自己的远程 MCP 服务器。HTTP / Streamable HTTP 服务器 Claude 和 Codex 均可调用；SSE 仅支持 Claude。",
+      "enterprise": {
+        "title": "企业 MCP",
+        "description": "从当前登录的服务器获取可用工具。添加时使用有 MCP 调用权限的 API 密钥。",
+        "authorizationRequired": "请先在服务器授权",
+        "empty": "当前账号没有可用的企业 MCP 工具。",
+        "unavailable": "暂时无法读取企业 MCP 工具。"
+      },
       "cancel": "取消",
       "save": "保存",
       "editAria": "编辑",
@@ -10400,11 +10395,8 @@
     "ssoRequired": "该企业要求通过 SSO 登录",
     "ssoEntry": "使用企业 SSO 登录",
     "localModeEntry": "跳过登录",
-    "albertDevSubtitle": "在浏览器验证邮箱，完成后返回应用。",
+    "albertDevSubtitle": "在浏览器登录，完成后返回应用。",
     "albertDevWaiting": "等待浏览器授权",
-    "albertServerAddress": "服务器地址",
-    "albertServerAddressInvalid": "请输入 HTTPS 根地址，内网 IPv4 地址可用 HTTP",
-    "albertServerAddressBound": "此工作区已绑定到该服务器",
     "albertDevFailed": "{{appName}} 登录失败，请检查服务器地址后重试",
     "localModeOpening": "正在跳过登录…",
     "localModeDescription": "无需 Cindy 账号，数据保存在本机。云模型、跨设备与市场服务不可用。",
@@ -10548,8 +10540,7 @@
       "createDescEmail": "用这个邮箱注册 Cindy",
       "createDescPhone": "用这个手机号注册 Cindy",
       "createDescSocial": "用这个 {{provider}} 账号注册"
-    },
-    "albertDevConsentBody": "继续前，请阅读上游客户端的<terms>服务条款</terms>和<privacy>隐私政策</privacy>。"
+    }
   },
   "legalTermsUpdate": {
     "title": "服务条款和隐私协议已更新",
@@ -20506,6 +20497,11 @@
         "organization": "组织",
         "mine": "我管理的"
       },
+      "enterpriseRefresh": "刷新目录",
+      "enterpriseTab": "企业技能",
+      "enterpriseDescription": "浏览企业授权的技能，或管理本机已安装的技能。",
+      "enterpriseSignIn": "登录企业服务器后即可查看分配给你的技能。",
+      "enterpriseEmpty": "当前账号还没有获授权的技能，请联系管理员。",
       "catalogMore": "更多",
       "loadMore": "加载更多",
       "loadingMore": "加载中…",

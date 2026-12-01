@@ -13,7 +13,6 @@ import (
 	"testing"
 
 	"aibertai.local/backend/internal/resource"
-	"aibertai.local/backend/internal/rootgroup"
 	"aibertai.local/backend/internal/skill"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -77,90 +76,6 @@ func testPersonalResources(t *testing.T, pool *pgxpool.Pool, handler http.Handle
 		}
 		return false
 	}
-	ruleInput := resource.Object{"name": "个人规则测试", "content": "初始个人规则", "owner_user_id": users[1], "ownership_type": "system", "grants": []resource.Object{{"all_users": true, "usage_requirement": "required"}}}
-	call("POST", "/rules", "", "", ruleInput, 401)
-	rule := call("POST", "/rules", "a", "", ruleInput, 201)
-	ruleID := rule.String("id")
-	if rule["user"].(map[string]any)["id"] != users[0] || rule.String("ownership_type") != "user" || len(rule["grants"].([]any)) != 0 || len(rule["shared_users"].([]any)) != 0 {
-		t.Fatalf("规则归属或授权被请求篡改: %v", rule)
-	}
-	call("POST", "/rules", "a", "", ruleInput, 409)
-	otherRule := call("POST", "/rules", "b", "", ruleInput, 201)
-	call("PUT", "/rules/"+ruleID, "a", "", ruleInput, 428)
-	call("PUT", "/rules/"+ruleID, "a", `"0"`, ruleInput, 412)
-	call("GET", "/rules/"+ruleID, "b", "", nil, 404)
-	call("PUT", "/rules/"+ruleID, "b", etag(rule), ruleInput, 404)
-	call("DELETE", "/rules/"+ruleID, "b", etag(rule), nil, 404)
-	if !contains("rules", "a", ruleID) || contains("rules", "b", ruleID) {
-		t.Fatal("个人规则可见范围错误")
-	}
-
-	ruleShare := resource.ShareInput{Resources: []resource.ShareResource{{Type: "rule", ID: ruleID}}, UserIDs: []string{users[1]}}
-	call("POST", "/resources/shares", "b", "", ruleShare, 400)
-	beforeRules := call("GET", "/rules", "a", "", nil, 200).String("version")
-	call("POST", "/resources/shares", "a", "", ruleShare, 204)
-	call("POST", "/resources/shares", "a", "", ruleShare, 204)
-	if _, err := pool.Exec(t.Context(), `UPDATE resource_access_grants SET usage_requirement='required' WHERE resource_type='rule' AND resource_id=$1`, ruleID); err != nil {
-		t.Fatal(err)
-	}
-	if !contains("rules", "b", ruleID) || beforeRules == call("GET", "/rules", "a", "", nil, 200).String("version") {
-		t.Fatal("个人规则共享未更新可见范围或所有者目录")
-	}
-	detail := call("GET", "/rules/"+ruleID, "a", "", nil, 200)
-	if len(detail["shared_users"].([]any)) != 1 || len(detail["grants"].([]any)) != 1 {
-		t.Fatalf("个人规则未返回共享信息: %v", detail)
-	}
-	call("GET", "/rules/"+ruleID, "b", "", nil, 404)
-	call("PUT", "/rules/"+ruleID, "b", etag(detail), ruleInput, 404)
-	call("DELETE", "/rules/"+ruleID, "b", etag(detail), nil, 404)
-	shared := call("POST", "/resources/resolve", "b", "", resource.Object{"rule_ids": []string{ruleID}}, 200)
-	sharedRuleFound := false
-	for _, raw := range shared["rules"].([]any) {
-		entry := raw.(map[string]any)
-		if entry["id"] == ruleID {
-			sharedRuleFound = true
-			if entry["required"] != false {
-				t.Fatal("共享个人规则被强制应用")
-			}
-		}
-	}
-	if !sharedRuleFound {
-		t.Fatal("共享个人规则不可选用")
-	}
-	for _, raw := range call("POST", "/resources/resolve", "b", "", resource.Object{}, 200)["rules"].([]any) {
-		if raw.(map[string]any)["id"] == ruleID {
-			t.Fatal("共享规则被自动强制应用")
-		}
-	}
-	sharedExpert := call("POST", "/experts", "b", "", resource.Object{"name": "引用共享规则", "prompt": "测试", "rule_ids": []string{ruleID}}, 201)
-	call("DELETE", "/experts/"+sharedExpert.String("id"), "b", etag(sharedExpert), nil, 204)
-	call("DELETE", "/resources/shares", "a", "", ruleShare, 204)
-	if contains("rules", "b", ruleID) {
-		t.Fatal("撤销规则分享后仍下发规则")
-	}
-	call("POST", "/resources/resolve", "b", "", resource.Object{"rule_ids": []string{ruleID}}, 404)
-	call("POST", "/experts", "b", "", resource.Object{"name": "引用撤权规则", "prompt": "测试", "rule_ids": []string{ruleID}}, 400)
-	rule = call("GET", "/rules/"+ruleID, "a", "", nil, 200)
-	selected := call("POST", "/resources/resolve", "a", "", resource.Object{"rule_ids": []string{ruleID}}, 200)
-	found := false
-	for _, raw := range selected["rules"].([]any) {
-		entry := resource.Object(raw.(map[string]any))
-		if entry.String("id") == ruleID {
-			found = true
-			if entry.Bool("required") {
-				t.Fatal("个人规则被设为强制")
-			}
-		}
-	}
-	if !found {
-		t.Fatal("所有者不能使用个人规则")
-	}
-	for _, raw := range call("POST", "/resources/resolve", "a", "", resource.Object{}, 200)["rules"].([]any) {
-		if raw.(map[string]any)["id"] == ruleID {
-			t.Fatal("个人规则被自动强制应用")
-		}
-	}
-
 	archive := func(content string) []byte {
 		t.Helper()
 		var data bytes.Buffer
@@ -211,135 +126,20 @@ func testPersonalResources(t *testing.T, pool *pgxpool.Pool, handler http.Handle
 	upload("PUT", "/skills/"+skillID+"/package", "b", etag(savedSkill), "越权正文", 404)
 	call("DELETE", "/skills/"+skillID, "b", etag(savedSkill), nil, 404)
 
-	expertInput := resource.Object{"name": "个人专家测试", "prompt": "个人提示词", "rule_ids": []string{ruleID}, "skill_ids": []string{skillID}, "ownership_type": "system", "owner_user_id": users[1], "enabled": false, "grants": []resource.Object{{"all_users": true}}}
-	call("POST", "/experts", "", "", expertInput, 401)
-	call("POST", "/experts", "b", "", expertInput, 400)
-	expert := call("POST", "/experts", "a", "", expertInput, 201)
-	expertID := expert.String("id")
-	expertPath := "/experts/" + expertID
-	if expert["user"].(map[string]any)["id"] != users[0] || expert.String("ownership_type") != "user" || !expert.Bool("enabled") || len(expert["grants"].([]any)) != 0 {
-		t.Fatalf("专家归属、启用状态或授权被篡改: %v", expert)
-	}
-	call("POST", "/experts", "a", "", expertInput, 409)
-	otherExpert := call("POST", "/experts", "b", "", resource.Object{"name": expertInput["name"], "prompt": "其他用户"}, 201)
-	call("DELETE", "/experts/"+otherExpert.String("id"), "b", etag(otherExpert), nil, 204)
-	call("GET", expertPath, "b", "", nil, 404)
-	call("GET", expertPath+"/manifest", "b", "", nil, 404)
-	call("POST", "/resources/resolve", "b", "", resource.Object{"expert_id": expertID}, 404)
-	call("PUT", expertPath, "a", "", expertInput, 428)
-	call("PUT", expertPath, "a", `"0"`, expertInput, 412)
-	expertShare := resource.ShareInput{Resources: []resource.ShareResource{{Type: "expert", ID: expertID}}, UserIDs: []string{users[1]}}
-	call("POST", "/resources/shares", "a", "", expertShare, 204)
-	blocked := call("GET", expertPath+"/manifest", "b", "", nil, 200)
-	if blocked.Bool("available") || len(blocked["rules"].([]any)) != 0 || len(blocked["skills"].([]any)) != 1 {
-		t.Fatalf("个人专家未继承技能或意外分享了规则: %v", blocked)
-	}
-	request("GET", expertPath+"/skills/"+skillID+"/package", "b", "", "", nil, 200)
-	call("DELETE", "/resources/shares", "a", "", expertShare, 204)
-	share := resource.ShareInput{Resources: []resource.ShareResource{{Type: "expert", ID: expertID}, {Type: "skill", ID: skillID}}, UserIDs: []string{users[1]}}
+	share := resource.ShareInput{Resources: []resource.ShareResource{{Type: "skill", ID: skillID}}, UserIDs: []string{users[1]}}
 	invalid := resource.ShareInput{Resources: share.Resources, UserIDs: []string{users[1], resource.ID()}}
 	call("POST", "/resources/shares", "a", "", invalid, 400)
-	invalid = resource.ShareInput{Resources: append(share.Resources, resource.ShareResource{Type: "rule", ID: otherRule.String("id")}), UserIDs: share.UserIDs}
-	call("POST", "/resources/shares", "a", "", invalid, 404)
 	invalid = resource.ShareInput{Resources: append([]resource.ShareResource{{Type: "skill", ID: resource.ID()}}, share.Resources...), UserIDs: share.UserIDs}
 	call("POST", "/resources/shares", "a", "", invalid, 404)
-	if contains("rules", "b", ruleID) || contains("skills", "b", skillID) || contains("experts", "b", expertID) {
+	if contains("skills", "b", skillID) {
 		t.Fatal("失败的批量分享未回滚")
 	}
 	before := call("GET", "/skills", "a", "", nil, 200).String("version")
 	call("POST", "/resources/shares", "a", "", share, 204)
 	call("POST", "/resources/shares", "a", "", share, 204)
-	if contains("rules", "b", ruleID) || !contains("skills", "b", skillID) || !contains("experts", "b", expertID) || before == call("GET", "/skills", "a", "", nil, 200).String("version") {
+	if !contains("skills", "b", skillID) || before == call("GET", "/skills", "a", "", nil, 200).String("version") {
 		t.Fatal("分享后目录或版本未更新")
 	}
-
-	blocked = call("GET", expertPath+"/manifest", "b", "", nil, 200)
-	if blocked.Bool("available") || len(blocked["rules"].([]any)) != 0 || len(blocked["skills"].([]any)) != 1 {
-		t.Fatalf("共享专家泄露了个人规则或丢失已授权技能: %v", blocked)
-	}
-	if owner := call("GET", expertPath+"/manifest", "a", "", nil, 200); !owner.Bool("available") || len(owner["rules"].([]any)) != 1 {
-		t.Fatalf("所有者专家不可用: %v", owner)
-	}
-	call("POST", "/resources/shares", "a", "", ruleShare, 204)
-	if available := call("GET", expertPath+"/manifest", "b", "", nil, 200); !available.Bool("available") || len(available["rules"].([]any)) != 1 || available["rules"].([]any)[0].(map[string]any)["required"] != false {
-		t.Fatalf("共享规则未使专家可用: %v", available)
-	}
-	call("DELETE", "/resources/shares", "a", "", ruleShare, 204)
-	if call("GET", expertPath+"/manifest", "b", "", nil, 200).Bool("available") {
-		t.Fatal("撤销共享规则后专家仍可用")
-	}
-	groupID := resource.ID()
-	if _, err := pool.Exec(t.Context(), `INSERT INTO groups(id,name) VALUES($1,'个人资源分享测试组')`, groupID); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(t.Context(), `INSERT INTO group_users(group_id,user_id,assigned_by_user_id) VALUES($1,$2,$3)`, groupID, users[1], users[0]); err != nil {
-		t.Fatal(err)
-	}
-	groupRule := resource.ShareInput{Resources: ruleShare.Resources, GroupIDs: []string{groupID}}
-	call("POST", "/resources/shares", "a", "", groupRule, 204)
-	if !contains("rules", "b", ruleID) || !call("GET", expertPath+"/manifest", "b", "", nil, 200).Bool("available") {
-		t.Fatal("分组授权的规则未使专家可用")
-	}
-	ownerRule := call("GET", "/rules/"+ruleID, "a", "", nil, 200)
-	if groups := ownerRule["shared_groups"].([]any); len(groups) != 1 || groups[0].(map[string]any)["id"] != groupID {
-		t.Fatalf("规则分组授权未回显: %v", ownerRule)
-	}
-	call("DELETE", "/resources/shares", "a", "", groupRule, 204)
-	if contains("rules", "b", ruleID) || call("GET", expertPath+"/manifest", "b", "", nil, 200).Bool("available") {
-		t.Fatal("分组规则撤销后权限未收回")
-	}
-	parentGroupID := resource.ID()
-	if _, err := pool.Exec(t.Context(), `INSERT INTO groups(id,name) VALUES($1,'个人资源分享测试上级组')`, parentGroupID); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(t.Context(), `UPDATE groups SET parent_id=$1 WHERE id=$2`, parentGroupID, groupID); err != nil {
-		t.Fatal(err)
-	}
-	for _, test := range []struct {
-		name  string
-		share resource.ShareInput
-	}{
-		{"直接分享", ruleShare},
-		{"用户组分享", groupRule},
-		{"上级用户组分享", resource.ShareInput{Resources: ruleShare.Resources, GroupIDs: []string{parentGroupID}}},
-		{"全员分享", resource.ShareInput{Resources: ruleShare.Resources, GroupIDs: []string{rootgroup.ID}}},
-	} {
-		call("POST", "/resources/shares", "a", "", test.share, 204)
-		input := resource.Object{"name": test.name + "创建专家", "prompt": "测试", "rule_ids": []string{ruleID}}
-		created := call("POST", "/experts", "b", "", input, 201)
-		updated := call("POST", "/experts", "b", "", resource.Object{"name": test.name + "更新专家", "prompt": "测试"}, 201)
-		update := resource.Object{"name": updated["name"], "rule_ids": []string{ruleID}}
-		updated = call("PUT", "/experts/"+updated.String("id"), "b", etag(updated), update, 200)
-		for _, expert := range []resource.Object{created, updated} {
-			manifest := call("GET", "/experts/"+expert.String("id")+"/manifest", "b", "", nil, 200)
-			if !manifest.Bool("available") || len(manifest["rules"].([]any)) != 1 {
-				t.Fatalf("引用共享规则的专家不可用: %v", manifest)
-			}
-		}
-		call("DELETE", "/resources/shares", "a", "", test.share, 204)
-		call("POST", "/experts", "b", "", input, 400)
-		call("PUT", "/experts/"+updated.String("id"), "b", etag(updated), update, 400)
-		for _, expert := range []resource.Object{created, updated} {
-			path := "/experts/" + expert.String("id")
-			manifest := call("GET", path+"/manifest", "b", "", nil, 200)
-			if manifest.Bool("available") || len(manifest["rules"].([]any)) != 0 {
-				t.Fatalf("撤销分享后专家仍可使用规则: %v", manifest)
-			}
-			call("DELETE", path, "b", etag(expert), nil, 204)
-		}
-	}
-	if _, err := pool.Exec(t.Context(), `DELETE FROM group_users WHERE group_id=$1`, groupID); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(t.Context(), `DELETE FROM groups WHERE id=$1`, groupID); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(t.Context(), `DELETE FROM groups WHERE id=$1`, parentGroupID); err != nil {
-		t.Fatal(err)
-	}
-	expert = call("GET", expertPath, "a", "", nil, 200)
-	expert = call("PUT", expertPath, "a", etag(expert), resource.Object{"name": expert["name"], "rule_ids": []string{}}, 200)
-
 	t.Run("个人资源共享用户信息与缓存", func(t *testing.T) {
 		assertUsers := func(name, email string, count int) {
 			t.Helper()
@@ -377,7 +177,7 @@ func testPersonalResources(t *testing.T, pool *pgxpool.Pool, handler http.Handle
 		}
 		assertUsers("b", "b@example.com", 1)
 		versions := map[string]string{}
-		for _, kind := range []string{"skills", "experts"} {
+		for _, kind := range []string{"skills"} {
 			versions[kind] = call("GET", "/"+kind, "a", "", nil, 200).String("version")
 		}
 		t.Cleanup(func() {
@@ -403,37 +203,11 @@ func testPersonalResources(t *testing.T, pool *pgxpool.Pool, handler http.Handle
 		assertUsers("", "", 0)
 	})
 	call("POST", "/resources/shares", "b", "", resource.ShareInput{Resources: share.Resources, UserIDs: []string{users[0]}}, 404)
-	call("PUT", expertPath, "b", etag(expert), expertInput, 404)
-	call("DELETE", expertPath, "b", etag(expert), nil, 404)
-	expert = call("GET", expertPath, "a", "", nil, 200)
-	expert = call("PUT", expertPath, "a", etag(expert), resource.Object{"name": "编辑个人专家", "grants": []any{}}, 200)
-	if expert.String("prompt") != "个人提示词" || len(expert["shared_users"].([]any)) != 1 || len(expert["rule_ids"].([]any)) != 0 {
-		t.Fatalf("个人专家编辑丢失字段、依赖或共享: %v", expert)
-	}
-	resolved := call("POST", "/resources/resolve", "b", "", resource.Object{"expert_id": expertID}, 200)
-	if !resolved.Bool("available") || len(resolved["skills"].([]any)) != 1 {
-		t.Fatalf("共享专家不可用: %v", resolved)
-	}
-	request("GET", expertPath+"/skills/"+skillID+"/package", "b", "", "", nil, 200)
 	skillShare := resource.ShareInput{Resources: []resource.ShareResource{{Type: "skill", ID: skillID}}, UserIDs: share.UserIDs}
 	call("DELETE", "/resources/shares", "a", "", skillShare, 204)
-	if !call("GET", expertPath+"/manifest", "b", "", nil, 200).Bool("available") {
-		t.Fatal("撤销技能直接分享不应影响专家继承的使用权限")
-	}
-	request("GET", expertPath+"/skills/"+skillID+"/package", "b", "", "", nil, 200)
+	request("GET", "/skills/"+skillID+"/package", "b", "", "", nil, 404)
 	call("POST", "/resources/shares", "a", "", skillShare, 204)
 	call("PUT", "/skills/"+skillID, "b", etag(savedSkill), resource.Object{"name": "personal", "content": "越权"}, 404)
-	rule = call("GET", "/rules/"+ruleID, "a", "", nil, 200)
-	oldRule := rule
-	ruleInput["content"] = "编辑个人规则"
-	rule = call("PUT", "/rules/"+ruleID, "a", etag(rule), ruleInput, 200)
-	if rule.String("content") != "编辑个人规则" || len(rule["grants"].([]any)) != 0 || len(rule["shared_users"].([]any)) != 0 {
-		t.Fatalf("个人规则编辑失败或意外恢复分享: %v", rule)
-	}
-	call("PUT", "/rules/"+ruleID, "a", etag(oldRule), ruleInput, 412)
-	if beforeRules == call("GET", "/rules", "a", "", nil, 200).String("version") {
-		t.Fatal("个人规则编辑未刷新目录版本")
-	}
 	savedSkill = call("GET", "/skills/"+skillID, "a", "", nil, 200)
 	oldHash := savedSkill.String("package_sha256")
 	savedSkill = call("PUT", "/skills/"+skillID, "a", etag(savedSkill), resource.Object{"name": "personal", "content": "编辑正文", "grants": []any{}}, 200)
@@ -452,7 +226,7 @@ func testPersonalResources(t *testing.T, pool *pgxpool.Pool, handler http.Handle
 		t.Fatalf("技能包未替换: %v", manifest)
 	}
 	call("DELETE", "/resources/shares", "a", "", share, 204)
-	if contains("rules", "b", ruleID) || contains("skills", "b", skillID) || contains("experts", "b", expertID) {
+	if contains("skills", "b", skillID) {
 		t.Fatal("撤销分享后仍下发资源")
 	}
 	for _, item := range share.Resources {
@@ -471,8 +245,6 @@ func testPersonalResources(t *testing.T, pool *pgxpool.Pool, handler http.Handle
 			}
 		}
 	}
-	call("GET", expertPath+"/manifest", "b", "", nil, 404)
-	call("POST", "/resources/resolve", "b", "", resource.Object{"expert_id": expertID}, 404)
 	request("GET", "/skills/"+skillID+"/package", "b", "", "", nil, 404)
 	call("POST", "/resources/shares", "a", "", share, 204)
 	for _, item := range share.Resources {
@@ -487,19 +259,6 @@ func testPersonalResources(t *testing.T, pool *pgxpool.Pool, handler http.Handle
 		}
 	}
 	call("POST", "/resources/shares", "a", "", share, 404)
-
-	call("DELETE", "/rules/"+ruleID, "a", "", nil, 428)
-	call("DELETE", "/rules/"+ruleID, "a", etag(oldRule), nil, 412)
-	call("DELETE", "/rules/"+ruleID, "a", etag(rule), nil, 204)
-	call("GET", "/rules/"+ruleID, "a", "", nil, 404)
-	if contains("rules", "a", ruleID) {
-		t.Fatal("已删除的个人规则仍出现在目录")
-	}
-	var ruleGrants int
-	if err = pool.QueryRow(t.Context(), `SELECT count(*) FROM resource_access_grants WHERE resource_type='rule' AND resource_id=$1`, ruleID).Scan(&ruleGrants); err != nil || ruleGrants != 0 {
-		t.Fatalf("删除规则未清理历史授权: %d %v", ruleGrants, err)
-	}
-	call("DELETE", "/rules/"+otherRule.String("id"), "b", etag(otherRule), nil, 204)
 
 	connector := call("POST", "/connectors", "a", "", resource.Object{
 		"name": "个人连接", "url": "https://example.com/mcp", "authorization_mode": "independent", "authorization_method": "http_header", "enabled": false, "grants": []resource.Object{{"all_users": true}},
@@ -535,21 +294,12 @@ func testPersonalResources(t *testing.T, pool *pgxpool.Pool, handler http.Handle
 	call("DELETE", "/connectors/"+connectorID, "b", etag(connector), nil, 404)
 	call("POST", "/resources/shares", "b", "", resource.ShareInput{Resources: connectorShare.Resources, UserIDs: []string{users[0]}}, 404)
 	call("POST", "/connectors/"+connectorID+"/credentials", "b", "", resource.Object{"name": "测试凭证", "http_headers": resource.Object{"X-Test-Key": "recipient-secret"}}, 201)
-	boundExpert := call("POST", "/experts", "b", "", resource.Object{"name": "使用共享连接的专家", "prompt": "测试", "connectors": []resource.Object{{"connector_id": connectorID}}}, 201)
-	boundPath := "/experts/" + boundExpert.String("id")
-	if out := call("GET", boundPath+"/manifest", "b", "", nil, 200); !out.Bool("available") {
-		t.Fatalf("共享连接不能用于专家: %v", out)
-	}
 	call("DELETE", "/resources/shares", "a", "", connectorShare, 204)
 	if contains("connectors", "b", connectorID) {
 		t.Fatal("撤销后仍下发共享工具")
 	}
 	call("GET", "/connectors/"+connectorID+"/tools", "b", "", nil, 404)
 	call("POST", "/connectors/"+connectorID+"/credentials", "b", "", resource.Object{"name": "测试凭证", "http_headers": resource.Object{}}, 404)
-	if out := call("GET", boundPath+"/manifest", "b", "", nil, 200); out.Bool("available") {
-		t.Fatalf("共享连接撤权后专家仍可用: %v", out)
-	}
-	call("DELETE", boundPath, "b", etag(boundExpert), nil, 204)
 	call("POST", "/resources/shares", "a", "", connectorShare, 204)
 	connector = call("GET", "/connectors/"+connectorID, "a", "", nil, 200)
 	if len(connector["shared_users"].([]any)) != 1 {

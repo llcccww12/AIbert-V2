@@ -12,8 +12,6 @@ import (
 
 	"aibertai.local/backend/internal/app"
 	"aibertai.local/backend/internal/config"
-	"aibertai.local/backend/internal/enginehost"
-	"aibertai.local/backend/internal/envimage"
 	"aibertai.local/backend/internal/resource"
 	"aibertai.local/backend/logging"
 	"aibertai.local/backend/server"
@@ -24,15 +22,6 @@ func main() {
 }
 
 func mainCode() int {
-	if len(os.Args) == 2 && os.Args[1] == "verify-host-release" {
-		hosts := enginehost.NewService(nil).WithInstallation("", os.Getenv("AIBERTAI_ENGINE_RELEASE_DIR"), os.Getenv("AIBERTAI_ENGINE_VERSION"))
-		if err := hosts.VerifyRelease(); err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			return 1
-		}
-		fmt.Fprintln(os.Stdout, "AMD64 和 ARM64 宿主发布件校验通过")
-		return 0
-	}
 	if len(os.Args) > 1 && os.Args[1] == "migrate-resource-bucket" {
 		flags := flag.NewFlagSet("migrate-resource-bucket", flag.ContinueOnError)
 		rollback := flags.Bool("rollback", false, "将新版资源同步回旧桶")
@@ -49,18 +38,6 @@ func mainCode() int {
 			return 1
 		}
 		fmt.Fprintln(os.Stdout, "资源桶操作已完成")
-		return 0
-	}
-	if len(os.Args) > 1 && os.Args[1] == "environment-images" {
-		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-		defer stop()
-		if err := envimage.Command(ctx, os.Args[2:], os.Stdout); err != nil {
-			if errors.Is(err, flag.ErrHelp) {
-				return 0
-			}
-			fmt.Fprintln(os.Stderr, err)
-			return 1
-		}
 		return 0
 	}
 	if len(os.Args) > 1 && os.Args[1] == "reset" {

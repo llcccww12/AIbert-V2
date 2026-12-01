@@ -1,3 +1,5 @@
+import { isCindyServiceUrl } from './cindyServiceUrl';
+
 /** Root URL of an AIbert deployment. Plain HTTP is limited to local networks. */
 export function parseAlbertServerUrl(input: unknown): string | null {
   if (typeof input !== 'string') return null;
@@ -6,7 +8,7 @@ export function parseAlbertServerUrl(input: unknown): string | null {
 
   try {
     const url = new URL(value);
-    if (url.username || url.password || url.hostname === '') return null;
+    if (url.username || url.password || url.hostname === '' || isCindyServiceUrl(url)) return null;
     if (url.protocol === 'https:') return url.origin;
 
     const host = url.hostname;

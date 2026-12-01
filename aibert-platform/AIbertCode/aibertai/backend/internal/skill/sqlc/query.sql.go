@@ -131,37 +131,6 @@ func (q *Queries) GetSkill(ctx context.Context, id string) ([]byte, error) {
 	return to_jsonb, err
 }
 
-const listReferences = `-- name: ListReferences :many
-SELECT
-    jsonb_build_object('id', e.id, 'name', e.name)
-FROM
-    experts e
-    JOIN expert_skills x ON x.expert_id = e.id
-WHERE
-    x.skill_id = $1
-    AND e.deleted_at IS NULL
-`
-
-func (q *Queries) ListReferences(ctx context.Context, skillID string) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, listReferences, skillID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := [][]byte{}
-	for rows.Next() {
-		var jsonb_build_object []byte
-		if err := rows.Scan(&jsonb_build_object); err != nil {
-			return nil, err
-		}
-		items = append(items, jsonb_build_object)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const listResources = `-- name: ListResources :many
 SELECT
     to_jsonb (t)

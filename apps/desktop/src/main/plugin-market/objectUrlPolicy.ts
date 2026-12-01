@@ -1,15 +1,21 @@
 import { app } from 'electron';
 import { parsePluginObjectUrl, type PluginObjectUrlOptions } from '@cindy/plugin-protocol';
-import { getClientEndpoint } from '../clientEndpointsService.js';
+import { getPluginMarketBaseUrl, privatePluginMarket } from './endpoint.js';
 
-/** An explicit local Plugin endpoint is the sole HTTP delivery exception in an unpackaged Host. */
+declare const __AIBERT_DESKTOP_ISOLATED_RELEASE__: boolean;
+
+/** Limit HTTP to the matching local storage adapter or isolated AIbert market. */
 export function pluginObjectUrlOptions(): PluginObjectUrlOptions | undefined {
-  if (app.isPackaged !== false) return undefined;
+  const isolated = privatePluginMarket && typeof __AIBERT_DESKTOP_ISOLATED_RELEASE__ !== 'undefined' &&
+    __AIBERT_DESKTOP_ISOLATED_RELEASE__;
+  if (app.isPackaged !== false && !isolated) return undefined;
   try {
-    const endpoint = new URL(getClientEndpoint('pluginApiBaseUrl'));
-    if (endpoint.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname) &&
-        !endpoint.username && !endpoint.password && !endpoint.hash)
-      return { developmentObjectOrigin: endpoint.origin };
+    const endpoint = new URL(getPluginMarketBaseUrl());
+    const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname) ||
+      (privatePluginMarket && endpoint.hostname.endsWith('.localhost'));
+    if (endpoint.protocol === 'http:' && loopback && !endpoint.username && !endpoint.password && !endpoint.hash) {
+      return privatePluginMarket ? { isolatedMarketOrigin: endpoint.origin } : { developmentObjectOrigin: endpoint.origin };
+    }
   } catch { /* Missing or invalid endpoint never enables HTTP. */ }
   return undefined;
 }

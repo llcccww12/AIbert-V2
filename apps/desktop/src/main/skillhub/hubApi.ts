@@ -9,6 +9,7 @@
  */
 import { ServerApiError, serverApiFetch, type ApiFetchOptions } from '../serverApiClient.desktop';
 import { getClientEndpoint } from '../clientEndpointsService';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
 
 function requireSkillhubApiBaseUrl(): string {
   const baseUrl = getClientEndpoint('cindySkillHubApiBaseUrl');
@@ -16,7 +17,7 @@ function requireSkillhubApiBaseUrl(): string {
     throw new ServerApiError(
       'UNSUPPORTED_CAPABILITY',
       0,
-      'Cindy Skill Hub is not configured for this environment',
+      `${BRAND_NAME} Skill Hub is not configured for this environment`,
     );
   }
   return baseUrl;
@@ -26,6 +27,10 @@ export async function skillhubApiFetch<T>(
   apiPath: string,
   opts: Omit<ApiFetchOptions, 'baseUrl'> = {},
 ): Promise<T> {
+  if (ALBERT_DESKTOP_BRAND) {
+    const { fetchAlbertSkillCatalog } = await import('./albertCatalog.js');
+    return fetchAlbertSkillCatalog<T>(apiPath, opts);
+  }
   // 空端点是清单级关闭开关。先于 serverApiFetch 拒绝，避免 Electron net.fetch
   // 把 `/api/skills-hub/*` 当作相对地址；resolver 内再次校验，覆盖 401 刷新后
   // 登录区域切换导致目标区域未部署 Skill Hub 的情况。

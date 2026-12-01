@@ -25,7 +25,7 @@ func packageFixture(t *testing.T, mutate func(*Manifest, map[string][]byte)) []b
 	releaseID := "6321da1e-bf59-41a1-9ae9-da60997dd67e"
 	m := Manifest{ReleaseID: releaseID, Version: 16, ManifestSHA256: "unchecked-manifest-digest",
 		AgentResources: AgentResources{Skills: []Entry{{Type: "skill", Slug: "demo-skill", Name: "demo-skill", Path: "agent/skills/demo.zip", SHA256: digest(skillZIP), DescriptionI18n: map[string]string{"zh-CN": "演示技能"}}},
-			Rules: []Entry{}, Connectors: []Entry{}, Experts: []Entry{}},
+			Connectors: []Entry{}},
 		DesignResources: DesignResources{Templates: []json.RawMessage{}, DesignSystems: []json.RawMessage{}, Styles: []json.RawMessage{}, Directions: []json.RawMessage{}}, StaticAssets: []Asset{}}
 	files := map[string][]byte{"agent/skills/demo.zip": skillZIP}
 	if mutate != nil {
@@ -33,7 +33,7 @@ func packageFixture(t *testing.T, mutate func(*Manifest, map[string][]byte)) []b
 	}
 	release := Release{Publisher: Publisher{Name: "monkeyai-respub", Version: "16"}, ReleaseID: releaseID, Version: 16,
 		ManifestSHA256: "different-unchecked-digest",
-		Counts:         map[string]int{"skill": len(m.AgentResources.Skills), "rule": len(m.AgentResources.Rules), "connector": len(m.AgentResources.Connectors), "expert": len(m.AgentResources.Experts)}}
+		Counts:         map[string]int{"skill": len(m.AgentResources.Skills), "connector": len(m.AgentResources.Connectors)}}
 	files["release.json"], _ = json.Marshal(release)
 	files["manifest.json"], _ = json.Marshal(m)
 	files["CHECKSUMS.sha256"] = []byte("unchecked file checksums\n")
@@ -113,66 +113,6 @@ func TestPackageJSONSyntaxOnly(t *testing.T) {
 	}
 }
 
-func TestResourceJSONWithoutFieldValidation(t *testing.T) {
-	data := packageFixture(t, func(m *Manifest, files map[string][]byte) {
-		skillZIP, err := makeZIP(map[string][]byte{
-			"SKILL.md":   []byte("---\nname: demo-skill\ndescription: Demo\n---\nBody\n"),
-			"skill.json": []byte(`{"slug":42,"name":false,"description_i18n":{"bad tag":""},"unknown":true}`),
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-		files["agent/skills/demo.zip"] = skillZIP
-		files["rule.json"] = []byte(`{"slug":"other","name":false,"content":null,"unknown":true}`)
-		files["connector.json"] = []byte(`{"config":{"transport":"other","timeout_ms":-1,"header_schema":{"unknown":true},"auth":{"mode":"future","extra":true},"oauth":{"config_source":"manual","extra":true}}}`)
-		expertZIP, err := makeZIP(map[string][]byte{
-			"expert.json": []byte(`{"slug":"other","name":false,"prompt_path":"custom.md","avatar":"picture.bin","depends_on":{"skills":["demo-skill","missing"],"rules":["test-rule","missing"],"connectors":["test-connector","missing"]},"unknown":true}`),
-			"custom.md":   []byte("Custom prompt"), "picture.bin": []byte("avatar"), "extra.txt": []byte("ignored"),
-			"skills/demo-skill/SKILL.md": []byte("different embedded skill"),
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-		files["expert.zip"] = expertZIP
-		m.AgentResources.Rules = []Entry{{Slug: "test-rule", Path: "rule.json"}}
-		m.AgentResources.Connectors = []Entry{{Slug: "test-connector", Path: "connector.json"}}
-		m.AgentResources.Experts = []Entry{{Slug: "test-expert", Path: "expert.zip"}}
-	})
-	pkg, err := ParseReader(bytes.NewReader(data), int64(len(data)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	resources, err := ParseResources(pkg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	expert := resources.Experts["test-expert"]
-	if expert.Prompt != "Custom prompt" || len(expert.Skills) != 1 || len(expert.Rules) != 1 || len(expert.Connectors) != 1 || len(expert.Warnings) != 3 {
-		t.Fatalf("可用依赖应保留，缺失依赖应提示并跳过: %+v", expert)
-	}
-	items, err := desiredItems(resources, Options{}, nil, context.Background(), nil)
-	if err != nil || len(items) != 4 {
-		t.Fatalf("宽松解析结果应能进入导入计划: %v", err)
-	}
-	if _, err := pkg.AvatarBytes(expert); err != nil {
-		t.Fatal(err)
-	}
-}
-
-func TestRejectInvalidResourceJSON(t *testing.T) {
-	data := packageFixture(t, func(m *Manifest, files map[string][]byte) {
-		files["rule.json"] = []byte(`{"content":`)
-		m.AgentResources.Rules = []Entry{{Slug: "rule", Path: "rule.json"}}
-	})
-	pkg, err := Parse(data)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ParseResources(pkg); err == nil {
-		t.Fatal("资源 JSON 语法错误应被拒绝")
-	}
-}
-
 func TestConnectorManifestMetadataAndAvatar(t *testing.T) {
 	avatar := []byte("connector avatar")
 	manifest := Manifest{AgentResources: AgentResources{Connectors: []Entry{{
@@ -239,8 +179,8 @@ func TestPublishedReleaseZIP(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("发布包 v%d 解析通过: %d Skill, %d Rule, %d Connector, %d Expert",
-		pkg.Manifest.Version, len(resources.Skills), len(resources.Rules), len(resources.Connectors), len(resources.Experts))
+	t.Logf("发布包 v%d 解析通过: %d Skill, %d Connector",
+		pkg.Manifest.Version, len(resources.Skills), len(resources.Connectors))
 	connector, ok := resources.Connectors["tavily"]
 	if !ok || !connector.HasAvatar || connector.Entry.NameI18n["en-US"] != "Tavily Search" ||
 		connector.Entry.DescriptionI18n["en-US"] != "Search with Tavily online" {
@@ -288,7 +228,7 @@ func TestPublishedReleaseFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(resources.Skills) != 34 || len(resources.Rules) != 1 || len(resources.Connectors) != 2 || len(resources.Experts) != 2 {
+	if len(resources.Skills) != 34 || len(resources.Connectors) != 2 {
 		t.Fatalf("发布包 Agent 资源数量不匹配: %+v", pkg.Release.Counts)
 	}
 	for _, slug := range []string{"transcription-automation", "content-repurposer", "hyperframes-local-promo"} {
@@ -384,37 +324,6 @@ func TestImportSkillAboveOldSizeLimits(t *testing.T) {
 	item := resources.Skills["demo-skill"]
 	if item.StoredSize != b.Len() || item.FileCount != 2 {
 		t.Fatal("应完整导入超过原压缩和解压上限的技能包")
-	}
-}
-
-func TestImportLargeResources(t *testing.T) {
-	rule := strings.Repeat("规则正文\n", 400000)
-	description := strings.Repeat("连接器描述", 100000)
-	data := packageFixture(t, func(m *Manifest, files map[string][]byte) {
-		m.AgentResources.Rules = []Entry{{Slug: "large-rule", Path: "agent/rules/large.json"}}
-		m.AgentResources.Connectors = []Entry{{Slug: "large-connector", Path: "agent/connectors/large.json"}}
-		m.AgentResources.Experts = []Entry{{Slug: "large-expert", Path: "agent/experts/large.zip"}}
-		files["agent/rules/large.json"], _ = json.Marshal(map[string]string{"content": rule})
-		files["agent/connectors/large.json"], _ = json.Marshal(map[string]any{"config": map[string]string{"description": description}})
-		expert, err := makeZIP(map[string][]byte{"agents/expert.md": []byte("专家提示词"), "data.bin": make([]byte, 51<<20)})
-		if err != nil {
-			t.Fatal(err)
-		}
-		files["agent/experts/large.zip"] = expert
-	})
-	pkg, err := ParseReader(bytes.NewReader(data), int64(len(data)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	resources, err := ParseResources(pkg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if resources.Rules["large-rule"].Content != rule || resources.Connectors["large-connector"].Config.Description != description || resources.Experts["large-expert"].Prompt != "专家提示词" {
-		t.Fatal("超过旧限制的资源内容未完整保留")
-	}
-	if _, err := pkg.AvatarBytes(resources.Experts["large-expert"]); err != nil {
-		t.Fatalf("应能按需重读大专家包: %v", err)
 	}
 }
 
@@ -624,24 +533,5 @@ func TestStaticAssetsIgnored(t *testing.T) {
 	}
 	if _, err = ParseResources(pkg); err != nil {
 		t.Fatal(err)
-	}
-}
-
-func TestImportDuplicateSlugAcrossTypes(t *testing.T) {
-	data := packageFixture(t, func(m *Manifest, files map[string][]byte) {
-		rule := []byte(`{"slug":"demo-skill","name":"Rule","content":"example"}`)
-		files["agent/rules/rule.json"] = rule
-		m.AgentResources.Rules = []Entry{{Type: "rule", Slug: "demo-skill", Name: "Rule", Path: "agent/rules/rule.json", SHA256: digest(rule)}}
-	})
-	pkg, err := Parse(data)
-	if err != nil {
-		t.Fatal(err)
-	}
-	resources, err := ParseResources(pkg)
-	if err != nil || len(resources.Skills) != 1 || len(resources.Rules) != 1 {
-		t.Fatalf("跨类型同名资源应能分别导入: %v", err)
-	}
-	if _, ok := resources.Rules["demo-skill-rule-2"]; !ok {
-		t.Fatal("跨类型同 slug 应自动补充唯一名称")
 	}
 }

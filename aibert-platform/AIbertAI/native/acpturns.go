@@ -569,12 +569,6 @@ func (h *relaySessionHost) promptACP(ctx context.Context, ws *websocket.Conn, re
 				if background && (len(files) != 0 || len(turn.CanvasNodes) != 0) {
 					err = errors.New("dsh_input_unsupported")
 				} else {
-					turnCtx, err = h.bindDSHRules(turnCtx, session)
-					if err == nil && session.ExpertID != "" && session.ExpertID != designExpertID {
-						var releaseExpert func()
-						turnCtx, releaseExpert, err = h.bindDSHExpert(turnCtx, session)
-						defer releaseExpert()
-					}
 					if err == nil {
 						turn.recordDSHResources(turnCtx, session)
 					}
@@ -1050,26 +1044,6 @@ func (h *relaySessionHost) runACPModelTurn(ctx context.Context, ws *websocket.Co
 			prefs = session.ConnectorPreferences.normalized()
 			prefs.Enabled = maps.Clone(prefs.Enabled)
 		}
-		var expert desktopExpert
-		if session.ExpertID != "" && session.ExpertID != designExpertID {
-			expert, err = h.resolveDesktopExpert(ctx, session.ExpertID)
-			if err != nil {
-				return err
-			}
-			auth, err := live.authorization(ctx)
-			if err != nil {
-				return err
-			}
-			workspace.Instructions, err = live.client.expertInstructions(ctx, auth, expert)
-			if err != nil {
-				return err
-			}
-			for _, link := range expert.Connectors {
-				if validUUID(link.ID) && link.Required {
-					prefs.Enabled["mcp/server/"+link.ID] = true
-				}
-			}
-		}
 		imported := h.runtimeResources()
 		var importedExpert importedExpertRuntime
 		if imported != nil {
@@ -1135,13 +1109,6 @@ func (h *relaySessionHost) runACPModelTurn(ctx context.Context, ws *websocket.Co
 			connectors, err = live.client.activeConnectorTools(ctx, auth, prefs)
 			if err != nil {
 				return err
-			}
-			for _, link := range expert.Connectors {
-				for alias, tool := range connectors {
-					if tool.ConnectorID == link.ID && !link.allows(tool.Name) {
-						delete(connectors, alias)
-					}
-				}
 			}
 		}
 		if h.local != nil && imported != nil {

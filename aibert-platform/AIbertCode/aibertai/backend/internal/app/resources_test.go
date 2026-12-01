@@ -8,7 +8,6 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"image"
 	"image/png"
 	"io"
@@ -142,7 +141,7 @@ func TestResourceIntegration(t *testing.T) {
 	t.Run("端点桥接路由", func(t *testing.T) { testEndpointBridge(t, handler) })
 	t.Run("用户模型与批量分享", func(t *testing.T) { testModelSharing(t, pool, handler, users) })
 	t.Run("独立资源目录", func(t *testing.T) {
-		for _, kind := range []string{"settings", "models", "rules", "skills", "experts", "connectors"} {
+		for _, kind := range []string{"settings", "models", "skills", "connectors"} {
 			path := "/api/v1/" + kind
 			if code, _, _ := call("GET", path, nil, "", ""); code != 401 {
 				t.Fatalf("%s 未校验 Agent 身份: %d", path, code)
@@ -192,9 +191,9 @@ func TestResourceIntegration(t *testing.T) {
 				t.Fatal(err)
 			}
 		}()
-		for _, kind := range []string{"settings", "models", "rules", "skills", "experts", "connectors"} {
+		for _, kind := range []string{"settings", "models", "skills", "connectors"} {
 			want := 200
-			if kind == "experts" || kind == "connectors" {
+			if kind == "connectors" {
 				want = 500
 			}
 			if code, _, _ := call("GET", "/api/v1/"+kind, nil, "a", ""); code != want {
@@ -203,7 +202,7 @@ func TestResourceIntegration(t *testing.T) {
 		}
 	})
 	for _, body := range []string{"null", "{} {}", "[]"} {
-		request := httptest.NewRequest("POST", "/api/admin/v1/rules", strings.NewReader(body))
+		request := httptest.NewRequest("POST", "/api/admin/v1/connectors", strings.NewReader(body))
 		request.AddCookie(cookie)
 		response := httptest.NewRecorder()
 		handler.ServeHTTP(response, request)
@@ -270,47 +269,11 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		}
 	})
 	grantA := []resource.Object{{"user_id": users[0], "usage_requirement": "optional"}}
-	rule := must("POST", "/api/admin/v1/rules", resource.Object{"name": "规则", "content": "规则正文", "grants": grantA}, "", "")
-	if code, _, _ := call("PUT", "/api/admin/v1/rules/"+rule.String("id"), resource.Object{"name": "规则", "content": "覆盖"}, "", `"99"`); code != 412 {
-		t.Fatalf("应拒绝过期修订: %d", code)
-	}
-	snapshot := must("GET", "/api/v1/rules", nil, "a", "")
-	before := snapshot.String("version")
-	if len(snapshot["rules"].([]any)) != 1 {
-		t.Fatalf("授权规则缺失: %v", snapshot)
-	}
-	b := must("GET", "/api/v1/rules", nil, "b", "")
-	if len(b["rules"].([]any)) != 0 {
-		t.Fatal("规则越权")
-	}
-	req := httptest.NewRequest("GET", "/api/v1/rules", nil)
-	req.Header.Set("Authorization", "Bearer a")
-	req.Header.Set("If-None-Match", `"`+before+`"`)
-	w := httptest.NewRecorder()
-	handler.ServeHTTP(w, req)
-	if w.Code != 304 {
-		t.Fatalf("规则目录应返回 304: %d %s", w.Code, w.Body.String())
-	}
-	otherVersions := map[string]string{}
-	for _, kind := range []string{"settings", "models", "skills", "experts", "connectors"} {
-		otherVersions[kind] = must("GET", "/api/v1/"+kind, nil, "a", "").String("version")
-	}
-	rule = must("PUT", "/api/admin/v1/rules/"+rule.String("id"), resource.Object{"name": "规则", "content": "更新正文", "grants": grantA}, "", `"1"`)
-	after := must("GET", "/api/v1/rules", nil, "a", "")
-	if before == after.String("version") {
-		t.Fatal("正文变化未更新版本")
-	}
-	for kind, version := range otherVersions {
-		if got := must("GET", "/api/v1/"+kind, nil, "a", "").String("version"); got != version {
-			t.Fatalf("无关规则变化影响 %s 版本", kind)
+	for _, path := range []string{"/api/v1/rules", "/api/v1/experts", "/api/v1/environments"} {
+		if status, _, _ := call("GET", path, nil, "a", ""); status != http.StatusNotFound {
+			t.Fatalf("已下线接口 %s 返回 %d", path, status)
 		}
 	}
-	must("PUT", "/api/admin/v1/rules/"+rule.String("id"), resource.Object{"name": "规则", "content": "更新正文", "grants": []any{}}, "", `"2"`)
-	revoked := must("GET", "/api/v1/rules", nil, "a", "")
-	if len(revoked["rules"].([]any)) != 0 || revoked.String("version") == after.String("version") {
-		t.Fatal("撤销规则授权未更新目录及版本")
-	}
-	rule = must("PUT", "/api/admin/v1/rules/"+rule.String("id"), resource.Object{"name": "规则", "content": "更新正文", "grants": grantA}, "", `"3"`)
 	tag := must("POST", "/api/admin/v1/tags", resource.Object{"name": "测试标签"}, "", "")
 	var archive bytes.Buffer
 	z := zip.NewWriter(&archive)
@@ -326,10 +289,10 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 	meta, _ := json.Marshal(resource.Object{"grants": []any{}, "tag_ids": []string{tag.String("id")}})
 	_ = mp.WriteField("metadata", string(meta))
 	_ = mp.Close()
-	req = httptest.NewRequest("POST", "/api/admin/v1/skills", &form)
+	req := httptest.NewRequest("POST", "/api/admin/v1/skills", &form)
 	req.Header.Set("Content-Type", mp.FormDataContentType())
 	req.AddCookie(cookie)
-	w = httptest.NewRecorder()
+	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 	if w.Code != 200 {
 		t.Fatalf("技能上传失败: %d %s", w.Code, w.Body.String())
@@ -348,32 +311,13 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		t.Fatal(err)
 	}
 
-	expert := must("POST", "/api/admin/v1/experts", resource.Object{"name": "专家", "description": "测试", "prompt": "审查代码", "rule_ids": []string{rule.String("id")}, "skill_ids": []string{skill.String("id")}, "connectors": []any{}, "grants": grantA}, "", "")
-	experts := must("GET", "/api/v1/experts", nil, "a", "")
-	if items := experts["experts"].([]any); len(items) != 1 || items[0].(map[string]any)["id"] != expert.String("id") {
-		t.Fatalf("专家目录缺失授权项: %v", experts)
-	}
-	if items := must("GET", "/api/v1/experts", nil, "b", "")["experts"].([]any); len(items) != 0 {
-		t.Fatal("专家目录越权")
-	}
-	if items := must("GET", "/api/v1/skills", nil, "a", "")["skills"].([]any); len(items) != 0 {
-		t.Fatal("专家委托不应扩散到独立技能目录")
-	}
-	must("GET", "/api/v1/experts/"+expert.String("id")+"/manifest", nil, "a", "")
 	if code, _, _ := call("GET", "/api/v1/skills/"+skill.String("id")+"/package", nil, "a", ""); code != 404 {
-		t.Fatalf("委托不应扩散独立访问: %d", code)
-	}
-	must("GET", "/api/v1/experts/"+expert.String("id")+"/skills/"+skill.String("id")+"/package?sha256="+skill.String("package_sha256"), nil, "a", "")
-	if code, _, _ := call("DELETE", "/api/admin/v1/rules/"+rule.String("id"), nil, "", fmt.Sprintf(`"%d"`, rule.Int("revision"))); code != 409 {
-		t.Fatalf("应阻止引用删除: %d", code)
+		t.Fatalf("未授权技能可独立下载: %d", code)
 	}
 	skill = must("PUT", "/api/admin/v1/skills/"+skill.String("id"), resource.Object{"name": "review", "description": "New description", "content": "更新正文", "tag_ids": []string{tag.String("id")}}, "", `"1"`)
 	manifest := must("GET", "/api/admin/v1/skills/"+skill.String("id")+"/manifest", nil, "", "")
 	if manifest.String("content") != "更新正文" {
 		t.Fatal("包正文未更新")
-	}
-	if updated := must("GET", "/api/v1/experts", nil, "a", ""); updated.String("version") == experts.String("version") {
-		t.Fatal("技能包更新未改变依赖它的专家目录版本")
 	}
 	must("PUT", "/api/admin/v1/resources/skill/"+skill.String("id")+"/grants", resource.Object{"grants": grantA}, "", `"2"`)
 	skills := must("GET", "/api/v1/skills", nil, "a", "")
@@ -400,11 +344,6 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 
 	if revoked := must("GET", "/api/v1/skills", nil, "a", ""); len(revoked["skills"].([]any)) != 0 || revoked.String("version") == skills.String("version") {
 		t.Fatal("技能撤权后目录及版本未更新")
-	}
-	must("POST", "/api/admin/v1/experts/"+expert.String("id")+"/copy", resource.Object{"name": "专家副本"}, "", "")
-	resolved := must("POST", "/api/v1/resources/resolve", resource.Object{"expert_id": expert.String("id")}, "a", "")
-	if len(resolved["skills"].([]any)) != 1 {
-		t.Fatal("专家技能装配失败")
 	}
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -447,7 +386,7 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 	}
 
 	t.Run("资源授权返回用户信息", func(t *testing.T) {
-		for kind, item := range map[string]resource.Object{"rule": rule, "skill": skill, "expert": expert, "connector": conn} {
+		for kind, item := range map[string]resource.Object{"skill": skill, "connector": conn} {
 			t.Run(kind, func(t *testing.T) {
 				id := resource.ID()
 				if _, err := pool.Exec(ctx, `INSERT INTO resource_access_grants(id,resource_type,resource_id,user_id,access_level,granted_by_user_id) VALUES($1,$2,$3,$4,'read_only',$4)`, id, kind, item.String("id"), users[1]); err != nil {
@@ -573,7 +512,6 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 	})
 	allGroup := must("POST", "/api/admin/v1/groups", resource.Object{"name": "资源测试组", "parent_id": nil}, "", "")
 	must("PUT", "/api/admin/v1/groups/"+allGroup.String("id")+"/members", resource.Object{"member_ids": users}, "", "")
-	must("POST", "/api/admin/v1/rules", resource.Object{"name": "强制规则", "content": "强制", "grants": []resource.Object{{"group_id": allGroup.String("id"), "usage_requirement": "required"}}}, "", "")
 	t.Run("个人 MCP 工具下发与重新发现", func(t *testing.T) {
 		provider := resource.Object{"name": "自定义 MCP", "url": upstream.URL, "authorization_mode": "none"}
 		connector := must("POST", "/api/v1/connectors", resource.Object{"name": "自定义连接", "url": provider["url"], "authorization_mode": provider["authorization_mode"], "authorization_method": provider["authorization_method"], "oauth_config": provider["oauth_config"], "oauth_client_secret": provider["oauth_client_secret"]}, "a", "")
@@ -625,14 +563,6 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		}
 		must("PATCH", "/api/admin/v1/connectors/"+conn.String("id")+"/tools/"+tool.String("id"), resource.Object{"name": tool["name"], "enabled": true, "credits_per_call": "0"}, "", "")
 	})
-	resolved = must("POST", "/api/v1/resources/resolve", resource.Object{}, "b", "")
-	if len(resolved["rules"].([]any)) != 1 {
-		t.Fatal("显式分组的强制规则缺失")
-	}
-	must("PUT", "/api/admin/v1/experts/"+expert.String("id"), resource.Object{"name": "专家", "description": "测试", "prompt": "审查代码", "rule_ids": []string{rule.String("id")}, "skill_ids": []string{skill.String("id")}, "connectors": []any{}, "grants": []any{}}, "", `"1"`)
-	if code, _, _ := call("GET", "/api/v1/experts/"+expert.String("id")+"/skills/"+skill.String("id")+"/package", nil, "a", ""); code != 404 {
-		t.Fatal("撤权后委托下载仍可用")
-	}
 	// 同一个独立认证实例的用户目录相互隔离；凭证更新后旧目录不可下发。
 	independent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -727,18 +657,6 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		if code, _, _ := call("POST", "/api/v1/resources/resolve", resource.Object{"connector_bindings": resource.Object{id: second["id"]}}, "a", ""); code != 400 {
 			t.Fatal("凭证绑定隐式添加了连接")
 		}
-		expert := must("POST", "/api/v1/experts", resource.Object{"name": "明确连接依赖", "prompt": "测试", "connectors": []resource.Object{{"connector_id": id, "required": true, "tool_denylist": []string{"Tool-a"}}}}, "a", "")
-		selected["expert_id"] = expert["id"]
-		selected["connector_bindings"] = resource.Object{id: credentialIDs["a"]}
-		out = must("POST", "/api/v1/resources/resolve", selected, "a", "")
-		selectedConnector := resource.Object(out["connectors"].([]any)[0].(map[string]any))
-		if len(resource.Strings(selectedConnector["tool_denylist"])) != 1 || len(selectedConnector["tools"].([]any)) != 0 || selectedConnector.String("tools_version") == "" {
-			t.Fatal("解析应在服务端应用专家拒绝名单并返回空工具及版本")
-		}
-		if code, _, _ := call("DELETE", "/api/admin/v1/connectors/"+id, nil, "", `"1"`); code != 409 {
-			t.Fatal("连接删除未检查专家引用")
-		}
-		must("DELETE", "/api/v1/experts/"+expert.String("id"), nil, "a", `"1"`)
 		must("DELETE", "/api/v1/connectors/"+id+"/credentials/"+second.String("id"), nil, "a", `"1"`)
 		out = must("POST", "/api/v1/resources/resolve", resource.Object{"connector_ids": []string{id}}, "a", "")
 		if out["connectors"].([]any)[0].(map[string]any)["credential_id"] != credentialIDs["a"] {
@@ -915,11 +833,11 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		t.Fatal("下发泄露凭据")
 	}
 
-	page := must("GET", "/api/admin/v1/rules?limit=1", nil, "", "")
+	page := must("GET", "/api/admin/v1/connectors?limit=1", nil, "", "")
 	if len(page["items"].([]any)) != 1 || page.String("next_cursor") == "" {
 		t.Fatal("列表分页无效")
 	}
-	next := must("GET", "/api/admin/v1/rules?limit=1&cursor="+page.String("next_cursor"), nil, "", "")
+	next := must("GET", "/api/admin/v1/connectors?limit=1&cursor="+page.String("next_cursor"), nil, "", "")
 	if len(next["items"].([]any)) != 1 {
 		t.Fatal("下一页缺失")
 	}
@@ -933,31 +851,31 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 	if _, err = pool.Exec(ctx, `INSERT INTO group_users(group_id,user_id,assigned_by_user_id) VALUES($1,$2,$3)`, childID, users[0], adminUser.String("id")); err != nil {
 		t.Fatal(err)
 	}
-	inherited := must("POST", "/api/admin/v1/rules", resource.Object{"name": "继承规则", "content": "继承", "grants": []resource.Object{{"group_id": parentID, "usage_requirement": "optional"}}}, "", "")
-	hasRule := func(token, id string) bool {
-		snap := must("GET", "/api/v1/rules", nil, token, "")
-		for _, raw := range snap["rules"].([]any) {
+	inherited := must("POST", "/api/admin/v1/connectors", resource.Object{"name": "继承连接器", "url": upstream.URL, "authorization_mode": "none", "grants": []resource.Object{{"group_id": parentID, "usage_requirement": "optional"}}}, "", "")
+	hasConnector := func(token, id string) bool {
+		snap := must("GET", "/api/v1/connectors", nil, token, "")
+		for _, raw := range snap["connectors"].([]any) {
 			if raw.(map[string]any)["id"] == id {
 				return true
 			}
 		}
 		return false
 	}
-	if !hasRule("a", inherited.String("id")) || hasRule("b", inherited.String("id")) {
+	if !hasConnector("a", inherited.String("id")) || hasConnector("b", inherited.String("id")) {
 		t.Fatal("父子分组授权解析错误")
 	}
 	if _, err = pool.Exec(ctx, `UPDATE groups SET deleted_at=now() WHERE id=$1`, parentID); err != nil {
 		t.Fatal(err)
 	}
-	if hasRule("a", inherited.String("id")) {
+	if hasConnector("a", inherited.String("id")) {
 		t.Fatal("仍继承已删除分组的授权")
 	}
 
 	t.Run("全员授权保存回显下发与撤销", func(t *testing.T) {
 		all := []resource.Object{{"group_id": rootgroup.ID, "usage_requirement": "optional"}}
-		item := must("POST", "/api/admin/v1/rules", resource.Object{"name": "全员规则", "content": "全员规则正文", "grants": all}, "", "")
+		item := must("POST", "/api/admin/v1/connectors", resource.Object{"name": "全员连接器", "url": upstream.URL, "authorization_mode": "none", "grants": all}, "", "")
 		id := item.String("id")
-		path := "/api/admin/v1/resources/rule/" + id + "/grants"
+		path := "/api/admin/v1/resources/connector/" + id + "/grants"
 		stored := must("GET", path, nil, "", "")
 		storedGrants := stored["grants"].([]any)
 		if len(storedGrants) != 1 {
@@ -969,12 +887,12 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		}
 		var storedAllUsers bool
 		var storedGroup *string
-		if err := pool.QueryRow(ctx, `SELECT all_users, group_id::text FROM resource_access_grants WHERE resource_type='rule' AND resource_id=$1`, id).Scan(&storedAllUsers, &storedGroup); err != nil || !storedAllUsers || storedGroup != nil {
+		if err := pool.QueryRow(ctx, `SELECT all_users, group_id::text FROM resource_access_grants WHERE resource_type='connector' AND resource_id=$1`, id).Scan(&storedAllUsers, &storedGroup); err != nil || !storedAllUsers || storedGroup != nil {
 			t.Fatalf("全员授权入库仍应使用 all_users: %v %v %v", storedAllUsers, storedGroup, err)
 		}
 		for _, token := range []string{"a", "b"} {
-			if !hasRule(token, id) {
-				t.Fatal("已有用户未获得全员规则")
+			if !hasConnector(token, id) {
+				t.Fatal("已有用户未获得全员连接器")
 			}
 		}
 		newUser := resource.ID()
@@ -985,14 +903,14 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		if _, err := pool.Exec(ctx, `INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'test',$2,'all-users-new',now()+interval '1 hour',now()+interval '2 hours')`, newUser, hex.EncodeToString(hash[:])); err != nil {
 			t.Fatal(err)
 		}
-		if !hasRule("all-users-new", id) {
-			t.Fatal("新增且未分组的用户未获得全员规则")
+		if !hasConnector("all-users-new", id) {
+			t.Fatal("新增且未分组的用户未获得全员连接器")
 		}
-		allowed, err := resource.Allowed(ctx, pool, "rule", id, newUser)
+		allowed, err := resource.Allowed(ctx, pool, "connector", id, newUser)
 		if err != nil || !allowed {
 			t.Fatalf("直接资源访问未识别全员授权: %v", err)
 		}
-		allowed, err = resource.Allowed(ctx, pool, "rule", id, resource.ID())
+		allowed, err = resource.Allowed(ctx, pool, "connector", id, resource.ID())
 		if err != nil || allowed {
 			t.Fatalf("全员授权不应覆盖不存在的用户: %v", err)
 		}
@@ -1002,94 +920,23 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 			{"all_users": false},
 		} {
 			code, _, _ := call("PUT", path, resource.Object{"grants": []resource.Object{invalid}}, "", `"1"`)
-			if code != 400 || !hasRule("all-users-new", id) {
+			if code != 400 || !hasConnector("all-users-new", id) {
 				t.Fatalf("无效授权未拒绝或破坏了原授权: %d", code)
 			}
 		}
 		must("PUT", path, resource.Object{"grants": []resource.Object{
 			{"all_users": true, "usage_requirement": "optional"},
-			{"user_id": users[0], "usage_requirement": "required"},
+			{"user_id": users[0], "usage_requirement": "optional"},
 		}}, "", `"1"`)
-		for _, token := range []string{"a", "all-users-new"} {
-			result := must("GET", "/api/v1/rules", nil, token, "")
-			for _, raw := range result["rules"].([]any) {
-				rule := resource.Object(raw.(map[string]any))
-				if rule.String("id") == id && rule.Bool("required") != (token == "a") {
-					t.Fatalf("全员可用和部分用户强制的范围混淆: %v", rule)
-				}
-			}
+		must("PUT", path, resource.Object{"grants": []any{}}, "", `"2"`)
+		if hasConnector("a", id) || hasConnector("all-users-new", id) {
+			t.Fatal("撤销全员授权后仍下发连接器")
 		}
-		must("PUT", path, resource.Object{"grants": []resource.Object{{"all_users": true, "usage_requirement": "required"}}}, "", `"2"`)
-		resolved := must("POST", "/api/v1/resources/resolve", resource.Object{}, "all-users-new", "")
-		if len(resolved["rules"].([]any)) != 1 || resolved["rules"].([]any)[0].(map[string]any)["id"] != id {
-			t.Fatalf("新增用户未获得全员强制规则: %v", resolved)
-		}
-		must("PUT", path, resource.Object{"grants": []any{}}, "", `"3"`)
-		if hasRule("a", id) || hasRule("all-users-new", id) {
-			t.Fatal("撤销全员授权后仍下发规则")
-		}
-		allowed, err = resource.Allowed(ctx, pool, "rule", id, newUser)
+		allowed, err = resource.Allowed(ctx, pool, "connector", id, newUser)
 		if err != nil || allowed {
 			t.Fatalf("直接资源访问未撤销: %v", err)
 		}
-		must("DELETE", "/api/admin/v1/rules/"+id, nil, "", `"4"`)
-	})
-
-	t.Run("规则授权范围与强制状态独立", func(t *testing.T) {
-		path := "/api/admin/v1/rules"
-		optional := []resource.Object{{"user_id": users[0], "usage_requirement": "optional"}}
-		item := must("POST", path, resource.Object{"name": "可关闭规则", "content": "正文", "grants": optional}, "", "")
-		id := item.String("id")
-		path += "/" + id
-		assertRule := func(token string, visible, required bool) {
-			t.Helper()
-			catalog := must("GET", "/api/v1/rules", nil, token, "")
-			found := false
-			for _, raw := range catalog["rules"].([]any) {
-				rule := resource.Object(raw.(map[string]any))
-				if rule.String("id") != id {
-					continue
-				}
-				found = true
-				if rule.Bool("required") != required {
-					t.Fatalf("规则强制状态错误: %v", rule)
-				}
-			}
-			if found != visible {
-				t.Fatalf("规则可见范围错误: token=%s visible=%v", token, found)
-			}
-			resolved := must("POST", "/api/v1/resources/resolve", resource.Object{}, token, "")
-			included := false
-			for _, raw := range resolved["rules"].([]any) {
-				if raw.(map[string]any)["id"] == id {
-					included = true
-				}
-			}
-			if included != (visible && required) {
-				t.Fatalf("规则自动解析错误: token=%s included=%v", token, included)
-			}
-		}
-		assertRule("a", true, false)
-		assertRule("b", false, false)
-		selected := must("POST", "/api/v1/resources/resolve", resource.Object{"rule_ids": []string{id}}, "a", "")
-		found := false
-		for _, raw := range selected["rules"].([]any) {
-			if raw.(map[string]any)["id"] == id {
-				found = true
-			}
-		}
-		if !found {
-			t.Fatal("非强制规则开启时应允许 Agent 显式选用")
-		}
-		if code, _, _ := call("POST", "/api/v1/resources/resolve", resource.Object{"rule_ids": []string{id}}, "b", ""); code != 404 {
-			t.Fatalf("未授权用户选择规则应返回 404: %d", code)
-		}
-		must("PUT", path, resource.Object{"name": "可关闭规则", "content": "正文", "grants": []resource.Object{{"user_id": users[0], "usage_requirement": "required"}}}, "", `"1"`)
-		assertRule("a", true, true)
-		assertRule("b", false, false)
-		must("PUT", path, resource.Object{"name": "可关闭规则", "content": "正文", "grants": optional}, "", `"2"`)
-		assertRule("a", true, false)
-		must("DELETE", path, nil, "", `"3"`)
+		must("DELETE", "/api/admin/v1/connectors/"+id, nil, "", `"3"`)
 	})
 
 	t.Run("共享个人 MCP 认证与网关", func(t *testing.T) {
@@ -1166,7 +1013,7 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 
 	t.Run("模型配置接口", func(t *testing.T) { testModelConfiguration(t, pool, handler, cookie) })
 
-	t.Run("直接计费下的系统资源与个人专家权限", func(t *testing.T) {
+	t.Run("直接计费下的模型和连接器权限", func(t *testing.T) {
 		must := func(method, path string, body any, token, revision string) resource.Object {
 			t.Helper()
 			code, out, _ := call(method, path, body, token, revision)
@@ -1175,7 +1022,6 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 			}
 			return out
 		}
-		expert := must("POST", "/api/admin/v1/experts", resource.Object{"name": "计费权限测试专家", "description": "访问控制测试", "prompt": "测试", "rule_ids": []string{rule.String("id")}, "skill_ids": []string{skill.String("id")}, "connectors": []any{}, "grants": grantA}, "", "")
 		exec := func(query string, args ...any) {
 			t.Helper()
 			if _, err := pool.Exec(ctx, query, args...); err != nil {
@@ -1198,55 +1044,11 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		})
 		personalModel := must("POST", "/api/v1/models", input, "a", "")
 
-		personalRule := must("POST", "/api/v1/rules", resource.Object{"name": "本地计费个人规则", "content": "个人内容"}, "a", "")
-		personalExpert := must("POST", "/api/v1/experts", resource.Object{"name": "本地计费个人专家", "prompt": "测试", "rule_ids": []string{personalRule.String("id")}}, "a", "")
-		personalExpertPath := "/api/v1/experts/" + personalExpert.String("id")
-		defer func() {
-			current := must("GET", personalExpertPath, nil, "a", "")
-			must("DELETE", personalExpertPath, nil, "a", fmt.Sprintf(`"%d"`, current.Int("revision")))
-		}()
-		adminExpertPath := "/api/admin/v1/experts/" + personalExpert.String("id")
-		for _, suffix := range []string{"/copy", "/enabled", ""} {
-			method := "PUT"
-			if suffix == "/copy" {
-				method = "POST"
-			}
-			if suffix == "/enabled" {
-				method = "PATCH"
-			}
-			if code, _, _ := call(method, adminExpertPath+suffix, resource.Object{"name": "管理员编辑", "prompt": "测试", "enabled": false}, "", `"1"`); code != 400 {
-				t.Fatalf("管理员修改个人专家: %s %d", suffix, code)
-			}
-		}
-		must("GET", adminExpertPath, nil, "", "")
 		exec(`UPDATE users SET role='admin' WHERE id=$1`, users[0])
-
-		out := must("POST", "/api/v1/resources/resolve", resource.Object{"rule_ids": []string{personalRule.String("id")}}, "a", "")
-		foundRule := false
-		for _, raw := range out["rules"].([]any) {
-			foundRule = foundRule || raw.(map[string]any)["id"] == personalRule.String("id")
-		}
-		if !foundRule {
-			t.Fatalf("个人规则不可用: %v", out)
-		}
-		if out := must("GET", personalExpertPath+"/manifest", nil, "a", ""); !out.Bool("available") {
-			t.Fatalf("本地计费个人专家不可用: %v", out)
-		}
-		must("POST", "/api/v1/resources/shares", resource.ShareInput{Resources: []resource.ShareResource{{Type: "expert", ID: personalExpert.String("id")}, {Type: "model", ID: personalModel.String("id")}}, UserIDs: []string{users[1]}}, "a", "")
-		out = must("GET", personalExpertPath+"/manifest", nil, "b", "")
-		if out.Bool("available") {
-			t.Fatalf("依赖未共享规则的专家不应可用: %v", out)
-		}
-		for _, raw := range out["rules"].([]any) {
-			if raw.(map[string]any)["id"] == personalRule.String("id") {
-				t.Fatalf("共享专家泄露个人规则: %v", out)
-			}
-		}
+		must("POST", "/api/v1/resources/shares", resource.ShareInput{Resources: []resource.ShareResource{{Type: "model", ID: personalModel.String("id")}}, UserIDs: []string{users[1]}}, "a", "")
 		must("GET", "/api/v1/models/"+personalModel.String("id"), nil, "a", "")
 		must("GET", "/api/admin/v1/billing/settings", nil, "", "")
 
-		must("GET", "/api/v1/experts/"+expert.String("id")+"/manifest", nil, "a", "")
-		must("GET", "/api/v1/experts/"+expert.String("id")+"/skills/"+skill.String("id")+"/package?sha256="+skill.String("package_sha256"), nil, "a", "")
 		must("GET", "/api/v1/connectors/"+conn.String("id")+"/tools", nil, "a", "")
 		found := false
 		for _, raw := range must("GET", "/api/v1/models", nil, "a", "")["models"].([]any) {
@@ -1254,75 +1056,6 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		}
 		if !found {
 			t.Fatal("本地计费用户缺少已授权的系统模型")
-		}
-	})
-
-	t.Run("专家不依赖模型", func(t *testing.T) {
-		must := func(method, path string, body any, token, revision string) resource.Object {
-			t.Helper()
-			code, out, _ := call(method, path, body, token, revision)
-			if code < 200 || code > 299 {
-				t.Fatalf("%s %s: %d %v", method, path, code, out)
-			}
-			data, err := json.Marshal(out)
-			if err != nil || bytes.Contains(data, []byte(`"default_model_id"`)) {
-				t.Fatalf("响应仍包含专家默认模型: %s: %s %v", path, data, err)
-			}
-			return out
-		}
-		model := must("POST", "/api/admin/v1/models", resource.Object{"model_id": "expert-independent", "display_name": "专家独立模型", "protocol": "openai_chat_completions", "base_url": upstream.URL, "api_key": "test", "advanced_config": resource.Object{"context_window_tokens": 1000, "max_output_tokens": 100}, "credit_multiplier": 1, "authorization": resource.Object{"all_users": true}}, "", "")
-		rule := must("POST", "/api/admin/v1/rules", resource.Object{"name": "专家模型移除规则", "content": "保留关联规则", "grants": grantA}, "", "")
-		var saved []resource.Object
-		paths := []string{"/api/admin/v1/experts", "/api/v1/experts"}
-		tokens := []string{"", "a"}
-		for i, path := range paths {
-			input := resource.Object{"name": fmt.Sprintf("独立于模型的专家%d", i), "description": "保留描述", "prompt": "保留提示词", "rule_ids": []string{rule.String("id")}, "grants": grantA, "default_model_id": "removed-model"}
-			expert := must("POST", path, input, tokens[i], "")
-			paths[i] += "/" + expert.String("id")
-			input["name"] = input["name"].(string) + "已编辑"
-			saved = append(saved, must("PUT", paths[i], input, tokens[i], `"1"`))
-		}
-
-		var bindings int
-		if err := pool.QueryRow(ctx, `SELECT count(*) FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='experts' AND column_name='default_model_id'`).Scan(&bindings); err != nil || bindings != 0 {
-			t.Fatalf("初始化不应包含默认模型字段: %d %v", bindings, err)
-		}
-		versions := make([]string, len(saved))
-		for i, expert := range saved {
-			current := must("GET", paths[i], nil, tokens[i], "")
-			if resource.Hash(current) != resource.Hash(expert) {
-				t.Fatalf("读取的专家数据或关联与保存结果不一致: %v", current)
-			}
-			manifest := must("GET", "/api/v1/experts/"+expert.String("id")+"/manifest", nil, "a", "")
-			if !manifest.Bool("available") || len(manifest["rules"].([]any)) != 1 {
-				t.Fatalf("专家或规则不可用: %v", manifest)
-			}
-			versions[i] = manifest.String("version")
-		}
-		catalog := must("GET", "/api/v1/experts", nil, "a", "")
-		must("GET", "/api/admin/v1/experts", nil, "", "")
-		for _, action := range []struct{ method, suffix string }{{"PATCH", "/enabled"}, {"DELETE", ""}} {
-			must(action.method, "/api/admin/v1/models/"+model.String("id")+action.suffix, resource.Object{"enabled": false}, "", "")
-			for i, expert := range saved {
-				manifest := must("GET", "/api/v1/experts/"+expert.String("id")+"/manifest", nil, "a", "")
-				if !manifest.Bool("available") || manifest.String("version") != versions[i] {
-					t.Fatalf("模型变更影响专家: %v", manifest)
-				}
-				resolved := must("POST", "/api/v1/resources/resolve", resource.Object{"expert_id": expert.String("id")}, "a", "")
-				if !resolved.Bool("available") {
-					t.Fatalf("专家资源无法解析: %v", resolved)
-				}
-			}
-			if current := must("GET", "/api/v1/experts", nil, "a", ""); current.String("version") != catalog.String("version") {
-				t.Fatal("模型变更影响专家目录版本")
-			}
-		}
-		if _, err := pool.Exec(ctx, `DELETE FROM models WHERE id=$1`, model.String("id")); err != nil {
-			t.Fatalf("移除默认模型后仍有外键引用: %v", err)
-		}
-		copy := must("POST", paths[0]+"/copy", resource.Object{"name": "独立于模型的专家副本"}, "", "")
-		if copy.String("prompt") != saved[0].String("prompt") || len(copy["rule_ids"].([]any)) != 1 {
-			t.Fatalf("复制专家丢失提示词或规则: %v", copy)
 		}
 	})
 

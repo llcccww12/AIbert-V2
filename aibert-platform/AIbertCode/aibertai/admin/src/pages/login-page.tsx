@@ -6,6 +6,7 @@ import { useAppToast } from "@/components/animated-toast-provider"
 import { LanguageToggle } from "@/components/language-toggle"
 import { LoginForm, type LoginProvider } from "@/components/login-form"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/use-auth"
 import { useBranding } from "@/hooks/use-branding"
 import { api } from "@/lib/api"
@@ -95,6 +96,11 @@ export function LoginPage() {
           onOAuthLogin={startOAuthLogin}
           onAuthenticated={authenticated}
         />
+        <div className="mt-4 flex justify-center">
+          <Button variant="link" nativeButton={false} render={<a href="/#downloads" />}>
+            {t("landing.downloads.title")}
+          </Button>
+        </div>
       </div>
     </main>
   )

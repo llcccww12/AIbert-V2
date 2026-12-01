@@ -254,7 +254,7 @@ func TestMemberAnalysisGroupsAndResources(t *testing.T) {
 	out := request(t, s, memberAnalysisPath+user, 200)
 	resources := out["created_resources"].(map[string]any)
 	number(t, resources, "models", 4)
-	for _, key := range []string{"skills", "experts", "connectors", "rules"} {
+	for _, key := range []string{"skills", "connectors"} {
 		number(t, resources, key, 2)
 	}
 	if resources["knowledge_bases"] != nil {

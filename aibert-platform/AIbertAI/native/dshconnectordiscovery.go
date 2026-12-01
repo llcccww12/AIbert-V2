@@ -107,15 +107,6 @@ func (h *relaySessionHost) dshConnectorDiscovery(ctx context.Context, ws *websoc
 		}
 		enabled := prefs
 		enabled.Enabled = maps.Clone(prefs.Enabled)
-		expert, err := h.resolveDesktopExpert(ctx, session.ExpertID)
-		if err != nil {
-			return nil, err
-		}
-		for _, link := range expert.Connectors {
-			if validUUID(link.ID) && link.Required {
-				enabled.Enabled["mcp/server/"+link.ID] = true
-			}
-		}
 		if !enabled.hasEnabledConnector() {
 			return nil, nil
 		}
@@ -128,11 +119,6 @@ func (h *relaySessionHost) dshConnectorDiscovery(ctx context.Context, ws *websoc
 			return nil, err
 		}
 		for alias, tool := range tools {
-			for _, link := range expert.Connectors {
-				if tool.ConnectorID == link.ID && !link.allows(tool.Name) {
-					delete(tools, alias)
-				}
-			}
 			if imported != nil && !imported.Filters[tool.ConnectorID].allows(tool.Name) {
 				delete(tools, alias)
 			}

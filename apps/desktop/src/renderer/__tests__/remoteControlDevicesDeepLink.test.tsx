@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,7 +68,6 @@ vi.mock('../components/settings/RemoteSection', () => ({
 }));
 
 import { RemoteControlSection } from '@/components/settings/RemoteControlSection';
-import { BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
 import { _resetRemoteConnectionV2ForTests } from '@/features/remote-connection-v2/useRemoteConnectionV2';
 import { toast } from '@/lib/toast';
 
@@ -359,108 +358,5 @@ describe('RemoteControlSection cloud instance deep link', () => {
     expect(screen.getByTestId('my-devices-panel-others').getAttribute('data-focus-device')).toBe('');
     fireEvent.click(devicesHeader());
     await waitFor(() => expect(currentSearch()).not.toContain('devices=open'));
-  });
-});
-
-// 测试价值
-// - 生产入口与可观察结果:RemoteControlSection →「我的设备」里的「云主机」一行;用户看到哪些按钮,点了在浏览器里打开哪一页。
-// - 规则依据:用户裁决 2026-11-25(2026-11-27 纠正),云主机的添加和管理放在「远程连接 → 我的设备」,侧栏机器菜单不再放云主机入口。
-// - 现有覆盖缺口:入口解析在 maker-shared deviceList.test.ts,但没有测试经界面验证按钮与打开的地址。
-// - 最小失败输入:组织成员已有一台运行中的云主机、还能再开一台 → 两个按钮,「添加」带下单参数;个人账号没有这一行;
-//   浏览器没打开(主进程回 success: false,不拒绝)→ 提示打开失败(PR #12823 评审)。
-// - tier:unit(jsdom),与同页其它用例同一文件、同一套 mock。
-describe('RemoteControlSection cloud computer row', () => {
-  const consoleUrl = 'https://console.example.test/console/orgs/org-1/personal/cloud';
-  const entry = (computer: unknown, canAdd = false) => ({
-    enabled: true,
-    membershipId: 'member-1',
-    organizationId: 'org-1',
-    url: consoleUrl,
-    computer,
-    canAdd,
-  });
-  let openExternal: ReturnType<typeof vi.fn>;
-
-  function renderWithEntry(value: unknown, opened = true) {
-    openExternal = vi.fn(async () => ({ success: opened }));
-    Object.defineProperty(window, 'electronAPI', {
-      configurable: true,
-      value: {
-        remoteSsh: { list: vi.fn(async () => ({ hosts: [] })), onStatusChanged: vi.fn(() => vi.fn()) },
-        deviceLink: { cloudComputerEntry: vi.fn(async () => value) },
-        openExternal,
-      },
-    });
-    render(
-      <MemoryRouter initialEntries={['/settings?tab=remote-control']}>
-        <RemoteControlSection />
-      </MemoryRouter>,
-    );
-  }
-
-  beforeEach(() => {
-    authUser.current = { id: 'member-1', orgId: 'org-1', membershipKind: 'org' };
-  });
-  afterEach(() => {
-    authUser.current = null;
-  });
-
-  it.each([
-    ['no cloud computer yet', entry(null), ['addCloud']],
-    ['one being prepared', entry({ status: 'creating' }), ['preparingCloud']],
-    ['a running one, room for another', entry({ status: 'linked' }, true), ['manageCloud', 'addCloud']],
-  ])('offers the actions for %s, pinned outside the collapsed list', async (_case, value, actions) => {
-    renderWithEntry(value);
-
-    for (const action of actions) {
-      expect(
-        await screen.findByRole('button', { name: `settings.remoteControl.cloudComputer.actions.${action}` }),
-      ).toBeTruthy();
-    }
-    expect(screen.getAllByRole('button', { name: /^settings\.remoteControl\.cloudComputer\.actions\./ })).toHaveLength(
-      actions.length,
-    );
-    expect(devicesHeader().getAttribute('aria-expanded')).toBe('false');
-  });
-
-  it('opens the order form for 添加云主机 and the cloud page for 管理云主机', async () => {
-    renderWithEntry(entry({ status: 'linked' }, true));
-
-    fireEvent.click(await screen.findByRole('button', { name: 'settings.remoteControl.cloudComputer.actions.addCloud' }));
-    fireEvent.click(screen.getByRole('button', { name: 'settings.remoteControl.cloudComputer.actions.manageCloud' }));
-
-    const [add, manage] = openExternal.mock.calls.map(([href]) => new URL(href as string));
-    expect(add.origin + add.pathname).toBe(consoleUrl);
-    expect(add.searchParams.get('add')).toBe('1');
-    expect(add.searchParams.get('app')).toBe(BRAND_IDENTITY.primaryScheme);
-    expect(manage.origin + manage.pathname).toBe(consoleUrl);
-    expect(manage.searchParams.has('add')).toBe(false);
-    expect(manage.searchParams.get('app')).toBe(BRAND_IDENTITY.primaryScheme);
-  });
-
-  it('shows no cloud computer row for an account without the entry', async () => {
-    authUser.current = null;
-    renderWithEntry(entry({ status: 'linked' }, true));
-    // Let any entry read settle, so a row that would appear late still fails the check.
-    await act(async () => {
-      await Promise.resolve();
-    });
-
-    expect(screen.getByTestId('my-devices-panel-self')).toBeTruthy();
-    expect(screen.queryByText('settings.remoteControl.cloudComputer.title')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^settings\.remoteControl\.cloudComputer\.actions\./ })).toBeNull();
-  });
-
-  it('tells the user when the browser does not open the cloud computer page', async () => {
-    const error = vi.spyOn(toast, 'error');
-    try {
-      renderWithEntry(entry({ status: 'linked' }), false);
-
-      fireEvent.click(await screen.findByRole('button', { name: 'settings.remoteControl.cloudComputer.actions.manageCloud' }));
-
-      await waitFor(() => expect(error).toHaveBeenCalledWith('settings.remoteControl.cloudComputer.openFailed'));
-    } finally {
-      error.mockRestore();
-    }
   });
 });

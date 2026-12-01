@@ -109,15 +109,9 @@ func (e *Execution) Snapshot(ctx context.Context, userID string, executeOnly boo
 	if err != nil {
 		return nil, err
 	}
-	names, err := cloudNames(ctx, sqlc.New(e.pool), userID, rows)
-	if err != nil {
-		return nil, err
-	}
 	out := make([]ExecutionState, 0, len(rows))
 	for _, row := range rows {
-		state := executionState(row)
-		state.DisplayName = displayName(row, names)
-		out = append(out, state)
+		out = append(out, executionState(row))
 	}
 	return out, nil
 }
@@ -279,6 +273,14 @@ func (e *Execution) TouchPresence(ctx context.Context, user, machine string, pub
 }
 
 func (e *Execution) AuthenticateHost(ctx context.Context, tx pgx.Tx, p identity.Principal, machineID string) (bool, error) {
+	return e.authenticateHost(ctx, tx, p, machineID, false)
+}
+
+func (e *Execution) AuthenticateSharedTaskHost(ctx context.Context, tx pgx.Tx, p identity.Principal, machineID string) (bool, error) {
+	return e.authenticateHost(ctx, tx, p, machineID, true)
+}
+
+func (e *Execution) authenticateHost(ctx context.Context, tx pgx.Tx, p identity.Principal, machineID string, sharing bool) (bool, error) {
 	q := sqlc.New(tx)
 	if _, err := q.LockUser(ctx, p.UserID); err != nil {
 		return false, err
@@ -306,6 +308,9 @@ func (e *Execution) AuthenticateHost(ctx context.Context, tx pgx.Tx, p identity.
 	}
 	if err != nil {
 		return false, err
+	}
+	if sharing && (row.RemoteAccessState == "revoked" || row.Status == "revoked") {
+		return false, nil
 	}
 	if len(p.Scopes) == 0 && row.KeyID == nil {
 		return false, nil

@@ -33,9 +33,10 @@ import {
   parsePluginMarketSortFields, parsePluginMarketSortValue, type PluginMarketItem, type PluginMarketSortFields,
   type PluginMarketUpdate,
 } from '../../shared/pluginMarket.js';
-import { getClientEndpoint } from '../clientEndpointsService.js';
+import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { createLogger } from '../logger.js';
-import { serverApiFetch, type ApiFetchOptions } from '../serverApiClient.desktop.js';
+import { ServerApiError, serverApiFetch, type ApiFetchOptions } from '../serverApiClient.desktop.js';
+import { getPluginMarketBaseUrl, privatePluginMarket } from './endpoint.js';
 import { pluginObjectUrlOptions } from './objectUrlPolicy.js';
 
 const log = createLogger('plugin-market-api');
@@ -100,10 +101,22 @@ type PluginCatalogRead = Omit<PluginCatalogPage, 'plugins'> & PluginMarketSortFi
   legacyQueryPlugins?: VisiblePluginSummary[];
 };
 
-const defaultFetcher: Fetcher = (apiPath, options) =>
-  serverApiFetch(apiPath, {
+const defaultFetcher: Fetcher = async (apiPath, options) => {
+  const baseUrl = privatePluginMarket ? getPluginMarketBaseUrl() : '';
+  const owner = privatePluginMarket ? activeOwnerScopeKey() : undefined;
+  const grant = privatePluginMarket ? await (await import('../albertLogin.js')).getAlbertAuthorization() : null;
+  const assertCurrent = () => {
+    if (!grant || grant.origin !== baseUrl || baseUrl !== getPluginMarketBaseUrl() ||
+        isAppSessionBoundaryPending() || owner !== activeOwnerScopeKey()) {
+      throw new ServerApiError('UNAUTHORIZED', 401, 'AIbert account is unavailable');
+    }
+  };
+  if (privatePluginMarket) assertCurrent();
+  return serverApiFetch(apiPath, {
     ...options,
-    baseUrl: () => getClientEndpoint('pluginApiBaseUrl'),
+    baseUrl: privatePluginMarket ? baseUrl : getPluginMarketBaseUrl,
+    ...(grant ? { token: grant.accessToken, redirect: 'error' as const, skipAutoRefresh: true,
+      skipSessionInvalidation: true, beforeHop: assertCurrent } : {}),
     // 插件市场的 path 都带用户装的插件 ID(`/api/plugins/<pluginId>[/releases/<id>/download]`),
     // 4xx/5xx 落进 serverApiClient 的日志会外泄第三方插件身份。redactErrorDetails 压掉响应
     // 详情,logLabel 用不含 ID 的路由模板代替真实 path(2026-08-06 review)。
@@ -111,6 +124,7 @@ const defaultFetcher: Fetcher = (apiPath, options) =>
     logLabel: '/api/plugins',
     allowedRedactedErrorCodes: options.allowedRedactedErrorCodes ?? PLUGIN_MARKET_PASSTHROUGH_ERROR_CODES,
   });
+};
 
 /** plugin-server 普通客户端 API；每个响应都经过共享 v2 parser fail-closed。 */
 export class PluginMarketApi {
@@ -120,7 +134,7 @@ export class PluginMarketApi {
   constructor(
     private readonly fetcher: Fetcher = defaultFetcher,
     private readonly getClientVersion: () => string = () => '0.0.0',
-    private readonly getBaseUrl: () => string = () => getClientEndpoint('pluginApiBaseUrl'),
+    private readonly getBaseUrl: () => string = getPluginMarketBaseUrl,
     private readonly now: () => number = Date.now,
   ) {}
 
@@ -435,13 +449,18 @@ export class PluginMarketApi {
     pluginId: string,
     releaseId: string,
   ): Promise<PluginDownloadResponse> {
-    return parsePluginDownloadResponse(
+    const baseUrl = privatePluginMarket ? this.getBaseUrl() : '';
+    const download = parsePluginDownloadResponse(
       await this.fetcher<unknown>(
         `/api/plugins/${encodeURIComponent(pluginId)}/releases/${encodeURIComponent(releaseId)}/download`,
         this.requestOptions(),
       ),
       pluginObjectUrlOptions(),
     );
+    if (privatePluginMarket && (baseUrl !== this.getBaseUrl() || new URL(download.url).origin !== baseUrl)) {
+      throw new ServerApiError('PRECONDITION_FAILED', 412, 'Plugin download is outside the AIbert server');
+    }
+    return download;
   }
 
   async reportUsageBuckets(

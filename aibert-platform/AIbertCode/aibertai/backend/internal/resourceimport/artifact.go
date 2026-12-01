@@ -24,15 +24,9 @@ type Skill struct {
 	StoredSize     int
 	FileCount      int
 	SourcePath     string
-	ExpertPath     string
 	Normalized     bool
 	Normalizations []string
 	Files          map[string][]byte
-}
-
-type Rule struct {
-	Entry   Entry
-	Content string
 }
 
 type ConnectorConfig struct {
@@ -70,31 +64,10 @@ type Connector struct {
 	HasAvatar bool
 }
 
-type Expert struct {
-	Entry      Entry
-	Prompt     string
-	Avatar     []byte
-	AvatarPath string
-	AvatarSHA  string
-	HasAvatar  bool
-	Skills     []string
-	Rules      []string
-	Connectors []string
-	Warnings   []string
-}
-
 type Resources struct {
 	Skills     map[string]Skill
-	Rules      map[string]Rule
 	Connectors map[string]Connector
-	Experts    map[string]Expert
-	types      map[string]string
-	aliases    map[string]string
 	streamed   bool
-}
-
-func (r Resources) resolve(kind, slug string) string {
-	return first(r.aliases[kind+":"+slug], slug)
 }
 
 func mergeTranslations(manifest, artifact map[string]string) map[string]string {
@@ -290,114 +263,6 @@ func parseSkill(entry Entry, data []byte, sourceSHA string, files map[string][]b
 	return result, nil
 }
 
-func embeddedSkill(entry Entry, files map[string][]byte) (Skill, error) {
-	metadata := map[string]any{"slug": entry.Slug, "name": entry.Name}
-	b, err := json.Marshal(metadata)
-	if err != nil {
-		return Skill{}, err
-	}
-	copyFiles := make(map[string][]byte, len(files)+1)
-	for name, content := range files {
-		copyFiles[name] = content
-	}
-	copyFiles["skill.json"] = b
-	archive, err := makeZIP(copyFiles)
-	if err != nil {
-		return Skill{}, err
-	}
-	return parseSkill(entry, archive, fileHash(files), copyFiles)
-}
-
-func parseExpert(entry Entry, data []byte, resources *Resources) (Expert, error) {
-	out := Expert{Entry: entry}
-	files, err := readZIP(data, MaxPackage, MaxExpanded, MaxFile)
-	if err != nil {
-		return out, fmt.Errorf("专家 ZIP 无效: %w", err)
-	}
-	var info struct {
-		Slug      string              `json:"slug"`
-		Name      string              `json:"name"`
-		Prompt    string              `json:"prompt_path"`
-		Avatar    string              `json:"avatar"`
-		DependsOn map[string][]string `json:"depends_on"`
-	}
-	if raw := files["expert.json"]; raw != nil {
-		if err := decodeJSON(raw, &info); err != nil {
-			return out, fmt.Errorf("expert.json: %w", err)
-		}
-	}
-	out.Prompt = string(files[first(info.Prompt, "agents/expert.md")])
-	out.AvatarPath = first(info.Avatar, "avatar.webp")
-	out.Avatar = files[out.AvatarPath]
-	for _, source := range info.DependsOn["connectors"] {
-		slug := resources.resolve("connector", source)
-		if _, ok := resources.Connectors[slug]; ok {
-			out.Connectors = append(out.Connectors, slug)
-		} else {
-			out.Warnings = append(out.Warnings, "已忽略缺失的连接器依赖："+slug)
-		}
-	}
-	for _, source := range info.DependsOn["skills"] {
-		slug := resources.resolve("skill", source)
-		if _, ok := resources.Skills[slug]; ok {
-			out.Skills = append(out.Skills, slug)
-			continue
-		}
-		prefix := "skills/" + source + "/"
-		flat := map[string][]byte{}
-		for name, data := range files {
-			if strings.HasPrefix(name, prefix) {
-				flat[strings.TrimPrefix(name, prefix)] = data
-			}
-		}
-		if len(flat) == 0 {
-			out.Warnings = append(out.Warnings, "已忽略缺失的技能依赖："+slug)
-			continue
-		}
-		slug = uniqueSlug(source, "skill", resources.types)
-		private := Entry{Type: "skill", Slug: slug, SourceSlug: source, Name: source}
-		item, err := embeddedSkill(private, flat)
-		if err != nil {
-			return out, fmt.Errorf("专家技能 %s: %w", slug, err)
-		}
-		item.ExpertPath = entry.Path
-		if resources.streamed {
-			item.Files, item.Package.Files, item.Package.Bytes = nil, nil, nil
-		}
-		resources.Skills[slug] = item
-		resources.aliases["skill:"+source] = slug
-		out.Skills = append(out.Skills, slug)
-	}
-	for _, source := range info.DependsOn["rules"] {
-		slug := resources.resolve("rule", source)
-		if _, found := resources.Rules[slug]; found {
-			out.Rules = append(out.Rules, slug)
-			continue
-		}
-		content, ok := files["rules/"+source+".md"]
-		if !ok {
-			out.Warnings = append(out.Warnings, "已忽略缺失的规则依赖："+slug)
-			continue
-		}
-		slug = uniqueSlug(source, "rule", resources.types)
-		resources.Rules[slug] = Rule{Entry: Entry{Type: "rule", Slug: slug, Name: source}, Content: string(content)}
-		resources.aliases["rule:"+source] = slug
-		out.Rules = append(out.Rules, slug)
-	}
-	slices.Sort(out.Skills)
-	out.Skills = slices.Compact(out.Skills)
-	slices.Sort(out.Rules)
-	out.Rules = slices.Compact(out.Rules)
-	slices.Sort(out.Connectors)
-	out.Connectors = slices.Compact(out.Connectors)
-	out.HasAvatar = len(out.Avatar) != 0
-	out.AvatarSHA = digest(out.Avatar)
-	if resources.streamed {
-		out.Avatar = nil
-	}
-	return out, nil
-}
-
 func parseEntrySkill(entry Entry, archive []byte) (Skill, error) {
 	sourceSHA := digest(archive)
 	files, err := zipSkillFiles(archive)
@@ -421,36 +286,13 @@ func (p Package) SkillBytes(item Skill) ([]byte, error) {
 	if !p.streamed {
 		return item.Package.Bytes, nil
 	}
-	var parsed Skill
-	if item.SourcePath != "" {
-		archive, err := p.ReadFile(item.SourcePath)
-		if err != nil {
-			return nil, err
-		}
-		parsed, err = parseEntrySkill(item.Entry, archive)
-		if err != nil {
-			return nil, err
-		}
-	} else {
-		archive, err := p.ReadFile(item.ExpertPath)
-		if err != nil {
-			return nil, err
-		}
-		files, err := readZIP(archive, MaxPackage, MaxExpanded, MaxFile)
-		if err != nil {
-			return nil, err
-		}
-		flat := map[string][]byte{}
-		prefix := "skills/" + first(item.Entry.SourceSlug, item.Entry.Slug) + "/"
-		for name, content := range files {
-			if strings.HasPrefix(name, prefix) {
-				flat[strings.TrimPrefix(name, prefix)] = content
-			}
-		}
-		parsed, err = embeddedSkill(item.Entry, flat)
-		if err != nil {
-			return nil, err
-		}
+	archive, err := p.ReadFile(item.SourcePath)
+	if err != nil {
+		return nil, err
+	}
+	parsed, err := parseEntrySkill(item.Entry, archive)
+	if err != nil {
+		return nil, err
 	}
 	return parsed.Package.Bytes, nil
 }
@@ -465,30 +307,8 @@ func (p Package) ConnectorAvatarBytes(item Connector) ([]byte, error) {
 	return p.ReadFile(item.Entry.AvatarPath)
 }
 
-func (p Package) AvatarBytes(item Expert) ([]byte, error) {
-	if !p.streamed {
-		return item.Avatar, nil
-	}
-	archive, err := p.ReadFile(item.Entry.Path)
-	if err != nil {
-		return nil, err
-	}
-	files, err := readZIP(archive, MaxPackage, MaxExpanded, MaxFile)
-	if err != nil {
-		return nil, err
-	}
-	return files[item.AvatarPath], nil
-}
-
 func ParseResources(p Package) (Resources, error) {
-	out := Resources{Skills: map[string]Skill{}, Rules: map[string]Rule{}, Connectors: map[string]Connector{}, Experts: map[string]Expert{}, types: map[string]string{}, aliases: map[string]string{}, streamed: p.streamed}
-	for _, entry := range append(append(append(append([]Entry{}, p.Manifest.AgentResources.Skills...), p.Manifest.AgentResources.Rules...), p.Manifest.AgentResources.Connectors...), p.Manifest.AgentResources.Experts...) {
-		out.types[entry.Slug] = entry.Type
-		key := entry.Type + ":" + first(entry.SourceSlug, entry.Slug)
-		if out.aliases[key] == "" {
-			out.aliases[key] = entry.Slug
-		}
-	}
+	out := Resources{Skills: map[string]Skill{}, Connectors: map[string]Connector{}, streamed: p.streamed}
 	for _, entry := range p.Manifest.AgentResources.Skills {
 		archive, err := p.ReadFile(entry.Path)
 		if err != nil {
@@ -503,20 +323,6 @@ func ParseResources(p Package) (Resources, error) {
 			item.Files, item.Package.Files, item.Package.Bytes = nil, nil, nil
 		}
 		out.Skills[entry.Slug] = item
-	}
-	for _, entry := range p.Manifest.AgentResources.Rules {
-		var info struct {
-			Content string
-		}
-		data, err := p.ReadFile(entry.Path)
-		if err != nil {
-			return out, err
-		}
-		if err := decodeJSON(data, &info); err != nil {
-			return out, fmt.Errorf("规则 %s: %w", entry.Slug, err)
-		}
-		entry.SHA256 = digest(data)
-		out.Rules[entry.Slug] = Rule{Entry: entry, Content: info.Content}
 	}
 	for _, entry := range p.Manifest.AgentResources.Connectors {
 		var info struct {
@@ -564,17 +370,5 @@ func ParseResources(p Package) (Resources, error) {
 		}
 	}
 
-	for _, entry := range p.Manifest.AgentResources.Experts {
-		data, err := p.ReadFile(entry.Path)
-		if err != nil {
-			return out, fmt.Errorf("专家 %s: %w", entry.Slug, err)
-		}
-		entry.SHA256 = digest(data)
-		item, err := parseExpert(entry, data, &out)
-		if err != nil {
-			return out, err
-		}
-		out.Experts[entry.Slug] = item
-	}
 	return out, nil
 }

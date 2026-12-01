@@ -24,9 +24,6 @@ func (h *relaySessionHost) dshSelectedKnowledge(session acpSession) []string {
 }
 
 func (h *relaySessionHost) dshExpertCanvasTools(ctx context.Context, expertID string) []string {
-	if expert, ok := ctx.Value(dshExpertManifestKey{}).(desktopExpert); ok && expert.ID == expertID && expert.CanvasTools != nil {
-		return expert.CanvasTools
-	}
 	h.importedResourcesMu.RLock()
 	defer h.importedResourcesMu.RUnlock()
 	if h.importedResources == nil {
@@ -179,14 +176,6 @@ func (h *relaySessionHost) dshTurnHostTools(ctx context.Context, ws *websocket.C
 		}
 		instructions += hint
 	}
-	if session.ExpertID == "" && h.live.dsh != nil && h.live.dsh.TeamExperts != nil {
-		if hint := dshTeamExpertInstructions(h.live.dsh.TeamExperts(ctx)); hint != "" {
-			if instructions != "" {
-				instructions += "\n\n"
-			}
-			instructions += hint
-		}
-	}
 	return bridges, instructions, nil
 }
 
@@ -220,22 +209,6 @@ func (h *relaySessionHost) dshLocalMCPSelected(session acpSession) bool {
 func (h *relaySessionHost) dshRemoteTurnConnectorTools(ctx context.Context, ws *websocket.Conn, request *http.Request, session acpSession, turn *acpTurn) ([]dshHostToolBridge, error) {
 	var bridges []dshHostToolBridge
 	selected := session.ConnectorPreferences != nil && session.ConnectorPreferences.hasEnabledConnector() || h.dshLocalMCPSelected(session)
-	if !selected && session.ExpertID != "" && session.ExpertID != designExpertID {
-		expert, ok := ctx.Value(dshExpertManifestKey{}).(desktopExpert)
-		if !ok || expert.ID != session.ExpertID {
-			var err error
-			expert, err = h.resolveDesktopExpert(ctx, session.ExpertID)
-			if err != nil {
-				return nil, err
-			}
-		}
-		for _, link := range expert.Connectors {
-			if link.Required && validUUID(link.ID) {
-				selected = true
-				break
-			}
-		}
-	}
 	if selected {
 		catalog, err := h.dshConnectorDiscovery(ctx, ws, request, session, turn, h.local != nil)
 		if err != nil {

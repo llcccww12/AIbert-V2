@@ -27,7 +27,6 @@ test("specialized admin forms use the matching shadcn control", async () => {
     billing,
     models,
     imageCapabilities,
-    experts,
     credentials,
   ] = await Promise.all(
     [
@@ -36,7 +35,6 @@ test("specialized admin forms use the matching shadcn control", async () => {
       "pages/billing-details-page.tsx",
       "pages/models-page.tsx",
       "components/image-capability-selector.tsx",
-      "pages/experts-page.tsx",
       "components/connector-credentials.tsx",
     ].map(async (path) => [
       path,
@@ -49,7 +47,6 @@ test("specialized admin forms use the matching shadcn control", async () => {
     billing,
     models,
     imageCapabilities,
-    experts,
     credentials,
   ])
 
@@ -65,6 +62,5 @@ test("specialized admin forms use the matching shadcn control", async () => {
     sources["components/image-capability-selector.tsx"],
     /<ToggleGroup/
   )
-  assert.match(sources["pages/experts-page.tsx"], /<Checkbox/)
   assert.match(sources["components/connector-credentials.tsx"], /<Input/)
 })

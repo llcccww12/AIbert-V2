@@ -1,3 +1,5 @@
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { getAuthState as getSharingAuthState, getDeviceId as getSharingDeviceId, privateSharingIdentity } from './sharingIdentity.js';
 import { trackMobileNotification, mobileNotificationDismissalBatch, acknowledgeMobileNotificationDismissals, onMobileNotificationDismissalsChanged } from './notificationDismissalHost.js';
 import { RemoteControlConsent, REMOTE_CONTROL_CONSENT_CHANNEL, consentDeviceName } from './remoteControlConsent.js';
 import { promptRemoteControlConsent } from './remoteControlConsentPrompt.js';
@@ -993,7 +995,7 @@ function systemVersion(): string {
 
 function wsUrl(): string {
   // WS URL 由 relay HTTP base 推(http→ws / https→wss)
-  return deviceLinkApiBase().replace(/^http/, 'ws') + WS_PATH;
+  return (privateSharingIdentity()?.origin ?? deviceLinkApiBase()).replace(/^http/, 'ws') + WS_PATH;
 }
 
 /** Host integrations that consume device-link lifecycle state. */
@@ -1272,7 +1274,7 @@ export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): v
   // 另一台电脑在用本机设备身份(同一系统镜像装机、MachineGuid 相同)：确认后提示用户给这台电脑
   // 换身份，并放慢被顶替后的重连。没被反复顶替时什么都不做。
   identityConflictMonitor = createDeviceIdentityConflictMonitor({
-    selfDeviceId: () => authManager.getDeviceId(),
+    selfDeviceId: getSharingDeviceId,
     localDeviceNames: localDeviceNameCandidates,
     readDirectory: async () => {
       const scope = activeOwnerScopeKey();
@@ -1904,7 +1906,7 @@ export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): v
     getLock: getOwnershipLock,
     onAcquire: () => {
       // 认领成功但期间已登出:不连(登出路径已 stop 仲裁,这里是 tick 竞态兜底)
-      if (!authManager.getAuthState().isAuthenticated) return;
+      if (!getSharingAuthState().isAuthenticated) return;
       linkTornDown = false;
       stopSharingPolicy?.();
       stopSharingPolicy = installAgentNetSharingPolicy(async request => {
@@ -1939,8 +1941,9 @@ export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): v
         },
         changed(sharedTaskId) { broadcast('shared-task:changed', { sharedTaskId }); },
       });
-      startProviderShareRuntime(broadcast, { invoke: remoteBackgroundInvoke });
+      if (!ALBERT_DESKTOP_BRAND) startProviderShareRuntime(broadcast, { invoke: remoteBackgroundInvoke });
       client?.start();
+      if (ALBERT_DESKTOP_BRAND) return;
       // Rewrites the derived authorized-keys file for the signed-in owner and clears the cloud boot gate.
       void sshAccessTarget?.activate();
       // Loads the owner's device hosts so the SSH list can label them; announces drive the rest.
@@ -1992,12 +1995,12 @@ export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): v
 
   // 登录态驱动仲裁:已登录即参与认领(控制端列表/被控端可达都依赖这条 WS)
   observedAuthRealm = authManager.getActiveAuthRealm();
-  syncWithAuthState(authManager.getAuthState().isAuthenticated);
+  syncWithAuthState(getSharingAuthState().isAuthenticated);
   unsubscribeAuthState = authManager.onAuthStateChange((state) => {
     const nextRealm = authManager.getActiveAuthRealm();
     const realmChanged = observedAuthRealm !== null && observedAuthRealm !== nextRealm;
     observedAuthRealm = nextRealm;
-    syncWithAuthState(state.isAuthenticated, realmChanged);
+    syncWithAuthState(ALBERT_DESKTOP_BRAND ? getSharingAuthState().isAuthenticated : state.isAuthenticated, realmChanged);
   });
   unsubscribeAccessTokenRefresh = authManager.onAccessTokenRefreshed(reconnectAfterAccessTokenRefresh);
   onQuit('device-link', () => {
@@ -2043,6 +2046,10 @@ export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): v
   );
 
   log.info(`device-link service initialized → ${wsUrl()}`);
+}
+
+export function syncAlbertSharingConnection(): void {
+  if (ALBERT_DESKTOP_BRAND) syncWithAuthState(getSharingAuthState().isAuthenticated);
 }
 
 function syncWithAuthState(isAuthenticated: boolean, realmChanged = false): void {
@@ -2307,7 +2314,7 @@ onLocalNetworkGranted(() => {
 export function isSharedTaskAvailable(): boolean {
   const connection = client?.crossAccountConnection();
   return !linkTornDown && connection?.getStatus() === 'online' && connection.hasServerCapability(SHARED_TASK_CAPABILITY) &&
-    authManager.getAuthState().isAuthenticated;
+    getSharingAuthState().isAuthenticated;
 }
 
 /** 承载共享任务的连接是否在线:走自建中转时看专用的官方连接,不看主连接。 */

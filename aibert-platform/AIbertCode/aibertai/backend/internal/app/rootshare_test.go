@@ -127,13 +127,10 @@ func TestRootGroupSharing(t *testing.T) {
 		t.Fatal(err)
 	}
 	skillID := request("skills", mw.FormDataContentType(), body.Bytes()).String("id")
-	ruleID := create("rule", resource.Object{"name": "根分组分享规则", "content": "测试规则"})
 	resources := []resource.ShareResource{
 		{Type: "model", ID: create("model", resource.Object{"model_id": "root-share", "display_name": "根分组分享模型", "protocol": "openai_chat_completions", "base_url": "https://example.com/v1", "api_key": "root-share-test-secret", "advanced_config": resource.Object{"context_window_tokens": 32000, "max_output_tokens": 4096}})},
-		{Type: "rule", ID: ruleID},
 		{Type: "skill", ID: skillID},
 		{Type: "connector", ID: create("connector", resource.Object{"name": "根分组分享连接", "url": "https://example.com/mcp", "authorization_mode": "independent", "authorization_method": "http_header"})},
-		{Type: "expert", ID: create("expert", resource.Object{"name": "根分组分享专家", "prompt": "测试专家", "rule_ids": []string{ruleID}, "skill_ids": []string{skillID}})},
 	}
 	testRootShares(t, pool, handler, owner, resources)
 }
@@ -190,9 +187,6 @@ func testRootShares(t *testing.T, pool *pgxpool.Pool, handler http.Handler, owne
 					found = true
 					if entry["shared_groups"] != nil || entry["shared_users"] != nil || entry["ownership_type"] != "user" {
 						t.Fatalf("接收者目录泄露授权信息或改变归属: %v", entry)
-					}
-					if item.Type == "rule" && entry["required"] != false {
-						t.Fatalf("根分组分享的个人规则不能强制应用: %v", entry)
 					}
 				}
 			}
@@ -256,19 +250,6 @@ func testRootShares(t *testing.T, pool *pgxpool.Pool, handler http.Handler, owne
 			t.Fatalf("%s 根分组分享未更新接收者目录缓存", kind)
 		}
 		call("GET", "/"+kind+"/"+item.ID, token, nil, 404)
-		if item.Type == "rule" {
-			resolved, _ := call("POST", "/resources/resolve", token, resource.Object{"rule_ids": []string{item.ID}}, 200)
-			rules := resolved["rules"].([]any)
-			if len(rules) != 1 || rules[0].(map[string]any)["required"] != false {
-				t.Fatalf("根分组分享规则不可选用或被强制应用: %v", resolved)
-			}
-		}
-		if item.Type == "expert" {
-			manifest, _ := call("GET", "/experts/"+item.ID+"/manifest", token, nil, 200)
-			if !manifest.Bool("available") {
-				t.Fatalf("根分组分享未授权专家依赖: %v", manifest)
-			}
-		}
 	}
 	call("POST", "/resources/shares", token, share, 404)
 	call("DELETE", "/resources/shares", token, share, 404)
@@ -304,12 +285,4 @@ func testRootShares(t *testing.T, pool *pgxpool.Pool, handler http.Handler, owne
 	}
 	call("DELETE", "/resources/shares", "a", direct, 204)
 	assertVisible(token, false)
-	for _, item := range resources {
-		if item.Type == "rule" {
-			call("POST", "/resources/resolve", token, resource.Object{"rule_ids": []string{item.ID}}, 404)
-		}
-		if item.Type == "expert" {
-			call("GET", "/experts/"+item.ID+"/manifest", token, nil, 404)
-		}
-	}
 }

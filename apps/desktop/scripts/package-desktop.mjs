@@ -198,11 +198,12 @@ function runForgeMake({
   execSync('node scripts/build-remote-bundles.mjs', { cwd: DESKTOP_ROOT, stdio: 'inherit' });
 
   console.log(`==> Running electron-forge make (${platform}-${arch}, region=${region})...`);
+  const privateDeployment = process.env.VITE_ALBERT_BRAND === '1';
   const forgeEnv = {
     ...process.env,
     NODE_ENV: 'production',
     // 烘焙面只含 region + 端点清单自举基址,按 region 二选一。
-    ...desktopClientBuildEnv({ allowEnvOverride: false, authRegion: region }),
+    ...desktopClientBuildEnv({ allowEnvOverride: false, authRegion: region, privateDeployment }),
     // 日志上报目标(SLS project/logstore/区域)。真值不进仓,读 config/log-upload.json
     // (打包机由 cindy-build-scripts 的 sync-desktop-release-kit.sh 拷回)。
     // 只烘焙**本区域那一个**目标 —— cn 包里物理上不含 global 的 logstore 地址。
@@ -211,7 +212,9 @@ function runForgeMake({
     // 版本无关 / 开源打包(versionless):配置文件是 gitignore 的、默认 checkout 里不存在,
     // 允许缺失 ⇒ 注入空目标、功能整体关闭,拉仓即可打包(2026-08-04 review P1)。
     // 注意 allowMissing 只放宽「文件缺失」;文件在但内容损坏两种模式都仍然硬失败。
-    ...desktopLogUploadBuildEnv({ authRegion: region, allowMissing: versionless }),
+    ...(privateDeployment
+      ? { XDT_LOG_UPLOAD_TARGET: '' }
+      : desktopLogUploadBuildEnv({ authRegion: region, allowMissing: versionless })),
     // forge.config.ts 的 NSIS appId / AUMID 优先读这个(与 VITE_ 同源,双保险)。
     CINDY_AUTH_REGION: region,
     // forge.config.ts 注入 packagerConfig.appVersion;版本无关时为占位 0.0.0。
@@ -386,6 +389,7 @@ async function finishDarwin({
   noSign,
   macSigningIdentity,
   webAuthnProvisioningProfile,
+  isolatedMacHotfix,
 }) {
   const packagedDir = path.join(DESKTOP_ROOT, 'out', `${appName}-darwin-${arch}`);
   const appPath = path.join(packagedDir, `${appName}.app`);
@@ -442,11 +446,6 @@ async function finishDarwin({
     createMacDMG(appPath, dmgPath, `${appName} Installer`, identity);
     files.push(fileEntry('installer', dmgPath));
 
-    const hotfixZipPath = path.join(artifactDir, `${baseName}-${arch}-hotfix.zip`);
-    console.log('==> Creating hotfix ZIP...');
-    if (fs.existsSync(hotfixZipPath)) fs.unlinkSync(hotfixZipPath);
-    exec(`/usr/bin/ditto -c -k "${packagedDir}" "${hotfixZipPath}"`);
-    files.push(fileEntry('hotfix', hotfixZipPath));
   } else {
     // 版本无关(或显式放行)→ ad-hoc 签名,产出 .app 的 zip 供本机/内部试用。
     writeMacEntitlements(helperEntitlementsPath);
@@ -458,6 +457,14 @@ async function finishDarwin({
     if (fs.existsSync(appZipPath)) fs.unlinkSync(appZipPath);
     exec(`/usr/bin/ditto -c -k --keepParent "${appPath}" "${appZipPath}"`);
     files.push(fileEntry('installer', appZipPath));
+  }
+
+  if (signingMode === 'developer-id+notarized' || isolatedMacHotfix) {
+    const hotfixZipPath = path.join(artifactDir, `${baseName}-${arch}-hotfix.zip`);
+    console.log('==> Creating hotfix ZIP...');
+    if (fs.existsSync(hotfixZipPath)) fs.unlinkSync(hotfixZipPath);
+    exec(`/usr/bin/ditto -c -k "${packagedDir}" "${hotfixZipPath}"`);
+    files.push(fileEntry('hotfix', hotfixZipPath));
   }
 
   return { files, signing: { mode: signingMode } };
@@ -660,6 +667,8 @@ async function main() {
         noSign,
         macSigningIdentity,
         webAuthnProvisioningProfile,
+        isolatedMacHotfix: aibert && region === 'dev' && !versionless &&
+          process.env.AIBERT_DESKTOP_ISOLATED_RELEASE === '1',
       }));
 
       const buildInfo = buildBuildInfo({

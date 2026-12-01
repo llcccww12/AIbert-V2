@@ -85,7 +85,6 @@ func TestDSHPlatformSkillsPatchedSDK(t *testing.T) {
 	}
 	cfg.LeasePool = &dshLeasePool{}
 	defer cfg.LeasePool.close(context.Background())
-	host := &relaySessionHost{live: &acpLive{client: client, auth: authorization{Access: "test"}}}
 
 	// Standard session: only the enabled skill is listed, then loaded by the skill tool.
 	session := acpSession{ID: id, DSHSessionID: id, Engine: "dsh", CWD: root, Model: model}
@@ -113,21 +112,4 @@ func TestDSHPlatformSkillsPatchedSDK(t *testing.T) {
 		t.Fatal("model did not receive the skill tool result")
 	}
 
-	// Named expert session: platform skills stay out.
-	expertSessionID := "55555555-5555-4555-8555-555555555555"
-	expertSession := acpSession{ID: expertSessionID, DSHSessionID: expertSessionID, Engine: "dsh", CWD: root, Model: model, ExpertID: expertID}
-	ctx, cancel = context.WithTimeout(t.Context(), 90*time.Second)
-	defer cancel()
-	ctx, release, err := host.bindDSHExpert(ctx, expertSession)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer release()
-	turn = acpTurn{Operation: "22222222-2222-4222-8222-000000000002", Prompt: "Write my weekly report"}
-	if err = runDSHTurn(ctx, cfg, expertSession, &turn, false, func(map[string]any) error { return nil }); err != nil {
-		t.Fatal(err)
-	}
-	if request := <-requests; strings.Contains(request, "weekly-report") || !strings.Contains(request, "Expert role") {
-		t.Fatal("platform skills leaked into a named expert session")
-	}
 }

@@ -8,485 +8,47 @@ servers:
 security:
   - OAuthAccessToken: []
 paths:
-  /api/v1/environment-hosts:
+  /api/plugins:
     get:
-      summary: 查询本人可使用的宿主
-      description: 需要environment:read；按用户、分组及全员授权过滤后分页。仅返回已配置宿主的名称、架构、规格、本人配额及费率，不暴露宿主私有报告。available是当前在线／镜像状态，最终创建仍在事务内校验容量、额度和余额。
+      summary: 读取部署的桌面插件目录
+      description: 启用插件市场后提供插件协议 v2 目录。登录的客户端可读取管理员发布的全员插件。
       parameters:
-      - {name: page, in: query, schema: {type: integer, minimum: 1}}
-      - {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+        - {name: query, in: query, schema: {type: string}}
+        - {name: scope, in: query, schema: {type: string, enum: [all, public, organization, personal]}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+        - {name: cursor, in: query, schema: {type: string}}
       responses:
-        '200':
-          description: 当前用户已授权宿主列表，Cache-Control为no-store。
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [items, page, page_size]
-                properties:
-                  items: {type: array, items: {$ref: '#/components/schemas/EnvironmentHostOption'}}
-                  page: {type: integer}
-                  page_size: {type: integer}
-        '403':
-          description: 缺少environment:read。
-  /api/v1/environments:
+        '200': {description: 插件协议 v2 目录和下一页游标。}
+        '401': {description: 缺少有效的 AIbert 访问令牌。}
+        '409': {description: 目录已更新，请从第一页重试。}
+  /api/plugins/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
     get:
-      summary: 查询环境列表
-      description: '默认不返回 deleted_at 非空的已确认删除环境；删除中和删除失败仍显示，过滤先于分页。所有响应使用 Cache-Control: no-store。需要 environment:read，只访问当前用户环境；旧 token 不会自动获得该权限。'
+      summary: 读取桌面插件详情
       responses:
-        '200':
-          description: 成功。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentList'
-        '400':
-          description: 请求参数、字段或大小无效。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '401':
-          description: 登录凭据无效或过期。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '403':
-          description: 缺少管理员角色或对应 environment scope。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '404':
-          description: 资源不存在或不属于当前用户。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '409':
-          description: 版本、幂等键、状态、配额、容量或宿主准入冲突；响应 error.code 区分原因。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '500':
-          description: 内部存储或服务错误。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-      parameters:
-      - name: page
-        in: query
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-      - name: page_size
-        in: query
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-          maximum: 100
-    post:
-      summary: 使用后台默认规格创建环境
-      description: >-
-        客户端只提交 name 和 request_key，镜像和资源使用后台配置的默认环境规格。
-        服务端按宿主配置的 CPU 调度容量进行平滑加权轮询，跳过离线、未通过预检、能力不匹配或剩余容量不足的宿主。
-        request_key 按用户幂等，同键不同参数返回 409，重试不重新调度。
-        未配置默认规格返回 409 configuration_unavailable，容量不足返回 409 capacity_unavailable。
-        所有响应使用 Cache-Control: no-store。需要 environment:manage，只访问当前用户环境；旧 token 不会自动获得该权限。
-      responses:
-        '202':
-          description: 请求已接受；操作结果通过查询环境或操作列表获得。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentResult'
-        '400':
-          description: 请求参数、字段或大小无效。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '401':
-          description: 登录凭据无效或过期。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '403':
-          description: 缺少管理员角色或对应 environment scope。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '404':
-          description: 资源不存在或不属于当前用户。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '409':
-          description: 版本、幂等键、状态、配额、容量或宿主准入冲突；响应 error.code 区分原因。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '500':
-          description: 内部存储或服务错误。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EnvironmentCreation'
-  /api/v1/environments/{id}:
+        '200': {description: 插件协议 v2 详情和当前发布的清单。}
+        '404': {description: 插件不可用。}
+  /api/plugins/{id}/releases/{release}/download:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+      - {name: release, in: path, required: true, schema: {type: string}}
     get:
-      summary: 查询环境详情
-      description: ' 所有响应使用 Cache-Control: no-store。 需要 environment:read，只访问当前用户环境；旧 token 不会自动获得该权限。'
+      summary: 获取桌面插件下载凭证
       responses:
-        '200':
-          description: 成功。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Environment'
-        '400':
-          description: 请求参数、字段或大小无效。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '401':
-          description: 登录凭据无效或过期。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '403':
-          description: 缺少管理员角色或对应 environment scope。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '404':
-          description: 资源不存在或不属于当前用户。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '409':
-          description: 版本、幂等键、状态、配额、容量或宿主准入冲突；响应 error.code 区分原因。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '500':
-          description: 内部存储或服务错误。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-    delete:
-      summary: 删除运行实例并保留持久目录
-      description: '删除仍保留存储预留；失败可用新 request_key 和当前 generation 重试删除。不会执行数据 purge。 所有响应使用 Cache-Control: no-store。
-        需要 environment:manage，只访问当前用户环境；旧 token 不会自动获得该权限。'
-      responses:
-        '202':
-          description: 请求已接受；操作结果通过查询环境或操作列表获得。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentResult'
-        '400':
-          description: 请求参数、字段或大小无效。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '401':
-          description: 登录凭据无效或过期。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '403':
-          description: 缺少管理员角色或对应 environment scope。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '404':
-          description: 资源不存在或不属于当前用户。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '409':
-          description: 版本、幂等键、状态、配额、容量或宿主准入冲突；响应 error.code 区分原因。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '500':
-          description: 内部存储或服务错误。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EnvironmentChange'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-  /api/v1/environments/{id}/runtime:
+        '200': {description: 五分钟内有效的同源制品地址、字节数和 SHA-256。}
+        '404': {description: 插件或版本不可用。}
+  /api/public/v1/plugin-object:
     get:
-      summary: 查询本人环境的 runtime 版本与更新能力
-      description: 需要 environment:read；返回当前版本、server 最新版本、更新操作与停止要求，响应不缓存。
+      summary: 下载已授权的桌面插件制品
+      security: []
       parameters:
-      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: sha256, in: query, required: true, schema: {type: string}}
+        - {name: exp, in: query, required: true, schema: {type: integer}}
+        - {name: sig, in: query, required: true, schema: {type: string}}
       responses:
-        '200':
-          description: 成功。
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/EnvironmentRuntimeInfo'}
-        '401': {description: 未登录或凭据过期。}
-        '403': {description: 缺少 environment:read。}
-        '404': {description: 环境不存在或不属于当前用户。}
-  /api/v1/environments/{id}/runtime/upgrade:
-    post:
-      summary: 不重建容器更新本人环境的 runtime
-      description: 需要 environment:manage。环境必须已确认停止，宿主支持独立更新；保留容器、目录与设备身份。已绑定设备从旧运行时迁到源码运行时时，需要原设备为指定 version 和 generation 签署的 identity_proof。普通更新可省略 version 以选择最新版本。请求使用 generation 与 request_key 保证并发安全和幂等，响应不缓存。
-      parameters:
-      - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: {$ref: '#/components/schemas/EnvironmentRuntimeUpgrade'}
-      responses:
-        '202':
-          description: 已受理，查询 runtime 或操作记录等待 succeeded/failed。
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/EnvironmentResult'}
-        '400': {description: 参数、额外字段或版本格式无效，不允许传下载地址。}
-        '401': {description: 未登录或凭据过期。}
-        '403': {description: 缺少 environment:manage。}
-        '404': {description: 环境不存在或不属于当前用户。}
-        '409': {description: 未停止、代次或幂等冲突、宿主不可用、版本已相同或不支持更新。}
-        '503': {description: server 尚未配置 runtime 发行资源。}
-  /api/v1/environments/{id}/operations:
-    get:
-      summary: 查询环境操作记录
-      description: ' 所有响应使用 Cache-Control: no-store。 需要 environment:read，只访问当前用户环境；旧 token 不会自动获得该权限。'
-      responses:
-        '200':
-          description: 成功。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentOperationList'
-        '400':
-          description: 请求参数、字段或大小无效。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '401':
-          description: 登录凭据无效或过期。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '403':
-          description: 缺少管理员角色或对应 environment scope。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '404':
-          description: 资源不存在或不属于当前用户。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '409':
-          description: 版本、幂等键、状态、配额、容量或宿主准入冲突；响应 error.code 区分原因。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '500':
-          description: 内部存储或服务错误。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: page
-        in: query
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-      - name: page_size
-        in: query
-        schema:
-          type: integer
-          format: int64
-          minimum: 1
-          maximum: 100
-  /api/v1/environments/{id}/stop:
-    post:
-      summary: 停止环境
-      description: '收到当前代次停止确认后才释放计算预留。 所有响应使用 Cache-Control: no-store。 需要 environment:manage，只访问当前用户环境；旧 token 不会自动获得该权限。'
-      responses:
-        '202':
-          description: 请求已接受；操作结果通过查询环境或操作列表获得。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentResult'
-        '400':
-          description: 请求参数、字段或大小无效。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '401':
-          description: 登录凭据无效或过期。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '403':
-          description: 缺少管理员角色或对应 environment scope。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '404':
-          description: 资源不存在或不属于当前用户。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '409':
-          description: 版本、幂等键、状态、配额、容量或宿主准入冲突；响应 error.code 区分原因。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '500':
-          description: 内部存储或服务错误。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EnvironmentChange'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-  /api/v1/environments/{id}/start:
-    post:
-      summary: 启动已停止环境
-      description: '只允许已确认停止的环境；沿用原宿主与持久卷，分配新实例。宿主离线时拒绝启动，不自动迁移。 所有响应使用 Cache-Control: no-store。 需要 environment:manage，只访问当前用户环境；旧
-        token 不会自动获得该权限。'
-      responses:
-        '202':
-          description: 请求已接受；操作结果通过查询环境或操作列表获得。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentResult'
-        '400':
-          description: 请求参数、字段或大小无效。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '401':
-          description: 登录凭据无效或过期。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '403':
-          description: 缺少管理员角色或对应 environment scope。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '404':
-          description: 资源不存在或不属于当前用户。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '409':
-          description: 版本、幂等键、状态、配额、容量或宿主准入冲突；响应 error.code 区分原因。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-        '500':
-          description: 内部存储或服务错误。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EnvironmentError'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EnvironmentChange'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+        '200': {description: 制品字节。}
+        '404': {description: 凭证失效或制品不可用。}
   /api/v1/design-resources/config:
     get:
       summary: 查询设计资源双源配置
@@ -1219,6 +781,40 @@ paths:
         '403': {$ref: '#/components/responses/ResourceError403'}
         '409': {$ref: '#/components/responses/ResourceError409'}
         '429': {description: 请求过于频繁，遵守 Retry-After}
+  /api/v1/sessions/{id}/shared-task-access:
+    get:
+      summary: 判断企业成员能否访问共享任务
+      description: 需要 session:report。默认查询本人，只有已验证任务的所有者可以代查其他成员。两人有同一个有效业务分组，或者成员拥有这项任务的管理员授权时允许访问。返回结果须和共享任务邀请及执行端权限共同使用。
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: member_id, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: 当前访问判定。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [allowed]
+                properties:
+                  allowed: {type: boolean}
+    post:
+      summary: 由任务宿主核验受邀成员的当前企业权限
+      description: 需要已验证的设备绑定与 session:report 权限。调用机器必须与任务上报宿主相同，远程访问已撤销的机器不予放行。
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: member_id, in: query, schema: {type: string, format: uuid}}
+        - {name: X-MAI-Machine-ID, in: header, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: 当前访问判定。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [allowed]
+                properties:
+                  allowed: {type: boolean}
   /api/v1/sessions/{id}/model-invocations/{invocation}/receipt:
     parameters:
       - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
@@ -2777,7 +2373,7 @@ paths:
   /api/v1/resources/shares:
     post:
       summary: 批量分享自己的资源给指定用户或分组
-      description: 支持 model、rule、skill、connector、expert、kb；个人规则共享后接收者可选择使用，但不能强制应用。个人 Connector 的接收方使用自己的独立凭证。分享个人专家时，其所有者持有的个人 skill、connector 自动随专家授予只读使用权限，新增或移除依赖即时生效；规则、系统资源及他人资源仍需单独授权，不允许借专家转分享。个人知识库分享可指定 access_level=read_only 或 read_write，读写包含内容删除，不包含转授权。省略权限的新授权默认只读，重复分享保留已有权限；明确权限可更新对应主体的权限。每批资源 1—100 项，用户与分组 ID 合计 1—100 项；任一资源非本人所有、任一接收用户无效或分组不存在时整批回滚。禁止直接分享给自己，不允许接收方转分享。组授权覆盖其后代组成员并随成员关系变化即时生效；全零 UUID 根组表示全员授权，包括后续新增用户；个人知识库不允许新增全员分享，历史全员分享可保留或撤销。
+      description: 支持 model、skill、connector、kb。连接器接收方使用自己的独立凭证。
       requestBody:
         required: true
         content:
@@ -2839,65 +2435,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /api/v1/rules:
-    get:
-      summary: 读取 Agent 规则
-      description: 仅返回系统授权规则、当前用户创建及分享给当前用户的个人规则；共享的个人规则不能强制应用。独立计算版本，每次请求重新检查当前用户身份和资源权限。
-      parameters:
-      - $ref: '#/components/parameters/IfNoneMatch'
-      - $ref: '#/components/parameters/AgentSearch'
-      - $ref: '#/components/parameters/AgentOwner'
-      - $ref: '#/components/parameters/AgentPage'
-      - $ref: '#/components/parameters/AgentPageSize'
-      responses:
-        '200':
-          description: 规则数据，不包含服务端密钥。
-          headers:
-            ETag:
-              $ref: '#/components/headers/ETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentRulesResponse'
-        '304':
-          $ref: '#/components/responses/NotModified'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '500':
-          $ref: '#/components/responses/InternalError'
-    post:
-      summary: 创建当前用户的个人规则
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserRuleInput'
-      responses:
-        '201':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RuleResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-      description: 归属固定为当前用户；个人规则可分享给指定用户使用，但仅创建者可读取详情、编辑、删除及管理分享。
   /api/v1/skills/tags:
     get:
       summary: 列出当前用户可用技能配置的标签
@@ -2979,106 +2516,40 @@ paths:
         '500':
           $ref: '#/components/responses/ResourceError500'
       description: 技能包最多 500 MiB，解包最多 1 GiB。归属固定为当前用户；初始启用，上传元数据不能配置授权、归属或存储路径。
-  /api/v1/experts/tags:
-    get:
-      summary: 列出当前用户可用专家配置的标签
-      responses:
-        '200':
-          description: 去重后的标签列表。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentTagsResponse'
-  /api/v1/experts/avatar-support:
-    get:
-      summary: 查询个人专家头像写入能力
-      description: 客户端在提交 avatar 字段前查询；version 为 1 表示支持 JSON data URL 与 null 移除，available 表示已配置头像存储。响应不可缓存。
-      responses:
-        '200':
-          description: 当前头像写入能力。
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [version, available]
-                properties:
-                  version:
-                    type: integer
-                    enum: [1]
-                  available:
-                    type: boolean
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-  /api/v1/experts:
-    get:
-      summary: 读取 Agent 专家
-      description: 返回启用的系统授权专家、自有专家及收到分享的个人专家；包含归属与修订号，所有者可查看 shared_users。独立计算版本，每次请求重新检查身份和资源权限。
-      parameters:
-      - $ref: '#/components/parameters/IfNoneMatch'
-      - $ref: '#/components/parameters/AgentSearch'
-      - $ref: '#/components/parameters/AgentOwner'
-      - $ref: '#/components/parameters/AgentTagID'
-      - $ref: '#/components/parameters/AgentTagIDs'
-      - $ref: '#/components/parameters/AgentPage'
-      - $ref: '#/components/parameters/AgentPageSize'
-      responses:
-        '200':
-          description: 专家数据，不包含服务端密钥。
-          headers:
-            ETag:
-              $ref: '#/components/headers/ETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentExpertsResponse'
-        '304':
-          $ref: '#/components/responses/NotModified'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '500':
-          $ref: '#/components/responses/InternalError'
+  /api/v1/skills/catalog-entries:
     post:
-      summary: 创建当前用户的个人专家
+      summary: 批量读取当前用户可用的技能条目
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              allOf:
-              - $ref: '#/components/schemas/UserExpertInput'
-              - required:
-                - prompt
+              type: object
+              required: [ids]
+              properties:
+                ids:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: string
+                    format: uuid
       responses:
-        '201':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
+        '200':
+          description: 仅返回有权访问的条目。
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ExpertResource'
+                type: object
+                required: [skills]
+                properties:
+                  skills:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AgentSkill'
         '400':
           $ref: '#/components/responses/ResourceError400'
         '401':
           $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '503':
-          description: 头像存储不可用，错误码 expert_avatar_unavailable。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ResourceError'
-      description: 归属固定为当前用户，默认启用；仅允许关联自己可用的模型、规则、技能和连接。分享通过 /resources/shares 管理。avatar 随专家正文原子保存，头像无效或存储失败时不创建资源。
   /api/v1/connectors/tags:
     get:
       summary: 列出当前用户可用连接器配置的标签
@@ -3316,43 +2787,6 @@ paths:
               required:
               - icon
       description: 系统连接由管理员维护，个人连接由所有者维护；携带连接 If-Match。
-  /api/v1/experts/{id}/manifest:
-    get:
-      summary: 读取当前用户可用专家的完整清单
-      responses:
-        '200':
-          description: 读取当前用户可用专家的完整清单
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ExpertManifest'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-        '304':
-          description: ETag 未变化
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
   /api/v1/resources/resolve:
     post:
       summary: 解析专家、规则、技能与连接绑定
@@ -3363,7 +2797,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ExpertManifest'
+                $ref: '#/components/schemas/ResolvedResources'
         '400':
           $ref: '#/components/responses/ResourceError400'
         '401':
@@ -3388,53 +2822,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ResolveResources'
-  /api/v1/experts/{id}/skills/{skillID}/package:
-    get:
-      summary: 按专家委托下载技能包
-      responses:
-        '200':
-          description: 按专家委托下载技能包
-          content:
-            application/zip:
-              schema:
-                type: string
-                format: binary
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: skillID
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: sha256
-        in: query
-        schema:
-          type: string
-        description: 客户端清单记录的包摘要；与当前包不同返回 412。
   /api/v1/connectors/{id}/test:
     post:
       summary: 执行真实 MCP 握手与全量工具发现
@@ -3683,230 +3070,6 @@ paths:
       parameters:
       - $ref: '#/components/parameters/ResourceID'
       - $ref: '#/components/parameters/IfMatch'
-  /api/v1/experts/{id}/avatar:
-    get:
-      summary: 读取有权访问的专家头像
-      description: 专家所有者或获授权用户可读取；无头像或无访问权限时返回 404。
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      responses:
-        '200':
-          description: 专家头像；按真实图片内容返回类型，使用私有缓存。
-          content:
-            image/png:
-              schema: {type: string, format: binary}
-            image/jpeg:
-              schema: {type: string, format: binary}
-            image/webp:
-              schema: {type: string, format: binary}
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-  /api/v1/experts/desktop-import/{key}:
-    put:
-      summary: 一次性导入当前用户的旧本机专家
-      description: 同一用户重复提交相同导入标识时返回已有记录，保留后续对该记录的编辑。
-      parameters:
-        - name: key
-          in: path
-          required: true
-          schema:
-            type: string
-            pattern: '^[0-9a-f]{64}$'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserExpertInput'
-      responses:
-        '200':
-          description: 导入后的个人资源详情。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ExpertResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-  /api/v1/experts/{id}:
-    get:
-      summary: 读取自己的个人专家
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      responses:
-        '200':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ExpertResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-    put:
-      summary: 编辑自己的个人专家
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      - $ref: '#/components/parameters/IfMatch'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserExpertInput'
-      responses:
-        '200':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ExpertResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '503':
-          description: 头像存储不可用，错误码 expert_avatar_unavailable。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ResourceError'
-      description: name 必填。仅更新输入声明的业务字段；不能修改归属、启用状态或分享关系。avatar 省略保留原图、null 移除、data URL 替换，与正文使用同一次事务和 revision。必须携带最近详情响应的 ETag 作为 If-Match，分享变更也会递增 revision。
-    delete:
-      summary: 删除自己的个人专家
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      - $ref: '#/components/parameters/IfMatch'
-      responses:
-        '204':
-          description: 资源已软删除，相关分享同步清理。
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-  /api/v1/rules/{id}:
-    get:
-      summary: 读取自己的个人规则
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      responses:
-        '200':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RuleResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-    put:
-      summary: 编辑自己的个人规则
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      - $ref: '#/components/parameters/IfMatch'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserRuleInput'
-      responses:
-        '200':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RuleResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-      description: name、content 必填。仅创建者可修改规则名称和正文，不能修改归属或授权。必须携带最近详情响应的 ETag 作为 If-Match。
-    delete:
-      summary: 删除自己的个人规则
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      - $ref: '#/components/parameters/IfMatch'
-      responses:
-        '204':
-          description: 个人规则已软删除。
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
   /api/v1/skills/{id}:
     get:
       summary: 读取自己的个人技能
@@ -5368,6 +4531,21 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
   schemas:
+    ResolvedResources:
+      type: object
+      required: [skills, connectors, issues, available, version]
+      properties:
+        skills:
+          type: array
+          items: {$ref: '#/components/schemas/SkillResource'}
+        connectors:
+          type: array
+          items: {type: object, additionalProperties: true}
+        issues:
+          type: array
+          items: {type: object, additionalProperties: true}
+        available: {type: boolean}
+        version: {type: string}
     PairingError:
       type: object
       additionalProperties: false
@@ -5387,370 +4565,6 @@ components:
       properties:
         error: {type: string, enum: [invalid_grant, invalid_client, invalid_request, authorization_pending, slow_down, access_denied, expired_token, unsupported_grant_type, server_error], description: OAuth 标准或配对授权错误码}
         error_description: {type: string, description: 不含敏感凭据的错误说明}
-    EnvironmentUsage:
-      type: object
-      description: 当前实例最近一次 Docker CPU/内存采样；只存最新值，不保存历史。采集失败或旧 engine 可省略，不能将缺失视为零。超过 90 秒的样本应标记过期。
-      required: [at]
-      properties:
-        at: {type: string, format: date-time}
-        cpu_cores:
-          type: number
-          minimum: 0
-          maximum: 1048576
-          description: CPU 使用核数，1 表示占满一个逻辑核；展示百分比时除以配置核数。
-        memory_bytes:
-          type: integer
-          format: int64
-          minimum: 0
-          description: Docker 内存使用量，排除 inactive file 缓存；包含 gVisor 沙箱开销。
-      additionalProperties: false
-    EnvironmentBillingPricing:
-      type: object
-      required: [cpu_credits_per_core_hour, memory_credits_per_gib_hour]
-      properties:
-        cpu_credits_per_core_hour:
-          $ref: '#/components/schemas/CreditAmount'
-        memory_credits_per_gib_hour:
-          $ref: '#/components/schemas/CreditAmount'
-    EnvironmentBillingBudget:
-      type: object
-      required: [balance, hourly_credits, remaining_seconds, running_environments, low_balance]
-      description: 当前用户已预付运行环境的合计费率；remaining_seconds为最近的已付费到期时间距离现在的秒数，不含余额可购买的时长。
-      properties:
-        balance:
-          $ref: '#/components/schemas/CreditAmount'
-        hourly_credits:
-          $ref: '#/components/schemas/CreditAmount'
-        remaining_seconds:
-          type: [integer, 'null']
-          format: int64
-          minimum: 0
-        running_environments:
-          type: integer
-          minimum: 0
-        low_balance:
-          type: boolean
-          description: 当前可用余额不足以按已付费小时的单价再续付全部运行环境一小时；不影响已购买小时的有效期。
-    EnvironmentBilling:
-      type: object
-      required: [enabled, state, hourly_credits, settled_credits, settled_seconds]
-      properties:
-        enabled: {type: boolean}
-        state:
-          type: string
-          enum: [disabled, waiting, running, stopped, unknown]
-        hourly_credits:
-          $ref: '#/components/schemas/CreditAmount'
-        settled_credits:
-          $ref: '#/components/schemas/CreditAmount'
-        settled_seconds: {type: integer, format: int64, minimum: 0, description: 累计已付费时长；新增预付记录每笔3600秒，包含尚未使用时间及历史按秒结算时长}
-        prepaid_until: {type: string, format: date-time, description: 最近购买小时的到期时间；停止不退款，期限内重启不重复扣费}
-        stop_reason:
-          type: string
-          enum: [insufficient_credits, billing_unavailable]
-        budget:
-          $ref: '#/components/schemas/EnvironmentBillingBudget'
-    Environment:
-      type: object
-      required:
-      - machine_id
-      - runtime_ready
-      - connectable
-      - stale
-      - id
-      - user_id
-      - host_id
-      - name
-      - generation
-      - instance_id
-      - desired
-      - phase
-      - observed_generation
-      - observed_at
-      - reason
-      - storage_retained
-      - workload_verified
-      - spec
-      - created_at
-      - deleted_at
-      properties:
-        billing:
-          $ref: '#/components/schemas/EnvironmentBilling'
-        billing_stop_reason:
-          type: string
-          enum: [insufficient_credits, billing_unavailable]
-        runtime_version:
-          type: string
-          description: 最近一次宿主上报的 runtime 版本，未知为空。
-        usage_stale:
-          type: boolean
-          description: 最新资源样本超过 90 秒；由服务端计算，不能当作当前实时值。
-        usage:
-          $ref: '#/components/schemas/EnvironmentUsage'
-        machine_id:
-          type: [string, 'null']
-          format: uuid
-        runtime_ready:
-          type: boolean
-        connectable:
-          type: boolean
-        stale:
-          type: boolean
-        id:
-          type: string
-          format: uuid
-        user_id:
-          type: string
-          format: uuid
-        host_id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        generation:
-          type: integer
-          format: int64
-          minimum: 1
-        instance_id:
-          type: string
-          format: uuid
-        desired:
-          type: string
-          enum:
-          - running
-          - stopped
-          - deleted
-        phase:
-          type: string
-          enum:
-          - pending
-          - preparing
-          - starting
-          - running
-          - stopping
-          - stopped
-          - deleting
-          - deleted
-          - failed
-        observed_generation:
-          type: integer
-          format: int64
-          minimum: 0
-        observed_at:
-          type:
-          - string
-          - 'null'
-          format: date-time
-        reason:
-          type: string
-          enum:
-          - ''
-          - apply_failed
-          - inspect_failed
-          - process_exited
-          - local_state_conflict
-          - runtime_failed
-          - runtime_upgrade_failed
-        storage_retained:
-          type: boolean
-          const: true
-        workload_verified:
-          type: boolean
-          const: false
-        spec:
-          $ref: host.yaml#/components/schemas/EnvironmentSpec
-        created_at:
-          type: string
-          format: date-time
-        deleted_at:
-          type: [string, 'null']
-          format: date-time
-          description: 宿主确认当前代次删除完成的时间；未完成或失败时为 null。已删除详情和幂等操作回执仍可查询。
-      description: phase 是最后一次观察结果，判断当前目标是否完成必须同时检查 observed_generation == generation。running 仅表示容器进程运行，connectable 还要求当前代次观测、有效设备授权及中转双通道在线。
-    EnvironmentRuntimeUpgrade:
-      type: object
-      required: [generation, request_key]
-      properties:
-        generation: {type: integer, format: int64, minimum: 1}
-        request_key: {type: string, minLength: 1, maxLength: 128}
-        version: {type: string, pattern: '^[0-9]{1,8}\.[0-9]{1,8}\.[0-9]{1,8}$'}
-        identity_proof: {type: string, maxLength: 86, minLength: 86, pattern: '^[A-Za-z0-9_-]{86}$', description: 原设备私钥签署的单次升级证明。}
-      additionalProperties: false
-    EnvironmentRuntimeInfo:
-      type: object
-      required: [current_version, latest_version, update_available, can_update]
-      properties:
-        current_version: {type: string, description: 最近一次宿主上报的实际选择版本，未知为空。}
-        latest_version: {type: string, description: server 配置的发行版本，资源未配置或缺失时为空。}
-        target_version: {type: string}
-        update_available: {type: boolean}
-        can_update: {type: boolean}
-        reason: {type: string}
-        operation: {$ref: '#/components/schemas/EnvironmentOperation'}
-    EnvironmentOperation:
-      type: object
-      required:
-      - id
-      - environment_id
-      - generation
-      - desired
-      - status
-      - reason
-      - created_at
-      - finished_at
-      properties:
-        kind: {type: string, enum: [create, lifecycle, runtime_upgrade]}
-        target_version: {type: string, description: runtime 更新的固定目标版本。}
-        id:
-          type: string
-          format: uuid
-        environment_id:
-          type: string
-          format: uuid
-        generation:
-          type: integer
-          format: int64
-          minimum: 1
-        desired:
-          type: string
-          enum:
-          - running
-          - stopped
-          - deleted
-        status:
-          type: string
-          enum:
-          - pending
-          - succeeded
-          - failed
-          - superseded
-        reason:
-          type: string
-          enum:
-          - ''
-          - apply_failed
-          - inspect_failed
-          - process_exited
-          - local_state_conflict
-          - runtime_failed
-          - runtime_upgrade_failed
-        created_at:
-          type: string
-          format: date-time
-        finished_at:
-          type:
-          - string
-          - 'null'
-          format: date-time
-    EnvironmentChange:
-      type: object
-      required:
-      - generation
-      - request_key
-      properties:
-        generation:
-          type: integer
-          format: int64
-          minimum: 1
-        request_key:
-          type: string
-          pattern: ^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$
-      additionalProperties: false
-    EnvironmentResult:
-      type: object
-      required:
-      - environment
-      - operation
-      properties:
-        environment:
-          $ref: '#/components/schemas/Environment'
-        operation:
-          $ref: '#/components/schemas/EnvironmentOperation'
-    EnvironmentError:
-      type: object
-      required:
-      - error
-      properties:
-        error:
-          type: object
-          required:
-          - message
-          properties:
-            code:
-              type: string
-            message:
-              type: string
-    EnvironmentList:
-      type: object
-      required:
-      - items
-      - page
-      - page_size
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/Environment'
-        page:
-          type: integer
-          format: int64
-          minimum: 1
-        page_size:
-          type: integer
-          format: int64
-          minimum: 1
-          maximum: 100
-    EnvironmentOperationList:
-      type: object
-      required:
-      - items
-      - page
-      - page_size
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/EnvironmentOperation'
-        page:
-          type: integer
-          format: int64
-          minimum: 1
-        page_size:
-          type: integer
-          format: int64
-          minimum: 1
-          maximum: 100
-    EnvironmentHostOption:
-      type: object
-      required: [id, name, architecture, resource, quota, billing, available]
-      properties:
-        id: {type: string, format: uuid}
-        name: {type: string}
-        architecture: {type: string}
-        resource: {$ref: 'host.yaml#/components/schemas/EnvironmentResource'}
-        quota: {$ref: 'admin.yaml#/components/schemas/EnvironmentDefaultQuota'}
-        billing: {$ref: 'admin.yaml#/components/schemas/EnvironmentBillingConfig'}
-        available: {type: boolean}
-        reason: {type: string}
-    EnvironmentCreation:
-      type: object
-      required:
-      - name
-      - request_key
-      properties:
-        host_id:
-          type: string
-          format: uuid
-          description: 可选已授权宿主。省略时在有权限且配置／容量满足的宿主间调度；资源和单价取选中宿主，幂等键绑定宿主选择。
-        name:
-          type: string
-          minLength: 1
-          maxLength: 128
-          description: 名称最多 128 个 UTF-8 字节，不能有首尾空白或控制换行。
-        request_key:
-          type: string
-          pattern: ^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$
-      additionalProperties: false
     DesignSnapshot:
       type: object
       required: [publisher_id, release_id, schema_version, digest_schema]
@@ -6485,10 +5299,8 @@ components:
                 type: string
                 enum:
                 - model
-                - rule
                 - skill
                 - connector
-                - expert
                 - kb
                 description: 可分享的个人资源类型；其他类型返回 400。
               id: *id006
@@ -7520,81 +6332,9 @@ components:
       - manifest_path
       - available
       - issues
-    ExpertCanvasTools:
-      type: [array, 'null']
-      uniqueItems: true
-      description: 指定该专家在设计画布中可调用的工具。缺省或 null 继承已导入的专家配置，空数组关闭预设画布工具。
-      items:
-        type: string
-        enum: [canvas_get_document, canvas_get_selection, canvas_create_text, canvas_create_html, canvas_commit_html, canvas_prepare_pptx, design_catalog_search, design_catalog_detail, design_await_style_choice, media_get_image_model, media_generate_image, canvas_create_image]
-    ExpertDSHPlugins:
-      type: [array, 'null']
-      uniqueItems: true
-      description: 缺省或 null 继承 DSH 默认配置。空数组关闭全部可选会话插件。
-      items:
-        type: string
-        enum: [agent-instructions, time-context, tool-bash, tool-pwsh, tool-fs, tool-fs-search, tool-jobs, skill-filesystem, tool-skill, tool-ask-user, tool-todo, tool-web, present, tool-office, tool-agent-team, tool-subagent-control, tool-subagent, tool-subagent-fork, tool-plugin-manager, tool-workflow]
-    ExpertManifest:
-      type: object
-      properties:
-        canvas_tools:
-          $ref: "#/components/schemas/ExpertCanvasTools"
-        dsh_plugins:
-          $ref: "#/components/schemas/ExpertDSHPlugins"
-        expert_id:
-          type: string
-        name:
-          type: string
-        name_i18n:
-          type: object
-          additionalProperties: {type: string}
-        description_i18n:
-          type: object
-          additionalProperties: {type: string}
-        avatar_path:
-          type: string
-        prompt:
-          type: string
-        version:
-          type: string
-        available:
-          type: boolean
-        rules:
-          type: array
-          items:
-            $ref: '#/components/schemas/AgentRule'
-        skills:
-          type: array
-          items:
-            $ref: '#/components/schemas/AgentSkill'
-        connectors:
-          type: array
-          items:
-            $ref: '#/components/schemas/AgentConnector'
-        issues:
-          type: array
-          items:
-            $ref: '#/components/schemas/ResourceIssue'
-      required:
-      - expert_id
-      - prompt
-      - version
-      - available
-      - rules
-      - skills
-      - connectors
-      - issues
     ResolveResources:
       type: object
       properties:
-        expert_id:
-          type: string
-          format: uuid
-        rule_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
         skill_ids:
           type: array
           items:
@@ -7674,75 +6414,6 @@ components:
       required:
       - name
       - http_headers
-    RuleResource:
-      type: object
-      properties:
-        shared_groups:
-          type: array
-          readOnly: true
-          items: {$ref: '#/components/schemas/GroupSummary'}
-          description: 仅资源所有者可见的直接分享分组，未分享时为空数组；不展开成员。
-        shared_users:
-          type: array
-          readOnly: true
-          items:
-            $ref: '#/components/schemas/UserSummary'
-          description: 个人规则的共享用户列表；仅所有者及管理端可读取，未共享时为 []。
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        revision:
-          type: integer
-          minimum: 1
-        ownership_type:
-          type: string
-          enum:
-          - system
-          - user
-        user:
-          $ref: '#/components/schemas/UserSummary'
-          readOnly: true
-          description: 资源所有者的基本信息；系统资源返回创建者，分享不改变归属。
-        icon_path:
-          type: string
-        enabled:
-          type: boolean
-        grants:
-          description: 系统规则的授权范围；个人规则的指定用户只读共享授权（不可强制应用），仅所有者及管理端可读取。
-          type: array
-          items:
-            $ref: '#/components/schemas/ResourceGrant'
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
-        content:
-          type: string
-      required:
-      - id
-      - name
-      - revision
-      - grants
-    RuleInput:
-      type: object
-      properties:
-        content:
-          type: string
-        name:
-          type: string
-          minLength: 1
-          maxLength: 200
-        grants:
-          type: array
-          items:
-            $ref: '#/components/schemas/ResourceGrant'
-      required:
-      - name
-      - content
     SkillResource:
       type: object
       properties:
@@ -7827,124 +6498,6 @@ components:
             $ref: '#/components/schemas/ResourceGrant'
       required:
       - name
-    ExpertResource:
-      type: object
-      properties:
-        canvas_tools:
-          $ref: "#/components/schemas/ExpertCanvasTools"
-        dsh_plugins:
-          $ref: "#/components/schemas/ExpertDSHPlugins"
-        avatar_path:
-          type: string
-          readOnly: true
-          description: 头像读取路径，包含图片版本；个人接口返回 /api/v1/experts/{id}/avatar?v=...，无头像时省略。
-        tags:
-          type: array
-          items: {$ref: '#/components/schemas/ResourceTag'}
-        shared_groups:
-          type: array
-          readOnly: true
-          items: {$ref: '#/components/schemas/GroupSummary'}
-          description: 仅资源所有者可见的直接分享分组，未分享时为空数组；不展开成员。
-        shared_users:
-          type: array
-          readOnly: true
-          items:
-            $ref: '#/components/schemas/UserSummary'
-          description: 仅资源所有者和管理端读取个人资源时返回共享用户列表，未共享时为 []，排除已删除用户；接收方和系统资源不返回。目录中的用户信息变化会更新 ETag。
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        revision:
-          type: integer
-          minimum: 1
-        ownership_type:
-          type: string
-          enum:
-          - system
-          - user
-        user:
-          $ref: '#/components/schemas/UserSummary'
-          readOnly: true
-          description: 资源所有者的基本信息；系统资源返回创建者，分享不改变归属。
-        icon_path:
-          type: string
-        enabled:
-          type: boolean
-        grants:
-          type: array
-          items:
-            $ref: '#/components/schemas/ResourceGrant'
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
-        description:
-          type: string
-        prompt:
-          type: string
-        rule_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-        skill_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-        connectors:
-          type: array
-          items:
-            $ref: '#/components/schemas/ConnectorDependency'
-      required:
-      - id
-      - name
-      - revision
-      - grants
-    ExpertInput:
-      type: object
-      properties:
-        canvas_tools:
-          $ref: "#/components/schemas/ExpertCanvasTools"
-        dsh_plugins:
-          $ref: "#/components/schemas/ExpertDSHPlugins"
-        tag_ids:
-          type: array
-          items: {type: string, format: uuid}
-        description:
-          type: string
-        prompt:
-          type: string
-        rule_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-        skill_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-        name:
-          type: string
-          minLength: 1
-          maxLength: 200
-        grants:
-          type: array
-          items:
-            $ref: '#/components/schemas/ResourceGrant'
-        connectors:
-          type: array
-          items:
-            $ref: '#/components/schemas/ConnectorDependency'
-      required:
-      - name
-      - prompt
     ConnectorResource:
       type: object
       properties:

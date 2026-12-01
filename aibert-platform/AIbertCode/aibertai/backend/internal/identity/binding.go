@@ -37,7 +37,7 @@ func (s *Service) AuthorizeDevice(ctx context.Context, tx pgx.Tx, p Principal, s
 	if err != nil || !valid {
 		return valid, err
 	}
-	allowed, err := s.runtimeAllowed(ctx, tx, p.UserID, p.MachineID)
+	allowed, err := s.runtimeAllowed(ctx, tx, p.MachineID)
 	if err == nil && !allowed {
 		err = ErrRuntimeUnavailable
 	}
@@ -55,7 +55,7 @@ func (s *Service) BindDevice(ctx context.Context, tx pgx.Tx, p Principal, machin
 	if g.MachineID != nil && (*g.MachineID != machineID || g.KeyID == nil || *g.KeyID != keyID) {
 		return false, ErrDeviceBindingConflict
 	}
-	if allowed, err := s.runtimeAllowed(ctx, tx, p.UserID, machineID); err != nil || !allowed {
+	if allowed, err := s.runtimeAllowed(ctx, tx, machineID); err != nil || !allowed {
 		if err == nil {
 			err = ErrRuntimeUnavailable
 		}

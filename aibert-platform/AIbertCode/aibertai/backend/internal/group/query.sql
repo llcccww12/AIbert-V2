@@ -215,10 +215,6 @@ SELECT EXISTS (SELECT 1 FROM group_users WHERE group_id = $1 AND removed_at IS N
 UPDATE models SET updated_at = now()
 WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 AND resource_type = 'model');
 
--- name: TouchGrantedRules :execresult
-UPDATE rules SET updated_at = now(), revision = revision + 1
-WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 AND resource_type = 'rule');
-
 -- name: TouchGrantedSkills :execresult
 UPDATE skills SET updated_at = now(), revision = revision + 1
 WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 AND resource_type = 'skill');
@@ -226,10 +222,6 @@ WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 
 -- name: TouchGrantedConnectors :execresult
 UPDATE connectors SET updated_at = now(), revision = revision + 1
 WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 AND resource_type = 'connector');
-
--- name: TouchGrantedExperts :execresult
-UPDATE experts SET updated_at = now(), revision = revision + 1
-WHERE id IN (SELECT resource_id FROM resource_access_grants WHERE group_id = $1 AND resource_type = 'expert');
 
 -- name: DeleteGrants :execresult
 DELETE FROM resource_access_grants

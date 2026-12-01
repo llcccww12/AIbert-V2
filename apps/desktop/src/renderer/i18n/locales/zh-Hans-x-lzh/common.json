@@ -6746,20 +6746,6 @@
         "ssh": "SSH 远方主机",
         "hook": "Cindy IM 使者"
       },
-      "cloudComputer": {
-        "title": "云机",
-        "hint": {
-          "addCloud": "启一云机，已装 Cindy；备毕则见于设备之列。",
-          "preparingCloud": "云机备置中，毕则自见于设备之列。",
-          "manageCloud": "开关、续期、重装、删除，皆于网页行之。"
-        },
-        "actions": {
-          "addCloud": "增云机",
-          "preparingCloud": "观其进度",
-          "manageCloud": "理云机"
-        },
-        "openFailed": "云机之页未能启，请察系统默认浏览器之设。"
-      },
       "hook": {
         "description": "将 Slack、Telegram、飞书 / Lark 诸渠道接入同一 Cindy：讯皆派至此台设备，共用此间案之清单与差事；每案之模型与权限，诸渠道共用一份，名籍绑定依渠道各自隔离。",
         "slackDescription": "绑定 Slack workspace，于 Slack 中 @Cindy 派差事。",
@@ -10543,13 +10529,9 @@
       "createDescPhone": "以此手机号注籍 Cindy",
       "createDescSocial": "以此 {{provider}} 名籍注籍"
     },
-    "albertDevSubtitle": "于浏览器验电邮，既毕返应用。",
+    "albertDevSubtitle": "于浏览器登入，既毕返应用。",
     "albertDevWaiting": "正待浏览器授权…",
-    "albertServerAddress": "服务器地址",
-    "albertServerAddressInvalid": "请输 HTTPS 根址，内网 IPv4 可用 HTTP",
-    "albertServerAddressBound": "此工作区已系于此服务器",
-    "albertDevFailed": "未能登入 {{appName}}，请核服务器地址再试",
-    "albertDevConsentBody": "请先阅原客户端之<terms>服务条款</terms>与<privacy>隐私政策</privacy>，而后继续。"
+    "albertDevFailed": "未能登入 {{appName}}，请核服务器地址再试"
   },
   "legalTermsUpdate": {
     "title": "服务条款与隐私政策已更",

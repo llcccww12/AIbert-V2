@@ -16,6 +16,9 @@ import (
 
 func (s *Service) RegisterAdmin(router chi.Router) {
 	router.Get("/sessions/{id}", s.sessionDetail)
+	router.Get("/sessions/{id}/sharing-grants", s.readSharedTaskGrants)
+	router.Put("/sessions/{id}/sharing-grants/{memberID}", s.changeSharedTaskGrant)
+	router.Delete("/sessions/{id}/sharing-grants/{memberID}", s.changeSharedTaskGrant)
 	router.Delete("/sessions/{id}", s.clearSession)
 }
 
@@ -121,7 +124,7 @@ func (s *Service) clearSession(w http.ResponseWriter, r *http.Request) {
 	for _, erase := range []func(context.Context, []string) error{
 		q.DeleteModelCalls, q.DeleteMCPCalls, q.DeleteImageCalls,
 		q.DeleteTurnTools, q.DeleteSkillEvents, q.DeleteTurns,
-		q.DeleteSnapshotItems, q.DeleteSnapshots, q.PurgeSessions,
+		q.DeleteSnapshotItems, q.DeleteSnapshots, q.DeleteSharedTaskGrants, q.PurgeSessions,
 	} {
 		if err := erase(r.Context(), ids); err != nil {
 			resource.Fail(r.Context(), w, err)

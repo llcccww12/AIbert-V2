@@ -241,12 +241,8 @@ func (s *Service) lockBindings(ctx context.Context, tx pgx.Tx, publisher string)
 		switch b.Type {
 		case "skill":
 			_, lockErr = sqlc.New(tx).LockImportSkill(ctx, b.ID)
-		case "rule":
-			_, lockErr = sqlc.New(tx).LockImportRule(ctx, b.ID)
 		case "connector":
 			_, lockErr = sqlc.New(tx).LockImportConnector(ctx, b.ID)
-		case "expert":
-			_, lockErr = sqlc.New(tx).LockImportExpert(ctx, b.ID)
 		default:
 			return fmt.Errorf("资源类型不支持: %s", b.Type)
 		}
@@ -293,19 +289,6 @@ func (s *Service) prepareObjects(ctx context.Context, pkg Package, p Preview, r 
 				return nil, nil, err
 			}
 			keys["skill:"+c.Slug], written = key, append(written, key)
-		}
-		if item, ok := r.Experts[c.Slug]; ok && c.Type == "expert" && item.HasAvatar {
-			body, err := pkg.AvatarBytes(item)
-			if err != nil {
-				cleanup()
-				return nil, nil, err
-			}
-			key := "resource-import/experts/" + resource.ID() + ".webp"
-			if err := s.Storage.Put(ctx, key, body, "image/webp"); err != nil {
-				cleanup()
-				return nil, nil, err
-			}
-			keys["expert:"+c.Slug], written = key, append(written, key)
 		}
 		if item, ok := r.Connectors[c.Slug]; ok && c.Type == "connector" && item.HasAvatar {
 			body, err := pkg.ConnectorAvatarBytes(item)
@@ -508,12 +491,8 @@ func applyRetirement(ctx context.Context, tx pgx.Tx, publisher, importID string,
 	switch change.Type {
 	case "skill":
 		err = queries.RetireImportSkill(ctx, change.ResourceID)
-	case "rule":
-		err = queries.RetireImportRule(ctx, change.ResourceID)
 	case "connector":
 		err = queries.RetireImportConnector(ctx, change.ResourceID)
-	case "expert":
-		err = queries.RetireImportExpert(ctx, change.ResourceID)
 	default:
 		return fmt.Errorf("资源类型不支持: %s", change.Type)
 	}
@@ -590,92 +569,8 @@ func writeResource(ctx context.Context, tx pgx.Tx, r Resources, change Change, i
 		preserveOverride(old, payloadObject, overrides, "description")
 		preserveOverride(old, payloadObject, overrides, "enabled")
 		return sqlc.New(tx).UpdateImportSkill(ctx, payload(payloadObject))
-	case "rule":
-		item := r.Rules[change.Slug]
-		ruleDescription := item.Entry.Description
-		if ruleDescription == "" {
-			ruleDescription = description(item.Entry.DescriptionI18n)
-		}
-		data := payload(resource.Object{"id": id, "actor_id": actor, "name": change.Name, "description": ruleDescription, "content": item.Content,
-			"name_i18n": mapOrEmpty(item.Entry.NameI18n), "description_i18n": mapOrEmpty(item.Entry.DescriptionI18n)})
-		if create {
-			return sqlc.New(tx).CreateImportRule(ctx, data)
-		}
-		old, overrides, err := importTarget(ctx, tx, "rule", id)
-		if err != nil {
-			return err
-		}
-		payloadObject := resource.Object{}
-		if err := json.Unmarshal(data, &payloadObject); err != nil {
-			return err
-		}
-		preserveOverride(old, payloadObject, overrides, "name")
-		preserveOverride(old, payloadObject, overrides, "description")
-		preserveOverride(old, payloadObject, overrides, "enabled")
-		return sqlc.New(tx).UpdateImportRule(ctx, payload(payloadObject))
 	case "connector":
 		return writeConnector(ctx, tx, r.Connectors[change.Slug], change, id, actor, objects, opts)
-	case "expert":
-		item := r.Experts[change.Slug]
-		desc := description(item.Entry.DescriptionI18n)
-		queries := sqlc.New(tx)
-		data := payload(resource.Object{"id": id, "actor_id": actor, "name": change.Name,
-			"description": desc, "prompt": item.Prompt, "avatar_s3_key": objects["expert:"+change.Slug],
-			"name_i18n": mapOrEmpty(item.Entry.NameI18n), "description_i18n": mapOrEmpty(item.Entry.DescriptionI18n)})
-		if create {
-			if err := queries.CreateImportExpert(ctx, data); err != nil {
-				return err
-			}
-		} else {
-			old, overrides, err := importTarget(ctx, tx, "expert", id)
-			if err != nil {
-				return err
-			}
-			payloadObject := resource.Object{}
-			if err := json.Unmarshal(data, &payloadObject); err != nil {
-				return err
-			}
-			preserveOverride(old, payloadObject, overrides, "name")
-			preserveOverride(old, payloadObject, overrides, "description")
-			preserveOverride(old, payloadObject, overrides, "enabled")
-			if err := queries.UpdateImportExpert(ctx, payload(payloadObject)); err != nil {
-				return err
-			}
-			if err := queries.ClearImportExpertSkills(ctx, id); err != nil {
-				return err
-			}
-			if err := queries.ClearImportExpertRules(ctx, id); err != nil {
-				return err
-			}
-			if err := queries.ClearImportExpertConnectors(ctx, id); err != nil {
-				return err
-			}
-		}
-		for _, slug := range item.Skills {
-			if ids[slug] == "" {
-				return fmt.Errorf("专家依赖资源未写入: %s", slug)
-			}
-			if err := queries.LinkImportExpertSkill(ctx, sqlc.LinkImportExpertSkillParams{Column1: id, Column2: ids[slug]}); err != nil {
-				return err
-			}
-		}
-		for _, slug := range item.Rules {
-			if ids[slug] == "" {
-				return fmt.Errorf("专家依赖资源未写入: %s", slug)
-			}
-			if err := queries.LinkImportExpertRule(ctx, sqlc.LinkImportExpertRuleParams{Column1: id, Column2: ids[slug]}); err != nil {
-				return err
-			}
-		}
-		for _, slug := range item.Connectors {
-			if ids[slug] == "" {
-				return fmt.Errorf("专家依赖资源未写入: %s", slug)
-			}
-			if err := queries.LinkImportExpertConnector(ctx, sqlc.LinkImportExpertConnectorParams{Column1: id, Column2: ids[slug]}); err != nil {
-				return err
-			}
-		}
-		return nil
 	}
 	return fmt.Errorf("资源类型不支持: %s", change.Type)
 }

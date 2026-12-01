@@ -704,7 +704,7 @@ const inflightCategories = new Map<
   Map<SkillhubCatalogScope, Promise<CategoryListState>>
 >();
 
-export function useCategoryList(scope: SkillhubCatalogScope = 'market'): CategoryListState {
+export function useCategoryList(scope: SkillhubCatalogScope = 'market', accountId?: string | null): CategoryListState {
   const target = useSkillhubTarget();
   const api = useSkillhubBrowseApi();
   const owner = getDataOwnerGeneration();
@@ -715,19 +715,20 @@ export function useCategoryList(scope: SkillhubCatalogScope = 'market'): Categor
   });
 
   useEffect(() => {
-    if (target && !target.ready) return;
+    if (accountId === null || (target && !target.ready)) return;
     let cancelled = false;
     const ownerInflight =
       inflightCategories.get(owner) ??
       new Map<SkillhubCatalogScope, Promise<CategoryListState>>();
     if (!inflightCategories.has(owner)) inflightCategories.set(owner, ownerInflight);
-    const existing = target ? undefined : ownerInflight.get(scope);
+    const sharedRequest = !target && accountId === undefined;
+    const existing = sharedRequest ? ownerInflight.get(scope) : undefined;
     const inflight = existing ?? api.listCategories({ scope, includeEmpty: false })
       .then((res) => (res.success
         ? { categories: res.categories ?? [], totalCount: res.totalCount ?? 0, myTotalCount: res.myTotalCount ?? 0 }
         : EMPTY_CATEGORY_STATE))
       .catch(() => EMPTY_CATEGORY_STATE);
-    if (!existing && !target) ownerInflight.set(scope, inflight);
+    if (!existing && sharedRequest) ownerInflight.set(scope, inflight);
     void inflight.then((next) => {
       if (ownerInflight.get(scope) === inflight) ownerInflight.delete(scope);
       if (ownerInflight.size === 0 && inflightCategories.get(owner) === ownerInflight) {
@@ -738,7 +739,7 @@ export function useCategoryList(scope: SkillhubCatalogScope = 'market'): Categor
       }
     });
     return () => { cancelled = true; };
-  }, [owner, scope, api, target?.ready]);
+  }, [owner, scope, api, target?.ready, accountId]);
 
-  return state.owner === owner && state.scope === scope ? state.value : EMPTY_CATEGORY_STATE;
+  return accountId !== null && state.owner === owner && state.scope === scope ? state.value : EMPTY_CATEGORY_STATE;
 }

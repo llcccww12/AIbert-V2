@@ -29,6 +29,7 @@ export function AlbertFeedbackPage() {
   const { state } = useLocation();
   useRegisterCCAgentSidebar();
   const signIn = useProductSignIn('/issues');
+  const [availabilityRevision, setAvailabilityRevision] = useState(0);
   const [availability, setAvailability] = useState<AlbertFeedbackAvailability | null>(null);
   const [category, setCategory] = useState<AlbertFeedbackInput['category']>('bug');
   const [rating, setRating] = useState('none');
@@ -54,7 +55,7 @@ export function AlbertFeedbackPage() {
       () => { if (active) setAvailability('sign-in'); },
     );
     return () => { active = false; };
-  }, []);
+  }, [availabilityRevision]);
 
   function pickImages(input: HTMLInputElement) {
     const selected = Array.from(input.files ?? []);
@@ -143,7 +144,7 @@ export function AlbertFeedbackPage() {
           ) : availability === 'sign-in' ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-13 text-sidebar-muted">{t('albertFeedback.signInRequired')}</p>
-              <Button type="button" onClick={() => void signIn()}>{t('settings.userProfile.local.signIn')}</Button>
+              <Button type="button" onClick={() => void signIn().then(() => setAvailabilityRevision((value) => value + 1))}>{t('settings.userProfile.local.signIn')}</Button>
             </div>
           ) : (
             <form data-testid="albert-feedback-form" className="flex flex-col gap-5" noValidate onSubmit={submit}>

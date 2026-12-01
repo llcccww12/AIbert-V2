@@ -36,7 +36,8 @@ export function notifySharedTaskMembershipChanged(): void {
 
 /** SharedTask peers have their own authority list, independent of the user's device directory. */
 export function useSharedTaskTasks(): void {
-  const { isAuthenticated, dataOwnerId, dataOwnerRecoveryEpoch } = useAuth();
+  const { isAuthenticated: cloudAuthenticated, albertProfile, dataOwnerId, dataOwnerRecoveryEpoch } = useAuth();
+  const isAuthenticated = cloudAuthenticated || !!albertProfile;
   const ownerGeneration = getDataOwnerGeneration().generation;
   useEffect(() => {
     if (!isAuthenticated) return;

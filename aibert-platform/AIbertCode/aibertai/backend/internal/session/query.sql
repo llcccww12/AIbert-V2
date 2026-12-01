@@ -239,3 +239,43 @@ SELECT session_copy_turn_batch(1000)::integer;
 
 -- name: CutoverTurns :one
 SELECT session_cutover_turns()::boolean;
+
+-- name: SharedTaskAccess :one
+SELECT task.owner_user_id::text AS owner_id,
+    EXISTS (
+        SELECT 1
+        FROM group_users owner_membership
+        JOIN group_users member_membership ON member_membership.group_id = owner_membership.group_id
+        JOIN groups team ON team.id = owner_membership.group_id
+        WHERE owner_membership.user_id = task.owner_user_id AND owner_membership.removed_at IS NULL
+          AND member_membership.user_id = member.id AND member_membership.removed_at IS NULL
+          AND team.deleted_at IS NULL AND team.id <> sqlc.arg(root_group_id)::uuid
+    ) AS same_group,
+    EXISTS (
+        SELECT 1 FROM session_shared_task_grants grant_row
+        WHERE grant_row.session_id = task.id AND grant_row.user_id = member.id
+    ) AS explicitly_granted
+FROM sessions task
+JOIN users owner_account ON owner_account.id = task.owner_user_id AND owner_account.status = 'active' AND owner_account.deleted_at IS NULL
+JOIN users member ON member.id = sqlc.arg(user_id)::uuid AND member.status = 'active' AND member.deleted_at IS NULL
+WHERE task.id = sqlc.arg(session_id)::uuid AND task.host_verified AND NOT task.placeholder
+  AND (task.owner_user_id = sqlc.arg(caller_id)::uuid OR member.id = sqlc.arg(caller_id)::uuid)
+  AND task.deleted_at IS NULL AND task.client_deleted_at IS NULL AND task.purged_at IS NULL;
+
+-- name: ListSharedTaskGrants :many
+SELECT u.id::text AS user_id, u.name, stg.created_at
+FROM session_shared_task_grants stg
+JOIN users u ON u.id = stg.user_id
+WHERE stg.session_id = $1::uuid
+ORDER BY stg.created_at, u.id;
+
+-- name: GrantSharedTask :execrows
+INSERT INTO session_shared_task_grants (session_id, user_id, granted_by_user_id)
+VALUES (sqlc.arg(session_id)::uuid, sqlc.arg(user_id)::uuid, sqlc.arg(admin_id)::uuid)
+ON CONFLICT (session_id, user_id) DO NOTHING;
+
+-- name: RevokeSharedTask :execrows
+DELETE FROM session_shared_task_grants WHERE session_id = sqlc.arg(session_id)::uuid AND user_id = sqlc.arg(user_id)::uuid;
+
+-- name: DeleteSharedTaskGrants :exec
+DELETE FROM session_shared_task_grants WHERE session_id = ANY(sqlc.arg(session_ids)::uuid[]);

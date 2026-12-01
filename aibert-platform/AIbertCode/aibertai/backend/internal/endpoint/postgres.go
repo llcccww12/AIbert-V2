@@ -104,13 +104,9 @@ func (p *Postgres) Active(ctx context.Context, user string) ([]Endpoint, error) 
 	if err != nil {
 		return nil, err
 	}
-	names, err := cloudNames(ctx, q, user, rows)
-	if err != nil {
-		return nil, err
-	}
 	out := make([]Endpoint, 0, len(rows))
 	for _, row := range rows {
-		out = append(out, namedEndpoint(row, names))
+		out = append(out, fromRow(row))
 	}
 	return out, err
 }
@@ -119,12 +115,7 @@ func (p *Postgres) Get(ctx context.Context, user, machine string) (Endpoint, err
 	if err != nil {
 		return Endpoint{}, missing(err)
 	}
-	rows := []sqlc.Endpoint{row}
-	names, err := cloudNames(ctx, sqlc.New(p.pool), user, rows)
-	if err != nil {
-		return Endpoint{}, err
-	}
-	return namedEndpoint(rows[0], names), nil
+	return fromRow(row), nil
 }
 func rollback(ctx context.Context, tx pgx.Tx, user, operation string) {
 	if err := tx.Rollback(ctx); err != nil && ctx.Err() == nil &&
@@ -149,13 +140,9 @@ func (p *Postgres) Page(ctx context.Context, user string, page, size int) (Page,
 	if err != nil {
 		return Page{}, err
 	}
-	names, err := cloudNames(ctx, q, user, rows)
-	if err != nil {
-		return Page{}, err
-	}
 	out := Page{Items: make([]Endpoint, 0, len(rows)), Total: total, Page: page, Size: size}
 	for _, row := range rows {
-		out.Items = append(out.Items, namedEndpoint(row, names))
+		out.Items = append(out.Items, fromRow(row))
 	}
 	return out, tx.Commit(ctx)
 }
@@ -174,15 +161,10 @@ func (p *Postgres) transaction(ctx context.Context, user string, fn func(*sqlc.Q
 	if err != nil {
 		return Endpoint{}, err
 	}
-	rows := []sqlc.Endpoint{row}
-	names, err := cloudNames(ctx, q, user, rows)
-	if err != nil {
-		return Endpoint{}, err
-	}
 	if err = tx.Commit(ctx); err != nil {
 		return Endpoint{}, err
 	}
-	return namedEndpoint(rows[0], names), nil
+	return fromRow(row), nil
 }
 func (p *Postgres) Register(ctx context.Context, user string, h Hello) (Endpoint, error) {
 	return p.transaction(ctx, user, func(q *sqlc.Queries, tx pgx.Tx) (sqlc.Endpoint, error) {

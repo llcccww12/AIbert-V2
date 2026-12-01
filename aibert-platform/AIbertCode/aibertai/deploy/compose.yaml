@@ -45,8 +45,6 @@ services:
     build:
       context: ..
       dockerfile: deploy/backend.Dockerfile
-      args:
-        ENGINE_BUILD_VERSION: ${ENGINE_BUILD_VERSION:-}
     environment:
       AIBERTAI_DATABASE_URL: *database-url
       AIBERTAI_HTTP_ADDR: 0.0.0.0:8080
@@ -59,20 +57,42 @@ services:
       AIBERTAI_INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:?Set INITIAL_ADMIN_EMAIL in deploy/.env}
       AIBERTAI_INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:?Set INITIAL_ADMIN_PASSWORD in deploy/.env}
       AIBERTAI_RUNTIME_STATE_DIR: /var/lib/aibertai
+      AIBERTAI_PLUGIN_MARKET_DIR: /data/plugin-market
+      AIBERTAI_DESKTOP_RELEASE_DIR: /data/releases/desktop
+      AIBERTAI_SHARED_RELAY_URL: http://127.0.0.1:18483
+      AIBERTAI_SHARED_RELAY_KEY: ${SHARED_RELAY_KEY:?Run bash deploy/stack.sh up}
       AIBERTAI_DESIGN_PUBLIC_CACHE_DIR: ${DESIGN_PUBLIC_CACHE_DIR:-}
-      AIBERTAI_ENGINE_RELEASE_DIR: ${ENGINE_RELEASE_DIR:-/opt/aibertai/host-releases}
-      AIBERTAI_ENGINE_VERSION: ${ENGINE_VERSION:-}
-      AIBERTAI_ENVIRONMENT_RUNTIME_DIR: ${ENVIRONMENT_RUNTIME_DIR:-}
-      AIBERTAI_ENVIRONMENT_RUNTIME_VERSION: ${ENVIRONMENT_RUNTIME_VERSION:-}
     volumes:
       - runtime:/var/lib/aibertai
       - ./data/design-cache:/data/design-cache:ro
       - ./data/releases:/data/releases:ro
+      - ./data/plugin-market:/data/plugin-market
     depends_on:
       postgres:
         condition: service_healthy
       object-storage:
         condition: service_started
+    restart: unless-stopped
+
+  sharing-relay:
+    build:
+      context: ../../../..
+      dockerfile: aibert-platform/AIbertCode/aibertai/deploy/relay.Dockerfile
+    network_mode: service:backend
+    command: ["/var/lib/aibert-relay", "http://127.0.0.1:8080", "${PUBLIC_URL:?Set PUBLIC_URL in deploy/.env}", "18483"]
+    environment:
+      AIBERTAI_SHARED_RELAY_KEY: ${SHARED_RELAY_KEY:?Run bash deploy/stack.sh up}
+    volumes:
+      - sharing-relay:/var/lib/aibert-relay
+    depends_on:
+      backend:
+        condition: service_started
+        restart: true
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:18483/api/agent-net/info").then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))']
+      interval: 3s
+      timeout: 4s
+      retries: 20
     restart: unless-stopped
 
   admin:
@@ -101,3 +121,4 @@ volumes:
   postgres:
   object-storage:
   runtime:
+  sharing-relay:

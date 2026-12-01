@@ -35,7 +35,7 @@ vi.mock('../../manifestService.js', () => ({
   getCachedManifest: () => mocks.cachedManifest,
   fetchManifest: mocks.fetchManifest,
   getPlatformKey: () => process.platform === 'win32' ? 'win32-x64' : process.platform === 'linux' ? 'linux-x64' : 'darwin-arm64',
-  getBaseUrl: () => 'https://cdn.test',
+  getAgentRuntimeBaseUrl: () => 'https://cdn.test',
 }));
 vi.mock('../../downloader/index.js', () => ({
   download: mocks.download,

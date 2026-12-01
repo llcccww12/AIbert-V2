@@ -749,7 +749,7 @@ func (h *relaySessionHost) acp(w http.ResponseWriter, r *http.Request) {
 					}
 				case "_monkeyai/config/models/get", "_monkeyai/config/models/save", "_monkeyai/config/models/delete", "_monkeyai/config/models/create-many", "_monkeyai/config/models/test", "_monkeyai/config/models/discover",
 					"_monkeyai/resources/get", "_monkeyai/resources/save", "_monkeyai/resources/delete",
-					"_monkeyai/resources/experts/details", "_monkeyai/resources/experts/tags", "_monkeyai/resources/connectors/tags", "_monkeyai/resources/skills/tags",
+					"_monkeyai/resources/connectors/tags", "_monkeyai/resources/skills/tags",
 					"_monkeyai/resources/skills/content", "_monkeyai/resources/skills/manifest", "_monkeyai/resources/skills/create",
 					"_monkeyai/resources/connectors/test", "_monkeyai/resources/connectors/authorize",
 					"_monkeyai/resources/connectors/authorization", "_monkeyai/resources/connectors/credentials",
@@ -764,7 +764,6 @@ func (h *relaySessionHost) acp(w http.ResponseWriter, r *http.Request) {
 					"_monkeyai/session/tool_output", "_monkeyai/runtime/status",
 					"_monkeyai/preferences/model-thinking/set", "_monkeyai/resources/recipients", "_monkeyai/resources/share", "_monkeyai/users/search", "_monkeyai/groups/search",
 					"_monkeyai/drafts", "_monkeyai/draft/set",
-					"_monkeyai/environments/list", "_monkeyai/environments/get", "_monkeyai/environments/operations", "_monkeyai/environments/runtime", "_monkeyai/environments/change",
 					"_monkeyai/config/goals/set", "_monkeyai/config/display/set", "_monkeyai/billing/account", "_monkeyai/billing/entries",
 					"_monkeyai/profile/avatar":
 					if h.local == nil {
@@ -885,17 +884,24 @@ func (h *relaySessionHost) acp(w http.ResponseWriter, r *http.Request) {
 								selected, fault = h.desktopSelectedModel(ctx, p.Meta.Model)
 							}
 							if fault == nil {
-								var expert desktopExpert
-								if p.Meta.Profile != "" {
-									expert, fault = h.resolveDesktopExpert(ctx, p.Meta.Profile)
+								var profile expertSelection
+								switch p.Meta.Profile {
+								case "":
+								case designExpertID:
+									if h.local == nil || h.designBridge == nil {
+										fault = errors.New("invalid_session_parameters")
+									} else {
+										profile = expertSelection{ID: designExpertID, Name: "创作模式"}
+									}
+								default:
+									fault = errors.New("invalid_session_parameters")
 								}
 								if fault == nil {
-									dsh := h.local != nil && h.live.dsh != nil
-									available := dsh && expert.allowsAgentTeam()
+									available := h.local != nil && h.live.dsh != nil
 									if p.Meta.AgentTeamEnabled != nil && *p.Meta.AgentTeamEnabled && !available {
 										fault = errors.New("agent_team_unavailable")
 									} else {
-										id, fault = h.live.createSessionWithTeam(p.Meta.OperationID, p.CWD, p.Meta.ProjectID, selected, expert.expertSelection, p.Meta.Thinking, p.Meta.Mode, p.Meta.MediaModels, dsh, p.Meta.AgentTeamEnabled, &available)
+										id, fault = h.live.createSessionWithTeam(p.Meta.OperationID, p.CWD, p.Meta.ProjectID, selected, profile, p.Meta.Thinking, p.Meta.Mode, p.Meta.MediaModels, available, p.Meta.AgentTeamEnabled, &available)
 									}
 								}
 							}

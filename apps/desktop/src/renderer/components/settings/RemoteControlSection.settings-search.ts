@@ -31,23 +31,6 @@ export const remoteControlSettings = defineSettings({
     keywordKeys: ['settings.devices.delete', 'settings.devices.deleteTitle', 'settings.devices.rejoin.action', 'settings.devices.rejoin.hint'],
     aliases: ['device link', 'devices', 'device management', '设备互联', '我的设备', '设备列表', '设备管理'],
   },
-  // 「我的设备」里的「云主机」一行:开通、查看进度与管理都在账号中心完成,这里只是入口。
-  // 只有组织成员才有云主机入口(useCloudComputerEntry),个人账号搜不到这一行。
-  cloudComputer: {
-    id: 'remoteControl.cloudComputer',
-    isVisible: ({ mode, membershipKind }) => mode === 'cloud' && membershipKind === 'org',
-    tab: 'remote-control',
-    targetId: 'settings-search-target-remote-devices',
-    titleKey: 'settings.remoteControl.cloudComputer.title',
-    sectionKey: 'settings.remoteControl.sections.myDevices',
-    // 按钮名在各语言里都能搜到(添加云主机 / 查看进度 / 管理云主机)。
-    keywordKeys: [
-      'settings.remoteControl.cloudComputer.actions.addCloud',
-      'settings.remoteControl.cloudComputer.actions.preparingCloud',
-      'settings.remoteControl.cloudComputer.actions.manageCloud',
-    ],
-    aliases: ['cloud computer', 'cloud desktop', 'cloud host', '云主机', '云电脑'],
-  },
   // 「这台电脑」卡片里的 SSH 访问(只在 macOS / Linux、非托管云实例上有;主开关关着时落到「我的设备」)。
   sshAccess: {
     id: 'remoteControl.sshAccess',

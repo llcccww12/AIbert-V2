@@ -2672,8 +2672,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('auth:accounts:begin-add'),
   authCancelAddAccount: (): Promise<void> => ipcRenderer.invoke('auth:accounts:cancel-add'),
   authEnterLocal: () => ipcRenderer.invoke('auth:enter-local'),
-  getAlbertServerUrl: (): Promise<string | null> => ipcRenderer.invoke('auth:albert-server-url'),
-  signInToAlbert: (serverUrl: string) => ipcRenderer.invoke('auth:albert-sign-in', serverUrl),
+  getAlbertAccountProfile: () => ipcRenderer.invoke('auth:albert-profile'),
+  listAlbertMcpConnectors: (): Promise<import('../shared/customMcp').AlbertMcpConnector[]> =>
+    ipcRenderer.invoke('albert:mcp-catalog'),
+  signInToAlbert: () => ipcRenderer.invoke('auth:albert-sign-in'),
+  updateAlbertAvatar: (avatar: import('../main/profileEdit').AvatarAction) =>
+    ipcRenderer.invoke('profile:albert-update-avatar', avatar),
   getAlbertFeedbackAvailability: (): Promise<import('../shared/albertFeedback').AlbertFeedbackAvailability> =>
     ipcRenderer.invoke('albert-feedback:availability'),
   submitAlbertFeedback: (input: import('../shared/albertFeedback').AlbertFeedbackInput):
@@ -5507,7 +5511,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onChanged: fanOutProviderGroupChanged,
   },
   deviceLink: {
-    cloudComputerEntry: (): Promise<unknown> => ipcRenderer.invoke(DEVICE_LINK_INVOKE.CLOUD_COMPUTER_ENTRY),
     confirmSkillMutation: (deviceId: string, operationId: string): Promise<import('../shared/remoteSkills').RemoteSkillReceipt> => ipcRenderer.invoke('device-link:confirm-skill-mutation', { deviceId, operationId }),
     pickPluginPackage: (deviceId: string): Promise<{ attachment: string } | null> => ipcRenderer.invoke('device-link:pick-plugin-package', deviceId),
     taskMigration: (deviceId: string | null, request: import('@cindy/device-link').TaskMigrationRequest): Promise<import('@cindy/device-link').TaskMigrationView> =>

@@ -142,33 +142,6 @@ func TestResolveConnectorTools(t *testing.T) {
 				t.Fatal("连接列表不应查询远端工具")
 			}
 
-			expert := resource.ID()
-			catalogExec(t, r, "INSERT INTO experts(id,owner_user_id,ownership_type,name,description,prompt,created_by_user_id) VALUES($1,$2,'user','专家','描述','提示词',$2)", expert, user)
-			catalogExec(t, r, "INSERT INTO expert_connectors(expert_id,connector_id,required,tool_allowlist) VALUES($1,$2,true,ARRAY['visible'])", expert, connector)
-			expertInput := resource.Object{"expert_id": expert}
-			if mode == "independent" {
-				expertInput["connector_bindings"] = in["connector_bindings"]
-			}
-			expertOut, err := r.Resolve(t.Context(), user, expertInput)
-			if err != nil {
-				t.Fatal(err)
-			}
-			expertConn := expertOut["connectors"].([]resource.Object)[0]
-			expertTools := expertConn["tools"].([]resource.Object)
-			if len(expertTools) != 1 || expertTools[0].String("name") != "visible" || expertConn.String("tools_version") != resource.Hash(expertTools) {
-				t.Fatalf("专家连接的工具或过滤规则丢失: %v", expertConn)
-			}
-			catalogExec(t, r, "UPDATE expert_connectors SET tool_denylist=ARRAY['visible'] WHERE expert_id=$1", expert)
-			denied, err := r.Resolve(t.Context(), user, expertInput)
-			if err != nil {
-				t.Fatal(err)
-			}
-			deniedConn := denied["connectors"].([]resource.Object)[0]
-			deniedTools := deniedConn["tools"].([]resource.Object)
-			if len(deniedTools) != 0 || deniedConn.String("tools_version") != resource.Hash(deniedTools) || denied.String("version") == expertOut.String("version") {
-				t.Fatalf("专家拒绝名单应优先于允许名单，并更新版本: %v", denied)
-			}
-
 			if mode == "independent" {
 				foreign := resource.ID()
 				catalogExec(t, r, "INSERT INTO connector_credentials(id,connector_id,user_id,http_headers,config_revision) VALUES($1,$2,$3,'{\"X-Account\":\"其他用户\"}',1)", foreign, connector, other)

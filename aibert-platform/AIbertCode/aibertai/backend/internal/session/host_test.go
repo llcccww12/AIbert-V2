@@ -65,6 +65,27 @@ func TestVerifiedHostCannotDowngradeToMachineHeader(t *testing.T) {
 	call(raw, "", 200)
 	call(legacy, machine, 403)
 	call(raw, resource.ID(), 409)
+	// The protected sharing decision uses the same verified task. A device
+	// may continue telemetry after remote revocation, but cannot host sharing.
+	checkSharing := func(header string, want int, allowed bool) {
+		t.Helper()
+		req := httptest.NewRequest("POST", "/sessions/"+sessionID+"/shared-task-access?member_id="+user, nil)
+		req.Header.Set("Authorization", "Bearer "+raw)
+		req.Header.Set("X-MAI-Machine-ID", header)
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, req)
+		if response.Code != want {
+			t.Fatalf("shared task status=%d want=%d body=%s", response.Code, want, response.Body.String())
+		}
+		if want == http.StatusOK {
+			var reply struct{ Allowed bool }
+			if err := json.Unmarshal(response.Body.Bytes(), &reply); err != nil || reply.Allowed != allowed {
+				t.Fatalf("shared task allowed=%t expected %t (%v)", reply.Allowed, allowed, err)
+			}
+		}
+	}
+	checkSharing(machine, 200, true)
+	checkSharing(resource.ID(), 409, false)
 	if _, err := s.pool.Exec(t.Context(), "UPDATE sessions SET ended_at=now() WHERE id=$1", sessionID); err != nil {
 		t.Fatal(err)
 	}
@@ -83,6 +104,7 @@ func TestVerifiedHostCannotDowngradeToMachineHeader(t *testing.T) {
 		t.Fatal(err)
 	}
 	call(raw, machine, 200)
+	checkSharing(machine, 200, false)
 	var verified bool
 	if err := s.pool.QueryRow(t.Context(), "SELECT host_verified FROM sessions WHERE id=$1", sessionID).Scan(&verified); err != nil || !verified {
 		t.Fatalf("会话未保存认证宿主：%v", err)

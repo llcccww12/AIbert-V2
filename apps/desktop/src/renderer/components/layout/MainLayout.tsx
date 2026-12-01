@@ -43,6 +43,7 @@ import { WindowControls } from '@/components/title-bar/WindowControls';
 import { UpdateNoticeDialog } from '@/components/UpdateNoticeDialog';
 import { FeishuConflictDialogHost } from '@/components/feishuBot/FeishuConflictDialogHost';
 import { LegalTermsUpdateGate } from '@/components/auth/LegalTermsUpdateGate';
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { useLegalTermsGateBlocking } from '@/components/auth/legalTermsGateState';
 import { StartupRecoveryDialogs } from '@/components/log-support/StartupRecoveryDialogs';
 import { GlobalDropImportListener } from '@/components/layout/GlobalDropImportListener';
@@ -2153,7 +2154,7 @@ export function MainLayout() {
       {/* 另一台电脑在用本机设备身份时提醒一次，带用户去「我的设备」处理。 */}
       <DeviceIdentityConflictNotice />
       {/* 协议更新确认:同意过旧版协议的个人账号须先确认新版才能继续使用(各窗口都挡)。 */}
-      <LegalTermsUpdateGate />
+      {!ALBERT_DESKTOP_BRAND && <LegalTermsUpdateGate />}
     </FeatureSidebarSlotProvider>
   );
 }

@@ -1,7 +1,7 @@
 import type { IncomingMessage } from 'node:http';
 import { AppError, invalidParams, notFound, permissionDenied } from '@cindy/device-link-sharing/errors';
 import { createSharingRepositories, type LinkedProviderShare, type SharingStorage } from '@cindy/device-link-sharing/repositories';
-import { createSharedTaskService } from '@cindy/device-link-sharing/shared-tasks';
+import { createSharedTaskService, type StoredSharedTask } from '@cindy/device-link-sharing/shared-tasks';
 import { createProviderShareService, type ProviderShareServiceOptions } from '@cindy/device-link-sharing/provider-shares';
 import { createHash, randomUUID } from 'node:crypto';
 import { ID_PATTERN, KEY_PATTERN, MAX_GRANT_LIFETIME_MS, type Delegation, type DelegationRequest, type DeviceCertificate } from '@cindy/agent-net-protocol';
@@ -20,6 +20,8 @@ export interface AgentNetSharingOptions {
   providers: Omit<ProviderShareServiceOptions, 'hostStatus' | 'now'>;
   /** Accept linked Device Link provider shares (`linked-provider-shares-v1`); only the account sharing service does. */
   linkedProviderShares?: boolean;
+  sharedTaskAccess?: (task: Pick<StoredSharedTask, 'sessionId' | 'hostDeviceId' | 'ownerAccountId'>, accountId: string) => Promise<boolean>;
+  sharedTasksOnly?: boolean;
 }
 /** Per network: the host's linked V1 shares, and the distinct guest devices waiting on one of them. */
 export const MAX_LINKED_SHARES_PER_NETWORK = 256;
@@ -193,6 +195,8 @@ export function createAgentNetSharing(options: AgentNetSharingOptions, host: Sha
   async function handle(req: IncomingMessage, bytes: Buffer): Promise<unknown> {
     const path = new URL(req.url ?? '/', 'http://localhost').pathname.replace(/^\/api\/agent-net\/(?:private-sharing|sharing)/, '');
     const method = req.method ?? 'GET';
+    if (options.sharedTasksOnly && !/^\/shared-tasks(?:\/|$)/.test(path)
+      && path !== '/transport' && path !== '/transport/status') throw notFound();
     const actor = await options.authenticate(req, bytes, { rootPublicKey: host.rootPublicKey, remember: host.remember });
     if (!actor || typeof actor.accountId !== 'string' || typeof actor.deviceId !== 'string'
       || !actor.accountId || !actor.deviceId || typeof actor.networkId !== 'string' || !ID_PATTERN.test(actor.networkId))
@@ -219,6 +223,9 @@ export function createAgentNetSharing(options: AgentNetSharingOptions, host: Sha
       networkId = member.networkId; return services(actor.networkId, networkId);
     };
     const ordinary = services(actor.networkId);
+    const requireTaskAccess = async (task: Parameters<NonNullable<AgentNetSharingOptions['sharedTaskAccess']>>[0]) => {
+      if (options.sharedTaskAccess && !await options.sharedTaskAccess(task, actor.accountId)) throw permissionDenied();
+    };
     let result: unknown;
     if ((path === '/provider-shares/delegations/prepare' || path === '/provider-shares/delegations/check') && method === 'POST') {
       body(['shareId', 'memberId', 'guestDeviceId', 'executorDeviceId']);
@@ -305,6 +312,11 @@ export function createAgentNetSharing(options: AgentNetSharingOptions, host: Sha
         const repo = createSharingRepositories(host.storage);
         const row = kind === 'shared-task' ? await repo.tasks.find(resourceId) : await repo.providers.findShare(resourceId);
         if (!row) throw notFound();
+        if (kind === 'shared-task' && options.sharedTaskAccess) {
+          const task = await repo.tasks.find(resourceId);
+          if (!task) throw notFound();
+          await requireTaskAccess(task);
+        }
         const attached = kind === 'shared-task' ? await ordinary.tasks.connectDevice(actor, resourceId, memberId, row.hostDeviceId)
           : await ordinary.providers.connectDevice(actor, resourceId, memberId, row.hostDeviceId);
         if (!attached) throw notFound();
@@ -332,11 +344,19 @@ export function createAgentNetSharing(options: AgentNetSharingOptions, host: Sha
       const sessionSource = input.sessionSource === undefined || input.sessionSource === null
         ? input.sessionSource
         : text(input.sessionSource);
-      const row = await tasks.create(actor, text(input.sessionId), text(input.title), sessionSource);
+      const sessionId = text(input.sessionId);
+      await requireTaskAccess({ sessionId, hostDeviceId: actor.deviceId, ownerAccountId: actor.accountId });
+      const row = await tasks.create(actor, sessionId, text(input.title), sessionSource);
       result = { sharedTaskId: row.sharedTaskId, revision: row.revision };
     } else if (path === '/shared-tasks/join' && method === 'POST') {
       body(['invitation', 'displayName']);
-      scoped('shared-task', (await repositories.tasks.findInvitation(digest(input.invitation)))?.sharedTaskId);
+      const invitation = await repositories.tasks.findInvitation(digest(input.invitation));
+      scoped('shared-task', invitation?.sharedTaskId);
+      if (options.sharedTaskAccess) {
+        const task = await repositories.tasks.find(invitation!.sharedTaskId);
+        if (!task) throw notFound();
+        await requireTaskAccess(task);
+      }
       result = await ordinary.tasks.join(actor, text(input.invitation), text(input.displayName));
     } else if (/^\/shared-tasks\/[^/]+(?:\/.*)?$/.test(path)) {
       const parts = path.split('/').slice(2).map(decodeURIComponent), [id, action] = parts;

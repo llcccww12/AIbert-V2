@@ -41,17 +41,6 @@ func TestPrivateDesktopResources(t *testing.T) {
 		case "DELETE /api/v1/skills/" + other:
 			deleted = true
 			body = `{}`
-		case "GET /api/v1/experts":
-			body = `{"experts":[{"id":"` + other + `","name":"Private expert"}],"total_count":1}`
-		case "PUT /api/v1/experts/" + other:
-			var change struct{ Name string }
-			if r.Header.Get("If-Match") != `"4"` || json.NewDecoder(r.Body).Decode(&change) != nil || change.Name != "Updated expert" {
-				t.Error("expert update did not preserve the resource ID and ETag")
-			}
-			w.Header().Set("ETag", `"5"`)
-			body = `{"id":"` + other + `","name":"Updated expert"}`
-		case "GET /api/v1/rules":
-			body = `{"rules":[{"id":"` + other + `","name":"My rule","content":"Be brief"}],"total_count":1}`
 		case "GET /api/v1/connectors":
 			body = `{"connectors":[],"total_count":0}`
 		case "GET /api/v1/connectors/" + other + "/credentials":
@@ -86,12 +75,8 @@ func TestPrivateDesktopResources(t *testing.T) {
 		t.Fatal("save failed", err)
 	}
 	raw, err := json.Marshal(cfg)
-	if err != nil || !strings.Contains(string(raw), `"source":"mine"`) || !strings.Contains(string(raw), "Private expert") {
+	if err != nil || !strings.Contains(string(raw), `"source":"mine"`) {
 		t.Fatalf("catalog not refreshed: %s (%v)", raw, err)
-	}
-	rules := cfg.(map[string]any)["server"].(map[string]any)["rules"].([]json.RawMessage)
-	if len(rules) != 1 || !strings.Contains(string(rules[0]), "My rule") {
-		t.Fatalf("personal rules missing from catalog: %s", rules)
 	}
 	skills := cfg.(map[string]any)["server"].(map[string]any)["skills"].([]map[string]any)
 	if len(skills) != 1 || skills[0]["id"] != other || skills[0]["resourceId"] != other ||
@@ -118,11 +103,6 @@ func TestPrivateDesktopResources(t *testing.T) {
 	result, err := host.localQuery(t.Context(), "_monkeyai/resources/connectors/test", json.RawMessage(`{"id":"`+other+`"}`))
 	if err != nil || string(result.(map[string]any)["result"].(json.RawMessage)) != `{"tool_count":2}` {
 		t.Fatal("connector test failed", err)
-	}
-	_, err = host.desktopResource(t.Context(), "_monkeyai/resources/save",
-		json.RawMessage(`{"kind":"expert","id":"`+other+`","etag":"\"4\"","input":{"name":"Updated expert"}}`))
-	if err != nil {
-		t.Fatal("expert edit failed through the private resource API", err)
 	}
 	_, err = host.desktopResource(t.Context(), "_monkeyai/resources/delete",
 		json.RawMessage(`{"kind":"skill","id":"`+other+`","etag":"\"7\""}`))
@@ -167,36 +147,5 @@ func TestNativeDraftModelProvider(t *testing.T) {
 		if err != nil || string(actual) != tc.want {
 			t.Fatalf("got %s, want %s (%v)", actual, tc.want, err)
 		}
-	}
-}
-
-func TestDSHRulesFollowSettings(t *testing.T) {
-	const required, enabled, off = "d1bd985c-9f71-4b85-937a-c41b1b104d38", "d2bd985c-9f71-4b85-937a-c41b1b104d38", "d3bd985c-9f71-4b85-937a-c41b1b104d38"
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/api/v1/rules" {
-			http.NotFound(w, r)
-			return
-		}
-		_, _ = w.Write([]byte(`{"rules":[{"id":"` + required + `","content":"Required rule","required":true},` +
-			`{"id":"` + enabled + `","content":" Enabled rule "},{"id":"` + off + `","content":"Off rule"}],"total_count":3}`))
-	}))
-	defer server.Close()
-	live := &acpLive{client: &client{server: server.URL, http: server.Client()}, auth: authorization{Access: "account"},
-		connectorPrefs: connectorPreferences{Enabled: map[string]bool{"rule/server/" + enabled: true, "rule/server/" + off: false}}}
-	ctx, err := (&relaySessionHost{live: live}).bindDSHRules(t.Context(), acpSession{})
-	if got, _ := ctx.Value(dshRuleInstructionsKey{}).(string); err != nil || got != "Required rule\n\nEnabled rule" {
-		t.Fatalf("rules = %q (%v)", got, err)
-	}
-	// A conversation's own choice overrides the default from Settings.
-	chat := acpSession{ID: "chat", ConnectorPreferences: &connectorPreferences{Enabled: map[string]bool{"rule/server/" + enabled: false, "rule/server/" + off: true}}}
-	ctx, err = (&relaySessionHost{live: live}).bindDSHRules(t.Context(), chat)
-	if got, _ := ctx.Value(dshRuleInstructionsKey{}).(string); err != nil || got != "Required rule\n\nOff rule" {
-		t.Fatalf("conversation rules = %q (%v)", got, err)
-	}
-	missing := httptest.NewServer(http.NotFoundHandler())
-	defer missing.Close()
-	live.client = &client{server: missing.URL, http: missing.Client()}
-	if ctx, err := (&relaySessionHost{live: live}).bindDSHRules(t.Context(), acpSession{}); err != nil || ctx.Value(dshRuleInstructionsKey{}) != nil {
-		t.Fatalf("backend without rules must not block turns: %v", err)
 	}
 }

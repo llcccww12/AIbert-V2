@@ -1,0 +1,83 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { linkSync, lstatSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Writable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+
+import { parseGetPluginResponse } from '../../packages/plugin-protocol/src/delivery.ts';
+import { validateGhostManifest } from '../../packages/plugin-protocol/src/manifest.ts';
+import { PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES } from '../../packages/plugin-protocol/src/memberUpload.ts';
+
+const requireDesktop = createRequire(new URL('../../apps/desktop/package.json', import.meta.url));
+const JSZip = requireDesktop('jszip');
+const [packagePath, id] = process.argv.slice(2);
+if (!packagePath?.endsWith('.cindy') || !/^c[a-z0-9]{24}$/.test(id ?? '') || process.argv.length !== 4) {
+  throw new Error('用法 node --import tsx scripts/aibert-dev/publish-plugin.mjs <已审批的.cindy 文件> <固定的 c + 24 位小写字母或数字 ID>');
+}
+const dir = process.env.AIBERTAI_PLUGIN_MARKET_DIR ?? join(tmpdir(), 'cindy-aibert-platform-dev', 'plugin-market');
+if (!lstatSync(dir).isDirectory()) throw new Error('插件市场目录需要先由管理员创建');
+const info = lstatSync(packagePath);
+if (!info.isFile() || info.size <= 0 || info.size > PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES) {
+  throw new Error('插件必须是大小符合现有协议的普通文件');
+}
+const bytes = readFileSync(packagePath);
+if (bytes.length !== info.size) throw new Error('插件大小发生变化');
+const zip = await JSZip.loadAsync(bytes);
+const entry = zip.file('ghost.json');
+if (!entry || entry.unsafeOriginalName !== 'ghost.json') throw new Error('插件包根目录须包含 ghost.json');
+const chunks = [];
+let length = 0;
+await pipeline(entry.nodeStream(), new Writable({
+  write(chunk, _encoding, callback) {
+    length += chunk.length;
+    if (length > 256 * 1024) return callback(new Error('插件清单超过 256 KiB'));
+    chunks.push(chunk);
+    callback();
+  },
+}));
+const validated = validateGhostManifest(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+if (!validated.ok) throw new Error(validated.reason);
+const manifest = validated.manifest;
+if (manifest.namespace != null) throw new Error('当前部署目录只支持已审批的全员插件');
+const sha256 = createHash('sha256').update(bytes).digest('hex');
+const plugin = parseGetPluginResponse({ schemaVersion: 2, plugin: {
+  id, ghostId: manifest.id, name: manifest.name, description: manifest.description ?? null,
+  author: manifest.author ?? null, scope: 'public', publisherKind: 'official',
+  namespace: null, organizationId: null, defaultInstall: false,
+  currentRelease: {
+    id: sha256, version: manifest.version, sha256, sizeBytes: bytes.length, icon: null,
+    manifest: { ...manifest, namespace: null }, publishedAt: new Date().toISOString(),
+  },
+} }).plugin;
+const lock = join(dir, '.publish-lock');
+writeFileSync(lock, '', { flag: 'wx', mode: 0o600 });
+const stage = join(dir, `.publish-${randomUUID()}`);
+try {
+  const index = join(dir, 'catalog.json');
+  let catalog;
+  try { catalog = JSON.parse(readFileSync(index, 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; catalog = []; }
+  const current = catalog.find(item => item.id === id);
+  if (current?.ghostId && current.ghostId !== plugin.ghostId) throw new Error('插件 ID 已绑定给其他包');
+  if (current?.currentRelease?.version === manifest.version && current.currentRelease.sha256 !== sha256) {
+    throw new Error('同一个版本不能发布不同内容');
+  }
+  writeFileSync(stage, bytes, { flag: 'wx', mode: 0o600 });
+  const object = join(dir, `${sha256}.cindy`);
+  try { linkSync(stage, object); }
+  catch (error) {
+    if (error.code !== 'EEXIST' || !lstatSync(object).isFile() ||
+        createHash('sha256').update(readFileSync(object)).digest('hex') !== sha256) throw error;
+  }
+  // Unlink the staging name before writing JSON, to preserve the linked archive.
+  rmSync(stage);
+  const next = [...catalog.filter(item => item.id !== id), current?.currentRelease?.sha256 === sha256 ? current : plugin];
+  writeFileSync(stage, JSON.stringify(next, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  renameSync(stage, index);
+  console.log(`已发布部署插件 ${manifest.id}@${manifest.version}`);
+} finally {
+  rmSync(stage, { force: true });
+  rmSync(lock, { force: true });
+}

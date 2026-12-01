@@ -272,15 +272,13 @@ function MemberUsageDetails({ userID }: { userID: string }) {
       >
         <StatisticsCardHeader icon={DocumentValidationIcon} title={t(`${key}.createdResources`)} />
         <CardContent className="min-w-0 overflow-x-auto rounded-xl border border-border/60 bg-card p-0">
-          <div className="grid min-w-[480px] grid-cols-6 divide-x divide-border/60 rtl:divide-x-reverse">
+          <div className="grid min-w-[480px] grid-cols-4 divide-x divide-border/60 rtl:divide-x-reverse">
             {(
               [
                 "models",
                 "knowledge_bases",
                 "skills",
-                "experts",
                 "connectors",
-                "rules",
               ] as const
             ).map((resource) => (
               <div

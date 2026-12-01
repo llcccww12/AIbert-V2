@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
+import { brandProductCopy } from '@cindy/maker-shared/branding';
 
 import {
   compareCindyVersions,
@@ -105,7 +106,7 @@ import {
   ownerScopedUserDataPath,
   type ActiveAppSession,
 } from '../appSessionState.js';
-import { getClientEndpoint } from '../clientEndpointsService.js';
+import { getPluginMarketBaseUrl } from './endpoint.js';
 import { createLogger } from '../logger.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import {
@@ -1012,7 +1013,7 @@ interface MarketSnapshotFlight {
 }
 
 function marketOwnerKey(owner: ActiveAppSession): string {
-  return JSON.stringify([owner.mode, owner.dataOwnerId, owner.generation, getClientEndpoint('pluginApiBaseUrl')]);
+  return JSON.stringify([owner.mode, owner.dataOwnerId, owner.generation, getPluginMarketBaseUrl()]);
 }
 
 function listMarketInstallations(): InstalledGhost[] {
@@ -1451,12 +1452,12 @@ export class PluginMarketService {
     if (cursor !== null && (typeof cursor !== 'string' || !cursor || cursor.length > 4_096))
       throwIpcError('INVALID_PARAMS', 'Invalid Plugin catalog cursor');
     this.requireConfigured();
-    const endpoint = getClientEndpoint('pluginApiBaseUrl');
+    const endpoint = getPluginMarketBaseUrl();
     const owner = canCaptureMarketOwner() ? captureMarketOwner() : null;
     const assertCurrent = () => {
       if (owner) requireSameMarketOwner(owner);
       else if (canCaptureMarketOwner() || isAppSessionBoundaryPending()) throwIpcError('PRECONDITION_FAILED', 'Plugin owner changed');
-      if (endpoint !== getClientEndpoint('pluginApiBaseUrl')) throwIpcError('PRECONDITION_FAILED', 'Plugin endpoint changed');
+      if (endpoint !== getPluginMarketBaseUrl()) throwIpcError('PRECONDITION_FAILED', 'Plugin endpoint changed');
     };
     assertCurrent();
     const page = await this.api.catalog({ scope: 'public', limit: 100, cursor, counts: cursor === null });
@@ -1511,11 +1512,11 @@ export class PluginMarketService {
       throwIpcError('INVALID_PARAMS', 'Invalid Plugin market query');
     const owner = canCaptureMarketOwner() ? captureMarketOwner() : null;
     if (!owner && isAppSessionBoundaryPending()) throwIpcError('PRECONDITION_FAILED', 'Plugin owner is changing');
-    const endpoint = getClientEndpoint('pluginApiBaseUrl');
+    const endpoint = getPluginMarketBaseUrl();
     const assertCurrent = () => {
       if (owner) requireSameMarketOwner(owner);
       else if (canCaptureMarketOwner() || isAppSessionBoundaryPending()) throwIpcError('PRECONDITION_FAILED', 'Plugin owner changed');
-      if (getClientEndpoint('pluginApiBaseUrl') !== endpoint) throwIpcError('PRECONDITION_FAILED', 'Plugin endpoint changed');
+      if (getPluginMarketBaseUrl() !== endpoint) throwIpcError('PRECONDITION_FAILED', 'Plugin endpoint changed');
     };
     const sort = scope === 'custom' ? undefined : input.sort;
     const signatureFor = (order?: string) => crypto.createHash('sha256').update(JSON.stringify([
@@ -1663,9 +1664,9 @@ export class PluginMarketService {
       throwIpcError('INVALID_PARAMS', 'Invalid recommendation Plugin IDs');
     }
     if (renewalIds?.length === 0) return [];
-    if (!getClientEndpoint('pluginApiBaseUrl')) return [];
+    if (!getPluginMarketBaseUrl()) return [];
     const owner = canCaptureMarketOwner() ? captureMarketOwner() : null;
-    const key = owner ? marketOwnerKey(owner) : getClientEndpoint('pluginApiBaseUrl');
+    const key = owner ? marketOwnerKey(owner) : getPluginMarketBaseUrl();
     try {
       const plugins = renewalIds
         ? (await this.api.resolve([...new Set<string>(renewalIds)].map((pluginId, index) => ({ key: String(index), pluginId })))).results
@@ -1673,11 +1674,11 @@ export class PluginMarketService {
         : (await this.api.recommendations(publishers)).plugins;
       if (owner) requireSameMarketOwner(owner);
       else if (canCaptureMarketOwner() || isAppSessionBoundaryPending()) return [];
-      if (key !== (owner ? marketOwnerKey(owner) : getClientEndpoint('pluginApiBaseUrl'))) return [];
+      if (key !== (owner ? marketOwnerKey(owner) : getPluginMarketBaseUrl())) return [];
       const local = owner ? await this.readLocalInstallSnapshot(owner) : EMPTY_LOCAL_INSTALL_SNAPSHOT;
       if (owner) requireSameMarketOwner(owner);
       else if (canCaptureMarketOwner() || isAppSessionBoundaryPending()) return [];
-      if (key !== (owner ? marketOwnerKey(owner) : getClientEndpoint('pluginApiBaseUrl'))) return [];
+      if (key !== (owner ? marketOwnerKey(owner) : getPluginMarketBaseUrl())) return [];
       return plugins.map(plugin => this.toItem(plugin, local));
     } catch (error) {
       if (renewalIds) throw error;
@@ -1725,7 +1726,7 @@ export class PluginMarketService {
     const items: PluginMarketItem[] = [];
     let organizationAccessError: string | null = null;
     let unavailableReason: string | null = null;
-    if (getClientEndpoint('pluginApiBaseUrl')) {
+    if (getPluginMarketBaseUrl()) {
       try {
       for (let offset = 0; offset < targets.length;) {
         const batch = targets.slice(offset, offset + 100);
@@ -1761,7 +1762,7 @@ export class PluginMarketService {
    * Startup, resume and periodic full passes still independently recheck disk. */
   async refreshCatalogForForeground(): Promise<'completed' | 'failed'> {
     const owner = captureMarketOwner();
-    if (!getClientEndpoint('pluginApiBaseUrl')) return 'completed';
+    if (!getPluginMarketBaseUrl()) return 'completed';
     const key = marketOwnerKey(owner);
     const catalog = await this.loadCatalog(owner);
     requireSameMarketOwner(owner);
@@ -1849,7 +1850,7 @@ export class PluginMarketService {
           unavailableCustomSourceNames: [],
         };
       }
-      if (!getClientEndpoint('pluginApiBaseUrl')) {
+      if (!getPluginMarketBaseUrl()) {
         return {
           items: [],
           unavailableReason: 'not-configured',
@@ -1924,7 +1925,7 @@ export class PluginMarketService {
       }
       return snapshot;
     };
-    if (!getClientEndpoint('pluginApiBaseUrl')) {
+    if (!getPluginMarketBaseUrl()) {
       const customDiscovery = await customDiscoveryPromise;
       return customOnlySnapshot(
         customDiscovery,
@@ -1938,7 +1939,7 @@ export class PluginMarketService {
     let customDiscovery: CustomMarketDiscovery;
     let catalogFingerprint: string | null = null;
     const catalogOwnerKey = marketOwnerKey(owner);
-    const catalogServerRoot = getClientEndpoint('pluginApiBaseUrl').replace(/\/+$/, '');
+    const catalogServerRoot = getPluginMarketBaseUrl().replace(/\/+$/, '');
     try {
       // 官方目录与自定义发现并行；单个本地/网络盘来源卡顿不会串行拖住官方请求。
       const [catalog, discovered] = await Promise.all([prefetchedCatalog ?? this.loadCatalog(owner, options.legacyCatalog, refresh), customDiscoveryPromise]);
@@ -1989,7 +1990,7 @@ export class PluginMarketService {
       }
       await yieldMarketReconciliation(owner);
       // Only an exact delivered release proves a legacy installation's reporting endpoint.
-      if (catalogServerRoot === getClientEndpoint('pluginApiBaseUrl').replace(/\/+$/, '')) {
+      if (catalogServerRoot === getPluginMarketBaseUrl().replace(/\/+$/, '')) {
         let rebound = false;
         try {
           await this.withCapturedLedgerMutation(ledger, () => {
@@ -3157,7 +3158,7 @@ export class PluginMarketService {
       name: stripDirectionalControls(plugin.manifest.name),
       description:
         plugin.manifest.description != null
-          ? stripDirectionalControls(plugin.manifest.description)
+          ? brandProductCopy(stripDirectionalControls(plugin.manifest.description))
           : null,
       author:
         plugin.manifest.author != null ? stripDirectionalControls(plugin.manifest.author) : null,
@@ -3317,10 +3318,10 @@ export class PluginMarketService {
     }
 
     options.progress?.expect(plugin.currentRelease.sizeBytes);
-    const downloadServerRoot = getClientEndpoint('pluginApiBaseUrl').replace(/\/+$/, '');
+    const downloadServerRoot = getPluginMarketBaseUrl().replace(/\/+$/, '');
     const download = await this.api.download(plugin.id, plugin.currentRelease.id);
     assertInstallIdentityCurrent();
-    const verifiedServerRoot = downloadServerRoot === getClientEndpoint('pluginApiBaseUrl').replace(/\/+$/, '')
+    const verifiedServerRoot = downloadServerRoot === getPluginMarketBaseUrl().replace(/\/+$/, '')
       ? downloadServerRoot : undefined;
     requireSameMarketOwner(owner);
     if (
@@ -3602,7 +3603,7 @@ export class PluginMarketService {
   }
 
   private requireConfigured(): void {
-    if (!getClientEndpoint('pluginApiBaseUrl')) {
+    if (!getPluginMarketBaseUrl()) {
       throwIpcError('UNSUPPORTED_CAPABILITY', 'Plugin market is not configured');
     }
   }
@@ -3679,7 +3680,7 @@ export class PluginMarketService {
       ghostId: plugin.ghostId,
       ...deliveryNamespaceFields(target),
       name: plugin.name,
-      description: plugin.description,
+      description: plugin.description === null ? null : brandProductCopy(plugin.description),
       author,
       ...(plugin.scope === 'public' && plugin.publisherKind !== undefined ? { publisherKind: plugin.publisherKind } : {}),
       ...(evidence?.packageSha256 && evidence.packageSha256 === record?.sha256
@@ -5270,7 +5271,7 @@ function serverReadmeField(
   return {
     readme: {
       path: plugin.readme.path,
-      markdown: plugin.readme.markdown,
+      markdown: brandProductCopy(plugin.readme.markdown),
       images: Object.fromEntries(plugin.readme.images.map((image) => [image.path, image.url])),
     },
   };

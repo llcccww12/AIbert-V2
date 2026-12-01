@@ -112,9 +112,8 @@ export type MemberAnalysis = {
     models: number
     knowledge_bases: number | null
     skills: number
-    experts: number
     connectors: number
-    rules: number
+
   }
   activity: {
     from: string

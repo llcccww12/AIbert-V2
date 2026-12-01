@@ -303,16 +303,10 @@ func touchShared(ctx context.Context, tx pgx.Tx, groupID string) error {
 	if _, err := q.TouchGrantedModels(ctx, new(groupID)); err != nil {
 		return err
 	}
-	if _, err := q.TouchGrantedRules(ctx, new(groupID)); err != nil {
-		return err
-	}
 	if _, err := q.TouchGrantedSkills(ctx, new(groupID)); err != nil {
 		return err
 	}
-	if _, err := q.TouchGrantedConnectors(ctx, new(groupID)); err != nil {
-		return err
-	}
-	_, err := q.TouchGrantedExperts(ctx, new(groupID))
+	_, err := q.TouchGrantedConnectors(ctx, new(groupID))
 	return err
 }
 

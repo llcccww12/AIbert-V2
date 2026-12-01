@@ -25,7 +25,7 @@ export { UDP_RELAY_HEADER, UDP_RELAY_REGISTER_ACK, UDP_RELAY_DOWN, UDP_RELAY_PRO
  */
 export function udpCredentialsAllowed(wsUrl: string): boolean {
   const url = new URL(wsUrl);
-  return url.protocol === 'wss:' || (url.protocol === 'ws:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname));
+  return url.protocol === 'wss:' || (url.protocol === 'ws:' && ['127.0.0.1', 'localhost', '[::1]', 'aibert.localhost'].includes(url.hostname));
 }
 export class AgentNetClientError extends Error {
   constructor(readonly status: number, readonly code: string) { super(code); }
@@ -68,7 +68,7 @@ export function verifyTransportModeProof(certificate: DeviceCertificate, to: str
 }
 function checkBase(base: string, transport: AgentNetClientTransport = {}): string {
   const url = new URL(base);
-  if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:' && !(url.protocol === 'http:' && (transport.ownerPinnedHttp || ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))))) throw new Error('SECURE_AGENT_NET_URL_REQUIRED');
+  if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:' && !(url.protocol === 'http:' && (transport.ownerPinnedHttp || ['127.0.0.1', 'localhost', '[::1]', 'aibert.localhost'].includes(url.hostname))))) throw new Error('SECURE_AGENT_NET_URL_REQUIRED');
   return stripTrailingSlashes(base);
 }
 export function authorization(identity: Identity, certificate: DeviceCertificate, method: string, path: string, body: string | Uint8Array = ''): string {

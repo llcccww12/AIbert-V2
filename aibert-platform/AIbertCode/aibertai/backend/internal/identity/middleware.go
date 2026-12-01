@@ -116,13 +116,13 @@ func (s *Service) RequireAgent(next http.Handler) http.Handler {
 			p.KeyID = *row.KeyID
 		}
 		if p.Purpose == "runtime" {
-			allowed, err := s.runtimeAllowed(ctx, nil, p.UserID, p.MachineID)
+			allowed, err := s.runtimeAllowed(ctx, nil, p.MachineID)
 			if err != nil {
-				writeError(r.Context(), w, 503, "service_unavailable", "环境状态暂不可用")
+				writeError(r.Context(), w, 503, "service_unavailable", "设备授权状态暂不可用")
 				return
 			}
 			if !allowed {
-				writeError(r.Context(), w, 503, "authorization_state_unavailable", "云环境当前不可访问")
+				writeError(r.Context(), w, 503, "authorization_state_unavailable", "该设备属于已下线的云电脑")
 				return
 			}
 		}
@@ -153,7 +153,7 @@ func runtimeRoute(p Principal, method, path string) bool {
 		return true
 	}
 	if method == "GET" {
-		for _, prefix := range []string{"/models", "/rules", "/skills", "/experts", "/connectors"} {
+		for _, prefix := range []string{"/models", "/skills", "/connectors"} {
 			if path == prefix || strings.HasPrefix(path, prefix+"/") {
 				return true
 			}

@@ -19,6 +19,8 @@ import (
 func (s *Service) RegisterAgent(router chi.Router) {
 	router.With(identity.RequireScope("session:read")).Get("/sessions", s.sessionIndex)
 	router.With(identity.RequireScope("session:read")).Get("/sessions/{id}", s.sessionIndex)
+	router.With(identity.RequireScope("session:report")).Get("/sessions/{id}/shared-task-access", s.sharedTaskAccess)
+	router.With(identity.RequireScope("session:report")).Post("/sessions/{id}/shared-task-access", s.sharedTaskAccess)
 	router.Put("/sessions/{id}", s.putSession)
 	router.Post("/sessions/{id}/turns", s.postTurns)
 }

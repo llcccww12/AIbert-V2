@@ -368,21 +368,25 @@ export function AboutSection() {
           />
         )}
         <AutoUpdateToggleRow />
-        <AnalyticsToggleRow />
+        {!ALBERT_DESKTOP_BRAND && <AnalyticsToggleRow />}
         <AgentVersionsRows />
         <DebugLogToggleRow />
         <SettingsBlock id={aboutSettings.logsDirLabel.targetId} className="p-0">
           <OpenLogsRow />
         </SettingsBlock>
-        <CrashAutoUploadToggleRow />
-        <SettingsBlock id={aboutSettings.logUploadUploadLabel.targetId} className="p-0">
-          <UploadLogsRow />
-        </SettingsBlock>
+        {!ALBERT_DESKTOP_BRAND && (
+          <>
+            <CrashAutoUploadToggleRow />
+            <SettingsBlock id={aboutSettings.logUploadUploadLabel.targetId} className="p-0">
+              <UploadLogsRow />
+            </SettingsBlock>
+          </>
+        )}
         <LegalLinksRows />
         </>
       }
     >
-      <SocialLinksPanel />
+      {!ALBERT_DESKTOP_BRAND && <SocialLinksPanel />}
     </AboutSectionView>
   );
 }
@@ -417,6 +421,7 @@ export function AboutSectionView({
 
 export function LegalLinksRows() {
   const { t } = useTranslation();
+  if (ALBERT_DESKTOP_BRAND) return null;
 
   return (
     <>

@@ -2,7 +2,7 @@ import { api } from "./api.ts"
 import type { AuthorizationSelection } from "./authorization-groups"
 import type { ResourceRow } from "./resources"
 
-export type ResourceBatchKind = "skill" | "expert" | "connector" | "rule"
+export type ResourceBatchKind = "skill" | "connector"
 export type ResourceBatchChange =
   | { action: "enable" }
   | { action: "disable" }
@@ -18,8 +18,7 @@ export type ResourceBatchResource = Pick<
   | "origin"
   | "revision"
   | "grants"
-> &
-  Partial<Pick<ResourceRow, "prompt" | "content">>
+>
 export type ResourceBatchProgress = { completed: number; total: number }
 export type ResourceBatchResult = {
   succeeded: string[]
@@ -30,9 +29,7 @@ export type ResourceBatchResult = {
 type Request = (path: string, init: RequestInit) => Promise<unknown>
 const endpoints: Record<ResourceBatchKind, string> = {
   skill: "skills",
-  expert: "experts",
   connector: "connectors",
-  rule: "rules",
 }
 
 export async function applyResourceBatch(
@@ -80,7 +77,6 @@ export async function applyResourceBatch(
       } else if (update.action === "delete") {
         await request(path, { method: "DELETE", headers })
       } else if (update.action === "tags") {
-        // Save validators require the canonical prompt/content for these kinds.
         // Omitted associations, credentials, grants and enabled remain untouched.
         await request(path, {
           method: "PUT",
@@ -88,8 +84,6 @@ export async function applyResourceBatch(
           body: JSON.stringify({
             name: item.name,
             description: item.description,
-            ...(kind === "expert" ? { prompt: item.prompt } : {}),
-            ...(kind === "rule" ? { content: item.content } : {}),
             tag_ids: [...new Set(update.tagIds)],
           }),
         })

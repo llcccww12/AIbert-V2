@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
 const inbox = join(tmpdir(), 'cindy-aibert-platform-dev', 'email-capture');
-const fixtureAddress = /^RCPT TO:<([a-z0-9][a-z0-9_.+-]{0,63}@cindy-aibert\.test)>$/i;
+const fixtureAddress = /^RCPT TO:<([a-z0-9][a-z0-9_.+-]{0,63}@aibert\.test)>$/i;
 mkdirSync(inbox, { recursive: true, mode: 0o700 });
 
 createServer((socket) => {
@@ -47,7 +47,7 @@ createServer((socket) => {
       send('250 OK');
     } else if (/^RCPT TO:/i.test(line)) {
       recipient = fixtureAddress.exec(line)?.[1].toLowerCase();
-      send(recipient ? '250 OK' : '550 Fixture accepts @cindy-aibert.test only');
+      send(recipient ? '250 OK' : '550 Fixture accepts @aibert.test only');
     } else if (line === 'DATA' && recipient) {
       message = [];
       messageLength = 0;

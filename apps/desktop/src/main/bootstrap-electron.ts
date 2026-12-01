@@ -352,11 +352,10 @@ import { readXCompanionAssignment } from './hook-control/ipc.js';
 import type { BotControlState } from '@cindy/mcps';
 import { setTelegramRemoteSource } from './device-link/telegramRemoteControl';
 import * as authManager from './authManager';
-import { clearAlbertAuthorization, connectAlbertModel, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled } from './albertLogin';
+import { clearAlbertAuthorization, connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, updateAlbertAvatar } from './albertLogin';
 import { startAlbertDevicePresence } from './albertDevicePresence';
 import { setAlbertTaskReportingAuthorization } from './albertTaskReporter';
 import { submitAlbertFeedback } from './albertFeedback';
-import { parseAlbertServerUrl } from '../shared/albertServerUrl';
 import { upsertCustomProviderFromMain } from './maker-ipc/providerHandlers';
 import { createAuthCredentialRecovery } from './authCredentialRecovery';
 import {
@@ -775,6 +774,7 @@ import { configureProjectDirectoryProbe } from './projectDirectoryValidation.js'
 // 设备互联(跨设备远程控制): relay 连接 host + 开关/设备列表 IPC
 import {
   initDeviceLinkService,
+  syncAlbertSharingConnection,
   getDeviceLinkStatus,
   getDeviceLinkConnectionIssue,
   rejoinThisDevice,
@@ -1292,6 +1292,7 @@ import {
 } from '../shared/subagentModelSettings.js';
 import { isBrowserOpenablePath } from '../shared/browserOpenableExts.js';
 import { resolveConsoleExternalUrlForDesktop } from './consoleHandoff.js';
+import { isCindyServiceUrl } from '../shared/cindyServiceUrl.js';
 import {
   getClientEndpoint,
   getClientEndpointForRealm,
@@ -1391,6 +1392,7 @@ import {
   refreshForegroundMarketPlugins,
 } from './plugin-market/registerIpc.js';
 import { getPluginMarketService } from './plugin-market/service.js';
+import { configurePrivatePluginMarket } from './plugin-market/endpoint.js';
 import { installLocalPluginShare } from './plugin-market/localSharing.js';
 import { StableOwnerPostCommitStep } from './stableOwnerPostCommit.js';
 import { registerPluginContributionsIpc } from './plugin-contributions/registerIpc.js';
@@ -5243,6 +5245,7 @@ const createWindow = () => {
     const parsed = new URL(url);
     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
       event.preventDefault();
+      if (ALBERT_DESKTOP_BRAND && isCindyServiceUrl(parsed)) return;
       shell.openExternal(url);
     }
   });
@@ -5250,7 +5253,7 @@ const createWindow = () => {
     if (isInternalUrl(url)) return { action: 'allow' };
     const parsed = new URL(url);
     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      shell.openExternal(url);
+      if (!ALBERT_DESKTOP_BRAND || !isCindyServiceUrl(parsed)) shell.openExternal(url);
     }
     return { action: 'deny' };
   });
@@ -7234,18 +7237,26 @@ const registerIpcHandlers = () => {
   // ── Auth IPC handlers (delegated to authManager) ──
 
   const companyReporting = !hostClientMode ? createCompanyTokenReporting(onAnalyticsPermissionChange) : null;
-  let reconcileAlbertTelemetry: (() => void) | undefined;
+  const canUseAlbertLogin = () => ALBERT_DESKTOP_BRAND && isAlbertLoginEnabled() && !hostClientMode;
+  if (canUseAlbertLogin()) configurePrivatePluginMarket(() => hasAlbertAuthorization() ? getAlbertServerUrl() ?? '' : '');
+  let enterAlbertWorkspace: Promise<authManager.AuthState> | undefined;
+  let reconcileAlbertTelemetry: ((restart?: boolean) => void) | undefined;
   app.once('will-quit', () => companyReporting?.dispose());
-  ipcMain.handle('auth:initialize', async () => {
+  ipcMain.handle('auth:initialize', async (event) => {
     try {
       let pendingCompletion: Promise<authManager.AuthState> | null = null;
-      const state = await authManager
+      let state = await authManager
         .initialize({
           onColdStartPending: (completion) => {
             pendingCompletion = completion;
           },
         })
         .finally(() => { if (!hostClientMode) authCredentialRecovery.request(); });
+      if (canUseAlbertLogin() && state.mode === 'signed-out' && !getAlbertServerUrl()) {
+        assertTrustedAppRendererEvent(event);
+        enterAlbertWorkspace ??= authManager.enterLocalMode().finally(() => { enterAlbertWorkspace = undefined; });
+        state = await enterAlbertWorkspace;
+      }
       // 启动里程碑记在这里而不是 authManager.initialize() 体内:那个函数会被
       // authColdStartRecovery 测试按源码抽出单独执行。冷启动门超时先返回时,
       // 以后台完成的那次登录为准。
@@ -7375,7 +7386,6 @@ const registerIpcHandlers = () => {
     return authManager.enterLocalMode();
   });
 
-  const canUseAlbertLogin = () => ALBERT_DESKTOP_BRAND && isAlbertLoginEnabled() && !hostClientMode;
   if (canUseAlbertLogin()) {
     let telemetryOwner: string | null = null;
     let disconnectDevice: (() => void) | null = null;
@@ -7384,13 +7394,16 @@ const registerIpcHandlers = () => {
       disconnectDevice = null;
       telemetryOwner = null;
     };
-    const reconcile = () => {
-      if (isQuitting || isAppSessionBoundaryPending() || getActiveAppSession().mode !== 'local') return;
+    const reconcile = (restart = false) => {
+      if (isQuitting || isAppSessionBoundaryPending() || !hasAlbertAuthorization()) return;
       const owner = activeOwnerScopeKey();
-      if (owner === telemetryOwner) return;
+      if (!restart && owner === telemetryOwner) return;
       disconnect();
       telemetryOwner = owner;
-      disconnectDevice = startAlbertDevicePresence(getAlbertTelemetryAuthorization, setAlbertTaskReportingAuthorization);
+      disconnectDevice = startAlbertDevicePresence(getAlbertTelemetryAuthorization, (device) => {
+        setAlbertTaskReportingAuthorization(device);
+        if (device) syncAlbertSharingConnection();
+      });
     };
     const stopOnBoundary = onAppSessionInvalidated(disconnect);
     const stopOnAuth = authManager.onAuthStateChange(() => queueMicrotask(reconcile));
@@ -7401,9 +7414,15 @@ const registerIpcHandlers = () => {
       disconnect();
     });
   }
-  ipcMain.handle('auth:albert-server-url', (event) => {
+  ipcMain.handle('auth:albert-profile', (event) => {
     assertTrustedAppRendererEvent(event);
-    return canUseAlbertLogin() ? getAlbertServerUrl() : null;
+    return canUseAlbertLogin() ? getAlbertAccountProfile() : null;
+  });
+  ipcMain.handle('albert:mcp-catalog', async (event) => {
+    assertTrustedAppRendererEvent(event);
+    if (!canUseAlbertLogin() || !hasAlbertAuthorization()) return [];
+    const { listAlbertMcpConnectors } = await import('./albertMcpCatalog.js');
+    return listAlbertMcpConnectors();
   });
   ipcMain.handle('albert-feedback:availability', (event) => {
     assertTrustedAppRendererEvent(event);
@@ -7416,50 +7435,54 @@ const registerIpcHandlers = () => {
   });
 
   let albertLoginPending = false;
-  ipcMain.handle('auth:albert-sign-in', async (event, serverUrl: unknown) => {
+  ipcMain.handle('auth:albert-sign-in', async (event) => {
     assertTrustedAppRendererEvent(event);
-    const origin = parseAlbertServerUrl(serverUrl);
-    if (!origin) throwIpcError('INVALID_PARAMS', `Invalid ${BRAND_NAME} server address`);
-    if (!canUseAlbertLogin() || getActiveAppSession().mode !== 'signed-out' || albertLoginPending) {
+    if (!canUseAlbertLogin() || getActiveAppSession().mode === 'cloud' || albertLoginPending) {
       throwIpcError('PRECONDITION_FAILED', `${BRAND_NAME} sign-in is unavailable`);
     }
     albertLoginPending = true;
     try {
       await authManager.waitForSessionInvalidation();
-      const connection = await connectAlbertModel(origin);
-      let authorizationStaged = false;
+      const initialOwner = activeOwnerScopeKey();
+      const connection = await connectAlbertModel();
+      let enteredOwner: string | null = null;
       try {
-        if (getActiveAppSession().mode !== 'signed-out') throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
-        // The current local workspace is bound to one account and server. Keep
-        // that identity fixed before writing an owner-scoped model credential.
-        connection.bindLocalProfile();
-        // enterLocalMode can show the feedback route before the model setup
-        // finishes. Stage its verified grant before publishing the owner.
-        connection.rememberAuthorization();
-        authorizationStaged = true;
-        const state = await authManager.enterLocalMode();
-        const owner = getActiveAppSession().dataOwnerId;
-        if (!owner) throw new Error('Missing local profile');
-        const storage = await localDbEnsureReady(owner);
-        if (!storage.ready) throw new Error('Could not open the local profile');
-        const db = await ensureLifecycleDbClient(owner);
-        if (db.mode === 'failed' || db.mode === 'skipped') throw new Error('Could not open the local profile');
-        const saved = await upsertCustomProviderFromMain(connection.config, connection.keys);
-        if (!saved.ok) throw new Error(`Could not save the ${BRAND_NAME} model connection`);
+        if (activeOwnerScopeKey() !== initialOwner || isAppSessionBoundaryPending()) {
+          throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
+        }
+        let state = authManager.getAuthState();
+        if (state.mode !== 'local') {
+          state = await authManager.enterLocalMode();
+          enteredOwner = activeOwnerScopeKey();
+        }
+        const localOwner = activeOwnerScopeKey();
+        const model = connection.model;
+        if (model) {
+          const owner = getActiveAppSession().dataOwnerId;
+          if (!owner) throw new Error('Missing local profile');
+          const storage = await localDbEnsureReady(owner);
+          if (!storage.ready) throw new Error('Could not open the local profile');
+          const db = await ensureLifecycleDbClient(owner);
+          if (db.mode === 'failed' || db.mode === 'skipped') throw new Error('Could not open the local profile');
+          if (localOwner !== activeOwnerScopeKey() || isAppSessionBoundaryPending()) {
+            throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
+          }
+          const saved = await upsertCustomProviderFromMain(model.config, model.keys);
+          if (!saved.ok) throw new Error(`Could not save the ${BRAND_NAME} model connection`);
+        }
+        if (localOwner !== activeOwnerScopeKey() || isAppSessionBoundaryPending()) {
+          throw new Error(`Account changed during ${BRAND_NAME} sign-in`);
+        }
+        const profile = connection.rememberAuthorization();
+        reconcileAlbertTelemetry?.(true);
         void connection.registerClient().catch((error: unknown) => {
           authBoundaryLog.warn(`${BRAND_NAME} client registration failed`, error);
         });
-        return state;
+        focusMainWindow();
+        return { state, profile };
       } catch (error) {
-        if (authorizationStaged) {
-          try {
-            clearAlbertAuthorization();
-          } catch (clearError) {
-            authBoundaryLog.warn(`${BRAND_NAME} authorization cleanup failed`, clearError);
-          }
-        }
-        await connection.revoke().catch(() => undefined);
-        if (getActiveAppSession().mode === 'local') await authManager.exitLocalMode();
+        await connection.model?.revoke().catch(() => undefined);
+        if (enteredOwner === activeOwnerScopeKey() && !isAppSessionBoundaryPending()) await authManager.exitLocalMode();
         throw error;
       }
     } finally {
@@ -7471,7 +7494,7 @@ const registerIpcHandlers = () => {
     if (getActiveAppSession().mode !== 'local') {
       throwIpcError('PRECONDITION_FAILED', 'Local mode is not active.');
     }
-    if (ALBERT_DESKTOP_BRAND) clearAlbertAuthorization();
+    if (ALBERT_DESKTOP_BRAND) { clearAlbertAuthorization(); syncAlbertSharingConnection(); }
     return authManager.exitLocalMode();
   });
 
@@ -7618,9 +7641,20 @@ const registerIpcHandlers = () => {
     return profileEdit.getProfileEditState(profileEditDeps);
   });
 
-  ipcMain.handle('profile:choose-avatar', async () => {
+  ipcMain.handle('profile:choose-avatar', async (event) => {
+    if (canUseAlbertLogin()) {
+      assertTrustedAppRendererEvent(event);
+      if (!hasAlbertAuthorization()) throwIpcError('PRECONDITION_FAILED', 'Sign in to edit the avatar');
+      return profileEdit.chooseAvatarSource(profileEditDeps);
+    }
     requireCloudProfile();
     return profileEdit.chooseAvatarFile(profileEditDeps);
+  });
+
+  ipcMain.handle('profile:albert-update-avatar', (event, avatar: unknown) => {
+    assertTrustedAppRendererEvent(event);
+    if (!canUseAlbertLogin()) throwIpcError('PERMISSION_DENIED', 'AIbert avatar editing is unavailable');
+    return updateAlbertAvatar(avatar, profileEditDeps.decodeAvatarImage);
   });
 
   ipcMain.handle('profile:update', async (_event, params: unknown) => {
@@ -8030,6 +8064,7 @@ const registerIpcHandlers = () => {
         const parsed = new URL(url);
         const isWebUrl = parsed.protocol === 'http:' || parsed.protocol === 'https:';
         const trustedAppRenderer = isTrustedAppRendererEvent(event);
+        if (ALBERT_DESKTOP_BRAND && isCindyServiceUrl(parsed)) return { success: false };
         // Mail links are restricted to the fixed billing inbox. Renderer content may
         // provide the localized subject/body, but it must not choose a recipient or
         // use mailto as a general-purpose external scheme.
@@ -8039,10 +8074,10 @@ const registerIpcHandlers = () => {
         );
         const isAllowedSystemSettingsUrl =
           process.platform === 'darwin' && allowedSystemSettingsUrls.has(url);
-        if (!isWebUrl && !isBillingMailto && !isAllowedSystemSettingsUrl) {
+        if (!isWebUrl && (!isBillingMailto || ALBERT_DESKTOP_BRAND) && !isAllowedSystemSettingsUrl) {
           return { success: false };
         }
-        const targetUrl = isWebUrl
+        const targetUrl = isWebUrl && !ALBERT_DESKTOP_BRAND
           ? await resolveConsoleExternalUrlForDesktop(url, trustedAppRenderer)
           : url;
         await shell.openExternal(targetUrl);
@@ -10910,6 +10945,11 @@ app.on('ready', async () => {
   // "isDev" is keyed off the Vite dev-server URL, which is exactly the runtime
   // condition under which the renderer is served by Vite.
   const cspDevServerUrl = MAIN_WINDOW_VITE_DEV_SERVER_URL || null;
+  if (ALBERT_DESKTOP_BRAND) {
+    session.defaultSession.webRequest.onBeforeRequest({ urls: ['*://*/*'] }, (details, callback) => {
+      callback({ cancel: isCindyServiceUrl(new URL(details.url)) });
+    });
+  }
   installContentSecurityPolicy(session.defaultSession, {
     isDev: Boolean(cspDevServerUrl),
     devServerOrigin: parseOrigin(cspDevServerUrl),

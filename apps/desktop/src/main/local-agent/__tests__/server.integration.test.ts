@@ -220,6 +220,11 @@ describe('local application authorization and lifecycle', () => {
     const f = await fixture({ instanceInfo: { kind: 'development', region: 'cn' } });
     const code = formatLocalAgentConnectionCode(f.server().rpc);
     expect(parseConnectionCode(` \n${code}\t`)).toEqual(f.server().rpc);
+    for (const prefix of ['aibert-local', 'cindy-local']) {
+      const brandedCode = code.replace(/^[^:]+/, prefix);
+      expect(parseConnectionCode(brandedCode)).toEqual(f.server().rpc);
+      expect(() => parseConnectionCode(brandedCode.replace(':v1:', ':v2:'))).toThrow('Unsupported');
+    }
     for (const port of [1, 65535])
       expect(
         parseConnectionCode(formatLocalAgentConnectionCode({ ...f.server().rpc, port })).port,

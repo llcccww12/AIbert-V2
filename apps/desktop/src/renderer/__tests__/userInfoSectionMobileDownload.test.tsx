@@ -3,13 +3,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AlbertAccountProfile } from '../../shared/albertAccountProfile';
 
 const {
   aibertBrand,
   authState,
   betaChannelState,
   confirm,
-  exitLocalMode,
   runningSnapshot,
   listAccounts,
   navigate,
@@ -22,10 +22,11 @@ const {
     mode: 'cloud' as 'cloud' | 'local',
     dataOwnerId: 'owner-a' as string | null,
     isCanary: false,
+    albertProfile: null as AlbertAccountProfile | null,
+    signInToAlbert: null as (() => Promise<void>) | null,
   },
   betaChannelState: { enableBeta: false, isCustomized: false, loading: false },
   confirm: vi.fn(),
-  exitLocalMode: vi.fn(),
   runningSnapshot: new Map<string, { isRunning: boolean }>(),
   listAccounts: vi.fn(),
   navigate: vi.fn(),
@@ -54,7 +55,6 @@ vi.mock('react-router-dom', () => ({
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({
     ...authState,
-    exitLocalMode,
     listAccounts,
     syncAccounts,
     switchAccount,
@@ -122,12 +122,13 @@ beforeEach(() => {
   vi.mocked(toast.dismiss).mockClear();
   vi.mocked(toast.error).mockClear();
   confirm.mockReset().mockResolvedValue(true);
-  exitLocalMode.mockReset().mockResolvedValue(undefined);
   runningSnapshot.clear();
   navigate.mockReset();
   aibertBrand.enabled = false;
   authState.user = { name: 'Cindy user', avatar: null };
   authState.mode = 'cloud';
+  authState.albertProfile = null;
+  authState.signInToAlbert = null;
   authState.dataOwnerId = 'owner-a';
   listAccounts.mockReset().mockResolvedValue({
     mutationAllowed: true,
@@ -494,41 +495,49 @@ describe('UserInfoSection mobile download entry', () => {
     expect(toast.loading).not.toHaveBeenCalled();
   });
 
-  // Unit regression for the reported AIbert sidebar showing build information
-  // as an account identity. The generic local-mode case uses a different flow.
-  // A branded session without a user is the smallest failing input.
-  it('identifies the signed-out AIbert account menu and opens email sign-in', async () => {
+  it('shows only the sign-in label for a fresh AIbert workspace and opens browser authorization', async () => {
     aibertBrand.enabled = true;
     authState.user = null;
     authState.mode = 'local';
+    const signIn = vi.fn(async () => undefined);
+    authState.signInToAlbert = signIn;
 
     render(<UserInfoSection isCollapsed={false} />);
 
     const trigger = screen.getByRole('button', { name: 'settings.userProfile.local.signIn' });
     expect(trigger.textContent).toBe('settings.userProfile.local.signIn');
-    expect(screen.queryByText('1.0.0')).toBeNull();
+    expect(screen.queryByText('0.1.150')).toBeNull();
+    await userEvent.click(trigger);
 
-    fireEvent.keyDown(trigger, { key: 'Enter' });
-    expect(screen.getByRole('menuitem', { name: 'sidebar.user.menuSettings' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'login.emailCode' }));
-
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/login'));
-    expect(exitLocalMode).toHaveBeenCalledOnce();
+    expect(signIn).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
-  // The signed-in AIbert reference pairs the user's name with the installed
-  // version. A build display value and raw version that differ catch a leak
-  // of development metadata at the same production entry point. Tier: unit.
-  it('shows the AIbert account name and plain installed version once signed in', () => {
+  it.each([false, true])('keeps Settings without another sign-in for the restored AIbert account (collapsed=%s)', async (isCollapsed) => {
     aibertBrand.enabled = true;
-    authState.user = { name: 'AIbert user', avatar: null };
+    authState.user = null;
+    authState.mode = 'local';
+    authState.albertProfile = {
+      id: 'aibert-member',
+      name: 'AIbert member',
+      email: 'member@example.test',
+      avatar: null,
+    };
+    authState.signInToAlbert = vi.fn(async () => undefined);
 
-    render(<UserInfoSection isCollapsed={false} />);
+    render(<UserInfoSection isCollapsed={isCollapsed} />);
 
-    expect(screen.getByText('AIbert user')).toBeTruthy();
-    expect(screen.getByText('0.1.150')).toBeTruthy();
-    expect(screen.queryByText('1.0.0')).toBeNull();
-    expect(screen.queryByTitle('1.0.0-test')).toBeNull();
+    if (!isCollapsed) {
+      expect(screen.getByText('AIbert member')).toBeTruthy();
+      expect(screen.getByText('0.1.150')).toBeTruthy();
+      expect(screen.queryByText('1.0.0')).toBeNull();
+      expect(screen.queryByTitle('1.0.0-test')).toBeNull();
+    }
+    fireEvent.keyDown(screen.getByRole('button', { name: 'sidebar.user.moreLabel' }), { key: 'Enter' });
+    expect(await screen.findByRole('menuitem', { name: 'sidebar.user.menuSettings' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'login.signIn' })).toBeNull();
+    expect(authState.signInToAlbert).not.toHaveBeenCalled();
   });
 
   it('reports navigation failure and re-enables the sign-in entry', async () => {

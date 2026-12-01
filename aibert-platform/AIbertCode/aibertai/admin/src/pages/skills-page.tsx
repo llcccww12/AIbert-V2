@@ -1,3 +1,4 @@
+import { EnterpriseResourceNav } from "@/components/enterprise-resource-nav"
 import { api } from "@/lib/api"
 import { useAppToast } from "@/components/animated-toast-provider"
 import {
@@ -443,6 +444,7 @@ export function SkillsPage() {
 
   return (
     <section className="resource-page-layout">
+      <EnterpriseResourceNav />
       <ResourceList
         page={{
           ...remote,

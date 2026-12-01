@@ -147,7 +147,7 @@ function requireSameAccount(deps: ProfileEditDeps, accountScope: string): void {
   }
 }
 
-function parseAvatarAction(value: unknown): AvatarAction | null {
+export function parseAvatarAction(value: unknown): AvatarAction | null {
   if (value === null || typeof value !== 'object') return null;
   const action = value as { type?: unknown; data?: unknown; mimeType?: unknown };
   if (action.type === 'keep') return { type: 'keep' };

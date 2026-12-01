@@ -11,8 +11,8 @@
  *   strictly after init. The base URL is therefore read lazily inside
  *   functions — NEVER capture it in module-level constants (module
  *   evaluation happens before initClientEndpoints and would throw).
- * - AIbert Windows application packages use a separate build-configured base.
- *   Agent binaries still resolve their assets against the endpoint manifest.
+ * - AIbert application packages use a build-configured feed. Isolated builds
+ *   read runtime releases from a dedicated directory in the same feed.
  * - In dev mode (app.isPackaged === false), fetching is skipped entirely.
  */
 
@@ -20,6 +20,7 @@ import { app, net } from 'electron';
 import * as canaryFlagStore from './canaryFlagStore';
 
 import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { isCindyServiceUrl } from '../shared/cindyServiceUrl.js';
 import { resolveUpdateChannel, type UpdateChannel } from '@cindy/maker-shared/update-channel';
 
 import { supportsBetaUpdateChannel } from '../shared/updateChannelCapability';
@@ -102,6 +103,7 @@ export interface Manifest {
   codexPackage?: CodexManifest;
   ripgrep?: RipgrepManifest;
   pi?: PiManifest;
+  piPrevious?: PiManifest;
 }
 
 // ── Constants ──────────────────────────────────────────────────────────────
@@ -139,11 +141,11 @@ function currentUpdateChannel(): UpdateChannel {
 // 2026-07 退役 cdnInternalBaseUrl:内网加速镜像与 internal_test.txt 探测已下线,
 // 更新/hotfix 链一律直连 cdnBaseUrl。
 export function getBaseUrl(): string {
-  if (process.env.XDT_CDN_BASE_URL) return process.env.XDT_CDN_BASE_URL;
+  if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY && process.env.XDT_CDN_BASE_URL) return process.env.XDT_CDN_BASE_URL;
   return getClientEndpoint('cdnBaseUrl');
 }
 
-/** App packages use their own feed. Engine assets still use getBaseUrl(). */
+/** App packages use their own feed. */
 export function getAppUpdateBaseUrl(): string | null {
   if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY) return getBaseUrl();
   if (typeof __AIBERT_APP_UPDATE_BASE_URL__ === 'undefined') return null;
@@ -155,14 +157,37 @@ export function getAppUpdateBaseUrl(): string | null {
     const trustedProtocol = isolated
       ? feed.protocol === 'http:' && feed.hostname === '127.0.0.1'
       : feed.protocol === 'https:';
-    if (!trustedProtocol || feed.username || feed.password || feed.search || feed.hash) return null;
+    if (!trustedProtocol || feed.username || feed.password || feed.search || feed.hash || isCindyServiceUrl(feed)) return null;
     const source = `${feed.origin}${feed.pathname.replace(/\/+$/, '')}`;
-    const cindy = new URL(getClientEndpoint('cdnBaseUrl')).href.replace(/\/+$/, '');
+    const cindyBase = getClientEndpoint('cdnBaseUrl');
+    if (!cindyBase) return source;
+    const cindy = new URL(cindyBase).href.replace(/\/+$/, '');
     if (source === cindy || source.startsWith(`${cindy}/`) || cindy.startsWith(`${source}/`)) return null;
     return source;
   } catch {
     return null;
   }
+}
+
+export function isIsolatedAgentRuntimeUpdate(): boolean {
+  return BRAND_IDENTITY === AIBERT_BRAND_IDENTITY &&
+    typeof __AIBERT_DESKTOP_ISOLATED_RELEASE__ !== 'undefined' && __AIBERT_DESKTOP_ISOLATED_RELEASE__;
+}
+
+export function getAgentRuntimeBaseUrl(): string {
+  if (BRAND_IDENTITY !== AIBERT_BRAND_IDENTITY) return getBaseUrl();
+  if (!isIsolatedAgentRuntimeUpdate()) return '';
+  const base = getAppUpdateBaseUrl();
+  return base ? `${base}/runtimes` : '';
+}
+
+function isRuntimeAsset(asset: Pick<ClaudeCodeManifest, 'version' | 'file' | 'sha256' | 'size'>, extension: string, platformKey: string): boolean {
+  return typeof asset.version === 'string' && /^\d+\.\d+\.\d+$/.test(asset.version) &&
+    typeof asset.file === 'string' && asset.file.startsWith(`${platformKey}/`) &&
+    /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(asset.file) &&
+    asset.file.split('/').every(part => !part.startsWith('.')) && asset.file.endsWith(extension) &&
+    typeof asset.sha256 === 'string' && /^[a-f0-9]{64}$/.test(asset.sha256) &&
+    Number.isSafeInteger(asset.size) && asset.size > 0;
 }
 
 /**
@@ -202,6 +227,10 @@ export async function fetchManifest(
   timeoutMs?: number,
   signal?: AbortSignal,
 ): Promise<Manifest | null> {
+  if (BRAND_IDENTITY === AIBERT_BRAND_IDENTITY) {
+    const base = getAgentRuntimeBaseUrl();
+    return base ? requestManifest(getPlatformKey(), true, timeoutMs, signal, base, true) : null;
+  }
   return requestManifest(getPlatformKey(), true, timeoutMs, signal);
 }
 
@@ -261,22 +290,23 @@ async function requestManifest(
   publish: boolean,
   timeoutMs?: number,
   signal?: AbortSignal,
-  appUpdateBase?: string,
+  configuredBase?: string,
+  runtimeOnly = false,
 ): Promise<Manifest | null> {
   if (isDev()) return null;
   if (signal?.aborted) return null;
 
   const channel = currentUpdateChannel();
-  const channelSuffix = channel === 'release' ? '' : `-${channel}`;
+  const channelSuffix = runtimeOnly || channel === 'release' ? '' : `-${channel}`;
   // Cache-bust: append timestamp to prevent Chromium / CDN serving stale manifest
-  const url = `${appUpdateBase ?? getBaseUrl()}/manifest-${platformKey}${channelSuffix}.json?t=${Date.now()}`;
+  const url = `${configuredBase ?? getBaseUrl()}/manifest-${platformKey}${channelSuffix}.json?t=${Date.now()}`;
   // 快照发起时的代际:响应完成写 cached 前核对,期间切渠道则作废本次结果。
   const epochAtStart = manifestEpoch;
   log.info('Fetching (%s channel): %s', channel, url);
 
   return new Promise<Manifest | null>((resolve) => {
     try {
-      const request = appUpdateBase ? net.request({ url, redirect: 'error' }) : net.request(url);
+      const request = configuredBase ? net.request({ url, redirect: 'error' }) : net.request(url);
       let body = '';
       let bodyBytes = 0;
       let settled = false;
@@ -328,6 +358,14 @@ async function requestManifest(
           if (settled) return;
           try {
             const json = JSON.parse(body) as Manifest;
+            if (runtimeOnly && (!json || typeof json !== 'object' || Array.isArray(json) ||
+              (json.claudeCode != null && !isRuntimeAsset(json.claudeCode, '.gz', platformKey)) ||
+              (json.codexPackage != null && !isRuntimeAsset(json.codexPackage, '.tar.gz', platformKey)) ||
+              (json.pi != null && !isRuntimeAsset(json.pi, '.tar.gz', platformKey)) ||
+              (json.piPrevious != null && !isRuntimeAsset(json.piPrevious, '.tar.gz', platformKey)) || json.codex || json.ripgrep)) {
+              finish(null);
+              return;
+            }
             // 响应回来前切了渠道:这是旧渠道的 manifest,不作废会污染 cached,
             // 让后续 agent prepare 装旧渠道资产。返回 null 让调用方下次按新渠道重取。
             // 共库另一实例改开关不会推进本进程 epoch,所以还要再对一次当前通道。

@@ -1,3 +1,5 @@
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { getCurrentUserId, getDeviceId } from './sharingIdentity.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createPrivateKey, randomUUID } from 'node:crypto';
@@ -78,7 +80,7 @@ const membership = new AgentNetMembership({
     if (!current || membershipScope === null || membershipScope !== officialMembershipScope()) return;
     current.restrictPeers?.(rule);
     // A later read of the list (it is read again in the background) no longer has this computer: removed, as at open below.
-    const self = authManager.getDeviceId();
+    const self = getDeviceId();
     if (self && rule.allowed && !rule.allowed.includes(self)) {
       if (agentNetRequiresEncryption()) current.close(4410);
       else noteAgentNetRemoved();
@@ -301,20 +303,20 @@ export function memberAgentNetSecrets(identity: Identity, certificate: DeviceCer
     transportPrivateKey: String(identity.transportPrivateKey.export({ type: 'pkcs8', format: 'pem' })), certificate, rootPublicKey };
 }
 export function approveAgentNetMember(relayId: string, request: JoinRequest, secret: string): DeviceCertificate {
-  const stored = readRelaySecrets(relayId), subject = authManager.getCurrentUserId();
+  const stored = readRelaySecrets(relayId), subject = getCurrentUserId();
   if (!stored || !subject || request.networkId !== 'private:' + relayId || isAppSessionBoundaryPending()) throw new Error('AGENT_NET_OWNER_NOT_READY');
   return approveJoin(rootKey(stored.seed), request, secret, subject);
 }
 /** Root stays in the existing safeStorage vault; a relay receives only this public bootstrap. */
 export function ensureOwnerAgentNetBootstrap(relayId: string, name: string): Bootstrap {
   const secrets = readRelaySecrets(relayId);
-  const subject = authManager.getCurrentUserId();
+  const subject = getCurrentUserId();
   if (!secrets || !subject || isAppSessionBoundaryPending()) throw new Error('AGENT_NET_OWNER_NOT_READY');
   const root = rootKey(secrets.seed), rootPublicKey = publicBytes(root);
-  const identity = secrets.agentNet ? decodeIdentity(secrets) : initialIdentity(relayId, secrets.seed, authManager.getDeviceId());
+  const identity = secrets.agentNet ? decodeIdentity(secrets) : initialIdentity(relayId, secrets.seed, getDeviceId());
   const networkId = 'private:' + relayId;
   const old = secrets.agentNet?.certificate;
-  if (old && (old.role !== 'owner' || old.networkId !== networkId || old.subject !== subject || old.deviceId !== authManager.getDeviceId()
+  if (old && (old.role !== 'owner' || old.networkId !== networkId || old.subject !== subject || old.deviceId !== getDeviceId()
     || old.signingKey !== identity.signingKey || old.transportKey !== identity.transportKey
     || secrets.agentNet!.rootPublicKey !== rootPublicKey || !verifyCertificate(rootPublicKey, old, old.issuedAt))) throw new Error('AGENT_NET_IDENTITY_MISMATCH');
   const certificate = old && old.expiresAt - Date.now() > 24 * 60 * 60 * 1000 ? old
@@ -330,9 +332,9 @@ export function ensureOwnerAgentNetBootstrap(relayId: string, name: string): Boo
  * 中转只拿到公开的 bootstrap;配对证明用分享链接里的秘密,分享者电脑据此确认申请没被中转换掉。
  */
 export function createAgentNetTenantRequest(networkUuid: string, seed: string, input: { name: string; accountName: string; inviteCode: string; pairingSecret: string }): TenantJoinRequest {
-  const subject = authManager.getCurrentUserId();
+  const subject = getCurrentUserId();
   if (!subject || isAppSessionBoundaryPending()) throw new Error('AGENT_NET_OWNER_NOT_READY');
-  const root = rootKey(seed), identity = initialIdentity(networkUuid, seed, authManager.getDeviceId());
+  const root = rootKey(seed), identity = initialIdentity(networkUuid, seed, getDeviceId());
   const certificate = issueCertificate(root, { networkId: 'private:' + networkUuid, subject, identity, role: 'owner' });
   // 没有旧版凭证:这个网络只走 V2。
   writeRelaySecrets(networkUuid, { credential: '', seed, agentNet: {
@@ -345,6 +347,7 @@ export function createAgentNetTenantRequest(networkUuid: string, seed: string, i
 }
 export function isAgentNetActive(): boolean {
   if (isAppSessionBoundaryPending()) return false;
+  if (ALBERT_DESKTOP_BRAND) return !!officialAgentNetBase();
   const relay = activeSelfHostedRelay();
   // 只走 V2 的网络(别人分享的中转)不看「新版连接」开关:没有旧版可退。
   if (isAgentNetOnlyRelay(relay)) return !!readRelaySecrets(relay!.relayId)?.agentNet;
@@ -401,7 +404,7 @@ export async function rejoinOfficialAgentNet(options?: { force?: boolean }): Pro
  */
 export async function officialAgentNetRemoved(): Promise<boolean> {
   if (activeSelfHostedRelay() || !officialAgentNetBase()) return false;
-  const self = authManager.getDeviceId();
+  const self = getDeviceId();
   const devices = await Promise.race([(deviceLinkDeviceList?.() ?? Promise.resolve(null)).catch(() => null),
     new Promise<null>((resolve) => { setTimeout(() => resolve(null), 3_000).unref(); })]);
   if (self && devices && !devices.some((device) => device.deviceId === self)) return true;
@@ -436,6 +439,7 @@ function noteAgentNetRemoved(): void {
 }
 export function agentNetSupportsPeer(id: string): boolean { return current?.supports(id) ?? false; }
 export function agentNetRequiresEncryption(): boolean {
+  if (ALBERT_DESKTOP_BRAND) return true;
   if (isAgentNetOnlyRelay(activeSelfHostedRelay())) return true;
   const settings = readDeviceLinkSettings();
   return settings.agentNetEnabled === true && settings.agentNetOnlyEncrypted === true;
@@ -556,7 +560,7 @@ export function agentNetClientForRelay(relayId: string, baseUrl: string): AgentN
  * current and capture the client synchronously, before the owner commit. */
 export function outgoingAgentNetClientForRelay(relayId: string, baseUrl: string): AgentNetClient {
   const secrets = readRelaySecrets(relayId), stored = secrets?.agentNet;
-  if (!secrets || !stored || stored.certificate.subject !== authManager.getCurrentUserId()
+  if (!secrets || !stored || stored.certificate.subject !== getCurrentUserId()
     || stored.certificate.networkId !== 'private:' + relayId) throw new Error('AGENT_NET_IDENTITY_MISMATCH');
   return new AgentNetClient(baseUrl, decodeIdentity(secrets), stored.certificate, stored.rootPublicKey, undefined, {
     ownerPinnedHttp: true, fetch: outboundFetch,
@@ -625,7 +629,7 @@ export async function openScopedAgentNetAppSocket(api: AgentNetClient, assertCur
   try {
     const socket = await AgentNetWorkerSocket.open({ workerFile, client: api, assertCurrent, module, log: agentNetLog,
       observeUdpTraffic: read => currentLinkTraffic().track('agent-net', read), native: agentNetNative(),
-      userId: authManager.getCurrentUserId() ?? '', scoped: true,
+      userId: getCurrentUserId() ?? '', scoped: true,
       onDelegationRequests: requests => approver?.update(requests),
       onPathChanged(deviceId, route) { if (route) connectedAt.set(deviceId, performance.now()); else connectedAt.delete(deviceId); } });
     try { assertCurrent(); } catch (error) { socket.close(); throw error; }
@@ -667,7 +671,7 @@ export async function createAgentNetAppSocket(identityConflict?: AgentNetIdentit
   }
   // 官方网络：Device Link 里删掉的设备从一开始就不认。这个账号还没读过设备列表（刚启动）就先读一次，和下面取中转信息一起，
   // 最多等 3 秒；读不到照常连接，之后读到再拦。
-  const members = relay ? null : currentMembership();
+  const members = relay || ALBERT_DESKTOP_BRAND ? null : currentMembership();
   const membersScope = membershipScope;
   /** 还是打开这条连接时的账号与网络才交给判断（换了就不是这条连接的事了）。 */
   const liveMembers = () => (members && membershipScope === membersScope && officialMembershipScope() === membersScope ? members : null);
@@ -677,7 +681,7 @@ export async function createAgentNetAppSocket(identityConflict?: AgentNetIdentit
     ? Promise.race([members.prime(), new Promise<void>((resolve) => { setTimeout(resolve, 3000).unref(); })]) : null;
   // Official networks only: query the opposite official region's STUN in parallel so split-routing egresses
   // (e.g. China VPN + direct overseas) advertise both public candidates. Self-hosted relays never contact official STUN.
-  const peerOfficialBase = !relay ? getOfficialAgentNetPeerBase(api.base) : null;
+  const peerOfficialBase = !relay && !ALBERT_DESKTOP_BRAND ? getOfficialAgentNetPeerBase(api.base) : null;
   const peerStunLookup = peerOfficialBase ? readPeerOfficialStunServer(peerOfficialBase, outboundFetch) : null;
   const module = await loadCore(); assertOwner();
   let primaryStun: string | null = null;
@@ -716,7 +720,7 @@ export async function createAgentNetAppSocket(identityConflict?: AgentNetIdentit
   }
   const allowPeerStun = !relay && peerOfficialBase !== null && primaryMode !== 'self-hosted';
   // Self-hosted relay policy ("只用我的中继"): keep traffic off third-party STUN/TURN entirely.
-  const allowWebRtcOverlay = !relay && primaryMode !== 'self-hosted';
+  const allowWebRtcOverlay = !ALBERT_DESKTOP_BRAND && !relay && primaryMode !== 'self-hosted';
   const initialPeerStun = allowPeerStun ? getCachedPeerOfficialStunServer(peerOfficialBase) : null;
   const stunServers = mergeStunServers(primaryStun, initialPeerStun);
   const bindPort = parseAgentNetUdpPort(process.env[AGENT_NET_UDP_PORT_ENV], agentNetLog);

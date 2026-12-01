@@ -49,7 +49,7 @@ function validTime(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 && value < 8.64e15;
 }
 
-function backendTaskId(localId: string, deviceId: string): string {
+export function backendTaskId(localId: string, deviceId: string): string {
   if (uuid.test(localId)) return localId;
   const digest = createHash('sha256').update(`aibert-task\0${deviceId}\0${localId}`).digest();
   digest[6] = (digest[6]! & 0x0f) | 0x80;

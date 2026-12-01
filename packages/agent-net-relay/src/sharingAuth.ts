@@ -7,6 +7,7 @@ import type { AgentNetSharingOptions } from './sharing.js';
 import { verifyRequestProof } from './identity.js';
 
 export interface SharingAuthConfig { issuer: string; jwksUrl?: string | URL; fetch?: typeof fetch; region?: 'cn' | 'global';
+  accountAlgorithm?: 'EdDSA';
   peers?: { issuer: string; region: 'cn' | 'global'; jwksUrl?: string | URL }[]; }
 
 /** Shared by the standalone service and embedded desktop relay. These are
@@ -18,7 +19,8 @@ export function createAgentNetSharingAuth(config: SharingAuthConfig, testKeys?: 
   const safe = (value: string) => {
     const url = new URL(value);
     if (url.username || url.password || url.search || url.hash || (url.protocol !== 'https:'
-      && !(url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))))
+      && !(url.protocol === 'http:' && (['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+        || config.accountAlgorithm === 'EdDSA' && url.hostname === 'aibert.localhost'))))
       throw new Error('INVALID_SHARING_AUTH_URL');
     return url;
   };
@@ -55,7 +57,7 @@ export function createAgentNetSharingAuth(config: SharingAuthConfig, testKeys?: 
         const root = context.rootPublicKey(networkId);
         const expected = createHash('sha256').update(sharingIdentityPayload(networkId, root, deviceId, signingKey)).digest('hex');
         const authority = forCard(card);
-        const { payload } = await jwtVerify(card, authority.keys, { issuer: authority.issuer, audience: 'cindy-agent-net-sharing', algorithms: ['RS256'],
+        const { payload } = await jwtVerify(card, authority.keys, { issuer: authority.issuer, audience: 'cindy-agent-net-sharing', algorithms: [authority.peer ? 'RS256' : config.accountAlgorithm ?? 'RS256'],
           clockTolerance: 5, maxTokenAge: 300, requiredClaims: ['sub', 'iat', 'exp'] });
         if (payload.typ !== 'identity-card' || payload.purpose !== 'network-session' || payload.nonce !== expected
           || payload.device !== deviceId || typeof payload.sub !== 'string' || !ID_PATTERN.test(payload.sub)

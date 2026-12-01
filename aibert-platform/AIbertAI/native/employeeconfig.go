@@ -63,48 +63,13 @@ func (h *relaySessionHost) employeeConfig(ctx context.Context) (any, error) {
 	}
 	empty := []any{}
 	syncStatus := map[string]any{}
-	for _, name := range []string{"connectors", "experts", "rules", "skills"} {
+	for _, name := range []string{"connectors", "skills"} {
 		syncStatus[name] = map[string]any{"state": "ok", "error": nil}
 	}
 	connectors, connectorErr := l.client.employeeConnectors(ctx, auth)
 	if connectorErr != nil {
 		connectors = []json.RawMessage{}
 		syncStatus["connectors"] = map[string]any{"state": "error", "error": connectorErr.Error()}
-	}
-	experts, expertErr := l.client.desktopCatalog(ctx, auth, "experts")
-	if expertErr != nil {
-		experts = []json.RawMessage{}
-		syncStatus["experts"] = map[string]any{"state": "error", "error": expertErr.Error()}
-	}
-	rules, ruleErr := l.client.desktopCatalog(ctx, auth, "rules")
-	if ruleErr != nil {
-		rules = []json.RawMessage{}
-		syncStatus["rules"] = map[string]any{"state": "error", "error": ruleErr.Error()}
-	}
-	// The conversation rule picker reads resourceRules, keyed like the
-	// preferences a turn applies (rule/server/<id>).
-	resourceRules := []any{}
-	for _, raw := range rules {
-		var rule map[string]any
-		if json.Unmarshal(raw, &rule) != nil || rule == nil || rule["enabled"] == false {
-			continue
-		}
-		id, _ := rule["id"].(string)
-		if !validUUID(id) {
-			continue
-		}
-		required, _ := rule["required"].(bool)
-		item := map[string]any{"id": "rule/server/" + id, "referenceId": id, "name": rule["name"], "content": rule["content"],
-			"description": rule["description"], "required": required, "source": "team"}
-		for _, key := range []string{"scope", "origin", "user", "ownership_type", "name_i18n", "description_i18n"} {
-			if value, ok := rule[key]; ok {
-				item[key] = value
-			}
-		}
-		if rule["ownership_type"] == "user" {
-			item["source"] = "personal"
-		}
-		resourceRules = append(resourceRules, item)
 	}
 	skills, skillErr := l.client.desktopSkillCatalog(ctx, auth)
 	if skillErr != nil {
@@ -117,14 +82,6 @@ func (h *relaySessionHost) employeeConfig(ctx context.Context) (any, error) {
 	thinking := make(map[string]modelThinking, len(settings.ModelThinking))
 	maps.Copy(thinking, settings.ModelThinking)
 	expertSummaries := []any{}
-	for _, raw := range experts {
-		var summary map[string]any
-		if json.Unmarshal(raw, &summary) != nil || summary == nil || summary["available"] == false {
-			continue
-		}
-		summary["skills"] = empty
-		expertSummaries = append(expertSummaries, summary)
-	}
 	if h.local != nil && h.designBridge != nil {
 		expertSummaries = append(expertSummaries, map[string]any{
 			"id": designExpertID, "name": "创作模式", "description": "在画布上生成图片、视频、网页原型、演示文稿和 Logo", "skills": empty, "builtin": true,
@@ -148,9 +105,9 @@ func (h *relaySessionHost) employeeConfig(ctx context.Context) (any, error) {
 			"thinking": thinking, "status": map[string]any{"state": "ok", "gatewayBaseUrl": l.client.server, "error": nil}},
 		"mcp": localMCP, "mcpError": nil, "skills": empty, "skillPackages": empty, "experts": empty,
 		"expertSummaries": expertSummaries, "expertIssues": map[string]any{}, "expertMissingSkills": map[string]any{},
-		"resourceRules": resourceRules, "resourceSkills": empty, "resourceSyncStatus": syncStatus,
+		"resourceSkills": empty, "resourceSyncStatus": syncStatus,
 		"resourcePreferences": preferences,
-		"server":              map[string]any{"connectors": connectors, "experts": experts, "rules": rules, "skills": skills},
+		"server":              map[string]any{"connectors": connectors, "skills": skills},
 		"workspace":           map[string]any{"additional_directories": empty, "last_workspace": l.cwd},
 		"capabilities":        map[string]any{}, "display": settings.display(),
 		"goals": map[string]any{"default_token_budget": settings.goalBudget(), "execution_supported": false},

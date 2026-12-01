@@ -2,6 +2,7 @@ import { useUninstallPlugin } from './lib/useUninstallPlugin';
 import { CatalogDeviceScope, type CatalogDeviceControl } from './useCatalogDevice';
 import { RemotePluginCatalogSource } from './RemotePluginCatalogSource';
 import { PluginCatalogView } from './PluginCatalogView';
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { LocalPluginShareView } from './LocalPluginShareView';
 import { useProductSignIn } from '@/hooks/useProductSignIn';
 import { rememberContributionIntent, consumeContributionIntent, matchesContributionIntent } from './lib/contributionIntent';
@@ -545,7 +546,7 @@ function LocalPluginCatalogSource({
     },
     [t],
   );
-  const { user, mode, dataOwnerId, dataOwnerGeneration } = useAuth();
+  const { user, mode, dataOwnerId, dataOwnerGeneration, albertProfile } = useAuth();
   const reviewUnread = usePluginReviewUpdates().updates.filter(item => item.unread);
   const signInForContribution = useProductSignIn('/plugins?myPlugins=1');
   const contributionOwner = JSON.stringify([dataOwnerId, dataOwnerGeneration, user?.id, mode]);
@@ -656,7 +657,8 @@ function LocalPluginCatalogSource({
     .sort()
     .join('\0');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const catalogOwnerKey = pluginCatalogOwnerKey(mode, dataOwnerId, dataOwnerGeneration, marketLocale);
+  const catalogOwnerKey = pluginCatalogOwnerKey(mode, dataOwnerId, dataOwnerGeneration, marketLocale)
+    + (ALBERT_DESKTOP_BRAND ? `:${albertProfile?.id ?? 'signed-out'}` : '');
   const catalogMemory = usePluginCatalogMemory(catalogOwnerKey, 'local');
   const catalogMemoryRef = useRef(catalogMemory);
   catalogMemoryRef.current = catalogMemory;
@@ -819,7 +821,7 @@ function LocalPluginCatalogSource({
     // The retained bucket may have missed installation changes off-route.
     // Show it immediately, but revalidate once through the existing reader.
     void refreshMarket();
-  }, [clearPluginCatalogScrollRestore, refreshMarket, mode, dataOwnerId, dataOwnerGeneration]);
+  }, [clearPluginCatalogScrollRestore, refreshMarket, catalogOwnerKey]);
   const refreshMarketOnForeground = useCallback(async () => {
     await Promise.all([refreshMarket(true), foregroundDetailRefresh.current?.()]);
   }, [refreshMarket]);
@@ -2385,7 +2387,7 @@ function LocalPluginCatalogSource({
           />,
         },
         notice: recommendationNotice,
-        publication: { onClick: () => openMyPlugins(), unreadTone: unreadReviewTone },
+        publication: ALBERT_DESKTOP_BRAND ? undefined : { onClick: () => openMyPlugins(), unreadTone: unreadReviewTone },
         headerActions: <GhostPluginActions
           onInstall={() => void handleInstall()}
           onInstallGithubRelease={() => setGithubInstallOwner(contributionOwner)}
@@ -2580,7 +2582,7 @@ function LocalPluginCatalogSource({
                   </div>
                 ) : null}
                 <h2 className="text-18 font-medium text-[var(--text-primary)]">{t('settings.ghosts.empty')}</h2>
-                <p className="mt-2 text-14 text-[var(--text-secondary)]">{t('settings.ghosts.emptyHint')}</p>
+                <p className="mt-2 text-14 text-[var(--text-secondary)]">{t(ALBERT_DESKTOP_BRAND ? 'settings.ghosts.enterpriseEmptyHint' : 'settings.ghosts.emptyHint')}</p>
                 <Button className="mt-5" variant="cta" size="lg"
                   onClick={() => {
                     setQuery('');

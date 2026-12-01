@@ -6852,20 +6852,6 @@
         "ssh": "Anfitriões remotos SSH",
         "hook": "Bots de mensagens do Cindy"
       },
-      "cloudComputer": {
-        "title": "Computador na nuvem",
-        "hint": {
-          "addCloud": "Configure um computador na nuvem com o Cindy instalado. Quando estiver pronto, aparece na sua lista de dispositivos.",
-          "preparingCloud": "O seu computador na nuvem está a ser preparado. Aparece na sua lista de dispositivos quando estiver pronto.",
-          "manageCloud": "Ligue, desligue, renove, reinstale ou elimine-o na web."
-        },
-        "actions": {
-          "addCloud": "Adicionar computador na nuvem",
-          "preparingCloud": "Ver progresso",
-          "manageCloud": "Gerir computador na nuvem"
-        },
-        "openFailed": "Não foi possível abrir a página do computador na nuvem. Verifique as definições do navegador predefinido."
-      },
       "hook": {
         "description": "Ligue o Slack, o Telegram, o Feishu / Lark e outros canais ao mesmo Cindy. As mensagens são encaminhadas para este dispositivo e partilham a sua lista de projetos e o executor de sessões; o modelo e as permissões de cada projeto são partilhados por todos os canais, e cada canal mantém a sua própria ligação de conta.",
         "slackDescription": "Associe espaços de trabalho do Slack e atribua tarefas ao Cindy a partir do Slack.",
@@ -10665,13 +10651,9 @@
       "createDescPhone": "Registar com este número",
       "createDescSocial": "Registar com esta conta {{provider}}"
     },
-    "albertDevSubtitle": "Verifique o seu e-mail no navegador para continuar.",
+    "albertDevSubtitle": "Inicie sessão no navegador para continuar.",
     "albertDevWaiting": "A aguardar autorização no navegador…",
-    "albertServerAddress": "Endereço do servidor",
-    "albertServerAddressInvalid": "Indique o URL base HTTPS. Os endereços IPv4 privados podem usar HTTP.",
-    "albertServerAddressBound": "Este espaço de trabalho está associado a este servidor.",
-    "albertDevFailed": "Não foi possível iniciar sessão em {{appName}}. Confirme o endereço do servidor e tente novamente.",
-    "albertDevConsentBody": "Antes de continuar, leia os <terms>termos de serviço</terms> e a <privacy>política de privacidade</privacy> do cliente original."
+    "albertDevFailed": "Não foi possível iniciar sessão em {{appName}}. Confirme o endereço do servidor e tente novamente."
   },
   "legalTermsUpdate": {
     "title": "Termos atualizados",

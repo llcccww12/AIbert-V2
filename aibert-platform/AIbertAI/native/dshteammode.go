@@ -4,12 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"slices"
 )
-
-func (expert desktopExpert) allowsAgentTeam() bool {
-	return expert.DSHPlugins == nil || slices.Contains(expert.DSHPlugins, "tool-agent-team")
-}
 
 type desktopAgentTeamMode struct {
 	Enabled   bool `json:"agentTeamEnabled"`
@@ -31,22 +26,11 @@ func (s acpSession) addAgentTeamMetadata(metadata map[string]any) {
 
 func (h *relaySessionHost) sessionAgentTeam(ctx context.Context, raw json.RawMessage) (any, error) {
 	var args struct {
-		SessionID string  `json:"sessionId"`
-		ExpertID  *string `json:"expertId"`
-		Enabled   *bool   `json:"enabled"`
+		SessionID string `json:"sessionId"`
+		Enabled   *bool  `json:"enabled"`
 	}
 	if json.Unmarshal(raw, &args) != nil {
 		return nil, errors.New("invalid_session_parameters")
-	}
-	if args.ExpertID != nil {
-		if args.SessionID != "" || args.Enabled != nil {
-			return nil, errors.New("invalid_session_parameters")
-		}
-		expert, err := h.resolveDesktopExpert(ctx, *args.ExpertID)
-		if err != nil {
-			return nil, err
-		}
-		return desktopAgentTeamMode{Available: expert.allowsAgentTeam()}, nil
 	}
 	l := h.live
 	row, err := l.load(args.SessionID)
@@ -59,17 +43,6 @@ func (h *relaySessionHost) sessionAgentTeam(ctx context.Context, raw json.RawMes
 		}
 		return nil, errors.New("agent_team_unavailable")
 	}
-	expert, err := h.resolveDesktopExpert(ctx, row.ExpertID)
-	if err != nil {
-		return nil, err
-	}
-	mode := desktopAgentTeamMode{Available: expert.allowsAgentTeam()}
-	if !mode.Available {
-		if args.Enabled != nil && *args.Enabled {
-			return nil, errors.New("agent_team_unavailable")
-		}
-		return mode, nil
-	}
 	l.mu.Lock()
 	current, exists := l.sessions[row.ID]
 	if !exists || current.ExpertID != row.ExpertID || current.ResourceRevision != row.ResourceRevision {
@@ -77,6 +50,7 @@ func (h *relaySessionHost) sessionAgentTeam(ctx context.Context, raw json.RawMes
 		return nil, errors.New("configuration_conflict")
 	}
 	row = current
+	mode := desktopAgentTeamMode{Available: true}
 	if l.restarting || l.compacting[row.ID] || row.State == "running" || l.activeTurns[row.ID] != nil || desktopGoalAdvancing(row.Goal) {
 		l.mu.Unlock()
 		if args.Enabled == nil && row.AgentTeamEnabled != nil {
@@ -108,11 +82,6 @@ func (h *relaySessionHost) sessionAgentTeam(ctx context.Context, raw json.RawMes
 		l.mu.Unlock()
 	}()
 
-	disabled, err := dshDisabledPlugins(expert.DSHPlugins)
-	if err != nil {
-		return nil, err
-	}
-	ctx = context.WithValue(ctx, dshDisabledPluginsKey{}, disabled)
 	opts := dshSDKOptions{InspectSession: func(ctx context.Context, p *dshProcess) error {
 		params := map[string]any{"sessionId": row.ID}
 		if args.Enabled != nil {

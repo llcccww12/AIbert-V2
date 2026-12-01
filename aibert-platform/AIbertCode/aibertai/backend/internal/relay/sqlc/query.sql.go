@@ -259,21 +259,6 @@ func (q *Queries) PurgeExpiredConnections(ctx context.Context) error {
 	return err
 }
 
-const revokeTargetConnections = `-- name: RevokeTargetConnections :exec
-UPDATE device_client_connections SET revoked_at=now(),previous_ticket_hash=NULL,previous_expires_at=NULL
-WHERE user_id=$1 AND machine_id=$2 AND revoked_at IS NULL
-`
-
-type RevokeTargetConnectionsParams struct {
-	UserID    string
-	MachineID string
-}
-
-func (q *Queries) RevokeTargetConnections(ctx context.Context, arg RevokeTargetConnectionsParams) error {
-	_, err := q.db.Exec(ctx, revokeTargetConnections, arg.UserID, arg.MachineID)
-	return err
-}
-
 const rotateTicket = `-- name: RotateTicket :one
 UPDATE device_client_connections SET
     previous_ticket_hash = CASE WHEN scopes=$3 THEN ticket_hash ELSE NULL END,

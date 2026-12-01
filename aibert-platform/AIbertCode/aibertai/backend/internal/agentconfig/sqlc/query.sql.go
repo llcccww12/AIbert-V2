@@ -9,39 +9,6 @@ import (
 	"context"
 )
 
-const catalogConnectorLinks = `-- name: CatalogConnectorLinks :many
-SELECT to_jsonb(t)
-FROM expert_connectors t
-WHERE $1::boolean
-    OR expert_id::text = ANY($2::text[])
-ORDER BY expert_id
-`
-
-type CatalogConnectorLinksParams struct {
-	AllResources bool
-	ExpertIds    []string
-}
-
-func (q *Queries) CatalogConnectorLinks(ctx context.Context, arg CatalogConnectorLinksParams) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, catalogConnectorLinks, arg.AllResources, arg.ExpertIds)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := [][]byte{}
-	for rows.Next() {
-		var to_jsonb []byte
-		if err := rows.Scan(&to_jsonb); err != nil {
-			return nil, err
-		}
-		items = append(items, to_jsonb)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const catalogConnectors = `-- name: CatalogConnectors :many
 SELECT jsonb_build_object(
     'id', t.id,
@@ -171,300 +138,6 @@ func (q *Queries) CatalogConnectorsPage(ctx context.Context, arg CatalogConnecto
 	return i, err
 }
 
-const catalogExperts = `-- name: CatalogExperts :many
-SELECT jsonb_build_object(
-    'id', t.id,
-    'ownership_type', t.ownership_type,
-    'owner_user_id', t.owner_user_id,
-    'enabled', t.enabled,
-    'revision', t.revision,
-    'name', t.name,
-    'description', t.description,
-    'name_i18n', t.name_i18n,
-    'description_i18n', t.description_i18n,
-    'prompt', t.prompt,
-    'dsh_plugins', t.dsh_plugins, 'canvas_tools', t.canvas_tools,
-    'avatar_s3_key', t.avatar_s3_key
-)
-FROM experts t
-WHERE t.deleted_at IS NULL
-    AND ($1::boolean
-        OR t.id::text = ANY($2::text[]))
-`
-
-type CatalogExpertsParams struct {
-	AllResources bool
-	ResourceIds  []string
-}
-
-func (q *Queries) CatalogExperts(ctx context.Context, arg CatalogExpertsParams) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, catalogExperts, arg.AllResources, arg.ResourceIds)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := [][]byte{}
-	for rows.Next() {
-		var jsonb_build_object []byte
-		if err := rows.Scan(&jsonb_build_object); err != nil {
-			return nil, err
-		}
-		items = append(items, jsonb_build_object)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const catalogExpertsPage = `-- name: CatalogExpertsPage :one
-WITH candidates AS (
-    SELECT id, ownership_type, owner_user_id, name, description, name_i18n, description_i18n, enabled
-    FROM experts
-    WHERE $3::text = 'expert' AND deleted_at IS NULL
-), matching AS (
-    SELECT c.id
-    FROM candidates c
-    WHERE c.enabled
-        AND (c.ownership_type <> 'system' OR $4::boolean)
-        AND ((c.ownership_type = 'user' AND c.owner_user_id::text = $5::text)
-            OR c.id::text = ANY($6::text[]))
-        AND ($7::text IN ('', 'all')
-            OR ($7::text = 'team' AND c.ownership_type = 'system')
-            OR ($7::text = 'mine' AND c.ownership_type = 'user' AND c.owner_user_id::text = $5::text)
-            OR ($7::text = 'shared' AND c.ownership_type = 'user' AND c.owner_user_id::text <> $5::text))
-        AND ($8::text = ''
-            OR strpos(lower(c.name || ' ' || COALESCE((
-                SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
-                FROM jsonb_each(c.name_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), $8::text) > 0
-            OR strpos(lower(c.description || ' ' || COALESCE((
-                SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
-                FROM jsonb_each(c.description_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), $8::text) > 0)
-        AND (COALESCE(cardinality($9::text[]), 0) = 0
-            OR ($3::text <> 'rule' AND EXISTS (
-                SELECT 1 FROM resource_tags rt JOIN tags t ON t.id = rt.tag_id
-                WHERE rt.resource_type = $3::text
-                    AND rt.resource_id = c.id AND t.deleted_at IS NULL
-                    AND t.id::text = ANY($9::text[])
-            )))
-)
-SELECT ARRAY(SELECT id::text FROM matching ORDER BY id
-    LIMIT $2::integer OFFSET $1::integer)::text[] AS resource_ids,
-    (SELECT count(*) FROM matching)::bigint AS total_count
-`
-
-type CatalogExpertsPageParams struct {
-	PageOffset   int32
-	PageSize     int32
-	ResourceType string
-	SystemAccess bool
-	UserID       string
-	GrantedIds   []string
-	OwnerFilter  string
-	SearchQuery  string
-	TagIds       []string
-}
-
-type CatalogExpertsPageRow struct {
-	ResourceIds []string
-	TotalCount  int64
-}
-
-func (q *Queries) CatalogExpertsPage(ctx context.Context, arg CatalogExpertsPageParams) (CatalogExpertsPageRow, error) {
-	row := q.db.QueryRow(ctx, catalogExpertsPage,
-		arg.PageOffset,
-		arg.PageSize,
-		arg.ResourceType,
-		arg.SystemAccess,
-		arg.UserID,
-		arg.GrantedIds,
-		arg.OwnerFilter,
-		arg.SearchQuery,
-		arg.TagIds,
-	)
-	var i CatalogExpertsPageRow
-	err := row.Scan(&i.ResourceIds, &i.TotalCount)
-	return i, err
-}
-
-const catalogRuleLinks = `-- name: CatalogRuleLinks :many
-SELECT to_jsonb(t)
-FROM expert_rules t
-WHERE $1::boolean
-    OR expert_id::text = ANY($2::text[])
-ORDER BY expert_id
-`
-
-type CatalogRuleLinksParams struct {
-	AllResources bool
-	ExpertIds    []string
-}
-
-func (q *Queries) CatalogRuleLinks(ctx context.Context, arg CatalogRuleLinksParams) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, catalogRuleLinks, arg.AllResources, arg.ExpertIds)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := [][]byte{}
-	for rows.Next() {
-		var to_jsonb []byte
-		if err := rows.Scan(&to_jsonb); err != nil {
-			return nil, err
-		}
-		items = append(items, to_jsonb)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const catalogRules = `-- name: CatalogRules :many
-SELECT jsonb_build_object(
-    'id', t.id,
-    'ownership_type', t.ownership_type,
-    'owner_user_id', t.owner_user_id,
-    'enabled', t.enabled,
-    'revision', t.revision,
-    'name', t.name,
-    'description', t.description,
-    'name_i18n', t.name_i18n,
-    'description_i18n', t.description_i18n,
-    'content', t.content
-)
-FROM rules t
-WHERE t.deleted_at IS NULL
-    AND ($1::boolean
-        OR t.id::text = ANY($2::text[]))
-`
-
-type CatalogRulesParams struct {
-	AllResources bool
-	ResourceIds  []string
-}
-
-func (q *Queries) CatalogRules(ctx context.Context, arg CatalogRulesParams) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, catalogRules, arg.AllResources, arg.ResourceIds)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := [][]byte{}
-	for rows.Next() {
-		var jsonb_build_object []byte
-		if err := rows.Scan(&jsonb_build_object); err != nil {
-			return nil, err
-		}
-		items = append(items, jsonb_build_object)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const catalogRulesPage = `-- name: CatalogRulesPage :one
-WITH candidates AS (
-    SELECT id, ownership_type, owner_user_id, name, description, name_i18n, description_i18n, enabled
-    FROM rules
-    WHERE $3::text = 'rule' AND deleted_at IS NULL
-), matching AS (
-    SELECT c.id
-    FROM candidates c
-    WHERE c.enabled
-        AND (c.ownership_type <> 'system' OR $4::boolean)
-        AND ((c.ownership_type = 'user' AND c.owner_user_id::text = $5::text)
-            OR c.id::text = ANY($6::text[]))
-        AND ($7::text IN ('', 'all')
-            OR ($7::text = 'team' AND c.ownership_type = 'system')
-            OR ($7::text = 'mine' AND c.ownership_type = 'user' AND c.owner_user_id::text = $5::text)
-            OR ($7::text = 'shared' AND c.ownership_type = 'user' AND c.owner_user_id::text <> $5::text))
-        AND ($8::text = ''
-            OR strpos(lower(c.name || ' ' || COALESCE((
-                SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
-                FROM jsonb_each(c.name_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), $8::text) > 0
-            OR strpos(lower(c.description || ' ' || COALESCE((
-                SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
-                FROM jsonb_each(c.description_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), $8::text) > 0)
-        AND COALESCE(cardinality($9::text[]), 0) = 0
-)
-SELECT ARRAY(SELECT id::text FROM matching ORDER BY id
-    LIMIT $2::integer OFFSET $1::integer)::text[] AS resource_ids,
-    (SELECT count(*) FROM matching)::bigint AS total_count
-`
-
-type CatalogRulesPageParams struct {
-	PageOffset   int32
-	PageSize     int32
-	ResourceType string
-	SystemAccess bool
-	UserID       string
-	GrantedIds   []string
-	OwnerFilter  string
-	SearchQuery  string
-	TagIds       []string
-}
-
-type CatalogRulesPageRow struct {
-	ResourceIds []string
-	TotalCount  int64
-}
-
-func (q *Queries) CatalogRulesPage(ctx context.Context, arg CatalogRulesPageParams) (CatalogRulesPageRow, error) {
-	row := q.db.QueryRow(ctx, catalogRulesPage,
-		arg.PageOffset,
-		arg.PageSize,
-		arg.ResourceType,
-		arg.SystemAccess,
-		arg.UserID,
-		arg.GrantedIds,
-		arg.OwnerFilter,
-		arg.SearchQuery,
-		arg.TagIds,
-	)
-	var i CatalogRulesPageRow
-	err := row.Scan(&i.ResourceIds, &i.TotalCount)
-	return i, err
-}
-
-const catalogSkillLinks = `-- name: CatalogSkillLinks :many
-SELECT to_jsonb(t)
-FROM expert_skills t
-WHERE $1::boolean
-    OR expert_id::text = ANY($2::text[])
-ORDER BY expert_id
-`
-
-type CatalogSkillLinksParams struct {
-	AllResources bool
-	ExpertIds    []string
-}
-
-func (q *Queries) CatalogSkillLinks(ctx context.Context, arg CatalogSkillLinksParams) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, catalogSkillLinks, arg.AllResources, arg.ExpertIds)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := [][]byte{}
-	for rows.Next() {
-		var to_jsonb []byte
-		if err := rows.Scan(&to_jsonb); err != nil {
-			return nil, err
-		}
-		items = append(items, to_jsonb)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const catalogSkills = `-- name: CatalogSkills :many
 SELECT jsonb_build_object(
     'id', t.id,
@@ -472,6 +145,7 @@ SELECT jsonb_build_object(
     'owner_user_id', t.owner_user_id,
     'enabled', t.enabled,
     'revision', t.revision,
+    'updated_at', t.updated_at,
     'name', t.name,
     'description', t.description,
     'name_i18n', t.name_i18n,
@@ -515,43 +189,44 @@ func (q *Queries) CatalogSkills(ctx context.Context, arg CatalogSkillsParams) ([
 
 const catalogSkillsPage = `-- name: CatalogSkillsPage :one
 WITH candidates AS (
-    SELECT id, ownership_type, owner_user_id, name, description, name_i18n, description_i18n, enabled
+    SELECT id, ownership_type, owner_user_id, name, description, name_i18n, description_i18n, enabled, updated_at
     FROM skills
-    WHERE $3::text = 'skill' AND deleted_at IS NULL
+    WHERE $4::text = 'skill' AND deleted_at IS NULL
 ), matching AS (
-    SELECT c.id
+    SELECT c.id, c.updated_at
     FROM candidates c
     WHERE c.enabled
-        AND (c.ownership_type <> 'system' OR $4::boolean)
-        AND ((c.ownership_type = 'user' AND c.owner_user_id::text = $5::text)
-            OR c.id::text = ANY($6::text[]))
-        AND ($7::text IN ('', 'all')
-            OR ($7::text = 'team' AND c.ownership_type = 'system')
-            OR ($7::text = 'mine' AND c.ownership_type = 'user' AND c.owner_user_id::text = $5::text)
-            OR ($7::text = 'shared' AND c.ownership_type = 'user' AND c.owner_user_id::text <> $5::text))
-        AND ($8::text = ''
+        AND (c.ownership_type <> 'system' OR $5::boolean)
+        AND ((c.ownership_type = 'user' AND c.owner_user_id::text = $6::text)
+            OR c.id::text = ANY($7::text[]))
+        AND ($8::text IN ('', 'all')
+            OR ($8::text = 'team' AND c.ownership_type = 'system')
+            OR ($8::text = 'mine' AND c.ownership_type = 'user' AND c.owner_user_id::text = $6::text)
+            OR ($8::text = 'shared' AND c.ownership_type = 'user' AND c.owner_user_id::text <> $6::text))
+        AND ($9::text = ''
             OR strpos(lower(c.name || ' ' || COALESCE((
                 SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
                 FROM jsonb_each(c.name_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), $8::text) > 0
+            ), '')), $9::text) > 0
             OR strpos(lower(c.description || ' ' || COALESCE((
                 SELECT string_agg(value #>> '{}', ' ' ORDER BY key COLLATE "C")
                 FROM jsonb_each(c.description_i18n) WHERE jsonb_typeof(value) = 'string'
-            ), '')), $8::text) > 0)
-        AND (COALESCE(cardinality($9::text[]), 0) = 0
-            OR ($3::text <> 'rule' AND EXISTS (
+            ), '')), $9::text) > 0)
+        AND (COALESCE(cardinality($10::text[]), 0) = 0
+            OR ($4::text <> 'rule' AND EXISTS (
                 SELECT 1 FROM resource_tags rt JOIN tags t ON t.id = rt.tag_id
-                WHERE rt.resource_type = $3::text
+                WHERE rt.resource_type = $4::text
                     AND rt.resource_id = c.id AND t.deleted_at IS NULL
-                    AND t.id::text = ANY($9::text[])
+                    AND t.id::text = ANY($10::text[])
             )))
 )
-SELECT ARRAY(SELECT id::text FROM matching ORDER BY id
-    LIMIT $2::integer OFFSET $1::integer)::text[] AS resource_ids,
+SELECT ARRAY(SELECT id::text FROM matching ORDER BY CASE WHEN $1::bool THEN updated_at END DESC NULLS LAST, id
+    LIMIT $3::integer OFFSET $2::integer)::text[] AS resource_ids,
     (SELECT count(*) FROM matching)::bigint AS total_count
 `
 
 type CatalogSkillsPageParams struct {
+	NewestFirst  bool
 	PageOffset   int32
 	PageSize     int32
 	ResourceType string
@@ -570,6 +245,7 @@ type CatalogSkillsPageRow struct {
 
 func (q *Queries) CatalogSkillsPage(ctx context.Context, arg CatalogSkillsPageParams) (CatalogSkillsPageRow, error) {
 	row := q.db.QueryRow(ctx, catalogSkillsPage,
+		arg.NewestFirst,
 		arg.PageOffset,
 		arg.PageSize,
 		arg.ResourceType,
@@ -676,68 +352,6 @@ GROUP BY
 
 func (q *Queries) ListGrants(ctx context.Context, userID *string) ([][]byte, error) {
 	rows, err := q.db.Query(ctx, listGrants, userID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := [][]byte{}
-	for rows.Next() {
-		var jsonb_build_object []byte
-		if err := rows.Scan(&jsonb_build_object); err != nil {
-			return nil, err
-		}
-		items = append(items, jsonb_build_object)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listSharedExpertConnectors = `-- name: ListSharedExpertConnectors :many
-SELECT DISTINCT jsonb_build_object('kind', 'connector', 'id', c.id, 'required', false)
-FROM experts e
-JOIN expert_connectors x ON x.expert_id = e.id
-JOIN connectors c ON c.id = x.connector_id
-WHERE e.id::text = ANY($1::text[])
-    AND e.ownership_type = 'user' AND e.enabled AND e.deleted_at IS NULL
-    AND c.ownership_type = 'user' AND c.owner_user_id = e.owner_user_id
-    AND c.enabled AND c.deleted_at IS NULL
-`
-
-func (q *Queries) ListSharedExpertConnectors(ctx context.Context, expertIds []string) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, listSharedExpertConnectors, expertIds)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := [][]byte{}
-	for rows.Next() {
-		var jsonb_build_object []byte
-		if err := rows.Scan(&jsonb_build_object); err != nil {
-			return nil, err
-		}
-		items = append(items, jsonb_build_object)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listSharedExpertSkills = `-- name: ListSharedExpertSkills :many
-SELECT DISTINCT jsonb_build_object('kind', 'skill', 'id', s.id, 'required', false)
-FROM experts e
-JOIN expert_skills x ON x.expert_id = e.id
-JOIN skills s ON s.id = x.skill_id
-WHERE e.id::text = ANY($1::text[])
-    AND e.ownership_type = 'user' AND e.enabled AND e.deleted_at IS NULL
-    AND s.ownership_type = 'user' AND s.owner_user_id = e.owner_user_id
-    AND s.enabled AND s.deleted_at IS NULL
-`
-
-func (q *Queries) ListSharedExpertSkills(ctx context.Context, expertIds []string) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, listSharedExpertSkills, expertIds)
 	if err != nil {
 		return nil, err
 	}

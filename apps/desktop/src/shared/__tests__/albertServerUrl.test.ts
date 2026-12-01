@@ -29,6 +29,8 @@ describe('parseAlbertServerUrl', () => {
     'https://ai.example.test#console',
     'https://user:password@ai.example.test',
     'https://@ai.example.test',
+    'https://cindy.app',
+    'https://auth.cindy.com.cn.',
     'ftp://ai.example.test',
   ])('rejects a deployment address outside the allowed boundary: %s', (input) => {
     expect(parseAlbertServerUrl(input)).toBeNull();

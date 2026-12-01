@@ -34,3 +34,6 @@ WITH filtered AS NOT MATERIALIZED (
 )
 SELECT jsonb_build_object('total', (SELECT count(*) FROM filtered), 'items',
     coalesce((SELECT jsonb_agg(to_jsonb(enriched) ORDER BY occurred_at DESC, id DESC) FROM enriched), '[]'::jsonb))::jsonb AS data;
+
+-- name: PurgeBefore :execrows
+DELETE FROM audits WHERE occurred_at < $1;

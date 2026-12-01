@@ -1,3 +1,5 @@
+import { BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+
 /** Local settings projection. This does not expose bearer credentials or native session ids. */
 export interface LocalAgentConnection {
   id: string;
@@ -46,5 +48,5 @@ export function formatLocalAgentConnectionCode(rpc: { port: number; instance: st
     !/^[A-Za-z0-9_-]{43}$/.test(rpc.instance)
   )
     throw new Error('Invalid local endpoint');
-  return `cindy-local:v1:${rpc.port}:${rpc.instance}`;
+  return `${BRAND_IDENTITY.primaryScheme}-local:v1:${rpc.port}:${rpc.instance}`;
 }

@@ -23,7 +23,7 @@ func (t *acpTurn) useResource(kind, id string) {
 	t.Resources = append(t.Resources, turnResource{id, kind})
 }
 
-// recordDSHResources notes the model, expert, expert skills and applied rules.
+// recordDSHResources notes the model for this turn.
 // Connectors are added where DSH receives their tools.
 func (t *acpTurn) recordDSHResources(ctx context.Context, session acpSession) {
 	model := t.Model
@@ -31,18 +31,7 @@ func (t *acpTurn) recordDSHResources(ctx context.Context, session acpSession) {
 		model = modelID
 	}
 	t.useResource("model", model)
-	if session.ExpertID != designExpertID {
-		t.useResource("expert", session.ExpertID)
-	}
-	if expert, ok := ctx.Value(dshExpertManifestKey{}).(desktopExpert); ok && expert.ID == session.ExpertID {
-		for _, skill := range expert.Skills {
-			t.useResource("skill", skill.ID)
-		}
-	}
-	rules, _ := ctx.Value(dshAppliedRulesKey{}).([]string)
-	for _, id := range rules {
-		t.useResource("rule", id)
-	}
+
 }
 
 // resourceSnapshot matches the backend's normalized form: items sorted by ID,

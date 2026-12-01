@@ -3,6 +3,15 @@ const registeredCallbacks: Record<string, string> = {
   "monkeyai-mobile": "monkeyai-mobile://oauth/callback",
 }
 
+export function isDesktopLoopbackRedirect(clientID: string, redirectURI: string): boolean {
+  if (clientID !== "monkeyai-desktop") return false
+  const loopback =
+    /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):([1-9]\d{0,4})\/oauth\/callback$/.exec(
+      redirectURI
+    )
+  return Boolean(loopback && Number(loopback[1]) <= 65535)
+}
+
 // Mirror the server's native/loopback destinations, and bind the issued URL to
 // the destination shown on the confirmation page. Never navigate arbitrary URLs.
 export function isSafeClientLaunchURL(
@@ -12,14 +21,7 @@ export function isSafeClientLaunchURL(
 ): boolean {
   const registered = registeredCallbacks[clientID]
   if (!registered) return false
-  if (redirectURI !== registered) {
-    if (clientID !== "monkeyai-desktop") return false
-    const loopback =
-      /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):([1-9]\d{0,4})\/oauth\/callback$/.exec(
-        redirectURI
-      )
-    if (!loopback || Number(loopback[1]) > 65535) return false
-  }
+  if (redirectURI !== registered && !isDesktopLoopbackRedirect(clientID, redirectURI)) return false
   try {
     const target = new URL(launchURL)
     if (target.hash || target.username || target.password) return false

@@ -67,7 +67,7 @@ export function ResourceAvatarField({
   return (
     <Field className="contents">
       <FieldLabel htmlFor={`${id}-upload`} className="col-start-2 row-start-1">
-        {label ?? t("pages.experts.avatar")}
+        {label ?? t("resources.avatar")}
       </FieldLabel>
       <Button
         ref={squarePreviewRef}
@@ -79,8 +79,8 @@ export function ResourceAvatarField({
         aria-busy={loading}
         aria-label={
           imageURL
-            ? (replaceLabel ?? t("pages.experts.replaceAvatar"))
-            : (uploadLabel ?? t("pages.experts.uploadAvatar"))
+            ? (replaceLabel ?? t("resources.replaceAvatar"))
+            : (uploadLabel ?? t("resources.uploadAvatar"))
         }
         onClick={() => input.current?.click()}
       >
@@ -125,11 +125,11 @@ export function ResourceAvatarField({
           if (!file) return
           setError("")
           if (file.size > 1024 * 1024) {
-            setError(t("pages.experts.avatarTooLarge"))
+            setError(t("resources.avatarTooLarge"))
             return
           }
           if (!acceptedTypes.includes(file.type)) {
-            setError(invalidImageMessage ?? t("pages.experts.avatarInvalid"))
+            setError(invalidImageMessage ?? t("resources.avatarInvalid"))
             return
           }
           onValueChange({ file, previewURL: URL.createObjectURL(file) })

@@ -1,0 +1,1 @@
+DROP TABLE session_shared_task_grants;

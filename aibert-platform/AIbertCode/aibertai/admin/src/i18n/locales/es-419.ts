@@ -195,6 +195,7 @@ export const es419 = {
     statistics: "Estadísticas",
     usageRecords: "Historial de uso",
     aiResources: "Gestión de recursos",
+    advancedResources: "Recursos avanzados",
     billingManagement: "Facturación",
     systemSettings: "Configuración del sistema",
   },
@@ -727,18 +728,6 @@ export const es419 = {
       deleteDialogDescription:
         '¿Eliminar "{{skill}}"? Esta acción no se puede deshacer.',
     },
-    experts: {
-      ...enUS.pages.experts,
-      avatar: "Avatar",
-      uploadAvatar: "Subir avatar",
-      replaceAvatar: "Cambiar avatar",
-      avatarTooLarge: "El avatar no debe superar 1 MiB",
-      avatarInvalid: "Elige una imagen PNG, JPG/JPEG o WebP válida",
-      personalExpert: "Experto personal",
-      title: "Expertos",
-      description:
-        "Administra expertos por área y la configuración de sus capacidades.",
-    },
     tools: {
       ...enUS.pages.tools,
       saveToolSettings: "Guardar",
@@ -747,41 +736,6 @@ export const es419 = {
       title: "Conectores",
       description:
         "Configura servidores MCP que los clientes pueden conectar y usar.",
-    },
-    rules: {
-      forcedEnabled: "Obligatoria",
-      notForcedEnabled: "Opcional",
-      title: "Reglas",
-      description:
-        "Administra instrucciones, políticas de comportamiento y restricciones de seguridad de la organización.",
-      add: "Agregar regla",
-      dialogTitle: "Agregar regla",
-      editDialogTitle: "Editar regla",
-      name: "Nombre",
-      namePlaceholder: "Ingresa el nombre de la regla",
-      ruleDescription: "Descripción",
-      ruleDescriptionPlaceholder:
-        "Describe brevemente el propósito de la regla",
-      content: "Contenido de la regla",
-      contentPlaceholder: "Ingresa las reglas que debe seguir el Agent",
-      type: "Tipo",
-      systemRule: "Regla del sistema",
-      userRule: "Regla de usuario",
-      creator: "Creador",
-      forcedScope: "Regla obligatoria",
-      forcedScopePlaceholder: "Opcional (activada de forma predeterminada)",
-      forcedScopeDescription:
-        "Las reglas obligatorias no se pueden desactivar. Las opcionales empiezan activadas; después el agente gestiona su estado.",
-      usageScope: "Alcance de uso",
-      creatorOnly: "Solo el creador",
-      cancel: "Cancelar",
-      create: "Agregar regla",
-      save: "Guardar cambios",
-      edit: "Editar",
-      delete: "Eliminar",
-      deleteDialogTitle: "¿Eliminar regla?",
-      deleteDialogDescription:
-        '¿Eliminar "{{rule}}"? Esta acción no se puede deshacer.',
     },
     membersAndGroups: {
       creationResult: {
@@ -1158,6 +1112,17 @@ export const es419 = {
       },
     },
     otherSettings: {
+      sessionReporting: {
+        title: "Configuración del registro de sesiones",
+        mode: "Datos que se recopilarán",
+        off: "Desactivar el registro de sesiones",
+        stats: "Solo estadísticas",
+        full: "Estadísticas y texto de los mensajes del usuario",
+        save: "Guardar",
+        saved: "Se guardó la configuración del registro de sesiones",
+        description: "Al habilitar el texto, los nuevos mensajes de usuario registrados aparecen en el historial de mensajes. El texto que no se guardó no se puede recuperar.",
+        missingText: "No se recopiló el texto de algunos mensajes. Puedes cambiar qué datos se recopilan de los mensajes futuros.",
+      },
       about: "Acerca de",
       mcpNetwork: {
         title: "Acceso de red MCP",

@@ -94,32 +94,27 @@ export function AppSidebar({
           url: CONSOLE_ROUTES.kb,
         },
         {
-          title: t("pages.skills.title"),
-          url: CONSOLE_ROUTES.skills,
+          title: t("pages.pluginMarket.title"),
+          url: CONSOLE_ROUTES.pluginMarket,
         },
         {
-          title: t("pages.experts.title"),
-          url: CONSOLE_ROUTES.experts,
+          title: t("pages.skills.title"),
+          url: CONSOLE_ROUTES.skills,
         },
         {
           title: t("pages.tools.title"),
           url: CONSOLE_ROUTES.tools,
         },
-        {
-          title: t("dshGlobal.title"),
-          url: CONSOLE_ROUTES.dshGlobalPlugins,
-        },
-        {
-          title: t("pages.rules.title"),
-          url: CONSOLE_ROUTES.rules,
-        },
+      ],
+    },
+    {
+      title: t("sections.advancedResources"),
+      url: CONSOLE_ROUTES.resourceImports,
+      icon: <HugeiconsIcon icon={Settings05Icon} strokeWidth={2} />,
+      items: [
         {
           title: t("pages.resourceImports.title"),
           url: CONSOLE_ROUTES.resourceImports,
-        },
-        {
-          title: t("environmentAdmin.cloudHostsTitle"),
-          url: CONSOLE_ROUTES.cloudHosts,
         },
       ],
     },

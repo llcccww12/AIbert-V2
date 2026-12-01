@@ -36,10 +36,10 @@ import {
 interface ProfileEditDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Explicit group destination; no account reads or writes in this mode. */
+  /** Avatar-only editor for a different profile destination. */
   avatarEditor?: {
     title: string;
-    hint: string;
+    hint?: string;
     getState(): Promise<ProfileState>;
     save(avatar: Parameters<Window['electronAPI']['profileUpdate']>[0]['avatar']): Promise<void>;
   };
@@ -430,9 +430,11 @@ export function ProfileEditDialog({ open, onOpenChange, avatarEditor }: ProfileE
           </label>}
 
           {/* 资料跨设备同步的透明化说明 */}
-          <p className="text-11 leading-relaxed text-[var(--text-tertiary)]">
-            {avatarEditor?.hint ?? t('settings.userProfile.edit.syncHint')}
-          </p>
+          {(!avatarEditor || avatarEditor.hint) && (
+            <p className="text-11 leading-relaxed text-[var(--text-tertiary)]">
+              {avatarEditor?.hint ?? t('settings.userProfile.edit.syncHint')}
+            </p>
+          )}
         </div>
       }
     />

@@ -30,8 +30,7 @@ var dshHostDisabledPlugins string
 type dshLocalGateway struct {
 	standardMode                             bool
 	platformSkillsDir                        string
-	teamExperts                              []dshTeamExpert // Standard sessions: experts offered as subagent presets.
-	agentTeamEnabled                         *bool           // New SDK sessions only. Existing sessions restore their journaled team/mode.
+	agentTeamEnabled                         *bool // New SDK sessions only. Existing sessions restore their journaled team/mode.
 	gateway                                  *dshGateway
 	selected                                 selectedModelConfig
 	session, model, protocol, token, journal string
@@ -735,25 +734,15 @@ func (g *dshLocalGateway) Patch(baseURL string, model selectedModelConfig, disab
 	// the parent's authorized route when no other session routes were granted.
 	if g.standardMode {
 		subagent := map[string]any{"provider": "spawn", "toolName": "subagent", "modelDiscovery": true, "modelSelection": true}
-		if len(g.teamExperts) > 0 && !slices.Contains(disabledPlugins, "tool-subagent") {
-			patch = append(patch, map[string]any{"insert": dshTeamPresetRows(g.teamExperts)})
-			allowed := []string{"standard"}
-			for _, e := range g.teamExperts {
-				allowed = append(allowed, e.PresetID)
-			}
-			subagent["allowedAgentPresets"] = allowed
-		}
 		patch = append(patch, map[string]any{"id": "tool-subagent", "config": subagent})
 	}
 	if g.platformSkillsDir != "" && !slices.Contains(disabledPlugins, "skill-filesystem") {
 		patch = append(patch, map[string]any{"id": "skill-filesystem", "config": map[string]any{"customSkillDirs": []string{g.platformSkillsDir}}})
 	}
-	// Plugin management always requires a fresh user grant, including in a full-access SDK session.
-	patch = append(patch, map[string]any{"id": "tool-plugin-manager", "config": map[string]any{"requireApproval": true, "manageableEntries": dshManagedEntries}})
 	// The SDK scheduler owns one host-wide task file and delivers directly to SDK agents.
 	// A child leased to one platform session cannot own that file or authorize timed turns.
 	// Pin the SDK HMR policy above editable profile settings for the lifetime of the lease.
-	for _, id := range append(strings.Fields(dshHostDisabledPlugins), disabledPlugins...) {
+	for _, id := range append(append(strings.Fields(dshHostDisabledPlugins), "tool-plugin-manager"), disabledPlugins...) {
 		patch = append(patch, map[string]any{"id": id, "disabled": true})
 	}
 	data, err := json.Marshal(patch)

@@ -4,7 +4,6 @@ import (
 	"aibertai.local/backend/logging"
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -36,11 +35,9 @@ func NewResources(store *resource.Store, m *mcp.Service, s *skill.Service) *Reso
 }
 
 type catalog struct {
-	rules, skills, experts, connectors map[string]resource.Object
-	grants                             map[string]bool
-	required                           map[string]bool
-	links                              map[string][]resource.Object
-	connectorDTOs                      map[string]resource.Object
+	skills, connectors map[string]resource.Object
+	grants             map[string]bool
+	connectorDTOs      map[string]resource.Object
 }
 
 func (r *Resources) load(ctx context.Context, q resource.Queryer, user, kind string) (catalog, error) {
@@ -48,76 +45,27 @@ func (r *Resources) load(ctx context.Context, q resource.Queryer, user, kind str
 }
 
 func (r *Resources) loadSelected(ctx context.Context, q resource.Queryer, user, kind string, ids []string) (catalog, error) {
-	c := catalog{grants: map[string]bool{}, required: map[string]bool{}, links: map[string][]resource.Object{}, connectorDTOs: map[string]resource.Object{}}
+	c := catalog{grants: map[string]bool{}, connectorDTOs: map[string]resource.Object{}}
 	systemAccess, err := resource.CanUseSystem(ctx, q, user)
 	if err != nil {
 		return c, err
 	}
 	queries := sqlc.New(q)
 	all := ids == nil
-	dependencies := map[string][]string{}
-	var experts []string
-	if kind == "experts" {
-		experts = ids
-	}
-	if kind == "" || kind == "experts" {
-		for _, link := range []struct {
-			table string
-			kind  string
-			id    string
-			read  func(context.Context) ([][]byte, error)
-		}{
-			{"expert_rules", "rules", "rule_id", func(ctx context.Context) ([][]byte, error) {
-				return queries.CatalogRuleLinks(ctx, sqlc.CatalogRuleLinksParams{AllResources: all, ExpertIds: experts})
-			}},
-			{"expert_skills", "skills", "skill_id", func(ctx context.Context) ([][]byte, error) {
-				return queries.CatalogSkillLinks(ctx, sqlc.CatalogSkillLinksParams{AllResources: all, ExpertIds: experts})
-			}},
-			{"expert_connectors", "connectors", "connector_id", func(ctx context.Context) ([][]byte, error) {
-				return queries.CatalogConnectorLinks(ctx, sqlc.CatalogConnectorLinksParams{AllResources: all, ExpertIds: experts})
-			}},
-		} {
-			out, err := resource.DecodeObjects(link.read(ctx))
-			if err != nil {
-				return c, err
-			}
-			for _, o := range out {
-				if !all {
-					dependencies[link.kind] = append(dependencies[link.kind], o.String(link.id))
-				}
-				c.links[o.String("expert_id")+":"+link.table] = append(c.links[o.String("expert_id")+":"+link.table], o)
-			}
-		}
-	}
-	selected := func(table string) []string {
-		if table == kind {
-			return ids
-		}
-		return dependencies[table]
-	}
 	targets := []struct {
 		table string
 		out   *map[string]resource.Object
 		read  func(context.Context) ([][]byte, error)
 	}{
-		{"rules", &c.rules, func(ctx context.Context) ([][]byte, error) {
-			return queries.CatalogRules(ctx, sqlc.CatalogRulesParams{AllResources: all, ResourceIds: selected("rules")})
-		}},
 		{"skills", &c.skills, func(ctx context.Context) ([][]byte, error) {
-			return queries.CatalogSkills(ctx, sqlc.CatalogSkillsParams{AllResources: all, ResourceIds: selected("skills")})
-		}},
-		{"experts", &c.experts, func(ctx context.Context) ([][]byte, error) {
-			return queries.CatalogExperts(ctx, sqlc.CatalogExpertsParams{AllResources: all, ResourceIds: experts})
+			return queries.CatalogSkills(ctx, sqlc.CatalogSkillsParams{AllResources: all, ResourceIds: ids})
 		}},
 		{"connectors", &c.connectors, func(ctx context.Context) ([][]byte, error) {
-			return queries.CatalogConnectors(ctx, sqlc.CatalogConnectorsParams{AllResources: all, ResourceIds: selected("connectors")})
+			return queries.CatalogConnectors(ctx, sqlc.CatalogConnectorsParams{AllResources: all, ResourceIds: ids})
 		}},
 	}
 	for _, t := range targets {
-		if (kind == "rules" || kind == "skills") && t.table != kind {
-			continue
-		}
-		if kind == "connectors" && t.table != "connectors" {
+		if kind != "" && t.table != kind {
 			continue
 		}
 		out, err := resource.DecodeObjects(t.read(ctx))
@@ -132,59 +80,21 @@ func (r *Resources) loadSelected(ctx context.Context, q resource.Queryer, user, 
 			(*t.out)[o.String("id")] = o
 		}
 	}
-	if user != "" && c.connectors != nil && (all || slices.Contains(selected("connectors"), knowledgeBaseConnectorID)) {
+	if user != "" && c.connectors != nil && (all || slices.Contains(ids, knowledgeBaseConnectorID)) {
 		c.connectors[knowledgeBaseConnectorID] = knowledgeBaseConnector(user)
 	}
-	g, err := r.grants(ctx, q, user, kind)
+	g, err := r.grants(ctx, q, user)
 	if err != nil {
 		return c, err
 	}
 	for _, o := range g {
-		if o.String("kind") == "rule" {
-			rule := c.rules[o.String("id")]
-			if rule == nil {
-				continue
-			}
-		}
 		c.grants[o.String("kind")+":"+o.String("id")] = true
-		if o.Bool("required") && (o.String("kind") != "rule" || c.rules[o.String("id")].String("ownership_type") == "system") {
-			c.required[o.String("id")] = true
-		}
 	}
 	return c, nil
 }
-func (r *Resources) grants(ctx context.Context, q resource.Queryer, user, kind string) ([]resource.Object, error) {
-	queries := sqlc.New(q)
-	grants, err := resource.DecodeObjects(queries.ListGrants(ctx, new(user)))
-	if err != nil || kind == "rules" {
-		return grants, err
-	}
-	experts := []string{}
-	for _, grant := range grants {
-		if grant.String("kind") == "expert" {
-			experts = append(experts, grant.String("id"))
-		}
-	}
-	if len(experts) == 0 {
-		return grants, nil
-	}
-	for _, dependency := range []struct {
-		kind string
-		read func(context.Context, []string) ([][]byte, error)
-	}{
-		{"skills", queries.ListSharedExpertSkills},
-		{"connectors", queries.ListSharedExpertConnectors},
-	} {
-		if kind != "" && kind != "experts" && kind != dependency.kind {
-			continue
-		}
-		inherited, err := resource.DecodeObjects(dependency.read(ctx, experts))
-		if err != nil {
-			return nil, err
-		}
-		grants = append(grants, inherited...)
-	}
-	return grants, nil
+
+func (r *Resources) grants(ctx context.Context, q resource.Queryer, user string) ([]resource.Object, error) {
+	return resource.DecodeObjects(sqlc.New(q).ListGrants(ctx, new(user)))
 }
 
 func (c catalog) allowed(kind string, o resource.Object, user string) bool {
@@ -196,15 +106,9 @@ func (c catalog) allowed(kind string, o resource.Object, user string) bool {
 	}
 	return (o.String("ownership_type") == "user" && o.String("owner_user_id") == user) || c.grants[kind+":"+o.String("id")]
 }
-func ruleDTO(o resource.Object, required bool) resource.Object {
-	return resource.Object{"id": o["id"], "name": o["name"], "description": o["description"], "name_i18n": o["name_i18n"], "description_i18n": o["description_i18n"], "content": o["content"], "sha256": resource.Hash(o["content"]), "required": required}
-}
-func skillDTO(o resource.Object, expert string) resource.Object {
+func skillDTO(o resource.Object) resource.Object {
 	path := "/api/v1/skills/" + o.String("id") + "/package"
-	if expert != "" {
-		path = "/api/v1/experts/" + expert + "/skills/" + o.String("id") + "/package"
-	}
-	return resource.Object{"id": o["id"], "name": o["name"], "description": o["description"], "name_i18n": o["name_i18n"], "description_i18n": o["description_i18n"], "package_size_bytes": o["package_size_bytes"], "package_sha256": o["package_sha256"], "file_count": o["file_count"], "download_path": path + "?sha256=" + o.String("package_sha256")}
+	return resource.Object{"id": o["id"], "name": o["name"], "description": o["description"], "name_i18n": o["name_i18n"], "description_i18n": o["description_i18n"], "package_size_bytes": o["package_size_bytes"], "package_sha256": o["package_sha256"], "file_count": o["file_count"], "updated_at": o["updated_at"], "download_path": path + "?sha256=" + o.String("package_sha256")}
 }
 func (r *Resources) connectorDTO(ctx context.Context, q resource.Queryer, c catalog, o resource.Object, user string) (resource.Object, error) {
 	if o.String("id") == knowledgeBaseConnectorID {
@@ -294,27 +198,6 @@ func (r *Resources) knowledgeBaseConnectorDTO(o resource.Object) resource.Object
 	}
 }
 
-func filterTools(dto, link resource.Object) {
-	filter := func(target resource.Object) {
-		tools, _ := target["tools"].([]resource.Object)
-		filtered := []resource.Object{}
-		allow, deny := resource.Strings(link["tool_allowlist"]), resource.Strings(link["tool_denylist"])
-		for _, tool := range tools {
-			if (len(allow) == 0 || slices.Contains(allow, tool.String("name"))) && !slices.Contains(deny, tool.String("name")) {
-				filtered = append(filtered, tool)
-			}
-		}
-		target["tools"], target["tools_version"] = filtered, resource.Hash(filtered)
-	}
-	if dto.String("authorization_mode") == "independent" {
-		for _, credential := range dto["credentials"].([]resource.Object) {
-			filter(credential)
-		}
-	} else {
-		filter(dto)
-	}
-}
-
 func connectorReady(dto resource.Object) bool {
 	if dto.String("authorization_mode") != "independent" {
 		return dto.String("authorization_status") != "authorization_required"
@@ -327,67 +210,6 @@ func connectorReady(dto resource.Object) bool {
 	return false
 }
 
-func (r *Resources) manifest(ctx context.Context, q resource.Queryer, c catalog, expert, user string) (resource.Object, error) {
-	e := c.experts[expert]
-	if !c.allowed("expert", e, user) {
-		return nil, resource.NotFound
-	}
-	rules, skills, connectors, issues := []resource.Object{}, []resource.Object{}, []resource.Object{}, []resource.Object{}
-	for _, link := range c.links[expert+":expert_rules"] {
-		o := c.rules[link.String("rule_id")]
-		if o == nil || !o.Bool("enabled") || (e.String("ownership_type") == "user" && !c.allowed("rule", o, user)) {
-			issues = append(issues, resource.Object{"code": "rule_missing", "blocking": true})
-			continue
-		}
-		rules = append(rules, ruleDTO(o, c.required[o.String("id")]))
-	}
-	for _, link := range c.links[expert+":expert_skills"] {
-		o := c.skills[link.String("skill_id")]
-		if o == nil || !o.Bool("enabled") || (e.String("ownership_type") == "user" && !c.allowed("skill", o, user)) {
-			issues = append(issues, resource.Object{"code": "skill_disabled", "blocking": true})
-			continue
-		}
-		skills = append(skills, skillDTO(o, expert))
-	}
-	for _, link := range c.links[expert+":expert_connectors"] {
-		o := c.connectors[link.String("connector_id")]
-		if !c.allowed("connector", o, user) {
-			issues = append(issues, resource.Object{"code": "missing_connector", "connector_id": link["connector_id"], "blocking": link.Bool("required")})
-			continue
-		}
-		dto, err := r.connectorDTO(ctx, q, c, o, user)
-		if err != nil {
-			return nil, err
-		}
-		dto["required"], dto["tool_allowlist"], dto["tool_denylist"] = link["required"], link["tool_allowlist"], link["tool_denylist"]
-		filterTools(dto, link)
-		if !connectorReady(dto) {
-			issues = append(issues, resource.Object{"code": "authorization_required", "connector_id": link["connector_id"], "blocking": link.Bool("required")})
-		}
-		connectors = append(connectors, dto)
-	}
-
-	resource.Stable(rules)
-	resource.Stable(skills)
-	resource.Stable(connectors)
-	slices.SortFunc(issues, func(a, b resource.Object) int { return strings.Compare(resource.Hash(a), resource.Hash(b)) })
-	out := resource.Object{"expert_id": expert, "name": e["name"], "description": e["description"], "name_i18n": e["name_i18n"], "description_i18n": e["description_i18n"], "prompt": e["prompt"], "rules": rules, "skills": skills, "connectors": connectors, "issues": issues, "available": true}
-	for _, field := range []string{"dsh_plugins", "canvas_tools"} {
-		if selection := e[field]; selection != nil {
-			out[field] = selection
-		}
-	}
-	if key := e.String("avatar_s3_key"); key != "" {
-		out["avatar_path"] = "/api/v1/experts/" + expert + "/avatar?v=" + resource.Hash(key)
-	}
-	for _, issue := range issues {
-		if issue.Bool("blocking") {
-			out["available"] = false
-		}
-	}
-	out["version"] = resource.Hash(out)
-	return out, nil
-}
 func searchable(o resource.Object) (string, string) {
 	name, description := o.String("name"), o.String("description")
 	if translated, ok := o["name_i18n"].(map[string]any); ok {
@@ -415,27 +237,20 @@ func (r *Resources) list(ctx context.Context, q resource.Queryer, user, kind str
 	var items map[string]resource.Object
 	var resourceType string
 	switch kind {
-	case "rules":
-		items, resourceType = c.rules, "rule"
 	case "skills":
 		items, resourceType = c.skills, "skill"
-	case "experts":
-		items, resourceType = c.experts, "expert"
 	case "connectors":
 		items, resourceType = c.connectors, "connector"
 	default:
 		return nil, resource.NotFound
 	}
-	tags := map[string][]resource.Object{}
-	if kind != "rules" {
-		resourceIDs := make([]string, 0, len(items))
-		for id := range items {
-			resourceIDs = append(resourceIDs, id)
-		}
-		tags, err = r.tags(ctx, q, kind, resourceIDs)
-		if err != nil {
-			return nil, err
-		}
+	resourceIDs := make([]string, 0, len(items))
+	for id := range items {
+		resourceIDs = append(resourceIDs, id)
+	}
+	tags, err := r.tags(ctx, q, kind, resourceIDs)
+	if err != nil {
+		return nil, err
 	}
 	out := []resource.Object{}
 	owned := []string{}
@@ -448,17 +263,9 @@ func (r *Resources) list(ctx context.Context, q resource.Queryer, user, kind str
 		}
 		var dto resource.Object
 		switch kind {
-		case "rules":
-			dto = ruleDTO(o, c.required[id])
 		case "skills":
-			dto = skillDTO(o, "")
+			dto = skillDTO(o)
 			dto["tags"] = tags[id]
-		case "experts":
-			var manifest resource.Object
-			manifest, err = r.manifest(ctx, q, c, id, user)
-			if err == nil {
-				dto = resource.Object{"id": id, "name": o["name"], "description": o["description"], "name_i18n": o["name_i18n"], "description_i18n": o["description_i18n"], "avatar_path": manifest["avatar_path"], "version": manifest["version"], "manifest_path": "/api/v1/experts/" + id + "/manifest", "available": manifest["available"], "issues": manifest["issues"]}
-			}
 		case "connectors":
 			if id == knowledgeBaseConnectorID {
 				dto = r.knowledgeBaseConnectorDTO(o)
@@ -471,7 +278,7 @@ func (r *Resources) list(ctx context.Context, q resource.Queryer, user, kind str
 		if err != nil {
 			return nil, err
 		}
-		if kind == "experts" || kind == "connectors" {
+		if kind == "connectors" {
 			dto["tags"] = tags[id]
 		}
 		dto["ownership_type"] = o["ownership_type"]
@@ -530,7 +337,7 @@ func (r *Resources) getList(w http.ResponseWriter, req *http.Request, kind strin
 		return
 	}
 	defer func() { rollbackCatalog(req.Context(), tx, "catalog_read", u.ID) }()
-	selected, err := r.page(req.Context(), tx, u.ID, kind, filter, resource.QueryTagIDs(req), page, size)
+	selected, err := r.page(req.Context(), tx, u.ID, kind, filter, req.URL.Query().Get("sort") == "updated_at", resource.QueryTagIDs(req), page, size)
 	items := []resource.Object{}
 	if err == nil {
 		if selected.ResourceIds == nil {
@@ -539,6 +346,13 @@ func (r *Resources) getList(w http.ResponseWriter, req *http.Request, kind strin
 		items, err = r.list(req.Context(), tx, u.ID, kind, filter, selected.ResourceIds)
 	}
 	if err == nil {
+		order := make(map[string]int, len(selected.ResourceIds))
+		for index, id := range selected.ResourceIds {
+			order[id] = index
+		}
+		slices.SortFunc(items, func(a, b resource.Object) int {
+			return order[a.String("id")] - order[b.String("id")]
+		})
 		err = httpapi.CachedJSON(w, req, map[string]any{kind: items, "total_count": selected.TotalCount, "page": page, "page_size": size})
 	}
 	if err != nil {
@@ -547,6 +361,11 @@ func (r *Resources) getList(w http.ResponseWriter, req *http.Request, kind strin
 }
 
 func (r *Resources) getTags(w http.ResponseWriter, req *http.Request, kind string) {
+	filter, err := resource.ParseCatalogFilter(req)
+	if err != nil {
+		resource.Fail(req.Context(), w, err)
+		return
+	}
 	u, _ := identity.UserFromContext(req.Context())
 	tx, err := r.transaction(req.Context())
 	if err != nil {
@@ -554,7 +373,7 @@ func (r *Resources) getTags(w http.ResponseWriter, req *http.Request, kind strin
 		return
 	}
 	defer func() { rollbackCatalog(req.Context(), tx, "catalog_read", u.ID) }()
-	selected, err := r.page(req.Context(), tx, u.ID, kind, resource.CatalogFilter{}, nil, 1, 2147483647)
+	selected, err := r.page(req.Context(), tx, u.ID, kind, filter, false, nil, 1, 2147483647)
 	var tags map[string][]resource.Object
 	if err == nil {
 		tags, err = r.tags(req.Context(), tx, kind, selected.ResourceIds)
@@ -575,48 +394,47 @@ func (r *Resources) transaction(ctx context.Context) (pgx.Tx, error) {
 	return r.store.Pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
 }
 func (r *Resources) RegisterAgent(router chi.Router) {
-	for _, kind := range []string{"rules", "skills", "experts", "connectors"} {
+	for _, kind := range []string{"skills", "connectors"} {
 		router.Get("/"+kind, func(w http.ResponseWriter, req *http.Request) { r.getList(w, req, kind) })
-		if kind != "rules" {
-			router.Get("/"+kind+"/tags", func(w http.ResponseWriter, req *http.Request) { r.getTags(w, req, kind) })
+		router.Get("/"+kind+"/tags", func(w http.ResponseWriter, req *http.Request) { r.getTags(w, req, kind) })
+	}
+	router.Post("/resources/resolve", r.resolve)
+	router.Post("/skills/catalog-entries", r.skillEntries)
+	router.Get("/skills/{id}/content", func(w http.ResponseWriter, req *http.Request) {
+		r.serveSkill(w, req, r.skills.ServeManifest)
+	})
+	router.Get("/skills/{id}/package", func(w http.ResponseWriter, req *http.Request) { r.serveSkill(w, req, r.skills.ServePackage) })
+}
+
+func (r *Resources) skillEntries(w http.ResponseWriter, req *http.Request) {
+	var input struct {
+		IDs []string `json:"ids"`
+	}
+	if err := resource.Decode(w, req, &input); err != nil {
+		resource.Fail(req.Context(), w, err)
+		return
+	}
+	if len(input.IDs) > 100 {
+		resource.Fail(req.Context(), w, resource.Invalid("技能 ID 数量超出限制"))
+		return
+	}
+	items := []resource.Object{}
+	if len(input.IDs) > 0 {
+		u, _ := identity.UserFromContext(req.Context())
+		tx, err := r.transaction(req.Context())
+		if err == nil {
+			defer func() { rollbackCatalog(req.Context(), tx, "catalog_read", u.ID) }()
+			items, err = r.list(req.Context(), tx, u.ID, "skills", resource.CatalogFilter{Owner: "all"}, input.IDs)
+		}
+		if err != nil {
+			resource.Fail(req.Context(), w, err)
+			return
 		}
 	}
-	router.Get("/experts/{id}/manifest", r.getManifest)
-	router.Post("/resources/resolve", r.resolve)
-	router.Get("/skills/{id}/content", func(w http.ResponseWriter, req *http.Request) {
-		r.serveSkill(w, req, false, r.skills.ServeManifest)
-	})
-	router.Get("/skills/{id}/package", func(w http.ResponseWriter, req *http.Request) { r.serveSkill(w, req, false, r.skills.ServePackage) })
-	router.Get("/experts/{id}/skills/{skillID}/package", func(w http.ResponseWriter, req *http.Request) { r.serveSkill(w, req, true, r.skills.ServePackage) })
+	w.Header().Set("Cache-Control", "private, no-store")
+	resource.JSON(req.Context(), w, http.StatusOK, resource.Object{"skills": items})
 }
-func (r *Resources) getManifest(w http.ResponseWriter, req *http.Request) {
-	u, _ := identity.UserFromContext(req.Context())
-	tx, err := r.transaction(req.Context())
-	if err != nil {
-		resource.Fail(req.Context(), w, err)
-		return
-	}
-	defer func() { rollbackCatalog(req.Context(), tx, "catalog_read", u.ID) }()
-	c, err := r.load(req.Context(), tx, u.ID, "")
-	if err != nil {
-		resource.Fail(req.Context(), w, err)
-		return
-	}
-	out, err := r.manifest(req.Context(), tx, c, chi.URLParam(req, "id"), u.ID)
-	if err != nil {
-		resource.Fail(req.Context(), w, err)
-		return
-	}
-	etag := fmt.Sprintf(`"%s"`, out.String("version"))
-	w.Header().Set("ETag", etag)
-	w.Header().Set("Cache-Control", "private, no-cache")
-	if req.Header.Get("If-None-Match") == etag {
-		w.WriteHeader(304)
-		return
-	}
-	resource.JSON(req.Context(), w, 200, out)
-}
-func (r *Resources) serveSkill(w http.ResponseWriter, req *http.Request, delegated bool, serve func(http.ResponseWriter, *http.Request, resource.Object)) {
+func (r *Resources) serveSkill(w http.ResponseWriter, req *http.Request, serve func(http.ResponseWriter, *http.Request, resource.Object)) {
 	u, _ := identity.UserFromContext(req.Context())
 	tx, err := r.transaction(req.Context())
 	if err != nil {
@@ -630,22 +448,7 @@ func (r *Resources) serveSkill(w http.ResponseWriter, req *http.Request, delegat
 		return
 	}
 	id := chi.URLParam(req, "id")
-	allowed := false
-	if delegated {
-		expert := id
-		id = chi.URLParam(req, "skillID")
-		e := c.experts[expert]
-		if c.allowed("expert", e, u.ID) && c.skills[id] != nil && c.skills[id].Bool("enabled") && (e.String("ownership_type") == "system" || c.allowed("skill", c.skills[id], u.ID)) {
-			for _, l := range c.links[expert+":expert_skills"] {
-				if l.String("skill_id") == id {
-					allowed = true
-				}
-			}
-		}
-	} else {
-		allowed = c.allowed("skill", c.skills[id], u.ID)
-	}
-	if !allowed {
+	if !c.allowed("skill", c.skills[id], u.ID) {
 		resource.Fail(req.Context(), w, resource.NotFound)
 		return
 	}
@@ -693,40 +496,9 @@ func (r *Resources) Resolve(ctx context.Context, user string, in resource.Object
 	if err != nil {
 		return nil, err
 	}
-	out := resource.Object{"expert_id": "", "prompt": "", "rules": []resource.Object{}, "skills": []resource.Object{}, "connectors": []resource.Object{}, "issues": []resource.Object{}, "available": true}
-	if id := in.String("expert_id"); id != "" {
-		out, err = r.manifest(ctx, tx, c, id, user)
-		if err != nil {
-			return nil, err
-		}
-	}
-	rules := []resource.Object{}
-	for id, o := range c.rules {
-		if c.required[id] && c.allowed("rule", o, user) {
-			rules = append(rules, ruleDTO(o, true))
-		}
-	}
-	resource.Stable(rules)
-	rules = append(rules, out["rules"].([]resource.Object)...)
+	out := resource.Object{"issues": []resource.Object{}, "available": true}
+	skills := []resource.Object{}
 	selected := []resource.Object{}
-	for _, id := range resource.Strings(in["rule_ids"]) {
-		o := c.rules[id]
-		if !c.allowed("rule", o, user) {
-			return nil, resource.NotFound
-		}
-		selected = append(selected, o)
-	}
-	slices.SortFunc(selected, func(a, b resource.Object) int {
-		if a.String("ownership_type") != b.String("ownership_type") {
-			return strings.Compare(a.String("ownership_type"), b.String("ownership_type"))
-		}
-		return strings.Compare(a.String("id"), b.String("id"))
-	})
-	for _, o := range selected {
-		rules = append(rules, ruleDTO(o, c.required[o.String("id")]))
-	}
-	skills := out["skills"].([]resource.Object)
-	selected = []resource.Object{}
 	for _, id := range resource.Strings(in["skill_ids"]) {
 		o := c.skills[id]
 		if !c.allowed("skill", o, user) {
@@ -741,11 +513,10 @@ func (r *Resources) Resolve(ctx context.Context, user string, in resource.Object
 		return strings.Compare(a.String("id"), b.String("id"))
 	})
 	for _, o := range selected {
-		skills = append(skills, skillDTO(o, ""))
+		skills = append(skills, skillDTO(o))
 	}
-	out["rules"] = uniqueIDs(rules)
 	out["skills"] = uniqueIDs(skills)
-	selectedConnectors := out["connectors"].([]resource.Object)
+	selectedConnectors := []resource.Object{}
 	seenConnectors := map[string]bool{}
 	for _, conn := range selectedConnectors {
 		seenConnectors[conn.String("id")] = true
@@ -756,11 +527,6 @@ func (r *Resources) Resolve(ctx context.Context, user string, in resource.Object
 			return nil, resource.NotFound
 		}
 		if seenConnectors[id] {
-			for _, conn := range selectedConnectors {
-				if conn.String("id") == id {
-					conn["required"] = true
-				}
-			}
 			continue
 		}
 		dto, err := r.connectorDTO(ctx, tx, c, o, user)
@@ -856,21 +622,4 @@ func (r *Resources) Resolve(ctx context.Context, user string, in resource.Object
 	delete(out, "version")
 	out["version"] = resource.Hash(out)
 	return out, nil
-}
-func (r *Resources) RegisterAdmin(router chi.Router) {
-	router.Post("/experts/{id}/preview", func(w http.ResponseWriter, req *http.Request) {
-		var in resource.Object
-		if err := resource.Decode(w, req, &in); err != nil {
-			resource.Fail(req.Context(), w, err)
-			return
-		}
-		user := in.String("user_id")
-		in["expert_id"] = chi.URLParam(req, "id")
-		out, err := r.Resolve(req.Context(), user, in)
-		if err != nil {
-			resource.Fail(req.Context(), w, err)
-			return
-		}
-		resource.JSON(req.Context(), w, 200, out)
-	})
 }

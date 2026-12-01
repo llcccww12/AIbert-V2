@@ -26,7 +26,7 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	approved := plugin{ID: id, GhostID: "release-check", CurrentRelease: release{
 		ID: digest, Version: "1.0.0", SHA256: digest, SizeBytes: int64(len(bytes)),
 		PublishedAt: time.Now().UTC().Format(timestamp),
-		Manifest:    json.RawMessage(`{"id":"release-check","name":"Release Check","version":"1.0.0"}`),
+		Manifest:    json.RawMessage(`{"id":"release-check","name":"Release Check","version":"1.0.0","author":"Original Author","description":"Cindy 内置的 Release Check"}`),
 	}}
 	catalog, err := json.Marshal([]plugin{approved})
 	if err != nil {
@@ -64,7 +64,12 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	}
 	request("/api/plugins", false, http.StatusUnauthorized)
 	request("/api/plugins?query=release-check", true, http.StatusOK)
-	request("/api/plugins/"+id, true, http.StatusOK)
+	detail := request("/api/plugins/"+id, true, http.StatusOK)
+	var detailView struct{ Plugin plugin }
+	if err := json.Unmarshal(detail.Body.Bytes(), &detailView); err != nil ||
+		detailView.Plugin.Description == nil || *detailView.Plugin.Description != "Cindy 内置的 Release Check" {
+		t.Fatal("desktop delivery metadata must match the original manifest")
+	}
 	response := request("/api/plugins/"+id+"/releases/"+digest+"/download", true, http.StatusOK)
 	var grant struct{ URL string }
 	if err := json.Unmarshal(response.Body.Bytes(), &grant); err != nil {
@@ -77,7 +82,15 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	if object := request(ticket.RequestURI(), false, http.StatusOK); object.Body.String() != string(bytes) {
 		t.Fatal("delivery bytes differ from approved release")
 	}
-	request("/plugin-market", true, http.StatusOK)
+	listing := request("/plugin-market", true, http.StatusOK)
+	var catalogView struct{ Plugins []plugin }
+	if err := json.Unmarshal(listing.Body.Bytes(), &catalogView); err != nil || len(catalogView.Plugins) != 1 {
+		t.Fatalf("invalid management catalog: %s", listing.Body)
+	}
+	listed := catalogView.Plugins[0]
+	if listed.Description == nil || *listed.Description != "Release Check" || listed.Author == nil || *listed.Author != "Original Author" {
+		t.Fatal("catalog copy must remove the previous platform prefix and preserve authorship")
+	}
 	setEnabled := func(enabled string) {
 		r := httptest.NewRequest(http.MethodPatch, "/plugin-market/"+id+"/enabled", strings.NewReader(`{"enabled":`+enabled+"}"))
 		w := httptest.NewRecorder()

@@ -5,11 +5,16 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"regexp"
 	"slices"
+	"strings"
 
 	"aibertai.local/backend/internal/web"
 	"github.com/go-chi/chi/v5"
 )
+
+var upstreamBuiltIn = regexp.MustCompile(`(?i)^Cindy\s*内置的\s*|^Cindy(?:'s)?\s+built-in\s+`)
+var productCopy = strings.NewReplacer("在 Cindy 中", "在工作台中", "在 Cindy 里", "在工作台中", " in Cindy ", " in the workspace ")
 
 func (m *market) adminList(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
@@ -19,7 +24,12 @@ func (m *market) adminList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for i := range plugins {
-		plugins[i].CurrentRelease.Manifest = nil
+		plugin := &plugins[i]
+		if plugin.Description != nil {
+			description := upstreamBuiltIn.ReplaceAllString(*plugin.Description, "")
+			plugin.Description = new(productCopy.Replace(description))
+		}
+		plugin.CurrentRelease.Manifest = nil
 	}
 	web.JSON(r.Context(), w, http.StatusOK, map[string]any{"plugins": plugins})
 }

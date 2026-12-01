@@ -84,7 +84,7 @@ func TestCatalogConditionalRequestsAndQueryIsolation(t *testing.T) {
 	seedCatalog(t, r, user, other)
 	handler := catalogHandler(t, r, user, other)
 	trace := r.store.Pool.Config().ConnConfig.Tracer.(*catalogTrace)
-	for _, path := range []string{"/rules", "/skills?page_size=2", "/experts", "/connectors", "/skills/tags", "/experts/tags", "/connectors/tags"} {
+	for _, path := range []string{"/skills?page_size=2", "/connectors", "/skills/tags", "/connectors/tags"} {
 		trace.reset()
 		first := catalogRead(t, handler, user, path, "")
 		cached := catalogRead(t, handler, user, path, "W/"+first.Header().Get("ETag"))

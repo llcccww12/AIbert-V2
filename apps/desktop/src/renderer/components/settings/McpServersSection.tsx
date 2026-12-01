@@ -223,7 +223,7 @@ export function McpServersSection({ account }: { account?: string | null }) {
 
       {account && catalog?.account === account && (
         <SettingsSection title={t('settings.mcp.enterprise.title')} description={t('settings.mcp.enterprise.description')}>
-          <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setCatalogRevision(value => value + 1)}>
+          <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setCatalogRevision(value => value + 1)}>
             {t('skillhub.home.enterpriseRefresh')}
           </Button>
           {catalog.items?.length ? (

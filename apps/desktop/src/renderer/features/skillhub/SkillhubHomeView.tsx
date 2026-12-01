@@ -381,7 +381,7 @@ export function SkillhubHomeContent({
                   <Button
                     type="button"
                     size="sm"
-                    variant="ghost"
+                    variant="secondary"
                     onClick={reloadMarket}
                     disabled={marketLoading}
                   >

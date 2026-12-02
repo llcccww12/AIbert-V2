@@ -25,6 +25,7 @@ import { flashScrollbar } from '@/lib/scrollbarAutoHide';
 import { WindowControls } from '@/components/title-bar/WindowControls';
 import { CredentialStoreHelpDialog } from '@/components/auth/CredentialStoreHelpDialog';
 import { useLogin, type UseLoginReturn } from '@/hooks/useLogin';
+import { albertSignInErrorKey } from '@/lib/albertSignIn';
 import { endLoginFirstLaunchLightGate, loginFirstLaunchLightActive } from '@/hooks/useTheme';
 import { LOGIN_HANDOFF_TIMINGS, useLoginHandoff } from '@/contexts/LoginHandoffContext';
 
@@ -198,7 +199,7 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
   const albertLogin = !isAddAccount && Boolean(signInToAlbert);
   const hasIdentifierSkipEntry = !isAddAccount && enterLocalMode !== null;
   const compactIdentifier = ALBERT_DESKTOP_BRAND && !hasIdentifierSkipEntry;
-  const [albertLoginError, setAlbertLoginError] = useState(false);
+  const [albertLoginError, setAlbertLoginError] = useState<ReturnType<typeof albertSignInErrorKey> | null>(null);
   const [localModePending, setLocalModePending] = useState(false);
 
   /* 会话切换进行中的**真值来源**。`localModePending` state 只用于按钮 disabled 视觉;
@@ -232,7 +233,7 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
       localModePendingRef.current ||
       !transition
     ) return;
-    if (albertLogin) setAlbertLoginError(false);
+    if (albertLogin) setAlbertLoginError(null);
     markLocalModeTransition(true);
     try {
       // AuthContext applies the committed owner state before GuestRoute navigates.
@@ -245,7 +246,7 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
       if (!albertLogin) persistPrivacyConsent();
     } catch (error) {
       if (albertLogin) {
-        setAlbertLoginError(true);
+        setAlbertLoginError(albertSignInErrorKey(error));
         return;
       }
       // 两个调用点都是 requireConsent(() => void openLocalMode()):抛出去没人接,
@@ -1384,7 +1385,7 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
             >
               {t(localModePending ? 'login.albertDevWaiting' : 'login.signIn')}
             </LoginPrimaryButton>
-            {albertLoginError && <LoginErrorText compact>{t('login.albertDevFailed')}</LoginErrorText>}
+            {albertLoginError && <LoginErrorText compact>{t(albertLoginError)}</LoginErrorText>}
           </LoginPanel>
         ),
       };

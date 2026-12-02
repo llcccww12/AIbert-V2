@@ -2678,7 +2678,7 @@ export function ProvidersSection({ routing = false, onRoutingChange }: {
   }, []);
   const reducedMotion = useReducedMotion();
   const signInToProduct = useProductSignIn();
-  const { dataOwnerId } = useAuth();
+  const { dataOwnerId, albertProfile } = useAuth();
   const { confirm } = useConfirmDialog();
   const confirmProviderChange = useProviderChangeConfirmation();
   const { providers: currentProviders, providerOrder, ownerGeneration, loading, error: catalogError, refetch } = useProviders();
@@ -3282,7 +3282,7 @@ export function ProvidersSection({ routing = false, onRoutingChange }: {
 
   // Cindy AI 登录引导:无账号会话目录不含 xd(见 CindySigninRow 头注释),置顶
   // 引导行;列表为空时默认选中它(右栏直接展示登录引导,不留「点击添加」空态)。
-  const showCindySignin = !byId.has('xd');
+  const showCindySignin = !byId.has('xd') && !albertProfile;
   const cindySigninActive =
     showCindySignin &&
     (selectedId === CINDY_SIGNIN_ID || (selectedId == null && listProviders.length === 0));

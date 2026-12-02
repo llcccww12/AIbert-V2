@@ -21,11 +21,14 @@ const mocks = vi.hoisted(() => ({
   hasV2: false,
   v2Active: false, onlyEncrypted: false, selection: 'route-a',
   scope: 'owner-a',
+  privateAccount: null as { origin: string; accountId: string; machineId: string } | null,
+  otherAccountCertificate: false,
   v2Directory: vi.fn(), v2Request: vi.fn(),
   readV2Secrets: vi.fn(),
   noteRemoved: vi.fn(),
 }));
 
+vi.mock('../sharingIdentity.js', () => ({ privateSharingIdentity: () => mocks.privateAccount }));
 vi.mock('electron', () => ({ net: { fetch: mocks.netFetch } }));
 vi.mock('../../authManager', () => ({
   getAccessToken: mocks.getAccessToken,
@@ -44,7 +47,14 @@ vi.mock('../../remote-agent/controller/deviceCatalog.js', () => ({ readDevicePro
 vi.mock('../selfHostedRelayConfig.js', () => ({ readRelaySecrets: mocks.readV2Secrets }));
 vi.mock('../agentNetRuntime.js', () => ({ agentNetClientForRelay: () => ({
   rootPublicKey: 'A'.repeat(43), directory: mocks.v2Directory, request: mocks.v2Request,
-}), currentAgentNetClient: () => mocks.v2Active ? { certificate: { deviceId: 'pc' }, directory: mocks.v2Directory, request: mocks.v2Request } : null,
+}), currentAgentNetClient: () => mocks.v2Active ? {
+  base: mocks.privateAccount?.origin,
+  certificate: {
+    deviceId: mocks.privateAccount?.machineId ?? 'pc',
+    networkId: 'account:' + (mocks.otherAccountCertificate ? 'other' : mocks.privateAccount?.accountId),
+  },
+  directory: mocks.v2Directory, request: mocks.v2Request,
+} : null,
 agentNetRequiresEncryption: () => mocks.onlyEncrypted, agentNetSelectionKey: () => mocks.selection,
 useDeviceLinkDeviceList: () => {}, agentNetStartDeviceLinkRead: () => Date.now(), agentNetNoteDeviceLinkDevices: () => {}, agentNetDeviceAccepted: () => true,
 agentNetNoteDeviceRemoved: mocks.noteRemoved }));
@@ -69,6 +79,8 @@ describe('deviceLinkApiFetch', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.relay = null;
+    mocks.privateAccount = null;
+    mocks.otherAccountCertificate = false;
     mocks.officialBase = 'https://device-link.official.invalid';
     mocks.hasV2 = false; mocks.scope = 'owner-a';
     // 账本按账号分桶:登记 owner 源,否则账本 owner 恒为 '' ,换账号的用例测不到。
@@ -78,6 +90,44 @@ describe('deviceLinkApiFetch', () => {
     mocks.readV2Secrets.mockReset().mockImplementation(() => mocks.hasV2 ? { agentNet: {} } : null);
     mocks.v2Directory.mockReset(); mocks.v2Request.mockReset().mockResolvedValue({});
     __resetDeviceDirectoryUnionForTests();
+  });
+  describe('AIbert private device directory', () => {
+    const member = '00000000-0000-4000-8000-00000000000a';
+    const directoryPath = '/api/device-link/devices';
+    beforeEach(() => {
+      mocks.privateAccount = { origin: 'https://company.invalid', accountId: 'account-a', machineId: member };
+      mocks.v2Active = true;
+      mocks.v2Directory.mockResolvedValue([{ certificate: { deviceId: member }, name: 'My Mac' }]);
+    });
+
+    it('reads, renames and removes through the authenticated account network', async () => {
+      await expect(deviceLinkApiFetch(directoryPath)).resolves.toMatchObject({ devices: [{ deviceId: member, name: 'My Mac', isSelf: true }] });
+      await deviceLinkApiFetch(directoryPath + '/' + member, { method: 'PATCH', body: { name: 'New name' } });
+      await deviceLinkApiFetch(directoryPath + '/' + member, { method: 'DELETE' });
+      expect(mocks.v2Request.mock.calls).toEqual([
+        ['PATCH', '/devices/' + member, { name: 'New name' }],
+        ['DELETE', '/devices/' + member, undefined],
+      ]);
+      expect(mocks.netFetch).not.toHaveBeenCalled();
+    });
+
+    it('rejects mismatched accounts and unsupported legacy requests', async () => {
+      mocks.otherAccountCertificate = true;
+      await expect(deviceLinkApiFetch(directoryPath)).rejects.toThrow('AGENT_NET_ENCRYPTED_IDENTITY_REQUIRED');
+      await expect(deviceLinkApiFetch('/api/device-link/other')).rejects.toThrow('DEVICE_LINK_API_UNAVAILABLE_ON_AGENT_NET');
+      expect(mocks.v2Directory).not.toHaveBeenCalled();
+      expect(mocks.v2Request).not.toHaveBeenCalled();
+      expect(mocks.netFetch).not.toHaveBeenCalled();
+    });
+
+    it('discards a response that arrives after the account changes', async () => {
+      mocks.v2Directory.mockImplementationOnce(async () => {
+        mocks.privateAccount = { ...mocks.privateAccount!, accountId: 'account-b' };
+        return [];
+      });
+      await expect(deviceLinkApiFetch(directoryPath)).rejects.toThrow('DEVICE_LINK_SCOPE_CHANGED');
+      expect(mocks.netFetch).not.toHaveBeenCalled();
+    });
   });
   // Lazy V2 discovery is an await boundary even for a legacy-only deployment. The captured route's
   // owner generation must be checked before sending any legacy mutation (unit tier, real API adapter).

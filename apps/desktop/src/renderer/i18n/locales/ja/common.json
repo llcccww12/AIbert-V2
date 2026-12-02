@@ -10531,6 +10531,7 @@
     },
     "albertDevSubtitle": "ブラウザーでログインして続行します。",
     "albertDevWaiting": "ブラウザーでの認証を待っています…",
+    "albertDevTimedOut": "ブラウザーでの認証がタイムアウトしました。再度ログインし、ブラウザーで認証を完了してください。",
     "albertDevFailed": "{{appName}} にログインできませんでした。サーバーアドレスを確認して再試行してください。"
   },
   "legalTermsUpdate": {

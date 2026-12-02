@@ -119,13 +119,16 @@ import {
   shouldAbortTransportTimeoutReopen,
 } from './transportTimeoutReopen';
 import {
+  bindDeviceLinkSettingsIdentity,
   forgetLastKnownDeviceName,
   normalizeCachedDeviceName,
   onDeviceLinkSettingChanged,
+  readDeviceLinkKeepAwake,
   readDeviceLinkSettings,
   readLastKnownDeviceNames,
   rememberLastKnownDeviceName,
   updateDeviceLinkSetting,
+  writeDeviceLinkKeepAwake,
   writeDeviceLinkSetting,
 } from './settings-store.desktop';
 import { keepAwakeController } from './power-blocker';
@@ -1017,9 +1020,10 @@ let stopNetworkWatch: (() => void) | null = null;
 let taskActivityShareChanged: (() => void) | null = null;
 
 export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): void {
+  if (ALBERT_DESKTOP_BRAND) bindDeviceLinkSettingsIdentity(privateSharingIdentity);
   installAgentNetMediaRouting();
   // 「保持电脑唤醒」按持久化偏好在启动时应用(与登录 / relay 无关,幂等)。
-  const initialKeepAwake = readDeviceLinkSettings().keepAwake;
+  const initialKeepAwake = readDeviceLinkKeepAwake();
   keepAwakeController.apply(initialKeepAwake);
   appliedKeepAwake = initialKeepAwake;
 
@@ -2392,6 +2396,16 @@ export function rejoinThisDevice(options?: { agentNet?: boolean }): Promise<{ ag
     if (activeOwnerScopeKey() !== scope || isAppSessionBoundaryPending() || agentNetSelectionKey() !== selection
       || activeSelfHostedRelay()) throw new Error('DEVICE_REJOIN_SCOPE_CHANGED');
   };
+  if (privateSharingIdentity()) {
+    return rejoinOfficialAgentNet({ force: true }).then(agentNet => {
+      assertCurrent();
+      if (agentNet === 'rejoined' && client && arbiter?.isOwner()) {
+        client.restartConnection('device-rejoin');
+        client.start();
+      }
+      return { agentNet };
+    });
+  }
   return rejoinRemovedDevice({
     selfHostedRelaySelected: () => activeSelfHostedRelay() !== null,
     officialFetch: (path, opts) => serverApiFetch(path, { ...opts, baseUrl: () => { assertCurrent(); return officialDeviceLinkApiBase(); } }),
@@ -2495,7 +2509,7 @@ export function notifyRemoteDesktopEnabledChanged(enabled: boolean): void {
  * 与被控授权 / relay 连接无关,是纯本机本地偏好。
  */
 export async function setKeepAwakeEnabled(enabled: boolean): Promise<void> {
-  await writeDeviceLinkSetting('keepAwake', enabled);
+  await writeDeviceLinkKeepAwake(enabled);
   keepAwakeController.apply(enabled);
   appliedKeepAwake = enabled; // 同步基线,避免随后轮询把自己的改写当成外部变更重复应用
   log.info(`keep-awake ${enabled ? 'enabled' : 'disabled'}`);
@@ -2689,7 +2703,7 @@ function pollExternalSettingsChange(): void {
  * 基线相等时直接短路。本实例自己的修改在 setKeepAwakeEnabled 里已即时应用并同步基线。
  */
 function pollExternalKeepAwakeChange(): void {
-  const { keepAwake } = readDeviceLinkSettings();
+  const keepAwake = readDeviceLinkKeepAwake();
   if (keepAwake === appliedKeepAwake) return;
   appliedKeepAwake = keepAwake;
   keepAwakeController.apply(keepAwake);

@@ -117,14 +117,17 @@ describe('AIbert browser sign-in', () => {
     expect(enterLocalMode).not.toHaveBeenCalled();
   });
 
-  it('lets the user retry when browser authorization fails', async () => {
-    const signInToAlbert = vi.fn(async () => undefined).mockRejectedValueOnce(new Error('No connection'));
+  it.each([
+    ['No connection', 'login.albertDevFailed'],
+    ['[CONNECTION_TIMEOUT] Browser authorization timed out', 'login.albertDevTimedOut'],
+  ])('shows the reason and allows retry after %s', async (message, errorKey) => {
+    const signInToAlbert = vi.fn(async () => undefined).mockRejectedValueOnce(new Error(message));
     mount(null, { signInToAlbert });
     const button = screen.getByRole('button', { name: 'login.signIn' });
     await act(async () => { fireEvent.click(button); });
-    expect(screen.getByText('login.albertDevFailed')).toBeTruthy();
+    expect(screen.getByText(errorKey)).toBeTruthy();
     await act(async () => { fireEvent.click(button); });
-    expect(screen.queryByText('login.albertDevFailed')).toBeNull();
+    expect(screen.queryByText(errorKey)).toBeNull();
     expect(signInToAlbert.mock.calls).toEqual([[], []]);
   });
 });

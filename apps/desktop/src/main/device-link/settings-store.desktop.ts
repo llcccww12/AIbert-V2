@@ -23,11 +23,51 @@ import { withAvailabilityPolicyMutation } from './providerShareAvailabilityPolic
  */
 
 import { app } from 'electron';
-import { createDeviceLinkSettingsStore } from "./settings-store.js";
+import { createHash } from 'node:crypto';
+import { createDeviceLinkSettingsStore, type DeviceLinkSettingsStorePorts } from "./settings-store.js";
 export type * from "./settings-store.js";
-export const { inspectDeviceLinkSettings, readDeviceLinkSettings, onDeviceLinkSettingChanged, updateDeviceLinkSetting, writeDeviceLinkSetting, readLastKnownDeviceNames, writeLastKnownDeviceNames, setDeviceControlEnabled, setPeerPathPreference, rememberLastKnownDeviceName, forgetLastKnownDeviceName, normalizeCachedDeviceName, isPlaceholderDeviceName, __testing } = createDeviceLinkSettingsStore({
-getUserDataDir: () => app.getPath('userData'),
-// The availability policy reaches back here through Device Link; forward at call time so
-// entering that cycle from the policy side does not capture an uninitialized binding.
-withAvailabilityPolicyMutation: (providerId, work) => withAvailabilityPolicyMutation(providerId, work),
+
+let accountSettingsIdentity: () => { origin: string; accountId: string; machineId: string } | null = () => null;
+
+export function bindDeviceLinkSettingsIdentity(readIdentity: typeof accountSettingsIdentity): void {
+  accountSettingsIdentity = readIdentity;
+}
+
+const localPorts: DeviceLinkSettingsStorePorts = {
+  getUserDataDir: () => app.getPath('userData'),
+  // Forward at call time to preserve the availability policy's initialization order.
+  withAvailabilityPolicyMutation: (providerId, work) => withAvailabilityPolicyMutation(providerId, work),
+};
+const localSettings = createDeviceLinkSettingsStore(localPorts);
+const accountSettings = createDeviceLinkSettingsStore({
+  ...localPorts,
+  getSettingsFileName: () => {
+    const identity = accountSettingsIdentity();
+    if (!identity) return 'device-link-settings.json';
+    // Enabling control grants permission to this server's account on this computer.
+    const scope = createHash('sha256').update(JSON.stringify([identity.origin, identity.accountId, identity.machineId])).digest('hex');
+    return `device-link-settings-${scope}.json`;
+  },
 });
+
+export const {
+  readDeviceLinkSettings, onDeviceLinkSettingChanged, updateDeviceLinkSetting,
+  writeDeviceLinkSetting, readLastKnownDeviceNames, writeLastKnownDeviceNames, setDeviceControlEnabled,
+  setPeerPathPreference, rememberLastKnownDeviceName, forgetLastKnownDeviceName, normalizeCachedDeviceName,
+  isPlaceholderDeviceName, __testing,
+} = accountSettings;
+
+export const readDeviceLinkKeepAwake = () => localSettings.readDeviceLinkSettings().keepAwake;
+export const writeDeviceLinkKeepAwake = (enabled: boolean) => localSettings.writeDeviceLinkSetting('keepAwake', enabled);
+
+export function inspectDeviceLinkSettings() {
+  const account = accountSettings.inspectDeviceLinkSettings();
+  if (account.status !== 'ready' || !accountSettingsIdentity()) return account;
+  const local = localSettings.inspectDeviceLinkSettings();
+  if (local.status !== 'ready') return local;
+  return {
+    ...account,
+    value: { ...account.value, keepAwake: local.value.keepAwake },
+    sources: { ...account.sources, keepAwake: local.sources.keepAwake },
+  };
+}

@@ -10531,6 +10531,7 @@
     },
     "albertDevSubtitle": "於瀏覽器登入，既畢返應用。",
     "albertDevWaiting": "正待瀏覽器授權…",
+    "albertDevTimedOut": "瀏覽器授權已逾時，請重新登入並在瀏覽器中完成授權。",
     "albertDevFailed": "未能登入 {{appName}}，請核伺服器位址再試"
   },
   "legalTermsUpdate": {

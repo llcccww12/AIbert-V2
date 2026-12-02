@@ -31,7 +31,7 @@ import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Spinner } from '@/components/ui/spinner';
 import { Tip } from '@/components/ui/tooltip';
-import { useOptionalAuthUser } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useDeviceLinkDeviceList } from '@/features/device-link/useDeviceLinkDeviceList';
 import { useLocalProviderGroups } from '@/features/provider-group/useLocalProviderGroups';
 import { formatModelShort } from '@/lib/usageFormat';
@@ -131,7 +131,8 @@ export function ProviderUsageSection({
   time: ShareTimeFormat;
 }) {
   const { t, i18n } = useTranslation();
-  const user = useOptionalAuthUser();
+  const { albertProfile, user } = useAuth();
+  const account = albertProfile ?? user;
   const devices = useDeviceLinkDeviceList();
   const ownerNameOf = useProviderShareOwnerNameOf();
   const localGroups = useLocalProviderGroups();
@@ -182,7 +183,7 @@ export function ProviderUsageSection({
       person: party.isRelay ? undefined : { displayName: party.displayName, avatarUrl: party.avatarUrl },
       lastUsedAt: party.lastUsedAt,
     }));
-    const selfName = user?.name?.trim() || t('settings.userProfile.local.name');
+    const selfName = account?.name?.trim() || t('settings.userProfile.local.name');
     const legacySelfLast = [legacyOwn?.local, ...(legacyOwn?.devices ?? [])]
       .reduce<number | null>((latest, part) => (part ? Math.max(latest ?? 0, part.lastUsedAt) : latest), null);
     // 你自己一行总在，没用过也写出来：本机与你其他电脑的合计，和分享的人同样按人显示。
@@ -190,7 +191,7 @@ export function ProviderUsageSection({
       key: SELF_PARTY,
       name: selfName,
       tag: t('providerGroup.usage.selfTag'),
-      person: { displayName: selfName, avatarUrl: user?.avatar ?? null },
+      person: { displayName: selfName, avatarUrl: account?.avatar ?? null },
       lastUsedAt: history ? history.self.lastUsedAt : legacySelfLast,
     }];
     for (const member of members) {
@@ -220,7 +221,7 @@ export function ProviderUsageSection({
       });
     }
     return list;
-  }, [devices, history, legacyOwn, members, sharedUsage, t, user?.avatar, user?.name]);
+  }, [devices, history, legacyOwn, members, sharedUsage, t, account?.avatar, account?.name]);
 
   const computerLabel = useCallback(
     (key: string | null): ComputerLabel => {

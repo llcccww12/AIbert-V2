@@ -70,10 +70,11 @@ export interface DeviceLinkSettings {
 }
 export interface DeviceLinkSettingsStorePorts {
 getUserDataDir: () => string;
+getSettingsFileName?: () => string;
 withAvailabilityPolicyMutation: typeof withAvailabilityPolicyMutation;
 }
 export function createDeviceLinkSettingsStore(ports: DeviceLinkSettingsStorePorts) {
-const { getUserDataDir, withAvailabilityPolicyMutation } = ports;
+const { getUserDataDir, getSettingsFileName, withAvailabilityPolicyMutation } = ports;
 
 
 const log = createLogger('device-link-settings');
@@ -102,7 +103,7 @@ const DEFAULTS: DeviceLinkSettings = {
 };
 
 function settingsFilePath(): string {
-  return path.join(getUserDataDir(), 'device-link-settings.json');
+  return path.join(getUserDataDir(), getSettingsFileName?.() ?? 'device-link-settings.json');
 }
 
 function normalize(raw: unknown): DeviceLinkSettings {
@@ -387,8 +388,9 @@ function updateDeviceLinkSetting<K extends keyof DeviceLinkSettings>(
   updater: (current: DeviceLinkSettings[K]) => DeviceLinkSettings[K],
 ): Promise<DeviceLinkSettings[K]> {
   // 同进程写者先排队(异步 acquire 之间会交错),队内再抢跨进程锁
+  const file = settingsFilePath();
   const write = async () => {
-    const file = settingsFilePath();
+    if (file !== settingsFilePath()) throw new Error('DEVICE_LINK_SCOPE_CHANGED');
     const unlock = await acquireWriteLock(file);
     if (!unlock) {
       // 等待上限内活持有者必已释放、死持有者必已可陈旧回收,走到这里只剩 fs
@@ -400,6 +402,7 @@ function updateDeviceLinkSetting<K extends keyof DeviceLinkSettings>(
     let written: DeviceLinkSettings[K];
     try {
       // 临界区保持全同步(无 await):进程内不可分割,跨进程由锁保护
+      if (file !== settingsFilePath()) throw new Error('DEVICE_LINK_SCOPE_CHANGED');
       written = writeMergedOnce(file, key, updater, 'locked');
     } finally {
       unlock();
@@ -427,9 +430,11 @@ function writeDeviceLinkSetting<K extends keyof DeviceLinkSettings>(
 
 function readLastKnownDeviceNames(): Record<string, string> {
   const names = { ...readDeviceLinkSettings().lastKnownDeviceNames };
-  for (const [deviceId, pending] of pendingLastKnownDeviceNameByDevice) {
-    if (pending.name === null) delete names[deviceId];
-    else names[deviceId] = pending.name;
+  const file = settingsFilePath();
+  for (const pending of pendingLastKnownDeviceNameByDevice.values()) {
+    if (pending.file !== file) continue;
+    if (pending.name === null) delete names[pending.deviceId];
+    else names[pending.deviceId] = pending.name;
   }
   return names;
 }
@@ -446,25 +451,27 @@ const lastKnownDeviceNameMutationByDevice = new Map<string, Promise<unknown>>();
  */
 const pendingLastKnownDeviceNameByDevice = new Map<
   string,
-  { name: string | null }
+  { file: string; deviceId: string; name: string | null }
 >();
 
-function enqueueLastKnownDeviceNameMutation<T>(
+function enqueueLastKnownDeviceNameMutation(
   deviceId: string,
   pendingName: string | null,
-  mutation: () => Promise<T>,
-): Promise<T> {
-  const pending = { name: pendingName };
-  pendingLastKnownDeviceNameByDevice.set(deviceId, pending);
-  const previous = lastKnownDeviceNameMutationByDevice.get(deviceId) ?? Promise.resolve();
-  const task = previous.catch(() => undefined).then(mutation);
-  lastKnownDeviceNameMutationByDevice.set(deviceId, task);
+  mutation: () => Promise<boolean>,
+): Promise<boolean> {
+  const file = settingsFilePath();
+  const key = file + '\0' + deviceId;
+  const pending = { file, deviceId, name: pendingName };
+  pendingLastKnownDeviceNameByDevice.set(key, pending);
+  const previous = lastKnownDeviceNameMutationByDevice.get(key) ?? Promise.resolve();
+  const task = previous.catch(() => undefined).then(() => file === settingsFilePath() ? mutation() : false);
+  lastKnownDeviceNameMutationByDevice.set(key, task);
   const cleanup = (): void => {
-    if (lastKnownDeviceNameMutationByDevice.get(deviceId) === task) {
-      lastKnownDeviceNameMutationByDevice.delete(deviceId);
+    if (lastKnownDeviceNameMutationByDevice.get(key) === task) {
+      lastKnownDeviceNameMutationByDevice.delete(key);
     }
-    if (pendingLastKnownDeviceNameByDevice.get(deviceId) === pending) {
-      pendingLastKnownDeviceNameByDevice.delete(deviceId);
+    if (pendingLastKnownDeviceNameByDevice.get(key) === pending) {
+      pendingLastKnownDeviceNameByDevice.delete(key);
     }
   };
   void task.then(cleanup, cleanup);

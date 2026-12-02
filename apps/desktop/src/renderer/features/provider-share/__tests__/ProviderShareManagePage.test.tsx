@@ -44,8 +44,10 @@ const remoteCatalog = vi.hoisted(() => ({
 }));
 vi.mock('@/hooks/useProviders', () => ({ useProviders: () => localCatalog }));
 vi.mock('@/hooks/useDeviceProviders', () => ({ useDeviceProviders: () => remoteCatalog }));
+const privateAccount = vi.hoisted(() => ({ profile: null as { name: string; avatar: string | null } | null }));
 vi.mock('@/contexts/AuthContext', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/contexts/AuthContext')>()),
+  useAuth: () => ({ albertProfile: privateAccount.profile, user: privateAccount.profile ? null : { name: 'Magi', avatar: null } }),
   useOptionalAuthUser: () => ({ name: 'Magi', avatar: null }),
 }));
 const confirmSpy = vi.hoisted(() => vi.fn(async () => true));
@@ -541,6 +543,17 @@ describe('ProviderShareManagePage', () => {
     // 分享的人的用量与分享状态在同一行。
     expect(usageRowText(1)).toContain('1.5M');
     expect(usageRowText(1)).toMatch(/members\.statusRunning/);
+  });
+
+  // The private account is signed in while the legacy cloud user is absent.
+  it('shows the signed-in AIbert account in the self usage row', async () => {
+    privateAccount.profile = { name: 'AIbert member', avatar: null };
+    try {
+      renderPage();
+      await waitFor(() => expect(usageRowText(0)).toContain('AIbert member'));
+    } finally {
+      privateAccount.profile = null;
+    }
   });
 
   // 2026-10-17 用户确认原型：与设置 → 用量同一套，默认合计，可以只看一个人或一台电脑。

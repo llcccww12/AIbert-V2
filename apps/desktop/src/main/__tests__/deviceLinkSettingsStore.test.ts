@@ -329,3 +329,26 @@ describe('writeDeviceLinkSetting', () => {
     expect(readDeviceLinkSettings().disabledControlDeviceIds).toEqual([]);
   });
 });
+
+it('keeps approvals and queued writes inside the private account that made them', async () => {
+  const store = await import('../device-link/settings-store.desktop');
+  const accountA = { origin: 'https://workspace.invalid', accountId: 'a', machineId: 'same-computer' };
+  const accountB = { ...accountA, accountId: 'b' };
+  let identity: typeof accountA | null = null;
+  store.bindDeviceLinkSettingsIdentity(() => identity);
+  await store.writeDeviceLinkSetting('remoteControlEnabled', true);
+  identity = accountA;
+  expect(store.readDeviceLinkSettings().remoteControlEnabled).toBe(false);
+  await store.writeDeviceLinkSetting('remoteControlEnabled', true);
+  await store.writeDeviceLinkKeepAwake(true);
+  const queued = store.writeDeviceLinkSetting('remoteDesktopEnabled', true);
+  const mobileName = store.rememberLastKnownDeviceName('peer-a', 'Private device');
+  identity = accountB;
+  expect(store.readDeviceLinkKeepAwake()).toBe(true);
+  expect(store.readLastKnownDeviceNames()).toEqual({});
+  await expect(mobileName).resolves.toBe(false);
+  await expect(queued).rejects.toThrow('DEVICE_LINK_SCOPE_CHANGED');
+  expect(store.readDeviceLinkSettings()).toMatchObject({ remoteControlEnabled: false, remoteDesktopEnabled: false });
+  identity = accountA;
+  expect(store.readDeviceLinkSettings()).toMatchObject({ remoteControlEnabled: true, remoteDesktopEnabled: false });
+});

@@ -25,6 +25,8 @@ vi.mock('../../appSessionState', () => ({
   getPersistedAppSessionMode: () => fixture.persistedMode,
   isAppSessionBoundaryPending: () => false,
 }));
+vi.mock('../../albertLogin.js', () => ({ getAlbertSharingIdentity: () => null }));
+vi.mock('../../authManager.js', () => ({}));
 vi.mock('../../appCapabilities', () => ({
   getAppCapabilities: () => ({ canUseDeviceLink: fixture.canUseDeviceLink }),
 }));

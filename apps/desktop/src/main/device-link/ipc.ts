@@ -58,7 +58,7 @@ import {
   recordDirectoryRetryDeadline,
 } from './directoryThrottle.js';
 import { requireString, throwIpcError } from '../utils/ipcValidate';
-import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer';
+import { assertTrustedAppRendererEvent, isTrustedAppRendererEvent } from '../security/trustedAppRenderer';
 import { registerSshAccessIpc } from '../ssh-access/ipc.desktop.js';
 import { createIpcError, isIpcError, type IpcErrorCode } from '../../shared/ipc-errors';
 import { ReviewArtifactAuthorizationError } from '../reviewer/reviewArtifactAuthorization.js';
@@ -140,6 +140,7 @@ import {
   forgetLastKnownDeviceName,
   isPlaceholderDeviceName,
   normalizeCachedDeviceName,
+  readDeviceLinkKeepAwake,
   readDeviceLinkSettings,
   readLastKnownDeviceNames,
   rememberLastKnownDeviceName,
@@ -148,7 +149,7 @@ import {
 } from './settings-store.desktop';
 import { setAgentNetPeerPathPreference } from './agentNetRuntime.js';
 import { agentNetSharingRoute } from './agentNetSharing.js';
-import { privateSharingIdentity } from './sharingIdentity.js';
+import { hasSameAccountDeviceLink, isAccountMachineId, privateSharingIdentity } from './sharingIdentity.js';
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState';
 import { setDirectoryThrottleOwnerSource } from './directoryThrottle.js';
 
@@ -186,6 +187,13 @@ function requireDeviceLinkCapability(): void {
   }
 }
 
+function requireSameAccountDeviceLink(event: Electron.IpcMainInvokeEvent): void {
+  assertTrustedAppRendererEvent(event);
+  if (!hasSameAccountDeviceLink()) {
+    throwIpcError('PERMISSION_DENIED', 'Remote devices require a signed-in account.');
+  }
+}
+
 function requireDeviceLinkTarget(target: unknown, event?: Electron.IpcMainInvokeEvent): void {
   const peer = parseSharedTaskPeer(target);
   const identity = peer?.role === 'host' ? privateSharingIdentity() : null;
@@ -195,6 +203,10 @@ function requireDeviceLinkTarget(target: unknown, event?: Electron.IpcMainInvoke
       if (event) assertTrustedAppRendererEvent(event);
       return;
     }
+  }
+  if (privateSharingIdentity() && isAccountMachineId(target) && hasSameAccountDeviceLink()) {
+    if (event) assertTrustedAppRendererEvent(event);
+    return;
   }
   requireDeviceLinkCapability();
 }
@@ -284,7 +296,7 @@ export function defaultDeps(): DeviceLinkIpcDeps {
       const s = readDeviceLinkSettings();
       return {
         remoteControlEnabled: s.remoteControlEnabled,
-        keepAwake: s.keepAwake,
+        keepAwake: readDeviceLinkKeepAwake(),
         linkStatus: getDeviceLinkStatus(),
         directDataDeviceIds: getDirectDataDeviceIds(),
         connectionIssue: getDeviceLinkConnectionIssue(),
@@ -423,9 +435,9 @@ export async function handleSetPeerPathPreference(
   return { deviceId: id, preference };
 }
 
-export function handleGetState(deps: DeviceLinkIpcDeps): DeviceLinkState {
+export function handleGetState(deps: DeviceLinkIpcDeps, allowPrivateAccount = false): DeviceLinkState {
   const state = deps.getState();
-  if (getAppCapabilities().canUseDeviceLink) return state;
+  if (getAppCapabilities().canUseDeviceLink || (allowPrivateAccount && hasSameAccountDeviceLink())) return state;
 
   // Keep the local, account-free setting available to Settings while hiding
   // account-scoped Device Link state from signed-out/local sessions.
@@ -2101,59 +2113,58 @@ export function registerDeviceLinkIpc(deps: DeviceLinkIpcDeps = defaultDeps()): 
     assertTrustedAppRendererEvent(event);
     return handleAnswerInputHandoffPicture(raw, event.sender.id);
   });
-  const gated =
-    <T extends unknown[]>(handler: (...args: T) => unknown) =>
-    (...args: T) => {
-      requireDeviceLinkCapability();
-      return handler(...args);
-    };
   // Keep the local keep-awake setting available without a Cindy account. The
   // setting is local-only and does not expose any remote-control capability.
-  ipcMain.handle(DEVICE_LINK_INVOKE.GET_STATE, () => handleGetState(deps));
+  ipcMain.handle(DEVICE_LINK_INVOKE.GET_STATE, (e) =>
+    handleGetState(deps, privateSharingIdentity() !== null && isTrustedAppRendererEvent(e)),
+  );
   ipcMain.handle(DEVICE_LINK_INVOKE.SET_ENABLED, (e, enabled: unknown) => {
     // Account capability does not identify the local page making a grant.
     // This rejects foreign frames; it is not proof of a human click within
     // a compromised app renderer.
-    assertTrustedAppRendererEvent(e);
-    return gated(handleSetEnabled)(deps, enabled);
+    requireSameAccountDeviceLink(e);
+    return handleSetEnabled(deps, enabled);
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.SET_KEEP_AWAKE, (_e, enabled: unknown) =>
     handleSetKeepAwake(deps, enabled),
   );
   ipcMain.handle(DEVICE_LINK_INVOKE.SET_DEVICE_CONTROL_ENABLED, (e, payload: unknown) => {
-    assertTrustedAppRendererEvent(e);
-    requireDeviceLinkCapability();
+    requireSameAccountDeviceLink(e);
     const p = (payload ?? {}) as { deviceId?: unknown; enabled?: unknown };
     return handleSetDeviceControlEnabled(deps, p.deviceId, p.enabled);
   });
   ipcMain.handle(
     DEVICE_LINK_INVOKE.LIST_DEVICES,
-    gated(() => handleListDevices(deps)),
+    (e) => {
+      if (privateSharingIdentity()) requireSameAccountDeviceLink(e);
+      else requireDeviceLinkCapability();
+      return handleListDevices(deps);
+    },
   );
   ipcMain.handle(DEVICE_LINK_INVOKE.GET_PEER_LINKS, (e) => {
     // 新增的特权只读(本账号设备的链路拓扑):先拒外来 frame,再看账号能力。
-    assertTrustedAppRendererEvent(e);
-    return gated(() => handleGetPeerLinks(deps))();
+    requireSameAccountDeviceLink(e);
+    return handleGetPeerLinks(deps);
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.SET_PEER_PATH_PREFERENCE, (e, payload: unknown) => {
-    assertTrustedAppRendererEvent(e);
-    requireDeviceLinkCapability();
+    requireSameAccountDeviceLink(e);
     const p = (payload ?? {}) as { deviceId?: unknown; preference?: unknown };
     return handleSetPeerPathPreference(deps, p.deviceId, p.preference);
   });
-  ipcMain.handle(DEVICE_LINK_INVOKE.RENAME_DEVICE, (_e, payload: unknown) => {
-    requireDeviceLinkCapability();
+  ipcMain.handle(DEVICE_LINK_INVOKE.RENAME_DEVICE, (e, payload: unknown) => {
+    if (privateSharingIdentity()) requireSameAccountDeviceLink(e);
+    else requireDeviceLinkCapability();
     const p = (payload ?? {}) as { deviceId?: unknown; name?: unknown };
     return handleRenameDevice(deps, p.deviceId, p.name);
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.REJOIN, (e) => {
     // Brings this device back into the account's network: only the local app page may ask.
-    assertTrustedAppRendererEvent(e);
-    requireDeviceLinkCapability();
+    requireSameAccountDeviceLink(e);
     return handleRejoin(deps);
   });
-  ipcMain.handle(DEVICE_LINK_INVOKE.DELETE_DEVICE, (_e, payload: unknown) => {
-    requireDeviceLinkCapability();
+  ipcMain.handle(DEVICE_LINK_INVOKE.DELETE_DEVICE, (e, payload: unknown) => {
+    if (privateSharingIdentity()) requireSameAccountDeviceLink(e);
+    else requireDeviceLinkCapability();
     const p = (payload ?? {}) as { deviceId?: unknown };
     return handleDeleteDevice(deps, p.deviceId);
   });
@@ -2311,20 +2322,17 @@ export function registerDeviceLinkIpc(deps: DeviceLinkIpcDeps = defaultDeps()): 
     );
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.DISCONNECT_ALL, (e) => {
-    assertTrustedAppRendererEvent(e);
-    requireDeviceLinkCapability();
+    requireSameAccountDeviceLink(e);
     resetSubscriptionRefcount(); // 整体断开 → 清空引用,后续重连各窗口重订阅
     return handleDisconnectAll(deps);
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.REVOKE, (e, payload: unknown) => {
-    assertTrustedAppRendererEvent(e);
-    requireDeviceLinkCapability();
+    requireSameAccountDeviceLink(e);
     const p = (payload ?? {}) as { deviceId?: unknown };
     return handleRevoke(deps, p.deviceId);
   });
   ipcMain.handle(DEVICE_LINK_INVOKE.RESTORE, (e, payload: unknown) => {
-    assertTrustedAppRendererEvent(e);
-    requireDeviceLinkCapability();
+    requireSameAccountDeviceLink(e);
     const p = (payload ?? {}) as { deviceId?: unknown };
     return handleRestore(deps, p.deviceId);
   });

@@ -110,8 +110,10 @@ function sshSummary(
 export function RemoteControlSection({ children }: { children?: ReactNode }) {
   const { entry, activation } = useSettingsSearchNavigation();
   const { t } = useTranslation();
-  const { mode } = useAuth();
-  const deviceLinkAvailable = mode === 'cloud';
+  const { mode, albertProfile } = useAuth();
+  const cloudDeviceLink = mode === 'cloud';
+  const privateAccount = Boolean(albertProfile);
+  const deviceLinkAvailable = cloudDeviceLink || privateAccount;
   const s = useDeviceLinkSettings(deviceLinkAvailable);
   const v2 = useRemoteConnectionV2();
   useEffect(() => {
@@ -145,8 +147,8 @@ export function RemoteControlSection({ children }: { children?: ReactNode }) {
   // 「允许我的其他设备通过 SSH 连接这台电脑」在本机卡上提示其它设备通常使用的终端别名。
   const selfDevice = s.devices?.find((device) => device.isSelf);
   // 其它设备卡片上的 SSH 一行(本机作为控制端维护的主机),整页只读一份。
-  const sshHosts = useSshDeviceHosts(deviceLinkAvailable);
-  const relay = useSelfHostedRelayState(deviceLinkAvailable);
+  const sshHosts = useSshDeviceHosts(cloudDeviceLink);
+  const relay = useSelfHostedRelayState(cloudDeviceLink);
   const location = useLocation();
   const [sshOpen, setSshOpen] = useState(
     () => new URLSearchParams(location.search).get('section') === 'remoteControl.ssh',
@@ -210,7 +212,7 @@ export function RemoteControlSection({ children }: { children?: ReactNode }) {
             {/* 「我的设备」就是设备管理:Agent-Net 开不开都列出全部设备(用户裁决 2026-11-25),
                 拓扑图在它下面只管连接。 */}
             <CloudDeviceDirectory
-              enabled={deviceLinkAvailable}
+              enabled={cloudDeviceLink}
               directory={s.listError ? [] : (s.devices?.map((device) => device.deviceId) ?? null)}
               names={deviceNames}
               offline={s.devices?.filter((device) => !device.online).map((device) => device.deviceId)}
@@ -233,11 +235,13 @@ export function RemoteControlSection({ children }: { children?: ReactNode }) {
                         selfSettings={
                           <div className="flex flex-col gap-2">
                             <RemoteDesktopSetting />
-                            <SshAccessSetting
-                              selfName={selfDevice ? selfDeviceName(selfDevice) : undefined}
-                              selfDeviceId={selfDevice?.deviceId}
-                              deviceNames={deviceNames}
-                            />
+                            {cloudDeviceLink && (
+                              <SshAccessSetting
+                                selfName={selfDevice ? selfDeviceName(selfDevice) : undefined}
+                                selfDeviceId={selfDevice?.deviceId}
+                                deviceNames={deviceNames}
+                              />
+                            )}
                           </div>
                         }
                         focusDeviceId={deepLink.focusDeviceId}
@@ -268,7 +272,7 @@ export function RemoteControlSection({ children }: { children?: ReactNode }) {
               )}
             </CloudDeviceDirectory>
             {/* 设备深链(消息上的设备标签等)由上面的设备列表定位,拓扑不再另开那台设备的卡片。 */}
-            {v2.enabled ? <RemoteConnectionV2Section s={s} relay={relay} deepLink={topologyDeepLink} /> : null}
+            {cloudDeviceLink && v2.enabled ? <RemoteConnectionV2Section s={s} relay={relay} deepLink={topologyDeepLink} /> : null}
             {/* 设备之间经哪条线路连接:紧跟在「我的设备」下面直接展示,当前线路一眼可见,不再单独占一个入口。 */}
             <section id={remoteControlSettings.relay.targetId} className="flex flex-col gap-3">
               <div className="flex flex-col gap-0.5">
@@ -279,7 +283,11 @@ export function RemoteControlSection({ children }: { children?: ReactNode }) {
                   {t('settings.remoteControl.relay.route.hint')}
                 </p>
               </div>
-              <RelayServicePanel controller={relay} />
+              {privateAccount ? (
+                <RemoteConnectionV2Section s={s} relay={relay} deepLink={topologyDeepLink} privateAccount />
+              ) : (
+                <RelayServicePanel controller={relay} />
+              )}
             </section>
             <div className="h-px w-full bg-[var(--border-default)]" />
           </>
@@ -298,7 +306,7 @@ export function RemoteControlSection({ children }: { children?: ReactNode }) {
 
         {children}
 
-        {deviceLinkAvailable ? (
+        {cloudDeviceLink ? (
           <SettingsSection title={t(remoteControlSettings.v2.sectionKey)} headingLevel={3}>
             <SettingsCard id={remoteControlSettings.v2.targetId}>
               <SettingsRow

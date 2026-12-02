@@ -17,6 +17,7 @@ import { toast } from '@/lib/toast';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '@/contexts/AuthContext';
+import { albertSignInErrorKey } from '@/lib/albertSignIn';
 
 export function useProductSignIn(returnTo?: string): () => Promise<void> {
   const { t } = useTranslation();
@@ -25,7 +26,8 @@ export function useProductSignIn(returnTo?: string): () => Promise<void> {
 
   return useCallback(async () => {
     if (signInToAlbert) {
-      await signInToAlbert().catch(() => toast.error(t('login.albertDevFailed')));
+      toast.info(t('login.albertDevSubtitle'));
+      await signInToAlbert().catch((error) => toast.error(t(albertSignInErrorKey(error))));
       return;
     }
     if (mode === 'local') {

@@ -8,7 +8,7 @@ import { AgentNetClient, acceptEnrollment, createEnrollmentRequest } from '@cind
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { getActiveAuthRealm, getCurrentUserId, getDeviceId, getRetiredDeviceIds } from './sharingIdentity.js';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
 import { getAlbertApiSession } from '../albertApiClient.js';
 import { privateSharingIdentity } from './sharingIdentity.js';
 import { serverApiFetch } from '../serverApiClient.desktop.js';
@@ -126,14 +126,16 @@ export function ensureOfficialAgentNetClient(name: string, options: { rejoin?: b
     const ready = rejoin ? null : client(base, secrets);
     if (ready && ready.certificate.expiresAt - Date.now() > renewalMargin) return ready;
     const keys = identity(slot, secrets);
-    const request = createEnrollmentRequest(keys, name.trim().slice(0, 64) || 'Cindy');
+    const request = createEnrollmentRequest(keys, name.trim().slice(0, 64) || BRAND_NAME);
+    const body = rejoin ? { ...request, rejoin: true } : { ...request, reportRevocation: true };
     let response: unknown;
     try { response = ALBERT_DESKTOP_BRAND
       ? await (await getAlbertApiSession()).json('/api/agent-net/enroll', {
-        method: 'POST', body: request, timeoutMs: 10_000, redactErrorDetails: true, beforeHop: assertCurrent,
+        method: 'POST', body, timeoutMs: 10_000, redactErrorDetails: true, beforeHop: assertCurrent,
+        allowedRedactedErrorCodes: ['DEVICE_REVOKED', 'DEVICE_REENROLLMENT_REQUIRES_APPROVAL'],
       })
       : await serverApiFetch('/api/agent-net/enroll', {
-      baseUrl: () => { assertCurrent(); return base; }, method: 'POST', body: rejoin ? { ...request, rejoin: true } : { ...request, reportRevocation: true },
+      baseUrl: () => { assertCurrent(); return base; }, method: 'POST', body,
       timeoutMs: 10_000, cache: 'no-store', logLabel: '/api/agent-net/enroll', redactErrorDetails: true,
       allowedRedactedErrorCodes: ['DEVICE_REVOKED', 'DEVICE_REENROLLMENT_REQUIRES_APPROVAL', 'ACCOUNT_AUTH_INVALID', 'ENROLLMENT_PROOF_INVALID'],
     }); } catch (error) {

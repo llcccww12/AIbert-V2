@@ -10653,6 +10653,7 @@
     },
     "albertDevSubtitle": "Inicia sesión en el navegador para continuar.",
     "albertDevWaiting": "Esperando autorización en el navegador…",
+    "albertDevTimedOut": "La autorización en el navegador ha caducado. Vuelve a iniciar sesión y completa la autorización en el navegador.",
     "albertDevFailed": "No se pudo iniciar sesión en {{appName}}. Comprueba la dirección del servidor e inténtalo de nuevo."
   },
   "legalTermsUpdate": {

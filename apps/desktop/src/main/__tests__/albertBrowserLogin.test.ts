@@ -44,6 +44,17 @@ function submitAddress(entry: string, server: string, origin = new URL(entry).or
   });
 }
 
+it('reports an unfinished browser authorization as a timeout', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    await expect(authorizeInBrowser(null, async () => {
+      vi.advanceTimersByTime(120_000);
+    })).rejects.toThrow('[CONNECTION_TIMEOUT]');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('opens a blank local form and exchanges only the matching deployment callback', async () => {
   let tenant: string;
   let tokenRequests = 0;

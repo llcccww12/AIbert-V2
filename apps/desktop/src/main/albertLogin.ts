@@ -7,6 +7,7 @@ import type { CustomProviderConfig } from '@cindy/model-providers';
 import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import { throwIpcError } from './utils/ipcValidate';
 import type { AlbertAccountProfile } from '../shared/albertAccountProfile';
+import { createIpcError } from '../shared/ipc-errors';
 import { parseAlbertServerUrl } from '../shared/albertServerUrl';
 import { userDataPath } from './userDataPath';
 import { atomicWriteFileSync, readAtomicFileSync } from './utils/atomicWriteFile';
@@ -443,7 +444,9 @@ export async function authorizeInBrowser(
     scope: 'device:bind session:report', state, code_challenge: challenge, code_challenge_method: 'S256',
   });
   authorizationUrl = `/oauth/authorize?${query}`;
-  const timeout = setTimeout(() => callback.reject(new Error(`${BRAND_NAME} authorization timed out`)), 120_000);
+  const timeout = setTimeout(() => {
+    callback.reject(createIpcError('CONNECTION_TIMEOUT', `${BRAND_NAME} browser authorization timed out`));
+  }, 120_000);
   try {
     const [result] = await Promise.all([callback.promise, openBrowser(`http://${host}${connectPath}`)]);
     return result;

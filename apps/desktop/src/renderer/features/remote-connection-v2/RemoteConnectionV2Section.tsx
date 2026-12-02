@@ -103,10 +103,12 @@ export function RemoteConnectionV2Section({
   s,
   relay,
   deepLink,
+  privateAccount = false,
 }: {
   s: DeviceLinkSettings;
   relay: SelfHostedRelayController;
   deepLink: RemoteDevicesDeepLink;
+  privateAccount?: boolean;
 }) {
   const { t } = useTranslation();
   const { requestDelete, dialog } = useDeleteDeviceDialog(s.remove);
@@ -118,7 +120,7 @@ export function RemoteConnectionV2Section({
   const [updateTarget, setUpdateTarget] = useState<PeerUpdateConfirmTarget | null>(null);
   const [updateSubmitting, setUpdateSubmitting] = useState(false);
   const remoteSwitch = useSyncExternalStore(remoteSwitchStore.subscribe, remoteSwitchStore.getSnapshot);
-  const providerTabEnabled = peerLinks.relayProtocol !== 'device-link';
+  const providerTabEnabled = !privateAccount && peerLinks.relayProtocol !== 'device-link';
   const effectiveTab = providerTabEnabled ? activeTab : 'devices';
 
   const relayName =
@@ -311,7 +313,7 @@ export function RemoteConnectionV2Section({
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 {tabControl}
                 <span className="text-[var(--text-secondary)]">{statsLine(model, t)}</span>
-                <RemoteSwitchBatch nodes={model.nodes} entries={remoteSwitch.entries} />
+                {!privateAccount && <RemoteSwitchBatch nodes={model.nodes} entries={remoteSwitch.entries} />}
               </span>
               {statusRight}
             </div>
@@ -334,9 +336,9 @@ export function RemoteConnectionV2Section({
                   focusRequestKey={deepLink.focusRequestKey}
                   ready={s.devices !== null && peerLinks.takenAt > 0}
                   switches={remoteSwitch.entries}
-                  onSwitch={onSwitch}
+                  onSwitch={privateAccount ? undefined : onSwitch}
                   onPathPreferenceChange={onPathPreferenceChange}
-                  onUpdate={setUpdateTarget}
+                  onUpdate={privateAccount ? undefined : setUpdateTarget}
                 />
               </div>
               {offlineToggleVisible ? (

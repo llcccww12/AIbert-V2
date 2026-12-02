@@ -10441,6 +10441,7 @@
     "localModeEntry": "Skip Sign-In",
     "albertDevSubtitle": "Sign in with your browser to continue.",
     "albertDevWaiting": "Waiting for browser authorization",
+    "albertDevTimedOut": "Browser authorization timed out. Try signing in again and finish in your browser.",
     "albertDevFailed": "{{appName}} sign-in failed. Check the server address and try again.",
     "localModeOpening": "Skipping sign-in…",
     "localModeDescription": "No Cindy account required. Data stays on this device; cloud models, cross-device access, and marketplace services are unavailable.",

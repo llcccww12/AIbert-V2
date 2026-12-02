@@ -5,7 +5,7 @@ import { defineSettings, type SettingsSearchModule } from './settingsSearchTypes
 export const remoteControlSettings = defineSettings({
   relay: {
     id: 'remoteControl.relay',
-    isVisible: ({ mode }) => mode === 'cloud',
+    isVisible: ({ mode, privateAccount }) => mode === 'cloud' || privateAccount === true,
     tab: 'remote-control',
     targetId: 'settings-search-target-remote-relay',
     titleKey: 'settings.remoteControl.relay.route.title',
@@ -22,7 +22,7 @@ export const remoteControlSettings = defineSettings({
   },
   devices: {
     id: 'remoteControl.devices',
-    isVisible: ({ mode }) => mode === 'cloud',
+    isVisible: ({ mode, privateAccount }) => mode === 'cloud' || privateAccount === true,
     tab: 'remote-control',
     targetId: 'settings-search-target-remote-devices',
     titleKey: 'settings.remoteControl.sections.myDevices',
@@ -50,7 +50,7 @@ export const remoteControlSettings = defineSettings({
   },
   localNetwork: {
     id: 'remoteControl.localNetwork',
-    isVisible: ({ mode }) => mode === 'cloud',
+    isVisible: ({ mode, privateAccount }) => mode === 'cloud' || privateAccount === true,
     tab: 'remote-control',
     targetId: 'settings-search-target-remote-devices',
     titleKey: 'settings.devices.localNetwork.label',

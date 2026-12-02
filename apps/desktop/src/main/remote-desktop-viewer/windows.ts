@@ -23,9 +23,8 @@ import {
 import {
   activeOwnerScopeKey,
   getPersistedAppSessionMode,
-  isAppSessionBoundaryPending,
 } from '../appSessionState.js';
-import { getAppCapabilities } from '../appCapabilities.js';
+import { hasSameAccountDeviceLink, isAccountMachineId, privateSharingIdentity } from '../device-link/sharingIdentity.js';
 import {
   getSelfDeviceId,
   remoteInvoke,
@@ -61,7 +60,7 @@ const log = createLogger('remote-viewer');
 
 async function requestRemote<T>(device: string, request: unknown, check: () => void): Promise<T> {
   check();
-  if (!getAppCapabilities().canUseDeviceLink || isAppSessionBoundaryPending())
+  if (!hasSameAccountDeviceLink() || (privateSharingIdentity() !== null && !isAccountMachineId(device)))
     throw new Error('DESKTOP_STOPPED');
   const startedAt = Date.now();
   const startedMonotonic = performance.now();
@@ -69,7 +68,7 @@ async function requestRemote<T>(device: string, request: unknown, check: () => v
     const result = await remoteInvoke(device, REMOTE_DESKTOP_CHANNEL, [request], {
       preSend: () => {
         check();
-        if (!getAppCapabilities().canUseDeviceLink || isAppSessionBoundaryPending())
+        if (!hasSameAccountDeviceLink())
           throw new Error('DESKTOP_STOPPED');
       },
     });
@@ -128,7 +127,7 @@ export class RemoteDesktopViewerWindows {
   /** Device screens shown inside app windows; same authority, no window of their own. */
   private embedded = new EmbeddedLiveScreens({
     owner: activeOwnerScopeKey,
-    available: () => getAppCapabilities().canUseDeviceLink && !isAppSessionBoundaryPending(),
+    available: hasSameAccountDeviceLink,
     selfDeviceId: getSelfDeviceId,
     request: requestRemote,
     ice: loadDesktopIceServers,
@@ -142,15 +141,14 @@ export class RemoteDesktopViewerWindows {
     // Remote desktop needs a Cindy account, so local and signed-out profiles
     // never keep a spare shell. A persisted cloud intent still prewarms while
     // auth is verifying at startup; a later sign-in opens the first viewer cold.
-    if (!getAppCapabilities().canUseDeviceLink && getPersistedAppSessionMode() !== 'cloud') return;
+    if (!hasSameAccountDeviceLink() && getPersistedAppSessionMode() !== 'cloud') return;
     if (![...this.entries].some((e) => e.connection.target === null))
       this.create().controller.prewarm();
   }
   open(sender: WebContents, target: RemoteViewerTarget): void {
     if (
       !this.isOpenSender(sender) ||
-      !getAppCapabilities().canUseDeviceLink ||
-      isAppSessionBoundaryPending()
+      !hasSameAccountDeviceLink()
     )
       throwIpcError('PERMISSION_DENIED', 'Remote desktop unavailable');
     if (
@@ -159,6 +157,7 @@ export class RemoteDesktopViewerWindows {
       !target.deviceId.trim() ||
       target.deviceId.length > 256 ||
       target.deviceId === getSelfDeviceId() ||
+      (privateSharingIdentity() !== null && !isAccountMachineId(target.deviceId)) ||
       typeof target.name !== 'string' ||
       target.name.length > 256 ||
       (target.handoff !== undefined &&

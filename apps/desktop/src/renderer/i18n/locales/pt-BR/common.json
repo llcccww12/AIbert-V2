@@ -10653,6 +10653,7 @@
     },
     "albertDevSubtitle": "Entre no navegador para continuar.",
     "albertDevWaiting": "Aguardando autorização no navegador…",
+    "albertDevTimedOut": "O tempo para autorizar no navegador expirou. Entre novamente e conclua a autorização no navegador.",
     "albertDevFailed": "Não foi possível entrar em {{appName}}. Confira o endereço do servidor e tente novamente."
   },
   "legalTermsUpdate": {

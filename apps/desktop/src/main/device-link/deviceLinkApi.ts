@@ -23,6 +23,7 @@ export interface DeviceLinkApiPorts {
   legacyDeviceView: typeof import('./agentNetDeviceDirectory.js').projectAgentNetDevice;
   /** Capture owner and Agent-Net selection before any async preparation. */
   managementScopeKey(): string;
+  privateAccountScope?(): { origin: string; accountId: string; machineId: string } | null;
   // Keep preparation as an await boundary; route/owner checks must run after it.
   prepareAgentNetRuntime(): Promise<Pick<typeof import('./agentNetRuntime.js'), 'agentNetClientForRelay' | 'currentAgentNetClient' | 'agentNetSelectionKey' | 'agentNetRequiresEncryption'
     | 'agentNetNoteDeviceRemoved'>>;
@@ -158,6 +159,35 @@ async function deviceLinkApiFetch<T>(
   apiPath: string,
   opts: Omit<ApiFetchOptions, 'baseUrl' | 'token' | 'authorization'> = {},
 ): Promise<T> {
+  const privateAccount = ports.privateAccountScope?.();
+  if (privateAccount) {
+    const method = opts.method ?? 'GET';
+    const device = /^\/api\/device-link\/devices\/([0-9a-f-]+)$/i.exec(apiPath);
+    if (!(apiPath === DEVICE_DIRECTORY_PATH && method === 'GET') && !(device && (method === 'PATCH' || method === 'DELETE'))) {
+      throw new Error('DEVICE_LINK_API_UNAVAILABLE_ON_AGENT_NET');
+    }
+    const scope = ports.managementScopeKey();
+    const runtime = await ports.prepareAgentNetRuntime();
+    const { isAppSessionBoundaryPending } = await ports.prepareOwnerScope();
+    const assertCurrent = () => {
+      const current = ports.privateAccountScope?.();
+      if (scope !== ports.managementScopeKey() || isAppSessionBoundaryPending() || activeSelfHostedRelay()
+        || current?.accountId !== privateAccount.accountId || current.origin !== privateAccount.origin
+        || current.machineId !== privateAccount.machineId) throw new Error('DEVICE_LINK_SCOPE_CHANGED');
+    };
+    assertCurrent();
+    const api = runtime.currentAgentNetClient();
+    if (!api || api.base !== privateAccount.origin || api.certificate.networkId !== 'account:' + privateAccount.accountId
+      || api.certificate.deviceId !== privateAccount.machineId) throw new Error('AGENT_NET_ENCRYPTED_IDENTITY_REQUIRED');
+    if (device && (method === 'PATCH' || method === 'DELETE')) {
+      const result = await api.request(method, '/devices/' + device[1], method === 'PATCH' ? opts.body : undefined);
+      assertCurrent();
+      return result as T;
+    }
+    const directory = await api.directory(opts.signal);
+    assertCurrent();
+    return { devices: directory.map(entry => legacyDeviceView(entry, api.certificate.deviceId)) } as T;
+  }
   const relay = activeSelfHostedRelay();
   if (!relay) {
     if (apiPath === DEVICE_DIRECTORY_PATH && (opts.method ?? 'GET') === 'GET') {

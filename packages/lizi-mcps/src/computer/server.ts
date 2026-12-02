@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import { constants as fsConstants, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -1370,7 +1371,7 @@ export function createComputerMcpServer(
           if (currentStat.dev !== stat.dev || currentStat.ino !== stat.ino) {
             return {
               error: trajectoryValidationFailedResult(
-                'The recorded action changed while Cindy was opening it.',
+                `The recorded action changed while ${BRAND_NAME} was opening it.`,
                 turn,
               ),
             };

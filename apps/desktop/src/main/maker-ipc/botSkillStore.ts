@@ -30,6 +30,7 @@
  * - 单次生成正文有界；存储容量不按技能条数限制。
  */
 
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import { promises as fs, lstatSync, readFileSync, opendirSync, realpathSync, renameSync, rmdirSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -335,7 +336,7 @@ function renderPluginManifest(botId: string): string {
   return `${JSON.stringify(
     {
       name: `cindy-bot-${botDirName(botId)}`,
-      description: 'Skills this Cindy Bot learned for itself.',
+      description: `Skills this ${BRAND_NAME} Bot learned for itself.`,
       version: '1.0.0',
     },
     null,

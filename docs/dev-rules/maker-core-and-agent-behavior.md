@@ -1057,6 +1057,9 @@ Desktop 的产品共用正文在 `apps/desktop/src/main/maker-host/host-system-p
 `codex-system-prompt.md` 当前留空，保留加载入口；`pi-system-prompt.md` 保留语言、文件工具
 和 MCP 网关调用说明。Skill 来源优先级仍仅注入 Claude/Codex；Pi 的精简回答协议仍单独维护。
 
+AIbert 构建使用产品品牌配置生成宿主身份、回答指南、插件引擎简报与宿主工具说明。内置技能正文
+使用通用的宿主称呼。工具名、Skill 命名空间和用户编写的 SOUL 按原文加载。
+
 这些内容均追加到引擎原生提示词，不替换原生规则。回归入口为 `runtimeConfigs.test.ts`、
 `piRosterAssembly.test.ts` 与 Headless 的 `prompt-parity.test.ts`。
 

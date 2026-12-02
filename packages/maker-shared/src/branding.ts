@@ -34,6 +34,12 @@ export function brandProductCopy(text: string, appName = BRAND_NAME): string {
     : text;
 }
 
+export function brandedPluginCommandLabel(command: string | undefined, name: string): string | undefined {
+  return ALBERT_DESKTOP_BRAND && /^cindy-/i.test(command ?? '')
+    ? brandProductCopy(name)
+    : undefined;
+}
+
 /** Apply to bundled UI copy before user-supplied interpolation values are inserted. */
 export function brandLocaleBundle(
   bundle: Record<string, unknown>,

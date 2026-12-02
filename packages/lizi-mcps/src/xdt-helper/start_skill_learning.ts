@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import { z } from 'zod';
 
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
@@ -49,7 +50,7 @@ export function registerStartSkillLearningTool(
     handler: async ({ source_kind, input, hub_slug, hub_catalog_scope }) => {
       const context = deps.getSessionContext();
       if (!context.sessionId) {
-        return errorPayload('NO_SESSION_CONTEXT', 'No Cindy task is bound to this call.');
+        return errorPayload('NO_SESSION_CONTEXT', `No ${BRAND_NAME} task is bound to this call.`);
       }
 
       const normalizedInput = input?.trim() ?? '';
@@ -88,7 +89,7 @@ export function registerStartSkillLearningTool(
             run_id: result.runId,
             status: 'collecting',
             guidance:
-              'Learn started. Progress and the review action appear in Cindy; do not call this tool again or poll.',
+              `Learn started. Progress and the review action appear in ${BRAND_NAME}; do not call this tool again or poll.`,
           })
         : errorPayload(result.errorCode, result.message);
     },

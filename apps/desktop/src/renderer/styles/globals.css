@@ -1245,6 +1245,18 @@ html:lang(ko) {
 .ProseMirror .ghost-cmd-pill[data-ghost-cmd-origin]:has(+ .ghost-cmd-pill)::after {
   content: none;
 }
+.ProseMirror .ghost-cmd-pill[data-ghost-cmd-display] {
+  font-size: 0;
+}
+.ProseMirror .ghost-cmd-pill[data-ghost-cmd-display]:not(:has(+ .ghost-cmd-pill))::after {
+  content: attr(data-ghost-cmd-display);
+  margin-left: 0;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.ProseMirror .ghost-cmd-pill[data-ghost-cmd-display][data-ghost-cmd-origin]:not(:has(+ .ghost-cmd-pill))::after {
+  content: attr(data-ghost-cmd-display) " " attr(data-ghost-cmd-origin);
+}
 
 /* F-FI-3: Scrollbar-hide utility for thumbnail strip */
 .scrollbar-hide {

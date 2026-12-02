@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import path from 'node:path';
 
 import {
@@ -58,6 +58,26 @@ describe('Bot Profile runtime prompt', () => {
     expect(
       buildBotProfilePrompt({ displayName: 'Research helper', identitySource: soul }),
     ).toBe(soul);
+  });
+
+  // The same projection feeds the personality editor and the runtime.
+  it('uses AIbert for generated identities and preserves custom mentions of Cindy', async () => {
+    vi.stubGlobal('__ALBERT_DESKTOP_BRAND__', true);
+    // reset-modules: emulate loading the default identity module in the branded build.
+    vi.resetModules();
+    try {
+      const { buildDefaultBotIdentity, projectBotIdentitySource } = await import('../../../shared/botProfileDefaults');
+      const name = '小狸';
+      const legacy = buildDefaultBotIdentity(name, '', 'Cindy');
+      const current = buildDefaultBotIdentity(name);
+      expect(current).toContain('小狸, an intelligent AI assistant running as an AIbert Bot.');
+      expect(projectBotIdentitySource(legacy, name)).toBe(current);
+      const edited = `${legacy} Keep answers under three sentences.`;
+      expect(projectBotIdentitySource(edited, name)).toBe(edited);
+      expect(buildDefaultBotIdentity(name, 'Explain how Cindy and AIbert differ.')).toBe('Explain how Cindy and AIbert differ.');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps the active profile marker separate from SOUL', () => {

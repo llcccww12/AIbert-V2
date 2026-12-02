@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import {
   isPublicHttpResourceUrl,
   parseBrowserProxyServer,
@@ -169,7 +170,7 @@ function getRuntime(deps: BrowserMcpDeps, onDispatch?: () => void, scopeIsCurren
           ok: false,
           action: request.action,
           errorCode: 'BROWSER_RUNTIME_INVALID_REQUEST',
-          message: 'The owner just entered a password on this page through Cindy. Script evaluation, network and console reads are paused here until the tab leaves this page. Use snapshot or screenshot, or navigate on.',
+          message: `The owner just entered a password on this page through ${BRAND_NAME}. Script evaluation, network and console reads are paused here until the tab leaves this page. Use snapshot or screenshot, or navigate on.`,
           data: { reason: 'secret_entered' },
         };
       }
@@ -679,7 +680,7 @@ async function screenshotToolResult(
  * network reads, uploads, dialogs or trusted input); the hint tells the model
  * to involve the user rather than switch targets on its own.
  */
-const BACKEND_SWITCH_HINT = '当前浏览器后端不支持此操作。请明确告知用户，由用户决定是否在设置中改用 Cindy 专用浏览器；不要自行切换，也不要在 shell 中自行启动 Playwright 或 Chrome 绕过当前浏览器。';
+const BACKEND_SWITCH_HINT = `当前浏览器后端不支持此操作。请明确告知用户，由用户决定是否在设置中改用 ${BRAND_NAME} 专用浏览器；不要自行切换，也不要在 shell 中自行启动 Playwright 或 Chrome 绕过当前浏览器。`;
 function unsupportedByBackend(args: Record<string, unknown>, deps: BrowserMcpDeps): string | undefined {
   const caps = deps.backendCapabilities?.();
   if (!caps) return undefined;

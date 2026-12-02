@@ -1,4 +1,5 @@
 import { TEAMMATE_CONTROL_GUIDANCE, TEAMMATE_CORE_TOPICS } from '@cindy/mcps';
+import { BRAND_NAME, brandProductCopy } from '@cindy/maker-shared/branding';
 
 /**
  * The teammate core (cindy-bots-runtime.md §6「伙伴技能分层」): the always-on Skill every teammate shares,
@@ -7,7 +8,7 @@ import { TEAMMATE_CONTROL_GUIDANCE, TEAMMATE_CORE_TOPICS } from '@cindy/mcps';
  * Preloaded text and the native SKILL.md share this source.
  */
 export const TEAMMATE_GUIDE_NAME = 'teammate-guide';
-export const TEAMMATE_GUIDE_DESCRIPTION = 'Shared buddy core: task and computer control scope, buddies, models, tools, memory, capabilities and Cindy settings.';
+export const TEAMMATE_GUIDE_DESCRIPTION = `Shared buddy core: task and computer control scope, buddies, models, tools, memory, capabilities and ${BRAND_NAME} settings.`;
 /** Hard cap for the core in its largest variant; `teammateGuide.test.ts` enforces it. */
 export const TEAMMATE_CORE_MAX_CHARS = 6000;
 
@@ -48,9 +49,9 @@ export function buildTeammateGuide(options: TeammateGuideOptions = {}): string {
           ? 'Plugin logins go through `connect_account` cards on the trusted desktop.'
           : 'This remote runtime has no authorization cards: point the user to the trusted desktop\'s Plugins page.'}`
         : ''} Never ask for passwords, tokens or other credentials in chat. A tool is connected only once it is in your live tool list and a call works; writing config files such as \`.mcp.json\` connects nothing. New connections load in this same chat on your next turn, so never tell the user to start a new task; to add or join an MCP server, read \`mcp\`.`,
-      '### Capabilities and Cindy settings',
+      `### Capabilities and ${BRAND_NAME} settings`,
       TEAMMATE_CONTROL_GUIDANCE,
-      'When asked, use `set_teammate_capability` to switch memory (kind=feature), Skills, MCP or tools; changes apply next turn. For Cindy settings, query `cindy_helper` `list_tools` with {query:"<requested change>"}; read only the needed operation. For UI instructions use `get_capabilities` scope `help`. Availability grants no permission; verify results before claiming a change.',
+      brandProductCopy('When asked, use `set_teammate_capability` to switch memory (kind=feature), Skills, MCP or tools; changes apply next turn. For Cindy settings, query `cindy_helper` `list_tools` with {query:"<requested change>"}; read only the needed operation. For UI instructions use `get_capabilities` scope `help`. Availability grants no permission; verify results before claiming a change.'),
     );
     if (cardsEnabled) {
       lines.push('To connect a messaging platform for yourself, use `connect_account` with kind=host and id=`im-<channel>` (telegram, feishu, wecom, dingtalk, discord); the user fills its credentials on the card on the trusted desktop, never in chat.');

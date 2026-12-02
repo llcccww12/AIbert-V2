@@ -166,6 +166,34 @@ describe('runtime-configs', () => {
     }
   });
 
+  // Regression: shipped AIbert named itself Cindy. Test actual runtime prompts for all three engines.
+  it('identifies the private build as AIbert while retaining MCP tool identifiers', async () => {
+    vi.stubGlobal('__ALBERT_DESKTOP_BRAND__', true);
+    try {
+      const { buildDesktopClaudeRuntimeConfig, desktopCodexRuntimeConfig } = await import('../runtime-configs.js');
+      const { buildPiRuntimeConfig } = await import('../runtimeConfigsCore.js');
+      const claude = buildDesktopClaudeRuntimeConfig(() => 'https://model.example');
+      const pi = buildPiRuntimeConfig({
+        ripgrepPath: '/fixture/rg',
+        userDataPath: '/fixture/data',
+        endpoint: () => 'https://model.example',
+        remoteEndpoint: () => 'https://model.example',
+      });
+      for (const config of [claude, desktopCodexRuntimeConfig, pi]) {
+        expect(config.systemPrompt).toContain('You are an AI assistant running in AIbert.');
+        expect(config.systemPrompt).not.toMatch(/\bCindy\b/);
+        expect(config.systemPrompt).toContain('cindy_helper');
+        expect(config.answerDeliveryPrompt).toContain('AIbert');
+        expect(config.answerDeliveryPrompt).not.toMatch(/\bCindy\b/);
+        expect(config.answerDeliveryPrompt).toContain('cindy-ui');
+      }
+      expect(claude.systemPrompt).toContain('`cindy-plugin-*`');
+      expect(pi.systemPrompt).toContain('server="cindy"');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('asks Claude and Codex to write user-facing plans in plain language', async () => {
     vi.doMock('../memory-settings-store.js', () => ({
       readMemorySettings: () => memorySettings,

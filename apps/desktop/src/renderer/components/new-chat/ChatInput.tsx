@@ -232,6 +232,7 @@ import {
 import { findInstalledGhostByInstanceId, installedGhostStoragePart } from '../../../shared/pluginIdentity';
 import { filterGhostsForWorkdir, useWorkdirDisabledGhostIds } from '@/cindy-brain/ghostWorkdirFilter';
 import { pluginSuggestionComposerText } from '@/features/cc-agent/pluginHomeSuggestions';
+import { brandProductCopy, brandedPluginCommandLabel } from '@cindy/maker-shared/branding';
 import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
 import { useRemoteComposerGhosts } from '@/cindy-brain/useRemoteComposerGhosts';
 import { projectGhostComposerEntries, type GhostCommandSource } from '../../../shared/ghostComposer';
@@ -3440,7 +3441,7 @@ export function ChatInput({
       return {
         item: {
           type: 'plugin-command' as const,
-          name: ghost.manifest.name,
+          name: brandProductCopy(ghost.manifest.name),
           relPath:
             ghost.manifest.command ??
             `cindy://plugin/${instanceId}`,
@@ -4915,6 +4916,7 @@ export function ChatInput({
       .filter((g) => g.enabled && g.manifest.command !== undefined)
       .map((g) => {
         const token = formatGhostCommandToken(g, ghostsForCommand)!;
+        const label = brandedPluginCommandLabel(g.manifest.command, g.manifest.name);
         const team = typeof g.namespace === 'string' ? ` · ${ghostSourceLabels.team}` : '';
         // 同名冲突时 token 带 `/slug` 或 `/@root` 限定符:插入文本保留它供发送期消歧,
         // 菜单只显示指令词,企业实例在右侧标「团队共享」(与输入框胶囊同一条判定)。
@@ -4927,10 +4929,9 @@ export function ChatInput({
         return {
           kind: 'desktop',
           name: token,
-          description: `${g.manifest.name} · ${t('settings.ghosts.commandPaletteTag')}${team}`,
-          ...(qualifier
-            ? { label: g.manifest.command, ...(qualifier.label ? { meta: qualifier.label } : {}) }
-            : {}),
+          description: `${brandProductCopy(g.manifest.name)} · ${t('settings.ghosts.commandPaletteTag')}${team}`,
+          label: label ?? (qualifier ? g.manifest.command : undefined),
+          meta: qualifier?.label || undefined,
         } as UnifiedCommand;
       });
   }, [ghostSourceLabels, ghostsForCommand, isGhostSigil, t]);

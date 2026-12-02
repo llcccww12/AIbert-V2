@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ALBERT_BRAND_NAME,
   brandProductCopy,
@@ -15,6 +15,21 @@ it('rebrands visible product copy while preserving links and identifiers', () =>
   expect(brandProductCopy(`${oldCopy} (${identifiers})`, ALBERT_BRAND_NAME))
     .toBe(`内容:AIbert / AIbert-managed / Cloud-AIbert / AIbert (${identifiers})`);
   expect(brandProductCopy(oldCopy, 'Cindy')).toBe(oldCopy);
+});
+
+// The input chip and command menu share this label, while the plugin retains its command ID.
+it('uses plugin names for legacy command labels in AIbert', async () => {
+  vi.stubGlobal('__ALBERT_DESKTOP_BRAND__', true);
+  // reset-modules: load the package again with the AIbert build flag.
+  vi.resetModules();
+  try {
+    const { brandedPluginCommandLabel } = await import('../branding.js');
+    expect(brandedPluginCommandLabel('cindy-github', 'GitHub')).toBe('GitHub');
+    expect(brandedPluginCommandLabel('cindy-simulator', '设备模拟器')).toBe('设备模拟器');
+    expect(brandedPluginCommandLabel('feishu', '飞书')).toBeUndefined();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 // Unit: the display matchers power installed plugin cards and engine/quota rows.

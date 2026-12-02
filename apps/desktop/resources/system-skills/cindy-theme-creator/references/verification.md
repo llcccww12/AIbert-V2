@@ -1,6 +1,6 @@
 # Verify the delivered theme
 
-Keep a short record: target Cindy build/computer, output paths, previous
+Keep a short record: target app build and computer, output paths, previous
 selection/settings, and each check marked **passed**, **failed** or **not verified**.
 An unavailable check stays explicit; it is not a reason to modify the Host.
 
@@ -21,11 +21,11 @@ An unavailable check stays explicit; it is not a reason to modify the Host.
 
 | Part | Evidence required to call it verified |
 | --- | --- |
-| Colors | Actual Cindy selection and representative views; readable controls, resolved CSS and distinct semantic statuses. |
+| Colors | Actual theme selection and representative views; readable controls, resolved CSS and distinct semantic statuses. |
 | Modes | Comparable Light/Dark screenshots; switch requested variants and system-follow mode, verify actual colors/family. |
 | Update by ID | A revised package changes colors/assets/defaults without growing the list or changing selected identity. Unrelated themes remain; a rejected update preserves the active version. |
 | Brand images | New-task page shows actual icon/logo crop at display size, no stale image or unwanted background. This does not verify Dock icons. |
-| Wallpaper | Real Cindy canvas, expected visibility/blur, readable foreground; image fallback and MP4 playback/static mode when provided. Check visibility 0 and reduced motion. |
+| Wallpaper | Rendered app canvas, expected visibility/blur, readable foreground; image fallback and MP4 playback/static mode when provided. Check visibility 0 and reduced motion. |
 | Fonts | Actual UI/body/code/terminal samples with Latin, Chinese, digits and punctuation; resources decode, missing-glyph fallback works. Terminal fits after font load without restarting the shell. |
 | Reading/styles | Real line height, width, gap, padding and radius; long content fits a narrow window. |
 | Density/motion | Requested spacing/duration changes, restoring neutral 1 does not compound scale. Theme motion 0 and OS Reduce motion both suppress animation; theme settings never override OS reduction. |

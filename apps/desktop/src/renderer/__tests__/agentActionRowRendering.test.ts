@@ -28,6 +28,12 @@ vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
   useInstalledGhosts: () => ghostFixtures.ghosts,
 }));
 
+vi.mock('@cindy/maker-shared/branding', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@cindy/maker-shared/branding')>()),
+  ALBERT_DESKTOP_BRAND: true,
+  BRAND_NAME: 'AIbert',
+}));
+
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
   // Image delivery uses production translations; other rows retain stable key-based assertions.
@@ -350,6 +356,17 @@ describe('AgentActionRow — 行主文案', () => {
     const label = screen.getByText('feishu · read by url');
     expect(label.getAttribute('title')).toContain('mcp__feishu__read_by_url');
     expect(screen.getByText('chat.agentActionRow.verb.used')).toBeTruthy();
+  });
+
+  it.each([
+    ['cindy_mcp_list_tools', { server: 'cindy' }, 'MCP · list tools'],
+    ['cindy_mcp_call_tool', { server: 'cindy', tool: 'ghost_info', args: {} }, 'AIbert · ghost info'],
+    ['mcp__cindy__ghost_info', {}, 'AIbert · ghost info'],
+  ] as const)('shows a readable AIbert work-log label for %s', (toolName, input, label) => {
+    render(createElement(AgentActionRow, { pluginUi: EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES,
+      message: mkTool('t1', toolName, input),
+    }));
+    expect(screen.getByText(label)).toBeTruthy();
   });
 
   it('file_change:主行显示文件数与总 diff，点击后直接进入共享 diff lightbox', () => {

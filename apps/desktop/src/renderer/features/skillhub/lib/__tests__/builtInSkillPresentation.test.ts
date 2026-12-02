@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CINDY_LEARN_SOURCE_DESCRIPTION } from '../../../../../shared/cindyBuiltInSkills';
 import { builtInSkillDescriptionKey, prioritizeCindyBuiltInSkills } from '../builtInSkillPresentation';
@@ -50,4 +50,24 @@ describe('prioritizeCindyBuiltInSkills', () => {
     expect(builtInSkillDescriptionKey(builtInThemeCreator)).toBe('skillhub.builtIn.themeCreator.description');
     expect(builtInSkillDescriptionKey(userThemeCreator)).toBeUndefined();
   });
+});
+
+// Regression: the AIbert list and slash menu used the on-disk names, including the old prefix.
+it('projects branded names only for attested built-in Skills', async () => {
+  vi.stubGlobal('__ALBERT_DESKTOP_BRAND__', true);
+  // reset-modules: load the same presentation module as a separate branded build.
+  vi.resetModules();
+  try {
+    const { builtInSkillDisplayName } = await import('../builtInSkillPresentation');
+    for (const [name, label] of [
+      ['cindy-skill-creator', 'skill-creator'],
+      ['cindy:cindy-plugin-creator', 'plugin-creator'],
+      ['cindy-theme-creator', 'theme-creator'],
+    ] as const) {
+      expect(builtInSkillDisplayName({ name, builtIn: true })).toBe(label);
+      expect(builtInSkillDisplayName({ name })).toBe(name);
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

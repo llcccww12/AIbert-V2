@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import { usesMacProtectionOverride } from '../../../shared/macControlPermission';
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -106,7 +107,7 @@ export function RemoteDesktopPermissions() {
                       status?.accessibilityChosenAppsOnly
                         ? 'macControlPermission.chosenAppsOnly'
                         : 'macControlPermission.reviewWholeMac',
-                      { app: window.electronAPI.macPermissionAppName ?? 'Cindy' },
+                      { app: window.electronAPI.macPermissionAppName ?? BRAND_NAME },
                     )
                   : t(`remoteDesktop.${permission}Help`)}
               </p>

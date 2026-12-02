@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import { usesMacProtectionOverride } from '../../../shared/macControlPermission';
 import { voiceInputSettings } from './VoiceInputSection.settings-search';
 import { ErrorNotice } from '@/components/ui/error-notice';
@@ -2054,7 +2055,7 @@ export function VoiceInputSection({ modelSelection }: VoiceInputSectionProps) {
                     tooltip={[
                       t('settings.voiceInput.permissions.accessibility.tooltip'),
                       !permissions.accessibility.ok && usesMacProtectionOverride(window.electronAPI.platform, window.electronAPI.osRelease)
-                        ? t('macControlPermission.selectApp', { app: window.electronAPI.macPermissionAppName ?? 'Cindy' })
+                        ? t('macControlPermission.selectApp', { app: window.electronAPI.macPermissionAppName ?? BRAND_NAME })
                         : '',
                     ].filter(Boolean).join(' ')}
                   />

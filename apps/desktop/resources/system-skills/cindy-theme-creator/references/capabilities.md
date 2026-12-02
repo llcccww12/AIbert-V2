@@ -11,14 +11,14 @@ overrides through that same owner. Plugins do not register or supply themes.
 | In-app brand artwork | `brand.icon`, `brand.logo` | Package-root-relative image paths. Icon display area 50×50, logo 110×37.5; rendering trims transparent margins. These are not native app icons. |
 | UI/code/body fonts | `appearance.uiFont`, `.codeFont`, `.bodyFont` | A system `family` or bundled font `resource`, optional size/weight/style. Preserve Chinese and missing-glyph fallbacks. |
 | Terminal font | `appearance.terminalFont` | Family or TTF/OTF resource and size. Weight/style are not supported here; the client rejects them. Does not change terminal color palettes or shell/session state. |
-| Wallpaper/background | `appearance.wallpaper` | PNG/JPEG/WebP or MP4, visibility, blur, static/dynamic playback and optional static fallback. This is Cindy's canvas, not OS wallpaper. |
+| Wallpaper/background | `appearance.wallpaper` | PNG/JPEG/WebP or MP4, visibility, blur, static/dynamic playback and optional static fallback. This is the app’s canvas, not OS wallpaper. |
 | Reading layout | `appearance.reading` | Body/code line height and maximum reading width, constrained by the containing panel. |
 | Message geometry | `appearance.contentStyle` | Gap, padding and radius inside the Host's existing message regions. No unrestricted component layout. |
 | Density | `appearance.density` | 0.75–1.25 multiplier for existing spacing tokens; 1 preserves default geometry. Fixed platform/editor measurements remain independent. |
 | Motion | `appearance.motion` | 0–2 duration multiplier; 1 preserves defaults, 0 reduces motion. System “Reduce motion” always wins. Wallpaper playback also follows its own static/dynamic field. |
 
 Fonts are TTF/OTF, up to 10 MiB each. Wallpaper images are up to 20 MiB / 40
-megapixels and are decoded, oriented and stripped of metadata by Cindy; MP4 is up
+megapixels and are decoded, oriented and stripped of metadata by the app; MP4 is up
 to 100 MiB. Check actual browser font loading and video playback as well as files.
 Full limits, field names and examples are in [package format](package-format.md).
 
@@ -55,7 +55,7 @@ The current Desktop loader reads loose `~/.cindy/themes/*.json` and installed
 packages. Loose files are left unchanged and ignore unknown `appearance` fields;
 use a v2 package for the extended appearance. A shareable result should include its
 resources in a package rather than depend on absolute paths on one computer.
-Discover the actual target folder through Cindy before writing user themes there.
+Discover the actual target folder through the host before writing user themes there.
 Create editable source files in the task folder first.
 
 Use **Create local copy**, **Open themes folder**, **Refresh** and selection when

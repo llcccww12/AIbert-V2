@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import sharp from 'sharp';
 import { sniffImageMime } from '../../lightboxMediaActions.js';
 import { toSdrAvatarImage } from '../../hdrAvatarToSdr.js';
@@ -354,4 +354,25 @@ it('imports a legacy package without the five optional translations', async () =
   const englishName = legacy.entry.locales.en.name;
   applyNativeLocale(legacy, 'fr');
   expect(legacy.snapshot.source.name).toBe(englishName);
+});
+
+it('uses AIbert in imported official buddy instructions without changing the package identity', async () => {
+  const original = await readNativeBotPackage(root, 'engineer-bot');
+  vi.stubGlobal('__ALBERT_DESKTOP_BRAND__', true);
+  // reset-modules: reload the package reader with the AIbert build-time brand.
+  vi.resetModules();
+  try {
+    const { readNativeBotPackage: readBrandedPackage } = await import('../nativePackage.js');
+    const branded = await readBrandedPackage(root, 'engineer-bot');
+    const identity = branded.snapshot.items.find(item => item.role === 'identity')?.text;
+    const skill = branded.snapshot.items.find(item => item.view.id === 'skill-engineer-bot-ops')
+      ?.files?.find(file => file.name === 'SKILL.md')?.bytes.toString('utf8');
+    for (const text of [identity, skill]) {
+      expect(text).toContain('AIbert');
+      expect(text).not.toMatch(/\bCindy\b/);
+    }
+    expect(branded.identity).toEqual(original.identity);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

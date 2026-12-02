@@ -6,7 +6,7 @@ import { botInvitationProgress } from '../../../shared/botInvitation.js';
 import { normalizeBotWelcomeContext } from '../../../shared/botWelcomeContext.js';
 import type { SupportedLocale } from '../../../shared/locale.js';
 import { readBotProfileSource } from '../../../shared/botProfileSources.js';
-import { buildDefaultBotIdentity } from '../../../shared/botProfileDefaults.js';
+import { buildDefaultBotIdentity, projectBotIdentitySource } from '../../../shared/botProfileDefaults.js';
 import { inferBotTemplatePresetId, isBotTemplatePresetId } from '../../../shared/botTemplatePreset.js';
 import { isManagedBotAvatarUrl, isSupportedBotAvatarValue, portableBotAvatarOrFallback } from '../../../shared/botAvatarValue.js';
 import { readBotProjectMode } from '../../../shared/botProjectMode.js';
@@ -489,7 +489,8 @@ export function createBotProfileWriter<T>(ports: BotProfileWriterPorts<T>) {
     if (
       body.identitySource === undefined
       && identityMetadataChanged
-      && previousIdentitySource === buildDefaultBotIdentity(current.displayName, current.description)
+      && projectBotIdentitySource(previousIdentitySource, current.displayName) ===
+        buildDefaultBotIdentity(current.displayName, current.description)
     ) {
       const homeReady = await ensureBotProfileFolderSeeded(id, previousIdentitySource, previous, owner);
       owner.assertCurrent();

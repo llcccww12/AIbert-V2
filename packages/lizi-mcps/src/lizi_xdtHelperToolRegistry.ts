@@ -13,6 +13,7 @@
  *  3. 未来要加 get_shortcuts / get_changelog 这类同源工具时直接 register 即可
  */
 
+import { brandProductCopy } from '@cindy/maker-shared/branding';
 import { z } from 'zod';
 
 /**
@@ -115,7 +116,7 @@ export class XdtHelperToolRegistry {
     if (this.tools.has(def.name) || this.aliases.has(def.name)) {
       throw new Error(`[cindyHelperToolRegistry] duplicate tool name: ${def.name}`);
     }
-    this.tools.set(def.name, def as unknown as XdtHelperToolDef);
+    this.tools.set(def.name, { ...def, description: brandProductCopy(def.description) } as unknown as XdtHelperToolDef);
   }
 
   has(name: string): boolean {

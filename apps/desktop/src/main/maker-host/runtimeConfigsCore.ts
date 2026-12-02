@@ -6,6 +6,7 @@ import { ANSWER_DELIVERY_PROMPT, PI_ANSWER_DELIVERY_PROMPT } from '@cindy/maker-
  * Codex binary status — arrive as ports; runtime-configs.ts binds them.
  */
 
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME, brandProductCopy } from '@cindy/maker-shared/branding';
 import type { AgentRuntimeConfig } from '@cindy/maker-core';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,10 +57,16 @@ export interface AgentRuntimeConfigPorts {
   subagentRouteMembers?(routeId: string): readonly { providerId: string; model: string }[];
 }
 
+const productIdentityPrompt = ALBERT_DESKTOP_BRAND
+  ? hostSystemPrompt.replace('You are Cindy, an open-source AI assistant.\nSource: https://github.com/makecindy/cindy',
+    `You are an AI assistant running in ${BRAND_NAME}.`)
+  : hostSystemPrompt;
+const productOwnershipPrompt = brandProductCopy(businessOwnershipPrompt);
+
 // Claude / Codex 的 host system prompt：产品身份 → Skill 来源优先级 → agent 专属段。
 // Skill 优先级不放 host-system-prompt.md，避免把 #1645 的 Claude/Codex 行为扩到 Pi。
 function composeHostPrompt(agentSpecific: string): string {
-  return [hostSystemPrompt, businessOwnershipPrompt, skillSourcePrecedencePrompt, agentSpecific]
+  return [productIdentityPrompt, productOwnershipPrompt, brandProductCopy(skillSourcePrecedencePrompt), agentSpecific]
     .map(s => s.trim())
     .filter(s => s.length > 0)
     .join('\n\n');
@@ -198,7 +205,7 @@ export function buildPiRuntimeConfig(host: PiRuntimeConfigHost): AgentRuntimeCon
     // 代输入: sudo / ssh / git password prompts of this task go to the owner.
     taskShellEnv: inputHandoffTaskShellEnv,
     // 保留 host 共用身份段,再追加 Pi 专属行为段；maker-core 会整体追加到 Pi 原生 prompt。
-    systemPrompt: composePiSystemPrompt(`${hostSystemPrompt.trim()}\n\n${businessOwnershipPrompt.trim()}`, piSystemPrompt),
+    systemPrompt: composePiSystemPrompt(`${productIdentityPrompt.trim()}\n\n${productOwnershipPrompt.trim()}`, brandProductCopy(piSystemPrompt)),
     answerDeliveryPrompt: PI_ANSWER_DELIVERY_PROMPT,
     // Pi 的 grep 以及 Cindy 覆盖的 find 都固定复用随 Desktop 校验、打包的 rg。
     // 下发绝对路径而非 PATH，避免 Windows 从不受信工作目录优先命中同名 rg.exe。

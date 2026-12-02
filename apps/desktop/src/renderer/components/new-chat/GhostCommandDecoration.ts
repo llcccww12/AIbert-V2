@@ -25,6 +25,7 @@ import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import type { Node as PMNode } from '@tiptap/pm/model';
 
 import { isLooseBase64Chars, parseBase64DataUrl } from '@cindy/maker-shared';
+import { brandProductCopy, brandedPluginCommandLabel } from '@cindy/maker-shared/branding';
 import {
   findGhostByCommand,
   findGhostByCommandIncludingDisabled,
@@ -159,8 +160,10 @@ export function ghostPillAttrs(ghost: GhostCommandSource): Record<string, string
     class: 'ghost-cmd-pill',
     'data-ghost-cmd': ghost.manifest.id,
     // hover 报幕意识名(胶囊里只有 $指令,名字不占输入区空间)。
-    title: ghost.manifest.name,
+    title: brandProductCopy(ghost.manifest.name),
   };
+  const displayName = brandedPluginCommandLabel(ghost.manifest.command, ghost.manifest.name);
+  if (displayName) attrs['data-ghost-cmd-display'] = displayName;
   const icon = ghost.iconDataUrl;
   if (icon && isSafeIconDataUrl(icon)) {
     attrs['data-ghost-cmd-icon'] = '';

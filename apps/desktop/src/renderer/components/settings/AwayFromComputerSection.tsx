@@ -9,6 +9,7 @@
  * 遥控端只决定这一次连接什么时候保护,不在这里设置。
  */
 
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -101,7 +102,7 @@ export function AwayFromComputerSection() {
                   role="alert"
                   message={t('settings.windowBehavior.awayGuard.permissionMissing')}
                   description={<span className="whitespace-pre-line">{modernPermissions
-                    ? t('macControlPermission.review', { app: appPath?.split('/').pop() ?? 'Cindy' })
+                    ? t('macControlPermission.review', { app: appPath?.split('/').pop() ?? BRAND_NAME })
                     : t('settings.windowBehavior.awayGuard.permission')}</span>}
                   actions={
                     <Button

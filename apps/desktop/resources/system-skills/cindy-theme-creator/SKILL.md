@@ -1,13 +1,13 @@
 ---
 name: cindy-theme-creator
-description: Create or edit a shareable Cindy theme package, including colors, light/dark variants, brand images, UI/code/body/terminal fonts, wallpaper, reading and message styles, density and motion. Use for personalizing Cindy with previews, validation, installation and restoration guidance.
+description: Create or edit a shareable theme package, including colors, light/dark variants, brand images, UI/code/body/terminal fonts, wallpaper, reading and message styles, density and motion. Use for personalizing the app with previews, validation, installation and restoration guidance.
 metadata:
-  short-description: Create and verify a complete Cindy theme
+  short-description: Create and verify a complete theme
 ---
 
-# Cindy Theme Creator
+# Theme Creator
 
-Turn the user's style or reference images into a usable, shareable Cindy theme.
+Turn the user's style or reference images into a usable, shareable theme.
 Make the parts they want; a theme does not need every available customization.
 Keep their language, style and existing assets. Ask only for a missing choice
 that would materially change the result.
@@ -22,11 +22,11 @@ split fonts or wallpaper into an appearance plugin. Plugins expose fixed
 operations; they do not provide or register themes. A theme package contains no
 plugin code, `ghost.json`, permission declarations or arbitrary CSS.
 
-Discover the running Cindy host's available tools through `cindy_helper` and use
+Discover the running host's available tools through `cindy_helper` and use
 its returned schemas. Do not infer installed-build support from repository docs.
 V1 clients support colors and brand images only; offer a v1 deliverable when that
 is the requested target, and identify which requested v2 parts remain unavailable.
-Do not replace or patch Cindy to install a theme, invent helper tools, call plugin
+Do not replace or patch the app to install a theme, invent helper tools, call plugin
 APIs from the task shell, or edit its database or system prompt.
 
 ## Build a coherent appearance
@@ -54,7 +54,7 @@ provide a static image fallback for video wallpaper when possible.
 
 Density and motion multiply the existing design tokens. Their neutral value is 1;
 `motion: 0` reduces motion. System “Reduce motion” always takes priority. Brand
-icon/logo change Cindy's in-app artwork. Arbitrary Dock/installer/shortcut icon
+icon/logo change the app's in-app artwork. Arbitrary Dock/installer/shortcut icon
 replacement and OS wallpaper are not v2 theme fields; do not label a brand-image
 preview as proof of a changed application icon.
 
@@ -70,24 +70,24 @@ python3 scripts/package_theme.py /task/mist /task/mist.cindy
 On Windows, use `py -3` or a verified Python 3 `python`. The checker reports
 schema, IDs, resource references, file limits/signatures and literal hex contrast.
 Its `unchecked` list includes full media/font decoding, CSS resolution and actual
-rendering. A successful package build does not prove that Cindy displayed it.
+rendering. A successful package build does not prove that the app displayed it.
 
 Preview the requested parts with real assets, body and secondary text, an input,
 a tool result, code, a table and status controls where relevant. Inspect comparable
-light/dark views and the actual brand crop. Use Cindy's available presentation or
+light/dark views and the actual brand crop. Use the app's available presentation or
 browser workflows without modifying its installation.
 
 ## Install, inspect and restore
 
 Follow the user's endpoint: preview/files, a shareable package, or application to
-this Cindy instance. Creation does not authorize publishing or changing other
+this app instance. Creation does not authorize publishing or changing other
 computers. Use the exact discovery/import/preferences flow in
 [package format](references/package-format.md). Shell `open` or a fixed application
 path can launch another build and cannot verify the running instance.
 
 Import adds the theme to the list; selection applies its defaults. **Explicit user
 settings and approved fixed-operation overrides take priority**, including fonts
-and wallpaper. Selection keeps Cindy's existing local preference path. Explicit
+and wallpaper. Selection keeps the app's existing local preference path. Explicit
 package selection prepares resources before saving the choice and applying colors;
 a rejected preparation leaves the current choice unchanged. Cold startup applies
 saved colors and original settings synchronously, then prepares package resources.

@@ -103,7 +103,7 @@ and declared resources, and creates a new file without overwriting one. Limits:
 
 ## Share, install and select
 
-Send the `.cindy` file. Recipients double-click, drag it into Cindy, or use the
+Send the `.cindy` file. Recipients double-click, drag it into the app, or use the
 existing file picker. Import adds it to Appearance's normal theme list and does
 not silently select it. Resource paths resolve on the receiving computer.
 
@@ -133,7 +133,7 @@ application path, plugin installers or a replacement app as a workaround.
 Selection contributes defaults through the same Host AppearanceService used by
 settings and approved plugin fixed writes. Explicit overrides win over the theme.
 Selecting/importing never silently erases existing custom fonts or wallpaper.
-The owner persists only explicit overrides. Selection stays in Cindy's original
+The owner persists only explicit overrides. Selection stays in the app’s original
 renderer localStorage; it is not migrated to the Host. The package defaults are
 an in-memory projection, rebuilt only after that selection requests preparation.
 Colors and the user's original fonts/wallpaper display synchronously; package

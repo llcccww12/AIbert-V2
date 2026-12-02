@@ -1,3 +1,4 @@
+import { projectBotIdentitySource } from '../../../shared/botProfileDefaults.js';
 import { DEFAULT_DRAFT_SESSION_TITLE, normalizeAutoTitle } from '@cindy/maker-shared/session-title';
 import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
 import { emitSessionCreated } from './sessionCreatedBroadcast.js';
@@ -956,7 +957,7 @@ async function readProfile(
     id: profile.id,
     name: profile.displayName,
     description: profile.description,
-    identitySource: version?.identitySource ?? '',
+    identitySource: projectBotIdentitySource(version?.identitySource ?? '', profile.displayName),
     invitation,
     userContextSource: typeof config.userContextSource === 'string' ? config.userContextSource : '',
     // 与 userContextSource 同款:存在档案 JSON 里,投影成顶层字段。老档案没有这
@@ -1404,7 +1405,7 @@ export async function getBotRemoteSettingsSource(botId: string) {
     ? value.filter((item): item is string => typeof item === 'string') : [];
   return {
     source,
-    identity: version?.identitySource ?? '',
+    identity: projectBotIdentitySource(version?.identitySource ?? '', source.name),
     userContext: typeof config.userContextSource === 'string' ? config.userContextSource : '',
     memory: config.memory !== false,
     permissions: config.permissions === 'trusted' || config.permissions === 'auto' ? config.permissions : 'ask',

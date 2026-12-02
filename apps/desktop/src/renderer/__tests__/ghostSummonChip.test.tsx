@@ -597,6 +597,25 @@ describe('GhostSummonCard(chip 形态)', () => {
     },
   );
 
+  it('shows the installed GitHub identity for a legacy bare semantic call', () => {
+    installedGhostsMock.mockReturnValue([
+      { manifest: { id: 'cindy-github', name: 'GitHub' }, dir: '/tmp/github', iconDataUrl: ROOT_ICON },
+    ] as InstalledGhost[]);
+    const messages = [
+      { clientId: 'm1', role: 'user', content: 'help' },
+      { clientId: 'call', role: 'tool_use', toolName: 'mcp__cindy__ghost_call',
+        toolInput: { ghost_id: 'cindy-github', tool: 'list_tools' } },
+    ] as ChatMessage[];
+    const calls = collectGhostCallsByUserTurn(messages);
+    const { container } = render(
+      <GhostFulfillmentContext.Provider value={calls}>
+        <GhostSummonCard directive={{ kind: 'semantic', ghostIds: ['cindy-github'] }} messageClientId="m1" />
+      </GhostFulfillmentContext.Provider>,
+    );
+    expect(screen.getByText('GitHub')).toBeTruthy();
+    expect(container.querySelector('img')?.getAttribute('src')).toBe(ROOT_ICON);
+  });
+
   it('renders an organization semantic call instead of its same-id root neighbor', () => {
     installedGhostsMock.mockReturnValue([
       { manifest: { id: 'helper', name: 'Root', version: '1' }, dir: '/tmp/helper', namespace: null },

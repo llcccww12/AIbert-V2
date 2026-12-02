@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import {
   CINDY_LEARN_NAME,
   CINDY_SKILL_CREATOR_NAME,
@@ -30,12 +31,22 @@ export function builtInSkillDescriptionKey(
     scope?: string;
   },
 ): typeof SKILL_CREATOR_DESCRIPTION_KEY | typeof LEARN_DESCRIPTION_KEY | typeof PLUGIN_CREATOR_DESCRIPTION_KEY | typeof THEME_CREATOR_DESCRIPTION_KEY | undefined {
-  if (!isCindyBuiltInSkillMetadata(skill)) return undefined;
-  if (skill.name === CINDY_SKILL_CREATOR_NAME) return SKILL_CREATOR_DESCRIPTION_KEY;
-  if (skill.name === CINDY_LEARN_NAME) return LEARN_DESCRIPTION_KEY;
-  if (skill.name === CINDY_PLUGIN_CREATOR_NAME) return PLUGIN_CREATOR_DESCRIPTION_KEY;
-  if (skill.name === CINDY_THEME_CREATOR_NAME) return THEME_CREATOR_DESCRIPTION_KEY;
+  const name = skill.name.replace(/^cindy:/, '');
+  if (!isCindyBuiltInSkillMetadata({ builtIn: skill.builtIn, name })) return undefined;
+  if (name === CINDY_SKILL_CREATOR_NAME) return SKILL_CREATOR_DESCRIPTION_KEY;
+  if (name === CINDY_LEARN_NAME) return LEARN_DESCRIPTION_KEY;
+  if (name === CINDY_PLUGIN_CREATOR_NAME) return PLUGIN_CREATOR_DESCRIPTION_KEY;
+  if (name === CINDY_THEME_CREATOR_NAME) return THEME_CREATOR_DESCRIPTION_KEY;
   return undefined;
+}
+
+export function builtInSkillDisplayName(
+  skill: Parameters<typeof builtInSkillDescriptionKey>[0],
+  fallback = skill.name,
+): string {
+  if (!ALBERT_DESKTOP_BRAND || !builtInSkillDescriptionKey(skill)) return fallback;
+  const name = skill.name.replace(/^cindy:/, '').replace(/^cindy-/, '');
+  return name === skill.name ? fallback : name;
 }
 
 /** Put Cindy's official Skills first while preserving the existing order of user Skills. */

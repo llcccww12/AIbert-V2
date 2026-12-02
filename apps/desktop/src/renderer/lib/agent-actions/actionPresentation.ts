@@ -3,6 +3,7 @@ import {
   truncateToolText,
   type ToolUseDescriptor,
 } from '@cindy/maker-shared';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
 
 /** Lightweight human-readable parameter shared by full tool rows and live previews. */
 export interface DisplayParam {
@@ -72,13 +73,15 @@ export function extractDisplayParam(
       return null;
     case 'task':
       return descriptor.description ? { text: descriptor.description } : null;
-    case 'mcp':
+    case 'mcp': {
+      const branded = ALBERT_DESKTOP_BRAND && descriptor.server === 'cindy';
+      const text = `${branded ? BRAND_NAME : descriptor.serverLabel} · ${descriptor.toolLabel}`;
+      const title = branded ? text : descriptor.toolName;
       return {
-        text: `${descriptor.serverLabel} · ${descriptor.toolLabel}`,
-        fullTitle: descriptor.detail
-          ? `${descriptor.toolName}\n${descriptor.detail}`
-          : descriptor.toolName,
+        text,
+        fullTitle: descriptor.detail ? `${title}\n${descriptor.detail}` : title,
       };
+    }
     case 'dynamic':
       return {
         text: descriptor.namespace
@@ -115,6 +118,9 @@ export function extractDisplayParam(
       return null;
     }
     case 'generic':
+      if (ALBERT_DESKTOP_BRAND && descriptor.toolName === 'cindy_mcp_list_tools') {
+        return { text: 'MCP · list tools' };
+      }
       return { text: descriptor.toolName };
   }
 }

@@ -23,6 +23,7 @@
  * cindy-brain/index.ts 组装时注入。
  */
 
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -526,7 +527,7 @@ export class GhostBrowserExtensionSlot {
       // even after the cause, such as busy ports, is gone. Rebuild it from the same request path the
       // plugin already retries on HOST_NOT_READY; there is no timer.
       this.rebuild(entry);
-      return fail('HOST_NOT_READY', 'Cindy 正在重新启动浏览器扩展桥接,请稍后重试');
+      return fail('HOST_NOT_READY', `${BRAND_NAME} 正在重新启动浏览器扩展桥接,请稍后重试`);
     }
     try {
       switch (req.kind) {

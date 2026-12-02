@@ -19,6 +19,8 @@
  * 挂载 ≠ 能力可用;能力必须写进提示词才算数。
  */
 
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
+
 /** 伙伴运行时已解析的能力信号(plugin id),等价于 Hermes 的 valid_tool_names。 */
 export interface BotPromptCapabilitySignals {
   /** 已生效的 toolset(内置插件 id):'docs' | 'memory' | 'scheduler' | … */
@@ -208,13 +210,13 @@ export function buildBotTeammateRoster(
 function buildHomeGuidance(homeDir: string): string {
   return [
     '## 你有个自己的文件夹',
-    `\`${homeDir}\` 是你的唯一 Home。身份、记忆、技能和默认工作区都归在这里，不继承当前项目或 Cindy 的全局目录。`,
+    `\`${homeDir}\` 是你的唯一 Home。身份、记忆、技能和默认工作区都归在这里，不继承当前项目或 ${BRAND_NAME} 的全局目录。`,
     '- `workspace/` —— 你的默认可写工作区。没有显式挂载项目时，产物和工作文件放这里。',
     '- `memories/` —— 你的长期记忆；通过 Bot Memory 工具维护。',
     '- `skills/` —— 你自己的技能；通过 Bot Skill 工具维护。',
     '- `SOUL.md`、`memories/USER.md`、`system_prompt.md` —— 身份和高级覆盖，用户需要纠正你时可以直接编辑，下一任务加载。不要自行改写 SOUL 或 system_prompt；日常积累写进记忆和技能。',
     '',
-    '不要修改 Home 根部的宿主配置。可以按需发现 Cindy 已安装的插件、Skill 和 MCP，并通过能力工具加入自己；已有连接沿用宿主授权。外部文件与命令遵循当前任务权限，workspace 是默认工作目录，不是只能访问这里。',
+    `不要修改 Home 根部的宿主配置。可以按需发现 ${BRAND_NAME} 已安装的插件、Skill 和 MCP，并通过能力工具加入自己；已有连接沿用宿主授权。外部文件与命令遵循当前任务权限，workspace 是默认工作目录，不是只能访问这里。`,
   ].join('\n');
 }
 

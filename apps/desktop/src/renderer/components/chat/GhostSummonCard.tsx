@@ -35,6 +35,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, Ghost } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { brandProductCopy, brandedPluginCommandLabel } from '@cindy/maker-shared/branding';
 import { SHARE_SOURCE_ATTR } from '@/lib/shareConversationImage';
 import { Badge } from '@/components/ui/badge';
 import { Collapse } from '@/components/ui/collapse';
@@ -60,6 +61,7 @@ import {
   pluginInstallStoragePart,
   pluginNewInstallRelId,
   pluginStoragePart,
+  resolveInstalledGhost,
 } from '../../../shared/pluginIdentity';
 
 /**
@@ -299,6 +301,13 @@ export function GhostSummonCard({
     const identity = parsePluginInstanceId(ghostId);
     return identity ? findInstalledGhostByIdentity(installedGhosts, identity) : undefined;
   };
+  // A recorded semantic call can provide a display name and icon when its bare ID
+  // has one current match. Explicit historical directives retain their original scope.
+  const ghostForCall = (id: string) => {
+    if (directive.kind !== 'semantic' || !isValidGhostId(id)) return ghostByInstanceId(id);
+    const result = resolveInstalledGhost(installedGhosts, id);
+    return result.status === 'unique' ? result.ghost : undefined;
+  };
   const directiveNamespace =
     directive.kind === 'command' && directive.namespace !== undefined
       ? directive.namespace
@@ -340,7 +349,7 @@ export function GhostSummonCard({
   if (directive.kind === 'mention' && !fulfilledIds?.size) {
     const soloIcon =
       directive.ghosts.length === 1 ? iconByGhostId(directive.ghosts[0].ghostId) : null;
-    const names = directive.ghosts.map((g) => g.name).join(t('chat.ghostSummon.listSeparator'));
+    const names = directive.ghosts.map((g) => brandProductCopy(g.name)).join(t('chat.ghostSummon.listSeparator'));
     return (
       <div {...{ [SHARE_SOURCE_ATTR]: '' }} className="flex max-w-full flex-col items-end gap-1.5">
         <button
@@ -413,7 +422,9 @@ export function GhostSummonCard({
   const cardGhosts = !isHostCapability && fulfilledIds?.size
     ? [...fulfilledIds].map((id) => {
         const selected = selectedGhosts.find((g) => matchesCall(new Set([id]), g.ghostId));
-        const ghost = selected ? ghostForDirective(selected.ghostId) : ghostByInstanceId(id);
+        const ghost = selected && directive.kind !== 'semantic'
+          ? ghostForDirective(selected.ghostId)
+          : ghostForCall(id);
         return {
           ...(selected ?? { name: ghost?.manifest.name ?? parsePluginInstanceId(id)?.ghostId ?? id, ghostId: id }),
           installedGhost: ghost,
@@ -426,16 +437,19 @@ export function GhostSummonCard({
   // 与消息文本里固化的 id/名字解耦(不缓存失效数据)。
   const installedGhost = cardGhosts[0].installedGhost;
   // 抽屉描述原指令,版本归属也保持原选择,不借用其他实际调用的版本。
-  const directiveGhost =
-    selectedGhosts.length === 1 ? ghostForDirective(selectedGhosts[0].ghostId) : undefined;
+  const singleGhost = selectedGhosts.length === 1 ? selectedGhosts[0] : undefined;
+  const directiveGhost = singleGhost && ghostForDirective(singleGhost.ghostId);
   // 版本号统一 v 前缀展示(身份卡 version 是自由字符串,作者已带 v 时不重复);
   // 多意识并列时不展示(版本归属不明)。
   const versionLabel = directiveGhost
     ? `v${directiveGhost.manifest.version.replace(/^v/i, '')}`
     : null;
-  const cardNames = cardGhosts.map((g) => g.name).join(t('chat.ghostSummon.listSeparator'));
+  const cardNames = cardGhosts.map(({ name, ghostId, installedGhost }) =>
+    brandProductCopy(name === ghostId ? installedGhost?.manifest.name ?? name : name),
+  ).join(t('chat.ghostSummon.listSeparator'));
   // $指令 徽章:单意识且声明了指令词才有(软提示兑现的意识可能没有 command)。
-  const badgeCommand = selectedGhosts.length === 1 ? selectedGhosts[0].command : undefined;
+  const badgeCommand = singleGhost?.command;
+  const badgeLabel = singleGhost && brandedPluginCommandLabel(badgeCommand, directiveGhost?.manifest.name ?? singleGhost.name);
   // 展开区正文:与实际发送字节同源(commandDirectiveSegments /
   // mentionDirectiveSegments 是各自模板的单一事实源);semantic 没有追加段,
   // 展开区改为如实说明(segments = null)。
@@ -513,8 +527,8 @@ export function GhostSummonCard({
           {(badgeCommand || versionLabel) && (
             <div className="mb-2 flex items-center gap-2">
               {badgeCommand && (
-                <Badge mono>
-                  ${badgeCommand}
+                <Badge mono={!badgeLabel}>
+                  {badgeLabel ?? `$${badgeCommand}`}
                 </Badge>
               )}
               {versionLabel && (

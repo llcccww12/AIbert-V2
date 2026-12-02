@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { brandProductCopy } from '@cindy/maker-shared/branding';
 import { parseRoutineInput } from '@cindy/maker-scheduler';
 import { BOT_CAPABILITY_ICONS, botMarketLocale, type BotCapabilityIcon, type BotMarketCopy, type BotMarketEntry, type BotMarketLocale, type BotMarketTranslations, type BotPackageIdentity } from '../../shared/botMarket.js';
 import { validateBotSkillFiles } from '../maker-ipc/botSkillStore.js';
@@ -160,7 +161,7 @@ export async function readNativeBotPackage(root: string, packageId: string): Pro
   const avatar = read(record(profile.avatar).path);
   if (!isWebp(avatar) || record(profile.avatar).kind !== 'asset') invalid();
   const name = text(profile.name, 200), description = text(profile.description);
-  const identitySource = text(profile.identitySource);
+  const identitySource = brandProductCopy(text(profile.identitySource));
   const items: ImportItem[] = [{ view: { id: 'package-identity', name, category: 'personality', selected: true }, text: identitySource, role: 'identity' }];
   const itemNames: Record<string, string> = { 'package-identity': name };
   // The onboarding Skill is the host's opening pipeline, already visible as the greeting; the page does not list it.
@@ -176,6 +177,10 @@ export async function readNativeBotPackage(root: string, packageId: string): Pro
     if (subtree.length !== references.length || subtree.some(ref => !references.includes(ref))) invalid();
     const resources = references.map(ref => ({ name: ref.slice(prefix.length), bytes: read(ref), executable: false }));
     validateBotSkillFiles(slug, resources);
+    const instructions = resources.find(resource => resource.name === 'SKILL.md')!;
+    const originalBody = instructions.bytes.toString('utf8');
+    const brandedBody = brandProductCopy(originalBody);
+    if (brandedBody !== originalBody) instructions.bytes = Buffer.from(brandedBody);
     items.push({ view: { id: `skill-${slug}`, name: slug, category: 'skills', selected: true, enabled: true }, files: resources, filesComplete: true });
     itemNames[`skill-${slug}`] = text(skill.name);
     return { slug, name: text(skill.name), description: text(skill.description) };
@@ -186,7 +191,7 @@ export async function readNativeBotPackage(root: string, packageId: string): Pro
     const title = text(doc.title);
     const itemId = `ref-${sha(packageId + ':' + id).slice(0, 32)}`;
     itemNames[itemId] = title;
-    const body = read(doc.bodyPath).toString('utf8');
+    const body = brandProductCopy(read(doc.bodyPath).toString('utf8'));
     items.push({ view: { id: itemId, name: title, category: 'memory', selected: true }, text: body });
     return { id, title };
   });

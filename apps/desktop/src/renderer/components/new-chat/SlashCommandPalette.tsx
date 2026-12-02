@@ -35,7 +35,7 @@ import {
   isSlashCommandUnavailable,
   type UnifiedCommand,
 } from '@/lib/slashCommands';
-import { builtInSkillDescriptionKey } from '@/features/skillhub/lib/builtInSkillPresentation';
+import { builtInSkillDescriptionKey, builtInSkillDisplayName } from '@/features/skillhub/lib/builtInSkillPresentation';
 import { OfficialSkillBadge } from '@/features/skillhub/components/OfficialSkillBadge';
 
 const TOOLTIP_W = 280;
@@ -81,6 +81,7 @@ function metaLabel(cmd: UnifiedCommand): string | null {
 }
 
 function displayName(cmd: UnifiedCommand): string {
+  if (cmd.kind === 'agent-skill') return builtInSkillDisplayName(cmd);
   return cmd.kind === 'desktop' && cmd.label ? cmd.label : cmd.name;
 }
 

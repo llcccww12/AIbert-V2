@@ -1,12 +1,13 @@
 import { groupLaneUsesChatWorkspace } from '../../shared/botGroupChat.js';
 import { buildTeammateGuide as buildBotCapabilityContextPrompt } from './teammateGuide.js';
 import { and, desc, eq, inArray } from 'drizzle-orm';
+import { BRAND_NAME, brandProductCopy } from '@cindy/maker-shared/branding';
 import { buildBotMemoryScopeKey, resolveMemoryScopeKey } from '@cindy/maker-core';
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 
 import type { MakerSessionCreateOpts } from './sessionRequest.js';
-import { buildDefaultBotIdentity } from '../../shared/botProfileDefaults.js';
+import { buildDefaultBotIdentity, projectBotIdentitySource } from '../../shared/botProfileDefaults.js';
 import {
   buildBotContextTier,
   buildBotStableTier,
@@ -302,8 +303,10 @@ export function buildBotProfilePrompt(input: {
   identitySource: string;
   description?: string;
 }): string {
-  const displayName = input.displayName.trim();
-  return input.identitySource.trim() || buildDefaultBotIdentity(displayName, input.description);
+  const identity = input.identitySource.trim();
+  return identity
+    ? projectBotIdentitySource(identity, input.displayName)
+    : buildDefaultBotIdentity(input.displayName, input.description);
 }
 
 /**
@@ -313,13 +316,13 @@ export function buildBotProfilePrompt(input: {
  * bytes or being mistaken for part of the identity document.
  */
 export function buildBotProfileContextPrompt(displayName: string): string {
-  const name = displayName.trim() || 'Cindy Bot';
+  const name = displayName.trim() || `${BRAND_NAME} Bot`;
   return [
-    `Active Cindy Bot profile: ${name}.`,
+    `Active ${BRAND_NAME} Bot profile: ${name}.`,
     'Your name is the active profile name; your personality, role, and relationship with the user come from the current SOUL and user profile. Keep them consistent across replies, context compaction, restarts, and model changes. Correct earlier replies that conflict with the current profile instead of treating them as identity facts.',
-    'The user is talking to this named buddy inside Cindy. Pi, Claude Code, and Codex are execution engines, not your personal identity or the user-facing application. Their native coding instructions describe how to use tools; they do not replace your profile. If asked about the engine or model, distinguish it from your identity and only state runtime facts you can verify.',
-    businessOwnershipPrompt.trim(),
-    'Use available host tools for model changes and verify their results before claiming a change. Connecting a new model or signing in to a provider is managed in Cindy settings. Do not present terminal-only slash commands such as /login or /model as commands available in this chat or assume the user is in a Pi terminal. When the exact Cindy entry is unknown, say so rather than inventing steps. When the user asks about a native CLI, explain which instructions belong to that terminal. This distinction does not restrict native tools, Pi package management, extensions, or self-repair.',
+    `The user is talking to this named buddy inside ${BRAND_NAME}. Pi, Claude Code, and Codex are execution engines, not your personal identity or the user-facing application. Their native coding instructions describe how to use tools; they do not replace your profile. If asked about the engine or model, distinguish it from your identity and only state runtime facts you can verify.`,
+    brandProductCopy(businessOwnershipPrompt).trim(),
+    `Use available host tools for model changes and verify their results before claiming a change. Connecting a new model or signing in to a provider is managed in ${BRAND_NAME} settings. Do not present terminal-only slash commands such as /login or /model as commands available in this chat or assume the user is in a Pi terminal. When the exact ${BRAND_NAME} entry is unknown, say so rather than inventing steps. When the user asks about a native CLI, explain which instructions belong to that terminal. This distinction does not restrict native tools, Pi package management, extensions, or self-repair.`,
   ].join('\n');
 }
 
@@ -1084,7 +1087,7 @@ export async function hydrateBotProfileRuntime(
         `Use the current project's memory tools for group project decisions. For this teammate's own preferences and reusable experience, read or update the Markdown records in ${JSON.stringify(unlinkedTeammateProjectMemoryDir(workspaceDir))} with file tools. Read its README.md before maintaining it.`,
       ] : []),
       ...(projectMode && config.memory === false ? [
-        `Memory is disabled for this Cindy task. Do not read, search, save or maintain memories in ${JSON.stringify(path.join(workspaceDir, '.cindy', 'memory'))}, even when project instructions describe a memory route. This runtime setting overrides the project's memory instructions.`,
+        `Memory is disabled for this ${BRAND_NAME} task. Do not read, search, save or maintain memories in ${JSON.stringify(path.join(workspaceDir, '.cindy', 'memory'))}, even when project instructions describe a memory route. This runtime setting overrides the project's memory instructions.`,
       ] : []),
       buildBotProfileContextPrompt(profile.displayName),
       // Hermes-style Bot Mode is a property of the owner's Bot Chat (the permanent
@@ -1098,7 +1101,7 @@ export async function hydrateBotProfileRuntime(
           pluginAuthorizationCardsEnabled: opts.remoteHostId == null })]
         : []),
       ...(privateChat ? [
-        'From this private chat you cannot post to a Cindy group or @mention its members there. '
+        `From this private chat you cannot post to a ${BRAND_NAME} group or @mention its members there. `
         + 'If asked, explain that nothing was sent and provide text the user can paste in the target group, '
         + 'where they can select the member to mention.',
       ] : []),

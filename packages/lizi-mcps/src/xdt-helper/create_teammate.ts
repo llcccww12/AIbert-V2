@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 import { z } from 'zod';
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
 
@@ -41,7 +42,7 @@ export function registerCreateTeammateTool(
     }) => {
       const callerSessionId = deps.getSessionContext().sessionId;
       if (!callerSessionId) {
-        return errorPayload('NOT_A_BOT_SESSION', '当前调用未绑定 Cindy 伙伴任务。');
+        return errorPayload('NOT_A_BOT_SESSION', `当前调用未绑定 ${BRAND_NAME} 伙伴任务。`);
       }
       const callerSessionInstanceId = deps.getSessionContext().sessionInstanceId;
       const result = await deps.callbacks.create({

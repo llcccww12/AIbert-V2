@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@cindy/maker-shared/branding';
 /**
  * What a plugin engine is told about Cindy before the first message of a new conversation.
  *
@@ -29,9 +30,9 @@ const SKILL_DESCRIPTION_MAX_CHARS = 600;
 const SKILL_LIST_CHAR_BUDGET = 24_000;
 
 const SKILL_LIST_INTRO = [
-  'Cindy Skills available in this task. A Skill is a packaged set of instructions the user or Cindy set up for a kind of task.',
+  `${BRAND_NAME} Skills available in this task. A Skill is a packaged set of instructions the user or ${BRAND_NAME} set up for a kind of task.`,
   'When a request matches a Skill, read its SKILL.md with your file tools before you start, and follow it.',
-  'Read only the Skills that apply. Names prefixed `cindy-plugin-` come from installed Cindy plugins; their tools are reached through the plugin gateway.',
+  `Read only the Skills that apply. Names prefixed \`cindy-plugin-\` come from installed ${BRAND_NAME} plugins; their tools are reached through the plugin gateway.`,
 ].join(' ');
 
 function oneLine(value: string): string {
@@ -385,7 +386,7 @@ export function formatPluginEngineDirectoryGrantsUpdate(
 }
 
 const COMPACTION_BRIEFING_HEADER =
-  '[Context restored after compaction: durable Cindy memory index, installed plugin roster, and Skills still apply to this session.]';
+  `[Context restored after compaction: durable ${BRAND_NAME} memory index, installed plugin roster, and Skills still apply to this session.]`;
 
 /**
  * Wraps the durable capability/memory briefing re-injected after context compaction so the model

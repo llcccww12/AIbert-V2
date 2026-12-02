@@ -2104,14 +2104,14 @@ function restartDeviceLinkForAuthRealmChange(): void {
  */
 export function restartDeviceLinkForRelayChange(): void {
   if (!client || !arbiter) return;
-  if (!authManager.getAuthState().isAuthenticated) return;
+  if (!getSharingAuthState().isAuthenticated) return;
   const generation = ++authRealmReconnectGeneration;
   void stopArbitrationAndTeardown()
     .catch((error) => {
       log.warn('device-link ownership release during relay switch failed', error);
     })
     .then(() => {
-      if (generation !== authRealmReconnectGeneration || !authManager.getAuthState().isAuthenticated) return;
+      if (generation !== authRealmReconnectGeneration || !getSharingAuthState().isAuthenticated) return;
       arbiter?.start();
     });
 }

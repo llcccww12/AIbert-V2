@@ -6688,6 +6688,22 @@
           "forgetTitle": "Remove from this computer only?",
           "forgetDescription": "The relay keeps running on the server, but this computer stops managing it and can’t share it anymore. Do this only if you no longer use that server."
         },
+        "account": {
+          "server": "AIbert account relay",
+          "hostHint": "Other devices must reach this computer and sign in to the same AIbert account. The relay disconnects when this computer sleeps or the app closes.",
+          "copy": "Copy relay address",
+          "active": "In use",
+          "working": "Working…",
+          "error": "Check the relay address and server, then try again.",
+          "deployHint": "Choose a Linux SSH host. Use reachable HTTPS URLs for AIbert and the relay. Forward HTTPS and WebSocket requests from the relay domain to 127.0.0.1:47821 on that server.",
+          "joinHint": "Enter the relay address. AIbert verifies your account and device before connecting. Select the same relay on both devices.",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "The relay does not accept devices from this account.",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "The relay could not verify membership. Confirm the AIbert server is upgraded and reachable from the relay.",
+            "RELAY_UNAVAILABLE": "The relay address is unreachable.",
+            "INVALID_LINK": "Enter a valid relay address. Deployments require HTTPS for both AIbert and the relay."
+          }
+        },
         "route": {
           "title": "Connection Route",
           "hint": "Remote control between your devices goes through this route",

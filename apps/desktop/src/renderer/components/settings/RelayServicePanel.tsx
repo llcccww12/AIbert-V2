@@ -165,7 +165,7 @@ function ErrorText({ children }: { children: React.ReactNode }) {
  * 加入别的中转、这台电脑当中转的设置:用与部署窗口同一套外框的小窗口,不在线路列表下面展开。
  * 点窗口外面不关闭,免得填到一半丢失;Esc 和「取消」照常关闭。
  */
-function FormDialog({
+export function FormDialog({
   open,
   onClose,
   title,

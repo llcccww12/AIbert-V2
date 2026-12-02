@@ -10,3 +10,4 @@ export { DatagramSendQueue, MAX_DATAGRAM_QUEUE_DELAY_MS, type DatagramQueueRepor
 export * from './udpRelay.js';
 export type { AgentNetSharingOptions, SharingActor } from './sharing.js';
 export * from '@cindy/agent-net-protocol';
+export { startAccountRelay, accountRelayOrigin, ACCOUNT_MEMBER_PATH, ACCOUNT_RELAY_RENEW_MS } from './accountRelay.js';

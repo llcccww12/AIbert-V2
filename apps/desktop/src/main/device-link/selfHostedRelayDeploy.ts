@@ -928,3 +928,77 @@ export async function uninstallRelayFromServer(
   if (parseLines(result.stdout).has('RELAY_MISMATCH')) throw new RelayDeployError('RELAY_MISMATCH');
   expectOk(result, 'DEPLOY_FAILED');
 }
+
+const ACCOUNT_RELAY_INSTALL = '/opt/aibert-account-relay';
+const ACCOUNT_RELAY_INSTALL_SCRIPT = `
+set -eu
+dir=${ACCOUNT_RELAY_INSTALL}
+install -d -m 755 "$dir"
+exec 9>"$dir/install.lock"
+flock -n 9
+if [ -f "$dir/account-id" ] && [ "$(cat "$dir/account-id")" != "$1" ]; then
+  echo "RELAY_MISMATCH"
+  exit 25
+fi
+temp=$(mktemp -d "$dir/install.XXXXXXXX")
+trap 'rm -rf "$temp"' EXIT
+cat > "$temp/relay.mjs"
+test "$(sha256sum "$temp/relay.mjs" | cut -d' ' -f1)" = "$3"
+printf '%s' "$2" | base64 -d > "$temp/account.json"
+chmod 644 "$temp/"*
+"$dir/node/bin/node" --check "$temp/relay.mjs"
+printf '%s\n' "$1" > "$temp/account-id"
+mv "$temp/"* "$dir/"
+cat > /etc/systemd/system/aibert-account-relay.service <<'UNIT'
+[Unit]
+Description=AIbert account relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=aibert-account-relay
+ExecStart=/opt/aibert-account-relay/node/bin/node /opt/aibert-account-relay/relay.mjs serve --account-config /opt/aibert-account-relay/account.json --data /var/lib/aibert-account-relay --host 127.0.0.1 --port 47821
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now aibert-account-relay
+systemctl restart aibert-account-relay
+for attempt in $(seq 1 20); do
+  if "$dir/node/bin/node" -e 'fetch("http://127.0.0.1:47821/api/agent-net/info", {signal: AbortSignal.timeout(750)}).then(r => r.json()).then(x => { if (!x.accountRelay) process.exit(1) }).catch(() => process.exit(1))'; then exit 0; fi
+  sleep 1
+done
+exit 24
+`;
+
+/** Installs a loopback listener for an operator-managed HTTPS/WebSocket ingress. Only public account metadata is uploaded. */
+export async function deployAccountRelayToServer(
+  sshHostId: string,
+  config: { authority: string; accountId: string; rootPublicKey: string; name: string },
+  assertCurrent: () => void,
+): Promise<void> {
+  const bundlePath = agentNetBundlePath();
+  if (!bundlePath) throw new RelayDeployError('BUNDLE_MISSING');
+  const bundle = fs.readFileSync(bundlePath);
+  const { remote, arch } = await prepare(sshHostId, assertCurrent);
+  const [urlA, urlB] = nodeUrls(arch, false);
+  expectOk(await remote.root(RUNTIME_SCRIPT.replaceAll(INSTALL_DIR, ACCOUNT_RELAY_INSTALL),
+    [NODE_VERSION, NODE_SHA256[arch], urlA, urlB], {
+      timeoutMs: 20 * 60 * 1000, label: 'account-relay-runtime',
+    }), 'DOWNLOAD_FAILED');
+  const pinnedAccount = createHash('sha256').update(JSON.stringify([config.authority, config.accountId, config.rootPublicKey])).digest('hex');
+  const result = await remote.root(ACCOUNT_RELAY_INSTALL_SCRIPT, [
+    pinnedAccount, Buffer.from(JSON.stringify(config)).toString('base64'), createHash('sha256').update(bundle).digest('hex'),
+  ], { input: bundle, timeoutMs: 120_000, label: 'account-relay-install' });
+  assertCurrent();
+  if (result.exitCode === 25) throw new RelayDeployError('RELAY_MISMATCH');
+  expectOk(result, 'DEPLOY_FAILED');
+}

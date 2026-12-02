@@ -57,6 +57,7 @@ import { createRemoteReadBridge } from './remoteReadBridge';
 import { createChatFolderUpload } from './chatFolderUpload';
 import { DESKTOP_LOCAL, type RemoteDesktopApi } from '../shared/remoteDesktop';
 import { LOCAL_NETWORK_LOCAL, type LocalNetworkApi, type LocalNetworkState } from '../shared/localNetwork';
+import { ALBERT_ACCOUNT_RELAY_CHANNEL, type AlbertRelayCommand, type AlbertRelayState } from '../shared/albertAccountRelay';
 import { SELF_HOSTED_RELAY_IPC, type SelfHostedRelayApi } from '../shared/selfHostedRelay';
 import { DEVICE_LINK_INVOKE, DEVICE_LINK_PUSH, type DeviceLinkPeerLinksSnapshot } from '../shared/deviceLinkIpc';
 import { PROVIDER_SHARE_IPC, type ProviderShareCommand } from '../shared/providerShare';
@@ -5471,6 +5472,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onChanged: (callback) => fanOutLocalNetworkChanged((data) => callback(data as LocalNetworkState)),
   } satisfies LocalNetworkApi,
   // 自建中转服务:本机中转与加入别的中转(只接受本机应用窗口)。
+  albertAccountRelay: (command: AlbertRelayCommand): Promise<AlbertRelayState> =>
+    ipcRenderer.invoke(ALBERT_ACCOUNT_RELAY_CHANNEL, command),
   selfHostedRelay: {
     command: (command) => ipcRenderer.invoke(SELF_HOSTED_RELAY_IPC.COMMAND, command),
     onChanged: fanOutSelfHostedRelayChanged as SelfHostedRelayApi['onChanged'],

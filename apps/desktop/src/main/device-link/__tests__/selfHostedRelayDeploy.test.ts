@@ -62,7 +62,7 @@ vi.mock('../../remote-ssh/index.js', () => ({
   }),
 }));
 
-import { checkRelayServer, deployRelayToServer, uninstallRelayFromServer, RelayDeployError } from '../selfHostedRelayDeploy';
+import { checkRelayServer, deployAccountRelayToServer, deployRelayToServer, uninstallRelayFromServer, RelayDeployError } from '../selfHostedRelayDeploy';
 
 const ok = (stdout: string): Exec => ({ stdout, stderr: '', exitCode: 0 });
 const PROBE_SUDO = 'OS Linux\nARCH x86_64\nROOT sudo\nSYSTEMD yes\nIPV6 no\nFETCH yes\n';
@@ -150,6 +150,25 @@ describe('deployRelayToServer', () => {
     expect(privileged.length).toBeGreaterThan(0);
     expect(privileged.every((c) => c.command.startsWith('sudo -n bash -c '))).toBe(true);
     expect(fetch).toHaveBeenCalledWith('https://203.0.113.10/api/device-link/relay/info', expect.anything());
+  });
+  it('installs the account relay with public configuration and reports an existing different account', async () => {
+    const config = {
+      authority: 'https://account.example.test', accountId: init.relayId,
+      rootPublicKey: init.ownerPublicKey, name: 'Account relay',
+    };
+    mocks.responses['account-relay-install'] = (command, input) => {
+      expect(command).toContain('aibert-account-relay.service');
+      expect(command).toContain('--host 127.0.0.1 --port 47821');
+      expect(command).toContain(Buffer.from(JSON.stringify(config)).toString('base64'));
+      expect(input?.toString()).toEqual('export {};\n');
+      return ok('');
+    };
+    await deployAccountRelayToServer('my-vps', config, vi.fn());
+    expect(mocks.commands.filter(({ label }) => label.startsWith('account-relay')).map(({ label }) => label))
+      .toEqual(['account-relay-runtime', 'account-relay-install']);
+
+    mocks.responses['account-relay-install'] = () => ({ ...ok('RELAY_MISMATCH'), exitCode: 25 });
+    await expect(deployAccountRelayToServer('my-vps', config, vi.fn())).rejects.toMatchObject({ code: 'RELAY_MISMATCH' });
   });
   // The V2 process must receive only public bootstrap material, and authenticated reachability must precede a successful receipt.
   it('deploys an independent V2 process using the existing owner vault and verifies its pinned directory', async () => {

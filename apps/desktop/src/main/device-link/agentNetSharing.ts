@@ -1,3 +1,4 @@
+import { selectedAlbertAccountRelay } from './albertAccountRelayRouting.js';
 import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { getAlbertApiSession } from '../albertApiClient.js';
 import fs from 'node:fs';
@@ -772,11 +773,11 @@ function installRoute(state: Session, route: AgentNetSharingRoute): void {
     target.via.set(keyOf(route.kind, route.resourceId), 'blocked');
     return; // Pending/unavailable credentials cannot fall through to V1.
   }
-  const primary = !!member && active?.rootPublicKey === member.rootPublicKey
+  const primary = !(ALBERT_DESKTOP_BRAND && selectedAlbertAccountRelay()) && !!member && active?.rootPublicKey === member.rootPublicKey
     && active.certificate.networkId === member.certificate.networkId;
   // An own route on another network is gated by this device's Agent-Net switch (the guard below). While the switch is
   // off its connection could never connect and would only retry; it stays blocked until the switch rebinds the routes.
-  if (!primary && !route.memberId && !readDeviceLinkSettings().agentNetEnabled) {
+  if (!primary && !route.memberId && !ALBERT_DESKTOP_BRAND && !readDeviceLinkSettings().agentNetEnabled) {
     target.pins.set(keyOf(route.kind, route.resourceId), target.client.registerScopedConnection(route, 'blocked'));
     target.via.set(keyOf(route.kind, route.resourceId), 'blocked');
     return;
@@ -790,7 +791,7 @@ function installRoute(state: Session, route: AgentNetSharingRoute): void {
         const pin = state.vault.routes.find(r => r.kind === route.kind && r.resourceId === route.resourceId);
         // A guest admission was joined explicitly over V2 and has no V1 path to fall back to, so
         // the 「新版连接」toggle (this device's own network) does not gate it; own routes still do.
-        if (binding !== target || !route.memberId && !readDeviceLinkSettings().agentNetEnabled
+        if (binding !== target || !route.memberId && !ALBERT_DESKTOP_BRAND && !readDeviceLinkSettings().agentNetEnabled
           || route.memberId && (!pin || pin.retired || pin.seed !== route.seed || pin.memberId !== route.memberId))
           throw new Error('AGENT_NET_OWNER_CHANGED'); };
       let lease: AgentNetSharingTransport | null = null;

@@ -4492,6 +4492,8 @@ interface ElectronAPI {
   remoteDesktopViewer: import('../shared/remoteDesktopViewer').RemoteDesktopViewerApi;
   remoteDesktop: import('../shared/remoteDesktop').RemoteDesktopApi;
   localNetwork: import('../shared/localNetwork').LocalNetworkApi;
+  albertAccountRelay: (command: import('../shared/albertAccountRelay').AlbertRelayCommand) =>
+    Promise<import('../shared/albertAccountRelay').AlbertRelayState>;
   selfHostedRelay: import('../shared/selfHostedRelay').SelfHostedRelayApi;
   sharedTask: {
     host(command: import('@cindy/device-link').SharedTaskHostCommand): Promise<unknown>;

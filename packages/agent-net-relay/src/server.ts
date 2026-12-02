@@ -64,6 +64,13 @@ export interface RelayOptions {
   bootstrap?: Bootstrap;
   /** Official enrollment is a separate endpoint and verifier; member routes never accept account tokens. */
   enroll?: (req: IncomingMessage, body: Record<string, unknown>) => Promise<Enrollment>;
+  /** An independently hosted relay accepts the account authority's certificates under a renewable lease. */
+  accountRelay?: {
+    authority: string;
+    name: string;
+    active(certificate: DeviceCertificate): boolean;
+    admit(certificate: DeviceCertificate): void;
+  };
   /** Host-supplied push delivery; embedded/self-hosted hosts can supply their own provider. */
   notify?: (input: { networkId: string; from: string; to: string; registration: PushRegistration; ciphertext: string }) => Promise<void | { invalidToken?: boolean; apnsEnv?: 'prod' | 'sandbox' }>;
   logger?: RelayLogger; now?: () => number;
@@ -456,6 +463,7 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
     try {
       const n = peekNetwork(principal.networkId);
       if (principal.delegation) {
+        if (options.accountRelay) return false;
         const d = principal.delegation;
         const host = memberRecord(n, d.hostDeviceId);
         const saved = own(n.grants, d.id);
@@ -465,7 +473,7 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
       }
       const c = principal.certificate!;
       const current = memberRecord(n, principal.deviceId);
-      return c.expiresAt > now() && c.issuedAt >= (current.notBefore ?? 0) && current.revokedAt === null && current.certificate.signingKey === c.signingKey && current.certificate.transportKey === c.transportKey && sameMembership(current, c);
+      return (options.accountRelay?.active(c) ?? true) && c.expiresAt > now() && c.issuedAt >= (current.notBefore ?? 0) && current.revokedAt === null && current.certificate.signingKey === c.signingKey && current.certificate.transportKey === c.transportKey && sameMembership(current, c);
     } catch { return false; }
   }
   const requireOwner = (p: Principal) => p.certificate?.role === 'owner' ? undefined : fail(403, 'OWNER_REQUIRED');
@@ -738,7 +746,9 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
     }
     if (url.pathname === API + '/info' && method === 'GET') return writeJson(res, 200, {
       protocolVersion: AGENT_NET_VERSION, mode, udpPort: advertisedUdpPort,
+      ...(options.accountRelay ? { accountRelay: { authority: options.accountRelay.authority, name: options.accountRelay.name } } : {}),
       ...(options.stunHost !== undefined && advertisedUdpPort !== null ? { stunHost: options.stunHost } : {}), features: ['encrypted-datagrams-v2', 'owner-pairing-v2', 'directory-v2', 'delegation-v2', 'scoped-device-link-v2', 'media-v2', ...(storage.direct ? ['media-direct-v1'] : []), 'notification-keys-v2', ...(privateSharing ? ['private-sharing-v1'] : []), ...(options.sharing ? ['sharing-authority-v2', 'linked-provider-shares-v1'] : []), ...(options.notify ? ['notify-v2'] : []),
+        ...(mode === 'official' && !options.accountRelay ? ['account-member-v1'] : []),
         ...(mode === 'self-hosted' && store.primaryNetworkId() !== undefined ? ['tenants-v1'] : []),
         ...(advertisedUdpPort !== null ? [UDP_RELAY_FEATURE, UDP_RELAY_PROBE_FEATURE] : [])],
     });
@@ -752,6 +762,7 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
     }
     if (url.pathname === API + '/enroll' && method === 'POST') {
       if (!options.enroll || mode !== 'official') return fail(404, 'NOT_FOUND');
+      if (options.accountRelay) limitSource('account-relay-enroll', req, 256);
       const bytes = await readBody(req, 16_384);
       const body = jsonBody(bytes);
       const enrollment = await options.enroll(req, body);
@@ -762,6 +773,16 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
         const n = own(state.networks, c.networkId) ?? blankNetwork(c.networkId, enrollment.name, enrollment.rootPublicKey, c.subject);
         if (n.rootPublicKey !== enrollment.rootPublicKey || n.subject !== c.subject) return fail(403, 'NETWORK_MISMATCH');
         const existing = own(n.devices, c.deviceId);
+        if (options.accountRelay) {
+          if (existing && (c.issuedAt < existing.certificate.issuedAt
+            || (existing.revokedAt !== null && sameMembership(existing, c)))) return fail(403, 'DEVICE_REVOKED');
+          if (!existing && Object.keys(n.devices).length >= 256) return fail(409, 'DEVICE_LIMIT');
+          n.devices[c.deviceId] = { ...existing, certificate: c, name: existing?.name ?? name(enrollment.deviceName),
+            reportedName: name(enrollment.deviceName), revokedAt: null,
+            membershipGeneration: certificateGeneration(c), notBefore: existing?.notBefore ?? c.issuedAt };
+          state.networks[n.id] = n;
+          return;
+        }
         const rejoining = body.rejoin === true && !!existing && existing.revokedAt !== null;
         if (!rejoining && existing && existing.revokedAt !== null && body.reportRevocation === true) return fail(403, 'DEVICE_REVOKED');
         if (existing && !rejoining && (existing.revokedAt !== null || existing.certificate.signingKey !== c.signingKey || existing.certificate.transportKey !== c.transportKey)) return fail(403, 'DEVICE_REENROLLMENT_REQUIRES_APPROVAL');
@@ -785,6 +806,7 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
         if (rejoining && n.sharingOrigins) delete n.sharingOrigins[c.deviceId];
         state.networks[n.id] = n;
       });
+      options.accountRelay?.admit(c);
       announce(c.networkId);
       return writeJson(res, 200, { rootPublicKey: enrollment.rootPublicKey, certificate: c });
     }
@@ -867,6 +889,11 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
     }
     const body: Record<string, unknown> = binaryUpload ? { offset: /^\d+$/.test(url.searchParams.get('offset') ?? '') ? Number(url.searchParams.get('offset')) : NaN } : bytes.length ? jsonBody(bytes) : {};
     const n = network(principal.networkId);
+    if (url.pathname === API + '/account-member' && method === 'GET') {
+      const c = principal.certificate;
+      if (mode !== 'official' || options.accountRelay || !c || c.networkId !== 'account:' + c.subject) return fail(404, 'NOT_FOUND');
+      return writeJson(res, 200, { certificate: c });
+    }
     if (url.pathname === API + '/sharing-origins') {
       if (principal.delegation || principal.certificate?.subject !== n.subject) return fail(403, 'FORBIDDEN');
       if (method === 'GET') return writeJson(res, 200, { origins: Object.values(n.sharingOrigins ?? {}).filter(doc => {

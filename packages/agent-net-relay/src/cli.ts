@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { startAgentNetRelay, type Bootstrap, type RelayLogger } from './server.js';
+import { startAccountRelay } from './accountRelay.js';
 import { startRelayGateway } from './gateway.js';
 import { createAgentNetSharingAuth } from './sharingAuth.js';
 import { createNotificationBridge, readNotificationBridgeConfig } from './notificationBridge.js';
@@ -23,7 +24,7 @@ const safeCodes = new Set(['ENOENT', 'EACCES', 'EPERM', 'EADDRINUSE', 'EADDRNOTA
 const safeReasons = new Set(['DATA_DIRECTORY_REQUIRED', 'TLS_CERT_AND_KEY_REQUIRED_TOGETHER',
   'GATEWAY_TLS_MATERIAL_REQUIRED', 'INVALID_TLS_MATERIAL', 'INVALID_PORT',
   'INVALID_SHARING_AUTH_REGION', 'SHARING_AUTH_ISSUER_REQUIRED', 'INVALID_BOOTSTRAP',
-  'BOOTSTRAP_IDENTITY_MISMATCH', 'SELF_HOSTED_BOOTSTRAP_REQUIRED', 'INVALID_STUN_HOST']);
+  'BOOTSTRAP_IDENTITY_MISMATCH', 'INVALID_ACCOUNT_RELAY_CONFIG', 'SELF_HOSTED_BOOTSTRAP_REQUIRED', 'INVALID_STUN_HOST']);
 let stage = 'arguments';
 try {
   const data = value('--data'); if (!data) throw new Error('DATA_DIRECTORY_REQUIRED');
@@ -49,11 +50,17 @@ try {
   if (!authIssuer && ['--auth-jwks-url', '--auth-region', '--auth-peer-issuer', '--auth-peer-region', '--auth-peer-jwks-url'].some(flag => value(flag)))
     throw new Error('SHARING_AUTH_ISSUER_REQUIRED');
   stage = 'relay';
-  const relay = await startAgentNetRelay({
+  const accountConfig = value('--account-config');
+  const listen = {
+    dataDir: path.resolve(data), host: value('--host') ?? '127.0.0.1', port: port('--port') ?? 0, logger,
+    ...(cert && key ? { tls: { cert: await readFile(cert), key: await readFile(key) } } : {}),
+  };
+  if (accountConfig && (legacyUpstream || bootstrap || authIssuer)) throw new Error('INVALID_ACCOUNT_RELAY_CONFIG');
+  const relay = accountConfig
+    ? await startAccountRelay({ ...JSON.parse(await readFile(accountConfig, 'utf8')), ...listen })
+    : await startAgentNetRelay({
     notify: await createNotificationBridge(readNotificationBridgeConfig()),
-    dataDir: path.resolve(data), bootstrap, mode: 'self-hosted', host: value('--host') ?? '127.0.0.1',
-    port: port('--port') ?? 0, udpHost: value('--udp-host'), udpPort: port('--udp-port'), stunHost: value('--stun-host'), publicUrl: value('--public-url'),
-    ...(cert && key ? { tls: { cert: await readFile(cert), key: await readFile(key) } } : {}), logger,
+    ...listen, bootstrap, mode: 'self-hosted', udpHost: value('--udp-host'), udpPort: port('--udp-port'), stunHost: value('--stun-host'), publicUrl: value('--public-url'),
     ...(authIssuer ? { sharing: createAgentNetSharingAuth({ issuer: authIssuer,
       jwksUrl: value('--auth-jwks-url'), region: authRegion as 'cn' | 'global',
       ...(value('--auth-peer-issuer') ? { peers: [{ issuer: value('--auth-peer-issuer')!, region: peerRegion as 'cn' | 'global', jwksUrl: value('--auth-peer-jwks-url') }] } : {}) }) } : {}),

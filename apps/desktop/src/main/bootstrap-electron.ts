@@ -796,6 +796,7 @@ import { closeSharedTasksBeforeLogout } from './device-link/sharedTaskRuntime.js
 import { closeSharedTasksBeforeAccountHandover } from './device-link/sharedTaskAccountBoundary.js';
 import { registerSharedTaskIpc } from './device-link/sharedTaskIpc.js';
 import { registerProviderShareIpc } from './device-link/providerShareRuntime.js';
+import { registerAlbertAccountRelayIpc } from './device-link/albertAccountRelay.js';
 import { agentNetSwitchRemoteHandler, registerSelfHostedRelayIpc, setLocalPeerAppUpdateHandler } from './device-link/selfHostedRelayRuntime.js';
 import { getDesktopPeerAppUpdateHandler } from './device-link/peerAppUpdate.desktop.js';
 import { registerProviderGroupIpc } from './provider-group/ipc.js';
@@ -11652,6 +11653,7 @@ app.on('ready', async () => {
     try { return getMakerCore(); } catch { return null; }
   });
   registerRemoteResourcesIpc();
+  if (ALBERT_DESKTOP_BRAND) registerAlbertAccountRelayIpc();
   initDeviceLinkService({
     taskActivity: getAgentIslandService() ?? undefined,
     onControlledStateChanged: refreshQuotaPanelsControlState,

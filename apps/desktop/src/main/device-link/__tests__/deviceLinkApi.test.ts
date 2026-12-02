@@ -55,7 +55,7 @@ vi.mock('../agentNetRuntime.js', () => ({ agentNetClientForRelay: () => ({
   },
   directory: mocks.v2Directory, request: mocks.v2Request,
 } : null,
-agentNetRequiresEncryption: () => mocks.onlyEncrypted, agentNetSelectionKey: () => mocks.selection,
+currentAlbertDeviceTransport: () => null, agentNetRequiresEncryption: () => mocks.onlyEncrypted, agentNetSelectionKey: () => mocks.selection,
 useDeviceLinkDeviceList: () => {}, agentNetStartDeviceLinkRead: () => Date.now(), agentNetNoteDeviceLinkDevices: () => {}, agentNetDeviceAccepted: () => true,
 agentNetNoteDeviceRemoved: mocks.noteRemoved }));
 vi.mock('../../appSessionState.js', () => ({ activeOwnerScopeKey: () => mocks.scope, isAppSessionBoundaryPending: () => false }));

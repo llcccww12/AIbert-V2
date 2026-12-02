@@ -104,11 +104,13 @@ export function RemoteConnectionV2Section({
   relay,
   deepLink,
   privateAccount = false,
+  relayNameOverride,
 }: {
   s: DeviceLinkSettings;
   relay: SelfHostedRelayController;
   deepLink: RemoteDevicesDeepLink;
   privateAccount?: boolean;
+  relayNameOverride?: string | null;
 }) {
   const { t } = useTranslation();
   const { requestDelete, dialog } = useDeleteDeviceDialog(s.remove);
@@ -123,10 +125,10 @@ export function RemoteConnectionV2Section({
   const providerTabEnabled = !privateAccount && peerLinks.relayProtocol !== 'device-link';
   const effectiveTab = providerTabEnabled ? activeTab : 'devices';
 
-  const relayName =
+  const relayName = relayNameOverride ?? (
     relay.state?.mode === 'self-hosted' && relay.state.relay?.name
       ? relay.state.relay.name
-      : t('settings.remoteControl.v2.relay.official');
+      : t('settings.remoteControl.v2.relay.official'));
 
   const model = useMemo(
     () =>
@@ -138,12 +140,12 @@ export function RemoteConnectionV2Section({
         relayProtocol: peerLinks.relayProtocol,
         relayTransport: peerLinks.relayTransport,
         relayName,
-        selfHosted: relay.state?.mode === 'self-hosted',
+        selfHosted: Boolean(relayNameOverride) || relay.state?.mode === 'self-hosted',
         controlledBy: s.controlledBy.map((c) => c.deviceId),
         unresponsive: Array.from(unresponsive),
         showOffline,
       }),
-    [s.devices, s.controlledBy, peerLinks, relayName, relay.state?.mode, unresponsive, showOffline],
+    [s.devices, s.controlledBy, peerLinks, relayName, relayNameOverride, relay.state?.mode, unresponsive, showOffline],
   );
 
   const self = (s.devices ?? []).find((d) => d.isSelf) ?? null;

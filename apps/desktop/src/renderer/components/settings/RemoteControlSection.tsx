@@ -1,3 +1,4 @@
+import { AlbertAccountRelayPanel } from './AlbertAccountRelayPanel';
 import { remoteControlSettings } from './RemoteControlSection.settings-search';
 /**
  * RemoteControlSection —— 统一的「远程控制」设置页。
@@ -113,6 +114,7 @@ export function RemoteControlSection({ children }: { children?: ReactNode }) {
   const { mode, albertProfile } = useAuth();
   const cloudDeviceLink = mode === 'cloud';
   const privateAccount = Boolean(albertProfile);
+  const [accountRelayName, setAccountRelayName] = useState<string | null>(null);
   const deviceLinkAvailable = cloudDeviceLink || privateAccount;
   const s = useDeviceLinkSettings(deviceLinkAvailable);
   const v2 = useRemoteConnectionV2();
@@ -284,7 +286,10 @@ export function RemoteControlSection({ children }: { children?: ReactNode }) {
                 </p>
               </div>
               {privateAccount ? (
-                <RemoteConnectionV2Section s={s} relay={relay} deepLink={topologyDeepLink} privateAccount />
+                <>
+                  <AlbertAccountRelayPanel onSelectedName={setAccountRelayName} />
+                  <RemoteConnectionV2Section s={s} relay={relay} deepLink={topologyDeepLink} privateAccount relayNameOverride={accountRelayName} />
+                </>
               ) : (
                 <RelayServicePanel controller={relay} />
               )}

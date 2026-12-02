@@ -30,6 +30,7 @@ import { MEDIA_TRANSFER_DIRECT, MEDIA_TRANSFER_HEADER } from '@cindy/agent-net-p
 import { DIRECT_GRANT_MAX_MS, RelayMediaStorageError, type RelayMediaStorage } from '../mediaStorage.js';
 import WebSocket from 'ws';
 import { API, encodeDatagrams, sharingOriginsPayload, delegationPayload, MAX_CONTROL_BYTES } from '@cindy/agent-net-protocol';
+import { ACCOUNT_MEMBER_PATH, startAccountRelay } from '../accountRelay.js';
 import { startAgentNetRelay, type Bootstrap, type RelayHandle, type RelayOptions } from '../server.js';
 import { generateIdentity, issueCertificate, publicBytes, createJoinRequest, approveJoin, createDelegation, createRequestProof, signature, type Identity,
   createTenantJoinRequest, verifyTenantPairingProof, tenantVerifyCode } from '../identity.js';
@@ -1362,4 +1363,60 @@ describe('independent V2 relay', () => {
     );
     expect(await badClosed).toEqual([1008, expect.any(String), undefined]);
   });
+});
+
+// Integration. A separate listening relay can carry account devices without the
+// authority's signing key. Same-account passes, foreign/revoked proofs fail.
+it('carries independently routed account traffic with only a pinned authority and a device proof', async () => {
+  const root = generateKeyPairSync('ed25519').privateKey;
+  const rootPublicKey = publicBytes(root);
+  const account = randomUUID(), otherAccount = randomUUID();
+  const devices = ['first', 'second', 'outsider'].map((name, index) => {
+    const identity = generateIdentity(name);
+    const subject = index === 2 ? otherAccount : account;
+    return { identity, certificate: issueCertificate(root, {
+      networkId: 'account:' + subject, subject, identity, role: 'owner',
+    }) };
+  });
+  const f = await fixture({ mode: 'official', bootstrap: undefined, async enroll(_req, body) {
+    const device = devices.find(device => device.identity.deviceId === body.device);
+    if (!device) throw new AppError('FORBIDDEN', 403, 'Unknown fixture device');
+    return { networkId: device.certificate.networkId, name: 'Accounts', rootPublicKey,
+      certificate: device.certificate, deviceName: device.identity.deviceId };
+  } });
+  const dataDir = await mkdtemp(path.join(tmpdir(), 'aibert-account-relay-test-'));
+  cleanups.push(() => rm(dataDir, { recursive: true, force: true }));
+  let clock = Date.now();
+  const relay = await startAccountRelay({ dataDir, authority: f.relay.url, rootPublicKey, accountId: account, name: 'Test node', now: () => clock });
+  cleanups.push(() => relay.close());
+  const clients = await Promise.all(devices.map(async device => {
+    await fetch(f.relay.url + API + '/enroll', { method: 'POST', body: JSON.stringify({ device: device.identity.deviceId }) });
+    return {
+      official: new AgentNetClient(f.relay.url, device.identity, device.certificate, rootPublicKey),
+      own: new AgentNetClient(relay.url, device.identity, device.certificate, rootPublicKey),
+    };
+  }));
+  const add = ({ official, own }: typeof clients[number]) => own.request('POST', '/enroll', {
+    accountProof: official.header('GET', ACCOUNT_MEMBER_PATH), deviceName: official.identity.deviceId,
+  });
+  const [first, second, outsider] = clients;
+  await expect(first.own.directory()).rejects.toThrow();
+  await expect(add(outsider)).rejects.toMatchObject({ code: 'ACCOUNT_RELAY_MEMBERSHIP_DENIED' });
+  await add(first);
+  await add(second);
+  const [a, b] = await Promise.all([first.own.connect(), second.own.connect()]);
+  cleanups.push(async () => { a.close(); b.close(); });
+  const packet = randomBytes(96);
+  const received = nextPacket(b);
+  a.send('second', packet);
+  expect(await received).toEqual(['first', packet]);
+  expect((await first.official.directory()).every(row => !row.online)).toBe(true);
+  await first.official.request('DELETE', '/devices/second');
+  await expect(add(second)).rejects.toMatchObject({ code: 'ACCOUNT_RELAY_MEMBERSHIP_DENIED' });
+  clock += 181_000;
+  const proof = createRequestProof(second.own.identity, 'GET', API + '/directory', '', clock);
+  const authorization = 'AgentNet ' + Buffer.from(JSON.stringify({ certificate: second.own.certificate, proof })).toString('base64url');
+  const expired = await fetch(relay.url + API + '/directory', { headers: { authorization } });
+  expect(expired.status).toBe(401);
+  expect(await expired.json()).toMatchObject({ error: { code: 'DEVICE_REVOKED' } });
 });

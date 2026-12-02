@@ -1,3 +1,5 @@
+import { ACCOUNT_RELAY_RENEW_MS } from '@cindy/agent-net-relay';
+import { connectAlbertAccountRelay, selectedAlbertAccountRelay } from './albertAccountRelayRouting.js';
 import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
 import { getCurrentUserId, getDeviceId } from './sharingIdentity.js';
 import fs from 'node:fs';
@@ -163,7 +165,18 @@ export function agentNetNetworkChanged(): void {
 /** 发往这个对端的会话请求超时、它此刻走中转：让承载它的连接判断中转 UDP 是否只通登记（relayUdp.ts noteStall）。 */
 export function agentNetRelayStalled(peer: string): void { sessionSocket(peer)?.relayStalled?.(peer); }
 /** 本机在官方 Device Link 里删掉了这台设备：Agent-Net 上马上不认它。 */
-export function agentNetNoteDeviceRemoved(deviceId: string): void { currentMembership()?.noteRemoved(deviceId); }
+let privateTransport: { api: AgentNetClient; socket: AgentNetAppSocket; allowed: Set<string> } | null = null;
+export function currentAlbertDeviceTransport(): AgentNetClient | null {
+  const route = ALBERT_DESKTOP_BRAND && selectedAlbertAccountRelay();
+  return route && privateTransport?.api.base === route.url && privateTransport.socket === current ? privateTransport.api : null;
+}
+
+export function agentNetNoteDeviceRemoved(deviceId: string): void {
+  currentMembership()?.noteRemoved(deviceId);
+  if (privateTransport?.socket === current && privateTransport.allowed.delete(deviceId)) {
+    privateTransport.socket.restrictPeers?.({ allowed: [...privateTransport.allowed], refused: [] });
+  }
+}
 /** 官方 Agent-Net 上认不认这台设备：Device Link 里删掉了、还没重新登录的不认（packages/agent-net/src/membership.ts）；自建中转上都认。 */
 export function agentNetDeviceAccepted(deviceId: string): boolean {
   const rule = currentMembership()?.rule();
@@ -446,7 +459,8 @@ export function agentNetRequiresEncryption(): boolean {
 }
 export function agentNetSelectionKey(): string {
   const relay = activeSelfHostedRelay(), settings = readDeviceLinkSettings();
-  return JSON.stringify([relay?.relayId ?? null, relay?.baseUrl ?? officialAgentNetBase(), relay?.ownerPublicKey ?? null,
+  const accountRoute = ALBERT_DESKTOP_BRAND ? selectedAlbertAccountRelay()?.url : null;
+  return JSON.stringify([relay?.relayId ?? null, relay?.baseUrl ?? accountRoute ?? officialAgentNetBase(), relay?.ownerPublicKey ?? null,
     settings.agentNetEnabled === true, settings.agentNetOnlyEncrypted === true]);
 }
 export function agentNetAllowsLegacy(): boolean { return !agentNetRequiresEncryption(); }
@@ -657,10 +671,16 @@ export async function createAgentNetAppSocket(identityConflict?: AgentNetIdentit
   const selection = agentNetSelectionKey();
   const assertOwner = () => { if (scope !== activeOwnerScopeKey() || isAppSessionBoundaryPending() || selection !== agentNetSelectionKey()) throw new Error('AGENT_NET_OWNER_CHANGED'); };
   const relay = activeSelfHostedRelay();
-  const api = relay ? currentAgentNetClient() : await ensureOfficialAgentNetClient(deviceName());
-  assertOwner(); if (!api) return null;
-  prepareAgentNetSharingPrimary(api); assertOwner();
-  const directoryFile = relayDataPath('agent-net', relay?.relayId ?? officialAgentNetSlot(), 'directory.json');
+  const official = relay ? currentAgentNetClient() : await ensureOfficialAgentNetClient(deviceName());
+  assertOwner(); if (!official) return null;
+  const accountRelay = ALBERT_DESKTOP_BRAND ? selectedAlbertAccountRelay() : null;
+  const api = accountRelay ? await connectAlbertAccountRelay(official, accountRelay, assertOwner) : official;
+  const readPrivateAllowed = async (api: AgentNetClient) => new Set(
+    (await api.directory(AbortSignal.timeout(5_000))).map(view => view.certificate.deviceId),
+  );
+  const allowed = accountRelay ? await readPrivateAllowed(official) : null;
+  prepareAgentNetSharingPrimary(official); assertOwner();
+  const directoryFile = relayDataPath('agent-net', relay?.relayId ?? officialAgentNetSlot(), accountRelay ? 'account-relay-directory.json' : 'directory.json');
   const cache = await readAgentNetDirectoryCache(directoryFile, assertOwner);
   const cachedDirectory: DeviceView[] = cache.devices;
   const directoryExpiresAt = cache.expiresAt;
@@ -734,7 +754,7 @@ export async function createAgentNetAppSocket(identityConflict?: AgentNetIdentit
   const notifyCovered = new Set<string>();
   // The cached directory can keep the worker alive after a failed relay handshake.
   const checkRemoval = async () => {
-    try { await api.directory(AbortSignal.timeout(3000)); }
+    try { await official.directory(AbortSignal.timeout(3000)); }
     catch (error) {
       assertOwner();
       if ((error as { code?: unknown } | null)?.code === 'DEVICE_REVOKED') throw error;
@@ -747,7 +767,7 @@ export async function createAgentNetAppSocket(identityConflict?: AgentNetIdentit
     ...(bindPort !== undefined ? { bindPort } : {}),
     ...(initialPeerPathPreferences ? { initialPeerPathPreferences } : {}),
     observeUdpTraffic: read => currentLinkTraffic().track('agent-net', read), native: agentNetNative(),
-    ...(members ? { peerRule: members.rule() } : {}),
+    ...(allowed ? { peerRule: { allowed: [...allowed], refused: [] } } : members ? { peerRule: members.rule() } : {}),
     scoped: true, onDelegationRequests: requests => approver.update(requests),
     ...(identityConflict ? { onRelayReplaced() {
       if (attempt !== socketAttempt || scope !== activeOwnerScopeKey()
@@ -787,6 +807,7 @@ export async function createAgentNetAppSocket(identityConflict?: AgentNetIdentit
   peerConnectedAt.set(socket, connectedAt);
   notifyCoverage.set(socket, notifyCovered);
   const previous = current; current = socket; previous?.close();
+  if (allowed) privateTransport = { api, socket, allowed };
   if (allowPeerStun && peerStunLookup?.pending) {
     void peerStunLookup.pending.then((peerStun) => {
       if (current !== socket) return;
@@ -814,8 +835,15 @@ export async function createAgentNetAppSocket(identityConflict?: AgentNetIdentit
       if (current !== socket) return;
       try { assertOwner(); if (activeSelfHostedRelay() || !isAgentNetActive()) return; }
       catch { return; }
-      void ensureOfficialAgentNetClient(deviceName()).then(async (next) => {
+      void ensureOfficialAgentNetClient(deviceName()).then(async (official) => {
         assertOwner(); if (current !== socket) return;
+        const next = accountRelay ? await connectAlbertAccountRelay(official, accountRelay, assertOwner) : official;
+        const allowed = accountRelay ? await readPrivateAllowed(official) : null;
+        assertOwner(); if (current !== socket) return;
+        if (allowed) {
+          privateTransport = { api: next, socket, allowed };
+          socket.restrictPeers?.({ allowed: [...allowed], refused: [] });
+        }
         if (next.certificate.signature !== activeCertificate) {
           await socket.replaceClient(next);
           approver.close(); approver = createDelegationApprover(next, assertOwner, authorizeAgentNetSharingRequest);
@@ -823,10 +851,10 @@ export async function createAgentNetAppSocket(identityConflict?: AgentNetIdentit
         }
         scheduleRenewal(next.certificate.expiresAt);
       }).catch(() => { if (current === socket) scheduleRenewal(expiresAt, true); });
-    }, retry ? 60_000 : Math.max(60_000, expiresAt - Date.now() - 24 * 60 * 60_000));
+    }, accountRelay ? (retry ? 10_000 : ACCOUNT_RELAY_RENEW_MS) : retry ? 60_000 : Math.max(60_000, expiresAt - Date.now() - 24 * 60 * 60_000));
     renewal.unref();
   };
   if (!relay) scheduleRenewal(api.certificate.expiresAt);
-  socket.once('close', () => { if (renewal) clearTimeout(renewal); if (current === socket) { previousSocket = socket; current = null; relayChanged(); } });
+  socket.once('close', () => { if (renewal) clearTimeout(renewal); if (privateTransport?.socket === socket) privateTransport = null; if (current === socket) { previousSocket = socket; current = null; relayChanged(); } });
   return socket;
 }

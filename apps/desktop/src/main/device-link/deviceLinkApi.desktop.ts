@@ -6,6 +6,7 @@ import { createDeviceLinkApi } from './deviceLinkApi.js';
 import * as agentNetRuntime from './agentNetRuntime.js';
 import * as ownerScope from '../appSessionState.js';
 import * as relayConfig from './selfHostedRelayConfig.js';
+import { selectedAlbertAccountRelay } from './albertAccountRelayRouting.js';
 import { privateSharingIdentity } from './sharingIdentity.js';
 
 // The directory already loads these modules statically. Preserve the request's
@@ -21,6 +22,8 @@ export const {
   legacyDeviceView: (...args) => projectAgentNetDevice(...args),
   managementScopeKey: () => JSON.stringify([ownerScope.activeOwnerScopeKey(), agentNetRuntime.agentNetSelectionKey()]),
   privateAccountScope: privateSharingIdentity,
+  privateAccountTransport: () => agentNetRuntime.currentAlbertDeviceTransport(),
+  privateAccountRouteSelected: () => Boolean(selectedAlbertAccountRelay()),
   prepareAgentNetRuntime: async () => agentNetRuntime,
   prepareOwnerScope: async () => ownerScope,
   prepareRelayConfig: async () => relayConfig,

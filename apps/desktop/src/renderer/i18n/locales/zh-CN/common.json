@@ -6645,6 +6645,22 @@
           "forgetTitle": "只在这台电脑上移除？",
           "forgetDescription": "服务器上的中转不会被删除，但这台电脑不再管理它，也不能再分享它。确定不再使用那台服务器时再这样做。"
         },
+        "account": {
+          "server": "AIbert 账号中转",
+          "hostHint": "其他设备须能访问这台电脑，并登录同一个 AIbert 账号。电脑休眠或关闭应用时中转会断开。",
+          "copy": "复制中转地址",
+          "active": "正在使用",
+          "working": "处理中…",
+          "error": "操作未完成，请检查中转地址和服务器状态。",
+          "deployHint": "选择 Linux SSH 主机。AIbert 账号服务器和中转域名需使用可达的 HTTPS。中转域名应将 WebSocket 和 HTTP 转发到该服务器的 127.0.0.1:47821。",
+          "joinHint": "填写中转地址。加入前会核对 AIbert 账号服务器和设备身份。两台设备选用同一条线路后即可相互连接。",
+          "errors": {
+            "ACCOUNT_RELAY_MEMBERSHIP_DENIED": "这个中转不接受当前账号的设备。",
+            "ACCOUNT_RELAY_AUTHORITY_UNAVAILABLE": "中转无法核对账号成员权限，请确认 AIbert 后台已升级并且从中转能访问。",
+            "RELAY_UNAVAILABLE": "中转地址暂时无法访问。",
+            "INVALID_LINK": "请填写有效的中转地址。部署服务器时，中转和 AIbert 后台都需要 HTTPS。"
+          }
+        },
         "route": {
           "title": "连接线路",
           "hint": "设备之间的远程控制经由这条线路转发",

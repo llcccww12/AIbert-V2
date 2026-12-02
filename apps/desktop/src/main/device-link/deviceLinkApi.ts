@@ -24,6 +24,8 @@ export interface DeviceLinkApiPorts {
   /** Capture owner and Agent-Net selection before any async preparation. */
   managementScopeKey(): string;
   privateAccountScope?(): { origin: string; accountId: string; machineId: string } | null;
+  privateAccountTransport?(): ReturnType<typeof import('./agentNetRuntime.js').currentAlbertDeviceTransport>;
+  privateAccountRouteSelected?(): boolean;
   // Keep preparation as an await boundary; route/owner checks must run after it.
   prepareAgentNetRuntime(): Promise<Pick<typeof import('./agentNetRuntime.js'), 'agentNetClientForRelay' | 'currentAgentNetClient' | 'agentNetSelectionKey' | 'agentNetRequiresEncryption'
     | 'agentNetNoteDeviceRemoved'>>;
@@ -182,11 +184,24 @@ async function deviceLinkApiFetch<T>(
     if (device && (method === 'PATCH' || method === 'DELETE')) {
       const result = await api.request(method, '/devices/' + device[1], method === 'PATCH' ? opts.body : undefined);
       assertCurrent();
+      if (method === 'DELETE') runtime.agentNetNoteDeviceRemoved(device[1]);
       return result as T;
     }
-    const directory = await api.directory(opts.signal);
+    const route = ports.privateAccountTransport?.();
+    const [directory, selected] = await Promise.all([
+      api.directory(opts.signal),
+      route?.directory(opts.signal).catch(() => []) ?? [],
+    ]);
     assertCurrent();
-    return { devices: directory.map(entry => legacyDeviceView(entry, api.certificate.deviceId)) } as T;
+    const presence = new Map(selected.map(row => [row.certificate.deviceId, row]));
+    const deviceViews = directory.map(entry => {
+      if (!ports.privateAccountRouteSelected?.()) return legacyDeviceView(entry, api.certificate.deviceId);
+      const linked = presence.get(entry.certificate.deviceId);
+      return legacyDeviceView(linked ? { ...linked, name: entry.name, selfName: entry.selfName } : {
+        ...entry, online: false, remoteControlEnabled: false, remoteDesktopEnabled: false,
+      }, api.certificate.deviceId);
+    });
+    return { devices: deviceViews } as T;
   }
   const relay = activeSelfHostedRelay();
   if (!relay) {

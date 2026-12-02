@@ -4,6 +4,7 @@ import { Collapse } from '@/components/ui/collapse';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
+import { builtInSkillDisplayName } from '@/features/skillhub/lib/builtInSkillPresentation';
 import { cn } from '@/lib/utils';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
@@ -186,6 +187,9 @@ export function BotCapabilitySettings({
         ...item,
         name: t(`settings.builtinTools.plugins.${item.id}.name`, { defaultValue: item.name }),
         description: t(`settings.builtinTools.plugins.${item.id}.description`, { defaultValue: item.description ?? '' }),
+      } : kind === 'skill' && item.cindyOfficial ? {
+        ...item,
+        name: builtInSkillDisplayName({ builtIn: true, name: item.name }),
       } : item);
     // A kept reference this computer does not have: its name (not its internal id), flagged as not here.
     if (!personal) for (const id of selected[kind])

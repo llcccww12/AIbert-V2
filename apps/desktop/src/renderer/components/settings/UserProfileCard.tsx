@@ -275,7 +275,7 @@ export function UserProfileCard() {
         )}
       </div>
 
-      {mode === 'cloud' && (
+      {(mode === 'cloud' || albertProfile) && (
         <div className="flex shrink-0 flex-col items-stretch gap-2">
           <Button
             variant="secondary"
@@ -288,17 +288,19 @@ export function UserProfileCard() {
             <LogOut size={14} aria-hidden="true" />
             {t('settings.logout.button')}
           </Button>
-          <Button
-            variant="secondary"
-            size="md"
-            compact
-            type="button"
-            onClick={() => void openAddAccount()}
-            aria-label={t('sidebar.user.menuAddAccount')}
-          >
-            <UserPlus size={14} aria-hidden="true" />
-            {t('sidebar.user.menuAddAccount')}
-          </Button>
+          {mode === 'cloud' && (
+            <Button
+              variant="secondary"
+              size="md"
+              compact
+              type="button"
+              onClick={() => void openAddAccount()}
+              aria-label={t('sidebar.user.menuAddAccount')}
+            >
+              <UserPlus size={14} aria-hidden="true" />
+              {t('sidebar.user.menuAddAccount')}
+            </Button>
+          )}
         </div>
       )}
 

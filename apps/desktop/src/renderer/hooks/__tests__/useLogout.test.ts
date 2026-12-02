@@ -4,10 +4,13 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useLogout } from '../useLogout';
+import type { AlbertAccountProfile } from '../../../shared/albertAccountProfile';
 
 const mocks = vi.hoisted(() => ({
   confirm: vi.fn(),
   logout: vi.fn(),
+  exitLocalMode: vi.fn(),
+  albertProfile: null as AlbertAccountProfile | null,
   toastError: vi.fn(),
 }));
 
@@ -18,7 +21,11 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ logout: mocks.logout }),
+  useAuth: () => ({
+    logout: mocks.logout,
+    albertProfile: mocks.albertProfile,
+    exitLocalMode: mocks.exitLocalMode,
+  }),
 }));
 
 vi.mock('@/components/ui/confirm-dialog-provider', () => ({
@@ -32,6 +39,7 @@ vi.mock('@/lib/toast', () => ({
 describe('useLogout', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.albertProfile = null;
   });
 
   it('does not log out when confirmation is cancelled', async () => {
@@ -71,5 +79,20 @@ describe('useLogout', () => {
     });
 
     expect(mocks.toastError).toHaveBeenCalledWith('ipcError.INTERNAL');
+  });
+
+  it('exits the private AIbert session after confirmation', async () => {
+    mocks.albertProfile = { id: 'member', name: 'Member', email: 'member@example.test', avatar: null };
+    mocks.confirm.mockResolvedValue(true);
+    mocks.exitLocalMode.mockResolvedValue(undefined);
+    const { result } = renderHook(() => useLogout());
+
+    await act(async () => {
+      await result.current.handleLogout();
+    });
+
+    expect(mocks.exitLocalMode).toHaveBeenCalledOnce();
+    expect(mocks.logout).not.toHaveBeenCalled();
+    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 });

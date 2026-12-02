@@ -4,13 +4,31 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({ app: {}, shell: {} }));
-vi.mock('../authManager', () => ({ albertOAuthSecret: {} }));
-vi.mock('../appSessionState', () => ({}));
+const scope = vi.hoisted(() => ({
+  binding: { origin: 'https://enterprise.example', accountId: '52d47510-3929-4a94-a66b-bd794cf5dd0d', machineId: '52d47510-3929-4a94-a66b-bd794cf5dd0e' },
+  secret: null as string | null,
+}));
+vi.mock('../authManager', () => ({
+  albertOAuthSecret: {
+    read: () => scope.secret,
+    write: (value: string) => { scope.secret = value; return true; },
+    remove: () => { scope.secret = null; },
+  },
+}));
+vi.mock('../appSessionState', () => ({
+  activeOwnerScopeKey: () => 'fixture-owner',
+  getActiveAppSession: () => ({ mode: 'local' }),
+  isAppSessionBoundaryPending: () => false,
+}));
+vi.mock('../userDataPath', () => ({ userDataPath: (path: string) => path }));
+vi.mock('../utils/atomicWriteFile', () => ({ readAtomicFileSync: () => JSON.stringify(scope.binding) }));
 
-import { authorizeInBrowser } from '../albertLogin';
+import { authorizeInBrowser, getAlbertAuthorization, hasAlbertAuthorization, revokeAlbertAuthorization } from '../albertLogin';
 
 const servers: ReturnType<typeof createServer>[] = [];
 afterEach(() => {
+  vi.unstubAllGlobals();
+  scope.secret = null;
   for (const server of servers.splice(0)) {
     server.close();
     server.closeAllConnections();
@@ -91,4 +109,57 @@ it('keeps an already bound deployment fixed', async () => {
     expect((await submitAddress(entry, 'https://another.example')).status).toBe(400);
     throw new Error('Test stopped browser authorization');
   })).rejects.toThrow('Test stopped browser authorization');
+});
+
+// Regression: after Desktop sign-out the self-hosted server still accepted the grant.
+it('revokes the saved grant at its bound origin before clearing local credentials', async () => {
+  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fixture-refresh' });
+  const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+    expect(url).toBe(scope.binding.origin + '/oauth/revoke');
+    expect(init).toMatchObject({ method: 'POST', redirect: 'error' });
+    expect(Object.fromEntries(init.body as URLSearchParams)).toEqual({
+      client_id: 'monkeyai-desktop', token: 'fixture-refresh', token_type_hint: 'refresh_token',
+    });
+    expect(hasAlbertAuthorization()).toBe(true);
+    return new Response(null, { status: 200 });
+  });
+  vi.stubGlobal('fetch', fetcher);
+
+  await revokeAlbertAuthorization();
+
+  expect(fetcher).toHaveBeenCalledOnce();
+  expect(scope.secret).toBeNull();
+  expect(hasAlbertAuthorization()).toBe(false);
+});
+
+it('leaves the grant available for retry when the server cannot confirm revocation', async () => {
+  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fixture-refresh' });
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response(null, { status: 200 }));
+  vi.stubGlobal('fetch', fetcher);
+
+  await expect(revokeAlbertAuthorization()).rejects.toThrow();
+  expect(hasAlbertAuthorization()).toBe(true);
+  await revokeAlbertAuthorization();
+  expect(hasAlbertAuthorization()).toBe(false);
+});
+
+it('does not restore a refresh result received after its grant was revoked', async () => {
+  scope.secret = JSON.stringify({ ...scope.binding, refreshToken: 'fixture-refresh' });
+  const refresh = Promise.withResolvers<Response>();
+  const fetcher = vi.fn()
+    .mockReturnValueOnce(refresh.promise)
+    .mockResolvedValueOnce(new Response(null, { status: 200 }));
+  vi.stubGlobal('fetch', fetcher);
+
+  const pending = getAlbertAuthorization();
+  await revokeAlbertAuthorization();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(fetcher.mock.calls[1]?.[1]?.body.get('token')).toBe('fixture-refresh');
+  refresh.resolve(Response.json({ access_token: 'late-access', refresh_token: 'late-refresh', expires_in: 60 }));
+
+  expect(await pending).toBeNull();
+  expect(scope.secret).toBeNull();
+  expect(hasAlbertAuthorization()).toBe(false);
 });

@@ -6,6 +6,7 @@ const logger = vi.hoisted(() => ({
   warn: vi.fn(),
 }));
 const serverApi = vi.hoisted(() => ({ serverApiFetch: vi.fn() }));
+const marketEndpoint = vi.hoisted(() => ({ private: false }));
 
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), warn: logger.warn, error: vi.fn() }),
@@ -13,6 +14,10 @@ vi.mock('../../logger.js', () => ({
 vi.mock('../../serverApiClient.desktop.js', () => ({ serverApiFetch: serverApi.serverApiFetch }));
 vi.mock('../../clientEndpointsService.js', () => ({
   getClientEndpoint: () => 'https://plugins.example.com',
+}));
+vi.mock('../endpoint.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../endpoint.js')>(),
+  get privatePluginMarket() { return marketEndpoint.private; },
 }));
 
 const PLUGIN_A = `c${'a'.repeat(24)}`;
@@ -145,6 +150,30 @@ function legacyServer(plugins: unknown[], onUnknown: (path: string) => never = (
 }
 
 describe('PluginMarketApi 旧服务端兼容', () => {
+  it('reads the AIbert catalog and recommendations even if defaults are unavailable', async () => {
+    marketEndpoint.private = true;
+    try {
+      const plugin = { ...summary(PLUGIN_A, 'alpha'), publisherKind: 'official' };
+      const base = { schemaVersion: 2, plugins: [plugin], currentOrganization: null };
+      const fetcher = vi.fn();
+      fetcher.mockImplementation(async (path: string) => {
+        if (path.startsWith('/api/plugins/catalog?')) {
+          return { ...base, nextCursor: null, counts: null, sort: 'updated', sorts: [{ key: 'updated', label: 'Recently updated' }] };
+        }
+        if (path === '/api/plugins/recommendations?publishers=public&usage=none') {
+          return { ...base, windowStart: '2026-11-08T00:00:00.000Z', windowEnd: '2026-11-09T00:00:00.000Z' };
+        }
+        throw httpError(404);
+      });
+      const api = new PluginMarketApi(fetcher);
+      await expect(api.defaults()).rejects.toBeInstanceOf(PluginMarketEndpointUnsupportedError);
+      await expect(api.catalog({ sort: 'default' })).resolves.toMatchObject({ sort: 'updated', plugins: [{ id: PLUGIN_A }] });
+      await expect(api.recommendations('public')).resolves.toMatchObject({ plugins: [{ id: PLUGIN_A }] });
+    } finally {
+      marketEndpoint.private = false;
+    }
+  });
+
   // unit：客户端 62588f5ff0 先于服务端 eb701e0d4 上线；旧服务端把 defaults 当插件 ID（400），没有 resolve（404）。
   it('reads the full catalog when defaults, resolve and catalog do not exist, and remembers it', async () => {
     const fetcher = legacyServer([summary(PLUGIN_A, 'alpha'), { ...summary(PLUGIN_B, 'beta'), publisherKind: 'personal' }]);

@@ -199,7 +199,8 @@ export class PluginMarketApi {
 
   async catalog(options: { scope?: PluginScope | 'all'; query?: string; limit?: number;
     cursor?: string | null; counts?: boolean; sort?: string } = {}): Promise<PluginCatalogRead> {
-    if (options.cursor?.startsWith(LEGACY_CURSOR_PREFIX) || this.isKnownLegacyServer()) return this.legacyCatalog(options);
+    // AIbert implements catalog browsing separately from defaults and resolve.
+    if (options.cursor?.startsWith(LEGACY_CURSOR_PREFIX) || (!privatePluginMarket && this.isKnownLegacyServer())) return this.legacyCatalog(options);
     try {
       return await this.readCatalogPage(options);
     } catch (error) {
@@ -268,13 +269,14 @@ export class PluginMarketApi {
   }
 
   async recommendations(publishers: PluginRecommendationPublishers = 'official') {
-    if (this.isKnownLegacyServer()) throw new PluginMarketEndpointUnsupportedError();
+    // AIbert serves recommendations independently of the paged catalog routes.
+    if (!privatePluginMarket && this.isKnownLegacyServer()) throw new PluginMarketEndpointUnsupportedError();
     try {
       const query = publishers === 'public' ? '?publishers=public&usage=none' : '?usage=none';
       const response = await this.fetcher<unknown>(`/api/plugins/recommendations${query}`, this.requestOptions());
       return parsePluginRecommendations(response, { ...pluginObjectUrlOptions(), publishers });
     } catch (error) {
-      if (await this.confirmLegacyServer(error, true)) throw new PluginMarketEndpointUnsupportedError();
+      if (!privatePluginMarket && await this.confirmLegacyServer(error, true)) throw new PluginMarketEndpointUnsupportedError();
       throw error;
     }
   }

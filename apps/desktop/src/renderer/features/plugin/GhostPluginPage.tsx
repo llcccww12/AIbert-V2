@@ -186,6 +186,7 @@ import {
   publicPublisherFilter,
   marketReviewTargetsInstalledGhost,
   pluginPresentationAuthor,
+  pluginPresentationDescription,
   pluginPresentationOrigin,
   pluginUpdateForInstalledVersion,
   type PluginPresentationOrigin,
@@ -659,7 +660,7 @@ function LocalPluginCatalogSource({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const catalogOwnerKey = pluginCatalogOwnerKey(mode, dataOwnerId, dataOwnerGeneration, marketLocale)
     + (ALBERT_DESKTOP_BRAND ? `:${albertProfile?.id ?? 'signed-out'}` : '');
-  const catalogMemory = usePluginCatalogMemory(catalogOwnerKey, 'local');
+  const catalogMemory = usePluginCatalogMemory(catalogOwnerKey, 'local', ALBERT_DESKTOP_BRAND && albertProfile ? 'market' : 'installed');
   const catalogMemoryRef = useRef(catalogMemory);
   catalogMemoryRef.current = catalogMemory;
   const [query, setQuery] = usePluginCatalogState(catalogMemory, 'query');
@@ -786,6 +787,12 @@ function LocalPluginCatalogSource({
       lastMarketRefreshAtRef.current = Date.now();
       // The icon renewal caller already refreshes catalog pages with fresh URLs.
       if (!renewIcons && current()) await memory.browser.current.refresh?.();
+      if (ALBERT_DESKTOP_BRAND && !renewIcons && current() && snapshot.unavailableReason === null) {
+        const items = await readPluginRecommendations(memory);
+        if (!current()) return;
+        setTodayPool(items);
+        setTodayLoaded(true);
+      }
       // Publish successful sources before reporting an official outage to the
       // existing icon-renewal retry hook. Failed sources retain their old data.
       if (preserveOnError && snapshot.unavailableReason !== null) {
@@ -1784,7 +1791,8 @@ function LocalPluginCatalogSource({
     marketDetail?.pluginId ? () => refreshVisibleMarketDetail(marketDetail.pluginId) : undefined,
   );
   const visibleTodayItems = useMemo(
-    () => active && pluginCatalogVisible && !query.trim() && todayItems.length === 3 ? todayItems : [],
+    () => active && pluginCatalogVisible && !query.trim()
+      && (ALBERT_DESKTOP_BRAND || todayItems.length === 3) ? todayItems : [],
     [active, pluginCatalogVisible, query, todayItems],
   );
   const visibleMarketIcons = useMemo(
@@ -2387,7 +2395,15 @@ function LocalPluginCatalogSource({
           />,
         },
         notice: recommendationNotice,
-        publication: ALBERT_DESKTOP_BRAND ? undefined : { onClick: () => openMyPlugins(), unreadTone: unreadReviewTone },
+        publication: ALBERT_DESKTOP_BRAND
+          ? albertProfile ? { onClick: () => {
+              lastMarketRefreshAtRef.current = 0;
+              catalogMemory.recommendationsAt = 0;
+              browserCache.current.refreshedAt = 0;
+              void window.electronAPI.openAlbertPluginMarketAdmin()
+                .catch(() => toast.error(t('settings.ghosts.contribution.loadFailed')));
+            } } : undefined
+          : { onClick: () => openMyPlugins(), unreadTone: unreadReviewTone },
         headerActions: <GhostPluginActions
           onInstall={() => void handleInstall()}
           onInstallGithubRelease={() => setGithubInstallOwner(contributionOwner)}
@@ -2405,7 +2421,7 @@ function LocalPluginCatalogSource({
             {sections}
           </MyPublishesSectionVisibilityGate>
         ),
-        recommendations: !todayLoaded || todayItems.length === 3 ? {
+        recommendations: !todayLoaded || (ALBERT_DESKTOP_BRAND ? todayItems.length > 0 : todayItems.length === 3) ? {
           loading: !todayLoaded,
           items: todayItems,
           order: catalogMemory.recommendationOrder,
@@ -2685,7 +2701,7 @@ function MarketRecommendationFace({
       </div> : null}
     </div>
     {layer ? <p id={layer === 'current' ? metadataId : undefined}
-      className={cn('plugin-recommendation-description pointer-events-none text-pretty text-[var(--text-secondary)]', featured ? 'line-clamp-3 text-16 leading-relaxed' : 'line-clamp-2 text-13 leading-[1.54]')}>{item.description || item.ghostId}</p> : null}
+      className={cn('plugin-recommendation-description pointer-events-none text-pretty text-[var(--text-secondary)]', featured ? 'line-clamp-3 text-16 leading-relaxed' : 'line-clamp-2 text-13 leading-[1.54]')}>{pluginPresentationDescription(item)}</p> : null}
     {layer ? <div className="plugin-recommendation-actions flex min-w-0 items-center gap-3">{actions}</div> : null}
   </div>;
 }
@@ -2752,6 +2768,7 @@ export function MarketPluginCard({
   const replacementDescriptionId = useId();
   const replacementDescription =
     item.installState === 'conflict' ? t('settings.ghosts.market.replaceDescription') : undefined;
+  const description = replacementDescription ?? pluginPresentationDescription(item);
   const prefetchRef = useRef(onPrefetch);
   prefetchRef.current = onPrefetch;
   const prefetchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -2886,9 +2903,9 @@ export function MarketPluginCard({
           <span
             id={replacementDescription ? replacementDescriptionId : undefined}
             className="mt-0.5 truncate text-13 leading-5 text-[var(--text-secondary)]"
-            title={replacementDescription ?? (item.description || item.ghostId)}
+            title={description}
           >
-            {replacementDescription ?? (item.description || item.ghostId)}
+            {description}
           </span>
         </span>
         {installed ? (

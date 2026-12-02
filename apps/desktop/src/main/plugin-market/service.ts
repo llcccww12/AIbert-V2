@@ -106,7 +106,7 @@ import {
   ownerScopedUserDataPath,
   type ActiveAppSession,
 } from '../appSessionState.js';
-import { getPluginMarketBaseUrl } from './endpoint.js';
+import { getPluginMarketBaseUrl, privatePluginMarket } from './endpoint.js';
 import { createLogger } from '../logger.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import {
@@ -1658,7 +1658,7 @@ export class PluginMarketService {
       customSourceNames, unavailableCustomSourceNames: discovery.unavailableSourceNames, organizationAccessError };
   }
 
-  async recommendations(pluginIds?: unknown, publishers: PluginRecommendationPublishers = 'official'): Promise<PluginMarketItem[]> {
+  async recommendations(pluginIds?: unknown, publishers: PluginRecommendationPublishers = privatePluginMarket ? 'public' : 'official'): Promise<PluginMarketItem[]> {
     const renewalIds = Array.isArray(pluginIds) ? pluginIds : null;
     if (pluginIds !== undefined && (!renewalIds || renewalIds.length > 3 || !renewalIds.every(isValidPluginResourceId))) {
       throwIpcError('INVALID_PARAMS', 'Invalid recommendation Plugin IDs');
@@ -3155,7 +3155,7 @@ export class PluginMarketService {
       // ghost.json 来自不受信市场仓库:双向控制符可把市场卡片上的署名/说明
       // 显示成另一副样子(视觉欺骗),控制字符可撑破布局。展示投影一律剥掉
       // (保留换行);市场名闸在 discover,这里补齐插件侧同一口径。
-      name: stripDirectionalControls(plugin.manifest.name),
+      name: brandProductCopy(stripDirectionalControls(plugin.manifest.name)),
       description:
         plugin.manifest.description != null
           ? brandProductCopy(stripDirectionalControls(plugin.manifest.description))
@@ -3538,7 +3538,7 @@ export class PluginMarketService {
         ...(options.reclaimLegacyBareInstance && !installedNow ? { reclaimLegacyBareInstance: true } : {}),
         ...(sourceChanged ? { sourceChanged: true } : {}),
         ...deliveryNamespaceFields(plugin),
-        ...(plugin.ghostId === 'cindy-github' && plugin.scope === 'public' &&
+        ...(!privatePluginMarket && plugin.ghostId === 'cindy-github' && plugin.scope === 'public' &&
           plugin.namespace == null ? { officialCindyGithub: true } : {}),
         pendingMarketRecord: {
           scope: plugin.scope,
@@ -3679,7 +3679,7 @@ export class PluginMarketService {
       pluginId: plugin.id,
       ghostId: plugin.ghostId,
       ...deliveryNamespaceFields(target),
-      name: plugin.name,
+      name: brandProductCopy(plugin.name),
       description: plugin.description === null ? null : brandProductCopy(plugin.description),
       author,
       ...(plugin.scope === 'public' && plugin.publisherKind !== undefined ? { publisherKind: plugin.publisherKind } : {}),
@@ -4126,6 +4126,7 @@ export class PluginMarketService {
     owner: ActiveAppSession,
     refresh: PluginMarketRefreshContext,
   ): Promise<void> {
+    if (privatePluginMarket) return;
     const record = ledger.installationForPlugin({ namespace: null, ghostId: 'cindy-github' });
     requireSameMarketOwner(owner);
     const ghosts = await refresh.installed.list();

@@ -16,7 +16,7 @@ import type { PluginMarketDetail, PluginMarketItem } from '../../../shared/plugi
 import { cn } from '@/lib/utils';
 import { PluginPublisherDescription } from './PluginPublisherBadge';
 import { usePluginMarketIcon } from './lib/usePluginMarketIcon';
-import { pluginPresentationAuthor, pluginPresentationOrigin, publicPublisherFilter } from './lib/pluginMarketPresentation';
+import { pluginPresentationAuthor, pluginPresentationDescription, pluginPresentationOrigin, publicPublisherFilter } from './lib/pluginMarketPresentation';
 import { PluginDetailTopBar, usePluginDetailScrolled } from './PluginDetailTopBar';
 import { PLUGIN_MANAGEMENT_FRAME_CLASS } from './PluginManagementLayout';
 import { PluginInstallRing } from './PluginInstallRing';
@@ -132,7 +132,7 @@ export function MarketPluginDetailView({
           key={detail.pluginId}
           id={detail.ghostId}
           name={detail.name}
-          description={detail.description || detail.ghostId}
+          description={pluginPresentationDescription(detail)}
           readme={readme}
           fallbackFacts={manifest ? {
             permissionCount: permissions.length,

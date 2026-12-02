@@ -47,7 +47,11 @@ interface SavedAlbertGrant extends AlbertProfileBinding {
 }
 
 let authorization: (AlbertProfileBinding & { tokens: AlbertTokens; expiresAt: number }) | null = null;
-let refreshPending: { owner: string; binding: AlbertProfileBinding; scope: string | undefined; result: Promise<AlbertTokens | null> } | null = null;
+let refreshPending: {
+  owner: string;
+  grant: SavedAlbertGrant;
+  result: Promise<AlbertTokens | null>;
+} | null = null;
 
 function activeAlbertProfile(): AlbertProfileBinding | null {
   return getActiveAppSession().mode === 'local' && !isAppSessionBoundaryPending()
@@ -84,10 +88,39 @@ export function clearAlbertAuthorization(accessToken?: string): void {
   authorization = null;
 }
 
+export async function revokeAlbertAuthorization(): Promise<void> {
+  const binding = activeAlbertProfile();
+  if (!binding) return;
+  const owner = activeOwnerScopeKey();
+  // Rotated tokens still identify the same grant at the server.
+  const refreshToken = matchesAlbertProfile(binding, authorization)
+    ? authorization?.tokens.refresh_token
+    : readAlbertGrant(binding)?.refreshToken ?? (refreshPending?.owner === owner &&
+      matchesAlbertProfile(binding, refreshPending.grant) ? refreshPending.grant.refreshToken : undefined);
+  if (refreshToken) {
+    try {
+      const response = await fetch(binding.origin + '/oauth/revoke', {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000),
+        body: new URLSearchParams({ client_id: clientId, token: refreshToken, token_type_hint: 'refresh_token' }),
+      });
+      await response.body?.cancel();
+      if (!response.ok) throw new Error('Revocation was rejected');
+    } catch {
+      throwIpcError('CONNECTION_FAILED', 'Could not revoke the server authorization');
+    }
+  }
+  if (activeOwnerScopeKey() !== owner || !matchesAlbertProfile(binding, activeAlbertProfile())) {
+    throwIpcError('PRECONDITION_FAILED', 'Account changed while signing out');
+  }
+  refreshPending = null;
+  clearAlbertAuthorization();
+}
+
 export function hasAlbertAuthorization(): boolean {
   const binding = activeAlbertProfile();
   return Boolean(binding && (matchesAlbertProfile(binding, authorization) ||
-    matchesAlbertProfile(binding, refreshPending?.binding ?? null) || readAlbertGrant(binding)));
+    (refreshPending?.owner === activeOwnerScopeKey() && matchesAlbertProfile(binding, refreshPending.grant)) ||
+    readAlbertGrant(binding)));
 }
 
 export function getAlbertSharingIdentity() {
@@ -117,10 +150,11 @@ export async function getAlbertAuthorization(): Promise<{ origin: string; access
     // The server rotates refresh tokens. Consume the saved token before sending
     // it so an interrupted or ambiguous request cannot replay it after restart.
     clearAlbertAuthorization();
-    const result = exchangeAlbertTokens(binding.origin, {
+    const result: Promise<AlbertTokens | null> = exchangeAlbertTokens(binding.origin, {
       client_id: clientId, grant_type: 'refresh_token', refresh_token: saved.refreshToken,
     }).then((tokens) => {
-      if (activeOwnerScopeKey() !== scope || !matchesAlbertProfile(binding, activeAlbertProfile()) || authorization) return null;
+      if (refreshPending?.result !== result || activeOwnerScopeKey() !== scope ||
+          !matchesAlbertProfile(binding, activeAlbertProfile()) || authorization) return null;
       rememberAlbertAuthorization(binding, tokens);
       return tokens;
     }).catch((error: unknown) => {
@@ -128,15 +162,18 @@ export async function getAlbertAuthorization(): Promise<{ origin: string; access
       // receive this token. Other transport failures may follow a rotation.
       const code = (error as { cause?: { code?: string } } | null)?.cause?.code;
       if ((code === 'ENOTFOUND' || code === 'EAI_AGAIN' || code === 'ECONNREFUSED') &&
-          activeOwnerScopeKey() === scope && matchesAlbertProfile(binding, activeAlbertProfile()) && !authorization &&
-          albertOAuthSecret.write(JSON.stringify(saved))) throw error;
+          refreshPending?.result === result && activeOwnerScopeKey() === scope &&
+          matchesAlbertProfile(binding, activeAlbertProfile()) && !authorization && albertOAuthSecret.write(JSON.stringify(saved))) throw error;
       return null;
-    }).finally(() => { refreshPending = null; });
-    refreshPending = { owner: scope, binding, scope: saved.scope, result };
+    }).finally(() => {
+      if (refreshPending?.result === result) refreshPending = null;
+    });
+    refreshPending = { owner: scope, grant: saved, result };
   }
-  if (refreshPending.owner !== scope || !matchesAlbertProfile(binding, refreshPending.binding)) return null;
+  if (refreshPending.owner !== scope || !matchesAlbertProfile(binding, refreshPending.grant)) return null;
   const tokens = await refreshPending.result;
-  return tokens && activeOwnerScopeKey() === scope && matchesAlbertProfile(binding, activeAlbertProfile())
+  return tokens && authorization?.tokens === tokens && activeOwnerScopeKey() === scope &&
+    matchesAlbertProfile(binding, activeAlbertProfile())
     ? { origin: binding.origin, accessToken: tokens.access_token } : null;
 }
 
@@ -151,7 +188,7 @@ export async function getAlbertTelemetryAuthorization() {
   if (!binding) return null;
   const scope = authorization && matchesAlbertProfile(binding, authorization)
     ? authorization.tokens.scope : (refreshPending?.owner === activeOwnerScopeKey() &&
-      matchesAlbertProfile(binding, refreshPending.binding) ? refreshPending.scope : readAlbertGrant(binding)?.scope);
+      matchesAlbertProfile(binding, refreshPending.grant) ? refreshPending.grant.scope : readAlbertGrant(binding)?.scope);
   if (!permitsAlbertTelemetry(scope)) return null;
   const access = await getAlbertAuthorization();
   const current = authorization;

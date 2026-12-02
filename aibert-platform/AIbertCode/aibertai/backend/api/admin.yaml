@@ -3345,6 +3345,76 @@ paths:
                     items: {$ref: '#/components/schemas/EnterprisePlugin'}
         '503':
           description: 无法读取目录
+    post:
+      summary: 发布已预览的桌面插件包
+      description: 从包内清单读取插件资料。以相同逻辑 ID 发布新版本时沿用市场资源 ID 与上架状态。浏览器 Origin 必须与部署域名一致。
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [package, sha256]
+              properties:
+                package: {type: string, format: binary}
+                sha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+      responses:
+        '201':
+          description: 已写入发布目录的新插件或更新版本
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, ghostId, name, version, enabled]
+                properties:
+                  id: {type: string}
+                  ghostId: {type: string}
+                  name: {type: string}
+                  version: {type: string}
+                  enabled: {type: boolean}
+        '400': {description: 插件包无效或包哈希与预览不符。}
+        '401': {description: 需要登录管理后台。}
+        '403': {description: 需要管理员权限及同源请求。}
+        '409': {description: 插件标识、版本内容或版本顺序冲突。}
+        '413': {description: 插件包超过 128 MiB。}
+        '503': {description: 插件市场目录不可用或当前正在发布。}
+  /api/admin/v1/plugin-market/preview:
+    post:
+      summary: 查看插件包待发布资料
+      description: 读取包内清单并返回当前包哈希。预览不修改市场目录。
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [package]
+              properties:
+                package: {type: string, format: binary}
+      responses:
+        '200':
+          description: 从原始插件包读取的发布资料
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ghostId, name, version, description, author, releaseNotes, sizeBytes, sha256, permissions, existingPluginId]
+                properties:
+                  ghostId: {type: string}
+                  name: {type: string}
+                  version: {type: string}
+                  description: {type: string, nullable: true}
+                  author: {type: string, nullable: true}
+                  releaseNotes: {type: string, nullable: true}
+                  sizeBytes: {type: integer}
+                  sha256: {type: string}
+                  permissions: {type: array, items: {type: string}}
+                  existingPluginId: {type: string, nullable: true}
+        '400': {description: 插件包无效。}
+        '401': {description: 需要登录管理后台。}
+        '403': {description: 需要管理员权限及同源请求。}
+        '413': {description: 插件包超过 128 MiB。}
+        '503': {description: 插件市场目录不可用或当前正在发布。}
   /api/admin/v1/plugin-market/{id}/enabled:
     patch:
       summary: 上架或下架已导入的插件

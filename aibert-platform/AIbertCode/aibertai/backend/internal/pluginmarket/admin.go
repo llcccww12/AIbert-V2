@@ -16,6 +16,29 @@ import (
 var upstreamBuiltIn = regexp.MustCompile(`(?i)^Cindy\s*内置的\s*|^Cindy(?:'s)?\s+built-in\s+`)
 var productCopy = strings.NewReplacer("在 Cindy 中", "在工作台中", "在 Cindy 里", "在工作台中", " in Cindy ", " in the workspace ")
 
+var adminCopyToken = regexp.MustCompile(
+	"`[^`]*`|[A-Za-z][A-Za-z0-9+.-]*://[^\\s<>\"']+|" +
+		`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[A-Za-z0-9_]+(?:[./\-][A-Za-z0-9_]+)+|[A-Za-z0-9_]+`,
+)
+
+func adminProductCopy(value string) string {
+	return adminCopyToken.ReplaceAllStringFunc(value, func(token string) string {
+		switch token {
+		case "Cindy", "CINDY", "AIbertAI":
+			return "AIbert"
+		default:
+			return token
+		}
+	})
+}
+
+func adminDescription(description *string) *string {
+	if description == nil {
+		return nil
+	}
+	return new(adminProductCopy(productCopy.Replace(upstreamBuiltIn.ReplaceAllString(*description, ""))))
+}
+
 func (m *market) adminList(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	plugins, _, err := m.catalog()
@@ -25,11 +48,10 @@ func (m *market) adminList(w http.ResponseWriter, r *http.Request) {
 	}
 	for i := range plugins {
 		plugin := &plugins[i]
-		if plugin.Description != nil {
-			description := upstreamBuiltIn.ReplaceAllString(*plugin.Description, "")
-			plugin.Description = new(productCopy.Replace(description))
-		}
+		plugin.Name = adminProductCopy(plugin.Name)
+		plugin.Description = adminDescription(plugin.Description)
 		plugin.CurrentRelease.Manifest = nil
+		plugin.CurrentRelease.Icon = nil
 	}
 	web.JSON(r.Context(), w, http.StatusOK, map[string]any{"plugins": plugins})
 }

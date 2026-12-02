@@ -28,6 +28,8 @@ const (
 	objectPath      = "/api/public/v1/plugin-object"
 	maxCatalogBytes = 4 << 20
 	maxArchiveBytes = 128 << 20
+	maxIconBytes    = 512 << 10
+	ticketLifetime  = 5 * time.Minute
 	timestamp       = "2006-01-02T15:04:05.000Z"
 )
 
@@ -41,42 +43,50 @@ type release struct {
 	SizeBytes   int64           `json:"sizeBytes"`
 	PublishedAt string          `json:"publishedAt"`
 	Manifest    json.RawMessage `json:"manifest,omitempty"`
+	Icon        *icon           `json:"icon,omitempty"`
 }
 
 type plugin struct {
-	Enabled        bool    `json:"enabled"`
-	ID             string  `json:"id"`
-	GhostID        string  `json:"ghostId"`
-	Name           string  `json:"name"`
-	Description    *string `json:"description"`
-	Author         *string `json:"author"`
-	PublisherKind  string  `json:"publisherKind"`
-	Scope          string  `json:"scope"`
-	Namespace      *string `json:"namespace"`
-	OrganizationID *string `json:"organizationId"`
-	DefaultInstall bool    `json:"defaultInstall"`
-	CurrentRelease release `json:"currentRelease"`
+	Enabled            bool    `json:"enabled"`
+	ID                 string  `json:"id"`
+	GhostID            string  `json:"ghostId"`
+	Name               string  `json:"name"`
+	Description        *string `json:"description"`
+	Author             *string `json:"author"`
+	DisplayAuthor      *string `json:"displayAuthor,omitempty"`
+	PublisherKind      string  `json:"publisherKind"`
+	RecommendationRank int     `json:"recommendationRank,omitempty"`
+	Scope              string  `json:"scope"`
+	Namespace          *string `json:"namespace"`
+	OrganizationID     *string `json:"organizationId"`
+	DefaultInstall     bool    `json:"defaultInstall"`
+	CurrentRelease     release `json:"currentRelease"`
 }
 
 type market struct {
-	dir    string
-	origin string
-	key    [32]byte
+	dir     string
+	origin  string
+	key     [32]byte
+	uploads chan struct{}
 }
 
 func Register(router, admin chi.Router, dir, origin string, authorize func(http.Handler) http.Handler) error {
 	if dir == "" {
 		return nil
 	}
-	m := &market{dir: dir, origin: origin}
+	m := &market{dir: dir, origin: origin, uploads: make(chan struct{}, 2)}
 	if _, err := rand.Read(m.key[:]); err != nil {
 		return err
 	}
 	router.With(authorize).Get("/api/plugins", m.list)
+	router.With(authorize).Get("/api/plugins/catalog", m.catalogPage)
+	router.With(authorize).Get("/api/plugins/recommendations", m.recommendations)
 	router.With(authorize).Get("/api/plugins/{id}", m.detail)
 	router.With(authorize).Get("/api/plugins/{id}/releases/{release}/download", m.download)
 	router.Get(objectPath, m.object)
 	admin.Get("/plugin-market", m.adminList)
+	admin.Post("/plugin-market/preview", m.adminPreview)
+	admin.Post("/plugin-market", m.adminPublish)
 	admin.Patch("/plugin-market/{id}/enabled", m.adminEnabled)
 	return nil
 }
@@ -137,8 +147,14 @@ func (m *market) catalog() ([]plugin, string, error) {
 		}
 		seen[p.ID] = true
 		p.Name, p.Description, p.Author = manifest.Name, manifest.Description, manifest.Author
-		p.Scope, p.PublisherKind = "public", "official"
+		p.Scope = "public"
+		if p.PublisherKind != "personal" {
+			p.PublisherKind = "official"
+		}
 		p.Namespace, p.OrganizationID, p.DefaultInstall = nil, nil, false
+		if p.CurrentRelease.Icon != nil && !p.CurrentRelease.Icon.valid() {
+			p.CurrentRelease.Icon = nil
+		}
 	}
 	slices.SortFunc(plugins, func(a, b plugin) int { return strings.Compare(a.ID, b.ID) })
 	return plugins, hex.EncodeToString(revision.Sum(nil)), nil
@@ -149,6 +165,14 @@ func marketError(w http.ResponseWriter, r *http.Request, status int, code string
 }
 
 func (m *market) list(w http.ResponseWriter, r *http.Request) {
+	m.writeCatalogPage(w, r, false)
+}
+
+func (m *market) catalogPage(w http.ResponseWriter, r *http.Request) {
+	m.writeCatalogPage(w, r, true)
+}
+
+func (m *market) writeCatalogPage(w http.ResponseWriter, r *http.Request, paged bool) {
 	w.Header().Set("Cache-Control", "no-store")
 	plugins, revision, err := m.catalog()
 	if err != nil {
@@ -156,6 +180,27 @@ func (m *market) list(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
+	scope, search := q.Get("scope"), strings.ToLower(strings.TrimSpace(q.Get("query")))
+	sort := ""
+	if paged {
+		sort = q.Get("sort")
+		switch sort {
+		case "", "default", "updated":
+			sort = "updated"
+			slices.SortStableFunc(plugins, func(a, b plugin) int {
+				return strings.Compare(b.CurrentRelease.PublishedAt, a.CurrentRelease.PublishedAt)
+			})
+		case "name":
+			slices.SortStableFunc(plugins, func(a, b plugin) int {
+				return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name))
+			})
+		default:
+			marketError(w, r, http.StatusBadRequest, "INVALID_PARAMS")
+			return
+		}
+		key := sha256.Sum256([]byte(strings.Join([]string{revision, sort, scope, search}, "\x00")))
+		revision = hex.EncodeToString(key[:])
+	}
 	var cursor any
 	offset, limit := 0, 100
 	if size := q.Get("limit"); size != "" {
@@ -177,32 +222,108 @@ func (m *market) list(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	filtered := make([]plugin, 0, min(limit, len(plugins)))
-	search := strings.ToLower(strings.TrimSpace(q.Get("query")))
-	if scope := q.Get("scope"); scope == "" || scope == "all" || scope == "public" {
-		count := 0
-		for _, p := range plugins {
-			description := ""
-			if p.Description != nil {
-				description = *p.Description
-			}
-			if !p.Enabled || !strings.Contains(strings.ToLower(p.Name+" "+p.GhostID+" "+description), search) {
-				continue
-			}
-			count++
-			if count <= offset {
-				continue
-			}
-			if len(filtered) == limit {
-				cursor = revision + ":" + strconv.Itoa(offset+limit)
-				break
-			}
-			p.CurrentRelease.Manifest = nil
-			filtered = append(filtered, p)
+	type catalogRow struct {
+		plugin
+		SortValue string `json:"sortValue,omitempty"`
+	}
+	matching := slices.DeleteFunc(plugins, func(p plugin) bool {
+		description := ""
+		if p.Description != nil {
+			description = *p.Description
+		}
+		return !p.Enabled || !strings.Contains(strings.ToLower(p.Name+" "+p.GhostID+" "+description), search)
+	})
+	count := len(matching)
+	communityCount := 0
+	for _, p := range matching {
+		if p.PublisherKind == "personal" {
+			communityCount++
 		}
 	}
+	if scope != "" && scope != "all" && scope != "public" {
+		matching = nil
+	}
+	page := matching[min(offset, len(matching)):]
+	if len(page) > limit {
+		cursor = revision + ":" + strconv.Itoa(offset+limit)
+		page = page[:limit]
+	}
+	rows := make([]catalogRow, 0, len(page))
+	deadline := time.Now().UTC().Add(ticketLifetime).Truncate(time.Second)
+	for _, p := range page {
+		p.CurrentRelease.Manifest = nil
+		row := catalogRow{plugin: m.withIcon(p, deadline)}
+		if sort == "updated" {
+			row.SortValue = p.CurrentRelease.PublishedAt
+		}
+		rows = append(rows, row)
+	}
+	response := map[string]any{
+		"schemaVersion": schemaVersion, "plugins": rows, "nextCursor": cursor, "currentOrganization": nil,
+	}
+	if paged {
+		response["counts"] = nil
+		if q.Get("counts") != "false" {
+			response["counts"] = map[string]int{"all": count, "public": count, "official": count - communityCount, "community": communityCount, "organization": 0, "personal": 0}
+		}
+		updatedLabel, nameLabel := "最近更新", "名称"
+		if web.Locale(r.Context()) == "en-US" {
+			updatedLabel, nameLabel = "Recently updated", "Name"
+		}
+		response["sort"] = sort
+		response["sorts"] = []map[string]any{
+			{"key": "updated", "label": updatedLabel, "metric": map[string]string{"kind": "date", "label": updatedLabel}},
+			{"key": "name", "label": nameLabel},
+		}
+	}
+	web.JSON(r.Context(), w, http.StatusOK, response)
+}
+
+func (m *market) recommendations(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	publishers := r.URL.Query().Get("publishers")
+	if publishers != "" && publishers != "official" && publishers != "public" {
+		marketError(w, r, http.StatusBadRequest, "INVALID_PARAMS")
+		return
+	}
+	plugins, _, err := m.catalog()
+	if err != nil {
+		marketError(w, r, http.StatusServiceUnavailable, "PLUGIN_CATALOG_UNAVAILABLE")
+		return
+	}
+	plugins = slices.DeleteFunc(plugins, func(p plugin) bool {
+		return !p.Enabled || (publishers != "public" && p.PublisherKind != "official")
+	})
+	now := time.Now().UTC()
+	start := now.Truncate(24 * time.Hour)
+	deadline := now.Add(ticketLifetime).Truncate(time.Second)
+	const poolSize = 12
+	selected := make([]plugin, 0, min(poolSize, len(plugins)))
+	if slices.ContainsFunc(plugins, func(p plugin) bool { return p.RecommendationRank > 0 }) {
+		slices.SortStableFunc(plugins, func(a, b plugin) int {
+			if a.RecommendationRank == b.RecommendationRank {
+				return 0
+			}
+			if a.RecommendationRank == 0 {
+				return 1
+			}
+			if b.RecommendationRank == 0 {
+				return -1
+			}
+			return a.RecommendationRank - b.RecommendationRank
+		})
+	} else if len(plugins) > poolSize {
+		// Rotate through the approved catalog without collecting user activity.
+		offset := int(start.Unix()/86400) % len(plugins)
+		plugins = append(plugins[offset:], plugins[:offset]...)
+	}
+	for _, p := range plugins[:min(poolSize, len(plugins))] {
+		p.CurrentRelease.Manifest = nil
+		selected = append(selected, m.withIcon(p, deadline))
+	}
 	web.JSON(r.Context(), w, http.StatusOK, map[string]any{
-		"schemaVersion": schemaVersion, "plugins": filtered, "nextCursor": cursor, "currentOrganization": nil,
+		"schemaVersion": schemaVersion, "plugins": selected, "currentOrganization": nil,
+		"windowStart": start.Format(timestamp), "windowEnd": start.Add(24 * time.Hour).Format(timestamp),
 	})
 }
 
@@ -225,7 +346,19 @@ func (m *market) find(w http.ResponseWriter, r *http.Request) (plugin, bool) {
 
 func (m *market) detail(w http.ResponseWriter, r *http.Request) {
 	if p, ok := m.find(w, r); ok {
-		web.JSON(r.Context(), w, http.StatusOK, map[string]any{"schemaVersion": schemaVersion, "plugin": p})
+		deadline := time.Now().UTC().Add(ticketLifetime).Truncate(time.Second)
+		response := map[string]any{"schemaVersion": schemaVersion, "plugin": m.withIcon(p, deadline)}
+		if r.URL.Query().Get("includeUpdates") == "true" {
+			var manifest struct {
+				ReleaseNotes string `json:"releaseNotes"`
+			}
+			if json.Unmarshal(p.CurrentRelease.Manifest, &manifest) == nil && strings.TrimSpace(manifest.ReleaseNotes) != "" {
+				response["updates"] = []map[string]string{{
+					"version": p.CurrentRelease.Version, "publishedAt": p.CurrentRelease.PublishedAt, "releaseNotes": manifest.ReleaseNotes,
+				}}
+			}
+		}
+		web.JSON(r.Context(), w, http.StatusOK, response)
 	}
 }
 
@@ -245,7 +378,7 @@ func (m *market) download(w http.ResponseWriter, r *http.Request) {
 		web.NotFound(w, r)
 		return
 	}
-	deadline := time.Now().UTC().Add(5 * time.Minute).Truncate(time.Second)
+	deadline := time.Now().UTC().Add(ticketLifetime).Truncate(time.Second)
 	exp := strconv.FormatInt(deadline.Unix(), 10)
 	q := url.Values{"plugin": {p.ID}, "sha256": {asset.SHA256}, "exp": {exp}, "sig": {m.signature(p.ID, asset.SHA256, exp)}}
 	web.JSON(r.Context(), w, http.StatusOK, map[string]any{
@@ -261,8 +394,20 @@ func (m *market) object(w http.ResponseWriter, r *http.Request) {
 	id, digest, exp := q.Get("plugin"), q.Get("sha256"), q.Get("exp")
 	decoded, err := hex.DecodeString(digest)
 	until, timeErr := strconv.ParseInt(exp, 10, 64)
-	if !resourceID.MatchString(id) || err != nil || len(decoded) != sha256.Size || timeErr != nil ||
-		until <= time.Now().Unix() || !hmac.Equal([]byte(m.signature(id, digest, exp)), []byte(q.Get("sig"))) {
+	if !resourceID.MatchString(id) || err != nil || len(decoded) != sha256.Size || timeErr != nil || until <= time.Now().Unix() {
+		web.NotFound(w, r)
+		return
+	}
+	if q.Get("kind") == "icon" {
+		mimeType := q.Get("mime")
+		if !allowedIconType(mimeType) || !hmac.Equal([]byte(m.signature("icon", id, digest, mimeType, exp)), []byte(q.Get("sig"))) {
+			web.NotFound(w, r)
+			return
+		}
+		m.serveIcon(w, r, id, digest, mimeType)
+		return
+	}
+	if q.Get("kind") != "" || !hmac.Equal([]byte(m.signature(id, digest, exp)), []byte(q.Get("sig"))) {
 		web.NotFound(w, r)
 		return
 	}

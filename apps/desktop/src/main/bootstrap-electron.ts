@@ -352,7 +352,7 @@ import { readXCompanionAssignment } from './hook-control/ipc.js';
 import type { BotControlState } from '@cindy/mcps';
 import { setTelegramRemoteSource } from './device-link/telegramRemoteControl';
 import * as authManager from './authManager';
-import { clearAlbertAuthorization, connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, updateAlbertAvatar } from './albertLogin';
+import { connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, revokeAlbertAuthorization, updateAlbertAvatar } from './albertLogin';
 import { startAlbertDevicePresence } from './albertDevicePresence';
 import { setAlbertTaskReportingAuthorization } from './albertTaskReporter';
 import { submitAlbertFeedback } from './albertFeedback';
@@ -7418,6 +7418,14 @@ const registerIpcHandlers = () => {
     assertTrustedAppRendererEvent(event);
     return canUseAlbertLogin() ? getAlbertAccountProfile() : null;
   });
+  ipcMain.handle('albert:open-plugin-market-admin', async (event) => {
+    assertTrustedAppRendererEvent(event);
+    const origin = canUseAlbertLogin() && !isAppSessionBoundaryPending() && hasAlbertAuthorization()
+      ? getAlbertServerUrl()
+      : null;
+    if (!origin) throwIpcError('PRECONDITION_FAILED', `${BRAND_NAME} sign-in is unavailable`);
+    await shell.openExternal(new URL('/console/resources/plugin-market', origin).href);
+  });
   ipcMain.handle('albert:mcp-catalog', async (event) => {
     assertTrustedAppRendererEvent(event);
     if (!canUseAlbertLogin() || !hasAlbertAuthorization()) return [];
@@ -7435,9 +7443,10 @@ const registerIpcHandlers = () => {
   });
 
   let albertLoginPending = false;
+  let albertLogoutPending = false;
   ipcMain.handle('auth:albert-sign-in', async (event) => {
     assertTrustedAppRendererEvent(event);
-    if (!canUseAlbertLogin() || getActiveAppSession().mode === 'cloud' || albertLoginPending) {
+    if (!canUseAlbertLogin() || getActiveAppSession().mode === 'cloud' || albertLoginPending || albertLogoutPending) {
       throwIpcError('PRECONDITION_FAILED', `${BRAND_NAME} sign-in is unavailable`);
     }
     albertLoginPending = true;
@@ -7490,12 +7499,23 @@ const registerIpcHandlers = () => {
     }
   });
 
-  ipcMain.handle('auth:exit-local', async () => {
+  ipcMain.handle('auth:exit-local', async (event) => {
+    assertTrustedAppRendererEvent(event);
     if (getActiveAppSession().mode !== 'local') {
       throwIpcError('PRECONDITION_FAILED', 'Local mode is not active.');
     }
-    if (ALBERT_DESKTOP_BRAND) { clearAlbertAuthorization(); syncAlbertSharingConnection(); }
-    return authManager.exitLocalMode();
+    if (!ALBERT_DESKTOP_BRAND) return authManager.exitLocalMode();
+    if (albertLoginPending || albertLogoutPending || isAppSessionBoundaryPending()) {
+      throwIpcError('PRECONDITION_FAILED', 'An account transition is already in progress');
+    }
+    albertLogoutPending = true;
+    try {
+      await revokeAlbertAuthorization();
+      syncAlbertSharingConnection();
+      return await authManager.exitLocalMode();
+    } finally {
+      albertLogoutPending = false;
+    }
   });
 
   ipcMain.handle('auth:refresh', async () => {

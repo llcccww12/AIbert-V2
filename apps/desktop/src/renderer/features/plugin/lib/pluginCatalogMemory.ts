@@ -48,14 +48,14 @@ export function pluginCatalogMemory(ownerKey: string, target: string): CatalogMe
   return memory;
 }
 
-/** A new page visit starts at Installed; data stays warm across route changes. */
-export function usePluginCatalogMemory(ownerKey: string, target: string): CatalogMemory {
+/** A new visit uses the caller's default tab while keeping catalog data warm. */
+export function usePluginCatalogMemory(ownerKey: string, target: string, initialTab: CatalogMemory['catalogTab'] = 'installed'): CatalogMemory {
   const memory = pluginCatalogMemory(ownerKey, target);
   const visit = useRef<CatalogMemory | null>(null);
   if (visit.current !== memory) {
     visit.current = memory;
     memory.query = '';
-    memory.catalogTab = 'installed';
+    memory.catalogTab = initialTab;
     memory.originFilter = 'all';
     memory.searchScope = 'all';
     memory.installedLimit = 10;

@@ -289,7 +289,7 @@ export function PluginRecommendationSlots({ loading, items, order, active, busy,
         if (event.detail > 0) event.currentTarget.blur();
       }}>{shuffle.label}</Button>
     </div> : null}
-    <div ref={gridRef} className="plugin-recommendation-slots">
+    <div ref={gridRef} className="plugin-recommendation-slots" data-slot-count={loading ? 3 : slots.length}>
     {loading ? Array.from({ length: 3 }, (_, index) => <div key={index} aria-hidden="true" data-recommendation-placeholder
       className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)]" />)
       : slots.map((item, index) => (

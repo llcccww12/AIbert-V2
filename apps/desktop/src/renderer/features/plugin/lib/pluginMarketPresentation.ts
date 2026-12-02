@@ -6,6 +6,7 @@
  * An installed Ghost without a matching market record remains local.
  */
 import { pluginCatalogPublisherGroup } from '@cindy/plugin-protocol';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
 import type { GhostInstallApproval } from '../../../../shared/ghost';
 import {
   createPluginLogicalIdentity,
@@ -30,6 +31,15 @@ export function pluginPresentationAuthor(
 ): string | null {
   return item.sourceType === 'server' && item.scope === 'public' && item.publisherKind !== 'official'
     ? null : item.author;
+}
+
+export function pluginPresentationDescription({ description, ghostId }: Pick<PluginMarketItem, 'description' | 'ghostId'>): string {
+  if (!description) return ghostId;
+  if (!ALBERT_DESKTOP_BRAND) return description;
+  return description
+    .replace(/^Cindy\s*内置的\s*|^Cindy(?:'s)?\s+built-in\s+/i, '')
+    .replace(/在\s*Cindy\s*(?:中|里)/gi, `在 ${BRAND_NAME} 中`)
+    .replace(/\bin Cindy\b/gi, `in ${BRAND_NAME}`);
 }
 
 export type PluginCatalogPresentationItem<TInstalled> =

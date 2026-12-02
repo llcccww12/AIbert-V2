@@ -447,6 +447,18 @@
   min-height: 17rem;
 }
 
+.plugin-recommendation-slots:is([data-slot-count='1'], [data-slot-count='2']) {
+  grid-template-rows: none;
+}
+
+.plugin-recommendation-slots[data-slot-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.plugin-recommendation-slots:is([data-slot-count='1'], [data-slot-count='2']) > :first-child {
+  grid-row: auto;
+}
+
 .plugin-recommendation-progress {
   position: absolute;
   grid-area: 1 / 1 / 3 / 2;

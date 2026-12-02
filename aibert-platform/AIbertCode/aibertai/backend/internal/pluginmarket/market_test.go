@@ -1,7 +1,9 @@
 package pluginmarket
 
 import (
+	"bytes"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
@@ -20,19 +22,26 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	dir := t.TempDir()
 	const origin = "https://aibert.example"
 	const id = "c000000000000000000000001"
-	bytes := []byte("approved release bytes")
-	hash := sha256.Sum256(bytes)
+	archive := []byte("approved release bytes")
+	hash := sha256.Sum256(archive)
 	digest := hex.EncodeToString(hash[:])
+	picture, err := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3uQAAAAASUVORK5CYII=")
+	if err != nil {
+		t.Fatal(err)
+	}
+	iconHash := sha256.Sum256(picture)
+	iconDigest := hex.EncodeToString(iconHash[:])
 	approved := plugin{ID: id, GhostID: "release-check", CurrentRelease: release{
-		ID: digest, Version: "1.0.0", SHA256: digest, SizeBytes: int64(len(bytes)),
+		ID: digest, Version: "1.0.0", SHA256: digest, SizeBytes: int64(len(archive)),
 		PublishedAt: time.Now().UTC().Format(timestamp),
 		Manifest:    json.RawMessage(`{"id":"release-check","name":"Release Check","version":"1.0.0","author":"Original Author","description":"Cindy 内置的 Release Check"}`),
+		Icon:        &icon{SHA256: iconDigest, MIMEType: "image/png", SizeBytes: int64(len(picture))},
 	}}
 	catalog, err := json.Marshal([]plugin{approved})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for name, content := range map[string][]byte{"catalog.json": catalog, digest + ".cindy": bytes} {
+	for name, content := range map[string][]byte{"catalog.json": catalog, digest + ".cindy": archive, iconDigest + ".icon": picture} {
 		if err := os.WriteFile(filepath.Join(dir, name), content, 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -63,12 +72,46 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 		return res
 	}
 	request("/api/plugins", false, http.StatusUnauthorized)
-	request("/api/plugins?query=release-check", true, http.StatusOK)
+	request("/api/plugins/recommendations", false, http.StatusUnauthorized)
+	list := request("/api/plugins?query=release-check", true, http.StatusOK)
+	var listedView struct{ Plugins []plugin }
+	if err := json.Unmarshal(list.Body.Bytes(), &listedView); err != nil || len(listedView.Plugins) != 1 || listedView.Plugins[0].CurrentRelease.Icon == nil {
+		t.Fatalf("expected a catalog list icon: %s", list.Body)
+	}
 	detail := request("/api/plugins/"+id, true, http.StatusOK)
 	var detailView struct{ Plugin plugin }
 	if err := json.Unmarshal(detail.Body.Bytes(), &detailView); err != nil ||
 		detailView.Plugin.Description == nil || *detailView.Plugin.Description != "Cindy 内置的 Release Check" {
 		t.Fatal("desktop delivery metadata must match the original manifest")
+	}
+	image := detailView.Plugin.CurrentRelease.Icon
+	if image == nil || image.SHA256 != iconDigest || image.SizeBytes != int64(len(picture)) || image.MIMEType != "image/png" {
+		t.Fatal("detail image metadata must describe the package icon")
+	}
+	imageTicket, err := url.Parse(image.URL)
+	if err != nil || imageTicket.Scheme != "https" || imageTicket.Host != "aibert.example" || imageTicket.Path != objectPath {
+		t.Fatal("image must use the configured object origin")
+	}
+	if result := request(imageTicket.RequestURI(), false, http.StatusOK); !bytes.Equal(result.Body.Bytes(), picture) || result.Header().Get("Content-Type") != "image/png" {
+		t.Fatal("image delivery must return the exact package icon with its raster MIME type")
+	}
+	badImage := *imageTicket
+	badQuery := imageTicket.Query()
+	badQuery.Set("mime", "image/gif")
+	badImage.RawQuery = badQuery.Encode()
+	request(badImage.RequestURI(), false, http.StatusNotFound)
+	badQuery.Del("kind")
+	badImage.RawQuery = badQuery.Encode()
+	request(badImage.RequestURI(), false, http.StatusNotFound)
+	recommendations := request("/api/plugins/recommendations?publishers=public&usage=none", true, http.StatusOK)
+	var pool struct {
+		Plugins                []plugin
+		WindowStart, WindowEnd time.Time
+	}
+	if err := json.Unmarshal(recommendations.Body.Bytes(), &pool); err != nil || len(pool.Plugins) != 1 ||
+		pool.Plugins[0].CurrentRelease.Icon == nil || pool.Plugins[0].CurrentRelease.Manifest != nil ||
+		pool.WindowEnd.Sub(pool.WindowStart) != 24*time.Hour {
+		t.Fatalf("invalid recommendation pool: %s", recommendations.Body)
 	}
 	response := request("/api/plugins/"+id+"/releases/"+digest+"/download", true, http.StatusOK)
 	var grant struct{ URL string }
@@ -79,7 +122,7 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	if err != nil || ticket.Scheme != "https" || ticket.Host != "aibert.example" {
 		t.Fatal("delivery URL must use configured origin")
 	}
-	if object := request(ticket.RequestURI(), false, http.StatusOK); object.Body.String() != string(bytes) {
+	if object := request(ticket.RequestURI(), false, http.StatusOK); !bytes.Equal(object.Body.Bytes(), archive) {
 		t.Fatal("delivery bytes differ from approved release")
 	}
 	listing := request("/plugin-market", true, http.StatusOK)
@@ -105,6 +148,10 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 	}
 	request("/api/plugins/"+id, true, http.StatusNotFound)
 	request(ticket.RequestURI(), false, http.StatusNotFound)
+	request(imageTicket.RequestURI(), false, http.StatusNotFound)
+	if body := request("/api/plugins/recommendations", true, http.StatusOK).Body.String(); strings.Contains(body, id) {
+		t.Fatalf("disabled plugin recommended: %s", body)
+	}
 	setEnabled("true")
 	request("/api/plugins/"+id, true, http.StatusOK)
 

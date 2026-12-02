@@ -2440,6 +2440,7 @@ interface ElectronAPI {
   authCancelAddAccount: () => Promise<void>;
   authEnterLocal: () => Promise<AuthStateChangePayload>;
   getAlbertAccountProfile: () => Promise<import('../shared/albertAccountProfile').AlbertAccountProfile | null>;
+  openAlbertPluginMarketAdmin: () => Promise<void>;
   listAlbertMcpConnectors: () => Promise<import('../shared/customMcp').AlbertMcpConnector[]>;
   signInToAlbert: () => Promise<{
     state: AuthStateChangePayload;

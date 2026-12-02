@@ -16,6 +16,7 @@ import {
   type GhostToolDecl,
   type InstalledGhost,
 } from '../../../../shared/ghost';
+import { brandProductCopy } from '@cindy/maker-shared/branding';
 import { installedGhostStoragePart } from '../../../../shared/pluginIdentity';
 import type { PluginMarketItem } from '../../../../shared/pluginMarket';
 import { marketItemMatchesInstalledGhost, type PluginPresentationOrigin } from './pluginMarketPresentation';
@@ -315,8 +316,8 @@ export function toGhostPluginListItem(
             ? 'publicInstall' as const : undefined,
       installationNamespace: typeof ghost.namespace === 'string' ? ghost.namespace : undefined,
     } : {}),
-    name: display.name,
-    description: display.description,
+    name: brandProductCopy(display.name),
+    description: brandProductCopy(display.description),
     publisherKind: presentation?.publisherKind,
     origin: ghost.publishingSource?.kind === 'public-market' ? 'public'
       : ghost.publishingSource?.kind === 'local' || (ghost.namespaceState === 'confirmed' && ghost.namespace === 'local') ? 'local'
@@ -329,7 +330,7 @@ export function toGhostPluginListItem(
     builtin: ghost.builtin === true,
     tabPanel: manifest.panel?.position === 'tab',
     hasMainView: manifest.mainView !== undefined,
-    mainViewTitle: manifest.mainView ? (manifest.mainView.title ?? manifest.name) : null,
+    mainViewTitle: manifest.mainView ? brandProductCopy(manifest.mainView.title ?? manifest.name) : null,
     retirement: ghost.retirement,
     oauthAuthorizationExpired: ghost.oauthAuthorizationExpired !== undefined,
     installationSource: ghost.installationSource,

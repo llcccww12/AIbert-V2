@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { mountPage, subscription } from '../../ui-page/harness';
 import { ModelSelector } from '../../../src/renderer/components/new-chat/ModelSelector';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ModelGroupsConfig, ModelGroupSelection } from '../../../src/shared/modelGroups';
 
 const EFFORTS = ['low', 'medium', 'high'];

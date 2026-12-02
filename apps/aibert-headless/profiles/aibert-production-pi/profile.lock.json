@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "status": "frozen",
+  "profileId": "aibert-production-pi",
+  "profileFile": "profile.example.json",
+  "profileFileSha256": "0c099d205213ba1cff59163c16b06ddf4aca691c2001e1ea06d6225becafd61c",
+  "profileDigest": "6824510f1a48267e36275abdd5a96f5ccc9d6639b6d1714f18c89bc017be51cb",
+  "systemPromptDigest": "4b167f128350e7f9e1c1c3267fa70c0755845ee55cf85753e1af06b50394405c",
+  "agentBinaryVersion": "1.5.2",
+  "upstreamCommit": "fa3fc88d37d205ea993a67d85612fa9a5436fae5"
+}

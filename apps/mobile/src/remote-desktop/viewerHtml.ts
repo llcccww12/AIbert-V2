@@ -1,9 +1,9 @@
-import { remoteDesktopViewerHtml as createHtml } from "@cindy/maker-shared/remote-desktop-mobile";
+import { remoteDesktopViewerHtml as createHtml } from "@aibert/maker-shared/remote-desktop-mobile";
 import {
   DESKTOP_KEY_CODES,
   REMOTE_DESKTOP_NETWORK,
   REMOTE_DESKTOP_ICE_SERVERS,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 export function remoteDesktopViewerHtml(
   surface: string,
   foreground: string,

@@ -12,7 +12,7 @@
  * 在 ast 层后处理一刀：扫描 link 节点，url 命中 CJK / 全角范围就在那里切断，
  * 把切掉的尾巴作为 text 节点放回 link 后面，保持 visible text 与 href 一致。
  *
- * 切边规则在 `@cindy/maker-shared/url-text-boundary`：本插件只负责认出
+ * 切边规则在 `@aibert/maker-shared/url-text-boundary`：本插件只负责认出
  * GFM autolink literal、把尾巴拆回 text，并在 query 后补回被拆开的括号。
  *
  * 仅处理「children 只有一个 text 且 value === url」这种 autolink literal 形态；
@@ -27,7 +27,7 @@ import { visit, SKIP } from 'unist-util-visit';
 import {
   clipBareHttpAutolink,
   markdownWrapMarkerFromPrefix,
-} from '@cindy/maker-shared/url-text-boundary';
+} from '@aibert/maker-shared/url-text-boundary';
 import { findLinkifyMatches } from './userMessageLinkify';
 
 function hasSamePosition(a: Link, b: Text): boolean {

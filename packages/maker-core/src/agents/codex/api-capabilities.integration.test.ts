@@ -56,15 +56,15 @@ it.skipIf(!binaryPath).each([
     onCodexLocalModelsListed: () => { publishedOAuth = true; },
     prepareCodexExtraSpawnConfig: async () => ({
       extraArgs: [
-        '-c', 'model_provider="cindy_custom_probe"',
-        '-c', `model_providers.cindy_custom_probe={name="OpenAI",base_url="http://127.0.0.1:${address.port}/v1",wire_api="responses",requires_openai_auth=false,env_key="CINDY_TEST_KEY",request_max_retries=0,supports_websockets=false}`,
+        '-c', 'model_provider="aibert_custom_probe"',
+        '-c', `model_providers.aibert_custom_probe={name="OpenAI",base_url="http://127.0.0.1:${address.port}/v1",wire_api="responses",requires_openai_auth=false,env_key="CINDY_TEST_KEY",request_max_retries=0,supports_websockets=false}`,
         '-c', 'check_for_update_on_startup=false', '-c', 'analytics.enabled=false',
-        '-c', 'mcp_servers.cindy_memory={command="false",enabled=false}',
+        '-c', 'mcp_servers.aibert_memory={command="false",enabled=false}',
       ],
       extraEnv: { CINDY_TEST_KEY: 'fixture-only' },
       codexProxyActive: true, codexOpenAiWebSocketsEnabled: false,
-      codexDefaultModelProviderId: 'cindy_custom_probe',
-      codexCustomProviderRoutes: [{ providerId: 'openai-api', modelProviderId: 'cindy_custom_probe',
+      codexDefaultModelProviderId: 'aibert_custom_probe',
+      codexCustomProviderRoutes: [{ providerId: 'openai-api', modelProviderId: 'aibert_custom_probe',
         capabilities: {}, responseModels: [modelId] }],
     }),
     auth: {

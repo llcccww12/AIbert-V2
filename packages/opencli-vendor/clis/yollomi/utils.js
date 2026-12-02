@@ -1,5 +1,5 @@
-import { recipeFileExistsSync, recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/cindy/host';
-import { readRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { recipeFileExistsSync, recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/aibert/host';
+import { readRecipeFileSync } from '@jackwener/opencli/aibert/host';
 /**
  * Yollomi API utilities — browser cookie strategy.
  *

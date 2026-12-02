@@ -1,7 +1,7 @@
 import { useWallpaper, wallpaperRaisedFill } from '@/theme/wallpaper';
 import type { ResolveChatServerMedia } from '@/chat/chatServerClient';
-import { canStopBotGroupSpeaker } from '@cindy/maker-shared/botGroupChat';
-import { canMentionAllInBotGroup, interleaveBotGroupWork } from '@cindy/maker-shared/botGroupPresentation';
+import { canStopBotGroupSpeaker } from '@aibert/maker-shared/botGroupChat';
+import { canMentionAllInBotGroup, interleaveBotGroupWork } from '@aibert/maker-shared/botGroupPresentation';
 import type { BotGroupWorkRow } from './BotGroupWorkArea';
 import { ComposerPullThroughScrollView, useComposerPullThroughBridge } from './composerPullThrough';
 import { DockKeyboardBottomSpacer } from './ComposerDockKeyboardFollow';
@@ -12,7 +12,7 @@ import { useTaskListBack } from '@/utils/useTaskListBack';
 import { BotGroupProcess, BotGroupProcessCacheProvider } from './BotGroupProcess';
 import { useGroupPersonalMask } from './useGroupPersonalMask';
 import { GroupMaskAvatar, GroupMaskStatus, GroupMaskSettingsSheet, GroupMaskCatchupSheet } from './GroupMaskControls';
-import { BOT_GROUP_PERSONAL_REPLIES_ENABLED, type ChatMaskMention } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_PERSONAL_REPLIES_ENABLED, type ChatMaskMention } from '@aibert/maker-shared/botGroupChat';
 import { deviceDisplayName } from '@/device-link/deviceName';
 import { BotGroupTopicImageShare } from './BotGroupTopicImageShare';
 import { ShareMessageCheckbox } from './ShareMessageCheckbox';
@@ -55,7 +55,7 @@ import { useAdaptiveWindow } from '@/platform/AdaptiveWindowContext';
 import { sessionPaneLayout } from './sessionPaneLayout';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import {
   BOT_GROUP_REMOTE_COLLECTION_ID,
   isBotGroupRuntimeFailureCode,
@@ -74,7 +74,7 @@ import {
   type BotGroupPlanStepView,
   type BotGroupPlanView,
   type BotGroupRemoteChatData,
-} from '@cindy/maker-shared/botGroupChat';
+} from '@aibert/maker-shared/botGroupChat';
 import {
   BOT_GROUP_JOIN_SUMMARY_NAMES,
   botGroupComposerPlanState,
@@ -91,8 +91,8 @@ import {
   openBotGroupPlan,
   type BotGroupThreadFilter,
   type BotGroupUnreadBoundary,
-} from '@cindy/maker-shared/botGroupPresentation';
-import { collectBotMessageTimeGroups, formatBotMessageGroupTime } from '@cindy/maker-shared/botTimeline';
+} from '@aibert/maker-shared/botGroupPresentation';
+import { collectBotMessageTimeGroups, formatBotMessageGroupTime } from '@aibert/maker-shared/botTimeline';
 import { markRemoteResourceRead, readRemoteResourceReadAt } from '@/device-link/remoteResourceCache';
 import { useIsFocused } from 'expo-router';
 import { AppState } from 'react-native';

@@ -1,10 +1,10 @@
 import { sharedTurnReceipt } from '../remote-agent/sharedTurnValue.js';
 import { companyModelTokens, takeCompanyTurn, type CaptureCompanyUsage } from '../usage/companyTokenFacts.js';
 import { captureTurnUsageContext, tokenAttribution, turnBillingSource, type TurnUsageContext } from './turnUsageContextCore.js';
-import { isTerminalAgentErrorEvent, type AgentEvent, type Session } from '@cindy/maker-core';
+import { isTerminalAgentErrorEvent, type AgentEvent, type Session } from '@aibert/maker-core';
 
 import { aggregateTurnUsageDetails, buildTurnUsageDetails, type TurnUsageDetails } from '../../shared/turnUsageDetails.js';
-import { isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
+import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
 
 import { readClaudeApiKey } from './turnUsagePorts.js';
 import { getCodexProxyAuthInjection } from './turnUsagePorts.js';
@@ -28,7 +28,7 @@ import {
   sumTurnUsageSegments,
 } from '../usage/turnCostCalculator.js';
 import { isExclusiveXaiModelId } from '../../shared/subscriptionModels.js';
-import { isCodexGatewayWireModel } from '@cindy/model-providers';
+import { isCodexGatewayWireModel } from '@aibert/model-providers';
 import { sumMoneyByCurrency, type RegionalMoney } from '../../shared/regionalMoney.js';
 import { recordProviderAccountActivity, triggerClaudeSubscriptionUsageRefresh, triggerXaiSubscriptionUsageRefresh } from './turnUsagePorts.js';
 import { isClaudeSubscriptionProviderId } from '../maker-host/subscription-account-kind.js';

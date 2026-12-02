@@ -1,4 +1,4 @@
-import type { InteractionDecision, InteractionRequest } from '@cindy/maker-core';
+import type { InteractionDecision, InteractionRequest } from '@aibert/maker-core';
 import type { SharedPermission } from './sharedPermission.js';
 
 const PERMISSION_INTERACTION_TIMEOUT_MS = 10 * 60 * 1000;

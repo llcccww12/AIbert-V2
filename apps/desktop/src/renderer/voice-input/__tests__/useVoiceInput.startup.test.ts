@@ -5,7 +5,7 @@ import { Schema } from '@tiptap/pm/model';
 import { EditorState } from '@tiptap/pm/state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PcmChunk } from '../WebMicAudioEngine';
-import type { VoiceInputRendererEvent } from '@cindy/voice-input-core';
+import type { VoiceInputRendererEvent } from '@aibert/voice-input-core';
 
 const mocks = vi.hoisted(() => ({
   translate: (key: string) => key,

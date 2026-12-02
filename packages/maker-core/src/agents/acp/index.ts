@@ -9,9 +9,9 @@
 export {
   ACP_ELICITATION_CREATE_METHOD,
   ACP_PROTOCOL_VERSION,
-  readAcpCindyRequestUsage,
+  readAcpAIbertRequestUsage,
   type AcpAuthMethod,
-  type AcpCindyRequestUsage,
+  type AcpAIbertRequestUsage,
   type AcpConfigOption,
   type AcpElicitationResult,
   type AcpElicitationValue,
@@ -69,7 +69,7 @@ export {
   type AcpEndpointLauncher,
 } from './acp-agent.js';
 export {
-  CINDY_PLUGIN_GATEWAY_MCP_SERVER,
+  AIBERT_PLUGIN_GATEWAY_MCP_SERVER,
   collectPluginEngineSkillNames,
   defusePluginEngineHandoffPrefix,
   defusePluginEngineSlashMentions,

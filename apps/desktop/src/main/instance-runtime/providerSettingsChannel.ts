@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/model-providers';
+import type { AgentKind } from '@aibert/model-providers';
 import {
   CLOUD_MODEL_CALLS,
   CLOUD_PROVIDER_SETTINGS_CHANNEL,

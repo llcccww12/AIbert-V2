@@ -1,4 +1,4 @@
-import { buildUserProvider, type CustomProviderConfig } from '@cindy/model-providers';
+import { buildUserProvider, type CustomProviderConfig } from '@aibert/model-providers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const store = vi.hoisted(() => ({
   getCustomProvider: vi.fn(),

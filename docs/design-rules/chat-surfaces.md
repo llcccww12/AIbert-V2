@@ -8,6 +8,8 @@
 
 Chat prose and compact code use the existing `chatChrome.ts` presentation entry; activity rows reuse `activityRowChrome.ts`. Keep user/assistant, tool, code, thinking and media theme aliases local. Icon actions use the ordinary pill frame with their contextual targets, visible keyboard focus and a Tip; a hidden message action bar becomes visible when keyboard focus enters it. Media previews and content-clipping cards retain their content geometry under §5. Do not change message identity, streaming, history, Diff Worker/virtualization or media/file lifecycles to share presentation.
 
+In AIbert, work-log rows use readable titles for the host’s MCP calls. A recorded plugin call can show the installed name and icon when its identity resolves uniquely. Historical directives retain their original scope.
+
 **IM context card disclosures (owner-confirmed HTML direction, registered 2026-09-12, #4367):** `HookTaskCard` has two narrowly scoped bare-text controls: long-body expand/collapse and the attached-context disclosure. Both remain frameless in resting, hover and expanded states; group contents also have no background frame. This records the confirmed quiet presentation, not a general exemption for chat actions. Both controls share a minimum 24px hit height/width and 4px vertical padding, retain native button keyboard activation, and use a separate visible `focus-ring` box-shadow ring. Text uses `text-tertiary`, with `text-secondary` on hover, in both modes; context text may wrap. The outer message card retains its existing content-clipping treatment. This registration does not assert real-client visual acceptance; Light/Dark HTML previews are not client screenshots.
 
 **Desktop group member-joined disclosure.** `BotGroupMemberJoinedNotice` (`BotGroupTimelineItem.tsx`) displays one or two names as centered notice text. When three or more names are grouped, the centered summary is a frameless text button that toggles the full list in place. Both states stay frameless at rest and on hover, with `--text-tertiary` at rest and `--text-secondary` on hover. Keyboard focus draws a 2px `--focus-ring` with `rounded-lg` shaping the ring. The button exposes its state through `aria-expanded`.
@@ -114,7 +116,7 @@ Decision: [#6796, maintainer confirmation](https://github.com/makecindy/cindy/is
 11px 字号、28px 最小点击高度，颜色走现有语义 token，键盘焦点可见。
 不铺两行摘要、不另放展开/完整对话按钮。点击直接打开原只读往来页，返回原主任务位置。
 长名字在可用宽度内省略，完整标签保留在可访问名称和悬停提示。手机沿用已有触摸热区。
-内部往来不制造用户未读；执行与提醒边界见 `cindy-bots-runtime.md` §6.1。
+内部往来不制造用户未读；执行与提醒边界见 `bot-runtime.md` §6.1。
 2026-11-08 起伙伴私信已移除（伙伴之间改用 `send_to_session`），不再产生新入口；历史入口照常打开只读往来页。
 
 ### Stream pacing

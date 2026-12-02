@@ -1,4 +1,4 @@
-import type { PiNativeModelSpec } from '@cindy/maker-core';
+import type { PiNativeModelSpec } from '@aibert/maker-core';
 
 import { isCuratedQwen38Tag } from '../../shared/localModelRuntime.js';
 

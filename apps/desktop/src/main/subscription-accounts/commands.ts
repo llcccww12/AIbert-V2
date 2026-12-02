@@ -10,7 +10,7 @@ import {
 } from '../../shared/subscriptionAccounts.js';
 import { knownRouteStrategy } from '../../shared/routeStrategy.js';
 import { accountIdValid } from './store.js';
-import { GHOST_HARNESS_ACCOUNT_SECRET_MAX } from '@cindy/plugin-protocol';
+import { GHOST_HARNESS_ACCOUNT_SECRET_MAX } from '@aibert/plugin-protocol';
 
 /** A plugin engine sign-in choice; secrets only for plugin engines (the caller restricts origins). */
 function pluginLoginFields(value: Record<string, unknown>, providerId: string): { methodId?: string; secret?: string } {

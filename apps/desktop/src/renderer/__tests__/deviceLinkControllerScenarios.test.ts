@@ -54,8 +54,8 @@ vi.mock('@/lib/composerDraftStore', () => ({
 }));
 
 import { makerChatStore, getRemoteHistoryView, type HistoryChatMessage } from '@/lib/makerChatStore';
-import { projectHistoryView, HistoryViewHandoff } from '@cindy/maker-shared/message-window';
-import { getLatestMessageTodoState } from '@cindy/maker-shared/message-render';
+import { projectHistoryView, HistoryViewHandoff } from '@aibert/maker-shared/message-window';
+import { getLatestMessageTodoState } from '@aibert/maker-shared/message-render';
 import { remoteProjectsStore } from '@/features/device-link/remoteProjectsStore';
 import { readCachedMessages, clearCachedMessages } from '@/features/device-link/mirrorCacheClient';
 import { clearSystemSessionAttention, setRemoteReceiptDisplayReady } from '@/lib/sessionAttentionStore';

@@ -4,7 +4,7 @@ vi.mock("lucide-react-native", () => ({ ListChecks: () => null }));
 import ts from 'typescript';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import { buildMobileHomePresentation, type MobileHomeSessionLike } from '@/session/mobileHome';
 import { buildHomeScopeMenuItems, buildHomeScopePullDownActions } from '@/session/homeChromeMenus';
 import { splitSharedHomeGroup } from '@/session/sharedHomeGroup';

@@ -19,7 +19,7 @@ import type {
   PiNativeManagementCommand,
   PiManagedCommandFailure,
   PiNativePackageEntry,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import matter from 'gray-matter';
 
 import {

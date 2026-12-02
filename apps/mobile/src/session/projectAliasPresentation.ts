@@ -1,6 +1,6 @@
-import { resolveProjectAliasForSessions, type ProjectAliasesByDevice } from '@cindy/maker-shared/project-alias-sync';
-import { collapseWorktreeDirForGrouping } from '@cindy/maker-shared/worktree-paths';
-import { stripTrailingPathSeparators } from '@cindy/maker-shared/path-text';
+import { resolveProjectAliasForSessions, type ProjectAliasesByDevice } from '@aibert/maker-shared/project-alias-sync';
+import { collapseWorktreeDirForGrouping } from '@aibert/maker-shared/worktree-paths';
+import { stripTrailingPathSeparators } from '@aibert/maker-shared/path-text';
 import type { RemoteSession } from './types';
 
 /** Route names are only a first-paint hint, never authority after a host snapshot arrives. */

@@ -56,7 +56,7 @@ export default {
         await ui.capture('task-panel');
         return;
       }
-      const row = page.locator('[data-plugin-engine-model="acp-plugin:_root__cindy-antigravity-acp:agy#gemini-4-neon"]').first();
+      const row = page.locator('[data-plugin-engine-model="acp-plugin:_root__aibert-antigravity-acp:agy#gemini-4-neon"]').first();
       await row.hover();
       await row.locator('[data-row-quick-config]').click();
       await raise();
@@ -66,7 +66,7 @@ export default {
       return;
     }
     if (ui.case === 'antigravity-quota') {
-      const agyQuota = page.locator('[data-plugin-engine-quota="acp-plugin:_root__cindy-antigravity-acp:agy"]');
+      const agyQuota = page.locator('[data-plugin-engine-quota="acp-plugin:_root__aibert-antigravity-acp:agy"]');
       await agyQuota.waitFor();
       const groupParts = agyQuota.locator('[data-plugin-engine-quota-group]');
       if ((await groupParts.count()) !== 2) {

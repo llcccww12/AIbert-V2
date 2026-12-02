@@ -84,7 +84,7 @@ describe("outbox-owned attachment bytes", () => {
       uri += encodeURIComponent(name).replace(/\./g, '%2E') + '/';
     }
     fs.directories.set(decodeURIComponent(uri), ['slot-0.txt', 'slot-1.txt']);
-    fs.ledger.set('cindy.mobile.outbox.v1.fixture', JSON.stringify(r));
+    fs.ledger.set('aibert.mobile.outbox.v1.fixture', JSON.stringify(r));
     fs.readDirectoryAsync.mockImplementation(async (path) => fs.directories.get(decodeURIComponent(path)) ?? []);
     fs.getInfoAsync.mockImplementation(async (path) => ({ exists: true, isDirectory: fs.directories.has(decodeURIComponent(path)), size: 24 }));
     await initializeOutboxFiles();
@@ -107,7 +107,7 @@ describe("outbox-owned attachment bytes", () => {
     for (const accountId of ['alice', 'bob']) {
       const r = { ...record, version: 1, accountId, item: { ...record.item, sessionId: 'session.name' }, uploads: [{ fileName: 'slot-0.jpg' }] } as DurableOutboxRecord;
       const dir = durableOutboxDirectory(r);
-      fs.ledger.set(`cindy.mobile.outbox.v1.${accountId}/mac/session/id`, JSON.stringify(r));
+      fs.ledger.set(`aibert.mobile.outbox.v1.${accountId}/mac/session/id`, JSON.stringify(r));
       fs.directories.set(root + accountId + '/', ['mac']);
       fs.directories.set(root + accountId + '/mac/', ['session.name']);
       fs.directories.set(root + accountId + '/mac/session%2Ename/', ['id', 'uncommitted']);
@@ -124,7 +124,7 @@ describe("outbox-owned attachment bytes", () => {
     expect(fs.deleteAsync).toHaveBeenCalledTimes(4);
   });
   it('blocks copying and deletion on a corrupt ledger, then retries safely', async () => {
-    fs.ledger.set('cindy.mobile.outbox.v1.broken', '{broken');
+    fs.ledger.set('aibert.mobile.outbox.v1.broken', '{broken');
     await expect(retainOutboxFile(record, 0, source)).rejects.toThrow();
     expect(fs.copyAsync).not.toHaveBeenCalled();
     expect(fs.deleteAsync).not.toHaveBeenCalled();

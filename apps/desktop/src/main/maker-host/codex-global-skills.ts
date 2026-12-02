@@ -15,7 +15,7 @@ import {
 export const CODEX_LEGACY_CODEX_SKILLS_LINK_NAME = 'xdt-codex';
 export const CODEX_SHARED_AGENTS_SKILLS_LINK_NAME = 'xdt-agents';
 
-type SourceName = 'codex' | 'agents' | `cindy-${string}`;
+type SourceName = 'codex' | 'agents' | `aibert-${string}`;
 type LinkStatus = ManagedLinkStatus;
 
 export interface CodexGlobalSkillSourceResult {
@@ -41,8 +41,8 @@ interface PrepareOptions {
   managedSkills?: readonly { path?: string; claudeCommandName: string }[];
 }
 
-export function codexManagedSkillLinkName(command: string): `cindy-${string}` {
-  return `cindy-${encodeURIComponent(command)}`;
+export function codexManagedSkillLinkName(command: string): `aibert-${string}` {
+  return `aibert-${encodeURIComponent(command)}`;
 }
 
 function isManagedSkillTarget(target: string, roots: readonly string[]): boolean {
@@ -142,7 +142,7 @@ export async function prepareCodexGlobalSkillsLinks(
   }
   const foreignLinks = new Set<string>();
   for (const entry of await fsp.readdir(paths.skillsDir)) {
-    if (!entry.startsWith('cindy-')) continue;
+    if (!entry.startsWith('aibert-') && !entry.startsWith('cindy-')) continue;
     const link = path.join(paths.skillsDir, entry);
     if (!(await fsp.lstat(link)).isSymbolicLink()) continue;
     const rawTarget = await fsp.readlink(link);
@@ -188,7 +188,7 @@ export async function prepareCodexGlobalSkillsLinks(
   // All callers share the same success contract: a verified managed Skill must
   // have its current entry. User compatibility roots retain warning semantics.
   const failedManagedSource = sources.find(
-    (source) => source.name.startsWith('cindy-') && !['linked', 'kept'].includes(source.status),
+    (source) => source.name.startsWith('aibert-') && !['linked', 'kept'].includes(source.status),
   );
   if (failedManagedSource) {
     throw new Error(

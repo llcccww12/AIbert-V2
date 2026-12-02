@@ -43,11 +43,11 @@ export const SENSITIVE_CREDENTIAL_PATH_PATTERN_SPECS = [
     source: String.raw`\bid_rsa\b|\bid_ed25519\b|\bid_ecdsa\b|\bid_dsa\b|\.pem\b|\.p12\b|\.pfx\b|\.key\b`,
     flags: "i",
   },
-  // 远端 agent home(CC/Codex 的 ~/.xdt-server/v1/ 亦然)由 Cindy 托管,内含
+  // 远端 agent home(CC/Codex 的 ~/.xdt-server/v1/ 亦然)由 AIbert 托管,内含
   // daemon env-file、codex-home 凭证、cc-manager 配置等真值 —— LLM 无合法
   // 读取场景,任一 harness 一律拦截(R5 安全审计 C-1)。
   { source: String.raw`(?:^|[\\/\s'"~])\.xdt-server\b`, flags: "i" },
-  // Cindy 托管的插件引擎隔离账号目录(<userData>/owners/<account>/plugin-engine-accounts/...)
+  // AIbert 托管的插件引擎隔离账号目录(<userData>/owners/<account>/plugin-engine-accounts/...)
   // 内含插件引擎的本地文件型登录凭证(例如 Antigravity 隔离账号的 OAuth token);
   // 锚定 owners/<account>/plugin-engine-accounts 与 cindy-<owner摘要>- 避免误伤本仓源码路径。
   {
@@ -86,7 +86,7 @@ export const REVIEW_SENSITIVE_CREDENTIAL_PATH_PATTERN_SPECS = [
   // bounded without leaving readable ignored content outside that baseline.
   { source: String.raw`(?:^|[\\/])node_modules(?:[\\/]|$)`, flags: "i" },
   // Cindy's managed harness binaries and local build cache are executable
-  // runtime inputs, not reviewable source artifacts. A real Cindy worktree is
+  // runtime inputs, not reviewable source artifacts. A real AIbert worktree is
   // larger than the bounded content fingerprint if these generated payloads
   // remain readable, so every harness excludes the same paths.
   {

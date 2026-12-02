@@ -211,7 +211,7 @@ function contactChangeTargetBody(
   return target.type === "phone" ? { phone: target.phone } : { email: target.email };
 }
 
-export class CindyAuthClient {
+export class AIbertAuthClient {
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
 

@@ -3,9 +3,9 @@
  */
 import { ipcMain } from 'electron';
 import { z } from 'zod';
-import type { Session } from '@cindy/maker-core';
-import { isSubagentParentToolUseId } from '@cindy/maker-shared/message-render';
-import { isProductTurnDoneEvent, isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
+import type { Session } from '@aibert/maker-core';
+import { isSubagentParentToolUseId } from '@aibert/maker-shared/message-render';
+import { isProductTurnDoneEvent, isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
 import { WORKING_PHASES, isCompactingWorkingStatus, hasPublicWorkingSubject, publicToolPhase, publicToolResultPhase, type WorkingPhase } from '../../shared/workingStatus.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { SUPPORTED_LOCALES } from '../../shared/locale.js';

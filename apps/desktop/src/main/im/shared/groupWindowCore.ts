@@ -1,4 +1,4 @@
-import { CHANNEL_HISTORY_MAX_MESSAGES, CHANNEL_HISTORY_MAX_CHARS, CHANNEL_HISTORY_ENTRY_MAX_CHARS, truncateChannelHistory, selectChannelHistory } from '@cindy/slack-hook-protocol';
+import { CHANNEL_HISTORY_MAX_MESSAGES, CHANNEL_HISTORY_MAX_CHARS, CHANNEL_HISTORY_ENTRY_MAX_CHARS, truncateChannelHistory, selectChannelHistory } from '@aibert/slack-hook-protocol';
 /**
  * 官方/个人 Telegram bot 群消息窗口共享核心。
  *
@@ -6,7 +6,7 @@ import { CHANNEL_HISTORY_MAX_MESSAGES, CHANNEL_HISTORY_MAX_CHARS, CHANNEL_HISTOR
  * 读写、GC、游标与统计均不得跨命名空间。
  */
 
-import { GROUP_HISTORY_NOTE } from '@cindy/im';
+import { GROUP_HISTORY_NOTE } from '@aibert/im';
 import { and, desc, eq, gt, like, lt, lte, or, sql, type SQL } from 'drizzle-orm';
 
 import { getDbClient, tryGetDbClient } from '../../localDb/client/current';
@@ -83,7 +83,7 @@ export interface GroupWindowEntryInput {
   author: { name: string; isBot?: boolean };
   text: string;
   fileNames?: string[];
-  imageRefs?: import('@cindy/im').TelegramHistoryImageRef[];
+  imageRefs?: import('@aibert/im').TelegramHistoryImageRef[];
   sentAt: number;
 }
 
@@ -648,7 +648,7 @@ export async function assembleGroupWindowContext(args: {
   if (lines.length === 0) return { prefix: '', messageCount: 0, commit };
   if (truncated) lines.unshift('[... 更早的消息已省略 ...]');
   const imageLookupNote = args.historyMediaToolsAvailable !== false && picked.some((row) => row.hasImageRefs)
-    ? '\n用户问到上文图片且本轮未附图时，可用 cindy_group_history 的 get_images 按图片消息号取图；不确定消息号时先用 search 定位。'
+    ? '\n用户问到上文图片且本轮未附图时，可用 aibert_group_history 的 get_images 按图片消息号取图；不确定消息号时先用 search 定位。'
     : '';
   const triggerRow = args.triggerMessageId
     ? rows.find((row) => row.messageId === args.triggerMessageId)

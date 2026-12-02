@@ -1,1 +1,1 @@
-export { buildDraftWorkerInitialTask } from '@cindy/maker-shared/orca-team';
+export { buildDraftWorkerInitialTask } from '@aibert/maker-shared/orca-team';

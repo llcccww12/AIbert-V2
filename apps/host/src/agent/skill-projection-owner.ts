@@ -22,8 +22,9 @@ import {
   withSharedSkillRootsLock,
   withStableOwnerBoundaryMutation,
 } from '../../../desktop/src/main/authBoundaryQuarantine.ts';
-import { ghostSkillPluginRoot, removeGhostSkillLinksForRoots } from '../../../desktop/src/main/cindy-brain/skillSlot.ts';
+import { ghostSkillPluginRoot, removeGhostSkillLinksForRoots } from '../../../desktop/src/main/plugin-runtime/skillSlot.ts';
 import { ownerScopedPath } from '../../../desktop/src/main/dataOwnerPath.ts';
+import { PLUGIN_RUNTIME_DIR, PREVIOUS_PLUGIN_RUNTIME_DIR } from '../../../desktop/src/main/plugin-runtime/repoRoot.ts';
 import { listLegacyOwnerProjectionRoots } from '../../../desktop/src/main/ownerProjectionRoots.ts';
 
 /** serve: this process never publishes the projection owner. */
@@ -37,12 +38,12 @@ export function allowSkillProjectionOwnerCommit(): void {
 }
 
 /**
- * The desktop's listGhostOwnerProjectionRoots (cindy-brain/index.ts) for an explicit owner: that
- * owner's brain, cindy-brain and ghost-install-state, plus every legacy and per-owner root.
+ * The desktop's listGhostOwnerProjectionRoots (plugin-runtime/index.ts) for an explicit owner: that
+ * owner's current and legacy plugin roots and approval state, plus every legacy and per-owner root.
  */
 export function ghostOwnerProjectionRoots(userDataDir: string, ownerId: string | null): string[] {
   return [...new Set([
-    ...(ownerId ? ['brain', 'cindy-brain', 'ghost-install-state'].map(part => ownerScopedPath(userDataDir, ownerId, part)) : []),
+    ...(ownerId ? ['brain', PREVIOUS_PLUGIN_RUNTIME_DIR, PLUGIN_RUNTIME_DIR, 'ghost-install-state'].map(part => ownerScopedPath(userDataDir, ownerId, part)) : []),
     ...listLegacyOwnerProjectionRoots(userDataDir),
   ])];
 }

@@ -1108,7 +1108,7 @@ test('defaultHumanSeed: 全量 legacy + unassigned,protected 与迁移状态正�
   assert.equal(seed.includes('| legacy |'), true);
   assert.equal(seed.includes('| pilot |'), false);
   assert.equal(seed.includes('Mobile 已纳入同一台账的静态入口发现'), true);
-  assert.equal(seed.includes('cindy-updater/ui'), true);
+  assert.equal(seed.includes('desktop-updater/ui'), true);
   assert.equal(seed.includes('DESIGN.md §16 登录链路'), true);
   assert.equal(seed.includes('DESIGN.md §15 CINDY 皮肤族'), true);
   assert.equal(seed.includes('exceptions/color.md 语义豁免色族消费者'), true);

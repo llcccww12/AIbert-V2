@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   AuthApiError,
   captchaRequiredActionForVerificationKind,
-  CindyAuthClient,
+  AIbertAuthClient,
   discoverSsoOrgRealm,
   parseAccountDeletionReceiptRecord,
   parseAuthSessionRecord,
@@ -28,7 +28,7 @@ function response(status: number, data: unknown): AuthFetchResponse {
 const fakeSecret = (...parts: string[]) => parts.join("-");
 
 function client(fetch: AuthFetch = vi.fn(async () => response(200, {}))) {
-  return new CindyAuthClient({
+  return new AIbertAuthClient({
     baseUrl: "https://auth.example.com/",
     region: "cn",
     deviceId: "device-1",
@@ -38,11 +38,11 @@ function client(fetch: AuthFetch = vi.fn(async () => response(200, {}))) {
   });
 }
 
-describe("CindyAuthClient", () => {
+describe("AIbertAuthClient", () => {
   it.each(["request", "response"] as const)("reports the original %s error before mapping it", async (stage) => {
     const original = new TypeError("socket closed", { cause: new Error("proxy rejected CONNECT") });
     const onRequestError = vi.fn();
-    const instance = new CindyAuthClient({
+    const instance = new AIbertAuthClient({
       baseUrl: "https://auth.example.com", region: "cn", deviceId: "device-1", clientType: "desktop",
       fetch: async () => {
         if (stage === "request") throw original;
@@ -61,7 +61,7 @@ describe("CindyAuthClient", () => {
   it("ignores a failing error logger without changing the mapped request error", async () => {
     const onRequestError = vi.fn(() => { throw new Error("logger unavailable"); });
     const original = new TypeError("proxy refused tunnel");
-    const instance = new CindyAuthClient({
+    const instance = new AIbertAuthClient({
       baseUrl: "https://auth.example.com", region: "cn", deviceId: "device-1", clientType: "desktop",
       fetch: async () => { throw original; },
       onRequestError,
@@ -76,7 +76,7 @@ describe("CindyAuthClient", () => {
 
   it("returns parsed HTTP error text to the caller without sending it to the exception logger", async () => {
     const onRequestError = vi.fn();
-    const instance = new CindyAuthClient({
+    const instance = new AIbertAuthClient({
       baseUrl: "https://auth.example.com", region: "cn", deviceId: "device-1", clientType: "desktop",
       fetch: async () => response(400, { error: { code: "INVALID_PARAMS", message: "private display name rejected" } }),
       onRequestError,
@@ -91,7 +91,7 @@ describe("CindyAuthClient", () => {
   // runLoginAction treats TOKEN_EXPIRED as a dead ticket and clears private
   // state; folding it into AUTH_REQUEST_FAILED leaves that ticket in place.
   // 测试价值
-  // - 生产入口与可观察结果：CindyAuthClient.refresh；非 429 的 error.code 原样成为 AuthApiError.code，被拒时变成 AUTH_REQUEST_FAILED
+  // - 生产入口与可观察结果：AIbertAuthClient.refresh；非 429 的 error.code 原样成为 AuthApiError.code，被拒时变成 AUTH_REQUEST_FAILED
   // - Bug／规则依据：PR #9574 Codex P2；authManager runLoginAction 依赖 TOKEN_EXPIRED
   // - 现有覆盖缺口：相邻用例只覆盖 INVALID_PARAMS 透传，没有覆盖会被 Token 前缀误伤的码，也没有覆盖错误码上的密钥与手机号形态
   // - 最小失败输入：401 + error.code=TOKEN_EXPIRED（修复前变成 AUTH_REQUEST_FAILED）；sk- 与纯数字手机号仍必须变成 AUTH_REQUEST_FAILED
@@ -129,7 +129,7 @@ describe("CindyAuthClient", () => {
   // Native SyntaxError.message includes body excerpts even when no response object is logged.
   it.each([200, 400])("logs only the JSON error type for a malformed %s response", async (status) => {
     const onRequestError = vi.fn();
-    const instance = new CindyAuthClient({
+    const instance = new AIbertAuthClient({
       baseUrl: "https://auth.example.com", region: "cn", deviceId: "device-1", clientType: "desktop",
       fetch: async () => new Response("private display name", { status }),
       onRequestError,
@@ -497,7 +497,7 @@ describe("CindyAuthClient", () => {
 
   /*
    * 测试价值（注册确认 / 扫码登录 wire 契约）
-   * - 生产入口与可观察结果：CindyAuthClient 请求体与 URL、loginOutcomeSchema / qrLoginPollSchema 解析、
+   * - 生产入口与可观察结果：AIbertAuthClient 请求体与 URL、loginOutcomeSchema / qrLoginPollSchema 解析、
    *   reduceAuthFlow 投影、二维码链接编解码；对应 auth-server signup_confirmation_v1 与 /api/auth/qr-login。
    * - 规则依据：docs/dev-rules/protocol-compatibility.md §1（服务端先上线，老调用方不得收到新状态）。
    * - 现有覆盖缺口：既有用例只覆盖四种登录结果，未覆盖能力声明与新结果。
@@ -512,7 +512,7 @@ describe("CindyAuthClient", () => {
       return response(200, { status: "binding_required", bindType: "phone", bindTicket: "b" });
     });
     const legacy = client(fetch);
-    const opted = new CindyAuthClient({
+    const opted = new AIbertAuthClient({
       baseUrl: "https://auth.example.com", region: "global", deviceId: "device-1", clientType: "mobile",
       fetch, capabilities: [SIGNUP_CONFIRMATION_CAPABILITY],
     });
@@ -523,7 +523,7 @@ describe("CindyAuthClient", () => {
     expect(bodies[1]?.capabilities).toEqual([SIGNUP_CONFIRMATION_CAPABILITY]);
     expect(bodies[2]?.capabilities).toEqual([SIGNUP_CONFIRMATION_CAPABILITY]);
 
-    const authorize = (instance: CindyAuthClient, kind: "social" | "sso") => new URL(instance.buildAuthorizeUrl({
+    const authorize = (instance: AIbertAuthClient, kind: "social" | "sso") => new URL(instance.buildAuthorizeUrl({
       kind, providerOrConnectionId: "google", redirectUri: "http://127.0.0.1/cb", codeChallenge: "c", state: "s",
     }));
     expect(authorize(opted, "social").searchParams.get("capabilities")).toBe(SIGNUP_CONFIRMATION_CAPABILITY);
@@ -589,7 +589,7 @@ describe("CindyAuthClient", () => {
     }))).toEqual({ kind: "handoff", region: "global", id, scanToken });
 
     const tampered = new URL(link);
-    tampered.searchParams.set("cindy_login", "eyJ2IjoxLCJrIjoicyIsInIiOiJtYXJzIn0");
+    tampered.searchParams.set("aibert_login", "eyJ2IjoxLCJrIjoicyIsInIiOiJtYXJzIn0");
     expect(decodeQrLoginUrl(tampered.toString())).toBeNull();
     expect(decodeQrLoginUrl("https://cindy.app/download/")).toBeNull();
     expect(decodeQrLoginUrl("WIFI:S:home;T:WPA;P:secret;;")).toBeNull();
@@ -1053,7 +1053,7 @@ describe("soleAutoStartSsoMethod", () => {
 
 describe("discoverSsoOrgRealm", () => {
   // 测试价值
-  // - 生产入口与可观察结果：discoverSsoOrgRealm + CindyAuthClient；显式企业入口可使用唯一有效区域。
+  // - 生产入口与可观察结果：discoverSsoOrgRealm + AIbertAuthClient；显式企业入口可使用唯一有效区域。
   // - Bug／规则依据：国内发现成功、国际区返回非 JSON 418 时被合成为 ORG_REALM_UNAVAILABLE。
   // - 现有覆盖缺口：原用例要求另一侧明确未找到，没有覆盖显式入口与默认严格策略的区别。
   // - 最小失败输入：cn 有可用 SSO 连接，global 返回非 JSON 418，allowPartialSuccess=true。
@@ -1084,7 +1084,7 @@ describe("discoverSsoOrgRealm", () => {
     }),
   });
   const apiClient = (region: "cn" | "global", fetch: AuthFetch) =>
-    new CindyAuthClient({
+    new AIbertAuthClient({
       baseUrl: `https://${region}.example.invalid`,
       region,
       deviceId: "test-device",

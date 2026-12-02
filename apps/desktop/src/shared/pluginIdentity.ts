@@ -1,4 +1,4 @@
-import { isValidPluginNamespace } from '@cindy/plugin-protocol';
+import { isValidPluginNamespace } from '@aibert/plugin-protocol';
 import { ghostInstallApprovalToken, ghostPartition, isValidGhostId, type GhostInstallApproval } from './ghost.js';
 
 /** Host-owned authoring domain; never an organization identity. */

@@ -6,7 +6,7 @@
  * 两处必须同源, 否则同一个 'xd' 在模型选择器里是「Cindy AI」、在用量页却是「xd」。
  */
 
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 export const PROVIDER_TITLE_KEY: Record<string, string> = {
   anthropic: 'settings.providers.anthropic.title',

@@ -8,9 +8,9 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { DeviceInfo } from '@cindy/device-link-protocol';
-import { nodeRelayAuthCrypto } from '@cindy/device-link/node-relay-crypto';
-import { isRelayPublicKey, verifyRelayDeviceCert, type RelayDeviceCert } from '@cindy/device-link/relay-auth';
+import type { DeviceInfo } from '@aibert/device-link-protocol';
+import { nodeRelayAuthCrypto } from '@aibert/device-link/node-relay-crypto';
+import { isRelayPublicKey, verifyRelayDeviceCert, type RelayDeviceCert } from '@aibert/device-link/relay-auth';
 import { createSecret, hashSecret, isSha256Hex } from './credentials';
 import { RelayError } from './errors';
 

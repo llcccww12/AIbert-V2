@@ -4,7 +4,7 @@
  * providers and MCP without credentials, built-in tool switches, this computer's access
  * switches and interface preferences. One failure never stops the rest.
  */
-import type { CustomProviderConfig } from '@cindy/model-providers';
+import type { CustomProviderConfig } from '@aibert/model-providers';
 
 import type { CustomMcpConfig } from '../../../shared/customMcp';
 import type {

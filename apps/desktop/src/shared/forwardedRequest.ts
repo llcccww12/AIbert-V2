@@ -11,7 +11,7 @@ import ja from '../renderer/i18n/locales/ja/common.json';
 import ko from '../renderer/i18n/locales/ko/common.json';
 import zhHantLzh from '../renderer/i18n/locales/zh-Hant-x-lzh/common.json';
 import zhHansLzh from '../renderer/i18n/locales/zh-Hans-x-lzh/common.json';
-export { verifiedOwnerRequestText } from '@cindy/maker-shared/auto-review-intent';
+export { verifiedOwnerRequestText } from '@aibert/maker-shared/auto-review-intent';
 
 // Keep every historical dialect readable: persisted receipts are verified byte-for-byte.
 const FORWARDED_REQUEST_COPY = {

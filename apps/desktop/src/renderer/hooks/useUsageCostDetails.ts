@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { normalizeUsageCostRows, type UsageCostRow } from '@cindy/maker-shared/usage-cost-details';
+import { normalizeUsageCostRows, type UsageCostRow } from '@aibert/maker-shared/usage-cost-details';
 import { estimatedSessionValueFor } from '@/lib/makerTransport';
 import {
   getDataOwnerGeneration,

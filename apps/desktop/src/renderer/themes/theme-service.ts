@@ -1,4 +1,4 @@
-import { MODEL_SPECTRUM_COLORS } from '@cindy/model-providers/branding';
+import { MODEL_SPECTRUM_COLORS } from '@aibert/model-providers/branding';
 import { colorRegistry } from './color-registry';
 import { Emitter } from './event';
 import type { ColorIdentifier, ColorValue, Theme } from './types';

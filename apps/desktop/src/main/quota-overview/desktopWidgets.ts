@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { app } from 'electron';
-import type { MobileUsageWidgetSnapshot } from '@cindy/maker-shared/device-link-contract';
+import type { MobileUsageWidgetSnapshot } from '@aibert/maker-shared/device-link-contract';
 
 import { onAppSessionInvalidated } from '../appSessionState.js';
 import { deviceName } from '../device-link/deviceName.js';
@@ -30,7 +30,7 @@ const log = createLogger('quota-overview:desktop-widgets');
 const requireNative = createRequire(__filename);
 
 /** Matches `DESKTOP_WIDGETS_ADDON_RELATIVE_PATH` in native/desktop-widgets/build.mjs. */
-const ADDON_RELATIVE_PATH = 'tools/desktop-widgets/cindy-desktop-widgets.node';
+const ADDON_RELATIVE_PATH = 'tools/desktop-widgets/aibert-desktop-widgets.node';
 /** Same file name the extension reads (`WidgetStore.fileURL` in MacWidgetSupport.swift). */
 const STORE_FILE = 'usage-widget-snapshot.json';
 const LOCAL_ID = 'local';

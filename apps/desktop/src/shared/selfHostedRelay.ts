@@ -2,7 +2,7 @@
  * 自建中转服务:main / preload / renderer 共用的 IPC 契约。
  * 方案见 docs/self-hosted-relay-plan.md。只接受本机应用窗口调用,不经设备互联代理。
  */
-import type { AgentNetSwitchDisableBlock, PeerAppUpdateRequest, RelayJoinErrorCode } from '@cindy/device-link';
+import type { AgentNetSwitchDisableBlock, PeerAppUpdateRequest, RelayJoinErrorCode } from '@aibert/device-link';
 export type { PeerAppUpdateRequest };
 
 export const SELF_HOSTED_RELAY_IPC = {
@@ -471,7 +471,7 @@ export function parseSelfHostedRelayCommand(raw: unknown): SelfHostedRelayComman
   }
 }
 
-/** 发给另一台电脑的请求，与 @cindy/device-link 的 AgentNetSwitchRequest 同形(那台电脑再校验一次)。 */
+/** 发给另一台电脑的请求，与 @aibert/device-link 的 AgentNetSwitchRequest 同形(那台电脑再校验一次)。 */
 export type PeerAgentNetRequest =
   | { action: 'status' }
   | { action: 'set'; enabled: boolean; switchId: string }

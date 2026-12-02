@@ -66,7 +66,7 @@ import {
   PREVIEW_FOOTER_ROW_HEIGHT,
   PREVIEW_HEADER_HEIGHT,
 } from "./PreviewChrome";
-import { previewSourceName } from "@cindy/maker-shared/attachment-preview";
+import { previewSourceName } from "@aibert/maker-shared/attachment-preview";
 import { useTheme, useThemedStyles, type ThemeColors } from "@/theme";
 import {
   isDesktopLocalMediaUrl,

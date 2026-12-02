@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { speakerModelAsset } from '@cindy/voice-input-core';
+import { speakerModelAsset } from '@aibert/voice-input-core';
 
 import {
   SpeakerProfileStorageUnavailableError,

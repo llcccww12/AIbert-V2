@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { CINDY_LEARN_SOURCE_DESCRIPTION } from '../../../../../shared/cindyBuiltInSkills';
+import { CINDY_LEARN_SOURCE_DESCRIPTION } from '../../../../../shared/builtInSkillIdentity';
 import { builtInSkillDescriptionKey, prioritizeCindyBuiltInSkills } from '../builtInSkillPresentation';
 
 describe('prioritizeCindyBuiltInSkills', () => {

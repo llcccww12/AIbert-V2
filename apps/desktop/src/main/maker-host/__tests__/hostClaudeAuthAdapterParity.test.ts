@@ -19,7 +19,7 @@
  *   Facts are synthetic; no CLI, network or real credential store is used.
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { AuthAdapter, AuthAdapterOptions, AuthState } from '@cindy/maker-core';
+import type { AuthAdapter, AuthAdapterOptions, AuthState } from '@aibert/maker-core';
 import { buildClaudeEnv } from '../../../../../../packages/maker-core/src/agents/claude-code/env-builder.js';
 import { resolveEffectiveCredentialModeFromAuthSource } from '../../../../../../packages/maker-core/src/agents/credential-mode.js';
 

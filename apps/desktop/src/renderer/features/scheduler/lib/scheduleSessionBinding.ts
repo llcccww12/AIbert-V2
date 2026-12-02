@@ -23,7 +23,7 @@ import {
   indexActiveOrcaWorkersByLead,
   type OrcaBoundSessionRef,
   type OrcaRetainedWorkerProjection,
-} from '@cindy/maker-shared/orca-team';
+} from '@aibert/maker-shared/orca-team';
 import { useCurrentAuthDeviceId } from '@/lib/authDeviceIdStore';
 import {
   listRetainedWorkerProjections,

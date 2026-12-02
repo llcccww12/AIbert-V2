@@ -1,5 +1,5 @@
-import { recipeOutputPath } from '@jackwener/opencli/cindy/host';
-import { readRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { recipeOutputPath } from '@jackwener/opencli/aibert/host';
+import { readRecipeFileSync } from '@jackwener/opencli/aibert/host';
 /**
  * linux.do unified feed — route latest/hot/top topics by site, tag, or category.
  *

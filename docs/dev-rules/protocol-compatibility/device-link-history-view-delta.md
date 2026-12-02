@@ -35,6 +35,6 @@
 
 旧被控端忽略该选项并返回普通页面；旧控制端从不携带，被控端不会返回 `same`。共享任务访客与
 供应商分享两端都不启用。relay 不解析隧道 payload，自建中转无需改动（互通验证见
-`pnpm --filter @cindy/device-link-relay run interop`）；无数据库 migration、权限或 Mobile 原生指纹变化。
+`pnpm --filter @aibert/device-link-relay run interop`）；无数据库 migration、权限或 Mobile 原生指纹变化。
 实现见 `packages/device-link/src/historyViewDelta.ts`、`apps/desktop/src/main/device-link/historyViewDelta.ts`，
 回归见 `client.test.ts`「历史页增量」与 Desktop `historyWorkPatch.test.ts`「history view delta」。

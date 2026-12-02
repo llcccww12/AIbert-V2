@@ -1,8 +1,8 @@
 import { mountPage, subscription } from '../../ui-page/harness';
 import { ModelSelector } from '../../../src/renderer/components/new-chat/ModelSelector';
 import { addModelFavorite } from '../../../src/renderer/state/modelFavorites';
-import { agentDeviceFavoriteSource } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers';
+import { agentDeviceFavoriteSource } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers';
 
 function providers(count: number, keyboard = false, remote = false): ProviderView[] {
   return ['openai', 'anthropic'].map((id, providerIndex) => {

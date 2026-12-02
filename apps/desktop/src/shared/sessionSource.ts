@@ -1,4 +1,4 @@
-import { CINDY_MAKE_ENABLED } from '@cindy/maker-shared/cindy-make-feature';
+import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 
 export const SESSION_SOURCES = [
   'desktop',

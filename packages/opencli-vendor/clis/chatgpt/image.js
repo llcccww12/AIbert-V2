@@ -1,4 +1,4 @@
-import { recipeFileExistsSync, resolveRecipePath, recipeOutputPath } from '@jackwener/opencli/cindy/host';
+import { recipeFileExistsSync, resolveRecipePath, recipeOutputPath } from '@jackwener/opencli/aibert/host';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as fs from 'node:fs';

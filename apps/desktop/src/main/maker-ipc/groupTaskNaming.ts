@@ -1,4 +1,4 @@
-import { formatTaskTopicTitle } from '@cindy/maker-shared/session-title';
+import { formatTaskTopicTitle } from '@aibert/maker-shared/session-title';
 
 export interface GroupTaskTopic {
   text: string;

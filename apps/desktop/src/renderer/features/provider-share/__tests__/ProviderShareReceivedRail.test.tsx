@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import type { ProviderShareInsights } from '../../../../shared/providerShareInsights';

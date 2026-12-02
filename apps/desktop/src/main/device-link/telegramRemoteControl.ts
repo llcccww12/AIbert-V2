@@ -24,7 +24,7 @@
  *     ownerUserId 是 Telegram 用户 id、botUsername 是 bot 身份, 都没有理由过网线。
  */
 
-import type { IMErrorCode, IMStatus } from '@cindy/im';
+import type { IMErrorCode, IMStatus } from '@aibert/im';
 
 import type { OfficialTelegramStatus } from '../../shared/hookControlIpc.js';
 import { pickOfficialTelegramStatus } from '../hook-control/officialTelegramStatus.js';
@@ -70,7 +70,7 @@ export function setTelegramRemoteSource(next: TelegramRemoteSource | null): void
 
 /** 过网线的最小状态投影(无凭证、无 owner id、无 bot 身份)。 */
 export interface TelegramRemoteStatus {
-  /** 与 @cindy/im 的 IMStatus.kind 同集合。 */
+  /** 与 @aibert/im 的 IMStatus.kind 同集合。 */
   kind: 'idle' | 'connecting' | 'connected' | 'conflict' | 'offline' | 'error';
   /** bot 数字 id;未绑定/未解析出时 null。控制端据此判断是否同一个 bot。 */
   appId: string | null;

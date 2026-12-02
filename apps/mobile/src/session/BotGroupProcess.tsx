@@ -5,8 +5,8 @@ import { startFocusedTopicSubscription } from '@/device-link/focusedTopicSubscri
 import { ActivityIndicator, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { mobileToolRowWording } from '@/i18n/toolWording';
-import { projectBotGroupProcess, readBotGroupProcessMessages, isBotGroupProcessMessageVisible, type BotGroupProcessRef, type BotGroupProcessMessage } from '@cindy/maker-shared/botGroupChat';
-import { projectWorkActivities, summarizeTeammateWork, teammateWorkSummaryText } from '@cindy/maker-shared/work-activity-projection';
+import { projectBotGroupProcess, readBotGroupProcessMessages, isBotGroupProcessMessageVisible, type BotGroupProcessRef, type BotGroupProcessMessage } from '@aibert/maker-shared/botGroupChat';
+import { projectWorkActivities, summarizeTeammateWork, teammateWorkSummaryText } from '@aibert/maker-shared/work-activity-projection';
 import { MainWindowActionButton } from '@/components/MobilePrimitives';
 import { Text } from '@/components/AppText';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';

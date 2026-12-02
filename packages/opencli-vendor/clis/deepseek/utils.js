@@ -1,5 +1,5 @@
-import * as __cindy_node_path from "node:path";
-import { readRecipeFileSync, statRecipeFileSync, resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import * as __aibert_node_path from "node:path";
+import { readRecipeFileSync, statRecipeFileSync, resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import { ArgumentError } from '@jackwener/opencli/errors';
 
 export const DEEPSEEK_DOMAIN = 'chat.deepseek.com';
@@ -378,7 +378,7 @@ async function waitForFilePreview(page, fileName) {
 }
 
 export async function sendWithFile(page, filePath, prompt) {
-    const path = __cindy_node_path;
+    const path = __aibert_node_path;
     const absPath = resolveRecipePath(filePath);
 
     let stats;

@@ -78,7 +78,7 @@ try {
     stdin: {
       resolveDir: scriptDir,
       contents: `
-    import { McpAppController } from '@cindy/maker-shared/mcp-app-controller';
+    import { McpAppController } from '@aibert/maker-shared/mcp-app-controller';
     window.testState = {sizes:[]};
     let frame;
     const controller = new McpAppController((_id,input)=>window.testHost.invoke(input),'task','card',
@@ -140,13 +140,13 @@ try {
     import { verifyComposerDrag } from './mcp-apps-composer-drag.verify.mjs';
     import { supportsComposerDrag } from '../src/main/mcp-apps/composerDrag.ts';
     import { saveAppDownload } from '../src/main/mcp-apps/downloadFile.ts';
-    import { buildRangedFileResponse } from '../src/main/cindy-media/rangeResponse.ts';
+    import { buildRangedFileResponse } from '../src/main/local-media/rangeResponse.ts';
     import { runInNewContext } from 'node:vm';
-    import { LibraryVault } from '../src/main/cindy-brain/libraryVault.ts';
-    import { GhostHandoffStore } from '../src/main/cindy-brain/handoffStore.ts';
-    import { GhostNetworkSlot } from '../src/main/cindy-brain/networkSlot.ts';
+    import { LibraryVault } from '../src/main/plugin-runtime/libraryVault.ts';
+    import { GhostHandoffStore } from '../src/main/plugin-runtime/handoffStore.ts';
+    import { GhostNetworkSlot } from '../src/main/plugin-runtime/networkSlot.ts';
     import { createPluginFileAccess } from '../src/main/mcp-apps/pluginFileAccess.ts';
-    import { GhostPipeDispatcher } from '../src/main/cindy-brain/pipeDispatcher.ts';
+    import { GhostPipeDispatcher } from '../src/main/plugin-runtime/pipeDispatcher.ts';
     import { createPluginAppTransport } from '../src/main/mcp-apps/pluginServer.ts';
     import { pluginAppResult, pluginModelResult } from '../src/main/mcp-apps/pluginCards.ts';
     import http from 'node:http';

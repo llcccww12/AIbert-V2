@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { RemoteAgentPollResult } from '@cindy/device-link';
-import type { AgentEvent, AgentSessionHandle } from '@cindy/maker-core';
-import { buildUserProvider } from '@cindy/model-providers';
+import type { RemoteAgentPollResult } from '@aibert/device-link';
+import type { AgentEvent, AgentSessionHandle } from '@aibert/maker-core';
+import { buildUserProvider } from '@aibert/model-providers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));

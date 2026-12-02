@@ -11,7 +11,7 @@ import {
   type StartSessionOptions,
   type UserContentBlock,
   type UserMessage,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { LocalAgentError, type LocalAgentOpen, type LocalAgentRuntime } from './server.js';
 import { LOCAL_AGENT_ROUTE } from './catalog.js';
 import { localAgentResumeId, readLocalAgentResumeId, type LocalAgentExecutionRoute, type LocalAgentRouteResolver } from './groupRoute.js';
@@ -25,7 +25,7 @@ import {
   bindHostedSessionProvider,
   getSessionProvider,
 } from '../maker-host/session-provider-store.js';
-import { buildMessageSourceNote } from '@cindy/maker-shared/message-source';
+import { buildMessageSourceNote } from '@aibert/maker-shared/message-source';
 
 // Hidden local application sessions never enter Maker's visible task registry.
 const localClaudeSessions = new Map<string, Session>();
@@ -146,7 +146,7 @@ export function createEventProjection(
         if (
           name.startsWith(`mcp__${mcpName}__`) ||
           name.startsWith(`mcp:${mcpName}:`) ||
-          ['cindy_mcp_call_tool', 'cindy_mcp_list_tools'].includes(name)
+          ['aibert_mcp_call_tool', 'aibert_mcp_list_tools'].includes(name)
         )
           ignoredTools.add(id);
         else if (id) emit({ type: 'tool_started', data: { id, name, arguments: d.input ?? {} } });

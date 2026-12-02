@@ -1,8 +1,8 @@
 import type { ProviderErrorCode } from '../../../shared/providerErrors';
 import { useRemoteProviderDisable } from '@/lib/remoteProviderDisable';
 import { Select } from '@/components/ui/select';
-import { duplicateSubscriptionProviders, listedSourceFolds } from '@cindy/model-providers';
-import { isProviderConnectionIcon, isProviderLogoKind } from '@cindy/model-providers/branding';
+import { duplicateSubscriptionProviders, listedSourceFolds } from '@aibert/model-providers';
+import { isProviderConnectionIcon, isProviderLogoKind } from '@aibert/model-providers/branding';
 import { useSettingsSubpageBack } from './useSettingsEscape';
 import { useRoutingReturn } from './useRoutingReturn';
 import { useSettingsSearchNavigation } from './SettingsSearchNavigation';
@@ -202,8 +202,8 @@ import { SettingsPageHeader } from '@/components/ui/settings-rows';
 import { LocalProviderImportButton } from './LocalProviderImportButton';
 import { providerGroupDeviceCount } from '../../../shared/providerGroup';
 import { applyProviderOrder } from '../../../shared/providerOrder';
-import type { AgentKind, CustomProviderConfig, ProviderView } from '@cindy/model-providers';
-import { isCustomRoutedProvider, isOrganizationManagedProvider, storedCustomProviderId } from '@cindy/model-providers';
+import type { AgentKind, CustomProviderConfig, ProviderView } from '@aibert/model-providers';
+import { isCustomRoutedProvider, isOrganizationManagedProvider, storedCustomProviderId } from '@aibert/model-providers';
 
 // 「智能路由」那一页点开才加载(与它还是单独一个设置页时一样)：它带着关系图、路由编辑和选模型面板一大串代码，
 // 跟着模型供应商页一起加载的话，打开模型供应商页要先等这些代码，「加载中」会多停一两秒。

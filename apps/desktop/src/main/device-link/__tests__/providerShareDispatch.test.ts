@@ -7,7 +7,7 @@ import {
   CONTROLLER_CAPABILITY_ORCA_CATALOG_INVALIDATIONS_V1, DEVICE_LINK_CAPABILITY_BACKGROUND_LINK_V1,
   PROVIDER_GROUP_CHANGED_CHANNEL, providerShareGuestPeer, PROVIDER_SHARE_RELAY_CAPABILITY,
   type DeviceLinkClient, type ProviderShareGroupState,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({ access: null as null | { shareId: string; memberId: string; providerId: string } }));

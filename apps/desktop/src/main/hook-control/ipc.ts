@@ -28,7 +28,7 @@ import { createHash, randomUUID } from 'node:crypto';
 
 import { app, ipcMain, BrowserWindow, shell, type IpcMainInvokeEvent } from 'electron';
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import { createLogger } from '../logger.js';
 import { t } from '../i18n.desktop.js';
@@ -132,7 +132,7 @@ import { createDesktopHookTransport } from './transport.desktop.js';
 import { registerSlackToolBridge, unregisterSlackToolBridge } from './slackToolBridge.js';
 import { createHookBindingStore } from './bindings.js';
 import { createHookRequestLedger } from './requestLedger.js';
-import { createHookMediaStore } from '../cindy-media/hookOutbox.js';
+import { createHookMediaStore } from '../local-media/hookOutbox.js';
 import {
   buildGroupContextPrefix,
   listTelegramKnownGroupsForStableBinding,

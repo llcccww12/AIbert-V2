@@ -36,7 +36,7 @@ vi.mock("expo-clipboard", () => ({
   getStringAsync: h.getString,
   setStringAsync: h.setString,
 }));
-vi.mock("../../modules/cindy-remote-presentation/src", () => ({
+vi.mock("../../modules/aibert-remote-presentation/src", () => ({
   remotePresentation: {
     clipboardVersion: h.version,
     syncClipboard: h.sync,

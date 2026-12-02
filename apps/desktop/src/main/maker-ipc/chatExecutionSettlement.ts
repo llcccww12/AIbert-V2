@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { resolveBotGroupMentions } from '@cindy/maker-shared/botGroupMentions';
+import { resolveBotGroupMentions } from '@aibert/maker-shared/botGroupMentions';
 import {
   BOT_GROUP_ATTACHMENTS_MAX, botGroupProcessCard, buildBotGroupQuoteCard, isBotGroupNoReplyText, readBotGroupQuote,
   type BotGroupLocalFailureDiagnostic, type BotGroupRuntimeFailureCode,

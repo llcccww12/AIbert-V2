@@ -36,6 +36,7 @@ out/
 apps/desktop/release/
 apps/desktop/resources/tools/
 # Generated at package time and embedded in the installed app's Resources.
+apps/desktop/resources/source-metadata.json
 apps/desktop/resources/cindy-source.json
 # build-remote-bundles.mjs 会在 dev/package/build 前重新生成这些目录。
 apps/desktop/resources/cc-manager/
@@ -45,7 +46,7 @@ apps/desktop/resources/remote-file-service/
 apps/desktop/resources/device-link-relay/
 apps/desktop/resources/agent-net/
 # Windows 打包时由 prePackage 现场 cargo build 生成并覆盖(forge.config.ts
-# buildCindyUpdater);源码在 apps/desktop/cindy-updater/,不入仓避免 4.5MB
+# buildCindyUpdater);源码在 apps/desktop/desktop-updater/,不入仓避免 4.5MB
 # 二进制持续消耗 Git LFS 流量。
 apps/desktop/resources/cindy-updater.exe
 apps/desktop/resources/aibert-updater.exe
@@ -83,6 +84,7 @@ downloads/
 apps/desktop/codex-home/
 # .cindy：本地私人配置与知识库，不入仓。
 .cindy/
+.aibert/
 
 # ── 设计与开发临时产物 ───────────────────────────────────────
 docs/superpowers/
@@ -201,6 +203,8 @@ apps/desktop/resources/builtin-ghosts/
 # Cindy Headless local plans and gateway configuration
 .cindy-headless/
 .cindy-headless.json
+.aibert-headless/
+.aibert-headless.json
 
 # 本地验收截图与设计稿等任务产物(只在本地保存,不入仓)。
 artifacts/

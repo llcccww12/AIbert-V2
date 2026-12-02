@@ -298,7 +298,7 @@ describe('buildPiAgent roster prompt assembly', () => {
     // Pi's MCP gateway instructions and native prompt. Previously Pi missed plans.
     expect(prompt.match(/## User-facing plans/gu)).toHaveLength(1);
     expect(prompt).toContain('Name the real action and visible result instead.');
-    expect(prompt).toContain('cindy_mcp_list_tools');
+    expect(prompt).toContain('aibert_mcp_list_tools');
     expect(prompt).not.toContain('## Skill source precedence');
     expect(state.args).not.toContain('--system-prompt');
     expect(getGhostRosterPrompt).toHaveBeenCalledWith({ workingDir });

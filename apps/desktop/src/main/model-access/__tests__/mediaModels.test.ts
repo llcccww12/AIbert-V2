@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { selectExecutableCoreMediaModels } from '../../cindy-brain/cindyMediaCatalog.js';
+import { selectExecutableCoreMediaModels } from '../../plugin-runtime/aibertMediaCatalog.js';
 
 const serverApiFetchMock = vi.hoisted(() => vi.fn());
 const readModelDisableOverridesMock = vi.hoisted(() => vi.fn());
@@ -26,10 +26,10 @@ vi.mock('../../clientEndpointsService.js', () => ({
 vi.mock('../../maker-host/model-disable-store.js', () => ({
   readModelDisableOverrides: readModelDisableOverridesMock,
 }));
-vi.mock('../../cindy-media/providerMediaRuntime.js', () => ({
+vi.mock('../../local-media/providerMediaRuntime.js', () => ({
   listProviderMediaModels: listProviderMediaModelsMock,
 }));
-vi.mock('../../cindy-brain/mediaDisplayVisibility.js', () => ({
+vi.mock('../../plugin-runtime/mediaDisplayVisibility.js', () => ({
   isCatalogMediaModelVisible: isCatalogMediaModelVisibleMock,
 }));
 

@@ -335,12 +335,12 @@ describe('ClaudeCodeAgent plan mode', () => {
     await fs.writeFile(skillFile, [
       '---',
       'name: learn',
-      'description: Start Cindy Learn.',
+      'description: Start AIbert Learn.',
       '---',
       '',
       '# Trusted Learn instructions',
       '',
-      'Call the Cindy Learn host exactly once.',
+      'Call the AIbert Learn host exactly once.',
     ].join('\n'));
     const nextInput = queryPrompt[Symbol.asyncIterator]().next();
 
@@ -357,7 +357,7 @@ describe('ClaudeCodeAgent plan mode', () => {
       '',
       '# Trusted Learn instructions',
       '',
-      'Call the Cindy Learn host exactly once.',
+      'Call the AIbert Learn host exactly once.',
     ].join('\n'));
     await handle.close();
   });
@@ -386,7 +386,7 @@ describe('ClaudeCodeAgent plan mode', () => {
     await handle.send({ type: 'user', content: 'Plan the change.' });
     expect(handle.getPlanMode?.()).toBe(false);
     expect(handle.getExecutionPlanMode?.()).toBe(true);
-    for (const tool of ['Write', 'Bash', 'mcp__cindy__ghost_call']) {
+    for (const tool of ['Write', 'Bash', 'mcp__aibert__ghost_call']) {
       expect(await queryOptions.canUseTool!(tool, {}, { toolUseID: `plan-${tool}` })).toMatchObject({ behavior: 'deny' });
     }
     expect(await queryOptions.canUseTool!('Read', {}, { toolUseID: 'plan-read' })).toMatchObject({ behavior: 'allow' });
@@ -406,15 +406,15 @@ describe('ClaudeCodeAgent plan mode', () => {
   });
 
   it('passes a session-stable copy of host-owned allowedTools to the local SDK query', async () => {
-    const source = ['mcp__cindy__ghost_list', 'mcp__cindy_memory__list_tools'];
+    const source = ['mcp__aibert__ghost_list', 'mcp__aibert_memory__list_tools'];
     const { handle, queryOptions } = await startPlanSession(false, {
       claudeAllowedTools: source,
     });
     source.push('Bash');
 
     expect(queryOptions.allowedTools).toEqual([
-      'mcp__cindy__ghost_list',
-      'mcp__cindy_memory__list_tools',
+      'mcp__aibert__ghost_list',
+      'mcp__aibert_memory__list_tools',
     ]);
     expect(queryOptions.allowedTools).not.toBe(source);
     await handle.close();
@@ -651,7 +651,7 @@ describe('ClaudeCodeAgent plan mode', () => {
     const workingDir = await makeTempDir();
     const starts: Array<Record<string, unknown>> = [];
     const fakeQuery = createFakeQuery();
-    const source = ['mcp__cindy__ghost_forge_guide', 'mcp__cindy_helper__list_tools'];
+    const source = ['mcp__aibert__ghost_forge_guide', 'mcp__aibert_helper__list_tools'];
 
     const remoteCcQueryFactory: NonNullable<AgentDeps['remoteCcQueryFactory']> = async (args) => {
       starts.push(args.startParams);
@@ -672,8 +672,8 @@ describe('ClaudeCodeAgent plan mode', () => {
 
     expect(starts).toHaveLength(1);
     expect(starts[0]?.allowedTools).toEqual([
-      'mcp__cindy__ghost_forge_guide',
-      'mcp__cindy_helper__list_tools',
+      'mcp__aibert__ghost_forge_guide',
+      'mcp__aibert_helper__list_tools',
     ]);
     expect(starts[0]?.allowedTools).not.toBe(source);
     expect(sdkMock.query).not.toHaveBeenCalled();
@@ -1272,7 +1272,7 @@ describe('ClaudeCodeAgent plan mode', () => {
     const configDir = await makeTempDir();
     process.env.CLAUDE_CONFIG_DIR = configDir;
     const workingDir = await makeTempDir();
-    const fakeQuery = createFakeQuery(['cindy_orca']);
+    const fakeQuery = createFakeQuery(['aibert_orca']);
     fakeQuery.setPermissionMode.mockRejectedValue(new Error('remote control RPC failed'));
     const oauthAuth: AuthAdapter = {
       async getState() { return { authenticated: true, authSource: 'oauth' }; },
@@ -1292,7 +1292,7 @@ describe('ClaudeCodeAgent plan mode', () => {
         proposedMode = args.startParams.permissionMode;
         args.startParams.permissionMode = 'default';
         args.startParams.mcpServers = {
-          cindy_orca: { type: 'http', url: 'http://127.0.0.1/mcp/cindy_orca' },
+          aibert_orca: { type: 'http', url: 'http://127.0.0.1/mcp/aibert_orca' },
         };
         return fakeQuery as never;
       },
@@ -1493,8 +1493,8 @@ describe('ClaudeCodeAgent plan mode', () => {
     expect(fakeQuery.setPermissionMode).not.toHaveBeenCalled();
 
     await handle.setPlanMode?.(false);
-    // 退出计划模式落到最新的底层档。Cindy 档 'auto'(Auto-review)映射到 SDK 'default'
-    // —— 不再透传 'auto' 给 CC(canUseTool 才会触发,由 Cindy 策略审查),见 toSdkPermissionMode。
+    // 退出计划模式落到最新的底层档。AIbert 档 'auto'(Auto-review)映射到 SDK 'default'
+    // —— 不再透传 'auto' 给 CC(canUseTool 才会触发,由 AIbert 策略审查),见 toSdkPermissionMode。
     expect(fakeQuery.setPermissionMode).toHaveBeenLastCalledWith('default');
     await handle.close();
   });

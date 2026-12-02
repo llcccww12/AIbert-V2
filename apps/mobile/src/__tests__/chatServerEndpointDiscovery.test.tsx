@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { getBundledEndpointManifest } from '@cindy/maker-shared/client-endpoints';
+import { getBundledEndpointManifest } from '@aibert/maker-shared/client-endpoints';
 
 const h = vi.hoisted(() => ({
   auth: { user: { id: 'phone-owner' }, accountGeneration: 1, apiFetch: vi.fn(), getAccessToken: vi.fn() },
@@ -64,7 +64,7 @@ beforeEach(() => {
   // reset-modules: each case reconstructs process-owned endpoint/realm startup caches.
   vi.resetModules(); vi.clearAllMocks(); h.storage.clear(); h.history.clear(); h.sockets = [];
   vi.stubGlobal('__DEV__', false);
-  vi.stubEnv('EXPO_PUBLIC_CINDY_AUTH_REGION', 'global');
+  vi.stubEnv('EXPO_PUBLIC_AIBERT_AUTH_REGION', 'global');
   vi.stubEnv('EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL', bases.global);
   vi.stubEnv('EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL', bases.cn);
   h.auth.user = { id: 'phone-owner' }; h.auth.accountGeneration = 1;
@@ -147,7 +147,7 @@ it('updates cached external badges in both directions after snapshot failure', a
 });
 
 it.each(['cn', 'global'] as const)('release %s discovery feeds HTTP, WS and the phone owner identity', async region => {
-  vi.stubEnv('EXPO_PUBLIC_CINDY_AUTH_REGION', region);
+  vi.stubEnv('EXPO_PUBLIC_AIBERT_AUTH_REGION', region);
   vi.stubEnv('EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL', bases[region]);
   vi.stubEnv('EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL', bases[region === 'cn' ? 'global' : 'cn']);
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, text: async () => texts[region] })));
@@ -217,7 +217,7 @@ it('old cached discovery without chat reports configuration failure and retries 
   vi.useFakeTimers();
   const sourceUrl = `${bases.global}/endpoint.json`;
   const old = JSON.parse(texts.global); delete old.chatApiBaseUrl;
-  h.storage.set(`cindy.mobile.endpoint-manifest.v1.global.${encodeURIComponent(sourceUrl)}`, JSON.stringify({
+  h.storage.set(`aibert.mobile.endpoint-manifest.v1.global.${encodeURIComponent(sourceUrl)}`, JSON.stringify({
     savedAt: '2026-10-09T00:00:00Z', sourceUrl, manifestText: JSON.stringify(old),
   }));
   const fetch = vi.fn().mockRejectedValue(new TypeError('offline')); vi.stubGlobal('fetch', fetch);

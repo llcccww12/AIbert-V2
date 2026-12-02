@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { readMailCard } from '@cindy/maker-shared/ghost-card-form';
-import { ensureRemoteCard, getGhostCardSnapshot, retainRemoteCardSession, subscribeGhostCards } from '@/cindy-brain/ghostCardStore';
+import { readMailCard } from '@aibert/maker-shared/ghost-card-form';
+import { ensureRemoteCard, getGhostCardSnapshot, retainRemoteCardSession, subscribeGhostCards } from '@/plugin-runtime/ghostCardStore';
 import { MailCardEditor } from '@/components/chat/GhostToolCard';
 import { ChatSessionFileProvider } from '@/components/chat/ChatSessionFileContext';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';

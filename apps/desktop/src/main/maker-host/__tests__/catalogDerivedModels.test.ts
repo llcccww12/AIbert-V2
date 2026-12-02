@@ -12,9 +12,9 @@
 
 import { describe, it, expect } from 'vitest';
 
-import { BUNDLED_CATALOG, buildUserProvider } from '@cindy/model-providers';
-import type { Catalog, CatalogModel } from '@cindy/model-providers';
-import type { ModelDescriptor } from '@cindy/maker-core';
+import { BUNDLED_CATALOG, buildUserProvider } from '@aibert/model-providers';
+import type { Catalog, CatalogModel } from '@aibert/model-providers';
+import type { ModelDescriptor } from '@aibert/maker-core';
 
 import {
   deriveAvailableModels,

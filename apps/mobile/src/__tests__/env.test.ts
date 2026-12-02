@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
-import * as endpointContract from '@cindy/maker-shared/client-endpoints';
+import * as endpointContract from '@aibert/maker-shared/client-endpoints';
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_DEVICE_LINK_API_BASE_URL,
@@ -115,11 +115,15 @@ describe('mobile env', () => {
         const exports: Record<string, unknown> = {};
         const loaded: string[] = [];
         runInNewContext(compiled, {
-          exports, __DEV__: dev, process: { env: { EXPO_PUBLIC_CINDY_AUTH_REGION: region } },
+          exports, __DEV__: dev, process: { env: { EXPO_PUBLIC_AIBERT_AUTH_REGION: region } },
           require(id: string) {
             if (id === 'expo-application') return {};
             if (id === 'expo-constants') return { default: { expoConfig: null } };
-            if (id === '@cindy/maker-shared/client-endpoints') return endpointContract;
+            if (id === '@aibert/maker-shared/client-endpoints') return endpointContract;
+            if (id === './branding') return {
+              MOBILE_SOURCE_PREVIEW: false,
+              mobileAppScheme: (region: string) => ({ cn: 'aibertcn', global: 'aibert', dev: 'aibertdev' } as const)[region as 'cn' | 'global' | 'dev'],
+            };
             if (id === './endpointManifestLoader') return {};
             if (Object.hasOwn(manifests, id)) { loaded.push(id); return manifests[id]; }
             throw new Error(`Unexpected module: ${id}`);

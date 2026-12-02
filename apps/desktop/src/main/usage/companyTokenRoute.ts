@@ -1,4 +1,4 @@
-import type { RoutingDescriptor } from '@cindy/model-providers';
+import type { RoutingDescriptor } from '@aibert/model-providers';
 
 /** Use the actual runtime route, including the endpoint assigned to this organization. */
 export function directCompanyTokenRoute(

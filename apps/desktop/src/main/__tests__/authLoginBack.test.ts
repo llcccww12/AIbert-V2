@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { ScriptTarget, transpileModule } from 'typescript';
-import { AuthApiError, reduceAuthFlow, type ProviderConfig } from '@cindy/auth-client';
+import { AuthApiError, reduceAuthFlow, type ProviderConfig } from '@aibert/auth-client';
 import { describe, expect, it, vi } from 'vitest';
 import { loginPreparingErrorState, parseDesktopLoginAction } from '../../shared/authIpc';
 

@@ -258,7 +258,7 @@ it('offers one Cindy across computers without merging a custom namesake or unrel
   const cindy = result.current.options.find(bot => bot.id === 'cindy-default')!;
   expect(cindy.filterMemberKeys).toEqual([taskBotKey({ id: 'cindy-default' }), taskBotKey({ id: 'remote-cindy', deviceId: 'laptop' })]);
   expect(cindy.deviceName).toBeUndefined();
-  const { taskCreatorFilterKey } = await import('../cindyDeviceRoster');
+  const { taskCreatorFilterKey } = await import('../aibertDeviceRoster');
   const selected = [taskCreatorFilterKey(cindy)];
   const tasks = [session({ id: 'local-child' }), session({ id: 'remote-child', deviceLinkDeviceId: 'laptop', status: 'archived' }),
     session({ id: 'custom-child', deviceLinkDeviceId: 'laptop' }), session()];
@@ -284,7 +284,7 @@ it('hides retired copies and filters one cloud companion across its old and curr
   expect(option.id).toBe('cloud-bot');
   expect(option.deviceName).toBeUndefined();
   expect(option.filterMemberKeys).toContain(taskBotKey({ id: 'cloud-bot' }));
-  const { taskCreatorFilterKey } = await import('../cindyDeviceRoster');
+  const { taskCreatorFilterKey } = await import('../aibertDeviceRoster');
   const selection = [taskCreatorFilterKey(option)];
   expect(matchesTaskCreators(session({ id: 'local-child', status: 'archived' }), selection, result.current.index)).toBe(true);
   expect(matchesTaskCreators(session({ id: 'remote-child', deviceLinkDeviceId: 'laptop' }), selection, result.current.index)).toBe(true);

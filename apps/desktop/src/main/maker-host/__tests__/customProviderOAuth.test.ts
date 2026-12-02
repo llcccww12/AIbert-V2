@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from 'vitest';
 
-import { buildUserProvider, type CustomProviderConfig } from '@cindy/model-providers';
+import { buildUserProvider, type CustomProviderConfig } from '@aibert/model-providers';
 
 import {
   mergeDiscoveredModelsIntoConfig,

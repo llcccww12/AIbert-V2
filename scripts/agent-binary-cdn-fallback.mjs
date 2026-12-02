@@ -31,7 +31,7 @@ import { loadEndpointManifestBaseUrl } from './shared/client-endpoint-build-env.
 function getCdnBase() {
   return (
     process.env.XDT_CDN_BASE_URL?.trim().replace(/\/+$/, '') ||
-    loadEndpointManifestBaseUrl({ authRegion: process.env.CINDY_AUTH_REGION })
+    loadEndpointManifestBaseUrl({ authRegion: process.env.AIBERT_AUTH_REGION })
   );
 }
 

@@ -71,9 +71,10 @@ pub(crate) fn open(input: &Value) -> Result<Value, &'static str> {
     let signing_key = bytes(&config["peers"][from])?;
     if signing_key.len() != 32 || !NativeCrypto::verify(&signing_key, signed, signature) { return Err("UNTRUSTED_NOTIFICATION_SENDER"); }
     let payload = &a[8];
+    let deep_link = text(payload, "deepLink")?;
     if !matches!(text(payload, "category")?, "session-done" | "session-error" | "session-needs-reply")
-        || text(payload, "title")?.len() > 512 || text(payload, "deepLink")?.len() > 512
-        || !(text(payload, "deepLink")?.starts_with("cindy://") || text(payload, "deepLink")?.starts_with("/"))
+        || text(payload, "title")?.len() > 512 || deep_link.len() > 512
+        || !["aibert://", "aibertcn://", "aibertdev://", "cindy://", "/"].iter().any(|prefix| deep_link.starts_with(prefix))
     { return Err("INVALID_NOTIFICATION_PAYLOAD"); }
     // ASCII/base64 only across JNI; modified UTF-8 must never corrupt arbitrary notification text.
     Ok(json!({"id":a[5], "expiresAt":until, "payload":encoded(payload.to_string().as_bytes())}))

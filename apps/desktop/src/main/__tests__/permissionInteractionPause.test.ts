@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { InteractionDecision, InteractionRequest, InteractionResolver } from '@cindy/maker-core';
+import type { InteractionDecision, InteractionRequest, InteractionResolver } from '@aibert/maker-core';
 import { createSharedPermission, guardSharedPermissionAnswer, type SharedPermission } from '../maker-ipc/sharedPermission';
 import { schedulePendingInteractionTimeout } from '../maker-ipc/interactionTimeout';
 import { beginInteractionRoute, installDesktopInteractionHandler, type InteractionHandler, type InteractionSession } from '../maker-ipc/interactionRouter';

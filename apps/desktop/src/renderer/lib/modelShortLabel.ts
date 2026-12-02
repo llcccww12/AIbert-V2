@@ -13,7 +13,7 @@
  * 品牌名不翻译(规则 18):'Haiku 4.5' / 'Opus 4.8' / 'GPT-5.5' 跨语言一致。
  */
 
-import { stripCodexGatewayWirePrefix } from '@cindy/model-providers';
+import { stripCodexGatewayWirePrefix } from '@aibert/model-providers';
 
 /** 首字母大写(仅处理 ASCII 单词,够用)。 */
 function cap(s: string): string {

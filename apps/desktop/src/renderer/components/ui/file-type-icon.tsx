@@ -11,7 +11,7 @@ import {
   FileVideo,
   type LucideProps,
 } from 'lucide-react';
-import { FILE_VISUAL_GLYPHS, getFileVisualKind, type FileVisualInput } from '@cindy/maker-shared';
+import { FILE_VISUAL_GLYPHS, getFileVisualKind, type FileVisualInput } from '@aibert/maker-shared';
 
 const glyphs = {
   Database,

@@ -1,10 +1,10 @@
-import { createAutoReviewIntentProjection } from '@cindy/maker-shared/auto-review-intent';
+import { createAutoReviewIntentProjection } from '@aibert/maker-shared/auto-review-intent';
 import { createHash } from 'node:crypto';
 import {
   normalizeAutoReviewUserIntent,
   type AutoReviewRequest,
   type AutoReviewUserIntent,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type { PluginTeamPlan, PluginTaskRoute } from '../../shared/pluginTasks.js';
 import { isPluginTeamPlanWithinBudget } from '../../shared/pluginTasks.js';
 import type { StoredAutoReviewProjection } from '../localDb/autoReviewProjection.js';

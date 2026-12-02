@@ -11,9 +11,9 @@
  *   without relying on how often register.ts assigns it (the one changed line of the effort and Fast
  *   bodies).
  */
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
-import { effectiveSourceIdForModel, findCatalogModel, supportsSubscriptionFastPolicy } from '@cindy/model-providers';
-import type { Maker } from '@cindy/maker-core';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
+import { effectiveSourceIdForModel, findCatalogModel, supportsSubscriptionFastPolicy } from '@aibert/model-providers';
+import type { Maker } from '@aibert/maker-core';
 import { eq } from 'drizzle-orm';
 import { isIpcError } from '../../shared/ipc-errors.js';
 import { parseScheduledModelBaseline } from '../../shared/scheduledModelBaseline';

@@ -3,7 +3,7 @@
 // 本机锁屏后租约必须交还。既有用例只覆盖独立查看窗口。最小输入：一个假的页面 sender；unit tier。
 import { EventEmitter } from 'node:events';
 import { expect, it, vi } from 'vitest';
-import type { RemoteDesktopRequest } from '@cindy/device-link';
+import type { RemoteDesktopRequest } from '@aibert/device-link';
 import { LIVE_SCREEN_EMBED } from '../../../shared/remoteDesktopViewer';
 import { EmbeddedLiveScreens } from '../embedded';
 

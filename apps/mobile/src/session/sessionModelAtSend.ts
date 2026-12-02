@@ -1,4 +1,4 @@
-import { isSharedTaskPeer, type ProviderPickerModel } from '@cindy/device-link';
+import { isSharedTaskPeer, type ProviderPickerModel } from '@aibert/device-link';
 import { getCachedDeviceProviders, needsRetainedProviderModel, retainedProviderModelKey, type RetainedProviderCatalog } from '@/device-link/deviceProvidersCache';
 import { getCachedProviderShareCatalogs } from '@/device-link/providerShareCatalogCache';
 import { modelNeedsReselection } from './modelReselection';

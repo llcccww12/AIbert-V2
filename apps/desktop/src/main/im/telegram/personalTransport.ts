@@ -1,4 +1,4 @@
-import { createTelegramApiClient, createTelegramIM, type IMHost, type TelegramIMOptions } from '@cindy/im';
+import { createTelegramApiClient, createTelegramIM, type IMHost, type TelegramIMOptions } from '@aibert/im';
 import { buildPersonalBotCommandMenu } from '../shared/botCommands.js';
 
 type PersonalTransportOptions = Pick<TelegramIMOptions,

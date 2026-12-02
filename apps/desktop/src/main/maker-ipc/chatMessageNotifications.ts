@@ -1,4 +1,4 @@
-import { chatGroupNotificationMode } from '@cindy/maker-shared/botGroupChat';
+import { chatGroupNotificationMode } from '@aibert/maker-shared/botGroupChat';
 
 /** Live chat notifications. Server reads/mute state win over delayed or replayed socket events. */
 export interface ChatMessageNotification {

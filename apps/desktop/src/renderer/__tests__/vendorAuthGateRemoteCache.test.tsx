@@ -7,7 +7,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 const confirm = vi.fn(async () => true);
 const navigate = vi.fn();

@@ -89,7 +89,7 @@ import {
   useStartupOtaGate,
 } from '@/update/useStartupOtaGate';
 import { useUpdateChannelGate } from '@/update/useUpdateChannelGate';
-import type { UpdateChannel } from '@cindy/maker-shared/update-channel';
+import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 import { useStartupEndpointGate } from '@/config/useStartupEndpointGate';
 import { IS_OTA_SELFHOST } from '@/config/env';
 import { hasLiveNewSessionCreation } from '@/session/newSessionCreation';
@@ -454,7 +454,7 @@ function RootAfterUpdateChannel({ channel }: { channel: UpdateChannel }) {
         <RemoteHistoryPrefetchBridge />
         <UsageWidgetBridge />
         <AgentActivityBridge />
-        {/* 掌机模式:手柄语音键 / 焦点导航 / 副屏(仅含 cindy-handheld 的 Android 原生包,不渲染 UI) */}
+        {/* 掌机模式:手柄语音键 / 焦点导航 / 副屏(仅含 aibert-handheld 的 Android 原生包,不渲染 UI) */}
         <HandheldModeBridge />
         {/* 渲染兜底:启动稳定后,页面树里任何一处渲染报错都落到这里,显示可重新加载的错误页而不是
             让 App 退出。只包页面树、留在 AuthProvider / DeviceLinkProvider 里面:重新加载只重挂页面,

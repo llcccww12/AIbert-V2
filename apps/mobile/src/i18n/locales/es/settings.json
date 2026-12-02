@@ -77,11 +77,11 @@
       "options": {
         "none": "Ninguno",
         "custom": "Fondo de pantalla personalizado",
-        "cindy-whisper": "Susurro",
-        "cindy-night-glance": "Mirada nocturna",
-        "cindy-scarlet-stroll": "Paseo Escarlata",
-        "cindy-neon": "Silueta de neón",
-        "cindy-prism": "Fragmentos de prisma"
+        "whisper": "Susurro",
+        "night-glance": "Mirada nocturna",
+        "scarlet-stroll": "Paseo Escarlata",
+        "neon": "Silueta de neón",
+        "prism": "Fragmentos de prisma"
       }
     },
     "userBubble": {
@@ -114,8 +114,8 @@
       "options": {
         "default": "Predeterminado",
         "cat": "Gato negro",
-        "wordmark": "Logotipo de Cindy",
-        "mark": "Símbolo de Cindy"
+        "wordmark": "Logotipo de AIbert",
+        "mark": "Símbolo de AIbert"
       }
     }
   },
@@ -197,13 +197,13 @@
     "sectionTitle": "Notificaciones",
     "taskDone": "Notificaciones de mensajes y tareas",
     "taskDoneHint": "Recibe notificaciones de mensajes de chat y de tareas que terminan, fallan o necesitan tu respuesta.",
-    "permissionDenied": "Permite las notificaciones de Cindy en la configuración del sistema.",
+    "permissionDenied": "Permite las notificaciones de AIbert en la configuración del sistema.",
     "unregisterQueued": "Desactivado. La cancelación del registro finalizará cuando vuelvas a estar en línea.",
     "preview": "Mostrar vistas previas del chat",
     "background": "Notificaciones en segundo plano",
     "backgroundActive": "Recibiendo notificaciones en segundo plano",
     "backgroundStop": "Dejar de recibir",
-    "backgroundHint": "Cindy mantiene la conexión automáticamente si Google Push podría no estar disponible. Durante la conexión se muestra una notificación permanente.",
+    "backgroundHint": "AIbert mantiene la conexión automáticamente si Google Push podría no estar disponible. Durante la conexión se muestra una notificación permanente.",
     "googleUnavailable": "Google Push no está disponible. La conexión en segundo plano seguirá tus ajustes de notificaciones.",
     "backgroundModes": {
       "auto": "Automático",
@@ -211,8 +211,8 @@
       "off": "Desactivado"
     },
     "actionReplyPlaceholder": "Escriba una respuesta",
-    "actionNotDelivered": "No llegó a su ordenador. Abra Cindy para responder.",
-    "actionReplyNotDelivered": "Su respuesta no se envió. Abra Cindy para enviarla de nuevo: {{text}}",
+    "actionNotDelivered": "No llegó a su ordenador. Abra AIbert para responder.",
+    "actionReplyNotDelivered": "Su respuesta no se envió. Abra AIbert para enviarla de nuevo: {{text}}",
     "actionRequestEnded": "Esta solicitud ya fue respondida o ha caducado."
   },
   "about": {
@@ -280,9 +280,6 @@
     "sectionTitle": "Legales",
     "privacyPolicy": "Política de privacidad",
     "userAgreement": "Acuerdo de usuario",
-    "view": "Ver",
-    "openPrivacyPolicy": "Abrir la política de privacidad",
-    "openUserAgreement": "Abrir el acuerdo de usuario",
     "appFilingNumber": "Número de registro de la aplicación",
     "analytics": "Estadísticas de uso",
     "analyticsHint": "Si activas esta opción, usaremos un alias de cuenta y un identificador de dispositivo para conocer los inicios de la aplicación y las visitas recurrentes. Esto nos ayuda a mejorar el producto. Los pagos usan otro alias. Estas estadísticas no incluyen tus conversaciones, archivos ni instrucciones.\nLos registros antiguos contienen los ID de cuenta originales. Quien pueda consultarlos podría vincular un alias nuevo con esa cuenta si coincide el identificador de dispositivo.",
@@ -339,7 +336,7 @@
     "deleteConfirmTitle": "¿Eliminar término?",
     "deleteConfirmMessage": "Se eliminará «{{term}}» del diccionario sincronizado en tus dispositivos.",
     "editableHint": "Los cambios se sincronizan mediante tu equipo conectado. Los términos en caché siguen disponibles sin conexión.",
-    "upgradeDesktopHint": "Actualiza Cindy en tu equipo para editar términos desde este teléfono. Las entradas en caché siguen visibles."
+    "upgradeDesktopHint": "Actualiza AIbert en tu equipo para editar términos desde este teléfono. Las entradas en caché siguen visibles."
   },
   "voiceSpeakerFilter": {
     "actionFailed": "No se pudo guardar el cambio. Inténtalo de nuevo.",
@@ -451,13 +448,13 @@
   "handheld": {
     "sectionTitle": "Consola portátil",
     "label": "Modo portátil",
-    "entryHint": "Usa Cindy con el mando integrado de una consola portátil y mantén pulsada la tecla de voz para hablar.",
+    "entryHint": "Usa AIbert con el mando integrado de una consola portátil y mantén pulsada la tecla de voz para hablar.",
     "on": "Activado",
     "off": "Desactivado",
     "openAccessibility": "Abrir la configuración del modo portátil",
     "title": "Modo portátil",
-    "hint": "Usa Cindy solo con el mando: la cruceta o el stick izquierdo mueven el foco, A selecciona y B vuelve atrás.",
-    "saveFailed": "No se pudo guardar este ajuste. Seguirá activo hasta que cierres Cindy.",
+    "hint": "Usa AIbert solo con el mando: la cruceta o el stick izquierdo mueven el foco, A selecciona y B vuelve atrás.",
+    "saveFailed": "No se pudo guardar este ajuste. Seguirá activo hasta que cierres AIbert.",
     "reset": "Restablecer los valores predeterminados",
     "voiceKey": {
       "title": "Tecla de voz",
@@ -468,8 +465,8 @@
     "display": {
       "title": "Pantalla",
       "secondary": "Mostrar en la segunda pantalla",
-      "hint": "Cindy pasa a la segunda pantalla, como la inferior de una consola de doble pantalla. Al desactivar el modo portátil vuelve a la pantalla principal.",
-      "none": "Este dispositivo tiene una sola pantalla. Cindy se adapta a su tamaño.",
+      "hint": "AIbert pasa a la segunda pantalla, como la inferior de una consola de doble pantalla. Al desactivar el modo portátil vuelve a la pantalla principal.",
+      "none": "Este dispositivo tiene una sola pantalla. AIbert se adapta a su tamaño.",
       "current": "Pantalla actual",
       "single": "Pantalla principal"
     },
@@ -570,15 +567,15 @@
     "changeMainDirectory": "Cambiar"
   },
   "navigation": {
-    "unavailable": "No se pudo abrir la configuración del equipo de destino. Comprueba que esté conectado y permita el control remoto; actualiza Cindy si usa una versión antigua."
+    "unavailable": "No se pudo abrir la configuración del equipo de destino. Comprueba que esté conectado y permita el control remoto; actualiza AIbert si usa una versión antigua."
   },
   "qrLogin": {
     "scanTitle": "Escanear para entrar",
-    "hintLogin": "Escanea el código que muestra Cindy en tu computador",
-    "hintLoginDetail": "En el computador: ícono de teléfono junto a tu avatar → Controla Cindy de forma remota",
-    "cameraNeeded": "Cindy necesita la cámara para escanear",
+    "hintLogin": "Escanea el código que muestra AIbert en tu computador",
+    "hintLoginDetail": "En el computador: ícono de teléfono junto a tu avatar → Controla AIbert de forma remota",
+    "cameraNeeded": "AIbert necesita la cámara para escanear",
     "grantCamera": "Permitir la cámara",
     "openSettings": "Abrir Ajustes",
-    "wrongCode": "Este no es un código de inicio de sesión de Cindy"
+    "wrongCode": "Este no es un código de inicio de sesión de AIbert"
   }
 }

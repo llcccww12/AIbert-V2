@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { COMPANION_LIVE_CHANNEL, COMPANION_LIVE_VERSION, REMOTE_RESOURCE_LIST_CHANNEL } from '@cindy/device-link';
-import { resolveTeammateStatus, TEAMMATE_STATUS_ORDER, type TeammateStatus } from '@cindy/maker-shared/teammate-status';
-import type { SessionActivitySnapshot } from '@cindy/maker-shared/session-activity';
-import { answerKey, describePermissionAction, encodeMultiSelectAnswer, normalizeAskQuestions } from '@cindy/maker-shared/interaction';
-import type { PluginCompanionAdapter } from '../cindy-brain/pluginCompanionSlot.js';
+import { COMPANION_LIVE_CHANNEL, COMPANION_LIVE_VERSION, REMOTE_RESOURCE_LIST_CHANNEL } from '@aibert/device-link';
+import { resolveTeammateStatus, TEAMMATE_STATUS_ORDER, type TeammateStatus } from '@aibert/maker-shared/teammate-status';
+import type { SessionActivitySnapshot } from '@aibert/maker-shared/session-activity';
+import { answerKey, describePermissionAction, encodeMultiSelectAnswer, normalizeAskQuestions } from '@aibert/maker-shared/interaction';
+import type { PluginCompanionAdapter } from '../plugin-runtime/pluginCompanionSlot.js';
 import type {
   PluginCompanion, PluginCompanionAnswer, PluginCompanionHistory, PluginCompanionInteraction, PluginCompanionInteractionDetail, PluginCompanionInteractionKind,
   PluginCompanionMessage, PluginCompanionReply,

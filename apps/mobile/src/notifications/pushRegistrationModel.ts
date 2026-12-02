@@ -11,7 +11,7 @@ export type PushAppVariant = 'cn' | 'global';
 /**
  * 构建线 → server 侧 appVariant(决定 APNs topic/bundleId)。
  * dev 是内部开发身份且行为语义归 cn 系：开发环境用 APNS_TOPIC_CN
- * 配置 com.xd.cindydev，因此注册时复用 appVariant='cn'。
+ * 配置 com.aibert.mobile.dev，因此注册时复用 appVariant='cn'。
  */
 export function resolvePushAppVariant(region: 'cn' | 'global' | 'dev'): PushAppVariant {
   return region === 'global' ? 'global' : 'cn';

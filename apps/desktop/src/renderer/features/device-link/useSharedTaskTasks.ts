@@ -6,8 +6,8 @@ import {
   sharedTaskHostPeer,
   startSharedTaskListPoller,
   type SharedTaskListItem,
-} from '@cindy/device-link';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
+} from '@aibert/device-link';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { useAuth } from '@/contexts/AuthContext';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import type { Session } from '@/lib/ccAgent.types';
@@ -67,7 +67,7 @@ export function useSharedTaskTasks(): void {
           const peer = sharedTaskHostPeer(sharedTask.sharedTaskId, sharedTask.hostDeviceId);
           try {
             const known = remoteProjectsStore.getDeviceSessions(peer).find(session => session.id === sharedTask.sessionId);
-            if (!CINDY_MAKE_ENABLED && (isCindyMakeSource(known?.source) || isCindyMakeSource(sharedTask.sessionSource))) {
+            if (!CINDY_MAKE_ENABLED && (isAIbertMakeSource(known?.source) || isAIbertMakeSource(sharedTask.sessionSource))) {
               await leaveHiddenSharedTask(sharedTask, currentOwner);
               linked.delete(peer);
               continue;
@@ -88,7 +88,7 @@ export function useSharedTaskTasks(): void {
             if (!currentOwner()) return null;
             if (session?.id !== sharedTask.sessionId) throw new Error('SharedTask task mismatch');
             clearSharedTaskPeerRemoteDisabled(peer);
-            if (!CINDY_MAKE_ENABLED && isCindyMakeSource(session.source)) {
+            if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(session.source)) {
               await leaveHiddenSharedTask(sharedTask, currentOwner);
               linked.delete(peer);
               continue;

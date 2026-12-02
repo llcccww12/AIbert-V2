@@ -4,7 +4,7 @@ import {
   parseUserBubblePreference,
   resolveUserBubbleColors,
   type UserBubblePreference,
-} from "@cindy/maker-shared";
+} from "@aibert/maker-shared";
 import { useTheme } from "./ThemeProvider";
 import type { ThemeColors, ThemeMode } from "./tokens";
 
@@ -25,7 +25,7 @@ export function resolveMobileUserBubbleColors(
   ]);
 }
 
-const key = "cindy.mobile.user-bubble.v1";
+const key = "aibert.mobile.user-bubble.v1";
 let current: UserBubblePreference = "default";
 let loaded: Promise<void> | undefined;
 let revision = 0;

@@ -1,4 +1,4 @@
-import { sharingOriginValid, sharingOriginsPayload, sharingOriginsPolicyValid, type SharingOrigin, type SharingOrigins, type DeviceCertificate } from '@cindy/agent-net-protocol';
+import { sharingOriginValid, sharingOriginsPayload, sharingOriginsPolicyValid, type SharingOrigin, type SharingOrigins, type DeviceCertificate } from '@aibert/agent-net-protocol';
 import type { AgentNetSigner } from './portableClient.js';
 interface OriginClient {
   certificate: DeviceCertificate; rootPublicKey: string;

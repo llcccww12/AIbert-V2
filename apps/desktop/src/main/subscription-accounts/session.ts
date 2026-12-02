@@ -1,4 +1,4 @@
-import type { AgentEvent, NativeSubscriptionAccount } from '@cindy/maker-core';
+import type { AgentEvent, NativeSubscriptionAccount } from '@aibert/maker-core';
 import type { OpenAiGroupProbeResult } from '../../shared/openAiAccountGroup.js';
 import { getSessionProvider, hasSessionProvider } from '../maker-host/session-provider-store.js';
 

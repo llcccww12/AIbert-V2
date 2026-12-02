@@ -9,7 +9,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 vi.mock('../../logger.js', () => ({ createLogger: () => ({ warn: vi.fn() }) }));
-vi.mock('@cindy/maker-core', () => ({
+vi.mock('@aibert/maker-core', () => ({
   LOCAL_AGENT_CLIENT: Symbol('local-agent-client'),
   assertSendDispatched: (result: { accepted: boolean }) => {
     if (!result.accepted) throw new Error('not dispatched');
@@ -18,13 +18,13 @@ vi.mock('@cindy/maker-core', () => ({
 import { openLocalAgentRuntime, resolveLocalAgentClaudeSessionId } from '../runtime.js';
 import { createLocalAgentGroupRouteResolver, type LocalAgentRouteResolver } from '../groupRoute.js';
 import { LOCAL_AGENT_ROUTE } from '../catalog.js';
-import { LOCAL_AGENT_CLIENT } from '@cindy/maker-core';
+import { LOCAL_AGENT_CLIENT } from '@aibert/maker-core';
 import { createProviderGroupRemoteClient } from '../../provider-group/remoteClient.js';
 import {
   installLocalAgentVisibleSessionHost,
   takeOverLocalAgentVisibleSession,
 } from '../visibleSessions.js';
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 import { acquireSendToSessionLock } from '../../maker-ipc/sendToSessionLock.js';
 import { getSessionProvider } from '../../maker-host/session-provider-store.js';
 

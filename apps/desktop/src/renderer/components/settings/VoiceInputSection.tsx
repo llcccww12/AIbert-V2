@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { usesMacProtectionOverride } from '../../../shared/macControlPermission';
 import { voiceInputSettings } from './VoiceInputSection.settings-search';
 import { ErrorNotice } from '@/components/ui/error-notice';
@@ -23,7 +23,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { SETTINGS_HINT, SETTINGS_ROW_LABEL_CLASS, SettingsBlock, SettingsCard, SettingsField, SettingsRow, SettingsSection } from '@/components/ui/settings-rows';
 import { cn } from '@/lib/utils';
 import { extractIpcError } from '@/utils/ipcError';
-import { dictionaryTermKey } from '@cindy/voice-input-core';
+import { dictionaryTermKey } from '@aibert/voice-input-core';
 import {
   MAX_VOICE_INPUT_REFINEMENT_INSTRUCTIONS_CHARS,
   MAX_VOICE_INPUT_DICTIONARY_CSV_BYTES,

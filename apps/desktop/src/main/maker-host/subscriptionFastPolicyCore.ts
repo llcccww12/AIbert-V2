@@ -1,5 +1,5 @@
-import { supportsSubscriptionFastPolicy, type ProviderView } from '@cindy/model-providers';
-import type { StartSessionOptions } from '@cindy/maker-core';
+import { supportsSubscriptionFastPolicy, type ProviderView } from '@aibert/model-providers';
+import type { StartSessionOptions } from '@aibert/maker-core';
 import { activeOwnerScopeKey } from '../appSessionState.js';
 import { groupFastPolicyStore } from '../provider-group/fastPolicyStore.js';
 import { getActiveCatalog } from './active-catalog.js';

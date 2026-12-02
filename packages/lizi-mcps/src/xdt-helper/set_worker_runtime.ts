@@ -4,7 +4,7 @@
  * send_to_worker 时生效，已有待生效选择时省略 agent 即修改那次选择。
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { z } from 'zod';
 
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';

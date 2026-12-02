@@ -8,7 +8,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
-import { BlueBubblesIM, LocalWebhookReceiver, type IMHost } from '@cindy/im';
+import { BlueBubblesIM, LocalWebhookReceiver, type IMHost } from '@aibert/im';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -1198,7 +1198,7 @@ describe('bot im connection runtime', () => {
       const personalFeishu = {
         getStatus: () => ({ kind: 'connected' }),
         getOwnerOpenId: () => 'ou_owner_1',
-      } as unknown as import('@cindy/im').FeishuIM;
+      } as unknown as import('@aibert/im').FeishuIM;
       configureBotImConnectionRuntime({
         removeWechatCompanionBinding: async (update) => { update(); },
         create: () => { throw new Error('unused'); },

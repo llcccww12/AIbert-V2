@@ -90,7 +90,7 @@ for (const site of (await readdir(directory)).sort()) {
   await writeFile(guidePath, JSON.stringify(guide, null, 2) + "\n");
 }
 await writeFile(
-  path.join(root, "packages/opencli-vendor/cindy/legacy-coverage.json"),
+  path.join(root, "packages/opencli-vendor/aibert/legacy-coverage.json"),
   JSON.stringify(reviewed, null, 2) + "\n",
 );
 console.log(

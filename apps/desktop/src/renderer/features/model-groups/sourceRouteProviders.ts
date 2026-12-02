@@ -6,8 +6,8 @@
  * 选中其中一行时，草稿里记的仍是一个真实成员的模型(显示名、思考深度、Fast 都按它来)，另外记下那条展开的路由——
  * 开任务时由路由按选法决定这次到底用哪个成员。面板外的代码看不到这个拼出来的条目。
  */
-import type { AgentKind, CatalogModel, ProviderView } from '@cindy/model-providers';
-import { resolveProviderLogoKind } from '@cindy/model-providers/branding';
+import type { AgentKind, CatalogModel, ProviderView } from '@aibert/model-providers';
+import { resolveProviderLogoKind } from '@aibert/model-providers/branding';
 
 import { isPluginEngineSelectable, type PluginEngineChoice } from '@/lib/pluginEngineSelection';
 import {

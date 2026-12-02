@@ -1,5 +1,5 @@
 /**
- * ACP Form Elicitation (`elicitation/create`) ↔ Cindy `ask_user_question`.
+ * ACP Form Elicitation (`elicitation/create`) ↔ AIbert `ask_user_question`.
  *
  * Translates an ACP agent's JSON Schema form into Cindy's native question card
  * (`AskUserQuestionItem[]`) and encodes the user's answer back into an ACP
@@ -7,7 +7,7 @@
  *
  * When a choice field `k` is accompanied by an optional plain-string write-in
  * field `${k}_other` (as Antigravity's `ask_question` bridge emits), the pair
- * is collapsed into a single Cindy question with choices plus Cindy's built-in
+ * is collapsed into a single AIbert question with choices plus Cindy's built-in
  * custom-answer box, instead of splitting one question into two wizard steps.
  */
 
@@ -271,7 +271,7 @@ export function parseAcpElicitationForm(params: AcpRecord): AcpElicitationForm |
         ...(maxItems !== undefined ? { maxItems } : {}),
         ...(writeInKey ? { writeInKey } : {}),
       });
-      // Do not attach `answerConstraints.choices` on multiSelect: Cindy validates
+      // Do not attach `answerConstraints.choices` on multiSelect: AIbert validates
       // `choices.includes(answer)` against the JSON-encoded array string.
       questions.push({
         id,

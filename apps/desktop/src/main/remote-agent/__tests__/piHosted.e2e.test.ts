@@ -11,7 +11,7 @@ import { createServer, type Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-import { PiAgent, type AgentDeps, type AgentEvent, type Logger } from '@cindy/maker-core';
+import { PiAgent, type AgentDeps, type AgentEvent, type Logger } from '@aibert/maker-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { startRemoteAgentSession } from '../controller/startRemote';

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { ChevronRight } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import type { PluginTaskPreferences } from "@cindy/device-link";
+import type { PluginTaskPreferences } from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import { useDeviceProviders } from "@/device-link/useDeviceProviders";

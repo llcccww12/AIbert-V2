@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { COMPUTER_TOOL_NAMES } from '@cindy/mcps/computer';
+import { COMPUTER_TOOL_NAMES } from '@aibert/mcps/computer';
 import { atomicWriteFileSync } from '../utils/atomicWriteFile.js';
 
 // Codex evaluates native prefix rules before spawning shell commands, including
@@ -11,7 +11,7 @@ verbs.delete('status');
 verbs.delete('check_permissions');
 const aliases = [...new Set([...verbs].flatMap(verb => [verb, verb.replaceAll('_', '-')]))];
 const rule = '# Managed by Cindy.\n' + ['cua-driver', 'cua-driver.exe'].map(program =>
-  `prefix_rule(pattern=[${JSON.stringify(program)}, ${JSON.stringify(aliases)}], decision="forbidden", justification="SHELL_DESKTOP_INPUT_NOT_ALLOWED: Use cindy_computer for desktop operations.")\n`
+  `prefix_rule(pattern=[${JSON.stringify(program)}, ${JSON.stringify(aliases)}], decision="forbidden", justification="SHELL_DESKTOP_INPUT_NOT_ALLOWED: Use aibert_computer for desktop operations.")\n`
 ).join('');
 
 async function ensureManagedDirectory(root: string, directory: string): Promise<void> {

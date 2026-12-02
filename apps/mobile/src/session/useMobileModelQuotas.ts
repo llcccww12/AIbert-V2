@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
-import type { GhostHarnessUsage } from "@cindy/plugin-protocol";
-import type { ProviderView } from "@cindy/model-providers/registry";
+import type { GhostHarnessUsage } from "@aibert/plugin-protocol";
+import type { ProviderView } from "@aibert/model-providers/registry";
 import {
   effectivePluginWindowMinutes,
   pickPluginEngineWeeklyQuota,
-} from "@cindy/maker-shared/plugin-engine-quota";
-import { isCodexBucketStale } from "@cindy/maker-shared/codex-usage-buckets";
-import type { MobileCodexRateLimitsResult } from "@cindy/maker-shared/device-link-contract";
+} from "@aibert/maker-shared/plugin-engine-quota";
+import { isCodexBucketStale } from "@aibert/maker-shared/codex-usage-buckets";
+import type { MobileCodexRateLimitsResult } from "@aibert/maker-shared/device-link-contract";
 import {
   selectableSubscriptionAccount,
   subscriptionQuotaAccounts,
   subscriptionQuotaOverview,
-} from "@cindy/maker-shared/subscription-selection";
-import { isSharedTaskPeer } from "@cindy/device-link";
+} from "@aibert/maker-shared/subscription-selection";
+import { isSharedTaskPeer } from "@aibert/device-link";
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from "@/auth/authOwnerGeneration";
 import { isProviderShareAgentDeviceId } from "./providerShareAgentDevice";
 import {

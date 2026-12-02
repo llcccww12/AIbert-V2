@@ -1,20 +1,20 @@
 /**
  * ScriptCapabilityMultiSelect — script 任务「允许调用的能力」多选下拉
  * ---------------------------------------------------------------------------
- * 能力目录来自 @cindy/maker-scheduler 的 SCRIPT_CAPABILITIES(与引擎校验白名单
+ * 能力目录来自 @aibert/maker-scheduler 的 SCRIPT_CAPABILITIES(与引擎校验白名单
  * 同源):host 侧新增能力后本选择器自动出现新项,label / 描述走 i18n,缺译时
  * 回退显示原始能力 id(保证新能力先可用后翻译)。
  *
  * 交互:点击 trigger 展开,面板内搜索框过滤(命中 label / 描述 / id),点选项
- * 切换勾选、面板保持展开(多选惯例);面板宽度绑定 trigger 宽度(docs/design-rules/cindy-design-system.md §4)。
+ * 切换勾选、面板保持展开(多选惯例);面板宽度绑定 trigger 宽度(docs/design-rules/aibert-design-system.md §4)。
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ChevronDown, Search } from 'lucide-react';
 
-// ⚠ 必须走 /types 子路径:主入口("@cindy/maker-scheduler")会连带导出 engine
+// ⚠ 必须走 /types 子路径:主入口("@aibert/maker-scheduler")会连带导出 engine
 // (node:events 的 EventEmitter),renderer 侧 Vite externalize 后模块求值即白屏。
-import { SCRIPT_CAPABILITIES, type ScriptCapability } from '@cindy/maker-scheduler/types';
+import { SCRIPT_CAPABILITIES, type ScriptCapability } from '@aibert/maker-scheduler/types';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';

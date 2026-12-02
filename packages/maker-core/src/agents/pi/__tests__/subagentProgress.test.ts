@@ -4,7 +4,7 @@ import { parsePiSubagentProgress } from '../subagent-progress.js';
 
 /** 模拟 pi 工具 onUpdate 的中间结果:标记与数据都在 details 下。 */
 function payload(extra: Record<string, unknown> = {}): unknown {
-  return { details: { __cindySubagent: 1, taskId: 'sa-1', status: 'running', ...extra } };
+  return { details: { __aibertSubagent: 1, taskId: 'sa-1', status: 'running', ...extra } };
 }
 
 describe('parsePiSubagentProgress', () => {
@@ -52,14 +52,14 @@ describe('parsePiSubagentProgress', () => {
     expect(parsePiSubagentProgress({ content: [{ type: 'text', text: 'Working...' }] })).toBeNull();
     expect(parsePiSubagentProgress({ details: { taskId: 'sa-1', status: 'running' } })).toBeNull();
     // 标记必须是数字 1,字符串 '1' 不算(防松散判等放进无关载荷)。
-    expect(parsePiSubagentProgress({ details: { __cindySubagent: '1', taskId: 'sa-1' } })).toBeNull();
+    expect(parsePiSubagentProgress({ details: { __aibertSubagent: '1', taskId: 'sa-1' } })).toBeNull();
     expect(parsePiSubagentProgress(undefined)).toBeNull();
     expect(parsePiSubagentProgress('running')).toBeNull();
-    expect(parsePiSubagentProgress({ details: [{ __cindySubagent: 1 }] })).toBeNull();
+    expect(parsePiSubagentProgress({ details: [{ __aibertSubagent: 1 }] })).toBeNull();
   });
 
   it('requires a taskId — an unlinkable update cannot address a card', () => {
-    expect(parsePiSubagentProgress({ details: { __cindySubagent: 1, status: 'running' } })).toBeNull();
+    expect(parsePiSubagentProgress({ details: { __aibertSubagent: 1, status: 'running' } })).toBeNull();
     expect(parsePiSubagentProgress(payload({ taskId: '   ' }))).toBeNull();
   });
 

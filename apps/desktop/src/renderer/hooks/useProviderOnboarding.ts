@@ -14,8 +14,8 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
-import { sortPresetsForRegion } from '@cindy/model-providers';
-import type { ProviderPreset, ProviderView } from '@cindy/model-providers';
+import { sortPresetsForRegion } from '@aibert/model-providers';
+import type { ProviderPreset, ProviderView } from '@aibert/model-providers';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { useProviders } from '@/hooks/useProviders';

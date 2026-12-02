@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ghostCardRecipients } from '@cindy/maker-shared/ghost-card-form';
-import { mailParticipantEmail, type MailMessage } from '@cindy/maker-shared/mail-message';
+import { ghostCardRecipients } from '@aibert/maker-shared/ghost-card-form';
+import { mailParticipantEmail, type MailMessage } from '@aibert/maker-shared/mail-message';
 
 const maxMailAvatars = 12;
 

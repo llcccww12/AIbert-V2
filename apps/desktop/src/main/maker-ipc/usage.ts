@@ -7,13 +7,13 @@
  */
 
 import { captureScheduledBillingRecovery } from '../scheduler-host/billingHolds.js';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 import type { XaiSubscriptionUsageSnapshot } from '../../shared/xaiSubscriptionUsage.js';
 import { createHash } from 'node:crypto';
 import { readSubscriptionAccountUsage, triggerSubscriptionAccountUsage, syncSubscriptionAccountUsage, setSubscriptionAccountUsageBroadcaster } from '../usage/subscriptionAccountUsage.js';
 import { broadcastSubscriptionAccountUsage, clearXaiRateLimitSnapshot } from '../usageBroadcaster.js';
 import { subscriptionAccountKind } from '../maker-host/subscription-account-auth.js';
-import { setClaudeRateLimitInfoListener, type Maker } from '@cindy/maker-core';
+import { setClaudeRateLimitInfoListener, type Maker } from '@aibert/maker-core';
 import { createLogger } from '../logger.js';
 import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer.js';
 import { cloudManagementProviderRegistry } from '../host-settings/managementCalls.js';
@@ -99,7 +99,7 @@ import {
 } from '../usage/codexDefaultAccountHome.js';
 import { codexResetAutoUseStore, codexResetAccountKey } from '../usage/codexResetAutoUseStore.js';
 import { observeUsageChanges } from '../usageBroadcaster.js';
-import type { CodexResetAutoUseSettings } from '@cindy/maker-shared/device-link-contract';
+import type { CodexResetAutoUseSettings } from '@aibert/maker-shared/device-link-contract';
 import { createCodexRateLimitResetService } from '../usage/codexRateLimitReset.js';
 
 import { createElectronIpcHandlerRegistry } from './electronIpcRegistry.js';

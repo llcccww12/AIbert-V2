@@ -43,7 +43,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { AgentActionRow } from '@/components/chat/AgentActionRow';
 import { ChatSessionFileProvider } from '@/components/chat/ChatSessionFileContext';
 import { FilePreviewLightboxProvider } from '@/components/chat/FilePreviewLightboxHost';
@@ -63,7 +63,7 @@ vi.mock('@/components/markdown/PlaintextEditor', async () => {
 });
 vi.mock('@/components/chat/MarkdownRenderer', () => ({ MarkdownRenderer: () => <div /> }));
 vi.mock('@/components/chat/ImageLightbox', () => ({ ImageLightbox: () => null }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ useInstalledGhosts: () => [] }));
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ useInstalledGhosts: () => [] }));
 vi.mock('@/components/chat/useFileChipContextMenu', () => ({
   useFileChipContextMenu: () => ({
     menu: null,

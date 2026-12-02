@@ -35,8 +35,8 @@
  *     session start 的 reconcile 都会补刀), 不 mid-turn 杀 daemon。
  */
 
-import type { HostConfig, RemoteHost } from '@cindy/maker-remote-ssh';
-import { REMOTE_AGENT_PROXY_ENV_PATH, REMOTE_INSTALL_ROOT } from '@cindy/maker-remote-ssh';
+import type { HostConfig, RemoteHost } from '@aibert/maker-remote-ssh';
+import { REMOTE_AGENT_PROXY_ENV_PATH, REMOTE_INSTALL_ROOT } from '@aibert/maker-remote-ssh';
 
 import type { AgentProxyTunnelState } from '../../shared/agentProxyConfig.js';
 import { createLogger } from '../logger.js';

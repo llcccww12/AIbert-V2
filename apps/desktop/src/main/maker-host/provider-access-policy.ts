@@ -12,8 +12,8 @@ import {
   type Catalog,
   type CatalogXdMediaKind,
   type Provider,
-} from '@cindy/model-providers';
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+} from '@aibert/model-providers';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 export interface ProviderAccessContext {
   /** False for account-free local sessions, in every build flavor. */
@@ -54,7 +54,7 @@ function projectFallbackVideoDefaults(
  */
 export function projectUnverifiedCatalogFallbackForBuildRegion(
   catalog: Catalog,
-  region: CindyRegion,
+  region: AppRegion,
   unverifiedKinds: ReadonlySet<CatalogXdMediaKind> = ALL_XD_MEDIA_KINDS,
 ): Catalog {
   if (region === 'global' || unverifiedKinds.size === 0) return catalog;

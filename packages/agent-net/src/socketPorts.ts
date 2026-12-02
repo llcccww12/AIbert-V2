@@ -1,4 +1,4 @@
-import type { Delegation, DelegationRequest, DeviceCertificate, DeviceView } from '@cindy/agent-net-protocol';
+import type { Delegation, DelegationRequest, DeviceCertificate, DeviceView } from '@aibert/agent-net-protocol';
 import type { Transport, TransportOptions } from './types.js';
 export interface SocketUplink {
   readonly kind: 'agent-net';
@@ -10,7 +10,7 @@ export interface SocketUplink {
   /** This session's UDP relay credentials when the relay offered them (over TLS); null or absent keeps WebSocket. */
   readonly udp?: { session: Uint8Array; key: Uint8Array; probe?: boolean } | null;
   send(deviceId: string, data: Uint8Array): void;
-  presence(enabled: boolean, capabilities: readonly string[], metadata?: import('@cindy/agent-net-protocol').DeviceMetadata): void;
+  presence(enabled: boolean, capabilities: readonly string[], metadata?: import('@aibert/agent-net-protocol').DeviceMetadata): void;
   onDatagram(receive: (deviceId: string, data: Uint8Array) => void): void;
   on(event: 'directory', listener: () => void): unknown;
   /** `serverReason` is the relay's WebSocket close reason; `localReason` is this side's refusal code, when it ended the connection itself. */
@@ -71,7 +71,7 @@ export interface PortableSocketOptions {
   /** Called before closing with 4410 when the Agent-Net relay refuses this identity; true closes with retryable 1006 for Device Link fallback. */
   onIdentityRefused?(reason: string): boolean;
   bindings: {
-    notify?(recipient: DeviceView, payload: import('@cindy/device-link-protocol').NotifyPayload, signal: AbortSignal, client: SocketClient): Promise<void>;
+    notify?(recipient: DeviceView, payload: import('@aibert/device-link-protocol').NotifyPayload, signal: AbortSignal, client: SocketClient): Promise<void>;
     verifyCertificate(rootPublicKey: string, certificate: DeviceCertificate, now?: number): boolean;
     verifyDelegation?(rootPublicKey: string, delegation: unknown, now?: number): delegation is Delegation;
     createTransport(options: TransportOptions): Promise<Transport>;

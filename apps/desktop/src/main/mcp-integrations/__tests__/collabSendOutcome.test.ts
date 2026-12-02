@@ -1,8 +1,8 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { SessionSendResult } from '@cindy/maker-core';
-import { WechatIlinkError } from '@cindy/wechat-ilink';
+import type { SessionSendResult } from '@aibert/maker-core';
+import { WechatIlinkError } from '@aibert/wechat-ilink';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -67,12 +67,12 @@ vi.mock('../../maker-ipc/register.js', () => ({
   captureTaskActionPermissionRequest: vi.fn(async () => null),
 }));
 
-vi.mock('@cindy/mcps', async (importOriginal) => ({
-  resolveLiziMcpSessionContext: (await importOriginal<typeof import('@cindy/mcps')>()).resolveLiziMcpSessionContext,
+vi.mock('@aibert/mcps', async (importOriginal) => ({
+  resolveLiziMcpSessionContext: (await importOriginal<typeof import('@aibert/mcps')>()).resolveLiziMcpSessionContext,
   setSessionPathAuthorizer: vi.fn(),
   createLiziMcpProviders: vi.fn((config: Record<string, unknown>) => {
     mockState.capturedProvidersConfig = config;
-    return ['cindy_orca', 'cindy_computer', 'cindy_android'].map((name) => (
+    return ['aibert_orca', 'aibert_computer', 'aibert_android'].map((name) => (
       {
         name,
         isEnabled: () => true,
@@ -113,7 +113,7 @@ vi.mock('../../im/shared/botImConnectionRuntime', () => ({
   },
 }));
 
-vi.mock('../cindyProxyMedia.js', () => ({
+vi.mock('../aibertProxyMedia.js', () => ({
   getCindyProxyMediaService: () => ({ mcp: {} }),
 }));
 
@@ -157,7 +157,7 @@ import * as sessionMeta from '../../localDb/ipc/sessions.js';
 import * as companionCloud from '../../companion-cloud/runtime.js';
 import { createDbClient } from '../../localDb/client/DbClient.js';
 import { clearCurrentDbClient, setCurrentDbClient } from '../../localDb/client/current.js';
-import type { FeishuBotMcpHostDeps, WechatBotMcpHostDeps, XdtHelperMcpDeps } from '@cindy/mcps';
+import type { FeishuBotMcpHostDeps, WechatBotMcpHostDeps, XdtHelperMcpDeps } from '@aibert/mcps';
 import { beginAppSessionBoundary, commitVolatileAppSession, ownerScopedUserDataPath } from '../../appSessionState.js';
 import * as userDataPath from '../../userDataPath.js';
 import { createPluginRegistry, resetPluginRegistry } from '../../maker-host/plugins/index.js';
@@ -266,7 +266,7 @@ describe('Desktop providers across account changes', () => {
           get pluginRegistry() { return createPluginRegistry(); },
           invokeRemote: vi.fn(),
         });
-        const machines = providers.filter((p) => ['cindy_computer', 'cindy_android'].includes(p.name));
+        const machines = providers.filter((p) => ['aibert_computer', 'aibert_android'].includes(p.name));
         expect(machines).toHaveLength(2);
         const context = { agentKind, workingDir: path.join(root, 'project') };
         const enabled = () => machines.map((p) => p.isEnabled?.(context));
@@ -446,7 +446,7 @@ describe('collab send outcome semantics', () => {
     }
   });
 
-  it('keeps cindy_orca registered when project policy is disabled at session startup', () => {
+  it('keeps aibert_orca registered when project policy is disabled at session startup', () => {
     const providers = createDesktopMcpProviders({
       botCapabilities,
       getMakerMemoryManager: vi.fn(),
@@ -454,7 +454,7 @@ describe('collab send outcome semantics', () => {
       pluginRegistry: { isEnabled: () => false, getPlugins: () => [] } as never,
       invokeRemote: vi.fn(),
     });
-    const orcaProvider = providers.find((provider) => provider.name === 'cindy_orca');
+    const orcaProvider = providers.find((provider) => provider.name === 'aibert_orca');
     expect(mockState.capturedProvidersConfig?.xdtHelper).toMatchObject({ botCapabilities });
 
 
@@ -957,7 +957,7 @@ describe('collab send outcome semantics', () => {
     });
   });
 
-  it('exposes cindy_orca diagnostics through read-only collab provider callbacks', async () => {
+  it('exposes aibert_orca diagnostics through read-only collab provider callbacks', async () => {
     mockState.collabService = createCollabService({
       getWorkspaceInfo: vi.fn().mockResolvedValue({
         ok: true,
@@ -1030,7 +1030,7 @@ describe('collab send outcome semantics', () => {
     expect(mockState.collabService.createWorker).not.toHaveBeenCalled();
   });
 
-  it('exposes arbitrary session queue reads through cindy_helper without Lead ownership', async () => {
+  it('exposes arbitrary session queue reads through aibert_helper without Lead ownership', async () => {
     mockState.collabService = createCollabService({
       listSessionQueue: vi.fn().mockResolvedValue({
         ok: true,
@@ -1067,7 +1067,7 @@ describe('collab send outcome semantics', () => {
     expect(mockState.collabService.listSessionQueuedCounts).toHaveBeenCalledWith(['session-1']);
   });
 
-  it('preserves retryable host-readiness errors at the cindy_helper control boundary', async () => {
+  it('preserves retryable host-readiness errors at the aibert_helper control boundary', async () => {
     mockState.collabService = createCollabService({
       listSessionQueue: vi.fn().mockRejectedValue(new Error('DbClient not ready')),
       listSessionQueuedCounts: vi.fn().mockRejectedValue(new Error('localDb not ready')),
@@ -1135,7 +1135,7 @@ it('admits only a live owner input targeting its own active private lane', async
       lspPool: {} as never,
       pluginRegistry: { isEnabled: () => true, getPlugins: () => [] } as never,
       invokeRemote: vi.fn(),
-    }).find(p => p.name === 'cindy_imessage')!;
+    }).find(p => p.name === 'aibert_imessage')!;
     const caller = { sessionId: 'main', sessionInstanceId: 'instance', agentKind: 'codex', workingDir: root };
     server = (provider.toClaudeSdkConfig(caller) as { instance: McpServer }).instance;
     const [clientTx, serverTx] = InMemoryTransport.createLinkedPair();

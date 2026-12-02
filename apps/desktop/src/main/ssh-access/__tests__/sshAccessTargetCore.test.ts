@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SshAccessAnnounce } from '@cindy/device-link';
+import type { SshAccessAnnounce } from '@aibert/device-link';
 import { CLOUD_GUEST_FILE_MARKER } from '../authorizedKeysFile.js';
 import { createSshAccessTarget, type SshAccessSettings, type SshAccessTarget } from '../sshAccessTargetCore.js';
 import { SSH_ACCESS_MAX_MANUAL_KEYS } from '../sshAccessRecord.js';

@@ -6,8 +6,8 @@ import {
   type InputHandoffHolder,
   type InputHandoffPicture,
   type InputHandoffSnapshot,
-} from '@cindy/device-link';
-import { INPUT_HANDOFF_ENDED_PREFIX } from '@cindy/maker-shared/synthetic-trigger';
+} from '@aibert/device-link';
+import { INPUT_HANDOFF_ENDED_PREFIX } from '@aibert/maker-shared/synthetic-trigger';
 import { MAKER_PUSH } from '../maker-ipc/channels.js';
 import {
   InputHandoffSession,
@@ -60,7 +60,7 @@ export type InputHandoffImageStartError = InputHandoffStartError | 'NOT_AN_IMAGE
 
 /** Why a target cannot be handed off, known before starting. */
 export interface InputHandoffTargetProblem {
-  errorCode: 'TARGET_IS_CINDY' | 'TARGET_NOT_FOUND' | 'TARGET_AMBIGUOUS' | 'TARGET_PERMISSION_DENIED' | 'SCREEN_LOCKED';
+  errorCode: 'TARGET_IS_AIBERT' | 'TARGET_NOT_FOUND' | 'TARGET_AMBIGUOUS' | 'TARGET_PERMISSION_DENIED' | 'SCREEN_LOCKED';
   message: string;
 }
 
@@ -293,7 +293,7 @@ export class InputHandoffService {
     const frontIsHost = !!host && target.pid === undefined && !wanted && list.frontmost === this.deps.hostPid;
     if (namesHost || frontIsHost) {
       return {
-        errorCode: 'TARGET_IS_CINDY',
+        errorCode: 'TARGET_IS_AIBERT',
         message: (frontIsHost ? 'Cindy itself is in front, and ' : '')
           + 'Cindy\'s own window cannot be handed off. A screen shown inside Cindy (such as the device simulator) is not a '
           + 'window here: for a sign-in QR code on it, call request_input_handoff with `image` set to a fresh screenshot; '

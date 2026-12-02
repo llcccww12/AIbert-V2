@@ -25,7 +25,7 @@
  */
 import path from 'node:path';
 
-import { relocateClaudeSessionTranscripts } from '@cindy/maker-core';
+import { relocateClaudeSessionTranscripts } from '@aibert/maker-core';
 
 import { getDbClient } from '../localDb/client/current.js';
 import type { DbClient } from '../localDb/client/DbClient.js';

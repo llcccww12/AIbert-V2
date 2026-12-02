@@ -16,7 +16,7 @@ vi.mock("react-native", () => ({ Platform: { get OS() { return state.os; } } }))
 vi.mock("expo-crypto", () => ({
   getRandomBytes: (size: number) => new Uint8Array(size).fill(++state.random),
 }));
-vi.mock("../../modules/cindy-html-preview/src/CindyHtmlPreviewModule", () => ({
+vi.mock("../../modules/aibert-html-preview/src/AIbertHtmlPreviewModule", () => ({
   default: {
     get appHostAvailable() { return state.hostAvailable; },
     get startApp() { return state.startAvailable ? state.start : undefined; },
@@ -267,7 +267,7 @@ it('reports editable focus geometry and blur through the existing resource bridg
   new Script(MCP_APP_FOCUS_SCRIPT.slice(MCP_APP_FOCUS_SCRIPT.indexOf('>') + 1, MCP_APP_FOCUS_SCRIPT.lastIndexOf('</script>'))).runInNewContext({ document,
     window: { addEventListener() {} }, parent: { postMessage }, requestAnimationFrame: (callback: () => void) => { flush = callback; } });
   listeners.get('focusin')!(); flush();
-  expect(postMessage.mock.calls[0][0]).toEqual({ jsonrpc: '2.0', method: 'ui/notifications/cindy-mobile-focus', params: { top: 90, bottom: 210 } });
+  expect(postMessage.mock.calls[0][0]).toEqual({ jsonrpc: '2.0', method: 'ui/notifications/aibert-mobile-focus', params: { top: 90, bottom: 210 } });
   document.activeElement = { matches: () => false };
   listeners.get('focusout')!(); flush();
   expect(postMessage.mock.calls[1][0].params).toBeNull();
@@ -301,7 +301,7 @@ it('reports the textarea caret line after selection and scroll changes without e
     field.focus();
     field.setSelectionRange(13, 13);
     flush();
-    expect(postMessage.mock.lastCall![0]).toEqual({ jsonrpc: '2.0', method: 'ui/notifications/cindy-mobile-focus', params: { top: 552, bottom: 576 } });
+    expect(postMessage.mock.lastCall![0]).toEqual({ jsonrpc: '2.0', method: 'ui/notifications/aibert-mobile-focus', params: { top: 552, bottom: 576 } });
     expect(prefixes.at(-1)).toBe('private draft');
     // A backward selection reveals its moving start, not the fixed end.
     field.setSelectionRange(2, 10, 'backward');

@@ -25,12 +25,12 @@ import {
   type AgentTaskStatus,
   type AgentTaskTerminalStatus,
   type SubagentRecentActivity,
-} from '@cindy/maker-shared/agent-task';
+} from '@aibert/maker-shared/agent-task';
 import {
   describeToolUse,
   humanizeToolToken,
   parseToolName,
-} from '@cindy/maker-shared/tool-use-descriptor';
+} from '@aibert/maker-shared/tool-use-descriptor';
 import {
   formatCollabRowLabel,
   verbLabelKeyForIntent,

@@ -1,11 +1,11 @@
-/// <reference path="../../../../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/cindy-ext-apps.d.ts" />
+/// <reference path="../../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/ext-apps.d.ts" />
 import { afterEach, expect, it, vi } from 'vitest';
 import { App } from '@modelcontextprotocol/ext-apps';
 import { AppBridge } from '@modelcontextprotocol/ext-apps/app-bridge';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpError } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { createViewState, flushViewState } from '@cindy/ext-apps';
+import { createViewState, flushViewState } from '@aibert/ext-apps';
 
 // Unit: public helper + real SDK/initialize/RPC; Host tests do not cover the page's
 // debounce/flush queue. Minimum input: two edits behind one unresolved save.

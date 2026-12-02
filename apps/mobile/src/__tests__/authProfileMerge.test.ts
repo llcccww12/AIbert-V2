@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { AuthMembership } from '@cindy/auth-client';
+import type { AuthMembership } from '@aibert/auth-client';
 
 import {
   mapMembershipToMobileUser,

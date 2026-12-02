@@ -12,25 +12,25 @@ import {
   type Delegation, type DeviceCertificate, type DeviceView, type JoinRequest, type PushRegistration, type DeviceMetadata,
   sharingOriginsPayload, sharingOriginsPolicyValid, type SharingOrigins, MAX_CONTROL_BYTES,
   guestRequestPath, delegationPrincipalMatches, delegationEndpointCertificate, isAgentNetStunHost,
-} from '@cindy/agent-net-protocol';
+} from '@aibert/agent-net-protocol';
 import { sha256, verifySignature, verifyCertificate, verifyDelegation, verifyJoinRequest, verifyRequestProof, verifyRequestDigestProof, verifyTenantJoinRequest } from './identity.js';
 import { Store, type DeviceRecord, type NetworkRecord, type RelayStore } from './store.js';
 import { ClusterStore, RelayStateUnavailableError, type RelayStoreChange } from './clusterStore.js';
 import { CLUSTER_PATH, checkClusterOptions, clusterOwner, createClusterRouter, routingNetwork, type RelayClusterMember, type RelayClusterOptions } from './cluster.js';
-import type { SharingState } from '@cindy/device-link-sharing/repositories';
-import type { DelegationRequest } from '@cindy/agent-net-protocol';
-import { AppError as SharingError } from '@cindy/device-link-sharing/errors';
+import type { SharingState } from '@aibert/device-link-sharing/repositories';
+import type { DelegationRequest } from '@aibert/agent-net-protocol';
+import { AppError as SharingError } from '@aibert/device-link-sharing/errors';
 import { createPrivateSharing } from './privateSharing.js';
 import { createAgentNetSharing, type AgentNetSharingOptions, type SharingHost } from './sharing.js';
 import { DatagramSendQueue } from './datagramQueue.js';
-import { MEDIA_TRANSFER_DIRECT, MEDIA_TRANSFER_HEADER, type DirectMediaRequest } from '@cindy/agent-net-protocol';
+import { MEDIA_TRANSFER_DIRECT, MEDIA_TRANSFER_HEADER, type DirectMediaRequest } from '@aibert/agent-net-protocol';
 import { createLocalMediaStorage, DIRECT_GRANT_MAX_MS, guardMediaStorage, RelayMediaStorageError, RelayMediaStorageUnavailableError, type RelayMediaStorage } from './mediaStorage.js';
 import { UDP_RELAY_FEATURE, UDP_RELAY_HEADER, UDP_RELAY_KEY_BYTES, UDP_RELAY_MAX_FORWARD_BYTES, UDP_RELAY_MIN_FORWARD_BYTES, UDP_RELAY_PROBE,
   UDP_RELAY_PROBE_FEATURE, UDP_RELAY_REGISTER, UDP_RELAY_SESSION_BYTES, UDP_RELAY_VERSION, UdpReplayWindow, encodeUdpDown, encodeUdpProbeAck,
   encodeUdpRegisterAck, isUdpRelayPacket, readUdpRelaySession, sameUdpRelayCookie, udpRelayAddressCookie, udpRelayPeerHash, verifyUdpProbe,
   verifyUdpRegister, verifyUdpUp } from './udpRelay.js';
 import type { TLSSocket } from 'node:tls';
-import { agentNetInvitationAsset } from '@cindy/device-link-sharing/pages';
+import { agentNetInvitationAsset } from '@aibert/device-link-sharing/pages';
 import { clientAddressOf, plainAddress, trustedProxies } from './clientAddress.js';
 
 export class AgentNetError extends Error {
@@ -404,7 +404,7 @@ export async function startAgentNetRelay(options: RelayOptions): Promise<RelayHa
     try { envelope = record(JSON.parse(Buffer.from(header.slice(expected.length), 'base64url').toString('utf8'))); } catch { return fail(401, 'AUTH_INVALID'); }
     const method = req.method ?? 'GET';
     const requestPath = req.url ?? '/';
-    const validProof = (signingKey: string, proof: unknown, path = requestPath): proof is import('@cindy/agent-net-protocol').RequestProof => digest === undefined
+    const validProof = (signingKey: string, proof: unknown, path = requestPath): proof is import('@aibert/agent-net-protocol').RequestProof => digest === undefined
       ? verifyRequestProof(signingKey, proof, method, path, bytes, now()) : verifyRequestDigestProof(signingKey, proof, method, path, digest, now());
     if (guest) {
       const compact = envelope.delegation === undefined;

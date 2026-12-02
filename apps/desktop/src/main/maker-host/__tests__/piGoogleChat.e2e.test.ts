@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BUNDLED_CATALOG, buildUserProvider } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider } from '@aibert/model-providers';
 import { PiAgent } from '../../../../../../packages/maker-core/src/agents/pi/index.js';
 import type { AgentDeps, AgentSessionHandle } from '../../../../../../packages/maker-core/src/agents/base-agent.js';
 import type { AgentEvent } from '../../../../../../packages/maker-core/src/types/events.js';

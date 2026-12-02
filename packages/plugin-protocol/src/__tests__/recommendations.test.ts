@@ -12,7 +12,7 @@ const item = {
 };
 const manifest = {
   schemaVersion: 3,
-  minCindyVersion: "0.1.61",
+  minHostVersion: "0.1.61",
   id: "example",
   name: "Example",
   version: "1",

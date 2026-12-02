@@ -2,7 +2,7 @@
 import './boot-env.js';
 // Second: keeps unreadable user settings files instead of deleting them.
 import './boot-settings.js';
-import {confirmCloudGuestWhenOnline} from '@cindy/auth-client/linux-cloud';
+import {confirmCloudGuestWhenOnline} from '@aibert/auth-client/linux-cloud';
 import { resolveAutomaticProjectIcon } from '../../desktop/src/main/projectAutomaticIcon.js';
 import { readProjectIconImage, readProjectInfo } from '../../desktop/src/main/projectInfoCore.js';
 import { bindHostProfileServices } from './agent/profile-services.js';
@@ -13,7 +13,7 @@ import { createRightSidebarTabsService } from '../../desktop/src/main/localDb/ip
 import { createHostPlatformTools } from './platform/tools.js';
 import { readHostDeviceName, readHostMachineStatus } from './platform/machine-status.js';
 import { createHostCodexRuntime, createHostSubscriptionFastPolicies } from './agent/codex-runtime.js';
-import type { EngineKind } from '@cindy/maker-core';
+import type { EngineKind } from '@aibert/maker-core';
 import { createHostClaudeProxyRuntime } from './agent/claude-proxy-runtime.js';
 import { createAvailabilityPolicy } from '../../desktop/src/main/device-link/providerShareAvailabilityPolicyCore.js';
 import { configureWindowsAtomicRename } from '../../desktop/src/main/windowsAtomicRename.js';
@@ -47,7 +47,7 @@ import { ServerApiError } from '../../desktop/src/main/serverApiClient.js';
 import {
   REMOTE_DESKTOP_ICE_CONFIG_PATH,
   REMOTE_DESKTOP_ICE_CONFIG_TIMEOUT_MS, resolveDesktopIceServers, type DeviceView,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { uploadPublicAsset } from '../../desktop/src/main/ossPublicUpload.js';
 import { nodeSshAccessMachine } from './ssh-access.js';
 import { AGENT_NET_UDP_PORT_ENV, parseAgentNetUdpPort } from '../../desktop/src/main/device-link/agentNetStunDiscovery.js';
@@ -81,7 +81,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { hostRuntimeLayout } from './runtime-layout.mjs';
 import { createHostServerApi } from './server-api.js';
 import { accessTokenRefreshDelayMs, decodeAccessTokenOrgSlug } from '../../desktop/src/main/authTokenClaims.js';
-import { parseGhostSetupInteractionCommand } from '../../desktop/src/main/cindy-brain/ghostSetupInteractionBridge.js';
+import { parseGhostSetupInteractionCommand } from '../../desktop/src/main/plugin-runtime/ghostSetupInteractionBridge.js';
 import { openSystemBrowser, openHostBrowser } from './browser-open.mjs';
 import { formatImCliFailure } from './im-cli-errors.mjs';
 
@@ -148,9 +148,9 @@ import { createHostHistoryReader, dismissHostErrorMessage, readHostHistoryView, 
 import { requireString } from '../../desktop/src/main/utils/ipcValidate.js';
 import { reportLoginCommandFailure, runLoginCommand } from './login-cli.mjs';
 import { readOrCreateApiToken } from './api-token.mjs';
-import { CindyAuthClient } from '@cindy/auth-client';
+import { AIbertAuthClient } from '@aibert/auth-client';
 import { hostAuthFetch } from './auth-fetch.mjs';
-import type { Effort, PermissionMode } from '@cindy/maker-core';
+import type { Effort, PermissionMode } from '@aibert/maker-core';
 import { createRequire } from 'node:module';
 import { readAuthEndpoints } from './auth/endpoints.mjs';
 import { assertHostSessionRegion, HostCrossRegionPersonalAccountError, hostPackageRegion } from './auth/region-policy.js';
@@ -163,16 +163,16 @@ import { createHostPluginRuntime } from './plugins/runtime.js';
 import { createHostChromiumProbe, resolveHostChromiumExecutable, type HostChromiumReadiness } from './plugins/chromium-readiness.js';
 import { createHostPluginEngines } from './plugins/plugin-engines.js';
 import { createHostPluginGateway } from './plugins/gateway.js';
-import { getPluginHarnessRegistry } from '../../desktop/src/main/cindy-brain/pluginHarnesses.js';
+import { getPluginHarnessRegistry } from '../../desktop/src/main/plugin-runtime/pluginHarnesses.js';
 import { pluginEngineModelsOf, pluginEngineSettingsOf } from '../../desktop/src/main/maker-ipc/pluginEnginesIpc.js';
 import { isPluginEngineKind } from '../../desktop/src/shared/pluginEngines.js';
 import type { createHostToolService } from './agent/host-tools.js';
 import { createHostConfirmations } from './host-confirmations.js';
 import { createMainI18n } from '../../desktop/src/main/i18n.js';
 import { createHostMcpDuplicateChoices } from './agent/mcp-duplicate-choices.js';
-import { toolAutoReviewAction } from '@cindy/maker-core';
-import { GhostGrantConfirmBridge } from '../../desktop/src/main/cindy-brain/ghostGrantConfirmBridge.js';
-import { getGhostCard, listGhostCardsBySession } from '../../desktop/src/main/cindy-brain/cardStoreDb.js';
+import { toolAutoReviewAction } from '@aibert/maker-core';
+import { GhostGrantConfirmBridge } from '../../desktop/src/main/plugin-runtime/ghostGrantConfirmBridge.js';
+import { getGhostCard, listGhostCardsBySession } from '../../desktop/src/main/plugin-runtime/cardStoreDb.js';
 import { ghostAppContextLocale } from '../../desktop/src/shared/ghost.js';
 import { MAKER_PUSH } from '../../desktop/src/main/maker-ipc/channels.js';
 import { listActiveSessions, listRunningSessions } from './sessions.mjs';
@@ -187,7 +187,7 @@ import { createCredentialStore } from './credentials/store.mjs';
 import { createHostServer } from './server.mjs';
 import { createPlatformClientBridge } from './platform/client-bridge.js';
 import { createSnapshotProcess } from './snapshot-process.mjs';
-import { configureGhostSnapshotProcess } from '../../desktop/src/main/cindy-brain/ghostSnapshotCapability.js';
+import { configureGhostSnapshotProcess } from '../../desktop/src/main/plugin-runtime/ghostSnapshotCapability.js';
 import { withCrossProcessLock } from '../../desktop/src/main/device-link/crossProcessLock.js';
 import { createChatHandler } from './chat.mjs';
 import { createOwnerBoundaryStop, runOwnerBoundary } from './agent/owner-boundary.ts';
@@ -217,7 +217,7 @@ import { setLiveCcSessionBridge } from '../../desktop/src/main/maker-host/claude
 import { bindTaskRestoreRetention, createHostTaskRestore } from './agent/task-restore.ts';
 import { bindHostUiText } from './ui-text.ts';
 import { createHostGeneratedImages } from './agent/generated-images.ts';
-import { reconcileGeneratedImageRecovery, recoverGeneratedImagesForHistory } from '../../desktop/src/main/cindy-media/generatedImageRecovery.js';
+import { reconcileGeneratedImageRecovery, recoverGeneratedImagesForHistory } from '../../desktop/src/main/local-media/generatedImageRecovery.js';
 import { bindHostProjectIconRuntime } from './project-icon.ts';
 import { createUserInputEnqueue } from './agent/user-input.ts';
 import { resolveSessionReferencesWithPorts } from '../../desktop/src/main/maker-ipc/sessionReferenceResolverCore.ts';
@@ -245,7 +245,7 @@ import { configureUserDataDir, configureAppDataDir, getUserDataDir } from '../..
 import { botProfiles, messages as messageTable, projectAliases as projectAliasTable, sessions as sessionTable } from '../../desktop/src/main/localDb/schema.js';
 import { describeHostOutboundProxy, describeOutboundProxyLine, startHostSystemProxySettings, stopHostSystemProxySettings } from './outbound-proxy.ts';
 import { and, eq, isNull } from 'drizzle-orm';
-import { projectHistoryView } from '@cindy/maker-shared/message-window';
+import { projectHistoryView } from '@aibert/maker-shared/message-window';
 import { createHostAutoTitle } from './agent/auto-title.ts';
 import { createHostModelGroups } from './agent/model-groups.ts';
 import { installTaskTitleWriter } from '../../desktop/src/main/maker-ipc/createdTaskTitles.js';
@@ -632,7 +632,7 @@ async function resolveAccountUser(expectedOwner: string | null = runtime.owner):
   });
   const { machineIdSync } = createRequire(import.meta.url)('node-machine-id');
   const verifiedDeviceId = resolveSessionDevice(store.read(AUTH_SESSION_KEY), () => resolveRuntimeDeviceId(machineIdSync, '', resolveHostDataDir()));
-  const client = new CindyAuthClient({
+  const client = new AIbertAuthClient({
     baseUrl: endpoints.authApiBaseUrl,
     region: realm,
     deviceId: verifiedDeviceId,
@@ -2219,7 +2219,7 @@ const serverDeps = {
             keyringApplication: process.env.CINDY_HOST_KEYRING_APPLICATION?.trim() || undefined,
           });
           const { machineIdSync } = createRequire(import.meta.url)('node-machine-id');
-          const client = new CindyAuthClient({
+          const client = new AIbertAuthClient({
             baseUrl: endpoints.authApiBaseUrl,
             region: realm,
             deviceId: resolveSessionDevice(store.read(AUTH_SESSION_KEY), () => resolveRuntimeDeviceId(machineIdSync, '', resolveHostDataDir())),

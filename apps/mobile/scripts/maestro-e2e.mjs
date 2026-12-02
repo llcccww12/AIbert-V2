@@ -12,7 +12,7 @@ const scriptDir = resolve(fileURLToPath(import.meta.url), '..');
 const mobileRoot = resolve(scriptDir, '..');
 const flowRoot = resolve(mobileRoot, 'e2e', 'maestro');
 const doctorScript = resolve(scriptDir, 'native-e2e-doctor.mjs');
-const defaultAppId = 'com.xd.cindy';
+const defaultAppId = 'com.aibert.mobile';
 const loginScenario = 'providers:email-only';
 
 const options = parseArgs(process.argv.slice(2));

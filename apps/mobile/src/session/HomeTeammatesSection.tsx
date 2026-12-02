@@ -1,4 +1,4 @@
-import { TEAMMATE_AVATAR, resolveTeammateStatus } from '@cindy/maker-shared/teammate-status';
+import { TEAMMATE_AVATAR, resolveTeammateStatus } from '@aibert/maker-shared/teammate-status';
 import { TeammateStatusDot } from './TeammateStatusDot';
 import { useTeammateStatus, useRosterActivities, teammateAttention } from './useTeammateStatus';
 /**
@@ -16,7 +16,7 @@ import { Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { NavigationContext, NavigationRouteContext, useIsFocused } from 'expo-router/react-navigation';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, ChevronUp, Link2, Plus, RefreshCw, UserPlus, UsersRound } from 'lucide-react-native';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import { useAuth } from '@/auth/AuthContext';
 import { openManualChatInvite } from '@/chat/chatInviteIntent';
 import { Text } from '@/components/AppText';

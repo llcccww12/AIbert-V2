@@ -1,4 +1,4 @@
-import { resolveTeammateStatus } from '@cindy/maker-shared/teammate-status';
+import { resolveTeammateStatus } from '@aibert/maker-shared/teammate-status';
 import { TeammateStatusDot } from './TeammateStatusDot';
 /**
  * 首页伙伴段里的群聊行（对照桌面 BotGroupSidebarSection.tsx）：与伙伴行同一个 CompanionListRow，
@@ -9,7 +9,7 @@ import { TeammateStatusDot } from './TeammateStatusDot';
 import { useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import { useAuth } from '@/auth/AuthContext';
 import { isRemoteResourceUnread, subscribeRemoteResourceCache, remoteResourceCacheRevision } from '@/device-link/remoteResourceCache';
 import type { HostedRemoteCollectionItem } from '@/device-link/remoteResources';

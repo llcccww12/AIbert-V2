@@ -14,7 +14,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ChannelIM, IMCardActionEvent, IMMessageEvent } from '@cindy/im';
+import type { ChannelIM, IMCardActionEvent, IMMessageEvent } from '@aibert/im';
 
 const mocks = vi.hoisted(() => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },

@@ -33,7 +33,7 @@ vi.mock('@/lib/sessionService', () => ({
 }));
 
 import { makerChatStore, getRemoteHistoryView } from '@/lib/makerChatStore';
-import { projectHistoryView, type HistoryViewSnapshot } from '@cindy/maker-shared/message-window';
+import { projectHistoryView, type HistoryViewSnapshot } from '@aibert/maker-shared/message-window';
 import { decodeRemoteHistory, encodeRemoteHistory, fitsRemoteHistoryCache } from '../../shared/remoteHistoryCache';
 import { remoteProjectsStore } from '@/features/device-link/remoteProjectsStore';
 import { listMessagesFor } from '@/lib/makerTransport';

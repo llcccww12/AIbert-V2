@@ -4,8 +4,8 @@ import {
   taskLiveScreens,
   type RemoteDesktopCapabilities,
   type RemoteLiveScreen,
-} from '@cindy/device-link';
-import { isMobilePlatform } from '@cindy/maker-shared/device-list';
+} from '@aibert/device-link';
+import { isMobilePlatform } from '@aibert/maker-shared/device-list';
 import { useDeviceLinkDeviceList } from '@/features/device-link/useDeviceLinkDeviceList';
 import { revokedDevicesStore } from '@/features/device-link/revokedDevicesStore';
 import { unresponsiveDevicesStore } from '@/features/device-link/unresponsiveDevicesStore';

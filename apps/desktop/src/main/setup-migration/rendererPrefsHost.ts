@@ -12,7 +12,7 @@ import {
   isPortableRendererPrefKey,
   type SetupMigrationHostReply,
 } from '../../shared/setupMigration.js';
-import { SETUP_SNAPSHOT_LIMITS } from '@cindy/device-link';
+import { SETUP_SNAPSHOT_LIMITS } from '@aibert/device-link';
 import {
   activeOwnerScopeKey,
   getActiveDataOwnerPushStamp,

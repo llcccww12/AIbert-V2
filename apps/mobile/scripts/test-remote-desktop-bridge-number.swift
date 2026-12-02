@@ -1,4 +1,4 @@
-// Compile with modules/cindy-remote-presentation/ios/RemoteDesktopBridgeNumber.swift.
+// Compile with modules/aibert-remote-presentation/ios/RemoteDesktopBridgeNumber.swift.
 import Foundation
 
 @main

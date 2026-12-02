@@ -10,25 +10,25 @@ import { PassThrough } from 'node:stream';
 import { serialize } from 'node:v8';
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
-import { createPluginControlPipe } from '../../desktop/src/main/cindy-brain/nodeRuntimePipe.ts';
-import { GhostNetworkSlot } from '../../desktop/src/main/cindy-brain/networkSlot.ts';
-import { GhostOauthAccountManager } from '../../desktop/src/main/cindy-brain/ghostOauthAccounts.ts';
-import { GhostSavedCredentialManager } from '../../desktop/src/main/cindy-brain/ghostSavedCredentials.ts';
-import { GhostConnectionManager } from '../../desktop/src/main/cindy-brain/ghostConnections.ts';
+import { createPluginControlPipe } from '../../desktop/src/main/plugin-runtime/nodeRuntimePipe.ts';
+import { GhostNetworkSlot } from '../../desktop/src/main/plugin-runtime/networkSlot.ts';
+import { GhostOauthAccountManager } from '../../desktop/src/main/plugin-runtime/ghostOauthAccounts.ts';
+import { GhostSavedCredentialManager } from '../../desktop/src/main/plugin-runtime/ghostSavedCredentials.ts';
+import { GhostConnectionManager } from '../../desktop/src/main/plugin-runtime/ghostConnections.ts';
 import { GHOST_SAVED_CREDENTIAL_MARKER } from '../../desktop/src/shared/pluginAccountReuse.ts';
 import { installedGhostMutationTargetToken, installedGhostStoragePart } from '../../desktop/src/shared/pluginIdentity.ts';
 import { createHostNodeRuntimeBroker, createNodePluginProcessFactory } from './plugins/node-process.ts';
 import { HostTerminalService } from '../../desktop/src/main/terminal/hostTerminalService.ts';
-import { GhostFsSlot } from '../../desktop/src/main/cindy-brain/fsSlot.ts';
-import { HostStorageService } from '../../desktop/src/main/cindy-brain/storageService.ts';
-import { createHostStorageProviders } from '../../desktop/src/main/cindy-brain/storageProviders.ts';
-import { GhostHandoffStore } from '../../desktop/src/main/cindy-brain/handoffStore.ts';
-import { createGhostKvStore } from '../../desktop/src/main/cindy-brain/ghostKvStore.ts';
+import { GhostFsSlot } from '../../desktop/src/main/plugin-runtime/fsSlot.ts';
+import { HostStorageService } from '../../desktop/src/main/plugin-runtime/storageService.ts';
+import { createHostStorageProviders } from '../../desktop/src/main/plugin-runtime/storageProviders.ts';
+import { GhostHandoffStore } from '../../desktop/src/main/plugin-runtime/handoffStore.ts';
+import { createGhostKvStore } from '../../desktop/src/main/plugin-runtime/ghostKvStore.ts';
 import { defaultPtySpawn } from '../../desktop/src/main/terminal/ptyFactory.ts';
 import { createHostToolService } from './agent/host-tools.ts';
 import { createHostConfirmations } from './host-confirmations.ts';
 import { heldCredentialError, holdCredentialFetch } from './agent/held-credentials.ts';
-import { createLiziMcpProviders } from '@cindy/mcps';
+import { createLiziMcpProviders } from '@aibert/mcps';
 import { setCurrentDbClient, clearCurrentDbClient } from '../../desktop/src/main/localDb/client/current.ts';
 
 import { dataOwnerStorageKey } from '../../desktop/src/main/dataOwnerPath.ts';
@@ -303,14 +303,14 @@ test('lists canonical plugin instances with manifest identity', (t) => {
   const ownerId = 'owner-1';
   const ownerRoot = path.join(userDataDir, 'owners', dataOwnerStorageKey(ownerId));
   fs.mkdirSync(path.join(ownerRoot, 'ghost-install-state'), { recursive: true });
-  fs.mkdirSync(path.join(ownerRoot, 'cindy-brain/_ns/_root/demo'), { recursive: true });
-  fs.writeFileSync(path.join(ownerRoot, 'cindy-brain/_ns/_root/demo/ghost.json'),
+  fs.mkdirSync(path.join(ownerRoot, 'plugin-runtime/_ns/_root/demo'), { recursive: true });
+  fs.writeFileSync(path.join(ownerRoot, 'plugin-runtime/_ns/_root/demo/ghost.json'),
     JSON.stringify({ name: 'Demo plugin', version: '1.2.3' }));
   fs.writeFileSync(path.join(ownerRoot, 'ghost-install-state/plugin-instances.v2.json'), JSON.stringify({
     schemaVersion: 2,
     instances: {
       _root__demo: {
-        instanceKey: '_root__demo', contentRelId: 'cindy-brain/_ns/_root/demo',
+        instanceKey: '_root__demo', contentRelId: 'plugin-runtime/_ns/_root/demo',
         ghostId: 'demo', namespace: null, source: 'market', active: true,
       },
     },
@@ -437,7 +437,7 @@ test('runs and reaps real plugin workers through the common broker', async t => 
         const response = await cindy.fetch({ url: 'https://api.example.test/account' });
         result = { response, receivedSecrets: !!request.cindy?.secrets };
       } else if (request.method === 'terminal') {
-        const response = await cindy.host.call(request.params.server || 'cindy_helper', request.params.tool, request.params.args);
+        const response = await cindy.host.call(request.params.server || 'aibert_helper', request.params.tool, request.params.args);
         result = JSON.parse(response.content.find(item => item.type === 'text').text);
       } else result = { value: request.params.value, pid: process.pid,
         filtered: process.env.CINDY_TEST_PRIVATE_HOST_VALUE === undefined,
@@ -570,17 +570,17 @@ test('runs and reaps real plugin workers through the common broker', async t => 
     assert.equal(raw.ok, false);
     assert.equal(raw.errorCode, 'HOST_INJECTION_REQUIRED');
     const browser = await broker.handleRequest('test-node', { type: 'node-request', method: 'terminal', params: {
-      server: 'cindy_browser', tool: 'browser', args: { action: 'status' } } });
+      server: 'aibert_browser', tool: 'browser', args: { action: 'status' } } });
     assert.equal(browser.ok, true, JSON.stringify(browser));
     assert.equal(browser.result.ok, true, JSON.stringify(browser));
     assert.equal(browser.result.data.source, 'shared-browser-handler');
     ghost.approvedHostToolGroups = [];
     const legacyBrowser = await broker.handleRequest('test-node', { type: 'node-request', method: 'terminal', params: {
-      server: 'cindy_browser', tool: 'browser', args: { action: 'status' } } });
+      server: 'aibert_browser', tool: 'browser', args: { action: 'status' } } });
     assert.equal(legacyBrowser.result.ok, true, JSON.stringify(legacyBrowser));
     ghost.manifest.agent.hostTools = ghost.manifest.agent.hostTools.filter(group => group !== 'browser');
     const undeclaredBrowser = await broker.handleRequest('test-node', { type: 'node-request', method: 'terminal', params: {
-      server: 'cindy_browser', tool: 'browser', args: { action: 'status' } } });
+      server: 'aibert_browser', tool: 'browser', args: { action: 'status' } } });
     assert.equal(undeclaredBrowser.result.errorCode, 'PERMISSION_DENIED');
     const terminalCall = async (tool, args = {}) => {
       const result = await broker.handleRequest('test-node', { type: 'node-request', method: 'terminal', params: { tool, args } });

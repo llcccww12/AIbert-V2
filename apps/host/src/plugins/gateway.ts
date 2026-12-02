@@ -1,8 +1,8 @@
 import path from 'node:path';
-import type { Session, McpProvider } from '@cindy/maker-core';
-import { permissionModeOrAsk } from '@cindy/maker-shared/permission-mode';
-import type { LiziMcpProvider } from '@cindy/mcps';
-import { createCindyGhostsMcpServer } from 'cindy-tools';
+import type { Session, McpProvider } from '@aibert/maker-core';
+import { permissionModeOrAsk } from '@aibert/maker-shared/permission-mode';
+import type { LiziMcpProvider } from '@aibert/mcps';
+import { createAIbertGhostsMcpServer } from 'aibert-tools';
 import { createGhostGateway, type CindyGhostsHostDeps } from '../../../desktop/src/main/mcp-integrations/ghost.js';
 import { createGhostAttachmentResolver } from '../../../desktop/src/main/mcp-integrations/ghostAttachmentResolveCore.js';
 import { createImageCacheStore } from '../../../desktop/src/main/imageCacheStore.js';
@@ -21,7 +21,7 @@ import { getSessionFsSnapshot } from '../../../desktop/src/main/localDb/sessionF
 import { getBotAuthorizationService } from '../../../desktop/src/main/maker-ipc/botAuthorizationService.js';
 import { isBotAuthorizationSession } from '../../../desktop/src/main/maker-ipc/botAuthorizationIdentity.js';
 import { resolveGhostFsSessionSnapshot } from '../../../desktop/src/main/maker-ipc/ghostFsSessionSnapshot.js';
-import type { GhostGrantConfirmBridge } from '../../../desktop/src/main/cindy-brain/ghostGrantConfirmBridge.js';
+import type { GhostGrantConfirmBridge } from '../../../desktop/src/main/plugin-runtime/ghostGrantConfirmBridge.js';
 import { dataOwnerStorageKey } from '../../../desktop/src/main/dataOwnerPath.js';
 import { hostBlobStore, hostChatAttachments } from '../media-store.js';
 import type { createHostPluginRuntime } from './runtime.js';
@@ -132,14 +132,14 @@ export function createHostPluginGateway(options: GatewayOptions) {
   });
   gateway.setPageControlGhostProvider(() => runtime.browserExtensions.getPageControl()?.instanceId ?? null);
   const provider: LiziMcpProvider = {
-    name: 'cindy',
+    name: 'aibert',
     capability: { title: 'Plugins and media', description: 'Discover installed plugins, their tools, accounts and media capabilities.',
       source: 'builtin', discovery: { tool: 'ghost_list' } },
     isEnabled: runtime.current,
     toClaudeSdkConfig: context => {
       runtime.assertCurrent();
       const deps = gateway.getCindyGhostsMcpDeps(context, hostDeps);
-      return { type: 'sdk', name: 'cindy', instance: createCindyGhostsMcpServer({
+      return { type: 'sdk', name: 'aibert', instance: createAIbertGhostsMcpServer({
         ...deps,
         callGhostTool: async input => runtime.pluginPauseFailure() ?? deps.callGhostTool(input),
       }) };

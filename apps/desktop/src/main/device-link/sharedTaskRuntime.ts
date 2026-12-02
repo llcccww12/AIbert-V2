@@ -1,7 +1,7 @@
-import { SHARED_TASK_CAPABILITY } from '@cindy/device-link';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
-import type { PeerLinks } from '@cindy/agent-net';
-import type { DelegationRequest } from '@cindy/agent-net-protocol';
+import { SHARED_TASK_CAPABILITY } from '@aibert/device-link';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import type { PeerLinks } from '@aibert/agent-net';
+import type { DelegationRequest } from '@aibert/agent-net-protocol';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import {
   closeSharedTasksInJournalForSession,

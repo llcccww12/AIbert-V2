@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { normalizeWorkingDir } from '@/features/cc-agent/lib/projectGrouping';
 import { useProjectLabel } from '../hooks/useProjectLabel';
-import type { Schedule, SchedulerRuntimeSnapshot } from '@cindy/maker-scheduler';
+import type { Schedule, SchedulerRuntimeSnapshot } from '@aibert/maker-scheduler';
 
 import { TaskListCell } from './TaskListCell';
 import { TaskListFilterPopover, type StatusFilter } from './TaskListFilterPopover';

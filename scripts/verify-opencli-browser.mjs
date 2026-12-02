@@ -44,7 +44,7 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true, entries: [] },
   server: { middlewareMode: true, hmr: false, ws: false },
   appType: "custom",
-  ssr: { noExternal: ["@cindy/browser-control-runtime", "@jackwener/opencli"] },
+  ssr: { noExternal: ["@aibert/browser-control-runtime", "@jackwener/opencli"] },
   logLevel: "error",
 });
 let page;
@@ -117,7 +117,7 @@ try {
   await page.click("#save");
   assert.equal(await page.evaluate("window.clicks"), 1);
   const { DEFAULT_UPLOAD_DIR } = await vite.ssrLoadModule('/packages/browser-control-runtime/src/_generated/extension/src/browser/paths.ts');
-  const { withRecipeHost } = await vite.ssrLoadModule('/packages/opencli-vendor/cindy/host.ts');
+  const { withRecipeHost } = await vite.ssrLoadModule('/packages/opencli-vendor/aibert/host.ts');
   await mkdir(DEFAULT_UPLOAD_DIR, { recursive: true });
   const uploadRoot = await mkdtemp(path.join(DEFAULT_UPLOAD_DIR, 'cindy-recipe-verify-'));
   const uploadSource = path.join(scratch, 'fixture.txt');
@@ -173,7 +173,7 @@ try {
     article.html.includes("local article"),
     "Readability sources must be bundled",
   );
-  const { executeAdapter } = await vite.ssrLoadModule('/packages/opencli-vendor/cindy/index.ts');
+  const { executeAdapter } = await vite.ssrLoadModule('/packages/opencli-vendor/aibert/index.ts');
   const read = await executeAdapter('web/read', { url, stdout: true, wait: 0, 'download-images': false }, page);
   assert.ok(read[0].markdown.includes('local article'), 'stdout mode must return markdown to the MCP caller');
   console.log(

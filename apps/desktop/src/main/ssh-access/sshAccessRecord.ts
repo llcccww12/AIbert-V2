@@ -10,7 +10,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parseSshEd25519PublicKey } from '@cindy/device-link';
+import { parseSshEd25519PublicKey } from '@aibert/device-link';
 import { SSH_ACCESS_MAX_MANUAL_KEYS } from '../../shared/sshAccess.js';
 import { withCrossProcessLock } from '../device-link/crossProcessLock.js';
 

@@ -74,7 +74,7 @@ import { useSessionAttentionKinds } from '@/lib/sessionAttentionStore';
 import { remoteLampOf } from '../../lib/sessionLampAggregation';
 import { useRemoteSessionActivityRevision } from '@/features/device-link/remoteSessionActivityStore';
 import { absorbSessionStarting } from '@/lib/sessionStartingStore';
-import { hasPendingSessionInterruption } from '@cindy/maker-shared/session-activity';
+import { hasPendingSessionInterruption } from '@aibert/maker-shared/session-activity';
 import type { PinnedSidebarEntry } from '../../lib/pinnedSidebarOrder';
 import type { PinnedSortBy } from '../../hooks/helpers/sidebarFilterCore';
 export type { PinnedSidebarEntry } from '../../lib/pinnedSidebarOrder';
@@ -302,7 +302,7 @@ export function PinnedSection({
         visibleSessions,
         allKnownProjects,
         t('ccAgent.sidebar.dialogues'),
-        t('settings.cindyMake.title'),
+        t('settings.aibertMake.title'),
       ),
     [visibleSessions, allKnownProjects, t],
   );

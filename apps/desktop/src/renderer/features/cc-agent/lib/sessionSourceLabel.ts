@@ -1,6 +1,6 @@
-import { isCindyMakeFamilySource } from '../../../../shared/cindyMakeMerge';
+import { isCindyMakeFamilySource } from '../../../../shared/aibertMakeMerge';
 import type { Session } from '@/lib/ccAgent.types';
-import { sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 
 import {
   normalizeWorkingDir,

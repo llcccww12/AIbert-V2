@@ -11,8 +11,8 @@ import { discoverImportSkills } from './skills.js';
 import { indexAutomationDependencies, normalizeAutomation } from './sourceAutomations.js';
 import { memoryFileContent } from './memoryFiles.js';
 import { CompanionImportError, object, string, type ImportItem, type ImportSnapshot, type ImportSource } from './types.js';
-import { isLooseBase64Chars, parseBase64DataUrl } from '@cindy/maker-shared';
-import type { CompanionImportBotPlatform } from '@cindy/maker-shared/companion-import';
+import { isLooseBase64Chars, parseBase64DataUrl } from '@aibert/maker-shared';
+import type { CompanionImportBotPlatform } from '@aibert/maker-shared/companion-import';
 
 export interface SourceReaderDeps {
   home: string;

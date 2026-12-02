@@ -1,5 +1,5 @@
 import type { GhostManifest } from '../../shared/ghost.js';
-import { isValidPluginNamespace } from '@cindy/plugin-protocol';
+import { isValidPluginNamespace } from '@aibert/plugin-protocol';
 import type { InstalledGhostManifestSnapshot } from '../installedGhostManifest.js';
 import {
   ghostManifestDigest,

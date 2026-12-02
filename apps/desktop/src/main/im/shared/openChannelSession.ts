@@ -15,7 +15,7 @@
  */
 
 import { imText } from './imText';
-import type { Effort, EngineKind, PermissionMode } from '@cindy/maker-core';
+import type { Effort, EngineKind, PermissionMode } from '@aibert/maker-core';
 
 import { makerToDbEngineKind } from '../../../shared/agentKindConversion';
 import { getCurrentDbClientSnapshot } from '../../localDb/client/current';

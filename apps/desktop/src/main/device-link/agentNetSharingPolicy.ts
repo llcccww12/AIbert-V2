@@ -1,5 +1,5 @@
-import type { DelegationRequest } from '@cindy/agent-net-protocol';
-import type { AgentNetClient } from '@cindy/agent-net-relay/client';
+import type { DelegationRequest } from '@aibert/agent-net-protocol';
+import type { AgentNetClient } from '@aibert/agent-net-relay/client';
 
 let policy: ((request: DelegationRequest) => Promise<boolean>) | null = null;
 let prepare: ((client: AgentNetClient) => void) | null = null;

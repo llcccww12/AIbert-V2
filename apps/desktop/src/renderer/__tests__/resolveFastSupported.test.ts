@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 
-import { buildRegistry, composeAtomicModelSelection, type Catalog, type ProviderView } from '@cindy/model-providers';
+import { buildRegistry, composeAtomicModelSelection, type Catalog, type ProviderView } from '@aibert/model-providers';
 
 import { resolveFastSupported } from '@/lib/providerModels';
 import type { AgentCapabilities } from '@/hooks/useAgentCapabilities';

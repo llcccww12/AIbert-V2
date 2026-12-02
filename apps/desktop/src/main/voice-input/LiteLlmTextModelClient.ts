@@ -5,7 +5,7 @@ import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 
 import { fetch as undiciFetch, type Agent, type Response as UndiciResponse } from 'undici';
 
-import type { TextModelClient } from '@cindy/voice-input-core';
+import type { TextModelClient } from '@aibert/voice-input-core';
 
 import { createLogger } from '../logger.js';
 import { reportCindyGatewayKeyRejected } from '../model-access/gatewayKeyRejection.js';

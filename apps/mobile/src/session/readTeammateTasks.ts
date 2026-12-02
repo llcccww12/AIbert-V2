@@ -1,5 +1,5 @@
-import { resolveRemoteText } from '@cindy/device-link';
-import { isAccessRevokedRemoteError as isAccessRevokedError } from '@cindy/maker-shared/device-link-contract';
+import { resolveRemoteText } from '@aibert/device-link';
+import { isAccessRevokedRemoteError as isAccessRevokedError } from '@aibert/maker-shared/device-link-contract';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';
 import { listRemoteCollection, normalizeRemoteCollectionItems } from '@/device-link/remoteResources';
 import { readCompanionTask } from './companionTaskReads';

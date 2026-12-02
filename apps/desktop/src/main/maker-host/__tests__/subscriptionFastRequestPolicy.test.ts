@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { zstdCompressSync } from 'node:zlib';
-import type { RequestTransformCtx, RoutingDecision } from '@cindy/anthropic-compat-proxy';
+import type { RequestTransformCtx, RoutingDecision } from '@aibert/anthropic-compat-proxy';
 import {
   restrictSubscriptionRequest,
   withSubscriptionFastRequestPolicy,

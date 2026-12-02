@@ -7,7 +7,7 @@ import type {
   AgentMcpServerToolsState,
   McpProvider,
   McpProviderContext,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 export const RUNTIME_MCP_NAMES_KEY = 'cindyRuntimeMcpServerNames';
 

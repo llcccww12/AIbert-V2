@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { extractIpcError } from '../../../shared/ipcError';
 import { localizedBotMarketEntry, type BotMarketApi, type BotMarketEntry } from '../../../shared/botMarket';
 import type { InstalledGhost } from '../../../shared/ghost';
-import type { CompanionImportResult } from '@cindy/maker-shared/companion-import';
+import type { CompanionImportResult } from '@aibert/maker-shared/companion-import';
 import { BotDeleteDialog } from './BotDeleteDialog';
 import { bundledPluginNames } from './botMarketDisplay';
 import { BotMarketModules, capabilityIcons, rise, type BotMarketPluginInfo } from './BotMarketModules';

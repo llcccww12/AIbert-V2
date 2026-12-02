@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "podspecPath": "./ios/AIbertRemotePresentation.podspec",
+    "modules": ["AIbertRemotePresentationModule"]
+  },
+  "android": {
+    "modules": ["com.aibert.remotepresentation.AIbertRemotePresentationModule"]
+  }
+}

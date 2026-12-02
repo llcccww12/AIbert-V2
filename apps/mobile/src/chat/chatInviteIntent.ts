@@ -1,4 +1,4 @@
-import { parseChatInvitationShareId, parseChatInvitationToken } from '@cindy/device-link';
+import { parseChatInvitationShareId, parseChatInvitationToken } from '@aibert/device-link';
 import { useSyncExternalStore } from 'react';
 
 export interface ChatInviteIntent {
@@ -24,8 +24,8 @@ export function isChatInviteLinkPath(path: string): boolean {
 }
 
 function invitationLink(path: string): string | null {
-  const token = parseChatInvitationToken(path.startsWith('/') ? `cindy:/${path}` : path);
-  if (token) return `cindy://chat-invite/${token}`;
+  const token = parseChatInvitationToken(path.startsWith('/') ? `aibert:/${path}` : path);
+  if (token) return `aibert://chat-invite/${token}`;
   return parseChatInvitationShareId(path) ? path.trim() : null;
 }
 
@@ -37,7 +37,7 @@ function sameInvitation(left: string | undefined, right: string): boolean {
 
 /** Automatic discovery accepts only complete links, never bare tokens or malformed clipboard text. */
 export function parseChatInviteLink(path: string): string | null {
-  if (!/^(https?|cindy|cindycn|cindydev):\/\//i.test(path)) return null;
+  if (!/^(https?|aibert|aibertcn|aibertdev|cindy|cindycn|cindydev):\/\//i.test(path)) return null;
   if (!isChatInviteLinkPath(path)) return null;
   return invitationLink(path);
 }
@@ -48,7 +48,7 @@ export const getChatInviteSequence = () => sequence;
 export function receiveChatInviteLink(path: string): boolean {
   if (!isChatInviteLinkPath(path)) return false;
   // Retain only an empty canonical link for malformed input.
-  const link = invitationLink(path) ?? 'cindy://chat-invite/';
+  const link = invitationLink(path) ?? 'aibert://chat-invite/';
   if (current) {
     if (!sameInvitation(current.link ?? current.manualLink, link) && !sameInvitation(current.manualSourceLink, link) && !current.hasOtherInvitation) {
       current = { ...current, hasOtherInvitation: true };

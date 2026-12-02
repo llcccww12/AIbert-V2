@@ -1,5 +1,5 @@
 import { isIPv4 } from 'node:net';
-import { KEY_PATTERN, type DeviceCertificate } from '@cindy/agent-net-protocol';
+import { KEY_PATTERN, type DeviceCertificate } from '@aibert/agent-net-protocol';
 import { verifyCertificate } from './identity.js';
 import { AgentNetError, startAgentNetRelay, type RelayOptions } from './server.js';
 

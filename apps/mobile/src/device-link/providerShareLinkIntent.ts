@@ -1,5 +1,5 @@
 /**
- * 手机收到的供应商分享链接(`cindy://provider-share/join?invitation=…&server=…`,
+ * 手机收到的供应商分享链接(`aibert://provider-share/join?invitation=…&server=…`,
  * 以及 cindycn / cindydev / xdt-maker 等 scheme 与 Router 去掉 scheme 后的路径形式)。
  *
  * 供应商分享只能在电脑上申请和使用(产品规则 provider-sharing.md §3、§4.1):手机只提示到电脑上
@@ -12,10 +12,10 @@ import {
   buildProviderShareLink,
   parseProviderShareInvitationIntent,
   PROVIDER_SHARE_LINK_TTL_MS,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { getMobileAuthOwner, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
-import { buildAgentNetSharingInvitation, parseAgentNetSharingInvitation } from '@cindy/agent-net/portable';
+import { buildAgentNetSharingInvitation, parseAgentNetSharingInvitation } from '@aibert/agent-net/portable';
 
 /** 提示页路由;不带任何参数。 */
 export const PROVIDER_SHARE_LINK_ROUTE = '/provider-share';
@@ -57,19 +57,21 @@ export function isProviderShareLinkPath(path: string): boolean {
   return providerSharePath(path) !== null;
 }
 
-function appHint(path: string): 'cindy' | 'cindycn' | 'cindydev' {
+function appHint(path: string): 'aibert' | 'aibertcn' | 'aibertdev' {
   const scheme = /^([a-zA-Z][\w+.-]*):/.exec(path)?.[1]?.toLowerCase();
-  return scheme === 'cindycn' || scheme === 'cindydev' ? scheme : 'cindy';
+  if (scheme === 'cindycn' || scheme === 'aibertcn') return 'aibertcn';
+  if (scheme === 'cindydev' || scheme === 'aibertdev') return 'aibertdev';
+  return 'aibert';
 }
 
 /** 合法链接 → 重建成可以发到电脑上打开的分享网页链接;其余一律 null。 */
 function shareableLink(path: string): string | null {
   const v2 = parseAgentNetSharingInvitation(path, 'provider-share')
-    ?? parseAgentNetSharingInvitation('cindy://' + path.replace(/^\//, ''), 'provider-share');
+    ?? parseAgentNetSharingInvitation('aibert://' + path.replace(/^\//, ''), 'provider-share');
   if (v2) return buildAgentNetSharingInvitation(v2.receipt, v2.server, appHint(path));
   const parts = providerSharePath(path);
   if (!parts || parts.pathname !== `${PROVIDER_SHARE_LINK_ROUTE}/join` || parts.hash) return null;
-  const intent = parseProviderShareInvitationIntent(`cindy://provider-share/join?${parts.query}`);
+  const intent = parseProviderShareInvitationIntent(`aibert://provider-share/join?${parts.query}`);
   if (!intent) return null;
   try {
     return buildProviderShareLink(intent.invitation, intent.server, appHint(path));

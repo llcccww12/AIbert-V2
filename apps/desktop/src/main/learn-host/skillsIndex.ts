@@ -14,7 +14,7 @@ import type { Dirent } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import matter from 'gray-matter';
-import { shouldPruneSkillScanDirectory } from '@cindy/maker-core/skill-scan-limits';
+import { shouldPruneSkillScanDirectory } from '@aibert/maker-core/skill-scan-limits';
 
 import { createLogger } from '../logger';
 import { redactSensitive } from './redaction';

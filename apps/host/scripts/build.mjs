@@ -24,7 +24,7 @@ const desktop = path.join(repo, 'apps/desktop');
 const { values } = parseArgs({ options: {
   output: { type: 'string' }, region: { type: 'string' }, 'dev-endpoints': { type: 'boolean', default: false }, 'web-dir': { type: 'string' }, harnesses: { type: 'string' },
 } });
-if (!values.output) throw new Error('Usage: pnpm --filter @cindy/host build --output <new-directory> --region <cn|global> [--dev-endpoints] [--web-dir <renderer-build>] [--harnesses <name,...>]');
+if (!values.output) throw new Error('Usage: pnpm --filter @aibert/host build --output <new-directory> --region <cn|global> [--dev-endpoints] [--web-dir <renderer-build>] [--harnesses <name,...>]');
 // One release per edition, as the desktop: required, fixed at build time, checked before any work.
 const region = selectReleaseRegion(values.region);
 const devEndpoints = values['dev-endpoints'];
@@ -47,7 +47,7 @@ const dependencyRecords = new Map();
 // This package deliberately uses createRequire for runtime implementations.
 // Keep its package boundary so its pinned undici version cannot be replaced by
 // a different workspace's version when everything is flattened into one file.
-const separateWorkspaces = new Set(['@cindy/browser-control-runtime']);
+const separateWorkspaces = new Set(['@aibert/browser-control-runtime']);
 
 function packageRoot(name, require, specifier = name) {
   // Some ESM packages export only named subpaths and hide package.json. Locate
@@ -248,15 +248,15 @@ try {
     plugins: nodePlugins, logLevel: 'warning', define: {
       __CINDY_HOST_RELEASE__: JSON.stringify(metadata),
       // The desktop modules' build region (shared/brandRegion.ts), as vite.main.config.ts bakes it.
-      'import.meta.env.VITE_CINDY_AUTH_REGION': JSON.stringify(region),
+      'import.meta.env.VITE_AIBERT_AUTH_REGION': JSON.stringify(region),
     } };
   await build({ ...common, entryPoints: ['apps/host/src/main.ts'], outfile: path.join(bin, 'host.mjs'), format: 'esm',
     banner: { js: 'import { createRequire as hostCreateRequire } from "node:module"; const require = hostCreateRequire(import.meta.url);' },
   });
   for (const [entry, name] of [
     ['apps/host/src/plugins/node-worker.ts', 'node-worker.cjs'],
-    ['apps/desktop/src/main/cindy-brain/libraryDbWorker.ts', 'library-worker.mjs'],
-    ['apps/desktop/src/main/cindy-brain/ghostSnapshotWorkerProcess.ts', 'snapshot-worker.cjs'],
+    ['apps/desktop/src/main/plugin-runtime/libraryDbWorker.ts', 'library-worker.mjs'],
+    ['apps/desktop/src/main/plugin-runtime/ghostSnapshotWorkerProcess.ts', 'snapshot-worker.cjs'],
     ['apps/host/src/agent/pi-subagent-runner-process.cts', 'pi-subagent-runner.cjs'],
   ]) await build({ ...common, entryPoints: [entry], outfile: path.join(bin, name), format: name.endsWith('.mjs') ? 'esm' : 'cjs' });
   // Agent-Net node (docs/agent-net-session-plan.md 阶段 5): the same worker bundle the Desktop ships

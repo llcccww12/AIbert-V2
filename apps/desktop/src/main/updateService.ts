@@ -24,7 +24,7 @@ import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
-import { isCindyPersonalRuntime } from './cindy-make/versionRuntimeIdentity.js';
+import { isPersonalBuildRuntime } from './personal-build/versionRuntimeIdentity.js';
 import os from 'node:os';
 
 import {
@@ -32,8 +32,8 @@ import {
   hasActivePiSubagentRunsSync,
   requestStopAllPiSubagentRunsSync,
   stopAllPiSubagentRunsForExit,
-} from '@cindy/maker-core/pi-subagent-runs';
-import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+} from '@aibert/maker-core/pi-subagent-runs';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 
 import { isVersionlessAppVersion, supportsBetaUpdateChannel } from '../shared/updateChannelCapability';
 import {
@@ -95,7 +95,7 @@ import {
 import { linuxPasswordStoreRelaunchArgs } from './linuxPasswordStore';
 import { CURRENT_CINDY_REGION } from '../shared/brandRegion';
 import { disposeAndroidAdb } from './mcp-integrations/android';
-import { getGhostNodeRuntimeBroker } from './cindy-brain/index';
+import { getGhostNodeRuntimeBroker } from './plugin-runtime/index';
 import { cleanOldUpdateFiles } from './updateArtifacts';
 import {
   checkWindowsUpdaterPrerequisites,
@@ -789,7 +789,7 @@ function checkExistingPatch(): {
   version?: string;
   targetArch?: string;
 } {
-  if (isCindyPersonalRuntime() || (isAibertUpdate && !getAppUpdateBaseUrl())) return { action: 'none' };
+  if (isPersonalBuildRuntime() || (isAibertUpdate && !getAppUpdateBaseUrl())) return { action: 'none' };
   const updatesDir = getUpdatesDir();
   const infoPath = path.join(updatesDir, PATCH_INFO_FILE);
 
@@ -1262,7 +1262,7 @@ export async function checkForUpdate(
 export { isVersionlessAppVersion } from '../shared/updateChannelCapability';
 
 async function doCheckForUpdate(manifestOverride?: Manifest | null): Promise<CheckForUpdateResult> {
-  if (isCindyPersonalRuntime()) return 'idle';
+  if (isPersonalBuildRuntime()) return 'idle';
   const aibertSource = isAibertUpdate ? getAppUpdateBaseUrl() : undefined;
   if (aibertSource === null) return 'idle';
   log.info('checkForUpdate() called, currentStatus=%s', currentStatus);
@@ -2102,7 +2102,7 @@ interface RelaunchOptions {
 }
 
 async function executeRelaunch(theme: 'light' | 'dark', options?: RelaunchOptions): Promise<void> {
-  if (isCindyPersonalRuntime() || (isAibertUpdate && !getAppUpdateBaseUrl())) return;
+  if (isPersonalBuildRuntime() || (isAibertUpdate && !getAppUpdateBaseUrl())) return;
   try {
     await executeRelaunchUnguarded(theme, options);
   } catch (err) {
@@ -2325,7 +2325,7 @@ function agentUpdateApplyBlockReason(): string | null {
 
 /** Build and installation blockers shared by every Agent-facing update entry. */
 function agentUpdateUnsupportedReason(): string | null {
-  if (!app.isPackaged || isDev() || isCindyPersonalRuntime() || isVersionlessAppVersion(app.getVersion())
+  if (!app.isPackaged || isDev() || isPersonalBuildRuntime() || isVersionlessAppVersion(app.getVersion())
     || (isAibertUpdate && !getAppUpdateBaseUrl())) {
     return '此构建不支持应用内更新。';
   }
@@ -2515,7 +2515,7 @@ export function initUpdateService(): void {
   const appUpdatesEnabled = !isAibertUpdate || !!getAppUpdateBaseUrl();
   // Observe the successful old-updater receipt before existing cleanup removes
   // it. Async and metadata-only; no effect on download/apply/rollback decisions.
-  if (appUpdatesEnabled && process.platform === 'win32' && app.isPackaged && !isDev() && !isCindyPersonalRuntime()) {
+  if (appUpdatesEnabled && process.platform === 'win32' && app.isPackaged && !isDev() && !isPersonalBuildRuntime()) {
     void syncWindowsVersionAfterUpdate({
       platform: process.platform,
       packaged: true,
@@ -2530,7 +2530,7 @@ export function initUpdateService(): void {
   // Best-effort cleanup of >7-day-old update leftovers for this product in %TEMP%.
   // Counterpart to the Rust updater's own sweep — covers the case where the
   // user stays on the latest version and never triggers another updater run.
-  if (!isCindyPersonalRuntime()) sweepStaleUpdateTempDirs();
+  if (!isPersonalBuildRuntime()) sweepStaleUpdateTempDirs();
 
   ipcMain.on('update-relaunch', (event, theme: 'light' | 'dark') => {
     // Linux 分支会退出应用并触发 pkexec 系统授权,属于特权操作;
@@ -2771,7 +2771,7 @@ export function initUpdateService(): void {
     log.info('update-check-startup called');
     startupUpdateCheckInProgress = true;
     try {
-      if (isDev() || isCindyPersonalRuntime() || (isAibertUpdate && !getAppUpdateBaseUrl())) {
+      if (isDev() || isPersonalBuildRuntime() || (isAibertUpdate && !getAppUpdateBaseUrl())) {
         return { hasUpdate: false, action: 'none' as const };
       }
 
@@ -2921,7 +2921,7 @@ export function initUpdateService(): void {
     }
   });
 
-  if (isDev() || isCindyPersonalRuntime() || !appUpdatesEnabled) {
+  if (isDev() || isPersonalBuildRuntime() || !appUpdatesEnabled) {
     log.info(appUpdatesEnabled ? 'Dev mode — skipping background polling' : 'AIbert update feed unavailable — skipping background polling');
     return;
   }

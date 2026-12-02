@@ -6,8 +6,8 @@ const { requestMock, appVersion } = vi.hoisted(() => ({
   appVersion: vi.fn(() => '0.0.0'),
 }));
 
-vi.mock('@cindy/maker-shared/brand-identity', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/maker-shared/brand-identity')>();
+vi.mock('@aibert/maker-shared/brand-identity', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/maker-shared/brand-identity')>();
   return { ...actual, BRAND_IDENTITY: actual.AIBERT_BRAND_IDENTITY };
 });
 

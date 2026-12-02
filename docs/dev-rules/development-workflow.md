@@ -262,7 +262,7 @@ squash 后分支里的提交不会出现在 `main` 的历史中，对日常开�
 
 ```markdown
 > **读取时机**：修改客户端自动更新链路之前
-> **适用路径**：`apps/desktop/src/main/updateService.ts`、`apps/desktop/cindy-updater/**`
+> **适用路径**：`apps/desktop/src/main/updateService.ts`、`apps/desktop/desktop-updater/**`
 ```
 
 - 「适用路径」写仓库相对路径通配（`**` 跨目录，`*` 不跨目录，`{a,b}` 多选一，目录要写

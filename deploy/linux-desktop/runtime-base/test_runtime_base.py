@@ -92,7 +92,7 @@ class LockTest(unittest.TestCase):
 
     def test_capture_rejects_mutable_tags(self):
         with self.assertRaisesRegex(base_lock.LockError, "mutable tag"):
-            base_lock.capture("cindy-runtime-cn:latest")
+            base_lock.capture("aibert-runtime-cn:latest")
 
     def test_committed_lock_is_valid_and_consistent(self):
         rows = base_lock.read_lock((HERE / "packages.lock").read_text())

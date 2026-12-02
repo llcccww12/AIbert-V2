@@ -4,8 +4,8 @@
 > **读取时机**：新增或修改 ACP 引擎（`packages/maker-core/src/agents/acp/**`）、插件执行引擎注册／准入／切换／账号池／远程与分享调用／用量统计、插件路由模型、或任何可能受第 4 种引擎 `acp` 影响的跨模块任务入口之前
 > **适用路径**：`packages/maker-core/src/agents/acp/**`、`packages/maker-core/src/types/common.ts`、
 > `packages/plugin-protocol/src/{pluginHarnesses,pluginHarnessUsageReader,pluginModels}*`、
-> `apps/desktop/src/main/cindy-brain/pluginHarnesses*`、
-> `apps/desktop/src/main/cindy-brain/runtime/{ghostHarnessesEndpoint,ghostModelsEndpoint}*`、
+> `apps/desktop/src/main/plugin-runtime/pluginHarnesses*`、
+> `apps/desktop/src/main/plugin-runtime/runtime/{ghostHarnessesEndpoint,ghostModelsEndpoint}*`、
 > `apps/desktop/src/main/plugin-engine-accounts/**`、
 > `apps/desktop/src/main/maker-host/{plugin-engine-prefs-store,pluginEngineModelCache,pluginEngineRemoteUse,pluginEngineSkills}*`、
 > `apps/desktop/src/main/maker-ipc/{pluginEngineSessionAdmission,sessionAgentSwitchHandler,pluginEnginesIpc}*`、
@@ -30,7 +30,7 @@ Desktop / Mobile UI（UnifiedModelPanel / PluginEnginesSection / PluginModelsSec
    │ IPC / Device Link（maker:list-plugin-engines、maker:set-plugin-engine-prefs、maker:get-plugin-engine-usage）
    ▼
 Desktop Host（pluginEngineSessionAdmission / sessionAgentSwitchHandler / plugin-engine-accounts / remote-agent）
-   │ 注册表 & 进程托管（cindy-brain/pluginHarnesses.ts → nodeRuntimeBroker.spawnHarness）
+   │ 注册表 & 进程托管（plugin-runtime/pluginHarnesses.ts → nodeRuntimeBroker.spawnHarness）
    ▼
 maker-core（packages/maker-core/src/agents/acp/：protocol / connection / capabilities / session / translator / elicitation / briefing / mcp-tool-result）
    │ ACP v1 JSON-RPC（utilityProcess 原始 stdio 逐行，超长行分帧 stdin）
@@ -42,7 +42,7 @@ maker-core（packages/maker-core/src/agents/acp/：protocol / connection / capab
 | --- | --- |
 | 通用 ACP 协议、连接、翻译、能力、提问表单、首轮 briefing、MCP 工具结果回填 | `packages/maker-core/src/agents/acp/`（零 Electron、零插件、零具体 CLI 特例） |
 | 清单与用量协议解析 | `packages/plugin-protocol/src/{pluginHarnesses,pluginHarnessUsageReader,pluginModels}.ts` |
-| 引擎注册表与插件端点 | `apps/desktop/src/main/cindy-brain/pluginHarnesses.ts`、`runtime/{ghostHarnessesEndpoint,ghostModelsEndpoint}.ts` |
+| 引擎注册表与插件端点 | `apps/desktop/src/main/plugin-runtime/pluginHarnesses.ts`、`runtime/{ghostHarnessesEndpoint,ghostModelsEndpoint}.ts` |
 | 引擎偏好、模型缓存、远程/分享开关、Skill 扫描 | `apps/desktop/src/main/maker-host/{plugin-engine-prefs-store,pluginEngineModelCache,pluginEngineRemoteUse,pluginEngineSkills}.ts` |
 | 任务准入、会话内切换、IPC 投影 | `apps/desktop/src/main/maker-ipc/{pluginEngineSessionAdmission,sessionAgentSwitchHandler,pluginEnginesIpc}.ts` |
 | 多账号存储、目录隔离、失败换号与冷却 | `apps/desktop/src/main/plugin-engine-accounts/{store,runtime,agent,failover,ids,paths}.ts` |
@@ -88,7 +88,7 @@ maker-core（packages/maker-core/src/agents/acp/：protocol / connection / capab
    - 超过 utilityProcess 管道单帧上限的 ACP JSON-RPC 行必须切分为多帧 stdin 写入（#12061），避免大提示词或大上下文被截断／报错。
 2. **远程与分享安全隔离**：
    - 同账号远程任务传固定参数 `--cindy-remote-workspace`，跨账号分享同时传 `--cindy-guest-workspace`；受邀者任务必须同时满足 `remoteWorkspace && guestWorkspace`，且在 `open` / `send` / `steer` / `setModel` 时实时复核授权与 `remoteModelAccess`。
-   - 远程工作区依赖 HTTP MCP（`cindy_exec`），握手未声明 `mcpCapabilities.http` 时明确拒绝启动。
+   - 远程工作区依赖 HTTP MCP（`aibert_exec`），握手未声明 `mcpCapabilities.http` 时明确拒绝启动。
 3. **MCP 工具结果回填与工具目录预算**：
    - 部分 ACP 外部 Agent 会在 `tool_call_update` 里省略或返回空 MCP 工具结果，导致插件卡片无法渲染；本机与远程路径通过 `packages/maker-core/src/agents/acp/mcp-tool-result.ts` 从本机 MCP 桥回填真实结果（#12891）。
    - 外部 CLI 存在共享工具总数上限时（如 Antigravity 的工具预算），经 `antigravityToolCatalog.ts` 控制暴露目录体积，确保 Orca 与插件发现入口不被挤出（#12663）。
@@ -100,7 +100,7 @@ maker-core（packages/maker-core/src/agents/acp/：protocol / connection / capab
    - 用户自定义提示词只经 ACP 标准 `systemPrompt` 协商交出（本机与托管任务的取值见
      [协议记录](protocol-compatibility/plugin-harnesses.md) 的「用户自定义提示词」一节）。
    - 插件引擎不接入 Cindy 的 system prompt（保持内置引擎前缀与缓存稳定）。新会话首条用户消息前按固定顺序附适用段落：`远程工作区说明 → 伙伴说明 → 记忆说明 → 已装插件花名册（仅 cindy MCP 实际挂载时）→ Skill 清单（内置 Pi 范围，隔离进程扫描）→ 协同说明`。
-   - 2026-11-27 用户决定：在 2026-11-24 已批准的花名册和 Skill 清单之外，本机普通插件引擎新会话（含 Antigravity、DeepSeek Harness）也复用内置引擎的协同发现原文。仅当全局协同启用、项目未禁用，且对端 `initialize` 声明支持对应传输、`session/new` 请求带了 `cindy_orca`、会话建立成功时才准备说明。这不证明逐个 MCP 服务已连通或工具已可调用，不新增探活。
+   - 2026-11-27 用户决定：在 2026-11-24 已批准的花名册和 Skill 清单之外，本机普通插件引擎新会话（含 Antigravity、DeepSeek Harness）也复用内置引擎的协同发现原文。仅当全局协同启用、项目未禁用，且对端 `initialize` 声明支持对应传输、`session/new` 请求带了 `aibert_orca`、会话建立成功时才准备说明。这不证明逐个 MCP 服务已连通或工具已可调用，不新增探活。
    - 说明写入首条普通提示前，宿主可在同一任务恢复原生会话时交接待发说明，并重新检查全局／项目开关、MCP 传输和请求及建立结果、协同角色。首条普通提示写出，或任务成为 Lead／Worker，均清除待发状态；已有角色只附角色说明。伙伴、Review、没有待发状态的普通恢复均不附发现说明。和 Lead 说明一样，交接只存在宿主内存，宿主进程重启后不补发。
    - 同账号另一台电脑上运行的插件引擎普通任务暂不附协同发现说明；内置引擎在同场景仍会附（`apps/desktop/src/main/maker-host/index.ts` 的启动钩子，原 2693–2702 行）。待远程路径单独评审后再对齐。
    - 宿主拼入的非用户文本必须清洗独立 `/命令` 的前导 `/`（不动路径、URL 与用户原话），防止 `agy acp` 等对端自动激活非预期工作流。只有原样交给 CLI 的斜杠命令才把首轮说明顺延到下一条普通消息；由 Cindy 展开为文本的 `/Skill` 按普通消息处理，首轮说明随该条发出。
@@ -138,11 +138,11 @@ maker-core（packages/maker-core/src/agents/acp/：protocol / connection / capab
 
 ```bash
 # maker-core ACP 引擎与类型穷举
-pnpm --filter @cindy/maker-core test -- src/agents/acp/acp-session.test.ts src/types/common.test.ts
+pnpm --filter @aibert/maker-core test -- src/agents/acp/acp-session.test.ts src/types/common.test.ts
 
 # Desktop 插件引擎注册、准入、切换、账号、选择器与分隔卡
 pnpm --filter desktop exec vitest run \
-  src/main/cindy-brain/__tests__/pluginHarnesses.test.ts \
+  src/main/plugin-runtime/__tests__/pluginHarnesses.test.ts \
   src/main/maker-ipc/__tests__/pluginEngineSessionAdmission.test.ts \
   src/main/maker-ipc/__tests__/pluginEngineSessionSwitch.test.ts \
   src/main/maker-ipc/__tests__/turnModelAttribution.test.ts \

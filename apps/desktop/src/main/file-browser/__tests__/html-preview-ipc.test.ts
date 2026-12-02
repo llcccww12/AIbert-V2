@@ -3,8 +3,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
-import { FileServiceRpcError } from '@cindy/remote-file-service/client';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { FileServiceRpcError } from '@aibert/remote-file-service/client';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 const mocks = vi.hoisted(() => ({
   handle: vi.fn(),
   trusted: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock('../../security/trustedAppRenderer.js', () => ({
   assertTrustedAppRendererEvent: mocks.trusted,
 }));
 vi.mock('../../logger.js', () => ({ createLogger: () => ({ warn: vi.fn() }) }));
-vi.mock('../../cindy-media/ingest.js', () => ({ ingestMedia: mocks.ingest }));
+vi.mock('../../local-media/ingest.js', () => ({ ingestMedia: mocks.ingest }));
 vi.mock('../../device-link/broadcast-tap.js', () => ({
   captureDataOwnerBroadcastScope: () => ({ ownerScopeKey: 'owner-a:1' }),
   isDataOwnerBroadcastScopeCurrent: () => mocks.current,

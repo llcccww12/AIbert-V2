@@ -11,7 +11,7 @@ import {
   type RemoteDesktopLease,
   type RemoteDesktopCapabilities,
   transferClipboardContent,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type {
   RemoteViewerReply,
   RemoteViewerTarget,

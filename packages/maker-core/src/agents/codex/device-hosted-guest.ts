@@ -1,7 +1,7 @@
 /**
  * 受邀者(供应商分享的另一个账号)在本机运行的 Codex 托管会话。
  *
- * 文件、命令与 Cindy 工具经隧道回到受邀者电脑；本机只出 Agent、登录与供应商。本机用户
+ * 文件、命令与 AIbert 工具经隧道回到受邀者电脑；本机只出 Agent、登录与供应商。本机用户
  * 自己的配置与可在本机执行代码的能力不进入这个会话：插件、hooks、connectors(apps)、
  * 本机技能与 MCP、会读写本机 Codex 记忆的 memories、在本机进程里跑代码或操控本机的工具
  * (js_repl、code mode 宿主、浏览器、电脑操控)。全局说明与历史由独立的 CODEX_HOME(受邀者目录)隔开；
@@ -100,7 +100,7 @@ export async function listCodexFeatures(
     if (!response || !Array.isArray(response.data)) throw new Error('Codex returned no feature list.');
     for (const item of response.data as Array<Record<string, unknown> | null>) {
       if (!item || typeof item.name !== 'string' || typeof item.stage !== 'string' || typeof item.enabled !== 'boolean') {
-        throw new Error('Codex returned a feature entry Cindy cannot read.');
+        throw new Error('Codex returned a feature entry AIbert cannot read.');
       }
       features.push({ name: item.name, stage: item.stage, enabled: item.enabled });
     }
@@ -139,7 +139,7 @@ export const CODEX_USER_INSTRUCTION_FILE_NAMES = ['AGENTS.override.md', 'AGENTS.
  */
 export async function assertNoCodexUserInstructions(codexHome: string | null | undefined): Promise<void> {
   if (!codexHome) {
-    throw new Error('[REMOTE_AGENT_UNSUPPORTED] Codex did not report its home directory, so Cindy cannot confirm that personal Codex instructions stay on this computer.');
+    throw new Error('[REMOTE_AGENT_UNSUPPORTED] Codex did not report its home directory, so AIbert cannot confirm that personal Codex instructions stay on this computer.');
   }
   for (const name of CODEX_USER_INSTRUCTION_FILE_NAMES) {
     let content: string;

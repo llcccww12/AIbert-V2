@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { BuiltinRefreshableProviderId } from '../../../shared/providerModelRefresh.js';
 
 import {

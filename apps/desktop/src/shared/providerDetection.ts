@@ -1,4 +1,4 @@
-import type { AgentKind, CustomProviderConfig, DeploymentProvider, DiscoveredModel, ProviderPreset } from '@cindy/model-providers';
+import type { AgentKind, CustomProviderConfig, DeploymentProvider, DiscoveredModel, ProviderPreset } from '@aibert/model-providers';
 import type { ProviderErrorCode } from './providerErrors.js';
 
 export interface DetectionCatalog {

@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/device-link-protocol",
+  "name": "@aibert/device-link-protocol",
   "version": "0.0.0",
   "private": true,
   "description": "device-link relay-layer wire protocol (single source of truth): envelope, routing semantics, connection-layer payloads. Zero runtime deps",

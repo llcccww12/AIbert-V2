@@ -2,7 +2,7 @@ import type {
   AgentKind,
   ProviderRuntimeModelConfig,
   ProviderWireProtocol,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { adaptCustomProviderModelEfforts, savedCustomProviderModelShape } from '@/../shared/piRuntimeInitialization';
 
 export type RuntimeFillAgent = Extract<AgentKind, 'claude-code' | 'codex' | 'pi'>;

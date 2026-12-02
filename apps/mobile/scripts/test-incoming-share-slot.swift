@@ -1,4 +1,4 @@
-// Compile alongside modules/cindy-incoming-share/ios/IncomingShareSlot.swift.
+// Compile alongside modules/aibert-incoming-share/ios/IncomingShareSlot.swift.
 import Foundation
 import Darwin
 
@@ -64,7 +64,7 @@ enum IncomingShareSlotTest {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: root) }
-    let suite = "cindy-share-test-" + UUID().uuidString
+    let suite = "aibert-share-test-" + UUID().uuidString
     let defaults = UserDefaults(suiteName: suite)!
     defer { defaults.removePersistentDomain(forName: suite); defaults.synchronize() }
     let lock = root.appendingPathComponent("slot.lock")

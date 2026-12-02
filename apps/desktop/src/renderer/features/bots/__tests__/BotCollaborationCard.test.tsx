@@ -35,7 +35,7 @@ vi.mock('../botDelegationHistory', () => ({
   useBotDelegationRecord: () => ({ row: mocks.row, resolved: mocks.resolved, stale: mocks.stale }),
 }));
 vi.mock('../useRemoteBots', () => ({ useRemoteBots: () => [] }));
-vi.mock('@/cindy-brain/ghostUnreadStore', () => ({ useElementVisible: () => ({ ref: () => {}, visible: false }) }));
+vi.mock('@/plugin-runtime/ghostUnreadStore', () => ({ useElementVisible: () => ({ ref: () => {}, visible: false }) }));
 vi.mock('@/contexts/PrRefsContext', () => ({
   usePrActions: () => ({ registerPrConsumer: () => () => {}, invalidateRemotePrRefs: () => {} }),
   usePrRefsForSession: () => mocks.prs,

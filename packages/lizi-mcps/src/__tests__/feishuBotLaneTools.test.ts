@@ -1,5 +1,5 @@
 /**
- * cindy_feishu_bot 轮次内直通工具:作用域 fail closed、目标钉死、主人 / 成员分档、
+ * aibert_feishu_bot 轮次内直通工具:作用域 fail closed、目标钉死、主人 / 成员分档、
  * call_api 的接口族与目标钳制、Open API 错误形态。
  */
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createFeishuBotMcpServer } from '../cindy_feishuBotMcpServer';
+import { createFeishuBotMcpServer } from '../aibert_feishuBotMcpServer';
 import type { FeishuBotLaneScope, FeishuBotLaneTransport } from '../types.js';
 
 class FakeFeishuApiError extends Error {
@@ -78,7 +78,7 @@ async function harness(getLaneScope?: () => FeishuBotLaneScope | null) {
   return { client, call, close: async () => { await client.close(); await server.close(); } };
 }
 
-describe('cindy_feishu_bot 轮次内直通工具', () => {
+describe('aibert_feishu_bot 轮次内直通工具', () => {
   it('未注入作用域读取器时 server 形态不变(只有 list_tools / call_tool)', async () => {
     const h = await harness();
     expect((await h.client.listTools()).tools.map((t) => t.name).sort()).toEqual(['call_tool', 'list_tools']);

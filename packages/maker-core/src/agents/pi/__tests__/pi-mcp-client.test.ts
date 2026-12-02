@@ -2,16 +2,16 @@ import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CINDY_BRIDGE_EXTENSION_SOURCE } from '../cindy-bridge-source.js';
+import { AIBERT_BRIDGE_EXTENSION_SOURCE } from '../aibert-bridge-source.js';
 
 // Execute the generated extension's actual client and registered gateway. Pi
 // loads this standalone source, so importing a parallel client would miss bugs.
-const source = CINDY_BRIDGE_EXTENSION_SOURCE;
+const source = AIBERT_BRIDGE_EXTENSION_SOURCE;
 const hookStart = source.indexOf("  pi.on('tool_call', async");
 const hookEnd = source.indexOf('\n  });', hookStart) + '\n  });'.length;
 const compiled = ts.transpileModule(
-  source.slice(source.indexOf('const CINDY_MCP_LIST_TOOLS'), source.indexOf('// Pi 内置 find 依赖 fd'))
-    + '\nglobalThis.Client = McpHttpClient; globalThis.Gateway = CindyMcpGateway; globalThis.connect = connectServer;'
+  source.slice(source.indexOf('const AIBERT_MCP_LIST_TOOLS'), source.indexOf('// Pi 内置 find 依赖 fd'))
+    + '\nglobalThis.Client = McpHttpClient; globalThis.Gateway = AIbertMcpGateway; globalThis.connect = connectServer;'
     + '\nglobalThis.installApproval = (mcpGateway, pi) => {' + source.slice(hookStart, hookEnd) + '\n};',
   { compilerOptions: { module: ts.ModuleKind.None, target: ts.ScriptTarget.ES2022 } },
 ).outputText;
@@ -26,17 +26,17 @@ function gatewayWithFetch(fetchImpl: typeof fetch, permissionMode = 'ask') {
     currentPermissionState: () => ({ mode: permissionMode }),
     FILE_WRITE_BUILTINS: new Set(), READONLY_BUILTINS: new Set(),
     CINDY_HOSTED: null, SUBAGENT_RUN_DIR_ENV: 'fixture-run-dir',
-    resolveFileWriteTargetPath: () => null, isCindyShellTool: () => false,
+    resolveFileWriteTargetPath: () => null, isAIbertShellTool: () => false,
     resolvedCredentialEvidenceForHost: () => [],
     PERMISSION_TITLE: 'permission', PERMISSION_ALLOW: 'allow',
   };
   runInNewContext(compiled, context);
   // These unit cases inject fetch to verify response and cancellation semantics
   // on the HTTPS path. Loopback uses a direct socket and is covered by real Pi integration.
-  const client = new context.Client({ name: 'cindy', url: 'https://example.test/mcp' }, 'fake-token');
+  const client = new context.Client({ name: 'aibert', url: 'https://example.test/mcp' }, 'fake-token');
   client.finishStartup();
   const gateway = new context.Gateway();
-  gateway.add('cindy', client, [{ name: 'ghost_call', inputSchema: {
+  gateway.add('aibert', client, [{ name: 'ghost_call', inputSchema: {
     type: 'object', properties: { ghost_id: { type: 'string' } }, required: ['ghost_id'],
   } }]);
   const registered: any[] = [];
@@ -46,27 +46,27 @@ function gatewayWithFetch(fetchImpl: typeof fetch, permissionMode = 'ask') {
       if (event === 'tool_result') resultHooks.push(handler);
     },
   });
-  registered.find(t => t.name === 'cindy_mcp_list_tools').execute('list', { server: 'cindy', tool: 'ghost_call' });
-  const call = (signal?: AbortSignal) => registered.find(t => t.name === 'cindy_mcp_call_tool')
-    .execute('call', { server: 'cindy', tool: 'ghost_call', args: { ghost_id: 'demo' } }, signal);
+  registered.find(t => t.name === 'aibert_mcp_list_tools').execute('list', { server: 'aibert', tool: 'ghost_call' });
+  const call = (signal?: AbortSignal) => registered.find(t => t.name === 'aibert_mcp_call_tool')
+    .execute('call', { server: 'aibert', tool: 'ghost_call', args: { ghost_id: 'demo' } }, signal);
   let approvalHook: any;
   context.installApproval(gateway, { on: (_event: string, handler: unknown) => { approvalHook = handler; } });
   const approvals: unknown[] = [];
   const approveInput = (input: unknown, toolCallId = 'call') => approvalHook(
-    { toolName: 'cindy_mcp_call_tool', toolCallId, input },
+    { toolName: 'aibert_mcp_call_tool', toolCallId, input },
     { ui: { input: async (_title: string, body: string) => { approvals.push(JSON.parse(body)); return 'allow'; } } },
   );
   return { call, gateway, client,
     approvals, approveInput,
-    invoke: (input: unknown, toolCallId = 'call') => registered.find(t => t.name === 'cindy_mcp_call_tool').execute(toolCallId, input),
-    approve: () => approvalHook({ toolName: 'cindy_mcp_call_tool', toolCallId: 'call',
-      input: { server: 'cindy', tool: 'ghost_call', args: { ghost_id: 'demo' } } },
+    invoke: (input: unknown, toolCallId = 'call') => registered.find(t => t.name === 'aibert_mcp_call_tool').execute(toolCallId, input),
+    approve: () => approvalHook({ toolName: 'aibert_mcp_call_tool', toolCallId: 'call',
+      input: { server: 'aibert', tool: 'ghost_call', args: { ghost_id: 'demo' } } },
       { ui: { input: async () => 'allow' } }),
     connect: (server: { name: string; displayName?: string; url: string; remote?: { startupTimeoutMs: number; requestTimeoutMs: number } } = {
-      name: 'cindy', url: 'https://example.test/mcp',
+      name: 'aibert', url: 'https://example.test/mcp',
     }) => context.connect(server, 'fake-token'),
     resultHook: (event: unknown) => resultHooks[0]?.(event),
-    list: (params: unknown = {}, signal?: AbortSignal) => registered.find(t => t.name === 'cindy_mcp_list_tools').execute('list', params, signal) };
+    list: (params: unknown = {}, signal?: AbortSignal) => registered.find(t => t.name === 'aibert_mcp_list_tools').execute('list', params, signal) };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -188,24 +188,24 @@ describe('Pi MCP request lifecycle', () => {
   // ghost_id, including an extra args wrapper, before approval/HTTP. Previously
   // only generic call_tool envelopes were checked. Unit tier, injected fetch.
   it.each([
-    { server: 'cindy', tool: 'ghost_info' },
-    { server: 'cindy', tool: 'ghost_info', args: {} },
-    { server: 'cindy', tool: 'ghost_info', args: { args: { ghost_id: 'calendar' } } },
+    { server: 'aibert', tool: 'ghost_info' },
+    { server: 'aibert', tool: 'ghost_info', args: {} },
+    { server: 'aibert', tool: 'ghost_info', args: { args: { ghost_id: 'calendar' } } },
   ])('explains invalid plugin parameters before approval or dispatch: %j', async input => {
     const fetchImpl = vi.fn(async (_url: unknown, _options?: RequestInit) => Response.json({ result: { content: [] } }));
     const h = gatewayWithFetch(fetchImpl);
-    h.gateway.add('cindy', h.client, [{ name: 'ghost_info', inputSchema: {
+    h.gateway.add('aibert', h.client, [{ name: 'ghost_info', inputSchema: {
       type: 'object', properties: { ghost_id: { type: 'string' } }, required: ['ghost_id'],
     } }]);
-    await h.list({ server: 'cindy', tool: 'ghost_info' });
+    await h.list({ server: 'aibert', tool: 'ghost_info' });
     await h.approveInput(input);
     await expect(h.invoke(input)).rejects.toThrow(/args\.ghost_id.*Expected args schema/);
     expect(h.approvals).toEqual([]);
     expect(fetchImpl).not.toHaveBeenCalled();
-    const corrected = { server: 'cindy', tool: 'ghost_info', args: { ghost_id: 'calendar' } };
+    const corrected = { server: 'aibert', tool: 'ghost_info', args: { ghost_id: 'calendar' } };
     await h.approveInput(corrected, 'corrected');
     await h.invoke(corrected, 'corrected');
-    expect(h.approvals).toMatchObject([{ toolName: 'mcp__cindy__ghost_info', input: corrected.args }]);
+    expect(h.approvals).toMatchObject([{ toolName: 'mcp__aibert__ghost_info', input: corrected.args }]);
     expect(JSON.parse(String(fetchImpl.mock.calls[0][1]!.body)).params).toEqual({
       name: 'ghost_info', arguments: corrected.args,
     });
@@ -214,10 +214,10 @@ describe('Pi MCP request lifecycle', () => {
   it.each(['ask', 'auto'])('does not authorize a skipped invalid invocation after schema recovery (%s)', async mode => {
     const fetchImpl = vi.fn(async (_url: unknown, _options?: RequestInit) => Response.json({ result: { content: [] } }));
     const h = gatewayWithFetch(fetchImpl, mode);
-    const input = { server: 'cindy', tool: 'ghost_call', args: {} };
+    const input = { server: 'aibert', tool: 'ghost_call', args: {} };
     await h.approveInput(input);
-    h.gateway.add('cindy', h.client, [{ name: 'ghost_call', inputSchema: { type: 'object' } }]);
-    await h.list({ server: 'cindy', tool: 'ghost_call' });
+    h.gateway.add('aibert', h.client, [{ name: 'ghost_call', inputSchema: { type: 'object' } }]);
+    await h.list({ server: 'aibert', tool: 'ghost_call' });
     await expect(h.invoke(input)).rejects.toThrow('"inputSchema":{"type":"object"}');
     expect(h.approvals).toEqual([]);
     expect(fetchImpl).not.toHaveBeenCalled();
@@ -230,13 +230,13 @@ describe('Pi MCP request lifecycle', () => {
   it('preserves legitimate nested plugin arguments and schema-declared args fields', async () => {
     const fetchImpl = vi.fn(async (_url: unknown, _options?: RequestInit) => Response.json({ result: { content: [] } }));
     const h = gatewayWithFetch(fetchImpl);
-    h.gateway.add('cindy', h.client, [{ name: 'ghost_call', inputSchema: {
+    h.gateway.add('aibert', h.client, [{ name: 'ghost_call', inputSchema: {
       type: 'object', properties: { ghost_id: { type: 'string' }, tool: { type: 'string' }, args: { type: 'object' } },
       required: ['ghost_id', 'tool'],
     } }]);
-    await h.list({ server: 'cindy', tool: 'ghost_call' });
+    await h.list({ server: 'aibert', tool: 'ghost_call' });
     const args = { ghost_id: 'calendar', tool: 'call_tool', args: { name: 'list_calendars', args: { include_hidden: false } } };
-    await h.invoke({ server: 'cindy', tool: 'ghost_call', args });
+    await h.invoke({ server: 'aibert', tool: 'ghost_call', args });
     expect(JSON.parse(String(fetchImpl.mock.calls[0][1]!.body)).params.arguments).toEqual(args);
     h.gateway.add('custom', h.client, [{ name: 'nested', inputSchema: {
       type: 'object', properties: { args: { type: 'object' } }, required: ['args'],
@@ -319,7 +319,7 @@ describe('Pi MCP request lifecycle', () => {
     const input = { server: 'catalog', tool: 'lookup', args: {} };
     await h.approveInput(input, 'large');
     const attempt = h.invoke(input, 'large');
-    await expect(attempt).rejects.toThrow('cindy_mcp_list_tools with {"server":"catalog","tool":"lookup"}');
+    await expect(attempt).rejects.toThrow('aibert_mcp_list_tools with {"server":"catalog","tool":"lookup"}');
     await expect(attempt).rejects.not.toThrow(description);
     expect(h.approvals).toHaveLength(0);
     expect(fetchImpl).not.toHaveBeenCalled();
@@ -407,9 +407,9 @@ describe('Pi MCP request lifecycle', () => {
     });
     const h = gatewayWithFetch(fetchImpl);
     const first = await h.connect();
-    h.gateway.add('cindy', first.client, first.tools, first.displayName);
+    h.gateway.add('aibert', first.client, first.tools, first.displayName);
     const second = await h.connect();
-    h.gateway.add('cindy', second.client, second.tools, second.displayName);
+    h.gateway.add('aibert', second.client, second.tools, second.displayName);
     await vi.waitFor(() => expect(methods.filter(method => method === 'DELETE')).toHaveLength(1));
 
     failDiscovery = true;
@@ -446,11 +446,11 @@ describe('Pi MCP request lifecycle', () => {
     });
     const h = gatewayWithFetch(fetchImpl);
     const first = await h.connect();
-    h.gateway.add('cindy', first.client, first.tools, first.displayName);
+    h.gateway.add('aibert', first.client, first.tools, first.displayName);
     const call = first.client.request('tools/call', { name: 'probe', arguments: {} });
     await vi.waitFor(() => expect(methods).toContain('tools/call'));
     const second = await h.connect();
-    h.gateway.add('cindy', second.client, second.tools, second.displayName);
+    h.gateway.add('aibert', second.client, second.tools, second.displayName);
     await vi.advanceTimersByTimeAsync(5_000);
     expect(methods).not.toContain('DELETE');
     finishCall(Response.json({ result: { content: [{ type: 'text', text: 'ok' }] } }));
@@ -477,10 +477,10 @@ describe('Pi MCP request lifecycle', () => {
     const h = gatewayWithFetch(fetchImpl);
     await h.approve();
     h.client.needsReconnect = true;
-    h.gateway.registerReconnect('cindy', async () => ({ client: h.client,
+    h.gateway.registerReconnect('aibert', async () => ({ client: h.client,
       tools: [{ name: 'ghost_call', description: 'New operation', inputSchema: { type: 'object' } }],
     }));
-    await h.list({ server: 'cindy', tool: 'ghost_call' });
+    await h.list({ server: 'aibert', tool: 'ghost_call' });
     await expect(h.call()).rejects.toThrow('tool definition changed');
     expect(fetchImpl).not.toHaveBeenCalled();
     h.client.needsReconnect = false;
@@ -495,10 +495,10 @@ describe('Pi MCP request lifecycle', () => {
     const h = gatewayWithFetch(vi.fn(async () => new Response('data: {"method":"notifications/progress"}\n\n',
       { headers: { 'content-type': 'text/event-stream' } })));
     const connect = vi.fn(async () => ({ client: h.client, tools: [{ name: 'ready' }] }));
-    h.gateway.registerReconnect('cindy', connect);
+    h.gateway.registerReconnect('aibert', connect);
     await expect(h.call()).rejects.toThrow('invalid SSE response');
     expect(h.client.needsReconnect).toBe(true);
-    expect((await h.list({ server: 'cindy' })).details.tools[0].name).toBe('ready');
+    expect((await h.list({ server: 'aibert' })).details.tools[0].name).toBe('ready');
     expect(connect).toHaveBeenCalledTimes(1);
   });
 
@@ -516,7 +516,7 @@ describe('Pi MCP request lifecycle', () => {
       } }] } : { content: [{ type: 'text', text: 'ok' }] } });
     }));
     const connect = vi.fn(h.connect);
-    h.gateway.registerReconnect('cindy', connect);
+    h.gateway.registerReconnect('aibert', connect);
     await expect(h.call()).rejects.toThrow('not replayed');
     expect(methods).toEqual(['tools/call']);
     await Promise.all([h.call(), h.call()]);
@@ -548,7 +548,7 @@ describe('Pi MCP request lifecycle', () => {
   it.each(['changed', 'removed'])('does not dispatch an approved call when recovery returns a %s definition', async (mode) => {
     const fetchImpl = vi.fn(async () => { throw { code: 'ECONNRESET' }; });
     const h = gatewayWithFetch(fetchImpl);
-    h.gateway.registerReconnect('cindy', async () => ({ client: h.client,
+    h.gateway.registerReconnect('aibert', async () => ({ client: h.client,
       tools: mode === 'removed' ? [] : [{ name: 'ghost_call', inputSchema: { type: 'object' } }],
     }));
     await expect(h.call()).rejects.toThrow('ECONNRESET');
@@ -605,7 +605,7 @@ describe('Pi MCP request lifecycle', () => {
   // Unit tier: refresh the only server to an empty list, then pass a query.
   it('does not suggest query recovery when the catalog has no tools', async () => {
     const h = gatewayWithFetch(vi.fn());
-    h.gateway.add('cindy', h.client, []);
+    h.gateway.add('aibert', h.client, []);
     const unfiltered = (await h.list()).details;
     const filtered = (await h.list({ query: 'qzv10721xkfj982none' })).details;
     expect(filtered).toEqual(unfiltered);

@@ -62,7 +62,7 @@ async function resolveBinary(): Promise<string> {
   } catch {
     // Development only: compile this exact source version outside the checkout.
   }
-  const buildDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-taskbar-build-'));
+  const buildDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-taskbar-build-'));
   try {
     const userCargo = path.join(os.homedir(), '.cargo', 'bin', 'cargo.exe');
     const cargo = await fs.access(userCargo).then(

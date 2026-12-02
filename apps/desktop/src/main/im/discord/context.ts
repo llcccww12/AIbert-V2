@@ -1,6 +1,6 @@
-import type { DiscordIM, DiscordHistoryMessage, IMMessageEvent, IMAttachment } from '@cindy/im';
-import { GROUP_HISTORY_NOTE, QUOTE_AS_REQUEST_NOTE, discordOperationFailure } from '@cindy/im';
-import { selectChannelHistory, truncateChannelHistory, channelHistoryTime, CHANNEL_HISTORY_ATTACHMENT_TEXT_MAX_CHARS } from '@cindy/slack-hook-protocol';
+import type { DiscordIM, DiscordHistoryMessage, IMMessageEvent, IMAttachment } from '@aibert/im';
+import { GROUP_HISTORY_NOTE, QUOTE_AS_REQUEST_NOTE, discordOperationFailure } from '@aibert/im';
+import { selectChannelHistory, truncateChannelHistory, channelHistoryTime, CHANNEL_HISTORY_ATTACHMENT_TEXT_MAX_CHARS } from '@aibert/slack-hook-protocol';
 import { captureImContext } from '../../../shared/imMessageSource';
 import { assembleGroupWindowContext, createFenceNeutralizer, DEFAULT_GROUP_WINDOW_RETENTION, recordGroupWindowEntry, type GroupContextAssembly } from '../shared/groupWindowCore';
 import { activeOwnerScopeKey, getActiveAppSession } from '../../appSessionState';

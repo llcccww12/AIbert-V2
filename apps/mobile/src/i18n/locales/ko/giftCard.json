@@ -10,7 +10,7 @@
   "confirmAction": "받기",
   "close": "닫기",
   "from": "{{sender}} 님이 보냄",
-  "cardLabel": "Cindy 기프트 카드, {{amount}}",
+  "cardLabel": "AIbert 기프트 카드, {{amount}}",
   "fields": {
     "validity": "유효 기간",
     "validityValue_one": "받은 후 {{count}}일",
@@ -30,8 +30,8 @@
   "done": "완료",
   "errors": {
     "notFound": "코드가 올바르지 않습니다. 확인한 뒤 다시 시도하세요.",
-    "wrongRegionCn": "이 기프트 카드는 Cindy 중국 본토판용이라 이 계정으로 받을 수 없습니다.",
-    "wrongRegionGlobal": "이 기프트 카드는 Cindy 국제판용이라 이 계정으로 받을 수 없습니다.",
+    "wrongRegionCn": "이 기프트 카드는 AIbert 중국 본토판용이라 이 계정으로 받을 수 없습니다.",
+    "wrongRegionGlobal": "이 기프트 카드는 AIbert 국제판용이라 이 계정으로 받을 수 없습니다.",
     "alreadyClaimed": "이미 다른 사람이 받은 기프트 카드입니다.",
     "expired": "이 기프트 카드는 받기 기한이 지났습니다.",
     "voided": "이 기프트 카드는 무효화되었습니다.",

@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/model-providers';
+import type { AgentKind } from '@aibert/model-providers';
 
 /** Shared engine colors for model settings and the compact picker. */
 export const MODEL_HARNESS_COLOR: Readonly<Record<AgentKind, string>> = {

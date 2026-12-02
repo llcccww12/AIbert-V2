@@ -1,5 +1,5 @@
 /**
- * Pi owns automatic threshold and overflow compaction. Cindy observes the native
+ * Pi owns automatic threshold and overflow compaction. AIbert observes the native
  * events and only latches deterministic failures for the next-send rollover.
  */
 
@@ -22,7 +22,7 @@ const knobs = vi.hoisted(() => ({
   nativeSettings: null as null | { compaction?: Record<string, unknown> },
   configHome: '',
   autoCompactionSuccess: true,
-  runtimeProvider: "cindy",
+  runtimeProvider: "aibert",
   runtimeModel: "m",
   runtimeContextWindow: 200_000,
   contextTokens: null as number | null,
@@ -75,9 +75,9 @@ vi.mock("../rpc-client.js", () => ({
       knobs.rpcCalls.push(cmd);
       if (cmd.type === 'get_messages') return { success: true, data: { messages: knobs.contextMessages } };
       if (cmd.type === 'get_commands') return { success: true, data: { commands: [
-        { name: 'cindy-native-provider-refresh', source: 'extension' },
+        { name: 'aibert-native-provider-refresh', source: 'extension' },
       ] } };
-      if (cmd.type === 'prompt' && typeof cmd.message === 'string' && cmd.message.startsWith('/cindy-native-provider-refresh ')) {
+      if (cmd.type === 'prompt' && typeof cmd.message === 'string' && cmd.message.startsWith('/aibert-native-provider-refresh ')) {
         const nonce = cmd.message.split(' ')[1];
         knobs.onEvent?.({ type: 'extension_ui_request', method: 'input',
           title: 'cindy:provider-refresh-ack', id: 'refresh-ack', placeholder: JSON.stringify({
@@ -142,7 +142,7 @@ vi.mock("../rpc-client.js", () => ({
           return { success: false, error: "reload denied" };
         }
         // Real Pi reconstructs from the process' original CLI route.
-        knobs.runtimeProvider = "cindy";
+        knobs.runtimeProvider = "aibert";
         knobs.runtimeModel = "m";
         knobs.runtimeContextWindow = 200_000;
         return { success: true, data: {} };
@@ -217,7 +217,7 @@ describe("PiAgent native auto-compaction ownership", () => {
     knobs.runtimeVersion = '1.0.0';
     knobs.nativeSettings = null;
     knobs.autoCompactionSuccess = true;
-    knobs.runtimeProvider = "cindy";
+    knobs.runtimeProvider = "aibert";
     knobs.runtimeModel = "m";
     knobs.runtimeContextWindow = 200_000;
     knobs.contextTokens = null;
@@ -297,17 +297,17 @@ describe("PiAgent native auto-compaction ownership", () => {
     await handle.close();
   });
 
-  it.each([null, 'xd', 'cindy'] as const)('refreshes gateway aliases from a %s source without changing routes', async (providerId) => {
+  it.each([null, 'xd', 'aibert'] as const)('refreshes gateway aliases from a %s source without changing routes', async (providerId) => {
     let window = 200_000;
     const deps = buildDeps();
     deps.resolveModelContextLimit = () => window;
     const handle = await new PiAgent(deps).startSession({ sessionId: 'context-alias', workingDir: cwd, model: 'm', providerId });
     try {
-      for (const target of [null, 'xd', 'cindy']) {
+      for (const target of [null, 'xd', 'aibert']) {
         expect(await handle.requiresModelSwitchRebuild?.('m', { providerId: target })).toBe(false);
       }
       window = 100_000;
-      for (const target of [null, 'xd', 'cindy']) {
+      for (const target of [null, 'xd', 'aibert']) {
         expect(await handle.requiresModelSwitchRebuild?.('m', { providerId: target })).toBe(true);
       }
       expect(await handle.requiresModelSwitchRebuild?.('m', { providerId: 'other-source' })).toBe(false);
@@ -384,7 +384,7 @@ describe("PiAgent native auto-compaction ownership", () => {
     mkdirSync(path.dirname(skill), {recursive:true}); writeFileSync(skill, '---\nname: learn\ndescription: fixture\n---\nLearn');
     const deps = buildDeps();
     deps.getManagedSkills = async () => [{kind:'agent-skill', name:'learn', source:'skill', path:skill,
-      claudeCommandName:'cindy:learn'}];
+      claudeCommandName:'aibert:learn'}];
     if(mode === 'disabled' || mode === 'bot-global-disabled') deps.getDisabledSkillPaths = () => [path.dirname(skill)];
     const bot = mode.startsWith('bot');
     const handle = await new PiAgent(deps).startSession({ sessionId:'managed-skills', workingDir:cwd, model:'m',
@@ -428,7 +428,7 @@ describe("PiAgent native auto-compaction ownership", () => {
       mkdirSync(path.dirname(file), { recursive: true });
       writeFileSync(file, `---\nname: fixture-${index}\ndescription: fixture\n---\nBody`);
       return { kind: 'agent-skill' as const, name: `fixture-${index}`, source: 'skill' as const,
-        path: file, claudeCommandName: `cindy-plugin-example:fixture-${index}` };
+        path: file, claudeCommandName: `aibert-plugin-example:fixture-${index}` };
     });
     expect(() => assertPiSpawnArgvFitsPlatform(skills.flatMap((skill) => ['--skill', skill.path]), 'win32')).toThrow();
     const deps = buildDeps();
@@ -456,7 +456,7 @@ describe("PiAgent native auto-compaction ownership", () => {
     const disposeSessionCtx = vi.fn();
     deps.preparePiExtraSpawnConfig = async () => ({ disposeSessionCtx });
     deps.getManagedSkills = async () => [{ kind: 'agent-skill', name: 'learn', source: 'skill',
-      path: skill, claudeCommandName: 'cindy:learn' }];
+      path: skill, claudeCommandName: 'aibert:learn' }];
     const failure = Object.assign(new Error('managed projection I/O failed'), { code: 'EACCES' });
     const originalMkdir = fs.mkdir;
     const originalSymlink = fs.symlink;
@@ -699,7 +699,7 @@ describe("PiAgent native auto-compaction ownership", () => {
     expect(knobs.nativeSettings?.compaction?.modelOverrides).toMatchObject({
       'cindy/m': { reserveTokens: 50_000 }, 'cindy/n': { reserveTokens: 25_000 },
     });
-    expect(knobs.runtimeProvider).toBe("cindy");
+    expect(knobs.runtimeProvider).toBe("aibert");
     expect(knobs.runtimeModel).toBe("n");
     expect(handle.getUsageSnapshot().contextWindow).toBe(100_000);
     await handle.close();

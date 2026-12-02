@@ -3,10 +3,10 @@
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件只记录这一项能力的协议约定。
 
 方案见 [`docs/self-hosted-relay-plan.md`](../../self-hosted-relay-plan.md)。内核实现与官方 relay 相同的 v1 线协议
-（`@cindy/device-link-protocol`），**不改 `PROTOCOL_VERSION`、帧格式或官方 relay / 服务端**。新增内容只存在于自建中转上：
+（`@aibert/device-link-protocol`），**不改 `PROTOCOL_VERSION`、帧格式或官方 relay / 服务端**。新增内容只存在于自建中转上：
 
-- 认证方案 `Authorization: CindyRelay <设备凭证>`（WebSocket 升级与 REST 共用）。`DeviceLinkClient.authorizationScheme`
-  增加可选值 `CindyRelay`，现有调用不传时仍为 `Bearer`。自建中转拒绝 `Bearer`；凭证无效时 REST 返回
+- 认证方案 `Authorization: AIbertRelay <设备凭证>`（WebSocket 升级与 REST 共用）。`DeviceLinkClient.authorizationScheme`
+  增加可选值 `AIbertRelay`，现有调用不传时仍为 `Bearer`。自建中转拒绝 `Bearer`；凭证无效时 REST 返回
   401 `RELAY_CREDENTIAL_INVALID`，刻意不用 Desktop `serverApiFetch` 会触发刷新/登出 Cindy 账号的三种错误码。
 - hello-ack 的 `capabilities` 为空：客户端据此不发 `notify`、不发 `sharedTask` / `providerShare` 帧；
   中转收到带这两种范围的帧回 `BAD_REQUEST`，不转发。`userId` 为主人账号，`deviceId` 由凭证绑定，不信任自报。
@@ -34,15 +34,15 @@
     中转已有 push 与 opaque auth 转发足够支持，无需新增协议 kind 或修改路由；互通同时覆盖关闭远控的手机接收插件同步与未建链查询。
     此自建功能尚未发布，开发期间旧的无 `r` 签名客户端需同步更新；官方客户端路径无此交换。
   - 加入申请必须带 `publicKey` / `proof`，同意必须带证书；`/relay/info` 的 `features` 声明 `device-signatures-v1`。
-- 加入链接 `<cindy|cindycn|cindydev>://relay/join?u=<中转地址>&c=<一次性加入码>&o=<主人公钥>&s=<配对秘密>` 由 `@cindy/device-link` 的
+- 加入链接 `<cindy|cindycn|cindydev>://relay/join?u=<中转地址>&c=<一次性加入码>&o=<主人公钥>&s=<配对秘密>` 由 `@aibert/device-link` 的
   `buildRelayJoinLink` / `parseRelayJoinLink` 生成与解析，Desktop 与 Mobile 共用 `fetchRelayInfo` /
   `submitRelayPairRequest` / `waitForRelayApproval`。`DeviceLinkClient.authorizationScheme` 也可传函数，每次建连前取值。
 - 客户端：Desktop 的地址与凭证经 `device-link/selfHostedRelayRouting.ts`（零依赖）读取，REST 统一走
-  `deviceLinkApi.ts`（自建中转时带 `CindyRelay`、跳过账号刷新与会话失效；官方请求刷新后的重试只重读官方区域端点，
+  `deviceLinkApi.ts`（自建中转时带 `AIbertRelay`、跳过账号刷新与会话失效；官方请求刷新后的重试只重读官方区域端点，
   不随中转选择切到自建地址）；Mobile 见 `apps/mobile/src/device-link/selfHostedRelay*.ts`。
 
 兼容：未选择自建中转时，客户端与官方 relay 的行为不变（没有登记中转来源或使用官方中转时一律回到原路径）。
-旧客户端没有入口；旧版手机无法加入自建中转。互通验证：`pnpm --filter @cindy/device-link-relay run interop`
+旧客户端没有入口；旧版手机无法加入自建中转。互通验证：`pnpm --filter @aibert/device-link-relay run interop`
 （本机起中转、走加入流程，再跑 `scripts/device-link/interop.test.ts`，认证方案由 `CINDY_TEST_AUTH_SCHEME` 指定；
 `CINDY_TEST_FRAME_AUTH` 提供测试签名密钥时全程开启设备签名，两端核对每一条对端消息）。
 
@@ -53,7 +53,7 @@ agent-net 第 7 步（[`agent-net-plan.md`](../../agent-net-plan.md) §0）在�
 `/relay/info` 的 `features` 不变、升级请求照旧 404，内核行为与 bundle `0.3.1` 逐字节相同，所以没有改 `RELAY_VERSION`、
 CLI 和分发构建；产品里开始用它时再升版本、加开关，并按[跨端协议兼容 · 自建中转同步维护](../protocol-compatibility.md#自建中转同步维护)的要求补互通验证。
 
-- 入口 `/api/device-link/agent-net`，WebSocket 升级时用 `CindyRelay` 凭证认证（和设备连接共用端口、证书与 Nginx）。打开后 `features` 声明 `agent-net-relay-v1`。
+- 入口 `/api/device-link/agent-net`，WebSocket 升级时用 `AIbertRelay` 凭证认证（和设备连接共用端口、证书与 Nginx）。打开后 `features` 声明 `agent-net-relay-v1`。
 - 只收发二进制帧 `[类型 1][设备号长度 1][设备号][长度 2，大端][数据报]…`：设备发出时设备号是收件设备，中转转发时换成凭证绑定的发件设备。
   内容是两端 agent-net 核心加密过的数据报，中转不解析；不在线、积压超过 1 MiB、帧不合格时直接丢，不回错误。
 - 每台设备只保留最新的一条（旧的 4409），设备被移除时立即断开（4410），之后凭证升级返回 401；不交换在线状态，在线仍由 `/api/device-link/ws` 负责。
@@ -61,7 +61,7 @@ CLI 和分发构建；产品里开始用它时再升版本、加开关，并按[
   官方中转与已部署的自建中转都按不透明 push 转发，不需要改服务端，旧客户端收不到也不会处理这个 channel。
   这条路尚未接入产品，只在 `prototypes/agent-net-spike` 验证。
 - 验证（2026-11-05）：`relay.test.ts` 的 agent-net 用例覆盖默认关闭、认证、发件设备改写、丢弃规则、顶替和移除；
-  `pnpm --filter @cindy/device-link-relay test` 50 项与 `run interop` 通过；EdgeHub 原型在本机起的内核上
+  `pnpm --filter @aibert/device-link-relay test` 50 项与 `run interop` 通过；EdgeHub 原型在本机起的内核上
   用专用通道和 push 夹带两种方式各跑真实 `DeviceLinkClient` 的 12 项检查，UDP 关闭时全部通过。
 
 ### agent-net 连接号轮换（2026-11-07，实验、未接入产品）
@@ -108,7 +108,7 @@ Nginx 的独立 V2 路径。公共前端只代理两个固定回环内核，不�
 ## 自建中转同步维护
 
 服务器部署的 Nginx 自动接入使用中转 bundle `0.3.0`（`nginx` 为 SSH 部署内部 CLI）。公网仍使用
-原有 HTTPS/WSS 地址、`CindyRelay` 认证、媒体签名地址及 v1 设备协议；不新增跨端帧、能力位或权限。
+原有 HTTPS/WSS 地址、`AIbertRelay` 认证、媒体签名地址及 v1 设备协议；不新增跨端帧、能力位或权限。
 已部署 `0.2.0` 的通信行为继续兼容，需要自动配置 Nginx 时由现有升级入口上传新 bundle。
 证书请求的网络重试与临时失败状态随 bundle `0.3.1` 提供；已部署 `0.3.0` 的服务器通过现有升级入口更新程序。
 新增的证书状态 `transient` 为可选字段，旧客户端忽略；新客户端连接旧中转仍沿用原失败处理，线协议与主人身份不变。

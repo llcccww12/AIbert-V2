@@ -1,4 +1,4 @@
-import type { RemoteDesktopLeaseScreen } from '@cindy/device-link';
+import type { RemoteDesktopLeaseScreen } from '@aibert/device-link';
 
 /**
  * A plugin's own view of its live screens on another of the account's

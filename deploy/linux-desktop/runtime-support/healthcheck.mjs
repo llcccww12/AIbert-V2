@@ -5,7 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const components = ["auth", "database", "binaries", "maker", "deviceLink"];
-const recoverySocket = "/tmp/cindy-auth-recovery/control.sock";
+const recoverySocket = "/tmp/aibert-auth-recovery/control.sock";
 
 async function loginReceiverAlive(socket) {
   try {
@@ -47,11 +47,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const args = process.argv.slice(2);
     if (args.length > 1 || (args.length === 1 && args[0] !== "--startup")) throw new Error();
-    const file = process.env.CINDY_CLOUD_STATUS_FILE;
+    const file = process.env.AIBERT_CLOUD_STATUS_FILE;
     if (!file) throw new Error();
     const value = JSON.parse(fs.readFileSync(file, "utf8"));
     if (!await checkHealth(value, {
-      deviceId: process.env.CINDY_POD_DEVICE_ID, startup: args[0] === "--startup",
+      deviceId: process.env.AIBERT_POD_DEVICE_ID, startup: args[0] === "--startup",
     })) throw new Error();
   } catch { process.exitCode = 1; }
 }

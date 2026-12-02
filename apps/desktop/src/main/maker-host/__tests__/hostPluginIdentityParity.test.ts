@@ -1,7 +1,7 @@
 /**
  * 测试价值（放行表第 2b 行，3c 第一段）
  * - 可观察结果：同一 owner 目录里装好的四类插件（第三方、市场公开的 cindy- 插件、需要账号的
- *   市场公开 cindy- 插件、组织命名空间里的组织市场安装），桌面 cindy-brain/index.ts 的生产函数
+ *   市场公开 cindy- 插件、组织命名空间里的组织市场安装），桌面 plugin-runtime/index.ts 的生产函数
  *   （loadGhostFirstPartyFactsForGhost、isGhostTokenBrokerAuthorized、resolveConnectionAudienceForGhost、
  *   listAvailableGhostsAsync，从源码原样取出执行）与 Node Host 插件运行时读出的首方事实、市场
  *   公开校验、令牌代理授权、连接受众和托管 Skill 清单逐项相同。账号服务可用（云端登录、组织成员）
@@ -21,10 +21,10 @@ import path from 'node:path';
 import JSZip from 'jszip';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
-import { createGhostProductionCallbacks } from '../../cindy-brain/__tests__/ghostProductionCallbacksFixture.js';
-import { loadGhostFirstPartyFactsLoader, type GhostFirstPartyFactsLoad } from '../../cindy-brain/ghostFirstPartyFacts.js';
-import { authorizeGhostTokenBroker, isTrustedPublicMarketPackage } from '../../cindy-brain/ghostFirstPartyPrivilege.js';
-import { loadConnectionAudienceResolver } from '../../cindy-brain/connectionAudienceResolver.js';
+import { createGhostProductionCallbacks } from '../../plugin-runtime/__tests__/ghostProductionCallbacksFixture.js';
+import { loadGhostFirstPartyFactsLoader, type GhostFirstPartyFactsLoad } from '../../plugin-runtime/ghostFirstPartyFacts.js';
+import { authorizeGhostTokenBroker, isTrustedPublicMarketPackage } from '../../plugin-runtime/ghostFirstPartyPrivilege.js';
+import { loadConnectionAudienceResolver } from '../../plugin-runtime/connectionAudienceResolver.js';
 import { PluginMarketLedger } from '../../plugin-market/ledger.js';
 import { createOrganizationPrefixStore } from '../../plugin-market/organizationPrefixStore.js';
 import { installedMarketManifestIdentity } from '../../plugin-market/installedManifestIdentity.js';
@@ -42,8 +42,8 @@ import { createManagedSkills } from '../managedSkillsCore.js';
 import { deliveryNamespaceFields, installedGhostStoragePart, parsePluginInstanceId } from '../../../shared/pluginIdentity.js';
 import { GHOST_INSTALL_MANIFEST_MAX_BYTES, type InstalledGhost } from '../../../shared/ghost.js';
 import type { User } from '../../../shared/authUser.js';
-import { GhostManager } from '../../cindy-brain/GhostManager.js';
-import { runGhostSnapshotWorkerRequest } from '../../cindy-brain/ghostSnapshotWorkerProcess.js';
+import { GhostManager } from '../../plugin-runtime/GhostManager.js';
+import { runGhostSnapshotWorkerRequest } from '../../plugin-runtime/ghostSnapshotWorkerProcess.js';
 import { dataOwnerStorageKey } from '../../dataOwnerPath.js';
 
 // The cases carry PARITY_TIMEOUT_MS below; the cleanup hook removes real temporary
@@ -63,7 +63,7 @@ type HostRuntime = {
     brokerAuthorized(id: string): boolean;
     connectionAudience(id: string): unknown;
   };
-  listManagedSkills(): Promise<Array<{ claudeCommandName?: string; cindyOfficial: boolean; path?: string }>>;
+  listManagedSkills(): Promise<Array<{ claudeCommandName?: string; aibertOfficial: boolean; path?: string }>>;
   close(): Promise<void>;
 };
 
@@ -120,12 +120,12 @@ describe('plugin identity and managed Skills: desktop production functions and t
     const parts: Record<string, string> = {};
     for (const [name, plugin] of Object.entries(PLUGINS)) {
       const zip = new JSZip();
-      zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minCindyVersion: '0.1.61', id: plugin.id,
+      zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minHostVersion: '0.1.61', id: plugin.id,
         name: `Fixture ${plugin.id}`, kind: 'chip', version: '1.0.0', entry: 'main.js',
         tools: [{ name: 'noop', description: 'fixture tool', parameters: { type: 'object' } }],
         ...('account' in plugin ? { network: { hosts: ['api.example.com'], secrets: [{ key: 'email', label: 'Email',
           source: 'login-email', inject: { header: 'X-User', format: '{value}' } }] } } : {}),
-        ...('oidc' in plugin ? { network: { hosts: ['api.example.com'], secrets: [{ key: 'cindy_identity', label: 'Organization identity',
+        ...('oidc' in plugin ? { network: { hosts: ['api.example.com'], secrets: [{ key: 'aibert_identity', label: 'Organization identity',
           source: 'oidc-token', inject: { header: 'Authorization', format: 'Bearer {value}', hosts: ['api.example.com'] } }] } } : {}),
         skill: { items: [{ dir: 'skills/demo', name: 'demo', description: `Skill of ${plugin.id}` }] } }));
       zip.file('main.js', '// fixture');
@@ -194,7 +194,7 @@ describe('plugin identity and managed Skills: desktop production functions and t
       }
       const hostSkills = await host.listManagedSkills();
       expect(hostSkills).toEqual(await desktopSkills.listCindyManagedSkills());
-      return { summary, skills: Object.fromEntries(hostSkills.map(skill => [skill.claudeCommandName, skill.cindyOfficial])), parts };
+      return { summary, skills: Object.fromEntries(hostSkills.map(skill => [skill.claudeCommandName, skill.aibertOfficial])), parts };
     } finally {
       await host.close();
       manager.disposeNotificationIndex();
@@ -213,10 +213,10 @@ describe('plugin identity and managed Skills: desktop production functions and t
       organization: { facts: 'ready', verified: false, broker: true, audience: true },
     });
     expect(skills).toEqual({
-      [`cindy-plugin-${parts.thirdParty}:demo`]: false,
-      [`cindy-plugin-${parts.marketOfficial}:demo`]: true,
-      [`cindy-plugin-${parts.accountOfficial}:demo`]: true,
-      [`cindy-plugin-${parts.organization}:demo`]: false,
+      [`aibert-plugin-${parts.thirdParty}:demo`]: false,
+      [`aibert-plugin-${parts.marketOfficial}:demo`]: true,
+      [`aibert-plugin-${parts.accountOfficial}:demo`]: true,
+      [`aibert-plugin-${parts.organization}:demo`]: false,
     });
   }, PARITY_TIMEOUT_MS);
 
@@ -225,8 +225,8 @@ describe('plugin identity and managed Skills: desktop production functions and t
     expect(getAppCapabilities().canUseCindyAccountServices).toBe(false);
     // Both account-requiring plugins drop out of the Skill list.
     expect(skills).toEqual({
-      [`cindy-plugin-${parts.thirdParty}:demo`]: false,
-      [`cindy-plugin-${parts.marketOfficial}:demo`]: true,
+      [`aibert-plugin-${parts.thirdParty}:demo`]: false,
+      [`aibert-plugin-${parts.marketOfficial}:demo`]: true,
     });
     // The lookup drops them too, yet a market install is still found in the ledger
     // through its instance id (pluginMarketAuthorizationTargetFor), on both sides.

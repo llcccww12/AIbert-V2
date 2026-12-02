@@ -6,7 +6,7 @@ import {
   type PluginPageDocument,
   type PluginPageAsset,
   type RemoteActionInvokeResponse,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import type { RemoteInvoke } from "@/device-link/mobileMakerTransport";
 
 export async function invokePlugin<T>(

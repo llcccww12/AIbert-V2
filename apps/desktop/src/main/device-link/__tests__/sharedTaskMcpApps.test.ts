@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseMcpAppRecord } from '@cindy/maker-shared/mcp-apps';
+import { parseMcpAppRecord } from '@aibert/maker-shared/mcp-apps';
 import { redactMessageRowForSharedGuest } from '../sharedTaskMessageOrigin';
 
 describe('shared guest MCP App history projection', () => {

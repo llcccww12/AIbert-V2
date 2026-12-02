@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { PLUGIN_OAUTH_CHANNEL, type InvokeResultPayload } from '@cindy/device-link';
+import { PLUGIN_OAUTH_CHANNEL, type InvokeResultPayload } from '@aibert/device-link';
 import {
   authenticateOauthController,
   AuthenticatedOauthHost,

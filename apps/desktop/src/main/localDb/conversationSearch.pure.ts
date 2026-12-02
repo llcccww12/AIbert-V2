@@ -1,11 +1,11 @@
-import { forwardedRequestDisplayText } from '@cindy/maker-shared/message-source';
+import { forwardedRequestDisplayText } from '@aibert/maker-shared/message-source';
 import type {
   ConversationSearchContentHit,
   ConversationSearchResultItem,
   ConversationSearchSessionSummary,
   ConversationSearchSortBy,
 } from '../../shared/conversationSearch.js';
-import { stripInternalWebCitations } from '@cindy/maker-shared/internal-citation';
+import { stripInternalWebCitations } from '@aibert/maker-shared/internal-citation';
 import { isSyntheticTriggerText } from '../../shared/interruptedTurn.js';
 
 const Bonus = {

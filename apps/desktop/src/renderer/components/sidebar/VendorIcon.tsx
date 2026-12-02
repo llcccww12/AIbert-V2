@@ -20,7 +20,7 @@
  *
  */
 
-import { ANTIGRAVITY_MARK_DATA_URL } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_DATA_URL } from '@aibert/maker-shared/branding';
 import { PluginEngineIcon } from '@/components/icons/PluginEngineIcon';
 import { cn } from '@/lib/utils';
 import { ClaudeMark } from '@/components/icons/ClaudeMark';

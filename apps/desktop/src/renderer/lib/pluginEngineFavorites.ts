@@ -21,7 +21,7 @@ import {
   parseAgentDeviceFavoriteSource,
   parseProviderShareFavoriteSource,
   PLUGIN_ENGINE_FAVORITE_WIRE_AGENT,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import {
   PLUGIN_ENGINE_DEFAULT_MODEL,

@@ -10,8 +10,8 @@
  * Private keys never leave their computer; servers that cannot be reached this way stay on the
  * one-time checklist.
  */
-import { hostKeyId, type HostConfig } from '@cindy/maker-remote-ssh';
-import type { SetupSnapshotSshHost, SetupTransferSshResult } from '@cindy/device-link';
+import { hostKeyId, type HostConfig } from '@aibert/maker-remote-ssh';
+import type { SetupSnapshotSshHost, SetupTransferSshResult } from '@aibert/device-link';
 
 import { createLogger } from '../logger.js';
 import {

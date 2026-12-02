@@ -4,7 +4,7 @@ on:
     paths:
       - 'packages/agent-net*/**'
       - 'packages/device-link*/**'
-      - 'apps/mobile/modules/cindy-agent-net/**'
+      - 'apps/mobile/modules/aibert-agent-net/**'
       - 'pnpm-lock.yaml'
       - 'scripts/check-agent-net-native.mjs'
       - '.github/workflows/agent-net-native.yml'

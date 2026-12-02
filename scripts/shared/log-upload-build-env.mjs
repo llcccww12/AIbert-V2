@@ -10,7 +10,7 @@
  * 出现在包里，是比"运行时按 region 选"更强的隔离。
  *
  * ⚠️ **fail-closed 的位置从 typecheck 搬到了这里。** 值写在 TS 里时，
- * `Record<CindyRegion, …>` 让"新增区域忘了做选择"直接编译失败（需求 §4.4「必须被强制要求
+ * `Record<AppRegion, …>` 让"新增区域忘了做选择"直接编译失败（需求 §4.4「必须被强制要求
  * 做出选择」）。值搬进 JSON 后那条保证没了，必须由本模块的硬校验替代：**除 dev 外的每个
  * 区域都是必填**，缺失或非法一律抛错让打包失败。不要把这里改成"缺失就返回空、静默关闭"
  * ——那样一次漏配就是发版后才发现的观测能力真空。
@@ -180,7 +180,7 @@ function assertRegionsIsolated(targets, file) {
  * 返回 `{ XDT_LOG_UPLOAD_TARGET: '<json>' }`；目标缺省（只可能是 dev）时值为空串，
  * 运行时据此判定"未配置 ⇒ 功能整体关闭"。
  *
- * 注入串里带 `region`，运行时会与烘焙的 `VITE_CINDY_AUTH_REGION` 交叉校验，不一致即视为
+ * 注入串里带 `region`，运行时会与烘焙的 `VITE_AIBERT_AUTH_REGION` 交叉校验，不一致即视为
  * 未配置。这样"cn 包误带 global 目标"这类错配在运行时也拦得住，而不是只靠打包脚本正确。
  *
  * `allowMissing`（版本无关 / 开源打包传 true）：配置文件缺失时注入空串而不是抛错，让功能整体
@@ -188,7 +188,7 @@ function assertRegionsIsolated(targets, file) {
  */
 export function desktopLogUploadBuildEnv({ authRegion, repoRoot, configPath, allowMissing = false } = {}) {
   const region = resolveClientBuildRegion(
-    authRegion || process.env.CINDY_AUTH_REGION?.trim(),
+    authRegion || process.env.AIBERT_AUTH_REGION?.trim(),
   );
   const targets = loadLogUploadTargets({ repoRoot, configPath, allowMissing });
   // targets === null 只在 allowMissing 且文件缺失时发生 ⇒ 无目标,功能整体关闭。

@@ -16,8 +16,8 @@
  * key 形如 `${agent}:${providerId}:${modelId}`,与 renderer modelVisibilityPrefs.keyOf 一致。
  */
 
-import type { ProviderPickerModel } from '@cindy/device-link';
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
+import type { ProviderPickerModel } from '@aibert/device-link';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
 
 import { createIpcError } from '../../shared/ipc-errors.js';
 import { isDataOwnerPushStamp, type DataOwnerPushStamp } from '../../shared/dataOwnerPush.js';

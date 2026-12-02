@@ -19,7 +19,7 @@ import type {
   RemoteDesktopDisplay,
   RemoteDesktopVideoSettings,
   RemoteDesktopDisplayMode,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { RemoteDesktopDisplaySettings } from "./RemoteDesktopDisplaySettings";
 import {
   RemoteDesktopSecuritySettings,

@@ -1,5 +1,5 @@
-import { pluginSourceWarningKey } from '@cindy/maker-shared/mcp-apps';
-import { getPluginToolUi } from '@cindy/plugin-protocol';
+import { pluginSourceWarningKey } from '@aibert/maker-shared/mcp-apps';
+import { getPluginToolUi } from '@aibert/plugin-protocol';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { mergePluginSnapshot, usePluginCatalogMemory, pluginCatalogPartitionKey, pluginInstalledGrid, usePluginCatalogState } from './lib/pluginCatalogMemory';
@@ -11,7 +11,7 @@ import {
   REMOTE_RESOURCE_MANIFEST_CHANNEL,
   REMOTE_RESOURCE_LIST_CHANNEL,
   parseRemoteResourceChangedPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import { AddRemoteProjectDialog } from '@/components/new-chat/AddRemoteProjectDialog';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
@@ -22,11 +22,11 @@ import {
 import { isDeviceLinkRemotePushCurrent } from '@/lib/remoteDataOwnerPushFence';
 import { extractIpcError, extractRemoteOptionalReadMiss } from '@/utils/ipcError';
 import { toast } from '@/lib/toast';
-import { ghostReinstallCleanupErrorKey } from '@/cindy-brain/installErrorKey';
+import { ghostReinstallCleanupErrorKey } from '@/plugin-runtime/installErrorKey';
 import {
   GhostInstallConsentContent,
   ghostInstallConsentSourceLabel,
-} from '@/cindy-brain/GhostInstallConsentHost';
+} from '@/plugin-runtime/GhostInstallConsentHost';
 import { ghostInstallApprovalToken, type InstalledGhost } from '../../../shared/ghost';
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CustomProviderConfig } from '@cindy/model-providers';
+import type { CustomProviderConfig } from '@aibert/model-providers';
 
 import { migrateLocalConnectProvider } from '../localConnectHarness.js';
 import {

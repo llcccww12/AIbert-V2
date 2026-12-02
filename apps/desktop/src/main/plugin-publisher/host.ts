@@ -12,8 +12,8 @@ import {
   getConnectionTokenProvider,
   getGhostManager,
   sendToTrustedAppWindows,
-} from '../cindy-brain/index.js';
-import { isReservedConnectionPluginSlug } from '../cindy-brain/connectionAudienceResolver.js';
+} from '../plugin-runtime/index.js';
+import { isReservedConnectionPluginSlug } from '../plugin-runtime/connectionAudienceResolver.js';
 import { createLogger } from '../logger.js';
 import { onQuit } from '../lifecycle.js';
 import { PluginMarketApi } from '../plugin-market/api.js';

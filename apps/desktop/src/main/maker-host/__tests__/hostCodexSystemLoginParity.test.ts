@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AuthState } from '@cindy/maker-core';
+import type { AuthState } from '@aibert/maker-core';
 import { DesktopCodexAuthAdapter } from '../auth-adapters.js';
 import { readInvalidatedSystemCodexAuthMarker } from '../codex-auth-invalidation.js';
 import { currentCodexCredentialGeneration } from '../codexCredentialRead.js';

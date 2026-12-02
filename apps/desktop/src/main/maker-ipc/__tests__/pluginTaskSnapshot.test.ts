@@ -13,8 +13,8 @@ import { resolvePluginWorkerDirectory } from '../pluginWorkerDirectory.js';
 import { pluginTaskRouteAttempts, pluginTaskSelectionIsOpen } from '../pluginTaskDefaultRoute.js';
 
 import { createSessionExecutionResolver } from '../sessionExecutionSelection';
-import { createGhostProductionCallbacks } from '../../cindy-brain/__tests__/ghostProductionCallbacksFixture.js';
-import { clampPluginTaskPermissionMode } from '../../cindy-brain/pluginTaskPrefsStore.js';
+import { createGhostProductionCallbacks } from '../../plugin-runtime/__tests__/ghostProductionCallbacksFixture.js';
+import { clampPluginTaskPermissionMode } from '../../plugin-runtime/pluginTaskPrefsStore.js';
 import {
   applyPluginTaskModelRoute,
   resolvePluginTaskReadRoute,

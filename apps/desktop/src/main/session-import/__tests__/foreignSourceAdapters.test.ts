@@ -50,7 +50,7 @@ async function readAll(adapter: SourceAdapter) {
   const messages: Record<string, NormalizedMessage[]> = {};
   for (const s of listed.sessions) {
     messages[s.sourceSessionId] = [];
-    for await (const m of adapter.read(s, { cindySessionId: 'x' })) messages[s.sourceSessionId]!.push(m);
+    for await (const m of adapter.read(s, { aibertSessionId: 'x' })) messages[s.sourceSessionId]!.push(m);
   }
   return { listed, messages };
 }
@@ -131,7 +131,7 @@ describe('foreign source adapters', () => {
       expect.soft(groups.map((g) => g.groupName)).toEqual(['my-app', 'another-app', '']);
       expect.soft(groups[2]!.dialogue).toBe(true);
       const messages: NormalizedMessage[] = [];
-      for await (const m of codexAdapter.read(byId.get(id(2))!, { cindySessionId: 'test-import' })) messages.push(m);
+      for await (const m of codexAdapter.read(byId.get(id(2))!, { aibertSessionId: 'test-import' })) messages.push(m);
       expect.soft(brief(messages)).toEqual(['user:Question 2']);
       // Scanning may enrich the candidate, but must never repair the external source DB.
       const sourceDb = new Database(path.join(codexHome, 'state_5.sqlite'), { readonly: true });
@@ -380,7 +380,7 @@ describe('foreign source adapters', () => {
       t4: '导出发票',
     });
     const read: NormalizedMessage[] = [];
-    for await (const m of workbuddyAdapter.read(mine.find((s) => s.sourceSessionId === 't1')!, { cindySessionId: 'x' })) read.push(m);
+    for await (const m of workbuddyAdapter.read(mine.find((s) => s.sourceSessionId === 't1')!, { aibertSessionId: 'x' })) read.push(m);
     expect(brief(read)).toEqual(['user:整理本周周报']);
   });
 

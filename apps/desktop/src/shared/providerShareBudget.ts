@@ -1,4 +1,4 @@
-import { unifiedModelKeyId } from '@cindy/model-providers';
+import { unifiedModelKeyId } from '@aibert/model-providers';
 
 /** Shares of one member's recorded input + output tokens, excluding cache. */
 export interface ProviderShareBudgetRule {

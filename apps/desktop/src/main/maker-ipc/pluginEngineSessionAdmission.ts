@@ -10,9 +10,9 @@
  * engine lists it for that model (otherwise the engine keeps its own); Fast does not apply. Built-in
  * tasks never reach this function.
  */
-import { isSharedTaskPeer, parseProviderSharePeer } from '@cindy/device-link';
-import { resolvePermissionModeForOptions } from '@cindy/maker-shared/permission-mode';
-import type { PluginHarness } from '../cindy-brain/pluginHarnesses.js';
+import { isSharedTaskPeer, parseProviderSharePeer } from '@aibert/device-link';
+import { resolvePermissionModeForOptions } from '@aibert/maker-shared/permission-mode';
+import type { PluginHarness } from '../plugin-runtime/pluginHarnesses.js';
 import type { SessionOpenBody } from '../localDb/sessionOpening.js';
 import { SessionModelUnavailableError } from './sessionExecutionSelection.js';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare.js';

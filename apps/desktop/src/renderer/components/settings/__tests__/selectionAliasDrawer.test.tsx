@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ModelAdvancedDrawer } from '../ModelAdvancedDrawer';
 import type { UnionModelRow } from '../UnifiedModelList';
-import type { CatalogModel, ProviderView } from '@cindy/model-providers';
+import type { CatalogModel, ProviderView } from '@aibert/model-providers';
 const mocks = vi.hoisted(() => ({ target: vi.fn(), batch: vi.fn(() => true), visibility: vi.fn(async () => true) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'en' } }) }));
 vi.mock('@/hooks/useModelContextLimit', () => ({ useModelContextLimit: (target: unknown) => {

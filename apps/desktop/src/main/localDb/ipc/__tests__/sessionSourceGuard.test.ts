@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { assertRendererSessionSourceAllowed } from '../sessionSourceGuard';
 
 const userData = path.resolve('C:\\Users\\me\\AppData\\Roaming\\Cindy');
-const worktree = path.join(userData, 'cindy-make', 'worktrees', 'run-1');
-const checkout = path.join(userData, 'cindy-make', 'source');
+const worktree = path.join(userData, 'personal-build', 'worktrees', 'run-1');
+const checkout = path.join(userData, 'personal-build', 'source');
 
 describe('assertRendererSessionSourceAllowed', () => {
   it('lets ordinary creates through without a source', () => {
@@ -25,9 +25,9 @@ describe('assertRendererSessionSourceAllowed', () => {
       checkout,
       'C:\\repo',
       undefined,
-      path.join(userData, 'cindy-make', 'worktrees'),
+      path.join(userData, 'personal-build', 'worktrees'),
       path.join(worktree, 'apps'),
-      path.join(userData, 'cindy-make', 'worktrees', '..', 'source'),
+      path.join(userData, 'personal-build', 'worktrees', '..', 'source'),
     ]) {
       expect(() =>
         assertRendererSessionSourceAllowed({

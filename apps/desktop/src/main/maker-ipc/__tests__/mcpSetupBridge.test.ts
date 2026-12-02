@@ -41,7 +41,7 @@ it('rejects invalid decisions and an expired runtime cannot confirm a saved resu
   let current = true;
   const result = bridge.request('task', {}, () => current);
   const [{ request }] = bridge.pendingSnapshots();
-  expect(bridge.resolve(request.requestId, { kind: 'mcp_setup', status: 'saved', serverId: 'cindy_helper' })).toBe(false);
+  expect(bridge.resolve(request.requestId, { kind: 'mcp_setup', status: 'saved', serverId: 'aibert_helper' })).toBe(false);
   expect(bridge.has(request.requestId)).toBe(true);
   current = false;
   bridge.resolve(request.requestId, { kind: 'mcp_setup', status: 'saved', serverId: 'custom_example' });

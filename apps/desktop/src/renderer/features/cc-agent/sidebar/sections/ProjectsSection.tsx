@@ -1,5 +1,5 @@
 import { deviceDisplayName } from '@/lib/deviceName';
-import { isCindyMakeFamilySource } from '../../../../../shared/cindyMakeMerge';
+import { isCindyMakeFamilySource } from '../../../../../shared/aibertMakeMerge';
 /**
  * ProjectsSection — Sidebar 中部的 Projects 段
  * ---------------------------------------------------------------------------
@@ -63,7 +63,7 @@ import { useRemoteDevices } from '@/features/device-link/remoteProjectsStore';
 import {
   projectOrderWriteLedger,
   resolveDisplayedProjectOrder,
-} from '@cindy/maker-shared/project-order-sync';
+} from '@aibert/maker-shared/project-order-sync';
 import {
   controllerManualOrderForDevice,
   projectOrderWriteScopeForSelection,
@@ -148,9 +148,9 @@ import type { FolderPickerOption } from '@/components/new-chat/FolderPickerPopov
 import type { SessionMoveTarget } from '../sessionMoveTarget';
 import { resolveCollapsedProjectAttentionTone } from '../projectCollapsedAttention';
 
-const CindyMakeCreateDialog = lazy(() =>
-  import('@/components/cindy-make/CindyMakeCreateDialog').then((module) => ({
-    default: module.CindyMakeCreateDialog,
+const AIbertMakeCreateDialog = lazy(() =>
+  import('@/components/personal-build/AIbertMakeCreateDialog').then((module) => ({
+    default: module.AIbertMakeCreateDialog,
   })),
 );
 
@@ -948,7 +948,7 @@ export function ProjectsSection({
         flattenedSessionsForSourceLabels,
         allKnownProjects,
         t('ccAgent.sidebar.dialogues'),
-        t('settings.cindyMake.title'),
+        t('settings.aibertMake.title'),
       ),
     [flattenedSessionsForSourceLabels, allKnownProjects, t],
   );
@@ -1117,7 +1117,7 @@ export function ProjectsSection({
           sessions={entry.sessions}
           lamp={lampAgg(entry.sessions)}
           foldExemptSessionIds={lampFoldExemptIds}
-          groupTitle={isMake ? t('settings.cindyMake.title') : undefined}
+          groupTitle={isMake ? t('settings.aibertMake.title') : undefined}
           headerMenu={
             isMake ? undefined : (
               <DialogueGroupMenu
@@ -1142,7 +1142,7 @@ export function ProjectsSection({
                 : undefined
               : () => onCreateDialogue(dialogueDeviceTarget)
           }
-          createLabel={isMake ? t('settings.cindyMake.create.title') : undefined}
+          createLabel={isMake ? t('settings.aibertMake.create.title') : undefined}
           isCreateDisabled={isMake ? false : createDisabled}
           createDisabledReason={
             targetDeviceOffline ? t('ccAgent.remoteSession.actionsUnavailable') : undefined
@@ -1173,7 +1173,7 @@ export function ProjectsSection({
     <div className="flex flex-col gap-0.5 w-full">
       {makeCreateOpen && (
         <Suspense fallback={null}>
-          <CindyMakeCreateDialog onOpenChange={setMakeCreateOpen} />
+          <AIbertMakeCreateDialog onOpenChange={setMakeCreateOpen} />
         </Suspense>
       )}
       {/* 范围标题恒在:无列表内容时仍画这一行,不把设置入口一起摘掉。 */}

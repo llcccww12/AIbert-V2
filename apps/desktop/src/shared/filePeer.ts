@@ -1,4 +1,4 @@
-import type { DesktopIceServer, FilePeerCloseReason } from '@cindy/device-link';
+import type { DesktopIceServer, FilePeerCloseReason } from '@aibert/device-link';
 export const FILE_PEER_LOCAL = {
   REGISTER: 'file-peer:host:register',
   FINISH_TRAFFIC: 'file-peer:host:finish-traffic',

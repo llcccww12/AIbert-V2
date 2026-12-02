@@ -1,4 +1,4 @@
-import { deviceDisplayName as displayName, type DeviceNameSource } from '@cindy/maker-shared/device-list';
+import { deviceDisplayName as displayName, type DeviceNameSource } from '@aibert/maker-shared/device-list';
 // The app initializes this singleton; plain name consumers must not load React bindings.
 import i18n from 'i18next';
 import enDevices from '@/i18n/locales/en/devices.json';

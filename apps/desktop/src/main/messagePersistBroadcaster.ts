@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
-import type { materializeToolProcessMedia } from './cindy-media/toolProcessMedia.js';
+import type { materializeToolProcessMedia } from './local-media/toolProcessMedia.js';
 import {
   withToolProcessMedia,
   type ProcessMediaRef,
   type NativeToolMedia,
-} from '@cindy/maker-shared/tool-process-media';
+} from '@aibert/maker-shared/tool-process-media';
 import { readTaskResultsForReply } from './botTaskReplyResults.js';
 /**
  * messagePersistBroadcaster — 把 agent 消息的持久化从 renderer 收口到 main 单点。
@@ -35,7 +35,7 @@ import { readTaskResultsForReply } from './botTaskReplyResults.js';
  * 事件循环。调用方需保证"先 broadcastToAllWindows 再让本模块入队落库"。
  */
 
-import { parseOutputLimitDetails, type OutputLimitDetails } from '@cindy/maker-shared';
+import { parseOutputLimitDetails, type OutputLimitDetails } from '@aibert/maker-shared';
 
 import { createId } from '@paralleldrive/cuid2';
 import type {
@@ -68,23 +68,23 @@ import { messages as messagesTable } from './localDb/schema.js';
 import { getSubagentRunDetail } from './localDb/subagentRuns.js';
 import { createLogger } from './logger.js';
 import type * as broadcastTap from './device-link/broadcast-tap.js';
-import type { commitMessageMediaRefs } from './cindy-media/chatAttachments.js';
+import type { commitMessageMediaRefs } from './local-media/chatAttachments.js';
 import { takeMediaToolResult } from './mcp-integrations/mediaToolResultFallback.js';
 import { capToolResultTextForPersist } from '../shared/toolResultPersistCap.js';
 import { snapshotTurnStallDiagnostics, type TurnStallDiagnostics } from './turnStallDiagnostics.js';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import { redactToolInputForUntrustedBoundary } from './toolInputRedaction.js';
 import {
   isAgentTaskToolName,
   normalizeAgentTaskTerminalStatus,
   normalizeAgentTaskUpdate,
   type AgentTaskTerminalStatus,
-} from '@cindy/maker-shared/agent-task';
-import { normalizeSubagentObservation } from '@cindy/maker-shared/subagent-observation';
-import { stripInternalWebCitations } from '@cindy/maker-shared/internal-citation';
+} from '@aibert/maker-shared/agent-task';
+import { normalizeSubagentObservation } from '@aibert/maker-shared/subagent-observation';
+import { stripInternalWebCitations } from '@aibert/maker-shared/internal-citation';
 import { getSessionProvider } from './maker-host/session-provider-store.js';
 import type { AgentMeta, Message } from '../renderer/lib/ccAgent.types';
-import { parseToolLoopErrorDetails, type ToolLoopErrorDetails } from '@cindy/maker-core';
+import { parseToolLoopErrorDetails, type ToolLoopErrorDetails } from '@aibert/maker-core';
 
 export interface MessagePersistencePorts {
   /** A runtime that can pause dispatch retains failed writes for explicit retry. */
@@ -2205,7 +2205,7 @@ export function createMessagePersistence(deps: MessagePersistencePorts) {
     persistId: string,
     text: string,
     items: NativeToolMedia[],
-    origin?: import('./cindy-media/toolProcessMedia').ToolMediaOrigin,
+    origin?: import('./local-media/toolProcessMedia').ToolMediaOrigin,
     scope: 'turn' | 'background' = 'turn',
   ): Promise<void> {
     if (!items.length) return;

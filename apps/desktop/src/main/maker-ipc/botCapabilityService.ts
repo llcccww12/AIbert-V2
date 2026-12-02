@@ -5,7 +5,7 @@ import { hostname } from 'node:os';
 import { realpath } from 'node:fs/promises';
 import { readBoundedFileNoFollow } from '../utils/readBoundedFile.js';
 import { teammateWorkspaceDir } from './botProjectMemory.js';
-import { teammateProfilePatch, teammateGroupRequest, type BotCapabilityCallbacks, type BotControlState, type TeammateGroupRequest, type TeammateGroupBinding, type TeammateVoiceRequest } from '@cindy/mcps';
+import { teammateProfilePatch, teammateGroupRequest, type BotCapabilityCallbacks, type BotControlState, type TeammateGroupRequest, type TeammateGroupBinding, type TeammateVoiceRequest } from '@aibert/mcps';
 import { and, eq } from 'drizzle-orm';
 import { botProfiles, botProfileVersions, botSessionLinks, sessions } from '../localDb/schema.js';
 import { getDbClient } from '../localDb/client/current.js';
@@ -16,7 +16,7 @@ import { listCustomMcpServers } from '../maker-host/custom-mcp-store.desktop.js'
 import { normalizeBotToolCapabilities } from '../../shared/botCapabilitySelection.js';
 import { readBotProjectMode } from '../../shared/botProjectMode.js';
 import { BOT_BASELINE_PLUGIN_IDS } from '../maker-host/plugins/types.js';
-import type { AgentKind, EngineKind, Maker } from '@cindy/maker-core';
+import type { AgentKind, EngineKind, Maker } from '@aibert/maker-core';
 import type { PluginRegistry } from '../maker-host/plugins/plugin-registry.js';
 import type { BotToolsetContext } from '../../shared/botRemoteCapabilities.js';
 import type { BotProfileRuntimeDeps } from './botProfileRuntime.js';
@@ -27,12 +27,12 @@ import { joinSharedSkillPreparation } from '../skillhub/sharedSkillPreparation.j
 
 type Kind = 'skill' | 'mcp' | 'toolset';
 type Input = { callerSessionId: string; kind: Kind | 'feature' };
-type Entry = { id: string; name: string; description: string; available: boolean; joined: boolean; cindyOfficial?: boolean };
+type Entry = { id: string; name: string; description: string; available: boolean; joined: boolean; aibertOfficial?: boolean };
 export interface BotCapabilityServiceDeps {
   iMessageGroup?(botId: string, request: TeammateGroupRequest, assertCurrent: () => void, authorize: (match: TeammateGroupBinding, replyMode: string) => Promise<boolean>): Promise<TeammateGroupBinding[]>;
   confirmGroupAccess?(sessionId: string, input: { group: string; name: string; teammate: string; connectionRef: string; replyMode: string }): Promise<boolean>;
   isOwnerInput?(sessionId: string): boolean;
-  markOfficialSkills?: <T extends { path?: string }>(skills: readonly T[], remoteHostId?: string) => Promise<Array<T & { cindyOfficial: boolean }>>;
+  markOfficialSkills?: <T extends { path?: string }>(skills: readonly T[], remoteHostId?: string) => Promise<Array<T & { aibertOfficial: boolean }>>;
   readConversationConnections?(botId: string): Promise<NonNullable<BotControlState['conversations']>['connections']>;
   getMaker: () => Pick<Maker, 'listAgentSkills'>;
   /**
@@ -171,14 +171,14 @@ async function catalog(input: { callerSessionId: string; kind: Kind }, ctx: Pick
     const byName = new Map<string, Omit<Entry, 'joined'>>();
     for (const skill of skills) {
       const entry = {
-        cindyOfficial: skill.cindyOfficial === true,
+        aibertOfficial: skill.aibertOfficial === true,
         id: skill.name,
         name: skill.name,
         description: skill.description ?? '',
         available: skill.enabled !== false && skill.runtimeStatus !== 'failed',
       };
       const kept = byName.get(entry.id);
-      if (kept?.cindyOfficial && kept.available && !entry.cindyOfficial) continue;
+      if (kept?.aibertOfficial && kept.available && !entry.aibertOfficial) continue;
       byName.set(entry.id, entry);
     }
     items = [...byName.values()];
@@ -230,7 +230,7 @@ async function catalog(input: { callerSessionId: string; kind: Kind }, ctx: Pick
   // V2: every session of the teammate has everything here; there is no selection.
   const inherit = readBotProjectMode(ctx.config)
     || (input.kind !== 'skill' && ctx.config[fields[input.kind].mode] === 'inherit');
-  const result = items.map((item) => ({ ...item, joined: item.cindyOfficial ? item.available : joined.has(item.id) || (inherit && item.available) }));
+  const result = items.map((item) => ({ ...item, joined: item.aibertOfficial ? item.available : joined.has(item.id) || (inherit && item.available) }));
   // Uninstalled references remain removable, instead of silently disappearing.
   for (const id of joined)
     if (!result.some((item) => item.id === id))
@@ -287,7 +287,7 @@ async function selectBotCapability(input: Input & { id: string; joined: boolean 
     }
     if (kind === 'skill') {
       const item = (await catalog({ ...input, kind }, ctx, deps)).find(entry => entry.id === input.id);
-      if (item?.cindyOfficial) return {
+      if (item?.aibertOfficial) return {
         ok: false as const, errorCode: 'CAPABILITY_NOT_SELECTABLE',
         message: 'Cindy 官方技能跟随本机的启停设置，无需为伙伴单独加入或移除。',
       };

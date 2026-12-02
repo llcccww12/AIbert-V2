@@ -1,5 +1,5 @@
 /**
- * @cindy/device-link-relay
+ * @aibert/device-link-relay
  * ---------------------------------------------------------------------------
  * 自建中转服务内核。方案见 docs/self-hosted-relay-plan.md。
  */

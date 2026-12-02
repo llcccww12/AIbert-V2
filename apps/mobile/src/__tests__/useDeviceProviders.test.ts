@@ -7,10 +7,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { PROVIDER_METADATA_TRUST_MS } from '@cindy/device-link';
+import { PROVIDER_METADATA_TRUST_MS } from '@aibert/device-link';
 import * as mod from '@/device-link/deviceProvidersCache';
 
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { ProviderView } from '@aibert/model-providers/registry';
 
 const readTextLf = (path: string, encoding: BufferEncoding): string =>
   readFileSync(path, encoding).toString().replace(/\r\n/g, '\n');

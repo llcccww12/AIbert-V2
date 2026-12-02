@@ -1,9 +1,9 @@
-import { REMOTE_RESOURCE_LIST_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_LIST_CHANNEL } from '@aibert/device-link';
 import type {
   RemoteCollectionItem,
   RemoteCollectionListResponse,
   InvokeResultPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { DeviceLinkDeviceView } from '../../shared/deviceLinkIpc.js';
 import { botPeerAddress } from '../../shared/botPeerAddress.js';
 import type { TeammateDirectory } from './botDirectMessageService.js';

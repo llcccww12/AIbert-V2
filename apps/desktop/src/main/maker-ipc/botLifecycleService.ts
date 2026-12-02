@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { app, BrowserWindow, ipcMain } from 'electron';
 import { eq } from 'drizzle-orm';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 
 import type {
   BotLifecycleActionRequest,

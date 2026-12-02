@@ -15,7 +15,7 @@ import {
   uploadPeerAttachment,
   canSendPeerAttachment,
   type InvokeResultPayload,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPeerFileCache } from './peerFileCache';
 import { createPeerFileResumeStore } from './peerFileResume';
@@ -31,7 +31,7 @@ import {
   resolveDesktopIceServers,
   REMOTE_DESKTOP_ICE_CONFIG_PATH,
   REMOTE_DESKTOP_ICE_CONFIG_TIMEOUT_MS,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { useAuth } from "@/auth/AuthContext";
 import { errorText, nextFileTrace } from "@/debug/fileDiagnostics";
 import { mobileDebugEnabled, mobileDebugLog } from "@/debug/mobileDebugLog";
@@ -77,7 +77,7 @@ const html = `<!doctype html><meta http-equiv="Content-Security-Policy" content=
 const pending=new Map();let seq=0;
 function call(type,args){return new Promise((resolve,reject)=>{const id=String(++seq);pending.set(id,{resolve,reject});window.ReactNativeWebView.postMessage(JSON.stringify({type,id,args}));});}
 ${FILE_PEER_RUNTIME_SOURCE}
-const runtime=CindyFilePeerRuntime.createFilePeerRuntime({read:()=>Promise.reject(new Error('denied')),write:(...args)=>call('write',args),writeBatch:(...args)=>call('write',args),closed:connection=>window.ReactNativeWebView.postMessage(JSON.stringify({type:'closed',connection}))});
+const runtime=AIbertFilePeerRuntime.createFilePeerRuntime({read:()=>Promise.reject(new Error('denied')),write:(...args)=>call('write',args),writeBatch:(...args)=>call('write',args),closed:connection=>window.ReactNativeWebView.postMessage(JSON.stringify({type:'closed',connection}))});
 window.filePeerMessage=async function(m){
  if(m.type==='writeReply'){const p=pending.get(m.id);if(p){pending.delete(m.id);m.ok?p.resolve():p.reject(new Error('write'));}return;}
  try{const result=await runtime[m.action](...m.args);window.ReactNativeWebView.postMessage(JSON.stringify({type:'reply',id:m.id,ok:true,result}));}

@@ -1,4 +1,4 @@
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import GuestTaskReview from '../../../src/renderer/features/right-sidebar/plugins/review/GuestTaskReview';
 import { mountPage } from '../../ui-page/harness';
 

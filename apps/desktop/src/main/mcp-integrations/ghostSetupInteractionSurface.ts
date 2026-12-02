@@ -1,4 +1,4 @@
-import type { LiziMcpSessionContext } from '@cindy/mcps';
+import type { LiziMcpSessionContext } from '@aibert/mcps';
 
 // Scheduler is intentionally excluded: it uses the headless turn marker
 // (beginHeadlessGhostSetupTurn) acquired in onAccepted instead of a static

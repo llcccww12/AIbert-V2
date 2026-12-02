@@ -7,8 +7,8 @@ import { materialOceanHC } from './builtin/material-ocean-hc';
 import { monokaiPro } from './builtin/monokai-pro';
 import { oneDarkPro } from './builtin/one-dark-pro';
 import { solarizedLight } from './builtin/solarized-light';
-import { cindyDark } from './builtin/cindy-dark';
-import { cindyLight } from './builtin/cindy-light';
+import { cindyDark } from './builtin/aibert-dark';
+import { cindyLight } from './builtin/aibert-light';
 import { getLocalThemes } from './local-themes';
 import {
   ATOM_ONE_LIGHT_ID,

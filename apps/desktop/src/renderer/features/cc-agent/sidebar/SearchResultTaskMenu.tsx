@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 import {
   DropdownMenu,

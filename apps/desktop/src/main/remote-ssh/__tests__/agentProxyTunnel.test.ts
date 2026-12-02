@@ -13,7 +13,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { HostConfig } from '@cindy/maker-remote-ssh';
+import type { HostConfig } from '@aibert/maker-remote-ssh';
 
 import {
   disposeAllTunnels,

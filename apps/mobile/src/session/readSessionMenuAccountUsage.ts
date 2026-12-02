@@ -1,17 +1,17 @@
-import { formatClaudeSubscriptionPlanLabel, formatCodexPlanLabel } from '@cindy/maker-shared/subscription-usage';
-import { selectCodexUsageForModel } from "@cindy/maker-shared/codex-usage-buckets";
-import { isCodexGatewayWireModel } from "@cindy/model-providers/classification";
-import { formatRemoteError } from "@cindy/maker-shared/device-link-contract";
+import { formatClaudeSubscriptionPlanLabel, formatCodexPlanLabel } from '@aibert/maker-shared/subscription-usage';
+import { selectCodexUsageForModel } from "@aibert/maker-shared/codex-usage-buckets";
+import { isCodexGatewayWireModel } from "@aibert/model-providers/classification";
+import { formatRemoteError } from "@aibert/maker-shared/device-link-contract";
 import {
   isXaiWeeklyUsageCurrent,
   matchScopedWindowForModel,
   type ClaudeScopedUsageWindow,
   type XaiSubscriptionUsageSnapshot,
-} from "@cindy/maker-shared/subscription-usage";
+} from "@aibert/maker-shared/subscription-usage";
 import {
   NATIVE_SUBSCRIPTION_DEFAULT_PROVIDER_IDS,
   type NativeSubscriptionAuth,
-} from "@cindy/model-providers/types";
+} from "@aibert/model-providers/types";
 import type { MobileMakerTransport } from "@/device-link/mobileMakerTransport";
 import type { RemoteSession } from "./types";
 import {
@@ -24,7 +24,7 @@ import {
   effectivePluginWindowMinutes,
   parsePluginQuotaWindowLabel,
   selectPluginWindowsForModel,
-} from '@cindy/maker-shared/plugin-engine-quota';
+} from '@aibert/maker-shared/plugin-engine-quota';
 import { isPluginEngineProviderId, isPluginEngineSessionKind, PLUGIN_ENGINE_PROVIDER_PREFIX } from './pluginEngines';
 
 type Reader = Partial<Pick<MobileMakerTransport, "getPluginEngineUsage">> & Pick<

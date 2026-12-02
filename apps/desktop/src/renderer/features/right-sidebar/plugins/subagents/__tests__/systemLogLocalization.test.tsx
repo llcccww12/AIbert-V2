@@ -2,7 +2,7 @@
 
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { SubagentTranscriptEntry } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentTranscriptEntry } from '@aibert/maker-shared/subagent-workspace';
 
 /**
  * Stand-in for the real i18n runtime: resolves the two keys this suite needs and

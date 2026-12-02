@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
-import { clearSessionListCollator, compareSessionListStrings } from '@cindy/maker-shared/session-list';
+import { clearSessionListCollator, compareSessionListStrings } from '@aibert/maker-shared/session-list';
 
 const native = vi.hoisted(() => ({ listener: null as null | ((state: string) => void), remove: vi.fn() }));
 vi.mock('react-native', () => ({ AppState: { addEventListener: (_event: string, listener: typeof native.listener) => {

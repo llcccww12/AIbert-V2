@@ -3,7 +3,7 @@ import {
   type AgentKind,
   type CatalogModel,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import type { AgentCapabilities, ModelDescriptor } from '@/hooks/useAgentCapabilities';
 import { filterChatBridgedCodexProviders } from '@/lib/providerModels';

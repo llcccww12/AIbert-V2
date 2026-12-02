@@ -27,10 +27,10 @@ afterEach(() => clearSessionRuntimeControlState('sess-new'));
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import * as taskImages from '../../cindy-media/taskImageDelivery';
-import { rewriteTaskImageReferences } from '../../cindy-media/taskImageMarkdown';
-import type { AgentEvent, Effort, InteractionRequest, PermissionMode, PermissionModeState } from '@cindy/maker-core';
-import type { CatalogModel, ProviderView } from '@cindy/model-providers';
+import * as taskImages from '../../local-media/taskImageDelivery';
+import { rewriteTaskImageReferences } from '../../local-media/taskImageMarkdown';
+import type { AgentEvent, Effort, InteractionRequest, PermissionMode, PermissionModeState } from '@aibert/maker-core';
+import type { CatalogModel, ProviderView } from '@aibert/model-providers';
 import { IM_DEFAULT_SETTINGS } from '../../../shared/imDefaultSettings';
 
 const h = vi.hoisted(() => {
@@ -151,8 +151,8 @@ vi.mock('electron', () => ({
 // 区分"正在自动重试"与"真失败", 过载文案也直接复用 maker-core 的判定 —— 在这里
 // 复制一份桩会让两侧漂移时测试仍然全绿(旧桩把所有 error 都当终止, 恰好会掩盖
 // 非终止 error 的处理)。maker-core 零 Electron 依赖, 可直接加载。
-vi.mock('@cindy/maker-core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/maker-core')>();
+vi.mock('@aibert/maker-core', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/maker-core')>();
   return {
     Session: actual.Session,
     hasSessionPermissionUpdates: actual.hasSessionPermissionUpdates,
@@ -283,11 +283,11 @@ const cindyMock = vi.hoisted(() => ({
     hash: 'a'.repeat(64),
   })),
 }));
-vi.mock('../../cindy-media/ingest.js', () => ({
+vi.mock('../../local-media/ingest.js', () => ({
   ingestMedia: cindyMock.ingestMedia,
   supportedMime: cindyMock.supportedMime,
 }));
-vi.mock('../../cindy-media/blobStore.desktop.js', () => ({ resolveSafe: cindyMock.resolveSafe }));
+vi.mock('../../local-media/blobStore.desktop.js', () => ({ resolveSafe: cindyMock.resolveSafe }));
 vi.mock('../../worktree/index.js', () => ({
   worktreeStore: { get: () => undefined },
   WorktreeManager: { removeWorktreeForSession: vi.fn(async () => undefined) },
@@ -463,7 +463,7 @@ vi.mock('../../im/shared/sessionProviderLabel.js', () => ({
 import { createDesktopHookSessionRunner as createSessionRunner, resolveSharedImProjectConfig } from '../session-runner.desktop.js';
 import { extractToolResultMediaUrls } from '../session-runner.js';
 import { resolveLenientSessionRoute } from '../../maker-host/model-route-guard-live.js';
-import { MAIN_OWNED_SEND_CONTEXT, Session, type AgentSessionHandle, type Capabilities } from '@cindy/maker-core';
+import { MAIN_OWNED_SEND_CONTEXT, Session, type AgentSessionHandle, type Capabilities } from '@aibert/maker-core';
 import { observeHookTurn } from '../turnObserver.js';
 import { buildHookPromptNote, SLACK_HOOK_PROMPT_NOTE } from '../outbound.js';
 import { resolveSafe as resolveXdtImage } from '../../imageCacheStore.desktop.js';
@@ -1544,7 +1544,7 @@ describe('hook session-runner 的 userSendAt 时序(未分类误判回归)', () 
     const outcome = await runner.run(baseReq({}));
     expect(outcome.status).toBe('ok');
 
-    // createSession 带渠道标记(cindy_feishu_bot 据此注入路由提示;
+    // createSession 带渠道标记(aibert_feishu_bot 据此注入路由提示;
     // 刻意不是 'slack' —— 那是已退役 organic SlackIM 渠道的历史标记)
     expect(fakeMaker.createSession).toHaveBeenCalledWith(
       expect.objectContaining({ vendorOptions: { source: 'slack-hook' } }),
@@ -1579,10 +1579,10 @@ describe('hook session-runner 的 userSendAt 时序(未分类误判回归)', () 
   it.each([
     ['telegram', 'telegram:dm:bot:user:g0', 'telegram', 'telegram'],
     // 官方飞书的 vendorOptions.source 刻意不是 'feishu'(个人飞书 bot 会话的值):
-    // cindy_feishu_bot 据此追加官方会话提示, 插件配置按无桌面交互面收口。
+    // aibert_feishu_bot 据此追加官方会话提示, 插件配置按无桌面交互面收口。
     ['feishu', 'feishu:dm:cli_app:ou_user:g0', 'feishu-hook', 'feishu'],
     // 安全回归: 官方 Discord 的任务行若记成 'discord'(个人 Discord bot 的来源值), 启动时会被
-    // 个人 bot 的逻辑强制归入「对话」分组并改写成托管目录, cindy_discord 也会把它当个人 bot 任务。
+    // 个人 bot 的逻辑强制归入「对话」分组并改写成托管目录, aibert_discord 也会把它当个人 bot 任务。
     ['discord', 'discord:dm:100000000000000001:200000000000000002:g0', 'discord-hook', 'discord-hook'],
   ] as const)('官方 %s 新会话保留 provider 标记并把包命令留给 Desktop 确认', async (im, externalKey, vendorSource, dbSource) => {
     const runner = createMakerHookSessionRunner({ log });
@@ -3642,8 +3642,8 @@ describe('交互卡链路(interaction listener 覆盖)', () => {
           h.statusCbs.delete(id);
         };
       },
-      setInteractionListener(listener: ((req: unknown) => Promise<unknown>) | import('@cindy/maker-core').InteractionResolver | null) {
-        if (listener) h.interactionListeners.set(id, req => listener(req as import('@cindy/maker-core').InteractionRequest));
+      setInteractionListener(listener: ((req: unknown) => Promise<unknown>) | import('@aibert/maker-core').InteractionResolver | null) {
+        if (listener) h.interactionListeners.set(id, req => listener(req as import('@aibert/maker-core').InteractionRequest));
         else h.interactionListeners.delete(id);
       },
       send: vi.fn(
@@ -3667,7 +3667,7 @@ describe('交互卡链路(interaction listener 覆盖)', () => {
     vi.useFakeTimers();
     try {
       const session = makeInteractiveSession('sess-new');
-      let answer!: (decision: import('@cindy/maker-core').InteractionDecision) => void;
+      let answer!: (decision: import('@aibert/maker-core').InteractionDecision) => void;
       installDesktopInteractionHandler(session, () => new Promise(resolve => { answer = resolve; }), undefined, (_id, decision) => answer(decision));
       fakeMaker.createSession.mockResolvedValueOnce(session);
       const onQuestion = vi.fn(async (_question: InteractionRequest, _controls: import('../../maker-ipc/interactionRouter').QuestionControls) => undefined);

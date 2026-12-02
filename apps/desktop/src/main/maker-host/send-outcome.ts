@@ -1,10 +1,10 @@
-import type { SessionSendResult } from '@cindy/maker-core';
+import type { SessionSendResult } from '@aibert/maker-core';
 import {
   assertSendDispatched,
   SESSION_UNAVAILABLE_CODES,
   toSessionDispatchOutcome,
   type SessionDispatchOutcome,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import { createLogger } from '../logger.js';
 

@@ -54,7 +54,7 @@ import {
   WidgetType,
 } from '@codemirror/view';
 import i18n from 'i18next';
-import { isCarouselFenceLanguage, splitCarouselSlides } from '@cindy/maker-shared/markdown-carousel';
+import { isCarouselFenceLanguage, splitCarouselSlides } from '@aibert/maker-shared/markdown-carousel';
 
 import { isLightboxImagePath } from '@/features/cc-agent/workdir-browse/lib/imageExt';
 import {

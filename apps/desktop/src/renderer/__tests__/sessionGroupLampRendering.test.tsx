@@ -25,7 +25,7 @@ vi.mock('@/components/ui/tooltip', () => ({ Tip: ({ children }: { children: Reac
 vi.mock('@/features/device-link/useMachineSwitcher', () => ({ useEffectiveSelectedMachineId: () => 'all' }));
 vi.mock('@/hooks/useReducedMotion', () => ({ useReducedMotion: () => true }));
 vi.mock('@/hooks/useSidebarCardMode', () => ({ useSidebarMainViewMode: () => ({ mode: 'text' }) }));
-vi.mock('@cindy/maker-shared/cindy-make-feature', () => ({ CINDY_MAKE_ENABLED: true }));
+vi.mock('@aibert/maker-shared/aibert-make-feature', () => ({ CINDY_MAKE_ENABLED: true }));
 vi.mock('../features/cc-agent/hooks/useRemoteHostProjectOrders', () => ({
   projectOrderWriteScopeForSelection: () => ({ kind: 'viewer' }),
   useLocalHostProjectOrder: () => ({ snapshot: { manualProjectOrder: [] } }),
@@ -360,7 +360,7 @@ describe('Sidebar group context menus', () => {
       <ProjectsSection {...p} />
       <span>Sidebar blank area</span>
     </div>);
-    const header = screen.getByText('settings.cindyMake.title').closest<HTMLElement>('[role="button"]')!;
+    const header = screen.getByText('settings.aibertMake.title').closest<HTMLElement>('[role="button"]')!;
     const event = createEvent.contextMenu(header);
     fireEvent(header, event);
     expect(event.defaultPrevented).toBe(false);

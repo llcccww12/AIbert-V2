@@ -49,7 +49,7 @@ import {
   Trash2,
   type LucideIcon,
 } from 'lucide-react-native';
-import { shouldShowSourceDevice } from '@cindy/maker-shared/message-source';
+import { shouldShowSourceDevice } from '@aibert/maker-shared/message-source';
 import { sourceDeviceLabel } from '@/session/messageSourceLabels';
 import { useRemoteDeviceIdentity } from '@/session/remoteSessionStore';
 import {
@@ -106,7 +106,7 @@ export interface PendingSendBubbleActions {
   onReconnectComputer?(): void;
   onRetryOutbox(clientId: string): void;
   onRemoveOutbox(clientId: string): void;
-  onMutateUnsent?(mutation: import('@cindy/device-link').UnsentInputMutation): void;
+  onMutateUnsent?(mutation: import('@aibert/device-link').UnsentInputMutation): void;
   busy?: boolean;
 }
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { GhostReadmeContent } from "@cindy/plugin-protocol";
+import type { GhostReadmeContent } from "@aibert/plugin-protocol";
 import { Text } from "@/components/AppText";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import {

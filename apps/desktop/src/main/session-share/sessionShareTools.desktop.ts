@@ -4,8 +4,8 @@ import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionS
 import { getDbClient, tryGetDbClient } from '../localDb/client/current.js';
 import { getPluginHostToolCaller } from '../mcp-integrations/hostToolCaller.js';
 import { assertTaskActionCurrent, captureTaskActionSyncGuard } from '../maker-ipc/taskActionAuthorization.js';
-import { getGhostHandoffStore } from '../cindy-brain/handoffStore.desktop.js';
-import { sanitizeSaveFileName } from '../cindy-brain/dirDeposit.js';
+import { getGhostHandoffStore } from '../plugin-runtime/handoffStore.desktop.js';
+import { sanitizeSaveFileName } from '../plugin-runtime/dirDeposit.js';
 import { createLogger } from '../logger.js';
 import { readTaskExportDirectory } from '../task-export-settings.js';
 import { captureDataOwnerBroadcastScope } from '../device-link/broadcast-tap.js';

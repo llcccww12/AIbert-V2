@@ -19,7 +19,7 @@
 
 import { createHash } from 'node:crypto';
 
-import type { AgentKind, Provider } from '@cindy/model-providers';
+import type { AgentKind, Provider } from '@aibert/model-providers';
 
 import {
   PROVIDER_ACCOUNT_USAGE_AGENTS,

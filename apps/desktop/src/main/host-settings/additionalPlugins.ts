@@ -1,10 +1,10 @@
-import { getHostPluginPreferenceContext } from '../cindy-brain/index.js';
-import { getHostPluginCindyStore, inspectGhostCindyPrefs } from '../cindy-brain/cindyPrefsStore.js';
-import { getHostPluginErrandStore, inspectGhostErrandPrefs } from '../cindy-brain/pluginTaskPrefsStore.js';
+import { getHostPluginPreferenceContext } from '../plugin-runtime/index.js';
+import { getHostPluginCindyStore, inspectGhostCindyPrefs } from '../plugin-runtime/aibertPrefsStore.js';
+import { getHostPluginErrandStore, inspectGhostErrandPrefs } from '../plugin-runtime/pluginTaskPrefsStore.js';
 import { readKnownWorkspaces } from './readKnownWorkspaces.js';
 import { readSettingsModelCatalog } from './catalog.js';
 import { captureSettingsModelGuard } from './additionalModels.js';
-import { isModelSelectableForNewRoute, isModelVisible } from '@cindy/model-providers';
+import { isModelSelectableForNewRoute, isModelVisible } from '@aibert/model-providers';
 import { getModelVisibilityOverride } from '../maker-host/model-visibility-mirror.js';
 import { createHash } from 'node:crypto';
 import path from 'node:path';

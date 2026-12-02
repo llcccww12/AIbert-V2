@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 
 import { deriveRemoteConnectionStatus, useRemoteSessionConnection, useDeviceLinkConnectionIssue } from '@/features/cc-agent/hooks/useRemoteSessionConnection';
 import { remoteProjectsStore } from '@/features/device-link/remoteProjectsStore';

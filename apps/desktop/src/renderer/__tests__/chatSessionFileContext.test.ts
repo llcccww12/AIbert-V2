@@ -72,18 +72,18 @@ import {
 import { ImageGalleryContext, ImageGalleryScopeContext } from '../components/chat/ImageGalleryContext';
 import { MarkdownRenderer } from '../components/chat/MarkdownRenderer';
 import { UserMessage } from '../components/chat/UserMessage';
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { MemoryRouter } from 'react-router-dom';
 import { Provider as TooltipProvider } from '@radix-ui/react-tooltip';
 import { _clearSmartResolveCache, toLocalFileUrl } from '@/lib/localPathResolver';
 import { withStarterOptionList } from '../../shared/botStarterOptions';
 import i18n from '@/i18n';
 import { rewriteToRemoteMediaOrigin, type RemoteMediaOrigin } from '../../shared/remoteMediaUrl';
-import type { GhostCardSnapshot } from '@/cindy-brain/ghostCardStore';
+import type { GhostCardSnapshot } from '@/plugin-runtime/ghostCardStore';
 import {
   createGhostCardSpawnIndex,
   ghostCardGalleryId,
-} from '@/cindy-brain/ghostCardGallery';
+} from '@/plugin-runtime/ghostCardGallery';
 import { GHOST_CARD_SPAWN_SEP } from '../../shared/ghost';
 
 describe('sessionFileOrigin(纯函数)', () => {

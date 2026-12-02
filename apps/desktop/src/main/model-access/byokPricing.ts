@@ -1,4 +1,4 @@
-import type { ByokProvider } from '@cindy/model-providers';
+import type { ByokProvider } from '@aibert/model-providers';
 import { gatewayModelPriceQuote, modelPricingKey } from '../../shared/modelPriceQuote.js';
 import type { ModelPricingCatalog } from '../../shared/regionalMoney.js';
 

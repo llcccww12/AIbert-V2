@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sharedTaskDeviceId, parseSharedTaskScope } from '@cindy/device-link-protocol/protocol';
+import { sharedTaskDeviceId, parseSharedTaskScope } from '@aibert/device-link-protocol/protocol';
 
 // Keep identical fixtures in both repositories' device-link tests.
 describe('shared task wire scope and physical device domain', () => {

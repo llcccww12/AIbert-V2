@@ -1,5 +1,5 @@
 /**
- * 经中继转发的数据报改走 UDP（docs/agent-net-session-plan.md 第 8 节；包格式与协议约定见 `@cindy/agent-net-relay` 的
+ * 经中继转发的数据报改走 UDP（docs/agent-net-session-plan.md 第 8 节；包格式与协议约定见 `@aibert/agent-net-relay` 的
  * udpRelay.ts 与 docs/dev-rules/protocol-compatibility/agent-net-udp-relay.md）。
  *
  * 中继在 WebSocket 的 hello 里给了这条会话的 UDP 凭据时：先向中继的 UDP 端口登记本机地址；中继的确认里带一个地址凭证，
@@ -19,11 +19,11 @@
  * - 换网（`networkChanged`，例如关掉 VPN 或切 Wi-Fi/蜂窝）时立即清掉旧网络的冷却并重新登记、探测。
  * 和 STUN、直连共用核心的 UDP 端口；核心照常负责丢包重发和拥塞控制，这里不限速。
  */
-import type { Address } from '@cindy/agent-net-core/node';
+import type { Address } from '@aibert/agent-net-core/node';
 import {
   UDP_RELAY_DOWN, UDP_RELAY_PROBE_ACK, UDP_RELAY_REGISTER_ACK, encodeUdpProbe, encodeUdpRegister, encodeUdpUp, isUdpRelayPacket,
   udpRelayPeerHash, verifyUdpDown, verifyUdpProbeAck, verifyUdpRegisterAck, type UdpRelayCredentials,
-} from '@cindy/agent-net-relay/client';
+} from '@aibert/agent-net-relay/client';
 import { resolveUdpHost, splitHostPort } from './stun.js';
 
 /** 不通、或有登记还没确认时每秒登记一次；连续 10 秒不通后放慢到每 5 秒。 */

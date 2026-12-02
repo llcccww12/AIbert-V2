@@ -2,8 +2,8 @@ import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from
 import { Animated, Easing, Pressable, View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, CircleAlert, CircleCheck, FileText } from 'lucide-react-native';
-import type { BotCollaborationMeta } from '@cindy/maker-shared/botCollaboration';
-import type { BotDelegationListResult } from '@cindy/maker-shared/botDelegation';
+import type { BotCollaborationMeta } from '@aibert/maker-shared/botCollaboration';
+import type { BotDelegationListResult } from '@aibert/maker-shared/botDelegation';
 import { useRemoteCompanionQuery } from './useRemoteCompanionQuery';
 import { SessionQuickSendProvider } from './SessionQuickSendContext';
 import { SessionPluginCallProvider } from './SessionPluginCallContext';

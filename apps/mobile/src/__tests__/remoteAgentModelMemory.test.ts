@@ -14,7 +14,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { accountVaultKey } from '@cindy/auth-client';
+import { accountVaultKey } from '@aibert/auth-client';
 import { __testing as authTesting, setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { __STORAGE_KEY as DRAFT_STORAGE_KEY, draftModelMemoryFor } from '@/session/draftModelMemory';
 import {

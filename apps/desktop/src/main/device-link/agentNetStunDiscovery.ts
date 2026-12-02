@@ -15,8 +15,8 @@
  * MUST NOT invoke these helpers for peer official STUN discovery. `getOfficialAgentNetPeerBase`
  * additionally requires an exact match against the bundled official production URLs.
  */
-import { agentNetStunServer } from '@cindy/agent-net-protocol';
-import { getOfficialAgentNetPeerBase } from '@cindy/maker-shared/client-endpoints';
+import { agentNetStunServer } from '@aibert/agent-net-protocol';
+import { getOfficialAgentNetPeerBase } from '@aibert/maker-shared/client-endpoints';
 
 export { getOfficialAgentNetPeerBase };
 

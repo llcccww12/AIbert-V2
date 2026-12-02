@@ -6,7 +6,7 @@ import {
   mergeDiscoveredRuntimeModels,
   parseModelsListResponse,
   providerPresetOAuth,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { fetchProviderModels } from '../../maker-host/provider-model-fetch.js';
 import { resolveSpeechConnection, speechModels, type SpeechCatalogDeps } from '../models.js';
 import { SpeechSynthesisSession, type SpeechConnection } from '../speech.js';

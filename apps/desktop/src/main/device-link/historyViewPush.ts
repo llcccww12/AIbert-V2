@@ -1,7 +1,7 @@
 import {
   HISTORY_WORK_LINE_TEXT_CHARS, isHistoryDetailTool, hasVisibleHistoryResult,
   type HistoryMessageSource, type HistoryViewPage, type HistoryWorkPatch,
-} from '@cindy/maker-shared/message-window';
+} from '@aibert/maker-shared/message-window';
 import type { HistoryPageShape } from '../localDb/ipc/historyViewReader';
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;

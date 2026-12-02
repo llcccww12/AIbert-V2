@@ -18,7 +18,7 @@
  */
 
 import { createLogger } from '@/lib/logger';
-import { createDeviceFileOperations } from '@cindy/device-link';
+import { createDeviceFileOperations } from '@aibert/device-link';
 import { isDeviceLinkRemotePushCurrent } from '@/lib/remoteDataOwnerPushFence';
 
 import { gzipTextToBase64, gunzipBase64ToText } from './gzipBase64';

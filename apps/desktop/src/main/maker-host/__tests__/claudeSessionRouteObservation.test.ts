@@ -11,7 +11,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RequestTransformCtx, RoutingDecision } from '@cindy/anthropic-compat-proxy';
+import type { RequestTransformCtx, RoutingDecision } from '@aibert/anthropic-compat-proxy';
 
 const routeMocks = vi.hoisted(() => ({
   resolveSessionRouteDecision: vi.fn<() => RoutingDecision | null>(() => null),

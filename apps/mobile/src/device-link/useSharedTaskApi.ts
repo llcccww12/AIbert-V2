@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { createSharedTaskApi, SharedTaskScopeChangedError } from '@cindy/device-link';
+import { createSharedTaskApi, SharedTaskScopeChangedError } from '@aibert/device-link';
 import { useAuth } from '@/auth/AuthContext';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { getOfficialDeviceLinkApiBaseUrl } from '@/config/env';

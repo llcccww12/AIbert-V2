@@ -18,7 +18,7 @@ let installedGhosts: Array<{
   namespaceState?: 'confirmed';
   dir?: string;
 }> = [];
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({
   readInstalledGhostsSnapshot: () =>
     installedGhosts.map((ghost) => ({
       ...ghost,
@@ -35,7 +35,7 @@ import {
   __testing as dataOwnerTesting,
   setDataOwnerGeneration,
 } from '@/contexts/dataOwnerGeneration';
-import { readInstalledGhostsSnapshot } from '@/cindy-brain/useInstalledGhosts';
+import { readInstalledGhostsSnapshot } from '@/plugin-runtime/useInstalledGhosts';
 import { toast } from '@/lib/toast';
 import { installedGhostStoragePart } from '../../../../shared/pluginIdentity';
 import type { GhostInstallApproval, GhostManifest } from '../../../../shared/ghost';
@@ -234,7 +234,7 @@ describe('updateAllController', () => {
 
   it('does not re-check the server-selected release against the client version', async () => {
     detailMock.mockResolvedValueOnce(
-      detail({ manifest: manifest({ minCindyVersion: '99.0.0' }) }),
+      detail({ manifest: manifest({ minHostVersion: '99.0.0' }) }),
     );
 
     startUpdateAllBatch([marketItem()]);

@@ -1,6 +1,6 @@
 import { MAX_RECENT_TASKS, rememberRecentTask } from '@/session/recentTasks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { HistoryViewController, projectHistoryView, type HistoryViewSnapshot, type HistoryWorkSummary } from '@cindy/maker-shared/message-window';
+import { HistoryViewController, projectHistoryView, type HistoryViewSnapshot, type HistoryWorkSummary } from '@aibert/maker-shared/message-window';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { clearHistoryDisk, flushParkedHistoryDiskWrites, historyDiskAuthority, parkHistoryDiskWrite, readHistoryDisk,
   writeHistoryDisk } from '@/session/remoteHistoryDiskCache';

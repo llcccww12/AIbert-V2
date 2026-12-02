@@ -3,7 +3,7 @@ import { isModelPresentationDomain, readModelPresentationDomain, commitModelPres
 import { inspectImSettings, commitImSettings } from './additionalIm.js';
 import { app } from 'electron';
 import { SETTINGS_WEB_MAX_CHOICES } from '../../shared/settingsWeb.js';
-import { isModelSelectableForNewRoute, isModelVisible } from '@cindy/model-providers';
+import { isModelSelectableForNewRoute, isModelVisible } from '@aibert/model-providers';
 import { additionalSettingsSchema, settingsValuesEqual, isImSettingsDomain, isModelPreferenceDomain, type ModelSettingsDomain, type SettingsEditableValue } from '../../shared/settingsEditableCatalog.js';
 import type { HostSettingState } from '../../shared/hostSettings.js';
 import { getSubagentModelSettingsStore } from '../maker-host/subagent-model-settings-store.js';

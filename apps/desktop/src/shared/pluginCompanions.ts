@@ -1,4 +1,4 @@
-import type { TeammateStatus } from '@cindy/maker-shared/teammate-status';
+import type { TeammateStatus } from '@aibert/maker-shared/teammate-status';
 
 /**
  * What `cindy.companions` hands a plugin (agent.companions):

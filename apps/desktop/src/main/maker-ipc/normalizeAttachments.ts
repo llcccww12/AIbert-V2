@@ -45,10 +45,10 @@ export type MaterializedAttachmentPart = { refs: string[]; cleanup: Materialized
 export interface AttachmentNormalizerIO {
   imageCacheStore: Pick<ReturnType<typeof import('../imageCacheStore.js').createImageCacheStore>,
     'resolveSafe' | 'copyFromPath' | 'removeFile'>;
-  cindyMediaBlobStore: Pick<ReturnType<typeof import('../cindy-media/blobStore.js').createBlobStore>,
+  cindyMediaBlobStore: Pick<ReturnType<typeof import('../local-media/blobStore.js').createBlobStore>,
     'resolveSafe' | 'deleteBlobFile' | 'mimeForExt' | 'supportedMime'>;
-  cindyMediaLedger: Pick<typeof import('../cindy-media/ledger.js'), 'removeRefById' | 'deleteZeroRefBlobRecord'>;
-  ingestMedia: ReturnType<typeof import('../cindy-media/ingestCore.js').createMediaIngest>['ingestMedia'];
+  cindyMediaLedger: Pick<typeof import('../local-media/ledger.js'), 'removeRefById' | 'deleteZeroRefBlobRecord'>;
+  ingestMedia: ReturnType<typeof import('../local-media/ingestCore.js').createMediaIngest>['ingestMedia'];
   materializeRemoteAttachment: typeof import('../device-link/remoteAttachment.js').materializeRemoteAttachment;
   removeRemote: ReturnType<typeof import('../device-link/mediaTransfer.js').createMediaTransfer>['removeRemote'];
 }

@@ -1,4 +1,4 @@
-import { catalogModelMetadata, mergeDiscoveredRuntimeModels, isOpenRouterModelsUrl, type DiscoveredModel } from '@cindy/model-providers';
+import { catalogModelMetadata, mergeDiscoveredRuntimeModels, isOpenRouterModelsUrl, type DiscoveredModel } from '@aibert/model-providers';
 /**
  * customProviders —— 自定义供应商「配置 + per-runtime 密钥」的 renderer 侧写入编排。
  *
@@ -23,7 +23,7 @@ import {
   PI_REASONING_EFFORTS,
   preservesPiCatalogModels,
   storedCustomProviderId,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type {
   AgentKind,
   CatalogModel,
@@ -32,7 +32,7 @@ import type {
   ProviderView,
   ProviderRuntimeModelConfig,
   ProviderWireProtocol,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 interface PiCatalogRouteDraft {
   baseUrl: string;

@@ -20,7 +20,7 @@
  */
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { PrStatusResult } from '@cindy/maker-shared';
+import type { PrStatusResult } from '@aibert/maker-shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -62,7 +62,7 @@ vi.mock('@/features/right-sidebar/lib/openInSidebarBrowser', () => ({
 vi.mock('@/lib/toast', () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({
   useInstalledGhosts: () => [],
 }));
 

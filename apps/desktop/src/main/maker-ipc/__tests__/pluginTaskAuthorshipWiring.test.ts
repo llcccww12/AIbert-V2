@@ -1,14 +1,14 @@
 import { createMakerSteerTransaction } from '../makerSteerTransaction.js';
-import { TurnDispatchRejectedError } from '@cindy/maker-core';
+import { TurnDispatchRejectedError } from '@aibert/maker-core';
 import { createWireNoteMemory } from '../wireNoteMemory.js';
-import { DEFAULT_CLASSICAL_REPLY_STYLE } from '@cindy/maker-shared/classical-reply';
-import { readMessageSourcePlugin, readMessageSourcePluginRelay, sanitizeSourceName } from '@cindy/maker-shared/message-source';
+import { DEFAULT_CLASSICAL_REPLY_STYLE } from '@aibert/maker-shared/classical-reply';
+import { readMessageSourcePlugin, readMessageSourcePluginRelay, sanitizeSourceName } from '@aibert/maker-shared/message-source';
 import { bindTaskActionInput } from '../taskActionAuthorization.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { expect, it, vi } from 'vitest';
-import { appendAutoReviewUserIntent, ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS, AUTO_REVIEW_DELEGATED_CONTINUATION, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT, type SendOptions } from '@cindy/maker-core';
+import { appendAutoReviewUserIntent, ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS, AUTO_REVIEW_DELEGATED_CONTINUATION, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT, type SendOptions } from '@aibert/maker-core';
 import { HOST_ONLY_AGENT_PREFIX, buildMakerUserMessage, sanitizeQueuedMessageForPersistence, type AgentInputQueuedMessage } from '../../../shared/agentInputQueue.js';
 import { FORWARDED_REQUEST_RECEIPT } from '../../../shared/forwardedRequest.js';
 import { buildPluginMessage } from '../../../shared/pluginMessage.js';
@@ -17,7 +17,7 @@ import { MCP_APP_MESSAGE_GUARD } from '../../mcp-apps/message.js';
 import { captureAgentRequest } from '../forwardedRequest.js';
 import { restoreAutoReviewUserIntent, type AutoReviewHistoryMessage } from '../autoReviewUserIntent.js';
 import { AgentInputCoordinator } from '../agent-input-coordinator.desktop.js';
-import { createPluginTargetReviewLoader } from '../../cindy-brain/pluginTargetReview.js';
+import { createPluginTargetReviewLoader } from '../../plugin-runtime/pluginTargetReview.js';
 import { createPluginTaskReviewResolver } from '../pluginTaskReviewContext.js';
 import { createOrcaWorkerApprovalContext } from '../orcaWorkerApprovalContext.js';
 
@@ -315,7 +315,7 @@ it('stamps a sanitized tasks.send relay beside the Host-named plugin and leaves 
   const sendToSessionInternal = vi.fn(async (_params: { sourcePlugin?: Record<string, unknown> }) => ({ ok: true }));
   const bindings = {
     assertPlugin: vi.fn(), assertCurrent: vi.fn(), sanitizeSourceName, readMessageSourcePluginRelay,
-    getInstalledGhostName: () => '微信群里的\nCindy', buildPluginMessage, t: () => 'Attached context',
+    getInstalledGhostName: () => '微信群里的\nAIbert', buildPluginMessage, t: () => 'Attached context',
     pluginTaskServiceForCurrentOwner: () => ({ assertDispatch: vi.fn(async () => {}) }),
     withPluginMessageAttachments: async (_images: unknown, guard: () => void, run: (files: []) => Promise<unknown>) => { guard(); return run([]); },
     sendToSessionInternal, awaitAgentInputQueueSnapshotPersistence: vi.fn(async () => {}),

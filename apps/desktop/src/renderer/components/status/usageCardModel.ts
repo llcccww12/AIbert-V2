@@ -2,12 +2,12 @@
 import type { CommandCodeUsageSnapshot } from '../../../shared/commandCodeUsage';
 import { kimiUsageWindowMinutes, type KimiCodingUsageSnapshot } from '../../../shared/kimiCodingUsage';
 import type { TFunction } from 'i18next';
-import type { CodexRateLimitResetSummary } from '@cindy/maker-shared/session-controls';
+import type { CodexRateLimitResetSummary } from '@aibert/maker-shared/session-controls';
 import type { RateLimitSnapshot } from '@/hooks/useAccountUsage';
 import type { XaiRateLimitSnapshot } from '@/hooks/useXaiRateLimit';
 import type { ClaudeSubscriptionUsageSnapshot } from '../../../shared/claudeSubscriptionUsage';
 import type { SubscriptionAccountUsage } from '../../../shared/subscriptionAccounts';
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import type {
   DeepSeekAccountUsageSnapshot,
   ZhipuCodingPlanQuotaSnapshot,

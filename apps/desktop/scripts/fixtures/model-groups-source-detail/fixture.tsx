@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { mountPage } from '../../ui-page/harness';
 import { SourceRouteDetail, useSourceOptions } from '../../../src/renderer/components/settings/ModelGroupsAutoRoutes';
 import { ConfirmDialogProvider } from '../../../src/renderer/components/ui/confirm-dialog-provider';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ModelGroupResolveResult, ModelGroupsConfig, ModelGroupSourceRoute } from '../../../src/shared/modelGroups';
 import type { SubscriptionPoolView } from '../../../src/shared/subscriptionAccounts';
 

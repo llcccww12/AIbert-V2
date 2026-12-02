@@ -20,7 +20,7 @@
  */
 import { gunzipSync, inflateRawSync } from 'node:zlib';
 import type WebSocket from 'ws';
-import * as deviceLink from '@cindy/device-link';
+import * as deviceLink from '@aibert/device-link';
 import {
   DEVICE_LINK_TRANSPORT_ACK_CHANNEL,
   MAKER_EVENT_BATCH_CHANNEL,
@@ -29,7 +29,7 @@ import {
   mapMessageBodies,
   parseTransportPayload,
   type Envelope,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 export type Side = 'controller' | 'host';
 export type Direction = 'controller_to_host' | 'host_to_controller';
@@ -97,7 +97,7 @@ function emptyCounts(): TrafficCounts {
 /**
  * push-deflate (the push-compression task's change): `payload: null` plus
  * `transfer.deflateBase64`, raw DEFLATE primed with a preset dictionary chosen by
- * `transfer.dict` (omitted for id 1). Dictionaries come from @cindy/device-link
+ * `transfer.dict` (omitted for id 1). Dictionaries come from @aibert/device-link
  * (`PUSH_TRANSFER_DICTIONARIES`, or the single `PUSH_TRANSFER_DICTIONARY_V1` of the first
  * version) and only exist where that change is merged. An unknown id, a missing dictionary or
  * a failed inflate makes the push undecodable; its decoded size is then reported as unknown.

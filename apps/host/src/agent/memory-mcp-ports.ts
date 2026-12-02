@@ -1,14 +1,14 @@
 import { holdError, releaseFailure, type ProfileHold } from './profile-hold.js';
 /**
- * The `memory` port bag of the Host's cindy_memory provider (memory.mjs createHostMemoryMcpProviders),
+ * The `memory` port bag of the Host's aibert_memory provider (memory.mjs createHostMemoryMcpProviders),
  * desktop counterpart `mcp-integrations/mcp-providers.ts` (the `memory:` entry, 679-708).
  *
  * In a .ts file so `explicitPorts` is checked: every optional port of the provider's memory deps is
  * written out below, bound for real or `undefined` with the reason.
  */
 
-import type { MakerMemoryManager } from '@cindy/maker-core';
-import type { MemoryMcpDeps, SessionSearchFn } from '@cindy/mcps';
+import type { MakerMemoryManager } from '@aibert/maker-core';
+import type { MemoryMcpDeps, SessionSearchFn } from '@aibert/mcps';
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 import { searchSessionsWithBotScopeCore } from '../../../desktop/src/main/maker-host/sessionSearchCore.ts';
@@ -21,7 +21,7 @@ import { LOGGER } from './runtime.ts';
 import { HOST_PROFILE_IN_USE_BY_DESKTOP } from './profile-coexistence.js';
 
 export interface HostMemoryMcpPortInput {
-  /** host-tools.ts readsAccountHistory: the cindy_helper history decision for this task. */
+  /** host-tools.ts readsAccountHistory: the aibert_helper history decision for this task. */
   readsAccountHistory(sessionId: string | undefined): Promise<boolean>;
   /** This computer's device id for the task links in the results ('' while unknown). */
   deviceId(): string;
@@ -39,7 +39,7 @@ export function createHostSessionSearch(input: HostMemoryMcpPortInput): SessionS
     const dbClient = tryGetDbClient();
     if (!dbClient || isAppSessionBoundaryPending() || !opts.callerSessionId)
       throw new Error('Task history caller unavailable');
-    // session_search bypasses cindy_helper, so share its account-data surface.
+    // session_search bypasses aibert_helper, so share its account-data surface.
     if (await resolveHelperSurface(dbClient, opts.callerSessionId) === 'restricted')
       throw new Error('Task history search is unavailable for this task');
     if (isAppSessionBoundaryPending() || dbClient !== tryGetDbClient())
@@ -59,7 +59,7 @@ export function createHostSessionSearch(input: HostMemoryMcpPortInput): SessionS
 }
 
 /**
- * The account-data check the desktop wraps every cindy_memory call in (mcp-providers.ts:409-424,
+ * The account-data check the desktop wraps every aibert_memory call in (mcp-providers.ts:409-424,
  * copied: that closure is inline there and pluginTaskHelperScope.test.ts reads it from the source
  * text, so it cannot move; release table section 7). The calling task must be a task of the current
  * database, not restricted, and the database must still be current when the call returns. Any
@@ -131,6 +131,6 @@ export function hostMemoryMcpPorts(manager: MakerMemoryManager, input: HostMemor
     // not pass it either.
     getSessionContext: undefined,
     searchSessions: createHostSessionSearch(input),
-    logger: LOGGER.child('mcp/cindy_memory'),
+    logger: LOGGER.child('mcp/aibert_memory'),
   });
 }

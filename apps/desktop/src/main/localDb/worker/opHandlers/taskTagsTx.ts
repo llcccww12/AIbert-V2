@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import type { TaskTag, TaskTagRequest, TaskTagResult } from '@cindy/maker-shared';
+import type { TaskTag, TaskTagRequest, TaskTagResult } from '@aibert/maker-shared';
 
 /** Self-contained so the legacy inline worker can embed the same implementation. */
 export function runTaskTagsTransaction(db: Database.Database, raw: unknown): TaskTagResult {

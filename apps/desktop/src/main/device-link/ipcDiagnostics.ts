@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import { REMOTE_INVOKE_ALLOWLIST, type DeviceLinkErrorCode } from '@cindy/device-link';
+import { REMOTE_INVOKE_ALLOWLIST, type DeviceLinkErrorCode } from '@aibert/device-link';
 import type { DeviceLinkIpcDeps } from './ipc';
 
 // Explicit vocabulary: never copy remote error messages/codes or IPC arguments

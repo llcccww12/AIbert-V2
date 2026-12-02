@@ -1,5 +1,5 @@
 /**
- * Builds Cindy `Capabilities` for an ACP agent from what it actually negotiated.
+ * Builds AIbert `Capabilities` for an ACP agent from what it actually negotiated.
  *
  * Nothing is assumed from the agent's name: model switching, reasoning effort,
  * image input and resume are declared only when `initialize` / `session/new`
@@ -14,12 +14,12 @@ import type { AcpConfigOption, AcpInitializeResult } from './protocol.js';
 const SDK_MISSING: CapabilityStatus = { supported: false, reason: 'sdk-missing', upstreamRef: 'Agent Client Protocol v1' };
 const SUPPORTED: CapabilityStatus = { supported: true };
 
-/** Cindy efforts an ACP option value can map to, compared case-insensitively by value id. */
+/** AIbert efforts an ACP option value can map to, compared case-insensitively by value id. */
 const MAPPABLE_EFFORTS: readonly Effort[] = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
 
 /**
- * Permission policy Cindy applies to `session/request_permission`. The agent
- * decides which actions ask at all; Cindy cannot gate an action it is not asked about.
+ * Permission policy AIbert applies to `session/request_permission`. The agent
+ * decides which actions ask at all; AIbert cannot gate an action it is not asked about.
  */
 export const ACP_PERMISSION_MODES: readonly PermissionModeDescriptor[] = [
   {
@@ -37,9 +37,9 @@ export const ACP_PERMISSION_MODES: readonly PermissionModeDescriptor[] = [
 export const ACP_SUPPORTED_PERMISSION_MODES: ReadonlySet<PermissionMode> = new Set(ACP_PERMISSION_MODES.map((mode) => mode.id));
 
 /**
- * Cindy permission modes an agent's own `mode` option can stand for. A value maps when it names
+ * AIbert permission modes an agent's own `mode` option can stand for. A value maps when it names
  * the same mode ignoring case, '-', '_' and spaces (`accept-edits` → acceptEdits); other values
- * stay agent-only, like reasoning levels Cindy cannot name.
+ * stay agent-only, like reasoning levels AIbert cannot name.
  */
 const MAPPABLE_MODES: readonly PermissionMode[] = ['ask', 'default', 'acceptEdits', 'auto', 'plan'];
 
@@ -58,7 +58,7 @@ export interface MappedAcpMode {
   name: string;
 }
 
-/** The agent's modes Cindy can name, in the agent's order. */
+/** The agent's modes AIbert can name, in the agent's order. */
 export function mapModeValues(option: AcpConfigOption | undefined): MappedAcpMode[] {
   if (!option) return [];
   const out: MappedAcpMode[] = [];
@@ -70,8 +70,8 @@ export function mapModeValues(option: AcpConfigOption | undefined): MappedAcpMod
 }
 
 /**
- * Permission modes offered for an ACP task. An agent that publishes modes Cindy can name offers
- * those (the agent switches its own mode; in `auto` Cindy reviews permission requests via AI
+ * Permission modes offered for an ACP task. An agent that publishes modes AIbert can name offers
+ * those (the agent switches its own mode; in `auto` AIbert reviews permission requests via AI
  * Auto-Review, while other non-Full-access modes ask you), followed by Full access; any other
  * agent offers Ask each time / Full access.
  */
@@ -98,7 +98,7 @@ export interface AcpEffortMapping {
   name: string;
 }
 
-/** Only option values whose id equals a Cindy effort are mapped; others stay agent-only. */
+/** Only option values whose id equals a AIbert effort are mapped; others stay agent-only. */
 export function mapEffortValues(option: AcpConfigOption | undefined): AcpEffortMapping[] {
   if (!option) return [];
   const out: AcpEffortMapping[] = [];

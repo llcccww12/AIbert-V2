@@ -1,8 +1,8 @@
 import { createSocket, type Socket } from 'node:dgram';
 import { randomBytes } from 'node:crypto';
 import os from 'node:os';
-import { signature, verifySignature, type Identity } from '@cindy/agent-net-relay';
-import type { DeviceCertificate } from '@cindy/agent-net-protocol';
+import { signature, verifySignature, type Identity } from '@aibert/agent-net-relay';
+import type { DeviceCertificate } from '@aibert/agent-net-protocol';
 
 const GROUP = '239.255.97.2', PORT = 45479;
 const PREFIX = 'cindy-agent-net-lan/2';

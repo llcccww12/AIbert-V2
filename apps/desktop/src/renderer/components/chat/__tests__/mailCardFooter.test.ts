@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
-import { renderMailCard } from '../../../../main/cindy-brain/mailCards';
-import type { MailCardData } from '@cindy/maker-shared/ghost-card-form';
+import { renderMailCard } from '../../../../main/plugin-runtime/mailCards';
+import type { MailCardData } from '@aibert/maker-shared/ghost-card-form';
 import { mailCardFooterHtml } from '../mailCardFooter';
 
 const draft = (): MailCardData => ({

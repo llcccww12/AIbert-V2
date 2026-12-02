@@ -18,9 +18,9 @@ import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { Worker } from 'node:worker_threads';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createPrivateNetwork, startAgentNetRelay, generateIdentity, createJoinRequest, approveJoin } from '@cindy/agent-net-relay';
-import { AgentNetClient, submitJoin } from '@cindy/agent-net-relay/client';
-import { PROTOCOL_VERSION } from '@cindy/device-link-protocol';
+import { createPrivateNetwork, startAgentNetRelay, generateIdentity, createJoinRequest, approveJoin } from '@aibert/agent-net-relay';
+import { AgentNetClient, submitJoin } from '@aibert/agent-net-relay/client';
+import { PROTOCOL_VERSION } from '@aibert/device-link-protocol';
 import { AgentNetSocket } from '../socket.js';
 import { AgentNetWorkerSocket } from '../workerSocket.js';
 import { NativeTransport } from '../nativeTransport.js';
@@ -41,10 +41,10 @@ const transportOf = (socket: AgentNetSocket) => (socket as unknown as { transpor
 
 /** A private relay, a computer on the WASM core (`a-wasm`) and one for the native engine (`b-native`); both keep stored keys. */
 async function network() {
-  const directory = await mkdtemp(path.join(tmpdir(), 'cindy-agent-net-node-native-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'aibert-agent-net-node-native-'));
   cleanups.push(async () => {
     if (path.dirname(path.resolve(directory)) !== path.resolve(tmpdir())
-      || !path.basename(directory).startsWith('cindy-agent-net-node-native-')) throw new Error('UNSAFE_TEST_DIRECTORY');
+      || !path.basename(directory).startsWith('aibert-agent-net-node-native-')) throw new Error('UNSAFE_TEST_DIRECTORY');
     await rm(directory, { recursive: true, force: true });
   });
   const owner = generateIdentity('a-wasm');

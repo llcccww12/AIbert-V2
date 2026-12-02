@@ -633,7 +633,7 @@ describe('跳转补齐 — 窗口连续,不留历史空洞', () => {
           clientId: `gc-${base}-${i}`,
           role: 'tool_use',
           content: JSON.stringify({
-            toolName: 'mcp__cindy__ghost_call',
+            toolName: 'mcp__aibert__ghost_call',
             input: { ghostId: 'g1' },
           }),
           createdAt: new Date(

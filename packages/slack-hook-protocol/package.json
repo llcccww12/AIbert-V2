@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/slack-hook-protocol",
+  "name": "@aibert/slack-hook-protocol",
   "version": "0.0.0",
   "private": true,
   "description": "slack-hook-server <-> desktop duplex task protocol: envelope, message types, runtime validation, builders. Zero runtime deps",

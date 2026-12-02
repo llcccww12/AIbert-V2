@@ -6,7 +6,7 @@
 // Separate DOM file keeps the native/config-plugin tests in their node environment.
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { APP_ICONS } from '@cindy/maker-shared';
+import { APP_ICONS } from '@aibert/maker-shared';
 
 const bridge = vi.hoisted(() => ({ read: vi.fn(), apply: vi.fn(), alert: vi.fn() }));
 vi.mock('@/platform/appIcon', () => ({ readAppIconState: bridge.read, applyAppIcon: bridge.apply }));

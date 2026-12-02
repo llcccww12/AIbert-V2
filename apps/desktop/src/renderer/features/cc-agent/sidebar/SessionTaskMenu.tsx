@@ -5,7 +5,7 @@ import {
   parseSharedTaskPeer,
   SHARED_TASK_HOST_CHANNEL,
   type SharedTaskHostState,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { Session } from '@/lib/ccAgent.types';
 import { clearSessionAttention } from '@/lib/sessionAttentionStore';
 import { SharedTaskButton } from '@/features/device-link/SharedTaskButton';
@@ -19,7 +19,7 @@ import {
   isDataOwnerGenerationCurrent,
 } from '@/contexts/dataOwnerGeneration';
 import { toast } from '@/lib/toast';
-import { readInstalledGhostsSnapshot } from '@/cindy-brain/useInstalledGhosts';
+import { readInstalledGhostsSnapshot } from '@/plugin-runtime/useInstalledGhosts';
 import { declaredGhostControlPoints } from '../../../../shared/ghost';
 import { isRuntimePluginPoint } from '../../../../shared/pluginRuntime';
 import { sharedTaskErrorKey } from '@/features/device-link/sharedTaskCompatibility';
@@ -44,7 +44,7 @@ import { TaskMigrationDialog } from './TaskMigrationDialog';
 import { TaskRuntimePluginsDialog } from './TaskRuntimePluginsDialog';
 import { setSessionNotificationsMuted } from './sessionNotificationMute';
 import { MENU_ITEM_CLASS, MENU_ROW_CLASS } from './menuStyles';
-import { readPluginUiEntries, PluginUiSessionMenuItems } from '@/cindy-brain/PluginUiContributions';
+import { readPluginUiEntries, PluginUiSessionMenuItems } from '@/plugin-runtime/PluginUiContributions';
 
 // Native window dragging ignores portal stacking. Leave 8px below the 50px drag
 // strip so the first item remains clickable when a tall menu flips upward.

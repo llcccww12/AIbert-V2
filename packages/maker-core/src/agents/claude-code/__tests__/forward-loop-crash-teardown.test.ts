@@ -293,7 +293,7 @@ describe('ClaudeCodeAgent forward loop crash teardown', () => {
 
     await handle.send({ type: 'user', content: 'hello' });
 
-    // #8831 事故原型: 轮次正常完成后 claude.exe 驻留; 退出 Cindy 时
+    // #8831 事故原型: 轮次正常完成后 claude.exe 驻留; 退出 AIbert 时
     // reap-claude-children 把空闲进程 taskkill, SDK 流抛错。
     stream.emit({
       type: 'result',

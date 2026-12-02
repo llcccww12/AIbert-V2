@@ -9,7 +9,7 @@ import { expect, it, vi } from 'vitest';
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import { SignJWT, createLocalJWKSet } from 'jose';
 import type { IncomingMessage } from 'node:http';
-import { sharingIdentityPayload } from '@cindy/agent-net-protocol';
+import { sharingIdentityPayload } from '@aibert/agent-net-protocol';
 import { createAgentNetSharingAuth } from '../sharingAuth.js';
 import { generateIdentity, createRequestProof, createJoinRequest, verifyJoinRequest, approveJoin, issueCertificate, publicBytes, verifyCertificate, createDelegation, verifyDelegation } from '../identity.js';
 import { encryptMedia, decryptMedia, AgentNetClient, createTransportModeProof, verifyTransportModeProof } from '../client.js';

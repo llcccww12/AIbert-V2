@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 
 import { Tooltip } from '@/components/ui/tooltip';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
@@ -22,7 +22,7 @@ import { resetTaskTagCatalogCache } from '@/features/task-tags/taskTagEvents';
 import type { DeviceLinkConnectionStatus, Session } from '@/lib/ccAgent.types';
 import { buildSessionDeepLink } from '@/lib/deepLink';
 import { sessionsStore } from '@/lib/sessionsStore';
-import { __resetInstalledGhostsStoreForTest } from '@/cindy-brain/useInstalledGhosts';
+import { __resetInstalledGhostsStoreForTest } from '@/plugin-runtime/useInstalledGhosts';
 import type {
   ConversationSearchResultItem,
   ConversationSearchSessionSummary,

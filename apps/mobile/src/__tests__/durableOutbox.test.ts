@@ -1,11 +1,11 @@
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 import { describe, expect, it, vi } from "vitest";
 import { formatRemoteError, isAutoRecoveringRemoteError } from '@/device-link/remoteStatus';
-import { HistoryViewController, projectHistoryView } from '@cindy/maker-shared/message-window';
+import { HistoryViewController, projectHistoryView } from '@aibert/maker-shared/message-window';
 import { uploadMobileAttachmentFromFile } from '@/session/mobileAttachmentUpload';
-import { accountVaultKey } from '@cindy/auth-client';
+import { accountVaultKey } from '@aibert/auth-client';
 import { cancelledCreationDraft, outboxCreationRetryIdentity } from '../session/cancelledCreationDraft';
-import { cindyMakeOutboxPolicy } from '../session/cindyMakeOutboxPolicy';
+import { aibertMakeOutboxPolicy } from '../session/aibertMakeOutboxPolicy';
 import { beginOutboxBackgroundSend, hasOutboxBackgroundSend, isPendingPlainText } from '../session/outboxBackgroundSend';
 import {
   createDurableOutbox,
@@ -606,7 +606,7 @@ describe('disabled Cindy Make outbox recovery', () => {
     await restarted.activate('alice');
     const readSession = vi.fn(async () => ({ id: 'session-a', source }));
     const delivery = createDurableOutboxDelivery({ ...deps, store: restarted,
-      sessionPolicy: (record) => cindyMakeOutboxPolicy(record, {
+      sessionPolicy: (record) => aibertMakeOutboxPolicy(record, {
         knownSession: () => ({ id: 'session-a', source }), readSession, isCurrent: () => true,
       }),
     });
@@ -630,7 +630,7 @@ describe('disabled Cindy Make outbox recovery', () => {
     await store.add(message());
     const readSession = vi.fn(async () => ({ id: 'session-a', source }));
     await createDurableOutboxDelivery({ ...deps,
-      sessionPolicy: (record) => cindyMakeOutboxPolicy(record, {
+      sessionPolicy: (record) => aibertMakeOutboxPolicy(record, {
         knownSession: () => undefined, readSession, isCurrent: () => true,
       }),
     }).run();
@@ -648,7 +648,7 @@ describe('disabled Cindy Make outbox recovery', () => {
     if (failure === 'offline') readSession.mockRejectedValueOnce(new Error('offline'));
     else readSession.mockResolvedValueOnce(failure === 'missing' ? null : { id: 'another', source: 'cc' });
     const delivery = createDurableOutboxDelivery({ ...deps,
-      sessionPolicy: (record) => cindyMakeOutboxPolicy(record, {
+      sessionPolicy: (record) => aibertMakeOutboxPolicy(record, {
         knownSession: () => undefined, readSession, isCurrent: () => true,
       }),
     });
@@ -669,7 +669,7 @@ describe('disabled Cindy Make outbox recovery', () => {
     await store.add({ ...message(), state: 'confirming', enqueueStarted: true, sendAtMs: 1 });
     await store.add(message('id-2', 'ordinary'));
     await createDurableOutboxDelivery({ ...deps,
-      sessionPolicy: (record) => cindyMakeOutboxPolicy(record, {
+      sessionPolicy: (record) => aibertMakeOutboxPolicy(record, {
         knownSession: () => ({ id: record.item.sessionId, source: record.item.sessionId === 'ordinary' ? 'cc' : 'cindy-make' }),
         readSession: async () => null, isCurrent: () => true,
       }),
@@ -697,7 +697,7 @@ describe('disabled Cindy Make outbox recovery', () => {
     const { store, deps, deactivate } = await setup();
     await store.add(message());
     await createDurableOutboxDelivery({ ...deps,
-      sessionPolicy: (record) => cindyMakeOutboxPolicy(record, {
+      sessionPolicy: (record) => aibertMakeOutboxPolicy(record, {
         knownSession: () => undefined,
         readSession: async () => { deactivate(); return { id: 'session-a', source: 'cindy-make' }; },
         isCurrent: deps.isCurrent,
@@ -996,7 +996,7 @@ describe("durable mobile outbox ownership", () => {
   });
   it('keeps a corrupt outbox row on disk without blocking the rest of the ledger', async () => {
     const storage = disk();
-    const key = 'cindy.mobile.outbox.v1.alice/mac-a/session-a/id-1';
+    const key = 'aibert.mobile.outbox.v1.alice/mac-a/session-a/id-1';
     storage.data.set(key, '{broken');
     const store = createDurableOutbox(storage);
     await store.activate('alice');
@@ -1008,7 +1008,7 @@ describe("durable mobile outbox ownership", () => {
 
   it('skips a JSON null ledger row instead of failing activation', async () => {
     const storage = disk();
-    const key = 'cindy.mobile.outbox.v1.alice/mac-a/session-a/id-1';
+    const key = 'aibert.mobile.outbox.v1.alice/mac-a/session-a/id-1';
     storage.data.set(key, 'null');
     const store = createDurableOutbox(storage);
     await store.activate('alice');
@@ -1025,7 +1025,7 @@ describe("durable mobile outbox ownership", () => {
     const old = store.activate('alice');
     const rejected = expect(old).rejects.toThrow('old account read failed');
     const next = store.activate('bob');
-    pending.resolve(['cindy.mobile.outbox.v1.alice/mac-a/session-a/id-1']);
+    pending.resolve(['aibert.mobile.outbox.v1.alice/mac-a/session-a/id-1']);
     await rejected;
     await next;
     await store.ready();

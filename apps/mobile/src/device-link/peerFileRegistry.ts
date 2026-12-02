@@ -1,7 +1,7 @@
-import { FILE_PEER_MAX_BYTES } from '@cindy/device-link';
-import type { InvokeResultPayload, DeviceFileResult } from '@cindy/device-link';
-import type { FilePeerRange } from '@cindy/device-link';
-import type { PeerAttachment } from '@cindy/device-link';
+import { FILE_PEER_MAX_BYTES } from '@aibert/device-link';
+import type { InvokeResultPayload, DeviceFileResult } from '@aibert/device-link';
+import type { FilePeerRange } from '@aibert/device-link';
+import type { PeerAttachment } from '@aibert/device-link';
 type PeerUpload = (device: string, uri: string, metadata: Omit<PeerAttachment, 'ticket'>, signal?: AbortSignal) => Promise<string | null>;
 let upload: PeerUpload | null = null;
 let reset: ((device: string) => void) | null = null;
@@ -135,7 +135,7 @@ export async function tryMobilePeerFileRange(device: string, url: string, range:
   return download?.(device, url, signal, undefined, undefined, onProgress, range, onStart) ?? null;
 }
 
-type PeerMediaPlayback = Pick<import('@cindy/agent-net/portable').NativeMediaStream, 'url' | 'isOpen' | 'close' | 'retain'>;
+type PeerMediaPlayback = Pick<import('@aibert/agent-net/portable').NativeMediaStream, 'url' | 'isOpen' | 'close' | 'retain'>;
 const streamReceipts = new WeakMap<object, PeerMediaPlayback>();
 export function recordPeerMediaPlayback(result: object, stream: PeerMediaPlayback) { streamReceipts.set(result, stream); }
 export const peerMediaPlayback = (value: object) => streamReceipts.get(value);

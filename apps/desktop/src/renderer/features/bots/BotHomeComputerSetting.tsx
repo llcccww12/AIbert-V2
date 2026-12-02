@@ -8,9 +8,9 @@ import { useRef, useState } from 'react';
 import { ChevronRight, Monitor } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { isCloudDeviceId } from '@cindy/device-link';
+import { isCloudDeviceId } from '@aibert/device-link';
 
-import { CompanionCindyConflictAction, useCompanionCindyConflictAction } from './CompanionCindyConflictAction';
+import { CompanionAIbertConflictAction, useCompanionCindyConflictAction } from './CompanionAIbertConflictAction';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { CompanionProfileRepairDialog } from './CompanionProfileRepairDialog';
@@ -335,7 +335,7 @@ export function BotHomeComputerSetting({ bot, className = 'mt-3' }: { bot: Compa
       {state.error ? (
         <p role="alert" className="mt-2 px-1 text-12 text-[var(--text-danger)]">{state.error}</p>
       ) : null}
-      {state.error ? <CompanionCindyConflictAction action={state.conflictAction} /> : null}
+      {state.error ? <CompanionAIbertConflictAction action={state.conflictAction} /> : null}
       {state.repairAvailable && state.error && <Button variant="secondary" size="md" className="mt-2" onClick={() => state.setRepairOpen(true)}>{t('bots.cloud.repair.action')}</Button>}
       <HomeSwitchConfirm bot={bot} state={state} />
     </div>

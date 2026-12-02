@@ -8,7 +8,7 @@
  * plugin-engine task with one recognizable error instead of guessing.
  */
 
-import type { AgentKind, EngineKind } from '@cindy/maker-core';
+import type { AgentKind, EngineKind } from '@aibert/maker-core';
 
 export const PLUGIN_ENGINE_UNSUPPORTED = 'PLUGIN_ENGINE_UNSUPPORTED';
 

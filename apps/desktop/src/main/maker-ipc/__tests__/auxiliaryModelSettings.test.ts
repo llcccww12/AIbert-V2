@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, buildUserProvider } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider } from '@aibert/model-providers';
 import { ipcMain } from 'electron';
 import { notifyAppSettingsChanged } from '../../app-settings/changes.js';
 import { getDesktopSelectableCatalog } from '../../maker-host/createDesktopProviderService.js';
@@ -14,7 +14,7 @@ vi.mock('../../maker-host/createDesktopProviderService.js', () => ({
   getDesktopSelectableCatalog: vi.fn(() => ({ providers: [] })),
 }));
 
-vi.mock('../../cindyAiProviderName.js', () => ({ getCindyAiProviderName: () => 'Cindy AI · 心动' }));
+vi.mock('../../aibertAiProviderName.js', () => ({ getCindyAiProviderName: () => 'Cindy AI · 心动' }));
 
 vi.mock('../../maker-host/index.js', () => ({ getMaker: () => ({}) }));
 vi.mock('electron', () => ({

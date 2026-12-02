@@ -170,9 +170,9 @@ test('every Codex proxy of the Host runtime admits only its token and never forw
     }
   }
   const proxies = {
-    main: baseUrls['main/cindy_gateway'],
-    controlPlane: baseUrls['controlPlane/cindy_gateway'],
-    scoped: baseUrls['scoped/cindy_gateway'],
+    main: baseUrls['main/aibert_gateway'],
+    controlPlane: baseUrls['controlPlane/aibert_gateway'],
+    scoped: baseUrls['scoped/aibert_gateway'],
   };
   assert.equal(new Set(Object.values(proxies)).size, 3, 'three distinct proxies');
   const post = (base, headers, body) => fetch(`${base.replace(/\/$/, '')}/responses`, { method: 'POST',

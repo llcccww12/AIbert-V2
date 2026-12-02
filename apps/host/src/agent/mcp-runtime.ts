@@ -1,4 +1,4 @@
-import type { AgentDeps } from '@cindy/maker-core';
+import type { AgentDeps } from '@aibert/maker-core';
 import { createCodexHttpBridgeRuntime } from '../../../desktop/src/main/mcp-integrations/codexHttpBridge.js';
 import { createCodexEnvironment } from '../../../desktop/src/main/mcp-integrations/codexEnvironment.js';
 import { createPiEnvironment } from '../../../desktop/src/main/mcp-integrations/piEnvironment.js';

@@ -235,11 +235,11 @@ main/log-upload/logUploadTarget.ts         ← 解析 + 区域交叉校验;不�
 - **只烘焙一个区域的目标**：cn 包里物理上不含 global 的 logstore 地址，反之亦然。这比「包里带
   两份、运行时按 region 选」更强——后者只要选错一次就写到另一区去了，而那正是有先例的事故
   （埋点曾因 global 构建报进国内采集端，导致国际项目缺失全部客户端数据）。
-- **区域交叉校验**：注入串里带 `region`，运行时必须与烘焙的 `VITE_CINDY_AUTH_REGION` 一致，
+- **区域交叉校验**：注入串里带 `region`，运行时必须与烘焙的 `VITE_AIBERT_AUTH_REGION` 一致，
   不一致视为未配置。不要删掉这一步——它是「注入链路串了」（打包机 env 残留、本地 `.env` 放了
   另一区的目标）唯一的运行期防线，宁可不上报也不能往可能错误的 logstore 写。
 - ⚠️ **fail-closed 的位置从 typecheck 搬到了构建脚本**。值写在 TS 的
-  `Record<CindyRegion, …>` 里时，「新增区域忘了做选择」会直接编译失败。值搬进 gitignore 的
+  `Record<AppRegion, …>` 里时，「新增区域忘了做选择」会直接编译失败。值搬进 gitignore 的
   JSON 后那条保证没了，由 `log-upload-build-env.mjs` 的硬校验替代：**除 `dev` 外每个区域都是
   必填**，缺失或非法一律抛错让打包失败；两个区域共用同一 project 或 logstore 同样抛错。
   **不要把这些改成「缺失就返回空、静默关闭」**——那样一次漏配就是发版后才发现的观测能力真空。

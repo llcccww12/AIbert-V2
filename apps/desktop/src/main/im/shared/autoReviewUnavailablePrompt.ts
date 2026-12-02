@@ -1,11 +1,11 @@
 import { imText } from './imText';
-import { describePermissionAction } from '@cindy/maker-shared/interaction';
+import { describePermissionAction } from '@aibert/maker-shared/interaction';
 import {
   AUTO_REVIEW_UNAVAILABLE_PROMPT_TEXT,
   autoReviewReasonFromMetadata,
   isAutoReviewUnavailableMetadata,
   type InteractionRequest,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 /** 文本通道确认提示里的故障说明，跟随界面语言，发送时现取。 */
 export function imAutoReviewUnavailablePrompt(): string {

@@ -60,7 +60,7 @@ apps/desktop/src/shared/
 
 apps/desktop/src/main/log-upload/
   index.ts                      # 唯一的 electron 接线层：IPC 注册、启动补传调度、崩溃钩子接线
-  logUploadTarget.ts            # 按区域烘焙的上报目标（穷举 Record<CindyRegion, …|null>）
+  logUploadTarget.ts            # 按区域烘焙的上报目标（穷举 Record<AppRegion, …|null>）
   logUploadSettingsStore.ts     # 「崩溃时自动上传」开关（override 语义）
   consentGate.ts                # 授权闸：现读盘 + 三种 kind 的判定
   sourceAllowlist.ts            # 第二层：来源白名单（逐条带理由）+ 子来源排除
@@ -133,12 +133,12 @@ global  https://cindy-sgp-prod.ap-southeast-1.log.aliyuncs.com/logstores/cindy-s
 
 - **只烘焙一个区域的目标**。cn 包里物理上不含 global 的 logstore 地址，反之亦然——比「包里带
   两份、运行时按 region 选」更强，后者只要选错一次就写到另一区去了（埋点有过这个事故）。
-- **区域交叉校验**。注入串带 `region`，运行时必须与烘焙的 `VITE_CINDY_AUTH_REGION` 一致。
+- **区域交叉校验**。注入串带 `region`，运行时必须与烘焙的 `VITE_AIBERT_AUTH_REGION` 一致。
   这是「注入链路串了」（打包机 env 残留、本地 `.env` 放了另一区的目标）唯一的运行期防线。
 - **仍然不进端点清单**：第三方域名不在 `REGION_ENDPOINT_DOMAIN` 内，加进去会让整份离线缓存判
   不可信；且免签写入地址可被**远程**改写 = 允许把用户日志改投他人 logstore。构建期注入保留了
   「信任锚点不可远程改」这条性质。
-- ⚠️ **fail-closed 的位置从 typecheck 搬到了构建脚本**。原先 `Record<CindyRegion, …>` 让「新增
+- ⚠️ **fail-closed 的位置从 typecheck 搬到了构建脚本**。原先 `Record<AppRegion, …>` 让「新增
   区域忘了做选择」直接编译失败；值搬进 gitignore 的 JSON 后由 `log-upload-build-env.mjs` 的硬
   校验替代：除 `dev` 外每个区域必填（缺失/非法即打包失败）、两区不得共用 project 或 logstore、
   `slsRegion` 只写区域代号。新增发行区域自动成为必填，不需要有人记得改校验名单。
@@ -435,7 +435,7 @@ export interface LogUploadMeta {
   userId: string;       // 未登录为 ''
   deviceId: string;     // authManager.getDeviceId()
   appVersion: string;
-  region: CindyRegion;
+  region: AppRegion;
   platform: string; arch: string; osVersion: string;
   uiLanguage: string;
   reason: 'manual' | 'crash-immediate' | 'crash-backfill';

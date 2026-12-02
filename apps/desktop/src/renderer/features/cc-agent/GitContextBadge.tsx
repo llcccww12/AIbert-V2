@@ -1,4 +1,4 @@
-import { prNumberLabel } from '@cindy/maker-shared';
+import { prNumberLabel } from '@aibert/maker-shared';
 /**
  * GitContextBadge — 会话顶栏的 git 上下文徽标(session-git-pr-context)。
  *
@@ -40,8 +40,8 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { sessionPrUrl } from '@cindy/maker-shared';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { sessionPrUrl } from '@aibert/maker-shared';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { SessionPrManager } from './SessionPrManager';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import type { Session } from '@/lib/ccAgent.types';
@@ -56,7 +56,7 @@ import {
   type PrGuidanceAction,
 } from './gitContextPrVisuals';
 
-import { useSessionPrCard } from '@/cindy-brain/useSessionPrCard';
+import { useSessionPrCard } from '@/plugin-runtime/useSessionPrCard';
 import {
   PR_SUMMARY_CLOSE_DELAY_MS,
   PR_SUMMARY_OPEN_DELAY_MS,

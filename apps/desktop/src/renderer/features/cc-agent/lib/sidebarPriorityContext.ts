@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { getStartingSessionIds } from '@/lib/sessionStartingStore';
 import type { Session } from '@/lib/ccAgent.types';
 import type { RemoteSessionActivityPhase } from '@/features/device-link/remoteSessionActivityStore';
-import { liveTaskPriorityRank } from '@cindy/maker-shared/live-task-priority';
+import { liveTaskPriorityRank } from '@aibert/maker-shared/live-task-priority';
 import { sessionRowKey } from '../sidebar/sessionRowKey';
 import type { MainListPriorityContext } from './mainListModel';
 import { useRemoteFailedScheduleRows } from '@/features/device-link/remoteProjectsStore';

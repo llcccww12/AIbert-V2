@@ -21,7 +21,7 @@ import {
 import { modelCatalogKey } from '../../shared/controlledModelCatalog';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare';
 import { isOrganizationPluginNamespace, parsePluginStoragePart } from '../../shared/pluginIdentity';
-import { resolvePermissionModeForOptions } from '@cindy/maker-shared/permission-mode';
+import { resolvePermissionModeForOptions } from '@aibert/maker-shared/permission-mode';
 import type { PermissionMode } from '@/lib/userPreferences.types';
 
 export { PLUGIN_ENGINE_DEFAULT_MODEL };

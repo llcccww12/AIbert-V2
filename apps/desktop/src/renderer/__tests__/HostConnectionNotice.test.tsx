@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { HostConnectionState } from '@cindy/maker-shared/host-event-stream';
+import type { HostConnectionState } from '@aibert/maker-shared/host-event-stream';
 import { HostConnectionNotice } from '@/components/HostConnectionNotice';
 import { makerChatStore } from '@/lib/makerChatStore';
 import { sessionsStore } from '@/lib/sessionsStore';

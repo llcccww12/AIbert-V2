@@ -1,14 +1,14 @@
 /**
  * Shell commands that synthesize desktop keyboard / mouse input outside the
- * Cindy Computer Use driver.
+ * AIbert Computer Use driver.
  *
  * Why this exists: when the driver refuses an input (Electron text fields,
  * simulator windows, a focused system sheet), models have fallen back to
  * `osascript … keystroke`, clipboard paste via ⌘V, `cliclick`, or hand-written
- * CGEvent scripts. Those bypass every guard in `cindy_computer` (target window,
+ * CGEvent scripts. Those bypass every guard in `aibert_computer` (target window,
  * secure fields, remote-input yield, user-activity yield) and in practice typed
  * into the wrong window (2026-10-31 audit, CU-014). The one desktop input entry
- * is `cindy_computer`; a refusal there is a result to report, not to work around.
+ * is `aibert_computer`; a refusal there is a result to report, not to work around.
  *
  * Only input synthesis is listed. Read-only desktop queries (`screencapture`,
  * `osascript … get name of …`, `lsappinfo`) stay untouched.
@@ -39,7 +39,7 @@ const SHELL_DESKTOP_INPUT_PATTERNS: readonly RegExp[] = [
   /\b(?:pyautogui|pynput|pydirectinput|robotjs|nut-js|autohotkey)\b|@nut-tree\b/i,
   /(?:^|[\s|&;(`$'"=])(?:\S*\/)?(?:wtype|dotoolc?|xvkbd|nircmdc?)(?:\.exe)?(?=[\s'"]|$)/i,
   // The driver binary itself: same engine, but the native CLI / MCP skips the
-  // Cindy session, guards and result verification.
+  // AIbert session, guards and result verification.
   /(?:^|[\s|&;(`$/'"=])cua-driver\s+(?!--version\b|version\b|status\b|health\b)[a-z]/i,
 ];
 
@@ -341,8 +341,8 @@ export const SHELL_DESKTOP_INPUT_DENIAL_CODE =
 /** Model-facing refusal; English like the other guard reasons. */
 export const SHELL_DESKTOP_INPUT_DENIAL_REASON =
   `${SHELL_DESKTOP_INPUT_DENIAL_CODE}: desktop keyboard and mouse input goes only through the ` +
-  "cindy_computer tools (set_value, type_text, click, press_key, hotkey). Shell-synthesized " +
+  "aibert_computer tools (set_value, type_text, click, press_key, hotkey). Shell-synthesized " +
   "input (osascript System Events keystroke/click, clipboard paste via keystroke, cliclick, " +
   "CGEvent scripts, the cua-driver CLI) is not an alternative: it ignores the target window, " +
-  "secure fields and the person using this computer. If cindy_computer refused or could not " +
+  "secure fields and the person using this computer. If aibert_computer refused or could not " +
   "deliver the input, report that result and stop instead of simulating keys.";

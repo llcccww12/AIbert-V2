@@ -18,9 +18,9 @@ import { useMessageReadAloud } from '../bots/voice/useMessageReadAloud';
 import { MessageReadAloudContext } from '@/components/chat/MessageReadAloudContext';
 import { formatSessionDuration } from '@/lib/sessionDurationFormat';
 import { shouldShowOpenPathError } from '../../../shared/openPathResult';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
-import { shouldShowFailedScheduleNotice } from '@cindy/maker-shared/schedule-model';
-import { canContinueFailedTurn } from '@cindy/maker-shared/synthetic-trigger';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { shouldShowFailedScheduleNotice } from '@aibert/maker-shared/schedule-model';
+import { canContinueFailedTurn } from '@aibert/maker-shared/synthetic-trigger';
 /**
  * CCAgentSessionView
  * ---------------------------------------------------------------------------
@@ -52,8 +52,8 @@ import {
   getProvisionalDraftTaskId,
   subscribeProvisionalDraftTaskId,
 } from './lib/provisionalDraftTaskId';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
-import { CindyMakeSessionGate } from './CindyMakeSessionGate';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { AIbertMakeSessionGate } from './AIbertMakeSessionGate';
 import { PluginSessionContent } from './PluginSessionContent';
 import { SessionRouteOriginGate } from './SessionRouteOriginGate';
 import { usePluginSkillSetup } from './pluginSkillSetup';
@@ -96,17 +96,17 @@ import {
 import {
   isCodexResumeNotReadyProjectionError,
   type AgentInputReference,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 import {
   isProviderSafetyRefusalError,
   PROVIDER_SAFETY_REFUSAL_REASON,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import {
   connectedProvidersForAgent,
   EFFORT_VALUES,
   providerOffersModel,
-} from '@cindy/model-providers';
-import type { SubagentRunsListResponse } from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/model-providers';
+import type { SubagentRunsListResponse } from '@aibert/maker-shared/subagent-workspace';
 import { STANDARD_CHAT_MESSAGE_WIDTH, useProportionalWidth } from '@/hooks/useProportionalWidth';
 import { useSubagentRunStatusIndex } from '@/hooks/useSubagentRunStatusIndex';
 import {
@@ -135,7 +135,7 @@ import { isQuotaExhaustedErrorMessage } from '@/utils/quotaError';
 import { isOverloadErrorMessage } from '@/utils/overloadError';
 import type { CollabWorkerKind } from '@/components/new-chat/ExtraDirsButton';
 import { ChatInput, type SessionModelPick } from '@/components/new-chat/ChatInput';
-import { PluginUiSlot, PluginUiWorkdirButton, usePluginUiHas } from '@/cindy-brain/PluginUiContributions';
+import { PluginUiSlot, PluginUiWorkdirButton, usePluginUiHas } from '@/plugin-runtime/PluginUiContributions';
 import {
   SessionSubscriptionAccountProvider,
   sessionSubscriptionPoolProvider,
@@ -163,19 +163,19 @@ import {
   hasPendingAgentSwitchOperation,
 } from '@/lib/agentSwitchCoordinator';
 import type { ModelGroupSelection } from '../../../shared/modelGroups';
-import { CindyMakeComposerMask } from '@/components/cindy-make/CindyMakeComposerMask';
+import { AIbertMakeComposerMask } from '@/components/personal-build/AIbertMakeComposerMask';
 import {
   getCindyMakeTestRecovery,
   getCindyMakeComposerPhase,
   getCindyMakePendingTest,
   getCindyMakePreparation,
-} from '@/lib/cindyMakeComposer';
-import { CindyMakeTestCard } from '@/components/cindy-make/CindyMakeTestCard';
+} from '@/lib/aibertMakeComposer';
+import { AIbertMakeTestCard } from '@/components/personal-build/AIbertMakeTestCard';
 import { SessionResourceCards } from '@/features/device-link/SessionResourceCards';
 import { useSessionResourceCards } from '@/features/device-link/useSessionResourceCards';
-import { CindyMakeEditingActions } from '@/components/cindy-make/CindyMakeEditingActions';
-import { useCindyMakeEditing } from '@/components/cindy-make/useCindyMakeEditing';
-import { useCindyMakeState } from '@/lib/cindyMakeState';
+import { AIbertMakeEditingActions } from '@/components/personal-build/AIbertMakeEditingActions';
+import { useCindyMakeEditing } from '@/components/personal-build/useAIbertMakeEditing';
+import { useCindyMakeState } from '@/lib/aibertMakeState';
 import { resolveLearnDesktopCommandFeedback } from '@/features/learn/desktopCommandFeedback';
 import { openSideChatTab, sideChatUnavailableKey, watchSideChatTabs } from '@/features/right-sidebar/lib/openSideChatTab';
 import { GoalIndicator } from '@/components/new-chat/GoalIndicator';
@@ -264,7 +264,7 @@ import { useSessionBinding } from '@/hooks/useSessionBinding';
 import { useVendorAuthGate } from '@/hooks/useVendorAuthGate';
 import { useProviders } from '@/hooks/useProviders';
 import { useAvailableAgents } from '@/hooks/useAvailableAgents';
-import { chatEligibleSourcesForModel, getModel } from '@cindy/model-providers';
+import { chatEligibleSourcesForModel, getModel } from '@aibert/model-providers';
 import { useAuth } from '@/contexts/AuthContext';
 import { notifySharedTaskEnded } from '@/features/device-link/SharedTaskEndedNotice';
 import {
@@ -381,7 +381,7 @@ import {
 } from '@/lib/orcaSessionIdentity';
 import type { Effort, PermissionMode } from '@/lib/userPreferences.types';
 import { SessionQuickSendProvider, type SessionQuickSend } from '@/components/chat/SessionQuickSendContext';
-import { RICH_ANSWER_CALL_CHANNEL, type RichPluginCallResult } from '@cindy/maker-shared/rich-answer';
+import { RICH_ANSWER_CALL_CHANNEL, type RichPluginCallResult } from '@aibert/maker-shared/rich-answer';
 import type { AttachedFile, ComposerBotMention, MentionedResource } from '@/lib/fileTypes';
 import { serializeAttachedFiles } from '@/lib/messageAttachmentPayload';
 import { startReviewOnDevice } from '@/lib/startReviewOnDevice';
@@ -443,7 +443,7 @@ import { splitGroupStore } from './splitGroupStore';
 import {
   attachGhostMediaToSession,
   getGhostMediaHandoverFromDataTransfer,
-} from '@/cindy-brain/ghostMediaHandover';
+} from '@/plugin-runtime/ghostMediaHandover';
 import { isGlobalDropIntercepted } from '@/lib/globalDropIntercept';
 import {
   classifyUnclassifiedDroppedItems,
@@ -958,7 +958,7 @@ export function CCAgentSessionView(props: CCAgentSessionViewProps) {
   return (
     <SessionRouteOriginGate sessionId={props.sessionIdProp ?? sessionId}
       ownsWindowRoute={!props.navigationMode || props.navigationMode === 'route-owner'}>
-      <CindyMakeSessionGate
+      <AIbertMakeSessionGate
         sessionId={props.sessionIdProp ?? sessionId}
         sessionSnapshot={props.sessionSnapshotProp}
         renderPage={jump ? undefined : (session) => <PluginSessionContent
@@ -967,7 +967,7 @@ export function CCAgentSessionView(props: CCAgentSessionViewProps) {
           visible={props.viewVisible !== false} />}
       >
         <CCAgentSessionContent {...props} />
-      </CindyMakeSessionGate>
+      </AIbertMakeSessionGate>
     </SessionRouteOriginGate>
   );
 }
@@ -6003,7 +6003,7 @@ function CCAgentSessionContent({
       let sentFirstMessage = false;
       let deferredUiAssignment = pending.deferredUiAssignment;
       // device-link 草稿开了协同:先把协同开起来,再发首轮 —— 否则 Lead 的第一个 turn
-      // 拿不到 cindy_orca 工具。等待放在这里而不是 draft route,是为了不让「对端会话已
+      // 拿不到 aibert_orca 工具。等待放在这里而不是 draft route,是为了不让「对端会话已
       // 建好、用户输入还只在内存里」的窗口跟着一次可能 30s 的隧道往返一起变长(见
       // remoteCollabHandoff 文件头)。开不起来时如实提示并照单会话继续。
       // 副本已在草稿路由登记 pending 的同一刻落下(见那里的注释),这里不再重复落 ——
@@ -6336,7 +6336,7 @@ function CCAgentSessionContent({
   //   - /clear 之后留在空 ChatView 已经在用,体验没问题,本来就跟"空 session"等价
   // 现在所有空消息流/有消息流都走同一套布局(全高 scroll container + sticky bottom
   // overlay),自然消除 view 翻转带来的 layout shift。
-  if (!CINDY_MAKE_ENABLED && isCindyMakeSource(session?.source)) {
+  if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(session?.source)) {
     return <Navigate to="/cc-agent" replace />;
   }
 
@@ -6436,7 +6436,7 @@ function CCAgentSessionContent({
     () => visibleVoiceCallMessages(sideChatMessages, activeVoiceCallId),
     [sideChatMessages, activeVoiceCallId],
   );
-  // 伙伴私聊的引用回复与「回复对应的消息」(cindy-bots-runtime.md):气泡经稳定读取函数找原消息，
+  // 伙伴私聊的引用回复与「回复对应的消息」(bot-runtime.md):气泡经稳定读取函数找原消息，
   // 流式输出不会让每个气泡跟着重渲染。
   const { enabled: showBotReplyTargets } = useBotReplyTargetPreference();
   const quoteMessagesRef = useRef(timelineMessages);
@@ -6480,7 +6480,7 @@ function CCAgentSessionContent({
     })),
     ...pendingQueue.map((entry) => entry.chatMessage),
   ], [pendingQueue, unsentInputs]);
-  const renderPendingMessage = (message: ChatMessage, pluginUi: import('@/cindy-brain/PluginUiContributions').PluginUiMessageCandidates) => {
+  const renderPendingMessage = (message: ChatMessage, pluginUi: import('@/plugin-runtime/PluginUiContributions').PluginUiMessageCandidates) => {
     const retained = unsentInputs?.find(({ item }) => item.clientId === message.clientId);
     const index = pendingQueue.findIndex((entry) => entry.clientId === message.clientId);
     let entry: QueuedMessage | undefined = pendingQueue[index];
@@ -7370,14 +7370,14 @@ function CCAgentSessionContent({
               ) : remoteMakeCards.blocked ? (
                 <SessionResourceCards state={remoteMakeCards} />
               ) : cindyMakeComposerPhase ? (
-                <CindyMakeComposerMask
+                <AIbertMakeComposerMask
                   phase={cindyMakeComposerPhase}
                   report={cindyMakePreparation?.report}
                   request={cindyMakePreparation?.request}
                   readOnly={readOnly || Boolean(remoteDeviceId)}
                 />
               ) : cindyMakePendingTest && sessionId ? (
-                <CindyMakeTestCard
+                <AIbertMakeTestCard
                   key={cindyMakePendingTest.completionId}
                   sessionId={sessionId}
                   completionId={cindyMakePendingTest.completionId}
@@ -7412,7 +7412,7 @@ function CCAgentSessionContent({
                   modelPickerRequest={sharedTaskRecovery.modelPickerRequest}
                   onModelPickerRequestConsumed={sharedTaskRecovery.consumeModelPickerRequest}
                   topSlot={cindyMakeRecoveryId && session ? (
-                    <CindyMakeEditingActions
+                    <AIbertMakeEditingActions
                       key={`${session.id}:${cindyMakeRecoveryId}`}
                       sessionId={session.id}
                       messageId={cindyMakeRecoveryId}
@@ -8404,4 +8404,4 @@ export function RunningStatusBar({
   );
 }
 
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';

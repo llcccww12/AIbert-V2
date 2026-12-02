@@ -12,7 +12,7 @@ import {
   type NotifyCategory,
   type NotifyPayload,
   type NotifySender,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   askQuestionOptions,
   describePermissionAction,
@@ -22,7 +22,7 @@ import {
   permissionRiskSummary,
   permissionToolName,
   type InteractionRequestLike,
-} from '@cindy/maker-shared/interaction';
+} from '@aibert/maker-shared/interaction';
 
 /**
  * 手机推送(notify 帧)的纯逻辑:payload 组装 + 短窗去重。

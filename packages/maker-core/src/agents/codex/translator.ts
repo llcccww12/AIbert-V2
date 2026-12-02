@@ -1,4 +1,4 @@
-import { nativeToolMediaFields, type NativeToolMedia } from '@cindy/maker-shared/tool-process-media';
+import { nativeToolMediaFields, type NativeToolMedia } from '@aibert/maker-shared/tool-process-media';
 /**
  * Codex app-server v2 Notification → maker-core 语义 AgentEvent 翻译器。
  *
@@ -28,14 +28,14 @@ import {
   isProviderSafetyRefusalError,
   PROVIDER_SAFETY_REFUSAL_REASON,
   redactSensitiveText,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import {
   stableInternalWebCitationBoundary,
   stableStandaloneModelStopTokenBoundary,
   stripInternalWebCitations,
-} from '@cindy/maker-shared/internal-citation';
+} from '@aibert/maker-shared/internal-citation';
 
-import type { TokenSpeedSnapshot } from '@cindy/maker-shared/usage-format';
+import type { TokenSpeedSnapshot } from '@aibert/maker-shared/usage-format';
 import { sampleGenerationDuration } from '../shared/live-generation-snapshot.js';
 import {
   CalibratedTokenSpeedMeter,

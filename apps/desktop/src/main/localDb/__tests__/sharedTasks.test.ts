@@ -9,7 +9,7 @@ import {
   prepareSharedTasksForSession,
   rollbackPreparedSharedTasks,
 } from '../sharedTasks.js';
-import type { SharedTaskSnapshot } from '@cindy/device-link';
+import type { SharedTaskSnapshot } from '@aibert/device-link';
 
 const snapshot = (revision = 1): SharedTaskSnapshot => ({
   sharedTaskId: 'sharedTask', sessionId: 'session', ownerAccountId: 'owner', hostDeviceId: 'desktop',

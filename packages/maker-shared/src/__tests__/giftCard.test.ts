@@ -44,7 +44,7 @@ const card = {
   status: 'AVAILABLE',
   amount: '20.000000000',
   faceCode: 'cindy',
-  senderName: 'Cindy Team',
+  senderName: 'AIbert Team',
   message: null,
   claimDeadline: '2026-12-31T16:00:00.000Z',
   validityDays: 90,

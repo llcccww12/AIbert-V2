@@ -10,13 +10,13 @@
 import { getDeviceLinkInvokeContext, readDeviceLinkModelSelectionOrigin } from '../device-link/invoke-context.js';
 import { hostSessionIdFor } from '../remote-agent/host/sessionIdentity.js';
 import type { IpcMainInvokeEvent } from 'electron';
-import { ACP_PERMISSION_MODES } from '@cindy/maker-core';
+import { ACP_PERMISSION_MODES } from '@aibert/maker-core';
 import {
   getPluginHarnessRegistry,
   requestPluginHarnessRefresh,
   readPluginHarnessUsage,
   type PluginHarness,
-} from '../cindy-brain/pluginHarnesses.js';
+} from '../plugin-runtime/pluginHarnesses.js';
 import {
   getCachedPluginHarnessModels,
   getReportedPluginEngineModelDetails,

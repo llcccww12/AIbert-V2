@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react';
 import type { MenubarView, MenubarUsageScopeData } from '../shared/menubarQuota';
-import { CINDY_MARK_PATH, CINDY_MARK_TRANSFORM } from '@cindy/model-providers/branding';
+import { CINDY_MARK_PATH, CINDY_MARK_TRANSFORM } from '@aibert/model-providers/branding';
 
 export function text(view: MenubarView, key: string, values: Record<string, string | number> = {}): string {
   const n = values.n;

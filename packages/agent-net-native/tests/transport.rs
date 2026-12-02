@@ -2,7 +2,7 @@
 //! The core's simulator already exercises packet loss; these tests exercise
 //! host crypto and per-handle IO, which the simulator does not load.
 use std::{thread::sleep, time::{Duration, Instant}};
-use cindy_agent_net_native::{NativeEngine, create};
+use aibert_agent_net_native::{NativeEngine, create};
 use serde_json::{Value, json};
 
 fn engine(seed: u8, id: &str) -> NativeEngine {
@@ -70,7 +70,7 @@ fn malformed_admission_is_atomic_and_signing_keys_are_separate_from_transport_ke
     assert_eq!(a.command(&json!({"op":"connect","key":identity["transportKey"],"address":{"link":3}})), Err("PEER_ADDRESS_MISMATCH"));
 }
 
-// The engine's own turn (`pump`) and the socket waiter, as the phone's wait thread uses them (CindyAgentNetModule `wait`):
+// The engine's own turn (`pump`) and the socket waiter, as the phone's wait thread uses them (AIbertAgentNetModule `wait`):
 // 2026-11-21 every request from a phone took 30–60 ms longer than over Device Link and an idle app kept its JS thread
 // 9–22% busy, because the core only received, acknowledged and ran its timers when JS polled it on a timer.
 // Observable: two engines complete the handshake and move a stream with `pump` alone; `pump` reports work exactly when

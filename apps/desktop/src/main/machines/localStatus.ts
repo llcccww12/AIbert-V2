@@ -1,6 +1,6 @@
 /** Desktop assembly for the shared machine status reader. */
 import { powerMonitor } from 'electron';
-import type { MachineStatus } from '@cindy/device-link';
+import type { MachineStatus } from '@aibert/device-link';
 import { readLocalMachineStatusCore } from './localStatusCore.js';
 
 let runningTasks: (() => Promise<number>) | null = null;

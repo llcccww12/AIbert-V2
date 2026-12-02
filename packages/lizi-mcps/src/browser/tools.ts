@@ -1,13 +1,13 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   isPublicHttpResourceUrl,
   parseBrowserProxyServer,
   type BrowserControlRequest,
   type BrowserControlResult,
   type BrowserControlRuntime,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 import { z } from 'zod';
-import { LOGIN_WALL_FN, buildPageTextFnSource, type PageText, type PageTextSpec } from '@cindy/browser-control-runtime/dom-read';
+import { LOGIN_WALL_FN, buildPageTextFnSource, type PageText, type PageTextSpec } from '@aibert/browser-control-runtime/dom-read';
 
 import {
   INLINE_IMAGE_TARGET_BYTES,
@@ -295,7 +295,7 @@ async function listSameSiteTabs(
       targetId: id,
       url,
       ...(typeof tab.title === 'string' ? { title: tab.title.slice(0, 120) } : {}),
-      ...(tab.owner === 'user' || tab.owner === 'cindy' ? { owner: tab.owner } : {}),
+      ...(tab.owner === 'user' || tab.owner === 'aibert' ? { owner: tab.owner } : {}),
     });
     if (out.length >= 5) break;
   }
@@ -1675,7 +1675,7 @@ export function registerBrowserTools(registry: BrowserToolRegistry, deps: Browse
               ...result,
               sameSiteTabs,
               sameSiteHint: sameSiteTabs.some((tab) => tab.owner === 'user')
-                ? '这个网站已有打开的页面。owner:"user" 是用户自己的页签:不要在上面点击、输入或跳转;需要它的账号或位置时,把它的 url 传给刚打开的这一页 navigate。owner:"cindy" 的页面可以直接继续,新开的页面不需要时可以 close。'
+                ? '这个网站已有打开的页面。owner:"user" 是用户自己的页签:不要在上面点击、输入或跳转;需要它的账号或位置时,把它的 url 传给刚打开的这一页 navigate。owner:"aibert" 的页面可以直接继续,新开的页面不需要时可以 close。'
                 : '这个网站已有打开的页面(往往已在正确的账号和位置):优先在它们上面继续,不要从入口重新找;新开的页面不需要时可以 close。',
             } as typeof result;
           }

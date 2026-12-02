@@ -262,7 +262,7 @@ it('serves only the companions running here to other computers, with the session
 // unit: answering in the plugin's page — what it may see, what it may settle, and Cindy's own confirmation for allowing.
 it('shows a pending request the way its card does, and Cindy\'s own confirmations only as other', async () => {
   pending.get('ada-task')!.push(
-    { request: { kind: 'permission', requestId: 'req-4', toolName: 'mcp__cindy__ghost_forge_install', input: {}, metadata: { hostOwnedConfirmation: 'plugin_install' } } },
+    { request: { kind: 'permission', requestId: 'req-4', toolName: 'mcp__aibert__ghost_forge_install', input: {}, metadata: { hostOwnedConfirmation: 'plugin_install' } } },
     { request: { kind: 'plan_review', requestId: 'req-5', plan: '1. Write tests\n2. Ship' } },
     { request: { kind: 'ask_user_question', requestId: 'req-6', questions: [{ question: 'Which?', header: 'Pick', multiSelect: true, options: [{ label: 'A', description: 'first' }, { label: 'B' }] }] } },
   );

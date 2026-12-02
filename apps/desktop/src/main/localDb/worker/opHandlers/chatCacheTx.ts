@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import type { ChatHistoryState } from '@cindy/maker-shared/chat-history';
+import type { ChatHistoryState } from '@aibert/maker-shared/chat-history';
 
 export type ChatCacheTransaction = { namespace: string; room: string } & (
   | { action: 'read' }

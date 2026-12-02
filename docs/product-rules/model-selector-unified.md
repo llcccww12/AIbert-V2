@@ -10,7 +10,7 @@
 > `packages/model-providers/src/**/unifiedSelection*`、`packages/device-link/src/**/modelFavorites*`、
 > `apps/desktop/src/renderer/state/modelFavorites.ts`、
 > `apps/desktop/scripts/fixtures/{model-selector-performance,model-selector-remote-repro,plugin-engines,model-selector-entries}/**`、
-> 各入口文件(见 §1.2「入口表」)：`apps/desktop/src/renderer/cindy-brain/{OneshotModelPinPicker,PluginTaskPrefs,PluginModelPickerHost}.tsx`、
+> 各入口文件(见 §1.2「入口表」)：`apps/desktop/src/renderer/plugin-runtime/{OneshotModelPinPicker,PluginTaskPrefs,PluginModelPickerHost}.tsx`、
 > `apps/desktop/src/renderer/components/chat/GhostCardModelSelect.tsx`、
 > `apps/desktop/src/renderer/components/settings/{HookWorkspacePrefsEditor,ImChatSettingsSection,ImDefaultSettingsSection,ModelGroupsSection,SubagentModelSection}.tsx`、
 > `apps/desktop/src/renderer/features/{bots/BotModelChainEditor,cc-agent/CreateWorkerPopover,cloud-settings/CloudImSettings,scheduler/components/ScheduleChips}.tsx`
@@ -126,7 +126,7 @@ Mobile `useMobileModelQuotas`、`unifiedMobilePicker`；共享模型准入 `unif
 - **所有模型选择器必须包含远程模型**（2026-11-03 用户裁决）：同账号其他电脑与分享来的供应商默认都要列出，选中后连运行位置一起保存和执行，不能只列不存，也不能退回本机同名供应商。Desktop 的 `ModelSelector` 和 Mobile 的 `ModelPickerSheet` 都要求入口声明模型来源，漏传编译不过，例外由 `modelPickerSourceGuard.test.ts` 锁定。此刻不可用只限这些情况：SSH 任务、共享任务访客、不支持远程的旧版被控电脑。
 - **同一个来源只列一项，选择器与设置页一致**（2026-11-10 用户要求；2026-11-17 用户裁决：选择器必须严格按设置页的
   供应商列表显示，开了远程连接也不能重复出现）。设置页、Desktop 选择器的所有入口（本机任务、远程查看、被控电脑上的
-  任务、只传 deviceId 的输入框）与 Mobile 选择器只用一条规则：`@cindy/model-providers` 的 `listedSourceFolds`，
+  任务、只传 deviceId 的输入框）与 Mobile 选择器只用一条规则：`@aibert/model-providers` 的 `listedSourceFolds`，
   不各自另写。以任务所在电脑为基准（设置页是本机）：同一台电脑上同一账号的几条连接只列一项；其他电脑上的同一来源
   （核实为同一登录，或同一内置供应商且没有相互冲突的身份）收进基准电脑那一项；两台其他电脑提供同一来源、基准电脑
   没有时也只列一项。模型或控件比代表项多的来源、不同账号、供应商组保留各自一项；模型显示偏好不参与判定。
@@ -462,7 +462,7 @@ Desktop 的 `ModelRouteSelector` 提供完整控件，`ModelRouteSelectorContent
 
 - 单测:M1 推导规则(含多来源/bridge/前缀归一)、M2 store(含 owner 分区/迁移空态)、滑杆档位色映射、收藏锚点语义。
 - 更新既有锁:`agentSelect`/`chatInputModelSelectorRouting`/`modelSelectorTriggerVariant`/`modelSelectorProviderGroups`/`draftModelCalibration`/`modelDefinitionsDefaults`/`deviceLinkModelMirror` 等——有意变更逐条在 PR「风险」说明。
-- 门禁:根 `pnpm test:unit` + `pnpm --filter desktop run typecheck` + `pnpm --filter @cindy/model-providers run --if-present typecheck`。
+- 门禁:根 `pnpm test:unit` + `pnpm --filter desktop run typecheck` + `pnpm --filter @aibert/model-providers run --if-present typecheck`。
 - 实机:worktree `pnpm restart:desktop:remote --region=global --isolated=model-picker` 双模式目检;未能真实验证的面(如老版本 device-link 对端)在 PR 如实列出+用户验证步骤。
 
 ## 6. 预留(本版不做)

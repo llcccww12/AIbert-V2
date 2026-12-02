@@ -4,4 +4,4 @@ export {
   HTML_SNAPSHOT_CSP,
   withHtmlPreviewCsp,
   withSnapshotHtmlCsp,
-} from "@cindy/maker-shared/file-preview";
+} from "@aibert/maker-shared/file-preview";

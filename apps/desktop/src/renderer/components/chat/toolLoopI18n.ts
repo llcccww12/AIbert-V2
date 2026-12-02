@@ -1,4 +1,4 @@
-import type { ToolLoopErrorDetails } from '@cindy/maker-core';
+import type { ToolLoopErrorDetails } from '@aibert/maker-core';
 
 /**
  * The count has different meanings for each guard layer. Keep the mapping in

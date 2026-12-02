@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { isCanonicalBase64 } from '@cindy/maker-shared';
+import { isCanonicalBase64 } from '@aibert/maker-shared';
 
 import {
   buildWindowsNetworkDriveProbeScript,

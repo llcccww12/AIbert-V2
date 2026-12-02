@@ -2,7 +2,7 @@ import {
   uniqueRenamedSessionModelId,
   type AgentKind,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 type SavedRoute = {
   model: string;

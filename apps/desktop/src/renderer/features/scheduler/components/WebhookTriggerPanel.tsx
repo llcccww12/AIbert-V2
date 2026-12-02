@@ -2,12 +2,12 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, Copy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { GithubAppCard } from '@/features/cc-agent/GithubAppCard';
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 import {
   DEFAULT_SCHEDULE_WEBHOOK_PRESET,
   scheduleWebhookPreset,
   scheduleWebhookSecretFrom,
-} from '@cindy/maker-scheduler/webhook-formats';
+} from '@aibert/maker-scheduler/webhook-formats';
 import { Button } from '@/components/ui/button';
 import { Collapse } from '@/components/ui/collapse';
 import { Input } from '@/components/ui/input';

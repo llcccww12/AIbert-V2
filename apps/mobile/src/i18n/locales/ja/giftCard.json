@@ -10,7 +10,7 @@
   "confirmAction": "受け取る",
   "close": "閉じる",
   "from": "{{sender}} より",
-  "cardLabel": "Cindy ギフトカード、{{amount}}",
+  "cardLabel": "AIbert ギフトカード、{{amount}}",
   "fields": {
     "validity": "有効期間",
     "validityValue_one": "受け取りから {{count}} 日間",
@@ -30,8 +30,8 @@
   "done": "完了",
   "errors": {
     "notFound": "コードが無効です。確認してもう一度お試しください。",
-    "wrongRegionCn": "このギフトカードは Cindy 中国本土版用のため、このアカウントでは受け取れません。",
-    "wrongRegionGlobal": "このギフトカードは Cindy 国際版用のため、このアカウントでは受け取れません。",
+    "wrongRegionCn": "このギフトカードは AIbert 中国本土版用のため、このアカウントでは受け取れません。",
+    "wrongRegionGlobal": "このギフトカードは AIbert 国際版用のため、このアカウントでは受け取れません。",
     "alreadyClaimed": "このギフトカードはすでに受け取られています。",
     "expired": "このギフトカードは受け取り期限を過ぎています。",
     "voided": "このギフトカードは無効になりました。",

@@ -2,7 +2,7 @@
  * 受邀者电脑上 Renderer 对分享来的供应商(`share:<id>`)的只读请求：只放行模型列表与发送前检查
  * 要读的几项，就绪只回是否装好 Agent，分享者电脑拒绝时给分享专属原因。
  */
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({

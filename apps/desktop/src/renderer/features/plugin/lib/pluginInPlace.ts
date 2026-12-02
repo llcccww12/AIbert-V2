@@ -7,7 +7,7 @@ import {
   resolvePluginInstanceQuery,
 } from '../../../../shared/pluginIdentity';
 import { uniquePluginInstallCandidate } from '../../../../shared/pluginMarket';
-import { ghostInstallErrorKey } from '@/cindy-brain/installErrorKey';
+import { ghostInstallErrorKey } from '@/plugin-runtime/installErrorKey';
 import { toast } from '@/lib/toast';
 import { extractIpcError } from '@/utils/ipcError';
 import { installReviewedMarketRelease } from './installReviewedMarketRelease';

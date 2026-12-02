@@ -23,7 +23,7 @@
  */
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import type { BrowserWindow } from 'electron';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';

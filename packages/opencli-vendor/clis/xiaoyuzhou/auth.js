@@ -1,4 +1,4 @@
-import { readSecretJSON, writeSecretJSON } from '@jackwener/opencli/cindy/host';
+import { readSecretJSON, writeSecretJSON } from '@jackwener/opencli/aibert/host';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { CliError, CommandExecutionError, ConfigError, EXIT_CODES, getErrorMessage } from '@jackwener/opencli/errors';

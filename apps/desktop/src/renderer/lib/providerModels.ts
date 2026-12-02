@@ -22,7 +22,7 @@ import {
   type AgentKind,
   type CatalogModel,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 // 用 renderer 自己的 ModelDescriptor（Effort=string，宽松）—— 与 capabilities.availableModels
 // 同型，picker 现有代码（effortDisplayNames 按 string 索引等）零改动即可消费。
@@ -160,7 +160,7 @@ export function isDeviceModelVisible(
   );
 }
 
-export { isLocalOnlyProviderForAgent } from '@cindy/model-providers';
+export { isLocalOnlyProviderForAgent } from '@aibert/model-providers';
 
 /** Legacy name: the SSH filter covers both local bridges and independent accounts. */
 export function filterChatBridgedCodexProviders(

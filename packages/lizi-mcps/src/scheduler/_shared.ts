@@ -4,7 +4,7 @@
  * Tiny helpers shared by every scheduler tool handler:
  *
  *  - `buildJsonResult(payload, isError?)` — wrap a JSON payload as a single-text
- *    SchedulerToolResult; identical shape to cindy_feishuBotMcpServer's
+ *    SchedulerToolResult; identical shape to aibert_feishuBotMcpServer's
  *    `buildJsonResult` so the model sees consistent envelopes.
  *
  *  - `withScheduler(deps, fn)` — guard every tool entry with try/catch:
@@ -23,10 +23,10 @@ import {
   parseCron,
   SCHEDULER_RUN_ID_VENDOR_OPTION,
   type Scheduler,
-} from '@cindy/maker-scheduler';
-import { formatScheduleUnsupportedMessage, parseScheduleUnsupportedReason } from '@cindy/maker-shared/schedule-errors';
+} from '@aibert/maker-scheduler';
+import { formatScheduleUnsupportedMessage, parseScheduleUnsupportedReason } from '@aibert/maker-shared/schedule-errors';
 
-import type { SchedulerToolResult } from '../cindy_schedulerToolRegistry.js';
+import type { SchedulerToolResult } from '../aibert_schedulerToolRegistry.js';
 import type { LiziMcpSessionContext, SchedulerMcpDeps } from '../types.js';
 import { classifySchedulerError } from './errors.js';
 

@@ -135,7 +135,7 @@ describe('runtime-configs', () => {
     expect(route('byok-7', 'gateway-key')).toBeUndefined();
   });
 
-  it('places generic Cindy-side Skill precedence in Claude and Codex only', async () => {
+  it('places generic AIbert-side Skill precedence in Claude and Codex only', async () => {
     vi.doMock('../memory-settings-store.js', () => ({
       readMemorySettings: () => memorySettings,
     }));
@@ -149,17 +149,17 @@ describe('runtime-configs', () => {
     for (const prompt of prompts) {
       expect(prompt).toContain('## Skill source precedence');
       expect(prompt).toMatch(
-        /Cindy surfaces Skills from its own managed, user, and project\s+sources/u,
+        /AIbert surfaces Skills from its own managed, user, and project\s+sources/u,
       );
       expect(prompt).toContain('Explicitly selecting the downstream Skill does not waive');
       // 来源判定必须落在可观察的清单标注上，并且无标注时 fail-closed 回落到
       // 「先跑 Cindy 侧 Skill」，否则这条规则对模型不可执行 (#1650 review)。
       expect(prompt).toMatch(/available-Skills listing already labels each Skill/u);
-      // Cindy 自有 Skill 在 Claude 里挂在 `cindy` / `cindy-plugin-<id>` 插件命名空间下
+      // Cindy 自有 Skill 在 Claude 里挂在 `aibert` / `aibert-plugin-<id>` 插件命名空间下
       // (managed-skills.ts)。规则只写「有插件命名空间即下游」时，会把它们排到下游之后。
-      expect(prompt).toMatch(/`cindy` or\s+`cindy-plugin-\*` namespace marks a Cindy-side Skill/u);
+      expect(prompt).toMatch(/`aibert` or\s+`aibert-plugin-\*` namespace marks an AIbert-side Skill/u);
       expect(prompt).toMatch(
-        /no usable source\s+label, treat the Skill as downstream and still run the applicable Cindy-side Skill first/u,
+        /no usable source\s+label, treat the Skill as downstream and still run the applicable AIbert-side Skill first/u,
       );
       // 产品侧只表达来源级规则：不得出现具体 selector、Skill 名或本机路径。
       expect(prompt).not.toMatch(/\$[\w:-]+|\/(?:Users|home)\/|[A-Z]:\\/u);
@@ -180,15 +180,15 @@ describe('runtime-configs', () => {
         remoteEndpoint: () => 'https://model.example',
       });
       for (const config of [claude, desktopCodexRuntimeConfig, pi]) {
-        expect(config.systemPrompt).toContain('You are an AI assistant running in AIbert.');
+        expect(config.systemPrompt).toContain('You are AIbert, an AI assistant.');
         expect(config.systemPrompt).not.toMatch(/\bCindy\b/);
-        expect(config.systemPrompt).toContain('cindy_helper');
+        expect(config.systemPrompt).toContain('aibert_helper');
         expect(config.answerDeliveryPrompt).toContain('AIbert');
         expect(config.answerDeliveryPrompt).not.toMatch(/\bCindy\b/);
         expect(config.answerDeliveryPrompt).toContain('cindy-ui');
       }
-      expect(claude.systemPrompt).toContain('`cindy-plugin-*`');
-      expect(pi.systemPrompt).toContain('server="cindy"');
+      expect(claude.systemPrompt).toContain('`aibert-plugin-*`');
+      expect(pi.systemPrompt).toContain('server="aibert"');
     } finally {
       vi.unstubAllGlobals();
     }
@@ -207,7 +207,7 @@ describe('runtime-configs', () => {
     for (const prompt of [claudeConfig.systemPrompt, desktopCodexRuntimeConfig.systemPrompt]) {
       expect(prompt).toContain('## User-facing plans');
       expect(prompt?.match(/## User-facing plans/gu)).toHaveLength(1);
-      expect(prompt).not.toContain('cindy_mcp_list_tools');
+      expect(prompt).not.toContain('aibert_mcp_list_tools');
       expect(prompt).toContain('Write for a general user, not as internal engineering notes.');
       expect(prompt).toContain('Name the real action and visible result instead.');
     }

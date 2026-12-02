@@ -99,15 +99,15 @@ class PrepareTest(unittest.TestCase):
             return run(args, **kwargs)
         with tempfile.TemporaryDirectory() as folder:
             repo = self.repository(folder); commit = repo.commit('first')
-            entrypoint = hashlib.sha256((HERE / 'runtime-desktop-xfce/cindy-linux-desktop').read_bytes()).hexdigest()
+            entrypoint = hashlib.sha256((HERE / 'runtime-desktop-xfce/aibert-linux-desktop').read_bytes()).hexdigest()
             base = {'Id': 'base-id', 'RootFS': {'Layers': ['base']}}
             runtime = {'Id': 'runtime-id', 'Os': 'linux', 'Architecture': 'amd64', 'Size': 1,
                        'RootFS': {'Layers': ['base', 'application']},
-                       'Config': {'User': 'cindy', 'Entrypoint': release_guard.ENTRYPOINT, 'Cmd': release_guard.CMD,
-                                  'Labels': {'io.cindy.source-commit': commit, 'io.cindy.entrypoint-sha256': entrypoint}}}
+                       'Config': {'User': 'aibert', 'Entrypoint': release_guard.ENTRYPOINT, 'Cmd': release_guard.CMD,
+                                  'Labels': {'io.aibert.source-commit': commit, 'io.aibert.entrypoint-sha256': entrypoint}}}
             inspect = lambda *args: json.dumps([base if args[-1].endswith('-base') else runtime])
             mirror = ['--source-arg', 'DEBIAN_BUILD_MIRROR=https://mirror.example.com']
-            cache = ['--builder', 'fixture', '--cache-repository', 'registry.example.com/cindy/cache']
+            cache = ['--builder', 'fixture', '--cache-repository', 'registry.example.com/aibert/cache']
             for name, args, steps in [('local', mirror, ['base-build', 'runtime-build', 'build-records']),
                                       ('builder', [*mirror, *cache], ['prepare-build', 'materialize-build', 'full-build'])]:
                 with self.subTest(name), patch.object(build, 'run_build') as builds, \
@@ -120,8 +120,8 @@ class PrepareTest(unittest.TestCase):
                 if name == 'builder':
                     values = [f'{k}={v}' for k, v in
                               json.loads((output / 'docker-bake.json').read_text())['target']['runtime']['args'].items()]
-                for value in ['CINDY_SOURCE_COMMIT=' + commit, 'CINDY_UPSTREAM_VERSION=1.2.3', 'CINDY_CLOUD_REVISION=1',
-                              'CINDY_ENTRYPOINT_SHA256=' + entrypoint, 'SOURCE_DATE_EPOCH=1789344000',
+                for value in ['AIBERT_SOURCE_COMMIT=' + commit, 'AIBERT_UPSTREAM_VERSION=1.2.3', 'AIBERT_CLOUD_REVISION=1',
+                              'AIBERT_ENTRYPOINT_SHA256=' + entrypoint, 'SOURCE_DATE_EPOCH=1789344000',
                               'DEBIAN_BUILD_MIRROR=https://mirror.example.com']:
                     self.assertIn(value, values)
                 result = json.loads((output / 'result.json').read_text())
@@ -266,8 +266,8 @@ class AgentStagingTest(unittest.TestCase):
 
     def test_full_cli_package_is_staged_and_recorded(self):
         agents.stage(self.source, self.artifact)
-        self.assertEqual((self.artifact / 'cindy/resources/cloud-runtimes/claude/claude').read_bytes(), b'synthetic CLI')
-        self.assertTrue((self.artifact / 'cindy/resources/cloud-runtimes/codex/codex-resources/helper').is_file())
+        self.assertEqual((self.artifact / 'aibert/resources/cloud-runtimes/claude/claude').read_bytes(), b'synthetic CLI')
+        self.assertTrue((self.artifact / 'aibert/resources/cloud-runtimes/codex/codex-resources/helper').is_file())
         self.assertTrue(json.loads((self.artifact / 'agent-source-proof.json').read_text())['codex']['directoryVerified'])
 
     def test_rejects_corrupt_binary_before_copy(self):
@@ -306,13 +306,13 @@ class BuildGraphTest(unittest.TestCase):
 
     def test_registry_cache_serves_fresh_builders_without_overlapping_writers(self):
         targets = build.bake_plan(Path('/records'), 'example:unique', 'app-commit', 'sha', False,
-            '1.2.3', 2, 'base-commit', 'registry.example.com/cindy/build-cache',
+            '1.2.3', 2, 'base-commit', 'registry.example.com/aibert/build-cache',
             {'DEBIAN_BUILD_MIRROR': 'https://mirror.example.com'})['target']
-        self.assertEqual(targets['base']['args']['CINDY_BASE_SOURCE_COMMIT'], 'base-commit')
-        self.assertEqual(targets['runtime']['args']['CINDY_SOURCE_COMMIT'], 'app-commit')
-        self.assertEqual(targets['runtime']['args']['CINDY_CLOUD_REVISION'], '2')
+        self.assertEqual(targets['base']['args']['AIBERT_BASE_SOURCE_COMMIT'], 'base-commit')
+        self.assertEqual(targets['runtime']['args']['AIBERT_SOURCE_COMMIT'], 'app-commit')
+        self.assertEqual(targets['runtime']['args']['AIBERT_CLOUD_REVISION'], '2')
         for target in targets.values():
-            self.assertEqual(target['args']['CINDY_UPSTREAM_VERSION'], '1.2.3')
+            self.assertEqual(target['args']['AIBERT_UPSTREAM_VERSION'], '1.2.3')
             self.assertEqual(target['args']['DEBIAN_BUILD_MIRROR'], 'https://mirror.example.com')
         self.assertEqual(targets['base']['args'], targets['runtime']['args'])
         exports = [t['cache-to'][0] for t in targets.values() if 'cache-to' in t]
@@ -331,15 +331,15 @@ class BuildGraphTest(unittest.TestCase):
         # No target may merge the overlapping max/min parent histories. After
         # hydration, downstream targets use the local snapshot, not new imports.
         self.assertEqual(len(targets['prepared']['cache-from']), 1)
-        self.assertTrue(targets['prepared']['cache-from'][0].endswith(':cindy-cloud-cn-amd64-prepared'))
+        self.assertTrue(targets['prepared']['cache-from'][0].endswith(':aibert-cloud-cn-amd64-prepared'))
         self.assertEqual(len(targets['base']['cache-from']), 1)
-        self.assertTrue(targets['base']['cache-from'][0].endswith(':cindy-cloud-cn-amd64-base'))
+        self.assertTrue(targets['base']['cache-from'][0].endswith(':aibert-cloud-cn-amd64-base'))
         self.assertEqual(targets['runtime']['cache-from'], [])
         self.assertEqual(targets['records']['cache-from'], [])
 
     def test_cold_rebuild_does_not_import_cache_or_accept_injected_options(self):
         targets = build.bake_plan(Path('/records'), 'example:unique', 'commit', 'sha', True, '1.2.3', 1,
-            'base', cache_repository='registry.example.com/cindy/build-cache')['target']
+            'base', cache_repository='registry.example.com/aibert/build-cache')['target']
         self.assertTrue(all(t['cache-from'] == [] for t in targets.values()))
         for bad in ['https://registry.example.com/repo', 'user:password@registry.example.com/repo',
                     'registry.example.com/repo:latest', 'registry.example.com/repo,mode=min', '../repo']:
@@ -426,7 +426,7 @@ class BuildGraphTest(unittest.TestCase):
             self.assertEqual(plan[name]['contexts'], {'base-recipe': './base-recipe'})
             self.assertEqual(plan[name]['dockerfile'], plan['base']['dockerfile'])
             self.assertNotIn('BASE_IMAGE', plan[name]['args'])
-            self.assertEqual(plan[name]['args']['CINDY_SOURCE_COMMIT'], 'commit')
+            self.assertEqual(plan[name]['args']['AIBERT_SOURCE_COMMIT'], 'commit')
             self.assertTrue(plan[name]['no-cache'])
         self.assertEqual(plan['records']['target'], 'build-records')
         self.assertEqual(plan['records']['output'], ['type=local,dest=/private/records/records'])
@@ -438,10 +438,10 @@ class RuntimeLayerTest(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.artifact = self.root / 'artifact'
-        for name in ['Cindy', 'chrome_crashpad_handler',
+        for name in ['AIbert', 'chrome_crashpad_handler',
                      'resources/cloud-runtimes/claude/claude',
                      'resources/cloud-runtimes/codex/bin/codex']:
-            p = self.artifact / 'cindy' / name
+            p = self.artifact / 'aibert' / name
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text('fixture executable\n')
             p.chmod(0o700)
@@ -457,24 +457,24 @@ class RuntimeLayerTest(unittest.TestCase):
         self.assertTrue(result['layerSha256'])
         self.assertEqual((self.layer / 'usr/lib/x86_64-linux-gnu/libplank.so.1.0.0').read_bytes(),
                          (self.artifact / 'plank/libplank.so.1.0.0').read_bytes())
-        self.assertEqual((self.layer / 'usr/share/doc/cindy-plank/source/notice').read_text(),
+        self.assertEqual((self.layer / 'usr/share/doc/aibert-plank/source/notice').read_text(),
                          'synthetic corresponding source')
-        self.assertEqual((self.layer / 'usr/local/bin/cindy-seccomp').read_bytes(),
+        self.assertEqual((self.layer / 'usr/local/bin/aibert-seccomp').read_bytes(),
                          (HERE / 'runtime-support/seccomp-launch.py').read_bytes())
         self.assertEqual((self.layer / 'usr/bin/chromium').read_bytes(),
                          (HERE / 'runtime-support/chromium-compat').read_bytes())
         self.assertEqual((self.layer / 'etc/xdg/xfce4/helpers.rc').read_bytes(),
                          (HERE / 'runtime-desktop-xfce/helpers.rc').read_bytes())
-        self.assertEqual((self.layer / 'etc/profile.d/cindy-user-tools.sh').read_bytes(),
-                         (HERE / 'runtime-desktop-xfce/cindy-user-tools.sh').read_bytes())
-        self.assertIn(b'X-XFCE-Binaries=cindy-dock-chrome;',
-                      (self.layer / 'usr/share/xfce4/helpers/cindy-cloud-chrome.desktop').read_bytes())
+        self.assertEqual((self.layer / 'etc/profile.d/aibert-user-tools.sh').read_bytes(),
+                         (HERE / 'runtime-desktop-xfce/aibert-user-tools.sh').read_bytes())
+        self.assertIn(b'X-XFCE-Binaries=aibert-dock-chrome;',
+                      (self.layer / 'usr/share/xfce4/helpers/aibert-cloud-chrome.desktop').read_bytes())
         self.assertEqual((self.layer / 'usr/local/bin/codex').readlink(),
-                         Path('/opt/cindy/resources/cloud-runtimes/codex/bin/codex'))
+                         Path('/opt/aibert/resources/cloud-runtimes/codex/bin/codex'))
         # The installed Skill writer finds the Skills installed beside it.
         home = self.root / 'home'
         home.mkdir()
-        subprocess.run([sys.executable, '-I', str(self.layer / 'usr/local/share/cindy/agent-skills/apply-agent-skills.py')],
+        subprocess.run([sys.executable, '-I', str(self.layer / 'usr/local/share/aibert/agent-skills/apply-agent-skills.py')],
                        check=True, env={'HOME': str(home)})
         skills = sorted((HERE / 'runtime-skills').glob('*/SKILL.md'))
         self.assertTrue(skills)
@@ -484,21 +484,21 @@ class RuntimeLayerTest(unittest.TestCase):
 
     def test_installed_programs(self):
         installed = {p.relative_to(self.layer / 'usr/local').as_posix()
-                     for folder in ('bin', 'lib/cindy') for p in (self.layer / 'usr/local' / folder).iterdir()}
+                     for folder in ('bin', 'lib/aibert') for p in (self.layer / 'usr/local' / folder).iterdir()}
         self.assertEqual(installed, {
-            'bin/cindy-seccomp', 'bin/cindy-linux-desktop', 'bin/cindy-cloud-healthcheck.mjs',
-            'bin/cindy-dock-terminal', 'bin/cindy-dock-chrome', 'bin/claude', 'bin/codex',
-            'lib/cindy/xfce-session', 'lib/cindy/keyring-check.mjs', 'lib/cindy/seccomp.json',
-            'lib/cindy/github-device-login.py'})
+            'bin/aibert-seccomp', 'bin/aibert-linux-desktop', 'bin/aibert-cloud-healthcheck.mjs',
+            'bin/aibert-dock-terminal', 'bin/aibert-dock-chrome', 'bin/claude', 'bin/codex',
+            'lib/aibert/xfce-session', 'lib/aibert/keyring-check.mjs', 'lib/aibert/seccomp.json',
+            'lib/aibert/github-device-login.py'})
         # Everything the wrapper starts from this layer is installed; node is the base's.
-        wrapper = (self.layer / 'usr/local/bin/cindy-linux-desktop').read_text()
-        for name in set(re.findall(r'/usr/local/(lib/cindy/[a-z.-]+|bin/[a-z.-]+)', wrapper)) - {'bin/node'}:
+        wrapper = (self.layer / 'usr/local/bin/aibert-linux-desktop').read_text()
+        for name in set(re.findall(r'/usr/local/(lib/aibert/[a-z.-]+|bin/[a-z.-]+)', wrapper)) - {'bin/node'}:
             self.assertIn(name, installed)
         # So is every helper the session runs. Its Skill step may fail without stopping
         # the desktop, which would hide a wrong path.
-        session = (self.layer / 'usr/local/lib/cindy/xfce-session').read_text()
-        helpers = re.findall(r'/usr/local/share/cindy/[\w./-]+', session)
-        self.assertIn('/usr/local/share/cindy/agent-skills/apply-agent-skills.py', helpers)
+        session = (self.layer / 'usr/local/lib/aibert/xfce-session').read_text()
+        helpers = re.findall(r'/usr/local/share/aibert/[\w./-]+', session)
+        self.assertIn('/usr/local/share/aibert/agent-skills/apply-agent-skills.py', helpers)
         for helper in helpers:
             self.assertTrue((self.layer / helper.lstrip('/')).is_file(), helper)
 
@@ -506,17 +506,17 @@ class RuntimeLayerTest(unittest.TestCase):
         # PATH starts with directories in the home. A node or python3 that a user or a
         # tool manager puts there must not run the PID 1 wrapper, the desktop session or
         # the health probe; a broken one would otherwise stop the instance from starting.
-        for name in ['usr/local/bin/cindy-linux-desktop', 'usr/local/lib/cindy/xfce-session']:
+        for name in ['usr/local/bin/aibert-linux-desktop', 'usr/local/lib/aibert/xfce-session']:
             with self.subTest(script=name):
                 script = (self.layer / name).read_text()
                 self.assertNotRegex(script, r'(?m)(^|[\s;&|(])(node|python3?)\s')
                 self.assertRegex(script, r'(/usr/local/bin/node|/usr/bin/python3) ')
-        probe = (self.layer / 'usr/local/bin/cindy-cloud-healthcheck.mjs').read_text()
+        probe = (self.layer / 'usr/local/bin/aibert-cloud-healthcheck.mjs').read_text()
         self.assertEqual(probe.splitlines()[0], '#!/usr/local/bin/node')
 
     def test_login_shells_keep_the_home_tool_directories_first(self):
         # /etc/profile resets PATH for login shells, and agents run commands in login shells.
-        profile = self.layer / 'etc/profile.d/cindy-user-tools.sh'
+        profile = self.layer / 'etc/profile.d/aibert-user-tools.sh'
         tools, system = '/home/u/.local/bin:/home/u/.local/share/mise/shims', '/usr/local/bin:/usr/bin:/bin'
         def login_path(path, times=1):
             command = '. "$0"; ' * times + 'printf %s "$PATH"'
@@ -528,21 +528,21 @@ class RuntimeLayerTest(unittest.TestCase):
 
     def test_shell_scripts_parse(self):
         desktop = HERE / 'runtime-desktop-xfce'
-        for script in [desktop / 'cindy-linux-desktop', desktop / 'xfce-session', desktop / 'cindy-user-tools.sh',
+        for script in [desktop / 'aibert-linux-desktop', desktop / 'xfce-session', desktop / 'aibert-user-tools.sh',
                        desktop / 'plank/build.sh',
                        HERE / 'build-runtime.sh', HERE / 'prepare-linux.sh']:
             subprocess.run(['bash', '-n', str(script)], check=True)
 
     def test_rejects_restrictive_directories_and_setuid(self):
-        directory = self.layer / 'opt/cindy'
+        directory = self.layer / 'opt/aibert'
         directory.chmod(0o700)
         with self.assertRaisesRegex(ValueError, 'DIRECTORY_PERMISSION'): audit.audit(self.layer)
         directory.chmod(0o755)
-        (directory / 'Cindy').chmod(0o4755)
+        (directory / 'AIbert').chmod(0o4755)
         with self.assertRaisesRegex(ValueError, 'FILE_PERMISSION'): audit.audit(self.layer)
 
     def test_rejects_missing_entrypoint_and_escaping_links(self):
-        entry = self.layer / 'usr/local/bin/cindy-seccomp'
+        entry = self.layer / 'usr/local/bin/aibert-seccomp'
         entry.unlink()
         with self.assertRaisesRegex(ValueError, 'MISSING_EXECUTABLE'): audit.audit(self.layer)
         entry.symlink_to('/etc/passwd')

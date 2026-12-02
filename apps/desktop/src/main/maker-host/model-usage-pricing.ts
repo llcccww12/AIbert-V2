@@ -10,7 +10,7 @@ import {
   inflateSync,
   zstdDecompressSync,
 } from 'node:zlib';
-import type { ResponseObserverSink } from '@cindy/anthropic-compat-proxy';
+import type { ResponseObserverSink } from '@aibert/anthropic-compat-proxy';
 
 type PriceVariant = 'standard' | 'priority';
 interface UsageKey {

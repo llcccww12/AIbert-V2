@@ -81,7 +81,7 @@ function countingSources(busy: boolean) {
     listClaudeBackgroundSessions: (): readonly string[] => { h.reads += 1; return []; },
     anyGhostSessionBusy: (): boolean => { h.reads += 1; return false; },
     anyBackgroundBashRunning: (): boolean => { h.reads += 1; return false; },
-    anyCindySlotJobRunning: (): boolean => { h.reads += 1; return false; },
+    anyPluginSlotJobRunning: (): boolean => { h.reads += 1; return false; },
     anyPiSubagentRunning: (): boolean => { h.reads += 1; return false; },
     anySchedulerRunRunning: async (): Promise<boolean> => { h.reads += 1; return false; },
   });
@@ -228,7 +228,7 @@ describe('relaunch blocking summary', () => {
       listClaudeBackgroundSessions: (): readonly string[] => [],
       anyGhostSessionBusy: (): boolean => false,
       anyBackgroundBashRunning: (): boolean => false,
-      anyCindySlotJobRunning: (): boolean => false,
+      anyPluginSlotJobRunning: (): boolean => false,
       anyPiSubagentRunning: (): boolean => false,
       anySchedulerRunRunning: async (): Promise<boolean> => false,
       ...overrides,
@@ -253,7 +253,7 @@ describe('relaunch blocking summary', () => {
     registerRelaunchBusyActivityIpc(sources({
       anySessionInTurn: () => true,
       anyBackgroundBashRunning: () => true,
-      anyCindySlotJobRunning: () => true,
+      anyPluginSlotJobRunning: () => true,
       anyPiSubagentRunning: () => true,
       listClaudeBackgroundSessions: () => ['claude-session'],
       anyGhostSessionBusy: () => false,

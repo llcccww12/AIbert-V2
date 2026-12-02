@@ -5,7 +5,7 @@ import {
   BUNDLED_CATALOG,
   type ProviderView,
   type ModelDisplayPricing,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 const speech: ModelDisplayPricing = {
   items: [{ label: 'Text input', price: 140, unit: 'character', quantity: 1000000 }],

@@ -13,7 +13,7 @@ import {
   approveJoin, generateIdentity, identityFromSeed, issueCertificate, publicBytes, signature, startAgentNetRelay,
 } from '../../../../packages/agent-net-relay/src/index.js';
 import { AgentNetClient } from '../../../../packages/agent-net-relay/src/client.js';
-import { buildRelayJoinLink, createRelayPairSecret, createRelaySigningKey, relayPairingVerifyCode, type RelayJoinLink } from '@cindy/device-link';
+import { buildRelayJoinLink, createRelayPairSecret, createRelaySigningKey, relayPairingVerifyCode, type RelayJoinLink } from '@aibert/device-link';
 import { getMobileAuthOwner, setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 
 const fake = vi.hoisted(() => ({ storage: new Map<string, string>() }));
@@ -124,7 +124,7 @@ it('never allows the unencrypted V1 connection on a V2-only route, whatever the 
 // 真实偏好存储（AsyncStorage 内存替身）；缺口：新字段。最小输入：关掉并记下被移除，再由人打开。只在为真时写进记录，旧版读到同一份。tier:unit。
 it('keeps the removed note with the switch off until the person changes it, stored only while true', async () => {
   await waitForMobileAgentNetPreferences();
-  const stored = () => JSON.parse(fake.storage.get('cindy.mobile.agent-net.preferences.v1')!);
+  const stored = () => JSON.parse(fake.storage.get('aibert.mobile.agent-net.preferences.v1')!);
   await setMobileAgentNetPreferences({ enabled: true });
   await setMobileAgentNetPreferences({ enabled: false, removed: true });
   expect(getMobileAgentNetPreferences()).toMatchObject({ enabled: false, removed: true });

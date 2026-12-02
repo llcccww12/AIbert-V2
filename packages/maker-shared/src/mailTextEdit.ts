@@ -181,11 +181,11 @@ function mailPreviewDocument(source: string, images: MailInlineImage[], allowExt
  * no page scripts. The sole bridge message contains a run index and plain text. */
 export function mailInlineBindingScript(documentId: number): string {
   return `(function(){
-    if(document.documentElement.dataset.cindyMailBound==='1')return;
-    document.documentElement.dataset.cindyMailBound='1';
+    if(document.documentElement.dataset.aibertMailBound==='1')return;
+    document.documentElement.dataset.aibertMailBound='1';
     var composing=false;
     function changed(event){
-      if(composing||document.documentElement.dataset.cindyMailEditable!=='1')return;
+      if(composing||document.documentElement.dataset.aibertMailEditable!=='1')return;
       var el=event.target.closest('[data-cindy-mail-run]');if(!el)return;
       var text=el.innerText===undefined?el.textContent:el.innerText;
       if(text.length>16000)return;
@@ -196,14 +196,14 @@ export function mailInlineBindingScript(documentId: number): string {
     document.addEventListener('input',changed);
     document.addEventListener('click',function(e){if(e.target.closest('a'))e.preventDefault()});
     document.addEventListener('drop',function(e){e.preventDefault()});
-    document.addEventListener('paste',function(e){e.preventDefault();if(document.documentElement.dataset.cindyMailEditable==='1')document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
+    document.addEventListener('paste',function(e){e.preventDefault();if(document.documentElement.dataset.aibertMailEditable==='1')document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
   })();true;`;
 }
 
 export function mailInlineRefreshScript(enabled: boolean, images: MailInlineImage[]): string {
   const safeImages = images.filter(i => validMailImageUrl(i.url));
   return `(function(){
-    document.documentElement.dataset.cindyMailEditable=${JSON.stringify(enabled ? '1' : '0')};
+    document.documentElement.dataset.aibertMailEditable=${JSON.stringify(enabled ? '1' : '0')};
     document.querySelectorAll('[data-cindy-mail-run]').forEach(function(el){el.contentEditable=${JSON.stringify(enabled ? 'plaintext-only' : 'false')};el.spellcheck=true});
     var images=${JSON.stringify(safeImages)};
     document.querySelectorAll('img[data-cindy-mail-cid]').forEach(function(el){var image=images.find(function(i){return i.cid===el.getAttribute('data-cindy-mail-cid')});if(image)el.src=image.url});

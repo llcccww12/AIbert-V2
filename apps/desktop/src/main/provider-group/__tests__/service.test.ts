@@ -4,7 +4,7 @@
  * - 分配后 Agent 没能启动时换下一台，每台最多一次；
  * - 运行中因那台电脑的原因失败时交接到下一台并继续这一轮，全部试过才交回原有处理。
  */
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { describe, expect, it, vi } from 'vitest';
 import { readTurnUsageResetAt } from '../../goal-host/usageLimit';
 import { createAutomaticContinueEligibility, type CompanionFailoverSnapshot } from '../../maker-ipc/automaticContinueEligibility';

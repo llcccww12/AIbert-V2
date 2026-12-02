@@ -10,7 +10,7 @@ import {
   runStartupOtaUpdate,
   type StartupOtaOutcome,
 } from './startupOtaUpdate';
-import type { UpdateChannel } from '@cindy/maker-shared/update-channel';
+import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 import { runSelfHostedOtaRequest, type OtaRequestClient } from './otaRequestCoordinator';
 import {
   clearOtaReloadGuardIfLaunched,

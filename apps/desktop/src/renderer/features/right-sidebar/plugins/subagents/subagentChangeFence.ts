@@ -1,4 +1,4 @@
-import type { SubagentRunsChangedPayload } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentRunsChangedPayload } from '@aibert/maker-shared/subagent-workspace';
 
 import {
   isDataOwnerGenerationCurrent,

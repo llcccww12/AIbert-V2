@@ -1,7 +1,7 @@
 /**
  * 受邀者(供应商分享的另一个账号)在本机运行的 Pi 托管会话。
  *
- * 文件、命令与 Cindy 工具经隧道回到受邀者电脑；本机只出 Pi 与供应商。本机用户自己的 Pi 包、
+ * 文件、命令与 AIbert 工具经隧道回到受邀者电脑；本机只出 Pi 与供应商。本机用户自己的 Pi 包、
  * 扩展、托管技能、全局说明与技能偏好不进入会话；受邀者随会话带来的项目扩展也不在本机执行。
  * 受邀者带来的 `.pi/skills`、`.agents/skills`、`.pi/prompts` 与说明文件照常生效。
  *
@@ -11,7 +11,7 @@
  * 格式放回系统提示(before_agent_start 的 systemPromptOptions.contextFiles)。
  *
  * 供应商：受邀者只能用分享给它的那一个供应商。models.json、子代理可选的模型路由与本机 proxy
- * 令牌都只保留它；分享的不是 Cindy 网关(xd)时不写网关模型。
+ * 令牌都只保留它；分享的不是 AIbert 网关(xd)时不写网关模型。
  *
  * 只对受邀者生效；同账号托管会话与本机任务的启动参数、配置与扩展完全不变。
  */
@@ -26,7 +26,7 @@ import type { PiProjectResourceCliPaths } from './project-resource-cli.js';
 /** 关掉 Pi 的隐式发现(本机 `~/.agents/skills`、配置里的技能 / 模板、向上查找的说明文件)。 */
 export const PI_DEVICE_HOSTED_GUEST_FLAGS = ['--no-skills', '--no-prompt-templates', '--no-context-files'] as const;
 
-/** 分享的供应商是 Cindy 网关(xd)：受邀者会话只用网关模型，不用任何 Pi 原生 provider。 */
+/** 分享的供应商是 AIbert 网关(xd)：受邀者会话只用网关模型，不用任何 Pi 原生 provider。 */
 export function piGuestUsesGateway(providerId: string): boolean {
   return providerId === 'xd';
 }
@@ -127,7 +127,7 @@ export const CINDY_GUEST_CONTEXT_EXTENSION_FILENAME = 'cindy-guest-context.ts';
 export const CINDY_GUEST_CONTEXT_DATA_FILENAME = 'cindy-guest-context.json';
 
 /**
- * 写进 configHome/internal-extensions 的扩展源码(跑在 Pi 进程里，不能 import Cindy 模块)。
+ * 写进 configHome/internal-extensions 的扩展源码(跑在 Pi 进程里，不能 import AIbert 模块)。
  * 必须排在 cindy-bridge 之前加载：托管时 bridge 在 before_agent_start 里按当前选项渲染整段
  * 系统提示，说明文件要先放进去。模板里不得出现反引号与 `${`(外层 String.raw 会插值)。
  */
@@ -153,7 +153,7 @@ function loadGuestContextFiles(): GuestContextFile[] {
   }
 }
 
-export default function cindyGuestContext(pi: any) {
+export default function aibertGuestContext(pi: any) {
   const files = loadGuestContextFiles();
   if (files.length === 0) return;
   pi.on('before_agent_start', (event: any) => {

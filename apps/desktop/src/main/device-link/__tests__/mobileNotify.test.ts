@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { NOTIFY_TITLE_MAX_LENGTH, NOTIFY_BODY_MAX_LENGTH, NOTIFY_DEEP_LINK_MAX_LENGTH } from '@cindy/device-link';
+import { NOTIFY_TITLE_MAX_LENGTH, NOTIFY_BODY_MAX_LENGTH, NOTIFY_DEEP_LINK_MAX_LENGTH } from '@aibert/device-link';
 import { mobileNotificationIdentity, MobileNotifyDeduper, buildBotGroupNotifyPayload, buildPermissionAlert, buildQuestionAlert, buildSessionNotifyPayload, shouldSuppressForActivity } from '../mobileNotify';
 
 // 测试价值：生产入口 sendMobileSessionNotify 使用该判据决定 relay 是否接收通知；

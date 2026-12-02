@@ -4,7 +4,7 @@ import { memoizedTranslation } from './translationMemo';
 import type {
   PresentationLocalizer,
   PresentationTranslator,
-} from '@cindy/maker-shared/presentation-localization';
+} from '@aibert/maker-shared/presentation-localization';
 
 export const mobilePresentationTranslate: PresentationTranslator = (key, fallback, values) =>
   memoizedTranslation(key, { defaultValue: fallback, ...values });

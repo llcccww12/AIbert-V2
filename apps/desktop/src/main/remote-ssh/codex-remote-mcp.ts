@@ -1,6 +1,6 @@
 /**
  * codex-remote-mcp — 让远端常驻 codex daemon 用上本机 in-process MCP
- * (cindy_orca / orca_worker_bridge 等),经 SSH remote-forward 直连本机
+ * (aibert_orca / orca_worker_bridge 等),经 SSH remote-forward 直连本机
  * HTTP bridge (codexHttpBridge)。
  *
  * 链路:
@@ -30,7 +30,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { RemoteHost } from '@cindy/maker-remote-ssh';
+import type { RemoteHost } from '@aibert/maker-remote-ssh';
 
 import { createLogger } from '../logger.js';
 import {
@@ -49,8 +49,8 @@ const log = createLogger('codex-remote-mcp');
 
 const TOKEN_ENV = 'LIZI_MCP_TOKEN';
 // 远端注入白名单的唯一真源在 codexHttpBridge.ts (bridge 鉴权层按
-// REMOTE_ALLOWED_SERVER_NAMES = 协同 + cindy_memory scope persistent token)。
-// 这里取协同别名保持本文件既有引用点不变;cindy_memory 独立走 Maker Memory
+// REMOTE_ALLOWED_SERVER_NAMES = 协同 + aibert_memory scope persistent token)。
+// 这里取协同别名保持本文件既有引用点不变;aibert_memory 独立走 Maker Memory
 // 全局开关 (daemon config 是 per-host 共享的, 没有 per-session 粒度)。
 const CODEX_REMOTE_MCP_SERVER_NAMES = REMOTE_COLLAB_SERVER_NAMES;
 const MANAGED_BEGIN = '# >>> cindy-remote-mcp (managed, do not edit) >>>';
@@ -68,7 +68,7 @@ const DEFAULT_INSTALL_ROOT = '$HOME/.xdt-server/v1';
 /** 远端 MCP 注入所需的 bridge 信息(由调用方确保 bridge 已启动后提供)。 */
 export interface RemoteMcpBridgeEndpoint {
   port: number;
-  /** bridge 上实际挂出的 server 名 (如 cindy_orca / orca_worker_bridge)。 */
+  /** bridge 上实际挂出的 server 名 (如 aibert_orca / orca_worker_bridge)。 */
   serverNames: string[];
   /**
    * bridge 实例代际 id (CodexHttpBridge.instanceId)。bridge 重建后旧实例
@@ -856,7 +856,7 @@ export function hasPendingRemoteMcpDrift(
     collabEnabled: boolean;
     /**
      * Maker Memory 全局开关 (manager.isEnabled)。开着时 desired server 列表
-     * 含 cindy_memory — 与 ensure 内的注入集合同源, 开关翻转构成漂移。
+     * 含 aibert_memory — 与 ensure 内的注入集合同源, 开关翻转构成漂移。
      */
     makerMemoryEnabled: boolean;
     botHelperAvailable?: boolean;
@@ -911,13 +911,13 @@ export function ensureRemoteCodexMcpBridge(
     hasLiveTurnOnHost?: (hostId: string) => boolean;
     /**
      * Collab 全局开关 (plugin registry Tier 4, 不依赖 workingDir)。缺省视为
-     * 开启。provider 层为工具面稳定在禁用时仍注册 cindy_orca
+     * 开启。provider 层为工具面稳定在禁用时仍注册 aibert_orca
      * (keepOrcaProviderStable), bridge 名单不反映开关 — 远端注入必须以本
      * 闸门为准: 禁用时按清理路径剥受管段 (codex-connector R20 P2)。
      */
     isCollabEnabled?: () => boolean;
     /**
-     * Maker Memory 全局开关 (manager.isEnabled)。开着时把 cindy_memory 一并
+     * Maker Memory 全局开关 (manager.isEnabled)。开着时把 aibert_memory 一并
      * 写进远端 daemon config (daemon 是 per-host 共享的, 无 per-session
      * 粒度; per-session prompt 注入仍由 maker-core 按 session flag 决定,
      * withStore 在 manager 禁用时返回 MAKER_MEMORY_NOT_READY 兜底)。缺省
@@ -936,7 +936,7 @@ async function doEnsureRemoteCodexMcpBridge(
     hasLiveTurnOnHost?: (hostId: string) => boolean;
     /**
      * Collab 全局开关 (plugin registry Tier 4, 不依赖 workingDir)。缺省视为
-     * 开启。provider 层为工具面稳定在禁用时仍注册 cindy_orca
+     * 开启。provider 层为工具面稳定在禁用时仍注册 aibert_orca
      * (keepOrcaProviderStable), bridge 名单不反映开关 — 远端注入必须以本
      * 闸门为准: 禁用时按清理路径剥受管段 (codex-connector R20 P2)。
      */
@@ -973,8 +973,8 @@ async function doEnsureRemoteCodexMcpBridge(
       log.warn('remote MCP injection skipped: http bridge unavailable', { host: host.id });
       return { ok: false, reason: 'bridge-unavailable' };
     }
-    // 只注入白名单 server (协同 + 开着 Maker Memory 时的 cindy_memory):
-    // bridge 上还挂着其他 in-process provider (cindy_ssh 等), 全量写进远端
+    // 只注入白名单 server (协同 + 开着 Maker Memory 时的 aibert_memory):
+    // bridge 上还挂着其他 in-process provider (aibert_ssh 等), 全量写进远端
     // daemon config 会让远端 session 获得本机 MCP 能力, 越出边界。合成规则
     // 唯一真源在 selectRemoteInjectableServerNames (codexHttpBridge.ts, 与
     // cc 侧 / drift 判定共用)。
@@ -998,7 +998,7 @@ async function doEnsureRemoteCodexMcpBridge(
     }
     if (serverNames.length > 0 && !token) {
       // token 不可用但本 host 之前注入过 (appliedFingerprint 在):旧 config
-      // 与 daemon env 会让远端继续暴露 cindy_orca / orca_worker_bridge 而
+      // 与 daemon env 会让远端继续暴露 aibert_orca / orca_worker_bridge 而
       // 每次调用 401 — 比「降级无 MCP」更糟。按清理路径剥受管段 + 清 env
       // (codex-connector R19 P2);token 恢复后下次 ensure 自然重新注入。
       // 之前没注入过则维持早退 (无清理对象)。

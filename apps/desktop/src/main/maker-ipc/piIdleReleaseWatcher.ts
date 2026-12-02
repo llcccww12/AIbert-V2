@@ -19,7 +19,7 @@
  */
 
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import type { Maker, Session } from '@cindy/maker-core';
+import type { Maker, Session } from '@aibert/maker-core';
 import { sessions } from '../localDb/schema.js';
 import type { DbClient } from '../localDb/client/DbClient.js';
 

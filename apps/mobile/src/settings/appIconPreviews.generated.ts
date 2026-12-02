@@ -2,7 +2,7 @@
 // Do not edit: change the manifest or artwork and run the command again.
 
 import type { ImageSourcePropType } from "react-native";
-import type { AppIcon } from "@cindy/maker-shared";
+import type { AppIcon } from "@aibert/maker-shared";
 
 /** Settings previews; iOS takes the real icons from the native build. */
 export const APP_ICON_PREVIEWS: Record<

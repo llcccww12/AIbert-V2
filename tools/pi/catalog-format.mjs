@@ -36,7 +36,7 @@ function withCopilotCarbon(models) {
 
 /** Pi is an import source. Persist Cindy's public field names, with transport-specific data
  * confined to execution.pi. Never copy credentials or arbitrary headers into a public catalog. */
-export function toCindyProviderModel(row) {
+export function toAIbertProviderModel(row) {
   row = correctCopilotAstraApi(row);
   // Exact known routes only: Gemini 3.8 Flash rejects minimal. Keep the correction
   // in the import path so both online refreshes and bundle imports retain it.
@@ -151,7 +151,7 @@ export function toCindyProviderModel(row) {
   };
 }
 
-export function toCindyCatalog(providers, generatedAt, { previous, onError, incompleteProviders = [] } = {}) {
+export function toAIbertCatalog(providers, generatedAt, { previous, onError, incompleteProviders = [] } = {}) {
   const incomplete = new Set(incompleteProviders);
   return {
     schemaVersion: 1,
@@ -174,7 +174,7 @@ export function toCindyCatalog(providers, generatedAt, { previous, onError, inco
                 const adapterDefaults = sameConnection ? old.execution.pi : {};
                 // Convert after filling missing adapter fields, so efforts and
                 // the request mapping stay consistent. Explicit {} replaces.
-                const next = toCindyProviderModel({ ...adapterDefaults, ...row,
+                const next = toAIbertProviderModel({ ...adapterDefaults, ...row,
                   ...Object.fromEntries(['headers', 'thinkingLevelMap', 'compat', 'samplingParams']
                     .filter(key => row[key] === undefined && adapterDefaults[key] !== undefined)
                     .map(key => [key, adapterDefaults[key]])),

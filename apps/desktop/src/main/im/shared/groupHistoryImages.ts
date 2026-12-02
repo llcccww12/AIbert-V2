@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
-import type { TelegramHistoryImageRef } from '@cindy/im';
-import { getBlobInfo } from '../../cindy-media/ledger';
+import type { TelegramHistoryImageRef } from '@aibert/im';
+import { getBlobInfo } from '../../local-media/ledger';
 import { getCurrentDbClientSnapshot } from '../../localDb/client/current';
 import { verifiedInboundMediaMime } from './inboundMediaVerify';
 import type { GroupHistorySearchLane } from './groupHistorySearch';
@@ -16,9 +16,9 @@ export interface GroupHistoryImageReadArgs {
 }
 
 export interface GroupHistoryImagePorts {
-  resolveSafe: ReturnType<typeof import('../../cindy-media/blobStore.js').createBlobStore>['resolveSafe'];
-  integrationCacheGet: ReturnType<typeof import('../../cindy-media/integrationCacheCore.js').createIntegrationCache>['integrationCacheGet'];
-  integrationCachePut: ReturnType<typeof import('../../cindy-media/integrationCacheCore.js').createIntegrationCache>['integrationCachePut'];
+  resolveSafe: ReturnType<typeof import('../../local-media/blobStore.js').createBlobStore>['resolveSafe'];
+  integrationCacheGet: ReturnType<typeof import('../../local-media/integrationCacheCore.js').createIntegrationCache>['integrationCacheGet'];
+  integrationCachePut: ReturnType<typeof import('../../local-media/integrationCacheCore.js').createIntegrationCache>['integrationCachePut'];
   readOfficialGroupImage: typeof import('../../hook-control/groupImageBridge.js').readOfficialGroupImage;
 }
 

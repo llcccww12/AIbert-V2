@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PeerFileTransport } from '@/device-link/peerFileTransport';
 import { DirectLinkTransport } from '@/device-link/DirectLinkTransport';
-import { createDirectRuntimeBridge } from '@cindy/device-link';
+import { createDirectRuntimeBridge } from '@aibert/device-link';
 import { HtmlSnapshotReader } from '@/session/HtmlFileReader';
 import type { MobileHtmlPreview } from '@/session/mobileHtmlPreview';
 import type { HtmlPreviewProgress, PrepareMobileHtmlPreview } from '@/session/mobileHtmlPreview';

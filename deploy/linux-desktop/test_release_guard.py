@@ -11,8 +11,8 @@ class ReleaseGuardTest(unittest.TestCase):
         self.base = {'RootFS': {'Layers': ['base']}}
         self.image = {'Id': 'image-test', 'Os': 'linux', 'Architecture': 'amd64', 'Size': 100,
                       'RootFS': {'Layers': ['base', 'application']},
-                      'Config': {'User': 'cindy', 'Entrypoint': ENTRYPOINT, 'Cmd': CMD,
-                                 'Labels': {'io.cindy.source-commit': 'commit', 'io.cindy.entrypoint-sha256': 'wrapper'}}}
+                      'Config': {'User': 'aibert', 'Entrypoint': ENTRYPOINT, 'Cmd': CMD,
+                                 'Labels': {'io.aibert.source-commit': 'commit', 'io.aibert.entrypoint-sha256': 'wrapper'}}}
 
     def rejected(self, image):
         with self.assertRaises(ReleaseRejected):
@@ -37,7 +37,7 @@ class ReleaseGuardTest(unittest.TestCase):
                 self.rejected(bad)
 
     def test_rejects_other_source_or_entrypoint_labels(self):
-        for label in ['io.cindy.source-commit', 'io.cindy.entrypoint-sha256']:
+        for label in ['io.aibert.source-commit', 'io.aibert.entrypoint-sha256']:
             with self.subTest(label=label):
                 bad = copy.deepcopy(self.image)
                 bad['Config']['Labels'][label] = 'other'

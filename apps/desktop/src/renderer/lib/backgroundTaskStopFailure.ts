@@ -9,7 +9,7 @@
  */
 
 import type { TFunction } from 'i18next';
-import { isRemoteSubagentControlUpdateRequired, remoteSubagentStopFailureKind } from '@cindy/maker-shared/agent-task';
+import { isRemoteSubagentControlUpdateRequired, remoteSubagentStopFailureKind } from '@aibert/maker-shared/agent-task';
 
 import { toast } from './toast';
 

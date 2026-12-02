@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/model-providers';
+import type { AgentKind } from '@aibert/model-providers';
 import { getActiveCatalog } from './active-catalog.js';
 
 /** Resolve only in the selected connection. Active catalog has already gated account availability. */

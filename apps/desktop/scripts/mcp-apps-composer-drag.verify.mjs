@@ -5,7 +5,7 @@ export async function verifyComposerDrag(contents, frame, wait, imageUri, remove
   const mime = 'application/x-cindy-composer-attachment-v1';
   const resources = [{ uri: imageUri, name: 'fixture.png' }, { uri: 'library:fixture.txt', name: 'fixture.txt' }];
   await frame.executeJavaScript(`(async () => {
-    const {bindComposerAttachmentDrag} = await import('@cindy/ext-apps/composer-attachment');
+    const {bindComposerAttachmentDrag} = await import('@aibert/ext-apps/composer-attachment');
     const resources = ${JSON.stringify(resources)};
     window.dragTrace = { ready: new Set(), starts: 0, ends: 0, renders: 0 };
     const request = sdkApp.request.bind(sdkApp);

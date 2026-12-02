@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setMainLocale } from '../../i18n.desktop';
 
-import type { InteractionRequest } from '@cindy/maker-core';
+import type { InteractionRequest } from '@aibert/maker-core';
 
 import {
   cancelHookInteraction,

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { McpAppCard } from '@/components/chat/McpAppCard';
-import { useInstalledGhostByInstance } from '@/cindy-brain/useInstalledGhosts';
+import { useInstalledGhostByInstance } from '@/plugin-runtime/useInstalledGhosts';
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 import { useRemoteSessionActivity, getRemoteSessionActivity } from '@/features/device-link/remoteSessionActivityStore';
 import { getSessionOnDevice } from '@/lib/makerTransport';

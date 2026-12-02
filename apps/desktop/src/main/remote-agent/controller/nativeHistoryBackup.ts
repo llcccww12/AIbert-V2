@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createReadStream, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { isProviderSharePeer } from '@cindy/device-link';
+import { isProviderSharePeer } from '@aibert/device-link';
 import { isProviderShareAgentDeviceId } from '../../../shared/providerShare.js';
 import { getActiveAppSession, isAppSessionBoundaryPending } from '../../appSessionState';
 import { ownerScopedPath } from '../../dataOwnerPath';

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 def stage(source, artifact):
-    destination = artifact / 'cindy/resources/cloud-runtimes'
+    destination = artifact / 'aibert/resources/cloud-runtimes'
     if destination.exists(): raise ValueError('AGENT_DESTINATION_EXISTS')
     claude_pin = json.loads((source / 'tools/claude/latest.json').read_text())
     codex_pin = json.loads((source / 'tools/codex-package/latest.json').read_text())

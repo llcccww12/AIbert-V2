@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { and, eq, sql } from 'drizzle-orm';
 import os from 'node:os';
 import path from 'node:path';
-import { Maker, type AgentSessionHandle, type BaseAgent, type SessionMeta, type SessionStorage, type StartSessionOptions } from '@cindy/maker-core';
+import { Maker, type AgentSessionHandle, type BaseAgent, type SessionMeta, type SessionStorage, type StartSessionOptions } from '@aibert/maker-core';
 import { createRehydrateCloseSuppression, shouldSkipOnCloseSideEffects } from '../../maker-host/rehydrateCloseSuppression';
 import { sessions } from '../../localDb/schema.js';
 

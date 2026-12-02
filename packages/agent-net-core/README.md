@@ -24,7 +24,7 @@ sim/mutants.py    往核心注入已知 bug，检验测试本身
 
 ## 使用方式
 
-Node/Desktop 包使用 `@cindy/agent-net-core/node`。正常构建运行 `node packages/agent-net-core/build.mjs`，
+Node/Desktop 包使用 `@aibert/agent-net-core/node`。正常构建运行 `node packages/agent-net-core/build.mjs`，
 只使用仓内 `prebuilt/core.wasm`（本次 365106 字节），无需用户安装 Rust。
 wasm 初始化把收发窗口设为 8192 个分片、每条流发送缓冲最多 24 MiB（`Config::default()` 仍是 128 和 1 MiB）：这两个只是按内存定的上限，
 实际在途量由拥塞控制按实测「带宽 × 往返」决定，发送缓冲跟着拥塞窗口放大（两倍，至少 1 MiB）。原因见

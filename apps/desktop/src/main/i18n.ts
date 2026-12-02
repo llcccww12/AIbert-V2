@@ -5,11 +5,11 @@ import ptPTCommon from '../renderer/i18n/locales/pt-PT/common.json';
 import ptBRCommon from '../renderer/i18n/locales/pt-BR/common.json';
 import lzhCommon from '../renderer/i18n/locales/zh-Hant-x-lzh/common.json';
 import lzhHansCommon from '../renderer/i18n/locales/zh-Hans-x-lzh/common.json';
-import { brandProductCopy, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { brandProductCopy, BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   defaultClassicalReplyStyleFor,
   type ClassicalReplyStyleId,
-} from '@cindy/maker-shared/classical-reply';
+} from '@aibert/maker-shared/classical-reply';
 
 import {
   DEFAULT_LOCALE,

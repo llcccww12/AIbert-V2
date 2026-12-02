@@ -37,7 +37,7 @@ import {
   type SetupTransferSecretsRequest,
   type SetupTransferSshRequest,
   type SetupTransferSshResult,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 const INFO = 'cindy-setup-transfer-v1';
 

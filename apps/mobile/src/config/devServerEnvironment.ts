@@ -6,7 +6,7 @@
  * `DEV_SERVER_ENVIRONMENT_SWITCH_ENABLED` 控制入口与行为。
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MOBILE_ALBERT_BRAND } from './branding';
+import { MOBILE_SOURCE_PREVIEW } from './branding';
 
 export type DevServerEnvironment = 'dev' | 'release';
 
@@ -27,9 +27,9 @@ export type DevServerEndpointStartupRunOutcome =
   | { ok: false; reason: string; canResetToDev: boolean };
 
 export const DEV_SERVER_ENVIRONMENT_SWITCH_ENABLED =
-  !MOBILE_ALBERT_BRAND && process.env.EXPO_PUBLIC_CINDY_AUTH_REGION === 'dev';
+  !MOBILE_SOURCE_PREVIEW && process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION === 'dev';
 
-const STORAGE_KEY = 'cindy.mobile.devServerEnvironment.release.v1';
+const STORAGE_KEY = 'aibert.mobile.devServerEnvironment.release.v1';
 const DEFAULT_ENVIRONMENT: DevServerEnvironment = 'dev';
 
 let activeEnvironment: DevServerEnvironment = DEFAULT_ENVIRONMENT;

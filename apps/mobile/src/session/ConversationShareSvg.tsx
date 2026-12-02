@@ -1,4 +1,3 @@
-import { MOBILE_ALBERT_BRAND } from "@/config/branding";
 import {
   forwardRef,
   createElement,
@@ -51,11 +50,11 @@ export interface ConversationShareSvgHandle {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const shareCharacterAsset = MOBILE_ALBERT_BRAND ? require("../../assets/share/albert-character.jpg") : require("../../assets/share/cindy-share-character.jpg");
+const shareCharacterAsset = require("../../assets/share/albert-character.jpg");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const shareLogoLightAsset = MOBILE_ALBERT_BRAND ? require("../../assets/albert-icon.png") : require("../../assets/login/login-wordmark.png");
+const shareLogoLightAsset = require("../../assets/albert-icon.png");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const shareLogoDarkAsset = MOBILE_ALBERT_BRAND ? require("../../assets/albert-icon.png") : require("../../assets/login/login-wordmark-dark.png");
+const shareLogoDarkAsset = require("../../assets/albert-icon.png");
 const SHARE_CHARACTER_SIZE = 22;
 const SHARE_LOGO_HEIGHT = 18;
 const SHARE_LOCKUP_GAP = 6;

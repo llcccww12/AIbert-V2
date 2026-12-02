@@ -3,7 +3,7 @@ import {
   HistoryViewController,
   projectHistoryView,
   type HistoryViewSnapshot,
-} from '@cindy/maker-shared/message-window';
+} from '@aibert/maker-shared/message-window';
 import { decodeRemoteHistory, encodeRemoteHistory, fitsRemoteHistoryCache } from '../../shared/remoteHistoryCache';
 import { readRemoteHistoryCache, remoteHistoryCacheWriter } from '../lib/remoteHistoryCache';
 import {

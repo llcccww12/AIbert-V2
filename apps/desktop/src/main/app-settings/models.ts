@@ -1,12 +1,12 @@
 import { manageAppPreferences } from './preferences.js';
-import { isModelVisible } from '@cindy/model-providers';
-import type { AppModelsRequest } from '@cindy/mcps';
+import { isModelVisible } from '@aibert/model-providers';
+import type { AppModelsRequest } from '@aibert/mcps';
 import type { registerProviderHandlers } from '../maker-ipc/providerHandlers.js';
 import { manageProviderConnection, type RequestProviderSecret } from './connections.js';
 import { parseMediaInvocationGuide } from '../../shared/mediaInvocation.js';
 import { getMediaGuide, fetchMediaInvocationGuide, localMediaGuides, resetExecutableMediaModelCache, supportsMediaCapability } from '../model-access/mediaModels.js';
-import { providerMediaGuideScope, providerMediaGuideTarget } from '../cindy-media/providerMediaRuntime.js';
-import { mediaGuideModel } from '../cindy-brain/customMediaConnection.js';
+import { providerMediaGuideScope, providerMediaGuideTarget } from '../local-media/providerMediaRuntime.js';
+import { mediaGuideModel } from '../plugin-runtime/customMediaConnection.js';
 import { fullModelCatalog, projectModelCatalog } from './modelCatalogProjection.js';
 
 type Actions = ReturnType<typeof registerProviderHandlers>;

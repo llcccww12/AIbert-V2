@@ -15,18 +15,18 @@
  * 桌面词典变化时,桌面改推一份只读全量快照;原有 invoke 拉取保留给旧版兼容兜底。
  */
 
-import { MAX_FRAME_BYTES } from '@cindy/device-link';
+import { MAX_FRAME_BYTES } from '@aibert/device-link';
 import type {
   MobileVoiceDictionaryMutateRequest,
   MobileVoiceDictionaryMutateResult,
   MobileVoiceDictionarySnapshotResult,
-} from '@cindy/maker-shared/device-link-contract';
-import { isCindyApp } from '@cindy/maker-shared/device-list';
+} from '@aibert/maker-shared/device-link-contract';
+import { isAIbertApp } from '@aibert/maker-shared/device-list';
 import {
   buildStateVersionVector,
   dictionaryTermKey,
   type VoiceDictionarySyncState,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 import {
   MAX_VOICE_INPUT_DICTIONARY_ALIASES,
@@ -108,7 +108,7 @@ export function shouldExchangeDictionaryWith(device: {
   app?: string;
   revoked: boolean;
 }): boolean {
-  return device.online && !device.revoked && isCindyApp(device.app) && isDesktopPlatform(device.platform);
+  return device.online && !device.revoked && isAIbertApp(device.app) && isDesktopPlatform(device.platform);
 }
 
 export function initVoiceDictionarySync(next: DictionarySyncTransport): void {

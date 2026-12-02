@@ -1,4 +1,4 @@
-import { decodeBase64Url, encodeBase64Url, utf8Bytes } from '@cindy/device-link';
+import { decodeBase64Url, encodeBase64Url, utf8Bytes } from '@aibert/device-link';
 export function fromBase64Url(text: string): Uint8Array {
   const result = decodeBase64Url(text);
   if (result === null) throw new Error('INVALID_BASE64URL');

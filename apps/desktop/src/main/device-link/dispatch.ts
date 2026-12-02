@@ -1,7 +1,7 @@
 import {
   parseSessionDeletionStatusRequest, SESSION_DELETE_STATUS_CHANNEL,
   TASK_ACTIVITY_CAPABILITY, TASK_ACTIVITY_SNAPSHOT, type ForegroundHostTaskActivity,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { readUsageWidgetSnapshot } from '../quota-overview/service.js';
 import type { configureStandbyGuestCleanup } from './providerShareAvailabilityGuests.js';
 import type { prepareShareAvailability } from './providerShareAvailability.js';
@@ -13,12 +13,12 @@ import { PROVIDER_SHARE_INSIGHTS_CHANNEL } from '../../shared/providerShareInsig
 import { PROVIDER_SHARE_AGENT_NET_LINK_CHANNEL } from '../../shared/providerShareAgentNetLink.js';
 import { sharedTaskRecoveryError } from '../../shared/sharedTaskRecovery.js';
 import { isIpcError } from '../../shared/ipc-errors.js';
-import { hasRichAnswer, compactRichAnswer, richAnswerText } from '@cindy/maker-shared/rich-answer';
+import { hasRichAnswer, compactRichAnswer, richAnswerText } from '@aibert/maker-shared/rich-answer';
 import type { RemoteAgentLimitUsage } from '../../shared/remoteAgentLimits.js';
 import type { executeTaskTags, TASK_TAG_CHANNEL } from '../localDb/ipc/taskTags.js';
 import { encodeMessageBodies, versionMessageBody } from './sessionMessageReuse.js';
-import type { TaskTagRequest } from '@cindy/maker-shared';
-import type { TokenSpeedSnapshot } from '@cindy/maker-shared/usage-format';
+import type { TaskTagRequest } from '@aibert/maker-shared';
+import type { TokenSpeedSnapshot } from '@aibert/maker-shared/usage-format';
 import {
   AGENT_NET_SWITCH_CHANNEL,
   PEER_APP_UPDATE_CHANNEL,
@@ -49,7 +49,7 @@ import {
   MESSAGE_BODY_FORMAT,
   PROVIDER_METADATA_TRUST_MS,
   readProviderMetadataContinuity,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { requestFilePeer, stopFilePeers } from './filePeer';
 import type { requestTaskMigration } from '../task-migration/service';
 import { normalizeProviderOrder } from "../../shared/providerOrder.js";
@@ -81,7 +81,7 @@ import { compactToolCardResult } from '../../shared/toolResultPersistCap.js';
  * 本地 settings(第二道),server 缓存陈旧 / 被绕过时兜底。
  */
 
-import { StallDiagnostics, diagnosticChannel, diagnosticRef, diagnosticOperation, shortDeviceRef, invokeIntendedHoldMs } from '@cindy/device-link';
+import { StallDiagnostics, diagnosticChannel, diagnosticRef, diagnosticOperation, shortDeviceRef, invokeIntendedHoldMs } from '@aibert/device-link';
 import { RemoteInvokeTiming, observeRemoteInvoke } from './remoteInvokeTiming.js';
 import type { delegatedProviderShareGuestAccess, delegatedProviderShareLeases, invalidateProviderShareDelegation, locallyProvenProviderShareDelegation } from './providerShareDelegatedAccess.js';
 import { observeRemoteSendPush } from './remoteSendTrace.js';
@@ -145,28 +145,28 @@ import {
   type MakerEventBatchPayload,
   type PushOwnerStamp,
   type Topic,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { withoutPluginEngineSwitchIntent } from './pluginEngineSwitchIntentPush.js';
 import {
   DEVICE_LINK_RECONCILIATION_PROBE_MARKER,
   type MobileVoiceDictionaryLearningRequest,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 import {
   isProviderConnectionIcon, isProviderConnectionImage,
   resolveProviderLogoKind,
   type ProviderLogoKind,
   type ProviderLogoRouting,
-} from '@cindy/model-providers/branding';
-import { isModelVisible } from '@cindy/model-providers/sections';
+} from '@aibert/model-providers/branding';
+import { isModelVisible } from '@aibert/model-providers/sections';
 import type { app } from 'electron';
 import type { remoteDesktop, requestRemoteDesktop } from '../remote-desktop';
 import type { remoteCredentialHost } from '../remote-desktop/credentialHost';
-import { ORCA_REMOTE_WORKER_MODELS_CHANNEL, ORCA_REMOTE_WORKER_OPEN_CHANNEL, REMOTE_DESKTOP_CHANNEL, type OrcaRemoteWorkerModelsResult } from '@cindy/device-link';
-import { SESSION_INVOKE_REPLAY, type PeerInvokePayload, type PeerLinks } from '@cindy/agent-net';
+import { ORCA_REMOTE_WORKER_MODELS_CHANNEL, ORCA_REMOTE_WORKER_OPEN_CHANNEL, REMOTE_DESKTOP_CHANNEL, type OrcaRemoteWorkerModelsResult } from '@aibert/device-link';
+import { SESSION_INVOKE_REPLAY, type PeerInvokePayload, type PeerLinks } from '@aibert/agent-net';
 import { isDeferredHistoryPush, deferredToolBoundary, buildHistoryWorkPatch, thinkingDeltaUpdatesWorkLine } from './historyViewPush';
 import { clearHistoryViewDeltas, withoutHistoryViewDeltaToken } from './historyViewDelta';
-import { HISTORY_WORK_PATCH_CHANNEL } from '@cindy/maker-shared/message-window';
-import { mapHistoryViewMessages, type HistoryMessageSource, type HistoryViewItem } from '@cindy/maker-shared/message-window';
+import { HISTORY_WORK_PATCH_CHANNEL } from '@aibert/maker-shared/message-window';
+import { mapHistoryViewMessages, type HistoryMessageSource, type HistoryViewItem } from '@aibert/maker-shared/message-window';
 import { createLogger } from '../logger';
 import { projectMobileMessagePage, projectMobileToolPush } from './mobileToolProjection';
 import { createToolBodyPushProjector } from './toolBodyProjection';
@@ -174,7 +174,7 @@ import { createToolResultLiveLimiter } from './toolResultLiveLimit';
 import { normalizeSessionProviderId } from '../maker-host/session-provider-store.js';
 import type { DeviceLinkSettings, readDeviceLinkSettings } from './settings-store.desktop';
 import type { noteControllerAccessAllowed, noteControllerAccessDenied, syncRemoteControlAccessGeneration } from './remoteControlAccess.js';
-import { PLUGIN_OAUTH_CHANNEL, PROVIDER_GROUP_CHANGED_CHANNEL, PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { PLUGIN_OAUTH_CHANNEL, PROVIDER_GROUP_CHANGED_CHANNEL, PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 import { CONTROLLED_MODEL_CATALOG_CHANGED } from '../../shared/controlledModelCatalog.js';
 import type { requestPluginOauth, invalidatePluginOauth } from '../plugin-oauth/runtime.js';
 import type { dispatchLocalInvoke } from './invoke-registry';
@@ -184,14 +184,14 @@ import type {
 } from './remoteBotSessionBoundary.js';
 import { getControllerPlatform, isMobilePlatform } from './controllerPlatform';
 import { getDeviceLinkInvokeContext, runDeviceLinkInvokeContext } from './invoke-context';
-import { ORCA_WORKER_PERMISSION_PREFERENCE } from '@cindy/device-link';
+import { ORCA_WORKER_PERMISSION_PREFERENCE } from '@aibert/device-link';
 import {
   redactInputProjectionForSharedGuest,
   redactMessageRowForSharedGuest,
   redactSessionRowForSharedGuest,
   redactSharedGuestPush,
 } from './sharedTaskMessageOrigin';
-import { isProviderSharePeer, isScopedPeer, isSharedTaskPeer, parseProviderSharePeer, PROVIDER_SHARE_RELAY_CAPABILITY, SHARED_TASK_CAPABILITY } from '@cindy/device-link';
+import { isProviderSharePeer, isScopedPeer, isSharedTaskPeer, parseProviderSharePeer, PROVIDER_SHARE_RELAY_CAPABILITY, SHARED_TASK_CAPABILITY } from '@aibert/device-link';
 import type { captureSharedTaskPeer, captureSharedTaskPush, assertSharedTaskInvoke, sharedTaskMetadataTopic, sharedTaskAccessFailure } from './sharedTaskDispatch.js';
 import { runAsBackgroundDbRpc } from '../localDb/client/rpcAdmission.js';
 import type { fetchLocalMediaToOss } from './mediaFetch';
@@ -218,7 +218,7 @@ import type {
   sanitizeBotAuthorizationMetaForRemote,
   projectInteractionDismissedForRemote,
   projectInteractionRequestForRemote,
-} from '../cindy-brain/ghostSetupInteractionBridge.js';
+} from '../plugin-runtime/ghostSetupInteractionBridge.js';
 import type {
   remoteWorkingDirRejectionToIpcError,
   RemoteWorkingDirGuard,
@@ -1343,17 +1343,17 @@ function projectInvokeResultForTunnel(
     }
     // A display-only capability survives route redaction. Never forward a stored hint.
     delete rest.zhipuCodingPlanUsage;
-    const view = p as unknown as import('@cindy/model-providers').ProviderView;
+    const view = p as unknown as import('@aibert/model-providers').ProviderView;
     if (sameAccountController && readZhipuCodingPlanAccountUsage && view.remoteInvocationEnabled === true
       && view.connected && !view.suspended && !view.removed && view.auth?.method === 'apiKey'
       && Object.values(view.routing ?? {}).some(isZhipuCodingPlanRoute)) rest.zhipuCodingPlanUsage = true;
     delete rest.kimiCodingUsageAgents;
     const kimiAgents = (['claude-code', 'codex', 'pi'] as const)
-      .filter(agent => isKimiCodingProvider(p as unknown as import('@cindy/model-providers').Provider, agent));
+      .filter(agent => isKimiCodingProvider(p as unknown as import('@aibert/model-providers').Provider, agent));
     if (kimiAgents.length) rest.kimiCodingUsageAgents = kimiAgents;
     delete rest.opencodeGoUsageAgents;
     const opencodeGoAgents = (['claude-code', 'codex', 'pi'] as const)
-      .filter(agent => isOpenCodeGoProvider(p as unknown as import('@cindy/model-providers').Provider, agent));
+      .filter(agent => isOpenCodeGoProvider(p as unknown as import('@aibert/model-providers').Provider, agent));
     if (opencodeGoAgents.length) rest.opencodeGoUsageAgents = opencodeGoAgents;
     rest.routing = projectRoutingForDisplay(p.routing);
     return rest;

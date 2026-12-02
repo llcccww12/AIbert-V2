@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
-import type { IMHost } from '@cindy/im';
-import type { WechatTransport } from '@cindy/wechat-ilink';
+import type { IMHost } from '@aibert/im';
+import type { WechatTransport } from '@aibert/wechat-ilink';
 import type { DbClient } from '../../../localDb/client/DbClient';
 import type { WechatIMDeps } from '../WechatIM';
 

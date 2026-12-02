@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AsrEvent } from '@cindy/voice-input-core';
-import { DictationRefiner } from '@cindy/voice-input-core';
+import type { AsrEvent } from '@aibert/voice-input-core';
+import { DictationRefiner } from '@aibert/voice-input-core';
 
 // #6656 / discussion_r4399404049: invoke the handlers registered by real main,
 // with the real controller/queue. Only Electron, account services and providers
@@ -79,7 +79,7 @@ vi.mock('../../secrets/providerSecretStore.js', () => ({ getProviderSecretStore:
 vi.mock('../../security/trustedAppRenderer.js', () => ({ assertTrustedAppRendererEvent: vi.fn() }));
 vi.mock('../../model-access/gatewayKeyRejection.js', () => ({ reportCindyGatewayKeyRejected: vi.fn() }));
 vi.mock('../FallbackAsrProvider.js', () => ({ FallbackAsrProvider: m.Provider }));
-vi.mock('../CindyVoiceSessionClient.js', () => ({ CINDY_MANAGED_REFINER_PROVIDER: 'auto',
+vi.mock('../AIbertVoiceSessionClient.js', () => ({ CINDY_MANAGED_REFINER_PROVIDER: 'auto',
   CindyVoiceRunContext: class {
     refineRequestBudget() { return 1; }
     supportsRefinementContextField(field: string) { return m.supportedContextFields.includes(field); }

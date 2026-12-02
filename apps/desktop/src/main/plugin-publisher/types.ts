@@ -2,7 +2,7 @@ import type {
   PluginMemberReleaseReviewStatus,
   PluginMemberUploadFailure,
   PluginMemberUploadStatus,
-} from '@cindy/plugin-protocol';
+} from '@aibert/plugin-protocol';
 
 export const PLUGIN_MEMBER_PUBLISHER_GHOST_ID = 'cindy-publisher';
 

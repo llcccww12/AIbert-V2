@@ -1,4 +1,4 @@
-import { isTerminalAgentErrorEvent, type AgentEvent, type Session } from '@cindy/maker-core';
+import { isTerminalAgentErrorEvent, type AgentEvent, type Session } from '@aibert/maker-core';
 import type { RegionalMoney } from '../../shared/regionalMoney.js';
 import { buildTurnUsageDetails } from '../../shared/turnUsageDetails.js';
 import { captureDataOwnerBroadcastScope } from '../device-link/broadcast-tap.js';

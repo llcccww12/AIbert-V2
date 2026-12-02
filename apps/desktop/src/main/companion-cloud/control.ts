@@ -1,7 +1,7 @@
 import {
   COMPANION_CLOUD_CAPS_CHANNEL, COMPANION_CLOUD_FLUSH_CHANNEL, COMPANION_CLOUD_HAND_OVER_CHANNEL,
   COMPANION_CLOUD_MERGE_CHANNEL, COMPANION_CLOUD_TARGETS_CHANNEL, type CompanionCloudCaps, type CompanionCloudRemoteActionResult,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { CompanionSwitchOptions } from '../../shared/companionCloud.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import type { CompanionCloudRuntime } from './runtime.js';

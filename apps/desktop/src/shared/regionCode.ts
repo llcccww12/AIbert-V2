@@ -14,7 +14,7 @@
  *  1. 产品叙事硬规则(DESIGN.md §16.3「给 global 恢复徽标即回退该决策,不得
  *     回退」;产品侧同源条款 region-and-editions.md §2.3)——Cindy 默认版本不给
  *     自己贴标签自证是全球版,只标为特定法规单独构建的版本;
- *  2. global 是 DEFAULT_CINDY_REGION,「没有这一行」因此是个有含义的信号,不是
+ *  2. global 是 DEFAULT_APP_REGION,「没有这一行」因此是个有含义的信号,不是
  *     漏附加。新增区域时要么给代号,要么明确复用这条默认语义,别让第二个区域也
  *     落进 null——那样两个区域就又分不清了。
  *
@@ -25,13 +25,13 @@
  * 当界面文案用。各链路 i18n 值与本常量的一致性由
  * `renderer/__tests__/regionCode.consistency.test.ts` 逐链路逐区域逐语言断言。
  *
- * Record<CindyRegion, …> 是 exhaustiveness 哨兵:`CindyRegion` 新增取值时本对象
+ * Record<AppRegion, …> 是 exhaustiveness 哨兵:`AppRegion` 新增取值时本对象
  * 会编译报错,提醒一并决定新区域标不标、补齐各链路的四语 key。
  */
 
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
-export const CINDY_REGION_CODE: Readonly<Record<CindyRegion, string | null>> = Object.freeze({
+export const CINDY_REGION_CODE: Readonly<Record<AppRegion, string | null>> = Object.freeze({
   cn: 'CN',
   global: null,
   dev: 'Dev',
@@ -42,10 +42,10 @@ export const CINDY_REGION_CODE: Readonly<Record<CindyRegion, string | null>> = O
  *
  * ⚠️ 判定用「取到的是字符串」而不是「!== null」:未知 region 在表里取不到值,拿到的是
  * `undefined`,而 `undefined !== null` 成立——那样会把未知区域误判成要标注,继续走进
- * 有代号的渲染分支。类型上 `CindyRegion` 已穷举,但 issue 链路的 region 来自 IPC
+ * 有代号的渲染分支。类型上 `AppRegion` 已穷举,但 issue 链路的 region 来自 IPC
  * payload,运行期不受类型保证,这里必须自己 fail-closed(呼应 IssueConfirmCard 的
  * 「region 缺失时按不标处理,不猜」)。
  */
-export function shouldLabelRegion(region: CindyRegion | undefined): boolean {
+export function shouldLabelRegion(region: AppRegion | undefined): boolean {
   return !!region && typeof CINDY_REGION_CODE[region] === 'string';
 }

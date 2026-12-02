@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ForkTarget } from '@cindy/maker-shared/fork-request';
+import type { ForkTarget } from '@aibert/maker-shared/fork-request';
 import { ModelRouteSelectorContent } from '@/components/new-chat/ModelRouteSelector';
 import { useTransientModelPickerPreferences } from '@/components/new-chat/modelPickerPreferences';
 import { useModelPickerAgents } from '@/hooks/useAvailableAgents';

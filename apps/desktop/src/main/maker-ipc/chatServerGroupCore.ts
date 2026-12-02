@@ -8,11 +8,11 @@ import {
   readBotGroupTaskCard, readBotGroupThreadShareCard, readImportedBotGroupRuntimeFailureCode,
   type BotGroupAttachment, type BotGroupMemberView, type BotGroupMessageView, type BotGroupThreadShareView,
   type GroupRepository,
-} from '@cindy/maker-shared/botGroupChat';
+} from '@aibert/maker-shared/botGroupChat';
 import {
   chatGroupInvitationActor, chatGroupManagementActor, chatGroupMemberName, chatGroupOwnerName,
   chatGroupOwnCompanionRemoval, latestBotGroupMessage,
-} from '@cindy/maker-shared/botGroupPresentation';
+} from '@aibert/maker-shared/botGroupPresentation';
 import { notificationPreview } from '../notificationPreview.js';
 
 export interface Actor { id: string; kind: string; externalId: string; name: string; avatar?: string | null; avatarSource?: string | null; homeDeviceId?: string | null; disabled?: boolean }

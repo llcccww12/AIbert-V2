@@ -5,7 +5,7 @@ import AppKit
 // matter here: counting their writes catches the reported redraw trigger even when
 // the final pixels are unchanged. The minimal regression is the same view applied twice.
 // Tier: explicit macOS native integration (Swift/AppKit), outside the unit pool.
-// No status item, panel, account, IPC, or running Cindy instance is created.
+// No status item, panel, account, IPC, or running AIbert instance is created.
 
 struct ButtonWrites: Equatable {
   var image = 0
@@ -85,7 +85,7 @@ enum StatusButtonTests {
       StatusButtonPresentation.update(button, view: try view(title: "", headline: "Updated quota"))
       check(button.writes == ButtonWrites(title: 1, position: 1, label: 1), "icon-only mode clears title and layout")
       check(button.attributedTitle.string.isEmpty && button.imagePosition == .imageOnly, "icon-only result")
-      check(button.accessibilityLabel() == "Cindy", "icon-only accessibility label")
+      check(button.accessibilityLabel() == "AIbert", "icon-only accessibility label")
       button.writes = ButtonWrites()
       StatusButtonPresentation.update(button, view: try view(title: "", headline: "Updated quota"))
       check(button.writes == ButtonWrites(), "repeated icon-only update is a no-op")
@@ -96,7 +96,7 @@ enum StatusButtonTests {
       button.writes = ButtonWrites()
       StatusButtonPresentation.update(button, view: nil)
       check(button.writes == ButtonWrites(title: 1, position: 1, label: 1, tooltip: 1), "empty view clears stale text")
-      check(button.toolTip == nil && button.accessibilityLabel() == "Cindy", "empty view clears tooltip and accessibility")
+      check(button.toolTip == nil && button.accessibilityLabel() == "AIbert", "empty view clears tooltip and accessibility")
       button.writes = ButtonWrites()
       StatusButtonPresentation.update(button, view: nil)
       check(button.writes == ButtonWrites(), "repeated empty view is a no-op")

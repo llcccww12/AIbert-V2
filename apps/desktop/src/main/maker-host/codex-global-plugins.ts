@@ -8,7 +8,7 @@ import yaml from 'js-yaml';
 import {
   isCodexExplicitOnlyOverlayRoute,
   type CapabilityRoutingPolicy,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import {
   ensureDirectoryLink,

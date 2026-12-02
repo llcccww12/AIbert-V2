@@ -12,7 +12,7 @@
  *  - 游标分页, 单次硬上限 500, 调用方多次串联拉全量。
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { z } from 'zod';
 
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';

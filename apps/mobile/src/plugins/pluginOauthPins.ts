@@ -1,7 +1,7 @@
 import { oauthUtf8Bytes } from "./pluginOauthCrypto";
 import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex } from "@noble/hashes/utils";
-import type { PluginOauthPeerIdentity } from "@cindy/device-link";
+import type { PluginOauthPeerIdentity } from "@aibert/device-link";
 
 type PinStore = {
   get(key: string): Promise<string | null>;
@@ -21,7 +21,7 @@ export async function pinMobilePluginIdentity(
     localDeviceId,
     identity.deviceId,
   ]);
-  const key = `cindy.pluginOauthIdentity.v1.${bytesToHex(sha256(oauthUtf8Bytes(scope)))}`;
+  const key = `aibert.pluginOauthIdentity.v1.${bytesToHex(sha256(oauthUtf8Bytes(scope)))}`;
   const previousOperation = pending.get(key) ?? Promise.resolve();
   const operation = previousOperation
     .catch(() => {})

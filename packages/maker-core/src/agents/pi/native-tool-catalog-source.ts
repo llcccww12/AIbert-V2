@@ -1,6 +1,6 @@
-/** Public ExtensionAPI calls, included in the existing Cindy bridge only. */
+/** Public ExtensionAPI calls, included in the existing AIbert bridge only. */
 export const PI_NATIVE_TOOL_CATALOG_SOURCE = String.raw`
-async function callCindyNativeToolCatalog(pi: any, method: string, args: unknown[]): Promise<unknown> {
+async function callAIbertNativeToolCatalog(pi: any, method: string, args: unknown[]): Promise<unknown> {
   switch (method) {
     case 'getAllTools':
       if (typeof pi.getAllTools !== 'function') break;

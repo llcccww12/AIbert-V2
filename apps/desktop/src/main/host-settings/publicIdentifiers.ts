@@ -1,4 +1,4 @@
-import { BUNDLED_CATALOG, type Catalog } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type Catalog } from '@aibert/model-providers';
 import type { SettingsPublicIdentifiers } from './snapshotProjectionV2.js';
 
 /** 随包公开目录的精确成员关系。不用活动目录、模糊别名、前缀或当前账号可用性作证明。 */

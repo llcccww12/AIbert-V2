@@ -100,8 +100,8 @@ import { readChatBackgroundEnabled } from '../notifications/chatBackground';
 
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 
-const REGISTERED_KEY = 'cindy.push.registered';
-const PENDING_KEY = 'cindy.push.pendingUnregister';
+const REGISTERED_KEY = 'aibert.push.registered';
+const PENDING_KEY = 'aibert.push.pendingUnregister';
 const DEV_REGISTERED_KEY = `${REGISTERED_KEY}.dev`;
 const RELEASE_REGISTERED_KEY = `${REGISTERED_KEY}.release`;
 const DEV_PENDING_KEY = `${PENDING_KEY}.dev`;
@@ -232,13 +232,13 @@ describe('push notification realm routing', () => {
   });
 
   it('keeps a foreground task reminder in the tray without adding a banner', async () => {
-    store.set('cindy.push.enabled', '1');
+    store.set('aibert.push.enabled', '1');
     configureForegroundNotificationBehavior();
     const handler = mocks.setNotificationHandler.mock.calls.at(-1)![0];
     expect(await handler.handleNotification({ request: { content: { data: { deepLink: '/sessions/task' } } } }))
       .toEqual({ shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false });
     expect(mocks.setBadgeCountAsync).not.toHaveBeenCalled();
-    store.set('cindy.push.enabled', '0');
+    store.set('aibert.push.enabled', '0');
     mocks.setBadgeCountAsync.mockClear();
     expect(await handler.handleNotification({ request: { content: { data: { deepLink: '/sessions/task' } } } }))
       .toMatchObject({ shouldShowList: false, shouldSetBadge: false });
@@ -249,7 +249,7 @@ describe('push notification realm routing', () => {
   // push preferences. Existing tray tests cover ordinary pushes, not failed
   // replies while push is disabled. Unit, real foreground handler; no native IO.
   it.each([true, false])('shows an action failure only in its current lifecycle (current=%s)', async current => {
-    store.set('cindy.push.enabled', '0');
+    store.set('aibert.push.enabled', '0');
     configureForegroundNotificationBehavior(() => true, () => current);
     const handler = mocks.setNotificationHandler.mock.calls.at(-1)![0];
     const notification = { request: { content: { data: { deepLink: '/sessions/task', cindyActionResult: true } } } };
@@ -305,7 +305,7 @@ describe('push notification realm routing', () => {
   // A confirmed upload is reusable until another writer (e.g. token rotation)
   // starts changing it. Exercise the real mutation queue and both HTTP endpoints.
   it('reuses a confirmed registration on recovery and repairs a later failed rotation', async () => {
-    store.set('cindy.push.enabled', '1');
+    store.set('aibert.push.enabled', '1');
     const apiFetch = vi.fn().mockResolvedValue({ registered: true });
     await syncPushRegistration({ enabled: true, apiFetch });
     apiFetch.mockClear();
@@ -328,7 +328,7 @@ describe('push notification realm routing', () => {
       return { registered: true };
     });
     await expect(syncPushRegistration({ enabled: true, apiFetch: apiFetch as any })).rejects.toThrow();
-    const raw = store.get('cindy.push.lastRegistration')!;
+    const raw = store.get('aibert.push.lastRegistration')!;
     const result = JSON.parse(raw);
     expect(result).toMatchObject({ realm: 'cn', appVariant: 'cn', apnsEnv: 'sandbox', stage: 'failed:registering' });
     expect(result.endpoints).toEqual(expect.arrayContaining([
@@ -352,7 +352,7 @@ describe('push notification realm routing', () => {
     });
     await syncPushRegistration({ enabled: true, apiFetch });
     await Promise.all(events.splice(0));
-    const record = JSON.parse(store.get('cindy.push.lastRegistration')!);
+    const record = JSON.parse(store.get('aibert.push.lastRegistration')!);
     expect(record).toMatchObject({ stage: 'registered', apnsEnv: 'sandbox' });
     expect(record.endpoints).toEqual(expect.arrayContaining([{ service: 'device-link', outcome: 'accepted' }]));
   });
@@ -362,9 +362,9 @@ describe('push notification realm routing', () => {
     const apiFetch = vi.fn().mockResolvedValue({ registered: true });
     await expect(syncPushRegistration({ enabled: true, apiFetch })).rejects.toThrow();
     expect(apiFetch).not.toHaveBeenCalled();
-    expect(JSON.parse(store.get('cindy.push.lastRegistration')!)).toMatchObject({ stage: 'failed:device-token' });
+    expect(JSON.parse(store.get('aibert.push.lastRegistration')!)).toMatchObject({ stage: 'failed:device-token' });
     await syncPushRegistration({ enabled: true, apiFetch });
-    expect(JSON.parse(store.get('cindy.push.lastRegistration')!)).toMatchObject({ stage: 'registered' });
+    expect(JSON.parse(store.get('aibert.push.lastRegistration')!)).toMatchObject({ stage: 'registered' });
   });
 
   // Unit r4512939585: first opt-in must notify the direct receiver before Google
@@ -445,7 +445,7 @@ describe('push notification realm routing', () => {
     await expect(syncPushRegistration({ enabled: true, apiFetch: apiFetch as any })).resolves.toBe('registered');
     expect(readAndroidPushAvailability()).toBe('unavailable');
     expect(await readChatBackgroundEnabled()).toBe(true);
-    const status = JSON.parse(store.get('cindy.push.lastRegistration')!);
+    const status = JSON.parse(store.get('aibert.push.lastRegistration')!);
     expect(status.endpoints).toContainEqual({
       service: path === '/v1/push-token' ? 'chat' : 'device-link', outcome: 'accepted',
       ...(typeof response?.deliveryConfigured === 'boolean' ? { deliveryConfigured: response.deliveryConfigured } : {}),
@@ -455,7 +455,7 @@ describe('push notification realm routing', () => {
     const apiFetch = vi.fn(async (path: string) => ({ registered: true, deliveryConfigured: path !== '/v1/push-token' }));
     await expect(syncPushRegistration({ enabled: true, apiFetch: apiFetch as any })).resolves.toBe('registered');
     expect(apiFetch).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(store.get('cindy.push.lastRegistration')!)).toMatchObject({ stage: 'registered', endpoints: expect.arrayContaining([
+    expect(JSON.parse(store.get('aibert.push.lastRegistration')!)).toMatchObject({ stage: 'registered', endpoints: expect.arrayContaining([
       { service: 'device-link', outcome: 'accepted', deliveryConfigured: true },
       { service: 'chat', outcome: 'accepted', deliveryConfigured: false },
     ]) });
@@ -488,7 +488,7 @@ describe('push notification realm routing', () => {
   });
   // Same group, another thread must still be noticeable while reading the main timeline.
   it('passes the thread route to the foreground visibility gate', async () => {
-    store.set('cindy.push.enabled', '1');
+    store.set('aibert.push.enabled', '1');
     const room = '00000000-0000-4000-8000-000000000001';
     const message = '00000000-0000-4000-8000-000000000002';
     const thread = '00000000-0000-4000-8000-000000000003';

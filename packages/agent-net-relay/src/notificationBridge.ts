@@ -1,6 +1,6 @@
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { stripTrailingSlashes } from '@cindy/agent-net-protocol';
+import { stripTrailingSlashes } from '@aibert/agent-net-protocol';
 import type { RelayOptions } from './server.js';
 export interface NotificationBridgeConfig { url: string; secretFile: string; }
 /** Shared Node-host configuration for embedded and CLI relays. The secret is

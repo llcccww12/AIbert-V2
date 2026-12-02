@@ -42,7 +42,7 @@ test('supervised terminal forwards the same credential certificate as the legacy
   assert.equal(start({ TEST_SHELL_IDENTITY: previous }), previous);
   // Multiple identities must not pick an arbitrary certificate.
   assert.equal(start({}), '');
-  put(path.join(data, 'remote-desktop/native-credentials/old/cindy-macos-remote-credentials'), 'fixture');
+  put(path.join(data, 'remote-desktop/native-credentials/old/aibert-macos-remote-credentials'), 'fixture');
   assert.equal(start({}), previous);
 });
 

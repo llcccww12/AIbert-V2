@@ -1,7 +1,7 @@
 import { recordStandbyUsage, flushStandbyUsage } from '../../device-link/providerShareAvailabilityUsage.js';
 import { prepareShareAvailability, acceptShareAvailability, beginShareAvailabilityTurn } from '../../device-link/providerShareAvailability.js';
 import { assertMemberBudget, memberBudgetDenial, memberBudgetAllows } from '../../device-link/providerShareBudgetRuntime.js';
-import { generateSharedSubscriptionImage } from '../../cindy-media/providerMediaRuntime.js';
+import { generateSharedSubscriptionImage } from '../../local-media/providerMediaRuntime.js';
 import { onRemoteAgentLimitsChanged, readRemoteAgentLimitsState } from './limitsStore.js';
 import { createGuestHomeRetentionSweeper, type GuestHomeRetentionSweeper } from './guestHomeRetention.js';
 import { effectiveGuestHomeRetentionDays } from '../../../shared/remoteAgentLimits.js';
@@ -17,13 +17,13 @@ import { nativeHistoryStorage } from '../nativeHistoryStorage';
 import fsp from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 
-import { isProviderSharePeer, parseProviderSharePeer, providerShareGuestPeer, REMOTE_AGENT_KINDS, REMOTE_AGENT_PLUGIN_ENGINE_KIND, type RemoteAgentRequest } from '@cindy/device-link';
+import { isProviderSharePeer, parseProviderSharePeer, providerShareGuestPeer, REMOTE_AGENT_KINDS, REMOTE_AGENT_PLUGIN_ENGINE_KIND, type RemoteAgentRequest } from '@aibert/device-link';
 import {
   isPluginEngineModelTurnedOff,
   isPluginEngineOfferedRemotely,
   isPluginEngineOfferedToGuests,
 } from '../../maker-host/pluginEngineRemoteUse.js';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { hostedStartOptions } from './hostedStartOptions.js';
 export { hostedStartOptions } from './hostedStartOptions.js';
 
@@ -71,7 +71,7 @@ import { createGuestProviderRouteBinder, guestProviderModelIds, resolveGuestProv
 import { createRemoteAgentHost, type GroupRelayLoad, type HostedStartInput, type RemoteAgentHost, type RunUsageRecord } from './runHost';
 import { reshareKeyForGuest } from './groupRelay.js';
 import { purgeClaudeHostedSessionArtifacts, purgeClaudeHostedTranscripts, purgePiHostedSubagentRuns } from './transcripts';
-import { captureGeneratedImageStorage, generatedImageErrorCode, handleGeneratedImageArtifacts, prepareGeneratedImageTransport } from '../../cindy-media/generatedImageStorage';
+import { captureGeneratedImageStorage, generatedImageErrorCode, handleGeneratedImageArtifacts, prepareGeneratedImageTransport } from '../../local-media/generatedImageStorage';
 
 const log = createLogger('remote-agent:host');
 

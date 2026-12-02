@@ -1,4 +1,4 @@
-import { providerPresetOAuth } from '@cindy/model-providers';
+import { providerPresetOAuth } from '@aibert/model-providers';
 /**
  * generic-oauth Runner + oauth-token 路由分支 + active-catalog 发现模型泛化 merge 单测。
  *
@@ -15,7 +15,7 @@ import { providerPresetOAuth } from '@cindy/model-providers';
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-import type { OAuthProviderDescriptor, ProviderView } from '@cindy/model-providers';
+import type { OAuthProviderDescriptor, ProviderView } from '@aibert/model-providers';
 import { fetchSavedOAuthProviderModels } from '../provider-model-fetch.js';
 
 import {

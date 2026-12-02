@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { resolveAgentCredentialMode, type AgentKind } from '@cindy/maker-core';
+import { resolveAgentCredentialMode, type AgentKind } from '@aibert/maker-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -19,7 +19,7 @@ import type { MakerSessionCreateOpts } from '../sessionRequest';
 import { CredentialModeSwitchBusyError } from '../../maker-host/codex-credential-switch';
 import { isActiveWorkerStatus } from '../../../shared/orca-worker-status';
 import { deviceAvailableModels, deviceWorkerRoutingContext, sshCodexWorkerRoutingContext } from '../orcaProviderRoutingContext';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { resolveSessionGitDir, resolveWorkerInheritedDirectory } from '../../git-context/sessionDirResolver';
 import { admitPluginEngineSwitchTarget } from '../pluginEngineSessionAdmission';
 import type { PluginEngineView } from '../../../shared/pluginEngines';

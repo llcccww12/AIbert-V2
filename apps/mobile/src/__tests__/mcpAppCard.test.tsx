@@ -4,8 +4,8 @@ import { act, createElement, useEffect, useImperativeHandle, useRef } from 'reac
 import { createRoot } from 'react-dom/client';
 import { Script } from 'node:vm';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
-import { mcpAppSandboxDocument } from '@cindy/maker-shared/mcp-apps';
+import { sharedTaskHostPeer } from '@aibert/device-link';
+import { mcpAppSandboxDocument } from '@aibert/maker-shared/mcp-apps';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MCP_APP_DEFAULT_HEIGHT, McpAppView } from '../session/mcpAppView';
 import { MessageListVisibility, MessageListVisibilityContext } from '../session/messageListVisibility';
@@ -17,7 +17,7 @@ it('keeps focus geometry local and rejects invalid or stale focus events', async
   const invoke = vi.fn();
   const view = new McpAppView(invoke, 'device', 'task', 'card', () => {}, () => {}, async () => {}, 0);
   const receive = (params: unknown, key = view.bridgeKey) => view.receive(JSON.stringify({ key,
-    message: { jsonrpc: '2.0', method: 'ui/notifications/cindy-mobile-focus', params } }));
+    message: { jsonrpc: '2.0', method: 'ui/notifications/aibert-mobile-focus', params } }));
   receive({ top: 80, bottom: 200 });
   expect(view.state.focus).toEqual({ top: 80, bottom: 200 });
   receive({ top: -10, bottom: 999999 });
@@ -77,7 +77,7 @@ it('reveals the focused field again after keyboard layout and releases it on blu
     </MessageListKeepKeyboardContext.Provider>
   </MessageListRevealContext.Provider>));
   const send = (params: unknown) => state.props.onMessage({ nativeEvent: { data: JSON.stringify({
-    key: state.prepare.mock.calls[0][1], message: { jsonrpc: '2.0', method: 'ui/notifications/cindy-mobile-focus', params },
+    key: state.prepare.mock.calls[0][1], message: { jsonrpc: '2.0', method: 'ui/notifications/aibert-mobile-focus', params },
   }) } });
   await act(async () => send({ top: 80, bottom: 200 }));
   await act(async () => { await vi.advanceTimersByTimeAsync(20); });
@@ -103,7 +103,7 @@ it('retains the focused document across viewability changes until blur', async (
   </MessageListKeepKeyboardContext.Provider>;
   await act(async () => render(card(true)));
   const send = (params: unknown) => state.props.onMessage({ nativeEvent: { data: JSON.stringify({
-    key: state.prepare.mock.calls[0][1], message: { jsonrpc: '2.0', method: 'ui/notifications/cindy-mobile-focus', params },
+    key: state.prepare.mock.calls[0][1], message: { jsonrpc: '2.0', method: 'ui/notifications/aibert-mobile-focus', params },
   }) } });
   await act(async () => send({ top: 80, bottom: 200 }));
   const slot = container.querySelector('[data-slot]')?.getAttribute('data-slot');
@@ -610,7 +610,7 @@ function pageMessage(method: string, params?: Record<string, unknown>, id?: numb
   state.props.onMessage({ nativeEvent: { data: JSON.stringify({ key: state.prepare.mock.calls.at(-1)![1],
     message: { jsonrpc: '2.0', method, params, id } }) } });
 }
-const heightStorageKey = () => 'cindy.mobile.mcpAppHeights.v1.' + getMobileAuthOwner().accountKey;
+const heightStorageKey = () => 'aibert.mobile.mcpAppHeights.v1.' + getMobileAuthOwner().accountKey;
 
 // #11918, unit: a rotation between remount and the first page measurement
 // must discard the old width's cached height through the real card layout event.

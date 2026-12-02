@@ -1,6 +1,6 @@
 ---
 name: cloud-instance-dev
-description: How to install software and use Docker on this Cindy cloud instance, which has no root access, no sudo, apt-get or pip, and system directories that cannot be written. Use it before installing any package, command-line tool, language runtime or runtime version, when sudo, apt-get, pip or a write under /usr fails, and before running docker, docker compose or docker build.
+description: How to install software and use Docker on this AIbert cloud instance, which has no root access, no sudo, apt-get or pip, and system directories that cannot be written. Use it before installing any package, command-line tool, language runtime or runtime version, when sudo, apt-get, pip or a write under /usr fails, and before running docker, docker compose or docker build.
 ---
 
 # Installing tools and using Docker on this cloud instance
@@ -38,8 +38,8 @@ and do not try to install or start a Docker daemon. When it is set, the `docker`
 (with `docker compose` and `docker buildx`) uses the Docker service that the platform
 runs for this instance.
 
-- Mounts: bind mounts (`-v`, Compose `volumes:`) of paths under `/home/cindy`,
-  `/var/lib/cindy` (including the task's working directory) and `/tmp` show the same
+- Mounts: bind mounts (`-v`, Compose `volumes:`) of paths under `/home/aibert`,
+  `/var/lib/aibert` (including the task's working directory) and `/tmp` show the same
   files as the shell. Use `ls -A` before concluding that a mounted directory is empty;
   the home often holds only hidden entries.
 - Ownership: containers run as root by default, so files they write into a mounted
@@ -57,5 +57,5 @@ runs for this instance.
 - Data: images, containers, named volumes and build cache live on the instance's
   temporary disk, which `/tmp` shares, and are lost when the instance restarts or is
   upgraded. Keep what must survive, such as database files and build outputs, in bind
-  mounts under `/home/cindy` or the task directory, not in named volumes. Check free
+  mounts under `/home/aibert` or the task directory, not in named volumes. Check free
   space with `df -h /tmp` and remove unused images with `docker image prune`.

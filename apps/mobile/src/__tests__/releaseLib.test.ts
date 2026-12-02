@@ -80,7 +80,7 @@ describe('release-lib assertProductionGitGate', () => {
 
 describe('release-lib assertPublicEnv', () => {
   const baked = {
-    EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn',
+    EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn',
     EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: 'https://cdn.example.com',
     EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL:
       'https://cdn-peer.example.com',
@@ -96,11 +96,11 @@ describe('release-lib assertPublicEnv', () => {
   it('lists every missing or blank required key', () => {
     expect(() =>
       assertPublicEnv(
-        { EXPO_PUBLIC_CINDY_AUTH_REGION: ' ' },
+        { EXPO_PUBLIC_AIBERT_AUTH_REGION: ' ' },
         { requiredKeys: SELF_HOST_PUBLIC_ENV_KEYS },
       ),
     ).toThrow(
-      'EXPO_PUBLIC_CINDY_AUTH_REGION, EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL, EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL, EXPO_PUBLIC_XDT_OTA_SELFHOST',
+      'EXPO_PUBLIC_AIBERT_AUTH_REGION, EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL, EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL, EXPO_PUBLIC_XDT_OTA_SELFHOST',
     );
   });
 
@@ -118,14 +118,14 @@ describe('release-lib formatBakedEnvLines', () => {
   it('shows EXPO_PUBLIC_ keys plus explicitly allowed extras only', () => {
     const lines = formatBakedEnvLines(
       {
-        EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn',
+        EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn',
         XDT_ANDROID_VERSION_CODE: '42',
         XDT_ANDROID_KEYSTORE_PASSWORD: 'secret',
       },
       { extraKeys: ['XDT_ANDROID_VERSION_CODE'] },
     );
     expect(lines[0]).toContain('baked env');
-    expect(lines).toContain('  EXPO_PUBLIC_CINDY_AUTH_REGION=cn');
+    expect(lines).toContain('  EXPO_PUBLIC_AIBERT_AUTH_REGION=cn');
     expect(lines).toContain('  XDT_ANDROID_VERSION_CODE=42');
     expect(lines.join('\n')).not.toContain('secret');
   });

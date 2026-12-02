@@ -7,7 +7,7 @@ import {
   formatCompactTokens,
   thinkingStrokeLength,
   type RateMark,
-} from '@cindy/maker-shared/usage-format';
+} from '@aibert/maker-shared/usage-format';
 import { cn } from '@/lib/utils';
 
 /** Strokes a turn of any length is drawn with: its requests are grouped into this many time slices. */

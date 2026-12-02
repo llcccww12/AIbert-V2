@@ -1,4 +1,4 @@
-import type { GiftCardFaceStyle } from '@cindy/maker-shared/gift-card';
+import type { GiftCardFaceStyle } from '@aibert/maker-shared/gift-card';
 
 import { cn } from '@/lib/utils';
 

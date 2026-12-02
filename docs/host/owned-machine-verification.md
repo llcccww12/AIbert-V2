@@ -191,12 +191,12 @@ Windows 进程环境变量名不区分大小写。平台截图、浏览器或真
 
 | 工作目录 | 命令 | 范围 |
 | --- | --- | --- |
-| 根目录 | `pnpm --filter @cindy/host test` | 全部 Host 单元测试，含 startup-account.test.mjs |
+| 根目录 | `pnpm --filter @aibert/host test` | 全部 Host 单元测试，含 startup-account.test.mjs |
 | apps/host | `node scripts/check-e2e-imports.mjs` | 加载验收脚本的依赖 |
 | apps/host | `node --import tsx --import ./src/loaders/register-raw.mjs scripts/provider-config.e2e.mjs` | 供应商配置验收 |
-| 根目录 | `pnpm --filter @cindy/host test:ipc-route` | IPC 路由验收 |
-| 根目录 | `pnpm --filter @cindy/host test:lifecycle` | Ubuntu 与 macOS；Windows 按 CI 记录跳过 |
-| 根目录 | `pnpm --filter @cindy/host typecheck` | Host TypeScript |
+| 根目录 | `pnpm --filter @aibert/host test:ipc-route` | IPC 路由验收 |
+| 根目录 | `pnpm --filter @aibert/host test:lifecycle` | Ubuntu 与 macOS；Windows 按 CI 记录跳过 |
+| 根目录 | `pnpm --filter @aibert/host typecheck` | Host TypeScript |
 
 Windows 可调用 `pnpm.cmd`。真实账号、浏览器及真实模型服务不属于本组门禁。默认安装会尝试准备平台对应的 bundled ripgrep；本流程设置的 `XDT_SKIP_AGENT_BIN_INSTALL=1` 会跳过这一步。`outbound-path-fact.test.mjs` 创建真实的 Agent 依赖图，需要这个可执行文件。如果用例因此报 `Bundled ripgrep not found`，保留命令的实际退出码，在报告中把该项列为缺少测试依赖、未验证，不计为产品失败。准备好同版本的平台产物后再验证该项。
 

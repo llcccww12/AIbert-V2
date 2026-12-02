@@ -33,7 +33,7 @@ fs.mkdirSync(path.join(root,'tmp/teammate-generation-evidence'),{recursive:true}
    build.onLoad({filter:/\.(tsx?|js)$/},args=>{
     let filename=args.path;
     if(!fs.existsSync(filename)){for(const ext of ['.tsx','.ts','.js'])if(fs.existsSync(filename+ext)){filename+=ext;break;}}
-    if(before&&['BotConnectionStatus.tsx','CindyDeviceRow.tsx','BotWorkingStatus.tsx','localizeAgentStatus.ts','botConversationPresentation.ts'].includes(path.basename(filename)))return {contents:cp.execFileSync('git',['show',`73ae8eaf3772d50173cf5c0aa63666b9d0482e01:${path.relative(root,filename)}`],{encoding:'utf8'}),loader:filename.endsWith('tsx')?'tsx':'ts',resolveDir:path.dirname(filename)};
+    if(before&&['BotConnectionStatus.tsx','AIbertDeviceRow.tsx','BotWorkingStatus.tsx','localizeAgentStatus.ts','botConversationPresentation.ts'].includes(path.basename(filename)))return {contents:cp.execFileSync('git',['show',`73ae8eaf3772d50173cf5c0aa63666b9d0482e01:${path.relative(root,filename)}`],{encoding:'utf8'}),loader:filename.endsWith('tsx')?'tsx':'ts',resolveDir:path.dirname(filename)};
    });
   }};
   // Let esbuild's normal resolver handle TS extension lookup after aliases.

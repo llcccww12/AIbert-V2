@@ -86,7 +86,7 @@ async function callSearch(
   }
 }
 
-describe('cindy_group_history search permission boundary', () => {
+describe('aibert_group_history search permission boundary', () => {
   afterEach(() => resetGroupHistoryAccessForTests());
 
   it('guest defaults to the current lane and cannot select another lane', async () => {

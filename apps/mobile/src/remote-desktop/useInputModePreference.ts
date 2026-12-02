@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type InputMode = "touch" | "pointer";
 // Phone-local preference shared across remote computers. Only explicit choices
 // are persisted; absent or invalid values follow the default touch mode.
-const STORAGE_KEY = "cindy.mobile.remote-desktop.input-mode.v1";
+const STORAGE_KEY = "aibert.mobile.remote-desktop.input-mode.v1";
 let writes: Promise<void> = Promise.resolve();
 
 export function useInputModePreference() {

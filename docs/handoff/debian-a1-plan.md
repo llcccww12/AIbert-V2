@@ -78,10 +78,10 @@ flowchart TB
 
 ### 当前机器状态
 
-- `cindy-host.service`：disabled，已停。
+- `aibert-host.service`：disabled，已停。
 - `cindy-desktop.service`：enabled，跑安装版 0.1.109，持有 DB。
 - `feat/cindy-host` 已推送，最新提交含本文。
-- 迁移前备份：`~/.config/CindyGlobal/cindy-cmv9i0xz401c8yg013q3zkqb0.db.bak.2026-11-06T09-21-16-798Z`，
+- 迁移前备份：`~/.config/AIbertGlobal/cindy-cmv9i0xz401c8yg013q3zkqb0.db.bak.2026-11-06T09-21-16-798Z`，
   另有 `...db.hostmigrated-*`。
 
 ## 4. 初版文档的纠错
@@ -213,7 +213,7 @@ flowchart TB
    仍有缺口或清点失败时停止切换。[插件预检边界](../host/client-handoff-foundation.md#迁移前的插件批准预检)
 4. 用 feat 分支构建的桌面产物替换 `cindy-desktop.service` 里的二进制，并让它以客户端模式启动
    （自动发现 `host-endpoint.json`，或设 `CINDY_HOST_API=http://127.0.0.1:3456`）。
-5. `systemctl --user enable --now cindy-host.service`，让 Host 持有 profile 并迁移到 seq 129。
+5. `systemctl --user enable --now aibert-host.service`，让 Host 持有 profile 并迁移到 seq 129。
 6. 先启动 Host，再启动桌面。
 7. 桌面版本号显示改为真实版本，不再是 `0.0.0-host`（读取桌面包版本）。
 - 完成判据：第 7 节全部通过。
@@ -255,10 +255,10 @@ flowchart TB
 
 如果 S8 之后出现数据异常或启动失败：
 
-1. 停止 `cindy-host.service` 与桌面端。
+1. 停止 `aibert-host.service` 与桌面端。
 2. 恢复数据库：
    ```bash
-   cd ~/.config/CindyGlobal
+   cd ~/.config/AIbertGlobal
    cp cindy-cmv9i0xz401c8yg013q3zkqb0.db.bak.2026-11-06T09-21-16-798Z cindy-cmv9i0xz401c8yg013q3zkqb0.db
    rm -f cindy-cmv9i0xz401c8yg013q3zkqb0.db-wal cindy-cmv9i0xz401c8yg013q3zkqb0.db-shm
    ```
@@ -302,7 +302,7 @@ S8 里重新做的备份用其自己的文件名；回滚时以**最近一次**�
      已移到 `*.stale-20261106-193118`，由应用重建（Telegram offset 归零，可能重放最近更新）。
 
 4. **防止再次把安装版数据库迁移坏**
-   - `cindy-host.service` 已 `disable` + `stop`。A1 完成（构建同版本客户端）后再 `enable`。
+   - `aibert-host.service` 已 `disable` + `stop`。A1 完成（构建同版本客户端）后再 `enable`。
 
 ### 仍未修复（需要单独处理）
 

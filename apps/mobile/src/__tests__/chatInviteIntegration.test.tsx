@@ -15,7 +15,7 @@ vi.mock('@/chat/chatInviteShare', () => ({ resolveChatInviteShare: async () => '
 vi.mock('expo-crypto', () => ({ randomUUID: () => `operation-${++h.sequence}` }));
 vi.mock('@/auth/AuthContext', () => ({ useAuth: () => h.auth }));
 vi.mock('expo-clipboard', () => ({ hasStringAsync: async () => true, getStringAsync: h.clipboard }));
-vi.mock('../../modules/cindy-remote-presentation/src', () => ({ remotePresentation: null }));
+vi.mock('../../modules/aibert-remote-presentation/src', () => ({ remotePresentation: null }));
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' }, AppState: { get currentState() { return h.state; },
   addEventListener: (_: string, listener: (value: string) => void) => {
     h.listeners.add(listener); return { remove: () => h.listeners.delete(listener) };

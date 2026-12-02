@@ -10,8 +10,8 @@
 import { Puzzle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { GhostChipPanelBody, GhostPanelError } from '@/cindy-brain/ghostPanelBody';
-import { useGhostRuntimeState } from '@/cindy-brain/runtimeStates';
+import { GhostChipPanelBody, GhostPanelError } from '@/plugin-runtime/ghostPanelBody';
+import { useGhostRuntimeState } from '@/plugin-runtime/runtimeStates';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import type { InstalledGhost } from '../../../shared/ghost';
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity';

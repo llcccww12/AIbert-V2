@@ -1,4 +1,4 @@
-import { ProviderShareScopeChangedError } from '@cindy/device-link';
+import { ProviderShareScopeChangedError } from '@aibert/device-link';
 import { captureProviderManagementScope } from '../provider-group/managementScope.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { serverApiFetch, type ApiFetchOptions } from '../serverApiClient.desktop.js';

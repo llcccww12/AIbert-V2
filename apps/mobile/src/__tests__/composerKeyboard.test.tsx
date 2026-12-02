@@ -363,7 +363,7 @@ describe('composer keyboard geometry and motion', () => {
     emit('keyboardWillShow', frame(520, 380));
     emit('keyboardWillHide');
     expect(height()).toBe(0);
-    expect(JSON.parse(storage.get('cindy.mobile.keyboard-docked-height.v2') ?? '{}')).toEqual({ 400: [300, 380] });
+    expect(JSON.parse(storage.get('aibert.mobile.keyboard-docked-height.v2') ?? '{}')).toEqual({ 400: [300, 380] });
     emit('keyboardWillShow', corner);
     expect(height()).toBe(380);
     emit('keyboardDidChangeFrame', frame(368, 301));
@@ -446,7 +446,7 @@ describe('composer keyboard geometry and motion', () => {
     // 第三方键盘每次弹出先占位 417 再落到 324：过渡帧不算一次高键盘。
     for (let i = 0; i < 6; i += 1) show(417, 324);
     expect(liftForImpossibleFrame()).toBe(324);
-    expect(JSON.parse(storage.get('cindy.mobile.keyboard-docked-height.v2') ?? '{}'))
+    expect(JSON.parse(storage.get('aibert.mobile.keyboard-docked-height.v2') ?? '{}'))
       .toEqual({ 466: [324, 324, 324, 324, 324, 324] });
   });
 
@@ -454,7 +454,7 @@ describe('composer keyboard geometry and motion', () => {
   // 已显示的键盘占位必须重算，而不是停在估算值直到下一次键盘事件。
   it('recomputes an already-shown impossible frame once the saved height finishes loading', async () => {
     native.viewport = { width: 400, height: 900, scale: 3, fontScale: 1 };
-    storage.set('cindy.mobile.keyboard-docked-height.v2', JSON.stringify({ 400: 380 }));
+    storage.set('aibert.mobile.keyboard-docked-height.v2', JSON.stringify({ 400: 380 }));
     render();
     emit('keyboardWillShow', {
       duration: 383,

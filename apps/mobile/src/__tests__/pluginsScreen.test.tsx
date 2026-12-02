@@ -3,7 +3,7 @@ import { act, createElement, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PluginUiEnablePrompt } from "@/plugins/PluginUiEnablePrompt";
-import { sharedTaskHostPeer, providerShareHostPeer } from "@cindy/device-link";
+import { sharedTaskHostPeer, providerShareHostPeer } from "@aibert/device-link";
 import PluginsScreen from "@/plugins/PluginsScreen";
 import { usePluginManagement } from "@/plugins/usePluginManagement";
 import { createPluginPromptReads } from "@/plugins/pluginPromptReads";
@@ -737,7 +737,7 @@ it("records a task usage entry but never a details-only visit", async () => {
   expect(fixture.setStored).not.toHaveBeenCalled();
   await act(async () => fixture.props.get("detail").onNewTask());
   expect(fixture.setStored).toHaveBeenCalledWith(
-    "cindy.pluginRecent.v1.demo",
+    "aibert.pluginRecent.v1.demo",
     JSON.stringify(["mac:plugin"]),
   );
 });
@@ -864,7 +864,7 @@ it("records recent use when choosing an existing task", async () => {
     }),
   );
   expect(fixture.setStored).toHaveBeenCalledWith(
-    "cindy.pluginRecent.v1.demo",
+    "aibert.pluginRecent.v1.demo",
     JSON.stringify(["mac:plugin"]),
   );
 });

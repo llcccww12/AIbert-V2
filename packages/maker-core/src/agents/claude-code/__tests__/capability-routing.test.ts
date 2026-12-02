@@ -84,12 +84,12 @@ describe('Claude Orca caller provenance', () => {
   it('serializes the native AskUserQuestion root-only guard for remote Claude', () => {
     expect(buildClaudeRemoteRootOnlyToolGuards()).toEqual([{
       toolNamePrefix: CINDY_MANAGE_QUESTIONS_TOOL_NAME,
-      sourceServerId: 'cindy_helper',
+      sourceServerId: 'aibert_helper',
       invocation: 'root-only',
       denialMessage: CLAUDE_SUBAGENT_ASK_USER_QUESTION_DENIAL_REASON,
     }, {
       toolNamePrefix: CINDY_ASYNC_QUESTION_TOOL_NAME,
-      sourceServerId: 'cindy_helper',
+      sourceServerId: 'aibert_helper',
       invocation: 'root-only',
       denialMessage: CLAUDE_SUBAGENT_ASK_USER_QUESTION_DENIAL_REASON,
     }, {
@@ -99,7 +99,7 @@ describe('Claude Orca caller provenance', () => {
       denialMessage: CLAUDE_SUBAGENT_ASK_USER_QUESTION_DENIAL_REASON,
     }, {
       toolNamePrefix: CINDY_INPUT_HANDOFF_TOOL_NAME,
-      sourceServerId: 'cindy_helper',
+      sourceServerId: 'aibert_helper',
       invocation: 'root-only',
       denialMessage: CLAUDE_SUBAGENT_ASK_USER_QUESTION_DENIAL_REASON,
     }]);
@@ -229,14 +229,14 @@ describe('Claude disabled built-in surfaces', () => {
   });
 
   // A user-mcp route names the user's own registration on purpose (cua-driver →
-  // cindy_computer); it is applied only as a denied server, never narrowed.
+  // aibert_computer); it is applied only as a denied server, never narrowed.
   it('applies a user-mcp route only as a disabled server', () => {
     const userRoute = (invocation: 'disabled' | 'explicit-only' | 'auto') => ({
       overrides: [{
         capabilityId: 'computer-use',
         source: { kind: 'user-mcp' as const, harness: 'claude-code', surface: 'mcp' as const, id: 'cua-driver' },
         invocation,
-        replacement: { kind: 'cindy-host' as const, id: 'cindy_computer' },
+        replacement: { kind: 'cindy-host' as const, id: 'aibert_computer' },
       }],
     });
     expect(buildClaudeDeniedMcpServers(userRoute('disabled'))).toEqual([{ serverName: 'cua-driver' }]);
@@ -301,7 +301,7 @@ describe('buildClaudeRemoteToolGuards', () => {
           '/feishu-delegate:message-feishu-coworkers',
         ],
         denialMessage:
-          'This downstream source was not explicitly selected. Use Cindy capability xd-feishu.',
+          'This downstream source was not explicitly selected. Use AIbert capability xd-feishu.',
       },
     ]);
   });
@@ -402,7 +402,7 @@ describe('buildClaudeLocalToolGuardHooks', () => {
           capabilityId: 'computer-use',
           source: { kind: 'user-mcp', harness: 'claude-code', surface: 'mcp', id: 'cua-driver' },
           invocation: 'disabled',
-          replacement: { kind: 'cindy-host', id: 'cindy_computer' },
+          replacement: { kind: 'cindy-host', id: 'aibert_computer' },
         }],
       },
       () => '',
@@ -427,7 +427,7 @@ describe('buildClaudeLocalToolGuardHooks', () => {
     ).resolves.toMatchObject({
       hookSpecificOutput: {
         permissionDecision: 'deny',
-        permissionDecisionReason: expect.stringContaining('cindy_computer'),
+        permissionDecisionReason: expect.stringContaining('aibert_computer'),
       },
     });
   });

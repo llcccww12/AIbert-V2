@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, it, vi } from 'vitest';
-import { buildUserProvider } from '@cindy/model-providers';
+import { buildUserProvider } from '@aibert/model-providers';
 import { CodexAgent } from '../../../../../../packages/maker-core/src/agents/codex/index.js';
 import type { Logger } from '../../../../../../packages/maker-core/src/interfaces/logger.js';
 

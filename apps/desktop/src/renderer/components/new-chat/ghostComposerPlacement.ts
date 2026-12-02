@@ -11,7 +11,7 @@
 import type { Editor } from '@tiptap/core';
 
 import type { GhostCommandSource } from '../../../shared/ghostComposer';
-import { formatGhostCommandInsertion } from '../../cindy-brain/ghostCommand';
+import { formatGhostCommandInsertion } from '../../plugin-runtime/ghostCommand';
 import { findGhostCommandMatch } from './GhostCommandDecoration';
 
 /** Match popover selection timing: close first, then focus the final editable position. */

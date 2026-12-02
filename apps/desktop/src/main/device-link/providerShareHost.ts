@@ -16,7 +16,7 @@ import {
   parseProviderSharePeer,
   type ProviderShareOwned,
   type ProviderShareRequestItem,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getAuthState, getDeviceId } from '../authManager.js';

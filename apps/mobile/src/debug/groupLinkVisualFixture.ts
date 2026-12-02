@@ -1,5 +1,5 @@
 /** Synthetic group with pasted GitHub and web links; only reachable in the existing __DEV__ --mock provider. */
-import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND } from '@aibert/maker-shared/botGroupChat';
 
 export function groupLinkVisualFixture(channel: string, raw: unknown): unknown | undefined {
   const request = raw as { ref?: { collectionId?: string; id?: string } } | null;

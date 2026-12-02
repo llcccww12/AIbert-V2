@@ -27,7 +27,7 @@ import { useTaskListBack } from '@/utils/useTaskListBack';
 import { BOT_GROUP_MESSAGE_AVATAR_SIZE } from './BotGroupAvatars';
 import { BotGroupMessageAttachments } from './BotGroupMessageAttachments';
 import { BotGroupMarkdownText, BotGroupUserText } from './BotGroupMessageText';
-import { hasRichAnswer } from '@cindy/maker-shared/rich-answer';
+import { hasRichAnswer } from '@aibert/maker-shared/rich-answer';
 import { MarkdownBody } from './MessageRenderer';
 import { ImageLightbox } from './ImageLightbox';
 import { lightboxImagesForPayload } from './messageGallery';

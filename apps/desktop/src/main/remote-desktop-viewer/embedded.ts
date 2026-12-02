@@ -4,7 +4,7 @@ import {
   LIVE_SCREEN_PLUGIN_ID,
   type DesktopIceServer,
   type RemoteDesktopRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   LIVE_SCREEN_EMBED,
   LIVE_SCREEN_EMBED_ID,

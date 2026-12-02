@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { RemoteActionInvokeResponse, RemoteLocalizedText, RemoteResource, RemoteResourceBlock } from '@cindy/device-link';
+import type { RemoteActionInvokeResponse, RemoteLocalizedText, RemoteResource, RemoteResourceBlock } from '@aibert/device-link';
 import {
   BOT_MEMORY_TYPES,
   type BotMemoryDeleteInput,

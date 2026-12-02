@@ -18,9 +18,9 @@ function readSource(relativePath: string): string {
 describe('sessionControls identity import', () => {
   it('does not load the Desktop provider catalog through the package root', () => {
     const source = readSource('src/session/sessionControls.ts');
-    expect(source).toContain("from '@cindy/model-providers/provider-identity'");
-    expect(source).toContain("from '@cindy/model-providers/types'");
-    expect(source).not.toContain("from '@cindy/model-providers';");
+    expect(source).toContain("from '@aibert/model-providers/provider-identity'");
+    expect(source).toContain("from '@aibert/model-providers/types'");
+    expect(source).not.toContain("from '@aibert/model-providers';");
   });
 });
 
@@ -28,7 +28,7 @@ describe('MobileProviderMark', () => {
   it('renders shared official paths and keeps unknown providers on the monogram fallback', () => {
     const source = readSource('src/session/MobileProviderMark.tsx');
 
-    expect(source).toContain("from '@cindy/model-providers/branding';");
+    expect(source).toContain("from '@aibert/model-providers/branding';");
     expect(source).toContain('isProviderLogoKind(logoKind) ? logoKind : resolveProviderLogoKind(');
     expect(source).toContain('<Path d={PROVIDER_LOGO_PATHS[kind]} fill={fill} />');
     expect(source).toContain('{providerMonogram(name)}');

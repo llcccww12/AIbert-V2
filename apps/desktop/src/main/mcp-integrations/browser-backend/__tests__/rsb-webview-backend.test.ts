@@ -13,7 +13,7 @@ import path from 'node:path';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { createBrowserMcpServer } from '@cindy/mcps';
+import { createBrowserMcpServer } from '@aibert/mcps';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WebContents } from 'electron';
 
@@ -1296,7 +1296,7 @@ describe('RsbWebviewBackend — per-action automation pin', () => {
 });
 
 describe('RsbWebviewBackend — MCP session id injection', () => {
-  // The @cindy/mcps `cindy_browser` provider injects `__mcpSessionId` on every
+  // The @aibert/mcps `aibert_browser` provider injects `__mcpSessionId` on every
   // request so the backend operates against the AGENT'S session, not the
   // UI's current focus. This is the fix for: user submits a prompt in
   // session A → switches to B → agent (running in A) calls backend → backend

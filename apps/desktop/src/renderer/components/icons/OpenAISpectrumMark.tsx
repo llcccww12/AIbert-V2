@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { MODEL_SPECTRUM_COLORS } from '@cindy/model-providers/branding';
+import { MODEL_SPECTRUM_COLORS } from '@aibert/model-providers/branding';
 import { OPENAI_MARK_PATH } from '../../../shared/brandMarkPaths';
 
 /** Adds spectrum color to the OpenAI blossom only for XD's byok-openai-codex

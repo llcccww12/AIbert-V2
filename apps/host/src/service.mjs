@@ -1,6 +1,6 @@
 import { holdError } from './agent/profile-hold.ts';
 import { clientErrorMessage } from './client-error.mjs';
-import { HOST_BROWSER_SETTINGS_ACTIONS } from '@cindy/maker-shared/host-channel-contract';
+import { HOST_BROWSER_SETTINGS_ACTIONS } from '@aibert/maker-shared/host-channel-contract';
 import { throwIpcError } from '../../desktop/src/main/utils/ipcValidate.ts';
 
 /**

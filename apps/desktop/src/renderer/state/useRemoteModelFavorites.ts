@@ -5,7 +5,7 @@ import {
   MODEL_FAVORITES_CHANGED,
   parseModelFavorites,
   type ModelFavoriteMutation,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { extractIpcError } from '@/utils/ipcError';
 import type { ModelFavoriteItem, ModelFavoriteConfig, ModelFavoritePatch } from './modelFavorites';

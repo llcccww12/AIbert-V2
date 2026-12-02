@@ -14,7 +14,7 @@
  * - 实测耗时：单独运行约 1 秒（pnpm exec vitest run src/main/model-groups/__tests__/sourceRoutes.test.ts）。
  */
 import { describe, expect, it } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 import {
   modelGroupAutoSwitchFor,

@@ -2,7 +2,7 @@
 import { getReadyBinaryPath } from '../agent-binaries/index.js';
 import { resolveDesktopOutboundProxy } from './outbound-proxy-resolver.js';
 import { readClaudeCliStatusInWorker } from './claudeCliStatusWorkerClient.js';
-import { parseClaudeCliLoginStatus } from '@cindy/maker-core';
+import { parseClaudeCliLoginStatus } from '@aibert/maker-core';
 import { createClaudeNativeCli } from './claude-native-cli.js';
 import { defaultPtySpawn } from '../terminal/ptyFactory.js';
 export { parseClaudeCliLoginStatus };

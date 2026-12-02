@@ -1,0 +1,10 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "podspecPath": "./ios/AIbertSpeakerOnnx.podspec",
+    "modules": ["AIbertSpeakerOnnxModule"]
+  },
+  "android": {
+    "modules": ["com.xdtmaker.speakeronnx.AIbertSpeakerOnnxModule"]
+  }
+}

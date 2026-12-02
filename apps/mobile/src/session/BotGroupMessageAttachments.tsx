@@ -29,8 +29,8 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { BotGroupAttachment } from "@cindy/maker-shared/botGroupChat";
-import { attachmentPreviewKind } from "@cindy/maker-shared/attachment-preview";
+import type { BotGroupAttachment } from "@aibert/maker-shared/botGroupChat";
+import { attachmentPreviewKind } from "@aibert/maker-shared/attachment-preview";
 import {
   MessageListVisibilityContext,
   useMessageListItemVisible,

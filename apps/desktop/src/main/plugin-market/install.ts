@@ -14,7 +14,7 @@ import crypto from 'node:crypto';
 
 import { app } from 'electron';
 
-import { authorDeclaredNamespaceReason } from '@cindy/plugin-protocol';
+import { authorDeclaredNamespaceReason } from '@aibert/plugin-protocol';
 import {
   ghostNetworkAuthorizationWithinCap,
   ghostNodeSecretAuthorizationWithinCap,
@@ -33,10 +33,10 @@ import {
   installOrUpdateMarketGhostPackage,
   rejectReservedGhostIdForCustomMarket,
   type MarketGhostPackageCommitEvidence,
-} from '../cindy-brain/index.js';
+} from '../plugin-runtime/index.js';
 import type { PluginMarketInstallResult } from '../../shared/pluginMarket.js';
-import type { GhostInstallConsentDecision } from '../cindy-brain/ghostInstallConsent.js';
-import { packGhostDirToFile } from '../cindy-brain/forge.js';
+import type { GhostInstallConsentDecision } from '../plugin-runtime/ghostInstallConsent.js';
+import { packGhostDirToFile } from '../plugin-runtime/forge.js';
 import { createLogger } from '../logger.js';
 import { isIpcError } from '../../shared/ipc-errors.js';
 import { redactAbsolutePaths } from './sources/git.js';

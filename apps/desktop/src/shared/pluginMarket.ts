@@ -1,6 +1,6 @@
 import type { DownloadProgress } from './downloadProgress';
 import type { GhostManifest, InstalledGhost } from './ghost';
-import type { GhostReadmeContent, PluginCatalogCounts, PluginDownloadStatistics, PluginIconMetadata, PluginUsageStatistics } from '@cindy/plugin-protocol';
+import type { GhostReadmeContent, PluginCatalogCounts, PluginDownloadStatistics, PluginIconMetadata, PluginUsageStatistics } from '@aibert/plugin-protocol';
 import { hasUserVisibleText } from './visibleText.js';
 
 export type PluginMarketScope = 'public' | 'organization' | 'personal';

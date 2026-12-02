@@ -12,12 +12,12 @@ import { buildOutboxItem, outboxDisplayItem, outboxItemWithEnqueueFailure } from
 import { i18n } from '@/i18n';
 import { collectMobileMessageGalleryImages, lightboxImagesForPayload } from '@/session/messageGallery';
 import { useWaitingComputerRecovery } from '@/session/useWaitingComputerRecovery';
-import type { DeviceView } from '@cindy/device-link';
+import type { DeviceView } from '@aibert/device-link';
 import { usePendingOutboxActions, usePendingSendActions } from '@/session/usePendingSendActions';
 import { remoteSessionStore } from '@/session/remoteSessionStore';
 import { createDurableOutbox, type DurableOutboxRecord } from '@/session/durableOutbox';
 import { createDurableOutboxDelivery } from '@/session/durableOutboxDelivery';
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 import type { QueuedRemoteMessage } from '@/session/types';
 import type { TFunction } from 'i18next';
 

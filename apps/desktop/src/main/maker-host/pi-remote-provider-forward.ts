@@ -1,4 +1,4 @@
-import type { RemoteForward, RemoteForwardSpec, RemoteHost } from '@cindy/maker-remote-ssh';
+import type { RemoteForward, RemoteForwardSpec, RemoteHost } from '@aibert/maker-remote-ssh';
 
 /**
  * Check HTTP reachability on the Pi execution host, never the controlling Desktop.

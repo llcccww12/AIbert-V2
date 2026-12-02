@@ -1,4 +1,4 @@
-import type { PermissionMode, Session } from '@cindy/maker-core';
+import type { PermissionMode, Session } from '@aibert/maker-core';
 
 function permissionMode(mode: unknown): PermissionMode | null {
   if (

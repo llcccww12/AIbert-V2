@@ -1,4 +1,4 @@
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 /**
  * connectionBannerVisibility.ts — ConnectionBanner 可见性判定的决策核。

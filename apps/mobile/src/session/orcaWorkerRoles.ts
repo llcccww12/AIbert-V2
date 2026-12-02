@@ -14,13 +14,13 @@ import {
   type OrcaWorkerDefaults,
   type OrcaWorkerRoleEntry,
   type OrcaWorkerRolesMutation,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   DEFAULT_ORCA_WORKER_EFFORT,
   ORCA_PREDEFINED_WORKER_ROLES,
   ORCA_STARTER_TASK_WORKER_ROLES,
   resolveOrcaWorkerRoleName,
-} from '@cindy/maker-shared/orca-team';
+} from '@aibert/maker-shared/orca-team';
 import { i18n } from '@/i18n';
 import type { OrcaWorkerFormValue } from '@/session/orcaTeam';
 import { defaultOrcaWorkerCreationPrefs, type OrcaWorkerCreationPrefs } from '@/session/orcaWorkerPrefs';

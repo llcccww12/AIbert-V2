@@ -7,7 +7,8 @@ import { toast } from '@/lib/toast';
 import { mapIpcErrorToI18nKey } from '@/utils/ipcError';
 
 export function useLogout(): { handleLogout: () => Promise<void> } {
-  const { logout, albertProfile, exitLocalMode } = useAuth();
+  const { albertProfile, exitLocalMode, logout } = useAuth();
+  const signOut = albertProfile ? exitLocalMode : logout;
   const { confirm } = useConfirmDialog();
   const { t } = useTranslation();
 
@@ -22,7 +23,7 @@ export function useLogout(): { handleLogout: () => Promise<void> } {
     if (!confirmed) return;
 
     try {
-      await (albertProfile ? exitLocalMode() : logout());
+      await signOut();
     } catch (error) {
       toast.error(
         t(mapIpcErrorToI18nKey(error, { fallback: 'ipcError.INTERNAL' }), {
@@ -30,7 +31,7 @@ export function useLogout(): { handleLogout: () => Promise<void> } {
         }),
       );
     }
-  }, [albertProfile, confirm, exitLocalMode, logout, t]);
+  }, [signOut, confirm, t]);
 
   return { handleLogout };
 }

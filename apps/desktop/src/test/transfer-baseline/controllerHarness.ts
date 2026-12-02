@@ -14,14 +14,14 @@ import {
   type DeviceLinkTiming,
   type InvokePayload,
   type LinkOpenPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   HistoryViewController,
   type HistoryMessageSource,
   type HistoryViewPage,
   type HistoryDetailPage,
   type HistoryWorkReference,
-} from '@cindy/maker-shared/message-window';
+} from '@aibert/maker-shared/message-window';
 import { desktopTransferCodec } from '../../main/device-link/transferCodec';
 import type { ControllerProfile } from './profiles';
 import { QUIET_TIMING } from './hostHarness';

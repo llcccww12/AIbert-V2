@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ipcMain } from 'electron';
-import { ORCA_WORKER_PERMISSION_PREFERENCE, ORCA_WORKER_PREFS_WINDOW_UNAVAILABLE } from '@cindy/device-link';
+import { ORCA_WORKER_PERMISSION_PREFERENCE, ORCA_WORKER_PREFS_WINDOW_UNAVAILABLE } from '@aibert/device-link';
 
 import { getActiveDataOwnerPushStamp, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getDeepLinkMainWindow } from '../deepLink.js';

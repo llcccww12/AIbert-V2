@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { Mic } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { VoiceInputState } from '@cindy/voice-input-core';
+import type { VoiceInputState } from '@aibert/voice-input-core';
 
 import { Spinner } from '@/components/ui/spinner';
 import { Tip } from '@/components/ui/tooltip';

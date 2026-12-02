@@ -5,8 +5,8 @@ import { BotModelChainEditor } from '../../../src/renderer/features/bots/BotMode
 import type { BotModelRoute } from '../../../src/shared/botModelChain';
 import { beginProvidersRefresh, commitProvidersSnapshot } from '../../../src/renderer/lib/providersSnapshotStore';
 import { getDataOwnerGeneration } from '../../../src/renderer/contexts/dataOwnerGeneration';
-import { BUNDLED_CATALOG, type ProviderView } from '@cindy/model-providers';
-import { agentDeviceFavoriteSource } from '@cindy/device-link';
+import { BUNDLED_CATALOG, type ProviderView } from '@aibert/model-providers';
+import { agentDeviceFavoriteSource } from '@aibert/device-link';
 import { addModelFavorite } from '../../../src/renderer/state/modelFavorites';
 
 const model = { id: 'available-model', name: 'Gemini with a very long model display name',

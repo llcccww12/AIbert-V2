@@ -1,5 +1,5 @@
-import { isProviderSafetyRefusalError, parseAgentErrorCode } from '@cindy/maker-shared/error-redaction';
-import { BREAKER_PROBE_BACKOFF_MAX_MS } from '@cindy/maker-shared/device-responsiveness';
+import { isProviderSafetyRefusalError, parseAgentErrorCode } from '@aibert/maker-shared/error-redaction';
+import { BREAKER_PROBE_BACKOFF_MAX_MS } from '@aibert/maker-shared/device-responsiveness';
 import { isQuotaExhaustedErrorMessage } from './providerErrors';
 
 /** Public, bounded diagnostics: never forward upstream messages, URLs or identities to a guest. */

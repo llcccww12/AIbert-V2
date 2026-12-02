@@ -19,7 +19,7 @@ import {
   effectiveSourceIdForModel,
   getModel,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type { AgentCapabilities, AgentKind } from '@/hooks/useAgentCapabilities';
 import type { Effort, PermissionMode } from '@/lib/userPreferences.types';
 import { pickCloudDraftModel } from '@/features/cloud-settings/cloudDraftCatalog';

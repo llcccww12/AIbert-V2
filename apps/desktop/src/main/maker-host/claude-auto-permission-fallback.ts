@@ -5,8 +5,8 @@
  * 只把运行期 reviewer 切到 Cindy，不改用户设置、不广播 Auto→Ask，也不弹确认。
  */
 
-import type { PermissionMode } from '@cindy/maker-core';
-import type { ResponseObserver, ResponseObserverCtx } from '@cindy/anthropic-compat-proxy';
+import type { PermissionMode } from '@aibert/maker-core';
+import type { ResponseObserver, ResponseObserverCtx } from '@aibert/anthropic-compat-proxy';
 
 const CLASSIFIER_SYSTEM_PREFIX = 'You are a security monitor for autonomous AI coding agents.';
 
@@ -20,7 +20,7 @@ export interface ClaudeAutoClassifierUnavailableSignal {
 
 interface FallbackSession {
   agentKind: string;
-  useCindyAutoReviewFallback?(): Promise<void>;
+  useAIbertAutoReviewFallback?(): Promise<void>;
 }
 
 interface FallbackLogger {
@@ -442,11 +442,11 @@ export function createClaudeAutoPermissionFallbackCoordinator(
         counters.skippedNonClaude += 1;
         return false;
       }
-      if (!session.useCindyAutoReviewFallback) {
+      if (!session.useAIbertAutoReviewFallback) {
         counters.skippedUnsupported += 1;
         return false;
       }
-      await session.useCindyAutoReviewFallback();
+      await session.useAIbertAutoReviewFallback();
       counters.switched += 1;
       deps.logger.info('auto permission classifier unavailable; session kept on Auto with Cindy fallback', {
         sessionId: signal.sessionId,

@@ -72,7 +72,7 @@ export const DL_SUBSCRIBE_CHANNEL = 'device-link:subscribe';
 export const DL_UNSUBSCRIBE_CHANNEL = 'device-link:unsubscribe';
 
 /**
- * cindy_helper 跨设备历史读取。被控端只接受单 session 的结构化只读查询，
+ * aibert_helper 跨设备历史读取。被控端只接受单 session 的结构化只读查询，
  * 并复用本机 history reader 的过滤、排序与游标语义。
  *
  * 响应除分页结果外附带可选 `terminal` 字段(会话尾部终态安全标记,

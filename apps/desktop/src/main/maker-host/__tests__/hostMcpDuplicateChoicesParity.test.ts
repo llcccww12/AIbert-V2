@@ -98,8 +98,8 @@ describe('Host MCP duplicate choices match the desktop', () => {
       'unrelated': { type: 'http', url: 'https://other.example.test/mcp' },
     } }));
     const custom = (id: string, url: string): CustomMcpConfig => ({ id, name: id, transport: 'http', url, headers: {} });
-    h.customs = [custom('cindy-gh', 'https://mcp.example.test/mcp'), custom('cindy-docs', 'https://docs.example.test/sse')];
-    h.builtins = ['cindy_memory'];
+    h.customs = [custom('cindy-gh', 'https://mcp.example.test/mcp'), custom('aibert-docs', 'https://docs.example.test/sse')];
+    h.builtins = ['aibert_memory'];
     h.tokens = { 'cindy-gh': 'fixture-token' };
     const { createHostMcpDuplicateChoices } = await import(hostModule) as HostModule;
     // Host side: its own module, fed the same registry reads the Host plugin gateway exposes.
@@ -125,14 +125,14 @@ describe('Host MCP duplicate choices match the desktop', () => {
     const report = await listMcpDuplicates({ env: { HOME: home }, workingDir });
     expect(report.complete).toBe(true);
     const pairs = Object.fromEntries(report.connections.map(pair => [pair.cindyId, pair.id]));
-    expect(Object.keys(pairs).sort()).toEqual(['cindy-docs', 'cindy-gh']);
+    expect(Object.keys(pairs).sort()).toEqual(['aibert-docs', 'cindy-gh']);
 
     const none = await both();
     expect(none.host).toEqual(none.desktop);
     expect(none.desktop).toEqual({ skipHostServers: [], denyNativeServers: [], nativeServersToKeep: [] });
 
     const answers: Record<string, unknown> = {};
-    for (const [id, choice] of [['cindy-gh', 'claude'], ['cindy-docs', 'cindy'], ['cindy-gh', 'both'], ['cindy-gh', null]] as const) {
+    for (const [id, choice] of [['cindy-gh', 'claude'], ['aibert-docs', 'cindy'], ['cindy-gh', 'both'], ['cindy-gh', null]] as const) {
       // The window's IPC handler writes the owner file; the Host only reads it.
       expect(await saveMcpDuplicateChoice(pairs[id]!, choice)).toBe(true);
       const result = await both();
@@ -140,7 +140,7 @@ describe('Host MCP duplicate choices match the desktop', () => {
       answers[`${id}:${choice}`] = result.desktop;
     }
     expect(answers['cindy-gh:claude']).toEqual({ skipHostServers: ['cindy-gh'], denyNativeServers: [], nativeServersToKeep: ['gh-native'] });
-    expect(answers['cindy-docs:cindy']).toEqual({ skipHostServers: ['cindy-gh'], denyNativeServers: ['docs-native'], nativeServersToKeep: ['gh-native'] });
+    expect(answers['aibert-docs:cindy']).toEqual({ skipHostServers: ['cindy-gh'], denyNativeServers: ['docs-native'], nativeServersToKeep: ['gh-native'] });
     expect(answers['cindy-gh:null']).toEqual({ skipHostServers: [], denyNativeServers: ['docs-native'], nativeServersToKeep: [] });
   });
 
@@ -152,7 +152,7 @@ describe('Host MCP duplicate choices match the desktop', () => {
     try {
       const report = await listMcpDuplicates({ env: { HOME: home }, workingDir });
       expect(report.complete).toBe(true);
-      expect(report.connections.map(pair => pair.cindyId)).toEqual(['cindy-docs']);
+      expect(report.connections.map(pair => pair.cindyId)).toEqual(['aibert-docs']);
       expect(h.actualReads, JSON.stringify({ root: h.root, file })).toContain(file);
       const result = await both();
       expect(result.host).toEqual(result.desktop);

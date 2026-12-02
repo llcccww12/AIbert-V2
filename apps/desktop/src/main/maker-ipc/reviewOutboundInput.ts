@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import path from 'node:path';
-import { parseAttachmentOssRef, parsePeerAttachmentRef } from '@cindy/device-link';
-import { isReviewSensitiveCredentialPath } from '@cindy/maker-core';
+import { parseAttachmentOssRef, parsePeerAttachmentRef } from '@aibert/device-link';
+import { isReviewSensitiveCredentialPath } from '@aibert/maker-core';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import {
   assertReviewExplicitPathGranted,

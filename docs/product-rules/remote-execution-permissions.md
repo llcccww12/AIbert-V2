@@ -59,7 +59,7 @@ Agent 转告用户去点确认，可哪里都没有卡。
 
 ### 方案
 
-1. 远程执行工具（Claude Code 的 `cindy_exec`、Pi 的执行器后端、Codex 的 exec-server）在 Agent
+1. 远程执行工具（Claude Code 的 `aibert_exec`、Pi 的执行器后端、Codex 的 exec-server）在 Agent
    电脑上不再做"问不问"的判断，直接把操作转给执行电脑。
 2. 执行电脑按本机任务的同一套规则判断：权限档、本任务已允许的规则、固定红线、「自动」档的 AI
    审查、确认卡。问用户只在执行电脑上发生。

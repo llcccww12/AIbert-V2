@@ -2,7 +2,7 @@ import {
   parseGithubPr,
   type SessionPrRef,
   type SessionPrRefAction,
-} from "@cindy/maker-shared";
+} from "@aibert/maker-shared";
 
 const tasks = new Map<string, SessionPrRef[]>();
 /** In-memory UI fixture, reached only from the existing __DEV__ mock provider. */

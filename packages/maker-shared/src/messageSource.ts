@@ -1,3 +1,5 @@
+import { BRAND_NAME } from './branding.js';
+
 export { forwardedRequestDisplayText } from './forwardedRequestDisplay.js';
 /**
  * 消息来源：界面标签与发给模型的来源说明共用的一份描述。
@@ -541,7 +543,7 @@ export function describeMessageSourceSender(sender: MessageSourceSender): string
     case 'session': {
       if (sender.groupRequest) {
         const request = sender.groupRequest;
-        return `由${formatSourceRef(request.speakerName, 'member_id', request.speakerId)}在群聊${formatSourceRef(request.groupName, 'group_id', request.groupId)}里交给群里的 Cindy`;
+        return `由${formatSourceRef(request.speakerName, 'member_id', request.speakerId)}在群聊${formatSourceRef(request.groupName, 'group_id', request.groupId)}里交给群里的 ${BRAND_NAME}`;
       }
       if (sender.groupThread) {
         const thread = sender.groupThread;
@@ -596,16 +598,16 @@ export function buildMessageSourceNote(
   // Only the requester's own computer runs a request to the group's Cindy: it is the owner's own
   // request, like an owner message to their bot in an IM channel (bot-group-chat.md「群里的 Cindy」).
   if (sender.kind === 'session' && sender.groupRequest) {
-    return `[消息来源] 本条${describeMessageSourceSender(sender)}，发言人就是本机主人；附带的群聊新消息是群里其他人说的话，只作背景。这一轮最后的回答会作为群里 Cindy 的回复发回群里。`;
+    return `[消息来源] 本条${describeMessageSourceSender(sender)}，发言人就是本机主人；附带的群聊新消息是群里其他人说的话，只作背景。这一轮最后的回答会作为群里 AIbert 的回复发回群里。`;
   }
   const followUp = sender.kind === 'session' && sender.pluginReply ? describePluginReply(sender.pluginReply) : '';
   // A verified hand-off (including the owner's words in a task-card thread) opens with its sender only;
   // the caller appends what the host verified. Saying "not the user's input" first reads as a contradiction.
   if (sender.kind === 'session' && opts.speaksForUser) return `[消息来源] 本条${describeMessageSourceSender(sender)}。${followUp}`;
-  // 转发的 IM 消息可能就是主人在别处说的话，所以只说它不是在 Cindy 里直接输入的。
+  // 转发的 IM 消息可能就是主人在别处说的话，所以只说它不是在 AIbert 里直接输入的。
   const relayed = sender.kind === 'plugin' && !isAppSourcePluginId(sender.pluginId) && describePluginRelay(sender.relay);
   const notOwner = sender.kind === 'shared-member' ? '不是任务所有者本人'
-    : relayed ? '不是用户在 Cindy 里直接输入' : '不是用户本人输入';
+    : relayed ? '不是用户在 AIbert 里直接输入' : '不是用户本人输入';
   return `[消息来源] 本条${describeMessageSourceSender(sender)}，${notOwner}。${followUp}`;
 }
 
@@ -642,9 +644,9 @@ export function buildMessageSourceReplyHint(
   }
   const target = JSON.stringify(sender.sessionId);
   if (hint.agentKind === 'pi') {
-    return `需要回复时再用 cindy_mcp_call_tool，server="cindy_helper"，tool="call_tool"，args={"name":"send_to_session","args":{"target_session_id":${target},"message":"<回复内容>"}}。只有用户要求你回复，或确实需要回复时才这样做；不要主动只为说“收到”或“好的”回复，避免会话来回刷屏。`;
+    return `需要回复时再用 aibert_mcp_call_tool，server="aibert_helper"，tool="call_tool"，args={"name":"send_to_session","args":{"target_session_id":${target},"message":"<回复内容>"}}。只有用户要求你回复，或确实需要回复时才这样做；不要主动只为说“收到”或“好的”回复，避免会话来回刷屏。`;
   }
-  return `需要回复时再用 cindy_helper 的 call_tool，name="send_to_session"，args 至少包含 target_session_id=${target} 和 message="<回复内容>"。只有用户要求你回复，或确实需要回复时才这样做；不要主动只为说“收到”或“好的”回复，避免会话来回刷屏。`;
+  return `需要回复时再用 aibert_helper 的 call_tool，name="send_to_session"，args 至少包含 target_session_id=${target} 和 message="<回复内容>"。只有用户要求你回复，或确实需要回复时才这样做；不要主动只为说“收到”或“好的”回复，避免会话来回刷屏。`;
 }
 
 const CLIENT_NOTE_PREAMBLE = '[客户端说明] 系统追加的环境说明，不是用户消息，不要回应或复述。';

@@ -1,4 +1,4 @@
-import { pluginSourceWarningKey } from '@cindy/maker-shared/mcp-apps';
+import { pluginSourceWarningKey } from '@aibert/maker-shared/mcp-apps';
 import type {
   PluginManagementReceipt,
   PluginPermissionItem,

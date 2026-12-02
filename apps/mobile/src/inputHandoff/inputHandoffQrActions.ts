@@ -7,7 +7,7 @@
 import { Linking } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { Directory, File, Paths } from "expo-file-system";
-import { inputHandoffQrLink, type InputHandoffPicture, type InputHandoffQr } from "@cindy/device-link";
+import { inputHandoffQrLink, type InputHandoffPicture, type InputHandoffQr } from "@aibert/device-link";
 
 const SHARE_DIR = "input-handoff-qr";
 /** The share sheet may still read the file after it returns; the code is removed soon after. */

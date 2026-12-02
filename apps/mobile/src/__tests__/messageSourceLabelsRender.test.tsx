@@ -25,7 +25,7 @@ vi.mock('@/i18n/locales/ja', () => ({ default: {} }));
 vi.mock('@/i18n/locales/ko', () => ({ default: {} }));
 // Use the production exports needed by this renderer through their narrow
 // entries; the barrels eagerly collect unrelated catalogs and runtime modules.
-vi.mock('@cindy/maker-shared', async () => ({
+vi.mock('@aibert/maker-shared', async () => ({
   ...await import('../../../../packages/maker-shared/src/filePresentation'),
   ...await import('../../../../packages/maker-shared/src/sessionPrRefs'),
   ...await import('../../../../packages/maker-shared/src/sharedTask'),
@@ -33,7 +33,7 @@ vi.mock('@cindy/maker-shared', async () => ({
   ...await import('../../../../packages/maker-shared/src/taskTags'),
   ...await import('../../../../packages/maker-shared/src/userBubbleAppearance'),
 }));
-vi.mock('@cindy/model-providers', async () => ({
+vi.mock('@aibert/model-providers', async () => ({
   ...await import('../../../../packages/model-providers/src/classification'),
 }));
 vi.mock('@/platform/gestureHandler', () => {
@@ -387,8 +387,8 @@ import { buildMessageContentLayout } from "@/session/messageContentLayout";
 import { copyMessageText, writeClipboardText } from "@/session/messageActions";
 import { buildMobileMessageRenderItems } from "@/session/messageRenderModel";
 import { remoteSessionStore } from "@/session/remoteSessionStore";
-import type { AgentTaskUpdate } from '@cindy/maker-shared/agent-task';
-import { providerShareHostPeer, sharedTaskGuestPeer } from '@cindy/device-link';
+import type { AgentTaskUpdate } from '@aibert/maker-shared/agent-task';
+import { providerShareHostPeer, sharedTaskGuestPeer } from '@aibert/device-link';
 import type { RemoteMessage } from "@/session/types";
 
 const msg = (
@@ -821,7 +821,7 @@ describe("IM source card", () => {
   it.each([
     ["feishu", "飞书"],
     ["imessage", "iMessage"],
-  ])("renders local %s rows as a left-aligned Cindy card", (im, platform) => {
+  ])("renders local %s rows as a left-aligned AIbert card", (im, platform) => {
     const html = render([
       msg("im", "clean text", {
         imSource: {
@@ -832,7 +832,7 @@ describe("IM source card", () => {
       }),
     ]);
     expect(html).toContain("message.hookSource");
-    expect(html).toContain(`Cindy · 来自 ${platform}`);
+    expect(html).toContain(`AIbert · 来自 ${platform}`);
     expect(html).toContain("message.agentBubble");
     expect(html).not.toContain("message.userBubble");
   });
@@ -848,7 +848,7 @@ describe("IM source card", () => {
         imSource: { im, userText: "", contentFormat: "user-text" },
       }),
     ]);
-    expect(html).toContain(`Cindy · 来自 ${platform}`);
+    expect(html).toContain(`AIbert · 来自 ${platform}`);
     expect(html).toContain("sample.txt");
     expect(html).toContain("message.agentBubble");
     expect(html).not.toContain("message.userBubble");
@@ -904,7 +904,7 @@ describe("IM source card", () => {
         hookSource: { im, userText: "question", channelName: "#general" },
       }),
     ]);
-    expect(html).toContain(`Cindy · 来自 ${platform}`);
+    expect(html).toContain(`AIbert · 来自 ${platform}`);
     expect(html).toContain("#general");
   });
 
@@ -920,8 +920,8 @@ describe("IM source card", () => {
           relay: { platform: "wechat", chatType: "group", chatName: "产品群", sender: { id: "wxid_a", name: "Chris", isOwner: false } } },
       }),
     ]);
-    expect(html).toContain("Cindy · 来自 微信");
-    expect(html).toContain("由插件「微信群里的 Cindy」发送");
+    expect(html).toContain("AIbert · 来自 微信");
+    expect(html).toContain("由插件「微信群里的 AIbert」发送");
     expect(html).toContain(text);
     expect(html).not.toContain("渠道说明");
     expect(html).not.toContain("附带资料");

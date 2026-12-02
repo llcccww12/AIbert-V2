@@ -5,7 +5,7 @@ import { MarkdownRenderer } from '../../../src/renderer/components/chat/Markdown
 import { ChatInput } from '../../../src/renderer/components/new-chat/ChatInput';
 import { ChatLayoutSettings } from '../../../src/renderer/components/settings/ChatLayoutSettings';
 import { SettingsCard } from '../../../src/renderer/components/ui/settings-rows';
-import { PluginUiProvider } from '../../../src/renderer/cindy-brain/PluginUiContributions';
+import { PluginUiProvider } from '../../../src/renderer/plugin-runtime/PluginUiContributions';
 import { useProportionalWidth } from '../../../src/renderer/hooks/useProportionalWidth';
 import { useAttachments } from '../../../src/renderer/hooks/useAttachments';
 import { SplitGroup } from '../../../src/renderer/features/cc-agent/SplitGroup';

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { WechatIlinkError, type WechatTransport } from '@cindy/wechat-ilink';
+import { WechatIlinkError, type WechatTransport } from '@aibert/wechat-ilink';
 import type { DbClient } from '../client/DbClient';
 import { setMainLocale } from '../../i18n.desktop';
 import { encryptWechatContextToken } from '../../im/wechat/contextCrypto';

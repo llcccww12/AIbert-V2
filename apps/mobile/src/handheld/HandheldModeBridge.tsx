@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { useTheme } from '@/theme/ThemeProvider';
-import { cindyHandheld, type HandheldDisplay } from '../../modules/cindy-handheld/src';
+import { aibertHandheld, type HandheldDisplay } from '../../modules/aibert-handheld/src';
 import {
   dispatchHandheldVoiceKey,
   hydrateHandheldSettings,
@@ -29,13 +29,13 @@ export function HandheldModeBridge() {
   useEffect(() => {
     if (!supported) return undefined;
     void hydrateHandheldSettings();
-    const subscription = cindyHandheld!.addListener('onVoiceKey', (event) => dispatchHandheldVoiceKey(event.phase));
+    const subscription = aibertHandheld!.addListener('onVoiceKey', (event) => dispatchHandheldVoiceKey(event.phase));
     return () => subscription.remove();
   }, [supported]);
 
   useEffect(() => {
     if (!supported || !hydrated) return;
-    void cindyHandheld!.configure({
+    void aibertHandheld!.configure({
       enabled: settings.enabled,
       voiceKeyCode: settings.voiceKeyCode,
       focusColor: colors.inputCaret,
@@ -52,9 +52,9 @@ export function HandheldModeBridge() {
     // 首次读到偏好且不需要副屏:保持系统给的位置,不主动挪动。
     if (previous === null && !wantsSecondary) return;
     if (previous === wantsSecondary) return;
-    const target = wantsSecondary ? pickSecondaryDisplay(cindyHandheld!.getDisplays()) : null;
+    const target = wantsSecondary ? pickSecondaryDisplay(aibertHandheld!.getDisplays()) : null;
     const targetId = target?.id ?? 0;
-    void cindyHandheld!.moveToDisplay(targetId).catch(() => false);
+    void aibertHandheld!.moveToDisplay(targetId).catch(() => false);
   }, [hydrated, supported, wantsSecondary]);
 
   return null;

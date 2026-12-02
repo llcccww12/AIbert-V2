@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { verifyPackage, restorePackage, clearMetadata } from './prime-native-cache.cjs';
 
 test('native packaging rejects changed bytes, permissions or Electron target', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-native-cache-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-native-cache-'));
   try {
     const manifest = { electronVersion: '42.11.12', arch: 'x64', platform: 'linux', binaries: {} };
     const files = [];

@@ -29,7 +29,7 @@ vi.mock('../../subscription-accounts/store.js', () => ({
   readBoundClaudeConfigDir: h.boundDir,
 }));
 
-vi.mock('@cindy/maker-core', () => ({
+vi.mock('@aibert/maker-core', () => ({
   relocateClaudeSessionTranscripts: h.relocate,
 }));
 vi.mock('../../localDb/client/current.js', () => ({

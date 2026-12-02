@@ -1,5 +1,5 @@
 import type { ViewInstance } from 'react-native';
-import type { BotGroupMemberView } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupMemberView } from '@aibert/maker-shared/botGroupChat';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';

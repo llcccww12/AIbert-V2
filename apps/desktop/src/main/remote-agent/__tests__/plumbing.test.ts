@@ -9,7 +9,7 @@ import {
   MAIN_OWNED_SEND_CONTEXT,
   type AgentEvent,
   type InteractionDecision,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -50,7 +50,7 @@ it('encodes only application isolation, never its private URL, token, path or ta
   } });
   expect(decodeStartOptions(JSON.parse(JSON.stringify(encoded)))).toEqual(encoded);
   expect(JSON.stringify(encoded)).not.toMatch(/private|127\.0\.0\.1/);
-  for (const patch of [{ storageKey: '../escape' }, { mcpName: 'cindy_exec' }, { hostToolsOnly: 'false' }]) {
+  for (const patch of [{ storageKey: '../escape' }, { mcpName: 'aibert_exec' }, { hostToolsOnly: 'false' }]) {
     expect(() => decodeStartOptions({ ...encoded, localApplication: { ...encoded.localApplication, ...patch } })).toThrow('REMOTE_AGENT_INVALID');
   }
 });
@@ -121,7 +121,7 @@ describe('tunnel', () => {
     const client = new Client({ name: 'cancellation-test', version: '1' });
     const abort = new AbortController();
     try {
-      await client.connect(new StreamableHTTPClientTransport(new URL(`${tunnel.url}/mcp/cindy_exec`), {
+      await client.connect(new StreamableHTTPClientTransport(new URL(`${tunnel.url}/mcp/aibert_exec`), {
         requestInit: { headers: { authorization: `Bearer ${tunnel.token}` } },
         fetch: async (input, init) => {
           const response = await fetch(input, init);
@@ -173,7 +173,7 @@ describe('tunnel', () => {
     };
     const first = await createRunTunnel(handlers);
     const second = await createRunTunnel(handlers);
-    const post = (tunnel: typeof first, session: string, body: unknown, token = tunnel.token) => fetch(`${tunnel.url}/mcp/cindy_exec`, {
+    const post = (tunnel: typeof first, session: string, body: unknown, token = tunnel.token) => fetch(`${tunnel.url}/mcp/aibert_exec`, {
       method: 'POST', headers: { authorization: `Bearer ${token}`, 'mcp-session-id': session, accept: 'application/json, text/event-stream' },
       body: JSON.stringify(body),
     });
@@ -222,7 +222,7 @@ describe('tunnel', () => {
     });
     const abort = new AbortController();
     let received = false;
-    const response = fetch(`${tunnel.url}/mcp/cindy_exec`, {
+    const response = fetch(`${tunnel.url}/mcp/aibert_exec`, {
       method: 'POST', signal: abort.signal,
       headers: { authorization: `Bearer ${tunnel.token}`, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 0, method: 'tools/call', params: { name: 'Read', arguments: { file_path: '.env' } } }),
@@ -245,8 +245,8 @@ describe('tunnel', () => {
 
   // 同一生产 HTTP 入口：SSE 不能改变 JSON 客户端、初始化与其他 MCP 服务的状态码/响应(unit)。
   it.each([
-    ['/mcp/cindy_exec', 'application/json', 'tools/call'],
-    ['/mcp/cindy_exec', 'text/event-stream', 'initialize'],
+    ['/mcp/aibert_exec', 'application/json', 'tools/call'],
+    ['/mcp/aibert_exec', 'text/event-stream', 'initialize'],
     ['/mcp/other', 'text/event-stream', 'tools/call'],
   ])('preserves the ordinary response for %s accepting %s on %s', async (endpoint, accept, method) => {
     const tunnel = await createRunTunnel({
@@ -275,7 +275,7 @@ describe('tunnel', () => {
       wsOpen() {}, wsMessage() {}, wsClose() {},
     });
     try {
-      const response = await fetch(`${tunnel.url}/mcp/cindy_exec`, {
+      const response = await fetch(`${tunnel.url}/mcp/aibert_exec`, {
         method: 'POST', headers: { authorization: `Bearer ${tunnel.token}`, accept: 'text/event-stream' },
         body: JSON.stringify({ jsonrpc: '2.0', id: 'call-1', method: 'tools/call' }),
       });
@@ -299,7 +299,7 @@ describe('tunnel', () => {
     });
     const abort = new AbortController();
     try {
-      const response = await fetch(`${tunnel.url}/mcp/cindy_exec`, {
+      const response = await fetch(`${tunnel.url}/mcp/aibert_exec`, {
         method: 'POST', signal: abort.signal,
         headers: { authorization: `Bearer ${tunnel.token}`, accept: 'text/event-stream' },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call' }),
@@ -745,7 +745,7 @@ describe('exec-server relay gate', () => {
     }, workspace)).toEqual([{ kind: 'write', path: path.join(root, 'src/a.ts') }]);
     // 受邀者任务里本机提供的 WebFetch：登记批准过的地址。
     expect(approvalActionsFor({
-      kind: 'permission', requestId: 'r', toolName: 'mcp__cindy_exec__WebFetch', input: { url: ' http://10.0.0.5/wiki ', prompt: 'x' },
+      kind: 'permission', requestId: 'r', toolName: 'mcp__aibert_exec__WebFetch', input: { url: ' http://10.0.0.5/wiki ', prompt: 'x' },
     }, workspace)).toEqual([{ kind: 'fetch', url: 'http://10.0.0.5/wiki' }]);
     expect(approvalActionsFor({ kind: 'ask_user_question', requestId: 'r', questions: [] }, workspace)).toEqual([]);
   });
@@ -757,7 +757,7 @@ describe('exec-server relay gate', () => {
     const workspace = new ExecutorWorkspace({ workingDir: root });
     const acp = { acpToolKind: 'other', acpOptions: [{ name: 'Allow', kind: 'allow_once' }] };
     expect(approvalActionsFor({
-      kind: 'permission', requestId: 'r', toolName: 'cindy_exec · Bash', input: { command: 'rm -rf build' }, metadata: acp,
+      kind: 'permission', requestId: 'r', toolName: 'aibert_exec · Bash', input: { command: 'rm -rf build' }, metadata: acp,
     }, workspace, true)).toEqual([]);
     expect(approvalActionsFor({
       kind: 'permission', requestId: 'r', toolName: 'Bash', input: { command: 'rm -rf build' },
@@ -902,10 +902,10 @@ describe('wire payloads', () => {
       options: { model: 'm' },
       workspace: { workingDir: '/p', platform: 'darwin', extraDirs: [], writableDirs: [] },
       projectFiles: [{ path: '../evil', data: '' }, { path: 'AGENTS.md', data: 'eA==' }],
-      mcpServers: ['cindy_memory', 'bad name'],
+      mcpServers: ['aibert_memory', 'bad name'],
     });
     expect(payload.projectFiles.map((file) => file.path)).toEqual(['AGENTS.md']);
-    expect(payload.mcpServers).toEqual(['cindy_memory']);
+    expect(payload.mcpServers).toEqual(['aibert_memory']);
     expect(payload).not.toHaveProperty('groupAssigned');
     // 供应商组分配的任务带防转圈标记；只认 true。
     const base = { sessionId: 's1', options: { model: 'm' }, workspace: { workingDir: '/p', platform: 'darwin' } };
@@ -1125,9 +1125,9 @@ describe('wire payloads', () => {
 
 describe('event mapping and project files', () => {
   it('shows the built-in tool names for Claude Code tools that run on this computer', () => {
-    expect(mapClaudeHostedEvent({ type: 'tool_use', data: { toolName: 'mcp__cindy_exec__Bash', input: {} } }).data)
+    expect(mapClaudeHostedEvent({ type: 'tool_use', data: { toolName: 'mcp__aibert_exec__Bash', input: {} } }).data)
       .toEqual({ toolName: 'Bash', input: {} });
-    expect(mapClaudeHostedEvent({ type: 'tool_use', data: { toolName: 'mcp__cindy_exec__WebFetch', input: { url: 'https://a.b' } } }).data)
+    expect(mapClaudeHostedEvent({ type: 'tool_use', data: { toolName: 'mcp__aibert_exec__WebFetch', input: { url: 'https://a.b' } } }).data)
       .toEqual({ toolName: 'WebFetch', input: { url: 'https://a.b' } });
     expect(mapClaudeHostedEvent({ type: 'tool_use', data: { toolName: 'mcp__cindy_memory__x' } }).data)
       .toEqual({ toolName: 'mcp__cindy_memory__x' });

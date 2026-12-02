@@ -31,7 +31,7 @@ vi.mock('@/device-link/remoteResources', async (original) => ({
   ...await original<typeof import('@/device-link/remoteResources')>(), listRemoteCollection: h.list,
 }));
 import { useRemoteResourceList } from '@/session/useRemoteResourceList';
-import { botGroupViewTopic } from '@cindy/device-link';
+import { botGroupViewTopic } from '@aibert/device-link';
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const targets = [{ deviceId: 'mac', deviceName: 'Mac' }, { deviceId: 'pc', deviceName: 'PC' }];
 const item = (id: string) => ({ ref: { collectionId: 'teammates', kind: 'bot', id }, display: { title: id, preview: 'Last real reply', lastReplyAt: 200 }, revision: '1', links: [] });

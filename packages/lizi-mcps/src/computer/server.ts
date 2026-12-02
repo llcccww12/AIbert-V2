@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { constants as fsConstants, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -492,7 +492,7 @@ export function createComputerMcpServer(
   deps: ComputerMcpDeps,
   options: ComputerMcpServerOptions = {},
 ): HostToolMcpServer {
-  const server = new McpServer({ name: 'cindy_computer', version: '0.1.0' });
+  const server = new McpServer({ name: 'aibert_computer', version: '0.1.0' });
   // 快照代际状态。claude 路径下每 session 一个 server 实例;codex HTTP bridge 下
   // 单实例跨 session 共享,所以 tracker 内部按 sessionId 分键。
   const snapshotTracker = new WindowSnapshotTracker();
@@ -526,7 +526,7 @@ export function createComputerMcpServer(
       // 模型自纠之前在这里落一条日志(见 tool-error-telemetry.ts)。
       logToolResultErrorCode({
         logger: deps.logger,
-        server: 'cindy_computer',
+        server: 'aibert_computer',
         tool: name,
         result,
         sessionId: readSessionId(options),
@@ -606,7 +606,7 @@ export function createComputerMcpServer(
         errorCode: 'HOTKEY_BLOCKED',
         data: {
           tool: name,
-          message: `The shortcut ${blockedChord} locks, logs out or sleeps this computer. Cindy does not send session-level shortcuts; nothing was dispatched.`,
+          message: `The shortcut ${blockedChord} locks, logs out or sleeps this computer. AIbert does not send session-level shortcuts; nothing was dispatched.`,
           hint: 'Act on the target window instead (close it, quit the app via its menu, or report that the step needs the person).',
         },
       }, true);
@@ -1247,7 +1247,7 @@ export function createComputerMcpServer(
     if (typeof directory !== 'string' || !workingDir) {
       return {
         error: trajectoryValidationFailedResult(
-          'Cindy could not safely resolve the trajectory directory.',
+          'AIbert could not safely resolve the trajectory directory.',
         ),
       };
     }
@@ -1304,7 +1304,7 @@ export function createComputerMcpServer(
       });
       return {
         error: trajectoryValidationFailedResult(
-          'Cindy could not read the trajectory directory before replay.',
+          'AIbert could not read the trajectory directory before replay.',
         ),
       };
     }
@@ -1414,7 +1414,7 @@ export function createComputerMcpServer(
         if (!definition) {
           return {
             error: trajectoryValidationFailedResult(
-              `Recorded tool ${tool} is not exposed by this Cindy version.`,
+              `Recorded tool ${tool} is not exposed by this AIbert version.`,
               turn,
             ),
           };
@@ -1442,7 +1442,7 @@ export function createComputerMcpServer(
         if (!parsed.success) {
           return {
             error: trajectoryValidationFailedResult(
-              `Recorded tool ${tool} does not match the current Cindy schema.`,
+              `Recorded tool ${tool} does not match the current AIbert schema.`,
               turn,
             ),
           };
@@ -1461,7 +1461,7 @@ export function createComputerMcpServer(
         });
         return {
           error: trajectoryValidationFailedResult(
-            'Cindy could not safely validate this recorded action.',
+            'AIbert could not safely validate this recorded action.',
             turn,
           ),
         };
@@ -1743,7 +1743,7 @@ export function createComputerMcpServer(
       // 过渡兼容:老调用方 / 未升级的 agent 不带 snapshot_id,放行但留痕,
       // 后续可据此评估何时收紧为强制。
       deps.logger?.warn('element_index action without snapshot_id', {
-        server: 'cindy_computer',
+        server: 'aibert_computer',
         tool: name,
         ...(sessionId ? { sessionId } : {}),
       });
@@ -1805,7 +1805,7 @@ export function createComputerMcpServer(
         errorCode: 'SECURE_FIELD',
         data: {
           tool: name,
-          message: 'This element is a password field. Cindy does not let the agent type into password fields.',
+          message: 'This element is a password field. AIbert does not let the agent type into password fields.',
           hint: 'Call request_input_handoff with this pid and window as target so the owner fills it from their phone or another computer; leave the window as it is until it ends.',
         },
       },
@@ -1849,7 +1849,7 @@ export function createComputerMcpServer(
 
 
 /**
- * Cindy asks drivers for both tree formats to register element tokens and frames.
+ * AIbert asks drivers for both tree formats to register element tokens and frames.
  * The model reads the compact Markdown rows; the structured copy stays host-side.
  */
 function withoutDuplicateElements(name: string, data: unknown): unknown {

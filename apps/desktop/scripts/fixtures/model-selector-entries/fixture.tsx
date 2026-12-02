@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { mountPage, subscription } from '../../ui-page/harness';
 import { ModelSelector, type ModelSelectorPurpose } from '../../../src/renderer/components/new-chat/ModelSelector';
-import type { Effort, ProviderView } from '@cindy/model-providers';
+import type { Effort, ProviderView } from '@aibert/model-providers';
 
 // Every entry purpose side by side (model-selector-unified §1.2 入口表): one width rule, the narrow
 // row layout, the follow-default first row and the row-end depth menu on full-config purposes.

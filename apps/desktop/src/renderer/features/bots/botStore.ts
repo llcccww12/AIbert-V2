@@ -6,7 +6,7 @@ import { botInvitationProgress, type BotInvitationProgress } from '../../../shar
 import { useSyncExternalStore } from 'react';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { extractIpcError } from '../../utils/ipcError';
-import { getModel } from '@cindy/model-providers';
+import { getModel } from '@aibert/model-providers';
 import { getDefaultModelForVendor } from '@/lib/modelDefinitions';
 import { pickConnectedModelForAgent } from '@/lib/draftModelCalibration';
 import { refreshLocalCatalogSnapshot } from '@/lib/localCatalogSnapshot';

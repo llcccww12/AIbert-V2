@@ -1,4 +1,4 @@
-import type { UsageSnapshot } from '@cindy/maker-core';
+import type { UsageSnapshot } from '@aibert/maker-core';
 
 /**
  * 会话最近一次 **live runtime** 的用量快照（进程内，不落库）。

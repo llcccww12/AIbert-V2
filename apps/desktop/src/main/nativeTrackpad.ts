@@ -42,7 +42,7 @@ function load(): NativeInput | null {
   if (native !== undefined) return native;
   try {
     const base = app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), 'resources');
-    native = requireNative(path.join(base, 'tools/trackpad/cindy-trackpad.node')) as NativeInput;
+    native = requireNative(path.join(base, 'tools/trackpad/trackpad.node')) as NativeInput;
   } catch {
     log.warn('Native trackpad unavailable; retaining wheel gestures');
     native = null;

@@ -10,9 +10,9 @@ import ts from 'typescript';
  * 已回流的 clientId 立刻不再产出气泡(避免同一句话双显)。
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { CONTINUE_AFTER_ERROR_PROMPT, UI_ACTION_TRIGGER_PREFIX } from '@cindy/maker-shared/synthetic-trigger';
+import { CONTINUE_AFTER_ERROR_PROMPT, UI_ACTION_TRIGGER_PREFIX } from '@aibert/maker-shared/synthetic-trigger';
 import { i18n } from '@/i18n';
-import { formatQuoteForSend } from '@cindy/maker-shared/chat-quotes';
+import { formatQuoteForSend } from '@aibert/maker-shared/chat-quotes';
 import {
   appendPendingSendItems,
   buildMobileMessageListExtraData,

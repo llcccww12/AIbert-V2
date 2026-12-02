@@ -58,11 +58,11 @@ export function isProcessMediaUrl(url: string): boolean {
 export function readToolProcessMedia(
   text: string | undefined,
 ): ProcessMediaRef[] {
-  if (!text?.includes("cindy_process_media")) return [];
+  if (!text?.includes("aibert_process_media")) return [];
   try {
     const parsed = record(JSON.parse(text));
-    if (!Array.isArray(parsed?.cindy_process_media)) return [];
-    return parsed.cindy_process_media.flatMap((value): ProcessMediaRef[] => {
+    if (!Array.isArray(parsed?.aibert_process_media)) return [];
+    return parsed.aibert_process_media.flatMap((value): ProcessMediaRef[] => {
       const item = record(value);
       return item &&
         (item.kind === "image" || item.kind === "video") &&
@@ -78,11 +78,11 @@ export function readToolProcessMedia(
 
 /** Strip only our presentation envelope; keep ordinary JSON tool output intact. */
 export function readToolProcessText(text: string | undefined): string | undefined {
-  if (!text?.includes("cindy_process_media")) return text;
+  if (!text?.includes("aibert_process_media")) return text;
   try {
     const value = record(JSON.parse(text));
-    if (!Array.isArray(value?.cindy_process_media)) return text;
-    const { cindy_process_media: _media, cindy_process_media_omitted: _omitted, ...body } = value;
+    if (!Array.isArray(value?.aibert_process_media)) return text;
+    const { aibert_process_media: _media, aibert_process_media_omitted: _omitted, ...body } = value;
     return Object.keys(body).length === 1 && typeof body.text === "string"
       ? body.text : JSON.stringify(body, null, 2);
   } catch { return text; }
@@ -103,7 +103,7 @@ export function withToolProcessMedia(
   // Reserve the complete envelope and an omitted-count field before adding references.
   // A single oversized signed URL must not prevent later small references from fitting.
   let remaining = 8192 - bytes.encode(JSON.stringify({
-    text: "", cindy_process_media: [], cindy_process_media_omitted: media.length,
+    text: "", aibert_process_media: [], aibert_process_media_omitted: media.length,
   })).length;
   for (const item of media) {
     const cost = bytes.encode(JSON.stringify(item)).length + (kept.length ? 1 : 0);
@@ -113,9 +113,9 @@ export function withToolProcessMedia(
   }
   const omitted = media.length - kept.length;
   const encode = (value: Record<string, unknown>) => {
-    const { cindy_process_media: _media, cindy_process_media_omitted: _omitted, ...body } = value;
-    return JSON.stringify({ ...body, cindy_process_media: kept,
-      ...(omitted ? { cindy_process_media_omitted: omitted } : {}) });
+    const { aibert_process_media: _media, aibert_process_media_omitted: _omitted, ...body } = value;
+    return JSON.stringify({ ...body, aibert_process_media: kept,
+      ...(omitted ? { aibert_process_media_omitted: omitted } : {}) });
   };
   const encoded = encode(payload);
   // Remote history has an 8KB byte budget. Truncate prose, never cut JSON or a URL.

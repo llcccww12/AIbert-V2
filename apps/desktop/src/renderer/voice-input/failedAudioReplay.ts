@@ -1,7 +1,7 @@
 import {
   sliceRetainedAudioForReplay,
   type RetainedFailedVoiceAudio,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 /**
  * Replays locally retained PCM16k audio through the standard main-process

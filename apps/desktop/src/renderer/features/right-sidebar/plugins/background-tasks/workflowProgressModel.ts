@@ -16,7 +16,7 @@
  * - 本层不做 i18n、不做格式化,只输出结构化数据。
  */
 
-import type { WorkflowProgressEntry } from '@cindy/maker-shared/agent-task';
+import type { WorkflowProgressEntry } from '@aibert/maker-shared/agent-task';
 
 import type { AgentTaskStatus } from '@/lib/makerChatStore';
 

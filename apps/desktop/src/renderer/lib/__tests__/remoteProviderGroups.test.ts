@@ -2,7 +2,7 @@
  * 远程供应商列表里的供应商组(provider-groups.md §10)：其他在线电脑的组里的电脑与分享收起，
  * 组所在电脑那一项标成供应商组。
  */
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { describe, expect, it } from 'vitest';
 
 import {

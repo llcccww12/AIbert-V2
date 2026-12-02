@@ -54,7 +54,7 @@ import {
   historyWorkSummaries,
   projectHistoryView,
   renderHistoryView,
-} from '@cindy/maker-shared/message-window';
+} from '@aibert/maker-shared/message-window';
 import { projectRemoteUsers } from '@/lib/remoteUserHandoff';
 import { collectLastTurnPaths } from '@/features/right-sidebar/lib/lastTurnChangedFiles';
 import { listSessionTasks } from '@/features/right-sidebar/plugins/background-tasks/listSessionTasks';

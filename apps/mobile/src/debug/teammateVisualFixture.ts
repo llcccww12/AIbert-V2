@@ -7,10 +7,10 @@ import {
   type RemoteCollectionItem,
   type RemoteCollectionListResponse,
   type RemoteResourceManifestResponse,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { groupSwitchVisualFixture } from './groupSwitchVisualFixture';
-import { UI_MOCK_ID_PREFIX } from '@cindy/maker-shared/ui-mock';
-import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND } from '@cindy/maker-shared/botGroupChat';
+import { UI_MOCK_ID_PREFIX } from '@aibert/maker-shared/ui-mock';
+import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND } from '@aibert/maker-shared/botGroupChat';
 
 /**
  * `--mock` teammates (docs/dev-rules/ui-mock-data.md): the roster the teammate home and the task

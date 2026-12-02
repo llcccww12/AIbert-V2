@@ -1,4 +1,4 @@
-import type { MakerMemoryManager } from '@cindy/maker-core';
+import type { MakerMemoryManager } from '@aibert/maker-core';
 import { z } from 'zod';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import type { AppSettingsSection, AppSettingsWriteGuard } from './service.js';

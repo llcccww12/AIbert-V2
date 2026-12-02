@@ -2,7 +2,7 @@
  * 「群聊」总表的群名单来源：设置页那份个人机器人各登记一份（见 shared/chatSources.ts）。
  */
 
-import { isDiscordLaneEnabled } from '@cindy/im';
+import { isDiscordLaneEnabled } from '@aibert/im';
 
 import { discordChannelAccessStore } from './discord/channelAccessStore';
 import { cachedFeishuGroupAvatar, feishuBotGroups } from './feishu/groupList';

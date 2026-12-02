@@ -18,7 +18,7 @@
  */
 import crypto from 'node:crypto';
 
-import type { DesktopAuthorizationPoll } from '@cindy/auth-client';
+import type { DesktopAuthorizationPoll } from '@aibert/auth-client';
 
 import type { AuthLoopbackResult } from './authLoopbackCallback';
 

@@ -8,8 +8,8 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createResponsesChatHandler, translateResponsesRequest } from '@cindy/responses-chat-bridge';
-import { createResponsesAnthropicHandler } from '@cindy/responses-anthropic-bridge';
+import { createResponsesChatHandler, translateResponsesRequest } from '@aibert/responses-chat-bridge';
+import { createResponsesAnthropicHandler } from '@aibert/responses-anthropic-bridge';
 import { createPiProviderFetch, handlePiProviderRequest } from '../pi-provider-transport.js';
 import { TEST_XD_GATEWAY_BASE_URL as XD_GATEWAY_BASE_URL } from '../../../test/vitest/clientEndpointsFixture';
 
@@ -111,8 +111,8 @@ vi.mock('../../model-access/effectiveEndpoint.js', async () => {
   return { effectiveXdGatewayBaseUrl: () => mockState.gatewayBaseUrl || TEST_XD_GATEWAY_BASE_URL };
 });
 
-vi.mock('@cindy/anthropic-compat-proxy', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/anthropic-compat-proxy')>();
+vi.mock('@aibert/anthropic-compat-proxy', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/anthropic-compat-proxy')>();
   return {
     ...actual,
     createAnthropicCompatProxy: mockState.createAnthropicCompatProxy,
@@ -168,7 +168,7 @@ vi.mock('@cindy/anthropic-compat-proxy', async (importOriginal) => {
 // Media-store persistence is covered by oversized-attachment-recovery.test.ts; keep the
 // real request rewrite and replace only where the preserved file is published.
 vi.mock('../oversized-attachment-recovery.js', async () => {
-  const { recoverInlineAttachments, controlRequestSize } = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+  const { recoverInlineAttachments, controlRequestSize } = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
   const createRequestSizeController: typeof import('../oversized-attachment-recovery.js').createRequestSizeController = (_resolveSession, preprocessor, resolveProvider) => mockState.requestSizeControllerFactory?.(_resolveSession, preprocessor, resolveProvider) ?? ({
     enabled: () => process.env.XDT_REQUEST_SIZE_CONTROL_DISABLE !== '1',
     format: ctx => ctx.url.includes('/responses') ? 'responses' : ctx.url.includes('/messages') ? 'anthropic' : ctx.url.includes('/chat/completions') ? 'chat' : null,
@@ -181,12 +181,12 @@ vi.mock('../oversized-attachment-recovery.js', async () => {
   };
 });
 
-vi.mock('@cindy/responses-chat-bridge', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/responses-chat-bridge')>(),
+vi.mock('@aibert/responses-chat-bridge', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/responses-chat-bridge')>(),
   createResponsesChatHandler: mockState.createResponsesChatHandler,
 }));
 
-vi.mock('@cindy/responses-anthropic-bridge', () => ({
+vi.mock('@aibert/responses-anthropic-bridge', () => ({
   createResponsesAnthropicHandler: mockState.createResponsesAnthropicHandler,
 }));
 
@@ -251,7 +251,7 @@ describe('standalone Codex web search routing', () => {
   // Unit tier: one in-memory fixture, no upstream requests or user credentials.
   it('routes registered metadata threads without crossing providers or overriding explicit identities', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -384,7 +384,7 @@ describe('withCodexUpstreamRecording', () => {
     // 查不到映射、静默退回通用猜测清单。
     const host = await freshCodexProxyHost();
     host.resetCodexThreadUpstreamForTest();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } =
@@ -423,7 +423,7 @@ describe('withCodexUpstreamRecording', () => {
   it('records the Anthropic bridge upstream even though it routes through a localHandler', async () => {
     const host = await freshCodexProxyHost();
     host.resetCodexThreadUpstreamForTest();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -491,9 +491,9 @@ describe('codex gateway config', () => {
     const args = buildCodexProxySpawnArgs('http://127.0.0.1:12345', mode);
     const provider = (id: string) => Object.fromEntries(args.filter(v => v.startsWith(`model_providers.${id}.`))
       .map(v => { const [key, ...value] = v.slice(`model_providers.${id}.`.length).split('='); return [key, value.join('=')]; }));
-    const gateway = provider('cindy_gateway');
-    expect(provider('cindy_summary')).toEqual({ ...gateway, name: '"Cindy Summary"' });
-    expect(provider('cindy_codex').name).toBe('"OpenAI"');
+    const gateway = provider('aibert_gateway');
+    expect(provider('aibert_summary')).toEqual({ ...gateway, name: '"Cindy Summary"' });
+    expect(provider('aibert_codex').name).toBe('"OpenAI"');
   });
 
   it('所有认证模式都让缺少 model metadata 的 Codex 模型使用 CodeModeOnly', async () => {
@@ -521,10 +521,10 @@ describe('codex gateway config', () => {
 
     const args = buildCodexProxySpawnArgs('http://127.0.0.1:12345', 'oauth-bearer');
 
-    expect(args).toContain('model_providers.cindy_gateway.base_url="http://127.0.0.1:12345"');
-    expect(args).toContain('model_providers.cindy_gateway.requires_openai_auth=true');
-    expect(args).not.toContain('model_providers.cindy_gateway.env_key="XDT_CODEX_API_KEY"');
-    expect(args).toContain('model_providers.cindy_gateway.supports_websockets=false');
+    expect(args).toContain('model_providers.aibert_gateway.base_url="http://127.0.0.1:12345"');
+    expect(args).toContain('model_providers.aibert_gateway.requires_openai_auth=true');
+    expect(args).not.toContain('model_providers.aibert_gateway.env_key="XDT_CODEX_API_KEY"');
+    expect(args).toContain('model_providers.aibert_gateway.supports_websockets=false');
   });
 
   it('oauth-bearer 模式: 追加 OpenAI 身份 provider(远端压缩)并关掉请求 zstd 压缩', async () => {
@@ -532,39 +532,39 @@ describe('codex gateway config', () => {
 
     const args = buildCodexProxySpawnArgs('http://127.0.0.1:12345', 'oauth-bearer');
 
-    // 默认 model_provider 仍是 cindy_gateway(本地压缩安全缺省);OpenAI 身份靠
+    // 默认 model_provider 仍是 aibert_gateway(本地压缩安全缺省);OpenAI 身份靠
     // thread/start|resume 的 modelProvider 显式选入。
-    expect(args).toContain('model_provider="cindy_gateway"');
+    expect(args).toContain('model_provider="aibert_gateway"');
     // name 必须逐字 "OpenAI" —— codex supports_remote_compaction() 按 name 判定。
-    expect(args).toContain('model_providers.cindy_openai.name="OpenAI"');
-    expect(args).toContain('model_providers.cindy_openai.base_url="http://127.0.0.1:12345"');
-    expect(args).toContain('model_providers.cindy_openai.wire_api="responses"');
-    expect(args).toContain('model_providers.cindy_openai.requires_openai_auth=true');
-    expect(args).toContain('model_providers.cindy_openai.supports_websockets=true');
-    expect(args).toContain('model_providers.cindy_codex.name="OpenAI"');
-    expect(args).toContain('model_providers.cindy_codex.requires_openai_auth=true');
-    expect(args).toContain('model_providers.cindy_codex.supports_websockets=false');
+    expect(args).toContain('model_providers.aibert_openai.name="OpenAI"');
+    expect(args).toContain('model_providers.aibert_openai.base_url="http://127.0.0.1:12345"');
+    expect(args).toContain('model_providers.aibert_openai.wire_api="responses"');
+    expect(args).toContain('model_providers.aibert_openai.requires_openai_auth=true');
+    expect(args).toContain('model_providers.aibert_openai.supports_websockets=true');
+    expect(args).toContain('model_providers.aibert_codex.name="OpenAI"');
+    expect(args).toContain('model_providers.aibert_codex.requires_openai_auth=true');
+    expect(args).toContain('model_providers.aibert_codex.supports_websockets=false');
     // is_openai + OAuth 命中时 codex 默认 zstd 压缩请求体,loopback proxy 无法解析,必须关。
     expect(args).toContain('features.enable_request_compression=false');
   });
 
-  it('env-key / provider-oauth 声明不被选中的 cindy_openai 占位(#8670: 老 thread resume 校验)', async () => {
+  it('env-key / provider-oauth 声明不被选中的 aibert_openai 占位(#8670: 老 thread resume 校验)', async () => {
     const { buildCodexProxySpawnArgs } = await import('../codex-gateway-config.desktop.js');
 
     for (const mode of ['env-key', 'provider-oauth'] as const) {
       const args = buildCodexProxySpawnArgs('http://127.0.0.1:12345', mode);
-      // 占位仅供引用 cindy_openai 的老 thread 通过原生配置校验、拿到结构化
+      // 占位仅供引用 aibert_openai 的老 thread 通过原生配置校验、拿到结构化
       // modelProviderMismatch;不带订阅身份,也绝不发起订阅 WS upgrade。
-      expect(args).toContain('model_providers.cindy_openai.name="OpenAI"');
-      expect(args).toContain('model_providers.cindy_openai.base_url="http://127.0.0.1:12345"');
-      expect(args).toContain('model_providers.cindy_openai.wire_api="responses"');
-      expect(args).toContain('model_providers.cindy_openai.env_key="XDT_CODEX_API_KEY"');
-      expect(args).toContain('model_providers.cindy_openai.supports_websockets=false');
-      expect(args).not.toContain('model_providers.cindy_openai.requires_openai_auth=true');
-      expect(args).not.toContain('model_providers.cindy_openai.supports_websockets=true');
-      expect(args).toContain('model_providers.cindy_codex.name="OpenAI"');
-      expect(args).toContain('model_providers.cindy_codex.env_key="XDT_CODEX_API_KEY"');
-      expect(args).toContain('model_providers.cindy_codex.supports_websockets=false');
+      expect(args).toContain('model_providers.aibert_openai.name="OpenAI"');
+      expect(args).toContain('model_providers.aibert_openai.base_url="http://127.0.0.1:12345"');
+      expect(args).toContain('model_providers.aibert_openai.wire_api="responses"');
+      expect(args).toContain('model_providers.aibert_openai.env_key="XDT_CODEX_API_KEY"');
+      expect(args).toContain('model_providers.aibert_openai.supports_websockets=false');
+      expect(args).not.toContain('model_providers.aibert_openai.requires_openai_auth=true');
+      expect(args).not.toContain('model_providers.aibert_openai.supports_websockets=true');
+      expect(args).toContain('model_providers.aibert_codex.name="OpenAI"');
+      expect(args).toContain('model_providers.aibert_codex.env_key="XDT_CODEX_API_KEY"');
+      expect(args).toContain('model_providers.aibert_codex.supports_websockets=false');
       expect(args).toContain('features.enable_request_compression=false');
     }
   });
@@ -574,9 +574,9 @@ describe('codex gateway config', () => {
 
     const args = buildCodexProxySpawnArgs('http://127.0.0.1:12345', 'env-key');
 
-    expect(args).toContain('model_providers.cindy_gateway.env_key="XDT_CODEX_API_KEY"');
-    expect(args).not.toContain('model_providers.cindy_gateway.requires_openai_auth=true');
-    expect(args).toContain('model_providers.cindy_gateway.supports_websockets=false');
+    expect(args).toContain('model_providers.aibert_gateway.env_key="XDT_CODEX_API_KEY"');
+    expect(args).not.toContain('model_providers.aibert_gateway.requires_openai_auth=true');
+    expect(args).toContain('model_providers.aibert_gateway.supports_websockets=false');
   });
 
   it('provider-oauth 模式: 仍用 env_key 占位,由 proxy 覆盖供应商 OAuth token', async () => {
@@ -584,9 +584,9 @@ describe('codex gateway config', () => {
 
     const args = buildCodexProxySpawnArgs('http://127.0.0.1:12345', 'provider-oauth');
 
-    expect(args).toContain('model_providers.cindy_gateway.env_key="XDT_CODEX_API_KEY"');
-    expect(args).not.toContain('model_providers.cindy_gateway.requires_openai_auth=true');
-    expect(args).toContain('model_providers.cindy_gateway.supports_websockets=false');
+    expect(args).toContain('model_providers.aibert_gateway.env_key="XDT_CODEX_API_KEY"');
+    expect(args).not.toContain('model_providers.aibert_gateway.requires_openai_auth=true');
+    expect(args).toContain('model_providers.aibert_gateway.supports_websockets=false');
   });
 });
 
@@ -876,7 +876,7 @@ describe('decideCodexRoute', () => {
 describe('chatBridgeCapabilitiesForRoute', () => {
   it('fails closed before a pending target reaches the old custom local bridge', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const {
       setCustomProviderKeyReader,
@@ -961,7 +961,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
   it.each(['calls', 'notify-first', 'notify-last-sse', 'unrelated', 'valid', 'retry-fails'] as const)(
     'recovers duplicate Responses history without losing results or retrying unrelated errors: %s', async mode => {
     const host = await freshCodexProxyHost(true);
-    const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     const requests: Array<Record<string, unknown>> = [];
     const upstream = createServer(async (req, res) => {
       const chunks: Buffer[] = [];
@@ -1014,8 +1014,8 @@ describe('chatBridgeCapabilitiesForRoute', () => {
     const input = [reasoning, ...history];
     const expectedInput = [reasoning, ...(mode === 'calls' ? [
       repeatedCalls[0], repeatedCalls[1],
-      { ...repeatedCalls[2], call_id: 'call_retry__cindy_dup_2' },
-      { ...repeatedCalls[3], call_id: 'call_retry__cindy_dup_2' },
+      { ...repeatedCalls[2], call_id: 'call_retry__aibert_dup_2' },
+      { ...repeatedCalls[3], call_id: 'call_retry__aibert_dup_2' },
     ] : [history[0], { ...outputs[0], output: outputs.map(item => item.output).join('\n\n') }])];
     const post = (threadId = 'thread-7906') => new Promise<number | undefined>((resolve, reject) => {
       const req = httpRequest(host.getCodexProxyEndpoint() + '/v1/responses', {
@@ -1157,7 +1157,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
     ['https://api.kimi.com/coding/v1', 'kimi-for-coding'],
   ])('translates image input for Kimi on its official route: %s / %s', async (upstream, model) => {
     const { chatBridgeCapabilitiesForRoute } = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const imageUrl = 'data:image/png;base64,eA==';
     try {
@@ -1179,7 +1179,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
 
   it.each(['empty', 'retired'] as const)('honors %s V6 declarations instead of restoring bundled image support', async (state) => {
     const { chatBridgeCapabilitiesForRoute } = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const catalog = structuredClone(BUNDLED_CATALOG);
     const registry = catalog.modelRegistry!;
@@ -1232,7 +1232,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
 
   it('passes image support into the handler for a preset-derived custom Kimi route', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -1326,7 +1326,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
     { auth: 'api-key', model: 'k3', upstream: 'https://api.kimi.com/coding/v10', child: true },
   ])('orders Kimi local bridge history for $auth / $model / child=$child / upstream=$upstream / native=$native', async ({ auth, model, child, upstream, native }) => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider, providerPresetOAuth } = await import('@cindy/model-providers');
+    const { buildUserProvider, providerPresetOAuth } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader, setOAuthTokenReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -1413,7 +1413,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
     { model: 'k3', upstream: 'https://other-provider.example/v1', role: 'developer' },
   ])('serializes the Codex native Chat instruction role for $model at $upstream / oauth=$oauth', async ({ model, upstream, role, oauth }) => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider, providerPresetOAuth } = await import('@cindy/model-providers');
+    const { buildUserProvider, providerPresetOAuth } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader, setOAuthTokenReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -1464,7 +1464,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
 
   it('strips agent message ciphertext before a cross-provider Chat bridge request', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -1563,7 +1563,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
 
   it('strips parent-to-child ciphertext when a versioned GPT model uses the Chat bridge', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -1633,7 +1633,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
 
   it('routes a custom Codex Anthropic Messages runtime to the local bridge with provider-owned auth', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -1696,7 +1696,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
     const { setOAuthTokenReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     const { buildUserProvider, providerPresetOAuth, PROVIDER_MODEL_CATALOG, providerModelAdapterId,
-      parseModelsListResponse, mergeDiscoveredRuntimeModels } = await import('@cindy/model-providers');
+      parseModelsListResponse, mergeDiscoveredRuntimeModels } = await import('@aibert/model-providers');
     const row = PROVIDER_MODEL_CATALOG.providers['github-copilot'].find(model => api === 'openai-completions'
       ? model.id === 'gemini-4-carbon' : model.execution.pi.api === api)!;
     const token = `fixture-token;proxy-ep=proxy.${account}.githubcopilot.com;`;
@@ -1799,7 +1799,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
 
   it('refreshes non-Anthropic provider OAuth without applying Claude.ai credentials or policy', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { setProviderOAuthTokenReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -2006,7 +2006,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
 
   it('routes the first collab_spawn request through its parent custom Responses provider', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -3026,7 +3026,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
 
   it('keeps an already-owned collab_spawn child on its existing session route', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -3331,7 +3331,7 @@ describe('chatBridgeCapabilitiesForRoute', () => {
       setProviderViewsReader,
     } = await import('../provider-route.js');
     const { clearSessionProvider } = await import('../session-provider-store.js');
-    const model: import('@cindy/model-providers').CatalogModel = {
+    const model: import('@aibert/model-providers').CatalogModel = {
       id: 'claude-connected-anthropic',
       name: 'Connected Anthropic',
       group: 'anthropic',
@@ -3653,7 +3653,7 @@ describe('codex proxy host', () => {
     const host = await freshCodexProxyHost();
     const realRecovery = await vi.importActual<typeof import('../oversized-attachment-recovery.js')>('../oversized-attachment-recovery.js');
     mockState.requestSizeControllerFactory = realRecovery.createRequestSizeController;
-    const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     let upstreamRequests = 0;
     const upstream = createServer(async (req, res) => {
       upstreamRequests++;
@@ -3730,7 +3730,7 @@ describe('codex proxy host', () => {
   ] as const)(
     'recovers local IDs in one retry and remembers the limit for the next turn (%s, selected interface=%s, #11867)', async (requestPath, selectedInterface) => {
       const host = await freshCodexProxyHost();
-      const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+      const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
       const long = 'x'.repeat(86);
       const history = { model: 'custom-model', input: [
         { type: 'function_call', id: 'fc_' + long, call_id: long, name: 'probe', arguments: '{}' },
@@ -3751,7 +3751,7 @@ describe('codex proxy host', () => {
       });
       await new Promise<void>(resolve => upstream.listen(0, '127.0.0.1', resolve));
       const upstreamBase = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-      const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+      const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
       const { setActiveCatalog } = await import('../active-catalog.js');
       const { setCustomProviderKeyReader } = await import('../provider-route.js');
       const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -3826,7 +3826,7 @@ describe('codex proxy host', () => {
 
   it('learns a terminal call_id rejection after the sole attachment retry (#11867)', async () => {
     const host = await freshCodexProxyHost(true);
-    const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     const attempts: Array<{ image: boolean; callId: string }> = [];
     const long = 'x'.repeat(86);
     const error = { error: { message: "Invalid 'input[0].call_id': maximum length 64." } };
@@ -3927,7 +3927,7 @@ describe('codex proxy host', () => {
     const proxyOpts = mockState.createAnthropicCompatProxy.mock.calls[0][0] as {
       webSocketTransforms: (ctx: { url: string; headers: Readonly<Record<string, string>> }) => { outbound: Transform };
     };
-    const { createWebSocketMessageTransform } = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const { createWebSocketMessageTransform } = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     const send = async (input: unknown[], previous_response_id?: string): Promise<Buffer> => {
       const payload = Buffer.from(JSON.stringify({ ...(previous_response_id ? { previous_response_id } : {}), type: 'response.create', model: 'gpt-5.4', input }));
       const header = Buffer.alloc(14);
@@ -4126,7 +4126,7 @@ describe('codex proxy host', () => {
     }));
     await new Promise<void>(resolve => upstream.listen(0, '127.0.0.1', resolve));
     const upstreamUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-    const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     mockState.createAnthropicCompatProxy.mockImplementation((opts: Parameters<typeof actual.createAnthropicCompatProxy>[0]) =>
       actual.createAnthropicCompatProxy({
         ...opts,
@@ -4251,7 +4251,7 @@ describe('codex proxy host', () => {
     }));
     await new Promise<void>(resolve => upstream.listen(0, '127.0.0.1', resolve));
     const upstreamUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-    const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     mockState.createAnthropicCompatProxy.mockImplementation((opts: Parameters<typeof actual.createAnthropicCompatProxy>[0]) =>
       actual.createAnthropicCompatProxy({
         ...opts, upstream: upstreamUrl, resolveOutboundProxy: () => null,
@@ -4344,7 +4344,7 @@ describe('codex proxy host', () => {
   it('preserves Guardian reasoning after switching its routed model back', async () => {
     const host = await freshCodexProxyHost(true);
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
-    const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     const errorMessage = "Invalid 'input[0].content': array too long. Expected an array with maximum length 0, but got an array with length 1 instead.";
     const history = {
       model: 'codex-auto-review',
@@ -4442,7 +4442,7 @@ describe('codex proxy host', () => {
         res.writeHead(200, { 'content-type': 'text/event-stream' }).end(events.map(event => `data: ${JSON.stringify(event)}\n\n`).join(''));
       });
       await new Promise<void>(resolve => upstream.listen(0, '127.0.0.1', resolve));
-      const { createAnthropicCompatProxy } = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+      const { createAnthropicCompatProxy } = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
       let delivery: Awaited<ReturnType<typeof createAnthropicCompatProxy>> | undefined;
       let wire = '';
       try {
@@ -4511,7 +4511,7 @@ describe('codex proxy host', () => {
     });
     await new Promise<void>(resolve => upstream.listen(0, '127.0.0.1', resolve));
     const upstreamUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-    const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     mockState.createAnthropicCompatProxy.mockImplementation((opts: Parameters<typeof actual.createAnthropicCompatProxy>[0]) =>
       actual.createAnthropicCompatProxy({
         ...opts,
@@ -4597,7 +4597,7 @@ describe('codex proxy host', () => {
   });
 
   it('keeps the parent websocket while observing every subagent over HTTP', async () => {
-    // cindy_openai 保持父线程 WS 能力；collab_spawn child upgrade 一律回 null
+    // aibert_openai 保持父线程 WS 能力；collab_spawn child upgrade 一律回 null
     //（426 → Codex 按子会话降到 HTTP），这样 proxy 才能按请求模型路由并记录真实身份。
     const host = await freshCodexProxyHost();
     mockState.createAnthropicCompatProxy.mockResolvedValueOnce({
@@ -4887,7 +4887,7 @@ describe('codex proxy host', () => {
 
   it('keeps Sub2API-discovered Grok effort in the outgoing Responses body', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider, parseModelsListResponse, mergeDiscoveredRuntimeModels } = await import('@cindy/model-providers');
+    const { buildUserProvider, parseModelsListResponse, mergeDiscoveredRuntimeModels } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     const models = parseModelsListResponse({ data: [{ id: 'grok-4.7',
@@ -4923,7 +4923,7 @@ describe('codex proxy host', () => {
 
   it('reconciles a saved Responses effort on every catalog refresh without borrowing another route', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     const provider = (id: string, efforts: readonly ('high' | 'max')[]) => buildUserProvider({
@@ -4967,7 +4967,7 @@ describe('codex proxy host', () => {
     ['env-key', null, 'oauth-fixture'],
   ] as const)('uses effective capabilities for %s / session %s / destination %s', async (auth, selected, destination) => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     const catalog = structuredClone(BUNDLED_CATALOG);
@@ -5139,7 +5139,7 @@ describe('codex proxy host', () => {
 
   it('keeps custom-context Host generations isolated when the superseded proxy retires', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { deriveCodexCustomProviderRoutes } =
@@ -5229,7 +5229,7 @@ describe('codex proxy host', () => {
   // one restricted member must not deny an unrestricted member or lend its identity.
   it('binds headerless custom requests to the scoped guest and checks live model grants', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders, getActiveCatalog } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { deriveCodexCustomProviderRoutes } = await import('../codex-custom-provider-route.js');
@@ -5389,7 +5389,7 @@ describe('codex proxy host', () => {
 
   it('passes the parent session model into a Guardian request handled by the Chat bridge', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -5467,7 +5467,7 @@ describe('codex proxy host', () => {
 
   it('drops Responses-native search tools before forwarding an ordinary Chat bridge turn', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -5520,7 +5520,7 @@ describe('codex proxy host', () => {
 
   it('resets a removed search tool choice for Gemini Chat bridge turns', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -5576,7 +5576,7 @@ describe('codex proxy host', () => {
 
   it('passes the parent session model into a Guardian request handled by the Anthropic bridge', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -5794,7 +5794,7 @@ describe('codex proxy host', () => {
 
   it('keeps the codex/ budget prefix on the wire for an explicit Gateway session (no silent tier rewrite)', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     mockState.createAnthropicCompatProxy.mockResolvedValueOnce({
@@ -5977,7 +5977,7 @@ describe('codex proxy host', () => {
 
   it.each([false, true])('removes unsupported search on the effective MiMo Pro Responses route (frozen=%s)', async frozen => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders, getActiveCatalog } = await import('../active-catalog.js');
     const { deriveCodexCustomProviderRoutes } = await import('../codex-custom-provider-route.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
@@ -6223,7 +6223,7 @@ describe('codex proxy host', () => {
       const { registerUsagePricing, clearUsagePricing } = await import('../model-usage-pricing.js');
       const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
       const { setProviderOAuthTokenReader } = await import('../provider-route.js');
-      const real = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+      const real = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
       setXaiDiscoveredModels(['grok-4.7', ...(available ? ['grok-4.7-build-fast'] : [])]
         .map(id => ({ id: `xai/${id}`, contextWindow: 500000, nativeApi: 'openai-responses' })));
       mockState.createAnthropicCompatProxy.mockResolvedValueOnce({ url: 'http://127.0.0.1:43210', dispose: vi.fn() });
@@ -6280,7 +6280,7 @@ describe('codex proxy host', () => {
     it('captures served model on non-xAI HTTP /responses (including gzip) and WebSocket response.completed without overriding priceVariant', async () => {
       const host = await freshCodexProxyHost();
       const { registerUsagePricing, clearUsagePricing } = await import('../model-usage-pricing.js');
-      const real = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+      const real = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
       mockState.createAnthropicCompatProxy.mockResolvedValueOnce({ url: 'http://127.0.0.1:43210', dispose: vi.fn() });
       await host.ensureCodexProxyReady();
       const options = mockState.createAnthropicCompatProxy.mock.calls[0][0];
@@ -6357,7 +6357,7 @@ describe('codex proxy host', () => {
 
     it('独立 xAI 账号(auth.native=xai、id 非 xai)的会话同样走 xAI 兼容改写:tool-less compact 不会带着 tool_choice 裸发(#4888)', async () => {
       const host = await freshCodexProxyHost();
-      const { buildUserProvider } = await import('@cindy/model-providers');
+      const { buildUserProvider } = await import('@aibert/model-providers');
       const { setCustomProviders } = await import('../active-catalog.js');
       // 目录里独立账号 provider 的 id 不是字面量 'xai',仅 auth.native 标记为 xAI 系。
       setCustomProviders([buildUserProvider({
@@ -7056,7 +7056,7 @@ describe('codex proxy host', () => {
     });
     await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
     const baseUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}/v1`;
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
@@ -7170,7 +7170,7 @@ describe('codex proxy host', () => {
       });
       // Capture actual serialized HTTP bytes through the production proxy,
       // including a resumed tool result and the upstream's following answer.
-      const actualProxy = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+      const actualProxy = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
       const proxy = await actualProxy.createAnthropicCompatProxy(mockState.createAnthropicCompatProxy.mock.calls[0]![0]);
       try {
         const response = await fetch(`${proxy.url}/responses`, {
@@ -7410,7 +7410,7 @@ describe('codex proxy host', () => {
 
   it('keeps other models, providers, upstreams and compact requests outside DeepSeek replay normalization', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setXdGatewayModels, setCustomProviders } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     const model = 'deepseek/deepseek-v4.1-flash';
@@ -7556,7 +7556,7 @@ describe('codex proxy host', () => {
 
   it('does not treat the same XD model as Responses when its selected wire protocol is Chat', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const { setActiveCatalog, setXdGatewayModels } = await import('../active-catalog.js');
     const { getSessionRoutingDescriptor } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -7799,7 +7799,7 @@ describe('codex proxy host', () => {
   it.each(['x-ai-grok/grok-4.7', 'deepseek/deepseek-v4.1-flash'])(
     'does not apply XD namespace lowering to another provider or endpoint for %s', async (model) => {
       const host = await freshCodexProxyHost();
-      const { buildUserProvider } = await import('@cindy/model-providers');
+      const { buildUserProvider } = await import('@aibert/model-providers');
       const { setCustomProviders, setXdGatewayModels } = await import('../active-catalog.js');
       const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
       setXdGatewayModels([{ id: model, agents: ['codex'] }]);
@@ -8278,7 +8278,7 @@ describe('codex proxy host', () => {
     // The implicit default/env-key route still lands on the xd gateway, so the
     // namespace tools must be stripped.
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders, setXdGatewayModels } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     setXdGatewayModels([{ id: 'x-ai/grok-4.5', agents: ['codex'] }]);
@@ -8430,7 +8430,7 @@ describe('codex proxy host', () => {
 
   it('normalizes custom Volcengine Ark Responses routes regardless of the model alias', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     setCustomProviders([
@@ -8500,7 +8500,7 @@ describe('codex proxy host', () => {
 
   it('does not apply the Seed fallback to non-Ark Volces Responses routes', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     setCustomProviders([
@@ -8769,7 +8769,7 @@ describe('codex proxy host', () => {
     'https://api.minimax.io/v1/',
   ])('clamps MiniMax Responses xhigh effort to high for %s', async (baseUrl) => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     setCustomProviders([
@@ -8834,7 +8834,7 @@ describe('codex proxy host', () => {
 
   it('keeps xhigh effort for non-MiniMax custom Responses providers', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
     setCustomProviders([
@@ -8967,7 +8967,7 @@ describe('codex proxy host', () => {
 
   it('normalizes implicit-source xAI Codex requests before forwarding', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const { setActiveCatalog, setXaiDiscoveredModels } = await import('../active-catalog.js');
     const { clearSessionProvider } = await import('../session-provider-store.js');
     setActiveCatalog(BUNDLED_CATALOG);
@@ -9193,11 +9193,11 @@ describe('codex proxy host', () => {
     'attributes only an explicit model rejection through the %s bridge',
     async protocol => {
       const host = await freshCodexProxyHost();
-      const proxy = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
-      const chat = await vi.importActual<typeof import('@cindy/responses-chat-bridge')>('@cindy/responses-chat-bridge');
-      const anthropic = await vi.importActual<typeof import('@cindy/responses-anthropic-bridge')>('@cindy/responses-anthropic-bridge');
+      const proxy = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
+      const chat = await vi.importActual<typeof import('@aibert/responses-chat-bridge')>('@aibert/responses-chat-bridge');
+      const anthropic = await vi.importActual<typeof import('@aibert/responses-anthropic-bridge')>('@aibert/responses-anthropic-bridge');
       const native = await vi.importActual<typeof import('../pi-provider-transport.js')>('../pi-provider-transport.js');
-      const { buildUserProvider } = await import('@cindy/model-providers');
+      const { buildUserProvider } = await import('@aibert/model-providers');
       const { setCustomProviders } = await import('../active-catalog.js');
       const { setCustomProviderKeyReader } = await import('../provider-route.js');
       const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -9474,7 +9474,7 @@ describe('codex proxy host', () => {
 describe('createModelRoutingTransform —— Anthropic 桥的额度回调安装门', () => {
   it('does not install it for a custom anthropic-compatible provider on an API key', async () => {
     const host = await freshCodexProxyHost();
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const { setCustomProviders } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setSessionProvider, clearSessionProvider } = await import('../session-provider-store.js');
@@ -9525,7 +9525,7 @@ describe('createModelRoutingTransform —— Anthropic 桥的额度回调安装�
 describe('createModelRoutingTransform —— custom Provider native imagegen prefix', () => {
   it('routes generate/edit to the selected custom Provider and strips internal actor auth', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { deriveCodexCustomProviderRoutes } = await import('../codex-custom-provider-route.js');
@@ -9623,7 +9623,7 @@ describe('createModelRoutingTransform —— custom Provider native imagegen pre
 
   it('keeps auth-none, generic OAuth, and Provider-owned actor headers isolated on the prefix', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const {
       setCustomProviderHeaderReader,
@@ -9788,7 +9788,7 @@ describe('createModelRoutingTransform —— custom Provider native imagegen pre
 
   it('gates image endpoints by the frozen capability while keeping generic Responses routing', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { deriveCodexCustomProviderRoutes } = await import('../codex-custom-provider-route.js');
@@ -9853,7 +9853,7 @@ describe('createModelRoutingTransform —— custom Provider native imagegen pre
 
   it('keeps the running Host snapshot during capability/model changes and fails closed after deletion', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { deriveCodexCustomProviderRoutes } = await import('../codex-custom-provider-route.js');
@@ -9950,7 +9950,7 @@ describe('createModelRoutingTransform —— custom Provider native imagegen pre
 
   it('never combines an old Host image route with a newer credential generation', async () => {
     const host = await freshCodexProxyHost();
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { beginProviderRouteMutation, setCustomProviderKeyReader } =
       await import('../provider-route.js');
@@ -10068,13 +10068,13 @@ describe('createModelRoutingTransform —— custom Provider native imagegen pre
     const upstreamUrl = `http://private-user:private-password@127.0.0.1:${(upstream.address() as AddressInfo).port}/v1?private-query=value#private-fragment`;
     const expectedLoggedUpstream = `${upstreamOrigin}/v1`;
     const host = await freshCodexProxyHost();
-    const actualProxy = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>(
-      '@cindy/anthropic-compat-proxy',
+    const actualProxy = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>(
+      '@aibert/anthropic-compat-proxy',
     );
     mockState.createAnthropicCompatProxy.mockImplementationOnce(
       actualProxy.createAnthropicCompatProxy,
     );
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { setCustomProviderHeaderReader, setCustomProviderKeyReader } = await import('../provider-route.js');
     const { deriveCodexCustomProviderRoutes } = await import('../codex-custom-provider-route.js');
@@ -10469,11 +10469,11 @@ describe('createModelRoutingTransform —— custom Provider native imagegen pre
     });
     await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
     const host = await freshCodexProxyHost();
-    const actualProxy = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>(
-      '@cindy/anthropic-compat-proxy',
+    const actualProxy = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>(
+      '@aibert/anthropic-compat-proxy',
     );
     mockState.createAnthropicCompatProxy.mockImplementation(actualProxy.createAnthropicCompatProxy);
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const { buildByokProvider } = await import('../../model-access/byokProvider.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { setActiveCatalog } = await import('../active-catalog.js');
@@ -10658,11 +10658,11 @@ describe('createModelRoutingTransform —— custom Provider native imagegen pre
     });
     await new Promise<void>((resolve) => upstream.listen(0, '127.0.0.1', resolve));
     const host = await freshCodexProxyHost();
-    const actualProxy = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>(
-      '@cindy/anthropic-compat-proxy',
+    const actualProxy = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>(
+      '@aibert/anthropic-compat-proxy',
     );
     mockState.createAnthropicCompatProxy.mockImplementationOnce(actualProxy.createAnthropicCompatProxy);
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const { setCustomProviderKeyReader } = await import('../provider-route.js');
     const { deriveCodexCustomProviderRoutes } = await import('../codex-custom-provider-route.js');
@@ -10748,9 +10748,9 @@ describe('createModelRoutingTransform —— custom Provider native imagegen pre
     });
     await new Promise<void>(resolve => upstream.listen(0, '127.0.0.1', resolve));
     const host = await freshCodexProxyHost(true);
-    const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     mockState.createAnthropicCompatProxy.mockImplementationOnce(actual.createAnthropicCompatProxy);
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const { setActiveCatalog } = await import('../active-catalog.js');
     const routing = await import('../provider-route.js');
     const sessions = await import('../session-provider-store.js');
@@ -10879,9 +10879,9 @@ describe('createModelRoutingTransform —— custom Provider native imagegen pre
     });
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
     const host = await freshCodexProxyHost();
-    const actual = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+    const actual = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
     mockState.createAnthropicCompatProxy.mockImplementationOnce(actual.createAnthropicCompatProxy);
-    const { BUNDLED_CATALOG, buildUserProvider } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG, buildUserProvider } = await import('@aibert/model-providers');
     const catalog = await import('../active-catalog.js');
     const routing = await import('../provider-route.js');
     const sessions = await import('../session-provider-store.js');
@@ -11149,7 +11149,7 @@ describe('Codex gateway rejection observer', () => {
 // starts synchronization; the next request from the same stale process succeeds.
 it('repairs stale gateway bearer on the next HTTP request after a 401', async () => {
   const host = await freshCodexProxyHost();
-  const real = await vi.importActual<typeof import('@cindy/anthropic-compat-proxy')>('@cindy/anthropic-compat-proxy');
+  const real = await vi.importActual<typeof import('@aibert/anthropic-compat-proxy')>('@aibert/anthropic-compat-proxy');
   let currentKey = 'invalid-old';
   const replacedKeys = new Set<string>();
   const receivedCurrent: boolean[] = [];
@@ -11207,7 +11207,7 @@ it.each(['openai-chat', 'anthropic-messages'].flatMap(wireProtocol =>
   [false, true].flatMap(child => ['refresh-failed', 'connection-changed'].map(change => ({ wireProtocol, child, change }))),
 ))('keeps OAuth bridge failures local ($wireProtocol, child=$child, $change)', async ({ wireProtocol, child, change }) => {
   const host = await freshCodexProxyHost();
-  const { buildUserProvider } = await import('@cindy/model-providers');
+  const { buildUserProvider } = await import('@aibert/model-providers');
   const { setCustomProviders } = await import('../active-catalog.js');
   const routing = await import('../provider-route.js');
   const sessions = await import('../session-provider-store.js');

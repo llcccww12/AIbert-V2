@@ -16,7 +16,7 @@ import {
   type ListMyPluginMemberReleasesResponse,
   type PluginMemberUploadStatusResponse,
   type PreparePluginMemberUploadResponse,
-} from '@cindy/plugin-protocol';
+} from '@aibert/plugin-protocol';
 
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { createLogger } from '../logger.js';

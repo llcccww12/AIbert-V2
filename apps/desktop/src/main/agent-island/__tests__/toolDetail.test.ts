@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TOOL_ROW_WORDING, type ToolRowWording } from '@cindy/maker-shared/message-presentation';
+import { DEFAULT_TOOL_ROW_WORDING, type ToolRowWording } from '@aibert/maker-shared/message-presentation';
 
 import { formatIslandToolDetail } from '../toolDetail.js';
 

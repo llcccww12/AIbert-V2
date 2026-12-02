@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { prNumberLabel, sessionPrUrl } from '@cindy/maker-shared';
+import { prNumberLabel, sessionPrUrl } from '@aibert/maker-shared';
 import { Text } from '@/components/AppText';
 import { useAuth } from '@/auth/AuthContext';
 import { iconSize, iconStroke, useThemedStyles, useTheme, type ThemeColors } from '@/theme';

@@ -18,13 +18,13 @@ describe('personal WeChat turn permission policy', () => {
       policy.forceConfirmToolCall('bash', { command: 'rm -rf build' }),
     ).toBe(true);
     expect(
-      policy.forceConfirmToolCall('mcp__cindy_contacts__call_tool', {
+      policy.forceConfirmToolCall('mcp__aibert_contacts__call_tool', {
         name: 'contacts_delete',
         args: { id: 'contact-1' },
       }),
     ).toBe(true);
     expect(
-      policy.forceConfirmToolCall('mcp:cindy_contacts', {
+      policy.forceConfirmToolCall('mcp:aibert_contacts', {
         toolParams: {
           name: 'contacts_merge',
           args: { sourceId: 'a', targetId: 'b' },
@@ -32,7 +32,7 @@ describe('personal WeChat turn permission policy', () => {
       }),
     ).toBe(true);
     expect(
-      policy.forceConfirmToolCall('mcp__cindy__ghost_call', {
+      policy.forceConfirmToolCall('mcp__aibert__ghost_call', {
         ghost_id: 'files',
         tool: 'call_tool',
         args: {
@@ -42,13 +42,13 @@ describe('personal WeChat turn permission policy', () => {
       }),
     ).toBe(true);
     expect(
-      policy.forceConfirmToolCall('mcp__cindy__call_tool', {
+      policy.forceConfirmToolCall('mcp__aibert__call_tool', {
         name: 'file_change',
         args: { grantRoot: null },
       }),
     ).toBe(true);
     expect(
-      policy.forceConfirmToolCall('mcp__cindy__ghost_call', {
+      policy.forceConfirmToolCall('mcp__aibert__ghost_call', {
         ghost_id: 'files',
         tool: 'permissions',
         args: { permissions: { network: true } },
@@ -63,7 +63,7 @@ describe('personal WeChat turn permission policy', () => {
     expect(policy.forceConfirmToolCall('write', { path: 'notes.md', content: 'safe' })).toBe(false);
     expect(policy.forceConfirmToolCall('edit', { path: 'notes.md', oldText: 'a', newText: 'b' })).toBe(false);
     expect(
-      policy.forceConfirmToolCall('mcp:cindy_contacts', {
+      policy.forceConfirmToolCall('mcp:aibert_contacts', {
         toolParams: { name: 'contacts_search', args: { query: 'Carol' } },
       }),
     ).toBe(false);

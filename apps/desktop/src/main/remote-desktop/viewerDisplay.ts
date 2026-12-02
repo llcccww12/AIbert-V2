@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { RemoteDesktopDisplay } from '@cindy/device-link';
+import type { RemoteDesktopDisplay } from '@aibert/device-link';
 import { createLinuxViewerDisplay, supportsLinuxViewerDisplay } from './linuxViewerDisplay';
 
 const exec = promisify(execFile);

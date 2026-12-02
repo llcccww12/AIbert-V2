@@ -9,7 +9,7 @@ import type {
   FeishuAppRegistrationBegin,
   FeishuAppRegistrationPoll,
   FeishuAppRegistrationSuccess,
-} from '@cindy/im';
+} from '@aibert/im';
 
 import type {
   BotImFeishuRegistrationBeginResult,

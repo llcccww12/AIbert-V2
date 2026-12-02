@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/model-providers';
+import type { AgentKind } from '@aibert/model-providers';
 
 /**
  * 已有任务里换模后，怎么写回新建任务默认的判定(纯函数，ChatInput 的写回入口只执行结果)。

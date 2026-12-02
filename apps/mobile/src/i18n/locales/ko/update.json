@@ -19,7 +19,7 @@
     "version": "버전 {{version}}",
     "notesLabel": "업데이트 내용",
     "updateNow": "지금 업데이트",
-    "permissionTitle": "Cindy가 앱을 설치하도록 허용",
+    "permissionTitle": "AIbert가 앱을 설치하도록 허용",
     "permissionBody": "시스템 설정에서 허용한 뒤 돌아오면 업데이트가 자동으로 이어집니다.",
     "grantAndUpdate": "허용하고 업데이트",
     "deniedTitle": "아직 설치가 허용되지 않았습니다",

@@ -21,7 +21,7 @@ export async function prepareHostPluginAssets() {
     const libraryWorker = path.join(root, 'library-worker.mjs');
     for (const [source, outfile] of [
       [new URL('./node-worker.ts', import.meta.url), nodeWorker],
-      [new URL('../../../desktop/src/main/cindy-brain/libraryDbWorker.ts', import.meta.url), libraryWorker],
+      [new URL('../../../desktop/src/main/plugin-runtime/libraryDbWorker.ts', import.meta.url), libraryWorker],
     ]) await build({ entryPoints: [fileURLToPath(source)], outfile, bundle: true, platform: 'node', format: outfile.endsWith('.mjs') ? 'esm' : 'cjs', target: 'node22' });
     const bridge = await build({ entryPoints: [fileURLToPath(new URL('../../../desktop/src/shared/ghostPageBridge.ts', import.meta.url))],
       write: false, bundle: true, platform: 'browser', format: 'iife', globalName: 'CindyPluginBridge' });

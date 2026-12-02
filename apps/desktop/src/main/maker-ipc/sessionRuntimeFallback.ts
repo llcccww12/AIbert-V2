@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
-import { parseAgentErrorCode } from '@cindy/maker-shared/error-redaction';
-import { effectiveSourceIdForModel } from '@cindy/model-providers';
+import { parseAgentErrorCode } from '@aibert/maker-shared/error-redaction';
+import { effectiveSourceIdForModel } from '@aibert/model-providers';
 import { getDbClient } from '../localDb/client/current.js';
 import { sessions } from '../localDb/schema.js';
 import { getActiveCatalog } from '../maker-host/active-catalog.js';

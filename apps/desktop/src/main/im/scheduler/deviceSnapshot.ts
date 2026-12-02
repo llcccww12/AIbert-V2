@@ -1,4 +1,4 @@
-import type { DeviceView } from '@cindy/device-link';
+import type { DeviceView } from '@aibert/device-link';
 
 import { compareSchedulerStrings, isDesktopSchedulerPlatform } from './state';
 

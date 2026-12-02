@@ -42,7 +42,7 @@ describe('useQrLoginHandoff', () => {
     const { result } = renderHook(() => useQrLoginHandoff(true, api));
     await act(async () => {});
     expect(result.current.phase).toBe('ready');
-    expect(result.current.payload).toContain('cindy_login=1');
+    expect(result.current.payload).toContain('aibert_login=1');
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(QR_HANDOFF_POLL_INTERVAL_MS * 2);
@@ -59,7 +59,7 @@ describe('useQrLoginHandoff', () => {
     });
     expect(api.authQrHandoffDecide).toHaveBeenCalledWith('handoff-1-xxxxxxxx', true);
     expect(result.current.lastDecision).toBe('approved');
-    expect(result.current.payload).toContain('cindy_login=2');
+    expect(result.current.payload).toContain('aibert_login=2');
   });
 
   it('stops polling at expiry and when the dialog closes', async () => {

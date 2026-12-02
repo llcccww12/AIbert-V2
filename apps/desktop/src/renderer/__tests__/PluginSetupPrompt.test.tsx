@@ -8,7 +8,7 @@ import i18n from '@/i18n';
 import { PluginSetupPrompt } from '@/components/new-chat/PluginSetupPrompt';
 import { PluginUiEnablePrompt } from '@/components/new-chat/PluginUiEnablePrompt';
 import { parsePendingPluginSetup, type PendingPluginSetup } from '@/lib/makerChatStore';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 
 vi.mock('@/features/device-link/useDeviceLinkDeviceList', () => ({
   useDeviceLinkDeviceList: () => [{ deviceId: 'computer-a', name: 'Studio' }],

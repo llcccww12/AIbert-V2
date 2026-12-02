@@ -20,7 +20,7 @@ vi.mock('../logger', () => ({
 }));
 
 import { healWindowsShortcuts, type ShortcutSelfHealDeps } from '../windowsShortcutSelfHeal';
-import { brandAppId, brandExecutableName } from '@cindy/maker-shared/brand-identity';
+import { brandAppId, brandExecutableName } from '@aibert/maker-shared/brand-identity';
 
 // 本文件专测 CN 产物的历史快捷方式修复，显式固定区域，避免继承宿主环境。
 const EXPECTED_APP_ID = brandAppId('cn');

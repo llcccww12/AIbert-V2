@@ -7,7 +7,7 @@
  * (SSH / device-link)下会有数秒「开关关了却还看得见」的窗口。
  *
  * 因此本文件必须保持零依赖:不 import 任何东西、不碰 fs。它经
- * `@cindy/file-browser-core/ignoreNames` 子路径导出给 renderer,而包根入口
+ * `@aibert/file-browser-core/ignoreNames` 子路径导出给 renderer,而包根入口
  * (index.ts)会把 node:fs 拖进浏览器 bundle(同类说明见 desktop 的
  * shared/textFileExts.ts)。名单只此一份:ignore.ts 的两宿主 matcher 从这里
  * import。

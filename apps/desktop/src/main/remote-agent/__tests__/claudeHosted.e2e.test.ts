@@ -1,7 +1,7 @@
 /**
  * 远程 Agent × 真实 Claude Code 端到端：
  *   控制端(任务、项目文件) ⇄ 被控端运行服务 ⇄ 真 Claude Code(cwd = 影子目录) ⇄ 假 Anthropic 网关
- * 自带文件与命令工具关掉，由 cindy_exec(经隧道回到控制端执行)顶替；断言模型拿到的工具清单、
+ * 自带文件与命令工具关掉，由 aibert_exec(经隧道回到控制端执行)顶替；断言模型拿到的工具清单、
  * 系统提示里的真实路径，以及每一步都落在控制端的项目目录里。依赖 apps/claude-code-bin；缺失时跳过。
  */
 import { randomUUID } from 'node:crypto';
@@ -10,13 +10,13 @@ import { createServer, type Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-import { createAnthropicCompatProxy, type ProxyHandle } from '@cindy/anthropic-compat-proxy';
+import { createAnthropicCompatProxy, type ProxyHandle } from '@aibert/anthropic-compat-proxy';
 import {
   ClaudeCodeAgent, NATIVE_SUBSCRIPTION_ACCOUNT, TurnDispatchRejectedError, TurnDispatchUnconfirmedError, type AgentDeps, type AgentEvent,
   type BaseAgent, type AgentSessionHandle, Session, type StartSessionOptions,
   type InteractionDecision, type InteractionRequest, type Logger,
-} from '@cindy/maker-core';
-import { buildUserProvider } from '@cindy/model-providers';
+} from '@aibert/maker-core';
+import { buildUserProvider } from '@aibert/model-providers';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 // External authentication/status/quota use isolated fixtures. CLI execution,
@@ -70,7 +70,7 @@ import { MAKER_INVOKE } from '../../maker-ipc/channels';
 import { IpcHarness } from '../../maker-ipc/__tests__/helpers/ipcHarness';
 import { hasSendToSessionLock, isSendToSessionLockHeldByCurrentCall, withSendToSessionLock } from '../../maker-ipc/sendToSessionLock';
 import { SnapshotOperationDeadlineError } from '../../utils/operationBudget';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { exerciseConnectionPool, sharedAccountRegisterWiring, sharedAccountSendTransaction, sharedAccountSessionTool } from './poolHarness';
 import { getActiveCatalog, setCustomProviders } from '../../maker-host/active-catalog';
 import { createModelRoutingTransform, setClaudeProxyGatewayKeyReader, setClaudeProxySessionIdResolver } from '../../maker-host/anthropic-compat-proxy-host';
@@ -165,7 +165,7 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
         }
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         const toolNames = (parsed.tools ?? []).map((tool) => tool.name);
-        // 只有带 cindy_exec 工具的主请求按脚本回；标题生成等辅助请求回一句话。
+        // 只有带 aibert_exec 工具的主请求按脚本回；标题生成等辅助请求回一句话。
         if (!toolNames.some((name) => name.startsWith('mcp__cindy_exec__'))) {
           res.end(text('ok'));
           return;
@@ -310,12 +310,12 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
   it.skipIf(process.platform === 'win32')('replaces the built-in file and shell tools and runs every step on the controller', { timeout: 120_000 }, async () => {
     const projectPath = path.join(root, 'project-bypassPermissions');
     steps = [
-      { name: 'mcp__cindy_exec__Bash', input: { command: 'pwd; ls', description: 'Show location' } },
+      { name: 'mcp__aibert_exec__Bash', input: { command: 'pwd; ls', description: 'Show location' } },
       { name: 'mcp__cindy_exec__Write', input: { file_path: path.join(projectPath, 'made.txt'), content: 'one\n' } },
       // The model sees the hosted workspace; a relative path stays within that
       // authorized root. The controller's absolute path is outside that scope.
       { name: 'mcp__cindy_exec__Read', input: { file_path: 'hello.txt' } },
-      { name: 'mcp__cindy_exec__Edit', input: { file_path: path.join(projectPath, 'made.txt'), old_string: 'one', new_string: 'two' } },
+      { name: 'mcp__aibert_exec__Edit', input: { file_path: path.join(projectPath, 'made.txt'), old_string: 'one', new_string: 'two' } },
     ];
     requests.length = 0;
     const { project, hostRoot, events, captured, asked } = await run('bypassPermissions');
@@ -327,7 +327,7 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
       expect(first.toolNames).not.toContain(builtin);
     }
     expect(first.toolNames).toEqual(expect.arrayContaining([
-      'mcp__cindy_exec__Bash', 'mcp__cindy_exec__Read', 'mcp__cindy_exec__Write', 'mcp__cindy_exec__Edit',
+      'mcp__aibert_exec__Bash', 'mcp__cindy_exec__Read', 'mcp__cindy_exec__Write', 'mcp__aibert_exec__Edit',
       'mcp__cindy_exec__NotebookEdit', 'mcp__cindy_exec__BashOutput', 'mcp__cindy_exec__KillShell',
     ]));
     // 系统提示说明了项目的真实位置；项目说明来自同步的影子目录。
@@ -350,7 +350,7 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
   });
 
   it.skipIf(process.platform === 'win32')('honors switching an existing hosted session to Full access without a confirmation', { timeout: 120_000 }, async () => {
-    steps = [{ name: 'mcp__cindy_exec__Bash', input: { command: 'printf switched > switched.txt' } }];
+    steps = [{ name: 'mcp__aibert_exec__Bash', input: { command: 'printf switched > switched.txt' } }];
     requests.length = 0;
     const { project, asked } = await run('bypassPermissions', undefined, undefined, 'default');
     expect(asked).toEqual([]);
@@ -361,9 +361,9 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
     const projectPath = path.join(root, 'project-default');
     steps = [
       { name: 'mcp__cindy_exec__Read', input: { file_path: 'hello.txt' } },
-      { name: 'mcp__cindy_exec__Bash', input: { command: 'ls', description: 'List files' } },
-      { name: 'mcp__cindy_exec__Bash', input: { command: 'touch approved.txt', description: 'Create file' } },
-      { name: 'mcp__cindy_exec__Bash', input: { command: 'touch denied.txt', description: 'Create file' } },
+      { name: 'mcp__aibert_exec__Bash', input: { command: 'ls', description: 'List files' } },
+      { name: 'mcp__aibert_exec__Bash', input: { command: 'touch approved.txt', description: 'Create file' } },
+      { name: 'mcp__aibert_exec__Bash', input: { command: 'touch denied.txt', description: 'Create file' } },
     ];
     requests.length = 0;
     const { project, asked } = await run('default', (request) =>
@@ -416,7 +416,7 @@ describe.skipIf(!available)('remote agent with a real Claude Code', () => {
     // 第一轮在本机执行器里起一条后台命令；接回后那一轮用原来的 ID 读它的输出。
     script = ({ results, lastUser }) => {
       if (lastUser.includes('codeword PINEAPPLE') && results.length === afterStart) {
-        return { name: 'mcp__cindy_exec__Bash', input: { command: 'echo bg-started; sleep 0.3; echo bg-done', run_in_background: true } };
+        return { name: 'mcp__aibert_exec__Bash', input: { command: 'echo bg-started; sleep 0.3; echo bg-done', run_in_background: true } };
       }
       if (lastUser.includes('What was the codeword') && results.length === afterStart + 1) {
         return { name: 'mcp__cindy_exec__BashOutput', input: { bash_id: backgroundId } };
@@ -673,7 +673,7 @@ describe.skipIf(!available || process.platform === 'win32')('shared account hand
           ? message.content.filter((block: { type?: string }) => block.type === 'tool_result') : []);
         if (nativeId === oldNative) {
           const step = results.length === 0
-            ? toolUse(0, 'mcp__cindy_exec__Bash', { command: `printf '%s\n' '${marker}' > completed-step.txt; cat completed-step.txt`, description: 'Finish step one and return its receipt' })
+            ? toolUse(0, 'mcp__aibert_exec__Bash', { command: `printf '%s\n' '${marker}' > completed-step.txt; cat completed-step.txt`, description: 'Finish step one and return its receipt' })
             : text('Step one completed. Remaining step two: write remaining-step.txt with exactly the receipt from step one. Do not repeat step one.');
           res.writeHead(200, { 'content-type': 'text/event-stream' }).end(step); return;
         }

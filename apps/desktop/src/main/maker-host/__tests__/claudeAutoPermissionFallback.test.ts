@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { ResponseObserverCtx } from '@cindy/anthropic-compat-proxy';
+import type { ResponseObserverCtx } from '@aibert/anthropic-compat-proxy';
 
 import {
   createClaudeAutoClassifierFailureObserver,
@@ -39,14 +39,14 @@ function ctx(overrides: Partial<ResponseObserverCtx> = {}): ResponseObserverCtx 
 }
 
 function createDeps(overrides: Partial<ClaudeAutoPermissionFallbackDeps> = {}) {
-  const useCindyAutoReviewFallback = vi.fn(async () => {});
+  const useAIbertAutoReviewFallback = vi.fn(async () => {});
   const deps: ClaudeAutoPermissionFallbackDeps = {
-    getSession: vi.fn(() => ({ agentKind: 'claude-code', useCindyAutoReviewFallback })),
+    getSession: vi.fn(() => ({ agentKind: 'claude-code', useAIbertAutoReviewFallback })),
     getSessionMeta: vi.fn(async () => ({ permissionMode: 'auto' as const })),
     logger: { info: vi.fn(), warn: vi.fn() },
     ...overrides,
   };
-  return { deps, useCindyAutoReviewFallback };
+  return { deps, useAIbertAutoReviewFallback };
 }
 
 afterEach(() => {
@@ -533,11 +533,11 @@ describe('createClaudeAutoClassifierFailureObserver', () => {
 
 describe('createClaudeAutoPermissionFallbackCoordinator', () => {
   it('keeps the persisted Auto preference and switches only the runtime reviewer', async () => {
-    const { deps, useCindyAutoReviewFallback } = createDeps();
+    const { deps, useAIbertAutoReviewFallback } = createDeps();
     const fallback = createClaudeAutoPermissionFallbackCoordinator(deps);
 
     await expect(fallback({ sessionId: 'session-1', status: 429 })).resolves.toBe(true);
-    expect(useCindyAutoReviewFallback).toHaveBeenCalledTimes(1);
+    expect(useAIbertAutoReviewFallback).toHaveBeenCalledTimes(1);
     expect(deps.getSessionMeta).toHaveBeenCalledWith('session-1');
     expect(deps.logger.info).toHaveBeenCalledWith(
       'auto permission classifier unavailable; session kept on Auto with Cindy fallback',
@@ -575,16 +575,16 @@ describe('createClaudeAutoPermissionFallbackCoordinator', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
-    const { deps, useCindyAutoReviewFallback } = createDeps();
-    useCindyAutoReviewFallback.mockImplementation(async () => gate);
+    const { deps, useAIbertAutoReviewFallback } = createDeps();
+    useAIbertAutoReviewFallback.mockImplementation(async () => gate);
     const fallback = createClaudeAutoPermissionFallbackCoordinator(deps);
 
     const first = fallback({ sessionId: 'session-1', status: 429 });
-    await vi.waitFor(() => expect(useCindyAutoReviewFallback).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(useAIbertAutoReviewFallback).toHaveBeenCalledTimes(1));
     await expect(fallback({ sessionId: 'session-1', status: 503 })).resolves.toBe(false);
     release();
     await expect(first).resolves.toBe(true);
-    expect(useCindyAutoReviewFallback).toHaveBeenCalledTimes(1);
+    expect(useAIbertAutoReviewFallback).toHaveBeenCalledTimes(1);
   });
 
   it('skips non-auto, mismatched-agent, and unsupported sessions', async () => {
@@ -594,7 +594,7 @@ describe('createClaudeAutoPermissionFallbackCoordinator', () => {
     const mismatched = createDeps({
       getSession: vi.fn(() => ({
         agentKind: 'codex',
-        useCindyAutoReviewFallback: vi.fn(async () => {}),
+        useAIbertAutoReviewFallback: vi.fn(async () => {}),
       })),
     });
     const unsupported = createDeps({
@@ -619,15 +619,15 @@ describe('createClaudeAutoPermissionFallbackCoordinator', () => {
         status: 429,
       }),
     ).resolves.toBe(false);
-    expect(notAuto.useCindyAutoReviewFallback).not.toHaveBeenCalled();
-    expect(mismatched.useCindyAutoReviewFallback).not.toHaveBeenCalled();
-    expect(unsupported.useCindyAutoReviewFallback).not.toHaveBeenCalled();
+    expect(notAuto.useAIbertAutoReviewFallback).not.toHaveBeenCalled();
+    expect(mismatched.useAIbertAutoReviewFallback).not.toHaveBeenCalled();
+    expect(unsupported.useAIbertAutoReviewFallback).not.toHaveBeenCalled();
   });
 
   it('accepts a matching agent signal without changing the stored permission mode', async () => {
-    const useCindyAutoReviewFallback = vi.fn(async () => {});
+    const useAIbertAutoReviewFallback = vi.fn(async () => {});
     const { deps } = createDeps({
-      getSession: vi.fn(() => ({ agentKind: 'codex', useCindyAutoReviewFallback })),
+      getSession: vi.fn(() => ({ agentKind: 'codex', useAIbertAutoReviewFallback })),
     });
     const fallback = createClaudeAutoPermissionFallbackCoordinator(deps);
 
@@ -636,7 +636,7 @@ describe('createClaudeAutoPermissionFallbackCoordinator', () => {
       agentKind: 'codex',
       status: 408,
     })).resolves.toBe(true);
-    expect(useCindyAutoReviewFallback).toHaveBeenCalledTimes(1);
+    expect(useAIbertAutoReviewFallback).toHaveBeenCalledTimes(1);
     expect(deps.getSessionMeta).toHaveBeenCalledTimes(1);
   });
 
@@ -647,7 +647,7 @@ describe('createClaudeAutoPermissionFallbackCoordinator', () => {
     const { deps } = createDeps({
       getSession: vi.fn(() => ({
         agentKind: 'claude-code',
-        useCindyAutoReviewFallback: runtimeFallback,
+        useAIbertAutoReviewFallback: runtimeFallback,
       })),
     });
     const fallback = createClaudeAutoPermissionFallbackCoordinator(deps);

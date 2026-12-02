@@ -1,4 +1,4 @@
-import type { Session, SessionMeta } from '@cindy/maker-core';
+import type { Session, SessionMeta } from '@aibert/maker-core';
 
 import { getSessionRowSnapshot } from '../localDb/ipc/sessions.js';
 import { markOrcaMcpHydratedIfNeeded } from '../maker-ipc/orcaMcpHydrationCache.js';

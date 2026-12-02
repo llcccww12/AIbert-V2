@@ -8,7 +8,7 @@ import {
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { oauthExact, oauthId, oauthPublicKey } from '@cindy/device-link';
+import { oauthExact, oauthId, oauthPublicKey } from '@aibert/device-link';
 import { withCrossProcessLock } from '../device-link/crossProcessLock.js';
 
 export interface OauthIdentityScope {

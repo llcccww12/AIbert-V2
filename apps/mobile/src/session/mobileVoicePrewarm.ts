@@ -3,7 +3,7 @@ import {
   hasAsrRecognitionHints,
   type AsrEvent,
   type AsrProvider,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 import type { ApiFetchOptions } from '@/api/client';
 import type { StoredMobileVoiceCredential } from '@/session/mobileVoiceCredentialStore';
 import { createMobileAsrProvider } from '@/session/mobileRealtimeAsrProvider';
@@ -15,7 +15,7 @@ import {
   CINDY_MANAGED_REFINER_PROVIDER,
   createMobileCindyVoiceCredential,
   MobileCindyVoiceRunContext,
-} from '@/session/mobileCindyVoiceSession';
+} from '@/session/mobileAIbertVoiceSession';
 
 export type PrewarmedMobileVoiceAsr = {
   credential: StoredMobileVoiceCredential;

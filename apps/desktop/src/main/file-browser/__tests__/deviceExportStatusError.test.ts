@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 import { isTransientDeviceExportStatusError } from '../device-export-status-error.js';
 
 describe('device export status error classification', () => {

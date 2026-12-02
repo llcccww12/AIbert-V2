@@ -4,7 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { AlertTriangle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';

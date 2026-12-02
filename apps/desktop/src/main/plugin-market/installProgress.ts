@@ -7,7 +7,7 @@
  */
 import type { DownloadProgress } from '../../shared/downloadProgress.js';
 import type { PluginMarketInstallProgress } from '../../shared/pluginMarket.js';
-import type { GhostInstallConsentPrompt } from '../cindy-brain/ghostInstallConsent.js';
+import type { GhostInstallConsentPrompt } from '../plugin-runtime/ghostInstallConsent.js';
 import { createDownloadProgressReporter, type DownloadOptions } from '../downloader/index.js';
 
 export interface PluginInstallProgress {

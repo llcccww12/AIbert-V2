@@ -4,7 +4,7 @@ import http from 'node:http';
 import net from 'node:net';
 import { z } from 'zod';
 
-export const AUTH_RECOVERY_SOCKET = '/tmp/cindy-auth-recovery/control.sock';
+export const AUTH_RECOVERY_SOCKET = '/tmp/aibert-auth-recovery/control.sock';
 export const authRecoveryRequest = z.strictObject({
   version: z.literal(1), requestId: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
   deviceId: z.string(), membershipId: z.string(),

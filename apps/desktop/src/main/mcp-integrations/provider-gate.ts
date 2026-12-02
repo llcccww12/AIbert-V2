@@ -1,4 +1,4 @@
-import type { LiziMcpProvider, LiziMcpSessionContext } from '@cindy/mcps';
+import type { LiziMcpProvider, LiziMcpSessionContext } from '@aibert/mcps';
 import type { PluginRegistry } from '../maker-host/plugins/plugin-registry.js';
 import { pluginIdForProviderName } from '../maker-host/plugins/builtin-plugins.js';
 import { GLOBAL_PLUGIN_IDS } from '../maker-host/plugins/types.js';

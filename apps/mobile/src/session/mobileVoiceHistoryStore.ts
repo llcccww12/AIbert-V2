@@ -1,6 +1,6 @@
 import { deleteSecureItem, getSecureItem, setSecureItem } from '@/auth/secureStorage';
-import { compactVoiceInputHistoryIfNeeded, normalizeVoiceHistoryText } from '@cindy/voice-input-core';
-export { MAX_REFINEMENT_HISTORY_ITEM_CHARS as MAX_MOBILE_VOICE_HISTORY_ITEM_CHARS } from '@cindy/voice-input-core';
+import { compactVoiceInputHistoryIfNeeded, normalizeVoiceHistoryText } from '@aibert/voice-input-core';
+export { MAX_REFINEMENT_HISTORY_ITEM_CHARS as MAX_MOBILE_VOICE_HISTORY_ITEM_CHARS } from '@aibert/voice-input-core';
 
 const STORAGE_KEY_PREFIX = 'xdt.mobileVoiceHistory.v1';
 const STORAGE_INDEX_KEY = `${STORAGE_KEY_PREFIX}.hosts`;

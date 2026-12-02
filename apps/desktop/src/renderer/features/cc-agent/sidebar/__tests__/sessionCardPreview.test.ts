@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { resolveSessionCardBody } from '../sessionCardPreview';
-import { resolvePluginPageListActivity } from '@cindy/maker-shared/session-list';
+import { resolvePluginPageListActivity } from '@aibert/maker-shared/session-list';
 import { projectSidebarSessionActivity, resolveSidebarRightStatus } from '../sidebarRightStatus';
 
 // The row takes phase/progress from a Session patch, and attention from the

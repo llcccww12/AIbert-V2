@@ -7,7 +7,7 @@
  * 文件本体在产品里走 WebRTC 数据通道，不在这里。
  *
  * 运行（仓库根目录）：
- *   pnpm --filter @cindy/agent-net run prepare-core
+ *   pnpm --filter @aibert/agent-net run prepare-core
  *   ELECTRON_RUN_AS_NODE=1 pnpm exec electron --import tsx packages/agent-net/bench/bulk-transfer.ts [--profiles fast,wide,far] [--modes v1,worker,udp-relay]
  *     [--runs 1] [--total-mib 20] [--chunk-kib 512] [--concurrency 4] [--out bulk.json]
  *     [--raw]     绕过 Device Link，同样大小的块直接写进 Agent-Net 连接，区分瓶颈在 Device Link 还是在它下面
@@ -20,7 +20,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
-import { PROTOCOL_VERSION } from '@cindy/device-link';
+import { PROTOCOL_VERSION } from '@aibert/device-link';
 import { PROFILES, BULK_CHANNEL, TAP_CHANNEL, argument, setup, sleep, type Fixture, type SocketMode } from './harness.js';
 
 const TIMEOUT_MS = 600_000;

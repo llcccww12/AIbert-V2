@@ -1,5 +1,5 @@
-import { isProviderSharePeer, isSharedTaskPeer } from '@cindy/device-link';
-import { remoteProviderDisableKey, isProviderDisabled } from '@cindy/model-providers';
+import { isProviderSharePeer, isSharedTaskPeer } from '@aibert/device-link';
+import { remoteProviderDisableKey, isProviderDisabled } from '@aibert/model-providers';
 import { readModelDisableOverrides } from '../maker-host/model-disable-store.js';
 import { parseKimiAccountUsageResult, parseZhipuAccountUsageResult } from '../../shared/providerAccountUsage.js';
 import { kimiSource, zhipuSource } from './collect.js';
@@ -18,9 +18,9 @@ import { kimiSource, zhipuSource } from './collect.js';
  * while, marked with when it was seen, instead of disappearing: `retainRemoteSubscriptions`.
  */
 
-import { parseGhostHarnessUsage } from '@cindy/plugin-protocol';
-import type { ProviderView } from '@cindy/model-providers';
-import type { ClaudeSubscriptionUsageSnapshot, XaiSubscriptionUsageSnapshot } from '@cindy/maker-shared/subscription-usage';
+import { parseGhostHarnessUsage } from '@aibert/plugin-protocol';
+import type { ProviderView } from '@aibert/model-providers';
+import type { ClaudeSubscriptionUsageSnapshot, XaiSubscriptionUsageSnapshot } from '@aibert/maker-shared/subscription-usage';
 import { parseOpenCodeGoAccountUsageResult } from '../../shared/providerAccountUsage.js';
 
 import type { DeviceLinkDeviceView } from '../../shared/deviceLinkIpc.js';

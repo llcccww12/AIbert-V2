@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { mountPage } from '../../ui-page/harness';
 import { CodexResetCredits } from '../../../src/renderer/components/status/CodexResetCredits';
 import { DEFAULT_CODEX_RESET_AUTO_USE } from '../../../src/main/usage/codexResetAutoUse';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 
 const now = Date.now();
 let snapshot: MobileCodexRateLimitsResult = {

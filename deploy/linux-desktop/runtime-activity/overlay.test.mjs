@@ -15,11 +15,11 @@ test('cloud plugin requires explicit source and all four integration points', ()
   assert.throws(()=>cloudTaskActivityPlugin({sourceRoot:'relative'}));
   const plugin=cloudTaskActivityPlugin({sourceRoot:'/neutral/source'});
   assert.equal(plugin.resolveId('electron'),null);
-  assert.match(plugin.load(plugin.resolveId('virtual:cindy-cloud-task-activity')),/startCloudStatus/);
+  assert.match(plugin.load(plugin.resolveId('virtual:aibert-cloud-task-activity')),/startCloudStatus/);
   assert.throws(()=>plugin.buildEnd(null),/every source/);
 });
 
-const source=process.env.CINDY_ACTIVITY_TEST_SOURCE;
+const source=process.env.AIBERT_ACTIVITY_TEST_SOURCE;
 test('actual cloud transforms compile, preserve native source and IPC authorization', {skip:!source}, () => {
   const require=createRequire(path.join(source,'package.json'));
   const esbuild=require('esbuild');

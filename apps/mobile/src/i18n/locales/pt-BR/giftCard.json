@@ -10,7 +10,7 @@
   "confirmAction": "Resgatar",
   "close": "Fechar",
   "from": "De {{sender}}",
-  "cardLabel": "Cartão-presente Cindy, {{amount}}",
+  "cardLabel": "Cartão-presente AIbert, {{amount}}",
   "fields": {
     "validity": "Validade",
     "validityValue_one": "{{count}} dia após o resgate",
@@ -31,8 +31,8 @@
   "done": "Concluído",
   "errors": {
     "notFound": "Este código não é válido. Confira e tente novamente.",
-    "wrongRegionCn": "Este cartão-presente é para a edição da China continental do Cindy e não pode ser resgatado com esta conta.",
-    "wrongRegionGlobal": "Este cartão-presente é para a edição internacional do Cindy e não pode ser resgatado com esta conta.",
+    "wrongRegionCn": "Este cartão-presente é para a edição da China continental do AIbert e não pode ser resgatado com esta conta.",
+    "wrongRegionGlobal": "Este cartão-presente é para a edição internacional do AIbert e não pode ser resgatado com esta conta.",
     "alreadyClaimed": "Este cartão-presente já foi resgatado.",
     "expired": "Este cartão-presente não pode mais ser resgatado porque o prazo terminou.",
     "voided": "Este cartão-presente foi anulado.",

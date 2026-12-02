@@ -75,7 +75,7 @@ it.skipIf(!binary).each(['same-provider', 'different-provider', 'retry-different
       '[model_providers.fixture]', 'name="Fixture"',
       `base_url="http://127.0.0.1:${(server.address() as AddressInfo).port}"`,
       'wire_api="responses"', 'requires_openai_auth=false', 'request_max_retries=0', 'stream_max_retries=0',
-      '[mcp_servers.cindy_memory]', 'url="http://127.0.0.1:1/mcp"', 'enabled=false',
+      '[mcp_servers.aibert_memory]', 'url="http://127.0.0.1:1/mcp"', 'enabled=false',
     ].join('\n'));
     const makeAgent = () => new CodexAgent({
       binaryPath: binary!, logger, runtimeConfig: {}, resolveCodexLocalAuthPolicy: () => 'isolated',

@@ -8,7 +8,7 @@ import {
 
 // Phone-local appearance, shared across remote computers like input mode.
 // Persist explicit choices only; absent/unknown values keep the default skin.
-const key = "cindy.mobile.remote-desktop.fold-skin.v1";
+const key = "aibert.mobile.remote-desktop.fold-skin.v1";
 let writes: Promise<void> = Promise.resolve();
 
 export function useFoldSkinPreference() {

@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { usesMacProtectionOverride } from '../../../shared/macControlPermission';
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import {
   desktopPermissionReady,
   type DesktopPermission,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import accessibilityIcon from '@/assets/system-settings/accessibility-icon.png';
 import screenRecordingIcon from '@/assets/system-settings/screen-recording-icon.png';
 import type { LocalDesktopPermissions } from '../../../shared/remoteDesktop';

@@ -1,4 +1,4 @@
-import { REMOTE_AGENT_MAX_DIRECT_STATUS_BATCH, type RemoteAgentRequest } from '@cindy/device-link';
+import { REMOTE_AGENT_MAX_DIRECT_STATUS_BATCH, type RemoteAgentRequest } from '@aibert/device-link';
 
 type Batch = Extract<RemoteAgentRequest, { op: 'direct-status-batch' }>;
 type Source = { read(): boolean; current(): boolean; generation(): string | undefined };

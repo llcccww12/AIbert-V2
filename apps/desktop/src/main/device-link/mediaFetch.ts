@@ -26,11 +26,11 @@
 import path from 'node:path';
 import { open, realpath, stat } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { FILE_INLINE_MAX_BYTES } from '@cindy/device-link';
+import { FILE_INLINE_MAX_BYTES } from '@aibert/device-link';
 
 import * as imageCacheStore from '../imageCacheStore.desktop.js';
 import * as videoCacheStore from '../videoCacheStore.js';
-import * as cindyMediaBlobStore from '../cindy-media/blobStore.desktop.js';
+import * as cindyMediaBlobStore from '../local-media/blobStore.desktop.js';
 import { getSensitiveMediaBlocklist, isPathAllowedAgainst } from '../filePathPolicy.js';
 import { materializeSshRemoteMedia } from '../file-browser/ssh-media.js';
 import { getSessionFsSnapshot } from '../localDb/ipc/sessions.js';

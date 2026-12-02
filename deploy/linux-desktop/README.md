@@ -1,13 +1,13 @@
 # Linux cloud runtime image
 
-This directory builds the image in which Cindy runs as a managed cloud instance: the
+This directory builds the image in which AIbert runs as a managed cloud instance: the
 Linux application with cloud-only build overlays, an Xfce/Plank desktop, the agent CLIs
 and the programs that start, check and stop it. An external control service (`CIS` in
 code identifiers) creates instances, supplies their identity and secrets, and runs
 backups and upgrades. That service is not part of this repository. Ordinary desktop
 builds use nothing in this directory, and no CI here builds or publishes the image.
 
-The recipe builds the CN region (`VITE_CINDY_AUTH_REGION=cn`) for `linux/amd64` only.
+The recipe builds the CN region (`VITE_AIBERT_AUTH_REGION=cn`) for `linux/amd64` only.
 
 ## Build
 
@@ -17,7 +17,7 @@ an emulated build only checks the recipe.
 
 ```sh
 python3 deploy/linux-desktop/build-image.py --version X.Y.Z [--cloud-revision N] \
-  --tag cindy-runtime:<unique-tag> --output /absolute/private/<new-dir>
+  --tag aibert-runtime:<unique-tag> --output /absolute/private/<new-dir>
 ```
 
 - `--version`, `--cloud-revision` (default 1): the application version becomes
@@ -46,9 +46,9 @@ Docker logs, image configs, `records/` and `result.json`.
 
 ## Image layout
 
-Two layers: the dependency base and one application layer (`/opt/cindy`, Cindy-owned
+Two layers: the dependency base and one application layer (`/opt/aibert`, AIbert-owned
 programs and desktop files). Never build on an earlier application image: replaced files
-would still occupy its layers. `io.cindy.*` labels record commit, versions and region.
+would still occupy its layers. `io.aibert.*` labels record commit, versions and region.
 
 ## Files
 
@@ -76,42 +76,42 @@ upstream modules load in the same order as in the desktop build; staging checks 
 
 Run as UID 10001 without capabilities, with unprivileged user namespaces available (the
 Chromium sandbox needs them) and a stop grace period of at least 60 s. Persist
-`/home/cindy` and `/var/lib/cindy`. Setting any of the first three variables selects a
-managed instance: the wrapper unlocks the keyring and starts Cindy with
+`/home/aibert` and `/var/lib/aibert`. Setting any of the first three variables selects a
+managed instance: the wrapper unlocks the keyring and starts AIbert with
 `--cloud-instance`, which then requires the whole configuration.
 
 | Variable | Value |
 | --- | --- |
-| `CINDY_POD_DEVICE_ID` | `cloud-device-<24 hex digits>` |
-| `CINDY_POD_MEMBERSHIP_ID` | Owner membership |
-| `CINDY_POD_KEYRING_PASSWORD_FILE` | `/run/secrets/credential-store-key`: 43 base64url characters, owned by root or 10001, not group-writable, no access for others |
-| `CINDY_POD_DEVICE_NAME` | Display name |
-| `CINDY_POD_AUTH_PROTOCOL` | `instance-v1` (default) or `resource-v1` |
-| `CINDY_POD_CREDENTIAL_SOURCE` | `bootstrap` (default), or `canonical` to use only the stored session (`resource-v1`) |
-| `CINDY_POD_RESOURCE_REFRESH_TOKEN_FILE` | `/run/secrets/resource-refresh-token`; unset for `canonical` |
-| `XDT_USER_DATA_DIR` | `/var/lib/cindy/user-data` |
+| `AIBERT_POD_DEVICE_ID` | `cloud-device-<24 hex digits>` |
+| `AIBERT_POD_MEMBERSHIP_ID` | Owner membership |
+| `AIBERT_POD_KEYRING_PASSWORD_FILE` | `/run/secrets/credential-store-key`: 43 base64url characters, owned by root or 10001, not group-writable, no access for others |
+| `AIBERT_POD_DEVICE_NAME` | Display name |
+| `AIBERT_POD_AUTH_PROTOCOL` | `instance-v1` (default) or `resource-v1` |
+| `AIBERT_POD_CREDENTIAL_SOURCE` | `bootstrap` (default), or `canonical` to use only the stored session (`resource-v1`) |
+| `AIBERT_POD_RESOURCE_REFRESH_TOKEN_FILE` | `/run/secrets/resource-refresh-token`; unset for `canonical` |
+| `XDT_USER_DATA_DIR` | `/var/lib/aibert/user-data` |
 | `XDT_ENDPOINT_MANIFEST_FILE` | `/run/config/endpoint.json` |
-| `CINDY_CLOUD_STATUS_FILE` | `/var/lib/cindy/status/status.json` |
+| `AIBERT_CLOUD_STATUS_FILE` | `/var/lib/aibert/status/status.json` |
 
 - **Status file**: rewritten atomically every 5 s with phase, heartbeat, readiness of
   `auth`, `database`, `binaries`, `maker` and `deviceLink`, and live task activity.
-- **Health check**: `cindy-cloud-healthcheck.mjs` for readiness, with `--startup` for
+- **Health check**: `aibert-cloud-healthcheck.mjs` for readiness, with `--startup` for
   startup; see [`runtime-support/`](runtime-support/README.md#health-check).
 - **Login recovery** (`resource-v1`): `POST /v1/recover` on the owner-only socket
-  `/tmp/cindy-auth-recovery/control.sock`.
-- **Maintenance gate**: enabled by the `/run/cindy-maintenance` projection; see
+  `/tmp/aibert-auth-recovery/control.sock`.
+- **Maintenance gate**: enabled by the `/run/aibert-maintenance` projection; see
   [`runtime-maintenance/`](runtime-maintenance/README.md).
-- **Stop**: SIGTERM lets Cindy finish its quit chain for up to 45 s while its display,
-  session bus and keyring stay alive. The container exits when Cindy or a desktop
+- **Stop**: SIGTERM lets AIbert finish its quit chain for up to 45 s while its display,
+  session bus and keyring stay alive. The container exits when AIbert or a desktop
   dependency exits.
 - **User tools**: without root, tools go into the home. `PATH` starts with
   `~/.local/bin` and mise's shims, in login shells too (`/etc/profile` resets `PATH`;
-  `/etc/profile.d/cindy-user-tools.sh` restores them), and `NPM_CONFIG_PREFIX` is `~/.local`, so
+  `/etc/profile.d/aibert-user-tools.sh` restores them), and `NPM_CONFIG_PREFIX` is `~/.local`, so
   `npm install -g`, `uv tool install`, `mise use -g` and single binaries persist across
   upgrades. The wrapper, the desktop session and the health check run the image's own
   `node` and `python3` by absolute path; versions installed there do not replace them.
 - **Docker** (optional): the image has the Docker CLI but no daemon. `DOCKER_HOST` names
-  a Docker service for the instance that sees `/home/cindy`, `/var/lib/cindy` and `/tmp`
+  a Docker service for the instance that sees `/home/aibert`, `/var/lib/aibert` and `/tmp`
   at the same paths. The [agent Skill](runtime-skills/README.md) tells agents that
   without `DOCKER_HOST` there is no Docker.
 
@@ -120,7 +120,7 @@ managed instance: the wrapper unlocks the keyring and starts Cindy with
 From the repository root with dependencies installed; nothing is built or published.
 
 ```sh
-CINDY_TEST_CLIENT_SOURCE="$PWD" CINDY_ACTIVITY_TEST_SOURCE="$PWD" \
+AIBERT_TEST_CLIENT_SOURCE="$PWD" AIBERT_ACTIVITY_TEST_SOURCE="$PWD" \
   CLOUD_UPDATE_TEST_SOURCE="$PWD" CLOUD_WINDOW_TEST_SOURCE="$PWD" \
   node --test deploy/linux-desktop/*.test.mjs deploy/linux-desktop/*/*.test.mjs
 export PYTHONDONTWRITEBYTECODE=1

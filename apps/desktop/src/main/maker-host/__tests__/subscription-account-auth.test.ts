@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { BUNDLED_CATALOG, buildUserProvider } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider } from '@aibert/model-providers';
 import { getActiveCatalog, setActiveCatalog, clearDiscoveredProviderModels } from '../active-catalog.js';
 import { refreshSubscriptionAccountModels } from '../subscription-account-models.js';
 import { waitForXaiDiscoveryIdleForTest } from '../model-discovery/xai.js';

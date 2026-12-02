@@ -1,4 +1,4 @@
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import type { UtilityTextAttempt } from '../../shared/utilityTextResult.js';
 
 /** Never put provider text on a diagnostic object serialized to ordinary callers. */

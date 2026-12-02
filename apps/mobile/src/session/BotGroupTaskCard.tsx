@@ -9,7 +9,7 @@
 import { ListTodo } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { BotGroupTaskCardView } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupTaskCardView } from '@aibert/maker-shared/botGroupChat';
 import { Text } from '@/components/AppText';
 import { useTheme, useThemedStyles, type ThemeColors } from '@/theme';
 import { fontWeight, iconSize, lineHeight, radius, spacing, typeScale } from '@/theme/tokens';

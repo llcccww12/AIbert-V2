@@ -85,7 +85,7 @@ test('sync channels form their own class: local settings or Host data behind a w
   assert.equal(sync('layout:get', 'layout/ipc.ts'), 'S:local');
   assert.equal(sync('sidebar-settings:load-snapshot-sync', 'sidebarSettingsStore.ts'), 'S:local');
   assert.equal(sync('client-endpoints:get-sync', 'clientEndpointsService.ts'), 'S:local');
-  assert.equal(sync('ghosts:unread', 'cindy-brain/index.ts'), 'S:mirror');
+  assert.equal(sync('ghosts:unread', 'plugin-runtime/index.ts'), 'S:mirror');
   // First-frame hint read from the profile before the event stream connects; login state stays with the Host.
   assert.equal(sync('auth:has-persisted-session-hint-sync', 'bootstrap-electron.ts'), 'S:local');
   // A window-only sync read stays B.
@@ -243,8 +243,8 @@ test('every Host IPC registry entry resolves to a literal channel the contract c
 test('keeps same-name invoke and event calls separate in totals and ranking', () => {
   const channel = 'ghosts:workdir-prefs';
   const inventory = { registrations: [
-    { channel, kind: 'invoke', file: main('cindy-brain/index.ts'), line: 1, gui: [] },
-    { channel, kind: 'event', sync: true, file: main('cindy-brain/index.ts'), line: 2, gui: [] },
+    { channel, kind: 'invoke', file: main('plugin-runtime/index.ts'), line: 1, gui: [] },
+    { channel, kind: 'event', sync: true, file: main('plugin-runtime/index.ts'), line: 2, gui: [] },
   ], unresolved: [], contract: new Set() };
   const entry = (kind, count) => ({ kind, count, handled: count, missing: 0, unsupported: 0 });
   const usage = { version: 2, mode: 'embedded', channels: {

@@ -1,8 +1,8 @@
 import { app, nativeTheme } from 'electron';
 import path from 'node:path';
 
-import { ALBERT_DOCK_ICON_ARTWORK, appIconArtwork } from '@cindy/maker-shared/app-icons';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DOCK_ICON_ARTWORK, appIconArtwork } from '@aibert/maker-shared/app-icons';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import type { AppearanceSettings } from '../shared/appearanceSettings.js';
 import { readAppearanceSettings } from './appearance-settings-store.js';
 import { resolveAppThemeIsDark } from './resolved-app-theme.js';

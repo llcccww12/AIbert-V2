@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { AgentCustomization, ListCustomizationsOptions, ListCustomizationsResult } from '@cindy/maker-core';
+import type { AgentCustomization, ListCustomizationsOptions, ListCustomizationsResult } from '@aibert/maker-core';
 import type { CustomizationScanRequest, CustomizationScanResponse, EngineScanRequest } from './customizationScanProtocol';
 
 export interface CustomizationScanChild {

@@ -7,7 +7,7 @@ import {
   CLOUD_SETTINGS_VISIBILITY,
 } from '../../../src/renderer/features/cloud-settings/cloudSettingsVisibility';
 import { CLOUD_PROVIDER_SETTINGS_CHANNEL } from '../../../src/shared/cloudProviderSettings';
-import { BUNDLED_CATALOG } from '@cindy/model-providers';
+import { BUNDLED_CATALOG } from '@aibert/model-providers';
 
 const targetModel = {
   id: 'fixture-model',

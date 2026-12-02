@@ -1,4 +1,4 @@
-import { isBotGroupViewTopic, type Topic } from '@cindy/device-link';
+import { isBotGroupViewTopic, type Topic } from '@aibert/device-link';
 
 export interface RehydratePlan {
   deviceId: string;

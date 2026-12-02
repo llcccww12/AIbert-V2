@@ -15,7 +15,7 @@ vi.mock('@/auth/AuthContext', () => ({ useAuth: () => ({ accountGeneration: h.ge
 vi.mock('@/session/remoteMediaDiskCacheExpo', () => ({ downloadRemoteMediaShareTemp: h.download }));
 vi.mock('expo-sharing', () => ({ shareAsync: h.share }));
 vi.mock('@/session/fileBrowserActions', () => ({ shareMimeForFileName: (name: string) => name.endsWith('.mov') ? 'video/quicktime' : 'video/mp4' }));
-vi.mock('@/session/filePreview', async () => ({ formatByteSize: (await import('@cindy/maker-shared/file-preview')).formatByteSize }));
+vi.mock('@/session/filePreview', async () => ({ formatByteSize: (await import('@aibert/maker-shared/file-preview')).formatByteSize }));
 vi.mock('@/components/AppText', () => ({ Text: ({ children }: any) => el('span', null, children) }));
 vi.mock('lucide-react-native', () => ({ Download: () => null }));
 vi.mock('@/theme', () => ({ useTheme: () => ({ colors: {} }) }));

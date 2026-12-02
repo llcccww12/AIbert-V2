@@ -3,7 +3,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DiscordIM, DiscordHistoryMessage, IMMessageEvent } from '@cindy/im';
+import type { DiscordIM, DiscordHistoryMessage, IMMessageEvent } from '@aibert/im';
 import { createDiscordContext } from '../../im/discord/context';
 const ownerScope = vi.hoisted(() => ({ key: 'owner-1' }));
 const db = vi.hoisted(() => ({ drizzle: null as unknown }));

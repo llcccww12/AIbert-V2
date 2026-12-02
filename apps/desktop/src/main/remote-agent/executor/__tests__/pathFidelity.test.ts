@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { AgentEvent, InteractionDecision, InteractionRequest } from '@cindy/maker-core';
+import type { AgentEvent, InteractionDecision, InteractionRequest } from '@aibert/maker-core';
 import type { Link, Root } from 'mdast';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';

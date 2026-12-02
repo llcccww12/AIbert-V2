@@ -139,7 +139,7 @@ tier 中的相关测试；删除源码、fixture 变化或无法确定事件基�
 - 未进入 `main` 的 migration 禁止连接共享 Cindy userData 运行；否则分支换号或回退后会让
   本地 `schema_version` 与真实结构永久分叉。
 - **已合入 `main`、但安装包还没带上的 migration 同样不得写进正式 profile。** unpackaged
-  writer 在 Cindy / CindyGlobal / CindyDev 上发现 pending 就 fail closed（2026-08-16：
+  writer 在 Cindy / AIbertGlobal / AIbertDev 上发现 pending 就 fail closed（2026-08-16：
   checkout 带着 0091 把 0.1.50 的共享库升到 91，安装版打不开）。要验证新 schema 必须
   `--isolated[=<名字>]`；等正式版发布后再用共享目录。
 - 需要启动验证时，按照 `desktop-development.md` 的参数说明使用显式
@@ -212,7 +212,7 @@ WAL 或聊天数据。生产入口、发布中断与竞争回归见 `schemaMigra
 再放行历史读取；成功写入才记录完成日志。更新仅命中旧 id、可重复执行，失败进入已有
 ensure-ready 重试流程，不凭插件播种完成或之后没有警告推断数据已迁移。
 保存点清理随已有 worktree maintenance 就绪点执行，避免启动时查询失败后整轮丢失。
-实现见 `bootstrap-electron.ts`、`cindy-brain/cardStoreDb.ts`；回归见
+实现见 `bootstrap-electron.ts`、`plugin-runtime/cardStoreDb.ts`；回归见
 `cardStoreDb.test.ts`、`scheduleReadiness.test.ts`、`AppWindowSync.test.tsx`。
 
 ## SQLite 语义避坑清单

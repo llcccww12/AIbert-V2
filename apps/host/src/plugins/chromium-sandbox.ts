@@ -3,9 +3,9 @@ import { chromium, type Browser, type BrowserContext, type Page, type JSHandle }
 import type { InstalledGhost } from '../../../desktop/src/shared/ghost.js';
 import { ghostInstallApprovalToken } from '../../../desktop/src/shared/ghost.js';
 import { installedGhostStoragePart } from '../../../desktop/src/shared/pluginIdentity.js';
-import type { SandboxHandle, SandboxHostAdapter } from '../../../desktop/src/main/cindy-brain/runtime/GhostRuntime.js';
-import { GHOST_BOOT_PATH, GHOST_MAIL_SDK_PATH } from '../../../desktop/src/main/cindy-brain/runtime/ghostFiles.js';
-import { GHOST_HTML_CSP } from '../../../desktop/src/main/cindy-brain/runtime/ghostPageHandler.js';
+import type { SandboxHandle, SandboxHostAdapter } from '../../../desktop/src/main/plugin-runtime/runtime/GhostRuntime.js';
+import { GHOST_BOOT_PATH, GHOST_MAIL_SDK_PATH } from '../../../desktop/src/main/plugin-runtime/runtime/ghostFiles.js';
+import { GHOST_HTML_CSP } from '../../../desktop/src/main/plugin-runtime/runtime/ghostPageHandler.js';
 import { throwIpcError } from '../../../desktop/src/main/utils/ipcValidate.js';
 
 export interface HeadlessPluginSandboxPorts {

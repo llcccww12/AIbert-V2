@@ -36,7 +36,7 @@ import type {
   HookEvent,
   PreToolUseHookInput,
 } from '@anthropic-ai/claude-agent-sdk';
-import type { Logger } from '@cindy/maker-core';
+import type { Logger } from '@aibert/maker-core';
 
 import type { CommandConcurrencyGate } from '../command-concurrency-gate.js';
 

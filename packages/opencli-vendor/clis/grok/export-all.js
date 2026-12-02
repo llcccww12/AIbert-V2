@@ -1,4 +1,4 @@
-import { readRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { readRecipeFileSync } from '@jackwener/opencli/aibert/host';
 import { cli, Strategy } from '@jackwener/opencli/registry';
 import { ArgumentError, AuthRequiredError, EmptyResultError, TimeoutError } from '@jackwener/opencli/errors';
 import fs from 'node:fs';

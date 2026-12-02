@@ -12,7 +12,7 @@ vi.mock('expo-modules-core', () => ({
 }));
 
 const { base64ToFloat32, nativeSpeakerOnnxRunner, packFloat32 } = await import(
-  '../../modules/cindy-speaker-onnx/src'
+  '../../modules/aibert-speaker-onnx/src'
 );
 
 function float32ToBase64(values: number[]): string {
@@ -22,7 +22,7 @@ function float32ToBase64(values: number[]): string {
   return btoa(binary);
 }
 
-describe('cindy-speaker-onnx bridge', () => {
+describe('aibert-speaker-onnx bridge', () => {
   it('packs inputs back to back, respecting subarray offsets', () => {
     const backing = Float32Array.of(9, 1, 2, 9);
     const packed = packFloat32([backing.subarray(1, 3), Float32Array.of(3)]);

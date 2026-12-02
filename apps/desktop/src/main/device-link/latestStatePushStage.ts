@@ -1,4 +1,4 @@
-import { DeviceLinkError, type PushOwnerStamp } from '@cindy/device-link';
+import { DeviceLinkError, type PushOwnerStamp } from '@aibert/device-link';
 
 /**
  * 账号级状态镜像推送的出站整流(latest-wins,按 channel + 键暂存)。

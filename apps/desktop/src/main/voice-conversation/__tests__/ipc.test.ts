@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, buildUserProvider, providerPresetOAuth, type Catalog } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, providerPresetOAuth, type Catalog } from '@aibert/model-providers';
 
 type Handler = (...args: unknown[]) => unknown;
 const h = vi.hoisted(() => ({
@@ -24,7 +24,7 @@ vi.mock('electron', () => ({
 vi.mock('../../security/trustedAppRenderer.js', () => ({
   assertTrustedAppRendererEvent: h.trusted,
 }));
-vi.mock('../../cindy-brain/index.js', () => ({ hasEnabledGhostAssistantHook: () => false }));
+vi.mock('../../plugin-runtime/index.js', () => ({ hasEnabledGhostAssistantHook: () => false }));
 vi.mock('../../maker-host/active-catalog.js', () => ({
   getActiveCatalog: () => h.catalog ?? ({
     providers: [

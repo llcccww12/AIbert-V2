@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import type { RemoteDesktopDisplayMode } from '@cindy/device-link';
+import type { RemoteDesktopDisplayMode } from '@aibert/device-link';
 import { openLinuxX11Socket } from './linuxDisplay';
 
 type Bounds = { x: number; y: number; width: number; height: number };

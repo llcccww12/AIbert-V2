@@ -3,8 +3,8 @@ import {
   CINDY_MARK_PATH,
   CINDY_MARK_EARRING_PATH,
   CINDY_MARK_EARRING_COLOR,
-} from '@cindy/model-providers/branding';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+} from '@aibert/model-providers/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { albertIcon } from '@/hooks/useBrandLogo';
 
 /** Compact icon in workspace and provider chrome. */

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { appendFile, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { reserveAttachmentTransferDisk } from '@cindy/anthropic-compat-proxy';
+import { reserveAttachmentTransferDisk } from '@aibert/anthropic-compat-proxy';
 import { attachmentMimeType, type PreserveAttachment, type PreserveAttachmentBatch } from '../maker-host/attachmentPreservation.js';
 
 export const ATTACHMENT_PRESERVATION_PATH = '/cindy/attachment-preservation';
@@ -174,7 +174,7 @@ export function createAttachmentPreservationReceiver(
         // process-wide recovery admission budget, including allocation overhead.
         batch.releaseDisk.push(await reserveAttachmentTransferDisk((bytes.length + 8192) * 4));
         current();
-        batch.directory ??= await mkdtemp(path.join(tmpdir(), 'cindy-remote-attachment-'));
+        batch.directory ??= await mkdtemp(path.join(tmpdir(), 'aibert-remote-attachment-'));
         current();
         await appendFile(path.join(batch.directory, String(index)), bytes, { mode: 0o600 });
         current();

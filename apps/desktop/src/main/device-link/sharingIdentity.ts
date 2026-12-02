@@ -1,4 +1,4 @@
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import * as legacy from '../authManager.js';
 import { getAppCapabilities } from '../appCapabilities.js';
 import { isAppSessionBoundaryPending } from '../appSessionState.js';

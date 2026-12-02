@@ -14,7 +14,7 @@
 
 import { eq } from 'drizzle-orm';
 
-import { stripGoalVerdictBlock } from '@cindy/maker-shared/goal-verdict';
+import { stripGoalVerdictBlock } from '@aibert/maker-shared/goal-verdict';
 
 import { getDbClient } from '../localDb/client/current.js';
 import { latestNonEmptyMessageText } from '../localDb/latestMessageText.js';

@@ -12,7 +12,7 @@
  * "API returned an empty or malformed response (HTTP 200)" —— 正是用户截图那条。
  *
  * 默认跳过(spawn 真实 CLI、耗时数十秒);需要时:
- *   BRIDGE_E2E=1 pnpm --filter @cindy/anthropic-responses-bridge exec vitest run src/__tests__/nonstream-fallback-e2e.test.ts
+ *   BRIDGE_E2E=1 pnpm --filter @aibert/anthropic-responses-bridge exec vitest run src/__tests__/nonstream-fallback-e2e.test.ts
  *
  * 二进制按当前平台解析,本平台没有随包二进制时用例显式 skip(见 resolveClaudeBin)。
  */

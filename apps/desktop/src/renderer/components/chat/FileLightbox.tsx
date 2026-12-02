@@ -4,7 +4,7 @@ import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } 
 import { createPortal } from 'react-dom';
 import { FocusScope } from '@radix-ui/react-focus-scope';
 import { useTranslation } from 'react-i18next';
-import { attachmentPreviewKind } from '@cindy/maker-shared/attachment-preview';
+import { attachmentPreviewKind } from '@aibert/maker-shared/attachment-preview';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
 import { FileTypeTile } from '@/components/ui/file-type-tile';

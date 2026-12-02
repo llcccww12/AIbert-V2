@@ -1,7 +1,7 @@
 import { ActivityIndicator, Keyboard, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { giftCardCodeRegion, type GiftCard } from '@cindy/maker-shared/gift-card';
-import { giftCardAmountLabel } from '@cindy/maker-shared/gift-card-amount';
+import { giftCardCodeRegion, type GiftCard } from '@aibert/maker-shared/gift-card';
+import { giftCardAmountLabel } from '@aibert/maker-shared/gift-card-amount';
 import { Text, TextInput } from '@/components/AppText';
 import { MainWindowActionButton } from '@/components/MobilePrimitives';
 import { formatPresentationDate } from '@/i18n/dateFormatters';

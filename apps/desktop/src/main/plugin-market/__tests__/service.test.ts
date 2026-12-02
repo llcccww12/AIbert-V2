@@ -1,19 +1,19 @@
 import { MarketSourceStore } from '../sources/store';
-import { compareCindyVersions, getPluginToolUi, parsePluginResolveRequest, pluginHasToolUi, pluginToolVisible } from '@cindy/plugin-protocol';
+import { compareAIbertVersions, getPluginToolUi, parsePluginResolveRequest, pluginHasToolUi, pluginToolVisible } from '@aibert/plugin-protocol';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createGhostBackgroundRefresh } from '../../cindy-brain/ghostBackgroundRefresh.js';
-import { GhostManager } from '../../cindy-brain/GhostManager.js';
-import { RemotePluginManagement } from '../../cindy-brain/remotePluginManagement.js';
-import { createGhostInstallReceipt } from '../../cindy-brain/ghostInstallReceipt.js';
-import { runGhostSnapshotWorkerRequest } from '../../cindy-brain/ghostSnapshotWorkerProcess.js';
-import { writeTestCindyPackage } from '../../cindy-brain/__tests__/cindyPackageFixture.js';
-import { assertGhostInstallConsent, confirmedUiCapability, type GhostInstallConsentDecision } from '../../cindy-brain/ghostInstallConsent.js';
+import { createGhostBackgroundRefresh } from '../../plugin-runtime/ghostBackgroundRefresh.js';
+import { GhostManager } from '../../plugin-runtime/GhostManager.js';
+import { RemotePluginManagement } from '../../plugin-runtime/remotePluginManagement.js';
+import { createGhostInstallReceipt } from '../../plugin-runtime/ghostInstallReceipt.js';
+import { runGhostSnapshotWorkerRequest } from '../../plugin-runtime/ghostSnapshotWorkerProcess.js';
+import { writeTestCindyPackage } from '../../plugin-runtime/__tests__/aibertPackageFixture.js';
+import { assertGhostInstallConsent, confirmedUiCapability, type GhostInstallConsentDecision } from '../../plugin-runtime/ghostInstallConsent.js';
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity.js';
-import { emptyPluginInstanceRegistry } from '../../cindy-brain/pluginInstanceRegistry.js';
-import { trackPluginEngineSession } from '../../cindy-brain/pluginHarnesses.js';
+import { emptyPluginInstanceRegistry } from '../../plugin-runtime/pluginInstanceRegistry.js';
+import { trackPluginEngineSession } from '../../plugin-runtime/pluginHarnesses.js';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -128,7 +128,7 @@ vi.mock('../../clientEndpointsService.js', () => ({
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   refreshPluginUsageBindings: vi.fn(async () => undefined),
   confirmLegacyLibraryReattach: (plugin: unknown) => runtime.confirmLegacyLibraryReattach(plugin),
   getGhostManager: () => runtime.receiptManager ?? ({
@@ -248,7 +248,7 @@ vi.mock('../../cindy-brain/index.js', () => ({
   builtinSeedYieldsToStoreVersion: (id: string, storeVersion: string) => {
     if (!runtime.hostSeedVersions.has(id)) return false;
     const seedVersion = runtime.hostSeedVersions.get(id) ?? null;
-    return seedVersion === null || compareCindyVersions(seedVersion, storeVersion) !== 1;
+    return seedVersion === null || compareAIbertVersions(seedVersion, storeVersion) !== 1;
   },
   uninstallGhostAndCleanup: runtime.uninstall,
 }));
@@ -262,9 +262,9 @@ import {
   type PluginRemovalNotice,
   type VisiblePluginDetail,
   type VisiblePluginSummary,
-} from '@cindy/plugin-protocol';
+} from '@aibert/plugin-protocol';
 
-import { withGhostInstallLock } from '../../cindy-brain/ghostInstallLock';
+import { withGhostInstallLock } from '../../plugin-runtime/ghostInstallLock';
 import {
   PluginMarketLedger,
   ghostManifestDigest,
@@ -363,7 +363,7 @@ function manifest(
 ) {
   return {
     schemaVersion: 3 as const,
-    minCindyVersion: '0.1.61',
+    minHostVersion: '0.1.61',
     id,
     name: 'Test Plugin',
     description: 'Test description',
@@ -2769,7 +2769,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const snapshot = await h.service.snapshot();
 
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({
         ghostId: 'cindy-test',
         version: '1.0.0',
@@ -2926,7 +2926,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
   it('preserves the server-selected release without a client version filter', async () => {
     const item = summary();
-    const incompatibleManifest = { ...manifest(), minCindyVersion: '2.0.0' };
+    const incompatibleManifest = { ...manifest(), minHostVersion: '2.0.0' };
     const h = harness([item]);
     h.api.detail.mockResolvedValueOnce({
       ...item,
@@ -2937,13 +2937,13 @@ describe('PluginMarketService migration and defaultInstall', () => {
     } satisfies VisiblePluginDetail);
 
     await expect(h.service.detail(item.id)).resolves.toMatchObject({
-      manifest: { minCindyVersion: '2.0.0' },
+      manifest: { minHostVersion: '2.0.0' },
     });
   });
 
   it('installs the server-selected release without a client compatibility override', async () => {
     const item = summary();
-    const incompatibleManifest = { ...manifest(), minCindyVersion: '2.0.0' };
+    const incompatibleManifest = { ...manifest(), minHostVersion: '2.0.0' };
     const h = harness([item]);
     h.api.detail.mockResolvedValue({
       ...item,
@@ -2963,7 +2963,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
         expectedReleaseId: item.currentRelease.id,
       }, TEST_INSTALL_CONTEXT),
     ).resolves.toMatchObject({ ghost: { manifest: { id: 'cindy-test' } } });
-    expect(runtime.install).toHaveBeenCalledWith(expect.stringMatching(/\.cindy$/), {
+    expect(runtime.install).toHaveBeenCalledWith(expect.stringMatching(/\.aibert$/), {
       ghostId: 'cindy-test',
       version: '1.0.0',
       consent: { mode: 'confirmed', key: expect.any(String) },
@@ -2979,7 +2979,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
   it('does not turn a downloaded package min-version drift into a confirmation flow', async () => {
     const item = summary();
     const h = harness([item]);
-    const actualManifest = { ...manifest(), minCindyVersion: '2.0.0' };
+    const actualManifest = { ...manifest(), minHostVersion: '2.0.0' };
     runtime.inspect.mockResolvedValueOnce({
       manifest: actualManifest,
       canonicalManifest: actualManifest,
@@ -3095,7 +3095,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
     const { ghost } = await h.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT);
 
-    expect(runtime.install).toHaveBeenCalledWith(expect.stringMatching(/\.cindy$/), {
+    expect(runtime.install).toHaveBeenCalledWith(expect.stringMatching(/\.aibert$/), {
       ghostId: 'cindy-test',
       version: '1.0.0',
       consent: { mode: 'confirmed', key: expect.any(String) },
@@ -3127,7 +3127,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const target = harness([item]);
     await target.service.install(item.id, reviewedInstallOptions(item), TEST_INSTALL_CONTEXT);
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({
         pendingMarketRecord: {
           scope: item.scope, organizationId: item.organizationId,
@@ -3374,7 +3374,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
     expect(h.api.download).toHaveBeenCalledWith(item.id, item.currentRelease.id);
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/cindy-plugin-trust-backfill-.*\.cindy$/),
+      expect.stringMatching(/cindy-plugin-trust-backfill-.*\.aibert$/),
       expect.objectContaining({
         ghostId: 'cindy-github',
         version: item.currentRelease.version,
@@ -3529,7 +3529,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
 
     expect(h.api.download).toHaveBeenCalledWith(item.id, item.currentRelease.id);
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/cindy-plugin-trust-backfill-.*\.cindy$/),
+      expect.stringMatching(/cindy-plugin-trust-backfill-.*\.aibert$/),
       expect.objectContaining({
         ghostId: 'cindy-github',
         officialCindyGithub: true,
@@ -3569,7 +3569,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     expect(h.api.download).toHaveBeenCalledTimes(1);
     expect(h.api.download).toHaveBeenCalledWith(item.id, item.currentRelease.id);
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({
         ghostId: 'cindy-github',
         officialCindyGithub: true,
@@ -4027,7 +4027,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const snapshot = await h.service.snapshot();
 
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({
         ghostId: item.ghostId,
         version: item.currentRelease.version,
@@ -4142,7 +4142,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
     const snapshot = await h.service.snapshot();
 
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({
         ghostId: item.ghostId,
         version: '2.0.0',
@@ -4686,7 +4686,7 @@ describe('PluginMarketService migration and defaultInstall', () => {
       version: '1.0.0',
       manifestDigest: ghostManifestDigest(oldManifest),
     });
-    const incompatible = { ...manifest(item.ghostId, '2.0.0'), minCindyVersion: '99.0.0' };
+    const incompatible = { ...manifest(item.ghostId, '2.0.0'), minHostVersion: '99.0.0' };
     h.api.detail.mockResolvedValueOnce({
       ...item,
       currentRelease: { ...item.currentRelease, manifest: incompatible },
@@ -7175,7 +7175,7 @@ describe('PluginMarketService install consent', () => {
       items: [{ installState: 'installed', version: '2.0.0' }],
     });
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({ consent: { mode: 'unprompted' } }),
     );
   });
@@ -7354,7 +7354,7 @@ describe('PluginMarketService install consent', () => {
     await h.service.snapshot();
 
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({ consent: { mode: 'exempt', reason: 'server-default-install' } }),
     );
   });
@@ -7379,7 +7379,7 @@ describe('PluginMarketService install consent', () => {
     expect(first.items[0]).toMatchObject({ installState: 'installed', version: '2.0.0' });
     expect(first.items[0]?.updateRequiresConsent).not.toBe(true);
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({ consent: { mode: 'exempt', reason: 'server-default-install' } }),
     );
   });
@@ -7439,7 +7439,7 @@ describe('PluginMarketService install consent', () => {
 
     expect(snapshot.items[0]).toMatchObject({ installState: 'installed', version: '2.0.0' });
     expect(runtime.install).toHaveBeenLastCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({ consent: { mode: 'exempt', reason: 'server-default-install' } }),
     );
   });
@@ -7631,7 +7631,7 @@ describe('PluginMarketService install consent', () => {
       expect.objectContaining({ initiator: 'agent', origin: 'market', facts: expect.objectContaining({ kind: 'install' }) }),
     );
     expect(runtime.install).toHaveBeenCalledWith(
-      expect.stringMatching(/\.cindy$/),
+      expect.stringMatching(/\.aibert$/),
       expect.objectContaining({ consent: { mode: 'confirmed', key: expect.any(String) } }),
     );
   });

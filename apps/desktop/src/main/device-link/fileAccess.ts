@@ -7,7 +7,7 @@ import {
   isSharedTaskPeer,
   validFileVersion,
   type DeviceFileResult,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -108,7 +108,7 @@ export function readRemoteDeviceFile(
       },
       retain: async (result) => {
         if (result.ossKey && validFileVersion(result.version)) {
-          const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-file-peer-'));
+          const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-file-peer-'));
           try {
             const file = path.join(directory, 'file');
             await downloadToFile(result.ossKey, file, undefined, undefined, options.signal);

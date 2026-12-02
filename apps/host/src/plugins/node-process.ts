@@ -4,9 +4,9 @@ import os from 'node:os';
 import type { Duplex } from 'node:stream';
 import {
   adaptPluginNodeProcess, pluginNodeEnvironment, type PluginNodeProcess,
-} from '../../../desktop/src/main/cindy-brain/nodeRuntimeProcessAdapter.js';
-import { createPluginControlPipe } from '../../../desktop/src/main/cindy-brain/nodeRuntimePipe.js';
-import { GhostNodeRuntimeBroker, type GhostNodeRuntimeBrokerDeps } from '../../../desktop/src/main/cindy-brain/nodeRuntimeBroker.js';
+} from '../../../desktop/src/main/plugin-runtime/nodeRuntimeProcessAdapter.js';
+import { createPluginControlPipe } from '../../../desktop/src/main/plugin-runtime/nodeRuntimePipe.js';
+import { GhostNodeRuntimeBroker, type GhostNodeRuntimeBrokerDeps } from '../../../desktop/src/main/plugin-runtime/nodeRuntimeBroker.js';
 
 /** The launcher supplies its prebuilt worker, not a plugin-selected program.
  * All plugin entry/receipt/owner checks remain in the common broker. */

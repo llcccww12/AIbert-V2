@@ -124,12 +124,12 @@ async function scanSource(): Promise<Scan> {
 describe('static translation key scanner', () => {
   it('does not treat a dynamic concatenation prefix as a complete key', () => {
     const scan = scanText(`
-      t('cindyMake.code.phases.' + phase);
-      t("settings.cindyMake.tasks." + action + 'Confirm', { count });
-      t('settings.cindyMake.tasks.status.'
+      t('aibertMake.code.phases.' + phase);
+      t("settings.aibertMake.tasks." + action + 'Confirm', { count });
+      t('settings.aibertMake.tasks.status.'
         + statusOf(selected, taskAction));
-      t('cindyMake.source.errors.' + code, 'Fallback');
-      t('cindyMakeDoctor.checks.' + check.id, { defaultValue: 'Fallback' });
+      t('aibertMake.source.errors.' + code, 'Fallback');
+      t('aibertMakeDoctor.checks.' + check.id, { defaultValue: 'Fallback' });
     `);
     expect([...scan.used]).toEqual([]);
     expect([...scan.withDefault]).toEqual([]);

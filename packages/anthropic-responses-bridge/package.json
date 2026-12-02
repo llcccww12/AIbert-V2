@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/anthropic-responses-bridge",
+  "name": "@aibert/anthropic-responses-bridge",
   "version": "0.0.0",
   "private": true,
   "description": "Loopback HTTP bridge that translates Anthropic Messages API <-> OpenAI Responses API, letting Claude Code SDK drive ChatGPT-subscription (Codex) / xAI models over their native wire protocol using OAuth credentials.",
@@ -29,6 +29,6 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "@cindy/model-compat": "workspace:*"
+    "@aibert/model-compat": "workspace:*"
   }
 }

@@ -2,8 +2,8 @@ import {
   formatQuoteForSend,
   type ChatQuote,
   type ChatQuoteSegment,
-} from '@cindy/maker-shared/chat-quotes';
-import { slashCommandDisplayLabel } from '@cindy/maker-shared/composer-palette';
+} from '@aibert/maker-shared/chat-quotes';
+import { slashCommandDisplayLabel } from '@aibert/maker-shared/composer-palette';
 
 export interface SentPastedTextRange {
   start: number;

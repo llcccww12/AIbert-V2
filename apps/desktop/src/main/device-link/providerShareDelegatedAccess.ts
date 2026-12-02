@@ -1,4 +1,4 @@
-import { isProviderSharePeer, parseProviderSharePeer, providerShareGuestPeer, type RemoteAgentRequest } from '@cindy/device-link';
+import { isProviderSharePeer, parseProviderSharePeer, providerShareGuestPeer, type RemoteAgentRequest } from '@aibert/device-link';
 import { randomUUID } from 'node:crypto';
 
 import { getDeviceId } from '../authManager.js';

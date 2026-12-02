@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildUserProvider, type ModelRegistry, type ProviderRuntimeModelConfig } from '@cindy/model-providers';
+import { buildUserProvider, type ModelRegistry, type ProviderRuntimeModelConfig } from '@aibert/model-providers';
 import { customProviderModelConfigFromCatalogModel } from '../customProviders';
 
 import {
@@ -570,7 +570,7 @@ it('invalidates a connection test when the actual SDK changes under the same dis
 });
 
 it.each(['claude-code', 'codex', 'pi'] as const)('projects ID-only template models before an edited %s probe', async agent => {
-  const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+  const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
   const preset = (BUNDLED_CATALOG.presets ?? []).find(p => p.id === 'google-gemini-api')!;
   const runtime = preset.runtimes[agent]!;
   for (const id of [runtime.models[0].id, 'gemini-future-deployment']) {

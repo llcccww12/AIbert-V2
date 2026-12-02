@@ -257,7 +257,7 @@ GIF 只在 rgb444 每个分组的计数与 RGB 总和全部相同时复用量化
 （`LOGIN_CAPTCHA_PARTITION`，非 persist 内存分区）：`will-attach-webview` 阶段按
 `isAllowedLoginCaptchaUrl` 验明正身——协议（https，或 loopback http 兼容本地 dev
 auth-server）+ origin 命中 `setLoginCaptchaOriginResolver` 注入的 auth 端点集合 +
-路径精确等于托管挑战页（`@cindy/auth-client` 的 `CAPTCHA_CHALLENGE_PAGE_PATH`），
+路径精确等于托管挑战页（`@aibert/auth-client` 的 `CAPTCHA_CHALLENGE_PAGE_PATH`），
 验不过直接拒附加，绝不回落浏览器分区；attach 后零 preload、零弹窗，顶层导航仅放行
 同一白名单。挑战结果（Turnstile token）经托管页 `location.hash` 写入、宿主 renderer
 监听 `did-navigate-in-page` 读取——fragment 变更不产生网络请求，token 不进任何日志，

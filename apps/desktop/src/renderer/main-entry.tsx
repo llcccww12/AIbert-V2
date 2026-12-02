@@ -10,7 +10,7 @@ import '@/i18n';
 import './themes/colors';
 
 import { TopLevelErrorBoundary } from './components/error/TopLevelErrorBoundary';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { createAuthService } from './lib/authService';
 import { createLogger } from './lib/logger';
 import { installScrollbarAutoHide } from './lib/scrollbarAutoHide';

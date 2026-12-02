@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { homedir } from 'node:os';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { providerShareGuestPeer } from '@cindy/device-link';
+import { providerShareGuestPeer } from '@aibert/device-link';
 import type { SubscriptionPoolConfig } from '../../../shared/subscriptionAccounts.js';
 const h = vi.hoisted(() => ({
   handlers: new Map<string, (event: unknown, arg: unknown, model?: unknown, scope?: unknown) => Promise<unknown>>(),

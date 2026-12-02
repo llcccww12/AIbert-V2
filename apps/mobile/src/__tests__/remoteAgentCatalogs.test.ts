@@ -1,5 +1,5 @@
-import type { DeviceView } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { DeviceView } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers/registry';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ProviderShareCatalogEntry } from '@/device-link/providerShareCatalogCache';

@@ -18,7 +18,7 @@ import { toast } from '@/lib/toast';
 import type { CompanionTakeOverOptions, CompanionTranscriptMessage, CompanionTranscriptPage } from '../../../shared/companionCloud';
 import type { BotGroupAttachment } from '../../../shared/botGroupChat';
 import type { BotProfileSourceFailure } from '../../../shared/botProfileSources';
-import { CompanionCindyConflictAction, useCompanionCindyConflictAction } from './CompanionCindyConflictAction';
+import { CompanionAIbertConflictAction, useCompanionCindyConflictAction } from './CompanionAIbertConflictAction';
 import { BotAvatar } from './BotAvatar';
 import { BotGroupMessageAttachments } from './BotGroupMessageAttachments';
 import { BotSessionContentHeaderRegistration, type BotChatIdentity } from './BotSessionContentHeader';
@@ -208,7 +208,7 @@ function CloudCompanionOfflineContent({ botId, deviceId, name, avatar, avatarCol
           : state.kind === 'error' ? t(state.key, { name })
             : t(sourceFailure.field === 'identitySource' ? 'bots.cloud.profileIdentityTooLong' : 'bots.cloud.profileUserTooLong', { limit: sourceFailure.maxLength })}
         details={`INVALID_PARAMS: ${sourceFailure.field} > ${sourceFailure.maxLength}`}
-        actions={<><CompanionCindyConflictAction action={conflict.action} />
+        actions={<><CompanionAIbertConflictAction action={conflict.action} />
           {typeof companionCloudApi()?.repairCompanionProfile === 'function' && <Button variant="primary" size="md" disabled={state.kind === 'running'} onClick={() => setRepairOpen(true)}>{t('bots.cloud.repair.action')}</Button>}
           <Button variant="secondary" size="md" loading={state.kind === 'running'} disabled={state.kind === 'running'} onClick={() => void takeOver()}>{t('bots.retry')}</Button></>}
       /> : recoveryHere ? <CompanionShadowBanner botId={botId} name={name} /> : <section
@@ -229,7 +229,7 @@ function CloudCompanionOfflineContent({ botId, deviceId, name, avatar, avatarCol
             </p>
           </div>
         </div>
-        <CompanionCindyConflictAction action={conflict.action} />
+        <CompanionAIbertConflictAction action={conflict.action} />
         <Button
           variant="primary"
           size="md"

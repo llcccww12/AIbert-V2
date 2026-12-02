@@ -3,7 +3,7 @@ import {
   delegationRequestPolicyValid, type Delegation, type DelegationRequest, type DeviceCertificate, type DeviceView,
   guestRequestPath, delegationVisibleTo, stripTrailingSlashes,
   MEDIA_TRANSFER_DIRECT, MEDIA_TRANSFER_HEADER, directMediaRequestValid, type DirectMediaRequest,
-} from '@cindy/agent-net-protocol';
+} from '@aibert/agent-net-protocol';
 import { fromBase64Url, toBase64Url, utf8 } from './portableBytes.js';
 import { SocketEvents } from './socketEvents.js';
 import type { SocketClient, SocketUplink } from './socketPorts.js';
@@ -534,7 +534,7 @@ class PortableUplink extends SocketEvents implements SocketUplink {
       }
     }, 0);
   }
-  presence(remoteControlEnabled: boolean, capabilities: readonly string[], metadata: import('@cindy/agent-net-protocol').DeviceMetadata = {}): void {
+  presence(remoteControlEnabled: boolean, capabilities: readonly string[], metadata: import('@aibert/agent-net-protocol').DeviceMetadata = {}): void {
     if (!this.closed && this.ws.readyState === 1) this.ws.send(JSON.stringify({ type: 'presence', remoteControlEnabled, capabilities,
       platform: metadata.platform, app: metadata.app, appVersion: metadata.appVersion, busy: metadata.busy, deviceName: metadata.deviceName,
       ...(typeof metadata.remoteDesktopEnabled === 'boolean' ? { remoteDesktopEnabled: metadata.remoteDesktopEnabled } : {}) }));

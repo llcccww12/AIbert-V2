@@ -2,7 +2,7 @@ import Database from 'better-sqlite3';
 import path from 'node:path';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 
 const h = vi.hoisted(() => ({
   broadcastRemoteResourceChanged: vi.fn(),

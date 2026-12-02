@@ -1,8 +1,8 @@
 /** Product activity which can open an automatic turn after a remote terminal.
  * Match Session's provider-initiated turn boundary, rather than busy snapshots.
  */
-import { isTerminalAgentErrorEvent, type AgentEvent } from '@cindy/maker-core';
-import { isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
+import { isTerminalAgentErrorEvent, type AgentEvent } from '@aibert/maker-core';
+import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
 
 export function startsRemoteProductTurn(event: AgentEvent): boolean {
   if (event.turnScope === 'background') return false;

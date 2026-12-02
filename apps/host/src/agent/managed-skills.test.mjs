@@ -18,7 +18,7 @@ import test from 'node:test';
 import { configureHostOwner } from './claude-auth.mjs';
 import { createSnapshotProcess } from '../snapshot-process.mjs';
 import { createHostGhostManager } from '../plugins-installed.ts';
-import { configureGhostSnapshotProcess } from '../../../desktop/src/main/cindy-brain/ghostSnapshotCapability.ts';
+import { configureGhostSnapshotProcess } from '../../../desktop/src/main/plugin-runtime/ghostSnapshotCapability.ts';
 import { createManagedSkills } from '../../../desktop/src/main/maker-host/managedSkillsCore.ts';
 import { configureAppDataDir } from '../../../desktop/src/main/userDataPath.ts';
 import { beginAppSessionBoundary } from '../../../desktop/src/main/appSessionState.ts';
@@ -54,7 +54,7 @@ async function installSkillPlugin(t, ownerId) {
   const manager = createHostGhostManager({ userDataDir: profile, ownerId });
   t.after(() => manager.disposeNotificationIndex());
   const zip = new JSZip();
-  zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minCindyVersion: '0.1.61', id: 'skill-fixture',
+  zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minHostVersion: '0.1.61', id: 'skill-fixture',
     name: 'Skill fixture', kind: 'chip', version: '1.0.0', entry: 'main.js',
     tools: [{ name: 'noop', description: 'fixture tool', parameters: { type: 'object' } }],
     skill: { items: [{ dir: 'skills/demo', name: 'demo', description: 'Fixture skill' }] } }));
@@ -77,9 +77,9 @@ test('approved plugin Skills are listed from their snapshot; a tampered snapshot
   const { manager, catalog, ghost } = await installSkillPlugin(t, 'managed-skills-owner');
   const part = installedGhostStoragePart(ghost);
   const listed = await catalog.listCindyManagedSkills();
-  const plugin = listed.filter(skill => skill.claudeCommandName === `cindy-plugin-${part}:demo`);
+  const plugin = listed.filter(skill => skill.claudeCommandName === `aibert-plugin-${part}:demo`);
   assert.equal(plugin.length, 1);
-  assert.equal(plugin[0].cindyOfficial, false);
+  assert.equal(plugin[0].aibertOfficial, false);
   const [approved] = (await manager.listAsync()).filter(item => installedGhostStoragePart(item) === part);
   assert.ok(approved.approvedSkillRoot && plugin[0].path.startsWith(await fs.realpath(approved.approvedSkillRoot)));
 
@@ -89,7 +89,7 @@ test('approved plugin Skills are listed from their snapshot; a tampered snapshot
   await fs.writeFile(plugin[0].path, '---\nname: demo\n---\n\nTampered body\n');
   const tamperedReceipts = await readTree(stateDir);
   const afterTamper = await catalog.listCindyManagedSkills();
-  assert.equal(afterTamper.some(skill => skill.claudeCommandName === `cindy-plugin-${part}:demo`), false);
+  assert.equal(afterTamper.some(skill => skill.claudeCommandName === `aibert-plugin-${part}:demo`), false);
   // Listing never rewrote an approval record: every file other than the tampered
   // Skill itself has the same bytes as before.
   const after = await readTree(stateDir);

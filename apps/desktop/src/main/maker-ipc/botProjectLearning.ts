@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import { parseFilename } from '@cindy/maker-core';
-import type { BotLearningReceipt } from '@cindy/maker-shared/bot-learning';
+import { parseFilename } from '@aibert/maker-core';
+import type { BotLearningReceipt } from '@aibert/maker-shared/bot-learning';
 import { readTeammateMemories, teammateProjectMemoryDir } from './botProjectMemory.js';
 
 function titleForMemoryFile(filename: string, raw: string): string | null {

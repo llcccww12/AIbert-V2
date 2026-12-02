@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { authorDeclaredNamespaceReason } from '@cindy/plugin-protocol';
+import { authorDeclaredNamespaceReason } from '@aibert/plugin-protocol';
 import { validateGhostManifest, type GhostManifest } from '../../../shared/ghost.js';
 import { createLogger } from '../../logger.js';
 import {

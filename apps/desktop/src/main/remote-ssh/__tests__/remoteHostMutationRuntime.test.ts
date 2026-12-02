@@ -10,7 +10,7 @@ import type {
   HostConfig,
   ManagedConfigWriteToken,
   ReadSshConfigResult,
-} from '@cindy/maker-remote-ssh';
+} from '@aibert/maker-remote-ssh';
 
 const mocks = vi.hoisted(() => ({
   handlers: new Map<string, (...args: any[]) => Promise<unknown> | unknown>(),
@@ -70,8 +70,8 @@ vi.mock('electron', async (importOriginal) => {
   };
 });
 
-vi.mock('@cindy/maker-remote-ssh', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/maker-remote-ssh')>();
+vi.mock('@aibert/maker-remote-ssh', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/maker-remote-ssh')>();
   return {
     ...actual,
     defaultSshConfigPath: () => '/virtual/.ssh/config',
@@ -770,7 +770,7 @@ describe('remote SSH mutation runtime semantics', () => {
   });
 
   // A slow prefs write must not postpone RemoteHost.disconnect's epoch fence:
-  // cindy_ssh/list_machines can use the old pool host outside the mutation queue.
+  // aibert_ssh/list_machines can use the old pool host outside the mutation queue.
   // Unit: spy wraps the real disconnect; no SSH/socket or private epoch access.
   it('fences the old endpoint before slow asynchronous MCP persistence finishes', async () => {
     const target = host('slow-endpoint-prefs');
@@ -896,7 +896,7 @@ describe('hosts for the person\'s own devices', () => {
     user: 'ubuntu',
     identityFile: '/profile/owners/abc/ssh-access/id_ed25519',
     hostKeyAlias: 'cindy-device-abc123',
-    userKnownHostsFile: '~/.ssh/cindy_known_hosts',
+    userKnownHostsFile: '~/.ssh/aibert_known_hosts',
     hostKeyFingerprint: 'SHA256:pinned-first',
     ...overrides,
   });
@@ -913,7 +913,7 @@ describe('hosts for the person\'s own devices', () => {
     await expect(upsertPinnedDeviceHost(first, { expectPresent: false })).resolves.toBe('created');
     expect(mocks.addManagedHostWithInclude).toHaveBeenCalledWith(expect.objectContaining({
       id: 'cindy-studio', authMethod: 'key', identityFile: first.identityFile, hostKeyAlias: 'cindy-device-abc123',
-      userKnownHostsFile: '~/.ssh/cindy_known_hosts', strictHostKeyChecking: true, managedByCindy: true,
+      userKnownHostsFile: '~/.ssh/aibert_known_hosts', strictHostKeyChecking: true, managedByCindy: true,
     }), expect.any(String), expect.any(String));
     expect(await getRemoteSshHostKeyStore().get('cindy-device-abc123')).toBe('SHA256:pinned-first');
     expect(mocks.patchPref).toHaveBeenCalledWith('cindy-studio', { displayName: 'Studio' });

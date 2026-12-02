@@ -30,7 +30,7 @@ const IGNORED_PARTS = new Set([
 	// 会递归进去，遇到沙箱/工具遗留的不可读子目录抛 EPERM 让整个门禁失败（#3353）。
 	"tmp",
 ]);
-const NESTED_NON_WORKSPACES = ["apps/desktop/cindy-updater", "tools"];
+const NESTED_NON_WORKSPACES = ["apps/desktop/desktop-updater", "tools"];
 const VALID_STATUSES = new Set([
 	"required",
 	"notApplicable",

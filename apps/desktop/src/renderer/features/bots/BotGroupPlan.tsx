@@ -11,7 +11,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { Check, ChevronDown, ChevronUp, Circle, CircleAlert, CircleCheck, CircleDashed, CircleMinus, Minus, Sparkles } from 'lucide-react';
-import { botGroupPlanStepState, botGroupQueueWindow, canSkipBotGroupPlanStep } from '@cindy/maker-shared/botGroupPresentation';
+import { botGroupPlanStepState, botGroupQueueWindow, canSkipBotGroupPlanStep } from '@aibert/maker-shared/botGroupPresentation';
 import { useTranslation } from 'react-i18next';
 
 import { Badge } from '@/components/ui/badge';
@@ -36,7 +36,7 @@ import type {
   BotGroupPlanStepView,
   BotGroupPlanView,
 } from '../../../shared/botGroupChat';
-import { formatBotTimelineClock } from '@cindy/maker-shared/botTimeline';
+import { formatBotTimelineClock } from '@aibert/maker-shared/botTimeline';
 import { BotAvatar } from './BotAvatar';
 import { BotGroupElapsed } from './BotGroupElapsed';
 import './BotGroupPlan.css';
@@ -270,7 +270,7 @@ const FINAL_NOTE_KEYS: Partial<Record<BotGroupPlanView['status'], string>> = {
   stopped: 'bots.groupChat.plan.stopped',
 };
 
-export { botGroupQueueWindow } from '@cindy/maker-shared/botGroupPresentation';
+export { botGroupQueueWindow } from '@aibert/maker-shared/botGroupPresentation';
 
 /**
  * Body of the 安排卡. A legacy plan is the organizer's message (the usual Bot header plus the

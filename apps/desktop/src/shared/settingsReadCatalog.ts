@@ -314,10 +314,10 @@ export const SETTINGS_READ_COLLECTION_CATALOG = {
   builtinToolOverrides: collectionDefinition(z.strictObject({ ...entryBase, scope: z.enum(['user', 'project']), tool: z.enum(SETTINGS_READ_BUILTIN_TOOL_IDS), enabled: bool }), 'builtin-tools', 'BuiltinToolsSection', 'main/maker-host/plugins/settings-reader.ts', 'workspace'),
   pluginSidebar: collectionDefinition(z.strictObject({ ...entryBase, hidden: bool, order: integer(0, Number.MAX_SAFE_INTEGER).nullable() }), 'ghosts', 'SettingsCatalogPanel', 'main/sidebarSettingsStore.ts'),
   pluginCindyPrefs: collectionDefinition(z.strictObject({ ...entryBase, capability: z.enum(SETTINGS_READ_CAPABILITIES).nullable(), modelConfigured: bool,
-    inflightLimit: integer(1, Number.MAX_SAFE_INTEGER).nullable() }), 'ghosts', 'SettingsCatalogPanel', 'main/cindy-brain/cindyPrefsStore.ts'),
+    inflightLimit: integer(1, Number.MAX_SAFE_INTEGER).nullable() }), 'ghosts', 'SettingsCatalogPanel', 'main/plugin-runtime/aibertPrefsStore.ts'),
   pluginErrandPrefs: collectionDefinition(z.strictObject({ ...entryBase, harness: harness.nullable(), modelConfigured: bool, providerConfigured: bool,
     effort: effort.nullable(), fastMode: bool.nullable(), permissionMode: z.enum(['plan', 'acceptEdits', 'auto']).nullable(), workingDirConfigured: bool,
-  }), 'ghosts', 'SettingsCatalogPanel', 'main/cindy-brain/errandPrefsStore.ts'),
+  }), 'ghosts', 'SettingsCatalogPanel', 'main/plugin-runtime/errandPrefsStore.ts'),
 };
 export type SettingsSnapshotCollectionId = keyof typeof SETTINGS_READ_COLLECTION_CATALOG;
 export const SETTINGS_READ_COLLECTION_IDS = Object.keys(SETTINGS_READ_COLLECTION_CATALOG) as SettingsSnapshotCollectionId[];

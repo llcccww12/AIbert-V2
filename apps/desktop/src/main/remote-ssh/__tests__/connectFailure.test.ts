@@ -11,7 +11,7 @@ import {
   PINNED_AGENT_FAILED_CODE,
   SSH_AGENT_UNAVAILABLE_CODE,
   SSH_CONFIG_AUTH_UNSUPPORTED_CODE,
-} from '@cindy/maker-remote-ssh';
+} from '@aibert/maker-remote-ssh';
 
 import { classifyConnectFailure } from '../connect-failure.js';
 

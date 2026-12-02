@@ -7,7 +7,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@cindy/maker-shared/agent-input-projection';
+import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@aibert/maker-shared/agent-input-projection';
 
 const navigate = vi.hoisted(() => vi.fn());
 const forkAtMessage = vi.hoisted(() => vi.fn());

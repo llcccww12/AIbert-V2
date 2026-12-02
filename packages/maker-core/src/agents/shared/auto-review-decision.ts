@@ -1,5 +1,5 @@
-import { createAutoReviewIntentProjection, type AutoReviewUserIntent } from '@cindy/maker-shared/auto-review-intent';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { createAutoReviewIntentProjection, type AutoReviewUserIntent } from '@aibert/maker-shared/auto-review-intent';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import type { EngineKind, UserMessage } from '../../types/common.js';
 import { AUTO_REVIEW_DELEGATED_CONTINUATION, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT, type SendOptions } from '../base-agent.js';
 
@@ -16,7 +16,7 @@ export type AutoReviewDecision = {
   verdict: 'allow' | 'block' | 'ask';
   reason?: string;
   /**
-   * `true` = `reason` 是 Cindy 自己的确定性文案 —— 动作文本超限、证据不足、审阅器
+   * `true` = `reason` 是 AIbert 自己的确定性文案 —— 动作文本超限、证据不足、审阅器
    * 故障、授权范围变化。内容是固定句式，不含用户数据，可以原样进 UI / 日志 / 诊断通道。
    *
    * 缺省即视为**模型自由文本**：可能含参数、路径、片段等用户内容，一律不得外泄。
@@ -261,9 +261,9 @@ export const PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE = 'No one confirmed it bef
 
 /** Denial provenance for tool results and Codex's same-turn host feedback. */
 export function formatPermissionDenial(source: 'auto' | 'user' | 'system', reason?: string): string {
-  const label = source === 'auto' ? 'Cindy Auto-review denied this tool call'
+  const label = source === 'auto' ? 'AIbert Auto-review denied this tool call'
     : source === 'user' ? 'User denied this tool call via Cindy'
-      : 'Cindy could not approve this tool call';
+      : 'AIbert could not approve this tool call';
   if (source === 'system' && isPermissionConfirmationTimeoutReason(reason?.trim())) {
     return `${label} (${reason!.trim().slice(0, 240)}). ${PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE}`;
   }
@@ -717,7 +717,7 @@ export async function resolveAutoReviewDecision(
   };
 }
 
-export type { AutoReviewUserIntent, AutoReviewUserReferences } from '@cindy/maker-shared/auto-review-intent';
+export type { AutoReviewUserIntent, AutoReviewUserReferences } from '@aibert/maker-shared/auto-review-intent';
 const intentProjection = createAutoReviewIntentProjection();
 const compactCurrentUserIntent = intentProjection.compact;
 function userIntentText(content: UserMessage['content']): string {

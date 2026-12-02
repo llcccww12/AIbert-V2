@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/maker-scheduler",
+  "name": "@aibert/maker-scheduler",
   "version": "0.0.0",
   "private": true,
   "description": "xdt-maker scheduler: cron engine + storage/runner/notifier interfaces, zero runtime deps",

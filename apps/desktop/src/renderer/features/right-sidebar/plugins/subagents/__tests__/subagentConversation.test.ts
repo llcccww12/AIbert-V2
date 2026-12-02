@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SubagentTranscriptEntry } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentTranscriptEntry } from '@aibert/maker-shared/subagent-workspace';
 
 import {
   buildSubagentConversation,

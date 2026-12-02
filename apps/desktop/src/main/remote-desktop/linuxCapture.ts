@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { isX11Desktop } from './linuxInput';
 
 const exec = promisify(execFile);
-const binaryName = 'cindy-linux-desktop-capture';
+const binaryName = 'aibert-linux-desktop-capture';
 let building: Promise<string> | null = null;
 export async function readLinuxCursorSupport(): Promise<boolean> {
   if (process.platform !== 'linux') return false;

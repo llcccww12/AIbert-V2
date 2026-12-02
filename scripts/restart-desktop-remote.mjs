@@ -63,7 +63,7 @@ function isAibertDevProfile(env, isolationName) {
 // local 模式读生成的 config/endpoint.local.json,--endpoints-cdn 走线上 CDN),这里只
 // 保留 region 身份。飞书登录构建变量已退役,不再创建或补写。
 function desktopEnvSpec() {
-  return [{ key: 'VITE_CINDY_AUTH_REGION', value: 'global', force: false }];
+  return [{ key: 'VITE_AIBERT_AUTH_REGION', value: 'global', force: false }];
 }
 const closeDarwinTerminalTtyScript = Object.freeze([
   'on closeMatchingTerminalTab(targetTty)',
@@ -878,7 +878,7 @@ export function sanitizeIsolationName(raw) {
 
 export function looksLikeCindyManagedUserDataDir(dir) {
   const base = path.basename(path.resolve(dir));
-  return /^(Cindy|CindyGlobal|CindyDev|AIbert|AIbertGlobal|AIbertDev)(?:-dev2(?:-[A-Za-z0-9_-]+)?)?$/i.test(base);
+  return /^(Cindy|AIbertGlobal|AIbertDev|AIbert|AIbertGlobal|AIbertDev)(?:-dev2(?:-[A-Za-z0-9_-]+)?)?$/i.test(base);
 }
 
 /** Named `--isolated=<name>` must not inherit another Cindy profile. Custom dirs stay. */
@@ -1087,7 +1087,7 @@ export function hostedRestartRefusal(ancestor, { ownRootDir, checkoutPaths = [] 
 
 export function defaultIsolatedUserDataDir(isolationName, region = 'global', aibert = false) {
   // 目录纪元 v2(-dev2),与 devCliFlags.ts 的派生保持一字不差:#871 起隔离沙箱用
-  // CindyDev 钥匙串身份,旧 -dev 目录留给旧 checkout(#912 review)。
+  // AIbertDev 钥匙串身份,旧 -dev 目录留给旧 checkout(#912 review)。
   const baseName = (aibert ? AIBERT_USER_DATA_DIR_NAME_BY_REGION[region] : undefined)
     ?? desktopUserDataDirNameForRegion(region);
   return userDataDirNamed(`${baseName}-dev2${isolationName ? `-${isolationName}` : ''}`);
@@ -1217,9 +1217,9 @@ function devEnvEntries(env) {
     // Agent PTYs launch macOS dev in a fresh Terminal.app. Preserve explicit
     // Node heap/debug options that the in-process runner previously inherited.
     ['NODE_OPTIONS', env.NODE_OPTIONS],
-    // --region 经 CINDY_AUTH_REGION 注入 dev-remote-env / Forge / Vite，同一个值
+    // --region 经 AIBERT_AUTH_REGION 注入 dev-remote-env / Forge / Vite，同一个值
     // 同时决定区域身份与 --endpoints-cdn 的自举 CDN 基址。
-    ['CINDY_AUTH_REGION', env.CINDY_AUTH_REGION],
+    ['AIBERT_AUTH_REGION', env.AIBERT_AUTH_REGION],
     ['XDT_VOICE_INPUT_RECORD', env.XDT_VOICE_INPUT_RECORD],
     // 登录 scenario harness(dev-only 状态遍历,implementation-plan Step 0):
     // XDT_LOGIN_SCENARIO 由 authManager 消费(附录 A 值域);

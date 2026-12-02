@@ -17,7 +17,7 @@ import type {
   QueryRequestPayload,
   QueryResponsePayload,
   QuerySessionEntry,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 
 /** 单 agent 能力面(getCapabilities 的最小消费形状)。 */
 export interface AgentModelSource {

@@ -8,7 +8,7 @@ function plugin(displayAuthor?: string | null) {
     scope: 'public', organizationId: null, defaultInstall: false,
     currentRelease: { id: 'release', version: '1.0.0', sha256: 'a'.repeat(64), sizeBytes: 42,
       publishedAt: '2026-10-19T00:00:00.000Z', icon: null,
-      manifest: { schemaVersion: 3, minCindyVersion: '1.0.0', id: 'example', name: 'Example', version: '1.0.0', kind: 'chip', entry: 'main.js' } },
+      manifest: { schemaVersion: 3, minHostVersion: '1.0.0', id: 'example', name: 'Example', version: '1.0.0', kind: 'chip', entry: 'main.js' } },
   };
 }
 

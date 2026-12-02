@@ -1,10 +1,9 @@
-import { isSharedTaskPeer } from '@cindy/device-link';
-import { allDeepLinkSchemes, buildTaskDeepLink } from '@cindy/maker-shared/brand-identity';
+import { isSharedTaskPeer } from '@aibert/device-link';
+import { allDeepLinkSchemes, buildTaskDeepLink } from '@aibert/maker-shared/brand-identity';
 import { MOBILE_LINK_IDENTITY } from '@/config/branding';
 import type { RemoteSession } from '@/session/types';
 
-// 深链双 scheme(身份单点派生):cindy 主 + xdt-maker 永久兼容(存量消息里的
-// 老链接不能死);生成一律用主 scheme。与桌面端 shared/deepLinkSchemes 同源镜像。
+// Mobile generates links for the current edition and parses supported historical schemes.
 const DEEP_LINK_SCHEMES = allDeepLinkSchemes(MOBILE_LINK_IDENTITY);
 export const DEEP_LINK_SCHEME_GROUP = DEEP_LINK_SCHEMES.join('|');
 
@@ -19,8 +18,8 @@ function matchPrefix(url: string, prefixes: readonly string[]): string | null {
   return null;
 }
 
-/** url 是否任一 scheme 的 Cindy 深链(session/project 等一切形态)。 */
-export function isCindyDeepLinkUrl(url: string): boolean {
+/** url 是否任一支持的 AIbert 深链(session/project 等一切形态)。 */
+export function isMobileDeepLinkUrl(url: string): boolean {
   return typeof url === 'string' && DEEP_LINK_SCHEMES.some((s) => url.startsWith(`${s}://`));
 }
 

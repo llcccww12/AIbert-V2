@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   playInstall: vi.fn(() => false),
 }));
 vi.mock('react-native', () => ({ Alert: { alert: mocks.alert }, Linking: { openURL: mocks.openURL }, Platform: mocks.platform }));
-vi.mock('expo-application', () => ({ applicationId: 'com.xd.cindy' }));
+vi.mock('expo-application', () => ({ applicationId: 'com.aibert.mobile' }));
 vi.mock('expo-updates', () => ({}));
 vi.mock('@/i18n', () => ({ i18n: { t: (key: string) => key } }));
 vi.mock('@/config/env', () => ({ APP_BINARY_VERSION: '1.0.0', IS_OTA_SELFHOST: true, IS_TESTFLIGHT_BUILD: false, REVIEW_MODE: false }));
@@ -72,13 +72,13 @@ describe('shared bundle install routing', () => {
     mocks.playInstall.mockReturnValue(true);
     openBundleInstall(target);
     expect(mocks.start).not.toHaveBeenCalled();
-    expect(mocks.openURL).toHaveBeenCalledWith('market://details?id=com.xd.cindy');
+    expect(mocks.openURL).toHaveBeenCalledWith('market://details?id=com.aibert.mobile');
   });
   it('Google Play listing falls back to its HTTPS page when the market scheme fails', async () => {
     mocks.playInstall.mockReturnValue(true);
     mocks.openURL.mockRejectedValueOnce(new Error('No market handler'));
     openBundleInstall(target);
-    await vi.waitFor(() => expect(mocks.openURL).toHaveBeenCalledWith('https://play.google.com/store/apps/details?id=com.xd.cindy'));
+    await vi.waitFor(() => expect(mocks.openURL).toHaveBeenCalledWith('https://play.google.com/store/apps/details?id=com.aibert.mobile'));
     expect(mocks.start).not.toHaveBeenCalled();
   });
   it('iOS continues to use its original installation scheme', () => {

@@ -8,11 +8,11 @@
  * - tier：unit（代理包的创建函数换成记录选项的桩，不起端口）。
  */
 import { describe, expect, it, vi } from 'vitest';
-import { createAnthropicCompatProxy } from '@cindy/anthropic-compat-proxy';
+import { createAnthropicCompatProxy } from '@aibert/anthropic-compat-proxy';
 
 const captured = vi.hoisted(() => [] as Array<Record<string, unknown>>);
-vi.mock('@cindy/anthropic-compat-proxy', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@cindy/anthropic-compat-proxy')>()),
+vi.mock('@aibert/anthropic-compat-proxy', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@aibert/anthropic-compat-proxy')>()),
   createAnthropicCompatProxy: vi.fn(async (options: Record<string, unknown>) => {
     captured.push(options);
     return { url: 'http://127.0.0.1:1', dispose: async () => {} };

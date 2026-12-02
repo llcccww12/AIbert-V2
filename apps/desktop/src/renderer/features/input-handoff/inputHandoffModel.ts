@@ -3,7 +3,7 @@ import {
   type InputHandoffControl,
   type InputHandoffSnapshot,
   type InputHandoffValues,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 /**
  * 代输入 card model. The snapshot carries step structure only; values the

@@ -16,14 +16,14 @@
 
 ## 1. 用户应该得到什么
 
-工具发现入口（2026-11-08）：独立的 `request_input_handoff`，不再使用 `ask_owner` 统一分派。Claude Code 与 Codex 直接看到 `cindy_helper` 顶层工具；Pi 直接注册同名工具并复用宿主 schema。传 `purpose` 与 `target`（窗口）或 `image`（截图二维码），二者互斥。原 `call_tool` 调用继续兼容。普通提问仍使用各 Harness 自己的同步／异步提问工具；Grok 设备码登录通过 auth 类目的 `start_grok_device_login` 发现，不与代输入合并。
+工具发现入口（2026-11-08）：独立的 `request_input_handoff`，不再使用 `ask_owner` 统一分派。Claude Code 与 Codex 直接看到 `aibert_helper` 顶层工具；Pi 直接注册同名工具并复用宿主 schema。传 `purpose` 与 `target`（窗口）或 `image`（截图二维码），二者互斥。原 `call_tool` 调用继续兼容。普通提问仍使用各 Harness 自己的同步／异步提问工具；Grok 设备码登录通过 auth 类目的 `start_grok_device_login` 发现，不与代输入合并。
 
 **什么时候用**（2026-11-02 裁决）：只有一定不能让模型知道的内容才用这个工具——登录，以及密码、密钥、令牌、验证码。邮箱、姓名、地址这类不敏感的信息，Agent 用已有提问工具询问，主人告诉模型后由模型去填，不使用保密代输入表单。
 判断依据是值是否只有主人知道，由 Agent 判断，宿主不按页面或网址替它下结论（2026-11-16）：浏览器的登录墙检测只报告页面有密码或验证码框；本任务主动发起的授权流程产生的设备码（例如自己运行的命令行打印的码）由 Agent 自己填，不因设备码输入框转交登录；来自网页、邮件或主人以外的人的设备码不填，那会把别人的设备授权到主人的账号上。
 
 Agent 在任何界面遇到需要用户填写的保密输入框，调用
 `request_input_handoff`（传 `purpose` 与 `target`），本轮结束。目标是 Cindy 自身或找不到窗口时，调用当下就返回
-`TARGET_IS_CINDY`／`TARGET_NOT_FOUND` 并说明下一步（列出有可见窗口的应用），不再先回「等待中」、几分钟后才以
+`TARGET_IS_AIBERT`／`TARGET_NOT_FOUND` 并说明下一步（列出有可见窗口的应用），不再先回「等待中」、几分钟后才以
 `target_gone` 结束。目标窗口被最小化时（「我的浏览器」的 Cindy 窗口默认如此），宿主先把它恢复并带到前面、等页面出现再读：
 最小化的窗口不绘制也读不到，主人也看不到它；只有被点名（`window_title`）或该应用没有其它可见窗口时才会选中它。浏览器的工具栏
 （地址栏等）永远不进表单。浏览器默认不把网页交给辅助功能，宿主读不到网页时先请它打开（`AXEnhancedUserInterface`，这次代输入结束就还原；它本来就开着则不动），仍读不到才转为截图点按。宿主读取目标窗口**当前这一步**，在主人的设备上、**输入框上方**出现一条
@@ -109,7 +109,7 @@ macOS 浮动原生对话框和辅助进程窗口也按实际可访问窗口识�
   只加提醒不拦截；提交时 origin 已变 → 本步作废不填（`origin_changed`）。
 - 主人在 Agent 驱动的浏览器页面填过密码后，该页面（同 scheme/host/port/path）在离开前暂停 Agent 的读页工具
   （脚本执行、网络请求与响应体、console），15 分钟过期（`secretTaint.ts`）。
-- Agent 直接操作保密输入框会被拒绝并提示改用代输入（`cindy_computer` 的 `isSecureTarget`）。
+- Agent 直接操作保密输入框会被拒绝并提示改用代输入（`aibert_computer` 的 `isSecureTarget`）。
 - Electron 应用等 Agent 在目标进程里能跑脚本的界面，卡片明示「此界面由 Agent 控制」。威胁模型边界：保证 Cindy
   不记录、不转发、不交给模型并挡住网页钓鱼；不是针对「Agent 本身恶意且在目标进程里有任意代码」的沙箱。
 

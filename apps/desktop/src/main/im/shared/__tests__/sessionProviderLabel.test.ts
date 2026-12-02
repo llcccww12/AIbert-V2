@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setMainLocale } from '../../../i18n.desktop';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 const mocks = vi.hoisted(() => ({
   row: null as null | { agentKind: string; model: string | null; providerId: string | null; title?: string },

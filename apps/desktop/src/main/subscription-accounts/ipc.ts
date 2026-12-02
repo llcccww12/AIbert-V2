@@ -2,7 +2,7 @@ import { dialog, ipcMain } from 'electron';
 import { homedir } from 'node:os';
 import { activeOwnerScopeKey } from '../appSessionState.js';
 import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer.js';
-import { isProviderSharePeer } from '@cindy/device-link';
+import { isProviderSharePeer } from '@aibert/device-link';
 import { getDeviceLinkInvokeContext, type DeviceLinkInvokeContext } from '../device-link/invoke-context.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import {

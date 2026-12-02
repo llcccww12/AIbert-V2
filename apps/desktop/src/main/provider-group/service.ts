@@ -21,7 +21,7 @@
  *
  * 依赖全部注入，由 maker-ipc/register 装配；这里不直接碰数据库、会话与输入协调器。
  */
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import type { UsageLimitRecoveryOptions } from '../maker-ipc/usageLimitAutoResume.js';
 
 import {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLASSICAL_REPLY_STYLES } from '@cindy/maker-shared/classical-reply';
+import { CLASSICAL_REPLY_STYLES } from '@aibert/maker-shared/classical-reply';
 import { SUPPORTED_LOCALES } from '../../shared/locale';
 import {
   buildUiLanguageErrorNote,

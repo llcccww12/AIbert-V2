@@ -2,14 +2,14 @@
  * legalLinks — 服务条款 / 隐私协议 / 礼品卡条款链接的区域分流单点。
  * 协议版本号见 legalTermsVersion.ts(不读区域,main 也能直接引用)。
  *
- * 区域与 brandRegion 同口径:构建期 VITE_CINDY_AUTH_REGION 烘焙,运行时不可
+ * 区域与 brandRegion 同口径:构建期 VITE_AIBERT_AUTH_REGION 烘焙,运行时不可
  * 切换(cn 与 global 是两个可并存的系统身份)。国内走 cindy.cn,国际走
  * cindy.app;链接一律经系统默认浏览器打开(renderer 走
  * `window.electronAPI.openExternal`,channel `shell:open-external` 只放行 http(s))。
  */
 
 import { CURRENT_CINDY_REGION } from './brandRegion';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 export interface LegalLinks {
   /** 服务条款 */

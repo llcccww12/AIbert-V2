@@ -1,9 +1,9 @@
-import { pickModelMetadata, MODEL_METADATA_FIELDS, PROVIDER_VIDEO_APIS, isProviderVideoApi, validDiscoveredModelSource } from '@cindy/model-providers';
+import { pickModelMetadata, MODEL_METADATA_FIELDS, PROVIDER_VIDEO_APIS, isProviderVideoApi, validDiscoveredModelSource } from '@aibert/model-providers';
 import {
   mergeDiscoveredRuntimeModels,
   validModelMetadata,
   type DiscoveredModel,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 /**
  * custom-provider-store —— 用户自定义供应商**非凭证配置**的 localDb CRUD。
  *
@@ -12,7 +12,7 @@ import {
  * 无 owner 列（与 `sessions` 一致）。API key 与 runtime headers 均不在此——按 runtime
  * 单独走 safeStorage（见 custom-provider-header-secrets / routing）。
  *
- * 形状：行 ↔ `@cindy/model-providers` 的 `CustomProviderConfig`（per-runtime）。`runtimes` 列以
+ * 形状：行 ↔ `@aibert/model-providers` 的 `CustomProviderConfig`（per-runtime）。`runtimes` 列以
  * TEXT 存 JSON，出入口转换、反序列化失败安全兜底（{}），不抛错。
  *
  * 验证（`validateCustomProviderConfig`）是纯函数，便于单测；CRUD 经 `getDbClient().drizzle`
@@ -30,7 +30,7 @@ import type {
   PiModelApi,
   ProviderWireProtocol,
   ProviderRuntimeModelConfig,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   effectivePiWireProtocol,
   findReservedOAuthExtraParam,
@@ -39,7 +39,7 @@ import {
   PI_REASONING_EFFORTS,
   PI_MODEL_APIS,
   preservesPiCatalogModels,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { getDbClient } from '../localDb/client/current.js';
 import { customProviders } from '../localDb/schema.js';

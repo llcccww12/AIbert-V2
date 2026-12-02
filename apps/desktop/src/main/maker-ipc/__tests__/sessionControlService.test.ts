@@ -2,10 +2,10 @@ import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { formatForwardedRequest } from '../../../shared/forwardedRequest.js';
 import { describe, expect, it, vi } from 'vitest';
-import { createXdtHelperMcpServer } from '@cindy/mcps';
-import { handlePluginHostToolRequest } from '../../cindy-brain/hostToolSlot.js';
+import { createXdtHelperMcpServer } from '@aibert/mcps';
+import { handlePluginHostToolRequest } from '../../plugin-runtime/hostToolSlot.js';
 import { authorizePluginHostToolCall, getPluginHostToolCaller } from '../../mcp-integrations/hostToolCaller.js';
-import type { SessionActivitySnapshot } from '@cindy/maker-shared/session-activity';
+import type { SessionActivitySnapshot } from '@aibert/maker-shared/session-activity';
 
 import { clearCurrentDbClient, setCurrentDbClient } from '../../localDb/client/current.js';
 import { createDbClientForHandle } from '../../localDb/client/createDbClientForHandle.js';
@@ -219,7 +219,7 @@ describe('session control domain service', () => {
     let current = true, delayed: (() => Promise<void>) | undefined;
     deps.runSessionAction.mockImplementationOnce(async params => { delayed = params.beforeMutation; return { ok: true as const, result: { executionPaused: true } }; });
     const decision = await admitTaskAction(
-      { server: 'cindy_helper', sessionId: 'caller', tool: 'control_session', args: {} },
+      { server: 'aibert_helper', sessionId: 'caller', tool: 'control_session', args: {} },
       { key: 'input', ownerInput: true, delegated: false, assertCurrent: async () => {
         if (!current) throw new Error('TASK_ACTION_AUTHORIZATION_EXPIRED');
       } },
@@ -235,7 +235,7 @@ describe('session control domain service', () => {
     const { deps, service } = setup({ live: false });
     let current = true;
     const decision = await admitTaskAction(
-      { server: 'cindy_helper', sessionId: 'caller', tool: 'control_session', args: {} },
+      { server: 'aibert_helper', sessionId: 'caller', tool: 'control_session', args: {} },
       { key: 'input', ownerInput: true, delegated: false,
         assertCurrent: async () => { if (!current) throw new Error('TASK_ACTION_AUTHORIZATION_EXPIRED'); },
         assertDeliveryCurrent: async () => {}, },
@@ -276,7 +276,7 @@ describe('session control domain service', () => {
       return { ok: true, result };
     });
     const data = await handlePluginHostToolRequest('plugin', {
-      type: 'host-tool-request', server: 'cindy_helper', tool: 'control_session',
+      type: 'host-tool-request', server: 'aibert_helper', tool: 'control_session',
       args: { session_id: 'pi-task', action: 'compact', instructions: 'Keep decisions' },
     }, () => true, {
       owner: () => ({ dataOwnerId: 'owner', ownerGeneration: 1 }),
@@ -595,7 +595,7 @@ describe('session control domain service', () => {
     const { deps, service } = setup();
     const patch = { permissionMode: 'bypassPermissions' as const, ...(mixed ? { model: 'next' } : {}) };
     const decision = await admitTaskAction(
-      { server: 'cindy_helper', sessionId: 'target', tool: 'set_session_runtime', args: {} },
+      { server: 'aibert_helper', sessionId: 'target', tool: 'set_session_runtime', args: {} },
       { key: 'input', ownerInput: true, delegated: false, assertCurrent: async () => {} },
     );
     if (!decision.ok || !decision.run) throw new Error('missing action scope');
@@ -607,7 +607,7 @@ describe('session control domain service', () => {
 
   it.each(['other-task', 'plugin'] as const)('preserves permission changes from an admitted %s caller', async caller => {
     const { deps, service } = setup();
-    const call = { server: 'cindy_helper' as const, tool: 'set_session_runtime', args: {} };
+    const call = { server: 'aibert_helper' as const, tool: 'set_session_runtime', args: {} };
     const decision = caller === 'plugin'
       ? admitPluginTaskAction({ ...call, sessionId: undefined, caller: { kind: 'plugin', pluginId: 'dashboard', dataOwnerId: 'owner', ownerGeneration: 1 } }, () => {})
       : await admitTaskAction({ ...call, sessionId: 'caller' },
@@ -658,7 +658,7 @@ describe('session control domain service', () => {
   it('preserves model-only changes by an admitted caller to itself', async () => {
     const { deps, service } = setup();
     const decision = await admitTaskAction(
-      { server: 'cindy_helper', sessionId: 'target', tool: 'set_session_runtime', args: {} },
+      { server: 'aibert_helper', sessionId: 'target', tool: 'set_session_runtime', args: {} },
       { key: 'input', ownerInput: true, delegated: false, assertCurrent: async () => {} },
     );
     if (!decision.ok || !decision.run) throw new Error('missing action scope');
@@ -726,7 +726,7 @@ describe('session control domain service', () => {
       let current = true;
       const accepted: string[] = [];
       const decision = await admitTaskAction(
-        { server: 'cindy_helper', sessionId: 'caller', tool: 'steer_session', args: {} },
+        { server: 'aibert_helper', sessionId: 'caller', tool: 'steer_session', args: {} },
         {
           key: 'input', ownerInput: true, delegated: false,
           assertCurrent: async () => {

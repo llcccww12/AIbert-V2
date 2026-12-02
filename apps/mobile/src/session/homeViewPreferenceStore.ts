@@ -1,4 +1,4 @@
-import { parsePluginSessionFilter, type PluginSessionFilter } from '@cindy/maker-shared/mcp-apps';
+import { parsePluginSessionFilter, type PluginSessionFilter } from '@aibert/maker-shared/mcp-apps';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { HomeListSortBy, HomeStatusFilter } from './homeListPriority';
@@ -343,7 +343,7 @@ export interface HomeNavigationPreferences {
   showCollapsedTeammateAvatars?: boolean;
   inboxShowCollapsedTeammateAvatars?: boolean;
 }
-const NAVIGATION_PREFIX = 'cindy.mobile.home.navigation.v1.';
+const NAVIGATION_PREFIX = 'aibert.mobile.home.navigation.v1.';
 
 export function normalizeHomeNavigationPreferences(value: unknown): HomeNavigationPreferences {
   const record = readRecord(value);
@@ -396,7 +396,7 @@ export interface HomeCollapsePreferences {
   collapsedProjectKeys?: string[];
   expandedAutomationGroups?: string[];
 }
-const COLLAPSE_PREFIX = 'cindy.mobile.home.collapse.v1.';
+const COLLAPSE_PREFIX = 'aibert.mobile.home.collapse.v1.';
 /** Removed projects never toggle again; keep the most recent choices instead of a GC pass. */
 const COLLAPSE_KEY_LIMIT = 200;
 

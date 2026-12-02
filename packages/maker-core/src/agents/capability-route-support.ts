@@ -7,7 +7,7 @@ import { isCodexCapabilityRouteEnforced } from './codex/capability-routing.js';
 
 /**
  * Each harness adapter's own enforcement predicate. Pi exposes no
- * harness-owned capability that overlaps Cindy today, so it accepts no routes.
+ * harness-owned capability that overlaps AIbert today, so it accepts no routes.
  */
 const CAPABILITY_ROUTE_ENFORCERS: Readonly<
   Record<string, (directive: CapabilityRouteOverride) => boolean>

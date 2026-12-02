@@ -1,10 +1,10 @@
 import type { IncomingMessage } from 'node:http';
-import { AppError, invalidParams, notFound, permissionDenied } from '@cindy/device-link-sharing/errors';
-import { createSharingRepositories, type LinkedProviderShare, type SharingStorage } from '@cindy/device-link-sharing/repositories';
-import { createSharedTaskService, type StoredSharedTask } from '@cindy/device-link-sharing/shared-tasks';
-import { createProviderShareService, type ProviderShareServiceOptions } from '@cindy/device-link-sharing/provider-shares';
+import { AppError, invalidParams, notFound, permissionDenied } from '@aibert/device-link-sharing/errors';
+import { createSharingRepositories, type LinkedProviderShare, type SharingStorage } from '@aibert/device-link-sharing/repositories';
+import { createSharedTaskService, type StoredSharedTask } from '@aibert/device-link-sharing/shared-tasks';
+import { createProviderShareService, type ProviderShareServiceOptions } from '@aibert/device-link-sharing/provider-shares';
 import { createHash, randomUUID } from 'node:crypto';
-import { ID_PATTERN, KEY_PATTERN, MAX_GRANT_LIFETIME_MS, type Delegation, type DelegationRequest, type DeviceCertificate } from '@cindy/agent-net-protocol';
+import { ID_PATTERN, KEY_PATTERN, MAX_GRANT_LIFETIME_MS, type Delegation, type DelegationRequest, type DeviceCertificate } from '@aibert/agent-net-protocol';
 import { verifyRequestProof } from './identity.js';
 
 export interface SharingActor { accountId: string; deviceId: string; networkId: string; }

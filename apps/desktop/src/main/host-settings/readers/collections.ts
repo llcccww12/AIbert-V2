@@ -4,8 +4,8 @@ import { inspectModelContextLimits } from '../../maker-host/model-context-limit-
 import { inspectModelPriceOverrides } from '../../usage/modelPriceOverrideStore.js';
 import { inspectWorkspacePrefs, isWorkspacePrefsEntryDirty } from '../../hook-control/workspacePrefsStore.js';
 import { inspectTelegramBehavior } from '../../im/telegram/behaviorStore.js';
-import { inspectGhostCindyPrefs } from '../../cindy-brain/cindyPrefsStore.js';
-import { inspectGhostErrandPrefs } from '../../cindy-brain/pluginTaskPrefsStore.js';
+import { inspectGhostCindyPrefs } from '../../plugin-runtime/aibertPrefsStore.js';
+import { inspectGhostErrandPrefs } from '../../plugin-runtime/pluginTaskPrefsStore.js';
 import { inspectSidebarSettings } from '../../sidebarSettingsStore.js';
 import { SettingsReader } from '../../maker-host/plugins/settings-reader.js';
 import { createBuiltinPlugins } from '../../maker-host/plugins/builtin-plugins.js';

@@ -26,15 +26,15 @@ import type { AddressInfo, Socket } from 'node:net';
 import { createServer } from 'node:http';
 import { Readable } from 'node:stream';
 import { createHmac } from 'node:crypto';
-import { MEDIA_TRANSFER_DIRECT, MEDIA_TRANSFER_HEADER } from '@cindy/agent-net-protocol';
+import { MEDIA_TRANSFER_DIRECT, MEDIA_TRANSFER_HEADER } from '@aibert/agent-net-protocol';
 import { DIRECT_GRANT_MAX_MS, RelayMediaStorageError, type RelayMediaStorage } from '../mediaStorage.js';
 import WebSocket from 'ws';
-import { API, encodeDatagrams, sharingOriginsPayload, delegationPayload, MAX_CONTROL_BYTES } from '@cindy/agent-net-protocol';
+import { API, encodeDatagrams, sharingOriginsPayload, delegationPayload, MAX_CONTROL_BYTES } from '@aibert/agent-net-protocol';
 import { ACCOUNT_MEMBER_PATH, accountRelayOrigin, startAccountRelay } from '../accountRelay.js';
 import { startAgentNetRelay, type Bootstrap, type RelayHandle, type RelayOptions } from '../server.js';
 import { generateIdentity, issueCertificate, publicBytes, createJoinRequest, approveJoin, createDelegation, createRequestProof, signature, type Identity,
   createTenantJoinRequest, verifyTenantPairingProof, tenantVerifyCode } from '../identity.js';
-import { AppError } from '@cindy/device-link-sharing/errors';
+import { AppError } from '@aibert/device-link-sharing/errors';
 import { AgentNetClient, authorization, submitJoin, pollJoin, submitTenantJoin, pollTenantJoin, encryptMedia, decryptMedia, type AgentNetUplink } from '../client.js';
 import { uploadEncryptedMedia, openEncryptedMedia } from '../media.js';
 import { UDP_RELAY_PROBE_BYTES, UDP_RELAY_PROBE_FEATURE, encodeUdpProbe, encodeUdpRegister, encodeUdpUp, udpRelayPeerHash,
@@ -530,7 +530,7 @@ describe('independent V2 relay', () => {
     expect((await call('/transport', 'POST', csr)).status).toBe(403);
     const submitted = await call('/transport', 'POST', csr, false, false, true);
     expect(submitted.body.status).toBe('pending');
-    const directory = await f.client.request<{ delegationRequests: import('@cindy/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
+    const directory = await f.client.request<{ delegationRequests: import('@aibert/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
     const requested = directory.delegationRequests[0];
     expect(requested).toMatchObject({ kind, resourceId, scope: { memberId, guestSubject: 'guest-account' } });
     const hostUplink = await f.client.connect(); f.uplinks.push(hostUplink);
@@ -612,7 +612,7 @@ describe('independent V2 relay', () => {
     await f.restart();
     const first = await ask(0);
     expect(first.body).toMatchObject({ status: 'pending' });
-    const directory = await f.client.request<{ delegationRequests: import('@cindy/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
+    const directory = await f.client.request<{ delegationRequests: import('@aibert/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
     expect(directory.delegationRequests).toEqual([expect.objectContaining({ kind: 'provider-share', resourceId: 'v1-share', hostDeviceId: 'owner',
       guestDeviceId: 'guest-device-0', scope: { memberId: 'v1-member-0', guestSubject: 'guest-account', memberVersion: expect.any(Number) } })]);
     expect((await ask(0)).body.id).toBe(first.body.id);
@@ -652,7 +652,7 @@ describe('independent V2 relay', () => {
     expect((await call('/sharing/provider-shares/linked', 'POST', { shareId: 'v1-share' }, 'Bearer second-host', second.client)).status).toBe(200);
     const moved = await ask(0);
     expect(moved.body.id).not.toBe(again.body.id);
-    const handed = (await second.client.request<{ delegationRequests: import('@cindy/agent-net-protocol').DelegationRequest[] }>('GET', '/directory'))
+    const handed = (await second.client.request<{ delegationRequests: import('@aibert/agent-net-protocol').DelegationRequest[] }>('GET', '/directory'))
       .delegationRequests.find(request => request.id === moved.body.id)!;
     expect(handed).toMatchObject({ hostDeviceId: 'second', guestDeviceId: 'guest-device-0' });
     await expect(second.client.acceptDelegationRequest(handed, () => undefined)).resolves.toMatchObject({ hostDeviceId: 'second' });
@@ -710,9 +710,9 @@ describe('independent V2 relay', () => {
     expect((await call('/sharing/transport', 'POST', { kind: 'provider-share', resourceId: 'v1-shared', memberId: 'v1-member-1',
       signingKey: visitor.signingKey, transportKey: visitor.transportKey }, 'Bearer approved-guest', undefined, visitor)).body)
       .toMatchObject({ status: 'pending', networkId: 'account:host' });
-    const squatterDir = await squatterClient.request<{ delegationRequests: import('@cindy/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
+    const squatterDir = await squatterClient.request<{ delegationRequests: import('@aibert/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
     expect(squatterDir.delegationRequests).toEqual([]);
-    const hostDir = await hostClient.request<{ delegationRequests: import('@cindy/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
+    const hostDir = await hostClient.request<{ delegationRequests: import('@aibert/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
     expect(hostDir.delegationRequests).toEqual([expect.objectContaining({ resourceId: 'v1-shared', networkId: 'account:host', hostDeviceId: 'host-pc' })]);
     const delegation = await hostClient.acceptDelegationRequest(hostDir.delegationRequests[0], () => undefined);
     const signed = new AgentNetClient(f.relay.url, visitor, hostCert, rootPublicKey, delegation);

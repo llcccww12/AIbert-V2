@@ -1,6 +1,6 @@
 import { Transform } from 'node:stream';
 import { StringDecoder } from 'node:string_decoder';
-import { createWebSocketMessageTransform, type ProxyOptions } from '@cindy/anthropic-compat-proxy';
+import { createWebSocketMessageTransform, type ProxyOptions } from '@aibert/anthropic-compat-proxy';
 
 const policies = new Map<string, () => boolean>();
 export function registerCodexTextOnlyPolicy(threadId: string, disabled: () => boolean): () => void {

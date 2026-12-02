@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { MetadataContinuityReader, PROVIDER_GROUP_REMOTE_CHANNEL, PROVIDER_SHARE_GROUP_STATUS_REQUEST, parseProviderSharePeer,
   readProviderMetadataContinuity, isProviderAccessDeniedError,
   PROVIDER_METADATA_TRUST_MS, REMOTE_CATALOG_FRESH_MS,
-  type Envelope, type InvokeResultPayload, type MetadataContinuityScope } from '@cindy/device-link';
+  type Envelope, type InvokeResultPayload, type MetadataContinuityScope } from '@aibert/device-link';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { createLogger } from '../logger.js';

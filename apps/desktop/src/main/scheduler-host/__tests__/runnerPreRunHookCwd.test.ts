@@ -10,8 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AgentEvent, Maker, Session, SessionSendResult } from '@cindy/maker-core';
-import type { FireContext, Logger, Notifier, Schedule } from '@cindy/maker-scheduler';
+import type { AgentEvent, Maker, Session, SessionSendResult } from '@aibert/maker-core';
+import type { FireContext, Logger, Notifier, Schedule } from '@aibert/maker-scheduler';
 import * as appSessionState from '../../appSessionState.js';
 import * as dialogueRecoveryWorkspace from '../../maker-ipc/dialogueRecoveryWorkspace.js';
 import { worktreeConversationFallbackDir } from '../../maker-ipc/workingDirectoryRecovery.js';

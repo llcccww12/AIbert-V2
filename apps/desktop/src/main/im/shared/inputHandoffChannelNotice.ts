@@ -1,4 +1,4 @@
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 
 /**
  * 代输入 pointer for tasks driven from an IM channel (personal bots and the

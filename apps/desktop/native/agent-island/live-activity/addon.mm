@@ -1,4 +1,4 @@
-// N-API shim for CindyAgentActivityController.swift: `apply(json) -> json`.
+// N-API shim for AIbertAgentActivityController.swift: `apply(json) -> json`.
 #include <node_api.h>
 #include <stdlib.h>
 #include <string.h>

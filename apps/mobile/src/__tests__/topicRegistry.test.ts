@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { botGroupViewTopic } from '@cindy/device-link';
+import { botGroupViewTopic } from '@aibert/device-link';
 import {
   DeviceLinkTopicRegistry,
   markHeldRemoteTopicsSubscribed,

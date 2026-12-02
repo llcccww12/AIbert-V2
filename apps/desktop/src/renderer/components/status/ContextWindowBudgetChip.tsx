@@ -47,7 +47,7 @@ import {
 } from '../../../shared/sessionContextWindowBounds';
 import type { MakerAgentKindWire } from '../../../shared/agentKindConversion';
 import { getModelPriceQuote } from '../../../shared/modelPriceQuote';
-import type { Catalog } from '@cindy/model-providers';
+import type { Catalog } from '@aibert/model-providers';
 import type { ModelPriceQuote } from '../../../shared/regionalMoney';
 
 export interface ContextWindowBudgetChipProps {

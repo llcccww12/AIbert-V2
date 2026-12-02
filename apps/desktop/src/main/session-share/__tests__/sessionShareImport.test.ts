@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import JSZip from 'jszip';
-import { sanitizeClaudeProjectKey } from '@cindy/maker-core';
+import { sanitizeClaudeProjectKey } from '@aibert/maker-core';
 import { migrationNativeContext } from '../migrationNativeContext';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -157,7 +157,7 @@ vi.mock('../../logger.js', () => ({
 // cindy-media:blobStore 用真实实现(纯函数 + electron 已 mock);ingest/ledger
 // 记账依赖 DbClient,这里 mock 成调用记录器,测导入编排语义(指纹前置核对、
 // mismatch 跳过、journal 回滚)而非账本本体(账本有自己的单测)。
-vi.mock('../../cindy-media/ingest.js', () => ({
+vi.mock('../../local-media/ingest.js', () => ({
   ingestMedia: async (params: { buffer: Buffer; mimeType: string; refs: Array<Record<string, unknown>> }) => {
     if (cindyMediaMock.ingestError) throw cindyMediaMock.ingestError;
     cindyMediaMock.ingestCalls.push(params);
@@ -177,7 +177,7 @@ vi.mock('../../cindy-media/ingest.js', () => ({
     };
   },
 }));
-vi.mock('../../cindy-media/ledger.js', () => ({
+vi.mock('../../local-media/ledger.js', () => ({
   removeSessionRefs: async (sessionId: string) => {
     cindyMediaMock.removeSessionRefsCalls.push(sessionId);
     if (cindyMediaMock.removeSessionRefsErrorFor === sessionId) {

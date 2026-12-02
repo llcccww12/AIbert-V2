@@ -3,7 +3,7 @@
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件只记录这一项能力的协议约定。
 
 V2 伙伴用普通 `send_to_session` 开任务，V1 委派工具、服务与回调已移除（产品规则见
-[伙伴运行时](../../product-rules/cindy-bots-runtime.md) §6.1）。线协议与存储兼容：
+[伙伴运行时](../../product-rules/bot-runtime.md) §6.1）。线协议与存储兼容：
 
 - `bot_delegations` 表、历史 migration 与消息里的 `botCollaboration` 标记都不改；不再写入新行。
 - `maker:bot-delegations:list` 保留（本机 IPC 与 device-link 白名单），新 Host 只读应答旧行，

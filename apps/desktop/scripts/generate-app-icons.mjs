@@ -127,7 +127,7 @@ function mobileSource(icons) {
   return (
     `${HEADER}\n` +
     `import type { ImageSourcePropType } from "react-native";\n` +
-    `import type { AppIcon } from "@cindy/maker-shared";\n\n` +
+    `import type { AppIcon } from "@aibert/maker-shared";\n\n` +
     `/** Settings previews; iOS takes the real icons from the native build. */\n` +
     `export const APP_ICON_PREVIEWS: Record<\n  AppIcon,\n  { light: ImageSourcePropType; dark: ImageSourcePropType }\n> = {\n${rows}\n};\n`
   );

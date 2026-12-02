@@ -1,7 +1,7 @@
 import { auxiliaryNoticeOperation, type AuxiliaryNoticeOperation } from '../../shared/auxiliaryModelHealth.js';
 import { attachUpstreamMessage, extractUpstreamMessage, errorFrames, copyUpstreamDetail } from './auxiliaryUpstreamError.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { matchesDeterministicUsageExhaustionText } from '@cindy/maker-shared/error-redaction';
+import { matchesDeterministicUsageExhaustionText } from '@aibert/maker-shared/error-redaction';
 import { parseAuxiliaryTokens, parseAuxiliaryResponse, type AuxiliaryUsageRecorder, type AuxiliaryAttribution } from '../../shared/auxiliaryUsage.js';
 /**
  * Direct one-shot text requests (the auxiliary-model chain and the dedicated Auto-review
@@ -13,17 +13,17 @@ import { parseAuxiliaryTokens, parseAuxiliaryResponse, type AuxiliaryUsageRecord
  */
 import { isProviderModelRouteDisabled } from '../maker-host/model-route-availability.js';
 import { readUtilityTextStream, streamTextResult } from './streamText.js';
-import { isOpenAiSubscriptionProvider, providerCatalogId } from '@cindy/model-providers';
+import { isOpenAiSubscriptionProvider, providerCatalogId } from '@aibert/model-providers';
 import { randomUUID } from 'node:crypto';
 
-import { type AgentKind, type Maker } from '@cindy/maker-core';
-import { normalizeProviderRequest, type CompatibilityHarness } from '@cindy/model-compat';
+import { type AgentKind, type Maker } from '@aibert/maker-core';
+import { normalizeProviderRequest, type CompatibilityHarness } from '@aibert/model-compat';
 import {
   appendProviderRequestPath,
   isModelSelectableForNewRoute,
   storedCustomProviderId,
   type CatalogModel,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { createLogger } from '../logger.js';
 import { getAppCapabilities } from '../appCapabilities.js';
@@ -33,7 +33,7 @@ import {
   isXdGatewayPaymentRequiredRoute,
 } from '../maker-host/active-catalog.js';
 import { readModelDisableOverrides } from '../maker-host/model-disable-store.js';
-import { isModelDisabled, isProviderDisabled } from '@cindy/model-providers';
+import { isModelDisabled, isProviderDisabled } from '@aibert/model-providers';
 import { getProviderRouteCredentialRevision, isProviderRouteMutationInProgress } from '../maker-host/provider-route.js';
 import { withOpenCodeGoSessionHeader } from '../maker-host/opencode-go-session.js';
 import { withProviderAppAttribution } from '../maker-host/provider-app-attribution.js';

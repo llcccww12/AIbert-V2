@@ -1,4 +1,4 @@
-import type { ProviderSharingRequest } from '@cindy/mcps';
+import type { ProviderSharingRequest } from '@aibert/mcps';
 import type { ProviderShareManagementCommand } from '../../shared/providerManagement.js';
 import type { ProviderShareOwnerState } from '../../shared/providerShare.js';
 import type { RemoteModelAccessView } from '../../shared/remoteModelAccess.js';

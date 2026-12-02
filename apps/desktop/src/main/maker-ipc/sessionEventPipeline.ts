@@ -2,7 +2,7 @@ import { turnUsageAdmission } from '../usage/turnUsageAdmission.js';
 import { reportAlbertTaskEvent } from '../albertTaskReporter.js';
 import { observeBotLearningEvent } from './botLearningFeedback.js';
 import { projectQuietScheduledOutput } from '../scheduler-host/silent-output.js';
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 import { prepareSessionEvent, type PrepareSessionEventDeps } from './sessionEventPreparation.js';
 import {
   persistSessionStreamEvent,

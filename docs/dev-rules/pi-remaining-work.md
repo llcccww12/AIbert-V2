@@ -31,8 +31,8 @@
   ```
   **只重启 pi 沙盒**:先 `pnpm desktop:whoami --all` 找到 pi-latest 的 PID,`kill <pid>`,
   再跑上面的命令。**绝不用会全局关实例的默认 restart**(会误杀其它 checkout 的 dev)。
-- 验证口径:maker-core `pnpm --filter @cindy/maker-core test`;desktop
-  `pnpm --filter desktop run typecheck`;mcps `pnpm --filter @cindy/mcps run build && ... test`;
+- 验证口径:maker-core `pnpm --filter @aibert/maker-core test`;desktop
+  `pnpm --filter desktop run typecheck`;mcps `pnpm --filter @aibert/mcps run build && ... test`;
   i18n `pnpm check:i18n` + `pnpm check:i18n-glossary`。pi 真二进制集成测试在
   `packages/maker-core/src/agents/pi/__tests__/pi-agent.integration.test.ts`(二进制缺失自动 skip)。
 
@@ -55,10 +55,10 @@ auto fail-closed、成本派生链、弹窗正文 harness 无关)。
 - **digest 按字节截断**(index.ts `truncateToByteBudget`):原按字符 `slice(0,7000)`,中文摘要
   ~2731 字即超存储 8192 **字节**硬上限 → `write` 抛 `shard-too-large` 被吞 → digest 静默丢失。
   改为码点安全的字节预算截断;title 里的 `reason` 也收敛(去换行 + 截 40)防撑爆 maxTitleLen。
-- **凭证门覆盖 `/proc/<pid>/task/<tid>/environ`**(shared/auto-review.ts + cindy-bridge-source.ts
+- **凭证门覆盖 `/proc/<pid>/task/<tid>/environ`**(shared/auto-review.ts + aibert-bridge-source.ts
   同步):原 `[^/\s]*` 跨不过 `/`,task/tid 变体读同一份进程环境(含注入的 provider key)漏判。
   正则放宽为 `[^\s]*`。
-- **凭证扫描递归 array / 嵌套 object**(cindy-bridge-source.ts `touchesCredentialPath` +
+- **凭证扫描递归 array / 嵌套 object**(aibert-bridge-source.ts `touchesCredentialPath` +
   auto-review-policy.ts `findCredentialLeaf`,深度上限 6):原只扫顶层 string 字段,
   `{paths:[...]}` / `{opts:{path}}` 形态漏判。防御性收口(当前 pi 内置工具用顶层 path,暂无
   已知利用面,但抗 pi 二进制升级后 tool schema 漂移)。
@@ -106,15 +106,15 @@ onEvent 钩子。下方原设计说明保留作背景。
 
 **关键约束(调研结论)**:
 - CC 的 auto-memory / auto-dream 是 **CC 二进制内部能力**,pi 触达不到,不能复用。
-- `cindy_memory` 是 per-workdir 文件式(MEMORY.md + 分片),只有 4 类
+- `aibert_memory` 是 per-workdir 文件式(MEMORY.md + 分片),只有 4 类
   `user/feedback/project/reference`,**没有 session/auto 命名空间**。写进去的任何东西都会被
   `rebuildIndex` 列进 MEMORY.md,而 MEMORY.md 会内联进系统提示 —— **裸转存压缩摘要 = 直接
   污染 curated 记忆 + 撑大系统提示**。
 - pi translator 的 `compact_boundary` 目前**只带 token 数,不带摘要正文**
   (`packages/maker-core/src/agents/pi/translator.ts` 的 `compaction_end`)。摘要文本留在 pi
   自己的 session JSONL 里,主进程看不到。
-- pi bridge(`cindy-bridge-source.ts`)能经已桥接的 `mcp__cindy_memory__memory_write` 调
-  cindy_memory(仅 Maker memory 模式开时),也能挂 pi 的 `session_before_compact` 钩子拿到
+- pi bridge(`aibert-bridge-source.ts`)能经已桥接的 `mcp__cindy_memory__memory_write` 调
+  aibert_memory(仅 Maker memory 模式开时),也能挂 pi 的 `session_before_compact` 钩子拿到
   `preparation.messagesToSummarize`(可 `serializeConversation` 成文本)。
 
 **推荐设计(不污染 curated memory)—— 二选一,动手前与 Chris 确认**:
@@ -126,7 +126,7 @@ onEvent 钩子。下方原设计说明保留作背景。
    语义上压缩摘要更接近「原始历史」而非「提炼后的偏好/决策」,天然不碰 MEMORY.md。见
    `packages/lizi-mcps/src/memory/sessionSearch.ts`。
 
-**落地路径**:在 `cindy-bridge-source.ts` 挂 `session_before_compact` → 取
+**落地路径**:在 `aibert-bridge-source.ts` 挂 `session_before_compact` → 取
 `preparation.messagesToSummarize` 序列化 → 经 MCP 通道写入上面选定的目标。注意:
 (a) 仅 Maker memory 模式开时通;(b) 复用 flush-controller 脚手架
 (`packages/maker-core/src/memory/flush-controller.ts`,当前只在 CC/Codex 接线,pi 未接);

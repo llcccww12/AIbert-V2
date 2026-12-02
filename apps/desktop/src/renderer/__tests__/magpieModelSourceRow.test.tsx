@@ -2,7 +2,7 @@
 import React from 'react';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ProviderView, UnifiedAgentCapability, UnifiedModelEntry } from '@cindy/model-providers';
+import type { ProviderView, UnifiedAgentCapability, UnifiedModelEntry } from '@aibert/model-providers';
 import { UnifiedModelRow } from '@/components/new-chat/UnifiedModelRow';
 import { enginePreferenceModelIds, type UnifiedRowConfig } from '@/components/new-chat/unifiedModelSelection';
 

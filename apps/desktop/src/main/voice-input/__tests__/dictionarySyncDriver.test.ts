@@ -15,7 +15,7 @@ import {
   createEmptySyncState,
   createHlcClock,
   versionVectorDominates,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: () => {}, warn: () => {}, error: () => {}, debug: () => {} }),

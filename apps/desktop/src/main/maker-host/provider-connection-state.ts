@@ -1,4 +1,4 @@
-import type { AgentKind, Provider } from '@cindy/model-providers';
+import type { AgentKind, Provider } from '@aibert/model-providers';
 
 /** Same secure-key / legacy-header alternatives as provider-route. Never exports a credential. */
 export function hasCustomProviderCredential(

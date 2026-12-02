@@ -14,7 +14,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { TeammateWorkSegment } from '../WorkGroupBlock';
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import type { ChatMessage } from '@/lib/makerChatStore';
 
 const stableT = (key: string) => key;

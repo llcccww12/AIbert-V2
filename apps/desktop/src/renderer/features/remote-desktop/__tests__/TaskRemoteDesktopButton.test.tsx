@@ -5,7 +5,7 @@
 import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { REMOTE_DESKTOP_CHANNEL } from '@cindy/device-link';
+import { REMOTE_DESKTOP_CHANNEL } from '@aibert/device-link';
 import i18n from '@/i18n';
 import { revokedDevicesStore } from '@/features/device-link/revokedDevicesStore';
 import { unresponsiveDevicesStore } from '@/features/device-link/unresponsiveDevicesStore';

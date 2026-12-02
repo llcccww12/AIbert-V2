@@ -5,8 +5,8 @@
  * persistence. Every other import is unchanged.
  */
 
-import type { AgentEvent } from '@cindy/maker-core';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import type { AgentEvent } from '@aibert/maker-core';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import { redactToolInputForUntrustedBoundary } from '../toolInputRedaction.js';
 
 export function redactEventForRenderer(event: AgentEvent): AgentEvent {

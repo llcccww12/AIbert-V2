@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { isValidPluginNamespace, type PluginScope } from '@cindy/plugin-protocol';
+import { isValidPluginNamespace, type PluginScope } from '@aibert/plugin-protocol';
 import { ghostManifestToLegacyV2DigestFormat } from '../../shared/ghost.js';
 import {
   hasDeliveryNamespace,

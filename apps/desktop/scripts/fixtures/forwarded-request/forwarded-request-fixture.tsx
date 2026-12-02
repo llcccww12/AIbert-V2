@@ -1,4 +1,4 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { useState, useSyncExternalStore } from 'react';
 import { getDraft, subscribeDraft } from '../../../src/renderer/lib/composerDraftStore';
 import { Route, Routes } from 'react-router-dom';

@@ -51,11 +51,11 @@ def write_combined_dockerfile(context):
     """Use one stage graph; target:base loses application cache on fresh builders.
 
     The two checked-in recipes remain authoritative. Only source paths and the
-    base provenance argument are adapted; no downloaded Cindy image is used.
+    base provenance argument are adapted; no downloaded AIbert image is used.
     """
     base = (context / 'recipe/runtime-base/Dockerfile').read_text()
     app = (context / 'recipe/Dockerfile').read_text()
-    base = base.replace('CINDY_SOURCE_COMMIT', 'CINDY_BASE_SOURCE_COMMIT')
+    base = base.replace('AIBERT_SOURCE_COMMIT', 'AIBERT_BASE_SOURCE_COMMIT')
     base = base.replace('type=bind,source=', 'type=bind,from=base-recipe,source=')
     app = '\n'.join(line for line in app.splitlines()
                     if not line.startswith('# syntax=') and line != 'ARG BASE_IMAGE')
@@ -70,8 +70,8 @@ def registry_cache(repository):
     # No tag, digest, URL credentials, or Buildx CSV options in the input.
     if not re.fullmatch(r'[a-z0-9][a-z0-9.-]+(?:/[a-z0-9]+(?:[._-][a-z0-9]+)*)+', repository):
         raise ValueError('INVALID_BUILD_CACHE_REPOSITORY')
-    return {'base': repository + ':cindy-cloud-cn-amd64-base',
-            'prepared': repository + ':cindy-cloud-cn-amd64-prepared'}
+    return {'base': repository + ':aibert-cloud-cn-amd64-base',
+            'prepared': repository + ':aibert-cloud-cn-amd64-prepared'}
 
 def git(*args, env=None):
     return subprocess.check_output(['git', *args], cwd=REPO, env=env)
@@ -195,13 +195,13 @@ def source_args(values):
 def bake_plan(output, tag, revision, entrypoint_sha, no_cache, version, cloud_revision,
               base_revision, cache_repository=None, sources=None):
     """Share a single source graph and cache preparation, not packaging scratch."""
-    common = {'CINDY_SOURCE_COMMIT': revision, 'SOURCE_DATE_EPOCH': SOURCE_DATE_EPOCH,
-              'CINDY_BASE_SOURCE_COMMIT': base_revision, 'CINDY_UPSTREAM_VERSION': version,
-              'CINDY_CLOUD_REVISION': str(cloud_revision), **(sources or {})}
+    common = {'AIBERT_SOURCE_COMMIT': revision, 'SOURCE_DATE_EPOCH': SOURCE_DATE_EPOCH,
+              'AIBERT_BASE_SOURCE_COMMIT': base_revision, 'AIBERT_UPSTREAM_VERSION': version,
+              'AIBERT_CLOUD_REVISION': str(cloud_revision), **(sources or {})}
     graph = {'context': '.', 'dockerfile': 'Dockerfile.combined',
              'contexts': {'base-recipe': './base-recipe'},
-             'args': {**common, 'CINDY_RUNTIME_VERSION': tag.rsplit(':', 1)[1],
-                      'CINDY_ENTRYPOINT_SHA256': entrypoint_sha},
+             'args': {**common, 'AIBERT_RUNTIME_VERSION': tag.rsplit(':', 1)[1],
+                      'AIBERT_ENTRYPOINT_SHA256': entrypoint_sha},
              'platforms': ['linux/amd64'], 'no-cache': no_cache}
     base = {**graph, 'target': 'runtime-base-slim',
             'output': [f'type=docker,name={tag}-base,rewrite-timestamp=false']}
@@ -272,7 +272,7 @@ def main():
     for tag in (args.tag, base_tag):
         if subprocess.run(['docker', 'image', 'inspect', tag], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
             raise ValueError('LOCAL_TAG_EXISTS:' + tag)
-    entrypoint_sha = digest((context / 'recipe/runtime-desktop-xfce/cindy-linux-desktop').read_bytes())
+    entrypoint_sha = digest((context / 'recipe/runtime-desktop-xfce/aibert-linux-desktop').read_bytes())
     if args.builder:
         plan = output / 'docker-bake.json'
         plan.write_text(json.dumps(bake_plan(output, args.tag, revision, entrypoint_sha, args.no_cache,
@@ -301,15 +301,15 @@ def main():
     for name, url in sources.items():
         common += ['--build-arg', name + '=' + url]
     run_build(output, 'base-build', build + ['-f', 'runtime-base/Dockerfile', *common,
-              '--build-arg', 'CINDY_SOURCE_COMMIT=' + inputs['baseRecipeCommit'],
+              '--build-arg', 'AIBERT_SOURCE_COMMIT=' + inputs['baseRecipeCommit'],
               '--target', 'runtime-base-slim', '--output', f'type=docker,name={base_tag},rewrite-timestamp=false', '.'], context / 'base-recipe')
     base = json.loads(docker('image', 'inspect', base_tag))[0]
     runtime_args = ['-f', 'recipe/Dockerfile', *common, '--build-arg', 'BASE_IMAGE=' + base_tag,
-                    '--build-arg', 'CINDY_SOURCE_COMMIT=' + revision,
-                    '--build-arg', 'CINDY_UPSTREAM_VERSION=' + args.version,
-                    '--build-arg', 'CINDY_CLOUD_REVISION=' + str(args.cloud_revision),
-                    '--build-arg', 'CINDY_RUNTIME_VERSION=' + args.tag.rsplit(':', 1)[1],
-                    '--build-arg', 'CINDY_ENTRYPOINT_SHA256=' + entrypoint_sha]
+                    '--build-arg', 'AIBERT_SOURCE_COMMIT=' + revision,
+                    '--build-arg', 'AIBERT_UPSTREAM_VERSION=' + args.version,
+                    '--build-arg', 'AIBERT_CLOUD_REVISION=' + str(args.cloud_revision),
+                    '--build-arg', 'AIBERT_RUNTIME_VERSION=' + args.tag.rsplit(':', 1)[1],
+                    '--build-arg', 'AIBERT_ENTRYPOINT_SHA256=' + entrypoint_sha]
     run_build(output, 'runtime-build', build + runtime_args + ['--target', 'runtime', '--output',
               f'type=docker,name={args.tag},rewrite-timestamp=false', '.'], context)
     if json.loads(docker('image', 'inspect', base_tag))[0]['Id'] != base['Id']:

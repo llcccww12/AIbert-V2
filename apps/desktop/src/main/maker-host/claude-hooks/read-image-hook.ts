@@ -38,7 +38,7 @@ import type {
   HookCallback,
   PreToolUseHookInput,
 } from '@anthropic-ai/claude-agent-sdk';
-import { getDefaultImageResizer, type Logger } from '@cindy/maker-core';
+import { getDefaultImageResizer, type Logger } from '@aibert/maker-core';
 
 const IMAGE_EXTENSIONS = new Set<string>([
   '.png',

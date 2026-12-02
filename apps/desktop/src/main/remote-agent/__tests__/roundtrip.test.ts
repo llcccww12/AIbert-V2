@@ -19,11 +19,11 @@ import type {
   SendOptions,
   StartSessionOptions,
   UserMessage,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { AcpAgent, type AcpLineTransport, AgentStartupStoppedError, LOCAL_AGENT_CLIENT, MAIN_OWNED_SEND_CONTEXT, Maker, Session,
-  type CreateSessionOptions, type SessionMeta } from '@cindy/maker-core';
+  type CreateSessionOptions, type SessionMeta } from '@aibert/maker-core';
 import { createServer } from 'node:http';
-import { isProviderSharePeer, providerShareHostPeer } from '@cindy/device-link';
+import { isProviderSharePeer, providerShareHostPeer } from '@aibert/device-link';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RemoteAgentPoller } from '../controller/poller';
@@ -202,7 +202,7 @@ function fakeHostedAgent(input: HostedStartInput, credentialPaths?: string[]): A
     return { status: response.status, json: await response.json() as Record<string, unknown> };
   };
   const mcp = async (body: unknown) => {
-    const response = await fetch(`${input.tunnel.url}/mcp/cindy_exec`, {
+    const response = await fetch(`${input.tunnel.url}/mcp/aibert_exec`, {
       method: 'POST',
       headers: { ...auth, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
       body: JSON.stringify(body),
@@ -575,7 +575,7 @@ describe('remote agent round trip', () => {
       const request = async (route: string) => fetch(`${input.tunnel.url}${route}`, { method: 'POST', headers: { authorization: `Bearer ${input.tunnel.token}`, 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
       expect(await (await request('/mcp/hhh')).json()).toMatchObject({ result: { tools: [{ name: 'app_fixture' }] } });
       expect((await request('/exec/fs.read')).status).toBe(403);
-      expect((await request('/mcp/cindy_exec')).status).toBe(403);
+      expect((await request('/mcp/aibert_exec')).status).toBe(403);
       expect(received).toEqual(['Bearer application-fixture']);
       expect(prepareMcpBridge).not.toHaveBeenCalled();
       expect(JSON.stringify(input.options)).not.toContain(local.token);
@@ -1891,15 +1891,15 @@ describe('a plugin engine of another computer', () => {
 
   // #14126: a stateless tools/list through the real reverse tunnel must fit the agy catalog
   // budget. Other ACP engines share this endpoint and still need the full field guidance.
-  it.each([['acp-plugin:_root__cindy-antigravity-acp:agy', true], [ENGINE, false]] as const)(
-    'serves the session-specific cindy_exec catalog for %s', async (provider, compact) => {
+  it.each([['acp-plugin:_root__aibert-antigravity-acp:agy', true], [ENGINE, false]] as const)(
+    'serves the session-specific aibert_exec catalog for %s', async (provider, compact) => {
       const { host, started } = createPluginEngineHost({ provider });
       const handle = await startRemoteAgentSession('acp', {
         sessionId: 'catalog-task', workingDir: project, model: 'default', providerId: provider,
       }, makeDeps(host));
       try {
         const { url, token } = started[0].tunnel;
-        const response = await fetch(`${url}/mcp/cindy_exec`, {
+        const response = await fetch(`${url}/mcp/aibert_exec`, {
           method: 'POST',
           headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
           body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
@@ -2298,7 +2298,7 @@ describe('a plugin engine of another computer', () => {
   // 测试价值
   // - 生产入口与可观察结果：startRemoteAgentSession('acp') 传 ensureWorktreeReady；验证远程 ACP 的
   //   open/session/new 与 send(session/prompt) 不被未完成的后台 checkout 阻塞，直到远端执行首次工作树读取才等待。
-  // - 规则依据：远程 ACP 延迟 worktree 全量检出到首次 cindy_exec/executor 工具调用前。
+  // - 规则依据：远程 ACP 延迟 worktree 全量检出到首次 aibert_exec/executor 工具调用前。
   // - 现有覆盖缺口：上述往返用例未验证 ensureWorktreeReady 在 open/send 与首次工具访问之间的时序。
   // - 最小失败输入：ensureWorktreeReady 在 open/send 期间保持 pending，只有远端发起工作树读取后才 resolve。
   // - tier：unit（进程内 fake ACP host + 真实 startRemoteAgentSession 往返）。

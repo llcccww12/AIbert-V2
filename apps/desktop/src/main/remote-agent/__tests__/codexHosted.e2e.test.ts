@@ -10,7 +10,7 @@ import { createServer, type Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-import { CodexAgent, type AgentDeps, type AgentEvent, type InteractionRequest, type Logger } from '@cindy/maker-core';
+import { CodexAgent, type AgentDeps, type AgentEvent, type InteractionRequest, type Logger } from '@aibert/maker-core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { collectPersonalConfig } from '../controller/projectFiles';
@@ -231,7 +231,7 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
     const deps = codexDeps(runnerHome);
     deps.getManagedSkills = async () => [{
       kind: 'agent-skill', name: 'pr', source: 'skill', scope: 'user', enabled: true,
-      path: fs.realpathSync(path.join(runnerPr, 'SKILL.md')), claudeCommandName: 'cindy-plugin-cindy-github:pr',
+      path: fs.realpathSync(path.join(runnerPr, 'SKILL.md')), claudeCommandName: 'aibert-plugin-cindy-github:pr',
     }];
     const agent = new CodexAgent(deps);
     const host = createRemoteAgentHost({
@@ -265,7 +265,7 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
       collectPersonal: (kind, files, caps) => collectPersonalConfig(kind, files, {
         home: path.join(root, 'controller-home'),
         env: { CODEX_HOME: path.join(root, 'controller-home', 'codex') },
-        managedSkills: [{ command: 'cindy-plugin-cindy-github:pr', dir: ownPr }, { command: 'cindy:learn', dir: ownLearn }],
+        managedSkills: [{ command: 'aibert-plugin-cindy-github:pr', dir: ownPr }, { command: 'aibert:learn', dir: ownLearn }],
         ...(caps?.managedSkillDigests ? { agentDigests: caps.managedSkillDigests } : {}),
       }),
       isGitRepo: async () => false,

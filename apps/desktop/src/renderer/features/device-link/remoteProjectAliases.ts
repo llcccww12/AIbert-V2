@@ -3,7 +3,7 @@ import {
   type CachedProjectAliases,
   PROJECT_ALIASES_GET_CHANNEL,
   type ProjectAliasesByDevice,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,
@@ -11,7 +11,7 @@ import {
   isDataOwnerPushCurrent,
   type DataOwnerGeneration,
 } from '@/contexts/dataOwnerGeneration';
-import { parseSyncedProjectOrderOwnerStamp, type SyncedProjectOrderOwnerStamp } from '@cindy/maker-shared/project-order-sync';
+import { parseSyncedProjectOrderOwnerStamp, type SyncedProjectOrderOwnerStamp } from '@aibert/maker-shared/project-order-sync';
 
 const mirror = createProjectAliasMirror();
 const EMPTY: ProjectAliasesByDevice = new Map();

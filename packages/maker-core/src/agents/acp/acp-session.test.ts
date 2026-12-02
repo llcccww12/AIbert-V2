@@ -3,7 +3,7 @@
  * an in-memory ACP agent (no subprocess, no network).
  *
  * 测试价值
- * - 生产入口与可观察结果：openAcpSession / AcpSession 的公开方法；断言 Cindy 看到的
+ * - 生产入口与可观察结果：openAcpSession / AcpSession 的公开方法；断言 AIbert 看到的
  *   AgentEvent 序列，以及发回 Agent 的 JSON-RPC（权限选项、session/cancel、resume 方法）。
  * - 规则依据：docs/plans/acp-plugin-bridge.md「一、maker-core：通用 ACP 引擎」的行为映射表；
  *   ACP v1 规范（cancel 后对未决权限请求回 cancelled；每会话同时一个 prompt；load 回放不重复展示）。
@@ -192,7 +192,7 @@ async function open(agent: FakeAgent, extra: Partial<OpenAcpSessionOptions> = {}
   const session = await openAcpSession({
     transport: agent.transport,
     cwd: '/work/project',
-    clientInfo: { name: 'cindy', version: 'test' },
+    clientInfo: { name: 'aibert', version: 'test' },
     ...extra,
   });
   const events: AgentEvent[] = [];
@@ -282,7 +282,7 @@ describe('openAcpSession handshake', () => {
     const { session } = await open(agent, {
       logger,
       mcpServers: [
-        { type: 'http', name: 'cindy-tools', url: 'http://127.0.0.1:1/mcp', headers: [] },
+        { type: 'http', name: 'aibert-tools', url: 'http://127.0.0.1:1/mcp', headers: [] },
         { name: 'local', command: '/bin/tool', args: [], env: [] },
       ],
     });
@@ -300,10 +300,10 @@ describe('openAcpSession handshake', () => {
     });
     expect(sessionNew).toMatchObject({ method: 'session/new', params: { cwd: '/work/project' } });
     expect((sessionNew.params as AcpRecord).mcpServers).toEqual([{ name: 'local', command: '/bin/tool', args: [], env: [] }]);
-    expect(session.droppedMcpServers).toEqual(['cindy-tools']);
+    expect(session.droppedMcpServers).toEqual(['aibert-tools']);
     expect(warn).toHaveBeenCalledWith(
       'acp: dropping MCP servers whose transport the agent did not advertise',
-      { dropped: ['cindy-tools'], mcpCapabilities: { http: false, sse: false } },
+      { dropped: ['aibert-tools'], mcpCapabilities: { http: false, sse: false } },
     );
     expect(session.id).toBe('sess-1');
     expect(session.resumeOutcome).toBe('new');
@@ -360,7 +360,7 @@ describe('openAcpSession handshake', () => {
       agentCapabilities: caps,
       handlers: {
         [method]: () => {
-          // A load replays history before answering; Cindy already has it on screen.
+          // A load replays history before answering; AIbert already has it on screen.
           agent.update({ sessionUpdate: 'user_message_chunk', content: { type: 'text', text: 'old question' } }, 'old-1');
           agent.update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'old answer' } }, 'old-1');
           return {};
@@ -375,8 +375,8 @@ describe('openAcpSession handshake', () => {
     expect(events).toEqual([]);
   });
 
-  // 引擎账号(plugin-harnesses.md 引擎账号，2026-11-23)：入口把账号原因写在 error.data._meta.cindy 里，Cindy 据此冷却账号、
-  // 换号；消息只用 Cindy 自己的稳定码，不带 Agent 原文。最小失败输入：session/new 报额度用完并给重置时间。
+  // 引擎账号(plugin-harnesses.md 引擎账号，2026-11-23)：入口把账号原因写在 error.data._meta.cindy 里，AIbert 据此冷却账号、
+  // 换号；消息只用 AIbert 自己的稳定码，不带 Agent 原文。最小失败输入：session/new 报额度用完并给重置时间。
   it('turns an account classification on session/new into an account error the host can switch on', async () => {
     const agent = createFakeAgent({
       handlers: { 'session/new': () => { throw Object.assign(new Error('quota'), { code: -32603, data: { _meta: { cindy: { kind: 'usage-limit', resetsAt: 1_900_000_000_000 } } } }); } },
@@ -494,7 +494,7 @@ describe('AcpSession turns', () => {
     const verified = deferred<void>();
     const engine = new AcpAgent({
       auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
-      runtimeConfig: {}, logger: silentLogger, binaryPath: '', clientInfo: { name: 'cindy', version: 'test' },
+      runtimeConfig: {}, logger: silentLogger, binaryPath: '', clientInfo: { name: 'aibert', version: 'test' },
       endpoints: { connect: async () => agent.transport },
       verificationForTask: () => async (probe) => {
         waiting.resolve();
@@ -531,7 +531,7 @@ describe('AcpSession turns', () => {
           orcaRole: 'lead',
           pluginEngineRoleBriefing: () => ({ text: 'New Lead briefing.', onSent: consumeRoleBriefing }),
         });
-        await expect(session.send({ type: 'user', content: 'new input' })).rejects.toThrow(/cindy_orca/);
+        await expect(session.send({ type: 'user', content: 'new input' })).rejects.toThrow(/aibert_orca/);
       }
       verified.resolve();
       // Recovery either writes a new prompt immediately after the probe or
@@ -541,7 +541,7 @@ describe('AcpSession turns', () => {
       if (state === 'promoted to Lead') {
         expect(prompts).toHaveLength(1);
         expect(await terminal.promise).toMatchObject({ type: 'error', data: {
-          type: 'acp/prompt_end', isTerminal: true, message: expect.stringContaining('cindy_orca'),
+          type: 'acp/prompt_end', isTerminal: true, message: expect.stringContaining('aibert_orca'),
           usage: { ...usage, cacheReadTokens: 0, cacheCreationTokens: 0 },
         } });
         expect(consumeRoleBriefing).not.toHaveBeenCalled();
@@ -676,7 +676,7 @@ describe('AcpSession turns', () => {
     expect(events.filter((event) => event.type === 'done')).toHaveLength(1);
   });
 
-  // 协作 Worker 的角色说明：插件引擎不收 Cindy system prompt，只能随第一条消息送达（docs/plans/acp-plugin-bridge.md 第二期「协作」）。
+  // 协作 Worker 的角色说明：插件引擎不收 AIbert system prompt，只能随第一条消息送达（docs/plans/acp-plugin-bridge.md 第二期「协作」）。
   // 缺口：未覆盖时说明可能每条都带（浪费上下文）或恢复后重复；最小失败输入：新会话连发两条、恢复后发一条。
   it('sends the host briefing once, ahead of the first message of a new session only', async () => {
     const agent = createFakeAgent();
@@ -1173,7 +1173,7 @@ describe('AcpSession native compaction (the agent\'s own /compact)', () => {
 describe('AcpSession permissions', () => {
   it.each([
     { name: 'allow once', mode: 'ask' as const, decision: { kind: 'permission', behavior: 'allow' }, optionId: 'yes', asked: true },
-    { name: 'keeps Cindy session consent scoped to the current ACP request', mode: 'ask' as const, decision: { kind: 'permission', behavior: 'allow', permissionUpdates: [{ destination: 'session' }] }, optionId: 'yes', asked: true },
+    { name: 'keeps AIbert session consent scoped to the current ACP request', mode: 'ask' as const, decision: { kind: 'permission', behavior: 'allow', permissionUpdates: [{ destination: 'session' }] }, optionId: 'yes', asked: true },
     { name: 'deny', mode: 'ask' as const, decision: { kind: 'permission', behavior: 'deny' }, optionId: 'no', asked: true },
     { name: 'full access approves without asking', mode: 'bypassPermissions' as const, decision: null, optionId: 'yes', asked: false },
     { name: 'unsupported mode falls back to asking', mode: 'acceptEdits' as const, decision: { kind: 'permission', behavior: 'deny' }, optionId: 'no', asked: true },
@@ -1274,7 +1274,7 @@ describe('AcpSession per-turn permission gate', () => {
 
   it('gates a policy turn: routine calls the policy allows run unasked, the rest go to you under channel names', async () => {
     const { agent, session, asked } = await openGated({ permissionMode: 'acceptEdits', mcpServers: [
-      { name: 'cindy', type: 'http', url: 'http://127.0.0.1:1/mcp/cindy', headers: [] },
+      { name: 'aibert', type: 'http', url: 'http://127.0.0.1:1/mcp/aibert', headers: [] },
     ] });
     expect(session.capabilities.turnPermissionPolicy).toEqual({ supported: { supported: true }, unsupportedPermissionModes: ['bypassPermissions'] });
     await session.send({ type: 'user', content: 'from the group' }, { turnPermissionPolicy: channelPolicy() });
@@ -1284,7 +1284,7 @@ describe('AcpSession per-turn permission gate', () => {
     // ACP can report the fields first, then refer to the same call by ID for approval.
     agent.update({ sessionUpdate: 'tool_call', toolCallId: 'r1', title: 'Read a.ts', kind: 'read', rawInput: { path: 'a.ts' } });
     const read = await agent.requestPermission({ toolCall: { toolCallId: 'r1' }, options: PERMISSION_OPTIONS, ...requestMeta(agent, 0) });
-    const shell = await agent.requestPermission({ toolCall: { toolCallId: 'x1', name: 'mcp_cindy_ghost_call', title: 'Run a plugin', kind: 'execute', rawInput: { command: 'rm -rf build' } }, options: PERMISSION_OPTIONS, ...requestMeta(agent, 0) });
+    const shell = await agent.requestPermission({ toolCall: { toolCallId: 'x1', name: 'mcp_aibert_ghost_call', title: 'Run a plugin', kind: 'execute', rawInput: { command: 'rm -rf build' } }, options: PERMISSION_OPTIONS, ...requestMeta(agent, 0) });
     const unmarked = await agent.requestPermission({ toolCall: { toolCallId: 'r2', title: 'Read a second file', kind: 'read' }, options: PERMISSION_OPTIONS, ...requestMeta(agent, 0, false) });
     expect([read, shell, unmarked]).toEqual([
       { outcome: { outcome: 'selected', optionId: 'yes' } },
@@ -1505,7 +1505,7 @@ describe('AcpSession stop and failure', () => {
     await handle.close();
   });
 
-  // 引擎账号：运行中的额度用完、服务繁忙带上 Cindy 失败判定认得的字段并保留上游原文；不认识的 kind 照普通错误处理。
+  // 引擎账号：运行中的额度用完、服务繁忙带上 AIbert 失败判定认得的字段并保留上游原文；不认识的 kind 照普通错误处理。
   it.each([
     {
       kind: 'usage-limit',
@@ -1536,7 +1536,7 @@ describe('AcpSession stop and failure', () => {
     },
     { kind: 'auth-required', message: 'upstream said no', expected: { reason: 'acp-auth-required' } },
     { kind: 'something-new', message: 'upstream said no', expected: { reason: 'acp-request-failed' } },
-  ])('reports a turn the agent classified as $kind with failure fields Cindy understands', async ({ kind, resetsAt, message, expected }) => {
+  ])('reports a turn the agent classified as $kind with failure fields AIbert understands', async ({ kind, resetsAt, message, expected }) => {
     const agent = createFakeAgent();
     const { session, events } = await open(agent);
     await session.send({ type: 'user', content: 'go' });
@@ -1574,7 +1574,7 @@ describe('AcpSession model and effort', () => {
     },
   ];
 
-  it('derives models and only the effort levels Cindy can name from the agent configuration', async () => {
+  it('derives models and only the effort levels AIbert can name from the agent configuration', async () => {
     const agent = createFakeAgent({ configOptions });
     const { session } = await open(agent);
     expect(session.model).toBe('v4-flash');
@@ -1703,7 +1703,7 @@ describe('AcpSession model and effort', () => {
 // 2026-11-19:Antigravity(agy 1.5.12)在 configOptions 里公布 mode = default / accept-edits / auto / plan；
 // 用户决定权限菜单显示 Agent 的模式并保留「全部允许」，插件基座通用。
 describe('AcpSession agent modes', () => {
-  // Unit: role promotion after enqueue must not write a prompt without cindy_orca.
+  // Unit: role promotion after enqueue must not write a prompt without aibert_orca.
   it('rejects a queued prompt before writing it after becoming a Lead without role tools', async () => {
     let role: 'lead' | undefined;
     const agent = createFakeAgent();
@@ -1730,7 +1730,7 @@ describe('AcpSession agent modes', () => {
     .filter((message) => message.method === 'session/set_config_option')
     .map((message) => (message.params as AcpRecord).value);
 
-  it('offers the agent modes Cindy can name, then Full access, and switches the agent mode', async () => {
+  it('offers the agent modes AIbert can name, then Full access, and switches the agent mode', async () => {
     let currentMode = 'default';
     const agent = createFakeAgent({
       configOptions,
@@ -1823,7 +1823,7 @@ describe('AcpSession agent modes', () => {
         onClose(fn) { closeListeners.add(fn); return () => closeListeners.delete(fn); },
         async close() { for (const fn of [...closeListeners]) fn({ reason: 'closed-by-client' }); },
       };
-      const session = await openAcpSession({ transport, cwd: '/repo', clientInfo: { name: 'cindy', version: 'test' }, resumeSessionId: 'old-1' });
+      const session = await openAcpSession({ transport, cwd: '/repo', clientInfo: { name: 'aibert', version: 'test' }, resumeSessionId: 'old-1' });
       const changes = () => sent.filter((m) => m.method === 'session/set_config_option').map((m) => (m.params as AcpRecord).value);
       return { session, changes };
     };
@@ -1877,7 +1877,7 @@ describe('AcpSession agent modes', () => {
       onClose(fn) { closeListeners.add(fn); return () => closeListeners.delete(fn); },
       async close() { for (const fn of [...closeListeners]) fn({ reason: 'closed-by-client' }); },
     };
-    const session = await openAcpSession({ transport, cwd: '/repo', clientInfo: { name: 'cindy', version: 'test' } });
+    const session = await openAcpSession({ transport, cwd: '/repo', clientInfo: { name: 'aibert', version: 'test' } });
     await session.setPermissionMode('plan');
     // Same-chunk current_mode_update moved the agent back to 'default'; requesting 'plan' again must send a new RPC.
     await session.setPermissionMode('plan');
@@ -1891,23 +1891,23 @@ function createAcpAgent(connect: () => FakeAgent['transport'], seen: string[] = 
   return new AcpAgent({
     auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
     runtimeConfig: {}, binaryPath: '', logger: silentLogger,
-    clientInfo: { name: 'cindy', version: 'test' },
+    clientInfo: { name: 'aibert', version: 'test' },
     endpoints: { connect: async () => connect() },
     onSessionCapabilities: (key) => seen.push(key),
   });
 }
 
 describe('AcpAgent (the acp engine)', () => {
-  it('passes only the task-scoped Cindy HTTP bridge and omits external MCP credentials', () => {
+  it('passes only the task-scoped AIbert HTTP bridge and omits external MCP credentials', () => {
     expect(acpMcpServersFromBridge({
       mcpBridge: { token: 'tok', servers: [
-        { name: 'cindy_tools', url: 'http://127.0.0.1:9/mcp/cindy_tools' },
+        { name: 'aibert_tools', url: 'http://127.0.0.1:9/mcp/aibert_tools' },
         { name: 'remote_ok', url: 'https://mcp.example/a', remote: { headerEnvVars: { 'X-Key': 'K1' }, startupTimeoutMs: 1, requestTimeoutMs: 1 } },
         { name: 'remote_missing', url: 'https://mcp.example/b', remote: { headerEnvVars: { 'X-Key': 'K2' }, startupTimeoutMs: 1, requestTimeoutMs: 1 } },
       ] },
       mcpEnv: { K1: 'secret' },
     })).toEqual([
-      { type: 'http', name: 'cindy_tools', url: 'http://127.0.0.1:9/mcp/cindy_tools', headers: [{ name: 'Authorization', value: 'Bearer tok' }] },
+      { type: 'http', name: 'aibert_tools', url: 'http://127.0.0.1:9/mcp/aibert_tools', headers: [{ name: 'Authorization', value: 'Bearer tok' }] },
     ]);
   });
 
@@ -1921,14 +1921,14 @@ describe('AcpAgent (the acp engine)', () => {
     await expect(createAcpAgent(() => agent.transport).startSession({ workingDir: '/w', model: '', providerId: 'acp-plugin:dsh-acp:dsh', remoteHostId: 'box' })).rejects.toThrow("'remoteSession' not supported");
   });
 
-  // 引擎账号：宿主账号池选中 Cindy 加的账号时，入口带着这个账号的目录启动；插件原有的登录照旧不带参数。
+  // 引擎账号：宿主账号池选中 AIbert 加的账号时，入口带着这个账号的目录启动；插件原有的登录照旧不带参数。
   // 拿出来的单独供应商(`…~<后缀>`)跑同一个引擎。最小失败输入：带账号能力启动；默认登录；带后缀的供应商 id。
   it('starts the engine on the account the host picked, and a taken-out provider on its engine', async () => {
     const connects: Array<{ key: string; options: unknown }> = [];
     const engine = new AcpAgent({
       auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
       runtimeConfig: {}, binaryPath: '', logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       endpoints: { connect: async (key, options) => { connects.push({ key, options }); return createFakeAgent().transport; } },
     });
     const account = (configDir: string, defaultProfile: boolean) => ({
@@ -1952,7 +1952,7 @@ describe('AcpAgent (the acp engine)', () => {
     const agent = new AcpAgent({
       auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
       runtimeConfig: {}, binaryPath: '', logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       endpoints: { connect: async () => createFakeAgent().transport },
       preparePiExtraSpawnConfig: async (_providers, ctx) => { contexts.push(ctx as unknown as Record<string, unknown>); return null; },
     });
@@ -1961,20 +1961,20 @@ describe('AcpAgent (the acp engine)', () => {
     expect(contexts[0]).toMatchObject({ mcpCallerKind: kind, mcpCallerAttested: attested });
   });
 
-  // 用户决定（2026-11-24）：插件引擎收不到 Cindy system prompt，内置引擎从 system prompt 知道的已装插件花名册、
+  // 用户决定（2026-11-24）：插件引擎收不到 AIbert system prompt，内置引擎从 system prompt 知道的已装插件花名册、
   // 从原生 Skill 加载知道的 Skill，改在新会话首条消息前告诉它。依据：用户反馈 Antigravity 任务不知道已装插件与 Skill，
   // 发 PR 绕开了 GitHub 插件的 pr Skill。覆盖缺口：此前首轮 briefing 只有协作角色、伙伴与远程工作区说明。
   // 最小失败输入（unit）：本机任务带花名册与 Skill；对端不收 HTTP MCP（插件网关没交出去）；伙伴任务。
   const briefingEngine = (agent: FakeAgent, roster: ReturnType<typeof vi.fn>, skills: ReturnType<typeof vi.fn>) => new AcpAgent({
     auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
-    runtimeConfig: {}, binaryPath: '', logger: silentLogger, clientInfo: { name: 'cindy', version: 'test' },
+    runtimeConfig: {}, binaryPath: '', logger: silentLogger, clientInfo: { name: 'aibert', version: 'test' },
     endpoints: { connect: async () => agent.transport },
-    preparePiExtraSpawnConfig: async () => ({ mcpBridge: { token: 't', servers: [{ name: 'cindy', url: 'http://127.0.0.1:9/mcp/cindy' }] } }),
+    preparePiExtraSpawnConfig: async () => ({ mcpBridge: { token: 't', servers: [{ name: 'aibert', url: 'http://127.0.0.1:9/mcp/aibert' }] } }),
     getGhostRosterPrompt: roster as unknown as (ctx: { workingDir?: string }) => string,
     listSessionSkills: skills as unknown as (ctx: { workingDir?: string }) => Promise<Array<{ name: string; description?: string; path?: string }>>,
   });
   const skillList = [
-    { name: 'cindy-plugin-github:pr', description: 'Carry a GitHub pull request\n from start to merge.', path: '/skills/pr/SKILL.md' },
+    { name: 'aibert-plugin-github:pr', description: 'Carry a GitHub pull request\n from start to merge.', path: '/skills/pr/SKILL.md' },
     { name: 'no-file', description: 'Has no readable SKILL.md.' },
   ];
   const firstPrompt = async (agent: FakeAgent, handle: { send(m: { type: 'user'; content: string }): Promise<unknown> }) => {
@@ -1995,7 +1995,7 @@ describe('AcpAgent (the acp engine)', () => {
     const [briefing, message, more] = await firstPrompt(agent, handle);
     expect(briefing!.text.indexOf('<ghost-roster>')).toBeLessThan(briefing!.text.indexOf('<cindy-skills>'));
     expect(briefing!.text.indexOf('<cindy-skills>')).toBeLessThan(briefing!.text.indexOf('You are a Worker.'));
-    expect(briefing!.text).toContain('- cindy-plugin-github:pr: Carry a GitHub pull request from start to merge. ("/skills/pr/SKILL.md")');
+    expect(briefing!.text).toContain('- aibert-plugin-github:pr: Carry a GitHub pull request from start to merge. ("/skills/pr/SKILL.md")');
     expect(briefing!.text).not.toContain('no-file');
     expect(message).toEqual({ type: 'text', text: 'open a PR' });
     expect(more).toBeUndefined();
@@ -2029,9 +2029,9 @@ describe('AcpAgent (the acp engine)', () => {
     expect(briefing!.text).toBe('You are Mika.');
     // A `/<skill>` message is not expanded either: the companion's Skills are its own frozen set.
     agent.prompts[0]!.settle.resolve({ stopReason: 'end_turn' });
-    await handle.send({ type: 'user', content: '/cindy-plugin-github:pr go' });
+    await handle.send({ type: 'user', content: '/aibert-plugin-github:pr go' });
     await vi.waitFor(() => expect(agent.prompts).toHaveLength(2));
-    expect(agent.prompts[1]!.params.prompt).toEqual([{ type: 'text', text: '/cindy-plugin-github:pr go' }]);
+    expect(agent.prompts[1]!.params.prompt).toEqual([{ type: 'text', text: '/aibert-plugin-github:pr go' }]);
     expect(skills).not.toHaveBeenCalled();
   });
 
@@ -2061,7 +2061,7 @@ describe('AcpAgent (the acp engine)', () => {
     expect(await firstPrompt(resumed, again)).toEqual([{ type: 'text', text: 'open a PR' }]);
   });
 
-  // 用户要求（2026-11-25）：插件引擎任务的 `/` 也能调 Cindy Skill。插件引擎没有 Cindy 的 Skill 加载，`/pr` 原样到了
+  // 用户要求（2026-11-25）：插件引擎任务的 `/` 也能调 AIbert Skill。插件引擎没有 AIbert 的 Skill 加载，`/pr` 原样到了
   // 引擎只是一行字。覆盖缺口：此前插件引擎只在首轮说明里收到 Skill 清单，发送路径不认 `/<skill>`。
   // 最小失败输入（unit，临时目录里的真实 SKILL.md）：恢复的会话发 `/<别名>:pr 参数`；不带参数；没有对应 Skill；
   // 文件读不到；普通消息。
@@ -2082,7 +2082,7 @@ describe('AcpAgent (the acp engine)', () => {
       });
       const block = `<skill name="pr" location="${file}">\nReferences are relative to ${join(dir, 'pr')}.\n\nOpen the PR with the plugin.\n</skill>`;
       const cases: Array<[string, string]> = [
-        ['/cindy-plugin-github:pr fix the build\nplease', `${block}\n\nfix the build\nplease`],
+        ['/aibert-plugin-github:pr fix the build\nplease', `${block}\n\nfix the build\nplease`],
         ['  /skill:PR', block],
         ['/review this', '/review this'],
         ['/gone now', '/gone now'],
@@ -2130,11 +2130,11 @@ describe('AcpAgent (the acp engine)', () => {
 
   // 第三期(2026-11-20，docs/plans/acp-plugin-bridge.md)：任务的文件与命令在同账号另一台电脑上。插件引擎自带的
   // 文件与命令工具只会作用在 Agent 所在的这台电脑，所以：入口以远程工作区方式启动(插件关掉自带工具)，
-  // 工具全部来自任务所在电脑的隧道，没有 cindy_exec 就拒绝；受邀者一律拒绝。此前这类会话在这里一律被拒，没有覆盖。
+  // 工具全部来自任务所在电脑的隧道，没有 aibert_exec 就拒绝；受邀者一律拒绝。此前这类会话在这里一律被拒，没有覆盖。
   // 最小失败输入：带 deviceHosted 的启动；对端不支持 HTTP MCP；deviceHosted.guest。
   const hosted = {
     workingDir: '/shadow/p', extraDirs: [], writableDirs: [], platform: 'win32' as const, shell: 'bash', isGitRepo: true,
-    tunnelUrl: 'http://127.0.0.1:4711/', tunnelToken: 'tunnel-token', mcpServers: ['cindy', 'cindy_memory'],
+    tunnelUrl: 'http://127.0.0.1:4711/', tunnelToken: 'tunnel-token', mcpServers: ['aibert', 'aibert_memory'],
   };
 
   it('runs a task of another computer with its own tools off and every tool coming through the task tunnel', async () => {
@@ -2143,7 +2143,7 @@ describe('AcpAgent (the acp engine)', () => {
     const prepared = vi.fn(async () => ({ mcpBridge: { token: 'local', servers: [{ name: 'local_tools', url: 'http://127.0.0.1:1/mcp/local_tools' }] } }));
     const engine = new AcpAgent({
       auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
-      runtimeConfig: {}, binaryPath: '', logger: silentLogger, clientInfo: { name: 'cindy', version: 'test' },
+      runtimeConfig: {}, binaryPath: '', logger: silentLogger, clientInfo: { name: 'aibert', version: 'test' },
       preparePiExtraSpawnConfig: prepared,
       endpoints: { connect: async (_key, options) => { connected.push(options); return agent.transport; } },
     });
@@ -2151,20 +2151,20 @@ describe('AcpAgent (the acp engine)', () => {
       workingDir: '/shadow/p', model: '', providerId: 'acp-plugin:dsh-acp:dsh', deviceHosted: hosted, pluginEngineBriefing: 'You are a Worker.',
     });
     expect(connected).toEqual([{ remoteWorkspace: true }]);
-    // This computer's own Cindy tools, plugins and memory stay out of a task that lives elsewhere.
+    // This computer's own AIbert tools, plugins and memory stay out of a task that lives elsewhere.
     expect(prepared).not.toHaveBeenCalled();
     const bearer = [{ name: 'Authorization', value: 'Bearer tunnel-token' }];
     expect((agent.sent.find((message) => message.method === 'session/new')!.params as AcpRecord).mcpServers).toEqual([
-      { type: 'http', name: 'cindy_exec', url: 'http://127.0.0.1:4711/mcp/cindy_exec', headers: bearer },
-      { type: 'http', name: 'cindy', url: 'http://127.0.0.1:4711/mcp/cindy', headers: bearer },
-      { type: 'http', name: 'cindy_memory', url: 'http://127.0.0.1:4711/mcp/cindy_memory', headers: bearer },
+      { type: 'http', name: 'aibert_exec', url: 'http://127.0.0.1:4711/mcp/aibert_exec', headers: bearer },
+      { type: 'http', name: 'aibert', url: 'http://127.0.0.1:4711/mcp/aibert', headers: bearer },
+      { type: 'http', name: 'aibert_memory', url: 'http://127.0.0.1:4711/mcp/aibert_memory', headers: bearer },
     ]);
     await handle.send({ type: 'user', content: 'hi' });
     await vi.waitFor(() => expect(agent.prompts).toHaveLength(1));
     const [note, message, more] = agent.prompts[0]!.params.prompt as Array<{ text: string }>;
-    // The agent gets no Cindy system prompt: the first message tells it where the project is and which tools reach it.
+    // The agent gets no AIbert system prompt: the first message tells it where the project is and which tools reach it.
     expect(note!.text).toContain('/shadow/p');
-    expect(note!.text).toContain('cindy_exec');
+    expect(note!.text).toContain('aibert_exec');
     expect(note!.text).toContain('You are a Worker.');
     expect(message).toEqual({ type: 'text', text: 'hi' });
     expect(more).toBeUndefined();
@@ -2181,8 +2181,8 @@ describe('AcpAgent (the acp engine)', () => {
   // Review (#12294, P1)：托管任务与内置引擎一致，附任务所在电脑带来的花名册快照（隧道提供 cindy 时），不读本机花名册，
   // 也不附 Skill 清单。最小失败输入：带快照的托管启动；隧道没有 cindy 的托管启动。unit tier。
   it.each([
-    { name: 'with the gateway', servers: ['cindy', 'cindy_memory'], expected: true },
-    { name: 'without the gateway', servers: ['cindy_memory'], expected: false },
+    { name: 'with the gateway', servers: ['aibert', 'aibert_memory'], expected: true },
+    { name: 'without the gateway', servers: ['aibert_memory'], expected: false },
   ])('gives a hosted task the roster snapshot of the task computer $name, never this computer\'s', async ({ servers, expected }) => {
     const agent = createFakeAgent({ agentCapabilities: { mcpCapabilities: { http: true } } });
     const roster = vi.fn(() => '<ghost-roster>{"id":"local-only"}</ghost-roster>');
@@ -2311,7 +2311,7 @@ describe('AcpAgent (the acp engine)', () => {
     const contexts: Array<Record<string, unknown>> = [];
     const engine = new AcpAgent({
       auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
-      runtimeConfig: {}, binaryPath: '', logger: silentLogger, clientInfo: { name: 'cindy', version: 'test' },
+      runtimeConfig: {}, binaryPath: '', logger: silentLogger, clientInfo: { name: 'aibert', version: 'test' },
       endpoints: { connect },
       preparePiExtraSpawnConfig: async (_providers, ctx) => { contexts.push(ctx as unknown as Record<string, unknown>); return null; },
     });
@@ -2373,7 +2373,7 @@ describe('AcpAgent (the acp engine)', () => {
         path: rawLearnPath,
       },
       {
-        name: 'cindy-plugin-github:pr',
+        name: 'aibert-plugin-github:pr',
         description: 'Use when the user invokes /pr or /mr, checks @expo/ui on iOS/Android, or reads /tmp/build.log and /learn.md.',
         path: '/work/skills/pr/SKILL.md',
       },
@@ -2388,7 +2388,7 @@ describe('AcpAgent (the acp engine)', () => {
         pluginRoster: '<ghost-roster>\n{"id":"cindy-github","recall":"发 PR 时输入 /pr 或调用/learn时触发"}\n</ghost-roster>',
         skills,
       },
-      ['cindy'],
+      ['aibert'],
     );
     expect(rendered).toContain('directly invokes learn or skill:learn in Pi.');
     expect(rendered).toContain('invokes pr or mr,');
@@ -2484,7 +2484,7 @@ describe('AcpAgent (the acp engine)', () => {
   // 测试价值
   // - 生产入口与可观察结果：AcpAgent.startSession 首轮 briefing 与 formatPluginEngineSkillList；
   //   确认单条 Skill 描述在 600 字符以内完整保留尾部触发条件、超长描述仍受 600 字符约束，且
-  //   Cindy 托管/插件 Skill（managed: true）排在普通扫描 Skill 之前、在触及 24,000 字符或 120 条
+  //   AIbert 托管/插件 Skill（managed: true）排在普通扫描 Skill 之前、在触及 24,000 字符或 120 条
   //   上限时最后被裁切，同时同路径去重优先保留 managed 项。
   // - Bug／规则依据：docs/plans/acp-plugin-bridge.md「插件与 Skill 告知」；此前 280 字符硬截断
   //   会把 pr 等 400+ 字符 Skill 的 "Use when ..." 触发段腰斩，且纯字母排序 + 尾部 pop 会在超预算时
@@ -2564,10 +2564,10 @@ describe('AcpAgent (the acp engine)', () => {
   // - 生产入口与可观察结果：AcpAgent.startSession / openAcpSession / createAcpMcpResultBackfiller；
   //   当 ACP 引擎对 MCP tool_call_update 不返回 content/rawOutput（如 agy acp）时，tool_result_full
   //   从 Host MCP 回执回填带 xdt_card_id 的完整文本并透传 isError；已有 ACP 输出或中断调用不被覆盖。
-  // - Bug／规则依据：Antigravity 插件引擎调用 pr_card 等 Cindy 插件工具后，ACP 只发 status: completed
+  // - Bug／规则依据：Antigravity 插件引擎调用 pr_card 等 AIbert 插件工具后，ACP 只发 status: completed
   //   且无输出正文，导致消息落库为 "done"、PR 卡片与媒体回锚消失。
   // - 现有覆盖缺口：此前 acp-session.test.ts 仅验证带 content/diff 的普通工具，未覆盖空 MCP 结算回填。
-  // - 最小失败输入：ACP 发送 mcp__cindy__ghost_call 的 tool_call 与无 content/rawOutput 的 completed
+  // - 最小失败输入：ACP 发送 mcp__aibert__ghost_call 的 tool_call 与无 content/rawOutput 的 completed
   //   更新，同时 Host MCP 桶已记录带 toolSummary 与 xdt_card_id 的回包。
   // - tier：unit（内存假 ACP 对端与纯函数桶）。
   it('backfills empty ACP MCP tool_call_update results from Host receipts without overwriting agent output or interrupted calls', async () => {
@@ -2593,7 +2593,7 @@ describe('AcpAgent (the acp engine)', () => {
       runtimeConfig: {},
       binaryPath: '',
       logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       endpoints: { connect: async () => agent.transport },
       preparePiExtraSpawnConfig: async (_providers, ctx) => {
         seenCtx.push(ctx as unknown as Record<string, unknown>);
@@ -2601,9 +2601,9 @@ describe('AcpAgent (the acp engine)', () => {
           mcpBridge: {
             token: 'tok',
             servers: [
-              { name: 'cindy', url: 'http://127.0.0.1:1/mcp/cindy' },
-              { name: 'cindy_helper', url: 'http://127.0.0.1:1/mcp/cindy_helper' },
-              { name: 'cindy_orca', url: 'http://127.0.0.1:1/mcp/cindy_orca' },
+              { name: 'aibert', url: 'http://127.0.0.1:1/mcp/aibert' },
+              { name: 'aibert_helper', url: 'http://127.0.0.1:1/mcp/aibert_helper' },
+              { name: 'aibert_orca', url: 'http://127.0.0.1:1/mcp/aibert_orca' },
             ],
           },
           takeMcpToolResult: (query) => bucket.take(query),
@@ -2631,53 +2631,53 @@ describe('AcpAgent (the acp engine)', () => {
     agent.update({
       sessionUpdate: 'tool_call',
       toolCallId: 'call-pr',
-      name: 'mcp__cindy__ghost_call',
+      name: 'mcp__aibert__ghost_call',
       title: 'Open pull request',
       rawInput: { args: { pr: '12880', repo: 'makecindy/cindy' }, ghost_id: 'cindy-github', namespace: null, tool: 'pr_card' },
     });
     agent.update({
       sessionUpdate: 'tool_call',
       toolCallId: 'call-search',
-      name: 'mcp_cindy_ghost_call',
+      name: 'mcp_aibert_ghost_call',
       title: 'Search documents',
       rawInput: { args: { q: 'foo' }, ghost_id: 'xd-feishu', namespace: 'xd', tool: 'search' },
     });
     agent.update({
       sessionUpdate: 'tool_call',
       toolCallId: 'call-err',
-      title: 'mcp__cindy_helper__call_tool',
+      title: 'mcp__aibert_helper__call_tool',
       rawInput: { name: 'set_title', args: { title: 'x' } },
     });
     agent.update({
       sessionUpdate: 'tool_call',
       toolCallId: 'call-native',
-      title: 'mcp__cindy__ghost_info',
+      title: 'mcp__aibert__ghost_info',
       rawInput: { ghost_id: 'cindy-github' },
     });
 
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_call',
       input: { tool: 'pr_card', namespace: null, ghost_id: 'cindy-github', args: { repo: 'makecindy/cindy', pr: '12880' }, toolSummary: 'Show PR card' },
       fullText: prCardJson,
       isError: false,
     });
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_call',
       input: { ghost_id: 'xd-feishu', namespace: 'xd', tool: 'search', args: { q: 'foo' }, toolSummary: 'Search' },
       fullText: searchJson,
       isError: false,
     });
     bucket.record({
-      serverName: 'cindy_helper',
+      serverName: 'aibert_helper',
       toolName: 'call_tool',
       input: { name: 'set_title', args: { title: 'x' } },
       fullText: errJson,
       isError: true,
     });
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_info',
       input: { ghost_id: 'cindy-github' },
       fullText: '{"from":"host"}',
@@ -2685,20 +2685,20 @@ describe('AcpAgent (the acp engine)', () => {
     });
 
     // The existing prefixed cases don't cover droid's unprefixed model name:
-    // a friendly title plus cindy___ghost_call must yield both the card identity
+    // a friendly title plus aibert___ghost_call must yield both the card identity
     // and the matching Host receipt when ACP omits output (ACP harness §4).
     agent.update({
       sessionUpdate: 'tool_call',
       toolCallId: 'call-triple',
-      name: 'cindy___ghost_call',
+      name: 'aibert___ghost_call',
       title: 'Open a Factory card',
       rawInput: { ghost_id: 'fixture', tool: 'card' },
     });
     agent.update({ sessionUpdate: 'tool_call', toolCallId: 'call-unmounted', name: 'foo___bar', title: 'Run another tool' });
-    agent.update({ sessionUpdate: 'tool_call', toolCallId: 'call-orca', name: 'cindy_orca___start_team', title: 'Start a team' });
+    agent.update({ sessionUpdate: 'tool_call', toolCallId: 'call-orca', name: 'aibert_orca___start_team', title: 'Start a team' });
     const tripleJson = '{"ok":true,"xdt_card_id":"triple-card"}';
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_call',
       input: { ghost_id: 'fixture', tool: 'card' },
       fullText: tripleJson,
@@ -2736,10 +2736,10 @@ describe('AcpAgent (the acp engine)', () => {
     // Simultaneous mounted-gateway cards are matched by machine identity, not the friendly title.
     const toolUses = events.filter((e) => e.type === 'tool_use').map((e) => e.data as AcpRecord);
     expect(toolUses).toEqual(expect.arrayContaining([
-      expect.objectContaining({ toolUseId: 'call-triple', mcpToolName: 'mcp:cindy:ghost_call', toolName: 'Open a Factory card' }),
-      expect.objectContaining({ toolUseId: 'call-orca', mcpToolName: 'mcp:cindy_orca:start_team', toolName: 'Start a team' }),
-      expect.objectContaining({ toolUseId: 'call-pr', mcpToolName: 'mcp:cindy:ghost_call', toolName: 'Open pull request' }),
-      expect.objectContaining({ toolUseId: 'call-search', mcpToolName: 'mcp:cindy:ghost_call', toolName: 'Search documents' }),
+      expect.objectContaining({ toolUseId: 'call-triple', mcpToolName: 'mcp:aibert:ghost_call', toolName: 'Open a Factory card' }),
+      expect.objectContaining({ toolUseId: 'call-orca', mcpToolName: 'mcp:aibert_orca:start_team', toolName: 'Start a team' }),
+      expect.objectContaining({ toolUseId: 'call-pr', mcpToolName: 'mcp:aibert:ghost_call', toolName: 'Open pull request' }),
+      expect.objectContaining({ toolUseId: 'call-search', mcpToolName: 'mcp:aibert:ghost_call', toolName: 'Search documents' }),
     ]));
     const unmounted = toolUses.find((event) => event.toolUseId === 'call-unmounted');
     expect(unmounted).toMatchObject({ toolName: 'Run another tool' });
@@ -2759,11 +2759,11 @@ describe('AcpAgent (the acp engine)', () => {
     agent.update({
       sessionUpdate: 'tool_call',
       toolCallId: 'call-native-repeat',
-      title: 'mcp__cindy__ghost_info',
+      title: 'mcp__aibert__ghost_info',
       rawInput: { ghost_id: 'cindy-github' },
     });
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_info',
       input: { ghost_id: 'cindy-github' },
       fullText: '{"from":"host-v2"}',
@@ -2775,11 +2775,11 @@ describe('AcpAgent (the acp engine)', () => {
     agent.update({
       sessionUpdate: 'tool_call',
       toolCallId: 'call-cancelled',
-      title: 'mcp__cindy__ghost_info',
+      title: 'mcp__aibert__ghost_info',
       rawInput: { ghost_id: 'cindy-github' },
     });
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_info',
       input: { ghost_id: 'cindy-github' },
       fullText: '{"from":"interrupted-call"}',
@@ -2810,32 +2810,32 @@ describe('AcpAgent (the acp engine)', () => {
   });
 
   it('backfills remote device-hosted ACP tool_result_full via createAcpMcpResultBackfiller and parses underscore MCP names', () => {
-    expect(parseAcpMcpToolName('mcp__cindy_helper__call_tool', ['cindy', 'cindy_helper'])).toEqual({
-      serverName: 'cindy_helper',
+    expect(parseAcpMcpToolName('mcp__aibert_helper__call_tool', ['aibert', 'aibert_helper'])).toEqual({
+      serverName: 'aibert_helper',
       toolName: 'call_tool',
     });
-    expect(parseAcpMcpToolName('mcp_cindy_helper_call_tool', ['cindy', 'cindy_helper'])).toEqual({
-      serverName: 'cindy_helper',
+    expect(parseAcpMcpToolName('mcp_aibert_helper_call_tool', ['aibert', 'aibert_helper'])).toEqual({
+      serverName: 'aibert_helper',
       toolName: 'call_tool',
     });
 
-    expect(parseAcpMcpToolName('cindy___orca___start_team', ['cindy', 'cindy___orca'])).toEqual({
-      serverName: 'cindy___orca',
+    expect(parseAcpMcpToolName('aibert___orca___start_team', ['aibert', 'aibert___orca'])).toEqual({
+      serverName: 'aibert___orca',
       toolName: 'start_team',
     });
-    expect(parseAcpMcpToolName('cindy___ghost_call')).toBeNull();
+    expect(parseAcpMcpToolName('aibert___ghost_call')).toBeNull();
 
     const bucket = createMcpToolResultBucket();
     const cardText = '{"ok":true,"xdt_card_id":"remote-card-1"}';
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_call',
       input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '42' }, toolSummary: 'PR' },
       fullText: cardText,
       isError: false,
     });
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_call',
       input: { ghost_id: 'cindy-github', namespace: null, tool: 'status_watch', args: {} },
       fullText: '{"ok":false,"errorCode":"AUTH"}',
@@ -2844,16 +2844,16 @@ describe('AcpAgent (the acp engine)', () => {
 
     const mapEvent = createAcpMcpResultBackfiller({
       takeMcpToolResult: (q) => bucket.take(q),
-      serverNames: ['cindy'],
+      serverNames: ['aibert'],
     });
 
     // Input arrives via patch after initial empty tool_use, then empty tool_result_full.
-    mapEvent({ type: 'tool_use', data: { toolUseId: 'tu-1', toolName: 'mcp__cindy__ghost_call', input: {} } });
+    mapEvent({ type: 'tool_use', data: { toolUseId: 'tu-1', toolName: 'mcp__aibert__ghost_call', input: {} } });
     mapEvent({
       type: 'tool_use',
       data: {
         toolUseId: 'tu-1',
-        toolName: 'mcp__cindy__ghost_call',
+        toolName: 'mcp__aibert__ghost_call',
         input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '42' } },
         acpInputPatch: true,
       },
@@ -2866,7 +2866,7 @@ describe('AcpAgent (the acp engine)', () => {
       type: 'tool_use',
       data: {
         toolUseId: 'tu-2',
-        toolName: 'mcp__cindy__ghost_call',
+        toolName: 'mcp__aibert__ghost_call',
         input: { ghost_id: 'cindy-github', namespace: null, tool: 'status_watch', args: {} },
       },
     });
@@ -2882,7 +2882,7 @@ describe('AcpAgent (the acp engine)', () => {
     // Non-empty tool_result_full passes through unchanged AND retires its matching Host receipt,
     // so a subsequent identical empty-output call receives its own fresh receipt instead of the old one.
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_call',
       input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
       fullText: '{"ok":true,"xdt_card_id":"stale-card"}',
@@ -2892,14 +2892,14 @@ describe('AcpAgent (the acp engine)', () => {
       type: 'tool_use',
       data: {
         toolUseId: 'tu-3',
-        toolName: 'mcp__cindy__ghost_call',
+        toolName: 'mcp__aibert__ghost_call',
         input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
       },
     });
     const untouched = mapEvent({ type: 'tool_result_full', data: { toolUseId: 'tu-3', fullText: 'already here', isError: false } });
     expect(untouched.data).toEqual({ toolUseId: 'tu-3', fullText: 'already here', isError: false });
     bucket.record({
-      serverName: 'cindy',
+      serverName: 'aibert',
       toolName: 'ghost_call',
       input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
       fullText: '{"ok":true,"xdt_card_id":"fresh-card"}',
@@ -2909,7 +2909,7 @@ describe('AcpAgent (the acp engine)', () => {
       type: 'tool_use',
       data: {
         toolUseId: 'tu-4',
-        toolName: 'mcp__cindy__ghost_call',
+        toolName: 'mcp__aibert__ghost_call',
         input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args: { pr: '99' } },
       },
     });
@@ -4078,7 +4078,7 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
   });
 
   // Rule: ACP agents advertising `sessionCapabilities.additionalDirectories`, `plan` mode, and `usage_update`
-  // expose Cindy `extraDirs`, `planMode`, and `getContextUsage` dynamically.
+  // expose AIbert `extraDirs`, `planMode`, and `getContextUsage` dynamically.
   // Minimal failing input: initialize with `additionalDirectories: {}`, `mode` option containing `plan`, and `usage_update`.
   // Tier: unit.
   it('supports additionalDirectories, planMode toggle, and getContextUsage when negotiated', async () => {
@@ -4196,11 +4196,11 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
       runtimeConfig: {},
       binaryPath: '',
       logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       endpoints: { connect: async () => agent.transport },
       preparePiExtraSpawnConfig: async (_providers, ctx) => {
         capturedContexts.push(ctx as unknown as Record<string, unknown>);
-        return { mcpBridge: { token: 'fixture', servers: [{ name: 'cindy_orca', url: 'http://127.0.0.1:1/mcp/cindy_orca' }] } };
+        return { mcpBridge: { token: 'fixture', servers: [{ name: 'aibert_orca', url: 'http://127.0.0.1:1/mcp/aibert_orca' }] } };
       },
     });
     const session = await engine.startSession({
@@ -4253,11 +4253,11 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
       const dispose = vi.fn();
       const engine = new AcpAgent({
         auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
-        runtimeConfig: {}, logger: silentLogger, binaryPath: '', clientInfo: { name: 'cindy', version: 'test' },
+        runtimeConfig: {}, logger: silentLogger, binaryPath: '', clientInfo: { name: 'aibert', version: 'test' },
         endpoints: { connect },
         preparePiExtraSpawnConfig: async () => {
           if (state === 'bridge throws') throw new Error('bridge down');
-          const names = state === 'missing descriptor' ? ['cindy_orca'] : ['cindy_orca', 'orca_worker_bridge'];
+          const names = state === 'missing descriptor' ? ['aibert_orca'] : ['aibert_orca', 'orca_worker_bridge'];
           return { disposeSessionCtx: dispose, mcpBridge: { token: 'fixture', servers: names.map(name => ({ name, url: 'http://127.0.0.1:1/mcp/' + name })) } };
         },
       });
@@ -4388,7 +4388,7 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
   });
 
   // 测试价值
-  // - 生产入口与可观察结果：AcpAgent.startSession 在普通本地与设备托管 ACP 会话的首轮 briefing 中按 loadMemoryContext 契约注入 Maker Memory（含 /command 脱敏与 cindy_memory MCP 门控），恢复会话不重复注入。
+  // - 生产入口与可观察结果：AcpAgent.startSession 在普通本地与设备托管 ACP 会话的首轮 briefing 中按 loadMemoryContext 契约注入 Maker Memory（含 /command 脱敏与 aibert_memory MCP 门控），恢复会话不重复注入。
   // - Bug／规则依据：修复 ACP 普通任务忽略 makerMemory 导致用户持久化偏好（如 PR 跟进规则）在插件引擎上不生效的线上回归；对齐 built-in 引擎 loadMemoryContext 契约。
   // - 现有覆盖缺口：此前 acp-session.test.ts 仅覆盖 botRuntimeProfile 伙伴会话的 makerMemoryIndexSnapshot，普通 ACP 会话与设备托管 ACP 会话完全无记忆注入覆盖。
   // - 最小失败输入与 tier：unit，传入 makerMemoryEnabled: true + 内存 fake makerMemory 启动本地/托管/项目目录/恢复 ACP 会话并检查首轮 session/prompt。
@@ -4399,18 +4399,18 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
     const getProjectMemoryDirectory = vi.fn(() => undefined as string | undefined);
     const fakeMemory = { getStore, getProjectMemoryDirectory } as unknown as NonNullable<ConstructorParameters<typeof AcpAgent>[0]['makerMemory']>;
 
-    // 1. Local ACP task with accepted cindy_memory MCP gets both rules and defused index on first prompt only.
+    // 1. Local ACP task with accepted aibert_memory MCP gets both rules and defused index on first prompt only.
     const localAgent = createFakeAgent({ agentCapabilities: { mcpCapabilities: { http: true } } });
     const localEngine = new AcpAgent({
       auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
       runtimeConfig: {},
       binaryPath: '',
       logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       makerMemory: fakeMemory,
       endpoints: { connect: async () => localAgent.transport },
       preparePiExtraSpawnConfig: async () => ({
-        mcpBridge: { token: 't', servers: [{ name: 'cindy_memory', url: 'http://127.0.0.1:9/mcp/cindy_memory' }] },
+        mcpBridge: { token: 't', servers: [{ name: 'aibert_memory', url: 'http://127.0.0.1:9/mcp/aibert_memory' }] },
       }),
     });
     const localSession = await localEngine.startSession({
@@ -4430,18 +4430,18 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
     localAgent.prompts[0]!.settle.resolve({ stopReason: 'end_turn' });
     await localSession.close();
 
-    // 2. When cindy_memory MCP is not accepted, rules referencing MCP tools are omitted while index still reaches the agent.
+    // 2. When aibert_memory MCP is not accepted, rules referencing MCP tools are omitted while index still reaches the agent.
     const noMcpAgent = createFakeAgent({ agentCapabilities: { mcpCapabilities: { http: false } } });
     const noMcpEngine = new AcpAgent({
       auth: { getState: async () => ({ authenticated: true }), triggerLogin: async () => ({ authenticated: true }), logout: async () => {}, getAuthEnv: async () => ({}) },
       runtimeConfig: {},
       binaryPath: '',
       logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       makerMemory: fakeMemory,
       endpoints: { connect: async () => noMcpAgent.transport },
       preparePiExtraSpawnConfig: async () => ({
-        mcpBridge: { token: 't', servers: [{ name: 'cindy_memory', url: 'http://127.0.0.1:9/mcp/cindy_memory' }] },
+        mcpBridge: { token: 't', servers: [{ name: 'aibert_memory', url: 'http://127.0.0.1:9/mcp/aibert_memory' }] },
       }),
     });
     const noMcpSession = await noMcpEngine.startSession({
@@ -4466,7 +4466,7 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
       runtimeConfig: {},
       binaryPath: '',
       logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       makerMemory: fakeMemory,
       endpoints: { connect: async () => hostedAgent.transport },
     });
@@ -4485,7 +4485,7 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
         isGitRepo: true,
         tunnelUrl: 'http://127.0.0.1:4711/',
         tunnelToken: 'tok',
-        mcpServers: ['cindy_memory'],
+        mcpServers: ['aibert_memory'],
       },
     });
     expect(getStore).not.toHaveBeenCalled();
@@ -4508,7 +4508,7 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
       runtimeConfig: {},
       binaryPath: '',
       logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       makerMemory: fakeMemory,
       endpoints: { connect: async () => resumedAgent.transport },
     });
@@ -4537,7 +4537,7 @@ describe('AcpSession form elicitation, plans, additionalDirectories, planMode an
 // - 现有覆盖缺口：acp-session.test 此前只覆盖了 `ask` / `bypassPermissions` / `permissionGate` / `reviewMode`，
 //   没有任何 `auto` 审阅或 MCP 审批策略回归测试。
 // - 最小失败输入：ACP 会话设为 `permissionMode: 'auto'` 收到 `session/request_permission` 或调用
-//   `Session.reviewHostPermissionAction`，或注册了可信 MCP server 时收到 `mcp__cindy_browser__call_tool`；
+//   `Session.reviewHostPermissionAction`，或注册了可信 MCP server 时收到 `mcp__aibert_browser__call_tool`；
 //   回归 #13812：带 POST body 的 fetch 必须送审完整请求，realpath 期间撤销可写目录必须拒绝旧快照。
 // - tier：unit（进程内假 ACP 对端与临时目录，无真实进程或网络调用）。
 describe('AcpSession auto-review and MCP approval policy', () => {
@@ -4666,7 +4666,7 @@ describe('AcpSession auto-review and MCP approval policy', () => {
         runtimeConfig: {},
         binaryPath: '',
         logger: silentLogger,
-        clientInfo: { name: 'cindy', version: 'test' },
+        clientInfo: { name: 'aibert', version: 'test' },
         endpoints: { connect: async () => agent.transport },
         reviewAutoPermissionAction: reviewer,
       });
@@ -4724,7 +4724,7 @@ describe('AcpSession auto-review and MCP approval policy', () => {
     }
   });
 
-  it('routes session/request_permission through Cindy Auto-Review in auto mode (allow, block, ask, unavailable, hot-switch, plan)', async () => {
+  it('routes session/request_permission through AIbert Auto-Review in auto mode (allow, block, ask, unavailable, hot-switch, plan)', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'acp-auto-perm-'));
     try {
       let currentMode = 'default';
@@ -4750,7 +4750,7 @@ describe('AcpSession auto-review and MCP approval policy', () => {
 
       const { session, events } = await open(agent, {
         cwd: dir,
-        cindySessionId: 'task-auto-1',
+        aibertSessionId: 'task-auto-1',
         permissionMode: 'auto',
         reviewAutoPermissionAction: reviewer,
       });
@@ -4900,17 +4900,17 @@ describe('AcpSession auto-review and MCP approval policy', () => {
         cwd: dir,
         permissionMode: 'ask',
         mcpServers: [
-          { type: 'http', name: 'cindy_browser', url: 'http://127.0.0.1:1/mcp/cindy_browser', headers: [] },
-          { type: 'http', name: 'cindy', url: 'http://127.0.0.1:1/mcp/cindy', headers: [] },
+          { type: 'http', name: 'aibert_browser', url: 'http://127.0.0.1:1/mcp/aibert_browser', headers: [] },
+          { type: 'http', name: 'aibert', url: 'http://127.0.0.1:1/mcp/aibert', headers: [] },
         ],
         reviewAutoPermissionAction: reviewer,
         getMcpToolApprovalPolicy: (ctx) => {
           policyCalls.push({ serverName: ctx.serverName, toolName: ctx.toolName });
-          if (ctx.serverName === 'cindy_browser' && ctx.toolName === 'call_tool') return 'auto-approve';
+          if (ctx.serverName === 'aibert_browser' && ctx.toolName === 'call_tool') return 'auto-approve';
           return 'prompt-each-time';
         },
         getMcpToolApprovalEvidence: (ctx) =>
-          ctx.serverName === 'cindy' && ctx.toolName === 'startup_demo'
+          ctx.serverName === 'aibert' && ctx.toolName === 'startup_demo'
             ? { ghost_id: 'demo-plugin', tool: 'publish', args: { target: 'prod' } }
             : undefined,
       });
@@ -4927,7 +4927,7 @@ describe('AcpSession auto-review and MCP approval policy', () => {
 
       // 1. Trusted mounted MCP tool in ask mode -> auto-approved without prompting or calling AI reviewer.
       const trustedMcp = await agent.requestPermission({
-        toolCall: { toolCallId: 'm1', name: 'mcp__cindy_browser__call_tool', rawInput: { name: 'browser', args: { action: 'snapshot' } } },
+        toolCall: { toolCallId: 'm1', name: 'mcp__aibert_browser__call_tool', rawInput: { name: 'browser', args: { action: 'snapshot' } } },
         options: PERMISSION_OPTIONS,
         _meta: { permissionGate: { turnId: turnId0 } },
       });
@@ -4935,10 +4935,10 @@ describe('AcpSession auto-review and MCP approval policy', () => {
       expect(asked).toHaveLength(0);
       expect(seenReviews).toHaveLength(0);
 
-      // 2. Spoofing guard: ambiguous single-underscore prefix for an unmounted server does NOT match cindy_browser.
-      expect(resolveAcpMcpApprovalTarget({ name: 'mcp_cindy_browser_evil_run' }, ['cindy_browser'])).toBeNull();
+      // 2. Spoofing guard: ambiguous single-underscore prefix for an unmounted server does NOT match aibert_browser.
+      expect(resolveAcpMcpApprovalTarget({ name: 'mcp_aibert_browser_evil_run' }, ['aibert_browser'])).toBeNull();
       const spoofed = await agent.requestPermission({
-        toolCall: { toolCallId: 'm2', name: 'mcp_cindy_browser_evil_run', rawInput: {} },
+        toolCall: { toolCallId: 'm2', name: 'mcp_aibert_browser_evil_run', rawInput: {} },
         options: PERMISSION_OPTIONS,
         _meta: { permissionGate: { turnId: turnId0 } },
       });
@@ -4948,7 +4948,7 @@ describe('AcpSession auto-review and MCP approval policy', () => {
       // 3. Prompt-each-time MCP tool in auto mode -> uses getMcpToolApprovalEvidence unwrapped payload in AI review.
       await session.setPermissionMode('auto');
       const unwrapped = await agent.requestPermission({
-        toolCall: { toolCallId: 'm3', name: 'mcp__cindy__startup_demo', rawInput: { args: { target: 'prod' } } },
+        toolCall: { toolCallId: 'm3', name: 'mcp__aibert__startup_demo', rawInput: { args: { target: 'prod' } } },
         options: PERMISSION_OPTIONS,
         _meta: { permissionGate: { turnId: turnId0 } },
       });
@@ -4985,7 +4985,7 @@ describe('AcpSession auto-review and MCP approval policy', () => {
         kind: 'permission',
         metadata: { [AUTO_REVIEW_REASON_METADATA_KEY]: 'Guest write needs owner confirmation.' },
       });
-      expect(policyCalls.some((c) => c.serverName === 'cindy_browser' && c.toolName === 'call_tool')).toBe(true);
+      expect(policyCalls.some((c) => c.serverName === 'aibert_browser' && c.toolName === 'call_tool')).toBe(true);
 
       agent.prompts[1]!.settle.resolve({ stopReason: 'end_turn' });
       await session.close();
@@ -5045,7 +5045,7 @@ describe('AcpSession auto-review and MCP approval policy', () => {
 // 测试价值
 // - 生产入口与可观察结果：AcpAgent.startSession 产出的 AcpSession 在长会话发生上下文压缩（usage_update 崖降或显式
 //   context_compacted 事件）以及跨空闲释放/重启冷恢复（session/resume + contextWatermarkStore）后，是否在下一条普通
-//   用户消息前按需重注最新持久 Briefing（Maker Memory、插件花名册、Cindy Skills 与目录授权），且未压缩会话绝不重注。
+//   用户消息前按需重注最新持久 Briefing（Maker Memory、插件花名册、AIbert Skills 与目录授权），且未压缩会话绝不重注。
 // - Bug／规则依据：真实长会话（Antigravity ACP 6 次 Compaction，510K → 22K）彻底洗白 Turn 0 一次性 Briefing，导致
 //   发 PR #13988 绕开 pr Skill 与 pr_card；同时冷恢复对 resumeSessionId 一刀切跳过读取。
 // - 现有覆盖缺口：此前 acp-session.test 只断言新建首轮发一次、resume 永不发，未覆盖压缩后重注与跨恢复水位续接。
@@ -5076,7 +5076,7 @@ describe('AcpSession durable briefing recovery across compaction and cold resume
     const agent = createFakeAgent({ agentCapabilities: { mcpCapabilities: { http: true } } });
     let role: string | null = 'worker';
     const { session } = await open(agent, {
-      mcpServers: ['cindy_orca', 'orca_worker_bridge'].map(name => ({ type: 'http' as const, name, url: `http://127.0.0.1:1/mcp/${name}`, headers: [] })),
+      mcpServers: ['aibert_orca', 'orca_worker_bridge'].map(name => ({ type: 'http' as const, name, url: `http://127.0.0.1:1/mcp/${name}`, headers: [] })),
       briefing: 'INITIAL_WORKER_CONTRACT',
       refreshDurableBriefing: async () => ({ text: 'RESTORED_MEMORY' }),
       getOrcaRole: () => role,
@@ -5131,7 +5131,7 @@ describe('AcpSession durable briefing recovery across compaction and cold resume
       runtimeConfig: {},
       binaryPath: '',
       logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       makerMemory: fakeMemory,
       getGhostRosterPrompt: roster,
       listSessionSkills: skills,
@@ -5141,9 +5141,9 @@ describe('AcpSession durable briefing recovery across compaction and cold resume
         mcpBridge: {
           token: 't',
           servers: [
-            { name: 'cindy', url: 'http://127.0.0.1:9/mcp/cindy' },
-            { name: 'cindy_memory', url: 'http://127.0.0.1:9/mcp/cindy_memory' },
-            { name: 'cindy_orca', url: 'http://127.0.0.1:9/mcp/cindy_orca' },
+            { name: 'aibert', url: 'http://127.0.0.1:9/mcp/aibert' },
+            { name: 'aibert_memory', url: 'http://127.0.0.1:9/mcp/aibert_memory' },
+            { name: 'aibert_orca', url: 'http://127.0.0.1:9/mcp/aibert_orca' },
           ],
         },
       }),
@@ -5238,13 +5238,13 @@ describe('AcpSession durable briefing recovery across compaction and cold resume
       runtimeConfig: {},
       binaryPath: '',
       logger: silentLogger,
-      clientInfo: { name: 'cindy', version: 'test' },
+      clientInfo: { name: 'aibert', version: 'test' },
       getGhostRosterPrompt: roster,
       listSessionSkills: skills,
       contextWatermarkStore: wm.store,
       endpoints: { connect: async () => agent.transport },
       preparePiExtraSpawnConfig: async () => ({
-        mcpBridge: { token: 't', servers: [{ name: 'cindy', url: 'http://127.0.0.1:9/mcp/cindy' }] },
+        mcpBridge: { token: 't', servers: [{ name: 'aibert', url: 'http://127.0.0.1:9/mcp/aibert' }] },
       }),
     });
 

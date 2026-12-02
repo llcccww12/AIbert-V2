@@ -1,14 +1,14 @@
-import { SsrFBlockedError } from '@cindy/browser-control-runtime/ssrf-runtime';
+import { SsrFBlockedError } from '@aibert/browser-control-runtime/ssrf-runtime';
 import { app } from 'electron';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import manifest from '../shared/wallpaper-video-manifest.json';
 import type { WallpaperDownloadProgress } from '../shared/appearanceSettings.js';
-import { ingestClientWallpaper } from './cindy-media/ingest.js';
-import { resolveHashRef, blobUrl } from './cindy-media/blobStore.desktop.js';
-import { withClientWallpaperLock } from './cindy-media/clientWallpaperLock.js';
-import { recycleClientWallpapers } from './cindy-media/recycler.js';
+import { ingestClientWallpaper } from './local-media/ingest.js';
+import { resolveHashRef, blobUrl } from './local-media/blobStore.desktop.js';
+import { withClientWallpaperLock } from './local-media/clientWallpaperLock.js';
+import { recycleClientWallpapers } from './local-media/recycler.js';
 import { readBoundedFileNoFollow } from './utils/readBoundedFile.js';
 import { getClientEndpoint } from './clientEndpointsService.js';
 import { guardedOutboundFetch } from './maker-host/outbound-fetch.desktop.js';
@@ -90,7 +90,7 @@ async function ensureWallpaperAsset(
         const source = new URL(base.replace(/\/+$/, '') + '/wallpapers/' + key);
         if (source.protocol !== 'https:' || source.username || source.password)
           throw new Error('Invalid wallpaper CDN');
-        temporaryDirectory = await fs.mkdtemp(path.join(app.getPath('temp'), 'cindy-wallpaper-'));
+        temporaryDirectory = await fs.mkdtemp(path.join(app.getPath('temp'), 'aibert-wallpaper-'));
         const targetPath = path.join(temporaryDirectory, key);
         await download({
           url: source.href,

@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { build } from 'esbuild';
 import { runInNewContext } from 'node:vm';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const examples = path.resolve(scriptDir, '../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages');
+const examples = path.resolve(scriptDir, '../resources/system-skills/plugin-creator/references/examples/interactive-pages');
 export async function authorFixture(mode, temporary, transform = fixture => fixture) {
   assert.ok(['static', 'loader', 'files'].includes(mode), 'Unknown author example');
   const source = path.join(examples, mode);
@@ -85,11 +85,11 @@ async function verifyLoaderMain(main) {
   assert.equal(staged.structuredContent.offline, true);
   assert.equal((await call('api_write', { path: '/api/imports/confirm', body: { batchId: staged.structuredContent.batchId }, idempotencyKey: 'three' })).structuredContent.status, 'confirmed');
   assert.ok(libraryWrites.at(-1).content.includes('"R-1","record"'));
-  // Chat handoff (cindy_handoff_files): the first screen lists name and size with the reference on the
+  // Chat handoff (aibert_handoff_files): the first screen lists name and size with the reference on the
   // button and carries no file content or staged preview; clicking hands the reference to upload_files.
   const handoffRef = 'handoff:0f8e2b4c-1d2a-4c3b-9e8f-7a6b5c4d3e2f';
   const handoffFile = { ref: handoffRef, name: '订单<b>.csv', mimeType: 'text/csv', size: 1234, sha256: 'a'.repeat(64), createdAt: 1, expiresAt: 2 };
-  const handedOff = (await call('import_file', { cindy_handoff_files: [handoffFile] }))._meta.view.html;
+  const handedOff = (await call('import_file', { aibert_handoff_files: [handoffFile] }))._meta.view.html;
   assert.ok(handedOff.includes('data-file-ref="' + handoffRef + '"') && handedOff.includes('订单&lt;b&gt;.csv') && handedOff.includes('1234 字节'));
   assert.ok(handedOff.includes('离线示例：只显示名称和大小'));
   const firstScreen = handedOff.slice(handedOff.indexOf('<main id="content">'), handedOff.indexOf('</main>'));
@@ -128,7 +128,7 @@ async function verifyLoaderMain(main) {
   // Live handoff: import_file asks the backend for the page with only ref/name/mimeType/size and uploads
   // nothing; upload_files sends handoff references through upload.handoff, never as library paths.
   response = { ok: true, status: 200, body: JSON.stringify({ html: '<!doctype html><p>files</p>' }) };
-  const liveFiles = await live('import_file', { cindy_handoff_files: [handoffFile] });
+  const liveFiles = await live('import_file', { aibert_handoff_files: [handoffFile] });
   assert.equal(liveFiles._meta.view.html, '<!doctype html><p>files</p>');
   assert.equal(new URL(network.at(-1).url).pathname, '/view');
   assert.equal(network.at(-1).upload, undefined);
@@ -155,7 +155,7 @@ export async function packAuthorFixture({ manifest, main, html, assets = {} }, t
   await writeFile(htmlPath, html);
   // Integration tier: real Forge packing validates safe paths, version, resource file and archive.
   const packer = path.join(temporary, 'author-packer.cjs');
-  await build({ stdin: { contents: "export { packGhostDir, FORGE_GUIDE } from '../src/main/cindy-brain/forge.ts'; export { extractForgeGuideSection } from '../../../packages/cindy-tools/src/ghost/forgeGuideSections.ts';", resolveDir: scriptDir },
+  await build({ stdin: { contents: "export { packGhostDir, FORGE_GUIDE } from '../src/main/plugin-runtime/forge.ts'; export { extractForgeGuideSection } from '../../../packages/aibert-tools/src/ghost/forgeGuideSections.ts';", resolveDir: scriptDir },
     bundle: true, platform: 'node', format: 'cjs', outfile: packer, external: ['electron'],
     plugins: [{ name: 'author-guide-raw', setup(builder) {
       builder.onResolve({ filter: /\?raw$/ }, args => ({ path: path.resolve(args.resolveDir, args.path.slice(0, -4)), namespace: 'raw' }));

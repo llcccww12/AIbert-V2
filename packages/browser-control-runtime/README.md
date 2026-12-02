@@ -1,7 +1,7 @@
-# @cindy/browser-control-runtime
+# @aibert/browser-control-runtime
 
 Neutral, in-process browser-automation runtime for Cindy. Exposes a small,
-stable contract (`BrowserControlRuntime`) that the `cindy_browser` MCP and the
+stable contract (`BrowserControlRuntime`) that the `aibert_browser` MCP and the
 desktop host drive — without depending on any upstream product API or surfacing
 an upstream product name in product code.
 
@@ -32,14 +32,14 @@ upstream/
   BUILD-PLAN.md               历史设计笔记
 ```
 
-> **改这块代码前先读 `upstream/MAINTAINING.md`** —— 它记录了集成层(desktop host + cindy_browser MCP)以及所有踩过的坑与不变量。
+> **改这块代码前先读 `upstream/MAINTAINING.md`** —— 它记录了集成层(desktop host + aibert_browser MCP)以及所有踩过的坑与不变量。
 
 ## Updating from upstream
 
 ```
 pnpm sync:browser-runtime --ref=<commit-or-branch>
-pnpm --filter @cindy/browser-control-runtime build   # surfaces any shim gaps
-pnpm --filter @cindy/browser-control-runtime test     # contract + SSRF guard
+pnpm --filter @aibert/browser-control-runtime build   # surfaces any shim gaps
+pnpm --filter @aibert/browser-control-runtime test     # contract + SSRF guard
 ```
 
 `_generated/**` is regenerated wholesale; never hand-edit it. To change behavior,

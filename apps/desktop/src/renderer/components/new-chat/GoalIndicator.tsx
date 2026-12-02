@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { formatSessionDuration } from '@/lib/sessionDurationFormat';
 import { Button } from '@/components/ui/button';
 import { ErrorNotice } from '@/components/ui/error-notice';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 /**
  * GoalIndicator —— 会话内 /goal 进行中的状态 chip(composer 上方)。
  *

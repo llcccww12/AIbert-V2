@@ -13,7 +13,7 @@
  * 本类只做 JSONL framing 之上的请求/响应关联与事件分发, 不感知字节流来源。
  */
 
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import type { Logger } from '../../interfaces/logger.js';
 
 import type { PiDisconnectReason, PiTransport } from './transport.js';
@@ -147,7 +147,7 @@ export class PiRpcProcess {
    * #3696 定界诊断:成功轮的正文可能整帧消失(jsonl 有正文、DB/UI 均无),离线
    * 无法复现。这里按事件类型计数、在 message_end/agent_settled 落两行元数据日志
    * (块类型与字符数,不含任何消息内容),让下一次复现能区分「pi 未发出该帧」
-   * 与「Cindy 收到后在下游丢失」。
+   * 与「AIbert 收到后在下游丢失」。
    */
   private readonly eventFrameCounts = new Map<string, number>();
 

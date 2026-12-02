@@ -3,7 +3,7 @@
  * 结算只认自己那次登记；补落的行在暂存那一刻就取好，换了账号不再写。
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 
 import { createProviderGroupHeldRecovery, createProviderGroupHeldTurnErrors } from '../heldTurnErrors';
 import { createProviderGroupHeldWorkerTerminals } from '../heldWorkerTerminals';

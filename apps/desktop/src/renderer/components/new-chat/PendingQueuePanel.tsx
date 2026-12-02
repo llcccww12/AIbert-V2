@@ -46,7 +46,7 @@ import { useBotProfiles } from '@/features/bots/botStore';
 import { cn } from '@/lib/utils';
 import type { QueuedMessage } from '@/lib/makerChatStore';
 import { QueueSourceDeviceTag } from '@/components/chat/MessageSourceLabels';
-import { messageSourceIdEntries } from '@cindy/maker-shared/message-source';
+import { messageSourceIdEntries } from '@aibert/maker-shared/message-source';
 import {
   activatePendingQueueRowFocus,
   activatePendingQueueRowHover,

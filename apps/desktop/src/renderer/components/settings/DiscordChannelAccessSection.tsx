@@ -52,7 +52,7 @@ function missingPermissionKeys(
  *
  * - 设置 → IM 机器人 → Discord（个人 bot）：只有主人。
  * - 伙伴设置 →「消息平台」某条 Discord 连接（传 `members`）：「更多设置」里多一个「允许频道成员使用」，默认关；
- *   开启后成员沿用该伙伴既有的权限、工具与共享记忆（见 cindy-bots-runtime.md）。白名单按连接各一份，
+ *   开启后成员沿用该伙伴既有的权限、工具与共享记忆（见 bot-runtime.md）。白名单按连接各一份，
  *   `sourceKey` 是连接 id。
  */
 export function DiscordChannelAccessSection({

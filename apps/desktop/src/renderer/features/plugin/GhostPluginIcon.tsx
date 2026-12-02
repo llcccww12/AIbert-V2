@@ -5,7 +5,7 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
-import { ANTIGRAVITY_MARK_PATH, isAntigravityPluginId, isAntigravityPluginName } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_PATH, isAntigravityPluginId, isAntigravityPluginName } from '@aibert/maker-shared/branding';
 import {
   CalendarDays,
   Code2,

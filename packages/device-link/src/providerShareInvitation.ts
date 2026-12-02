@@ -3,15 +3,14 @@
  * 两个官方区域之间选择，从不直接当作请求目标。
  */
 import { isProviderShareInvitation } from './providerShareApi.js';
-import { sharedTaskInvitationServer, type SharedTaskInvitationApp } from './sharedTaskInvitation.js';
+import { isSharedTaskInvitationApp, sharedTaskInvitationServer, type SharedTaskInvitationApp } from './sharedTaskInvitation.js';
 
 export const PROVIDER_SHARE_INVITATION_PATH = '/provider-share/join';
 export const PROVIDER_SHARE_LINK_TTL_MS = 5 * 60_000;
-const APPS = new Set(['cindy', 'cindycn', 'cindydev']);
 
-export function buildProviderShareLink(invitation: string, server: string, app: SharedTaskInvitationApp = 'cindy'): string {
+export function buildProviderShareLink(invitation: string, server: string, app: SharedTaskInvitationApp = 'aibert'): string {
   const base = sharedTaskInvitationServer(server);
-  if (!isProviderShareInvitation(invitation) || !base || !APPS.has(app)) throw new Error('Invalid provider share invitation');
+  if (!isProviderShareInvitation(invitation) || !base || !isSharedTaskInvitationApp(app)) throw new Error('Invalid provider share invitation');
   return `${base}${PROVIDER_SHARE_INVITATION_PATH}#${invitation}${app === 'cindy' ? '' : '?app=' + app}`;
 }
 
@@ -21,12 +20,12 @@ export interface ProviderShareInvitationIntent {
   server: string;
 }
 
-/** Strict custom-scheme handoff: `cindy://provider-share/join?invitation=…&server=…`. */
+/** Strict custom-scheme handoff: `aibert://provider-share/join?invitation=…&server=…`. */
 export function parseProviderShareInvitationIntent(value: string): ProviderShareInvitationIntent | null {
   if (value.length > 4096) return null;
   try {
     const url = new URL(value);
-    if (!['cindy:', 'cindycn:', 'cindydev:'].includes(url.protocol) || url.username || url.password || url.port || url.hash) return null;
+    if (!isSharedTaskInvitationApp(url.protocol.slice(0, -1)) || url.username || url.password || url.port || url.hash) return null;
     if (url.host !== 'provider-share' || url.pathname !== '/join') return null;
     if ([...url.searchParams.keys()].some((key) => key !== 'invitation' && key !== 'server')) return null;
     if (url.searchParams.getAll('invitation').length !== 1 || url.searchParams.getAll('server').length !== 1) return null;
@@ -49,7 +48,7 @@ export function parseProviderShareLink(input: string): ProviderShareInvitationIn
     const url = new URL(links[0].replace(/[.,;!?]+$/, ''));
     if (url.search || url.username || url.password) return null;
     const [invitation, hint, extra] = url.hash.slice(1).split('?');
-    if (extra !== undefined || (hint !== undefined && !/^app=(cindy|cindycn|cindydev)$/.test(hint))) return null;
+    if (extra !== undefined || (hint !== undefined && (!hint.startsWith('app=') || !isSharedTaskInvitationApp(hint.slice(4))))) return null;
     if (!isProviderShareInvitation(invitation)) return null;
     const server = sharedTaskInvitationServer(url.origin + url.pathname.slice(0, -PROVIDER_SHARE_INVITATION_PATH.length));
     return server ? { invitation, server } : null;

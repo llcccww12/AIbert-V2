@@ -25,7 +25,7 @@ flowchart TB
 ### 生命周期与单写者决策
 
 - Host 是独立常驻服务。Desktop 不托管或自动启动 Host 子进程；Web、Electron 与 Mobile 断开连接不能停止 Runtime 或 Agent。
-- 同一 profile 只允许一个 Host 实例：Host 在打开存储前取得 `<dataDir>/cindy-host-runtime-<owner>.lock.db` 的 SQLite 独占锁（复用 `@cindy/maker-core/runtime-owner-lock`），拿不到就报告 `runtime.state=blocked` 且不打开数据库。端口占用只是额外一层。Desktop 自身尚未接入同一把锁，收敛待办见下。
+- 同一 profile 只允许一个 Host 实例：Host 在打开存储前取得 `<dataDir>/cindy-host-runtime-<owner>.lock.db` 的 SQLite 独占锁（复用 `@aibert/maker-core/runtime-owner-lock`），拿不到就报告 `runtime.state=blocked` 且不打开数据库。端口占用只是额外一层。Desktop 自身尚未接入同一把锁，收敛待办见下。
 - 最终数据库写者只有 Host。Electron 不得在 Host 外打开同一 SQLite 写连接。把 Desktop Runtime 转交 Host 前，必须建立跨进程的 Runtime/DB 所有权门，旧 Desktop 在 Host 持有时进入 API 客户端模式；不能以双 Runtime、双写或第二份数据库作为过渡方案。
 - Linux 由 user systemd 管理；macOS/Windows 由独立 Host 命令/服务管理。`cindy-desktop` 只发现并连接现有 Host，不负责生成另一个 Host。服务安装与平台启停细节属于后续阶段。
 - Mobile 迁移期间继续使用当前 Device Link 通道；直连 Host 是后续迁移，不能先移除旧通道。
@@ -52,10 +52,10 @@ flowchart LR
 | 能力 | 当前生产位置 | 当前边界与迁移约束 |
 | --- | --- | --- |
 | Agent Runtime | `packages/maker-core/src/maker.ts` (`Maker`)、`packages/maker-core/src/agents/`；Desktop 装配在 `apps/desktop/src/main/maker-host/index.ts` (`getMaker`) | `maker-core` 本身零 Electron；生产 `getMaker()` 约 2,300 行，构造期即读取 Electron 管理的二进制、创建 Desktop Memory Manager/Plugin Registry，并组装供应商、MCP 与宿主回调，不能直接从 Node Host 导入。Desktop 与 Host 必须最终共用注入式装配，不能保留两套不同的 Maker wiring。 |
-| Session 管理 | `Maker` 与 `Session` 在 `packages/maker-core/src/`；持久 metadata adapter 为 `apps/desktop/src/main/maker-host/session-storage.ts`；产品列表、历史与消息入口在 `apps/desktop/src/main/localDb/ipc/` | Host 必须接管现有 session/message 表与恢复路径；`apps/cindy-headless` 的 `headless_sessions` 是独立评测存储，不可作为 Cindy Host 数据源。 |
+| Session 管理 | `Maker` 与 `Session` 在 `packages/maker-core/src/`；持久 metadata adapter 为 `apps/desktop/src/main/maker-host/session-storage.ts`；产品列表、历史与消息入口在 `apps/desktop/src/main/localDb/ipc/` | Host 必须接管现有 session/message 表与恢复路径；`apps/aibert-headless` 的 `headless_sessions` 是独立评测存储，不可作为 Cindy Host 数据源。 |
 | OAuth / Cindy 账号 | `apps/desktop/src/main/authManager.ts`；协议状态机在 `packages/auth-client`；loopback/hosted callback 辅助逻辑在 `authLoopbackCallback.ts`、`authHostedCallback.ts` | `authManager.ts` 直接依赖 `BrowserWindow`、Electron `net`、`safeStorage`、`shell`、`powerMonitor` 及 Desktop 生命周期/IPC。OAuth 必须抽出平台无关 owner/token 操作，沿用现凭据库，不复制 token 文件。 |
 | Harness | Agent 实现位于 `packages/maker-core/src/agents/claude-code/`、`codex/`、`pi/`；安装与版本准备在 `apps/desktop/src/main/agent-binaries/` 与 `tools/` | Agent 类可由 Node 构造；生产可执行文件准备器直接读取 Electron `app.getPath('userData')`，Codex 启动器和代理配置也在 Main。Host 需要复用同一受校验二进制与用户数据路径。 |
-| Plugin | Plugin/意识运行时在 `apps/desktop/src/main/cindy-brain/`；Plugin OAuth 在 `main/plugin-oauth/`；Maker MCP/插件能力由 `maker-host/index.ts` 装配 | 执行、审批、存储与登录边界在 Main。UI/IPC 入口不能作为 Host Runtime；抽取必须遵守插件存量兼容要求，已安装与已批准插件升级后无需重装或重批。 |
+| Plugin | Plugin/意识运行时在 `apps/desktop/src/main/plugin-runtime/`；Plugin OAuth 在 `main/plugin-oauth/`；Maker MCP/插件能力由 `maker-host/index.ts` 装配 | 执行、审批、存储与登录边界在 Main。UI/IPC 入口不能作为 Host Runtime；抽取必须遵守插件存量兼容要求，已安装与已批准插件升级后无需重装或重批。 |
 | Local Storage | `apps/desktop/src/main/localDb/`、`apps/desktop/drizzle/`；凭据由 `authManager.ts` 与现有 Secret Store 管理 | Host 走 `localDb/startupCore.ts`：同一 `<userData>/cindy-<owner>.db`、同一 schema lease、同一 `runMigrations`、同一 CJK/vec 初始化。Desktop 的 `ensureReady` 仍负责对话框、瘦身 worker 与 dev drift 修复；两处收敛为待办，但不会同时写入同一 profile。 |
 | Mobile Device Link | `packages/device-link` 协议；Desktop Main 的 `apps/desktop/src/main/device-link/` 与 Mobile 调用端 | 迁移期间保持现状可用；未来通过 Host API 接入，完成互通证据前不能移除。 |
 
@@ -70,7 +70,7 @@ flowchart LR
 以 `apps/desktop/src/main/maker-host/index.ts` 为起点做 import 图 BFS（相对路径 + 直接包名，6 跳内判定）：
 
 - 177 个直接依赖中，**118 个在 6 跳内可达 `electron`**；
-- 其中 **36 个直接 `import 'electron'`**（`authManager`、`appSessionState`、`agent-binaries/index`、`cindy-brain/index`、`device-link/*`、`cindy-media/blobStore`、`local-agent/service`、`maker-host/{auth-adapters,pi-host,maker-memory-host,...}` 等）。
+- 其中 **36 个直接 `import 'electron'`**（`authManager`、`appSessionState`、`agent-binaries/index`、`plugin-runtime/index`、`device-link/*`、`local-media/blobStore`、`local-agent/service`、`maker-host/{auth-adapters,pi-host,maker-memory-host,...}` 等）。
 
 结论：不能靠一两个 seam 让 `getMaker()` 在 Node 中加载；共享装配必须把 Maker 组装移到只依赖 `maker-core` + 注入服务的新模块，并由 Desktop 适配 —— 这是一次独立的大重构，不能在阶段 1 顺带完成。按组划分的端口清单与分步计划见 [maker-assembly-extraction-plan.md](maker-assembly-extraction-plan.md)。`apps/host/src/boundary.test.mjs` 守住反向依赖：Host 源码一旦 import Electron 即失败。
 
@@ -95,7 +95,7 @@ flowchart LR
 | `POST /chat`（SSE） | 已验证（网关 lane） | 认证后把 `Session.onEvent` 原样转发为 SSE。真实回合实测：复用本机 `safe-storage` 的 Cindy 网关 key + `model-access-credentials.json` 的 endpoint，Claude Code CLI 真实运行并返回 `text:"OK"`，随后 `done`。模型必须属于账号可用清单（本机为 `anthropic/claude-sonnet-5-5`）；默认模型会返回 `user_model_access_denied`（真实上游拒绝）。 |
 | 历史消息 API | 已验证 | `GET /sessions/:id/messages` 与 `POST /api/messages/list` 复用 `chatHistoryReader`，Bearer 保护；真实 profile 192 条会话及消息在 Web 与 Desktop 客户端模式均正常展示。 |
 | 本地 API（阶段 3 收敛） | 已验证 | loopback `127.0.0.1:3456`；`/health` 公开，其余接口需 `<dataDir>/host-api-token`（0600）的 `Authorization: Bearer`。覆盖会话、消息、输入队列、设置读写（外观/布局/快捷键）、项目别名、最近工作目录，以及 `/api/auth/state` 与 `/api/auth/refresh`。 |
-| `cindy-host` Node 进程与 `GET /health` | 已验证 | `apps/host/src/main.ts` 绑定 `127.0.0.1:3456`，作为 user systemd 单元 `cindy-host.service` 常驻运行。持有生产 profile（`~/.config/CindyGlobal`）排他租约与 SQLite 写连接，`/health` 返回 `sessions: 192`、`runtime.state: ready`。 |
+| `cindy-host` Node 进程与 `GET /health` | 已验证 | `apps/host/src/main.ts` 绑定 `127.0.0.1:3456`，作为 user systemd 单元 `aibert-host.service` 常驻运行。持有生产 profile（`~/.config/AIbertGlobal`）排他租约与 SQLite 写连接，`/health` 返回 `sessions: 192`、`runtime.state: ready`。 |
 | 真实 Maker/Agent Runtime | 已验证（Host 持有） | Host 进程独占持有真实 Maker/Session 运行时与数据库写锁；桌面客户端模式下通过 `setMakerClientMode(true)` 阻断本地装配，所有请求代理至 Host。 |
 | 现有 session/message SQLite 与历史恢复 | 已验证 | 生产 profile（owner `cmv9i0xz401c8yg013q3zkqb0`）全部 192 条存量任务与消息完整接管，数据库安全推至 seq 129，`fuser -v` 验证单写者，无数据丢失。 |
 | Cindy 登录（`cindy-host login`） | 部分 | 复用 Desktop 的 authorize URL、PKCE、托管回调轮询与 session 记录；实测已生成与 Desktop 同形的 authorize URL 并完成对真实 auth 服务的 `getProviders`。**用户交互后的 code 兑换尚未实测**。 | 
@@ -108,7 +108,7 @@ flowchart LR
 | Mobile 并发访问 | 迁移期保留 | 当前 Device Link 必须持续可用；Host 直连未完成互通验收前不切断。 |
 | Memory、文件访问、多 Agent | 未验证 | 必须沿用生产入口逐项验证，不能以模块/接口存在作为行为证据。 |
 | Tray、原生菜单、窗口特效、桌面快捷键 | Electron 专属，暂留 | 最终由 `cindy-desktop` 持有；如浏览器不可提供则按迁移清单注明禁用与 TODO。 |
-| systemd user unit | 已验证 | `cindy-host.service` 与 `cindy-desktop.service` 均已安装并随 systemd 稳定常驻运行。 |
+| systemd user unit | 已验证 | `aibert-host.service` 与 `cindy-desktop.service` 均已安装并随 systemd 稳定常驻运行。 |
 
 ## 阶段 1 Host shell
 
@@ -124,7 +124,7 @@ flowchart LR
 
 ## 登录流程（阶段 2）
 
-- `cindy-host login [--org=<企业标识>] [--region=cn|global] [--method=<登录方式>]`：读取与 Desktop 相同的 `config/endpoint*.json`，构造 `CindyAuthClient`（`client_type=desktop`、本机 deviceId），生成 PKCE 与 `client_state`，走托管回调轮询（无 `authDesktopCallbackUrl` 时回退本机 loopback 服务），成功后把 session 记录写回同一 `safeStorage` 文件。
+- `cindy-host login [--org=<企业标识>] [--region=cn|global] [--method=<登录方式>]`：读取与 Desktop 相同的 `config/endpoint*.json`，构造 `AIbertAuthClient`（`client_type=desktop`、本机 deviceId），生成 PKCE 与 `client_state`，走托管回调轮询（无 `authDesktopCallbackUrl` 时回退本机 loopback 服务），成功后把 session 记录写回同一 `safeStorage` 文件。
 - 企业 SSO 未指定 `--region` 时，一次并行探测国内和国际区。唯一有效结果决定 SSO、回调和凭据的区域。一侧命中、另一侧请求失败或超时时，CLI 在打开登录页前说明无法确认的区域、本次使用的区域和如何指定区域重试。另一侧明确未找到企业 SSO 时直接继续。两区都命中时，命令报错并提示用 `--region=cn` 或 `--region=global` 重试。显式指定后只查询该区。这里选择的是登录区域，安装包区域和资料目录保持原样。
 - 个人账号沿用浏览器社交登录，email/phone 验证码流程未实现。
 - 未验证：真实浏览器完成授权后的 code 兑换与落盘、重启免登录、与 Desktop 交替运行。
@@ -142,7 +142,7 @@ flowchart LR
 
 ## 明确排除的参考实现
 
-`apps/cindy-headless` 是独立评测/任务执行器，具有自己的 `headless_sessions` 表、profile 和环境变量 API key 认证；它不是 Desktop Runtime 的 headless 启动方式。`feat/headless-server` 与 `feat/web-client` 仅按 issue #136 所列只读参考查看，不合并/摘取其实现，也不沿用其平行数据库、固定 provider、API key 登录或重写 SPA 决策。
+`apps/aibert-headless` 是独立评测/任务执行器，具有自己的 `headless_sessions` 表、profile 和环境变量 API key 认证；它不是 Desktop Runtime 的 headless 启动方式。`feat/headless-server` 与 `feat/web-client` 仅按 issue #136 所列只读参考查看，不合并/摘取其实现，也不沿用其平行数据库、固定 provider、API key 登录或重写 SPA 决策。
 
 
 逐项功能状态见 [功能保留清单](feature-parity.md)（阶段 7 台账，随验证更新）。
@@ -176,7 +176,7 @@ flowchart LR
 
 | 验收 | 证据 | 状态 |
 |---|---|---|
-| 关掉浏览器 Host 仍运行 | Host 是独立 Node 进程由 `cindy-host.service` 托管；关页后 `/health` 持续 `ready`，同一 pid 继续服务 `/api/*` | 已验证 |
+| 关掉浏览器 Host 仍运行 | Host 是独立 Node 进程由 `aibert-host.service` 托管；关页后 `/health` 持续 `ready`，同一 pid 继续服务 `/api/*` | 已验证 |
 | 重开浏览器恢复会话 | 认证态下刷新/新标签页恢复同一轮问答，Web 与 Desktop 读取同一份 192 条存量会话 | 已验证 |
 | Electron 不参与 Runtime | 客户端模式实测：`client mode: delegating`、所有会话/设置/认证通道由 Host 代理、`getMaker()` 抛错、`fuser -v` 证明 SQLite 库唯独 Host 持有 | 已验证 |
 

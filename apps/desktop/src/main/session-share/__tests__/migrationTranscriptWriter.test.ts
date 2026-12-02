@@ -50,9 +50,9 @@ describe('writeMigratedTranscript', () => {
     const tail = '\n{"type":"response_item","payload":{"type":"message","model_provider":"openai"}}\n';
     const target = path.join(dir, 'codex.jsonl');
     await writeMigratedTranscript(chunked(Buffer.from(JSON.stringify(header) + tail), 5), target,
-      { agent: 'codex-provider', modelProvider: 'cindy_gateway' });
+      { agent: 'codex-provider', modelProvider: 'aibert_gateway' });
     expect(fs.readFileSync(target, 'utf8')).toBe(
-      JSON.stringify({ ...header, payload: { ...header.payload, model_provider: 'cindy_gateway' } }) + tail);
+      JSON.stringify({ ...header, payload: { ...header.payload, model_provider: 'aibert_gateway' } }) + tail);
   });
 
   for (const [name, text] of Object.entries(samples)) {

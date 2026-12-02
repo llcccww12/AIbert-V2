@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createMaintenanceGate, digest, ingresses, readJson, atomicJson, shutdownEvidence, maintenanceActivitySample } from './gate.mjs';
 
 function fixture(t, overrides = {}) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-maintenance-gate-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-maintenance-gate-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   let at = 1_000_000;
   const binding = {instanceId:'instance-test',deviceId:'device-test',statefulSetUid:'set-test',pvcUid:'pvc-test'};

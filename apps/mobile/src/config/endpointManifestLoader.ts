@@ -5,7 +5,7 @@ import {
   type ClientEndpointRegion,
   type EndpointManifestFetchResult,
   type ResilientEndpointDeps,
-} from '@cindy/maker-shared/client-endpoints';
+} from '@aibert/maker-shared/client-endpoints';
 
 /** No env import: both startup and env's cross-region loader use this adapter. */
 export async function fetchMobileEndpointManifest(
@@ -54,7 +54,7 @@ export function resolveMobileEndpointManifest(
   const sourceUrl = baseUrl
     ? `${baseUrl.replace(/\/+$/, '')}/endpoint.json`
     : '';
-  const key = `cindy.mobile.endpoint-manifest.v1.${region}.${encodeURIComponent(sourceUrl)}`;
+  const key = `aibert.mobile.endpoint-manifest.v1.${region}.${encodeURIComponent(sourceUrl)}`;
   return resolveResilientEndpointManifest({
     region,
     sourceUrl,

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Chrome --user-data-dir joins CONFIG_DIR at launch. Vite's main bundle
- * require()s @cindy/browser-control-runtime before index.ts body, so the pin
+ * require()s @aibert/browser-control-runtime before index.ts body, so the pin
  * must sit after the last userData setPath, refresh the live CONFIG_DIR
  * binding, and happen before dispatch.
  */
@@ -24,7 +24,7 @@ describe('browser runtime dir startup pin', () => {
     expect(refreshIdx).toBeGreaterThan(pinIdx);
     expect(bootstrapIdx).toBeGreaterThan(refreshIdx);
     expect(indexSource).toContain("if (!process.env.XDT_BROWSER_RUNTIME_DIR)");
-    expect(indexSource).toContain("from '@cindy/browser-control-runtime/config-dir'");
-    expect(indexSource).not.toMatch(/from ['"]@cindy\/browser-control-runtime['"]/);
+    expect(indexSource).toContain("from '@aibert/browser-control-runtime/config-dir'");
+    expect(indexSource).not.toMatch(/from ['"]@aibert\/browser-control-runtime['"]/);
   });
 });

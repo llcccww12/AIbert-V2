@@ -1,6 +1,6 @@
-import type { AgentKind, Effort, Maker, Session } from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
-import { captureMessageDispatchRoute } from '@cindy/maker-shared/message-source';
+import type { AgentKind, Effort, Maker, Session } from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
+import { captureMessageDispatchRoute } from '@aibert/maker-shared/message-source';
 import {
   applyPendingAgentSwitchIfIdle,
   createPendingAgentSwitchRegistry,
@@ -120,7 +120,7 @@ import { createHostTurnSettlement } from './turn-settlement.ts';
 import { getCurrentDbClientSnapshot } from '../../../desktop/src/main/localDb/client/current.js';
 import { getSessionEffort, getSessionFastMode, setSessionEffort as restoreEffort, setSessionFastMode as restoreFastMode } from '../../../desktop/src/main/maker-host/session-effort-store.js';
 import { readRuntimePluginSettings } from '../../../desktop/src/main/maker-host/runtime-plugin-settings.js';
-import { RuntimePluginControlError } from '../../../desktop/src/main/cindy-brain/runtimeControl.js';
+import { RuntimePluginControlError } from '../../../desktop/src/main/plugin-runtime/runtimeControl.js';
 import { closeRejectedRuntimeAndRestoreControlStores } from '../../../desktop/src/main/maker-ipc/runtimeSetModel.js';
 import { createSessionControlRuntimeWriter } from '../../../desktop/src/main/maker-ipc/sessionControlRuntimeWriter.js';
 import { shouldApplyExclusiveProviderRerouteLive } from '../../../desktop/src/main/maker-host/model-route-guard-catalog.js';

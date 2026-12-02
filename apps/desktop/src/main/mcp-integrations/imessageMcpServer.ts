@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import type { LiziMcpSessionContext } from '@cindy/mcps';
+import type { LiziMcpSessionContext } from '@aibert/mcps';
 import { readChannelToolScope, type IMessageToolScope } from '../im/shared/channelToolScope';
 
 /** Credentials and webhook administration never enter this tool surface. */
@@ -14,7 +14,7 @@ export function createIMessageMcpServer(deps: { getSessionContext(): LiziMcpSess
    */
   laneScope?(context: LiziMcpSessionContext): Promise<IMessageToolScope | null>;
 }): McpServer {
-  const server = new McpServer({ name: 'cindy_imessage', version: '1.0.0' });
+  const server = new McpServer({ name: 'aibert_imessage', version: '1.0.0' });
   const result = (value: unknown, isError = false) => ({
     content: [{ type: 'text' as const, text: JSON.stringify(value) }], ...(isError ? { isError: true } : {}),
   });

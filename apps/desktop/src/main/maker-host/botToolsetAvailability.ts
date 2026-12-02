@@ -1,4 +1,4 @@
-import { buildBotMemoryScopeKey, type McpProvider } from '@cindy/maker-core';
+import { buildBotMemoryScopeKey, type McpProvider } from '@aibert/maker-core';
 import { isBotToolsetAvailableOnTarget, type BotToolsetContext } from '../../shared/botRemoteCapabilities.js';
 import { pluginIdForKnownProviderName } from './plugins/builtin-plugins.js';
 

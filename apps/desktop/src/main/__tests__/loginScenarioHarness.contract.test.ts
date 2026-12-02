@@ -29,9 +29,9 @@ const viteMainConfigSource = readFileSync(
 describe('authManager 注入点(静态源码断言)', () => {
   it('经静态 import 使用 fixtures(main 禁运行时动态 import)', () => {
     expect(authManagerSource).toContain(
-      "import { resolveLoginScenarioFetch } from '@cindy/auth-client/fixtures'",
+      "import { resolveLoginScenarioFetch } from '@aibert/auth-client/fixtures'",
     );
-    expect(authManagerSource).not.toContain("import('@cindy/auth-client/fixtures')");
+    expect(authManagerSource).not.toContain("import('@aibert/auth-client/fixtures')");
   });
 
   it('guard 写死为 !app.isPackaged + XDT_LOGIN_SCENARIO(附录 A 值域 env)', () => {
@@ -39,20 +39,20 @@ describe('authManager 注入点(静态源码断言)', () => {
     expect(authManagerSource).toContain('scenario: process.env.XDT_LOGIN_SCENARIO');
   });
 
-  it('注入形态 = 真实 CindyAuthClient + fetch 构造参数(scenarioFetch ?? 真 fetch)', () => {
+  it('注入形态 = 真实 AIbertAuthClient + fetch 构造参数(scenarioFetch ?? 真 fetch)', () => {
     // #10627: diagnostics wrap both transports; the production fallback and
     // dev-only scenario must still feed the real client's fetch option.
     expect(authManagerSource).toMatch(
       /fetch:\s*withProviderResponseDiagnostics\(\s*scenarioFetch \?\? desktopAuthFetch/,
     );
     expect(authManagerSource).toMatch(/const desktopAuthFetch[^=]*= [^\n]+net\.fetch\(/);
-    // 不替换 client、不 fake 方法:注入点仍是唯一的 new CindyAuthClient 构造
-    expect(authManagerSource.match(/new CindyAuthClient\(/g)).toHaveLength(1);
+    // 不替换 client、不 fake 方法:注入点仍是唯一的 new AIbertAuthClient 构造
+    expect(authManagerSource.match(/new AIbertAuthClient\(/g)).toHaveLength(1);
   });
 
   it('vite.main.config 挂了生产 stub alias(build-time 排除双保险)', () => {
     expect(viteMainConfigSource).toContain("mode === 'production'");
-    expect(viteMainConfigSource).toContain("find: '@cindy/auth-client/fixtures'");
+    expect(viteMainConfigSource).toContain("find: '@aibert/auth-client/fixtures'");
     expect(viteMainConfigSource).toContain('loginScenarios.production-stub.ts');
   });
 

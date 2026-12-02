@@ -7,7 +7,7 @@
  * Cindy interface language. String leaves are getters for that reason — do not
  * spread or snapshot this pack.
  */
-import type { IMUnsupportedEntry } from '@cindy/im';
+import type { IMUnsupportedEntry } from '@aibert/im';
 
 import { imText } from '../shared/imText.desktop';
 import type { ImUiTextPack } from '../shared/types';

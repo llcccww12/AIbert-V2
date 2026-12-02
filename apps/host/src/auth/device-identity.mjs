@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { parseAuthSessionRecord, serializeAuthSessionRecord } from '@cindy/auth-client';
+import { parseAuthSessionRecord, serializeAuthSessionRecord } from '@aibert/auth-client';
 
 const validId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
 export function readSessionDeviceId(raw) {

@@ -1,4 +1,4 @@
-import type { AgentEvent, Maker, Session, PiManagedPackageRuntimeConvergence } from '@cindy/maker-core';
+import type { AgentEvent, Maker, Session, PiManagedPackageRuntimeConvergence } from '@aibert/maker-core';
 
 import type { PiPackagesChangeOrigin } from './pi-package-store.js';
 

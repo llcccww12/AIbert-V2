@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import manifest from '../../../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/host-ui/ghost.json';
+import manifest from '../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/host-ui/ghost.json';
 import { getApprovedGhostHostUi, type InstalledGhost } from '../../../src/shared/ghost';
 import type { Session } from '../../../src/renderer/lib/ccAgent.types';
-import { PluginUiProvider, PluginUiSlotControls, PluginUiSidebarSections, readPluginUiEntries } from '../../../src/renderer/cindy-brain/PluginUiContributions';
-import { PluginUiCompletionBridge, type PluginUiCompletionResult } from '../../../src/renderer/cindy-brain/PluginUiCompletionBridge';
+import { PluginUiProvider, PluginUiSlotControls, PluginUiSidebarSections, readPluginUiEntries } from '../../../src/renderer/plugin-runtime/PluginUiContributions';
+import { PluginUiCompletionBridge, type PluginUiCompletionResult } from '../../../src/renderer/plugin-runtime/PluginUiCompletionBridge';
 import { AtMentionPanel } from '../../../src/renderer/components/new-chat/AtMentionPanel';
 import { ThumbnailStrip, AttachmentRejectionStrip } from '../../../src/renderer/components/new-chat/ComposerAttachments';
 import { useAttachments } from '../../../src/renderer/hooks/useAttachments';

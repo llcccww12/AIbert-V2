@@ -9,4 +9,4 @@ export {
   type RateHistory,
   type RateSample,
   type TokenSpeedSnapshot,
-} from '@cindy/maker-shared/usage-format';
+} from '@aibert/maker-shared/usage-format';

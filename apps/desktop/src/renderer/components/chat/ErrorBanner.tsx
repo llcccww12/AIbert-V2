@@ -1,6 +1,6 @@
 import type { ReconnectHandoff } from '../../../shared/agentInputQueue';
 import { localizeOutputLimit } from './outputLimitI18n';
-import { type OutputLimitDetails } from '@cindy/maker-shared';
+import { type OutputLimitDetails } from '@aibert/maker-shared';
 import { isMemberBudgetPaused } from '../../../shared/providerShareBudget';
 import { remoteAgentLimitErrorKey } from '../../../shared/remoteAgentLimits';
 import { sharedTaskRecoveryFor } from '../../../shared/sharedTaskRecovery';
@@ -13,8 +13,8 @@ import type { NoticeExplainContent } from '@/components/ui/notice-explain-popove
 import { buildChatErrorExplain, resolveExternalErrorProviderName } from '@/lib/chatErrorExplain';
 import { renderProviderErrorExplanation } from './ProviderErrorExplanation';
 import { AutoReviewRecoveryActions } from './AutoReviewRecoveryActions';
-import { isSharedTaskPeer } from '@cindy/device-link';
-import { isCodexGatewayWireModel, isOpenAiSubscriptionProvider } from '@cindy/model-providers';
+import { isSharedTaskPeer } from '@aibert/device-link';
+import { isCodexGatewayWireModel, isOpenAiSubscriptionProvider } from '@aibert/model-providers';
 import { useProviders } from '@/hooks/useProviders';
 /**
  * ErrorBanner — 错误横幅 + Retry / Cancel
@@ -33,13 +33,13 @@ import { useProviders } from '@/hooks/useProviders';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { providerDisplayNameById } from '@/lib/providerDisplayName';
-import { isCodexResumeNotReadyProjectionError } from '@cindy/maker-shared/agent-input-projection';
+import { isCodexResumeNotReadyProjectionError } from '@aibert/maker-shared/agent-input-projection';
 import {
   canOfferCodexHistoryRecovery,
   isAcpAccountVerificationRequiredError,
   isAcpSignInRequiredStartupError,
   isAccountUsageLimitReachedText,
-  isCindyGatewayProxyTokenInvalidError,
+  isAIbertGatewayProxyTokenInvalidError,
   isProviderSafetyRefusalError,
   isResponsesLiteParallelToolCallsError,
   isRemoteCompactEncryptedContentError,
@@ -49,7 +49,7 @@ import {
   localizeSubscriptionAccountError,
   requiresAgentErrorConfigurationChange,
   isRemoteAgentResumeRejectedError,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import { chatRemoteErrorGuidanceKey } from '@/lib/autoReviewUnavailableGuidance';
 import { AlertCircle, ArrowRightLeft, Check, Split, Play, RotateCcw, RefreshCw, Timer, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -85,7 +85,7 @@ import {
   CLAUDE_SUBSCRIPTION_OPUS_PLAN_MISMATCH_REASON,
 } from '../../../shared/claudeGatewayError';
 import { isPiImageInputUnsupportedError } from '../../../shared/inputError';
-import type { ToolLoopErrorDetails } from '@cindy/maker-core';
+import type { ToolLoopErrorDetails } from '@aibert/maker-core';
 import type { ErrorDiagnosisSource } from '@/lib/errorDiagnosisPrompt';
 
 interface ErrorBannerProps {
@@ -534,7 +534,7 @@ export function ErrorBanner({
   const isClaudeGatewayOpusPlanMismatch = errorReason === CLAUDE_GATEWAY_OPUS_PLAN_MISMATCH_REASON;
   const isClaudeSubscriptionOpusPlanMismatch =
     errorReason === CLAUDE_SUBSCRIPTION_OPUS_PLAN_MISMATCH_REASON;
-  const isGatewayProxyTokenInvalid = isCindyGatewayProxyTokenInvalidError({
+  const isGatewayProxyTokenInvalid = isAIbertGatewayProxyTokenInvalidError({
     reason: errorReason,
     message: error,
     providerId: errorSourceProviderId?.trim() || providerId?.trim() || null,

@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { parseRemoteCredentialRequest } from '@cindy/device-link';
+import { parseRemoteCredentialRequest } from '@aibert/device-link';
 import {
   credentialSigningIdentity,
   credentialSigningArguments,
@@ -15,7 +15,7 @@ import { linuxCredentialCommand, readLinuxUnlockState } from './linuxCredentials
 
 const exec = promisify(execFile);
 const diagnostic = createLogger('remote-credentials');
-const binaryName = 'cindy-macos-remote-credentials';
+const binaryName = 'aibert-macos-remote-credentials';
 let build: Promise<string> | undefined;
 async function resolveBinary(): Promise<string> {
   if (app.isPackaged) return path.join(process.resourcesPath, 'tools/remote-desktop', binaryName);
@@ -51,7 +51,7 @@ async function resolveBinary(): Promise<string> {
     const binary = path.join(directory, binaryName);
     try {
       await fs.access(binary);
-      await fs.access(path.join(directory, 'CindyRemoteCredentials_CindyRemoteCredentials.bundle'));
+      await fs.access(path.join(directory, 'AIbertRemoteCredentials_AIbertRemoteCredentials.bundle'));
       await exec('/usr/bin/codesign', credentialVerificationArguments(binary, signingIdentity));
       return binary;
     } catch {
@@ -100,8 +100,8 @@ async function resolveBinary(): Promise<string> {
       const outputDirectory = location.stdout.trim();
       await fs.copyFile(path.join(outputDirectory, binaryName), temporary);
       await fs.cp(
-        path.join(outputDirectory, 'CindyRemoteCredentials_CindyRemoteCredentials.bundle'),
-        path.join(directory, 'CindyRemoteCredentials_CindyRemoteCredentials.bundle'),
+        path.join(outputDirectory, 'AIbertRemoteCredentials_AIbertRemoteCredentials.bundle'),
+        path.join(directory, 'AIbertRemoteCredentials_AIbertRemoteCredentials.bundle'),
         { recursive: true },
       );
       await fs.chmod(temporary, 0o755);

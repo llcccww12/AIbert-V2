@@ -18,9 +18,9 @@
  *   请求超时而对端走中转时报给连接判断中转 UDP（2026-11-22：VPN 代理下中转 UDP 只通登记，几个小时不退回 WebSocket），直连的不报。
  * - tier：unit，两个真实的 SessionPeer 在内存里相连，真实的 Node 压缩编码器。 */
 import { describe, expect, it, vi } from 'vitest';
-import { AgentNetSessionLinks, SESSION_INVOKE_REPLAY, SessionPeer, agentNetSessionLane, routeSessionPeers, type AgentNetSessionLinksOptions, type SessionLane } from '@cindy/agent-net';
+import { AgentNetSessionLinks, SESSION_INVOKE_REPLAY, SessionPeer, agentNetSessionLane, routeSessionPeers, type AgentNetSessionLinksOptions, type SessionLane } from '@aibert/agent-net';
 import { DeviceLinkError, DeviceLinkUnsentInvokeError, DL_VOICE_CALL_CHANNEL, DL_VOICE_CALL_EVENT_CHANNEL, REMOTE_DESKTOP_CHANNEL, REMOTE_RESOURCE_LIST_CHANNEL, providerShareGuestPeer, providerShareHostPeer, DeviceLinkClient, type DeviceLinkPeerRouteStateChanged, type Envelope,
-  type InvokePayload, type InvokeResultPayload } from '@cindy/device-link';
+  type InvokePayload, type InvokeResultPayload } from '@aibert/device-link';
 import WebSocket from 'ws';
 import { createRelayFixture } from '../../../../../../scripts/device-link/relayFixture';
 import { desktopTransferCodec } from '../transferCodec';

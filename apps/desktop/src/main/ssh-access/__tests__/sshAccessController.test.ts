@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeviceLinkError, sshAccessErrorCode, type SshAccessRequest } from '@cindy/device-link';
-import { generateOpenSshEd25519KeyPair } from '@cindy/maker-remote-ssh';
+import { DeviceLinkError, sshAccessErrorCode, type SshAccessRequest } from '@aibert/device-link';
+import { generateOpenSshEd25519KeyPair } from '@aibert/maker-remote-ssh';
 import { CLOUD_GUEST_AUTHORIZED_KEYS_FILE } from '../authorizedKeysFile.js';
 import { createSshAccessController, type DeviceHostSpec, type SshAccessController } from '../sshAccessController.js';
 import { createSshAccessTarget, type SshAccessSettings, type SshAccessTarget } from '../sshAccessTargetCore.js';
@@ -20,7 +20,7 @@ vi.mock('../sshAccessTarget.desktop.js', () => ({ currentSshAccessTarget: () => 
 //   revokedBy / settingsChanged / hostRemovedByUser / restoreHost / readState / deviceHostFor，对端是真实的
 //   createSshAccessTarget（Cindy 云电脑，真实临时 home），两者之间是按 dispatch.ts 准入规则模拟的内存 device link。
 //   断言对端授权文件里的专用公钥、写入「SSH 远程主机」的主机（别名、地址、固定的主机密钥、IdentityFile）、
-//   ~/.ssh/cindy_known_hosts、用户自己的 known_hosts 不变、经过 device link 的调用次数与界面状态。
+//   ~/.ssh/aibert_known_hosts、用户自己的 known_hosts 不变、经过 device link 的调用次数与界面状态。
 // - Bug／规则依据：spec 决定 2、5–8 与控制端架构条目；device-link-ssh-access.md 的「旧端」「通道预算」；
 //   server-channel-review.md（同一目标同时只有一次登记、繁忙有界退避、稳定状态零流量）。
 // - 现有覆盖缺口：新模块；被控端测试只覆盖到它发出 announce 为止，没有任何东西消费它。
@@ -251,7 +251,7 @@ describe('SSH access controller: setting up a device host', () => {
     const identityFile = path.join(keyDir(), 'id_ed25519');
     expect(hostSpec()).toEqual({
       alias: ALIAS, displayName: 'Studio Cloud', previousDisplayName: null, hostname: '203.0.113.7', port: 22, user: 'ubuntu',
-      identityFile, hostKeyAlias: `cindy-device-${TARGET}`, userKnownHostsFile: '~/.ssh/cindy_known_hosts', hostKeyFingerprint: HOST_KEY_FP,
+      identityFile, hostKeyAlias: `cindy-device-${TARGET}`, userKnownHostsFile: '~/.ssh/aibert_known_hosts', hostKeyFingerprint: HOST_KEY_FP,
     });
     // The device authorizes exactly this computer's dedicated key; the private half never left.
     expect(await targetFile()).toContain(`${await dedicatedPublicKey()} cindy-device:${w.self}`);
@@ -259,7 +259,7 @@ describe('SSH access controller: setting up a device host', () => {
       expect((await fs.stat(identityFile)).mode & 0o777).toBe(0o600);
       expect((await fs.stat(keyDir())).mode & 0o777).toBe(0o700);
     }
-    expect(await readText(path.join(controllerHome(), '.ssh', 'cindy_known_hosts'))).toContain(`cindy-device-${TARGET} ${HOST_KEY}\n`);
+    expect(await readText(path.join(controllerHome(), '.ssh', 'aibert_known_hosts'))).toContain(`cindy-device-${TARGET} ${HOST_KEY}\n`);
     expect(await readText(path.join(controllerHome(), '.ssh', 'known_hosts'))).toBe(OWN_KNOWN_HOSTS);
     expect(await states()).toEqual([{ deviceId: TARGET, alias: ALIAS, hostId: ALIAS, state: 'ready', reason: null, blocked: null }]);
     expect(controller.deviceHostFor(ALIAS)).toEqual({ deviceId: TARGET, available: true });
@@ -507,7 +507,7 @@ describe('SSH access controller: calls on the shared channel', () => {
     await flush();
     expect(w.hosts.size).toBe(0);
     expect(await states()).toEqual([]);
-    expect(await readText(path.join(controllerHome(), '.ssh', 'cindy_known_hosts'))).toBeNull();
+    expect(await readText(path.join(controllerHome(), '.ssh', 'aibert_known_hosts'))).toBeNull();
     const ownerA = JSON.parse((await readText(path.join(w.root, 'controller-profile', 'owners', 'owner-a', 'ssh-device-access.json')))!);
     expect(ownerA.targets[TARGET]).toMatchObject({ status: 'pending', hostAdded: false });
   });

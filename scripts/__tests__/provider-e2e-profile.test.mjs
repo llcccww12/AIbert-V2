@@ -2,7 +2,7 @@ import test from 'node:test';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { assertProviderE2EProfile } from '../../apps/desktop/scripts/provider-e2e-profile.mjs';
-const profile = path.resolve('isolated', 'CindyGlobal-dev2-provider-auto-detection-fixture');
+const profile = path.resolve('isolated', 'AIbertGlobal-dev2-provider-auto-detection-fixture');
 const db = path.join(profile, 'cindy-local-v1.db');
 function fixture() {
   const record = { pid: 123, isolated: true, profileKind: 'isolated-sandbox', state: 'ready', userDataDir: profile,

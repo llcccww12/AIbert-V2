@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/embedding-client",
+  "name": "@aibert/embedding-client",
   "version": "0.0.0",
   "private": true,
   "description": "OpenAI /v1/embeddings 兼容客户端 (XD Gateway), 零运行依赖",

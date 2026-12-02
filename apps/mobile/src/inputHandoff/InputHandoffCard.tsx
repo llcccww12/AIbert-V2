@@ -13,12 +13,12 @@ import type {
   InputHandoffAction,
   InputHandoffSnapshot,
   InputHandoffValues,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import {
   inputHandoffHeldElsewhere,
   inputHandoffStepKey,
   isInputHandoffDeviceCode,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { useAuth } from "@/auth/AuthContext";
 import { Text } from "@/components/AppText";
 import {

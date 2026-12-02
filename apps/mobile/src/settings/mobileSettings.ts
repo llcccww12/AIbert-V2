@@ -1,4 +1,4 @@
-import type { DeviceLinkStatus } from '@cindy/device-link';
+import type { DeviceLinkStatus } from '@aibert/device-link';
 
 import { i18n } from '@/i18n';
 
@@ -134,7 +134,7 @@ export function relayStatusTone(status: DeviceLinkStatus): 'ready' | 'busy' | 'o
   return 'off';
 }
 
-// Relay 状态文案:原来消费 @cindy/maker-shared 的中文直出 helper(桌面端不用那组),
+// Relay 状态文案:原来消费 @aibert/maker-shared 的中文直出 helper(桌面端不用那组),
 // mobile i18n 化后改在本层用 catalog key 组装,逻辑与共享包版本保持一致。
 function relayStatusLabel(status: DeviceLinkStatus): string {
   if (status === 'online') return i18n.t('settings.relay.online');

@@ -176,7 +176,7 @@ describe('extractToolResultMedia', () => {
   it('extracts ghost-world audio tracks (xdt_audio_tracks, cindy-media 协议)', () => {
     // Mirrors xd-mivo ghost poll_result output for Suno music: per-track
     // cindy-media audio url + cover/title/tags/lyrics/duration metadata,
-    // hoisted to top-level by cindy-tools mcpServer.
+    // hoisted to top-level by aibert-tools mcpServer.
     const audioUrl = `cindy-media://blobs/${'a'.repeat(64)}.mp3`;
     const coverUrl = `cindy-media://blobs/${'b'.repeat(64)}.jpg`;
     const r = JSON.stringify({

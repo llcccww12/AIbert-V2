@@ -6,11 +6,11 @@ import * as path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 
-import type { Schedule } from '@cindy/maker-scheduler';
-import { AUTO_REVIEW_DELEGATED_CONTINUATION } from '@cindy/maker-core';
-import { GhostCardService } from '../../cindy-brain/cardService.js';
-import { GhostFsSlot } from '../../cindy-brain/fsSlot.js';
-import { GhostPipeDispatcher } from '../../cindy-brain/pipeDispatcher.js';
+import type { Schedule } from '@aibert/maker-scheduler';
+import { AUTO_REVIEW_DELEGATED_CONTINUATION } from '@aibert/maker-core';
+import { GhostCardService } from '../../plugin-runtime/cardService.js';
+import { GhostFsSlot } from '../../plugin-runtime/fsSlot.js';
+import { GhostPipeDispatcher } from '../../plugin-runtime/pipeDispatcher.js';
 import type { GhostPipeToolCall, InstalledGhost } from '../../../shared/ghost.js';
 import { installedGhostStoragePart, resolveInstalledGhost } from '../../../shared/pluginIdentity.js';
 import { SchedulerScriptCapabilityBroker } from '../script-capability-broker.desktop';
@@ -59,7 +59,7 @@ const finalizeCallMock = vi.hoisted(() => vi.fn());
 const findAvailableGhostMock = vi.hoisted(() => vi.fn());
 const findTrustedXdGhostMock = vi.hoisted(() => vi.fn());
 
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   findAvailableGhostForAuthorization: findAvailableGhostMock,
   findTrustedXdGhostForScript: findTrustedXdGhostMock,
   getGhostPipeDispatcher: () => ({ callGhostTool: callGhostToolMock }),

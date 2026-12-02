@@ -1,4 +1,4 @@
-import type { AgentKind, ProviderWireProtocol } from '@cindy/model-providers';
+import type { AgentKind, ProviderWireProtocol } from '@aibert/model-providers';
 
 export interface ProviderImportRuntimePreview {
   agent: AgentKind;

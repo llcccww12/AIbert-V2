@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DeviceAccessState, DeviceListDeviceLike, DeviceListItem } from '@cindy/maker-shared/device-list';
+import type { DeviceAccessState, DeviceListDeviceLike, DeviceListItem } from '@aibert/maker-shared/device-list';
 import { buildDeviceManagementSections } from '@/session/deviceManagementSections';
 
 function row(id: string, online: boolean, state: DeviceAccessState, lastSeenAt: string | null = null): DeviceListItem {

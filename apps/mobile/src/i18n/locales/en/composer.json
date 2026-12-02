@@ -46,7 +46,7 @@
   "upload": {
     "shareReceiveFailed": "Couldn't finish receiving the shared files. Free up storage, then reopen this screen to retry.",
     "emptyFile": "This file is empty and can't be sent as an attachment.",
-    "fileTooLarge": "The file exceeds {{limit}}, so it can only be sent over a direct connection to the computer, which isn't available right now. Make sure the computer's Cindy is up to date, keep this app open, and try again.",
+    "fileTooLarge": "The file exceeds {{limit}}, so it can only be sent over a direct connection to the computer, which isn't available right now. Make sure the computer's AIbert is up to date, keep this app open, and try again.",
     "cancelled": "Attachment upload cancelled.",
     "interrupted": "The upload was interrupted. Stay in this conversation after you retry, or it will be interrupted again.",
     "peerUnavailable": "Can't reach your computer, so the upload has stopped.",
@@ -112,7 +112,7 @@
     "retryRecognition": "Retry recognition"
   },
   "incomingShare": {
-    "title": "Send to Cindy",
+    "title": "Send to AIbert",
     "empty": "No pending shared content",
     "file": "File",
     "fileCount": "{{count}} files",

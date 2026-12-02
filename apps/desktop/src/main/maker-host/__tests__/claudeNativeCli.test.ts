@@ -19,9 +19,9 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('electron', () => ({ app: { isPackaged: true, getPath: () => '/tmp/cindy-test-user-data' } }));
-vi.mock('@cindy/maker-core', async () => {
+vi.mock('@aibert/maker-core', async () => {
   // Keep the real status parser under test; only the ambient env is stubbed.
-  const actual = await vi.importActual<typeof import('@cindy/maker-core')>('@cindy/maker-core');
+  const actual = await vi.importActual<typeof import('@aibert/maker-core')>('@aibert/maker-core');
   return { cleanProcessEnv: () => ({ PATH: '/usr/bin' }), parseClaudeCliLoginStatus: actual.parseClaudeCliLoginStatus };
 });
 vi.mock('../../agent-binaries/index.js', () => ({ getReadyBinaryPath: () => h.binary }));
@@ -34,8 +34,8 @@ vi.mock('../outbound-proxy-resolver.js', () => ({
     return h.resolved;
   },
 }));
-vi.mock('@cindy/anthropic-compat-proxy', async (original) => ({
-  ...(await original<typeof import('@cindy/anthropic-compat-proxy')>()),
+vi.mock('@aibert/anthropic-compat-proxy', async (original) => ({
+  ...(await original<typeof import('@aibert/anthropic-compat-proxy')>()),
   hasProxyEnvConfig: () => h.envProxy,
 }));
 vi.mock('../cli-proxy-bridge.js', () => ({ ensureCliProxyBridge: h.bridge }));

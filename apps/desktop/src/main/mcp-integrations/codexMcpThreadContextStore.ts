@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 
-import type { LiziMcpSessionContext } from '@cindy/mcps';
+import type { LiziMcpSessionContext } from '@aibert/mcps';
 
 export interface CodexMcpThreadContextStore {
   registerThreadContext(threadId: string, ctx: LiziMcpSessionContext): void;

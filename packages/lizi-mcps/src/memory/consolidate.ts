@@ -12,7 +12,7 @@ import { z } from 'zod';
 
 import { shardNameSchema, withStore } from './_shared.js';
 import type { MemoryMcpDeps } from '../types.js';
-import type { MemoryToolRegistry } from '../cindy_memoryToolRegistry.js';
+import type { MemoryToolRegistry } from '../aibert_memoryToolRegistry.js';
 
 export function registerMemoryConsolidateTool(registry: MemoryToolRegistry, deps: MemoryMcpDeps): void {
   registry.register({

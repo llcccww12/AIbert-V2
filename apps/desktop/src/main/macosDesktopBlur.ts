@@ -26,7 +26,7 @@ function loadRawAddon(): NativeDesktopBlur | null {
   if (rawNative !== undefined) return rawNative;
   try {
     const base = app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), 'resources');
-    rawNative = requireNative(path.join(base, 'tools/desktop-blur/cindy-desktop-blur.node')) as NativeDesktopBlur;
+    rawNative = requireNative(path.join(base, 'tools/desktop-blur/desktop-blur.node')) as NativeDesktopBlur;
   } catch {
     log.warn('Native desktop blur unavailable; retaining system material');
     rawNative = null;

@@ -33,7 +33,7 @@ import { app, BrowserWindow, ipcMain } from 'electron';
 import {
   BRAND_IDENTITY,
   legacyBrandUserDataDirNames,
-} from '@cindy/maker-shared/brand-identity';
+} from '@aibert/maker-shared/brand-identity';
 import { CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
 
 import { createLogger } from './logger';

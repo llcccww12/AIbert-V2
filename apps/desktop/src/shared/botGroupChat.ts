@@ -1,7 +1,7 @@
 /** Shared wire and presentation contract; Desktop import path. */
-export * from '@cindy/maker-shared/botGroupChat';
+export * from '@aibert/maker-shared/botGroupChat';
 
-import type { BotGroupFailure } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupFailure } from '@aibert/maker-shared/botGroupChat';
 
 /** The desktop outbox uses the server deadline when admitting a retry. */
 export type BotGroupSendResult = { ok: true; messageId: string }

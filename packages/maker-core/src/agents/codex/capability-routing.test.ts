@@ -125,42 +125,42 @@ describe('Bot MCP config', () => {
       mode: 'allowlist',
       configured: ['custom-a'],
       catalog: [
-        { name: 'cindy_memory', source: 'builtin' },
-        { name: 'cindy_helper', source: 'builtin' },
-        { name: 'cindy', source: 'builtin' },
-        { name: 'cindy_group_history', source: 'builtin' },
+        { name: 'aibert_memory', source: 'builtin' },
+        { name: 'aibert_helper', source: 'builtin' },
+        { name: 'aibert', source: 'builtin' },
+        { name: 'aibert_group_history', source: 'builtin' },
         { name: 'custom-a', source: 'custom' },
         { name: 'custom.with.dot', source: 'custom' },
       ],
-    }, new Set(['cindy_memory', 'cindy_helper', 'cindy', 'cindy_group_history', 'cindy_orca', 'custom-a', 'custom.with.dot']))).toEqual({
+    }, new Set(['aibert_memory', 'aibert_helper', 'aibert', 'aibert_group_history', 'aibert_orca', 'custom-a', 'custom.with.dot']))).toEqual({
       'features.apps': false,
-      'mcp_servers.cindy_group_history.enabled': false,
-      'mcp_servers.cindy_orca.enabled': false,
+      'mcp_servers.aibert_group_history.enabled': false,
+      'mcp_servers.aibert_orca.enabled': false,
       'mcp_servers."custom.with.dot".enabled': false,
     });
   });
 
   it('does not manufacture invalid disabled-only transport entries', () => {
-    expect(buildCodexBotMcpConfigOverrides({ mode: 'allowlist', configured: [], catalog: [{ name: 'cindy_contacts', source: 'builtin' }] }, new Set())).toEqual({ 'features.apps': false });
+    expect(buildCodexBotMcpConfigOverrides({ mode: 'allowlist', configured: [], catalog: [{ name: 'aibert_contacts', source: 'builtin' }] }, new Set())).toEqual({ 'features.apps': false });
   });
 
   it('keeps an explicitly configured builtin capability server enabled', () => {
-    // The docs toolset mounts cindy_docs through the same explicit allowlist
+    // The docs toolset mounts aibert_docs through the same explicit allowlist
     // as custom MCPs; it must not be pinned off like ambient builtins.
     expect(buildCodexBotMcpConfigOverrides({
       mode: 'allowlist',
-      configured: ['cindy_docs'],
+      configured: ['aibert_docs'],
       catalog: [
-        { name: 'cindy_memory', source: 'builtin' },
-        { name: 'cindy_helper', source: 'builtin' },
-        { name: 'cindy_docs', source: 'builtin' },
-        { name: 'cindy_scheduler', source: 'builtin' },
+        { name: 'aibert_memory', source: 'builtin' },
+        { name: 'aibert_helper', source: 'builtin' },
+        { name: 'aibert_docs', source: 'builtin' },
+        { name: 'aibert_scheduler', source: 'builtin' },
       ],
-    }, new Set(['cindy_memory', 'cindy_helper', 'cindy_docs', 'cindy_scheduler', 'cindy', 'cindy_group_history', 'cindy_orca', 'cindy_docs']))).toEqual({
+    }, new Set(['aibert_memory', 'aibert_helper', 'aibert_docs', 'aibert_scheduler', 'aibert', 'aibert_group_history', 'aibert_orca', 'aibert_docs']))).toEqual({
       'features.apps': false,
-      'mcp_servers.cindy_scheduler.enabled': false,
-      'mcp_servers.cindy_group_history.enabled': false,
-      'mcp_servers.cindy_orca.enabled': false,
+      'mcp_servers.aibert_scheduler.enabled': false,
+      'mcp_servers.aibert_group_history.enabled': false,
+      'mcp_servers.aibert_orca.enabled': false,
     });
   });
 
@@ -211,7 +211,7 @@ describe('buildCodexSessionCapabilityRoutingPolicy', () => {
       id: 'computer-use@openai-bundled',
     },
     invocation: 'disabled',
-    replacement: { kind: 'cindy-host', id: 'cindy_computer' },
+    replacement: { kind: 'cindy-host', id: 'aibert_computer' },
   } as const;
   const pluginReplacementRoute = {
     capabilityId: 'example',
@@ -234,13 +234,13 @@ describe('buildCodexSessionCapabilityRoutingPolicy', () => {
 
   it('preserves local-host replacement arbitration for local Codex', () => {
     expect(buildCodexSessionCapabilityRoutingPolicy(policy, {
-      cindyHostReplacementsAvailable: true,
+      aibertHostReplacementsAvailable: true,
     })).toBe(policy);
   });
 
   it('removes only unavailable Cindy-host replacements for remote Codex', () => {
     expect(buildCodexSessionCapabilityRoutingPolicy(policy, {
-      cindyHostReplacementsAvailable: false,
+      aibertHostReplacementsAvailable: false,
     })).toEqual({
       overrides: [compatibilityRoute, pluginReplacementRoute],
     });
@@ -281,7 +281,7 @@ describe('buildCodexCapabilityConfigOverrides', () => {
           invocation: 'disabled',
           replacement: {
             kind: 'cindy-host',
-            id: 'cindy_computer',
+            id: 'aibert_computer',
           },
         },
       ],

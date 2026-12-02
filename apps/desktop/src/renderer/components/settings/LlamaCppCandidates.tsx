@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { localModelDescription } from '@cindy/model-providers';
+import { localModelDescription } from '@aibert/model-providers';
 import { useTranslation } from 'react-i18next';
 import type {
   LlamaCppCatalogEntry,

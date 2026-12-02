@@ -1,4 +1,4 @@
-import type { PluginPageFile } from "@cindy/device-link";
+import type { PluginPageFile } from "@aibert/device-link";
 
 /** Host text resources include UTF-8 parameters; retain the full value for chunk checks. */
 export function pluginSettingsMediaType(value: unknown): string | undefined {

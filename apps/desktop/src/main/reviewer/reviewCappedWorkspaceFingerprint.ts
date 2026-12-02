@@ -2,7 +2,7 @@ import { createHash, type Hash } from 'node:crypto';
 import { constants, promises as fs, type Stats } from 'node:fs';
 import path from 'node:path';
 
-import { isReviewSensitiveCredentialPath } from '@cindy/maker-core';
+import { isReviewSensitiveCredentialPath } from '@aibert/maker-core';
 
 import { isPathInside } from '../git-review/fsPathGuard.js';
 

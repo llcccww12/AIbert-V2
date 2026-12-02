@@ -10,7 +10,7 @@ import {
   richMarks, richMarkTools, richNextMarkId, richString,
   type RichData, type RichMark, type RichMarkType, type RichNode,
   richStageHeight,
-} from "@cindy/maker-shared/rich-answer";
+} from "@aibert/maker-shared/rich-answer";
 import { Text } from "@/components/AppText";
 import { iconSize, iconStroke, radius, spacing, useTheme, useThemedStyles, type ThemeColors } from "@/theme";
 import { useSessionGestureLock } from "./SessionGestureLockContext";

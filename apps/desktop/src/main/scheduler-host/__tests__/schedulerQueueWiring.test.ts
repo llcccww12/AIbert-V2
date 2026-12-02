@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MakerScheduleRunnerDeps } from '../runner.desktop';
 import type { StartSchedulerDeps } from '../index.desktop';
-import type { SchedulerOptions } from '@cindy/maker-scheduler';
+import type { SchedulerOptions } from '@aibert/maker-scheduler';
 
 const mocks = vi.hoisted(() => ({
   pendingInput: vi.fn<(sessionId: string) => boolean>(),
@@ -23,7 +23,7 @@ vi.mock('../../device-link/pluginAutomationHost.desktop.js', () => ({
   pluginAutomationAccount: () => ({ run: mocks.accountRun }),
 }));
 vi.mock('electron', () => ({ app: { isPackaged: true } }));
-vi.mock('@cindy/maker-scheduler', () => ({ Scheduler: class {
+vi.mock('@aibert/maker-scheduler', () => ({ Scheduler: class {
   constructor(options: SchedulerOptions) { mocks.schedulerOptions = options; }
   async start() {}
   async stop() {}

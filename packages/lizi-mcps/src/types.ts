@@ -1,9 +1,9 @@
 import type {
   BrowserControlResult,
   BrowserControlRuntime,
-} from '@cindy/browser-control-runtime';
-import type { AgentKind } from '@cindy/maker-core';
-import type { ScheduleUnsupportedReason } from '@cindy/maker-shared/schedule-errors';
+} from '@aibert/browser-control-runtime';
+import type { AgentKind } from '@aibert/maker-core';
+import type { ScheduleUnsupportedReason } from '@aibert/maker-shared/schedule-errors';
 
 import type { Recipe, SiteGuide } from './browser/recipe-loader.js';
 
@@ -240,7 +240,7 @@ export interface WechatBotMcpHostDeps {
   logger?: LiziMcpLogger;
 }
 
-// ── cindy_slack(Slack 网关工具, 2026-07 并轨 hook 通道) ──────────────────────
+// ── aibert_slack(Slack 网关工具, 2026-07 并轨 hook 通道) ──────────────────────
 
 /** Slack 网关工具的结构化错误(hook-control manager 定义的同构形状)。 */
 export interface SlackToolBridgeError {
@@ -276,7 +276,7 @@ export interface SlackToolBridgeLike {
 }
 
 /**
- * cindy_slack 的 host 依赖: getBridge 每次现取(hook-control 未初始化 / 已
+ * aibert_slack 的 host 依赖: getBridge 每次现取(hook-control 未初始化 / 已
  * dispose 时为 null, 工具 fail-closed); workingDir 由 provider 从 ctx 绑定
  * (大结果落盘的钳制根)。
  */
@@ -291,27 +291,27 @@ export interface SlackHookMcpDeps {
 }
 
 /**
- * Host injects a `getScheduler()` accessor — the cindy_scheduler MCP server
+ * Host injects a `getScheduler()` accessor — the aibert_scheduler MCP server
  * never holds a long-lived Scheduler reference because the host may
  * `resetScheduler()` on logout / 切账号. Each tool call dereferences
  * fresh; reset-window calls throw `'scheduler not started'` which the MCP
  * server translates to `SCHEDULER_NOT_READY` (see scheduler/errors.ts).
  *
- * Type imported from `@cindy/maker-scheduler` is **type-only** — runtime
- * coupling stays one-way (@cindy/mcps → @cindy/maker-scheduler types only;
- * @cindy/maker-scheduler still has zero runtime deps per Phase 1).
+ * Type imported from `@aibert/maker-scheduler` is **type-only** — runtime
+ * coupling stays one-way (@aibert/mcps → @aibert/maker-scheduler types only;
+ * @aibert/maker-scheduler still has zero runtime deps per Phase 1).
  */
 export interface SchedulerMcpDeps {
   getSessionProject?: (sessionId: string) => Promise<{ projectDir: string | null; remoteHostId: string | null }>;
   withAccountDataAccess?: import('./account-data-access.js').AccountDataAccess;
   /** Live per-call check (Bot main tasks may change automations only on their owner's own turn). */
   authorizeCall?: import('./tool-call-authority.js').ToolCallAuthorizer;
-  getScheduler(): import('@cindy/maker-scheduler').Scheduler;
+  getScheduler(): import('@aibert/maker-scheduler').Scheduler;
   /** A Host without a desktop notifier opts out of the local create default. */
   supportsScheduleDesktopNotification?: boolean;
   describeUnsupportedReason?: (reason: ScheduleUnsupportedReason) => string;
   /** Host approval snapshot for the current schedule mutation, if one exists. */
-  getApprovedScheduleGuard?: () => import('@cindy/maker-scheduler').ScheduleMutationGuard | undefined;
+  getApprovedScheduleGuard?: () => import('@aibert/maker-scheduler').ScheduleMutationGuard | undefined;
   /**
    * 同账号其它电脑上的定时任务(host 注入,desktop 经既有 `maker:schedule:*` 远程控制通道)。
    * 缺省 = host 未接 → 工具的 `device` 只接受 local,其它值返 REMOTE_UNSUPPORTED。
@@ -326,7 +326,7 @@ export interface SchedulerMcpDeps {
    */
   hookScript?: SchedulerHookScriptService;
   /** 本机 Webhook 触发的状态(host 注入);不含密钥。缺省 = schedule_get 不带 webhookStatus。 */
-  webhookStatus?: (schedule: import('@cindy/maker-scheduler').Schedule) => {
+  webhookStatus?: (schedule: import('@aibert/maker-scheduler').Schedule) => {
     receiver: string;
     url?: string;
     hasSecret: boolean;
@@ -404,12 +404,12 @@ export interface SchedulerHookScriptService {
     filePath: string;
     content: string;
     /** 落盘后立即执行一次的自测结果。 */
-    test: import('@cindy/maker-scheduler').PreRunHookRunResult;
+    test: import('@aibert/maker-scheduler').PreRunHookRunResult;
   }>;
 }
 
 /**
- * cindy_memory MCP server 工厂参数。Claude 路径下 workdir 在
+ * aibert_memory MCP server 工厂参数。Claude 路径下 workdir 在
  * toClaudeSdkConfig(ctx) 时按 session 绑定到 closure；Codex HTTP bridge 路径下
  * server factory 初始化时 ctx 是全局空值，tool-call 阶段通过 getSessionContext()
  * 取回当前 thread 的真实 workingDir。
@@ -432,7 +432,7 @@ export interface MemoryMcpDeps {
   /** Host captures the source turn before storage; invoked only for a successful write. */
   beginWrite?: (context: LiziMcpSessionContext | undefined) => ((receipt: { key: string; title: string; action: 'created' | 'updated' }) => void);
 
-  getManager(): import('@cindy/maker-core').MakerMemoryManager;
+  getManager(): import('@aibert/maker-core').MakerMemoryManager;
   workdir: string;
   getSessionContext?: () => LiziMcpSessionContext;
   /**
@@ -461,10 +461,10 @@ export interface LspMcpDeps {
   logger?: LiziMcpLogger;
 }
 
-// ── cindy_ssh MCP deps ───────────────────────────────────────────────────────
+// ── aibert_ssh MCP deps ───────────────────────────────────────────────────────
 //
-// 结构化鸭子类型镜像 @cindy/maker-remote-ssh 的 HostSnapshot / RemoteHost /
-// ConnectionPool 子集——不 import 那个包（连 type-only 也不要）：@cindy/mcps 是纯
+// 结构化鸭子类型镜像 @aibert/maker-remote-ssh 的 HostSnapshot / RemoteHost /
+// ConnectionPool 子集——不 import 那个包（连 type-only 也不要）：@aibert/mcps 是纯
 // 工具注册层，SSH 连接生命周期归 desktop main 管，这里只消费注入的能力面。
 // 字段语义以 packages/maker-remote-ssh/src/types.ts 为准。
 
@@ -526,7 +526,7 @@ export interface SshPoolLike {
 }
 
 /**
- * cindy_ssh MCP server 工厂参数。
+ * aibert_ssh MCP server 工厂参数。
  *
  *  - getPool / ensureReady 都是 async：desktop 侧必须 lazy `await import()`
  *    remote-ssh 模块（静态 import 会形成 mcp-providers → remote-ssh →
@@ -607,31 +607,31 @@ export type SessionSearchFn = (
 // 'feishu' 已于 2026-07-16 摘壳(能力迁内置意识 xd-feishu;后端留任给
 // scheduler capability broker,见 providers.ts 注释),不再是可注册 MCP id。
 // 'lizi_slack_bot' 已于 2026-07-17 随老 SlackIM relay 渠道退役(apiBaseUrl 清理)。
-// 'cindy_slack'(与老 lizi_slack_bot 无关)2026-07-19 上线: Slack 网关工具,
+// 'aibert_slack'(与老 lizi_slack_bot 无关)2026-07-19 上线: Slack 网关工具,
 // 经 hook 通道由 slack-hook-server 以托管 user token 调 Slack 官方 MCP,
 // 接替退役的 cindy-slack 意识。
-// 'cindy_docs'(文档工坊)2026-08-19 上线: PDF / Word / Excel / PPT 的生成与
+// 'aibert_docs'(文档工坊)2026-08-19 上线: PDF / Word / Excel / PPT 的生成与
 // 检查原语。**零系统依赖**——不走任何需要用户先装 LibreOffice / Office 的路径,
 // 对应宿主内置能力开关 id 'docs'(不是需要安装的外置 .cindy 插件)。
 export type LiziMcpId =
   | 'android'
   | 'browser'
   | 'computer'
-  | 'cindy_feishu_bot'
-  | 'cindy_wechat'
-  | 'cindy_slack'
-  | 'cindy_scheduler'
-  | 'cindy_ssh'
-  | 'cindy_memory'
-  | 'cindy_helper'
-  | 'cindy_orca'
-  | 'cindy_docs'
-  | 'cindy_lsp';
+  | 'aibert_feishu_bot'
+  | 'aibert_wechat'
+  | 'aibert_slack'
+  | 'aibert_scheduler'
+  | 'aibert_ssh'
+  | 'aibert_memory'
+  | 'aibert_helper'
+  | 'aibert_orca'
+  | 'aibert_docs'
+  | 'aibert_lsp';
 
 // ── Host-callback Result pattern ────────────────────────────────────────────
 //
 // Several MCP tools delegate to host-side business code via injected callbacks
-// (e.g. cindy_helper's sendToSession, cindy_orca's team tools, history
+// (e.g. aibert_helper's sendToSession, aibert_orca's team tools, history
 // readers). Those callbacks return a Result variant rather than throw — host
 // can use `HOST_NOT_READY` to express "service still bootstrapping" and the
 // tool handler maps it to a business errorCode + LLM hint, instead of bubbling
@@ -656,7 +656,7 @@ export type ControlResult<T extends object = object, E extends string = never> =
 
 /**
  * Worker agent literal — kept as a string literal union (not imported from
- * `@cindy/maker-core`) to avoid a runtime dependency from @cindy/mcps → maker-core.
+ * `@aibert/maker-core`) to avoid a runtime dependency from @aibert/mcps → maker-core.
  * **Keep in sync with `AgentKind` in `packages/maker-core/src/types/common.ts`** —
  * adding a new vendor (e.g. 'gemini') without updating this union will cause
  * LLM tool calls to fail zod enum validation.
@@ -743,8 +743,8 @@ export interface BrowserMcpDeps {
   logger?: LiziMcpLogger;
   /**
    * Optional L2 (user-local) recipe layer. The host scans userData, parses with
-   * the @cindy/mcps `parseRecipes`/`parseSiteGuides` pure fns, and returns the
-   * resolved maps plus a `version` content fingerprint. @cindy/mcps stays free of
+   * the @aibert/mcps `parseRecipes`/`parseSiteGuides` pure fns, and returns the
+   * resolved maps plus a `version` content fingerprint. @aibert/mcps stays free of
    * electron/fs. Absent → only the bundled L1 catalog is used (== current behavior).
    */
   getUserRecipes?(): Promise<{
@@ -1010,7 +1010,7 @@ export interface LiziMcpSessionContext {
   getSessionContext?: () => LiziMcpSessionContext | undefined;
   /**
    * SSH remote 会话的 host id (本地会话缺省)。workingDir 此时是远端机器上的
-   * 路径字符串 — cindy_memory 等按 workdir 分区的工具必须用
+   * 路径字符串 — aibert_memory 等按 workdir 分区的工具必须用
    * buildMemoryScopeKey(workingDir, remoteHostId) 定位 store, 不得把远端路径
    * 直接当本地键 (会与本地同名路径互串)。
    */

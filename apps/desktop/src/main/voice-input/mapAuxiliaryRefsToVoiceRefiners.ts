@@ -5,7 +5,7 @@
  * skipped. An empty result means "do not refine".
  */
 
-import { isModelSelectableForNewRoute } from '@cindy/model-providers';
+import { isModelSelectableForNewRoute } from '@aibert/model-providers';
 
 import { parseAuxiliaryModelRef } from '../../shared/auxiliaryModelChain.js';
 import {

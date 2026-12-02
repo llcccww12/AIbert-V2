@@ -22,9 +22,9 @@ import {
   type OrcaRemoteWorkerModelsRequest,
   type OrcaRemoteWorkerModelsResult,
   type OrcaRemoteWorkerOpenResult as DeviceOpenResult,
-} from '@cindy/device-link';
-import { isMobilePlatform } from '@cindy/maker-shared/device-list';
-import type { EngineKind } from '@cindy/maker-core';
+} from '@aibert/device-link';
+import { isMobilePlatform } from '@aibert/maker-shared/device-list';
+import type { EngineKind } from '@aibert/maker-core';
 
 import type { DeviceLinkDeviceView } from '../../shared/deviceLinkIpc.js';
 import {

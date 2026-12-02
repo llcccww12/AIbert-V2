@@ -38,7 +38,7 @@ function patchShareFeedback(source) {
   }`);
   replace(
     "      self.extensionContext?.completeRequest(returningItems: nil)",
-    '      NSLog("[CindyShare] invalid extension input")\n      showShareFeedback(received: false)',
+    '      NSLog("[AIbertShare] invalid extension input")\n      showShareFeedback(received: false)',
   );
   replace(
     "      if !payload.isEmpty {",
@@ -50,7 +50,7 @@ function patchShareFeedback(source) {
   );
   replace(
     "        self.extensionContext?.completeRequest(returningItems: nil, completionHandler: nil)",
-    '        NSLog("[CindyShare] no shareable payload")\n        showShareFeedback(received: false)',
+    '        NSLog("[AIbertShare] no shareable payload")\n        showShareFeedback(received: false)',
   );
   replace(
     "    openURL(url)\n    self.close()",

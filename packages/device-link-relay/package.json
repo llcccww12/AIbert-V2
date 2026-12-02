@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/device-link-relay",
+  "name": "@aibert/device-link-relay",
   "version": "0.0.0",
   "private": true,
   "description": "自建 device-link 中转服务内核:与官方 relay 线协议兼容的 WebSocket 中转、设备档案、配对与管理接口、媒体中转。同一份代码既可在 Cindy 内运行,也可在服务器上用 Node 独立运行。零 Electron 依赖。",
@@ -23,8 +23,8 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "@cindy/device-link": "workspace:*",
-    "@cindy/device-link-protocol": "workspace:*",
+    "@aibert/device-link": "workspace:*",
+    "@aibert/device-link-protocol": "workspace:*",
     "ws": "^8.18.3"
   },
   "devDependencies": {

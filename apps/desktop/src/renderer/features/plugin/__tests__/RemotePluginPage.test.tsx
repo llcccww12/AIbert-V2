@@ -37,7 +37,7 @@ vi.mock('@/components/new-chat/AddRemoteProjectDialog', () => ({
     <button onClick={() => onOpenChange(false)}>Cancel folder</button>
   </>,
 }));
-vi.mock('@/cindy-brain/GhostSettingsWebview', () => ({
+vi.mock('@/plugin-runtime/GhostSettingsWebview', () => ({
   GhostSettingsWebview: ({
     ghost,
     remoteDeviceId,
@@ -121,7 +121,7 @@ vi.mock('../PluginManagementLayout', async (importOriginal) => ({
   ),
   PluginManagementPage: ({ children }: { children: React.ReactNode }) => children,
 }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ useInstalledGhosts: localGhosts }));
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ useInstalledGhosts: localGhosts }));
 const snapshot = (name: string) => ({
   version: 1,
   settingsPage: true,
@@ -129,7 +129,7 @@ const snapshot = (name: string) => ({
     {
       manifest: {
         schemaVersion: 3,
-        minCindyVersion: '0.1.61',
+        minHostVersion: '0.1.61',
         id: 'weather',
         name,
         version: '1.0.0',
@@ -394,7 +394,7 @@ describe('selected plugin host', () => {
       { ...community, pluginId: 'legacy-market', name: 'Legacy Notes', publisherKind: null },
       { ...community, pluginId: 'installed-market', name: 'Installed Notes', installState: 'installed' },
     ];
-    const manifest = { schemaVersion: 3, minCindyVersion: '0.1.61', id: community.ghostId,
+    const manifest = { schemaVersion: 3, minHostVersion: '0.1.61', id: community.ghostId,
       name: community.name, version: community.version, kind: 'chip', entry: 'main.js' };
     invoke.mockImplementation(async (device, channel, args) => {
       if (args[0]?.input?.read === 'capabilities') return { effects: [], result: { catalogPaging: true } };

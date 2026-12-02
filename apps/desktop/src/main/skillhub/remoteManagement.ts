@@ -1,5 +1,5 @@
 import { randomUUID, createHash } from 'node:crypto';
-import type { RemoteActionInvokeRequest } from '@cindy/device-link';
+import type { RemoteActionInvokeRequest } from '@aibert/device-link';
 import type { RemoteResourceProvider } from '../device-link/remoteResourceRegistry';
 import { RemoteResourceRegistryError } from '../device-link/remoteResourceRegistry';
 import type {

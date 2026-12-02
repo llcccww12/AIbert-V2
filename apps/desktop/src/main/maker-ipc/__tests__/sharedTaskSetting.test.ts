@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { authorizeSharedTaskOperation } from '@cindy/device-link';
+import { authorizeSharedTaskOperation } from '@aibert/device-link';
 import { createSharedTaskPendingSelectionGuard, createSharedTaskSettingGuard } from '../sharedTaskSetting.js';
 import { applyRuntimeSetModelChange } from '../runtimeSetModel.js';
 import { commitRuntimeAxisAfterPersistence } from '../runtimeSelectionAxes.js';

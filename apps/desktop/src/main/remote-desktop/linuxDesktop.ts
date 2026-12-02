@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { accessSync, constants } from 'node:fs';
 import { createHash } from 'node:crypto';
-import type { RemoteDesktopDisplayMode } from '@cindy/device-link';
+import type { RemoteDesktopDisplayMode } from '@aibert/device-link';
 import { WAYLAND_DISPLAY_ID } from './waylandCapture';
 import { resolveLinuxGraphicalSession } from './linuxSessionLock';
 

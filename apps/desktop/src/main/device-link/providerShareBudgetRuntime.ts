@@ -1,4 +1,4 @@
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { getActiveCatalog } from '../maker-host/active-catalog.js';
 import { getProviderShareHostSnapshot } from './providerShareHost.js';
 import { getProviderShareUsageStore, providerUsageLocalDay, providerShareUsageRangeStart } from './providerShareUsageStore.js';

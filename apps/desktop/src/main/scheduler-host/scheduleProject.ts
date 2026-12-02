@@ -1,5 +1,5 @@
 import { workingDirEquals } from '../../shared/workingDir.js';
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 import type { projectForNewTask } from '../mcp-integrations/projectManagementCore.js';
 
 export type ScheduleProjectLookup = typeof projectForNewTask;

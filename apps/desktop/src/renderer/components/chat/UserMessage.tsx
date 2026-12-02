@@ -8,8 +8,8 @@ import { useBotDmThreadForMessage } from '@/features/bots/botDmThreadsContext';
 import { Badge } from '@/components/ui/badge';
 import { FileTypeIcon } from '@/components/ui/file-type-icon';
 import type { ImMessageSource } from '../../../shared/imMessageSource';
-import { isSharedTaskPeer } from '@cindy/device-link';
-import { messageDispatchRouteLabel, messageDispatchRouteMismatch, type MessageDispatchRoute } from '@cindy/maker-shared/message-source';
+import { isSharedTaskPeer } from '@aibert/device-link';
+import { messageDispatchRouteLabel, messageDispatchRouteMismatch, type MessageDispatchRoute } from '@aibert/maker-shared/message-source';
 import { ErrorNotice } from '@/components/ui/error-notice';
 import { hasEmbeddedImPrompt } from './userMessageDisplayText';
 /**
@@ -38,11 +38,11 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { readAgentInputReferences } from '@cindy/maker-shared/agent-input-projection';
+import { readAgentInputReferences } from '@aibert/maker-shared/agent-input-projection';
 import {
   projectSlashCommandsInText,
   slashCommandDisplayLabel,
-} from '@cindy/maker-shared/composer-palette';
+} from '@aibert/maker-shared/composer-palette';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { cn } from '@/lib/utils';
@@ -61,7 +61,7 @@ import type {
 import type {
   MessageSourceDevice,
   MessageSourcePlugin,
-} from '@cindy/maker-shared/message-source';
+} from '@aibert/maker-shared/message-source';
 import { isRealAutomationOrigin } from '@/lib/messageAutomationOrigin';
 import { SHARE_SOURCE_ATTR } from '@/lib/shareConversationImage';
 import type { PastedTextRange, SlashCommandRange } from '@/lib/imageRef';
@@ -93,7 +93,7 @@ import { repeatIndexes, structuredImageOccurrence } from './ImageGalleryContext'
 import { TextLightbox } from './lazyPreviewLightboxes';
 import { ToolPayloadLightbox } from './ToolPayloadLightbox';
 import { MessageActionBar } from './MessageActionBar';
-import { renderPluginUiBody, type PluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { renderPluginUiBody, type PluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import { shareSelectionStore } from './shareSelectionStore';
 import { ErrorMessageCard } from './ErrorMessageCard';
 import { useForkAtMessage, textToTiptapDoc } from './useForkAtMessage';
@@ -121,8 +121,8 @@ import { buildSessionMessageDeepLink } from '@/lib/deepLink';
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 import { insertSessionLinkIntoComposer } from '@/lib/composerActionsBus';
 import { MENTION_TOKEN_SPLIT, parseMentionToken } from '@/lib/mentionRefFormat';
-import { ghostCommandTokenLength, parseGhostCommandToken, splitGhostDirective } from '@/cindy-brain/ghostCommand';
-import { splitHostCapabilityDirective } from '@/cindy-brain/hostCapabilityInvocation';
+import { ghostCommandTokenLength, parseGhostCommandToken, splitGhostDirective } from '@/plugin-runtime/ghostCommand';
+import { splitHostCapabilityDirective } from '@/plugin-runtime/hostCapabilityInvocation';
 import {
   GhostFulfillmentContext,
   GhostSummonCard,
@@ -1114,7 +1114,7 @@ export function UserMessage({
           deviceId: getStickySessionDeviceId(sessionId),
         })
       : undefined;
-  // 伙伴私聊里「回复」是引用回复:引用块等在输入框上方(cindy-bots-runtime.md「私聊引用回复」)。
+  // 伙伴私聊里「回复」是引用回复:引用块等在输入框上方(bot-runtime.md「私聊引用回复」)。
   const botQuote = useBotChatQuote(simplifiedBotConversation ? sessionId : undefined);
   const handleAddToChat = useCallback(() => {
     if (botQuote && messageClientId) {
@@ -1299,7 +1299,7 @@ export function UserMessage({
   // 伙伴私聊：常用操作始终在气泡下方，保留群聊原图标与菜单。
   const bubbleActions = simplifiedBotConversation && !editing && !orcaCommunication && !hookSource && !botLetter
     && Boolean(inlineQuoteCount > 0 || displayBubbleBody.trim() || ghostChipDisplay || attachmentsInBubble);
-  // 私聊话题：只有本机伙伴主对话里、主人自己发的消息能开话题（cindy-bots-runtime.md「私聊话题」）。
+  // 私聊话题：只有本机伙伴主对话里、主人自己发的消息能开话题（bot-runtime.md「私聊话题」）。
   const dmThread = useBotDmThreadForMessage(
     simplifiedBotConversation && !sharedGuest && !isBlocked && !automationOrigin && !orcaCommunication && !hookSource ? sessionId : undefined,
     messageClientId,

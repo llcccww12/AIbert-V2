@@ -64,11 +64,11 @@ describe('collectToolUseIdsForResponseRewrite', () => {
       messages: [
         {
           role: 'assistant',
-          content: [{ type: 'tool_use', id: 'mcp__cindy_memory__call_tool_5' }],
+          content: [{ type: 'tool_use', id: 'mcp__aibert_memory__call_tool_5' }],
         },
       ],
     });
-    expect(ids).toEqual(new Set(['mcp__cindy_memory__call_tool_5']));
+    expect(ids).toEqual(new Set(['mcp__aibert_memory__call_tool_5']));
   });
 
   it('带连字符的 MCP 工具名 id 命中(codex-connector P1)', () => {

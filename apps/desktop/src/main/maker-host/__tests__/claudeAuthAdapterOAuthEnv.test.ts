@@ -45,7 +45,7 @@ vi.mock('../managed-skills.js', () => ({
   listCindyManagedSkills: async () => [],
   cindyManagedSkillRoots: async () => [],
 }));
-vi.mock('@cindy/maker-core', () => ({}));
+vi.mock('@aibert/maker-core', () => ({}));
 
 vi.mock('../../appCapabilities.js', () => ({
   getAppCapabilities: () => ({ canUseCindyGateway: h.canUseGateway }),

@@ -9,7 +9,7 @@
  * - tier：unit（fake runner，无调度器与数据库）。
  */
 import { expect, it, vi } from 'vitest';
-import type { FireContext, Schedule } from '@cindy/maker-scheduler';
+import type { FireContext, Schedule } from '@aibert/maker-scheduler';
 
 import { withTeammateHomeGuard } from '../teammateHomeGuard.js';
 

@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { createId } from '@paralleldrive/cuid2';
-import { orcaWorkerSessionTitle } from '@cindy/maker-shared/orca-team';
+import { orcaWorkerSessionTitle } from '@aibert/maker-shared/orca-team';
 import type { OrcaRemotePendingReport } from '../../shared/orcaRemoteWorker.js';
 import { parseOrcaRemoteLead } from '../../shared/orcaRemoteWorker.js';
 

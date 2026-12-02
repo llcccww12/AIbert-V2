@@ -1,4 +1,4 @@
-import { readConfirmedGhostUninstall } from '../cindy-brain/confirmedGhostUninstall.js';
+import { readConfirmedGhostUninstall } from '../plugin-runtime/confirmedGhostUninstall.js';
 import os from 'node:os';
 
 import { ipcMain } from 'electron';
@@ -20,10 +20,10 @@ import {
   sendToTrustedAppWindows,
   getGhostManager,
   setGhostUninstallLedgerPreparer,
-} from '../cindy-brain/index.js';
+} from '../plugin-runtime/index.js';
 import { createLogger } from '../logger.js';
 import { getActiveAppSession, getActiveDataOwnerPushStamp } from '../appSessionState.js';
-import { markGhostRecommendationInstalled } from '../cindy-brain/ghostRecommendationStore.js';
+import { markGhostRecommendationInstalled } from '../plugin-runtime/ghostRecommendationStore.js';
 import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer.js';
 import { requireObject, requireString, throwIpcError } from '../utils/ipcValidate.js';
 import { parseMarketSource } from './sources/parse.js';

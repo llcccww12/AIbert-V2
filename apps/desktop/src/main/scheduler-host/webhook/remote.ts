@@ -4,7 +4,7 @@ import { followedGithubPrs, GITHUB_WATCH_SCHEDULE, matchingGithubPrs, type Githu
  * 自动化任务 Webhook 的服务器通道：地址和密钥走 webhook-server，事件经 Desktop 主动拨出的
  * 长连接送达，本机不开端口。合同见 cindy-server 仓 docs/webhook-server.md。
  */
-import { connectionBackoffDelayMs } from '@cindy/im/connection-retry';
+import { connectionBackoffDelayMs } from '@aibert/im/connection-retry';
 import {
   isManagedWebhookSource,
   parseWebhookFormat,
@@ -12,7 +12,7 @@ import {
   type Schedule,
   type ScheduleWebhookEvent,
   type WebhookFormat,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 import WebSocket, { type ClientOptions } from 'ws';
 import { beginGithubConnect } from './githubConnect';
 import type { WebhookAccountOverview } from '../../../shared/webhookAccount';

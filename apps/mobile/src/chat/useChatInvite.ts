@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { randomUUID } from 'expo-crypto';
-import { parseChatInvitationShareId, parseChatInvitationToken } from '@cindy/device-link';
+import { parseChatInvitationShareId, parseChatInvitationToken } from '@aibert/device-link';
 import { resolveChatInviteShare } from './chatInviteShare';
 import { parseChatInviteLink } from './chatInviteIntent';
 import { useChatClient } from './useChatServer';

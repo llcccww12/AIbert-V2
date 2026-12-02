@@ -1,5 +1,5 @@
-import { recipeFileExistsSync, recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/cindy/host';
-import { readRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { recipeFileExistsSync, recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/aibert/host';
+import { readRecipeFileSync } from '@jackwener/opencli/aibert/host';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ArgumentError, CommandExecutionError } from '@jackwener/opencli/errors';

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import type { TaskSource } from '@cindy/slack-hook-protocol';
+import type { TaskSource } from '@aibert/slack-hook-protocol';
 
 const LINE_BREAK_RE = /\r\n|[\n\r\u0085\u000b\f\u2028\u2029]/;
 const label = (value: string): string =>

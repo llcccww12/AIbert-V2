@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { expect, it, vi } from 'vitest';
-import { createPrivateNetwork, generateIdentity, issueCertificate, verifyCertificate } from '@cindy/agent-net-relay';
-import { PROTOCOL_VERSION } from '@cindy/device-link-protocol';
+import { createPrivateNetwork, generateIdentity, issueCertificate, verifyCertificate } from '@aibert/agent-net-relay';
+import { PROTOCOL_VERSION } from '@aibert/device-link-protocol';
 import { AgentNetSocket } from '../portableSocket.js';
 import { NativeTransport, encodeNativeIo, type NativeEnginePort } from '../nativeTransport.js';
 import type { PeerChannel } from '../types.js';

@@ -1,4 +1,4 @@
-import { isRemoteDesktopIdleMinutes } from '@cindy/device-link';
+import { isRemoteDesktopIdleMinutes } from '@aibert/device-link';
 import { createHash } from 'node:crypto';
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState';
 import { createOverrideSettingsFile } from '../maker-host/override-settings-file';

@@ -5,9 +5,9 @@
  * 读位置与远程目录有时限，读不到就算这个来源不可用；路线里没有这种来源时不读。
  */
 import { randomUUID } from 'node:crypto';
-import { isByokProviderId, type AgentKind, type CatalogModel, type ProviderView } from '@cindy/model-providers';
+import { isByokProviderId, type AgentKind, type CatalogModel, type ProviderView } from '@aibert/model-providers';
 
-import { claudeModelFamily, scopedWindowBelongsToFamily } from '@cindy/maker-shared/subscription-usage';
+import { claudeModelFamily, scopedWindowBelongsToFamily } from '@aibert/maker-shared/subscription-usage';
 import { modelImageInputDefault } from '../../shared/modelImageInputOverride.js';
 import { getModelPriceQuote } from '../../shared/modelPriceQuote.js';
 import { USD_TO_CNY_FIXED_RATE, type ModelPricingCatalog } from '../../shared/regionalMoney.js';
@@ -34,8 +34,8 @@ import {
 } from '../../shared/pluginEngines.js';
 import { isPayAsYouGoProvider } from '../../shared/providerQuotaSource.js';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare.js';
-import { GHOST_REMOTE_AGENT_MODELS } from '../cindy-brain/ghostAgentModels.js';
-import { isGhostCardModelRouteAvailable, isPluginModelPickerRouteAvailable } from '../cindy-brain/ghostModelPicker.js';
+import { GHOST_REMOTE_AGENT_MODELS } from '../plugin-runtime/ghostAgentModels.js';
+import { isGhostCardModelRouteAvailable, isPluginModelPickerRouteAvailable } from '../plugin-runtime/ghostModelPicker.js';
 import { applyRouteWeightStep, type RouteWeightStep } from '../provider-group/scheduler.js';
 import { autoUsageSourceKey, type AutoUsageProfileSnapshot } from './autoUsageProfile.js';
 import {

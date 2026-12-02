@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AuthApiError, type AuthTokenPair } from "@cindy/auth-client";
+import { AuthApiError, type AuthTokenPair } from "@aibert/auth-client";
 import {
   InstanceSession,
   validateResourcePair,

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { PLUGIN_APPEARANCE_FIELDS, type PluginAppearanceResult } from '@cindy/plugin-protocol/appearance';
-import type { GhostHostUi } from '@cindy/plugin-protocol';
+import { PLUGIN_APPEARANCE_FIELDS, type PluginAppearanceResult } from '@aibert/plugin-protocol/appearance';
+import type { GhostHostUi } from '@aibert/plugin-protocol';
 import type { PluginFileAccess } from './pluginFiles.js';
-import type { PluginAppearanceService } from '../cindy-brain/pluginAppearanceService.js';
+import type { PluginAppearanceService } from '../plugin-runtime/pluginAppearanceService.js';
 
 interface Source { host: GhostHostUi; ghost: { dir: string }; owner: string; fingerprint: string;
   config: { plugin?: { assertCurrent(sessionId?: string): void } } }
@@ -51,7 +51,7 @@ export async function getPluginAppearanceService(): Promise<PluginAppearanceServ
   preparing = (async () => {
     if (!files) throw new Error('MCP_APP_HOST_NOT_READY');
     const [{ PluginAppearanceService }, settings, owner, wallpaper] = await Promise.all([
-      import('../cindy-brain/pluginAppearanceService.js'), import('../appearance-settings-store.js'),
+      import('../plugin-runtime/pluginAppearanceService.js'), import('../appearance-settings-store.js'),
       import('../appearance-settings-ipc.js'), import('../custom-wallpaper.js'),
     ]);
     service = new PluginAppearanceService({

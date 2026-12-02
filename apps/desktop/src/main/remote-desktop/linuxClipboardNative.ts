@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { accessSync, constants } from 'node:fs';
 import path from 'node:path';
-import type { RemoteClipboardContent } from '@cindy/device-link';
+import type { RemoteClipboardContent } from '@aibert/device-link';
 import { isLinuxDesktopUnlocked } from './linuxSessionLock';
 import { isX11Clipboard, readX11ClipboardSnapshot, writeX11Clipboard } from './linuxX11Clipboard';
 import {
@@ -127,7 +127,7 @@ export async function readLinuxClipboardSnapshot(
 }
 let building: Promise<string> | undefined;
 async function binary(): Promise<string> {
-  const name = 'cindy-linux-desktop-clipboard';
+  const name = 'aibert-linux-desktop-clipboard';
   if (app.isPackaged) return path.join(process.resourcesPath, 'tools', 'remote-desktop', name);
   if (building) return building;
   building = (async () => {

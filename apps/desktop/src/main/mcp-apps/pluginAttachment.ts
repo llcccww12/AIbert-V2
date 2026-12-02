@@ -2,11 +2,11 @@ import { GHOST_HANDOFF_MAX_BYTES_PER_FILE, GHOST_HANDOFF_MAX_FILES } from '../..
 import type { PluginUiAttachmentResult } from '../../shared/pluginUi.js';
 import type { PluginFileAccess } from './pluginFiles.js';
 import { appDownloadName } from './downloadFile.js';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
 import { randomUUID } from 'node:crypto';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import type { GhostHandoffStore } from '../cindy-brain/handoffStore.js';
-import type { GhostCardService } from '../cindy-brain/cardService.js';
+import type { GhostHandoffStore } from '../plugin-runtime/handoffStore.js';
+import type { GhostCardService } from '../plugin-runtime/cardService.js';
 
 /** Track the native provider call through the existing card lifecycle. */
 export async function callPluginAttachmentTool(input: {
@@ -57,7 +57,7 @@ export async function callPluginAttachmentProvider(input: {
   try {
     const args = { ...input.args };
     // Only Host supplies file references. Other declared arguments keep their original meaning.
-    delete args.cindy_handoff_files;
+    delete args.aibert_handoff_files;
     if (mimeType) {
       const media = await ports.deposit(bytes, mimeType);
       cleanup = media.cleanup;
@@ -69,7 +69,7 @@ export async function callPluginAttachmentProvider(input: {
       const root = ports.handoff.currentRoot();
       const files = await ports.handoff.import(input.instance, [{ name: file.name, bytes }], ports.assertStillValid, root);
       cleanup = async () => { for (const file of files) await ports.handoff.delete(input.instance, file.ref, root); };
-      args.cindy_handoff_files = files;
+      args.aibert_handoff_files = files;
     }
     await check();
     ports.assertReady();

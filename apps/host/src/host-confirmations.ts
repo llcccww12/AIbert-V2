@@ -1,5 +1,5 @@
 import { WindowConfirmationBridge } from '../../desktop/src/main/windowConfirmationBridge.js';
-import type { GhostConfirmPush } from '../../desktop/src/main/cindy-brain/ghostConfirmDialogBridge.js';
+import type { GhostConfirmPush } from '../../desktop/src/main/plugin-runtime/ghostConfirmDialogBridge.js';
 import type { GhostInstallConsentRequest } from '../../desktop/src/shared/ghostInstallConsent.js';
 
 type Confirm = Omit<GhostConfirmPush, 'requestId'>;

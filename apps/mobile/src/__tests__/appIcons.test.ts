@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { APP_ICONS, appIconAlternateName } from '@cindy/maker-shared';
+import { APP_ICONS, appIconAlternateName } from '@aibert/maker-shared';
 
 const native = vi.hoisted(() => ({
   module: null as null | { getState: () => Promise<unknown>; setIcon: (name: string | null) => Promise<void> },

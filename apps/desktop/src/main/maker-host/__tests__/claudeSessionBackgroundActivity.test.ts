@@ -9,7 +9,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 import {
   clearClaudeSessionBackgroundActivity,
   createClaudeSessionActivityResponseObserver,

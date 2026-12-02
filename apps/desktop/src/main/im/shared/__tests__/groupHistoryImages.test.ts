@@ -12,21 +12,21 @@ const f = vi.hoisted(() => ({
   blobInfo: vi.fn(),
   images: vi.fn(),
 }));
-vi.mock('../../../cindy-media/blobStore.desktop', () => ({
+vi.mock('../../../local-media/blobStore.desktop', () => ({
   parseBlobUrl: (url: string) => url.startsWith('cindy-media://blobs/'),
   resolveSafe: () => ({ absPath: '/blob/image', hash: 'hash', mimeType: 'image/png' }),
 }));
-vi.mock('../../../cindy-media/blobStore', () => ({
+vi.mock('../../../local-media/blobStore', () => ({
   createBlobStore: () => ({
     parseBlobUrl: (url: string) => url.startsWith('cindy-media://blobs/'),
     resolveSafe: () => ({ absPath: '/blob/image', hash: 'hash', mimeType: 'image/png' }),
   }),
 }));
-vi.mock('../../../cindy-media/ledger', () => ({ getBlobInfo: f.blobInfo }));
+vi.mock('../../../local-media/ledger', () => ({ getBlobInfo: f.blobInfo }));
 vi.mock('../../../localDb/client/current', () => ({
   getCurrentDbClientSnapshot: () => f.snapshot,
 }));
-vi.mock('../../../cindy-media/integrationCache', () => ({
+vi.mock('../../../local-media/integrationCache', () => ({
   integrationCacheGet: f.get,
   integrationCachePut: f.put,
 }));

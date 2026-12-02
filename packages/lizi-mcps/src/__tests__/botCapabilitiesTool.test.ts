@@ -3,7 +3,7 @@ import { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
 import {
   buildFindBotCapabilitiesDescription,
   registerBotCapabilityTools,
-  withCindyGatedBotToolDescriptions,
+  withAIbertGatedBotToolDescriptions,
 } from '../xdt-helper/bot_capabilities.js';
 
 function fixture(sessionId: string | undefined = 'current-bot') {
@@ -64,7 +64,7 @@ describe('Bot capability tools', () => {
         list: vi.fn(async () => ({ ok: true as const, capabilities: [] })),
         select: vi.fn(async () => ({ ok: true as const, effective: 'next-turn' as const, joined: true })),
       },
-      cindyAvailable: false,
+      aibertAvailable: false,
     });
     expect(registry.list('bots').find((tool) => tool.name === 'find_teammate_capabilities')?.description).toBe(description);
     expect(registry.list('bots').find((tool) => tool.name === 'set_teammate_capability')?.description).not.toMatch(/ghost_list|ghost_info|ghost_call/);
@@ -75,8 +75,8 @@ describe('Bot capability tools', () => {
       { name: 'find_teammate_capabilities', description: buildFindBotCapabilitiesDescription() },
       { name: 'set_teammate_capability', description: 'join or leave' },
     ];
-    expect(withCindyGatedBotToolDescriptions(tools, true)).toEqual(tools);
-    const remote = withCindyGatedBotToolDescriptions(tools, false);
+    expect(withAIbertGatedBotToolDescriptions(tools, true)).toEqual(tools);
+    const remote = withAIbertGatedBotToolDescriptions(tools, false);
     expect(remote[0]?.description).toBe(buildFindBotCapabilitiesDescription(false));
     expect(remote[0]?.description).not.toMatch(/ghost_list|ghost_info|ghost_call/);
     expect(remote[1]?.description).toBe('join or leave');

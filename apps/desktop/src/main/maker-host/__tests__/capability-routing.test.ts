@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findUnenforcedCapabilityRoutes } from '@cindy/maker-core';
+import { findUnenforcedCapabilityRoutes } from '@aibert/maker-core';
 
 import { buildDesktopCapabilityRoutingPolicy } from '../capability-routing.js';
 

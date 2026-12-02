@@ -8,13 +8,13 @@
  * the result reports `failedStep` so the agent can fall back to manual
  * snapshot+ref operation.
  */
-import type { BrowserControlRequest, BrowserControlResult } from '@cindy/browser-control-runtime';
+import type { BrowserControlRequest, BrowserControlResult } from '@aibert/browser-control-runtime';
 
 import { buildExtractFnSource, type ExtractSpec } from './extract.js';
 import type { Recipe, RecipeStep } from './recipe-loader.js';
 import { isHttpUrl } from './url-guard.js';
 import { runOpenCliAdapter } from './opencli-page.js';
-import type { RecipeFiles } from '@jackwener/opencli/cindy';
+import type { RecipeFiles } from '@jackwener/opencli/aibert';
 
 export interface RecipeRunDeps {
   call: (req: BrowserControlRequest) => Promise<BrowserControlResult>;

@@ -3,7 +3,7 @@ import { copilotModelsRequest, resolveCopilotAccountUrl } from './copilot-accoun
 import { collectModelDiscoveryPagesWithStatus } from './model-discovery-pages.js';
 import { GLM_API_BASE, GLM_REALTIME_FLASH, isGlmApiBase, isGlmPresetRoute } from '../../shared/glmRealtimeDiscovery.js';
 import type { GlmFlashAccess } from '../voice-conversation/glmFlashProbe.js';
-import type { DiscoveredModel } from '@cindy/model-providers';
+import type { DiscoveredModel } from '@aibert/model-providers';
 /**
  * provider-model-fetch —— 供应商「获取模型列表」（自定义供应商表单消费）。
  *
@@ -24,7 +24,7 @@ import {
   type AgentKind,
   type ProviderWireProtocol,
   type Provider,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { classifyProviderError, providerNetworkErrorCode, type ProviderErrorCode } from '../../shared/providerErrors.js';
 import {

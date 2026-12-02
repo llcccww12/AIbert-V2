@@ -1,4 +1,4 @@
-import { chatCompatibilityCapabilities, normalizeProviderRequest } from '@cindy/model-compat';
+import { chatCompatibilityCapabilities, normalizeProviderRequest } from '@aibert/model-compat';
 import type { ServerResponse } from 'node:http';
 
 import { ChatSseTranslator } from './chat-sse-translator.js';

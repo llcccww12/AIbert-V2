@@ -64,7 +64,7 @@ pnpm --filter desktop release:package -- --platform win32 --region global
 
 归集目录为 `apps/desktop/release/artifacts/aibert/<地区>/<版本>/<平台与架构>/`。Windows 安装后的主程序是 `AIbert.exe`，随包提供 `aibert-updater.exe`。Windows 安装版首次启动注册 `aibert://`，macOS 在 Info.plist 声明协议，Linux `.deb` 在桌面入口声明协议。
 
-无版本包用于手动安装测试。有版本的 Windows 和 macOS AIbert 包通过构建时的 `AIBERT_UPDATE_BASE_URL` 使用自己的 HTTPS 更新源，更新清单和 `aibert-*-hotfix.zip` 应放在该地址下。更新源未配置的安装包需要手动替换一次才能启用应用内更新。发布前在目标系统验证新装、深链唤起、旧 AIbert 版本升级及失败回滚。回滚包使用上一版 AIbert 构建。安装目录、深链和更新流程的约束见 [更新器规则](../../docs/dev-rules/cindy-updater.md)。
+无版本包用于手动安装测试。有版本的 Windows 和 macOS AIbert 包通过构建时的 `AIBERT_UPDATE_BASE_URL` 使用自己的 HTTPS 更新源，更新清单和 `aibert-*-hotfix.zip` 应放在该地址下。更新源未配置的安装包需要手动替换一次才能启用应用内更新。发布前在目标系统验证新装、深链唤起、旧 AIbert 版本升级及失败回滚。回滚包使用上一版 AIbert 构建。安装目录、深链和更新流程的约束见 [更新器规则](../../docs/dev-rules/desktop-updater.md)。
 
 本地更新源为 `http://127.0.0.1:15183/api/public/v1/desktop-releases`。本机 macOS 联调包使用 `dev` 构建区域及非零版本号，设置 `VITE_ALBERT_BRAND=1`、`AIBERT_DESKTOP_ISOLATED_RELEASE=1`。隔离包先显示工作台，登录时在浏览器选择服务器。验证更新时，将 `AIBERT_UPDATE_BASE_URL` 指向这个回环更新源。源码开发版 `0.0.0` 点击火苗会打开最新已发布版本的更新说明，尚未发布时提示「暂无更新公告」。安装验收使用有版本的隔离包。
 

@@ -5,8 +5,8 @@
  */
 
 import { PassThrough } from 'node:stream';
-import { standardSpeedRequest, type NativeSubscriptionAccount } from '@cindy/maker-core';
-import { createWebSocketMessageTransform, type ProxyOptions } from '@cindy/anthropic-compat-proxy';
+import { standardSpeedRequest, type NativeSubscriptionAccount } from '@aibert/maker-core';
+import { createWebSocketMessageTransform, type ProxyOptions } from '@aibert/anthropic-compat-proxy';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { detectChatgptBridgeAuthInvalidationReason } from './chatgpt-bridge-auth-invalidation.js';
 import { buildChatgptBridgeHeaders } from './chatgpt-bridge-headers.js';

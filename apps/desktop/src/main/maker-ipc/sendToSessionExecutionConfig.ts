@@ -1,6 +1,6 @@
-import type { AgentKind, Effort, EngineKind } from '@cindy/maker-core';
-import { isSharedTaskPeer, parseProviderSharePeer } from '@cindy/device-link';
-import { resolvePermissionModeForOptions } from '@cindy/maker-shared/permission-mode';
+import type { AgentKind, Effort, EngineKind } from '@aibert/maker-core';
+import { isSharedTaskPeer, parseProviderSharePeer } from '@aibert/device-link';
+import { resolvePermissionModeForOptions } from '@aibert/maker-shared/permission-mode';
 
 import {
   PLUGIN_ENGINE_DEFAULT_MODEL,

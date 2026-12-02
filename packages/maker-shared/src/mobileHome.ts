@@ -15,7 +15,7 @@ import type { PresentationLocalizer } from './presentationLocalization.js';
 import { stripTrailingPathSeparators } from './pathText.js';
 import { normalizeProjectOrderPath } from './projectOrderSync.js';
 import { collapseWorktreeDirForGrouping, sessionTaskProjectDirectory } from './worktreePaths.js';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from './cindyMakeFeature.js';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from './aibertMakeFeature.js';
 import { resolveProjectAliasForSessions, type ProjectAliasDisplayIndex } from './projectAliasSync.js';
 export { remoteProjectAlias, remoteProjectAliasKey, parseHostProjectAliases,
   PROJECT_ALIASES_LIST_CHANNEL, PROJECT_ALIASES_CHANGED_CHANNEL } from './projectAliases.js';
@@ -94,7 +94,7 @@ export type MobileHomeEmptyKind = 'search' | 'noDevice' | 'waiting' | 'automatio
  * - firstRun:账号下没有任何桌面设备 → 完整产品说明 + 三步连接指引;
  * - accessRevoked:有设备但撤销了这台手机的访问 → 指名设备,引导重试访问 / 电脑端重新允许;
  * - remoteDisabled:电脑在线但未开远程控制 → 只差设置开关一步,给精确路径;
- * - offline:有绑定过的设备但都不在线 → 引导打开电脑上的 Cindy。
+ * - offline:有绑定过的设备但都不在线 → 引导打开电脑上的 AIbert。
  * 多设备状态混合时按 accessRevoked > remoteDisabled > offline 的优先级归类
  * (撤销是用户显式动作需正面回应;「在线只差开关」比「先去开机」更可行动)。
  */
@@ -169,7 +169,7 @@ export function buildMobileHomePresentation({
 }: MobileHomeOptions): MobileHomePresentation {
   const visibleSessions = CINDY_MAKE_ENABLED
     ? sessions
-    : sessions.filter((session) => !isCindyMakeSource(session.source));
+    : sessions.filter((session) => !isAIbertMakeSource(session.source));
   // 设备身份归一化在管线源头对每个会话算出 canonicalDeviceId(写入字段,不改 deviceLinkDeviceId):
   // 后续设备筛选统计、matchesSelectedDevice 过滤、项目分组、概览、卡片 deviceId 全部按 canonicalDeviceId
   // 判断,保证「首页卡片 / 设备筛选 / 跳转参数」的设备维度一致;deviceLinkDeviceId 保持物理路由 key,
@@ -384,13 +384,13 @@ function buildProjectGroups(
       const first = group[0];
       const firstSession = first.session as MobileHomeSessionLike;
       const deviceId = sessionDeviceKey(firstSession) ?? null;
-      const cindyMake = isCindyMakeSession(firstSession);
-      const workingDir = cindyMake ? '' : normalizeProjectWorkingDir(sessionTaskProjectDirectory(firstSession));
+      const aibertMake = isAIbertMakeSession(firstSession);
+      const workingDir = aibertMake ? '' : normalizeProjectWorkingDir(sessionTaskProjectDirectory(firstSession));
       const deviceName = firstSession.deviceLinkDeviceName
         ?? (deviceId ? deviceNames.get(deviceId) : null)
         ?? '未知电脑';
       return {
-        ...(cindyMake ? { kind: 'cindy-make' as const } : {}),
+        ...(aibertMake ? { kind: 'cindy-make' as const } : {}),
         deviceId,
         deviceName,
         key,
@@ -403,7 +403,7 @@ function buildProjectGroups(
         sessionCount: group.reduce((sum, item) => sum + (item.automationGroup?.sessionCount ?? 1), 0),
         sessions: group,
         subtitle: [deviceName, workingDir].filter(Boolean).join(' · '),
-        title: cindyMake ? 'Cindy Make' : resolveProjectAliasForSessions(
+        title: aibertMake ? 'AIbert Make' : resolveProjectAliasForSessions(
           projectMembers.get(key) ?? [],
           projectAliases,
         ) ?? projectTitle(workingDir),
@@ -416,7 +416,7 @@ function buildProjectGroups(
 function projectGroupKey(session: RemoteSessionListSessionLike): string {
   // 分组用 canonicalDeviceId(设备归并结果),只补空值兜底 + workingDir 归一化(去尾斜杠 / Windows 大小写)。
   const deviceId = sessionDeviceKey(session as MobileHomeSessionLike)?.trim() || '__unknown_device__';
-  if (isCindyMakeSession(session)) return `cindy-make:${encodeURIComponent(deviceId)}`;
+  if (isAIbertMakeSession(session)) return `cindy-make:${encodeURIComponent(deviceId)}`;
   return `device:${encodeURIComponent(deviceId)}:${normalizePathKey(sessionTaskProjectDirectory(session) ?? '__unknown_project__')}`;
 }
 
@@ -613,11 +613,11 @@ function sessionStatusRank(status: string): number {
 }
 
 function isDialogueSession(session: RemoteSessionListSessionLike): boolean {
-  return !isCindyMakeSession(session) && !session.companion?.taskProjectDir
+  return !isAIbertMakeSession(session) && !session.companion?.taskProjectDir
     && (session.workspaceKind === 'dialogue' || !session.workingDir);
 }
 
-function isCindyMakeSession(session: RemoteSessionListSessionLike): boolean {
+function isAIbertMakeSession(session: RemoteSessionListSessionLike): boolean {
   return session.source === 'cindy-make' || session.source === 'cindy-make-merge';
 }
 
@@ -724,7 +724,7 @@ function mobileHomeEmptyState({
     };
   }
   if (deviceCount === 0) {
-    // 首次使用 / 连接受阻的产品模式说明:手机版当前定位是电脑端 Cindy 的远程入口,而非独立客户端。
+    // 首次使用 / 连接受阻的产品模式说明:手机版当前定位是电脑端 AIbert 的远程入口,而非独立客户端。
     // 客户端按 emptyKind=noDevice + reason 渲染对应引导(连接步骤 / 精确开关 / 重试访问 + 云端预告)。
     const noDevice = classifyNoDevice(devices);
     return { kind: 'noDevice', noDevice, ...noDeviceEmptyText(noDevice) };
@@ -815,12 +815,12 @@ function noDeviceEmptyText(context: MobileHomeNoDeviceContext): { title: string;
     case 'offline':
       return {
         title: '打开电脑上的 Cindy',
-        copy: '连接过的电脑现在都不在线。在电脑上打开 Cindy 并保持登录，手机会自动连上。',
+        copy: '连接过的电脑现在都不在线。在电脑上打开 AIbert 并保持登录，手机会自动连上。',
       };
     default:
       return {
         title: '连接你电脑上的 Cindy',
-        copy: '目前 Cindy 都运行在你的电脑上，手机版通过远程访问来让你使用电脑上的 Agent。',
+        copy: '目前 AIbert 都运行在你的电脑上，手机版通过远程访问来让你使用电脑上的 Agent。',
       };
   }
 }

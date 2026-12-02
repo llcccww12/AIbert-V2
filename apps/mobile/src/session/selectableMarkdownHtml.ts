@@ -9,7 +9,7 @@ import {
 import { tokenizeCode } from '@/session/codeHighlight';
 import { parseSessionDeepLinkUrl } from '@/session/sessionLinks';
 import { buildKatexLoaderJs } from '@/session/mathWebViewHtml';
-import { repairMermaidSource } from '@cindy/maker-shared/mermaid-autofix';
+import { repairMermaidSource } from '@aibert/maker-shared/mermaid-autofix';
 // lineHeight 取别名:本模块内 `lineHeight` 是正文行高的局部变量(来自 options)。
 import { lightColors, lineHeight as lineHeightScale, typeScale } from '@/theme/tokens';
 import { i18n } from '@/i18n';

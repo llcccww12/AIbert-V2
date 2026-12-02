@@ -1,4 +1,4 @@
-import type { BrowserControlRequest, BrowserControlRuntime } from '@cindy/browser-control-runtime';
+import type { BrowserControlRequest, BrowserControlRuntime } from '@aibert/browser-control-runtime';
 
 /**
  * Raw protocol methods the agent may send through `action: "cdp"`.

@@ -1,4 +1,4 @@
-import { chatCompatibilityCapabilities } from '@cindy/model-compat';
+import { chatCompatibilityCapabilities } from '@aibert/model-compat';
 import { describe, expect, it } from 'vitest';
 
 import {

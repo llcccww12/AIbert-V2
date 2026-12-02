@@ -396,7 +396,7 @@ describe('application-owned session lifecycle', () => {
   // Production entry: Maker.startLocalAgentSession. Core rules §1/§2 require the
   // existing Session lifecycle, without creating or enumerating private task rows.
   // Existing createSession tests exercise persistent tasks, not this entry (unit).
-  it('uses normal continuation settlement without storing an application transcript in Cindy tasks', async () => {
+  it('uses normal continuation settlement without storing an application transcript in AIbert tasks', async () => {
     const storage = createStorage(), queue = createAsyncQueue<AgentEvent>();
     const handle = createHandle({ id: 'native-client' });
     handle.events = () => queue;
@@ -1279,14 +1279,14 @@ describe('Maker session creation singleflight', () => {
 
     await maker.createSession(options('session-a'));
     await expect(maker.createSession(options('session-b'))).rejects.toThrow(
-      /already active in another Cindy task/i,
+      /already active in another AIbert task/i,
     );
     expect(startSession).toHaveBeenCalledTimes(1);
 
     const closing = maker.closeSession('session-a');
     await vi.waitFor(() => expect(firstHandle.close).toHaveBeenCalledTimes(1));
     await expect(maker.createSession(options('session-b'))).rejects.toThrow(
-      /already active in another Cindy task/i,
+      /already active in another AIbert task/i,
     );
     expect(startSession).toHaveBeenCalledTimes(1);
 
@@ -1407,7 +1407,7 @@ describe('Maker session creation singleflight', () => {
       ...base,
       id: 'session-next-thread-conflict',
       resumeSessionId: nextThread,
-    })).rejects.toThrow(/already active in another Cindy task/i);
+    })).rejects.toThrow(/already active in another AIbert task/i);
 
     await Promise.all([first.close(), oldThreadReuse.close()]);
   });

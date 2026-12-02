@@ -1,5 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
-import { isTeammateOwnInboxTask, type TaskInboxState } from '@cindy/maker-shared/live-task-priority';
+import { isTeammateOwnInboxTask, type TaskInboxState } from '@aibert/maker-shared/live-task-priority';
 import { sessions } from './schema.js';
 import { getDbClient } from './client/current.js';
 

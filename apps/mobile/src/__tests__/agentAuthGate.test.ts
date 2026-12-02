@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { ProviderView } from '@aibert/model-providers/registry';
 import { i18n } from '@/i18n';
 import { agentAuthGateHint, agentAuthGateVerdict } from '@/session/agentAuthGate';
 

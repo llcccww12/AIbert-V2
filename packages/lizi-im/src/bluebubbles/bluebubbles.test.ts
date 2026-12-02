@@ -1017,8 +1017,8 @@ describe('BlueBubbles local ingress', () => {
     await f.im.reconcile();
     // The note says how to reach the original (2026-11-22: the model had only a file name).
     expect(f.received.map(event => [event.text, event.unsupported])).toEqual([
-      ['missing-size', [{ type: 'oversize', retrievable: true, label: 'large.bin（超过 64 MB，超过直接读取上限；message_id=missing-size，attachment_guid=missing-size；可用 cindy_imessage.fetch_attachment 取原件）' }]],
-      ['zero-size', [{ type: 'oversize', retrievable: true, label: 'large.bin（超过 64 MB，超过直接读取上限；message_id=zero-size，attachment_guid=zero-size；可用 cindy_imessage.fetch_attachment 取原件）' }]],
+      ['missing-size', [{ type: 'oversize', retrievable: true, label: 'large.bin（超过 64 MB，超过直接读取上限；message_id=missing-size，attachment_guid=missing-size；可用 aibert_imessage.fetch_attachment 取原件）' }]],
+      ['zero-size', [{ type: 'oversize', retrievable: true, label: 'large.bin（超过 64 MB，超过直接读取上限；message_id=zero-size，attachment_guid=zero-size；可用 aibert_imessage.fetch_attachment 取原件）' }]],
     ]);
     expect(f.state().inbox['missing-size'].state).toBe('accepted');
     expect(f.state().inbox['zero-size'].state).toBe('accepted');
@@ -1047,7 +1047,7 @@ describe('BlueBubbles local ingress', () => {
     const event = f.received.find(item => item.messageId === 'photo')!;
     expect(event.attachments).toHaveLength(1);
     expect(event.unsupported).toEqual([{ type: 'preview', retrievable: true, label:
-      'IMG_0106.jpeg（本轮附件只有 103 KB，原件 873 KB；message_id=photo，attachment_guid=img-1；可用 cindy_imessage.fetch_attachment 取原件）' }]);
+      'IMG_0106.jpeg（本轮附件只有 103 KB，原件 873 KB；message_id=photo，attachment_guid=img-1；可用 aibert_imessage.fetch_attachment 取原件）' }]);
     expect(cacheImage.mock.calls[0][0].token).toMatch(/:img-1:preview$/);
 
     download.mockClear();
@@ -1388,7 +1388,7 @@ describe('BlueBubbles local ingress', () => {
     expect(f.im.isGroup('any;+;real-format-group')).toBe(true);
     expect(f.im.isGroupInvocation('> @Cindy help')).toBe(false);
     expect(f.im.isGroupInvocation('“@Cindy”')).toBe(false);
-    expect(f.im.isGroupInvocation('@Cindyness')).toBe(false);
+    expect(f.im.isGroupInvocation('@AIbertness')).toBe(false);
   });
   it('re-fetches identity, deduplicates webhook/history and catches a missed message after restart', async () => {
     const f = await fixture();

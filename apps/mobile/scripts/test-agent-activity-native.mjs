@@ -15,7 +15,7 @@ try {
   writeFileSync(stub, 'public protocol ActivityAttributes: Codable { associatedtype ContentState: Codable, Hashable }');
   execFileSync('swiftc', ['-parse-as-library', '-emit-object', '-emit-module', '-module-name', 'ActivityKit',
     '-emit-module-path', join(directory, 'ActivityKit.swiftmodule'), stub, '-o', join(directory, 'ActivityKit.o')], { stdio: 'inherit' });
-  const source = fileURLToPath(new URL('../modules/cindy-agent-activity/ios/CindyAgentActivityAttributes.swift', import.meta.url));
+  const source = fileURLToPath(new URL('../modules/aibert-agent-activity/ios/AIbertAgentActivityAttributes.swift', import.meta.url));
   const fixture = fileURLToPath(new URL('./fixtures/agent-activity-freshness.swift', import.meta.url));
   const executable = join(directory, 'activity-tests');
   execFileSync('swiftc', ['-I', directory, source, fixture, join(directory, 'ActivityKit.o'), '-o', executable], { stdio: 'inherit' });

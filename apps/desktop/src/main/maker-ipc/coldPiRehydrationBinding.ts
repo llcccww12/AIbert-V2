@@ -4,7 +4,7 @@
  * row maps to, the working directory check, the Orca and directory option preparation, the bootstrap).
  * Moved verbatim so the Node Host starts it the same way with its own start functions.
  */
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { eq } from 'drizzle-orm';
 import { getDbClient } from '../localDb/client/current.js';
 import { sessions } from '../localDb/schema.js';

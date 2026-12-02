@@ -39,8 +39,8 @@ vi.mock('../../maker-host/model-route-guard-live.js', () => ({
 // This db-only fixture has no media, native transcripts or worktree operations.
 vi.mock('../../maker-host/codex-local-sessions.js', () => ({ importSharedCodexThread: vi.fn(), removeSharedCodexThread: vi.fn() }));
 vi.mock('../../worktree/WorktreeManager.js', () => ({ createWorktree: vi.fn(), detectCwd: vi.fn(), removeWorktreeForSession: vi.fn(), suggestName: vi.fn() }));
-vi.mock('../../cindy-media/ingest.js', () => ({ ingestMedia: vi.fn() }));
-vi.mock('../../cindy-media/ledger.js', () => ({ removeSessionRefs: vi.fn(), removeSessionRefsIfDeleted: vi.fn() }));
+vi.mock('../../local-media/ingest.js', () => ({ ingestMedia: vi.fn() }));
+vi.mock('../../local-media/ledger.js', () => ({ removeSessionRefs: vi.fn(), removeSessionRefsIfDeleted: vi.fn() }));
 vi.mock('../../imageCacheStore.desktop.js', () => ({ getCacheRoot: vi.fn(), getSessionDir: vi.fn(), removeSession: vi.fn(), resolveSafe: vi.fn() }));
 vi.mock('../../videoCacheStore.js', () => ({ resolveSafe: vi.fn() }));
 vi.mock('../../modelCacheStore.js', () => ({ resolveSafe: vi.fn() }));

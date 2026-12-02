@@ -11,7 +11,7 @@ import path from 'node:path';
 import {
   hostLocalProjectKeysOnly,
   parseSyncedProjectOrderMode,
-} from '@cindy/maker-shared/project-order-sync';
+} from '@aibert/maker-shared/project-order-sync';
 import type { SyncedProjectOrderSnapshot } from '../shared/projectOrderSettings.js';
 import {
   SIDEBAR_APPLY_PROJECT_ORDER_CHANNEL,

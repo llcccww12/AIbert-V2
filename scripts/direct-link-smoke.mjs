@@ -36,7 +36,7 @@ try {
     // Exercise exactly the serialized runtime that iOS/Android WebViews load.
     const script = document.createElement('script'); script.textContent = DirectSmoke.DIRECT_LINK_RUNTIME_SOURCE; document.head.append(script);
     const mobileBridge = createDirectRuntimeBridge();
-    const mobileRuntime = CindyDirectLink.create(event => mobileBridge.receive(JSON.parse(JSON.stringify(event))));
+    const mobileRuntime = AIbertDirectLink.create(event => mobileBridge.receive(JSON.parse(JSON.stringify(event))));
     mobileBridge.attach(command => { void mobileRuntime.command(JSON.parse(JSON.stringify(command))); });
     const secondBridge = createDirectRuntimeBridge();
     const secondRuntime = createDirectRuntimeHost(createDirectRtcRuntime(), event => secondBridge.receive(event));
@@ -100,7 +100,7 @@ try {
       DIRECT_LINK_DESKTOP_MAX_PEERS: limit, DIRECT_LINK_DESKTOP_RESERVED_PEERS: reserved } = DirectSmoke;
     const bridge = createDirectRuntimeBridge({ maxPeers: limit, reservedPeers: reserved });
     // The serialized browser runtime must accept the same desktop budget.
-    const native = CindyDirectLink.create(e => bridge.receive(JSON.parse(JSON.stringify(e))));
+    const native = AIbertDirectLink.create(e => bridge.receive(JSON.parse(JSON.stringify(e))));
     const detach = bridge.attach(c => { void native.command(JSON.parse(JSON.stringify(c))); });
     const remotes = new Map(), paths = new Map(), received = new Set(), errors = [];
     const diagnostics = [];

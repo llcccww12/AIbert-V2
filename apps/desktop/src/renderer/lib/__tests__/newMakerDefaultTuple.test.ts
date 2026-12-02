@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AgentKind, CatalogModel, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, CatalogModel, ProviderView } from '@aibert/model-providers';
 
 import { resolveNewMakerDefaultTuple, isKnownProductDefaultTupleIdentity, resolveSilentSwitchDraftTuple } from '@/lib/newMakerDefaultTuple';
 

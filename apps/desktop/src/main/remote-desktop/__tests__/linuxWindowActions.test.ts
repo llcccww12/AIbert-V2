@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { LinuxWindowActions } from '../linuxWindowActions';
 import { RemoteDesktopController, type DesktopControllerDeps } from '../controller';
-import { parseRemoteDesktopRequest, type RemoteDesktopLease } from '@cindy/device-link';
+import { parseRemoteDesktopRequest, type RemoteDesktopLease } from '@aibert/device-link';
 
 function fixture(lua = false) {
   let workspace = '1';

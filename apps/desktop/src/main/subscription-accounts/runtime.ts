@@ -4,14 +4,14 @@ import { clearCodexModelSnapshot, readSavedCodexModelAccount, restoreCodexModelS
 import { codexAccountDisplayKey } from '../maker-host/codex-auth-identity.js';
 import { isDeepStrictEqual } from 'node:util';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare.js';
-import { subscriptionImageModelId } from '../cindy-media/sharedSubscriptionImage.js';
+import { subscriptionImageModelId } from '../local-media/sharedSubscriptionImage.js';
 import { getCodexHome } from '../maker-host/codex-home-path.js';
 import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { hardenLocalCredentialDirectory } from '../security/localCredentialDirProtection.js';
-import { type AuthState, type NativeSubscriptionAccount } from '@cindy/maker-core';
-import type { AgentKind } from '@cindy/model-providers';
+import { type AuthState, type NativeSubscriptionAccount } from '@aibert/maker-core';
+import type { AgentKind } from '@aibert/model-providers';
 import { readAccountBeforeSend } from './remotePreflight.js';
-import { matchScopedWindowForModel } from '@cindy/maker-shared/subscription-usage';
+import { matchScopedWindowForModel } from '@aibert/maker-shared/subscription-usage';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import {
   bindNativeProviderAuth,
@@ -35,7 +35,7 @@ import { decideProviderGroupFailure, providerGroupFailureSignals } from '../prov
 import { readTurnUsageResetAt } from '../goal-host/usageLimit.js';
 import { providerGroupCodexUsageFromReads } from '../provider-group/usage.js';
 import { providerGroupCodexUsageSnapshot } from '../provider-group/usage.js';
-import { codexLimitBucketKey } from '@cindy/maker-shared/codex-usage-buckets';
+import { codexLimitBucketKey } from '@aibert/maker-shared/codex-usage-buckets';
 import {
   mergeClaudeSubscriptionUsageSnapshot,
   mergeClaudeSubscriptionUsageDuringRead,
@@ -110,8 +110,8 @@ import { claudeQuotaWindowResets, compareClaudeQuotaWindows, type ClaudeQuotaWin
 import { CodexAccountReadDeferred, AccountServiceUnreachableError, isAccountServiceUnreachable } from './accountServiceError.js';
 import { desktopMakerLogger } from '../maker-host/logger-adapter.js';
 import { mapCodexAppServerModelsToCatalog, mapCodexModelsToCatalog } from '../maker-host/codexModelMapping.js';
-import type { CatalogModel } from '@cindy/model-providers';
-import type { CodexModelListItem } from '@cindy/maker-core';
+import type { CatalogModel } from '@aibert/model-providers';
+import type { CodexModelListItem } from '@aibert/maker-core';
 import { readStoredAccountUsage, writeStoredAccountUsage } from '../usage/accountUsageStorage.js';
 import {
   ADAPTIVE_QUOTA_TIERS,

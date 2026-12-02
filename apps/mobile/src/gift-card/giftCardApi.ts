@@ -5,7 +5,7 @@ import {
   type GiftCard,
   type GiftCardCredit,
   type GiftCardFailure,
-} from '@cindy/maker-shared/gift-card';
+} from '@aibert/maker-shared/gift-card';
 
 /**
  * 手机端的礼品卡接口（model-access-server `/api/gift-cards/*`，个人身份）。

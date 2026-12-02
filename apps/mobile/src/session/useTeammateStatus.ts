@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
-import { resolveTeammateStatus, type TeammateStatus } from '@cindy/maker-shared/teammate-status';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveTeammateStatus, type TeammateStatus } from '@aibert/maker-shared/teammate-status';
+import { resolveRemoteText } from '@aibert/device-link';
 import type { HostedRemoteCollectionItem } from '@/device-link/remoteResources';
 import { remoteSessionStore } from './remoteSessionStore';
 

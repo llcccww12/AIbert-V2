@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { __testing as dataOwnerTesting, setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { ensureProviderShareReceivedStarted, resetProviderShareStoreForTests } from '@/features/provider-share/providerShareStore';
 import * as providers from '@/hooks/useDeviceProviders';
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import type { ProviderShareCommand } from '../../shared/providerShare';
 import * as capabilities from '@/hooks/useAgentCapabilities';
 import { invalidateControlledCatalogRoutes, invalidateRemoteCatalogSnapshots, refreshDiscoveredCatalogRoutes, refreshRemoteCatalogSnapshot, retryProviderShareCatalog } from '@/lib/remoteCatalogSnapshot';

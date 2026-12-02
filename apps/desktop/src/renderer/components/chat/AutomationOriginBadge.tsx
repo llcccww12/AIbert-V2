@@ -18,7 +18,7 @@ import {
   isHookSchedulerOrigin,
 } from '@/lib/messageAutomationOrigin';
 import { joinSourceTooltip } from '@/lib/messageSourceLabel';
-import { parseSourceSessionTarget } from '@cindy/maker-shared/message-source';
+import { parseSourceSessionTarget } from '@aibert/maker-shared/message-source';
 import { sessionsStore } from '@/lib/sessionsStore';
 import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';

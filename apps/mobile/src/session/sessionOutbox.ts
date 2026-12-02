@@ -3,14 +3,14 @@
  * live in durableOutbox.ts / durableOutboxDelivery.ts; this module has no page ownership.
  * Recovery helpers remain for legacy direct sends and composer editing.
  */
-import type { ChatReplyQuote } from '@cindy/maker-shared/chat-reply-quote';
+import type { ChatReplyQuote } from '@aibert/maker-shared/chat-reply-quote';
 import { i18n } from '@/i18n';
 import { isExpoAndroidDnsFailure } from '@/api/expoAndroidDnsFailure';
 import { isDurableOutboxHandedOff, type DurableOutboxRecord } from '@/session/durableOutbox';
 import type { MobileSessionReference } from '@/session/sessionReferences';
 import type { RemoteSerializedAttachment } from '@/session/types';
-import { isInFlightDeviceLinkError } from '@cindy/device-link';
-import type { AgentInputReference } from '@cindy/maker-shared/agent-input-projection';
+import { isInFlightDeviceLinkError } from '@aibert/device-link';
+import type { AgentInputReference } from '@aibert/maker-shared/agent-input-projection';
 import {
   composerDocumentFromSerializedMessage,
   normalizeComposerDocument,
@@ -22,7 +22,7 @@ import {
   parseChatQuoteSegments,
   stripChatQuoteMarkerLines,
   type ChatQuote,
-} from '@cindy/maker-shared/chat-quotes';
+} from '@aibert/maker-shared/chat-quotes';
 
 /** 预生成消息 clientId(与 inputProjection.buildQueuedTextMessage 的缺省实现同构)。 */
 export function createOutboxClientId(): string {

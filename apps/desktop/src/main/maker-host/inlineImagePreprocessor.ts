@@ -1,8 +1,8 @@
-import { compressImageBuffer, detectSupportedImageMime, imageCompressionCacheKey, isCompressedImageOutput, rememberCompressedImage } from '@cindy/maker-core/image-compressor';
-import { acceptsWebpImageInput } from '@cindy/model-providers';
+import { compressImageBuffer, detectSupportedImageMime, imageCompressionCacheKey, isCompressedImageOutput, rememberCompressedImage } from '@aibert/maker-core/image-compressor';
+import { acceptsWebpImageInput } from '@aibert/model-providers';
 
-import type { ImageRouteInfo, InlineImagePreprocessor, PreparedImage } from '@cindy/anthropic-compat-proxy';
-export type { ImageRouteInfo, InlineImagePreprocessor, PreparedImage } from '@cindy/anthropic-compat-proxy';
+import type { ImageRouteInfo, InlineImagePreprocessor, PreparedImage } from '@aibert/anthropic-compat-proxy';
+export type { ImageRouteInfo, InlineImagePreprocessor, PreparedImage } from '@aibert/anthropic-compat-proxy';
 type Input = { bytes: Buffer; mimeType: string; route: ImageRouteInfo; signal: AbortSignal };
 
 /** Hidden runtime override: XDT_IMAGE_COMPRESSION_DISABLE=1 disables compression;

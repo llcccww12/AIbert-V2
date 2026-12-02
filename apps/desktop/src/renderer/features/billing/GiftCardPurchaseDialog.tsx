@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Minus, Plus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { giftCardFaceName } from '@cindy/maker-shared/gift-card';
+import { giftCardFaceName } from '@aibert/maker-shared/gift-card';
 
 import { parseLegalSegments } from '@/components/login/LoginControls';
 import { Button } from '@/components/ui/button';

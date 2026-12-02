@@ -27,7 +27,7 @@ import {
   type PluginResolveTarget,
   type PluginScope,
   type VisiblePluginSummary,
-} from '@cindy/plugin-protocol';
+} from '@aibert/plugin-protocol';
 
 import {
   parsePluginMarketSortFields, parsePluginMarketSortValue, type PluginMarketItem, type PluginMarketSortFields,

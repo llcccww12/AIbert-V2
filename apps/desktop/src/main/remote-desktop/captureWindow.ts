@@ -1,6 +1,6 @@
 import { BrowserWindow, session, type IpcMainInvokeEvent, type Session } from 'electron';
 import path from 'node:path';
-import { REMOTE_DESKTOP_OFFER_BUDGET } from '@cindy/device-link';
+import { REMOTE_DESKTOP_OFFER_BUDGET } from '@aibert/device-link';
 import { readFile } from 'node:fs/promises';
 import { installContentSecurityPolicy, parseOrigin } from '../security/csp';
 import { throwIpcError } from '../utils/ipcValidate';

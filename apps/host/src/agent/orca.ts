@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import type { Maker } from '@cindy/maker-core';
-import { parseOrcaCollaborationSettings, DEFAULT_ORCA_COLLABORATION_SETTINGS } from '@cindy/maker-shared/orca-team';
-import type { ProviderView } from '@cindy/model-providers';
+import type { Maker } from '@aibert/maker-core';
+import { parseOrcaCollaborationSettings, DEFAULT_ORCA_COLLABORATION_SETTINGS } from '@aibert/maker-shared/orca-team';
+import type { ProviderView } from '@aibert/model-providers';
 import { and, eq, gte, isNull } from 'drizzle-orm';
 
 import { dbToMakerEngineKind } from '../../../desktop/src/shared/agentKindConversion.js';
@@ -20,7 +20,7 @@ import { getSessionRowSnapshotStrict } from '../../../desktop/src/main/localDb/s
 import * as store from '../../../desktop/src/main/localDb/orcaTeamStore.js';
 import { createOrcaRemoteWorkers } from '../../../desktop/src/main/maker-ipc/orcaRemoteWorkers.js';
 import { createOrcaRemoteWorkerBridge } from '../../../desktop/src/main/maker-ipc/orcaRemoteWorkerBridge.js';
-import { ORCA_EXECUTION_DEVICES_CHANNEL, ORCA_REMOTE_WORKER_OPEN_CHANNEL, ORCA_WORKER_PERMISSION_PREFERENCE, type InvokeResultPayload } from '@cindy/device-link';
+import { ORCA_EXECUTION_DEVICES_CHANNEL, ORCA_REMOTE_WORKER_OPEN_CHANNEL, ORCA_WORKER_PERMISSION_PREFERENCE, type InvokeResultPayload } from '@aibert/device-link';
 import { messages, orcaWorkers, sessions } from '../../../desktop/src/main/localDb/schema.js';
 import { createLogger } from '../../../desktop/src/main/logger.js';
 import { getDeviceLinkInvokeContext, runOutsideDeviceLinkInvokeContext } from '../../../desktop/src/main/device-link/invoke-context.js';

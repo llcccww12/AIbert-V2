@@ -1,13 +1,13 @@
-import { hasVoiceCallContent, readVoiceCallRecord, type VoiceCallRecord } from '@cindy/maker-shared/voice-call-record';
-import { normalizeAskQuestions, answerKey } from "@cindy/maker-shared/interaction";
-import { readChatReplyQuote, type ChatReplyQuote } from '@cindy/maker-shared/chat-reply-quote';
-import { forwardedRequestDisplayText } from '@cindy/maker-shared/message-source';
-import { formatDuration } from '@cindy/maker-shared/message-render';
-import { parseMcpAppHistory } from '@cindy/maker-shared/mcp-apps';
+import { hasVoiceCallContent, readVoiceCallRecord, type VoiceCallRecord } from '@aibert/maker-shared/voice-call-record';
+import { normalizeAskQuestions, answerKey } from "@aibert/maker-shared/interaction";
+import { readChatReplyQuote, type ChatReplyQuote } from '@aibert/maker-shared/chat-reply-quote';
+import { forwardedRequestDisplayText } from '@aibert/maker-shared/message-source';
+import { formatDuration } from '@aibert/maker-shared/message-render';
+import { parseMcpAppHistory } from '@aibert/maker-shared/mcp-apps';
 import { collectPluginInvocations, type PluginInvocation } from './pluginInvocations';
-import { extractPayloadToolResultFiles, extractPayloadToolCardIds, extractPayloadTurnEndCardIds, type PayloadToolFile } from '@cindy/maker-shared/payload-summary';
-import { placeBotTaskCardsAfterIntroduction, readBotCollaborationMeta, type BotCollaborationMeta } from '@cindy/maker-shared/botCollaboration';
-import { readBotDirectMessageMeta, type BotDirectMessageMeta } from '@cindy/maker-shared/botDirectMessage';
+import { extractPayloadToolResultFiles, extractPayloadToolCardIds, extractPayloadTurnEndCardIds, type PayloadToolFile } from '@aibert/maker-shared/payload-summary';
+import { placeBotTaskCardsAfterIntroduction, readBotCollaborationMeta, type BotCollaborationMeta } from '@aibert/maker-shared/botCollaboration';
+import { readBotDirectMessageMeta, type BotDirectMessageMeta } from '@aibert/maker-shared/botDirectMessage';
 import type { MobileSystemCardData, RemoteMessage, RemoteMessageRole } from '@/session/types';
 import type { MobileSystemCardType } from '@/session/systemCard';
 import { contentToPreview } from '@/utils/contentPreview';
@@ -20,16 +20,16 @@ import {
   sortMessagesByCreatedAt,
   type MessageNormalizeToolUse,
   type MessageToolResultPairing,
-} from '@cindy/maker-shared/message-normalize';
+} from '@aibert/maker-shared/message-normalize';
 import { collectMobileMarkdownImages } from '@/session/messageMarkdown';
 import {
   normalizeAgentTaskTerminalStatus,
   type AgentTaskTerminalStatus,
-} from '@cindy/maker-shared/agent-task';
-import { isSyntheticTriggerText, parseInputHandoffEndRecord } from '@cindy/maker-shared/synthetic-trigger';
+} from '@aibert/maker-shared/agent-task';
+import { isSyntheticTriggerText, parseInputHandoffEndRecord } from '@aibert/maker-shared/synthetic-trigger';
 import {
   asyncQuestionReplyDisplayText, isAnsweredAsyncQuestionClientId, isAsyncQuestionReplyClientId,
-} from '@cindy/maker-shared/interaction';
+} from '@aibert/maker-shared/interaction';
 import {
   isHookSchedulerOrigin,
   readMessageSourceDevice,
@@ -40,13 +40,13 @@ import {
   type MessageSourceDevice,
   type MessageSourceGroup,
   type MessageSourcePlugin,
-} from '@cindy/maker-shared/message-source';
-import { sharedTaskAuthorAccountId, sharedTaskAuthorMemberId, sharedTaskAuthorName } from '@cindy/maker-shared';
-import { stripGoalVerdictBlock } from '@cindy/maker-shared/goal-verdict';
+} from '@aibert/maker-shared/message-source';
+import { sharedTaskAuthorAccountId, sharedTaskAuthorMemberId, sharedTaskAuthorName } from '@aibert/maker-shared';
+import { stripGoalVerdictBlock } from '@aibert/maker-shared/goal-verdict';
 import {
   formatToolResultCompactionBytes,
   parseToolResultCompactionMarker,
-} from '@cindy/maker-shared/tool-result-compaction';
+} from '@aibert/maker-shared/tool-result-compaction';
 import {
   buildPayloadToolDiff,
   extractPayloadToolResultMedia,
@@ -69,7 +69,7 @@ import {
 import {
   readAgentInputReferences,
   type AgentInputReference,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 import {
   normalizeRemoteMoney,
   type RemoteMoney,
@@ -810,7 +810,8 @@ function toolResultContentToPreview(content: unknown): string {
 function uncachedToolResultContentToPreview(content: unknown): string {
   // History and durable row pushes carry decoded JSON. Unwrapping only `text`
   // would discard the managed media needed by tool previews and their viewer.
-  if (Array.isArray(readRecord(content)?.cindy_process_media)) return JSON.stringify(content);
+  const media = readRecord(content);
+  if (Array.isArray(media?.aibert_process_media ?? media?.cindy_process_media)) return JSON.stringify(content);
   const compacted = parseToolResultCompactionMarker(content);
   if (!compacted) return contentToPreview(content);
   return i18n.t('message.renderer.toolResultCompacted', {

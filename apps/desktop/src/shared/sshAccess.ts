@@ -1,8 +1,8 @@
 /**
  * Local (this computer) view of "allow my other devices to SSH into this computer" for the settings UI, and the
- * preload API that reads and changes it. Wire types between computers live in `@cindy/device-link` (sshAccess.ts).
+ * preload API that reads and changes it. Wire types between computers live in `@aibert/device-link` (sshAccess.ts).
  */
-import type { SshAccessBlock, SshAccessEndpoint } from '@cindy/device-link';
+import type { SshAccessBlock, SshAccessEndpoint } from '@aibert/device-link';
 
 export const SSH_ACCESS_IPC_CHANNEL = 'ssh-access:request';
 /** Public keys the person can add by hand on one computer (device keys are counted apart). */
@@ -68,7 +68,7 @@ export interface SshAccessLocalState {
   endsDeviceSessions: boolean;
 }
 
-/** One settings IPC request (not the device-link wire request, which is `SshAccessRequest` in `@cindy/device-link`). */
+/** One settings IPC request (not the device-link wire request, which is `SshAccessRequest` in `@aibert/device-link`). */
 export type SshAccessLocalRequest =
   | { operation: 'read' }
   /** `enabled: null` restores the default (deletes the stored choice). */

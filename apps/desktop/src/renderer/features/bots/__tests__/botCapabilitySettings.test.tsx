@@ -298,8 +298,8 @@ it('asks before leaving a learned Skill editor with unsaved changes', async () =
     localDb: { sessionsPush: { onPatched: () => h.offPush }, bots: { listSkills: async () => [] } },
     maker: { onMcpChanged: () => h.offMcp, listCustomMcpServers: h.list,
       listAgentSkills: async () => ({ success: true, skills: [
-        { name: 'PR', cindyOfficial: true, enabled: true },
-        { name: 'Disabled official', cindyOfficial: true, enabled: false },
+        { name: 'PR', aibertOfficial: true, enabled: true },
+        { name: 'Disabled official', aibertOfficial: true, enabled: false },
         { name: 'Personal', enabled: true },
         { name: 'PR', enabled: true },
       ] }), plugins: { list: async () => [] },

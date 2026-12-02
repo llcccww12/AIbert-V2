@@ -13,7 +13,7 @@ function nativeSourceHash(readSource) {
   // mod. Include their digest in resolved plugin options so any native adapter
   // change necessarily changes the self-host runtime fingerprint.
   for (const file of ['contract.js', 'patches.js', '../with-selfhost-ota.js',
-    'android/CindyOtaJournal.kt', 'ios/CindyOtaJournal.swift']) {
+    'android/AIbertOtaJournal.kt', 'ios/AIbertOtaJournal.swift']) {
     hash.update(file + '\0').update(read(file));
   }
   return hash.digest('hex');

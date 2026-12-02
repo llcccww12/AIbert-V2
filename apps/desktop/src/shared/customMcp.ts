@@ -7,7 +7,7 @@
  * （`mcp_token_<id>`，见 providerSecrets 的 customMcpSecretStorageKey）。
  */
 
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import type { BotModelRoute } from './botModelChain.js';
 
 /** 支持的 transport 类型。 */

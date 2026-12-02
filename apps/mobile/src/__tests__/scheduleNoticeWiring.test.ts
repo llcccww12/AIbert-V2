@@ -5,7 +5,7 @@ import { act, createElement, useCallback, useEffect, type EffectCallback } from 
 import { createRoot, type Root } from 'react-dom/client';
 import ts from 'typescript';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { projectScheduleEvent } from '@cindy/maker-shared/schedule-events';
+import { projectScheduleEvent } from '@aibert/maker-shared/schedule-events';
 import type { MobileMakerTransport } from '@/device-link/mobileMakerTransport';
 import { withTransientRemoteRetry } from '@/device-link/remoteRetry';
 import { remoteScheduleEventStore } from '@/scheduler/remoteScheduleEvents';

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { AcpAgent, createConsoleLogger, type AcpLineTransport, type Session, type SessionMeta } from '@cindy/maker-core';
+import { AcpAgent, createConsoleLogger, type AcpLineTransport, type Session, type SessionMeta } from '@aibert/maker-core';
 
 import { applyLeadVendorOptions, createAcpLeadBriefingHandoff, preparePersistedOrcaSessionStart } from '../../maker-ipc/orcaSessionStartOptions';
 
@@ -133,7 +133,7 @@ describe('Goal dormant session restore', () => {
       runtimeConfig: {}, binaryPath: '', logger: createConsoleLogger('goal-acp-restore-test'),
       clientInfo: { name: 'test', version: '1' }, endpoints: { connect: async () => transport },
       preparePiExtraSpawnConfig: async () => ({
-        mcpBridge: { token: 'fixture', servers: [{ name: 'cindy_orca', url: 'http://127.0.0.1:1/mcp/cindy_orca' }] },
+        mcpBridge: { token: 'fixture', servers: [{ name: 'aibert_orca', url: 'http://127.0.0.1:1/mcp/cindy_orca' }] },
       }),
     });
     let handle: Awaited<ReturnType<AcpAgent['startSession']>> | undefined;

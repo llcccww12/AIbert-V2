@@ -1,8 +1,8 @@
 /**
- * doc-tools/htmlPdfRenderer.ts —— cindy_docs `render_pdf` 的宿主实现。
+ * doc-tools/htmlPdfRenderer.ts —— aibert_docs `render_pdf` 的宿主实现。
  *
  * 在一个**不可见、即用即毁**的 BrowserWindow 里加载目标 HTML,再用
- * `webContents.printToPDF` 出字节。`@cindy/mcps` 不 import electron(既有铁律),
+ * `webContents.printToPDF` 出字节。`@aibert/mcps` 不 import electron(既有铁律),
  * 所以这个函数由 mcp-integrations/mcp-providers.ts 闭包注入给 MCP server。
  *
  * ── 与 electron-security-and-process-boundaries §3 的对账 ──────────────────
@@ -41,7 +41,7 @@ import { pathToFileURL } from 'node:url';
 
 import { BrowserWindow, app } from 'electron';
 
-import type { DocsPdfRenderInput, DocsPdfRenderOutput, RenderHtmlToPdfFn } from '@cindy/mcps';
+import type { DocsPdfRenderInput, DocsPdfRenderOutput, RenderHtmlToPdfFn } from '@aibert/mcps';
 
 import { createLogger } from '../logger.js';
 
@@ -84,7 +84,7 @@ interface PreparedSource {
 }
 
 async function prepareSource(input: DocsPdfRenderInput): Promise<PreparedSource> {
-  const dir = await fs.mkdtemp(path.join(tempRoot(), 'cindy-docs-html-'));
+  const dir = await fs.mkdtemp(path.join(tempRoot(), 'aibert-docs-html-'));
   const file = path.join(dir, 'source.html');
   const sourceHtml = input.htmlBytes
     ? Buffer.from(input.htmlBytes).toString('utf8')
@@ -227,7 +227,7 @@ async function renderOnce(input: DocsPdfRenderInput): Promise<RenderAttemptResul
   let timer: NodeJS.Timeout | undefined;
 
   try {
-    win = createRenderWindow(`temp:cindy-docs-${randomUUID()}`);
+    win = createRenderWindow(`temp:aibert-docs-${randomUUID()}`);
     const target = win;
     lockNavigation(target);
     lockRequests(target, pathToFileURL(source.fileUrlPath).href);

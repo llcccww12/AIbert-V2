@@ -1,5 +1,5 @@
-import * as __cindy_node_path from "node:path";
-import { readRecipeFileSync, statRecipeFileSync, resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import * as __aibert_node_path from "node:path";
+import { readRecipeFileSync, statRecipeFileSync, resolveRecipePath } from '@jackwener/opencli/aibert/host';
 /**
  * ChatGPT web browser automation helpers.
  * Cross-platform: works on Linux/macOS/Windows via OpenCLI's CDP browser automation.
@@ -2463,7 +2463,7 @@ function imageMimeFromPath(filePath) {
 }
 
 export async function prepareChatGPTImagePaths(imagePaths) {
-    const path = __cindy_node_path;
+    const path = __aibert_node_path;
     const absPaths = imagePaths.map(filePath => resolveRecipePath(filePath));
     const allowedExts = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.heic', '.heif']);
 
@@ -2536,7 +2536,7 @@ async function waitForChatGPTUploadPreview(page, fileNames) {
 }
 
 async function uploadChatGPTChunkedFiles(page, paths, selector, mimeForPath) {
-    const path = __cindy_node_path;
+    const path = __aibert_node_path;
     if (typeof page.evaluateOnce !== 'function') {
         throw new CommandExecutionError('File upload fallback requires a browser backend with evaluateOnce support.');
     }
@@ -2625,7 +2625,7 @@ async function uploadChatGPTChunkedFiles(page, paths, selector, mimeForPath) {
 }
 
 export async function uploadChatGPTImages(page, imagePaths) {
-    const path = __cindy_node_path;
+    const path = __aibert_node_path;
     const prepared = await prepareChatGPTImagePaths(imagePaths);
     if (!prepared.ok) return prepared;
     const absPaths = prepared.paths;
@@ -2669,7 +2669,7 @@ const CHATGPT_ATTACHMENT_CARD_JS = `
 
 /** Attach documents to the active composer and verify new, ready attachment chips. */
 export async function uploadChatGPTFiles(page, filePaths) {
-    const path = __cindy_node_path;
+    const path = __aibert_node_path;
     const prepared = await prepareChatGPTFilePaths(filePaths);
     if (!prepared.ok) return prepared;
     const names = prepared.paths.map(file => path.default.basename(file));
@@ -3376,7 +3376,7 @@ export async function openProjectKnowledgeDialog(page) {
  */
 export async function uploadChatGPTProjectFiles(page, projectId, filePaths) {
     const id = parseChatGPTProjectId(projectId);
-    const path = __cindy_node_path;
+    const path = __aibert_node_path;
 
     const prepared = await prepareChatGPTFilePaths(filePaths);
     if (!prepared.ok) return { ...prepared, inputError: true };
@@ -3525,7 +3525,7 @@ async function waitForChatGPTProjectUploadConfirmation(page, fileNames) {
  * Accepts all file types with a 512 MB per-file limit (matching ChatGPT's project limit).
  */
 export async function prepareChatGPTFilePaths(filePaths) {
-    const path = __cindy_node_path;
+    const path = __aibert_node_path;
     const absPaths = filePaths.map(filePath => resolveRecipePath(filePath));
 
     for (const absPath of absPaths) {

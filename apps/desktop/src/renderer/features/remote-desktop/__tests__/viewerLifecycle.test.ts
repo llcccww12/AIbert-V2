@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { RemoteDesktopRequest } from '@cindy/device-link';
+import type { RemoteDesktopRequest } from '@aibert/device-link';
 import type { RemoteDesktopViewerApi } from '../../../../shared/remoteDesktopViewer';
 import { RemoteViewerConnection } from '../../../../main/remote-desktop-viewer/connection';
 import { DesktopViewerController, type ViewerSnapshot } from '../viewerController';
@@ -14,7 +14,7 @@ vi.mock('../../../../shared/remoteDesktopDiagnostics', async (importOriginal) =>
   ...(await importOriginal<typeof import('../../../../shared/remoteDesktopDiagnostics')>()),
   desktopDiagnosticId: async () => 'hashed-session',
 }));
-vi.mock('@cindy/maker-shared/remote-desktop-viewer', () => ({
+vi.mock('@aibert/maker-shared/remote-desktop-viewer', () => ({
   mountRemoteDesktopViewer: (_root: HTMLElement, post: typeof runtime.post) => {
     runtime.post = post;
     return { receive: runtime.receive, dispose: vi.fn() };

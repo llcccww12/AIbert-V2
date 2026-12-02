@@ -1,0 +1,57 @@
+{
+  "id": "aibert-production-pi-deepseek-v4-flash",
+  "version": 1,
+  "parentProfile": "aibert-production-pi",
+  "changedDimensions": ["modelRoute", "nativeProviders"],
+  "agentBackend": "pi",
+  "agentBinaryPath": "/opt/aibert-headless/bin/pi/pi",
+  "agentBinaryVersion": "1.5.2",
+  "supportedModelIds": ["deepseek/deepseek-v4-flash"],
+  "model": {
+    "provider": "example-gateway",
+    "requestedId": "deepseek/deepseek-v4-flash",
+    "routeId": "deepseek-v4-flash-primary",
+    "contextLimit": 1048576,
+    "maxOutputTokens": 32000
+  },
+  "nativeProviders": [
+    {
+      "id": "example-gateway",
+      "name": "TapSvc OpenAI-compatible benchmark gateway",
+      "baseUrl": "https://llm-proxy.example.com/v1",
+      "api": "openai-completions",
+      "apiKeyEnvVar": "AIBERT_HEADLESS_API_KEY",
+      "models": [
+        {
+          "id": "deepseek/deepseek-v4-flash",
+          "contextWindow": 1048576,
+          "maxTokens": 32000,
+          "reasoning": true,
+          "input": ["text"]
+        }
+      ]
+    }
+  ],
+  "permissionMode": "bypassPermissions",
+  "systemPromptFile": "prompt.md",
+  "expectedSystemPromptDigest": "4b167f128350e7f9e1c1c3267fa70c0755845ee55cf85753e1af06b50394405c",
+  "makerMemory": true,
+  "nativeMemory": false,
+  "projectContext": true,
+  "containerSandbox": true,
+  "inputPolicy": {
+    "attachments": true,
+    "workspaceOnly": true,
+    "maxFiles": 16,
+    "maxFileBytes": 26214400
+  },
+  "mcpServers": [],
+  "piProjectSkills": {
+    "enabled": true,
+    "roots": [".pi/skills", ".agents/skills"]
+  },
+  "compaction": {
+    "enabled": true,
+    "thresholdPct": 80
+  }
+}

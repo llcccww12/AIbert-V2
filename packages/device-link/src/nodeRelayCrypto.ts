@@ -1,6 +1,6 @@
 /**
  * `RelayAuthCrypto` 的 node:crypto 实现(Desktop 主进程、自建中转与测试使用)。
- * 只经子路径 `@cindy/device-link/node-relay-crypto` 导出,Mobile 不会打包它。
+ * 只经子路径 `@aibert/device-link/node-relay-crypto` 导出,Mobile 不会打包它。
  */
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, sign, verify, type KeyObject } from 'node:crypto';
 import type { RelayAuthCrypto } from './selfHostedRelayAuth.js';

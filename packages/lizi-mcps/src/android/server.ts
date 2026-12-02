@@ -35,7 +35,7 @@ export function createAndroidMcpServer(
   options: AndroidMcpServerOptions = {},
 ): McpServer {
   const server = new McpServer({
-    name: 'cindy_android',
+    name: 'aibert_android',
     version: '0.1.0',
   });
   const registry = new AndroidToolRegistry();

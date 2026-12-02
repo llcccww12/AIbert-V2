@@ -10,10 +10,10 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   default: storage,
 }));
 
-const originalAuthRegion = process.env.EXPO_PUBLIC_CINDY_AUTH_REGION;
+const originalAuthRegion = process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION;
 
 async function freshModule(region: 'cn' | 'dev' = 'dev') {
-  process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = region;
+  process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = region;
   vi.resetModules();
   return import('@/config/devServerEnvironment');
 }
@@ -27,9 +27,9 @@ beforeEach(() => {
 
 afterEach(() => {
   if (originalAuthRegion === undefined) {
-    delete process.env.EXPO_PUBLIC_CINDY_AUTH_REGION;
+    delete process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION;
   } else {
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = originalAuthRegion;
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = originalAuthRegion;
   }
   vi.resetModules();
 });

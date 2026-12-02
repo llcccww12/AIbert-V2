@@ -1,4 +1,4 @@
-import type { GenerationTrace, SpeedReading, TokenSpeedRequestMark, TokenSpeedSnapshot } from '@cindy/maker-shared/usage-format';
+import type { GenerationTrace, SpeedReading, TokenSpeedRequestMark, TokenSpeedSnapshot } from '@aibert/maker-shared/usage-format';
 
 /**
  * Live tok/s for harnesses that report real output only when a request ends

@@ -4,7 +4,7 @@ import {
   formatThinkingShare,
   traceRateMarks,
   type GenerationTrace,
-} from '@cindy/maker-shared/usage-format';
+} from '@aibert/maker-shared/usage-format';
 import { formatCompactTokens } from '@/lib/usageFormat';
 import { GenerationTraceChart } from './GenerationTraceChart';
 

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import type { Stats } from 'node:fs';
 import path from 'node:path';
 import { getUserDataDir } from '../userDataPath.js';
-import { piSubagentLaunchFenceArtifact, piSubagentRunRoot } from '@cindy/maker-core/pi-subagent-runs';
+import { piSubagentLaunchFenceArtifact, piSubagentRunRoot } from '@aibert/maker-core/pi-subagent-runs';
 
 import { createLogger } from '../logger';
 

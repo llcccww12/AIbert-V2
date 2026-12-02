@@ -1,8 +1,8 @@
 /**
  * 测试价值
- * - 生产入口与可观察结果：createDesktopMakerMemoryManager（Agent 记忆注入、cindy_memory MCP、伙伴记忆页、
+ * - 生产入口与可观察结果：createDesktopMakerMemoryManager（Agent 记忆注入、aibert_memory MCP、伙伴记忆页、
  *   远程设置与夜间整理共用的唯一 store 解析点）按记忆范围打开 store 后，记录实际落盘的文件夹。
- * - 规则依据：cindy-bots-runtime.md「V2 伙伴记忆」：伙伴项目的记忆在项目里的 `.cindy/memory/`，随项目 Git
+ * - 规则依据：bot-runtime.md「V2 伙伴记忆」：伙伴项目的记忆在项目里的 `.cindy/memory/`，随项目 Git
  *   记版本，按伙伴自己的记忆开关；普通项目的记忆仍在项目外 `<owner>/maker-memory/`，不进用户仓库。
  * - 现有覆盖缺口：此前没有任何用例经桌面装配覆盖记忆文件夹的选择；伙伴项目记忆与普通项目同处项目外。
  * - 最小失败输入：同一 owner 下一个伙伴项目与一个普通项目各写一条记忆；全局记忆关闭时再打开两者；
@@ -32,7 +32,7 @@ vi.mock('../../appSessionState.js', () => ({
   isAppSessionBoundaryPending: () => false,
 }));
 
-import type { MakerMemoryManager } from '@cindy/maker-core';
+import type { MakerMemoryManager } from '@aibert/maker-core';
 import { createDesktopMakerMemoryManager } from '../maker-memory-host.js';
 import { teammateWorkspaceDir } from '../../maker-ipc/botProjectMemory.js';
 

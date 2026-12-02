@@ -5,7 +5,7 @@ import {
   parseClipboardContent,
   type ClipboardContentRequest,
   type RemoteClipboardContent,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 /** One bounded transfer per controller, released after 60s idle. Payloads never reach disk/logs. */
 export class ClipboardTransfer {

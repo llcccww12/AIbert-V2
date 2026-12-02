@@ -9,8 +9,8 @@
  * 跨账号分享机器一律只使用分享者显示名与匿名组台数，永不读取或展示分享者电脑名。
  */
 
-import { isMobilePlatform } from '@cindy/maker-shared/device-list';
-import type { ProviderShareReceived } from '@cindy/device-link';
+import { isMobilePlatform } from '@aibert/maker-shared/device-list';
+import type { ProviderShareReceived } from '@aibert/device-link';
 
 import type { Session } from '@/lib/ccAgent.types';
 import { getSessionDisplayTitle } from '@/features/cc-agent/lib/sessionDisplayTitle';

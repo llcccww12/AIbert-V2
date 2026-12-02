@@ -148,7 +148,7 @@ export interface ThemeColors {
   statusAccent: string;
   /** 房主皇冠标识金色；与 Desktop --warning-fg 对齐，Light / Dark 均保持醒目。 */
   warningFg: string;
-  /** 额度黄（剩余不超过 30%，@cindy/maker-shared/quota-level）；仅额度使用，双模式同值。 */
+  /** 额度黄（剩余不超过 30%，@aibert/maker-shared/quota-level）；仅额度使用，双模式同值。 */
   quotaBarWarn: string;
   /** Normal liquid in the widget-style quota tubes, shared with WidgetPalette.plenty. */
   quotaWidgetPlenty: string;

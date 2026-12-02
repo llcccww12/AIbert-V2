@@ -17,7 +17,7 @@
 回归见 `remoteBotSettingsTarget.test.ts`（旧主机字段边界）、`botRemoteSettingsHost.test.ts`、
 `botSettings.test.tsx` 与 `botModelChain.test.ts`。
 
-2026-11-26 伙伴只用一个模型（产品规则见[伙伴运行时](../../product-rules/cindy-bots-runtime.md)「伙伴只用一个模型」）：
+2026-11-26 伙伴只用一个模型（产品规则见[伙伴运行时](../../product-rules/bot-runtime.md)「伙伴只用一个模型」）：
 - 新增主机级操作 `models.setDefault`（不带 `resourceRef`），`args: { modelChain }`（数组或 JSON 字符串），保存这台电脑的伙伴默认模型；
   链经 `parseRemoteBotModelChain` 解析，经组补全（`fillBotModelGroupRoutes`）与既有模型可用性验证后写入，失败以 `INVALID_PARAMS`
   返回。旧主机 `caps` 不列这项，新控制端只读显示那台电脑的默认模型。

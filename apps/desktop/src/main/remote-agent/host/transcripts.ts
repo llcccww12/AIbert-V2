@@ -9,7 +9,7 @@
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 
-import { piSubagentRunRoot, stopAndRemovePiSubagentRuns } from '@cindy/maker-core/pi-subagent-runs';
+import { piSubagentRunRoot, stopAndRemovePiSubagentRuns } from '@aibert/maker-core/pi-subagent-runs';
 
 import { claudeConfigDir } from '../controller/projectFiles';
 

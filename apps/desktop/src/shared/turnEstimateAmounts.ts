@@ -1,4 +1,4 @@
-import { supplementalConversationEstimates } from '@cindy/maker-shared/usage-cost-details';
+import { supplementalConversationEstimates } from '@aibert/maker-shared/usage-cost-details';
 import { resolveStaleCodexSubscriptionValueEstimate } from './codexSubscriptionValue.js';
 import { normalizeRegionalMoney, usdMoney, USD_TO_CNY_FIXED_RATE, asValueEstimateMoney, type RegionalMoney } from './regionalMoney.js';
 import { normalizeTurnUsageDetails } from './turnUsageDetails.js';

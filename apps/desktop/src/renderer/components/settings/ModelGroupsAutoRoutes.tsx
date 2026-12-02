@@ -34,7 +34,7 @@ import { useDevicesProviders } from '@/hooks/useDevicesProviders';
 import { useModelRouteDevices } from '@/hooks/useModelRouteDevices';
 import { useProviders } from '@/hooks/useProviders';
 import { isPluginEngineSelectable } from '@/lib/pluginEngineSelection';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import {
   isPluginEngineOfferedRemotely,
   pluginEngineKeyFromProviderId,

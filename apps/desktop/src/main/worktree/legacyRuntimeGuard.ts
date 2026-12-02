@@ -1,5 +1,5 @@
 import { app } from 'electron';
-import { BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 
 import { acquireWindowsPackagedInstanceBarrier } from '../windowsPackagedInstanceBarrier';
 

@@ -212,7 +212,7 @@ export function copyPlugin(id, source, dest, { repositoryRoot } = {}) {
   invariant(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(manifest.version), `${id}: invalid version`);
   // Keep the plugin's declared host requirement; do not lower compatibility requirements.
   return { id, source, sourceVersion: json(path.join(source, 'ghost.json')).version, version: manifest.version,
-    sha256: packageHash(dest), minCindyVersion: manifest.minCindyVersion ?? null };
+    sha256: packageHash(dest), minHostVersion: manifest.minHostVersion ?? null };
 }
 
 export function localPluginSource(config, id, checkout) {

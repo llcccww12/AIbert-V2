@@ -5,8 +5,8 @@ import { loadSpeechVoices } from './voices.js';
 import { realtimeCustomVoiceConnection, realtimeModels, resolveRealtimeConnection } from './realtimeModels.js';
 import { updateRealtimeVoicePreference } from './preferences.js';
 import { ipcMain, webContents, type IpcMainInvokeEvent } from 'electron';
-import type { AsrProvider, AudioGate } from '@cindy/voice-input-core';
-import { storedCustomProviderId } from '@cindy/model-providers';
+import type { AsrProvider, AudioGate } from '@aibert/voice-input-core';
+import { storedCustomProviderId } from '@aibert/model-providers';
 import {
   normalizeVoiceConversationSelection,
   normalizeSpeechModelSelection,
@@ -39,7 +39,7 @@ import {
   updateCompanionVoicePreference,
   updateSentencePlaybackPreference,
 } from './preferences.js';
-import { hasEnabledGhostAssistantHook } from '../cindy-brain/index.js';
+import { hasEnabledGhostAssistantHook } from '../plugin-runtime/index.js';
 import type { VoiceInputSettings } from '../../shared/voiceInputData.js';
 import { getResolvedMainLocale } from '../i18n.desktop.js';
 import { createLogger } from '../logger.js';

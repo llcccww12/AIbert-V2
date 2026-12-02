@@ -90,12 +90,12 @@ export function registerProjectManagementTools(
     if (!context.sessionId)
       return errorPayload(
         "NO_SESSION_CONTEXT",
-        "No Cindy task is bound to this call.",
+        "No AIbert task is bound to this call.",
       );
     if (context.remoteHostId)
       return errorPayload(
         "UNSUPPORTED_CAPABILITY",
-        "Project management only supports local Cindy tasks.",
+        "Project management only supports local AIbert tasks.",
       );
     const result = await run(context.sessionId);
     return result.ok
@@ -106,7 +106,7 @@ export function registerProjectManagementTools(
     name: "list_projects",
     category: "control",
     description:
-      "List registered projects on the selected Cindy computer (device; omitted means local), including empty projects. Use the returned project_path to select an existing visible project when creating a task with send_to_session. working_dir is the same project directory for rename/remove operations. Returns directory_name, display alias, hidden state and whether the directory exists. Identify projects by path, not display name. Hidden projects are included by default; restore explicitly with create_project before selecting one. Also returns projects_root: where new project folders go on this computer (source=setting is the user's choice; inferred/default are the automatic location used by create_project when working_dir is omitted; exists=false means it has not been created yet). Use next_offset for pagination. Unlike list_workdirs, this is the project catalog, not task execution directory history. Unavailable from SSH tasks.",
+      "List registered projects on the selected AIbert computer (device; omitted means local), including empty projects. Use the returned project_path to select an existing visible project when creating a task with send_to_session. working_dir is the same project directory for rename/remove operations. Returns directory_name, display alias, hidden state and whether the directory exists. Identify projects by path, not display name. Hidden projects are included by default; restore explicitly with create_project before selecting one. Also returns projects_root: where new project folders go on this computer (source=setting is the user's choice; inferred/default are the automatic location used by create_project when working_dir is omitted; exists=false means it has not been created yet). Use next_offset for pagination. Unlike list_workdirs, this is the project catalog, not task execution directory history. Unavailable from SSH tasks.",
     inputShape: {
       device: z
         .string()
@@ -152,7 +152,7 @@ export function registerProjectManagementTools(
     name: "rename_project",
     category: "control",
     description:
-      'Change a registered local Cindy project’s display name. Only changes its Cindy alias, never the filesystem directory or task working directories. Pass name="" to restore its default directory-derived name. Find the exact working_dir with list_projects first. Does not change visibility.',
+      'Change a registered local AIbert project’s display name. Only changes its AIbert alias, never the filesystem directory or task working directories. Pass name="" to restore its default directory-derived name. Find the exact working_dir with list_projects first. Does not change visibility.',
     inputShape: {
       working_dir: workingDir,
       name: z
@@ -182,7 +182,7 @@ export function registerProjectManagementTools(
       name: "get_project_info",
       category: "control",
       description:
-        "Read a Cindy project's saved name, icon, main_directory and additional directories with their stored access on its owning computer (device; omitted means local). project_key comes from create_project or local:<project_path> from list_projects on that same computer. settings_version reports the target capability. Use before update_project_info. Project directories apply on the next task turn; legacy task-only grants remain separate.",
+        "Read a AIbert project's saved name, icon, main_directory and additional directories with their stored access on its owning computer (device; omitted means local). project_key comes from create_project or local:<project_path> from list_projects on that same computer. settings_version reports the target capability. Use before update_project_info. Project directories apply on the next task turn; legacy task-only grants remain separate.",
       inputShape: {
         device: z.string().optional(),
         project_key: z.string().min(1).max(4096),

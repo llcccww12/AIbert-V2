@@ -26,7 +26,7 @@ import type {
   CodexHttpMcpServerConfig,
   McpProvider,
   McpProviderContext,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import type { CustomMcpConfig } from '../maker-host/custom-mcp-store.desktop.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';

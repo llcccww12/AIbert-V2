@@ -14,7 +14,7 @@ import { z } from 'zod';
 
 import { withStore } from './_shared.js';
 import type { MemoryMcpDeps, MemoryProviderHit } from '../types.js';
-import type { MemoryToolRegistry } from '../cindy_memoryToolRegistry.js';
+import type { MemoryToolRegistry } from '../aibert_memoryToolRegistry.js';
 
 export function registerMemorySearchTool(registry: MemoryToolRegistry, deps: MemoryMcpDeps): void {
   registry.register({
@@ -60,7 +60,7 @@ export function registerMemorySearchTool(registry: MemoryToolRegistry, deps: Mem
         catch { return { hits, count: hits.length }; }
         if (!provided.length) return { hits, count: hits.length };
         // Preserve each source's own ordering; scores from different indexes are
-        // not comparable. Cindy and providers alternate within the caller's limit.
+        // not comparable. AIbert and providers alternate within the caller's limit.
         const merged: Array<(typeof hits)[number] | MemoryProviderHit> = [];
         const max = limit ?? 10;
         for (let i = 0; merged.length < max && (i < hits.length || i < provided.length); i++) {

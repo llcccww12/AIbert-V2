@@ -12,7 +12,7 @@ const execFilePromise = promisify(execFile);
 const log = createLogger('xbox-gamepad-host');
 
 const MAC_HELPER_SOURCE = path.join('native', 'xbox-gamepad', 'macos-xbox-gamepad-helper.swift');
-const MAC_HELPER_RESOURCE = path.join('tools', 'xbox-gamepad', 'cindy-macos-xbox-gamepad-helper');
+const MAC_HELPER_RESOURCE = path.join('tools', 'xbox-gamepad', 'aibert-macos-xbox-gamepad-helper');
 
 /** Skip recompiling the same broken helper source on every 2s probe. */
 let failedHelperSourceMtime = 0;
@@ -235,7 +235,7 @@ async function resolveMacHelperPath(): Promise<string> {
   const binary = path.join(
     app.getPath('userData'),
     'xbox-gamepad',
-    'cindy-macos-xbox-gamepad-helper',
+    'aibert-macos-xbox-gamepad-helper',
   );
   if (!fs.existsSync(source)) {
     throw new Error(`Xbox gamepad helper source missing at ${source}`);

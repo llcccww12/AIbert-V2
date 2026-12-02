@@ -26,7 +26,7 @@ A pre-migration stash was retained as a recovery copy.
 - `cargo clippy --locked --manifest-path apps/desktop/native/xbox-gamepad/windows-gamepad-helper/Cargo.toml -- -D warnings`: PASS.
 - Targeted ESLint and `git diff --check`: PASS.
 - Desktop typecheck initially failed on a missing workspace dependency link for
-  `@cindy/model-providers/pi-thinking-levels`. `pnpm install --frozen-lockfile --ignore-scripts`
+  `@aibert/model-providers/pi-thinking-levels`. `pnpm install --frozen-lockfile --ignore-scripts`
   restored the link without source/lockfile changes; the repeat check passed.
 
 ## Bridge-specific correction after hardware confirmation

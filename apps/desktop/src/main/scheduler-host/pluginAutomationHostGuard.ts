@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { FireContext, Schedule, ScheduleRunner } from '@cindy/maker-scheduler';
+import type { FireContext, Schedule, ScheduleRunner } from '@aibert/maker-scheduler';
 
 interface Account {
   run(action: 'acquire' | 'renew' | 'release', runId: string, signal?: AbortSignal): Promise<{ granted?: boolean; validForMs?: number }>;

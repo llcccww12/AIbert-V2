@@ -1,4 +1,4 @@
-import { groupUsageCostRows, messageUsageCostRows } from '@cindy/maker-shared/usage-cost-details';
+import { groupUsageCostRows, messageUsageCostRows } from '@aibert/maker-shared/usage-cost-details';
 import type { DbClient } from '../localDb/client/DbClient.js';
 
 /** Read the existing message ledger; billing remains owned by its original writers. */

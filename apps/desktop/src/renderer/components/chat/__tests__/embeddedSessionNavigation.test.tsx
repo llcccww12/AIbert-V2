@@ -40,8 +40,8 @@ vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>();
   return { ...actual, useNavigate: () => mocks.navigate };
 });
-vi.mock('@cindy/maker-shared/branding', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/maker-shared/branding')>(),
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
   get ALBERT_DESKTOP_BRAND() { return mocks.aibert; },
 }));
 vi.mock('react-i18next', () => ({

@@ -1,7 +1,7 @@
 import {
   REMOTE_DESKTOP_DEFAULT_IDLE_MINUTES,
   isRemoteDesktopIdleMinutes,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -15,7 +15,7 @@ export function useRemoteDesktopPreference(
   feature: string,
   defaultValue: boolean,
 ) {
-  const key = `cindy.mobile.remote-desktop.${feature}.v1.${encodeURIComponent(deviceId)}`;
+  const key = `aibert.mobile.remote-desktop.${feature}.v1.${encodeURIComponent(deviceId)}`;
   const [state, setState] = useState({ key, enabled: false, loaded: false });
   const edited = useRef<string | null>(null);
   useEffect(() => {
@@ -58,7 +58,7 @@ export function useRemoteDesktopPreference(
 
 /** Per-computer non-secret override; an absent or invalid value follows the safe default. */
 export function useIdleTimeoutPreference(deviceId: string) {
-  const key = `cindy.mobile.remote-desktop.idle-timeout.v1.${encodeURIComponent(deviceId)}`;
+  const key = `aibert.mobile.remote-desktop.idle-timeout.v1.${encodeURIComponent(deviceId)}`;
   const [state, setState] = useState({
     key,
     minutes: REMOTE_DESKTOP_DEFAULT_IDLE_MINUTES,

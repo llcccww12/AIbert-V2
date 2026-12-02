@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createSnapshotProcess } from './snapshot-process.mjs';
-import { configureGhostSnapshotProcess, mutateGhostSnapshotWithStableParent } from '../../desktop/src/main/cindy-brain/ghostSnapshotCapability.js';
+import { configureGhostSnapshotProcess, mutateGhostSnapshotWithStableParent } from '../../desktop/src/main/plugin-runtime/ghostSnapshotCapability.js';
 
 test('Node snapshot worker preserves parent identity checks before removing a snapshot', async t => {
   const parentDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-snapshot-'));

@@ -1,1 +1,1 @@
-export { startRelayGateway } from '@cindy/agent-net-relay/gateway';
+export { startRelayGateway } from '@aibert/agent-net-relay/gateway';

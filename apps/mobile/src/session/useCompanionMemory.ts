@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText, type RemoteText } from '@cindy/device-link';
+import { resolveRemoteText, type RemoteText } from '@aibert/device-link';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';
 import { invokeRemoteResourceAction } from '@/device-link/remoteResources';
 import { loadCompanionProfile, type CompanionProfileData, type ProfilePanel } from './companionProfileData';

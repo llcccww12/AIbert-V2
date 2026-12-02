@@ -5,7 +5,7 @@
  * 操作是集合动作。电脑是唯一的规则执行方，这里只做三件事：把电脑发来的数据当不可信
  * 输入逐字段校验、把被拒的动作读回群聊错误码、给列表与发送准备纯函数。不碰 React。
  */
-import { resolveRemoteText, type RemoteActionEffect, type RemoteCollectionItem, type RemoteResource, type RemoteResourceAvatar, type RemoteResourceRef } from '@cindy/device-link';
+import { resolveRemoteText, type RemoteActionEffect, type RemoteCollectionItem, type RemoteResource, type RemoteResourceAvatar, type RemoteResourceRef } from '@aibert/device-link';
 import {
   BOT_GROUP_ATTACHMENTS_MAX,
   BOT_GROUP_CHAT_PRIMITIVE,
@@ -35,10 +35,10 @@ import {
   type BotGroupRemoteChatData,
   type BotGroupRoundView,
   type BotGroupSpeaker,
-} from '@cindy/maker-shared/botGroupChat';
-import { formatRemoteError } from '@cindy/maker-shared/device-link-contract';
-import { isPayloadDesktopLocalMediaUrl } from '@cindy/maker-shared/payload-summary';
-import { chatGroupMembership } from '@cindy/maker-shared/botGroupPresentation';
+} from '@aibert/maker-shared/botGroupChat';
+import { formatRemoteError } from '@aibert/maker-shared/device-link-contract';
+import { isPayloadDesktopLocalMediaUrl } from '@aibert/maker-shared/payload-summary';
+import { chatGroupMembership } from '@aibert/maker-shared/botGroupPresentation';
 
 /** Member links point at the teammates collection; avatars come from its cached rows. */
 export const BOT_GROUP_TEAMMATES_COLLECTION_ID = 'teammates';

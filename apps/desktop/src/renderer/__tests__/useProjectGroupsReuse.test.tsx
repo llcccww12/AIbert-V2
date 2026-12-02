@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { memo } from 'react';
-import type { ProjectAliasesByDevice } from '@cindy/maker-shared/project-alias-sync';
+import type { ProjectAliasesByDevice } from '@aibert/maker-shared/project-alias-sync';
 import { cleanup, render, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Session } from '@/lib/ccAgent.types';

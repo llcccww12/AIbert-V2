@@ -72,7 +72,7 @@
 - hello-ack 的 `capabilities` 为空，即不声明 `notify`、`shared-task-v2`、`provider-share-v1`。
 - 单实例内存路由，不需要 Redis。
 
-依赖只有 `@cindy/device-link-protocol`、`ws` 和一个 ACME 客户端，不依赖 Desktop（`architecture-invariants.md` §1）。
+依赖只有 `@aibert/device-link-protocol`、`ws` 和一个 ACME 客户端，不依赖 Desktop（`architecture-invariants.md` §1）。
 最终打成一个单文件 bundle：
 
 - 方式 A：服务器上运行 `node relay.mjs --data <目录>`。
@@ -212,7 +212,7 @@ App 内不加扫码组件：加一个会改变原生指纹，需要冷更。
 - **中转凭证**：32 字节随机数，只能用来连这一个中转；中转端只存 SHA-256。
   - Desktop 存在 `safeStorage`，参照 `secrets/providerSecretStore.ts` 里只在 main 进程读写的键。
   - Mobile 存在 `expo-secure-store`，用 `WHEN_UNLOCKED_THIS_DEVICE_ONLY`。
-- **握手与 REST 请求头**：`Authorization: CindyRelay <凭证>`。`DeviceLinkClient` 已有 `authorizationScheme`
+- **握手与 REST 请求头**：`Authorization: AIbertRelay <凭证>`。`DeviceLinkClient` 已有 `authorizationScheme`
   （`packages/device-link/src/client.ts:262`），只需新增一种。
 - **deviceId**：上报与官方登录相同的设备 ID，`hello-ack.deviceId` 原样返回。
   这样本机按设备 ID 保存的状态在切换后依然有效，包括撤销记录、设备名、远程任务绑定。
@@ -340,7 +340,7 @@ App 内不加扫码组件：加一个会改变原生指纹，需要冷更。
 
 ### 6.2 REST
 
-所有接口以 `/api/device-link` 为前缀，请求头为 `Authorization: CindyRelay`。
+所有接口以 `/api/device-link` 为前缀，请求头为 `Authorization: AIbertRelay`。
 
 | 接口 | 第一期 |
 | --- | --- |
@@ -419,7 +419,7 @@ App 内不加扫码组件：加一个会改变原生指纹，需要冷更。
 
 ## 10. 兼容与发布
 
-- **协议**：中转帧协议不变，仍是 v1。新增内容只存在于自建中转上：`CindyRelay` 认证方案、加入接口、管理接口。官方中转与服务端零改动。
+- **协议**：中转帧协议不变，仍是 v1。新增内容只存在于自建中转上：`AIbertRelay` 认证方案、加入接口、管理接口。官方中转与服务端零改动。
 - **旧客户端**：没有入口，不受影响；旧版手机无法加入，加入页提示升级。
 - **手机**：深链、设置、地址覆盖、安全存储都是 JS 改动，可以热更。
   不加相机扫码组件、ATS 或明文例外、本地网络权限文案；用 `@expo/fingerprint` 确认指纹不变。
@@ -436,7 +436,7 @@ App 内不加扫码组件：加一个会改变原生指纹，需要冷更。
 1. **内核** `packages/device-link-relay`：协议、REST、加入与管理、媒体、持久化、三种证书方式。
    用 `scripts/device-link/interop.test.ts`（设置 `CINDY_TEST_RELAY_URL`）跑通与现有客户端的互通测试。
 2. **客户端认证与路由**：
-   - `@cindy/device-link` 新增 `CindyRelay` 认证方案。
+   - `@aibert/device-link` 新增 `AIbertRelay` 认证方案。
    - Desktop 的 `relayRouting`、鉴权失败不影响官方登录、证书指纹校验、跨账号模块暂停。
 3. **方式 B**：Desktop 内置运行与设置界面；同时完成加入流程和主人审批界面。
 4. **方式 A**：SSH 部署器（安装、systemd、证书、防火墙、检测、升级、卸载）。
@@ -524,10 +524,10 @@ App 内不加扫码组件：加一个会改变原生指纹，需要冷更。
 
 **验证：**
 
-- **单测**：`pnpm --filter @cindy/device-link-relay test`，9 个用例，单文件约 1.5 秒。
+- **单测**：`pnpm --filter @aibert/device-link-relay test`，9 个用例，单文件约 1.5 秒。
   - 故意改坏「覆写 src」和「加入码作废」两处，对应用例都会失败。
-- **互通**：`pnpm --filter @cindy/device-link-relay run interop`。
-  - 正式 `DeviceLinkClient` 加上 Mobile 恢复核心，通过 `CindyRelay` 凭证连上中转。
+- **互通**：`pnpm --filter @aibert/device-link-relay run interop`。
+  - 正式 `DeviceLinkClient` 加上 Mobile 恢复核心，通过 `AIbertRelay` 凭证连上中转。
   - 握手、补订阅、断线后自动重连都通过。
   - 控制端凭证由真实的加入流程取得。
 - **回归**：`pnpm test:device-link` 10 个用例通过。
@@ -570,8 +570,8 @@ App 内不加扫码组件：加一个会改变原生指纹，需要冷更。
 
 - Desktop typecheck、Mobile typecheck 通过。
 - 以下测试通过：
-  - `@cindy/device-link-relay` 11 例，其中新增「共享加入函数 + 真实中转」与「停用时成员收到 4410」。
-  - `@cindy/device-link` 加入链接解析 8 例。
+  - `@aibert/device-link-relay` 11 例，其中新增「共享加入函数 + 真实中转」与「停用时成员收到 4410」。
+  - `@aibert/device-link` 加入链接解析 8 例。
   - Desktop `deviceLinkApi.test.ts`：账号 token 不外发，中转 401 不登出。
   - `mediaTransfer.test.ts`、`remoteControlDevicesDeepLink.test.tsx`。
   - Mobile 相关 13 个文件。
@@ -584,7 +584,7 @@ App 内不加扫码组件：加一个会改变原生指纹，需要冷更。
 **设备签名**（见 §16）：
 
 - 共享协议：`packages/device-link/src/selfHostedRelayAuth.ts`，加密实现由宿主注入。
-  - Desktop 与中转用 `@cindy/device-link/node-relay-crypto`（node:crypto）。
+  - Desktop 与中转用 `@aibert/device-link/node-relay-crypto`（node:crypto）。
   - Mobile 用 `@noble/curves` / `@noble/hashes` 与 `expo-crypto`。
 - `DeviceLinkClient` 新增 `frameAuth` 选项，只有两处钩子：
   - `sendEnvelope` 给经中转转发的对端帧附上 `auth`；
@@ -643,7 +643,7 @@ App 内不加扫码组件：加一个会改变原生指纹，需要冷更。
   - 配置、备份与导出的证书仅存在服务器的 `/etc/cindy-relay/nginx` 私有目录；`nginx -t` 通过后平滑重载。证书按代写入私有目录，systemd timer 每 5 分钟检查并原子切换引用。
   - 验证成功才提交事务；每次配置或服务单元写入前记录前后指纹，失败或任意写入点中断后，重新部署或卸载可恢复未完成事务。恢复检测到管理员并发修改时保留备份并停止，不能覆盖新修改。卸载撤销本次补丁，不停止 Nginx。
   - 不支持安全解析的配置（例如没有精确地址的正则站点名、复杂的自定义 ACME 处理器或多个 master）明确失败，不猜测、不覆盖。
-  - 实现：`packages/device-link-relay/src/nginx.ts`；回归：同目录 `__tests__/nginx.test.ts` 与 Desktop `selfHostedRelayDeploy.test.ts`；真实 Nginx 验证：`pnpm --filter @cindy/device-link-relay run interop:nginx`（Docker 内运行，不访问用户服务器）。
+  - 实现：`packages/device-link-relay/src/nginx.ts`；回归：同目录 `__tests__/nginx.test.ts` 与 Desktop `selfHostedRelayDeploy.test.ts`；真实 Nginx 验证：`pnpm --filter @aibert/device-link-relay run interop:nginx`（Docker 内运行，不访问用户服务器）。
   - 已验证：中转内核 44 例、Desktop 部署与运行时 22 例及两包类型检查通过。真实 Nginx 容器覆盖仅 HTTP、仅 HTTPS、默认 HTTP 监听、NAT 公网 DNS、具体 IP 监听、域名的隐式默认网站、共享块的其他 IP/HTTP 名字、无关 IP 网站保留、其他 ACME 客户端（含中转掉线）、REST、WebSocket、大于 1 MB 的上传、伪造来源头与限流隔离、正常及后端掉线时的签名地址日志保护、证书轮换、升级回滚、已有 HTTPS 复用和卸载恢复。缺陷回归已先复现后修复；默认监听的真实 Nginx 回归复现原站从 200 变为 404，修复后保留原页面。测试使用容器内临时证书，生产 CA 签发和真实云服务器部署仍未验证。
 - 服务器上已有不属于这台电脑的中转时停下（`RELAY_MISMATCH`），由用户选择清掉重新部署。
 
@@ -677,13 +677,13 @@ App 内不加扫码组件：加一个会改变原生指纹，需要冷更。
 
 **验证：**
 
-- `@cindy/device-link-relay` 12 例通过，新增两项：
+- `@aibert/device-link-relay` 12 例通过，新增两项：
   - 同意时证书对不上申请（没有证书、证书发给别的公钥）被拒；
   - 加入链接里的主人公钥与中转不符时 `OWNER_MISMATCH`。
-- `@cindy/device-link` 54 个文件 1081 例通过，新增两项：
+- `@aibert/device-link` 54 个文件 1081 例通过，新增两项：
   - 客户端签名用例：未签名、他人密钥、签名后改内容、原样重放的帧都在分发前被丢弃，本机发出的帧带有效签名；
   - 加入链接缺主人公钥或配对秘密时拒绝。
-- 互通：`pnpm --filter @cindy/device-link-relay run interop` 全程开启设备签名，主机核对每一条对端消息，通过。
+- 互通：`pnpm --filter @aibert/device-link-relay run interop` 全程开启设备签名，主机核对每一条对端消息，通过。
   - 故意把控制端换成错误的签名密钥，主机丢帧、测试失败，说明签名确实在生效。
 - ACME：用 Let's Encrypt 官方测试 CA Pebble 在本机实测内核单文件。
   - IP 证书（6 天）与域名证书（90 天）都签发成功，HTTPS 正常提供；

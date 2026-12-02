@@ -18,7 +18,7 @@ import {
   type MobileVoiceDictionaryMutateRequest,
   type MobileVoiceDictionaryMutateResult,
   type MobileVoiceDictionarySnapshotResult,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 import { Text, TextInput } from '@/components/AppText';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { SimpleStackHeader, simpleScrollInsetProps, simpleScrollScreenSafeAreaEdges } from '@/platform/chrome';

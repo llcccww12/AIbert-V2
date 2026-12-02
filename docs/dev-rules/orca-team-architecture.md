@@ -50,7 +50,7 @@ Orca 是 Cindy 的多 Agent 协同能力。一个 **Lead session** 负责拆任�
 - 多 worker：同一个 active team 下可创建多个 worker，支持 role、label、focused worker 切换、soft/hard limit 与归档。创建后可经协同面板的编辑入口或 `update_worker` 修改 worker 的展示角色名 `role` 与 team 内唯一标识 `label`（只改身份元数据，不换 Agent/模型/权限，见「Worker 运行态」第 10 条）。
 - Split view：Lead 与 focused Worker 共用 `OrcaSplitView` pane 外壳，宽屏为左右 split，doc rail 为 Lead/Worker toggle。见 `apps/desktop/src/renderer/features/cc-agent/OrcaSplitView.tsx` 的 `OrcaSplitView`、`OrcaPaneShell`。
 - 本地 Claude Code、Codex、Pi 与 ACP 插件引擎的普通 Lead 无论是项目还是对话都可开启协同；本地 Worker 同样支持这四类引擎（插件引擎 Worker 支持本机 worktree。Lead 工具可显式选同账号工作电脑，并以工作电脑可用且获授权的插件引擎作为模型来源。远程创建按[跨电脑 Worker 协议](protocol-compatibility/orca-remote-worker.md)协商能力，再由工作电脑复核来源。SSH Lead 仍拒绝插件引擎 Worker，`set_worker_runtime` 仍返回 `UNSUPPORTED_CAPABILITY`。详参[ACP 插件执行引擎](acp-plugin-harness.md)与[协议记录](protocol-compatibility/plugin-harnesses.md)）；SSH 远端会话的 Claude Code、Codex 与 Pi 均可作 Lead 或 Worker（远端 agent 经 SSH remote-forward 连接本机 MCP bridge：Codex 走 daemon config 注入，Claude Code 走 per-query HTTP 注入，Pi 走内部 MCP bridge URL 改写）；device-link 被控端的项目与对话同样可作 Lead（Lead / Worker / team 的真身都在被控端，控制端只是镜像）。renderer 的入口判定收敛在 `apps/desktop/src/renderer/features/cc-agent/collabEntryPolicy.ts` 的 `resolveCollabEntryPolicy`，新建草稿（`NewMakerDraftRoute`）与会话视图（`CCAgentSessionView` 的 `allowCollabToggle`）共用同一份：普通 Lead 都显示入口，只排除不能嵌套协同的 Orca Worker 子会话。项目按项目级策略查询；Main 的 `resolveLocalCollabPolicyWorkingDir` 同时服务入口状态查询与最终授权，只有 workspace kind 为 dialogue 且 Main 确认目录位于 app 托管 dialogue root 时才只查用户级/全局级策略（即使 cwd 内出现 `.cindy/plugins.json`），显式绑定真实目录的对话仍按该目录的项目级策略查询，不能靠自报 `workspaceKind` 绕过项目禁用。
-- Codex Lead 使用全局注册的 `cindy_orca`，调用时通过 context 恢复身份并在 handler 内拒绝越权。远端 Codex 同样走 `params._meta.threadId` 路由——remote thread 与本地 thread 一样注册进 `CodexMcpThreadContextStore`（`packages/maker-core/src/agents/codex/index.ts` 的 `registerCodexMcpContext` 不再跳过 remoteHostId）。远端 cc 没有 threadId，身份走持久 bearer token + URL `?session=<id>` 路由（`codexHttpBridge.registerSessionCtx`），审批归属快照在 `remoteCcQueryFactory` 注入后按 `startParams.mcpServers` 最终清单定稿。
+- Codex Lead 使用全局注册的 `aibert_orca`，调用时通过 context 恢复身份并在 handler 内拒绝越权。远端 Codex 同样走 `params._meta.threadId` 路由——remote thread 与本地 thread 一样注册进 `CodexMcpThreadContextStore`（`packages/maker-core/src/agents/codex/index.ts` 的 `registerCodexMcpContext` 不再跳过 remoteHostId）。远端 cc 没有 threadId，身份走持久 bearer token + URL `?session=<id>` 路由（`codexHttpBridge.registerSessionCtx`），审批归属快照在 `remoteCcQueryFactory` 注入后按 `startParams.mcpServers` 最终清单定稿。
 - SSH 远端 Codex 的 MCP 桥接：本机 `codexHttpBridge` 在原有 per-run 主 token 之外接受一个 persistent bearer token（safeStorage）；`remote-ssh/codex-remote-mcp.ts` 在 session start/resume 前置完成 per-host 固定端口 remote-forward（`RemoteHost.openRemoteForward`，重连自动 rebind）、远端 `$CODEX_HOME/config.toml` 的 `mcp_servers` 管理段漂移检测（行级 marker + 剥离用户同名 table）与 daemon 幂等 bootstrap（token 只经 stdin 的 KEY=value 块注入，不进 argv）；config 漂移需要重启 daemon 时若同 host 有 live turn 则本次降级（留待下次 ensure）。worker 创建经 `OrcaLeadSessionSnapshot.remoteHostId` 继承在同一台远端主机 spawn，创建前走 `ensureRemoteReadyForSessionStart`（SSH 重连 / agent 安装 / MCP 注入）；lazy resume 与 Orca worker 唤醒路径同样先 ensure 再 bootstrap。
 - PR #107 提供 side_chat 的底层 fork 数据动作：user/assistant 消息都能 fork，assistant 按 turn 粒度复制，Claude 用 uuid 锚点，Codex 用 ThreadFork + ThreadRollback。当前作为普通 session 跳转；未来要登记为 side activity 并挂入统一 pane。
 
@@ -62,10 +62,10 @@ Orca 是 Cindy 的多 Agent 协同能力。一个 **Lead session** 负责拆任�
 - workflow_run / CC Workflow 编排还未纳入当前实现。
 - side_chat 尚未登记为 side activity 对象，也未挂进 pane；PR #107 只是 fork 数据动作。
 - device-link 协同的 Lead / Worker / team 全部在被控端进程内编排，控制端只按 session 来源经隧道路由（`makerTransport` 的 `makerApiFor` / `orcaWorkflowsFor` / `subscribeOrcaWorkerChanged`，channel 见 `packages/device-link/src/allowlist.ts` 的 Orca 段）。collab 开关同样查被控端（`maker:plugins:get-state` 经 `pluginEnableStateFor`）：项目读取被控端项目级策略，对话读取被控端用户级/全局级策略。控制端本机状态不能代表被控端真相。老被控端没有该 channel 时回 `CHANNEL_NOT_ALLOWED`，控制端 fail-closed 置灰入口并提示设备版本过旧，而不是放行到 `enableOrca` 才撞错。
-- 手机端是同一套 device-link 控制端：Lead / Worker 任务与普通任务一样可操作（发消息、处理确认、编辑队列、Fork / Rewind、任务设置），协同编排经 `apps/mobile/src/device-link/mobileMakerTransport.ts` 的 `orca` 组走与桌面控制端相同的 channel（开启 / 创建 / 确认完成 / 归档 / 结束、Worker 列表、协同设置只读）；「焦点」只决定电脑端协同面板展开哪个 Worker，手机上既不展示也不提供切换。入口判定、超时回查与错误文案在 `apps/mobile/src/session/orcaTeam.ts`，会话页与新建任务页的状态在 `useSessionOrcaCollab.ts`。归档 Worker（协同面板长按与 Worker 自身菜单）乐观生效：点击当帧把 Worker 任务移出其物理 shard、从团队视图摘掉（归档自身同时立即回到 Lead），在途登记复用任务归档的 `sessionMetaWriteGuard` / `sessionPendingWrites`，在途期间推送、全量对账与单条 upsert 都不会把它带回；超时回查 Worker 已不在即按成功收口，否则回滚（插回同一 shard、恢复团队视图并 reseed）并提示。被控端 `archiveWorkerSession` 与普通归档一样只等 status 落库就回执，worktree 回收经 `scheduleWorktreeRecycleForStatusChange` 放后台。新建任务开启协同不走二段派单：createSession 后、首条消息入队前即时 `enable-orca`，Worker 任务按 `buildDraftWorkerInitialTask` 附带待发送的 Lead 输入作为上下文；失败时任务照单任务继续并在会话页提示。协同设置（Worker 上限、空闲释放）在手机上只读；`maker:worker:update` 已在被控端 allowlist 与能力位（`supportsOrcaWorkerUpdate`）中，但手机端 UI 暂未提供改名入口（后续单独接入）。「创建 Worker」的记忆规则与桌面 `workerCreationPrefs` 一致（上次的 Agent、每个 Agent 的模型 / 推理强度 / Fast、Worker 权限；初始任务不记；首次默认值共用 `@cindy/maker-shared/orca-team`），与桌面控制端一样存在发起创建的一端（`apps/mobile/src/session/orcaWorkerPrefs.ts`，按账号隔离），不读写被控端偏好；记住的模型不在该电脑可用列表时回落被控端默认。
-- SSH 远端协同支持 Claude Code、Codex 与 Pi Lead / Worker；Worker 继承 Lead 的 `remoteHostId` 与远端工作目录，在同一台远端主机执行，启动前复用远端就绪检查。cc 远端经 `cc-remote-mcp.ts` 把 `cindy_orca` / `orca_worker_bridge` 以 http 形态追加进 `startParams.mcpServers`（persistent token + `?session=` 路由，白名单仅此两个 server）。远端 worker 手动 `send_to_lead` 依赖 daemon 侧 `orca_worker_bridge` 经同一 bridge 可达；auto-bridge 回报不依赖 worker 侧 MCP，天然可用。Claude Code / Codex 共享 userData 多实例连同一远端 host 时，只有先建立 SSH 转发的实例能持有该 host 的 MCP bridge 端口，其余实例按“远端无 MCP”降级（与历史行为一致）。远端会话的项目级 collab 开关不查本机 fs；`assertCollabProjectEnabled` 对 remote 只查用户级/全局级开关，远端项目级配置机制是 follow-up。
+- 手机端是同一套 device-link 控制端：Lead / Worker 任务与普通任务一样可操作（发消息、处理确认、编辑队列、Fork / Rewind、任务设置），协同编排经 `apps/mobile/src/device-link/mobileMakerTransport.ts` 的 `orca` 组走与桌面控制端相同的 channel（开启 / 创建 / 确认完成 / 归档 / 结束、Worker 列表、协同设置只读）；「焦点」只决定电脑端协同面板展开哪个 Worker，手机上既不展示也不提供切换。入口判定、超时回查与错误文案在 `apps/mobile/src/session/orcaTeam.ts`，会话页与新建任务页的状态在 `useSessionOrcaCollab.ts`。归档 Worker（协同面板长按与 Worker 自身菜单）乐观生效：点击当帧把 Worker 任务移出其物理 shard、从团队视图摘掉（归档自身同时立即回到 Lead），在途登记复用任务归档的 `sessionMetaWriteGuard` / `sessionPendingWrites`，在途期间推送、全量对账与单条 upsert 都不会把它带回；超时回查 Worker 已不在即按成功收口，否则回滚（插回同一 shard、恢复团队视图并 reseed）并提示。被控端 `archiveWorkerSession` 与普通归档一样只等 status 落库就回执，worktree 回收经 `scheduleWorktreeRecycleForStatusChange` 放后台。新建任务开启协同不走二段派单：createSession 后、首条消息入队前即时 `enable-orca`，Worker 任务按 `buildDraftWorkerInitialTask` 附带待发送的 Lead 输入作为上下文；失败时任务照单任务继续并在会话页提示。协同设置（Worker 上限、空闲释放）在手机上只读；`maker:worker:update` 已在被控端 allowlist 与能力位（`supportsOrcaWorkerUpdate`）中，但手机端 UI 暂未提供改名入口（后续单独接入）。「创建 Worker」的记忆规则与桌面 `workerCreationPrefs` 一致（上次的 Agent、每个 Agent 的模型 / 推理强度 / Fast、Worker 权限；初始任务不记；首次默认值共用 `@aibert/maker-shared/orca-team`），与桌面控制端一样存在发起创建的一端（`apps/mobile/src/session/orcaWorkerPrefs.ts`，按账号隔离），不读写被控端偏好；记住的模型不在该电脑可用列表时回落被控端默认。
+- SSH 远端协同支持 Claude Code、Codex 与 Pi Lead / Worker；Worker 继承 Lead 的 `remoteHostId` 与远端工作目录，在同一台远端主机执行，启动前复用远端就绪检查。cc 远端经 `cc-remote-mcp.ts` 把 `aibert_orca` / `orca_worker_bridge` 以 http 形态追加进 `startParams.mcpServers`（persistent token + `?session=` 路由，白名单仅此两个 server）。远端 worker 手动 `send_to_lead` 依赖 daemon 侧 `orca_worker_bridge` 经同一 bridge 可达；auto-bridge 回报不依赖 worker 侧 MCP，天然可用。Claude Code / Codex 共享 userData 多实例连同一远端 host 时，只有先建立 SSH 转发的实例能持有该 host 的 MCP bridge 端口，其余实例按“远端无 MCP”降级（与历史行为一致）。远端会话的项目级 collab 开关不查本机 fs；`assertCollabProjectEnabled` 对 remote 只查用户级/全局级开关，远端项目级配置机制是 follow-up。
 
-Pi 的远端 Lead 沿用统一的 Lead 身份与 prompt 装配；内部 MCP（含 `cindy_orca`、
+Pi 的远端 Lead 沿用统一的 Lead 身份与 prompt 装配；内部 MCP（含 `aibert_orca`、
 `orca_worker_bridge`）经独立 SSH remote-forward 连接本机 bridge，不复用 Codex 的
 per-host 转发槽位。实际可用性仍受协同开关与桥接状态约束。核对入口：
 
@@ -83,7 +83,7 @@ per-host 转发槽位。实际可用性仍受协同开关与桥接状态约束�
 
 桌面和手机经现有 Device Link 控制云端 Cindy。权威服务、Lead、Worker、任务资料和派活队列都在云端这台电脑。Node 入口
 `apps/host/src/agent/orca.ts` 装配桌面共用的生命周期、Worker 创建、团队和派活服务。控制端沿用原 IPC
-handler，Agent 沿用 `cindy_orca` 与 Worker 回报桥。Worker 的目录在云端解析，图片按云端可读附件校验。
+handler，Agent 沿用 `aibert_orca` 与 Worker 回报桥。Worker 的目录在云端解析，图片按云端可读附件校验。
 模型组解析后核对运行位置，ACP 模型按本机引擎目录校验。桌面 Lead 可把 Worker 派到同账号的云端 Cindy，
 Worker 任务及 Agent 在云端运行，云端用接收时的来源标记完成派活、回报和释放。云端发起团队时仍使用本机成员。
 入站能力、回执和恢复边界见[跨电脑 Worker 协议](protocol-compatibility/orca-remote-worker.md)。
@@ -135,7 +135,7 @@ PR #101 之后，Orca 的 main 侧业务由独立 service 承接，`register.ts`
 
 ### MCP 与 IPC 控制面
 
-`cindy_orca` 是独立 MCP server，直接顶层注册 22 个工具：19 个 team 控制工具 + 3 个只读诊断工具（后者从已下线的 `orca_bridge` 桥入，保裸名）。它与 renderer IPC 共用同一组 main 侧 service，因此 MCP 和 UI 操作必须有一致的权限、状态和回滚语义。
+`aibert_orca` 是独立 MCP server，直接顶层注册 22 个工具：19 个 team 控制工具 + 3 个只读诊断工具（后者从已下线的 `orca_bridge` 桥入，保裸名）。它与 renderer IPC 共用同一组 main 侧 service，因此 MCP 和 UI 操作必须有一致的权限、状态和回滚语义。
 
 1. `start_team`
 2. `end_team`
@@ -181,9 +181,9 @@ PR #101 之后，Orca 的 main 侧业务由独立 service 承接，`register.ts`
 
 反方向由 `orca_worker_bridge` 承接：除 `send_to_lead` / `read_lead_history` / `read_lead` / `lead_status` 外，Worker 另有 `get_lead_queue_status` / `update_queued_report` / `cancel_queued_report` / `merge_queued_reports` 四个工具，管理自己发给 Lead、仍在 Lead 队列里等待的回报。两个方向的排队回执与送达提示见同一小节第 11 条，Worker 侧队列管理见第 12 条。Worker 提示词的 `Tools:` 一行必须与 bridge 实际注册的工具名逐个一致（`orca-bridge-mcp.test.ts` 有对应用例）。
 
-诊断 3 工具是纯只读，实现走 host `apps/desktop/src/main/maker-ipc/orcaDiagnostics.ts`（读 active team + DB worker 列表 + live session 状态 + 最近 assistant 消息），**无建 team 写副作用**——这是与旧 `orca_bridge` 版本的关键差异（旧版经 `ensureWorkflowForLead` 会顺手建 team）。早期 Lead 侧 `orca_bridge`（门面 + 私有 registry/restore/auto-bridge）已整体删除：Lead→worker/team 工具面唯 `cindy_orca`（C）一套，worker→lead 唯 `orca_worker_bridge`（B，在 `packages/orca-workflow`）一套；`@cindy/orca-workflow` 包通过 B provider 与 `renderOrcaLeadSystemPrompt`/`renderOrcaWorkerSystemPrompt` 两个 render 函数继续被 host 依赖。
+诊断 3 工具是纯只读，实现走 host `apps/desktop/src/main/maker-ipc/orcaDiagnostics.ts`（读 active team + DB worker 列表 + live session 状态 + 最近 assistant 消息），**无建 team 写副作用**——这是与旧 `orca_bridge` 版本的关键差异（旧版经 `ensureWorkflowForLead` 会顺手建 team）。早期 Lead 侧 `orca_bridge`（门面 + 私有 registry/restore/auto-bridge）已整体删除：Lead→worker/team 工具面唯 `aibert_orca`（C）一套，worker→lead 唯 `orca_worker_bridge`（B，在 `packages/orca-workflow`）一套；`@aibert/orca-workflow` 包通过 B provider 与 `renderOrcaLeadSystemPrompt`/`renderOrcaWorkerSystemPrompt` 两个 render 函数继续被 host 依赖。
 
-`cindy_orca` 直接注册到顶层，而不是藏在 `list_tools/call_tool` 后面；模型在“开协同 / 派 worker”时需要稳定发现 `start_team/create_worker`。实现见 `packages/lizi-mcps/src/orca/server.ts` 的 `createOrcaMcpServer`、`DirectToolSink`、`OrcaMcpDeps`。
+`aibert_orca` 直接注册到顶层，而不是藏在 `list_tools/call_tool` 后面；模型在“开协同 / 派 worker”时需要稳定发现 `start_team/create_worker`。实现见 `packages/lizi-mcps/src/orca/server.ts` 的 `createOrcaMcpServer`、`DirectToolSink`、`OrcaMcpDeps`。
 
 Worker 权限是 **Worker 创建偏好**，与 Agent、模型、effort、Fast 的“下次创建默认值”同类，不是 Lead 权限的继承项，也不是 Team 数据库字段：
 
@@ -195,9 +195,9 @@ Worker 权限是 **Worker 创建偏好**，与 Agent、模型、effort、Fast �
 
 工具注册是全局可见 + handler 拒绝：
 
-- 工具可见性不是权限边界：`providers.ts` 的 `cindy_orca` provider 没有 per-role `isEnabled` gate，普通 session / worker / lead 的差异必须由 handler 和 host service 拒绝。
+- 工具可见性不是权限边界：`providers.ts` 的 `aibert_orca` provider 没有 per-role `isEnabled` gate，普通 session / worker / lead 的差异必须由 handler 和 host service 拒绝。
 - Codex 场景的真实 session 身份来自 MCP request context；`session-context.ts` 用 `AsyncLocalStorage` 提供 `withLiziMcpSessionContext` / `resolveLiziMcpSessionContext`，不能依赖全局 fallback 猜身份。
-- renderer 开启协同走 `CCAgentSessionView.tsx` 的 `requestEnableCollab`，MCP 工具通过 `cindy_orca` callback 进入同一组 service。
+- renderer 开启协同走 `CCAgentSessionView.tsx` 的 `requestEnableCollab`，MCP 工具通过 `aibert_orca` callback 进入同一组 service。
 - renderer 通过 UI 开启协同且填写了首个任务时，`OrcaLifecycleService.enableTeam` 复用既有
   `initial_task` 正文，并附带 Lead session id 与按需回查说明。已有 Lead 会话继续即时派单；
   新建任务页先用 ready placeholder 建立可恢复的 Worker agent history，但不派发用户任务；等首条
@@ -262,10 +262,10 @@ Codex app-server 是单例进程，多 thread 共用同一批 MCP server。Codex
 
 关键约束：`mcp-session-id` 只标识 MCP transport，不证明 maker session 归属，因此**不作为路由依据**。Codex HTTP bridge 在已初始化的 MCP POST message 里读取 `params._meta.threadId`，用它查 maker-core 注册的 Codex thread context；缺失、未知、batch 内不一致或不完整时，bridge 宁可不给 context（让工具调用安全降级为 NO_SESSION_CONTEXT），也不猜一个错误 context 造成跨会话串线。实现见 `apps/desktop/src/main/mcp-integrations/codexHttpBridge.ts` 的 MCP bridge request handling，以及 `apps/desktop/src/main/mcp-integrations/codexMcpThreadContextStore.ts` 的 `registerThreadContext`、`unregisterThreadContext`、`getContextForThreadId`。
 
-Codex `developerInstructions` 有两条投递通道。最终选择取决于本 thread 的 Responses 传输形态以及 proxy registry 是否可用，不能只按凭据类型，也不能只看请求是否进入 loopback proxy。凭据类型会参与 provider 选择，但不是 instructions 通道的最终判据；在 proxy 就绪的本地 `oauth-bearer` host 中，`cindy_gateway` 与 `cindy_openai` 的 `base_url` 都指向同一个 proxy：
+Codex `developerInstructions` 有两条投递通道。最终选择取决于本 thread 的 Responses 传输形态以及 proxy registry 是否可用，不能只按凭据类型，也不能只看请求是否进入 loopback proxy。凭据类型会参与 provider 选择，但不是 instructions 通道的最终判据；在 proxy 就绪的本地 `oauth-bearer` host 中，`aibert_gateway` 与 `aibert_openai` 的 `base_url` 都指向同一个 proxy：
 
-- `cindy_gateway`：`supports_websockets=false`，使用可解析请求正文的 HTTP Responses。proxy 就绪时，API key／gateway、`codex/` 前缀、第三方 provider，以及其它依赖正文路由或兼容改写的请求都使用这个 provider；proxy registry 通道可用时，maker-core 把启动时拼好的 instructions 按 thread 注册，再由 proxy 注入顶层 `instructions`。通道不可用时，只有满足下述 `gateway-key` 直连降级条件的会话改走原生通道。实现见 `apps/desktop/src/main/maker-host/codex-gateway-config.ts` 的 provider 装配、`packages/maker-core/src/agents/codex/index.ts` 的 `registerCodexDeveloperInstructions`，以及 `apps/desktop/src/main/maker-host/codex-proxy-host.ts` 的 `registerComposed`。
-- `cindy_openai`：全部 host 都声明，但只被 `oauth-bearer` host 的官方订阅 thread 显式选择；选中时 `supports_websockets=true`，Codex 默认使用 Responses WebSocket。loopback proxy 在这条通道上只做 socket 隧道，看不到也不能改写请求正文，因此 instructions 由 `thread/start`／`thread/resume` 的原生 `developerInstructions` 承载。配置独立 Subagent Provider 路由时不全局关闭 WebSocket；proxy 根据 upgrade 中的 thread／subagent／parent-thread 身份，只对命中该路由的子 thread 回 426，让该子会话降到 HTTP transform，父 thread 继续使用 WebSocket。即使 proxy 用 426 让某个 session 降级到 HTTP，也继续以原生通道为唯一投递来源，不能临时切成 registry 注入。`env-key`／`provider-oauth` host 里它只是一个不被选中的占位（`env_key` 指向网关变量、`supports_websockets=false`，#8670）：订阅期创建的老 thread 元数据引用它，占位让 `thread/resume` 通过原生配置校验并拿到结构化 `modelProviderMismatch`，由既有历史分叉（#8171）保留对话；这类 host 的选择仍落在 `cindy_gateway`／`cindy_codex`，instructions 投递不变。
+- `aibert_gateway`：`supports_websockets=false`，使用可解析请求正文的 HTTP Responses。proxy 就绪时，API key／gateway、`codex/` 前缀、第三方 provider，以及其它依赖正文路由或兼容改写的请求都使用这个 provider；proxy registry 通道可用时，maker-core 把启动时拼好的 instructions 按 thread 注册，再由 proxy 注入顶层 `instructions`。通道不可用时，只有满足下述 `gateway-key` 直连降级条件的会话改走原生通道。实现见 `apps/desktop/src/main/maker-host/codex-gateway-config.ts` 的 provider 装配、`packages/maker-core/src/agents/codex/index.ts` 的 `registerCodexDeveloperInstructions`，以及 `apps/desktop/src/main/maker-host/codex-proxy-host.ts` 的 `registerComposed`。
+- `aibert_openai`：全部 host 都声明，但只被 `oauth-bearer` host 的官方订阅 thread 显式选择；选中时 `supports_websockets=true`，Codex 默认使用 Responses WebSocket。loopback proxy 在这条通道上只做 socket 隧道，看不到也不能改写请求正文，因此 instructions 由 `thread/start`／`thread/resume` 的原生 `developerInstructions` 承载。配置独立 Subagent Provider 路由时不全局关闭 WebSocket；proxy 根据 upgrade 中的 thread／subagent／parent-thread 身份，只对命中该路由的子 thread 回 426，让该子会话降到 HTTP transform，父 thread 继续使用 WebSocket。即使 proxy 用 426 让某个 session 降级到 HTTP，也继续以原生通道为唯一投递来源，不能临时切成 registry 注入。`env-key`／`provider-oauth` host 里它只是一个不被选中的占位（`env_key` 指向网关变量、`supports_websockets=false`，#8670）：订阅期创建的老 thread 元数据引用它，占位让 `thread/resume` 通过原生配置校验并拿到结构化 `modelProviderMismatch`，由既有历史分叉（#8171）保留对话；这类 host 的选择仍落在 `aibert_gateway`／`aibert_codex`，instructions 投递不变。
 - proxy 不可用时不能假装 registry 仍有效：当前仅 `gateway-key` host 允许退化为直连 gateway，maker-core 会改走原生 `developerInstructions`；OAuth 与第三方凭证注入依赖 proxy，启动失败时 fail closed。
 
 任何依赖宿主追加 instructions 的能力都必须复用 `isCodexProxyChannelReady`／`useProxyChannel` 的完整判定（host proxy active、thread 非 WebSocket、registry 注册 hook 可用），为每个 thread 选择且只选择一个投递来源；禁止按 API key／OAuth 另做一套推导，也禁止为了兜底同时走两条通道。未来若要在会话运行中刷新任意上下文，设计必须分别说明 HTTP registry 与 app-server 原生通道的更新入口，以及 start／resume／compact 后如何保持一致；原生通道没有运行期更新能力时，不得宣称 WebSocket thread 支持逐请求刷新。
@@ -278,7 +278,7 @@ Codex `developerInstructions` 有两条投递通道。最终选择取决于本 t
 
 - Codex app-server 不支持单进程内 per-thread MCP 配置；MCP server 配置是 app-server spawn/config 层全局注入，thread/start 参数没有 per-thread MCP override。
 - 另一个等价方案是按 profile 拆多个 app-server 实例，但会引入启动耗时、常驻内存、resume profile 匹配、shutdown 管理和 prompt cache 评估成本。
-- Claude Code 侧的 `cindy_orca` 本身也是全局可见 + handler 拒绝。Codex 对齐这一语义即可，不为更强的曝光隔离付出多进程复杂度。
+- Claude Code 侧的 `aibert_orca` 本身也是全局可见 + handler 拒绝。Codex 对齐这一语义即可，不为更强的曝光隔离付出多进程复杂度。
 - 未来只有当 Codex app-server 原生支持 per-thread MCP 配置时，再重新评估。
 
 ### UI、协同 Tab 与 Worktree
@@ -346,7 +346,7 @@ Desktop 的「开启协同」与「创建新 Worker」共用 `CreateWorkerPopove
   就只更新这一排。提交（含新建任务里确认协同草稿）后把这次的内容记回那台电脑；长按角色经确认后从那台移除。
   角色名、任务文字和按角色的记忆不写进手机的存储。
 - 那台电脑读不到清单（版本太旧、一时连不上）时只列内置角色，不显示加号，长按无效，提交时不写。
-- 判定规则与电脑端共用 `@cindy/maker-shared/orca-team`（哪些内置角色自带首条任务、输入内置角色的名字就是那个内置
+- 判定规则与电脑端共用 `@aibert/maker-shared/orca-team`（哪些内置角色自带首条任务、输入内置角色的名字就是那个内置
   角色、换角色只替换没改过的任务）；文字各端自备。新建任务的草稿同样不带出自带的首条任务。
 - 不分角色的「上次选择」也读写那台电脑（用户裁决）：角色自己没记过时表单从它起步，切 Agent 带出的也是那台电脑
   记的模型。手机本地的 `orcaWorkerPrefs` 只在那台电脑版本太旧、没有这组通道时沿用；那台电脑能读到时手机不读不写它。
@@ -423,7 +423,7 @@ Git worktree，不改变供应商、模型与 Worker 创建权限偏好。
 
 ### 协同运行时行为契约
 
-自动输入经 `cindy_orca` 发起写操作时，需通过与 `cindy_helper` 共用的 Host 行动授权；主人私聊或经 Chat Server 核验的群内主人请求沿用普通权限流程，不增加行动确认卡。Lead 身份与协作开关只决定原有范围，不新增用户同意。普通用户任务的协作归属校验保持不变。普通 Lead 收到当前 active team 的 Worker 回报后，可继续该 team 的协作；Host 核验来源 Worker 与 team 的归属，并在执行前复查 team 仍然有效，不把回报视作向无关任务行动的授权。
+自动输入经 `aibert_orca` 发起写操作时，需通过与 `aibert_helper` 共用的 Host 行动授权；主人私聊或经 Chat Server 核验的群内主人请求沿用普通权限流程，不增加行动确认卡。Lead 身份与协作开关只决定原有范围，不新增用户同意。普通用户任务的协作归属校验保持不变。普通 Lead 收到当前 active team 的 Worker 回报后，可继续该 team 的协作；Host 核验来源 Worker 与 team 的归属，并在执行前复查 team 仍然有效，不把回报视作向无关任务行动的授权。
 
 跨电脑的 `create_worker` 进入 Auto 审批时，桌面和云端从本轮 `get_workspace_info` 与
 `list_available_models` 的权威回包核实设备和模型来源。两项事实只适用于同账号、同一个 Lead
@@ -666,7 +666,7 @@ Worker turn 被 vendor 报终止型 error，但 interrupted-turn auto-resume 仍
    `merge_queued_messages` 只接受至少两个不重复、按活队列顺序连续、pending、非 consuming／steering、由当前 Lead 发出的消息。durable restore 必须先成功；之后同步重读到一次性数组交换之间不得 await。任一消息缺失、次序变化、非连续、非 Lead 或已 consuming 时，整次零修改并返回 `QUEUE_CHANGED` 与最新完整队列，不能部分合并。survivor 保留最前目标的 clientId、队列位置与 `hostAcceptedAtMs`；移除项必须逐条走 discard settlement 结清 accepted 回调；最终只 emit／持久化一次，不暴露中间快照。`update_queued_message`、`cancel_queued_message` 继续保持单条语义，不得多步模拟合并。
 
 9. **排队后转插话与调整顺序复用同一边界（状态：不变量）**<br>
-   `steer_queued_message` / `move_queued_message` 与 cindy_helper 的
+   `steer_queued_message` / `move_queued_message` 与 aibert_helper 的
    `steer_session_queued_message` / `move_session_queued_message` 走共享
    `createSessionQueueControlService` 的定位、授权与竞态分类，宿主侧统一由
    `createQueueReorderAdapter` 判定运行态、能力与远程任务，再交给
@@ -674,7 +674,7 @@ Worker turn 被 vendor 报终止型 error，但 interrupted-turn auto-resume 仍
    没插成时消息原位保留并回 `NO_ACTIVE_TURN` / `STEER_UNSUPPORTED` / `INPUT_BOUNDARY_BUSY` /
    `STEER_UNCERTAIN`。`position` 是等待中消息里的最终下标（0 = 最前，超出放最后），返回实际落点。
    授权：worker 队列只开放 Lead 发的 orca 条目（`NOT_LEAD_MESSAGE`）；省略 `worker_id` 时只开放
-   调用方自己队列里的 orca 条目（`NOT_ORCA_MESSAGE`）。cindy_helper 只开放调用方自己发的
+   调用方自己队列里的 orca 条目（`NOT_ORCA_MESSAGE`）。aibert_helper 只开放调用方自己发的
    消息，或自己队列里来自其它任务 / 协同成员的机器消息；用户手打、伙伴委派、插件与定时任务
    条目有各自的接受簿记，一律不开放。用户界面同样允许把协同排队行转为插话（编辑仍禁止），
    插话绕过 drain，因此 coordinator 在每次 provider 接受插话后调用 `onSteerAccepted`，由宿主
@@ -776,7 +776,7 @@ Worker turn 被 vendor 报终止型 error，但 interrupted-turn auto-resume 仍
       避免重投可能已执行的派活。用户停止、已有明确错误和重试预算耗尽仍沿用原有处置。
     - **回报里写明可以原地继续**：`bridgeWorkerCompletion` 在异常终止回报正文之后附一段 Host note
       （`buildWorkerFailureRecoveryNote`）：Worker 的对话、工作目录与未提交改动都在，状态为 `error`；
-      继续就向同一个 Worker `send_to_worker`，用量上限或模型不可用时先用 `cindy_orca` 的
+      继续就向同一个 Worker `send_to_worker`，用量上限或模型不可用时先用 `aibert_orca` 的
       `set_worker_runtime` 给它换路线（坑点 #6 的发送边界切换，运行设备 Worker 不适用）；归档重建会丢上下文。它是回报正文的一部分（用户在 Lead 对话里也看得到），不进系统提示词。
       Worker 的用量上限仍不走普通任务的等待续跑（`isUsageLimitAutoResumeEligible`），由 Lead 决定。
     - **直投派活明确失败时用户可以手动继续（2026-11-24）**：起因是一个 Worker 的直投派活撞上
@@ -820,8 +820,8 @@ Worker turn 被 vendor 报终止型 error，但 interrupted-turn auto-resume 仍
     Agent 在另一台电脑上运行的任务（远程供应商）看到的是自己的虚拟工作区路径，每个任务一套；它写进
     `send_to_worker` / `create_worker(s)` 的 `initial_task` / `send_to_lead` 等正文里的路径原样转交后，
     接收方读不到（2026-11-10 现场：Lead 给五个 Worker 的任务说明文件全部「不存在」）。远程 Agent 的
-    工具调用经 `remote-agent/controller/router.ts` 落到本机 MCP 时，`cindy_orca` 的 `message` /
-    `initial_task`、`orca_worker_bridge` 的 `message` 与 `cindy_helper` 的 `message`（任务间消息）按
+    工具调用经 `remote-agent/controller/router.ts` 落到本机 MCP 时，`aibert_orca` 的 `message` /
+    `initial_task`、`orca_worker_bridge` 的 `message` 与 `aibert_helper` 的 `message`（任务间消息）按
     `mapTextFromAgent` 还原成本机路径，与 #8728 的 `prompt` 同一做法；接收方若也是远程 Agent，出站时
     再按它自己的工作区投影。只认这三个服务的这几个字段，插件的业务参数不做文本替换。本机 Agent 的
     正文本来就是本机路径，不经过这里。回归见 `virtualWorkspace.test.ts`。
@@ -949,7 +949,7 @@ Worker turn 被 vendor 报终止型 error，但 interrupted-turn auto-resume 仍
    - **换位置的入口**：Lead 与本机 Worker 显式改变 `agentDeviceId` 与普通任务一样走 `performSessionAgentSwitch`（2026-10-16 起，见第 11 条）。点的是别处的供应商组、组在发送时又选回当前位置且引擎不变时，协同任务按交接重建，不走原地换模型：原地换模型要点选时核对过的窗口，而换位置点选不做这项核对，换到更小窗口的模型会一直卡在发送前；用户点选时已确认过按交接重新开始。运行设备 Worker（`orcaRemoteLead`）的任务在它所在的电脑上，2026-11-12 起（用户裁决：新建任务和创建 Worker 时运行设备都能选远程供应商，建好后的协同任务没道理不行）显式 `agentDeviceId` 同样走 `performSessionAgentSwitch` 登记意图、发送边界交接；重建时 `synthesizeOrcaVendorOptionsFromDb` 从 `orca_remote_lead` 恢复远端 Worker 身份，意图未落地时统一发送事务拒绝发到旧 Agent。控制端按那台的 `supportsOrcaRemoteWorkerAgentRelocation` 开放（协议见 `protocol-compatibility/remote-agent.md`「运行设备 Worker 换 Agent 位置」）。Lead 所在电脑的代理行仍只记录创建时的位置，换位置后 Lead 侧 Worker 列表的远程标识可能滞后。
    - **Lead 离开不可达的远程电脑**：Lead 的 Agent 在另一台电脑时，切换前要先关闭旧远程会话。关闭请求若因链路失败而没送到对方（`DeviceLinkError.code` 为 `DEVICE_OFFLINE`、`INVOKE_TIMEOUT`、`DEVICE_UNRESPONSIVE`、`NOT_CONNECTED`、`LINK_NOT_OPEN`、`PEER_RESET`、`BACKPRESSURE`，或消息里带对应的 `[DEVICE_LINK_*]` 前缀），`performSessionAgentSwitch` 记一条 warn 后仍提交新位置；权限、版本、业务类错误（如 `REMOTE_DISABLED`、`CHANNEL_NOT_ALLOWED`、`ACCESS_REVOKED`、`VERSION_MISMATCH`、无 code 的 `REMOTE_AGENT_UNAVAILABLE`）照旧中止，不写库。只对 Lead 生效，Worker 与普通任务的关闭失败语义不变。名单对应 `apps/desktop/src/main/device-link/ipc.ts` 的 `DEVICE_LINK_CODE_MAP`，改一处要看另一处。旧会话在本机已 finish，对方没收到 close 时由其 host 在 `REMOTE_AGENT_HOST_IDLE_MS`（3 分钟无 poll）后按 `controller-gone` 回收。未验证：未做实机 Orca 协同回归（Lead 离开不可达电脑后 team／Worker 回报链路）。
    - **换电脑资格与等额度恢复分开**：组的 `isFailoverEligible` 用 `isProviderGroupFailoverEligible`（Worker 可换），额度恢复后自动继续仍用 `isUsageLimitAutoResumeEligible`（Worker 不等，失败交给 Lead）。本机混合 OpenAI 账号池的 Key 与订阅实际运行租约均可接管明确的撞限终态；只在原供应商内核实同模型其他成员的准入，不为 Worker 等重置。已有文本、工具或交互产出时只发继续指令，证据丢失也不重放原文。重建之后、派发前复核任务绑定确实已改为另一成员；候选失效则按原终态收尾。
-   - **换过去仍是成员**：`bootstrapSwitchedSession` 对协同任务调 `synthesizeOrcaVendorOptionsFromDb`，新会话带着协同身份、提示词与 `cindy_orca` / `orca_worker_bridge`，不靠下一次发送二次重启。
+   - **换过去仍是成员**：`bootstrapSwitchedSession` 对协同任务调 `synthesizeOrcaVendorOptionsFromDb`，新会话带着协同身份、提示词与 `aibert_orca` / `orca_worker_bridge`，不靠下一次发送二次重启。
    - **Worker 终态按换电脑那次登记结算**（与 5a 同一原则）：输入协调器登记「先不呈现」期间，Worker 的终态不调 `handleWorkerTerminalTurn`，而是按登记 id 暂存（`provider-group/heldWorkerTerminals.ts`；error 事件随 error 行一起暂存，只以 done 收尾的失败在 terminal 末尾暂存）。换成了（续跑已发出）丢掉，auto-bridge pending 保留到续跑那一轮的产品终态再回报；没换成、迟迟没有结局或有人接手时恰好一次回报这次异常终止，账号已切换则不回报。迟到的旧结算只认自己那次登记。续跑派发前失败并成功恢复原输入的精确 recovery 时，暂存终态的运行时围栏改为此刻的运行时（也可能已关闭），保留原派活标识；避免 Lead 已收到回报但 Worker 还停在 running，也不覆盖后来的派活或直接输入。
    - **唤醒与换电脑互斥**：`resumeOrcaWorkerSessionIfMissing` 在会话发送锁内复查 live session 再启动，不会在「关闭 → 写库 → 启动」的空档里按旧记录在原来那台拉起 Worker。
    - **远端 Worker 回报**：`orcaRemoteWorkerRuntime.ts` 按历史收尾时跳过自动续跑的隐藏用户消息（`agentMeta.autoResume`），续跑之后的回复照常作为派活结果。
@@ -1036,7 +1036,7 @@ Mobile 的入口读取和残留表单提交都检查该身份，元数据补齐�
 - 空闲 live 直发：`orcaInterAgentDispatcher` 在 `session.send()` 前必须先 `prepareUnhealthySession`，再重新 `getLiveSession`；prepare 关闭旧 handle 后不得继续向旧对象 send。并发直发必须串行化到同一把 per-session 锁。
 - Worker 创建权限偏好：覆盖无保存偏好时默认 `bypassPermissions`、已保存的 `auto` / `bypassPermissions` 继续优先、MCP 显式 `auto → bypassPermissions` 必须先经用户确认且取消／超时零副作用、复用 Team 时省略不重置／显式才更新、首个与后续 Worker 都读取共享创建偏好、已有 Worker 权限不反写、renderer localStorage 启动同步与 tool 写回，以及旧 device-link 被控端被阻止开启协同并提示升级。
 - 交接与恢复（2026-11-11）：创建回执的 `initial_task_state` / `file_access`；出错 Worker 的异常终止回报带原地恢复说明；归档或重新派活后该 Worker 的过期异常终止回报被撤下且回执带回正文，成果与其他 Worker 的回报不动；已归档 Worker 的名字可重新使用；远程 Agent 写进协同正文的虚拟路径落成本机路径。
-- MCP 工具：`cindy_orca` 22 工具（19 team + 3 只读诊断）的 role gate、ctx 缺失、worker/main 误调用、soft/hard limit、duplicate label、budget model API mode gate；`create_workers` 另覆盖默认 hard limit、配置 hard=3、部分成功、连续失败与 hard-limit 后不再调用 host；`update_worker` 覆盖归属校验（跨 lead 拒绝）、role/label 归一、idempotent 空操作、duplicate label 与生成标题同步；诊断工具的纯只读语义（无 active team 时返回空 workspace、不建 team）；排队消息控制 6 工具的归属校验（跨 lead 拒绝）、完整 consuming 投影、非 lead 条目拒绝（`NOT_LEAD_MESSAGE`）、自身队列非协同条目拒绝（`NOT_ORCA_MESSAGE`）、steering 拒绝（`MESSAGE_CONSUMING`）、撤回结清 accepted 暂存、合并的连续性、冲突零修改与移除回调结清，以及转插话的原因回执与排序落点；`send_to_worker` / `send_to_lead` 的 `delivery` 缺省不透传、显式插话与各类 fallback 原因；`interrupt_worker` 另覆盖队首预留、暂停态、graceful-stop 全部 outcome、auto-bridge 抑制和 done 互斥。
+- MCP 工具：`aibert_orca` 22 工具（19 team + 3 只读诊断）的 role gate、ctx 缺失、worker/main 误调用、soft/hard limit、duplicate label、budget model API mode gate；`create_workers` 另覆盖默认 hard limit、配置 hard=3、部分成功、连续失败与 hard-limit 后不再调用 host；`update_worker` 覆盖归属校验（跨 lead 拒绝）、role/label 归一、idempotent 空操作、duplicate label 与生成标题同步；诊断工具的纯只读语义（无 active team 时返回空 workspace、不建 team）；排队消息控制 6 工具的归属校验（跨 lead 拒绝）、完整 consuming 投影、非 lead 条目拒绝（`NOT_LEAD_MESSAGE`）、自身队列非协同条目拒绝（`NOT_ORCA_MESSAGE`）、steering 拒绝（`MESSAGE_CONSUMING`）、撤回结清 accepted 暂存、合并的连续性、冲突零修改与移除回调结清，以及转插话的原因回执与排序落点；`send_to_worker` / `send_to_lead` 的 `delivery` 缺省不透传、显式插话与各类 fallback 原因；`interrupt_worker` 另覆盖队首预留、暂停态、graceful-stop 全部 outcome、auto-bridge 抑制和 done 互斥。
 - Codex MCP context：`CodexMcpThreadContextStore` 覆盖按 threadId 查 context、unknown / missing threadId fail-closed、unregister 后清理、`vendorOptions` 引用保持；`codexHttpBridge` 覆盖从 JSON-RPC `params._meta.threadId` 注入真实 session context。
 - Host 归属校验：`send_to_worker`、`interrupt_worker`、队列控制、`idle_worker`、`archive_worker` 经共享 `resolveWorkerRef`（同时接受 worker_id / session_id 两种 id）必须以 caller 自身 Lead 身份校验，拒绝跨 workflow worker id 与 ctx 缺失；即使模型传错 id 或换用另一种 id，也不能越权操作。
 - UI route：Orca worker 不出现在 sidebar，Lead 自动进 split route，worker deep link 解析到 Lead split route；对应行为由 `apps/desktop/src/renderer/features/cc-agent/__tests__/OrcaWorkflowRoute.navigation.test.tsx` 与 `OrcaWorkflowRoute.compat.test.tsx` 覆盖。
@@ -1076,7 +1076,7 @@ Worker 来源校验，普通任务 / Lead 调用返回明确错误，不猜测�
 
 #### 5. Lead prompt 的诊断工具名（状态：已解决）
 
-历史问题：`renderOrcaLeadSystemPrompt`（`packages/orca-workflow/src/orca-bridge-prompt.ts`）的 Lead prompt 用裸工具名引用 `get_workspace_info` / `worker_status` / `read_worker`，而这些过去只在 Claude-lead 专属的 `orca_bridge` 里、Codex Lead 看不到，会制造稳定噪音。统一后这 3 个诊断工具以**同名裸工具**桥入全局可见的 `cindy_orca`，Claude 与 Codex Lead 都能解析到真实工具，噪音消除。Lead prompt 继续只用裸工具名；新增流控文案只声明 `interrupt_worker`、`get_worker_queue_status`、`merge_queued_messages` 的选择与原子性边界，并按 [`maker-core-and-agent-behavior.md`](maker-core-and-agent-behavior.md) §4 保持 system 段改动最小、用快照测试锁定。
+历史问题：`renderOrcaLeadSystemPrompt`（`packages/orca-workflow/src/orca-bridge-prompt.ts`）的 Lead prompt 用裸工具名引用 `get_workspace_info` / `worker_status` / `read_worker`，而这些过去只在 Claude-lead 专属的 `orca_bridge` 里、Codex Lead 看不到，会制造稳定噪音。统一后这 3 个诊断工具以**同名裸工具**桥入全局可见的 `aibert_orca`，Claude 与 Codex Lead 都能解析到真实工具，噪音消除。Lead prompt 继续只用裸工具名；新增流控文案只声明 `interrupt_worker`、`get_worker_queue_status`、`merge_queued_messages` 的选择与原子性边界，并按 [`maker-core-and-agent-behavior.md`](maker-core-and-agent-behavior.md) §4 保持 system 段改动最小、用快照测试锁定。
 
 #### 6. Agent／模型选择在发送边界应用（状态：不变量）
 
@@ -1251,7 +1251,7 @@ side_chat 待落地的是：
 
 ### 分阶段路线
 
-1. **稳住当前 worker 底座**：Codex MCP context 路由已是 fail-closed、worker 控制入口已按 caller 归属校验（坑点 #1/#3 已是不变量）；剩余 follow-up 是补 worker bridge role gate（坑点 #4）、持续补回归测试。（坑点 #5 已随诊断工具桥入 `cindy_orca` 解决；`orca_bridge`（A）已整体删除。）
+1. **稳住当前 worker 底座**：Codex MCP context 路由已是 fail-closed、worker 控制入口已按 caller 归属校验（坑点 #1/#3 已是不变量）；剩余 follow-up 是补 worker bridge role gate（坑点 #4）、持续补回归测试。（坑点 #5 已随诊断工具桥入 `aibert_orca` 解决；`orca_bridge`（A）已整体删除。）
 2. **生命周期建模**：引入 `lifecycle_kind` 与 live/dormant，统一 resume helper，默认不自动有损回收。
 3. **side activity 关系层**：新增关系/side activity 数据结构，兼容现有 `parent_session_id/forked_at_message_id` 和 `orca_teams/orca_workers`。
 4. **side_chat 纳入 pane**：复用 PR #107 fork 动作，但创建 side_chat child execution，挂到统一 pane，默认不回传。

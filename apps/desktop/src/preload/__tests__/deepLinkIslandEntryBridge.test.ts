@@ -1,9 +1,9 @@
-import { parseSettingsNavigationTarget } from '@cindy/maker-shared/settings-navigation';
+import { parseSettingsNavigationTarget } from '@aibert/maker-shared/settings-navigation';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserWindow } from 'electron';
-import { isValidPluginResourceId } from '@cindy/plugin-protocol';
+import { isValidPluginResourceId } from '@aibert/plugin-protocol';
 
 import { handleIncomingDeepLink, openMainWindowRemoteControlSettings, openMainWindowSession, setDeepLinkMainWindow, takePendingDeepLink } from '../../main/deepLink';
 

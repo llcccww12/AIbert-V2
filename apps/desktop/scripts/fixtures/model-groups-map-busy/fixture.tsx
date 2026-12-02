@@ -1,7 +1,7 @@
 import { mountPage } from '../../ui-page/harness';
 import { ModelGroupsOverview } from '../../../src/renderer/components/settings/ModelGroupsOverview';
 import { ProviderOpenerContext } from '../../../src/renderer/components/settings/ProviderLink';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ModelGroupCandidate, ModelGroupsConfig, ModelGroupSelection } from '../../../src/shared/modelGroups';
 
 // A busy setup reported from the field (2026-11-28): two other computers of the user's own, shares from two people,

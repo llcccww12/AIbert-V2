@@ -5,7 +5,7 @@
  * 组所在电脑用它显示组里的「本机」这台；同账号电脑把它放进给组所在电脑的目录(`runningTurns`)，组所在电脑
  * 据此显示那台。只读运行状态与任务记录，不落盘。
  */
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 
 export interface ProviderLocalLoadRoute {
   id: string;

@@ -15,7 +15,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
-import type { AgentKind } from '@cindy/model-providers/types';
+import type { AgentKind } from '@aibert/model-providers/types';
 
 import type { MobileModelMemoryAccessors } from './draftModelMemory';
 

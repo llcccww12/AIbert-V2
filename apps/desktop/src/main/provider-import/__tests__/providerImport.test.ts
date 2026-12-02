@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { buildUserProvider, type ProviderPreset, type ProviderView } from '@cindy/model-providers';
+import { buildUserProvider, type ProviderPreset, type ProviderView } from '@aibert/model-providers';
 
 import {
   assertProviderImportModels,

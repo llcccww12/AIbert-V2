@@ -2568,7 +2568,7 @@
           "locator": "[pinned 75baac1ee] LoginPage.tsx:378 globalPill={isGlobalBuild ? t('login.globalRegion') : undefined}",
           "source": "_pinned/apps/desktop/src/renderer/components/login/LoginPage.tsx"
         },
-        "value": "仅 global 构建显示(isGlobalBuild=VITE_CINDY_AUTH_REGION==='global');cn 构建无徽标"
+        "value": "仅 global 构建显示(isGlobalBuild=VITE_AIBERT_AUTH_REGION==='global');cn 构建无徽标"
       },
       "panelDomOrder": {
         "provenance": {

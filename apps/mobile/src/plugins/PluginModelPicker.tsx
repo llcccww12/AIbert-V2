@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type {
   PluginModelPickerRequest,
   PluginModelSelection,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { useDeviceProviders } from "@/device-link/useDeviceProviders";
 import { useMobileMakerTransport } from "@/device-link/useMobileMakerTransport";
 import {

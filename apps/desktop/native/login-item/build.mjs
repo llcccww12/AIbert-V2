@@ -8,7 +8,7 @@ export function buildLoginItem(output, arch = process.arch) {
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   buildLoginItem(
-    process.argv[2] || path.join(source, '../../resources/tools/login-item/cindy-login-item.node'),
+    process.argv[2] || path.join(source, '../../resources/tools/login-item/login-item.node'),
     process.argv[3],
   );
 }

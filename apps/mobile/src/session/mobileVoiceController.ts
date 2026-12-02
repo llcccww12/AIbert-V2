@@ -22,7 +22,7 @@ import {
   type VoiceInputDraftSource,
   type VoiceInputState,
   type VoiceTimelineEvent,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 import { i18n } from '@/i18n';
 import type { StoredMobileVoiceCredential } from '@/session/mobileVoiceCredentialStore';
 import { redactMobileVoiceCredentialText } from '@/session/mobileVoiceCredentialRedaction';
@@ -30,7 +30,7 @@ import { createMobileAsrProvider } from '@/session/mobileRealtimeAsrProvider';
 import {
   CINDY_MANAGED_REFINER_PROVIDER,
   type MobileCindyVoiceAsrConnection,
-} from '@/session/mobileCindyVoiceSession';
+} from '@/session/mobileAIbertVoiceSession';
 import {
   appendVoiceTranscriptDraftWithRange,
   insertVoiceTranscriptDraftWithRange,

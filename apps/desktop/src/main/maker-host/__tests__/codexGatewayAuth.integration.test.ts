@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it, vi } from 'vitest';
-import { buildUserProvider } from '@cindy/model-providers';
+import { buildUserProvider } from '@aibert/model-providers';
 import { CodexAgent } from '../../../../../../packages/maker-core/src/agents/codex/index.js';
 import { AppServerHost } from '../../../../../../packages/maker-core/src/agents/codex/app-server/host.js';
 import type { AgentSessionHandle } from '../../../../../../packages/maker-core/src/agents/base-agent.js';
@@ -122,7 +122,7 @@ describe.skipIf(!binary)('first-profile gateway/API startup with native Codex', 
       const codexHome = getCodexHome();
       fs.mkdirSync(codexHome, { recursive: true });
       if (originalAuth) expect(fs.readFileSync(path.join(codexHome, 'auth.json'), 'utf8')).toBe(originalAuth);
-      fs.writeFileSync(path.join(codexHome, 'config.toml'), `chatgpt_base_url="${endpoint}"\ncheck_for_update_on_startup=false\n[analytics]\nenabled=false\n[mcp_servers.cindy_memory]\ncommand="/usr/bin/false"\nenabled=false\n`);
+      fs.writeFileSync(path.join(codexHome, 'config.toml'), `chatgpt_base_url="${endpoint}"\ncheck_for_update_on_startup=false\n[analytics]\nenabled=false\n[mcp_servers.aibert_memory]\ncommand="/usr/bin/false"\nenabled=false\n`);
       if (separateDb) {
         const officialHome = path.join(root, 'official-native-home');
         fs.mkdirSync(officialHome);

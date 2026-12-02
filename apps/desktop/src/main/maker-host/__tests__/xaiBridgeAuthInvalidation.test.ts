@@ -2,7 +2,7 @@ import { gzipSync } from 'node:zlib';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ResponseObserverCtx } from '@cindy/anthropic-compat-proxy';
+import type { ResponseObserverCtx } from '@aibert/anthropic-compat-proxy';
 
 const accountAuth = vi.hoisted(() => ({
   peekGrokAccessToken: vi.fn(() => 'token-a'),

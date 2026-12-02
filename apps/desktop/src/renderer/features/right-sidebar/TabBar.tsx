@@ -170,7 +170,7 @@ const KIND_LABEL_KEY: Record<BuiltinTabKindId, string> = {
   'side-chat': 'chat.sideChat.title',
   'background-tasks': 'rightSidebar.tabs.kinds.backgroundTasks',
   'resource-usage': 'rightSidebar.tabs.kinds.resourceUsage',
-  'cindy-make': 'settings.cindyMake.title',
+  'cindy-make': 'settings.aibertMake.title',
   'plugin-view': 'rightSidebar.tabs.kinds.pluginView',
   'plugin-task': 'rightSidebar.tabs.kinds.pluginTask',
 };

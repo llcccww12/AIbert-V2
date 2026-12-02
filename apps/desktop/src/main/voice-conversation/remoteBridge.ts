@@ -11,7 +11,7 @@ import {
   type RemoteVoiceCallSettingsResult,
   type RemoteVoiceCallStartResult,
   type RemoteVoiceCallWireEvent,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   CINDY_REALTIME_MODEL_ID,
   normalizeRealtimeVoiceSelection,

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
 import type { ControlResult, LiziMcpSessionContext } from '../types.js';
 import { errorPayload, okPayload } from './_payload.js';
-import type { ForkTarget, ForkOutcome } from '@cindy/maker-shared/fork-request';
+import type { ForkTarget, ForkOutcome } from '@aibert/maker-shared/fork-request';
 
 export type SessionHistoryCallback = (params: {
   kind: 'fork' | 'rewind'; sessionId: string; messageClientId: string; callerSessionId?: string;

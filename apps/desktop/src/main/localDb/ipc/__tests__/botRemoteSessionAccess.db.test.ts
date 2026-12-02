@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDrizzleProxy } from '../../client/drizzleProxy';
 import type { DbTransport } from '../../client/DbTransport';
 import { currentDbRpcAdmissionClass, runAsBackgroundDbRpc } from '../../client/rpcAdmission';
-import { DL_HISTORY_QUERY_CHANNEL } from '@cindy/device-link';
+import { DL_HISTORY_QUERY_CHANNEL } from '@aibert/device-link';
 import {
   projectRemoteBotPush,
   projectRemoteSessionResult,

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { Effort } from '@/lib/userPreferences.types';
 import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { resolveSshSessionModelSelection } from './sshSessionModelSelection';

@@ -8,7 +8,7 @@
 import type {
   AgentCredentialMode,
   ClaudeSubagentModelAccessResult,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import {
   getActiveCatalog,

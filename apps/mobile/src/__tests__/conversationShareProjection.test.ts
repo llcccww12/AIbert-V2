@@ -1,4 +1,4 @@
-import { formatQuoteForSend } from '@cindy/maker-shared/chat-quotes';
+import { formatQuoteForSend } from '@aibert/maker-shared/chat-quotes';
 import { describe, expect, it } from 'vitest';
 
 import { projectConversationShareMessage } from '@/session/conversationShareProjection';

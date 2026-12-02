@@ -5,7 +5,7 @@
 
 ## 已有工厂与新增边界
 
-`contextOverflowRollover.ts`、`cindyContextCompression.ts`、`agentHandoff.ts` 和
+`contextOverflowRollover.ts`、`aibertContextCompression.ts`、`agentHandoff.ts` 和
 `recoveryCoordinator.ts` 已经通过类型端口隔离平台能力，继续复用原文件。
 
 | 共用文件 | 负责什么 | 留给平台的能力 |

@@ -23,7 +23,7 @@ final class NotificationService: UNNotificationServiceExtension {
       guard let payload = AgentNetNotifications.open(link), let next = content.mutableCopy() as? UNMutableNotificationContent else {
         finish(UNMutableNotificationContent()); return
       }
-      next.title = payload["title"] as? String ?? "Cindy"
+      next.title = payload["title"] as? String ?? "AIbert"
       next.body = payload["body"] as? String ?? ""
       next.threadIdentifier = payload["collapseId"] as? String ?? ""
       next.userInfo = payload
@@ -100,8 +100,9 @@ final class NotificationService: UNNotificationServiceExtension {
        let image = UIImage(data: data), image.size.width <= 128, image.size.height <= 128 {
       return INImage(imageData: data)
     }
-    if avatar?["kind"] == "preset", ["cindy", "dash", "lizi"].contains(value),
-       let image = UIImage(named: "teammate-" + value), let data = image.pngData() {
+    let presetName = value == "cindy" ? "aibert" : value
+    if avatar?["kind"] == "preset", ["aibert", "dash", "lizi"].contains(presetName),
+       let image = UIImage(named: "teammate-" + presetName), let data = image.pngData() {
       return INImage(imageData: data)
     }
     let symbol = avatar?["kind"] == "symbol" && value.count == 1 && value.utf16.count <= 32

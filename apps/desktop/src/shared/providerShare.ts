@@ -12,7 +12,7 @@ import type {
   ProviderShareReceived,
   ProviderShareRequestItem,
   ProviderShareRequestState,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { DataOwnerPushStamp } from './dataOwnerPush';
 import type { ProviderShareInsights, ProviderShareQuotaAccountResult, ProviderShareVisibility } from './providerShareInsights';
 

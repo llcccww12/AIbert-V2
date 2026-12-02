@@ -8,7 +8,7 @@ export const MOBILE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // (env.ts __DEV__ require;显式 EXPO_PUBLIC_* env 仍可覆写但不再是必填),
 // .env 只需构建身份 + 清单自举基址(EXPO_PUBLIC_ENDPOINTS_CDN=1 测线上清单时用)。
 export const REQUIRED_MOBILE_ENV_KEYS = [
-  'EXPO_PUBLIC_CINDY_AUTH_REGION',
+  'EXPO_PUBLIC_AIBERT_AUTH_REGION',
   'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL',
   'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL',
 ];
@@ -41,14 +41,14 @@ export function ensureMobileEnv({
       !hasPreservedEnvValue(content, key, exampleValues[key]) &&
       !String(easDefaults[key] ?? '').trim(),
   );
-  const existingRegion = readEnvValue(content, 'EXPO_PUBLIC_CINDY_AUTH_REGION');
+  const existingRegion = readEnvValue(content, 'EXPO_PUBLIC_AIBERT_AUTH_REGION');
   const defaults = {
     ...easDefaults,
     ...(endpointEnv ??
       (authRegion || needsClientBuildDefaults
         ? mobileClientBundleEnv({
             authRegion:
-              authRegion || existingRegion || easDefaults.EXPO_PUBLIC_CINDY_AUTH_REGION,
+              authRegion || existingRegion || easDefaults.EXPO_PUBLIC_AIBERT_AUTH_REGION,
           })
         : {})),
   };

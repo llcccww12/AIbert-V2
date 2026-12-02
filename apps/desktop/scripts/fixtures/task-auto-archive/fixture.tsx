@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { mountPage } from '../../ui-page/harness';
-import { fillGhostCardTaskAutoArchiveHint } from '../../../src/renderer/cindy-brain/ghostCardPrStatus';
+import { fillGhostCardTaskAutoArchiveHint } from '../../../src/renderer/plugin-runtime/ghostCardPrStatus';
 import { Toast } from '../../../src/renderer/components/ui/toast/Toast';
 import { Button } from '../../../src/renderer/components/ui/button';
 import i18n from '../../../src/renderer/i18n';

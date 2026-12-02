@@ -307,7 +307,7 @@ Cindy AI 权威目录以 `silentSwitch` 把该模型指定给唯一另一个引�
 没指定模型时同样按新建任务口径解析（`apps/desktop/src/shared/draftModelCalibration.ts`
 的 `resolveNewTaskDefaultRoute`），不在代码里写死型号；一个可用来源都没有时明确失败或留空让用户选。
 
-Auto 只按模型 ID 认（`isCindyAutoModelId`）：服务端可以把同一个 Auto 在 Cindy AI 与企业号池
+Auto 只按模型 ID 认（`isAIbertAutoModelId`）：服务端可以把同一个 Auto 在 Cindy AI 与企业号池
 之间挪动。记住的来源是这两类之一且已不再提供它时，`effectiveSourceIdForModel` 改用当前提供它
 的那一家（同样限于这两类），新建任务提交与手机端 `resolveRecentModelAndProvider` 复用同一规则；
 记住的来源仍列着它（只是断连或停用）、或是用户自己接的供应商时不改道。
@@ -317,7 +317,7 @@ Pi 的空来源代表 Cindy AI，先按该身份尝试组 Auto 跟随，再走�
 当前可见模型行中，不能选中隐藏的目标或误用同名自定义模型。
 
 目录刷新后，仍记着旧来源的进行中任务登记一次「下一条消息前切换」：引擎与模型 ID 不变，只换
-供应商与 Key（`apps/desktop/src/main/maker-ipc/cindyAutoRouteFollow.ts`）。用户点选、跨引擎或跨电脑
+供应商与 Key（`apps/desktop/src/main/maker-ipc/aibertAutoRouteFollow.ts`）。用户点选、跨引擎或跨电脑
 的切换，以及等待生效的换凭证、运行时选择都不覆盖；运行时覆盖本身不算改道——目录刷新按原路由重新加载
 进行中任务时也会写上它，这时它就是当前路由，照常跟随——只有故障切换中（`fallbackHop > 0`）的任务
 不跟随。系统登记的 Auto 换来源（configStaged、同引擎、同一个 Auto、只换来源）在 Auto 再次挪动时按
@@ -330,7 +330,7 @@ Pi 的空来源代表 Cindy AI，先按该身份尝试组 Auto 跟随，再走�
 （`cindyAutoModelIdsChanged`），跟随在两边都更新后才看到一致的位置；只刷新一边会把旧位置当成仍有效。
 请求被拒后刷新目录重试不在客户端处理。
 存下来的「来源 + Auto」（伙伴自己的模型链与用户自定义的伙伴默认、IM 渠道默认路由）在使用时套用
-同一规则（`movedCindyAutoSourceId`，Pi 的 null 来源即 Cindy AI），不改写保存的配置；IM 跟随渠道
+同一规则（`movedAIbertAutoSourceId`，Pi 的 null 来源即 Cindy AI），不改写保存的配置；IM 跟随渠道
 默认时把 Auto 的新旧位置视为同一路由，避免跟过去后被误判成用户单独改过。
 伙伴异步读取 Auto 目录后必须复核当前账号；读取期间退出或切换账号时拒绝旧结果，
 包括目录读取失败的回退分支。同账号的目录读取失败仍保留原链，交给既有路由校验。

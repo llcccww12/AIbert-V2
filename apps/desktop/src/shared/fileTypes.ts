@@ -1,7 +1,7 @@
 /**
  * 自有文件格式的 MIME 类型(未经 IANA 注册,按惯例 x- 前缀 + xd 厂商段)。
  *
- * 注册落点:Windows 注册表 Content Type(main/cindy-brain/fileAssociation.ts)、
+ * 注册落点:Windows 注册表 Content Type(main/plugin-runtime/fileAssociation.ts)、
  * macOS UTI 声明(forge.config.ts 的 UTExportedTypeDeclarations,构建配置
  * 不 import 本文件,字面量需与此保持一致)。注册后 OS 拖拽进 Chromium 时
  * DataTransferItem.type 会带上这些值,renderer 得以在 drop 前(拿不到文件名
@@ -17,3 +17,10 @@ export const SHARE_MIME_TYPE = 'application/x-xd-cshare';
 export const CINDY_FILE_EXT = '.cindy';
 /** 会话分享文件扩展名(现行 .cshare + 旧 .xdtshare,内容格式相同)。 */
 export const SHARE_FILE_EXTS = ['.cshare', '.xdtshare'] as const;
+
+/** AIbert packages retain the existing ZIP format and accept the legacy suffix on input. */
+export const AIBERT_PACKAGE_EXT = '.aibert';
+export function isProductPackagePath(filePath: string): boolean {
+  const name = filePath.toLowerCase();
+  return name.endsWith(AIBERT_PACKAGE_EXT) || name.endsWith(CINDY_FILE_EXT);
+}

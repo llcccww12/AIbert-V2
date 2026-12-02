@@ -9,10 +9,10 @@ import {
   type AsrRecognitionHints,
   type AsrSegment,
   type AudioTrace,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 import { createLogger } from '../logger.js';
 import { createOutboundHttpAgent } from '../maker-host/outbound-fetch.desktop.js';
-import type { CindyVoiceAsrConnection } from './CindyVoiceSessionClient.js';
+import type { CindyVoiceAsrConnection } from './AIbertVoiceSessionClient.js';
 import { resamplePcm16 } from './RealtimeAsrWebSocketProvider.js';
 import { volcengineSaucLanguageCode } from './language.js';
 import { mergeRecoveredTranscript } from './transcriptMerge.js';

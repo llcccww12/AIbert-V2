@@ -1,7 +1,7 @@
 import { types as utilTypes } from 'node:util';
 import { withSendToSessionLock } from '../../../desktop/src/main/maker-ipc/sendToSessionLock.ts';
 import { eq } from 'drizzle-orm';
-import { INDEFINITE_SNOOZE_UNTIL } from '@cindy/maker-shared/live-task-priority';
+import { INDEFINITE_SNOOZE_UNTIL } from '@aibert/maker-shared/live-task-priority';
 import { getCurrentDbClientSnapshot, getDbClient, type CurrentDbClientSnapshot } from '../../../desktop/src/main/localDb/client/current.ts';
 import { sessions as sessionTable } from '../../../desktop/src/main/localDb/schema.ts';
 import { sessionPatchToRow, sessionToCamel } from '../../../desktop/src/main/localDb/mapper.ts';

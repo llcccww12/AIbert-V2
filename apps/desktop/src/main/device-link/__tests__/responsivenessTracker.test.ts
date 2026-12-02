@@ -15,11 +15,11 @@
  * - 实测耗时：1.02s（pnpm --dir apps/desktop exec vitest run src/main/device-link/__tests__/responsivenessTracker.test.ts）
  */
 import { describe, expect, it, vi } from 'vitest';
-import { DeviceLinkError, providerShareHostPeer, REMOTE_AGENT_CHANNEL } from '@cindy/device-link';
+import { DeviceLinkError, providerShareHostPeer, REMOTE_AGENT_CHANNEL } from '@aibert/device-link';
 import {
   BREAKER_FAILURE_THRESHOLD,
   BREAKER_PROBE_BACKOFF_BASE_MS,
-} from '@cindy/maker-shared/device-responsiveness';
+} from '@aibert/maker-shared/device-responsiveness';
 import {
   DEVICE_RESPONSIVENESS_PROBE_CHANNEL,
   OPEN_LINK_OBSERVATION_CHANNEL,

@@ -149,7 +149,7 @@ describe('desktop input permission detection', () => {
         expect(await readDesktopInputPermission()).toBe(present ? 'granted' : 'unknown');
         if (present)
           expect(mocks.exec).toHaveBeenCalledExactlyOnceWith(
-            path.join(resources, 'tools', 'remote-desktop', 'cindy-macos-desktop-input'),
+            path.join(resources, 'tools', 'remote-desktop', 'aibert-macos-desktop-input'),
             ['--check'],
             { timeout: 5000, maxBuffer: 1024 },
           );

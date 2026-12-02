@@ -4,8 +4,8 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
-import * as groupChatContract from '@cindy/maker-shared/botGroupChat';
-import type { ChatMaskState } from '@cindy/maker-shared/botGroupChat';
+import * as groupChatContract from '@aibert/maker-shared/botGroupChat';
+import type { ChatMaskState } from '@aibert/maker-shared/botGroupChat';
 
 const h = vi.hoisted(() => ({ client: { mask: vi.fn(), maskMentions: vi.fn() }, online: true }));
 vi.mock('react-native', () => ({ AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) } }));

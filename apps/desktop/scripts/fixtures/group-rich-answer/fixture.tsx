@@ -1,8 +1,8 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { useState } from 'react';
 import { mountPage } from '../../ui-page/harness';
 import { BotGroupTimelineItem } from '../../../src/renderer/features/bots/BotGroupTimelineItem';
-import picture from '../../../src/renderer/assets/cindy-share-character.jpg';
+import picture from '../../../src/renderer/assets/aibert-share-character.jpg';
 
 function Example({ readOnly }: { readOnly: boolean }) {
   const [sent, setSent] = useState('');

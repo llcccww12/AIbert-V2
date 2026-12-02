@@ -457,7 +457,7 @@ const truth = {
       socialRowPosition: leaf('absolute top=SOCIAL.y=480(与面板顶 0 同一组坐标系)', P.loginControls, 'LoginControls.tsx:393-407 LoginSocialRow style top:SOCIAL.y'),
       socialCountFormula: leaf('count = providers.social.length + 2(企业 SSO 钮 + 游客钮)', P.loginPage, 'LoginPage.tsx:420 <LoginSocialRow count={providers.social.length + 2}>'),
       socialProvidersNote: leaf('providers.social 为服务端下发数据(非仓内常量);demo 按桌面基线服务端仿真口径:cn=[apple,wechat],global=[apple,google]', P.loginPage, 'LoginPage.tsx:1012-1015 注释(服务端 providers.social 驱动显隐)'),
-      globalPillGate: leaf("仅 global 构建显示(isGlobalBuild=VITE_CINDY_AUTH_REGION==='global');cn 构建无徽标", P.loginPage, "LoginPage.tsx:378 globalPill={isGlobalBuild ? t('login.globalRegion') : undefined}"),
+      globalPillGate: leaf("仅 global 构建显示(isGlobalBuild=VITE_AIBERT_AUTH_REGION==='global');cn 构建无徽标", P.loginPage, "LoginPage.tsx:378 globalPill={isGlobalBuild ? t('login.globalRegion') : undefined}"),
       footerGate: leaf("localMode 页脚仅 loginState.step==='error' 渲染;identifier 态无页脚", P.loginPage, "LoginPage.tsx:202 showLocalModeFooter = loginState?.step === 'error'"),
     },
     mobile: {

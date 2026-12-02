@@ -69,7 +69,7 @@ try {
   const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
   await run('process-cleanup', process.execPath, ['--test', 'scripts/__tests__/terminate-test-process.test.mjs']);
   await run('webview-source', process.execPath, ['scripts/file-peer-runtime.mjs', '--check']);
-  await run('shared-policy', pnpm, ['--filter', '@cindy/device-link', 'test']);
+  await run('shared-policy', pnpm, ['--filter', '@aibert/device-link', 'test']);
   await run('desktop-business', pnpm, ['--filter', 'desktop', 'test',
     'src/main/__tests__/deviceLinkIpc.test.ts',
     'src/main/device-link/__tests__/mirrorCacheIpcBoundary.test.ts',
@@ -88,7 +88,7 @@ try {
     'src/__tests__/attachments.test.ts', 'src/__tests__/durableOutboxFiles.test.ts',
     'src/__tests__/peerFileRegistry.test.ts']);
   for (const [name, args] of [
-    ['shared-types', ['--filter', '@cindy/device-link', 'build']],
+    ['shared-types', ['--filter', '@aibert/device-link', 'build']],
     ['desktop-types', ['--filter', 'desktop', 'typecheck']],
     ['mobile-types', ['--filter', 'mobile', 'exec', 'tsc', '--noEmit']],
   ]) await run(name, pnpm, args);

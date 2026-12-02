@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { DeviceView } from "@cindy/device-link";
+import type { DeviceView } from "@aibert/device-link";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { lightColors } from "@/theme/tokens";
 

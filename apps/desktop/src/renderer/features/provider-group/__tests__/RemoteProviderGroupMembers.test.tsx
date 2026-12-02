@@ -43,7 +43,7 @@ vi.mock('@/components/status/usageCardModel', async (importOriginal) => ({
   formatQuotaResetAt: () => 'reset',
 }));
 
-vi.mock('@cindy/device-link', () => ({
+vi.mock('@aibert/device-link', () => ({
   readProviderMetadataContinuity: () => undefined,
 }));
 

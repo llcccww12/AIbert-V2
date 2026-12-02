@@ -1118,7 +1118,7 @@ describe("buildRegistry 的清单发现失败投影", () => {
 });
 
 describe("媒体清单跨供应商契约(2026-07 图像多来源)", () => {
-  // deriveCindyMediaConfig(desktop 侧)按目录序 first-wins 选默认与归属:
+  // deriveAIbertMediaConfig(desktop 侧)按目录序 first-wins 选默认与归属:
   // BUILTIN 顺序里 openai/xai 排在 xd 前面,任何非 xd 供应商声明 imageDefaults
   // 都会把 xd 的出厂默认顶掉;同 id 撞车会把 xd 条目的归属抢走(派发错通道)。
   // 这两条是数据契约,在目录层锁死,不等运行时踩雷。
@@ -1131,7 +1131,7 @@ describe("媒体清单跨供应商契约(2026-07 图像多来源)", () => {
   });
 
   it("embeddingModels / embeddingDefaults 与 image/video 同一套入口校验", () => {
-    // 不校验的话坏数据能通过 parseCatalog,随后在 deriveCindyMediaConfig 的
+    // 不校验的话坏数据能通过 parseCatalog,随后在 deriveAIbertMediaConfig 的
     // for...of 里抛错、被上层降级成空清单 —— 表现是所有插件向量请求变
     // NO_CANDIDATE,而真正的原因在目录里,排查时毫无线索(PR #1707 review)。
     const withXd = (mutate: (xd: Record<string, unknown>) => void): Catalog => {

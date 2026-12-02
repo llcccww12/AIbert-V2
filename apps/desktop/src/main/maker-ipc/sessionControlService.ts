@@ -7,10 +7,10 @@ import type {
   PermissionMode,
   SessionGracefulStopResult,
   SessionTurnControlSnapshot,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { assertTaskActionCurrent, bindTaskActionInput, captureTaskActionGuard, captureTaskActionDeliveryGuard, combineInputGuards, hasTaskActionAuthorization, settleTaskActionInput, type TaskActionDeliveryGuard } from './taskActionAuthorization.js';
 import { revokeTrustedDesktopQueuedOrigin } from './queuedInputOrigin.js';
-import type { SessionActivitySnapshot } from '@cindy/maker-shared/session-activity';
+import type { SessionActivitySnapshot } from '@aibert/maker-shared/session-activity';
 
 import type {
   PendingSessionRuntimeMutation,

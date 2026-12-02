@@ -1,7 +1,7 @@
 import { parentPort } from 'node:worker_threads';
 import { EventEmitter } from 'node:events';
 import WebSocket from 'ws';
-import { AgentNetClient } from '@cindy/agent-net-relay/client';
+import { AgentNetClient } from '@aibert/agent-net-relay/client';
 import { AgentNetSocket, type AgentNetSocketOptions } from './socket.js';
 import { serveWorkerSessions } from './session/workerSessions.js';
 import { createAgentNetRtcBridge } from './webrtcBridge.js';

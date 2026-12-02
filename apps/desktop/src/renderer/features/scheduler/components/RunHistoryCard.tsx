@@ -26,9 +26,9 @@ import {
   isScheduleActionExpired,
   isScheduleModelOverloaded,
   scheduleFailureDetails,
-} from '@cindy/maker-shared/schedule-model';
-import { parseAgentErrorCode } from '@cindy/maker-shared/error-redaction';
-import type { RunStatus, ScheduleAgentKind, ScheduleRun } from '@cindy/maker-scheduler';
+} from '@aibert/maker-shared/schedule-model';
+import { parseAgentErrorCode } from '@aibert/maker-shared/error-redaction';
+import type { RunStatus, ScheduleAgentKind, ScheduleRun } from '@aibert/maker-scheduler';
 import type { SessionReference } from '../../../../shared/sessionReference';
 import {
   DropdownMenu,

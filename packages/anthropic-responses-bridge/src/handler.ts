@@ -1,4 +1,4 @@
-import { normalizeProviderRequest } from '@cindy/model-compat';
+import { normalizeProviderRequest } from '@aibert/model-compat';
 /**
  * Bridge handler ——
  *

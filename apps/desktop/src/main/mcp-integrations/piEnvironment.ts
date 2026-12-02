@@ -35,11 +35,11 @@ import {
   type McpProviderContext,
   type PiExtraSpawnConfig,
   type PiExtraSpawnConfigContext,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
-import { getLiziMcpSessionContext, type LiziMcpSessionContext } from '@cindy/mcps';
+import { getLiziMcpSessionContext, type LiziMcpSessionContext } from '@aibert/mcps';
 
-import type { Logger as MakerLogger } from '@cindy/maker-core';
+import type { Logger as MakerLogger } from '@aibert/maker-core';
 import type { CodexHttpBridge } from './codexHttpBridge.js';
 import {
   CODEX_ALLOWED_BUILTIN_PLUGIN_IDS_KEY,
@@ -50,7 +50,7 @@ import {
 import {
   CINDY_MAKE_MCP_SERVER_NAME,
   isCindyMakeVendorOptions,
-} from '../../shared/cindyMakeSession.js';
+} from '../../shared/aibertMakeSession.js';
 import { pluginIdForKnownProviderName } from '../maker-host/plugins/builtin-plugins.js';
 // 直接取 plugins 模块的 registry 单例,不经 maker-host/index.ts —— 后者 import pi-host,
 // 从 mcp-integrations 反向 import 会成环。
@@ -190,9 +190,9 @@ async function getPiExtraSpawnConfig(
   const allowedPluginIds = sessionId
     ? readAllowedBuiltinPluginIds(sessionCtx?.vendorOptions)
     : null;
-  // collab 全局禁用时与 CC/Codex 同闸门:剥掉 orca 类协同 server(cindy_orca /
+  // collab 全局禁用时与 CC/Codex 同闸门:剥掉 orca 类协同 server(aibert_orca /
   // orca_worker_bridge),避免禁用后 pi 仍能建队/发消息(R5 配置审计 H-7)。
-  // 只按名字剥协同 server —— cindy_memory / ghost / 外部 HTTP MCP 与 collab
+  // 只按名字剥协同 server —— aibert_memory / ghost / 外部 HTTP MCP 与 collab
   // 无关,照常注入(CC 的 selectRemoteInjectableServerNames 同语义)。
   // issue #4734: 全局「协同模式」开关只约束**后续新建** Team / Worker(设置页文案:
   // 关闭后仅影响后续新建的任务, 不会中止当前 Worker)。已经属于 active Team 的
@@ -208,7 +208,7 @@ async function getPiExtraSpawnConfig(
     && !disabledPluginIds.includes('collab');
   const capabilityGated = (servers: NonNullable<PiExtraSpawnConfig['mcpBridge']>['servers']) =>
     servers.filter((server) => {
-      if (server.name === 'cindy_memory' && sessionCtx?.memoryEnabled !== true) return false;
+      if (server.name === 'aibert_memory' && sessionCtx?.memoryEnabled !== true) return false;
       // Cindy Make 个人版工具只给带标记的任务;匿名会话与普通任务一律不见(fail-closed)。
       if (
         server.name === CINDY_MAKE_MCP_SERVER_NAME
@@ -217,10 +217,10 @@ async function getPiExtraSpawnConfig(
       // Telegram Bot API 直通只给带 Telegram 渠道标记的会话(专线 chat / 伙伴绑了 Telegram);
       // 共享 bridge 上它常注册, 可见性在这里按会话收。
       if (
-        server.name === 'cindy_telegram_bot'
+        server.name === 'aibert_telegram_bot'
         && !hasImChannelVendorOptions(sessionCtx?.vendorOptions, 'telegram')
       ) return false;
-      if (server.name === 'cindy_imessage' && !hasImChannelVendorOptions(sessionCtx?.vendorOptions, 'imessage')) return false;
+      if (server.name === 'aibert_imessage' && !hasImChannelVendorOptions(sessionCtx?.vendorOptions, 'imessage')) return false;
       if (!isBotMcpServerAllowed(sessionCtx?.botMcpPolicy, server.name)) return false;
       if (!collabEnabled && REMOTE_COLLAB_SERVER_NAMES.has(server.name)) return false;
       // Custom HTTP MCPs are `s.remote` and skip the SSH URL rewriter. Desktop
@@ -265,7 +265,7 @@ async function getPiExtraSpawnConfig(
       token: bridge?.token ?? '',
       servers,
       ...((sessionCtx?.botMcpPolicy || sessionCtx?.memoryScopeKey?.startsWith('bot:'))
-        && servers.some((server) => server.name === 'cindy_memory' || server.name === 'cindy_helper')
+        && servers.some((server) => server.name === 'aibert_memory' || server.name === 'aibert_helper')
         ? { botMemoryFacade: true }
         : {}),
     };
@@ -323,7 +323,7 @@ async function getPiExtraSpawnConfig(
     workingDir: sessionCtx?.workingDir ?? '',
     // SSH 任务不在本机运行；插件工具据此拒绝读取本机图片、借用本机出网。
     ...(sessionCtx?.remoteHostId ? { remoteHostId: sessionCtx.remoteHostId } : {}),
-    // Maker Memory 作用域键 (Cindy Bot 会话恒为 `bot:<botId>`): cindy_memory 的
+    // Maker Memory 作用域键 (Cindy Bot 会话恒为 `bot:<botId>`): aibert_memory 的
     // withStore 优先用它定位 store。不透传的话工具侧只剩 workingDir 回落 ——
     // 模型读到的是伙伴记忆索引、写进去的却是项目记忆 (两张皮)。
     ...(sessionCtx?.memoryScopeKey ? { memoryScopeKey: sessionCtx.memoryScopeKey } : {}),

@@ -5,18 +5,18 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { vi } from 'vitest';
 
 import {
-  CindyAuthClient,
+  AIbertAuthClient,
   reduceAuthFlow,
   ssoOrgDiscoveryToMethods,
   type AuthFlowState,
-} from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+} from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 import { __testing as ssoOrgHistoryTesting } from '@/state/ssoOrgHistory';
 
 /**
  * PR1 harness 场景驱动渲染单测(implementation-plan Step 2 WHAT3 + 附录 A)。
  *
- * 状态构造走全真链:真实 CindyAuthClient + 附录 A scenario fetch(zod schema
+ * 状态构造走全真链:真实 AIbertAuthClient + 附录 A scenario fetch(zod schema
  * 全真)→ reduceAuthFlow 得到 AuthFlowState,再经 mock useLogin 注入渲染层
  * (renderer 单测无 main 进程,注入点与现网一致:loginState 即 AuthFlowState)。
  * 同文件承载 state-manifest pr1 slice 的 tests 映射锚(测试名 = manifest testId)。
@@ -49,7 +49,7 @@ import { LoginBrandStage } from '../LoginBrandStage';
 import { desktopScale, sloganShiftX } from '../loginScale';
 
 function scenarioClient(scenario: string, region: 'cn' | 'global' = 'cn') {
-  return new CindyAuthClient({
+  return new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region,
     deviceId: 'pr1-harness',

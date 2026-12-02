@@ -10,7 +10,7 @@ import {
   type RemoteDesktopCapabilities,
   type RemoteDesktopLeaseScreen,
   type RemoteLiveScreen,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   LIVE_SCREEN_RELAY,
   type LiveScreenRelayStart,

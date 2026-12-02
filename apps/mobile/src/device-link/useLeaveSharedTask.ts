@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { parseSharedTaskPeer } from '@cindy/device-link';
+import { parseSharedTaskPeer } from '@aibert/device-link';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { useSharedTaskConfirmation } from '@/session/useSharedTaskConfirmation';
 import { remoteSessionStore } from '@/session/remoteSessionStore';

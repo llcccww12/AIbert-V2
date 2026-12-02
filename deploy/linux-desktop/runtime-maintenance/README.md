@@ -9,7 +9,7 @@ connects the gate to the desktop's explicit hooks: settings saves and management
 the instance accepts from the cloud settings page (`instance-runtime/maintenance.ts`, as
 remote input), the quit chain's outcome (`observeQuitSteps` in `lifecycle.ts`), and activity
 sampling, which needs `runtime-activity`.
-`expectedRegion` must match the main process `VITE_CINDY_AUTH_REGION`.
+`expectedRegion` must match the main process `VITE_AIBERT_AUTH_REGION`.
 
 ## Contract
 
@@ -18,11 +18,11 @@ ledger exists without them, startup fails.
 
 | File | Content |
 | --- | --- |
-| `/run/cindy-maintenance/binding.json`, `command.json` | Instance binding and current command (or `null`) |
-| `/run/cindy-maintenance-identity/pod-uid` | Pod UID |
-| `/var/lib/cindy/status/maintenance.json` | Receipt, written every 2 s |
-| `/var/lib/cindy/user-data/.cis-maintenance/ledger.json` | Durable state |
-| `/var/lib/cindy/user-data/.cis-maintenance/shutdown.json` | Clean-shutdown evidence |
+| `/run/aibert-maintenance/binding.json`, `command.json` | Instance binding and current command (or `null`) |
+| `/run/aibert-maintenance-identity/pod-uid` | Pod UID |
+| `/var/lib/aibert/status/maintenance.json` | Receipt, written every 2 s |
+| `/var/lib/aibert/user-data/.cis-maintenance/ledger.json` | Durable state |
+| `/var/lib/aibert/user-data/.cis-maintenance/shutdown.json` | Clean-shutdown evidence |
 
 - Commands are bound to the instance, device, StatefulSet, PVC, Pod and boot, expire, and
   must follow the previous receipt. A corrupt ledger, or a missing one while a command is
@@ -39,5 +39,5 @@ ledger exists without them, startup fails.
   not be backed up.
 
 ```sh
-CINDY_ACTIVITY_TEST_SOURCE="$PWD" node --test deploy/linux-desktop/runtime-maintenance/*.test.mjs
+AIBERT_ACTIVITY_TEST_SOURCE="$PWD" node --test deploy/linux-desktop/runtime-maintenance/*.test.mjs
 ```

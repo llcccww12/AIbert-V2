@@ -32,7 +32,7 @@
 
 import path from 'node:path';
 
-import { accountVaultKey, AuthApiError, parseAuthSessionRecord, serializeAuthSessionRecord } from '@cindy/auth-client';
+import { accountVaultKey, AuthApiError, parseAuthSessionRecord, serializeAuthSessionRecord } from '@aibert/auth-client';
 
 import { readSessionDeviceId, serializeHostSession } from './device-identity.mjs';
 import {
@@ -141,7 +141,7 @@ function readStoredRefreshTokenCandidates(store, realm, buildRegion) {
   ];
 }
 
-/** CindyAuthClient.refresh as the shared runner's request (authManager.ts refreshSavedResourceSession). */
+/** AIbertAuthClient.refresh as the shared runner's request (authManager.ts refreshSavedResourceSession). */
 async function requestRefresh(refresh, refreshToken) {
   try {
     const pair = await refresh(refreshToken);

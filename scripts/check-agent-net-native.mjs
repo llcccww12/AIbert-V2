@@ -16,14 +16,14 @@ const host = /^host: (.+)$/m.exec(version.stdout ?? '')?.[1];
 if (!host || version.status !== 0) throw new Error('AGENT_NET_NATIVE_REQUIRES_RUST');
 const env = { ...process.env, CARGO_TARGET_DIR: path.join(native, 'target') };
 for (const action of ['test', 'build']) await runBounded('cargo', [action, '--locked', '--target', host, '--manifest-path', path.join(native, 'Cargo.toml')], { env }, 8 * 60_000);
-const filename = process.platform === 'win32' ? 'cindy_agent_net_native.dll'
-  : process.platform === 'darwin' ? 'libcindy_agent_net_native.dylib' : 'libcindy_agent_net_native.so';
+const filename = process.platform === 'win32' ? 'aibert_agent_net_native.dll'
+  : process.platform === 'darwin' ? 'libaibert_agent_net_native.dylib' : 'libaibert_agent_net_native.so';
 const library = path.join(native, 'target', host, 'debug', filename);
 if (!existsSync(library)) throw new Error('AGENT_NET_NATIVE_LIBRARY_MISSING');
 // The Desktop's Node module around the same engine (packages/agent-net-native/node), loaded by nodeNative.integration.test.ts.
 await runBounded('cargo', ['build', '--locked', '--target', host, '--manifest-path', path.join(native, 'node', 'Cargo.toml')], { env }, 8 * 60_000);
-const nodeFilename = process.platform === 'win32' ? 'cindy_agent_net_node.dll'
-  : process.platform === 'darwin' ? 'libcindy_agent_net_node.dylib' : 'libcindy_agent_net_node.so';
+const nodeFilename = process.platform === 'win32' ? 'aibert_agent_net_node.dll'
+  : process.platform === 'darwin' ? 'libaibert_agent_net_node.dylib' : 'libaibert_agent_net_node.so';
 const nodeBuilt = path.join(native, 'target', host, 'debug', nodeFilename);
 if (!existsSync(nodeBuilt)) throw new Error('AGENT_NET_NODE_BINDING_MISSING');
 // Node loads a native module only under the .node extension.
@@ -34,7 +34,7 @@ run(python, ['--version']);
 const pnpm = (args, extraEnv = env, options = {}) => process.env.npm_execpath
   ? run(process.execPath, [process.env.npm_execpath, ...args], { env: extraEnv, ...options })
   : run(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', args, { env: extraEnv, shell: process.platform === 'win32', ...options });
-pnpm(['--filter', '@cindy/agent-net', 'prepare-core']);
+pnpm(['--filter', '@aibert/agent-net', 'prepare-core']);
 
 /**
  * The test run, bounded by this script rather than by CI: its output goes to a file (a process left behind cannot hold the job's
@@ -75,7 +75,7 @@ function killTree(pid) {
 
 // Match the integration tier: real native processes and transport timers run
 // in one worker, rather than competing with another socket suite in this gate.
-const vitest = ['--filter', '@cindy/agent-net', 'exec', 'vitest', 'run', '--pool=forks', '--maxWorkers=1', '--reporter=verbose'];
+const vitest = ['--filter', '@aibert/agent-net', 'exec', 'vitest', 'run', '--pool=forks', '--maxWorkers=1', '--reporter=verbose'];
 const testEnv = { ...env, CINDY_AGENT_NET_NATIVE_LIBRARY: library, CINDY_AGENT_NET_NODE_BINDING: nodeBinding, PYTHON: python };
 await (process.env.npm_execpath
   ? runBounded(process.execPath, [process.env.npm_execpath, ...vitest], { env: testEnv }, 10 * 60_000)

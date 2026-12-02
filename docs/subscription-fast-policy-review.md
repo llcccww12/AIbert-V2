@@ -143,7 +143,7 @@
 
 ```powershell
 pnpm --filter desktop exec vitest run src/main/provider-group/__tests__ src/main/maker-host/__tests__/subscription-fast-policy.test.ts src/main/maker-host/__tests__/subscriptionFastBridge.test.ts src/main/maker-host/__tests__/subscriptionFastRequestPolicy.test.ts src/main/remote-agent/__tests__/groupRelay.test.ts src/main/remote-agent/__tests__/hostLifecycle.test.ts --maxWorkers=2
-pnpm --filter @cindy/maker-core exec vitest run src/agents/shared/__tests__/fast-mode-policy.test.ts src/agents/codex/index.test.ts src/agents/claude-code/__tests__/flag-settings.test.ts src/agents/claude-code/__tests__/rewind-runtime-settings.test.ts src/maker.agentDevice.test.ts --maxWorkers=2
+pnpm --filter @aibert/maker-core exec vitest run src/agents/shared/__tests__/fast-mode-policy.test.ts src/agents/codex/index.test.ts src/agents/claude-code/__tests__/flag-settings.test.ts src/agents/claude-code/__tests__/rewind-runtime-settings.test.ts src/maker.agentDevice.test.ts --maxWorkers=2
 $env:CINDY_TEST_CODEX_BINARY=(Resolve-Path apps/codex-package-bin/win32-x64/bin/codex.exe).Path
 pnpm --filter desktop exec vitest run src/main/maker-host/__tests__/subscriptionFastPolicy.native.test.ts --maxWorkers=1
 pnpm --filter desktop run typecheck
@@ -152,7 +152,7 @@ pnpm --filter desktop run typecheck
 ## 未验证与既有问题
 
 - macOS、Claude 原生订阅真实请求、不同物理电脑执行：本轮未实测。没有把 mock、Windows 或 loopback 当成这些场景的证据。
-- Core 独立 `pnpm --filter @cindy/maker-core run build` 仍失败于既有的 `packages/lizi-mcps/src/browser/recipe-loader.ts:180,190`：`TS2339 ImportMeta.glob`。该文件不在本次 diff 中；不把独立 Core 构建写为通过，也不为本功能跨范围修改其环境类型。
+- Core 独立 `pnpm --filter @aibert/maker-core run build` 仍失败于既有的 `packages/lizi-mcps/src/browser/recipe-loader.ts:180,190`：`TS2339 ImportMeta.glob`。该文件不在本次 diff 中；不把独立 Core 构建写为通过，也不为本功能跨范围修改其环境类型。
 - 之前 Windows Claude hosted e2e 清理曾遇到基线可复现的 `EBUSY`；本轮未重复运行该已知故障套件，未弱化其断言。
 - 两套 dev 的启动包装此前返回 `STARTUP_TIMEOUT`，实际 UI 随后加载并完成测试；启动门禁仍不记为通过。
 - 两套 dev 的上一轮真实分享测试使用的是追加审查前的源码快照；本轮修复没有重新复制并重跑双实例付费流程，不能把旧截图作为最终补丁的实机证据。

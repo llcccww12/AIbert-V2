@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { ClipboardSync, type RemoteDesktopRequest } from '@cindy/device-link';
+import { ClipboardSync, type RemoteDesktopRequest } from '@aibert/device-link';
 const h = vi.hoisted(() => ({ text: 'text', read: vi.fn() }));
 vi.mock('../linuxClipboardNative', () => ({
   readLinuxClipboardSnapshot: async () => {

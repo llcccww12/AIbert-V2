@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import WebSocket, { WebSocketServer } from 'ws';
 import { once } from 'node:events';
-import { VoiceCallContext } from '@cindy/maker-core';
+import { VoiceCallContext } from '@aibert/maker-core';
 import {
   RealtimeVoiceSession,
   isPromptEchoTranscript,

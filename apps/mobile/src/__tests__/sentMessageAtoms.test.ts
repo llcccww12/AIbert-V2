@@ -55,7 +55,7 @@ describe('production sent atom body', () => {
     expect(measure(true, undefined, { message: { kind: 'user', systemCardType: 'notice' } }, 'Pasted text\n'.repeat(20), 3, () => true, true)).toBe(false);
   });
 });
-import { formatQuoteForSend, parseChatQuoteSegments } from '@cindy/maker-shared/chat-quotes';
+import { formatQuoteForSend, parseChatQuoteSegments } from '@aibert/maker-shared/chat-quotes';
 import {
   buildSentInlineTokens,
   buildVisibleSentInlineTokens,

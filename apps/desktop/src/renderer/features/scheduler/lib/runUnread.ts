@@ -1,1 +1,1 @@
-export { isFailedScheduleRun, isUnreadFailedScheduleRun, isUnreadScheduleRun } from '@cindy/maker-shared/schedule-model';
+export { isFailedScheduleRun, isUnreadFailedScheduleRun, isUnreadScheduleRun } from '@aibert/maker-shared/schedule-model';

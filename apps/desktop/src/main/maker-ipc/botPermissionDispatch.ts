@@ -1,4 +1,4 @@
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import { createIpcError } from '../../shared/ipc-errors.js';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { throwIpcError } from '../utils/ipcValidate.js';

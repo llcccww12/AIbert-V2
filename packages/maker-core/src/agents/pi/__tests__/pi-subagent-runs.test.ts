@@ -262,8 +262,8 @@ describe('PI durable subagent run store', () => {
       cwd: root,
       binary: '/pi',
       tasks: [
-        { childId: completedChild, sessionId: completedChild, agent: 'scout', task: 'a', tools: 'read', profilePrompt: 'a', provider: 'cindy' },
-        { childId: runningChild, sessionId: runningChild, agent: 'scout', task: 'b', tools: 'read', profilePrompt: 'b', provider: 'cindy' },
+        { childId: completedChild, sessionId: completedChild, agent: 'scout', task: 'a', tools: 'read', profilePrompt: 'a', provider: 'aibert' },
+        { childId: runningChild, sessionId: runningChild, agent: 'scout', task: 'b', tools: 'read', profilePrompt: 'b', provider: 'aibert' },
       ],
     })}\n`);
     await writeFile(path.join(runDir, 'status.json'), `${JSON.stringify({
@@ -341,10 +341,10 @@ describe('PI durable subagent run store', () => {
     await writeFile(path.join(sourceDir, 'config.json'), JSON.stringify({
       version: 1, runId, runDir: sourceDir, taskId: 'tool-1', parentSessionId: 'session-1',
       cwd: root, binary: '/pi', tasks: [{ childId: 'child-1', sessionId: 'native-1',
-        sessionDir, agent: 'scout', task: 'old', tools: 'read', profilePrompt: 'scout', provider: 'cindy' }],
+        sessionDir, agent: 'scout', task: 'old', tools: 'read', profilePrompt: 'scout', provider: 'aibert' }],
     }));
     await writeFile(path.join(configHome, 'models.json'), '{}');
-    await writeFile(path.join(sourceDir, 'cindy-bridge.ts'), 'export {}');
+    await writeFile(path.join(sourceDir, 'aibert-bridge.ts'), 'export {}');
     await writeFile(path.join(sourceDir, 'runner.cjs'), '');
     const spawn = vi.fn(noopRunnerLaunch);
     let checks = 0;
@@ -542,7 +542,7 @@ describe('PI durable subagent run store', () => {
   describe('stale detection after an expired heartbeat', () => {
     /** Distinct per case: the identity memo is keyed by pid + script. */
     let runnerPid = 910_001;
-    const runnerScript = '/runs/cindy-subagent-runner.cjs';
+    const runnerScript = '/runs/aibert-subagent-runner.cjs';
     const restores: Array<() => void> = [];
 
     beforeEach(() => { runnerPid += 1; });
@@ -641,7 +641,7 @@ describe('PI durable subagent run store', () => {
         .resolves.toBe(true);
     });
 
-    it('still treats another Cindy utility process as a recycled pid', async () => {
+    it('still treats another AIbert utility process as a recycled pid', async () => {
       stubAliveRunner();
       childProcess.spawnSync.mockImplementation(() => ({
         status: 0,
@@ -1264,7 +1264,7 @@ describe('PI durable subagent run store', () => {
   describe('verified runner reclaim', () => {
     const runId = '123e4567-e89b-42d3-a456-426614174080';
     const runnerPid = 424_242;
-    const runnerScript = `/runs/${runId}/cindy-subagent-runner.cjs`;
+    const runnerScript = `/runs/${runId}/aibert-subagent-runner.cjs`;
     const restores: Array<() => void> = [];
 
     function usePlatform(value: NodeJS.Platform): void {

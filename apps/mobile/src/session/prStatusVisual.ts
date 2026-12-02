@@ -5,7 +5,7 @@ import {
   GitPullRequestDraft,
   type LucideIcon,
 } from 'lucide-react-native';
-import type { PrStatusKind } from '@cindy/maker-shared';
+import type { PrStatusKind } from '@aibert/maker-shared';
 import type { ThemeColors } from '@/theme';
 
 /**

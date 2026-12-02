@@ -5,7 +5,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { DeviceLinkError, sharedTaskHostPeer } from '@cindy/device-link';
+import { DeviceLinkError, sharedTaskHostPeer } from '@aibert/device-link';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { sessionAllowsProjectMove, useSessionProjectMoveSheet } from '@/session/SessionProjectMoveSheet';
 import type { NewTaskSelectionSheetProps } from '@/session/NewTaskSelectionSheet';

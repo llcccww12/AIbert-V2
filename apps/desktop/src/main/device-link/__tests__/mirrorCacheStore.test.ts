@@ -16,7 +16,7 @@ import path from 'node:path';
 
 import type { MirrorCache } from '../mirrorCacheStore';
 import { decodeRemoteHistory, encodeRemoteHistory } from '../../../shared/remoteHistoryCache';
-import { projectHistoryView, type HistoryViewSnapshot } from '@cindy/maker-shared/message-window';
+import { projectHistoryView, type HistoryViewSnapshot } from '@aibert/maker-shared/message-window';
 import {
   createMirrorCache,
   MirrorCachePurgeError,

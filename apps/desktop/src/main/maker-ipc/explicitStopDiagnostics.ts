@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import { createLogger } from '../logger';
 
 const log = createLogger('explicit-stop');

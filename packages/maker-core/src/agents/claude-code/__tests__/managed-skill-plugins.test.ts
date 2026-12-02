@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { prepareManagedSkillPlugins } from "../managed-skill-plugins.js";
+import { prepareManagedSkillPlugins, restoreLegacyManagedSkillInvocation } from "../managed-skill-plugins.js";
 
 const cleanup: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -22,7 +22,7 @@ describe("private Claude skill projections", () => {
       "---\nname: learn\ndescription: Fixture\n---\nBody",
     );
     const projection = await prepareManagedSkillPlugins(
-      ["cindy", "cindy-plugin-example"].map((plugin) => ({
+      ["aibert", "aibert-plugin-example"].map((plugin) => ({
         kind: "agent-skill",
         name: "learn",
         source: "skill",
@@ -32,6 +32,12 @@ describe("private Claude skill projections", () => {
     );
     cleanup.push(projection.dispose);
     expect(projection.roots).toHaveLength(2);
+    expect(restoreLegacyManagedSkillInvocation(' /cindy:learn use these steps', projection.commandNames))
+      .toBe(' /aibert:learn use these steps');
+    expect(restoreLegacyManagedSkillInvocation('/cindy-plugin-example:learn', projection.commandNames))
+      .toBe('/aibert-plugin-example:learn');
+    expect(restoreLegacyManagedSkillInvocation('/cindy-plugin-foreign:learn', projection.commandNames))
+      .toBe('/cindy-plugin-foreign:learn');
     for (const plugin of projection.roots) {
       expect(
         JSON.parse(
@@ -69,7 +75,7 @@ describe("private Claude skill projections", () => {
       name: path.basename(source),
       source: "skill" as const,
       path: path.join(source, "SKILL.md"),
-      claudeCommandName: `cindy:${path.basename(source)}`,
+      claudeCommandName: `aibert:${path.basename(source)}`,
     }));
     await fs.rm(removed, { recursive: true });
     const warnings: string[] = [];
@@ -77,7 +83,8 @@ describe("private Claude skill projections", () => {
       warnings.push(name),
     );
     cleanup.push(projection.dispose);
-    expect(warnings).toEqual(["cindy:removed"]);
+    expect(warnings).toEqual(["aibert:removed"]);
+    expect(restoreLegacyManagedSkillInvocation('/cindy:removed', projection.commandNames)).toBe('/cindy:removed');
     expect(projection.roots).toHaveLength(1);
     expect(await fs.readdir(path.join(projection.roots[0]!, "skills"))).toEqual(
       ["kept"],

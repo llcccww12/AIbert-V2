@@ -38,7 +38,7 @@ import {
 import { toast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { useBrandLogo } from '@/hooks/useBrandLogo';
-import shareCharacterSrc from '@/assets/cindy-share-character.jpg';
+import shareCharacterSrc from '@/assets/aibert-share-character.jpg';
 import { shareSelectionStore, useShareSelectionCount } from './shareSelectionStore';
 import { CheckCircleMark } from '@/components/ui/checkbox';
 

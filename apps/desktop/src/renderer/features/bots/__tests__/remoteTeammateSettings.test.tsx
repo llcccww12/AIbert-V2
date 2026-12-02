@@ -3,14 +3,14 @@
  * 测试价值
  * - 生产入口与可观察结果:`RemoteTeammateSettings`——远程控制伙伴时设置抽屉里实际渲染什么:同一套本机页面(带远程目标)、
  *   旧版主机回退到通用表单页、对方离线时的状态、主机推送后的重读。
- * - Bug／规则依据:cindy-bots-runtime.md「远程设置」;AGENTS.md 协议兼容:新桌面控制旧主机不得破坏现有通用表单页。
+ * - Bug／规则依据:bot-runtime.md「远程设置」;AGENTS.md 协议兼容:新桌面控制旧主机不得破坏现有通用表单页。
  * - 现有覆盖缺口:botSettingsDrawer.test 只验证抽屉对该组件的挂载;remoteBotSettings.test 只测通用表单页。
  * - 最小失败输入:主机未声明 management:settings;caps 被旧主机拒绝;离线且从未探测;同一伙伴/其它伙伴的推送。
  * - tier:unit(jsdom + 假的主机客户端)。
  */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { REMOTE_RESOURCE_CHANGED_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_CHANGED_CHANNEL } from '@aibert/device-link';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { createIpcError } from '../../../../shared/ipc-errors';
 

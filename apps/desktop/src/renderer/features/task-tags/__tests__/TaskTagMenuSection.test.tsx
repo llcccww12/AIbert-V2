@@ -3,8 +3,8 @@ import React, { act } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { TaskTagEditor, TaskTagMenuSection } from '../TaskTags';
-import { TASK_TAG_COLORS } from '@cindy/maker-shared';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { TASK_TAG_COLORS } from '@aibert/maker-shared';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import { emitTaskTagCatalog, resetTaskTagCatalogCache } from '../taskTagEvents';
 import type { Session } from '@/lib/ccAgent.types';
 

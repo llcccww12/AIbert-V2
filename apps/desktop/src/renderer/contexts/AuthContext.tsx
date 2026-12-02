@@ -12,8 +12,8 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { soleLoginMethod } from '@cindy/auth-client';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { soleLoginMethod } from '@aibert/auth-client';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { clearWorkersCache } from '@/features/cc-agent/hooks/useWorkers';

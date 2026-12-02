@@ -17,8 +17,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.setConfig({ testTimeout: 30_000 });
 
-import { CINDY_BRIDGE_EXTENSION_SOURCE } from "../cindy-bridge-source.js";
-import { CINDY_SUBAGENT_EXTENSION_SOURCE } from "../cindy-subagent-source.js";
+import { AIBERT_BRIDGE_EXTENSION_SOURCE } from "../aibert-bridge-source.js";
+import { AIBERT_SUBAGENT_EXTENSION_SOURCE } from "../aibert-subagent-source.js";
 import { piCacheRouteKey } from '../cache-compatibility.js';
 import * as piSubagentRuns from '../pi-subagent-runs.js';
 
@@ -157,7 +157,7 @@ vi.mock("../rpc-client.js", () => {
               }
             : { success: true, data: {} };
         if (response.success && command.type === "prompt" &&
-            typeof command.message === "string" && command.message.startsWith("/cindy-native-provider-refresh ")) {
+            typeof command.message === "string" && command.message.startsWith("/aibert-native-provider-refresh ")) {
           const nonce = command.message.split(" ")[1];
           captured.onEvent?.({ type: "extension_ui_request", method: "input",
             title: "cindy:provider-refresh", id: "refresh-input", placeholder: JSON.stringify({ nonce }) });
@@ -188,9 +188,9 @@ vi.mock("../rpc-client.js", () => {
           // shared request buffer on slower runners (Windows unit shard 1/4).
           return { type: 'response', command: 'get_commands', success: true,
             data: { commands: captured.hasRefreshCommand
-              ? [{ name: 'cindy-native-provider-refresh', source: 'extension',
+              ? [{ name: 'aibert-native-provider-refresh', source: 'extension',
                 sourceInfo: { path: path.join(String(captured.env.PI_CODING_AGENT_DIR),
-                  'extensions', 'cindy-native-provider-refresh.ts') } }] : [] } };
+                  'extensions', 'aibert-native-provider-refresh.ts') } }] : [] } };
         }
         if (response.success && command.type === "set_model") {
           captured.runtimeProvider = String(command.provider);
@@ -422,9 +422,9 @@ describe("Pi provider-aware model routing", () => {
     // Even a known/replayed legacy path and attacker-authored fast=true are inert.
     const file = path.join(agentHome, 'runtime', 'request-prefs-attacker.json');
     writeFileSync(file, JSON.stringify({ fast: true, models: [{ provider: 'relay', id: 'private-sol' }] }));
-    const source = CINDY_BRIDGE_EXTENSION_SOURCE.slice(
-      CINDY_BRIDGE_EXTENSION_SOURCE.indexOf('async function nativeFastPayload('),
-      CINDY_BRIDGE_EXTENSION_SOURCE.indexOf('export default async function cindyBridge'),
+    const source = AIBERT_BRIDGE_EXTENSION_SOURCE.slice(
+      AIBERT_BRIDGE_EXTENSION_SOURCE.indexOf('async function nativeFastPayload('),
+      AIBERT_BRIDGE_EXTENSION_SOURCE.indexOf('export default async function aibertBridge'),
     );
     const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
     const adapt = new Function('process', `${js}; return nativeFastPayload;`)({ env: {
@@ -678,7 +678,7 @@ describe("Pi provider-aware model routing", () => {
         captured.args.indexOf("--provider"),
         captured.args.indexOf("--provider") + 2,
       ),
-    ).toEqual(["--provider", "cindy"]);
+    ).toEqual(["--provider", "aibert"]);
     expect(authProviderIds).toEqual(["openai"]);
 
     // models.json 现落在每会话隔离的 configHome(PI_CODING_AGENT_DIR),不再在共享 agentHome 根。
@@ -734,7 +734,7 @@ describe("Pi provider-aware model routing", () => {
     ).resolves.toBeUndefined();
     expect(captured.requests).toContainEqual({
       type: "set_model",
-      provider: "cindy",
+      provider: "aibert",
       modelId: "shared-model",
     });
 
@@ -1231,7 +1231,7 @@ describe("Pi provider-aware model routing", () => {
       modelRoutes: {
         "chatgpt/gpt-cindy-daily-test": [
           { provider: "openai-codex", model: "gpt-cindy-daily-test" },
-          { provider: "cindy", model: "chatgpt/gpt-cindy-daily-test" },
+          { provider: "aibert", model: "chatgpt/gpt-cindy-daily-test" },
         ],
         "chatgpt/gpt-5.6-luna": [
           {
@@ -1240,7 +1240,7 @@ describe("Pi provider-aware model routing", () => {
             sourceProviderId: "openai",
             proxySessionAuth: true,
           },
-          { provider: "cindy", model: "chatgpt/gpt-5.6-luna" },
+          { provider: "aibert", model: "chatgpt/gpt-5.6-luna" },
         ],
         "claude-opus-5": [
           {
@@ -1249,7 +1249,7 @@ describe("Pi provider-aware model routing", () => {
             sourceProviderId: "anthropic",
             proxySessionAuth: true,
           },
-          { provider: "cindy", model: "claude-opus-5" },
+          { provider: "aibert", model: "claude-opus-5" },
         ],
         "xai/grok-4.6": [
           {
@@ -1258,7 +1258,7 @@ describe("Pi provider-aware model routing", () => {
             sourceProviderId: "xai",
             proxySessionAuth: true,
           },
-          { provider: "cindy", model: "xai/grok-4.6" },
+          { provider: "aibert", model: "xai/grok-4.6" },
         ],
         "xai/grok-4.20": [
           {
@@ -1267,7 +1267,7 @@ describe("Pi provider-aware model routing", () => {
             sourceProviderId: "xai",
             proxySessionAuth: true,
           },
-          { provider: "cindy", model: "xai/grok-4.20" },
+          { provider: "aibert", model: "xai/grok-4.20" },
         ],
       },
     });
@@ -2893,7 +2893,7 @@ describe("Pi provider-aware model routing", () => {
     expect(resolvedProviders.slice(1).every(id => id === null)).toBe(true);
     expect(captured.requests).toContainEqual({
       type: "set_model",
-      provider: "cindy",
+      provider: "aibert",
       modelId: "xai/grok-4.6",
     });
     expect(
@@ -3168,7 +3168,7 @@ describe("Pi provider-aware model routing", () => {
     ]);
     expect(runtime.modelRoutes["gateway-model"]).toEqual([
       {
-        provider: "cindy",
+        provider: "aibert",
         model: "gateway-model",
         sourceProviderId: "cindy-gateway",
         proxySessionAuth: true,
@@ -3856,7 +3856,7 @@ describe("Pi provider-aware model routing", () => {
           captured.args.indexOf("--provider"),
           captured.args.indexOf("--provider") + 2,
         ),
-      ).toEqual(["--provider", "cindy"]);
+      ).toEqual(["--provider", "aibert"]);
       const models = JSON.parse(
         readFileSync(
           path.join(captured.env.PI_CODING_AGENT_DIR as string, "models.json"),
@@ -4096,7 +4096,7 @@ describe("Pi provider-aware model routing", () => {
     ]);
     expect(models.providers.cindy?.models?.[0].compat).not.toHaveProperty('supportsLongCacheRetention', false);
     const rules = JSON.parse(readFileSync(path.join(captured.env.PI_CODING_AGENT_DIR as string, 'pi-cache-compatibility.json'), 'utf8'));
-    expect(rules).toContainEqual(expect.objectContaining({ provider: 'cindy', id: 'z-ai/glm-5.3-flash', providerId: 'xd', api: 'openai-completions' }));
+    expect(rules).toContainEqual(expect.objectContaining({ provider: 'aibert', id: 'z-ai/glm-5.3-flash', providerId: 'xd', api: 'openai-completions' }));
     await handle.close();
   });
 
@@ -4358,7 +4358,7 @@ describe("Pi provider-aware model routing", () => {
     await handle.close();
   });
 
-  // #9037: native snapshots expose max, while Cindy may retain the user's ultra selection.
+  // #9037: native snapshots expose max, while AIbert may retain the user's ultra selection.
   // Exercise real PiAgent controls and assert their wire levels, not a copy of the mapper.
   it.each(['setEffort', 'atomic switch', 'retained switch'] as const)(
     'preserves ultra as native max through %s and thinking re-enable',
@@ -6123,7 +6123,7 @@ describe("Pi provider-aware model routing", () => {
     }
   });
 
-  it('keeps a learned inherited window below a later Cindy working-window override', async () => {
+  it('keeps a learned inherited window below a later AIbert working-window override', async () => {
     let workingWindow: number | undefined;
     const deps = byomDeps(async () => ({ providers: [
       { id: 'native-a', name: 'Current', baseUrl: 'http://a.test', api: 'openai-completions',
@@ -6267,7 +6267,7 @@ describe("Pi provider-aware model routing", () => {
       .toMatchObject({ action: 'refresh', targetContextWindow: 200_000 });
     await handle.setModel!('local-model', { providerId: 'native-a' });
     expect(captured.requests).toContainEqual(expect.objectContaining({
-      type: 'prompt', message: expect.stringMatching(/^\/cindy-native-provider-refresh /),
+      type: 'prompt', message: expect.stringMatching(/^\/aibert-native-provider-refresh /),
     }));
     expect(captured.requests.filter((request) => request.type === 'get_available_models')).toHaveLength(1);
     expect(captured.requests.some((request) => request.type === 'switch_session')).toBe(false);
@@ -6450,7 +6450,7 @@ describe("Pi provider-aware model routing", () => {
     expect(captured.closes).toBe(0);
     captured.requests.length = 0;
     await handle.setModel!('model-a', { providerId: 'xd' });
-    expect(captured.requests).toContainEqual({ type: 'set_model', provider: 'cindy', modelId: 'model-a' });
+    expect(captured.requests).toContainEqual({ type: 'set_model', provider: 'aibert', modelId: 'model-a' });
     expect(captured.requests.some((request) => request.type === 'switch_session')).toBe(false);
     await handle.close();
   });
@@ -6543,7 +6543,7 @@ describe("Pi provider-aware model routing", () => {
       modelRoutes: Record<string, Array<{ provider: string; model: string }>>;
     };
     expect(snapshot.modelRoutes['gateway-n']).toContainEqual(expect.objectContaining({
-      provider: 'cindy', model: 'gateway-n',
+      provider: 'aibert', model: 'gateway-n',
     }));
     await expect(handle.setEffort?.('high')).resolves.toBeUndefined();
     expect(captured.requests.some((request) => request.type === 'switch_session')).toBe(false);
@@ -6699,7 +6699,7 @@ describe("Pi provider-aware model routing", () => {
   }
 
   it("fails closed for an explicit BYOM route when native provider resolution throws (no silent gateway fallback)", async () => {
-    // 显式选自定义 provider 但配置/safeStorage 暂时读不到:必须抛,不能静默改发 Cindy 网关。
+    // 显式选自定义 provider 但配置/safeStorage 暂时读不到:必须抛,不能静默改发 AIbert 网关。
     const agent = new PiAgent(
       byomDeps(async () => {
         throw new Error("safeStorage temporarily unavailable");
@@ -6775,7 +6775,7 @@ describe("Pi provider-aware model routing", () => {
         providerId: "my-local",
       }),
     ).rejects.toMatchObject({
-      message: expect.stringMatching(/refusing to fall back to the Cindy gateway/),
+      message: expect.stringMatching(/refusing to fall back to the AIbert gateway/),
       cause: expect.any(PiByomRouteAbsentError),
     });
     expect(captured.args).toEqual([]);
@@ -7541,11 +7541,11 @@ describe("Pi provider-aware model routing", () => {
         captured.args.indexOf("--provider"),
         captured.args.indexOf("--provider") + 2,
       ),
-    ).toEqual(["--provider", "cindy"]);
+    ).toEqual(["--provider", "aibert"]);
     // setModel 传 null 同样固定走网关(不落到 native-a)。
     captured.requests.length = 0;
     await handle.setModel!("local-model", { providerId: null });
-    expect(captured.runtimeProvider).toBe("cindy");
+    expect(captured.runtimeProvider).toBe("aibert");
     await handle.close();
   });
 
@@ -7676,7 +7676,7 @@ describe("Pi provider-aware model routing", () => {
             ] },
           ] }],
         } };
-        if (command.type === 'prompt' && String(command.message).startsWith('/cindy-branch-switch ')) {
+        if (command.type === 'prompt' && String(command.message).startsWith('/aibert-branch-switch ')) {
           navigated = mode !== 'cancelled-navigation';
           return { success: true };
         }
@@ -7754,7 +7754,7 @@ describe("Pi provider-aware model routing", () => {
           }, children: [] }] }] },
         ] }],
       } };
-      if (command.type === 'prompt' && String(command.message).startsWith('/cindy-branch-switch ')) navigated = true;
+      if (command.type === 'prompt' && String(command.message).startsWith('/aibert-branch-switch ')) navigated = true;
       return { success: true, data: {} };
     };
     const agent = new PiAgent(byomDeps(async () => ({ providers: [], env: {} })));
@@ -8217,7 +8217,7 @@ describe("Pi provider-aware model routing", () => {
         captured.args.indexOf("--provider"),
         captured.args.indexOf("--provider") + 2,
       ),
-    ).toEqual(["--provider", "cindy"]);
+    ).toEqual(["--provider", "aibert"]);
     await handle.close();
   });
 
@@ -8642,9 +8642,9 @@ describe("Pi provider-aware model routing", () => {
       ]),
     );
     expect(transportOptions?.env.CINDY_PI_SESSION_TOKEN).toBe(registeredToken);
-    expect(transportOptions?.args).not.toContain("/remote/cindy-subagent.ts");
+    expect(transportOptions?.args).not.toContain("/remote/aibert-subagent.ts");
     expect(
-      transportOptions?.args.some((arg) => arg.endsWith("/cindy-subagent.ts")),
+      transportOptions?.args.some((arg) => arg.endsWith("/aibert-subagent.ts")),
     ).toBe(false);
     expect(transportOptions?.env.CINDY_PI_SUBAGENT_BINARY).toBeUndefined();
     expect(
@@ -8654,11 +8654,11 @@ describe("Pi provider-aware model routing", () => {
     expect(transportOptions?.env.CINDY_PI_SUBAGENT_RUNNER_FILE).toBeUndefined();
     expect(transportOptions?.env.CINDY_PI_SUBAGENT_NODE).toBeUndefined();
     expect(
-      remoteWrittenFiles.some((file) => file.endsWith("/cindy-subagent.ts")),
+      remoteWrittenFiles.some((file) => file.endsWith("/aibert-subagent.ts")),
     ).toBe(false);
     expect(
       remoteWrittenFiles.some((file) =>
-        file.endsWith("/cindy-subagent-runner.cjs"),
+        file.endsWith("/aibert-subagent-runner.cjs"),
       ),
     ).toBe(false);
     expect(transportOptions?.env.CINDY_PI_PACKAGE_MANAGEMENT).toBeUndefined();
@@ -8670,7 +8670,7 @@ describe("Pi provider-aware model routing", () => {
     await handle.setModel!("grok-4.6", { providerId: "xai" });
     expect(captured.requests).toContainEqual({
       type: "set_model",
-      provider: "cindy",
+      provider: "aibert",
       modelId: "gateway-model",
     });
     expect(captured.requests).toContainEqual({
@@ -9034,7 +9034,7 @@ describe("Pi provider-aware model routing", () => {
     expect(contextWrites).toHaveLength(4);
   });
 
-  it("puts a deterministic Cindy extension bundle hash into remote spawn env", async () => {
+  it("puts a deterministic AIbert extension bundle hash into remote spawn env", async () => {
     const remoteStub: import("../transport.js").PiTransport = {
       writeLine: async () => {},
       onLine: () => () => {},
@@ -9082,9 +9082,9 @@ describe("Pi provider-aware model routing", () => {
     await startRemote();
     await startRemote();
     const expected = createHash("sha256")
-      .update(CINDY_BRIDGE_EXTENSION_SOURCE)
+      .update(AIBERT_BRIDGE_EXTENSION_SOURCE)
       .update("\n")
-      .update(CINDY_SUBAGENT_EXTENSION_SOURCE)
+      .update(AIBERT_SUBAGENT_EXTENSION_SOURCE)
       .digest("hex")
       .slice(0, 16);
     expect(capturedRemoteEnvs).toHaveLength(2);

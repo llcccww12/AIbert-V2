@@ -58,8 +58,8 @@ vi.mock('node:fs', async (importOriginal) => {
   return { ...actual, watch: h.watchSpy };
 });
 
-vi.mock('@cindy/file-browser-core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/file-browser-core')>();
+vi.mock('@aibert/file-browser-core', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/file-browser-core')>();
   return {
     // 恒真层 / 后缀常量用真实现:前者的匹配语义(目录模式含后代)正是被测目标。
     createEventIgnoreMatcher: actual.createEventIgnoreMatcher,

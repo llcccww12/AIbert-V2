@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import type { RemoteResourceAvatar } from '@cindy/device-link';
-import { MOBILE_ALBERT_BRAND } from '@/config/branding';
-import { ALBERT_COMPANION_AVATAR } from '@cindy/maker-shared/bot-template-preset';
+import type { RemoteResourceAvatar } from '@aibert/device-link';
+import { ALBERT_COMPANION_AVATAR } from '@aibert/maker-shared/bot-template-preset';
 import { Text } from '@/components/AppText';
 import { useAuth } from '@/auth/AuthContext';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
@@ -16,12 +15,7 @@ import { lineHeight, radius, typeScale } from '@/theme/tokens';
 const albertPortrait = require('../../assets/bot-presets/albert-albert.webp');
 const presets: Record<string, number> = {
   [ALBERT_COMPANION_AVATAR]: albertPortrait,
-  'cindy://avatar/preset/cindy': require('../../assets/bot-presets/cindy.png'),
-  'cindy://avatar/preset/dash': require('../../assets/bot-presets/dash.png'),
-  'cindy://avatar/preset/lizi': require('../../assets/bot-presets/lizi.png'),
-};
-const albertPresets: Record<string, number> = {
-  ...presets,
+
   'cindy://avatar/preset/cindy': albertPortrait,
   'cindy://avatar/preset/dash': require('../../assets/bot-presets/albert-dash.webp'),
   'cindy://avatar/preset/lizi': require('../../assets/bot-presets/albert-lizi.webp'),
@@ -66,7 +60,7 @@ export function RemoteCompanionAvatar({ avatar, imageUrl, deviceId, name, online
     })().catch(() => undefined);
     return () => { cancelled = true; };
   }, [auth.apiFetch, auth.user?.id, avatar?.kind, binding, deviceId, identity, imageUrl, invoke, online, owner, realm, value]);
-  const source = (!imageUrl && (MOBILE_ALBERT_BRAND ? albertPresets : presets)[value])
+  const source = (!imageUrl && presets[value])
     || (image?.binding === binding ? { uri: image.uri } : null);
   if (source && !failed) return <Image source={source} onError={() => setFailed(true)} style={[styles.image, { width: size, height: size }]} />;
   const glyph = avatar?.kind === 'emoji' ? value : avatar?.fallbackText || Array.from(name)[0];

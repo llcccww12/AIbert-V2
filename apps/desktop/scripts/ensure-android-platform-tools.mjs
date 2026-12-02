@@ -136,7 +136,7 @@ export function downloadUrlFor(platformKey, version) {
 export function resolveOssBaseUrl() {
   return (
     process.env.XDT_CDN_BASE_URL?.trim().replace(/\/+$/, '') ||
-    loadEndpointManifestBaseUrl({ authRegion: process.env.CINDY_AUTH_REGION })
+    loadEndpointManifestBaseUrl({ authRegion: process.env.AIBERT_AUTH_REGION })
   );
 }
 

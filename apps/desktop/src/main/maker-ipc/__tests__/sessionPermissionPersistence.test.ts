@@ -25,7 +25,7 @@ import { syncBotLanePermission, syncBotLinkedLanePermissions } from '../botPermi
 import { persistPermissionModeWithoutRuntime, profilePermissionForSessionMode } from '../sessionPermissionPersistence.js';
 import { prepareBotPermissionDispatch, retryBotWelcomePermissionDispatch, withBotPermissionChangeForBot } from '../botPermissionDispatch.js';
 import { withSendToSessionLock } from '../sendToSessionLock.js';
-import { Session, type AgentSessionHandle } from '@cindy/maker-core';
+import { Session, type AgentSessionHandle } from '@aibert/maker-core';
 
 function deferred() {
   let resolve!: () => void;

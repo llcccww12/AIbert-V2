@@ -13,7 +13,7 @@ vi.mock('electron', () => ({
 import { buildRouterPrompt, parseRouterOutput, pickHelpAgent } from '../maker-ipc/help';
 import { HELP_KNOWLEDGE } from '../maker-ipc/helpKnowledge.generated';
 import type { HelpMessage } from '../../shared/helpTypes';
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 
 const KNOWN = new Set(HELP_KNOWLEDGE.map((d) => d.id));
 

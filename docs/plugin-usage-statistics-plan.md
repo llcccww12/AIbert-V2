@@ -334,8 +334,8 @@ tokenizer、依赖、调用正文落盘或另一套计量系统。此项是工�
 
 固定调研版本的客户端依据：
 
-- [工具派发](https://github.com/makecindy/cindy/blob/47da2a9c98f17d9bb008e0663a53418e8bda4009/apps/desktop/src/main/cindy-brain/pipeDispatcher.ts)
-- [卸载清理与作品库保留](https://github.com/makecindy/cindy/blob/47da2a9c98f17d9bb008e0663a53418e8bda4009/apps/desktop/src/main/cindy-brain/index.ts)
+- [工具派发](https://github.com/makecindy/cindy/blob/47da2a9c98f17d9bb008e0663a53418e8bda4009/apps/desktop/src/main/plugin-runtime/pipeDispatcher.ts)
+- [卸载清理与作品库保留](https://github.com/makecindy/cindy/blob/47da2a9c98f17d9bb008e0663a53418e8bda4009/apps/desktop/src/main/plugin-runtime/index.ts)
 - [安装账本](https://github.com/makecindy/cindy/blob/47da2a9c98f17d9bb008e0663a53418e8bda4009/apps/desktop/src/main/plugin-market/ledger.ts)
 - [来源校验、升级与企业下架](https://github.com/makecindy/cindy/blob/47da2a9c98f17d9bb008e0663a53418e8bda4009/apps/desktop/src/main/plugin-market/service.ts)
 - [来源展示分类](https://github.com/makecindy/cindy/blob/47da2a9c98f17d9bb008e0663a53418e8bda4009/apps/desktop/src/renderer/features/plugin/lib/pluginMarketPresentation.ts)
@@ -560,7 +560,7 @@ eventId 唯一，复用 PluginDownload 的 `(pluginId, releaseId)` 组合外键�
 本次补查的客户端入口还包括：`localDb/client/{DbClient,current,lifecycleDbClient,
 WorkerThreadTransport,rpcAdmission}.ts`、`maker-ipc/pluginTaskService.ts`、
 `maker-ipc/register.ts`、`bootstrap-electron.ts`、`authManager.ts`、`serverApiClient.ts`、
-`cindy-brain/mobilePluginUsage.ts` 和 `packages/plugin-protocol/src/delivery.ts`。
+`plugin-runtime/mobilePluginUsage.ts` 和 `packages/plugin-protocol/src/delivery.ts`。
 其中 mobilePluginUsage 是配置/可用性投影，不是调用明细或次数来源。
 产品方向补查还覆盖 `renderer/features/plugin/{MarketPluginDetailView,GhostPluginDetailView}.tsx`、
 `mcp-integrations/ghost.ts` 的 callSessionContext，以及 `localDb/schema.ts` 中的 sessions、

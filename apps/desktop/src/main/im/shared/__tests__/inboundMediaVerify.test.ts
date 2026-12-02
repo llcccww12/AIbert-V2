@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UnsupportedInboundMediaError } from '@cindy/im';
+import { UnsupportedInboundMediaError } from '@aibert/im';
 
 import { verifiedInboundMediaMime } from '../inboundMediaVerify';
 

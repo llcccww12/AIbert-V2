@@ -11,7 +11,7 @@ import {
   oauthSecureStorageAvailable,
   type OauthIdentityScope,
 } from './identityStore.js';
-import type { PluginOauthPeerIdentity } from '@cindy/device-link';
+import type { PluginOauthPeerIdentity } from '@aibert/device-link';
 
 /** The normal authenticated Desktop owner, independent of distribution or instance configuration. */
 export function currentOauthIdentityScope(): OauthIdentityScope | null {

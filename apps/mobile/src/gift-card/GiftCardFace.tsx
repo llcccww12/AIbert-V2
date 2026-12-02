@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
-import type { GiftCardFaceStyle } from '@cindy/maker-shared/gift-card';
+import type { GiftCardFaceStyle } from '@aibert/maker-shared/gift-card';
 import {
   GIFT_CARD_VIEW_BOX,
   bundledGiftCardAmountLayout,
   giftCardAmountArtForLayout,
   giftCardAmountLabel,
   type GiftCardAmountLayout,
-} from '@cindy/maker-shared/gift-card-amount';
+} from '@aibert/maker-shared/gift-card-amount';
 import { useThemedStyles, type ThemeColors } from '@/theme';
 import { radius } from '@/theme/tokens';
 
@@ -18,11 +18,11 @@ import { radius } from '@/theme/tokens';
  *
  * 卡面 = 不含金额的底图 + 印在上面的金额。底图与金额印法由服务端随卡下发（`face`），
  * 新卡面不用发版就能显示；品牌红、形象、金额的颜色都属于卡面图稿，本组件不写任何颜色。
- * 本版本内置的四张卡面（`assets/gift-cards/` 与 `@cindy/maker-shared/gift-card-amount`）
+ * 本版本内置的四张卡面（`assets/gift-cards/` 与 `@aibert/maker-shared/gift-card-amount`）
  * 只在服务端没给卡面、或底图取不到时兜底；兜底时底图与印法都用内置的，不混用。
  */
 const BUNDLED_FACES: Record<string, number> = {
-  cindy: require('../../assets/gift-cards/cindy.webp'),
+  cindy: require('../../assets/gift-cards/aibert.webp'),
   cat: require('../../assets/gift-cards/cat.webp'),
   bell: require('../../assets/gift-cards/bell.webp'),
   leap: require('../../assets/gift-cards/leap.webp'),

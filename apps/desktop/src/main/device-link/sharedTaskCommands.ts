@@ -1,4 +1,4 @@
-import type { SharedTaskApi, SharedTaskCloseResult, SharedTaskHostCommand, SharedTaskHostState, SharedTaskOwnedItem } from '@cindy/device-link';
+import type { SharedTaskApi, SharedTaskCloseResult, SharedTaskHostCommand, SharedTaskHostState, SharedTaskOwnedItem } from '@aibert/device-link';
 import type { SharedTaskHost } from './sharedTaskHost.js';
 import { requireString, throwIpcError } from '../utils/ipcValidate.js';
 

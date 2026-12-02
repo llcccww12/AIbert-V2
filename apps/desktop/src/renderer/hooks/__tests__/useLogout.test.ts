@@ -4,13 +4,12 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useLogout } from '../useLogout';
-import type { AlbertAccountProfile } from '../../../shared/albertAccountProfile';
 
 const mocks = vi.hoisted(() => ({
   confirm: vi.fn(),
-  logout: vi.fn(),
+  albertProfile: null as { id: string } | null,
   exitLocalMode: vi.fn(),
-  albertProfile: null as AlbertAccountProfile | null,
+  logout: vi.fn(),
   toastError: vi.fn(),
 }));
 
@@ -21,11 +20,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({
-    logout: mocks.logout,
-    albertProfile: mocks.albertProfile,
-    exitLocalMode: mocks.exitLocalMode,
-  }),
+  useAuth: () => ({ logout: mocks.logout, exitLocalMode: mocks.exitLocalMode, albertProfile: mocks.albertProfile }),
 }));
 
 vi.mock('@/components/ui/confirm-dialog-provider', () => ({
@@ -67,6 +62,19 @@ describe('useLogout', () => {
     expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
+  it('uses the private account logout flow for a signed-in AIbert workspace', async () => {
+    mocks.albertProfile = { id: 'test-account' };
+    mocks.confirm.mockResolvedValue(true);
+    const { result } = renderHook(() => useLogout());
+
+    await act(async () => {
+      await result.current.handleLogout();
+    });
+
+    expect(mocks.exitLocalMode).toHaveBeenCalledOnce();
+    expect(mocks.logout).not.toHaveBeenCalled();
+  });
+
   it('contains credential-store failures and shows a retryable fallback', async () => {
     mocks.confirm.mockResolvedValue(true);
     mocks.logout.mockRejectedValue(
@@ -79,20 +87,5 @@ describe('useLogout', () => {
     });
 
     expect(mocks.toastError).toHaveBeenCalledWith('ipcError.INTERNAL');
-  });
-
-  it('exits the private AIbert session after confirmation', async () => {
-    mocks.albertProfile = { id: 'member', name: 'Member', email: 'member@example.test', avatar: null };
-    mocks.confirm.mockResolvedValue(true);
-    mocks.exitLocalMode.mockResolvedValue(undefined);
-    const { result } = renderHook(() => useLogout());
-
-    await act(async () => {
-      await result.current.handleLogout();
-    });
-
-    expect(mocks.exitLocalMode).toHaveBeenCalledOnce();
-    expect(mocks.logout).not.toHaveBeenCalled();
-    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 });

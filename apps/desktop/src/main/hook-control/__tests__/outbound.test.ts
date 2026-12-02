@@ -72,7 +72,7 @@ describe('buildHookPromptNote', () => {
 
   it('官方飞书 / Lark 说明点名渠道与格式, 且不把个人飞书机器人当作当前对话的出口', () => {
     // 回归依据: 未登记的 provider 会落到 Slack 文案, 模型被告知「本会话来自 Slack」
-    // 且「除非用户要求发到飞书」才用 cindy_feishu_bot —— 在飞书里这句话自相矛盾。
+    // 且「除非用户要求发到飞书」才用 aibert_feishu_bot —— 在飞书里这句话自相矛盾。
     const feishu = buildHookPromptNote('feishu');
     expect(feishu).toContain('本会话来自 飞书 / Lark。');
     expect(feishu).toContain('作为 飞书 / Lark 附件发回');
@@ -85,7 +85,7 @@ describe('buildHookPromptNote', () => {
     expect(buildHookPromptNote('slack')).not.toContain('[飞书回复格式]');
   });
 
-  it('官方 Discord 说明点名渠道与格式, 且不把个人 Discord 机器人(cindy_discord)当作当前对话的出口', () => {
+  it('官方 Discord 说明点名渠道与格式, 且不把个人 Discord 机器人(aibert_discord)当作当前对话的出口', () => {
     // 回归依据: 未登记的 provider 会落到 Slack 文案(「本会话来自 Slack」), 模型会按 Slack 排版,
     // 还可能去调用户另配的个人 Discord bot 工具回帖, 把同一结果发两遍或发到别的频道。
     const discord = buildHookPromptNote('discord');
@@ -93,10 +93,10 @@ describe('buildHookPromptNote', () => {
     expect(discord).toContain('作为 Discord 附件发回');
     expect(discord).toContain('[Discord 回复格式]');
     expect(discord).toContain('回复会自动发回当前 Discord 对话');
-    expect(discord).toContain('不要用 cindy_discord 发送或读取这条对话');
+    expect(discord).toContain('不要用 aibert_discord 发送或读取这条对话');
     expect(discord).not.toContain('本会话来自 Slack');
     expect(discord).not.toContain('[Telegram 回复格式]');
-    expect(buildHookPromptNote('slack')).not.toContain('cindy_discord');
+    expect(buildHookPromptNote('slack')).not.toContain('aibert_discord');
   });
 
   it('所有平台都在开头声明「不是用户消息」,防止模型把渠道说明当成用户请求(2026-07 实踩)', () => {

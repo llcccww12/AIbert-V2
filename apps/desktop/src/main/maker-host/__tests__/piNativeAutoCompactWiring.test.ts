@@ -98,7 +98,7 @@ vi.mock('../../logger.js', () => ({
 }));
 
 import { buildPiAgent } from '../pi-host.js';
-import type { AgentDeps, AgentRuntimeConfig } from '@cindy/maker-core';
+import type { AgentDeps, AgentRuntimeConfig } from '@aibert/maker-core';
 import { getResolvedMainLocale, setMainLocale } from '../../i18n.desktop.js';
 import { SUPPORTED_LOCALES } from '../../../shared/locale.js';
 

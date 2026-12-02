@@ -85,7 +85,7 @@ it.skipIf(!binaryPath).each([{ deny: 403, compact: true }, { deny: 407, compact:
       'model_provider="fixture"', 'cli_auth_credentials_store="ephemeral"',
       'check_for_update_on_startup=false', '[analytics]', 'enabled=false',
       '[features]', 'plugins=false', 'remote_plugin=false',
-      '[mcp_servers.cindy_memory]', 'command="false"', 'enabled=false',
+      '[mcp_servers.aibert_memory]', 'command="false"', 'enabled=false',
       '[model_providers.fixture]', 'name="Local denial fixture"',
       `base_url="http://127.0.0.1:${address.port}/v1"`, 'wire_api="responses"',
       'requires_openai_auth=false', 'supports_websockets=false',

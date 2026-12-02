@@ -18,7 +18,7 @@ import type { Readable } from 'node:stream';
 
 import type Database from 'better-sqlite3';
 
-import { finalizeCodexCitationText } from '@cindy/maker-core';
+import { finalizeCodexCitationText } from '@aibert/maker-core';
 
 import { createBetterSqliteDatabase } from '../../localDb/betterSqliteFactory.js';
 import {

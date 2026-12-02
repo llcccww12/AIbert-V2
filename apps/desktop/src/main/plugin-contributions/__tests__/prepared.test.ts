@@ -33,10 +33,10 @@ vi.mock('../../authManager', () => ({
   }),
   getActiveAuthRealm: () => 'global',
 }));
-vi.mock('../../cindy-brain/index', () => ({
+vi.mock('../../plugin-runtime/index', () => ({
   getGhostManager: () => ({ list: () => harness.ghosts, inspect: harness.inspect }),
 }));
-vi.mock('../../cindy-brain/exportGhostPackage', () => ({
+vi.mock('../../plugin-runtime/exportGhostPackage', () => ({
   snapshotInstalledGhostPackage: harness.snapshot,
 }));
 vi.mock('../../plugin-market/ledger', () => ({

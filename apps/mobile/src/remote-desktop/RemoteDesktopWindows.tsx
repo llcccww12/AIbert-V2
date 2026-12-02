@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type {
   RemoteDesktopRequest,
   RemoteDesktopWindow,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { lineHeight, radius, spacing, typeScale, useTheme } from "@/theme";
 import { RemoteDesktopPanel } from "./RemoteDesktopChrome";

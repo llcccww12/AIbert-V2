@@ -1,5 +1,5 @@
-import type { AgentKind } from '@cindy/maker-core';
-import { isSharedTaskPeer, parseProviderSharePeer } from '@cindy/device-link';
+import type { AgentKind } from '@aibert/maker-core';
+import { isSharedTaskPeer, parseProviderSharePeer } from '@aibert/device-link';
 import type { openSession, OpenedSessionRow } from '../localDb/sessionOpening.js';
 import type { TaskActionDeliveryGuard } from './taskActionAuthorization.js';
 import type { RemoteSessionCreation, RemoteSessionCreated } from '../../shared/remoteSessionCreation.js';

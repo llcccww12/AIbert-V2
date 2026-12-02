@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, ChevronDown, ListTodo, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { VoiceCallRecord } from '@cindy/maker-core';
+import type { VoiceCallRecord } from '@aibert/maker-core';
 import { Button } from '@/components/ui/button';
 import { Collapse } from '@/components/ui/collapse';
 import { formatSessionDuration } from '@/lib/sessionDurationFormat';

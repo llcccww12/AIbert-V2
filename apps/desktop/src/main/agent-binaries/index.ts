@@ -30,7 +30,7 @@ import { createPiKernelManager, type PiKernelManager } from './pi-kernel-manager
 
 import path from 'node:path';
 import { app, BrowserWindow } from 'electron';
-import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 
 import { createBinaryProvisioner } from './factory.js';
 import { isBinaryVersionNotOlder, normalizeBinaryVersion, probeBinaryVersion } from './binary-version-probe.js';

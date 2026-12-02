@@ -4,7 +4,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Check, Clock, FileText, Laptop, Link, Users } from 'lucide-react-native';
 import { buildSharedTaskInvitationLink, parseSharedTaskInvitation, sharedTaskAccountName, sharedTaskHostPeer, parseSharedTaskPeer, SHARED_TASK_HOST_CHANNEL,
-  type SharedTaskHostCommand, type SharedTaskHostState, type SharedTaskListItem } from '@cindy/device-link';
+  type SharedTaskHostCommand, type SharedTaskHostState, type SharedTaskListItem } from '@aibert/device-link';
 import { useAuth } from '@/auth/AuthContext';
 import { APP_SCHEME, getOfficialDeviceLinkApiBaseUrl } from '@/config/env';
 import { clearSharedTaskInvitationIntent, usePendingSharedTaskInvitationIntent } from '@/device-link/sharedTaskInvitationIntent';
@@ -12,7 +12,7 @@ import { goBackGuarded } from '@/utils/backGuard';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { useSharedTaskApi } from '@/device-link/useSharedTaskApi';
-import { parseAgentNetSharingInvitation } from '@cindy/agent-net/portable';
+import { parseAgentNetSharingInvitation } from '@aibert/agent-net/portable';
 import { getActiveSelfHostedRelay, subscribeSelfHostedRelayRoute } from '@/device-link/selfHostedRelayRouting';
 import { notifySharedTaskMembershipChanged } from '@/device-link/sharedTaskMembershipSignal';
 import { filterVisibleSharedTasks } from '@/device-link/sharedTaskVisibility';
@@ -419,7 +419,7 @@ export default function SharedSessionScreen() {
           <SharedTaskAction compact action={{ label: t('sharedTask.invite'), tone: 'primary', disabled: busy, onPress: () => void run(async (current) => {
             const result = await host({ action: 'invite', sharedTaskId: detail.sharedTaskId }) as { invitation: string };
             if (!current()) return;
-            const invitationApp = APP_SCHEME === 'cindycn' ? 'cindycn' : APP_SCHEME === 'cindydev' ? 'cindydev' : 'cindy';
+            const invitationApp = APP_SCHEME;
             const invitationLink = buildSharedTaskInvitationLink(result.invitation, getOfficialDeviceLinkApiBaseUrl(), invitationApp);
             try { await writeClipboardText(t('sharedTask.invitationMessage', { title, link: invitationLink })); if (current()) setNotice(t('sharedTask.invitationCopied')); }
             catch { if (current()) setNotice(t('sharedTask.invitationCopyFailed')); }

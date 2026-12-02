@@ -4,9 +4,9 @@
  * 发送时随消息写进 `replyQuote`；气泡与「回复对应的消息」都画成群聊同款引用块。
  */
 import { useSyncExternalStore } from 'react';
-import type { BotGroupQuoteDisplay } from '@cindy/maker-shared/botGroupChat';
-import { chatReplyQuoteExcerpt, type ChatReplyQuote } from '@cindy/maker-shared/chat-reply-quote';
-import { richAnswerText } from '@cindy/maker-shared/rich-answer';
+import type { BotGroupQuoteDisplay } from '@aibert/maker-shared/botGroupChat';
+import { chatReplyQuoteExcerpt, type ChatReplyQuote } from '@aibert/maker-shared/chat-reply-quote';
+import { richAnswerText } from '@aibert/maker-shared/rich-answer';
 import type { NormalizedRemoteMessage } from '@/session/messageNormalize';
 
 const pending = new Map<string, ChatReplyQuote>();

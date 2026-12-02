@@ -1,5 +1,5 @@
 import type { ByokCache } from './byokCache.js';
-import { BYOK_PROVIDERS_PATHS, BYOK_CREDENTIALS_PATH, isByokImageMode, type ByokProvider, type Provider } from '@cindy/model-providers';
+import { BYOK_PROVIDERS_PATHS, BYOK_CREDENTIALS_PATH, isByokImageMode, type ByokProvider, type Provider } from '@aibert/model-providers';
 import {
   setByokCredentialReader,
   setByokEndpointReader,

@@ -20,7 +20,7 @@ import { isDeviceLinkRemotePushCurrent } from '@/lib/remoteDataOwnerPushFence';
 import {
   selectableSubscriptionAccount,
   subscriptionQuotaAccounts,
-} from '@cindy/maker-shared/subscription-selection';
+} from '@aibert/maker-shared/subscription-selection';
 
 export interface ModelPickerAccountInfo {
   identity?: string;

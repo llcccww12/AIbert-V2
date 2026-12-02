@@ -16,15 +16,15 @@ import { hasHostedSessionModelAccess } from './session-provider-store.js';
 import { SHARED_PROVIDER_SCOPE_DENIAL_MESSAGE } from '../../shared/providerShare.js';
 import { fastModelId, rewriteFastModel } from './model-fast-mode.js';
 import { captureUsagePricing, createUsagePricingObserver } from './model-usage-pricing.js';
-import type { ResponseObserverSink } from '@cindy/anthropic-compat-proxy';
+import type { ResponseObserverSink } from '@aibert/anthropic-compat-proxy';
 import { getSessionFastMode } from './session-effort-store.js';
-import { standardSpeedRequest, type NativeSubscriptionAccount } from '@cindy/maker-core';
+import { standardSpeedRequest, type NativeSubscriptionAccount } from '@aibert/maker-core';
 /**
  * Desktop 端 anthropic-responses-bridge 装配 ——
  *
  * 组装订阅直连 handler(**不是独立 server**):compat-proxy 的 routingTransform 在命中订阅
  * 前缀 model 时,把请求经 `RoutingDecision.localHandler` 直接交给本 handler(请求/响应双向
- * 协议翻译在 @cindy/anthropic-responses-bridge 内完成),消息流不多跳、无独立进程内服务。
+ * 协议翻译在 @aibert/anthropic-responses-bridge 内完成),消息流不多跳、无独立进程内服务。
  * 会话态(effort / Fast)由 routingTransform 在决策点闭包传入。
  *
  * 与独立 Codex CLI 授权链路的关系(硬约束:不得影响它):
@@ -47,8 +47,8 @@ import { zstdCompress, zstdDecompress } from 'node:zlib';
 import {
   sanitizeXaiModelInputBody,
   type LocalRequestHandler,
-} from '@cindy/anthropic-compat-proxy';
-import { createResponsesHandler, type BridgeProviderConfig, type ResponsesBridgeHandler } from '@cindy/anthropic-responses-bridge';
+} from '@aibert/anthropic-compat-proxy';
+import { createResponsesHandler, type BridgeProviderConfig, type ResponsesBridgeHandler } from '@aibert/anthropic-responses-bridge';
 
 import { createMakerLogger } from './logger-adapter.js';
 import { getActiveCatalog } from './active-catalog.js';

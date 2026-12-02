@@ -11,8 +11,8 @@
  *   is checked against the network root at its issue time. Devices removed in Device Link are not accepted (`accepted`).
  *   "On" from an expired certificate stays refused: it would steer the traffic onto a path that certificate no longer vouches for.
  */
-import { verifyCertificate, type DeviceCertificate } from '@cindy/agent-net-relay';
-import { verifyTransportModeProof } from '@cindy/agent-net-relay/client';
+import { verifyCertificate, type DeviceCertificate } from '@aibert/agent-net-relay';
+import { verifyTransportModeProof } from '@aibert/agent-net-relay/client';
 
 /**
  * `offOnly`: the device is no longer in the signed directory (revoked on Agent-Net, e.g. after a Device Link deletion) and

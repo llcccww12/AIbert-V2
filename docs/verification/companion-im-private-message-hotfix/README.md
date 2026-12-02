@@ -68,8 +68,8 @@ Auto 有自己的审核及部分引擎的目录边界，但可能自动放行；
 
 对应命令（从仓库根执行）：
 
-    pnpm --filter @cindy/im exec vitest run --maxWorkers=1
-    pnpm --filter @cindy/im exec vitest run src/telegram/__tests__/telegramIM.test.ts src/feishu/__tests__/wsClientGroup.test.ts -t '伙伴连接的旧 guestDm|guest group access'
+    pnpm --filter @aibert/im exec vitest run --maxWorkers=1
+    pnpm --filter @aibert/im exec vitest run src/telegram/__tests__/telegramIM.test.ts src/feishu/__tests__/wsClientGroup.test.ts -t '伙伴连接的旧 guestDm|guest group access'
     pnpm --filter desktop exec vitest run src/renderer/features/bots/__tests__/botChannelsPage.test.tsx src/main/im/telegram/__tests__/adapter.test.ts src/main/im/telegram/__tests__/permissionPolicy.test.ts src/main/im/feishu/__tests__/permissionPolicy.test.ts --maxWorkers=1
     pnpm --filter desktop typecheck
     pnpm check:i18n

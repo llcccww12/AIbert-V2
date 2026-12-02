@@ -2,7 +2,7 @@ import { parseScheduledModelBaseline } from '../../shared/scheduledModelBaseline
 import { BotRouteWaitingForIdleError, ScheduledModelSelectionBusyError } from './modelSelectionBusyError.js';
 import { getSessionRuntimeControlSnapshot } from './sessionRuntimeControl';
 import { throwIpcError } from '../utils/ipcValidate.js';
-import type { EngineKind } from '@cindy/maker-core';
+import type { EngineKind } from '@aibert/maker-core';
 import { normalizeBotModelChain, type BotModelRoute } from '../../shared/botModelChain.js';
 
 interface RuntimeRoute {

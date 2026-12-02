@@ -1,4 +1,4 @@
-import { catalogModelIdCandidates, type AgentKind, type Catalog, type CatalogModel, type Provider } from '@cindy/model-providers';
+import { catalogModelIdCandidates, type AgentKind, type Catalog, type CatalogModel, type Provider } from '@aibert/model-providers';
 import { dbToMakerAgentKind } from './agentKindConversion';
 
 /** Route aliases match selection, but different window products never collapse. */

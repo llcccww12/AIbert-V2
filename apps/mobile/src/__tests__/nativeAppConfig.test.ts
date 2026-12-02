@@ -14,7 +14,7 @@ const managedEnvKeys = [
   'EXPO_PUBLIC_ALBERT_BRAND',
   'EXPO_PUBLIC_APP_VARIANT',
   'EXPO_PUBLIC_BETA_DEV',
-  'EXPO_PUBLIC_CINDY_AUTH_REGION',
+  'EXPO_PUBLIC_AIBERT_AUTH_REGION',
   'EXPO_PUBLIC_CINDY_DEV_RELEASE_ENDPOINT_MANIFEST_BASE_URL',
   'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL',
   'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL',
@@ -60,7 +60,7 @@ describe('mobile native app config', () => {
     const config = buildConfig();
     const ios = await getResolvedLocalesAsync(process.cwd(), config.locales, 'ios');
     expect(Object.keys(ios.localesMap).sort()).toEqual(['de', 'en', 'es', 'fr', 'ja', 'ko', 'pt-BR', 'pt-PT', 'zh-Hans', 'zh-Hant']);
-    expect(ios.localesMap.fr.NSCameraUsageDescription).toContain('Cindy');
+    expect(ios.localesMap.fr.NSCameraUsageDescription).toContain('AIbert');
     expect(ios.localesMap['pt-PT'].NSPhotoLibraryUsageDescription).not.toBe(ios.localesMap.en.NSPhotoLibraryUsageDescription);
     for (const copy of Object.values(ios.localesMap) as Record<string, string>[]) {
       for (const key of ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription', 'NSPhotoLibraryUsageDescription']) {
@@ -96,7 +96,7 @@ describe('mobile native app config', () => {
 
   it('enables the existing WeChat SDK plugin only for configured CN builds', () => {
     const buildConfig = require(resolve(process.cwd(), 'app.config.js'));
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'cn';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'cn';
     expect(buildConfig().plugins).not.toContainEqual(expect.arrayContaining(['xdt-wechat-login/plugin']));
     process.env.EXPO_PUBLIC_CINDY_WECHAT_APP_ID = ' wx-test-mobile ';
     process.env.EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK = ' https://login.example.com/wechat/ ';
@@ -104,7 +104,7 @@ describe('mobile native app config', () => {
       'xdt-wechat-login/plugin',
       { appId: 'wx-test-mobile', universalLink: 'https://login.example.com/wechat/' },
     ]);
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'global';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'global';
     expect(buildConfig().plugins).not.toContainEqual(expect.arrayContaining(['xdt-wechat-login/plugin']));
   });
 
@@ -118,7 +118,7 @@ describe('mobile native app config', () => {
     ['wx-test-mobile', 'https://login.example.com/wechat/#callback'],
   ])('rejects incomplete or invalid WeChat config before native generation (%s, %s)', (appId, link) => {
     const buildConfig = require(resolve(process.cwd(), 'app.config.js'));
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'cn';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'cn';
     process.env.EXPO_PUBLIC_CINDY_WECHAT_APP_ID = appId;
     process.env.EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK = link;
     expect(() => buildConfig()).toThrow(/EXPO_PUBLIC_CINDY_WECHAT/);
@@ -130,22 +130,22 @@ describe('mobile native app config', () => {
     const buildConfig = require(resolve(process.cwd(), 'app.config.js'));
 
     const cn = buildConfig({ config: appJson.expo });
-    expect(cn.scheme).toBe('cindycn');
-    expect(cn.ios.bundleIdentifier).toBe('com.xd.cindycn');
-    expect(cn.android.package).toBe('com.xd.cindycn');
-    expect(cn.extra.cindy.authRegion).toBe('cn');
+    expect(cn.scheme).toBe('aibertcn');
+    expect(cn.ios.bundleIdentifier).toBe('com.aibert.mobile.cn');
+    expect(cn.android.package).toBe('com.aibert.mobile.cn');
+    expect(cn.extra.aibert.authRegion).toBe('cn');
 
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'global';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'global';
     const global = buildConfig({ config: appJson.expo });
-    expect(global.scheme).toBe('cindy');
-    expect(global.ios.bundleIdentifier).toBe('com.xd.cindy');
-    expect(global.android.package).toBe('com.xd.cindy');
-    expect(global.extra.cindy.authRegion).toBe('global');
+    expect(global.scheme).toBe('aibert');
+    expect(global.ios.bundleIdentifier).toBe('com.aibert.mobile');
+    expect(global.android.package).toBe('com.aibert.mobile');
+    expect(global.extra.aibert.authRegion).toBe('global');
 
     process.env.EXPO_PUBLIC_APP_VARIANT = 'beta';
     process.env.EXPO_PUBLIC_BETA_DEV = 'carol';
     expect(buildConfig({ config: appJson.expo }).name).toBe(
-      'Cindy Beta (carol)',
+      'AIbert Beta (carol)',
     );
   });
 
@@ -177,7 +177,7 @@ describe('mobile native app config', () => {
       process.env.EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL,
     ).toBe('https://hotfix.cindy.app/cindy');
     expect(cn.extra.xdtProductionEnv).toEqual({
-      EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn',
+      EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn',
       EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL:
         'https://hotfix.cindy.com.cn/cindy',
     });
@@ -192,7 +192,7 @@ describe('mobile native app config', () => {
     );
     const buildConfig = require(resolve(process.cwd(), 'app.config.js'));
 
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'cn';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'cn';
     process.env.EXPO_PUBLIC_CINDY_DEV_RELEASE_ENDPOINT_MANIFEST_BASE_URL =
       'https://stale-release.example.invalid/app';
     const cn = buildConfig({ config: appJson.expo });
@@ -203,7 +203,7 @@ describe('mobile native app config', () => {
       'EXPO_PUBLIC_CINDY_DEV_RELEASE_ENDPOINT_MANIFEST_BASE_URL',
     );
 
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'global';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'global';
     process.env.EXPO_PUBLIC_CINDY_DEV_RELEASE_ENDPOINT_MANIFEST_BASE_URL =
       'https://stale-release.example.invalid/app';
     const global = buildConfig({ config: appJson.expo });
@@ -263,13 +263,13 @@ describe('mobile native app config', () => {
     const regionsPath = join(configDir, 'regions.json');
     writeFileSync(regionsPath, JSON.stringify({
       cn: {
-        iosBundleId: 'com.xd.cindycn',
-        androidPackage: 'com.xd.cindycn',
+        iosBundleId: 'com.aibert.mobile.cn',
+        androidPackage: 'com.aibert.mobile.cn',
         tapdb: { clientId: 'json-id', clientToken: 'json-token' },
       },
       global: {
-        iosBundleId: 'com.xd.cindy',
-        androidPackage: 'com.xd.cindy',
+        iosBundleId: 'com.aibert.mobile',
+        androidPackage: 'com.aibert.mobile',
         google: {
           webClientId: 'web.apps.googleusercontent.com',
           iosClientId: 'ios.apps.googleusercontent.com',
@@ -295,26 +295,26 @@ describe('mobile native app config', () => {
     expect(selfHosted.updates).not.toHaveProperty('requestHeaders');
     expect(JSON.stringify(selfHosted)).not.toContain('must-not-be-baked.example.com');
     // 自建 app 身份按 region 从 self-host-regions.json(.example 回落)取,而非写死。
-    expect(selfHosted.ios.bundleIdentifier).toBe('com.xd.cindycn');
-    expect(selfHosted.android.package).toBe('com.xd.cindycn');
+    expect(selfHosted.ios.bundleIdentifier).toBe('com.aibert.mobile.cn');
+    expect(selfHosted.android.package).toBe('com.aibert.mobile.cn');
     expect(selfHosted.android.permissions).toContain('android.permission.REQUEST_INSTALL_PACKAGES');
-    expect(selfHosted.extra.cindy.tapdb).toEqual({
+    expect(selfHosted.extra.aibert.tapdb).toEqual({
       clientId: 'json-id',
       clientToken: 'json-token',
       region: 'cn',
     });
-    expect(selfHosted.extra.cindy).not.toHaveProperty('google');
+    expect(selfHosted.extra.aibert).not.toHaveProperty('google');
     expect(selfHosted.plugins).not.toContainEqual(
       expect.arrayContaining(['@react-native-google-signin/google-signin']),
     );
 
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'global';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'global';
     const selfHostedGlobal = buildConfig({ config: appJson.expo });
-    expect(selfHostedGlobal.ios.bundleIdentifier).toBe('com.xd.cindy');
-    expect(selfHostedGlobal.android.package).toBe('com.xd.cindy');
+    expect(selfHostedGlobal.ios.bundleIdentifier).toBe('com.aibert.mobile');
+    expect(selfHostedGlobal.android.package).toBe('com.aibert.mobile');
     expect(selfHostedGlobal.android.permissions).toContain('android.permission.REQUEST_INSTALL_PACKAGES');
-    expect(selfHostedGlobal.extra.cindy.tapdb.region).toBe('global');
-    expect(selfHostedGlobal.extra.cindy.google).toEqual({
+    expect(selfHostedGlobal.extra.aibert.tapdb.region).toBe('global');
+    expect(selfHostedGlobal.extra.aibert.google).toEqual({
       webClientId: 'web.apps.googleusercontent.com',
       iosClientId: 'ios.apps.googleusercontent.com',
       iosUrlScheme: 'com.googleusercontent.apps.ios',
@@ -333,7 +333,7 @@ describe('mobile native app config', () => {
     temporaryDirs.push(directory);
     process.env.CINDY_SELF_HOST_REGIONS_FILE = join(directory, 'regions.json');
     writeFileSync(process.env.CINDY_SELF_HOST_REGIONS_FILE, JSON.stringify({ cn: {
-      iosBundleId: 'com.xd.cindycn', androidPackage: 'com.xd.cindycn',
+      iosBundleId: 'com.aibert.mobile.cn', androidPackage: 'com.aibert.mobile.cn',
       tapdb: { clientId: 'test-id', clientToken: 'test-token' },
     } }));
     process.env.CINDY_MOBILE_OTA_NATIVE = '1';
@@ -361,7 +361,7 @@ describe('mobile native app config', () => {
       readFileSync(resolve(process.cwd(), 'app.json'), 'utf8'),
     );
     const buildConfig = require(resolve(process.cwd(), 'app.config.js'));
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'global';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'global';
     process.env.EXPO_PUBLIC_CINDY_GOOGLE_WEB_CLIENT_ID =
       'eas-web.apps.googleusercontent.com';
     process.env.EXPO_PUBLIC_CINDY_GOOGLE_IOS_CLIENT_ID =
@@ -370,7 +370,7 @@ describe('mobile native app config', () => {
       'com.googleusercontent.apps.eas-ios';
 
     const global = buildConfig({ config: appJson.expo });
-    expect(global.extra.cindy).toEqual({ authRegion: 'global' });
+    expect(global.extra.aibert).toEqual({ authRegion: 'global' });
     expect(global.plugins).toContainEqual([
       '@react-native-google-signin/google-signin',
       { iosUrlScheme: 'com.googleusercontent.apps.eas-ios' },
@@ -409,18 +409,18 @@ describe('mobile native app config', () => {
 
     const cn = buildConfig({ config: appJson.expo });
     expect(cn.ios.bundleIdentifier).toBe('com.local.cindycn');
-    expect(cn.extra.cindy.regionConfigSource).toBe('self-host-regions');
-    expect(cn.extra.cindy.tapdb.clientId).toBe('cn-json-id');
-    expect(cn.extra.cindy).not.toHaveProperty('google');
+    expect(cn.extra.aibert.regionConfigSource).toBe('self-host-regions');
+    expect(cn.extra.aibert.tapdb.clientId).toBe('cn-json-id');
+    expect(cn.extra.aibert).not.toHaveProperty('google');
     expect(cn.updates).toBeUndefined();
     expect(cn.plugins).not.toContainEqual(
       expect.arrayContaining(['@react-native-google-signin/google-signin']),
     );
 
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'global';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'global';
     const global = buildConfig({ config: appJson.expo });
     expect(global.ios.bundleIdentifier).toBe('com.local.cindy');
-    expect(global.extra.cindy.google.webClientId).toBe(
+    expect(global.extra.aibert.google.webClientId).toBe(
       'local-web.apps.googleusercontent.com',
     );
     expect(global.plugins).toContainEqual([
@@ -457,13 +457,13 @@ describe('mobile native app config', () => {
     // 本地构建:TapDB 留空 → 正常构建,extra.cindy 不烘焙 tapdb 键(运行时统计 no-op)。
     const cn = buildConfig({ config: appJson.expo });
     expect(cn.ios.bundleIdentifier).toBe('com.local.cindycn');
-    expect(cn.extra.cindy.regionConfigSource).toBe('self-host-regions');
-    expect(cn.extra.cindy).not.toHaveProperty('tapdb');
+    expect(cn.extra.aibert.regionConfigSource).toBe('self-host-regions');
+    expect(cn.extra.aibert).not.toHaveProperty('tapdb');
 
     // 本地 global:google 全空 → 跳过 Google 登录插件,不报错。
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'global';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'global';
     const globalLocal = buildConfig({ config: appJson.expo });
-    expect(globalLocal.extra.cindy).not.toHaveProperty('google');
+    expect(globalLocal.extra.aibert).not.toHaveProperty('google');
     expect(globalLocal.plugins).not.toContainEqual(
       expect.arrayContaining(['@react-native-google-signin/google-signin']),
     );
@@ -490,7 +490,7 @@ describe('mobile native app config', () => {
 
     // 自建发布线:TapDB 留空必须 fail-closed,防止静默发出无统计的正式包。
     delete process.env.CINDY_USE_LOCAL_REGION_CONFIG;
-    delete process.env.EXPO_PUBLIC_CINDY_AUTH_REGION;
+    delete process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION;
     process.env.EXPO_PUBLIC_XDT_OTA_SELFHOST = '1';
     expect(() => buildConfig({ config: appJson.expo })).toThrow(/tapdb\.clientId\/clientToken/);
   });
@@ -509,11 +509,11 @@ describe('mobile native app config', () => {
     process.env.CINDY_USE_LOCAL_REGION_CONFIG = '1';
 
     const cn = buildConfig({ config: appJson.expo });
-    expect(cn.ios.bundleIdentifier).toBe('com.xd.cindycn');
-    expect(cn.android.package).toBe('com.xd.cindycn');
-    expect(cn.extra.cindy.regionConfigSource).toBe('self-host-regions');
-    expect(cn.extra.cindy).not.toHaveProperty('tapdb');
-    expect(cn.extra.cindy).not.toHaveProperty('google');
+    expect(cn.ios.bundleIdentifier).toBe('com.aibert.mobile.cn');
+    expect(cn.android.package).toBe('com.aibert.mobile.cn');
+    expect(cn.extra.aibert.regionConfigSource).toBe('self-host-regions');
+    expect(cn.extra.aibert).not.toHaveProperty('tapdb');
+    expect(cn.extra.aibert).not.toHaveProperty('google');
 
     // 自建发布线缺文件仍硬报错。
     delete process.env.CINDY_USE_LOCAL_REGION_CONFIG;
@@ -532,18 +532,18 @@ describe('mobile native app config', () => {
       'CINDY_CN_APP_STORE_ID',
     );
     process.env.CINDY_CN_APP_STORE_ID = '1234567890';
-    expect(buildConfig({ config: appJson.expo }).extra.cindy).toEqual({
+    expect(buildConfig({ config: appJson.expo }).extra.aibert).toEqual({
       authRegion: 'cn',
     });
 
     process.env.EAS_BUILD_PROFILE = 'production-global';
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = 'global';
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'global';
     delete process.env.CINDY_CN_APP_STORE_ID;
     expect(() => buildConfig({ config: appJson.expo })).toThrow(
       'CINDY_GLOBAL_APP_STORE_ID',
     );
     process.env.CINDY_GLOBAL_APP_STORE_ID = '9876543210';
-    expect(buildConfig({ config: appJson.expo }).extra.cindy).toEqual({
+    expect(buildConfig({ config: appJson.expo }).extra.aibert).toEqual({
       authRegion: 'global',
     });
   });
@@ -619,7 +619,7 @@ describe('mobile native app config', () => {
     expect(audioPlugin).toEqual([
       'expo-audio',
       {
-        microphonePermission: 'Cindy needs microphone access for voice input in remote sessions.',
+        microphonePermission: 'AIbert needs microphone access for voice input in remote sessions.',
         recordAudioAndroid: true,
         enableBackgroundPlayback: false,
         enableBackgroundRecording: false,
@@ -629,7 +629,7 @@ describe('mobile native app config', () => {
       'expo-image-picker',
       expect.objectContaining({
         microphonePermission:
-          'Cindy needs microphone access for voice input in remote sessions.',
+          'AIbert needs microphone access for voice input in remote sessions.',
       }),
     ]);
     // 扫码登录的相机插件:microphonePermission 写 false 会删掉 Info.plist 里语音输入要用的
@@ -642,7 +642,7 @@ describe('mobile native app config', () => {
       expect.objectContaining({
         barcodeScannerEnabled: true,
         microphonePermission:
-          'Cindy needs microphone access for voice input in remote sessions.',
+          'AIbert needs microphone access for voice input in remote sessions.',
       }),
     ]);
     const foregroundOnlyPluginIndex = appJson.expo.plugins.indexOf(
@@ -683,12 +683,12 @@ describe('mobile native app config', () => {
     const metroConfigPath = require.resolve('../../metro.config.js');
     const metroConfig = require(metroConfigPath);
     expect(metroConfig.resolver.extraNodeModules.react).toBe(join(dirname(metroConfigPath), 'node_modules', 'react'));
-    expect(metroConfig.resolver.extraNodeModules['@cindy/device-link-protocol']).toBe(resolve(dirname(metroConfigPath), '../../packages/device-link-protocol'));
+    expect(metroConfig.resolver.extraNodeModules['@aibert/device-link-protocol']).toBe(resolve(dirname(metroConfigPath), '../../packages/device-link-protocol'));
   });
 
   it('Metro nodeModulesPaths 覆盖 workspace TS 源码包各自的 node_modules(pnpm hoisted 布局下 workspace: 链接不提升到根,只在消费方包自己的 node_modules)', () => {
     // 2026-07-16 iOS 冷更实踩:disableHierarchicalLookup 后漏列这些目录,
-    // packages/device-link 引用的仓内 @cindy/device-link-protocol
+    // packages/device-link 引用的仓内 @aibert/device-link-protocol
     // 在 expo export:embed 打 bundle 时 Unable to resolve → ARCHIVE FAILED。
     // 期望路径从 metro.config.js 自身位置推导(它内部用 __dirname 计算),不依赖测试进程 cwd。
     const metroConfigPath = require.resolve('../../metro.config.js');

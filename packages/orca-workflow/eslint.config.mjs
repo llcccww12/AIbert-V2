@@ -15,11 +15,11 @@ export default tseslint.config(
           patterns: [
             {
               group: ['electron', 'electron/*', 'electron-*'],
-              message: '@cindy/orca-workflow must not depend on Electron. Host capabilities should be injected by apps/desktop.',
+              message: '@aibert/orca-workflow must not depend on Electron. Host capabilities should be injected by apps/desktop.',
             },
             {
               group: ['apps/*', '../apps/*', '../../apps/*', '../../../apps/*'],
-              message: '@cindy/orca-workflow must not import desktop app modules directly. Use dependency injection at registration points.',
+              message: '@aibert/orca-workflow must not import desktop app modules directly. Use dependency injection at registration points.',
             },
           ],
         },

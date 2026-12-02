@@ -1,5 +1,5 @@
-import type { TaskTag } from '@cindy/maker-shared';
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import type { TaskTag } from '@aibert/maker-shared';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
 
 import type { SessionSource } from './sessionSource';
 
@@ -40,7 +40,7 @@ export interface ConversationSearchFilters {
   pinnedProjectKeys?: string[];
   /** Restrict directory searches to project members before ranking on the host. */
   projectTasksOnly?: boolean;
-  pluginSource?: import('@cindy/maker-shared/conversation-search').ConversationSearchPluginSource;
+  pluginSource?: import('@aibert/maker-shared/conversation-search').ConversationSearchPluginSource;
   status?: ConversationSearchStatusFilter;
   agentKind?: ConversationSearchAgentFilter;
   lastActivity?: ConversationSearchLastActivityFilter;
@@ -59,7 +59,7 @@ export interface ConversationSearchFilters {
 export type ConversationSearchMatchKind = 'title' | 'content' | 'both';
 
 export interface ConversationSearchSessionSummary {
-  pluginSession?: import('@cindy/maker-shared/mcp-apps').PluginSessionSource;
+  pluginSession?: import('@aibert/maker-shared/mcp-apps').PluginSessionSource;
   /** Optional for search responses from older hosts. */
   tags?: TaskTag[];
   id: string;

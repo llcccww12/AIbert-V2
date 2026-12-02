@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AgentKind, Provider } from '@cindy/model-providers';
+import type { AgentKind, Provider } from '@aibert/model-providers';
 
 import {
   invalidateKimiAccountUsage,

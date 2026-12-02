@@ -13,7 +13,7 @@
  *   after startup does not resolve against an incomplete catalog.
  */
 
-import type { CreateSessionOptions } from '@cindy/maker-core';
+import type { CreateSessionOptions } from '@aibert/maker-core';
 import { builtinAgentKindOrNull } from '../../../desktop/src/main/maker-host/engineKind.js';
 
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../../desktop/src/main/appSessionState.js';
@@ -27,7 +27,7 @@ import { clearUsagePricing, registerUsagePricing } from '../../../desktop/src/ma
 import { getSessionFastMode, setSessionEffort, setSessionFastMode } from '../../../desktop/src/main/maker-host/session-effort-store.js';
 import { resolveCompatibleSessionRuntimeEffort } from '../../../desktop/src/main/maker-ipc/sessionRuntimeControl.js';
 import type { createSubscriptionFastPolicies } from '../../../desktop/src/main/maker-host/subscriptionFastPolicyCore.js';
-import type { SessionStartFailureContext } from '@cindy/maker-core';
+import type { SessionStartFailureContext } from '@aibert/maker-core';
 import type { WorktreeRuntimeLease } from '../../../desktop/src/main/worktree/runtimeLeases.js';
 import { hostPrecreatedCancellation, hostWorktreeRuntimeLeases } from './worktree-leases.js';
 import { ownerScopedPath } from '../../../desktop/src/main/ownerContext.js';

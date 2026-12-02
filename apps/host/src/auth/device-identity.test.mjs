@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { serializeAuthSessionRecord } from '@cindy/auth-client';
+import { serializeAuthSessionRecord } from '@aibert/auth-client';
 import { AUTH_SESSION_KEY } from '../../../desktop/src/main/authCredentialKeys.ts';
 import { getOrCreateHostDeviceId, resolveSessionDevice, serializeHostSession, readSessionDeviceId, canRegisterHostDevice } from './device-identity.mjs';
 import { refreshHostSession } from './refresh.mjs';

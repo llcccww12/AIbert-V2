@@ -1,7 +1,7 @@
 /** 群聊与伙伴私聊共用的引用摘要：默认 `plain` 沿用私聊中性引用条；群聊显式传 `card`/`inline` 使用 Telegram 轻量风格。 */
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { BotGroupQuoteDisplay } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupQuoteDisplay } from '@aibert/maker-shared/botGroupChat';
 import { Text } from '@/components/AppText';
 import { playHaptic } from '@/platform/haptics';
 import { useThemedStyles, type ThemeColors } from '@/theme';

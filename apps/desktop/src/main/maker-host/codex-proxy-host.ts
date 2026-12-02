@@ -8,7 +8,7 @@ import {
   resolveConversationSessionHeaders,
   withChatBridgeUserAgent,
   overrideHeadersCaseInsensitive,
-} from '@cindy/responses-chat-bridge';
+} from '@aibert/responses-chat-bridge';
 import {
   isCustomRoutedProvider,
   availableModelInterfaces,
@@ -25,17 +25,17 @@ import {
   type Effort,
   type Provider,
   type RoutingDescriptor,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { reconcileOutboundReasoningEffort } from './outbound-reasoning-effort.js';
 import { createPiProviderFetch, handlePiProviderRequest, invocationModelRecord, nativeBridgeApiKey, readBoundedResponseText, requiresNativeProviderAuth } from './pi-provider-transport.js';
-import { normalizeProviderRequest, normalizeUnsupportedCodexWebSearch, normalizeMiniMaxResponsesReasoning, normalizeRepeatedResponseToolCallIdsFromBody, normalizeKimiToolHistory, resolveProviderCompatibilityProfile } from '@cindy/model-compat';
-import { createCodexResponsesCompatibilityAdapter, sanitizeXaiTools, hasCacheOnlySearchProhibition, sanitizeByteDanceSeedTools, normalizeByteDanceSeedInput, sanitizeByteDanceSeedReasoning, normalizeStrictGatewayHistory, normalizeDeepSeekV41ToolHistory, sanitizeDeepSeekV4CustomTools } from '@cindy/model-compat';
+import { normalizeProviderRequest, normalizeUnsupportedCodexWebSearch, normalizeMiniMaxResponsesReasoning, normalizeRepeatedResponseToolCallIdsFromBody, normalizeKimiToolHistory, resolveProviderCompatibilityProfile } from '@aibert/model-compat';
+import { createCodexResponsesCompatibilityAdapter, sanitizeXaiTools, hasCacheOnlySearchProhibition, sanitizeByteDanceSeedTools, normalizeByteDanceSeedInput, sanitizeByteDanceSeedReasoning, normalizeStrictGatewayHistory, normalizeDeepSeekV41ToolHistory, sanitizeDeepSeekV4CustomTools } from '@aibert/model-compat';
 import { bearerAccessTokenFromHeaders } from './chatgpt-bridge-auth-invalidation.js';
 import {
   isCodexModelUnavailableError,
   type CodexDownshiftModelRejection,
   type CodexUpstreamCapacitySignal,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { isAppSessionBoundaryPending } from '../appSessionState.js';
 /**
  * Desktop 端 codex-proxy 生命周期管理 ——
@@ -89,15 +89,15 @@ import {
   type RoutingDecision,
   type RoutingTransform,
   type RecoveryRule,
-} from '@cindy/anthropic-compat-proxy';
+} from '@aibert/anthropic-compat-proxy';
 import {
   chainResponseTransforms,
   createResponsesNullArrayRepairTransform,
   normalizeResponsesToolItemIds,
   createResponsesChatHandler,
   type ChatBridgeCapabilities,
-} from '@cindy/responses-chat-bridge';
-import { createResponsesAnthropicHandler } from '@cindy/responses-anthropic-bridge';
+} from '@aibert/responses-chat-bridge';
+import { createResponsesAnthropicHandler } from '@aibert/responses-anthropic-bridge';
 import { createResponsesCallIdLimitObserver, isResponsesReplayPath, responsesCallIdLengthRule, shortenCodexCallIds, shortenOpenAiReplayCallIds } from './codex-call-id-length.js';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
@@ -250,7 +250,7 @@ export interface CodexProxyHostPorts {
   /** Optional inbound admission for every Codex proxy this core starts, checked before all
    * routing (the Node Host requires inbound credentials on its loopback proxy). Not set: no
    * check, as before. */
-  authorizeInbound?: import('@cindy/anthropic-compat-proxy').ProxyOptions['authorizeInbound'];
+  authorizeInbound?: import('@aibert/anthropic-compat-proxy').ProxyOptions['authorizeInbound'];
 }
 
 /** Same protocol, routing and recovery implementation for both launchers. */
@@ -269,7 +269,7 @@ function isFullCodexWebSocketReplay(body: unknown): boolean {
  * on self-contained `CODEX_OAUTH_UPSTREAM` WebSocket replays (no `previous_response_id`).
  *
  * Native OpenAI subscription threads attach non-empty `encrypted_content` to every
- * reasoning item. When a thread forked from another provider (e.g. `cindy_gateway` / GLM)
+ * reasoning item. When a thread forked from another provider (e.g. `aibert_gateway` / GLM)
  * replays summary-only reasoning items (`encrypted_content: null`) over WebSocket, the
  * initial full replay succeeds and is persisted, then Rustponses rejects the very next
  * incremental continuation (`previous_response_id`) with HTTP 400
@@ -1823,7 +1823,7 @@ function createChatBridgeDecision(
             return response;
           },
         });
-        return handlePiProviderRequest(nativeFetch, { ...body, model: actualModel } as import('@cindy/responses-chat-bridge').ResponsesRequest, res);
+        return handlePiProviderRequest(nativeFetch, { ...body, model: actualModel } as import('@aibert/responses-chat-bridge').ResponsesRequest, res);
       }
       return handler.handle({ parsedBody: body, res, requestHeaders: ctx?.headers });
     },
@@ -4377,7 +4377,7 @@ async function createCodexProxyHandle(
      * 非 oauth-bearer 态返回 null → proxy 回 426 → codex 退回 HTTP transport:
      * 该 provider 的 supports_websockets 只在 oauth spawn 打开(见
      * buildCodexProxySpawnArgs), env-key / provider-oauth 进程即使声明了
-     * cindy_openai 占位(#8670, 供老 thread resume 校验)也不发出 upgrade;
+     * aibert_openai 占位(#8670, 供老 thread resume 校验)也不发出 upgrade;
      * 真收到就让它降级, 而不是拿一个凭据形态不匹配的连接去打订阅后端。
      *
      * WS 内首次命中 body recovery 错误后，maker-core 调 armCodexHttpRecovery 登记
@@ -4760,7 +4760,7 @@ function clearSessionThreads(sessionId: string): string[] {
   for (const threadId of threadIds) {
     if (threadToSession.get(threadId) === sessionId) {
       // Session 关闭既可能是普通释放，也可能是 OAuth ↔ 第三方模型的 route 切换。
-      // 两种情况都必须撤销旧 thread 的 WS 成功证明：第三方恢复使用 cindy_gateway/HTTP，
+      // 两种情况都必须撤销旧 thread 的 WS 成功证明：第三方恢复使用 aibert_gateway/HTTP，
       // 迟到的旧 upgrade 不能命中本次新增的 Cindy 侧 WS 保活；其他 thread 不受影响。
       for (const handle of activeCodexProxyHandles()) {
         handle.forgetWebSocketStateForThread?.(threadId);

@@ -1,5 +1,5 @@
 import type { IpcRenderer } from 'electron';
-import type { LinkAcceptPayload } from '@cindy/device-link';
+import type { LinkAcceptPayload } from '@aibert/device-link';
 import { DEVICE_LINK_INVOKE, DEVICE_LINK_PUSH } from '../shared/deviceLinkIpc';
 import { extractRemoteOptionalReadMiss } from '../shared/ipcError';
 

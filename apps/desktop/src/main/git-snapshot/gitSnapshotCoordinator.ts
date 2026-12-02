@@ -7,7 +7,7 @@
 
 import path from 'node:path';
 
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import {
   OperationBudget,
   operationCheckpoint,

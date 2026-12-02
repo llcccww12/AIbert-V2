@@ -1,4 +1,4 @@
-# @cindy/heartbeat-client
+# @aibert/heartbeat-client
 
 Cindy 客户端在线心跳模块。
 
@@ -12,7 +12,7 @@ Cindy 客户端在线心跳模块。
 ## Usage
 
 ```ts
-import { createHeartbeatClient } from '@cindy/heartbeat-client';
+import { createHeartbeatClient } from '@aibert/heartbeat-client';
 
 const handle = createHeartbeatClient({
   endpoint: 'https://heartbeat.example.com',

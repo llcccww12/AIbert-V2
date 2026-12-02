@@ -108,6 +108,9 @@ describe('shared composer palette model', () => {
 
   it('projects Pi runtime /skill: aliases to the human slash label', () => {
     expect(slashCommandDisplayLabel('/skill:git')).toBe('/git');
+    expect(slashCommandDisplayLabel('/aibert:learn')).toBe('/learn');
+    expect(slashCommandDisplayLabel('/cindy:learn')).toBe('/learn');
+    expect(slashCommandDisplayLabel('/aibert-plugin-github:pr')).toBe('/pr');
     expect(slashCommandDisplayLabel('/git')).toBe('/git');
     expect(slashCommandDisplayLabel('/compact')).toBe('/compact');
     expect(projectSlashCommandsInText('/skill:git follow-up')).toBe('/skill:git follow-up');

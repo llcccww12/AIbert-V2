@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ByokModel, ByokProvider } from '@cindy/model-providers';
+import type { ByokModel, ByokProvider } from '@aibert/model-providers';
 import { buildByokPricing } from '../byokPricing.js';
 import { computeGatewayTurnCost, computePriceQuoteTurnMoney, resolveTurnCost } from '../../usage/turnCostCalculator.js';
 import { gatewayModelPriceQuote, modelPricingKey } from '../../../shared/modelPriceQuote.js';

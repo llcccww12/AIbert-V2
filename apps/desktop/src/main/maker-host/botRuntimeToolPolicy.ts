@@ -1,4 +1,4 @@
-import { isBotMcpServerAllowed, type CreateSessionOptions } from '@cindy/maker-core';
+import { isBotMcpServerAllowed, type CreateSessionOptions } from '@aibert/maker-core';
 import { CODEX_ALLOWED_BUILTIN_PLUGIN_IDS_KEY, CODEX_DISABLED_BUILTIN_PLUGIN_IDS_KEY } from '../mcp-integrations/codexBuiltinToolPolicy.js';
 import { RUNTIME_MCP_NAMES_KEY } from './agentCapabilityCatalog.js';
 import { resolveBotAllowedBuiltinPluginIds } from './plugins/types.js';

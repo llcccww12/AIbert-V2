@@ -1,4 +1,4 @@
-import { pickModelMetadata } from '@cindy/model-providers';
+import { pickModelMetadata } from '@aibert/model-providers';
 /**
  * model-discovery/anthropic —— Anthropic(Claude.ai 订阅)模型清单的动态发现。
  * ---------------------------------------------------------------------------
@@ -46,8 +46,8 @@ import { app } from 'electron';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 
-import type { CatalogModel, Effort } from '@cindy/model-providers';
-import { isNetworkishErrorMessage, type NativeSubscriptionAccount } from '@cindy/maker-core';
+import type { CatalogModel, Effort } from '@aibert/model-providers';
+import { isNetworkishErrorMessage, type NativeSubscriptionAccount } from '@aibert/maker-core';
 import { AccountServiceUnreachableError } from '../../subscription-accounts/accountServiceError.js';
 
 import { createLogger } from '../../logger.js';

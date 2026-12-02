@@ -11,7 +11,7 @@
  * - tier：unit，纯函数与注入依赖。
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import {
   modelGroupCandidateKey,
   modelGroupResolveResultForRemote,

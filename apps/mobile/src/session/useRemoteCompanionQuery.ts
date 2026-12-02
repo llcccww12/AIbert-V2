@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { remotePrStatuses, prStatusKey, type PrStatusResult } from '@cindy/maker-shared';
+import { remotePrStatuses, prStatusKey, type PrStatusResult } from '@aibert/maker-shared';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '@/auth/AuthContext';

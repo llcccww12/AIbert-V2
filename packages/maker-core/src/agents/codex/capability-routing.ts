@@ -95,7 +95,7 @@ export function buildCodexBotMcpConfigOverrides(
   for (const name of transportServerNames) {
     // Native Apps has no transport. A real transport with the same name must
     // still obey the allowlist (including configs inherited from CODEX_HOME).
-    const restricted = ['cindy_group_history', 'cindy_orca'].includes(name);
+    const restricted = ['aibert_group_history', 'aibert_orca'].includes(name);
     if (!restricted && isBotMcpServerAllowed(policy, name)) continue;
     result[`mcp_servers.${renderThreadConfigKeySegment(name)}.enabled`] = false;
   }
@@ -118,7 +118,7 @@ export interface CodexCapabilityRoutingOptions {
    * Whether the host prepared a provenance-preserving plugin overlay for this
    * Codex home.
    *
-   * Local Cindy sessions have one. Remote Codex runs from a separate isolated
+   * Local AIbert sessions have one. Remote Codex runs from a separate isolated
    * CODEX_HOME, so until the host synchronizes the overlay there we must disable
    * an explicit-only downstream plugin as a whole instead of pretending its
    * renamed MCP and non-implicit Skill are available.
@@ -127,8 +127,8 @@ export interface CodexCapabilityRoutingOptions {
 }
 
 export interface CodexSessionCapabilityRoutingOptions {
-  /** Whether this Codex host can invoke replacements served by Cindy itself. */
-  cindyHostReplacementsAvailable: boolean;
+  /** Whether this Codex host can invoke replacements served by AIbert itself. */
+  aibertHostReplacementsAvailable: boolean;
 }
 
 /**
@@ -313,7 +313,7 @@ export function buildCodexSessionCapabilityRoutingPolicy(
   policy: CapabilityRoutingPolicy | undefined,
   opts: CodexSessionCapabilityRoutingOptions,
 ): CapabilityRoutingPolicy | undefined {
-  if (opts.cindyHostReplacementsAvailable || !policy) return policy;
+  if (opts.aibertHostReplacementsAvailable || !policy) return policy;
   const overrides = policy.overrides.filter(
     (directive) => directive.replacement?.kind !== 'cindy-host',
   );
@@ -332,7 +332,7 @@ export function requiresCodexCapabilitySkillDiscovery(
  *
  * Codex 0.145 keeps plugin Skills enabled in the model-facing catalog even
  * when the plugin-wide `enabled` override is false. `skills.config` is the
- * supported per-Skill control. Cindy also uses the same narrow control when a
+ * supported per-Skill control. AIbert also uses the same narrow control when a
  * specific downstream Skill depends on a host interface that is unavailable.
  * Derive paths from app-server's own catalog rather than guessing local or
  * remote homes. Existing disabled Skills in this cwd are carried forward

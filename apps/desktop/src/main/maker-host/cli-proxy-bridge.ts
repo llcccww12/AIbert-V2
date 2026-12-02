@@ -15,7 +15,7 @@
 import http from 'node:http';
 import { connect as netConnect, type Socket } from 'node:net';
 
-import { parseOutboundProxyUrl, socks5Connect, type OutboundProxyTarget } from '@cindy/anthropic-compat-proxy';
+import { parseOutboundProxyUrl, socks5Connect, type OutboundProxyTarget } from '@aibert/anthropic-compat-proxy';
 
 import { createLogger } from '../logger.js';
 

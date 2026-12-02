@@ -14,7 +14,7 @@ vi.mock('@/auth/secureStorage', () => ({ deleteSecureItem: store.deleteSecureIte
 
 let storage: typeof import('@/session/mobileSpeakerFilterStorage');
 const account = 'global:fixture-a';
-const marker = `cindy.mobile.voice-speaker-filter.cleanup.v1.${account}`;
+const marker = `aibert.mobile.voice-speaker-filter.cleanup.v1.${account}`;
 
 beforeEach(async () => {
   vi.resetModules();
@@ -126,14 +126,14 @@ describe('speaker filter logout cleanup', () => {
     seed();
     seed('cn:fixture-b');
     store.prefs.set(marker, '1');
-    store.prefs.set('cindy.mobile.voice-speaker-filter.cleanup.v1.cn:fixture-b', '1');
+    store.prefs.set('aibert.mobile.voice-speaker-filter.cleanup.v1.cn:fixture-b', '1');
     store.deleteSecureItem.mockImplementation(async key => {
       if (key === storage.speakerProfileKey(account)) throw new Error('keychain unavailable');
       store.secure.delete(key);
     });
     await expect(storage.retryPendingMobileSpeakerFilterCleanup()).rejects.toThrow();
     expect(store.secure.has(storage.speakerProfileKey('cn:fixture-b'))).toBe(false);
-    expect(store.prefs.has('cindy.mobile.voice-speaker-filter.cleanup.v1.cn:fixture-b')).toBe(false);
+    expect(store.prefs.has('aibert.mobile.voice-speaker-filter.cleanup.v1.cn:fixture-b')).toBe(false);
     expect(store.prefs.has(marker)).toBe(true);
   });
 

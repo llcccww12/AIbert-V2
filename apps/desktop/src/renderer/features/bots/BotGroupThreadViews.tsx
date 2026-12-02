@@ -6,7 +6,7 @@
 import { useId, type ReactNode } from 'react';
 import { ChevronRight, CornerDownRight, MessageSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatBotMessageGroupTime } from '@cindy/maker-shared/botTimeline';
+import { formatBotMessageGroupTime } from '@aibert/maker-shared/botTimeline';
 import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
 import { SessionQuickSendProvider } from '@/components/chat/SessionQuickSendContext';
 import { CHAT_BODY_CLASS } from '@/components/chat/chatChrome';

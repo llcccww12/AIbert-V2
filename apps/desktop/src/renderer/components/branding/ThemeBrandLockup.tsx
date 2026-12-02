@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import headImageDark from '@/assets/head-image-dark.png';
 import headImageLight from '@/assets/head-image-light.png';

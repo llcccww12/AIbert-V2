@@ -4,7 +4,7 @@
  * behavior otherwise. The SSH access channel (device-link:ssh-access:v1) shares the same same-account admission and
  * is covered here so the heavy dispatcher graph loads once.
  */
-import { SSH_ACCESS_CHANNEL, providerShareGuestPeer } from '@cindy/device-link';
+import { SSH_ACCESS_CHANNEL, providerShareGuestPeer } from '@aibert/device-link';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({

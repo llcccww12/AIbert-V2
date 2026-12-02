@@ -1,4 +1,4 @@
-/** Cindy provider policies, consolidated from codex-proxy-host. Route selection stays in the host. */
+/** AIbert provider policies, consolidated from codex-proxy-host. Route selection stays in the host. */
 import { isPlainObject } from "../object";
 import { stripEmptyResponseMessage } from "./seed";
 import { resolveProviderCompatibilityProfile, type CompatibilityRoute } from '../profiles';
@@ -190,10 +190,10 @@ export function normalizeRepeatedResponseToolCallIds(
     const uniqueIds = callIndexes.map((_, occurrence) => {
       if (occurrence === 0) return callId;
       let suffix = occurrence + 1;
-      let candidate = `${callId}__cindy_dup_${suffix}`;
+      let candidate = `${callId}__aibert_dup_${suffix}`;
       while (occupiedIds.has(candidate)) {
         suffix += 1;
-        candidate = `${callId}__cindy_dup_${suffix}`;
+        candidate = `${callId}__aibert_dup_${suffix}`;
       }
       occupiedIds.add(candidate);
       return candidate;

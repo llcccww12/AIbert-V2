@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import type { DirectRuntimeCommand, DirectRuntimeEvents } from '@cindy/device-link';
+import type { DirectRuntimeCommand, DirectRuntimeEvents } from '@aibert/device-link';
 const fake = vi.hoisted(() => ({
   handlers: new Map<string, (...args: any[]) => any>(), commands: [] as DirectRuntimeCommand[],
   starts: 0, closes: 0, failed: undefined as (() => void) | undefined,

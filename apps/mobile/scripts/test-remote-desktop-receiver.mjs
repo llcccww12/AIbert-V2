@@ -10,7 +10,7 @@ const directory = mkdtempSync(join(tmpdir(), "cindy-receiver-test-"));
 try {
   const source = readFileSync(
     new URL(
-      "../modules/cindy-remote-presentation/ios/RemoteDesktopReceiver.swift",
+      "../modules/aibert-remote-presentation/ios/RemoteDesktopReceiver.swift",
       import.meta.url,
     ),
     "utf8",
@@ -23,7 +23,7 @@ try {
   const executable = join(directory, "receiver-tests");
   const numbers = readFileSync(
     new URL(
-      "../modules/cindy-remote-presentation/ios/RemoteDesktopBridgeNumber.swift",
+      "../modules/aibert-remote-presentation/ios/RemoteDesktopBridgeNumber.swift",
       import.meta.url,
     ),
     "utf8",

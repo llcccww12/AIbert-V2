@@ -1,5 +1,5 @@
 import { i18n } from '@/i18n';
-import { formatRemoteError } from '@cindy/maker-shared/device-link-contract';
+import { formatRemoteError } from '@aibert/maker-shared/device-link-contract';
 import { humanizeRemoteError } from '@/device-link/remoteStatus';
 import { mediaLoadFailureKey } from '@/session/remoteMedia';
 

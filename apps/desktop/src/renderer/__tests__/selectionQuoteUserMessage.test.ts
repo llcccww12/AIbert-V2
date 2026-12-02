@@ -1,4 +1,4 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 // @vitest-environment jsdom
 
 import { readFileSync } from 'node:fs';
@@ -32,21 +32,21 @@ vi.mock('@/features/bots/useRemoteBots', () => ({ useRemoteBots: () => [] }));
 vi.mock('@/features/bots/BotSessionTaskLink', () => ({ useBotTaskSession: () => ({
   resolved: true, targetId: null, row: null, session: null, activity: null,
 }) }));
-vi.mock('@/cindy-brain/ghostUnreadStore', () => ({ useElementVisible: () => ({ ref: () => {}, visible: false }) }));
+vi.mock('@/plugin-runtime/ghostUnreadStore', () => ({ useElementVisible: () => ({ ref: () => {}, visible: false }) }));
 vi.mock('@/contexts/PrRefsContext', () => ({
   usePrActions: () => ({}), usePrRefsForSession: () => [],
   usePrStatuses: () => ({ statuses: new Map(), successfulStatuses: new Map() }),
 }));
 // Use the same production helpers through narrow entries; the shared barrel
 // eagerly imports unrelated task/runtime modules in the unit runner.
-vi.mock('@cindy/maker-shared', async () => {
-  const { leadingSlashInvocation } = await import('@cindy/maker-shared/composer-palette');
+vi.mock('@aibert/maker-shared', async () => {
+  const { leadingSlashInvocation } = await import('@aibert/maker-shared/composer-palette');
   const { normalizeTaskTags, reconcileTaskTags } = await import('../../../../../packages/maker-shared/src/taskTags');
   const sessionPrRefs = await import('../../../../../packages/maker-shared/src/sessionPrRefs');
   const workingStatus = await import('../../../../../packages/maker-shared/src/workingStatus');
   return { leadingSlashInvocation, normalizeTaskTags, reconcileTaskTags, ...sessionPrRefs, ...workingStatus };
 });
-vi.mock('@cindy/device-link', async () => ({
+vi.mock('@aibert/device-link', async () => ({
   ...await import('../../../../../packages/device-link/src/sharedTaskPeer'),
   ...await import('../../../../../packages/device-link/src/metadataContinuity'),
   // BotStartedTasks reads the buddy roster, which loads favorite length limits

@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it } from 'vitest';
-import { PROVIDER_MODEL_CATALOG, buildUserProvider } from '@cindy/model-providers';
+import { PROVIDER_MODEL_CATALOG, buildUserProvider } from '@aibert/model-providers';
 import { invocationModelRecord, NATIVE_BRIDGE_SESSION_HEADER } from '../pi-provider-transport.js';
 import { claudeProviderReasoningNamespace, createClaudeProviderBridge } from '../claude-provider-bridge.js';
 

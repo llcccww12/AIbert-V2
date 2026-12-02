@@ -581,7 +581,7 @@ describe('MemoryFts', () => {
     const corpus: MemoryRecord[] = [
       shard('user_pref_concise.md', '回答风格', '用户偏好简洁中文回答，先给结论再展开。'),
       shard('user_pref_choice_first.md', '取舍偏好', '耗时或改动相差大的选择先问一句再动手。'),
-      shard('feedback_local_dev.md', '本机开发', 'Cindy 开发调试跑在本机，不用虚拟机；VM 只用于干净系统验证安装升级。'),
+      shard('feedback_local_dev.md', '本机开发', 'AIbert 开发调试跑在本机，不用虚拟机；VM 只用于干净系统验证安装升级。'),
       shard('project_windows_env.md', 'Windows 开发环境', '本机开发环境：corepack pnpm、缓存集中在 E:\\DevCache、打包日志在 E:\\DevCache\\logs。'),
       shard('reference_paths.md', '路径索引', 'gh CLI 在 C:\\Program Files\\GitHub CLI，已登录 woniuxia；安装包产物在 apps\\desktop\\out\\make\\nsis。'),
       shard('project_search_plan.md', '记忆检索方案', '中文检索先增强 LIKE，多词按空格分开；cjk_seg 与 trigram 暂不做索引。'),

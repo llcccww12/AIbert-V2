@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { AcpAgent, type AcpLineTransport, type Logger } from '@cindy/maker-core';
+import { AcpAgent, type AcpLineTransport, type Logger } from '@aibert/maker-core';
 
 import { createCheckoutService } from '../worktree/checkout';
 import '../worktree/WorktreeManagerPorts.desktop';

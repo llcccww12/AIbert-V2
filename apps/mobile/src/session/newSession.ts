@@ -1,18 +1,18 @@
-import { composerSlashInvocationName, leadingSlashInvocation } from '@cindy/maker-shared/composer-palette';
-import { resolvePermissionModeForOptions } from '@cindy/maker-shared/permission-mode';
+import { composerSlashInvocationName, leadingSlashInvocation } from '@aibert/maker-shared/composer-palette';
+import { resolvePermissionModeForOptions } from '@aibert/maker-shared/permission-mode';
 import { buildComposerPaletteCacheKey } from './composerPaletteCache';
 import { deviceDisplayName } from '@/device-link/deviceName';
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
 import { modelNeedsReselection } from './modelReselection';
-import { stripTrailingPathSeparators } from '@cindy/maker-shared/path-text';
-import { collapseWorktreeDirForGrouping, sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
-import { normalizeProjectOrderPath } from '@cindy/maker-shared/project-order-sync';
-import { resolveProjectAliasForSessions, type ProjectAliasDisplayIndex } from '@cindy/maker-shared/project-alias-sync';
+import { stripTrailingPathSeparators } from '@aibert/maker-shared/path-text';
+import { collapseWorktreeDirForGrouping, sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
+import { normalizeProjectOrderPath } from '@aibert/maker-shared/project-order-sync';
+import { resolveProjectAliasForSessions, type ProjectAliasDisplayIndex } from '@aibert/maker-shared/project-alias-sync';
 import {
   DEFAULT_DRAFT_SESSION_TITLE,
   deriveOptimisticSessionTitle,
-} from '@cindy/maker-shared/session-title';
+} from '@aibert/maker-shared/session-title';
 import { i18n } from '@/i18n';
 import type {
   CreateSessionOptions,
@@ -22,8 +22,8 @@ import type {
 } from '@/device-link/mobileMakerTransport';
 import type { DeviceProvidersPayload } from '@/device-link/deviceProvidersCache';
 import type { MobileModelOption } from './agentCapabilities';
-import { isCindyAutoModelId } from '@cindy/model-providers/provider-identity';
-import { effectiveSourceIdForModel, movedCindyAutoSourceId, type ProviderView } from '@cindy/model-providers/registry';
+import { isAIbertAutoModelId } from '@aibert/model-providers/provider-identity';
+import { effectiveSourceIdForModel, movedAIbertAutoSourceId, type ProviderView } from '@aibert/model-providers/registry';
 import { reconcileEffortForModel, type ProviderModelRow } from './providerModelSections';
 import type { RemoteSession } from './types';
 
@@ -618,12 +618,12 @@ export function resolveRecentModelAndProvider(
   }
   // 先处理组 Auto：Pi 的 null 来源就是 Cindy AI，不能先落到通用同名来源回退。
   // 身份取完整目录；目标限定可见模型行，旧来源仍列着模型但停用/断连时不算搬迁。
-  if (isCindyAutoModelId(recent.model)) {
+  if (isAIbertAutoModelId(recent.model)) {
     const remembered = recent.providerId ?? (agentKind === 'pi' ? 'xd' : null);
     const relocationProviders = providers.filter((provider) =>
       provider.id === remembered || validateModelProviderId(modelRows, provider.id, recent.model, true),
     );
-    const relocated = movedCindyAutoSourceId(relocationProviders, { agent: agentKind, ...recent });
+    const relocated = movedAIbertAutoSourceId(relocationProviders, { agent: agentKind, ...recent });
     if (relocated) return { model: recent.model, providerId: relocated };
   }
   // providerId 为 null 分两种:①该会话本来就走被控端默认路由(合法来源);

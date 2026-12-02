@@ -77,11 +77,11 @@
       "options": {
         "none": "無",
         "custom": "自訂桌布",
-        "cindy-whisper": "悄悄話",
-        "cindy-night-glance": "夜色回眸",
-        "cindy-scarlet-stroll": "赤夜漫步",
-        "cindy-neon": "霓光側影",
-        "cindy-prism": "稜鏡碎光"
+        "whisper": "悄悄話",
+        "night-glance": "夜色回眸",
+        "scarlet-stroll": "赤夜漫步",
+        "neon": "霓光側影",
+        "prism": "稜鏡碎光"
       }
     },
     "userBubble": {
@@ -114,8 +114,8 @@
       "options": {
         "default": "預設",
         "cat": "黑貓",
-        "wordmark": "Cindy 字標",
-        "mark": "Cindy 符號"
+        "wordmark": "AIbert 字標",
+        "mark": "AIbert 符號"
       }
     }
   },
@@ -197,13 +197,13 @@
     "sectionTitle": "通知",
     "taskDone": "訊息與任務通知",
     "taskDoneHint": "收到新訊息，或任務完成、出錯、等你回覆時通知你。",
-    "permissionDenied": "通知權限未開啟，請在系統設定中允許 Cindy 傳送通知。",
+    "permissionDenied": "通知權限未開啟，請在系統設定中允許 AIbert 傳送通知。",
     "unregisterQueued": "已關閉，連網後自動完成註銷。",
     "preview": "顯示訊息內容預覽",
     "background": "背景通知",
     "backgroundActive": "正在背景接收訊息",
     "backgroundStop": "停止接收",
-    "backgroundHint": "Google 推播可能無法使用時，Cindy 會自動保持背景連線，連線期間會顯示常駐通知。",
+    "backgroundHint": "Google 推播可能無法使用時，AIbert 會自動保持背景連線，連線期間會顯示常駐通知。",
     "googleUnavailable": "Google 推播暫時無法使用，將依通知設定使用背景連線。",
     "backgroundModes": {
       "auto": "自動",
@@ -211,8 +211,8 @@
       "off": "關閉"
     },
     "actionReplyPlaceholder": "輸入回覆",
-    "actionNotDelivered": "沒有送到電腦，請打開 Cindy 處理。",
-    "actionReplyNotDelivered": "回覆沒有送出，請打開 Cindy 重新傳送：{{text}}",
+    "actionNotDelivered": "沒有送到電腦，請打開 AIbert 處理。",
+    "actionReplyNotDelivered": "回覆沒有送出，請打開 AIbert 重新傳送：{{text}}",
     "actionRequestEnded": "這項請求已被處理或已過期。"
   },
   "about": {
@@ -280,9 +280,6 @@
     "sectionTitle": "備案資訊",
     "privacyPolicy": "隱私政策",
     "userAgreement": "使用者協議",
-    "view": "檢視",
-    "openPrivacyPolicy": "開啟隱私政策",
-    "openUserAgreement": "開啟使用者協議",
     "appFilingNumber": "App 備案號",
     "analytics": "使用統計",
     "analyticsHint": "開啟後，我們會用匿名代號取代你的帳號 ID，搭配裝置識別碼了解啟動和回訪情形，幫助我們改善產品。儲值使用另一個代號。你的對話、檔案和提示詞都不在統計範圍內。\n舊版紀錄含有原始帳號 ID。能查看舊紀錄的人可能透過相同的裝置識別碼，將新代號連回原帳號。",
@@ -339,7 +336,7 @@
     "deleteConfirmTitle": "刪除詞條？",
     "deleteConfirmMessage": "將從已同步的各裝置詞典中刪除「{{term}}」。",
     "editableHint": "修改會透過線上電腦寫入詞典並同步至全部裝置；離線時仍可瀏覽和搜尋本機快取。",
-    "upgradeDesktopHint": "請升級電腦端 Cindy 後在手機上編輯詞條；目前仍可瀏覽和搜尋已快取詞典。"
+    "upgradeDesktopHint": "請升級電腦端 AIbert 後在手機上編輯詞條；目前仍可瀏覽和搜尋已快取詞典。"
   },
   "voiceSpeakerFilter": {
     "actionFailed": "操作未能儲存，請重試。",
@@ -451,7 +448,7 @@
   "handheld": {
     "sectionTitle": "掌機",
     "label": "掌機模式",
-    "entryHint": "在遊戲掌機上用手把操作 Cindy，長按語音鍵直接說話。",
+    "entryHint": "在遊戲掌機上用手把操作 AIbert，長按語音鍵直接說話。",
     "on": "已開啟",
     "off": "未開啟",
     "openAccessibility": "開啟掌機模式設定",
@@ -468,8 +465,8 @@
     "display": {
       "title": "螢幕",
       "secondary": "顯示在副螢幕",
-      "hint": "開啟後 Cindy 會移到副螢幕（例如雙螢幕掌機的下螢幕）；關閉掌機模式時回到主螢幕。",
-      "none": "這台裝置只有一個螢幕，Cindy 會自動配合它的尺寸。",
+      "hint": "開啟後 AIbert 會移到副螢幕（例如雙螢幕掌機的下螢幕）；關閉掌機模式時回到主螢幕。",
+      "none": "這台裝置只有一個螢幕，AIbert 會自動配合它的尺寸。",
       "current": "目前螢幕",
       "single": "主螢幕"
     },
@@ -570,15 +567,15 @@
     "changeMainDirectory": "更改"
   },
   "navigation": {
-    "unavailable": "無法開啟目標電腦的設定。請確認電腦在線上且已允許遠端控制；舊版本請先更新 Cindy。"
+    "unavailable": "無法開啟目標電腦的設定。請確認電腦在線上且已允許遠端控制；舊版本請先更新 AIbert。"
   },
   "qrLogin": {
     "scanTitle": "掃碼登入",
-    "hintLogin": "掃描電腦上 Cindy 顯示的 QR 碼",
-    "hintLoginDetail": "電腦上：側欄頭像旁的手機圖示 →「遠端控制 Cindy」",
+    "hintLogin": "掃描電腦上 AIbert 顯示的 QR 碼",
+    "hintLoginDetail": "電腦上：側欄頭像旁的手機圖示 →「遠端控制 AIbert」",
     "cameraNeeded": "需要使用相機來掃碼",
     "grantCamera": "允許使用相機",
     "openSettings": "開啟系統設定",
-    "wrongCode": "這不是 Cindy 的登入 QR 碼"
+    "wrongCode": "這不是 AIbert 的登入 QR 碼"
   }
 }

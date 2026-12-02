@@ -2,8 +2,8 @@ import type {
   DesktopPermission,
   RemoteDesktopPermissions,
   DesktopPermissionStatus,
-} from '@cindy/device-link';
-import { desktopPermissionReady } from '@cindy/device-link';
+} from '@aibert/device-link';
+import { desktopPermissionReady } from '@aibert/device-link';
 
 /** Readiness is independent of the persisted opt-in. Reads never open OS UI. */
 export class RemoteDesktopPermissionsService {

@@ -1,6 +1,6 @@
-import type { EngineKind, Session, SessionMeta } from '@cindy/maker-core';
-import type { SessionRuntimeSnapshot } from '@cindy/mcps';
-import type { SessionActivitySnapshot } from '@cindy/maker-shared/session-activity';
+import type { EngineKind, Session, SessionMeta } from '@aibert/maker-core';
+import type { SessionRuntimeSnapshot } from '@aibert/mcps';
+import type { SessionActivitySnapshot } from '@aibert/maker-shared/session-activity';
 import { isPluginEngineProviderIdShape } from '../../shared/subscriptionAccounts.js';
 import { isPluginEngineEffort } from '../../shared/pluginEngines.js';
 import type { SessionRuntimeResult } from './sessionControlService.js';

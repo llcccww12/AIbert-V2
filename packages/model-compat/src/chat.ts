@@ -1,4 +1,4 @@
-import type { ChatBridgeCapabilities } from './cindy/types';
+import type { ChatBridgeCapabilities } from './aibert/types';
 import { resolveProviderCompatibilityProfile, profileModelListed, profileModelValue, type CompatibilityRoute } from './profiles';
 
 /** Convert upstream declarations into the existing bridge's serializer capabilities.

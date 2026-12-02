@@ -6,9 +6,9 @@ import {
   DEFAULT_ORCA_WORKER_MODELS,
   ORCA_PREDEFINED_WORKER_ROLES,
   normalizeOrcaWorkerRole,
-} from '@cindy/maker-shared/orca-team';
+} from '@aibert/maker-shared/orca-team';
 
-import type { OrcaWorkerRoles, OrcaWorkerRolesMutation } from '@cindy/device-link';
+import type { OrcaWorkerRoles, OrcaWorkerRolesMutation } from '@aibert/device-link';
 import {
   DEFAULT_ORCA_WORKER_PERMISSION_MODE,
   isOrcaWorkerPermissionMode,
@@ -348,7 +348,7 @@ export function applyWorkerRolesMutation(
   return mutation.permission ? withWorkerPermissionOverride(updated, ownerId, mutation.permission) : updated;
 }
 
-// 首次默认值与手机端共用(@cindy/maker-shared/orca-team)。
+// 首次默认值与手机端共用(@aibert/maker-shared/orca-team)。
 export const DEFAULT_WORKER_CREATION_PREFS: WorkerCreationPrefs = {
   lastAgent: DEFAULT_ORCA_WORKER_AGENT,
   codex: { model: DEFAULT_ORCA_WORKER_MODELS.codex, effort: DEFAULT_ORCA_WORKER_EFFORT as Effort, fast: false, providerId: null },

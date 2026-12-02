@@ -18,7 +18,7 @@ import {
   subscribeOrcaStartFailure,
   takeOrcaStartFailure,
 } from '@/session/orcaTeam';
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { ProviderView } from '@aibert/model-providers/registry';
 import type { MobileMakerTransport } from '@/device-link/mobileMakerTransport';
 import { defaultOrcaWorkerCreationPrefs } from '@/session/orcaWorkerPrefs';
 

@@ -13,9 +13,9 @@ import {
   type RemoteSessionOverview,
   type RemoteSessionSection,
   type RemoteSessionStatusFilter,
-} from '@cindy/maker-shared/session-list';
+} from '@aibert/maker-shared/session-list';
 
-export * from '@cindy/maker-shared/session-list';
+export * from '@aibert/maker-shared/session-list';
 
 type ListTranslator = (key: string, values?: Record<string, string | number>) => string;
 

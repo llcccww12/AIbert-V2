@@ -4,7 +4,7 @@
 
 群聊以新的 Remote Resource collection `bot-groups`（`resourceKind: bot-group`，无 placement）接入控制端，
 列表项的 `links` 以 rel `member` 指向 `teammates` 中的成员。新增可移植原语 `bot-group-chat`：主机只对声明它的
-控制端在 `get` 中输出该块，`data` 为 `@cindy/maker-shared/botGroupChat` 的 `BotGroupRemoteChatData`
+控制端在 `get` 中输出该块，`data` 为 `@aibert/maker-shared/botGroupChat` 的 `BotGroupRemoteChatData`
 （主机路径置空，只给文件夹名）；未声明的控制端只拿到 `markdown` 块的可读摘要。动作 id 见同文件
 `BotGroupRemoteActionId`，被拒时以群聊错误码作为 registry 错误 message。变化沿用
 `maker:remote-resources:changed`（collection + 该群 ref）。

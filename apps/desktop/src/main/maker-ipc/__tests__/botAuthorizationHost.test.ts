@@ -48,20 +48,20 @@ vi.mock('../../localDb/ipc/messages.js', () => ({
 vi.mock('../../device-link/broadcast-tap.js', () => ({
   captureDataOwnerBroadcastScope: () => ({}), isDataOwnerBroadcastScopeCurrent: () => true,
 }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   getGhostManager: () => ({ list: () => [] }),
   getGhostSetupAssessment: state.assessment,
   executeGhostSetupAction: state.execute, executeGhostSetupInlineAction: state.execute,
   isGhostAvailableForActiveSession: () => true,
   acquireGhostMutationLeaseForMcp: () => () => {}, captureGhostMutationOwnerForMcp: () => ({}),
 }));
-vi.mock('../../cindy-brain/ghostVisibility.desktop.js', () => ({
+vi.mock('../../plugin-runtime/ghostVisibility.desktop.js', () => ({
   classifyGhostVisibility: () => state.visible
     ? { ok: true, ghost: state.ghost }
     : { ok: false, errorCode: 'GHOST_DISABLED_IN_WORKDIR' },
 }));
-vi.mock('../../cindy-brain/ghostWorkdirPrefs.js', () => ({ isGhostDisabledForWorkdir: () => false }));
-vi.mock('../../cindy-brain/ghostSetupChangeBus.js', () => ({
+vi.mock('../../plugin-runtime/ghostWorkdirPrefs.js', () => ({ isGhostDisabledForWorkdir: () => false }));
+vi.mock('../../plugin-runtime/ghostSetupChangeBus.js', () => ({
   getGhostSetupChangeBus: () => ({ subscribe: state.subscribe, currentRevision: () => 1 }),
 }));
 vi.mock('../../maker-host/grok-oauth-login.desktop.js', () => ({

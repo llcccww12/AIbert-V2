@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { isProviderConnectionIcon, isProviderConnectionImage, type ConnectionArtwork } from '@cindy/model-providers/branding';
+import { isProviderConnectionIcon, isProviderConnectionImage, type ConnectionArtwork } from '@aibert/model-providers/branding';
 import { inspectSettingsJson, isSettingsRecord } from './inspect-settings-json.js';
 import { validateOptionalSettingsFields } from './settings-inspection.js';
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState.js';

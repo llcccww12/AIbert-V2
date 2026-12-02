@@ -1,6 +1,6 @@
-import type { ProviderView } from '@cindy/model-providers';
-import { MetadataContinuityReader } from '@cindy/device-link';
-import type { GhostHarnessUsage } from '@cindy/plugin-protocol';
+import type { ProviderView } from '@aibert/model-providers';
+import { MetadataContinuityReader } from '@aibert/device-link';
+import type { GhostHarnessUsage } from '@aibert/plugin-protocol';
 import { MAX_PROVIDER_SHARE_QUOTA_ACCOUNTS } from '../../shared/providerShareInsights.js';
 import type {
   ProviderShareQuotaAccount,

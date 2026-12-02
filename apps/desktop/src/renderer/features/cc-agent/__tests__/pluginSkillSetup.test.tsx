@@ -24,7 +24,7 @@ const setEnabled = vi.hoisted(() => vi.fn(async () => ({ ok: true })));
 const installed = vi.hoisted(() => ({ ghosts: [] as unknown[] }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/lib/toast', () => ({ toast }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({
   useInstalledGhosts: (enabled = true) => (enabled ? installed.ghosts : []),
 }));
 

@@ -1,12 +1,12 @@
 import { streamSimple as streamPiChat } from '@earendil-works/pi-ai/api/openai-completions';
-import { remoteProviderDisableKey } from '@cindy/model-providers';
+import { remoteProviderDisableKey } from '@aibert/model-providers';
 import { readProviderOrder, setProviderOrder, stageProviderOrderClear, __testing as orderTesting } from '../../maker-host/provider-order-store.js';
 import * as customProviderStore from '../../maker-host/custom-provider-store.js';
 import { configureModelSettingsActions, manageAppModels } from '../../app-settings/models';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { createXdtHelperMcpServer } from '@cindy/mcps';
-import { resolveCustomMediaConnection } from '../../cindy-brain/customMediaConnection.js';
+import { createXdtHelperMcpServer } from '@aibert/mcps';
+import { resolveCustomMediaConnection } from '../../plugin-runtime/customMediaConnection.js';
 import Database from 'better-sqlite3';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
@@ -16,8 +16,8 @@ import { join } from 'node:path';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, describe, it, expect, onTestFinished, vi } from 'vitest';
 
-import type { AgentKind, CustomProviderConfig, DiscoveredModel, ModelRegistry, ProviderPreset, ProviderView } from '@cindy/model-providers';
-import { BUNDLED_CATALOG, buildUserProvider, mergeDiscoveredRuntimeModels, storedCustomProviderId } from '@cindy/model-providers';
+import type { AgentKind, CustomProviderConfig, DiscoveredModel, ModelRegistry, ProviderPreset, ProviderView } from '@aibert/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, mergeDiscoveredRuntimeModels, storedCustomProviderId } from '@aibert/model-providers';
 import { providerViewToCustomProviderConfig } from '../../../renderer/lib/customProviders.js';
 
 import type { ProviderImportPreview } from '../../../shared/providerImport.js';

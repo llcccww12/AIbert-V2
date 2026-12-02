@@ -1,6 +1,6 @@
 import { parseMailAttachmentItems, type GhostCardFormField, type MailAttachmentItem } from './ghostCardForm.js';
 
-/** Mail providers return data; Cindy owns the read-only presentation. */
+/** Mail providers return data; AIbert owns the read-only presentation. */
 export interface MailReaderDeclaration {
   tool: string;
   hosts: string[];

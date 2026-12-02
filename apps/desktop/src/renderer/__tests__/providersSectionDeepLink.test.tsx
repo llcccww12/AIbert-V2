@@ -16,8 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsSearchNavigationContext } from '../components/settings/SettingsSearchNavigation';
 import { providersSettings } from '../components/settings/ProvidersSection.settings-search';
 import { SettingsEscapeHarness } from '../components/settings/__tests__/SettingsEscapeHarness';
-import type { ProviderShareReceived } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderShareReceived } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers';
 import type { SubscriptionPoolView } from '../../shared/subscriptionAccounts';
 
 const {

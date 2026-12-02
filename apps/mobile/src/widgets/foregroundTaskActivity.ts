@@ -4,7 +4,7 @@ import {
   type DeviceView,
   type ForegroundHostTaskActivity,
   type HostTaskActivityCompanion,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { AgentActivityState } from './agentActivity';
 
 type Status = AgentActivityState['status'];

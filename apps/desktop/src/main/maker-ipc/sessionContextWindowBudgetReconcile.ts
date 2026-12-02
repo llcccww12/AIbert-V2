@@ -11,7 +11,7 @@
  * the shared state module's (sessionContextWindowBudgetState.ts).
  */
 import { eq } from 'drizzle-orm';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { dbToMakerAgentKind, isPluginEngineKind } from '../../shared/agentKindConversion.js';
 import { getDbClient } from '../localDb/client/current.js';
 import { sessions } from '../localDb/schema.js';

@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { JSONContent } from '@tiptap/core';
-import { leadingSlashInvocation } from '@cindy/maker-shared';
+import { leadingSlashInvocation } from '@aibert/maker-shared';
 import type { InstalledGhost } from '../../../shared/ghost';
 import {
   installedGhostLogicalIdentity,
   installedGhostStoragePart,
 } from '../../../shared/pluginIdentity';
-import { getWorkdirDisabledGhostIds, useWorkdirDisabledGhostIds } from '@/cindy-brain/ghostWorkdirFilter';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { getWorkdirDisabledGhostIds, useWorkdirDisabledGhostIds } from '@/plugin-runtime/ghostWorkdirFilter';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import {
   getDraft as getComposerDraft,
   plainTextToTiptapDoc,

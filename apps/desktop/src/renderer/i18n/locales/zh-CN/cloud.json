@@ -1,10 +1,10 @@
 {
   "settings": {
     "wechatBot": {
-      "introOnHost": "连接后，你发给该微信连接的私聊消息会进入 {{name}} 上的 Cindy。授权网页由腾讯提供，页面中可能显示 OpenClaw。"
+      "introOnHost": "连接后，你发给该微信连接的私聊消息会进入 {{name}} 上的 AIbert。授权网页由腾讯提供，页面中可能显示 OpenClaw。"
     },
     "devices": {
-      "deleteCloudMessage": "这是一台云端 Cindy。删除后它会与账号断开，无法远程使用，直到主人在 Cindy 里重新登录这台云端 Cindy；任务和文件会保留。"
+      "deleteCloudMessage": "这是一台云端 AIbert。删除后它会与账号断开，无法远程使用，直到主人在 AIbert 里重新登录这台云端 AIbert；任务和文件会保留。"
     }
   },
   "login": {
@@ -13,7 +13,7 @@
       "switchAccount": "换个账号登录"
     },
     "errors": {
-      "LOGIN_OWNERSHIP_MISMATCH": "请用领取云端 Cindy 的账号登录，企业账号请选择 SSO",
+      "LOGIN_OWNERSHIP_MISMATCH": "请用领取云端 AIbert 的账号登录，企业账号请选择 SSO",
       "LOGIN_AUTH_UPGRADE_REQUIRED": "云端登录服务需要更新，请稍后重试。",
       "CLOUD_SETTINGS_ACCESS_DENIED": "$t(cloudSettings.refusal.CLOUD_SETTINGS_ACCESS_DENIED)",
       "CLOUD_SETTINGS_MEMBER_SUSPENDED": "$t(cloudSettings.refusal.CLOUD_SETTINGS_MEMBER_SUSPENDED)",
@@ -43,15 +43,15 @@
     "storageDiskLabel": "磁盘空间",
     "storageDiskUnknown": "无法读取磁盘容量，请重试。",
     "storageTitle": "{{name}} 的存储空间",
-    "storageDescription": "数据库和媒体缓存保存在云端，磁盘容量固定。Cindy 不会自动删除历史记录。",
+    "storageDescription": "数据库和媒体缓存保存在云端，磁盘容量固定。AIbert 不会自动删除历史记录。",
     "storageDisk": "已用 {{used}}，共 {{total}}，剩余 {{free}}",
     "storageDiskLow": "磁盘剩余不足 10%，用完后将无法工作。",
     "storageCleanupTitle": "清理与维护",
     "wecomGroupHint": "用于自动操作的完成通知。粘贴企微群机器人的 Webhook URL，URL 会加密保存在 {{name}}。",
     "imReadFailed": "未能读取新对话配置，请检查连接后重试。",
     "imReadTooLarge": "配置过大，无法读取。",
-    "title": "云端 Cindy 设置",
-    "choose": "选择要设置的云端 Cindy",
+    "title": "云端 AIbert 设置",
+    "choose": "选择要设置的云端 AIbert",
     "open": "打开设置",
     "offline": "未连接",
     "unsupported": "暂不支持在客户端修改设置，请在网页端修改",
@@ -91,7 +91,7 @@
     "authConnected": "已连接",
     "authDisconnected": "未连接",
     "cliDetect": {
-      "groupLabel": "检测到云端 Cindy 上的 CLI",
+      "groupLabel": "检测到云端 AIbert 上的 CLI",
       "action": "使用它的账号",
       "hintLoggedIn": "检测到 {{cli}} 已登录，可使用它的账号接入",
       "hintInstalled": "检测到已安装 {{cli}}"
@@ -107,18 +107,18 @@
     "instance": {
       "upgradeNow": "立即更新",
       "upgradeConfirmTitle": "更新“{{name}}”？",
-      "upgradeConfirm": "更新云端 Cindy",
+      "upgradeConfirm": "更新云端 AIbert",
       "upgradeDescription": "会在没有任务运行时开始，更新期间暂时不能使用。",
       "upgradeQueued": "已安排更新，会在没有任务运行时开始。",
-      "title": "云端 Cindy",
+      "title": "云端 AIbert",
       "refresh": "刷新状态",
       "wake": "唤醒",
       "sleep": "休眠",
       "sleepTitle": "休眠“{{name}}”？",
       "sleepBody": "休眠后远程连接、IM 机器人和定时任务都会停止。唤醒后继续运行。",
-      "sleepConfirm": "休眠云端 Cindy",
+      "sleepConfirm": "休眠云端 AIbert",
       "currentVersion": "当前版本",
-      "versionSource": "与本机 Cindy 分开更新",
+      "versionSource": "与本机 AIbert 分开更新",
       "availableVersion": "可用更新",
       "unknown": "未知",
       "revisionAvailable": "有更新",
@@ -225,21 +225,21 @@
       "wakeAfterUpdate": "更新完成后可唤醒"
     },
     "onboarding": {
-      "subtitle": "领取和管理你的云端 Cindy",
-      "preview": "交互预览 · 模拟数据，不会真的创建云端 Cindy",
-      "loading": "正在读取你的云端 Cindy…",
-      "emptyTitle": "还没有云端 Cindy",
+      "subtitle": "领取和管理你的云端 AIbert",
+      "preview": "交互预览 · 模拟数据，不会真的创建云端 AIbert",
+      "loading": "正在读取你的云端 AIbert…",
+      "emptyTitle": "还没有云端 AIbert",
       "emptyDescription": "领取后会出现在「我的设备」里，可以像其他设备一样远程控制。",
-      "claim": "领取云端 Cindy",
-      "defaultNameSole": "云端 Cindy",
-      "readFailed": "无法读取云端 Cindy，请重试。",
+      "claim": "领取云端 AIbert",
+      "defaultNameSole": "云端 AIbert",
+      "readFailed": "无法读取云端 AIbert，请重试。",
       "loginFailed": "无法打开登录页，请检查系统浏览器设置",
       "needsLogin": "需要登录",
       "wakeAndLogin": "唤醒并重新登录",
       "asleepNeedsLogin": "已休眠，需重新登录",
       "ready": "已就绪",
-      "starting": "正在启动云端 Cindy…",
-      "initialize": "登录云端 Cindy",
+      "starting": "正在启动云端 AIbert…",
+      "initialize": "登录云端 AIbert",
       "reopenLogin": "重新打开登录页",
       "openSettings": "设置",
       "loginDescription": "在浏览器中用当前账号登录",
@@ -252,24 +252,24 @@
       "claimNotDone": "领取失败",
       "claimUnreadable": "操作结果尚未确认，可查询原操作结果。",
       "capacity": "已用 {{used}} / {{limit}} 台",
-      "capacityRemaining": "还可以再领取 {{n}} 台。新的云端 Cindy 需要单独登录，现有的不受影响。",
+      "capacityRemaining": "还可以再领取 {{n}} 台。新的云端 AIbert 需要单独登录，现有的不受影响。",
       "capacityFull": "已达上限，如需更多请联系管理员调整。",
       "claimAnother": "再领取一台",
-      "claimAnotherTitle": "再领取一台云端 Cindy",
-      "claimAnotherBody": "将为你新建一台云端 Cindy，和现有的互不影响。新的一台需要先登录才能使用。"
+      "claimAnotherTitle": "再领取一台云端 AIbert",
+      "claimAnotherBody": "将为你新建一台云端 AIbert，和现有的互不影响。新的一台需要先登录才能使用。"
     },
     "authNotDone": "授权失败",
     "authChecking": "正在授权…",
     "authProgressUnreadable": "授权进度读取失败，请重试。",
     "mcpRemoveBody": "移除后，{{name}} 上保存的 Token 和请求头会被删除。",
     "refusal": {
-      "CLOUD_SETTINGS_ACCESS_DENIED": "这个账号还没有获准使用云端 Cindy，请联系管理员开通。",
-      "CLOUD_SETTINGS_MEMBER_SUSPENDED": "你的账号已停用云端 Cindy，或授权已到期，数据仍然保留。请联系管理员。",
-      "CLOUD_SETTINGS_ADMISSION_CLOSED": "你所在的企业暂时不发放新的云端 Cindy，请联系管理员。",
-      "CLOUD_SETTINGS_ADMISSION_NOT_LISTED": "你的账号还没有获准领取云端 Cindy，请联系管理员把你加入名单。",
-      "CLOUD_SETTINGS_ADMISSION_FULL": "你所在企业的云端 Cindy 数量已达上限，请联系管理员。",
-      "CLOUD_SETTINGS_QUOTA_EXCEEDED": "你的云端 Cindy 数量已达上限，请联系管理员调整。",
-      "CLOUD_SETTINGS_INSTANCE_TRANSFERRED": "这台云端 Cindy 已转交给他人，不能再唤醒。如需继续使用，请联系管理员。",
+      "CLOUD_SETTINGS_ACCESS_DENIED": "这个账号还没有获准使用云端 AIbert，请联系管理员开通。",
+      "CLOUD_SETTINGS_MEMBER_SUSPENDED": "你的账号已停用云端 AIbert，或授权已到期，数据仍然保留。请联系管理员。",
+      "CLOUD_SETTINGS_ADMISSION_CLOSED": "你所在的企业暂时不发放新的云端 AIbert，请联系管理员。",
+      "CLOUD_SETTINGS_ADMISSION_NOT_LISTED": "你的账号还没有获准领取云端 AIbert，请联系管理员把你加入名单。",
+      "CLOUD_SETTINGS_ADMISSION_FULL": "你所在企业的云端 AIbert 数量已达上限，请联系管理员。",
+      "CLOUD_SETTINGS_QUOTA_EXCEEDED": "你的云端 AIbert 数量已达上限，请联系管理员调整。",
+      "CLOUD_SETTINGS_INSTANCE_TRANSFERRED": "这台云端 AIbert 已转交给他人，不能再唤醒。如需继续使用，请联系管理员。",
       "CLOUD_SETTINGS_TRANSFER_IN_PROGRESS": "正在复制转交的文件，几分钟后恢复可用。"
     },
     "piKernel": {
@@ -277,7 +277,7 @@
       "selectionInvalid": "选定的 Pi 版本不可用，请安装一个版本来恢复。",
       "current": "当前版本：{{version}}",
       "notInstalled": "尚未安装 Pi 版本",
-      "restartRequired": "安装后请重启 Cindy 后台服务。",
+      "restartRequired": "安装后请重启 AIbert 后台服务。",
       "refresh": "刷新",
       "source": "来源",
       "official": "官方",

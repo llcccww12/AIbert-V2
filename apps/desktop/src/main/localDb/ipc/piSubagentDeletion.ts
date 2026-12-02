@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { getUserDataDir } from '../../userDataPath.js';
 
-import { clearPiSubagentDeletedTombstone } from '@cindy/maker-core/pi-subagent-runs';
+import { clearPiSubagentDeletedTombstone } from '@aibert/maker-core/pi-subagent-runs';
 
 let cancelImpl: ((sessionId: string) => void) | null = null;
 

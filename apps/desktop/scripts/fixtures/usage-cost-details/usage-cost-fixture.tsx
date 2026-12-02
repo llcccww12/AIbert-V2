@@ -1,8 +1,8 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { mountPage, subscription } from '../../ui-page/harness';
 import { MessageActionBar } from '../../../src/renderer/components/chat/MessageActionBar';
-import type { UsageCostRow } from '@cindy/maker-shared/usage-cost-details';
-import type { GenerationTrace } from '@cindy/maker-shared/usage-format';
+import type { UsageCostRow } from '@aibert/maker-shared/usage-cost-details';
+import type { GenerationTrace } from '@aibert/maker-shared/usage-format';
 
 /** A turn of `requests` model requests: mostly quick answers, a deep think now and then. */
 function fixtureTrace(requests: number, shape: 'full' | 'unreported' | 'strokes-only' | 'empty'): GenerationTrace {

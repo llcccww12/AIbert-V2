@@ -1,4 +1,4 @@
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
 /**
  * sessionRightStatus —— 会话行右侧状态槽的档位判定(纯函数,便于单测)。
  *
@@ -23,9 +23,9 @@ import {
   resolveCollapsedGroupRightStatus,
   type SessionRightStatus,
   type SessionInterruptionState,
-} from '@cindy/maker-shared/session-activity';
+} from '@aibert/maker-shared/session-activity';
 
-type SessionRow = import('@cindy/maker-shared/session-list').RemoteSessionListItem;
+type SessionRow = import('@aibert/maker-shared/session-list').RemoteSessionListItem;
 export type MobileSessionRightStatus = SessionRightStatus;
 
 export function latestMobileSessionRow(item: SessionRow): SessionRow {
@@ -99,10 +99,10 @@ function isRowRunning(row: SessionRow): boolean {
 
 /** Group header mirrors the latest run; collapsed errors remain discoverable. */
 export function resolveMobileSessionRowStatus(
-  item: import('@cindy/maker-shared/session-list').RemoteSessionListItem,
+  item: import('@aibert/maker-shared/session-list').RemoteSessionListItem,
   running: boolean,
   expanded = false,
-): { status: MobileSessionRightStatus; target: import('@cindy/maker-shared/session-list').RemoteSessionListItem } {
+): { status: MobileSessionRightStatus; target: import('@aibert/maker-shared/session-list').RemoteSessionListItem } {
   const children = item.automationGroup?.items;
   const latest = latestMobileSessionRow(item);
   const error = children?.find((row) => resolveSingleRowStatus(row, false) === 'error');

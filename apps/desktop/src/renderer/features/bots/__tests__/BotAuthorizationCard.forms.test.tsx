@@ -5,7 +5,7 @@ import {
   BotAuthorizationService,
   type BotAuthorizationAdapter,
 } from '../../../../main/maker-ipc/botAuthorizationService';
-import { sanitizeBotAuthorizationMetaForRemote } from '../../../../main/cindy-brain/ghostSetupInteractionBridge';
+import { sanitizeBotAuthorizationMetaForRemote } from '../../../../main/plugin-runtime/ghostSetupInteractionBridge';
 import {
   readBotAuthorizationCard,
   type BotAuthorizationCard,

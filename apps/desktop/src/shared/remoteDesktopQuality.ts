@@ -1,4 +1,4 @@
-import type { RemoteDesktopVideoSettings } from '@cindy/device-link';
+import type { RemoteDesktopVideoSettings } from '@aibert/device-link';
 
 /** Host-owned meaning of each viewer quality tier. Viewers only send the tier,
  * so these values can be tuned without a coordinated viewer release.

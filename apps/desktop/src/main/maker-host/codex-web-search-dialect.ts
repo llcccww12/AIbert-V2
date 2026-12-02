@@ -1,4 +1,4 @@
-import type { RecoveryRule } from '@cindy/anthropic-compat-proxy';
+import type { RecoveryRule } from '@aibert/anthropic-compat-proxy';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

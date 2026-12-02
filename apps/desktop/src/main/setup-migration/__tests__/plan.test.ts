@@ -15,7 +15,7 @@ describe('buildSetupPlan', () => {
             plugin({ ghostId: 'cindy-github', pluginId: null, source: 'builtin', enabled: true }),
           ],
         }),
-        ghosts: [{ ghostId: 'cindy-github', namespace: null, instanceKey: '_root__cindy-github', enabled: true, builtin: true }],
+        ghosts: [{ ghostId: 'cindy-github', namespace: null, instanceKey: '_root__aibert-github', enabled: true, builtin: true }],
         catalog: new Map([
           ['plg_gmail', { pluginId: 'plg_gmail', releaseId: 'r2', version: '2.0.0', consent: installFacts('gmail') }],
         ]),

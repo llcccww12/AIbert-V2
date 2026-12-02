@@ -11,7 +11,7 @@
  * bridge 既有行为 (无远端能力的环境)。
  */
 
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 
 export interface RemoteSessionStartEnsureResult {
   remoteCodexDaemonRebootstrapped?: true;

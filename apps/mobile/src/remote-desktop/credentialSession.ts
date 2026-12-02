@@ -2,12 +2,12 @@ import {
   REMOTE_DESKTOP_CHANNEL,
   type RemoteCredentialRequest,
   type RemoteDesktopRequest,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import {
   getMobileAuthOwner,
   isMobileAuthOwnerCurrent,
 } from "@/auth/authOwnerGeneration";
-import { remoteCredentials } from "../../modules/cindy-remote-credentials/src";
+import { remoteCredentials } from "../../modules/aibert-remote-credentials/src";
 import { credentialStep } from "./credentialDiagnostics";
 
 type Invoke = <T>(

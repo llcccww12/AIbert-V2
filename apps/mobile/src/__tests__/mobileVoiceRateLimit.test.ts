@@ -9,7 +9,7 @@ vi.mock('@/session/mobileRealtimeAudio', () => ({
   startMobileRealtimeAudio: vi.fn(),
 }));
 
-import type { AsrEvent, AsrProvider, AudioTrace } from '@cindy/voice-input-core';
+import type { AsrEvent, AsrProvider, AudioTrace } from '@aibert/voice-input-core';
 import { ApiError } from '@/api/client';
 import { i18n } from '@/i18n';
 import type { StoredMobileVoiceCredential } from '@/session/mobileVoiceCredentialStore';

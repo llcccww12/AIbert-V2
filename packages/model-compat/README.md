@@ -1,4 +1,4 @@
-# Cindy model compatibility
+# AIbert model compatibility
 
 This package owns provider protocol corrections shared by Cindy's existing transports. It combines
 pinned OpenCodex source with Cindy's established fixes. It does not own accounts, model catalogs,
@@ -12,7 +12,7 @@ adapters are listed by symbol, with a reproducible import prefix, in the same ma
 
 ## Entry points and ownership
 
-| Existing Cindy consumer | Shared behavior | Behavior that remains with the consumer |
+| Existing AIbert consumer | Shared behavior | Behavior that remains with the consumer |
 | --- | --- | --- |
 | Codex Responses proxy | Request-owned custom/function and namespace conversion; tool discovery; reverse JSON/SSE conversion; provider parameters and schemas; existing history/input repairs | Effective route resolution, OAuth, model rewriting, Guardian restrictions, server tool injection, recovery lifecycle |
 | Codex Responses → Chat bridge | Existing Code Mode schema/context, upstream provider capabilities, final Chat parameter normalization | Responses/Chat protocol translation and stream transport |
@@ -35,10 +35,10 @@ on an unrelated custom gateway does not opt that gateway into xAI normalization.
 
 | Previous location | Single implementation owner |
 | --- | --- |
-| `anthropic-compat-proxy/src/transform.ts` | `src/cindy/proxy/transform.ts` |
-| Proxy headers / thread-strip controller / vLLM / xAI ModelInput | `src/cindy/proxy/` |
-| `responses-chat-bridge` custom adapter / tool context / null-array repair / shared types | `src/cindy/` |
-| `anthropic-responses-bridge/src/strict-schema.ts` | `src/cindy/strict-schema.ts` |
+| `anthropic-compat-proxy/src/transform.ts` | `src/aibert/proxy/transform.ts` |
+| Proxy headers / thread-strip controller / vLLM / xAI ModelInput | `src/aibert/proxy/` |
+| `responses-chat-bridge` custom adapter / tool context / null-array repair / shared types | `src/aibert/` |
+| `anthropic-responses-bridge/src/strict-schema.ts` | `src/aibert/strict-schema.ts` |
 | Codex host xAI tool sanitizer and tool-choice reconciliation | `src/providers/xai.ts` |
 | Codex host Seed tool/input/reasoning corrections | `src/providers/seed.ts` |
 | Codex host strict gateway tool history | `src/providers/history.ts` |
@@ -91,7 +91,7 @@ identical transport policies share compatibility rules. Conflicting policies rem
 Unclassified gateways retain Cindy's existing route-specific rules; they do not inherit every
 patch for models with a familiar name.
 
-The Cindy supplement in `src/profiles.ts` maps MiMo V2.6 Pro / Flash / Pro UltraSpeed
+The AIbert supplement in `src/profiles.ts` maps MiMo V2.6 Pro / Flash / Pro UltraSpeed
 Chat requests to `thinking.type: enabled|disabled` on the official API and CN/AMS/SGP
 Token Plan endpoints. It does not modify the pinned upstream snapshot, native Responses
 or Anthropic requests. With no requested effort, the provider's default remains intact.

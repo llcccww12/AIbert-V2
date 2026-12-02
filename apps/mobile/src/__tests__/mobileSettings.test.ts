@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { i18n } from '@/i18n';
 import { buildMobileDeviceName } from '@/device-link/mobileDeviceIdentity';
 import { buildMobileSettingsOverview, relayStatusTone } from '@/settings/mobileSettings';
-import { normalizeAgentNetReportedName } from '@cindy/device-link';
+import { normalizeAgentNetReportedName } from '@aibert/device-link';
 
 // 文案已 i18n 化;固定 zh-CN 让字面量断言与语言环境解耦(全局 mock 默认 en-US)。
 beforeAll(async () => {
@@ -77,7 +77,7 @@ describe('mobile settings overview', () => {
       'testID="settings.devServerEnvironment"',
     );
     expect(environmentSource).toContain(
-      "process.env.EXPO_PUBLIC_CINDY_AUTH_REGION === 'dev'",
+      "process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION === 'dev'",
     );
     expect(environmentSource).not.toContain('TextInput');
     expect(switchStart).toBeGreaterThan(-1);
@@ -271,7 +271,7 @@ describe('mobile settings overview', () => {
     expect(source).toContain('subscribeMobileVoiceDictionaryCache(() => {');
   });
 
-  it('always shows privacy policy + user agreement (regional links via legalLinks) above the cn-only App filing number', () => {
+  it('shows pending legal details for privacy policy, user agreement and the cn-only filing number', () => {
     const source = readTextLf(resolve(process.cwd(), 'app/settings.tsx'), 'utf8');
     const filingCardIndex = source.indexOf("title={t('settings.legal.sectionTitle')}");
     const analyticsRowIndex = source.indexOf('testID="settings.analyticsToggleRow"');
@@ -281,20 +281,13 @@ describe('mobile settings overview', () => {
     const filingNumberIndex = source.indexOf('testID="settings.appFilingNumber"');
     const accountActionsIndex = source.indexOf('testID="settings.accountActions"');
 
-    // 链接不再本地写死:与登录页共用 legalLinks 区域分流单点(cindy.cn / cindy.app)
-    expect(source).toContain("import { LEGAL_LINKS } from '@/config/legalLinks';");
-    expect(source).toContain('Linking.openURL(LEGAL_LINKS.privacyPolicy)');
-    expect(source).toContain('Linking.openURL(LEGAL_LINKS.termsOfService)');
-    expect(source).not.toContain('PRIVACY_POLICY_URL');
-    expect(source).not.toContain('cindy.cn/privacy');
-    expect(source).not.toContain('cindy.app/privacy');
-    expect(source).toContain("accessibilityLabel={t('settings.legal.openPrivacyPolicy')}");
-    expect(source).toContain("accessibilityLabel={t('settings.legal.openUserAgreement')}");
-    expect(source).toContain('accessibilityRole="link"');
-    expect(source).toContain("label={t('settings.legal.privacyPolicy')}");
-    expect(source).toContain("label={t('settings.legal.userAgreement')}");
-    expect(source).toContain("label={t('settings.legal.appFilingNumber')}");
-    expect(source).toContain('value="沪ICP备11033765号-89A"');
+    const legalCard = source.slice(filingCardIndex, source.indexOf('</SettingsGroup>', filingNumberIndex));
+    expect(source).toContain("const LEGAL_DETAILS_PENDING = '待AIbert工程师填写';");
+    expect(legalCard).not.toContain('onPress=');
+    for (const row of ['privacyPolicy', 'userAgreement', 'appFilingNumber']) {
+      expect(legalCard).toContain(`label={t('settings.legal.${row}')}`);
+      expect(legalCard.split(`testID="settings.${row}"`)[1]?.trimStart().startsWith('value={LEGAL_DETAILS_PENDING}')).toBe(true);
+    }
     expect(filingCardIndex).toBeGreaterThan(-1);
     expect(privacyRowIndex).toBeGreaterThan(filingCardIndex);
     expect(userAgreementRowIndex).toBeGreaterThan(privacyRowIndex);

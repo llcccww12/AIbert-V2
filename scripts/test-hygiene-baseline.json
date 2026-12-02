@@ -153,28 +153,28 @@
     "apps/desktop/src/main/bot-import/__tests__/openclawCronWorker.test.ts": {
       "sourceReads": 3
     },
-    "apps/desktop/src/main/cindy-brain/__tests__/builtinGhostProvisioner.test.ts": {
+    "apps/desktop/src/main/plugin-runtime/__tests__/builtinGhostProvisioner.test.ts": {
       "sourceReads": 1
     },
-    "apps/desktop/src/main/cindy-brain/__tests__/byokImageChannel.test.ts": {
+    "apps/desktop/src/main/plugin-runtime/__tests__/byokImageChannel.test.ts": {
       "sourceReads": 1
     },
-    "apps/desktop/src/main/cindy-brain/__tests__/downloadLifecycle.test.ts": {
+    "apps/desktop/src/main/plugin-runtime/__tests__/downloadLifecycle.test.ts": {
       "sourceReads": 1
     },
-    "apps/desktop/src/main/cindy-brain/__tests__/GhostManager.test.ts": {
+    "apps/desktop/src/main/plugin-runtime/__tests__/GhostManager.test.ts": {
       "realWaits": 1
     },
-    "apps/desktop/src/main/cindy-brain/__tests__/ghostUserDataRelocation.test.ts": {
+    "apps/desktop/src/main/plugin-runtime/__tests__/ghostUserDataRelocation.test.ts": {
       "sourceReads": 1
     },
-    "apps/desktop/src/main/cindy-brain/__tests__/pluginModelPrefsIpc.test.ts": {
+    "apps/desktop/src/main/plugin-runtime/__tests__/pluginModelPrefsIpc.test.ts": {
       "sourceReads": 1
     },
-    "apps/desktop/src/main/cindy-make/__tests__/stateBroadcast.test.ts": {
+    "apps/desktop/src/main/personal-build/__tests__/stateBroadcast.test.ts": {
       "resetModules": 1
     },
-    "apps/desktop/src/main/cindy-make/__tests__/versionStartup.test.ts": {
+    "apps/desktop/src/main/personal-build/__tests__/versionStartup.test.ts": {
       "resetModules": 1,
       "realWaits": 1
     },
@@ -481,7 +481,7 @@
     "apps/desktop/src/renderer/__tests__/chatInputSteerShortcut.test.ts": {
       "sourceReads": 3
     },
-    "apps/desktop/src/renderer/__tests__/cindyMakeInlineEntry.test.ts": {
+    "apps/desktop/src/renderer/__tests__/aibertMakeInlineEntry.test.ts": {
       "sourceReads": 2
     },
     "apps/desktop/src/renderer/__tests__/composerChipPresentation.test.tsx": {
@@ -953,16 +953,16 @@
     "packages/maker-core/src/agents/codex/native-auto-review-policy.test.ts": {
       "sourceReads": 2
     },
-    "packages/maker-core/src/agents/pi/__tests__/cindySubagentForeground.test.ts": {
+    "packages/maker-core/src/agents/pi/__tests__/aibertSubagentForeground.test.ts": {
       "realWaits": 2
     },
-    "packages/maker-core/src/agents/pi/__tests__/cindySubagentParentWatchdog.test.ts": {
+    "packages/maker-core/src/agents/pi/__tests__/aibertSubagentParentWatchdog.test.ts": {
       "realWaits": 2
     },
-    "packages/maker-core/src/agents/pi/__tests__/cindySubagentRunner.test.ts": {
+    "packages/maker-core/src/agents/pi/__tests__/aibertSubagentRunner.test.ts": {
       "realWaits": 1
     },
-    "packages/maker-core/src/agents/pi/__tests__/cindySubagentSource.test.ts": {
+    "packages/maker-core/src/agents/pi/__tests__/aibertSubagentSource.test.ts": {
       "sourceReads": 3
     },
     "packages/maker-core/src/agents/pi/__tests__/pi-auto-review-dispatch.test.ts": {

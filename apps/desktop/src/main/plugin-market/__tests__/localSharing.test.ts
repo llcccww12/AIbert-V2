@@ -9,11 +9,11 @@ import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
 import JSZip from 'jszip';
-import { GhostManager, type GhostManagerOptions } from '../../cindy-brain/GhostManager.js';
-import { projectPluginPublishingSource } from '../../cindy-brain/pluginPublishingSource.js';
-import { runGhostSnapshotWorkerRequest } from '../../cindy-brain/ghostSnapshotWorkerProcess.js';
+import { GhostManager, type GhostManagerOptions } from '../../plugin-runtime/GhostManager.js';
+import { projectPluginPublishingSource } from '../../plugin-runtime/pluginPublishingSource.js';
+import { runGhostSnapshotWorkerRequest } from '../../plugin-runtime/ghostSnapshotWorkerProcess.js';
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity.js';
-import { pluginHasToolUi, pluginToolVisible } from '@cindy/plugin-protocol';
+import { pluginHasToolUi, pluginToolVisible } from '@aibert/plugin-protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const io = vi.hoisted(() => ({
@@ -27,9 +27,9 @@ vi.mock('node:fs/promises', () => ({ default: { mkdtemp: io.mkdir, writeFile: io
 vi.mock('../../authManager.js', () => ({ getAuthState: io.auth, getActiveAuthRealm: () => 'global', getAccessToken: () => 'owner-token', refresh: io.refresh }));
 vi.mock('../../appSessionState.js', () => ({ activeOwnerScopeKey: () => 'owner', isAppSessionBoundaryPending: () => false }));
 vi.mock('../../clientEndpointsService.js', () => ({ getBuildClientEndpoint: (name: string) => name === io.missing ? null : name === 'shareBaseUrl' ? 'https://share.example.test' : 'https://plugin.example.test' }));
-vi.mock('../../cindy-brain/index.js', () => ({ getGhostManager: () => ({ list: io.list, inspect: io.inspect }), installLocalPluginSharePackage: io.install }));
+vi.mock('../../plugin-runtime/index.js', () => ({ getGhostManager: () => ({ list: io.list, inspect: io.inspect }), installLocalPluginSharePackage: io.install }));
 vi.mock('../download.js', () => ({ downloadVerifiedPlugin: io.download }));
-vi.mock('../../cindy-brain/exportGhostPackage.js', () => ({ inspectInstalledGhostPackageContent: io.content, snapshotInstalledGhostPackage: io.snapshot }));
+vi.mock('../../plugin-runtime/exportGhostPackage.js', () => ({ inspectInstalledGhostPackageContent: io.content, snapshotInstalledGhostPackage: io.snapshot }));
 vi.mock('../../plugin-publisher/putObject.js', () => ({ putLocalFile: io.put, PluginPublisherPutError: class extends Error {} }));
 vi.mock('../../serverApiClient.desktop.js', () => ({ serverApiFetch: io.api, ServerApiError: class extends Error {} }));
 vi.mock('../../textClipboard.js', () => ({ rememberIssuedClipboardText: vi.fn() }));
@@ -39,7 +39,7 @@ vi.mock('../objectUrlPolicy.js', () => ({ pluginObjectUrlOptions: () => undefine
 import { prepareLocalPluginShare as prepareShare, releaseLocalPluginShare, readLocalPluginShare, installLocalPluginShare } from '../localSharing.js';
 import { ghostInstallApprovalToken } from '../../../shared/ghost.js';
 import type { ShareContent, ShareOptions } from '../../../shared/share.js';
-const realPackages = await vi.importActual<typeof import('../../cindy-brain/exportGhostPackage.js')>('../../cindy-brain/exportGhostPackage.js');
+const realPackages = await vi.importActual<typeof import('../../plugin-runtime/exportGhostPackage.js')>('../../plugin-runtime/exportGhostPackage.js');
 
 const operation = 'operation_00000001';
 const bytes = Buffer.from('frozen-local-package');
@@ -422,7 +422,7 @@ describe('local plugin sharing coordinator', () => {
 it('shares an installed package with missing HTML without granting UI to its recipient', async () => {
   const fsp = fs.promises;
   const root = await fsp.realpath(await fsp.mkdtemp(path.join(os.tmpdir(), 'cindy-share-missing-ui-')));
-  const raw = { ...manifest, minCindyVersion: '0.1.122-beta', tools: [{ name: 'run', description: 'Run' }],
+  const raw = { ...manifest, minHostVersion: '0.1.122-beta', tools: [{ name: 'run', description: 'Run' }],
     mcpApps: { ui: { resources: [{ uri: 'ui://page', file: 'ui/page.html' }], tools: { run: { resourceUri: 'ui://page' } } } } };
   const opts: GhostManagerOptions = { getRootDir: () => path.join(root, 'sender'),
     sourcesForInstance: (record, receipt) => ({ publishingSource: projectPluginPublishingSource(record, receipt, { kind: 'absent' }) }),

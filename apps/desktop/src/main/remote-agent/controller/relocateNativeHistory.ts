@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { isProviderSharePeer } from '@cindy/device-link';
+import { isProviderSharePeer } from '@aibert/device-link';
 import { isProviderShareAgentDeviceId } from '../../../shared/providerShare.js';
 import { getActiveAppSession } from '../../appSessionState';
 import { createNativeHistoryTransfer, transferNativeHistory, type NativeHistoryEndpoint } from '../nativeHistoryTransfer';

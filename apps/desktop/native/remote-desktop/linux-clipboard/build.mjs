@@ -23,7 +23,7 @@ for (const [mode, extension] of [
     path.join(output, protocol + '.' + extension),
   ]);
 const flags = run('pkg-config', ['--cflags', '--libs', 'wayland-client', 'json-c']).split(/\s+/);
-const binary = path.join(output, 'cindy-linux-desktop-clipboard');
+const binary = path.join(output, 'aibert-linux-desktop-clipboard');
 run('cc', [
   '-std=c11',
   '-Wall',

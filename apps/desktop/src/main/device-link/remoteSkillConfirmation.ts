@@ -1,4 +1,4 @@
-import { REMOTE_RESOURCE_INVOKE_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_INVOKE_CHANNEL } from '@aibert/device-link';
 import { parseRemoteSkillReceipt, type RemoteSkillReceipt } from '../../shared/remoteSkills';
 
 /** Ordinary Renderer remote invokes cannot authorize a native Skill mutation. */

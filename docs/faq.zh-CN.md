@@ -44,7 +44,7 @@ Cindy 另外提供：
 - 中国版。
 
 > 同名提醒：本仓库里 Cindy 自己的多 Agent 组件内部代号也叫 **Orca**（例如
-> `docs/dev-rules/orca-team-architecture.md` 和 `cindy_orca` 工具）。它是 Cindy 的一部分，
+> `docs/dev-rules/orca-team-architecture.md` 和 `aibert_orca` 工具）。它是 Cindy 的一部分，
 > 与 Stably 的 Orca 无关。
 
 ## 能让多个 Agent 并行写代码，并跟进 PR 吗？

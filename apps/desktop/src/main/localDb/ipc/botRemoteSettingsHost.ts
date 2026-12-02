@@ -1,4 +1,4 @@
-import { resolveRemoteText, type RemoteActionInvokeRequest, type RemoteActionInvokeResponse } from '@cindy/device-link';
+import { resolveRemoteText, type RemoteActionInvokeRequest, type RemoteActionInvokeResponse } from '@aibert/device-link';
 import {
   BOT_SETTINGS_HOST_OPS,
   BOT_SETTINGS_PROTOCOL_VERSION,

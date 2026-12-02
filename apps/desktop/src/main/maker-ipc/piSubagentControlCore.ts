@@ -1,12 +1,12 @@
 import path from 'node:path';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import {
   canHostControlPiSubagentRun,
   controlPiSubagentRuns,
   isPiSubagentTerminal,
   listPiSubagentRuns,
   piSubagentRunRoot,
-} from '@cindy/maker-core/pi-subagent-runs';
+} from '@aibert/maker-core/pi-subagent-runs';
 import { throwIpcError } from '../utils/ipcValidate.js';
 
 type LiveSession = Pick<Session, 'agentKind' | 'resumeBackgroundTask' | 'stopBackgroundTask'>;

@@ -27,7 +27,7 @@
 
 import type { AttachedFile, MentionedResource } from '@/lib/fileTypes';
 import type { PastedTextRange, SlashCommandRange } from '@/lib/imageRef';
-import type { AgentInputReference } from '@cindy/maker-shared/agent-input-projection';
+import type { AgentInputReference } from '@aibert/maker-shared/agent-input-projection';
 import type { DeferredUiAssignment } from '@/features/cc-agent/deferredUiAssignment';
 import type { BuiltInSkillDraftIntent } from '@/lib/composerDraftStore';
 

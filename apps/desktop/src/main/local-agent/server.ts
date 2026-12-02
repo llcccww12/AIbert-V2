@@ -581,7 +581,7 @@ export async function createLocalAgentServer(deps: LocalAgentServerDeps) {
           id: run.resumeKey,
           resumed: run.runtime.resumed,
           sessionId,
-          ...(run.runtime.visibleSessionId ? { cindySessionId: run.runtime.visibleSessionId } : {}),
+          ...(run.runtime.visibleSessionId ? { aibertSessionId: run.runtime.visibleSessionId } : {}),
         };
       } catch (error) {
         await closeRun(id, run);

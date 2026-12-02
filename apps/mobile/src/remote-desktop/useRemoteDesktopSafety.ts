@@ -4,8 +4,8 @@ import type {
   RemoteDesktopCapabilities,
   RemoteDesktopLease,
   RemoteDesktopRequest,
-} from "@cindy/device-link";
-import { remotePresentation } from "../../modules/cindy-remote-presentation/src";
+} from "@aibert/device-link";
+import { remotePresentation } from "../../modules/aibert-remote-presentation/src";
 import { useRemoteDesktopPreference } from "./useLockOnExitPreference";
 import {
   ClipboardSync,

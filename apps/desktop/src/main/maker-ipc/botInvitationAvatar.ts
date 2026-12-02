@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
 import { nativeImage } from 'electron';
-import { callCindyMedia } from '../cindy-media/invocationService.js';
-import { resolveSafe, writeBlob } from '../cindy-media/blobStore.desktop.js';
-import { recordBlob, type LedgerDb } from '../cindy-media/ledger.js';
+import { callCindyMedia } from '../local-media/invocationService.js';
+import { resolveSafe, writeBlob } from '../local-media/blobStore.desktop.js';
+import { recordBlob, type LedgerDb } from '../local-media/ledger.js';
 
 /** Consume Core's executable catalog, without embedding a plugin or a model id. */
 export async function prepareBotInvitationAvatar(assertOwner: () => void): Promise<string | null> {

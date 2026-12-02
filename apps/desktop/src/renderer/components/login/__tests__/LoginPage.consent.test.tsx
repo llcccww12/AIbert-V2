@@ -3,8 +3,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CindyAuthClient, reduceAuthFlow, type AuthFlowState } from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+import { AIbertAuthClient, reduceAuthFlow, type AuthFlowState } from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 
 /**
  * 协议同意链路专测(consent PR):
@@ -52,7 +52,7 @@ const CN_TERMS_URL = 'https://cindy.cn/terms';
 const CN_PRIVACY_URL = 'https://cindy.cn/privacy';
 
 async function identifierState(scenario: string): Promise<AuthFlowState> {
-  const client = new CindyAuthClient({
+  const client = new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region: 'cn',
     deviceId: 'consent-harness',
@@ -207,7 +207,7 @@ describe('协议同意行', () => {
     // 链接点击不影响勾选态、不弹同意弹窗
     expect(screen.getByTestId('login-consent-radio').getAttribute('aria-checked')).toBe('false');
     expect(screen.queryByTestId('login-consent-dialog')).toBeNull();
-    // 区域分流单点:测试构建 = cn(未注入 VITE_CINDY_AUTH_REGION)
+    // 区域分流单点:测试构建 = cn(未注入 VITE_AIBERT_AUTH_REGION)
     expect(LEGAL_LINKS.termsOfService).toBe(CN_TERMS_URL);
     expect(LEGAL_LINKS.privacyPolicy).toBe(CN_PRIVACY_URL);
   });

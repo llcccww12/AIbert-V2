@@ -19,7 +19,7 @@
     "version": "版本 {{version}}",
     "notesLabel": "所更之事",
     "updateNow": "即更新",
-    "permissionTitle": "須允 Cindy 安裝應用程式",
+    "permissionTitle": "須允 AIbert 安裝應用程式",
     "permissionBody": "於系統設定中開啟後返回，更新自續。",
     "grantAndUpdate": "允而更新",
     "deniedTitle": "安裝之權柄尚未開",

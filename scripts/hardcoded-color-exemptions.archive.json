@@ -2,22 +2,22 @@
  "note": "Historical whole-file exemptions retired by DS-7 (#4215, 2026-09-10). The audit never reads this file: consumers are approved only by narrow `matches` entries in hardcoded-color-exemptions.json. Kept as the regression list proving these old consumers still block new literal colours (scripts/__tests__/hardcoded-color-audit.test.mjs).",
  "entries": [
   {
-   "glob": "apps/desktop/src/renderer/themes/builtin/cindy-light.ts",
+   "glob": "apps/desktop/src/renderer/themes/builtin/aibert-light.ts",
    "reason": "CINDY token override(决策表 §3 落值,U8 批准)",
    "owner": "D2"
   },
   {
-   "glob": "apps/desktop/src/renderer/themes/builtin/cindy-dark.ts",
+   "glob": "apps/desktop/src/renderer/themes/builtin/aibert-dark.ts",
    "reason": "CINDY token override(决策表 §3 落值,U8 批准)",
    "owner": "D2"
   },
   {
-   "glob": "apps/desktop/src/renderer/themes/__tests__/cindyDecisionData.ts",
+   "glob": "apps/desktop/src/renderer/themes/__tests__/aibertDecisionData.ts",
    "reason": "决策数据冻结(含期望 hex/HSL)",
    "owner": "D2T"
   },
   {
-   "glob": "apps/desktop/src/renderer/themes/__tests__/cindyThemes.test.ts",
+   "glob": "apps/desktop/src/renderer/themes/__tests__/aibertThemes.test.ts",
    "reason": "D2T 单测期望值与 helper(含 hex)",
    "owner": "D2T"
   },
@@ -32,7 +32,7 @@
    "owner": "D1"
   },
   {
-   "glob": "docs/design-rules/cindy-design-system.md",
+   "glob": "docs/design-rules/aibert-design-system.md",
    "reason": "§15 CINDY 色板/三份红 map 文档示例",
    "owner": "D2"
   },
@@ -47,7 +47,7 @@
    "owner": "D2"
   },
   {
-   "glob": "apps/desktop/src/renderer/themes/__tests__/cindyCodeBlockContrast.test.ts",
+   "glob": "apps/desktop/src/renderer/themes/__tests__/aibertCodeBlockContrast.test.ts",
    "reason": "D2-6 hljs 落档:hljs 主题色数据(LIGHT/DARK)+注释引用 default/CINDY 色",
    "owner": "D2"
   },

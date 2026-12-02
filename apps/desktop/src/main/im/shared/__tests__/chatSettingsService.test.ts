@@ -46,7 +46,7 @@ bindImRuntimeFixture({ readDefaults: readImDefaultSettings });
 let db: ReturnType<typeof drizzle>;
 vi.mock('../../../localDb/client/current', () => ({ getDbClient: () => ({ drizzle: db }) }));
 
-const { encodeFeishuLaneUserId } = await import('@cindy/im');
+const { encodeFeishuLaneUserId } = await import('@aibert/im');
 const { sessions } = await import('../../../localDb/schema');
 const { parseImChatSettingsPatch } = await import('../../../../shared/imChatSettings');
 const { imChatRouteOverride } = await import('../chatOverrides');

@@ -1,7 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { ThemeMode } from './tokens';
 import type { ImagePickerAsset } from 'expo-image-picker';
-import { MOBILE_ALBERT_BRAND } from '@/config/branding';
 
 export function supportsAppWallpaper(platform: string) {
   return platform === 'ios';
@@ -16,41 +15,40 @@ export const wallpaperSources = {
     video: () => undefined,
     tile: () => require('../../assets/wallpapers/albert-dunes.webp'),
   },
-  'cindy-whisper': {
+  'whisper': {
     focus: 0.67,
-    image: () => require('../../assets/wallpapers/cindy-whisper.jpg'),
-    video: () => require('../../assets/wallpapers/cindy-whisper.mp4'),
-    tile: () => require('../../assets/wallpapers/cindy-whisper-tile.jpg'),
+    image: () => require('../../assets/wallpapers/aibert-whisper.jpg'),
+    video: () => require('../../assets/wallpapers/aibert-whisper.mp4'),
+    tile: () => require('../../assets/wallpapers/aibert-whisper-tile.jpg'),
   },
-  'cindy-night-glance': {
+  'night-glance': {
     focus: 0.32,
-    image: () => require('../../assets/wallpapers/cindy-night-glance.jpg'),
-    video: () => require('../../assets/wallpapers/cindy-night-glance.mp4'),
-    tile: () => require('../../assets/wallpapers/cindy-night-glance-tile.jpg'),
+    image: () => require('../../assets/wallpapers/aibert-night-glance.jpg'),
+    video: () => require('../../assets/wallpapers/aibert-night-glance.mp4'),
+    tile: () => require('../../assets/wallpapers/aibert-night-glance-tile.jpg'),
   },
-  'cindy-scarlet-stroll': {
+  'scarlet-stroll': {
     focus: 0.6,
-    image: () => require('../../assets/wallpapers/cindy-scarlet-stroll.jpg'),
-    video: () => require('../../assets/wallpapers/cindy-scarlet-stroll.mp4'),
-    tile: () => require('../../assets/wallpapers/cindy-scarlet-stroll-tile.jpg'),
+    image: () => require('../../assets/wallpapers/aibert-scarlet-stroll.jpg'),
+    video: () => require('../../assets/wallpapers/aibert-scarlet-stroll.mp4'),
+    tile: () => require('../../assets/wallpapers/aibert-scarlet-stroll-tile.jpg'),
   },
-  'cindy-neon': {
+  'neon': {
     focus: 0.52,
-    image: () => require('../../assets/wallpapers/cindy-neon.jpg'),
-    video: () => require('../../assets/wallpapers/cindy-neon.mp4'),
-    tile: () => require('../../assets/wallpapers/cindy-neon-tile.jpg'),
+    image: () => require('../../assets/wallpapers/aibert-neon.jpg'),
+    video: () => require('../../assets/wallpapers/aibert-neon.mp4'),
+    tile: () => require('../../assets/wallpapers/aibert-neon-tile.jpg'),
   },
-  'cindy-prism': {
+  'prism': {
     focus: 0.59,
-    image: () => require('../../assets/wallpapers/cindy-prism.jpg'),
-    video: () => require('../../assets/wallpapers/cindy-prism.mp4'),
-    tile: () => require('../../assets/wallpapers/cindy-prism-tile.jpg'),
+    image: () => require('../../assets/wallpapers/aibert-prism.jpg'),
+    video: () => require('../../assets/wallpapers/aibert-prism.mp4'),
+    tile: () => require('../../assets/wallpapers/aibert-prism-tile.jpg'),
   },
 };
 
 export type SceneId = keyof typeof wallpaperSources;
-export const availableWallpaperScenes = (Object.keys(wallpaperSources) as SceneId[])
-  .filter(id => (id === 'albert-dunes') === MOBILE_ALBERT_BRAND);
+export const availableWallpaperScenes = Object.keys(wallpaperSources) as SceneId[];
 export type WallpaperId = 'none' | 'custom' | SceneId;
 export type CustomWallpaperFile = {
   id: string; width: number; height: number; video: 'mp4' | 'mov' | 'm4v' | null;

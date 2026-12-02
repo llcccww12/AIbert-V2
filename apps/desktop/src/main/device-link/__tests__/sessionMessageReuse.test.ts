@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SessionMessageReuse, isListMessagePush, MAX_LIST_MESSAGE_CHARS } from '@cindy/device-link';
+import { SessionMessageReuse, isListMessagePush, MAX_LIST_MESSAGE_CHARS } from '@aibert/device-link';
 import { encodeMessageBodies, versionMessageBody } from '../sessionMessageReuse';
 
 const text = '列表上已收到的完整回复。'.repeat(2000);

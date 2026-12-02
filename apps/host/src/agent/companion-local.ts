@@ -1,6 +1,6 @@
 /** Node ports for the same profile, workspace and canonical-task writers Desktop uses. */
 import { eq } from 'drizzle-orm';
-import { resolveMemoryScopeKey } from '@cindy/maker-core';
+import { resolveMemoryScopeKey } from '@aibert/maker-core';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending, ownerScopedUserDataPath } from '../../../desktop/src/main/appSessionState.js';
 import { getCurrentDbClientSnapshot } from '../../../desktop/src/main/localDb/client/current.js';
 import { botProfiles } from '../../../desktop/src/main/localDb/schema.js';
@@ -9,7 +9,7 @@ import { createBotCanonicalSessionCore } from '../../../desktop/src/main/localDb
 import { reconcileBotProfileFolderCore } from '../../../desktop/src/main/localDb/ipc/botProfileFromFolderCore.js';
 import { setBotProfileAvatarCore } from '../../../desktop/src/main/localDb/ipc/botAvatarProfileCore.js';
 import { decodeBotAvatarImage, validateBotAvatarBuffer } from '../../../desktop/src/main/localDb/ipc/botAvatarBytes.js';
-import { recordBlob } from '../../../desktop/src/main/cindy-media/ledger.js';
+import { recordBlob } from '../../../desktop/src/main/local-media/ledger.js';
 import { createBotMemoryService } from '../../../desktop/src/main/maker-ipc/botMemoryService.js';
 import { createBotProjectNamer, prepareBotProjectWorkspace } from '../../../desktop/src/main/maker-ipc/botProjectMode.js';
 import { listProjectAliases, upsertProjectAlias } from '../../../desktop/src/main/localDb/ipc/projectAliasesCore.js';

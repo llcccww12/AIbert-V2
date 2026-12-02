@@ -18,7 +18,7 @@ import {
   type AgentSessionHandle,
   type Capabilities,
   type TurnContinuationState,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { observeHookTurn } from '../turnObserver';
 import {
   onChannelTurn,
@@ -42,7 +42,7 @@ import {
   HOOK_FEATURE_TURN_REOPEN,
   type HookMessage,
   type TaskDispatchPayload,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 
 import {
   buildHookSessionTitle,
@@ -55,7 +55,7 @@ import {
   type HookSessionRunner,
   type PrepareWorktreeResult,
 } from '../dispatcher';
-import type { HookMediaStore } from '../../cindy-media/hookOutbox';
+import type { HookMediaStore } from '../../local-media/hookOutbox';
 import type { HookBindingStore } from '../bindings';
 import { isPathWithin } from '../paths';
 import { createHookRequestLedger, type HookRequestLedger, type HookTerminalRecord } from '../requestLedger';
@@ -5742,7 +5742,7 @@ describe('official IM question capability', () => {
     d.onConnected('conn-1', c.send, [HOOK_FEATURE_IM_QUESTIONS]);
     d.handleDispatch('conn-1', dispatch({ source: { im, userText: 'hello' } }), c.send);
     await tick();
-    let settle!: (value: import('@cindy/maker-core').InteractionDecision) => void;
+    let settle!: (value: import('@aibert/maker-core').InteractionDecision) => void;
     const answer = vi.fn();
     await fr.calls[0].onQuestion!({ kind: 'ask_user_question', requestId: 'question', delivery: 'async',
       questions: [{ question: 'Which format?', options: [{ label: 'PDF' }] }] },
@@ -5822,9 +5822,9 @@ describe('官方 Telegram 终稿 / 交互卡 / 命令菜单由客户端发布', 
     d.onConnected('conn-1', c.send, [...ALL_FEATURES, HOOK_FEATURE_TELEGRAM_QUESTION_OPS]);
     d.handleDispatch('conn-1', telegramDispatch(), c.send);
     await tick();
-    let settle!: (value: import('@cindy/maker-core').InteractionDecision) => void;
+    let settle!: (value: import('@aibert/maker-core').InteractionDecision) => void;
     const answer = vi.fn();
-    const controls = { answer, settled: new Promise<import('@cindy/maker-core').InteractionDecision>(r => { settle = r; }) };
+    const controls = { answer, settled: new Promise<import('@aibert/maker-core').InteractionDecision>(r => { settle = r; }) };
     const request = { kind: 'ask_user_question' as const, requestId: 'question', delivery: 'async' as const,
       questions: [{ question: 'Which format?', options: [{ label: 'PDF' }] }] };
     const sent = fr.calls[0].onQuestion!(request, controls);

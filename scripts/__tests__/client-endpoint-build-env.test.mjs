@@ -17,22 +17,22 @@ import { resolveReleaseCdnBaseUrl } from '../shared/release-env.mjs';
 
 const tempDirs = [];
 const originalReleaseCdn = process.env.XDT_CDN_BASE_URL;
-const originalCindyAuthRegion = process.env.CINDY_AUTH_REGION;
+const originalCindyAuthRegion = process.env.AIBERT_AUTH_REGION;
 
 afterEach(() => {
   if (originalReleaseCdn === undefined) delete process.env.XDT_CDN_BASE_URL;
   else process.env.XDT_CDN_BASE_URL = originalReleaseCdn;
-  if (originalCindyAuthRegion === undefined) delete process.env.CINDY_AUTH_REGION;
-  else process.env.CINDY_AUTH_REGION = originalCindyAuthRegion;
+  if (originalCindyAuthRegion === undefined) delete process.env.AIBERT_AUTH_REGION;
+  else process.env.AIBERT_AUTH_REGION = originalCindyAuthRegion;
   for (const dir of tempDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('desktop/mobile 构建从 region 清单的 cdnBaseUrl 生成自举环境变量', () => {
   const repoRoot = writeRepoFixtures();
-  delete process.env.CINDY_AUTH_REGION;
+  delete process.env.AIBERT_AUTH_REGION;
 
   assert.deepEqual(desktopClientBuildEnv({ allowEnvOverride: false, repoRoot }), {
-    VITE_CINDY_AUTH_REGION: 'global',
+    VITE_AIBERT_AUTH_REGION: 'global',
     VITE_ENDPOINT_MANIFEST_BASE_URL: 'https://hotfix-global.example.invalid/app',
     VITE_ENDPOINT_MANIFEST_PEER_BASE_URL: 'https://hotfix-cn.example.invalid/app',
   });
@@ -41,16 +41,16 @@ test('desktop/mobile 构建从 region 清单的 cdnBaseUrl 生成自举环境变
     false,
   );
   assert.deepEqual(mobileClientBuildEnv({ authRegion: 'global', repoRoot }), {
-    EXPO_PUBLIC_CINDY_AUTH_REGION: 'global',
+    EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global',
     EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: 'https://hotfix-global.example.invalid/app',
   });
   assert.deepEqual(mobileClientBundleEnv({ authRegion: 'global', repoRoot }), {
-    EXPO_PUBLIC_CINDY_AUTH_REGION: 'global',
+    EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global',
     EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: 'https://hotfix-global.example.invalid/app',
     EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL: 'https://hotfix-cn.example.invalid/app',
   });
   assert.deepEqual(mobileClientBundleEnv({ authRegion: 'dev', repoRoot }), {
-    EXPO_PUBLIC_CINDY_AUTH_REGION: 'dev',
+    EXPO_PUBLIC_AIBERT_AUTH_REGION: 'dev',
     EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: 'https://hotfix-dev.example.invalid/app',
     EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL: 'https://hotfix-global.example.invalid/app',
     EXPO_PUBLIC_CINDY_DEV_RELEASE_ENDPOINT_MANIFEST_BASE_URL:
@@ -62,7 +62,7 @@ test('desktop/mobile 构建从 region 清单的 cdnBaseUrl 生成自举环境变
   );
 });
 
-test('Mobile bundling 进程环境只在 CindyDev 保留 Release 清单基址', () => {
+test('Mobile bundling 进程环境只在 AIbertDev 保留 Release 清单基址', () => {
   const repoRoot = writeRepoFixtures();
   const staleBaseEnv = {
     KEEP_ME: '1',

@@ -1,7 +1,7 @@
 import { mountPage, subscription } from '../../ui-page/harness';
 import { GhostPluginDetailView } from '../../../src/renderer/features/plugin/GhostPluginDetailView';
 import { MessageSourceLabels } from '../../../src/renderer/components/chat/MessageSourceLabels';
-import { GhostInstallConsentContent } from '../../../src/renderer/cindy-brain/GhostInstallConsentHost';
+import { GhostInstallConsentContent } from '../../../src/renderer/plugin-runtime/GhostInstallConsentHost';
 import { toGhostPluginDetail } from '../../../src/renderer/features/plugin/lib/ghostPluginViewModel';
 import { ghostPermissionItems, type InstalledGhost } from '../../../src/shared/ghost';
 import { MyPluginsPage } from '../../../src/renderer/features/plugin/MyPluginsPage';

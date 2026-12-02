@@ -1,4 +1,4 @@
-import { serializeModelRoutes } from '@cindy/maker-shared/model-route';
+import { serializeModelRoutes } from '@aibert/maker-shared/model-route';
 import { CompanionImportSheet } from './CompanionImportSheet';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
@@ -6,7 +6,7 @@ import { randomUUID } from 'expo-crypto';
 import { ActivityIndicator, Alert, Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AudioLines, Brain, Camera, FileText, Hand, History, Info, Link2, MessageCircle, Monitor, Settings2, Sparkles } from 'lucide-react-native';
-import { isInFlightDeviceLinkError, isRemoteSessionDeletionUnknown, resolveRemoteText, type RemoteResource, type RemoteResourceRef, type RemoteText } from '@cindy/device-link';
+import { isInFlightDeviceLinkError, isRemoteSessionDeletionUnknown, resolveRemoteText, type RemoteResource, type RemoteResourceRef, type RemoteText } from '@aibert/device-link';
 import { useAuth } from '@/auth/AuthContext';
 import { Text, TextInput } from '@/components/AppText';
 import { MainWindowActionButton } from '@/components/MobilePrimitives';

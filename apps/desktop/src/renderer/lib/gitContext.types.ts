@@ -39,4 +39,4 @@ export type {
   PrStatusKind,
   PrStatusResult,
   PrStatusFailureReason,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';

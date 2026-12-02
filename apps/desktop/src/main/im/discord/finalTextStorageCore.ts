@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import type { DiscordFinalTextStorage } from '@cindy/im';
+import type { DiscordFinalTextStorage } from '@aibert/im';
 import { atomicWriteFileSync, readAtomicFileSync } from '../../utils/atomicWriteFile';
 
 interface DiscordFinalTextStoragePorts {

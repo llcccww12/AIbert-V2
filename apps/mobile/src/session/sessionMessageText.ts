@@ -1,4 +1,4 @@
-import { joinChatQuoteTextSegments, parseChatQuoteSegments } from '@cindy/maker-shared/chat-quotes';
+import { joinChatQuoteTextSegments, parseChatQuoteSegments } from '@aibert/maker-shared/chat-quotes';
 import {
   parseMobileMarkdown,
   parseMobileMarkdownInlines,

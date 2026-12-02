@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BookOpen, Brain } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { botLearningRows } from '@cindy/maker-shared/bot-learning';
+import { botLearningRows } from '@aibert/maker-shared/bot-learning';
 import { Text } from '@/components/AppText';
 import { useTheme, useThemedStyles, iconSize, iconStroke, typeScale, lineHeight } from '@/theme';
 import type { ThemeColors } from '@/theme';

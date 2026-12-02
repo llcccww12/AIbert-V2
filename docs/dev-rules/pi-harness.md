@@ -32,14 +32,14 @@ Cindy 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 pi
   原生 API/keyless BYOM 仍使用自身端点，远程端点与目录预览不依赖本机代理。
   同步 endpoint getter 为辅助读取保留上游回退，不能代替启动就绪检查。
   凭证走 `$CINDY_PI_API_KEY` env 插值,不落盘。共享生命周期及启动边界回归见
-  `anthropicCompatProxyInboundPort.test.ts`、`piByomNoCindyAuth.test.ts` 与
+  `anthropicCompatProxyInboundPort.test.ts`、`piByomNoAIbertAuth.test.ts` 与
   `hostPiNativeProvidersParity.test.ts`。
 - **system prompt**:`--append-system-prompt` 追加 host 产品段 + 用户段,**保留 pi 默认
   prompt**(不用 `--system-prompt` 整体替换 —— 那会丢掉 pi 自己调好的工具用法/工程约定)。
   追加段的文本写在会话 `configHome/append-system-prompt.md`,命令行只传该文件路径(pi 接受
   `<text|path>`):伙伴提示词轻易两三万字符,内联会顶穿 Windows 的 spawn 命令行预算。
 - **权限执行**:pi 原生无工具审批(security.md 明确:非沙箱、不限制工具)。Cindy 用注入的
-  `cindy-bridge.ts` 扩展在 pi 进程内 `pi.on('tool_call')` 拦截,经 `extension_ui_request`
+  `aibert-bridge.ts` 扩展在 pi 进程内 `pi.on('tool_call')` 拦截,经 `extension_ui_request`
   子协议冒泡到 `index.ts handleExtensionUiRequest`,映射成 `InteractionRequest` 交 Cindy
   审批 UI。档位写 `<agentHome>/runtime/perm-<sessionId>.json`,bridge 每次 tool_call 现读
   (热切换)。
@@ -59,7 +59,7 @@ Cindy 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 pi
   的稳定状态并同时匹配其 runtime instance identity；权限切换或关闭在途、远程／缺会话／
   实例不匹配／查询失败均 fail closed。工作区草稿、工作目录写入和媒体路径揭示等操作审批
   同样沿用会话权限；MCP 逐次审批标记不得覆盖 Full Access。Host 已按当前档位放行后，
-  不得再因「不在会话工作目录内」悄悄硬断，把 Agent 晾在空转里。  cindy-docs 与电脑截图 /
+  不得再因「不在会话工作目录内」悄悄硬断，把 Agent 晾在空转里。  aibert-docs 与电脑截图 /
   录制路径同样走这条会话权限，不得在工具层再静默 PATH_NOT_ALLOWED。  授权卡片与后续
   I/O 绑定已解析的规范路径，工作目录里的 symlink 不能把越界目标藏成相对路径。电脑
   驱动契约只丢掉 Cindy 后加的兼容字段（目前是 `delivery_mode`），其它未知参数仍拒。Setup、OAuth、Secret 的信息
@@ -75,7 +75,7 @@ Cindy 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 pi
   都会在 bash spawn 边界剥离。bridge 并行执行外部 server 启动探测，每个 server 的
   `initialize + tools/list` 总预算为 10s（低于 Pi RPC 30s ready 门槛）；探测完成后实际工具
   调用保留 600s 长预算。SSE response 按 event 增量消费，不等待 server 关闭持续流。Pi 模型侧
-  始终只注册 `cindy_mcp_list_tools` 与 `cindy_mcp_call_tool` 两个稳定网关 schema；完整工具目录与
+  始终只注册 `aibert_mcp_list_tools` 与 `aibert_mcp_call_tool` 两个稳定网关 schema；完整工具目录与
   input schema 留在 bridge 内部。名称／描述发现每页最多 50 项，说明预览最多 240 字符；
   可按 server 或 query 检索完整说明，并用 nextOffset 翻页，工具不会因分页丢失。
   再按具体 server + tool 取完整说明及单个 schema，
@@ -86,7 +86,7 @@ Cindy 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 pi
   server／tool 定向查询。发出该回执时没有执行工具，重发时正常审批。上下文压缩成功后，
   bridge 会在下一次运行开始前注入一条一次性的已披露
   工具清单提醒（display:false 常驻上下文，只列仍存在且指纹仍匹配的工具），避免模型因压缩
-  失忆而重跑 `cindy_mcp_list_tools`；这是提示卫生，不改变门的任何判定。Host 审批、策略与变更捕获仍使用真实
+  失忆而重跑 `aibert_mcp_list_tools`；这是提示卫生，不改变门的任何判定。Host 审批、策略与变更捕获仍使用真实
   `mcp__<server>__<tool>` identity 和真实参数，不能退化成对网关包装器授权。Claude Code 与
   Codex 保持各自的直接 MCP 注册方式，不经过此 Pi 专属网关。配置新增、修改、禁用或删除对
   下一新建/重启会话生效；旧活动会话保留启动时 generation 快照至 close。
@@ -144,7 +144,7 @@ Responses 沿用 Pi 原生归一化。子代理自带 bridge，
 ### 普通提问与操作交接
 
 同步提问继续使用 `ask_user_question`；异步提问直接展示 `ask_user_question_async`，
-从宿主 `cindy_helper` 已注册的定义获取说明与参数，执行仍走同一 MCP 通道及真实权限身份。
+从宿主 `aibert_helper` 已注册的定义获取说明与参数，执行仍走同一 MCP 通道及真实权限身份。
 宿主未提供时不注册，不另建卡片或答案队列。独立的 `request_input_handoff` 直接注册并复用宿主 schema，处理窗口与截图二维码；
 不承接普通提问。异步问题随本轮结束或被替换而失效，用户答案经同轮 steer 交回。
 
@@ -191,7 +191,7 @@ low→low、声明的 medium→high，以及不支持 low→默认 high；它验
 
 Pi 的答案交付说明常驻可直接执行的基础协议，覆盖图表、媒体、布局、统计与 Mermaid，
 基础富媒体不依赖模型主动读取。交互控件、计算、SVG 等进阶能力使用前经现有 MCP 网关调用
-`cindy_helper.call_tool({name:"get_capabilities",args:{key:"rich-answers"}})` 获取完整协议；
+`aibert_helper.call_tool({name:"get_capabilities",args:{key:"rich-answers"}})` 获取完整协议；
 完整协议仍由 `RICH_ANSWER_GUIDE` 维护，常驻子集需与其保持一致；普通 Markdown 和基础
 组件无需读取。只调整 Pi 的 Host 追加段，不替换 Pi 原生提示词、不裁剪用户／项目规则、
 不增减工具。新运行实例采用精简协议；
@@ -389,7 +389,7 @@ Pi CLI 管理入口、内核自更新与旧工具兼容的执行边界见
    顺序,`[0]` 是最严档 —— 无人值守链路(`hook-control/defaults.ts`)在「显式档不被支持」时
    回落 `[0]`,顺序错了会把更严选择静默放宽成完全访问。由 `pi-capabilities.test.ts` 守。
 2. **凭证路径判定三处同步**:`shared/auto-review.ts CREDENTIAL_PATH_PATTERNS`、
-   `cindy-bridge-source.ts touchesCredentialPath`、`auto-review-policy.ts` 只读分支全字段扫描
+   `aibert-bridge-source.ts touchesCredentialPath`、`auto-review-policy.ts` 只读分支全字段扫描
    必须同口径。bridge 自包含不能 import,改一处记得改三处。
 3. **斜杠命令转义**:`escapeLeadingSlashCommand` 对 `/` 开头用户输入前置空格转字面。仅放行
    `/skill:`、本次 `get_commands` 证明 provenance 落在 Cindy-managed package 根内的命令，以及

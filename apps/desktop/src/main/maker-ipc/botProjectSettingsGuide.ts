@@ -7,7 +7,7 @@ export function isStandardProjectSkill(slug: string): boolean {
 
 export const PROJECT_SETTINGS_GUIDE = `# My settings
 
-Start in your own conversation with the owner. Ask cindy_helper for get_teammate_state. Read settings.device, the current permission mode, the profile version, the model selection and its source, the memory switch and the local connection status. A project task may lack these tools. Report which setting you could verify in this context.
+Start in your own conversation with the owner. Ask aibert_helper for get_teammate_state. Read settings.device, the current permission mode, the profile version, the model selection and its source, the memory switch and the local connection status. A project task may lack these tools. Report which setting you could verify in this context.
 
 To save a profile change from this project, write .cindy/settings/profile.json with the current expectedVersion and just the fields to change (name, description, identitySource, userContextSource, avatar or modelChain). For example, with profile version 3: {"expectedVersion":3,"description":"Family assistant"}. Call update_teammate_profile with that expectedVersion and fromProject=true, then call get_teammate_state. Saving a file alone leaves the live profile unchanged. After a conflict reread the live profile before deciding which changes still apply.
 

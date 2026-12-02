@@ -4,7 +4,7 @@
 // with a scripted Anthropic upstream and two ordinary tasks in a test profile.
 // macOS, run from the repo root.
 //   sandbox="handoff-e2e-$(date +%s)"
-//   profile="$(node -p "require('path').join(require('os').homedir(),'Library/Application Support','CindyGlobal-dev2-'+process.argv[1])" "$sandbox")"
+//   profile="$(node -p "require('path').join(require('os').homedir(),'Library/Application Support','AIbertGlobal-dev2-'+process.argv[1])" "$sandbox")"
 //   runDir="$(mktemp -d /tmp/cindy-handoff.XXXXXXXX)"
 //   cdpPort="$(node -e 'const s=require("node:net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')"
 //   mkdir -p "$runDir/cli-home" "$runDir/electron/Electron.app/Contents/MacOS"
@@ -44,7 +44,7 @@ for (const relative of ['.claude', '.claude/projects', '.claude.json']) {
 }
 const port = Number(process.env.CINDY_HANDOFF_E2E_CDP_PORT);
 assert.ok(Number.isSafeInteger(port) && port > 1024 && port <= 65535);
-assert.match(path.basename(profile), /^CindyGlobal-dev2-handoff-e2e(?:-[A-Za-z0-9_-]+)?$/);
+assert.match(path.basename(profile), /^AIbertGlobal-dev2-handoff-e2e(?:-[A-Za-z0-9_-]+)?$/);
 assert.equal(path.dirname(profile), path.join(os.homedir(), 'Library', 'Application Support'));
 assert.equal(process.platform, 'darwin', 'This fixture currently checks macOS Desktop process identity');
 
@@ -102,7 +102,7 @@ const renamePrompt = `把这个会话改名 [rename ${id}]`;
 const dispatchPrompt = `发消息给另一个任务会话 [dispatch ${id}]`;
 const referencePrompt = `让它看一下 [reference ${id}]`;
 const received = [];
-const prefix = 'mcp__cindy_helper__';
+const prefix = 'mcp__aibert_helper__';
 let phase;
 let fixtureError;
 let requestNumber = 0;
@@ -168,7 +168,7 @@ function nextFixtureBlock(body) {
     // the same prompt and reply guidance on every request.
     if (!received.some(content => content.includes(`\n\n${marker}`))) received.push(message);
     console.log('receiver model input', JSON.stringify(message));
-    expectFixtureHint(message, /需要回复时再用 cindy_helper 的 call_tool[\s\S]*name="send_to_session"[\s\S]*只有用户要求你回复，或确实需要回复时才这样做[\s\S]*不要主动只为说“收到”或“好的”回复/, 'message source reply guidance');
+    expectFixtureHint(message, /需要回复时再用 aibert_helper 的 call_tool[\s\S]*name="send_to_session"[\s\S]*只有用户要求你回复，或确实需要回复时才这样做[\s\S]*不要主动只为说“收到”或“好的”回复/, 'message source reply guidance');
     return answer(`receiver-finished-${id}`);
   }
   if (message.includes(`receiver-seed-${id}`)) return answer(`receiver-ready-${id}`);
@@ -176,7 +176,7 @@ function nextFixtureBlock(body) {
   if (phase === 'reference') {
     assert.ok(prompt.includes(referencePrompt), `Unexpected source prompt in reference: ${prompt}`);
     assert.match(message, /\[Referenced conversation\]/);
-    expectFixtureHint(message, new RegExp(`Action: this is the conversation the user referenced\\.[\\s\\S]*Do not send merely because it is referenced[\\s\\S]*cindy_helper's call_tool[\\s\\S]*name="send_to_session"[\\s\\S]*target_session_id="${to}"`), 'reference send guidance');
+    expectFixtureHint(message, new RegExp(`Action: this is the conversation the user referenced\\.[\\s\\S]*Do not send merely because it is referenced[\\s\\S]*aibert_helper's call_tool[\\s\\S]*name="send_to_session"[\\s\\S]*target_session_id="${to}"`), 'reference send guidance');
     return answer(`reference-finished-${id}`);
   }
   const list = prefix + 'list_tools';

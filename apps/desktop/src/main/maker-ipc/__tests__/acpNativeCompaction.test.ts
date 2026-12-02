@@ -11,7 +11,7 @@
  * - 实测耗时：pnpm --dir apps/desktop exec vitest run src/main/maker-ipc/__tests__/acpNativeCompaction.test.ts 约 1 秒。
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { ManualCompactResult } from '@cindy/maker-core';
+import type { ManualCompactResult } from '@aibert/maker-core';
 import {
   compactAcpSessionNatively,
   type AcpCompactableSession,

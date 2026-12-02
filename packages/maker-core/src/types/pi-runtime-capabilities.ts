@@ -54,7 +54,7 @@ export interface PiManagedPackageSkillRuntimeSnapshot {
   runtimeCommandName?: string;
 }
 
-/** Startup-only Cindy approval/assembly fact for this isolated Pi runtime. */
+/** Startup-only AIbert approval/assembly fact for this isolated Pi runtime. */
 export interface PiProjectResourceRuntimeDiagnostic {
   status: import('./pi-project-trust.js').PiProjectTrustStatus;
   reason: string;
@@ -81,7 +81,7 @@ export interface PiProjectResourceRuntimeDiagnostic {
  * through the AgentSessionHandle contract, so old consumers remain compatible.
  */
 export interface PiRuntimeCapabilityManifest {
-  /** Existing Cindy business session key, when the caller supplied one. */
+  /** Existing AIbert business session key, when the caller supplied one. */
   sessionId?: string;
   /** Existing Pi SDK/session file key; no new cross-layer identity is created. */
   sdkSessionId?: string;

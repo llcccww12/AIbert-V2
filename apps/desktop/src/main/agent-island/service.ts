@@ -5,28 +5,28 @@ import { app, dialog, ipcMain, screen, BrowserWindow, type Display, type OpenDia
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { release as getOsRelease } from 'node:os';
-import { TASK_ACTIVITY_SNAPSHOT } from '@cindy/device-link';
-import { taskSnoozeUntil } from '@cindy/maker-shared/live-task-priority';
+import { TASK_ACTIVITY_SNAPSHOT } from '@aibert/device-link';
+import { taskSnoozeUntil } from '@aibert/maker-shared/live-task-priority';
 import { keepInboxCountedTasks, projectHostTaskActivity } from '../device-link/taskActivity.js';
 import { readSessionInboxFacts, type SessionInboxFacts } from '../localDb/sessionInboxFacts.js';
-import { SESSION_ACTIVITY_CHANNEL, type SessionActivityPayload } from '@cindy/device-link';
+import { SESSION_ACTIVITY_CHANNEL, type SessionActivityPayload } from '@aibert/device-link';
 import {
   isTerminalAgentErrorEvent,
   type AgentEvent,
   type InteractionDecision,
   type InteractionRequest,
-} from '@cindy/maker-core';
-import type { SchedulerEvent } from '@cindy/maker-scheduler';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+} from '@aibert/maker-core';
+import type { SchedulerEvent } from '@aibert/maker-scheduler';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   type SessionActivitySnapshot,
   type SessionActivityTransition,
-} from '@cindy/maker-shared/session-activity';
-import { isDefaultDraftSessionTitle } from '@cindy/maker-shared/session-title';
+} from '@aibert/maker-shared/session-activity';
+import { isDefaultDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import {
   isProductTurnCompletionTailEvent,
   isTurnContinuationBoundaryEvent,
-} from '@cindy/maker-shared/turn-continuation';
+} from '@aibert/maker-shared/turn-continuation';
 import type { ApplicationMenuCommand } from '../../shared/applicationMenuCommands.js';
 
 import {
@@ -3597,7 +3597,7 @@ export class AgentIslandService {
    * 处置用户最近一次点的那张卡,且只处置那一张:不是这次点击(被新点击取代,含同一任务的
    * 再次点击)、已过期、或点击后又有新活动(新一轮 / 新报错 / 新完成)都不动,新的提醒照常
    * 留着。一次点击只处置一次。走 appBadge 的 explicit 清除:岛卡、Dock 角标与远程回执即刻
-   * 收掉,重打点也唤不回这张卡;按 cindy-bots-runtime.md 6.2 的合同,任务记录、失败状态与
+   * 收掉,重打点也唤不回这张卡;按 bot-runtime.md 6.2 的合同,任务记录、失败状态与
    * 错误行都不动 —— 错误尾行派生的侧栏红点在报错被横幅 / 重试真正处理前仍会如实出现。
    */
   consumeIslandEntryAlert(

@@ -70,7 +70,7 @@ for (const variant of variants) {
     optimizeDeps: { noDiscovery: true, include: [], entries: [] },
     // Module loading needs no HTTP/WebSocket listener; don't contend with a running dev app.
     server: { middlewareMode: true, watch: { ignored: ['**/*'] }, hmr: { server: createHttpServer() } },
-    ssr: { noExternal: [/^@cindy\//, /^@jackwener\//] },
+    ssr: { noExternal: [/^@aibert\//, /^@jackwener\//] },
     plugins: [{ name: 'evaluation-source-variant', enforce: 'pre', load(id) {
       const file = id.split('?')[0];
       if (variant === 'A' && baselineSources.has(file)) return id.endsWith('?raw')

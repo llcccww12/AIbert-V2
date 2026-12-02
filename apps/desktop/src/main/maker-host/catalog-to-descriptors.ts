@@ -1,7 +1,7 @@
 import { isLegacyGptContextProfile } from './legacy-context-profiles.js';
 import { findContextWindowModels } from '../../shared/sessionContextWindow.js';
 /**
- * catalog-to-descriptors —— 把 @cindy/model-providers 目录派生成 maker-core 的 per-agent
+ * catalog-to-descriptors —— 把 @aibert/model-providers 目录派生成 maker-core 的 per-agent
  * availableModels（ModelDescriptor[]）。
  *
  * 背景：模型清单的 SSoT 已迁到目录（providers.json）。maker-core 不再写死 CLAUDE_MODELS /
@@ -29,8 +29,8 @@ import {
   type CatalogModel,
   type AgentKind,
   isCustomRoutedProvider,
-} from '@cindy/model-providers';
-import type { ModelDescriptor } from '@cindy/maker-core';
+} from '@aibert/model-providers';
+import type { ModelDescriptor } from '@aibert/maker-core';
 import type { ModelCatalogOverrides } from './model-plane/localCatalogOverrides.js';
 
 /** Maker 能力读取面的最小形状；保留数组引用以让已创建 Session 同步看到新目录。 */

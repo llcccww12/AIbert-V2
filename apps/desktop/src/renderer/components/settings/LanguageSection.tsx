@@ -7,7 +7,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import type { ClassicalReplyStyleId } from '@cindy/maker-shared/classical-reply';
+import type { ClassicalReplyStyleId } from '@aibert/maker-shared/classical-reply';
 import { classicalStyleOptions, languageSettings } from './LanguageSection.settings-search';
 import { Select } from '@/components/ui/select';
 import { SettingsCard, SettingsRow, SettingsSection } from '@/components/ui/settings-rows';

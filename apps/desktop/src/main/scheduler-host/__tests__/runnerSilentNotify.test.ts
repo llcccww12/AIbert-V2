@@ -1,9 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
-import type { AgentEvent, Maker, Session, SessionSendResult } from '@cindy/maker-core';
-import type { Scheduler } from '@cindy/maker-scheduler';
-import { SCHEDULER_RUN_ID_VENDOR_OPTION } from '@cindy/maker-scheduler';
-import type { FireContext, Logger, Notifier, Schedule } from '@cindy/maker-scheduler';
+import type { AgentEvent, Maker, Session, SessionSendResult } from '@aibert/maker-core';
+import type { Scheduler } from '@aibert/maker-scheduler';
+import { SCHEDULER_RUN_ID_VENDOR_OPTION } from '@aibert/maker-scheduler';
+import type { FireContext, Logger, Notifier, Schedule } from '@aibert/maker-scheduler';
 
 const mocks = vi.hoisted(() => ({
   executePreRunHook: vi.fn(),

@@ -48,7 +48,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { once } from 'node:events';
 import net from 'node:net';
 import WebSocket, { WebSocketServer } from 'ws';
-import type { AgentNetClient } from '@cindy/agent-net-relay/client';
+import type { AgentNetClient } from '@aibert/agent-net-relay/client';
 import { AgentNetWorkerSocket } from '../workerSocket.js';
 
 const fakeWorker = new URL('data:text/javascript,' + encodeURIComponent(`

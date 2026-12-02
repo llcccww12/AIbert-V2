@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { Button, HStack, Image, Picker, ProgressView, RNHostView, Spacer, Text, TextField, Toggle, VStack } from '@expo/ui/swift-ui';
 import { accessibilityLabel, alignmentGuide, buttonStyle, contentShape, shapes, disabled, font, foregroundStyle, frame, lineLimit, listRowInsets, pickerStyle, tag, tint } from '@expo/ui/swift-ui/modifiers';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText, type RemoteActionField } from '@cindy/device-link';
+import { resolveRemoteText, type RemoteActionField } from '@aibert/device-link';
 import { View } from 'react-native';
 import { RemoteCompanionAvatar } from '@/components/RemoteCompanionAvatar';
 import { useTheme } from '@/theme';

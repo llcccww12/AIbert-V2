@@ -1,4 +1,4 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { formatQuoteForSend } from '../../../src/renderer/lib/chatQuotes';
 import { useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,7 @@ import { Spinner } from '../../../src/renderer/components/ui/spinner';
 import { getDefaultVoiceInputSettings } from '../../../src/shared/voiceInputData';
 import { CONTINUE_AFTER_ERROR_PROMPT } from '../../../src/shared/interruptedTurn';
 import type { QueuedMessage } from '../../../src/renderer/lib/makerChatStore';
-import photo from '../../../src/renderer/assets/bot-presets/cindy.png';
+import photo from '../../../src/renderer/assets/bot-presets/aibert.png';
 const noop = () => {};
 if (!crypto.randomUUID) {
   let n = 0;

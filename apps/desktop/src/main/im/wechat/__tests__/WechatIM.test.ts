@@ -5,7 +5,7 @@ import {
   WechatIlinkError,
   type WechatCredentials,
   type WechatTransport,
-} from '@cindy/wechat-ilink';
+} from '@aibert/wechat-ilink';
 
 import type { DbClient } from '../../../localDb/client/DbClient';
 import { PluginEngineUnsupportedError } from '../../../maker-host/engineKind';
@@ -520,7 +520,7 @@ describe('WechatIM host boundary', () => {
     const prompt = __testing.formatWechatInteractionPrompt({
       kind: 'permission',
       requestId: 'request-2',
-      toolName: 'mcp:cindy_browser:call_tool',
+      toolName: 'mcp:aibert_browser:call_tool',
       input: { name: 'browser', args: { action: 'click', selector: '[data-testid="tweetButton"]' } },
       metadata: { autoReviewReason: '这会公开发帖。' },
     });

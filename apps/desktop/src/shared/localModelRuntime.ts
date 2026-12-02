@@ -14,7 +14,7 @@ import {
   type LocalModelCatalog,
   type LocalCatalogModel,
   type LocalModelVariant,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { MANAGED_LLAMACPP_PROVIDER_ID } from './llamaCpp.js';
 import {
   initialDownloadProgress,

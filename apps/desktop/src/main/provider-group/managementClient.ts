@@ -2,7 +2,7 @@
  * 只转发明确的同账号管理操作，不重放写请求；链接在本机 Main 登记后才能复制。
  * 本机生成的链接由本机弹审批窗(provider-sharing.md §4.1)：生成后关注那条分享，本机处理过的申请随即移除。
  */
-import { PROVIDER_GROUP_REMOTE_CHANNEL, PROVIDER_SHARE_LINK_TTL_MS } from '@cindy/device-link';
+import { PROVIDER_GROUP_REMOTE_CHANNEL, PROVIDER_SHARE_LINK_TTL_MS } from '@aibert/device-link';
 
 import type { ProviderManagementReply, ProviderManagementRequest } from '../../shared/providerManagement.js';
 import type { ProviderShareOwnerState } from '../../shared/providerShare.js';

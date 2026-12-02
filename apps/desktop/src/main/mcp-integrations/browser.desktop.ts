@@ -17,7 +17,7 @@ import { requireObject, optionalNullableString } from '../utils/ipcValidate.js';
 import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer.js';
 import { createLogger } from '../logger.js';
 export { extractBrowserAvailability, type BrowserAvailability } from './browser-availability.js';
-const logger = createLogger('mcp/cindy_browser');
+const logger = createLogger('mcp/aibert_browser');
 let mainWindowAccessor: (op?: RsbBrowserBridgeTabOp) => Electron.WebContents | null = () => null;
 let ensureHost: (sessionId?: string) => Promise<void> = () => Promise.resolve();
 let isDetached = () => false;

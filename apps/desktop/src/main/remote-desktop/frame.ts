@@ -1,5 +1,5 @@
 import type { NativeImage } from 'electron';
-import type { RemoteDesktopCursorFrame } from '@cindy/device-link';
+import type { RemoteDesktopCursorFrame } from '@aibert/device-link';
 
 // This is a sender budget, not a new wire limit: old viewers still accept it.
 // Base64 plus cursor/envelope overhead stays below the 128 KiB reliable chunk,

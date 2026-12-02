@@ -8,9 +8,9 @@
  *     `makerMemoryEnabled = false`, 把 renderer/DB-hydrate 侧已放开的开关又
  *     盖回去 — 远端会话永远拿不到记忆注入。现在必须保留调用方值, 缺失时按
  *     全局开关补齐。
- *  2. R1 P2: cindy_memory provider 的 isEnabled 在 codex HTTP bridge 启动时
+ *  2. R1 P2: aibert_memory provider 的 isEnabled 在 codex HTTP bridge 启动时
  *     冻结。Maker Memory 开关翻转必须重建 bridge (shutdownCodexEnvironment,
- *     与 contacts / 全局插件开关同机制), 否则旧 bridge 缺/多 cindy_memory:
+ *     与 contacts / 全局插件开关同机制), 否则旧 bridge 缺/多 aibert_memory:
  *     远端 CC prompt 与工具面失配, codex 远端漂移判定永不收敛。
  */
 
@@ -41,7 +41,7 @@ describe('ensureRemoteReadyForSessionStart Maker Memory flag (R1 P1)', () => {
     expect(backfill).toBeGreaterThan(fnStart);
   });
 
-  it('clamps the session flag when the active (stale) bridge lacks cindy_memory (R2 P2)', () => {
+  it('clamps the session flag when the active (stale) bridge lacks aibert_memory (R2 P2)', () => {
     // busy 延迟窗口:manager 已翻转、bridge 重建被推迟。flag 保持 true 会让
     // prompt 注入 memory rules 而工具面没有 server — 必须按活跃 bridge 的
     // server 快照 (activeBridgeMissingMemory 谓词, 与 drift 判定共用) 钳制
@@ -63,7 +63,7 @@ describe('ensureRemoteReadyForSessionStart Maker Memory flag (R1 P1)', () => {
 describe('codex remote drift uses the bridge-clamped memory flag (R2 P2)', () => {
   it('routes both hasPendingRemoteMcpDrift call sites through the shared bridge-clamped opts', () => {
     // desired 集合必须与 ensure 实际能注入的集合同源:旧 bridge 缺
-    // cindy_memory 时不能只看 manager 现值, 否则 drift 永不收敛, 每次
+    // aibert_memory 时不能只看 manager 现值, 否则 drift 永不收敛, 每次
     // live send 白跑一次完整 remote ensure。opts 单点构造在
     // codexRemoteDriftOpts (内部走 remoteMakerMemoryEnabledForBridge)。
     expect(source).toContain('function remoteMakerMemoryEnabledForBridge()');

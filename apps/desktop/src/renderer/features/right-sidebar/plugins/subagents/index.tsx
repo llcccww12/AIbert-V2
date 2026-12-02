@@ -3,7 +3,7 @@
 import { lazy } from 'react';
 import { Bot } from 'lucide-react';
 import type { TFunction } from 'i18next';
-import type { SubagentProvider } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentProvider } from '@aibert/maker-shared/subagent-workspace';
 
 import { registerTabKind } from '../../registry';
 import type { TabKindPlugin } from '../../types';

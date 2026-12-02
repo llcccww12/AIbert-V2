@@ -7,8 +7,8 @@ import {
   providerShareFavoriteSource,
   providerShareFavoriteWireKey,
   type ProviderShareFavoriteSource,
-} from '@cindy/device-link';
-import { resolveStoredModelEntry } from '@cindy/model-providers';
+} from '@aibert/device-link';
+import { resolveStoredModelEntry } from '@aibert/model-providers';
 import {
   __flushForTest as flushRemoteAgentModelMemory,
   __resetForTest as resetRemoteAgentModelMemory,

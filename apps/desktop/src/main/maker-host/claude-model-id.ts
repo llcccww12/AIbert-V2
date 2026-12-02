@@ -1,4 +1,4 @@
-import type { Provider } from '@cindy/model-providers';
+import type { Provider } from '@aibert/model-providers';
 
 /**
  * cc appends `[1m]` to select the 1M window; custom upstreams don't list that alias, so bare-ID

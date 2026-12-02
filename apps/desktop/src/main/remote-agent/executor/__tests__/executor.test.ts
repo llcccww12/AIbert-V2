@@ -659,7 +659,7 @@ describe('raw operations for Pi', () => {
   });
 });
 
-describe('cindy_exec MCP endpoint', () => {
+describe('aibert_exec MCP endpoint', () => {
   it('initializes, lists the Claude Code style tools and calls them', async () => {
     const { executor } = makeExecutor();
     const post = async (body: unknown) => {

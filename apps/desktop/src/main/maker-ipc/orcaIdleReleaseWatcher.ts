@@ -1,4 +1,4 @@
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 
 /** Worker statuses that may release their runtime after the configured idle threshold. */
 export const ORCA_IDLE_RELEASE_STATUSES = ['idle', 'running', 'done', 'error'] as const;

@@ -1,7 +1,7 @@
 /**
  * 渠道工具的逐 turn 作用域租约。
  *
- * `cindy_telegram_bot` / `cindy_feishu_bot` / `cindy_discord` MCP 让 Agent 在渠道轮次里直接驱动平台 API。它和群历史
+ * `aibert_telegram_bot` / `aibert_feishu_bot` / `aibert_discord` MCP 让 Agent 在渠道轮次里直接驱动平台 API。它和群历史
  * 检索一样不信任模型参数或持久 session 配置来判断"当前在哪个 chat、谁触发的":渠道
  * 只在 provider 真正开始当前 turn 前登记作用域,终态 / 重排 / 失败时同步释放。
  * `sessionInstanceId` 阻断同一业务 session 重建后,旧 MCP 请求借用新实例权限。
@@ -12,7 +12,7 @@
  * 只登记不带 transport 的 `LaneTurnScope`,供伙伴技能等按「这一轮是不是主人触发」授权。
  */
 
-import type { BlueBubblesIM, DiscordIM, FeishuIM, ImFinalOutput, TelegramIM } from '@cindy/im';
+import type { BlueBubblesIM, DiscordIM, FeishuIM, ImFinalOutput, TelegramIM } from '@aibert/im';
 
 /** MCP 侧用到的 TelegramIM 子集(结构类型, 测试可用假对象)。 */
 export type TelegramToolTransport = Pick<
@@ -46,7 +46,7 @@ export interface TelegramToolScope {
   companion: boolean;
 }
 
-/** MCP 侧用到的 FeishuIM 子集(结构类型, 测试可用假对象); 与 @cindy/mcps 的 FeishuBotLaneTransport 对齐。 */
+/** MCP 侧用到的 FeishuIM 子集(结构类型, 测试可用假对象); 与 @aibert/mcps 的 FeishuBotLaneTransport 对齐。 */
 export type FeishuToolTransport = Pick<
   FeishuIM,
   | 'getService'

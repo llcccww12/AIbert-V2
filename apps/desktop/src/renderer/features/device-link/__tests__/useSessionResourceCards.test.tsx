@@ -7,7 +7,7 @@ import {
   REMOTE_RESOURCE_GET_CHANNEL as GET,
   REMOTE_RESOURCE_INVOKE_CHANNEL as INVOKE,
   sharedTaskHostPeer,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { resetRemoteDataOwnerPushFence } from '@/lib/remoteDataOwnerPushFence';
 import { useSessionResourceCards } from '../useSessionResourceCards';

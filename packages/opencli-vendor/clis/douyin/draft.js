@@ -5,8 +5,8 @@
  * matches creator center's live upload flow. This command now drives the
  * official upload page directly so it stays aligned with the site.
  */
-import { recipeFileExistsSync, recipeOutputPath } from '@jackwener/opencli/cindy/host';
-import { resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import { recipeFileExistsSync, recipeOutputPath } from '@jackwener/opencli/aibert/host';
+import { resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { cli, Strategy } from '@jackwener/opencli/registry';

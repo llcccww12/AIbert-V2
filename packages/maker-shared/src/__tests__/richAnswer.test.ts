@@ -418,7 +418,7 @@ describe('malformed node drafts stay readable', () => {
 //   append→容器与字符串 children draft 均无覆盖。
 // - 最小失败输入：create details(children:["kind:stack"]) + append 到容器。
 // - tier：unit（与同文件流归约测试同级，复用同一模块加载）。
-// - 实测耗时：pnpm --filter @cindy/maker-shared exec vitest run src/__tests__/richAnswer.test.ts
+// - 实测耗时：pnpm --filter @aibert/maker-shared exec vitest run src/__tests__/richAnswer.test.ts
 //   （修复前新增用例红、修复后全绿）。
 describe('append to a container stays readable', () => {
   it('routes prose appended to a container into one implicit markdown child', () => {

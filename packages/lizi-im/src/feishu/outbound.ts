@@ -62,16 +62,16 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Text;
 using System.Runtime.InteropServices;
-public static class CindyHandlePath {
+public static class AIbertHandlePath {
   [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)]
   public static extern uint GetFinalPathNameByHandle(IntPtr handle, StringBuilder path, uint size, uint flags);
   [DllImport("kernel32.dll")]
   public static extern IntPtr GetStdHandle(int kind);
 }
 '@
-$handle = [CindyHandlePath]::GetStdHandle(-10)
+$handle = [AIbertHandlePath]::GetStdHandle(-10)
 $path = New-Object System.Text.StringBuilder 32768
-$length = [CindyHandlePath]::GetFinalPathNameByHandle($handle, $path, $path.Capacity, 0)
+$length = [AIbertHandlePath]::GetFinalPathNameByHandle($handle, $path, $path.Capacity, 0)
 if ($length -eq 0 -or $length -ge $path.Capacity) { exit 1 }
 [Console]::Out.Write($path.ToString())
 `;
@@ -95,7 +95,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-public static class CindyHandleContainment {
+public static class AIbertHandleContainment {
   private const uint FILE_READ_ATTRIBUTES = 0x00000080;
   private const uint SYNCHRONIZE = 0x00100000;
   private const uint FILE_SHARE_ALL = 0x00000007;
@@ -285,7 +285,7 @@ public static class CindyHandleContainment {
 try {
   $json = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:CINDY_HANDLE_SEGMENTS))
   $segments = @((ConvertFrom-Json -InputObject $json))
-  if ([CindyHandleContainment]::Check([string[]]$segments)) {
+  if ([AIbertHandleContainment]::Check([string[]]$segments)) {
     [Console]::Out.Write('1')
     exit 0
   }
@@ -2115,7 +2115,7 @@ export async function getChatName(chatId: string): Promise<string | null> {
 }
 
 
-// ── Agent 直通 Open API(cindy_feishu_bot 轮次内工具) ────────────────────────
+// ── Agent 直通 Open API(aibert_feishu_bot 轮次内工具) ────────────────────────
 // 这些函数不走 lane 锚点 / opener 消费: 它们是 Agent 在轮次里显式操作当前对话的
 // 能力(查群信息、成员、置顶、撤回自己的消息、任意 Open API)。目标 chat / message
 // 由桌面侧逐轮作用域钉死, 这里只负责把 SDK 返回与业务码折成稳定的错误形态。

@@ -1,4 +1,4 @@
-import type { McpProvider } from '@cindy/maker-core';
+import type { McpProvider } from '@aibert/maker-core';
 import { CustomMcpProvider } from './custom-mcp-provider.js';
 
 /** Desktop-owned loopback hosts. Remote Pi's loopback is a different machine. */

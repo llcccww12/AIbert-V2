@@ -29,9 +29,9 @@
 - `contexts/AuthContext.tsx`
 - `ghost-panel-window-entry.tsx`
 - `hooks/useCodexSessionExpiredPrompt.ts`
-- `cindy-brain/ForgeOidcInstallConfirmHost.tsx`
-- `cindy-brain/ghostPanels.tsx`
-- `cindy-brain/GhostConfirmDialogHost.tsx`
+- `plugin-runtime/ForgeOidcInstallConfirmHost.tsx`
+- `plugin-runtime/ghostPanels.tsx`
+- `plugin-runtime/GhostConfirmDialogHost.tsx`
 - `features/billing/BillingPage.tsx`
 - `hooks/useVendorAuthGate.ts`
 - `components/title-bar/WindowControls.tsx`

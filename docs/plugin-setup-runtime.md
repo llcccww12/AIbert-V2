@@ -229,7 +229,7 @@ interface PluginSetupAssessment {
   Provider id 分支。新增使用既有 Host capability 的插件时，无需改 Setup Runtime Core；
 - 模型服务就绪不作为插件级 setup 前置条件（#7581）：`cindy.*` 声明只是请求 Host 能力的
   权限，同一插件里不用模型的工具（如 Gmail 的 `media.deposit`、Web Search 的自带 Key
-  渠道）不得因模型服务未就绪被拦。用到模型或 Cindy 网关的那次能力调用，在 cindySlot
+  渠道）不得因模型服务未就绪被拦。用到模型或 Cindy 网关的那次能力调用，在 aibertSlot
   里按实际选中的能力与供应商检查，未就绪时只让这次调用返回对因的错误。
 
 ### 4.2 Agent setup plan
@@ -516,7 +516,7 @@ Mobile 回归已通过；对抗复查无未解决 P0/P1。已用 remote endpoint
 - 新增单测：显式 setup、启发式、any-of、reauth、KV、client config、无凭证泄漏。
 
 依赖：无。  
-完成条件：Main 和 `cindy-tools` 可只依赖稳定类型。
+完成条件：Main 和 `aibert-tools` 可只依赖稳定类型。
 
 ### T2 — Agent gateway 协议
 
@@ -526,7 +526,7 @@ Mobile 回归已通过；对抗复查无未解决 P0/P1。已用 remote endpoint
 - `ghost_call` 接受可选 `setup_plan`；
 - Host deps 接口透传 plan；
 - plan schema 长度和数量上限；
-- 更新 `packages/cindy-tools` 单测；
+- 更新 `packages/aibert-tools` 单测；
 - 记录一次性 prompt cache schema 影响。
 
 依赖：T1 类型契约。  
@@ -664,20 +664,20 @@ P1（本期必须收敛）：
 ### A. Assessment 与 Agent gateway
 
 - `apps/desktop/src/shared/ghost.ts`
-- `apps/desktop/src/main/cindy-brain/ghostSetupStatus.ts`
-- `apps/desktop/src/main/cindy-brain/__tests__/ghostSetupStatus.test.ts`
-- `packages/cindy-tools/src/types.ts`
-- `packages/cindy-tools/src/ghost/mcpServer.ts`
-- `packages/cindy-tools/src/__tests__/ghostMcp.test.ts`
+- `apps/desktop/src/main/plugin-runtime/ghostSetupStatus.ts`
+- `apps/desktop/src/main/plugin-runtime/__tests__/ghostSetupStatus.test.ts`
+- `packages/aibert-tools/src/types.ts`
+- `packages/aibert-tools/src/ghost/mcpServer.ts`
+- `packages/aibert-tools/src/__tests__/ghostMcp.test.ts`
 
 负责 T1、T2：脱敏 assessment、`ghost_list.setup` / `ghost_info.setup`、`ghost_call.setup_plan` 和边界测试。
 
 ### B. Main runtime 与配置变更源
 
-- `apps/desktop/src/main/cindy-brain/index.ts`
-- `apps/desktop/src/main/cindy-brain/runtime/ghost*Endpoint.ts`
+- `apps/desktop/src/main/plugin-runtime/index.ts`
+- `apps/desktop/src/main/plugin-runtime/runtime/ghost*Endpoint.ts`
 - `apps/desktop/src/main/mcp-integrations/ghost.ts`
-- `apps/desktop/src/main/cindy-brain/ghostSetup*.ts`
+- `apps/desktop/src/main/plugin-runtime/ghostSetup*.ts`
 - `apps/desktop/src/main/maker-ipc/register.ts`
 - `apps/desktop/src/main/maker-ipc/bridges/*`
 

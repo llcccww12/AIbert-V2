@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, type AgentKind, type Catalog, type CustomProviderConfig } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type AgentKind, type Catalog, type CustomProviderConfig } from '@aibert/model-providers';
 
 const state = vi.hoisted(() => ({
   claudeOAuth: false, codexOAuth: false, gateway: true,

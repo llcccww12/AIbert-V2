@@ -7,7 +7,7 @@ import {
   type PluginPagePoll,
   type PluginDirectoryRequest,
   type PluginSettingsCommand,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import {
   motionDuration,
   motionEasing,

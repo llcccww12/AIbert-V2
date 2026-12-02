@@ -1,4 +1,4 @@
-import type { TaskInboxSection } from '@cindy/maker-shared/live-task-priority';
+import type { TaskInboxSection } from '@aibert/maker-shared/live-task-priority';
 
 /** Section → row keys, as shown when the pointer entered a Done button. */
 export type FrozenInboxLayout = ReadonlyMap<TaskInboxSection, readonly string[]>;

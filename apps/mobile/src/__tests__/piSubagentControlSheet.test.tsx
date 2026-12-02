@@ -8,7 +8,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { SubagentRunDetail } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentRunDetail } from '@aibert/maker-shared/subagent-workspace';
 
 const state = vi.hoisted(() => ({
   invoke: vi.fn<(...args: unknown[]) => Promise<unknown>>(),

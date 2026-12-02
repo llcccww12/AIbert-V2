@@ -9,7 +9,7 @@ vi.mock('ws', () => ({ WebSocket: class extends EventEmitter {
   constructor() { super(); f.sockets.push(this); }
   terminate() { this.emit('close'); }
 } }));
-vi.mock('@cindy/maker-shared/host-platform-rpc', () => ({ createHostPlatformRpc: (_socket: unknown, deps: any) => {
+vi.mock('@aibert/maker-shared/host-platform-rpc', () => ({ createHostPlatformRpc: (_socket: unknown, deps: any) => {
   f.execute = deps.execute;
   const peer = { call: vi.fn(), close: vi.fn(), whenDrained: () => Promise.resolve() };
   f.peers.push(peer); return peer;

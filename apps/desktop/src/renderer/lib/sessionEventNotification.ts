@@ -1,6 +1,6 @@
 import { getFeishuNotificationsEnabled } from '@/hooks/useFeishuNotificationSettings';
 import { getNotificationsEnabled } from '@/hooks/useNotificationSettings';
-import { isDefaultDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { isDefaultDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import { getRemoteSessionActivity, subscribeRemoteSessionActivity } from '@/features/device-link/remoteSessionActivityStore';
 import { isReviewSessionSource } from '../../shared/sessionSource';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';

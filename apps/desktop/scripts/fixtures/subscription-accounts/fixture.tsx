@@ -6,7 +6,7 @@ import { ToastContainer } from '../../../src/renderer/components/ui/toast';
 import { QuotaHoverCard } from '../../../src/renderer/components/status/QuotaHoverCard';
 import { buildClaudeUsageCard } from '../../../src/renderer/components/status/usageCardModel';
 import type { ClaudeSubscriptionUsageSnapshot } from '../../../src/shared/claudeSubscriptionUsage';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 import type {
   SubscriptionAccountCommand,
   SubscriptionAccountUsage,

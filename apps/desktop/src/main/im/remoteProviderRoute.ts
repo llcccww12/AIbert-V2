@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import { resolveAutomaticImSettings } from '../../shared/imAutomaticModel';
 import type { ImDefaultSettings } from '../../shared/imDefaultSettings';
 import { readDeviceProviderViews } from '../remote-agent/controller/deviceCatalog';

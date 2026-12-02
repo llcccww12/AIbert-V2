@@ -10,7 +10,7 @@ import { holdError } from './agent/profile-hold.ts';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { isSafeSessionPathSegment } from '../../desktop/src/main/sessionIds.ts';
-import { isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
+import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
 import { isTerminalTurnErrorEvent } from '../../desktop/src/main/maker-ipc/sessionTurnActivityTracker.ts';
 import { clientErrorMessage } from './client-error.mjs';
 

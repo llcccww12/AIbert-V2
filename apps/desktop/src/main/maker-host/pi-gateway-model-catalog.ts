@@ -1,11 +1,11 @@
-import { BUNDLED_CATALOG, resolveModelNativeApi } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, resolveModelNativeApi } from '@aibert/model-providers';
 import type {
   Catalog,
   PiModelApi,
   ProviderRuntimeModelConfig,
   ProviderWireProtocol,
-} from '@cindy/model-providers';
-import { providerCatalogForPi } from '@cindy/model-providers';
+} from '@aibert/model-providers';
+import { providerCatalogForPi } from '@aibert/model-providers';
 
 export interface BundledPiGatewayModelProfile {
   api: PiModelApi;

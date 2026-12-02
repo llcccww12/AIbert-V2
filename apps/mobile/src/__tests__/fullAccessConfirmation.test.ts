@@ -41,7 +41,7 @@ describe("getFullAccessConfirmationCopy", () => {
   // Unit regression: the native alert projects locale copy outside i18next, so
   // the branded preview must use its own name in the permission explanation.
   it("uses the current mobile brand in the permission explanation", () => {
-    const appName = process.env.EXPO_PUBLIC_ALBERT_BRAND === "1" ? "AIbert" : "Cindy";
+    const appName = "AIbert";
     expect(getFullAccessConfirmationCopy("zh-CN").description).toContain(
       `。${appName} 可以`,
     );

@@ -1,4 +1,4 @@
-import { parseSettingsNavigationUrl, parseSettingsNavigationTarget, type SettingsNavigationTarget } from '@cindy/maker-shared/settings-navigation';
+import { parseSettingsNavigationUrl, parseSettingsNavigationTarget, type SettingsNavigationTarget } from '@aibert/maker-shared/settings-navigation';
 import { normalizeGiftCardCode } from '../shared/giftCard.js';
 /**
  * deepLink — cindy:// (+ 历史 xdt-maker://) custom URL scheme + folder-context-menu handoff
@@ -49,11 +49,11 @@ import { normalizeGiftCardCode } from '../shared/giftCard.js';
  *   Electron.app 会丢失项目入口。URL / argv 接收和解析仍可测试；系统唤起用 packaged build。
  */
 
-import { isLocalPluginSnapshotId, isValidPluginResourceId } from '@cindy/plugin-protocol';
+import { isLocalPluginSnapshotId, isValidPluginResourceId } from '@aibert/plugin-protocol';
 import { app, BrowserWindow, type IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
-import { parseProviderShareInvitationIntent, parseSharedTaskInvitationIntent } from '@cindy/device-link';
-import { buildAgentNetSharingInvitation, parseAgentNetSharingInvitation } from '@cindy/agent-net/portable';
+import { parseProviderShareInvitationIntent, parseSharedTaskInvitationIntent } from '@aibert/device-link';
+import { buildAgentNetSharingInvitation, parseAgentNetSharingInvitation } from '@aibert/agent-net/portable';
 import { createLogger } from './logger';
 import { buildSessionDeepLink } from './sessionDeepLink';
 import { cancelPendingWindowHide } from './mainWindowCloseBehavior';

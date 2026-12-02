@@ -9,7 +9,7 @@
  * 遥控端只决定这一次连接什么时候保护,不在这里设置。
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 

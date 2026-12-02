@@ -88,8 +88,8 @@ export function PluginInstalledDetailFrame({ label, onBack, layout, actions, chi
  *
  * hairline 只画在 mac:那里 ContentHeader 整条隐藏,本行的 hairline 是顶栏与正文
  * 之间唯一的边界。Windows / Linux 的 ContentHeader 常驻且自带 border-b,其
- * --titlebar-border 是 --border-default 的 alias(cindy-light.ts:127 /
- * cindy-dark.ts:131,两端同值),两条线同时出现即为一片 --surface 上相隔 64px 的
+ * --titlebar-border 是 --border-default 的 alias(aibert-light.ts:127 /
+ * aibert-dark.ts:131,两端同值),两条线同时出现即为一片 --surface 上相隔 64px 的
  * 两条同色平行线;那两端由 ContentHeader 的下边框充当顶部分隔,本行只留实底。
  */
 export function PluginDetailTopBar({

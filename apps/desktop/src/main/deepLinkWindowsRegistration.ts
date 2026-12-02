@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 import { DEEP_LINK_SCHEMES } from '../shared/deepLinkSchemes';
 import { createLogger } from './logger';
 

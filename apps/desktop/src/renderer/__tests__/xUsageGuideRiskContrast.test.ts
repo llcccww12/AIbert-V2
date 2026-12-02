@@ -6,7 +6,7 @@
  * 前景色的对比度就跟卡底上的数字不一样了,光看 token 名判断不出来。
  *
  * 初版用了 `--text-secondary`,四种主题/模式下实测 2.09 ~ 3.96,全部低于正文 4.5:1。
- * DESIGN.md §15.5 的 U2 裁决**明确把它的低对比限定在「二级信息」**(cindy-dark.ts 就把
+ * DESIGN.md §15.5 的 U2 裁决**明确把它的低对比限定在「二级信息」**(aibert-dark.ts 就把
  * 这个 token 标成「直映: 二级信息; U2 例外」),而这两段不是二级信息。同一条裁决还写明
  * text-secondary 的值 "never darken unilaterally" —— 所以修法只能是在组件内换语义色,
  * 不能去动全局 token(#1347 review 由 codex 指出 P2)。U2 于 2026-10-22 由墨水文字阶梯取代,
@@ -22,8 +22,8 @@ import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { cindyDark } from '../themes/builtin/cindy-dark';
-import { cindyLight } from '../themes/builtin/cindy-light';
+import { cindyDark } from '../themes/builtin/aibert-dark';
+import { cindyLight } from '../themes/builtin/aibert-light';
 import { colorRegistry } from '../themes/color-registry';
 // 触发整表 registerColor 注册,resolveDefault 才拿得到 default 主题的值。
 import '../themes/colors';

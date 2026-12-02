@@ -3,7 +3,7 @@
 // fake transport/storage ports; no real devices, Git or user files are touched.
 import { expect, it, vi } from 'vitest';
 import { createProjectToolCallbacks, type ProjectToolPorts } from '../projectToolCallbacks.js';
-import type { HostProjectAliasesSnapshot } from '@cindy/maker-shared/project-alias-sync';
+import type { HostProjectAliasesSnapshot } from '@aibert/maker-shared/project-alias-sync';
 
 function fixture(version = 7) {
   let current = true;

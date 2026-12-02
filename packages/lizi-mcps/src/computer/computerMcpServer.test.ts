@@ -1561,7 +1561,7 @@ describe('createComputerMcpServer', () => {
     await h.cleanup();
   });
 
-  it('replays a validated trajectory through Cindy action dispatch', async () => {
+  it('replays a validated trajectory through AIbert action dispatch', async () => {
     const deps: ComputerMcpDeps = {
       getStatus: vi.fn(),
       callTool: vi.fn(async () => ({ ok: true })),
@@ -1896,7 +1896,7 @@ describe('createComputerMcpServer', () => {
     await fs.rm(root, { recursive: true, force: true });
   });
 
-  it('preserves recorded tool summaries instead of exposing Cindy envelopes', async () => {
+  it('preserves recorded tool summaries instead of exposing AIbert envelopes', async () => {
     const deps: ComputerMcpDeps = {
       getStatus: vi.fn(),
       callTool: vi

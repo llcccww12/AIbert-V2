@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ALBERT_DOCK_ICON_ARTWORK, appIconArtwork } from '@cindy/maker-shared/app-icons';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
-import defaultIconUrl from '@/../../resources/icon-dock.png?url';
+import { ALBERT_DOCK_ICON_ARTWORK, appIconArtwork } from '@aibert/maker-shared/app-icons';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { useIsDarkMode } from '@/components/markdown/useIsDarkMode';
 import { Tip } from '@/components/ui/tooltip';
 import { getInitialAppearanceSettings } from '@/hooks/useFontSettings';
@@ -21,6 +20,11 @@ const ARTWORK_URLS = import.meta.glob<string>('../../../../resources/app-icons/*
   query: '?url',
   import: 'default',
 });
+const defaultIconUrl = Object.values(import.meta.glob<string>('../../../../resources/icon-dock.png', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}))[0];
 const ALBERT_ARTWORK_URLS = import.meta.glob<string>('../../../../resources/albert-dock-icons/*.png', {
   eager: true,
   query: '?url',
@@ -34,7 +38,7 @@ function previewUrl(icon: AppIcon, dark: boolean): string {
   const artwork = appIconArtwork(icon, dark);
   return artwork
     ? (ARTWORK_URLS[`../../../../resources/app-icons/${artwork}.png`] ?? '')
-    : defaultIconUrl;
+    : (defaultIconUrl ?? '');
 }
 
 /**

@@ -13,8 +13,8 @@ import { createServer, type Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-import { CodexAgent, type AgentDeps, type Logger } from '@cindy/maker-core';
-import { createCindyGhostsMcpServer, type CindyGhostsMcpDeps } from 'cindy-tools';
+import { CodexAgent, type AgentDeps, type Logger } from '@aibert/maker-core';
+import { createAIbertGhostsMcpServer, type AIbertGhostsMcpDeps } from 'aibert-tools';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -51,7 +51,7 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
     tools: [{ name: 'ping', description: 'Return a test value', parameters: { type: 'object' as const } }],
   };
   const unsupported = async (): Promise<never> => { throw new Error('Not part of this fixture'); };
-  const pluginDeps: CindyGhostsMcpDeps = {
+  const pluginDeps: AIbertGhostsMcpDeps = {
     listAwakeGhosts: async () => [plugin],
     getAwakeGhost: async id => id === plugin.id ? { ok: true, ghost: plugin }
       : { ok: false, errorCode: 'GHOST_NOT_FOUND', message: 'Unknown test plugin' },
@@ -72,7 +72,7 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
       req.on('data', (chunk) => { body += chunk; });
       req.on('end', async () => {
         if (req.url === '/mcp') {
-          const mcp = createCindyGhostsMcpServer(pluginDeps);
+          const mcp = createAIbertGhostsMcpServer(pluginDeps);
           const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
           res.on('close', () => { void transport.close(); void mcp.close(); });
           await mcp.connect(transport);
@@ -159,9 +159,9 @@ describe.skipIf(!available)('remote agent with a real Codex', () => {
     steps = [{ kind: 'exec', cmd: process.platform === 'win32'
       ? "Get-Content .agents/skills/qa-discovery/SKILL.md"
       : 'cat .agents/skills/qa-discovery/SKILL.md' },
-      { kind: 'tool', name: 'mcp__cindy__ghost_list', args: {} },
-      { kind: 'tool', name: 'mcp__cindy__ghost_info', args: { ghost_id: plugin.id } },
-      { kind: 'tool', name: 'mcp__cindy__ghost_call', args: { ghost_id: plugin.id, tool: 'ping', args: {} } },
+      { kind: 'tool', name: 'mcp__aibert__ghost_list', args: {} },
+      { kind: 'tool', name: 'mcp__aibert__ghost_info', args: { ghost_id: plugin.id } },
+      { kind: 'tool', name: 'mcp__aibert__ghost_call', args: { ghost_id: plugin.id, tool: 'ping', args: {} } },
     ];
     const original = shortcutModule.createExecServerShortcut;
     const results = [];

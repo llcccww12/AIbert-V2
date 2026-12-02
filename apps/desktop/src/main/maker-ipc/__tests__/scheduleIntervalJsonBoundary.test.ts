@@ -12,9 +12,9 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-import type { Schedule, CreateScheduleInput, UpdateScheduleInput } from '@cindy/maker-scheduler';
-import { BUILTIN_TEMPLATES, Scheduler } from '@cindy/maker-scheduler';
-import { applyTemplateToMobileScheduleDraft, buildMobileScheduleInput, createMobileScheduleDraft, updateDraftBoundSessionId } from '@cindy/maker-shared/schedule-form';
+import type { Schedule, CreateScheduleInput, UpdateScheduleInput } from '@aibert/maker-scheduler';
+import { BUILTIN_TEMPLATES, Scheduler } from '@aibert/maker-scheduler';
+import { applyTemplateToMobileScheduleDraft, buildMobileScheduleInput, createMobileScheduleDraft, updateDraftBoundSessionId } from '@aibert/maker-shared/schedule-form';
 
 const handlers = vi.hoisted(() => new Map<string, (...args: unknown[]) => Promise<unknown>>());
 const generation = vi.hoisted(() => ({ install: vi.fn(), providers: vi.fn(), sessionProvider: vi.fn() }));

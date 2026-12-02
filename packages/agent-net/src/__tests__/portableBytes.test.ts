@@ -4,7 +4,7 @@
  * Unit tier; deterministic bytes, no sockets, credentials or native library.
  */
 import { afterEach, expect, it, vi } from 'vitest';
-import { decodeDatagrams, encodeDatagrams } from '@cindy/agent-net-protocol';
+import { decodeDatagrams, encodeDatagrams } from '@aibert/agent-net-protocol';
 import { concatBytes, decodeUtf8, fromBase64Url, toBase64Url, utf8 } from '../portableBytes.js';
 afterEach(() => vi.unstubAllGlobals());
 it('preserves multilingual and non-BMP frames without global text codecs', () => {

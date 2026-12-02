@@ -19,7 +19,7 @@ import {
   type SpeakerGateStrictness,
   type SpeakerModelAsset,
   type SpeakerOnnxRunner,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner, type MobileAuthOwnerGeneration } from '@/auth/authOwnerGeneration';
 import { deleteSecureItem, getSecureItem, setSecureItem } from '@/auth/secureStorage';
@@ -29,13 +29,13 @@ import {
   loadSpeakerModels,
   nativeSpeakerOnnxRunner,
   sha256File,
-} from '../../modules/cindy-speaker-onnx/src';
+} from '../../modules/aibert-speaker-onnx/src';
 import { serializeSpeakerFilterStorage, speakerFilterPrefsKey as prefsKey, speakerProfileKey as profileKey } from './mobileSpeakerFilterStorage';
 import { logMobileVoice } from './mobileVoiceDiagnostics';
 
 /*
  * "Recognize my voice" on mobile. Same models, thresholds and gate as desktop;
- * inference runs through ONNX Runtime in the cindy-speaker-onnx module.
+ * inference runs through ONNX Runtime in the aibert-speaker-onnx module.
  *
  * Audio forwarding waits for saved preferences and the voiceprint before
  * choosing its gate; microphone capture may buffer locally meanwhile.

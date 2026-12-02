@@ -389,7 +389,7 @@ describe('MobileDownloadDialog', () => {
       authQrHandoffDecide: vi.fn(async () => ({ success: true as const })),
     });
     toDataURL.mockImplementation(async (...args: unknown[]) => {
-      if (String(args[0]).includes('cindy_login=')) throw new Error('canvas busy');
+      if (String(args[0]).includes('aibert_login=')) throw new Error('canvas busy');
       return 'data:image/png;base64,mobile-download';
     });
     render(
@@ -615,8 +615,8 @@ describe('MobileDownloadDialog', () => {
     expect(readyDot()).toBeNull();
   });
 
-  it('uses the official Cindy artwork and the shared dialog tokens', () => {
-    expect(source).toContain('@/../../resources/icon.png?url');
+  it('uses product artwork and the shared dialog tokens', () => {
+    expect(source).toContain('@/assets/productIconUrl');
     expect(source).toContain("t('sidebar.mobileDownload.title')");
     expect(source).toContain('<Smartphone');
     expect(source).toContain('<Monitor');
@@ -695,8 +695,8 @@ describe('MobileDownloadDialog', () => {
     expect(globalStyles).not.toMatch(
       /mobile-download-qr-edge|mobile-download-edge-turn|--mobile-download-edge-cycle/,
     );
-    // 官方 icon 只剩弹窗头部这一处(import + 一次使用)。
-    expect(source.match(/cindyIconUrl/g)).toHaveLength(2);
+    // 官方图标只在弹窗头部使用。
+    expect(source.match(/src=\{productIconUrl\}/g)).toHaveLength(1);
 
     const cardStart = globalStyles.indexOf('.mobile-download-qr-card {');
     const cardRule = globalStyles.slice(cardStart, globalStyles.indexOf('}', cardStart) + 1);

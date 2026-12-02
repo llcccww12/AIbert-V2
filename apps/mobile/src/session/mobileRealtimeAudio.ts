@@ -3,7 +3,7 @@ import {
   requireNativeModule,
   type EventSubscription,
 } from 'expo-modules-core';
-import type { AudioTrace } from '@cindy/voice-input-core';
+import type { AudioTrace } from '@aibert/voice-input-core';
 import { i18n } from '@/i18n';
 import { logMobileVoice } from '@/session/mobileVoiceDiagnostics';
 
@@ -183,7 +183,7 @@ export async function startMobileRealtimeAudio(
   if (expoAudioModule) {
     return startExpoAudioRealtimeAudio(expoAudioModule, options);
   }
-  throw new UnavailabilityError('Cindy mobile voice input', 'realtime microphone PCM capture');
+  throw new UnavailabilityError('AIbert mobile voice input', 'realtime microphone PCM capture');
 }
 
 async function startCustomNativeRealtimeAudio(
@@ -719,7 +719,7 @@ export async function startMobileVoiceCallAudio(options: {
     typeof binding.module.enqueuePlayback !== 'function' ||
     typeof binding.module.stopPlayback !== 'function'
   ) {
-    throw new UnavailabilityError('Cindy mobile voice call', 'full-duplex realtime audio');
+    throw new UnavailabilityError('AIbert mobile voice call', 'full-duplex realtime audio');
   }
   const previousCapture = customNativeCaptureReleased;
   let releaseCapture!: () => void;

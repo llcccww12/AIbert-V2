@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, writeFileSync, rmSync, readdirSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { app, net } from 'electron';
-import { meResponseSchema } from '@cindy/auth-client';
+import { meResponseSchema } from '@aibert/auth-client';
 import * as auth from '../authManager.js';
 import { getClientEndpointForRealm } from '../clientEndpointsService.js';
 import { dailyUploadSlot, latestUploadableDay } from './enterpriseDailyUpload.js';

@@ -1,5 +1,5 @@
-import { serializeModelRoutes } from '@cindy/maker-shared/model-route';
-import { normalizeSchedulerEvent } from '@cindy/maker-shared/schedule-events';
+import { serializeModelRoutes } from '@aibert/maker-shared/model-route';
+import { normalizeSchedulerEvent } from '@aibert/maker-shared/schedule-events';
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import {
   resolveRemoteText,
   parseRemoteResourceChangedPayload,
   type RemoteActionInvokeResponse,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -33,7 +33,7 @@ import type { RemoteBot } from './remoteBotRoster';
 import { useCompanionCloud } from './companionCloudStore';
 import { cloudCompanionAt } from './companionCloudPresentation';
 import { BotHomeComputerSetting } from './BotHomeComputerSetting';
-import { CindyMergeSetting } from './CindyMergeSetting';
+import { AIbertMergeSetting } from './AIbertMergeSetting';
 import {
   readRemoteBotSettings,
   readRemoteBotModelChain,
@@ -618,7 +618,7 @@ function RemoteBotSettingsContent({ bot, beforeCloseRef, onDeleted, initialPage 
       {homeActor ? (
         <>
           <BotHomeComputerSetting bot={{ id: bot.id, name: bot.name }} className="mb-4" />
-          <CindyMergeSetting bot={{ id: bot.id, name: bot.name }} className="mb-4" />
+          <AIbertMergeSetting bot={{ id: bot.id, name: bot.name }} className="mb-4" />
         </>
       ) : (
         <p className="mb-4 truncate text-12 text-[var(--text-tertiary)]">{bot.deviceName}</p>

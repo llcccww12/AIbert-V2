@@ -2,7 +2,7 @@ import { Directory, Paths } from 'expo-file-system';
 import { deleteAsync } from 'expo-file-system/legacy';
 
 const SHARE_COPY_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
-const SHARE_DIRECTORY = /^cindy-share-[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
+const SHARE_DIRECTORY = /^aibert-share-[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 
 /** Reclaim copies orphaned by native-slot replacement or process termination.
  * Only our direct UUID directories expire, never the user's original files.

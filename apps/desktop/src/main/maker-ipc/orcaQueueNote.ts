@@ -1,4 +1,4 @@
-import { buildOrcaQueueNote } from '@cindy/maker-shared/orca-queue';
+import { buildOrcaQueueNote } from '@aibert/maker-shared/orca-queue';
 
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
 

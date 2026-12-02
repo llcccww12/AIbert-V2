@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DL_SESSION_REFERENCE_CAPABILITY_CHANNEL } from '@cindy/device-link';
+import { DL_SESSION_REFERENCE_CAPABILITY_CHANNEL } from '@aibert/device-link';
 
 import { handleInvoke, type DeviceLinkIpcDeps } from '../ipc.js';
 

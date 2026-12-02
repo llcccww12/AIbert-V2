@@ -58,7 +58,7 @@ import {
 import { useCompanionCloud } from './companionCloudStore';
 import { cloudCompanionAt, withoutShadowedBots } from './companionCloudPresentation';
 import { BotHomeComputerSetting } from './BotHomeComputerSetting';
-import { CindyMergeSetting } from './CindyMergeSetting';
+import { AIbertMergeSetting } from './AIbertMergeSetting';
 import { BotLifecycleSettings } from './BotLifecycleSettings';
 import { BotInvitationWelcome } from './BotInvitationWelcome';
 import { BotModelChainEditor } from './BotModelChainEditor';
@@ -543,13 +543,13 @@ export function BotSettings({
             {!isRemote ? (
               <>
                 <BotHomeComputerSetting bot={bot} />
-                <CindyMergeSetting bot={bot} />
+                <AIbertMergeSetting bot={bot} />
               </>
             ) : cloudCompanionAt(cloud, target.deviceId!, bot.id) ? (
               // The main computer can be changed from any computer (it is asked to hand the companion over).
               <>
                 <BotHomeComputerSetting bot={{ id: bot.id, name: bot.name }} />
-                <CindyMergeSetting bot={{ id: bot.id, name: bot.name }} />
+                <AIbertMergeSetting bot={{ id: bot.id, name: bot.name }} />
               </>
             ) : (
               <p className="mt-4 truncate text-12 text-[var(--text-tertiary)]">{target.deviceName}</p>

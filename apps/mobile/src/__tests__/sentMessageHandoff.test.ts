@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HistoryViewController, HistoryViewHandoff, projectHistoryView } from '@cindy/maker-shared/message-window';
+import { HistoryViewController, HistoryViewHandoff, projectHistoryView } from '@aibert/maker-shared/message-window';
 import { appendOptimisticUserMessage, confirmedHistoryUserClientIds, projectOptimisticUserMessages, reconcileOptimisticUserMessages, repliedHistoryUserClientIds } from '../session/optimisticUserMessages';
 import { buildMobileHistoryRenderItems } from '../session/mobileHistoryRender';
 import { buildMobileMessageRenderItems } from '../session/messageRenderModel';

@@ -65,7 +65,7 @@ describe('saved API sources (isolated fake credentials only)', () => {
       model: 'f10-startup-model',
       env: { ANTHROPIC_API_KEY: 'FAKE-SAVED-KEY' },
     });
-    const { stripSensitiveAnthropicEnv } = await import('@cindy/maker-core');
+    const { stripSensitiveAnthropicEnv } = await import('@aibert/maker-core');
     const { stripAnthropicEnvPreservingImportDirectory } = await import('../sourceEnvironment.js');
     const { localSourceContext } = await import('../sources.js');
     const startupEnv = {

@@ -49,7 +49,7 @@ import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { formatRemoteError } from '@/device-link/remoteStatus';
 import { isExplicitRemoteNotFoundError } from '@/session/newSessionWorktree';
 import { captureMobileRemoteControlScope } from '@/device-link/accessRevoked';
-import { isRemoteSessionDeletionUnknown } from '@cindy/device-link';
+import { isRemoteSessionDeletionUnknown } from '@aibert/device-link';
 import { withTransientRemoteRetry } from '@/device-link/remoteRetry';
 import { useRemoteSyncTask } from '@/device-link/remoteSyncTask';
 import { useRemoteProjectAliases } from '@/session/remoteProjectAliases';

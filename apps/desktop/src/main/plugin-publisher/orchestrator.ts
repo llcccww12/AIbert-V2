@@ -1,3 +1,4 @@
+import { isProductPackagePath } from '../../shared/fileTypes';
 /**
  * Member-upload transfer table + orchestration.
  *
@@ -14,13 +15,13 @@ import path from 'node:path';
 import {
   PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES,
   type PluginMemberUploadStatusResponse,
-} from '@cindy/plugin-protocol';
+} from '@aibert/plugin-protocol';
 
 import {
   getActiveAppSession,
   type ActiveAppSession,
 } from '../appSessionState.js';
-import { sameActiveAppSessionOwner } from '../cindy-brain/forgePackPublishConsume.js';
+import { sameActiveAppSessionOwner } from '../plugin-runtime/forgePackPublishConsume.js';
 import { PluginPublisherApi, PluginPublisherApiError } from './api.js';
 import { hashLocalFile, PluginPublisherHashCancelledError } from './hashFile.js';
 import { PluginPublisherPutError, putLocalFile } from './putObject.js';
@@ -105,7 +106,7 @@ function defaultSleep(ms: number, signal: AbortSignal): Promise<void> {
 function isPathSafeForPublish(filePath: string): boolean {
   if (!path.isAbsolute(filePath)) return false;
   if (filePath.includes('\0')) return false;
-  return path.extname(filePath).toLowerCase() === '.cindy';
+  return isProductPackagePath(filePath);
 }
 
 class PluginPublisherPutDeadlineExpiredError extends Error {}

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CONTROLLED_SOURCE_READ_TIMEOUT_MS, createControlledModelCatalogReader, type ControlledModelCatalogDeps } from '../controlledModelCatalog.js';
-import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@cindy/maker-shared/device-link-contract';
-import { REMOTE_AGENT_INVOKE_TIMEOUT_MS } from '@cindy/device-link';
+import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@aibert/maker-shared/device-link-contract';
+import { REMOTE_AGENT_INVOKE_TIMEOUT_MS } from '@aibert/device-link';
 import { invokeModelCatalog } from '../../../renderer/lib/invokeModelCatalog';
 import { CONTROLLED_MODEL_CATALOG_RETRY_SHARE, modelCatalogKey } from '../../../shared/controlledModelCatalog';
 import { extractIpcError } from '../../../shared/ipcError';

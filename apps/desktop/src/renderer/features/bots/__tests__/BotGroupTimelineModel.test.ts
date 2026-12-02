@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { collectBotTimelineDateDividers, formatBotTimelineDate } from '@cindy/maker-shared/botTimeline';
+import { collectBotTimelineDateDividers, formatBotTimelineDate } from '@aibert/maker-shared/botTimeline';
 import type { BotGroupDetail, BotGroupMessageView, BotGroupPlanView } from '../../../../shared/botGroupChat';
 import {
   BOT_GROUP_MERGE_WINDOW_MS,

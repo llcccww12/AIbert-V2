@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Folder, X } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslation } from 'react-i18next';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { observeFileTransferProgress } from '@/lib/fileTransferProgress';
 import { formatBytes } from '@/features/cc-agent/workdir-browse/lib/fileMeta';
 import {

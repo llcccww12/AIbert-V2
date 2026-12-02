@@ -3,7 +3,7 @@
  * Cindy's own database; instruction blocks such as `<system-reminder>` are stripped. Read only.
  */
 import { and, desc, eq, gt, inArray, isNull } from 'drizzle-orm';
-import { isSyntheticTriggerText } from '@cindy/maker-shared/synthetic-trigger';
+import { isSyntheticTriggerText } from '@aibert/maker-shared/synthetic-trigger';
 
 import { getDbClient } from '../localDb/client/current.js';
 import { messages, sessions } from '../localDb/schema.js';

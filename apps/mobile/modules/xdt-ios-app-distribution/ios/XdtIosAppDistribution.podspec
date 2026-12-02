@@ -5,7 +5,7 @@ package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 Pod::Spec.new do |s|
   s.name           = 'XdtIosAppDistribution'
   s.version        = package['version']
-  s.summary        = 'iOS App Store distribution environment bridge for Cindy mobile.'
+  s.summary        = 'iOS App Store distribution environment bridge for AIbert mobile.'
   s.description    = 'Expo module that exposes the verified StoreKit app transaction environment to JavaScript.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
   s.author         = 'Cindy'

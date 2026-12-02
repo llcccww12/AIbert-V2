@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import { LayoutGrid } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText, type RemoteResource } from '@cindy/device-link';
+import { resolveRemoteText, type RemoteResource } from '@aibert/device-link';
 import { useAuth } from '@/auth/AuthContext';
 import { RemoteCompanionAvatar } from '@/components/RemoteCompanionAvatar';
 import { iconSize, radius, spacing, useTheme, useThemedStyles, type ThemeColors } from '@/theme';
@@ -82,7 +82,7 @@ function CompanionHeaderContent({ nativeHeader, resource, deviceId, deviceName, 
     <CompanionGlanceSheet visible={glance} onClose={() => setGlance(false)} name={name} avatar={resource.display.avatar} botId={resource.ref.id}
       deviceId={deviceId} deviceName={deviceName} sessionId={sessionId} online={online} cloudHome={homed}
       onOpenTask={(taskId, taskDeviceId) => router.push({ pathname: '/sessions/[sessionId]', params: { sessionId: taskId, deviceId: taskDeviceId ?? deviceId } })}
-      onOpenCindy={hosted => void navigation.openTeammate(hosted, { replace: true })}
+      onOpenCompanion={hosted => void navigation.openTeammate(hosted, { replace: true })}
       onSwitchHome={() => setHomeSheet(true)} />
     <CompanionProfileSheet initialPage={initialPage} visible={profile} onClose={() => setProfile(false)} onClosed={() => { const action = pending.current; pending.current = null; action?.(); }}
       resource={resource} collectionId={resource.ref.collectionId} deviceId={deviceId} deviceName={deviceName} online={online}

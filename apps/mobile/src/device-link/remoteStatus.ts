@@ -1,22 +1,22 @@
-import { remoteInputRefusal } from '@cindy/device-link';
+import { remoteInputRefusal } from '@aibert/device-link';
 import {
   formatRemoteError as formatRemoteErrorShared,
   isDeviceUnresponsiveRemoteError,
   isTransientRemoteError,
   remoteCreateEngineFailureReason,
-} from '@cindy/maker-shared/device-link-contract';
-import type { DeviceLinkConnectionIssue, DeviceLinkConnectionIssueKind, DeviceLinkStatus } from '@cindy/device-link';
+} from '@aibert/maker-shared/device-link-contract';
+import type { DeviceLinkConnectionIssue, DeviceLinkConnectionIssueKind, DeviceLinkStatus } from '@aibert/device-link';
 import type { LocalNetworkStatus } from '@/device-link/localNetworkStatus';
 import { getActiveSelfHostedRelay } from '@/device-link/selfHostedRelayRouting';
 import { i18n } from '@/i18n';
 import { knownMobileDeviceName } from './deviceName';
 import { isExpoAndroidDnsFailure } from '@/api/expoAndroidDnsFailure';
-import { parseAgentErrorCode } from '@cindy/maker-shared/error-redaction';
+import { parseAgentErrorCode } from '@aibert/maker-shared/error-redaction';
 
 export {
   formatRemoteError,
   isPreconditionFailedRemoteError,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 
 /**
  * `<agent> not authenticated: <reason>`。

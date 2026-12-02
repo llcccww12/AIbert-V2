@@ -16,20 +16,20 @@ const root = path.resolve(process.argv[2] || '/workspace/source'), recipe = path
 // Written by build-image.py: the exported source has no Git metadata.
 const commit = fs.readFileSync(recipe + '/source-commit', 'utf8').trim();
 if (!/^[a-f0-9]{40}$/.test(commit)) throw Error('invalid source commit');
-const APP_VERSION = cloudAppVersion(process.env.APP_VERSION, process.env.CINDY_UPSTREAM_VERSION);
+const APP_VERSION = cloudAppVersion(process.env.APP_VERSION, process.env.AIBERT_UPSTREAM_VERSION);
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 
 const guidance = cloudSettingsGuidancePlugin({ sourceRoot: root });
-fs.writeFileSync(recipe + '/guidance-runtime.mjs', guidance.load(guidance.resolveId('virtual:cindy-cloud-settings-guidance')));
+fs.writeFileSync(recipe + '/guidance-runtime.mjs', guidance.load(guidance.resolveId('virtual:aibert-cloud-settings-guidance')));
 const maintenance = cloudMaintenancePlugin({ sourceRoot: root, expectedRegion: 'cn' });
-maintenance.configResolved({ define: { 'import.meta.env.VITE_CINDY_AUTH_REGION': JSON.stringify(process.env.VITE_CINDY_AUTH_REGION) } });
-fs.writeFileSync(recipe + '/maintenance-runtime.mjs', maintenance.load('\0virtual:cindy-cloud-maintenance'));
+maintenance.configResolved({ define: { 'import.meta.env.VITE_AIBERT_AUTH_REGION': JSON.stringify(process.env.VITE_AIBERT_AUTH_REGION) } });
+fs.writeFileSync(recipe + '/maintenance-runtime.mjs', maintenance.load('\0virtual:aibert-cloud-maintenance'));
 
 const virtuals = [
-  ['virtual:cindy-cloud-settings-guidance', recipe + '/guidance-runtime.mjs'],
-  ['virtual:cindy-cloud-main-window-controls', recipe + '/runtime-window-controls/policy.mjs'],
-  ['virtual:cindy-cloud-task-activity', recipe + '/runtime-activity/publisher.mjs'],
-  ['virtual:cindy-cloud-maintenance', recipe + '/maintenance-runtime.mjs'],
+  ['virtual:aibert-cloud-settings-guidance', recipe + '/guidance-runtime.mjs'],
+  ['virtual:aibert-cloud-main-window-controls', recipe + '/runtime-window-controls/policy.mjs'],
+  ['virtual:aibert-cloud-task-activity', recipe + '/runtime-activity/publisher.mjs'],
+  ['virtual:aibert-cloud-maintenance', recipe + '/maintenance-runtime.mjs'],
 ];
 const transforms = [
   ['guidance', guidanceTargets, transformCloudSource],
@@ -45,7 +45,7 @@ for (const [overlay, targets, transform] of transforms) {
     let after = transform(before, relative);
     if (!after) throw Error(`overlay ${overlay} missing for ${relative}`);
     for (const [id, target] of virtuals) after = after.replaceAll(`'${id}'`, JSON.stringify(target));
-    if (after.includes("'virtual:cindy-cloud")) throw Error(`unresolved virtual import in ${relative}`);
+    if (after.includes("'virtual:aibert-cloud")) throw Error(`unresolved virtual import in ${relative}`);
     // Upstream modules must load in the same order as in the desktop build.
     assertImportOrderKept(before, after, relative);
     fs.writeFileSync(file, after);

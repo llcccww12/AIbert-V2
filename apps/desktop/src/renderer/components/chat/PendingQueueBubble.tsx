@@ -1,4 +1,4 @@
-import { buildQueueRowPresentation } from '@cindy/maker-shared/queue';
+import { buildQueueRowPresentation } from '@aibert/maker-shared/queue';
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, CircleAlert, ListEnd, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,7 @@ import { getPendingQueueRowPresentation } from '../new-chat/pendingQueueRowPrese
 import { UserMessage } from './UserMessage';
 
 export interface PendingQueueBubbleProps {
-  pluginUi: import('@/cindy-brain/PluginUiContributions').PluginUiMessageCandidates;
+  pluginUi: import('@/plugin-runtime/PluginUiContributions').PluginUiMessageCandidates;
   entry: QueuedMessage;
   /** Owning task: remote images in a device-linked task resolve through it. */
   sessionId?: string;

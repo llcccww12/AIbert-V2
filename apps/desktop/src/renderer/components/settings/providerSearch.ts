@@ -1,6 +1,6 @@
 import { GEMINI_API_PRESET_ID } from '../../../shared/geminiApiConnection';
 import { MANAGED_LLAMACPP_PROVIDER_ID } from '../../../shared/llamaCpp';
-import { PROVIDER_MEDIA_FIELDS, presetDisplayName, providerPresetOAuth, isMimoTokenPlanPreset, type ProviderPreset, type ProviderView } from '@cindy/model-providers';
+import { PROVIDER_MEDIA_FIELDS, presetDisplayName, providerPresetOAuth, isMimoTokenPlanPreset, type ProviderPreset, type ProviderView } from '@aibert/model-providers';
 import { isBuiltinApiKeyProviderId } from '../../../shared/providerSecrets';
 import { LOCAL_CONNECT_PRESET_IDS, LOCAL_ADVANCED_PRESET_IDS, MANAGED_OLLAMA_PROVIDER_ID } from '../../../shared/localModelRuntime';
 

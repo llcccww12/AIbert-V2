@@ -6,7 +6,7 @@ import {
   parseModelFavorites,
   type RemoteModelFavorite,
   type ModelFavoriteMutation,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import {
   useDeviceLink,
   subscribeRemoteFavoritesChanged,

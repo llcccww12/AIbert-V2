@@ -38,4 +38,4 @@ export {
   createEmptyAssistantMessageRecoveryRule,
   createDuplicateToolUseIdRecoveryRule,
   createToolExchangeAdjacencyRecoveryRule
-} from '@cindy/model-compat';
+} from '@aibert/model-compat';

@@ -65,7 +65,7 @@ export async function worktreeContentBaselineMatches(
 
 /** Run Git against a throwaway index so the live index is never locked or rewritten. */
 async function withTemporaryIndex<T>(run: (env: Record<string, string>) => Promise<T>): Promise<T> {
-  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-worktree-index-'));
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-worktree-index-'));
   try {
     return await run({ GIT_INDEX_FILE: path.join(temp, 'index'), GIT_OPTIONAL_LOCKS: '0' });
   } finally {
@@ -226,7 +226,7 @@ export async function checkoutMissingSnapshotFiles(worktreePath: string, tree: s
 
 /** Staged content of the live index, read from a copy so the live index is never locked or rewritten. */
 async function stagedTreeAndGitDir(worktreePath: string): Promise<{ tree: string; gitDir: string } | null> {
-  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-worktree-index-'));
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-worktree-index-'));
   const index = path.join(temp, 'index');
   try {
     const { indexPath, gitDir } = await resolveWorktreeIndexAndGitDir(worktreePath);
@@ -337,7 +337,7 @@ export async function captureWorktreeContent(
     captureConflictState = false,
   }: { stagedContentOnly?: boolean; includeUntracked?: boolean; captureConflictState?: boolean } = {},
 ): Promise<NonNullable<WorktreeRecycleRecord['snapshot']>> {
-  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-worktree-index-'));
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-worktree-index-'));
   const index = path.join(temp, 'index');
   const options = { extraEnv: { GIT_INDEX_FILE: index, GIT_OPTIONAL_LOCKS: '0' } };
   try {

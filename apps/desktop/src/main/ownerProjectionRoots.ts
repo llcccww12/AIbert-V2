@@ -5,9 +5,10 @@ import fsSync from 'node:fs';
 import path from 'node:path';
 
 import { isMissing } from './concurrentInstanceScan.js';
+import { PLUGIN_RUNTIME_DIR, PREVIOUS_PLUGIN_RUNTIME_DIR } from './plugin-runtime/repoRoot.js';
 
 export function sharedLegacyGhostRootDirs(userDataDir: string): string[] {
-  return [path.join(userDataDir, 'cindy-brain'), path.join(userDataDir, 'brain')];
+  return [path.join(userDataDir, PREVIOUS_PLUGIN_RUNTIME_DIR), path.join(userDataDir, 'brain')];
 }
 
 const OWNER_STORAGE_KEY_RE = /^[a-f0-9]{20}$/;
@@ -42,7 +43,8 @@ export function listLegacyOwnerProjectionRoots(userDataDir: string): string[] {
     }
     roots.push(
       path.join(ownerRoot, 'brain'),
-      path.join(ownerRoot, 'cindy-brain'),
+      path.join(ownerRoot, PREVIOUS_PLUGIN_RUNTIME_DIR),
+      path.join(ownerRoot, PLUGIN_RUNTIME_DIR),
       path.join(ownerRoot, 'ghost-install-state'),
     );
   }

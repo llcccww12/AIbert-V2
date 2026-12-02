@@ -338,7 +338,7 @@ function emit(store: FileTreeStore): void {
 }
 
 /**
- * 隐藏态会忽略的一级目录名。名单从 @cindy/file-browser-core/ignoreNames 单源
+ * 隐藏态会忽略的一级目录名。名单从 @aibert/file-browser-core/ignoreNames 单源
  * 导入(经 shared 转发),只覆盖内置项 —— `.gitignore` / `.p4ignore` 里的自定义
  * 条目 renderer 拿不到,要等新 matcher 的数据回来才消失。
  *

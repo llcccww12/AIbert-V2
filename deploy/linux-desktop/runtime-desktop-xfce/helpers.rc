@@ -6,7 +6,7 @@
 # Cloud desktop: links open in the Dock's personal Chrome profile. A user's
 # ~/.config/xfce4/helpers.rc still takes precedence.
 
-WebBrowser=cindy-cloud-chrome
+WebBrowser=aibert-cloud-chrome
 MailReader=thunderbird
 TerminalEmulator=debian-x-terminal-emulator
 FileManager=thunar

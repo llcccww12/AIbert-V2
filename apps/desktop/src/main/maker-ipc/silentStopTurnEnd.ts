@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Maker, SendOrigin } from '@cindy/maker-core';
+import type { Maker, SendOrigin } from '@aibert/maker-core';
 import type { createMessage as createDbMessageType } from '../localDb/ipc/messages.js';
 import { toDesktopSessionDispatchOutcome } from '../maker-host/send-outcome.js';
 import type { AgentInputCoordinator } from './agent-input-coordinator.js';

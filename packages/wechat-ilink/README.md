@@ -1,4 +1,4 @@
-# @cindy/wechat-ilink
+# @aibert/wechat-ilink
 
 Host-agnostic Tencent iLink protocol client used by Cindy's personal WeChat IM
 connector.

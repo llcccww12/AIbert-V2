@@ -18,7 +18,7 @@ import { getBotRemoteResourceSource, getBotRemoteSettingsSource } from './bots';
 import type { BotCoreSkill, BotSkillDetail, BotSkillSaveInput } from '../../../shared/botSkill.js';
 
 /**
- * The capability page's Skill actions (cindy-bots-runtime.md §6「伙伴技能分层」): read the shared core, and view,
+ * The capability page's Skill actions (bot-runtime.md §6「伙伴技能分层」): read the shared core, and view,
  * edit, turn off or delete a learned Skill. Local IPC and the remote settings host share these
  * functions so a change on any computer refreshes the teammate at its next safe turn boundary.
  */

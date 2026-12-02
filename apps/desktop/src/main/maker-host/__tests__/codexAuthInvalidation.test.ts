@@ -55,7 +55,7 @@ vi.mock('electron', () => ({
   safeStorage: { isEncryptionAvailable: () => false },
 }));
 
-vi.mock('@cindy/maker-core', () => ({}));
+vi.mock('@aibert/maker-core', () => ({}));
 // File ownership/invalidation does not require the plugin UI or skill discovery.
 // Their own fixtures cover discovery; keep this one on the real auth-file path.
 vi.mock('../managed-skills.js', () => ({
@@ -3098,7 +3098,7 @@ describe('deferred Codex OAuth dispatch proof', () => {
     h.userDataDir = path.join(root, 'data');
     h.dataOwnerId = 'reader-owner';
     vi.spyOn(os, 'homedir').mockReturnValue(path.join(root, 'home'));
-    const { buildUserProvider } = await import('@cindy/model-providers');
+    const { buildUserProvider } = await import('@aibert/model-providers');
     const catalog = await import('../active-catalog.js');
     catalog.setCustomProviders([buildUserProvider({
       id: 'openai-child', name: 'Synthetic child account', auth: { method: 'oauth', native: 'codex' },
@@ -3190,7 +3190,7 @@ describe('deferred Codex OAuth dispatch proof', () => {
     expect(b.accessToken).toBe(token('account-b'));
     expect(b.canDispatch()).toBe(true);
     const { desktopCodexAuthAdapter } = await import('../auth-adapters.js');
-    const { createAnthropicCompatProxy, createEncryptedContentRecoveryRule } = await import('@cindy/anthropic-compat-proxy');
+    const { createAnthropicCompatProxy, createEncryptedContentRecoveryRule } = await import('@aibert/anthropic-compat-proxy');
     let childRequests = 0;
     const upstream = createServer(async (req, res) => {
       let body = '';

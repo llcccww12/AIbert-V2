@@ -16,7 +16,7 @@
  */
 import { EventEmitter } from 'node:events';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import { sharedTaskGuestPeer, sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskGuestPeer, sharedTaskHostPeer } from '@aibert/device-link';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   resetCodexContextWindowProbesForTests,

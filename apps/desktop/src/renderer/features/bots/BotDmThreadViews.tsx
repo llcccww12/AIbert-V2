@@ -14,7 +14,7 @@ import type { BotChatIdentity } from './BotSessionContentHeader';
 import { ThreadPanel, ThreadPanelRoot } from './ThreadPanel';
 import type { ThreadPanelResize } from './useThreadPanelResize';
 import { BotGroupTimelineItem } from './BotGroupTimelineItem';
-import { usePluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { usePluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import { botDmThreadReadKey, markBotRead } from './botReadState';
 
 /** The root message as the main chat has it loaded; null while it is not among the loaded rows. */

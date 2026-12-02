@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it, vi } from 'vitest';
-import { buildUserProvider, type ProviderView } from '@cindy/model-providers';
+import { buildUserProvider, type ProviderView } from '@aibert/model-providers';
 import { CodexAgent } from '../../../../../../packages/maker-core/src/agents/codex/index.js';
 import { AppServerHost } from '../../../../../../packages/maker-core/src/agents/codex/app-server/host.js';
 import type { AgentSessionHandle } from '../../../../../../packages/maker-core/src/agents/base-agent.js';
@@ -155,7 +155,7 @@ describe.skipIf(!binary)('9183 original plaintext misclassification in real nati
         'model="api-parent"', `model_provider=${JSON.stringify(parentRoute.modelProviderId)}`,
         'check_for_update_on_startup=false', `chatgpt_base_url=${JSON.stringify(endpoint)}`,
         '[analytics]', 'enabled=false', '[features]', 'plugins=false', 'remote_plugin=false',
-        '[agents]', 'max_depth=2', '[mcp_servers.cindy_memory]', 'command="/usr/bin/false"', 'enabled=false',
+        '[agents]', 'max_depth=2', '[mcp_servers.aibert_memory]', 'command="/usr/bin/false"', 'enabled=false',
       ].join('\n'));
       const env = { HOME: home, USERPROFILE: home, CODEX_HOME: codex, TMPDIR: fixture.root,
         OPENAI_API_KEY: '', CODEX_API_KEY: '', XDT_CODEX_API_KEY: 'synthetic-placeholder',

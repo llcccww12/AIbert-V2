@@ -2,7 +2,7 @@ import { app, BrowserWindow } from 'electron';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs/promises';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import {
   activeOwnerScopeKey,
   getActiveAppSession,
@@ -21,7 +21,7 @@ import {
   type LocalAgentInstanceInfo,
 } from '../../shared/localAgent.js';
 import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
-import { isCindyPersonalRuntime } from '../cindy-make/versionRuntimeIdentity.js';
+import { isPersonalBuildRuntime } from '../personal-build/versionRuntimeIdentity.js';
 import { isTrustedAppRendererWindow } from '../security/trustedAppRenderer.js';
 import { localAgentModels } from './catalog.js';
 import { remoteLocalAgentModels } from './remoteCatalog.js';
@@ -44,7 +44,7 @@ let currentOwner: string | undefined;
 function instanceInfo(): LocalAgentInstanceInfo {
   return {
     kind:
-      !app.isPackaged || isCindyPersonalRuntime() || CURRENT_CINDY_REGION === 'dev'
+      !app.isPackaged || isPersonalBuildRuntime() || CURRENT_CINDY_REGION === 'dev'
         ? 'development'
         : 'installed',
     region: CURRENT_CINDY_REGION,

@@ -1,8 +1,8 @@
 {
-  "name": "@cindy/remote-file-service",
+  "name": "@aibert/remote-file-service",
   "version": "0.0.0",
   "private": true,
-  "description": "xdt-maker remote file-service: NDJSON RPC daemon run on remote SSH machines over exec-channel stdio. Wraps @cindy/file-browser-core so remote sessions get the exact same file-browser semantics (ignore rules, binary detection, path safety) as local ones. Zero Electron deps.",
+  "description": "xdt-maker remote file-service: NDJSON RPC daemon run on remote SSH machines over exec-channel stdio. Wraps @aibert/file-browser-core so remote sessions get the exact same file-browser semantics (ignore rules, binary detection, path safety) as local ones. Zero Electron deps.",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
@@ -23,7 +23,7 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "@cindy/file-browser-core": "workspace:*"
+    "@aibert/file-browser-core": "workspace:*"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

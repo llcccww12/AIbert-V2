@@ -73,7 +73,7 @@ Desktop 还通过 `isPeerBusy` 接入 dispatch 的执行中请求和待发回包
 旧 Mobile 宿主没有 WebCrypto 时记 `peerHash=unavailable`，不退回明文 ID。容量满、队列满、
 协商超时、网络失败、runtime 故障与空闲让出分别记录；不会把 `channel-closed` 猜成网络失败。
 自建中转沿用已有签名 push 的不透明转发，不需改服务端；共享客户端测试、relay 测试和
-`pnpm --filter @cindy/device-link-relay run interop` 同时验证。
+`pnpm --filter @aibert/device-link-relay run interop` 同时验证。
 
 本地容量／吞吐复现：`node scripts/direct-link-smoke.mjs <Chrome路径> --capacity`。
 64 是本机浏览器压测后的初始桌面预算，不等于跨机器、长时间高负载或手机真机验收；

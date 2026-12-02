@@ -4,7 +4,7 @@ import {
   parseGithubReadArgs,
   type GithubDetailKind,
   type GithubReadMethod,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 import type { PrStatusQuery, PrStatusResult } from './prStatusService';
 import type { GithubDetails, GithubFact } from './githubPrDetails';
 

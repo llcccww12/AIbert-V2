@@ -13,7 +13,7 @@ import { useMarkdownSessionLink } from './useMarkdownSessionLink';
 import { useMarkdownSessionLinkTitles } from './useMarkdownSessionLinkTitles';
 import { classifyChatPathLinkTarget, classifyInlineCodePathCandidate, chatPathLabelReadsAsFileReference } from './chatPathCandidate';
 import { parseSessionDeepLinkUrl } from './sessionLinks';
-import { parseSettingsNavigationUrl, type SettingsNavigationTarget } from '@cindy/maker-shared/settings-navigation';
+import { parseSettingsNavigationUrl, type SettingsNavigationTarget } from '@aibert/maker-shared/settings-navigation';
 import { RichContentContext, useDeferredRichContent } from './richContentContext';
 import { registerMobileMessageWebView } from './mobileMessageWebViewMetrics';
 import { SelectionQuoteContext, commitSelectionMenuAction, selectionQuoteMenuLabel } from './selectionQuote';

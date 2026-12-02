@@ -21,7 +21,7 @@ import {
   REMOTE_AGENT_MAX_PUSH_FRAMES,
   type RemoteAgentPushFrame,
   type RemoteAgentStreamItem,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { readExistingTextSync } from '../executor/files';
 import type { ExecutorAction, ExecutorGateDecision } from '../executor/gate';

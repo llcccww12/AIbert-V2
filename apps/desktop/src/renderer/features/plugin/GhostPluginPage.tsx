@@ -2,7 +2,7 @@ import { useUninstallPlugin } from './lib/useUninstallPlugin';
 import { CatalogDeviceScope, type CatalogDeviceControl } from './useCatalogDevice';
 import { RemotePluginCatalogSource } from './RemotePluginCatalogSource';
 import { PluginCatalogView } from './PluginCatalogView';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { LocalPluginShareView } from './LocalPluginShareView';
 import { useProductSignIn } from '@/hooks/useProductSignIn';
 import { rememberContributionIntent, consumeContributionIntent, matchesContributionIntent } from './lib/contributionIntent';
@@ -61,7 +61,7 @@ import { extractIpcError } from '@/utils/ipcError';
 import { useAuth } from '@/contexts/AuthContext';
 import { isDataOwnerPushCurrent } from '@/contexts/dataOwnerGeneration';
 import { usePluginReviewUpdates } from '@/contexts/PluginReviewUpdatesContext';
-import { readInstalledGhostsSnapshot, useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { readInstalledGhostsSnapshot, useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import {
   cancelPendingPluginSuggestion,
   getPendingPluginSuggestion,
@@ -72,7 +72,7 @@ import {
 } from '@/features/cc-agent/pendingPluginSuggestion';
 import { readPluginRecommendationSnapshot } from '@/features/cc-agent/pluginHomeSuggestions';
 import { NEW_MAKER_DRAFT_KEY } from '@/features/cc-agent/newMakerDraftKeys';
-import { CINDY_PLUGIN_CREATOR_NAME } from '../../../shared/cindyBuiltInSkills';
+import { CINDY_PLUGIN_CREATOR_NAME } from '../../../shared/builtInSkillIdentity';
 import { dbToMakerAgentKind, normalizeDbAgentKind } from '../../../shared/agentKindConversion';
 import { isSlashCommandUnavailable, loadAllCommands } from '@/lib/slashCommands';
 import {
@@ -81,9 +81,9 @@ import {
   saveDraft as saveComposerDraft,
 } from '@/lib/composerDraftStore';
 import { getDraft as getWorkspaceDraft, resetDraftWorkspaceTargets } from '@/state/newMakerDraft';
-import { ghostInstallErrorKey } from '@/cindy-brain/installErrorKey';
-import { pickAndUpdateGhost } from '@/cindy-brain/installFlow';
-import { importCindyFile } from '@/cindy-brain/importCindyFile';
+import { ghostInstallErrorKey } from '@/plugin-runtime/installErrorKey';
+import { pickAndUpdateGhost } from '@/plugin-runtime/installFlow';
+import { importCindyFile } from '@/plugin-runtime/importAIbertFile';
 import { Tip } from '@/components/ui/tooltip';
 import { cn, basename } from '@/lib/utils';
 import { AttentionDot } from '@/components/sidebar/AttentionDot';
@@ -91,7 +91,7 @@ import {
   useGhostUnread,
   useGhostUnreadEntries,
   useGhostUnreadSummary,
-} from '@/cindy-brain/ghostUnreadStore';
+} from '@/plugin-runtime/ghostUnreadStore';
 import { getLastWorkingDir, subscribeToLastWorkingDir } from '@/state/lastWorkingDir';
 import { useGlobalTabs } from '@/features/right-sidebar/globalTabs';
 import { resolveSystemLocale } from '../../../shared/locale';
@@ -163,7 +163,7 @@ import {
   readMainViewSidebarVisible,
   useMainViewVisibilityRevision,
   writeMainViewSidebarVisible,
-} from '@/cindy-brain/mainViewVisibilityStore';
+} from '@/plugin-runtime/mainViewVisibilityStore';
 import { UpdateAllDialog } from './UpdateAllDialog';
 import { PluginInstallRing } from './PluginInstallRing';
 import {
@@ -1525,6 +1525,7 @@ function LocalPluginCatalogSource({
       && command.enabled !== false
       && !isSlashCommandUnavailable(command)
       && (command.name === CINDY_PLUGIN_CREATOR_NAME
+        || command.name === `aibert:${CINDY_PLUGIN_CREATOR_NAME}`
         || command.name === `cindy:${CINDY_PLUGIN_CREATOR_NAME}`)
     ));
     if (!creator) {

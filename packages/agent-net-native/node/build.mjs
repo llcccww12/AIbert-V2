@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds the native Agent-Net engine's Node module (this crate) and writes it where the Desktop looks for it:
 //   node packages/agent-net-native/node/build.mjs [--target <rust target triple>] [--out <file>]
-// Default target: this machine's; default output: apps/desktop/resources/agent-net/cindy-agent-net.node, beside the worker
+// Default target: this machine's; default output: apps/desktop/resources/agent-net/agent-net.node, beside the worker
 // bundle (agentNetRuntime.ts `agentNetNative`). Packaging runs it for the target it packages (forge.config.ts
 // `stageAgentNetNative`). Without the module the Desktop's Agent-Net worker runs on WASM, as before.
 import { spawnSync } from 'node:child_process';
@@ -18,10 +18,10 @@ const rustc = process.env.RUSTC || path.join(path.dirname(cargo), process.platfo
 const host = /^host: (.+)$/m.exec(spawnSync(existsSync(rustc) ? rustc : 'rustc', ['-vV'], { encoding: 'utf8' }).stdout ?? '')?.[1];
 const target = option('--target') ?? host;
 if (!target) throw new Error('AGENT_NET_NODE_REQUIRES_RUST: no Rust toolchain found');
-const out = path.resolve(option('--out') ?? path.join(root, '..', '..', '..', 'apps', 'desktop', 'resources', 'agent-net', 'cindy-agent-net.node'));
-const built = target.includes('windows') ? 'cindy_agent_net_node.dll' : target.includes('apple') ? 'libcindy_agent_net_node.dylib' : 'libcindy_agent_net_node.so';
+const out = path.resolve(option('--out') ?? path.join(root, '..', '..', '..', 'apps', 'desktop', 'resources', 'agent-net', 'agent-net.node'));
+const built = target.includes('windows') ? 'aibert_agent_net_node.dll' : target.includes('apple') ? 'libaibert_agent_net_node.dylib' : 'libaibert_agent_net_node.so';
 
-const targetDir = mkdtempSync(path.join(tmpdir(), 'cindy-agent-net-node-'));
+const targetDir = mkdtempSync(path.join(tmpdir(), 'aibert-agent-net-node-'));
 try {
   const result = spawnSync(cargo, ['build', '--release', '--locked', '--target', target, '--manifest-path', path.join(root, 'Cargo.toml'),
     '--target-dir', targetDir], { stdio: 'inherit', windowsHide: true });

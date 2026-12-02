@@ -1,4 +1,4 @@
-/** Cindy provider policies, consolidated from codex-proxy-host. Route selection stays in the host. */
+/** AIbert provider policies, consolidated from codex-proxy-host. Route selection stays in the host. */
 import { isPlainObject } from "../object";
 
 export const DEEPSEEK_V4_MODELS = new Set([

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DeviceLinkError, providerShareHostPeer, REMOTE_AGENT_CHANNEL } from '@cindy/device-link';
+import { DeviceLinkError, providerShareHostPeer, REMOTE_AGENT_CHANNEL } from '@aibert/device-link';
 import { createResponsivenessTracker } from '../../main/device-link/responsivenessTracker';
 import { ensureInvokeLinkReady } from '../../main/device-link/linkRecovery';
 import { canRecoverUndeliveredOrcaReport, canSwitchSharedHistoryOnRestoreFailure, probeSharedTask, sharedTaskFailureReason, sharedTaskRecoveryError, sharedTaskRecoveryStage } from '../sharedTaskRecovery.js';

@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { initLogger } from '../../logger.js';
 import { desktopMakerLogger } from '../../maker-host/logger-adapter.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { Logger } from '@cindy/maker-core';
-import { getLiziMcpSessionContext } from '@cindy/mcps';
+import type { Logger } from '@aibert/maker-core';
+import { getLiziMcpSessionContext } from '@aibert/mcps';
 import { registerAppServer, clearAppServerConfigs } from '../runtime.js';
 import {
   startCodexHttpBridge,
@@ -54,7 +54,7 @@ async function fixture(vendorOptions: Record<string, unknown> = {}, logger = log
   for (const id of ['example', 'not-mounted'])
     registerAppServer(id, () => ({ id, url: 'http://127.0.0.1:1/mcp', transport: 'http' }));
   bridge = await startCodexHttpBridge({
-    serverFactories: { example: createAppServer, 'not-mounted': server, cindy_ssh: server },
+    serverFactories: { example: createAppServer, 'not-mounted': server, aibert_ssh: server },
     appServerNames: ['example'],
     additionalBearerTokens: () => ['invalid-test-only-remote-token'],
     logger,
@@ -189,7 +189,7 @@ describe('MCP Apps over the existing remote bridge', () => {
   });
   it('never exposes unrelated local servers or a custom server absent from this bridge', async () => {
     const f = await fixture();
-    for (const name of ['not-mounted', 'cindy_ssh']) {
+    for (const name of ['not-mounted', 'aibert_ssh']) {
       const denied = await f.request(bridge!.url(name), list);
       expect(denied.status).toBe(403);
       await denied.text();
@@ -383,7 +383,7 @@ describe('MCP Apps over the existing remote bridge', () => {
   it('keeps injection inside both the configured and frozen custom-server sets', async () => {
     await fixture();
     const gates = { collabEnabled: false, memoryEnabled: false };
-    expect(selectRemoteInjectableServerNames(['example', 'cindy_ssh'], gates)).toEqual(['example']);
+    expect(selectRemoteInjectableServerNames(['example', 'aibert_ssh'], gates)).toEqual(['example']);
     expect(
       selectRemoteInjectableServerNames(['example'], { ...gates, appServerNames: [] }),
     ).toEqual([]);

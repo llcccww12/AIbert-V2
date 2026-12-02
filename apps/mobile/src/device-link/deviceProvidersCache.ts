@@ -7,9 +7,9 @@
  * 语义对齐桌面 `useDeviceProviders`:按 deviceId 隔离 + inflight 去重 + 代际驱逐
  * (evict 时自增代际,作废在途 fetch 的回写,防设备切换 / 重连后串旧供应商)。
  */
-import { actualSourceIdForModel, nativeDefaultSourceId, type ProviderView } from '@cindy/model-providers/registry';
-import { isPreconditionFailedRemoteError } from '@cindy/maker-shared/device-link-contract';
-import { MetadataSnapshotExpiry, isProviderAccessDeniedError, type ProviderMetadataContinuity, type ProviderPickerModel } from '@cindy/device-link';
+import { actualSourceIdForModel, nativeDefaultSourceId, type ProviderView } from '@aibert/model-providers/registry';
+import { isPreconditionFailedRemoteError } from '@aibert/maker-shared/device-link-contract';
+import { MetadataSnapshotExpiry, isProviderAccessDeniedError, type ProviderMetadataContinuity, type ProviderPickerModel } from '@aibert/device-link';
 
 /** PROVIDER_LIST 隧道回包:目录 + 被控端「模型显示/隐藏」override 快照(旧被控端无)。 */
 export interface DeviceProvidersPayload {

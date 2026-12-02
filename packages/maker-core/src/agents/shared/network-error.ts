@@ -20,7 +20,7 @@
  * SDK 重试耗尽后透传成终止型 turn error)。Pi / OpenAI Responses 还会写出不带
  * `API Error:` 前缀的 `The operation timed out.`，以及
  * `OpenAI Responses stream ended before a terminal response event`。
- * Cindy Responses bridge / compat-proxy 中途断流写成 `upstream stream error: …`
+ * AIbert Responses bridge / compat-proxy 中途断流写成 `upstream stream error: …`
  * （undici 的 `terminated`、socket reset 等），Claude Code 再包 `API Error:`；
  * 只认这句短语，不裸匹配 `terminated`，避免误伤 `app_session_terminated`。
  */

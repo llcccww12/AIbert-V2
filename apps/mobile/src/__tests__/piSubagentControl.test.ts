@@ -6,7 +6,7 @@
  * plus the loopback dispatcher test for the transport and Host handler.
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { SubagentRunDetail } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentRunDetail } from '@aibert/maker-shared/subagent-workspace';
 import {
   controlPiSubagent, piSubagentAvailableActions, readPiSubagentDetail,
   type PiSubagentInvoke,

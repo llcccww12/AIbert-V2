@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw } from 'lucide-react';
 
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
 
 import { Spinner } from '@/components/ui/spinner';
 import { Tip } from '@/components/ui/tooltip';

@@ -13,7 +13,7 @@ import type { CommandCodeUsageSnapshot } from './commandCodeUsage';
 import type { KimiCodingUsageSnapshot } from './kimiCodingUsage';
 import type { OpenCodeGoUsageSnapshot } from './opencodeGoUsage';
 
-import type { AgentKind, Provider } from '@cindy/model-providers';
+import type { AgentKind, Provider } from '@aibert/model-providers';
 
 export const ZHIPU_CODING_PLAN_ORIGINS = ['https://open.bigmodel.cn', 'https://api.z.ai'] as const;
 export function isZhipuCodingPlanPath(path: string): boolean {

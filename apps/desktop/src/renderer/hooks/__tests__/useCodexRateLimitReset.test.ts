@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { useCodexRateLimitReset } from '../useCodexRateLimitReset';
 

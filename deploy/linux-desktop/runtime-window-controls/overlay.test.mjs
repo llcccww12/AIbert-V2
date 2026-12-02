@@ -54,7 +54,7 @@ test('unrelated source is unchanged, missing anchors stop the build', () => {
 });
 test('virtual policy is available only to the explicit cloud packaging plugin', () => {
   const plugin = cloudMainWindowControlsPlugin({ sourceRoot: '/neutral/source' });
-  const id = plugin.resolveId('virtual:cindy-cloud-main-window-controls');
+  const id = plugin.resolveId('virtual:aibert-cloud-main-window-controls');
   assert.match(plugin.load(id), /function createCloudMainWindowControls/);
   assert.equal(plugin.resolveId('electron'), null);
   assert.equal(plugin.load('electron'), null);

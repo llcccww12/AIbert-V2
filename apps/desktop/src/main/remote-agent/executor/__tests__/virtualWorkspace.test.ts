@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createComputerMcpServer, registerGetCurrentSessionIdTool, XdtHelperToolRegistry } from '@cindy/mcps';
+import { createComputerMcpServer, registerGetCurrentSessionIdTool, XdtHelperToolRegistry } from '@aibert/mcps';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
@@ -641,7 +641,7 @@ describe('virtual workspace', () => {
           });
         },
       });
-      const reply = await router({ method: 'POST', path: '/mcp/cindy_helper', headers: [], body: Buffer.from(JSON.stringify({
+      const reply = await router({ method: 'POST', path: '/mcp/aibert_helper', headers: [], body: Buffer.from(JSON.stringify({
         method: 'tools/call', params: { name: 'file_tool', arguments: {
           path: '/Users/agent/workspace/a.txt', content: '/Users/agent/workspace', encoding: 'opaque',
         } },
@@ -721,7 +721,7 @@ describe('virtual workspace', () => {
       },
     });
     try {
-      const reply = await router({ method: 'POST', path: '/mcp/cindy', headers: [], body: Buffer.from(JSON.stringify({
+      const reply = await router({ method: 'POST', path: '/mcp/aibert', headers: [], body: Buffer.from(JSON.stringify({
         method: 'tools/call', params: { name: 'ghost_call', arguments: {
           ghost_id: 'test-plugin', tool: 'call_tool', args: { name: 'create_commit', args: serialized ? JSON.stringify(payload) : payload },
         } },
@@ -780,7 +780,7 @@ describe('virtual workspace', () => {
       }),
     });
     try {
-      const reply = await router({ method: 'POST', path: '/mcp/cindy_helper', headers: [], body: Buffer.from(JSON.stringify({
+      const reply = await router({ method: 'POST', path: '/mcp/aibert_helper', headers: [], body: Buffer.from(JSON.stringify({
         jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'path_probe', arguments: {} },
       })).toString('base64') });
       if (reply.type !== 'http') throw new Error('expected MCP HTTP reply');
@@ -816,7 +816,7 @@ describe('virtual workspace', () => {
     registerGetCurrentSessionIdTool(registry, { getSessionContext: () => context });
     let receivedDirectory: string | undefined;
     registry.register({
-      name: 'workspace_probe', category: 'cindy', description: 'Read the current directory on the task computer.',
+      name: 'workspace_probe', category: 'aibert', description: 'Read the current directory on the task computer.',
       inputShape: { working_dir: z.string() },
       handler: async ({ working_dir }) => {
         receivedDirectory = working_dir;
@@ -844,7 +844,7 @@ describe('virtual workspace', () => {
       },
     });
     const call = async (name: string, args: Record<string, unknown> | string) => {
-      const reply = await router({ method: 'POST', path: '/mcp/cindy_helper', headers: [], body: Buffer.from(JSON.stringify({
+      const reply = await router({ method: 'POST', path: '/mcp/aibert_helper', headers: [], body: Buffer.from(JSON.stringify({
         jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'call_tool', arguments: { name, args } },
       })).toString('base64') });
       if (reply.type !== 'http') throw new Error('expected MCP HTTP reply');
@@ -880,7 +880,7 @@ describe('virtual workspace', () => {
       },
     });
     try {
-      await router({ method: 'POST', path: '/mcp/cindy', headers: [], body: Buffer.from(JSON.stringify({
+      await router({ method: 'POST', path: '/mcp/aibert', headers: [], body: Buffer.from(JSON.stringify({
         method: 'tools/call', params: { name: 'example', arguments: {
           workdir: virtual, dir: virtual, save_dir: virtual,
           extra_dirs: [virtual], writableDirs: [virtual],
@@ -932,7 +932,7 @@ describe('virtual workspace', () => {
       },
     });
     const invoke = async (output: string) => {
-      const reply = await router({ method: 'POST', path: '/mcp/cindy_computer', headers: [], body: Buffer.from(JSON.stringify({
+      const reply = await router({ method: 'POST', path: '/mcp/aibert_computer', headers: [], body: Buffer.from(JSON.stringify({
         jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'call_tool', arguments: { name, args: { ...args, [key]: output } } },
       })).toString('base64') });
       if (reply.type !== 'http') throw new Error('expected MCP HTTP reply');
@@ -980,7 +980,7 @@ describe('virtual workspace', () => {
         ['preflight_teammate_todo_events', { events: [{ source: 's', sequence: 1, key: 'k', project: virtual }] }],
       ];
       for (const [name, args] of calls) {
-        await router({ method: 'POST', path: '/mcp/cindy_helper', headers: [], body: Buffer.from(JSON.stringify({
+        await router({ method: 'POST', path: '/mcp/aibert_helper', headers: [], body: Buffer.from(JSON.stringify({
           jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'call_tool', arguments: { name, args } },
         })).toString('base64') });
       }
@@ -1001,7 +1001,7 @@ describe('virtual workspace', () => {
    * - Bug 依据：2026-11-10 协同任务，Lead 的 Agent 在另一台电脑，给五个 Worker 的任务说明路径全是
    *   Lead 自己虚拟工作区里的路径，五个 Worker 全部读不到、无法开工。
    * - 现有覆盖缺口：此前只有 prompt 字段（#8728）做了还原，协同与任务间消息的正文原样转发。
-   * - 最小失败输入：cindy_orca create_workers 的 initial_task 含一个虚拟工作区路径。
+   * - 最小失败输入：aibert_orca create_workers 的 initial_task 含一个虚拟工作区路径。
    * - tier：unit（临时目录 + 内存里的 MCP 转发）。
    */
   it.each(['/home/agent/workspace', 'C:\\Agent\\workspace'])('hands task text to other tasks with local paths at %s', async (virtual) => {
@@ -1035,16 +1035,16 @@ describe('virtual workspace', () => {
     };
     const sameSeparators = (value: string) => value.replace(/\\/g, '/');
     try {
-      const batch = await call('cindy_orca', 'create_workers', { workers: [{ label: 'a', role: 'dev', initial_task: text }] });
+      const batch = await call('aibert_orca', 'create_workers', { workers: [{ label: 'a', role: 'dev', initial_task: text }] });
       const [created] = batch.workers!;
       expect(sameSeparators(created.initial_task)).toBe(sameSeparators(localText));
       // 接收方按消息里的路径读文件：必须是本机真实存在的那个文件。
       expect(fs.readFileSync(/^任务说明在 (.+)，接口/.exec(created.initial_task)![1], 'utf8')).toBe('# brief');
       expect(created.label).toBe('a');
       for (const [server, name, args] of [
-        ['cindy_orca', 'send_to_worker', { target_session_id: 's1', message: text }],
+        ['aibert_orca', 'send_to_worker', { target_session_id: 's1', message: text }],
         ['orca_worker_bridge', 'send_to_lead', { worker_id: 'w1', message: text }],
-        ['cindy_helper', 'call_tool', { name: 'send_to_session', args: { session_id: 's2', message: text } }],
+        ['aibert_helper', 'call_tool', { name: 'send_to_session', args: { session_id: 's2', message: text } }],
       ] as const) {
         const sent = await call(server, name, args);
         expect(sameSeparators((sent.args ?? sent).message!)).toBe(sameSeparators(localText));
@@ -1086,7 +1086,7 @@ describe('virtual workspace', () => {
       },
     });
     const call = async (name: string, args: Record<string, unknown> | string) => {
-      const reply = await router({ method: 'POST', path: '/mcp/cindy_scheduler', headers: [], body: Buffer.from(JSON.stringify({
+      const reply = await router({ method: 'POST', path: '/mcp/aibert_scheduler', headers: [], body: Buffer.from(JSON.stringify({
         jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'call_tool', arguments: { name, args } },
       })).toString('base64') });
       if (reply.type !== 'http') throw new Error('expected MCP HTTP reply');

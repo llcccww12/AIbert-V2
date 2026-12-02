@@ -33,7 +33,7 @@ describe('paged Host reads', () => {
     const item = { pluginId: 'market/weather', ghostId: 'weather', releaseId: 'release', name: 'Weather',
       version: '1.0.0', scope: 'public', publisherKind: 'official', sourceType: 'server', ...metadata };
     const market = { ...snapshot.market, items: [item] };
-    const detail = { ...item, manifest: { schemaVersion: 3, minCindyVersion: '0.1.61',
+    const detail = { ...item, manifest: { schemaVersion: 3, minHostVersion: '0.1.61',
       id: 'weather', name: 'Weather', version: '1.0.0', kind: 'chip', entry: 'main.js' } };
     expect(parsePluginManagementSnapshot({ ...snapshot, market }).market.items).toEqual([item]);
     expect(parsePluginManagementMarketPage({ ...market, nextCursor: null, counts: null }).items).toEqual([item]);

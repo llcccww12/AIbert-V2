@@ -2,8 +2,8 @@ import { copilotModelsRequest, resolveCopilotAccountUrl } from './copilot-accoun
 import { issueModelSourceSnapshot, modelSourceRequestSignature } from './model-source-snapshots.js';
 import { collectModelDiscoveryPages } from './model-discovery-pages.js';
 import { openManagementAuthorization, presentManagementDeviceCode, attachManagementAuthorization, assertManagementAuthorizationCurrent } from '../host-settings/managementAuthorization.js';
-import { providerOAuthContract } from '@cindy/model-providers';
-import { isOpenRouterModelsUrl, type DiscoveredModel } from '@cindy/model-providers';
+import { providerOAuthContract } from '@aibert/model-providers';
+import { isOpenRouterModelsUrl, type DiscoveredModel } from '@aibert/model-providers';
 /**
  * generic-oauth —— 目录 `auth.oauth` 描述符驱动的通用 OAuth Runner。
  *
@@ -25,8 +25,8 @@ import { isOpenRouterModelsUrl, type DiscoveredModel } from '@cindy/model-provid
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer, type Server, type IncomingMessage, type ServerResponse } from 'node:http';
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
-import type { AgentKind, OAuthProviderDescriptor } from '@cindy/model-providers';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import type { AgentKind, OAuthProviderDescriptor } from '@aibert/model-providers';
 
 import {
   buildOAuthReturnAction,
@@ -101,7 +101,7 @@ export interface GenericOAuthLoginOptions {
 
 
 
-export { parseModelsListResponse } from "@cindy/model-providers";
+export { parseModelsListResponse } from "@aibert/model-providers";
 
 /** Shared OAuth state machine; the launcher supplies only transport and presentation. */
 export function createGenericOAuthService(ports: { fetchImpl: typeof fetch }) {

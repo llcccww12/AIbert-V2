@@ -1,6 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import { AppState, Platform } from 'react-native';
-import type { SocialProvider } from '@cindy/auth-client';
+import type { SocialProvider } from '@aibert/auth-client';
 
 import {
   GOOGLE_IOS_CLIENT_ID,

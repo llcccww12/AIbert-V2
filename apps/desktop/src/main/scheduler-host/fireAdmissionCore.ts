@@ -1,4 +1,4 @@
-import type { FireContext, FireResult, Schedule } from '@cindy/maker-scheduler';
+import type { FireContext, FireResult, Schedule } from '@aibert/maker-scheduler';
 
 /** Only schedules the timer can retry, or an explicit retry owner, may defer. */
 export function canDeferScheduledFire(schedule: Schedule, ctx: FireContext): boolean {

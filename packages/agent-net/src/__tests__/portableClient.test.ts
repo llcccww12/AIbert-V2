@@ -6,9 +6,9 @@
  */
 import { createHash } from 'node:crypto';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createPrivateNetwork, generateIdentity, signature, verifyCertificate } from '@cindy/agent-net-relay';
-import { AgentNetClient } from '@cindy/agent-net-relay/client';
-import { MEDIA_ENCRYPTED_HEADER_BYTES as HEADER } from '@cindy/agent-net-protocol';
+import { createPrivateNetwork, generateIdentity, signature, verifyCertificate } from '@aibert/agent-net-relay';
+import { AgentNetClient } from '@aibert/agent-net-relay/client';
+import { MEDIA_ENCRYPTED_HEADER_BYTES as HEADER } from '@aibert/agent-net-protocol';
 import { PortableAgentNetClient, type BinarySocket } from '../portableClient.js';
 import { readNativeMedia } from '../nativeMedia.js';
 import type { NativeEnginePort } from '../nativeTransport.js';

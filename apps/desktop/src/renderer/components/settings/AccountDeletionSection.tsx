@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AccountDeletionAvailability } from '@cindy/auth-client';
+import type { AccountDeletionAvailability } from '@aibert/auth-client';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Button } from '@/components/ui/button';

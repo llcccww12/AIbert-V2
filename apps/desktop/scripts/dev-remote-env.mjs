@@ -6,7 +6,7 @@
  * (restart 按 --region 读仓内 config/endpoint*.json,--endpoints-cdn 走对应区域
  * 线上 CDN),本包装
  * 不再注入任何端点 URL;剩余职责是「remote 模式不读 apps/desktop/.env」的
- * 构建身份注入只剩 VITE_CINDY_AUTH_REGION(强制覆盖,不吃 .env 同名变量)。
+ * 构建身份注入只剩 VITE_AIBERT_AUTH_REGION(强制覆盖,不吃 .env 同名变量)。
  *
  * 用法:node scripts/dev-remote-env.mjs <command> [args...]
  */
@@ -29,7 +29,7 @@ const args = stripDesktopDevRegionArgs(rawArgs);
 const env = withDesktopDevNodeOptions({
   ...process.env,
   XDT_DESKTOP_DEV_MODE: 'remote',
-  VITE_CINDY_AUTH_REGION: startupConfig.region,
+  VITE_AIBERT_AUTH_REGION: startupConfig.region,
 });
 const isWindows = process.platform === 'win32';
 

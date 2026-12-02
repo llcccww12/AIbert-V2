@@ -8,7 +8,7 @@
  * - tier：unit（纯函数）。
  */
 import { expect, it } from 'vitest';
-import type { TaskInboxSection } from '@cindy/maker-shared/live-task-priority';
+import type { TaskInboxSection } from '@aibert/maker-shared/live-task-priority';
 
 import { freezeInboxLayout, snapshotInboxLayout } from '../taskInboxPlacement';
 

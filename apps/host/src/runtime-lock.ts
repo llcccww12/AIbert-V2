@@ -5,7 +5,7 @@ import Database from 'better-sqlite3';
 import {
   createSqliteExclusiveFileLock,
   type SqliteExclusiveFileLock,
-} from '@cindy/maker-core/runtime-owner-lock';
+} from '@aibert/maker-core/runtime-owner-lock';
 
 export interface HostRuntimeLease {
   held: true;

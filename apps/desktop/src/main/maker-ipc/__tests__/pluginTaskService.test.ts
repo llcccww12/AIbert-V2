@@ -6,9 +6,9 @@ import ts from 'typescript';
 import { createOrcaTeamService, type OrcaTeamServiceDeps } from '../orcaTeamService.js';
 import { pluginTaskRouteAttempts, resolveLightestPluginTaskFallback, pluginTaskSelectionIsOpen } from '../pluginTaskDefaultRoute.js';
 import { createSessionExecutionResolver } from '../sessionExecutionSelection.js';
-import { Session } from '@cindy/maker-core';
-import { handlePluginTaskRequest } from '../../cindy-brain/taskSlot.js';
-import { withParsedPluginMessageAttachments } from '../../cindy-media/pluginMessageAttachments.js';
+import { Session } from '@aibert/maker-core';
+import { handlePluginTaskRequest } from '../../plugin-runtime/taskSlot.js';
+import { withParsedPluginMessageAttachments } from '../../local-media/pluginMessageAttachments.js';
 import { PLUGIN_ATTACHMENT_MAX_BYTES } from '../../../shared/pluginAttachments.js';
 import type { InstalledGhost } from '../../../shared/ghost.js';
 import {
@@ -26,7 +26,7 @@ import type { PluginTaskRoute, PluginTaskView } from '../../../shared/pluginTask
 import { controlOwnedSessionExecution, isSameSessionExecution, withdrawOwnedSessionInputs } from '../sessionExecutionOwnership.js';
 import { PLUGIN_TEAM_PLAN_MAX_JSON_CHARS, PLUGIN_TASK_FOLLOW_UP_MS, PLUGIN_TASK_RECEIPT_MAX_JSON_CHARS } from '../../../shared/pluginTasks.js';
 import { resolveRemotePluginTaskRoute, savedPluginTaskRemoteRoute } from '../pluginTaskModelRoute.js';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { getTableColumns, getTableName } from 'drizzle-orm';
 import * as schema from '../../localDb/schema.js';
 import { createDbClient } from '../../localDb/client/DbClient.js';

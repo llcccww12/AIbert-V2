@@ -25,7 +25,7 @@ function target(overrides: Partial<CloudImAuthorization> = {}) {
     cancel: vi.fn(async () => false),
     ...overrides,
   };
-  const pickDirectory = vi.fn(async () => '/home/cindy/work');
+  const pickDirectory = vi.fn(async () => '/home/aibert/work');
   return {
     authorization,
     pickDirectory,
@@ -56,13 +56,13 @@ afterEach(() => {
 describe('cloud IM target', () => {
   it('sends the same payloads the local preload sends', async () => {
     const { target: t } = target();
-    await t.api.hookControl.addProject('/home/cindy/repo');
+    await t.api.hookControl.addProject('/home/aibert/repo');
     await t.api.hookControl.setSharedProjectPrefs('repo', { model: 'm' });
     await t.api.hookControl.setTelegramGroupActivation('b1', '-100', 'always');
     await t.api.telegramBot.setPersona({ botName: 'Cindy', soul: 's', syncProfile: true });
     await t.api.imDefaultSettingsGet('slack');
     expect(requests()).toEqual([
-      { call: 'maker:hook-control:add-project', args: [{ directory: '/home/cindy/repo' }] },
+      { call: 'maker:hook-control:add-project', args: [{ directory: '/home/aibert/repo' }] },
       { call: 'maker:hook-control:shared-prefs-set', args: [{ workspace: 'repo', patch: { model: 'm' } }] },
       {
         call: 'maker:hook-control:telegram-group-activation-set',
@@ -174,7 +174,7 @@ describe('cloud IM target', () => {
     const { target: t, pickDirectory } = target();
     await expect(t.api.showOpenDirectoryDialog()).resolves.toEqual({
       canceled: false,
-      path: '/home/cindy/work',
+      path: '/home/aibert/work',
     });
     pickDirectory.mockResolvedValueOnce(null as unknown as string);
     await expect(t.api.showOpenDirectoryDialog()).resolves.toEqual({ canceled: true });

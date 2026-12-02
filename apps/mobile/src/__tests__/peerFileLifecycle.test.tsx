@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PeerFileTransport } from "@/device-link/peerFileTransport";
 import { DirectLinkTransport } from "@/device-link/DirectLinkTransport";
-import { createDirectRuntimeBridge } from "@cindy/device-link";
+import { createDirectRuntimeBridge } from "@aibert/device-link";
 import { installPeerStreamTransport } from "@/device-link/peerFileRegistry";
 
 const state = vi.hoisted(() => ({
@@ -124,8 +124,8 @@ vi.mock("@/config/env", () => ({
   DEVICE_LINK_API_BASE_URL: "https://example.test",
   getActiveMobileSessionRealm: () => "global",
 }));
-vi.mock("@cindy/device-link", async (original) => ({
-  ...(await original<typeof import("@cindy/device-link")>()),
+vi.mock("@aibert/device-link", async (original) => ({
+  ...(await original<typeof import("@aibert/device-link")>()),
   resolveDesktopIceServers: async () => [],
 }));
 vi.mock("@/device-link/peerFileRegistry", async (original) => ({

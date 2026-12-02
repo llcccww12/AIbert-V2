@@ -12,8 +12,8 @@ import {
   HOOK_FEATURE_MESSAGE_OPS,
   type HookMessage,
   type TelegramEmojiReactions,
-} from '@cindy/slack-hook-protocol';
-import { PROCESSING_REACTION_POOL, EXPRESSIVE_ERROR_POOL } from '@cindy/im';
+} from '@aibert/slack-hook-protocol';
+import { PROCESSING_REACTION_POOL, EXPRESSIVE_ERROR_POOL } from '@aibert/im';
 
 import { createAckReactions, type AckReactionTask } from '../ackReactions';
 

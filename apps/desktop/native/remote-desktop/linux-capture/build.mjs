@@ -47,7 +47,7 @@ const shm = x11 && optional('xext');
 // Composite lets X11 capture keep Cindy's local-only notice out of the picture
 // (x11.h). Without it the helper refuses such captures, and the notice stays off.
 const composite = x11 && optional('xcomposite');
-const binary = path.join(output, 'cindy-linux-desktop-capture');
+const binary = path.join(output, 'aibert-linux-desktop-capture');
 run('cc', [
   '-std=c11',
   '-Wall',

@@ -4,14 +4,14 @@ import { readProjectDirectories } from '../../projectDirectoryStore.js';
 import { resolveAutomaticProjectIcon } from '../../projectAutomaticIcon.desktop.js';
 import { readProjectIconImage, updateProjectInfo as updateProjectInfoCore } from '../../projectInfoCore.js';
 import { readProjectIcons } from '../../projectIconStore.js';
-import { PROJECT_SETTINGS_SET_CHANNEL, PROJECT_ICON_IMAGE_CHANNEL } from '@cindy/maker-shared/project-alias-sync';
+import { PROJECT_SETTINGS_SET_CHANNEL, PROJECT_ICON_IMAGE_CHANNEL } from '@aibert/maker-shared/project-alias-sync';
 import { BrowserWindow, ipcMain } from 'electron';
 import * as core from './projectAliasesCore.js';
 import {
   PROJECT_ALIASES_GET_CHANNEL,
   PROJECT_ALIASES_CHANGED_CHANNEL,
   type HostProjectAliasesSnapshot,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 
 import type { ProjectAlias } from '../../../shared/projectAliases.js';
 import { emitProjectCatalogChanged } from '../../projectCatalogEvents.js';

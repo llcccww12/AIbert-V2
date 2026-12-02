@@ -10,7 +10,7 @@
  * Nothing here reads or copies Claude credentials: the CLI owns them.
  */
 
-import { readClaudeCliLoginStatusBySpawn } from '@cindy/maker-core/claude-cli-login-status';
+import { readClaudeCliLoginStatusBySpawn } from '@aibert/maker-core/claude-cli-login-status';
 import { publishClaudeCliLoginStatus } from '../../../desktop/src/main/maker-host/claude-native-cli-status.ts';
 import { hasClaudeNativeLogin } from '../../../desktop/src/main/maker-host/claude-native-auth.ts';
 import { configureOwnerContext } from '../../../desktop/src/main/ownerContext.ts';

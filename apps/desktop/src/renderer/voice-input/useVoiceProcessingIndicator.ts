@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { VoiceInputState } from '@cindy/voice-input-core';
+import type { VoiceInputState } from '@aibert/voice-input-core';
 
 /** Delay only visual feedback, never the stop operation or interaction lock. */
 export function useVoiceProcessingIndicator(state: VoiceInputState): boolean {

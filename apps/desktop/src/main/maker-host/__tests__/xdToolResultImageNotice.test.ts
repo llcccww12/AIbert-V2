@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RequestTransformCtx } from '@cindy/anthropic-compat-proxy';
+import type { RequestTransformCtx } from '@aibert/anthropic-compat-proxy';
 
 import { createXdToolResultImageNoticeTransform } from '../xd-tool-result-image-notice.js';
 

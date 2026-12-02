@@ -428,8 +428,8 @@ function matchHeaderField(
  */
 export const GATEWAY_PROXY_TOKEN_INVALID_REASON = 'gateway-proxy-token-invalid';
 
-/** Cindy 内置网关：显式 `xd`，或旧会话未写 provider 的隐式默认来源。 */
-export function isCindyGatewayProviderId(providerId: string | null | undefined): boolean {
+/** AIbert 内置网关：显式 `xd`，或旧会话未写 provider 的隐式默认来源。 */
+export function isAIbertGatewayProviderId(providerId: string | null | undefined): boolean {
   return providerId == null || providerId === 'xd';
 }
 
@@ -440,14 +440,14 @@ export function isGatewayProxyTokenInvalidError(message: string): boolean {
   );
 }
 
-export function isCindyGatewayProxyTokenInvalidError(input: {
+export function isAIbertGatewayProxyTokenInvalidError(input: {
   reason?: string | null;
   message?: string | null;
   providerId?: string | null;
 }): boolean {
   if (input.reason === GATEWAY_PROXY_TOKEN_INVALID_REASON) return true;
   return (
-    isCindyGatewayProviderId(input.providerId) &&
+    isAIbertGatewayProviderId(input.providerId) &&
     isGatewayProxyTokenInvalidError(input.message ?? '')
   );
 }

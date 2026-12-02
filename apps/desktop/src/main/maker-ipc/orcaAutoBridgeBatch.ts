@@ -1,4 +1,4 @@
-import { formatOrcaCommunicationMessage } from '@cindy/orca-workflow';
+import { formatOrcaCommunicationMessage } from '@aibert/orca-workflow';
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
 import { isOrcaCollaborationMessage } from './orcaQueueNote.js';
 

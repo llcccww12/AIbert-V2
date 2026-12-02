@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import { i18n } from '@/i18n';
-import { botGroupNewMessageCount, interleaveBotGroupWork } from '@cindy/maker-shared/botGroupPresentation';
-import { createChatHistory, type ChatHistoryState } from '@cindy/maker-shared/chat-history';
+import { botGroupNewMessageCount, interleaveBotGroupWork } from '@aibert/maker-shared/botGroupPresentation';
+import { createChatHistory, type ChatHistoryState } from '@aibert/maker-shared/chat-history';
 import { chatGroupView, chatRoomRow, chatReadAt, createChatServerClient, type ChatMessage, type ChatPage, type ChatRoom, type ChatSnapshot } from '@/chat/chatServerClient';
-import type { ChatHistory } from '@cindy/maker-shared/chat-history';
-import { buildBotGroupCapabilityNotice, botGroupQuoteFromMessage, resolveBotGroupQuote, buildBotGroupQuoteCard, buildBotGroupTaskCard, botGroupProcessCard } from '@cindy/maker-shared/botGroupChat';
+import type { ChatHistory } from '@aibert/maker-shared/chat-history';
+import { buildBotGroupCapabilityNotice, botGroupQuoteFromMessage, resolveBotGroupQuote, buildBotGroupQuoteCard, buildBotGroupTaskCard, botGroupProcessCard } from '@aibert/maker-shared/botGroupChat';
 import { orderedBotGroups } from '@/session/botGroupRemote';
 import { createChatInviteShares } from '@/chat/chatInviteShare';
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -1031,7 +1031,7 @@ it('positions direct-server work by enqueue time without inventing elapsed time 
 
 // Unit: cross-device Cindy filters use profile identity, including exact legacy presets.
 it('reads Cindy preset identity without inferring from names and retains known IDs on transient failure', async () => {
-  const { CINDY_DEFAULT_IDENTITY } = await import('@cindy/maker-shared/bot-template-preset');
+  const { CINDY_DEFAULT_IDENTITY } = await import('@aibert/maker-shared/bot-template-preset');
   const request = vi.fn(async (_path: string, _method?: string, _body?: unknown, actorId?: string) => {
     if (actorId === id(4)) throw new Error('offline');
     return [{ key: 'companion.profile.v1', value: actorId === id(1) ? { templateId: 'cindy' }
@@ -1305,7 +1305,7 @@ it.each([403, 404, 410])('treats source %s as terminal unavailability without po
 
 // A persisted post must not be replayed into a different root or wake other actors.
 it.each(['root', 'mentions'])('rejects a mismatched persisted share %s before POST', async changed => {
-  const { buildBotGroupThreadShareCard } = await import('@cindy/maker-shared/botGroupChat');
+  const { buildBotGroupThreadShareCard } = await import('@aibert/maker-shared/botGroupChat');
   const body = { operationId: `thread-share:${id(21)}`, mentions: [changed === 'mentions' ? id(10) : id(11)], content: [
     buildBotGroupThreadShareCard({ messageId: id(21), threadRootId: changed === 'root' ? id(99) : id(20), authorName: 'Author', text: 'Reply' }),
   ] };

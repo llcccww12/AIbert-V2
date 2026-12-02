@@ -1,6 +1,6 @@
-import { statRecipeFileSync, recipeOutputPath } from '@jackwener/opencli/cindy/host';
-import { resolveRecipePath } from '@jackwener/opencli/cindy/host';
-import { readRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { statRecipeFileSync, recipeOutputPath } from '@jackwener/opencli/aibert/host';
+import { resolveRecipePath } from '@jackwener/opencli/aibert/host';
+import { readRecipeFileSync } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { cli, Strategy } from '@jackwener/opencli/registry';
@@ -19,7 +19,7 @@ const COMPOSE_URL = 'https://x.com/compose/post';
 const FILE_INPUT_SELECTOR = 'input[type="file"][data-testid="fileInput"]';
 const SUPPORTED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp']);
 const VIDEO_EXTENSIONS = new Set(['.mp4', '.mov']);
-// Keep the existing Cindy host upload limit; account-specific duration/codec
+// Keep the existing AIbert host upload limit; account-specific duration/codec
 // checks remain with X. Do not impose the free-account limits on subscribers.
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 const VIDEO_UPLOAD_TIMEOUT_MS = 180_000;
@@ -34,7 +34,7 @@ function validateVideoPath(raw) {
         throw new CommandExecutionError(`Not a valid video file: ${absPath}`);
     }
     if (stat.size > MAX_VIDEO_BYTES) {
-        throw new CommandExecutionError('Video exceeds the Cindy browser upload limit of 100 MiB. Compress the video before uploading.');
+        throw new CommandExecutionError('Video exceeds the AIbert browser upload limit of 100 MiB. Compress the video before uploading.');
     }
     return absPath;
 }

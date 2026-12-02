@@ -20,7 +20,7 @@ import {
 } from './sessionRebalanceCache';
 export { applySessionRebalancePreferencePatch } from './sessionRebalanceCache';
 
-import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 
 import { formatQuotaResetCountdown } from '@/components/status/usageCardModel';
 

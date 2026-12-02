@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 const { JSDOM } = createRequire(import.meta.url)("jsdom");
 import { pluginPageHtml } from "../plugins/pluginPageHtml";
 import { loadPluginPageAssets } from "../plugins/pluginClient";
-import type { PluginPageDocument } from "@cindy/device-link";
+import type { PluginPageDocument } from "@aibert/device-link";
 
 const document: PluginPageDocument = {
   pageId: "page",

@@ -27,7 +27,7 @@ import { getBotRemoteSettingsSource } from '../bots.js';
 import { setBotSkillEnabledForBot } from '../../../maker-ipc/botSkillService.js';
 import { requestBotRuntimeEpochRefresh } from '../../../maker-ipc/botRuntimeEpochRefreshSignal.js';
 
-// Phone 「使用这个技能」 switch (cindy-bots-runtime.md §6「伙伴技能分层」). The editor tests inject this dependency, so only
+// Phone 「使用这个技能」 switch (bot-runtime.md §6「伙伴技能分层」). The editor tests inject this dependency, so only
 // the composition shows the stored SKILL.md is moved unchanged and the teammate refreshes at its next turn.
 // Minimal input: one learned skill turned off for a teammate with a main session. Unit, mocked services.
 it('moves a learned skill to the disabled store and refreshes the teammate through the phone composition', async () => {

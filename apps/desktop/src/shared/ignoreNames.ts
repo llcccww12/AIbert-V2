@@ -1,7 +1,7 @@
 /**
  * ignoreNames — 内置忽略名单(纯数据)。
  *
- * 真源已迁至 @cindy/file-browser-core:desktop main / renderer 与远端
+ * 真源已迁至 @aibert/file-browser-core:desktop main / renderer 与远端
  * file-service daemon 三处共享同一份定义,避免名单在客户端与 daemon 之间漂移。
  * renderer 侧用它做「关掉『显示被忽略的目录』时,立刻滤掉 reveal 态根列表里的
  * 一级忽略目录」(见 useFileTree 的 seed 说明)——慢通道下不这样滤,关开关后
@@ -16,4 +16,4 @@ export {
   BUILTIN_IGNORE_ALWAYS,
   BUILTIN_IGNORE_REVEALABLE,
   REVEALABLE_IGNORE_DIR_NAMES,
-} from '@cindy/file-browser-core/ignoreNames';
+} from '@aibert/file-browser-core/ignoreNames';

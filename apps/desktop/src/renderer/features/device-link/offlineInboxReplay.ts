@@ -3,12 +3,12 @@
  * reconnects and finishes its authoritative bootstrap snapshot.
  */
 
-import { SHARED_TASK_HOST_CHANNEL, type SharedTaskHostState } from '@cindy/device-link';
+import { SHARED_TASK_HOST_CHANNEL, type SharedTaskHostState } from '@aibert/device-link';
 import {
   evaluateOfflineInboxIntentReplay,
   type OfflineInboxIntent,
   type OfflineInboxReplayRejectReason,
-} from '@cindy/maker-shared/offline-inbox-intent';
+} from '@aibert/maker-shared/offline-inbox-intent';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,

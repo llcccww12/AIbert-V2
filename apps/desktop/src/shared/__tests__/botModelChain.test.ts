@@ -1,4 +1,4 @@
-import { serializeModelRoutes } from '@cindy/maker-shared/model-route';
+import { serializeModelRoutes } from '@aibert/maker-shared/model-route';
 import { describe, expect, it } from 'vitest';
 
 import {

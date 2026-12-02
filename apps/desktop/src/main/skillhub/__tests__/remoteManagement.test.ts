@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RemoteSkillsManagement, type RemoteSkillRecord } from '../remoteManagement';
-import type { RemoteActionInvokeRequest } from '@cindy/device-link';
+import type { RemoteActionInvokeRequest } from '@aibert/device-link';
 import type { RemoteSkillReceipt } from '../../../shared/remoteSkills';
 
 const entry = (id = 'global-instance', revision = 'r1'): RemoteSkillRecord<string> => ({

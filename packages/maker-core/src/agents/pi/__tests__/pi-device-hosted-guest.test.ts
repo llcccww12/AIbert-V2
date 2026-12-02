@@ -205,7 +205,7 @@ describe('Pi device-hosted guest sessions', () => {
       isGitRepo: false,
       tunnelUrl: 'http://127.0.0.1:4000/t/tok/',
       tunnelToken: 'tok',
-      mcpServers: extra.mcpServers ?? ['cindy_contacts'],
+      mcpServers: extra.mcpServers ?? ['aibert_contacts'],
       mirrorRoot: path.join(sessionRoot, 'fs'),
       ...(guest ? { guest: true } : {}),
       ...(extra.guestHome ? { guestHome: extra.guestHome } : {}),
@@ -238,8 +238,8 @@ describe('Pi device-hosted guest sessions', () => {
       // 受邀者的说明文件扩展排在 bridge 之前；项目扩展不加载。
       expect(repeatedArgValues(args, '--extension')).toEqual([
         path.posix.join(extensionsDir, CINDY_GUEST_CONTEXT_EXTENSION_FILENAME),
-        path.posix.join(extensionsDir, 'cindy-bridge.ts'),
-        path.posix.join(extensionsDir, 'cindy-subagent.ts'),
+        path.posix.join(extensionsDir, 'aibert-bridge.ts'),
+        path.posix.join(extensionsDir, 'aibert-subagent.ts'),
       ]);
       // 受邀者的项目技能与提示词模板照常加载；本机目录里的 Agent Skills 与托管技能不加载。
       expect(repeatedArgValues(args, '--skill')).toEqual([realpathSync(path.join(cwd, '.pi', 'skills', 'demo'))]);
@@ -271,7 +271,7 @@ describe('Pi device-hosted guest sessions', () => {
 
   // 插件工具经 MCP 桥回到受邀者电脑：花名册用它带来的快照，本机的仍不读。
   it('gives a guest the roster from its own computer', async () => {
-    const { handle, args } = await start(true, { ghostRosterSnapshot: 'TASK COMPUTER GHOST ROSTER', mcpServers: ['cindy'] });
+    const { handle, args } = await start(true, { ghostRosterSnapshot: 'TASK COMPUTER GHOST ROSTER', mcpServers: ['aibert'] });
     try {
       expect(readAppendedSystemPrompt(args)).toContain('TASK COMPUTER GHOST ROSTER');
       expect(readAppendedSystemPrompt(args)).not.toContain('HOST GHOST ROSTER');
@@ -349,7 +349,7 @@ describe('Pi device-hosted guest sessions', () => {
     const { handle, env, configHome } = await start(true, { providerId: 'byom-a', model: 'model-a', deps });
     try {
       const models = JSON.parse(readFileSync(path.join(configHome, 'models.json'), 'utf8'));
-      expect(Object.keys(models.providers).sort()).toEqual(['byom-a', 'cindy']);
+      expect(Object.keys(models.providers).sort()).toEqual(['byom-a', 'aibert']);
       expect(models.providers.cindy.models).toEqual([]);
       expect(models.providers['byom-a'].models.map((m: { id: string }) => m.id)).toEqual(['model-a']);
       expect(JSON.parse(env.CINDY_PI_NATIVE_PROVIDER_ADAPTERS!)).toEqual([{
@@ -372,14 +372,14 @@ describe('Pi device-hosted guest sessions', () => {
     }
   });
 
-  it('keeps a guest sharing the Cindy gateway on gateway models only', async () => {
+  it('keeps a guest sharing the AIbert gateway on gateway models only', async () => {
     const { deps, registered } = providerDeps();
     const { handle, env, configHome } = await start(true, { deps: { ...deps, capabilityAdditions: {
       availableModels: ['m', 'denied-gateway-model'].map(id => ({ id, displayName: id, contextWindow: 200000, efforts: [], defaultEffort: null })),
     } } });
     try {
       const models = JSON.parse(readFileSync(path.join(configHome, 'models.json'), 'utf8'));
-      expect(Object.keys(models.providers)).toEqual(['cindy']);
+      expect(Object.keys(models.providers)).toEqual(['aibert']);
       expect(models.providers.cindy.models.map((model: { id: string }) => model.id)).toEqual(['m']);
       expect(env.CINDY_PI_KEY_BYOM_A).toBeUndefined();
       expect(env.CINDY_PI_KEY_BYOM_B).toBeUndefined();
@@ -407,7 +407,7 @@ describe('Pi device-hosted guest sessions', () => {
     const { handle, env, configHome } = await start(false, { providerId: 'byom-a', model: 'model-a', deps });
     try {
       const models = JSON.parse(readFileSync(path.join(configHome, 'models.json'), 'utf8'));
-      expect(Object.keys(models.providers).sort()).toEqual(['byom-a', 'byom-b', 'cindy']);
+      expect(Object.keys(models.providers).sort()).toEqual(['byom-a', 'byom-b', 'aibert']);
       expect(models.providers.cindy.models.map((model: { id: string }) => model.id)).toEqual(['m']);
       expect(env.CINDY_PI_KEY_BYOM_B).toBe('key-b');
       expect(env.CINDY_PI_BYOM_B_HEADER_authorization).toBe('header-b');
@@ -443,8 +443,8 @@ describe('Pi device-hosted guest sessions', () => {
         expect(args).not.toContain(flag);
       }
       expect(repeatedArgValues(args, '--extension')).toEqual([
-        path.posix.join(extensionsDir, 'cindy-bridge.ts'),
-        path.posix.join(extensionsDir, 'cindy-subagent.ts'),
+        path.posix.join(extensionsDir, 'aibert-bridge.ts'),
+        path.posix.join(extensionsDir, 'aibert-subagent.ts'),
         realpathSync(path.join(cwd, '.pi', 'extensions', 'hook.ts')),
       ]);
       expect(repeatedArgValues(args, '--skill')).toEqual(expect.arrayContaining([

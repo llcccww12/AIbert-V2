@@ -52,7 +52,7 @@ import {
   withStableOwnerBoundaryMutation,
 } from '../authBoundaryQuarantine.js';
 
-import { removeGhostSkillLinksForRoots } from '../cindy-brain/skillSlot.js';
+import { removeGhostSkillLinksForRoots } from '../plugin-runtime/skillSlot.js';
 import { configureUserDataDir } from '../userDataPath.js';
 
 // The desktop's own predicate minus `!app.isPackaged` (a test run is never packaged); see

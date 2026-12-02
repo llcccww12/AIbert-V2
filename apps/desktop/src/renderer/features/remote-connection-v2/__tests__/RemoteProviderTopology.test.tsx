@@ -45,7 +45,7 @@ vi.mock('react-i18next', async (importOriginal) => {
   };
 });
 
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import type { Session } from '@/lib/ccAgent.types';
 import { resetSessionBackgroundActivityStoreForTests } from '@/lib/sessionBackgroundActivityStore';
 import { sessionsStore } from '@/lib/sessionsStore';

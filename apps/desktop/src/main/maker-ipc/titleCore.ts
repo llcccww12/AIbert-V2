@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
-import type { AgentKind } from '@cindy/maker-core';
-import { AUTO_TITLE_MAX_CHARS } from '@cindy/maker-shared/session-title';
+import type { AgentKind } from '@aibert/maker-core';
+import { AUTO_TITLE_MAX_CHARS } from '@aibert/maker-shared/session-title';
 import { dbToMakerAgentKind } from '../../shared/agentKindConversion.js';
 import type { SupportedLocale } from '../../shared/locale.js';
 import { isIpcError } from '../../shared/ipc-errors.js';

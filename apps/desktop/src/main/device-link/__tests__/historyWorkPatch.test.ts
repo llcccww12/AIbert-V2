@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { HistoryMessageSource, HistoryViewPage } from '@cindy/maker-shared/message-window';
+import type { HistoryMessageSource, HistoryViewPage } from '@aibert/maker-shared/message-window';
 import { createHistoryViewReader, type HistoryPageShape } from '../../localDb/ipc/historyViewReader';
 import {
   buildHistoryWorkPatch,
@@ -7,7 +7,7 @@ import {
   setHistoryWorkPageReader,
   thinkingDeltaUpdatesWorkLine,
 } from '../historyViewPush';
-import { HistoryViewDeltaCache, parseHistoryViewDeltaOptions } from '@cindy/device-link';
+import { HistoryViewDeltaCache, parseHistoryViewDeltaOptions } from '@aibert/device-link';
 import { clearHistoryViewDeltas, encodeHistoryViewDelta } from '../historyViewDelta';
 
 let clock = 0;

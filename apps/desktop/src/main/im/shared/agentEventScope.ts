@@ -1,4 +1,4 @@
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 
 /**
  * Live SDK child events share the parent's session stream, but are not replies

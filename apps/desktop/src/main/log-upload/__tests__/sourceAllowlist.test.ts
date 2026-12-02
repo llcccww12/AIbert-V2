@@ -92,7 +92,7 @@ describe('拒绝：会打用户内容的来源', () => {
     ['providerSecretStore', '凭证相关'],
     ['learn-host:evidence', '用户内容'],
     ['goal-host', '用户内容'],
-    ['mcp/cindy_memory', '用户记忆内容'],
+    ['mcp/aibert_memory', '用户记忆内容'],
     ['im:msg-persist', 'IM 消息正文'],
     ['git-context/ipc', '仓库内容与路径'],
     ['worktree:dirty', '工作目录路径'],

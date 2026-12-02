@@ -9,7 +9,7 @@ Start the managed Learn flow. The host gathers relevant evidence, creates the Sk
 
 Do not create or edit Skill files directly as a substitute for this flow.
 
-Parse the invocation text after `/learn` (or Pi's `/skill:learn` runtime alias) and call `cindy_helper` → `call_tool` once with `name: "start_skill_learning"`:
+Parse the invocation text after `/learn` (or Pi's `/skill:learn` runtime alias) and call `aibert_helper` → `call_tool` once with `name: "start_skill_learning"`:
 
 - With no text, pass `source_kind: "session"` and `input: ""`.
 - For `hub:<slug> [instructions]`, pass `source_kind: "hub"`, `hub_slug: <slug>`, `hub_catalog_scope: "market"`, and the remaining text as `input`.

@@ -1,5 +1,5 @@
 /**
- * 生产入口：`@cindy/agent-net-core/node` 的 `wakePlan`，Node 驱动 `Endpoint.armTimer` 每一轮都用它决定怎么等核心的下一次唤醒
+ * 生产入口：`@aibert/agent-net-core/node` 的 `wakePlan`，Node 驱动 `Endpoint.armTimer` 每一轮都用它决定怎么等核心的下一次唤醒
  * （Desktop 的 Agent-Net 线程、Node Host、压测都跑这个驱动）。
  * 可观察结果：到点的等待立刻处理；长的等待交给计时器并提前一个精度醒来；短于计时器精度又等不起的等待，在不断有包到达时
  * 交给 1 毫秒的兜底计时器（不占 CPU），到达停了才每轮事件循环看一次时间。
@@ -10,7 +10,7 @@
  * tier：unit，纯函数，不建端点、不加载 WebAssembly。只有一个表：驱动没有别的单测文件可并入，集成测试文件要绑真实 UDP 端口。
  */
 import { expect, it } from 'vitest';
-import { INBOUND_CLOCK_US, wakePlan } from '@cindy/agent-net-core/node';
+import { INBOUND_CLOCK_US, wakePlan } from '@aibert/agent-net-core/node';
 
 it.each([
   { name: 'a wake that is already due', delayUs: 0, granularityUs: 16_000, fine: true, sinceInboundUs: 0, plan: 'now' },

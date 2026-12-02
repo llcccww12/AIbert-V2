@@ -1,20 +1,20 @@
 import { appendPendingQueueItems } from './pendingQueueItems';
 import { AttachmentCollectionContext, type AttachmentCollectionItem } from './AttachmentCollection';
-import { isSharedTaskPeer } from '@cindy/device-link';
-import { attachmentPreviewKind, previewSourceName } from '@cindy/maker-shared/attachment-preview';
+import { isSharedTaskPeer } from '@aibert/device-link';
+import { attachmentPreviewKind, previewSourceName } from '@aibert/maker-shared/attachment-preview';
 import { TeammateProcessStatus } from '@/features/bots/TeammateProcessStatus';
-import { usePluginUiMessageCandidates, type PluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { usePluginUiMessageCandidates, type PluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import { scrollRangeIntoView } from '@/lib/scrollRangeIntoView';
 import { historyAfter } from './historyAfter';
-import { readGhostCardSupersededBy, readMailCard } from '@cindy/maker-shared/ghost-card-form';
+import { readGhostCardSupersededBy, readMailCard } from '@aibert/maker-shared/ghost-card-form';
 import { animateFocusScroll } from './animateFocusScroll';
 import { botProcessItems, botTimeGroupRows, botTurnContinuations, botUnreadBoundaryItemKey, latestSettledAssistantMs, tailReplyClientIds } from '@/features/bots/botConversationPresentation';
 import { isVisibleVoiceCallMessage } from '@/features/bots/voice/voiceCallPresentation';
 import { MessageViewport, type MessageViewportApi } from './MessageViewport';
 import { PAGE_TEXT_NAVIGATION_EVENT } from '@/lib/pageTextAccess';
 export { botProcessItems, simplifyBotRenderItems } from '@/features/bots/botConversationPresentation';
-import { placeBotTaskCardsAfterIntroduction } from '@cindy/maker-shared/botCollaboration';
-import { describeToolUse, sourcePathCandidatesFromDescriptor } from '@cindy/maker-shared/tool-use-descriptor';
+import { placeBotTaskCardsAfterIntroduction } from '@aibert/maker-shared/botCollaboration';
+import { describeToolUse, sourcePathCandidatesFromDescriptor } from '@aibert/maker-shared/tool-use-descriptor';
 /**
  * MessageStream
  * ---------------------------------------------------------------------------
@@ -53,13 +53,13 @@ import {
   historyPrefetchThreshold,
   historyViewLeaves,
   historyWorkSummaries,
-} from '@cindy/maker-shared/message-window';
+} from '@aibert/maker-shared/message-window';
 import {
   getRemoteHistoryView,
   makerChatStore,
   type HistoryChatMessage,
 } from '@/lib/makerChatStore';
-import { isCindyMakeCompletionMessage, isCindyMakePreparationMessage } from '@/lib/cindyMakeComposer';
+import { isCindyMakeCompletionMessage, isCindyMakePreparationMessage } from '@/lib/aibertMakeComposer';
 import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { createPortal, flushSync } from 'react-dom';
 import { GitFork } from 'lucide-react';
@@ -80,14 +80,14 @@ import {
 export { groupWorkRuns } from './messageWorkGroups';
 export type { RenderItem, WorkChildItem } from './messageWorkGroups';
 import { useTranslation } from 'react-i18next';
-import { richAnswerMediaSources } from '@cindy/maker-shared/rich-answer';
+import { richAnswerMediaSources } from '@aibert/maker-shared/rich-answer';
 import {
   findMessageTodoInsertions,
   getLatestMessageTodoState,
   isAgentPlanToolName,
   isPlanUserBoundary,
   isSubagentParentToolUseId,
-} from '@cindy/maker-shared/message-render';
+} from '@aibert/maker-shared/message-render';
 import {
   extractCachedRenderedMarkdownImageTargets,
   extractRenderedMarkdownImageTargets,
@@ -99,7 +99,7 @@ import {
   isAgentTaskToolName,
   lookupSubagentRunStatus,
   type SubagentRunStatusIndex,
-} from '@cindy/maker-shared/agent-task';
+} from '@aibert/maker-shared/agent-task';
 
 import type {
   AgentTaskUpdate,
@@ -164,7 +164,7 @@ import {
   pluginStoragePart,
 } from '../../../shared/pluginIdentity';
 import { isValidGhostId } from '../../../shared/ghost';
-import { isValidPluginNamespace } from '@cindy/plugin-protocol';
+import { isValidPluginNamespace } from '@aibert/plugin-protocol';
 
 // perf-baseline: 大 session 切换 first-paint 性能基线,保留用于回归监测。
 // 历史:commit ffff3603 (render-window 首引入) 因 687 条 session first-paint
@@ -373,11 +373,11 @@ import {
   getGhostCardSnapshot,
   subscribeGhostCards,
   type GhostCardSnapshot,
-} from '@/cindy-brain/ghostCardStore';
+} from '@/plugin-runtime/ghostCardStore';
 import {
   collectGhostCardGalleryImages,
   createGhostCardSpawnIndex,
-} from '@/cindy-brain/ghostCardGallery';
+} from '@/plugin-runtime/ghostCardGallery';
 import { ChatImageView, opensModelViewer } from './ChatImageView';
 import {
   galleryImagePreviewItem,
@@ -1767,7 +1767,7 @@ export function buildRenderItems(
     turnChangeSets?: readonly TurnChangeSetSummary[];
     /** Session working directory for opaque generated-file fallback chips. */
     workingDir?: string;
-    historyArtifacts?: readonly import('@cindy/maker-shared/message-window').HistoryFileArtifact[];
+    historyArtifacts?: readonly import('@aibert/maker-shared/message-window').HistoryFileArtifact[];
     /** Bot-owned Session: show newly created files as deliverables, not an engineering diff card. */
     botSessionId?: string;
     activeVoiceCallId?: string | null;
@@ -2441,7 +2441,7 @@ export function buildRenderItems(
                   !settledCardIds.has(lc.callId) &&
                   lc.toolUseId === null &&
                   (lc.startupToolName
-                    ? cardToolName === `mcp__cindy__${lc.startupToolName}` || cardToolName === `mcp:cindy:${lc.startupToolName}`
+                    ? cardToolName === `mcp__aibert__${lc.startupToolName}` || cardToolName === `mcp:aibert:${lc.startupToolName}`
                     : !namedPluginTool && ((lc.logicalGhostId ?? lc.ghostId) === candidateGhostId ||
                       (lc.logicalGhostId === undefined && inp?.namespace === undefined &&
                         lc.ghostId === candidateGhostId))),

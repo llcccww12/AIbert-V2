@@ -1,4 +1,4 @@
-import type { RequestTransform } from '@cindy/anthropic-compat-proxy';
+import type { RequestTransform } from '@aibert/anthropic-compat-proxy';
 
 import {
   isCuratedQwen38Tag,

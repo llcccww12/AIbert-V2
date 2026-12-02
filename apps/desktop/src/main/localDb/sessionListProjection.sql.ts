@@ -1,4 +1,4 @@
-import { SESSION_LIST_MESSAGE_COUNT_CAP } from '@cindy/maker-shared/session-list';
+import { SESSION_LIST_MESSAGE_COUNT_CAP } from '@aibert/maker-shared/session-list';
 
 export { SESSION_LIST_MESSAGE_COUNT_CAP };
 

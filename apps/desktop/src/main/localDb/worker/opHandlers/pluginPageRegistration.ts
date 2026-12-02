@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import type { PluginPageActivityPhase, UpdatePluginPageTask } from '@cindy/plugin-protocol';
+import type { PluginPageActivityPhase, UpdatePluginPageTask } from '@aibert/plugin-protocol';
 
 /** The caller supplies the two Drizzle inserts. File, inline and in-process
  * workers execute the same transaction on the receiving account's connection. */

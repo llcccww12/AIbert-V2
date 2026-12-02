@@ -1,6 +1,6 @@
 import type { ReconnectHandoff } from '../../../shared/agentInputQueue';
 import { localizeOutputLimit } from './outputLimitI18n';
-import { type OutputLimitDetails } from '@cindy/maker-shared';
+import { type OutputLimitDetails } from '@aibert/maker-shared';
 import { isMemberBudgetPaused } from '../../../shared/providerShareBudget';
 /**
  * ErrorMessageCard — 消息流里的静态错误记录卡
@@ -34,14 +34,14 @@ import { AutoReviewRecoveryActions } from './AutoReviewRecoveryActions';
 import { useTranslation } from 'react-i18next';
 import {
   isAccountUsageLimitReachedText,
-  isCindyGatewayProxyTokenInvalidError,
+  isAIbertGatewayProxyTokenInvalidError,
   isProviderSafetyRefusalError,
   isRemoteAgentResumeRejectedError,
   isResponsesLiteParallelToolCallsError,
   redactSensitiveText,
   parseGeminiInputRateLimit,
   localizeSubscriptionAccountError,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import { isInvalidEncryptedContentError } from '@/utils/encryptedContentError';
 import { isNetworkishErrorMessage } from '@/utils/networkError';
 import { isOverloadErrorMessage } from '@/utils/overloadError';
@@ -52,7 +52,7 @@ import { chatRemoteErrorGuidanceKey } from '../../lib/autoReviewUnavailableGuida
 import { decodeRemoteErrorMessage, remoteErrorI18nKey } from '../../lib/makerChatStore';
 import { errorReasonI18nKey, localizeReconnectStall } from './errorReasonI18n';
 import { getToolLoopI18nKey } from './toolLoopI18n';
-import type { ToolLoopErrorDetails } from '@cindy/maker-core';
+import type { ToolLoopErrorDetails } from '@aibert/maker-core';
 
 export function ErrorMessageCard({
   message,
@@ -119,7 +119,7 @@ export function ErrorMessageCard({
   const isProviderSafetyRefusal = isProviderSafetyRefusalError(decoded, reason);
   const isStreamInterrupted = !isProviderSafetyRefusal && isStreamInterruptedErrorMessage(message, reason);
   const isOverloadError = !isProviderSafetyRefusal && isOverloadErrorMessage(decoded, undefined, reason);
-  const isGatewayProxyTokenInvalid = isCindyGatewayProxyTokenInvalidError({
+  const isGatewayProxyTokenInvalid = isAIbertGatewayProxyTokenInvalidError({
     reason,
     message: decoded,
     providerId: providerId ?? null,

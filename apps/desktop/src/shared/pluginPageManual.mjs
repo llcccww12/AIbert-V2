@@ -8,7 +8,7 @@
 
 /** 相对内置 system-skills 根目录的手册路径（打包后位于 Resources/system-skills 下同一相对路径）。 */
 export const PLUGIN_PAGE_MANUAL_SKILL_PATH =
-  'cindy-plugin-creator/references/examples/interactive-pages/PAGE-GENERATION.md';
+  'plugin-creator/references/examples/interactive-pages/PAGE-GENERATION.md';
 
 /**
  * 校验进入路径的客户端版本号：x.y.z，可带预发布后缀；不允许斜杠、`..` 等路径字符。

@@ -7,7 +7,7 @@ import {
   useOpeningCollection,
   ActivePreviewCollection,
 } from './AttachmentCollection';
-import { attachmentPreviewKind } from '@cindy/maker-shared/attachment-preview';
+import { attachmentPreviewKind } from '@aibert/maker-shared/attachment-preview';
 import { FocusScope } from '@radix-ui/react-focus-scope';
 import { isFileUrlHostHref, normalizeMarkdownImageSrc, toLocalFileUrl } from '@/lib/localPathResolver';
 import { rewriteToRemoteMediaOrigin } from '../../../shared/remoteMediaUrl';

@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { webcrypto } from 'node:crypto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 const state = vi.hoisted(() => ({
   realController: false,
   deviceId: undefined as string | undefined,
@@ -42,8 +42,8 @@ vi.mock('@/components/ui/button', () => ({
 }));
 vi.mock('../McpAppPermissionPrompt', () => ({ McpAppPermissionPrompt: () => null }));
 vi.mock('@/components/ui/spinner', () => ({ Spinner: () => <span data-testid="spinner" /> }));
-vi.mock('@cindy/maker-shared/mcp-app-controller', async importOriginal => {
-  const actual = await importOriginal<typeof import('@cindy/maker-shared/mcp-app-controller')>();
+vi.mock('@aibert/maker-shared/mcp-app-controller', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aibert/maker-shared/mcp-app-controller')>();
   class StubController {
     document?: { viewId: string; prefersBorder: boolean };
     open = vi.fn(async () => {
@@ -82,7 +82,7 @@ import { desktopMcpAppHeights } from '@/lib/mcpAppMeasuredHeights';
 import { clearDraft, getDraft } from '@/lib/composerDraftStore';
 import { useProportionalWidth } from '@/hooks/useProportionalWidth';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
-import { applyPluginUiRegions } from '@/cindy-brain/pluginUiVisibility';
+import { applyPluginUiRegions } from '@/plugin-runtime/pluginUiVisibility';
 const allPluginUiRegions = {
   workspace: true, sidebar: true, header: true, messages: true,
   composer: true, tools: true, windowControls: true,

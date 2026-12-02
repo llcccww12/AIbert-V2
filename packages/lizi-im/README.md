@@ -1,4 +1,4 @@
-# @cindy/im
+# @aibert/im
 
 Pure-Node IM transport package. Provides a `BaseIM` abstraction and ready-to-use Feishu, Discord, Telegram, WeCom, and DingTalk channel implementations for hosts that want to expose an IM bot interface — chat on these channels, work happens in the host.
 
@@ -11,7 +11,7 @@ This package is **fully decoupled from any application** — host code injects e
   - `discord.js` (Discord gateway + REST)
   - `dingtalk-stream` (DingTalk Stream)
   - `@wecom/aibot-node-sdk` (WeCom AI bot SDK)
-- **No** `electron`, `@cindy/maker-core`, `@cindy/mcps`, `drizzle-orm`, `@paralleldrive/cuid2`, or workspace-internal packages
+- **No** `electron`, `@aibert/maker-core`, `@aibert/mcps`, `drizzle-orm`, `@paralleldrive/cuid2`, or workspace-internal packages
 - **No** imports from `apps/**` (enforced by the source directory boundary; verified by ESLint `no-restricted-imports` rule on `electron`)
 - **Pure transport / connection layer** — knows nothing about agents, sessions, business cards, model selection, or DB. Host owns all of those and uses the package's outbound API to drive the channels.
 
@@ -26,7 +26,7 @@ This package is **fully decoupled from any application** — host code injects e
         (host → pkg)   │   │   onMessage / sendText / ...)
                        ▼   ▼
                ┌──────────────────┐
-               │     @cindy/im      │
+               │     @aibert/im      │
                │  ┌────────────┐  │
                │  │  BaseIM    │  │   abstract
                │  └─────▲──────┘  │
@@ -39,7 +39,7 @@ This package is **fully decoupled from any application** — host code injects e
 ## Quick start
 
 ```ts
-import { createIM, createFeishuIM, type IMHost } from '@cindy/im';
+import { createIM, createFeishuIM, type IMHost } from '@aibert/im';
 
 // 1. Build an IMHost — this is the ONLY surface the package depends on.
 const host: IMHost = {
@@ -134,9 +134,9 @@ The IPC channel names registered by `registerIpc()` are stable strings (`feishuB
 ## Testing
 
 ```bash
-pnpm -F @cindy/im run build   # tsc --noEmit
-pnpm -F @cindy/im run lint    # eslint (no-restricted-imports enforces no electron)
-pnpm -F @cindy/im run test    # vitest
+pnpm -F @aibert/im run build   # tsc --noEmit
+pnpm -F @aibert/im run lint    # eslint (no-restricted-imports enforces no electron)
+pnpm -F @aibert/im run test    # vitest
 ```
 
 ## Adding a new channel

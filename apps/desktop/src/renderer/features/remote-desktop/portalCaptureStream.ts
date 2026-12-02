@@ -1,4 +1,4 @@
-import { REMOTE_DESKTOP_MAX_FRAME_BYTES } from '@cindy/device-link';
+import { REMOTE_DESKTOP_MAX_FRAME_BYTES } from '@aibert/device-link';
 
 /** One system-approved stream per lease, independent of WebRTC attempt lifetime.
  * Relay frames and peer clones share this source; neither may reopen the picker. */

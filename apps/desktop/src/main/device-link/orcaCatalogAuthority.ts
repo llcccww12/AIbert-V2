@@ -1,5 +1,5 @@
-import type { PeerLinks } from '@cindy/agent-net';
-import { isScopedPeer } from '@cindy/device-link';
+import type { PeerLinks } from '@aibert/agent-net';
+import { isScopedPeer } from '@aibert/device-link';
 import { CONTROLLED_MODEL_CATALOG_CHANGED } from '../../shared/controlledModelCatalog.js';
 import { PROVIDER_GROUP_IPC } from '../../shared/providerGroup.js';
 

@@ -637,9 +637,9 @@ describe('enterprise human display name formatting', () => {
 
   it('keeps companion owner labels on the human base name without nested org suffixes', () => {
     const owner = { id: 'h1', kind: 'human', state: 'joined', name: '林知行' };
-    const bot = { id: 'b1', kind: 'bot', state: 'joined', name: 'Cindy', ownerActorId: 'h1', ownerName: '林知行' };
+    const bot = { id: 'b1', kind: 'bot', state: 'joined', name: 'AIbert', ownerActorId: 'h1', ownerName: '林知行' };
     expect(chatGroupOwnerName(bot, [owner, bot])).toBe('林知行');
-    expect(chatGroupMemberName(bot, [owner, bot])).toBe('Cindy (林知行)');
+    expect(chatGroupMemberName(bot, [owner, bot])).toBe('AIbert (林知行)');
   });
 });
 

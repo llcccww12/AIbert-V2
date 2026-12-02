@@ -11,7 +11,7 @@
  */
 import path from 'node:path';
 
-import type { EngineKind, Maker } from '@cindy/maker-core';
+import type { EngineKind, Maker } from '@aibert/maker-core';
 
 import { builtInSkillDescriptorsAsync } from '../../../desktop/src/main/maker-host/built-in-skills.ts';
 import { readDisabledSkillPaths } from '../../../desktop/src/main/skillhub/activationPreferences.ts';

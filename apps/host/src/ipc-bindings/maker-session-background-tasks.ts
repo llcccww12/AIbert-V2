@@ -1,4 +1,4 @@
-import type { BackgroundTaskSnapshot } from '@cindy/maker-core';
+import type { BackgroundTaskSnapshot } from '@aibert/maker-core';
 import {
   snapshotSessionBackgroundTasks,
   type SessionBackgroundTasks,

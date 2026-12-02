@@ -9,7 +9,7 @@
  *    (重新过权限上限与本机确认)；
  *  - 只返回文本：HTML 转成纯文本(保留标题、链接、列表、代码块)，其它文本类原样返回；长页面分段读取。
  */
-import { SsrFBlockedError } from '@cindy/browser-control-runtime/ssrf-runtime';
+import { SsrFBlockedError } from '@aibert/browser-control-runtime/ssrf-runtime';
 
 import { textResult, type ToolResult } from './files';
 

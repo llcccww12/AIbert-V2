@@ -16,7 +16,7 @@ import {
   type RateHistory,
   type TokenSpeedSnapshot,
 } from './lib/runningTokenRateHistory';
-import { formatThinkingShare } from '@cindy/maker-shared/usage-format';
+import { formatThinkingShare } from '@aibert/maker-shared/usage-format';
 
 export function useRunningTokenRateHistory(input: {
   /** 会话身份：用于进程内缓存速度历史，切任务再切回不清零（重启应用清零）。 */

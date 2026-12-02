@@ -6,9 +6,9 @@ import { useProviderShareWeeklyQuota } from '@/features/provider-share/useProvid
 import { History, LayoutGrid, Share2, Sparkles, Star } from 'lucide-react';
 import { PluginEngineIcon } from '@/components/icons/PluginEngineIcon';
 import { useTranslation } from 'react-i18next';
-import type { GhostHarnessUsage } from '@cindy/plugin-protocol';
-import { pickPluginEngineQuotaPools, pickPluginEngineWeeklyQuota } from '@cindy/maker-shared/plugin-engine-quota';
-import { subscriptionQuotaOverview } from '@cindy/maker-shared/subscription-selection';
+import type { GhostHarnessUsage } from '@aibert/plugin-protocol';
+import { pickPluginEngineQuotaPools, pickPluginEngineWeeklyQuota } from '@aibert/maker-shared/plugin-engine-quota';
+import { subscriptionQuotaOverview } from '@aibert/maker-shared/subscription-selection';
 import { useOptionalAuthDeviceId } from '@/contexts/AuthContext';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { readPluginEngineUsage } from '@/hooks/pluginEngineUsage';
@@ -20,7 +20,7 @@ import type { RouteBalance } from '@/features/model-groups/relationGraph';
 import { useModelSourceNow } from './ModelSourceDetails';
 import { formatPluginUsageCardWindowTitle, pluginEngineUsageBalances } from '../status/pluginEngineUsageAccount';
 
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 import { cn } from '@/lib/utils';
 import { providerAccountLabel } from '@/lib/providerDisplayName';

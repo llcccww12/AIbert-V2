@@ -83,7 +83,7 @@ def emit(phase, **values):
 
 
 def atomic_write(directory, name, value):
-    fd, filename = tempfile.mkstemp(prefix=".cindy-auth-", dir=directory)
+    fd, filename = tempfile.mkstemp(prefix=".aibert-auth-", dir=directory)
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(value)
@@ -222,22 +222,22 @@ def main():
     signal.signal(signal.SIGINT, cancelled)
     import dbus
     import yaml
-    require(os.environ.get("HOME") == "/home/cindy")
+    require(os.environ.get("HOME") == "/home/aibert")
     require(not any(os.environ.get(k) for k in ("GH_TOKEN", "GITHUB_TOKEN", "GH_CONFIG_DIR")))
     require(any(p.split()[1:3] == ["/dev/shm", "tmpfs"] for p in Path("/proc/mounts").read_text().splitlines()))
     original = {k: os.environ[k] for k in ("HOME", "PATH", "LANG", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS") if k in os.environ}
     require(original.get("DBUS_SESSION_BUS_ADDRESS"))
     keyring = Keyring(original["DBUS_SESSION_BUS_ADDRESS"], dbus)
-    config_parent = ensure_config_parent(Path("/home/cindy"))
+    config_parent = ensure_config_parent(Path("/home/aibert"))
     target = config_parent / "gh"
     baseline = metadata(target, missing=True)
     old_active = keyring.get("")
     # One login per OS identity, also across multiple Host processes.
-    lock_fd = os.open("/dev/shm/cindy-github-device-login-10001.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    lock_fd = os.open("/dev/shm/aibert-github-device-login-10001.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     lock_stat = os.fstat(lock_fd)
     require(lock_stat.st_uid == os.getuid() and lock_stat.st_nlink == 1 and not lock_stat.st_mode & 0o077)
     fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    scratch = Path(tempfile.mkdtemp(prefix="cindy-github-device-", dir="/dev/shm"))
+    scratch = Path(tempfile.mkdtemp(prefix="aibert-github-device-", dir="/dev/shm"))
     children = []
     poller = selectors.DefaultSelector()
     deadline = time.monotonic() + 300

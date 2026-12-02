@@ -1,6 +1,6 @@
 import { ProjectIcon } from '@/features/cc-agent/sidebar/ProjectIcon';
 import { useProjectInfo } from '@/features/cc-agent/hooks/useProjectInfo';
-import { resolveProjectIcon } from '@cindy/maker-shared/project-alias-sync';
+import { resolveProjectIcon } from '@aibert/maker-shared/project-alias-sync';
 import { ErrorNotice } from '@/components/ui/error-notice';
 import { SearchInput } from '@/components/ui/search-input';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';

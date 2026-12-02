@@ -2,7 +2,7 @@ import type { CreationPreview } from '@/features/device-link/remoteProjectsStore
 import { isOrdinaryTaskListSession } from '../../shared/sessionSource';
 import { applySessionRebalancePreferencePatch } from '@/features/provider-group/sessionRebalanceCache';
 import { emitTaskTagCatalog } from '@/features/task-tags/taskTagEvents';
-import { normalizeTaskTags, reconcileTaskTags } from '@cindy/maker-shared';
+import { normalizeTaskTags, reconcileTaskTags } from '@aibert/maker-shared';
 /**
  * sessionsStore — CC Agent Session 列表的模块级单例 store
  * ---------------------------------------------------------------------------
@@ -54,7 +54,7 @@ import { createLogger } from '@/lib/logger';
 import {
   DEFAULT_DRAFT_SESSION_TITLE,
   isDefaultDraftSessionTitle,
-} from '@cindy/maker-shared/session-title';
+} from '@aibert/maker-shared/session-title';
 
 import {
   onAutoTitlePreview,

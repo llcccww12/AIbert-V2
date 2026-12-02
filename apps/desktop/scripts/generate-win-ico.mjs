@@ -30,7 +30,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const resourcesDir = path.join(__dirname, '..', 'resources');
 const defaultOutPath = path.join(resourcesDir, 'icon.ico');
 const defaultPngPath = path.join(resourcesDir, 'icon.png');
-const updaterIconsDir = path.join(__dirname, '..', 'cindy-updater', 'src-tauri', 'icons');
+const updaterIconsDir = path.join(__dirname, '..', 'desktop-updater', 'src-tauri', 'icons');
 
 const masterPath = process.argv[2] ?? path.join(resourcesDir, 'icon-master-1024.png');
 const outPath = process.argv[3] ?? defaultOutPath;

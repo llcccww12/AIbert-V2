@@ -8,7 +8,7 @@
  * 读取 / 调用时现取，切换语言后下一条消息即生效；不要在模块加载时把文案取成常量。
  */
 
-import type { IMUnsupportedEntry } from '@cindy/im';
+import type { IMUnsupportedEntry } from '@aibert/im';
 
 import type { ImTextVars } from '../shared/imTextCore';
 import type { ImUiTextPack } from '../shared/types';

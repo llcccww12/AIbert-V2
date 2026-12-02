@@ -10,7 +10,7 @@
  * Standalone runtime: 0.98 seconds on 2026-11-08.
  */
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
-import { buildAgentNetMediaKey } from '@cindy/agent-net-protocol';
+import { buildAgentNetMediaKey } from '@aibert/agent-net-protocol';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 const fake = vi.hoisted(() => ({ open: vi.fn(), api: null as any, engine: { destroy: vi.fn(async () => {}) } }));
 vi.mock('expo-file-system', () => ({ Paths: { availableDiskSpace: 10 ** 12 },
@@ -18,7 +18,7 @@ vi.mock('expo-file-system', () => ({ Paths: { availableDiskSpace: 10 ** 12 },
   Directory: class { constructor() { throw new Error('VIDEO_MUST_NOT_DOWNLOAD_FIRST'); } },
 }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => '11111111-1111-4111-8111-111111111111' }));
-vi.mock('@cindy/agent-net/portable', async original => ({ ...await original<typeof import('@cindy/agent-net/portable')>(), openNativeMediaStream: fake.open }));
+vi.mock('@aibert/agent-net/portable', async original => ({ ...await original<typeof import('@aibert/agent-net/portable')>(), openNativeMediaStream: fake.open }));
 vi.mock('@/config/env', () => ({ getActiveMobileSessionRealm: () => 'global', getOfficialAgentNetApiBaseUrl: () => null }));
 vi.mock('@/device-link/selfHostedRelayRouting', () => ({
   getActiveSelfHostedRelay: () => ({ relayId: '11111111-1111-4111-8111-111111111111' }), getSelfHostedRelayRouteGeneration: () => 0,

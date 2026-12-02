@@ -18,7 +18,7 @@ import {
   type BaseAgent,
   type MakerMemoryManagerDeps,
   type SqliteFactory,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import { app } from 'electron';
 

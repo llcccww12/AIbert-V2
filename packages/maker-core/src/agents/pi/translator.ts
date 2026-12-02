@@ -1,7 +1,7 @@
 import { markPiResponsesCompletion, type PiResponsesCompletion } from './responses-completion.js';
 import { piToolMarkupProjection } from './tool-markup-projection.js';
-import { parseOutputLimitDetails, type OutputLimitDetails } from '@cindy/maker-shared';
-import { nativeToolMediaFields } from '@cindy/maker-shared/tool-process-media';
+import { parseOutputLimitDetails, type OutputLimitDetails } from '@aibert/maker-shared';
+import { nativeToolMediaFields } from '@aibert/maker-shared/tool-process-media';
 /**
  * pi RPC 事件 → AgentEvent 翻译层。
  *
@@ -22,10 +22,10 @@ import { nativeToolMediaFields } from '@cindy/maker-shared/tool-process-media';
 import { randomUUID } from 'node:crypto';
 import { formatTerminalRateLimitRetryMessage, TERMINAL_RATE_LIMIT_RETRY_REASON } from '../codex/terminal-rate-limit-retry.js';
 import { PI_NATIVE_SUBAGENT_DISPLAY_NAME } from './session-tree.js';
-import { parseMessageToolUse } from '@cindy/maker-shared/message-normalize';
+import { parseMessageToolUse } from '@aibert/maker-shared/message-normalize';
 import type { StartSessionOptions } from '../base-agent.js';
 import type { Logger } from '../../interfaces/logger.js';
-import { PI_SUBAGENT_RUNTIME_TOOL_NAME, PI_SUBAGENT_TOOL_NAME, subagentSpawnResultIndicatesRunning } from '@cindy/maker-shared/agent-task';
+import { PI_SUBAGENT_RUNTIME_TOOL_NAME, PI_SUBAGENT_TOOL_NAME, subagentSpawnResultIndicatesRunning } from '@aibert/maker-shared/agent-task';
 import {
   extractNonSecretErrorSignals,
   isProviderSafetyRefusalError,
@@ -33,12 +33,12 @@ import {
   PROVIDER_SAFETY_REFUSAL_REASON,
   redactSensitiveText,
   type NonSecretErrorSignals,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import {
   holdStandaloneStopTokenDelta,
   stripInternalWebCitations,
   type StandaloneStopTokenHold,
-} from '@cindy/maker-shared/internal-citation';
+} from '@aibert/maker-shared/internal-citation';
 import type { AgentEvent, AgentTaskUpdateEventData, UsageSnapshot } from '../../types/index.js';
 import type { AsyncQueue } from '../shared/async-queue.js';
 import { attachLiveGeneration } from '../shared/live-generation-snapshot.js';
@@ -90,7 +90,7 @@ interface PiUsageReceipt extends UsageSegment {
 }
 
 interface PiAssistantMessage {
-  cindyCacheRecoveryHandled?: boolean;
+  aibertCacheRecoveryHandled?: boolean;
   role: 'assistant';
   api?: string;
   content?: Array<Record<string, unknown>>;
@@ -1020,7 +1020,7 @@ function translatePiEventInternal(
     case 'message_end': {
       const message = event.message as PiAssistantMessage | undefined;
       if (!message || message.role !== 'assistant') return;
-      if (message.cindyCacheRecoveryHandled === true) ctx.cacheRecoveryHandled = true;
+      if (message.aibertCacheRecoveryHandled === true) ctx.cacheRecoveryHandled = true;
       const pendingPriceVariant = ctx.pendingPriceVariants.shift();
       const reportedPriceVariant = priceVariantFromServiceTier(message.usage?.service_tier);
       const observed = message.usage && ctx.resolveUsagePriceVariant?.({
@@ -1144,8 +1144,8 @@ function translatePiEventInternal(
       const toolName = String(event.toolName ?? 'tool');
       const toolArgs = (event.args as Record<string, unknown>) ?? {};
       if (toolUseId) ctx.toolNamesByCallId.set(toolUseId, toolName);
-      if (toolUseId && toolName === 'cindy_mcp_call_tool'
-          && toolArgs.server === 'cindy_orca' && toolArgs.tool === 'send_to_worker') {
+      if (toolUseId && toolName === 'aibert_mcp_call_tool'
+          && toolArgs.server === 'aibert_orca' && toolArgs.tool === 'send_to_worker') {
         ctx.pendingWorkerDispatches.add(toolUseId);
       }
       queue.push({
@@ -1250,7 +1250,7 @@ function translatePiEventInternal(
           ?? '',
       );
       if (toolUseId) ctx.toolNamesByCallId.delete(toolUseId);
-      if (ctx.pendingWorkerDispatches.delete(toolUseId) && toolName === 'cindy_mcp_call_tool'
+      if (ctx.pendingWorkerDispatches.delete(toolUseId) && toolName === 'aibert_mcp_call_tool'
           && !isError && confirmsWorkerDispatch(rawText)) {
         ctx.workerDispatched = true;
       }

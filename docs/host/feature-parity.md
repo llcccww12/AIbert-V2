@@ -30,7 +30,7 @@
 | 能力 | 状态 | 证据 / 缺口 |
 |---|---|---|
 | Claude Code harness | 已验证 | 网关 key lane（`ANTHROPIC_API_KEY` 注入）跑通真实回合；订阅 lane 由 CLI 自身登录 |
-| Codex harness | 部分 | 线程可启动并流式（已修掉 `invalid transport in mcp_servers.cindy_memory` 崩溃）；真实回合仍卡在 `responseStreamDisconnected`：网关 lane 需要 Desktop 的 Responses 代理（`codex-proxy-host.ts`，4171 行、依赖多个 desktop 模块），Host 未迁移 → TODO |
+| Codex harness | 部分 | 线程可启动并流式（已修掉 `invalid transport in mcp_servers.aibert_memory` 崩溃）；真实回合仍卡在 `responseStreamDisconnected`：网关 lane 需要 Desktop 的 Responses 代理（`codex-proxy-host.ts`，4171 行、依赖多个 desktop 模块），Host 未迁移 → TODO |
 | 模型目录 / 选择器 | 已验证 | 单一 `xd` provider，28 个网关对话模型，双 harness routing；选择器可展开并选中 |
 | 能力描述 | 已验证 | `/api/capabilities` 与 provider 模型列表逐项一致 |
 | 斜杠命令 / 技能 | 部分 | `maker.listAgentCommands` / `listAgentSkills` 转真实 agent 实现；未在界面验证 |
@@ -49,12 +49,12 @@
 | 插件列表 | 已验证（读） | Host 复用 Desktop `GhostManager` 列出已装插件（`/api/ghosts`，单测 + 实跑 `[]`）；`#/plugins` 页明暗两种模式正常；插件**执行**未迁移 |
 | 文件访问（回合内工具） | 已验证 | Host 回合内 Bash/文件工具真实执行：`/chat` 回合经 `/api/interactions/respond` 批准后写出 `proof.txt`，回复回显内容 |
 | 文件选择 / 目录浏览 UI | 禁用 + TODO | 依赖 Electron `dialog`；浏览器端改用路径输入 |
-| Memory（Claude 回合内） | 已验证 | Host 装配同一 owner 作用域的 `MakerMemoryManager` + `cindy_memory` MCP；真实回合 `list_tools → memory_write → memory_read` 回读 `memory-roundtrip-ok` |
+| Memory（Claude 回合内） | 已验证 | Host 装配同一 owner 作用域的 `MakerMemoryManager` + `aibert_memory` MCP；真实回合 `list_tools → memory_write → memory_read` 回读 `memory-roundtrip-ok` |
 | Memory（Codex 回合内） | 禁用 + TODO | Codex 需要 Desktop 的 HTTP MCP 桥（`prepareCodexExtraSpawnConfig`），未迁移 |
 | MCP 服务器配置 | 禁用 + TODO | `custom-mcp-store` 无 Electron 依赖，可复用；尚未接线到 Host |
 | 定时任务（scheduler） | 禁用 + TODO | 仍在 Electron main；Host 侧未实现 |
 | device-link / 手机端 | 部分 | 迁移期仍由 Desktop 承担；客户端模式下相关通道显式失败 |
-| systemd user unit | 已验证 | `cindy-host.service` 与 `cindy-desktop.service` 均已安装并在生产 profile 上成功启动与运行 |
+| systemd user unit | 已验证 | `aibert-host.service` 与 `cindy-desktop.service` 均已安装并在生产 profile 上成功启动与运行 |
 | Tray / 原生菜单 / 窗口特效 / 桌面快捷键 | 禁用 + TODO | Electron 专属；浏览器端不提供，需在 `cindy-desktop` 保留 |
 | Device Link / 手机端 | 部分 | 迁移期保持 Desktop 实现；Host 侧只返回空态 |
 
@@ -62,7 +62,7 @@
 
 | 验收 | 状态 | 证据 |
 |---|---|---|
-| 关掉浏览器后 Host 仍运行 | 已验证 | Host 为独立 Node 进程由 `cindy-host.service` 托管，关闭页面后 `/health` 持续可用 |
+| 关掉浏览器后 Host 仍运行 | 已验证 | Host 为独立 Node 进程由 `aibert-host.service` 托管，关闭页面后 `/health` 持续可用 |
 | 重开浏览器恢复会话 | 已验证 | 刷新/新标签页后恢复同一轮问答，与桌面端共享 192 条存量任务 |
 | Electron 不参与 Runtime | 已达成 | Desktop 客户端模式接管所有共享通道，`getMaker()` 抛错，`localDb.ensureReady` 阻断写库，`fuser -v` 证明仅 Host 持有 SQLite 锁 |
 
@@ -76,6 +76,6 @@
 
 ### 生产切换与存量保护达成记录
 
-- **真实 profile 验证**：在 Debian Linux 生产环境下，通过 systemd 成功将真实 profile (`~/.config/CindyGlobal`) 切换为由 `cindy-host.service` 常驻接管。
+- **真实 profile 验证**：在 Debian Linux 生产环境下，通过 systemd 成功将真实 profile (`~/.config/AIbertGlobal`) 切换为由 `aibert-host.service` 常驻接管。
 - **存量无损**：192 条存量任务与完整消息平滑迁移至 seq 129，冷备份已归档。
 - **两端无缝**：Web 端（`http://127.0.0.1:3456/`）与桌面端（Wayland 客户端模式窗口）实时双向同步会话、消息、外观与布局设置。

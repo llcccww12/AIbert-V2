@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({
   app: {
-    getPath: vi.fn(() => '/tmp/cindy-subagent-model-test'),
+    getPath: vi.fn(() => '/tmp/aibert-subagent-model-test'),
   },
 }));
 
@@ -20,7 +20,7 @@ vi.mock('../logger-adapter.js', () => ({
 
 vi.mock('../../ownerContext.js', () => ({
   configureOwnerContext: () => {},
-  ownerScopedPath: (...parts: string[]) => path.join('/tmp/cindy-subagent-model-test', ...parts),
+  ownerScopedPath: (...parts: string[]) => path.join('/tmp/aibert-subagent-model-test', ...parts),
   ownerGeneration: () => 1,
   hasCommittedOwner: () => true,
 }));
@@ -39,7 +39,7 @@ import {
   type SubagentModelSettings,
 } from '../../../shared/subagentModelSettings';
 
-const settingsDir = '/tmp/cindy-subagent-model-test';
+const settingsDir = '/tmp/aibert-subagent-model-test';
 const settingsFile = path.join(settingsDir, 'subagent-model-settings.json');
 
 function withDefaults(partial: Partial<SubagentModelSettings> = {}): SubagentModelSettings {

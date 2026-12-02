@@ -25,7 +25,7 @@ import {
 import { MAX_LOOKBACK_DAYS_CAP, MAX_RECORDS } from '../limits';
 import type { ParsedRecord } from '../types';
 import { InvokeScheduler } from '../../../../../../packages/device-link/src/invokeScheduler';
-import { DeviceLinkError, StallDiagnostics } from '@cindy/device-link';
+import { DeviceLinkError, StallDiagnostics } from '@aibert/device-link';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** 固定「现在」：2026-08-04 12:00 本地时间。测试不依赖真实时钟。 */

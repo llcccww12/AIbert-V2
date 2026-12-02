@@ -18,7 +18,7 @@ import {
   parseGhostCommandToken,
   parseGhostCommandWord,
   splitGhostDirective,
-} from '../cindy-brain/ghostCommand';
+} from '../plugin-runtime/ghostCommand';
 import type { InstalledGhost } from '../../shared/ghost';
 
 function ghost(
@@ -95,7 +95,7 @@ describe('expandGhostCommand', () => {
     expect(out.startsWith('$画图 一只猫\n\n[插件指令]')).toBe(true);
     expect(out).not.toContain('[意识指令]');
     expect(out).toContain('ghost_call');
-    expect(out).toContain('mcp__cindy__ghost_call');
+    expect(out).toContain('mcp__aibert__ghost_call');
     expect(out).toContain('插件本身不会作为独立 MCP server/resource 出现');
     expect(out).toContain('不得查询 MCP resources、插件文件、ghost.json、宿主进程或本地 API');
     expect(out).toContain('id: art');

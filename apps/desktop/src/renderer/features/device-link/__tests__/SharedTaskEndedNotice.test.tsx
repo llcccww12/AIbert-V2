@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { SharedTaskEndedNotice, notifySharedTaskEnded } from '../SharedTaskEndedNotice';
 

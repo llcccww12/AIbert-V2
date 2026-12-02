@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebSocketServer, type WebSocket } from 'ws';
 
-import { resetBrowserProxyDnsVerdictCache } from '@cindy/browser-control-runtime';
+import { resetBrowserProxyDnsVerdictCache } from '@aibert/browser-control-runtime';
 
 import {
   BrowserProxyAuthCoordinator,

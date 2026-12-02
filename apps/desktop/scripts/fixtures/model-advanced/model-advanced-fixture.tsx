@@ -1,7 +1,7 @@
 import { mountPage, subscription } from '../../ui-page/harness';
 import { ModelAdvancedDrawer } from '../../../src/renderer/components/settings/ModelAdvancedDrawer';
 import { buildUnionRows } from '../../../src/renderer/components/settings/UnifiedModelList';
-import { BUNDLED_CATALOG, resolveModelMetadata, type CatalogModel, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, resolveModelMetadata, type CatalogModel, type ProviderView } from '@aibert/model-providers';
 import { setDataOwnerGeneration } from '../../../src/renderer/contexts/dataOwnerGeneration';
 import type { ModelPriceOverrideDesiredQuote, ModelPriceOverrideTarget } from '../../../src/shared/modelPriceOverride';
 import { thirdPartySpeedProvider } from './third-party-speed-provider';

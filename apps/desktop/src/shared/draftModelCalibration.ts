@@ -14,16 +14,16 @@
 import {
   connectedProvidersForAgent,
   getModel,
-  isCindyAutoModelId,
+  isAIbertAutoModelId,
   effectiveSourceIdForModel,
-  isCindyDistributedProvider,
+  isAIbertDistributedProvider,
   isCustomRoutedProvider,
   isModelSelectableForNewRoute,
   nativeDefaultSourceId,
   type AgentKind,
   type CatalogModel,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   hasAvailableServerMarkedGroupAuto,
   resolveNewMakerDefaultTuple,
@@ -365,11 +365,11 @@ export function calibrateDraftModel({
     // 普通草稿只有在服务端提供可用的组默认时才跨 Cindy 来源校准；旧目录保留号池来源。
     // 草稿本身已是组 Auto 时仍跨来源寻找，以保留搬迁及撤销后的回退。
     const followsGroupDefault =
-      isCindyDistributedProvider(connectedPreferred) &&
-      ((model !== 'auto' && isCindyAutoModelId(model)) ||
+      isAIbertDistributedProvider(connectedPreferred) &&
+      ((model !== 'auto' && isAIbertAutoModelId(model)) ||
         hasAvailableServerMarkedGroupAuto(providers, agent, isModelEnabled));
     const factoryScope = followsGroupDefault
-      ? connectedProvidersForAgent([...providers], agent).filter(isCindyDistributedProvider)
+      ? connectedProvidersForAgent([...providers], agent).filter(isAIbertDistributedProvider)
       : [connectedPreferred];
     const factory = factoryModelForAgent(factoryScope, agent, isModelEnabled);
     if (factory) return factory;
@@ -487,8 +487,8 @@ export function resolveDraftSessionProviderId({
     const effectiveProvider = providers.find((provider) => provider.id === effectiveProviderId);
     return effectiveProvider &&
       effectiveProvider.id !== explicitProviderId &&
-      isCindyDistributedProvider(explicitProvider) &&
-      isCindyDistributedProvider(effectiveProvider)
+      isAIbertDistributedProvider(explicitProvider) &&
+      isAIbertDistributedProvider(effectiveProvider)
       ? effectiveProvider.id
       : explicitProviderId;
   }

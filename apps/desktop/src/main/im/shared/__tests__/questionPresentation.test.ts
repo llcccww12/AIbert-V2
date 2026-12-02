@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import type { ImOutputDriver, TextChannelIM, IMCardActionEvent } from '@cindy/im';
-import type { InteractionDecision } from '@cindy/maker-core';
+import type { ImOutputDriver, TextChannelIM, IMCardActionEvent } from '@aibert/im';
+import type { InteractionDecision } from '@aibert/maker-core';
 import { presentImQuestion, findImQuestionReply } from '../questionPresentation';
 import type { QuestionRequest } from '../questionCard';
 

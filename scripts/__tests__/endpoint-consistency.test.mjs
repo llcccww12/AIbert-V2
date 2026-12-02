@@ -30,7 +30,7 @@ test('提交的 EAS build profiles 不包含生产端点 env（含 extends）', 
     assert.equal(env.EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL, undefined, profileName);
     assert.equal(env.EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL, undefined, profileName);
   }
-  assert.equal(resolveEasBuildProfileEnv(eas.build, 'testflight').EXPO_PUBLIC_CINDY_AUTH_REGION, 'cn');
+  assert.equal(resolveEasBuildProfileEnv(eas.build, 'testflight').EXPO_PUBLIC_AIBERT_AUTH_REGION, 'cn');
 });
 
 test('EAS extends 解析支持子级覆盖，并拒绝缺失父级与循环', () => {

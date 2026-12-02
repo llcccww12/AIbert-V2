@@ -22,7 +22,7 @@ import type {
   Schedule,
   SchedulerEvent,
   SchedulerRuntimeSnapshot,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 import { isDataOwnerPushCurrent } from '@/contexts/dataOwnerGeneration';
 
 import {

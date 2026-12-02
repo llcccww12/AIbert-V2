@@ -7,7 +7,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MobileVoiceDictionarySnapshotResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileVoiceDictionarySnapshotResult } from '@aibert/maker-shared/device-link-contract';
 
 const storage = new Map<string, string>();
 const persistGate = {

@@ -116,7 +116,7 @@ beforeEach(() => {
   root = fs.realpathSync.native(
     fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-codex-storage-parity-')),
   );
-  h.profile = path.join(root, 'profiles', 'CindyGlobal');
+  h.profile = path.join(root, 'profiles', 'AIbertGlobal');
   h.owner = 'storage-owner';
   h.generation = 1;
   const home = path.join(root, 'home');

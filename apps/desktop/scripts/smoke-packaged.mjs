@@ -39,10 +39,10 @@ const DESKTOP_ROOT = path.resolve(__dirname, '..');
  * BRAND_IDENTITY.executableName 及 ci/lib.mjs 的 PACKAGED_APP_NAME 一致
  * (本脚本刻意零外部依赖,不 import lib.mjs;一致性由
  * scripts/__tests__/brand-identity-sync.test.mjs 断言兜底)。
- * 区域化:产物基名按区域派生(cn/global 'Cindy' / dev 'CindyDev'),由调用方
+ * 区域化:产物基名按区域派生(cn/global 'Cindy' / dev 'AIbertDev'),由调用方
  * (ci/lib.mjs runSmokeTest)经 --app-name= 传入覆盖,本默认值服务 global / 手跑。
  */
-const PACKAGED_APP_NAME = 'Cindy';
+const PACKAGED_APP_NAME = 'AIbert';
 
 // ── Arg parsing ───────────────────────────────────────────────────────────
 
@@ -150,7 +150,7 @@ if (platform === 'darwin' && arch === 'x64') {
 
 // ── Temp userData dir ────────────────────────────────────────────────────
 
-const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'xdt-smoke-'));
+const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-smoke-'));
 console.log(`[smoke] userData: ${tmpUserData}`);
 
 function cleanupUserData() {
@@ -169,6 +169,7 @@ const TIMEOUT_MS = 60_000;
 const child = spawn(
   exePath,
   [
+    ...(platform === 'darwin' ? ['--use-mock-keychain'] : []),
     '--smoke-test',
     `--smoke-user=${SMOKE_USER}`,
     ...(pluginStorage ? ['--smoke-plugin-storage'] : []),
@@ -258,6 +259,12 @@ child.on('exit', (code, signal) => {
     const storage = parsed.plugin_storage || {};
     if (storage.ownerGhostFound !== true) {
       console.error('[smoke] FAIL: owner Plugin was not found after signed-out startup recovery');
+      cleanupUserData();
+      process.exit(1);
+    }
+    if (typeof storage.ownerGhostDir !== 'string' ||
+        path.basename(path.dirname(storage.ownerGhostDir)) !== 'plugin-runtime') {
+      console.error('[smoke] FAIL: owner Plugin used a legacy storage root');
       cleanupUserData();
       process.exit(1);
     }

@@ -103,7 +103,7 @@ import {
   isRemoteDesktopChannelRequest,
   parseRemoteDesktopChannelReply,
   remoteDesktopChannelTimeoutMs,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import { BACKGROUND_TRANSITION_TIMEOUT_MS } from "@/device-link/backgroundConnection";
 import { useAuth } from "@/auth/AuthContext";
@@ -112,7 +112,7 @@ import {
   REMOTE_DESKTOP_ICE_CONFIG_PATH,
   REMOTE_DESKTOP_ICE_CONFIG_TIMEOUT_MS,
   resolveDesktopIceServers,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { mobileInteractionStyles } from "@/components/mobileInteractionStyles";
@@ -137,7 +137,7 @@ import {
   useThemedStyles,
   type ThemeColors,
 } from "@/theme";
-import { remotePresentation } from "../../modules/cindy-remote-presentation/src";
+import { remotePresentation } from "../../modules/aibert-remote-presentation/src";
 import { remoteDesktopViewerHtml } from "./viewerHtml";
 import {
   NativeRemoteDesktopView,

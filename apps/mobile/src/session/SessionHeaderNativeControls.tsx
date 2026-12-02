@@ -9,7 +9,7 @@ export interface SessionHeaderNativeTitleProps {
   onTagsPress?: () => void;
   /** 双击标题:直接打开重命名;不可重命名时不传。 */
   onTitleDoubleTap?: () => void;
-  tags?: import('@cindy/maker-shared').TaskTag[];
+  tags?: import('@aibert/maker-shared').TaskTag[];
   title: string;
   projectIcon?: import('react').ReactNode;
   pinned: boolean;

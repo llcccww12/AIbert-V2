@@ -8,8 +8,8 @@
  * 这只是预检：真正的裁决仍由那台的 Agent 启动 / 切换时做。所以按目录元数据回查的宽松口径匹配
  * (`[1m]` 写法、桥接前缀)，宁可放过也不误拒。
  */
-import type { AgentKind } from '@cindy/maker-core';
-import { findCatalogModel, type ProviderView } from '@cindy/model-providers';
+import type { AgentKind } from '@aibert/maker-core';
+import { findCatalogModel, type ProviderView } from '@aibert/model-providers';
 
 /** 那台电脑的目录里能否按这个 (Agent, 来源, 模型) 运行；providerId 为 null = 任一授权来源。 */
 export function deviceOffersModel(

@@ -169,7 +169,7 @@ screen saver; 10 minutes when both are Never), every display
 gets a black mask whose status line fades out after six seconds, so the screen reads as
 off; Agents keep working behind it: masks ignore mouse events and the
 `--away-guard` helper passes injected input. Owner absence is the HID idle time minus
-`cindy_computer`'s own dispatch, so Agent clicks never count as the owner.
+`aibert_computer`'s own dispatch, so Agent clicks never count as the owner.
 
 The helper consumes all physical input; only a deliberate press (key down, mouse
 button down, a modifier going down, or a real scroll of 30+ points within a second)
@@ -1420,7 +1420,7 @@ installation through a handle opened without write or delete sharing, so the
 bytes that are checked are the bytes that land.
 
 The installation id is a hash of the installation directory, so two
-installations — Cindy and CindyDev, or two copies of one edition — never share a
+installations — Cindy and AIbertDev, or two copies of one edition — never share a
 service, a pipe or a staged executable. Every participant derives that id from
 the installation directory rather than from its own path, because they run from
 different places: `naming.rs` holds the single derivation, and
@@ -1695,7 +1695,7 @@ negotiation, frame JSON and viewer code; no wire, relay or Mobile change.
 Viewers that do not request the overlay keep the previous capture unchanged.
 
 **X11** (Ubuntu on Xorg, the managed XFCE desktop). With a negotiating viewer,
-`cindy-linux-desktop-capture` reads the selected monitor's root-window rectangle
+`aibert-linux-desktop-capture` reads the selected monitor's root-window rectangle
 (MIT-SHM when available, otherwise GetImage). The rectangle is the same one the
 XTest input helper uses (`x11InputGeometry`), so pointer and clicks share one
 mapping; mixed monitor scaling, and monitors beyond the helper's buffer bound
@@ -1723,7 +1723,7 @@ theme (`org.gnome.desktop.interface` cursor-theme/size through libXcursor).
 GNOME 46 premultiplies the theme's already-premultiplied pixels once more, so
 both forms match. Unknown rasters keep the viewer's arrow.
 
-Control uses `org.gnome.Mutter.RemoteDesktop` (`cindy-linux-desktop-input
+Control uses `org.gnome.Mutter.RemoteDesktop` (`aibert-linux-desktop-input
 --gnome <connector>`): absolute motion on a screen-cast stream of the same
 monitor (never read), evdev buttons and keycodes, 40-unit discrete wheel steps
 and keysym text. Each notification is a synchronous call, so a batch is

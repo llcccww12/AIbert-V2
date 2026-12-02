@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PiByomRouteAbsentError } from '@cindy/maker-core';
+import { PiByomRouteAbsentError } from '@aibert/maker-core';
 import { createIpcError } from '../../../shared/ipc-errors';
 import {
   classifyColdPiRehydrationOutcome,

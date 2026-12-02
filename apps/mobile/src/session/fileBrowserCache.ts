@@ -11,7 +11,7 @@
  * AsyncStorage 侧统一带索引数组做 LRU 剪枝,防无限膨胀。
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { isSharedTaskPeer } from "@cindy/device-link";
+import { isSharedTaskPeer } from "@aibert/device-link";
 import { useEffect, useState } from "react";
 
 import type { MobileMakerTransport } from "@/device-link/mobileMakerTransport";

@@ -156,7 +156,7 @@ RMS≥32的轻声，或至少6毫秒RMS≥96的较明显短音，才保留为最
 手机端此前已是麦克风与云端连接并行启动、握手期间缓存音频，本轮补齐以下几项，
 不改原生模块与配置，不改变 runtime fingerprint：
 
-- 两个判据移入 `@cindy/voice-input-core` 共用：整段静音判断 `hasPcmSound` 与停止时
+- 两个判据移入 `@aibert/voice-input-core` 共用：整段静音判断 `hasPcmSound` 与停止时
   声音位置 `StopSoundActivity`，桌面与手机阈值只有一份。
 - 手机火山 SAUC：取消“留一包”；停止时的确认判据、快速收尾条件与桌面一致，
   重连后一律等待。未移植文本提取的微优化。

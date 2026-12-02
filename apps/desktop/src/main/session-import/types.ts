@@ -88,7 +88,7 @@ export interface NormalizedMessage {
 
 export interface ReadContext {
   /** 目标 Cindy 任务 id。 */
-  cindySessionId: string;
+  aibertSessionId: string;
   /** 原生续做副本的编号（Claude Code 换了新编号）；消息元数据按它记录。 */
   nativeSessionId?: string;
   signal?: AbortSignal;

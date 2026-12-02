@@ -1,5 +1,5 @@
-import { parseSettingsNavigationTarget, type SettingsNavigationTarget } from '@cindy/maker-shared/settings-navigation';
-import type { HostConnectionState } from '@cindy/maker-shared/host-event-stream';
+import { parseSettingsNavigationTarget, type SettingsNavigationTarget } from '@aibert/maker-shared/settings-navigation';
+import type { HostConnectionState } from '@aibert/maker-shared/host-event-stream';
 import { APP_PREFERENCE_REQUEST, APP_PREFERENCE_REPLY, APP_SETTINGS_CHANGED, type AppPreferenceControlBridge } from '../shared/appPreferenceControl.js';
 import { cloudWindowBridges } from './cloudBridges';
 import type { VoiceConversationApi } from '../shared/voiceConversation';
@@ -11,9 +11,9 @@ import { createVoiceInputDataSnapshot } from './voiceInputDataSnapshot';
 import type { VoiceInputDataSnapshot } from '../shared/voiceInputData';
 import { createWallpaperAssetsBridge } from './wallpaperAssets';
 import { createPluginFontReader } from './appearanceSnapshot';
-import type { CompanionImportApi, CompanionImportSelection } from '@cindy/maker-shared/companion-import';
-import { TASK_MIGRATION_LOCAL_CHANNEL } from '@cindy/device-link';
-import type { PluginModelSelection } from '@cindy/device-link';
+import type { CompanionImportApi, CompanionImportSelection } from '@aibert/maker-shared/companion-import';
+import { TASK_MIGRATION_LOCAL_CHANNEL } from '@aibert/device-link';
+import type { PluginModelSelection } from '@aibert/device-link';
 import type { WorktreeRecycleAction, WorktreeRecycleStatus } from '../shared/worktreeRecycle';
 import type { ConfirmedGhostUninstall, GhostControlPointCandidate, GhostControlPointInfo, GhostPickerModel, GhostStartTaskPointData, GhostStartTaskRouteResult } from '../shared/ghost';
 import {
@@ -68,7 +68,7 @@ import {
   type VoiceSpeakerFilterStatus,
 } from '../shared/voiceSpeakerFilter';
 import { VOICE_LOCAL_ASR_CHANNELS, type VoiceLocalAsrStatus } from '../shared/voiceLocalAsr';
-import type { MobileCodexRateLimitsResult, MobileCodexRateLimitResetResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitsResult, MobileCodexRateLimitResetResult } from '@aibert/maker-shared/device-link-contract';
 import type { AppearanceSettings } from '../shared/appearanceSettings';
 import type { DialogueWorkspaceSettingsState } from '../shared/dialogueWorkspaceSettings';
 import type { BuddyWorkspaceSettingsState } from '../shared/buddyWorkspaceSettings';
@@ -92,7 +92,7 @@ import {
   WINDOW_BACKDROP_MATERIAL_CHANGED_CHANNEL,
 } from '../shared/windowBackdrop';
 import { isDeepLinkProviderConnectId } from '../shared/deepLinkSchemes';
-import { isLocalPluginSnapshotId, isValidPluginResourceId } from '@cindy/plugin-protocol';
+import { isLocalPluginSnapshotId, isValidPluginResourceId } from '@aibert/plugin-protocol';
 import {
   parseProjectOrderSnapshot,
   SIDEBAR_APPLY_PROJECT_ORDER_CHANNEL,
@@ -236,7 +236,7 @@ import type {
   LocalThemeWriteResult,
 } from '../shared/local-themes';
 import type { LocalThemeImportResult } from '../shared/theme-import/types';
-import type { CindyFileOpenResult } from '../shared/cindyFile';
+import type { CindyFileOpenResult } from '../shared/aibertFile';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isLocalePreference, type LocalePreference, type SupportedLocale } from '../shared/locale';
 import type { RawReleaseNotes } from '../shared/releaseNotesContent';
 import {
@@ -581,7 +581,7 @@ function listLocalDbSessions(
   ) as Promise<LocalDbSessionListResult>;
 }
 /**
- * 个人 Telegram bot 的传输状态(与 @cindy/im 的 IMStatus 同形; preload 不引包,
+ * 个人 Telegram bot 的传输状态(与 @aibert/im 的 IMStatus 同形; preload 不引包,
  * 就地声明)。offline = 凭证保留但用户主动下线, 与 idle(未配置)严格区分。
  */
 type TelegramBotStatusWire =
@@ -786,7 +786,7 @@ const fanOutUsageMessageModelMismatch = createIpcFanOut('usage:message-model-mis
 const fanOutFeishuBotStatusChange = createIpcFanOut('feishuBot:status-change');
 const fanOutFeishuBotConflict = createIpcFanOut('feishuBot:conflict');
 const fanOutFeishuBotRegistrationStatus = createIpcFanOut('feishuBot:registration-status');
-// Discord Bot：本机凭证模式；这里只暴露 @cindy/im DiscordIM 的 transport 状态。
+// Discord Bot：本机凭证模式；这里只暴露 @aibert/im DiscordIM 的 transport 状态。
 const fanOutDiscordBotStatusChange = createIpcFanOut('discordBot:status-change');
 // 个人 Telegram Bot：本机凭证模式(BotFather token 直连);同上只暴露 transport 状态。
 const fanOutTelegramBotStatusChange = createIpcFanOut('telegramBot:status-change');
@@ -817,7 +817,7 @@ const fanOutLocalThemesChanged = createIpcFanOut('local-themes:changed');
 // 多窗口热更新;见 main/layout/index.ts)。
 const fanOutLayoutChanged = createIpcFanOut('layout:changed');
 // 意识仓库变化广播 (install/uninstall 后 main 推全量已装清单,多窗口热更新;
-// 见 main/cindy-brain/index.ts)。
+// 见 main/plugin-runtime/index.ts)。
 const fanOutRetirementOpen = createIpcFanOut('ghosts:retirement-open');
 const fanOutGithubPluginReleaseProgress = createIpcFanOut('ghosts:github-release:progress');
 const fanOutGhostsChanged = createIpcFanOut('ghosts:changed');
@@ -1875,7 +1875,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     usageHistory: (): Promise<{ subjectId: string; ghostId: string; displayName: string; sourceKind: string }[]> => ipcRenderer.invoke('ghosts:usage-history'),
     usageHistorySummary: (subjectId: string): Promise<import('../shared/pluginUsage').PluginUsageSummary | null> => ipcRenderer.invoke('ghosts:usage-history-summary', subjectId),
     clearUsage: (subjectId: string | null): Promise<void> => ipcRenderer.invoke('ghosts:usage-clear', subjectId),
-    readme: (id: string, locale?: string): Promise<import('@cindy/plugin-protocol').GhostReadmeContent | null> =>
+    readme: (id: string, locale?: string): Promise<import('@aibert/plugin-protocol').GhostReadmeContent | null> =>
       ipcRenderer.invoke('ghosts:readme', id, locale),
     libraryOverview: (id: string): Promise<import('../shared/ghost').GhostLibraryOverview> =>
       ipcRenderer.invoke('ghosts:library-overview', id),
@@ -1946,9 +1946,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.invoke('plugin-market:prepare-local-share', instanceId, operationId, options, expected, uploadConfirmed),
     releaseLocalShare: (operationId: string): Promise<void> =>
       ipcRenderer.invoke('plugin-market:release-local-share', operationId),
-    localShareDetail: (snapshotId: string): Promise<import('@cindy/plugin-protocol').LocalPluginShareSnapshot> =>
+    localShareDetail: (snapshotId: string): Promise<import('@aibert/plugin-protocol').LocalPluginShareSnapshot> =>
       ipcRenderer.invoke('plugin-market:local-share-detail', snapshotId),
-    installLocalShare: (snapshotId: string, expected: import('@cindy/plugin-protocol').LocalPluginShareSnapshot): Promise<{ ghost: import('../shared/ghost').InstalledGhost }> =>
+    installLocalShare: (snapshotId: string, expected: import('@aibert/plugin-protocol').LocalPluginShareSnapshot): Promise<{ ghost: import('../shared/ghost').InstalledGhost }> =>
       ipcRenderer.invoke('plugin-market:install-local-share', snapshotId, expected),
     localIcons: (
       requests: import('../shared/pluginMarket').PluginMarketLocalIconRequest[],
@@ -4851,73 +4851,73 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openCindyMakeToolsDir: (): Promise<{ success: boolean }> =>
     ipcRenderer.invoke('app:open-cindy-make-tools-dir'),
 
-  getCindyMakeSourceStatus: (): Promise<import('../shared/cindyMakeDoctor').MakeSourceStatus> =>
+  getCindyMakeSourceStatus: (): Promise<import('../shared/aibertMakeDoctor').MakeSourceStatus> =>
     ipcRenderer.invoke('app:get-cindy-make-source-status'),
-  cindyMakeMerge: (
-    input: import('../shared/cindyMakeMerge').CindyMakeMergeRequest,
-  ): Promise<import('../shared/cindyMakeMerge').CindyMakeMergeState | undefined> =>
+  aibertMakeMerge: (
+    input: import('../shared/aibertMakeMerge').CindyMakeMergeRequest,
+  ): Promise<import('../shared/aibertMakeMerge').CindyMakeMergeState | undefined> =>
     ipcRenderer.invoke('app:cindy-make-merge', input),
-  cindyMakePersonalRemote: (
-    action: import('../shared/cindyMakePersonalRemote').CindyMakePersonalRemoteAction,
-  ): Promise<import('../shared/cindyMakePersonalRemote').CindyMakePersonalRemoteState> =>
+  aibertMakePersonalRemote: (
+    action: import('../shared/aibertMakePersonalRemote').CindyMakePersonalRemoteAction,
+  ): Promise<import('../shared/aibertMakePersonalRemote').CindyMakePersonalRemoteState> =>
     ipcRenderer.invoke('app:cindy-make-personal-remote', action),
-  cindyMakeContribution: (
-    request: import('../shared/cindyMakeContribution').CindyMakeContributionRequest,
+  aibertMakeContribution: (
+    request: import('../shared/aibertMakeContribution').CindyMakeContributionRequest,
   ): Promise<unknown> => ipcRenderer.invoke('app:cindy-make-contribution', request),
-  cindyMakeSync: (
-    request: import('../shared/cindyMakeSync').CindyMakeSyncRequest,
-  ): Promise<import('../shared/cindyMakeSync').CindyMakeSyncState> =>
+  aibertMakeSync: (
+    request: import('../shared/aibertMakeSync').CindyMakeSyncRequest,
+  ): Promise<import('../shared/aibertMakeSync').CindyMakeSyncState> =>
     ipcRenderer.invoke('app:cindy-make-sync', request),
-  getCindyMakeSettings: (): Promise<import('../shared/cindyMakeSettings').CindyMakeSettings> =>
+  getCindyMakeSettings: (): Promise<import('../shared/aibertMakeSettings').CindyMakeSettings> =>
     ipcRenderer.invoke('app:get-cindy-make-settings'),
   setCindyMakeSyncLatestBeforeBuild: (
     enabled: boolean,
-  ): Promise<import('../shared/cindyMakeSettings').CindyMakeSettings> =>
+  ): Promise<import('../shared/aibertMakeSettings').CindyMakeSettings> =>
     ipcRenderer.invoke('app:set-cindy-make-sync-latest-before-build', enabled),
   getCindyMakeHistory: (
     selected?: string,
-  ): Promise<import('../shared/cindyMakeHistory').CindyMakeHistoryState> =>
+  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
     ipcRenderer.invoke('app:cindy-make-history', selected),
   actCindyMakeHistory: (
     runId: string,
-    action: import('../shared/cindyMakeHistory').MakeHistoryAction,
-  ): Promise<import('../shared/cindyMakeHistory').CindyMakeHistoryState> =>
+    action: import('../shared/aibertMakeHistory').MakeHistoryAction,
+  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
     ipcRenderer.invoke('app:cindy-make-history-action', runId, action),
   generateCindyMakePersonal: (
-    selection?: import('../shared/cindyMakeHistory').MakeHistoryBuildSelection[],
-  ): Promise<import('../shared/cindyMakeHistory').CindyMakeHistoryState> =>
+    selection?: import('../shared/aibertMakeHistory').MakeHistoryBuildSelection[],
+  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
     ipcRenderer.invoke('app:cindy-make-history-build', selection),
   cancelCindyMakePersonal: (
     buildId: string,
-  ): Promise<import('../shared/cindyMakeHistory').CindyMakeHistoryState> =>
+  ): Promise<import('../shared/aibertMakeHistory').CindyMakeHistoryState> =>
     ipcRenderer.invoke('app:cindy-make-history-cancel-build', buildId),
   openCindyMakeHistoryBuild: (): Promise<void> =>
     ipcRenderer.invoke('app:cindy-make-history-open-build'),
   cindyMakeTest: (
     sessionId: string,
     completionId: string,
-    action: import('../shared/cindyMakeSession').CindyMakeTestAction,
-  ): Promise<import('../shared/cindyMakeSession').CindyMakeCompletionMeta> =>
+    action: import('../shared/aibertMakeSession').CindyMakeTestAction,
+  ): Promise<import('../shared/aibertMakeSession').CindyMakeCompletionMeta> =>
     ipcRenderer.invoke('app:cindy-make-test', sessionId, completionId, action),
-  getCindyVersions: (): Promise<import('../shared/cindyVersions').CindyVersionsState> =>
+  getCindyVersions: (): Promise<import('../shared/personalVersions').PersonalVersionsState> =>
     ipcRenderer.invoke('app:cindy-versions-state'),
   actCindyVersion: (
-    action: import('../shared/cindyVersions').CindyVersionAction,
+    action: import('../shared/personalVersions').PersonalVersionAction,
     id: string,
-  ): Promise<import('../shared/cindyVersions').CindyVersionsState> =>
+  ): Promise<import('../shared/personalVersions').PersonalVersionsState> =>
     ipcRenderer.invoke('app:cindy-versions-action', action, id),
 
-  getCindyMakeState: (): Promise<import('../shared/cindyMakeDoctor').CindyMakeGlobalState> =>
+  getCindyMakeState: (): Promise<import('../shared/aibertMakeDoctor').CindyMakeGlobalState> =>
     ipcRenderer.invoke('app:get-cindy-make-state'),
   manageCindyMakeTask: (sessionId: string, action: 'end' | 'finish' | 'delete'): Promise<void> =>
     ipcRenderer.invoke('app:manage-cindy-make-task', sessionId, action),
 
   onCindyMakeState: (
-    listener: (state: import('../shared/cindyMakeDoctor').CindyMakeGlobalState) => void,
+    listener: (state: import('../shared/aibertMakeDoctor').CindyMakeGlobalState) => void,
   ): (() => void) => {
     const wrapped = (
       _event: Electron.IpcRendererEvent,
-      state: import('../shared/cindyMakeDoctor').CindyMakeGlobalState,
+      state: import('../shared/aibertMakeDoctor').CindyMakeGlobalState,
     ) => listener(state);
     ipcRenderer.on('maker:cindy-make:state-changed', wrapped);
     return () => ipcRenderer.removeListener('maker:cindy-make:state-changed', wrapped);
@@ -4937,11 +4937,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // Global source preparation state: pushed to every window, whoever started it.
   onCindyMakeSourceStatus: (
-    listener: (status: import('../shared/cindyMakeDoctor').MakeSourceStatus) => void,
+    listener: (status: import('../shared/aibertMakeDoctor').MakeSourceStatus) => void,
   ): (() => void) => {
     const wrapped = (
       _event: Electron.IpcRendererEvent,
-      status: import('../shared/cindyMakeDoctor').MakeSourceStatus,
+      status: import('../shared/aibertMakeDoctor').MakeSourceStatus,
     ) => listener(status);
     ipcRenderer.on('cindy-make:source-status', wrapped);
     return () => ipcRenderer.removeListener('cindy-make:source-status', wrapped);
@@ -4952,10 +4952,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Compatibility entry point: prepare a worktree and its dependencies.
   prepareCindyMakeWorkspace: (
     runId: string,
-  ): Promise<import('../shared/cindyMakeDoctor').MakeTaskWorkspace> =>
+  ): Promise<import('../shared/aibertMakeDoctor').MakeTaskWorkspace> =>
     ipcRenderer.invoke('app:prepare-cindy-make-workspace', runId),
   startCindyMakeTask: (
-    input: import('../shared/cindyMakeDoctor').CindyMakeTaskStart,
+    input: import('../shared/aibertMakeDoctor').CindyMakeTaskStart,
   ): Promise<string> => ipcRenderer.invoke('app:start-cindy-make-task', input),
   cancelCindyMakeTask: (runId: string): Promise<{ success: boolean }> =>
     ipcRenderer.invoke('app:cancel-cindy-make-task', runId),
@@ -5479,9 +5479,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onChanged: fanOutSelfHostedRelayChanged as SelfHostedRelayApi['onChanged'],
   } satisfies SelfHostedRelayApi,
   sharedTask: {
-    host: (command: import('@cindy/device-link').SharedTaskHostCommand): Promise<unknown> =>
+    host: (command: import('@aibert/device-link').SharedTaskHostCommand): Promise<unknown> =>
       ipcRenderer.invoke('maker:shared-task', command),
-    account: (command: import('@cindy/device-link').SharedTaskAccountCommand): Promise<unknown> =>
+    account: (command: import('@aibert/device-link').SharedTaskAccountCommand): Promise<unknown> =>
       ipcRenderer.invoke('shared-task:account', command),
   },
   // 供应商分享：分享者管理与受邀者申请走同一个命令通道(只接受本机应用窗口)。
@@ -5517,7 +5517,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   deviceLink: {
     confirmSkillMutation: (deviceId: string, operationId: string): Promise<import('../shared/remoteSkills').RemoteSkillReceipt> => ipcRenderer.invoke('device-link:confirm-skill-mutation', { deviceId, operationId }),
     pickPluginPackage: (deviceId: string): Promise<{ attachment: string } | null> => ipcRenderer.invoke('device-link:pick-plugin-package', deviceId),
-    taskMigration: (deviceId: string | null, request: import('@cindy/device-link').TaskMigrationRequest): Promise<import('@cindy/device-link').TaskMigrationView> =>
+    taskMigration: (deviceId: string | null, request: import('@aibert/device-link').TaskMigrationRequest): Promise<import('@aibert/device-link').TaskMigrationView> =>
       ipcRenderer.invoke(TASK_MIGRATION_LOCAL_CHANNEL, deviceId, request),
     getState: (): Promise<{
       remoteControlEnabled: boolean;
@@ -5692,7 +5692,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
         devices: Array<{
           deviceId: string;
           deviceName: string;
-          projectAliases?: import('@cindy/maker-shared/project-alias-sync').CachedProjectAliases;
+          projectAliases?: import('@aibert/maker-shared/project-alias-sync').CachedProjectAliases;
           sessions: Record<string, unknown>[];
         }>;
         ownerToken?: string;
@@ -5703,7 +5703,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
         devices: ReadonlyArray<{
           deviceId: string;
           deviceName: string;
-          projectAliases?: import('@cindy/maker-shared/project-alias-sync').CachedProjectAliases;
+          projectAliases?: import('@aibert/maker-shared/project-alias-sync').CachedProjectAliases;
           sessions: readonly Record<string, unknown>[];
         }>,
         expectedOwnerToken?: string,
@@ -5722,30 +5722,30 @@ contextBridge.exposeInMainWorld('electronAPI', {
         ipcRenderer.invoke('device-link:mirror-cache:clear', { deviceId }),
     },
     offlineInboxIntents: {
-      list: (): Promise<import('@cindy/maker-shared/offline-inbox-intent').OfflineInboxIntent[]> =>
+      list: (): Promise<import('@aibert/maker-shared/offline-inbox-intent').OfflineInboxIntent[]> =>
         ipcRenderer.invoke(DEVICE_LINK_INVOKE.OFFLINE_INBOX_INTENTS_LIST),
       upsert: (
-        intent: import('@cindy/maker-shared/offline-inbox-intent').OfflineInboxIntent,
-      ): Promise<import('@cindy/maker-shared/offline-inbox-intent').OfflineInboxIntent[]> =>
+        intent: import('@aibert/maker-shared/offline-inbox-intent').OfflineInboxIntent,
+      ): Promise<import('@aibert/maker-shared/offline-inbox-intent').OfflineInboxIntent[]> =>
         ipcRenderer.invoke(DEVICE_LINK_INVOKE.OFFLINE_INBOX_INTENTS_UPSERT, { intent }),
       remove: (
         deviceId: string,
         sessionId: string,
-      ): Promise<import('@cindy/maker-shared/offline-inbox-intent').OfflineInboxIntent[]> =>
+      ): Promise<import('@aibert/maker-shared/offline-inbox-intent').OfflineInboxIntent[]> =>
         ipcRenderer.invoke(DEVICE_LINK_INVOKE.OFFLINE_INBOX_INTENTS_REMOVE, { deviceId, sessionId }),
       clearDevice: (
         deviceId: string,
-      ): Promise<import('@cindy/maker-shared/offline-inbox-intent').OfflineInboxIntent[]> =>
+      ): Promise<import('@aibert/maker-shared/offline-inbox-intent').OfflineInboxIntent[]> =>
         ipcRenderer.invoke(DEVICE_LINK_INVOKE.OFFLINE_INBOX_INTENTS_CLEAR_DEVICE, { deviceId }),
       onChanged: (
         callback: (payload: {
-          intents: import('@cindy/maker-shared/offline-inbox-intent').OfflineInboxIntent[];
+          intents: import('@aibert/maker-shared/offline-inbox-intent').OfflineInboxIntent[];
         }) => void,
       ): (() => void) =>
         fanOutDeviceLinkOfflineInboxIntentsChanged((data) =>
           callback(
             data as {
-              intents: import('@cindy/maker-shared/offline-inbox-intent').OfflineInboxIntent[];
+              intents: import('@aibert/maker-shared/offline-inbox-intent').OfflineInboxIntent[];
             },
           ),
         ),
@@ -5942,7 +5942,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     // Two-step UX: check first (so renderer can build the right confirm
     // dialog), then sync explicitly after user confirmation. The renderer
     // is the trust boundary — sync handler does NOT itself prompt.
-    listCodexModels: (id: string): Promise<import('@cindy/model-providers').ProviderView[]> =>
+    listCodexModels: (id: string): Promise<import('@aibert/model-providers').ProviderView[]> =>
       ipcRenderer.invoke('maker:remote-ssh:list-codex-models', { id }),
     checkCodexAuth: (
       id: string,
@@ -6184,7 +6184,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   gitContext: {
     checkCindyStar: (): Promise<boolean | null> => ipcRenderer.invoke('git-context:github-star:check'),
     starCindy: (): Promise<boolean | null> => ipcRenderer.invoke('git-context:github-star:add'),
-    readGithub: (method: import('@cindy/maker-shared').GithubReadMethod, args: unknown): Promise<unknown> =>
+    readGithub: (method: import('@aibert/maker-shared').GithubReadMethod, args: unknown): Promise<unknown> =>
       ipcRenderer.invoke('git-context:github-read', { method, args }),
     /** 自动化「指定 PR 或 Issue」：识别编号是 PR 还是 Issue。 */
     resolveGithubItem: (repository: string, number: number): Promise<import('../main/git-context/githubReadHost').GithubItemResolution> =>
@@ -6874,11 +6874,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
         ipcRenderer.invoke('local-db:subagent-runs:list', input),
       /** Activity and returned result for one durable Subagent record. */
       detail: (
-        input: import('@cindy/maker-shared/subagent-workspace').SubagentRunDetailRequest,
+        input: import('@aibert/maker-shared/subagent-workspace').SubagentRunDetailRequest,
       ): Promise<unknown> => ipcRenderer.invoke('local-db:subagent-runs:detail', input),
       /** Lazy bounded pages of one durable child transcript. */
       transcript: (
-        input: import('@cindy/maker-shared/subagent-workspace').SubagentTranscriptPageRequest,
+        input: import('@aibert/maker-shared/subagent-workspace').SubagentTranscriptPageRequest,
       ): Promise<unknown> => ipcRenderer.invoke('local-db:subagent-runs:transcript', input),
       /** Small invalidation push; consumers re-read through list/detail. */
       onChanged: createIpcFanOut('local-db:subagent-runs:changed'),
@@ -6886,8 +6886,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     taskTags: {
       onChanged: createIpcFanOut('local-db:task-tags:changed'),
       execute: (
-        request: import('@cindy/maker-shared').TaskTagRequest,
-      ): Promise<import('@cindy/maker-shared').TaskTagResult> =>
+        request: import('@aibert/maker-shared').TaskTagRequest,
+      ): Promise<import('@aibert/maker-shared').TaskTagResult> =>
         ipcRenderer.invoke('local-db:task-tags:execute', request),
     },
     projectAliases: {
@@ -7205,7 +7205,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     listPluginEngines: (): Promise<import('../shared/pluginEngines.js').PluginEngineView[]> =>
       ipcRenderer.invoke('maker:list-plugin-engines'),
     /** Private account snapshot for one approved engine on this computer. */
-    getPluginEngineUsage: (key: string, task?: { sessionId: string }): Promise<import('@cindy/plugin-protocol').GhostHarnessUsage | null> =>
+    getPluginEngineUsage: (key: string, task?: { sessionId: string }): Promise<import('@aibert/plugin-protocol').GhostHarnessUsage | null> =>
       task ? ipcRenderer.invoke('maker:get-plugin-engine-usage', key, task) : ipcRenderer.invoke('maker:get-plugin-engine-usage', key),
     /** Asks engine plugins to republish their models (cooldown in main); results arrive as a change push. */
     refreshPluginEngines: (targetGhostId?: string): Promise<void> => ipcRenderer.invoke('maker:refresh-plugin-engines', targetGhostId),
@@ -7400,7 +7400,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     setProviderPresentation: (input: {
       providerId?: string;
       action: 'rename' | 'remove' | 'restore' | 'appearance';
-      icon?: import('@cindy/model-providers/branding').ConnectionArtwork | null;
+      icon?: import('@aibert/model-providers/branding').ConnectionArtwork | null;
       name?: string;
       dataOwnerId: string | null;
       ownerGeneration: number;
@@ -7408,7 +7408,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     listProviders: (): Promise<{
       dataOwnerId: string | null;
       ownerGeneration: number;
-      providers: import('@cindy/model-providers').ProviderView[];
+      providers: import('@aibert/model-providers').ProviderView[];
       providerOrder: string[];
       disabledProviders?: Record<string, boolean>;
       hiddenProviders?: Record<string, boolean>;
@@ -7431,13 +7431,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
     // 自定义供应商配置 CRUD（配置与 runtime 密钥均由 main 原子排队）。
     createCustomProvider: (
-      config: import('@cindy/model-providers').CustomProviderConfig,
+      config: import('@aibert/model-providers').CustomProviderConfig,
       keys: Partial<Record<'claude-code' | 'codex' | 'pi', string>>,
       options?: CustomProviderUpdateOptions,
     ): Promise<CustomProviderUpdateResult> =>
       ipcRenderer.invoke('maker:provider:custom:create', config, keys, options),
     updateCustomProvider: (
-      config: import('@cindy/model-providers').CustomProviderConfig,
+      config: import('@aibert/model-providers').CustomProviderConfig,
       keys: Partial<Record<'claude-code' | 'codex' | 'pi', string>>,
       options?: CustomProviderUpdateOptions,
     ): Promise<CustomProviderUpdateResult> =>
@@ -7456,8 +7456,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.invoke('maker:provider:custom:delete', providerId, ownerScope, options),
     /** 自定义供应商创建模板（目录 presets 段，纯 UI 模板数据）。 */
     listProviderPresets: (): Promise<{
-      presets: import('@cindy/model-providers').ProviderPreset[];
-      modelRegistry?: import('@cindy/model-providers').ModelRegistry;
+      presets: import('@aibert/model-providers').ProviderPreset[];
+      modelRegistry?: import('@aibert/model-providers').ModelRegistry;
     }> => ipcRenderer.invoke('maker:provider:presets'),
     /**
      * 供应商「测试连接」—— 与真实会话同路由口径的最小探测请求。
@@ -7485,7 +7485,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     detectProvider: (input: ({ requestId: string; cancel: true } | {
       requestId: string; agent: 'claude-code' | 'codex' | 'pi'; baseUrl: string;
       authMethod: 'apiKey' | 'none'; apiKey?: string | null; headers?: Record<string, string>;
-      wireProtocol?: import('@cindy/model-providers').ProviderWireProtocol;
+      wireProtocol?: import('@aibert/model-providers').ProviderWireProtocol;
     })): Promise<import('../shared/providerDetection').DeploymentDetectionResult> =>
       ipcRenderer.invoke('maker:provider:detect', input),
     fetchProviderModels: (input: {
@@ -7494,7 +7494,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       agent: 'claude-code' | 'codex' | 'pi';
       baseUrl: string;
       authMethod: 'apiKey' | 'oauth' | 'none';
-      wireProtocol?: import('@cindy/model-providers').ProviderWireProtocol;
+      wireProtocol?: import('@aibert/model-providers').ProviderWireProtocol;
       modelsUrl?: string | null;
       apiKey?: string | null;
       headers?: Record<string, string>;
@@ -7507,7 +7507,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       savedProviderId?: string;
     }): Promise<{
       ok: boolean;
-      models?: import('@cindy/model-providers').DiscoveredModel[];
+      models?: import('@aibert/model-providers').DiscoveredModel[];
       /** true only when every catalog page was read; absent = unknown. */
       glmFlashProbe?: 'unknown' | 'unavailable';
       complete?: boolean;
@@ -7533,7 +7533,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       providerId: string,
     ): Promise<{
       ok: boolean;
-      failure?: import('@cindy/model-providers').ProviderModelDiscoveryFailureView;
+      failure?: import('@aibert/model-providers').ProviderModelDiscoveryFailureView;
     }> => ipcRenderer.invoke('maker:provider:models-rediscover', providerId),
     /** 自定义供应商变更广播订阅（返回 off）。 */
     onProvidersChanged: fanOutMakerProvidersChanged,
@@ -7595,7 +7595,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
     mcpApps: (sessionId: string | null, input: unknown): Promise<unknown> => ipcRenderer.invoke('maker:mcp-apps:v1', sessionId, input),
     /** Answer-component button: run a plugin tool for this task under its permissions. */
-    answerPluginCall: (sessionId: string, request: import('@cindy/maker-shared/rich-answer').RichCallRequest): Promise<import('@cindy/maker-shared/rich-answer').RichPluginCallResult> =>
+    answerPluginCall: (sessionId: string, request: import('@aibert/maker-shared/rich-answer').RichCallRequest): Promise<import('@aibert/maker-shared/rich-answer').RichPluginCallResult> =>
       ipcRenderer.invoke('maker:answer-plugin-call:v1', sessionId, request),
     redeemComposerAttachmentDrag: (input: { sessionId: string; ticket: string }): Promise<void> =>
       ipcRenderer.invoke('maker:redeem-composer-attachment-drag', input),
@@ -7876,11 +7876,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
         workingDir?: string;
         args?: string;
         deviceId?: string;
-      } & import('../shared/cindyMakeDoctor').MakeDoctorCommandContext,
+      } & import('../shared/aibertMakeDoctor').MakeDoctorCommandContext,
     ): Promise<{
       success: boolean;
       error?: string;
-      doctorReport?: import('../shared/cindyMakeDoctor').MakeDoctorReport;
+      doctorReport?: import('../shared/aibertMakeDoctor').MakeDoctorReport;
     }> => ipcRenderer.invoke('maker:execute-desktop-command', name, ctx),
 
     startReview: (input: {
@@ -7954,7 +7954,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onDesktopCommandTriggered: (
       handler: (payload: {
         command: string;
-        doctorReport?: import('../shared/cindyMakeDoctor').MakeDoctorReport;
+        doctorReport?: import('../shared/aibertMakeDoctor').MakeDoctorReport;
         sessionId?: string;
         workingDir?: string;
         args?: string;
@@ -8070,7 +8070,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       title?: string;
       parentSessionId?: string;
       orcaRole?: 'lead' | 'worker' | null;
-      // 与 @cindy/maker-core types/common.ts Effort union 一致
+      // 与 @aibert/maker-core types/common.ts Effort union 一致
       effort?: string;
       fastMode?: boolean | 'ultrafast';
       permissionMode?: string;
@@ -8246,7 +8246,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
         remoteHostId?: string;
         resumeSessionId?: string;
       },
-    ): Promise<import('@cindy/maker-core').ContextUsageData> =>
+    ): Promise<import('@aibert/maker-core').ContextUsageData> =>
       ipcRenderer.invoke('maker:get-context-usage', sessionId, createOpts),
 
     getSessionTurnActive: (sessionId: string): Promise<{ inTurn: boolean }> =>
@@ -8312,7 +8312,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     getInputHandoffPicture: (
       requestId: string,
       revision: number,
-    ): Promise<import('@cindy/device-link').InputHandoffPicture | null> =>
+    ): Promise<import('@aibert/device-link').InputHandoffPicture | null> =>
       ipcRenderer.invoke('input-handoff:picture', requestId, revision),
     /** 代输入 sign-in on this computer: bring its window to the front; trusted top-level frame only. */
     raiseInputHandoff: (requestId: string): Promise<boolean> =>
@@ -8320,7 +8320,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     /** 代输入 screenshot step on another computer: the sealed picture for this window only. */
     openRemoteInputHandoffPicture: (
       request: import('../shared/pluginOauth').LocalInputHandoffPictureRequest,
-    ): Promise<{ token: string; picture: import('@cindy/device-link').InputHandoffPicture }> =>
+    ): Promise<{ token: string; picture: import('@aibert/device-link').InputHandoffPicture }> =>
       ipcRenderer.invoke('plugin-oauth:open-input-picture', request),
     /** The owner's tap or typing on an opened remote screenshot step; null closes it. */
     answerRemoteInputHandoffPicture: (
@@ -8948,7 +8948,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       remove: (
         sessionId: string,
         clientId: string | null,
-        opts?: { expectedClearBoundaryMs?: number | null; unsentInput?: import('@cindy/device-link').UnsentInputMutation },
+        opts?: { expectedClearBoundaryMs?: number | null; unsentInput?: import('@aibert/device-link').UnsentInputMutation },
       ): Promise<import('../shared/agentInputQueue').AgentInputProjection> =>
         ipcRenderer.invoke('maker:input:remove', sessionId, clientId, opts),
       updateText: (
@@ -9098,7 +9098,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ): Promise<unknown> => ipcRenderer.invoke('maker:rewind:commit', sessionId, clientId, opts),
     createSideChat: (sourceSessionId: string) => ipcRenderer.invoke('maker:side-chat:v1', sourceSessionId),
     listSideChats: (sourceSessionId: string) => ipcRenderer.invoke('maker:side-chat:list:v1', sourceSessionId),
-    fork: (sourceSessionId: string | import('@cindy/maker-shared/fork-request').ForkRequest | { action: 'capabilities' }, messageClientId?: string): Promise<unknown> =>
+    fork: (sourceSessionId: string | import('@aibert/maker-shared/fork-request').ForkRequest | { action: 'capabilities' }, messageClientId?: string): Promise<unknown> =>
       ipcRenderer.invoke('maker:fork', sourceSessionId, messageClientId),
     forkStripEncrypted: (sourceSessionId: string): Promise<unknown> =>
       ipcRenderer.invoke('maker:fork-strip-encrypted', sourceSessionId),
@@ -9163,7 +9163,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       getCodexRateLimits: (providerId?: string): Promise<MobileCodexRateLimitsResult> =>
         ipcRenderer.invoke('maker:usage:codex-rate-limits', providerId),
       /** Consume one desktop-issued reset offer; Main validates its account and expiry. */
-      setCodexResetAutoUse: (patch: Partial<import('@cindy/maker-shared/device-link-contract').CodexResetAutoUseSettings> | null, accountKey: string, providerId?: string): Promise<MobileCodexRateLimitsResult> =>
+      setCodexResetAutoUse: (patch: Partial<import('@aibert/maker-shared/device-link-contract').CodexResetAutoUseSettings> | null, accountKey: string, providerId?: string): Promise<MobileCodexRateLimitsResult> =>
         ipcRenderer.invoke('maker:usage:codex-reset-auto-use', patch, accountKey, providerId),
       consumeCodexRateLimitReset: (idempotencyKey: string, providerId?: string): Promise<MobileCodexRateLimitResetResult> =>
         ipcRenderer.invoke('maker:usage:codex-rate-limit-reset', idempotencyKey, providerId),
@@ -9243,7 +9243,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     // ── Scheduler (Phase 4) ────────────────────────────────────────────────
     // 写入路径全部走 scheduler 实例（main/scheduler-host:64）；renderer 不直接操作
     // schedules 表。`Schedule` / `ScheduleRun` / `CreateScheduleInput` 等 wire 形态
-    // 与 `@cindy/maker-scheduler` types.ts 完全同形，preload 不在这里重声明。
+    // 与 `@aibert/maker-scheduler` types.ts 完全同形，preload 不在这里重声明。
     schedule: {
       list: (filter?: { status?: 'active' | 'paused' | 'expired' }): Promise<unknown[]> =>
         ipcRenderer.invoke('maker:schedule:list', filter),

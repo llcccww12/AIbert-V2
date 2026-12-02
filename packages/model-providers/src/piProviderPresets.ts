@@ -1,5 +1,5 @@
 import { alignModelApiRoute, providerInterfaceModelRoute, providerInterfaceDefaultRoute, providerWireProtocolForApi } from './providerInterfaceRoutes.js';
-import { compatibilityProtocol, selectCompatibilityRoute } from '@cindy/model-compat/protocol';
+import { compatibilityProtocol, selectCompatibilityRoute } from '@aibert/model-compat/protocol';
 import { PI_PROVIDER_PRESET_IDS as existingConnections, sourceProviderForPreset } from './providerPresetIdentity.js';
 import { PROVIDER_MODEL_CATALOG } from './providerModelCatalog.js';
 import { PI_MODEL_APIS } from './types.js';

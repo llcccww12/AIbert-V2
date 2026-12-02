@@ -2,7 +2,7 @@ import { createLucideIcon, type IconNode, type LucideIcon } from 'lucide-react';
 import {
   PROJECT_SYMBOL_ICON_NODES,
   type ProjectSymbolName,
-} from '@cindy/maker-shared/project-symbol-icons';
+} from '@aibert/maker-shared/project-symbol-icons';
 
 /**
  * Components for the project symbols. The list and drawings are shared with

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { WorkflowProgressEntry } from '@cindy/maker-shared/agent-task';
+import type { WorkflowProgressEntry } from '@aibert/maker-shared/agent-task';
 
 import type {
   WorkflowAgentProgress,

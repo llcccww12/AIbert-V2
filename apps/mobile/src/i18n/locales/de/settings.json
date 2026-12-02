@@ -77,11 +77,11 @@
       "options": {
         "none": "Keine",
         "custom": "Eigenes Hintergrundbild",
-        "cindy-whisper": "Flüstern",
-        "cindy-night-glance": "Nächtlicher Blick",
-        "cindy-scarlet-stroll": "Scharlachroter Spaziergang",
-        "cindy-neon": "Neonsilhouette",
-        "cindy-prism": "Prismensplitter"
+        "whisper": "Flüstern",
+        "night-glance": "Nächtlicher Blick",
+        "scarlet-stroll": "Scharlachroter Spaziergang",
+        "neon": "Neonsilhouette",
+        "prism": "Prismensplitter"
       }
     },
     "userBubble": {
@@ -114,8 +114,8 @@
       "options": {
         "default": "Standard",
         "cat": "Schwarze Katze",
-        "wordmark": "Cindy-Wortmarke",
-        "mark": "Cindy-Symbol"
+        "wordmark": "AIbert-Wortmarke",
+        "mark": "AIbert-Symbol"
       }
     }
   },
@@ -197,13 +197,13 @@
     "sectionTitle": "Benachrichtigungen",
     "taskDone": "Nachrichten- und Aufgabenbenachrichtigungen",
     "taskDoneHint": "Erhalte Benachrichtigungen über Chatnachrichten und Aufgaben, die abgeschlossen sind, fehlschlagen oder deine Antwort benötigen.",
-    "permissionDenied": "Erlaube Cindy-Benachrichtigungen in deinen Systemeinstellungen.",
+    "permissionDenied": "Erlaube AIbert-Benachrichtigungen in deinen Systemeinstellungen.",
     "unregisterQueued": "Deaktiviert. Die Abmeldung wird abgeschlossen, sobald du wieder online bist.",
     "preview": "Chatvorschauen anzeigen",
     "background": "Hintergrundbenachrichtigungen",
     "backgroundActive": "Benachrichtigungen werden im Hintergrund empfangen",
     "backgroundStop": "Empfang beenden",
-    "backgroundHint": "Cindy hält bei möglicherweise nicht verfügbarem Google-Push automatisch eine Hintergrundverbindung. Dabei erscheint eine dauerhafte Benachrichtigung.",
+    "backgroundHint": "AIbert hält bei möglicherweise nicht verfügbarem Google-Push automatisch eine Hintergrundverbindung. Dabei erscheint eine dauerhafte Benachrichtigung.",
     "googleUnavailable": "Google-Push ist nicht verfügbar. Die Hintergrundverbindung richtet sich nach deinen Benachrichtigungseinstellungen.",
     "backgroundModes": {
       "auto": "Automatisch",
@@ -211,8 +211,8 @@
       "off": "Aus"
     },
     "actionReplyPlaceholder": "Antwort eingeben",
-    "actionNotDelivered": "Das ist nicht bei deinem Computer angekommen. Öffne Cindy, um zu antworten.",
-    "actionReplyNotDelivered": "Deine Antwort wurde nicht gesendet. Öffne Cindy, um sie erneut zu senden: {{text}}",
+    "actionNotDelivered": "Das ist nicht bei deinem Computer angekommen. Öffne AIbert, um zu antworten.",
+    "actionReplyNotDelivered": "Deine Antwort wurde nicht gesendet. Öffne AIbert, um sie erneut zu senden: {{text}}",
     "actionRequestEnded": "Diese Anfrage wurde bereits beantwortet oder ist abgelaufen."
   },
   "about": {
@@ -280,9 +280,6 @@
     "sectionTitle": "Rechtliches",
     "privacyPolicy": "Datenschutzerklärung",
     "userAgreement": "Nutzungsvereinbarung",
-    "view": "Anzeigen",
-    "openPrivacyPolicy": "Datenschutzerklärung öffnen",
-    "openUserAgreement": "Nutzungsvereinbarung öffnen",
     "appFilingNumber": "App-Registrierungsnummer",
     "analytics": "Nutzungsstatistiken",
     "analyticsHint": "Wenn du diese Option aktivierst, erfassen wir App-Starts und wiederkehrende Besuche mit einem Kontopseudonym und einer Gerätekennung. Das hilft uns, das Produkt zu verbessern. Für Zahlungen verwenden wir ein eigenes Pseudonym. Deine Chats, Dateien und Prompts sind in diesen Statistiken nicht enthalten.\nÄltere Daten enthalten die ursprünglichen Konto-IDs. Wer diese Daten einsehen kann, kann ein neues Pseudonym möglicherweise über dieselbe Gerätekennung einem Konto zuordnen.",
@@ -339,7 +336,7 @@
     "deleteConfirmTitle": "Begriff löschen?",
     "deleteConfirmMessage": "„{{term}}“ aus deinem synchronisierten Wörterbuch auf allen Geräten entfernen.",
     "editableHint": "Änderungen werden über deinen verbundenen Computer synchronisiert. Zwischengespeicherte Begriffe bleiben offline lesbar.",
-    "upgradeDesktopHint": "Aktualisiere Cindy auf deinem Computer, um Begriffe vom Smartphone aus zu bearbeiten. Zwischengespeicherte Einträge bleiben sichtbar."
+    "upgradeDesktopHint": "Aktualisiere AIbert auf deinem Computer, um Begriffe vom Smartphone aus zu bearbeiten. Zwischengespeicherte Einträge bleiben sichtbar."
   },
   "voiceSpeakerFilter": {
     "actionFailed": "Die Änderung konnte nicht gespeichert werden. Versuch es erneut.",
@@ -451,13 +448,13 @@
   "handheld": {
     "sectionTitle": "Handheld",
     "label": "Handheld-Modus",
-    "entryHint": "Bediene Cindy mit dem eingebauten Controller eines Gaming-Handhelds und halte die Sprachtaste gedrückt, um zu sprechen.",
+    "entryHint": "Bediene AIbert mit dem eingebauten Controller eines Gaming-Handhelds und halte die Sprachtaste gedrückt, um zu sprechen.",
     "on": "Ein",
     "off": "Aus",
     "openAccessibility": "Einstellungen für den Handheld-Modus öffnen",
     "title": "Handheld-Modus",
-    "hint": "Bediene Cindy nur mit dem Controller: Steuerkreuz oder linker Stick bewegen den Fokus, A wählt aus, B geht zurück.",
-    "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Sie gilt, bis du Cindy schließt.",
+    "hint": "Bediene AIbert nur mit dem Controller: Steuerkreuz oder linker Stick bewegen den Fokus, A wählt aus, B geht zurück.",
+    "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Sie gilt, bis du AIbert schließt.",
     "reset": "Auf Standard zurücksetzen",
     "voiceKey": {
       "title": "Sprachtaste",
@@ -468,8 +465,8 @@
     "display": {
       "title": "Bildschirm",
       "secondary": "Auf zweitem Bildschirm anzeigen",
-      "hint": "Cindy wechselt auf den zweiten Bildschirm, etwa den unteren Bildschirm eines Dual-Screen-Handhelds. Beim Ausschalten des Handheld-Modus kehrt Cindy auf den Hauptbildschirm zurück.",
-      "none": "Dieses Gerät hat nur einen Bildschirm. Cindy passt sich seiner Größe an.",
+      "hint": "AIbert wechselt auf den zweiten Bildschirm, etwa den unteren Bildschirm eines Dual-Screen-Handhelds. Beim Ausschalten des Handheld-Modus kehrt AIbert auf den Hauptbildschirm zurück.",
+      "none": "Dieses Gerät hat nur einen Bildschirm. AIbert passt sich seiner Größe an.",
       "current": "Aktueller Bildschirm",
       "single": "Hauptbildschirm"
     },
@@ -570,15 +567,15 @@
     "changeMainDirectory": "Ändern"
   },
   "navigation": {
-    "unavailable": "Die Einstellungen des Zielcomputers konnten nicht geöffnet werden. Prüfe, ob er online ist und Fernsteuerung erlaubt. Aktualisiere Cindy bei einer älteren Version."
+    "unavailable": "Die Einstellungen des Zielcomputers konnten nicht geöffnet werden. Prüfe, ob er online ist und Fernsteuerung erlaubt. Aktualisiere AIbert bei einer älteren Version."
   },
   "qrLogin": {
     "scanTitle": "Zum Anmelden scannen",
-    "hintLogin": "Scanne den Code, den Cindy am Computer zeigt",
-    "hintLoginDetail": "Am Computer: Handy-Symbol neben deinem Avatar → Cindy fernsteuern",
-    "cameraNeeded": "Zum Scannen braucht Cindy die Kamera",
+    "hintLogin": "Scanne den Code, den AIbert am Computer zeigt",
+    "hintLoginDetail": "Am Computer: Handy-Symbol neben deinem Avatar → AIbert fernsteuern",
+    "cameraNeeded": "Zum Scannen braucht AIbert die Kamera",
     "grantCamera": "Kamera erlauben",
     "openSettings": "Einstellungen öffnen",
-    "wrongCode": "Das ist kein Cindy-Anmeldecode"
+    "wrongCode": "Das ist kein AIbert-Anmeldecode"
   }
 }

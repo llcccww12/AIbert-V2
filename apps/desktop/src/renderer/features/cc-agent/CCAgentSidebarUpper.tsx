@@ -39,7 +39,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
-import type { SchedulerEvent } from '@cindy/maker-scheduler';
+import type { SchedulerEvent } from '@aibert/maker-scheduler';
 import { createPortal } from 'react-dom';
 import {
   Archive,
@@ -57,10 +57,10 @@ import {
 } from 'lucide-react';
 import { useNavigate, useMatch, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
-import { isTeammateOwnInboxTask } from '@cindy/maker-shared/live-task-priority';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
+import { isTeammateOwnInboxTask } from '@aibert/maker-shared/live-task-priority';
 
 import { cn } from '@/lib/utils';
 import { provisionalDraftTaskId, subscribeProvisionalDraftTask } from './provisionalDraftTask';
@@ -85,7 +85,7 @@ import { useOwnTopNavScrollableRows, useSidebarCollapsedState } from '../feature
 import { SidebarRailNavigation, SidebarTopNav } from '@/components/sidebar/SidebarTopNav';
 import { SidebarFilterPopover, type SidebarPluginHarness } from './sidebar/SidebarFilterPopover';
 import { PluginSessionCatalog } from './sidebar/PluginSessionIcon';
-import { matchesPluginSessionSource } from '@cindy/maker-shared/mcp-apps';
+import { matchesPluginSessionSource } from '@aibert/maker-shared/mcp-apps';
 import { useAgentIslandActivityMap } from '@/state/agentIslandActivity';
 import { MainListScopeHeader } from './sidebar/MainListScopeHeader';
 import { useEnvironmentHealthAlerts } from './sidebar/useEnvironmentHealthAlerts';
@@ -98,7 +98,7 @@ import { CountBadge } from '@/components/ui/badge';
 import { useViewedBotSessionId } from '@/features/bots/useViewedBotSessionId';
 import { useCompanionCloud } from '@/features/bots/companionCloudStore';
 import { sharedTaskErrorKey } from '@/features/device-link/sharedTaskCompatibility';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { stripTrailingPathSeparators } from '../../../shared/pathText';
 import {
   SessionAttentionUrgencyProvider,
@@ -114,7 +114,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tip, Tooltip } from '@/components/ui/tooltip';
-import { isRemoteSessionDeletionUnknown } from '@cindy/device-link';
+import { isRemoteSessionDeletionUnknown } from '@aibert/device-link';
 import * as sessionService from '@/lib/sessionService';
 import { makerChatStore } from '@/lib/makerChatStore';
 import { discardDraft as discardComposerDraft } from '@/lib/composerDraftStore';
@@ -197,7 +197,7 @@ import {
   type SidebarTaskPublisher,
 } from './lib/sidebarTaskPublication';
 import { sortProjectsForSidebar, sortSessionsForSidebar } from './lib/sidebarProjectSorting';
-import { resolveDisplayedProjectOrder } from '@cindy/maker-shared/project-order-sync';
+import { resolveDisplayedProjectOrder } from '@aibert/maker-shared/project-order-sync';
 import {
   controllerManualOrderForDevice,
   projectOrderWriteScopeForSelection,
@@ -497,7 +497,7 @@ export function CCAgentSidebarUpper() {
   const allSessionsForAttention = useMemo(
     () => CINDY_MAKE_ENABLED
       ? allSessionsForAttentionRaw
-      : allSessionsForAttentionRaw.filter((session) => !isCindyMakeSource(session.source)),
+      : allSessionsForAttentionRaw.filter((session) => !isAIbertMakeSource(session.source)),
     [allSessionsForAttentionRaw],
   );
   const remoteProjectSessionsRaw = useSyncExternalStore(
@@ -746,7 +746,7 @@ export function CCAgentSidebarUpper() {
   }, [taskListMode, filter.status, remoteDevices, selectedMachineId]);
   const sessionsWithRemote = useMemo(
     () => selectVisibleSessions(sessionsHook.sessions, remoteProjectSessions, selectedMachineId)
-      .filter((session) => CINDY_MAKE_ENABLED || !isCindyMakeSource(session.source))
+      .filter((session) => CINDY_MAKE_ENABLED || !isAIbertMakeSource(session.source))
       .filter(session => !session.deviceLinkDeviceId || !isSharedTaskPeer(session.deviceLinkDeviceId)),
     [sessionsHook.sessions, remoteProjectSessions, selectedMachineId],
   );
@@ -1079,7 +1079,7 @@ function ExpandedView({
   const sessions = useMemo(
     () => CINDY_MAKE_ENABLED
       ? sessionsHook.sessions
-      : sessionsHook.sessions.filter((session) => !isCindyMakeSource(session.source)),
+      : sessionsHook.sessions.filter((session) => !isAIbertMakeSource(session.source)),
     [sessionsHook.sessions],
   );
   const { refreshSessions, patchLocal, effectiveIncludeArchived } = sessionsHook;
@@ -1390,7 +1390,7 @@ function ExpandedView({
         allSessionsForNotificationRef.current,
         remoteSessionsForNotificationRef.current,
       ]);
-      if (!CINDY_MAKE_ENABLED && session && isCindyMakeSource(session.source)) return;
+      if (!CINDY_MAKE_ENABLED && session && isAIbertMakeSource(session.source)) return;
       // Orca Worker 的完成不发独立通知 —— 等 Lead 接到 worker_report 处理完再以 Lead
       // 名义统一推一条。出错与需要确认要用户本人处理,单独通知,标题带上所属 Lead;
       // 点击按 Worker id 走 resolveSessionRoute,落到 Lead 并打开该 Worker。
@@ -1588,7 +1588,7 @@ function ExpandedView({
   const remoteProjectSessions = useMemo(
     () => CINDY_MAKE_ENABLED
       ? remoteProjectSessionsRaw
-      : remoteProjectSessionsRaw.filter((session) => !isCindyMakeSource(session.source)),
+      : remoteProjectSessionsRaw.filter((session) => !isAIbertMakeSource(session.source)),
     [remoteProjectSessionsRaw],
   );
   // 机器切换栏选中机器后整体过滤:本机 → 只本地会话;远程 → 只该机器会话。
@@ -4742,7 +4742,7 @@ function RailPanels({
   onSettings,
 }: RailPanelsProps) {
   const { t } = useTranslation();
-  const { projects, dialogues, unclassified, cindyMake } = useMemo(
+  const { projects, dialogues, unclassified, aibertMake } = useMemo(
     () =>
       partitionCindyMakeSessions({
         projects: inputProjects,
@@ -4804,10 +4804,10 @@ function RailPanels({
   // RailNav 的段灯据此聚合(review P2「灯绕过筛选/截断」两条的根治)。
   useEffect(() => {
     railPanelStore.setLampScope({
-      projectSessions: [...projects.flatMap((p) => p.sessions), ...unclassified, ...cindyMake],
+      projectSessions: [...projects.flatMap((p) => p.sessions), ...unclassified, ...aibertMake],
       dialogueSessions: dialogues,
     });
-  }, [projects, unclassified, dialogues, cindyMake]);
+  }, [projects, unclassified, dialogues, aibertMake]);
 
   // 键盘打开(popover 焦点契约,DESIGN.md §14.2):焦点移入一级面板的首个
   // 可聚焦元素(对话面板=头部新建钮/项目面板=首行),Tab 不再穿越 portal 间隔
@@ -4949,18 +4949,18 @@ function RailPanels({
     const running = new Set(runningSessionIds);
     const attention = new Set(notifications);
     const waiting = new Set(urgentSet);
-    for (const session of cindyMake) {
+    for (const session of aibertMake) {
       const remote = remoteLampOf(session.id, session.deviceLinkDeviceId);
       if (remote?.running) running.add(session.id);
       if (remote?.tone) attention.add(session.id);
       if (remote?.tone === 'error' || remote?.tone === 'awaiting') waiting.add(session.id);
     }
-    return sortSessionsForMainList(cindyMake, sortBy, {
+    return sortSessionsForMainList(aibertMake, sortBy, {
       runningSessionIds: running,
       attentionSessionIds: attention,
       waitingSessionIds: waiting,
     });
-  }, [cindyMake, sortBy, runningSessionIds, notifications, urgentSet, remoteActivityRevision]);
+  }, [aibertMake, sortBy, runningSessionIds, notifications, urgentSet, remoteActivityRevision]);
 
   // 可见性口径的「当前会话」:files 路由下 activeSessionId 为 undefined,被浏览
   // 文件的会话若排在折叠上限外且无灯语会被折进「显示全部」(codex review)。
@@ -4991,12 +4991,12 @@ function RailPanels({
     };
     collect(dialogues);
     collect(unclassified);
-    collect(cindyMake);
+    collect(aibertMake);
     for (const p of projects) collect(p.sessions);
     if (remoteIds.length === 0) return notifications;
     return new Set([...notifications, ...remoteIds]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- remoteActivityRevision 代表 remoteLampOf 读到的整表内容
-  }, [notifications, dialogues, unclassified, projects, cindyMake, remoteActivityRevision]);
+  }, [notifications, dialogues, unclassified, projects, aibertMake, remoteActivityRevision]);
 
   // 项目列表折叠:纯硬性上限(ProjectsSection 同口径,默认 20)+「显示全部 N 项」。
   const projectsView = useMemo(
@@ -5130,14 +5130,14 @@ function RailPanels({
           <>
             {panelHead(
               t('ccAgent.sidebar.railNav.projects'),
-              projects.length + (cindyMake.length ? 1 : 0),
+              projects.length + (aibertMake.length ? 1 : 0),
             )}
             <div className="max-h-[420px] overflow-y-auto [scrollbar-width:thin]">
-              {cindyMake.length > 0 && (
+              {aibertMake.length > 0 && (
                 <SessionGroupNode
                   sessions={cindyMakeSessions}
                   {...entryListShared}
-                  groupTitle={t('settings.cindyMake.title')}
+                  groupTitle={t('settings.aibertMake.title')}
                   groupIcon={<Hammer size={15} strokeWidth={1.8} className="shrink-0" aria-hidden />}
                   collapsed={cindyMakeCollapsed}
                   onToggle={() => setCindyMakeCollapsed((value) => !value)}

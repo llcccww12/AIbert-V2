@@ -4,7 +4,7 @@ import {
   DL_HISTORY_MESSAGES_CHANNEL,
   DL_SESSION_REFERENCE_CAPABILITY_CHANNEL,
   sharedTaskHostPeer,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { i18n } from '@/i18n';
 import { buildMobileSessionDeepLink } from '@/session/sessionLinks';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';

@@ -16,7 +16,7 @@ vi.mock('../../logger', () => ({ createLogger: () => ({ info() {}, warn() {} }) 
 vi.mock('../../appSessionState', () => ({ activeOwnerScopeKey: () => task.owner, isAppSessionBoundaryPending: () => task.pending }));
 vi.mock('../../app-settings/preferences', () => ({ manageAppPreferences: task.refresh }));
 
-import { inspectCindyFile } from '../../cindy-files/reader';
+import { inspectCindyFile } from '../../managed-files/reader';
 import { getLocalThemesDir, loadLocalThemes, loadLocalThemesSync, resetLocalThemesMigrationForTest } from '../loader';
 import { installThemePackage, readThemePackageResource } from '../packages';
 import { importThemePackageFromTask } from '../agent';
@@ -118,7 +118,7 @@ describe('theme package installation and loading', () => {
   // Unit performance regression: list-sync runs before the first frame. A
   // declared but unused font must stay discoverable without reading its bytes.
   it('lists installed themes without opening binary appearance resources', async () => {
-    const font = fs.readFileSync(new URL('../../../../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-Regular.ttf', import.meta.url));
+    const font = fs.readFileSync(new URL('../../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-Regular.ttf', import.meta.url));
     const inspected = await packageFile([{ ...light, appearance: { bodyFont: { resource: 'asset:body' } } }],
       { 'assets/icon.png': icon, 'assets/body.ttf': font },
       { formatVersion: 2, resources: [{ id: 'body', kind: 'font', path: 'assets/body.ttf' }] });
@@ -167,7 +167,7 @@ describe('theme package installation and loading', () => {
     const appearance = { uiFont: { family: 'Inter', size: 15 }, terminalFont: { family: 'Menlo', size: 14 },
       bodyFont: { resource: 'asset:body', size: 16 }, wallpaper: { resource: 'asset:bg', visibility: 0.4 },
       reading: { bodyLineHeight: 1.8 }, contentStyle: { messageGap: 12 }, density: 0.9, motion: 0.5 };
-    const font = fs.readFileSync(new URL('../../../../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-Regular.ttf', import.meta.url));
+    const font = fs.readFileSync(new URL('../../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-Regular.ttf', import.meta.url));
     const background = await sharp({ create: { width: 1, height: 1, channels: 4, background: '#808080' } }).png().toBuffer();
     const theme = { ...light, appearance };
     const inspected = await packageFile([theme], { 'assets/icon.png': icon, 'assets/bg.png': background, 'assets/body.ttf': font },

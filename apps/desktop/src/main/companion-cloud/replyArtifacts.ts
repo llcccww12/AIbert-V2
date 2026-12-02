@@ -8,7 +8,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { parseToolResultPayload } from '@cindy/maker-shared/payload-summary';
+import { parseToolResultPayload } from '@aibert/maker-shared/payload-summary';
 import { buildLooseUrl, extractLoosePath } from '../session-share/mediaUrlRewrite.pure.js';
 import type { CompanionMirrorAttachment } from './mirror.js';
 

@@ -4,7 +4,7 @@
 
 `GroupMessagePayload.imageRefs` 为可选字段，最多 4 个 `{fileId, name, mimeType,
 downloadToken?}`；无此字段的旧包继续接受，旧客户端忽略新增字段。客户端与服务端
-`@cindy/slack-hook-protocol` 同步边界校验（ID 1024、名称 256、证明 8192 字符；图片类型白名单）。
+`@aibert/slack-hook-protocol` 同步边界校验（ID 1024、名称 256、证明 8192 字符；图片类型白名单）。
 官方 relay 对每个接收设备绑定签发 HMAC 图片证明，绑定群、话题、消息与文件身份。
 新增只读 `POST /telegram/group-image` 使用正常桌面登录 JWT 验签，不接受调用者提供设备 ID；
 下载前后核对当前绑定。证明不能单独访问接口，不新增 env、WS envelope 或 capability。
@@ -22,7 +22,7 @@ downloadToken?}`；无此字段的旧包继续接受，旧客户端忽略新增�
 渠道实际投递的消息，Discord/微信当前只支持私聊。微信排队 payload 追加 optional
 `platformMessageId`，旧队列无此字段时正常执行，但不把内部 task ID 冒充平台消息号。
 
-Slack 复用既有 user-token 工具网关，在 `listTools` 增加 `cindy_get_message_images`；
+Slack 复用既有 user-token 工具网关，在 `listTools` 增加 `aibert_get_message_images`；
 参数为 channel_id/message_ts/可选 thread_ts，返回标准 MCP image blocks。客户端网关
 透传图片，不再将 base64 当成文字 JSON 泄洪；旧端仍按原方式交付 JSON，需升级客户端
 才能直接看图。Slack 权限继续由原绑定用户的 Slack 授权决定，无新增 scope/env。

@@ -15,7 +15,7 @@ const state = vi.hoisted(() => ({
   bodies: [] as Record<string, unknown>[],
 }));
 vi.mock('../outbound-fetch.desktop.js', () => ({ outboundFetch: vi.fn() }));
-vi.mock('@cindy/maker-core', async () => {
+vi.mock('@aibert/maker-core', async () => {
   const { standardSpeedRequest } = await import(
     '../../../../../../packages/maker-core/src/agents/shared/fast-mode-policy.js'
   );
@@ -45,7 +45,7 @@ vi.mock('../subscription-fast-policy.js', () => ({
   createSubscriptionFastPolicy: () => ({ isAllowed: () => state.allowed }),
 }));
 vi.mock('../anthropic-responses-bridge-host', async () => {
-  const { createResponsesHandler } = await import('@cindy/anthropic-responses-bridge');
+  const { createResponsesHandler } = await import('@aibert/anthropic-responses-bridge');
   return {
     getResponsesBridgeHandler: () =>
       createResponsesHandler({

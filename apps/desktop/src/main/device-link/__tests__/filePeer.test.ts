@@ -18,8 +18,8 @@ const mock = vi.hoisted(() => ({
   userData: '',
   receiving: undefined as undefined | { sink: string; reply: () => void },
 }));
-vi.mock('@cindy/device-link', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/device-link')>();
+vi.mock('@aibert/device-link', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/device-link')>();
   return {
     ...actual,
     createPeerTransferCooldown: () =>

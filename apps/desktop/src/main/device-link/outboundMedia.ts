@@ -14,7 +14,7 @@
 import { promises as fsp } from 'node:fs';
 import path from 'node:path';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { buildPeerAttachmentRef, parsePeerAttachmentRef } from '@cindy/device-link';
+import { buildPeerAttachmentRef, parsePeerAttachmentRef } from '@aibert/device-link';
 type PeerUpload = (source: string | Buffer, mimeType?: string, signal?: AbortSignal) => Promise<string | null>;
 type RetainSentImage = (source: string | Buffer, ref: string) => Promise<void>;
 const peerUploadContext = new AsyncLocalStorage<{ upload: PeerUpload; retain?: RetainSentImage }>();
@@ -24,7 +24,7 @@ export function withPeerAttachmentUpload<T>(upload: PeerUpload, operation: () =>
 
 import { createLogger } from '../logger';
 import * as imageCacheStore from '../imageCacheStore.desktop';
-import * as cindyMediaBlobStore from '../cindy-media/blobStore.desktop';
+import * as cindyMediaBlobStore from '../local-media/blobStore.desktop';
 import { uploadLocalFile, uploadBuffer, removeRemote, mimeOf, type UploadResult } from './mediaTransfer.desktop';
 import { sharedTaskMediaId } from './sharedTaskMediaContext.js';
 import {

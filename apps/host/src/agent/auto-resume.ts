@@ -1,4 +1,4 @@
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import type { AgentInputCoordinator } from '../../../desktop/src/main/maker-ipc/agent-input-coordinator.ts';
 import { createAutoResumeRuntime, type AutoResumeRuntimePorts } from '../../../desktop/src/main/maker-ipc/autoResumeRuntime.ts';
 import {

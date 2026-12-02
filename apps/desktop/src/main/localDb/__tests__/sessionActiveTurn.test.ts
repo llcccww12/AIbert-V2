@@ -11,7 +11,7 @@ import Database from 'better-sqlite3';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Session, TurnDispatchRejectedError, TurnDispatchUnconfirmedError, type AgentEvent, type AgentSessionHandle } from '@cindy/maker-core';
+import { Session, TurnDispatchRejectedError, TurnDispatchUnconfirmedError, type AgentEvent, type AgentSessionHandle } from '@aibert/maker-core';
 import { beginAppSessionBoundary, commitVolatileAppSession, getActiveAppSession } from '../../appSessionState.js';
 import { handleDesktopSilentStopTurnEnd } from '../../maker-ipc/silentStopTurnEnd.desktop.js';
 import { ProductTurnWallClockTracker } from '../../maker-ipc/turnWallClock.js';
@@ -29,8 +29,8 @@ import { listErrorTailPendingRows } from '../sessionActiveTurn.js';
 type SilentStopTestPorts = Parameters<typeof handleDesktopSilentStopTurnEnd>[4];
 
 const feature = vi.hoisted(() => ({ enabled: false }));
-vi.mock('@cindy/maker-shared/cindy-make-feature', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/maker-shared/cindy-make-feature')>(),
+vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>(),
   get CINDY_MAKE_ENABLED() { return feature.enabled; },
 }));
 

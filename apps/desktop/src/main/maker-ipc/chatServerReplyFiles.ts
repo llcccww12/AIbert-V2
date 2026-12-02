@@ -13,7 +13,7 @@ import { messages, sessions } from '../localDb/schema.js';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { visibleMessageText } from '../localDb/conversationSearch.pure.js';
 import { safeDecodeHrefForLookup } from '../pathResolver.js';
-import { isPathWithin, localTaskImagePath, taskImageReferences } from '../cindy-media/taskImageMarkdown.js';
+import { isPathWithin, localTaskImagePath, taskImageReferences } from '../local-media/taskImageMarkdown.js';
 import { isNetworkOrDevicePath } from './chatServerReplyAttachments.js';
 import { BOT_GROUP_ATTACHMENTS_MAX } from '../../shared/botGroupChat.js';
 import type { ChatUploadAttachment } from './chatServerMedia.js';

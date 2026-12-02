@@ -1,10 +1,10 @@
 /** Pure Pi catalog projection shared by the desktop and headless launchers.
  * Keep protocol, endpoint, model limits and per-provider credential isolation together. */
-import { providerPresetModelRecord, providerModelAdapterId, providerBaseUrlForApi } from '@cindy/model-providers';
-import type { PiNativeApi, PiNativeModelSpec, PiNativeProviderSpec, PiNativeProvidersResult } from '@cindy/maker-core';
-import { PI_REASONING_EFFORTS, resolvePiModelRoute, runtimeCustomProviderId } from '@cindy/model-providers';
-import { providerCatalogForPi, providerModelRecord, providerModelGenerationRecord } from '@cindy/model-providers';
-import type { Catalog, ModelCost, PiModelApi, PiReasoningEffort, ProviderWireProtocol } from '@cindy/model-providers';
+import { providerPresetModelRecord, providerModelAdapterId, providerBaseUrlForApi } from '@aibert/model-providers';
+import type { PiNativeApi, PiNativeModelSpec, PiNativeProviderSpec, PiNativeProvidersResult } from '@aibert/maker-core';
+import { PI_REASONING_EFFORTS, resolvePiModelRoute, runtimeCustomProviderId } from '@aibert/model-providers';
+import { providerCatalogForPi, providerModelRecord, providerModelGenerationRecord } from '@aibert/model-providers';
+import type { Catalog, ModelCost, PiModelApi, PiReasoningEffort, ProviderWireProtocol } from '@aibert/model-providers';
 import { matchesManagedOllamaFingerprint } from '../../shared/localModelRuntime.js';
 import { applyQwen38NativeOverlay, shouldApplyQwen38Overlay } from '../local-model-runtime/qwenProfile.js';
 import { hostCredentialEndpointAllowed } from './pi-provider-transport.js';
@@ -232,7 +232,7 @@ export function buildPiNativeProvidersFromConfigs(
           reasoningEfforts?: PiReasoningEffort[];
           api?: PiModelApi;
           piApi?: PiModelApi;
-          selectedInterface?: import('@cindy/model-providers').ModelInterfaceSnapshot;
+          selectedInterface?: import('@aibert/model-providers').ModelInterfaceSnapshot;
           route?: {
             baseUrl: string;
             wireProtocol: ProviderWireProtocol;

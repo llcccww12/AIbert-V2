@@ -1,5 +1,5 @@
 import { BrowserWindow } from 'electron';
-import { REMOTE_RESOURCE_CHANGED_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_CHANGED_CHANNEL } from '@aibert/device-link';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 
 import {

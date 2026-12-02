@@ -20,8 +20,8 @@ import {
   type RemoteDesktopRequest,
   type RemoteDesktopLeaseScreen,
   type DesktopInput,
-} from '@cindy/device-link';
-import { mountRemoteDesktopViewer } from '@cindy/maker-shared/remote-desktop-viewer';
+} from '@aibert/device-link';
+import { mountRemoteDesktopViewer } from '@aibert/maker-shared/remote-desktop-viewer';
 import { extractIpcError } from '@/utils/ipcError';
 import { createLogger } from '@/lib/logger';
 import {
@@ -209,7 +209,7 @@ export class DesktopViewerController {
   private pasteWait = 0;
   private copyTimer: ReturnType<typeof setTimeout> | null = null;
   private pendingSettings = false;
-  private offers = new Set<import('@cindy/device-link').RemoteDesktopLease>();
+  private offers = new Set<import('@aibert/device-link').RemoteDesktopLease>();
   private mediaChanging = false;
   private settingsTimer: ReturnType<typeof setTimeout> | null = null;
   private statsAt = 0;
@@ -668,7 +668,7 @@ export class DesktopViewerController {
    * seconds), so one request is always waiting. A host that cannot answer
    * leaves the shape the lease started with.
    */
-  private async followScreenShape(lease: import('@cindy/device-link').RemoteDesktopLease) {
+  private async followScreenShape(lease: import('@aibert/device-link').RemoteDesktopLease) {
     let known: Size | null = null;
     const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
     while (this.session.lease === lease && !this.disposed) {
@@ -697,7 +697,7 @@ export class DesktopViewerController {
     }
   }
   private applyScreenShape(
-    lease: import('@cindy/device-link').RemoteDesktopLease,
+    lease: import('@aibert/device-link').RemoteDesktopLease,
     shape: Size,
   ): void {
     if (shape.width === lease.display.width && shape.height === lease.display.height) return;

@@ -50,7 +50,7 @@ async function resolveBinary(): Promise<string> {
     // Development only: compile this exact source version outside the checkout.
   }
 
-  const buildDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-atomic-rename-build-'));
+  const buildDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-atomic-rename-build-'));
   const built = path.join(buildDirectory, binaryName);
   try {
     await promisify(execFile)(await resolveRustc(), [

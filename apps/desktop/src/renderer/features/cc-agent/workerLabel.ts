@@ -1,1 +1,1 @@
-export { createWorkerLabel, shouldShowWorkerLabel } from '@cindy/maker-shared/orca-team';
+export { createWorkerLabel, shouldShowWorkerLabel } from '@aibert/maker-shared/orca-team';

@@ -1,8 +1,8 @@
 import {
   replaceToolResultImagesWithNotice,
   type RequestTransform,
-} from '@cindy/anthropic-compat-proxy';
-import { stripCodexGatewayWirePrefix } from '@cindy/model-providers';
+} from '@aibert/anthropic-compat-proxy';
+import { stripCodexGatewayWirePrefix } from '@aibert/model-providers';
 
 const XD_TOOL_RESULT_IMAGE_MODEL = 'gpt-5.6-sol';
 const XD_TOOL_RESULT_IMAGE_NOTICE =

@@ -1,5 +1,5 @@
 import { it, expect, vi } from 'vitest';
-import { MemoryToolRegistry } from '../cindy_memoryToolRegistry.js';
+import { MemoryToolRegistry } from '../aibert_memoryToolRegistry.js';
 import { registerMemoryWriteTool } from '../memory/write.js';
 import { registerMemoryConsolidateTool } from '../memory/consolidate.js';
 import type { MemoryMcpDeps } from '../types.js';

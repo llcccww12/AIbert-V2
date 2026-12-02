@@ -1,4 +1,4 @@
-/** Cindy provider policies, consolidated from codex-proxy-host. Route selection stays in the host. */
+/** AIbert provider policies, consolidated from codex-proxy-host. Route selection stays in the host. */
 import { isPlainObject } from "../object";
 import { normalizeXaiResponsesWebSearch } from "../upstream/adapters/xai-web-search";
 

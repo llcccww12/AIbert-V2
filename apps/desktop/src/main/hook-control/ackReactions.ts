@@ -10,12 +10,12 @@ import {
   type HookMessage,
   type MessageOpResultPayload,
   type TelegramEmojiReactions,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 import {
   PROCESSING_REACTION_POOL,
   EXPRESSIVE_ERROR_POOL,
   pickExpressiveReaction,
-} from '@cindy/im';
+} from '@aibert/im';
 
 /** minimal 档 —— 与个人 bot 逐个对齐, 两个 bot 的表情语义不该各说各话。 */
 const ACK_EMOJI = '👀';

@@ -56,7 +56,7 @@ import {
   noteUncaughtExceptionDuringQuit,
   WINDOWS_SESSION_END_REASON,
 } from './startup-diagnostics';
-import { isGhostSandboxWebContentsId } from './cindy-brain/runtime/electronSandboxAdapter';
+import { isGhostSandboxWebContentsId } from './plugin-runtime/runtime/electronSandboxAdapter';
 import { isRsbNativePopupWebContentsId } from './rsb-browser-bridge/native-popup-surfaces';
 import { isCloudLoginWindow } from './cloud-settings-client/login-window-registry.js';
 import { isResourceUsageWebContentsId } from './resource-usage-window/registry.js';

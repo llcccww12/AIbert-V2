@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 
-import { TurnDispatchUnconfirmedError } from '@cindy/maker-core';
-import type { AgentEvent, SessionSendResult } from '@cindy/maker-core';
+import { TurnDispatchUnconfirmedError } from '@aibert/maker-core';
+import type { AgentEvent, SessionSendResult } from '@aibert/maker-core';
 
 import {
   GoalController,
@@ -18,7 +18,7 @@ import { MAX_CONSECUTIVE_OVERLOAD_TURNS } from '../usageLimit';
 import { publishUiSessionIntervention, resetUiContinuationListenersForTest } from '../../maker-ipc/uiContinuationSignal';
 import { createMakerSteerTransaction, type MakerSteerTransactionDeps } from '../../maker-ipc/makerSteerTransaction';
 import { createWireNoteMemory } from '../../maker-ipc/wireNoteMemory';
-import { DEFAULT_CLASSICAL_REPLY_STYLE } from '@cindy/maker-shared/classical-reply';
+import { DEFAULT_CLASSICAL_REPLY_STYLE } from '@aibert/maker-shared/classical-reply';
 import { MCP_APP_MESSAGE_GUARD } from '../../mcp-apps/message.js';
 import type {
   AccountLimitInfo,

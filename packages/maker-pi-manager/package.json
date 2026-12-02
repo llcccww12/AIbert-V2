@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/maker-pi-manager",
+  "name": "@aibert/maker-pi-manager",
   "version": "0.0.0",
   "private": true,
   "description": "Cindy pi-remote: NDJSON RPC daemon spawned on remote SSH machines. Holds pi --mode rpc child processes (one per session), bridges stdio over unix sockets. Multi-session singleton + detach/reattach + conditional restart + idle recycling. Zero Electron deps.",

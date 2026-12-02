@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { localModelDescription } from '@cindy/model-providers';
+import { localModelDescription } from '@aibert/model-providers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

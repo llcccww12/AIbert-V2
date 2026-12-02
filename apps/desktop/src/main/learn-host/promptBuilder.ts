@@ -10,7 +10,7 @@
  * 代码化检索后作为 evidenceBlock 注入(规则 9)。
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 /**
  * Cindy 的 skill 编写规范 —— 蒸馏产物必须符合本地加载器(Claude Code /

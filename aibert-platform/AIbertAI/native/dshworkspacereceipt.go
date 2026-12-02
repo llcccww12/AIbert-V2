@@ -82,10 +82,6 @@ func (effect *dshSideEffect) completeWorkspace(value dshWorkspaceReceiptValue) e
 // Reconcile only against the owning SDK's flushed, fixed-ceiling history. The
 // existing matcher proves operation -> turn -> unique call -> durable result;
 // the new event separately binds the exact persisted host-value digest.
-func dshWorkspaceReconcile(ctx context.Context, root *os.Root, session, operation, call, name string, args json.RawMessage, fetch dshConnectorHistoryFetch) error {
-	return dshWorkspaceReconcileBound(ctx, root, session, operation, operation, call, name, args, fetch)
-}
-
 func dshWorkspaceReconcileBound(ctx context.Context, root *os.Root, session, operation, historyOperation, call, name string, args json.RawMessage, fetch dshConnectorHistoryFetch) error {
 	claim, err := connectorPending(root, session, operation, call)
 	if err != nil {

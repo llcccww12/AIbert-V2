@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 const h = vi.hoisted(() => ({
   handler: null as null | ((event: unknown, request: unknown) => Promise<{ text: string | null }>),
   request: vi.fn(), trust: vi.fn(), session: null as any,

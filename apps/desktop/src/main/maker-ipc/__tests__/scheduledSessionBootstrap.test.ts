@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AgentStartupCleanupPendingError, AgentStartupStoppedError, Maker } from '@cindy/maker-core';
+import { AgentStartupCleanupPendingError, AgentStartupStoppedError, Maker } from '@aibert/maker-core';
 
 vi.mock('electron', () => ({
   app: { getPath: (name: string) => `/tmp/cindy-scheduled-bootstrap-${name}` },

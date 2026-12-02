@@ -49,12 +49,12 @@
  * durable 启动入口把本次失败返回调用方,用于在 provider 启动前确认落盘。
  */
 
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 import { and, desc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 
 import type { DbClient } from './client/DbClient.js';
 import { getDbClient, onCurrentDbClientInstalled } from './client/current';
-import { listCindyMakePendingFailureSessionIds } from './cindyMakeAttention';
+import { listCindyMakePendingFailureSessionIds } from './aibertMakeAttention';
 import {
   getSessionInterruptionBootAt,
   setSessionInterruptionBootAtForTests,

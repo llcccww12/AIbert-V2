@@ -30,7 +30,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
   default: storage,
 }));
 
-const key = "cindy.mobile.remote-desktop.resolution.v1.computer.display";
+const key = "aibert.mobile.remote-desktop.resolution.v1.computer.display";
 const modes = [
   { id: "a", width: 1920, height: 1080, current: true },
   { id: "b", width: 2560, height: 1440, current: false },

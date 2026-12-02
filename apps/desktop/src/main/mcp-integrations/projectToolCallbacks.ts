@@ -1,5 +1,5 @@
-import type { XdtHelperMcpDeps } from '@cindy/mcps';
-import type { InvokeResultPayload } from '@cindy/device-link';
+import type { XdtHelperMcpDeps } from '@aibert/mcps';
+import type { InvokeResultPayload } from '@aibert/device-link';
 import {
   PROJECT_SETTINGS_SET_CHANNEL,
   parseHostProjectAliasesSnapshot,
@@ -8,7 +8,7 @@ import {
   projectAliasComparisonKey,
   parseProjectSymbol,
   parseProjectLetters,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import { createProject as createLocalProject } from './createProjectCore.js';
 import {
   listProjects as listLocalProjects,

@@ -6,13 +6,13 @@
  * instead of a borrowed brand.
  */
 
-import { ANTIGRAVITY_MARK_PATH } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_PATH } from '@aibert/maker-shared/branding';
 import {
   PROVIDER_LOGO_PATHS,
   resolveProviderLogoKind,
   type ProviderLogoKind,
   type ProviderLogoRouting,
-} from '@cindy/model-providers/branding';
+} from '@aibert/model-providers/branding';
 
 import {
   ANTHROPIC_MARK_PATH,

@@ -2,7 +2,7 @@ import { app } from 'electron';
 import { spawn } from 'node:child_process';
 import { accessSync, constants } from 'node:fs';
 import path from 'node:path';
-import type { RemoteDesktopDisplay } from '@cindy/device-link';
+import type { RemoteDesktopDisplay } from '@aibert/device-link';
 import type { ViewerDisplayHandle } from './viewerDisplay';
 import { linuxDisplay, linuxMonitor, linuxMonitors, supportsLinuxDisplay } from './linuxDesktop';
 import { supportsHyprlandCapture } from './hyprlandCapture';

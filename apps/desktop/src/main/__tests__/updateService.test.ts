@@ -46,9 +46,9 @@ const spawnProcess = vi.fn(() => ({
   on: vi.fn(),
 }));
 type TestLinuxInstallation = { prefix: string; current: string; region: 'global' | 'cn' };
-vi.mock('@cindy/maker-shared/brand-identity', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/maker-shared/brand-identity')>();
-  const identity = () => aibertIdentity() ? actual.AIBERT_BRAND_IDENTITY : actual.BRAND_IDENTITY;
+vi.mock('@aibert/maker-shared/brand-identity', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/maker-shared/brand-identity')>();
+  const identity = () => aibertIdentity() ? actual.AIBERT_BRAND_IDENTITY : actual.UPSTREAM_BRAND_IDENTITY;
   return {
     ...actual,
     get BRAND_IDENTITY() { return identity(); },
@@ -171,10 +171,10 @@ vi.mock('../downloader/index', () => ({
   },
 }));
 
-// cindy-brain/index 的真身会拖进 authManager→node-machine-id 等平台相关
+// plugin-runtime/index 的真身会拖进 authManager→node-machine-id 等平台相关
 // 模块图;本套测试会伪造 process.platform,真加载会在非 Windows 上炸
 // spawnSync cmd.exe。updateService 只用 destroyAll,按需给最小假身。
-vi.mock('../cindy-brain/index', () => ({
+vi.mock('../plugin-runtime/index', () => ({
   getGhostNodeRuntimeBroker: () => ({ destroyAll: vi.fn() }),
 }));
 
@@ -973,7 +973,7 @@ describe('binary version checks after an applied update', () => {
       ]);
       expect(stageBundledWindowsUpdaterRuntime).toHaveBeenCalledWith(resourcesPath, workDir);
       expect(updaterOptions).toMatchObject({ detached: true, stdio: 'ignore', windowsHide: false });
-      const { AIBERT_BRAND_IDENTITY, brandAppId } = await import('@cindy/maker-shared/brand-identity');
+      const { AIBERT_BRAND_IDENTITY, brandAppId } = await import('@aibert/maker-shared/brand-identity');
       const { windowsInstallKey } = await import('../windowsInstallationVersion');
       const expectedAppId = brandAppId(CURRENT_CINDY_REGION, aibert ? AIBERT_BRAND_IDENTITY : undefined);
       expect(updaterOptions.env.CINDY_VERSION_SYNC_KEY).toBe(windowsInstallKey(expectedAppId));
@@ -1519,7 +1519,7 @@ describe('personal version app update policy', () => {
   it('skips app checks, background polling and relaunch even with an ordinary version number', async () => {
     appGetVersion.mockReturnValue('1.2.3');
     const service = await freshUpdateService('win32');
-    const identity = await import('../cindy-make/versionRuntimeIdentity');
+    const identity = await import('../personal-build/versionRuntimeIdentity');
     identity.setCindyPersonalRuntime(true);
     try {
       service.initUpdateService();

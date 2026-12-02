@@ -31,7 +31,7 @@ import { StringDecoder } from 'node:string_decoder';
 import { MAX_JSONL_BUFFER_CHARS } from './rpc-limits.js';
 export { MAX_JSONL_BUFFER_CHARS } from './rpc-limits.js';
 
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import type { Logger } from '../../interfaces/logger.js';
 
 /** transport 关闭信息:远端进程退出码 / 信号 + 人类可读原因。 */

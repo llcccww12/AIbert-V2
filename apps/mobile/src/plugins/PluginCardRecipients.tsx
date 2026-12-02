@@ -16,7 +16,7 @@ import {
   ghostCardRecipients,
   GHOST_CARD_FORM_MAX_VALUE,
   type GhostCardFormField,
-} from "@cindy/maker-shared/ghost-card-form";
+} from "@aibert/maker-shared/ghost-card-form";
 
 type Props = {
   fields: GhostCardFormField[];

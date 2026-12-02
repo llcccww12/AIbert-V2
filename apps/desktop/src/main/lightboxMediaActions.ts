@@ -19,7 +19,7 @@
 import { createHash } from 'node:crypto';
 import * as path from 'node:path';
 
-import { parseBase64DataUrl } from '@cindy/maker-shared';
+import { parseBase64DataUrl } from '@aibert/maker-shared';
 
 import { isDangerousAttachmentName } from '../shared/attachmentSafety';
 import { parseRemoteMediaUrl } from '../shared/remoteMediaUrl';

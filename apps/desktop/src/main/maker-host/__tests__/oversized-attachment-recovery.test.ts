@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, readFile, rm, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
-import { createAnthropicCompatProxy } from '@cindy/anthropic-compat-proxy';
+import { createAnthropicCompatProxy } from '@aibert/anthropic-compat-proxy';
 import path from 'node:path';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 
@@ -20,16 +20,16 @@ vi.mock('node:fs/promises', async importOriginal => {
 vi.mock('../../logger.js', () => ({ createLogger: () => ({ info: state.info }) }));
 vi.mock('electron', () => ({ app: { getPath: () => state.root } }));
 vi.mock('../../localDb/client/current.js', () => ({ getCurrentDbClientSnapshot: () => state.getSnapshot() }));
-vi.mock('../../cindy-media/refCompensationJournal.desktop.js', () => ({
+vi.mock('../../local-media/refCompensationJournal.desktop.js', () => ({
   captureMediaRefCompensationScope: () => ({ assertStillValid: () => { if (state.invalidOwner) throw new Error('owner changed'); } }),
   withMediaRefCompensation: async ({ perform, compensate, refIds }: any) => {
     try { return await perform(); }
     catch (error) { for (const id of refIds) await compensate(id); throw error; }
   },
 }));
-vi.mock('../../cindy-media/ledger.js', () => ({ addRef: (...args: unknown[]) => state.addRef(...args), removeRefById: (...args: unknown[]) => state.removeRef(...args) }));
-vi.mock('../../cindy-media/ingest.js', () => ({ ingestMedia: (...args: unknown[]) => state.ingest(...args) }));
-vi.mock('../../cindy-media/blobStore.desktop.js', () => ({ blobUrl: () => 'cindy-media://blobs/test.png', extForMime: (mime: string) => mime === 'image/png' ? '.png' : null, resolveSafe: () => ({ absPath: path.join(state.root, 'saved.png') }) }));
+vi.mock('../../local-media/ledger.js', () => ({ addRef: (...args: unknown[]) => state.addRef(...args), removeRefById: (...args: unknown[]) => state.removeRef(...args) }));
+vi.mock('../../local-media/ingest.js', () => ({ ingestMedia: (...args: unknown[]) => state.ingest(...args) }));
+vi.mock('../../local-media/blobStore.desktop.js', () => ({ blobUrl: () => 'cindy-media://blobs/test.png', extForMime: (mime: string) => mime === 'image/png' ? '.png' : null, resolveSafe: () => ({ absPath: path.join(state.root, 'saved.png') }) }));
 import { createAttachmentRecovery, createRequestSizeController, attachmentPreservation } from '../oversized-attachment-recovery.js';
 import { bindHostedAttachmentPreservation } from '../attachmentPreservation.js';
 import { createAttachmentPreservationReceiver, remoteAttachmentPreservation, ATTACHMENT_PRESERVATION_PATH } from '../../remote-agent/attachmentPreservation.js';
@@ -38,9 +38,9 @@ import { ExecutorWorkspace } from '../../remote-agent/executor/workspace.js';
 import type { RemoteExecutor } from '../../remote-agent/executor/executor.js';
 import { sessions } from '../../localDb/schema.js';
 import { createAttachmentRecoveryService } from '../oversizedAttachmentRecoveryCore.js';
-import * as blobs from '../../cindy-media/blobStore.desktop.js';
-import * as ingest from '../../cindy-media/ingest.js';
-import * as journal from '../../cindy-media/refCompensationJournal.desktop.js';
+import * as blobs from '../../local-media/blobStore.desktop.js';
+import * as ingest from '../../local-media/ingest.js';
+import * as journal from '../../local-media/refCompensationJournal.desktop.js';
 
 beforeEach(async () => {
   state.root = await mkdtemp(path.join(tmpdir(), 'host-recovery-test-'));
@@ -262,8 +262,8 @@ it('recovers a spooled PDF to hook-attachments while preserving images in the me
     await writeFile(path.join(state.root, 'saved.png'), await readFile(params.filePath!));
     return { url: 'cindy-media://blobs/test.png' };
   });
-  const prepare = vi.fn<import('@cindy/anthropic-compat-proxy').InlineImagePreprocessor['prepare']>(async () => null);
-  const tighten = vi.fn<NonNullable<import('@cindy/anthropic-compat-proxy').InlineImagePreprocessor['tighten']>>(async () => null);
+  const prepare = vi.fn<import('@aibert/anthropic-compat-proxy').InlineImagePreprocessor['prepare']>(async () => null);
+  const tighten = vi.fn<NonNullable<import('@aibert/anthropic-compat-proxy').InlineImagePreprocessor['tighten']>>(async () => null);
   const controller = createRequestSizeController(() => state.resolved, { prepare, tighten });
   const proxy = await createAnthropicCompatProxy({ upstream: `http://127.0.0.1:${address.port}`, transformRequest: [], maxRequestBodyBytes: 4096,
     requestSizeController: { ...controller, control: (body, format, policy) => controller.control(body, format, { ...policy, triggerBytes: 3500, targetBytes: 1600, singleImageMaxBytes: 2000 }) },
@@ -489,7 +489,7 @@ it('compensates a media reference when a later write fails', async () => {
 it.each(['thread-id', 'x-claude-code-session-id'])('uses host provider resolution for %s and isolates format memory', async header => {
   state.resolved = `provider-test-${header}`;
   let provider = 'provider-a';
-  const prepare = vi.fn<import('@cindy/anthropic-compat-proxy').InlineImagePreprocessor['prepare']>(async () => null);
+  const prepare = vi.fn<import('@aibert/anthropic-compat-proxy').InlineImagePreprocessor['prepare']>(async () => null);
   const controller = createRequestSizeController(() => state.resolved, { prepare }, () => provider);
   const ctx = { reqId: 1, method: 'POST', url: '/v1/responses', headers: { [header]: 'native-session' } };
   const input = { model: 'gpt-test', input: [{ role: 'user', content: [{ type: 'input_image', image_url: `data:image/png;base64,${Buffer.alloc(8000, 7).toString('base64')}` }] }] };

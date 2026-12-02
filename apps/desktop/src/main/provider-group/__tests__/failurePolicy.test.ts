@@ -3,7 +3,7 @@
  * 或不是那台电脑的问题时不换。下面按「故障 × 阶段」列出验收表，所有路径(新任务启动、运行中、换过去、分享的人
  * 中转)都问这一个判定。
  */
-import { SESSION_CLOSED_MID_TURN_MESSAGE } from '@cindy/maker-core';
+import { SESSION_CLOSED_MID_TURN_MESSAGE } from '@aibert/maker-core';
 import { describe, expect, it } from 'vitest';
 import { createPiTranslateContext, disposePiTranslateContext, translatePiEvent } from '../../../../../../packages/maker-core/src/agents/pi/translator';
 import { createAsyncQueue } from '../../../../../../packages/maker-core/src/agents/shared/async-queue';

@@ -1,4 +1,4 @@
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import type { SubscriptionAccountUsage } from '../../../shared/subscriptionAccounts';
 
 /** Presentation only: never grants an account or changes runtime admission. */

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { confirmRemoteSkillMutation, isRemoteSkillApproval } from '../remoteSkillConfirmation';
-import { REMOTE_RESOURCE_INVOKE_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_INVOKE_CHANNEL } from '@aibert/device-link';
 
 const receipt = {
   operationId: 'op',

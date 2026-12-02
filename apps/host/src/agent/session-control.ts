@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { EngineKind, Maker } from '@cindy/maker-core';
-import type { SessionActivitySnapshot } from '@cindy/maker-shared/session-activity';
+import type { EngineKind, Maker } from '@aibert/maker-core';
+import type { SessionActivitySnapshot } from '@aibert/maker-shared/session-activity';
 import { getCurrentDbClientSnapshot } from '../../../desktop/src/main/localDb/client/current.js';
 import { isAppSessionBoundaryPending } from '../../../desktop/src/main/appSessionState.js';
 import { getSessionRowSnapshotStrict } from '../../../desktop/src/main/localDb/sessionDispatchSnapshot.js';
@@ -38,7 +38,7 @@ import type { createHostRuntimeSelection } from './runtime-selection.js';
 type InputQueue = ReturnType<typeof createInputQueue>;
 type RuntimeSelection = ReturnType<typeof createHostRuntimeSelection>;
 
-/** One production assembly for Device Link and this Host's own cindy_helper. */
+/** One production assembly for Device Link and this Host's own aibert_helper. */
 export function createHostSessionControl(ports: {
   input: InputQueue;
   runtime: RuntimeSelection;

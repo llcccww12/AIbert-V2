@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 
-import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 

@@ -31,7 +31,7 @@ export interface LoginStageLayout {
   /** clamp 到 [600,1800] 的设计高(= viewportHeight / scale) */
   designHeight: number;
   /** 立绘(login-hero)几何 */
-  cindy: LoginStageBox;
+  mark: LoginStageBox;
   /** SLOGAN 矢量几何(368:1394 资产,几何沿 wave3.5 旧表) */
   slogan: LoginStageBox;
   /** WORD_MARK 可见图形框(黑红新资产 423×145 在框内 contain 等比适配) */
@@ -79,7 +79,7 @@ export const LOGIN_STAGE_MAX_DESIGN_HEIGHT = 1800;
  */
 export const LOGIN_STAGE_SHORT = {
   designHeight: 1334,
-  cindy: { x: 75, y: 60, w: 599, h: 720 },
+  mark: { x: 75, y: 60, w: 599, h: 720 },
   slogan: { x: 462.55, y: 408.37, w: 254.01, h: 72.8 },
   word: { x: 208, y: 487, w: 335, h: 115 },
   loginY: 622,
@@ -107,7 +107,7 @@ export const LOGIN_STAGE_SHORT = {
  */
 export const LOGIN_STAGE_LONG = {
   designHeight: 1624,
-  cindy: { x: 0, y: 106, w: 750, h: 902 },
+  mark: { x: 0, y: 106, w: 750, h: 902 },
   slogan: { x: 444.9, y: 568, w: 269.66, h: 77.29 },
   word: { x: 182, y: 669.17, w: 387, h: 132.18 },
   loginY: 827,
@@ -162,7 +162,7 @@ export function resolveLoginStage(
     });
     return {
       ...base,
-      cindy: cs(LOGIN_STAGE_SHORT.cindy),
+      mark: cs(LOGIN_STAGE_SHORT.mark),
       slogan: cs(LOGIN_STAGE_SHORT.slogan),
       word: cs(LOGIN_STAGE_SHORT.word),
       // 紧凑底距 18 锚定底部,再钳到短屏档落位 622(dh→1334⁻ 自然收敛,见函数注释)
@@ -179,7 +179,7 @@ export function resolveLoginStage(
   );
   return {
     ...base,
-    cindy: lerpBox(LOGIN_STAGE_SHORT.cindy, LOGIN_STAGE_LONG.cindy, t),
+    mark: lerpBox(LOGIN_STAGE_SHORT.mark, LOGIN_STAGE_LONG.mark, t),
     slogan: lerpBox(LOGIN_STAGE_SHORT.slogan, LOGIN_STAGE_LONG.slogan, t),
     word: lerpBox(LOGIN_STAGE_SHORT.word, LOGIN_STAGE_LONG.word, t),
     loginY: lerp(LOGIN_STAGE_SHORT.loginY, LOGIN_STAGE_LONG.loginY, t),
@@ -225,7 +225,7 @@ export function resolveLoginSurfaceMode(
 export interface LoginPadStageSpec {
   width: number;
   height: number;
-  cindy: LoginStageBox;
+  mark: LoginStageBox;
   slogan: LoginStageBox;
   word: LoginStageBox;
   /** Log_in 组(680×560 设计系)在 stage 坐标的落位 x/y */
@@ -248,7 +248,7 @@ export interface LoginPadStageSpec {
 export const LOGIN_PAD_PORTRAIT_STAGE: LoginPadStageSpec = {
   width: 744,
   height: 1133,
-  cindy: { x: 99, y: 80, w: 546, h: 656.814514 },
+  mark: { x: 99, y: 80, w: 546, h: 656.814514 },
   slogan: { x: 465.42, y: 434.6, w: 247.03, h: 70.8 },
   word: { x: 237.6, y: 514.11, w: 269.51, h: 92.05 },
   loginX: 105,
@@ -267,7 +267,7 @@ export const LOGIN_PAD_PORTRAIT_STAGE: LoginPadStageSpec = {
 export const LOGIN_PAD_LANDSCAPE_STAGE: LoginPadStageSpec = {
   width: 1180,
   height: 820,
-  cindy: { x: 86, y: 73, w: 481.430176, h: 579.000061 },
+  mark: { x: 86, y: 73, w: 481.430176, h: 579.000061 },
   slogan: { x: 279.54, y: 478.53, w: 339.16, h: 97.2 },
   word: { x: 736.73, y: 192.57, w: 297.32, h: 101.55 },
   loginX: 662,
@@ -297,7 +297,7 @@ export interface LoginSurfaceLayout {
   /** stage 原点物理偏移(phone: 0;pad: 居中) */
   offsetX: number;
   offsetY: number;
-  cindy: LoginStageBox;
+  mark: LoginStageBox;
   slogan: LoginStageBox;
   word: LoginStageBox;
   /** Log_in 组(680×560 设计系)在 stage 坐标的落位与内容追加缩放 */
@@ -330,7 +330,7 @@ function padSurface(
     scale,
     offsetX: (viewportWidth - spec.width * scale) / 2,
     offsetY: (viewportHeight - spec.height * scale) / 2,
-    cindy: spec.cindy,
+    mark: spec.mark,
     slogan: spec.slogan,
     word: spec.word,
     loginX: spec.loginX,
@@ -373,7 +373,7 @@ export function resolveLoginSurface(
         ...padSurface('pad-landscape', LOGIN_PAD_LANDSCAPE_STAGE, viewportWidth, viewportHeight),
         mode, scale: 1, offsetX: 0, offsetY: 0,
         stageWidth: viewportWidth, stageHeight: viewportHeight,
-        cindy: { x: 16, y: brandTop, w: brandWidth, h: heroHeight },
+        mark: { x: 16, y: brandTop, w: brandWidth, h: heroHeight },
         word: { x: 16, y: brandTop + heroHeight - 8, w: brandWidth, h: brandWidth / 2.93 },
         slogan: { x: 16, y: brandTop + heroHeight + brandWidth / 2.93, w: brandWidth, h: brandWidth * 97.2 / 339.16 },
         loginX: viewportWidth - groupWidth - 16,
@@ -402,7 +402,7 @@ export function resolveLoginSurface(
     ? viewportHeight / stage.scale
     : stage.designHeight;
   const splashOffset = Math.round(
-    (splashHeight - stage.cindy.h) / 2 - stage.cindy.y,
+    (splashHeight - stage.mark.h) / 2 - stage.mark.y,
   );
   return {
     mode,
@@ -413,7 +413,7 @@ export function resolveLoginSurface(
     scale: stage.scale,
     offsetX: 0,
     offsetY: 0,
-    cindy: stage.cindy,
+    mark: stage.mark,
     slogan: stage.slogan,
     word: stage.word,
     loginX: LOGIN_GROUP.x,

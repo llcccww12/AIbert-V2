@@ -1,5 +1,5 @@
 /**
- * Cindy Auto-Review Core 单测 —— 直接测 harness 无关的 action 级 API(reviewAction /
+ * AIbert Auto-Review Core 单测 —— 直接测 harness 无关的 action 级 API(reviewAction /
  * classifyShellCommand),各 harness adapter 都消费这套。三条不变量:
  *   1. 绿灯只放行确定安全的(read/session-state/区内 file-write/明确只读 exec)。
  *   2. 越界 file-write / network / 不确定 exec / other 标为 prompt，交轻量 AI 做三态裁决。

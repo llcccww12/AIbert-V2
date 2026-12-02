@@ -1,4 +1,4 @@
-import { stripCodexGatewayWirePrefix } from '@cindy/model-providers';
+import { stripCodexGatewayWirePrefix } from '@aibert/model-providers';
 
 /**
  * 把 SDK / 网关 model id 收成简短可读标签, 供 tooltip「按模型成本明细」展示。

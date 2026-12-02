@@ -1,9 +1,9 @@
 import { mkdir, readFile, rename, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import type { Delegation, DelegationRequest, DeviceCertificate, JoinRequest, PushRegistration, DeviceMetadata, SharingOrigins } from '@cindy/agent-net-protocol';
-import { MAX_MEDIA_OBJECT_BYTES } from '@cindy/agent-net-protocol';
-import { emptySharingState, type SharingState, type SharingStorage } from '@cindy/device-link-sharing/repositories';
+import type { Delegation, DelegationRequest, DeviceCertificate, JoinRequest, PushRegistration, DeviceMetadata, SharingOrigins } from '@aibert/agent-net-protocol';
+import { MAX_MEDIA_OBJECT_BYTES } from '@aibert/agent-net-protocol';
+import { emptySharingState, type SharingState, type SharingStorage } from '@aibert/device-link-sharing/repositories';
 import type { TenantJoinRequest } from './identity.js';
 
 export interface DeviceRecord { certificate: DeviceCertificate; name: string; revokedAt: number | null; notBefore?: number; membershipGeneration?: string;

@@ -44,7 +44,7 @@ export interface PersonalChannelState {
  * 伙伴主任务(主人私聊落点)的 vendorOptions 标记: 这个伙伴绑定了哪些平台的机器人。
  *
  * 群 / 话题 / 外部用户专线带 `telegramChatId` / `feishuChatId`, 渠道原生 API 工具
- * (`cindy_telegram_bot` / `cindy_feishu_bot`)据此挂载; 主任务与桌面共用, 不能带专线那套
+ * (`aibert_telegram_bot` / `aibert_feishu_bot`)据此挂载; 主任务与桌面共用, 不能带专线那套
  * 字段(会让桌面上的交互变成无头), 所以只带「绑了哪些渠道」。轮次内原生 API 的目标 chat 与
  * 触发者身份仍只来自逐轮作用域租约(main/im/shared/channelToolScope.ts)。飞书 send_*_to_user
  * 无租约时另由 feishuTransportRouting.ts 查询 canonical 归属, 经伙伴可用连接通知已绑定主人;
@@ -79,7 +79,7 @@ export function hasImChannelVendorOptions(
   return readBotImChannelsFromVendorOptions(vendorOptions).includes(channel);
 }
 
-/** 与 @cindy/im 的 IMStatus 同形, 这里单独声明避免 renderer 依赖传输包类型。 */
+/** 与 @aibert/im 的 IMStatus 同形, 这里单独声明避免 renderer 依赖传输包类型。 */
 export type BotImConnectionStatus =
   | { kind: 'idle' }
   | { kind: 'connecting' }

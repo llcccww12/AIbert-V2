@@ -4,8 +4,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { get } from 'node:http';
 import { runInNewContext } from 'node:vm';
-import { statEntry } from '@cindy/file-browser-core';
-import { HTML_SNAPSHOT_CSP, withSnapshotHtmlCsp } from '@cindy/maker-shared/file-preview';
+import { statEntry } from '@aibert/file-browser-core';
+import { HTML_SNAPSHOT_CSP, withSnapshotHtmlCsp } from '@aibert/maker-shared/file-preview';
 import {
   createHtmlPreview,
   copyPreviewFile,

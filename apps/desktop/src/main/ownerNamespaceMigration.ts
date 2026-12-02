@@ -16,8 +16,8 @@ import {
   NO_LEGACY_GHOST_RECOVERY,
   type LegacyGhostRecoveryStatus,
 } from '../shared/legacyGhostRecovery.js';
-import { readLegacyGhostApprovalProjection } from './cindy-brain/GhostManager.js';
-import { withGhostInstallLock } from './cindy-brain/ghostInstallLock.js';
+import { readLegacyGhostApprovalProjection } from './plugin-runtime/GhostManager.js';
+import { withGhostInstallLock } from './plugin-runtime/ghostInstallLock.js';
 import {
   GHOST_MANIFEST_MAX_BYTES,
   readBoundedFileNoFollow,
@@ -25,6 +25,7 @@ import {
 } from './utils/readBoundedFile.js';
 import { readAtomicFileSync } from './utils/atomicWriteFile.js';
 import { sharedLegacyGhostRootDirs } from './ownerProjectionRoots.js';
+import { locateInstalledGhostRepoRoot, PREVIOUS_PLUGIN_RUNTIME_DIR } from './plugin-runtime/repoRoot.js';
 import {
   findConcurrentLiveInstancePids,
   hasFreshStaleProcessProof,
@@ -50,7 +51,7 @@ const LEGACY_PATHS = [
   'dialogues',
   'learn',
   'maker-memory',
-  'cindy-brain',
+  PREVIOUS_PLUGIN_RUNTIME_DIR,
   'brain',
   'builtin-tools-settings.json',
   'slack-hook.json',
@@ -851,7 +852,7 @@ export function listLegacyGhostTombstoneRoots(
   userDataDir = app.getPath('userData'),
 ): string[] {
   const ownerKey = dataOwnerStorageKey(ownerId);
-  const targetRoot = path.join(userDataDir, 'owners', ownerKey, 'cindy-brain');
+  const targetRoot = locateInstalledGhostRepoRoot(path.join(userDataDir, 'owners', ownerKey));
   const sharedDiscovery = scanLegacyGhostDirsInRoots(sharedLegacyGhostRootDirs(userDataDir));
   const scopedDiscovery = scanLegacyGhostDirsInRoots([
     ownerScopedLegacyGhostRootDir(userDataDir, ownerKey),
@@ -947,7 +948,7 @@ export function getLegacyGhostRecoveryStatus(
   const scopedDiscovery = scanLegacyGhostDirsInRoots([
     ownerScopedLegacyGhostRootDir(root, ownerKey),
   ]);
-  const targetRoot = path.join(root, 'owners', ownerKey, 'cindy-brain');
+  const targetRoot = locateInstalledGhostRepoRoot(path.join(root, 'owners', ownerKey));
   const sharedLegacyGhosts = sharedDiscovery.ghosts;
   const scopedLegacyGhosts = scopedDiscovery.ghosts;
   const legacyGhosts = options.rejectReservedIds
@@ -1162,7 +1163,7 @@ export async function recoverLegacyGhostPlugins(
   // owner claim when an unrelated installed plugin has a corrupt ghost.json
   // (e.g. leftover FIFO after a sync conflict).  Pattern from
   // getLegacyGhostRecoveryStatusForActiveSession (checklist item 6.5a).
-  const targetRoot = path.join(userDataDir, 'owners', ownerKey, 'cindy-brain');
+  const targetRoot = locateInstalledGhostRepoRoot(path.join(userDataDir, 'owners', ownerKey));
   const earlyRecoveryMarkerRead = readLegacyGhostRecoveryMarkerSync(
     userDataDir,
     ownerKey,
@@ -2328,7 +2329,9 @@ export async function claimLegacyOwnerNamespace(
       const result = await moveWithoutOverwrite(
         deps,
         source,
-        path.join(targetRoot, relativePath),
+        relativePath === PREVIOUS_PLUGIN_RUNTIME_DIR
+          ? locateInstalledGhostRepoRoot(targetRoot)
+          : path.join(targetRoot, relativePath),
         throttledAbortCheck,
         () => {
           if (!hasSafeRecoveryTargetChainSync(userDataDir, targetRoot)) {

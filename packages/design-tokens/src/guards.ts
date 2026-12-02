@@ -488,7 +488,7 @@ export function validateStructure(layers: BuiltLayers): StructureIssue[] {
 
 const RUNTIME_PACKAGE_DIRS = ['apps/desktop', 'apps/mobile', 'packages'];
 
-export const DESIGN_TOKENS_MODULE_ID = '@cindy/design-tokens';
+export const DESIGN_TOKENS_MODULE_ID = '@aibert/design-tokens';
 
 function dependencyHits(pkgJson: Record<string, unknown>, rel: string): string[] {
   const hits: string[] = [];
@@ -504,7 +504,7 @@ function dependencyHits(pkgJson: Record<string, unknown>, rel: string): string[]
 /**
  * 零运行时接线守卫必须拒绝所有合法的包导入与依赖入口，而不是只识别少数
  * 静态文本形态。逐一列出每种形态（模块 id 后允许子路径，如
- * '@cindy/design-tokens/package.json' 这类 subpath 消费同样算接线）：
+ * '@aibert/design-tokens/package.json' 这类 subpath 消费同样算接线）：
  *  - from 子句：静态具名 / 默认 / 命名空间 / type-only import 与 re-export
  *    （`\s` 覆盖跨行变体，不要求以 import 开头，避免漏掉 export…from）；
  *  - import '<id>' 副作用导入；
@@ -520,12 +520,12 @@ function dependencyHits(pkgJson: Record<string, unknown>, rel: string): string[]
  * 成员调用宁可误报（守卫拦截的是真接线，member-require 是合法接线形态）。
  */
 const IMPORT_ENTRY_PATTERNS: readonly RegExp[] = [
-  /from\s*['"`]@cindy\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
-  /(?<![\w$])import\s*['"`]@cindy\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
-  /(?<![\w$])import\s*\(\s*['"`]@cindy\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
-  /(?<![\w$])import\.meta\.resolve\s*\(\s*['"`]@cindy\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
-  /(?<![\w$])require\s*\(\s*['"`]@cindy\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
-  /(?<![\w$])require\s*\.\s*resolve\s*\(\s*['"`]@cindy\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
+  /from\s*['"`]@aibert\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
+  /(?<![\w$])import\s*['"`]@aibert\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
+  /(?<![\w$])import\s*\(\s*['"`]@aibert\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
+  /(?<![\w$])import\.meta\.resolve\s*\(\s*['"`]@aibert\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
+  /(?<![\w$])require\s*\(\s*['"`]@aibert\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
+  /(?<![\w$])require\s*\.\s*resolve\s*\(\s*['"`]@aibert\/design-tokens(?:\/[^'"`\s]*)?['"`]/,
   /packages\/design-tokens\/(?:src|dist|build)\//,
 ];
 
@@ -593,7 +593,7 @@ const SPECIFIER_PREFIX_RE =
  * 剥除源码里的注释与「数据语境」字符串字面量，保留 import 说明符。
  *
  * 为什么需要：零接线守卫的两个检测通道都吃原始文本，注释或错误消息里
- * 出现完整 import 语句（如 `// import '@cindy/design-tokens';`）会被当成
+ * 出现完整 import 语句（如 `// import '@aibert/design-tokens';`）会被当成
  * 真实接线（review P1 实锤），无运行时接线的改动被 CI 阻断。
  *
  * 规则（轻量状态机，非完整 AST）：

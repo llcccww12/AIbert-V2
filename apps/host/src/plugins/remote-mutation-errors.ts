@@ -1,4 +1,4 @@
-import type { InstallRejection, UninstallRejection } from '../../../desktop/src/main/cindy-brain/GhostManager.js';
+import type { InstallRejection, UninstallRejection } from '../../../desktop/src/main/plugin-runtime/GhostManager.js';
 import { throwIpcError } from '../../../desktop/src/main/utils/ipcValidate.js';
 
 export function throwHostPluginInstallError(rejection: InstallRejection): never {

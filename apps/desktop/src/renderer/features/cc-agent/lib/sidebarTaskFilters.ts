@@ -1,10 +1,10 @@
-import { taskSnoozeUntil } from '@cindy/maker-shared/live-task-priority';
+import { taskSnoozeUntil } from '@aibert/maker-shared/live-task-priority';
 import {
   isTeammateProjectPath,
   teammateFolderName,
   teammateFolderOfProjectPath,
-} from '@cindy/maker-shared/teammate-project';
-import { sessionTaskProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+} from '@aibert/maker-shared/teammate-project';
+import { sessionTaskProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { matchesTaskCreators } from '@/features/bots/botFollowScopes';
 import type { TaskListMode } from '@/hooks/useTaskListMode';
 import type { Session } from '@/lib/ccAgent.types';

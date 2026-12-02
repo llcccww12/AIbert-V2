@@ -8,14 +8,14 @@
  */
 import {
   isLoopbackProviderUrl,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   SETUP_TRANSFER_BUILTIN_KEY_IDS,
   SETUP_TRANSFER_VERSION,
   type SetupSnapshot,
   type SetupSnapshotPlugin,
   type SetupSnapshotProvider,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import type { GhostInstallConsentFacts } from '../../shared/ghostInstallConsent.js';
 import type {

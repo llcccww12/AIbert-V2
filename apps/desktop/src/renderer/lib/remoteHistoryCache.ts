@@ -1,5 +1,5 @@
-import type { HistoryMessageSource, HistoryViewSnapshot } from '@cindy/maker-shared/message-window';
-import { historyWorkSummaries } from '@cindy/maker-shared/message-window';
+import type { HistoryMessageSource, HistoryViewSnapshot } from '@aibert/maker-shared/message-window';
+import { historyWorkSummaries } from '@aibert/maker-shared/message-window';
 import {
   decodeRemoteHistory,
   encodeRemoteHistory,

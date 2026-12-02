@@ -1,4 +1,4 @@
-import type { AgentKind, Provider, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, Provider, ProviderView } from '@aibert/model-providers';
 
 export const OPENCODE_GO_USAGE_WINDOWS = ['rolling', 'weekly', 'monthly'] as const;
 export type OpenCodeGoUsageWindowId = (typeof OPENCODE_GO_USAGE_WINDOWS)[number];

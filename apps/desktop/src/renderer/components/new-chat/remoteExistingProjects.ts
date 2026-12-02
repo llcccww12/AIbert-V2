@@ -14,7 +14,7 @@
  */
 
 import { extractDisplayName } from '@/features/cc-agent/lib/projectGrouping';
-import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@cindy/maker-shared/device-link-contract';
+import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@aibert/maker-shared/device-link-contract';
 import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { remoteProjectsStore } from '@/features/device-link/remoteProjectsStore';
 import type { Session } from '@/lib/ccAgent.types';

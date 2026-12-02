@@ -6,7 +6,7 @@
 页面在监听器中 `preventDefault()` 后通过工具桥接提交；宿主在 window 冒泡监听末尾（含页面自己的 window 监听器之后）取消尚未取消的默认提交，
 并令直接 `form.submit()` 不执行；`method="dialog"` 只关闭对话框、不导航，保留原生行为。前置代码在显式 open 和隐式 write/writeln 替换文档后恢复监听。Desktop（本机与远程）和 Mobile
 始终保留 CSP `form-action 'none'`，禁止任何地址的原生表单提交，不新增网络出口。
-旧执行端和旧查看端没有该沙箱能力，依赖 submit 事件的插件需声明 `minCindyVersion: 0.1.122-beta`，两端升级。
+旧执行端和旧查看端没有该沙箱能力，依赖 submit 事件的插件需声明 `minHostVersion: 0.1.122-beta`，两端升级。
 
 McpAppDocument 增量增加可选的 sdk: { source }，由执行电脑从与 AppBridge 同版本的
 官方依赖提供，随临时 View 转发，不写入卡片。新查看端为所有页面准备表单前置代码和 SDK importmap，
@@ -17,7 +17,7 @@ open 结果沿用现有 invokeTransfer gzip 协商，自建中转继续透明转
 不影响自带 SDK、作者映射或不用 SDK 的页面。显式或隐式整页替换、外部模块和计算 import 均无需源码探测。
 页面本身的远程预算维持原限制；页面合格但附带 SDK 超限时，仅省略 sdk 并记录明确原因，仍打开页面。
 由于不再检测是否使用 SDK，此取舍优先保证存量页面可用；该 View 若依赖裸 SDK import，导入会失败。
-完整宿主 SDK 能力需执行端和查看端都升级，插件 minCindyVersion 为 0.1.122-beta。
+完整宿主 SDK 能力需执行端和查看端都升级，插件 minHostVersion 为 0.1.122-beta。
 重复 ui/initialize 仅更换当前 View 的文档代次：取消旧请求、审批并丢弃旧回复，已发出的初始工具输入/结果不重放，未发出的在初始化后送达，
 保留卡片、已授予的附件投影与最新 hostContext；不改变安装批准、持久记录、channel 或手机原生配置。
 新 Host 的每个事件都携带 generation（首份文档为 0）。查看端在转发前按当前代次丢弃途中旧回复；
@@ -35,7 +35,7 @@ Host UI 以整版安装/更新批准有效、已启用及当前 manifest 声明�
 原生入口、具名页面工具及无任务全局工具不套用 Agent MCP 策略或调用时确认，仍校验归属、版本、声明与来源 ticket。
 原生控件订阅/状态沿现有管子与本机用途受限 IPC，消息正文不新增落库前查询。
 `message.menu` 复用贡献项的显式批准和原动作执行；只接菜单动作，关闭的菜单不成为状态消费者。
-作者契约与兼容范围见[插件界面扩展](../../../apps/desktop/resources/system-skills/cindy-plugin-creator/references/plugin-host-ui.md)。
+作者契约与兼容范围见[插件界面扩展](../../../apps/desktop/resources/system-skills/plugin-creator/references/plugin-host-ui.md)。
 
 客户端新增独立 `maker:mcp-apps:v1` channel，复用 device-link 的同账号调用与错误协议，
 不改变已有 channel、relay 帧或服务端 schema；Mobile 原生承载与指纹影响见本节末尾。
@@ -222,7 +222,7 @@ Host 侧 installationSource 的 namespace 校验、插件详情与安装确认�
 旧手机允许未知可选字段，仍按原 trust 四值校验。新手机连接旧 Host 时缺来源的确认显示来源未知，不猜市场身份。
 
 资源可选 `hostFullscreenButton` 映射为 `_meta["cindy/host-fullscreen-button"]`；默认 true，false 只控制宿主按钮。
-旧 manifest 解析器保留未知资源字段，因此不会拒装；若作者必须隐藏旧宿主按钮，需按实际发布版本设置 minCindyVersion。
+旧 manifest 解析器保留未知资源字段，因此不会拒装；若作者必须隐藏旧宿主按钮，需按实际发布版本设置 minHostVersion。
 新 Host 在既有 `ui/notifications/host-context-changed` 中发布可选 `cindy/host-controls: {fullscreenButton:boolean}`，
 取当前资源设置、Host 与 App 显示模式能力交集。新查看端仅在明确 true 时显示按钮；旧 Host 缺字段时隐藏，旧查看端忽略。
 本机和远控 Desktop 沿原沙箱消息观察通道接收，不新增 channel、操作或 relay 字段，按钮走原 displayMode 校验。

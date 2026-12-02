@@ -9,7 +9,7 @@ Authorization of third-party providers and plugins is unaffected.
 ## Login recovery
 
 The client's `instance-runtime/auth-recovery.ts` restores the login of an existing
-`resource-v1` instance through `POST /v1/recover` on `/tmp/cindy-auth-recovery/control.sock`,
+`resource-v1` instance through `POST /v1/recover` on `/tmp/aibert-auth-recovery/control.sock`,
 a Unix socket only the instance user can open.
 
 - The request must name this instance's membership and device and expires within

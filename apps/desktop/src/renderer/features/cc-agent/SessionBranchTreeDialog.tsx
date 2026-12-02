@@ -3,7 +3,7 @@ import { Bot, ChevronRight, GitBranch, MessageSquare, Pi, Sparkles, UserRound, X
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import type { SessionTreeNode, SessionTreeSnapshot } from '@cindy/maker-core';
+import type { SessionTreeNode, SessionTreeSnapshot } from '@aibert/maker-core';
 
 import type { Session } from '@/lib/ccAgent.types';
 import { cn } from '@/lib/utils';

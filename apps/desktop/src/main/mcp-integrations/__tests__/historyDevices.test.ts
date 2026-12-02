@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DL_HISTORY_QUERY_CHANNEL, DeviceLinkError } from '@cindy/device-link';
+import { DL_HISTORY_QUERY_CHANNEL, DeviceLinkError } from '@aibert/device-link';
 import type { DeviceLinkDeviceView } from '../../../shared/deviceLinkIpc.js';
 import { createHistoryRemoteDeps } from '../historyDevices.js';
 

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import * as logger from '../../logger.js';
 import { createImageCacheStore } from '../../imageCacheStore.js';
-import { createBlobStore } from '../../cindy-media/blobStore.js';
+import { createBlobStore } from '../../local-media/blobStore.js';
 import { isRemoteAttachmentRef, parseRemoteAttachmentRef } from '../../device-link/remoteAttachment.js';
 import { buildAttachmentOssRef } from '../../../shared/attachmentOssRef.js';
 import { createAttachmentNormalizer } from '../normalizeAttachments.js';
@@ -32,16 +32,16 @@ import {
   type SessionSendOptions,
   type SessionSendResult,
   type UserMessage,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { Client as McpClient } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createOrcaMcpServer, type OrcaMcpDeps } from '../../../../../../packages/lizi-mcps/src/orca/server.js';
 import { applyLeadVendorOptions, createAcpLeadBriefingHandoff, prepareAcpRoleBriefingForStart, renderOrcaRoleInstructions } from '../orcaSessionStartOptions.js';
-import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE, projectPersistedAgentFacingUserText } from '@cindy/maker-shared/agent-input-projection';
-import { formatQuotesForSend, stripChatQuoteMarkerLines } from '@cindy/maker-shared/chat-quotes';
+import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE, projectPersistedAgentFacingUserText } from '@aibert/maker-shared/agent-input-projection';
+import { formatQuotesForSend, stripChatQuoteMarkerLines } from '@aibert/maker-shared/chat-quotes';
 import type { AgentInputQueuedMessage } from '../../../shared/agentInputQueue';
 import { parseOrcaRemoteLead } from '../../../shared/orcaRemoteWorker';
-import { captureMessageDispatchRoute, messageDispatchRouteMismatch, readMessageDispatchRoute } from '@cindy/maker-shared/message-source';
+import { captureMessageDispatchRoute, messageDispatchRouteMismatch, readMessageDispatchRoute } from '@aibert/maker-shared/message-source';
 import { describe, expect, it, vi } from 'vitest';
 import { GitSnapshotCoordinator } from '../../git-snapshot/gitSnapshotCoordinator';
 import { AUTO_REVIEW_DELEGATED_CONTINUATION, restoreAutoReviewUserIntent, type AutoReviewHistoryMessage } from '../autoReviewUserIntent.js';
@@ -67,11 +67,11 @@ import ts from 'typescript';
 import { createWorkingDirectoryRecovery } from '../workingDirectoryRecovery';
 import { createPreflightHarness, filesystemError } from './helpers/workingDirectoryPreflightHarness';
 import { createSharedReconnectFixture } from './helpers/sharedReconnectFixture';
-import { buildCindyMakeTaskNote } from '../../cindy-make/taskNote';
+import { buildCindyMakeTaskNote } from '../../personal-build/taskNote';
 import { getMainClassicalStyle, getResolvedMainLocale } from '../../i18n.desktop';
 import { buildMobileClientPromptNote } from '../mobileClientPromptNote';
-import { createRuntimePluginControl } from '../../cindy-brain/runtimeControl.js';
-import { createRuntimeContextProviders } from '../../cindy-brain/runtimeContext.js';
+import { createRuntimePluginControl } from '../../plugin-runtime/runtimeControl.js';
+import { createRuntimeContextProviders } from '../../plugin-runtime/runtimeContext.js';
 import { createTaskRuntimePlugins } from '../runtimePlugins.js';
 import * as mcpApps from '../../mcp-apps/runtime.js';
 import { createWireNoteMemory } from '../wireNoteMemory';
@@ -1266,9 +1266,9 @@ describe('maker SEND transaction', () => {
 
   // #8549 (unit): provider dispatch must retain the direct command and pin.
   // Review found the missing state: a fresh engine-switch handoff preceding
-  // /cindy:learn. Keep it pending until an accepted ordinary message delivers it.
+  // /aibert:learn. Keep it pending until an accepted ordinary message delivers it.
   const learnDispatchCases = (['claude-code', 'pi'] as const).flatMap((agentKind) =>
-    ['/learn release flow', '/skill:learn release flow', '/cindy:learn'].flatMap((command) =>
+    ['/learn release flow', '/skill:learn release flow', '/aibert:learn'].flatMap((command) =>
       [false, true].map((hasHandoff) => ({ agentKind, command, hasHandoff })),
     ),
   );
@@ -3844,7 +3844,7 @@ describe('maker SEND transaction', () => {
           if (method === 'initialize') reply({ protocolVersion: 1, agentCapabilities: { mcpCapabilities: { http: true }, sessionCapabilities: { resume: {} } } });
           if (method === 'session/new') reply({ sessionId: nativeId });
           if (method === 'session/resume') {
-            hasOrca = (params.mcpServers as Array<{ name: string }>).some(server => server.name === 'cindy_orca');
+            hasOrca = (params.mcpServers as Array<{ name: string }>).some(server => server.name === 'aibert_orca');
             reply({});
           }
           if (method === 'session/prompt') {
@@ -3863,7 +3863,7 @@ describe('maker SEND transaction', () => {
       runtimeConfig: {}, binaryPath: '', logger: createConsoleLogger('acp-test'), clientInfo: { name: 'test', version: '1' },
       endpoints: { connect: async () => connect() },
       preparePiExtraSpawnConfig: async (_providers, ctx) => ctx?.vendorOptions?.orcaRole === 'lead' ? {
-        mcpBridge: { token: 'fixture', servers: [{ name: 'cindy_orca', url: 'http://127.0.0.1:1/mcp/cindy_orca' }] },
+        mcpBridge: { token: 'fixture', servers: [{ name: 'aibert_orca', url: 'http://127.0.0.1:1/mcp/cindy_orca' }] },
       } : null,
     });
     const opts = { id, agentKind: 'acp' as const, workDir, workingDir: workDir, model: '', providerId: 'acp-plugin:example:example' };

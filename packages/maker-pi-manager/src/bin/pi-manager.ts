@@ -7,7 +7,7 @@
  *   pi-manager --version                  # print version + protocolVersion JSON
  *   pi-manager --help                     # usage
  *
- * Bundled via `pnpm --filter @cindy/maker-pi-manager bundle` → dist/pi-manager.mjs
+ * Bundled via `pnpm --filter @aibert/maker-pi-manager bundle` → dist/pi-manager.mjs
  * (esbuild --bundle --platform=node, single self-contained ESM file).
  *
  * Structure mirrors packages/maker-cc-manager/src/bin/cc-mgr.ts deliberately —

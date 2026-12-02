@@ -1,4 +1,4 @@
-import { BUNDLED_CATALOG, buildUserProvider, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, type ProviderView } from '@aibert/model-providers';
 import { ProvidersSection } from '../../../src/renderer/components/settings/ProvidersSection';
 import { ModelSelector } from '../../../src/renderer/components/new-chat/ModelSelector';
 import { mountPage, subscription, forbid, ctx } from '../../ui-page/harness';

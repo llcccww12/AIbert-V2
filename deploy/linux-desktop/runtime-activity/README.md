@@ -29,7 +29,7 @@ the live status and the maintenance gate before acting on it.
 injected module, also used by `runtime-maintenance`.
 
 ```sh
-CINDY_ACTIVITY_TEST_SOURCE="$PWD" node --test deploy/linux-desktop/runtime-activity/*.test.mjs
+AIBERT_ACTIVITY_TEST_SOURCE="$PWD" node --test deploy/linux-desktop/runtime-activity/*.test.mjs
 ```
 
 Without the variable the tests of real client sources are skipped.

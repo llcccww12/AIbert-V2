@@ -17,9 +17,9 @@
 | --- | --- | --- |
 | 账号与凭据 | `authManager`、`appSessionState`、`maker-host/auth-adapters`、`codex-account-auth` | 当前 owner、access token、agent 凭证适配器（Claude/Codex/Pi） |
 | 二进制与工具链 | `agent-binaries/index`、`codex-cli-launcher` | 已校验的二进制路径（Host 已有 `binaryStatus`） |
-| 插件/意识 | `cindy-brain/index`、`maker-ipc/register`、`maker-ipc/botSkillService` | 插件注册表、MCP provider 列表、插件工具审批 |
+| 插件/意识 | `plugin-runtime/index`、`maker-ipc/register`、`maker-ipc/botSkillService` | 插件注册表、MCP provider 列表、插件工具审批 |
 | 设备与远程 | `device-link/*`、`remote-ssh/*`、`maker-ipc/orcaRemoteWorkerBridge` | 远程调用/设备目录（Host 先可返回未配置） |
-| 媒体与附件 | `cindy-media/blobStore`、`maker-ipc/normalizeAttachments`、`reviewer/reviewPdfProcess` | 附件落盘与读取（Host 可先用同一 userData） |
+| 媒体与附件 | `local-media/blobStore`、`maker-ipc/normalizeAttachments`、`reviewer/reviewPdfProcess` | 附件落盘与读取（Host 可先用同一 userData） |
 | 模型与供应商 | `createDesktopProviderService`、`model-discovery/*`、`runtime-configs`、`outbound-proxy-resolver` | 目录快照、路由解析、出站代理 |
 | 宿主交互 | `i18n`、`local-agent/service`、`agent-app-update/*`、`maker-ipc/interactionRouter` | 交互请求（Host 走 API/SSE 或明确拒绝） |
 
@@ -48,12 +48,12 @@
 
 - `pnpm --filter desktop run typecheck`（约 7 分钟，改动后必跑）。
 - `pnpm --filter desktop exec vitest run src/main/maker-host/__tests__`（现有 4,000+ 用例）。
-- Host 侧：`pnpm --filter @cindy/host test` + 实际启动 `/health` 观察 `runtime.state`。
+- Host 侧：`pnpm --filter @aibert/host test` + 实际启动 `/health` 观察 `runtime.state`。
 - 阶段 5 前补一次真实会话回归（发送/流式/停止），否则不能宣称 Agent Runtime 已迁移。
 
 ## 重要约束：maker-core 只能按子路径导入
 
-在 Host 中 `import ... from '@cindy/maker-core'` 会失败：barrel 会连带加载 `?raw` 形式的 markdown（如 `memory/system-prompt.md`），Node 无法解析该扩展。Host 侧必须使用子路径导出（如 `@cindy/maker-core/claude-cli-login-status`）。新增供 Host 使用的模块时，同时补 `exports` 子路径。
+在 Host 中 `import ... from '@aibert/maker-core'` 会失败：barrel 会连带加载 `?raw` 形式的 markdown（如 `memory/system-prompt.md`），Node 无法解析该扩展。Host 侧必须使用子路径导出（如 `@aibert/maker-core/claude-cli-login-status`）。新增供 Host 使用的模块时，同时补 `exports` 子路径。
 
 ## 已完成：Claude CLI 登录态共享
 

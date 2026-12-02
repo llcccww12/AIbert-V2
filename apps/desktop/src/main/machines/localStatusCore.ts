@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import { promisify } from 'node:util';
-import type { MachineStatus } from '@cindy/device-link';
+import type { MachineStatus } from '@aibert/device-link';
 import { parseVmStatAvailableBytes } from './sshStatus.js';
 
 const run = promisify(execFile);

@@ -1,5 +1,5 @@
-import { copilotModelsUrl, PROVIDER_MODEL_CATALOG, providerPresetModelRecord } from '@cindy/model-providers';
-import type { RequestTransformCtx, RoutingDecision } from '@cindy/anthropic-compat-proxy';
+import { copilotModelsUrl, PROVIDER_MODEL_CATALOG, providerPresetModelRecord } from '@aibert/model-providers';
+import type { RequestTransformCtx, RoutingDecision } from '@aibert/anthropic-compat-proxy';
 
 const copilotResponsesHeaders = providerPresetModelRecord('github-copilot', 'gpt-6.1-sol', 'openai-responses')
   ?.execution.pi.headers;

@@ -11,7 +11,7 @@
  * 5) 统一计算触发器（trigger）的路由名、托管徽标与断连抑制状态。
  */
 import { useCallback, useMemo } from 'react';
-import type { AgentKind, CatalogModel, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, CatalogModel, ProviderView } from '@aibert/model-providers';
 import type { TFunction } from 'i18next';
 
 import {

@@ -19,7 +19,7 @@ import type {
   SubagentToolPhase,
   SubagentTranscriptEntry,
   SubagentTranscriptPageResponse,
-} from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-workspace';
 
 const RUN_DIR_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_STATUS_BYTES = 2 * 1024 * 1024;
@@ -1216,7 +1216,7 @@ async function waitUntilRunnerGone(status: PiSubagentRunStatus): Promise<boolean
  * `Maker.createSession`, so it identifies a *handle*, not an app instance.
  *
  * Agent-home-wide sweeps (quit, account boundary) need the coarser question
- * "did *this* Cindy process start the run?", because `pi-agent-home` is shared
+ * "did *this* AIbert process start the run?", because `pi-agent-home` is shared
  * by dev + packaged + every `--passive` instance. Prefixing the owner id with
  * the host pid answers that without a durable schema change: the id stays an
  * opaque, equality-compared string for the runner and the in-Pi extension, and
@@ -2610,7 +2610,7 @@ async function acquirePiSubagentResumeClaim(
       ...(holder.hostStartTimeSec !== undefined ? { startTimeSec: holder.hostStartTimeSec } : {}),
     })) {
       throw new PiSubagentResumeClaimedError(
-        'Another running Cindy instance is already resuming this Subagent generation.',
+        'Another running AIbert instance is already resuming this Subagent generation.',
       );
     }
     if (attempt === 0) {
@@ -2830,7 +2830,7 @@ async function resumeClaimedPiSubagentRun(
   }
   const sourceConfigHome = path.join(sourceDir, 'pi-home');
   const sourceModelsFile = path.join(sourceConfigHome, 'models.json');
-  const sourceBridgeFile = path.join(sourceDir, 'cindy-bridge.ts');
+  const sourceBridgeFile = path.join(sourceDir, 'aibert-bridge.ts');
   const sourceRunnerFile = path.join(sourceDir, 'runner.cjs');
   const [configHomeStat, modelsStat, bridgeStat, canonicalConfigHome, canonicalModelsFile, canonicalBridgeFile] = await Promise.all([
     fs.lstat(sourceConfigHome),
@@ -2926,7 +2926,7 @@ async function resumeClaimedPiSubagentRun(
   const runId = randomUUID();
   const runDir = path.join(root, runId);
   const childConfigHome = path.join(runDir, 'pi-home');
-  const bridgeExtension = path.join(runDir, 'cindy-bridge.ts');
+  const bridgeExtension = path.join(runDir, 'aibert-bridge.ts');
   const permissionFile = path.join(runDir, 'permission.json');
   const runnerFile = path.join(runDir, 'runner.cjs');
   const config: ResumeRunnerConfig & Record<string, unknown> = {
@@ -2987,7 +2987,7 @@ async function resumeClaimedPiSubagentRun(
     launch.assertWriteAuthority?.();
     const agentHome = piSubagentAgentHomeFromRunRoot(root);
     if (isPiSubagentLaunchFenceActive(agentHome, process.pid)) {
-      throw new Error('Cindy is restarting for an update; retry this resume shortly.');
+      throw new Error('AIbert is restarting for an update; retry this resume shortly.');
     }
     if (isPiSubagentDeletedTombstonePresent(agentHome, path.basename(root))) {
       throw new Error('The parent task was deleted; this resume will not start.');
@@ -3018,7 +3018,7 @@ async function resumeClaimedPiSubagentRun(
     // before spawn so a deleted parent never starts a runner. Refusal falls
     // into the rollback below.
     if (isPiSubagentLaunchFenceActive(agentHome, process.pid)) {
-      throw new Error('Cindy is restarting for an update; retry this resume shortly.');
+      throw new Error('AIbert is restarting for an update; retry this resume shortly.');
     }
     if (isPiSubagentDeletedTombstonePresent(agentHome, path.basename(root))) {
       throw new Error('The parent task was deleted; this resume will not start.');
@@ -3062,7 +3062,7 @@ export async function resumePiSubagentRun(
   // directory; the fence lives one level up, next to every session's runs.
   const agentHome = piSubagentAgentHomeFromRunRoot(root);
   if (isPiSubagentLaunchFenceActive(agentHome, process.pid)) {
-    throw new Error('Cindy is restarting for an update; retry this resume shortly.');
+    throw new Error('AIbert is restarting for an update; retry this resume shortly.');
   }
   if (isPiSubagentDeletedTombstonePresent(agentHome, path.basename(root))) {
     throw new Error('The parent task was deleted; this resume will not start.');
@@ -3216,7 +3216,7 @@ export function requestStopAllPiSubagentRunsSync(
  * Ownership scope for a stop sweep.
  *
  * - `runtimeOwnerId` — exact handle scope (one parent task's own children).
- * - `hostPid` — agent-home-wide scope: everything this Cindy process started,
+ * - `hostPid` — agent-home-wide scope: everything this AIbert process started,
  *   plus anything unattributable or orphaned by a dead process. A run owned by
  *   a different, still-live instance is left alone.
  *
@@ -3261,7 +3261,7 @@ const DEFAULT_KILL_BUDGET_MS = 8_000;
  * control written here; the run is also already hidden from
  * `listPiSubagentRuns`. Its Pi children are reaped by the runner's death closing
  * their stdin (see the stdin-EOF regression in
- * `cindySubagentParentWatchdog.test.ts`). The only other option would be
+ * `aibertSubagentParentWatchdog.test.ts`). The only other option would be
  * signalling child pids read off disk, which the runner header forbids because
  * of pid reuse.
  */
@@ -3504,7 +3504,7 @@ async function readRecoveryProcessInventory(deadline: number): Promise<string[] 
         'using System.ComponentModel;',
         'using System.Runtime.InteropServices;',
         'using System.Security.Principal;',
-        'public static class CindyRecoveryProcessOwners {',
+        'public static class AIbertRecoveryProcessOwners {',
         '  [StructLayout(LayoutKind.Sequential)]',
         '  private struct Info { public uint SessionId; public uint ProcessId; public IntPtr Name; public IntPtr UserSid; }',
         '  [DllImport("wtsapi32.dll", EntryPoint = "WTSEnumerateProcessesW", SetLastError = true)]',
@@ -3563,7 +3563,7 @@ async function readRecoveryProcessInventory(deadline: number): Promise<string[] 
         '}',
         "'@",
         '$processIds = @{}',
-        'foreach ($number in [CindyRecoveryProcessOwners]::CurrentUser()) {',
+        'foreach ($number in [AIbertRecoveryProcessOwners]::CurrentUser()) {',
         '  if ($number -le 0) { throw "invalid process inventory" }',
         '  $processIds[$number] = $true',
         '}',
@@ -3581,7 +3581,7 @@ async function readRecoveryProcessInventory(deadline: number): Promise<string[] 
         // Try the limited native query, then retire confirmed exits before compiling PPL support.
         '$stillLive = New-Object System.Collections.Generic.List[int]',
         'foreach ($number in @($processIds.Keys)) {',
-        '  $command = [CindyRecoveryProcessOwners]::CommandLine($number)',
+        '  $command = [AIbertRecoveryProcessOwners]::CommandLine($number)',
         '  if (-not [string]::IsNullOrWhiteSpace($command)) {',
         '    $commands.Add($command)',
         '    continue',
@@ -3605,7 +3605,7 @@ async function readRecoveryProcessInventory(deadline: number): Promise<string[] 
         "Add-Type -TypeDefinition @'",
         'using System;',
         'using System.Runtime.InteropServices;',
-        'public static class CindyRecoveryProcessProtection {',
+        'public static class AIbertRecoveryProcessProtection {',
         '  [DllImport("kernel32.dll", SetLastError = true)]',
         '  private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);',
         '  [DllImport("kernel32.dll", SetLastError = true)]',
@@ -3625,7 +3625,7 @@ async function readRecoveryProcessInventory(deadline: number): Promise<string[] 
         // Exits were already retired above. Only a still-live PID remains, and
         // only OS-confirmed antimalware may be dropped without a command line.
         '  foreach ($number in $stillLive) {',
-        '    if ([CindyRecoveryProcessProtection]::IsAntimalware([uint32]$number)) { $count-- } else { $complete = $false }',
+        '    if ([AIbertRecoveryProcessProtection]::IsAntimalware([uint32]$number)) { $count-- } else { $complete = $false }',
         '  }',
         '}',
         // ConvertTo-Json unwraps a one-element array and can emit null for an

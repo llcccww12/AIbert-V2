@@ -77,11 +77,11 @@
       "options": {
         "none": "なし",
         "custom": "カスタム壁紙",
-        "cindy-whisper": "ささやき",
-        "cindy-night-glance": "夜のまなざし",
-        "cindy-scarlet-stroll": "赤い夜の散歩",
-        "cindy-neon": "ネオンの横顔",
-        "cindy-prism": "プリズムのかけら"
+        "whisper": "ささやき",
+        "night-glance": "夜のまなざし",
+        "scarlet-stroll": "赤い夜の散歩",
+        "neon": "ネオンの横顔",
+        "prism": "プリズムのかけら"
       }
     },
     "userBubble": {
@@ -114,8 +114,8 @@
       "options": {
         "default": "デフォルト",
         "cat": "黒猫",
-        "wordmark": "Cindy ロゴタイプ",
-        "mark": "Cindy シンボル"
+        "wordmark": "AIbert ロゴタイプ",
+        "mark": "AIbert シンボル"
       }
     }
   },
@@ -197,13 +197,13 @@
     "sectionTitle": "通知",
     "taskDone": "メッセージとタスクの通知",
     "taskDoneHint": "チャットの新着や、タスクの完了・エラー・返信待ちを通知します。",
-    "permissionDenied": "システム設定で Cindy の通知を許可してください。",
+    "permissionDenied": "システム設定で AIbert の通知を許可してください。",
     "unregisterQueued": "オフにしました。オンラインになると登録解除が完了します。",
     "preview": "チャット内容をプレビュー",
     "background": "バックグラウンド通知",
     "backgroundActive": "バックグラウンドでメッセージを受信中",
     "backgroundStop": "受信を停止",
-    "backgroundHint": "Google のプッシュ通知が利用できない可能性がある場合、Cindy が自動で接続を維持します。接続中は常駐通知が表示されます。",
+    "backgroundHint": "Google のプッシュ通知が利用できない可能性がある場合、AIbert が自動で接続を維持します。接続中は常駐通知が表示されます。",
     "googleUnavailable": "Google のプッシュ通知を利用できません。通知設定に従ってバックグラウンド接続を使用します。",
     "backgroundModes": {
       "auto": "自動",
@@ -211,8 +211,8 @@
       "off": "オフ"
     },
     "actionReplyPlaceholder": "返信を入力",
-    "actionNotDelivered": "コンピューターに届きませんでした。Cindy を開いて対応してください。",
-    "actionReplyNotDelivered": "返信を送信できませんでした。Cindy を開いて再送してください：{{text}}",
+    "actionNotDelivered": "コンピューターに届きませんでした。AIbert を開いて対応してください。",
+    "actionReplyNotDelivered": "返信を送信できませんでした。AIbert を開いて再送してください：{{text}}",
     "actionRequestEnded": "このリクエストはすでに処理済みか、期限切れです。"
   },
   "about": {
@@ -280,9 +280,6 @@
     "sectionTitle": "法的情報",
     "privacyPolicy": "プライバシーポリシー",
     "userAgreement": "利用規約",
-    "view": "表示",
-    "openPrivacyPolicy": "プライバシーポリシーを開く",
-    "openUserAgreement": "利用規約を開く",
     "appFilingNumber": "アプリ届出番号",
     "analytics": "利用統計",
     "analyticsHint": "オンにすると、アカウント ID の代わりに仮名を使い、端末の識別子と合わせて起動や再訪の状況を把握し、製品の改善に役立てます。決済には別の仮名を使います。会話、ファイル、プロンプトはこれらの統計に含まれません。\n旧版の記録には元のアカウント ID が含まれます。その記録を閲覧できる人は、同じ端末識別子から新しい仮名と元のアカウントを結び付けられる場合があります。",
@@ -339,7 +336,7 @@
     "deleteConfirmTitle": "用語を削除しますか？",
     "deleteConfirmMessage": "同期されたすべてのデバイスの辞書から「{{term}}」を削除します。",
     "editableHint": "変更はオンラインのコンピューター経由で全デバイスに同期されます。キャッシュ済みの用語はオフラインでも閲覧できます。",
-    "upgradeDesktopHint": "このスマートフォンから用語を編集するには、コンピューターの Cindy をアップデートしてください。キャッシュ済み用語は引き続き閲覧できます。"
+    "upgradeDesktopHint": "このスマートフォンから用語を編集するには、コンピューターの AIbert をアップデートしてください。キャッシュ済み用語は引き続き閲覧できます。"
   },
   "voiceSpeakerFilter": {
     "actionFailed": "変更を保存できませんでした。もう一度お試しください。",
@@ -451,13 +448,13 @@
   "handheld": {
     "sectionTitle": "携帯ゲーム機",
     "label": "ハンドヘルドモード",
-    "entryHint": "携帯ゲーム機のコントローラーで Cindy を操作し、音声キーを長押しして話せます。",
+    "entryHint": "携帯ゲーム機のコントローラーで AIbert を操作し、音声キーを長押しして話せます。",
     "on": "オン",
     "off": "オフ",
     "openAccessibility": "ハンドヘルドモードの設定を開く",
     "title": "ハンドヘルドモード",
     "hint": "コントローラーだけで操作できます。十字キーまたは左スティックでフォーカスを移動し、A で決定、B で戻ります。",
-    "saveFailed": "設定を保存できませんでした。Cindy を閉じるまでは有効です。",
+    "saveFailed": "設定を保存できませんでした。AIbert を閉じるまでは有効です。",
     "reset": "デフォルトに戻す",
     "voiceKey": {
       "title": "音声キー",
@@ -468,8 +465,8 @@
     "display": {
       "title": "画面",
       "secondary": "サブ画面に表示",
-      "hint": "Cindy をサブ画面（2 画面の携帯ゲーム機の下画面など）に移動します。ハンドヘルドモードをオフにするとメイン画面に戻ります。",
-      "none": "このデバイスの画面は 1 つです。Cindy は画面サイズに合わせて表示されます。",
+      "hint": "AIbert をサブ画面（2 画面の携帯ゲーム機の下画面など）に移動します。ハンドヘルドモードをオフにするとメイン画面に戻ります。",
+      "none": "このデバイスの画面は 1 つです。AIbert は画面サイズに合わせて表示されます。",
       "current": "現在の画面",
       "single": "メイン画面"
     },
@@ -570,15 +567,15 @@
     "changeMainDirectory": "変更"
   },
   "navigation": {
-    "unavailable": "対象のパソコンの設定を開けませんでした。オンラインでリモート操作が許可されているか確認し、古いバージョンの場合は Cindy を更新してください。"
+    "unavailable": "対象のパソコンの設定を開けませんでした。オンラインでリモート操作が許可されているか確認し、古いバージョンの場合は AIbert を更新してください。"
   },
   "qrLogin": {
     "scanTitle": "スキャンしてログイン",
-    "hintLogin": "PC の Cindy に表示されたコードをスキャン",
-    "hintLoginDetail": "PC：サイドバーのアバター横のスマホアイコン →「Cindy をリモート操作」",
+    "hintLogin": "PC の AIbert に表示されたコードをスキャン",
+    "hintLoginDetail": "PC：サイドバーのアバター横のスマホアイコン →「AIbert をリモート操作」",
     "cameraNeeded": "スキャンにはカメラが必要です",
     "grantCamera": "カメラを許可",
     "openSettings": "設定を開く",
-    "wrongCode": "Cindy のログインコードではありません"
+    "wrongCode": "AIbert のログインコードではありません"
   }
 }

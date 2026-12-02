@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { brotliDecompressSync, gunzipSync, inflateRawSync, inflateSync } from 'node:zlib';
-import { shortenResponsesItemId, type RecoveryRule, type RequestTransform, type ResponseObserver } from '@cindy/anthropic-compat-proxy';
-import { resolveProviderCompatibilityProfile } from '@cindy/model-compat';
+import { shortenResponsesItemId, type RecoveryRule, type RequestTransform, type ResponseObserver } from '@aibert/anthropic-compat-proxy';
+import { resolveProviderCompatibilityProfile } from '@aibert/model-compat';
 
 function callId(item: unknown): string | undefined {
   if (item && typeof item === 'object' && 'call_id' in item && typeof item.call_id === 'string') {

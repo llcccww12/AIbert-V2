@@ -1,5 +1,5 @@
 /** Cooldowns share the existing store; an error only proves that its task's model is limited. */
-import { claudeModelFamily } from '@cindy/maker-shared/subscription-usage';
+import { claudeModelFamily } from '@aibert/maker-shared/subscription-usage';
 
 export const PROVIDER_GROUP_FAILURE_COOLDOWN_MS = 2 * 60_000;
 export const PROVIDER_GROUP_COOLING_SCOPE_CAP = 64;

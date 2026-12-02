@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ANNOTATION_CANVAS_SCRIPT,
   annotationStrokeWidth as sharedAnnotationStrokeWidth,
-} from '@cindy/maker-shared/image-annotation';
+} from '@aibert/maker-shared/image-annotation';
 import {
   ANNOTATION_MAX_BURN_DIMENSION,
   ANNOTATION_MIN_POINT_SCREEN_PX,
@@ -245,7 +245,7 @@ describe('烧录 WebView 协议', () => {
   it('HTML 内联共享核心的 canvas 脚本并调用它,不再维护本地副本', () => {
     const html = buildAnnotationBurnInHtml();
     expect(html).toContain(ANNOTATION_CANVAS_SCRIPT);
-    expect(html).toContain('cindyDrawAnnotationStrokes(ctx, request.strokes');
+    expect(html).toContain('aibertDrawAnnotationStrokes(ctx, request.strokes');
     expect(html).not.toContain('function strokeWidthFor');
     expect(html).not.toContain('function drawPass(ctx, strokes');
     // 编码策略只在 mobileImagePreprocess 维护一份,WebView 不做任何上传定稿。

@@ -26,35 +26,35 @@ function project() {
 }
 
 describe('communication notification extension', () => {
-  it.each(['com.xd.cindy', 'com.xd.cindycn', 'org.example.selfhost'])('embeds one extension with the actual %s identity', async (bundleIdentifier) => {
+  it.each(['com.aibert.mobile', 'com.aibert.mobile.cn', 'org.example.selfhost'])('embeds one extension with the actual %s identity', async (bundleIdentifier) => {
     const root = mkdtempSync(path.join(tmpdir(), 'cindy-notification-plugin-'));
     roots.push(root);
     const pbx = project();
-    const config = { name: 'Cindy', slug: 'cindy', version: '2.3.4', ios: { bundleIdentifier, buildNumber: '123', appleTeamId: 'TESTTEAM' } };
+    const config = { name: 'AIbert', slug: 'aibert-mobile', version: '2.3.4', ios: { bundleIdentifier, buildNumber: '123', appleTeamId: 'TESTTEAM' } };
     const mobile = path.resolve(import.meta.dirname, '../..');
     plugin.configureProject(pbx, config, root, mobile);
     plugin.configureProject(pbx, config, root, mobile);
     const targets = Object.values(pbx.pbxNativeTargetSection()).filter((item: any) => item?.isa === 'PBXNativeTarget') as any[];
     expect(targets).toHaveLength(2);
-    const extension = targets.find(item => item.name === '"CindyNotificationService"');
+    const extension = targets.find(item => item.name === '"AIbertNotificationService"');
     expect(extension.buildPhases).toHaveLength(3);
     expect(targets[0].dependencies).toHaveLength(1);
     const configs = pbx.pbxXCConfigurationList()[extension.buildConfigurationList].buildConfigurations;
     for (const entry of configs) {
       const settings = pbx.pbxXCBuildConfigurationSection()[entry.value].buildSettings;
-      expect(settings.PRODUCT_BUNDLE_IDENTIFIER).toBe(`"${bundleIdentifier}.CindyNotificationService"`);
+      expect(settings.PRODUCT_BUNDLE_IDENTIFIER).toBe(`"${bundleIdentifier}.AIbertNotificationService"`);
       expect(settings.CURRENT_PROJECT_VERSION).toBe('"123"');
       expect(settings.DEVELOPMENT_TEAM).toBe('TESTTEAM');
       expect(settings.APPLICATION_EXTENSION_API_ONLY).toBe('YES');
     }
-    const info = plist.parse(readFileSync(path.join(root, 'CindyNotificationService/Info.plist'), 'utf8'));
+    const info = plist.parse(readFileSync(path.join(root, 'AIbertNotificationService/Info.plist'), 'utf8'));
     expect(info.NSExtension.NSExtensionPointIdentifier).toBe('com.apple.usernotifications.service');
-    expect(pbx.hasFile('CindyNotificationService/NotificationRetirement.swift')).toBeTruthy();
-    expect(readFileSync(path.join(root, 'CindyNotificationService/NotificationRetirement.swift'), 'utf8')).toContain('enum NotificationRetirement');
-    expect(readFileSync(path.join(root, 'CindyNotificationService/teammate-cindy.png')).length).toBeGreaterThan(0);
+    expect(pbx.hasFile('AIbertNotificationService/NotificationRetirement.swift')).toBeTruthy();
+    expect(readFileSync(path.join(root, 'AIbertNotificationService/NotificationRetirement.swift'), 'utf8')).toContain('enum NotificationRetirement');
+    expect(readFileSync(path.join(root, 'AIbertNotificationService/teammate-aibert.png')).length).toBeGreaterThan(0);
     // Regression: Xcode rejects Communication Notifications on the NSE target;
     // the containing application must still request it (unit, actual plugin mods).
-    const extensionEntitlements = plist.parse(readFileSync(path.join(root, 'CindyNotificationService/CindyNotificationService.entitlements'), 'utf8'));
+    const extensionEntitlements = plist.parse(readFileSync(path.join(root, 'AIbertNotificationService/AIbertNotificationService.entitlements'), 'utf8'));
     expect(extensionEntitlements).not.toHaveProperty('com.apple.developer.usernotifications.communication');
     const configured = plugin(config);
     const mainInfo = await configured.mods.ios.infoPlist({ ...configured, modResults: {}, modRequest: { introspect: true } });
@@ -62,7 +62,7 @@ describe('communication notification extension', () => {
     const mainEntitlements = await configured.mods.ios.entitlements({ ...configured, modResults: {}, modRequest: { introspect: true } });
     expect(mainEntitlements.modResults['com.apple.developer.usernotifications.communication']).toBe(true);
     expect(configured.extra.eas.build.experimental.ios.appExtensions).toEqual([{
-      targetName: 'CindyNotificationService', bundleIdentifier: `${bundleIdentifier}.CindyNotificationService`,
+      targetName: 'AIbertNotificationService', bundleIdentifier: `${bundleIdentifier}.AIbertNotificationService`,
       entitlements: { 'keychain-access-groups': [`$(AppIdentifierPrefix)${bundleIdentifier}.agent-net-notifications`] },
     }]);
   });
@@ -78,22 +78,22 @@ describe('notification content extension', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'cindy-notification-content-'));
     roots.push(root);
     const pbx = project();
-    const config = { name: 'Cindy', slug: 'cindy', version: '2.3.4', ios: { bundleIdentifier: 'com.xd.cindycn', buildNumber: '123' } };
+    const config = { name: 'AIbert', slug: 'aibert-mobile', version: '2.3.4', ios: { bundleIdentifier: 'com.aibert.mobile.cn', buildNumber: '123' } };
     content.configureProject(pbx, config, root);
     content.configureProject(pbx, config, root);
     const targets = Object.values(pbx.pbxNativeTargetSection()).filter((item: any) => item?.isa === 'PBXNativeTarget') as any[];
     expect(targets).toHaveLength(2);
-    const extension = targets.find(item => item.name === '"CindyNotificationContent"');
+    const extension = targets.find(item => item.name === '"AIbertNotificationContent"');
     for (const entry of pbx.pbxXCConfigurationList()[extension.buildConfigurationList].buildConfigurations) {
       const settings = pbx.pbxXCBuildConfigurationSection()[entry.value].buildSettings;
-      expect(settings.PRODUCT_BUNDLE_IDENTIFIER).toBe('"com.xd.cindycn.CindyNotificationContent"');
+      expect(settings.PRODUCT_BUNDLE_IDENTIFIER).toBe('"com.aibert.mobile.cn.AIbertNotificationContent"');
       expect(settings.OTHER_LDFLAGS).toContain('-framework UserNotificationsUI');
     }
-    const info = plist.parse(readFileSync(path.join(root, 'CindyNotificationContent/Info.plist'), 'utf8'));
+    const info = plist.parse(readFileSync(path.join(root, 'AIbertNotificationContent/Info.plist'), 'utf8'));
     expect(info.NSExtension.NSExtensionPointIdentifier).toBe('com.apple.usernotifications.content-extension');
     expect(info.NSExtension.NSExtensionAttributes.UNNotificationExtensionCategory).toEqual([QUESTION_CARD_CATEGORY]);
     expect(content(config).extra.eas.build.experimental.ios.appExtensions).toEqual([
-      { targetName: 'CindyNotificationContent', bundleIdentifier: 'com.xd.cindycn.CindyNotificationContent' },
+      { targetName: 'AIbertNotificationContent', bundleIdentifier: 'com.aibert.mobile.cn.AIbertNotificationContent' },
     ]);
   });
 });

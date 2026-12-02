@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"math/big"
 	"regexp"
-	"strconv"
 	"strings"
 )
 
@@ -99,5 +98,3 @@ func priceVideo(unit Amount, durationMs int64) (Amount, error) {
 	}
 	return rounded(new(big.Int).Mul(big.NewInt(int64(unit)), big.NewInt(durationMs)), big.NewInt(1000))
 }
-
-func stringInt(n int64) string { return strconv.FormatInt(n, 10) }

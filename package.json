@@ -1,19 +1,19 @@
 {
-  "name": "cindy",
+  "name": "aibert",
   "private": true,
-  "description": "Cindy open-source client monorepo — desktop, mobile, and shared packages",
+  "description": "AIbert desktop, mobile, and shared packages",
   "license": "Apache-2.0",
   "author": {
     "name": "XD Inc.",
     "email": "feedback@cindy.app"
   },
-  "homepage": "https://cindy.app",
+  "homepage": "https://github.com/llcccww12/AIbert-V2",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/makecindy/cindy.git"
+    "url": "git+https://github.com/llcccww12/AIbert-V2.git"
   },
   "bugs": {
-    "url": "https://github.com/makecindy/cindy/issues"
+    "url": "https://github.com/llcccww12/AIbert-V2/issues"
   },
   "engines": {
     "node": ">=22.13",

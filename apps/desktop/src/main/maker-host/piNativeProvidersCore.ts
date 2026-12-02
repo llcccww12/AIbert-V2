@@ -10,10 +10,10 @@ import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { modelWithInterface, PI_REASONING_EFFORTS } from '@cindy/model-providers';
-import type { Catalog, CustomProviderConfig, PiModelApi, PiReasoningEffort } from '@cindy/model-providers';
-import { PiNativeProviderProxyNotReadyError, type ModelDescriptor } from '@cindy/maker-core';
-import type { PiNativeApi, PiNativeModelSpec, PiNativeProviderSpec, PiNativeProvidersResult } from '@cindy/maker-core';
+import { modelWithInterface, PI_REASONING_EFFORTS } from '@aibert/model-providers';
+import type { Catalog, CustomProviderConfig, PiModelApi, PiReasoningEffort } from '@aibert/model-providers';
+import { PiNativeProviderProxyNotReadyError, type ModelDescriptor } from '@aibert/maker-core';
+import type { PiNativeApi, PiNativeModelSpec, PiNativeProviderSpec, PiNativeProvidersResult } from '@aibert/maker-core';
 
 import { buildPiNativeProvidersFromConfigs, officialPiModels, PI_NATIVE_APIS, piSubscriptionHeaders, PI_PROVIDER_HEADER, catalogThinkingLevelMap, catalogCostForPiNative, type PiBundledModelCatalog, type PiBundledModelInfo } from './pi-native-catalog.js';
 import { sessionModelInterface } from './session-model-interface.js';
@@ -300,7 +300,7 @@ export async function readPiBundledModels(
   const pending = (async () => {
     let configDir: string | undefined;
     try {
-      configDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'cindy-pi-catalog-'));
+      configDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'aibert-pi-catalog-'));
       // Placeholder keys only make bundled providers visible to the offline
       // catalog commands; no credential or network request is involved.
       await fsp.writeFile(

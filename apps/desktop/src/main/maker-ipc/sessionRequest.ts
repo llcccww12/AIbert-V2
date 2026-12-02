@@ -1,9 +1,9 @@
 import { isSafeSessionPathSegment } from '../sessionIds.js';
 import { isLibraryExtraDirSlot } from './extraDirsValidator.js';
 
-import { acpHarnessKeyFromProviderId, type CreateSessionOptions, type EngineKind, type WorkspaceKind } from '@cindy/maker-core';
+import { acpHarnessKeyFromProviderId, type CreateSessionOptions, type EngineKind, type WorkspaceKind } from '@aibert/maker-core';
 
-import { isSharedTaskPeer, parseProviderSharePeer } from '@cindy/device-link';
+import { isSharedTaskPeer, parseProviderSharePeer } from '@aibert/device-link';
 import { requireObject, requireString, throwIpcError } from '../utils/ipcValidate.js';
 
 /**

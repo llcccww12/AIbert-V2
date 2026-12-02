@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { PLUGIN_MEMBER_UPLOAD_MAX_UNCOMPRESSED_BYTES } from '@cindy/plugin-protocol';
-import { CINDY_PACKAGE_MANIFEST, CindyFileError, isCindyPackagePath, parseCindyPackageManifest, type CindyThemePackageManifest } from '../../shared/cindyFile';
+import { PLUGIN_MEMBER_UPLOAD_MAX_UNCOMPRESSED_BYTES } from '@aibert/plugin-protocol';
+import { CINDY_PACKAGE_MANIFEST, CindyFileError, isCindyPackagePath, parseCindyPackageManifest, type CindyThemePackageManifest } from '../../shared/aibertFile';
 import { parseLocalThemeDocument, type LocalThemeDocument } from '../../shared/local-themes';
 import { appearanceResourceReferences, type AppearanceResourceDefinition } from '../../shared/appearanceDefinition';
 import { APPEARANCE_RESOURCE_MAX_BYTES, inspectAppearanceResource, prepareAppearanceResource } from '../appearance/resources';
-import { CINDY_MANIFEST_MAX_BYTES, readCindyZipEntry, type InspectedCindyFile } from '../cindy-files/reader';
+import { CINDY_MANIFEST_MAX_BYTES, readCindyZipEntry, type InspectedCindyFile } from '../managed-files/reader';
 import { atomicWriteFileSync } from '../utils/atomicWriteFile';
 import { withCrossProcessLock } from '../device-link/crossProcessLock';
 import { isRealPathWithinRoot, readBoundedFileNoFollow, readBoundedFileNoFollowSync } from '../utils/readBoundedFile';

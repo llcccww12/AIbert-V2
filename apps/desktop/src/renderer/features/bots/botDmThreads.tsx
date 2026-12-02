@@ -1,5 +1,5 @@
 /**
- * 私聊话题（docs/product-rules/cindy-bots-runtime.md「私聊话题」）。
+ * 私聊话题（docs/product-rules/bot-runtime.md「私聊话题」）。
  *
  * 主人对私聊里的某条消息开话题：话题是这位伙伴的一条隐藏 Session，开在主对话的这条消息上。
  * 这里读出本私聊的话题入口并保持更新；气泡侧的上下文见 botDmThreadsContext.tsx，

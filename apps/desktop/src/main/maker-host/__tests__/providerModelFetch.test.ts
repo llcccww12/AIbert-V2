@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { BUNDLED_CATALOG } from '@cindy/model-providers';
+import { BUNDLED_CATALOG } from '@aibert/model-providers';
 import * as appSessionState from '../../appSessionState.js';
 import { acceptsModelSourceSnapshot, modelSourceRequestSignature } from '../model-source-snapshots.js';
 
@@ -782,7 +782,7 @@ it('does not rewrite private Google-compatible discovery or an explicit catalog'
 });
 
  it('normalizes the real bundled Google discovery URL for all generated harnesses', async () => {
-  const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+  const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
   const preset = (BUNDLED_CATALOG.presets ?? []).find(p => p.id === 'google-gemini-api')!;
   for (const agent of ['claude-code', 'codex', 'pi'] as const) {
     const runtime = preset.runtimes[agent]!;

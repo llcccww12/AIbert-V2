@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import type { Schedule, ScheduleWebhookEvent } from '@cindy/maker-scheduler';
+import type { Schedule, ScheduleWebhookEvent } from '@aibert/maker-scheduler';
 import { createWebhookIngress, extractWebhookEvent } from '../ingress';
 
 // 测试价值

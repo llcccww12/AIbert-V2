@@ -246,7 +246,7 @@ describe('desktop auth session-expiry detection', () => {
 
   it('keeps the Ghost sweep inside the shared owner state machine', () => {
     const ghostSource = readFileSync(
-      resolve(process.cwd(), 'src/main/cindy-brain/index.ts'),
+      resolve(process.cwd(), 'src/main/plugin-runtime/index.ts'),
       'utf8',
     ).replace(/\r\n/g, '\n');
     const start = ghostSource.indexOf('export async function suspendAllGhosts(): Promise<void> {');
@@ -269,7 +269,7 @@ describe('desktop auth session-expiry detection', () => {
 
   it('gates Ghost runtime lookups only on the process-local AppSession boundary', () => {
     const ghostSource = readFileSync(
-      resolve(process.cwd(), 'src/main/cindy-brain/index.ts'),
+      resolve(process.cwd(), 'src/main/plugin-runtime/index.ts'),
       'utf8',
     ).replace(/\r\n/g, '\n');
     // The availability check is shared with the Node Host (ghostAvailability.ts); the desktop
@@ -278,7 +278,7 @@ describe('desktop auth session-expiry detection', () => {
     const end = ghostSource.indexOf('\n}\n', start);
     expect(ghostSource.slice(start, end)).toContain('return isGhostAvailableForSessionIn(managerSingleton, id);');
     const availabilitySource = readFileSync(
-      resolve(process.cwd(), 'src/main/cindy-brain/ghostAvailability.ts'),
+      resolve(process.cwd(), 'src/main/plugin-runtime/ghostAvailability.ts'),
       'utf8',
     ).replace(/\r\n/g, '\n');
     const coreStart = availabilitySource.indexOf('export function isGhostAvailableForSessionIn(');

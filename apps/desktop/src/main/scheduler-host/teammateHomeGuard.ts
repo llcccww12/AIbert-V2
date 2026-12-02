@@ -4,8 +4,8 @@
  * run and not deleted, until the teammate comes back (its local copy is no longer demoted).
  * A paused or deleted teammate does not run its project's automations either.
  */
-import type { ScheduleRunner } from '@cindy/maker-scheduler';
-import { teammateFolderName, teammateFolderOfProjectPath } from '@cindy/maker-shared/teammate-project';
+import type { ScheduleRunner } from '@aibert/maker-scheduler';
+import { teammateFolderName, teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
 
 import type { TeammateProjectState } from './ownTeammateProject.js';
 

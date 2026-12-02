@@ -1,15 +1,15 @@
 import { CredentialModeSwitchBusyError, CodexCredentialModeSwitchBusyError, isCredentialModeSwitchBusyError } from './credentialSwitchError.js';
 export { CredentialModeSwitchBusyError, CodexCredentialModeSwitchBusyError, isCredentialModeSwitchBusyError } from './credentialSwitchError.js';
-import { isOpenAiSubscriptionProvider, providerCatalogId, sourceProviderForPreset } from '@cindy/model-providers';
+import { isOpenAiSubscriptionProvider, providerCatalogId, sourceProviderForPreset } from '@aibert/model-providers';
 import {
   canReuseCodexHostForCredentialMode,
   canReuseHostForCredentialMode,
-  isCindyProviderCodexRemoteCompactionRoute,
+  isAIbertProviderCodexRemoteCompactionRoute,
   resolveAgentCredentialMode as resolveBaseCredentialMode,
   type AgentCredentialMode,
   type AgentKind,
   type EngineKind,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import { claudeToolSearchMode } from './claude-behavior-flags.js';
 import { isAnthropicWireModel } from './claude-gateway-config.js';
@@ -35,7 +35,7 @@ function resolveAgentCredentialMode(input: Parameters<typeof resolveBaseCredenti
   if (input.agentKind === 'codex' && getActiveCatalog().providers.some((provider) => {
     if (provider.id !== input.providerId) return false;
     // 拆出来的 OpenAI 订阅来源只有 subscriptionPool，没有 auth.native。
-    // 它和内置 openai 共用 cindy_openai 线程家族，不能按普通供应商期待 cindy_gateway。
+    // 它和内置 openai 共用 aibert_openai 线程家族，不能按普通供应商期待 aibert_gateway。
     return provider.auth.native === 'codex' || isOpenAiSubscriptionProvider(provider);
   })) return 'oauth-bearer';
   return resolveBaseCredentialMode(input);
@@ -160,8 +160,8 @@ export function crossesCodexSessionCustomProviderIdentity(input: ShouldCloseSess
 
 /**
  * 本地 proxy 模式下，新 thread 在该路由上会被 Cindy 赋予的内置 model provider 身份。
- * 与 Codex 侧 startSession 的选择一致：Cindy codex/* → cindy_codex（子代理路由不兼容时
- * cindy_gateway），订阅直连 → cindy_openai，其它已知凭证家族 → cindy_gateway；
+ * 与 Codex 侧 startSession 的选择一致：Cindy codex/* → aibert_codex（子代理路由不兼容时
+ * aibert_gateway），订阅直连 → aibert_openai，其它已知凭证家族 → aibert_gateway；
  * 推不出凭证家族时返回 null。自定义供应商身份不在此列。
  */
 function expectedCodexBuiltinThreadModelProviderId(input: {
@@ -170,7 +170,7 @@ function expectedCodexBuiltinThreadModelProviderId(input: {
   codexAuthInjection?: CodexProxyAuthInjection | null;
   cindyRemoteCompactionCompatible?: boolean | null;
 }): string | null {
-  if (isCindyProviderCodexRemoteCompactionRoute({ providerId: input.providerId, model: input.model })) {
+  if (isAIbertProviderCodexRemoteCompactionRoute({ providerId: input.providerId, model: input.model })) {
     return input.cindyRemoteCompactionCompatible === false
       ? CODEX_GATEWAY_PROVIDER_ID
       : CODEX_CINDY_COMPACT_PROVIDER_ID;
@@ -262,7 +262,7 @@ function codexThreadIdentityMismatch(input: ShouldCloseSessionForCredentialSwitc
     ].filter((id): id is string => typeof id === 'string')) ?? [],
   );
   // Older app-server versions may report the logical provider id directly
-  // (for example `openai`) instead of Cindy's materialized `cindy_openai`
+  // (for example `openai`) instead of Cindy's materialized `aibert_openai`
   // alias. Account-specific OpenAI ids also share the catalog identity
   // `openai`; when the target catalog identity matches, only a route crossing
   // needs a rebuild.
@@ -388,7 +388,7 @@ export function shouldCloseSessionForCredentialSwitch(
     const effNext = nextMode ?? fallbackFamily;
 
     // provider store 可能先于运行时切换被 UI/持久层覆盖。此时仅比较 currentMode/nextMode
-    // 会把两边误判为同一家族，并在仍绑定 cindy_openai 的 thread 上热切 DeepSeek/xAI/XD。
+    // 会把两边误判为同一家族，并在仍绑定 aibert_openai 的 thread 上热切 DeepSeek/xAI/XD。
     // start/resume 响应才是 thread 身份的事实源；与目标身份不一致就必须 close + resume。
     if (codexThreadIdentityMismatch({ ...input, nextProviderId })) {
       return true;

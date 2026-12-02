@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { resolveDeviceHandoffWindow, type DeviceProviderCatalogRead } from '../../remote-agent/controller/deviceCatalog';
 import { estimateHandoffTokens } from '../agentHandoff';
 import { createContextOverflowRollover } from '../contextOverflowRollover';
@@ -9,7 +9,7 @@ import { applyPendingAgentSwitchIfIdle, createPendingAgentSwitchRegistry, projec
   type MakerSessionAgentSwitchHandlerDeps, type PendingAgentSwitchIntent } from '../sessionAgentSwitchHandler';
 import { readDeviceLinkModelSelectionOrigin, runDeviceLinkInvokeContext } from '../../device-link/invoke-context';
 import type { createSharedTaskPendingSelectionGuard } from '../sharedTaskSetting';
-import { effectiveSourceIdForModel, findCatalogModel } from '@cindy/model-providers';
+import { effectiveSourceIdForModel, findCatalogModel } from '@aibert/model-providers';
 import { createPendingSessionRuntimeControlSettlement } from '../pendingSessionRuntimeControlSettlement';
 import { createResolvePendingRuntimeAxisPatch } from '../pendingRuntimeAxisPatch';
 import { createSessionControlRuntimeWriter } from '../sessionControlRuntimeWriter';

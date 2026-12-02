@@ -12,7 +12,7 @@ import {
   richString,
   splitRichAnswer,
   type RichDocument,
-} from '@cindy/maker-shared/rich-answer';
+} from '@aibert/maker-shared/rich-answer';
 import { rewriteToRemoteMediaOrigin } from '../../../shared/remoteMediaUrl';
 import { replySectionId, type GalleryImage } from './ImageGalleryContext';
 import { markdownImageAddress, type MarkdownImageAddressOptions } from './MarkdownRenderer';

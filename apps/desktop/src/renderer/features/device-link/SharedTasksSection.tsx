@@ -6,7 +6,7 @@ import {
   isSharedTaskPeer,
   startSharedTaskListPoller,
   type SharedTaskOwnedItem,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { SessionCard } from '@/features/cc-agent/sidebar/SessionCard';
 import { SessionItem, type SessionClickHandler } from '@/features/cc-agent/sidebar/SessionItem';
 import { isRemoteSessionWriteBlocked } from '@/features/cc-agent/lib/remoteSessionWriteGuard';

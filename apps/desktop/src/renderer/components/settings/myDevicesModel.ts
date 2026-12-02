@@ -9,7 +9,7 @@
  *    受顶部「允许被控」总开关闸门约束:总开关关 → 置灰(黑名单状态仍保留)。
  */
 
-import { isCindyApp, isMobilePlatform } from '@cindy/maker-shared/device-list';
+import { isAIbertApp, isMobilePlatform } from '@aibert/maker-shared/device-list';
 
 /**
  * 该平台与 App 的设备是否作为「可被控制」的电脑目标展示。
@@ -22,7 +22,7 @@ import { isCindyApp, isMobilePlatform } from '@cindy/maker-shared/device-list';
  * App 自报为非 Cindy 时仅作为控制端，不展示电脑目标操作；省略 app 保持旧记录行为。
  */
 export function canBeControlledPlatform(platform: string | null, app?: string): boolean {
-  return isCindyApp(app) && !isMobilePlatform(platform);
+  return isAIbertApp(app) && !isMobilePlatform(platform);
 }
 
 /**

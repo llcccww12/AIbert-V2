@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, customFetch, decodeJwt, jwtVerify, errors as joseErrors, type JWTVerifyGetKey } from 'jose';
-import { ID_PATTERN, KEY_PATTERN, sharingIdentityPayload, stripTrailingSlashes } from '@cindy/agent-net-protocol';
-import { createIdentityCardVerifier } from '@cindy/device-link-sharing/identity-card';
-import { AppError } from '@cindy/device-link-sharing/errors';
+import { ID_PATTERN, KEY_PATTERN, sharingIdentityPayload, stripTrailingSlashes } from '@aibert/agent-net-protocol';
+import { createIdentityCardVerifier } from '@aibert/device-link-sharing/identity-card';
+import { AppError } from '@aibert/device-link-sharing/errors';
 import type { AgentNetSharingOptions } from './sharing.js';
 import { verifyRequestProof } from './identity.js';
 

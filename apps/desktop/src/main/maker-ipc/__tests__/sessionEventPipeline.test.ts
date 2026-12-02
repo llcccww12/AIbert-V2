@@ -1,14 +1,14 @@
 import { acceptSharedTurnValue } from '../../remote-agent/sharedTurnValue.js';
 import { createGuestProviderRouteBinder } from '../../remote-agent/host/providerAccess.js';
 import { bindPoolExecutionRoute, registerSessionSubscriptionAccount } from '../../subscription-accounts/session.js';
-import { providerShareGuestPeer } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers';
+import { providerShareGuestPeer } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers';
 import { installCompanyUsageCapture, installExecutionReporting } from '../../usage/companyTokenFacts.js';
 import { botLearningTracker } from '../botLearningTracker.js';
 import { learningTurnIdentity } from '../botLearningFeedback.js';
 import { beginQuietScheduledOutput, setSilencedRunProbe } from '../../scheduler-host/silent-output.js';
 import type { TurnUsageContext } from '../turnUsageContext.js';
-import { Session, type AgentEvent, type AgentSessionHandle } from '@cindy/maker-core';
+import { Session, type AgentEvent, type AgentSessionHandle } from '@aibert/maker-core';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { XdtHelperToolRegistry } from '../../../../../../packages/lizi-mcps/src/lizi_xdtHelperToolRegistry.js';
 import { registerSendToWorkerTool } from '../../../../../../packages/lizi-mcps/src/xdt-helper/send_to_worker.js';
@@ -41,7 +41,7 @@ import { createDeferredProductTurnFailureGate, createProductTurnFailureFinalizer
 import { createProviderGroupHeldTurnErrors } from '../../provider-group/heldTurnErrors.js';
 import { createProviderGroupHeldWorkerTerminals } from '../../provider-group/heldWorkerTerminals.js';
 import { isGatewayProxyTokenRecoveryErrorEventForProvider } from '../gatewayProxyTokenRecovery.js';
-import { GATEWAY_PROXY_TOKEN_INVALID_REASON } from '@cindy/maker-shared/error-redaction';
+import { GATEWAY_PROXY_TOKEN_INVALID_REASON } from '@aibert/maker-shared/error-redaction';
 import { reportCindyGatewayKeyRejectedForCurrentKey } from '../../model-access/gatewayKeyRejection.js';
 import { GIT_SETTLEMENT_SEQUENCES } from './gitBaselineSettlementSequences.js';
 
@@ -237,11 +237,11 @@ vi.mock('../../sessionTaskSummary.js', () => ({
   maybeGenerateSessionTaskSummary: effects.fn('maybeGenerateSessionTaskSummary'),
   refreshSessionListPreview: effects.fn('refreshSessionListPreview'),
 }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   hasEnabledGhostAssistantHook: effects.fn('hasEnabledGhostAssistantHook'),
   runGhostAssistantReplyHook: effects.fn('runGhostAssistantReplyHook'),
 }));
-vi.mock('../../cindy-brain/subscriptionGateway.js', () => ({
+vi.mock('../../plugin-runtime/subscriptionGateway.js', () => ({
   withGhostAssistantHookModel: effects.fn('withGhostAssistantHookModel'),
 }));
 vi.mock('../../maker-host/model-route-guard-live.js', () => ({
@@ -885,30 +885,30 @@ describe('production Session event pipeline', () => {
 
   // #10499: host-authored notices must be localized before both banner and durable-row delivery.
   it.each([
-    ["en", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "cindy_helper is enabled but unavailable in this task. Task result reporting may be unavailable."],
-    ["en", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Could not verify cindy_helper for this task. Task result reporting may be unavailable."],
-    ["zh-CN", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "此任务已启用 cindy_helper，但目前不可用，任务结果可能无法回传。"],
-    ["zh-CN", "CINDY_EXPECTED_HELPER_UNVERIFIED", "未能核实此任务的 cindy_helper 是否可用，任务结果可能无法回传。"],
-    ["zh-TW", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "此任務已啟用 cindy_helper，但目前無法使用，任務結果可能無法回傳。"],
-    ["zh-TW", "CINDY_EXPECTED_HELPER_UNVERIFIED", "未能確認此任務的 cindy_helper 是否可用，任務結果可能無法回傳。"],
-    ["ja", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "このタスクでは cindy_helper が有効ですが、利用できません。タスクの結果を報告できない可能性があります。"],
-    ["ja", "CINDY_EXPECTED_HELPER_UNVERIFIED", "このタスクの cindy_helper が利用可能か確認できませんでした。タスクの結果を報告できない可能性があります。"],
+    ["en", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "aibert_helper is enabled but unavailable in this task. Task result reporting may be unavailable."],
+    ["en", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Could not verify aibert_helper for this task. Task result reporting may be unavailable."],
+    ["zh-CN", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "此任务已启用 aibert_helper，但目前不可用，任务结果可能无法回传。"],
+    ["zh-CN", "CINDY_EXPECTED_HELPER_UNVERIFIED", "未能核实此任务的 aibert_helper 是否可用，任务结果可能无法回传。"],
+    ["zh-TW", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "此任務已啟用 aibert_helper，但目前無法使用，任務結果可能無法回傳。"],
+    ["zh-TW", "CINDY_EXPECTED_HELPER_UNVERIFIED", "未能確認此任務的 aibert_helper 是否可用，任務結果可能無法回傳。"],
+    ["ja", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "このタスクでは aibert_helper が有効ですが、利用できません。タスクの結果を報告できない可能性があります。"],
+    ["ja", "CINDY_EXPECTED_HELPER_UNVERIFIED", "このタスクの aibert_helper が利用可能か確認できませんでした。タスクの結果を報告できない可能性があります。"],
     ["ko", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "이 작업에서 cindy_helper가 활성화되어 있지만 사용할 수 없습니다. 작업 결과를 보고하지 못할 수 있습니다."],
     ["ko", "CINDY_EXPECTED_HELPER_UNVERIFIED", "이 작업에서 cindy_helper를 사용할 수 있는지 확인하지 못했습니다. 작업 결과를 보고하지 못할 수 있습니다."],
-    ["es", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "cindy_helper está habilitado, pero no está disponible en esta tarea. Es posible que no se pueda comunicar el resultado de la tarea."],
-    ["es", "CINDY_EXPECTED_HELPER_UNVERIFIED", "No se pudo comprobar si cindy_helper está disponible en esta tarea. Es posible que no se pueda comunicar el resultado de la tarea."],
-    ["fr", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "cindy_helper est activé, mais indisponible pour cette tâche. Le résultat de la tâche risque de ne pas pouvoir être transmis."],
-    ["fr", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Impossible de vérifier si cindy_helper est disponible pour cette tâche. Le résultat de la tâche risque de ne pas pouvoir être transmis."],
-    ["de", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "cindy_helper ist für diese Aufgabe aktiviert, aber nicht verfügbar. Das Aufgabenergebnis kann möglicherweise nicht übermittelt werden."],
-    ["de", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Es konnte nicht geprüft werden, ob cindy_helper für diese Aufgabe verfügbar ist. Das Aufgabenergebnis kann möglicherweise nicht übermittelt werden."],
-    ["pt-PT", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "cindy_helper está ativado, mas não está disponível nesta tarefa. Pode não ser possível comunicar o resultado da tarefa."],
-    ["pt-PT", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Não foi possível verificar se cindy_helper está disponível nesta tarefa. Pode não ser possível comunicar o resultado da tarefa."],
-    ["pt-BR", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "cindy_helper está ativado, mas não está disponível nesta tarefa. Talvez não seja possível comunicar o resultado da tarefa."],
-    ["pt-BR", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Não foi possível verificar se cindy_helper está disponível nesta tarefa. Talvez não seja possível comunicar o resultado da tarefa."],
-    ["zh-Hant-x-lzh", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "此差事已啟用 cindy_helper，然今不可用；差事結果或無法回傳。"],
-    ["zh-Hant-x-lzh", "CINDY_EXPECTED_HELPER_UNVERIFIED", "未能核實此差事之 cindy_helper 是否可用；差事結果或無法回傳。"],
-    ["zh-Hans-x-lzh", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "此差事已启用 cindy_helper，然今不可用；差事结果或无法回传。"],
-    ["zh-Hans-x-lzh", "CINDY_EXPECTED_HELPER_UNVERIFIED", "未能核实此差事之 cindy_helper 是否可用；差事结果或无法回传。"],
+    ["es", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "aibert_helper está habilitado, pero no está disponible en esta tarea. Es posible que no se pueda comunicar el resultado de la tarea."],
+    ["es", "CINDY_EXPECTED_HELPER_UNVERIFIED", "No se pudo comprobar si aibert_helper está disponible en esta tarea. Es posible que no se pueda comunicar el resultado de la tarea."],
+    ["fr", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "aibert_helper est activé, mais indisponible pour cette tâche. Le résultat de la tâche risque de ne pas pouvoir être transmis."],
+    ["fr", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Impossible de vérifier si aibert_helper est disponible pour cette tâche. Le résultat de la tâche risque de ne pas pouvoir être transmis."],
+    ["de", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "aibert_helper ist für diese Aufgabe aktiviert, aber nicht verfügbar. Das Aufgabenergebnis kann möglicherweise nicht übermittelt werden."],
+    ["de", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Es konnte nicht geprüft werden, ob aibert_helper für diese Aufgabe verfügbar ist. Das Aufgabenergebnis kann möglicherweise nicht übermittelt werden."],
+    ["pt-PT", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "aibert_helper está ativado, mas não está disponível nesta tarefa. Pode não ser possível comunicar o resultado da tarefa."],
+    ["pt-PT", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Não foi possível verificar se aibert_helper está disponível nesta tarefa. Pode não ser possível comunicar o resultado da tarefa."],
+    ["pt-BR", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "aibert_helper está ativado, mas não está disponível nesta tarefa. Talvez não seja possível comunicar o resultado da tarefa."],
+    ["pt-BR", "CINDY_EXPECTED_HELPER_UNVERIFIED", "Não foi possível verificar se aibert_helper está disponível nesta tarefa. Talvez não seja possível comunicar o resultado da tarefa."],
+    ["zh-Hant-x-lzh", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "此差事已啟用 aibert_helper，然今不可用；差事結果或無法回傳。"],
+    ["zh-Hant-x-lzh", "CINDY_EXPECTED_HELPER_UNVERIFIED", "未能核實此差事之 aibert_helper 是否可用；差事結果或無法回傳。"],
+    ["zh-Hans-x-lzh", "CINDY_EXPECTED_HELPER_UNAVAILABLE", "此差事已启用 aibert_helper，然今不可用；差事结果或无法回传。"],
+    ["zh-Hans-x-lzh", "CINDY_EXPECTED_HELPER_UNVERIFIED", "未能核实此差事之 aibert_helper 是否可用；差事结果或无法回传。"],
   ] as const)('localizes Codex helper diagnostics in %s (%s)', async (locale, code, text) => {
     setMainLocale(locale);
     const h = harness();
@@ -1336,8 +1336,8 @@ describe('production Session event pipeline', () => {
     registerSendToWorkerTool(registry, {
       getSessionContext: () => ({ sessionId: 'task' }), sendToWorker, interruptWorker: vi.fn(),
     });
-    const args = { server: 'cindy_orca', tool: 'send_to_worker', args: { target_session_id: 'worker', message: 'Inspect the change' } };
-    const call = { toolName: 'cindy_mcp_call_tool', toolCallId: 'send' };
+    const args = { server: 'aibert_orca', tool: 'send_to_worker', args: { target_session_id: 'worker', message: 'Inspect the change' } };
+    const call = { toolName: 'aibert_mcp_call_tool', toolCallId: 'send' };
     translatePiEvent({ type: 'agent_start' }, queue, ctx);
     translatePiEvent({ type: 'tool_execution_start', ...call, args }, queue, ctx);
     const result = await registry.call(args.tool, args.args);
@@ -1631,7 +1631,7 @@ describe('production Session event pipeline', () => {
     const { holdsOverflowBroadcast } = await import(`../../../../../host/src/agent/${hostModule}`) as {
       holdsOverflowBroadcast(session: { remoteHostId?: string | null }, event: AgentEvent): boolean;
     };
-    const { CODEX_HISTORY_OVERSIZED_REASON, CONTEXT_OVERFLOW_REASON, UNSUPPORTED_REQUEST_OPTION_REASON } = await import('@cindy/maker-core');
+    const { CODEX_HISTORY_OVERSIZED_REASON, CONTEXT_OVERFLOW_REASON, UNSUPPORTED_REQUEST_OPTION_REASON } = await import('@aibert/maker-core');
     const cases: Array<[string, unknown]> = [
       ['context overflow', { reason: CONTEXT_OVERFLOW_REASON, message: 'prompt is too long' }],
       ['context overflow by message', { message: 'prompt is too long: 210000 tokens > 200000 maximum' }],

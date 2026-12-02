@@ -3,20 +3,20 @@ import { invitationCss } from './publicTaskPage.js';
 /**
  * Public provider-share link handoff. The link token stays in the fragment and is
  * never sent to this route; the page reads no data and grants nothing. Requesting
- * a share happens only in the Cindy desktop app (always launched via cindy://), so
+ * a share happens only in the AIbert desktop app (always launched via cindy://), so
  * phones get a copy-link prompt instead of an app launch.
  */
 export const providerShareInvitationHtml = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<title>Cindy · Provider share</title><link rel="stylesheet" href="./join.css"><script src="./join.js" defer></script></head>
-<body><main><img class="brand" src="./mark.png" width="48" height="48" alt="Cindy"><h1 id="title">Opening Cindy</h1>
-<p id="intro">Continue in Cindy on your computer to review this provider share.</p>
-<div id="actions" hidden><a id="open">Open Cindy</a>
+<title>AIbert · Provider share</title><link rel="stylesheet" href="./join.css"><script src="./join.js" defer></script></head>
+<body><main><img class="brand" src="./mark.png" width="48" height="48" alt="AIbert"><h1 id="title">Opening AIbert</h1>
+<p id="intro">Continue in AIbert on your computer to review this provider share.</p>
+<div id="actions" hidden><a id="open">Open AIbert</a>
 <p id="fallback"><span id="fallbackBefore"></span> <button id="copy" type="button">Copy link</button></p>
 <p id="status" role="status" aria-live="polite"></p>
-<p class="download"><a id="download" href="https://cindy.app" rel="noreferrer">Download Cindy</a></p></div>
-<noscript>Enable JavaScript to open this link in Cindy.</noscript></main></body></html>`;
+<p class="download"><a id="download" rel="noreferrer">Download AIbert</a></p></div>
+<noscript>Enable JavaScript to open this link in AIbert.</noscript></main></body></html>`;
 
 /** Same tokens as the shared-task page, plus the mobile primary copy action. */
 export const providerShareInvitationCss = `${invitationCss}
@@ -34,25 +34,28 @@ export const providerShareInvitationScript = String.raw`(() => {
   };
   const language = (navigator.language || 'en').toLowerCase();
   const locale = language.startsWith('zh') ? (/tw|hk|hant/.test(language) ? 'zh-TW' : 'zh-CN') : language.startsWith('ja') ? 'ja' : language.startsWith('ko') ? 'ko' : 'en';
-  const text = copy[locale];
-  const el = id => document.getElementById(id);
-  document.documentElement.lang = locale;
-  document.title = 'Cindy · ' + text[0];
-  ['title', 'intro', 'open', 'copy', 'download'].forEach((id, index) => { el(id).textContent = text[index]; });
   const page = new URL(location.href);
   const [token, hint, extra] = page.hash.slice(1).split('?');
-  const app = hint === undefined ? 'cindy' : /^app=(cindy|cindycn|cindydev)$/.exec(hint)?.[1];
+  const app = hint === undefined ? 'cindy' : /^app=(aibert(?:cn|dev)?|cindy(?:cn|dev)?)$/.exec(hint)?.[1];
+  const legacy = app?.startsWith('cindy');
+  const product = legacy ? 'Cindy' : 'AIbert';
+  const text = copy[locale].map(message => message.replaceAll('Cindy', product));
+  const el = id => document.getElementById(id);
+  document.documentElement.lang = locale;
+  document.title = product + ' · ' + text[0];
+  ['title', 'intro', 'open', 'copy', 'download'].forEach((id, index) => { el(id).textContent = text[index]; });
   const suffix = '/provider-share/join';
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(page.hostname);
   if (!/^[A-Za-z0-9_-]{43}$/.test(token) || !app || extra !== undefined || page.search || !page.pathname.endsWith(suffix) || (page.protocol !== 'https:' && !(page.protocol === 'http:' && loopback))) {
     el('title').textContent = text[6];
     el('intro').textContent = text[5];
-    document.title = 'Cindy';
+    document.title = product;
     return;
   }
   const server = page.origin + page.pathname.slice(0, -suffix.length);
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  el('download').href = app === 'cindycn' ? 'https://cindy.com.cn' : 'https://cindy.app';
+  el('download').hidden = !legacy;
+  if (legacy) el('download').href = app === 'cindycn' ? 'https://cindy.com.cn' : 'https://cindy.app';
   el('copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(server + suffix + page.hash);
@@ -64,16 +67,15 @@ export const providerShareInvitationScript = String.raw`(() => {
     // Requests are desktop-only: never launch the phone app from this page.
     el('title').textContent = text[9];
     el('intro').textContent = text[10];
-    document.title = 'Cindy · ' + text[9];
+    document.title = product + ' · ' + text[9];
     el('open').hidden = true;
     el('copy').className = 'primary';
     el('actions').hidden = false;
     return;
   }
   el('fallbackBefore').textContent = text[12];
-  // Every desktop build (all regions and dev) registers cindy://; the app hint only picks
-  // the download page here. It can never supply a scheme or redirect URL.
-  el('open').href = 'cindy://provider-share/join?invitation=' + encodeURIComponent(token) + '&server=' + encodeURIComponent(server);
+  // Desktop uses one scheme per edition. The closed-set hint determines only that edition.
+  el('open').href = (legacy ? 'cindy' : 'aibert') + '://provider-share/join?invitation=' + encodeURIComponent(token) + '&server=' + encodeURIComponent(server);
   el('actions').hidden = false;
   // Browsers may require a gesture for custom protocols. The visible link always remains available.
   try { location.href = el('open').href; } catch { /* The user can retry with the button. */ }
@@ -81,6 +83,6 @@ export const providerShareInvitationScript = String.raw`(() => {
   setTimeout(() => {
     el('title').textContent = text[13];
     el('intro').textContent = text[14];
-    document.title = 'Cindy · ' + text[13];
+    document.title = product + ' · ' + text[13];
   }, 1500);
 })();`;

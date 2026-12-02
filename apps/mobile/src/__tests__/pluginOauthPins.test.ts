@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pinMobilePluginIdentity } from "../plugins/pluginOauthPins";
-import type { PluginOauthPeerIdentity } from "@cindy/device-link";
+import type { PluginOauthPeerIdentity } from "@aibert/device-link";
 
 const peer: PluginOauthPeerIdentity = {
   version: 1,

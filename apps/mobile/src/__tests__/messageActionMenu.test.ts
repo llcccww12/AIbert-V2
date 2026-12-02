@@ -46,10 +46,10 @@ describe('mobile message action menu', () => {
       canDelete: true,
       canRewind: true,
     })).toEqual([
-      { id: 'add-to-chat', label: '添加到对话', image: 'cindy-message-square-plus' },
-      { id: 'copy-link', label: '复制当前消息链接', image: 'cindy-link-2' },
-      { id: 'rewind', label: '回到此处', image: 'cindy-undo-2' },
-      { id: 'delete', label: '删除本条消息', image: 'cindy-trash-2', destructive: true, separatorBefore: true },
+      { id: 'add-to-chat', label: '添加到对话', image: 'aibert-message-square-plus' },
+      { id: 'copy-link', label: '复制当前消息链接', image: 'aibert-link-2' },
+      { id: 'rewind', label: '回到此处', image: 'aibert-undo-2' },
+      { id: 'delete', label: '删除本条消息', image: 'aibert-trash-2', destructive: true, separatorBefore: true },
     ]);
   });
 

@@ -1,5 +1,5 @@
-import type { HostTaskActivityCompanion } from '@cindy/device-link';
-import type { RemoteSessionLiveActivity } from '@cindy/maker-shared/session-list';
+import type { HostTaskActivityCompanion } from '@aibert/device-link';
+import type { RemoteSessionLiveActivity } from '@aibert/maker-shared/session-list';
 import type { RemoteSession } from '@/session/types';
 
 export interface AgentActivityState {
@@ -12,7 +12,7 @@ export interface AgentActivityState {
   url: string;
   staleDetail: string;
   /** Companion the selected task speaks for while it waits or has replied. Optional in
-   * `CindyAgentActivityAttributes.ContentState`; older payloads and APNs updates omit it. */
+   * `AIbertAgentActivityAttributes.ContentState`; older payloads and APNs updates omit it. */
   companion?: HostTaskActivityCompanion;
 }
 

@@ -19,7 +19,7 @@ import {
 } from './conversationSearchFanout';
 import type { ConversationSearchResultItem } from '../../shared/conversationSearch';
 import { remoteProjectsStore } from '@/features/device-link/remoteProjectsStore';
-import { enforceExplicitConversationSearchResponse, remoteConversationSearchRequest } from '@cindy/maker-shared/conversation-search';
+import { enforceExplicitConversationSearchResponse, remoteConversationSearchRequest } from '@aibert/maker-shared/conversation-search';
 
 function wrap<T>(p: Promise<T>): Promise<T> {
   return p.catch((err: unknown) => {

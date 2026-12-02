@@ -21,12 +21,12 @@ import type {
   InputHandoffAction,
   InputHandoffSnapshot,
   InputHandoffValues,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   inputHandoffHeldElsewhere,
   inputHandoffPresentation,
   inputHandoffStepKey,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { useOptionalAuthDeviceId } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';

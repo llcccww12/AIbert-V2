@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   AuthApiError,
-  CindyAuthClient,
+  AIbertAuthClient,
   discoverEmailLogin,
   discoverPersonalLoginOrganization,
   type AuthMembership,
@@ -30,7 +30,7 @@ describe("email enterprise discovery", () => {
     async (region) => {
       const requests: { region: AuthRegion; body: unknown }[] = [];
       const makeClient = (target: AuthRegion) =>
-        new CindyAuthClient({
+        new AIbertAuthClient({
           baseUrl: `https://${target}.example.invalid`,
           region: target,
           clientType: "desktop",

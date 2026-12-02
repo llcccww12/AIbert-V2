@@ -1,8 +1,8 @@
 /** Real transport -> proxy -> Session regression; only peer IO is in memory. */
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { REMOTE_AGENT_INVOKE_TIMEOUT_MS } from '@cindy/device-link';
-import { AgentNotAuthenticatedError, Session, type AgentEvent, type AgentSessionHandle, type Capabilities } from '@cindy/maker-core';
+import { REMOTE_AGENT_INVOKE_TIMEOUT_MS } from '@aibert/device-link';
+import { AgentNotAuthenticatedError, Session, type AgentEvent, type AgentSessionHandle, type Capabilities } from '@aibert/maker-core';
 import { describe, expect, it, vi } from 'vitest';
 import { routinePermissionSnapshot } from '../../maker-host/routinePermission';
 import { createRemoteAgentHandle, type RemoteAgentHandleController, type RemoteAgentLink } from '../controller/proxyHandle';

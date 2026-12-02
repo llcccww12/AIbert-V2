@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { SCHEDULE_STATUS } from './_enums.js';
 import { readDeviceShape, readOnDevices } from './_devices.js';
 import type { SchedulerMcpDeps } from '../types.js';
-import type { SchedulerToolRegistry } from '../cindy_schedulerToolRegistry.js';
+import type { SchedulerToolRegistry } from '../aibert_schedulerToolRegistry.js';
 
 /** Case-insensitive substring match over the fields a user would recognize a schedule by. */
 export function filterSchedulesByText(rows: unknown, query: string | undefined): unknown {

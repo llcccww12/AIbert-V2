@@ -6,7 +6,7 @@ import path from 'node:path';
 import { codexAccountDisplayKey, codexWorkspaceIdFromTokens } from '../maker-host/codex-auth-identity.js';
 import { open } from 'node:fs/promises';
 import { statSync, type Stats } from 'node:fs';
-import { cleanProcessEnv, type AccountRateLimitsResponse, type AuthState } from '@cindy/maker-core';
+import { cleanProcessEnv, type AccountRateLimitsResponse, type AuthState } from '@aibert/maker-core';
 import { getReadyBinaryPath } from '../agent-binaries/index.js';
 import {
   refreshClaudeCliLoginStatus,
@@ -15,7 +15,7 @@ import {
   runClaudeCliLogin,
   runClaudeCliLongLivedToken,
 } from '../maker-host/claude-native-cli.desktop.js';
-import type { ClaudeLongLivedTokenSource } from '@cindy/maker-core/claude-cli-login-status';
+import type { ClaudeLongLivedTokenSource } from '@aibert/maker-core/claude-cli-login-status';
 import { parseClaudeOAuthUsageResponse } from '../../shared/claudeSubscriptionUsage.js';
 import { providerGroupCodexUsageFromReads } from '../provider-group/usage.js';
 import type { SubscriptionProvider } from '../../shared/subscriptionAccounts.js';

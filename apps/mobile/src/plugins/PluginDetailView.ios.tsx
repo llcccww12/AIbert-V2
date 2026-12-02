@@ -48,7 +48,7 @@ import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useEffect, useState } from "react";
 import { Puzzle } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { resolveRemoteText } from "@cindy/device-link";
+import { resolveRemoteText } from "@aibert/device-link";
 import { ComposerNativeRow } from "@/session/ComposerNativeRow";
 import { useNativeGlassButtonStyle } from "@/platform/chrome/nativeGlassButtonStyle.ios";
 import { iconSize, motionDuration, radius, spacing, useTheme } from "@/theme";

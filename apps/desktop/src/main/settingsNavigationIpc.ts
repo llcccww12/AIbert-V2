@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron';
-import { parseSettingsNavigationTarget, SETTINGS_NAVIGATE_CHANNEL } from '@cindy/maker-shared/settings-navigation';
+import { parseSettingsNavigationTarget, SETTINGS_NAVIGATE_CHANNEL } from '@aibert/maker-shared/settings-navigation';
 import { getDeviceId } from './authManager';
 import { openMainWindowSettingsNavigation } from './deepLink';
 import { getDeviceLinkInvokeContext } from './device-link/invoke-context';

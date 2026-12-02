@@ -18,7 +18,7 @@ export type ScriptCapability = 'github.read' | 'jira.read' | 'jira.comment' | 's
  * through a session. It is not exposed in the agent prompt; scheduler MCP
  * tools use it to recover the authoritative run during auto-resume.
  */
-export const SCHEDULER_RUN_ID_VENDOR_OPTION = '__cindySchedulerRunId';
+export const SCHEDULER_RUN_ID_VENDOR_OPTION = '__aibertSchedulerRunId';
 
 /** 一次调度执行由自动到点触发，还是由用户显式 runNow 触发。 */
 export type ScheduleFireSource = 'automatic' | 'run-now';

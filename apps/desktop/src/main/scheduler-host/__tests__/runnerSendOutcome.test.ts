@@ -6,21 +6,21 @@ import * as ownerContext from '../../ownerContext.js';
 import { captureManualPiBillingRecovery, flushScheduledBillingWrites } from '../billingHolds.js';
 import type { ScheduledModelSelection } from '../../maker-ipc/scheduledModelSelection';
 import { describe, expect, it, vi, beforeEach, onTestFinished } from 'vitest';
-import { sharedTaskGuestPeer } from '@cindy/device-link';
+import { sharedTaskGuestPeer } from '@aibert/device-link';
 
 import type {
   AgentEvent,
   Maker,
   Session,
   SessionSendResult,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type {
   FireContext,
   Logger,
   Notifier,
   Schedule,
   ScheduleRun,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 
 const mocks = vi.hoisted(() => ({
   createMessage: vi.fn(),

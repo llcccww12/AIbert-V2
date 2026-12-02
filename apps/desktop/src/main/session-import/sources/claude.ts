@@ -13,7 +13,7 @@ import { createReadStream, promises as fsp } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { sanitizeClaudeProjectKey } from '@cindy/maker-core';
+import { sanitizeClaudeProjectKey } from '@aibert/maker-core';
 
 import { claudeConfigDir } from '../../remote-agent/controller/projectFiles.js';
 
@@ -338,7 +338,7 @@ async function* read(session: SourceSession, ctx: ReadContext): AsyncIterable<No
  */
 function importContext(sourceSessionId: string, ctx: ReadContext) {
   return migrationNativeContext(
-    `session-import:claude:${ctx.ownerId ?? ''}:${ctx.cindySessionId}:${sourceSessionId}`,
+    `session-import:claude:${ctx.ownerId ?? ''}:${ctx.aibertSessionId}:${sourceSessionId}`,
     [sourceSessionId],
   );
 }

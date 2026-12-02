@@ -3,7 +3,7 @@
  *
  * 这里刻意**不**用 mock 存储:
  *  - 真 `MakerMemoryManager` + 真 better-sqlite3 + 真 tmp 目录落盘;
- *  - 真 `createCindyMemoryMcpServer`,经 MCP SDK 的 InMemoryTransport 由一个
+ *  - 真 `createAIbertMemoryMcpServer`,经 MCP SDK 的 InMemoryTransport 由一个
  *    「假模型回合」发 `call_tool({name:'memory_write'})` —— 与 Claude / Codex /
  *    PI 三个 harness 在真机上走的是同一条 registry 分发路径;
  *  - session ctx 用生产形状(`memoryScopeKey` 由 host 侧
@@ -52,9 +52,9 @@ import {
   parseBotMemoryScopeKey,
   type Logger,
   type MemoryRecord,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
-import { createCindyMemoryMcpServer } from '../cindy_memoryMcpServer.js';
+import { createAIbertMemoryMcpServer } from '../aibert_memoryMcpServer.js';
 import { createLiziMcpProviders } from '../providers.js';
 import type { LiziMcpSessionContext } from '../types.js';
 
@@ -70,7 +70,7 @@ const noopLogger: Logger = {
 
 const BOT_ID = 'bot-release-helper';
 const OTHER_BOT_ID = 'bot-note-taker';
-const PROJECT_DIR = path.join(path.sep, 'repo', 'cindy');
+const PROJECT_DIR = path.join(path.sep, 'repo', 'aibert');
 
 /**
  * `learned-` 是记忆存储与 Bot Skill 工具共享的稳定约定。深度编辑入口直接
@@ -133,7 +133,7 @@ afterEach(async () => {
 });
 
 /**
- * 起一个真 cindy_memory MCP server,并把 session ctx 固定成「某个 Bot 的一次
+ * 起一个真 aibert_memory MCP server,并把 session ctx 固定成「某个 Bot 的一次
  * 会话」。ctx 形状与修复后的三个 harness 注入一致:workingDir 仍是项目目录,
  * memoryScopeKey 才是伙伴记忆的定位键。
  */
@@ -152,10 +152,10 @@ async function connectBotSession(
     getSessionContext: () => sessionContext,
     logger: noopLogger,
   };
-  let server: ReturnType<typeof createCindyMemoryMcpServer>;
+  let server: ReturnType<typeof createAIbertMemoryMcpServer>;
   if (throughProvider) {
     const provider = createLiziMcpProviders({ memory: deps })
-      .find((item) => item.name === 'cindy_memory')!;
+      .find((item) => item.name === 'aibert_memory')!;
     expect(provider.isEnabled?.(sessionContext)).toBe(true);
     expect(provider.isEnabled?.({ ...sessionContext, memoryScopeKey: undefined })).toBe(false);
     // Claude binds a concrete Session at registration; shared Codex/Pi
@@ -167,7 +167,7 @@ async function connectBotSession(
     const config = provider.toClaudeSdkConfig(registrationContext) as { instance: typeof server };
     server = config.instance;
   } else {
-    server = createCindyMemoryMcpServer(deps);
+    server = createAIbertMemoryMcpServer(deps);
   }
   const [clientTx, serverTx] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'bot-memory-chain', version: '0.0.0' });
@@ -228,7 +228,7 @@ function partition(records: readonly MemoryRecord[]): {
   return { memories, learned };
 }
 
-describe('Cindy Bot 记忆全链(形成 → 存 → 取 → 用 → 删)', () => {
+describe('AIbert Bot 记忆全链(形成 → 存 → 取 → 用 → 删)', () => {
   it.each(['claude-code', 'codex', 'pi'] as const)('keeps %s Bot registration and MCP reads/writes available with global memory off', async (agentKind) => {
     manager.dispose();
     memoryEnabled = false;

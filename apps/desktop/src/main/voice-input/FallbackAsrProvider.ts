@@ -1,4 +1,4 @@
-import type { AsrEvent, AsrProvider, AudioTrace } from '@cindy/voice-input-core';
+import type { AsrEvent, AsrProvider, AudioTrace } from '@aibert/voice-input-core';
 
 import { createLogger } from '../logger.js';
 import {
@@ -289,9 +289,9 @@ export class FallbackAsrProvider implements AsrProvider {
     await this.active.flushAudio();
   }
 
-  private segmentCallback?: (segment: import('@cindy/voice-input-core').AsrSegment) => void;
+  private segmentCallback?: (segment: import('@aibert/voice-input-core').AsrSegment) => void;
 
-  onSegment(callback: (segment: import('@cindy/voice-input-core').AsrSegment) => void): void {
+  onSegment(callback: (segment: import('@aibert/voice-input-core').AsrSegment) => void): void {
     this.segmentCallback = callback;
   }
 

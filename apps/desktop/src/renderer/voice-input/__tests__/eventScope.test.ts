@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { VoiceInputRendererEvent } from '@cindy/voice-input-core';
+import type { VoiceInputRendererEvent } from '@aibert/voice-input-core';
 import { dispatchVoiceInputEvent, shouldHandleVoiceInputEvent } from '../eventScope';
 
 const done = (runId: string): VoiceInputRendererEvent => ({ type: 'state', runId, state: 'done' });

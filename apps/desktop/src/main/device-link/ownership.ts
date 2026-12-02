@@ -31,7 +31,7 @@ import type Database from 'better-sqlite3';
 import {
   createSqliteExclusiveFileLock as createSharedSqliteExclusiveFileLock,
   isSqliteLockContention,
-} from '@cindy/maker-core/runtime-owner-lock';
+} from '@aibert/maker-core/runtime-owner-lock';
 import { markStartupMilestone } from '../startupTimeline';
 
 import { createBetterSqliteDatabase } from '../localDb/betterSqliteFactory';

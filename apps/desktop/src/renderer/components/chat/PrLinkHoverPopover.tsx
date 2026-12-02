@@ -17,13 +17,13 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { prStatusKey, type PrIdentity } from '@cindy/maker-shared';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { prStatusKey, type PrIdentity } from '@aibert/maker-shared';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { usePrActions, usePrStatuses } from '@/contexts/PrRefsContext';
 import { CHAT_LINK_HOVER_SESSION_BUCKET } from '@/lib/prStatus';
-import { useSessionPrCard } from '@/cindy-brain/useSessionPrCard';
+import { useSessionPrCard } from '@/plugin-runtime/useSessionPrCard';
 import { sessionsStore } from '@/lib/sessionsStore';
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 import {

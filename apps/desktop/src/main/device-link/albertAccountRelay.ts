@@ -3,9 +3,9 @@ import os from 'node:os';
 import { ipcMain } from 'electron';
 import {
   ACCOUNT_MEMBER_PATH, accountRelayOrigin, startAccountRelay, type RelayHandle,
-} from '@cindy/agent-net-relay';
-import { AgentNetClient } from '@cindy/agent-net-relay/client';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+} from '@aibert/agent-net-relay';
+import { AgentNetClient } from '@aibert/agent-net-relay/client';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { ALBERT_ACCOUNT_RELAY_CHANNEL, type AlbertRelayRoute, type AlbertRelayState } from '../../shared/albertAccountRelay.js';
 import { getAlbertAccountScope } from '../albertLogin.js';
 import { onAppSessionInvalidated } from '../appSessionState.js';

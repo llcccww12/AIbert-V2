@@ -1,4 +1,4 @@
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 import { syncBackgroundCommandWork, type BackgroundCommandWorkSession } from '../maker-host/claude-background-command-work-sync.js';
 import { noteClaudeSessionTurnState } from '../maker-host/claude-session-background-activity.js';
 import { isSubstantiveProgressEvent } from './interruptedTurnAutoResume.js';

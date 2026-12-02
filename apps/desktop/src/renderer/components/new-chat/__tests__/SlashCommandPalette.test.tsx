@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import zhCNCommon from '@/i18n/locales/zh-CN/common.json';
 import type { UnifiedCommand } from '@/lib/slashCommands';
-import { CINDY_LEARN_SOURCE_DESCRIPTION } from '../../../../shared/cindyBuiltInSkills';
+import { CINDY_LEARN_SOURCE_DESCRIPTION } from '../../../../shared/builtInSkillIdentity';
 import { DesktopCommandRegistry } from '../../../../main/commands/registry';
 
 vi.mock('react-i18next', () => ({

@@ -35,7 +35,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, Ghost } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { brandProductCopy, brandedPluginCommandLabel } from '@cindy/maker-shared/branding';
+import { brandProductCopy, brandedPluginCommandLabel } from '@aibert/maker-shared/branding';
 import { SHARE_SOURCE_ATTR } from '@/lib/shareConversationImage';
 import { Badge } from '@/components/ui/badge';
 import { Collapse } from '@/components/ui/collapse';
@@ -44,15 +44,15 @@ import {
   mentionDirectiveSegments,
   type GhostDirectiveDisplay,
   type GhostDirectiveSegment,
-} from '@/cindy-brain/ghostCommand';
+} from '@/plugin-runtime/ghostCommand';
 import {
   hostCapabilityDirectiveSegments,
   type HostCapabilityDirectiveDisplay,
-} from '@/cindy-brain/hostCapabilityInvocation';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+} from '@/plugin-runtime/hostCapabilityInvocation';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { isValidGhostId } from '../../../shared/ghost';
-import { isValidPluginNamespace } from '@cindy/plugin-protocol';
+import { isValidPluginNamespace } from '@aibert/plugin-protocol';
 import {
   findInstalledGhostByIdentity,
   findInstalledGhostByInstanceId,

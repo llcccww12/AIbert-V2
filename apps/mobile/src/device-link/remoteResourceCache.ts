@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ChatActor } from '@/chat/chatServerClient';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import { isMobileRemoteCollectionSupported, normalizeRemoteCollectionItems, parseRemoteResourceTargets, type HostedRemoteCollectionItem, type RemoteHomeCollection } from './remoteResources';
 
-const PREFIX = 'cindy.remoteResources.v1.';
+const PREFIX = 'aibert.remoteResources.v1.';
 const MAX_CHARS = 256 * 1024;
 type ChatRoster = { items: HostedRemoteCollectionItem[]; ids: string[] };
 export type CachedCloudHome = { cindyIds?: string[]; supported: boolean; actors: ChatActor[]; deviceNames: Array<[string, string]> };

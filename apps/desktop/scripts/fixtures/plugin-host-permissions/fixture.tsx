@@ -1,5 +1,5 @@
 import { mountPage, subscription } from '../../ui-page/harness';
-import { GhostInstallConsentHost } from '../../../src/renderer/cindy-brain/GhostInstallConsentHost';
+import { GhostInstallConsentHost } from '../../../src/renderer/plugin-runtime/GhostInstallConsentHost';
 import { PermissionSummary } from '../../../src/renderer/features/plugin/GhostPluginDetailView';
 import { ghostHostUiPermissionItems, ghostPermissionItems, type GhostManifest } from '../../../src/shared/ghost';
 import type { GhostInstallConsentRequest } from '../../../src/shared/ghostInstallConsent';

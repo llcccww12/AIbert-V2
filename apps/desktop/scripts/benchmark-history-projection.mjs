@@ -55,7 +55,7 @@ try {
     const id = `tool-${index}`;
     const common = { createdAt: '2026-01-01T00:00:01Z', historyContentStamp: `fixture-${index}` };
     rows.push({ ...common, id, clientId: id, role: 'tool_use',
-      content: { toolName: 'mcp__cindy__ghost_call', toolUseId: id, input: { command: 'inspect' } } });
+      content: { toolName: 'mcp__aibert__ghost_call', toolUseId: id, input: { command: 'inspect' } } });
     rows.push({ ...common, id: `${id}-result`, clientId: `${id}-result`, role: 'tool_result',
       toolUseId: id, content: 'ordinary output '.repeat(1024) });
   }

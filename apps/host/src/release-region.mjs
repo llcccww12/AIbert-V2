@@ -21,10 +21,10 @@ export function selectReleaseRegion(value) {
   throw new Error(`A Host release needs --region cn or --region global; received ${value === undefined ? 'none' : JSON.stringify(value)}`);
 }
 
-// The desktop renderer reads its region as `import.meta.env?.VITE_CINDY_AUTH_REGION`
+// The desktop renderer reads its region as `import.meta.env?.VITE_AIBERT_AUTH_REGION`
 // (shared/brandRegion.ts); for that optional access Vite inlines the whole env object, so every renderer
-// build carries one `VITE_CINDY_AUTH_REGION:"<region>"`.
-const WEB_REGION_MARKER = /VITE_CINDY_AUTH_REGION:"([a-z]+)"/g;
+// build carries one `VITE_AIBERT_AUTH_REGION:"<region>"`.
+const WEB_REGION_MARKER = /VITE_AIBERT_AUTH_REGION:"([a-z]+)"/g;
 
 function scriptFiles(dir) {
   const files = [];
@@ -61,8 +61,8 @@ export function assertWebRegion(webDir, region) {
   const regions = readWebRegions(webDir);
   if (regions.length === 1 && regions[0] === region) return;
   throw new Error(regions.length === 0
-    ? `Cannot read the region of the renderer build in ${webDir}; build it with VITE_CINDY_AUTH_REGION=${region}`
-    : `The renderer build in ${webDir} is for ${regions.join(', ')}, not ${region}; build it with VITE_CINDY_AUTH_REGION=${region}`);
+    ? `Cannot read the region of the renderer build in ${webDir}; build it with VITE_AIBERT_AUTH_REGION=${region}`
+    : `The renderer build in ${webDir} is for ${regions.join(', ')}, not ${region}; build it with VITE_AIBERT_AUTH_REGION=${region}`);
 }
 
 /** Reject production service origins before a development Host can receive an enterprise device grant. */

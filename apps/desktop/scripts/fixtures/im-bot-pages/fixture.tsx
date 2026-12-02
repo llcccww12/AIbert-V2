@@ -1,4 +1,4 @@
-import { BUNDLED_CATALOG, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type ProviderView } from '@aibert/model-providers';
 
 import { ImBotSection } from '../../../src/renderer/components/settings/ImBotSection';
 import { ConfirmDialogProvider } from '../../../src/renderer/components/ui/confirm-dialog-provider';

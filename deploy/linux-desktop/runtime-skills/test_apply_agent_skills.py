@@ -37,11 +37,11 @@ class ApplyAgentSkillsTest(unittest.TestCase):
                        capture_output=True, env={'HOME': str(self.home), 'PATH': os.environ.get('PATH', '')})
 
     def history(self):
-        state = self.home / '.config/cindy-desktop/agent-skills.json'
+        state = self.home / '.config/aibert-desktop/agent-skills.json'
         return json.loads(state.read_text())['written'] if state.exists() else None
 
     def recorded(self):
-        return json.loads((self.skill / '.cindy-cloud-skill.json').read_text())['sha256']
+        return json.loads((self.skill / '.aibert-cloud-skill.json').read_text())['sha256']
 
     def agents_folder(self):
         agents = self.home / '.agents'

@@ -20,8 +20,8 @@ export type CapabilitySourceKind =
    * An MCP server the user registered in the harness's own config (for
    * example `~/.claude.json`). It is user-owned, but only that harness can
    * see it, so a route needs the harness id to be applied. Used only to
-   * replace a server with the Cindy capability that wraps the same engine
-   * (`cua-driver` → `cindy_computer`), never to hide an unrelated user server.
+   * replace a server with the AIbert capability that wraps the same engine
+   * (`cua-driver` → `aibert_computer`), never to hide an unrelated user server.
    */
   | 'user-mcp';
 
@@ -129,7 +129,7 @@ export function isHarnessOwnedCapabilitySource(
 }
 
 /**
- * A `user-mcp` route replaces a server registered on THIS computer with a Cindy host
+ * A `user-mcp` route replaces a server registered on THIS computer with a AIbert host
  * capability that exists only in a local in-process runtime. A remote (SSH) runtime
  * reads the remote user's own MCP config and has no such replacement, so the denial
  * must not reach it: dropping the server there would remove a working capability

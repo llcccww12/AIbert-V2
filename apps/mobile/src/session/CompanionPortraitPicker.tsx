@@ -3,13 +3,9 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { ImagePlus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/AppText';
-import { MOBILE_ALBERT_BRAND } from '@/config/branding';
 import { iconSize, lineHeight, radius, spacing, typeScale, useTheme, useThemedStyles, type ThemeColors } from '@/theme';
-import cindyPortraits from '../../assets/bot-presets/portrait-gallery.json';
-import albertPortraits from '../../assets/bot-presets/albert-portrait-gallery.json';
+import portraits from '../../assets/bot-presets/albert-portrait-gallery.json';
 
-// Bundled copies of the desktop picker: Cindy first, followed by the same twenty-five portraits.
-const portraits = MOBILE_ALBERT_BRAND ? albertPortraits : cindyPortraits;
 export const randomCompanionPortrait = () => portraits[Math.floor(Math.random() * portraits.length)];
 export function CompanionPortraitPicker({ value, onChange, disabled = false }: { value: string; onChange(value: string): void; disabled?: boolean }) {
   const { t } = useTranslation(); const { colors } = useTheme(); const styles = useThemedStyles(makeStyles);

@@ -7,7 +7,7 @@
 
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ANTIGRAVITY_MARK_PATH } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_PATH } from '@aibert/maker-shared/branding';
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...await importOriginal<typeof import('react-i18next')>(),

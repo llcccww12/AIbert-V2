@@ -31,7 +31,7 @@ import { TextLightbox } from './lazyPreviewLightboxes';
 import {
   formatToolResultCompactionBytes,
   parseToolResultCompactionMarker,
-} from '@cindy/maker-shared/tool-result-compaction';
+} from '@aibert/maker-shared/tool-result-compaction';
 
 // text-lightbox F1: only these 4 tools get the preview entry chip-row.
 // Bash/Grep/Glob etc. are explicitly out of scope per the spec's 非目标 list.

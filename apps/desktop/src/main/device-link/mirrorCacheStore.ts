@@ -1,5 +1,5 @@
-import { cachedProjectAliases } from '@cindy/maker-shared/project-alias-sync';
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
+import { cachedProjectAliases } from '@aibert/maker-shared/project-alias-sync';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
 import { parseOrcaRemoteLead } from '../../shared/orcaRemoteWorker.js';
 import { parseSessionCreatedBy } from '../../shared/sessionOrigin.js';
 /**
@@ -35,7 +35,7 @@ import { parseSessionCreatedBy } from '../../shared/sessionOrigin.js';
  */
 
 import path from 'node:path';
-import { historyCacheReceiptFollows } from '@cindy/maker-shared/message-window';
+import { historyCacheReceiptFollows } from '@aibert/maker-shared/message-window';
 import fsp from 'node:fs/promises';
 import { createHash, randomBytes } from 'node:crypto';
 
@@ -56,7 +56,7 @@ import {
   CLEARED_ANY,
   type ClearCounter,
 } from './mirrorCacheBarrier';
-import { shortDeviceRef } from '@cindy/device-link';
+import { shortDeviceRef } from '@aibert/device-link';
 import { createLogger } from '../logger';
 
 const log = createLogger('device-link:mirror-cache');
@@ -91,7 +91,7 @@ const SESSION_LIST_FILE = 'session-list.json';
 export interface CachedDeviceSessions {
   deviceId: string;
   deviceName: string;
-  projectAliases?: import('@cindy/maker-shared/project-alias-sync').CachedProjectAliases;
+  projectAliases?: import('@aibert/maker-shared/project-alias-sync').CachedProjectAliases;
   sessions: Record<string, unknown>[];
 }
 

@@ -16,7 +16,7 @@
  * `docs/dev-rules/maker-core-and-agent-behavior.md` §3.1「会话中途不得增删/重排 tool」)。
  */
 
-import type { ResponsesServerTool } from '@cindy/anthropic-responses-bridge';
+import type { ResponsesServerTool } from '@aibert/anthropic-responses-bridge';
 
 /** xAI 原生 X 搜索工具的 wire 形态(参数全省略 = 由模型自行决定检索范围与时间窗)。 */
 export const XAI_X_SEARCH_TOOL_TYPE = 'x_search';

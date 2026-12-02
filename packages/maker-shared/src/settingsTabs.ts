@@ -43,7 +43,7 @@ export const TAB_IDS = [
   'providers',
   'billing',
   // 「用量历史」紧随计费:两者都回答"我用了多少",但分工明确 —— billing 管账单与账户
-  // 信息,usage 只统计本机 Cindy 内产生的 token 消耗(#2785 维护者裁决)。
+  // 信息,usage 只统计本机 AIbert 内产生的 token 消耗(#2785 维护者裁决)。
   'usage',
   // 「智能路由」（原「模型组」）：把模型供应商里已有的来源合成路由。2026-11-24 用户裁决并进「模型供应商」页，
   // 是那一页左栏最上面的一行，设置左侧导航不再单独列出（SettingsView 的 visibleTabIds 过滤）。id 仍是可路由的标签：
@@ -94,7 +94,7 @@ export const TAB_LABEL_KEY: Record<SettingsTab, string> = {
   'builtin-tools': 'settings.tabs.builtinTools',
   'pi-extensions': 'settings.tabs.piExtensions',
   'computer-use': 'settings.tabs.computerUse',
-  'cindy-make': 'settings.tabs.cindyMake',
+  'cindy-make': 'settings.tabs.aibertMake',
   'im-bot': 'settings.tabs.imBot',
   help: 'settings.tabs.help',
   about: 'settings.tabs.about',

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createLiziMcpProviders } from '../providers.js';
 import type { SlackToolBridgeLike } from '../types.js';
 
-describe('cindy_slack provider gate', () => {
+describe('aibert_slack provider gate', () => {
   const context = { agentKind: 'claude-code', workingDir: '/workspace' };
 
   it.each([
@@ -20,7 +20,7 @@ describe('cindy_slack provider gate', () => {
       };
       const provider = createLiziMcpProviders({
         slackHook: { getBridge: () => bridge },
-      }).find((item) => item.name === 'cindy_slack');
+      }).find((item) => item.name === 'aibert_slack');
 
       expect(provider).toBeDefined();
       expect(provider?.isEnabled?.(context)).toBe(enabled);
@@ -29,7 +29,7 @@ describe('cindy_slack provider gate', () => {
 
   it.each(['codex', 'pi'])('keeps the %s shared gateway registered before binding', (agentKind) => {
     const provider = createLiziMcpProviders({ slackHook: { getBridge: () => null } })
-      .find((item) => item.name === 'cindy_slack')!;
+      .find((item) => item.name === 'aibert_slack')!;
     expect(provider.isEnabled?.({ agentKind, workingDir: '' })).toBe(true);
     expect(provider.isEnabled?.({ agentKind, workingDir: '/workspace' })).toBe(false);
   });
@@ -37,7 +37,7 @@ describe('cindy_slack provider gate', () => {
   it('bridge 尚未注册时 fail-closed', () => {
     const provider = createLiziMcpProviders({
       slackHook: { getBridge: () => null },
-    }).find((item) => item.name === 'cindy_slack');
+    }).find((item) => item.name === 'aibert_slack');
 
     expect(provider?.isEnabled?.(context)).toBe(false);
   });

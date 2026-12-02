@@ -21,7 +21,7 @@ import {
   type ForkSdkSessionOptions,
   type Logger,
   type SendOptions,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 const h = vi.hoisted(() => ({
   afterPoolWrite: undefined as (() => void) | undefined,
   captureTunnelHttp: undefined as ((http: TunnelHandlers['http']) => void) | undefined,
@@ -378,8 +378,8 @@ import { createProviderGroupService, type ProviderGroupSessionRow } from '../../
 import type { ProviderGroupBinding } from '../../provider-group/bindings.js';
 import { isProviderShareAgentDeviceId } from '../../../shared/providerShare.js';
 import { normalizeProviderGroupConfig } from '../../../shared/providerGroup.js';
-import type { LiziMcpSessionContext } from '@cindy/mcps';
-import type { RemoteHost } from '@cindy/maker-remote-ssh';
+import type { LiziMcpSessionContext } from '@aibert/mcps';
+import type { RemoteHost } from '@aibert/maker-remote-ssh';
 import type { CodexHttpBridge } from '../../mcp-integrations/codexHttpBridge.desktop.js';
 import { buildCcRemoteHttpMcpServers } from '../../maker-host/cc-remote-mcp.js';
 import { isDeviceLinkInvoke } from '../../device-link/invoke-context.js';
@@ -399,7 +399,7 @@ import { createContextOverflowRollover } from '../../maker-ipc/contextOverflowRo
 import { acceptSessionRuntimeMutation, applySessionRuntimeOverrideForStart, clearAllSessionRuntimeControlStates } from '../../maker-ipc/sessionRuntimeControl.js';
 import { AgentInputCoordinator, type AgentInputCoordinatorDeps } from '../../maker-ipc/agent-input-coordinator.js';
 import { mixedPoolRecoveryDisposition, providerGroupSwitchCause } from '../../provider-group/failurePolicy.js';
-import { DEVICE_LINK_CAPABILITY_RELIABLE_TRANSPORT, DeviceLinkClient, PROTOCOL_VERSION, REMOTE_AGENT_INVOKE_TIMEOUT_MS, providerShareGuestPeer, providerShareHostPeer, type InvokePayload, type Envelope } from '@cindy/device-link';
+import { DEVICE_LINK_CAPABILITY_RELIABLE_TRANSPORT, DeviceLinkClient, PROTOCOL_VERSION, REMOTE_AGENT_INVOKE_TIMEOUT_MS, providerShareGuestPeer, providerShareHostPeer, type InvokePayload, type Envelope } from '@aibert/device-link';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { createRelayFixture } from '../../../../../../scripts/device-link/relayFixture.js';
@@ -418,9 +418,9 @@ import {
 import { composeForkOriginHandoff, createAgentHandoffPendingRegistry, extractPlainText, prependHandoffToUserMessage, type HandoffSourceMessage } from '../../maker-ipc/agentHandoff.js';
 import { hostSessionIdFor } from '../../remote-agent/host/sessionIdentity.js';
 import { readAccountBinding } from '../store.js';
-import { BUNDLED_CATALOG, buildUserProvider, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, type ProviderView } from '@aibert/model-providers';
 import { resolveSubscriptionPoolProvider } from '../placement.js';
-import { createAccountCodexImageChannel, createCodexImageAuthAcquirer, setCodexImageAuthBinding } from '../../cindy-brain/codexImageAuthBinding.js';
+import { createAccountCodexImageChannel, createCodexImageAuthAcquirer, setCodexImageAuthBinding } from '../../plugin-runtime/codexImageAuthBinding.js';
 import { subscriptionPoolSources } from '../../menubar/collect.js';
 import { setAnthropicModelProbe, refreshAnthropicModelsFromProbe, syncAnthropicModelsWithClaudeLogin } from '../../maker-host/model-discovery/anthropic.js';
 const account = (id: string) => ({ id, paused: false, limit: 1, weight: 1 });
@@ -2885,7 +2885,7 @@ describe('pooled Claude model discovery', () => {
     h.created[providerId] = { kind: 'anthropic', name: 'My OpenAI', account: 'second' };
     h.placement['anthropic:second'] = providerId;
     h.read.mockImplementation(async (_kind: string, directory: string) => ({ authenticated: !directory.endsWith('default'), identity: directory }));
-    const probe = vi.fn(async (options?: import('@cindy/maker-core').RefreshLocalModelsOptions) => {
+    const probe = vi.fn(async (options?: import('@aibert/maker-core').RefreshLocalModelsOptions) => {
       options?.[NATIVE_SUBSCRIPTION_ACCOUNT]?.assertCurrent();
       options?.onSupportedModels?.([{ value: 'claude-opus-4-8', displayName: 'Opus 4.8' }]);
       return true;
@@ -2965,7 +2965,7 @@ describe('pooled Codex model discovery', () => {
   // catalog tests only read the union, missing the capability invalidation path.
   it('publishes effective changes to existing agent capabilities and ignores unchanged or stale reads', async () => {
     h.pools.openai = { strategy: 'order', accounts: [account('default'), account('second')] };
-    const byAgent = new Map<string, { availableModels: import('@cindy/maker-core').ModelDescriptor[] }>();
+    const byAgent = new Map<string, { availableModels: import('@aibert/maker-core').ModelDescriptor[] }>();
     const target = { getCapabilities(kind: string) {
       if (!byAgent.has(kind)) byAgent.set(kind, { availableModels: [] });
       return byAgent.get(kind)!;
@@ -4073,7 +4073,7 @@ describe('tasks using imported Codex connections', () => {
         const modelSwitch = await applyRuntimeSetModelChange({
           sessionId: 'mixed-writer', model: selection.model, providerId: selection.providerId,
           maker: { getSession: () => ({ agentKind: 'codex', model: selection.model, codexProxyActive: true,
-            codexThreadModelProviderId: native ? 'cindy_openai' : 'cindy_gateway',
+            codexThreadModelProviderId: native ? 'aibert_openai' : 'aibert_gateway',
             setModel: handle.setModel!, requiresModelSwitchRebuild: handle.requiresModelSwitchRebuild }),
             listActiveSessions: () => [], closeSession },
           requiresCodexThreadRelink: () => agent.requiresCodexThreadHostTransfer(query),
@@ -9088,7 +9088,7 @@ describe('shared subscription recovery through controller and account allocation
                 prepareMcp: async ({ opts }) => {
                   expect(opts.sessionId).toBe(senderId);
                   bridgeTool = sharedAccountSessionTool(opts.sessionId!, toolPorts);
-                  return { servers: new Map([['cindy_helper', { url: bridgeUrl, headers: {} }]]), dispose() {} };
+                  return { servers: new Map([['aibert_helper', { url: bridgeUrl, headers: {} }]]), dispose() {} };
                 },
                 collectProjectFiles: async () => [], isGitRepo: async () => false,
               });
@@ -9097,7 +9097,7 @@ describe('shared subscription recovery through controller and account allocation
                 workDir: '/controller/work', agentDeviceId, handle, capabilities: {} as never, logger: guestLog });
               const http = await tunnel.promise;
               const response = await http({
-                method: 'POST', path: '/mcp/cindy_helper',
+                method: 'POST', path: '/mcp/aibert_helper',
                 headers: [['content-type', 'application/json']],
                 body: Buffer.from(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
                   params: { name: 'send_to_session', arguments: { target_session_id: task, message: 'Continue.' } } })),
@@ -9127,14 +9127,14 @@ describe('shared subscription recovery through controller and account allocation
             const injected = await buildCcRemoteHttpMcpServers({
               host, sessionId: sender.id, sessionInstanceId: sender.instanceId, workingDir: sender.workDir, vendorOptions: {},
             }, {
-              ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['cindy_helper'], bridge }),
+              ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['aibert_helper'], bridge }),
               ensureForward: async () => 47921,
               getBridgeToken: () => 'fixture-ssh-bridge-token',
             });
             try {
               // Model the SSH HTTP transport using the context registered by
               // the real query builder, just as the local bridge resolves it.
-              const url = new URL(injected.servers.cindy_helper.url);
+              const url = new URL(injected.servers.aibert_helper.url);
               const context = registered.get(url.searchParams.get('session') ?? '');
               expect(context).toMatchObject({ sessionId: sender.id, sessionInstanceId: url.searchParams.get('instance'),
                 remoteHostId: host.id, mcpCallerAttested: true });

@@ -1,7 +1,7 @@
 import { createLogger } from '../logger.js';
 import { and, eq } from 'drizzle-orm';
-import type { ToolCallAuthorizer } from '@cindy/mcps';
-import type { Session } from '@cindy/maker-core';
+import type { ToolCallAuthorizer } from '@aibert/mcps';
+import type { Session } from '@aibert/maker-core';
 import {
   botProfiles,
   botSessionLinks,
@@ -100,7 +100,7 @@ export function createDesktopTaskActionAuthorizer(deps: {
       return new TaskActionAuthorizationError(reason);
     };
     const rewindArgs = call.args as { session_id?: string; message_client_id?: string; stop_if_running?: boolean };
-    const selfRewind = call.server === 'cindy_helper' && call.tool === 'rewind_session' &&
+    const selfRewind = call.server === 'aibert_helper' && call.tool === 'rewind_session' &&
       rewindArgs?.stop_if_running === true && typeof rewindArgs.session_id === 'string' &&
       rewindArgs.session_id.replace(/^local::/, '') === call.sessionId &&
       typeof rewindArgs.message_client_id === 'string' && rewindArgs.message_client_id.length > 0;
@@ -172,7 +172,7 @@ export function createDesktopTaskActionAuthorizer(deps: {
             caller.botId ||
             caller.source === 'bot' ||
             caller.source === 'scheduler' ||
-            call.server !== 'cindy_orca' ||
+            call.server !== 'aibert_orca' ||
             !input.orcaSenderSessionId
           )
             return null;
@@ -263,7 +263,7 @@ export function createDesktopTaskActionAuthorizer(deps: {
           ) throw expired('The active account is changing.');
           if (canRewind) {
             const boundary = current.rewind;
-            if (fingerprint !== taskActionFingerprint(call) || call.sessionId !== sessionId || call.server !== 'cindy_helper' ||
+            if (fingerprint !== taskActionFingerprint(call) || call.sessionId !== sessionId || call.server !== 'aibert_helper' ||
               rewindFinished || rewindRevoked || !boundary || boundary.generation !== input.rewind!.generation ||
               rewindSignal?.aborted || boundary.signal !== rewindSignal)
               throw expired('The rewind request changed.');
@@ -294,7 +294,7 @@ export function createDesktopTaskActionAuthorizer(deps: {
           assertCurrentSync,
           assertCurrent: async () => {
             if (fingerprint !== taskActionFingerprint(call) ||
-              (canRewind && (call.sessionId !== sessionId || call.server !== 'cindy_helper')))
+              (canRewind && (call.sessionId !== sessionId || call.server !== 'aibert_helper')))
               throw expired('The requested action changed.');
             await assertDeliveryCurrent();
             assertCurrentSync();

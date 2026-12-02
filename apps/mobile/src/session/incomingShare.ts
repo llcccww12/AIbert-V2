@@ -54,7 +54,7 @@ export async function deleteIncomingSharedFiles(uris: readonly string[]): Promis
   await Promise.all([...new Set(uris)].filter((uri) => uri.startsWith('file://')).map((uri) => (
     FileSystem.deleteAsync(
       // Each native input owns one UUID directory; converted images are files.
-      uri.match(/^(file:\/\/.*\/cindy-share-[\da-f-]{36})\/[^/]+$/i)?.[1] ?? uri,
+      uri.match(/^(file:\/\/.*\/aibert-share-[\da-f-]{36})\/[^/]+$/i)?.[1] ?? uri,
       { idempotent: true },
     ).catch(() => undefined)
   )));

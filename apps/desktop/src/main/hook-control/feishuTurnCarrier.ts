@@ -6,7 +6,7 @@
  * 属于本设备、把卡片发在这一轮的回复位置、登记归属)。
  *
  * **不另写一套排版**: 中间帧怎么截、长回复怎么分条、过程记录怎么折叠, 全部复用个人
- * 飞书 bot 的同一个 handle(@cindy/im `startFeishuTurnCarrier`); 本模块只把它的发送
+ * 飞书 bot 的同一个 handle(@aibert/im `startFeishuTurnCarrier`); 本模块只把它的发送
  * 通道(`FeishuStreamingDeps`)落到 msg.op 上:
  *   - 建卡 / 更新进度卡 → `purpose: 'turn-progress'` 的 `send` / `edit`;
  *   - 终稿第 1 张 → `purpose: 'turn-final'`、`finalPart: 0`(服务端把它落在这一轮的进度卡
@@ -27,8 +27,8 @@ import {
   type MessageOpAction,
   type MessageOpPurpose,
   type MessageOpResultPayload,
-} from '@cindy/slack-hook-protocol';
-import { startFeishuTurnCarrier, type FeishuStreamingDeps } from '@cindy/im';
+} from '@aibert/slack-hook-protocol';
+import { startFeishuTurnCarrier, type FeishuStreamingDeps } from '@aibert/im';
 
 import {
   abortableSleep,

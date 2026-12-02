@@ -1,4 +1,4 @@
-import type { AuthMembership, AuthRegion } from '@cindy/auth-client';
+import type { AuthMembership, AuthRegion } from '@aibert/auth-client';
 
 /**
  * Organization sessions may follow their server-side realm, while personal

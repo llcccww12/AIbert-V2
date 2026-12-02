@@ -30,7 +30,7 @@
  * ## attribution 恒置空 —— 不把 Claude 写成 GitHub 共同作者
  *
  * Claude Code 默认在 commit / PR 末尾加 `Co-Authored-By: Claude <noreply@anthropic.com>`
- * 与 `Generated with Claude Code`。GitHub 会把前者解析成共同作者,用户用 Cindy
+ * 与 `Generated with Claude Code`。GitHub 会把前者解析成共同作者,用户用 AIbert
  * 提交任意仓库时 Claude 会出现在 Contributors 里。官方 settings 把空字符串定义为
  * 隐藏该段署名;flag 层无条件覆盖 user / project / local,本地与远端 cc-mgr 共用。
  *
@@ -66,7 +66,7 @@ export interface ClaudeFlagSettingsInput {
   /** Bot Profile's native per-session Skill policy. */
   botSkillPolicy?: BotRuntimeSkillPolicy;
   /**
-   * Final Claude SDK wire model strings that Cindy allows for this session.
+   * Final Claude SDK wire model strings that AIbert allows for this session.
    * This highest-priority list replaces any stale user availableModels list.
    */
   availableModels?: readonly string[];

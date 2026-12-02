@@ -37,7 +37,7 @@ test('native input rejects invalid batches before applying any event', () => {
     );
     assert.equal(build.status, 0, build.stderr);
     const run = (input) =>
-      spawnSync(path.join(output, 'cindy-linux-desktop-input'), ['--validate'], {
+      spawnSync(path.join(output, 'aibert-linux-desktop-input'), ['--validate'], {
         input,
         encoding: 'utf8',
         timeout: 8000,

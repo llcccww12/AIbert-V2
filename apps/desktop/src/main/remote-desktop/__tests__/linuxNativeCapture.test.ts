@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
-import { REMOTE_DESKTOP_OFFER_BUDGET } from '@cindy/device-link';
+import { REMOTE_DESKTOP_OFFER_BUDGET } from '@aibert/device-link';
 import { screen } from 'electron';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({ spawn: vi.fn(), binary: vi.fn(), gnomeMonitor: vi.fn() }));

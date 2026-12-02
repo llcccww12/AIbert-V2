@@ -4,7 +4,7 @@ import {
   type MobileAuthOwnerGeneration,
 } from '@/auth/authOwnerGeneration';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { isSharedPermissionMode } from '@cindy/maker-shared/permission-mode';
+import { isSharedPermissionMode } from '@aibert/maker-shared/permission-mode';
 import {
   normalizeNewSessionAgentKind,
   resolvePermissionModeForNewSessionAgent,

@@ -49,8 +49,8 @@ vi.mock('../../../shared/brandRegion.js', () => ({
     return mock.region;
   },
 }));
-vi.mock('../../cindy-make/versionRuntimeIdentity.js', () => ({
-  isCindyPersonalRuntime: () => mock.personal,
+vi.mock('../../personal-build/versionRuntimeIdentity.js', () => ({
+  isPersonalBuildRuntime: () => mock.personal,
 }));
 vi.mock('node:fs/promises', () => ({ default: { mkdir: async () => {} } }));
 vi.mock('../../device-link/crossProcessLock.js', () => ({
@@ -344,7 +344,7 @@ describe('generic local app Cindy authorization', () => {
     else
       expect(value).toEqual({
         state: 'ready',
-        code: 'cindy-local:v1:12345:' + 'n'.repeat(42) + '2',
+        code: 'aibert-local:v1:12345:' + 'n'.repeat(42) + '2',
       });
   });
   it('never returns an old owner endpoint or raw startup error from the code query', async () => {

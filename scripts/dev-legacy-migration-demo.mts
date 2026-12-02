@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { GhostManager } from '../apps/desktop/src/main/cindy-brain/GhostManager.ts';
+import { GhostManager } from '../apps/desktop/src/main/plugin-runtime/GhostManager.ts';
 
 const GREEN = '\x1b[32m';
 const YELLOW = '\x1b[33m';

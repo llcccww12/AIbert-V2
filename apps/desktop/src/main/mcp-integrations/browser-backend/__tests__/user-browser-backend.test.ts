@@ -17,7 +17,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { BrowserControlRequest } from '@cindy/browser-control-runtime';
+import type { BrowserControlRequest } from '@aibert/browser-control-runtime';
 
 import {
   USER_BROWSER_CAPABILITIES,

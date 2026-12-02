@@ -6,8 +6,8 @@
  * 纯模块(无 electron / i18n import),可直接单测;措辞由调用方注入
  * (state 持有,默认共享包中文表,service 换成本地化实现)。
  */
-import { DEFAULT_TOOL_ROW_WORDING, formatToolRowText, type ToolRowWording } from '@cindy/maker-shared/message-presentation';
-import { describeToolUse, truncateToolText, type ToolUseDescriptor } from '@cindy/maker-shared/tool-use-descriptor';
+import { DEFAULT_TOOL_ROW_WORDING, formatToolRowText, type ToolRowWording } from '@aibert/maker-shared/message-presentation';
+import { describeToolUse, truncateToolText, type ToolUseDescriptor } from '@aibert/maker-shared/tool-use-descriptor';
 
 /** task 描述与 generic 兜底沿用旧岛的 80 字上限,防长 prompt 撑爆 pill。 */
 const ISLAND_DETAIL_MAX_CHARS = 80;

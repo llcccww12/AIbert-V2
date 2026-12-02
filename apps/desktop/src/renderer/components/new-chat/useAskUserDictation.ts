@@ -16,7 +16,7 @@ import {
   type VoiceInputErrorCode,
   type VoiceInputRendererEvent,
   type VoiceInputState,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 import { getVoiceInputSettings } from '@/hooks/useVoiceInputSettings';
 import {

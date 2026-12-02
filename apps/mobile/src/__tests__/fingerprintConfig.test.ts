@@ -64,7 +64,7 @@ describe("remote credentials fingerprint boundary", () => {
   const config = require(CONFIG_PATH);
   const projectRoot = dirname(CONFIG_PATH);
   const core =
-    "../../packages/remote-credentials-native/Sources/CindyRemoteCredentials/";
+    "../../packages/remote-credentials-native/Sources/AIbertRemoteCredentials/";
 
   it.each(["\n", "\r\n"])(
     "only excludes core files wholly guarded for macOS (%j)",
@@ -92,12 +92,12 @@ describe("remote credentials fingerprint boundary", () => {
       const podspec = readFileSync(
         resolve(
           projectRoot,
-          "../../packages/remote-credentials-native/CindyRemoteCredentials.podspec",
+          "../../packages/remote-credentials-native/AIbertRemoteCredentials.podspec",
         ),
         "utf8",
       );
       expect(podspec).toContain(
-        "s.source_files = 'Sources/CindyRemoteCredentials/**/*.swift'",
+        "s.source_files = 'Sources/AIbertRemoteCredentials/**/*.swift'",
       );
     },
   );
@@ -120,8 +120,8 @@ describe("remote credentials fingerprint boundary", () => {
           { recursive: true },
         );
         cpSync(
-          resolve(projectRoot, nativePath, "CindyRemoteCredentials.podspec"),
-          join(native, "CindyRemoteCredentials.podspec"),
+          resolve(projectRoot, nativePath, "AIbertRemoteCredentials.podspec"),
+          join(native, "AIbertRemoteCredentials.podspec"),
         );
         // Exercise Expo's actual directory hashing and ignore rules, without
         // spawning autolinking or modifying any working-tree/native source.
@@ -156,7 +156,7 @@ describe("remote credentials fingerprint boundary", () => {
             `${core}CredentialError.swift`,
             `${core}Resources/credentials.json`,
             `${core}NewSharedInput.swift`,
-            `${nativePath}/CindyRemoteCredentials.podspec`,
+            `${nativePath}/AIbertRemoteCredentials.podspec`,
           ])}) {
             const file = path.resolve(root, relative);
             const original = fs.existsSync(file) ? fs.readFileSync(file) : null;
@@ -197,7 +197,7 @@ it("changes the native fingerprint when incoming-share resources change", () => 
     "plugins/incoming-share-strings.json",
     "plugins/incoming-share-webpage.js",
   ];
-  const fixture = mkdtempSync(join(tmpdir(), "cindy-share-fingerprint-"));
+  const fixture = mkdtempSync(join(tmpdir(), "aibert-share-fingerprint-"));
   try {
     mkdirSync(join(fixture, "plugins"));
     for (const resource of resources) {

@@ -1,4 +1,4 @@
-import { isValidPluginResourceId, parsePublicPluginPresentation } from '@cindy/plugin-protocol';
+import { isValidPluginResourceId, parsePublicPluginPresentation } from '@aibert/plugin-protocol';
 import type { ShareContent } from '../../shared/share.js';
 import { getBuildClientEndpoint } from '../clientEndpointsService.js';
 import * as authManager from '../authManager.js';

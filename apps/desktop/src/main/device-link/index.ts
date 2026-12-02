@@ -1,18 +1,18 @@
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { getAuthState as getSharingAuthState, getDeviceId as getSharingDeviceId, privateSharingIdentity } from './sharingIdentity.js';
 import { trackMobileNotification, mobileNotificationDismissalBatch, acknowledgeMobileNotificationDismissals, onMobileNotificationDismissalsChanged } from './notificationDismissalHost.js';
 import { RemoteControlConsent, REMOTE_CONTROL_CONSENT_CHANNEL, consentDeviceName } from './remoteControlConsent.js';
 import { promptRemoteControlConsent } from './remoteControlConsentPrompt.js';
 import { PROVIDER_SHARE_AVAILABILITY_CAPABILITY, readShareAvailabilityCatalog } from './providerShareAvailability.js';
 import { isShareAvailabilityRead, projectShareAvailabilityRead } from './providerShareAvailabilityModels.js';
-import { pluginDeviceSync } from '../cindy-brain/index.js';
-import { PLUGIN_SYNC_CHANNEL } from '../cindy-brain/deviceSyncSlot.js';
+import { pluginDeviceSync } from '../plugin-runtime/index.js';
+import { PLUGIN_SYNC_CHANNEL } from '../plugin-runtime/deviceSyncSlot.js';
 import { PluginSyncAccess } from './pluginSyncAccess.js';
 /**
  * device-link host —— 跨设备远程控制的 main 进程接线层。
  *
  * 职责(对齐 heartbeatService 的纯 host 风格):
- *  - 把 @cindy/device-link 的 DeviceLinkClient 接入 authManager / ws / 系统信息
+ *  - 把 @aibert/device-link 的 DeviceLinkClient 接入 authManager / ws / 系统信息
  *  - 登录后自动连 relay,登出即断;token 取现值,过期由 getToken 内部 refresh
  *  - presence / 连接状态变化广播给 renderer(设置页实时刷新)
  *  - 「允许被控」开关的读写入口(落盘 + 实时 presence-set)
@@ -21,7 +21,7 @@ import { PluginSyncAccess } from './pluginSyncAccess.js';
  */
 
 import os from 'node:os';
-import { isCindyApp } from '@cindy/maker-shared/device-list';
+import { isAIbertApp } from '@aibert/maker-shared/device-list';
 import type { AgentIslandSessionSnapshot } from '../../shared/agentIsland.js';
 import { createTaskActivityPublisher, projectHostTaskActivity } from './taskActivity.js';
 import { serverApiFetch, ServerApiError } from '../serverApiClient.desktop.js';
@@ -87,9 +87,9 @@ import {
   DeviceLinkError,
   resolveRemoteInvokeTimeoutMs,
   SSH_ACCESS_ANNOUNCE_CHANNEL,
-} from '@cindy/device-link';
-import { DEVICE_LINK_VOICE_DICTIONARY_SNAPSHOT_CHANNEL } from '@cindy/maker-shared/device-link-contract';
-import { sanitizeSourceName, type MessageSourceHostDevice } from '@cindy/maker-shared/message-source';
+} from '@aibert/device-link';
+import { DEVICE_LINK_VOICE_DICTIONARY_SNAPSHOT_CHANNEL } from '@aibert/maker-shared/device-link-contract';
+import { sanitizeSourceName, type MessageSourceHostDevice } from '@aibert/maker-shared/message-source';
 import * as authManager from '../authManager';
 import { remoteCredentialHost } from '../remote-desktop/credentialHost';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
@@ -209,7 +209,7 @@ import { getKnownControllerIds } from './subscriptions';
 import { startSharedTaskRuntime, stopSharedTaskRuntime, authorizeSharedTaskTransportRequest } from './sharedTaskRuntime.js';
 import { startProviderShareRuntime, stopProviderShareRuntime } from './providerShareRuntime.js';
 import { refreshProviderShareHost, ownedProviderShareGuestAccess } from './providerShareHost.js';
-import { normalizeAgentNetReportedName, providerShareGuestPeer, providerShareHostPeer, shortDeviceRef } from '@cindy/device-link';
+import { normalizeAgentNetReportedName, providerShareGuestPeer, providerShareHostPeer, shortDeviceRef } from '@aibert/device-link';
 import { tapRemoteModelCatalogChange } from './broadcast-tap.js';
 import { broadcast } from './windowBroadcast.js';
 export { broadcast };
@@ -253,7 +253,7 @@ import { linkedProviderShareAdmission, linkedProviderShareSessionSocket, setLink
 import { isAgentNetActive, agentNetAllowsLegacy, agentNetRequiresEncryption, createAgentNetOrLegacySocket, noteAgentNetIdentityRefused, noteOfficialAgentNetRemoved, rejoinOfficialAgentNet, agentNetSelectionKey, agentNetShouldUseLegacyPeer, agentNetShouldProbeLegacyPeer, agentNetPeerSnapshot, agentNetPeerRoutes,
   agentNetTransportAttestation, verifyAgentNetTransportAttestation, agentNetPrefersPrimary, useAgentNetSessions, agentNetSession,
   agentNetPeerRoute, agentNetRelayStalled, agentNetPeerConnectedAt, connectAgentNetSessionPeer, agentNetPeerState, agentNetNotifyCoverage, agentNetListedPhones, agentNetNetworkChanged, agentNetRelayConnected, onAgentNetRelayChange, onAgentNetPathChange, agentNetRelayRoute, setAgentNetDuplicateIdentityCooldown } from './agentNetRuntime.js';
-import { AgentNetSessionLinks, agentNetSessionLane, outboundOnSession, routeSessionPeers, type PeerLinks } from '@cindy/agent-net';
+import { AgentNetSessionLinks, agentNetSessionLane, outboundOnSession, routeSessionPeers, type PeerLinks } from '@aibert/agent-net';
 import { ensureInvokeLinkReady, invokeWithClosedLinkRecovery, requiresSessionLink } from './linkRecovery';
 import { noteLocalNetworkControlEnabled, noteLocalNetworkRelayOnlyPeers, onLocalNetworkGranted } from '../local-network/index.js';
 import { invalidatePluginOauth } from '../plugin-oauth/runtime.js';
@@ -396,7 +396,7 @@ export function applyControllerPresenceListSnapshot(
     shouldNotifyPeerOnline: ({ deviceId, online, platform, app }) => {
       const controllerApp = app ?? getControllerApp(deviceId);
       return online &&
-        isCindyApp(controllerApp) &&
+        isAIbertApp(controllerApp) &&
         !isDeviceRevoked(deviceId) &&
         (isMobilePlatform(platform) ||
           shouldExchangeDictionaryWith({
@@ -1643,7 +1643,7 @@ export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): v
     if (
       wasOnline !== true &&
       snap.online &&
-      isCindyApp(snap.app) &&
+      isAIbertApp(snap.app) &&
       isMobilePlatform(snap.platform) &&
       !isDeviceRevoked(snap.deviceId)
     ) {
@@ -1847,7 +1847,7 @@ export function initDeviceLinkService(options: DeviceLinkServiceOptions = {}): v
         .filter(
           ([deviceId, online]) =>
             online &&
-            isCindyApp(getControllerApp(deviceId)) &&
+            isAIbertApp(getControllerApp(deviceId)) &&
             isMobilePlatform(getControllerPlatform(deviceId)) &&
             !isDeviceRevoked(deviceId),
         )

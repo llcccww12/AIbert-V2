@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import cindyIconUrl from '@/../../resources/icon.png?url';
+import { productIconUrl } from '@/assets/productIconUrl';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import type {
@@ -563,7 +563,7 @@ export function PlanChangeStatusDialog({
                           aria-hidden="true"
                           className="pointer-events-none absolute grid size-10 place-items-center rounded-lg bg-white p-1"
                         >
-                          <img src={cindyIconUrl} className="size-8" alt="" />
+                          <img src={productIconUrl} className="size-8" alt="" />
                         </span>
                       </>
                     ) : (

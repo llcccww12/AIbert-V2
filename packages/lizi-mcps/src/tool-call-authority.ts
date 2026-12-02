@@ -16,7 +16,7 @@ export type ToolCallAuthorizer = (input: {
   sessionId: string | undefined;
   /** Attested by the Host. Absent retains the existing task caller semantics. */
   caller?: HostToolCaller;
-  server: 'cindy_helper' | 'cindy_scheduler' | 'cindy_orca';
+  server: 'aibert_helper' | 'aibert_scheduler' | 'aibert_orca';
   tool: string;
   args: unknown;
 }) => Promise<ToolCallAuthorization>;

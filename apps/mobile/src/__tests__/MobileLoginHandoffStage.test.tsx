@@ -40,6 +40,7 @@ vi.mock('react-native', async () => {
   const animation = () => ({ start() {}, stop() {} });
   return {
     View,
+    Text: ({ children }: any) => el('span', {}, children),
     Image: ({ source }: any) => el('img', { 'data-asset': source, alt: '' }),
     Animated: { Value, View, timing: animation, loop: animation, sequence: animation, delay: animation },
     Easing: { linear: (v: number) => v, bezier: () => (v: number) => v },
@@ -134,12 +135,11 @@ function report(...actions: LoginHandoffAction[]) {
 }
 function expectStaticBrand() {
   expect(container.querySelector('[data-spinner]')).toBeNull();
-  expect(container.querySelectorAll('img')).toHaveLength(3);
-  const hero = container.querySelector('img[data-asset*="login-hero"]')!;
+  expect(container.querySelectorAll('img')).toHaveLength(1);
+  expect(container.textContent).toContain('AIbert');
+  const hero = container.querySelector('img[data-asset*="albert-icon"]')!;
   const translation = (hero.parentElement as NativeElement).nativeStyle!.transform[0].translateY;
   expect(translation.value).toBe(0);
-  const slogan = container.querySelector('img[data-asset*="login-slogan"]')!;
-  expect((slogan.parentElement as NativeElement).nativeStyle!.opacity.value).toBe(1);
 }
 
 describe('blocked brand presentation', () => {
@@ -189,8 +189,6 @@ describe('blocked brand presentation', () => {
     expect(container.querySelector('button')?.textContent).toBe('Blocked action');
     expect((container.querySelector('[data-testid="stage"]') as NativeElement).nativeStyle!.backgroundColor)
       .toBe((mode === 'dark' ? darkColors : lightColors).login.bgBase);
-    const wordmark = container.querySelector('img[data-asset*="login-wordmark"]')!;
-    expect(wordmark.getAttribute('data-asset')).toContain(mode === 'dark' ? 'wordmark-dark' : 'wordmark@');
     act(() => vi.advanceTimersByTime(7 * 60_000));
     expectStaticBrand();
     expect(handoff.ready).toBe(false);

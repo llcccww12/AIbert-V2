@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { AlertCircle, Check, Circle, ExternalLink, LoaderCircle } from 'lucide-react';
 import { useEffect, useId, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 import { InteractionPromptCardShell } from '@/components/interaction-portal';
 import { GhostPluginIcon } from '@/features/plugin/GhostPluginIcon';

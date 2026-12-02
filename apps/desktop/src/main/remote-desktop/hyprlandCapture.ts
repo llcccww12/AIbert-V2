@@ -2,7 +2,7 @@ import { NativeDesktopCapture } from './nativeCapture';
 import { execFile } from 'node:child_process';
 import { accessSync, constants } from 'node:fs';
 import { WAYLAND_DISPLAY_ID, isWaylandDesktop } from './waylandCapture';
-import type { RemoteDesktopCursorFrame, RemoteDesktopVideoSettings } from '@cindy/device-link';
+import type { RemoteDesktopCursorFrame, RemoteDesktopVideoSettings } from '@aibert/device-link';
 import { desktopVideoProfile } from '../../shared/remoteDesktopQuality';
 import { linuxMonitor } from './linuxDesktop';
 

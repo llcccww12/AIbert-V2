@@ -3,7 +3,7 @@
 > **读取时机**：让插件提供的事件触发自动化、修改插件事件声明或发布管子、插件事件来源的表单与详情、
 > 把 GitHub App 等内置来源收进统一的事件来源前。
 > **适用路径**：`packages/maker-scheduler/src/plugin-events.ts`、`packages/plugin-protocol/src/routineEvents.ts`、
-> `apps/desktop/src/main/cindy-brain/routineSlot.ts`、`apps/desktop/src/main/cindy-brain/residentGhost.ts`、
+> `apps/desktop/src/main/plugin-runtime/routineSlot.ts`、`apps/desktop/src/main/plugin-runtime/residentGhost.ts`、
 > `apps/desktop/src/main/scheduler-host/webhook/pluginEvents.ts`、
 > `apps/desktop/src/renderer/features/scheduler/components/PluginEventSourceFields.tsx`、
 > `apps/desktop/src/renderer/features/scheduler/lib/pluginEventSelection.ts`、
@@ -131,4 +131,4 @@ GitHub App 依赖服务端的 App 私钥、PR 跟进的精确订阅和免计次�
 （只命中所选插件／事件／条件，不命中普通 Webhook 任务，自己发出的消息照常入队）、`scheduler.test.ts`（保存、
 范围变化换队列身份、非法条件）。Desktop：`routineSlot.test.ts`（来源派生、限流、失败文案）、`residentGhost.test.ts`
 （订阅时才拉起）、`webhook/__tests__/host.test.ts`（未登录时从发布到运行）、`schedulerDevices.test.ts`（跨电脑能力协商）、
-`scheduleFormLogic.test.ts`（保存来源与勾选逻辑）。`lizi-mcps`：`cindy_schedulerMcpServer.test.ts`（未登录可开启）。
+`scheduleFormLogic.test.ts`（保存来源与勾选逻辑）。`lizi-mcps`：`aibert_schedulerMcpServer.test.ts`（未登录可开启）。

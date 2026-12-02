@@ -1,4 +1,4 @@
-import { recipeFileExistsSync, recipeCopySource, recipeOutputPath, recipeTemporaryDirectory, resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import { recipeFileExistsSync, recipeCopySource, recipeOutputPath, recipeTemporaryDirectory, resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -784,7 +784,7 @@ cli({
             return buildInstagramReelSuccessResult(url);
         };
         try {
-            // Cindy supplies the session-owned page; never launch OpenCLI's daemon or replay a publish.
+            // AIbert supplies the session-owned page; never launch OpenCLI's daemon or replay a publish.
             const existingMediaPaths = await captureExistingProfileMediaPaths(browserPage);
             return await run(browserPage, existingMediaPaths);
         }

@@ -5,26 +5,26 @@ public class XdtIosActionSheetModule: Module {
   private var pendingPromise: Promise?
   /// 每次 present 递增。旧 Sheet 的延迟回调必须对不上代次,不能结算后来的请求。
   private var requestGeneration = 0
-  private weak var currentSheet: CindyBottomActionSheetController?
+  private weak var currentSheet: AIbertBottomActionSheetController?
 
   public func definition() -> ModuleDefinition {
     Name("XdtIosActionSheet")
     Constant("windowLayoutAvailable") { true }
-    View(CindyWindowLayoutView.self) {
+    View(AIbertWindowLayoutView.self) {
       Events("onGeometryChange")
     }
     Constant("residentHistoryAvailable") { true }
     Constant("sharedTaskDrawerAvailable") { true }
     Constant("taskDrawerHandoffAvailable") { true }
-    View(CindyTaskDrawerHost.self) {
+    View(AIbertTaskDrawerHost.self) {
       ViewName("TaskDrawerHost")
       Prop("surfaceId") { (view, id: String) in view.surfaceId = id }
     }
-    View(CindyResidentHistoryHost.self) {
+    View(AIbertResidentHistoryHost.self) {
       ViewName("ResidentHistoryHost")
       Prop("surfaceId") { (view, id: String) in view.surfaceId = id }
     }
-    View(CindyResidentHistorySlot.self) {
+    View(AIbertResidentHistorySlot.self) {
       ViewName("ResidentHistorySlot")
       Events("onDock")
       Prop("surfaceId") { (view, id: String) in view.surfaceId = id }
@@ -63,7 +63,7 @@ public class XdtIosActionSheetModule: Module {
     }
 
     let cancelButtonIndex = intOption(options["cancelButtonIndex"]) ?? -1
-    let sheet = CindyBottomActionSheetController(
+    let sheet = AIbertBottomActionSheetController(
       labels: labels,
       cancelButtonIndex: cancelButtonIndex,
       destructiveButtonIndex: intOption(options["destructiveButtonIndex"]),
@@ -131,7 +131,7 @@ public class XdtIosActionSheetModule: Module {
   }
 }
 
-private final class CindyBottomActionSheetController: UIViewController, UITableViewDelegate, UITableViewDataSource, UIAdaptivePresentationControllerDelegate {
+private final class AIbertBottomActionSheetController: UIViewController, UITableViewDelegate, UITableViewDataSource, UIAdaptivePresentationControllerDelegate {
   var onPick: ((Int) -> Void)?
 
   private let labels: [String]

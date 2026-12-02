@@ -1,4 +1,4 @@
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 
 import {
   createGitSnapshotCoordinatorWithRouteGuard,

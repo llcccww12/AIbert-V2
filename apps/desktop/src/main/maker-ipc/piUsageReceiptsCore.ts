@@ -14,7 +14,7 @@ import { broadcastSessionSpend, broadcastSessionTokens } from './turnUsagePorts.
 import { sessionSpendAmounts, normalizeRegionalMoney } from '../../shared/regionalMoney.js';
 import { createLogger } from '../logger.js';
 import { tokenAttribution, piModelBilling, type TurnUsageContext } from './turnUsageContextCore.js';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 
 const log = createLogger('pi-usage');
 const pending = new Set<Promise<unknown>>();

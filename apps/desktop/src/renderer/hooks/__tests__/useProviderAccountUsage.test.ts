@@ -3,7 +3,7 @@
 // catch renderer results surviving an engine/connection change or a disabled query.
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
 import type { ProviderAccountUsageResult } from '../../../shared/providerAccountUsage';
 import { useProviderAccountUsage } from '../useProviderAccountUsage';
 import { setDataOwnerGeneration } from '../../contexts/dataOwnerGeneration';

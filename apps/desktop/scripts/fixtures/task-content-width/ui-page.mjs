@@ -13,8 +13,8 @@ export default {
     'src/renderer/hooks/useCCSessions': { partial: `const sessions = ['width-a', 'width-b'].map(id => ({ id, title: id, name: id, agentKind: 'codex', status: 'idle', createdAt: 1 })); export const useCCSessions = () => ({ sessions, isLoading: false, error: null, refreshSessions: async () => {}, patchLocal: () => {} });` },
     'src/renderer/components/chat/GhostToolCard': 'export const GhostToolCard = () => null; export const MailCardEditor = () => null; export const CARD_EXPAND_TOGGLE_EVENT = "xdt-card-expand-toggle";',
     'src/renderer/voice-input/workletUrl': 'export const getVoiceInputWorkletUrl = () => "";',
-    'src/renderer/cindy-brain/ghostDevTools': 'export const installGhostDevTools = () => {};',
-    'src/renderer/cindy-brain/ghostPanels': 'export const ensureGhostPanelsRegistered = () => {}; export const useGhostPanelsSync = () => {};',
+    'src/renderer/plugin-runtime/ghostDevTools': 'export const installGhostDevTools = () => {};',
+    'src/renderer/plugin-runtime/ghostPanels': 'export const ensureGhostPanelsRegistered = () => {}; export const useGhostPanelsSync = () => {};',
     'src/renderer/layout/layoutDevTools': 'export const installLayoutDevTools = () => {};',
   },
   cases: {

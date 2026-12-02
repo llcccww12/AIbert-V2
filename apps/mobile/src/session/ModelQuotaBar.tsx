@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { quotaLevelFromRemaining } from "@cindy/maker-shared/quota-level";
+import { quotaLevelFromRemaining } from "@aibert/maker-shared/quota-level";
 import { radius, useTheme } from "@/theme";
 
 /** Both pickers draw the real remainder, without a native minimum fill width. */

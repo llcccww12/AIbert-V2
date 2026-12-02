@@ -1,5 +1,5 @@
 /**
- * 私聊话题在主对话里的入口行（docs/product-rules/cindy-bots-runtime.md「私聊话题」），
+ * 私聊话题在主对话里的入口行（docs/product-rules/bot-runtime.md「私聊话题」），
  * 与群聊话题入口同一外观。单独成文件：消息气泡引用它，不能顺带引入话题面板（面板内嵌任务视图）。
  */
 import { useState } from 'react';

@@ -63,7 +63,7 @@ type WirePoll = Omit<Poll, 'packets' | 'connections'> & {
 interface IoResult { written: number[]; poll: WirePoll | null; }
 interface PlannedWrite { channel: NativeChannel; outgoing: Outgoing; bytes: Uint8Array; }
 
-/** `binary-io` frame (lib.rs `cindy_agent_net_io`): a little-endian u32 header length, the JSON header, then the bytes it lists. */
+/** `binary-io` frame (lib.rs `aibert_agent_net_io`): a little-endian u32 header length, the JSON header, then the bytes it lists. */
 export function encodeNativeIo(header: object, parts: readonly Uint8Array[] = []): Uint8Array {
   const json = utf8(JSON.stringify(header));
   let size = 4 + json.length;

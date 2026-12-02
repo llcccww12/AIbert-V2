@@ -34,7 +34,7 @@ Mobile 供应商分享继续遵守原产品规则：手机展示/转交邀请，
 | 构建输入、测试 workspace、设置搜索 runner | 120 项通过；多语言与术语检查通过 |
 | Mobile 身份、通知、媒体、账号边界等 9 个文件 | 122 项通过，6.42 秒；视频 App 入口单独 0.98 秒 |
 | `pnpm test:agent-net-native` | Rust ABI 测试和 SDK 27 项全部通过；真实原生库，不跳过 native 测试；按需视频仅取头部/所需块，撤销中止新读取 |
-| `pnpm --filter @cindy/agent-net-relay test` | 31 项通过；实际 HTTP/WS/UDP、存储、撤销重启；目录容量保护与共同推送桥配置通过 |
+| `pnpm --filter @aibert/agent-net-relay test` | 31 项通过；实际 HTTP/WS/UDP、存储、撤销重启；目录容量保护与共同推送桥配置通过 |
 | `pnpm check:test-hygiene` | 351 文件在允许基线内，通过；本次未增加基线额度 |
 | Mobile `tsc --noEmit` | Windows 和 Mac 通过 |
 | Desktop 增量 `tsc --noEmit` | 通过 |

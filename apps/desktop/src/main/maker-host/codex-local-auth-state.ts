@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { existsSync, promises as fsp } from 'node:fs';
-import type { AuthState } from '@cindy/maker-core';
+import type { AuthState } from '@aibert/maker-core';
 import { shouldSuppressLocalCodexAuth } from './codex-auth-invalidation.js';
 import { parseCodexAccountIdentity } from './codex-auth-identity.js';
 

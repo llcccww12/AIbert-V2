@@ -614,7 +614,7 @@ export function sidebarContentFilterCount(filter: {
   lastActivity: FilterLastActivity;
   creators: FilterCreators;
   hideAutomations: boolean;
-  pluginSources?: import('@cindy/maker-shared/mcp-apps').PluginSessionFilter;
+  pluginSources?: import('@aibert/maker-shared/mcp-apps').PluginSessionFilter;
   hideTaskCreated?: boolean;
 }): number {
   return Number(filter.projects !== 'all') + Number(filter.vendor !== 'all')

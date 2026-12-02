@@ -17,11 +17,11 @@ import {
 const VALID = {
   cn: {
     authRegion: 'cn',
-    iosBundleId: 'com.xd.cindycn',
+    iosBundleId: 'com.aibert.mobile.cn',
     iosAppStoreId: '6788711632',
-    androidPackage: 'com.xd.cindycn',
+    androidPackage: 'com.aibert.mobile.cn',
     androidStoreUrl: '',
-    npkgExpectBundle: 'com.xd.cindycn',
+    npkgExpectBundle: 'com.aibert.mobile.cn',
     tapdb: { clientId: 'tap-client', clientToken: 'tap-token' },
     oss: { cdnBaseUrl: 'https://cdn.cn/x', bucket: 'b-cn', prefix: 'p', ossRegion: 'oss-cn-shanghai' },
     iosSigning: { teamId: 'T', profileName: 'P', signIdentity: 'I', profilePath: '' },
@@ -29,11 +29,11 @@ const VALID = {
   },
   global: {
     authRegion: 'global',
-    iosBundleId: 'com.xd.cindy',
+    iosBundleId: 'com.aibert.mobile',
     iosAppStoreId: '6787894640',
-    androidPackage: 'com.xd.cindy',
+    androidPackage: 'com.aibert.mobile',
     androidStoreUrl: '',
-    npkgExpectBundle: 'com.xd.cindy',
+    npkgExpectBundle: 'com.aibert.mobile',
     google: {
       webClientId: 'web.apps.googleusercontent.com',
       iosClientId: 'ios.apps.googleusercontent.com',
@@ -78,15 +78,15 @@ describe('dev 第三目标(装载宽松、用时强校验)', () => {
   });
   it('resolve dev 且身份未填 → 报缺失字段与建议命名', () => {
     expect(() => resolveSelfHostRegion({ region: 'dev' }, { regions: validateSelfHostRegions(clone()) }))
-      .toThrow(/dev 渠道尚未配置[\s\S]*iosBundleId[\s\S]*com\.xd\.cindydev/);
+      .toThrow(/dev 渠道尚未配置[\s\S]*iosBundleId[\s\S]*com\.aibert\.mobile\.dev/);
   });
   it('resolve dev 且身份已填 → 正常返回块', () => {
     const filled = clone();
-    filled.dev.iosBundleId = 'com.xd.cindydev';
-    filled.dev.androidPackage = 'com.xd.cindydev';
-    filled.dev.npkgExpectBundle = 'com.xd.cindydev';
+    filled.dev.iosBundleId = 'com.aibert.mobile.dev';
+    filled.dev.androidPackage = 'com.aibert.mobile.dev';
+    filled.dev.npkgExpectBundle = 'com.aibert.mobile.dev';
     const block = resolveSelfHostRegion({ region: 'dev' }, { regions: validateSelfHostRegions(filled) });
-    expect(block.iosBundleId).toBe('com.xd.cindydev');
+    expect(block.iosBundleId).toBe('com.aibert.mobile.dev');
   });
 });
 
@@ -134,8 +134,8 @@ describe('local 模式(本地 Xcode / Simulator 构建装载宽松)', () => {
 describe('validateSelfHostRegions', () => {
   it('结构完整 → 返回冻结的 { cn, global }', () => {
     const r = validateSelfHostRegions(clone());
-    expect(r.cn.iosBundleId).toBe('com.xd.cindycn');
-    expect(r.global.androidPackage).toBe('com.xd.cindy');
+    expect(r.cn.iosBundleId).toBe('com.aibert.mobile.cn');
+    expect(r.global.androidPackage).toBe('com.aibert.mobile');
     expect(Object.isFrozen(r)).toBe(true);
     expect(Object.isFrozen(r.cn.tapdb)).toBe(true);
     expect(Object.isFrozen(r.global.google)).toBe(true);
@@ -164,7 +164,7 @@ describe('validateSelfHostRegions', () => {
   });
   it('Android 商店地址可留空；非空时必须是绝对 URL/deep link', () => {
     const configured = clone();
-    configured.global.androidStoreUrl = 'market://details?id=com.xd.cindy';
+    configured.global.androidStoreUrl = 'market://details?id=com.aibert.mobile';
     expect(() => validateSelfHostRegions(configured)).not.toThrow();
     const bad = clone();
     bad.cn.androidStoreUrl = 'not-a-url';
@@ -211,9 +211,9 @@ describe('stripSelfHostRegionEnv', () => {
       EXPO_PUBLIC_CINDY_GOOGLE_WEB_CLIENT_ID: 'ambient-web',
       EXPO_PUBLIC_CINDY_GOOGLE_IOS_CLIENT_ID: 'ambient-ios',
       EXPO_PUBLIC_CINDY_GOOGLE_IOS_URL_SCHEME: 'ambient-scheme',
-      EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn',
+      EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn',
     });
-    expect(env).toEqual({ EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn' });
+    expect(env).toEqual({ EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn' });
   });
 });
 
@@ -226,7 +226,7 @@ describe('resolveSelfHostRegion（--region 必填,不 fallback）', () => {
     expect(() => resolveSelfHostRegion({ region: 'us' }, { regions: VALID })).toThrow(/只能是/);
   });
   it('合法 --region → 返回对应块', () => {
-    expect(resolveSelfHostRegion({ region: 'global' }, { regions: VALID }).iosBundleId).toBe('com.xd.cindy');
+    expect(resolveSelfHostRegion({ region: 'global' }, { regions: VALID }).iosBundleId).toBe('com.aibert.mobile');
     expect(resolveSelfHostRegion({ region: 'cn' }, { regions: VALID }).authRegion).toBe('cn');
   });
 });

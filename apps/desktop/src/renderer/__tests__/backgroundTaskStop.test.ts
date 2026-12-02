@@ -16,7 +16,7 @@ vi.mock('@/lib/makerTransport', () => ({
   stopSessionBackgroundTasksFor: vi.fn(),
 }));
 
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 
 import { canManageBackgroundTasks } from '@/lib/backgroundTaskStop';
 

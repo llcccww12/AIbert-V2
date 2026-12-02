@@ -1,4 +1,4 @@
-import { DeviceLinkError, type InvokeResultPayload } from '@cindy/device-link';
+import { DeviceLinkError, type InvokeResultPayload } from '@aibert/device-link';
 import { SUBSCRIPTION_ACCOUNTS_CHANNEL } from '../../shared/subscriptionAccounts.js';
 
 /**

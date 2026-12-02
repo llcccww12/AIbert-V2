@@ -1,4 +1,4 @@
-import { readChatReplyQuote } from '@cindy/maker-shared/chat-reply-quote';
+import { readChatReplyQuote } from '@aibert/maker-shared/chat-reply-quote';
 import { useChatOutboxDelivery } from '@/chat/useChatOutboxDelivery';
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Alert, AppState } from "react-native";
@@ -9,7 +9,7 @@ import {
   subscribeMobileAuthOwner,
 } from "@/auth/authOwnerGeneration";
 import { useDeviceLink, type DeviceLinkInvokeOptions } from "@/device-link/DeviceLinkContext";
-import { parseSharedTaskPeer } from "@cindy/device-link";
+import { parseSharedTaskPeer } from "@aibert/device-link";
 import { createMobileMakerTransport } from "@/device-link/mobileMakerTransport";
 import {
   describeOutboxEnqueueRefusal,

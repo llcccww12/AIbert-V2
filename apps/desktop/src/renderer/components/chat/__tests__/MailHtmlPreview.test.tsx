@@ -6,7 +6,7 @@ import { GhostCardForm } from '../GhostCardForm';
 import { ChatSessionFileProvider } from '../ChatSessionFileContext';
 import { openUrlInSidebarBrowser } from '@/features/right-sidebar/lib/openInSidebarBrowser';
 import { _resetLinkOpenPreferenceForTests } from '@/hooks/useLinkOpenPreference';
-import { mailInlineBindingScript, mailInlineRefreshScript, mailReadingColor, mailReadingThemeScript } from '@cindy/maker-shared/mail-text-edit';
+import { mailInlineBindingScript, mailInlineRefreshScript, mailReadingColor, mailReadingThemeScript } from '@aibert/maker-shared/mail-text-edit';
 import { mailBodySerializer } from '../mailBodyEditing';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../ImageLightbox', () => ({ ImageLightbox: ({ src }: { src: string }) => <img alt="attachment-preview" src={src} /> }));

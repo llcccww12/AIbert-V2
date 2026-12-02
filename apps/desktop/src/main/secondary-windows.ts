@@ -20,7 +20,7 @@ import { setWindowsWindowDarkMode } from './windowsWindowDarkMode';
 
 import { BrowserWindow, app, nativeTheme, screen, shell } from 'electron';
 import path from 'node:path';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import { createLogger } from './logger.js';
 import { installNewMakerWindowShortcut } from './app-shortcuts/new-maker-window-shortcut.js';

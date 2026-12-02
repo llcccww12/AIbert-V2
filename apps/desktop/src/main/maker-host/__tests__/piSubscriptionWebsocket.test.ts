@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createWebSocketMessageTransform } from '@cindy/anthropic-compat-proxy';
-import type { NativeSubscriptionAccount } from '@cindy/maker-core';
+import { createWebSocketMessageTransform } from '@aibert/anthropic-compat-proxy';
+import type { NativeSubscriptionAccount } from '@aibert/maker-core';
 
 const state = vi.hoisted(() => ({ owner: 'owner-a', pending: false, guest: false, fastAllowed: true }));
 vi.mock('../../appSessionState.js', () => ({ activeOwnerScopeKey: () => state.owner, isAppSessionBoundaryPending: () => state.pending }));

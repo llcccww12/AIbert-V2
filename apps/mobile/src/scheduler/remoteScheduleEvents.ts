@@ -3,7 +3,7 @@ import {
   isPatchableSkippedScheduleEvent,
   projectScheduleEvent,
   type ScheduleEventProjection,
-} from '@cindy/maker-shared/schedule-events';
+} from '@aibert/maker-shared/schedule-events';
 import {
   deviceHasFailedScheduleInIndexCache,
   hasCurrentScheduleIndexRecord,

@@ -4,7 +4,7 @@ import * as locks from '../../device-link/crossProcessLock';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
 import {

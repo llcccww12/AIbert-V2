@@ -31,7 +31,7 @@ import {
   type FilePeerFile,
   type FilePeerRequest,
   shortDeviceRef,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { FILE_PEER_LOCAL, type FilePeerCommand } from '../../shared/filePeer';
 import { registerRtcTraffic } from './linkTraffic.desktop';
 import { DesktopCaptureWindow } from '../remote-desktop/captureWindow';
@@ -908,7 +908,7 @@ export function tryPeerFile(
   );
 }
 export async function copyReceivedFile(source: ReceivedFile): Promise<ReceivedFile> {
-  const directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'cindy-file-peer-'));
+  const directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'aibert-file-peer-'));
   const destination = path.join(directory, 'file');
   const dispose = () => fs.rm(directory, { recursive: true, force: true });
   try {
@@ -1089,7 +1089,7 @@ async function receivePeerFile(
     touch(id);
     const space = await fs.statfs(app.getPath('temp'));
     if (space.bavail * space.bsize < 2 * file.size + 256 * 1024 * 1024) return null;
-    directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'cindy-file-peer-'));
+    directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'aibert-file-peer-'));
     const destination = path.join(directory, 'file');
     const handle = await fs.open(destination, 'wx', 0o600),
       sink = randomUUID();

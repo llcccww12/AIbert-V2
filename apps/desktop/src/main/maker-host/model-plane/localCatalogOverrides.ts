@@ -8,7 +8,7 @@ import {
   type LocalModelCatalog,
   type LocalCatalogModel,
   type AgentKind,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 /**
  * localCatalogOverrides —— 用户本地模型目录 override 的**纯合并逻辑**(零 IO;
  * 持久化见 maker-host/model-catalog-override-store.ts)。
@@ -31,7 +31,7 @@ import {
  * 单条 invalid 隔离(保留原文、告警、不参与合并),整文件其余条目继续生效。
  */
 
-import type { CatalogModel } from '@cindy/model-providers';
+import type { CatalogModel } from '@aibert/model-providers';
 
 import {
   MODEL_PLANE_POLICIES,

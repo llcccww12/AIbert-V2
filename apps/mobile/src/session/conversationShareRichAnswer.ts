@@ -17,8 +17,8 @@ import {
   type RichNode,
   type RichValues,
   type RichPalette,
-} from "@cindy/maker-shared/rich-answer";
-import { redactSensitiveText } from "@cindy/maker-shared/error-redaction";
+} from "@aibert/maker-shared/rich-answer";
+import { redactSensitiveText } from "@aibert/maker-shared/error-redaction";
 import type {
   ConversationShareImage,
   ConversationShareMessage,

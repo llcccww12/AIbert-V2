@@ -37,7 +37,7 @@
  * 全程只用既有的 `local-db:messages:list` 的 `before` 游标(与「加载更早」同一个通道),不需要给
  * device-link 隧道加 `after` 方向,不触碰 wire protocol。
  */
-import { HISTORY_GAP_SPLIT_MS } from '@cindy/maker-shared/history-gap';
+import { HISTORY_GAP_SPLIT_MS } from '@aibert/maker-shared/history-gap';
 
 import { MESSAGE_FETCH_PAGE_SIZE } from '@/session/messagePaging';
 import type { RemoteMessage } from '@/session/types';

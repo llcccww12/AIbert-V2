@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { VoiceInputState } from '@cindy/voice-input-core';
+import type { VoiceInputState } from '@aibert/voice-input-core';
 import { createWorkLouderCodexVoiceGesture } from '../workLouderCodexVoiceGesture';
 
 const press = { phase: 'press' as const };

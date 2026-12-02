@@ -1,5 +1,5 @@
 import type { GhostSetupAllowedAction, GhostSetupStepPhase, GhostSetupErrorCode } from './ghost.js';
-import { isValidPluginNamespace } from '@cindy/plugin-protocol';
+import { isValidPluginNamespace } from '@aibert/plugin-protocol';
 import { BOT_IM_CHANNELS, type BotImChannel } from './botImConnection.js';
 export interface AuthorizationSnapshot {
   remoteOauth?: true;

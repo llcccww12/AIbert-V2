@@ -1,7 +1,7 @@
 import type {
   CapabilityRouteOverride,
   CapabilityRoutingPolicy,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 const CODEX_COMPUTER_USE_REPLACEMENT_ROUTE = {
   capabilityId: 'computer-use',
@@ -14,13 +14,13 @@ const CODEX_COMPUTER_USE_REPLACEMENT_ROUTE = {
   invocation: 'disabled',
   replacement: {
     kind: 'cindy-host',
-    id: 'cindy_computer',
+    id: 'aibert_computer',
   },
   reason: 'Cindy owns desktop-control enablement, permissions, and execution.',
 } as const satisfies CapabilityRouteOverride;
 
 /**
- * The user's own registrations of the same desktop driver that `cindy_computer`
+ * The user's own registrations of the same desktop driver that `aibert_computer`
  * wraps. Claude Code reads them from `~/.claude.json`; left visible they win the
  * model's choice (long server instructions) and skip every Cindy guard: target
  * window, secure fields, remote-input and user-activity yield, result
@@ -43,9 +43,9 @@ const CLAUDE_USER_DESKTOP_DRIVER_ROUTES = CLAUDE_USER_DESKTOP_DRIVER_SERVER_IDS.
   invocation: 'disabled',
   replacement: {
     kind: 'cindy-host',
-    id: 'cindy_computer',
+    id: 'aibert_computer',
   },
-  reason: 'cindy_computer drives the same desktop driver with Cindy\'s session, guards and verification.',
+  reason: 'aibert_computer drives the same desktop driver with Cindy\'s session, guards and verification.',
 } as const satisfies CapabilityRouteOverride));
 
 const HARNESS_OUTPUT_UNAVAILABLE_REASON =

@@ -2,7 +2,7 @@ import { reconcileNewSessionCatalogDraft, reconcileNewSessionSubmitDraft, revali
 import { buildComposerPaletteCacheKey } from '@/session/composerPaletteCache';
 import { newSessionDraft } from './fixtures/newSession';
 import { modelNeedsReselection } from '../session/modelReselection';
-import { isCindyAutoModelId } from '@cindy/model-providers/provider-identity';
+import { isAIbertAutoModelId } from '@aibert/model-providers/provider-identity';
 import { buildMobileModelSections, flattenProviderSections, isFastRestorable } from '../session/providerModelSections';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

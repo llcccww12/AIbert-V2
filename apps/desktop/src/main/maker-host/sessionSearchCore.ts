@@ -4,7 +4,7 @@
  * 数据源与失败原则见 session-search.ts 的文件注释。
  */
 
-import type { SessionSearchOptions, SessionSearchHit } from '@cindy/mcps';
+import type { SessionSearchOptions, SessionSearchHit } from '@aibert/mcps';
 
 import { buildSessionDeepLink } from '../sessionDeepLink.js';
 import { getDbClient } from '../localDb/client/current.js';

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import { i18n } from '@/i18n';
 const disk = vi.hoisted(() => new Map<string, string>());
 vi.mock('@react-native-async-storage/async-storage', () => ({ default: {
@@ -19,7 +19,7 @@ beforeEach(async () => { await clearRemoteResourceCache(); disk.clear(); });
 it('restores the same collection-qualified row identity used by live lists', async () => {
   const live = rows('home', 100)[0];
   live.key = JSON.stringify(['home', 'teammates', 'bot', 'writer']);
-  disk.set('cindy.remoteResources.v1.alice', JSON.stringify({ items: { teammates: [live] } }));
+  disk.set('aibert.remoteResources.v1.alice', JSON.stringify({ items: { teammates: [live] } }));
   expect((await readRemoteResourceSnapshot('alice')).items.teammates[0].key).toBe(live.key);
 });
 it('does not restore routines from an old offline snapshot while retaining companions', async () => {
@@ -27,7 +27,7 @@ it('does not restore routines from an old offline snapshot while retaining compa
     { id: 'routines', title: '例行任务', resourceKind: 'routine', targets: [{ deviceId: 'home', deviceName: 'Home' }] },
     { id: 'teammates', title: 'Companions', resourceKind: 'bot', targets: [{ deviceId: 'home', deviceName: 'Home' }] },
   ];
-  disk.set('cindy.remoteResources.v1.alice', JSON.stringify({
+  disk.set('aibert.remoteResources.v1.alice', JSON.stringify({
     home,
     items: { teammates: rows('home', 100), routines: [{
       ...rows('home', 100)[0],
@@ -61,7 +61,7 @@ it('finds the teammates following a task on its own computer, by name, and drops
 });
 // A task row can ask before the disk cache answers on a cold start (#7066 review).
 it('tells rows that read before the saved roster loaded once it arrives', async () => {
-  disk.set('cindy.remoteResources.v1.alice', JSON.stringify({ items: { teammates: [{
+  disk.set('aibert.remoteResources.v1.alice', JSON.stringify({ items: { teammates: [{
     key: JSON.stringify(['home', 'teammates', 'bot', 'cindy']), host: { deviceId: 'home', deviceName: 'home' },
     item: { ref: { collectionId: 'teammates', kind: 'bot', id: 'cindy' }, display: { title: 'Cindy' }, revision: '1',
       links: [{ rel: 'following', target: { kind: 'session', sessionId: 'task' } }] },
@@ -151,7 +151,7 @@ it('stays silent when a read mark or roster refresh leaves the cache unchanged',
 });
 it('retries a failed cache write on the next unchanged update without notifying', async () => {
   const { default: storage } = await import('@react-native-async-storage/async-storage');
-  const persistedRead = () => JSON.parse(disk.get('cindy.remoteResources.v1.alice') ?? '{}').read?.['["home","writer"]'];
+  const persistedRead = () => JSON.parse(disk.get('aibert.remoteResources.v1.alice') ?? '{}').read?.['["home","writer"]'];
   await cacheRemoteResourceItems('alice', 'teammates', rows('home', 100));
   await cacheRemoteResourceItems('alice', 'teammates', rows('home', 200));
   vi.mocked(storage.setItem).mockRejectedValueOnce(new Error('disk full'));
@@ -201,8 +201,8 @@ it('resolves cached join notices in the current language without fetching the ro
         fallback: 'Taylor joined the group', data: { type: 'member.joined', displayName: 'Taylor' } }],
     }] });
     await cacheChatRoster('alice', 'global', [row], [room.id]);
-    const saved = disk.get('cindy.remoteResources.v1.alice')!;
-    await clearRemoteResourceCache(); disk.set('cindy.remoteResources.v1.alice', saved);
+    const saved = disk.get('aibert.remoteResources.v1.alice')!;
+    await clearRemoteResourceCache(); disk.set('aibert.remoteResources.v1.alice', saved);
     const restored = (await readCachedChatRoster('alice', 'global'))!.items[0];
     for (const [locale, expected] of [
       ['en', 'Taylor joined the group'], ['ja', 'Taylorさんがグループに参加しました'],
@@ -230,14 +230,14 @@ it('persists a bounded recent roster when group avatars exceed the disk budget',
   }));
   await cacheChatRoster('alice', 'global', groups, groups.map(row => row.item.ref.id));
   expect((await readCachedChatRoster('alice', 'global'))?.items).toHaveLength(100);
-  const saved = disk.get('cindy.remoteResources.v1.alice')!;
+  const saved = disk.get('aibert.remoteResources.v1.alice')!;
   expect(saved.length).toBeLessThanOrEqual(256 * 1024);
-  await clearRemoteResourceCache(); disk.set('cindy.remoteResources.v1.alice', saved);
+  await clearRemoteResourceCache(); disk.set('aibert.remoteResources.v1.alice', saved);
   const restored = await readCachedChatRoster('alice', 'global');
   expect(restored?.items.length).toBeGreaterThan(0);
   expect(restored?.items.at(-1)).toMatchObject({ item: { ref: { id: 'group-99' }, display: { preview: 'Known summary' } }, groupMembers: groups[99].groupMembers.slice(0, 5) });
   expect(restored?.ids).toHaveLength(100);
   expect((await readRemoteResourceSnapshot('alice')).items.teammates).toHaveLength(1);
   await cacheChatRoster('alice', 'global', [], groups.map(row => row.item.ref.id));
-  expect(JSON.parse(disk.get('cindy.remoteResources.v1.alice')!).chatRosters.global.items).toEqual([]);
+  expect(JSON.parse(disk.get('aibert.remoteResources.v1.alice')!).chatRosters.global.items).toEqual([]);
 });

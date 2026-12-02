@@ -6,10 +6,10 @@
  * 给主进程内部做可信来源标记。
  */
 
-import { isScopedPeer, type ProviderPickerModel } from '@cindy/device-link';
+import { isScopedPeer, type ProviderPickerModel } from '@aibert/device-link';
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import { sanitizeSourceName, type MessageSourceDevice } from '@cindy/maker-shared/message-source';
+import { sanitizeSourceName, type MessageSourceDevice } from '@aibert/maker-shared/message-source';
 
 import { isDesktopPlatform, isMobilePlatform } from './controllerPlatform';
 import * as subscriptions from './subscriptions.js';

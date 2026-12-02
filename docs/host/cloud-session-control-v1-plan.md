@@ -13,9 +13,9 @@
 
 **装配与闸门。** 在 Host 输入队列增加受限控制端口（恢复、快照、比较替换、文字更新、撤销、插话、移动及持久完成），避免外部直接操作内部 coordinator。`runtime-selection.ts` 暴露受保护的读写端口；`main.ts` 将它们、Maker 活会话、任务元数据、权限提交、执行动作与队列端口装入同一个 `SessionControlService`，再交给 `createHostSessionHandoff`。每次读写捕获同一账号/DB 实例、资料占用代次和 Device Link 控制端授权代次；异步后、写入前、返回读取结果前复核。写闸同时拒绝停服、资料被桌面占用、账号切换和撤权。设备限定任务 ID 只在发送端拆成目标设备与本机任务 ID；Host 不代转发。普通任务和真正执行在 Host 上的 Orca Worker 均按本机任务行、当前归属和可见性校验；代理任务不可冒充本机 Worker。
 
-**协议与未知结果。** 只有十个端口全部就绪才传 `sessionControl`，由现有接收器声明 `sessionControlVersion: 1`；更新 `docs/dev-rules/protocol-compatibility/cross-computer-task-action-receipt.md` 记录 Host 的声明和新旧互通。旧 Host 继续因能力位缺失返回 `REMOTE_UNSUPPORTED` 与现有“需更新”提示。已发写请求断链/超时沿用 `REMOTE_RESULT_UNKNOWN`（插话为 `DELIVERY_UNKNOWN`）；调用方凭原任务 ID、队列消息 ID、轮次/运行代次或回执读回对账，绝不自动重放。`get/set_session_runtime`（迁移表 22b）可向 Host 的 `cindy_helper` 传入这同一服务：`host-tools.ts` 已有调用授权，写闸仍由服务端口保证；实施时先用本机 Agent 真实工具入口验证，若其冷启动/任务身份不能安全接入，就保持 22b 待办并在 PR 写明阻点，不单独造服务。
+**协议与未知结果。** 只有十个端口全部就绪才传 `sessionControl`，由现有接收器声明 `sessionControlVersion: 1`；更新 `docs/dev-rules/protocol-compatibility/cross-computer-task-action-receipt.md` 记录 Host 的声明和新旧互通。旧 Host 继续因能力位缺失返回 `REMOTE_UNSUPPORTED` 与现有“需更新”提示。已发写请求断链/超时沿用 `REMOTE_RESULT_UNKNOWN`（插话为 `DELIVERY_UNKNOWN`）；调用方凭原任务 ID、队列消息 ID、轮次/运行代次或回执读回对账，绝不自动重放。`get/set_session_runtime`（迁移表 22b）可向 Host 的 `aibert_helper` 传入这同一服务：`host-tools.ts` 已有调用授权，写闸仍由服务端口保证；实施时先用本机 Agent 真实工具入口验证，若其冷启动/任务身份不能安全接入，就保持 22b 待办并在 PR 写明阻点，不单独造服务。
 
-**控制端入口核对。** 十项动作的唯一非测试发送装配在桌面 `mcp-integrations/sessionControlRemote.ts`，由 `mcp-providers.ts` 的 Agent `cindy_helper` 路由调用。手机 `apps/mobile/src` 和桌面 renderer/preload 没有调用 `maker:session:handoff` 的这些动作；它们现有的任务设置、排队与停止界面走各自既有的远程通道。本笔云上验收因此由独立桌面的 Agent 工具入口发起，不把手机模拟器当成这条 v1 能力的验收前置。
+**控制端入口核对。** 十项动作的唯一非测试发送装配在桌面 `mcp-integrations/sessionControlRemote.ts`，由 `mcp-providers.ts` 的 Agent `aibert_helper` 路由调用。手机 `apps/mobile/src` 和桌面 renderer/preload 没有调用 `maker:session:handoff` 的这些动作；它们现有的任务设置、排队与停止界面走各自既有的远程通道。本笔云上验收因此由独立桌面的 Agent 工具入口发起，不把手机模拟器当成这条 v1 能力的验收前置。
 
 **测试。** 先在 `apps/host/src/device-link.test.mjs` 的真实回环 Device Link、合成账号与 SQLite 夹具中钉修复前红例：桌面远程客户端探测缺 v1。随后逐项测十个动作及持久状态，普通任务和设备限定的 Host Worker 各至少一例；旧 Host 仍提示升级；账号换代、资料占用、控制端撤权和写后丢回包均拒绝旧结果且不重放。另以 Host 的本机 Agent 工具入口验证 22b；跑 Host/桌面相关单测、类型检查、协议及规则检查。
 

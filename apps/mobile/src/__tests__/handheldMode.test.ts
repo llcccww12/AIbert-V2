@@ -13,7 +13,7 @@ const native = vi.hoisted(() => ({
 vi.mock('react-native', () => ({ AppState: native.appState, Platform: { OS: 'android' } }));
 vi.mock('expo-router', () => ({ useFocusEffect: () => undefined }));
 vi.mock('expo-modules-core', () => ({
-  requireOptionalNativeModule: (name: string) => (name === 'CindyHandheld' ? {
+  requireOptionalNativeModule: (name: string) => (name === 'AIbertHandheld' ? {
     available: true,
     setSessionControls: native.configure,
     addListener: (_event: string, listener: (event: { scope: string }) => void) => {

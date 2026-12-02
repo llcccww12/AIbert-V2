@@ -8,7 +8,7 @@
 import type {
   MobileUsageWidgetSnapshot,
   MobileUsageWidgetSource,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 
 import type { MenubarView } from '../../shared/menubarQuota.js';
 import { familyLogo, MENUBAR_CINDY_LOGO } from '../menubar/logos.js';

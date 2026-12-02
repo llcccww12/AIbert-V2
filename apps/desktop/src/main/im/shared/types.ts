@@ -1,6 +1,6 @@
 import type { ImContextSnapshot } from '../../../shared/imMessageSource';
 import type { ImDefaultAgentKind, ImDefaultEffort } from '../../../shared/imDefaultSettings';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ResolvedImSessionDefaults } from '../defaultSessionSettings';
 /**
  * main/im/shared/types.ts
@@ -13,7 +13,7 @@ import type { ResolvedImSessionDefaults } from '../defaultSessionSettings';
  * ImChannelAdapter 参数化 —— 同一套编排逻辑挂 feishu / slack 两个 adapter。
  *
  * 设计要点:
- *   - adapter.im 只要求 @cindy/im 的 ChannelIM 能力接口, 不要求具体类;
+ *   - adapter.im 只要求 @aibert/im 的 ChannelIM 能力接口, 不要求具体类;
  *     可选能力(emoji 回应)用 `im.reactToMessage?.()` 探测, 不另设 caps 开关
  *   - sessions 命名空间封装"这个渠道的 session 行长什么样"(id 格式 / source
  *     列值 / 默认 title / workingDir 策略 / 渠道专属列), DB 读写逻辑共用
@@ -28,11 +28,11 @@ import type {
   InteractionRequest,
   PermissionMode,
   TurnPermissionPolicy,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type { GroupHistoryAccessScope } from './groupHistoryAccess';
 import type { ChannelToolScope, TelegramReplyMediaScope } from './channelToolScope';
 import type { ImChannelNoteSource } from './channelNote';
-import type { ImOutputDriver, IMAttachment, IMMessageEvent, IMUnsupportedEntry, TextChannelIM } from '@cindy/im';
+import type { ImOutputDriver, IMAttachment, IMMessageEvent, IMUnsupportedEntry, TextChannelIM } from '@aibert/im';
 
 /** 渠道名 — 同时是 sessions.source 列值与 IdentityKey.channel 的值域。 */
 export type ImChannelName =
@@ -357,7 +357,7 @@ export interface ImChannelAdapter {
   /** Telegram 每轮的群历史检索授权；其它渠道不实现即 fail closed。 */
   groupHistoryAccessFor?(event: IMMessageEvent): GroupHistoryAccessScope | undefined;
   /**
-   * 本轮渠道工具(`cindy_telegram_bot`)的作用域：当前 chat、触发者身份与出站 transport。
+   * 本轮渠道工具(`aibert_telegram_bot`)的作用域：当前 chat、触发者身份与出站 transport。
    * provider 开始前登记、终态释放(channelToolScope.ts)；不实现即本轮没有渠道工具。
    */
   channelToolScopeFor?(event: IMMessageEvent): ChannelToolScope | undefined;

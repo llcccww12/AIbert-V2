@@ -9,7 +9,7 @@
  * Electron-free:只做判定、并发合并与响应观察,凭证读写留在 grok-oauth-login。
  */
 
-import type { ResponseObserver, ResponseObserverCtx } from '@cindy/anthropic-compat-proxy';
+import type { ResponseObserver, ResponseObserverCtx } from '@aibert/anthropic-compat-proxy';
 
 import { bearerAccessTokenFromHeaders } from './chatgpt-bridge-auth-invalidation.js';
 import { decodeUpstreamErrorBody } from './provider-upstream-error-observer.js';

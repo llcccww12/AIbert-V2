@@ -186,7 +186,7 @@ const SYSTEM = '你是 Cindy，帮助用户完成请求。用中文简洁回答�
 /** One line per browser call, so a run can be read without opening its stream. */
 function describeCall(side, name, input) {
   const args = input?.args ?? input ?? {};
-  const short = name.replace(/^mcp__(cindy_browser|bro)__/, '');
+  const short = name.replace(/^mcp__(aibert_browser|bro)__/, '');
   if (side === 'bro') return `${short}${Array.isArray(args.steps) ? `(${args.steps.map((step) => step.type).join(',')})` : Array.isArray(args.urls) ? `(${args.urls.length} urls)` : ''}`;
   if (short === 'list_tools') return 'list_tools';
   if (args.action === 'batch') return `batch(${(args.steps ?? []).map((step) => step.action === 'act' ? step.request?.kind : step.action === 'read' && Array.isArray(step.pages) ? `read(${step.pages.length})` : step.action).join(',')})`;
@@ -203,11 +203,11 @@ async function runOne(task, side, repetition) {
   await fs.writeFile(trace, '');
   const config = path.join(dir, 'mcp.json');
   const mcp = side === 'cindy'
-    ? { cindy_browser: { command: process.execPath, args: ['--import', tsxLoader(repo), path.join(repo, 'scripts/eval-browser-tasks.mjs'),
+    ? { aibert_browser: { command: process.execPath, args: ['--import', tsxLoader(repo), path.join(repo, 'scripts/eval-browser-tasks.mjs'),
       '--mcp', '--variant', 'C', '--runtime-dir', path.join(dir, 'runtime'), '--trace', trace, '--cdp-port', String(await freePort())] } }
     : { bro: { type: 'http', url: values['bro-url'], headers: { Authorization: `Bearer ${broToken}` } } };
   await fs.writeFile(config, JSON.stringify({ mcpServers: mcp }), { mode: 0o600 });
-  const allowed = side === 'cindy' ? ['mcp__cindy_browser__list_tools', 'mcp__cindy_browser__call_tool'] : ['mcp__bro'];
+  const allowed = side === 'cindy' ? ['mcp__cindy_browser__list_tools', 'mcp__aibert_browser__call_tool'] : ['mcp__bro'];
   const started = Date.now();
   const child = spawn('claude', ['-p', task.prompt(), '--output-format', 'stream-json', '--verbose', '--model', values.model, '--effort', values.effort,
     '--system-prompt', SYSTEM, '--tools', '', '--strict-mcp-config', '--mcp-config', config, '--allowedTools', ...allowed,

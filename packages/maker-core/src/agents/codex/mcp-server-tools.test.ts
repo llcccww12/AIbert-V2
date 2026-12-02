@@ -18,9 +18,9 @@ describe('Codex thread MCP server tools', () => {
     ['future-native-state', 'pending'],
   ])('honors native %s despite tools returned by catalog discovery', async (runtimeStatus, state) => {
     const { invoke } = requestFor({ first: { nextCursor: null, data: [{
-      name: 'cindy_helper', runtimeStatus, tools: { list_tools: {}, call_tool: {} },
+      name: 'aibert_helper', runtimeStatus, tools: { list_tools: {}, call_tool: {} },
     }] } });
-    expect(await readCodexThreadMcpServerTools(invoke, 'thread-1', 'cindy_helper')).toEqual({ state, tools: [] });
+    expect(await readCodexThreadMcpServerTools(invoke, 'thread-1', 'aibert_helper')).toEqual({ state, tools: [] });
   });
 
   // #11380: explicit null after a config change has no exact runtime yet.
@@ -28,9 +28,9 @@ describe('Codex thread MCP server tools', () => {
   // not cover null with a stale or empty catalog, which must stay unready.
   it.each([{ list_tools: {}, call_tool: {} }, {}])('keeps explicit null pending regardless of catalog %j', async tools => {
     const { invoke } = requestFor({ first: { nextCursor: null, data: [{
-      name: 'cindy_helper', runtimeStatus: null, tools,
+      name: 'aibert_helper', runtimeStatus: null, tools,
     }] } });
-    expect(await readCodexThreadMcpServerTools(invoke, 'thread-1', 'cindy_helper'))
+    expect(await readCodexThreadMcpServerTools(invoke, 'thread-1', 'aibert_helper'))
       .toEqual({ state: 'pending', tools: [] });
   });
 
@@ -76,39 +76,39 @@ describe('Codex thread MCP server tools', () => {
   // cursor for both healthy helper and failed gateway to catch cursor sharing.
   it('selects each gateway independently and keeps pagination scoped to that selector', async () => {
     const pages: Record<string, Record<string, Page>> = {
-      cindy_helper: {
+      aibert_helper: {
         first: { nextCursor: 'next', data: [] },
-        next: { nextCursor: null, data: [{ name: 'cindy_helper', runtimeStatus: 'connected', tools: { list_tools: {}, call_tool: {} } }] },
+        next: { nextCursor: null, data: [{ name: 'aibert_helper', runtimeStatus: 'connected', tools: { list_tools: {}, call_tool: {} } }] },
       },
       cindy: {
         first: { nextCursor: 'next', data: [] },
-        next: { nextCursor: null, data: [{ name: 'cindy', runtimeStatus: 'failed', tools: { ghost_info: {} } }] },
+        next: { nextCursor: null, data: [{ name: 'aibert', runtimeStatus: 'failed', tools: { ghost_info: {} } }] },
       },
       missing: { first: { nextCursor: null, data: [] } },
     };
     const request = vi.fn(async (_method: string, params: Record<string, unknown>) =>
       pages[String(params.serverName)]![String(params.cursor ?? 'first')]!);
     const reports = await readCodexThreadMcpServersTools(request as Parameters<typeof readCodexThreadMcpServersTools>[0],
-      'thread-1', ['cindy_helper', 'cindy', 'missing', 'cindy_helper']);
-    expect(reports.get('cindy_helper')).toMatchObject({ state: 'connected' });
-    expect(reports.get('cindy')).toEqual({ state: 'failed', tools: [] });
+      'thread-1', ['aibert_helper', 'aibert', 'missing', 'aibert_helper']);
+    expect(reports.get('aibert_helper')).toMatchObject({ state: 'connected' });
+    expect(reports.get('aibert')).toEqual({ state: 'failed', tools: [] });
     expect(reports.get('missing')).toEqual({ state: 'not-mounted', tools: [] });
     expect(request.mock.calls.map(([, params]) => [params.threadId, params.serverName, params.cursor])).toEqual([
-      ['thread-1', 'cindy_helper', null], ['thread-1', 'cindy', null], ['thread-1', 'missing', null],
-      ['thread-1', 'cindy_helper', 'next'], ['thread-1', 'cindy', 'next'],
+      ['thread-1', 'aibert_helper', null], ['thread-1', 'aibert', null], ['thread-1', 'missing', null],
+      ['thread-1', 'aibert_helper', 'next'], ['thread-1', 'aibert', 'next'],
     ]);
   });
 
   it('reads each target from legacy pages that ignore the server selector', async () => {
     const { request, invoke } = requestFor({
-      first: { nextCursor: 'next', data: [{ name: 'cindy_helper', runtimeStatus: 'connected', tools: { list_tools: {}, call_tool: {} } }] },
-      next: { nextCursor: null, data: [{ name: 'cindy', runtimeStatus: 'failed', tools: { ghost_info: {} } }] },
+      first: { nextCursor: 'next', data: [{ name: 'aibert_helper', runtimeStatus: 'connected', tools: { list_tools: {}, call_tool: {} } }] },
+      next: { nextCursor: null, data: [{ name: 'aibert', runtimeStatus: 'failed', tools: { ghost_info: {} } }] },
     });
-    const reports = await readCodexThreadMcpServersTools(invoke, 'thread-1', ['cindy_helper', 'cindy']);
-    expect(reports.get('cindy_helper')).toMatchObject({ state: 'connected' });
-    expect(reports.get('cindy')).toEqual({ state: 'failed', tools: [] });
+    const reports = await readCodexThreadMcpServersTools(invoke, 'thread-1', ['aibert_helper', 'aibert']);
+    expect(reports.get('aibert_helper')).toMatchObject({ state: 'connected' });
+    expect(reports.get('aibert')).toEqual({ state: 'failed', tools: [] });
     expect(request.mock.calls.map(([, params]) => [params.serverName, params.cursor])).toEqual([
-      ['cindy_helper', null], ['cindy', null], ['cindy', 'next'],
+      ['aibert_helper', null], ['aibert', null], ['aibert', 'next'],
     ]);
   });
 
@@ -120,32 +120,32 @@ describe('Codex thread MCP server tools', () => {
     try {
       vi.setSystemTime(0);
       const request = vi.fn(async (_method: string, params: Record<string, unknown>, _options: { timeoutMs: number }) => {
-        vi.setSystemTime(Date.now() + (params.serverName === 'cindy_helper' ? 3_000 : 1_000));
-        return params.serverName === 'cindy' && params.cursor === null
+        vi.setSystemTime(Date.now() + (params.serverName === 'aibert_helper' ? 3_000 : 1_000));
+        return params.serverName === 'aibert' && params.cursor === null
           ? { data: [], nextCursor: 'next' }
           : { data: [{ name: params.serverName, runtimeStatus: 'failed' }], nextCursor: null };
       });
       const reports = await readCodexThreadMcpServersTools(request as Parameters<typeof readCodexThreadMcpServersTools>[0],
-        't', ['cindy_helper', 'cindy']);
+        't', ['aibert_helper', 'aibert']);
       expect([...reports.values()].map(report => report.state)).toEqual(['failed', 'failed']);
       expect(request.mock.calls.map(([, , options]) => options.timeoutMs)).toEqual([5_000, 2_000, 1_000]);
       vi.setSystemTime(0);
       request.mockClear();
       await expect(readCodexThreadMcpServersTools(request as Parameters<typeof readCodexThreadMcpServersTools>[0],
-        't', ['cindy_helper', 'cindy'], 3_000)).rejects.toThrow(/timed out/);
+        't', ['aibert_helper', 'aibert'], 3_000)).rejects.toThrow(/timed out/);
       expect(request).toHaveBeenCalledTimes(1);
     } finally { vi.useRealTimers(); }
   });
 
   it('caps each selected server at five pages and makes no requests for an empty batch', async () => {
     const request = vi.fn(async (_method: string, params: Record<string, unknown>) => ({
-      data: [], nextCursor: params.serverName === 'cindy_helper' ? null : String(Number(params.cursor ?? 0) + 1),
+      data: [], nextCursor: params.serverName === 'aibert_helper' ? null : String(Number(params.cursor ?? 0) + 1),
     }));
     const invoke = request as Parameters<typeof readCodexThreadMcpServersTools>[0];
     expect(await readCodexThreadMcpServersTools(invoke, 't', [])).toEqual(new Map());
     expect(request).not.toHaveBeenCalled();
-    await expect(readCodexThreadMcpServersTools(invoke, 't', ['cindy_helper', 'cindy'])).rejects.toThrow(/exceeded 5 pages/);
-    expect(request.mock.calls.filter(([, params]) => params.serverName === 'cindy')).toHaveLength(5);
-    expect(request.mock.calls.filter(([, params]) => params.serverName === 'cindy_helper')).toHaveLength(1);
+    await expect(readCodexThreadMcpServersTools(invoke, 't', ['aibert_helper', 'aibert'])).rejects.toThrow(/exceeded 5 pages/);
+    expect(request.mock.calls.filter(([, params]) => params.serverName === 'aibert')).toHaveLength(5);
+    expect(request.mock.calls.filter(([, params]) => params.serverName === 'aibert_helper')).toHaveLength(1);
   });
 });

@@ -1,4 +1,4 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 // @vitest-environment jsdom
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -23,7 +23,7 @@ vi.mock('@/lib/agent-actions/workActivityProjection', async (importOriginal) => 
   return { ...actual, projectWorkActivities: vi.fn(actual.projectWorkActivities) };
 });
 
-import { HistoryViewController, projectHistoryView } from '@cindy/maker-shared/message-window';
+import { HistoryViewController, projectHistoryView } from '@aibert/maker-shared/message-window';
 import { buildMessageStreamRenderProjection, WorkGroupRenderItemView, snapRenderWindowStartIdx, RENDER_WINDOW_INITIAL_ITEMS } from '@/components/chat/MessageStream';
 import { WorkGroupBlock } from '@/components/chat/WorkGroupBlock';
 import { projectWorkActivities } from '@/lib/agent-actions/workActivityProjection';

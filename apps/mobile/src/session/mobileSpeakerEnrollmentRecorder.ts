@@ -1,4 +1,4 @@
-import { SPEAKER_GATE_SAMPLE_RATE } from '@cindy/voice-input-core';
+import { SPEAKER_GATE_SAMPLE_RATE } from '@aibert/voice-input-core';
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio';
 import { AppState } from 'react-native';
 

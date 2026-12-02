@@ -15,8 +15,8 @@ import {
   profileModelValue,
   resolveProviderCompatibilityProfile,
   type CompatibilityHarness,
-} from '@cindy/model-compat';
-import { effortRank, type CatalogModel, type Effort } from '@cindy/model-providers';
+} from '@aibert/model-compat';
+import { effortRank, type CatalogModel, type Effort } from '@aibert/model-providers';
 import { createHash } from 'node:crypto';
 
 export type UtilityProviderWire = 'chat-completions' | 'anthropic-messages' | 'responses';

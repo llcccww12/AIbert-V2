@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { HookMessage } from '@cindy/slack-hook-protocol';
-import type { InteractionDecision } from '@cindy/maker-core';
+import type { HookMessage } from '@aibert/slack-hook-protocol';
+import type { InteractionDecision } from '@aibert/maker-core';
 import { createMsgOpResultRouter, MSG_OP_UNKNOWN_REPLAYS, type MsgOpResultRouter } from '../telegramMsgOp';
 import { createTelegramNoticePublisher } from '../telegramNoticeOps';
 

@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { scheduleWebhookPreset, type Schedule, type Scheduler, type ScheduleWebhookSource } from '@cindy/maker-scheduler';
+import { scheduleWebhookPreset, type Schedule, type Scheduler, type ScheduleWebhookSource } from '@aibert/maker-scheduler';
 import { WebSocketServer, type WebSocket } from 'ws';
 
 // 测试价值

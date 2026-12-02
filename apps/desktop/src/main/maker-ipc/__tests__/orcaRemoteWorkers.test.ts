@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeviceLinkError, type InvokeResultPayload } from '@cindy/device-link';
+import { DeviceLinkError, type InvokeResultPayload } from '@aibert/device-link';
 
 import type { DeviceLinkDeviceView } from '../../../shared/deviceLinkIpc.js';
 import type { OrcaRemotePendingReport } from '../../../shared/orcaRemoteWorker.js';

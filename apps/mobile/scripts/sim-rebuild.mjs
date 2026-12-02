@@ -390,7 +390,7 @@ assertBundleIdentity(app);
 assertNativeIdentity(app);
 
 // bundle identity 必须从实际产物读:global 的 app.config.js 会把 bundle id
-// 切成 com.xd.cindy，不能再用默认 cn 的 app.json 值启动错 app。
+// 切成 com.aibert.mobile，不能再用默认 cn 的 app.json 值启动错 app。
 const bundleId = readAppBundleIdentifier(app);
 
 if (buildOnly) {

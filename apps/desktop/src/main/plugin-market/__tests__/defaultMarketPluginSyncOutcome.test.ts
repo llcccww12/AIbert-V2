@@ -14,7 +14,7 @@ vi.mock('../service.js', () => ({ getPluginMarketService: () => ({
   hasPendingRemovalNotice: () => foreground.pending,
   snapshot: foreground.snapshot,
 }) }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   sendToTrustedAppWindows: foreground.notify,
   createWindowGhostInstallConsentPrompt: vi.fn(),
   getGhostManager: vi.fn(),

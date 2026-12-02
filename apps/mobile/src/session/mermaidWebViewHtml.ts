@@ -5,7 +5,7 @@
 // 2. mermaid JS 由内联脚本动态注入,带超时;
 // 3. 固定版本资源随 Mobile 包分发,执行失败就停留在源码展示,
 //    永不长时间空转。
-import { repairMermaidSource } from '@cindy/maker-shared/mermaid-autofix';
+import { repairMermaidSource } from '@aibert/maker-shared/mermaid-autofix';
 
 import { lightColors } from '@/theme/tokens';
 import { i18n } from '@/i18n';

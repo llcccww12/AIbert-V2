@@ -6,7 +6,7 @@
  * The provider service (createDesktopProviderService.ts loads Electron) and the logger come in as
  * ports. A lookup that fails, or a pending model the catalog no longer has, drops the patch.
  */
-import { effectiveSourceIdForModel, findCatalogModel, type ProviderView } from '@cindy/model-providers';
+import { effectiveSourceIdForModel, findCatalogModel, type ProviderView } from '@aibert/model-providers';
 import { getActiveCatalog } from '../maker-host/active-catalog.js';
 import type { Logger } from '../logger.js';
 import {

@@ -1,4 +1,4 @@
-import type { RemoteDesktopCursor, RemoteDesktopCursorFrame } from '@cindy/device-link';
+import type { RemoteDesktopCursor, RemoteDesktopCursorFrame } from '@aibert/device-link';
 import { DESKTOP_MOTION, desktopFrameChange } from '../../../shared/remoteDesktopQuality';
 
 function decodeFrameBytes(jpeg: string): Uint8Array<ArrayBuffer> {

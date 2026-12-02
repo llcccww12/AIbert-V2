@@ -3,7 +3,7 @@ import { useNavigation, useRouter } from 'expo-router';
 import { Keyboard } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthContext';
-import type { RemoteResourceRef } from '@cindy/device-link';
+import type { RemoteResourceRef } from '@aibert/device-link';
 import type { HostedRemoteCollectionItem, RemoteResourceHostTarget } from '@/device-link/remoteResources';
 import { useGuardedPush } from '@/utils/useGuardedPush';
 import { useTaskListBack } from '@/utils/useTaskListBack';

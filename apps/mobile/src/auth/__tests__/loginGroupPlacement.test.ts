@@ -19,7 +19,7 @@ describe('login group placement', () => {
     const frame = resolveLoginGroupPlacement(g, stage, 622, 0);
     expect(stage.mode).toBe('compact-wide');
     expect(frame.scale * 80).toBeGreaterThanOrEqual(44);
-    expect(frame.x).toBeGreaterThan(stage.offsetX + (stage.cindy.x + stage.cindy.w) * stage.scale);
+    expect(frame.x).toBeGreaterThan(stage.offsetX + (stage.mark.x + stage.mark.w) * stage.scale);
     expect(frame.x + frame.width).toBeLessThanOrEqual(g.width - g.insets.right);
     expect(frame.height).toBeCloseTo(622 * frame.scale);
     expect(frame.y + frame.height).toBeLessThanOrEqual(g.height - g.insets.bottom);

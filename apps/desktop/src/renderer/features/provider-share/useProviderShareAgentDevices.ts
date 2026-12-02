@@ -10,7 +10,7 @@
  */
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { providerSharePickerState } from '@cindy/device-link';
+import { providerSharePickerState } from '@aibert/device-link';
 
 import { pluginEngineKeyFromProviderId } from '../../../shared/pluginEngines';
 import { isProviderShareAgentDeviceId } from '../../../shared/providerShare';

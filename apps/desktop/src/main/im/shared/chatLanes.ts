@@ -9,7 +9,7 @@ import {
   decodeFeishuLaneUserId,
   decodeTelegramLaneUserId,
   decodeWecomLane,
-} from '@cindy/im';
+} from '@aibert/im';
 
 import { isImChatId, type ImChatSettingsChannel } from '../../../shared/imChatSettings.js';
 

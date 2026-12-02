@@ -1,5 +1,5 @@
-import type { DirectRuntimeCommand, DirectRuntimeEvent } from '@cindy/device-link';
-import type { AgentNetRtcBridgeCommand, AgentNetRtcBridgeEvent } from '@cindy/agent-net/portable';
+import type { DirectRuntimeCommand, DirectRuntimeEvent } from '@aibert/device-link';
+import type { AgentNetRtcBridgeCommand, AgentNetRtcBridgeEvent } from '@aibert/agent-net/portable';
 export const DIRECT_LINK_LOCAL = {
   REGISTER: 'direct-link:host:register',
   COMMAND: 'direct-link:host:command',

@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { mailMessageFields, type MailMessage, type MailMessageSummary } from '@cindy/maker-shared/mail-message';
-import { mailPreviewImages } from '@cindy/maker-shared/ghost-card-form';
-import { MAIL_PAPER_COLOR } from '@cindy/maker-shared/mail-text-edit';
+import { mailMessageFields, type MailMessage, type MailMessageSummary } from '@aibert/maker-shared/mail-message';
+import { mailPreviewImages } from '@aibert/maker-shared/ghost-card-form';
+import { MAIL_PAPER_COLOR } from '@aibert/maker-shared/mail-text-edit';
 import { GhostCardForm } from '@/components/chat/GhostCardForm';
 import { MailHtmlPreview } from '@/components/chat/MailHtmlPreview';
 import { useChatSessionFile } from '@/components/chat/ChatSessionFileContext';

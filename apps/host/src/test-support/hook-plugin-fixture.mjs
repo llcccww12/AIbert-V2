@@ -21,8 +21,8 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
 import { createHeadlessPluginSandbox } from '../plugins/chromium-sandbox.ts';
-import { createGhostPageHandler } from '../../../desktop/src/main/cindy-brain/runtime/ghostPageHandler.ts';
-import { GhostRuntime } from '../../../desktop/src/main/cindy-brain/runtime/GhostRuntime.ts';
+import { createGhostPageHandler } from '../../../desktop/src/main/plugin-runtime/runtime/ghostPageHandler.ts';
+import { GhostRuntime } from '../../../desktop/src/main/plugin-runtime/runtime/GhostRuntime.ts';
 import { installedGhostStoragePart } from '../../../desktop/src/shared/pluginIdentity.ts';
 
 /** The Chromium a test may launch, or null. */
@@ -41,7 +41,7 @@ export function writeHookPlugin(dir, { id = 'hook-fixture', hooks = ['will-user-
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'ghost.json'), JSON.stringify({
     schemaVersion: 3, id, name: 'Hook fixture', description: 'Synthetic hook answers for Host tests.',
-    version: '1.0.0', minCindyVersion: '0.0.0', entry: 'main.js', launch: 'resident',
+    version: '1.0.0', minHostVersion: '0.0.0', entry: 'main.js', launch: 'resident',
     subscribe: { hooks }, ...manifest,
   }, null, 2));
   fs.writeFileSync(path.join(dir, 'main.js'), `

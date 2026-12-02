@@ -15,7 +15,7 @@ import {
   CONTROLLER_CAPABILITY_PROVIDER_LOGO_KINDS_V2,
   PROVIDER_SHARE_RECEIVED_CATALOGS_CHANNEL,
   type ProviderPickerModel,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { useAuth } from '@/auth/AuthContext';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';

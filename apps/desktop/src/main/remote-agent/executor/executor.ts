@@ -312,7 +312,7 @@ export class RemoteExecutor {
     await this.shell.close();
   }
 
-  /** 给 Claude Code 的工具定义(cindy_exec 的 tools/list)。 */
+  /** 给 Claude Code 的工具定义(aibert_exec 的 tools/list)。 */
   toolDefinitions(): ReturnType<typeof executorCcToolDefinitions> {
     const tools = executorCcToolDefinitions(process.platform, {
       webFetch: this.opts.webFetch !== undefined,

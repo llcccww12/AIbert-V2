@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { HostToolCaller, HostToolRuntime, LiziMcpProvider, LiziMcpSessionContext, ToolCallAuthorizer } from '@cindy/mcps';
+import type { HostToolCaller, HostToolRuntime, LiziMcpProvider, LiziMcpSessionContext, ToolCallAuthorizer } from '@aibert/mcps';
 import { admitPluginTaskAction, runTaskActionRequest } from '../maker-ipc/taskActionAuthorization.js';
 import type { DataOwnerPushStamp } from '../../shared/dataOwnerPush.js';
-import type { ScheduleMutationGuard } from '@cindy/maker-scheduler';
-import { HostServiceCatalog } from '../cindy-brain/hostServiceCatalog.js';
-import { getGhostSetupChangeBus } from '../cindy-brain/ghostSetupChangeBus.js';
+import type { ScheduleMutationGuard } from '@aibert/maker-scheduler';
+import { HostServiceCatalog } from '../plugin-runtime/hostServiceCatalog.js';
+import { getGhostSetupChangeBus } from '../plugin-runtime/ghostSetupChangeBus.js';
 
 /** Attested by the plugin gateway, never reconstructed from tool arguments. */
 export interface PluginHostToolCaller {
@@ -99,10 +99,10 @@ export function createHostToolRuntime(server: string, caller: Extract<HostToolCa
   const context = pluginContext(caller, workingDir);
   const provider = providers.find(item => item.name === server && item.toHostTools);
   if (!provider?.toHostTools || provider.isEnabled?.(context) === false) {
-    if (server === 'cindy_computer') disposePluginHostTools(caller.pluginId);
+    if (server === 'aibert_computer') disposePluginHostTools(caller.pluginId);
     return null;
   }
-  if (server !== 'cindy_computer') return provider.toHostTools(context);
+  if (server !== 'aibert_computer') return provider.toHostTools(context);
   let entry = computerRuntimes.get(caller.pluginId);
   if (entry && entry.revision !== revision) { disposePluginHostTools(caller.pluginId); entry = undefined; }
   if (!entry) {

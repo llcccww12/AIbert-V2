@@ -1,4 +1,4 @@
-import { AuthApiError } from '@cindy/auth-client';
+import { AuthApiError } from '@aibert/auth-client';
 
 /** Definitive credential rejection; transport outages must not sign out an account. */
 export function isDefinitiveRefreshError(error: unknown): boolean {

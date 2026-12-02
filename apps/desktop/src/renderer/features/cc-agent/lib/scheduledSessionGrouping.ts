@@ -1,4 +1,4 @@
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
 /**
  * scheduledSessionGrouping — 自动化任务生成会话的来源识别
  * ---------------------------------------------------------------------------

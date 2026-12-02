@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
-import { sharedTaskHostPeer } from '@cindy/device-link';
-import { buildTaskDeepLink } from '@cindy/maker-shared/brand-identity';
+import { sharedTaskHostPeer } from '@aibert/device-link';
+import { buildTaskDeepLink } from '@aibert/maker-shared/brand-identity';
 import {
   HOST_ONLY_AGENT_PREFIX,
   ANNOTATED_IMAGE_NOTE,
@@ -67,7 +67,7 @@ describe('agentInputQueue', () => {
     expect(buildMakerUserMessage(queued)).toMatchObject({ content: expect.not.stringContaining('send_to_session') });
     const local = { agentKind: 'claude-code' as const, supportsRemote: false };
     expect(buildMakerUserMessage(queued, [], { sendToSession: local }))
-      .toMatchObject({ content: expect.stringContaining('cindy_helper\'s call_tool') });
+      .toMatchObject({ content: expect.stringContaining('aibert_helper\'s call_tool') });
     // message-source.md「发给模型的说明」: auto titles and Ghost hooks share this projection,
     // so the send route must stay out of it.
     expect(getAgentFacingText(queued)).not.toContain('send_to_session');

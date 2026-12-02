@@ -15,7 +15,7 @@
 
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { createLogger } from '../logger.js';
-import type { McpProvider } from '@cindy/maker-core';
+import type { McpProvider } from '@aibert/maker-core';
 
 import {
   isUnsafeMcpServerId,

@@ -1,4 +1,4 @@
-import { normalizeAutoTitle } from '@cindy/maker-shared/session-title';
+import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
 import { persistInitialTaskTitle as persistChannelSourceTitle, refineCreatedTaskTitle } from '../../maker-ipc/createdTaskTitles.js';
 
 export { persistChannelSourceTitle };

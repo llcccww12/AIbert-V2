@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, buildUserProvider, unifiedModelEntries, type CustomProviderConfig, type ProviderPreset, type ModelRegistry } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, unifiedModelEntries, type CustomProviderConfig, type ProviderPreset, type ModelRegistry } from '@aibert/model-providers';
 import { customProviderModelConfigFromCatalogModel } from '@/lib/customProviders';
 
 import { ProviderConnectionDialog } from '../ProviderConnectionDialog';
@@ -2064,7 +2064,7 @@ it('preserves preset media metadata through probing and saving', async () => {
 });
 
 it('keeps a template connection editable without offering protocol or path switches', async () => {
-  const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+  const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
   const preset = (BUNDLED_CATALOG.presets ?? []).find(p => p.id === 'google-gemini-api')!;
   vi.mocked(window.electronAPI.maker.listProviderPresets).mockResolvedValue({ presets: [preset] });
   let finishKeyHydration!: (key: null) => void;
@@ -2145,7 +2145,7 @@ it('allows a cloud account endpoint but rejects changing its fixed host pattern'
 });
 
 it('saves OpenRouter OAuth connections that leave scopes empty for provider defaults', async () => {
-  const { providerPresetOAuth } = await import('@cindy/model-providers');
+  const { providerPresetOAuth } = await import('@aibert/model-providers');
   const oauth = providerPresetOAuth('openrouter')!;
   expect(oauth.scopes).toBe('');
   customProviderMocks.readCustomProviderKey.mockResolvedValue(null);

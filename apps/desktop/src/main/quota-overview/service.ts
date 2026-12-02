@@ -16,12 +16,12 @@
  * reset credits.
  */
 
-import { isSessionActivityRunning } from '@cindy/maker-shared/session-activity';
-import { PLUGIN_USAGE_READ_INTERVAL_MS, type GhostHarnessUsage } from '@cindy/plugin-protocol';
+import { isSessionActivityRunning } from '@aibert/maker-shared/session-activity';
+import { PLUGIN_USAGE_READ_INTERVAL_MS, type GhostHarnessUsage } from '@aibert/plugin-protocol';
 import type {
   MobileCodexRateLimitsResult,
   MobileUsageWidgetSnapshotResult,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 
 import type { ModelAccessCreditUsage } from '../../shared/modelAccess.js';
 import type {
@@ -50,7 +50,7 @@ import { getSessionRowSnapshot } from '../localDb/ipc/sessions.js';
 import { createLogger } from '../logger.js';
 import { getDesktopProviderService } from '../maker-host/createDesktopProviderService.js';
 import { onPluginEngineAccountsChanged, readPluginEnginePoolView } from '../plugin-engine-accounts/runtime.js';
-import { readPluginHarnessUsage } from '../cindy-brain/pluginHarnesses.js';
+import { readPluginHarnessUsage } from '../plugin-runtime/pluginHarnesses.js';
 import { listPluginEngineViews, onPluginEnginesChanged } from '../maker-ipc/pluginEnginesIpc.js';
 import { readKimiCodingAccountUsage, readOpenCodeGoAccountUsage, readZhipuCodingPlanAccountUsage } from '../maker-host/provider-account-usage.js';
 import { getSessionProvider, hasSessionProvider } from '../maker-host/session-provider-store.js';

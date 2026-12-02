@@ -1,4 +1,4 @@
-import type { InteractionDecision } from '@cindy/maker-core';
+import type { InteractionDecision } from '@aibert/maker-core';
 
 /** Agent and plugin calls share the input owner and native compact transaction. */
 export async function runSessionExecutionAction(params: {

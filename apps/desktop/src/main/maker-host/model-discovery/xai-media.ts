@@ -6,7 +6,7 @@
  * 失败保留同账号上次成功结果；登出／换号则先清快照并让旧请求失效。
  */
 
-import type { Provider } from '@cindy/model-providers';
+import type { Provider } from '@aibert/model-providers';
 
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../appSessionState.js';
 import { createLogger, type Logger } from '../../logger.js';

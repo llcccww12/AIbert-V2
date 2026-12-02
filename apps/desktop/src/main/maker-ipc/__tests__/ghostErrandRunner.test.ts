@@ -11,8 +11,8 @@ import {
   type GhostErrandRunnerDeps,
   type GhostErrandSessionRow,
 } from '../ghostErrandRunner';
-import { clampPluginTaskPermissionMode } from '../../cindy-brain/pluginTaskPrefsStore';
-import type { AgentEvent } from '@cindy/maker-core';
+import { clampPluginTaskPermissionMode } from '../../plugin-runtime/pluginTaskPrefsStore';
+import type { AgentEvent } from '@aibert/maker-core';
 
 /** 最小可观察会话替身:测试手动放事件。 */
 type FakeStatus = 'active' | 'aborting' | 'closed' | 'error';

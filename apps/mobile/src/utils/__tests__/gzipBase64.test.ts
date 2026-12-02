@@ -1,7 +1,7 @@
 import { gzip } from 'pako';
 import { describe, expect, it } from 'vitest';
-import { PUSH_TRANSFER_DICTIONARY_V1 } from '@cindy/device-link';
-import { deflateRawBase64Sync } from '@cindy/device-link/node-compression';
+import { PUSH_TRANSFER_DICTIONARY_V1 } from '@aibert/device-link';
+import { deflateRawBase64Sync } from '@aibert/device-link/node-compression';
 import { decodeDeflateRawBase64TextBounded, decodeGzipBase64Text, decodeGzipBase64TextBounded } from '../gzipBase64';
 
 const toBase64 = (bytes: Uint8Array): string => Buffer.from(bytes).toString('base64');

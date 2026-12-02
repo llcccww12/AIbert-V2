@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, ne, or } from 'drizzle-orm';
 import path from 'node:path';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { botProfiles, botSessionLinks, sessions } from '../localDb/schema.js';
 import { listRecentWorkdirs } from '../localDb/ipc/recentWorkdirs.js';

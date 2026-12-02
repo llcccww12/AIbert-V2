@@ -9,7 +9,7 @@ import {
   type ByokCredential,
   type ByokProvider,
   type ByokProvidersResponse,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 export interface ByokOwner {
   /** Include the auth generation and region, not just a membership ID. */

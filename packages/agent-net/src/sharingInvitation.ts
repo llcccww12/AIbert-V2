@@ -1,4 +1,4 @@
-import { ID_PATTERN, KEY_PATTERN, type GrantKind } from '@cindy/agent-net-protocol';
+import { ID_PATTERN, KEY_PATTERN, type GrantKind } from '@aibert/agent-net-protocol';
 import { decodeUtf8, fromBase64Url, toBase64Url, utf8 } from './portableBytes.js';
 
 export interface AgentNetSharingInvitation {
@@ -39,9 +39,12 @@ export function decodeAgentNetSharingInvitation(value: string): AgentNetSharingI
   try { const r: unknown = JSON.parse(decodeUtf8(fromBase64Url(value.slice(prefix.length)))); return valid(r) ? r : null; }
   catch { return null; }
 }
-export function buildAgentNetSharingInvitation(receipt: AgentNetSharingInvitation, base: string, app: 'aibert' | 'cindy' | 'cindycn' | 'cindydev' = 'cindy'): string {
+const INVITATION_APPS = ['aibert', 'aibertcn', 'aibertdev', 'cindy', 'cindycn', 'cindydev'] as const;
+export type AgentNetInvitationApp = typeof INVITATION_APPS[number];
+
+export function buildAgentNetSharingInvitation(receipt: AgentNetSharingInvitation, base: string, app: AgentNetInvitationApp = 'aibert'): string {
   const target = server(base);
-  if (!target || !['aibert', 'cindy', 'cindycn', 'cindydev'].includes(app)) throw new Error('SECURE_SHARING_INVITATION_REQUIRED');
+  if (!target || !INVITATION_APPS.includes(app)) throw new Error('SECURE_SHARING_INVITATION_REQUIRED');
   return target + '/api/agent-net/' + receipt.kind + '/join#' + encodeAgentNetSharingInvitation(receipt)
     + (app === 'cindy' ? '' : '?app=' + app);
 }
@@ -52,7 +55,7 @@ export function parseAgentNetSharingInvitation(input: string, expectedKind?: Gra
   try {
     let url: URL;
     const trimmed = input.trim();
-    if (/^(?:aibert|cindy(?:cn|dev)?):\/\//.test(trimmed)) url = new URL(trimmed);
+    if (/^(?:aibert(?:cn|dev)?|cindy(?:cn|dev)?):\/\//.test(trimmed)) url = new URL(trimmed);
     else {
       const links = trimmed.match(/https?:\/\/[^\s<>"'，。！？、（）「」“”‘’\[\])]+/g)?.filter(value => {
         try { return /\/api\/agent-net\/(shared-task|provider-share)\/join$/.test(new URL(value.replace(/[.,;!?]+$/, '')).pathname); }
@@ -63,7 +66,7 @@ export function parseAgentNetSharingInvitation(input: string, expectedKind?: Gra
     }
     if (url.username || url.password) return null;
     let encoded: string, base: string | null, kind: GrantKind;
-    if (['aibert:', 'cindy:', 'cindycn:', 'cindydev:'].includes(url.protocol)) {
+    if (INVITATION_APPS.some(app => url.protocol === app + ':')) {
       if (url.hash || url.port || [...url.searchParams.keys()].some(key => key !== 'invitation' && key !== 'server')
         || url.searchParams.getAll('invitation').length !== 1 || url.searchParams.getAll('server').length !== 1) return null;
       if ((url.host === 'shared-task' && url.pathname === '/join') || (url.host === 'shared-session' && !url.pathname)) kind = 'shared-task';
@@ -74,7 +77,7 @@ export function parseAgentNetSharingInvitation(input: string, expectedKind?: Gra
       if (!match || url.search) return null;
       kind = match[1] as GrantKind;
       const [value, hint, extra] = url.hash.slice(1).split('?');
-      if (extra !== undefined || (hint !== undefined && !/^app=(aibert|cindy|cindycn|cindydev)$/.test(hint))) return null;
+      if (extra !== undefined || (hint !== undefined && !/^app=(aibert(?:cn|dev)?|cindy(?:cn|dev)?)$/.test(hint))) return null;
       encoded = value; base = server(url.origin + url.pathname.slice(0, -match[0].length));
     }
     const receipt = decodeAgentNetSharingInvitation(encoded);

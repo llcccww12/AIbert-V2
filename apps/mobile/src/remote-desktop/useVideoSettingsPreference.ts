@@ -1,9 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { RemoteDesktopVideoSettings } from "@cindy/device-link";
+import type { RemoteDesktopVideoSettings } from "@aibert/device-link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // Only the audio override persists on this phone; video quality stays session-local.
-const AUDIO_KEY = "cindy.mobile.remote-desktop.audio.v1";
+const AUDIO_KEY = "aibert.mobile.remote-desktop.audio.v1";
 let writes: Promise<void> = Promise.resolve();
 
 export function useVideoSettingsPreference() {

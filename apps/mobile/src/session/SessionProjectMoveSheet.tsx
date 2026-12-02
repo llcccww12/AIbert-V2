@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
-import { isSharedTaskPeer, TASK_MIGRATION_CHANNEL, type TaskMigrationView } from '@cindy/device-link';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
-import { sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { isSharedTaskPeer, TASK_MIGRATION_CHANNEL, type TaskMigrationView } from '@aibert/device-link';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
+import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { useTranslation } from 'react-i18next';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';

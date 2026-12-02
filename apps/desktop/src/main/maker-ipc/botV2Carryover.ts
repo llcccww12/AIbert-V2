@@ -7,7 +7,7 @@
  *   written once into one project document. Finished and deleted items are not carried: they stay
  *   in the archived V1 files.
  */
-import type { Routine } from '@cindy/maker-scheduler';
+import type { Routine } from '@aibert/maker-scheduler';
 
 import type { BotModelRoute } from '../../shared/botModelChain.js';
 import type { ProjectScheduleConfig } from '../scheduler-host/project-automation-loader.js';

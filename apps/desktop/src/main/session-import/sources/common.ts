@@ -282,7 +282,7 @@ export function envDir(name: string, homeDir: string): string | null {
  */
 export async function snapshotSqlite(dbPath: string): Promise<{ file: string; dispose: () => Promise<void> } | null> {
   if (!(await fileExists(dbPath))) return null;
-  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'cindy-import-'));
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'aibert-import-'));
   const file = path.join(dir, path.basename(dbPath));
   const dispose = async () => {
     await fsp.rm(dir, { recursive: true, force: true }).catch(() => undefined);

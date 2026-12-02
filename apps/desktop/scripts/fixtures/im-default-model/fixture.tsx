@@ -13,7 +13,7 @@ import {
   commitProvidersSnapshot,
 } from '../../../src/renderer/lib/providersSnapshotStore';
 import { getDataOwnerGeneration } from '../../../src/renderer/contexts/dataOwnerGeneration';
-import { BUNDLED_CATALOG, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type ProviderView } from '@aibert/model-providers';
 
 const provider: ProviderView = {
   ...BUNDLED_CATALOG.providers.find((p) => p.id === 'openai')!,

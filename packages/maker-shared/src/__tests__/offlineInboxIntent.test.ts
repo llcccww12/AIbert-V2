@@ -11,7 +11,7 @@ import {
 
 /**
  * 测试价值
- * - 生产入口与可观察结果：@cindy/maker-shared/offline-inbox-intent 的离线意图投影、归一与上线重放判据；
+ * - 生产入口与可观察结果：@aibert/maker-shared/offline-inbox-intent 的离线意图投影、归一与上线重放判据；
  *   决定收件箱离线点「完成 / 稍后处理」时的分区迁移及电脑重连后的重放/撤销结果。
  * - Bug／规则依据：docs/product-rules/task-inbox.md 离线电脑任务在收件箱无法完成或稍后处理，
  *   且上线重放不得在有新活动、运行中或时钟偏移时误归档或提前唤醒。

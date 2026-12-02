@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createAutoReviewUnavailableNotice, getAutoReviewDelegateHardCeilingMs, resolveAutoReviewDecision } from '@cindy/maker-core';
+import { createAutoReviewUnavailableNotice, getAutoReviewDelegateHardCeilingMs, resolveAutoReviewDecision } from '@aibert/maker-core';
 import { createAutoPermissionReviewer } from '../auto-permission-reviewer.js';
 
 import type { UtilityTextResult } from '../../../shared/utilityTextResult.js';

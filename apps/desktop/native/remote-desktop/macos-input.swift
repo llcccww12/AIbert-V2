@@ -1296,7 +1296,7 @@ if CommandLine.arguments == [CommandLine.arguments[0], "--privacy-input"] {
 // while an Agent works and nobody is at this Mac. Physical input is consumed and
 // becomes the real system lock, so the owner unlocks with Touch ID or password;
 // injected Agent input passes. Losing Main (EOF, missed heartbeat, dead parent)
-// locks as well, so a crashed Cindy never leaves an unlocked desktop behind.
+// locks as well, so a crashed AIbert never leaves an unlocked desktop behind.
 // All state lives on the main queue; only fixed words cross stdout.
 final class AwayGuard {
   var tap: CFMachPort?
@@ -1323,9 +1323,9 @@ if CommandLine.arguments == [CommandLine.arguments[0], "--away-guard"] {
   // Locking is the only action left once Main is gone; it never needs Main's authority.
   let away = AwayGuard(lockSession: { lockOwnedSession(requireCaller: false) })
   // A dead Main closes our stdout; writing the status word must not kill us before
-  // the lock (2026-11-06: a force-quit Cindy left the desktop uncovered and unlocked).
+  // the lock (2026-11-06: a force-quit AIbert left the desktop uncovered and unlocked).
   signal(SIGPIPE, SIG_IGN)
-  // Being terminated along with Cindy also ends in the lock, never in an open desktop.
+  // Being terminated along with AIbert also ends in the lock, never in an open desktop.
   var terminations: [DispatchSourceSignal] = []
   for number in [SIGTERM, SIGHUP, SIGINT] {
     signal(number, SIG_IGN)

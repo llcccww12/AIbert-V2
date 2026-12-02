@@ -18,7 +18,7 @@
  * change the owner snapshot and the session bindings register.ts wired the runtime with. The permission queues, the
  * account snapshot and forgetCredentialGrants stay module imports: the Node Host loads the same modules.
  */
-import type { AgentEvent, Maker, PermissionMode, Session } from '@cindy/maker-core';
+import type { AgentEvent, Maker, PermissionMode, Session } from '@aibert/maker-core';
 import { eq } from 'drizzle-orm';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { sessions } from '../localDb/schema.js';

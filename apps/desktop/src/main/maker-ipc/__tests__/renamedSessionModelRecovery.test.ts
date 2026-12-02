@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, type Catalog, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type Catalog, type ProviderView } from '@aibert/model-providers';
 import { recoverRenamedSessionModelBeforeSend } from '../renamedSessionModelRecovery';
 import { createRecoverRenamedSessionModelOnSend } from '../sessionRuntimeSelectionLanding';
 import { createProviderService, type ProviderService } from '../../maker-host/provider-service';

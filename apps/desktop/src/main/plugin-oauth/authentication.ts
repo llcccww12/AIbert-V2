@@ -21,7 +21,7 @@ import {
   type PluginOauthPublicIdentity,
   type PluginOauthPeerIdentity,
   type PluginOauthRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { OauthBox } from './box.js';
 import type { OauthCardBinding } from './transactions.js';
 import type { OauthIdentityScope, OauthSigningKey } from './identityStore.js';

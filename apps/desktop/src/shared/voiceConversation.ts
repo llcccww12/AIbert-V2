@@ -1,8 +1,8 @@
-import type { VoiceCallRecord } from '@cindy/maker-core';
-export { readVoiceCallRecord } from '@cindy/maker-shared/voice-call-record';
-export type { VoiceCallRecord } from '@cindy/maker-core';
-import type { AudioTrace, ConversationInputEvent } from '@cindy/voice-input-core';
-import type { AgentKind } from '@cindy/model-providers';
+import type { VoiceCallRecord } from '@aibert/maker-core';
+export { readVoiceCallRecord } from '@aibert/maker-shared/voice-call-record';
+export type { VoiceCallRecord } from '@aibert/maker-core';
+import type { AudioTrace, ConversationInputEvent } from '@aibert/voice-input-core';
+import type { AgentKind } from '@aibert/model-providers';
 import type { AgentRequestReceipt } from './forwardedRequest.js';
 import type { RealtimeVoiceSelection, RealtimeVoiceModel, RealtimeVoiceEvent, RealtimePlaybackPosition } from './realtimeVoice.js';
 

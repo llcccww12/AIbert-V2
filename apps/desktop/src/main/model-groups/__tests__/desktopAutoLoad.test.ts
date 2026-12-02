@@ -7,7 +7,7 @@
  * - 最小输入：两个同分候选，首个来源有一个运行中的任务。tier: unit，替换宿主边界，无数据库或网络。
  */
 import { afterEach, expect, it, vi } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ModelGroupRoute } from '../../../shared/modelGroups.js';
 import type { LocalSubscriptionAccountSource } from '../../subscription-accounts/runtime.js';
 import { clearSessionProvider, setSessionProvider } from '../../maker-host/session-provider-store.js';
@@ -72,8 +72,8 @@ vi.mock('../store.js', () => ({
   setModelGroupSourceCatalog: () => {},
 }));
 
-vi.mock('../../cindy-brain/ghostModelPicker.js', async importOriginal => ({
-  ...await importOriginal<typeof import('../../cindy-brain/ghostModelPicker.js')>(),
+vi.mock('../../plugin-runtime/ghostModelPicker.js', async importOriginal => ({
+  ...await importOriginal<typeof import('../../plugin-runtime/ghostModelPicker.js')>(),
   getPluginModelPickerAgents: () => ['codex'],
   isPluginRouteHarnessInstalled: async () => true,
 }));

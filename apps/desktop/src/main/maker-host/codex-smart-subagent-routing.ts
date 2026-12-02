@@ -8,7 +8,7 @@ import {
   isModelSelectableForNewRoute,
   type CatalogModel,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { atomicWriteFileSync } from '../utils/atomicWriteFile.js';
 import type {

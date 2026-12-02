@@ -1,4 +1,4 @@
-import { prStatusKey, sessionPrUrl, isPrHost, type PrIdentity } from '@cindy/maker-shared';
+import { prStatusKey, sessionPrUrl, isPrHost, type PrIdentity } from '@aibert/maker-shared';
 /**
  * prRefExtractor — 从消息文本中确定性提取 GitHub PR 与 GitLab MR 链接(纯函数,零依赖)。
  *

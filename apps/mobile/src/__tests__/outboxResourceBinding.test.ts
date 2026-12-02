@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { REMOTE_RESOURCE_GET_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_GET_CHANNEL } from '@aibert/device-link';
 import { validateOutboxResourceBinding } from '@/session/outboxResourceBinding';
 const ref = { collectionId: 'teammates', kind: 'bot', id: 'writer' };
 const resource = (stage = 'ready', sessionId = 'canonical') => ({ ref, revision: '1', display: { title: 'Writer' },

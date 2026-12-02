@@ -26,7 +26,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 import { runDeviceLinkInvokeContext } from '../../device-link/invoke-context.js';
 import { hostSessionIdFor } from '../../remote-agent/host/sessionIdentity.js';
-import type { PluginHarness } from '../../cindy-brain/pluginHarnesses.js';
+import type { PluginHarness } from '../../plugin-runtime/pluginHarnesses.js';
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-engines-ipc-test-'));
 const host = vi.hoisted(() => ({ owner: 'first', harnesses: [] as unknown[] }));
@@ -39,7 +39,7 @@ vi.mock('../../ownerContext.js', () => ({
   configureOwnerContext: () => {},
   ownerScopedPath: (name: string) => path.join(tmpDir, host.owner, name),
 }));
-vi.mock('../../cindy-brain/pluginHarnesses.js', () => ({
+vi.mock('../../plugin-runtime/pluginHarnesses.js', () => ({
   getPluginHarnessRegistry: () => ({ list: () => host.harnesses, onChange: () => () => {} }),
   requestPluginHarnessRefresh: () => {},
   readPluginHarnessUsage: () => null,
@@ -60,7 +60,7 @@ vi.mock('../../maker-host/remote-provider-access-store.js', () => ({
   },
 }));
 // Cindy's two generic permission modes; the engine's permission menu is not what this file is about.
-vi.mock('@cindy/maker-core', () => ({
+vi.mock('@aibert/maker-core', () => ({
   ACP_PERMISSION_MODES: [{ id: 'ask', displayName: 'Ask' }, { id: 'bypassPermissions', displayName: 'Allow all' }],
 }));
 

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 
-const STORAGE_KEY = 'cindy.mobile.prompt-recommendation.v1';
+const STORAGE_KEY = 'aibert.mobile.prompt-recommendation.v1';
 // Adding an opt-out must preserve the existing enabled behavior.
 const DEFAULT_ENABLED = true;
 const initial = { ready: false, enabled: false, customized: false };

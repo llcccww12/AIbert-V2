@@ -13,7 +13,7 @@ import type {
   SubagentActivityEntry,
   SubagentRun,
   SubagentTranscriptEntry,
-} from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-workspace';
 
 import { Spinner } from '@/components/ui/spinner';
 import { Tip } from '@/components/ui/tooltip';

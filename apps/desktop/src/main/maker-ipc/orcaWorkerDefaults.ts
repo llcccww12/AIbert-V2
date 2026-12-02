@@ -1,4 +1,4 @@
-import type { AgentKind, EngineKind } from '@cindy/maker-core';
+import type { AgentKind, EngineKind } from '@aibert/maker-core';
 import type { WorkerCreationSelection } from '../../shared/workerCreationSelection';
 import type {
   OrcaLeadSessionSnapshot,

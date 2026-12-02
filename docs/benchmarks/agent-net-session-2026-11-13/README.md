@@ -10,7 +10,7 @@
 
 ## 和原来的 Device Link 对比
 
-同一环境、同样的线路档位，换成原来的 Device Link 中转（生产的自建中转内核 `@cindy/device-link-relay`，
+同一环境、同样的线路档位，换成原来的 Device Link 中转（生产的自建中转内核 `@aibert/device-link-relay`，
 设备不加签名，和经官方中转时一样）。表里是 1 MiB 大消息的耗时，两个方向都算；原来的 Device Link 各 2 轮，
 Agent-Net 一列在两档每秒 1 MB 的线路上合并了基线与复测共 4 轮，其他档是基线的 2 轮。
 原始数据见 [compare-device-link.json](compare-device-link.json)、[compare-agent-net.json](compare-agent-net.json)。
@@ -505,7 +505,7 @@ node --import tsx packages/agent-net/bench/session-latency.ts --remote-network <
 复跑（仓库根目录）：
 
 ```sh
-pnpm --filter @cindy/agent-net run prepare-core
+pnpm --filter @aibert/agent-net run prepare-core
 node --import tsx packages/agent-net/bench/session-latency.ts --runs 2 --profiles unshaped,fast,fast-jitter,slow,very-slow --out results.json
 # 和原来的 Device Link 对比：--modes v1,worker（v1 = 原来的 Device Link 中转，worker = 经 Agent-Net）
 node --import tsx packages/agent-net/bench/session-latency.ts --runs 2 --profiles unshaped,fast,fast-jitter,slow,very-slow --modes v1,worker
@@ -519,7 +519,7 @@ node --import tsx packages/agent-net/bench/bulk-transfer.ts --profiles wide,far 
 ```
 
 `--log` 会把 Device Link 与 Agent-Net 的日志带相对时间打到 stderr；`--prod-timeouts` 让小请求用生产默认的 30 秒超时。
-脚本的类型检查：`pnpm --filter @cindy/agent-net exec tsc --noEmit -p bench/tsconfig.json`。
+脚本的类型检查：`pnpm --filter @aibert/agent-net exec tsc --noEmit -p bench/tsconfig.json`。
 
 ## 结果
 

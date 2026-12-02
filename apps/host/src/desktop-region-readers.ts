@@ -6,8 +6,8 @@
  *
  * Read by the guard in apps/desktop/src/main/maker-host/__tests__/hostDesktopSourceContracts.guard.test.ts
  * (pnpm test:guard). It collects, in the Host's static import graph, every file that imports
- * CURRENT_CINDY_REGION or CURRENT_APP_ID from shared/brandRegion or reads VITE_CINDY_AUTH_REGION /
- * CINDY_AUTH_REGION directly, and fails until each reader is listed here, and each entry still reads.
+ * CURRENT_CINDY_REGION or CURRENT_APP_ID from shared/brandRegion or reads VITE_AIBERT_AUTH_REGION /
+ * AIBERT_AUTH_REGION directly, and fails until each reader is listed here, and each entry still reads.
  * A desktop module that starts reading the region, or comes into the graph (release table 甲 20, the
  * desktop inventory's files outside it today), is judged here before it ships on the Host.
  * It also collects the Host's own region fallbacks, a ternary that maps a realm to cn or global
@@ -23,7 +23,7 @@ export const DESKTOP_REGION_READERS: Readonly<Record<string, { host: string }>> 
   'apps/desktop/src/main/maker-ipc/sessionClaudeTurnUsageCore.ts#CURRENT_CINDY_REGION': { host: 'The Claude turn pricing context (TurnPricingContext.region) of the turn usage records (release table row 13, 3d): the Host\'s edition, as the desktop\'s' },
   'apps/desktop/src/main/maker-ipc/sessionPiTurnUsageCore.ts#CURRENT_CINDY_REGION': { host: 'The Pi turn pricing context (TurnPricingContext.region) of the turn usage records (release table row 13, 3d): the Host\'s edition, as the desktop\'s' },
   'apps/desktop/src/main/usage/modelPricingCore.ts#CURRENT_CINDY_REGION': { host: 'The pricing cache scope (3a): region=<edition> next to the Model Access base URL and the account, so a release shares the scope the desktop of its region writes; no user-visible difference' },
-  'apps/desktop/src/shared/brandRegion.ts#env': { host: 'The definition: import.meta.env?.VITE_CINDY_AUTH_REGION, baked from --region in a release (scripts/build.mjs) and CINDY_HOST_REGION from source (loaders/raw-hook.mjs)' },
+  'apps/desktop/src/shared/brandRegion.ts#env': { host: 'The definition: import.meta.env?.VITE_AIBERT_AUTH_REGION, baked from --region in a release (scripts/build.mjs) and CINDY_HOST_REGION from source (loaders/raw-hook.mjs)' },
   'apps/desktop/src/shared/regionalMoney.ts#CURRENT_CINDY_REGION': { host: 'Module-level DEFAULT_USAGE_CURRENCY: the currency of zero amounts for tasks and runs without a cost (localDb/mapper.ts), CNY for cn' },
   'apps/desktop/src/shared/voiceInputData.ts#CURRENT_CINDY_REGION': { host: 'Voice input default language without a saved choice, zh-CN for cn (profile-settings.mjs, the web client\'s boot values)' },
   'apps/host/src/main.ts#disableShareAvailability:realm-fallback': { host: 'account.realm === \'cn\' ? \'cn\' : \'global\' picks the Device Link endpoint; a missing realm would fall to global, not the release region. Unreachable with the current startup order: it is the share availability policy\'s callback (created with the owner runtime, handed to the agent graph and Device Link), and it calls the server with the session token, which exists only once sign-in set the realm' },

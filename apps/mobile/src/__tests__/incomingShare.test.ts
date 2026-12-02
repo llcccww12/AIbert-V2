@@ -235,7 +235,7 @@ describe('incoming Share Extension payloads', () => {
 
   it('retains successive shares during login and does not clear the newer native slot', () => {
     setMobileAuthOwner(null);
-    let raw = [{ value: 'file:///group/cindy-share-a/report.pdf', shareType: 'file' as const }];
+    let raw = [{ value: 'file:///group/aibert-share-a/report.pdf', shareType: 'file' as const }];
     const native = { getSharedPayloads: () => raw, clearSharedPayloads: vi.fn((expected) => {
       if (expected === raw) raw = [];
     }) };
@@ -244,7 +244,7 @@ describe('incoming Share Extension payloads', () => {
       value: raw[0]!.value, contentUri: raw[0]!.value, mimeType: undefined,
       contentMimeType: null, contentSize: null,
     })], vi.fn())!;
-    raw = [{ value: 'file:///group/cindy-share-b/report.pdf', shareType: 'file' }];
+    raw = [{ value: 'file:///group/aibert-share-b/report.pdf', shareType: 'file' }];
     receiveIncomingShare(native);
     receiveIncomingShare(native);
     expect(consumeIncomingShareBatch(first.id)).toBe(false);

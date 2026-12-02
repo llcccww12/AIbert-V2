@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ConnectionPool, FileHostKeyStore, hostKeyFingerprint } from '@cindy/maker-remote-ssh';
+import { ConnectionPool, FileHostKeyStore, hostKeyFingerprint } from '@aibert/maker-remote-ssh';
 
 // #8403: isolate only transport/auth; execute the real directory, pool,
 // verifier and persisted synthetic store. No real SSH endpoint or user data.
@@ -21,7 +21,7 @@ vi.mock('../../../../../../packages/maker-remote-ssh/src/credentials.js', async 
   resolveAuth: vi.fn(async () => ({ label: 'synthetic-agent' })),
 }));
 import { describe, expect, it, vi } from 'vitest';
-import type { MachineStatus } from '@cindy/device-link';
+import type { MachineStatus } from '@aibert/device-link';
 import type { DeviceLinkDeviceView } from '../../../shared/deviceLinkIpc.js';
 import { classifyConnectFailure } from '../../remote-ssh/connect-failure.js';
 import { throwIpcError } from '../../utils/ipcValidate.js';

@@ -18,7 +18,7 @@ import {
   MODEL_FAVORITES_GET,
   type ModelFavoriteMutation,
   type RemoteModelFavorite,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 // The shared-quota rail observes auth; this component fixture has no auth host.
 vi.mock('@/contexts/AuthContext', () => ({ useOptionalAuthUser: () => null, useOptionalAuthDeviceId: () => null, useOptionalDataOwnerGeneration: () => 0 }));
@@ -161,7 +161,7 @@ vi.mock('@/hooks/useRemoteClaudeSubscriptionUsage', () => ({
 
 import { ModelSelectorContent } from '@/components/new-chat/ModelSelector';
 import { ConfirmDialogProvider } from '@/components/ui/confirm-dialog-provider';
-import { PluginModelPickerDialog } from '@/cindy-brain/PluginModelPickerHost';
+import { PluginModelPickerDialog } from '@/plugin-runtime/PluginModelPickerHost';
 import { __resetForTest as resetEnginePrefs } from '@/state/modelEnginePrefs';
 import {
   __resetForTest as resetFavorites,

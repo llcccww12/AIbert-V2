@@ -22,7 +22,7 @@ import {
   type InputHandoffPicture,
   type InputHandoffPresentation,
   type InputHandoffSubmission,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { OauthBox } from './box.js';
 import {
   openAuthorizationOffer,

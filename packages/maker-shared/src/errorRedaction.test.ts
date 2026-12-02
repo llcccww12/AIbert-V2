@@ -5,7 +5,7 @@ import {
   extractNonSecretErrorSignals,
   GATEWAY_PROXY_TOKEN_INVALID_REASON,
   isAccountUsageLimitReachedText,
-  isCindyGatewayProxyTokenInvalidError,
+  isAIbertGatewayProxyTokenInvalidError,
   isGatewayProxyTokenInvalidError,
   isProviderSafetyRefusalError,
   isResponsesLiteParallelToolCallsError,
@@ -479,14 +479,14 @@ describe('isGatewayProxyTokenInvalidError', () => {
     expect(isGatewayProxyTokenInvalidError('')).toBe(false);
   });
 
-  it('scopes Cindy gateway classification away from custom LiteLLM providers', () => {
+  it('scopes AIbert gateway classification away from custom LiteLLM providers', () => {
     const message = 'Invalid proxy server token; LiteLLM_VerificationTokenTable';
     expect(
-      isCindyGatewayProxyTokenInvalidError({ reason: GATEWAY_PROXY_TOKEN_INVALID_REASON }),
+      isAIbertGatewayProxyTokenInvalidError({ reason: GATEWAY_PROXY_TOKEN_INVALID_REASON }),
     ).toBe(true);
-    expect(isCindyGatewayProxyTokenInvalidError({ message, providerId: null })).toBe(true);
-    expect(isCindyGatewayProxyTokenInvalidError({ message, providerId: 'xd' })).toBe(true);
-    expect(isCindyGatewayProxyTokenInvalidError({ message, providerId: 'custom-litellm' })).toBe(
+    expect(isAIbertGatewayProxyTokenInvalidError({ message, providerId: null })).toBe(true);
+    expect(isAIbertGatewayProxyTokenInvalidError({ message, providerId: 'xd' })).toBe(true);
+    expect(isAIbertGatewayProxyTokenInvalidError({ message, providerId: 'custom-litellm' })).toBe(
       false,
     );
   });

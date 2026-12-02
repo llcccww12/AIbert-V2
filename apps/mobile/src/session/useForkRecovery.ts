@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next';
 import {
   recoverForkRequest, shouldForgetForkRequest,
   type ForkRequest, type ForkTarget, type ForkOutcome, type ForkClientReceipt,
-} from '@cindy/maker-shared/fork-request';
-import { remoteAgentErrorCode } from '@cindy/device-link';
+} from '@aibert/maker-shared/fork-request';
+import { remoteAgentErrorCode } from '@aibert/device-link';
 import type { MobileMakerTransport } from '@/device-link/mobileMakerTransport';
 import type { RemoteSession } from '@/session/types';
 import type { MobileMessageDraft } from './MessageRenderer';
@@ -45,7 +45,7 @@ export function useForkRecovery(input: {
       const translate = tRef.current;
       const owner = getMobileAuthOwner();
       const isCurrent = () => alive.current && current.current.scope === captured.scope && isMobileAuthOwnerCurrent(owner);
-      const storageKey = `cindy.fork-request.v1:${JSON.stringify([owner.accountKey, captured.storageScope, clientId])}`;
+      const storageKey = `aibert.fork-request.v1:${JSON.stringify([owner.accountKey, captured.storageScope, clientId])}`;
       active.current = captured.scope;
       captured.onBusy(clientId);
       const choose = () => {

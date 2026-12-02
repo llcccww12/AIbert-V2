@@ -47,7 +47,7 @@ import { readGitSafetySettings } from '../maker-host/git-safety-settings-store.j
 import { ownerScopedUserDataPath } from '../appSessionState';
 import { SnapshotAttemptStore } from '../git-snapshot/snapshotAttemptStore';
 import type { Session } from '../../renderer/lib/ccAgent.types';
-import type { RewindFilesResult } from '@cindy/maker-core';
+import type { RewindFilesResult } from '@aibert/maker-core';
 
 import { createLogger } from '../logger';
 import { setLastAssistantTranscriptUuid } from '../messagePersistBroadcaster.desktop.js';

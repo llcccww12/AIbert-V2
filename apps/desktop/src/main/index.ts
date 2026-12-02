@@ -5,14 +5,14 @@ import './personalLaunchCwd.js';
 import fixPath from 'fix-path';
 import { ensureMacPackageManagerPath } from './agentToolPath.js';
 import { app, utilityProcess } from 'electron';
-import { configureGhostSnapshotProcess } from './cindy-brain/ghostSnapshotCapability.js';
+import { configureGhostSnapshotProcess } from './plugin-runtime/ghostSnapshotCapability.js';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
 import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { exit, stderr } from 'node:process';
-import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY, brandExecutableName } from '@cindy/maker-shared/brand-identity';
-import { refreshBrowserRuntimeConfigDir } from '@cindy/browser-control-runtime/config-dir';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY, brandExecutableName } from '@aibert/maker-shared/brand-identity';
+import { refreshBrowserRuntimeConfigDir } from '@aibert/browser-control-runtime/config-dir';
 import { CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
 import { resolveRegionUserDataDirName } from './regionUserData.js';
 import { createLogger, initLogger } from './logger.js';
@@ -37,7 +37,7 @@ if (instanceConfig) {
 import { configureLinuxPasswordStore } from './linuxPasswordStore.js';
 import { configureGpuRenderingPolicy } from './gpuRenderingPolicy.js';
 import { recognizeLinuxUserInstallation, linuxUserDesktopName } from './linuxInstallation.js';
-import { prepareCindyVersionStartup, dispatchCindyVersionStartup } from './cindy-make/versionStartup.js';
+import { prepareCindyVersionStartup, dispatchCindyVersionStartup } from './personal-build/versionStartup.js';
 import { mainBundleBuildId, startMainCompileCache } from './mainCompileCache.js';
 import { markStartupMilestone } from './startupTimeline.js';
 
@@ -54,7 +54,7 @@ configureLinuxPasswordStore({
   commandLine: app.commandLine,
 });
 
-// 正式目录保持历史兼容：global 构建继续使用 CindyGlobal，cn 版继续使用
+// 正式目录保持历史兼容：global 构建继续使用 AIbertGlobal，cn 版继续使用
 // productName 默认的 Cindy；dev 也按构建区域选择对应 profile。必须在
 // initLogger()(packaged 日志目录)、crashReporter、单实例锁与一切 userData
 // 读取之前完成区域映射。
@@ -119,7 +119,7 @@ ensureSystemBinPathForMachineId();
 //
 // 这里同步 import 不走动态 import,确保 strip 在任何 module top-level 代码读
 // process.env 之前执行。
-import { stripSensitiveAnthropicEnv } from '@cindy/maker-core';
+import { stripSensitiveAnthropicEnv } from '@aibert/maker-core';
 import { stripAnthropicEnvPreservingImportDirectory } from './provider-import/local/sourceEnvironment.js';
 
 // device-link 远程控制:必须在任何 ipcMain.handle 调用之前 monkey-patch,
@@ -223,7 +223,7 @@ if (devFlags.userDataDirOverride) {
   const keychainMarkerPath = path.join(devFlags.userDataDirOverride, KEYCHAIN_IDENTITY_MARKER_FILE);
   const keychainDecision = resolveDevKeychainDecision({
     isPackaged: app.isPackaged,
-    // CindyDev 身份只在「显式隔离 + 纪元派生目录」下认领;其余覆写形态(裸覆写 /
+    // AIbertDev 身份只在「显式隔离 + 纪元派生目录」下认领;其余覆写形态(裸覆写 /
     // 指向非纪元目录的隔离启动)走观察模式——不认领,但目录已带标记时依标记运行,
     // 防同一目录被不同启动形态以两种身份轮流打开(review 反馈 P1 第十二/十四轮)。
     isolated: devFlags.isolated && devFlags.isolatedDirIsEpochDerived,
@@ -373,7 +373,7 @@ configureWindowsAtomicRename({
 });
 
 // Pin after the last userData setPath. Vite's main bundle require()s
-// @cindy/browser-control-runtime at chunk load (before this body), so
+// @aibert/browser-control-runtime at chunk load (before this body), so
 // CONFIG_DIR is already the ~/.xdt-maker fallback. Setting env is not
 // enough — refresh the live binding Chrome launch actually joins.
 if (!process.env.XDT_BROWSER_RUNTIME_DIR) {

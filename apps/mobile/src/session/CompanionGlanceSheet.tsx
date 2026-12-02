@@ -5,11 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Pressable, ScrollView, StyleSheet, Linking, View } from 'react-native';
 import { Check, ChevronDown, ChevronUp, Monitor, ScanSearch, MessageCircle, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import type { BotDelegationListResult } from '@cindy/maker-shared/botDelegation';
-import { prNumberLabel, prStatusKey, sessionPrUrl } from '@cindy/maker-shared';
-import { isAccessRevokedRemoteError } from '@cindy/maker-shared/device-link-contract';
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
-import type { RemoteResource } from '@cindy/device-link';
+import type { BotDelegationListResult } from '@aibert/maker-shared/botDelegation';
+import { prNumberLabel, prStatusKey, sessionPrUrl } from '@aibert/maker-shared';
+import { isAccessRevokedRemoteError } from '@aibert/maker-shared/device-link-contract';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
+import type { RemoteResource } from '@aibert/device-link';
 import { useAuth } from '@/auth/AuthContext';
 import { Text } from '@/components/AppText';
 import { FileTypeIcon } from '@/components/FileTypeIcon';
@@ -47,7 +47,7 @@ const PRESENCE_DOT = 8;
 
 export function CompanionGlanceSheet({
   visible, onClose, name, avatar, botId, deviceId, deviceName, sessionId, online, cloudHome,
-  onOpenTask, onOpenCindy, onSwitchHome,
+  onOpenTask, onOpenCompanion, onSwitchHome,
 }: {
   visible: boolean;
   onClose(): void;
@@ -62,7 +62,7 @@ export function CompanionGlanceSheet({
   /** A cloud companion homed on this computer: another computer is chosen in the existing switch flow. */
   cloudHome: boolean;
   onOpenTask(sessionId: string, deviceId?: string): void;
-  onOpenCindy(hosted: HostedRemoteCollectionItem): void;
+  onOpenCompanion(hosted: HostedRemoteCollectionItem): void;
   onSwitchHome(): void;
 }) {
   const styles = useThemedStyles(makeStyles);
@@ -79,7 +79,7 @@ export function CompanionGlanceSheet({
         <Text numberOfLines={1} style={styles.headerName}>{name}</Text>
       </View>
       <Computers key={`${deviceId}:${closedVersion}`} botId={botId} deviceId={deviceId} deviceName={deviceName} online={online} cloudHome={cloudHome}
-        onOpenCindy={hosted => afterClose(() => onOpenCindy(hosted))} onSwitchHome={() => afterClose(onSwitchHome)} />
+        onOpenCompanion={hosted => afterClose(() => onOpenCompanion(hosted))} onSwitchHome={() => afterClose(onSwitchHome)} />
       {visible ? <Activity key={`${accountGeneration}:${deviceId}:${botId}`} botId={botId} deviceId={deviceId} deviceName={deviceName} sessionId={sessionId} online={online}
         onOpenTask={(taskId, taskDeviceId) => afterClose(() => onOpenTask(taskId, taskDeviceId))} /> : null}
     </ScrollView>
@@ -132,9 +132,9 @@ function FoldRow({ label, open, inset, onPress, testID }: { label: string; open:
 
 // ---------------------------------------------------------------- 电脑
 
-function Computers({ botId, deviceId, deviceName, online, cloudHome, onOpenCindy, onSwitchHome }: {
+function Computers({ botId, deviceId, deviceName, online, cloudHome, onOpenCompanion, onSwitchHome }: {
   botId: string; deviceId: string; deviceName: string; online: boolean; cloudHome: boolean;
-  onOpenCindy(hosted: HostedRemoteCollectionItem): void; onSwitchHome(): void;
+  onOpenCompanion(hosted: HostedRemoteCollectionItem): void; onSwitchHome(): void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -164,7 +164,7 @@ function Computers({ botId, deviceId, deviceName, online, cloudHome, onOpenCindy
   // Keep recent tasks and outputs reachable even when Cindy lives on many computers.
   if (showOthers) rows.push(
     ...onlineCopies.map(copy => <Row key={copy.row.key} icon={monitor('online')} title={copy.row.host.deviceName} meta={t('devices.glance.online')} inlineMeta
-      onPress={() => onOpenCindy(copy.row)} testID={`companion.glance.computer.${copy.row.host.deviceId}`} />),
+      onPress={() => onOpenCompanion(copy.row)} testID={`companion.glance.computer.${copy.row.host.deviceId}`} />),
     ...offlineCopies.map(copy => <Row key={copy.row.key} icon={monitor('offline')} title={copy.row.host.deviceName}
       meta={t('devices.glance.offline')} inlineMeta muted />),
   );

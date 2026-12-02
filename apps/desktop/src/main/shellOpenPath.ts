@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { stripWinNamespace } from './filePathPolicy.js';
 
-import * as cindyMediaBlobStore from './cindy-media/blobStore.desktop.js';
+import * as cindyMediaBlobStore from './local-media/blobStore.desktop.js';
 import { stripWindowsDriveUriSlash } from '../shared/pathText';
 
 /**

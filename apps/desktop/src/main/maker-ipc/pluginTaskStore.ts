@@ -1,5 +1,5 @@
 import { and, asc, eq, gt, or, getTableColumns, sql } from 'drizzle-orm';
-import type { UpdatePluginPageTask } from '@cindy/plugin-protocol';
+import type { UpdatePluginPageTask } from '@aibert/plugin-protocol';
 import { PLUGIN_TASK_RECEIPT_MAX_JSON_CHARS } from '../../shared/pluginTasks.js';
 import type { DbClient } from '../localDb/client/DbClient.js';
 import { pluginTaskRequests, sessions } from '../localDb/schema.js';

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { projectSessionActivity } from '@cindy/maker-shared/session-activity';
+import { projectSessionActivity } from '@aibert/maker-shared/session-activity';
 import {
   createSessionActivityReader,
   type PersistedSessionActivityFacts,

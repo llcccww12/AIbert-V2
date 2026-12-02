@@ -1,4 +1,4 @@
-import type { AuthRegion, SocialProvider } from '@cindy/auth-client';
+import type { AuthRegion, SocialProvider } from '@aibert/auth-client';
 
 export type MobileSocialLoginMode = 'native' | 'browser';
 

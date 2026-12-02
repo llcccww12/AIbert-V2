@@ -10,7 +10,7 @@ import {
   recordRunningTokenRate,
   saveCachedRateHistory,
   type RateHistory,
-} from "@cindy/maker-shared/usage-format";
+} from "@aibert/maker-shared/usage-format";
 import { useTheme, useThemedStyles, type ThemeColors } from "@/theme";
 import {
   fontWeight,

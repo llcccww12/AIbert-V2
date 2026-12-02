@@ -3,7 +3,7 @@ import {
   getFileVisualKind,
   type FileVisualInput,
   type FileVisualKind,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 
 // Existing file-badge identity colors; new categories remain neutral.
 const KIND_ACCENT: Record<FileVisualKind, string | null> = {

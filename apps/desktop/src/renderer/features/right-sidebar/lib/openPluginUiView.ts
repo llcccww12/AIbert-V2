@@ -2,7 +2,7 @@ import { addGlobalPluginTab, setActiveGlobalTabId } from '../globalTabs';
 import { openPluginTaskTab } from './openPluginTaskTab';
 import { requestRightSidebarVisibility } from './sidebarCommands';
 import { routeSidebarCommand } from './detachedSidebarRouting';
-import { readInstalledGhostsSnapshot } from '@/cindy-brain/useInstalledGhosts';
+import { readInstalledGhostsSnapshot } from '@/plugin-runtime/useInstalledGhosts';
 import { getApprovedGhostHostUi } from '../../../../shared/ghost';
 import { installedGhostStoragePart } from '../../../../shared/pluginIdentity';
 

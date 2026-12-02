@@ -16,7 +16,7 @@ import {
   type HookMessage,
   type XMediaResultPayload,
   type XMediaStep,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 
 const STEP_TIMEOUT_MS = 120_000;
 /** server 等 X 处理视频：最多轮询 61 次，每次不超过 30 秒。 */

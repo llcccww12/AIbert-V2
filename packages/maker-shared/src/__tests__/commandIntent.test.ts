@@ -756,7 +756,7 @@ describe('commandIntentFromCommand — 本地规则解析', () => {
     });
     expect(commandIntentFromCommand('ps aux | rg Cindy')).toEqual({ action: 'inspectProcesses' });
     expect(commandIntentFromCommand('ps aux | rg --pre=touch Cindy')).toBeUndefined();
-    expect(commandIntentFromCommand('ps aux | rg Cindy process.txt')).toBeUndefined();
+    expect(commandIntentFromCommand('ps aux | rg AIbert process.txt')).toBeUndefined();
     expect(commandIntentFromCommand('cat a.txt | cut -d: -f1 b.txt')).toBeUndefined();
     expect(commandIntentFromCommand("find ~/Code -maxdepth 5 \\( -iname '*cindy*' -o -iname '*maker*' \\) -print"))
       .toEqual({ action: 'search', target: '*cindy*', path: '~/Code' });
@@ -785,7 +785,7 @@ describe('commandIntentFromCommand — 本地规则解析', () => {
       action: 'inspectEnvironment',
     });
     expect(commandIntentFromCommand('pwd && git status --short')).toEqual({ action: 'gitStatus' });
-    expect(commandIntentFromCommand('pgrep -fl Cindy || true')).toEqual({ action: 'inspectProcesses' });
+    expect(commandIntentFromCommand('pgrep -fl AIbert || true')).toEqual({ action: 'inspectProcesses' });
     expect(commandIntentFromCommand('test -d node_modules && echo present || echo missing')).toEqual({
       action: 'inspectEnvironment',
     });

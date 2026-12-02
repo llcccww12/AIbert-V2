@@ -49,7 +49,7 @@ if (!update && !license.equals(await fs.readFile(path.join(root, 'LICENSE.openco
 const extracted = extractProviderProfiles(sourceRoot);
 const profilesText = JSON.stringify(extracted.profiles, null, 2) + '\n';
 if (!update && profilesText !== await fs.readFile(path.join(root, 'src/upstream-profiles.json'), 'utf8')) throw new Error('Provider profiles are not reproducible from the pinned registry.');
-const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-model-compat-sync-'));
+const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-model-compat-sync-'));
 try {
   const originals = new Map();
   for (const entry of files) {

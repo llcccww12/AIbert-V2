@@ -80,7 +80,7 @@ def main():
     try:
         if len(sys.argv) < 2 or not os.path.isabs(sys.argv[1]):
             raise ValueError()
-        with open("/usr/local/lib/cindy/seccomp.json", encoding="utf8") as source:
+        with open("/usr/local/lib/aibert/seccomp.json", encoding="utf8") as source:
             install_filter(json.load(source))
         os.execv(sys.argv[1], sys.argv[1:])
     except Exception:

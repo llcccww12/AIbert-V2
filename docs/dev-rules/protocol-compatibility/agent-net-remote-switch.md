@@ -62,5 +62,5 @@
 旧发起端看不到入口，行为不变。手机不接受远程控制，不出现切换按钮；手机作为发起端暂未接入。
 
 **中转（含自建）**：没有新帧、能力位或 relay 行为，官方与自建中转都按普通 invoke 转发，`packages/device-link-relay`
-无需修改。验证：`pnpm --filter @cindy/device-link-relay run interop`（真实自建中转的加入、签名通信、白名单内 invoke
+无需修改。验证：`pnpm --filter @aibert/device-link-relay run interop`（真实自建中转的加入、签名通信、白名单内 invoke
 与重连）2026-11-12 通过；被控端的确认与退回规则由 `apps/desktop/src/main/device-link/__tests__/agentNetRemoteSwitch.test.ts` 覆盖。

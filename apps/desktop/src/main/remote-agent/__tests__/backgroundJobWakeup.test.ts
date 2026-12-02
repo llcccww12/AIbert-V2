@@ -5,7 +5,7 @@
  *      隐藏续跑派发、已读去重/撤回、用户停止（`onAbort`）隔离代次及句柄释放（`dispose`）边界；
  *   2. `RemoteExecutor.callTool('Bash' | 'BashOutput' | 'KillShell')` 与 `toolDefinitions()`：验证真实子进程
  *      `work` vs `service` 分类、自然退出回调、主动终止与已读观察回调，以及工具描述中的自动通知提示。
- * - Bug／规则依据：2026-11-30 远程 ACP 会话 `86588a6c` 两次中断事故（`cindy_exec` 后台命令完成后无退出唤醒，模型漏调或幻觉声称调用
+ * - Bug／规则依据：2026-11-30 远程 ACP 会话 `86588a6c` 两次中断事故（`aibert_exec` 后台命令完成后无退出唤醒，模型漏调或幻觉声称调用
  *   `schedule` 即永久停住）；`packages/maker-core/src/agents/claude-code/background-command-kind.ts` 的 `work` vs `service` 契约。
  * - 现有覆盖缺口：`executor.test.ts` 与 `connectionPool.test.ts` 仅验证手动 `BashOutput` 轮询，未覆盖退出自动唤醒、去重撤回与 `abort` 隔离。
  * - 最小失败输入：远程 `Bash(run_in_background: true)` 启动的 `work` 命令自然退出后不触发 `dispatch`，或 `service`/`KillShell`/pre-abort 作业误触发唤醒。

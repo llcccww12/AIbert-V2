@@ -1,13 +1,13 @@
 /**
  * Unified standalone OAuth callback/result page used by Desktop-owned browser
  * flows. These pages run in the system browser, so renderer theme tokens are
- * unavailable; the inlined values mirror docs/design-rules/cindy-design-system.md's default light/dark theme.
+ * unavailable; the inlined values mirror docs/design-rules/aibert-design-system.md's default light/dark theme.
  */
 
 import { resolveSystemLocale, type SupportedLocale } from '../shared/locale.js';
 import { DEEP_LINK_URL_PREFIX } from '../shared/deepLinkSchemes';
 import { LOGIN_CALLBACK_CHIBI } from './assets/loginCallbackAssets';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 export type OAuthResultPageLang = Exclude<SupportedLocale, 'zh-CN'> | 'zh';
 

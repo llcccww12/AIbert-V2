@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { throwIpcError } from '../../../utils/ipcValidate';
 import { createHistoryViewReader } from '../historyViewReader';
 import { withHistoryArtifacts } from '../historyViewOutline';
-import { historyViewLeaves, projectHistoryView, type HistoryMessageSource, type HistoryViewItem } from '@cindy/maker-shared/message-window';
+import { historyViewLeaves, projectHistoryView, type HistoryMessageSource, type HistoryViewItem } from '@aibert/maker-shared/message-window';
 function row(n: number, role = 'thinking'): HistoryMessageSource {
   return { id: String(n), clientId: `c${n}`, rowid: n, role, content: 'body '.repeat(200), createdAt: new Date(1700000000000 + n).toISOString() };
 }
@@ -238,7 +238,7 @@ describe('host history view', () => {
     const source: HistoryMessageSource[] = [row(0, 'user')];
     for (let n = 1; n <= 80; n++) {
       source.push({ ...row(n * 2 - 1, 'tool_use'), content: {
-        toolName: 'mcp:cindy:ghost_call', toolUseId: `t${n}`, input: { ghost_id: 'simulator', tool: 'tap' },
+        toolName: 'mcp:aibert:ghost_call', toolUseId: `t${n}`, input: { ghost_id: 'simulator', tool: 'tap' },
       } }, { ...row(n * 2, 'tool_result'), toolUseId: `t${n}`, content: 'ok' });
     }
     source.push({ ...row(161, 'assistant'), content: 'Done', agentMeta: { turnCompleted: true } });

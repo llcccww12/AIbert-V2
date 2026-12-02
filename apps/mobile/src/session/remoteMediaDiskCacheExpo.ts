@@ -7,7 +7,7 @@
  * JS 层引用,不影响 fingerprint(以 mobile:release:check 实测为准)。
  */
 import { Directory, File, Paths } from "expo-file-system";
-import { isCanonicalBase64, isLooseBase64Chars, parseBase64DataUrl } from "@cindy/maker-shared";
+import { isCanonicalBase64, isLooseBase64Chars, parseBase64DataUrl } from "@aibert/maker-shared";
 import { releasePeerMedia } from '@/device-link/peerFileRegistry';
 
 import {

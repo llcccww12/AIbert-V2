@@ -16,7 +16,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ChannelIM, IMMessageEvent } from '@cindy/im';
+import type { ChannelIM, IMMessageEvent } from '@aibert/im';
 
 const mocks = vi.hoisted(() => ({
   recordImage: vi.fn(async () => undefined),

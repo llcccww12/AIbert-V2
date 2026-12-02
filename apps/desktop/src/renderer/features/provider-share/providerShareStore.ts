@@ -19,7 +19,7 @@ import {
   providerSharePickerState,
   readProviderMetadataContinuity,
   type ProviderShareReceived,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { hasDeviceProvidersInterest, hasSubscriptionShareCatalog, isSubscriptionShareCatalogStale } from '@/hooks/useDeviceProviders';
 import { hasDeviceCapabilitiesInterest } from '@/hooks/useAgentCapabilities';

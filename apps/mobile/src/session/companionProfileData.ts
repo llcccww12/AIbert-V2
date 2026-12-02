@@ -1,8 +1,8 @@
-import { REMOTE_RESOURCE_GET_CHANNEL, REMOTE_RESOURCE_PROTOCOL_VERSION, type RemoteActionDescriptor, type RemoteResource, type RemoteResourceRef, type RemoteText } from '@cindy/device-link';
+import { REMOTE_RESOURCE_GET_CHANNEL, REMOTE_RESOURCE_PROTOCOL_VERSION, type RemoteActionDescriptor, type RemoteResource, type RemoteResourceRef, type RemoteText } from '@aibert/device-link';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';
 import { normalizeRemoteCollectionItems } from '@/device-link/remoteResources';
-import { isBotDeliverableFile } from '@cindy/maker-shared/bot-deliverable';
-import type { BotDelegationListResult } from '@cindy/maker-shared/botDelegation';
+import { isBotDeliverableFile } from '@aibert/maker-shared/bot-deliverable';
+import type { BotDelegationListResult } from '@aibert/maker-shared/botDelegation';
 
 export type ProfileValues = Record<string, string | boolean>;
 export interface ProfilePanel {

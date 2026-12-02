@@ -9,8 +9,8 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parseSshEd25519PublicKey } from '@cindy/device-link';
-import type { OpenSshKeyPair } from '@cindy/maker-remote-ssh';
+import { parseSshEd25519PublicKey } from '@aibert/device-link';
+import type { OpenSshKeyPair } from '@aibert/maker-remote-ssh';
 import { sshKeyFingerprint } from './sshAccessRecord.js';
 
 export const DEDICATED_KEY_FILE = 'id_ed25519';

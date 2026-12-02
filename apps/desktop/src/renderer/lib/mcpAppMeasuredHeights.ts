@@ -1,4 +1,4 @@
-import { McpAppMeasuredHeights, parseMcpAppMeasurements } from '@cindy/maker-shared/mcp-app-controller';
+import { McpAppMeasuredHeights, parseMcpAppMeasurements } from '@aibert/maker-shared/mcp-app-controller';
 import { getDataOwnerGeneration, subscribeDataOwnerGeneration } from '../contexts/dataOwnerGeneration';
 
 function openCache(dataOwnerId: string | null): McpAppMeasuredHeights {

@@ -30,10 +30,10 @@ interface FileEntry {
 export function getLocalThemesDir(): string {
   // 所有消费方（loader / writer / open-dir IPC）都经这里拿路径，先确保一次性搬迁完成。
   migrateLegacyThemesDirOnce();
-  return path.join(os.homedir(), '.cindy', 'themes');
+  return path.join(os.homedir(), '.aibert', 'themes');
 }
 
-/** 品牌迁移前的旧主题目录（2026-07-20 起硬切为 ~/.cindy/themes），仅用于一次性搬迁。 */
+/** 品牌迁移前的旧主题目录（2026-07-20 起硬切为 ~/.aibert/themes），仅用于一次性搬迁。 */
 function getLegacyLocalThemesDir(): string {
   return path.join(os.homedir(), '.xdmaker', 'themes');
 }
@@ -56,7 +56,7 @@ export function resetLocalThemesMigrationForTest(): void {
 }
 
 /**
- * 一次性把 ~/.xdmaker/themes 搬到 ~/.cindy/themes（老在新不在 → rename）。
+ * 一次性把 ~/.xdmaker/themes 搬到 ~/.aibert/themes（老在新不在 → rename）。
  * 同步实现：loadLocalThemesSync 在 renderer 启动的同步 IPC 里跑，搬迁必须
  * 发生在它第一次扫描目录之前。幂等（进程内只跑一次），失败仅 warn 不阻断——
  * 后续按新目录为空的语义继续。搬空后的 ~/.xdmaker 空壳顺手删掉（失败忽略）。
@@ -66,7 +66,7 @@ function migrateLegacyThemesDirOnce(): void {
   themesMigrationDone = true;
   const oldDir = getLegacyLocalThemesDir();
   // 不走 getLocalThemesDir()（它会回调本函数），直接拼新路径。
-  const newDir = path.join(os.homedir(), '.cindy', 'themes');
+  const newDir = path.join(os.homedir(), '.aibert', 'themes');
   try {
     if (!fs.existsSync(oldDir) || !fs.statSync(oldDir).isDirectory()) return;
     if (fs.existsSync(newDir)) return;
@@ -263,7 +263,7 @@ export async function loadLocalThemes(): Promise<LocalThemesResult> {
 
 export function loadLocalThemesSync(options?: { passive?: boolean }): LocalThemesResult {
   try {
-    const dir = options?.passive ? path.join(os.homedir(), '.cindy', 'themes') : getLocalThemesDir();
+    const dir = options?.passive ? path.join(os.homedir(), '.aibert', 'themes') : getLocalThemesDir();
     if (!options?.passive) fs.mkdirSync(dir, { recursive: true });
     if (options?.passive && !fs.existsSync(dir)) return { success: true, themes: [], diagnostics: [] };
     const names = fs.readdirSync(dir);

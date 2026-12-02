@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   normalizeUsageCostRows,
   type UsageCostRow,
-} from "@cindy/maker-shared/usage-cost-details";
+} from "@aibert/maker-shared/usage-cost-details";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import { Text } from "@/components/AppText";
 import { useThemedStyles, type ThemeColors } from "@/theme";

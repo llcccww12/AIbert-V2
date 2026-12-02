@@ -13,7 +13,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import type { Catalog, CatalogModel, Provider } from '@cindy/model-providers';
+import type { Catalog, CatalogModel, Provider } from '@aibert/model-providers';
 
 import { AUTO_AUXILIARY_MODEL_CHAIN } from '../../../shared/auxiliaryModelChain';
 import { evaluateAuxiliaryChainAvailability, type AuxiliaryChainCandidateStatus } from '../auxiliaryChainAvailability';

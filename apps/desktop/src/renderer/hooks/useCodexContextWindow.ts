@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { isScopedPeer } from '@cindy/device-link';
-import type { CodexContextWindowInfo } from '@cindy/maker-core';
+import { isScopedPeer } from '@aibert/device-link';
+import type { CodexContextWindowInfo } from '@aibert/maker-core';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent, subscribeDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { getDeviceProvidersGeneration, subscribeDeviceProviders } from '@/hooks/useDeviceProviders';
 import { createCoalescedRefresh } from '@/lib/coalescedRefresh';

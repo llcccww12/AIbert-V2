@@ -1,8 +1,8 @@
-import { canStopBotGroupSpeaker } from '@cindy/maker-shared/botGroupChat';
-import { interleaveBotGroupWork } from '@cindy/maker-shared/botGroupPresentation';
+import { canStopBotGroupSpeaker } from '@aibert/maker-shared/botGroupChat';
+import { interleaveBotGroupWork } from '@aibert/maker-shared/botGroupPresentation';
 import { BotGroupProgressStrip, BotGroupSpeakerInteraction, type BotGroupLiveSpeaker } from './BotGroupLiveStatus';
 import { copyChatSelection } from '@/components/chat/chatSelectionClipboard';
-import { usePluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { usePluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import { useProcessDisclosureScroll } from './useProcessDisclosureScroll';
 /**
  * 话题（Thread）面板：与主时间线同一套消息行（BotGroupTimelineItem）与密度规则——根消息、

@@ -1,7 +1,7 @@
 import { bindRuntimeRecoveryNotice, advanceRuntimeRecoveryNotice } from '../../im/shared/runtimeRecoveryNotice.js';
 import { readFileSync } from 'node:fs';
 import { ScriptTarget, transpileModule } from 'typescript';
-import { Session, type Maker, type AgentEvent, type AgentSessionHandle } from '@cindy/maker-core';
+import { Session, type Maker, type AgentEvent, type AgentSessionHandle } from '@aibert/maker-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import {

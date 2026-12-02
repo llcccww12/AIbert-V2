@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
-import { isRemoteSessionDeletionUnknown } from '@cindy/device-link';
+import { isRemoteSessionDeletionUnknown } from '@aibert/device-link';
 import { isExplicitRemoteNotFoundError } from '@/session/newSessionWorktree';
 import { createLatestWriteGuard, pickWriteFields, retryPatchWhileLatest, writeGuardFields } from '@/session/swipeRowRegistry';
 import { createDisclosureController, commitRegisteredLevel, detachDisclosureScope, runDisclosure } from '@/session/listDisclosureController';

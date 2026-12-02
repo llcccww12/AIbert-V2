@@ -1,4 +1,4 @@
-import { LIBRARY_READ_ROOT } from '@cindy/maker-core';
+import { LIBRARY_READ_ROOT } from '@aibert/maker-core';
 import { directoryGrantsForRuntime, libraryExtraDirSlot, nextLibraryExtraDirs } from '../extraDirsValidator';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import os from 'node:os';

@@ -34,7 +34,7 @@ const oidcManifest = {
     hosts: ['api.example.com'],
     secrets: [
       {
-        key: 'cindy_identity',
+        key: 'aibert_identity',
         label: 'Cindy organization identity',
         source: 'oidc-token',
         inject: {
@@ -345,7 +345,7 @@ describe('plugin delivery contract', () => {
     });
 
     expect(response.plugin.currentRelease.manifest.slots).toEqual(['ios-simulator']);
-    expect(response.plugin.currentRelease.manifest.minCindyVersion).toBe('1.2.3');
+    expect(response.plugin.currentRelease.manifest.minHostVersion).toBe('1.2.3');
   });
 
   it('preserves unknown slot declarations for the client capability check', () => {

@@ -1,4 +1,4 @@
-import type { GrokLoginState } from '@cindy/mcps';
+import type { GrokLoginState } from '@aibert/mcps';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import {
   hasGrokOAuthLogin,

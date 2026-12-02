@@ -1,4 +1,4 @@
-import { isPrHost } from '@cindy/maker-shared';
+import { isPrHost } from '@aibert/maker-shared';
 import type { GlabTokenResult } from './glabCliTokenSource';
 
 interface GlabSource {

@@ -1,4 +1,4 @@
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { mountPage, subscription, forbid } from '../../ui-page/harness';
 import { createElement, useState } from 'react';
 import { GhostCardModelSelect } from '../../../src/renderer/components/chat/GhostCardModelSelect';
@@ -6,7 +6,7 @@ import { ConfirmDialog } from '../../../src/renderer/components/ui/confirm-dialo
 import {
   PluginModelPickerDialog,
   PluginModelPickerPopover,
-} from '../../../src/renderer/cindy-brain/PluginModelPickerHost';
+} from '../../../src/renderer/plugin-runtime/PluginModelPickerHost';
 import {
   beginProvidersRefresh,
   commitProvidersSnapshot,

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   BUNDLED_CATALOG, buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse,
   type AgentKind, type Catalog, type CustomProviderConfig,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   getActiveCatalog, setActiveCatalog, setCustomProviderConfigs, setCustomProviders,
   setDiscoveredCodexModels, setLocalCatalogOverrides,

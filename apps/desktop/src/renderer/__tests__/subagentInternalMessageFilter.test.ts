@@ -131,7 +131,7 @@ describe('buildRenderItems — subagent internal messages', () => {
         clientId: 'sub-img-call',
         role: 'tool_use',
         content: '',
-        toolName: 'mcp__cindy__ghost_call',
+        toolName: 'mcp__aibert__ghost_call',
         toolUseId: 'toolu_img',
         parentToolUseId: 'toolu_AGENT',
       },

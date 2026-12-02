@@ -128,7 +128,7 @@ describe('settings read catalog independent coverage anchors', () => {
     expect(SETTINGS_READ_BUILTIN_TOOL_IDS).toEqual([...tools.matchAll(/\{ id: '([^']+)',\s+name:/g)].map(match => match[1]));
     // Old snapshot enum values stay wire-compatible; active overrides only migrate oneshot.
     expect(SETTINGS_READ_CAPABILITIES).toEqual(['image.generate', 'image.edit', 'video.generate', 'video.edit', 'text.oneshot', 'embed.text']);
-    expect(text('main/cindy-brain/pluginTaskPrefsStore.ts')).toContain('migrateLegacyOneshotPins');
+    expect(text('main/plugin-runtime/pluginTaskPrefsStore.ts')).toContain('migrateLegacyOneshotPins');
     for (const kind of BROWSER_BACKEND_KINDS) {
       expect(SETTINGS_READ_CATALOG['browser.backend'].valueSchema.safeParse(kind).success, kind).toBe(true);
     }

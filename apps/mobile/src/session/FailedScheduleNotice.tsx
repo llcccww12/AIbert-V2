@@ -7,7 +7,7 @@ import {
   scheduleFailureMessageParams,
   scheduleFailureDetails,
   type FailedScheduleRunSnapshot,
-} from '@cindy/maker-shared/schedule-model';
+} from '@aibert/maker-shared/schedule-model';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorNotice } from '@/components/ErrorNotice';

@@ -3,8 +3,8 @@ import { takeCompanyTurn } from '../usage/companyTokenFacts.js';
 import { piModelBilling, captureTurnUsageContext, tokenAttribution, turnBillingSource, type TurnUsageContext } from './turnUsageContextCore.js';
 import { isOpenAiSubscriptionProviderId } from './turnUsagePorts.js';
 import { isClaudeSubscriptionProviderId, isXaiSubscriptionProviderId } from '../maker-host/subscription-account-kind.js';
-import type { AgentEvent, Session } from '@cindy/maker-core';
-import { isTerminalAgentErrorEvent } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
+import { isTerminalAgentErrorEvent } from '@aibert/maker-core';
 import { isPiReceiptPayload, recordPiUsageReceipts, trackPiUsageWrite } from './piUsageReceiptsCore.js';
 
 import { buildTurnUsageDetails } from '../../shared/turnUsageDetails.js';

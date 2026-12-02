@@ -2,12 +2,12 @@ import {
   REMOTE_RESOURCE_INVOKE_CHANNEL,
   PLUGIN_COLLECTION,
   type RemoteActionInvokeResponse,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import {
   inlineGhostReadmeReferenceImages,
   resolveGhostReadmeAssetPath,
   type GhostReadmeContent,
-} from "@cindy/plugin-protocol";
+} from "@aibert/plugin-protocol";
 import type { RemoteInvoke } from "@/device-link/mobileMakerTransport";
 import { parseMobileMarkdown } from "@/session/messageMarkdown";
 

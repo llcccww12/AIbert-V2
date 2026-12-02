@@ -55,7 +55,7 @@ async function detectSelectedRoute(pc: RTCPeerConnection): Promise<AgentNetRtcRo
 }
 
 /**
- * Shared DOM `RTCPeerConnection` datagram runtime for both browsers (`runcindy.com`)
+ * Shared DOM `RTCPeerConnection` datagram runtime for both browsers (`runaibert.com`)
  * and Electron's isolated data-only capture process.
  *
  * Uses an unordered, unreliable binary RTCDataChannel (`{ ordered: false, maxRetransmits: 0 }`)

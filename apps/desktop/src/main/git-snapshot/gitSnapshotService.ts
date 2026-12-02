@@ -13,7 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { createLogger } from '../logger';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 import { ensureTeammateProjectIgnored } from '../maker-ipc/botProjectGitignore';
 import { gitExec, GitExecError } from '../worktree/gitExec';
 import { isolatedGitExec, snapshotGitIsolationArgs } from './isolatedGitExec';

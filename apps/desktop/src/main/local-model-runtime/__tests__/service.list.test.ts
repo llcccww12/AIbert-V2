@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CustomProviderConfig } from '@cindy/model-providers';
+import type { CustomProviderConfig } from '@aibert/model-providers';
 
 vi.mock('../../maker-host/custom-provider-store.js', () => ({
   createCustomProvider: vi.fn(),

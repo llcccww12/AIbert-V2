@@ -9,8 +9,8 @@
  * 打进 canvas 后 toBlob 被跨源 taint 拦截)。
  */
 
-import { parseBase64DataUrl } from '@cindy/maker-shared';
-import { summarizeAnnotationRegions } from '@cindy/maker-shared/image-annotation';
+import { parseBase64DataUrl } from '@aibert/maker-shared';
+import { summarizeAnnotationRegions } from '@aibert/maker-shared/image-annotation';
 import {
   drawStrokesOnCanvas,
   type AnnotationStroke,

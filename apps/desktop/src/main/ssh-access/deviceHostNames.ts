@@ -7,7 +7,7 @@
  *   number, while still taken). Follows the device's name (decision 2026-11-28): after a rename the controller moves
  *   the host to the alias these rules give the new name, and the old alias stops working.
  * - HostKeyAlias: `cindy-device-<device id>` (a hash of it when the id has other characters). The device's host keys
- *   are pinned under this name in ~/.ssh/cindy_known_hosts and in Cindy's host-key store, so an address change
+ *   are pinned under this name in ~/.ssh/aibert_known_hosts and in Cindy's host-key store, so an address change
  *   keeps the pin and no other host's address-based entry is ever touched.
  */
 import { createHash } from 'node:crypto';
@@ -17,7 +17,7 @@ export { deviceAliasSlug };
 export const DEVICE_HOST_ALIAS_PREFIX = 'cindy-';
 export const DEVICE_HOST_KEY_ALIAS_PREFIX = 'cindy-device-';
 /** Written as the OpenSSH `UserKnownHostsFile` of every device alias (knownHostsFile.ts maintains the file). */
-export const DEVICE_KNOWN_HOSTS_SETTING = '~/.ssh/cindy_known_hosts';
+export const DEVICE_KNOWN_HOSTS_SETTING = '~/.ssh/aibert_known_hosts';
 const SAFE_DEVICE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const HOST_KEY_ALIAS = /^cindy-device-[A-Za-z0-9_-]{1,64}$/;
 

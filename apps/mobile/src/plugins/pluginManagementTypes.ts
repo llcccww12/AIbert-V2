@@ -1,4 +1,4 @@
-import { pluginHasToolUi } from '@cindy/plugin-protocol';
+import { pluginHasToolUi } from '@aibert/plugin-protocol';
 /** Mobile projection of the existing Host management contract. Never contains saved settings. */
 export interface ManagedPluginManifest {
   [key: string]: unknown;
@@ -85,7 +85,7 @@ export interface PluginManagementReceipt {
   errorCode?: string;
   consent?: {
     requestId: string;
-    installationSource?: import('@cindy/maker-shared/mcp-apps').PluginInstallationSource;
+    installationSource?: import('@aibert/maker-shared/mcp-apps').PluginInstallationSource;
     initiator: 'user' | 'agent';
     origin: 'market' | 'custom-market' | 'local-file' | 'forge';
     originLabel?: string;

@@ -6,8 +6,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { GhostManager } from '../../desktop/src/main/cindy-brain/GhostManager.ts';
-import { configureGhostSnapshotProcess } from '../../desktop/src/main/cindy-brain/ghostSnapshotCapability.ts';
+import { GhostManager } from '../../desktop/src/main/plugin-runtime/GhostManager.ts';
+import { configureGhostSnapshotProcess } from '../../desktop/src/main/plugin-runtime/ghostSnapshotCapability.ts';
 import { createSnapshotProcess } from '../src/snapshot-process.mjs';
 import { configureHostOwner } from '../src/agent/claude-auth.mjs';
 import { createCredentialStore } from '../src/credentials/store.mjs';
@@ -18,7 +18,7 @@ import { createCustomMcpStore } from '../../desktop/src/main/maker-host/custom-m
 import { startMockAppServer } from '../../desktop/scripts/mcp-apps-mock.mjs';
 import { hostRuntimeLayout } from '../src/runtime-layout.mjs';
 import { createHostMessageStore } from '../src/message-store.ts';
-import { GhostGrantConfirmBridge } from '../../desktop/src/main/cindy-brain/ghostGrantConfirmBridge.ts';
+import { GhostGrantConfirmBridge } from '../../desktop/src/main/plugin-runtime/ghostGrantConfirmBridge.ts';
 import { openOwnerDatabase } from '../../desktop/src/main/localDb/startupCore.ts';
 import { createDbClientForHandle } from '../../desktop/src/main/localDb/client/createDbClientForHandle.ts';
 import { setCurrentDbClient, getCurrentDbClientSnapshot, clearCurrentDbClient } from '../../desktop/src/main/localDb/client/current.ts';
@@ -46,7 +46,7 @@ let manager, runtime, gateway, mcpClient, mcpServer, database, nativeMcp, extern
 const events = [];
 const taskId = 'plugin-gateway-task';
 const insertMessage = createHostMessageStore({ getOwner: getCurrentDbClientSnapshot, publish: event => events.push(event) });
-const makeManager = () => new GhostManager({ getRootDir: () => root('cindy-brain'), getStateDir: () => root('ghost-install-state') });
+const makeManager = () => new GhostManager({ getRootDir: () => root('plugin-runtime'), getStateDir: () => root('ghost-install-state') });
 const boot = async () => {
   manager = makeManager();
   runtime = await createHostPluginRuntime({ profileDir: profile, ownerId, manager, credentials,

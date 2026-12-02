@@ -28,8 +28,8 @@
 
 ## 单一 Host 服务与兼容
 
-`cindy_pi_command` 为管理入口，接受不带 pi 可执行文件的 argv 数组。旧
-`cindy_pi_extension` 名称和 action/source 调用保留，注册相同执行体；两者沿既有带
+`aibert_pi_command` 为管理入口，接受不带 pi 可执行文件的 argv 数组。旧
+`aibert_pi_extension` 名称和 action/source 调用保留，注册相同执行体；两者沿既有带
 runtime token 的私有 UI channel 到同一个 `mutatePiManagedPackage` Host 服务。
 直接用户命令也调用该服务。请求在 Host 解析为包操作或带 kind 的内核/查询操作。
 

@@ -6,7 +6,7 @@
  *
  * The file and scheduler side is injected (host.ts) so the rules here stay testable.
  */
-import { parseScheduleUnsupportedReason } from '@cindy/maker-shared/schedule-errors';
+import { parseScheduleUnsupportedReason } from '@aibert/maker-shared/schedule-errors';
 import { errorCode, type CompanionAutomationRestoreIssue, type CompanionLog } from './types.js';
 import {
   COMPANION_AUTOMATION_PREFIX, COMPANION_PROJECT_CARRYOVER_KEY, COMPANION_PROJECT_RULES_KEY, canonicalJson, type CompanionPreferenceValue,

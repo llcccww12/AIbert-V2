@@ -16,7 +16,7 @@ import {
 function manifest(overrides: Record<string, unknown> = {}): GhostManifest {
   const result = validateGhostManifest({
     schemaVersion: 3,
-    minCindyVersion: '0.1.61',
+    minHostVersion: '0.1.61',
     id: 'weather-chip',
     name: 'Weather',
     version: '1.0.0',

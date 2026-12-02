@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Logger, Maker, McpProviderContext } from '@cindy/maker-core';
+import type { Logger, Maker, McpProviderContext } from '@aibert/maker-core';
 import {
   createOrcaWorkerBridgeMcpProvider,
   type OrcaWorkerLink,
   type OrcaBridgeMcpDeps,
-} from '@cindy/orca-workflow';
+} from '@aibert/orca-workflow';
 import type { OrcaRemoteLead } from '../../../shared/orcaRemoteWorker.js';
 import { createOrcaRemoteWorkerBridge } from '../orcaRemoteWorkerBridge.js';
 import type { OrcaRemoteWorkerBridgeDeps } from '../orcaRemoteWorkerBridge.js';

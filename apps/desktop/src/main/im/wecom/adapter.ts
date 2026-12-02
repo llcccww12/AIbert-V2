@@ -3,8 +3,8 @@ import { createWecomGuestTurnPermissionPolicy } from './permissionPolicy';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
-import type { IMMessageEvent, WecomIM } from '@cindy/im';
-import { decodeWecomLane } from '@cindy/im';
+import type { IMMessageEvent, WecomIM } from '@aibert/im';
+import { decodeWecomLane } from '@aibert/im';
 
 import { captureImContext } from '../../../shared/imMessageSource';
 import type { ImChannelAdapter, ImOrchestratorConfig } from '../shared/types';

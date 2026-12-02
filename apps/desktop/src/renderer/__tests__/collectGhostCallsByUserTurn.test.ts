@@ -17,7 +17,7 @@ import { createMessageMetadataProjection } from '../components/chat/streamingMes
 const user = (clientId: string, extra: Partial<ChatMessage> = {}): ChatMessage =>
   ({ clientId, role: 'user', content: clientId, isStreaming: false, ...extra }) as ChatMessage;
 
-const ghostCall = (clientId: string, ghostId: string, toolName = 'mcp__cindy__ghost_call'): ChatMessage =>
+const ghostCall = (clientId: string, ghostId: string, toolName = 'mcp__aibert__ghost_call'): ChatMessage =>
   ({
     clientId,
     role: 'assistant',
@@ -99,12 +99,12 @@ describe('plugin call ownership across history handoff', () => {
     const input = { ghost_id: 'art', tool: 'gen_image' };
     const live = handleStreamEvent(EMPTY_SESSION_STATE, {
       sessionId: 'ownership-test', type: 'tool_use', persistId: 'old-call',
-      data: { toolUseId: 'old-call', toolName: 'mcp__cindy__ghost_call', input },
+      data: { toolUseId: 'old-call', toolName: 'mcp__aibert__ghost_call', input },
       agentMeta: { replyToClientId: 'old' },
     });
     expect(live.messages.at(-1)?.replyToClientId).toBe('old');
     const restored = makerChatStore.__mapServerMessagesForTest([
-      { role: 'tool_use', content: { toolUseId: 'old-call', toolName: 'mcp__cindy__ghost_call', input } },
+      { role: 'tool_use', content: { toolUseId: 'old-call', toolName: 'mcp__aibert__ghost_call', input } },
       { role: 'assistant', content: 'done' },
       { role: 'error', content: 'failed' },
       { role: 'error', content: { message: 'failed' } },
@@ -245,7 +245,7 @@ describe('collectGhostCallsByUserTurn', () => {
     expect([...(map.get('u1')?.ghostIds ?? [])]).toEqual(['art']);
   });
 
-  it('旧 server 名(cindy_ghosts)的历史消息同样计入(2026-07-12 更名兼容)', () => {
+  it('旧 server 名(aibert_ghosts)的历史消息同样计入(2026-07-12 更名兼容)', () => {
     const map = collectGhostCallsByUserTurn([
       user('u1'),
       ghostCall('t1', 'art', 'mcp__cindy_ghosts__ghost_call'),

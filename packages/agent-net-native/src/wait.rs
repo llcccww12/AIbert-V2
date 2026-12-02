@@ -1,4 +1,4 @@
-//! Waiting for a datagram on the engine's UDP socket, up to a deadline (engine.rs `Waiter`, lib.rs `cindy_agent_net_wait`).
+//! Waiting for a datagram on the engine's UDP socket, up to a deadline (engine.rs `Waiter`, lib.rs `aibert_agent_net_wait`).
 //!
 //! Windows: `WSAPoll`'s timeout follows the system timer, 15.6 ms unless some process raised its resolution. On 2026-11-23
 //! (Windows 11) a 1 ms wait took 15.5 ms, and two engines pacing a transfer on such waits moved 16 MiB over a 12.5 MB/s,

@@ -3,7 +3,7 @@ import {
   PLUGIN_USAGE_BATCH_MAX_BYTES, PLUGIN_USAGE_BATCH_MAX_ITEMS, PLUGIN_USAGE_BUCKET_FORMAT,
   PLUGIN_USAGE_BUCKET_MAX_COUNT, PLUGIN_USAGE_BUCKET_MS, PLUGIN_USAGE_REJECTION_CODES,
   type PluginUsageBucket, type PluginUsageBucketAck,
-} from '@cindy/plugin-protocol';
+} from '@aibert/plugin-protocol';
 import type { PluginUsageReportTarget } from '../../shared/pluginUsage.js';
 
 const ENVELOPE_BYTES = Buffer.byteLength(JSON.stringify({ format: PLUGIN_USAGE_BUCKET_FORMAT, buckets: [] }));

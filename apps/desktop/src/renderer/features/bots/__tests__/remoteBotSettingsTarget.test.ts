@@ -2,7 +2,7 @@
  * 测试价值
  * - 生产入口与可观察结果:`createRemoteBotSettingsTarget`——远程伙伴设置页调用的 profile/memory/capabilities/lifecycle 接口,
  *   以及它们经 `management:settings` 发给伙伴所在电脑的请求与页面看到的结果/错误。
- * - Bug／规则依据:cindy-bots-runtime.md「远程设置」:本机页与远程页同一套组件,自动保存的乐观写入/回滚语义一致;记忆 revision
+ * - Bug／规则依据:bot-runtime.md「远程设置」:本机页与远程页同一套组件,自动保存的乐观写入/回滚语义一致;记忆 revision
  *   冲突必须以本机同样的错误形状到达页面;旧主机缺的操作不得出现对应页面。
  * - 现有覆盖缺口:remoteBotSettings.test.tsx 测通用表单页;没有覆盖这条与本机页同形的目标实现。
  * - 最小失败输入:主机拒绝写入;写入在途时的旧读取;超长文本补丁;memory 冲突;只有 profile 操作的旧主机。

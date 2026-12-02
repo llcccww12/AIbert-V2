@@ -49,6 +49,6 @@ listener、恢复真实定时器。`MemoryRelay.settle()` 增加一个仅供测�
 1. 定向重复运行该测试，确认无墙钟竞态；
 2. 运行 `packages/device-link` 全量单测；
 3. 运行根目录 `pnpm test:unit:related`；
-4. 运行 `pnpm --filter @cindy/device-link run --if-present typecheck`（以实际 package name
+4. 运行 `pnpm --filter @aibert/device-link run --if-present typecheck`（以实际 package name
    为准）；
 5. review 最终 diff，确认没有生产代码与通用超时变化。

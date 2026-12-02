@@ -1,5 +1,5 @@
 import type { SessionModelChoiceCommit } from '../sessionModelChoice.js';
-import { INDEFINITE_SNOOZE_UNTIL } from '@cindy/maker-shared/live-task-priority';
+import { INDEFINITE_SNOOZE_UNTIL } from '@aibert/maker-shared/live-task-priority';
 import { assertTaskNotBusyForArchive } from '../archiveBusyGuard.js';
 import type { ProjectArchiveGuard } from '../projectArchiveGuard.js';
 import { PROJECT_ARCHIVE_CHANNEL } from '../../../shared/projectArchive.js';
@@ -58,8 +58,8 @@ import {
   piSubagentRunRoot,
   stopAndRemovePiSubagentRuns,
   writePiSubagentDeletedTombstone,
-} from '@cindy/maker-core/pi-subagent-runs';
-import { DEFAULT_DRAFT_SESSION_TITLE, normalizeAutoTitle } from '@cindy/maker-shared/session-title';
+} from '@aibert/maker-core/pi-subagent-runs';
+import { DEFAULT_DRAFT_SESSION_TITLE, normalizeAutoTitle } from '@aibert/maker-shared/session-title';
 
 import { getDbClient } from '../client/current';
 import * as currentDb from '../client/current';
@@ -104,7 +104,7 @@ import {
 import { ensureDialogueWorkspaceDir } from '../dialogueWorkspace';
 import { recomputePrRefsForSession } from '../../git-context/prRefsStore';
 import * as imageCacheStore from '../../imageCacheStore.desktop';
-import { removeSessionRefsIfDeleted as removeDeletedSessionMediaRefs } from '../../cindy-media/ledger';
+import { removeSessionRefsIfDeleted as removeDeletedSessionMediaRefs } from '../../local-media/ledger';
 import { imAttachmentsRoot, removeImSessionAttachmentDirs } from '../../im/shared/inboundFileStaging';
 import { touchRecentWorkdir } from './recentWorkdirs';
 import { createLogger } from '../../logger';
@@ -127,7 +127,7 @@ import {
 import { hasTaskChangeListener, publishTaskChange } from '../taskEvents.js';
 import { notifyAgentIslandInboxFactsChanged, notifyAgentIslandSessionPatch } from '../agentIslandSessionPatch';
 import { ensureSessionFlagRegistryLoaded, noteSessionNotificationsMuted } from '../sessionFlagRegistry.js';
-import { recoverGeneratedImagesForHistory } from '../../cindy-media/generatedImageRecovery';
+import { recoverGeneratedImagesForHistory } from '../../local-media/generatedImageRecovery';
 import { backgroundTurnPredatesSessionClear, noteSessionClearBoundary } from '../../messagePersistBroadcaster.desktop';
 import {
   ackSessionTurnEndedDurable,
@@ -151,7 +151,7 @@ import {
 import { removeTurnChangeSetsForSession } from '../../turn-change-set/store.js';
 import { quiesceSessionBeforeWorktreeRecycle } from './sessionRemovalOperations.js';
 import { withSessionRouteLock, withSessionRouteLocks } from '../sessionRouteLock.js';
-import type { SessionDeleteTarget } from '@cindy/maker-shared/device-link-contract';
+import type { SessionDeleteTarget } from '@aibert/maker-shared/device-link-contract';
 import { assertSessionDeleteTarget, COMMITTED_SIDE_CHAT_WORKER_SQL } from '../sessionDeleteTarget.js';
 import { noteSessionsRestoring } from '../sessionRestoreRetention.js';
 import { assertGenericSessionLifecycleAllowed, restoreArchivedTaskForSend } from '../archivedTaskRestore.js';
@@ -159,10 +159,10 @@ import { applyAgentSwitchResumeFallbackAtomicallyWithPorts, applyAgentSwitchToSe
 import { clearSessionRuntimeRouteChange } from '../../maker-ipc/sessionRuntimeControl.js';
 import { cleanupSessionRuntimeForTerminalStatus } from '../sessionRuntimeCleanup.js';
 import { readRemoteSessionDeletionStatus } from '../remoteSessionDeletionStatus.js';
-import { SESSION_DELETE_STATUS_CHANNEL } from '@cindy/device-link';
+import { SESSION_DELETE_STATUS_CHANNEL } from '@aibert/device-link';
 import { requestSessionArchiveSync } from '../sessionArchiveSync.js';
-import { cindyMakeManager } from '../../cindy-make/manager.js';
-import { recycleCindyMakeTask } from '../../cindy-make/taskManagement.js';
+import { cindyMakeManager } from '../../personal-build/manager.js';
+import { recycleCindyMakeTask } from '../../personal-build/taskManagement.js';
 import { broadcastSubagentRunsInvalidated } from './subagentRuns.js';
 import { compactSessionToolResultsBestEffort } from '../toolResultCompaction.js';
 import { consumeWritableDirectoryPickerGrants, WritableDirectoryPickerGrantError } from '../../maker-ipc/writableDirectoryPickerGrant.js';
@@ -816,7 +816,7 @@ function notifyGhostSessionStatusChange(
 ): void {
   if (status === 'active' || status === 'archived') requestSessionArchiveSync();
   if (status !== 'archived') return;
-  void import('../../cindy-brain/index.js')
+  void import('../../plugin-runtime/index.js')
     .then((m) =>
       m.notifyGhostSessionEvent('archived', {
         sessionId,
@@ -1031,7 +1031,7 @@ const sessionDraftPorts = {
   emitSessionCreated: (...args: Parameters<typeof emitSessionCreated>) => emitSessionCreated(...args),
   emitSessionListChangedLocally: (...args: Parameters<typeof emitSessionListChangedLocally>) => emitSessionListChangedLocally(...args),
   notifyPluginSessionCreated: (input: { sessionId: string; workdir?: string }) => {
-    void import('../../cindy-brain/index.js').then(m => m.notifyGhostSessionEvent('created', input)).catch(() => {});
+    void import('../../plugin-runtime/index.js').then(m => m.notifyGhostSessionEvent('created', input)).catch(() => {});
   },
 };
 export const commitProvisionalSession = (sessionId: string) => commitSessionDraft(sessionId, sessionDraftPorts);
@@ -1410,7 +1410,7 @@ export function registerSessionIpc(
       userDataDir: app.getPath('userData'),
       localPluginWorktrees: opts.localPluginWorktrees,
       notifyPluginSessionCreated: (input) => {
-        void import('../../cindy-brain/index.js').then(m => m.notifyGhostSessionEvent('created', input)).catch(() => {});
+        void import('../../plugin-runtime/index.js').then(m => m.notifyGhostSessionEvent('created', input)).catch(() => {});
       },
     });
   });

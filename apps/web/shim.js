@@ -8,8 +8,8 @@
  * for renderer boot. Shared routes are defined by host-channel-contract.
  */
 
-import { createHostChannelHandlers, unsupportedHostChannel } from '@cindy/maker-shared/host-channel-contract';
-import { startHostEventStream } from '@cindy/maker-shared/host-event-stream';
+import { createHostChannelHandlers, unsupportedHostChannel } from '@aibert/maker-shared/host-channel-contract';
+import { startHostEventStream } from '@aibert/maker-shared/host-event-stream';
 import { TAPDB_EVENT_URL_BY_REGION } from '../desktop/src/shared/endpoints.ts';
 import { installAnalyticsRegionGuard } from './analytics-region-guard.js';
 

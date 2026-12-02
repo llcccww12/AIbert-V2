@@ -1,6 +1,6 @@
-import * as __cindy_node_fs from "node:fs";
-import * as __cindy_node_path from "node:path";
-import { readRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import * as __aibert_node_fs from "node:fs";
+import * as __aibert_node_path from "node:path";
+import { readRecipeFileSync } from '@jackwener/opencli/aibert/host';
 import { ArgumentError, AuthRequiredError, CommandExecutionError } from '@jackwener/opencli/errors';
 
 export const CLAUDE_DOMAIN = 'claude.ai';
@@ -368,8 +368,8 @@ async function waitForFilePreview(page, fileName) {
 }
 
 export async function sendWithFile(page, filePath, prompt) {
-    const fs = __cindy_node_fs;
-    const path = __cindy_node_path;
+    const fs = __aibert_node_fs;
+    const path = __aibert_node_path;
     const absPath = path.default.resolve(filePath);
 
     if (!fs.default.existsSync(absPath)) {

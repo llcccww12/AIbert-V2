@@ -22,7 +22,7 @@ import {
 } from './usageCardModel';
 import { QuotaCardDivider as CardDivider, QuotaExpiringBlock } from './MixedBalanceCard';
 import { QuotaBar, quotaSeverity, type QuotaSeverity } from './QuotaBar';
-import { quotaLevelFromSeverity, strongerQuotaLevel } from '@cindy/maker-shared/quota-level';
+import { quotaLevelFromSeverity, strongerQuotaLevel } from '@aibert/maker-shared/quota-level';
 
 export interface QuotaHoverCardTurnUsage {
   costText?: string | null;
@@ -95,7 +95,7 @@ function clampPercent(value: number): number {
   return Math.min(100, Math.max(0, value));
 }
 
-/** 本地阈值与上游 severity 取较重者（共用 `@cindy/maker-shared/quota-level`）。 */
+/** 本地阈值与上游 severity 取较重者（共用 `@aibert/maker-shared/quota-level`）。 */
 function effectiveQuotaSeverity(window: UsageCardWindow['window']): QuotaSeverity {
   return strongerQuotaLevel(
     quotaSeverity(window.utilization),

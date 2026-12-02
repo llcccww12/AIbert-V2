@@ -10,7 +10,7 @@ import { CLIPBOARD_MAX_CHARS, parseClipboardContent } from '../../../packages/de
 const mobile = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const directory = mkdtempSync(join(tmpdir(), 'cindy-clipboard-native-'));
 try {
-  const source = join(mobile, 'modules/cindy-remote-presentation/ios/RemoteClipboardSize.swift');
+  const source = join(mobile, 'modules/aibert-remote-presentation/ios/RemoteClipboardSize.swift');
   const fixture = join(mobile, 'scripts/fixtures/remote-clipboard-size.swift');
   const executable = join(directory, 'clipboard-tests');
   execFileSync('swiftc', [source, fixture, '-o', executable], { stdio: 'inherit' });

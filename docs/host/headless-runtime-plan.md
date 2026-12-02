@@ -8,7 +8,7 @@
 Host 仍是主动开启的实验功能。记录里的「本地」「未提交」是当时的状态，不代表现状；
 仍未验收的范围（真实已登录桌面、打包版运行时、Windows 与手机实机）以各节的未完成项为准。
 
-本文的实现入口是 `apps/host`。仓库另有 `apps/cindy-headless` 及其评测运行时、独立
+本文的实现入口是 `apps/host`。仓库另有 `apps/aibert-headless` 及其评测运行时、独立
 打包流程；二者的产物与验收记录分别管理，不能相互作为功能完成的证据。
 
 ## 分阶段路线（2026-11-25 起）
@@ -37,7 +37,7 @@ Host 仍是主动开启的实验功能。记录里的「本地」「未提交」
 **截至 2026-11-29。** 阶段 0 的旧线已归档，三项独立修复已合入。阶段 1 已验收 macOS
 自用实例和无图形 Linux 自用实例；企业云主机试点仍由正式交付云主机验收中。
 阶段 2 已合入首批远控降级、普通任务派发、
-设备状态和登录改进，见[云端 Cindy 验收结果与剩余缺口](cloud-cindy-status.md)。
+设备状态和登录改进，见[云端 Cindy 验收结果与剩余缺口](cloud-instance-status.md)。
 阶段 3–5 仍按表中的顺序安排。
 
 2026-11 写成的放行表（[个人版迁移放行表](personal-migration-release-table.md)）、协调器、
@@ -69,7 +69,7 @@ Host 仍是主动开启的实验功能。记录里的「本地」「未提交」
 | 账号、供应商、设置 | 仅部分功能接通，存在独立 Host 适配 | 共用账号和凭证服务；无图形首次登录、过期重登、供应商连接和退出必须能完成 |
 | 安装与运维 | 已有独立构建、固定依赖复制、网页打包与启动/状态/停止入口；新增模块后的产物仍需重建验收 | 构建独立发行产物，具有启动、状态、停止、日志与升级入口及明确兼容策略 |
 
-macOS 和无图形 Linux 自用实例的验证范围见[云端 Cindy 验收结果](cloud-cindy-status.md)。
+macOS 和无图形 Linux 自用实例的验证范围见[云端 Cindy 验收结果](cloud-instance-status.md)。
 2026-11-29（UTC 11-28 23:40），无图形 Linux 自用实例的阶段 1 验收完成。
 企业云主机试点由正式交付云主机验收中，完整的多端验收尚未完成。
 完整插件仍待验收。原 PR 文档中的历史实验结果保留，但不是本计划的验收凭据。
@@ -330,7 +330,7 @@ Secret Service，没有引入明文降级或新密钥后端；无图形首次初
 的用户命名空间、容器 seccomp 与 AppArmor 配置；沙箱不可用时应明确报告插件不可用，
 不得通过关闭沙箱完成验收。
 
-复核本阶段的共用调度服务可运行 `pnpm --filter @cindy/host test:scheduler`。
+复核本阶段的共用调度服务可运行 `pnpm --filter @aibert/host test:scheduler`。
 它自行创建并回收临时 profile，不需要登录，不会启动正式桌面或调用真实模型。
 完整 Host 启动器接通后，还必须从独立发行产物重复自动化场景，不能用此 fixture 代替。
 
@@ -1067,7 +1067,7 @@ Orca Worker 在 `3eb486ea64` 补跑五个隔离场景：导入前/后换号、�
 
 `deviceLinkApi.ts` 保留选路主体，`createDeviceLinkApi` 接收官方端点、账号请求、当前中转、
 设备目录和加密网络依赖；桌面唯一实例在 `deviceLinkApi.desktop.ts` 接回原服务。官方请求
-仍在每次请求/刷新时读官方端点，自建中转使用独立 `CindyRelay` 凭证且禁止账号刷新/登出，
+仍在每次请求/刷新时读官方端点，自建中转使用独立 `AIbertRelay` 凭证且禁止账号刷新/登出，
 只走加密网络的设备操作保持身份检查和路由代次检查。没有增加 API、改变 wire 字段或
 把共享任务媒体送到自建中转，自建服务端无需同步实现变更。
 
@@ -1389,7 +1389,7 @@ Host 构造三个 agent 时一个都没传，也没有启动钩子，只有 Code
 
 | 依赖 | 桌面给 | Host | 说明 |
 | --- | --- | --- | --- |
-| `auth`、`runtimeConfig`、`binaryPath`、`logger`、`mcpProviders`、`makerMemory`、`getMcpToolApprovalPolicy` | 三个 | 已接 | `runtimeConfig` 已于 m1-cp5c 与桌面同源（放行表第 23 行），endpoint 仍是账号网关（第 24 行）；`mcpProviders` 只是键已接：内置工具服务只有 browser、computer、cindy_memory，见第 22 行 |
+| `auth`、`runtimeConfig`、`binaryPath`、`logger`、`mcpProviders`、`makerMemory`、`getMcpToolApprovalPolicy` | 三个 | 已接 | `runtimeConfig` 已于 m1-cp5c 与桌面同源（放行表第 23 行），endpoint 仍是账号网关（第 24 行）；`mcpProviders` 只是键已接：内置工具服务只有 browser、computer、aibert_memory，见第 22 行 |
 | Codex 凭证与路由：`resolveCodexLocalAuthPolicy`、`isCodexAccountProvider`、`isolateCodexAccountSessions`、`createCodexAuthTokenReader`、`onCodexLocalModelsListed`、`resolveCodexSubagentRoutingSignature`、`resolveCodexThreadContextWindow`、`disableCodexPluginRuntime` | Codex | 已接 | |
 | Codex 代理与 MCP：`prepareCodexExtraSpawnConfig`、`registerCodexSystemPromptForThread`、`registerCodexChildThreadForParent`、`getCodexSubagentIdentity`、`armCodexHttpRecovery`、`registerCodexTextOnlyPolicy`、`registerCodexMcpThreadContext`、`unregisterCodexMcpThreadContext`、`prepareCodexMcpToolCancellation`、`withCodexMcpDiscoveryContext` | Codex | 已接 | |
 | `resolvePiAgentHome` | Pi | 已接 | |

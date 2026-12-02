@@ -1,4 +1,4 @@
-import type { DesktopInput } from '@cindy/device-link';
+import type { DesktopInput } from '@aibert/device-link';
 
 export interface LinuxInputText {
   windowId: number;

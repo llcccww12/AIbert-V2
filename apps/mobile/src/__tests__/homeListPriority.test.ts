@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LIVE_TASK_PRIORITY } from '@cindy/maker-shared/live-task-priority';
+import { LIVE_TASK_PRIORITY } from '@aibert/maker-shared/live-task-priority';
 import {
   advanceCurrentViewedPriorityHold,
   advanceViewedPriorityHold,

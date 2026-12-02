@@ -5,7 +5,7 @@ import {
   parseOrcaWorkerRolesMutation,
   type OrcaWorkerRoles,
   type OrcaWorkerRolesMutation,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { DataOwnerPushStamp } from '../../shared/dataOwnerPush.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 

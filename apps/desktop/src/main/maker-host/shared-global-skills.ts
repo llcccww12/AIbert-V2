@@ -1,7 +1,7 @@
 import os from 'node:os';
 import path from 'node:path';
 import fs, { promises as fsp } from 'node:fs';
-import { shouldPruneSkillScanDirectory } from '@cindy/maker-core/skill-scan-limits';
+import { shouldPruneSkillScanDirectory } from '@aibert/maker-core/skill-scan-limits';
 
 type LinkStatus = 'linked' | 'kept' | 'conflict' | 'skipped' | 'error';
 

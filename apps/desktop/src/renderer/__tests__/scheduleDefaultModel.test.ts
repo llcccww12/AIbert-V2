@@ -14,7 +14,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-import type { CatalogModel, ProviderView } from '@cindy/model-providers';
+import type { CatalogModel, ProviderView } from '@aibert/model-providers';
 
 class MemLocalStorage {
   private store = new Map<string, string>();

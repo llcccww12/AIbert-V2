@@ -14,9 +14,9 @@
 import { constants, createReadStream, promises as fsp } from 'node:fs';
 import path from 'node:path';
 import { Transform, type Readable } from 'node:stream';
-import type { MigrationFile, MigrationFileRef } from '@cindy/device-link';
+import type { MigrationFile, MigrationFileRef } from '@aibert/device-link';
 
-import { sanitizeSaveFileName } from '../cindy-brain/dirDeposit.js';
+import { sanitizeSaveFileName } from '../plugin-runtime/dirDeposit.js';
 import { assertDiskCapacity } from '../task-migration/resources.js';
 import { receiveParts } from '../task-migration/transferParts.js';
 import type { ChatFileDeps, ChatFileFetchArgs, ChatFileFetchResult } from './chat-file.js';

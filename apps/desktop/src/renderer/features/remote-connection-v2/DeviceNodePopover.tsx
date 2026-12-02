@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isCindyApp } from '@cindy/maker-shared/device-list';
+import { isAIbertApp } from '@aibert/maker-shared/device-list';
 import { appLabel, deviceLabel } from '@/components/settings/deviceLabels';
 import { ArrowUpCircle, Check, Trash2 } from 'lucide-react';
 
@@ -405,7 +405,7 @@ export function DeviceNodePopover({
         : undefined;
   const canDelete = node.status === 'offline' && !running && !!onDelete;
   const canRemoteDesktop =
-    node.status !== 'offline' && isCindyApp(node.app) && !node.isMobile && node.remoteControlEnabled && node.controlEnabled && !running;
+    node.status !== 'offline' && isAIbertApp(node.app) && !node.isMobile && node.remoteControlEnabled && node.controlEnabled && !running;
   const displayName = deviceLabel(node, t);
   const canUpdate = canProbePeerUpdate(node) && !running;
   return (

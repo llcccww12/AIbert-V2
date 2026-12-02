@@ -3,7 +3,7 @@
  * Existing delegated-access tests cover permissions, not query counts/cooldown/scope scheduling.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ProviderShareScopeChangedError } from '@cindy/device-link';
+import { ProviderShareScopeChangedError } from '@aibert/device-link';
 import { createProviderShareDelegationChecks, startProviderShareDelegationRechecks,
   type DelegationCheckResult } from '../providerShareDelegationChecks';
 import { checkProviderShareDelegation, clearProviderShareDelegationChecks,

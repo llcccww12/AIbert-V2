@@ -1,4 +1,4 @@
-import type { TurnPermissionPolicy } from '@cindy/maker-core';
+import type { TurnPermissionPolicy } from '@aibert/maker-core';
 
 import { channelForceConfirmMutatingToolCall, channelForceConfirmToolCall } from '../shared/channelToolPolicy';
 

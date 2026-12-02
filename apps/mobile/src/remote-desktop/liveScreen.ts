@@ -19,7 +19,7 @@ import {
   LIVE_SCREEN_ID,
   LIVE_SCREEN_PLUGIN_ID,
   type LiveScreenButtonIcon,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 
 /**
  * A plugin live screen in the `liveScreen` route param: `plugin|id` (neither may

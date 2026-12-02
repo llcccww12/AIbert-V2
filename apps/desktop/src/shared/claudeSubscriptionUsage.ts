@@ -27,7 +27,7 @@ import {
   type ClaudeScopedUsageWindow,
   type ClaudeSubscriptionUsageSnapshot,
   type ClaudeUsageWindow,
-} from '@cindy/maker-shared/subscription-usage';
+} from '@aibert/maker-shared/subscription-usage';
 
 // 快照契约与模型窗口匹配在 maker-shared,mobile 任务菜单复用同一份口径。
 export type {
@@ -35,8 +35,8 @@ export type {
   ClaudeScopedUsageWindow,
   ClaudeSubscriptionUsageSnapshot,
   ClaudeUsageWindow,
-} from '@cindy/maker-shared/subscription-usage';
-export { claudeModelFamily, matchScopedWindowForModel } from '@cindy/maker-shared/subscription-usage';
+} from '@aibert/maker-shared/subscription-usage';
+export { claudeModelFamily, matchScopedWindowForModel } from '@aibert/maker-shared/subscription-usage';
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);

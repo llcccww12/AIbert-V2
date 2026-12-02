@@ -1,4 +1,4 @@
-package app.cindy.notifications
+package app.aibert.notifications
 import android.content.Context
 import me.leolin.shortcutbadger.ShortcutBadger
 import org.json.JSONObject

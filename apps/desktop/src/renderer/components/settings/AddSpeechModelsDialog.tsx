@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useTranslation } from 'react-i18next';
-import type { ProviderRuntimeModelConfig, ProviderView } from '@cindy/model-providers';
+import type { ProviderRuntimeModelConfig, ProviderView } from '@aibert/model-providers';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useDialogExit } from '@/hooks/useDialogExit';

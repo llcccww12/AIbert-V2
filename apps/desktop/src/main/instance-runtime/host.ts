@@ -1,10 +1,10 @@
 import { net, safeStorage } from "electron";
 import {
-  CindyAuthClient,
+  AIbertAuthClient,
   AuthApiError,
   type AuthRegion,
   type AuthTokenPair,
-} from "@cindy/auth-client";
+} from "@aibert/auth-client";
 import { getInstanceConfig, type InstanceAuthProtocol } from "./config.js";
 import { createInstanceStore, readBootstrapFile } from "./store.js";
 import { InstanceSession } from "./session.js";
@@ -29,7 +29,7 @@ export function getInstanceSession(
     store.preflight();
     if (store.read() === null && !hasNoLegacyCredentials())
       throw new Error("INSTANCE_PROFILE_MIGRATION_REQUIRED");
-    const client = new CindyAuthClient({
+    const client = new AIbertAuthClient({
       baseUrl,
       region,
       deviceId: config.deviceId,

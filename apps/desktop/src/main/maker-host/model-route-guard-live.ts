@@ -14,7 +14,7 @@
 import {
   type AgentKind,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { resolveNewTaskDefaultRoute } from '../../shared/draftModelCalibration.js';
 import { checkDeviceRoute } from '../remote-agent/controller/deviceRouteCheck.js';

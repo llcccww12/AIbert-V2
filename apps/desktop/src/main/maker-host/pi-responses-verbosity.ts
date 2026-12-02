@@ -1,10 +1,10 @@
 import {
-  isCindyProviderCodexRemoteCompactionRoute,
-} from '@cindy/maker-core';
+  isAIbertProviderCodexRemoteCompactionRoute,
+} from '@aibert/maker-core';
 import type {
   RequestTransform,
   RequestTransformCtx,
-} from '@cindy/anthropic-compat-proxy';
+} from '@aibert/anthropic-compat-proxy';
 
 const PI_SESSION_ID_HEADER = 'x-cindy-pi-session-id';
 const PI_SESSION_TOKEN_HEADER = 'x-cindy-pi-session-token';
@@ -44,7 +44,7 @@ export function createPiResponsesVerbosityTransform(
     // Resolve from the authenticated Pi process binding. A subagent-route
     // token may intentionally freeze a provider that differs from its mutable
     // parent session selection.
-    if (!isCindyProviderCodexRemoteCompactionRoute({
+    if (!isAIbertProviderCodexRemoteCompactionRoute({
       providerId: resolveProviderId(sessionId, sessionToken),
       model,
     })) return null;

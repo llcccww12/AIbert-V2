@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DL_VOICE_CALL_CHANNEL,
   type RemoteVoiceCallPushPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   MobileVoiceCallController,
   type MobileVoiceCallControllerDeps,

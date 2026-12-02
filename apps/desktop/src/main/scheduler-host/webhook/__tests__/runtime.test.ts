@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import type { Scheduler } from '@cindy/maker-scheduler';
+import type { Scheduler } from '@aibert/maker-scheduler';
 
 // Unit: the runtime owns dynamic module loading and the singleton, unlike the
 // host tests. Stop during that await must cancel publication of the old owner.

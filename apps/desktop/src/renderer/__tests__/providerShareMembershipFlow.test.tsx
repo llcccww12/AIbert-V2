@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import type { ProviderShareCommand } from '../../shared/providerShare';
 
 const server = vi.hoisted(() => ({ fetch: vi.fn<typeof fetch>() }));
@@ -20,7 +20,7 @@ vi.mock('../../main/serverApiClient.desktop.js', async () => {
   }) };
 });
 vi.mock('../../main/device-link/providerShareApi.js', async () => {
-  const { createProviderShareApi } = await import('@cindy/device-link');
+  const { createProviderShareApi } = await import('@aibert/device-link');
   const { serverApiFetch } = await import('../../main/serverApiClient.desktop.js');
   return {
     providerShareApi: createProviderShareApi({

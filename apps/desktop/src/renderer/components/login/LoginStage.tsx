@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 import { panelPlacement } from './loginScale';
 import { LOGIN_GROUP, LOGIN_LOCAL_MODE } from './loginDesignTokens';

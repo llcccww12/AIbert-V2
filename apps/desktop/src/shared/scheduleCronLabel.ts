@@ -1,5 +1,5 @@
 /** Localized, lossless schedule labels. Parsing uses the same rules as execution. */
-import { parseCron } from '@cindy/maker-scheduler/cron';
+import { parseCron } from '@aibert/maker-scheduler/cron';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 

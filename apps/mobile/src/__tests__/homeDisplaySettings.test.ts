@@ -15,7 +15,7 @@ import { buildGroupedHomeRows, buildInboxHomeSections, buildMixedHomeRows } from
 import { EMPTY_HOME_PRIORITY_CONTEXT } from '@/session/homeListPriority';
 import type { MobileHomePresentation, MobileHomeProjectGroup } from '@/session/mobileHome';
 import type { RemoteSessionListItem } from '@/session/sessionList';
-import { groupAutomationListItems } from '@cindy/maker-shared/session-list';
+import { groupAutomationListItems } from '@aibert/maker-shared/session-list';
 import { reorderVisibleProjectByDropIndex } from '@/session/homeProjectOrder';
 import { createLowPriorityReadGate } from '@/device-link/lowPriorityReadGate';
 import {

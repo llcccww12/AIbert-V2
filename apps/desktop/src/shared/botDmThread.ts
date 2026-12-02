@@ -1,5 +1,5 @@
 /**
- * 私聊话题（docs/product-rules/cindy-bots-runtime.md「私聊话题」）。
+ * 私聊话题（docs/product-rules/bot-runtime.md「私聊话题」）。
  *
  * 主人在与伙伴的私聊里对某条消息开话题：宿主为「这条消息 × 这位伙伴」另开一条隐藏 Session，
  * `bot_session_links.role = 'thread'`，`route_key = 'dm-thread:<根消息所在 Session>:<根消息 clientId>'`。
@@ -35,4 +35,4 @@ export function parseBotDmThreadRouteKey(
   return { rootSessionId, rootClientId };
 }
 
-export type { BotDmThreadSummary } from '@cindy/maker-shared';
+export type { BotDmThreadSummary } from '@aibert/maker-shared';

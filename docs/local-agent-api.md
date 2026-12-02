@@ -49,7 +49,7 @@ node scripts/examples/local-agent-client.mjs --connection-code "cindy-local:v1:<
 {"protocol":1,"port":12345,"instance":"<opaque-instance>"}
 ```
 
-端口随机分配，只监听 `127.0.0.1`。发现文件不含令牌。正式 profile 与开发沙箱完全独立；示例不扫描或默认借用其他 profile。Windows 正式目录为 `%APPDATA%/CindyGlobal` 或中国大陆版 `%APPDATA%/Cindy`，macOS 在 `~/Library/Application Support/`，Linux 在 `$XDG_CONFIG_HOME`（缺省 `~/.config`）；沙箱位置以启动器输出为准。
+端口随机分配，只监听 `127.0.0.1`。发现文件不含令牌。正式 profile 与开发沙箱完全独立；示例不扫描或默认借用其他 profile。Windows 正式目录为 `%APPDATA%/AIbertGlobal` 或中国大陆版 `%APPDATA%/Cindy`，macOS 在 `~/Library/Application Support/`，Linux 在 `$XDG_CONFIG_HOME`（缺省 `~/.config`）；沙箱位置以启动器输出为准。
 
 `POST http://127.0.0.1:<port>/rpc`，`Content-Type: application/json`：
 
@@ -80,7 +80,7 @@ node scripts/examples/local-agent-client.mjs --connection-code "cindy-local:v1:<
 
 每个已连接应用有独立的「在 Cindy 中创建可见任务」开关，默认关闭；未设置的旧授权同样保持关闭。只有 Cindy 本机的受信设置界面能更改此偏好，应用不能通过 RPC 开启。该偏好仅影响之后的 `session/open`，不改变已打开的执行会话；关闭或撤销授权不会删除已有任务和消息。
 
-开启后，每次 `session/open` 都创建新的普通可见任务，并沿用现有任务的消息持久化、实时事件与列表刷新。返回值可选追加 `cindySessionId`，是可用于 `cindy://session/<id>` 的任务编号，区别于应用自定的 `sessionId` 和不透明恢复句柄 `id`。传入 `resume` 仍按旧协议恢复本授权自己的原生执行，但不会查找、续接或改写之前的 Cindy 任务；之前的可见记录保留。应用不能指定 Cindy 任务编号，也不会取得由用户接管的运行时。
+开启后，每次 `session/open` 都创建新的普通可见任务，并沿用现有任务的消息持久化、实时事件与列表刷新。返回值可选追加 `aibertSessionId`，是可用于 `cindy://session/<id>` 的任务编号，区别于应用自定的 `sessionId` 和不透明恢复句柄 `id`。传入 `resume` 仍按旧协议恢复本授权自己的原生执行，但不会查找、续接或改写之前的 Cindy 任务；之前的可见记录保留。应用不能指定 Cindy 任务编号，也不会取得由用户接管的运行时。
 
 原问题、回复和工具活动保存在当前账号的任务历史中；图片先进入媒体总仓，临时输入回收后仍可查看。应用消息复用发送方元数据 `sourcePlugin` 的保留前缀 `local-app:<client-id>`，桌面、手机和交接文本均显示实际的本机应用来源，不提供插件详情跳转。来源名称仍是应用自报资料，不是认证依据。来源说明只追加到当次模型输入，不混入保存的正文，不增加 system 提示词。
 

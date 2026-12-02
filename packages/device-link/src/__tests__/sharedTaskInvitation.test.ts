@@ -7,7 +7,7 @@ const link = `${server}/shared-task/join#${token}`;
 
 describe('shared task invitation handoff', () => {
   it('keeps the secret out of the HTTP request while retaining old codes', () => {
-    expect(buildSharedTaskInvitationLink(token, server + '/')).toBe(link);
+    expect(buildSharedTaskInvitationLink(token, server + '/')).toBe(link + '?app=aibert');
     const url = new URL(link);
     expect(url.pathname + url.search).not.toContain(token);
     for (const input of [token, link, `Join this task: ${link}.`, `[Join](${link})`, `「${link}」`]) {
@@ -15,7 +15,7 @@ describe('shared task invitation handoff', () => {
     }
   });
   it('accepts only the originating build hint in the fragment', () => {
-    for (const app of ['cindycn', 'cindydev'] as const) {
+    for (const app of ['aibert', 'aibertcn', 'aibertdev', 'cindycn', 'cindydev'] as const) {
       const value = buildSharedTaskInvitationLink(token, server, app);
       expect(value).toBe(link + '?app=' + app);
       expect(new URL(value).search).toBe('');
@@ -52,7 +52,7 @@ describe('shared task invitation handoff', () => {
   });
   it('accepts only bounded invitation handoffs with one token and service', () => {
     const query = `?invitation=${token}&server=${encodeURIComponent(server)}`;
-    for (const path of ['cindy://shared-task/join', 'cindy://shared-session', 'cindycn://shared-session', 'cindydev://shared-session']) {
+    for (const path of ['aibert://shared-task/join', 'aibertcn://shared-session', 'aibertdev://shared-session', 'cindy://shared-task/join', 'cindy://shared-session', 'cindycn://shared-session', 'cindydev://shared-session']) {
       expect(parseSharedTaskInvitationIntent(path + query)).toEqual({ invitation: token, server });
     }
     for (const value of ['https://shared-task/join', 'other://shared-session', 'cindy://shared-session/extra', 'cindy://user@shared-session']) {
@@ -66,6 +66,6 @@ describe('shared task invitation handoff', () => {
     expect(sharedTaskAccountName('  Account Name  ')).toBe('Account Name');
     expect(sharedTaskAccountName('a'.repeat(31) + '\u{1f600}')).toBe('a'.repeat(31));
     expect(sharedTaskAccountName('A\nB')).toBe('AB');
-    expect(sharedTaskAccountName('')).toBe('Cindy');
+    expect(sharedTaskAccountName('')).toBe('AIbert');
   });
 });

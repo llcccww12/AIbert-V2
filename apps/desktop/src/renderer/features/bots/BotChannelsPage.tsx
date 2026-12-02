@@ -4,7 +4,7 @@ import { standardSessionRoute } from '@/lib/orcaSessionIdentity';
  *
  * 用户在平台(Telegram BotFather / 飞书开放平台 / 企业微信 / 钉钉 / Discord)自己申请机器人,
  * 把凭证填在这里, 这个机器人就是这位伙伴: 主人私聊进伙伴主任务, 群 / 话题 / 外部用户私聊各一条隐藏专线,
- * 同一伙伴的所有渠道共享记忆(规则见 docs/product-rules/cindy-bots-runtime.md)。
+ * 同一伙伴的所有渠道共享记忆(规则见 docs/product-rules/bot-runtime.md)。
  * 与 设置 → IM 机器人 里那份个人 bot 各用各的凭证; 添加时也可以把那份个人 bot 一次性移过来
  * (个人 bot 随之清空)。
  *

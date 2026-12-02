@@ -44,14 +44,14 @@ describe('session path authorization', () => {
       workingDir: '/repo',
       remoteHostId: 'ssh-1',
       path: '/tmp/out.pdf',
-      toolName: 'cindy-docs',
+      toolName: 'aibert-docs',
       operation: 'write',
     })).resolves.toMatchObject({ allowed: false });
 
     await expect(authorizeSessionPathOutsideWorkdir({
       workingDir: '/repo',
       path: '/tmp/out.pdf',
-      toolName: 'cindy-docs',
+      toolName: 'aibert-docs',
       operation: 'write',
     })).resolves.toMatchObject({ allowed: false });
   });
@@ -64,7 +64,7 @@ describe('session path authorization', () => {
     await expect(authorizeSessionPathOutsideWorkdir({
       workingDir: '/repo',
       path: path.resolve('/tmp/out.pdf'),
-      toolName: 'cindy-docs',
+      toolName: 'aibert-docs',
       operation: 'write',
     })).resolves.toEqual({ allowed: true });
   });

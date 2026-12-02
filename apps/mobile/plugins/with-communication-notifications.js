@@ -3,17 +3,17 @@ const path = require('node:path');
 const plist = require('@expo/plist');
 const { withDangerousMod, withEntitlementsPlist, withInfoPlist, withXcodeProject } = require('@expo/config-plugins');
 
-const TARGET = 'CindyNotificationService';
+const TARGET = 'AIbertNotificationService';
 const ENTITLEMENT = 'com.apple.developer.usernotifications.communication';
 const portraits = {
-  cindy: '../desktop/src/renderer/assets/bot-presets/cindy.png',
-  dash: '../desktop/resources/legacy-teammate-avatars/dash.png',
-  lizi: '../desktop/resources/legacy-teammate-avatars/lizi.png',
+  aibert: 'assets/notification-portraits/albert.png',
+  dash: 'assets/notification-portraits/dash.png',
+  lizi: 'assets/notification-portraits/lizi.png',
 };
 
 function extensionInfo() {
   return {
-    CFBundleDisplayName: 'Cindy',
+    CFBundleDisplayName: 'AIbert',
     CFBundleIdentifier: '$(PRODUCT_BUNDLE_IDENTIFIER)',
     CFBundleExecutable: '$(EXECUTABLE_NAME)',
     CFBundleName: '$(PRODUCT_NAME)',
@@ -33,10 +33,10 @@ function configureProject(project, config, platformRoot, projectRoot) {
   const directory = path.join(platformRoot, TARGET);
   fs.mkdirSync(directory, { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'communication-notifications/NotificationService.swift'), path.join(directory, 'NotificationService.swift'));
-  fs.copyFileSync(path.resolve(projectRoot, 'modules/cindy-agent-net/ios/AgentNetNotifications.swift'), path.join(directory, 'AgentNetNotifications.swift'));
-  fs.copyFileSync(path.resolve(projectRoot, 'modules/cindy-notification-state/ios/NotificationRetirement.swift'), path.join(directory, 'NotificationRetirement.swift'));
+  fs.copyFileSync(path.resolve(projectRoot, 'modules/aibert-agent-net/ios/AgentNetNotifications.swift'), path.join(directory, 'AgentNetNotifications.swift'));
+  fs.copyFileSync(path.resolve(projectRoot, 'modules/aibert-notification-state/ios/NotificationRetirement.swift'), path.join(directory, 'NotificationRetirement.swift'));
   const keychainGroup = `$(AppIdentifierPrefix)${config.ios.bundleIdentifier}.agent-net-notifications`;
-  fs.writeFileSync(path.join(directory, 'Info.plist'), plist.default.build({ ...extensionInfo(), CindyAgentNetKeychainGroup: keychainGroup }));
+  fs.writeFileSync(path.join(directory, 'Info.plist'), plist.default.build({ ...extensionInfo(), AIbertAgentNetKeychainGroup: keychainGroup }));
   // Communication Notifications belongs to the containing app target. Xcode
   // cannot provision this capability for a notification service extension.
   fs.writeFileSync(path.join(directory, `${TARGET}.entitlements`), plist.default.build({ 'keychain-access-groups': [keychainGroup] }));
@@ -84,10 +84,10 @@ module.exports = function withCommunicationNotifications(config) {
     fs.mkdirSync(path.join(res, 'drawable-nodpi'), { recursive: true });
     fs.mkdirSync(path.join(res, 'raw'), { recursive: true });
     for (const [name, file] of Object.entries(portraits)) {
-      fs.copyFileSync(path.resolve(mod.modRequest.projectRoot, file), path.join(res, 'drawable-nodpi', `cindy_teammate_${name}.png`));
+      fs.copyFileSync(path.resolve(mod.modRequest.projectRoot, file), path.join(res, 'drawable-nodpi', `aibert_teammate_${name}.png`));
     }
-    fs.writeFileSync(path.join(res, 'raw/cindy_chat_keep.xml'),
-      '<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/cindy_teammate_*" />');
+    fs.writeFileSync(path.join(res, 'raw/aibert_chat_keep.xml'),
+      '<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/aibert_teammate_*" />');
     return mod;
   }]);
   config = withEntitlementsPlist(config, mod => {
@@ -98,7 +98,7 @@ module.exports = function withCommunicationNotifications(config) {
   });
   config = withInfoPlist(config, mod => {
     mod.modResults.UIBackgroundModes = [...new Set([...(mod.modResults.UIBackgroundModes ?? []), 'remote-notification'])];
-    mod.modResults.CindyAgentNetKeychainGroup = `$(AppIdentifierPrefix)${config.ios.bundleIdentifier}.agent-net-notifications`;
+    mod.modResults.AIbertAgentNetKeychainGroup = `$(AppIdentifierPrefix)${config.ios.bundleIdentifier}.agent-net-notifications`;
     mod.modResults.NSUserActivityTypes = [...new Set([...(mod.modResults.NSUserActivityTypes ?? []), 'INSendMessageIntent'])];
     return mod;
   });

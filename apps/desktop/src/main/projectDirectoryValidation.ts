@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import type { ProjectDirectory } from '@cindy/maker-shared/project-alias-sync';
+import type { ProjectDirectory } from '@aibert/maker-shared/project-alias-sync';
 import { throwIpcError } from './utils/ipcValidate.js';
 
 type RemoteDirectoryProbe = (host: string, directory: string) => Promise<string>;

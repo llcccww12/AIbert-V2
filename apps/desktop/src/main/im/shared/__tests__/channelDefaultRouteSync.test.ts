@@ -57,8 +57,8 @@ vi.mock('../../../maker-host/session-provider-store', () => ({
 vi.mock('../../../maker-host/createDesktopProviderService', () => ({
   getDesktopProviderService: () => ({ listProviders: mocks.listProviders }),
 }));
-vi.mock('@cindy/model-providers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@cindy/model-providers')>()),
+vi.mock('@aibert/model-providers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@aibert/model-providers')>()),
   // 隐式来源一律落到 'xd' —— 足够验证「隐式 == 钉住的 xd」归一化。
   effectiveSourceIdForModel: vi.fn(() => 'xd'),
 }));

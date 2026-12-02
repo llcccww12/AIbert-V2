@@ -1,6 +1,6 @@
 import { webContents } from 'electron';
 import { activeOwnerScopeKey } from '../appSessionState.js';
-import { sendToGhostLogic } from '../cindy-brain/runtime/electronSandboxAdapter.js';
+import { sendToGhostLogic } from '../plugin-runtime/runtime/electronSandboxAdapter.js';
 import { readPluginHostUi } from '../mcp-integrations/plugin-app-registry.js';
 import { NativePluginUiState } from './nativeState.js';
 import { PLUGIN_UI_INTEREST_LIMIT, PLUGIN_UI_STATE_BATCH_LIMIT, type PluginUiInterest, type PluginUiTarget, type PluginUiControlState } from '../../shared/pluginUi.js';

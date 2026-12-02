@@ -1,5 +1,5 @@
 /** Desktop account readers shared by provider views and Pi's startup/refresh catalog. */
-import type { Catalog } from '@cindy/model-providers';
+import type { Catalog } from '@aibert/model-providers';
 import { readPool, readProviderBoundAccountIds } from '../subscription-accounts/store.js';
 import { accountProviderId, readMergedProviderAccount } from '../subscription-accounts/placement.js';
 import { readSubscriptionPoolClaudeModels, readSubscriptionPoolCodexModels } from '../subscription-accounts/runtime.js';

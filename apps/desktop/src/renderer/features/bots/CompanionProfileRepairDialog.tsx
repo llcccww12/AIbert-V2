@@ -11,7 +11,7 @@ import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts
 import type { CompanionProfileRepairDraft, CompanionProfileRepairRequest } from '../../../shared/companionCloud';
 import { companionCloudApi, refreshCompanionCloud } from './companionCloudStore';
 import { ensureBotProfilesLoaded } from './botStore';
-import { CompanionCindyConflictAction, useCompanionCindyConflictAction } from './CompanionCindyConflictAction';
+import { CompanionAIbertConflictAction, useCompanionCindyConflictAction } from './CompanionAIbertConflictAction';
 
 type Values = Extract<CompanionProfileRepairRequest, { action: 'save' }>['values'];
 type Props = { botId: string; open: boolean; onOpenChange: (open: boolean) => void };
@@ -88,7 +88,7 @@ function RepairForm({ botId, open, onOpenChange }: Props) {
         </FormField>;
       })}
       {error ? <ErrorNotice message={t(`bots.cloud.repair.${error}`)} actions={<>
-        <CompanionCindyConflictAction action={conflict.action} />
+        <CompanionAIbertConflictAction action={conflict.action} />
         {(!draft || changed || error === 'changed') && <Button variant="secondary" size="md" disabled={loading || saving} onClick={() => void load()}>{t('bots.cloud.repair.reload')}</Button>}
       </>} /> : null}
     </div>} />;

@@ -46,7 +46,7 @@ vi.mock('ws', async () => {
 });
 import { withChatServer } from '../chatServer.js';
 import { createHostGroupEntry } from '../../../../../host/src/agent/group-entry.js';
-import { BOT_GROUP_READ_ONLY_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_READ_ONLY_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID } from '@aibert/maker-shared/botGroupChat';
 import { buildBotGroupThreadShareCard } from '../../../shared/botGroupChat.js';
 import type { BotGroupChatService, BotGroupChatServiceDeps } from '../botGroupChatService.js';
 

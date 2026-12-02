@@ -21,6 +21,31 @@ paths:
         '200': {description: 插件协议 v2 目录和下一页游标。}
         '401': {description: 缺少有效的 AIbert 访问令牌。}
         '409': {description: 目录已更新，请从第一页重试。}
+  /api/plugins/catalog:
+    get:
+      summary: 按页浏览和排序已上架的桌面插件
+      parameters:
+        - {name: query, in: query, schema: {type: string}}
+        - {name: scope, in: query, schema: {type: string, enum: [all, public, organization, personal]}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: counts, in: query, schema: {type: boolean}}
+        - {name: sort, in: query, schema: {type: string, enum: [default, updated, name]}}
+      responses:
+        '200': {description: 插件协议 v2 目录、总数、当前排序和有效选项。}
+        '400': {description: 未知排序或分页参数无效。}
+        '401': {description: 缺少有效的 AIbert 访问令牌。}
+        '409': {description: 目录或排序已变化，请从第一页重试。}
+  /api/plugins/recommendations:
+    get:
+      summary: 获取桌面插件推荐
+      parameters:
+        - {name: publishers, in: query, schema: {type: string, enum: [official, public]}}
+        - {name: usage, in: query, schema: {type: string, enum: [none]}}
+      responses:
+        '200': {description: 插件协议 v2 推荐池，最多 12 个已启用插件及对应的 UTC 日期窗口。}
+        '400': {description: 未知发布者范围。}
+        '401': {description: 缺少有效的 AIbert 访问令牌。}
   /api/plugins/{id}:
     parameters:
       - {name: id, in: path, required: true, schema: {type: string}}
@@ -43,9 +68,12 @@ paths:
       summary: 下载已授权的桌面插件制品
       security: []
       parameters:
+        - {name: plugin, in: query, required: true, schema: {type: string}}
         - {name: sha256, in: query, required: true, schema: {type: string}}
         - {name: exp, in: query, required: true, schema: {type: integer}}
         - {name: sig, in: query, required: true, schema: {type: string}}
+        - {name: kind, in: query, schema: {type: string, enum: [icon]}, description: 省略时下载插件包。}
+        - {name: mime, in: query, schema: {type: string}, description: 图标下载凭证里的图片类型。}
       responses:
         '200': {description: 制品字节。}
         '404': {description: 凭证失效或制品不可用。}

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { MODEL_FAVORITE_TEXT_MAX_LENGTH } from '@cindy/device-link';
+import { MODEL_FAVORITE_TEXT_MAX_LENGTH } from '@aibert/device-link';
 import {
   getDataOwnerGeneration,
   isDataOwnerPushStampCurrent,

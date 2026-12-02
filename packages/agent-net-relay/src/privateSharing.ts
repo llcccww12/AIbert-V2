@@ -1,6 +1,6 @@
-import { ID_PATTERN, KEY_PATTERN } from '@cindy/agent-net-protocol';
-import { AppError } from '@cindy/device-link-sharing/errors';
-import type { SharingStorage } from '@cindy/device-link-sharing/repositories';
+import { ID_PATTERN, KEY_PATTERN } from '@aibert/agent-net-protocol';
+import { AppError } from '@aibert/device-link-sharing/errors';
+import type { SharingStorage } from '@aibert/device-link-sharing/repositories';
 import type { IncomingMessage } from 'node:http';
 import { createAgentNetSharing, type SharingHost } from './sharing.js';
 import { verifyRequestProof } from './identity.js';

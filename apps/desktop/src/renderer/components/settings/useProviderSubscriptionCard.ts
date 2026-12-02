@@ -5,9 +5,9 @@ import { isOpenCodeGoProviderView } from '../../../shared/opencodeGoUsage';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import type { ProviderView } from '@cindy/model-providers';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
+import type { ProviderView } from '@aibert/model-providers';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import {
   useAccountUsage,
   requestCodexAccountRefresh,

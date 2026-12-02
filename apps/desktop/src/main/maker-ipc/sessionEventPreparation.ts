@@ -1,15 +1,15 @@
 import { beginCompanyTurn } from '../usage/companyTokenFacts.js';
 import { NATIVE_HISTORY_CHECKPOINT } from '../remote-agent/nativeHistoryTransfer.js';
-import { NATIVE_SUBSCRIPTION_ACCOUNT } from '@cindy/maker-core';
+import { NATIVE_SUBSCRIPTION_ACCOUNT } from '@aibert/maker-core';
 import { taskResultClientIdForInput } from '../../shared/botCollaboration.js';
 import { readChannelToolScope } from '../im/shared/channelToolScope.js';
 import { isQuietScheduledOutput, revealScheduledOutput } from '../scheduler-host/silent-output.js';
 import { captureTurnUsageContext, type TurnUsageContext } from './turnUsageContext.js';
 import { contextSnapshotForStatus, isContextCompactionSnapshot } from './sessionContextSnapshot.js';
 import type { BotCompactRuntimeRefreshCoordinator } from './botCompactRuntimeRefresh.js';
-import type { AgentEvent, SendOrigin, Session } from '@cindy/maker-core';
+import type { AgentEvent, SendOrigin, Session } from '@aibert/maker-core';
 
-import { isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
+import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
 
 import type { AgentMeta } from '../../renderer/lib/ccAgent.types';
 import { readTerminalTurnErrorSignals } from './terminalTurnErrorSignals.js';
@@ -197,7 +197,7 @@ export function prepareSessionEvent(
           // Retain provenance for the existing quiet completion notification policy.
           botTaskCoordination: taskCoordination && !event.runtimeRecovery,
           // The user input this turn answers; companion chats can show it above the reply
-          // (cindy-bots-runtime.md「回复对应的消息」). Hidden trigger inputs are skipped on display.
+          // (bot-runtime.md「回复对应的消息」). Hidden trigger inputs are skipped on display.
           replyToClientId: activeInputId,
           // A group-lane turn is delivered into the group chat; its hidden Session never
           // raises completion/error attention of its own (docs/product-rules/bot-group-chat.md §3).

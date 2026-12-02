@@ -1,5 +1,5 @@
-import { truncateChannelHistory, channelHistoryTime, CHANNEL_HISTORY_ATTACHMENT_TEXT_MAX_CHARS } from '@cindy/slack-hook-protocol';
-import { quotedMessageNote, type IMMessageEvent } from '@cindy/im';
+import { truncateChannelHistory, channelHistoryTime, CHANNEL_HISTORY_ATTACHMENT_TEXT_MAX_CHARS } from '@aibert/slack-hook-protocol';
+import { quotedMessageNote, type IMMessageEvent } from '@aibert/im';
 import { createFenceNeutralizer } from './groupWindowCore';
 
 const neutralize = createFenceNeutralizer(['reply_context']);

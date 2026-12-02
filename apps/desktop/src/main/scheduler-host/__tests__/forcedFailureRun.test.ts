@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { FireContext, Schedule, ScheduleRun, ScheduleRunner } from '@cindy/maker-scheduler';
+import type { FireContext, Schedule, ScheduleRun, ScheduleRunner } from '@aibert/maker-scheduler';
 
 import { buildForcedFailureRun, deliverForcedFailureNotification } from '../forcedFailureRun';
 import { createSchedulerHost } from '../index';

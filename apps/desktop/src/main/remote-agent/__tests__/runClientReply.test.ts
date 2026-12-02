@@ -4,7 +4,7 @@
  */
 import { randomBytes, randomUUID } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import { DeviceLinkError, parseRemoteAgentRequest, REMOTE_AGENT_INVOKE_TIMEOUT_MS, type RemoteAgentPayload } from '@cindy/device-link';
+import { DeviceLinkError, parseRemoteAgentRequest, REMOTE_AGENT_INVOKE_TIMEOUT_MS, type RemoteAgentPayload } from '@aibert/device-link';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createDeviceUnresponsiveError } from '../../device-link/responsivenessTracker';

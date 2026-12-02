@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 
 import {
   MOBILE_REMOTE_RESOURCE_PRIMITIVES,

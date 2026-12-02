@@ -2,7 +2,7 @@
 
 由 Forge plain 模板生成的本地测试插件，无网络、文件或模型调用权限。
 需要包含本次 `cindyUI.pickModel` 改动的 Desktop 开发构建，重启后加载新增 preload。
-`minCindyVersion` 只标识基础插件形态；新接口尚未发布，页面通过函数检查明确提示旧宿主。
+`minHostVersion` 只标识基础插件形态；新接口尚未发布，页面通过函数检查明确提示旧宿主。
 
 用 `ghost_forge_pack` 打包本目录，手动导入生成的 `.cindy` 文件后，打开「模型选择器体验」
 侧栏页签或一级主视图。首次安装走 Cindy 的正常确认流程。

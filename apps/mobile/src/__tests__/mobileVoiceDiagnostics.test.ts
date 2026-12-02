@@ -7,7 +7,7 @@ vi.mock('@/auth/secureStorage', () => ({
 }));
 vi.mock('@/session/mobileRealtimeAudio', () => ({ startMobileRealtimeAudio: vi.fn() }));
 
-import type { AsrEvent, AsrProvider, AudioTrace, RefinementResult } from '@cindy/voice-input-core';
+import type { AsrEvent, AsrProvider, AudioTrace, RefinementResult } from '@aibert/voice-input-core';
 import { setMobileDebugSink } from '@/debug/mobileDebugLog';
 import { serializeMobileDebugRecord } from '@/debug/mobileDebugRecord';
 import type { StoredMobileVoiceCredential } from '@/session/mobileVoiceCredentialStore';

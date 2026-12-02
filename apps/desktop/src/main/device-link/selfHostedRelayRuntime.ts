@@ -1,7 +1,7 @@
 /**
  * 自建中转服务的桌面端运行时(docs/self-hosted-relay-plan.md)。
  *
- * - 在这台电脑上开启中转(方式 B):Cindy 主进程内运行 `@cindy/device-link-relay`,本机作为主人设备
+ * - 在这台电脑上开启中转(方式 B):Cindy 主进程内运行 `@aibert/device-link-relay`,本机作为主人设备
  *   连 `http://127.0.0.1:<端口>`;别的设备怎么访问到这台电脑由用户保证,Cindy 只列出本机地址。
  * - 部署到自己的服务器(方式 C):经已配置的 SSH 主机安装同一个中转内核,自动申请证书;本机是主人,
  *   远程生成加入链接、审批设备、升级与卸载(selfHostedRelayDeploy.ts)。可以部署到多台服务器(一台一个);
@@ -46,15 +46,15 @@ import {
   type RelayFetch,
   type RelayJoinLink,
   type RelaySigningKey,
-} from '@cindy/device-link';
-import { nodeRelayAuthCrypto as crypto } from '@cindy/device-link/node-relay-crypto';
+} from '@aibert/device-link';
+import { nodeRelayAuthCrypto as crypto } from '@aibert/device-link/node-relay-crypto';
 import {
   createDeviceCredential,
   hashSecret,
   initializeRelay,
   startRelayServer,
   type RelayServerHandle,
-} from '@cindy/device-link-relay';
+} from '@aibert/device-link-relay';
 import * as authManager from '../authManager.js';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 import { createLogger } from '../logger.js';
@@ -95,10 +95,10 @@ import {
   restartDeviceLinkForRelayChange,
   setKeepAwakeEnabled,
 } from './index.js';
-import { AGENT_NET_SWITCH_CHANNEL, normalizeAgentNetReportedName, PEER_APP_UPDATE_CHANNEL } from '@cindy/device-link';
+import { AGENT_NET_SWITCH_CHANNEL, normalizeAgentNetReportedName, PEER_APP_UPDATE_CHANNEL } from '@aibert/device-link';
 import { createAgentNetRemoteSwitch, type AgentNetRemoteSwitch } from './agentNetRemoteSwitch.js';
 import { isAgentNetOnlyRelay } from './selfHostedRelayRouting.js';
-import type { AgentNetSwitchDisableBlock } from '@cindy/device-link';
+import type { AgentNetSwitchDisableBlock } from '@aibert/device-link';
 import { getDeviceLinkInvokeContext } from './invoke-context.js';
 import { providerShareLinkApp } from './providerShareApi.js';
 import {
@@ -125,13 +125,13 @@ import {
   uninstallRelayFromServer,
 } from './selfHostedRelayDeploy.js';
 import { refreshRelayCertificatesSoon } from './selfHostedRelayFrameAuth.js';
-import { createJoinRequest, startAgentNetRelay, tenantVerifyCode, verifyJoinPairingProof, verifyTenantPairingProof, type JoinRequest, type TenantJoinRequest } from '@cindy/agent-net-relay';
-import { createNotificationBridge } from '@cindy/agent-net-relay/notification-bridge';
-import { createAgentNetSharingAuth, type SharingAuthConfig } from '@cindy/agent-net-relay/sharing-auth';
+import { createJoinRequest, startAgentNetRelay, tenantVerifyCode, verifyJoinPairingProof, verifyTenantPairingProof, type JoinRequest, type TenantJoinRequest } from '@aibert/agent-net-relay';
+import { createNotificationBridge } from '@aibert/agent-net-relay/notification-bridge';
+import { createAgentNetSharingAuth, type SharingAuthConfig } from '@aibert/agent-net-relay/sharing-auth';
 import { getClientEndpoint, getClientEndpointForRealm, loadClientEndpointsForRealm } from '../clientEndpointsService.js';
 import { hostJoinBaseUrl, suggestedRelayUrls as suggestedUrls } from './selfHostedRelayAddress.js';
-import { AgentNetClientError, submitJoin, pollJoin, submitTenantJoin, pollTenantJoin, type AgentNetClient } from '@cindy/agent-net-relay/client';
-import { startRelayGateway } from '@cindy/agent-net';
+import { AgentNetClientError, submitJoin, pollJoin, submitTenantJoin, pollTenantJoin, type AgentNetClient } from '@aibert/agent-net-relay/client';
+import { startRelayGateway } from '@aibert/agent-net';
 import { agentNetClientForRelay, approveAgentNetMember, createAgentNetTenantRequest, isAgentNetActive, ensureOwnerAgentNetBootstrap, memberAgentNetIdentity, memberAgentNetSecrets, officialAgentNetRemoved, onAgentNetRemoved } from './agentNetRuntime.js';
 import { readDeviceLinkSettings, updateDeviceLinkSetting, type DeviceLinkSettings } from './settings-store.desktop.js';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending, onAppSessionInvalidated } from '../appSessionState.js';

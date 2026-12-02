@@ -51,7 +51,7 @@ export const messages = {
     },
   },
   // (inbound.skipped removed — orchestrator owns the wording for "pure
-  // unsupported" / "mixed unsupported" replies; @cindy/im just emits the raw
+  // unsupported" / "mixed unsupported" replies; @aibert/im just emits the raw
   // entries via IMMessageEvent.unsupported.)
   /** Throttled streaming card placeholder texts. */
   streaming: {

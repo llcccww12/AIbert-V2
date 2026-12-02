@@ -21,7 +21,7 @@ import {
   type Envelope,
   type LinkOpenPayload,
   type PushPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   historyPrefetchVersion,
   historyViewLeaves,
@@ -29,7 +29,7 @@ import {
   type HistoryMessageSource,
   type HistoryViewController,
   type HistoryWorkPatch,
-} from '@cindy/maker-shared/message-window';
+} from '@aibert/maker-shared/message-window';
 import path from 'node:path';
 import { capToolResultTextForPersist } from '../../shared/toolResultPersistCap';
 import { readHarnessSwitches } from './switches';
@@ -242,7 +242,7 @@ function visibleTools(random: () => number): VisibleTool[] {
       result: 'File created successfully at: /workspace/demo/src/lib/http.ts' },
     { toolName: 'TodoWrite', input: { todos: Array.from({ length: 5 }, (_, i) => ({ content: zhProse(random, 24), status: i < 2 ? 'completed' : i === 2 ? 'in_progress' : 'pending', activeForm: zhProse(random, 20) })) },
       result: 'Todos have been modified successfully. Ensure that you continue to use the todo list to track your progress. Please proceed with the current tasks if applicable' },
-    { toolName: 'mcp__cindy__ghost_call', input: { ghost_id: 'demo-plugin', tool: 'search', args: { query: zhProse(random, 12) } },
+    { toolName: 'mcp__aibert__ghost_call', input: { ghost_id: 'demo-plugin', tool: 'search', args: { query: zhProse(random, 12) } },
       result: JSON.stringify({ ok: true, items: Array.from({ length: 24 }, (_, i) => ({ id: `item-${i}`, title: zhProse(random, 18), snippet: zhProse(random, 60) })) }) },
     { toolName: 'Bash', input: { command: 'pnpm vitest run test/http.test.ts', description: zhProse(random, 12) },
       result: codeText(random, 1_536), isError: true },

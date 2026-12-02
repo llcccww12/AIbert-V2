@@ -3,8 +3,8 @@ import {
   sharedTaskHostPeer,
   type RemoteDisabledPeerCooldown,
   type SharedTaskListItem,
-} from '@cindy/device-link';
-import { filterCindyMakeSharedTasks } from '@cindy/maker-shared/cindy-make-feature';
+} from '@aibert/device-link';
+import { filterAIbertMakeSharedTasks } from '@aibert/maker-shared/aibert-make-feature';
 import { mobileDebugLog } from '@/debug/mobileDebugLog';
 import { remoteSessionStore } from '@/session/remoteSessionStore';
 import type { RemoteSession } from '@/session/types';
@@ -60,7 +60,7 @@ export function filterVisibleSharedTasks(
 ) {
   const deviceId = (task: SharedTaskListItem) => task.ownerAccountId === ownerAccountId
     ? task.hostDeviceId : sharedTaskHostPeer(task.sharedTaskId, task.hostDeviceId);
-  return filterCindyMakeSharedTasks(tasks, {
+  return filterAIbertMakeSharedTasks(tasks, {
     isCurrent,
     onHiddenTask: task => task.ownerAccountId === ownerAccountId
       ? Promise.resolve() : leaveHiddenSharedTask(task, link.closeLink, leave, isCurrent),

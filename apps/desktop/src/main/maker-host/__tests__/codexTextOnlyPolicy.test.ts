@@ -1,10 +1,10 @@
-import { sanitizeXaiTools } from '@cindy/model-compat';
+import { sanitizeXaiTools } from '@aibert/model-compat';
 import WebSocket, { WebSocketServer } from 'ws';
 import { createServer, type Server } from 'node:http';
 import { once } from 'node:events';
 import { Agent, fetch as undiciFetch, type RequestInit } from 'undici';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createAnthropicCompatProxy, type ProxyHandle } from '@cindy/anthropic-compat-proxy';
+import { createAnthropicCompatProxy, type ProxyHandle } from '@aibert/anthropic-compat-proxy';
 import { clearCodexTextOnlyPolicies, codexTextOnlyRequestGuard, codexTextOnlyWebSocketTransforms, createCodexTextOnlyResponseGuard, isCodexTextOnly, registerCodexTextOnlyPolicy, validateCodexTextOnlyResponse } from '../codex-text-only-policy';
 
 // Every proxy binds a random port in 49152-65535, so a new proxy can land on the

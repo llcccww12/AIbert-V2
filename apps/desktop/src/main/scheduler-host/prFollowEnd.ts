@@ -7,8 +7,8 @@
  * Ending reuses the schedule deadline: the timed run sets `expireAt` and reports skipped,
  * and the engine's ordinary replan turns the row `expired` (history kept, nothing deleted).
  */
-import type { Schedule } from '@cindy/maker-scheduler';
-import { schedulePrTriggers } from '@cindy/maker-scheduler/pr-trigger';
+import type { Schedule } from '@aibert/maker-scheduler';
+import { schedulePrTriggers } from '@aibert/maker-scheduler/pr-trigger';
 
 /** Time after a merge for the follow-up's own post-merge round before the host ends it. */
 export const PR_FOLLOW_END_GRACE_MS = 2 * 60 * 60_000;

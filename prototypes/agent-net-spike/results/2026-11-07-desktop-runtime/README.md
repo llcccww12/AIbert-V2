@@ -57,14 +57,14 @@ Windows → Podman VM 发布 UDP 的链路此前超时；本次明确从 Linux �
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @cindy/agent-net typecheck
-pnpm --filter @cindy/agent-net-protocol typecheck
-pnpm --filter @cindy/agent-net-relay typecheck
-pnpm --filter @cindy/device-link exec tsc --noEmit
+pnpm --filter @aibert/agent-net typecheck
+pnpm --filter @aibert/agent-net-protocol typecheck
+pnpm --filter @aibert/agent-net-relay typecheck
+pnpm --filter @aibert/device-link exec tsc --noEmit
 pnpm --dir apps/desktop typecheck
-node scripts/test-workspaces.mjs --tier unit --workspace @cindy/device-link,@cindy/device-link-relay,@cindy/agent-net-protocol,@cindy/agent-net-relay
-node scripts/test-workspaces.mjs --tier integration --workspace @cindy/agent-net,@cindy/agent-net-relay
-pnpm --filter @cindy/device-link-relay run interop
+node scripts/test-workspaces.mjs --tier unit --workspace @aibert/device-link,@aibert/device-link-relay,@aibert/agent-net-protocol,@aibert/agent-net-relay
+node scripts/test-workspaces.mjs --tier integration --workspace @aibert/agent-net,@aibert/agent-net-relay
+pnpm --filter @aibert/device-link-relay run interop
 pnpm --dir apps/desktop exec vitest run src/main/device-link/__tests__/agentNetRuntime.test.ts src/main/device-link/__tests__/selfHostedRelayRuntime.test.ts src/main/device-link/__tests__/selfHostedRelayConfig.test.ts src/main/device-link/__tests__/selfHostedRelayDeploy.test.ts src/main/device-link/__tests__/deviceLinkApi.test.ts src/renderer/features/remote-connection-v2/__tests__/topologyModel.test.ts
 node --test scripts/__tests__/remote-bundle-inputs.test.mjs scripts/__tests__/test-workspaces.test.mjs
 pnpm --dir apps/desktop build:remote-bundles

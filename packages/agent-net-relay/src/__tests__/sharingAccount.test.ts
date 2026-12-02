@@ -12,7 +12,7 @@
  */
 import { expect, it, vi } from 'vitest';
 import type { IncomingMessage } from 'node:http';
-import { emptySharingState, type SharingState } from '@cindy/device-link-sharing/repositories';
+import { emptySharingState, type SharingState } from '@aibert/device-link-sharing/repositories';
 import { createAgentNetSharing, sameAccount } from '../sharing.js';
 
 it('accepts a peer-region account only for its own network on a shared relay', () => {

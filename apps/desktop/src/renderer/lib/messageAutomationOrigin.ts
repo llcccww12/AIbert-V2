@@ -3,7 +3,7 @@ import type {
   MessageSchedulerOrigin,
   StoredMessageOrigin,
 } from '@/lib/ccAgent.types';
-import { readMessageSourceGroupRequest, readMessageSourceGroupThread } from '@cindy/maker-shared/message-source';
+import { readMessageSourceGroupRequest, readMessageSourceGroupThread } from '@aibert/maker-shared/message-source';
 
 /**
  * 把落库的 agentMeta.origin 投影成气泡来源标签。

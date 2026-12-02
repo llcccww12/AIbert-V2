@@ -6,7 +6,7 @@ import type {
   ProviderShareInsights,
   ProviderShareQuotaAccount,
 } from '../../../src/shared/providerShareInsights';
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import { DEFAULT_REMOTE_AGENT_LIMITS, type RemoteAgentLimitsView } from '../../../src/shared/remoteAgentLimits';
 import type { ProviderGroupConfig, ProviderGroupView } from '../../../src/shared/providerGroup';
 

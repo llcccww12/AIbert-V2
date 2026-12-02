@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Provider } from '@cindy/model-providers';
+import type { Provider } from '@aibert/model-providers';
 
 import {
   COMMAND_CODE_CREDITS_ENDPOINT,

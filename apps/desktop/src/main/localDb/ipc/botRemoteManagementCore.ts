@@ -1,4 +1,4 @@
-import type { RemoteCollectionDescriptor } from '@cindy/device-link';
+import type { RemoteCollectionDescriptor } from '@aibert/device-link';
 import { BOT_SETTINGS_ACTION_ID } from '../../../shared/botRemoteSettings.js';
 import { editorCopy } from './botRemoteEditors.js';
 import {

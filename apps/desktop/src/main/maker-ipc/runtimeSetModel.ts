@@ -1,6 +1,6 @@
 import { withRehydrateCloseSuppressed } from '../maker-host/rehydrateCloseSuppression.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
-import type { AgentKind, Effort, EngineKind } from '@cindy/maker-core';
+import type { AgentKind, Effort, EngineKind } from '@aibert/maker-core';
 import { hasBuiltinAgentKind } from '../maker-host/engineKind.js';
 
 import {
@@ -25,7 +25,7 @@ interface RuntimeSetModelSession {
   remoteHostId?: string | null;
   codexProxyActive?: boolean | null;
   codexThreadModelProviderId?: string | null;
-  codexCindyRemoteCompactionCompatible?: boolean | null;
+  codexAIbertRemoteCompactionCompatible?: boolean | null;
   model: string;
   setModel: (
     model: string,
@@ -241,7 +241,7 @@ export async function applyRuntimeSetModelChange(
         nextModel: model,
         currentCodexProxyActive: sess.codexProxyActive,
         currentCodexThreadModelProviderId: sess.codexThreadModelProviderId,
-        currentCodexCindyRemoteCompactionCompatible: sess.codexCindyRemoteCompactionCompatible,
+        currentCodexCindyRemoteCompactionCompatible: sess.codexAIbertRemoteCompactionCompatible,
         codexAuthInjection: input.codexAuthInjection,
       })
     : false;

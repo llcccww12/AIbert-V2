@@ -3,7 +3,7 @@
 import path from 'node:path';
 
 import { and, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
-import type { QuerySessionEntry } from '@cindy/slack-hook-protocol';
+import type { QuerySessionEntry } from '@aibert/slack-hook-protocol';
 
 import { getDbClient } from '../localDb/client/current.js';
 import { sessions } from '../localDb/schema.js';

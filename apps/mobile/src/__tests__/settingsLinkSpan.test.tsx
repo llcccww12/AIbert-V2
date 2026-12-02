@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createElement, type ReactNode } from 'react';
 import { executeRenderer, rendererFunction, rendererSource } from './fixtures/messageRendererComponents';
-import { parseSettingsNavigationUrl } from '@cindy/maker-shared/settings-navigation';
+import { parseSettingsNavigationUrl } from '@aibert/maker-shared/settings-navigation';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { SettingsLinkSpan } from '../session/SettingsLinkSpan';

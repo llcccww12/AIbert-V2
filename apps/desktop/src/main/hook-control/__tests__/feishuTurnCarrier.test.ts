@@ -16,7 +16,7 @@ import {
   type HookMessage,
   type HookMessageOpMessage,
   type MessageOpResultPayload,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 
 import { createOfficialFeishuTurnCarrier } from '../feishuTurnCarrier';
 import { createMsgOpResultRouter, isTelegramTurnOpId } from '../telegramMsgOp';

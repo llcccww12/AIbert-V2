@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assertPluginTaskResult } from '../pluginTaskService.js';
-import { handlePluginTaskRequest } from '../../cindy-brain/taskSlot.js';
+import { handlePluginTaskRequest } from '../../plugin-runtime/taskSlot.js';
 import type { InstalledGhost } from '../../../shared/ghost.js';
 
 describe('collaboration results across the plugin task pipe', () => {

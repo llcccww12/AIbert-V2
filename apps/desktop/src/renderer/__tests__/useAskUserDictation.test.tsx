@@ -2,7 +2,7 @@
 
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { VoiceInputRendererEvent } from '@cindy/voice-input-core';
+import type { VoiceInputRendererEvent } from '@aibert/voice-input-core';
 
 import { useAskUserDictation } from '../components/new-chat/useAskUserDictation';
 import { resolveVoiceInputStartGuards } from '@/voice-input/startGuards';

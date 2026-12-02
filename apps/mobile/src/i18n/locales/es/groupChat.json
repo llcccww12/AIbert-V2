@@ -17,7 +17,7 @@
   "organizer": "Organizador",
   "waitingConfirm": "{{name}} está esperando tu visto bueno",
   "assistantDevice": {
-    "title": "La Cindy del grupo espera a que elijas un equipo",
+    "title": "La AIbert del grupo espera a que elijas un equipo",
     "onlyYou": "Solo tú puedes verlo",
     "request": "«{{request}}» empieza en cuanto elijas un equipo.",
     "requestUnknown": "Tu solicitud empieza en cuanto elijas un equipo.",
@@ -129,8 +129,8 @@
     "runtimeFailureReason": {
       "unclaimed_timeout": {
         "summary": "{{name}} no empezó a procesar dentro del plazo de espera. Esta solicitud ha finalizado.",
-        "advice": "Pide al propietario del amigo que compruebe que Cindy está funcionando y que su ordenador tiene conexión de red.",
-        "details": "Cuando Cindy y la conexión vuelvan a funcionar, envía el mensaje de nuevo."
+        "advice": "Pide al propietario del amigo que compruebe que AIbert está funcionando y que su ordenador tiene conexión de red.",
+        "details": "Cuando AIbert y la conexión vuelvan a funcionar, envía el mensaje de nuevo."
       }
     },
     "runtimeFailure": {
@@ -198,7 +198,7 @@
       "ATTACHMENTS_DOWNLOAD_FAILED": "Algunos adjuntos no llegaron a {{name}} por un fallo de descarga. Vuelve a enviar los archivos necesarios para esta solicitud.",
       "ATTACHMENTS_LIMIT_REACHED": "Algunos adjuntos no llegaron a {{name}} por el límite de adjuntos. Vuelve a enviar los archivos necesarios para esta solicitud.",
       "ATTACHMENTS_DOWNLOAD_FAILED_AND_LIMIT_REACHED": "Algunos adjuntos no llegaron a {{name}} por un fallo de descarga y por el límite de adjuntos. Vuelve a enviar los archivos necesarios para esta solicitud.",
-      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, conecta tu Cindy para que Cindy pueda trabajar por ti (ahora no tienes ningún Cindy conectado).",
+      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, conecta tu AIbert para que AIbert pueda trabajar por ti (ahora no tienes ningún AIbert conectado).",
       "GROUP_ASSISTANT_DEVICE_REQUIRED": "{{name}}, elige un equipo para este grupo para continuar con la solicitud.",
       "GROUP_ASSISTANT_DEVICE_OFFLINE": "El equipo que {{name}} eligió para este grupo está desconectado."
     }
@@ -350,7 +350,7 @@
     "mentionUnavailable": "Un miembro mencionado ya no está disponible. Elige a quién mencionar antes de volver a enviar.",
     "mentionAmbiguous": "Hay más de un miembro llamado «{{name}}». Elige a quién te refieres en la lista de @.",
     "notFound": "Este chat grupal ya no existe",
-    "hostNotReady": "Cindy todavía se está preparando. Inténtalo de nuevo en un momento.",
+    "hostNotReady": "AIbert todavía se está preparando. Inténtalo de nuevo en un momento.",
     "planOpen": "Hay una división del trabajo en curso. Finalízala o detenla antes de iniciar otra.",
     "planClosed": "Este plan ya finalizó o fue actualizado.",
     "invalidAttachment": "Este archivo adjunto no se puede leer. Selecciónalo de nuevo y envíalo.",
@@ -613,7 +613,7 @@
     "accessTools": "Puede usar herramientas e información",
     "memberPermissions": "Permisos de los miembros",
     "replies": "Cómo responden los amigos",
-    "assistant": "Cindy del grupo",
+    "assistant": "AIbert del grupo",
     "assistantHint": "Trabaja en el ordenador de quien la menciona con @.",
     "replyModeMentionedNote": "Los amigos no responden a menos que alguien los mencione con @.",
     "work": "Repartos de trabajo",

@@ -27,7 +27,7 @@ import {
   reconcileScheduledModelRouteBeforeBaseline,
   type ScheduledModelSelection,
 } from '../scheduledModelSelection';
-import { authorizeSharedTaskOperation } from '@cindy/device-link';
+import { authorizeSharedTaskOperation } from '@aibert/device-link';
 import type { SharedTaskPeerCapture } from '../../device-link/sharedTaskDispatch';
 import { createSharedTaskSettingGuard } from '../sharedTaskSetting';
 import { isTrustedAppRendererEventForLocation } from '../../security/trustedAppRenderer';

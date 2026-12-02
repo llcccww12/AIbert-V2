@@ -157,7 +157,7 @@ use the current GitHub CLI identity on each prepare. `base` defaults to the repo
 
 ### macOS input permission identity
 
-Signed personal runtimes also embed `cindy-macos-desktop-input` under
+Signed personal runtimes also embed `aibert-macos-desktop-input` under
 `Contents/Resources/tools/remote-desktop`, signed with the shell's developer certificate.
 The native receipt declares `capabilities.desktopInput`; source-mode Main then uses that
 sealed executable instead of compiling an ad-hoc copy in the profile cache. A declared but
@@ -497,7 +497,7 @@ The client must already be a checked-out application (for a new setup, create a 
     "clientDir": "../personal-client",
     "stagingDir": "../personal-staging",
     "stateDir": "../personal-state",
-    "dataDir": "/Users/your-user/Library/Application Support/CindyGlobal",
+    "dataDir": "/Users/your-user/Library/Application Support/AIbertGlobal",
     "node": "/path/to/neutral/node/bin/node",
     "toolPaths": ["/path/to/neutral/node/bin", "/opt/homebrew/bin"],
     "installedApp": "/Applications/Cindy.app",

@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { UnifiedModelEntry } from '@cindy/model-providers';
+import type { UnifiedModelEntry } from '@aibert/model-providers';
 
 import { cn } from '@/lib/utils';
 import { MODEL_HARNESS_COLOR } from '@/lib/modelHarnessPresentation';

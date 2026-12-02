@@ -1,4 +1,4 @@
-import { readAgentInputReferences } from '@cindy/maker-shared/agent-input-projection';
+import { readAgentInputReferences } from '@aibert/maker-shared/agent-input-projection';
 import type { JSONContent } from '@tiptap/core';
 
 import type { ComposerDraft } from '@/lib/composerDraftStore';

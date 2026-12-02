@@ -1,6 +1,6 @@
-import { ANTIGRAVITY_MARK_DATA_URL } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_DATA_URL } from '@aibert/maker-shared/branding';
 import { useState } from 'react';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { mountPage, subscription } from '../../ui-page/harness';
 import { ModelSelector, ModelSelectorContent } from '../../../src/renderer/components/new-chat/ModelSelector';
 import type { PluginEngineView } from '../../../src/shared/pluginEngines';
@@ -179,9 +179,9 @@ function AgentModes() {
 
 const antigravityEngines: PluginEngineView[] = [
   {
-    key: '_root__cindy-antigravity-acp:agy',
-    providerId: 'acp-plugin:_root__cindy-antigravity-acp:agy',
-    ghostId: '_root__cindy-antigravity-acp',
+    key: '_root__aibert-antigravity-acp:agy',
+    providerId: 'acp-plugin:_root__aibert-antigravity-acp:agy',
+    ghostId: '_root__aibert-antigravity-acp',
     harnessId: 'agy',
     name: 'Antigravity',
     iconDataUrl: ANTIGRAVITY_MARK_DATA_URL,
@@ -266,7 +266,7 @@ void mountPage({
       onProvidersChanged: subscription('providersChanged'),
       getPluginEngineUsage: async (engineKey: string) => {
         const now = Date.now();
-        if (engineKey === '_root__cindy-antigravity-acp:agy') {
+        if (engineKey === '_root__aibert-antigravity-acp:agy') {
           return {
             updatedAt: now,
             windows: [

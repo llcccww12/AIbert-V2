@@ -1,9 +1,9 @@
 import * as SecureStore from "expo-secure-store";
-import { accountVaultKey } from "@cindy/auth-client";
+import { accountVaultKey } from "@aibert/auth-client";
 import {
   parsePluginOauthPeerIdentity,
   type PluginOauthAction,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import type { MobileAuthOwnerGeneration } from "@/auth/authOwnerGeneration";
 import { authenticateMobilePluginOauth } from "./pluginOauthClient";
 import { pinMobilePluginIdentity } from "./pluginOauthPins";

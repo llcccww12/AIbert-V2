@@ -1,7 +1,7 @@
 /**
  * 同一任务里的 Cindy 保底压缩执行器。
  *
- * 决定是否交接重建见 cindyContextCompression.ts。这里只执行：
+ * 决定是否交接重建见 aibertContextCompression.ts。这里只执行：
  * 关 live handle、context_rebuild 交接与一次安全续接／无副作用重放。
  */
 
@@ -18,19 +18,19 @@ import {
   isUnsupportedRequestOptionErrorMessage,
   unsupportedRequestOptionCompatOverride,
   UNSUPPORTED_REQUEST_OPTION_REASON,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import {
   projectAgentFacingText,
   readAgentInputReferences,
   type AgentSendToSessionHint,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 
 import {
   assessModelSwitchContext,
   MODEL_WINDOW_SWITCH_FORCE_REBUILD_PCT,
   shouldHandoffAfterContextAssessment,
 } from '../../shared/modelSwitchAssessment.js';
-import { decideCindyCompression } from './cindyContextCompression.js';
+import { decideCindyCompression } from './aibertContextCompression.js';
 import {
   buildHandoff,
   type HandoffCoverage,
@@ -40,13 +40,13 @@ import {
   type HandoffSourceMessage,
   type HandoffWireMessage,
 } from './agentHandoff.js';
-import { readMessageSourceDevice } from '@cindy/maker-shared/message-source';
+import { readMessageSourceDevice } from '@aibert/maker-shared/message-source';
 import { buildClientEnvironmentNote } from './mobileClientPromptNote.js';
 import { buildWireMessageSourceNote } from './messageSourceNote.js';
 import { isPiPromptRpcTimeoutError } from '../../shared/inputError.js';
 import { isEmptyModelChangeMarker } from './recoveryCoordinator.js';
 import { isTerminalTurnErrorEvent } from './sessionTurnActivityTracker.js';
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 export { isPiPromptRpcTimeoutError } from '../../shared/inputError.js';
 
 const SYNTHETIC_TRIGGER_PREFIX = '[UI_ACTION_TRIGGER]';

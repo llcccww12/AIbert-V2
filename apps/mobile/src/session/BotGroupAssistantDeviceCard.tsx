@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { EyeOff } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import type { BotGroupRemoteActionId, BotGroupRemoteChatData } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupRemoteActionId, BotGroupRemoteChatData } from '@aibert/maker-shared/botGroupChat';
 import { Text } from '@/components/AppText';
 import { MainWindowActionButton } from '@/components/MobilePrimitives';
 import { useTheme, useThemedStyles, type ThemeColors } from '@/theme';

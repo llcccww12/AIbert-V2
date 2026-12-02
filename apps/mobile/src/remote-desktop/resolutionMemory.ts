@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // Shared with the Desktop viewer window.
-export { findRememberedMode } from "@cindy/device-link";
+export { findRememberedMode } from "@aibert/device-link";
 
 // Non-secret, phone-local: the last display choice this phone made for one
 // monitor of one computer. The host still restores its own display on
@@ -15,7 +15,7 @@ export type RememberedResolution =
 
 let writes: Promise<void> = Promise.resolve();
 const storageKey = (deviceId: string, displayId: string) =>
-  `cindy.mobile.remote-desktop.resolution.v1.${encodeURIComponent(deviceId)}.${encodeURIComponent(displayId)}`;
+  `aibert.mobile.remote-desktop.resolution.v1.${encodeURIComponent(deviceId)}.${encodeURIComponent(displayId)}`;
 
 /** `null` forgets the choice, so the computer keeps its own display next time. */
 export function rememberResolution(

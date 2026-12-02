@@ -7,7 +7,7 @@
  * assistant。
  */
 
-import { isSubagentParentToolUseId } from '@cindy/maker-shared/message-render';
+import { isSubagentParentToolUseId } from '@aibert/maker-shared/message-render';
 
 export interface TitleMessageCandidate {
   role: 'user' | 'assistant';

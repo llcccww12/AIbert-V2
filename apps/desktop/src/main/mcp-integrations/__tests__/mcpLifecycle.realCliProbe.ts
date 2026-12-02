@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { Logger } from '@cindy/maker-core';
-import type { LiziMcpSessionContext } from '@cindy/mcps';
+import type { Logger } from '@aibert/maker-core';
+import type { LiziMcpSessionContext } from '@aibert/mcps';
 
 import {
   startCodexHttpBridge,

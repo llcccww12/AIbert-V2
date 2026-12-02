@@ -1,4 +1,4 @@
-import type { BotGroupMessageView, BotGroupQuoteView } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupMessageView, BotGroupQuoteView } from '@aibert/maker-shared/botGroupChat';
 import type { DurableOutboxRecord, DurableOutboxStore } from '@/session/durableOutbox';
 import { buildOutboxItem } from '@/session/sessionOutbox';
 import { chatAccessLost, chatRejection, chatThreadMetadata, type ChatSendInput, type createChatServerClient } from './chatServerClient';

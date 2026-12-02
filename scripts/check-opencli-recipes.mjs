@@ -26,10 +26,10 @@ const server = await createServer({
 });
 try {
   const { catalog, loadAdapter } = await server.ssrLoadModule(
-    "/packages/opencli-vendor/cindy/index.ts",
+    "/packages/opencli-vendor/aibert/index.ts",
   );
   const failures = [];
-  const { upstreamCatalog, excludedSites, excludedCommands } = await server.ssrLoadModule('/packages/opencli-vendor/cindy/catalog.ts');
+  const { upstreamCatalog, excludedSites, excludedCommands } = await server.ssrLoadModule('/packages/opencli-vendor/aibert/catalog.ts');
   // Verify even deliberately excluded sources: full import and product selection
   // are separate contracts, and neither may silently lose a command.
   for (const entry of upstreamCatalog) {

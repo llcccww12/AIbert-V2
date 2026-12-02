@@ -1,4 +1,4 @@
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 import { createChannelTurnObserver } from './channelTurnSignal';
 import { isManagedSidecarProviderId } from '../../shared/localModelRuntime.js';
 import { ensureManagedOllamaReadyForSession } from '../local-model-runtime/preflight.js';

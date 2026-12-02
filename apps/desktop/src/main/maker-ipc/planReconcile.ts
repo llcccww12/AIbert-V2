@@ -23,7 +23,7 @@
 import {
   findLatestMessageTodoInsertion,
   type MessageRenderSourceMessageLike,
-} from '@cindy/maker-shared/message-render';
+} from '@aibert/maker-shared/message-render';
 
 export interface PlanReconcileCandidateRow {
   clientId: string;

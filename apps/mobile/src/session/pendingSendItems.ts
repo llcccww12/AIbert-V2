@@ -1,7 +1,7 @@
-import { isAnsweredAsyncQuestionClientId } from '@cindy/maker-shared/interaction';
-import { insertUnsentInputs } from '@cindy/maker-shared/agent-input-projection';
-import type { UnsentInput } from '@cindy/device-link';
-import { forwardedRequestDisplayText } from '@cindy/maker-shared/message-source';
+import { isAnsweredAsyncQuestionClientId } from '@aibert/maker-shared/interaction';
+import { insertUnsentInputs } from '@aibert/maker-shared/agent-input-projection';
+import type { UnsentInput } from '@aibert/device-link';
+import { forwardedRequestDisplayText } from '@aibert/maker-shared/message-source';
 /**
  * 待发送消息 → 消息流渲染项。
  * ---------------------------------------------------------------------------
@@ -19,19 +19,19 @@ import { forwardedRequestDisplayText } from '@cindy/maker-shared/message-source'
  * 未派发条目保持队列 / outbox 顺序。已派发气泡在分组前占据本地用户消息的位置，
  * 正式回流以同一个 clientId 原位替换，不比较控制端与主机的时钟。
  */
-import { queueItemVisibleText, type QueueRowPresentation } from '@cindy/maker-shared/queue';
-import { syntheticTriggerKind } from '@cindy/maker-shared/synthetic-trigger';
+import { queueItemVisibleText, type QueueRowPresentation } from '@aibert/maker-shared/queue';
+import { syntheticTriggerKind } from '@aibert/maker-shared/synthetic-trigger';
 import {
   isHookSchedulerOrigin,
   readMessageSourceDevice,
   readMessageSourcePlugin,
   sanitizeSourceName,
   type MessageSourceDevice,
-} from '@cindy/maker-shared/message-source';
+} from '@aibert/maker-shared/message-source';
 import {
   parseChatQuoteSegments,
   stripChatQuoteMarkerLines,
-} from '@cindy/maker-shared/chat-quotes';
+} from '@aibert/maker-shared/chat-quotes';
 import { i18n } from '@/i18n';
 import type { MobileOutboxDisplayItem, MobileOutboxThumb } from '@/session/sessionOutbox';
 import {
@@ -39,7 +39,7 @@ import {
   type SentInlineToken,
 } from '@/session/sentMessageAtoms';
 import type { QueuedRemoteMessage } from '@/session/types';
-import type { ChatReplyQuote } from '@cindy/maker-shared/chat-reply-quote';
+import type { ChatReplyQuote } from '@aibert/maker-shared/chat-reply-quote';
 import { queuedMessageReplyQuote } from '@/session/inputProjection';
 import { sentImageGalleryKey, type GetSentMessageImagePreview } from '@/session/sentMessageImagePreviews';
 import type { MobileMessageRenderItem } from '@/session/messageRenderModel';

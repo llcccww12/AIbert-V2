@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { app } from 'electron';
 import { eq } from 'drizzle-orm';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
-import type { Session } from '@cindy/maker-core';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import type { Session } from '@aibert/maker-core';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending, onAppSessionInvalidated } from './appSessionState.js';
 import { tryGetDbClient } from './localDb/client/current.js';
 import { sessions } from './localDb/schema.js';

@@ -1,4 +1,4 @@
-import { effectiveSourceIdForModel, getModel, modelSupportsFastMode, type AgentKind, type ProviderView } from '@cindy/model-providers';
+import { effectiveSourceIdForModel, getModel, modelSupportsFastMode, type AgentKind, type ProviderView } from '@aibert/model-providers';
 import { resolveNewTaskDefaultRoute, type NewTaskDraftSelection } from '../../shared/draftModelCalibration.js';
 
 /** Same default route for unattended runs regardless of which launcher owns the catalog. */

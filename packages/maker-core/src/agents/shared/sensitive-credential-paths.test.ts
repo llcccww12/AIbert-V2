@@ -89,8 +89,8 @@ describe("credential path policy", () => {
 
   it("protects plugin-engine isolated account dirs and Antigravity credential stores without blocking repo source paths", () => {
     for (const sensitive of [
-      "/Users/me/Library/Application Support/CindyGlobal/owners/abae59844621cadf5062/plugin-engine-accounts",
-      "/Users/me/Library/Application Support/CindyGlobal/owners/abae59844621cadf5062/plugin-engine-accounts/_root__cindy-antigravity-acp/agy/cindy-abae59844621-ef086271-bfe8-4fb6-a5c3-235fe8839270/.gemini/antigravity-cli/antigravity-oauth-token",
+      "/Users/me/Library/Application Support/AIbertGlobal/owners/abae59844621cadf5062/plugin-engine-accounts",
+      "/Users/me/Library/Application Support/AIbertGlobal/owners/abae59844621cadf5062/plugin-engine-accounts/_root__aibert-antigravity-acp/agy/cindy-abae59844621-ef086271-bfe8-4fb6-a5c3-235fe8839270/.gemini/antigravity-cli/antigravity-oauth-token",
       "C:\\Users\\me\\AppData\\Roaming\\Cindy\\owners\\owner1\\plugin-engine-accounts\\_root__agy\\agy\\cindy-0123456789ab-11111111-1111-4111-8111-111111111111",
       "/tmp/moved/plugin-engine-accounts/_root__agy/agy/cindy-0123456789ab-11111111-1111-4111-8111-111111111111/state",
       "/Users/me/.gemini/antigravity-cli/antigravity-oauth-token",

@@ -4,7 +4,7 @@ import {
   isAgentSelectableModel,
   type AgentKind,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 /** 最小会话字段，绑定任务生成时只依赖会话自己的运行时和模型。 */
 export type BoundSessionGenerationMeta = {

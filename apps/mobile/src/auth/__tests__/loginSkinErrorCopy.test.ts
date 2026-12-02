@@ -20,7 +20,7 @@ import {
   loginMessages,
   type LoginLocale,
 } from "@/auth/loginMessages";
-import { LOGIN_SCENARIO_ERROR_CODES } from "@cindy/auth-client/fixtures";
+import { LOGIN_SCENARIO_ERROR_CODES } from "@aibert/auth-client/fixtures";
 import { setManualLocaleOverride } from "@/i18n/appLanguage";
 
 /** locale → 代表性系统 languageTag(catalog 解析规则全路径过一遍)。 */

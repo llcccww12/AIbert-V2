@@ -36,7 +36,7 @@ const authUser = vi.hoisted(() => ({
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useOptionalAuthUser: () => authUser.current }));
 const installedGhosts = vi.hoisted(() => ({ current: [] as unknown[] }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ useInstalledGhosts: () => installedGhosts.current }));
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ useInstalledGhosts: () => installedGhosts.current }));
 
 /** Keep translation keys observable; unwrap the transport label so its actual status is testable. */
 const tCalls: Array<{ key: string; vars?: Record<string, unknown> }> = [];
@@ -564,7 +564,7 @@ describe('HookConnectionsSection binding actions (Telegram / X / Feishu)', () =>
           principalId: 'telegram-user-1',
           principalName: 'Cindy User',
           scopeId: 'bot-1',
-          scopeName: 'cindy_example_bot',
+          scopeName: 'aibert_example_bot',
           connectUrl: 'https://t.me/cindy_example_bot?start=one-time-token',
           bindCode: null,
           expiresAt: Date.now() + 60_000,
@@ -1886,7 +1886,7 @@ describe('HookConnectionsSection binding actions (Telegram / X / Feishu)', () =>
             principalId: 'telegram-user-1',
             principalName: 'Cindy User',
             scopeId: 'bot-1',
-            scopeName: 'cindy_example_bot',
+            scopeName: 'aibert_example_bot',
             connectUrl: 'https://t.me/cindy_example_bot?start=one-time-token',
             bindCode: null,
             expiresAt: Date.now() + 60_000,
@@ -1957,7 +1957,7 @@ describe('HookConnectionsSection binding actions (Telegram / X / Feishu)', () =>
           principalId: null,
           principalName: null,
           scopeId: 'bot-1',
-          scopeName: 'cindy_example_bot',
+          scopeName: 'aibert_example_bot',
           connectUrl: 'https://t.me/cindy_example_bot?start=one-time-token',
           bindCode: null,
           expiresAt: Date.now() + 60_000,
@@ -2017,7 +2017,7 @@ describe('HookConnectionsSection binding actions (Telegram / X / Feishu)', () =>
           principalId: `user-${bindingId}`,
           principalName: 'Cindy User',
           scopeId: 'bot-1',
-          scopeName: 'cindy_example_bot',
+          scopeName: 'aibert_example_bot',
           connectUrl: null,
           bindCode: null,
           expiresAt: null,
@@ -2064,7 +2064,7 @@ describe('HookConnectionsSection binding actions (Telegram / X / Feishu)', () =>
             principalId: '12345',
             principalName: 'Cindy User',
             scopeId: 'bot-1',
-            scopeName: 'cindy_example_bot',
+            scopeName: 'aibert_example_bot',
             connectUrl: null,
             bindCode: null,
             expiresAt: null,
@@ -2102,7 +2102,7 @@ describe('HookConnectionsSection binding actions (Telegram / X / Feishu)', () =>
             principalId: '12345',
             principalName: 'Cindy User',
             scopeId: 'bot-1',
-            scopeName: 'cindy_example_bot',
+            scopeName: 'aibert_example_bot',
             connectUrl: null,
             bindCode: null,
             expiresAt: null,

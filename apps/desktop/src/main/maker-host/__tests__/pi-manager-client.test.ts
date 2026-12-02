@@ -11,7 +11,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 // ---------------------------------------------------------------------------
-// Mocks — pi-manager-client imports from @cindy/maker-remote-ssh, electron,
+// Mocks — pi-manager-client imports from @aibert/maker-remote-ssh, electron,
 // and node:fs. We stub the remote install layer so we only test the
 // desktop-side orchestration.
 // ---------------------------------------------------------------------------
@@ -40,7 +40,7 @@ vi.mock('electron', () => ({
   },
 }));
 
-vi.mock('@cindy/maker-remote-ssh', () => ({
+vi.mock('@aibert/maker-remote-ssh', () => ({
   probePiManager: mockProbePiManager,
   installPiManagerBundle: mockInstallPiManagerBundle,
   ensurePiManagerDaemon: mockEnsurePiManagerDaemon,
@@ -56,8 +56,8 @@ realShellQuoteRef.fn = realShellQuote;
 // 轮 7 CRITICAL #1:mock 只覆盖需要替换的部分, PROTOCOL_VERSION 等常量从
 // 实际模块展开 —— 否则 ensurePiManagerInstalled 的协议检查(退役审轮 10 加的)
 // 会因 PROTOCOL_VERSION 缺失而运行时报错。
-vi.mock('@cindy/maker-pi-manager', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/maker-pi-manager')>();
+vi.mock('@aibert/maker-pi-manager', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/maker-pi-manager')>();
   return {
     ...actual,
     RpcClient: vi.fn(),
@@ -88,7 +88,7 @@ vi.mock('node:fs', async (importOriginal) => {
 // helpers
 // ---------------------------------------------------------------------------
 
-import type { RemoteHost } from '@cindy/maker-remote-ssh';
+import type { RemoteHost } from '@aibert/maker-remote-ssh';
 
 function makeHost(id: string): RemoteHost {
   // exec 默认返回 NO_DAEMON(杀 daemon 脚本的兜底输出) —— 轮 13 HIGH-1 修复后

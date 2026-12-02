@@ -8,12 +8,12 @@ import { Textarea } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
-import { SCHEDULE_WEBHOOK_PRESETS } from '@cindy/maker-scheduler/webhook-formats';
+import { SCHEDULE_WEBHOOK_PRESETS } from '@aibert/maker-scheduler/webhook-formats';
 import { parseWebhookFormatText, validGithubRepositories } from '../lib/scheduleFormLogic';
 import { GithubAppCard } from '@/features/cc-agent/GithubAppCard';
 import { WebhookEventSelect } from './WebhookEventSelect';
 import { PluginEventSourceFields } from './PluginEventSourceFields';
-import type { SchedulePluginEventSource } from '@cindy/maker-scheduler/plugin-events';
+import type { SchedulePluginEventSource } from '@aibert/maker-scheduler/plugin-events';
 import type { GhostEventSourceCandidate } from '../../../../shared/ghost';
 
 const hintClass = 'text-12 leading-relaxed text-[var(--text-secondary)]';

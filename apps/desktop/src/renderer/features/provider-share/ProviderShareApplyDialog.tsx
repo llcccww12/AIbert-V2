@@ -11,7 +11,7 @@ import { Check, CircleSlash, Eye, Folder, Info, Link2Off, Monitor, ShieldCheck }
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { ProviderShareLinkPreview, ProviderShareRequestState } from '@cindy/device-link';
+import type { ProviderShareLinkPreview, ProviderShareRequestState } from '@aibert/device-link';
 
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';

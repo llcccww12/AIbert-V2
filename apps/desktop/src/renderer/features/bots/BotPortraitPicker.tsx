@@ -1,14 +1,13 @@
 import { Button } from '@/components/ui/button';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import * as Popover from '@radix-ui/react-popover';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Camera, Check, ChevronDown, Plus } from 'lucide-react';
-import cindyPortrait from '@/assets/bot-presets/cindy.png';
+import cindyPortrait from '@/assets/bot-presets/aibert.png';
 import { albertCompanionPortraits } from './albertCompanionArtwork';
 import { Tip } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import gallery from '../../../../resources/teammate-portrait-gallery.png';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { AvatarCropEditor } from '@/components/settings/AvatarCropEditor';
 import { initialAvatarCrop, type AvatarCrop } from '@/components/settings/avatarCropGeometry';
@@ -18,7 +17,11 @@ import {
   type AvatarSource,
 } from '@/components/settings/avatarCropImage';
 
-export const BOT_PORTRAIT_COUNT = ALBERT_DESKTOP_BRAND ? albertCompanionPortraits.length : 26;
+const legacyGallery = Object.values(import.meta.glob<string>('../../../../resources/teammate-portrait-gallery.png', {
+  eager: true, import: 'default', query: '?url',
+}))[0];
+
+export const BOT_PORTRAIT_COUNT = ALBERT_DESKTOP_BRAND ? albertCompanionPortraits.length : legacyGallery ? 26 : 1;
 
 /** Standalone portraits or a cell of the legacy 5×5 sheet. */
 export async function galleryPortrait(index: number): Promise<string> {
@@ -28,7 +31,7 @@ export async function galleryPortrait(index: number): Promise<string> {
   const image = new Image();
   const portrait = ALBERT_DESKTOP_BRAND ? albertCompanionPortraits[index] : undefined;
   const isSheet = !portrait && index !== 0;
-  image.src = portrait?.src ?? (isSheet ? gallery : cindyPortrait);
+  image.src = portrait?.src ?? (isSheet && legacyGallery ? legacyGallery : cindyPortrait);
   await image.decode();
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
@@ -253,7 +256,7 @@ export function BotPortraitPicker({
                       onClick={() => void select(index)}
                       className="aspect-square rounded-full outline-none ring-offset-2 ring-offset-[var(--confirm-bg)] hover:ring-1 hover:ring-[var(--border-default)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                       style={{
-                        backgroundImage: `url(${portrait?.src ?? (isSheet ? gallery : cindyPortrait)})`,
+                        backgroundImage: `url(${portrait?.src ?? (isSheet && legacyGallery ? legacyGallery : cindyPortrait)})`,
                         backgroundSize: isSheet ? '500% 500%' : 'cover',
                         backgroundPosition: isSheet
                           ? `${((cell % 5) * 100) / 4}% ${(Math.floor(cell / 5) * 100) / 4}%`

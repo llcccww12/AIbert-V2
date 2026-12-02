@@ -1,1 +1,1 @@
-export { isStrictCompatibleSchema } from '@cindy/model-compat';
+export { isStrictCompatibleSchema } from '@aibert/model-compat';

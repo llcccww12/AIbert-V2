@@ -1,4 +1,4 @@
-import type { AuthRegion } from '@cindy/auth-client';
+import type { AuthRegion } from '@aibert/auth-client';
 
 import type { ModelAccessStatus } from '../../shared/modelAccess.js';
 import { hasAuthSessionIdentityChanged } from './authSessionIdentity.js';

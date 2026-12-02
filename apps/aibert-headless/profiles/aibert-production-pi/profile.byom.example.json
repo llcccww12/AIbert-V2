@@ -1,0 +1,57 @@
+{
+  "id": "aibert-production-pi-byom-example",
+  "version": 1,
+  "parentProfile": "aibert-production-pi",
+  "changedDimensions": ["modelRoute", "nativeProviders"],
+  "agentBackend": "pi",
+  "agentBinaryPath": "/opt/aibert-headless/bin/pi/pi",
+  "agentBinaryVersion": "1.5.2",
+  "supportedModelIds": ["qwen3-coder"],
+  "model": {
+    "provider": "local-openai",
+    "requestedId": "qwen3-coder",
+    "routeId": "frozen-byom-endpoint",
+    "contextLimit": 262144,
+    "maxOutputTokens": 32768
+  },
+  "nativeProviders": [
+    {
+      "id": "local-openai",
+      "name": "Local OpenAI-compatible provider",
+      "baseUrl": "http://127.0.0.1:8000/v1",
+      "api": "openai-completions",
+      "apiKeyEnvVar": "AIBERT_BYOM_API_KEY",
+      "models": [
+        {
+          "id": "qwen3-coder",
+          "contextWindow": 262144,
+          "maxTokens": 32768,
+          "reasoning": true,
+          "input": ["text"]
+        }
+      ]
+    }
+  ],
+  "permissionMode": "bypassPermissions",
+  "systemPromptFile": "prompt.md",
+  "expectedSystemPromptDigest": "4b167f128350e7f9e1c1c3267fa70c0755845ee55cf85753e1af06b50394405c",
+  "makerMemory": true,
+  "nativeMemory": false,
+  "projectContext": true,
+  "containerSandbox": true,
+  "inputPolicy": {
+    "attachments": true,
+    "workspaceOnly": true,
+    "maxFiles": 16,
+    "maxFileBytes": 26214400
+  },
+  "mcpServers": [],
+  "piProjectSkills": {
+    "enabled": true,
+    "roots": [".pi/skills", ".agents/skills"]
+  },
+  "compaction": {
+    "enabled": true,
+    "thresholdPct": 80
+  }
+}

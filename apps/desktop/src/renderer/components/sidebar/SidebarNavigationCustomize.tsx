@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { GripVertical, Puzzle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { useGhostMainViews } from '@/cindy-brain/ghostMainViews';
+import { useGhostMainViews } from '@/plugin-runtime/ghostMainViews';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { Button } from '@/components/ui/button';

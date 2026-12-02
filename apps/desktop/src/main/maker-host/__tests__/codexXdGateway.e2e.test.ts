@@ -39,8 +39,8 @@ vi.mock('../../logger.js', () => ({
   getLogLevel: () => 'info',
   getLogDir: () => fixture.root,
 }));
-vi.mock('@cindy/anthropic-compat-proxy', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/anthropic-compat-proxy')>();
+vi.mock('@aibert/anthropic-compat-proxy', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/anthropic-compat-proxy')>();
   return {
     ...actual,
     createAnthropicCompatProxy: (
@@ -203,7 +203,7 @@ describe.skipIf(!binary)('native Codex through the Cindy XD gateway proxy', () =
             '[features]',
             'plugins=false',
             'remote_plugin=false',
-            '[mcp_servers.cindy_memory]',
+            '[mcp_servers.aibert_memory]',
             'command="false"',
             'enabled=false',
           ].join('\n'),
@@ -236,9 +236,9 @@ describe.skipIf(!binary)('native Codex through the Cindy XD gateway proxy', () =
             extraArgs: [
               ...buildCodexProxySpawnArgs(proxy.getCodexProxyEndpoint(), 'env-key'),
               '-c',
-              'model_providers.cindy_gateway.request_max_retries=0',
+              'model_providers.aibert_gateway.request_max_retries=0',
               '-c',
-              'model_providers.cindy_gateway.stream_max_retries=0',
+              'model_providers.aibert_gateway.stream_max_retries=0',
             ],
             extraEnv: {},
             codexProxyActive: true,

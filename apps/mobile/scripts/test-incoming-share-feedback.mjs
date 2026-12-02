@@ -187,8 +187,8 @@ let finished = DispatchSemaphore(value: 0)
 Task.detached {
   let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: root); finished.signal() }
-  let owned = root.appendingPathComponent("cindy-share-" + UUID().uuidString).appendingPathComponent("owned.txt")
-  let referenced = root.appendingPathComponent("cindy-share-" + UUID().uuidString).appendingPathComponent("keep.txt")
+  let owned = root.appendingPathComponent("aibert-share-" + UUID().uuidString).appendingPathComponent("owned.txt")
+  let referenced = root.appendingPathComponent("aibert-share-" + UUID().uuidString).appendingPathComponent("keep.txt")
   for url in [owned, referenced] {
     try! FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     try! Data("fixture".utf8).write(to: url)
@@ -207,7 +207,7 @@ Task.detached {
   let standalone = await controller.processInputItems([NSExtensionItem([], "selection")])
   check(standalone.count == 1 && standalone[0].value == "selection")
   // Verify cancel / save-failure cleanup removes owned copies but never touches text payloads.
-  let cancelledCopy = root.appendingPathComponent("cindy-share-" + UUID().uuidString).appendingPathComponent("cancelled.pdf")
+  let cancelledCopy = root.appendingPathComponent("aibert-share-" + UUID().uuidString).appendingPathComponent("cancelled.pdf")
   try! FileManager.default.createDirectory(at: cancelledCopy.deletingLastPathComponent(), withIntermediateDirectories: true)
   try! Data("cancelled".utf8).write(to: cancelledCopy)
   controller.cleanupSharedPayloads([
@@ -220,7 +220,7 @@ Task.detached {
 check(finished.wait(timeout: .now() + 5) == .success)
 print("PASS: generated Swift share feedback (success, failure, timeout, missing responder, duplicate/late reply, cancel, Done)")
 `;
-const dir = mkdtempSync(join(tmpdir(), "cindy-share-feedback-test-"));
+const dir = mkdtempSync(join(tmpdir(), "aibert-share-feedback-test-"));
 try {
   const file = join(dir, "main.swift");
   writeFileSync(file, harness);

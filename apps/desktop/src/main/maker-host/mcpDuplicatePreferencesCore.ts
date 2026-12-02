@@ -8,7 +8,7 @@
 
 import os from 'node:os';
 import path from 'node:path';
-import { workspaceSettingsFiles } from '@cindy/maker-core';
+import { workspaceSettingsFiles } from '@aibert/maker-core';
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState.js';
 import { createLogger } from '../logger.js';
 import { isUiMockDataEnabled } from '../localDb/uiMockSeed.js';

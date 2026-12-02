@@ -18,7 +18,7 @@ namespace + id 下同一插件的有界 JSON 请求；`deviceSync: true` 是独�
 撤权写盘前立即关闭同步准入，成功后由持久黑名单接替，失败后释放临时拒绝但不恢复旧在途请求。插件本地/Forge/市场更新、卸载和启停从停止前到提交或回滚结束全程阻断该实例同步；嵌套变更须全部结束才恢复准入。
 账号/owner、安装 revision、插件启停和撤权每次重新核验，旧请求失效只影响其调用，
 不重连共享 relay。恢复由插件持久状态对账，不恢复失效请求。
-实现与 unit 回归：`cindy-brain/deviceSyncSlot.ts` / `__tests__/deviceSyncSlot.test.ts`。
+实现与 unit 回归：`plugin-runtime/deviceSyncSlot.ts` / `__tests__/deviceSyncSlot.test.ts`。
 完整体验需要两台电脑都更新 Host 和插件；本地回归不能代替双机稳定版/Beta 实测。
 
 声明 `deviceSync` 和 `agent.schedule` 的插件可以读取 `cindy.deviceSync({ op: 'automationHost' })`。已登录且在线的宿主从账号服务读取 `revision / selected / isPrimary / deviceName`，并从本地调度器返回 `localSchedule`（active / paused / expired / none）。选择或清空本机时提交 `{ op: 'selectAutomationHost', revision, useThisDevice }`，由宿主弹窗确认。主机身份由已安装插件的 namespace、id 和登录设备决定。旧服务、离线或撤权时不根据本地缓存推断主机。

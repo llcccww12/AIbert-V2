@@ -298,7 +298,7 @@ describe('embedding-host 多 consumer 启停', () => {
     const host = await loadHost();
     const { EmbeddingWorker } = await import('../EmbeddingWorker');
     const { registerProvider } = await import('../providers');
-    const { EmbeddingError } = await import('@cindy/embedding-client');
+    const { EmbeddingError } = await import('@aibert/embedding-client');
     registerProvider({
       source: 'chat',
       getTextsForJobs: vi.fn().mockResolvedValue([{ rowid: 1, text: 'hello' }]),
@@ -350,7 +350,7 @@ describe('embedding-host 多 consumer 启停', () => {
     const host = await loadHost();
     const { EmbeddingWorker } = await import('../EmbeddingWorker');
     const { registerProvider } = await import('../providers');
-    const { EmbeddingError } = await import('@cindy/embedding-client');
+    const { EmbeddingError } = await import('@aibert/embedding-client');
     registerProvider({
       source: 'chat',
       getTextsForJobs: vi.fn().mockResolvedValue([{ rowid: 1, text: 'hello' }]),

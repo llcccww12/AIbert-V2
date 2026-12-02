@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { AGENT_KIND } from './_enums.js';
 import { buildJsonResult } from './_shared.js';
 import type { SchedulerMcpDeps } from '../types.js';
-import type { SchedulerToolRegistry } from '../cindy_schedulerToolRegistry.js';
+import type { SchedulerToolRegistry } from '../aibert_schedulerToolRegistry.js';
 
 /** MCP 侧本机位置的写法,与 schedule_create / schedule_update 的 agentDeviceId 同一口径。 */
 export const LOCAL_SCHEDULE_AGENT_DEVICE = 'local';

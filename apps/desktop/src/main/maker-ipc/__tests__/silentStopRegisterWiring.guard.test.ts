@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Session, type AgentEvent, type AgentSessionHandle } from '@cindy/maker-core';
+import { Session, type AgentEvent, type AgentSessionHandle } from '@aibert/maker-core';
 import { commitVolatileAppSession, getActiveAppSession } from '../../appSessionState';
 import type { DbClient } from '../../localDb/client/DbClient';
 import { clearCurrentDbClient, getCurrentDbClientSnapshot, setCurrentDbClient } from '../../localDb/client/current';

@@ -18,9 +18,9 @@
     "./download/media-download": "./src/download/media-download.ts",
     "./download/progress": "./src/download/progress.ts",
     "./pipeline": "./src/pipeline/index.ts",
-    "./cindy": "./cindy/index.ts",
-    "./catalog": "./cindy/catalog.ts",
-    "./cindy/host": "./cindy/host.ts"
+    "./aibert": "./aibert/index.ts",
+    "./catalog": "./aibert/catalog.ts",
+    "./aibert/host": "./aibert/host.ts"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
@@ -32,7 +32,7 @@
     "turndown-plugin-gfm": "^1.0.2",
     "undici": "7.29.1",
     "ws": "^8.18.0",
-    "@cindy/browser-control-runtime": "workspace:*"
+    "@aibert/browser-control-runtime": "workspace:*"
   },
   "devDependencies": {
     "@types/turndown": "^5.0.6",

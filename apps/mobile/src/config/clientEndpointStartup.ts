@@ -7,7 +7,7 @@ import {
   type ResilientEndpointResult,
   type ClientEndpointMap,
   type ClientEndpointRegion,
-} from '@cindy/maker-shared/client-endpoints';
+} from '@aibert/maker-shared/client-endpoints';
 
 import {
   BUILD_AUTH_REGION,

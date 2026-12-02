@@ -29,7 +29,7 @@ import { useTranslation } from 'react-i18next';
 import {
   connectedProvidersForAgent,
   type AgentKind as ProviderAgentKind,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { useVendorReadiness, type Readiness } from '@/hooks/useVendorReadiness';

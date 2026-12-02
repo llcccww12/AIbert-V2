@@ -218,7 +218,7 @@ export async function getGroupHistoryImages(args: {
   lane: GroupHistorySearchLane;
   messageId: string;
 }): Promise<{
-  imageRefs: import('@cindy/im').TelegramHistoryImageRef[];
+  imageRefs: import('@aibert/im').TelegramHistoryImageRef[];
 } | null> {
   assertLane(args.lane);
   const rows = await getDbClient().query<{ imageRefs: string | null }>(

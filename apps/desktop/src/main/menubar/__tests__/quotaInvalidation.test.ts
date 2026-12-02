@@ -80,7 +80,7 @@ vi.mock('../../plugin-engine-accounts/runtime.js', () => ({
   },
 }));
 vi.mock('../../subscription-accounts/store.js', () => ({ readPool: (providerId: string) => providerId === 'openai' ? mocks.pool : null }));
-vi.mock('../../cindy-brain/pluginHarnesses.js', () => ({
+vi.mock('../../plugin-runtime/pluginHarnesses.js', () => ({
   readPluginHarnessUsage: (key: string) => mocks.pluginUsageRead(key),
 }));
 vi.mock('../../maker-ipc/pluginEnginesIpc.js', () => ({

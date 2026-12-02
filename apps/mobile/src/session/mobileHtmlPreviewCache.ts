@@ -1,5 +1,5 @@
 import { File } from 'expo-file-system';
-import { FILE_PEER_MAX_BYTES, isSharedTaskPeer } from '@cindy/device-link';
+import { FILE_PEER_MAX_BYTES, isSharedTaskPeer } from '@aibert/device-link';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { getActiveMobileSessionRealm } from '@/config/env';
 import { createPeerFileCache } from '@/device-link/peerFileCache';

@@ -24,7 +24,7 @@
  *    poll takes over the moment it does.
  */
 
-import type { SubagentRunsListResponse } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentRunsListResponse } from '@aibert/maker-shared/subagent-workspace';
 
 /** Remote discovery cadence without a change push. Coarse on purpose — see the file docblock. */
 export const REMOTE_SUBAGENT_DISCOVERY_POLL_MS = 5_000;

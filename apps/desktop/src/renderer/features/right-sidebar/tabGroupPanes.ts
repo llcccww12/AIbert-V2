@@ -17,8 +17,8 @@ import {
   tabGroupPanelKind,
   type TabGroupId,
 } from '../../../shared/layoutTree';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
-import { usePluginUiRegions } from '@/cindy-brain/pluginUiVisibility';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
+import { usePluginUiRegions } from '@/plugin-runtime/pluginUiVisibility';
 import { createLogger } from '@/lib/logger';
 import { useSidebarTabWindowsState } from '@/lib/sidebarTabWindowState';
 import {

@@ -822,7 +822,7 @@ describe('Claude Code tool-loop guard runtime integration', () => {
         stream.emit({
           type: 'assistant', parent_tool_use_id: null,
           message: { role: 'assistant', content: [{
-            type: 'tool_use', id, name: 'mcp__cindy_exec__Bash', input: { command: 'gh run view 1' },
+            type: 'tool_use', id, name: 'mcp__aibert_exec__Bash', input: { command: 'gh run view 1' },
           }] },
         });
         stream.emit({

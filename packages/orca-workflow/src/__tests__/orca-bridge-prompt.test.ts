@@ -210,7 +210,7 @@ describe('renderOrcaLeadSystemPrompt', () => {
     expect(prompt).toContain(workerRoutingRule);
     expect(prompt).toContain(toolSurfaceRule);
     expect(prompt).toContain(channelDisclosureRule);
-    expect(prompt).toContain('send it directly with send_to_worker on server cindy_orca');
+    expect(prompt).toContain('send it directly with send_to_worker on server aibert_orca');
     expect(prompt).toContain('use send_to_worker with target_session_id=session-1');
     expect(prompt).not.toContain('target_session_id=worker-1');
   });

@@ -55,7 +55,7 @@ import { readGithubAppToken } from '../git-context/githubAppAuthorization.deskto
 import { openGithubSignIn, readGithubConnection, registerGithubSetupIpc } from '../git-context/githubSetupIpc';
 import { readGhostSecret } from '../secrets/providerSecretStore';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop';
-import { getGhostSetupChangeBus } from '../cindy-brain/ghostSetupChangeBus';
+import { getGhostSetupChangeBus } from '../plugin-runtime/ghostSetupChangeBus';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -67,7 +67,7 @@ beforeEach(() => {
 afterEach(() => mocks.disposers.splice(0).forEach(dispose => dispose()));
 
 describe('GitHub setup IPC boundary', () => {
-  it.each(['cindy-github', '_root__cindy-github'])(
+  it.each(['cindy-github', '_root__aibert-github'])(
     'verifies the PAT and refreshes connected windows for %s', async (instanceId) => {
       const invalidate = vi.fn();
       vi.mocked(readGhostSecret).mockImplementation((id) => id === instanceId ? 'synthetic-pat' : null);

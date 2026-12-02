@@ -12,8 +12,8 @@ import {
   fetchRelayCertificates,
   RelayFrameAuthenticator,
   type DeviceLinkFrameAuth,
-} from '@cindy/device-link';
-import { nodeRelayAuthCrypto } from '@cindy/device-link/node-relay-crypto';
+} from '@aibert/device-link';
+import { nodeRelayAuthCrypto } from '@aibert/device-link/node-relay-crypto';
 import { createLogger } from '../logger.js';
 import { activeSelfHostedRelay, isAgentNetOnlyRelay, type ActiveSelfHostedRelay } from './selfHostedRelayRouting.js';
 

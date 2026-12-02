@@ -3,7 +3,7 @@ import {
   passportVaultKey,
   type AuthRegion,
   type StoredAccountMetadata,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 import { describe, expect, it } from 'vitest';
 
 import {

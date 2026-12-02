@@ -1,4 +1,4 @@
-import type { ToolCallAuthorizer, XdtHelperMcpDeps } from '@cindy/mcps';
+import type { ToolCallAuthorizer, XdtHelperMcpDeps } from '@aibert/mcps';
 import { listWorkdirsForHistory, listSessionsForHistory, getMessagesForHistory } from '../localDb/chatHistoryReader.js';
 import { searchChatHistoryHybrid } from '../localDb/chatHistorySearch.js';
 import { resolveBotHistorySessionIds } from '../localDb/botHistoryScope.js';
@@ -20,7 +20,7 @@ export function createHistoryToolCallbacks(deps: {
     async resolveSessionScope({ callerSessionId, callerMemoryScopeKey }) {
       try {
         if (!callerSessionId && getPluginHostToolCaller()) return { ok: true, sessionIds: null };
-        const access = await deps.authorizeCall({ sessionId: callerSessionId, server: 'cindy_helper', tool: 'history', args: {} });
+        const access = await deps.authorizeCall({ sessionId: callerSessionId, server: 'aibert_helper', tool: 'history', args: {} });
         return { ok: true, sessionIds: access.ok ? null
           : await resolveBotHistorySessionIds(callerSessionId, callerMemoryScopeKey) };
       } catch (error) { return failure(error); }

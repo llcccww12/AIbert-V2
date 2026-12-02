@@ -1,5 +1,5 @@
-import type { AgentEvent } from '@cindy/maker-core';
-import { isCodexGatewayWireModel } from '@cindy/model-providers';
+import type { AgentEvent } from '@aibert/maker-core';
+import { isCodexGatewayWireModel } from '@aibert/model-providers';
 import { getCodexProviderSubscriptionValuePrice, getReferenceModelPricing, readModelPriceOverridesSnapshot } from '../../usage/referenceModelPricingCore.js';
 import { computePriceQuoteTurnMoney, normalizeModelIdForPricing, normalizeTurnUsageSegments, sumTurnUsageSegments } from '../../usage/turnCostCalculator.js';
 import type { SharedTurnValue } from '../sharedTurnValue.js';

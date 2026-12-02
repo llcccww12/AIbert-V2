@@ -1,7 +1,7 @@
 import { holdError, type ProfileHold } from './profile-hold.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { Maker } from '@cindy/maker-core';
-import type { createRuntimePluginHost } from '../../../desktop/src/main/cindy-brain/runtimePluginHostCore.js';
+import type { Maker } from '@aibert/maker-core';
+import type { createRuntimePluginHost } from '../../../desktop/src/main/plugin-runtime/runtimePluginHostCore.js';
 import {
   createPrepareTaskRuntimePluginTurn, createRuntimePluginInputHooks, createRuntimePluginSettingsHandler, createRuntimePluginTaskPrompt,
 } from '../../../desktop/src/main/maker-ipc/runtimePluginTaskBindings.js';

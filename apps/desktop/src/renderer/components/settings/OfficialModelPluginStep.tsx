@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { isDataOwnerGenerationCurrent, type DataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { installReviewedMarketRelease } from '@/features/plugin/lib/installReviewedMarketRelease';
 import { marketItemMatchesInstalledGhost } from '@/features/plugin/lib/pluginMarketPresentation';
@@ -13,7 +13,7 @@ import { ghostInstallApprovalToken } from '../../../shared/ghost';
 import { installedGhostStoragePart, sameDeliveryNamespaceState } from '../../../shared/pluginIdentity';
 import type { OfficialModelPlugin, PluginMarketDetail } from '../../../shared/pluginMarket';
 
-const GhostSettingsWebview = lazy(async () => ({ default: (await import('@/cindy-brain/GhostSettingsWebview')).GhostSettingsWebview }));
+const GhostSettingsWebview = lazy(async () => ({ default: (await import('@/plugin-runtime/GhostSettingsWebview')).GhostSettingsWebview }));
 
 export function OfficialModelPluginStep({ item, owner, onBack, onDone }: {
   item: OfficialModelPlugin;

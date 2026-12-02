@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILTIN_TEMPLATES, TEMPLATE_CATEGORIES } from '@cindy/maker-scheduler/templates';
+import { BUILTIN_TEMPLATES, TEMPLATE_CATEGORIES } from '@aibert/maker-scheduler/templates';
 
 import enCommon from '../i18n/locales/en/common.json';
 import zhCNCommon from '../i18n/locales/zh-CN/common.json';

@@ -20,9 +20,9 @@ import { toast } from '@/lib/toast';
 import { createLogger } from '@/lib/logger';
 import type { ComposerFileMentionPayload } from '@/lib/composerMentionDrag';
 import { isDangerousAttachmentName } from '../../shared/attachmentSafety';
-import { readPluginUiEntries } from '@/cindy-brain/PluginUiContributions';
-import { processPluginUiAttachment } from '@/cindy-brain/pluginUiAttachments';
-import { assertPluginUiDraftWritable } from '@/cindy-brain/pluginUiContext';
+import { readPluginUiEntries } from '@/plugin-runtime/PluginUiContributions';
+import { processPluginUiAttachment } from '@/plugin-runtime/pluginUiAttachments';
+import { assertPluginUiDraftWritable } from '@/plugin-runtime/pluginUiContext';
 import { insertComposerDocumentForRestore, plainTextToComposerDocument } from '@/lib/composerListDocument';
 
 const log = createLogger('UseAttachments');

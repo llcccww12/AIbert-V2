@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import { SharedQuotaReader, sharedSubscription } from '../sharedSubscriptions';
 import type { ProviderShareInsights } from '../../../shared/providerShareInsights';
 import type { MenubarSubscriptionInput } from '../snapshot';

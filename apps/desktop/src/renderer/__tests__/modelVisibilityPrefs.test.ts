@@ -17,7 +17,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { buildUserProvider, unifiedModelEntries, type ProviderView } from '@cindy/model-providers';
+import { buildUserProvider, unifiedModelEntries, type ProviderView } from '@aibert/model-providers';
 
 class MemLocalStorage {
   private store = new Map<string, string>();

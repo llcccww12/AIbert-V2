@@ -2,8 +2,8 @@ import {
   formatCollabTargetsSummary,
   truncateToolText,
   type ToolUseDescriptor,
-} from '@cindy/maker-shared';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+} from '@aibert/maker-shared';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 
 /** Lightweight human-readable parameter shared by full tool rows and live previews. */
 export interface DisplayParam {
@@ -118,7 +118,7 @@ export function extractDisplayParam(
       return null;
     }
     case 'generic':
-      if (ALBERT_DESKTOP_BRAND && descriptor.toolName === 'cindy_mcp_list_tools') {
+      if (ALBERT_DESKTOP_BRAND && descriptor.toolName === 'aibert_mcp_list_tools') {
         return { text: 'MCP · list tools' };
       }
       return { text: descriptor.toolName };

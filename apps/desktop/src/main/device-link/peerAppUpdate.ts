@@ -16,7 +16,7 @@ import {
   type PeerAppUpdateErrorCode,
   type PeerAppUpdateInstallAccepted,
   type PeerAppUpdateStatus,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 export interface PeerAppUpdateCheckResult {
   status: string;

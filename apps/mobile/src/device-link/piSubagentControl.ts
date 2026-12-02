@@ -1,4 +1,4 @@
-import type { SubagentChildRun, SubagentRunDetail, SubagentRunDetailResponse } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentChildRun, SubagentRunDetail, SubagentRunDetailResponse } from '@aibert/maker-shared/subagent-workspace';
 import type { DeviceLinkContextValue } from './DeviceLinkContext';
 
 export interface PiSubagentTarget {

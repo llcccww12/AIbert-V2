@@ -2,8 +2,8 @@ import { receivedWindowImages } from '../shared/receivedImageHistory';
 import fs from 'node:fs';
 import { Buffer } from 'node:buffer';
 import { createHash, randomUUID } from 'node:crypto';
-import type { DingTalkIM, RichChannelIM } from '@cindy/im';
-import { decodeDingTalkLaneUserId } from '@cindy/im';
+import type { DingTalkIM, RichChannelIM } from '@aibert/im';
+import { decodeDingTalkLaneUserId } from '@aibert/im';
 
 import { captureImContext } from '../../../shared/imMessageSource';
 import type { ImChannelAdapter, ImOrchestratorConfig } from '../shared/types';

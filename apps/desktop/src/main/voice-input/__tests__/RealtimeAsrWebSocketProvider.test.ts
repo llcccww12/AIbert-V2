@@ -1,6 +1,6 @@
 import { WebSocket, WebSocketServer } from 'ws';
 import { describe, expect, it, vi } from 'vitest';
-import type { AsrEvent } from '@cindy/voice-input-core';
+import type { AsrEvent } from '@aibert/voice-input-core';
 
 vi.mock('electron', () => ({
   app: {

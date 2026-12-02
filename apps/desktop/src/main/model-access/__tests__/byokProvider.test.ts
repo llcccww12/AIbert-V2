@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRegistry, isModelSelectableForNewRoute, type Catalog } from '@cindy/model-providers';
+import { buildRegistry, isModelSelectableForNewRoute, type Catalog } from '@aibert/model-providers';
 import { checkModelRoute, pickEnabledFallbackModel } from '../../maker-host/model-route-guard.js';
 import { buildByokPricing } from '../byokPricing.js';
 import { resolveModelPricePresentation } from '../../../renderer/lib/modelPricePresentation.js';

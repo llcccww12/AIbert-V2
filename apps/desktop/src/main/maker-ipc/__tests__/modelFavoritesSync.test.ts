@@ -24,7 +24,7 @@ vi.mock('../../appSessionState.js', () => ({
 }));
 vi.mock('../../device-link/invoke-context.js', () => ({ isDeviceLinkInvoke: () => h.remote }));
 import { applyHostModelFavorite, readHostModelPreferences, registerModelFavoritesSync } from '../modelFavoritesSync';
-import { MODEL_FAVORITES_APPLY, MODEL_FAVORITES_GET } from '@cindy/device-link';
+import { MODEL_FAVORITES_APPLY, MODEL_FAVORITES_GET } from '@aibert/device-link';
 import {
   FAVORITE_HOST_READY,
   FAVORITE_HOST_REPLY,

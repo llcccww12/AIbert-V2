@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { RemoteDesktopVideoSettings } from "@cindy/device-link";
+import type { RemoteDesktopVideoSettings } from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { NativeSwitch } from "@/platform/chrome/NativeSwitch";
 import {

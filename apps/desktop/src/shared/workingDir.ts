@@ -1,4 +1,4 @@
-import { collapseWorktreeDirForGrouping } from '@cindy/maker-shared/worktree-paths';
+import { collapseWorktreeDirForGrouping } from '@aibert/maker-shared/worktree-paths';
 
 import { getManagedWorktreeBasePath } from './managedWorktreePaths';
 

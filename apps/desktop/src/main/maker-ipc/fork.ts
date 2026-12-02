@@ -12,10 +12,10 @@
  * fork 点支持 user / assistant 消息 (语义区别见 forkSessionAtMessage doc)。
  */
 
-import { isScopedPeer, remoteAgentErrorCode } from '@cindy/device-link';
+import { isScopedPeer, remoteAgentErrorCode } from '@aibert/device-link';
 import { ipcMain } from 'electron';
 import { z } from 'zod';
-import type { ForkRequest, ForkReceipt } from '@cindy/maker-shared/fork-request';
+import type { ForkRequest, ForkReceipt } from '@aibert/maker-shared/fork-request';
 import type { Session } from '../../renderer/lib/ccAgent.types';
 import { forkRequestCapabilities, runForkRequest } from '../maker-orchestration/fork-request';
 

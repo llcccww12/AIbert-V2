@@ -3,7 +3,7 @@ import path from 'node:path';
 
 /**
  * Host-owned authorization for a local filesystem path that resolved outside
- * the current session workingDir. Cindy Desktop registers this once; other
+ * the current session workingDir. AIbert Desktop registers this once; other
  * hosts may leave it unset, in which case the path stays fail-closed.
  */
 export type SessionPathAuthorizationRequest = {

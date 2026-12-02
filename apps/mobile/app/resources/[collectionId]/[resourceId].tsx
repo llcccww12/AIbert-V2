@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText, type RemoteResource, type RemoteSessionLinkTarget } from '@cindy/device-link';
+import { resolveRemoteText, type RemoteResource, type RemoteSessionLinkTarget } from '@aibert/device-link';
 
 import { RemoteCompanionAvatar } from '@/components/RemoteCompanionAvatar';
 import { startFocusedTopicSubscription } from '@/device-link/focusedTopicSubscription';

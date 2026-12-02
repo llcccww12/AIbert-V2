@@ -1,6 +1,6 @@
-import type { AgentKind, PiModelApi, ProviderWireProtocol, ProviderProtocolCandidate } from '@cindy/model-providers';
+import type { AgentKind, PiModelApi, ProviderWireProtocol, ProviderProtocolCandidate } from '@aibert/model-providers';
 import type { ProviderErrorCode } from './providerErrors';
-import type { ProviderBillingCode } from '@cindy/maker-shared/error-redaction';
+import type { ProviderBillingCode } from '@aibert/maker-shared/error-redaction';
 
 /** Public probe contract: saved secrets are resolved exclusively in Main. */
 export interface ProviderConnectionProbeSpec {

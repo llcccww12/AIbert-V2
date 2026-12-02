@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AuthApiError } from '@cindy/auth-client';
+import { AuthApiError } from '@aibert/auth-client';
 
 // Unit: native login must open the selected Auth method, preserve SSO and
 // route the final credential only to the owned cloud device. The onboarding

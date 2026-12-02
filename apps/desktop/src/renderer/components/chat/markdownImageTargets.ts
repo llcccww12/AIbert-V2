@@ -2,7 +2,7 @@ import type { Code, Image, ImageReference, Root } from 'mdast';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
-import { isCarouselFenceLanguage, splitCarouselSlides } from '@cindy/maker-shared/markdown-carousel';
+import { isCarouselFenceLanguage, splitCarouselSlides } from '@aibert/maker-shared/markdown-carousel';
 import {
   normalizeMarkdownRendererContent,
   REMARK_PLUGINS_PRIVILEGED,

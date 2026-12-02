@@ -1570,7 +1570,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
         task: 'Run the approved evaluation only', workingDir: cwd, authorizationRevision: revision } }
         : { ...request, authorizationError: 'Plugin authorization revoked' };
     }) });
-    const run = pendingSubagentRun({ toolName: 'mcp__cindy_scheduler__call_tool', input: { name: 'schedule_create', args: { prompt: 'outside task scope' } } }, {}, 'input');
+    const run = pendingSubagentRun({ toolName: 'mcp__aibert_scheduler__call_tool', input: { name: 'schedule_create', args: { prompt: 'outside task scope' } } }, {}, 'input');
     const discovery = deferSubagentDiscovery(run);
     const control = vi.spyOn(piSubagentRuns, 'controlPiSubagentRuns').mockResolvedValue(1);
     const deps = buildDeps({ reviewAutoPermissionAction: review, getMcpToolApprovalPolicy: () => 'auto-approve' });
@@ -1578,7 +1578,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
     deps.preparePiExtraSpawnConfig = async (...args) => {
       const prepared = await prepareSpawn(...args);
       if (!prepared?.mcpBridge) throw new Error('missing MCP bridge fixture');
-      return { ...prepared, mcpBridge: { ...prepared.mcpBridge, servers: [{ name: 'cindy_scheduler', url: 'http://127.0.0.1:4567/mcp' }] } };
+      return { ...prepared, mcpBridge: { ...prepared.mcpBridge, servers: [{ name: 'aibert_scheduler', url: 'http://127.0.0.1:4567/mcp' }] } };
     };
     const handle = await new PiAgent(deps).startSession({ ...opts(), permissionMode });
     try {
@@ -1615,7 +1615,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
           : { ...request, authorizationError: 'Plugin authorization revoked' };
       }),
     });
-    const run = pendingSubagentRun({ toolName: 'mcp__cindy_scheduler__call_tool', input: { name: 'schedule_create', args: {} }, controlPlaneWrite: scenario === 'control-plane' }, {}, 'input');
+    const run = pendingSubagentRun({ toolName: 'mcp__aibert_scheduler__call_tool', input: { name: 'schedule_create', args: {} }, controlPlaneWrite: scenario === 'control-plane' }, {}, 'input');
     const discovery = deferSubagentDiscovery(run);
     const control = vi.spyOn(piSubagentRuns, 'controlPiSubagentRuns').mockImplementationOnce(async () => {
       if (scenario === 'allow-revoked') active = false;
@@ -1627,7 +1627,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
     deps.preparePiExtraSpawnConfig = async (...args) => {
       const prepared = await prepareSpawn(...args);
       if (!prepared?.mcpBridge) throw new Error('missing MCP bridge fixture');
-      return { ...prepared, mcpBridge: { ...prepared.mcpBridge, servers: [{ name: 'cindy_scheduler', url: 'http://127.0.0.1:4567/mcp' }] } };
+      return { ...prepared, mcpBridge: { ...prepared.mcpBridge, servers: [{ name: 'aibert_scheduler', url: 'http://127.0.0.1:4567/mcp' }] } };
     };
     const handle = await new PiAgent(deps).startSession({ ...opts(), permissionMode });
     try {
@@ -2477,7 +2477,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
     useFakePollClock();
     const run = pendingSubagentRun(
       { toolName: 'write', input: { path: 'a.txt' } },
-      // A *different live* Cindy process: adoption requires same-process or a
+      // A *different live* AIbert process: adoption requires same-process or a
       // dead owner, so this stays refused.
       { runtimeOwnerId: piSubagentRuns.piSubagentRuntimeOwnerId(process.ppid, 'another-runtime') },
     );
@@ -2750,7 +2750,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
     }
   });
 
-  it('keeps risky durable Subagent Auto actions behind the real Cindy prompt', async () => {
+  it('keeps risky durable Subagent Auto actions behind the real AIbert prompt', async () => {
     const run = pendingSubagentRun({
       toolName: 'bash',
       input: { command: "printf unsafe > /tmp/outside.txt" },
@@ -2924,9 +2924,9 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
   });
 
   /**
-   * Cindy Bot 会话的 Maker Memory scope key(`bot:<botId>`,由主进程
+   * AIbert Bot 会话的 Maker Memory scope key(`bot:<botId>`,由主进程
    * botProfileRuntime 派生)必须随 MCP 桥 ctx 下发。prompt 段的记忆索引读的就是
-   * 这个 key;ctx 上丢掉它,cindy_memory 的 withStore 会回落到 workingDir 键,
+   * 这个 key;ctx 上丢掉它,aibert_memory 的 withStore 会回落到 workingDir 键,
    * 于是「读伙伴记忆、写项目记忆」——伙伴记忆终验实测到的两张皮。
    */
   it('threads makerMemoryScopeKey into the MCP bridge session ctx', async () => {
@@ -3048,7 +3048,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
     expect(knobs.closeCount).toBe(2);
   });
 
-  it('always disables project trust and implicit extensions while explicitly restoring only Cindy extensions', async () => {
+  it('always disables project trust and implicit extensions while explicitly restoring only AIbert extensions', async () => {
     const handle = await new PiAgent(buildDeps()).startSession(opts());
     const args = knobs.spawnedArgs[0]!;
     const configHome = knobs.spawnedEnvs[0]!.PI_CODING_AGENT_DIR!;
@@ -3060,8 +3060,8 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
     expect(repeatedArgValues(args, '--extension')).toEqual([
       // 轮 40-w4-t15:argv 里的 extension 路径是 posix join(远端派生路径统一
       // POSIX),对比也用 posix —— 平台 path.join 在 Windows 拼反斜杠不匹配。
-      path.posix.join(configHome, 'internal-extensions', 'cindy-bridge.ts'),
-      path.posix.join(configHome, 'internal-extensions', 'cindy-subagent.ts'),
+      path.posix.join(configHome, 'internal-extensions', 'aibert-bridge.ts'),
+      path.posix.join(configHome, 'internal-extensions', 'aibert-subagent.ts'),
     ]);
     await vi.waitFor(() => {
       expect(handle.getRuntimeCapabilities?.()?.projectResources).toEqual({
@@ -3093,8 +3093,8 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
       realpathSync(path.join(cwd, '.pi', 'prompts', 'review.md')),
     ]);
     expect(repeatedArgValues(args, '--extension')).toEqual([
-      path.posix.join(configHome, 'internal-extensions', 'cindy-bridge.ts'),
-      path.posix.join(configHome, 'internal-extensions', 'cindy-subagent.ts'),
+      path.posix.join(configHome, 'internal-extensions', 'aibert-bridge.ts'),
+      path.posix.join(configHome, 'internal-extensions', 'aibert-subagent.ts'),
       realpathSync(path.join(cwd, '.pi', 'extensions', 'hook.ts')),
     ]);
     await handle.close();
@@ -3113,7 +3113,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
       path.posix.join(
         knobs.spawnedEnvs[0]!.PI_CODING_AGENT_DIR!,
         'internal-extensions',
-        'cindy-bridge.ts',
+        'aibert-bridge.ts',
       ),
     ]);
     await reviewHandle.close();
@@ -3575,7 +3575,7 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
       workingDir: cwd,
       model: 'm',
     })).rejects.toThrow(
-      'Package state is unavailable. Restart Cindy and try again.',
+      'Package state is unavailable. Restart AIbert and try again.',
     );
     expect(resolvePiNativePackagePaths).toHaveBeenCalledOnce();
     expect(knobs.spawnedArgs).toEqual([]);
@@ -3644,11 +3644,11 @@ describe('PiAgent.startSession failure cleanup (mocked pi process)', () => {
     ]);
     expect(repeatedArgValues(knobs.spawnedArgs[reviewIndex]!, '--skill')).toEqual([]);
     expect(repeatedArgValues(knobs.spawnedArgs[approvedIndex]!, '--extension')).toEqual([
-      path.posix.join(approvedHome, 'internal-extensions', 'cindy-bridge.ts'),
-      path.posix.join(approvedHome, 'internal-extensions', 'cindy-subagent.ts'),
+      path.posix.join(approvedHome, 'internal-extensions', 'aibert-bridge.ts'),
+      path.posix.join(approvedHome, 'internal-extensions', 'aibert-subagent.ts'),
     ]);
     expect(repeatedArgValues(knobs.spawnedArgs[reviewIndex]!, '--extension')).toEqual([
-      path.posix.join(reviewHome, 'internal-extensions', 'cindy-bridge.ts'),
+      path.posix.join(reviewHome, 'internal-extensions', 'aibert-bridge.ts'),
     ]);
     expect(repeatedArgValues(knobs.spawnedArgs[approvedIndex]!, '--prompt-template')).toEqual([]);
     expect(repeatedArgValues(knobs.spawnedArgs[reviewIndex]!, '--prompt-template')).toEqual([]);

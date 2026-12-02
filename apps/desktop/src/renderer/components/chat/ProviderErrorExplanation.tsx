@@ -1,4 +1,4 @@
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import type { TFunction } from 'i18next';
 import { activateMessageUrl } from './messageLinkActions';
 import { findLinkifyMatches } from './userMessageLinkify';

@@ -46,7 +46,7 @@
   "upload": {
     "shareReceiveFailed": "Impossible de terminer la réception des fichiers partagés. Libérez de l'espace de stockage, puis rouvrez cet écran pour réessayer.",
     "emptyFile": "Ce fichier est vide et ne peut pas être envoyé en pièce jointe.",
-    "fileTooLarge": "Le fichier dépasse {{limit}} : il ne peut être envoyé que via une connexion directe à l'ordinateur, actuellement indisponible. Vérifiez que Cindy est à jour sur l'ordinateur, gardez cette app ouverte et réessayez.",
+    "fileTooLarge": "Le fichier dépasse {{limit}} : il ne peut être envoyé que via une connexion directe à l'ordinateur, actuellement indisponible. Vérifiez que AIbert est à jour sur l'ordinateur, gardez cette app ouverte et réessayez.",
     "cancelled": "Envoi de la pièce jointe annulé.",
     "interrupted": "L'envoi a été interrompu. Après avoir réessayé, restez dans cette conversation, sinon il sera de nouveau interrompu.",
     "peerUnavailable": "Impossible d'atteindre votre ordinateur, l'envoi s'est arrêté.",
@@ -112,7 +112,7 @@
     "retryRecognition": "Réessayer la reconnaissance"
   },
   "incomingShare": {
-    "title": "Envoyer à Cindy",
+    "title": "Envoyer à AIbert",
     "empty": "Aucun contenu partagé en attente",
     "file": "Fichier",
     "fileCount": "{{count}} fichiers",

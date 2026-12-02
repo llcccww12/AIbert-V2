@@ -15,7 +15,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline';
 
-import { getDefaultImageResizer } from '@cindy/maker-core';
+import { getDefaultImageResizer } from '@aibert/maker-core';
 
 /** 原始读取上限：Pi 的 read 先整读再截断，过大的文件在本机这一侧就拒绝。 */
 export const EXECUTOR_RAW_READ_MAX_BYTES = 16 * 1024 * 1024;

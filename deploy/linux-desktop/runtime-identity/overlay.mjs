@@ -28,15 +28,21 @@ export function transformCloudIdentitySource(code, file) {
     return once(
       code,
       "  platform: process.platform,",
-      "  platform: process.platform,\n  cloudIdentityManaged: process.platform === 'linux' && process.argv.includes('--cindy-cloud-main-window'),",
+      "  platform: process.platform,\n  cloudIdentityManaged: process.platform === 'linux' && process.argv.includes('--aibert-cloud-main-window'),",
     );
   code = `const cloudIdentityManaged = () => ${hint};\n${code}`;
-  if (file === profile)
+  if (file === profile) {
+    code = once(
+      code,
+      "  if (!account && mode === 'local') {",
+      "  if (!account && cloudIdentityManaged()) return null;\n  if (!account && mode === 'local') {",
+    );
     return once(
       code,
-      "      {mode === 'cloud' && (",
-      "      {mode === 'cloud' && !cloudIdentityManaged() && (",
+      "      {(mode === 'cloud' || albertProfile) && (",
+      "      {(mode === 'cloud' || albertProfile) && !cloudIdentityManaged() && (",
     );
+  }
   code = once(
     code,
     "        {renderSavedAccountItems()}",
@@ -47,9 +53,14 @@ export function transformCloudIdentitySource(code, file) {
     "        {mode === 'cloud' &&\n        accountsReadyForOwner &&",
     "        {mode === 'cloud' && !cloudIdentityManaged() &&\n        accountsReadyForOwner &&",
   );
+  code = once(
+    code,
+    "        {isLocal && !ALBERT_DESKTOP_BRAND ? (",
+    "        {isLocal && !ALBERT_DESKTOP_BRAND && !cloudIdentityManaged() ? (",
+  );
   return once(
     code,
-    "        {mode === 'local' ? (",
-    "        {mode === 'local' && !cloudIdentityManaged() ? (",
+    "  const directSignIn = showAlbertSignIn && Boolean(signInToAlbert);",
+    "  const directSignIn = !cloudIdentityManaged() && showAlbertSignIn && Boolean(signInToAlbert);",
   );
 }

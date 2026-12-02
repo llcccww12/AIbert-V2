@@ -14,7 +14,7 @@ import { readAuthEndpoints } from '../auth/endpoints.mjs';
 import { resolveHostRegion } from '../profile-path.mjs';
 import { hostOutbound } from '../outbound.mjs';
 import type { DownloadProgress } from '../../../desktop/src/shared/downloadProgress.js';
-import type { RemoteActionInvokeRequest, RemoteActionInvokeResponse, RemoteCollectionItem, RemoteLocalizedText, RemoteResource } from '@cindy/device-link';
+import type { RemoteActionInvokeRequest, RemoteActionInvokeResponse, RemoteCollectionItem, RemoteLocalizedText, RemoteResource } from '@aibert/device-link';
 import type { RemoteResourceHostContext, RemoteResourceProvider } from '../../../desktop/src/main/device-link/remoteResourceRegistry.js';
 import { RemoteResourceRegistryError } from '../../../desktop/src/main/device-link/remoteResourceRegistry.js';
 

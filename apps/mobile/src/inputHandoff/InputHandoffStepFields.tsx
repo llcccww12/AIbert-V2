@@ -2,7 +2,7 @@ import type { TextInputInstance } from 'react-native';
 import { useRef, useState } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { InputHandoffSnapshot, InputHandoffValues } from "@cindy/device-link";
+import type { InputHandoffSnapshot, InputHandoffValues } from "@aibert/device-link";
 import { Text, TextInput } from "@/components/AppText";
 import { MainWindowActionButton } from "@/components/MobilePrimitives";
 import { useTheme, useThemedStyles } from "@/theme";

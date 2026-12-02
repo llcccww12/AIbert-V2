@@ -184,7 +184,7 @@
     },
     "typechecks": [
       "desktop",
-      "@cindy/device-link"
+      "@aibert/device-link"
     ],
     "lint": {
       "checkedDesktopFiles": 89,

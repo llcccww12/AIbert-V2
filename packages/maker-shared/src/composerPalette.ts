@@ -110,18 +110,26 @@ export function insertSlashCommand(
 
 /**
  * Runtime invocation prefixes the composer adds only at dispatch: Pi's `skill:`
- * and the namespaces Cindy mounts managed Skills under for Claude Code
- * (`cindy:` built-ins, `cindy-plugin-<plugin>:` plugin Skills). Display layer
+ * and the namespaces AIbert mounts managed Skills under for Claude Code
+ * (`aibert:` built-ins, `aibert-plugin-<plugin>:` plugin Skills). Display layer
  * always shows `/name`.
  */
-const SKILL_RUNTIME_PREFIX_RE = /^(?:skill|cindy|cindy-plugin-[^\s:/]+):(?=\S+$)/i;
+const SKILL_RUNTIME_PREFIX_RE = /^(?:skill|(?:aibert|cindy)(?:-plugin-[^\s:/]+)?):(?=\S+$)/i;
+
+/**
+ * Resolve a legacy managed command name in a current catalog. Match its
+ * namespace without changing the installed plugin ID or Skill name.
+ */
+export function canonicalManagedSkillCommandName(name: string): string {
+  return name.replace(/^cindy(?=(?:-plugin-[^\s:/]+)?:[^\s:/]+$)/i, 'aibert');
+}
 
 /** Length of the runtime prefix in a slash command name (`skill:git` → 6); zero when none. */
 function skillRuntimePrefixLength(name: string): number {
   return SKILL_RUNTIME_PREFIX_RE.exec(name)?.[0].length ?? 0;
 }
 
-/** Project a stored slash token (`/skill:git`, `/cindy-plugin-github:pr` or `/git`) to the human label. */
+/** Project a stored slash token (`/skill:git`, `/aibert-plugin-github:pr` or `/git`) to the human label. */
 export function slashCommandDisplayLabel(commandText: string): string {
   if (!commandText.startsWith('/')) return commandText;
   const prefixLength = skillRuntimePrefixLength(commandText.slice(1));
@@ -217,7 +225,7 @@ export function leadingSlashInvocation(
 }
 
 /**
- * Length of the hidden runtime prefix (`skill:`, `cindy-plugin-<plugin>:`) after
+ * Length of the hidden runtime prefix (`skill:`, `aibert-plugin-<plugin>:`) after
  * `/` when the visible token is the runtime alias. Zero when the document
  * already uses the human name, or when the palette itself lists the namespaced
  * name to tell same-named Skills apart.

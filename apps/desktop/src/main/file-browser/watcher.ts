@@ -47,7 +47,7 @@ import {
   WATCH_ALWAYS_IGNORE,
   XDT_TMP_SUFFIX,
   type Matcher,
-} from '@cindy/file-browser-core';
+} from '@aibert/file-browser-core';
 
 import { createLogger } from '../logger.js';
 import type { WatchedFsEvent } from '../watcher-host/protocol.js';

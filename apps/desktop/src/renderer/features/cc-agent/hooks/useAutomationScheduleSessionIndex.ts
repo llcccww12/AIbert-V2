@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { SchedulerEvent } from '@cindy/maker-scheduler';
+import type { SchedulerEvent } from '@aibert/maker-scheduler';
 
 import { useRemoteSessionScheduleInfo } from '@/features/device-link/remoteProjectsStore';
 import { isDataOwnerPushCurrent } from '@/contexts/dataOwnerGeneration';

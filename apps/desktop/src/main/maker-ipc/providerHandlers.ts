@@ -8,7 +8,7 @@ import { isGeminiChatEndpoint } from '../../shared/geminiApiConnection.js';
 import { bindGeminiImageConnection, geminiImageConnectionId } from '../maker-host/gemini-image-connection.js';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare.js';
 import { pluginEngineKeyFromProviderId } from '../../shared/pluginEngines.js';
-import { remoteProviderDisableKey } from '@cindy/model-providers';
+import { remoteProviderDisableKey } from '@aibert/model-providers';
 import { withoutProviderHeaderCredentials } from '../maker-host/provider-public-view.js';
 import { withAvailabilityPolicyMutation } from '../device-link/providerShareAvailabilityPolicy.js';
 import { bindModelSourceSnapshot, acceptsModelSourceSnapshot, modelSourceRequestSignature, issueModelSourceSnapshot } from '../maker-host/model-source-snapshots.js';
@@ -18,7 +18,7 @@ import { getProviderRouteCredentialRevision } from '../maker-host/provider-route
 import { appendSpeechModels, missingSpeechReference } from '../../shared/speechProviderSetup.js';
 import { cloudManagementExecution } from '../host-settings/managementCalls.js';
 import { presentManagementDeviceCode } from '../host-settings/managementAuthorization.js';
-import { isProviderConnectionIcon, isProviderConnectionImage } from '@cindy/model-providers/branding';
+import { isProviderConnectionIcon, isProviderConnectionImage } from '@aibert/model-providers/branding';
 import { readProviderConnectionIcons, setProviderConnectionIcon, setProviderPresentation, retainProviderPresentationAfterAuthChange } from '../maker-host/provider-presentation-store.js';
 import type { DeploymentDetectionResult } from '../../shared/providerDetection.js';
 import { pruneProviderGroupBindings } from '../provider-group/bindings.desktop.js';
@@ -39,7 +39,7 @@ import { writeProviderGroup } from '../provider-group/store.js';
  * handler body 可脱 Electron 用 IpcHarness + 内存 db 直接 invoke 单测（规则 14）。
  */
 
-import type { CodexContextWindowInfo } from '@cindy/maker-core';
+import type { CodexContextWindowInfo } from '@aibert/maker-core';
 import {
   PI_MODEL_APIS,
   mergeDiscoveredRuntimeModels,
@@ -54,7 +54,7 @@ import {
   type ProviderModelDiscoveryFailure,
   type ProviderPreset,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import type { LocalCliDetection } from '../../shared/localCliDetect.js';
 import { MANAGED_OLLAMA_PROVIDER_ID, isManagedSidecarProviderId } from '../../shared/localModelRuntime.js';

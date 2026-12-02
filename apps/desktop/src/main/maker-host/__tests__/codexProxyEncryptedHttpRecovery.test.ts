@@ -52,8 +52,8 @@ vi.mock('../../model-access/effectiveEndpoint.js', async () => {
   return { effectiveXdGatewayBaseUrl: () => TEST_XD_GATEWAY_BASE_URL };
 });
 // 只把上游指向本地模拟 server；剥离相关的 transform / rule / controller 全部保持真实。
-vi.mock('@cindy/anthropic-compat-proxy', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/anthropic-compat-proxy')>();
+vi.mock('@aibert/anthropic-compat-proxy', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/anthropic-compat-proxy')>();
   return {
     ...actual,
     createAnthropicCompatProxy: (opts: Parameters<typeof actual.createAnthropicCompatProxy>[0]) =>

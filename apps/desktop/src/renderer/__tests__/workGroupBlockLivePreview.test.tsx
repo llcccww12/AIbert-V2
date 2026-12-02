@@ -1,4 +1,4 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -770,7 +770,7 @@ describe('WorkGroupBlock — running latest-five preview', () => {
 });
 
 describe('WorkGroupBlock — Host-projected running lines', () => {
-  const deferred = (lines?: import('@cindy/maker-shared/message-window').HistoryWorkLine[]) => ({
+  const deferred = (lines?: import('@aibert/maker-shared/message-window').HistoryWorkLine[]) => ({
     owner: {}, key: 'work-remote', expanded: false, loading: false, failed: false,
     toggle: vi.fn(), retry: vi.fn(), setVisible: vi.fn(), ...(lines ? { lines } : {}),
   });

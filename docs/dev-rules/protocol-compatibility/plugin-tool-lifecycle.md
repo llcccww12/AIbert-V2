@@ -5,7 +5,7 @@
 receipt 与节点批准不重写。旧宿主保留未知声明并报告不支持，作者按随包支持表降级。
 仅本机引擎接线，不新增 device-link channel 或 relay payload；自建中转无需变更。
 
-作者字段与引擎支持差异见[原生工具生命周期](../../../apps/desktop/resources/system-skills/cindy-plugin-creator/references/plugin-control-points.md#原生工具生命周期)。
+作者字段与引擎支持差异见[原生工具生命周期](../../../apps/desktop/resources/system-skills/plugin-creator/references/plugin-control-points.md#原生工具生命周期)。
 运行期主入口为 `toolLifecycleControl.ts`，Pi 复用 cindy-bridge，Claude 复用 SDK callbacks。
 Codex 不自动接入，不复制内部信任格式；协议保留其引擎枚举，不据此宣称已接线。
 验证见 Claude 钩子测试、Pi 原生集成用例与 `ghostInstallReceipt.test.ts` 的旧 receipt 读回用例。

@@ -1,6 +1,6 @@
 import { useRemoteProjectAliases } from './remoteProjectAliases';
 import { ProjectSettingsSheet } from "./ProjectSettingsSheet";
-import { sessionProjectDirectory } from "@cindy/maker-shared/worktree-paths";
+import { sessionProjectDirectory } from "@aibert/maker-shared/worktree-paths";
 import {
   sessionAllowsProjectMove,
   useSessionProjectMoveSheet,
@@ -62,9 +62,9 @@ import { mobilePresentationLocalizer } from '@/i18n/presentationLocalizer';
 import { Text, TextInput } from '@/components/AppText';
 import { MainWindowActionButton, MainWindowActionGroup } from '@/components/MobilePrimitives';
 import type { MobileMakerTransport, RemoteDirectoryEntry } from '@/device-link/mobileMakerTransport';
-import type { CodexResetAutoUseSettings, MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import type { CodexResetAutoUseSettings, MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { computeContextSheetSnapHeights, type ContextSheetSnap } from '@/session/contextSheetModel';
 import { writeClipboardText } from '@/session/messageActions';
 import { normalizeExtraDirs } from '@/session/newSession';
@@ -73,7 +73,7 @@ import {
   nextCodexBucketStaleAtMs,
   resolveCodexBucketTable,
   selectCodexUsageForModel,
-} from '@cindy/maker-shared/codex-usage-buckets';
+} from '@aibert/maker-shared/codex-usage-buckets';
 import {
   summarizeAccountRateLimits,
   summarizeCodexRateLimitReset,

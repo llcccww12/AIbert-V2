@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bot } from 'lucide-react';
-import type { SubagentRun } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentRun } from '@aibert/maker-shared/subagent-workspace';
 
 import { PanelHeader, StatusGlyph } from './SubagentChrome';
 import { formatRelativeTimestamp, metadata, runTitle } from './subagentFormat';

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { speakerModelAsset } from '@cindy/voice-input-core';
+import { speakerModelAsset } from '@aibert/voice-input-core';
 
 export type SpeakerProfileCipher = {
   isAvailable(): boolean;

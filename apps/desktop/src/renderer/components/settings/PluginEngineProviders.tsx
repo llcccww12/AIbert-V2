@@ -15,10 +15,10 @@ import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import type { GhostHarnessUsage } from '@cindy/plugin-protocol';
-import { isAntigravityPluginId } from '@cindy/maker-shared/branding';
+import type { GhostHarnessUsage } from '@aibert/plugin-protocol';
+import { isAntigravityPluginId } from '@aibert/maker-shared/branding';
 
-import { readInstalledGhostsSnapshot } from '@/cindy-brain/useInstalledGhosts';
+import { readInstalledGhostsSnapshot } from '@/plugin-runtime/useInstalledGhosts';
 import { useUninstallPlugin } from '@/features/plugin/lib/useUninstallPlugin';
 import { findInstalledGhostByInstanceId } from '../../../shared/pluginIdentity';
 import { PluginEngineIcon } from '@/components/icons/PluginEngineIcon';

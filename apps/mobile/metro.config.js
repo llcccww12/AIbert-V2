@@ -11,7 +11,7 @@ config.watchFolders = [...config.watchFolders, path.join(workspaceRoot, 'config'
 const { mobileLogUploadBuildEnv, mobileLogUploadConfigRequired } = require('../../scripts/shared/log-upload-build-env.mjs');
 Object.assign(process.env, mobileLogUploadBuildEnv({
   repoRoot: workspaceRoot,
-  authRegion: process.env.EXPO_PUBLIC_CINDY_AUTH_REGION || 'global',
+  authRegion: process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION || 'global',
   allowMissing: !mobileLogUploadConfigRequired(),
 }));
 const workspaceNodeModules = path.join(workspaceRoot, 'node_modules');
@@ -34,7 +34,7 @@ const workspaceTsSourcePackages = [
 config.resolver.disableHierarchicalLookup = true;
 // 关掉层级查找后,Metro 只查显式列出的 node_modules。pnpm hoisted 布局(根 .npmrc
 // node-linker=hoisted)下,workspace:* 依赖**不会**提升到根 node_modules,只链接在消费方包
-// 自己的 node_modules 下(如 packages/device-link/node_modules/@cindy/device-link-protocol →
+// 自己的 node_modules 下(如 packages/device-link/node_modules/@aibert/device-link-protocol →
 // packages/device-link-protocol)——不把这些目录列进来,TS 源码包引用的任何 workspace 依赖在
 // 打 bundle 时都会 Unable to resolve(2026-07-16 iOS 冷更实踩)。
 // 追加在末尾:常规依赖仍按 app → 根的原顺序命中,行为不变,只补此前查不到的路径。
@@ -49,7 +49,7 @@ config.resolver.nodeModulesPaths = [
 ];
 config.resolver.extraNodeModules = {
   ...config.resolver.extraNodeModules,
-  '@cindy/device-link-protocol': path.join(
+  '@aibert/device-link-protocol': path.join(
     workspaceRoot,
     'packages/device-link-protocol',
   ),
@@ -78,7 +78,7 @@ function isWorkspaceTsSourcePackage(originModulePath) {
 // 以 NODE_ENV=production 跑 Metro → 整模块替换为 stub;dev(metro dev server /
 // expo export --dev)保留真模块。check-login-production-guard.mjs 以 sentinel
 // 双断言校验本条生效。
-const loginFixturesModule = '@cindy/auth-client/fixtures';
+const loginFixturesModule = '@aibert/auth-client/fixtures';
 const loginFixturesStub = path.join(
   workspaceRoot,
   'packages/auth-client/fixtures/loginScenarios.production-stub.ts',
@@ -92,7 +92,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   // Global/CN must work without it and must not bundle it when it happens to exist.
   // Dev uses normal resolution, so a missing manifest still fails explicitly.
   if (
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION?.trim() !== 'dev' &&
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION?.trim() !== 'dev' &&
     path.resolve(path.dirname(context.originModulePath), moduleName) === devEndpointManifest
   ) {
     return { type: 'empty' };

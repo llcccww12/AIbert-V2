@@ -1,4 +1,4 @@
-import { BLUEBUBBLES_SECRET_KEYS, parseBlueBubblesConfig } from '@cindy/im';
+import { BLUEBUBBLES_SECRET_KEYS, parseBlueBubblesConfig } from '@aibert/im';
 /**
  * main/im/shared/botImConnectionRuntime.ts
  * ---------------------------------------------------------------------------
@@ -16,10 +16,10 @@ import { BLUEBUBBLES_SECRET_KEYS, parseBlueBubblesConfig } from '@cindy/im';
  * 这里不 import host.ts, 避免把 IM 子系统拽进单测收集期。
  */
 
-import type { TeammateGroupBinding, TeammateGroupRequest } from '@cindy/mcps';
+import type { TeammateGroupBinding, TeammateGroupRequest } from '@aibert/mcps';
 import { BrowserWindow, ipcMain } from 'electron';
 import { eq } from 'drizzle-orm';
-import type { BlueBubblesIM, DingTalkIM, DiscordIM, FeishuIM, IMStatus, TelegramIM, WecomIM } from '@cindy/im';
+import type { BlueBubblesIM, DingTalkIM, DiscordIM, FeishuIM, IMStatus, TelegramIM, WecomIM } from '@aibert/im';
 
 import { createLogger } from '../../logger';
 import { getDbClient } from '../../localDb/client/current';

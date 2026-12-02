@@ -14,7 +14,7 @@ import {
   hasOlderMessagesAfterReopen,
   shouldKeepOlderMessagesAffordance,
 } from '@/session/messagePaging';
-import { HistoryViewController, isHistoryViewUnavailable, projectHistoryView } from '@cindy/maker-shared/message-window';
+import { HistoryViewController, isHistoryViewUnavailable, projectHistoryView } from '@aibert/maker-shared/message-window';
 
 // Execute the actual page callbacks, not a duplicate orchestration written for tests.
 // This catches a helper becoming disconnected from the screen during integration.

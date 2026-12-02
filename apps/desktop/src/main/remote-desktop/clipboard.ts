@@ -6,7 +6,7 @@ import {
   type RemoteClipboardContent,
   parseClipboardContent,
   CLIPBOARD_MAX_CHARS,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { readDesktopClipboardVersion, readDesktopSelection } from './inputHost';
 import {
   readLinuxClipboardSnapshot,

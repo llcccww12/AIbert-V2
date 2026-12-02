@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { parseSharedTaskPeer } from '@cindy/device-link';
+import { parseSharedTaskPeer } from '@aibert/device-link';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { useAuth } from '@/auth/AuthContext';
 import { markDeviceAccessRevoked } from './accessRevoked';

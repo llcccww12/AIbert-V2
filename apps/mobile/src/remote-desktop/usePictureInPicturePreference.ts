@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // a preference change. Serialize writes across navigation/remounts. A device
 // screen (a simulator) keeps its own choice, apart from the computer's.
 const keys = {
-  desktop: "cindy.mobile.remote-desktop.picture-in-picture.v1",
-  liveScreen: "cindy.mobile.live-screen.picture-in-picture.v1",
+  desktop: "aibert.mobile.remote-desktop.picture-in-picture.v1",
+  liveScreen: "aibert.mobile.live-screen.picture-in-picture.v1",
 } as const;
 let writes: Promise<void> = Promise.resolve();
 export function usePictureInPicturePreference(

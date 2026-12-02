@@ -14,8 +14,8 @@
  *
  * 纯函数、无 RN 依赖,node 可单测。
  */
-import { parseGoalCommand } from '@cindy/maker-shared/goal-command';
-import { mergeSlashCommands } from '@cindy/maker-shared/composer-palette';
+import { parseGoalCommand } from '@aibert/maker-shared/goal-command';
+import { mergeSlashCommands } from '@aibert/maker-shared/composer-palette';
 import type { MobileLearnStartRequest, MobileSlashCommand, MobileMakerTransport } from '@/device-link/mobileMakerTransport';
 import { composerDocumentProjectedText, normalizeComposerDocument, type ComposerDocument } from './composerDocument';
 

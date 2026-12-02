@@ -3,7 +3,7 @@ import { buildCachedRenderItems, buildRenderItems } from '@/components/chat/Mess
 import { extractAnchorCardId, extractGhostCardId, extractToolResultMedia } from '@/components/chat/AgentActionRow';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import type { ChatMessage } from '@/lib/makerChatStore';
-import type { GhostCardSnapshot, GhostCardEntry } from '@/cindy-brain/ghostCardStore';
+import type { GhostCardSnapshot, GhostCardEntry } from '@/plugin-runtime/ghostCardStore';
 
 beforeEach(() => setDataOwnerGeneration('cache-test'));
 afterEach(() => vi.restoreAllMocks());
@@ -95,7 +95,7 @@ describe('history projection across message-view mounts', () => {
 
   it('updates card fallback when a new snapshot shares the mutated card Map', () => {
     const messages: ChatMessage[] = [
-      { clientId: 'call', role: 'tool_use', content: '', toolUseId: 't', toolName: 'mcp__cindy__ghost_call', toolInput: { ghost_id: 'art' } },
+      { clientId: 'call', role: 'tool_use', content: '', toolUseId: 't', toolName: 'mcp__aibert__ghost_call', toolInput: { ghost_id: 'art' } },
       { clientId: 'result', role: 'tool_result', toolUseId: 't', content: '{"xdt_card_id":"card","xdt_image_url":"cindy-media://one.png"}' },
     ];
     const byCallId = new Map<string, GhostCardEntry>([['card', { status: 'missing' }]]);

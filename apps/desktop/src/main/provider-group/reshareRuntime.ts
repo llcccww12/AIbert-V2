@@ -5,7 +5,7 @@
  *  - 原分享被删除或已退出(provider-groups.md §3)：已收到的分享名单完整可信时，把组里指向它的电脑移出组。
  * 两者都只看本机自己的组；按调用时的账号转发，换账号后另起一份。
  */
-import { REMOTE_AGENT_CHANNEL, parseRemoteAgentCaps } from '@cindy/device-link';
+import { REMOTE_AGENT_CHANNEL, parseRemoteAgentCaps } from '@aibert/device-link';
 
 import { activeOwnerScopeKey } from '../appSessionState.js';
 import { PROVIDER_GROUP_IPC } from '../../shared/providerGroup.js';

@@ -1,4 +1,4 @@
-import { BUNDLED_CATALOG } from '@cindy/model-providers';
+import { BUNDLED_CATALOG } from '@aibert/model-providers';
 import { ToastContainer } from '../../../src/renderer/components/ui/toast/ToastContainer';
 import { ProvidersSection } from '../../../src/renderer/components/settings/ProvidersSection';
 import { mountPage, subscription, forbid } from '../../ui-page/harness';

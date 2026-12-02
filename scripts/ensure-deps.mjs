@@ -47,12 +47,12 @@ const err = (msg) => console.error(`\x1b[31m[ensure-deps]\x1b[0m ${msg}`);
 // pnpm 的 hoisted 模式下，这些核心包都 hoist 到根 node_modules（包括 electron）
 const CRITICAL_DEPS = [
   {
-    name: '@cindy/device-link-protocol',
-    checkPath: 'packages/device-link/node_modules/@cindy/device-link-protocol/package.json',
+    name: '@aibert/device-link-protocol',
+    checkPath: 'packages/device-link/node_modules/@aibert/device-link-protocol/package.json',
   },
   {
-    name: '@cindy/slack-hook-protocol',
-    checkPath: 'apps/desktop/node_modules/@cindy/slack-hook-protocol/package.json',
+    name: '@aibert/slack-hook-protocol',
+    checkPath: 'apps/desktop/node_modules/@aibert/slack-hook-protocol/package.json',
   },
   { name: 'electron', checkPath: 'node_modules/electron/package.json' },
   { name: 'better-sqlite3', checkPath: 'node_modules/better-sqlite3/package.json' },

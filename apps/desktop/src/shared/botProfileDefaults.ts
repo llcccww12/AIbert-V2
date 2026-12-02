@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 export function buildDefaultBotIdentity(displayName: string, description = '', brand = BRAND_NAME): string {
   // Preserve the user's supplied role verbatim when no separate SOUL was given.

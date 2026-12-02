@@ -17,8 +17,8 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { sharedTaskHostPeer } from '@cindy/device-link';
-import { ANTIGRAVITY_MARK_DATA_URL } from '@cindy/maker-shared/branding';
+import { sharedTaskHostPeer } from '@aibert/device-link';
+import { ANTIGRAVITY_MARK_DATA_URL } from '@aibert/maker-shared/branding';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { createMobileMakerTransport, type RemoteInvoke } from '@/device-link/mobileMakerTransport';
 import { applyPluginEnginePick, buildRemoteCreateSessionOptions, type NewSessionDraft } from '@/session/newSession';

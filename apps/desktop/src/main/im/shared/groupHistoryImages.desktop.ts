@@ -1,5 +1,5 @@
-import { resolveSafe } from '../../cindy-media/blobStore.desktop.js';
-import { integrationCacheGet, integrationCachePut } from '../../cindy-media/integrationCache.js';
+import { resolveSafe } from '../../local-media/blobStore.desktop.js';
+import { integrationCacheGet, integrationCachePut } from '../../local-media/integrationCache.js';
 import { readOfficialGroupImage } from '../../hook-control/groupImageBridge.js';
 import {
   readGroupHistoryImage as readImage, resolveGroupHistoryImageFile as resolveFile,

@@ -47,7 +47,7 @@ vi.mock('../../serverApiClient.desktop.js', () => ({
     return { accepted: true };
   },
 }));
-import { BUNDLED_CATALOG, buildUserProvider } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider } from '@aibert/model-providers';
 import { getMagpieDiscoveredProviderIds, setActiveCatalog, setCustomProviders } from '../../maker-host/active-catalog.js';
 import { captureModelChoice, reportTokenUsage, revokeAllTokenReporting } from '../reporting.js';
 import { contribution, newGrant, publicModel, resolveModelFamily } from '../ledger.js';

@@ -1,6 +1,6 @@
 import { stderr } from 'node:process';
 
-import { stripSensitiveAnthropicEnv } from '@cindy/maker-core';
+import { stripSensitiveAnthropicEnv } from '@aibert/maker-core';
 
 import { stripAnthropicEnvPreservingImportDirectory } from '../../desktop/src/main/provider-import/local/sourceEnvironment.js';
 

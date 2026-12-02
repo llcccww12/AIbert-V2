@@ -1,7 +1,7 @@
 import { MAX_RECENT_TASKS, rememberRecentTask } from '@/session/recentTasks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { projectHistoryView, type HistoryViewPage } from '@cindy/maker-shared/message-window';
+import { projectHistoryView, type HistoryViewPage } from '@aibert/maker-shared/message-window';
 import { clearRemoteHistoryViews, findRemoteHistoryView, getRemoteHistoryView,
   mountRemoteHistoryView } from '../session/remoteHistoryViews';
 import { remoteSessionStore } from '../session/remoteSessionStore';

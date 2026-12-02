@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { VoiceInputState } from '@cindy/voice-input-core';
+import type { VoiceInputState } from '@aibert/voice-input-core';
 import { useVoiceProcessingIndicator } from '../useVoiceProcessingIndicator';
 
 beforeEach(() => vi.useFakeTimers());

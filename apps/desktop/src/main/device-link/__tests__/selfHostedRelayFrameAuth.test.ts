@@ -8,8 +8,8 @@
  * - 单文件实测：1.04 秒（1 例，测试体 9ms，Windows）。
  */
 import { afterEach, expect, it, vi } from 'vitest';
-import { createRelaySigningKey, issueRelayDeviceCert, RELAY_AUTH_CHANNEL, RelayFrameAuthenticator, type Envelope } from '@cindy/device-link';
-import { nodeRelayAuthCrypto as crypto } from '@cindy/device-link/node-relay-crypto';
+import { createRelaySigningKey, issueRelayDeviceCert, RELAY_AUTH_CHANNEL, RelayFrameAuthenticator, type Envelope } from '@aibert/device-link';
+import { nodeRelayAuthCrypto as crypto } from '@aibert/device-link/node-relay-crypto';
 import { setSelfHostedRelaySource } from '../selfHostedRelayRouting';
 
 vi.mock('../../logger.js', () => ({ createLogger: () => ({ info: vi.fn(), warn: vi.fn() }) }));

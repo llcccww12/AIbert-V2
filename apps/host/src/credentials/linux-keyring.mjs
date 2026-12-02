@@ -25,7 +25,7 @@ export class CredentialBackendUnavailableError extends Error {
   }
 }
 
-/** Chromium's keyring application name; `--isolated` dev builds use CindyDev. */
+/** Chromium's keyring application name; `--isolated` dev builds use AIbertDev. */
 export const DEFAULT_LINUX_KEYRING_APPLICATION = 'Cindy';
 
 export async function readLinuxKeyringSecret(application = DEFAULT_LINUX_KEYRING_APPLICATION) {

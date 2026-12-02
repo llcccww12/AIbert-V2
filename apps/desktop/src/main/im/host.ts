@@ -7,7 +7,7 @@ import { registerCloudImCall } from '../host-settings/managementCalls.js';
  * (secrets / ipc / paths) and instantiate one FeishuIM. Other channels would
  * be added to the `createIM([...])` array.
  *
- * @cindy/im is electron-free; this file is the *only* place that translates
+ * @aibert/im is electron-free; this file is the *only* place that translates
  * between Electron APIs (safeStorage / ipcMain / BrowserWindow / app.getPath)
  * and the IMHost contract.
  */
@@ -37,19 +37,19 @@ import {
   type TelegramBehaviorConfig,
   type TelegramIM,
   type WecomIM,
-} from '@cindy/im';
-import { TencentIlinkTransport } from '@cindy/wechat-ilink';
+} from '@aibert/im';
+import { TencentIlinkTransport } from '@aibert/wechat-ilink';
 
 import { inboundFileStaging } from './shared/inboundFileStaging';
 import { createImMediaCache } from './shared/imMediaCache.js';
 import { createLogger } from '../logger';
 import { resolveSafe as resolveXdtImageUrl } from '../imageCacheStore.desktop';
-import { resolveSafe as resolveCindyMediaUrl } from '../cindy-media/blobStore.desktop';
+import { resolveSafe as resolveCindyMediaUrl } from '../local-media/blobStore.desktop';
 import {
   integrationCacheGet,
   integrationCachePut,
-} from '../cindy-media/integrationCache';
-import { pinBlob } from '../cindy-media/ledger';
+} from '../local-media/integrationCache';
+import { pinBlob } from '../local-media/ledger';
 import { t } from '../i18n.desktop';
 import { discordUiText } from './discord/uiText';
 import { discordChannelAccessStore } from './discord/channelAccessStore';

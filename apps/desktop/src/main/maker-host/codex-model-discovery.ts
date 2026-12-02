@@ -1,7 +1,7 @@
 import { app } from 'electron';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import type { CatalogModel } from '@cindy/model-providers';
+import type { CatalogModel } from '@aibert/model-providers';
 import { shouldSuppressLocalCodexAuth } from './codex-auth-invalidation.js';
 import { isNativeProviderAuthBound } from './nativeProviderAuthBinding.js';
 import { mapCodexModelsToCatalog } from './codexModelMapping.js';

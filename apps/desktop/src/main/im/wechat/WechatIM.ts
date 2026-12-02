@@ -13,7 +13,7 @@ import {
   type RichChannelIM,
   type SendFileResult,
   type StreamingTextHandle,
-} from '@cindy/im';
+} from '@aibert/im';
 import {
   asWechatIlinkError,
   chunkWechatText,
@@ -24,8 +24,8 @@ import {
   type WechatCredentials,
   type WechatInboundMessage,
   type WechatTransport,
-} from '@cindy/wechat-ilink';
-import type { InteractionDecision, InteractionRequest } from '@cindy/maker-core';
+} from '@aibert/wechat-ilink';
+import type { InteractionDecision, InteractionRequest } from '@aibert/maker-core';
 import type { SharedPermission } from '../../maker-ipc/sharedPermission';
 import { interactionChoiceReceivedText, permissionOutcomeText } from '../shared/permissionPresentation';
 
@@ -35,7 +35,7 @@ import { receivedHistoryScope, recordReceivedImageMessage } from '../shared/rece
 import { captureImContext } from '../../../shared/imMessageSource';
 import type { ImSessionRepo } from '../shared/sessionRepo';
 import type { ImOrchestratorConfig } from '../shared/types';
-import type { ImFinalOutput } from '@cindy/im';
+import type { ImFinalOutput } from '@aibert/im';
 import type { ImTurnRunner } from '../shared/turnRunner';
 import { PluginEngineUnsupportedError } from '../../maker-host/engineKind';
 import {

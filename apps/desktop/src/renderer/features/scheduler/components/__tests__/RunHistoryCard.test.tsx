@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Schedule, ScheduleRun } from '@cindy/maker-scheduler';
+import type { Schedule, ScheduleRun } from '@aibert/maker-scheduler';
 import type { SessionReference } from '../../../../../shared/sessionReference';
 
 import { prefillErrorDiagnosisDraft } from '@/lib/errorDiagnosisPrompt';

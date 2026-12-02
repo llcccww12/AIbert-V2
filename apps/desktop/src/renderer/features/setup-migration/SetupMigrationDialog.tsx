@@ -18,7 +18,7 @@ import { WINDOW_DRAG_STYLE, WINDOW_NO_DRAG_STYLE } from '@/components/layout/win
 import { Button } from '@/components/ui/button';
 import { ErrorNotice } from '@/components/ui/error-notice';
 import { Spinner } from '@/components/ui/spinner';
-import { GhostInstallConsentContent } from '@/cindy-brain/GhostInstallConsentHost';
+import { GhostInstallConsentContent } from '@/plugin-runtime/GhostInstallConsentHost';
 import { useDialogExit } from '@/hooks/useDialogExit';
 import { getDataOwnerGeneration, isDataOwnerIdCurrent } from '@/contexts/dataOwnerGeneration';
 import { createCustomProvider } from '@/lib/customProviders';

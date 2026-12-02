@@ -1,5 +1,5 @@
-import type { Effort } from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
+import type { Effort } from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
 import { isPluginEngineKind } from '../../shared/agentKindConversion.js';
 import type { GhostErrandPermissionMode } from '../../shared/ghost.js';
 import type { PluginEngineView } from '../../shared/pluginEngines.js';
@@ -7,8 +7,8 @@ import type { PluginTaskRoute } from '../../shared/pluginTasks.js';
 import {
   isPluginEngineModelRouteAvailable,
   isPluginModelPickerRouteAvailable,
-} from '../cindy-brain/ghostModelPicker.js';
-import { GHOST_REMOTE_AGENT_MODELS } from '../cindy-brain/ghostAgentModels.js';
+} from '../plugin-runtime/ghostModelPicker.js';
+import { GHOST_REMOTE_AGENT_MODELS } from '../plugin-runtime/ghostAgentModels.js';
 import { PluginTaskError } from './pluginTaskService.js';
 import type { PendingAgentSwitchIntent } from './sessionAgentSwitchHandler.js';
 import type { SessionRuntimeProfile } from './sessionRuntimeControl.js';

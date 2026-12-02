@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { Alert } from 'react-native';
-import type { DeviceLinkConnectionIssue } from '@cindy/device-link';
+import type { DeviceLinkConnectionIssue } from '@aibert/device-link';
 import { ApiError } from '@/api/client';
 import { mobileDebugLog } from '@/debug/mobileDebugLog';
 import { i18n } from '@/i18n';

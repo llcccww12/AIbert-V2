@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 import { build } from "vite";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const output = await mkdtemp(path.join(tmpdir(), "cindy-recipes-bundle-"));
+const output = await mkdtemp(path.join(tmpdir(), "aibert-recipes-bundle-"));
 try {
   await symlink(
     path.join(root, "node_modules"),
@@ -79,7 +79,7 @@ try {
     }],
     ssr: { noExternal: true },
     build: {
-      ssr: "packages/opencli-vendor/cindy/index.ts",
+      ssr: "packages/opencli-vendor/aibert/index.ts",
       outDir: output,
       emptyOutDir: false,
       minify: true,

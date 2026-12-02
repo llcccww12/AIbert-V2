@@ -160,9 +160,9 @@ describe('mobile auth-server login', () => {
     // scheme 派生 2026-07-20 起为三区域查表(cn/global/dev),断言仍锚定
     // 「按区域取回调 scheme」这一形状。
     expect(envSource).toContain(
-      "{ cn: 'cindycn', global: 'cindy', dev: 'cindydev' }",
+      "mobileAppScheme(AUTH_REGION)",
     );
-    expect(envSource).toContain('AUTH_REGION\n];');
+    expect(envSource).toContain('export const MOBILE_REDIRECT_URL = `${APP_SCHEME}://auth`;');
   });
 
   it('clears a stale organization realm before personal login or a new organization lookup', () => {
@@ -359,7 +359,7 @@ describe('mobile auth-server login', () => {
 
     expect(authSource).toContain('serializeRefreshTokenMutation');
     expect(authSource).toMatch(
-      /const LEGACY_ACCOUNT_REFRESH_TOKEN_KEY\s*=\s*'cindy\.mobile\.auth\.accountRefreshToken';/,
+      /const LEGACY_ACCOUNT_REFRESH_TOKEN_KEY\s*=\s*'aibert\.mobile\.auth\.accountRefreshToken';/,
     );
     expect(authSource).not.toContain('serializeAccountTokenMutation');
     expect(authSource).not.toContain('accountRefreshInFlightRef');

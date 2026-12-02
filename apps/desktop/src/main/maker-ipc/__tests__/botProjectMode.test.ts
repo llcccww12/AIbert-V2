@@ -2,10 +2,10 @@ import { spawnSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { PROJECT_ALIASES_CHANGED_CHANNEL } from '@cindy/maker-shared/project-alias-sync';
+import { PROJECT_ALIASES_CHANGED_CHANNEL } from '@aibert/maker-shared/project-alias-sync';
 import type { ProjectScheduleConfig } from '../../scheduler-host/project-automation-loader.js';
 
-import { MEMORY_STORAGE_MIGRATION_RECEIPT } from '@cindy/maker-core';
+import { MEMORY_STORAGE_MIGRATION_RECEIPT } from '@aibert/maker-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loader = vi.hoisted(() => ({
@@ -130,7 +130,7 @@ describe('nameBotProject', () => {
  * 测试价值
  * - 生产入口与可观察结果：moveTeammateMemoryIntoProject（启动时 botV2Migration 对已升级伙伴、以及
  *   prepareBotProjectWorkspace 调用）执行后项目里与项目外的记忆文件、回执、.gitignore 与版本快照。
- * - 规则依据：cindy-bots-runtime.md「V2 伙伴记忆」：伙伴记忆搬进伙伴项目 `.cindy/memory/` 只做一次，
+ * - 规则依据：bot-runtime.md「V2 伙伴记忆」：伙伴记忆搬进伙伴项目 `.cindy/memory/` 只做一次，
  *   不覆盖项目里已有（更新）的记录，旧位置原样保留；记录随项目 Git 记版本，派生文件不进 Git。
  * - 现有覆盖缺口：新增的一次性搬迁，无既有覆盖。
  * - 最小失败输入：项目外旧位置有一条同名旧记录 + 一条独有记录；项目里已有同名新记录；搬完后删掉一条再跑。
@@ -191,7 +191,7 @@ describe('moveTeammateMemoryIntoProject', () => {
  * - 生产入口与可观察结果：ensureTeammateProjectIgnored（启动时 botV2Migration 对已升级伙伴、首次升级时
  *   prepareBotProjectWorkspace 调用）执行后 `.gitignore` 的内容、已提交文件与回执。Git 如何解读这些条目
  *   （模板例外的顺序、已跟踪文件照旧跟踪）在 botProjectMode.git-integration.test.ts 用真 Git 核对。
- * - 规则依据：cindy-bots-runtime.md §4「项目的 .gitignore（2026-11-21）」：存量项目只追加缺的条目一次，
+ * - 规则依据：bot-runtime.md §4「项目的 .gitignore（2026-11-21）」：存量项目只追加缺的条目一次，
  *   不改用户的行，不删磁盘文件；凭证文件、虚拟环境、worktree 不进版本。
  * - 现有覆盖缺口：此前只有记忆条目会补，凭证与虚拟环境条目没有补齐路径；首次升级也要在记版本前补上。
  * - 最小失败输入：旧默认清单 + 用户自己的一行（CRLF），补齐后用户删掉一条再跑；首次升级时已有旧 `.gitignore`。

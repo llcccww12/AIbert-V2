@@ -82,7 +82,7 @@ export interface Capabilities {
   runtimeCapabilities?: CapabilityStatus;
   fork: CapabilityStatus;
   rewind: CapabilityStatus;
-  /** 同一 SDK session 内的原生分支树；与创建独立 Cindy 会话的 fork 正交。 */
+  /** 同一 SDK session 内的原生分支树；与创建独立 AIbert 会话的 fork 正交。 */
   sessionTree?: CapabilityStatus;
 
   /** 中断当前 turn */

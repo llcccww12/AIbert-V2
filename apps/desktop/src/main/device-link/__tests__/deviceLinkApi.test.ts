@@ -61,7 +61,7 @@ agentNetNoteDeviceRemoved: mocks.noteRemoved }));
 vi.mock('../../appSessionState.js', () => ({ activeOwnerScopeKey: () => mocks.scope, isAppSessionBoundaryPending: () => false }));
 
 import { deviceLinkApiFetch, officialDeviceLinkApiFetch, officialDeviceListFetch } from '../deviceLinkApi.desktop';
-import { PROVIDER_METADATA_TRUST_MS } from '@cindy/device-link';
+import { PROVIDER_METADATA_TRUST_MS } from '@aibert/device-link';
 import { __resetDeviceDirectoryUnionForTests } from '../agentNetDeviceDirectory';
 import { invalidateProviderDirectoryContinuity } from '../providerMetadataContinuity';
 import { __resetDirectoryThrottleForTests, recordDirectoryRetryDeadline, setDirectoryThrottleOwnerSource } from '../directoryThrottle';

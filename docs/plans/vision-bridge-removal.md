@@ -30,7 +30,7 @@
 | 普通发送与插话 | `packages/maker-core/src/session.ts` 删除 `bridgedVisionMessage` 及 `send`、`steer` 调用；`maker.ts`、`agents/base-agent.ts`、`types/vision-bridge.ts`、`types/index.ts` 删除专属参数、字段、类型和导出。完整反查引用，不留下未使用 hook。 |
 | 代理层 | 删除 `packages/anthropic-compat-proxy/src/vision-bridge-transform.ts` 及专属测试、导出；解除 `main/maker-host/anthropicCompatProxyHostCore.ts`、`codex-proxy-host.ts` 的视觉转换挂载。通用 transform、Responses／Messages 协议转换和原生图片转换保留。 |
 | 专属路由 | 在 `main/maker-host/provider-route.ts` 删除 `resolveVisionBackendRoute` 及仅为它存在的 reader、类型、辅助函数；逐项确认无其他消费者。禁止删除正常会话的供应商路由、账号解析和共用协议判据。 |
-| Pi | 删除 `agents/pi/cindy-bridge-source.ts` 中 Cindy 注入的 `vision`、`vision-locate` 工具及专属请求、提示、解析、超时辅助；删除 `CINDY_PI_VISION_BRIDGE`、`resolvePiVisionBridgeEnv` 的注入链，覆盖 `agents/pi/index.ts`、`base-agent.ts`、Desktop `pi-host.ts`。保留整个通用 Cindy bridge 和 Pi 原生工具／用户扩展。 |
+| Pi | 删除 `agents/pi/aibert-bridge-source.ts` 中 Cindy 注入的 `vision`、`vision-locate` 工具及专属请求、提示、解析、超时辅助；删除 `CINDY_PI_VISION_BRIDGE`、`resolvePiVisionBridgeEnv` 的注入链，覆盖 `agents/pi/index.ts`、`base-agent.ts`、Desktop `pi-host.ts`。保留整个通用 Cindy bridge 和 Pi 原生工具／用户扩展。 |
 | 插件结果增强 | `main/mcp-integrations/ghost.ts` 删除 `buildToolResultImageDescriptions`、专属图片扫描／预算／告警，以及 `describeToolResultImage`、`onToolResultImagesFailed` 注入；`mcp-providers.ts` 删除转接字段。保留原始插件返回体、媒体确权、入库、权限检查及图片卡展示。 |
 | Node Host | 删除 `apps/host/src/agent/vision-bridge.ts` 及专属测试；在 `agent/runtime.ts` 和 `main.ts` 删除构建、activate、hook、Pi env、返回对象和关闭步骤。Desktop 与 Host 必须同轮完成。 |
 | 设置与选择器 | 删除 `VisionBridgeSection.tsx`、其 `.settings-search.ts`、专属渲染测试、`shared/visionBridgeSettings.ts`；清理 `SettingsView.tsx`、`PersonalizationSettings.settings-search.ts` 和相关 mock。`ModelSelector.tsx` 仅移除专属 `vision-bridge-local-proxy` 原因值，不改通用模型选择行为。 |
@@ -59,7 +59,7 @@
 - `maker:vision-bridge-settings:{get,set,reset}`：目前查到 Desktop 自身入口和 Web shim，尚未在 `packages/device-link` 检索到同名声明。实施时还须核对动态 allowlist、Host 通道派生与旧客户端，不能仅凭字符串未命中断言无跨端影响。
 - 二次核验：Device Link 的调用白名单在 `packages/device-link/src/allowlist.ts` 由显式集合构成；Host HTTP IPC 通过 `apps/host/src/ipc-route.mjs` 使用 `packages/maker-shared` 注册合同。现有合同／binding 未发现视觉桥设置接口。默认方案为删除这三个私有 IPC，不预设新增兼容 handler；实施基线若出现新消费者，按下一条重新核定。
 - 同版私有 IPC 直接随消费者删除，不为不存在的消费者留下空壳。若确认有受支持旧端调用，只保留必要且明确返回“能力已移除”的兼容边界，记录调用方和退出条件；不得返回“设置成功”或继续落盘，不得加载旧视觉核心。
-- `xdt_media_descriptions`：`packages/cindy-tools/src/types.ts` 有可选类型，`__tests__/ghostMcp.test.ts` 有透传测试。删除 Host 自动生成路径；是否删除该类型按实际 wire 消费者确认。普通未知字段透传必须继续工作，旧结果不能因该字段存在而报错、丢图或重复渲染。
+- `xdt_media_descriptions`：`packages/aibert-tools/src/types.ts` 有可选类型，`__tests__/ghostMcp.test.ts` 有透传测试。删除 Host 自动生成路径；是否删除该类型按实际 wire 消费者确认。普通未知字段透传必须继续工作，旧结果不能因该字段存在而报错、丢图或重复渲染。
 - 新版不再发布 `vision`／`vision-locate`，旧历史中的工具调用仍作为记录展示；不重新注册工具去模拟成功。用户自己安装的同名扩展不受影响。
 - 配置迁移必须分方向验证：旧源 → 新目标时，旧快照里的 `visionBridge` 组沿用 `setup-migration/apply.ts` 的未知组 `skipped` 结果，不写配置，不阻断其他组；新源 → 旧目标时，新快照不包含该组，不清空旧目标已存设置。两种方向均不返回该组“已应用”。
 - 远程事件与设置接口是两回事：旧宿主仍可能通过通用 `maker:event` 向新控制端发送视觉桥非终态提示。删除专属 toast 后，通用事件处理须继续尊重 `isTerminal: false`，不能把正常进行的任务标成失败、打断流或挂住 loading。不删除通用事件白名单，也不改变旧宿主执行行为；“不再发读图请求”的保证只适用于已升级的执行宿主。
@@ -138,7 +138,7 @@ appendManagedImageReferences / pickVisionAgent / dismissVisionBridgeToast
 
 | 发现 | 已纳入方案的修正 |
 | --- | --- |
-| 只搜视觉桥目录漏掉插件增强和协议字段 | 补齐 `ghost.ts`、`mcp-providers.ts`、`packages/cindy-tools` 的描述字段与透传边界。 |
+| 只搜视觉桥目录漏掉插件增强和协议字段 | 补齐 `ghost.ts`、`mcp-providers.ts`、`packages/aibert-tools` 的描述字段与透传边界。 |
 | 删除 `steer` 视觉等待可能顺带删除通用并发保护 | 明确保留授权等待后的 generation 检查、reservation 与回滚。 |
 | Desktop 删完仍可能由 Host 或 Pi 发请求 | 单列 Host 装配和 Pi 工具／env，要求同次交付并重启验收。 |
 | 共用视觉能力分类被误认成专属实现 | 保留 `visionCapability.ts` 及高级设置消费者。 |
@@ -173,7 +173,7 @@ appendManagedImageReferences / pickVisionAgent / dismissVisionBridgeToast
 
 已完成验证：Host 518 项通过；Desktop 路由／装配／选择器／设置定向检查中四个文件 136 项通过，代理文件两处数量断言已更新并在后续回归通过；后续 Desktop 402 项通过；maker-core 247 项通过、1 项原有跳过；插件透传 97 项通过；代理包 645 项通过。新增／迁移回归所在文件单独耗时：`session.origin.test.ts` 1.485 秒，`makerChatStoreLiveGeneration.test.ts` 0.011 秒。文档检查 15 项通过，i18n、术语、生成帮助及测试卫生通过。设置页单页校验 Light／Dark 2/2 通过并查看总览，覆盖真实 SettingsView 与本地 fixture，不代表真账号读图或跨端实测。
 
-类型检查：maker-core、Host、代理包、cindy-tools、MCPS 已通过；Host 默认堆上限首次耗尽，按原检查范围提高进程堆上限后通过，未改项目配置。Desktop main／renderer、Mobile、model-providers 类型检查也已通过；Desktop 按相同两个项目分片执行并提高进程堆上限，未缩减检查范围。
+类型检查：maker-core、Host、代理包、aibert-tools、MCPS 已通过；Host 默认堆上限首次耗尽，按原检查范围提高进程堆上限后通过，未改项目配置。Desktop main／renderer、Mobile、model-providers 类型检查也已通过；Desktop 按相同两个项目分片执行并提高进程堆上限，未缩减检查范围。
 
 未执行的能力验证：真实供应商付费图片请求、Windows／Linux 启动、手机远程新旧版本混合实机、用户扩展同名工具及完整旧账号升级。相关生产路径保留，不能将单测或单页 UI 结果宣称为这些实测通过。
 
@@ -196,7 +196,7 @@ Windows 数据库 job 的失败为既有迁移回放用例 `normalizes duplicate
 
 - maker-core、Desktop main／renderer、Host 完整类型检查通过。Host 默认 4 GiB 堆耗尽后，以 12 GiB 堆按同一完整范围重跑通过，未缩减项目配置。
 - Host 全量 522 项通过（65.401 秒）；Desktop Pi BYOM 13 项通过。
-- maker-core 全量单测：6946 通过、61 跳过、1 项超时（70.44 秒）。超时的是未改动的 `collects canonical credential targets without flagging ordinary symlinks`，原有 5 秒上限和断言均保留；单独重跑整个 `cindyBridgeSource.test.ts`，58 通过、1 跳过（3.81 秒），该用例 1.388 秒通过。这不将此前全量运行改记为全绿。
+- maker-core 全量单测：6946 通过、61 跳过、1 项超时（70.44 秒）。超时的是未改动的 `collects canonical credential targets without flagging ordinary symlinks`，原有 5 秒上限和断言均保留；单独重跑整个 `aibertBridgeSource.test.ts`，58 通过、1 跳过（3.81 秒），该用例 1.388 秒通过。这不将此前全量运行改记为全绿。
 - i18n、测试卫生、文档 15 项及相对主干的 diff 格式检查通过。自审确认本轮追加修改均服务于原移除范围，主干其他功能保留；合并带入的主干既有空白格式问题不另行清理。
 
 原先披露的真实付费模型图片、跨平台启动、手机混合版本实机及完整旧账号升级缺口保持不变；本轮未重新执行这些验收。新 head 的完整 CI 仍须独立确认，维护者放行要求保持。

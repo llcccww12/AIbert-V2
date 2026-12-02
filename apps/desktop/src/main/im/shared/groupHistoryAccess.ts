@@ -19,7 +19,7 @@ export interface GroupHistoryAccessScope {
   /** Bound to the current connection, never supplied by model arguments. */
   readImage?: (fileId: string) => Promise<Buffer | null>;
   /** Native history lookup, already bound to this exact chat/topic and bot connection. */
-  readMessageImages?: (messageId: string) => Promise<import('@cindy/im').IMAttachment[]>;
+  readMessageImages?: (messageId: string) => Promise<import('@aibert/im').IMAttachment[]>;
 }
 
 interface ActiveAccess {

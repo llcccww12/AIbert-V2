@@ -11,9 +11,9 @@
  *
  * 冷却按账号落盘(coolingStore.ts)，重启后照样避开；轮询游标与「这一轮已试过」只在本次运行内有效。
  */
-import { findCatalogModel, isModelSelectableForNewRoute } from '@cindy/model-providers';
-import type { AgentKind } from '@cindy/maker-core';
-import type { RemoteAgentCaps } from '@cindy/device-link';
+import { findCatalogModel, isModelSelectableForNewRoute } from '@aibert/model-providers';
+import type { AgentKind } from '@aibert/maker-core';
+import type { RemoteAgentCaps } from '@aibert/device-link';
 import type { SubscriptionPoolScheduling } from '../../shared/subscriptionAccounts.js';
 
 import {

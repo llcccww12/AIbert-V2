@@ -1,5 +1,5 @@
-import { sumUsageAmounts, supplementalConversationAmounts } from '@cindy/maker-shared/usage-cost-details';
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import { sumUsageAmounts, supplementalConversationAmounts } from '@aibert/maker-shared/usage-cost-details';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 import { CURRENT_CINDY_REGION } from './brandRegion.js';
 
@@ -78,7 +78,7 @@ export type ModelPricingCatalog = Record<string, Record<string, ModelPriceQuote>
 /** CN 构建把其它渠道的 USD 费用统一换算为 CNY 时使用的固定汇率。 */
 export const USD_TO_CNY_FIXED_RATE = 6.7;
 
-export function gatewayCurrencyForRegion(region: CindyRegion): MoneyCurrency {
+export function gatewayCurrencyForRegion(region: AppRegion): MoneyCurrency {
   return region === 'global' ? 'USD' : 'CNY';
 }
 
@@ -99,7 +99,7 @@ function uniqueReasons(
 }
 
 /** Gateway 金额币种由显式 region 决定。 */
-export function gatewayCurrency(region: CindyRegion): MoneyCurrency {
+export function gatewayCurrency(region: AppRegion): MoneyCurrency {
   return gatewayCurrencyForRegion(region);
 }
 
@@ -144,7 +144,7 @@ export function legacyUsdMoney(amountUsd: number): RegionalMoney {
  * 把来源金额投影到当前区域账本。固定汇率本身不改变 approximate 语义：
  * 精确 USD 费用换算后仍直接展示，价值估算仍保留其原有估算标记。
  */
-export function regionalizeMoney(money: RegionalMoney, region: CindyRegion): RegionalMoney {
+export function regionalizeMoney(money: RegionalMoney, region: AppRegion): RegionalMoney {
   assertAmount(money.amount);
   if (region === 'global' || money.currency === 'CNY') return money;
   return {
@@ -156,7 +156,7 @@ export function regionalizeMoney(money: RegionalMoney, region: CindyRegion): Reg
 
 export function regionalizeUsd(
   amountUsd: number,
-  region: CindyRegion,
+  region: AppRegion,
   kind: MoneyKind = 'actual-cost',
   reason?: MoneyEstimateReason,
 ): RegionalMoney {

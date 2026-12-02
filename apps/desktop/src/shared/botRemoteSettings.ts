@@ -1,5 +1,5 @@
 /**
- * Wire contract of the desktop teammate-settings target (`docs/product-rules/cindy-bots-runtime.md`
+ * Wire contract of the desktop teammate-settings target (`docs/product-rules/bot-runtime.md`
  * 「远程设置」).
  *
  * The controller renders the same settings pages as the local Desktop; every read and write is

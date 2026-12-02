@@ -35,7 +35,7 @@ import { refineCreatedTaskTitle } from '../../maker-ipc/createdTaskTitles.js';
 import { captureChannelAccount } from './openChannelSession';
 import { beginTemporaryImPermission } from './temporaryTurnPermission';
 import { imText } from './imText';
-import { formatTaskTopicTitle } from '@cindy/maker-shared/session-title';
+import { formatTaskTopicTitle } from '@aibert/maker-shared/session-title';
 import { getSessionRuntimeStartOverride } from '../../maker-ipc/sessionRuntimeControl';
 import { BOT_INACTIVE_INPUT_MESSAGE } from '../../maker-ipc/botSessionInputGuard';
 import {
@@ -54,12 +54,12 @@ import { isImSubagentEvent } from './agentEventScope';
 import { isExpiredPermissionDecision, type SharedPermission } from '../../maker-ipc/sharedPermission';
 import { permissionExpiredText, presentSharedPermissionCard } from './permissionPresentation';
 import { describeInteractionSource } from './interactionSource';
-import { hasSessionPermissionUpdates } from '@cindy/maker-core';
+import { hasSessionPermissionUpdates } from '@aibert/maker-core';
 
 /**
  * 群里的授权卡改投宿主私聊时, 加在卡片正文顶部的说明。
  *
- * 放在这一层(desktop main)而不是 @cindy/im: 传输层没有 locale、也不该持有产品措辞。
+ * 放在这一层(desktop main)而不是 @aibert/im: 传输层没有 locale、也不该持有产品措辞。
  * 与个人 bot 其它控制文案同口径, 跟随界面语言, 发送时现取。
  */
 function groupApprovalOwnerDmNote(): string {
@@ -67,12 +67,12 @@ function groupApprovalOwnerDmNote(): string {
 }
 
 import { eq } from 'drizzle-orm';
-import { stripInternalWebCitations } from '@cindy/maker-shared/internal-citation';
-import { hasRichAnswer, richAnswerText } from '@cindy/maker-shared/rich-answer';
+import { stripInternalWebCitations } from '@aibert/maker-shared/internal-citation';
+import { hasRichAnswer, richAnswerText } from '@aibert/maker-shared/rich-answer';
 import {
   isProductTurnDoneEvent,
   isTurnContinuationBoundaryEvent,
-} from '@cindy/maker-shared/turn-continuation';
+} from '@aibert/maker-shared/turn-continuation';
 import { isCredentialModeSwitchBusyError } from '../../maker-host/codex-credential-switch';
 import {
   sanitizeSendOutcomeError,
@@ -93,7 +93,7 @@ import {
   MAIN_OWNED_SEND_CONTEXT,
   SessionCreationCleanupPendingError,
   TurnPermissionPolicyUnsupportedError,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type {
   AgentEvent,
   AgentKind,
@@ -105,16 +105,16 @@ import type {
   Session as MakerSession,
   TurnPermissionPolicy,
   UserMessage,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type {
   IMAttachment,
   IMMessageEvent,
   InteractiveCardSpec,
   StreamingProcessRecord,
   StreamingTextHandle,
-} from '@cindy/im';
-import { transformXdtRefs } from '@cindy/im';
-import type { AutoReviewUserReferences } from '@cindy/maker-shared/auto-review-intent';
+} from '@aibert/im';
+import { transformXdtRefs } from '@aibert/im';
+import type { AutoReviewUserReferences } from '@aibert/maker-shared/auto-review-intent';
 
 import { readImPluginEngine } from './pluginEngineCatalog';
 import { getModelGroupStartBridge } from '../../model-groups/startBridge.js';
@@ -157,7 +157,7 @@ import {
   generateAndPersistFbotTitle,
   persistChannelSourceTitle,
 } from './fbotTitle';
-import { localTaskImagePath, rewriteTaskImageReferences, taskImageReferences } from '../../cindy-media/taskImageMarkdown';
+import { localTaskImagePath, rewriteTaskImageReferences, taskImageReferences } from '../../local-media/taskImageMarkdown';
 import { materializeLocalMarkdownImageRefs, materializeLocalMarkdownImages } from './localMarkdownImages';
 import { unlinkLocalFileLinks } from './localFileLinks';
 import {
@@ -333,7 +333,7 @@ interface TurnState {
    */
   hostTurnLeaseRelease: (() => void) | null;
   groupHistoryAccessRelease: (() => void) | null;
-  /** 渠道工具作用域租约(cindy_telegram_bot); 与群历史租约同一生命周期。 */
+  /** 渠道工具作用域租约(aibert_telegram_bot); 与群历史租约同一生命周期。 */
   channelToolScopeRelease: (() => void) | null;
   /** Terminal classification consumed by chunked-text commitFinal. */
   terminalKind: 'done' | 'aborted' | 'error';
@@ -516,7 +516,7 @@ export interface RouteTarget {
 /**
  * 连接已交给伙伴, 但伙伴此刻解析不出落点任务(暂停 / 归档、主任务正在变化、新群时没有
  * 可用模型…)。这条消息不回落渠道自己的路由(那是另一个身份), 由调用方拒绝并回一句
- * 「伙伴暂时不可用」, 与已有专线的发送前守卫同一口径(cindy-bots-runtime.md §2 IM 专线)。
+ * 「伙伴暂时不可用」, 与已有专线的发送前守卫同一口径(bot-runtime.md §2 IM 专线)。
  */
 interface CompanionRouteUnavailable {
   kind: 'companion-unavailable';
@@ -1003,7 +1003,7 @@ export function createTurnRunner(
    * 伙伴的 channel 专线。未交出返回 null。伙伴解析不出(资料缺失 / 暂停 / 没有可用
    * 模型 / 主任务正在变化)时返回 companion-unavailable, 调用方拒绝这条消息, 不回落
    * 渠道自己的路由 —— 那会以另一个身份回话、绕过暂停, 消息也进不了伙伴时间线
-   * (cindy-bots-runtime.md §2 IM 专线)。主任务正在变化这类瞬时态先短暂重试。
+   * (bot-runtime.md §2 IM 专线)。主任务正在变化这类瞬时态先短暂重试。
    * 每个连接只告警一次。
    *
    * create=false(停止、提前落库、接管预接线)只找已有任务, 不建行、不重试; 伙伴可用但

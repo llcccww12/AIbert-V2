@@ -1,4 +1,4 @@
-// Safari invokes this only after the user selects Cindy in the share sheet.
+// Safari invokes this only after the user selects AIbert in the share sheet.
 // Keep the page untouched. Include the selected passage, never form fields.
 var ExtensionPreprocessingJS = {
   run: function (args) {

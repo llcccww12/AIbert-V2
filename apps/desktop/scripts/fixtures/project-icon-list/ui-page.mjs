@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-const avatarData = 'data:image/png;base64,' + readFileSync(new URL('../../../../mobile/assets/bot-presets/cindy.png', import.meta.url)).toString('base64');
+const avatarData = 'data:image/png;base64,' + readFileSync(new URL('../../../../mobile/assets/bot-presets/aibert.png', import.meta.url)).toString('base64');
 export default {
   name:'project-icon-list',entry:'./fixture.tsx',viewport:{width:360,height:420},
   real:'ProjectNode, SessionEntryList, SessionItem and ProjectSettingsDialog',

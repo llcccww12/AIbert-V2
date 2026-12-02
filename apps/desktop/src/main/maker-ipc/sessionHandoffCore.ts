@@ -1,13 +1,13 @@
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
-import type { AgentKind, Effort, PermissionMode } from '@cindy/maker-core';
-import { normalizeAutoTitle } from '@cindy/maker-shared/session-title';
+import type { AgentKind, Effort, PermissionMode } from '@aibert/maker-core';
+import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
 import { z } from 'zod';
 import { remoteSessionCreationSchema, creationOperation, type RemoteSessionCreated } from '../../shared/remoteSessionCreation.js';
 import type { createRemoteSessionOpener } from './remoteSessionCreation.js';
 import { matchesForwardedRequest, readForwardedRequestSource, type AgentRequestReceipt } from '../../shared/forwardedRequest.js';
-import { DL_SESSION_HANDOFF_CHANNEL } from '@cindy/device-link';
+import { DL_SESSION_HANDOFF_CHANNEL } from '@aibert/device-link';
 import type { IpcHandlerRegistry } from './ipcHandlerRegistry.js';
-import { sanitizeSourceName } from '@cindy/maker-shared/message-source';
+import { sanitizeSourceName } from '@aibert/maker-shared/message-source';
 import { buildSessionCreatedBy } from '../../shared/sessionOrigin.js';
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
 import { getDeviceLinkInvokeContext } from '../device-link/invoke-context.js';

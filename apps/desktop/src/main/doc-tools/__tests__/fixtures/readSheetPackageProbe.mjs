@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { copyRuntimeDependencyTrees } from '../../../../../forge-runtime-deps.ts';
 import { prunePackagedRuntime } from '../../../../../forge-prune-runtime.ts';
-import { READ_SHEET_RUNTIME_PACKAGES } from '../../../../../../../packages/lizi-mcps/src/cindy-docs/readSheetRuntimeDeps.ts';
+import { READ_SHEET_RUNTIME_PACKAGES } from '../../../../../../../packages/lizi-mcps/src/aibert-docs/readSheetRuntimeDeps.ts';
 
 // Run the real synchronous packaging helpers outside Vitest's RPC worker.
 const [desktopRoot, temp] = process.argv.slice(2);

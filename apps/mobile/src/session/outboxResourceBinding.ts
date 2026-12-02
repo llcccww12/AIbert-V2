@@ -1,4 +1,4 @@
-import type { RemoteResourceRef } from '@cindy/device-link';
+import type { RemoteResourceRef } from '@aibert/device-link';
 import { getRemoteResource } from '@/device-link/remoteResources';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';
 import type { RemoteSession } from './types';

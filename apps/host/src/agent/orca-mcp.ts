@@ -1,6 +1,6 @@
-import type { AgentKind, Maker } from '@cindy/maker-core';
-import type { OrcaMcpDeps } from '@cindy/mcps';
-import type { ProviderView } from '@cindy/model-providers';
+import type { AgentKind, Maker } from '@aibert/maker-core';
+import type { OrcaMcpDeps } from '@aibert/mcps';
+import type { ProviderView } from '@aibert/model-providers';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 
 import { getDbClient } from '../../../desktop/src/main/localDb/client/current.js';

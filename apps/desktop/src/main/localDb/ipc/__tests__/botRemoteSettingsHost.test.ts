@@ -2,14 +2,14 @@
  * 测试价值
  * - 生产入口与可观察结果:`createBotRemoteSettingsHost(...).invoke` 配合 `createBotRemoteSettingsOps`——远程桌面的伙伴设置页经
  *   `management:settings` 发来的每个操作,返回的数据/错误形状,以及调用到的服务。
- * - Bug／规则依据:cindy-bots-runtime.md「远程设置」:凭证与本机路径不出主机、提升权限仍走确认表单、隐藏/归档伙伴只在本机恢复、
+ * - Bug／规则依据:bot-runtime.md「远程设置」:凭证与本机路径不出主机、提升权限仍走确认表单、隐藏/归档伙伴只在本机恢复、
  *   revision 冲突(BOT_MEMORY_CHANGED)必须让页面看得到(registry 适配层会把普通异常折叠成 INTERNAL)。
  * - 现有覆盖缺口:botRemoteSettingsResource/Editors 测的是通用表单资源,没有覆盖这条与本机页面同形的操作面。
  * - 最小失败输入:permissions 补丁;隐藏伙伴;owner 切换后才返回的结果;memory 冲突。
  * - tier:unit(进程内 fake 服务,无 DB)。
  */
 import { expect, it, vi } from 'vitest';
-import type { RemoteActionInvokeRequest } from '@cindy/device-link';
+import type { RemoteActionInvokeRequest } from '@aibert/device-link';
 import { BOT_MEMORY_CHANGED } from '../../../../shared/botMemory.js';
 import { BOT_SETTINGS_ACTION_ID, type BotSettingsResult } from '../../../../shared/botRemoteSettings.js';
 import { createIpcError } from '../../../../shared/ipc-errors.js';
@@ -98,7 +98,7 @@ it('lists the implemented operations and refuses unknown ones', async () => {
   expect(deps.readProfile).not.toHaveBeenCalled();
 });
 
-// cindy-bots-runtime.md「伙伴只用一个模型」: another computer edits this computer's buddy default; an older
+// bot-runtime.md「伙伴只用一个模型」: another computer edits this computer's buddy default; an older
 // controller may still send backups, which are validated but not kept. An older host has no such op.
 it('saves the buddy default from another computer as a single route and exposes the groups to pick from', async () => {
   const route = (model: string) => ({ harness: 'codex', providerId: 'openai', model });

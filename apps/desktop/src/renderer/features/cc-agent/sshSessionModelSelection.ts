@@ -5,7 +5,7 @@ import {
   isOpenAiSubscriptionProvider,
   type AgentKind,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { deriveModelsFromProviders, filterChatBridgedCodexProviders } from '@/lib/providerModels';
 import type { Effort } from '@/lib/userPreferences.types';
 import { isSubscriptionDirectModel } from '../../../shared/subscriptionModels';

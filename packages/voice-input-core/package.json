@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/voice-input-core",
+  "name": "@aibert/voice-input-core",
   "version": "0.0.0",
   "private": true,
   "description": "xdt-maker voice input core: provider-neutral dictation state machine and refinement guards",

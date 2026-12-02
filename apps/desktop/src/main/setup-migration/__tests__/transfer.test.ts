@@ -7,7 +7,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import type { SetupSecretBundle, SetupTransferRequest } from '@cindy/device-link';
+import type { SetupSecretBundle, SetupTransferRequest } from '@aibert/device-link';
 
 import {
   SetupTransferBox,

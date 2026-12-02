@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { mountPage } from '../../ui-page/harness';
-import { buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse, unifiedModelEntries } from '@cindy/model-providers';
+import { buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse, unifiedModelEntries } from '@aibert/model-providers';
 import { UnifiedModelRow } from '../../../src/renderer/components/new-chat/UnifiedModelRow';
 import { resolveUnifiedRowConfig } from '../../../src/renderer/components/new-chat/unifiedModelSelection';
 

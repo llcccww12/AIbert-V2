@@ -5,8 +5,8 @@ import {
   gunzipBase64TextBounded,
   inflateRawBase64TextBounded,
   type CompressionStats,
-} from '@cindy/device-link/node-compression';
-import type { DeviceLinkTransferCodec } from '@cindy/device-link';
+} from '@aibert/device-link/node-compression';
+import type { DeviceLinkTransferCodec } from '@aibert/device-link';
 import { createLogger } from '../logger';
 
 const log = createLogger('device-link:compression');

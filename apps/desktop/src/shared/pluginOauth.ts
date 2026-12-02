@@ -5,7 +5,7 @@ import type {
   PluginConnectionInput,
   InputHandoffPresentation,
   InputHandoffSubmission,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { GhostSetupInlineSecretField } from './ghost.js';
 
 /** Trusted Desktop IPC only; these requests must never use generic device-link invoke. */

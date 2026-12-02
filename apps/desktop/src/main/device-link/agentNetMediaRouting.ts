@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-export { isAgentNetMediaReference } from '@cindy/agent-net-protocol';
+export { isAgentNetMediaReference } from '@aibert/agent-net-protocol';
 
 type Options = { signal?: AbortSignal; onProgress?(bytes: number): void; assertCurrent?(): void };
 export interface AgentNetMediaBackend {

@@ -39,8 +39,8 @@ import {
 import { parseChatQuoteSegments } from '@/lib/chatQuotes';
 import { quoteSegmentsToComposerDocument } from '@/lib/composerQuoteDocument';
 import type { JSONContent } from '@tiptap/core';
-import { expandGhostCommand } from '@/cindy-brain/ghostCommand';
-import { filterGhostsForWorkdir } from '@/cindy-brain/ghostWorkdirFilter';
+import { expandGhostCommand } from '@/plugin-runtime/ghostCommand';
+import { filterGhostsForWorkdir } from '@/plugin-runtime/ghostWorkdirFilter';
 import {
   buildRewindDraftAttachments,
   dropMissingAnnotationSources,

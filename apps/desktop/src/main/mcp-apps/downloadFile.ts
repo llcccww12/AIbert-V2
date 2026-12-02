@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { isCanonicalBase64 } from '@cindy/maker-shared';
+import { isCanonicalBase64 } from '@aibert/maker-shared';
 import type { McpUiDownloadFileRequest } from '@modelcontextprotocol/ext-apps';
 import { replaceFile } from '../utils/replaceFile.js';
 

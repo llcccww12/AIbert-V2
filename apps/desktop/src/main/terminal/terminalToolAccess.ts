@@ -1,9 +1,9 @@
-import type { LiziMcpSessionContext, XdtHelperMcpDeps } from '@cindy/mcps';
+import type { LiziMcpSessionContext, XdtHelperMcpDeps } from '@aibert/mcps';
 import type { DataOwnerPushStamp } from '../../shared/dataOwnerPush.js';
 import { ghostInstallApprovalToken, type InstalledGhost } from '../../shared/ghost.js';
 import type { PluginHostToolCaller } from '../mcp-integrations/hostToolCaller.js';
-import { hasPluginHostToolGroupApproval } from '../cindy-brain/taskCapability.js';
-import { pluginNodeEnvironment } from '../cindy-brain/nodeRuntimeProcessAdapter.js';
+import { hasPluginHostToolGroupApproval } from '../plugin-runtime/taskCapability.js';
+import { pluginNodeEnvironment } from '../plugin-runtime/nodeRuntimeProcessAdapter.js';
 import { HostTerminalService, type HostTerminalScope, type HostTerminalStart } from './hostTerminalService.js';
 
 interface LiveSession {

@@ -1,4 +1,4 @@
-import { askAnswerError, askQuestionOptions, answerKey } from "@cindy/maker-shared";
+import { askAnswerError, askQuestionOptions, answerKey } from "@aibert/maker-shared";
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
@@ -29,7 +29,7 @@ import {
   type TextareaHTMLAttributes,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { withdrawnQuestionDraftText } from '@cindy/maker-shared/interaction';
+import { withdrawnQuestionDraftText } from '@aibert/maker-shared/interaction';
 import { Check, ChevronLeft, ChevronRight, ImagePlus } from 'lucide-react';
 
 import { InteractionPromptCardShell } from '@/components/interaction-portal';

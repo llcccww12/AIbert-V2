@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import { prepareCodexDesktopInputRules } from './codexDesktopInputRules.js';
-import type { AgentDeps } from '@cindy/maker-core';
-import type { ProviderView, Catalog } from '@cindy/model-providers';
+import type { AgentDeps } from '@aibert/maker-core';
+import type { ProviderView, Catalog } from '@aibert/model-providers';
 import type { createCodexProxyHost } from './codex-proxy-host.js';
 import { desktopMakerLogger } from './logger-adapter.js';
 import { buildCodexProxySpawnArgs, CODEX_CINDY_COMPACT_PROVIDER_ID, CODEX_GATEWAY_PROVIDER_ID, CODEX_SUMMARY_COMPACT_PROVIDER_ID, CODEX_OPENAI_COMPACT_PROVIDER_ID } from './codex-gateway-config.js';
@@ -376,7 +376,7 @@ export function createCodexSpawnConfig(ports: {
               }
             : {}),
           ...(ready
-            ? { codexCindyRemoteCompactionProviderId: CODEX_CINDY_COMPACT_PROVIDER_ID,
+            ? { codexAIbertRemoteCompactionProviderId: CODEX_CINDY_COMPACT_PROVIDER_ID,
                 codexLocalCompactionProviderId: CODEX_SUMMARY_COMPACT_PROVIDER_ID }
             : {}),
           // oauth spawn 额外定义订阅直连 identity；Cindy codex/* 使用上面的 HTTP identity。

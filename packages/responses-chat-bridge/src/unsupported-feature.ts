@@ -4,7 +4,7 @@ import { UnsupportedResponsesFeatureError } from './types.js';
  * 判定「确定性不支持的特性」错误。
  *
  * `instanceof` 只在同一份类对象上成立:跨模块引用或打包后若存在两份
- * @cindy/model-compat 实例,判定会失效,错误于是冒泡出本地桥接,被
+ * @aibert/model-compat 实例,判定会失效,错误于是冒泡出本地桥接,被
  * anthropic-compat-proxy 兜底包成 HTTP 502 —— Codex 把 502 当成瞬态网关故障,
  * 反复重提同一个失败请求(自动续跑死循环,#9344)。这里同时按 name 判定,
  * 保证这类确定性错误一律落成 400 终态。

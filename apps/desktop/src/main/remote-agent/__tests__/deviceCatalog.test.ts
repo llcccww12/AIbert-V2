@@ -1,8 +1,8 @@
-import { remoteProviderDisableKey } from '@cindy/model-providers';
+import { remoteProviderDisableKey } from '@aibert/model-providers';
 /**
  * 运行 Agent 的另一台电脑的模型目录：经设备互联读取，只做最小校验。
  */
-import { CONTROLLER_CAPABILITY_PROVIDER_LOGO_KINDS_V2 } from '@cindy/device-link';
+import { CONTROLLER_CAPABILITY_PROVIDER_LOGO_KINDS_V2 } from '@aibert/device-link';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { parseDeviceProviderViews, readDeviceProviderViews, readRemoteProviderRoute } from '../controller/deviceCatalog';

@@ -14,7 +14,7 @@ vi.mock('react-native', () => ({
   } },
 }));
 vi.mock('expo-clipboard', () => ({ getStringAsync: h.read, hasStringAsync: h.hasText }));
-vi.mock('../../modules/cindy-remote-presentation/src', () => ({ remotePresentation: { clipboardVersion: h.readVersion } }));
+vi.mock('../../modules/aibert-remote-presentation/src', () => ({ remotePresentation: { clipboardVersion: h.readVersion } }));
 import { useClipboardChatInvite } from '@/chat/useClipboardChatInvite';
 import { getMobileAuthOwner, setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { getChatInviteIntent, closeChatInvite, openManualChatInvite, receiveChatInviteLink, setManualChatInviteLink } from '@/chat/chatInviteIntent';

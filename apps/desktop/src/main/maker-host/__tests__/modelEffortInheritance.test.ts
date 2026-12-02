@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { BUNDLED_CATALOG, type CatalogModel } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type CatalogModel } from '@aibert/model-providers';
 import {
   getActiveCatalog,
   setActiveCatalog,

@@ -25,10 +25,10 @@
 
 import type { Session } from '@/lib/ccAgent.types';
 import { withProjectSessions } from './projectGrouping';
-import { CINDY_MAKE_ENABLED } from '@cindy/maker-shared/cindy-make-feature';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
+import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 import { sessionRowKey } from '../sidebar/sessionRowKey';
-import { isCindyMakeFamilySource } from '../../../../shared/cindyMakeMerge';
+import { isCindyMakeFamilySource } from '../../../../shared/aibertMakeMerge';
 import {
   MACHINE_ALL,
   MACHINE_LOCAL,
@@ -335,13 +335,13 @@ export function partitionCindyMakeSessions({
   projects: ProjectNode[];
   dialogues: Session[];
   unclassified: Session[];
-  cindyMake: Session[];
+  aibertMake: Session[];
 } {
-  const cindyMake = new Map<string, Session>();
+  const aibertMake = new Map<string, Session>();
   const regular = (sessions: readonly Session[]) =>
     sessions.filter((session) => {
       if (!isCindyMakeFamilySource(session.source)) return true;
-      cindyMake.set(session.id, session);
+      aibertMake.set(session.id, session);
       return false;
     });
   const regularProjects = projects.flatMap((project) => {
@@ -355,7 +355,7 @@ export function partitionCindyMakeSessions({
     projects: regularProjects,
     dialogues: regularDialogues,
     unclassified: regularUnclassified,
-    cindyMake: [...cindyMake.values()],
+    aibertMake: [...aibertMake.values()],
   };
 }
 
@@ -424,7 +424,7 @@ export function dialogueGroupActionSessions(
 }
 
 /**
- * 伙伴的项目只从伙伴进入(cindy-bots-runtime.md「伙伴的项目在界面上」):没有可见任务时
+ * 伙伴的项目只从伙伴进入(bot-runtime.md「伙伴的项目在界面上」):没有可见任务时
  * 不作为空项目行出现;伙伴在里面开了任务时照常显示。
  */
 function isHiddenEmptyTeammateProject(project: ProjectNode): boolean {
@@ -474,10 +474,10 @@ export function buildMainListEntries({
   projects = partitioned.projects;
   dialogues = partitioned.dialogues;
   unclassified = partitioned.unclassified;
-  if (partitioned.cindyMake.length) {
+  if (partitioned.aibertMake.length) {
     entries.push({
       kind: 'cindy-make-group',
-      sessions: sortSessionsForMainList(partitioned.cindyMake, sortBy, ctx),
+      sessions: sortSessionsForMainList(partitioned.aibertMake, sortBy, ctx),
     });
   }
   if (groupPlugin || groupDialogue) {

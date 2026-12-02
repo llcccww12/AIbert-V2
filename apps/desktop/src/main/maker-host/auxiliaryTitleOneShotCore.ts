@@ -1,5 +1,5 @@
-import type { AgentKind, Maker } from '@cindy/maker-core';
-import { AUTO_TITLE_MAX_CHARS } from '@cindy/maker-shared/session-title';
+import type { AgentKind, Maker } from '@aibert/maker-core';
+import { AUTO_TITLE_MAX_CHARS } from '@aibert/maker-shared/session-title';
 import { isAppSessionBoundaryPending } from '../appSessionState.js';
 import { createLogger } from '../logger.js';
 import type { TitleOneShotResult } from './title-one-shot.js';

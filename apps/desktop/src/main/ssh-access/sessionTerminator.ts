@@ -21,7 +21,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { parseSshEd25519PublicKey } from '@cindy/device-link';
+import { parseSshEd25519PublicKey } from '@aibert/device-link';
 import { sshKeyFingerprint } from './sshAccessRecord.js';
 
 const execFileAsync = promisify(execFile);

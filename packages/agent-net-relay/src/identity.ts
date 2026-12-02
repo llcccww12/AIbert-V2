@@ -3,7 +3,7 @@ import {
   CERT_LIFETIME_MS, PRIVATE_MEMBERSHIP_EXPIRES_AT, ID_PATTERN, KEY_PATTERN, MAX_GRANT_LIFETIME_MS,
   certificatePayload, certificatePolicyValid, delegationPayload, delegationPolicyValid, delegationScopeValid, joinPayload, requestPayload,
   type Delegation, type DeviceCertificate, type JoinRequest, type RequestProof,
-} from '@cindy/agent-net-protocol';
+} from '@aibert/agent-net-protocol';
 import type { Bootstrap } from './server.js';
 
 export interface Identity {

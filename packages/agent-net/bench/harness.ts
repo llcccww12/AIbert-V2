@@ -24,15 +24,15 @@ import { fork } from 'node:child_process';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
-import { createPrivateNetwork, startAgentNetRelay, generateIdentity, createJoinRequest, approveJoin } from '@cindy/agent-net-relay';
-import { AgentNetClient, submitJoin } from '@cindy/agent-net-relay/client';
+import { createPrivateNetwork, startAgentNetRelay, generateIdentity, createJoinRequest, approveJoin } from '@aibert/agent-net-relay';
+import { AgentNetClient, submitJoin } from '@aibert/agent-net-relay/client';
 import {
   DeviceLinkClient, PROTOCOL_VERSION, buildRelayJoinLink, createRelayJoinIdentity, createRelayPairSecret,
   createRelaySigningKey, issueRelayDeviceCert, parseRelayJoinLink, submitRelayPairRequest, verifyRelayPairProof, waitForRelayApproval,
   type InvokePayload, type RelayFetch,
-} from '@cindy/device-link';
-import { nodeRelayAuthCrypto as relayCrypto } from '@cindy/device-link/node-relay-crypto';
-import { createDeviceCredential, initializeRelay, startRelayServer } from '@cindy/device-link-relay';
+} from '@aibert/device-link';
+import { nodeRelayAuthCrypto as relayCrypto } from '@aibert/device-link/node-relay-crypto';
+import { createDeviceCredential, initializeRelay, startRelayServer } from '@aibert/device-link-relay';
 import { AgentNetWorkerSocket, type AgentNetAppSocket } from '../src/workerSocket.js';
 import { AgentNetSocket } from '../src/socket.js';
 import { LinkDirection, startShapedProxy, startUdpProxy, type LinkProfile } from './network.js';
@@ -205,7 +205,7 @@ async function processNetwork(profile: LinkProfile, cleanup: Array<() => Promise
 /**
  * `worker`：Desktop 生产用的 AgentNetWorkerSocket（传输在独立线程，Main 代理中转连接）。
  * `portable`：同一份传输逻辑跑在当前线程（手机等使用的形态），用来区分线程间转发的开销，也能直接读核心统计。
- * `v1`：不用 Agent-Net，两台设备经原来的 Device Link 中转（生产的自建中转内核 `@cindy/device-link-relay`）。
+ * `v1`：不用 Agent-Net，两台设备经原来的 Device Link 中转（生产的自建中转内核 `@aibert/device-link-relay`）。
  *       设备不加签名，和经官方中转时的线上行为一样（中转只转发签名字段、不要求签名）。
  * `udp-relay`：同 `worker`，但打开 UDP、中转转发走 UDP（relayUdp.ts）；只交换公网候选地址，本机回环上不会打通直连，
  *       所以数据仍经中转，只是从 443 WebSocket 换成 UDP。

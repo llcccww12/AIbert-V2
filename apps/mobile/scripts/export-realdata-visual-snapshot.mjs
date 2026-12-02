@@ -358,9 +358,9 @@ function parseArgs(args) {
   const parsed = {
     region: resolveDesktopDevRegion(args, {
       ...process.env,
-      CINDY_AUTH_REGION:
-        process.env.CINDY_AUTH_REGION ??
-        process.env.EXPO_PUBLIC_CINDY_AUTH_REGION,
+      AIBERT_AUTH_REGION:
+        process.env.AIBERT_AUTH_REGION ??
+        process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION,
     }),
   };
   for (let i = 0; i < args.length; i += 1) {

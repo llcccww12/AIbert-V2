@@ -1,16 +1,34 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { canonicalManagedSkillCommandName, leadingSlashInvocation } from "@aibert/maker-shared";
 import type { AgentDeps } from "../base-agent.js";
 
 type ManagedSkills = Awaited<
   ReturnType<NonNullable<AgentDeps["getManagedSkills"]>>
 >;
 
+/**
+ * Restore a previously persisted invocation only when this Query mounted the
+ * corresponding current Skill after its path-based permission checks.
+ */
+export function restoreLegacyManagedSkillInvocation(
+  text: string,
+  mounted: ReadonlySet<string> | undefined,
+): string {
+  if (!mounted?.size) return text;
+  const token = leadingSlashInvocation(text);
+  if (!token) return text;
+  const canonical = canonicalManagedSkillCommandName(token.name);
+  if (canonical === token.name || !mounted.has(canonical)) return text;
+  return `${text.slice(0, token.start)}/${canonical}${text.slice(token.end)}`;
+}
+
 export interface ManagedSkillPlugins {
   /** Absolute path of this call's staging directory, when one was created. */
   stagingDir?: string;
   roots: string[];
+  commandNames: ReadonlySet<string>;
   dispose: () => Promise<void>;
 }
 
@@ -19,9 +37,10 @@ export async function prepareManagedSkillPlugins(
   skills: ManagedSkills,
   onUnavailable?: (name: string) => void,
 ): Promise<ManagedSkillPlugins> {
-  if (!skills.length) return { roots: [], dispose: async () => {} };
+  const commandNames = new Set<string>();
+  if (!skills.length) return { roots: [], commandNames, dispose: async () => {} };
   const staging = await fs.mkdtemp(
-    path.join(os.tmpdir(), "cindy-claude-skills-"),
+    path.join(os.tmpdir(), "aibert-claude-skills-"),
   );
   const dispose = () => fs.rm(staging, { recursive: true, force: true });
   const roots = new Map<string, string>();
@@ -68,8 +87,9 @@ export async function prepareManagedSkillPlugins(
         path.join(root, "skills", skillName),
         process.platform === "win32" ? "junction" : "dir",
       );
+      commandNames.add(skill.claudeCommandName);
     }
-    return { stagingDir: staging, roots: [...roots.values()], dispose };
+    return { stagingDir: staging, roots: [...roots.values()], commandNames, dispose };
   } catch (error) {
     await dispose();
     throw error;

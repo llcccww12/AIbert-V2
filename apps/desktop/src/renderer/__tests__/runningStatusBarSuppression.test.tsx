@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import ts from 'typescript';
-import type { TokenSpeedSnapshot } from '@cindy/maker-shared/usage-format';
+import type { TokenSpeedSnapshot } from '@aibert/maker-shared/usage-format';
 import { afterEach, expect, it, vi } from 'vitest';
 import { formatSessionDuration } from '@/lib/sessionDurationFormat';
 import { RunningTokenCount } from '@/features/cc-agent/RunningTokenCount';

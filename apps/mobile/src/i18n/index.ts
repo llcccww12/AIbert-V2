@@ -19,8 +19,8 @@ import lzhCommon from "./locales/zh-Hant-x-lzh";
 import lzhHansCommon from "./locales/zh-Hans-x-lzh";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { brandLocaleBundle } from "@cindy/maker-shared/branding";
-import { MOBILE_ALBERT_BRAND, MOBILE_BRAND_NAME } from "@/config/branding";
+import { brandLocaleBundle } from "@aibert/maker-shared/branding";
+import { MOBILE_BRAND_NAME } from "@/config/branding";
 
 import enCommon from "./locales/en";
 import zhCNCommon from "./locales/zh-CN";
@@ -57,11 +57,9 @@ const resources = {
 
 // 同步 init —— 没有 backend / detector / suspense,i18n.init 立即返回。
 void i18n.use(initReactI18next).init({
-  resources: MOBILE_ALBERT_BRAND
-    ? Object.fromEntries(Object.entries(resources).map(([locale, { common }]) => [
-        locale, { common: brandLocaleBundle(common, MOBILE_BRAND_NAME) },
-      ]))
-    : resources,
+  resources: Object.fromEntries(Object.entries(resources).map(([locale, { common }]) => [
+    locale, { common: brandLocaleBundle(common, MOBILE_BRAND_NAME) },
+  ])),
   lng: detectSystemLocale(),
   // 缺 key 回退英文。
   // 文言版缺 key 先落其现代底本(繁體 / 简体),再落英文。

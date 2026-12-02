@@ -12,8 +12,8 @@ import type { Stats } from 'node:fs';
 import path from 'node:path';
 import { getDeviceLinkInvokeContext } from '../device-link/invoke-context.js';
 
-import { isCanonicalBase64 } from '@cindy/maker-shared';
-import type { ExecOpts, ExecResult } from '@cindy/maker-remote-ssh';
+import { isCanonicalBase64 } from '@aibert/maker-shared';
+import type { ExecOpts, ExecResult } from '@aibert/maker-remote-ssh';
 
 import { getRemoteFileBrowser } from '../file-browser/remote-deps.js';
 import { ensureRemoteHostReady, getRemoteSshPool } from '../remote-ssh/index.js';

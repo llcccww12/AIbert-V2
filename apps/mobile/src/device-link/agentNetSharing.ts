@@ -2,11 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getRandomBytes } from 'expo-crypto';
 import { sha256 } from '@noble/hashes/sha256';
 import { bytesToHex } from '@noble/hashes/utils';
-import { DeviceLinkClient, parseSharedTaskPeer, type DeviceLinkClientOptions, type RoutedDeviceLinkClient, type SharedTaskApi } from '@cindy/device-link';
+import { DeviceLinkClient, parseSharedTaskPeer, type DeviceLinkClientOptions, type RoutedDeviceLinkClient, type SharedTaskApi } from '@aibert/device-link';
 import { AgentNetSharingClient, AgentNetSharingTransport, AgentNetSocket, NativeTransport, PortableAgentNetClient,
   encodeAgentNetSharingInvitation, parseAgentNetSharingInvitation, syncAgentNetSharingOrigins, toBase64Url, utf8,
-  type AgentNetSharingInvitation, type BinarySocket, type SessionConfig, type SessionHandle, type SharingRequestOptions } from '@cindy/agent-net/portable';
-import { agentNetMediaBinding, agentNetSharingSubject, sharingOriginValid, type SharingOrigin, type Delegation } from '@cindy/agent-net-protocol';
+  type AgentNetSharingInvitation, type BinarySocket, type SessionConfig, type SessionHandle, type SharingRequestOptions } from '@aibert/agent-net/portable';
+import { agentNetMediaBinding, agentNetSharingSubject, sharingOriginValid, type SharingOrigin, type Delegation } from '@aibert/agent-net-protocol';
 import type { ApiFetchOptions } from '@/api/client';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { getSecureItem, setSecureItem } from '@/auth/secureStorage';
@@ -111,7 +111,7 @@ async function stateFor(context: MobileSharingContext): Promise<State> {
   const guard = () => { if (epoch !== lifecycle || !isMobileAuthOwnerCurrent(owner) || AUTH_API_BASE_URL !== auth) throw new Error('AGENT_NET_OWNER_CHANGED'); };
   const value = (async () => {
     const suffix = hash(JSON.stringify([owner.accountKey, context.deviceId]));
-    const storage = { 2: 'cindy.agent-net.sharing.v2.' + suffix, 3: 'cindy.agent-net.sharing.v3.' + suffix };
+    const storage = { 2: 'aibert.agent-net.sharing.v2.' + suffix, 3: 'aibert.agent-net.sharing.v3.' + suffix };
     const read = async (version: RouteVersion): Promise<Book> => {
       const raw = await AsyncStorage.getItem(storage[version]); guard();
       const saved = (raw ? JSON.parse(raw) : { version, routes: [] }) as Book;
@@ -142,7 +142,7 @@ async function business(state: State, route: Pick<SharingSource, 'server' | 'net
   if (route.privateMember && !authority) throw new Error('AGENT_NET_SHARING_MEMBER_UNAVAILABLE');
   const key = JSON.stringify([originKey(route), authority?.certificate.signature ?? null]);
   const old = state.business.get(key); if (old) return old.api;
-  const signer = await MobileAgentNetEngine.create({ seed: state.seed, context: 'cindy-agent-net/sharing-business/2', deviceId: state.context.deviceId }, state.guard);
+  const signer = await MobileAgentNetEngine.create({ seed: state.seed, context: 'aibert-agent-net/sharing-business/2', deviceId: state.context.deviceId }, state.guard);
   state.guard(); const existing = state.business.get(key); if (existing) { await signer.destroy(); return existing.api; }
   const api = new AgentNetSharingClient({ privateSharing: route.v === 3, base: route.server, networkId: route.networkId,
     rootPublicKey: route.rootPublicKey, signer, hash: sha256, assertCurrent: state.guard,
@@ -343,7 +343,7 @@ async function prepareLive(state: State, route: Route): Promise<Live> {
   if (!seed) throw new Error('AGENT_NET_SHARING_SEED_UNAVAILABLE');
   const api = await business(state, route);
   const guestId = 'guest:' + api.options.signer.identity.signingKey;
-  const native = { seed, context: JSON.stringify(['cindy-agent-net/sharing-transport/2', route.rootPublicKey, route.kind, route.resourceId]), deviceId: route.v === 3 ? guestId : state.context.deviceId };
+  const native = { seed, context: JSON.stringify(['aibert-agent-net/sharing-transport/2', route.rootPublicKey, route.kind, route.resourceId]), deviceId: route.v === 3 ? guestId : state.context.deviceId };
   const signer = await MobileAgentNetEngine.create(native, guard);
   const lease = new AgentNetSharingTransport({ client: api, applicant: signer, assertCurrent: guard,
     verifyCertificate: verifyMobileAgentNetCertificate, verifyDelegation: verifyMobileAgentNetDelegation,
@@ -401,7 +401,7 @@ export function bindMobileAgentNetSharing(client: RoutedDeviceLinkClient, option
   return () => { stopped = true; if (bound?.binding?.client === client) closeState(bound); };
 }
 function mediaSlot(route: Route): string {
-  const hex = hash(JSON.stringify(['cindy-agent-net/sharing-media-slot/2', route.rootPublicKey, route.networkId, route.kind, route.resourceId, null])).slice(0, 32);
+  const hex = hash(JSON.stringify(['aibert-agent-net/sharing-media-slot/2', route.rootPublicKey, route.networkId, route.kind, route.resourceId, null])).slice(0, 32);
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
 }
 export function mobileAgentNetSharingMediaTarget(peer: string) {

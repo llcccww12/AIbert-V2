@@ -1,7 +1,7 @@
-//! Node-API binding of the native Agent-Net engine (`cindy-agent-net-native`) for the Desktop's Agent-Net worker thread.
+//! Node-API binding of the native Agent-Net engine (`aibert-agent-net-native`) for the Desktop's Agent-Net worker thread.
 //!
 //! The same engine and the same calls as the phones' C ABI (`../src/lib.rs`): JSON commands and `io` frames. The phones'
-//! pump thread (CindyAgentNetModule.kt `Pump`) is built in: from creation until `destroy`, a thread of its own waits for a
+//! pump thread (AIbertAgentNetModule.kt `Pump`) is built in: from creation until `destroy`, a thread of its own waits for a
 //! datagram or the core's next timer and gives the engine its turn, so receiving, acknowledging, retransmitting and pacing
 //! never wait for JS, and JS is woken only when the engine has something for it to read: one byte to a loopback UDP port the
 //! worker listens on (`create`'s `wakePort`), at most one on its way until JS reads with `io`.
@@ -19,7 +19,7 @@ use std::{
     thread,
     time::Instant,
 };
-use cindy_agent_net_native::{NativeEngine, Waiter, create as create_engine};
+use aibert_agent_net_native::{NativeEngine, Waiter, create as create_engine};
 use napi::{Env, JsBuffer};
 use napi_derive::napi;
 use serde_json::{Value, json};
@@ -106,7 +106,7 @@ pub fn create(mut env: Env, options: String, wake_port: u32) -> napi::Result<u32
     let handle = NEXT.fetch_add(1, Ordering::Relaxed);
     let pump_shared = shared.clone();
     thread::Builder::new()
-        .name("cindy-agent-net-pump".into())
+        .name("aibert-agent-net-pump".into())
         .spawn(move || pump(pump_shared, waiter))
         .map_err(|_| failure("NATIVE_ENGINE_FAILURE"))?;
     engines().lock().map_err(|_| failure("NATIVE_ENGINE_FAILURE"))?.insert(handle, shared);
@@ -150,7 +150,7 @@ pub fn command(handle: u32, input: String) -> String {
     };
     match result { Ok(value) => json!({"ok":true,"value":value}), Err(code) => json!({"ok":false,"code":code}) }.to_string()
 }
-/// One `io` frame in, one out (engine.rs `io`, `../src/lib.rs` `cindy_agent_net_io`): a little-endian u32 header length, the
+/// One `io` frame in, one out (engine.rs `io`, `../src/lib.rs` `aibert_agent_net_io`): a little-endian u32 header length, the
 /// JSON header, then the raw bytes it lists. A call that reads (`"poll":true`) takes what a wake byte announced; what the engine
 /// collects after it is announced again.
 ///

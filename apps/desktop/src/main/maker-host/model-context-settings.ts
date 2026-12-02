@@ -1,7 +1,7 @@
 import { getActiveCatalog } from './active-catalog.js';
 import { readRemoteProviderRoute } from '../remote-agent/controller/deviceCatalog.js';
 import { createModelContextProviderResolver } from './modelContextProvider.js';
-import { isCodexGatewayWireModel, type AgentKind, type Catalog, type Effort } from '@cindy/model-providers';
+import { isCodexGatewayWireModel, type AgentKind, type Catalog, type Effort } from '@aibert/model-providers';
 
 import { desktopMakerLogger } from './logger-adapter.js';
 import { readSessionContextWindowBudget } from './session-context-budget-store.js';

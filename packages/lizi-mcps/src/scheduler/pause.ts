@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 import { runOnDevice, writeDeviceShape } from './_devices.js';
 import type { LiziMcpSessionContext, SchedulerMcpDeps } from '../types.js';
-import type { SchedulerToolRegistry } from '../cindy_schedulerToolRegistry.js';
+import type { SchedulerToolRegistry } from '../aibert_schedulerToolRegistry.js';
 
 export function registerSchedulePauseTool(
   registry: SchedulerToolRegistry,

@@ -9,12 +9,12 @@
 
 import { listImProviders, readImRuntimePorts } from './runtimePorts.js';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import {
   effectiveSourceIdForModel,
-  movedCindyAutoSourceId,
+  movedAIbertAutoSourceId,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { dbToMakerEngineKind } from '../../../shared/agentKindConversion.js';
 import type { ImDefaultSettingsChannel } from '../../../shared/imDefaultSettings.js';
@@ -151,7 +151,7 @@ function providerNormalizer(providers: ProviderView[]) {
     if (route.agentDeviceId || route.agentKind === 'acp') return route.providerId;
     const agent = route.agentKind as AgentKind;
     return (
-      movedCindyAutoSourceId(providers, {
+      movedAIbertAutoSourceId(providers, {
         agent,
         model: route.model,
         providerId: route.providerId,

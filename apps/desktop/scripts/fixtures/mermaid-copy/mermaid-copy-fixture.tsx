@@ -1,10 +1,10 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { EditorView } from '@codemirror/view';
 import { markdownMermaidDecorationField } from '../../../src/renderer/components/markdown/markdownMermaidLivePreview';
 import '../../../src/renderer/themes/colors';
 import { ThemeService } from '../../../src/renderer/themes/theme-service';
-import { cindyLight } from '../../../src/renderer/themes/builtin/cindy-light';
-import { cindyDark } from '../../../src/renderer/themes/builtin/cindy-dark';
+import { cindyLight } from '../../../src/renderer/themes/builtin/aibert-light';
+import { cindyDark } from '../../../src/renderer/themes/builtin/aibert-dark';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { AssistantMessage } from '../../../src/renderer/components/chat/AssistantMessage';

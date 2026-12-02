@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { RemoteDesktopController, type DesktopControllerDeps } from '../controller';
-import type { RemoteDesktopLease } from '@cindy/device-link';
+import type { RemoteDesktopLease } from '@aibert/device-link';
 import type { ViewerDisplayHandle } from '../viewerDisplay';
 
 function fixture() {

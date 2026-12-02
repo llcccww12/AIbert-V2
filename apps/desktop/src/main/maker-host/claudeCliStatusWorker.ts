@@ -1,4 +1,4 @@
-import { readClaudeCliLoginStatusBySpawn } from '@cindy/maker-core/claude-cli-login-status';
+import { readClaudeCliLoginStatusBySpawn } from '@aibert/maker-core/claude-cli-login-status';
 // eslint-disable-next-line no-restricted-imports -- CLI startup can block Electron Main on Windows.
 import { parentPort, workerData } from 'node:worker_threads';
 

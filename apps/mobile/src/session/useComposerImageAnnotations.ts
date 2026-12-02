@@ -25,8 +25,8 @@ import { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
-import { parseBase64DataUrl } from '@cindy/maker-shared';
-import { summarizeAnnotationRegions } from '@cindy/maker-shared/image-annotation';
+import { parseBase64DataUrl } from '@aibert/maker-shared';
+import { summarizeAnnotationRegions } from '@aibert/maker-shared/image-annotation';
 import { useAnnotationBurnIn } from '@/session/AnnotationBurnInWebView';
 import {
   annotationBurnedFileName,

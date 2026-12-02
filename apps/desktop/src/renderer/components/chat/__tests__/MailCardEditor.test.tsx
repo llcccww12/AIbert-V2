@@ -3,15 +3,15 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest';
 import { MailCardEditor } from '../GhostToolCard';
 import { ImageGalleryContext } from '../ImageGalleryContext';
-import { renderMailCard } from '../../../../main/cindy-brain/mailCards';
-import { ingestCardPush } from '@/cindy-brain/ghostCardStore';
-import type { MailCardData } from '@cindy/maker-shared/ghost-card-form';
-import { pendingGhostCardFormDelivery } from '@cindy/maker-shared/ghost-card-form';
-import { enableGhostCardTaskAutoArchive, isGhostCardTaskAutoArchivePending } from '@/cindy-brain/ghostCardTaskArchive';
+import { renderMailCard } from '../../../../main/plugin-runtime/mailCards';
+import { ingestCardPush } from '@/plugin-runtime/ghostCardStore';
+import type { MailCardData } from '@aibert/maker-shared/ghost-card-form';
+import { pendingGhostCardFormDelivery } from '@aibert/maker-shared/ghost-card-form';
+import { enableGhostCardTaskAutoArchive, isGhostCardTaskAutoArchivePending } from '@/plugin-runtime/ghostCardTaskArchive';
 
 const labels = vi.hoisted(() => ({ t: (key: string) => key }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: labels.t }) }));
-vi.mock('@/cindy-brain/useGhostCardThemeVars', () => ({ useGhostCardThemeVars: () => '' }));
+vi.mock('@/plugin-runtime/useGhostCardThemeVars', () => ({ useGhostCardThemeVars: () => '' }));
 vi.mock('@/features/right-sidebar/lib/mailPreview', () => ({ openMailCard: vi.fn() }));
 const prStatuses = vi.hoisted(() => new Map<string, unknown>());
 vi.mock('@/contexts/PrRefsContext', () => ({ useTaskPrArchiveEligibility: () => ({ eligible: true, checkEligibility: () => true }),

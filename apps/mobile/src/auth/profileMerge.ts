@@ -7,7 +7,8 @@
  * 与 desktop authManager 同语义。头像 null = 未设置,UI 首字母兜底。
  */
 
-import type { AuthMembership } from '@cindy/auth-client';
+import type { AuthMembership } from '@aibert/auth-client';
+import { MOBILE_BRAND_NAME } from '@/config/branding';
 
 import type { MobileUser } from './AuthContext';
 
@@ -19,7 +20,7 @@ export function mapMembershipToMobileUser(
     id: membership.id,
     tapdbChargeAlias: membership.tapdbChargeAlias,
     tapdbUsageAlias: membership.tapdbUsageAlias,
-    name: membership.displayName || membership.email || 'Cindy',
+    name: membership.displayName || membership.email || MOBILE_BRAND_NAME,
     // auth-server 自助头像(PATCH /api/me/profile);null = 未设置(首字母兜底)。
     avatar: membership.avatarUrl ?? null,
     email: membership.email,

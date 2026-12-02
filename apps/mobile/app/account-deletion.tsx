@@ -15,7 +15,7 @@ import {
   AuthApiError,
   type AccountDeletionAvailability,
   type AccountDeletionChallenge,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 
 import { useAuth } from '@/auth/AuthContext';
 import { loginText } from '@/auth/loginMessages';

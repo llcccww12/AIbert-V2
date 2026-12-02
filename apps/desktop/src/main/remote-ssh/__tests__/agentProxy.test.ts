@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { FileHostKeyStore, hostKeyFingerprint, RemoteHost } from '@cindy/maker-remote-ssh';
+import { FileHostKeyStore, hostKeyFingerprint, RemoteHost } from '@aibert/maker-remote-ssh';
 import { disposeAllTunnels, ensureTunnelUp } from '../agent-proxy-tunnel';
 /**
  * agent-proxy 策略层单测 (固定端口 + 双模式版)。

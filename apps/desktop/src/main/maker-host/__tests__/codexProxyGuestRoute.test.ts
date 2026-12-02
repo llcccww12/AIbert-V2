@@ -32,8 +32,8 @@ vi.mock('../logger-adapter', () => ({
   },
 }));
 
-import { buildUserProvider } from '@cindy/model-providers';
-import type { RoutingDecision } from '@cindy/anthropic-compat-proxy';
+import { buildUserProvider } from '@aibert/model-providers';
+import type { RoutingDecision } from '@aibert/anthropic-compat-proxy';
 
 import { getActiveCatalog, getActiveCatalogWithCodexModels, setCustomProviders, setDiscoveredCodexModels } from '../active-catalog';
 import { createCodexGuestRoutingGuard, createModelRoutingTransform, registerComposed, registerReviewerRouteContext, unregister } from '../codex-proxy-host.desktop';

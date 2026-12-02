@@ -1,7 +1,7 @@
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import type { DeviceLinkInvokeOptions } from '@/device-link/DeviceLinkContext';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';
-import { cindyMakeOutboxPolicy } from './cindyMakeOutboxPolicy';
+import { aibertMakeOutboxPolicy } from './aibertMakeOutboxPolicy';
 import { isDurableOutboxHandedOff, isDurableOutboxSettled, type DurableOutboxRecord } from './durableOutbox';
 import { sessionFromCreateResult } from './newSession';
 import type { remoteSessionStore } from './remoteSessionStore';
@@ -15,7 +15,7 @@ const findOutboxSession = (record: DurableOutboxRecord, sessions: readonly Sessi
   sessions.find((session) => session.id === record.item.sessionId && session.deviceLinkDeviceId === record.deviceId);
 
 export function outboxSessionIsHidden(record: DurableOutboxRecord, sessions: readonly SessionSource[]): boolean {
-  return !CINDY_MAKE_ENABLED && isCindyMakeSource(findOutboxSession(record, sessions)?.source);
+  return !CINDY_MAKE_ENABLED && isAIbertMakeSource(findOutboxSession(record, sessions)?.source);
 }
 
 export function outboxSessionKey(record: DurableOutboxRecord): string {
@@ -186,7 +186,7 @@ export function createOutboxSessionAccess(deps: OutboxSessionAccessDeps) {
   const canRun = (record: DurableOutboxRecord) => {
     if (record.chat || !(deps.isForeground() || deps.canContinueInBackground?.(record) === true)) return false;
     const row = knownSession(record);
-    return (!CINDY_MAKE_ENABLED && isCindyMakeSource(row?.source)) ||
+    return (!CINDY_MAKE_ENABLED && isAIbertMakeSource(row?.source)) ||
       isDurableOutboxSettled(record) ||
       (!record.suspended &&
         !record.creation?.cancelled &&
@@ -197,7 +197,7 @@ export function createOutboxSessionAccess(deps: OutboxSessionAccessDeps) {
         !deps.hasCreationTask(record.item.sessionId));
   };
   const sessionPolicy = (record: DurableOutboxRecord) =>
-    cindyMakeOutboxPolicy(record, {
+    aibertMakeOutboxPolicy(record, {
       knownSession: () => knownSession(record),
       readSession: () => readSessionOnce(record),
       isCurrent: () => deps.isCurrent() && deps.getRecords().includes(record),

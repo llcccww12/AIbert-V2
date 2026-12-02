@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
-import type { UnifiedModelEntry } from '@cindy/model-providers';
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { UnifiedModelEntry } from '@aibert/model-providers';
+import type { ProviderView } from '@aibert/model-providers/registry';
 import { addModelFavorite, listedMobileEntries, matchesEntry, mobileUnifiedEntries, resolveMobileModelConfig, sameConfiguration } from '@/session/unifiedMobileModels';
 const cap = (agent: 'codex'|'claude-code') => ({agent,wireModelId:agent === 'codex' ? 'codex/model' : 'model',efforts:['low','medium','high'],defaultEffort:'medium',supportsFastMode:true,contextWindow:200000,defaultEffortSource:"catalog",contextWindowVerified:true});
 const entry = {providerId:'account-a',modelId:'model',displayName:'Model',candidates:['codex','claude-code'],recommended:'codex',nativeAgent:'codex',capabilities:{codex:cap('codex'),'claude-code':cap('claude-code')}} as unknown as UnifiedModelEntry;

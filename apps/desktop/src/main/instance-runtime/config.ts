@@ -37,18 +37,18 @@ export function resolveInstanceConfig(
       throw new Error("INSTANCE_PATH_INVALID");
     return value;
   };
-  const deviceId = required("CINDY_POD_DEVICE_ID");
-  const membershipId = required("CINDY_POD_MEMBERSHIP_ID");
-  const deviceName = required("CINDY_POD_DEVICE_NAME");
-  const authProtocol = env.CINDY_POD_AUTH_PROTOCOL ?? "instance-v1";
+  const deviceId = required("AIBERT_POD_DEVICE_ID");
+  const membershipId = required("AIBERT_POD_MEMBERSHIP_ID");
+  const deviceName = required("AIBERT_POD_DEVICE_NAME");
+  const authProtocol = env.AIBERT_POD_AUTH_PROTOCOL ?? "instance-v1";
   if (authProtocol !== "instance-v1" && authProtocol !== "resource-v1")
     throw new Error("INSTANCE_AUTH_PROTOCOL_INVALID");
-  const credentialSource = env.CINDY_POD_CREDENTIAL_SOURCE ?? "bootstrap";
+  const credentialSource = env.AIBERT_POD_CREDENTIAL_SOURCE ?? "bootstrap";
   if (
     !["bootstrap", "canonical"].includes(credentialSource) ||
     (credentialSource === "canonical" &&
       (authProtocol !== "resource-v1" ||
-        env.CINDY_POD_RESOURCE_REFRESH_TOKEN_FILE !== undefined))
+        env.AIBERT_POD_RESOURCE_REFRESH_TOKEN_FILE !== undefined))
   )
     throw new Error("INSTANCE_CREDENTIAL_SOURCE_INVALID");
   if (
@@ -73,16 +73,16 @@ export function resolveInstanceConfig(
     authProtocol,
     credentialSource: credentialSource as InstanceCredentialSource,
     deviceName,
-    userDataDir: location("XDT_USER_DATA_DIR", "/var/lib/cindy/user-data"),
+    userDataDir: location("XDT_USER_DATA_DIR", "/var/lib/aibert/user-data"),
     bootstrapFile:
       credentialSource === "canonical"
         ? null
         : location(
-            "CINDY_POD_RESOURCE_REFRESH_TOKEN_FILE",
+            "AIBERT_POD_RESOURCE_REFRESH_TOKEN_FILE",
             "/run/secrets/resource-refresh-token",
           ),
     keyringPasswordFile: location(
-      "CINDY_POD_KEYRING_PASSWORD_FILE",
+      "AIBERT_POD_KEYRING_PASSWORD_FILE",
       "/run/secrets/credential-store-key",
     ),
     endpointFile: location(
@@ -90,8 +90,8 @@ export function resolveInstanceConfig(
       "/run/config/endpoint.json",
     ),
     statusFile: location(
-      "CINDY_CLOUD_STATUS_FILE",
-      "/var/lib/cindy/status/status.json",
+      "AIBERT_CLOUD_STATUS_FILE",
+      "/var/lib/aibert/status/status.json",
     ),
   };
 }

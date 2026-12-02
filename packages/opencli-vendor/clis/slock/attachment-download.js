@@ -13,7 +13,7 @@
 // We keep auth strictly in the page step (where the Slock session cookie is)
 // and use no auth on the Node fetch because the URL is pre-signed (Bugen).
 
-import { recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import { recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cli, Strategy } from '@jackwener/opencli/registry';

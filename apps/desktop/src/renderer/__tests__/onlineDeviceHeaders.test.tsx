@@ -16,8 +16,8 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 const feature = vi.hoisted(() => ({ enabled: true }));
-vi.mock('@cindy/maker-shared/cindy-make-feature', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/maker-shared/cindy-make-feature')>(),
+vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>(),
   get CINDY_MAKE_ENABLED() { return feature.enabled; },
 }));
 beforeEach(() => { feature.enabled = true; });
@@ -364,9 +364,9 @@ describe('Cindy Make sidebar entry', () => {
   it.each([false, true])('hides the label, old tasks and creation entry with device grouping %s when disabled', (groupDevice) => {
     feature.enabled = false;
     render(<ProjectsSection {...makeProps(groupDevice, false)} />);
-    expect(screen.queryByText('settings.cindyMake.title')).toBeNull();
+    expect(screen.queryByText('settings.aibertMake.title')).toBeNull();
     expect(screen.queryByText('Make task')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'settings.cindyMake.create.title' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'settings.aibertMake.create.title' })).toBeNull();
     expect(screen.getByText('Ordinary project')).toBeTruthy();
   });
   function makeProps(groupDevice: boolean, custom: boolean) {
@@ -413,7 +413,7 @@ describe('Cindy Make sidebar entry', () => {
     (groupDevice) => {
       for (const custom of [false, true]) {
         render(<ProjectsSection {...makeProps(groupDevice, custom)} />);
-        const make = screen.getByText('settings.cindyMake.title');
+        const make = screen.getByText('settings.aibertMake.title');
         const project = screen.getByText('Ordinary project');
         expect(
           make.compareDocumentPosition(project) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -424,7 +424,7 @@ describe('Cindy Make sidebar entry', () => {
               Node.DOCUMENT_POSITION_FOLLOWING,
           ).toBeTruthy();
         }
-        expect(screen.getAllByText('settings.cindyMake.title')).toHaveLength(1);
+        expect(screen.getAllByText('settings.aibertMake.title')).toHaveLength(1);
         cleanup();
       }
     },
@@ -432,19 +432,19 @@ describe('Cindy Make sidebar entry', () => {
 
   it('opens the settings creation dialog without toggling the group and resets it after cancel', async () => {
     render(<ProjectsSection {...makeProps(false, false)} />);
-    const header = screen.getByText('settings.cindyMake.title').closest('[role="button"]')!;
+    const header = screen.getByText('settings.aibertMake.title').closest('[role="button"]')!;
     fireEvent.click(header);
     expect(header.getAttribute('aria-expanded')).toBe('false');
     const create = within(header as HTMLElement).getByRole('button', {
-      name: 'settings.cindyMake.create.title',
+      name: 'settings.aibertMake.create.title',
     });
     fireEvent.click(create);
-    // 弹窗是 React.lazy 动态载入的(见 ProjectsSection 的 CindyMakeCreateDialog),
+    // 弹窗是 React.lazy 动态载入的(见 ProjectsSection 的 AIbertMakeCreateDialog),
     // 首次打开要等 import 落地;并行跑时这一步可能超过 findByRole 默认的 1s 上限,
     // 表现为该用例偶发失败(上游既有 flaky,与业务断言无关)。给足等待窗口。
     const dialog = await screen.findByRole(
       'dialog',
-      { name: 'settings.cindyMake.create.title' },
+      { name: 'settings.aibertMake.create.title' },
       { timeout: 5000 },
     );
     expect(header.getAttribute('aria-expanded')).toBe('false');
@@ -452,7 +452,7 @@ describe('Cindy Make sidebar entry', () => {
       target: { value: 'Change the sidebar' },
     });
     fireEvent.click(
-      within(dialog).getByRole('button', { name: 'settings.cindyMake.create.cancel' }),
+      within(dialog).getByRole('button', { name: 'settings.aibertMake.create.cancel' }),
     );
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(create);
@@ -469,8 +469,8 @@ describe('Cindy Make sidebar entry', () => {
         .filter((session) => session.source === 'cindy-make')
         .map((session) => ({ ...session, deviceLinkDeviceId: 'remote' }));
       render(<ProjectsSection {...p} />);
-      expect(screen.getByText('settings.cindyMake.title')).toBeTruthy();
-      expect(screen.queryByRole('button', { name: 'settings.cindyMake.create.title' })).toBeNull();
+      expect(screen.getByText('settings.aibertMake.title')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'settings.aibertMake.create.title' })).toBeNull();
     },
   );
 });

@@ -24,7 +24,7 @@
  *     (no python daemon kill fallback).
  */
 
-import type { RemoteHost } from '@cindy/maker-remote-ssh';
+import type { RemoteHost } from '@aibert/maker-remote-ssh';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 import {
@@ -33,7 +33,7 @@ import {
   killRemotePiManagerSession,
   shellQuote,
 } from '../pi-remote-transport.js';
-import type { PiTransportCloseInfo } from '@cindy/maker-core';
+import type { PiTransportCloseInfo } from '@aibert/maker-core';
 
 // ---------------------------------------------------------------------------
 // pi-manager exclusive path: mock pi-manager-client so we can verify

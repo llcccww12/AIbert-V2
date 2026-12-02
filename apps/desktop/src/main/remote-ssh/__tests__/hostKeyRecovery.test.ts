@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { HostSnapshot } from '@cindy/maker-remote-ssh';
+import type { HostSnapshot } from '@aibert/maker-remote-ssh';
 import { confirmHostKeyChange } from '../host-key-recovery.js';
 
 function fixture() {

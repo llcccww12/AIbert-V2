@@ -1,7 +1,7 @@
-import { MODEL_REQUEST_CONTROL, type ModelRequestControl, type SendOptions } from '@cindy/maker-core';
+import { MODEL_REQUEST_CONTROL, type ModelRequestControl, type SendOptions } from '@aibert/maker-core';
 import type { GhostModelRoute, GhostRuntimePointData } from '../../shared/ghost.js';
 import { assertRuntimeRequestShape, type RuntimePluginSettings } from '../../shared/pluginRuntime.js';
-import { createRuntimePluginControl, RuntimePluginControlError } from '../cindy-brain/runtimeControl.js';
+import { createRuntimePluginControl, RuntimePluginControlError } from '../plugin-runtime/runtimeControl.js';
 import { prependNoteToWireUserMessage, type HandoffWireMessage } from './agentHandoff.js';
 import { pluginMessageText } from '../../shared/pluginMessage.js';
 

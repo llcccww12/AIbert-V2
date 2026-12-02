@@ -11,7 +11,7 @@
  * - tier：unit(内存端口 + 假时钟，不碰文件、网络与 Electron)。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AGENT_NET_SWITCH_CONFIRM_MS } from '@cindy/device-link';
+import { AGENT_NET_SWITCH_CONFIRM_MS } from '@aibert/device-link';
 
 import { APPLY_DELAY_MS, createAgentNetRemoteSwitch, type AgentNetPendingSwitch, type AgentNetRemoteChange, type AgentNetRemoteSwitchPorts } from '../agentNetRemoteSwitch.js';
 

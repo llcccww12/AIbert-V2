@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { TaskAttachment } from '@cindy/slack-hook-protocol';
+import type { TaskAttachment } from '@aibert/slack-hook-protocol';
 
 import { decodeAttachments, sanitizeAttachmentName } from '../attachments';
 

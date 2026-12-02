@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { generateIdentity } from '@cindy/agent-net-relay';
+import { generateIdentity } from '@aibert/agent-net-relay';
 import {
   buildNatPmpExternalAddressRequest,
   buildNatPmpMapRequest,

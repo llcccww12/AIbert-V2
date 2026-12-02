@@ -19,9 +19,9 @@ Agent 的 GitHub 工具和脚本入口仍不支持 GitLab，不复用其 GitHub 
 
 共享客户端 allowlist / invokePolicy 与 Mobile 低优先级读取表同步加入新通道。
 自建中转透传既有加密 invoke 帧，不解析 channel 的业务参数，因此不改 relay 内核、
-帧格式、认证、版本或部署程序。验证入口为 `pnpm --filter @cindy/device-link test`、
-`pnpm --filter @cindy/device-link-relay test` 与
-`pnpm --filter @cindy/device-link-relay run interop`；结果以本次交付的执行日志为准。
+帧格式、认证、版本或部署程序。验证入口为 `pnpm --filter @aibert/device-link test`、
+`pnpm --filter @aibert/device-link-relay test` 与
+`pnpm --filter @aibert/device-link-relay run interop`；结果以本次交付的执行日志为准。
 
 MR 卡片用完整 HTTPS MR 链接标记状态、开放态操作和归档按钮，以实例和完整项目路径区分同号 MR。GitHub 卡片仍使用已有的 `owner/repo#N`。桌面和手机复用任务关联与实时状态判断归档资格；旧宿主保留卡片快照，无法识别新标记。
 

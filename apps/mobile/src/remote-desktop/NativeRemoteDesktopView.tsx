@@ -1,7 +1,7 @@
 import { requireNativeViewManager } from "expo-modules-core";
 import { Platform, type ViewProps } from "react-native";
 import type { Ref } from "react";
-import { remotePresentation } from "../../modules/cindy-remote-presentation/src";
+import { remotePresentation } from "../../modules/aibert-remote-presentation/src";
 
 export interface NativeRemoteDesktopHandle {
   receive(message: Record<string, unknown>): Promise<void>;
@@ -18,7 +18,7 @@ type Props = ViewProps & {
 // An OTA loaded by an older binary must continue using its WebView receiver.
 export const NativeRemoteDesktopView =
   Platform.OS === "ios" && remotePresentation?.nativeVideo === true
-    ? requireNativeViewManager<Props>("CindyRemotePresentation")
+    ? requireNativeViewManager<Props>("AIbertRemotePresentation")
     : null;
 
 export const nativeMediaCommands = new Set([

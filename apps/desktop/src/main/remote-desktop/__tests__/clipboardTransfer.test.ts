@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLIPBOARD_CHUNK_CHARS, type RemoteClipboardContent } from '@cindy/device-link';
+import { CLIPBOARD_CHUNK_CHARS, type RemoteClipboardContent } from '@aibert/device-link';
 import { ClipboardTransfer } from '../clipboardTransfer';
 
 beforeEach(() => vi.useFakeTimers());

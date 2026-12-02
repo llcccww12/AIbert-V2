@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { GhostHostUiSetting } from '@cindy/plugin-protocol';
+import type { GhostHostUiSetting } from '@aibert/plugin-protocol';
 import { PluginSettingsFields } from '../PluginSettingsSection';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

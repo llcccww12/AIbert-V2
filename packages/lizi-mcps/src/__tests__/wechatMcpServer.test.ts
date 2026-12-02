@@ -6,10 +6,10 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createWechatMcpServer } from '../cindy_wechatMcpServer';
+import { createWechatMcpServer } from '../aibert_wechatMcpServer';
 import type { WechatBotMcpHostDeps } from '../types';
 
-describe('cindy_wechat proactive routing', () => {
+describe('aibert_wechat proactive routing', () => {
   it('sends only to the host-resolved known peer and exposes a rejection reason', async () => {
     const sendMessage = vi.fn<WechatBotMcpHostDeps['sendMessage']>()
       .mockResolvedValueOnce({ ok: true, messageId: 'msg-1' })

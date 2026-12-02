@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/model-providers';
+import type { AgentKind } from '@aibert/model-providers';
 import {
   isOfficialAnthropicProviderConnection,
   normalizeModelIdForPricing,
@@ -11,7 +11,7 @@ import { getActiveCatalog } from '../maker-host/active-catalog.js';
 import { getSessionProvider } from '../maker-host/session-provider-store.js';
 import { getSessionFastMode } from '../maker-host/session-effort-store.js';
 import { isOpenAiSubscriptionProviderId } from './turnUsagePorts.js';
-import type { UsageBillingSource } from '@cindy/maker-shared/usage-cost-details';
+import type { UsageBillingSource } from '@aibert/maker-shared/usage-cost-details';
 import { isClaudeSubscriptionProviderId, isXaiSubscriptionProviderId } from '../maker-host/subscription-account-kind.js';
 
 /** Non-secret billing identity captured with the existing product-turn metadata.

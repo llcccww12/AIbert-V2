@@ -257,7 +257,7 @@ CodeQL 的 `js/bad-tag-filter` 判为不完整的标签过滤。
 
 - [x] 服务端全链路集成测试：authorize → mock IdP → provider 回调 → 托管寄存 → poll →
       `/api/auth/token` 兑换成功（`desktopHostedCallback.test.ts`）
-- [x] **两端 wire 对齐**：用客户端真实的 `CindyAuthClient` 打本地 auth-server，覆盖
+- [x] **两端 wire 对齐**：用客户端真实的 `AIbertAuthClient` 打本地 auth-server，覆盖
       pending / ok / 一次性 / error / AbortSignal 取消
 - [x] 结果页 URL 不含授权码（curl 与集成测试双重确认）
 - [x] 未知 `client_state` 返回 `pending`

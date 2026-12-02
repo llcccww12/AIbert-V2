@@ -43,6 +43,6 @@ for (const [kind, name] of [['codex-package', 'codex-package'], ['pi', 'pi']]) {
   const asset = JSON.parse(fs.readFileSync(`/workspace/source/tools/${kind}/latest.json`)).runtimeAssets['linux-x64'];
   pins.push([`${name}-linux-x64.tar.gz`, asset.url, asset.sha256]);
 }
-downloadPinnedAssets(pins, '/workspace', '/var/cache/cindy-build-assets');
+downloadPinnedAssets(pins, '/workspace', '/var/cache/aibert-build-assets');
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

@@ -1,6 +1,6 @@
-import { isStrictBase64Chars } from '@cindy/maker-shared';
+import { isStrictBase64Chars } from '@aibert/maker-shared';
 import { BOT_AVATAR_MAX_BYTES } from '../../../shared/botAvatarValue.js';
-import { sniffMediaMime } from '../../cindy-media/sniffMediaMime.js';
+import { sniffMediaMime } from '../../local-media/sniffMediaMime.js';
 import { throwIpcError } from '../../utils/ipcValidate.js';
 
 const BOT_AVATAR_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);

@@ -29,7 +29,7 @@ import {
 /**
  * Phase 3: MakerScheduleRunner
  *
- * 实现 `ScheduleRunner` 接口（来自 @cindy/maker-scheduler）。
+ * 实现 `ScheduleRunner` 接口（来自 @aibert/maker-scheduler）。
  *
  * 一次 fire 的工作流：
  *   1. effort 白名单校验 — 防止 user-input 把非法 effort 透传给 maker.createSession
@@ -55,8 +55,8 @@ import {
 
 import { randomUUID } from 'node:crypto';
 
-import { isTerminalAgentErrorEvent, safeTurnContinuationCancellationReason } from '@cindy/maker-core';
-import { formatSourceRef } from '@cindy/maker-shared/message-source';
+import { isTerminalAgentErrorEvent, safeTurnContinuationCancellationReason } from '@aibert/maker-core';
+import { formatSourceRef } from '@aibert/maker-shared/message-source';
 import {
   restoreAutoReviewUserIntent,
   type AutoReviewHistory,
@@ -69,14 +69,14 @@ import type {
   EngineKind,
   PermissionMode,
   Session,
-} from '@cindy/maker-core';
-import { clampEffortToSupported } from '@cindy/model-providers';
+} from '@aibert/maker-core';
+import { clampEffortToSupported } from '@aibert/model-providers';
 import {
   describeModelRouteRejection,
   type ModelRouteRejectReason,
 } from '../maker-host/model-route-guard.js';
 
-import { ScheduleQueueInterruptedError, SCHEDULER_RUN_ID_VENDOR_OPTION } from '@cindy/maker-scheduler';
+import { ScheduleQueueInterruptedError, SCHEDULER_RUN_ID_VENDOR_OPTION } from '@aibert/maker-scheduler';
 import type {
   Schedule,
   ScheduleRun,
@@ -86,7 +86,7 @@ import type {
   FireContext,
   FireResult,
   Scheduler,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 
 import {
   getSessionProvider,
@@ -2211,7 +2211,7 @@ export class MakerScheduleRunner implements ScheduleRunner {
             currentCodexProxyActive: liveSession.codexProxyActive,
             currentCodexThreadModelProviderId: liveSession.codexThreadModelProviderId,
             currentCodexCindyRemoteCompactionCompatible:
-              liveSession.codexCindyRemoteCompactionCompatible,
+              liveSession.codexAIbertRemoteCompactionCompatible,
           }
         : null;
       if (
@@ -2971,7 +2971,7 @@ export class MakerScheduleRunner implements ScheduleRunner {
               currentCodexProxyActive: session.codexProxyActive,
               currentCodexThreadModelProviderId: session.codexThreadModelProviderId,
               currentCodexCindyRemoteCompactionCompatible:
-                session.codexCindyRemoteCompactionCompatible,
+                session.codexAIbertRemoteCompactionCompatible,
             })
           ) {
             throw new Error(
@@ -4403,7 +4403,7 @@ export class MakerScheduleRunner implements ScheduleRunner {
       nextModel: targetModel,
       currentCodexProxyActive: live.codexProxyActive,
       currentCodexThreadModelProviderId: live.codexThreadModelProviderId,
-      currentCodexCindyRemoteCompactionCompatible: live.codexCindyRemoteCompactionCompatible,
+      currentCodexCindyRemoteCompactionCompatible: live.codexAIbertRemoteCompactionCompatible,
     };
     if (!remoteAgent && crossesCodexSessionCustomProviderIdentity(credentialSwitchInput)) {
       throw new QueuedCodexThreadIdentityMismatchError(
@@ -5338,12 +5338,12 @@ export function buildSilentRunInstruction(teammate = false): string {
   if (!teammate) {
     return [
       '\n\n---\n[Silent scheduled run]',
-      'Successful runs do not notify by default. Chat instructions, progress, tool activity and results remain visible in the task. If this run needs user attention, call cindy_scheduler call_tool({ name: "schedule_notify_current_run", args: {} }).',
+      'Successful runs do not notify by default. Chat instructions, progress, tool activity and results remain visible in the task. If this run needs user attention, call aibert_scheduler call_tool({ name: "schedule_notify_current_run", args: {} }).',
     ].join('');
   }
   return [
     '\n\n---\n[Silent scheduled run]',
-    'Successful runs do not notify by default. Do not announce routine progress. If this run needs user attention as the task instructions define it, call cindy_scheduler call_tool({ name: "schedule_notify_current_run", args: {} }), then write the concise final report. Only that final report is published.',
+    'Successful runs do not notify by default. Do not announce routine progress. If this run needs user attention as the task instructions define it, call aibert_scheduler call_tool({ name: "schedule_notify_current_run", args: {} }), then write the concise final report. Only that final report is published.',
   ].join('');
 }
 

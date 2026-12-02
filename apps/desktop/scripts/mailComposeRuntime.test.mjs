@@ -5,9 +5,9 @@ import { webcrypto } from "node:crypto";
 import { createContext, runInContext } from "node:vm";
 import { test } from "vitest";
 import { JSDOM } from 'jsdom';
-import { isSyntheticTriggerText, syntheticTriggerKind } from "@cindy/maker-shared/synthetic-trigger";
+import { isSyntheticTriggerText, syntheticTriggerKind } from "@aibert/maker-shared/synthetic-trigger";
 
-const source = fs.readFileSync(new URL("../src/main/cindy-brain/runtime/mailComposeRuntime.js", import.meta.url), "utf8");
+const source = fs.readFileSync(new URL("../src/main/plugin-runtime/runtime/mailComposeRuntime.js", import.meta.url), "utf8");
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const { DOMParser } = new JSDOM('').window;
 

@@ -1,7 +1,7 @@
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 import { describe, it, expect, vi } from 'vitest';
 import { createBotLearningTracker } from '../botLearningTracker.js';
-import { botLearningRows } from '@cindy/maker-shared/bot-learning';
+import { botLearningRows } from '@aibert/maker-shared/bot-learning';
 import { mkdtemp, mkdir, writeFile, rename, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';

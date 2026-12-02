@@ -10,7 +10,7 @@
  *
  * 中转端契约见 `packages/device-link-relay`(`/api/device-link/relay/*`)与 docs/self-hosted-relay-plan.md §6.3。
  */
-import type { SharedTaskInvitationApp } from './sharedTaskInvitation.js';
+import { isSharedTaskInvitationApp, type SharedTaskInvitationApp } from './sharedTaskInvitation.js';
 import {
   computeRelayPairProof,
   createRelaySigningKey,
@@ -25,7 +25,6 @@ import {
 
 export const RELAY_JOIN_HOST = 'relay';
 export const RELAY_JOIN_PATH = '/join';
-const RELAY_APPS: ReadonlySet<string> = new Set(['cindy', 'cindycn', 'cindydev']);
 const MAX_LINK_LENGTH = 2048;
 const JOIN_CODE_PATTERN = /^[A-Za-z0-9_-]{16,256}$/;
 const PAIR_SECRET_PATTERN = /^[A-Za-z0-9_-]{43}$/;
@@ -127,7 +126,7 @@ export function buildRelayJoinLink(input: {
       : !JOIN_CODE_PATTERN.test(input.code)) ||
     !isRelayPublicKey(input.ownerPublicKey) ||
     !PAIR_SECRET_PATTERN.test(input.pairSecret) ||
-    !RELAY_APPS.has(input.app)
+    !isSharedTaskInvitationApp(input.app)
   ) {
     throw new Error('Invalid relay join link');
   }
@@ -158,7 +157,7 @@ export function parseRelayJoinLink(value: string): RelayJoinLink | null {
   if (!trimmed || trimmed.length > MAX_LINK_LENGTH) return null;
   const match = /^(?:([a-z]+):\/\/relay|\/relay)\/join\/?\?(.*)$/i.exec(trimmed);
   if (!match) return null;
-  if (match[1] && !RELAY_APPS.has(match[1].toLowerCase())) return null;
+  if (match[1] && !isSharedTaskInvitationApp(match[1].toLowerCase())) return null;
   const params = new URLSearchParams(match[2]);
   const rawBase = params.get('u');
   const code = params.get('c');

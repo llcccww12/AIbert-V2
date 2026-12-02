@@ -6,7 +6,7 @@ import {
   ORCA_REMOTE_WORKER_ARCHIVE_CHANNEL,
   ORCA_REMOTE_WORKER_RELEASE_CHANNEL,
   ORCA_REMOTE_WORKER_VERSION,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import {
   createOrcaRemoteWorkerHost,

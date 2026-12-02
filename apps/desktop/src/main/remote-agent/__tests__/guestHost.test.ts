@@ -23,7 +23,7 @@ import {
   type AgentSessionHandle,
   type SendOptions,
   type UserMessage,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { managedSkillDigest } from '../managedSkillDigest';
@@ -623,20 +623,20 @@ describe('guest agents', () => {
     const secret = write(path.join(root, 'own', 'secret'), 'plugin');
     const started: Started[] = [];
     const host = makeHost(started, { managedSkills: async () => [
-      { command: 'cindy:pr', dir: pr }, { command: 'cindy:learn', dir: learn }, { command: 'cindy-plugin-x:secret', dir: secret },
+      { command: 'cindy:pr', dir: pr }, { command: 'aibert:learn', dir: learn }, { command: 'aibert-plugin-x:secret', dir: secret },
     ] });
     const digest = await managedSkillDigest(pr);
     const guestCaps = await host.handle(GUEST, { op: 'caps' }) as { managedSkills: { digests: Record<string, string> } };
     const ownerCaps = await host.handle(OWNER, { op: 'caps' }) as { managedSkills: { digests: Record<string, string> } };
-    expect(Object.keys(guestCaps.managedSkills.digests).sort()).toEqual(['cindy:learn', 'cindy:pr']);
-    expect(Object.keys(ownerCaps.managedSkills.digests)).toContain('cindy-plugin-x:secret');
+    expect(Object.keys(guestCaps.managedSkills.digests).sort()).toEqual(['aibert:learn', 'cindy:pr']);
+    expect(Object.keys(ownerCaps.managedSkills.digests)).toContain('aibert-plugin-x:secret');
     await host.handle(GUEST, {
       op: 'open', runId: RUN_1, agentKind: 'claude-code',
       payload: { json: openPayload('task-1', { personal: { files: [], managedSkills: [
         { command: 'cindy:pr', dir: '.claude/skills/cindy-pr', digest, reuse: true },
-        { command: 'cindy:learn', dir: '.claude/skills/cindy-learn', digest: '0'.repeat(64), reuse: true },
+        { command: 'aibert:learn', dir: '.claude/skills/cindy-learn', digest: '0'.repeat(64), reuse: true },
         // 受邀者点名提供者装的插件 Skill(指纹它是知道不了的，但不能因此靠猜就复制进它的任务)。
-        { command: 'cindy-plugin-x:secret', dir: '.claude/skills/cindy-plugin-x-secret-00000000', digest: await managedSkillDigest(secret), reuse: true },
+        { command: 'aibert-plugin-x:secret', dir: '.claude/skills/cindy-plugin-x-secret-00000000', digest: await managedSkillDigest(secret), reuse: true },
       ] } }) },
     });
     await waitForStarted(host, GUEST, RUN_1);
@@ -710,7 +710,7 @@ describe('guest mid-task calls', () => {
     orcaWorkflowId: 'team-1',
     orcaLeadSessionId: 'lead-1',
     initialWorker: { workerId: 'w', sessionId: 's' },
-    __cindySchedulerRunId: 'run-1',
+    __aibertSchedulerRunId: 'run-1',
     resumeSessionAt: 'msg-1',
     forkSession: true,
     codexDisabledBuiltinPluginIds: ['x'],
@@ -722,7 +722,7 @@ describe('guest mid-task calls', () => {
       orcaWorkflowId: 'team-1',
       orcaLeadSessionId: 'lead-1',
       initialWorker: { workerId: 'w', sessionId: 's' },
-      __cindySchedulerRunId: 'run-1',
+      __aibertSchedulerRunId: 'run-1',
     }]);
   });
 

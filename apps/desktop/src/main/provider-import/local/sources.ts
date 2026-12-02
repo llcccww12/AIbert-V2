@@ -17,7 +17,7 @@ import {
   type AgentKind,
   type ProviderWireProtocol,
   type ProviderRuntimeModelConfig,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type {
   LocalProviderIssue,
   LocalProviderSource,

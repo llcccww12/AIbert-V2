@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { addImports } from '../overlay-imports.mjs';
 
-const virtualId = 'virtual:cindy-cloud-maintenance';
+const virtualId = 'virtual:aibert-cloud-maintenance';
 const bootstrap = 'apps/desktop/src/main/bootstrap-electron.ts';
 const entries = {
   // Owner credential handoff is a remote control operation. Count the whole
@@ -26,8 +26,8 @@ const entries = {
     create: ['scheduler', false], update: ['scheduler', false],
   },
   'apps/desktop/src/main/remote-desktop/inputHost.ts': { input: ['remote-input', true] },
-  'apps/desktop/src/main/cindy-brain/cindySlot.ts': { handleModelRequest: ['plugin-result', false] },
-  'apps/desktop/src/main/cindy-brain/pipeDispatcher.ts': { callGhostTool: ['plugin-work', true] },
+  'apps/desktop/src/main/plugin-runtime/aibertSlot.ts': { handleModelRequest: ['plugin-result', false] },
+  'apps/desktop/src/main/plugin-runtime/pipeDispatcher.ts': { callGhostTool: ['plugin-work', true] },
   'apps/desktop/src/main/remote-desktop/inputOwnership.ts': { withAgentDesktopInput: ['remote-input', true] },
 };
 export const targets = [bootstrap, ...Object.keys(entries)];
@@ -42,7 +42,7 @@ export function transformMaintenanceSource(code, relative) {
     return '/* cloud-maintenance-v1 */\n' + addImports(code.replace(marker, `    connectCloudMaintenance(cloudMaintenance);\n    observeCloudQuitSteps(cloudMaintenanceQuit);\n`
         + `    configureMaintenanceActivity(readMaintenanceActivity);\n${marker}`), relative, [
       `import { cloudMaintenance, cloudMaintenanceQuit, configureMaintenanceActivity } from '${virtualId}';`,
-      "import { readMaintenanceActivity } from 'virtual:cindy-cloud-task-activity';",
+      "import { readMaintenanceActivity } from 'virtual:aibert-cloud-task-activity';",
       "import { connectInstanceMaintenance as connectCloudMaintenance } from './instance-runtime/maintenance.js';",
       "import { observeQuitSteps as observeCloudQuitSteps } from './lifecycle.js';",
     ]);
@@ -80,10 +80,10 @@ export function cloudMaintenancePlugin({ sourceRoot, expectedRegion, onTransform
   const host = fs.readFileSync(new URL('./host.mjs', import.meta.url), 'utf8')
     .replace("'./gate.mjs'", JSON.stringify(fileURLToPath(new URL('./gate.mjs', import.meta.url))));
   return {
-    name: 'cindy-cloud-maintenance-v1', enforce: 'pre',
+    name: 'aibert-cloud-maintenance-v1', enforce: 'pre',
     configResolved(config) {
       assert.ok(['cn', 'global'].includes(expectedRegion), 'Cloud build must explicitly select its deployment region');
-      assert.equal(config.define?.['import.meta.env.VITE_CINDY_AUTH_REGION'], JSON.stringify(expectedRegion),
+      assert.equal(config.define?.['import.meta.env.VITE_AIBERT_AUTH_REGION'], JSON.stringify(expectedRegion),
         'Cloud main region must match the deployment endpoint manifest');
     },
     resolveId(id) { return id === virtualId ? '\0' + virtualId : null; },

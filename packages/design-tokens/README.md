@@ -1,17 +1,17 @@
-# @cindy/design-tokens
+# @aibert/design-tokens
 
 Desktop 已接管设计数值的 DTCG 编辑源。Terrazzo **2.7.1** 在构建期校验并生成；产品运行时只读取生成的本地子集，**不 import 此包或生成器**。Mobile 保持原实现与原生输入，尚未接管。
 
 ## 修改与生成
 
 1. 在 `src/reference/` 修改标准 DTCG 值，或在 `src/semantic/`、`src/component/`、`src/themes/` 调整已批准的角色关系。`desktop-bindings.json` 只登记输出映射、保留项和文档用途，不存第二份数值。
-2. 运行 `pnpm --filter @cindy/design-tokens generate`。同一 Terrazzo parse/build 流程生成全部输出及 DESIGN §3/§10、`login-flow.md` §16.1 已接管的精确摘要；品牌保护项单独保留，不读取测试 fixture。
-3. 运行 `pnpm --filter @cindy/design-tokens generate -- --check`（或包脚本 `check:generated`）、本包测试、Desktop 冻结/主题/字号测试与适用门禁。生成两次必须稳定；缺文件、手改或过期输出失败。
+2. 运行 `pnpm --filter @aibert/design-tokens generate`。同一 Terrazzo parse/build 流程生成全部输出及 DESIGN §3/§10、`login-flow.md` §16.1 已接管的精确摘要；品牌保护项单独保留，不读取测试 fixture。
+3. 运行 `pnpm --filter @aibert/design-tokens generate -- --check`（或包脚本 `check:generated`）、本包测试、Desktop 冻结/主题/字号测试与适用门禁。生成两次必须稳定；缺文件、手改或过期输出失败。
 4. 本次迁移不改冻结预期。有意改风格仍须按治理合同交真实证据与设计批准，批准后显式更新独立预期；不能通过重跑生成器自动刷新 fixture。
 
 `src/{build-layers,snapshot,dtcg}.ts` 保留 DS-3 历史导入/测试 oracle；不在生产生成器依赖图中。`classification.json` 是冻结基线的历史分类，不再把其中“候选/未建模”误读为当前接管状态；当前逐项范围以 `desktop-bindings.json` 为准。
 
-生成保护已由本包 `production.test.ts` 纳入 required unit workspace，在 Linux/Windows 单测分片执行；未单列快速 CI 步骤不表示没有保护。只需快速定位过期产物时运行 `pnpm --filter @cindy/design-tokens check:generated`。合法改值仍要按上面的生成、独立预期与设计裁决路径，不直接编辑产物。
+生成保护已由本包 `production.test.ts` 纳入 required unit workspace，在 Linux/Windows 单测分片执行；未单列快速 CI 步骤不表示没有保护。只需快速定位过期产物时运行 `pnpm --filter @aibert/design-tokens check:generated`。合法改值仍要按上面的生成、独立预期与设计裁决路径，不直接编辑产物。
 
 间距尺度的事实源是 `src/desktop-bindings.json` 的 foundations.spacing 与 foundations.css 映射；例如 `p-4` 消费 `--space-4`。审计也从同一绑定读取，不维护第二份变量白名单；合法源引用不代替具体组件用途判断。
 

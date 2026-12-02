@@ -1,5 +1,5 @@
 import { getDbClient } from './client/current.js';
-import type { XdtHelperHistoryDeps } from '@cindy/mcps';
+import type { XdtHelperHistoryDeps } from '@aibert/mcps';
 
 /** Account metadata shared by Agent tools and the authenticated history query.
  * No profile configuration, prompts, credentials or activation side effects. */

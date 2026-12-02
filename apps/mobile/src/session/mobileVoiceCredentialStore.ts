@@ -1,6 +1,6 @@
 import { deleteSecureItem, getSecureItem } from '@/auth/secureStorage';
 import { listMobileVoiceHistoryHosts } from '@/session/mobileVoiceHistoryStore';
-import type { MobileVoiceCredentialSyncResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileVoiceCredentialSyncResult } from '@aibert/maker-shared/device-link-contract';
 import { redactMobileVoiceCredentialValue } from '@/session/mobileVoiceCredentialRedaction';
 
 const STORAGE_KEY_PREFIX = 'xdt.mobileVoiceCredential.v1';
@@ -14,7 +14,7 @@ const LEGACY_LITELLM_SETTINGS_STORAGE_KEY = 'xdt.mobileVoiceLiteLlmSettings.v1';
 /**
  * 手机语音输入的内部配置图形状。历史上它是桌面经 device-link 同步下来并落
  * secure storage 的凭据;穿透与 BYOK 删除后不再持久化任何推理 key,类型只作为
- * ASR/refiner provider 图的内存形状复用(见 mobileCindyVoiceSession)。
+ * ASR/refiner provider 图的内存形状复用(见 mobileAIbertVoiceSession)。
  */
 export type StoredMobileVoiceCredential = MobileVoiceCredentialSyncResult & {
   hostDeviceId: string;

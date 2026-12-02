@@ -1,4 +1,4 @@
-import { isProviderDisabled, nativeDefaultSourceId, type AgentKind, type ProviderView } from '@cindy/model-providers';
+import { isProviderDisabled, nativeDefaultSourceId, type AgentKind, type ProviderView } from '@aibert/model-providers';
 import { readModelDisableOverrides } from './model-disable-store.js';
 import { staticNativeDefaults } from './model-route-guard-catalog.js';
 import type { ModelRouteVerdict } from './model-route-guard.js';

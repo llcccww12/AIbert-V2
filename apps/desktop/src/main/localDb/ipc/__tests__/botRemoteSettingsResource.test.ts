@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { serializeModelRoutes } from '@cindy/maker-shared/model-route';
+import { serializeModelRoutes } from '@aibert/maker-shared/model-route';
 import { createBotRemoteSettingsResource, type BotRemoteSettingsDeps } from '../botRemoteSettingsResource.js';
 
 function fixture() {

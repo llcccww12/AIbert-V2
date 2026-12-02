@@ -101,9 +101,9 @@ describe('resolveDevCliFlags', () => {
     }
   });
 
-  it('CindyDev 纪元判定:派生路径与 env 传入同一路径命中,自定义目录不命中', () => {
+  it('AIbertDev 纪元判定:派生路径与 env 传入同一路径命中,自定义目录不命中', () => {
     // 标准 restart 脚本流程经 env 传入与派生一字不差的路径 → 命中;用户显式指向
-    // 其它目录 → 不命中(不标记 CindyDev,防多启动形态双身份互踩)。
+    // 其它目录 → 不命中(不标记 AIbertDev,防多启动形态双身份互踩)。
     const derived = resolveDevCliFlags({ ...base, argv: [...base.argv, '--isolated'] });
     expect(derived.isolatedDirIsEpochDerived).toBe(true);
     const viaEnvSame = resolveDevCliFlags({
@@ -114,7 +114,7 @@ describe('resolveDevCliFlags', () => {
     });
     expect(viaEnvSame.isolatedDirIsEpochDerived).toBe(true);
     // 同一路径但没有可信纪元信号(人肉覆写 / 旧 checkout 形态)→ 观察模式:
-    // 旧代码不认标记、以默认身份打开同一显式路径,认领 CindyDev 会双身份互写
+    // 旧代码不认标记、以默认身份打开同一显式路径,认领 AIbertDev 会双身份互写
     // (#912 review P1 第三十二轮)。
     const viaEnvUntrusted = resolveDevCliFlags({
       ...base,
@@ -164,7 +164,7 @@ describe('resolveDevCliFlags', () => {
   it('大小写判定交给文件系统真值:不敏感卷收敛同一目录,敏感卷保持不同(#912 review 第二十/二十一轮)', () => {
     // 大小写不敏感卷(macOS 默认 APFS / NTFS):realpath 把等价写法收敛到磁盘真实
     // 大小写 → 命中;大小写敏感卷:仅大小写不同的是另一个真实目录,标成纪元目录
-    // 会让不认标记的旧 checkout 与 CindyDev 身份互写密文 → 必须不命中。
+    // 会让不认标记的旧 checkout 与 AIbertDev 身份互写密文 → 必须不命中。
     const insensitiveVolume = (p: string) => p.toLowerCase();
     const hit = resolveDevCliFlags({
       ...base,
@@ -425,7 +425,7 @@ describe('resolveDevCliFlags', () => {
     const toGlobal = resolveDevCliFlags({
       ...base,
       argv: [...base.argv, '--isolated'],
-      envUserDataDir: '/AppData/CindyGlobal',
+      envUserDataDir: '/AppData/AIbertGlobal',
     });
     expect(toGlobal.profileKind).toBe('production-shared');
     expect(toGlobal.isolatedOnProductionProfile).toBe(true);
@@ -521,13 +521,13 @@ describe('resolveDevProfileKind / isIsolatedIdentityOnProductionProfile', () => 
       resolveDevProfileKind({
         isolatedDirIsEpochDerived: false,
         effectiveUserDataDir: '/AppData/Cindy',
-        productionUserDataDir: '/AppData/CindyGlobal',
+        productionUserDataDir: '/AppData/AIbertGlobal',
       }),
     ).toBe('production-shared');
     expect(
       resolveDevProfileKind({
         isolatedDirIsEpochDerived: false,
-        effectiveUserDataDir: '/AppData/CindyGlobal',
+        effectiveUserDataDir: '/AppData/AIbertGlobal',
         productionUserDataDir: '/AppData/Cindy',
       }),
     ).toBe('production-shared');
@@ -535,7 +535,7 @@ describe('resolveDevProfileKind / isIsolatedIdentityOnProductionProfile', () => 
       isIsolatedIdentityOnProductionProfile({
         isolated: true,
         effectiveUserDataDir: '/AppData/Cindy',
-        productionUserDataDir: '/AppData/CindyGlobal',
+        productionUserDataDir: '/AppData/AIbertGlobal',
       }),
     ).toBe(true);
   });

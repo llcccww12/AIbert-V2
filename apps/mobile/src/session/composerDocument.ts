@@ -10,17 +10,17 @@ import {
   boundAgentReferenceText,
   parseTodoReferenceHref,
   type AgentInputReference,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 import {
   formatQuoteForSend,
   parseChatQuoteSegments,
   type ChatQuote,
-} from '@cindy/maker-shared/chat-quotes';
+} from '@aibert/maker-shared/chat-quotes';
 import {
   serializeAtResource,
   slashCommandDisplayLabel,
   type ComposerAtResourceItem,
-} from '@cindy/maker-shared/composer-palette';
+} from '@aibert/maker-shared/composer-palette';
 import { parseProjectDeepLinkUrl, parseSessionDeepLinkUrl } from '@/session/sessionLinks';
 import {
   buildSentInlineTokens,

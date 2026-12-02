@@ -14,7 +14,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { AgentKind, ListAgentSkillsResult } from '@cindy/maker-core';
+import type { AgentKind, ListAgentSkillsResult } from '@aibert/maker-core';
 
 const h = vi.hoisted(() => ({ userData: '', appData: '', home: '' }));
 // Both sides fall back to os.homedir() for the Claude configuration directory. Assigning
@@ -119,7 +119,7 @@ const learnFile = () => {
 const fixtureListing = (extraUserLearn: boolean) => ({ agentKind }: { agentKind: AgentKind }): ListAgentSkillsResult => {
   const file = learnFile();
   const builtIn = file && agentKind === 'claude-code'
-    ? [{ kind: 'agent-skill', name: 'cindy:learn', runtimeCommandName: 'cindy:learn', description: 'learn', source: 'skill', path: file, scope: 'global', enabled: true }]
+    ? [{ kind: 'agent-skill', name: 'aibert:learn', runtimeCommandName: 'aibert:learn', description: 'learn', source: 'skill', path: file, scope: 'global', enabled: true }]
     : file && agentKind === 'pi'
       ? [{ kind: 'agent-skill', name: 'learn', runtimeCommandName: 'skill:learn', description: 'learn', source: 'skill', path: file, scope: 'global', enabled: true }]
       : [];
@@ -154,7 +154,7 @@ const s = (id: string, agentKind: AgentKind, extra: Partial<Session> = {}): Sess
 describe('the Host /learn capture decides as the desktop one', () => {
   it('before the built-in Skills are published', async () => {
     listing = fixtureListing(false);
-    for (const kind of ['claude-code', 'pi', 'codex'] as const) expect(await both(`unpublished ${kind}`, s(`u-${kind}`, kind), '/cindy:learn x')).toBeNull();
+    for (const kind of ['claude-code', 'pi', 'codex'] as const) expect(await both(`unpublished ${kind}`, s(`u-${kind}`, kind), '/aibert:learn x')).toBeNull();
   });
 
   it('for every engine, invocation and condition once they are', async () => {
@@ -163,30 +163,30 @@ describe('the Host /learn capture decides as the desktop one', () => {
     listing = fixtureListing(false);
     const granted: unknown[] = [];
     for (const kind of ['claude-code', 'pi', 'codex'] as const) {
-      for (const text of ['/cindy:learn how we deploy', '/learn how we deploy', '/skill:learn how we deploy', 'learn how we deploy']) {
+      for (const text of ['/aibert:learn how we deploy', '/learn how we deploy', '/skill:learn how we deploy', 'learn how we deploy']) {
         granted.push(await both(`${kind} ${text}`, s(`${kind}-${text}`, kind), text));
       }
-      expect(await both(`${kind} mismatch`, s(`${kind}-mismatch`, kind), '/cindy:learn a', '/cindy:learn b')).toBeNull();
-      expect(await both(`${kind} remote`, s(`${kind}-remote`, kind, { remoteHostId: 'ssh-fixture' }), '/cindy:learn x')).toBeNull();
-      expect(await both(`${kind} closed`, s(`${kind}-closed`, kind, { getStatus: () => 'closed' }), '/cindy:learn x')).toBeNull();
+      expect(await both(`${kind} mismatch`, s(`${kind}-mismatch`, kind), '/aibert:learn a', '/aibert:learn b')).toBeNull();
+      expect(await both(`${kind} remote`, s(`${kind}-remote`, kind, { remoteHostId: 'ssh-fixture' }), '/aibert:learn x')).toBeNull();
+      expect(await both(`${kind} closed`, s(`${kind}-closed`, kind, { getStatus: () => 'closed' }), '/aibert:learn x')).toBeNull();
       const replaced = s(`${kind}-replaced`, kind);
       s(`${kind}-replaced`, kind);
-      expect(await both(`${kind} replaced`, replaced, '/cindy:learn x')).toBeNull();
+      expect(await both(`${kind} replaced`, replaced, '/aibert:learn x')).toBeNull();
     }
     expect(granted.filter(Boolean).length).toBeGreaterThan(0);
     // A bot session.
     sqlite.prepare('INSERT INTO bot_session_links(id, session_id) VALUES (?, ?)').run('link', 'bot-task');
     await both('bot /learn', s('bot-task', 'claude-code'), '/learn x');
-    await both('bot /cindy:learn', s('bot-task', 'claude-code'), '/cindy:learn x');
+    await both('bot /aibert:learn', s('bot-task', 'claude-code'), '/aibert:learn x');
     // Two candidates named learn.
     listing = fixtureListing(true);
     await both('two candidates /learn', s('two', 'claude-code'), '/learn x');
-    await both('two candidates /cindy:learn', s('two', 'claude-code'), '/cindy:learn x');
+    await both('two candidates /aibert:learn', s('two', 'claude-code'), '/aibert:learn x');
     listing = fixtureListing(false);
     // Disabled in Cindy's Skill settings.
     const descriptor = builtInSkillDescriptors(h.userData, h.appData).find(d => d.name === 'learn')!;
     await setCindySkillEnabled(descriptor.absolutePath, false);
-    for (const kind of ['claude-code', 'pi'] as const) expect(await both(`disabled ${kind}`, s(`d-${kind}`, kind), '/cindy:learn x')).toBeNull();
+    for (const kind of ['claude-code', 'pi'] as const) expect(await both(`disabled ${kind}`, s(`d-${kind}`, kind), '/aibert:learn x')).toBeNull();
     await setCindySkillEnabled(descriptor.absolutePath, true);
   }, 60_000);
 
@@ -195,7 +195,7 @@ describe('the Host /learn capture decides as the desktop one', () => {
     delete process.env.CLAUDE_CONFIG_DIR;
     try {
       listing = fixtureListing(false);
-      await both('no CLAUDE_CONFIG_DIR', s('no-config-dir', 'claude-code'), '/cindy:learn x');
+      await both('no CLAUDE_CONFIG_DIR', s('no-config-dir', 'claude-code'), '/aibert:learn x');
       expect(calls).toEqual([['runtime', 'claude-code', expect.objectContaining({ runtimeConfigDir: path.join(home, '.claude') })]]);
     } finally {
       process.env.CLAUDE_CONFIG_DIR = configDir;

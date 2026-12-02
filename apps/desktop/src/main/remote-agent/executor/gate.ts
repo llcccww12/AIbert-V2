@@ -23,7 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { classifyShellCommand, reviewAction, type GitRead } from '@cindy/maker-core';
+import { classifyShellCommand, reviewAction, type GitRead } from '@aibert/maker-core';
 
 import { isShareCredentialCommand, isShareCredentialPath, shareCredentialGitReads } from '../credentials';
 import { realPathOrAncestor, type ExecutorWorkspace } from './workspace';

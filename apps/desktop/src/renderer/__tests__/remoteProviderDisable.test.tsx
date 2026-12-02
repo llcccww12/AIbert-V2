@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { remoteProviderDisableKey } from '@cindy/model-providers';
+import { remoteProviderDisableKey } from '@aibert/model-providers';
 import { useRemoteProviderDisable } from '../lib/remoteProviderDisable';
 const state = vi.hoisted(() => ({ disabledProviders: {} as Record<string, boolean>, loading: false, refetch: vi.fn() }));
 vi.mock('@/hooks/useProviders', () => ({ useProviders: () => state }));

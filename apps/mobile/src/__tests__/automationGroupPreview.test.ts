@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TFunction } from 'i18next';
-import type { RemoteSessionListItem, RemoteSessionScheduleInfo } from '@cindy/maker-shared/session-list';
+import type { RemoteSessionListItem, RemoteSessionScheduleInfo } from '@aibert/maker-shared/session-list';
 import { automationGroupPreview } from '../session/automationGroupPreview';
 
 const NOW = Date.UTC(2026, 9, 5, 9, 52);

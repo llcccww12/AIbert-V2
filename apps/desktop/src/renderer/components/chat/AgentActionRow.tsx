@@ -1,5 +1,5 @@
-import { readFailedImageDelivery, readToolProcessMedia, readToolProcessText } from '@cindy/maker-shared/tool-process-media';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { readFailedImageDelivery, readToolProcessMedia, readToolProcessText } from '@aibert/maker-shared/tool-process-media';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import { ChatVideoView } from './ChatVideoView';
 import { ChatImageView } from './ChatImageView';
@@ -26,10 +26,10 @@ import { FileTypeIcon } from '@/components/ui/file-type-icon';
  *       Bash / Grep / Glob / WebFetch / WebSearch → plain neutral text
  *         (`--msg-tool-card-chevron`, same as the verb label) inline; row or
  *         chevron activation toggles inline input + tool_result details.
- *         (v8 2026-04-20: was `--info-700` blue —— docs/design-rules/cindy-design-system.md §2 严禁 chromatic
+ *         (v8 2026-04-20: was `--info-700` blue —— docs/design-rules/aibert-design-system.md §2 严禁 chromatic
  *         color，secondary 文本只允许 Stone/Mid Gray/Silver 三档纯灰，蓝色违规。
  *         改用 `--msg-tool-card-chevron` (#525252 Light / #a3a3a3 Dark) 与动词
- *         同色，保持 docs/design-rules/cindy-design-system.md 要求的纯灰色系。)
+ *         同色，保持 docs/design-rules/aibert-design-system.md 要求的纯灰色系。)
  *   - +N / -N stats: JetBrains Mono 13 / weight 500 / `--diff-add-fg` and
  *     `--diff-del-fg`. Rendered for Edit / Write / MultiEdit (ADR-5).
  *   - Trailing chevron: lucide ChevronRight 13 / `--msg-tool-card-chevron`,
@@ -63,7 +63,7 @@ import {
   piEditReplacements,
   type CommandIntent,
   type ToolUseDescriptor,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 
 import { cn, basename } from '@/lib/utils';
 import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
@@ -96,13 +96,13 @@ import {
   findInstalledGhostByInstanceId,
   resolveInstalledGhost,
 } from '../../../shared/pluginIdentity';
-import { isValidPluginNamespace } from '@cindy/plugin-protocol';
+import { isValidPluginNamespace } from '@aibert/plugin-protocol';
 import { shouldOpenTextLightboxForOrigin } from '@/lib/filePreview';
 import { toRemoteMediaOrigin } from '@/lib/sessionFileOrigin';
 import { rewriteToRemoteMediaOrigin } from '../../../shared/remoteMediaUrl';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { useChatSessionFile } from './ChatSessionFileContext';
-import { renderPluginUiBody, type PluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { renderPluginUiBody, type PluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import { isRemoteFileOrigin } from '@/lib/sessionFileOrigin';
 import {
   ACTIVITY_ROW_CHEVRON_SLOT_CLASS,
@@ -121,7 +121,7 @@ import { activateInlineLinkFromKeyboard } from './linkInteraction';
 import {
   formatToolResultCompactionBytes,
   parseToolResultCompactionMarker,
-} from '@cindy/maker-shared/tool-result-compaction';
+} from '@aibert/maker-shared/tool-result-compaction';
 
 /**
  * 点击走「文件类」交互(diff / 文稿 / 图片 lightbox)的工具:CC 大写 + pi 小写
@@ -188,7 +188,7 @@ export type ToolMediaModelFile = ToolMediaModelFileCindy;
 /**
  * Audio track metadata surfaced to ChatAudioCard / ChatSoundEffectCard.
  * Carried per audio entry by `xdt_audio_tracks`(ghost 世界,意识 result 经
- * cindy-tools hoist 上提)or the legacy renderer-only `_xdt_audio_tracks`
+ * aibert-tools hoist 上提)or the legacy renderer-only `_xdt_audio_tracks`
  * (退役 lizi_mivo MCP 的历史消息).
  *
  * `kind` drives which card variant renders the entry:
@@ -464,7 +464,7 @@ function extractParsedToolResultMedia(toolResult: string, parsed: Record<string,
       }
     }
     // Audio: mivo Suno music. Track metadata (cover, title, tags, lyrics,
-    // duration) rides on `xdt_audio_tracks` (ghost 世界,cindy-tools hoist 上提)
+    // duration) rides on `xdt_audio_tracks` (ghost 世界,aibert-tools hoist 上提)
     // 或老字段 `_xdt_audio_tracks`(退役 lizi_mivo MCP 的历史消息);
     // `xdt_audio_urls` is a parallel quick-lookup array — we drive items off
     // the tracks since ChatAudioCard needs the metadata anyway. Tracks-less

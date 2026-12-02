@@ -1,5 +1,5 @@
-import { normalizeAutoTitle } from '@cindy/maker-shared/session-title';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { createProjectToolCallbacks } from './projectToolCallbacks.js';
 import { resolveAutomaticProjectIcon } from '../projectAutomaticIcon.desktop.js';
 import { readSubscriptionSessionAccount, readSubscriptionUsage } from '../subscription-accounts/runtime.js';
@@ -16,20 +16,20 @@ import { createSessionToolCatalogExecutor } from '../maker-ipc/sessionToolCatalo
 import { updateProjectInfo } from '../localDb/ipc/projectAliases.js';
 import { deviceName } from '../device-link/deviceName';
 import { randomUUID } from 'node:crypto';
-import { permissionModeOrAsk } from '@cindy/maker-shared/permission-mode';
+import { permissionModeOrAsk } from '@aibert/maker-shared/permission-mode';
 import { gateBuiltinMcpProviders } from './provider-gate.js';
 import { createIMessageMcpServer } from './imessageMcpServer';
 import { resolveIMessageLaneScope } from '../im/imessage/laneScope';
 import { createDiscordMcpServer } from './discordMcpServer';
-import { DiscordOperationError } from '@cindy/im';
+import { DiscordOperationError } from '@aibert/im';
 import { createTerminalToolExecutor } from '../terminal/terminalToolAccess.js';
-import { createFileToolExecutor } from '../cindy-brain/fileToolAccess.js';
-import { getGhostFsSlot, getGhostStorageService } from '../cindy-brain/index.js';
-import { createStorageToolExecutor } from '../cindy-brain/storageToolAccess.js';
+import { createFileToolExecutor } from '../plugin-runtime/fileToolAccess.js';
+import { getGhostFsSlot, getGhostStorageService } from '../plugin-runtime/index.js';
+import { createStorageToolExecutor } from '../plugin-runtime/storageToolAccess.js';
 import { getDesktopHostTerminalService } from '../terminal/terminalService.desktop.js';
 import { getDefaultShellPref } from '../terminal/terminalPrefsStore.js';
-import { findGhostForInstanceId, ghostEventSourceCandidates } from '../cindy-brain/index.js';
-import { searchGhostRuntimeMemories } from '../cindy-brain/index.js';
+import { findGhostForInstanceId, ghostEventSourceCandidates } from '../plugin-runtime/index.js';
+import { searchGhostRuntimeMemories } from '../plugin-runtime/index.js';
 import { getPiKernelManager } from '../agent-binaries/index.js';
 import { PiKernelError } from '../agent-binaries/pi-kernel-manager.js';
 import { manageAppSettings } from '../app-settings/sections.js';
@@ -50,7 +50,7 @@ import { listMachines, type MachineDirectoryDeps } from '../machines/directory.j
 import { readLocalMachineStatus } from '../machines/localStatus.js';
 import { SSH_STATUS_COMMAND } from '../machines/sshStatus.js';
 import { readGithub, manageGithubPrs } from '../git-context/githubReadRuntime';
-import type { GithubReadMethod } from '@cindy/maker-shared';
+import type { GithubReadMethod } from '@aibert/maker-shared';
 import { getDeviceId } from '../authManager.js';
 import { buildHistorySessionDeepLink } from '../deepLink.js';
 import { activeCompanionCloud } from '../companion-cloud/runtime.js';
@@ -88,11 +88,11 @@ import {
   type LspServerPool,
   type XdtHelperMcpDeps,
   type SshHostSnapshotLike,
-} from '@cindy/mcps';
-import type { OrcaMcpDeps } from '@cindy/mcps';
-import type { Schedule } from '@cindy/maker-scheduler';
-import { createCindyGhostsMcpServer } from 'cindy-tools';
-import type { MakerMemoryManager } from '@cindy/maker-core';
+} from '@aibert/mcps';
+import type { OrcaMcpDeps } from '@aibert/mcps';
+import type { Schedule } from '@aibert/maker-scheduler';
+import { createAIbertGhostsMcpServer } from 'aibert-tools';
+import type { MakerMemoryManager } from '@aibert/maker-core';
 import {
   authorizeDesktopSessionPath,
   getCindyGhostsMcpDeps,
@@ -159,7 +159,7 @@ import { createTaskToolCallAuthorizer } from '../maker-ipc/taskToolCallAuthorize
 import { isTaskBusyForArchive } from '../task-management/service.js';
 import { createHistoryToolCallbacks } from './historyToolCallbacks.js';
 import { authorizePluginHostToolCall, getPluginHostToolCaller, hostServiceCatalog, setHostToolProviders } from './hostToolCaller.js';
-import { createHostServiceToolExecutor } from '../cindy-brain/hostServiceCatalog.js';
+import { createHostServiceToolExecutor } from '../plugin-runtime/hostServiceCatalog.js';
 import { createDesktopTaskActionAuthorizer } from '../maker-ipc/taskActionHost.js';
 import { forkTaskAtMessage } from '../maker-ipc/fork.js';
 import { commitTaskRewind } from '../maker-ipc/rewind.js';
@@ -191,8 +191,8 @@ import { createRemoteSessionHandoff } from './sessionHandoffRemote.js';
 import { createRemoteSessionControl } from './sessionControlRemote.js';
 import { runSubscriptionUsageRequest } from './subscriptionUsageRemote.js';
 import { createRemoteSessionsPatcher, createRemoteSessionsSnoozeSetter, createRemoteSessionsStatusSetter, remoteSessionMutationFailure } from './sessionStatusRemote.js';
-import { DeviceLinkError } from '@cindy/device-link';
-import { asWechatIlinkError } from '@cindy/wechat-ilink';
+import { DeviceLinkError } from '@aibert/device-link';
+import { asWechatIlinkError } from '@aibert/wechat-ilink';
 import { MAKER_INVOKE } from '../maker-ipc/channels.js';
 import { isCindyLearnSkillEnabled } from '../skillhub/activationPreferences.js';
 import { botLearningTracker } from '../maker-ipc/botLearningTracker.js';
@@ -211,7 +211,7 @@ export interface DesktopMcpProvidersDeps {
   botCapabilities: Pick<ReturnType<typeof createBotCapabilityService>, 'list' | 'select'> & Partial<Pick<ReturnType<typeof createBotCapabilityService>, 'models' | 'setDefaultModel'>>;
   createMediaDownloadContext?: CindyGhostsHostDeps['createMediaDownloadContext'];
   isStartupToolSessionCurrent?: CindyGhostsHostDeps['isStartupToolSessionCurrent'];
-  /** 当前 Desktop 版本，供 Forge 为具体插件包生成默认 minCindyVersion。 */
+  /** 当前 Desktop 版本，供 Forge 为具体插件包生成默认 minHostVersion。 */
   getAppVersion?: () => string;
   getMakerMemoryManager: () => MakerMemoryManager;
   lspPool: LspServerPool;
@@ -224,9 +224,9 @@ export interface DesktopMcpProvidersDeps {
     args: unknown[],
     options?: { preSend?: () => void },
   ) => ReturnType<ChatHistoryReaderDeps['invokeRemote']>;
-  historyRemote?: import('@cindy/mcps').HistoryRemoteDeps;
+  historyRemote?: import('@aibert/mcps').HistoryRemoteDeps;
   captureRemoteControlTargetAccess?: (deviceId: string) => () => void;
-  captureSharedTaskCommand?: (sessionId: string, assertCurrent: () => void) => (command: import('@cindy/device-link').SharedTaskHostCommand) => Promise<unknown>;
+  captureSharedTaskCommand?: (sessionId: string, assertCurrent: () => void) => (command: import('@aibert/device-link').SharedTaskHostCommand) => Promise<unknown>;
   /** list_machines：账号下的电脑从这里读，SSH 主机与本机资源在这个文件里接。 */
   machineDirectory?: Pick<MachineDirectoryDeps, 'listDevices' | 'invokeStatus'>;
   /** 插件文件交接只认活跃 Session 的实时权限；缺失时由 ghost.ts fail closed。 */
@@ -496,7 +496,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
   });
   const botReadsAccountHistory = async (sessionId: string | undefined): Promise<boolean> => {
     if (!sessionId && getPluginHostToolCaller()) return true;
-    return (await authorizeTaskToolCall({ sessionId, server: 'cindy_helper', tool: 'history', args: {} })).ok;
+    return (await authorizeTaskToolCall({ sessionId, server: 'aibert_helper', tool: 'history', args: {} })).ok;
   };
 
   const sessionShare = createDesktopSessionShareCallbacks();
@@ -600,7 +600,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
           assertCurrent();
           return await im.sendFile(chatId, absPath, displayName);
         } catch (err) {
-          createLogger('mcp/cindy_feishu_bot').warn(
+          createLogger('mcp/aibert_feishu_bot').warn(
             'sendFile failed target=...%s detail=%s',
             chatId.slice(-8),
             err instanceof Error ? err.message : String(err),
@@ -633,7 +633,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
             : err instanceof Error
               ? err.message
               : String(err);
-          createLogger('mcp/cindy_feishu_bot').warn(
+          createLogger('mcp/aibert_feishu_bot').warn(
             'sendMessage failed target=...%s detail=%s',
             chatId.slice(-8),
             detail,
@@ -641,7 +641,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
           return { ok: false, reason: 'SEND_FAIL' };
         }
       },
-      logger: createLogger('mcp/cindy_feishu_bot'),
+      logger: createLogger('mcp/aibert_feishu_bot'),
     },
     wechatBot: {
       getActivePeerIdForSession: (sessionId) =>
@@ -659,7 +659,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
           const detail = safe.code === 'SEND_REJECTED'
             ? reason
             : (error instanceof Error ? error.message : String(error));
-          createLogger('mcp/cindy_wechat').warn(
+          createLogger('mcp/aibert_wechat').warn(
             'sendMessage failed target=...%s detail=%s',
             peerId.slice(-8),
             detail,
@@ -670,7 +670,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
       sendFile: async (peerId, absPath, displayName) => {
         const result = await wechatIm.sendFile(peerId, absPath, displayName);
         if (!result.ok) {
-          createLogger('mcp/cindy_wechat').warn(
+          createLogger('mcp/aibert_wechat').warn(
             'sendFile failed target=...%s reason=%s',
             peerId.slice(-8),
             result.reason ?? 'unknown',
@@ -678,16 +678,16 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
         }
         return result;
       },
-      logger: createLogger('mcp/cindy_wechat'),
+      logger: createLogger('mcp/aibert_wechat'),
     },
-    // cindy_slack(2026-07-19): Slack 网关工具。桥经 hook-control 的零依赖
+    // aibert_slack(2026-07-19): Slack 网关工具。桥经 hook-control 的零依赖
     // 注册表取用(静态 import ipc.ts 会与 maker-host 闭环, 见 slackToolBridge
     // 模块头); 未注册 = null, provider isEnabled fail-closed。
     slackHook: {
       compressInlineImage,
       withAccountDataAccess,
       getBridge: () => getSlackToolBridge(),
-      logger: createLogger('mcp/cindy_slack'),
+      logger: createLogger('mcp/aibert_slack'),
     },
     scheduler: {
       getSessionProject: readCurrentSessionProject,
@@ -766,7 +766,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
             {
               maker,
               fallbackDir: pathJoin(app.getPath('userData'), 'schedule-hooks'),
-              logger: createLogger('mcp/cindy_scheduler:hook-script'),
+              logger: createLogger('mcp/aibert_scheduler:hook-script'),
             },
             input,
           );
@@ -791,9 +791,9 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
         }));
         return modelGroups.length > 0 ? { ...result, modelGroups } : result;
       }),
-      logger: createLogger('mcp/cindy_scheduler'),
+      logger: createLogger('mcp/aibert_scheduler'),
     },
-    // cindy_ssh: agent 直接在已配置 SSH 主机上执行命令(远端零安装)。
+    // aibert_ssh: agent 直接在已配置 SSH 主机上执行命令(远端零安装)。
     // ⚠️ 必须 lazy await import():静态 import remote-ssh 会形成
     // mcp-providers → remote-ssh/index.ts(imports maker-host) →
     // maker-host/index.ts(imports createDesktopMcpProviders) → mcp-providers 环
@@ -822,7 +822,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
       },
       // 普通工具策略在 Claude runtime / Codex thread 创建时冻结。不要在 tool-call
       // 时重新读取 registry，否则运行中的工具清单与执行权限会随 Settings 分叉。
-      logger: createLogger('mcp/cindy_ssh'),
+      logger: createLogger('mcp/aibert_ssh'),
     },
     memory: {
       withAccountDataAccess,
@@ -836,7 +836,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
         const dbClient = tryGetDbClient();
         if (!dbClient || isAppSessionBoundaryPending() || !opts.callerSessionId)
           throw new Error('Task history caller unavailable');
-        // session_search bypasses cindy_helper, so share its account-data surface.
+        // session_search bypasses aibert_helper, so share its account-data surface.
         if (await resolveHelperSurface(dbClient, opts.callerSessionId) === 'restricted')
           throw new Error('Task history search is unavailable for this task');
         if (isAppSessionBoundaryPending() || dbClient !== tryGetDbClient())
@@ -852,20 +852,20 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
           throw new Error('Task history caller unavailable');
         return hits;
       },
-      logger: createLogger('mcp/cindy_memory'),
+      logger: createLogger('mcp/aibert_memory'),
     },
     lsp: {
       pool: deps.lspPool,
-      logger: createLogger('mcp/cindy_lsp'),
+      logger: createLogger('mcp/aibert_lsp'),
       isUserEnabled: () => readLspModeSettings().enabled,
     },
-    // cindy_docs(文档工坊): docx / pptx / xlsx / csv 全在 @cindy/mcps 内用纯 JS 库实现,
+    // aibert_docs(文档工坊): docx / pptx / xlsx / csv 全在 @aibert/mcps 内用纯 JS 库实现,
     // 这里只补上包里做不到的三件事 —— 都需要 electron:
     //   writeDocsOutput: 最终落盘靠 cwd 绑定的单次 utility process;
     //   renderHtmlToPdf: HTML → PDF 靠 Chromium printToPDF(隐藏窗即用即毁);
     //   inspectPdf:     回读 PDF 结构靠一次性 utility process 里的 pdfjs。
     docs: {
-      logger: createLogger('mcp/cindy_docs'),
+      logger: createLogger('mcp/aibert_docs'),
       writeDocsOutput: input => {
         const plugin = getPluginHostToolCaller();
         if (!plugin) return writeDocsOutput(input);
@@ -990,7 +990,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
       // Install / auto-update requests become owner-only Host cards (see agent-app-update/).
       appUpdate: createAgentAppUpdateCallbacks((sessionId, sessionInstanceId) =>
         deps.isCurrentLocalSessionInstance?.(sessionId, sessionInstanceId) === true),
-      logger: createLogger('mcp/cindy_helper'),
+      logger: createLogger('mcp/aibert_helper'),
       // 代输入: Host-owned card; values never return through this tool.
       inputHandoff: {
         start: async (context, request) => {
@@ -1019,7 +1019,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
             sessionInstanceId: context.sessionInstanceId,
             workingDir: context.workingDir ?? '',
             path: absPath,
-            toolName: 'cindy_helper.request_input_handoff',
+            toolName: 'aibert_helper.request_input_handoff',
             operation: 'read',
           }, deps.getLiveSessionGrantState));
           if (!picture.ok) return picture;
@@ -1403,7 +1403,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
                 [forkRequest], { preSend: () => { access(); action?.(); } });
               await assertCurrent();
               if (!response.ok) return { ok: false as const, ...remoteSessionMutationFailure(response.error.code, response.error.message) };
-              receipt = response.result as import('@cindy/maker-shared/fork-request').ForkReceipt<{ id: string }>;
+              receipt = response.result as import('@aibert/maker-shared/fork-request').ForkReceipt<{ id: string }>;
             } else receipt = await forkTaskAtMessage(params.sessionId, params.messageClientId, forkRequest);
             if (!receipt || receipt.state !== 'complete' || !receipt.session) {
               const terminalFailure = receipt?.state === 'failed' || receipt?.state === 'not-sent';
@@ -1938,7 +1938,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
             },
             authorizePath: absolutePath => authorizeDesktopSessionPath({
               sessionId, sessionInstanceId: context.sessionInstanceId, workingDir: context.workingDir ?? '',
-              path: absolutePath, toolName: 'cindy_helper.import_theme_package', operation: 'read',
+              path: absolutePath, toolName: 'aibert_helper.import_theme_package', operation: 'read',
             }, deps.getLiveSessionGrantState),
           });
         }),
@@ -2035,7 +2035,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
         captureCommand: deps.captureSharedTaskCommand,
       }) } : {}),
     },
-    // cindy_orca: 多 worker 协同 team 工具集。创建权限由 Main handler 实时校验。
+    // aibert_orca: 多 worker 协同 team 工具集。创建权限由 Main handler 实时校验。
     orca: {
       authorizeCall: authorizeTaskToolCall,
       startTeam: wrap((s, params) => s.startTeam(params)),
@@ -2084,18 +2084,18 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
   // provider name(如 'lizi_jira') 会先映射成用户可见的 plugin id(如 'jira')。
   const gated = gateBuiltinMcpProviders(providers, () => deps.pluginRegistry);
 
-  // cindy:意识总机(cindy-tools;网关模式,
-  // docs/dev-rules/plugin-security-and-authoring.md;2026-07-12 由 cindy_ghosts 更名——server 名进
+  // cindy:意识总机(aibert-tools;网关模式,
+  // docs/dev-rules/plugin-security-and-authoring.md;2026-07-12 由 aibert_ghosts 更名——server 名进
   // 工具全名 mcp__<server>__<tool>,短名让调用行少啰嗦一截,历史消息的旧
   // 全名由 shared/ghost.ts isGhostCallToolName 兼容匹配)。常注册不设
   // plugin gate——工具面恒定是缓存前缀稳定的前提,"没装任何意识"表现为
   // ghost_list 返回空清单而非 server 消失,LLM 不困惑、老会话即时生效。
   gated.push({
-    name: 'cindy_group_history',
+    name: 'aibert_group_history',
     isEnabled: () => true,
     toClaudeSdkConfig: (ctx) => ({
       type: 'sdk',
-      name: 'cindy_group_history',
+      name: 'aibert_group_history',
       instance: createGroupHistoryMcpServer({
         getSessionContext: () => resolveLiziMcpSessionContext(ctx),
       }),
@@ -2103,10 +2103,10 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
   });
 
   gated.push({
-    name: 'cindy_imessage',
+    name: 'aibert_imessage',
     isEnabled: ctx => hasImChannelVendorOptions(ctx.vendorOptions, 'imessage')
       || ((ctx.agentKind === 'codex' || ctx.agentKind === 'pi') && !ctx.workingDir),
-    toClaudeSdkConfig: ctx => ({ type: 'sdk', name: 'cindy_imessage',
+    toClaudeSdkConfig: ctx => ({ type: 'sdk', name: 'aibert_imessage',
       instance: createIMessageMcpServer({
         getSessionContext: () => resolveLiziMcpSessionContext(ctx),
         sendDirectDelivery: async (context, targetSessionId, text) => {
@@ -2155,11 +2155,11 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
   });
 
   gated.push({
-    name: 'cindy_discord',
+    name: 'aibert_discord',
     capability: { title: 'Discord', description: 'Use the already configured Discord bot: allowed channels and threads, history, search, messages, reactions and attachments.', source: 'builtin', discovery: { tool: 'list_tools' } },
     // Stable for all three harnesses; authorization is checked at every invocation.
     isEnabled: () => true,
-    toClaudeSdkConfig: ctx => ({ type: 'sdk', name: 'cindy_discord', instance: createDiscordMcpServer({
+    toClaudeSdkConfig: ctx => ({ type: 'sdk', name: 'aibert_discord', instance: createDiscordMcpServer({
       getSessionContext: () => resolveLiziMcpSessionContext(ctx),
       personalAccess: async context => {
         const db = tryGetDbClient();
@@ -2186,12 +2186,12 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
       authorizeFile: async (context, file) => (await authorizeDesktopSessionPath({
         sessionId: context.sessionId, sessionInstanceId: context.sessionInstanceId,
         workingDir: context.workingDir ?? '', remoteHostId: context.remoteHostId,
-        path: file, toolName: 'cindy_discord.send_file', operation: 'read',
+        path: file, toolName: 'aibert_discord.send_file', operation: 'read',
       }, deps.getLiveSessionGrantState)).allowed,
     }) }),
   });
 
-  // cindy_telegram_bot: 个人 / 伙伴 Telegram bot 轮次里的 Bot API 直通。只挂在带 Telegram 渠道
+  // aibert_telegram_bot: 个人 / 伙伴 Telegram bot 轮次里的 Bot API 直通。只挂在带 Telegram 渠道
   // vendorOptions 的会话上: 专线 / 个人 bot 会话由 adapter.buildVendorOptions 写 telegramChatId,
   // 伙伴主任务由 botProfileRuntime 写「绑了哪些渠道」标记(官方 hook 会话不写, 桌面任务也没有),
   // 别处看不到这组工具。真正能不能动哪个 chat 由逐轮作用域租约(im/shared/channelToolScope.ts)
@@ -2200,13 +2200,13 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
   // 清单, 这里不注册它就永远挂不上; 所以空 workdir 快照先放行, 逐会话可见性由
   // codexEnvironment.buildSessionMcpConfig / piEnvironment capabilityGated 按同一份标记决定。
   gated.push({
-    name: 'cindy_telegram_bot',
+    name: 'aibert_telegram_bot',
     isEnabled: (ctx) =>
       hasImChannelVendorOptions(ctx.vendorOptions, 'telegram')
       || ((ctx.agentKind === 'codex' || ctx.agentKind === 'pi') && !ctx.workingDir),
     toClaudeSdkConfig: (ctx) => ({
       type: 'sdk',
-      name: 'cindy_telegram_bot',
+      name: 'aibert_telegram_bot',
       instance: createTelegramBotMcpServer({
         getSessionContext: () => resolveLiziMcpSessionContext(ctx),
       }),
@@ -2214,7 +2214,7 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
   });
 
   gated.push({
-    name: 'cindy',
+    name: 'aibert',
     capability: {
       title: 'Plugins and media', description: 'Discover installed plugins, their tools, accounts and media capabilities.',
       source: 'builtin', discovery: { tool: 'ghost_list' },
@@ -2225,8 +2225,8 @@ export function createDesktopMcpProviders(deps: DesktopMcpProvidersDeps): LiziMc
     // 语境;codex 路径运行期仍以 ALS 恢复的语境优先(见 getCindyGhostsMcpDeps)。
     toClaudeSdkConfig: (ctx) => ({
       type: 'sdk',
-      name: 'cindy',
-      instance: createCindyGhostsMcpServer(
+      name: 'aibert',
+      instance: createAIbertGhostsMcpServer(
         getCindyGhostsMcpDeps(ctx, {
           pluginMarket: getPluginMarketService(),
           getAppVersion: deps.getAppVersion,

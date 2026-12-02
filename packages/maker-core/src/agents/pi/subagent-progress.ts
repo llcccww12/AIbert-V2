@@ -2,8 +2,8 @@
  * PI 子代理进度:把工具流式中间结果翻成统一的子代理卡更新。
  *
  * pi 原生没有子代理(上游 usage/security 文档明说刻意不做),社区实现一律是「扩展 + 子
- * pi 进程」。Cindy 不整包引入外部扩展 —— 那会把第三方代码塞进 `pi-harness.md` §4.2 划定
- * 的自包含注入边界,还要跟着上游版本跑。做法是参考社区设计,在 Cindy 自有扩展里重做。
+ * pi 进程」。AIbert 不整包引入外部扩展 —— 那会把第三方代码塞进 `pi-harness.md` §4.2 划定
+ * 的自包含注入边界,还要跟着上游版本跑。做法是参考社区设计,在 AIbert 自有扩展里重做。
  *
  * 通道选的是 pi 工具**原生的** `onUpdate` 流(→ `tool_execution_update` 事件),不另开
  * 侧信道:
@@ -27,7 +27,7 @@ const STATUSES = new Set<PiSubagentStatus>(['running', 'completed', 'failed', 's
 const MAX_TEXT = 2_000;
 
 /** 扩展与本模块共用的载荷标记 —— 扩展源码里逐字使用同一个键名。 */
-export const PI_SUBAGENT_PROGRESS_MARKER = '__cindySubagent';
+export const PI_SUBAGENT_PROGRESS_MARKER = '__aibertSubagent';
 
 /**
  * 子代理的**累计**用量分量(与 pi 自己的 `message_end.usage` 同形)。

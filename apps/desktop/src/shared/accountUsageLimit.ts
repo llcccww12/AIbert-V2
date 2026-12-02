@@ -1,5 +1,5 @@
 /** Pure quota checks shared by automatic continuation and provider-group routing. */
-import { matchScopedWindowForModel, type ClaudeSubscriptionUsageSnapshot } from '@cindy/maker-shared/subscription-usage';
+import { matchScopedWindowForModel, type ClaudeSubscriptionUsageSnapshot } from '@aibert/maker-shared/subscription-usage';
 
 export interface AccountUsageLimit {
   limited: boolean;

@@ -23,7 +23,7 @@ import type {
   PluginNativeIntent as NativeIntent,
   PluginPageFetchResult,
   PluginModelPickerRequest,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import {
@@ -403,7 +403,7 @@ export function PluginPage({
           !/^[a-zA-Z0-9._-]{1,64}$/.test(message.key)
         )
           return;
-        const key = `cindy.pluginDraft.v1.${JSON.stringify([draftOwner.accountKey, deviceId, pluginId, surface, message.key])}`;
+        const key = `aibert.pluginDraft.v1.${JSON.stringify([draftOwner.accountKey, deviceId, pluginId, surface, message.key])}`;
         const operation = draftQueue.current.then(async () => {
           if (!current() || !isMobileAuthOwnerCurrent(draftOwner))
             throw new Error("PLUGIN_PAGE_CLOSED");

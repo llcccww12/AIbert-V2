@@ -17,7 +17,7 @@ vi.mock('@/config/env', () => ({ getMobileEndpointForRealm: () => {
   if (state.failure === 'task-endpoint') throw Error('endpoint unavailable');
   return 'https://relay.example.invalid';
 } }));
-vi.mock('../../modules/cindy-notification-state', () => ({ default: { retire: (...args: unknown[]) => state.retire(...args) } }));
+vi.mock('../../modules/aibert-notification-state', () => ({ default: { retire: (...args: unknown[]) => state.retire(...args) } }));
 vi.mock('@/notifications/pushNotifications', () => ({ isPushSupported: () => true }));
 vi.mock('@/notifications/nativeNotifications', () => ({ default: {
   getPresentedNotificationsAsync: async () => state.notices, addNotificationReceivedListener: () => ({ remove() {} }),

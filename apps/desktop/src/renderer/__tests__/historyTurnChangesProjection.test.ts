@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HistoryViewController } from '@cindy/maker-shared/message-window';
+import { HistoryViewController } from '@aibert/maker-shared/message-window';
 import { buildMessageStreamRenderProjection } from '../components/chat/MessageStream';
 import type { ChatMessage, HistoryChatMessage } from '../lib/makerChatStore';
 import type { TurnChangeSetSummary } from '../../shared/turnChangeSet';

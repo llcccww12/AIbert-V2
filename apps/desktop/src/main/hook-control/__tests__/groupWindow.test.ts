@@ -12,7 +12,7 @@ import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { GroupMessagePayload } from '@cindy/slack-hook-protocol';
+import type { GroupMessagePayload } from '@aibert/slack-hook-protocol';
 
 const holder = vi.hoisted(() => ({
   drizzle: null as unknown,

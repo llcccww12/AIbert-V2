@@ -3,7 +3,7 @@
  */
 import { DEFAULT_ROUTE_STRATEGY, knownRouteStrategy } from '../../shared/routeStrategy.js';
 import { ipcMain } from 'electron';
-import { supportsSubscriptionFastPolicy, type ProviderView } from '@cindy/model-providers';
+import { supportsSubscriptionFastPolicy, type ProviderView } from '@aibert/model-providers';
 import { getActiveCatalog } from '../maker-host/active-catalog.js';
 import { getDesktopProviderService } from '../maker-host/createDesktopProviderService.js';
 import { getProviderRouteCredentialRevision, isProviderRouteMutationInProgress } from '../maker-host/provider-route.js';

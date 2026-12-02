@@ -442,16 +442,16 @@ test("userData conflict detection matches exact sandbox dirs only", () => {
 });
 
 test("shared production userData path is region-aware", () => {
-	assert.equal(path.basename(productionUserDataDir()), "CindyGlobal");
-	assert.equal(path.basename(productionUserDataDir("global")), "CindyGlobal");
+	assert.equal(path.basename(productionUserDataDir()), "AIbertGlobal");
+	assert.equal(path.basename(productionUserDataDir("global")), "AIbertGlobal");
 	assert.equal(path.basename(productionUserDataDir("cn")), "Cindy");
-	assert.equal(path.basename(productionUserDataDir("dev")), "CindyDev");
+	assert.equal(path.basename(productionUserDataDir("dev")), "AIbertDev");
 });
 
 test("default isolated userData path is region-aware", () => {
-	assert.equal(path.basename(defaultIsolatedUserDataDir("", "global")), "CindyGlobal-dev2");
+	assert.equal(path.basename(defaultIsolatedUserDataDir("", "global")), "AIbertGlobal-dev2");
 	assert.equal(path.basename(defaultIsolatedUserDataDir("", "cn")), "Cindy-dev2");
-	assert.equal(path.basename(defaultIsolatedUserDataDir("review", "dev")), "CindyDev-dev2-review");
+	assert.equal(path.basename(defaultIsolatedUserDataDir("review", "dev")), "AIbertDev-dev2-review");
 });
 
 test("hasIsolationIntent sees argv and ambient XDT_ISOLATED=1", () => {
@@ -518,7 +518,7 @@ test("isOfficialProductionUserDataDir matches every official region profile", ()
 	assert.equal(isOfficialProductionUserDataDir(productionUserDataDir("dev")), true);
 	assert.equal(isOfficialProductionUserDataDir(defaultIsolatedUserDataDir("", "cn")), false);
 	assert.ok(officialProductionUserDataDirs().some((dir) => path.basename(dir) === "Cindy"));
-	assert.ok(officialProductionUserDataDirs().some((dir) => path.basename(dir) === "CindyGlobal"));
+	assert.ok(officialProductionUserDataDirs().some((dir) => path.basename(dir) === "AIbertGlobal"));
 });
 
 test("isolated restart target pointing at the other region's official profile is refused", () => {
@@ -875,8 +875,8 @@ test("desktop restart process-control phase does not initialize startup configur
 		},
 	);
 	assert.deepEqual(startupEnv, {
-		CINDY_AUTH_REGION: "global",
-		VITE_CINDY_AUTH_REGION: "global",
+		AIBERT_AUTH_REGION: "global",
+		VITE_AIBERT_AUTH_REGION: "global",
 		XDT_ENDPOINT_MANIFEST_FILE: "config/endpoint.global.json",
 	});
 });
@@ -1091,7 +1091,7 @@ test("structured startup failures keep their actionable reason", () => {
 // unquoted profile path followed by /prefetch:4. Unit tier, in-memory process facts.
 test("desktop whoami excludes Windows prefetch from the Crashpad userData path", () => {
 	const sourceRoot = path.join(os.tmpdir(), "whoami-source");
-	const userData = path.join(os.tmpdir(), "Application Support", "CindyGlobal-dev");
+	const userData = path.join(os.tmpdir(), "Application Support", "AIbertGlobal-dev");
 	const electron = path.join(sourceRoot, "node_modules", "electron", "dist", "electron.exe");
 	const appPath = path.join(sourceRoot, "apps", "desktop");
 	const instances = identifyDesktopProcesses([
@@ -1919,7 +1919,7 @@ test("darwinStaleDevEnvUnset keeps variables this launch forwards (isolated with
 	const env = {
 		XDT_ISOLATED: "1",
 		XDT_ISOLATED_NAME: "src-feature-1a2b3c",
-		XDT_USER_DATA_DIR: "/tmp/CindyGlobal-dev2-src-feature-1a2b3c",
+		XDT_USER_DATA_DIR: "/tmp/AIbertGlobal-dev2-src-feature-1a2b3c",
 	};
 	const keys = unsetKeys(darwinStaleDevEnvUnset(env));
 	for (const key of Object.keys(env)) assert.ok(!keys.includes(key), `${key} must not be unset`);
@@ -2146,7 +2146,7 @@ test("agent PTYs launch desktop dev in an independent system terminal instead of
     { TERM: "xterm-256color", CLAUDECODE: "1" },
     { TERM: "xterm-256color", CODEX_CI: "1" },
     { TERM: "xterm-256color", CODEX_THREAD_ID: "thread-123" },
-    { TERM: "xterm-256color", CINDY_GHOST_ID: "_root__cindy-antigravity-acp" },
+    { TERM: "xterm-256color", CINDY_GHOST_ID: "_root__aibert-antigravity-acp" },
     { antigravity_agent: "1" },
   ]) {
     assert.equal(hasInteractiveTty({ ...pty, env }), false, `expected non-interactive for ${JSON.stringify(env)}`);
@@ -2175,7 +2175,7 @@ test("agent PTYs launch desktop dev in an independent system terminal instead of
       claudecode: "1",
       CODEX_CI: "1",
       CODEX_THREAD_ID: "t-1",
-      CINDY_GHOST_ID: "_root__cindy-antigravity-acp",
+      CINDY_GHOST_ID: "_root__aibert-antigravity-acp",
       XDT_ISOLATED: "1",
     }),
     { PATH: "/usr/bin", XDT_ISOLATED: "1" },

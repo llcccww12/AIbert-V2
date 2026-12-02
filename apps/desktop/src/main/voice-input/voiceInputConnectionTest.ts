@@ -1,4 +1,4 @@
-import type { AsrProvider } from '@cindy/voice-input-core';
+import type { AsrProvider } from '@aibert/voice-input-core';
 
 import type {
   VoiceInputConnectionTestFailureReason,

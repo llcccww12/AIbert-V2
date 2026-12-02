@@ -4,8 +4,8 @@ import type { ThemeAppearanceDefaults } from './service.js';
 import { LOCAL_THEME_SUFFIX } from '../../shared/local-themes.js';
 import { getLocalThemesDir, loadLocalThemesSync } from '../local-themes/loader.js';
 import { readThemePackageResource } from '../local-themes/packages.js';
-import { ingestClientWallpaper } from '../cindy-media/ingest.js';
-import { withClientWallpaperLock } from '../cindy-media/clientWallpaperLock.js';
+import { ingestClientWallpaper } from '../local-media/ingest.js';
+import { withClientWallpaperLock } from '../local-media/clientWallpaperLock.js';
 import { appearanceDefinitionToOverrides, APPEARANCE_FONT_ROLES } from './definition.js';
 import { prepareAppearanceResource } from './resources.js';
 

@@ -1,4 +1,4 @@
-import type { WsLike } from '@cindy/device-link';
+import type { WsLike } from '@aibert/device-link';
 import { recordDeviceLinkWireFrame } from '@/debug/deviceLinkTraffic';
 
 type EventName = 'open' | 'message' | 'close' | 'error';

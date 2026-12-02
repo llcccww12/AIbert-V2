@@ -12,7 +12,7 @@
  *   (含切走之后迟到、仍拿着旧地址的请求);
  * - 凭证只在内存里,不进日志、诊断与路由状态。
  */
-import { isSharedTaskMediaKey } from '@cindy/device-link';
+import { isSharedTaskMediaKey } from '@aibert/device-link';
 import { DEVICE_LINK_API_BASE_URL, getOfficialDeviceLinkApiBaseUrl, setDeviceLinkApiBaseOverride } from '@/config/env';
 
 export interface SelfHostedRelayRoute {

@@ -1,7 +1,7 @@
-import type { Notifier, Schedule, ScheduleRun } from '@cindy/maker-scheduler';
-import { stripXdtFileLinks, stripXdtImageLinks, type FeishuIM } from '@cindy/im';
+import type { Notifier, Schedule, ScheduleRun } from '@aibert/maker-scheduler';
+import { stripXdtFileLinks, stripXdtImageLinks, type FeishuIM } from '@aibert/im';
 
-import type { Logger } from '@cindy/maker-scheduler';
+import type { Logger } from '@aibert/maker-scheduler';
 
 import { stripTrailingPathSeparators } from '../../shared/pathText';
 import type { WecomGroupNotificationPublisher } from '../wecomGroupNotification';

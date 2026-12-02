@@ -6,7 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import os from 'node:os';
-import type { SshAccessAnnounce } from '@cindy/device-link';
+import type { SshAccessAnnounce } from '@aibert/device-link';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { ownerScopedPath } from '../dataOwnerPath.js';
 import { readDeviceLinkSettings, updateDeviceLinkSetting } from '../device-link/settings-store.desktop.js';

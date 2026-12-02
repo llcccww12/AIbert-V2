@@ -61,7 +61,7 @@ import {
 import { createRemoteWorkingDirGuard } from '../device-link/remote-workdir-guard';
 import { createIpcError } from '../../shared/ipc-errors';
 import { __testing as registry } from '../device-link/invoke-registry';
-import type { InvokeResultPayload } from '@cindy/device-link';
+import type { InvokeResultPayload } from '@aibert/device-link';
 
 const SRC = 'controller-device';
 const zhipuRead = vi.hoisted(() => vi.fn());

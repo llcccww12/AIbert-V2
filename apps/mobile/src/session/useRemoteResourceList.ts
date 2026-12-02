@@ -8,8 +8,8 @@ import { mobileDebugLog } from '@/debug/mobileDebugLog';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { useRevokedDevices, revokedDevicesStore } from '@/device-link/revokedDevicesStore';
 import { startFocusedTopicSubscription } from '@/device-link/focusedTopicSubscription';
-import { botGroupViewTopic } from '@cindy/device-link';
-import { BOT_GROUP_REMOTE_COLLECTION_ID } from '@cindy/maker-shared/botGroupChat';
+import { botGroupViewTopic } from '@aibert/device-link';
+import { BOT_GROUP_REMOTE_COLLECTION_ID } from '@aibert/maker-shared/botGroupChat';
 import {
   cacheRemoteResourceItems, peekRemoteResourceSnapshot, readRemoteResourceSnapshot,
   remoteResourceCacheRevision, subscribeRemoteResourceCache,

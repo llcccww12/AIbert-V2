@@ -16,7 +16,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 const installedGhostsMock = vi.hoisted(() => ({ list: [] as unknown[] }));
 
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({
   useInstalledGhosts: () => installedGhostsMock.list,
   readInstalledGhostsSnapshot: () => installedGhostsMock.list,
 }));

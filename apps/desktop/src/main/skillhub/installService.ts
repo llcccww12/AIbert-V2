@@ -28,7 +28,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { app, shell } from 'electron';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { createDownloadProgressReporter, download, DownloadError } from '../downloader/index.js';
 import { requestResponse } from '../downloader/http.js';
 import { isLocalSkillTargetCurrent, type LocalSkillTarget } from './localSkillTarget';
@@ -660,7 +660,7 @@ export async function install(p: InstallParams, onProgress: ProgressCb, remoteGu
     let zipBuf: Uint8Array;
     let downloadDir: string | undefined;
     try {
-      downloadDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-skill-download-'));
+      downloadDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aibert-skill-download-'));
       const archive = path.join(downloadDir, 'skill.zip');
       const request = privateDownload && {
         redirect: 'error' as const,

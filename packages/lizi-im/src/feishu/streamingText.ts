@@ -235,7 +235,7 @@ class FeishuStreamingTextHandle implements StreamingTextHandle {
    * 工具结果(tool_result_full event)带过来的图片 absPath, finalize 时跟文本里
    * xdt-image markdown 链接一起 upload + 拼到 card 末尾。host 主进程负责把
    * xdt-image:// URL 用 imageCacheStore.resolveSafe 解成 absPath 再投递, 这里
-   * 不参与 namespace 路由(@cindy/im 包对 lizi-art / 其它 host 命名空间不感知)。
+   * 不参与 namespace 路由(@aibert/im 包对 lizi-art / 其它 host 命名空间不感知)。
    */
   private extraImageAbsPaths: string[] = [];
   /** 收口时由调用方交来的过程记录; 折叠在终稿第一张卡片的正文上方。 */

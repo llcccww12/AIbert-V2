@@ -19,7 +19,7 @@ import type {
   AndroidScreenState,
   AndroidStatusSummary,
   AndroidUiNode,
-} from '@cindy/mcps';
+} from '@aibert/mcps';
 import {
   readAndroidAutomationSettings,
   type AndroidAutomationSettings,
@@ -27,7 +27,7 @@ import {
 import { createLogger } from '../logger.js';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 
-const logger = createLogger('mcp/cindy_android');
+const logger = createLogger('mcp/aibert_android');
 
 const ADB_COMMAND = 'adb';
 const BUNDLED_ANDROID_PLATFORM_TOOLS_RESOURCE_ROOT = ['tools', 'android-platform-tools'];

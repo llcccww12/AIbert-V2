@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
-import { createAnthropicCompatProxy } from '@cindy/anthropic-compat-proxy';
-import { loadCatalogWithSource, type ModelRegistry } from '@cindy/model-providers';
+import { createAnthropicCompatProxy } from '@aibert/anthropic-compat-proxy';
+import { loadCatalogWithSource, type ModelRegistry } from '@aibert/model-providers';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -23,7 +23,7 @@ import {
   buildUserProvider,
   type AgentKind,
   type RoutingDescriptor,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import {
   beginProviderRouteMutation,

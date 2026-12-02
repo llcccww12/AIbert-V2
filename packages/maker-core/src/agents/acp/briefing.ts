@@ -1,17 +1,17 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 /**
- * What a plugin engine is told about Cindy before the first message of a new conversation.
+ * What a plugin engine is told about AIbert before the first message of a new conversation.
  *
- * Plugin engines get no Cindy system prompt (docs/plans/acp-plugin-bridge.md), so without this
+ * Plugin engines get no AIbert system prompt (docs/plans/acp-plugin-bridge.md), so without this
  * they cannot know which plugins and Skills the user installed: the built-in engines learn the
  * plugin roster from their system prompt and the Skills from their native Skill loading. The
- * user chose (2026-11-24) to send these two capability lists, not the Cindy system prompt.
+ * user chose (2026-11-24) to send these two capability lists, not the AIbert system prompt.
  * On 2026-11-27 the user also approved the shared Orca discovery note for eligible new local
- * ordinary tasks with cindy_orca, in place of (not alongside) role-specific instructions.
+ * ordinary tasks with aibert_orca, in place of (not alongside) role-specific instructions.
  */
 
-/** The Cindy MCP server that carries the installed-plugin gateway (ghost_list / ghost_info / ghost_call). */
-export const CINDY_PLUGIN_GATEWAY_MCP_SERVER = 'cindy';
+/** The AIbert MCP server that carries the installed-plugin gateway (ghost_list / ghost_info / ghost_call). */
+export const AIBERT_PLUGIN_GATEWAY_MCP_SERVER = 'aibert';
 
 /** A Skill the task can use, as the host discovered it for the built-in Pi engine. */
 export interface PluginEngineBriefingSkill {
@@ -32,7 +32,7 @@ const SKILL_LIST_CHAR_BUDGET = 24_000;
 const SKILL_LIST_INTRO = [
   `${BRAND_NAME} Skills available in this task. A Skill is a packaged set of instructions the user or ${BRAND_NAME} set up for a kind of task.`,
   'When a request matches a Skill, read its SKILL.md with your file tools before you start, and follow it.',
-  `Read only the Skills that apply. Names prefixed \`cindy-plugin-\` come from installed ${BRAND_NAME} plugins; their tools are reached through the plugin gateway.`,
+  `Read only the Skills that apply. Names prefixed \`aibert-plugin-\` come from installed ${BRAND_NAME} plugins; their tools are reached through the plugin gateway.`,
 ].join(' ');
 
 function oneLine(value: string): string {
@@ -408,7 +408,7 @@ export function renderPluginEngineCapabilityBriefing(
 ): string {
   const skillNames = collectPluginEngineSkillNames(input.skills);
   return [
-    acceptedMcpServers.includes(CINDY_PLUGIN_GATEWAY_MCP_SERVER)
+    acceptedMcpServers.includes(AIBERT_PLUGIN_GATEWAY_MCP_SERVER)
       ? defusePluginEngineSlashMentions(input.pluginRoster.trim(), skillNames)
       : '',
     formatPluginEngineSkillList(input.skills),

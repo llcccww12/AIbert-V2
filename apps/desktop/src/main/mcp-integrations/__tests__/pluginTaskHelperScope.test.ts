@@ -6,7 +6,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { eq } from 'drizzle-orm';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { createLiziMcpProviders, createXdtHelperMcpServer, type LiziMcpSessionContext } from '@cindy/mcps';
+import { createLiziMcpProviders, createXdtHelperMcpServer, type LiziMcpSessionContext } from '@aibert/mcps';
 import ts from 'typescript';
 import { expect, it, vi } from 'vitest';
 import { botSessionLinks, sessions } from '../../localDb/schema.js';
@@ -126,7 +126,7 @@ it.each(['codex', 'claude-code', 'pi'] as const)('keeps helper tools available a
 });
 
 it.each(['lead', 'worker'].flatMap(sessionId => (['codex', 'claude-code', 'pi'] as const).flatMap(agentKind =>
-  (['cindy_scheduler', 'cindy_slack', 'cindy_memory'] as const).map(name => ({ sessionId, agentKind, name })))))(
+  (['aibert_scheduler', 'aibert_slack', 'aibert_memory'] as const).map(name => ({ sessionId, agentKind, name })))))(
   'allows $sessionId through $agentKind $name regardless of plugin creation source', async ({ sessionId, agentKind, name }) => {
     const f = fixture();
     const privateData = [{ id: 'private', displayName: 'Synthetic private contact', prompt: 'Synthetic private schedule' }];
@@ -150,21 +150,21 @@ it.each(['lead', 'worker'].flatMap(sessionId => (['codex', 'claude-code', 'pi'] 
     const client = new Client({ name: 'plugin-account-scope', version: '1' });
     const [ct, st] = InMemoryTransport.createLinkedPair();
     await Promise.all([client.connect(ct), server.connect(st)]);
-    const call = (spill = false) => client.callTool(name === 'cindy_slack'
+    const call = (spill = false) => client.callTool(name === 'aibert_slack'
       ? { name: 'slack_call_tool', arguments: { name: 'search', ...(spill ? { out_file: 'private.json' } : {}) } }
-      : { name: 'call_tool', arguments: { name: name === 'cindy_memory' ? 'memory_list' : 'schedule_list', args: {} } });
+      : { name: 'call_tool', arguments: { name: name === 'aibert_memory' ? 'memory_list' : 'schedule_list', args: {} } });
     const denied = (result: unknown) => {
       expect(result).toMatchObject({ isError: true });
       expect(JSON.parse((result as {content:Array<{text:string}>}).content[0]!.text)).toMatchObject({ok:false,errorCode:'CAPABILITY_NOT_AVAILABLE'});
       expect(JSON.stringify(result)).not.toContain('Synthetic private');
     };
     try {
-      const listed = await client.callTool({ name: name === 'cindy_slack' ? 'slack_list_tools' : 'list_tools', arguments: {} });
+      const listed = await client.callTool({ name: name === 'aibert_slack' ? 'slack_list_tools' : 'list_tools', arguments: {} });
       expect(listed.isError).not.toBe(true);
       expect(JSON.stringify(await call())).toContain('Synthetic private');
       f.sqlite.exec(`UPDATE plugin_task_requests SET payload='{"ownershipRevoked":true}'`);
       f.setExecution({ executing: true, input: { clientId: 'plugin-task:run' } });
-      expect((await client.callTool({ name: name === 'cindy_slack' ? 'slack_list_tools' : 'list_tools', arguments: {} })).isError).not.toBe(true);
+      expect((await client.callTool({ name: name === 'aibert_slack' ? 'slack_list_tools' : 'list_tools', arguments: {} })).isError).not.toBe(true);
       expect(JSON.stringify(await call())).toContain('Synthetic private');
       f.setExecution({ executing: true, input: { clientId: 'new-human', authoredText: 'My own request' } });
       expect(JSON.stringify(await call())).toContain('Synthetic private');
@@ -175,7 +175,7 @@ it.each(['lead', 'worker'].flatMap(sessionId => (['codex', 'claude-code', 'pi'] 
       read.mockImplementationOnce(async () => { f.setExecution({ executing: true, input: { clientId: 'plugin-task:run' } }); return privateData; });
       expect(JSON.stringify(await call())).toContain('Synthetic private');
       f.setExecution({ executing: true, input: { clientId: 'new-human', authoredText: 'My own request' } });
-      if (name === 'cindy_slack') {
+      if (name === 'aibert_slack') {
         // A changed account during the spill must block the result.
         const mkdir = fs.mkdir.bind(fs);
         const spy = vi.spyOn(fs, 'mkdir').mockImplementation(async (...args) => {

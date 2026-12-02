@@ -1,4 +1,4 @@
-import { isModelDisabled, isProviderDisabled } from '@cindy/model-providers';
+import { isModelDisabled, isProviderDisabled } from '@aibert/model-providers';
 import { readModelDisableOverrides } from './model-disable-store.js';
 
 /**

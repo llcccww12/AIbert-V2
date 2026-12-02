@@ -257,7 +257,7 @@
       "AUTH_NETWORK": "No se pudo conectar con el servicio de autorización. Comprueba tu red y vuelve a intentarlo.",
       "AUTH_SERVICE_UNAVAILABLE": "El servicio de autorización no está disponible temporalmente. Vuelve a intentarlo más tarde.",
       "INLINE_INVALID": "Esta configuración no es válida. Revísala y vuelve a intentarlo.",
-      "INLINE_UNAVAILABLE": "Esta versión de Cindy no puede guardar esta configuración en el chat. Actualiza Cindy y vuelve a intentarlo.",
+      "INLINE_UNAVAILABLE": "Esta versión de AIbert no puede guardar esta configuración en el chat. Actualiza AIbert y vuelve a intentarlo.",
       "SAVE_FAILED": "No se pudo guardar esta configuración. Inténtalo de nuevo.",
       "WINDOW_CLOSED": "La ventana que inició la configuración se cerró. Vuelve a la sesión e inténtalo de nuevo.",
       "TARGET_UNAVAILABLE": "Este complemento está deshabilitado, desinstalado o no disponible. Revisa el complemento y vuelve a intentarlo.",
@@ -284,7 +284,7 @@
       "embedded-frame": "Estos campos están dentro de otro sitio incrustado en la página. Asegúrate de que la fuente sea confiable."
     },
     "agentControlled": "El Agent abrió esta pantalla. Antes de completarla, comprueba que sea donde quieres iniciar sesión.",
-    "agentPicture": "Este código proviene de una captura tomada por el Agent. Cindy no puede ver la pantalla original ni saber cuándo terminas. Comprueba que lleve al sitio donde quieres iniciar sesión. Después de escanearlo, elige Devolver al Agent.",
+    "agentPicture": "Este código proviene de una captura tomada por el Agent. AIbert no puede ver la pantalla original ni saber cuándo terminas. Comprueba que lleve al sitio donde quieres iniciar sesión. Después de escanearlo, elige Devolver al Agent.",
     "error": {
       "decision": "No se pudo enviar. Inténtalo de nuevo.",
       "stale": "La pantalla cambió. Usa la versión más reciente.",
@@ -297,14 +297,14 @@
       "expired": "La entrada manual finalizó tras esperar demasiado."
     },
     "failure": {
-      "permission": "Cindy no puede leer la interfaz de este Mac. Comprueba el permiso de control de la copia de Cindy que está en ejecución. En macOS 27.3 o posterior, el permiso de control está en «System & App Protection Override». En versiones anteriores, está en Accesibilidad. Si Cindy solo puede controlar algunas apps, añade también esta.",
+      "permission": "AIbert no puede leer la interfaz de este Mac. Comprueba el permiso de control de la copia de AIbert que está en ejecución. En macOS 27.3 o posterior, el permiso de control está en «System & App Protection Override». En versiones anteriores, está en Accesibilidad. Si AIbert solo puede controlar algunas apps, añade también esta.",
       "target_gone": "La ventana de destino se cerró.",
       "unreadable": "No se puede leer esta pantalla. Completa el paso en la computadora anfitriona y devuelve el control al Agent.",
       "action_failed": "Esa acción no surtió efecto. Comprueba la pantalla y vuelve a intentarlo.",
       "timeout": "La entrada manual finalizó tras esperar demasiado.",
       "unsupported": "Esta computadora aún no admite la entrada manual.",
-      "origin_changed": "La página cambió antes de que Cindy pudiera completarla, por lo que no se ingresó nada. Revisa la página actual y vuelve a intentarlo.",
-      "picture_unavailable": "No se pudo mostrar este paso como una imagen. Permite que Cindy grabe la pantalla en Configuración del sistema y asegúrate de que la ventana no esté minimizada.",
+      "origin_changed": "La página cambió antes de que AIbert pudiera completarla, por lo que no se ingresó nada. Revisa la página actual y vuelve a intentarlo.",
+      "picture_unavailable": "No se pudo mostrar este paso como una imagen. Permite que AIbert grabe la pantalla en Configuración del sistema y asegúrate de que la ventana no esté minimizada.",
       "screen_locked": "La pantalla de esta computadora está bloqueada. La suspensión de la pantalla también la bloquea. Actívala y desbloquéala; después, pide al Agent que vuelva a intentarlo.",
       "nothing_to_fill": "No hay nada que escribir en esta pantalla. El Agent continúa por su cuenta."
     },
@@ -367,7 +367,7 @@
     },
     "agentNote": "Nota del Agent: {{note}}",
     "picture": {
-      "hint": "Toca un punto de la imagen y Cindy tocará el mismo punto en la computadora anfitriona.",
+      "hint": "Toca un punto de la imagen y AIbert tocará el mismo punto en la computadora anfitriona.",
       "open": "Mostrar este paso",
       "openHint": "Este paso no se puede mostrar como un formulario. La imagen se envía cifrada únicamente a este dispositivo y no se guarda.",
       "alt": "Imagen de la ventana de destino",
@@ -399,12 +399,12 @@
       "copyFailed": "No se pudo copiar. Inténtalo de nuevo.",
       "openFailed": "Este dispositivo no puede abrir el enlace. Guarda la imagen y selecciónala desde Fotos en el escáner de la aplicación.",
       "shareFailed": "No se pudo abrir el menú para compartir. Inténtalo de nuevo.",
-      "hintLink": "Al abrirlo aquí, el inicio de sesión pasa a la aplicación que maneja el enlace. O guarda la imagen y selecciónala desde Fotos en el escáner de la aplicación. Cindy continuará cuando hayas iniciado sesión.",
-      "hint": "Guarda la imagen y selecciónala desde Fotos en el escáner de la aplicación, o escanea este código desde otro dispositivo. Cindy continuará cuando hayas iniciado sesión.",
+      "hintLink": "Al abrirlo aquí, el inicio de sesión pasa a la aplicación que maneja el enlace. O guarda la imagen y selecciónala desde Fotos en el escáner de la aplicación. AIbert continuará cuando hayas iniciado sesión.",
+      "hint": "Guarda la imagen y selecciónala desde Fotos en el escáner de la aplicación, o escanea este código desde otro dispositivo. AIbert continuará cuando hayas iniciado sesión.",
       "alt": "Código QR en la computadora. Al tocarlo, se toca el código en la computadora.",
       "loading": "Obteniendo el código QR…",
       "failed": "No se pudo obtener el código QR. Toca para intentarlo de nuevo.",
-      "scanned": "Escaneado. Confirma en tu teléfono; Cindy continuará cuando lo hagas."
+      "scanned": "Escaneado. Confirma en tu teléfono; AIbert continuará cuando lo hagas."
     }
   },
   "presentation": {
@@ -481,7 +481,7 @@
     "submissionMethodLabel": "Identidad de envío",
     "identityGithubUser": "Mi cuenta de GitHub @{{login}}",
     "identityGithubUserHint": "Serás el autor de la incidencia en GitHub y podrás editarla o cerrarla allí",
-    "identityPlatform": "Bot oficial de Cindy @{{login}} (predeterminado)",
+    "identityPlatform": "Bot oficial de AIbert @{{login}} (predeterminado)",
     "identityPlatformHint": "No necesitas configurar una cuenta de GitHub. El bot oficial crea la incidencia y puedes añadir una atribución pública en el contenido",
     "publicNameLabel": "Atribución pública",
     "publicNameHint": "Esta atribución aparecerá públicamente en el contenido de la incidencia",

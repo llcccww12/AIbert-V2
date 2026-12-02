@@ -1,4 +1,4 @@
-import { teammateFolderName, teammateFolderOfProjectPath } from '@cindy/maker-shared/teammate-project';
+import { teammateFolderName, teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
 
 import type { Session } from '@/lib/ccAgent.types';
 

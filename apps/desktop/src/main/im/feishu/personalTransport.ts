@@ -1,4 +1,4 @@
-import { createFeishuIM, type FeishuIMOptions, type IMHost } from '@cindy/im';
+import { createFeishuIM, type FeishuIMOptions, type IMHost } from '@aibert/im';
 
 /** Node Host uses the same personal Feishu/Lark transport as Desktop, without IPC registration. */
 export function createPersonalFeishuTransport(

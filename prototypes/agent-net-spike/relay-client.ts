@@ -71,7 +71,7 @@ class Batcher {
 
 function open(url: string, credential: string, tls: RelayTls = {}): Promise<WebSocket> {
   const ws = new WebSocket(url, {
-    headers: { authorization: `CindyRelay ${credential}`, ...(tls.servername ? { host: tls.servername } : {}) },
+    headers: { authorization: `AIbertRelay ${credential}`, ...(tls.servername ? { host: tls.servername } : {}) },
     ...(tls.servername ? { servername: tls.servername } : {}),
     ...(tls.ca ? { ca: tls.ca } : {}),
   });

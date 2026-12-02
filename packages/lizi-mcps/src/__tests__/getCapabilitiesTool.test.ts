@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { RICH_ANSWER_GUIDE } from '@cindy/maker-shared/rich-answer-guide';
+import { RICH_ANSWER_GUIDE } from '@aibert/maker-shared/rich-answer-guide';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 

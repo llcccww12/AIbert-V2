@@ -46,7 +46,7 @@
   "upload": {
     "shareReceiveFailed": "Não foi possível concluir o recebimento dos arquivos compartilhados. Libere espaço de armazenamento e reabra esta tela para tentar novamente.",
     "emptyFile": "Este arquivo está vazio e não pode ser enviado como anexo.",
-    "fileTooLarge": "O arquivo excede {{limit}}, por isso só pode ser enviado por uma conexão direta com o computador, que não está disponível no momento. Verifique se o Cindy do computador está atualizado, mantenha este aplicativo aberto e tente novamente.",
+    "fileTooLarge": "O arquivo excede {{limit}}, por isso só pode ser enviado por uma conexão direta com o computador, que não está disponível no momento. Verifique se o AIbert do computador está atualizado, mantenha este aplicativo aberto e tente novamente.",
     "cancelled": "Envio do anexo cancelado.",
     "interrupted": "O envio foi interrompido. Fique nesta conversa depois de tentar novamente, senão será interrompido de novo.",
     "peerUnavailable": "Não foi possível conectar ao seu computador, então o envio parou.",
@@ -112,7 +112,7 @@
     "retryRecognition": "Reconhecer novamente"
   },
   "incomingShare": {
-    "title": "Enviar para Cindy",
+    "title": "Enviar para AIbert",
     "empty": "Nenhum conteúdo compartilhado pendente",
     "file": "Arquivo",
     "fileCount": "{{count}} arquivos",

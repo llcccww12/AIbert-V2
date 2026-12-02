@@ -4,7 +4,7 @@ import {
   BUNDLED_CATALOG,
   buildUserProvider,
   type CustomProviderConfig,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import {
   buildCodexCustomProviderArgs,
@@ -129,7 +129,7 @@ describe('Codex custom Provider identity', () => {
     expect(
       crossesCodexAppliedCustomProviderIdentity({
         ...base,
-        currentThreadModelProviderId: 'cindy_gateway',
+        currentThreadModelProviderId: 'aibert_gateway',
         targetProviderId: routeA.providerId,
         targetModel: 'chat-image',
       }),
@@ -144,7 +144,7 @@ describe('Codex custom Provider identity', () => {
     expect(
       crossesCodexAppliedCustomProviderIdentity({
         ...base,
-        currentThreadModelProviderId: 'cindy_gateway',
+        currentThreadModelProviderId: 'aibert_gateway',
         targetProviderId: 'ordinary-provider',
         targetModel: 'ordinary-model',
       }),

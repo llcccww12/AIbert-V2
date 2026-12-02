@@ -22,7 +22,7 @@ import {
 } from "./diagnosticEvents";
 
 const LOOP_LAG_SAMPLE_MS = 250;
-const KEY = "cindy.mobile.localDiagnostics.v1";
+const KEY = "aibert.mobile.localDiagnostics.v1";
 const DEFAULT_ENABLED = process.env.EXPO_PUBLIC_CINDY_DIAGNOSTICS === "1";
 let enabled = false;
 let override: boolean | undefined;

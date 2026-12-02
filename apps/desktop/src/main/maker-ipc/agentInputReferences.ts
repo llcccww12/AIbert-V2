@@ -6,7 +6,7 @@ import {
   readAgentInputReferences,
   type AgentInputBotHostSnapshot,
   type AgentInputReference,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
 import { getDbClient } from '../localDb/client/current.js';

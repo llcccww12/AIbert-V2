@@ -6,11 +6,11 @@ import {
 } from './chatServerGroupCore.js';
 import { hostname } from 'node:os';
 import { createChatWorkPolling, createWorkRequestGate, WorkRequestDeferred } from './chatWorkPolling.js';
-import { BOT_GROUP_PERSONAL_REPLIES_ENABLED, botGroupStopRunEpoch, canStopBotGroupPlan, patchBotGroupMessageAttachments } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_PERSONAL_REPLIES_ENABLED, botGroupStopRunEpoch, canStopBotGroupPlan, patchBotGroupMessageAttachments } from '@aibert/maker-shared/botGroupChat';
 import { extractPlainText } from './agentHandoff.js';
-import { teammateChatActivity } from '@cindy/maker-shared/teammate-status';
+import { teammateChatActivity } from '@aibert/maker-shared/teammate-status';
 import type { ChatUploadAttachment } from './chatServerMedia.js';
-import { createConversationListState } from '@cindy/maker-shared/chatConversationList';
+import { createConversationListState } from '@aibert/maker-shared/chatConversationList';
 /** Production chat transport. The server owns messages and execution leases;
  * local group rows only supply Agent lane metadata and the upgrade source. */
 import { app, net, nativeImage } from 'electron';
@@ -19,10 +19,10 @@ import { uploadPublicAsset } from '../ossPublicUpload.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { signalBotProfilesChanged, subscribeBotProfilesChanged } from './botProfilesChangedSignal.js';
 import { t } from '../i18n.desktop.js';
-import { readFile as readMedia } from '../cindy-media/blobStore.desktop.js';
+import { readFile as readMedia } from '../local-media/blobStore.desktop.js';
 import { getAccessToken, refresh } from '../authManager.js';
-import { retryAfterDeadline } from '@cindy/auth-client';
-import { parseChatInvitationShareId, parseChatInvitationToken } from '@cindy/device-link';
+import { retryAfterDeadline } from '@aibert/auth-client';
+import { parseChatInvitationShareId, parseChatInvitationToken } from '@aibert/device-link';
 import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
 import { existsSync, readFileSync, promises as fsp } from 'node:fs';
 import { MIRROR_ATTACHMENT_MAX_BYTES } from '../companion-cloud/mirror.js';
@@ -37,7 +37,7 @@ import { onProjectCatalogChanged } from '../projectCatalogEvents.js';
 import { createGroupProjectFolders } from './groupProjectFolder.js';
 import { markdownPreviewText } from '../../shared/markdownPreviewText.js';
 import { draftPlanSteps, type PlanStepDraft } from './botGroupDivision.js';
-import { botGroupMentionAudience, splitBotGroupRelaySteps } from '@cindy/maker-shared/botGroupMentions';
+import { botGroupMentionAudience, splitBotGroupRelaySteps } from '@aibert/maker-shared/botGroupMentions';
 import { chatMigrationReceipts } from './chatMigrationReceipts.js';
 import { chatLocalHistory } from './chatLocalHistory.js';
 import {
@@ -68,14 +68,14 @@ import {
   isBotGroupAssistantWaitPrivate, isBotGroupAssistantDeviceWait, type BotGroupAssistantDeviceWait,
 } from '../../shared/botGroupChat.js';
 import type { BotGroupChatService, BotGroupChatServiceDeps, BotGroupPreparedAttachments, BotGroupStepSettledEvent } from './botGroupChatService.js';
-import { chatGroupManagementActor, chatGroupInvitationActor, extractBotGroupThreadCodeRefsFromMessages, describeBotGroupThreadRootFallback } from '@cindy/maker-shared/botGroupPresentation';
+import { chatGroupManagementActor, chatGroupInvitationActor, extractBotGroupThreadCodeRefsFromMessages, describeBotGroupThreadRootFallback } from '@aibert/maker-shared/botGroupPresentation';
 import { createThreadProjection, isShareableThreadReply, threadPreviewAttachments, threadPreviewText } from './chatServerThreads.js';
 import { companionSnapshot, registerCompanionHomes } from '../companion-cloud/homes.js';
 import { publishCompanionActorProfile, readCompanionActorProfile } from '../companion-cloud/actorProfile.js';
 import { startCompanionCloud, type CompanionCloudRuntime } from '../companion-cloud/runtime.js';
 import { settleBounded, settledValues } from './chatTaskAttachments.js';
-import { createChatHistory, type ChatHistory } from '@cindy/maker-shared/chat-history';
-import { createOthersReadOverlay, isReadByOthers, parseReadReceiptFrame, projectMessageReaders } from '@cindy/maker-shared/chat-read-receipts';
+import { createChatHistory, type ChatHistory } from '@aibert/maker-shared/chat-history';
+import { createOthersReadOverlay, isReadByOthers, parseReadReceiptFrame, projectMessageReaders } from '@aibert/maker-shared/chat-read-receipts';
 import { readAllRoomMessages } from '../companion-cloud/room.js';
 import type { ChatMaskState, ChatMaskSettings, ChatMaskMention } from '../../shared/botGroupChat.js';
 import { groupRepositoryKey, groupRepositoryLabel, parseGroupRepository, readGroupRepository, type GroupRepository } from '../../shared/botGroupChat.js';

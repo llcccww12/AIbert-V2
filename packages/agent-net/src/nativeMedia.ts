@@ -1,4 +1,4 @@
-import { MEDIA_ENCRYPTED_HEADER_BYTES as HEADER, MEDIA_PLAINTEXT_CHUNK_BYTES as BLOCK, MAX_MEDIA_OBJECT_BYTES, MAX_MEDIA_BINARY_CHUNK_BYTES } from '@cindy/agent-net-protocol';
+import { MEDIA_ENCRYPTED_HEADER_BYTES as HEADER, MEDIA_PLAINTEXT_CHUNK_BYTES as BLOCK, MAX_MEDIA_OBJECT_BYTES, MAX_MEDIA_BINARY_CHUNK_BYTES } from '@aibert/agent-net-protocol';
 import { concatBytes, fromBase64Url, toBase64Url } from './portableBytes.js';
 import type { NativeEnginePort } from './nativeTransport.js';
 

@@ -1,4 +1,4 @@
-import type { Logger, MakerSessionCloseFacts } from '@cindy/maker-core';
+import type { Logger, MakerSessionCloseFacts } from '@aibert/maker-core';
 
 import { desktopMakerLogger } from './logger-adapter.js';
 

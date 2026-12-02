@@ -377,8 +377,8 @@ export const GHOST_MODEL_VIDEO_ACTIONS = ['generate', 'edit'] as const;
 export type GhostModelVideoAction = (typeof GHOST_MODEL_VIDEO_ACTIONS)[number];
 
 /** cindy 槽·媒体类可申请的动作(deposit=寄存自己手里的媒体字节入总仓)。 */
-export const GHOST_CINDY_MEDIA_ACTIONS = ['deposit'] as const;
-export type GhostCindyMediaAction = (typeof GHOST_CINDY_MEDIA_ACTIONS)[number];
+export const GHOST_AIBERT_MEDIA_ACTIONS = ['deposit'] as const;
+export type GhostAIbertMediaAction = (typeof GHOST_AIBERT_MEDIA_ACTIONS)[number];
 
 /**
  * cindy 槽·文本类可申请的动作(2026-07-31 开闸)。
@@ -388,8 +388,8 @@ export type GhostCindyMediaAction = (typeof GHOST_CINDY_MEDIA_ACTIONS)[number];
  * agent、无工具、无用户权限、不进任何会话——只花模型额度,拿不到任何
  * 宿主能力。
  */
-export const GHOST_CINDY_TEXT_ACTIONS = ['oneshot'] as const;
-export type GhostCindyTextAction = (typeof GHOST_CINDY_TEXT_ACTIONS)[number];
+export const GHOST_AIBERT_TEXT_ACTIONS = ['oneshot'] as const;
+export type GhostAIbertTextAction = (typeof GHOST_AIBERT_TEXT_ACTIONS)[number];
 
 /**
  * cindy 槽·向量类可申请的动作(2026-08-04 开闸)。
@@ -399,22 +399,22 @@ export type GhostCindyTextAction = (typeof GHOST_CINDY_TEXT_ACTIONS)[number];
  * 分成两档:两者花不同的钱(轻量任务模型链 vs embedding 模型),合成一档
  * 就没法只授权其中一样。
  */
-export const GHOST_CINDY_MODELS_ACTIONS = ['decisions', 'rerank', 'media_request'] as const;
-export type GhostCindyModelsAction = (typeof GHOST_CINDY_MODELS_ACTIONS)[number];
+export const GHOST_AIBERT_MODELS_ACTIONS = ['decisions', 'rerank', 'media_request'] as const;
+export type GhostAIbertModelsAction = (typeof GHOST_AIBERT_MODELS_ACTIONS)[number];
 
 /** Historical unknown data can be retained without being interpreted as a capability. */
-export function isGhostCindyModelActionsDeclaration(value: unknown): value is string[] {
+export function isGhostAIbertModelActionsDeclaration(value: unknown): value is string[] {
   return Array.isArray(value) && value.length > 0 &&
     value.every(action => typeof action === 'string' && GHOST_SLOT_NAME_RE.test(action)) &&
     new Set(value).size === value.length;
 }
 
-export const GHOST_CINDY_EMBED_ACTIONS = ['text'] as const;
-export type GhostCindyEmbedAction = (typeof GHOST_CINDY_EMBED_ACTIONS)[number];
+export const GHOST_AIBERT_EMBED_ACTIONS = ['text'] as const;
+export type GhostAIbertEmbedAction = (typeof GHOST_AIBERT_EMBED_ACTIONS)[number];
 
 /** cindy 槽·搜索类可申请的动作(web=Cindy 托管的公网搜索)。 */
-export const GHOST_CINDY_SEARCH_ACTIONS = ['web'] as const;
-export type GhostCindySearchAction = (typeof GHOST_CINDY_SEARCH_ACTIONS)[number];
+export const GHOST_AIBERT_SEARCH_ACTIONS = ['web'] as const;
+export type GhostAIbertSearchAction = (typeof GHOST_AIBERT_SEARCH_ACTIONS)[number];
 
 /**
  * cindy 槽能力详单(卡槽⑤配套,原名模型槽,2026-07-11 设计定案):声明"这个意识被允许
@@ -422,20 +422,20 @@ export type GhostCindySearchAction = (typeof GHOST_CINDY_SEARCH_ACTIONS)[number]
  * (选型权在主机的解析表:调用时显式点名 > 意识专属覆盖 > 用户能力偏好 >
  * 出厂默认;意识只表达意图,永不腐烂)。插件详情与代办资格审共同消费。
  */
-export interface GhostCindyNeeds {
+export interface GhostAIbertNeeds {
   /** 图像类:generate=出图,edit=改图(改图仅限本意识名下媒体)。 */
   image?: GhostModelImageAction[];
   /** 视频类:generate=文生视频,edit=参考图生视频(源图仅限本意识名下媒体,1–2 张首/尾帧)。 */
   video?: GhostModelVideoAction[];
   /** 媒体类:deposit=寄存自己手里的媒体字节入总仓(换指纹,兼授权 release_media)。 */
-  media?: GhostCindyMediaAction[];
+  media?: GhostAIbertMediaAction[];
   /** 文本类:oneshot=快问快答(轻量任务模型链直答一次,无 agent 无工具)。 */
-  text?: GhostCindyTextAction[];
+  text?: GhostAIbertTextAction[];
   /** 向量类:text=文本转向量(只生成不存储,向量原样递回意识自己保管)。 */
-  embed?: GhostCindyEmbedAction[];
-  models?: GhostCindyModelsAction[];
+  embed?: GhostAIbertEmbedAction[];
+  models?: GhostAIbertModelsAction[];
   /** 搜索类:web=Cindy 托管的公网搜索(主机固定路由,插件不经手网关凭证)。 */
-  search?: GhostCindySearchAction[];
+  search?: GhostAIbertSearchAction[];
   /**
    * 快问快答偏好模型(目录模型 id,如 "codex/gpt-5.5";须与 text 含 "oneshot"
    * 成对)。主机能从当前供应商目录解析到(且用户未停用)就用它,解析不到按
@@ -990,10 +990,10 @@ export interface GhostManifest {
   /** 本版本相对上一实际发布包的完整更新说明；旧包可省略。纯文本。 */
   releaseNotes?: string;
   /**
-   * 安装此 Release 所需的最低 Cindy 客户端版本。缺省表示不限制客户端版本；
+   * 安装此 Release 所需的最低宿主客户端版本。缺省表示不限制客户端版本；
    * 声明时必须是合法 SemVer，客户端与 Plugin Server 使用同一比较语义。
    */
-  minCindyVersion?: string;
+  minHostVersion?: string;
   /** 作者展示名(仅展示用)。 */
   author?: string;
   /**
@@ -1076,7 +1076,7 @@ export interface GhostManifest {
   /**
    * Cindy 代办能力。v2 的旧字段名 model 在兼容校验层收入本字段。
    */
-  cindy?: GhostCindyNeeds;
+  cindy?: GhostAIbertNeeds;
   /**
    * 订阅能力与事件范围。
    * hooks 非空时 launch 必须为 'resident'(校验强制)。
@@ -1206,7 +1206,7 @@ export { isSafeGhostRelativePath } from './internal/ghostPath.js';
 export type ManifestValidation =
   { ok: true; manifest: GhostManifest & { mcpApps?: GhostMcpApps } } | { ok: false; reason: string };
 
-interface ParsedCindyVersion {
+interface ParsedAIbertVersion {
   core: readonly [string, string, string];
   prerelease: readonly { numeric: boolean; value: string }[];
 }
@@ -1217,7 +1217,7 @@ function compareNumericIdentifiers(left: string, right: string): -1 | 0 | 1 {
   return left < right ? -1 : 1;
 }
 
-function parseCindyVersion(value: string): ParsedCindyVersion | null {
+function parseAIbertVersion(value: string): ParsedAIbertVersion | null {
   const match =
     /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(
       value,
@@ -1234,19 +1234,19 @@ function parseCindyVersion(value: string): ParsedCindyVersion | null {
 }
 
 /** 判断值是否是可参与兼容性比较的 Cindy SemVer。 */
-export function isValidCindyVersion(value: unknown): value is string {
-  return typeof value === 'string' && value.length <= 32 && parseCindyVersion(value) !== null;
+export function isValidAIbertVersion(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= 32 && parseAIbertVersion(value) !== null;
 }
 
 /** 开发构建没有正式版本号，按当前源码兼容处理。 */
-export function isVersionlessCindyVersion(value: string): boolean {
+export function isVersionlessAIbertVersion(value: string): boolean {
   return value === '0.0.0' || value.startsWith('0.0.0-');
 }
 
 /** 按 SemVer 2.0.0 比较两个 Cindy 版本；任一格式非法时返回 null。 */
-export function compareCindyVersions(leftValue: string, rightValue: string): -1 | 0 | 1 | null {
-  const left = parseCindyVersion(leftValue);
-  const right = parseCindyVersion(rightValue);
+export function compareAIbertVersions(leftValue: string, rightValue: string): -1 | 0 | 1 | null {
+  const left = parseAIbertVersion(leftValue);
+  const right = parseAIbertVersion(rightValue);
   if (!left || !right) return null;
   for (let index = 0; index < 3; index += 1) {
     const coreComparison = compareNumericIdentifiers(left.core[index], right.core[index]);
@@ -1277,14 +1277,14 @@ export function compareCindyVersions(leftValue: string, rightValue: string): -1 
 }
 
 /** 缺少最低版本即不限制；非法当前版本按不兼容处理。 */
-export function supportsCindyVersion(
+export function supportsAIbertVersion(
   currentVersion: string,
-  minCindyVersion: string | undefined,
+  minHostVersion: string | undefined,
 ): boolean {
-  if (minCindyVersion === undefined) return true;
-  if (!isValidCindyVersion(currentVersion) || !isValidCindyVersion(minCindyVersion)) return false;
-  if (isVersionlessCindyVersion(currentVersion)) return true;
-  const comparison = compareCindyVersions(currentVersion, minCindyVersion);
+  if (minHostVersion === undefined) return true;
+  if (!isValidAIbertVersion(currentVersion) || !isValidAIbertVersion(minHostVersion)) return false;
+  if (isVersionlessAIbertVersion(currentVersion)) return true;
+  const comparison = compareAIbertVersions(currentVersion, minHostVersion);
   return comparison !== null && comparison >= 0;
 }
 
@@ -1315,6 +1315,7 @@ const GHOST_MANIFEST_KNOWN_TOP_LEVEL_FIELDS = new Set([
   'name',
   'version',
   'releaseNotes',
+  'minHostVersion',
   'minCindyVersion',
   'author',
   'locales',
@@ -1453,8 +1454,8 @@ function prepareGhostManifestForValidation(
   if (value.slots !== undefined) {
     return { ok: false, reason: 'schemaVersion 3 不再支持 slots；请直接声明对应能力字段' };
   }
-  if (value.minCindyVersion === undefined) {
-    return { ok: false, reason: 'schemaVersion 3 必须声明 minCindyVersion' };
+  if (value.minHostVersion === undefined && value.minCindyVersion === undefined) {
+    return { ok: false, reason: 'schemaVersion 3 必须声明 minHostVersion' };
   }
   for (const field of V3_BOOLEAN_CAPABILITY_FIELDS) {
     if (value[field] !== undefined && value[field] !== true) {
@@ -1562,11 +1563,17 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
   if (raw.releaseNotes !== undefined && typeof raw.releaseNotes !== 'string') {
     return { ok: false, reason: 'releaseNotes 必须是纯文本字符串' };
   }
+  // Old signed manifests retain their original bytes; only the parsed projection uses the new key.
+  if (raw.minHostVersion !== undefined && raw.minCindyVersion !== undefined &&
+      raw.minHostVersion !== raw.minCindyVersion) {
+    return { ok: false, reason: 'minHostVersion 与旧版本字段的值不一致' };
+  }
+  const minHostVersion = raw.minHostVersion === undefined ? raw.minCindyVersion : raw.minHostVersion;
   if (
-    raw.minCindyVersion !== undefined &&
-    (typeof raw.minCindyVersion !== 'string' || !isValidCindyVersion(raw.minCindyVersion))
+    minHostVersion !== undefined &&
+    (typeof minHostVersion !== 'string' || !isValidAIbertVersion(minHostVersion))
   ) {
-    return { ok: false, reason: 'minCindyVersion 必须是合法的 SemVer 字符串' };
+    return { ok: false, reason: 'minHostVersion 必须是合法的 SemVer 字符串' };
   }
   // kind 可省略(2026-07-12 晚定案:单形态后字段纯冗余,缺省即 chip);
   // 写了就必须是 chip——写错值仍拒,不静默纠正(规则 9)。
@@ -2102,11 +2109,11 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
   // cindy 槽能力详单:与 slots 含 'cindy' 成对(有详单必有槽;有槽无详单
   // 允许装入但运行时零能力——老包不消失,只是代办被拒并提示作者更新)。
   // 字段旧名 model 作别名收入(两个都写以 cindy 为准)。
-  const cindyRaw =
+  const aibertRaw =
     raw.cindy !== undefined ? raw.cindy : prepared.schemaVersion === 2 ? raw.model : undefined;
-  let cindy: GhostCindyNeeds | undefined;
-  if (cindyRaw !== undefined) {
-    if (!isPlainObject(cindyRaw)) {
+  let cindy: GhostAIbertNeeds | undefined;
+  if (aibertRaw !== undefined) {
+    if (!isPlainObject(aibertRaw)) {
       return {
         ok: false,
         reason: 'cindy 能力详单必须是对象(如 { "image": ["generate"] })',
@@ -2118,22 +2125,22 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
         reason: '声明了 cindy 能力详单但 slots 未包含 "cindy"',
       };
     }
-    cindy = unknownDeclarationFields(cindyRaw, ['image', 'video', 'media', 'text', 'embed', 'models', 'search', 'oneshotModel']);
+    cindy = unknownDeclarationFields(aibertRaw, ['image', 'video', 'media', 'text', 'embed', 'models', 'search', 'oneshotModel']);
     // 类目 → 合法动作表(image / video / media / text / embed / search;动作集恰好
     // 同名,但按类目查表,未来某类目动作分叉时这里天然承接)。
     const actionTable: Record<string, readonly string[]> = {
       image: GHOST_MODEL_IMAGE_ACTIONS,
       video: GHOST_MODEL_VIDEO_ACTIONS,
-      media: GHOST_CINDY_MEDIA_ACTIONS,
-      text: GHOST_CINDY_TEXT_ACTIONS,
-      embed: GHOST_CINDY_EMBED_ACTIONS,
-      models: GHOST_CINDY_MODELS_ACTIONS,
-      search: GHOST_CINDY_SEARCH_ACTIONS,
+      media: GHOST_AIBERT_MEDIA_ACTIONS,
+      text: GHOST_AIBERT_TEXT_ACTIONS,
+      embed: GHOST_AIBERT_EMBED_ACTIONS,
+      models: GHOST_AIBERT_MODELS_ACTIONS,
+      search: GHOST_AIBERT_SEARCH_ACTIONS,
     };
-    for (const [category, actionsRaw] of Object.entries(cindyRaw)) {
+    for (const [category, actionsRaw] of Object.entries(aibertRaw)) {
       if (category === 'oneshotModel') continue; // 标量意图键,不是类目,单独校验
       if (!Object.hasOwn(actionTable, category)) continue;
-      if (category === 'models' && preserveHistoricalParameterSize && !isGhostCindyModelActionsDeclaration(actionsRaw)) {
+      if (category === 'models' && preserveHistoricalParameterSize && !isGhostAIbertModelActionsDeclaration(actionsRaw)) {
         // Keep old opaque bytes for receipt comparisons/downgrades, but never grant them.
         Object.assign(cindy, { models: actionsRaw });
         continue;
@@ -2160,11 +2167,11 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
       }
       if (category === 'image') cindy.image = actions as GhostModelImageAction[];
       else if (category === 'video') cindy.video = actions as GhostModelVideoAction[];
-      else if (category === 'media') cindy.media = actions as GhostCindyMediaAction[];
-      else if (category === 'text') cindy.text = actions as GhostCindyTextAction[];
-      else if (category === 'embed') cindy.embed = actions as GhostCindyEmbedAction[];
-      else if (category === 'models') cindy.models = actions as GhostCindyModelsAction[];
-      else if (category === 'search') cindy.search = actions as GhostCindySearchAction[];
+      else if (category === 'media') cindy.media = actions as GhostAIbertMediaAction[];
+      else if (category === 'text') cindy.text = actions as GhostAIbertTextAction[];
+      else if (category === 'embed') cindy.embed = actions as GhostAIbertEmbedAction[];
+      else if (category === 'models') cindy.models = actions as GhostAIbertModelsAction[];
+      else if (category === 'search') cindy.search = actions as GhostAIbertSearchAction[];
       else
         return {
           ok: false,
@@ -2175,7 +2182,7 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
       return { ok: false, reason: 'cindy 能力详单不能是空对象' };
     }
     // oneshotModel(快问快答偏好模型)是标量意图键,不是类目:先摘出,不进类目循环。
-    const oneshotModelRaw = cindyRaw.oneshotModel;
+    const oneshotModelRaw = aibertRaw.oneshotModel;
     if (oneshotModelRaw !== undefined) {
       if (
         typeof oneshotModelRaw !== 'string' ||
@@ -4174,9 +4181,7 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
       name: raw.name,
       version: raw.version,
       ...(raw.releaseNotes !== undefined ? { releaseNotes: raw.releaseNotes as string } : {}),
-      ...(raw.minCindyVersion !== undefined
-        ? { minCindyVersion: raw.minCindyVersion as string }
-        : {}),
+      ...(minHostVersion !== undefined ? { minHostVersion } : {}),
       kind: 'chip',
       ...(raw.author !== undefined ? { author: raw.author as string } : {}),
       ...(locales !== undefined ? { locales } : {}),

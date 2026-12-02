@@ -6,7 +6,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "react-native";
-import { slashCommandDisplayLabel } from "@cindy/maker-shared/composer-palette";
+import { slashCommandDisplayLabel } from "@aibert/maker-shared/composer-palette";
 import { FileText } from "lucide-react-native";
 import { Text } from "@/components/AppText";
 import { InlineQuoteChip } from "@/session/InlineQuoteChip";

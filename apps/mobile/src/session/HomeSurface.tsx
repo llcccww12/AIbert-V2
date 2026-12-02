@@ -2,14 +2,14 @@ import { WallpaperBackdrop } from '@/theme/WallpaperBackdrop';
 import { MOBILE_BRAND_NAME } from '@/config/branding';
 import { useWallpaper, wallpaperRaisedFill } from '@/theme/wallpaper';
 import { useOrcaQuestionRows } from './orcaQuestionRows';
-import { sessionTaskProjectIconDirectory } from '@cindy/maker-shared/worktree-paths';
+import { sessionTaskProjectIconDirectory } from '@aibert/maker-shared/worktree-paths';
 import { ProjectPickerIcon } from './ProjectPickerIcon';
 import { ProjectSettingsSheet } from './ProjectSettingsSheet';
-import { matchesPluginSessionSource, type PluginSessionFilter } from '@cindy/maker-shared/mcp-apps';
+import { matchesPluginSessionSource, type PluginSessionFilter } from '@aibert/maker-shared/mcp-apps';
 import { useStableHomeSections, type HomeDisplayOrder } from './homeStableOrder';
 import { playHaptic } from '@/platform/haptics';
 import { TaskSnoozeSheet } from './TaskSnoozeSheet';
-import { taskSnoozeUntil } from '@cindy/maker-shared/live-task-priority';
+import { taskSnoozeUntil } from '@aibert/maker-shared/live-task-priority';
 import { buildInboxHomeSections } from './homeSections';
 import { taskListSessionTarget } from './sessionDrawerNavigation';
 import type { ViewInstance } from 'react-native';
@@ -64,7 +64,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Text } from '@/components/AppText';
-import { DeviceLinkError, isSharedTaskPeer, SHARED_TASK_HOST_CHANNEL, type DeviceView, type PresenceSnapshot, type SharedTaskHostState } from '@cindy/device-link';
+import { DeviceLinkError, isSharedTaskPeer, SHARED_TASK_HOST_CHANNEL, type DeviceView, type PresenceSnapshot, type SharedTaskHostState } from '@aibert/device-link';
 import { useSharedTasks } from '@/device-link/useSharedTasks';
 import { splitSharedHomeGroup, type SharedHomeRole } from '@/session/sharedHomeGroup';
 import {
@@ -265,7 +265,7 @@ import {
   getActiveOrcaWorkersForLead,
   indexActiveOrcaWorkersByLead,
   orcaLeadSessionKey,
-} from '@cindy/maker-shared/orca-team';
+} from '@aibert/maker-shared/orca-team';
 import {
   createProjectOrderFetchFence,
   isHostProjectOrderReachable,
@@ -274,7 +274,7 @@ import {
   resolveProjectOrderWriteScope,
   UNAVAILABLE_PROJECT_ORDER_SNAPSHOT,
   type SyncedProjectOrderSnapshot,
-} from '@cindy/maker-shared/project-order-sync';
+} from '@aibert/maker-shared/project-order-sync';
 import {
   buildHomeSections,
   movePinnedItem,
@@ -369,7 +369,7 @@ import { normalizeScheduleList } from '@/scheduler/scheduleModel';
 import { isWorktreeChannelNotAllowedError } from '@/session/newSessionWorktree';
 import { markSessionScheduleRunsRead } from '@/session/scheduleRunRead';
 import { sessionMayHaveScheduleRuns } from '@/session/scheduleIndex';
-import type { OfflineInboxReplayRejectReason } from '@cindy/maker-shared/offline-inbox-intent';
+import type { OfflineInboxReplayRejectReason } from '@aibert/maker-shared/offline-inbox-intent';
 import { useSessionListActions } from '@/session/useSessionListActions';
 import { useModalFadeLifecycle } from '@/session/useModalFadeLifecycle';
 import type { RemoteSession } from '@/session/types';

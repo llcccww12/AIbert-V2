@@ -5,7 +5,7 @@
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import type { McpProvider } from '@cindy/maker-core';
+import type { McpProvider } from '@aibert/maker-core';
 
 import type { DbClient } from '../../localDb/client/DbClient.js';
 import { clearCurrentDbClient, setCurrentDbClient } from '../../localDb/client/current.js';
@@ -142,7 +142,7 @@ describe('mcp:custom:* CRUD handlers', () => {
         { ...validConfig, id: 'events', transport: 'sse' },
         { ...validConfig, id: 'public-http', url: 'http://example.test/mcp' },
         { ...validConfig, id: 'local-http', url: 'http://localhost:4321/mcp' },
-        { ...validConfig, id: 'cindy_memory' },
+        { ...validConfig, id: 'aibert_memory' },
         { ...validConfig, id: '__proto__' },
         { ...validConfig, id: 'bad-headers', headers: { 'X-Test': 'line\nbreak' } },
       ];
@@ -152,7 +152,7 @@ describe('mcp:custom:* CRUD handlers', () => {
           (id, name, transport, url, headers, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, 1)`)
           .run(config.id, config.name, config.transport, config.url, JSON.stringify(config.headers));
       }
-      const providers: McpProvider[] = [{ name: 'cindy_memory' }];
+      const providers: McpProvider[] = [{ name: 'aibert_memory' }];
       registerCustomMcpArrays(providers);
       await refreshCustomMcpProviders();
       const deps = makeDeps({

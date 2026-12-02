@@ -10,7 +10,7 @@
   "confirmAction": "Einlösen",
   "close": "Schließen",
   "from": "Von {{sender}}",
-  "cardLabel": "Cindy-Geschenkkarte über {{amount}}",
+  "cardLabel": "AIbert-Geschenkkarte über {{amount}}",
   "fields": {
     "validity": "Gültigkeit",
     "validityValue_one": "{{count}} Tag nach dem Einlösen",
@@ -30,8 +30,8 @@
   "done": "Fertig",
   "errors": {
     "notFound": "Dieser Code ist ungültig. Prüfe ihn und versuche es erneut.",
-    "wrongRegionCn": "Diese Geschenkkarte gilt für die Festlandchina-Edition von Cindy und kann mit diesem Konto nicht eingelöst werden.",
-    "wrongRegionGlobal": "Diese Geschenkkarte gilt für die internationale Edition von Cindy und kann mit diesem Konto nicht eingelöst werden.",
+    "wrongRegionCn": "Diese Geschenkkarte gilt für die Festlandchina-Edition von AIbert und kann mit diesem Konto nicht eingelöst werden.",
+    "wrongRegionGlobal": "Diese Geschenkkarte gilt für die internationale Edition von AIbert und kann mit diesem Konto nicht eingelöst werden.",
     "alreadyClaimed": "Diese Geschenkkarte wurde bereits eingelöst.",
     "expired": "Diese Geschenkkarte kann nicht mehr eingelöst werden. Die Frist ist abgelaufen.",
     "voided": "Diese Geschenkkarte wurde für ungültig erklärt.",

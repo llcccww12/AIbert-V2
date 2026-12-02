@@ -5,7 +5,7 @@
  * 架构：
  *   Electron main 进程 ↔ http.Server @ 127.0.0.1:<random-port>
  *                          ├ /mcp/lizi_feishu → FeishuMcpServer factory
- *                          └ /mcp/cindy_memory → MemoryMcpServer factory
+ *                          └ /mcp/aibert_memory → MemoryMcpServer factory
  *
  * 鉴权：bearer token (随机 32 字节 hex)，token 通过 LIZI_MCP_TOKEN env 传给
  * codex 子进程，codex config 用 bearer_token_env_var 引用。
@@ -22,14 +22,14 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createCatalogTransport, type ObservedMcpToolCallResult } from './antigravityToolCatalog.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { runWithLiziMcpSessionContext, type LiziMcpSessionContext } from '@cindy/mcps';
+import { runWithLiziMcpSessionContext, type LiziMcpSessionContext } from '@aibert/mcps';
 
 import {
   createMcpToolResultBucket,
   type Logger,
   type McpToolResultBucket,
   type TakeMcpToolResult,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import {
   createCodexMcpThreadContextStore,
   isSameCodexMcpSessionContext,
@@ -103,7 +103,7 @@ export interface CodexHttpBridge {
 
 export interface StartCodexHttpBridgeOptions {
   /**
-   * 各 MCP server factory，按 codex config 用的名字 keyed (例如 lizi_feishu / cindy_memory)。
+   * 各 MCP server factory，按 codex config 用的名字 keyed (例如 lizi_feishu / aibert_memory)。
    * MCP SDK 的 McpServer/Protocol 实例只能 connect 一个 transport，所以每个
    * streamable-http session 必须拿到独立实例。
    */
@@ -183,25 +183,25 @@ interface BlockedToolCall {
  * 协同 MCP 的远端 server 名单 — codex/cc 两条远端注入路径共享的唯一真源
  * (remote-ssh/codex-remote-mcp.ts 与 maker-host/cc-remote-mcp.ts 都引用它,
  * 不要各自另立常量)。协同注入随 collab 全局开关走, 与 Maker Memory 的
- * cindy_memory 注入 (随 Maker Memory 开关走) 互相独立。
+ * aibert_memory 注入 (随 Maker Memory 开关走) 互相独立。
  */
 export const REMOTE_COLLAB_SERVER_NAMES: ReadonlySet<string> = new Set([
-  'cindy_orca',
+  'aibert_orca',
   'orca_worker_bridge',
 ]);
 /**
  * Maker Memory 的远端 server 名。SSH remote 会话的记忆读写经 bridge 回到
  * 本机 store (per hostId+远端路径 分区, 见 maker-core buildMemoryScopeKey)。
  */
-export const REMOTE_MEMORY_SERVER_NAME = 'cindy_memory';
+export const REMOTE_MEMORY_SERVER_NAME = 'aibert_memory';
 /** Remote helper requires a bound Session and rechecks its live tool surface. */
-export const REMOTE_BOT_HELPER_SERVER_NAME = 'cindy_helper';
+export const REMOTE_BOT_HELPER_SERVER_NAME = 'aibert_helper';
 /**
  * 远端 (SSH remote-forward) 允许暴露的 server 全集 — additionalBearerTokens
  * (persistent token) 认证的请求只能访问这些 server, 鉴权层按它 scope。
- * 放行协同、按 Session 限定能力面的 helper 与 Maker Memory (cindy_memory,
+ * 放行协同、按 Session 限定能力面的 helper 与 Maker Memory (aibert_memory,
  * 2026-07 放行: 工具面固定、只触达本机 maker-memory 目录, 与协同同威胁模型);
- * 拿到 persistent token 的远端进程仍不得经 bridge 初始化 cindy_ssh 等其余
+ * 拿到 persistent token 的远端进程仍不得经 bridge 初始化 aibert_ssh 等其余
  * 本机 server。
  */
 export const REMOTE_ALLOWED_SERVER_NAMES: ReadonlySet<string> = new Set([
@@ -228,7 +228,7 @@ const MAX_TRANSPORTS_PER_OWNER = 8;
 
 /**
  * 「gate 集合 → 远端注入名单」的唯一合成规则:协同段 = available ∩ 协同白名单
- * (collab 开时);memory 段 = cindy_memory (memory 开且 available 含它时)。
+ * (collab 开时);memory 段 = aibert_memory (memory 开且 available 含它时)。
  * cc 注入 (cc-remote-mcp) / codex ensure (codex-remote-mcp) / codex drift 的
  * desired 集合 (available 传白名单全集, 保留「provider 恒注册」假设) 三处
  * 必须同走本函数 — drift 与 ensure 的集合靠构造同源, 不靠注释人肉维持
@@ -581,7 +581,7 @@ async function startCodexHttpBridge(
       }
       // scoped (persistent) token 仅限远端白名单 server:
       // 同一 remote-forward 能摸到完整 /mcp/<name> 路由, 不得经它初始化
-      // cindy_ssh 等其余本机 server — codex-connector P1。
+      // aibert_ssh 等其余本机 server — codex-connector P1。
       const appServer = opts.appServerNames?.includes(serverName) === true;
       const remoteAppServer = isScopedRemoteToken && appServer && appServerIds().includes(serverName);
       if (isScopedRemoteToken && !REMOTE_ALLOWED_SERVER_NAMES.has(serverName) && !remoteAppServer) {
@@ -593,7 +593,7 @@ async function startCodexHttpBridge(
       // A process-wide daemon has no frozen mount policy. App facades
       // may attach upstream credentials only for an explicitly bound Session,
       // including Codex's short-lived discovery lease before thread/start returns.
-      const boundContext = appServer || serverName === 'cindy'
+      const boundContext = appServer || serverName === 'aibert'
         ? sessionTokenCtx ?? (instanceQuery === null ? undefined
           : threadContextStore.getContextForSessionInstanceId(instanceQuery) ?? discoveryContexts.get(instanceQuery))
         : undefined;
@@ -640,7 +640,7 @@ async function startCodexHttpBridge(
         await dispatchToTransport({
           req,
           res,
-          createMcpServer: () => createMcpServer(serverName === 'cindy' ? boundContext : undefined),
+          createMcpServer: () => createMcpServer(serverName === 'aibert' ? boundContext : undefined),
           transports,
           serverName,
           serverNames,
@@ -983,7 +983,7 @@ async function dispatchToTransport(opts: DispatchOpts): Promise<void> {
     existing.lastActivityAt = Date.now();
     // A cindy transport created with a concrete task may expose its private
     // startup catalog. The transport ID alone does not identify that task.
-    if (serverName === 'cindy' && existing.ownerSessionInstanceId &&
+    if (serverName === 'aibert' && existing.ownerSessionInstanceId &&
         existing.ownerSessionInstanceId !== ownerSessionInstanceId) {
       res.statusCode = 401;
       res.end('Session instance mismatch');
@@ -1439,8 +1439,8 @@ async function readJsonBody(
  * each `tools/call` independently for exactly that reason. If such a sibling
  * were allowed to collapse the whole batch to `undefined`, a perfectly
  * well-attributed `tools/call` would run with NO AsyncLocalStorage context, and
- * every built-in provider that reads it (cindy_browser's `__mcpSessionId`,
- * cindy_android, …) would silently fall back to host-side UI-focus inference —
+ * every built-in provider that reads it (aibert_browser's `__mcpSessionId`,
+ * aibert_android, …) would silently fall back to host-side UI-focus inference —
  * i.e. the cross-session routing bug, just reachable only via batches. So
  * threadId-less non-tool messages are skipped here.
  *

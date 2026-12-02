@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "status": "frozen",
+  "profileId": "aibert-production-claude",
+  "aliases": [
+    "aibert-production-cc"
+  ],
+  "profileFile": "profile.example.json",
+  "profileFileSha256": "5fdaebb8823acb63ded5710c04bcbfdaa6db840a486e86df6fece8380ef1376c",
+  "profileDigest": "05a9a25e6b6600942e9954913d0c38ae94378b21e39a2afa8a8175325523c289",
+  "systemPromptDigest": "02bc6bb172c354260549c445df94ec37ab726cf34f8d63cde33e4abbcff99895",
+  "agentBinaryVersion": "2.1.321",
+  "upstreamCommit": "fa3fc88d37d205ea993a67d85612fa9a5436fae5"
+}

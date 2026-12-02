@@ -21,11 +21,11 @@ import { classifySchedulerError } from './errors.js';
 import { isLocalDevice, runOnDevice } from './_devices.js';
 import { schedulePrTriggerSchema, assertWebhookReceiverAvailable, webhookSourceSchema } from './_webhook.js';
 import type { LiziMcpSessionContext, SchedulerMcpDeps } from '../types.js';
-import type { SchedulerToolRegistry } from '../cindy_schedulerToolRegistry.js';
-import type { CreateScheduleInput } from '@cindy/maker-scheduler';
+import type { SchedulerToolRegistry } from '../aibert_schedulerToolRegistry.js';
+import type { CreateScheduleInput } from '@aibert/maker-scheduler';
 import { LOCAL_SCHEDULE_AGENT_DEVICE } from './listModels.js';
 import { attachMultiPrSessionWarning, attachRemoteMultiPrSessionWarning } from './_prSessionGuard.js';
-import { stabilizePreRunHookForCreate } from '@cindy/maker-scheduler';
+import { stabilizePreRunHookForCreate } from '@aibert/maker-scheduler';
 
 export function registerScheduleCreateTool(
   registry: SchedulerToolRegistry,

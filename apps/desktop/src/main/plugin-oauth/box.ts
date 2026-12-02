@@ -8,7 +8,7 @@ import {
   randomBytes,
   type KeyObject,
 } from 'node:crypto';
-import { PLUGIN_OAUTH_SEALED_MAX_BYTES, isPluginOauthBox } from '@cindy/device-link';
+import { PLUGIN_OAUTH_SEALED_MAX_BYTES, isPluginOauthBox } from '@aibert/device-link';
 
 /** Ephemeral X25519 + HKDF/AES-GCM. Relay identity routing remains a trust root. */
 export class OauthBox {

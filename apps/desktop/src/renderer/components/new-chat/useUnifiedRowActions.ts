@@ -23,7 +23,7 @@ import { getProviderModelMemoryOwner } from '@/state/providerModelMemory';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { clampEffortToSupported, type UnifiedModelEntry } from '@cindy/model-providers';
+import { clampEffortToSupported, type UnifiedModelEntry } from '@aibert/model-providers';
 
 import type { AgentKind } from '@/hooks/useAgentCapabilities';
 import type { Effort } from '@/lib/userPreferences.types';

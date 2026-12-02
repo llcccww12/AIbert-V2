@@ -7,7 +7,7 @@ import {
 } from 'react';
 import { AlertCircle, ChevronDown, ChevronRight, Stethoscope, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
 import { NoticeExplainPopover, type NoticeExplainContent } from './notice-explain-popover';

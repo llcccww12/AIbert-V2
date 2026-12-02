@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Image, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { BotGroupAttachment, BotGroupMessageView } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupAttachment, BotGroupMessageView } from '@aibert/maker-shared/botGroupChat';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { useUserBubbleAppearance } from '@/theme/userBubblePreference';
 import { useTheme } from '@/theme';

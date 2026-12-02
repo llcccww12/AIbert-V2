@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { JSONContent } from '@tiptap/core';
 import { clearDraft, getDraft, saveDraft } from '@/lib/composerDraftStore';
 
-import type { Effort, ProviderView } from '@cindy/model-providers';
-import { chatEligibleSourcesForModel, effectiveSourceIdForModel, getModel, isModelSelectableForNewRoute, reconcileInvocationEffort } from '@cindy/model-providers';
+import type { Effort, ProviderView } from '@aibert/model-providers';
+import { chatEligibleSourcesForModel, effectiveSourceIdForModel, getModel, isModelSelectableForNewRoute, reconcileInvocationEffort } from '@aibert/model-providers';
 import { isDeviceModelVisible, resolveFastSupported } from '@/lib/providerModels';
 import * as taskDraft from '@/state/newMakerDraft';
 import type { RemoteProjectTarget } from '@/components/new-chat/AddRemoteProjectDialog';
@@ -31,7 +31,7 @@ import {
   type RemoteDraftDefaults,
 } from '../deviceLinkDraftDefaults';
 import { isSameNewMakerDevice } from '../lib/newMakerRouteState';
-import { isCloudDeviceId } from '@cindy/device-link';
+import { isCloudDeviceId } from '@aibert/device-link';
 import { rememberRemoteDraftDefaults } from '../remoteDraftDefaultsCache';
 
 // Run the real async project-selection and target-transition callbacks. Only their

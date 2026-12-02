@@ -4,7 +4,7 @@
  * 能做的：自己的伙伴调「在本群的权限」，群主/管理员设管理员、转让群主（只转给人）、移出。
  */
 import { useMemo, useState } from 'react';
-import { createBotGroupMemberSearch } from '@cindy/maker-shared/botGroupMemberSearch';
+import { createBotGroupMemberSearch } from '@aibert/maker-shared/botGroupMemberSearch';
 import { MoreHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 

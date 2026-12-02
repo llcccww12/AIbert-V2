@@ -3,7 +3,7 @@ import { AppFrame, forbid, mountPage, subscription } from '../../ui-page/harness
 import { BotHomeComputerSetting } from '../../../src/renderer/features/bots/BotHomeComputerSetting';
 import { RemoteBotSettings } from '../../../src/renderer/features/bots/RemoteBotSettings';
 import i18n from '../../../src/renderer/i18n';
-import { REMOTE_RESOURCE_GET_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_GET_CHANNEL } from '@aibert/device-link';
 
 const cloud = { deviceId: 'cloud-device-000000000000000000000001', name: 'Cloud Cindy', online: true };
 const buddy = { id: 'fixture-buddy', name: 'Mia' };

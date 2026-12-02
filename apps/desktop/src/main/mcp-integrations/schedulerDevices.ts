@@ -1,12 +1,12 @@
-import { DeviceLinkError, type InvokeResultPayload } from '@cindy/device-link';
-import type { MobileAgentCapabilities } from '@cindy/maker-shared/agent-capabilities';
-import { parseScheduleUnsupportedReason } from '@cindy/maker-shared/schedule-errors';
-import type { SchedulerDevice, SchedulerRemoteDeps, SchedulerRemoteOp } from '@cindy/mcps';
+import { DeviceLinkError, type InvokeResultPayload } from '@aibert/device-link';
+import type { MobileAgentCapabilities } from '@aibert/maker-shared/agent-capabilities';
+import { parseScheduleUnsupportedReason } from '@aibert/maker-shared/schedule-errors';
+import type { SchedulerDevice, SchedulerRemoteDeps, SchedulerRemoteOp } from '@aibert/mcps';
 import { classifyRemoteHistoryError } from './remoteChatHistory.js';
 import { scheduleRefusalLabel } from './scheduleRefusalLabelsCore.js';
 
 /**
- * cindy_scheduler 的跨电脑 adapter。复用用户在远程控制里操作定时任务的同一组
+ * aibert_scheduler 的跨电脑 adapter。复用用户在远程控制里操作定时任务的同一组
  * `maker:schedule:*` channel 与授权（同账号、对方在线且已开启远程控制），不新增 wire。
  * 建链与连接恢复沿用 remoteInvoke 的既有策略（与目标电脑没有链路时会先建链）；本层不另加
  * 重试或缓存，单次请求失败只影响这一次调用。

@@ -4,8 +4,8 @@
  * deduplicated by local message id, resumed from a cursor after each successful import.
  */
 import { createHash } from 'node:crypto';
-import { isSubagentParentToolUseId } from '@cindy/maker-shared/message-render';
-import { messageSourceSenderFromMeta } from '@cindy/maker-shared/message-source';
+import { isSubagentParentToolUseId } from '@aibert/maker-shared/message-render';
+import { messageSourceSenderFromMeta } from '@aibert/maker-shared/message-source';
 import { imChannelDisplayName } from '../../shared/imMessageSource.js';
 import { visibleMessageText } from '../localDb/conversationSearch.pure.js';
 import type { CompanionCloudState } from './state.js';

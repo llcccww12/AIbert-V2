@@ -1,4 +1,4 @@
-import { MAX_TRANSPORT_MESSAGE_BYTES } from '@cindy/device-link';
+import { MAX_TRANSPORT_MESSAGE_BYTES } from '@aibert/device-link';
 
 export const TEXT_PREVIEW_LIMIT_MB = 10;
 export const TEXT_PREVIEW_MAX_BYTES = TEXT_PREVIEW_LIMIT_MB * 1024 * 1024;

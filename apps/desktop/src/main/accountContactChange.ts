@@ -22,7 +22,7 @@ import {
   type ContactChangeCodeSent,
   type ContactChangeTarget,
   type ContactChangeTicket,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 
 import {
   parseDesktopContactChangeCode,

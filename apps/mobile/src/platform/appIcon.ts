@@ -4,7 +4,7 @@ import {
   appIconAlternateName,
   appIconFromAlternateName,
   type AppIcon,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 
 interface NativeAppIconState {
   supported: boolean;
@@ -28,7 +28,7 @@ export interface AppIconState {
 
 function nativeAppIcon(): NativeAppIcon | null {
   try {
-    return requireOptionalNativeModule<NativeAppIcon>('CindyAppIcon');
+    return requireOptionalNativeModule<NativeAppIcon>('AIbertAppIcon');
   } catch {
     return null;
   }

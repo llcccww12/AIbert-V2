@@ -5,8 +5,8 @@ import type { MessageContentLayout } from './messageContentLayout';
 import { buildSelectableMarkdownBlockHtml, buildSelectableMarkdownCss } from './selectableMarkdownHtml';
 import { withHtmlPreviewCsp } from './htmlPreviewCsp';
 import { classifyInlineCodePathCandidate } from './chatPathCandidate';
-import { isCindyDeepLinkUrl, parseProjectDeepLinkUrl, parseSessionDeepLinkUrl, projectDisplayName } from './sessionLinks';
-import { parseSettingsNavigationUrl } from '@cindy/maker-shared/settings-navigation';
+import { isMobileDeepLinkUrl, parseProjectDeepLinkUrl, parseSessionDeepLinkUrl, projectDisplayName } from './sessionLinks';
+import { parseSettingsNavigationUrl } from '@aibert/maker-shared/settings-navigation';
 import { fontWeight, lineHeight, radius, spacing, typeScale, type ThemeColors } from '@/theme/tokens';
 
 export interface TableMessageLink { id: string; inline: MobileMarkdownInline; text: string; code: boolean }
@@ -47,7 +47,7 @@ export function buildTableMessageContent(blocks: readonly MobileMarkdownBlock[],
     if (inline.type !== 'link' && inline.type !== 'code') return undefined;
     if (inline.type === 'code' && !classifyInlineCodePathCandidate(inline.text)) return undefined;
     const text = inline.text;
-    if (inline.type === 'link' && isCindyDeepLinkUrl(inline.url)
+    if (inline.type === 'link' && isMobileDeepLinkUrl(inline.url)
       && !parseSessionDeepLinkUrl(inline.url) && !parseSettingsNavigationUrl(inline.url)) {
       const explicit = inline.text.trim() && inline.text.trim() !== inline.url ? inline.text.trim() : null;
       const project = explicit ? null : parseProjectDeepLinkUrl(inline.url);

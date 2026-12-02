@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { registerMakerAuthHandlers, type AuthLoginController } from '../../../desktop/src/main/maker-ipc/authHandlers.js';
 import type { IpcHandler } from '../../../desktop/src/main/maker-ipc/ipcHandlerRegistry.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../../desktop/src/main/appSessionState.js';

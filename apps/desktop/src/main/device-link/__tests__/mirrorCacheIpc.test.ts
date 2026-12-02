@@ -6,7 +6,7 @@
  * 「一条里塞任意大字符串」)。`clear` 只接受非空 deviceId、绝不触发整体清,也在这里钉住。
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { sharedTaskGuestPeer, sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskGuestPeer, sharedTaskHostPeer } from '@aibert/device-link';
 
 vi.mock('electron', () => ({
   app: {

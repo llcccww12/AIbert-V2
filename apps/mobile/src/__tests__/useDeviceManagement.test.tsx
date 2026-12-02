@@ -2,7 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { DeviceView } from '@cindy/device-link';
+import type { DeviceView } from '@aibert/device-link';
 import { i18n } from '@/i18n';
 import { apiFetchRaw, registerAccountUnavailableHandler } from '@/api/client';
 import { useDeviceManagement } from '@/device-link/useDeviceManagement';

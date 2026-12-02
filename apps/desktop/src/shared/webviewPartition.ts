@@ -31,10 +31,10 @@ export const LOGIN_CAPTCHA_CANCEL_RESULT_CODE = 'cancelled';
 export const LOGIN_CAPTCHA_CANCEL_HASH =
   `#cindy-captcha=err.${LOGIN_CAPTCHA_CANCEL_RESULT_CODE}`;
 
-import { CAPTCHA_CHALLENGE_PAGE_PATH } from '@cindy/auth-client';
+import { CAPTCHA_CHALLENGE_PAGE_PATH } from '@aibert/auth-client';
 
 /**
- * auth-server 托管挑战页的固定路径(wire 契约单一来源在 @cindy/auth-client,
+ * auth-server 托管挑战页的固定路径(wire 契约单一来源在 @aibert/auth-client,
  * 双端共用)。完整 URL = authApiBaseUrl + 本路径 + query,由 main 惰性拼出;
  * webview hardener 也用它做附加/导航的路径白名单。
  */

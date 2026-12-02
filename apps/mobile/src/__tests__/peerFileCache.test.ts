@@ -90,7 +90,7 @@ import { createPeerFileCache } from "@/device-link/peerFileCache";
 import { createMobileHtmlPreviewCache } from '@/session/mobileHtmlPreviewCache';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { File } from 'expo-file-system';
-import { FILE_PEER_MAX_BYTES, sharedTaskHostPeer } from '@cindy/device-link';
+import { FILE_PEER_MAX_BYTES, sharedTaskHostPeer } from '@aibert/device-link';
 import { remoteFileMediaUrl } from '@/session/fileBrowserGallery';
 import {
   clearPeerMedia,

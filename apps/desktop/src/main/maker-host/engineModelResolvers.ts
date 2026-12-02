@@ -10,8 +10,8 @@
  * because the catalog changes with the account and every catalog refresh.
  */
 
-import type { AgentDeps } from '@cindy/maker-core';
-import type { Catalog } from '@cindy/model-providers';
+import type { AgentDeps } from '@aibert/maker-core';
+import type { Catalog } from '@aibert/model-providers';
 
 import { readModelContextLimit, resolveModelCompactionPct } from './model-context-limit-store.js';
 import {

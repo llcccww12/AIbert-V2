@@ -13,7 +13,7 @@ import {
   type Catalog,
   type OAuthProviderDescriptor,
   type ProviderMediaModel,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   voiceModelKey,
   isSpeechSpeedSupported,

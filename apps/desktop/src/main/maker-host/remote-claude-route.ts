@@ -29,8 +29,8 @@ import { isClaudeSubscriptionProviderId } from './subscription-account-auth.js';
  * 会话会落到网关路径 —— 与升级前「远端恒网关」一致。
  */
 
-import type { RemoteClaudeRoute } from '@cindy/maker-core';
-import type { RoutingDecision } from '@cindy/anthropic-compat-proxy';
+import type { RemoteClaudeRoute } from '@aibert/maker-core';
+import type { RoutingDecision } from '@aibert/anthropic-compat-proxy';
 
 import { readClaudeApiKey } from './auth-adapters.js';
 import {

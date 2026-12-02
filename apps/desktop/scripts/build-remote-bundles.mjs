@@ -28,7 +28,7 @@ const MONOREPO_ROOT = resolve(DESKTOP_ROOT, '..', '..');
 // expects to find it relative to apps/desktop/.
 const TARGETS = [
   {
-    pkgName: '@cindy/agent-net',
+    pkgName: '@aibert/agent-net',
     dependencyDirs: ['agent-net-protocol', 'agent-net-relay', 'agent-net-core', 'device-link-protocol'].map((name) => resolve(MONOREPO_ROOT, 'packages', name)),
     pkgDir: resolve(MONOREPO_ROOT, 'packages', 'agent-net'),
     bundleFile: 'dist/node-worker.mjs',
@@ -36,7 +36,7 @@ const TARGETS = [
     destFile: 'node-worker.mjs',
   },
   {
-    pkgName: '@cindy/agent-net-relay',
+    pkgName: '@aibert/agent-net-relay',
     dependencyDirs: [resolve(MONOREPO_ROOT, 'packages', 'agent-net-protocol')],
     pkgDir: resolve(MONOREPO_ROOT, 'packages', 'agent-net-relay'),
     bundleFile: 'dist/relay.mjs',
@@ -44,7 +44,7 @@ const TARGETS = [
     destFile: 'relay.mjs',
   },
   {
-    pkgName: '@cindy/agent-net-core',
+    pkgName: '@aibert/agent-net-core',
     dependencyDirs: [resolve(MONOREPO_ROOT, 'packages', 'agent-net-core', 'wasm')],
     pkgDir: resolve(MONOREPO_ROOT, 'packages', 'agent-net-core'),
     bundleFile: 'dist/core.wasm',
@@ -52,14 +52,14 @@ const TARGETS = [
     destFile: 'core.wasm',
   },
   {
-    pkgName: '@cindy/maker-cc-manager',
+    pkgName: '@aibert/maker-cc-manager',
     pkgDir: resolve(MONOREPO_ROOT, 'packages', 'maker-cc-manager'),
     bundleFile: 'dist/cc-mgr.mjs',
     destDir: resolve(DESKTOP_ROOT, 'resources', 'cc-manager'),
     destFile: 'cc-mgr.mjs',
   },
   {
-    pkgName: '@cindy/anthropic-compat-proxy',
+    pkgName: '@aibert/anthropic-compat-proxy',
     dependencyDirs: [resolve(MONOREPO_ROOT, 'packages', 'model-compat')],
     pkgDir: resolve(MONOREPO_ROOT, 'packages', 'anthropic-compat-proxy'),
     bundleFile: 'dist/proxy.mjs',
@@ -67,7 +67,7 @@ const TARGETS = [
     destFile: 'proxy.mjs',
   },
   {
-    pkgName: '@cindy/remote-file-service',
+    pkgName: '@aibert/remote-file-service',
     pkgDir: resolve(MONOREPO_ROOT, 'packages', 'remote-file-service'),
     bundleFile: 'dist/file-service.mjs',
     destDir: resolve(DESKTOP_ROOT, 'resources', 'remote-file-service'),
@@ -75,7 +75,7 @@ const TARGETS = [
   },
   {
     // 自建中转:部署到用户服务器的同一个中转内核(docs/self-hosted-relay-plan.md)。
-    pkgName: '@cindy/device-link-relay',
+    pkgName: '@aibert/device-link-relay',
     dependencyDirs: [
       resolve(MONOREPO_ROOT, 'packages', 'device-link'),
       resolve(MONOREPO_ROOT, 'packages', 'device-link-protocol'),
@@ -86,7 +86,7 @@ const TARGETS = [
     destFile: 'relay.mjs',
   },
   {
-    pkgName: '@cindy/maker-pi-manager',
+    pkgName: '@aibert/maker-pi-manager',
     pkgDir: resolve(MONOREPO_ROOT, 'packages', 'maker-pi-manager'),
     bundleFile: 'dist/pi-manager.mjs',
     destDir: resolve(DESKTOP_ROOT, 'resources', 'pi-manager'),

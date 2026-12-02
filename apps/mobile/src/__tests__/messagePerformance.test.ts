@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import type { AgentTaskUpdate } from '@cindy/maker-shared/agent-task';
+import type { AgentTaskUpdate } from '@aibert/maker-shared/agent-task';
 import { describe, expect, it } from 'vitest';
 import { buildMobileMessageRenderItems, type MobileMessageRenderItem } from '@/session/messageRenderModel';
 import { reconcileMobileMessageRenderItems } from '@/session/messageRenderReconcile';

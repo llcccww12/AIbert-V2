@@ -1,5 +1,5 @@
 import { app } from 'electron';
-import { REMOTE_DESKTOP_OFFER_BUDGET } from '@cindy/device-link';
+import { REMOTE_DESKTOP_OFFER_BUDGET } from '@aibert/device-link';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';

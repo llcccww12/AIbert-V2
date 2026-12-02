@@ -1,7 +1,7 @@
 import http from 'node:http';
 import type { ListenOptions } from 'node:net';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { PluginOauthOffer } from '@cindy/device-link';
+import type { PluginOauthOffer } from '@aibert/device-link';
 import { listenForOauthCallback } from '../loopbackListener.js';
 
 import { ephemeralCallbackPorts } from './ephemeralCallbackPorts.js';

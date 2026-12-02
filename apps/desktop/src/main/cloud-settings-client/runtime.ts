@@ -8,7 +8,7 @@ import {
   type WebContents,
 } from 'electron';
 import { z } from 'zod';
-import { CindyAuthClient } from '@cindy/auth-client';
+import { AIbertAuthClient } from '@aibert/auth-client';
 import { getResolvedMainLocale } from '../i18n.desktop';
 import * as auth from '../authManager';
 import { getClientEndpointForRealm } from '../clientEndpointsService';
@@ -89,7 +89,7 @@ export function registerCloudSettingsClientIpc(windowDeps?: {
       const baseUrl = getClientEndpointForRealm(region, 'authApiBaseUrl');
       return {
         baseUrl,
-        client: new CindyAuthClient({
+        client: new AIbertAuthClient({
           baseUrl,
           region,
           deviceId,

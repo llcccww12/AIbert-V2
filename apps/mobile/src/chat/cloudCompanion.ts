@@ -4,10 +4,10 @@ import { deviceDisplayName } from '@/device-link/deviceName';
  * 打开云端对话、同一伙伴只在主力电脑名下列一行（没见过的主力电脑补一行离线入口）、换电脑后的等待与超时。
  * 不触碰网络或界面，便于单测。
  */
-import { isMobilePlatform } from '@cindy/maker-shared/device-list';
-import type { RemoteResourceAvatar } from '@cindy/device-link';
+import { isMobilePlatform } from '@aibert/maker-shared/device-list';
+import type { RemoteResourceAvatar } from '@aibert/device-link';
 import type { HostedRemoteCollectionItem } from '@/device-link/remoteResources';
-import type { BotGroupAttachment } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupAttachment } from '@aibert/maker-shared/botGroupChat';
 import { chatCursor, chatMessageAttachments, chatMessageText, type ChatActor, type ChatMessage, type ChatSetHomeResult } from './chatServerClient';
 
 /** How long the phone waits for the new main computer to list the companion. */

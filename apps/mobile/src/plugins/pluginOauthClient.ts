@@ -7,7 +7,7 @@ import {
   type PluginOauthPeerIdentity,
   type PluginOauthHello,
   type PluginOauthRequest,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import {
   MobileOauthBox,
   encodeOauthBytes,

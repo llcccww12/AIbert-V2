@@ -12,10 +12,10 @@
  * - tier：unit（纯函数，端口全部是假实现）。
  */
 import { describe, expect, it } from 'vitest';
-import type { Catalog } from '@cindy/model-providers';
+import type { Catalog } from '@aibert/model-providers';
 
 import { projectSubscriptionPoolCatalog, type SubscriptionPoolCatalogPorts } from '../subscriptionPoolCatalog.js';
-import { BUNDLED_CATALOG } from '@cindy/model-providers';
+import { BUNDLED_CATALOG } from '@aibert/model-providers';
 import { getActiveCatalogWithClaudeModels, getActiveCatalogWithCodexModels } from '../active-catalog.js';
 import { createProviderService } from '../provider-service.js';
 import { resolveScheduledModelSelection } from '../../maker-ipc/scheduledModelSelection.js';

@@ -5,7 +5,7 @@ import { Image, Linking, Pressable, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import * as Application from 'expo-application';
 import { useTranslation } from 'react-i18next';
-import { youtubeVideo } from '@cindy/maker-shared/rich-answer';
+import { youtubeVideo } from '@aibert/maker-shared/rich-answer';
 import { Text } from '@/components/AppText';
 import { useTheme } from '@/theme';
 import { allowWebsiteNavigation } from './browserAddress';
@@ -27,7 +27,7 @@ function YoutubePreview({ video, title }: { video: NonNullable<ReturnType<typeof
   return <View onLayout={event => setWidth(event.nativeEvent.layout.width)}>
     {active ? <WebView
       key={video.embed}
-      source={{ uri: video.embed, headers: { Referer: `https://${Application.applicationId ?? 'com.xd.cindy'}/` } }}
+      source={{ uri: video.embed, headers: { Referer: `https://${Application.applicationId ?? 'com.aibert.mobile'}/` } }}
       style={{ width: '100%', height: Math.max(200, width * 9 / 16), backgroundColor: colors.surface }}
       nestedScrollEnabled
       allowsInlineMediaPlayback

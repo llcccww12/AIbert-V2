@@ -39,7 +39,7 @@ vi.mock('@/lib/toast', () => ({
 vi.mock('../plugins', () => ({}));
 
 const installedGhostsMock = vi.hoisted(() => ({ list: [] as unknown[] }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({
   useInstalledGhosts: () => installedGhostsMock.list,
   readInstalledGhostsSnapshot: () => installedGhostsMock.list,
 }));
@@ -72,7 +72,7 @@ vi.mock('../lib/rsbBrowserBridge', async () => {
 import { openSubagentsTab } from '../lib/openSubagentsTab';
 import { startSubagentTabDiscovery } from '../../cc-agent/subagentTabDiscovery';
 import { RightSidebarShell } from '../RightSidebarShell';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import '../plugins/plugin-task';
 import { BrowserTabBody } from '../plugins/web-browser/BrowserTabBody';
 import { InlineHtmlPreview } from '../plugins/file-browser/InlineHtmlPreview';
@@ -1061,7 +1061,7 @@ describe('RightSidebarShell empty state', () => {
   // Merge regression: resource-backed task UI needs no classic taskView, but
   // taskView.remote must never make the resource body run for a remote task.
   it('mounts approved resource task UI only for a confirmed local task', async () => {
-    const ui = await import('@/cindy-brain/PluginUiView');
+    const ui = await import('@/plugin-runtime/PluginUiView');
     const resource = vi.spyOn(ui, 'PluginUiView').mockImplementation(() => createElement('div', { 'data-testid': 'resource-task-body' }));
     try {
 

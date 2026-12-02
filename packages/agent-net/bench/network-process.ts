@@ -22,8 +22,8 @@ import { readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { startAgentNetRelay } from '@cindy/agent-net-relay';
-import { initializeRelay, startRelayServer } from '@cindy/device-link-relay';
+import { startAgentNetRelay } from '@aibert/agent-net-relay';
+import { initializeRelay, startRelayServer } from '@aibert/device-link-relay';
 import { LinkDirection, startShapedProxy, startUdpProxy, type LinkProfile } from './network.js';
 
 type Meter = { bytes: number; udpBytes: number; dropped: number };

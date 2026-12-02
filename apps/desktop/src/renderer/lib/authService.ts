@@ -1,5 +1,5 @@
 import type { AlbertAccountProfile } from '../../shared/albertAccountProfile';
-import type { AuthFlowState } from '@cindy/auth-client';
+import type { AuthFlowState } from '@aibert/auth-client';
 import {
   readHostUnavailableReason,
   type HostUnavailable,

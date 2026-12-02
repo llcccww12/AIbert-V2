@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import timers from 'node:timers/promises';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import { hostOutbound } from '../outbound.mjs';
 import { createHostPiKernelManager, createHostPiKernelProvider } from './pi-kernel.js';
 

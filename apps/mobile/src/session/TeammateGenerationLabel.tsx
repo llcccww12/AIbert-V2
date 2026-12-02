@@ -1,5 +1,5 @@
-import { readWorkingPhase } from '@cindy/maker-shared';
-import type { RemoteResourceDisplay } from '@cindy/device-link';
+import { readWorkingPhase } from '@aibert/maker-shared';
+import type { RemoteResourceDisplay } from '@aibert/device-link';
 import { useTheme, typeScale, lineHeight, fontWeight } from '@/theme';
 import { useCompanionGenerationCopy } from './useCompanionGenerationCopy';
 import { WorkingStatusText } from './WorkingStatusText';

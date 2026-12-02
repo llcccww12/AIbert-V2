@@ -1,6 +1,6 @@
 import { Script } from 'node:vm';
 import { defaultTreeAdapter, parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
-import { MCP_APP_RESOURCE_PRESENTED_SCRIPT } from '@cindy/maker-shared/mcp-apps';
+import { MCP_APP_RESOURCE_PRESENTED_SCRIPT } from '@aibert/maker-shared/mcp-apps';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { mcpAppDirectSandboxDocument } from '../sandboxBridge.js';
 

@@ -3,7 +3,7 @@
  * Node Host. Bodies moved from createDesktopProviderService.ts; platform readers
  * and the in-memory catalog publisher are ports. Runtime imports stay in bindings.
  */
-import type { Catalog } from '@cindy/model-providers';
+import type { Catalog } from '@aibert/model-providers';
 import type { readPool, readProviderBoundAccountIds } from '../subscription-accounts/store.js';
 import type { readMergedProviderAccount, accountProviderId, readCreatedSubscriptionProvidersIfReadable } from '../subscription-accounts/placement.js';
 import type { readSubscriptionPoolCodexModels, readSubscriptionPoolClaudeModels } from '../subscription-accounts/runtime.js';

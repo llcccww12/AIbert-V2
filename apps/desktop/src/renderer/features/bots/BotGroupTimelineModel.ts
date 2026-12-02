@@ -11,7 +11,7 @@
  *   每个自然日一条日期分隔。
  * - 多人群的显示名「伙伴名 (主人昵称)」与人类成员的「某某的主人」小标。
  */
-import { collectBotTimelineDateDividers, isSameBotTimelineDay } from '@cindy/maker-shared/botTimeline';
+import { collectBotTimelineDateDividers, isSameBotTimelineDay } from '@aibert/maker-shared/botTimeline';
 import type {
   BotGroupAttachment,
   BotGroupDetail,
@@ -24,7 +24,7 @@ import type {
   BotGroupThreadSummary,
 } from '../../../shared/botGroupChat';
 import type { BotGroupOutboxEntry } from './botGroupOutbox';
-import { chatGroupHumanDisplayName } from '@cindy/maker-shared/botGroupPresentation';
+import { chatGroupHumanDisplayName } from '@aibert/maker-shared/botGroupPresentation';
 import { mergeBotGroupMessages, mergeBotGroupPlans } from './botGroupPresentation';
 
 /** `pending` retains the local row until its authorized echo; `sendConfirmed` ends sending on receipt. */

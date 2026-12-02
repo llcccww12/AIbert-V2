@@ -1,7 +1,7 @@
 import { beginProvidersRefresh, commitProvidersSnapshot } from '../../../src/renderer/lib/providersSnapshotStore';
 import { getDataOwnerGeneration } from '../../../src/renderer/contexts/dataOwnerGeneration';
 import { ModelSelector } from '../../../src/renderer/components/new-chat/ModelSelector';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { ctx, mountPage, subscription } from '../../ui-page/harness';
 import {
   ModelSourceDetails,

@@ -1,7 +1,7 @@
 import {
   LIVE_TASK_PRIORITY,
   liveTaskPriorityRank,
-} from '@cindy/maker-shared/live-task-priority';
+} from '@aibert/maker-shared/live-task-priority';
 import type { RemoteSessionListItem } from './sessionList';
 
 /** 与桌面任务排序同三档:创建时间不随消息 / 状态更新改序。 */

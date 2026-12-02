@@ -1,4 +1,4 @@
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 /** One projection for counts, grouping and row appearance. Saved choice never implies readiness. */
 export function modelManagementState(

@@ -77,11 +77,11 @@
       "options": {
         "none": "無",
         "custom": "自擇桌布",
-        "cindy-whisper": "私語",
-        "cindy-night-glance": "夜闌回眸",
-        "cindy-scarlet-stroll": "赤夜緩步",
-        "cindy-neon": "霓裳側影",
-        "cindy-prism": "稜鏡碎玉"
+        "whisper": "私語",
+        "night-glance": "夜闌回眸",
+        "scarlet-stroll": "赤夜緩步",
+        "neon": "霓裳側影",
+        "prism": "稜鏡碎玉"
       }
     },
     "userBubble": {
@@ -114,8 +114,8 @@
       "options": {
         "default": "常例",
         "cat": "玄貓",
-        "wordmark": "Cindy 字標",
-        "mark": "Cindy 符記"
+        "wordmark": "AIbert 字標",
+        "mark": "AIbert 符記"
       }
     }
   },
@@ -197,13 +197,13 @@
     "sectionTitle": "告",
     "taskDone": "訊與差事之告",
     "taskDoneHint": "有新訊，或差事畢、有謬、待君回覆時告君。",
-    "permissionDenied": "告之權柄未開，請於系統設定中允許 Cindy 傳送通知。",
+    "permissionDenied": "告之權柄未開，請於系統設定中允許 AIbert 傳送通知。",
     "unregisterQueued": "已闔，連網後自動完成註銷。",
     "preview": "示訊之先覽",
     "background": "背景通知",
     "backgroundActive": "方於背景收訊",
     "backgroundStop": "止收",
-    "backgroundHint": "Google 推播或不可用時，Cindy 自維背景之連，連通時常駐示之。",
+    "backgroundHint": "Google 推播或不可用時，AIbert 自維背景之連，連通時常駐示之。",
     "googleUnavailable": "Google 推播暫不可用，將依通知之設維背景之連。",
     "backgroundModes": {
       "auto": "自動",
@@ -211,8 +211,8 @@
       "off": "關閉"
     },
     "actionReplyPlaceholder": "書覆",
-    "actionNotDelivered": "未達電腦，請啟 Cindy 處之。",
-    "actionReplyNotDelivered": "覆未發出，請啟 Cindy 再發：{{text}}",
+    "actionNotDelivered": "未達電腦，請啟 AIbert 處之。",
+    "actionReplyNotDelivered": "覆未發出，請啟 AIbert 再發：{{text}}",
     "actionRequestEnded": "此請已決，或已逾期。"
   },
   "about": {
@@ -280,9 +280,6 @@
     "sectionTitle": "備案資訊",
     "privacyPolicy": "隱私政策",
     "userAgreement": "使用者協議",
-    "view": "覽",
-    "openPrivacyPolicy": "啟隱私政策",
-    "openUserAgreement": "啟使用者協議",
     "appFilingNumber": "App 備案號",
     "analytics": "使用統計",
     "analyticsHint": "啟此項，則以匿名代號代帳號 ID，參裝置識別符，察啟用與回訪之況，以改進本品。儲值別用代號。君之言談、卷冊與提示詞皆不在所報之列。\n舊錄載原帳號 ID。能閱舊錄者，或可循同一裝置識別符，以新代號知原帳號。",
@@ -339,7 +336,7 @@
     "deleteConfirmTitle": "刪此詞條？",
     "deleteConfirmMessage": "將自各已同步裝置詞典中刪去「{{term}}」。",
     "editableHint": "所改經線上電腦同步諸裝置；離線時仍可閱覽搜尋本機快取。",
-    "upgradeDesktopHint": "請升級電腦端 Cindy 方可於手機編輯；今仍可覽快取詞典。"
+    "upgradeDesktopHint": "請升級電腦端 AIbert 方可於手機編輯；今仍可覽快取詞典。"
   },
   "voiceSpeakerFilter": {
     "actionFailed": "操作未能存，請再試。",
@@ -451,7 +448,7 @@
   "handheld": {
     "sectionTitle": "掌機",
     "label": "掌機之式",
-    "entryHint": "於遊戲掌機上以手把馭 Cindy，長按語音鍵即可言。",
+    "entryHint": "於遊戲掌機上以手把馭 AIbert，長按語音鍵即可言。",
     "on": "已啟",
     "off": "未啟",
     "openAccessibility": "啟「掌機之式」之設",
@@ -468,8 +465,8 @@
     "display": {
       "title": "屏",
       "secondary": "示於副屏",
-      "hint": "啟之，則 Cindy 移至副屏（如雙屏掌機之下屏）；罷掌機之式，則歸主屏。",
-      "none": "此裝置唯一屏，Cindy 自適其尺寸。",
+      "hint": "啟之，則 AIbert 移至副屏（如雙屏掌機之下屏）；罷掌機之式，則歸主屏。",
+      "none": "此裝置唯一屏，AIbert 自適其尺寸。",
       "current": "今之屏",
       "single": "主屏"
     },
@@ -570,15 +567,15 @@
     "changeMainDirectory": "更改"
   },
   "navigation": {
-    "unavailable": "未能開啟彼機設定。請驗其在線且已允遠控；版本舊則先更新 Cindy。"
+    "unavailable": "未能開啟彼機設定。請驗其在線且已允遠控；版本舊則先更新 AIbert。"
   },
   "qrLogin": {
     "scanTitle": "掃碼登門",
-    "hintLogin": "掃電腦上 Cindy 所示之碼",
-    "hintLoginDetail": "電腦上：側欄頭像旁手機之標 →「遠端控制 Cindy」",
+    "hintLogin": "掃電腦上 AIbert 所示之碼",
+    "hintLoginDetail": "電腦上：側欄頭像旁手機之標 →「遠端控制 AIbert」",
     "cameraNeeded": "須用相機以掃碼",
     "grantCamera": "許用相機",
     "openSettings": "啟系統設定",
-    "wrongCode": "此非 Cindy 登門之碼"
+    "wrongCode": "此非 AIbert 登門之碼"
   }
 }

@@ -13,12 +13,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Endpoint, type Connection, type RecvStream } from '@cindy/agent-net-core/node';
-import { approveJoin, createDelegation, createJoinRequest, createPrivateNetwork, generateIdentity, identityFromSeed, signature, startAgentNetRelay, verifyCertificate, verifyDelegation } from '@cindy/agent-net-relay';
-import { AgentNetClient, submitJoin, uploadEncryptedMedia, openEncryptedMedia, sealNotification } from '@cindy/agent-net-relay/client';
-import { notificationKeyPayload, delegationPayload } from '@cindy/agent-net-protocol';
-import { DeviceLinkClient, providerShareHostPeer, sharedTaskHostPeer, type InvokePayload } from '@cindy/device-link';
-import { PROTOCOL_VERSION } from '@cindy/device-link-protocol';
+import { Endpoint, type Connection, type RecvStream } from '@aibert/agent-net-core/node';
+import { approveJoin, createDelegation, createJoinRequest, createPrivateNetwork, generateIdentity, identityFromSeed, signature, startAgentNetRelay, verifyCertificate, verifyDelegation } from '@aibert/agent-net-relay';
+import { AgentNetClient, submitJoin, uploadEncryptedMedia, openEncryptedMedia, sealNotification } from '@aibert/agent-net-relay/client';
+import { notificationKeyPayload, delegationPayload } from '@aibert/agent-net-protocol';
+import { DeviceLinkClient, providerShareHostPeer, sharedTaskHostPeer, type InvokePayload } from '@aibert/device-link';
+import { PROTOCOL_VERSION } from '@aibert/device-link-protocol';
 import { AgentNetSocket } from '../socket.js';
 import { AgentNetSocket as PortableSocket } from '../portableSocket.js';
 import { NativeTransport, type NativeEnginePort } from '../nativeTransport.js';
@@ -213,10 +213,10 @@ it.skipIf(!library)('derives the Node identity and exchanges Noise-protected UDP
 }, 15_000);
 
 it.skipIf(!library)('runs real DeviceLinkClient requests and a multi-megabyte result through the shared native socket and private relay', async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'cindy-agent-net-native-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'aibert-agent-net-native-'));
   cleanups.push(async () => {
     if (path.dirname(path.resolve(directory)) !== path.resolve(tmpdir())
-      || !path.basename(directory).startsWith('cindy-agent-net-native-')) throw new Error('UNSAFE_TEST_DIRECTORY');
+      || !path.basename(directory).startsWith('aibert-agent-net-native-')) throw new Error('UNSAFE_TEST_DIRECTORY');
     await rm(directory, { recursive: true, force: true });
   });
   const owner = generateIdentity('a-node-host');
@@ -470,10 +470,10 @@ it.skipIf(!library)('runs real DeviceLinkClient requests and a multi-megabyte re
  *   结果一直不到；手机不宣告 v2 时大结果不走流。
  * - tier：integration，真实回环中转与 UDP，不开局域网发现。 */
 it.skipIf(!library)('carries sessions on the real native engine, relays them over UDP, over the binary bridge, and on an older native build', async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), 'cindy-agent-net-native-'));
+  const directory = await mkdtemp(path.join(tmpdir(), 'aibert-agent-net-native-'));
   cleanups.push(async () => {
     if (path.dirname(path.resolve(directory)) !== path.resolve(tmpdir())
-      || !path.basename(directory).startsWith('cindy-agent-net-native-')) throw new Error('UNSAFE_TEST_DIRECTORY');
+      || !path.basename(directory).startsWith('aibert-agent-net-native-')) throw new Error('UNSAFE_TEST_DIRECTORY');
     await rm(directory, { recursive: true, force: true });
   });
   // The phone has the lower id, so it is the side that dials (PortableSocket.dialRoster), as when it opens a computer.
@@ -510,7 +510,7 @@ it.skipIf(!library)('carries sessions on the real native engine, relays them ove
     await peer.call({ seed, context, deviceId: member.deviceId, enhancedTransport: build !== 'older' }, 'create');
     const newOps: string[] = [], commands: string[] = [];
     let ioCalls = 0, work = false;
-    // As CindyAgentNetModule: the engine's own turn, and `io` that first waits for the engine to have something for JS.
+    // As AIbertAgentNetModule: the engine's own turn, and `io` that first waits for the engine to have something for JS.
     const turn = async () => {
       const state = await peer.call(null, 'pump') as number;
       if (state < 0) throw new Error('NATIVE_ENGINE_FAILURE');

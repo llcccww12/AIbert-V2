@@ -34,7 +34,7 @@ import {
   effectiveSourceIdForModel,
   getModel,
   isCodexGatewayWireModel,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import * as sessionService from '@/lib/sessionService';
 import type { Session } from '@/lib/ccAgent.types';
 import { cn } from '@/lib/utils';

@@ -5,7 +5,7 @@ import { ActivityIndicator, AppState, Linking, StyleSheet, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthContext';
-import { cloudComputerEntry } from '@cindy/maker-shared/device-list';
+import { cloudComputerEntry } from '@aibert/maker-shared/device-list';
 import { APP_SCHEME, getActiveMobileSessionRealm, getMobileEndpointForRealm } from '@/config/env';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { Text } from '@/components/AppText';

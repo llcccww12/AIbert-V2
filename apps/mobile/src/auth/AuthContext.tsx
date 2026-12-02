@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import { isAgentNetMediaReference } from '@cindy/agent-net-protocol';
+import { isAgentNetMediaReference } from '@aibert/agent-net-protocol';
 import { requireNativeModule } from 'expo-modules-core';
 import {
   createContext,
@@ -15,7 +15,7 @@ import { AppState, Keyboard, Linking, Platform } from 'react-native';
 import {
   AuthApiError,
   CAPTCHA_CHALLENGE_PAGE_PATH,
-  CindyAuthClient,
+  AIbertAuthClient,
   accountVaultKey,
   passportVaultKey,
   captchaRequiredActionForVerificationKind,
@@ -45,11 +45,11 @@ import {
   type SocialProvider,
   type SsoOrgDiscovery,
   type VerificationKind,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 // dev-only 登录 scenario harness(implementation-plan Step 0 WHAT4):
 // 生产构建由 metro resolveRequest 把整模块替换为空 stub(metro.config.js),
 // 运行时另有 __DEV__ guard 双保险。
-import { resolveLoginScenarioFetch } from '@cindy/auth-client/fixtures';
+import { resolveLoginScenarioFetch } from '@aibert/auth-client/fixtures';
 import { mobileDebugLog } from '@/debug/mobileDebugLog';
 
 import { AskCardAuthContext, type AskCardAuth } from '@/session/askCardAuth';
@@ -161,19 +161,19 @@ import { probeBetaChannel } from '@/update/fetchLatestRelease';
 
 WebBrowser.maybeCompleteAuthSession();
 
-const AUTH_SESSION_KEY = 'cindy.mobile.auth.session.v1';
-const LEGACY_RESOURCE_REFRESH_TOKEN_KEY = 'cindy.mobile.auth.refreshToken';
+const AUTH_SESSION_KEY = 'aibert.mobile.auth.session.v1';
+const LEGACY_RESOURCE_REFRESH_TOKEN_KEY = 'aibert.mobile.auth.refreshToken';
 const LEGACY_ACCOUNT_REFRESH_TOKEN_KEY =
-  'cindy.mobile.auth.accountRefreshToken';
+  'aibert.mobile.auth.accountRefreshToken';
 const LEGACY_REFRESH_TOKEN_KEY = 'xdt.mobile.refreshToken';
-const USER_PROFILE_KEY = 'cindy.mobile.auth.userProfile';
+const USER_PROFILE_KEY = 'aibert.mobile.auth.userProfile';
 const LEGACY_USER_PROFILE_KEY = 'xdt.mobile.userProfile';
-const PENDING_OAUTH_KEY = 'cindy.mobile.auth.pendingOAuth';
-const ACCOUNT_DELETION_RECEIPT_KEY = 'cindy.mobile.auth.accountDeletionReceipt';
+const PENDING_OAUTH_KEY = 'aibert.mobile.auth.pendingOAuth';
+const ACCOUNT_DELETION_RECEIPT_KEY = 'aibert.mobile.auth.accountDeletionReceipt';
 const LEGACY_PENDING_OAUTH_KEY = 'xdt.mobile.pendingOAuth';
 const PENDING_OAUTH_MAX_AGE_MS = 10 * 60 * 1000;
 const AUTH_STARTUP_GATE_TIMEOUT_MS = 20 * 1000;
-type MobilePassportRefreshPair = Awaited<ReturnType<CindyAuthClient['refreshAccount']>>;
+type MobilePassportRefreshPair = Awaited<ReturnType<AIbertAuthClient['refreshAccount']>>;
 const mobilePassportRefreshFlights = new Map<string, Promise<MobilePassportRefreshPair>>();
 
 /**
@@ -182,7 +182,7 @@ const mobilePassportRefreshFlights = new Map<string, Promise<MobilePassportRefre
  * an explicit account switch can never consume the same generation twice.
  */
 async function refreshMobilePassportSingleFlight(
-  client: CindyAuthClient,
+  client: AIbertAuthClient,
   realm: AuthRegion,
   passportId: string,
 ): Promise<MobilePassportRefreshPair> {
@@ -1320,12 +1320,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return null;
         }
         let selectedSession: AuthSessionRecord | null = null;
-        let selectedPair: Awaited<ReturnType<CindyAuthClient['refresh']>> | null = null;
+        let selectedPair: Awaited<ReturnType<AIbertAuthClient['refresh']>> | null = null;
         let selectedPassportId: string | undefined;
         const rejectedRefreshTokens: string[] = [];
         try {
           for (const [index, candidate] of refreshCandidates.entries()) {
-            let pair: Awaited<ReturnType<CindyAuthClient['refresh']>>;
+            let pair: Awaited<ReturnType<AIbertAuthClient['refresh']>>;
             try {
               await loadMobileEndpointsForRealm(candidate.realm);
               if (authGenerationRef.current !== generation) return null;
@@ -1993,7 +1993,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  // SSO returns through cindycn://auth or cindy://auth. The pending PKCE verifier
+  // SSO returns through the current AIbert app scheme. The pending PKCE verifier
   // lives in SecureStore so a browser-triggered app restart can still finish safely.
   useEffect(() => {
     const handleDeepLink = (url: string | null | undefined) => {
@@ -2918,7 +2918,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         deviceIdRef.current = did;
         await loadMobileEndpointsForRealm(realm);
         const client = authClientFor(did, realm);
-        let pair: Awaited<ReturnType<CindyAuthClient['refresh']>> | null = null;
+        let pair: Awaited<ReturnType<AIbertAuthClient['refresh']>> | null = null;
         let resourcePairStored = false;
         if (resource) {
           try {
@@ -3758,7 +3758,7 @@ function phoneDeviceLabel(): string {
 function authClientFor(
   deviceId: string,
   region: AuthRegion = BUILD_AUTH_REGION,
-): CindyAuthClient {
+): AIbertAuthClient {
   // auth 协议只有 cn/global 两条线；dev 构建语义归 cn 系，实际基址仍来自
   // 已解析的 endpoint manifest。
   // 登录 scenario harness 注入点(仅 client 构造参数;implementation-plan Step 0
@@ -3769,7 +3769,7 @@ function authClientFor(
     scenario: process.env.EXPO_PUBLIC_LOGIN_SCENARIO,
     region,
   });
-  return new CindyAuthClient({
+  return new AIbertAuthClient({
     baseUrl: getMobileEndpointForRealm(region, 'authApiBaseUrl'),
     region,
     deviceId,

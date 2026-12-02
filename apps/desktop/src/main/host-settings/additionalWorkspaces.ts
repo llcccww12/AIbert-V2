@@ -4,7 +4,7 @@ import { getHostHookPreferencesContext } from '../hook-control/ipc.js';
 import { getWorkspaceProviderSource, setWorkspaceProviderSource } from '../hook-control/workspaceProviderSourceStore.js';
 import { readSettingsModelCatalog } from './catalog.js';
 import { captureSettingsModelGuard } from './additionalModels.js';
-import { isModelSelectableForNewRoute, isModelVisible } from '@cindy/model-providers';
+import { isModelSelectableForNewRoute, isModelVisible } from '@aibert/model-providers';
 import { getModelVisibilityOverride } from '../maker-host/model-visibility-mirror.js';
 import { additionalSettingsSchemas, settingsValuesEqual, type SettingsEditableValue } from '../../shared/settingsEditableCatalog.js';
 import type { OverrideSettingsCommitOptions } from '../maker-host/override-settings-file.js';

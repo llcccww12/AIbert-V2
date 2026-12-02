@@ -11,7 +11,7 @@ import {
   SessionCreationCleanupPendingError,
   MAIN_OWNED_SEND_CONTEXT,
   TurnPermissionPolicyUnsupportedError,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type {
   AgentSessionHandle,
   BaseAgent,
@@ -23,8 +23,8 @@ import type {
   MakerEvent,
   SessionSendResult,
   TurnPermissionPolicy,
-} from '@cindy/maker-core';
-import { DiscordIM, type ChannelIM, type DiscordIMOptions, type IMHost, type IMMessageEvent } from '@cindy/im';
+} from '@aibert/maker-core';
+import { DiscordIM, type ChannelIM, type DiscordIMOptions, type IMHost, type IMMessageEvent } from '@aibert/im';
 import { setMainLocale } from '../../../i18n.desktop';
 import { desktopDiscordAdapterPorts } from '../../discord/adapter.desktop';
 import { buildDiscordAdapterCore } from '../../discord/adapterCore';
@@ -1336,7 +1336,7 @@ describe('turnRunner send outcome policy (feishu adapter characterization)', () 
       const decision = await h.dispatchInteraction({
         kind: 'permission',
         requestId: 'interaction-hard-deny',
-        toolName: 'mcp__cindy__ghost_call',
+        toolName: 'mcp__aibert__ghost_call',
         input: {
           ghost_id: 'files',
           tool: 'call_tool',

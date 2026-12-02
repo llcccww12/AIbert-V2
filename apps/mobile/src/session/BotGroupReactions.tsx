@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { CHAT_REACTION_EMOJIS, type ChatReaction } from '@cindy/maker-shared/optimistic-reactions';
+import { CHAT_REACTION_EMOJIS, type ChatReaction } from '@aibert/maker-shared/optimistic-reactions';
 import { Text } from '@/components/AppText';
 import { playHaptic } from '@/platform/haptics';
 import { fontWeight, lineHeight, radius, spacing, typeScale, useTheme, useThemedStyles, type ThemeColors } from '@/theme';

@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
 const source = fs.readFileSync(
-  new URL('../../../cindy-updater/ui/app.js', import.meta.url),
+  new URL('../../../desktop-updater/ui/app.js', import.meta.url),
   'utf8',
 );
 
@@ -74,12 +74,12 @@ function createUi(language = 'en-US', search = '') {
     },
   });
   vm.runInContext(
-    fs.readFileSync(new URL('../../../cindy-updater/ui/retry-copy.js', import.meta.url), 'utf8'),
+    fs.readFileSync(new URL('../../../desktop-updater/ui/retry-copy.js', import.meta.url), 'utf8'),
     context,
   );
   context.window.retryCopy = context.retryCopy;
   vm.runInContext(
-    fs.readFileSync(new URL('../../../cindy-updater/ui/copy.js', import.meta.url), 'utf8'),
+    fs.readFileSync(new URL('../../../desktop-updater/ui/copy.js', import.meta.url), 'utf8'),
     context,
   );
   context.window.updaterCopy = context.updaterCopy;
@@ -132,7 +132,7 @@ describe('updater failure retry UI', () => {
   it('provides retry copy for all supported languages with English fallback', () => {
     const context = vm.createContext({});
     vm.runInContext(
-      fs.readFileSync(new URL('../../../cindy-updater/ui/retry-copy.js', import.meta.url), 'utf8'),
+      fs.readFileSync(new URL('../../../desktop-updater/ui/retry-copy.js', import.meta.url), 'utf8'),
       context,
     );
     for (const [locale, label] of [
@@ -302,7 +302,7 @@ describe('updater failure retry UI', () => {
 
   it('sizes updater actions as standard secondary pills', () => {
     const css = fs.readFileSync(
-      new URL('../../../cindy-updater/ui/style.css', import.meta.url),
+      new URL('../../../desktop-updater/ui/style.css', import.meta.url),
       'utf8',
     );
     const btnBlock = css.match(/\.btn\s*\{[^}]+\}/)?.[0] ?? '';

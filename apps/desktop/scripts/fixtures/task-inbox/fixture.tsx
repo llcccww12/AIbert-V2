@@ -20,7 +20,7 @@ import type { Session } from '../../../src/renderer/lib/ccAgent.types';
 import {
   projectSessionWithOfflineInboxIntent,
   type OfflineInboxIntent,
-} from '@cindy/maker-shared/offline-inbox-intent';
+} from '@aibert/maker-shared/offline-inbox-intent';
 import {
   getOfflineInboxIntent,
   queueOfflineInboxComplete,

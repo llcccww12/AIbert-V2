@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { InteractionDecision, InteractionRequest, PermissionMode, Session } from '@cindy/maker-core';
+import type { InteractionDecision, InteractionRequest, PermissionMode, Session } from '@aibert/maker-core';
 
 const h = vi.hoisted(() => ({
   getSessionMeta: vi.fn(), getSession: vi.fn(), getStatus: vi.fn(), review: vi.fn(),

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SPEAKER_FILTER_NOTICE_MS } from '@cindy/voice-input-core';
+import { SPEAKER_FILTER_NOTICE_MS } from '@aibert/voice-input-core';
 
 /**
  * "Ignored another voice" notice for one dictation surface. Each muted window

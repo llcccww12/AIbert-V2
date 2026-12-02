@@ -5,7 +5,7 @@
  * withStore 在 store 操作完成后复核 scope (review #2388 Codex 4th P1)。
  */
 
-import { MemoryError, type MakerMemoryManager } from '@cindy/maker-core';
+import { MemoryError, type MakerMemoryManager } from '@aibert/maker-core';
 import { describe, expect, it } from 'vitest';
 
 import { classifyMemoryError } from '../memory/errors.js';

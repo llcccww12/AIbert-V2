@@ -5,8 +5,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { app, powerMonitor } from 'electron';
 import { PassThrough } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
-import { COMPUTER_TOOLS } from '@cindy/mcps/computer';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import { COMPUTER_TOOLS } from '@aibert/mcps/computer';
 import { readForRecovery } from '../../../../../../packages/lizi-mcps/src/computer/recovery';
 import { HumanDesktopInput, HUMAN_INPUT_QUIET_MS } from '../../remote-desktop/inputOwnership';
 import * as inputOwnership from '../../remote-desktop/inputOwnership';
@@ -1285,7 +1285,7 @@ describe('computer mcp integration', () => {
     const deps = getComputerMcpDeps();
     mcpCallToolMock.mockResolvedValue({ content: [{ type: 'text', text: '{"ok":true,"windows":[]}' }] });
     await expect(deps.callTool('list_windows', {}, context)).rejects.toThrow('PERMISSION_DENIED');
-    const run = () => runPluginHostToolCall({ caller, server: 'cindy_computer', tool: 'list_windows', argsJson: '{}', assertCurrent() {} },
+    const run = () => runPluginHostToolCall({ caller, server: 'aibert_computer', tool: 'list_windows', argsJson: '{}', assertCurrent() {} },
       () => deps.callTool('list_windows', {}, context));
     await expect(run()).resolves.toEqual({ ok: true, windows: [] });
     await expect(run()).resolves.toEqual({ ok: true, windows: [] });

@@ -6,7 +6,7 @@ import { messageCostDatabase } from '../usage/turnUsageAdmission.js';
  * 保存其聚合快照，供 Run History 直接读取。更新按“补丁前后差值”执行，同一消息
  * 重放不会重复累计，估算值改为真实费用时也能从两栏之间正确搬移。
  */
-import { supplementalConversationEstimates } from '@cindy/maker-shared/usage-cost-details';
+import { supplementalConversationEstimates } from '@aibert/maker-shared/usage-cost-details';
 import { eq, sql } from 'drizzle-orm';
 
 import { getDbClient } from '../localDb/client/current';

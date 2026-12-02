@@ -1,8 +1,8 @@
-import { assembleSystemPromptSections, TASK_SYSTEM_PROMPT, type EngineKind, type Maker } from '@cindy/maker-core';
+import { assembleSystemPromptSections, TASK_SYSTEM_PROMPT, type EngineKind, type Maker } from '@aibert/maker-core';
 import { parseRuntimePluginSettings } from '../../shared/pluginRuntime.js';
-import { RuntimePluginControlError, type createRuntimePluginControl } from '../cindy-brain/runtimeControl.js';
-import { resolveGhostUserHookModel, withGhostUserHookModel } from '../cindy-brain/subscriptionGateway.js';
-import type { createRuntimePluginHost } from '../cindy-brain/runtimePluginHostCore.js';
+import { RuntimePluginControlError, type createRuntimePluginControl } from '../plugin-runtime/runtimeControl.js';
+import { resolveGhostUserHookModel, withGhostUserHookModel } from '../plugin-runtime/subscriptionGateway.js';
+import type { createRuntimePluginHost } from '../plugin-runtime/runtimePluginHostCore.js';
 import { readRuntimePluginSettings, type writeRuntimePluginSettings as WriteRuntimePluginSettings } from '../maker-host/runtime-plugin-settings.js';
 import { withRehydrateCloseSuppressed } from '../maker-host/rehydrateCloseSuppression.js';
 import { createHostSendFailure } from '../maker-host/send-outcome.js';
@@ -146,8 +146,8 @@ export function createRuntimePluginInputHooks({
   screenGhostUserMessage: PluginHost['screenGhostUserMessage'];
   rollbackAgentIslandUserPrompt(sessionId: string, clientId: string, source: string): void;
   revokeTrustedDesktopQueueOrigin(item: InputItem): void;
-  broadcastGhostMessageBlocked: typeof import('../cindy-brain/index.js').broadcastGhostMessageBlocked;
-  broadcastGhostMessageRewritten: typeof import('../cindy-brain/index.js').broadcastGhostMessageRewritten;
+  broadcastGhostMessageBlocked: typeof import('../plugin-runtime/index.js').broadcastGhostMessageBlocked;
+  broadcastGhostMessageRewritten: typeof import('../plugin-runtime/index.js').broadcastGhostMessageRewritten;
 }): Required<Pick<AgentInputCoordinatorDeps, InputHooks>> {
   return {
     // 意识拦截钩(订阅槽①):派发/落库前问已装钩子意识;fail-open 由

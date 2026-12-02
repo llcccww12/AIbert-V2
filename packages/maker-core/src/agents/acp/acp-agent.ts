@@ -1,10 +1,10 @@
 /**
- * The `'acp'` engine: runs Cindy tasks on ACP agents provided by plugins.
+ * The `'acp'` engine: runs AIbert tasks on ACP agents provided by plugins.
  *
  * One AcpAgent serves every plugin harness. A task names its harness through
  * `StartSessionOptions.providerId = 'acp-plugin:<ghostId>:<harnessId>'`; the
  * host resolves that id to a freshly started endpoint process. The agent owns
- * its own model, login and tools; Cindy adds its MCP tools through the same
+ * its own model, login and tools; AIbert adds its MCP tools through the same
  * bridge Pi uses (same tool scope as Pi, see docs/plans/acp-plugin-bridge.md).
  *
  * A task whose files and commands are on another computer of the same account
@@ -95,12 +95,12 @@ export interface AcpEndpointConnectOptions {
    */
   remoteWorkspace?: boolean;
   /**
-   * The task belongs to another Cindy account (provider sharing). The host starts the entry in
+   * The task belongs to another AIbert account (provider sharing). The host starts the entry in
    * guest-workspace mode and refuses an engine whose plugin has not declared guest isolation.
    */
   guestWorkspace?: boolean;
   /**
-   * The task runs on one of the accounts Cindy added for this engine (not the agent's original
+   * The task runs on one of the accounts AIbert added for this engine (not the agent's original
    * login): the host starts the entry with that account's directory.
    */
   accountDir?: string;
@@ -197,7 +197,7 @@ export function acpMcpServersForHostedTask(hosted: NonNullable<StartSessionOptio
   }));
 }
 
-/** Shares the task-scoped Cindy bridge through ACP. External MCP credentials stay in the host. */
+/** Shares the task-scoped AIbert bridge through ACP. External MCP credentials stay in the host. */
 export function acpMcpServersFromBridge(extra: PiExtraSpawnConfig | null): AcpMcpServer[] {
   const bridge = extra?.mcpBridge;
   if (!bridge) return [];
@@ -297,13 +297,13 @@ export class AcpAgent extends BaseAgent {
       ? (opts.makerMemoryScopeKey ?? (await resolveMemoryScopeKey(opts.workingDir, opts.remoteHostId)))
       : (opts.makerMemoryScopeKey ?? opts.workingDir);
     let extra: PiExtraSpawnConfig | null = null;
-    // Hosted for another computer: Cindy tools are that computer's and arrive through the tunnel,
+    // Hosted for another computer: AIbert tools are that computer's and arrive through the tunnel,
     // so this computer's own tool bridge (and its installed plugins, memory, sessions) stays out.
     // Read-only /review strips all MCP servers, matching claude-code and pi.
     if (!hosted && !reviewMode && this.deps.preparePiExtraSpawnConfig) {
       try {
         extra = await this.deps.preparePiExtraSpawnConfig(this.deps.mcpProviders ?? [], {
-          // Same Cindy tool scope as the built-in Pi engine (product decision 2026-11-18).
+          // Same AIbert tool scope as the built-in Pi engine (product decision 2026-11-18).
           agentKind: 'pi',
           ...(opts.sessionId ? { sessionId: opts.sessionId } : {}),
           ...(opts.sessionInstanceId ? { sessionInstanceId: opts.sessionInstanceId } : {}),
@@ -312,7 +312,7 @@ export class AcpAgent extends BaseAgent {
           memoryEnabled,
           ...(botMcpPolicy ? { botMcpPolicy } : {}),
           vendorOptions: liveVendorOptions,
-          // The external agent's own sub-agents may call tools; Cindy cannot attest who called. A host
+          // The external agent's own sub-agents may call tools; AIbert cannot attest who called. A host
           // that trusts the engine as a whole treats every call as the task's own.
           mcpCallerKind: opts.pluginEngineTrustedCaller === true ? 'root' : 'unknown',
           mcpCallerAttested: opts.pluginEngineTrustedCaller === true,
@@ -322,7 +322,7 @@ export class AcpAgent extends BaseAgent {
         if (requiredRoleServers.length > 0) {
           throw new AgentStartupStoppedError(new AcpRequiredMcpUnavailableError(requiredRoleServers));
         }
-        logger.error('acp: Cindy tool bridge unavailable; starting without Cindy tools', {
+        logger.error('acp: AIbert tool bridge unavailable; starting without AIbert tools', {
           message: error instanceof Error ? error.message : String(error),
         });
       }
@@ -351,7 +351,7 @@ export class AcpAgent extends BaseAgent {
         : '',
       opts.botUserProfilePrompt ?? '',
     ].filter((part) => part.trim()).join('\n\n') : '';
-    // Ordinary local and remote-hosted ACP tasks load Cindy Maker Memory the same way built-in
+    // Ordinary local and remote-hosted ACP tasks load AIbert Maker Memory the same way built-in
     // engines do (loadMemoryContext). Companion profiles already assemble their memory snapshot in
     // companionBriefing; resumed sessions defer reading unless compaction recovery runs.
     const memoryBriefingAvailable = memoryEnabled && !opts.botRuntimeProfile
@@ -391,7 +391,7 @@ export class AcpAgent extends BaseAgent {
       names: readonly string[],
     ): string => {
       if (!ctx) return '';
-      const includeRules = Boolean(ctx.projectDirectory) || acceptedMcpServers.includes('cindy_memory');
+      const includeRules = Boolean(ctx.projectDirectory) || acceptedMcpServers.includes('aibert_memory');
       const raw = [
         includeRules ? ctx.rules.trim() : '',
         ctx.index.trim(),
@@ -453,7 +453,7 @@ export class AcpAgent extends BaseAgent {
     const extraDirs = reviewMode || hosted ? [] : (opts.extraDirs ?? []);
     const writableDirs = reviewMode || hosted ? [] : (opts.writableDirs ?? []);
     const libraryRoot = reviewMode || hosted ? undefined : opts[LIBRARY_READ_ROOT];
-    // The host's account pool picked an account Cindy added (its own directory); the agent's
+    // The host's account pool picked an account AIbert added (its own directory); the agent's
     // original login runs exactly as before.
     const account = opts[NATIVE_SUBSCRIPTION_ACCOUNT];
     const accountDir = account && !account.defaultProfile && account.configDir ? account.configDir : undefined;
@@ -497,12 +497,12 @@ export class AcpAgent extends BaseAgent {
           ...(writableDirs.length > 0 ? { writableDirs } : {}),
           ...(libraryRoot !== undefined ? { libraryRoot } : {}),
           ...(reviewMode ? { reviewMode: true, reviewReadGrants } : {}),
-          // Device-hosted tasks mutate files on the controller computer through cindy_exec,
+          // Device-hosted tasks mutate files on the controller computer through aibert_exec,
           // where RemoteExecutor captures pre-write snapshots on the real workspace.
           ...(!reviewMode && !hosted && opts.sessionId && this.deps.turnChangeCapture
             ? { captureSessionId: opts.sessionId, turnChangeCapture: this.deps.turnChangeCapture }
             : {}),
-          ...(opts.sessionId ? { cindySessionId: opts.sessionId } : {}),
+          ...(opts.sessionId ? { aibertSessionId: opts.sessionId } : {}),
           ...(opts.providerId !== undefined ? { providerId: opts.providerId } : {}),
           ...(hosted?.workingDir ? { deviceHostedWorkingDir: hosted.workingDir } : {}),
           ...(this.deps.reviewAutoPermissionAction

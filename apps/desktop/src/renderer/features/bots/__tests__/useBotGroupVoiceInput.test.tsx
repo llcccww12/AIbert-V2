@@ -6,8 +6,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useRef, useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import * as groupChatContract from '@cindy/maker-shared/botGroupChat';
-import type { VoiceInputRendererEvent } from '@cindy/voice-input-core';
+import * as groupChatContract from '@aibert/maker-shared/botGroupChat';
+import type { VoiceInputRendererEvent } from '@aibert/voice-input-core';
 import type { VoiceInputShortcut } from '@/voice-input/shortcut';
 import type { BotGroupComposerHandle, BotGroupOutboxEntry } from '../botGroupOutbox';
 

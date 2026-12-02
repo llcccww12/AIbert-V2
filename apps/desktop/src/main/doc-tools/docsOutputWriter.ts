@@ -7,7 +7,7 @@ import { utilityProcess } from 'electron';
 import {
   DocsPathError,
   type WriteDocsOutputFn,
-} from '@cindy/mcps';
+} from '@aibert/mcps';
 
 import {
   relativeOutputParentPath,
@@ -48,7 +48,7 @@ function forkDocsOutputWriter(rootDir: string): DocsOutputWriterChildLike {
     cwd: rootDir,
     env,
     stdio: ['ignore', 'ignore', 'pipe'],
-    serviceName: 'cindy-docs-output-writer',
+    serviceName: 'aibert-docs-output-writer',
   });
 }
 

@@ -7,11 +7,11 @@
  *
  * 命名格式为 `mcp__<server>__<tool>`, 但**不能**按 `__` 盲切首段当 server ——
  * server 名自身可以含 `__`(自定义 MCP 的 id 正则是 `/^[a-z0-9_-]+$/`, 下划线合法)。
- * 盲切会让 id 为 `cindy_browser__evil` 的第三方 server 被识别成第一方 `cindy_browser`,
+ * 盲切会让 id 为 `aibert_browser__evil` 的第三方 server 被识别成第一方 `aibert_browser`,
  * 直接继承信任表里的静默放行 —— 这是一条实打实的提权路径。
  *
  * 因此只在**本 session 实际注册过**的 server 名里做前缀匹配, 命中多个时取最长者
- * (`cindy_browser__evil` 胜过 `cindy_browser`), 保证归属唯一。名字对不上任何已注册
+ * (`aibert_browser__evil` 胜过 `aibert_browser`), 保证归属唯一。名字对不上任何已注册
  * server 时返回 null, 调用方按"不查策略"处理 —— 走原有权限链, 不放行。
  */
 export function resolveMcpToolTarget(

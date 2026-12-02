@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { RemoteHost } from '@cindy/maker-remote-ssh';
+import type { RemoteHost } from '@aibert/maker-remote-ssh';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readPiGlobalContext } from '../../../../../../packages/maker-core/src/agents/pi/global-context.js';
 import { createRemotePiFileOps } from '../pi-remote-transport.js';

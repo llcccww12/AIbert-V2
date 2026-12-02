@@ -9,7 +9,7 @@
 > `apps/desktop/src/main/local-model-runtime/{ollamaInstall,llamaCppDownloads}.ts`、
 > `apps/desktop/src/main/{plugin-market/download,skillhub/installService,cindy-brain/downloadSlot,wallpaper-video,updateService}.ts`、
 > `apps/desktop/src/main/voice-input/speaker/speakerModelStore.ts`、
-> `apps/desktop/src/main/cindy-make/{toolInstaller,prepare}.ts`
+> `apps/desktop/src/main/personal-build/{toolInstaller,prepare}.ts`
 
 Desktop 下载已知大小／SHA-256 的发行资产，统一调用
 `apps/desktop/src/main/downloader/index.ts` 的 `download()`。
@@ -162,7 +162,7 @@ llama.cpp 使用独立的 `createDownloader()` 队列，多 GB 模型不阻塞�
 Promise 结束后 `cleanup()`；续传时的磁盘错误暂停而不删除已下载部分。
 
 应用更新复用底层传输，本次不改变更新包选择、签名验证、安装替换和重启流程。
-底层改动仍需覆盖更新包调用方式；更新器本体遵守 `cindy-updater.md`。
+底层改动仍需覆盖更新包调用方式；更新器本体遵守 `desktop-updater.md`。
 
 回归入口：`main/downloader/__tests__`、`main/managed-tools/__tests__`，以及
 `main/downloader/__tests__/progressReporter.test.ts`、`renderer/components/ui/__tests__/downloadMeter.test.tsx`，

@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { MobileCodexRateLimitResetCredit, MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitResetCredit, MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 import { Button } from '@/components/ui/button';
 import { Collapse } from '@/components/ui/collapse';
 import { CodexResetAutoUseControl } from './CodexResetAutoUseControl';

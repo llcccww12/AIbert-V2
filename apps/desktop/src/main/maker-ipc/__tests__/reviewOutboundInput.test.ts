@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildAttachmentOssRef, buildPeerAttachmentRef } from '@cindy/device-link';
+import { buildAttachmentOssRef, buildPeerAttachmentRef } from '@aibert/device-link';
 import type { StartReviewRequest } from '../reviewStartHandler';
 import { withOutboundReviewConfirmation, withPreparedOutboundReview } from '../reviewOutboundInput';
 

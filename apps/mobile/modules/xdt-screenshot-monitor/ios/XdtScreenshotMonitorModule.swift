@@ -170,7 +170,7 @@ private final class ConversationShareHtmlRenderer: NSObject, WKNavigationDelegat
         await new Promise((resolve) => {
           const deadline = Date.now() + 14_000;
           const check = () => {
-            if (window.__cindyConversationShareRichContentReady === true || Date.now() >= deadline) {
+            if (window.__aibertConversationShareRichContentReady === true || Date.now() >= deadline) {
               resolve();
               return;
             }

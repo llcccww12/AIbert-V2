@@ -1,7 +1,12 @@
 import { parse, type DefaultTreeAdapterTypes } from 'parse5';
 
 const moduleName = '@modelcontextprotocol/ext-apps';
-const addonNames = ['@cindy/ext-apps', '@cindy/ext-apps/react', '@cindy/ext-apps/composer-attachment'] as const;
+const addonAliases = [
+  ['@aibert/ext-apps', '@cindy/ext-apps'],
+  ['@aibert/ext-apps/react', '@cindy/ext-apps/react'],
+  ['@aibert/ext-apps/composer-attachment', '@cindy/ext-apps/composer-attachment'],
+] as const;
+const addonNames = addonAliases.flat();
 const htmlNamespace = 'http://www.w3.org/1999/xhtml';
 function environmentPlan(html: string) {
   // A byte-order mark is an encoding marker, not text before the doctype.
@@ -92,9 +97,15 @@ export function withHostAppSdk(
   let prefix = runtime;
   const imports: Record<string, string> = {};
   if (!authored.has(moduleName)) imports[moduleName] = sdkUrl;
-  if (addons && !authored.has(addonNames[0])) imports[addonNames[0]] = addons.coreUrl;
-  if (addons && !authored.has(addonNames[1])) imports[addonNames[1]] = addons.reactUrl;
-  if (addons?.composerUrl && !authored.has(addonNames[2])) imports[addonNames[2]] = addons.composerUrl;
+  if (addons) {
+    const urls = [addons.coreUrl, addons.reactUrl, addons.composerUrl];
+    addonAliases.forEach((aliases, index) => {
+      const url = urls[index];
+      if (url) for (const alias of aliases) {
+        if (!authored.has(alias)) imports[alias] = url;
+      }
+    });
+  }
   if (Object.keys(imports).length) {
     if (authoredMap) {
       const value = { ...authoredMap.value, imports: {

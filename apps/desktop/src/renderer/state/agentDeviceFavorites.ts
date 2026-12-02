@@ -3,7 +3,7 @@ import {
   agentDeviceFavoriteSource,
   parseAgentDeviceFavoriteSource,
   type AgentDeviceFavoriteSource,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare';
 import {
   addModelFavorite,
@@ -17,7 +17,7 @@ import type { FavoriteStore } from './useRemoteModelFavorites';
 /**
  * 远程 Agent 的收藏(model-selector-unified §1.5「远程收藏按被控电脑共享」):收藏仍存在任务所在电脑
  * (home)那一份列表里,「在同账号另一台电脑上运行」的那台编进 providerId(编码见
- * `@cindy/device-link` 的 agentDeviceFavoriteSource)。这里只做投影:浏览那台电脑的目录时把它的
+ * `@aibert/device-link` 的 agentDeviceFavoriteSource)。这里只做投影:浏览那台电脑的目录时把它的
  * 条目还原成那台的真实 providerId,写入时再编码回去存进 home 列表。
  *
  * 编码后的 providerId 只用于存储与匹配,绝不作为模型请求的 providerId。分享来的供应商

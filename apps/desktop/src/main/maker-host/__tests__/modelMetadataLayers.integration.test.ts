@@ -44,7 +44,7 @@ import {
   type Catalog,
   type CustomProviderConfig,
   type ModelRegistry,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { validateCustomProviderConfig } from '../custom-provider-store.js';
 import {
   getActiveCatalog,

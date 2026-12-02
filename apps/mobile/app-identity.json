@@ -1,0 +1,14 @@
+{
+  "cn": {
+    "applicationId": "com.aibert.mobile.cn",
+    "scheme": "aibertcn"
+  },
+  "global": {
+    "applicationId": "com.aibert.mobile",
+    "scheme": "aibert"
+  },
+  "dev": {
+    "applicationId": "com.aibert.mobile.dev",
+    "scheme": "aibertdev"
+  }
+}

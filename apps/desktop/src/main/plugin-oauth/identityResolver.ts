@@ -2,7 +2,7 @@ import {
   PLUGIN_OAUTH_CHANNEL,
   parsePluginOauthPeerIdentity,
   type InvokeResultPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { OauthIdentityScope } from './identityStore.js';
 
 /** A peer that has not implemented this bridge must never trigger a weaker fallback. */

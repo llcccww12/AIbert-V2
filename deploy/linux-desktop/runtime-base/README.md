@@ -1,7 +1,7 @@
 # Dependency base
 
 `Dockerfile` builds the third-party filesystem of the image from pinned inputs: one layer,
-no `/opt/cindy`, no Cindy-owned programs.
+no `/opt/aibert`, no AIbert-owned programs.
 
 - `runtime-base-slim` is the base of the application image. It removes `chromium`,
   `chromium-common` and `chromium-sandbox` (Google Chrome remains), checks the remaining
@@ -18,7 +18,7 @@ no `/opt/cindy`, no Cindy-owned programs.
 | Google Chrome, GitHub CLI | Version and SHA-256 |
 | Docker CLI with the Compose and Buildx plugins, uv, jq, ripgrep, mise | Version and SHA-256 of the static release builds; only the programs are copied, to `/usr/local/bin` and `/usr/local/lib/docker/cli-plugins`. No Docker daemon |
 
-The `cindy` account (UID/GID 10001, no login shell), the D-Bus machine ID and all
+The `aibert` account (UID/GID 10001, no login shell), the D-Bus machine ID and all
 timestamps are fixed, so the layer depends only on these inputs. `zh_CN.UTF-8` is the
 default locale.
 
@@ -40,9 +40,9 @@ that changed its inputs, so other changes reuse it. To build it alone:
 ```sh
 cd deploy/linux-desktop
 docker buildx build --platform linux/amd64 -f runtime-base/Dockerfile \
-  --build-arg CINDY_SOURCE_COMMIT="$(git rev-parse HEAD)" \
+  --build-arg AIBERT_SOURCE_COMMIT="$(git rev-parse HEAD)" \
   --build-arg SOURCE_DATE_EPOCH=1789344000 --target runtime-base-slim \
-  --output type=docker,name=cindy-runtime-base:<tag>,rewrite-timestamp=false .
+  --output type=docker,name=aibert-runtime-base:<tag>,rewrite-timestamp=false .
 ```
 
 ```sh

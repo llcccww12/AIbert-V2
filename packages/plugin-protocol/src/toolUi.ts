@@ -3,7 +3,7 @@ import { validateCspDomains } from './appCsp.js';
 import { parseGhostHostUi, parseStoredGhostHostUi, type GhostHostUi } from './hostUi.js';
 import { GHOST_TOOLS_MAX } from './internal/toolsLimit.js';
 /** First release with plugin pages; authoring floor, never a client install gate. */
-export const PLUGIN_UI_MIN_CINDY_VERSION = '0.1.122-beta';
+export const PLUGIN_UI_MIN_AIBERT_VERSION = '0.1.122-beta';
 export interface GhostUiResource {
   uri: string;
   file: string;

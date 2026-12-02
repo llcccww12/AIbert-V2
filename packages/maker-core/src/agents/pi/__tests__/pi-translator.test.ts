@@ -107,26 +107,26 @@ describe('pi translator', () => {
     const { queue, events } = makeQueue();
     const input = { ghost_id: 'demo', tool: 'show_card' };
     translatePiEvent(ev({ type: 'tool_execution_start', toolCallId: 'card-1',
-      toolName: 'cindy_mcp_call_tool', args: { server: 'cindy', tool: 'ghost_call', args: input },
+      toolName: 'aibert_mcp_call_tool', args: { server: 'aibert', tool: 'ghost_call', args: input },
     }), queue, ctx);
     const fullText = JSON.stringify({ xdt_card_id: 'plugin-call' });
     translatePiEvent(ev({ type: 'tool_execution_end', toolCallId: 'card-1',
-      toolName: 'cindy_mcp_call_tool', result: { content: [{ type: 'text', text: fullText }] },
+      toolName: 'aibert_mcp_call_tool', result: { content: [{ type: 'text', text: fullText }] },
     }), queue, ctx);
     expect(events.find(e => e.type === 'tool_use')?.data).toEqual({
-      toolUseId: 'card-1', toolName: 'mcp:cindy:ghost_call', input,
+      toolUseId: 'card-1', toolName: 'mcp:aibert:ghost_call', input,
     });
     expect(events.find(e => e.type === 'tool_result_full')?.data).toMatchObject({
       toolUseId: 'card-1', fullText,
     });
     disposePiTranslateContext(ctx);
   });
-  it('marks only the Cindy subagent tool as a durable lifecycle', () => {
+  it('marks only the AIbert subagent tool as a durable lifecycle', () => {
     const ctx = createPiTranslateContext(noopLogger);
     const { queue, events } = makeQueue();
 
     translatePiEvent(
-      ev({ type: 'tool_execution_start', toolCallId: 'sa-1', toolName: 'cindy_subagent', args: {} }),
+      ev({ type: 'tool_execution_start', toolCallId: 'sa-1', toolName: 'aibert_subagent', args: {} }),
       queue,
       ctx,
     );
@@ -140,7 +140,7 @@ describe('pi translator', () => {
       queue,
       ctx,
     );
-    // #11339: a user extension named subagent is not a Cindy durable run.
+    // #11339: a user extension named subagent is not a AIbert durable run.
     translatePiEvent(ev({ type: 'tool_execution_start', toolCallId: 'native-1', toolName: 'subagent', args: {} }), queue, ctx);
     translatePiEvent(ev({ type: 'tool_execution_end', toolCallId: 'native-1', result: 'native result' }), queue, ctx);
     expect(events.find(event => event.type === 'tool_use' && (event.data as { toolUseId?: string }).toolUseId === 'sa-1')?.data)
@@ -168,13 +168,13 @@ describe('pi translator', () => {
     const ctx = createPiTranslateContext(noopLogger);
     const { queue, events } = makeQueue();
     translatePiEvent(ev({
-      type: 'tool_execution_start', toolCallId: 'sa-title', toolName: 'cindy_subagent',
+      type: 'tool_execution_start', toolCallId: 'sa-title', toolName: 'aibert_subagent',
       args: { agent: 'scout', task: 'find the auth entry point' },
     }), queue, ctx);
     translatePiEvent(ev({
       type: 'tool_execution_update', toolCallId: 'sa-title',
       partialResult: { details: {
-        __cindySubagent: 1, taskId: 'sa-title', status: 'completed', agentName: 'scout',
+        __aibertSubagent: 1, taskId: 'sa-title', status: 'completed', agentName: 'scout',
       } },
     }), queue, ctx);
     translatePiEvent(ev({
@@ -196,7 +196,7 @@ describe('pi translator', () => {
       ev({
         type: 'tool_execution_start',
         toolCallId: 'sa-list',
-        toolName: 'cindy_subagent',
+        toolName: 'aibert_subagent',
         args: { action: 'list' },
       }),
       queue,
@@ -217,7 +217,7 @@ describe('pi translator', () => {
       ev({
         type: 'tool_execution_start',
         toolCallId: 'sa-title',
-        toolName: 'cindy_subagent',
+        toolName: 'aibert_subagent',
         args: { title: 'Grok 连通性验证', agent: 'worker' },
       }),
       queue,
@@ -235,7 +235,7 @@ describe('pi translator', () => {
       ev({
         type: 'tool_execution_start',
         toolCallId: 'sa-batch-title',
-        toolName: 'cindy_subagent',
+        toolName: 'aibert_subagent',
         args: {
           tasks: [
             { agent: 'worker', task: 'Verify Grok routing and usage' },
@@ -256,7 +256,7 @@ describe('pi translator', () => {
     const { queue, events } = makeQueue();
 
     translatePiEvent(
-      ev({ type: 'tool_execution_start', toolCallId: 'sa-bg', toolName: 'cindy_subagent', args: { async: true } }),
+      ev({ type: 'tool_execution_start', toolCallId: 'sa-bg', toolName: 'aibert_subagent', args: { async: true } }),
       queue,
       ctx,
     );
@@ -267,7 +267,7 @@ describe('pi translator', () => {
         result: {
           content: [{
             type: 'text',
-            text: 'Cindy subagent launched. The agent is working in the background.',
+            text: 'AIbert subagent launched. The agent is working in the background.',
           }],
         },
         isError: false,
@@ -297,7 +297,7 @@ describe('pi translator', () => {
       const { queue, events } = makeQueue();
 
       translatePiEvent(
-        ev({ type: 'tool_execution_start', toolCallId: 'sa-1', toolName: 'cindy_subagent', args: {} }),
+        ev({ type: 'tool_execution_start', toolCallId: 'sa-1', toolName: 'aibert_subagent', args: {} }),
         queue,
         ctx,
       );
@@ -307,7 +307,7 @@ describe('pi translator', () => {
           toolCallId: 'sa-1',
           partialResult: {
             details: {
-              __cindySubagent: 1,
+              __aibertSubagent: 1,
               taskId: 'sa-1',
               status: reportedStatus,
             },
@@ -2226,8 +2226,8 @@ describe('pi translator', () => {
     // #13114, unit: a confirmed dispatch followed by an empty reply must not wake the Lead.
     const ctx = createPiTranslateContext(noopLogger);
     const { queue, events } = makeQueue();
-    const tool = { toolCallId: 'dispatch', toolName: 'cindy_mcp_call_tool' };
-    const args = { server: 'cindy_orca', tool: 'send_to_worker', args: { target_session_id: 'worker', message: 'work' } };
+    const tool = { toolCallId: 'dispatch', toolName: 'aibert_mcp_call_tool' };
+    const args = { server: 'aibert_orca', tool: 'send_to_worker', args: { target_session_id: 'worker', message: 'work' } };
     const result = { content: [{ type: 'text', text: JSON.stringify({ ok, wake_kind: wakeKind }) }] };
     translatePiEvent(ev({ type: 'agent_start' }), queue, ctx);
     translatePiEvent(ev({ type: 'tool_execution_start', ...tool, args }), queue, ctx);
@@ -2562,7 +2562,7 @@ describe('pi translator', () => {
         type: 'tool_execution_update',
         toolCallId: taskId,
         partialResult: {
-          details: { __cindySubagent: 1, taskId, status: 'running', usage, ...extra },
+          details: { __aibertSubagent: 1, taskId, status: 'running', usage, ...extra },
         },
       });
 
@@ -2802,7 +2802,7 @@ describe('pi translator', () => {
         ev({
           type: 'tool_execution_update',
           toolCallId: 'sa-1',
-          partialResult: { details: { __cindySubagent: 1, taskId: 'sa-1', status: 'running', toolUses: 3 } },
+          partialResult: { details: { __aibertSubagent: 1, taskId: 'sa-1', status: 'running', toolUses: 3 } },
         }),
         queue,
         ctx,
@@ -2930,12 +2930,12 @@ describe('pi translator live token speed', () => {
       // A subagent runs during the tool window and reports its own output.
       vi.setSystemTime(2_000);
       translatePiEvent(ev({ type: 'message_update', assistantMessageEvent: {
-        type: 'toolcall_end', toolCall: { name: 'cindy_subagent' },
+        type: 'toolcall_end', toolCall: { name: 'aibert_subagent' },
       } }), queue, ctx);
       translatePiEvent(ev({
         type: 'tool_execution_update',
         toolCallId: 'sa-1',
-        partialResult: { details: { __cindySubagent: 1, taskId: 'sa-1', status: 'running',
+        partialResult: { details: { __aibertSubagent: 1, taskId: 'sa-1', status: 'running',
           usage: { input: 100, output: 900, cacheRead: 0, cacheWrite: 0, cost: 0 } } },
       }), queue, ctx);
       vi.setSystemTime(12_000);
@@ -3387,7 +3387,7 @@ it('projects native cache recovery ownership onto the terminal error', () => {
   const { queue, events } = makeQueue();
   translatePiEvent(ev({ type: 'agent_start' }), queue, ctx);
   translatePiEvent(ev({ type: 'message_end', message: { role: 'assistant', content: [], stopReason: 'error',
-    errorMessage: '400: {"message":"Unsupported parameter(s): prompt_cache_key"}', cindyCacheRecoveryHandled: true } }), queue, ctx);
+    errorMessage: '400: {"message":"Unsupported parameter(s): prompt_cache_key"}', aibertCacheRecoveryHandled: true } }), queue, ctx);
   translatePiEvent(ev({ type: 'agent_settled' }), queue, ctx);
   expect(events.filter(event => event.type === 'error')).toHaveLength(1);
   expect(events.find(event => event.type === 'error')?.data).toMatchObject({ piCacheRecoveryHandled: true, isTerminal: true });

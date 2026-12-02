@@ -368,8 +368,8 @@ a new `Android Bundled …` in your Metro's log and the build label.
 Use these runtimes for different jobs:
 
 - Current source debugging: iOS development client, bundle id
-  resolved from the selected local region config (`com.xd.cindycn` for the
-  current cn config, `com.xd.cindy` for global), attached to Metro.
+  resolved from the selected local region config (`com.aibert.mobile.cn` for the
+  current cn config, `com.aibert.mobile` for global), attached to Metro.
 - An installed distribution build does not consume local Metro changes.
 - Expo Go: only for explicit Expo Go compatibility checks. It is not the normal
   regression target because this app depends on native config, secure storage,
@@ -399,8 +399,8 @@ If the app is already installed and only JavaScript changed, reload instead of
 reinstalling:
 
 ```bash
-xcrun simctl terminate booted com.xd.cindycn || true
-xcrun simctl launch booted com.xd.cindycn
+xcrun simctl terminate booted com.aibert.mobile.cn || true
+xcrun simctl launch booted com.aibert.mobile.cn
 ```
 
 Then press `r` in the Metro terminal, or open the Expo dev menu in the simulator
@@ -409,7 +409,7 @@ and choose Reload.
 Reinstall only when native state or native config changed:
 
 ```bash
-xcrun simctl uninstall booted com.xd.cindycn || true
+xcrun simctl uninstall booted com.aibert.mobile.cn || true
 pnpm --filter mobile ios -- --device "iPhone 17 Pro"
 ```
 
@@ -496,7 +496,7 @@ logout path for normal testing, or uninstall the app for a clean login-state
 test:
 
 ```bash
-xcrun simctl uninstall booted com.xd.cindycn
+xcrun simctl uninstall booted com.aibert.mobile.cn
 pnpm --filter mobile ios -- --device "iPhone 17 Pro"
 ```
 
@@ -611,7 +611,7 @@ reopening，但意图仍贴底而几何突然远离尾部，不能直接归因�
 镜像只能看画面，看不到版本和日志，2026-10-17 曾因此耗掉整轮时间。
 
 需要在真机上与正式 Cindy 并存安装测试版时，用另一个 bundle ID，不覆盖用户的正式 App
-（心动团队用 `com.xd.cindytest`，该 App ID 已有自动签名描述文件；临时新建的 ID 签名不可靠）：
+（心动团队用 `com.aibert.mobiletest`，该 App ID 已有自动签名描述文件；临时新建的 ID 签名不可靠）：
 
 - 用临时 `self-host-regions.json` 覆盖 `iosBundleId`，通过 `CINDY_SELF_HOST_REGIONS_FILE`
   指给构建，并同时设置 `CINDY_USE_LOCAL_REGION_CONFIG=1`：`app.config.js` 只有这个开关
@@ -620,7 +620,7 @@ reopening，但意图仍贴底而几何突然远离尾部，不能直接归因�
   `EXPO_PUBLIC_APP_VARIANT=beta` 与 `EXPO_PUBLIC_BETA_DEV` 只给显示名加「Beta (标记)」后缀，一眼
   分得清，不改 bundle ID。安装前用 `plutil -extract CFBundleIdentifier raw -o - <.app>/Info.plist`
   核对产物的 bundle ID 确实是测试 ID。
-- 测试 App ID 没有 app group，`CindyNotificationService` 扩展也没有通信通知能力：只在生成的
+- 测试 App ID 没有 app group，`AIbertNotificationService` 扩展也没有通信通知能力：只在生成的
   `ios/` 里删掉对应 entitlement（`com.apple.security.application-groups` 与
   `com.apple.developer.usernotifications.communication`；分享扩展、通知头像在测试版不可用），
   不改仓库里的配置。
@@ -780,8 +780,8 @@ Run this checklist:
 destination used by Cindy-managed devices. Agent-Net builds the simulator slice
 for the host architecture, and the simulator cache is keyed by that same architecture.
 Without this setting, Xcode can request both `arm64 x86_64`; CocoaPods then skips
-copying `CindyAgentNetNative.xcframework` because no slice contains both, and Swift
-reports `Unable to resolve module dependency: CindyAgentNetNative`. Do not patch
+copying `AIbertAgentNetNative.xcframework` because no slice contains both, and Swift
+reports `Unable to resolve module dependency: AIbertAgentNetNative`. Do not patch
 generated Pods or remove the Swift import.
 
 Keep the full `xcodebuild` output (redirect it to a task log when needed), rather

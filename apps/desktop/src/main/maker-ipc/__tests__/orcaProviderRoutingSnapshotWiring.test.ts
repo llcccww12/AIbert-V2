@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { BUNDLED_CATALOG, buildRegistry, type Catalog } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildRegistry, type Catalog } from '@aibert/model-providers';
 import { describe, expect, it, vi } from 'vitest';
 
 import { deviceAvailableModels, localAvailableModels, readOrcaWorkerProviderRoutingContext } from '../orcaProviderRoutingContext.js';

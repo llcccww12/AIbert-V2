@@ -1,8 +1,8 @@
 import { SessionProjectMenuButton } from './sidebar/SessionProjectMenuButton';
-import { sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { SessionDeviceIndicator } from './SessionDeviceIndicator';
 import { SessionTaskMenu } from './sidebar/SessionTaskMenu';
-import { PluginUiSlot } from '@/cindy-brain/PluginUiContributions';
+import { PluginUiSlot } from '@/plugin-runtime/PluginUiContributions';
 import { TaskMigrationStatus } from './TaskMigrationStatus';
 /**
  * SessionContentHeader — 会话视图注入 ContentHeader 的中部内容
@@ -90,7 +90,7 @@ import { isRemoteSessionWriteBlocked } from './lib/remoteSessionWriteGuard';
 import { Tip } from '@/components/ui/tooltip';
 import { Spinner } from '@/components/ui/spinner';
 import { TaskTagDots, TaskTagMenuSection, TaskTagEditor } from '@/features/task-tags/TaskTags';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 const log = createLogger('SessionContentHeader');
 

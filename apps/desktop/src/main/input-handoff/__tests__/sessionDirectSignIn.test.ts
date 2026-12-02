@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { InputHandoffSnapshot } from '@cindy/device-link';
+import type { InputHandoffSnapshot } from '@aibert/device-link';
 import type { HandoffDriver } from '../macDriver.js';
 import { InputHandoffSession, type HandoffCompletionHints, type HandoffResult, type HandoffTargetSpec } from '../session.js';
 import type { HandoffFieldPlan, NativeAxNode } from '../types.js';

@@ -4,13 +4,13 @@
 > **读取时机**：新增或修改 library 能力（持久作品库）、binding / 目录选择、迁移、
 > 回收站删除、SQLite 语句门、面板 `/library/` 投影、会话级只读 extraDirs 注入，
 > 或任何触碰 `libraries/` / `libraries-binding.json` / `libraries-trash/` 落盘布局的改动之前
-> **适用路径**：`apps/desktop/src/main/cindy-brain/**/{library,ghostLibrary}*`、
+> **适用路径**：`apps/desktop/src/main/plugin-runtime/**/{library,ghostLibrary}*`、
 > `apps/desktop/src/main/maker-ipc/**/libraryExtraDir*`、
 > `apps/desktop/src/renderer/features/plugin/GhostLibrarySection.tsx`、
 > `packages/maker-core/src/agents/shared/**/library-native-read*`、
 > `apps/desktop/vite.library-db-worker.config.ts`、
-> `apps/desktop/resources/system-skills/cindy-plugin-creator/references/plugin-files-and-library.md`、
-> `apps/desktop/src/main/cindy-brain/**/{fsSlot,pickSlot,storageService}*`
+> `apps/desktop/resources/system-skills/plugin-creator/references/plugin-files-and-library.md`、
+> `apps/desktop/src/main/plugin-runtime/**/{fsSlot,pickSlot,storageService}*`
 
 `library: true` 给插件一个**用户作品级**的持久存储区，与 `fs: true` 私有储物柜
 （256MiB/2000 文件配额、卸载即回收）是两个语义：不受配额约束（只受磁盘保留
@@ -22,18 +22,18 @@
 
 | 内容 | 权威来源 |
 | --- | --- |
-| 文件层基座（路径纪律 / 原子写 / 分块流 / 用量账本 / 状态机） | `apps/desktop/src/main/cindy-brain/libraryVault.ts` |
-| 自定义位置 binding 与候选目录校验 | `apps/desktop/src/main/cindy-brain/libraryBinding.ts` |
-| SQLite 语句门与执行核心（worker 与单测共用） | `apps/desktop/src/main/cindy-brain/libraryDbCore.ts` |
-| per-plugin worker 入口 | `apps/desktop/src/main/cindy-brain/libraryDbWorker.ts` |
-| 主进程 RPC 服务（发送前语句门 / dispose 收口） | `apps/desktop/src/main/cindy-brain/librarySqlService.ts` |
-| 协议分派（资格审 / binding 根解析 / owner scope 复核） | `apps/desktop/src/main/cindy-brain/librarySlot.ts` |
-| owner-scoped staging（独立于可迁移 Library 根） | `apps/desktop/src/main/cindy-brain/libraryStaging.ts` |
-| 随时迁移状态机 | `apps/desktop/src/main/cindy-brain/libraryMigrate.ts` |
-| 回收站删除通道 | `apps/desktop/src/main/cindy-brain/libraryTrash.ts` |
+| 文件层基座（路径纪律 / 原子写 / 分块流 / 用量账本 / 状态机） | `apps/desktop/src/main/plugin-runtime/libraryVault.ts` |
+| 自定义位置 binding 与候选目录校验 | `apps/desktop/src/main/plugin-runtime/libraryBinding.ts` |
+| SQLite 语句门与执行核心（worker 与单测共用） | `apps/desktop/src/main/plugin-runtime/libraryDbCore.ts` |
+| per-plugin worker 入口 | `apps/desktop/src/main/plugin-runtime/libraryDbWorker.ts` |
+| 主进程 RPC 服务（发送前语句门 / dispose 收口） | `apps/desktop/src/main/plugin-runtime/librarySqlService.ts` |
+| 协议分派（资格审 / binding 根解析 / owner scope 复核） | `apps/desktop/src/main/plugin-runtime/librarySlot.ts` |
+| owner-scoped staging（独立于可迁移 Library 根） | `apps/desktop/src/main/plugin-runtime/libraryStaging.ts` |
+| 随时迁移状态机 | `apps/desktop/src/main/plugin-runtime/libraryMigrate.ts` |
+| 回收站删除通道 | `apps/desktop/src/main/plugin-runtime/libraryTrash.ts` |
 | 管子协议类型（`library-request`） | `apps/desktop/src/shared/ghost.ts`（`GhostPipeLibraryRequest/Result`） |
-| 面板 `/library/` 投影 | `cindy-brain/runtime/electronSandboxAdapter.ts`（`serveGhostLibraryFile`） |
-| 装配 / 生命周期挂点 / 设置面 IPC | `cindy-brain/index.ts`（`getGhostLibrarySlot`、`relocateGhostLibraryTo`、`getGhostLibraryOverview`） |
+| 面板 `/library/` 投影 | `plugin-runtime/runtime/electronSandboxAdapter.ts`（`serveGhostLibraryFile`） |
+| 装配 / 生命周期挂点 / 设置面 IPC | `plugin-runtime/index.ts`（`getGhostLibrarySlot`、`relocateGhostLibraryTo`、`getGhostLibraryOverview`） |
 | 作者手册章节 | 内置 `cindy-plugin-creator/references/plugin-files-and-library.md` §4.10.1（兼容导出为 `FORGE_GUIDE`） |
 
 ## 落盘布局（owner-scoped，全部经 `ownerScopedUserDataPath`）
@@ -234,6 +234,6 @@ backups）对插件不可达——路径语法段首不许点，协议层天然�
 最小验证入口：
 
 ```bash
-pnpm --filter desktop exec vitest run src/main/cindy-brain/__tests__/library
+pnpm --filter desktop exec vitest run src/main/plugin-runtime/__tests__/library
 pnpm --filter desktop typecheck
 ```

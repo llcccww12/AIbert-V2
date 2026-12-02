@@ -18,7 +18,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
-const CONSENT_KEY = 'cindy.mobile.analytics.consent';
+const CONSENT_KEY = 'aibert.mobile.analytics.consent';
 
 beforeEach(() => {
   vi.resetModules();
@@ -69,7 +69,7 @@ describe('mobile TapDB analytics', () => {
     vi.stubEnv('EXPO_PUBLIC_TAPTAP_CLIENT_TOKEN', 'ambient-token');
     vi.stubEnv('EXPO_PUBLIC_TAPDB_REGION', 'cn');
     const tapdb = await importMobileTapdb({
-      cindy: {
+      aibert: {
         tapdb: {
           clientId: 'json-id',
           clientToken: 'json-token',

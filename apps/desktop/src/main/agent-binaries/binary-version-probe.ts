@@ -77,7 +77,7 @@ export async function readBinaryVersionOutput(
   signal?: AbortSignal,
   timeoutMs = VERSION_PROBE_TIMEOUT_MS,
 ): Promise<string> {
-  const home = await mkdtemp(path.join(os.tmpdir(), 'cindy-version-probe-'));
+  const home = await mkdtemp(path.join(os.tmpdir(), 'aibert-version-probe-'));
   try {
     return await new Promise<string>((resolve, reject) => {
       execFile(

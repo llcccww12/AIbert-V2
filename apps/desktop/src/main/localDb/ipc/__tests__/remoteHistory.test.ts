@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DL_HISTORY_MESSAGES_CHANNEL } from '@cindy/device-link';
+import { DL_HISTORY_MESSAGES_CHANNEL } from '@aibert/device-link';
 
 const handlers = new Map<string, (...args: unknown[]) => unknown>();
 

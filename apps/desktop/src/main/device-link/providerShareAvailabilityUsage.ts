@@ -6,7 +6,7 @@ import {
   standbyUsageReportBackoff,
 } from './providerShareAvailabilityBackoff.js';
 import fs from 'node:fs';
-import { ProviderShareScopeChangedError } from '@cindy/device-link';
+import { ProviderShareScopeChangedError } from '@aibert/device-link';
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { createOverrideSettingsFile } from '../maker-host/override-settings-file.js';

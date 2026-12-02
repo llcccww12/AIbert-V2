@@ -15,15 +15,15 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { isScopedPeer, isSharedTaskPeer } from '@cindy/device-link';
+import { isScopedPeer, isSharedTaskPeer } from '@aibert/device-link';
 import { isProviderShareAgentDeviceId } from '../../../shared/providerShare';
 import { useNavigate } from 'react-router-dom';
 import { buildLocalSkillPathRoute } from '@/features/skillhub/lib/localRoutes';
 import { Folder, MessageSquarePlus, TriangleAlert, X } from 'lucide-react';
 import { useStableTranslation as useTranslation } from '@/hooks/useStableTranslation';
-import type { AgentInputReference } from '@cindy/maker-shared/agent-input-projection';
-import { CINDY_MAKE_ENABLED } from '@cindy/maker-shared/cindy-make-feature';
-import { requiresFullAccessConfirmation } from '@cindy/maker-shared/permission-mode';
+import type { AgentInputReference } from '@aibert/maker-shared/agent-input-projection';
+import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
+import { requiresFullAccessConfirmation } from '@aibert/maker-shared/permission-mode';
 import { isAnnotationBurnInError } from '@/lib/annotationBurnIn';
 import { AttachmentRejectionStrip, ThumbnailStrip } from './ComposerAttachments';
 import { ComposerCard, COMPOSER_CONTENT_CLASS } from './ComposerCard';
@@ -136,10 +136,10 @@ import {
   takeComposerSubmitRequest,
 } from '@/lib/composerActionsBus';
 import { resolveComposerModelSelection } from './composerModelSelection';
-import { PluginUiComposerActionScope, PluginUiComposerActionStatus, PluginUiSlot, usePluginUiComposerCandidates } from '@/cindy-brain/PluginUiContributions';
-import { usePluginUiRegions } from '@/cindy-brain/pluginUiVisibility';
-import { PluginUiCompletionBridge, type PluginUiCompletionResult, type PluginUiCompletionRequest } from '@/cindy-brain/PluginUiCompletionBridge';
-import { registerPluginUiDraftEditor } from '@/cindy-brain/pluginUiContext';
+import { PluginUiComposerActionScope, PluginUiComposerActionStatus, PluginUiSlot, usePluginUiComposerCandidates } from '@/plugin-runtime/PluginUiContributions';
+import { usePluginUiRegions } from '@/plugin-runtime/pluginUiVisibility';
+import { PluginUiCompletionBridge, type PluginUiCompletionResult, type PluginUiCompletionRequest } from '@/plugin-runtime/PluginUiCompletionBridge';
+import { registerPluginUiDraftEditor } from '@/plugin-runtime/pluginUiContext';
 import type { SessionRuntimeProfileProjection, SessionRuntimePendingProjection } from '@/lib/ccAgent.types';
 import {
   ModelSelector,
@@ -228,19 +228,19 @@ import {
   findGhostByCommand,
   formatGhostCommandToken,
   parseGhostCommandToken,
-} from '@/cindy-brain/ghostCommand';
+} from '@/plugin-runtime/ghostCommand';
 import { findInstalledGhostByInstanceId, installedGhostStoragePart } from '../../../shared/pluginIdentity';
-import { filterGhostsForWorkdir, useWorkdirDisabledGhostIds } from '@/cindy-brain/ghostWorkdirFilter';
+import { filterGhostsForWorkdir, useWorkdirDisabledGhostIds } from '@/plugin-runtime/ghostWorkdirFilter';
 import { pluginSuggestionComposerText } from '@/features/cc-agent/pluginHomeSuggestions';
-import { brandProductCopy, brandedPluginCommandLabel } from '@cindy/maker-shared/branding';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
-import { useRemoteComposerGhosts } from '@/cindy-brain/useRemoteComposerGhosts';
+import { brandProductCopy, brandedPluginCommandLabel } from '@aibert/maker-shared/branding';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
+import { useRemoteComposerGhosts } from '@/plugin-runtime/useRemoteComposerGhosts';
 import { projectGhostComposerEntries, type GhostCommandSource } from '../../../shared/ghostComposer';
 import { MAX_SESSION_REFERENCES, reconcileSessionRefsForText } from '../../../shared/agentInputQueue';
 import {
   attachGhostMediaToSession,
   getGhostMediaHandoverFromDataTransfer,
-} from '@/cindy-brain/ghostMediaHandover';
+} from '@/plugin-runtime/ghostMediaHandover';
 import { AtMentionPanel, type AtPanelState } from './AtMentionPanel';
 import { MentionChipNode, type MentionChipAttrs } from './MentionChipNode';
 import { ComposerQuoteNode } from './ComposerQuoteNode';
@@ -283,11 +283,11 @@ import { ToolPayloadLightbox } from '@/components/chat/ToolPayloadLightbox';
 import { Fragment, Slice, type Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Selection, TextSelection } from '@tiptap/pm/state';
 import * as sessionService from '@/lib/sessionService';
-import { classifyCindyMakeCommand, tryStartCindyMakeCommand } from '@/lib/cindyMakeCommand';
+import { classifyCindyMakeCommand, tryStartCindyMakeCommand } from '@/lib/aibertMakeCommand';
 import {
-  CindyMakePreflightDialog,
+  AIbertMakePreflightDialog,
   type CindyMakePreflightProps,
-} from '@/components/cindy-make/CindyMakePreflightDialog';
+} from '@/components/personal-build/AIbertMakePreflightDialog';
 import { getModelById, getModelsForVendor } from '@/lib/modelDefinitions';
 import {
   addPluginSkillSetupCommands,
@@ -392,7 +392,7 @@ import { useProviders } from '@/hooks/useProviders';
 import { useSshCodexProviders } from '@/hooks/useSshCodexProviders';
 import { mergeSshCodexCatalog, type SshCodexCatalog } from '@/lib/sshCodexCatalog';
 import { useDeviceProviders } from '@/hooks/useDeviceProviders';
-import { chatEligibleSourcesForModel, effectiveSourceIdForModel } from '@cindy/model-providers';
+import { chatEligibleSourcesForModel, effectiveSourceIdForModel } from '@aibert/model-providers';
 import { resolveDraftEffectiveProviderId } from '@/lib/draftModelCalibration';
 import { resolveTaskModelSwitchDraftWrite } from '@/lib/taskModelSwitchDraft';
 import { isModelEnabled } from '@/state/modelVisibilityPrefs';
@@ -459,7 +459,7 @@ import { retainDictationInputContext } from '@/voice-input/retainDictationInputC
 import { getTextPreviewHost } from '@/components/find-in-page/findInPageOwnership';
 import { useVoiceInputSettings } from '@/hooks/useVoiceInputSettings';
 import { VoiceInputStatusNotice } from '@/voice-input/VoiceInputStatusNotice';
-import type { VoiceInputState } from '@cindy/voice-input-core';
+import type { VoiceInputState } from '@aibert/voice-input-core';
 import {
   playVoiceInputEndCue,
   playVoiceInputStartCue,
@@ -6006,7 +6006,7 @@ export function ChatInput({
             return;
           }
           if (makeResult.kind === 'failed') {
-            toast.error(t('cindyMakeDoctor.failed'));
+            toast.error(t('aibertMakeDoctor.failed'));
             return;
           }
           if (makeResult.kind === 'started' || makeResult.kind === 'preflight') {
@@ -9621,7 +9621,7 @@ export function ChatInput({
           ? { key: pluginCompletionKey, trigger: trigger.kind === 'at' ? '@' : '/', query: trigger.query, from: trigger.from } satisfies PluginUiCompletionRequest
           : null} />}
       {makePreflight && makePreflight.sessionId === sessionId && (
-        <CindyMakePreflightDialog
+        <AIbertMakePreflightDialog
           {...makePreflight}
           onOpenChange={(open) => !open && setMakePreflight(null)}
         />

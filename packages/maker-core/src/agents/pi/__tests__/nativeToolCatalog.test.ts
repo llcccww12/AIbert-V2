@@ -7,7 +7,7 @@ import { PI_NATIVE_TOOL_CATALOG_SOURCE } from '../native-tool-catalog-source.js'
 // refresh tests do not cover tool schemas, active sets, or native MCP mutation.
 const sandbox: Record<string, unknown> = {};
 runInNewContext(ts.transpileModule(PI_NATIVE_TOOL_CATALOG_SOURCE +
-  '\nglobalThis.call = callCindyNativeToolCatalog;', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, sandbox);
+  '\nglobalThis.call = callAIbertNativeToolCatalog;', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, sandbox);
 const call = sandbox.call as (pi: unknown, method: string, args: unknown[]) => Promise<unknown>;
 
 describe('Pi native tool catalog', () => {

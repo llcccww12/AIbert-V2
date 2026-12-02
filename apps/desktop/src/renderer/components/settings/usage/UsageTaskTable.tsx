@@ -15,7 +15,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 
 import { cn } from '@/lib/utils';
 import { formatCompactTokens, formatModelShort } from '@/lib/usageFormat';
@@ -74,7 +74,7 @@ export function buildUsageTaskRows(
   for (const task of history.tasks) {
     if (
       !CINDY_MAKE_ENABLED &&
-      (isCindyMakeSource(task.source) ||
+      (isAIbertMakeSource(task.source) ||
         (task.deviceId !== LOCAL_TASK_DEVICE &&
           (task.source === null || task.source === undefined)))
     ) {

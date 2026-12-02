@@ -278,7 +278,7 @@ it('uses the already trusted website certificate without replacing or requesting
   prepare(true);
   expect(h.files.get(site)).toContain('proxy_pass http://127.0.0.1:47821;');
   expect(h.files.get(site)).toContain('ssl_certificate /website/cert.pem;');
-  expect(h.files.get(site)).not.toContain('cindy_relay_existing_acme');
+  expect(h.files.get(site)).not.toContain('aibert_relay_existing_acme');
   manageNginx('activate');
   manageNginx('commit');
   manageNginx('remove');

@@ -1,4 +1,4 @@
-import type { Routine } from '@cindy/maker-scheduler';
+import type { Routine } from '@aibert/maker-scheduler';
 import { describe, expect, it } from 'vitest';
 
 import { buildCarryover, convertRoutine } from '../botV2Carryover.js';

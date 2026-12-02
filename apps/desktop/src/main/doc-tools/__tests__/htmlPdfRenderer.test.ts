@@ -152,7 +152,7 @@ const BASE_INPUT = {
 };
 
 beforeEach(async () => {
-  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-docs-renderer-'));
+  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-docs-renderer-'));
   FakeBrowserWindow.instances = [];
   FakeBrowserWindow.calls = [];
   FakeBrowserWindow.pdfResult = () => Buffer.from('%PDF-ok');
@@ -186,7 +186,7 @@ describe('渲染窗的安全配置', () => {
     });
     expect(prefs.preload).toBeUndefined();
     expect(prefs.enableBlinkFeatures).toBeUndefined();
-    expect(prefs.partition).toMatch(/^temp:cindy-docs-/);
+    expect(prefs.partition).toMatch(/^temp:aibert-docs-/);
     expect(win.webContents.session.webRequest.onBeforeRequest).toHaveBeenCalledTimes(1);
     expect(win.webContents.session.permissionRequestHandler).toBeDefined();
     expect(win.webContents.session.permissionCheckHandler).toBeDefined();

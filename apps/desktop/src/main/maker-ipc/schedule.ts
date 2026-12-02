@@ -40,19 +40,19 @@ import path from 'node:path';
 
 import { ipcMain, BrowserWindow, app } from 'electron';
 
-import type { AgentKind, EngineKind, Maker } from '@cindy/maker-core';
+import type { AgentKind, EngineKind, Maker } from '@aibert/maker-core';
 import type {
   Scheduler,
   Schedule,
   CreateScheduleInput,
   ScheduleTemplate,
   SchedulerEvent,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 import {
   BUILTIN_TEMPLATES,
   applyTemplateParams,
   stabilizePreRunHookForCreate,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { createLogger } from '../logger.js';
@@ -67,7 +67,7 @@ import {
   stabilizeHookCommand,
 } from '../scheduler-host/hook-script-generator.js';
 import { resolveScriptCapabilityStatuses } from '../scheduler-host/script-capability-status.js';
-import { getGhostManager } from '../cindy-brain/index.js';
+import { getGhostManager } from '../plugin-runtime/index.js';
 import { throwIpcError, requireString, requireObject } from '../utils/ipcValidate.js';
 import {
   captureDataOwnerBroadcastScope,

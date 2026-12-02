@@ -3,7 +3,7 @@ import {
   parsePluginOauthCallback,
   type PluginOauthOffer,
   type PluginOauthCallback,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { ghostNetworkHostMatches } from '../../shared/ghost.js';
 import {
   getGhostOAuthResultCopy,

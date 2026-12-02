@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { buildAttachmentOssRef, buildPeerAttachmentRef } from '@cindy/device-link';
-import type { LedgerDb } from '../../cindy-media/ledger';
+import { buildAttachmentOssRef, buildPeerAttachmentRef } from '@aibert/device-link';
+import type { LedgerDb } from '../../local-media/ledger';
 
 const state = vi.hoisted(() => ({
   root: '',
@@ -31,11 +31,11 @@ vi.mock('../broadcast-tap', () => ({
 }));
 
 import * as schema from '../../localDb/schema';
-import { listAllBlobRecords, listCacheBlobsByLru } from '../../cindy-media/ledger';
-import { resolveHashRef } from '../../cindy-media/blobStore.desktop';
-import * as blobStore from '../../cindy-media/blobStore.desktop';
-import { evictCacheBlobs, scanCache } from '../../cindy-media/recycler';
-import { createStorageIpcHandlers } from '../../cindy-media/storageIpc';
+import { listAllBlobRecords, listCacheBlobsByLru } from '../../local-media/ledger';
+import { resolveHashRef } from '../../local-media/blobStore.desktop';
+import * as blobStore from '../../local-media/blobStore.desktop';
+import { evictCacheBlobs, scanCache } from '../../local-media/recycler';
+import { createStorageIpcHandlers } from '../../local-media/storageIpc';
 import {
   invalidateRemoteMediaPersistentWrites,
   createSentImageRetainer,

@@ -39,7 +39,7 @@ export function load(url, context, next) {
 }
 
 export async function createCredentialStore() {
-  const { serializeAuthSessionRecord } = await import('@cindy/auth-client');
+  const { serializeAuthSessionRecord } = await import('@aibert/auth-client');
   const { AUTH_SESSION_KEY } = await import('../../../desktop/src/main/authCredentialKeys.ts');
   const records = new Map([[AUTH_SESSION_KEY, serializeAuthSessionRecord('global', 'fixture-refresh')]]);
   return { read: key => records.get(key) ?? null, write: (key, value) => records.set(key, value), remove: key => records.delete(key) };

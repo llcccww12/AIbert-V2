@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
-import type { AgentEvent, TurnDiffEventData } from '@cindy/maker-core';
+import type { AgentEvent, TurnDiffEventData } from '@aibert/maker-core';
 import type {
   PersistedTurnChangeSetV1,
   TurnChangeAction,

@@ -2,4 +2,4 @@
 export {
   buildExtractFnSource, collectSelectors, EXTRACT_FIELD_HINT, ExtractSpecSchema,
   type ExtractFieldSpec, type ExtractSpec,
-} from '@cindy/browser-control-runtime/dom-read';
+} from '@aibert/browser-control-runtime/dom-read';

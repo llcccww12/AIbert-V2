@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { mountPage, forbid } from '../../ui-page/harness';
 import { ChatInviteDialog } from '../../../src/renderer/features/bots/ChatInviteDialog';
 import { BotGroupCreateDialog } from '../../../src/renderer/features/bots/BotGroupCreateDialog';
-import accountAvatar from '../../../src/renderer/assets/cindy-avatar-account.png';
+import accountAvatar from '../../../src/renderer/assets/aibert-avatar-account.png';
 
 const members = [
   { botId: 'preview-bot', name: 'Cindy', avatar: 'cindy://avatar/preset/cindy', avatarColor: 'violet', status: 'active' as const },

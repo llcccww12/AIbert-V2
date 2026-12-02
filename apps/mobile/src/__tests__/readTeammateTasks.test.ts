@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { REMOTE_RESOURCE_LIST_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_LIST_CHANNEL } from '@aibert/device-link';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';
 import { readTeammateTasks } from '@/session/readTeammateTasks';
 import { normalizeTaskTeammateSelection, taskTeammateKey, taskTeammateOptions, parseTaskCompanion, isTeammateTask } from '@/session/teammateTaskSource';
@@ -107,7 +107,7 @@ it('keeps owner-project membership across mobile parsing and rejects unresolved 
 });
 
 it('keeps the legacy routine identity through mobile parsing so routine runs can be grouped', async () => {
-  const { automationGroupKey } = await import('@cindy/maker-shared/session-list');
+  const { automationGroupKey } = await import('@aibert/maker-shared/session-list');
   const companion = parseTaskCompanion({ id: 'cindy', role: 'routine', routineId: 'memory' });
   expect(companion).toEqual({ id: 'cindy', role: 'routine', routineId: 'memory' });
   const item = { session: { id: 'r1', source: 'bot', companion }, title: 'Review memory' } as never;

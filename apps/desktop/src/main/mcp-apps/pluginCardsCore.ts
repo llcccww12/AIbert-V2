@@ -1,10 +1,10 @@
-import { getPluginToolUi } from '@cindy/plugin-protocol';
+import { getPluginToolUi } from '@aibert/plugin-protocol';
 import { randomUUID } from 'node:crypto';
 import { CallToolResultSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { pluginAppTool } from './pluginServer.js';
 import type { McpAppsHost } from './host.js';
 import type { AppServerConfig } from './connection.js';
-import { getBlobInfo, ghostCanRead } from '../cindy-media/ledger.js';
+import { getBlobInfo, ghostCanRead } from '../local-media/ledger.js';
 import { pluginAppServerId } from '../mcp-integrations/pluginAppIdentity.js';
 import { hasGhostUiPermission, type GhostHandoffFile, type InstalledGhost } from '../../shared/ghost.js';
 import type { McpAppRecord } from '../../shared/mcpApps.js';

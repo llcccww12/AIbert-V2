@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ProviderWireProtocol } from '@cindy/model-providers';
+import type { ProviderWireProtocol } from '@aibert/model-providers';
 
 import {
   applyRuntimeFillFields,

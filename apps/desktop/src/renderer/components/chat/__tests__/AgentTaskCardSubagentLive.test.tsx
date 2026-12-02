@@ -135,7 +135,7 @@ describe('AgentTaskCard codex subagent live state', () => {
         update={{
           ...liveCodexUpdate,
           lastToolName: 'exec',
-          lastToolSummary: 'pnpm --filter @cindy/maker-core test',
+          lastToolSummary: 'pnpm --filter @aibert/maker-core test',
           recentActivities: [
             {
               id: 'a-1',
@@ -145,7 +145,7 @@ describe('AgentTaskCard codex subagent live state', () => {
             },
             {
               id: 'a-2',
-              toolName: 'mcp:cindy_docs:read_sheet',
+              toolName: 'mcp:aibert_docs:read_sheet',
               detail: 'metrics.xlsx',
               status: 'failed',
               error: 'Permission denied',
@@ -153,7 +153,7 @@ describe('AgentTaskCard codex subagent live state', () => {
             {
               id: 'a-3',
               toolName: 'exec',
-              detail: 'pnpm --filter @cindy/maker-core test',
+              detail: 'pnpm --filter @aibert/maker-core test',
               status: 'running',
             },
           ],
@@ -163,15 +163,15 @@ describe('AgentTaskCard codex subagent live state', () => {
 
     // Live activity line shows the active running command directly on the card.
     const liveLine = container.querySelector('[data-agent-task-live-activity="true"]');
-    expect(liveLine?.textContent).toContain('pnpm --filter @cindy/maker-core test');
+    expect(liveLine?.textContent).toContain('pnpm --filter @aibert/maker-core test');
 
     // Expanded inline area shows recent steps + error summary.
     const steps = container.querySelector('[data-agent-task-recent-activities="true"]');
     expect(steps?.textContent).toContain('chat.agentTask.recentActivity');
     expect(steps?.textContent).toContain('translator.ts');
-    expect(steps?.textContent).toContain('cindy_docs · read sheet');
+    expect(steps?.textContent).toContain('aibert_docs · read sheet');
     expect(steps?.textContent).toContain('Permission denied');
-    expect(steps?.textContent).toContain('pnpm --filter @cindy/maker-core test');
+    expect(steps?.textContent).toContain('pnpm --filter @aibert/maker-core test');
 
     // Pi-only right-sidebar subagents jump stays strictly absent for Codex.
     expect(container.querySelector('[data-agent-task-open-subagents="true"]')).toBeNull();

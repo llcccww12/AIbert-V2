@@ -2,7 +2,7 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { unifiedModelEntries, type ProviderView } from '@cindy/model-providers';
+import { unifiedModelEntries, type ProviderView } from '@aibert/model-providers';
 import dictionary from '../../../i18n/locales/zh-CN/common.json';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { ModelHarnessPicker } from '../ModelHarnessPicker';

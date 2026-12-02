@@ -1,4 +1,4 @@
-import { mcpAppInitialHeight } from '@cindy/maker-shared/mcp-apps';
+import { mcpAppInitialHeight } from '@aibert/maker-shared/mcp-apps';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import {
@@ -10,7 +10,7 @@ import {
   type Tool,
 } from '@modelcontextprotocol/sdk/types.js';
 import { RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
-import { pluginToolVisible, type GhostToolDecl, type GhostUiNeeds } from '@cindy/plugin-protocol';
+import { pluginToolVisible, type GhostToolDecl, type GhostUiNeeds } from '@aibert/plugin-protocol';
 import { consumePluginPageTicket, type PluginPageCall } from './pluginPageCall.js';
 
 export const PLUGIN_PAGE_TICKET = 'cindy/plugin-page-ticket';

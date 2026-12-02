@@ -183,7 +183,7 @@ export function InterruptedTasksResumeDialog({ suspended = false, onPendingChang
         tasks.map((task) => task.session),
         [],
         t('ccAgent.sidebar.dialogues'),
-        t('settings.cindyMake.title'),
+        t('settings.aibertMake.title'),
       ),
     [tasks, t],
   );

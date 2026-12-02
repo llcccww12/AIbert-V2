@@ -25,7 +25,7 @@
  * a heavy dep the rest of OpenCLI doesn't need.
  */
 
-/// <reference path="../../cindy/raw.d.ts" />
+/// <reference path="../../aibert/raw.d.ts" />
 import readability from '@mozilla/readability/Readability.js?raw';
 import readerable from '@mozilla/readability/Readability-readerable.js?raw';
 function readabilitySources(): { readability: string; readerable: string } {

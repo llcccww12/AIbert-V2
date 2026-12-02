@@ -12,7 +12,7 @@ import * as Sharing from "expo-sharing";
 import type {
   PluginNativeIntent,
   PluginPageFetchResult,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { ImageLightbox } from "@/session/ImageLightbox";
 import { buildMediaPayload } from "@/session/messagePayload";

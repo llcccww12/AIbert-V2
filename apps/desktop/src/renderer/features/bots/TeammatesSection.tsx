@@ -1,7 +1,7 @@
 import { companionDragProps } from './companionDragProps';
 import { BotRosterLoadError } from './BotRosterLoadError';
 import { TeammateStatusDot, TeammateRowStatus, TeammateRunningPreview } from './TeammateStatusDot';
-import { aggregateTeammateStatus } from '@cindy/maker-shared/teammate-status';
+import { aggregateTeammateStatus } from '@aibert/maker-shared/teammate-status';
 import { localTeammateStatus, remoteTeammateStatus, groupTeammateStatus } from './teammateRosterStatus';
 import { BotGenerationLabel } from './BotGenerationLabel';
 import { botRosterLabel } from '../../../shared/botCreation';
@@ -58,8 +58,8 @@ import { cloudRemoteBots, isCloudCompanionRemote, withoutCloudCompanions, withou
 import { useDeviceLinkDeviceList } from '@/features/device-link/useDeviceLinkDeviceList';
 import { remoteBotKey, isRemoteBotUnread, type RemoteBot } from './remoteBotRoster';
 import { BotConnectionStatus } from './BotConnectionStatus';
-import { CindyDeviceRow } from './CindyDeviceRow';
-import { cindyDeviceKey, cindyDeviceOptions } from './cindyDeviceRoster';
+import { AIbertDeviceRow } from './AIbertDeviceRow';
+import { cindyDeviceKey, cindyDeviceOptions } from './aibertDeviceRoster';
 import { BotAvatar } from './BotAvatar';
 import { BotCreateMenu } from './BotCreateMenu';
 import { BotDeleteDialog } from './BotDeleteDialog';
@@ -1094,7 +1094,7 @@ export function TeammatesSection() {
                       remote={'deviceId' in otherBot ? { deviceId: otherBot.deviceId, botId: otherBot.id } : undefined}
                     /></>
                   : botListSubtitleText(bot, t('bots.list.startChat'));
-                return <CindyDeviceRow key="cindy-devices" current={currentCindy} options={cindyOptions}
+                return <AIbertDeviceRow key="cindy-devices" current={currentCindy} options={cindyOptions}
                   status={cindyStatus === 'done' || cindyStatus === 'unread' ? statusForBot(bot) : cindyStatus} selected={selected} typing={Boolean(activity || remoteRunning || otherRunning)} subtitle={subtitleText}
                   timestamp={formatBotListTimestamp(local
                     ? botListTimestampAt({ lastMessageAt: local.lastMessageAt, working: Boolean(activity) }, now)
@@ -1118,7 +1118,7 @@ export function TeammatesSection() {
                     openContextMenu('bot', local.id, event.currentTarget, rect.left + 10, rect.bottom);
                   } : 'deviceId' in bot ? remoteBotMenuProps(bot).onKeyDown : undefined}>
                   {local ? renderBotContextMenu(local, selected) : null}
-                </CindyDeviceRow>;
+                </AIbertDeviceRow>;
               }
               const bot = entry.bot;
               if ('deviceId' in bot) {

@@ -1,5 +1,5 @@
-import { authorizeSharedTaskOperation, sharedTaskGuestPeer } from '@cindy/device-link';
-import { HistoryViewController, historyWorkSummaries, projectHistoryView, type HistoryMessageSource } from '@cindy/maker-shared/message-window';
+import { authorizeSharedTaskOperation, sharedTaskGuestPeer } from '@aibert/device-link';
+import { HistoryViewController, historyWorkSummaries, projectHistoryView, type HistoryMessageSource } from '@aibert/maker-shared/message-window';
 import { afterEach, describe, expect, it } from 'vitest';
 import { assertSharedTaskInteractionResolveCurrent, assertSharedTaskInvoke, assertSharedTaskReferences, captureSharedTaskPush, setSharedTaskInteractionReader, setSharedTaskQueueReader, type SharedTaskInteractionCapture, type SharedTaskPeerCapture } from '../sharedTaskDispatch.js';
 

@@ -79,14 +79,14 @@ describe("tool process media", () => {
     expect(
       readToolProcessMedia(
         JSON.stringify({
-          cindy_process_media: [
+          aibert_process_media: [
             { kind: "image", url: "file:///etc/passwd" },
             { kind: "video", url: "javascript:alert(1)" },
           ],
         }),
       ),
     ).toEqual([]);
-    expect(readToolProcessMedia("broken cindy_process_media")).toEqual([]);
+    expect(readToolProcessMedia("broken aibert_process_media")).toEqual([]);
   });
   it("keeps multilingual output within the remote byte budget without breaking the media JSON", () => {
     const refs = [
@@ -109,7 +109,7 @@ it("budgets whole references and exposes the original multiline tool text", () =
   const kept = readToolProcessMedia(encoded);
   expect(kept.length).toBeGreaterThan(0);
   expect(kept.every(ref => refs.some(original => original.url === ref.url))).toBe(true);
-  expect(JSON.parse(encoded).cindy_process_media_omitted).toBe(refs.length - kept.length);
+  expect(JSON.parse(encoded).aibert_process_media_omitted).toBe(refs.length - kept.length);
   expect(readToolProcessText(withToolProcessMedia("first\nsecond", refs.slice(-1)))).toBe("first\nsecond");
   const json = '{"ok":true,"text":"note"}';
   expect(JSON.parse(readToolProcessText(withToolProcessMedia(json, refs.slice(-1)))!)).toEqual(JSON.parse(json));

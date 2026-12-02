@@ -7,8 +7,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const feature = vi.hoisted(() => ({ enabled: true }));
-vi.mock('@cindy/maker-shared/cindy-make-feature', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/maker-shared/cindy-make-feature')>(),
+vi.mock('@aibert/maker-shared/aibert-make-feature', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/aibert-make-feature')>(),
   get CINDY_MAKE_ENABLED() { return feature.enabled; },
 }));
 beforeEach(() => { feature.enabled = true; });
@@ -128,7 +128,7 @@ describe('Cindy Make sidebar group', () => {
     const merge = session({ source: 'cindy-make-merge', workingDir: '/managed/merge-worktrees/abcd', workspaceKind: 'project', updatedAt: '2026-09-17T00:00:00Z' });
     const normal = session({ source: 'cindy-make', workingDir: '/managed/worktrees/efgh', workspaceKind: 'project', updatedAt: '2026-09-17T00:00:00Z' });
     const result = partitionCindyMakeSessions({ projects: [], dialogues: [], unclassified: [merge, normal] });
-    expect(result.cindyMake).toEqual([merge, normal]);
+    expect(result.aibertMake).toEqual([merge, normal]);
     expect(result.unclassified).toEqual([]);
     expect(merge.source).toBe('cindy-make-merge');
   });
@@ -186,7 +186,7 @@ describe('Cindy Make sidebar group', () => {
     ]);
     expect(result.projects[0].sessions).toEqual([ordinary]);
     expect(result.projects[1]).toBe(empty);
-    expect(result.cindyMake).toEqual([personal]);
+    expect(result.aibertMake).toEqual([personal]);
     expect(mixed.sessions).toEqual([personal, ordinary]);
   });
 

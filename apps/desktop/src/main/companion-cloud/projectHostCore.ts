@@ -5,7 +5,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 
 import { ownerScopedUserDataPath } from '../appSessionState.js';
 import { createSnapshotDetailed } from '../git-snapshot/gitSnapshotService.js';
@@ -64,7 +64,7 @@ function sameDir(a: string | undefined, b: string): boolean {
   return process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right;
 }
 
-type ProjectScheduler = Pick<import('@cindy/maker-scheduler').Scheduler, 'list' | 'pause' | 'resume'>;
+type ProjectScheduler = Pick<import('@aibert/maker-scheduler').Scheduler, 'list' | 'pause' | 'resume'>;
 type AutomationLoader = Pick<import('../scheduler-host/project-automation-loader.js').ProjectAutomationLoader,
   'loadProjectSchedules' | 'upsertSchedule' | 'removeSchedule'>;
 

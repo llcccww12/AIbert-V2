@@ -1,4 +1,4 @@
-import { GithubPluginReleaseSettings } from '../../../src/renderer/cindy-brain/GithubPluginReleaseSettings';
+import { GithubPluginReleaseSettings } from '../../../src/renderer/plugin-runtime/GithubPluginReleaseSettings';
 import type { InstalledGhost } from '../../../src/shared/ghost';
 import type { GithubPluginReleaseProgress } from '../../../src/shared/githubPluginRelease';
 import { initialDownloadProgress } from '../../../src/shared/downloadProgress';

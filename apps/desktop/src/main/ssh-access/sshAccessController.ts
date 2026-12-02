@@ -3,7 +3,7 @@
  * desktop's side of "my other devices can SSH into that computer". When a same-account desktop TARGET announces that
  * SSH access is on, this computer enrolls its dedicated key there (dedicatedKey.ts), reads the endpoint and keeps one
  * host for it in 远程连接 → SSH 远程主机 and the terminal alias `ssh cindy-<name>` (~/.ssh/cindy.conf), with the
- * device's host keys pinned for both (~/.ssh/cindy_known_hosts and Cindy's own host-key store). Desktop only; the
+ * device's host keys pinned for both (~/.ssh/aibert_known_hosts and Cindy's own host-key store). Desktop only; the
  * device link, the SSH host list and the key generator arrive through ports (assembly: sshAccessController.desktop.ts).
  *
  * - Triggers: the device's announce push, the person's 「添加到 SSH 远程主机」, and bounded retries. No relay polling: the
@@ -33,8 +33,8 @@ import {
   type SshAccessParsedBlock,
   type SshAccessRequest,
   type SshAccessStatus,
-} from '@cindy/device-link';
-import type { OpenSshKeyPair } from '@cindy/maker-remote-ssh';
+} from '@aibert/device-link';
+import type { OpenSshKeyPair } from '@aibert/maker-remote-ssh';
 import type { SshDeviceHostView } from '../../shared/sshAccess.js';
 import { createDedicatedKey, loadDedicatedKey, type DedicatedKey } from './dedicatedKey.js';
 import { DEVICE_KNOWN_HOSTS_SETTING, chooseDeviceAlias, deviceHostKeyAlias } from './deviceHostNames.js';
@@ -418,7 +418,7 @@ export function createSshAccessController(ports: SshAccessControllerPorts) {
     } catch (error) {
       // The terminal alias cannot verify the device until this is fixed; Cindy's own connection still can.
       if (!(error instanceof KnownHostsFileError)) throw error;
-      ports.log.warn(`ssh-access controller could not update cindy_known_hosts: ${error.message}`);
+      ports.log.warn(`ssh-access controller could not update aibert_known_hosts: ${error.message}`);
     }
     assertCurrent(captured);
     await writeHost(captured, deviceId, facts, hostKey, ready, key);

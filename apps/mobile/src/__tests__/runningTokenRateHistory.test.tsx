@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { clearRateHistoryCache } from '@cindy/maker-shared';
+import { clearRateHistoryCache } from '@aibert/maker-shared';
 import { useRunningTokenRateHistory } from '../session/useRunningTokenRateHistory';
 
 type Input = Parameters<typeof useRunningTokenRateHistory>[0];

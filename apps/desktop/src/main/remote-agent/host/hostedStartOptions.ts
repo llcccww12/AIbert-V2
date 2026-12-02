@@ -1,4 +1,4 @@
-import { LOCAL_AGENT_CLIENT, type StartSessionOptions } from '@cindy/maker-core';
+import { LOCAL_AGENT_CLIENT, type StartSessionOptions } from '@aibert/maker-core';
 import type { HostedStartInput } from './runHost.js';
 
 /** 对方任务的启动选项 → 本机 Agent 的启动选项(工作目录是影子目录，工具经隧道回到对方)。 */

@@ -12,16 +12,16 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import type { PluginNativeIntent } from "@cindy/device-link";
+import type { PluginNativeIntent } from "@aibert/device-link";
 import {
   parseScheduleUnsupportedReason,
   type ScheduleUnsupportedReason,
-} from "@cindy/maker-shared/schedule-errors";
+} from "@aibert/maker-shared/schedule-errors";
 import {
   createMobileScheduleDraft,
   buildMobileScheduleInput,
   validateMobileScheduleDraft,
-} from "@cindy/maker-shared/schedule-form";
+} from "@aibert/maker-shared/schedule-form";
 import { Text, TextInput } from "@/components/AppText";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import { useDeviceProviders } from "@/device-link/useDeviceProviders";

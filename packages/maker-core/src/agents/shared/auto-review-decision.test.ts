@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createAutoReviewIntentProjection } from '@cindy/maker-shared/auto-review-intent';
+import { createAutoReviewIntentProjection } from '@aibert/maker-shared/auto-review-intent';
 import * as staticReview from './auto-review.js';
 import { AUTO_REVIEW_DELEGATED_CONTINUATION, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT, type SendOptions } from '../base-agent.js';
 
@@ -238,7 +238,7 @@ describe('resolveAutoReviewDecision', () => {
       { kind: 'network', target: 'http://localhost:3000' },
       { kind: 'read', path: '/home/user/.codex/skills/git/SKILL.md' },
       { kind: 'file-write', path: '/repo/result.txt', resolvedPath: null },
-      { kind: 'other', description: JSON.stringify({ toolName: 'mcp__cindy__ghost_call', input: { tool: 'gmail', args: { action: 'search' } } }) },
+      { kind: 'other', description: JSON.stringify({ toolName: 'mcp__aibert__ghost_call', input: { tool: 'gmail', args: { action: 'search' } } }) },
     ];
     for (const action of actions) {
       const input = { ...request(action), userIntent: 'The user authorized this exact operation and scope.' };
@@ -274,7 +274,7 @@ describe('resolveAutoReviewDecision', () => {
     expect(delegate).toHaveBeenCalledWith(expect.objectContaining({ action: { kind: 'exec', command } }));
   });
 
-  // 诊断通道只能带 Cindy 自己的确定性原因。模型自由文本可能含参数、路径、片段，
+  // 诊断通道只能带 AIbert 自己的确定性原因。模型自由文本可能含参数、路径、片段，
   // 不得原样进 UI / 日志，所以来源必须逐条标出来。
   it('marks the reason source so only policy copy may enter diagnostics', async () => {
     await expect(resolveAutoReviewDecision(
@@ -816,9 +816,9 @@ describe('user authorization across ordinary follow-ups', () => {
 });
 
 it.each([
-  ['auto', 'Cindy Auto-review denied this tool call'],
+  ['auto', 'AIbert Auto-review denied this tool call'],
   ['user', 'User denied this tool call via Cindy'],
-  ['system', 'Cindy could not approve this tool call'],
+  ['system', 'AIbert could not approve this tool call'],
 ] as const)('keeps the %s denial source and bounds the explanation', (source, label) => {
   expect(formatPermissionDenial(source, '  Only inspect.  ')).toBe(label + ': Only inspect.');
   expect(formatPermissionDenial(source, ' ')).toBe(label + '.');
@@ -838,7 +838,7 @@ it.each(['timeout', 'interaction_timeout', 'hook_interaction_timeout', 'wechat_i
 );
 
 it('keeps other system and user denials free of the timeout guidance', () => {
-  expect(formatPermissionDenial('system', 'session_closed')).toBe('Cindy could not approve this tool call: session_closed');
+  expect(formatPermissionDenial('system', 'session_closed')).toBe('AIbert could not approve this tool call: session_closed');
   expect(formatPermissionDenial('user', 'timeout')).toBe('User denied this tool call via Cindy: timeout');
 });
 

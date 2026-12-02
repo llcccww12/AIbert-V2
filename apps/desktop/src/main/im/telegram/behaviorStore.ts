@@ -18,7 +18,7 @@ import { ownerScopedUserDataPath as ownerScopedImUserDataPath } from '../../appS
 import {
   TELEGRAM_DEFAULT_BEHAVIOR,
   type TelegramBehaviorConfig,
-} from '@cindy/im';
+} from '@aibert/im';
 
 const log = desktopMakerLogger.child('telegram-behavior-store');
 

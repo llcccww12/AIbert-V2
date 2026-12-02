@@ -2,7 +2,7 @@ import {
   parseDeviceAuthorizationUrl,
   parsePluginAuthorizationRequest,
   type PluginAuthorizationRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { ghostNetworkHostMatches, type GhostManifest } from '../../shared/ghost.js';
 import { builtinAuthorizationTargets } from './builtinAuthorizationTargets.js';
 

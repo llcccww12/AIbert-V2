@@ -9,7 +9,7 @@
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
-import { remoteProviderDisableKey } from '@cindy/model-providers';
+import { remoteProviderDisableKey } from '@aibert/model-providers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The shared-quota rail observes auth; this component fixture has no auth host.

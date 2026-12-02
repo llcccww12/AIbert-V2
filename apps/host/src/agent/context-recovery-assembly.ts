@@ -5,7 +5,7 @@ import {
   AUTO_REVIEW_USER_INTENT,
   INHERITED_CAPABILITY_SELECTION,
   PI_CACHE_RECOVERY_EXPECTATION,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import {
   canContinueContextRecovery,
   createContextOverflowRollover,

@@ -1,5 +1,5 @@
 import { extractIpcError } from '@/utils/ipcError';
-import { ghostReinstallCleanupErrorKey } from '@/cindy-brain/installErrorKey';
+import { ghostReinstallCleanupErrorKey } from '@/plugin-runtime/installErrorKey';
 
 /** Stable Plugin Market IPC error codes → localized renderer copy keys. */
 export function pluginMarketOrganizationAccessErrorKey(

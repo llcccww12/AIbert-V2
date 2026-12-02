@@ -7,10 +7,10 @@
  * can recover a merge since the automation last ran. Busy or throttled tasks
  * retain one local wakeup, subject to their current rule and account.
  */
-import type { PrStatusResult } from '@cindy/maker-shared';
-import { parseSessionPrUrl, prStatusKey, sessionPrUrl } from '@cindy/maker-shared';
-import { schedulePrTriggers, type PrChange } from '@cindy/maker-scheduler';
-import type { MrRunObservation, Schedule, ScheduleRunTrigger } from '@cindy/maker-scheduler';
+import type { PrStatusResult } from '@aibert/maker-shared';
+import { parseSessionPrUrl, prStatusKey, sessionPrUrl } from '@aibert/maker-shared';
+import { schedulePrTriggers, type PrChange } from '@aibert/maker-scheduler';
+import type { MrRunObservation, Schedule, ScheduleRunTrigger } from '@aibert/maker-scheduler';
 import { runTaskActionRequest } from '../maker-ipc/taskActionAuthorization';
 
 import type { PrStatusQuery } from './prStatusService';

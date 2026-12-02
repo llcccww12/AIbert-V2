@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { Schedule, SchedulerEvent } from '@cindy/maker-scheduler';
+import type { Schedule, SchedulerEvent } from '@aibert/maker-scheduler';
 import { useScheduleUnreadRunCounts } from '@/features/scheduler/hooks/useScheduleUnreadRunCounts';
 import type { ScheduleSidebarIndexRun } from '@/features/scheduler/lib/scheduleSidebarIndexRuns';
 

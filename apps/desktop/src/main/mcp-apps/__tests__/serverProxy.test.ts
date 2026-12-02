@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getLiziMcpSessionContext } from '@cindy/mcps';
+import { getLiziMcpSessionContext } from '@aibert/mcps';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { startCodexHttpBridge, withMcpRouteIdentity } from '../../mcp-integrations/codexHttpBridge.desktop.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -843,7 +843,7 @@ describe('Codex acknowledged user stop', () => {
               sessionInstanceId: active.sessionInstanceId, vendorOptions: active.vendorOptions } : undefined;
           },
         }),
-        cindy_helper: createPlainServer,
+        aibert_helper: createPlainServer,
       },
     });
     cleanup.push(() => bridge.shutdown());
@@ -860,7 +860,7 @@ describe('Codex acknowledged user stop', () => {
       })), { requestInit: { headers: { Authorization: 'Bearer ' + bridge.token } } }));
       return client;
     };
-    const [clientA, clientB, builtin] = await Promise.all([connect('plain', a), connect('plain', b), connect('cindy_helper', a)]);
+    const [clientA, clientB, builtin] = await Promise.all([connect('plain', a), connect('plain', b), connect('aibert_helper', a)]);
     const call = (client: Client, tag: string, threadId: string) => client.callTool({
       name: 'plain', arguments: { tag }, _meta: { threadId },
     }).then(result => ({ result }), error => ({ error }));

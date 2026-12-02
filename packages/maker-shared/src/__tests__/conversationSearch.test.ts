@@ -35,8 +35,8 @@ describe('explicit search syntax', () => {
 });
 
 const feature = vi.hoisted(() => ({ enabled: false }));
-vi.mock('../cindyMakeFeature.js', async (importOriginal) => ({
-  ...await importOriginal<typeof import('../cindyMakeFeature.js')>(),
+vi.mock('../aibertMakeFeature.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../aibertMakeFeature.js')>(),
   get CINDY_MAKE_ENABLED() { return feature.enabled; },
 }));
 
@@ -148,7 +148,7 @@ describe('remoteConversationSearchRequest', () => {
     expect(remoteResultsFromFanoutPages([page]).map((item) => item.session.id)).toEqual(['ordinary', 'ordinary-next']);
   });
 
-  it('leaves the original request unchanged when Cindy Make is enabled', () => {
+  it('leaves the original request unchanged when AIbert Make is enabled', () => {
     feature.enabled = true;
     const request = { query: 'needle', limit: 3 };
     expect(remoteConversationSearchRequest(request)).toBe(request);

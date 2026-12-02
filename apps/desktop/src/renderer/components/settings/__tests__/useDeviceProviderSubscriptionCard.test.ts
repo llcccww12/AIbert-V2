@@ -6,9 +6,9 @@
  *   - 没有受支持额度来源的连接两边都不读；Kimi 沿用自己的额度入口。
  */
 import { act, cleanup, renderHook } from '@testing-library/react';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { InvokeScheduler } from '../../../../../../../packages/device-link/src/invokeScheduler';
-import { resolveInvokePriority } from '@cindy/device-link';
+import { resolveInvokePriority } from '@aibert/device-link';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDataOwnerGeneration, setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 
@@ -116,7 +116,7 @@ import { useDeviceProviderSubscriptionCard, useProviderSubscriptionCard } from '
 import { resetRemoteDeviceUsageMirrorsForTest, useRemoteCodexAccountUsage, useRemoteXaiSubscriptionUsage } from '@/hooks/useRemoteDeviceUsage';
 import { resetRemoteClaudeSubscriptionUsageCacheForTest, useRemoteClaudeSubscriptionUsage } from '@/hooks/useRemoteClaudeSubscriptionUsage';
 import { useProviderUsageSnapshots, useProviderWeeklyQuota } from '../../new-chat/useProviderWeeklyQuota';
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import { useCodexRateLimits } from '@/hooks/useCodexRateLimits';
 import { installHiddenAnimationGate } from '@/lib/hiddenAnimationGate';
 import { createCodexRateLimitResetService } from '../../../../main/usage/codexRateLimitReset';

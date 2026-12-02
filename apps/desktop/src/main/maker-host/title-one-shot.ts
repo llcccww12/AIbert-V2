@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { withAuxiliaryUsage } from '../usage/auxiliaryUsage.js';
 import { parseAuxiliaryResponse, parseAuxiliaryTokens, type AuxiliaryUsageRecorder } from '../../shared/auxiliaryUsage.js';
 import { readUtilityTextStream } from '../utility-model/streamText.js';
-import { isOpenAiSubscriptionProvider } from '@cindy/model-providers';
+import { isOpenAiSubscriptionProvider } from '@aibert/model-providers';
 import { isClaudeSubscriptionProviderId } from './subscription-account-auth.js';
 /**
  * title-one-shot —— 会话标题的「单次 HTTP」生成器。
@@ -48,15 +48,15 @@ import {
   isModelSelectableForNewRoute,
   nativeDefaultSourceId,
   providerCatalogId,
-} from '@cindy/model-providers';
-import { toSdkModelString } from '@cindy/maker-core';
-import { AUTO_TITLE_MAX_CHARS } from '@cindy/maker-shared/session-title';
+} from '@aibert/model-providers';
+import { toSdkModelString } from '@aibert/maker-core';
+import { AUTO_TITLE_MAX_CHARS } from '@aibert/maker-shared/session-title';
 
 import { createLogger } from '../logger.js';
 import { getAppCapabilities } from '../appCapabilities.js';
 
 import { getActiveCatalog } from './active-catalog.js';
-import { isModelDisabled, isProviderDisabled } from '@cindy/model-providers';
+import { isModelDisabled, isProviderDisabled } from '@aibert/model-providers';
 import { readModelDisableOverrides } from './model-disable-store.js';
 import { readClaudeApiKey, readCodexOneShotCreds } from './auth-adapters.js';
 import { outboundUndiciFetch } from './outbound-fetch.desktop.js';

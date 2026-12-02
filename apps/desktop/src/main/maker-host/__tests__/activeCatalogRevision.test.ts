@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BUNDLED_CATALOG, providerMediaField } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, providerMediaField } from '@aibert/model-providers';
 
 import {
   commitModelPlaneFromCatalog,

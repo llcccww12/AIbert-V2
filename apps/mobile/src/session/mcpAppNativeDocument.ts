@@ -8,8 +8,8 @@ import {
   CINDY_VIEW_STATE_REACT_SDK_PATH,
   MCP_APP_RESOURCE_PRESENTED_SCRIPT,
   type McpAppDocument,
-} from "@cindy/maker-shared/mcp-apps";
-import native from "../../modules/cindy-html-preview/src/CindyHtmlPreviewModule";
+} from "@aibert/maker-shared/mcp-apps";
+import native from "../../modules/aibert-html-preview/src/AIbertHtmlPreviewModule";
 
 export interface McpAppNativeDocument {
   source: { uri: string };
@@ -156,7 +156,7 @@ export const MCP_APP_FOCUS_SCRIPT = `<script data-cindy-mobile-focus>
     rect={top,bottom:Math.min(innerBottom,top+height)};
    }
   }catch{}}
-  parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/cindy-mobile-focus',params:rect?{top:rect.top,bottom:rect.bottom}:null},'*');
+  parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/aibert-mobile-focus',params:rect?{top:rect.top,bottom:rect.bottom}:null},'*');
  };
  const schedule=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(report);}};
  document.addEventListener('focusin',schedule);
@@ -265,7 +265,7 @@ export async function prepareMcpAppNativeDocument(
       document.csp,
       entries,
     );
-    const html = (await import("@cindy/maker-shared/mcp-app-sdk")).withHostAppSdk(
+    const html = (await import("@aibert/maker-shared/mcp-app-sdk")).withHostAppSdk(
       document.html, new URL(HOST_APP_SDK_PATH, resourceUrl).href,
       addon ? { coreUrl: new URL(CINDY_VIEW_STATE_SDK_PATH, resourceUrl).href, reactUrl: new URL(CINDY_VIEW_STATE_REACT_SDK_PATH, resourceUrl).href } : undefined,
       MCP_APP_FOCUS_SCRIPT + (isPageSession

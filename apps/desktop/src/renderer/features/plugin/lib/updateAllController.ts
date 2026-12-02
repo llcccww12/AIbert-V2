@@ -9,7 +9,7 @@
 
 import { i18n } from '@/i18n';
 import { toast } from '@/lib/toast';
-import { readInstalledGhostsSnapshot } from '@/cindy-brain/useInstalledGhosts';
+import { readInstalledGhostsSnapshot } from '@/plugin-runtime/useInstalledGhosts';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,

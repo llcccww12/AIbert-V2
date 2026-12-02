@@ -5,4 +5,4 @@ export {
   ResponsesNullArrayRepairTransform,
   createResponsesNullArrayRepairTransform,
   chainResponseTransforms
-} from '@cindy/model-compat';
+} from '@aibert/model-compat';

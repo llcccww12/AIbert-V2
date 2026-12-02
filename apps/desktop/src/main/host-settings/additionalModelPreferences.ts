@@ -3,7 +3,7 @@ import type { HostSettingState } from '../../shared/hostSettings.js';
 import { getHostModelContextStore, inspectModelContextLimits, modelContextLimitKey } from '../maker-host/model-context-limit-store.js';
 import { getHostModelAccessStore, inspectModelDisableOverrides } from '../maker-host/model-disable-store.js';
 import { ownerScopedUserDataPath } from '../appSessionState.js';
-import { modelDisableKey } from '@cindy/model-providers';
+import { modelDisableKey } from '@aibert/model-providers';
 import type { OverrideSettingsCommitOptions } from '../maker-host/override-settings-file.js';
 import { HostSettingsError } from './operations.js';
 import { getHostProviderPresentationStore, inspectProviderPresentations } from '../maker-host/provider-presentation-store.js';

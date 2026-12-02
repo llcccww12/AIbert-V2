@@ -5,7 +5,7 @@ import type {
 } from '@/session/messageRenderModel';
 import type { RemoteMessage } from '@/session/types';
 import { deepValueEqual } from '@/utils/valueEquality';
-import type { DeferredHistoryWork } from '@cindy/maker-shared/message-window';
+import type { DeferredHistoryWork } from '@aibert/maker-shared/message-window';
 
 type ReconciledRenderItem = MobileMessageRenderItem | MobileWorkChildItem;
 

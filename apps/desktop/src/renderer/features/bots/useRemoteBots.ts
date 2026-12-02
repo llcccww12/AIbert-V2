@@ -4,7 +4,7 @@ import {
   REMOTE_RESOURCE_INVOKE_CHANNEL,
   REMOTE_RESOURCE_LIST_CHANNEL,
   type RemoteCollectionListRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { useAuth } from '@/contexts/AuthContext';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { isSecondaryWindow } from '@/lib/secondaryWindow';

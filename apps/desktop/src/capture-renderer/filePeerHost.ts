@@ -1,4 +1,4 @@
-import { createFilePeerRuntime } from '@cindy/device-link';
+import { createFilePeerRuntime } from '@aibert/device-link';
 import type { FilePeerHostApi } from '../shared/filePeer';
 import { createRtcTrafficObserver } from './rtcTraffic';
 

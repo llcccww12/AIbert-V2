@@ -6,9 +6,9 @@ import {
   guestRequestPath, delegationVisibleTo, delegationPrincipalMatches, delegationPayload, stripTrailingSlashes,
   MEDIA_TRANSFER_DIRECT, MEDIA_TRANSFER_HEADER, directMediaRequestValid, type DirectMediaRequest,
   type Delegation, type DeviceCertificate, type DeviceView, type JoinRequest, type EnrollmentRequest, type TransportModeProof,
-} from '@cindy/agent-net-protocol';
+} from '@aibert/agent-net-protocol';
 import { createDelegation, createRequestProof, sha256, signature, verifySignature, verifyCertificate, verifyDelegation, type Identity, type TenantJoinRequest } from './identity.js';
-import { delegationRequestPolicyValid, type DelegationRequest } from '@cindy/agent-net-protocol';
+import { delegationRequestPolicyValid, type DelegationRequest } from '@aibert/agent-net-protocol';
 import { UDP_RELAY_HEADER, UDP_RELAY_KEY_BYTES, UDP_RELAY_SESSION_BYTES, UDP_RELAY_VERSION, type UdpRelayCredentials } from './udpRelay.js';
 export { generateIdentity, publicBytes, issueCertificate, createJoinRequest, approveJoin, createDelegation,
   createTenantJoinRequest, verifyTenantJoinRequest, verifyTenantPairingProof, tenantVerifyCode } from './identity.js';
@@ -509,7 +509,7 @@ export class AgentNetUplink extends EventEmitter {
     this.pending = [];
     this.pendingBytes = 0;
   }
-  presence(remoteControlEnabled: boolean, capabilities: string[], metadata: import('@cindy/agent-net-protocol').DeviceMetadata = {}): void {
+  presence(remoteControlEnabled: boolean, capabilities: string[], metadata: import('@aibert/agent-net-protocol').DeviceMetadata = {}): void {
     if (this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ type: 'presence', remoteControlEnabled, capabilities,
       platform: metadata.platform, app: metadata.app, appVersion: metadata.appVersion, busy: metadata.busy, deviceName: metadata.deviceName,
       ...(typeof metadata.remoteDesktopEnabled === 'boolean' ? { remoteDesktopEnabled: metadata.remoteDesktopEnabled } : {}) }));

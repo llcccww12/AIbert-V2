@@ -130,7 +130,7 @@ describe('mobile optimistic composer while session is not ready', () => {
   it('lets the app owner obtain authoritative parameters before dispatch, independently of the page', () => {
     const bridge = readSource('src/session/MobileOutboxBridge.tsx');
     // Ownership/creation guards and shared reads run through the production
-    // adapter in cindyMakeOutboxBridge.test.ts; retain the app-owner wiring here.
+    // adapter in aibertMakeOutboxBridge.test.ts; retain the app-owner wiring here.
     expect(bridge).toContain('= createOutboxSessionAccess({');
     expect(bridge).toContain('hasCreationTask: (sessionId) => getNewSessionCreationTask(sessionId) !== null');
     expect(bridge).toContain('isCreationHeld: isDurableOutboxCreationHeld');
@@ -239,7 +239,7 @@ describe('mobile optimistic composer while session is not ready', () => {
     const delivery = readSource('src/session/durableOutboxDelivery.ts');
     expect(source).not.toContain('const dispatchOutboxItem =');
     // The transport must use the record-scoped adapter, whose delayed pre-send
-    // invalidation is exercised by cindyMakeOutboxBridge.test.ts.
+    // invalidation is exercised by aibertMakeOutboxBridge.test.ts.
     expect(bridge).toContain('invoke: invokeOwned(r, options),');
     const sendingFence = delivery.search(/await update\(\{\s*\.\.\.preparation,\s*state: ["']sending["'],\s*enqueueStarted: true,\s*error: undefined/);
     expect(sendingFence).toBeGreaterThan(-1);

@@ -1,4 +1,4 @@
-import { parsePluginAppearancePatch, isPluginAppearanceResource, type PluginAppearancePatch, type PluginAppearanceFont } from '@cindy/plugin-protocol/appearance';
+import { parsePluginAppearancePatch, isPluginAppearanceResource, type PluginAppearancePatch, type PluginAppearanceFont } from '@aibert/plugin-protocol/appearance';
 import type { ThemeFontResource } from './appearanceDefinition';
 const pluginUiRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 

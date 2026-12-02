@@ -1,6 +1,6 @@
 import { realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
-import type { ControlResult } from '@cindy/mcps';
+import type { ControlResult } from '@aibert/mcps';
 import { dialogueWorkspaceRoots } from './dialogue-workspace-settings.js';
 import { normalizeRecentWorkdirPath } from './localDb/ipc/recentWorkdirsCore.js';
 const fail = (errorCode: string, message: string) => ({ ok: false as const, errorCode, message });

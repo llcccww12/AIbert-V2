@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
 import { getActiveAppSession } from '../appSessionState.js';
 import { getDbClient } from '../localDb/client/current.js';
-import type { createIntegrationCache } from '../cindy-media/integrationCacheCore.js';
+import type { createIntegrationCache } from '../local-media/integrationCacheCore.js';
 
 export const REMOTE_MEDIA_INTEGRATION = 'remote-media';
 

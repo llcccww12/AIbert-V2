@@ -7,7 +7,7 @@
 旧端写入不带该字段时 host 保留已存值，`null` 才清除。新 host 只在换了插件时校验插件可选（已启用、
 声明了对应 `will-` 节点且用户已批准），并把插件 id 归一成实例 id。定时任务存两列
 `pre_run_plugin_id` / `pre_run_plugin_on_failure`（0140，companion 幂等加列）；未知的出错处理按 `block` 读。
-插件 id 只对插件所在的电脑有意义：`cindy_scheduler` 跨电脑修改拒绝设置该字段，伙伴搬家时带插件检查的
+插件 id 只对插件所在的电脑有意义：`aibert_scheduler` 跨电脑修改拒绝设置该字段，伙伴搬家时带插件检查的
 例行任务先关闭再到达。Mobile 与项目自动化的通用配置、编辑表单仍不编辑、不设置该字段。
 Mobile 的原生插件草稿是新增的创建入口例外：收到宿主预填且用户保留前置检查时，仅首次保存通过
 既有 `maker:schedule:create` 向该草稿所属电脑发送 `preRunPlugin:{pluginId,onFailure:'allow'}`，

@@ -12,7 +12,7 @@ import {
   type AgentSessionHandle,
   type BaseAgent,
   type StartSessionOptions,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 /*
  * 测试价值
@@ -77,7 +77,7 @@ vi.mock('../../provider-group/coolingStore.js', () => ({
   },
   clearPluginEngineAccountCooling: async () => undefined,
 }));
-vi.mock('../../cindy-brain/pluginHarnesses.js', () => ({
+vi.mock('../../plugin-runtime/pluginHarnesses.js', () => ({
   getPluginHarnessRegistry: () => ({ list: () => h.harnesses }),
   readPluginHarnessAccountStatus: vi.fn(async (_key: string, dir?: string) => h.status.get(dir ? path.basename(dir) : 'default') ?? null),
   readPluginHarnessUsage: async (_key: string, dir?: string) => h.usage.get(dir ? path.basename(dir) : 'default') ?? null,
@@ -151,7 +151,7 @@ describe('plugin engine account pool', () => {
   // #13766: hold the first probe open so overlapping reads complete in a controlled order.
   it('shares a pending account probe between concurrent retries', async () => {
     await runPluginEngineAccountCommand({ action: 'read', providerId: PROVIDER });
-    const probe = vi.mocked((await import('../../cindy-brain/pluginHarnesses.js')).readPluginHarnessAccountStatus);
+    const probe = vi.mocked((await import('../../plugin-runtime/pluginHarnesses.js')).readPluginHarnessAccountStatus);
     probe.mockClear();
     const pending = Promise.withResolvers<null>();
     probe.mockReturnValueOnce(pending.promise);
@@ -164,7 +164,7 @@ describe('plugin engine account pool', () => {
 
   it('keeps a confirmed login when a pre-login probe finishes later', async () => {
     await runPluginEngineAccountCommand({ action: 'read', providerId: PROVIDER });
-    const probe = vi.mocked((await import('../../cindy-brain/pluginHarnesses.js')).readPluginHarnessAccountStatus);
+    const probe = vi.mocked((await import('../../plugin-runtime/pluginHarnesses.js')).readPluginHarnessAccountStatus);
     const pending = Promise.withResolvers<null>();
     probe.mockReturnValueOnce(pending.promise);
     const beforeLogin = runPluginEngineAccountCommand({ action: 'read', providerId: PROVIDER, retryStatus: A });
@@ -490,7 +490,7 @@ describe('plugin engine account pool', () => {
         ? { ...account, lastConfirmedIdentity: 'me@example.com' } : account),
     }));
     h.status.set('default', { state: 'signed-in', identity: { email: 'me@example.com' } });
-    const probe = vi.mocked((await import('../../cindy-brain/pluginHarnesses.js')).readPluginHarnessAccountStatus);
+    const probe = vi.mocked((await import('../../plugin-runtime/pluginHarnesses.js')).readPluginHarnessAccountStatus);
     let releaseProbe: (() => void) | undefined;
     let probeStarted: (() => void) | undefined;
     const started = new Promise<void>(resolve => { probeStarted = resolve; });

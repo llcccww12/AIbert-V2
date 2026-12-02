@@ -1,4 +1,4 @@
-import { retryAfterDeadline } from '@cindy/auth-client';
+import { retryAfterDeadline } from '@aibert/auth-client';
 
 /** How long a response's Retry-After asks to wait, in seconds or until an HTTP date; none if absent or invalid. */
 export function retryAfterDelayMs(response: Pick<Response, 'headers'>): number | null {

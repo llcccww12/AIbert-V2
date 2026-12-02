@@ -13,7 +13,7 @@ import { createGhostSecretStore } from './ghostSecretStoreCore.js';
 import { readChunkedSecret, writeChunkedSecret } from './chunkedSecretFile.js';
 import { readStreamedSecret, writeStreamedSecret } from './streamedSecretFile.js';
 
-import { storedCustomProviderId } from '@cindy/model-providers';
+import { storedCustomProviderId } from '@aibert/model-providers';
 
 import { createLogger } from '../logger.js';
 import {

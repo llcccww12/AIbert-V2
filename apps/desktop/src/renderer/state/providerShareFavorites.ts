@@ -6,7 +6,7 @@ import {
   providerShareFavoriteWireKey,
   providerSharePickerState,
   type ProviderShareReceived,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,

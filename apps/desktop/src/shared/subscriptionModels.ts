@@ -30,4 +30,4 @@ export {
   exclusiveXaiCatalogModelId,
   isExclusiveXaiModelId,
   isSubscriptionDirectRoute,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';

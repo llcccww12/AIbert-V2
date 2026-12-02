@@ -68,7 +68,7 @@ describe('applyPiBotSkillPolicy', () => {
 
   /*
     伙伴自己沉淀的技能不走 allowlist —— 那份名单管的是「用户允许保留哪些 harness
-    发现到的 Skill」。这些是伙伴自己写进 Cindy 存储的文件,恒挂载。
+    发现到的 Skill」。这些是伙伴自己写进 AIbert 存储的文件,恒挂载。
   */
   it('always mounts the Bot\'s own learned Skills, ahead of user and project ones', () => {
     const selected = applyPiBotSkillPolicy({

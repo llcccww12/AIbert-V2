@@ -1,13 +1,13 @@
 import Constants from 'expo-constants';
 import { DirectLinkTransport } from './DirectLinkTransport';
 import { tryMobilePeerInvoke, resetMobilePeer } from './peerFileRegistry';
-import { isHistoryViewUnavailable, type HistoryWorkPatch } from '@cindy/maker-shared/message-window';
+import { isHistoryViewUnavailable, type HistoryWorkPatch } from '@aibert/maker-shared/message-window';
 import { findRemoteHistoryView } from '@/session/remoteHistoryView';
 import { BACKGROUND_STOP_GRACE_MS, createBackgroundConnection } from './backgroundConnection';
 import { invokeWithHistoryViewCapability } from './historyViewCapability';
 import { createRecoveryDiagnostics, settleMeasuredSnapshot, type RecoveryPhase } from './recoveryDiagnostics';
 import { confirmTrackedSubscription, releaseTrackedSubscription, SubscriptionAcknowledgements } from './subscriptionAcknowledgements';
-import { TASK_ACTIVITY_CAPABILITY, TASK_ACTIVITY_SNAPSHOT } from '@cindy/device-link';
+import { TASK_ACTIVITY_CAPABILITY, TASK_ACTIVITY_SNAPSHOT } from '@aibert/device-link';
 import { receiveHostTaskActivity } from '../widgets/foregroundTaskActivity';
 import { AppState, Platform } from 'react-native';
 import { mobileDebugLog } from '@/debug/mobileDebugLog';
@@ -64,10 +64,10 @@ import {
   MetadataContinuityReader,
   isProviderAccessDeniedError,
   normalizeAgentNetReportedName,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { isMobilePlatform } from '@cindy/maker-shared/device-list';
-import { PROJECT_ALIASES_GET_CHANNEL, PROJECT_ALIASES_CHANGED_CHANNEL } from '@cindy/maker-shared/project-alias-sync';
+import { isMobilePlatform } from '@aibert/maker-shared/device-list';
+import { PROJECT_ALIASES_GET_CHANNEL, PROJECT_ALIASES_CHANGED_CHANNEL } from '@aibert/maker-shared/project-alias-sync';
 import {
   acceptRemoteProjectAliasesChanged,
   refreshRemoteProjectAliases,
@@ -87,7 +87,7 @@ import { isMobileAgentNetActive, openMobileAgentNetSocket, mobileAgentNetShouldU
   connectMobileAgentNetSessionPeer, mobileAgentNetPeerConnectedAt, mobileAgentNetPeerRoute, mobileAgentNetPeerState, mobileAgentNetRelayStalled,
   mobileAgentNetSession, notifyMobileAgentNetNetworkChanged, useMobileAgentNetSessions,
   clearMobileAgentNetIdentityRefusal } from './agentNetRuntime';
-import { AgentNetSessionLinks, agentNetSessionLane, outboundOnSession, routeSessionPeers, type PeerLinks } from '@cindy/agent-net/portable';
+import { AgentNetSessionLinks, agentNetSessionLane, outboundOnSession, routeSessionPeers, type PeerLinks } from '@aibert/agent-net/portable';
 import { installPeerStreamTransport } from './peerFileRegistry';
 import { mobileAgentNetTransportProof } from './agentNetMode';
 import { ensureMobileAgentNetIdentity, hasStoredMobileOfficialAgentNetIdentity,
@@ -171,7 +171,7 @@ import {
   DEVICE_LINK_VOICE_DICTIONARY_SNAPSHOT_CHANNEL,
   type MobileGoalStatusPayload,
   type MobileVoiceDictionarySnapshotResult,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 import {
   DeviceLinkTopicRegistry,
   markHeldRemoteTopicsSubscribed,
@@ -559,7 +559,7 @@ export function DeviceLinkProvider({ children }: { children: ReactNode }) {
   }, [auth.accountGeneration, auth.isAuthenticated, auth.user?.id]);
   const clientRef = useRef<PeerLinks | null>(null);
   /**
-   * The routed Device Link client under `clientRef`'s session layer (Agent-Net sessions, @cindy/agent-net routeSessionPeers).
+   * The routed Device Link client under `clientRef`'s session layer (Agent-Net sessions, @aibert/agent-net routeSessionPeers).
    * Which connection carries a peer is its: a shared task's own connection, by identity. The session layer hands out a view
    * of that connection for a peer on its session, so identity checks and per-connection epochs use this one.
    */
@@ -1419,7 +1419,7 @@ export function DeviceLinkProvider({ children }: { children: ReactNode }) {
     const connectionOptions: Omit<DeviceLinkClientOptions, 'getWsUrl' | 'getToken'> = {
       getHello: () => ({
         capabilities: [SHARED_TASK_CAPABILITY],
-        deviceName: normalizeAgentNetReportedName(mobileDeviceName(), `Cindy ${Platform.OS}`),
+        deviceName: normalizeAgentNetReportedName(mobileDeviceName(), `AIbert ${Platform.OS}`),
         platform: Platform.OS,
         app: 'cindy',
         appVersion: Constants.expoConfig?.version ?? '0.0.0',
@@ -1524,7 +1524,7 @@ export function DeviceLinkProvider({ children }: { children: ReactNode }) {
         return createRnWebSocket(url, headers);
       },
     }, {
-      // 自建中转不转发跨账号帧:共享任务改走这条官方连接,见 @cindy/device-link 的 routedClient。
+      // 自建中转不转发跨账号帧:共享任务改走这条官方连接,见 @aibert/device-link 的 routedClient。
       active: () => (getActiveSelfHostedRelay() !== null || isMobileAgentNetActive()) && mobileAgentNetAllowsLegacy(),
       useLegacyConnection: () => isMobileAgentNetActive() && getActiveSelfHostedRelay() === null,
       options: {

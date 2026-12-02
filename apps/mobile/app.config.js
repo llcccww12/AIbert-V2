@@ -2,7 +2,7 @@
 //
 // - 标准开发脚本默认显式注入 global；这里无 env 时仍保留 cn 原生基线，避免仅为
 //   默认值翻转触发一次全量冷更。下次计划内冷更再单独迁移该兼容基线。
-// - cn:com.xd.cindycn + cindycn://auth;global:com.xd.cindy + cindy://auth。
+// - cn:com.aibert.mobile.cn + aibertcn://auth;global:com.aibert.mobile + aibert://auth。
 // - beta 只改显示名,不改变所选 region 的身份。
 // - production / TestFlight 必须由发布环境注入对应 App Store 数字 ID,缺失即中止。
 // - 本地 Xcode / Simulator 与自建分发变体共用 scripts/self-host-regions.json 的 app 身份、
@@ -41,7 +41,7 @@ function loadRegionBuildConfig(region, { selfHosted = false } = {}) {
       );
     }
     console.warn(
-      `[cindy] 缺少 ${real},本地构建回落空白模板 ${path.basename(example)}` +
+      `[aibert] 缺少 ${real},本地构建回落空白模板 ${path.basename(example)}` +
         '(app 身份用内置默认,统计/Google 登录关闭)。需自定义请复制该模板为 self-host-regions.json 填值。',
     );
     file = example;
@@ -115,16 +115,16 @@ function resolveMobileBuildEnv() {
 }
 
 function resolveManifestBaseUrl(region) {
-  const previousRegion = process.env.EXPO_PUBLIC_CINDY_AUTH_REGION;
+  const previousRegion = process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION;
   try {
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = region;
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = region;
     const peerBuildEnv = loadMobileClientBuildEnv();
     return peerBuildEnv.EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL;
   } finally {
     if (previousRegion === undefined) {
-      delete process.env.EXPO_PUBLIC_CINDY_AUTH_REGION;
+      delete process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION;
     } else {
-      process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = previousRegion;
+      process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = previousRegion;
     }
   }
 }
@@ -133,30 +133,18 @@ function resolvePeerManifestBaseUrl(region) {
   return resolveManifestBaseUrl(region === 'global' ? 'cn' : 'global');
 }
 
-const REGION_CONFIG = {
-  cn: {
-    scheme: 'cindycn',
-    iosBundleIdentifier: 'com.xd.cindycn',
-    androidPackage: 'com.xd.cindycn',
-  },
-  global: {
-    scheme: 'cindy',
-    iosBundleIdentifier: 'com.xd.cindy',
-    androidPackage: 'com.xd.cindy',
-  },
-  // dev 第三目标(与 desktop CindyDev 同一套身份命名,可同机三装)。
-  dev: {
-    scheme: 'cindydev',
-    iosBundleIdentifier: 'com.xd.cindydev',
-    androidPackage: 'com.xd.cindydev',
-  },
-};
+const regionalIdentities = require('./app-identity.json');
+const REGION_CONFIG = Object.fromEntries(Object.entries(regionalIdentities).map(
+  ([region, { scheme, applicationId }]) => [
+    region, { scheme, iosBundleIdentifier: applicationId, androidPackage: applicationId },
+  ],
+));
 
 function resolveRegion() {
-  const region = process.env.EXPO_PUBLIC_CINDY_AUTH_REGION?.trim() || 'cn';
+  const region = process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION?.trim() || 'cn';
   if (region !== 'cn' && region !== 'global' && region !== 'dev') {
     throw new Error(
-      `EXPO_PUBLIC_CINDY_AUTH_REGION must be cn, global or dev, got: ${region}`,
+      `EXPO_PUBLIC_AIBERT_AUTH_REGION must be cn, global or dev, got: ${region}`,
     );
   }
   return region;
@@ -232,7 +220,7 @@ function withNativeAuthPlugins(plugins, env, region) {
 
 function resolveAlbertPreviewConfig(baseConfig) {
   const name = 'AIbert';
-  const applicationId = 'com.aibert.mobile';
+  const { applicationId, scheme } = regionalIdentities.global;
   const publicIcon = './assets/albert-app-icon.png';
   const mark = './assets/albert-icon.png';
   const splash = { backgroundColor: '#FFFFFF', image: mark, imageWidth: 128 };
@@ -260,7 +248,7 @@ function resolveAlbertPreviewConfig(baseConfig) {
     ...baseConfig,
     name,
     slug: 'aibert-mobile',
-    scheme: 'aibert',
+    scheme,
     icon: publicIcon,
     locales,
     plugins,
@@ -297,7 +285,7 @@ module.exports = (context = {}) => {
     ...mobileBuildEnv,
     EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL:
       resolvePeerManifestBaseUrl(region),
-    // CindyDev 的业务服务器切换只需把 CN Release 的可信清单基址内联进 JS。
+    // AIbertDev 的业务服务器切换只需把 CN Release 的可信清单基址内联进 JS。
     // 不写入 extra / resolved ExpoConfig，避免让纯 JS 开发功能改变 runtime fingerprint。
     ...(region === 'dev'
       ? {
@@ -309,7 +297,7 @@ module.exports = (context = {}) => {
   for (const [key, value] of Object.entries(mobileBundleEnv)) {
     if (!process.env[key]?.trim()) process.env[key] = value;
   }
-  // 该值只允许由 CindyDev 构建从仓内 CN 清单派生。Dev 构建覆盖 runner
+  // 该值只允许由 AIbertDev 构建从仓内 CN 清单派生。Dev 构建覆盖 runner
   // 残留值，CN / Global 构建主动清除，确保正式包不会误烘焙 Dev-only 配置。
   if (region === 'dev') {
     process.env.EXPO_PUBLIC_CINDY_DEV_RELEASE_ENDPOINT_MANIFEST_BASE_URL =
@@ -341,7 +329,7 @@ module.exports = (context = {}) => {
       androidPackage !== regionBuildConfig.androidPackage?.trim()
     ) {
       console.warn(
-        `[cindy] self-host-regions 的 ${region} 身份字段留空,本地构建回落内置身份 ` +
+        `[aibert] self-host-regions 的 ${region} 身份字段留空,本地构建回落内置身份 ` +
           `${iosBundleIdentifier} / ${androidPackage}(真机安装可能与商店版同 id 冲突,` +
           '可在 self-host-regions.json 填自己的 bundle id)。',
       );
@@ -390,7 +378,7 @@ module.exports = (context = {}) => {
     extra: {
       ...baseConfig.extra,
       ...(easProjectId ? { eas: { projectId: easProjectId } } : {}),
-      cindy: {
+      aibert: {
         authRegion: region,
         ...(usesRegionConfig
           ? {

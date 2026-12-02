@@ -4,7 +4,7 @@
  * 读不到（缺权限或网络）时抛错，由调用方退回本机记录。
  */
 
-import type { FeishuIM } from '@cindy/im';
+import type { FeishuIM } from '@aibert/im';
 
 import { safeImAvatarUrl } from '../../../shared/imChatSettings.js';
 import type { ImChatEntry } from '../shared/chatSources.js';

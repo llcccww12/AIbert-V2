@@ -13,7 +13,7 @@ const h = vi.hoisted(() => ({
   dbSeen: [] as unknown[],
 }));
 
-vi.mock('../../cindy-media/blobStore.desktop.js', () => ({
+vi.mock('../../local-media/blobStore.desktop.js', () => ({
   parseBlobUrl: (url: string) => {
     const match = /^cindy-media:\/\/blobs\/([0-9a-f]{64})\.(\w+)$/.exec(url);
     return match ? { hash: match[1], ext: `.${match[2]}` } : null;
@@ -21,7 +21,7 @@ vi.mock('../../cindy-media/blobStore.desktop.js', () => ({
   resolveSafe: (url: string) => ({ absPath: path.join(h.blobDir, url.slice('cindy-media://blobs/'.length)), mimeType: 'image/png', hash: '' }),
   supportedMime: (mime: string) => mime === 'image/png',
 }));
-vi.mock('../../cindy-media/ledger.js', () => ({
+vi.mock('../../local-media/ledger.js', () => ({
   pinBlob: vi.fn(async () => undefined),
   hasRef: vi.fn(async (ref: { hash: string; refKind: string; refId: string }) =>
     h.refs.some((row) => row.hash === ref.hash && row.refKind === ref.refKind && row.refId === ref.refId)),
@@ -38,7 +38,7 @@ vi.mock('../../cindy-media/ledger.js', () => ({
   }),
 }));
 vi.mock('../../localDb/client/current.js', () => ({ getDbClient: () => ({ drizzle: h.db }) }));
-vi.mock('../../cindy-media/ingest.js', () => ({
+vi.mock('../../local-media/ingest.js', () => ({
   ingestMedia: vi.fn(async (params: { buffer: Uint8Array; refs: Array<{ refKind: string; refId: string }> }) => {
     const hash = 'b'.repeat(64);
     await fs.writeFile(path.join(h.blobDir, `${hash}.png`), params.buffer);

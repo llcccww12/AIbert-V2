@@ -6,7 +6,7 @@ export { TRUSTED_DESKTOP_QUEUE_ORIGIN, TRUSTED_DESKTOP_PI_COMMAND_SNAPSHOT, stam
 import { FORWARDED_REQUEST_RECEIPT } from '../../shared/forwardedRequest.js';
 import { teammateRoutineReviewIntent } from '../../shared/botAutonomy.js';
 import { SnapshotOperationDeadlineError } from '../utils/operationBudget.js';
-import type { AutoReviewUserIntent } from '@cindy/maker-core';
+import type { AutoReviewUserIntent } from '@aibert/maker-core';
 import {
   AgentStartupStoppedError,
   TurnDispatchUnconfirmedError,
@@ -28,8 +28,8 @@ import {
   type Session,
   type SessionSendResult,
   type UserMessage,
-} from '@cindy/maker-core';
-import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE, type AgentSendToSessionHint } from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-core';
+import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE, type AgentSendToSessionHint } from '@aibert/maker-shared/agent-input-projection';
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
 import { getManagedWorktreeBasePath } from '../../shared/managedWorktreePaths.js';
 import { normalizeWorkingDirForStorage, workingDirEquals } from '../../shared/workingDir.js';
@@ -52,17 +52,17 @@ import {
   prependNoteToWireUserMessage,
   type HandoffWireMessage,
 } from './agentHandoff.js';
-import type { MessageSourceDevice, MessageSourceHostDevice } from '@cindy/maker-shared/message-source';
-import { RuntimePluginControlError } from '../cindy-brain/runtimeControl.js';
+import type { MessageSourceDevice, MessageSourceHostDevice } from '@aibert/maker-shared/message-source';
+import { RuntimePluginControlError } from '../plugin-runtime/runtimeControl.js';
 import { appendRuntimePluginContext, runtimePluginInputText } from './runtimePlugins.js';
 import {
   buildClientEnvironmentNote,
   shouldPrependMobileClientPromptNote,
 } from './mobileClientPromptNote.js';
 import { buildWireMessageSourceNote, readWireSourceDevice, readWireSourcePlugin } from './messageSourceNote.js';
-import { buildCindyMakeTaskNote } from '../cindy-make/taskNote.js';
+import { buildCindyMakeTaskNote } from '../personal-build/taskNote.js';
 import { SIDE_CHAT_CONTEXT } from './sideChatContext.js';
-import type { ClassicalReplyStyleId } from '@cindy/maker-shared/classical-reply';
+import type { ClassicalReplyStyleId } from '@aibert/maker-shared/classical-reply';
 import type { SupportedLocale } from '../../shared/locale.js';
 import {
   buildUiLanguageErrorNote,
@@ -151,7 +151,7 @@ type IpcUserMessage =
 
 type MakerSendOptions = {
   directSessionRecovery?: AgentInputQueuedMessage['directSessionRecovery'];
-  readonly [TELEGRAM_QUESTION_ORIGIN]?: import('@cindy/maker-core').SendOrigin;
+  readonly [TELEGRAM_QUESTION_ORIGIN]?: import('@aibert/maker-core').SendOrigin;
   /** Main-only observation: preparation may have side effects even if selection later changes. */
   onRuntimePreparation?: () => void;
   reconnectRecovery?: {
@@ -163,8 +163,8 @@ type MakerSendOptions = {
     wasStopped?(): boolean;
   };
   onUndispatchedRetry?: () => void;
-  readonly [MODEL_REQUEST_CONTROL]?: import('@cindy/maker-core').ModelRequestControl;
-  readonly [PI_CACHE_RECOVERY_EXPECTATION]?: import('@cindy/maker-core').SendOptions[typeof PI_CACHE_RECOVERY_EXPECTATION];
+  readonly [MODEL_REQUEST_CONTROL]?: import('@aibert/maker-core').ModelRequestControl;
+  readonly [PI_CACHE_RECOVERY_EXPECTATION]?: import('@aibert/maker-core').SendOptions[typeof PI_CACHE_RECOVERY_EXPECTATION];
   /** Main-only live card guard, never serialized to queue history or provider options. */
   readonly [MCP_APP_MESSAGE_GUARD]?: McpAppMessageGuard;
   readonly [AUTO_REVIEW_DELEGATED_CONTINUATION]?: true;
@@ -319,7 +319,7 @@ export interface MakerSendTransactionLog {
 
 export interface MakerSendTransactionDeps {
   /** Synchronous executor facts; returns a snapshot only on fallback mismatch. */
-  readDispatchRoute?(session: MakerSendTransactionSession, scheduled: boolean): import('@cindy/maker-shared/message-source').MessageDispatchRoute | undefined;
+  readDispatchRoute?(session: MakerSendTransactionSession, scheduled: boolean): import('@aibert/maker-shared/message-source').MessageDispatchRoute | undefined;
   onUserProviderDispatch?(sessionId: string): void;
   onManualPiDispatch?(sessionId: string): void;
   /** Read launcher preferences at dispatch time, not at module initialization. */

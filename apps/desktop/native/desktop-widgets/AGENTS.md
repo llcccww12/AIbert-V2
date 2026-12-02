@@ -13,7 +13,7 @@ Mac 上的「订阅余量」「每日用量」桌面小组件（macOS 14 起，�
   路径按 bundle id 区分，正式版、中国大陆版、个人版各写各的。`build.mjs` 安装扩展时生成这份 entitlements，
   并把同一路径写进两个 Info.plist（App 的 `CindyDesktopWidgetDataPath`、扩展的 `CindyWidgetDataPath`）：
   没装扩展的 App 读不到这个键，就不写任何数据。
-- 写完由 N-API 扩展 `cindy-desktop-widgets.node`（`DesktopWidgetsController.swift` + `addon.mm`）调
+- 写完由 N-API 扩展 `aibert-desktop-widgets.node`（`DesktopWidgetsController.swift` + `addon.mm`）调
   `WidgetCenter.reloadAllTimelines()`。WidgetKit 只接受宿主 App 自己发起的刷新，所以它在 Electron 主进程里，不能放进 helper。
 - 只有桌面上真的放了 Cindy 组件时才持有余量概览（同菜单栏面板的 `acquire`）：主进程每分钟用
   `WidgetCenter.getCurrentConfigurations` 查一次组件数量，WidgetKit 还没回答时保持原状。
@@ -29,7 +29,7 @@ Mac 上的「订阅余量」「每日用量」桌面小组件（macOS 14 起，�
   prePackage / postPackage 调用；没有 macOS 14 SDK 时整段跳过，`CINDY_DESKTOP_WIDGETS=0` 可主动跳过。
   编译时导出 Swift 常量，签名前用 `appintentsmetadataprocessor` 把配置 intent／entity 元数据写入扩展的 `Contents/Resources/Metadata.appintents`。
   Intel 与 Apple 芯片都支持。扩展的入口同实时活动一样用 `-e _NSExtensionMain` 链接。
-- 发布签名：`scripts/ci/lib.mjs` 重签 `CindyDesktopWidgets.appex` 时用 `--preserve-metadata=entitlements`
+- 发布签名：`scripts/ci/lib.mjs` 重签 `AIbertDesktopWidgets.appex` 时用 `--preserve-metadata=entitlements`
   保留安装时生成的 entitlements；其他扩展仍用各自固定的 entitlements 文件。
 - 只改界面时，可以不打整包：把共享源码与 `MacWidgetSupport.swift`（去掉 `@main`）加一个用 `ImageRenderer`
   出图的小程序一起编译，放进带 `Assets.car`、字体和 `CindyWidgetDataPath` 的 `.app` 目录里运行，

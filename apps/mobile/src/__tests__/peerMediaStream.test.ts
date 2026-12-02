@@ -7,7 +7,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('expo-file-system', () => ({ File: class { bytes = h.bytes; } }));
 vi.mock('expo-crypto', () => ({ getRandomBytesAsync: async () => new Uint8Array(32), randomUUID: () => 'test-player' }));
-vi.mock('@cindy/agent-net/portable', () => ({ openNativeByteStream: h.bridge, toBase64Url: () => 'random-ephemeral-seed' }));
+vi.mock('@aibert/agent-net/portable', () => ({ openNativeByteStream: h.bridge, toBase64Url: () => 'random-ephemeral-seed' }));
 vi.mock('../device-link/agentNetNative', () => ({ MobileAgentNetEngine: { available: h.available, create: h.create } }));
 vi.mock('../device-link/peerFileRegistry', () => ({
   tryMobilePeerFileRange: h.peer, peerMediaUri: () => 'file:///temporary-range',

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { groupTaskName } from './groupTaskNaming.desktop.js';
 import type { GroupTaskTopic } from './groupTaskNaming.js';
-import { messageSourceSenderFromMeta, parseSourceSessionTarget } from '@cindy/maker-shared/message-source';
+import { messageSourceSenderFromMeta, parseSourceSessionTarget } from '@aibert/maker-shared/message-source';
 import path from 'node:path';
 
 import { and, asc, desc, eq, gt, inArray, lt, ne } from 'drizzle-orm';
@@ -131,7 +131,7 @@ export async function settleBotGroupLaneTerminal(
 
 export interface BotGroupChatServiceDeps {
   /** A durable, owner-captured UI projection; tests and hosts without persistence can omit it. */
-  chatHistoryStore?: (endpoint: string, humanActorId: string, readerActorId: string, current: () => boolean) => import('@cindy/maker-shared/chat-history').ChatHistoryStore;
+  chatHistoryStore?: (endpoint: string, humanActorId: string, readerActorId: string, current: () => boolean) => import('@aibert/maker-shared/chat-history').ChatHistoryStore;
   /**
    * With `plan`, the Bot's 分工 Session for that plan (bot-group-chat.md §7.4); with
    * `threadRootId`, the Bot's own lane for that Thread (§3); with `talkPlanId`, its own

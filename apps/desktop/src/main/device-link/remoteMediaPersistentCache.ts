@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { parseAttachmentOssRef, parsePeerAttachmentRef } from '@cindy/device-link';
-import { blobUrl, extForMime } from '../cindy-media/blobStore.desktop';
-import { integrationCacheGet, integrationCachePut } from '../cindy-media/integrationCache';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime';
+import { parseAttachmentOssRef, parsePeerAttachmentRef } from '@aibert/device-link';
+import { blobUrl, extForMime } from '../local-media/blobStore.desktop';
+import { integrationCacheGet, integrationCachePut } from '../local-media/integrationCache';
+import { sniffMediaMime } from '../local-media/sniffMediaMime';
 import { captureDataOwnerBroadcastScope, isDataOwnerBroadcastScopeCurrent } from './broadcast-tap';
 
 import { createPersistentImageCache } from './persistentImageCacheCore.js';

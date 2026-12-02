@@ -1,4 +1,4 @@
-import { FILE_VISUAL_LABELS, getFileVisualKind, type FileVisualInput } from '@cindy/maker-shared';
+import { FILE_VISUAL_LABELS, getFileVisualKind, type FileVisualInput } from '@aibert/maker-shared';
 import { View } from 'react-native';
 import { Text } from '@/components/AppText';
 import { iconSize, iconStroke, lineHeight, spacing, typeScale, useTheme } from '@/theme';

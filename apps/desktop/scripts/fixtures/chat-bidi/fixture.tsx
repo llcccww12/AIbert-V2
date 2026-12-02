@@ -3,7 +3,7 @@ import { mountPage, subscription } from '../../ui-page/harness';
 import { MarkdownRenderer } from '../../../src/renderer/components/chat/MarkdownRenderer';
 import { UserMessage } from '../../../src/renderer/components/chat/UserMessage';
 import { ChatInput } from '../../../src/renderer/components/new-chat/ChatInput';
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '../../../src/renderer/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '../../../src/renderer/plugin-runtime/PluginUiContributions';
 import { getDefaultVoiceInputSettings } from '../../../src/shared/voiceInputData';
 import { useAttachments } from '../../../src/renderer/hooks/useAttachments';
 import { UI_MOCK_BIDI_TASK, UI_MOCK_BIDI_TEXT, UI_MOCK_BIDI_MARKDOWN } from '../../../../../packages/maker-shared/src/uiMockBidi';

@@ -21,8 +21,8 @@ export interface PiImportModel {
   compat?: Record<string, unknown>;
   samplingParams?: Record<string, unknown>;
 }
-export function toCindyProviderModel(row: PiImportModel): ProviderModelRecord;
-export function toCindyCatalog(providers: Record<string, PiImportModel[]>, generatedAt: string, options?: {
+export function toAIbertProviderModel(row: PiImportModel): ProviderModelRecord;
+export function toAIbertCatalog(providers: Record<string, PiImportModel[]>, generatedAt: string, options?: {
   previous?: { providers: Record<string, ProviderModelRecord[]> };
   onError?: (error: unknown) => void;
   incompleteProviders?: Iterable<string>;

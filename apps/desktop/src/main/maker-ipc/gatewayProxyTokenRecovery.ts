@@ -1,9 +1,9 @@
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 import {
   GATEWAY_PROXY_TOKEN_INVALID_REASON,
-  isCindyGatewayProviderId,
+  isAIbertGatewayProviderId,
   isGatewayProxyTokenInvalidError,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 
 import { isTerminalTurnErrorEvent } from './sessionTurnActivityTracker.js';
 
@@ -20,7 +20,7 @@ export function isGatewayProxyTokenRecoveryErrorEventForProvider(
   if (event.type !== 'error' || !isTerminalTurnErrorEvent(event)) return false;
   const data = event.data as { message?: unknown; reason?: unknown } | undefined;
   return (
-    isCindyGatewayProviderId(providerId) &&
+    isAIbertGatewayProviderId(providerId) &&
     (data?.reason === GATEWAY_PROXY_TOKEN_INVALID_REASON ||
       isGatewayProxyTokenInvalidError(typeof data?.message === 'string' ? data.message : ''))
   );

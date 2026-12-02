@@ -1,4 +1,4 @@
-import type { DeviceListItem, DeviceListDeviceLike } from '@cindy/maker-shared/device-list';
+import type { DeviceListItem, DeviceListDeviceLike } from '@aibert/maker-shared/device-list';
 
 /** 离线分组默认只露出最近在线的几台,其余收在「显示全部」后面(只影响呈现,不删数据)。 */
 export const DEVICE_MANAGEMENT_OFFLINE_PREVIEW_COUNT = 3;

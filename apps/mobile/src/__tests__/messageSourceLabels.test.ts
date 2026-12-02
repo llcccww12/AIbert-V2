@@ -1,4 +1,4 @@
-import { shouldShowSourceDevice } from "@cindy/maker-shared/message-source";
+import { shouldShowSourceDevice } from "@aibert/maker-shared/message-source";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { i18n } from "@/i18n";

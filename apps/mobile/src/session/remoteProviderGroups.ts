@@ -9,8 +9,8 @@
  *
  * 位置坐标与选择器一致：deviceId 为 null = 被控电脑自己的目录，其余是其他电脑或分享(`share:<id>`)。
  */
-import { readProviderShareGroupSize } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers/registry';
+import { readProviderShareGroupSize } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers/registry';
 
 import { isProviderShareAgentDeviceId } from './providerShareAgentDevice';
 import type { RemoteAgentCatalog } from './remoteAgentCatalogs';

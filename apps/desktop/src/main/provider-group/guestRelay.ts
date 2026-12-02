@@ -7,8 +7,8 @@
  * `guestRelay`(能按受邀者隔离)，否则受邀者在那台会拿到主人级权限。不支持的同账号电脑暂时不再给它分
  * 受邀者的任务，但不冷却它，本机自己的任务照常分过去。
  */
-import type { AgentKind } from '@cindy/maker-core';
-import type { ProviderShareGroupState } from '@cindy/device-link';
+import type { AgentKind } from '@aibert/maker-core';
+import type { ProviderShareGroupState } from '@aibert/device-link';
 
 import type { ProviderGroupConfig } from '../../shared/providerGroup.js';
 import { reshareKeyForGuest, type RelayRunFailure } from '../remote-agent/host/groupRelay.js';

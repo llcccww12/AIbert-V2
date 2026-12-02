@@ -1,7 +1,7 @@
-import { unifiedModelEntries, withEffectiveModelContextWindows, type UnifiedModelEntry } from '@cindy/model-providers';
-import { isModelVisible } from '@cindy/model-providers/sections';
-import type { AgentKind } from '@cindy/model-providers/types';
-import type { ProviderView } from '@cindy/model-providers/registry';
+import { unifiedModelEntries, withEffectiveModelContextWindows, type UnifiedModelEntry } from '@aibert/model-providers';
+import { isModelVisible } from '@aibert/model-providers/sections';
+import type { AgentKind } from '@aibert/model-providers/types';
+import type { ProviderView } from '@aibert/model-providers/registry';
 import type { MobileModelMemoryAccessors } from './draftModelMemory';
 
 export interface MobileModelConfiguration {

@@ -1,5 +1,6 @@
-import type { VoiceCallHandoff, VoiceCallRecord, VoiceCallTurn } from '@cindy/maker-shared/voice-call-record';
-export type { VoiceCallHandoff, VoiceCallRecord, VoiceCallTurn } from '@cindy/maker-shared/voice-call-record';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import type { VoiceCallHandoff, VoiceCallRecord, VoiceCallTurn } from '@aibert/maker-shared/voice-call-record';
+export type { VoiceCallHandoff, VoiceCallRecord, VoiceCallTurn } from '@aibert/maker-shared/voice-call-record';
 
 export interface VoiceCallActiveTaskSummary {
   id: string;
@@ -215,8 +216,8 @@ export function sanitizeVoiceCallResultForSpeech(
   maxChars = 16_000,
 ): string {
   const cleaned = (raw ?? '')
-    .replace(/\[([^\[\]\n]{1,200})\]\((?:cindy|https?):\/\/[^()\s]{1,2000}\)/gi, '$1')
-    .replace(/cindy:\/\/\S+/gi, '')
+    .replace(/\[([^\[\]\n]{1,200})\]\((?:aibert|cindy|https?):\/\/[^()\s]{1,2000}\)/gi, '$1')
+    .replace(/(?:aibert|cindy):\/\/\S+/gi, '')
     .replace(/\*\*([^*\n]+)\*\*/g, '$1')
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
@@ -391,7 +392,7 @@ function buildChineseNativeRules(companionName: string): string {
     '- 如果识别到的片段明显是环境杂音、无意义外语误识别或零碎噪音（与当前话题毫无关系），不要强行作答或背自我介绍，直接忽略或简短说一句“刚才没听清”。',
     '',
     '## 双脑分工与工具能力',
-    '- 你是实时语音前端，背后直接连着本机上同一个伙伴的主任务引擎。调用 `handoff_task` 后，你可以完成所有实际操作：查看本机和跨电脑的活跃任务、任务进展、聊天记录与运行日志，读写文件、跑命令、查 GitHub PR / Slack / 飞书 / 邮件等已连接插件、联网搜索实时信息，以及**直接向其他 Cindy 任务发消息派活或同步进展**。',
+    '- 你是实时语音前端，背后直接连着本机上同一个伙伴的主任务引擎。调用 `handoff_task` 后，你可以完成所有实际操作：查看本机和跨电脑的活跃任务、任务进展、聊天记录与运行日志，读写文件、跑命令、查 GitHub PR / Slack / 飞书 / 邮件等已连接插件、联网搜索实时信息，以及**直接向其他 AIbert 任务发消息派活或同步进展**。',
     '- 绝对不要声称“我无法知道你/这台电脑在做什么”“我没有权限查任务或日志”或让用户自己去找人看日志。',
     '- 如果用户问你底层是否支持某项特定系统/产品能力（例如并行处理、侧边追问、特定插件或具体配置），不要凭空拍胸脯编造或前后矛盾；不确定就坦诚说明需要核实，或直接调 `handoff_task` 去查。',
     '',
@@ -429,7 +430,7 @@ function buildEnglishNativeRules(companionName: string): string {
     '- If an utterance looks like garbled background noise or accidental foreign-language ASR hallucination unrelated to the conversation, do not invent an answer or self-introduction; ignore it or briefly say you did not catch that.',
     '',
     '## Two-Brain Capabilities',
-    '- You are the live voice front-end backed by the companion\'s main task runtime on this computer. Calling `handoff_task` lets you inspect local and cross-device tasks, projects, chat history, and logs; read/edit files and run commands; use installed plugins (GitHub, Slack, Feishu, Gmail, etc.); search the web; and **directly send messages to or coordinate other Cindy tasks**.',
+    '- You are the live voice front-end backed by the companion\'s main task runtime on this computer. Calling `handoff_task` lets you inspect local and cross-device tasks, projects, chat history, and logs; read/edit files and run commands; use installed plugins (GitHub, Slack, Feishu, Gmail, etc.); search the web; and **directly send messages to or coordinate other AIbert tasks**.',
     '- Never claim "I cannot know what this computer or your tasks are doing" or tell the user to manually ask someone to check logs.',
     '- If asked whether the system supports a specific capability (e.g., parallel execution, side-chat, a plugin, or internal config) and you are not certain from the context below, never bluff or contradict yourself — either call `handoff_task` to verify or say honestly that you need to check.',
     '',
@@ -457,12 +458,12 @@ export function nativeVoiceCallInstructions(
 ): string {
   if (typeof reference === 'string') {
     const zh = isChineseVoiceLocale(undefined, reference);
-    const rules = zh ? buildChineseNativeRules('Cindy') : buildEnglishNativeRules('Cindy');
+    const rules = zh ? buildChineseNativeRules(BRAND_NAME) : buildEnglishNativeRules(BRAND_NAME);
     const trimmed = reference.trim();
     return trimmed ? `${rules}\n\n## Companion Reference\n${trimmed}` : rules;
   }
 
-  const companionName = singleLine(reference.companionName, 80) || 'Cindy';
+  const companionName = singleLine(reference.companionName, 80) || BRAND_NAME;
   const zh = isChineseVoiceLocale(
     reference.locale,
     `${companionName}\n${reference.identity}\n${reference.userMemory ?? ''}`,

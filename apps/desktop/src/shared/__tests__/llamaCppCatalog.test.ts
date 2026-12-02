@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUNDLED_CATALOG } from '@cindy/model-providers';
+import { BUNDLED_CATALOG } from '@aibert/model-providers';
 import { resolveLlamaCppCatalog, resolveLlamaCppModelLists } from '../llamaCppCatalog.js';
 import { pickFeaturedOllamaModels } from '../localModelRuntime.js';
 

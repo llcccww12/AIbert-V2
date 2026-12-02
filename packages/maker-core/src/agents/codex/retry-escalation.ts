@@ -31,7 +31,7 @@ export interface RetryEscalationDecision {
  * 本机出站路径事实(host 注入,来源是 desktop 的 outbound-proxy-resolver 快照)。
  *
  * 存在的理由:「后端不可达」时最有用的一句话是「你现在到底走没走代理」,而这件事
- * Cindy 自己知道、用户看不到 —— 日志在磁盘上,错误消息里只有一串通用猜测。
+ * AIbert 自己知道、用户看不到 —— 日志在磁盘上,错误消息里只有一串通用猜测。
  *
  * `kind='unknown'` 是刻意与 `direct` 分开的:那表示代理判定没问出来、按直连兜底,
  * 不是确认了无代理。把猜测当事实报给用户会把排查带向反方向。
@@ -86,15 +86,15 @@ export function describeOutboundPath(fact: OutboundPathFact): string {
     if (fact.source === 'env') {
       return (
         `Cindy's outbound path for ${fact.upstream}: direct connection — a proxy env var is set, ` +
-        `but its value is not a form Cindy can use (an https:// TLS-to-proxy or socks4:// URL), ` +
+        `but its value is not a form AIbert can use (an https:// TLS-to-proxy or socks4:// URL), ` +
         `so it was rejected and the request went out directly. Use an http:// or socks5:// proxy URL.`
       );
     }
     return (
       `Cindy's outbound path for ${fact.upstream}: direct connection — the system proxy ` +
-      `settings do list a proxy for this upstream, but in a form Cindy cannot use (an HTTPS/` +
+      `settings do list a proxy for this upstream, but in a form AIbert cannot use (an HTTPS/` +
       `TLS-to-proxy entry, or SOCKS4), so the request went out directly. Switch that entry to ` +
-      `an HTTP or SOCKS5 proxy to route Cindy through it.`
+      `an HTTP or SOCKS5 proxy to route AIbert through it.`
     );
   }
   if (fact.kind === 'direct') {

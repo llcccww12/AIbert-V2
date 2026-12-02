@@ -17,7 +17,7 @@
   "organizer": "Organizador",
   "waitingConfirm": "{{name}} está aguardando sua autorização",
   "assistantDevice": {
-    "title": "A Cindy do grupo está esperando você escolher um computador",
+    "title": "A AIbert do grupo está esperando você escolher um computador",
     "onlyYou": "Só você pode ver",
     "request": "“{{request}}” começa assim que você escolher um computador.",
     "requestUnknown": "Sua solicitação começa assim que você escolher um computador.",
@@ -129,8 +129,8 @@
     "runtimeFailureReason": {
       "unclaimed_timeout": {
         "summary": "{{name}} não começou a processar dentro do prazo de espera. Esta solicitação foi encerrada.",
-        "advice": "Peça ao proprietário do amigo para verificar se a Cindy está funcionando e se o computador está conectado à rede.",
-        "details": "Quando a Cindy e a rede voltarem a funcionar, envie a mensagem novamente."
+        "advice": "Peça ao proprietário do amigo para verificar se a AIbert está funcionando e se o computador está conectado à rede.",
+        "details": "Quando a AIbert e a rede voltarem a funcionar, envie a mensagem novamente."
       }
     },
     "runtimeFailure": {
@@ -198,7 +198,7 @@
       "ATTACHMENTS_DOWNLOAD_FAILED": "Alguns anexos não foram entregues a {{name}} devido a uma falha no download. Reenvie os anexos necessários para este pedido.",
       "ATTACHMENTS_LIMIT_REACHED": "Alguns anexos não foram entregues a {{name}} devido ao limite de anexos. Reenvie os anexos necessários para este pedido.",
       "ATTACHMENTS_DOWNLOAD_FAILED_AND_LIMIT_REACHED": "Alguns anexos não foram entregues a {{name}} devido a uma falha no download e ao limite de anexos. Reenvie os anexos necessários para este pedido.",
-      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, conecte seu Cindy para que o Cindy possa trabalhar por você (nenhum Cindy seu está online agora).",
+      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, conecte seu AIbert para que o AIbert possa trabalhar por você (nenhum AIbert seu está online agora).",
       "GROUP_ASSISTANT_DEVICE_REQUIRED": "{{name}}, escolha um computador para este grupo para continuar a solicitação.",
       "GROUP_ASSISTANT_DEVICE_OFFLINE": "O computador que {{name}} escolheu para este grupo está offline."
     }
@@ -350,7 +350,7 @@
     "mentionUnavailable": "Um membro mencionado não está mais disponível. Escolha quem mencionar antes de enviar novamente.",
     "mentionAmbiguous": "Há mais de um membro chamado “{{name}}”. Escolha quem você quer na lista de @.",
     "notFound": "Esta conversa em grupo não existe mais",
-    "hostNotReady": "Cindy ainda está se preparando. Tente novamente em instantes.",
+    "hostNotReady": "AIbert ainda está se preparando. Tente novamente em instantes.",
     "planOpen": "Uma divisão de trabalho está em andamento. Conclua ou pare antes de iniciar outra.",
     "planClosed": "Este plano já foi encerrado ou atualizado.",
     "invalidAttachment": "Não é possível ler este anexo. Selecione-o novamente e envie.",
@@ -613,7 +613,7 @@
     "accessTools": "Pode usar ferramentas e informações",
     "memberPermissions": "Permissões dos membros",
     "replies": "Como os amigos respondem",
-    "assistant": "Cindy do grupo",
+    "assistant": "AIbert do grupo",
     "assistantHint": "Trabalha no computador de quem a @menciona.",
     "replyModeMentionedNote": "Os amigos ficam em silêncio, a menos que alguém os @mencione.",
     "work": "Divisão do trabalho",

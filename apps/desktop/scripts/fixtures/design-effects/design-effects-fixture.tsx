@@ -1,4 +1,4 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { mountPage } from '../../ui-page/harness';
 import { AgentActionRow } from '../../../src/renderer/components/chat/AgentActionRow';
 import { ChatAudioCard } from '../../../src/renderer/components/chat/ChatAudioCard';

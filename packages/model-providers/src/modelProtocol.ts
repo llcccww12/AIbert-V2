@@ -1,4 +1,4 @@
-import { compatibilityProtocol } from '@cindy/model-compat/protocol';
+import { compatibilityProtocol } from '@aibert/model-compat/protocol';
 import { PI_MODEL_APIS } from './types.js';
 import type {
   AgentKind,

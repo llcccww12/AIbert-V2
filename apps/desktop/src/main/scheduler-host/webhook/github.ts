@@ -1,5 +1,5 @@
-import type { Schedule, ScheduleWebhookEvent } from '@cindy/maker-scheduler';
-import { isGithubPrTriggerUrl, schedulePrTriggers } from '@cindy/maker-scheduler';
+import type { Schedule, ScheduleWebhookEvent } from '@aibert/maker-scheduler';
+import { isGithubPrTriggerUrl, schedulePrTriggers } from '@aibert/maker-scheduler';
 
 export const GITHUB_WATCH_SCHEDULE = '__github_pr_watch__';
 export const GITHUB_EVENT_CACHE_TTL_MS = 5 * 60_000;

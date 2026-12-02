@@ -2,7 +2,7 @@ import {
   parseSsoOrgHistory,
   rememberSsoOrgIdentifier as mergeSsoOrgIdentifier,
   serializeSsoOrgHistory,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 
 const STORAGE_KEY = 'cindy.desktop.auth.sso-org-history.v1';
 

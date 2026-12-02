@@ -23,7 +23,7 @@ const items = [
   },
 ];
 
-vi.mock('@/cindy-brain/ghostMainViews', () => ({
+vi.mock('@/plugin-runtime/ghostMainViews', () => ({
   useGhostMainViews: () => ({ declared: items, routeCapable: items, sidebarVisible: items }),
 }));
 const placementMock = vi.hoisted(() => ({

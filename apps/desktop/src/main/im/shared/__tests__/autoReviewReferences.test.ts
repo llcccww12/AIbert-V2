@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { projectAutoReviewUserReferences } from '@cindy/maker-shared/auto-review-intent';
+import { projectAutoReviewUserReferences } from '@aibert/maker-shared/auto-review-intent';
 
 import {
   hookAutoReviewReferences,

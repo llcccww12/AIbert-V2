@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ModelDisplayPricing } from '@cindy/model-providers';
+import type { ModelDisplayPricing } from '@aibert/model-providers';
 import { displayPricingAmount, displayPricingDenominator, displayPricingQuantity, isDisplayPricingTableRedundant } from '../displayPricingFormat';
 const row = { label: 'Output', price: 0.5, unit: 'second', quantity: 1 };
 describe('display pricing amounts', () => {

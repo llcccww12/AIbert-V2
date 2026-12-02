@@ -15,7 +15,7 @@ import {
   type AuthRegion,
   type AuthTokenPair,
   type StoredAccountMetadata,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 import { loggedOutAccountKeySet, restoreLoggedOutVaultAccount } from './authAccountLogoutPolicy';
 
 // The aggregate vault stays readable by v1 clients for explicit-login

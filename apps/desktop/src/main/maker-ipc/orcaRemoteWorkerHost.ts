@@ -21,7 +21,7 @@ import {
   type OrcaRemoteWorkerOpenResult,
   type OrcaRemoteWorkerModelsRequest,
   type OrcaRemoteWorkerModelsResult,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { dbToMakerEngineKind } from '../../shared/agentKindConversion.js';
 
 import type { ModelGroupSessionStart } from '../model-groups/sessionStart.js';

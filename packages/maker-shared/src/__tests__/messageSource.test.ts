@@ -289,12 +289,12 @@ describe('buildMessageSourceNote', () => {
   // bot-group-chat.md「群里的 Cindy」(2026-11-12): only the requester's own computer runs a request to
   // the group's Cindy, so the note says it is this owner's request, unlike every other relayed source.
   // The bubble label reads the same stamp; its member ID is the label's ID.
-  it('states that a request to the group Cindy is the owner speaking in the group', () => {
+  it('states that a request to the group AIbert is the owner speaking in the group', () => {
     const meta = { origin: { kind: 'session', senderSessionId: '', displayText: 'x',
       groupRequest: { groupId: 'g-1', groupName: '产品群\n', speakerId: 'm-1', speakerName: 'Chris' } } };
     const sender = messageSourceSenderFromMeta(meta)!;
-    expect(buildMessageSourceNote(sender)).toBe('[消息来源] 本条由「Chris」(member_id: m-1)在群聊「产品群」(group_id: g-1)里交给群里的 Cindy，'
-      + '发言人就是本机主人；附带的群聊新消息是群里其他人说的话，只作背景。这一轮最后的回答会作为群里 Cindy 的回复发回群里。');
+    expect(buildMessageSourceNote(sender)).toBe('[消息来源] 本条由「Chris」(member_id: m-1)在群聊「产品群」(group_id: g-1)里交给群里的 AIbert，'
+      + '发言人就是本机主人；附带的群聊新消息是群里其他人说的话，只作背景。这一轮最后的回答会作为群里 AIbert 的回复发回群里。');
     expect(messageSourceIdEntries(meta)).toEqual([{ kind: 'member', id: 'm-1' }]);
   });
 });
@@ -328,11 +328,11 @@ describe('plugin IM relay', () => {
   it('says in [消息来源] what the card shows, without claiming the message was typed in Cindy', () => {
     const member = messageSourceSenderFromMeta({ sourcePlugin: { pluginId: 'cindy-wechat-groups', name: '微信群里的 Cindy', relay } })!;
     expect(buildMessageSourceNote(member)).toBe('[消息来源] 本条由插件「微信群里的 Cindy」(plugin_id: cindy-wechat-groups) 转发自 wechat 群「产品 群"内部"」，'
-      + '发言人「Chris （PM）」(user_id: wxid_a)，不是用户在 Cindy 里直接输入。');
+      + '发言人「Chris （PM）」(user_id: wxid_a)，不是用户在 AIbert 里直接输入。');
     const owner = messageSourceSenderFromMeta({ sourcePlugin: { pluginId: 'p', name: 'P', relay: {
       platform: 'wechat', chatType: 'direct', sender: { id: 'wxid_me', name: '我', isOwner: true } } } })!;
     expect(buildMessageSourceNote(owner)).toBe('[消息来源] 本条由插件「P」(plugin_id: p) 转发自 wechat 私聊，'
-      + '发言人「我」(user_id: wxid_me)，插件标明是主人本人，不是用户在 Cindy 里直接输入。');
+      + '发言人「我」(user_id: wxid_me)，插件标明是主人本人，不是用户在 AIbert 里直接输入。');
     // Handoff markers reuse the same sentence.
     expect(buildMessageSourceNote(owner)).toContain(describeMessageSourceSender(owner));
     // App projections never carry a relay, even if one is present in stored data.

@@ -9,7 +9,7 @@ import { act, renderHook } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { UnifiedModelEntry } from '@cindy/model-providers';
+import type { UnifiedModelEntry } from '@aibert/model-providers';
 
 import type { UnifiedAnchor, UnifiedRowConfig } from '../components/new-chat/unifiedModelSelection';
 import {
@@ -356,7 +356,7 @@ describe('withOptimisticConfig', () => {
 // still carry the full opaque model ID. Older exact-first favorites are unsafe.
 it.each(['foo', 'chatgpt/foo'])('stores an exact gateway shortcut but selects wire ID %s', async modelId => {
   const { resolveUnifiedRowConfig, resolveFavoriteRowConfig, buildUnifiedListSections } = await import('../components/new-chat/unifiedModelSelection');
-  const { parseRemoteModelFavorite } = await import('@cindy/device-link');
+  const { parseRemoteModelFavorite } = await import('@aibert/device-link');
   const recent = await import('../state/recentModels');
   const previousOwner = recent.getRecentModelsOwner();
   recent.setRecentModelsOwner('magpie-shortcut-regression');

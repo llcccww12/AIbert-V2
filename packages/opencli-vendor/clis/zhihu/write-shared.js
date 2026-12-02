@@ -1,4 +1,4 @@
-import { readRecipeFileSync, statRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { readRecipeFileSync, statRecipeFileSync } from '@jackwener/opencli/aibert/host';
 import { CliError } from '@jackwener/opencli/errors';
 const RESULT_ROW_RESERVED_KEYS = new Set(['status', 'outcome', 'message', 'target_type', 'target']);
 const NAV_SCOPE_SELECTOR = 'header, nav, [role="banner"], [role="navigation"]';

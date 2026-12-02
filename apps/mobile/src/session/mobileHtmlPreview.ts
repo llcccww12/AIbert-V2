@@ -1,9 +1,9 @@
-import { createFileReadQueue, FILE_PEER_MAX_BYTES } from '@cindy/device-link';
+import { createFileReadQueue, FILE_PEER_MAX_BYTES } from '@aibert/device-link';
 import { releasePeerMedia } from '@/device-link/peerFileRegistry';
 import { Directory, File, Paths } from 'expo-file-system';
 import { createDownloadResumable } from 'expo-file-system/legacy';
 import { getRandomBytes } from 'expo-crypto';
-import native from '../../modules/cindy-html-preview/src/CindyHtmlPreviewModule';
+import native from '../../modules/aibert-html-preview/src/AIbertHtmlPreviewModule';
 import { errorText } from '@/debug/fileDiagnostics';
 import { mobileDebugLog } from '@/debug/mobileDebugLog';
 import type { MobileMakerTransport } from '@/device-link/mobileMakerTransport';

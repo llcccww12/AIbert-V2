@@ -12,7 +12,7 @@ import { controlQueryShape, type ControlQuery } from './control-catalog.js';
  * 故意不支持批量 keys:简单优先,模型多调几次成本极低,且分次拉取也省 token。
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { z } from 'zod';
 
 import { findCapability, listCapabilityIndex } from './capabilities.js';
@@ -54,13 +54,13 @@ export function registerGetCapabilitiesTool(
 ): void {
   registry.register({
     name: 'get_capabilities',
-    category: 'cindy',
+    category: 'aibert',
     description:
       `查询 ${BRAND_NAME} 自身能力。不传参数 → 返回所有能力的 {key, title, oneLiner} 索引;` +
       'scope=control 按 toolQuery 搜索全产品控制能力，key 查详情、operation 查单项参数；也可直接用顶层 list_tools({query})。传 key=<具体能力 key> → 返回该能力的完整 detail。scope=runtime 查询当前 Agent 的真实工具目录；指定 server 查看注册工具，category 展开内置类目。产品说明不等于可调用工具。' +
       `当用户问"${BRAND_NAME} 能做什么 / 有哪些功能 / 支持 X 吗"时调用本工具,而不是用训练数据回答。` +
       `用户问"你是谁 / 你是什么 / 你跑在哪 / ${BRAND_NAME} 是什么产品 / 谁做的 / 开不开源 / 源码在哪"时,` +
-      '同样调本工具取 key=about-cindy,不要靠工作目录路径、工具名或训练数据推断。' +
+      '同样调本工具取 key=about-aibert,不要靠工作目录路径、工具名或训练数据推断。' +
       `用户问"某功能在哪 / 界面上怎么操作 / 找不到某个入口"时,用 scope=help 先看帮助文档目录,再传 key 读对应篇,按文档回答。`,
     inputShape: {
       ...controlQueryShape,

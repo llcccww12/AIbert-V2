@@ -1,10 +1,10 @@
 /**
- * @cindy/responses-anthropic-bridge
+ * @aibert/responses-anthropic-bridge
  *
  * Local-handler protocol adapter for Codex: OpenAI Responses requests are translated
  * to Anthropic Messages, then Anthropic SSE/JSON is translated back to Responses SSE.
  *
- * This is the inverse direction of @cindy/anthropic-responses-bridge. Keeping each
+ * This is the inverse direction of @aibert/anthropic-responses-bridge. Keeping each
  * direction in its own package prevents provider auth/routing concerns from leaking
  * into either wire translator.
  */

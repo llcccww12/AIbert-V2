@@ -18,11 +18,11 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 
-import { isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
+import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
 import {
   parseToolLoopErrorDetails,
   type ToolLoopErrorDetails,
-} from '@cindy/maker-shared/tool-loop-error';
+} from '@aibert/maker-shared/tool-loop-error';
 
 import {
   LEARN_TERMINAL_STATUSES,

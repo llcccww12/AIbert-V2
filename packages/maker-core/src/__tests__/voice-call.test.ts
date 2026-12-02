@@ -320,9 +320,9 @@ describe("realtime voice AI harness helpers", () => {
       companionName: "Cindy",
       locale: "zh-CN",
       currentTime: "2026-11-30 00:15 (周一, Pacific/Auckland)",
-      identity: "你是 Cindy，自然简洁。",
+      identity: "你是 AIbert，自然简洁。",
       userMemory: "- 直接称呼 Dash，不要客服腔。",
-      botMemory: "- Cindy 主仓在 ~/Code/Cindy/cindy。",
+      botMemory: "- AIbert 主仓在 ~/Code/Cindy/cindy。",
       activeTasks: [
         {
           id: "sess-voice-1",
@@ -336,7 +336,7 @@ describe("realtime voice AI harness helpers", () => {
     });
     expect(instructions).toContain("## 通话风格与语言");
     expect(instructions).toContain("严禁客服腔");
-    expect(instructions).toContain("直接向其他 Cindy 任务发消息派活");
+    expect(instructions).toContain("直接向其他 AIbert 任务发消息派活");
     expect(instructions).toContain("直接称呼 Dash");
     expect(instructions).toContain("[运行中] #13880 实时语音转写切 cindy/transcription | 项目: Cindy | id: sess-voice-1");
     expect(instructions.indexOf("## 用户偏好与长期记忆索引")).toBeLessThan(
@@ -428,7 +428,7 @@ describe("realtime voice AI harness helpers", () => {
       summarizeVoiceCallTaskProgress([
         { role: "tool_use", content: JSON.stringify({ toolName: "Skill", input: { skill: "hand-off" } }) },
         { role: "tool_use", content: JSON.stringify({ toolName: "ToolSearch", input: { query: "list_sessions" } }) },
-        { role: "tool_use", content: JSON.stringify({ toolName: "mcp__cindy_helper__list_tools", input: { name: "get_task_digest" } }) },
+        { role: "tool_use", content: JSON.stringify({ toolName: "mcp__aibert_helper__list_tools", input: { name: "get_task_digest" } }) },
       ]),
     ).toBeNull();
 
@@ -437,21 +437,21 @@ describe("realtime voice AI harness helpers", () => {
       {
         role: "tool_use",
         content: JSON.stringify({
-          toolName: "mcp__cindy_helper__call_tool",
+          toolName: "mcp__aibert_helper__call_tool",
           input: { name: "list_sessions", args: { device: "all" } },
         }),
       },
       {
         role: "tool_use",
         content: JSON.stringify({
-          toolName: "mcp__cindy_helper__call_tool",
+          toolName: "mcp__aibert_helper__call_tool",
           input: { name: "get_task_digest", args: { session_id: "dev::a" } },
         }),
       },
       {
         role: "tool_use",
         content: JSON.stringify({
-          toolName: "mcp__cindy_helper__call_tool",
+          toolName: "mcp__aibert_helper__call_tool",
           input: { name: "get_task_digest", args: { session_id: "dev::b" } },
         }),
       },
@@ -467,7 +467,7 @@ describe("realtime voice AI harness helpers", () => {
       {
         role: "tool_use",
         content: JSON.stringify({
-          toolName: "mcp__cindy_helper__call_tool",
+          toolName: "mcp__aibert_helper__call_tool",
           input: { name: "get_chat_history", args: { session_ids: ["x"] } },
         }),
       },
@@ -539,7 +539,7 @@ describe("realtime voice AI harness helpers", () => {
         {
           role: "tool_use",
           content: JSON.stringify({
-            toolName: "mcp__cindy_helper__call_tool",
+            toolName: "mcp__aibert_helper__call_tool",
             input: { name: "search_chat_history", args: { query: "心动小镇" } },
           }),
         },
@@ -554,7 +554,7 @@ describe("realtime voice AI harness helpers", () => {
     const zh = nativeVoiceCallInstructions({
       companionName: "Cindy",
       locale: "zh-CN",
-      identity: "你是 Cindy。",
+      identity: "你是 AIbert。",
       callResumeTurns: [
         { role: "user", content: "看看这周有哪些 PR 合并了" },
         { role: "assistant", content: "我让后台帮你查一下仓库的合并记录。" },
@@ -607,7 +607,7 @@ describe("realtime voice AI harness helpers", () => {
     const stampedZh = nativeVoiceCallInstructions({
       companionName: "Cindy",
       locale: "zh-CN",
-      identity: "你是 Cindy。",
+      identity: "你是 AIbert。",
       mainChat: [
         { role: "user", content: "看看在线设备", at: "11-30 02:41" },
         { role: "assistant", content: "当时有 7 台在线", at: "11-30 02:41" },

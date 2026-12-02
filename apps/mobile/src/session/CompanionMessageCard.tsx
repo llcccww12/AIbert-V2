@@ -1,5 +1,5 @@
-import { prNumberLabel } from '@cindy/maker-shared';
-import { prStatusQuery } from '@cindy/maker-shared';
+import { prNumberLabel } from '@aibert/maker-shared';
+import { prStatusQuery } from '@aibert/maker-shared';
 import { formatLocalizedSeconds } from './sessionDurationFormat';
 import { CompanionTaskResultCard } from './CompanionTaskResultCard';
 import { Component, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -21,12 +21,12 @@ import {
   sessionPrUrl,
   type SessionPrRef,
   type PrStatusResult,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 import { useTranslation } from 'react-i18next';
-import type { BotDelegationListResult, BotDelegationStatus } from '@cindy/maker-shared/botDelegation';
-import type { BotCollaborationMeta } from '@cindy/maker-shared/botCollaboration';
-import type { BotDirectMessageMeta } from '@cindy/maker-shared/botDirectMessage';
-import { resolveRemoteText } from '@cindy/device-link';
+import type { BotDelegationListResult, BotDelegationStatus } from '@aibert/maker-shared/botDelegation';
+import type { BotCollaborationMeta } from '@aibert/maker-shared/botCollaboration';
+import type { BotDirectMessageMeta } from '@aibert/maker-shared/botDirectMessage';
+import { resolveRemoteText } from '@aibert/device-link';
 import { Text } from '@/components/AppText';
 import { mobileInteractionStyles } from '@/components/mobileInteractionStyles';
 import { RemoteCompanionAvatar } from '@/components/RemoteCompanionAvatar';

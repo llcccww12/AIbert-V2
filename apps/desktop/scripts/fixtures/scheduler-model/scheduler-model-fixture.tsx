@@ -1,6 +1,6 @@
 import type { ProjectScheduleConfig } from '../../../src/renderer/features/scheduler/lib/projectAutomationConfig';
 import { useState } from 'react';
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 import { ctx, mountPage, subscription } from '../../ui-page/harness';
 import { ModelEffortChip } from '../../../src/renderer/features/scheduler/components/ScheduleChips';
 import { ScheduleFormDialog } from '../../../src/renderer/features/scheduler/components/ScheduleFormDialog';

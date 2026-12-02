@@ -1,4 +1,4 @@
-import { isProviderAccessDeniedError, isScopedPeer, PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { isProviderAccessDeniedError, isScopedPeer, PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 import { effectiveConcurrencyLimit, type ProviderGroupConfig, type ProviderGroupRemotePick } from '../../shared/providerGroup.js';
 import { parseGroupContinuityAck } from '../../shared/providerGroupContinuity.js';
 import { PROVIDER_GROUP_FULL_ERROR } from './failurePolicy.js';

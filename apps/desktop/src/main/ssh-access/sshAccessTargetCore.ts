@@ -20,7 +20,7 @@
  *   the operation and the next reconcile applies the new owner's record (the old owner's keys leave the file).
  */
 import { createHash } from 'node:crypto';
-import { AgentNetMembership } from '@cindy/agent-net';
+import { AgentNetMembership } from '@aibert/agent-net';
 import {
   SSH_ACCESS_MAX_ADDRESSES,
   SSH_ACCESS_MAX_HOST_KEYS,
@@ -33,7 +33,7 @@ import {
   type SshAccessEndpoint,
   type SshAccessErrorCode,
   type SshAccessStatus,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { SshAccessLocalState, SshAccessSessionCleanup } from '../../shared/sshAccess.js';
 import {
   AuthorizedKeysError,

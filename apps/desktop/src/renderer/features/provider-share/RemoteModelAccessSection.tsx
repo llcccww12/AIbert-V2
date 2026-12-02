@@ -2,7 +2,7 @@ import { MemberBudgetEditor } from './MemberBudgetEditor';
 import { isProviderShareMemberBudget, type ProviderShareMemberBudget } from '../../../shared/providerShareBudget';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { unifiedModelKeyId } from '@cindy/model-providers';
+import { unifiedModelKeyId } from '@aibert/model-providers';
 import { Button } from '@/components/ui/button';
 import { SearchInput } from '@/components/ui/search-input';
 import { Checkbox } from '@/components/ui/checkbox';

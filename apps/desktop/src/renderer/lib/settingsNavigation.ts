@@ -1,4 +1,4 @@
-import { navigateRemoteSettings, settingsNavigationRoute, type SettingsNavigationTarget } from '@cindy/maker-shared/settings-navigation';
+import { navigateRemoteSettings, settingsNavigationRoute, type SettingsNavigationTarget } from '@aibert/maker-shared/settings-navigation';
 import { deviceDisplayName } from './deviceName';
 
 export async function openSettingsNavigation(target: SettingsNavigationTarget, navigate: (route: string) => void): Promise<void> {

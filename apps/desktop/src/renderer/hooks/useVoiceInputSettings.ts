@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DictationDictionaryLearningAction, SpeakerGateStrictness } from '@cindy/voice-input-core';
+import type { DictationDictionaryLearningAction, SpeakerGateStrictness } from '@aibert/voice-input-core';
 
 import { createLogger } from '@/lib/logger';
 import { toast } from '@/lib/toast';

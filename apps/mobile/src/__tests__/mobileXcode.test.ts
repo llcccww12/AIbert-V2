@@ -60,7 +60,7 @@ describe('mobile simulator region 参数', () => {
       DEFAULT_PORT: 8081, portArgs: { port: 8082, passthrough: [] },
       portInUse: async () => false, ensureAndroidTarget: vi.fn(), spawn,
       console: { log: vi.fn(), error: vi.fn() },
-      process: { on: vi.fn(), env: { KEEP: 'inherited', EXPO_PUBLIC_CINDY_AUTH_REGION: region === 'cn' ? 'global' : 'cn',
+      process: { on: vi.fn(), env: { KEEP: 'inherited', EXPO_PUBLIC_AIBERT_AUTH_REGION: region === 'cn' ? 'global' : 'cn',
         CINDY_USE_LOCAL_REGION_CONFIG: '0', EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: 'https://stale.invalid' } },
       resolvePnpmInvocation: (args, options) => resolvePnpmInvocation(args, { ...options, platform: 'darwin', execPath: '/node' }),
       usablePnpmExecPath, existsSync: () => false,
@@ -70,13 +70,13 @@ describe('mobile simulator region 参数', () => {
     });
     expect(spawn).toHaveBeenCalledWith('pnpm', ['exec', 'expo', 'start', '--dev-client', '--port', '8082'],
       expect.objectContaining({ shell: false, env: expect.objectContaining({ ...buildEnv,
-        KEEP: 'inherited', EXPO_PUBLIC_CINDY_AUTH_REGION: region, CINDY_USE_LOCAL_REGION_CONFIG: '1' }) }));
+        KEEP: 'inherited', EXPO_PUBLIC_AIBERT_AUTH_REGION: region, CINDY_USE_LOCAL_REGION_CONFIG: '1' }) }));
   });
 
   it('所有本地构建环境都启用 region JSON 配置源', () => {
-    expect(withLocalMobileRegionConfig({ EXPO_PUBLIC_CINDY_AUTH_REGION: 'global' }))
+    expect(withLocalMobileRegionConfig({ EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global' }))
       .toEqual({
-        EXPO_PUBLIC_CINDY_AUTH_REGION: 'global',
+        EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global',
         CINDY_USE_LOCAL_REGION_CONFIG: '1',
       });
   });
@@ -86,22 +86,22 @@ describe('mobile:xcode env 切换', () => {
   it('覆盖地区键、去掉重复定义并保留其它本地配置', () => {
     const source = [
       '# local settings',
-      'EXPO_PUBLIC_CINDY_AUTH_REGION=cn',
-      'EXPO_PUBLIC_CINDY_AUTH_REGION=stale',
+      'EXPO_PUBLIC_AIBERT_AUTH_REGION=cn',
+      'EXPO_PUBLIC_AIBERT_AUTH_REGION=stale',
       'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL=https://cn.example',
       'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL=https://global.example',
       'EXPO_PUBLIC_CINDY_GOOGLE_WEB_CLIENT_ID=keep-me',
       '',
     ].join('\n');
     const next = updateMobileXcodeEnvContent(source, {
-      EXPO_PUBLIC_CINDY_AUTH_REGION: 'global',
+      EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global',
       EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: 'https://global.example',
       EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL: 'https://cn.example',
       CINDY_USE_LOCAL_REGION_CONFIG: '1',
     });
 
-    expect(next.match(/EXPO_PUBLIC_CINDY_AUTH_REGION=/g)).toHaveLength(1);
-    expect(next).toContain('EXPO_PUBLIC_CINDY_AUTH_REGION=global');
+    expect(next.match(/EXPO_PUBLIC_AIBERT_AUTH_REGION=/g)).toHaveLength(1);
+    expect(next).toContain('EXPO_PUBLIC_AIBERT_AUTH_REGION=global');
     expect(next).toContain('EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL=https://global.example');
     expect(next).toContain(
       'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL=https://cn.example',
@@ -157,7 +157,7 @@ describe('mobile:xcode 完整开发链路', () => {
     const execution = runInNewContext(`(async () => { ${source.slice(start, end)}; await main(); })()`, {
       mobileDir, worktreeRoot, resolve,
       process: { platform: 'darwin', execPath: '/fixture-node', argv: ['node', 'open-ios-xcode.mjs', ...argv],
-        env: { EXPO_PUBLIC_CINDY_AUTH_REGION: region === 'cn' ? 'global' : 'cn', KEEP: 'inherited' } },
+        env: { EXPO_PUBLIC_AIBERT_AUTH_REGION: region === 'cn' ? 'global' : 'cn', KEEP: 'inherited' } },
       console: { log: vi.fn() },
       parseMobileXcodeArgs, withLocalMobileRegionConfig, mobileClientBundleEnv, updateMobileXcodeEnvContent,
       existsSync: (target) => files.has(target), readFileSync: (target) => files.get(target), writeFileSync,
@@ -174,7 +174,7 @@ describe('mobile:xcode 完整开发链路', () => {
       expect(files.get(envPath)).toBe(previousEnv);
     } else {
       await execution;
-      const expectedEnv = expect.objectContaining({ ...buildEnv, KEEP: 'inherited', EXPO_PUBLIC_CINDY_AUTH_REGION: region });
+      const expectedEnv = expect.objectContaining({ ...buildEnv, KEEP: 'inherited', EXPO_PUBLIC_AIBERT_AUTH_REGION: region });
       expect(execFileSync).toHaveBeenNthCalledWith(1, 'pnpm', ['exec', 'expo', 'prebuild', '-p', 'ios', '--clean', '--no-install'],
         { cwd: mobileDir, env: expectedEnv, stdio: 'inherit' });
       expect(podInstallBounded).toHaveBeenCalledWith({ iosDir, env: expectedEnv });

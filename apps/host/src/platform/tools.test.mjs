@@ -48,7 +48,7 @@ async function fixture(t, kind = 'user-browser', platformClient) {
   });
   t.after(async () => { await tools.close(); await fs.rm(profileDir, { recursive: true, force: true }); });
   async function client(sessionId) {
-    const provider = tools.providers.find(p => p.name === 'cindy_browser');
+    const provider = tools.providers.find(p => p.name === 'aibert_browser');
     const ctx = { sessionId, agentKind: 'claude-code' };
     assert.equal(provider.isEnabled(ctx), true);
     const { instance } = provider.toClaudeSdkConfig(ctx);
@@ -97,7 +97,7 @@ test('plugin gateway and Agent attachment share the supplied Node browser provid
   t.after(() => { service.close(); confirmations.close(); });
   const agent = await f.client('task-a');
   const expected = await tabs(agent);
-  const call = () => service.request('browser', { type: 'host-tool-request', server: 'cindy_browser',
+  const call = () => service.request('browser', { type: 'host-tool-request', server: 'aibert_browser',
     tool: 'browser', args: { action: 'tabs' } }, () => true);
   assert.deepEqual(await call(), expected);
   assert.equal(f.jobs.length, 2);
@@ -144,7 +144,7 @@ test('computer OS worker is lazy, shared across attachments and disposed only by
 
 test('frozen task policy and an unavailable embedded backend cannot be bypassed', async t => {
   const f = await fixture(t, 'rsb-webview');
-  const provider = f.tools.providers.find(p => p.name === 'cindy_browser');
+  const provider = f.tools.providers.find(p => p.name === 'aibert_browser');
   assert.equal(provider.isEnabled({ agentKind: 'codex', vendorOptions: { [CODEX_DISABLED_BUILTIN_PLUGIN_IDS_KEY]: ['browser'] } }), false);
   const a = await f.client('task-a');
   const result = await tabs(a);

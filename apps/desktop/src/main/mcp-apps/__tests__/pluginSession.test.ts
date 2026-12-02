@@ -14,7 +14,7 @@ const registry = vi.hoisted(() => ({
   ] },
     config: { id: 'plugin-session', plugin: { assertCurrent: () => {} } } },
 }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   getGhostManager: () => ({ findInstalledInstance: (id: string) => id === 'origin' ? registry.ghost : undefined, list: () => [] }),
   getPluginSessionInstallationKey: (ghost: { origin: string }) => ghost.origin,
 }));

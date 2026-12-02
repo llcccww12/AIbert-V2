@@ -20,7 +20,7 @@ vi.mock('../../logger', () => ({
 
 import { rewriteOutboundMedia, withPeerAttachmentUpload, __testing } from '../outboundMedia';
 import { withSourceFileAccessRecovery } from '../sourceFileAccessRecovery';
-import { buildPeerAttachmentRef, parsePeerAttachmentRef } from '@cindy/device-link';
+import { buildPeerAttachmentRef, parsePeerAttachmentRef } from '@aibert/device-link';
 import { buildUserMessageAttachmentPayload } from '../../../renderer/lib/messageAttachmentPayload';
 import { REVIEW_START_REQUEST_LIMITS } from '../../maker-ipc/reviewStartHandler';
 

@@ -49,7 +49,7 @@ import { ModelSpeedIcon } from '@/session/ModelSpeedIcon';
 import { useNewSessionHostDefaults } from '@/session/useNewSessionHostDefaults';
 import { ErrorNotice } from '@/components/ErrorNotice';
 import { useNewSessionDefaultSelection } from '@/session/useNewSessionDefaultSelection';
-import { parseGoalCommand } from '@cindy/maker-shared/goal-command';
+import { parseGoalCommand } from '@aibert/maker-shared/goal-command';
 import { mergeMobileGoalCommand, parseMobileDesktopCommand } from '@/session/desktopSlashCommands';
 import { modelNeedsReselection } from '@/session/modelReselection';
 
@@ -64,10 +64,10 @@ import {
 import { seedOutboxSessionHandoff } from '@/session/mobileOutboxSessionAdapter';
 
 import { needsHostCreation, type DurableOutboxRecord } from '@/session/durableOutbox';
-import { stripTrailingPathSeparators } from '@cindy/maker-shared/path-text';
+import { stripTrailingPathSeparators } from '@aibert/maker-shared/path-text';
 import { workspacePathsEqual } from '@/session/workspaceSelection';
-import { isSharedTaskPeer } from '@cindy/device-link';
-import { takeRefinementContextTail } from '@cindy/voice-input-core';
+import { isSharedTaskPeer } from '@aibert/device-link';
+import { takeRefinementContextTail } from '@aibert/voice-input-core';
 import { Stack, useIsFocused, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { NewTaskSelectionSheet } from '@/session/NewTaskSelectionSheet';
 import { resolveWorkspacePickerFrame, type WorkspacePickerFrame } from '@/session/workspacePickerPlacement';
@@ -152,7 +152,7 @@ import type {
 import { describeNewSessionError, formatRemoteError, humanizeRemoteError, newSessionErrorFromOutbox,
   newSessionErrorFromRoute, newSessionErrorFromSubmit, type NewSessionError } from '@/device-link/remoteStatus';
 import { agentAuthGateHint, agentAuthGateVerdict, confirmNewSessionAgentAuth } from '@/session/agentAuthGate';
-import { connectedProvidersForAgent, getModel } from '@cindy/model-providers/registry';
+import { connectedProvidersForAgent, getModel } from '@aibert/model-providers/registry';
 import { withTransientRemoteRetry } from '@/device-link/remoteRetry';
 import { useMobileMakerTransport } from '@/device-link/useMobileMakerTransport';
 import { createMobileMakerTransport } from '@/device-link/mobileMakerTransport';
@@ -222,12 +222,12 @@ import {
   type OrcaCollabEntryStatus,
   type OrcaWorkerFormValue,
 } from '@/session/orcaTeam';
-import { buildDraftWorkerInitialTask } from '@cindy/maker-shared/orca-team';
+import { buildDraftWorkerInitialTask } from '@aibert/maker-shared/orca-team';
 import { ContextSheetMediaAddButton, useContextSheetMediaSelection } from '@/session/ContextSheetMediaSelection';
 import { contextSheetMediaUploadCandidates } from '@/session/contextSheetMediaUpload';
 import { RecentPhotosStrip } from '@/session/ContextSheetMediaViews';
 import { ContextSheetGoalCreateForm } from '@/session/ContextSheetGoalView';
-import type { MobileGoalLimitsInput } from '@cindy/maker-shared/device-link-contract';
+import type { MobileGoalLimitsInput } from '@aibert/maker-shared/device-link-contract';
 import { ComposerAttachmentCollapsedBadge, ComposerAttachmentTray } from '@/session/ComposerAttachmentTray';
 import { useComposerPendingImagePreview } from '@/session/useComposerPendingImagePreview';
 import { SlowSendNotice, type SlowSendPhase } from '@/session/SlowSendNotice';
@@ -288,7 +288,7 @@ import {
   type NewSessionStoredPreferences,
   type NewSessionWorkspaceKind,
 } from '@/session/newSession';
-import { isDefaultDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { isDefaultDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import { newSessionText } from '@/session/newSessionMessages';
 
 import { i18n } from '@/i18n';
@@ -384,7 +384,7 @@ import {
   CINDY_MANAGED_REFINER_PROVIDER,
   createMobileCindyVoiceCredential,
   MobileCindyVoiceRunContext,
-} from '@/session/mobileCindyVoiceSession';
+} from '@/session/mobileAIbertVoiceSession';
 import {
   currentMobileVoiceUiLanguage,
   resolveMobileVoiceRefinementSourceLanguage,

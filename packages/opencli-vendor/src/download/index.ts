@@ -2,7 +2,7 @@
  * Download utilities: HTTP downloads, yt-dlp wrapper, format conversion.
  */
 
-import { recipeFileExistsSync, statRecipeFileSync, closeRecipeFileSync, openRecipeOutputFileSync, recipeCopySource, recipeOutputPath, recipeTemporaryDirectory, resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import { recipeFileExistsSync, statRecipeFileSync, closeRecipeFileSync, openRecipeOutputFileSync, recipeCopySource, recipeOutputPath, recipeTemporaryDirectory, resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import { execFileSync, spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -13,7 +13,7 @@ import { pipeline } from 'node:stream/promises';
 import { URL } from 'node:url';
 import type { BrowserCookie } from '../types.js';
 import { getErrorMessage } from '../errors.js';
-import { fetchWithSsrFGuard } from '@cindy/browser-control-runtime/ssrf-runtime';
+import { fetchWithSsrFGuard } from '@aibert/browser-control-runtime/ssrf-runtime';
 import { log } from '../logger.js';
 
 export type { BrowserCookie } from '../types.js';

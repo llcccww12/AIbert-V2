@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { isTestFlightBuild } from '@/platform/appDistribution';
 import { runStartupEndpointResolve } from './clientEndpointStartup';
-import { MOBILE_ALBERT_BRAND } from './branding';
+import { MOBILE_SOURCE_PREVIEW } from './branding';
 import {
   BUILD_AUTH_REGION,
   DEV_RELEASE_ENDPOINT_MANIFEST_BASE_URL,
@@ -41,7 +41,7 @@ export interface StartupEndpointGate {
 
 export function useStartupEndpointGate(): StartupEndpointGate {
   const defaultEndpointGateEnabled =
-    !MOBILE_ALBERT_BRAND && (!__DEV__ || resolveEnvFlag(process.env.EXPO_PUBLIC_ENDPOINTS_CDN));
+    !MOBILE_SOURCE_PREVIEW && (!__DEV__ || resolveEnvFlag(process.env.EXPO_PUBLIC_ENDPOINTS_CDN));
   const enabled =
     defaultEndpointGateEnabled || DEV_SERVER_ENVIRONMENT_SWITCH_ENABLED;
   const [status, setStatus] = useState<StartupEndpointGateStatus>(

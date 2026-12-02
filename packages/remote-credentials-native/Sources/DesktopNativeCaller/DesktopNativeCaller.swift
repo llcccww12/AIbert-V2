@@ -75,7 +75,7 @@ public struct DesktopInputCaller {
       team.range(of: "^[A-Z0-9]+$", options: .regularExpression) != nil,
       let ownExecutable = info[kSecCodeInfoMainExecutable as String] as? URL else { return nil }
     // Only the Main executable in this helper's enclosing, signed app may call
-    // it. Another signed application (even from our team) is not Cindy Main.
+    // it. Another signed application (even from our team) is not AIbert Main.
     var appURL = ownExecutable.resolvingSymlinksInPath()
     for _ in 0..<5 { appURL.deleteLastPathComponent() }
     guard let bundle = Bundle(url: appURL), let identifier = bundle.bundleIdentifier,
@@ -85,7 +85,7 @@ public struct DesktopInputCaller {
     // signed enclosing-app boundary separate from hardened official builds.
     guard identifier.range(of: "^app\\.cindy\\.personal\\.[a-f0-9]{16}$", options: .regularExpression) != nil else { return nil }
 #else
-    guard ["com.xd.cindy", "com.xd.cindycn"].contains(identifier) else { return nil }
+    guard ["com.aibert.desktop", "com.aibert.desktop.cn", "com.xd.cindy", "com.xd.cindycn"].contains(identifier) else { return nil }
 #endif
     executable = mainExecutable.resolvingSymlinksInPath()
     let rule = "anchor apple generic and identifier \"\(identifier)\" and certificate leaf[subject.OU] = \"\(team)\""

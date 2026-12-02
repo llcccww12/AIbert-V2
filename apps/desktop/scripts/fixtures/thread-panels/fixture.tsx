@@ -4,10 +4,10 @@ import { BotDmThreadPanel } from '../../../src/renderer/features/bots/BotDmThrea
 import { ChatThreadPanel } from '../../../src/renderer/features/bots/ChatThreadPanel';
 import { BotGroupComposer } from '../../../src/renderer/features/bots/BotGroupComposer';
 import { useWallpaperBackground } from '../../../src/renderer/hooks/useWallpaperBackground';
-import wallpaper from '../../../src/renderer/assets/wallpapers/cindy-window.webp';
+import wallpaper from '../../../src/renderer/assets/wallpapers/aibert-window.webp';
 import type { BotGroupDetail } from '../../../src/shared/botGroupChat';
 import { getDefaultVoiceInputSettings } from '../../../src/shared/voiceInputData';
-import fixturePhoto from '../../../src/renderer/assets/bot-presets/cindy.png';
+import fixturePhoto from '../../../src/renderer/assets/bot-presets/aibert.png';
 
 const sends: unknown[] = [];
 const imageCacheControl: { finish?: () => void } = {};

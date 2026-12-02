@@ -1,5 +1,5 @@
 import { mountPage, subscription } from '../../ui-page/harness';
-import { PluginUiMenu, PluginUiProvider } from '../../../src/renderer/cindy-brain/PluginUiContributions';
+import { PluginUiMenu, PluginUiProvider } from '../../../src/renderer/plugin-runtime/PluginUiContributions';
 import { WINDOW_DRAG_STYLE } from '../../../src/renderer/components/layout/windowDrag';
 import type { InstalledGhost } from '../../../src/shared/ghost';
 

@@ -1,5 +1,5 @@
-import type { AgentKind } from '@cindy/maker-core';
-import { normalizeAutoTitle } from '@cindy/maker-shared/session-title';
+import type { AgentKind } from '@aibert/maker-core';
+import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { isAppSessionBoundaryPending } from '../appSessionState.js';
 import { createLogger } from '../logger.js';

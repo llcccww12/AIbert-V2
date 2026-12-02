@@ -5,7 +5,7 @@ import {
   type RemoteResourceRef,
   type RemoteResourceAvatar,
   type RemoteActionDescriptor,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { normalizeBotModelChain, type BotModelRoute } from '../../../shared/botModelChain';
 import { normalizeModelGroupsConfig, type ModelGroupsConfig } from '../../../shared/modelGroups';
 

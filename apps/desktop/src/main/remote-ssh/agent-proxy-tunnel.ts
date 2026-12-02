@@ -36,7 +36,7 @@ import {
   effectiveAuthenticationFingerprint,
   type HostConfig,
   type RemoteHost,
-} from '@cindy/maker-remote-ssh';
+} from '@aibert/maker-remote-ssh';
 
 import type { AgentProxyTunnelState } from '../../shared/agentProxyConfig.js';
 import type { SshHostAgentProxyPref } from './ssh-host-prefs-store.js';

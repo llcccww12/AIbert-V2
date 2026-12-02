@@ -3,7 +3,7 @@
  * draft 参数填进新任务输入框，不自动发送。
  */
 import type { TFunction } from "i18next";
-import { redactSensitiveText } from "@cindy/maker-shared/error-redaction";
+import { redactSensitiveText } from "@aibert/maker-shared/error-redaction";
 
 export interface ErrorDiagnosisSource {
   /** 卡片上给用户看的错误提示。 */

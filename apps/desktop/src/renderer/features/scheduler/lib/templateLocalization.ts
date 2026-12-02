@@ -1,5 +1,5 @@
 import type { i18n as I18nInstance } from 'i18next';
-import type { ScheduleTemplate, TemplateCategory } from '@cindy/maker-scheduler';
+import type { ScheduleTemplate, TemplateCategory } from '@aibert/maker-scheduler';
 
 /**
  * 内置模板本地化：包内 `builtin-templates.ts` 的中文是唯一正本，各语言文案

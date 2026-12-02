@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronRight, Monitor, RefreshCw, Settings } from 'lucide-react';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import wordmarkLight from '../../native/menubar/wordmark-light.png';
 import wordmarkDark from '../../native/menubar/wordmark-dark.png';
 import type { MenubarView } from '../shared/menubarQuota';

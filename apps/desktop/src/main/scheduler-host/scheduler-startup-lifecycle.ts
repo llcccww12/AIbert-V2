@@ -1,4 +1,4 @@
-import type { Scheduler } from '@cindy/maker-scheduler';
+import type { Scheduler } from '@aibert/maker-scheduler';
 
 interface StartSchedulerLifecycleHooks {
   create: () => Scheduler;

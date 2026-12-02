@@ -1,4 +1,4 @@
-import type { AgentKind, Provider, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, Provider, ProviderView } from '@aibert/model-providers';
 
 export const COMMAND_CODE_USAGE_WINDOWS = ['fiveHour', 'weekly', 'monthly'] as const;
 export type CommandCodeUsageWindowId = (typeof COMMAND_CODE_USAGE_WINDOWS)[number];

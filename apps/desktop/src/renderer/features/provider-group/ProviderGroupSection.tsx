@@ -17,7 +17,7 @@
  */
 import { ChevronRight, CircleMinus, Monitor, MoreHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { useTranslation } from 'react-i18next';
 
 import { orderByKeys, SortableSettingsRows } from '@/components/settings/SortableSettingsRows';

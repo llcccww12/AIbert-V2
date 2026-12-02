@@ -119,7 +119,7 @@ describe('interaction shared model', () => {
   it('keeps delayed-answer context outside the native reply and never sends an empty reply', () => {
     const question = { id: '["request_user_input_async","item",0]', question: 'Install?' };
     const text = formatAsyncQuestionSupplement([question], { [question.id]: 'Yes' }, { late: true });
-    expect(text).toContain('</send_user_message_question_reply>\n\n<cindy_question_context>');
+    expect(text).toContain('</send_user_message_question_reply>\n\n<aibert_question_context>');
     expect(text).toContain('whether the question still applies');
     expect(text).toContain("not part of the user's answer or new authorization");
     expect(formatAsyncQuestionSupplement([question], {}, { late: true })).toBe('');
@@ -152,7 +152,7 @@ describe('interaction shared model', () => {
     const nativePure = formatAsyncQuestionSupplement([native], {}, { late: true, hasAttachments: true });
     expect(nativePure).toContain('<send_user_message_question_reply>');
     expect(nativePure).toContain('"answer":""');
-    expect(nativePure).toContain('<cindy_question_context>');
+    expect(nativePure).toContain('<aibert_question_context>');
     expect(asyncQuestionReplyDisplayText(nativePure)).toBe('> Which layout looks right?');
   });
 
@@ -353,16 +353,16 @@ describe('interaction shared model', () => {
     expect(buildPermissionReviewPresentation({
       kind: 'permission',
       requestId: 'p-browser',
-      toolName: 'mcp:cindy_browser:call_tool',
+      toolName: 'mcp:aibert_browser:call_tool',
       input: { name: 'browser', args: { action: 'navigate', url: 'https://x.com/compose/post' } },
     })).toMatchObject({ title: '允许浏览器执行这一步？', code: expect.stringContaining('navigate {"url":"https://x.com/compose/post"}') });
 
     // The summary must not hide what the user is approving (review 2026-10-24: recipe/typed text, move/diff).
-    expect(describePermissionAction('mcp:cindy_browser:call_tool', {
+    expect(describePermissionAction('mcp:aibert_browser:call_tool', {
       name: 'browser', args: { action: 'recipe', recipeId: 'post-reply', site: 'x.com', text: 'hello' },
     }).preview).toBe('recipe {"recipeId":"post-reply","site":"x.com","text":"hello"}');
     // MCP names parse by plain string scan: both separators work and hostile names stay linear (CodeQL ReDoS).
-    expect(describePermissionAction('mcp__cindy_orca__create_workers', { n: 1 })).toMatchObject({ kind: 'mcp', subject: 'cindy_orca', preview: 'create_workers {"n":1}' });
+    expect(describePermissionAction('mcp__aibert_orca__create_workers', { n: 1 })).toMatchObject({ kind: 'mcp', subject: 'aibert_orca', preview: 'create_workers {"n":1}' });
     expect(describePermissionAction('mcp:my-server:do_it', {})).toMatchObject({ kind: 'mcp', subject: 'my-server', preview: 'do_it' });
     expect(describePermissionAction('mcp__', {}).kind).toBe('tool');
     const hostile = `mcp:9${'-9'.repeat(50_000)}`;
@@ -377,7 +377,7 @@ describe('interaction shared model', () => {
     expect(describePermissionAction('Grep', { pattern: 'AKIA', path: '/Users/me' }).preview).toBe('AKIA \u2192 /Users/me');
     expect(describePermissionAction('grep', { pattern: 'TODO' }).preview).toBe('TODO');
     // call_tool.args stringified by the caller (issue #350) is parsed like the approval policy does.
-    expect(describePermissionAction('mcp:cindy_browser:call_tool', {
+    expect(describePermissionAction('mcp:aibert_browser:call_tool', {
       name: 'browser', args: JSON.stringify({ action: 'recipe', recipeId: 'post-reply' }),
     }).preview).toBe('recipe {"recipeId":"post-reply"}');
     expect(describePermissionAction('mcp:cindy:ghost_call', {
@@ -400,7 +400,7 @@ describe('interaction shared model', () => {
   // Regression: ordinary MCP servers were labeled plugins and hid the Host's own title.
   // Public presentation entry; unit tier; direct and progressive calls cover both preview paths.
   it.each([
-    ['mcp__cindy_scheduler__schedule_delete', { id: 'completed-followup' }, '确认任务操作', '确认任务操作', 'schedule_delete {"id":"completed-followup"}'],
+    ['mcp__aibert_scheduler__schedule_delete', { id: 'completed-followup' }, '确认任务操作', '确认任务操作', 'schedule_delete {"id":"completed-followup"}'],
     ['mcp:external-service:call_tool', { name: 'update_item', args: { id: 'item' } }, undefined, '允许使用 external-service?', 'update_item {"id":"item"}'],
   ])('presents %s as an MCP tool without replacing an explicit title', (toolName, input, title, expectedTitle, code) => {
     expect(buildPermissionReviewPresentation({
@@ -932,7 +932,7 @@ describe('interaction shared model', () => {
       revision: 2,
       ghost: {
         id: 'cindy-web-search',
-        name: ' Cindy Web Search ',
+        name: ' AIbert Web Search ',
         iconDataUrl: 'data:image/png;base64,AAAA',
       },
       intro: ' 需要一个搜索 API key ',
@@ -970,7 +970,7 @@ describe('interaction shared model', () => {
     });
 
     expect(presentation).toEqual({
-      ghostName: 'Cindy Web Search',
+      ghostName: 'AIbert Web Search',
       iconDataUrl: 'data:image/png;base64,AAAA',
       intro: '需要一个搜索 API key',
       satisfiedCount: 1,

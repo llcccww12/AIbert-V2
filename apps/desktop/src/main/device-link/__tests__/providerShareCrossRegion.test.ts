@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Envelope, InvokeResultPayload } from '@cindy/device-link';
+import type { Envelope, InvokeResultPayload } from '@aibert/device-link';
 
 const TOKEN = 'a'.repeat(43);
 const CREDENTIAL = 'c'.repeat(43);
@@ -91,8 +91,8 @@ vi.mock('../providerShareApi.js', () => ({
   rethrowProviderShareError: (error: unknown) => { throw error; },
   sha256Hex: (value: string) => `h(${value})`.padEnd(64, '0').slice(0, 64).replace(/[^a-f0-9]/g, 'a'),
 }));
-vi.mock('@cindy/device-link', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@cindy/device-link')>()),
+vi.mock('@aibert/device-link', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@aibert/device-link')>()),
   DeviceLinkClient: class {
     record: { opts: Record<string, unknown>; started: boolean; stopped: boolean; onFrame?: (frame: Envelope) => void };
     constructor(opts: Record<string, unknown>) {
@@ -136,7 +136,7 @@ import {
   startProviderShareCrossRegion,
   stopProviderShareCrossRegion,
 } from '../providerShareCrossRegion';
-import { DeviceLinkError, PROVIDER_METADATA_TRUST_MS, REMOTE_CATALOG_FRESH_MS, providerShareHostPeer } from '@cindy/device-link';
+import { DeviceLinkError, PROVIDER_METADATA_TRUST_MS, REMOTE_CATALOG_FRESH_MS, providerShareHostPeer } from '@aibert/device-link';
 import { sha256Hex } from '../providerShareApi';
 import { captureProviderShareGroupRecovery, findReceivedShare, getConfirmedReceivedShareIds, getReceivedSharesSnapshot, onProviderShareReceivedChanged, isReceivedSharesReady, previewProviderShare, refreshReceivedShares, resolveRemoteAgentTarget, resolveRemoteAgentTargetWhenReady, sendProviderShareRequest, startProviderShareGuest, stopProviderShareGuest } from '../providerShareGuest';
 import { createProviderGroupRemoteClient } from '../../provider-group/remoteClient';

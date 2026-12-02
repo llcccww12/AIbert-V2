@@ -3,8 +3,8 @@ import { opencodeGoUsageWindowMinutes } from '../../../shared/opencodeGoUsage';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import type { ProviderView } from '@cindy/model-providers';
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
+import type { ProviderView } from '@aibert/model-providers';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import {
   FIVE_HOUR_WINDOW_MINUTES,
   formatCompactTimeUntilReset,

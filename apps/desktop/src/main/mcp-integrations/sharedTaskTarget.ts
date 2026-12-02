@@ -1,4 +1,4 @@
-import { parseSharedTaskPeer } from '@cindy/device-link';
+import { parseSharedTaskPeer } from '@aibert/device-link';
 import { buildTaskDeepLink, stripDeepLinkPathPrefix } from '../../shared/deepLinkSchemes.js';
 
 /** A guest target always retains its share and host identity, never a bare local ID. */

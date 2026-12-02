@@ -1,10 +1,10 @@
 /**
- * cindy_feishu_bot 渠道路由提示的回归测试。
+ * aibert_feishu_bot 渠道路由提示的回归测试。
  *
  * 背景(2026-07-16 实踩):hook 会话里模型把「把文件发给我」路由到了飞书通道
  * 并失败。修复方式是构建期按 sessionSource 给飞书侧全部工具描述追加路由提示
  * (规则 9:通道路由确定性用代码保证)。本测试锁两件事:
- *   1. Cindy hook source 时,每个工具描述 === 基线描述 + 对应固定提示
+ *   1. AIbert hook source 时,每个工具描述 === 基线描述 + 对应固定提示
  *      后缀(锁"前缀确定、note 无易变内容");
  *   2. 非 hook 会话(缺省 / 'feishu')描述与基线字节级一致。
  */
@@ -20,7 +20,7 @@ import {
   X_HOOK_SESSION_CHANNEL_NOTE,
   WECOM_SESSION_CHANNEL_NOTE,
   type FeishuBotMcpDeps,
-} from '../cindy_feishuBotMcpServer';
+} from '../aibert_feishuBotMcpServer';
 
 function makeDeps(sessionSource?: string): FeishuBotMcpDeps {
   return {
@@ -73,7 +73,7 @@ const ALL_TOOL_KEYS = [
   'registry:send_message_to_user',
 ] as const;
 
-describe('cindy_feishu_bot channel routing note', () => {
+describe('aibert_feishu_bot channel routing note', () => {
   it('X note names the channel and counters the 280-character prior', () => {
     expect(X_HOOK_SESSION_CHANNEL_NOTE).toContain('当前是 X 会话');
     expect(X_HOOK_SESSION_CHANNEL_NOTE).toContain('当前 X 会话');

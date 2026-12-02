@@ -7,7 +7,7 @@ import {
   type Catalog,
   type ProviderMediaModel,
   type ProviderRuntimeModelConfig,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { realtimeCustomVoiceConnection, realtimeModels, resolveRealtimeConnection } from '../realtimeModels.js';
 import type { SpeechCatalogDeps } from '../models.js';
 import {

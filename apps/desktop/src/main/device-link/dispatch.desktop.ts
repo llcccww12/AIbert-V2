@@ -36,7 +36,7 @@ import {
   sanitizeBotAuthorizationMetaForRemote,
   projectInteractionDismissedForRemote,
   projectInteractionRequestForRemote,
-} from '../cindy-brain/ghostSetupInteractionBridge.js';
+} from '../plugin-runtime/ghostSetupInteractionBridge.js';
 import {
   remoteWorkingDirRejectionToIpcError,
   type RemoteWorkingDirGuard,

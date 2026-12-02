@@ -1,7 +1,7 @@
-import type { SessionSendOptions, SessionSendResult, UserMessage } from '@cindy/maker-core';
-import type { AgentEvent, Logger, Maker, Session } from '@cindy/maker-core';
-import { createOrcaWorkerBridgeMcpProvider } from '@cindy/orca-workflow';
-import { AUTO_REVIEW_DELEGATED_CONTINUATION, appendAutoReviewUserIntent, AUTO_REVIEW_USER_INTENT } from '@cindy/maker-core';
+import type { SessionSendOptions, SessionSendResult, UserMessage } from '@aibert/maker-core';
+import type { AgentEvent, Logger, Maker, Session } from '@aibert/maker-core';
+import { createOrcaWorkerBridgeMcpProvider } from '@aibert/orca-workflow';
+import { AUTO_REVIEW_DELEGATED_CONTINUATION, appendAutoReviewUserIntent, AUTO_REVIEW_USER_INTENT } from '@aibert/maker-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';

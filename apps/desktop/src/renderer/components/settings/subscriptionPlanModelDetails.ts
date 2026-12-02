@@ -7,7 +7,7 @@ import {
   type AgentKind,
   type CatalogModel,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 // These presets are purchased allowances, not the same manufacturers' metered APIs.
 const planPresets = new Set([

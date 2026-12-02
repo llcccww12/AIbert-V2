@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { McpProvider } from '@cindy/maker-core';
-import { resolveLiziMcpSessionContext } from '@cindy/mcps';
+import type { McpProvider } from '@aibert/maker-core';
+import { resolveLiziMcpSessionContext } from '@aibert/mcps';
 import { listCompanionImportSources, previewCompanionImport, startCompanionImport, getCompanionImportResult } from './host.js';
 import { eq } from 'drizzle-orm';
 import { getDbClient } from '../localDb/client/current.js';
@@ -8,7 +8,7 @@ import { sessions, sharedTaskEvents } from '../localDb/schema.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { CompanionImportError } from './types.js';
 import { companionImportToolArgs } from './importProviderSchema.js';
-import type { CompanionImportSelection } from '@cindy/maker-shared/companion-import';
+import type { CompanionImportSelection } from '@aibert/maker-shared/companion-import';
 
 /** Commands and the GUI share the same selection, durable receipt and takeover transaction. */
 export function createCompanionImportProvider(): McpProvider {

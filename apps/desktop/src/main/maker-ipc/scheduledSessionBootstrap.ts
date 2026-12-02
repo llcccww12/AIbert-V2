@@ -12,7 +12,7 @@
  * host checks into this bootstrap. `assertAccess` runs between bootstrap awaits,
  * so switching accounts during preparation or creation cannot start under a new owner.
  */
-import { AgentStartupStoppedError, type Maker } from '@cindy/maker-core';
+import { AgentStartupStoppedError, type Maker } from '@aibert/maker-core';
 
 import {
   captureDataOwnerBroadcastScope,

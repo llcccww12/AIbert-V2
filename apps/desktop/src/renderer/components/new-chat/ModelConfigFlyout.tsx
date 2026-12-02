@@ -5,7 +5,7 @@ import { localizedModelName } from '@/lib/modelDisplayNames';
 import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { formatContextWindow, type UnifiedModelEntry } from '@cindy/model-providers';
+import { formatContextWindow, type UnifiedModelEntry } from '@aibert/model-providers';
 
 import { cn } from '@/lib/utils';
 import {

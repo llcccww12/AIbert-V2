@@ -1,5 +1,5 @@
-import { isTerminalAgentErrorEvent, type SendOrigin, type Session, type SessionSendOptions, type SessionSendResult, type TurnPermissionPolicy } from '@cindy/maker-core';
-import { isProductTurnDoneEvent } from '@cindy/maker-shared/turn-continuation';
+import { isTerminalAgentErrorEvent, type SendOrigin, type Session, type SessionSendOptions, type SessionSendResult, type TurnPermissionPolicy } from '@aibert/maker-core';
+import { isProductTurnDoneEvent } from '@aibert/maker-shared/turn-continuation';
 import { beginTemporaryImPermission } from '../im/shared/temporaryTurnPermission.js';
 import { createLogger } from '../logger.js';
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';

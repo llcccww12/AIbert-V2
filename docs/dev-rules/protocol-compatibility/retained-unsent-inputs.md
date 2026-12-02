@@ -57,4 +57,4 @@ Desktop 和 Mobile 在现有 `link-open` 和 `subscribe` 的 `capabilities` 列�
 载荷，relay 不解释，无需更新自建中转或修改帧格式。每个操作一次任务 RPC，未发送项随已有
 投影返回，没有新增轮询、订阅或连接。回包丢失只影响该任务本次操作的显示，已有任务推送或
 重连读回负责收敛，旧代次不会启动其它轮次。验证用例为 Host 伙伴集成及
-`pnpm --filter @cindy/device-link-relay run interop`。
+`pnpm --filter @aibert/device-link-relay run interop`。

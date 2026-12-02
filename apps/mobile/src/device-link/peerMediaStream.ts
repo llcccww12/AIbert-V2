@@ -1,7 +1,7 @@
 import { File } from 'expo-file-system';
 import { getRandomBytesAsync, randomUUID } from 'expo-crypto';
-import { openNativeByteStream, toBase64Url, type NativeMediaStream } from '@cindy/agent-net/portable';
-import { FILE_PEER_MAX_BYTES, FILE_PEER_RANGE_BYTES, validFileVersion, type DeviceFileResult } from '@cindy/device-link';
+import { openNativeByteStream, toBase64Url, type NativeMediaStream } from '@aibert/agent-net/portable';
+import { FILE_PEER_MAX_BYTES, FILE_PEER_RANGE_BYTES, validFileVersion, type DeviceFileResult } from '@aibert/device-link';
 import { MobileAgentNetEngine } from './agentNetNative';
 import { tryMobilePeerFileRange, peerMediaUri, releasePeerMedia, recordPeerMediaPlayback } from './peerFileRegistry';
 

@@ -4,7 +4,7 @@ import {
   isInputHandoffDeviceCode,
   type InputHandoffSnapshot,
   type InputHandoffValues,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { inputHandoffTextFields } from "./inputHandoffNative";
 import type { InputHandoffQrView } from "./useInputHandoffQr";
 

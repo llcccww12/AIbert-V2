@@ -194,7 +194,7 @@ async function startHarness(args: {
     onInvalidResumeSession: args.onInvalidResumeSession,
     vendorOptions: {
       ...(args.forkSession ? { forkSession: true } : {}),
-      ...(args.requireNativeResume ? { _cindyRequireNativeResume: true } : {}),
+      ...(args.requireNativeResume ? { _aibertRequireNativeResume: true } : {}),
     },
   });
   const events: AgentEvent[] = [];

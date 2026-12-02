@@ -12,7 +12,7 @@ import type {
   InteractionRequest,
   InteractionResolver,
   TurnPermissionOrigin,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { createSharedPermission, type SharedPermission } from './sharedPermission';
 import {
   isUnattendedTurn,

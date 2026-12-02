@@ -23,7 +23,7 @@ import { providerShareIdOfAgentDeviceId } from '../../../shared/providerShare';
 
 import { GroupMemberAccountList, useGroupMemberAccounts } from './GroupMemberAccounts';
 import type { ProviderGroupMember } from '../../../shared/providerGroup';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { isKimiCodingProviderView } from '../../../shared/kimiCodingUsage';
 import { isOpenCodeGoProviderView } from '../../../shared/opencodeGoUsage';
 

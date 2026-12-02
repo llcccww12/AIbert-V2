@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { accessSync, constants } from 'node:fs';
 import { promisify } from 'node:util';
-import type { RemoteDesktopWindow } from '@cindy/device-link';
+import type { RemoteDesktopWindow } from '@aibert/device-link';
 import { linuxMonitor } from './linuxDesktop';
 import { isLinuxDesktopUnlocked } from './linuxSessionLock';
 

@@ -1,4 +1,4 @@
-import { isProviderConnectionImage } from '@cindy/model-providers/branding';
+import { isProviderConnectionImage } from '@aibert/model-providers/branding';
 import { useState, type ReactNode } from 'react';
 
 export function CustomProviderIcon({ svg, size, className, children }: {

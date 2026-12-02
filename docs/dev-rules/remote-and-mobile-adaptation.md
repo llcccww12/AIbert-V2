@@ -196,9 +196,9 @@ Device Link 的网络提示在防抖期间收到有效帧，就已取得该提�
 自建中转兼容：本次仅调整客户端拨号、发送侧重传调度与后台请求准入，沿用已有帧、累计确认、
 设备签名和能力协商；`packages/device-link-relay` 的通用转发无需识别这些本地时序，
 已部署中转可继续使用，无需服务端同步修改或版本升级。
-2026-11-22 在本 PR 分支实测：共享客户端 `pnpm --filter @cindy/device-link test` 1347 项、
-自建中转 `pnpm --filter @cindy/device-link-relay test` 61 项及
-`pnpm --filter @cindy/device-link-relay run interop` 2 项均通过；
+2026-11-22 在本 PR 分支实测：共享客户端 `pnpm --filter @aibert/device-link test` 1347 项、
+自建中转 `pnpm --filter @aibert/device-link-relay test` 61 项及
+`pnpm --filter @aibert/device-link-relay run interop` 2 项均通过；
 互通覆盖真实自建中转的加入、设备签名通信、自动重连与 SDK 版本矩阵。
 
 ## 远程 Agent 控制请求与发送取消（2026-11-18）
@@ -301,7 +301,7 @@ RPC 准入不计模型任务席位。调度中保留完整 peer 身份，取消�
 
 自建中转仍转发原有请求与回复，旧端可直接接收较小截图，不需服务端升级或能力协商。
 验证入口：Desktop `frame.test.ts`、`viewerTransport.test.ts`，Mobile `screen.test.tsx`，
-共享 Device Link 与自建中转测试及 `@cindy/device-link-relay interop`。
+共享 Device Link 与自建中转测试及 `@aibert/device-link-relay interop`。
 
 ## 信令重连与独立视频通道（2026-11-15）
 
@@ -333,7 +333,7 @@ RPC 准入不计模型任务席位。调度中保留完整 peer 身份，取消�
 
 这只扩展客户端业务能力与既有媒体通道白名单，自建中转仍透传原消息，不需升级服务端。
 验证入口：Desktop `controller.test.ts`、`connection.test.ts`，Mobile `screen.test.tsx`，
-Device Link 协议及超时测试、自建中转和 `@cindy/device-link-relay interop`。
+Device Link 协议及超时测试、自建中转和 `@aibert/device-link-relay interop`。
 
 ## 手机远程画面的心跳回复等待（2026-11-08）
 
@@ -1025,7 +1025,7 @@ Agent-Net 时（开关开着，或路由只走 Agent-Net）：这时业务拿到
 `packages/device-link/src/__tests__/client.test.ts` 的 80 等待者用例覆盖 4429/1012/1013/1006、
 下一次失败继续加深退避及恢复上线，另验证等待超时和 stop；已有多 peer 回归覆盖一端静默时
 另一端继续工作。无需新增 wire 字段或自建中转适配：握手、设备签名和转发均沿用原协议，
-仅客户端发起下一次连接的时机改变，互通由 `@cindy/device-link-relay interop` 验证。
+仅客户端发起下一次连接的时机改变，互通由 `@aibert/device-link-relay interop` 验证。
 
 相同的列表读取沿用独立请求和发送前取消／账号检查，一个调用方取消不能拖累另一个。
 本次恢复不新增请求合并或应用层重试。回归覆盖两台 peer，一台静默时另一台仍能完成
@@ -1075,7 +1075,7 @@ relay 以 close 1013 `inbound backpressure` 主动断连，此时任何「立即
 故障半径：① 证据是共享 relay 的聚合背压；② 只延续该连接的现有发送节流，不重建连接或
 重置单个 peer；③ `client.test.ts` 用默认 15 分钟和假时间覆盖积压／刚排空两种边界，
 一端静默时另一端仍能完成前台请求，并验证压力消退后恢复普通吞吐。旧端帧格式、能力位和
-自建中转转发、签名均不变，自建中转无需升级；互通仍由 `@cindy/device-link-relay interop` 验证。
+自建中转转发、签名均不变，自建中转无需升级；互通仍由 `@aibert/device-link-relay interop` 验证。
 
 Desktop 的供应商组原生 Codex 配额卡片与任务配额投影虽然使用不同镜像，仍须共享同一账号的
 在途 `maker:usage:codex-rate-limits` RPC，直到底层读取真正结束；不把每个视图的 pending 当成全局去重。
@@ -1756,8 +1756,8 @@ at once when the network changes during its backoff」。
 引擎收到应答后要等 JS 下一次轮询才交出来。
 
 同日做了收包这一侧（[会话层方案](../agent-net-session-plan.md) 10.2 节 v2-4 的原生循环，要新安装包）。原生库报告 `native-wait`
-的安装包上，每个引擎有一条自己的原生线程（`CindyAgentNetModule` 的 `Pump`，Android、iOS 各一份）：等套接字上来包或核心的
-下一个计时器，让引擎走一轮（`cindy_agent_net_pump`：收包、回确认、重传、保活），引擎有东西要给 JS 时才叫醒 JS 去 `poll`。
+的安装包上，每个引擎有一条自己的原生线程（`AIbertAgentNetModule` 的 `Pump`，Android、iOS 各一份）：等套接字上来包或核心的
+下一个计时器，让引擎走一轮（`aibert_agent_net_pump`：收包、回确认、重传、保活），引擎有东西要给 JS 时才叫醒 JS 去 `poll`。
 JS 不再用计时器轮询（`nativeTransport.ts` 的 `rest`）：要发数据时当场 `poll`，引擎写完立刻发出去（`send_now`）；
 其余时间等原生线程叫。引擎空手回来时 JS 只看它镜像给引擎的东西（准入版本、中转的 UDP 凭据）变没变，每秒完整 `poll` 一次。
 
@@ -1793,8 +1793,8 @@ JS 线程上要做的事比 Device Link 多，CPU 一慢就显出来。沿一个
 还要再过一次桥去取；字节以 base64 文本过桥，2 KB 的回包在 JS 里解码 3.8 毫秒，随大小线性增长（会话层方案 v2-4 的二进制桥）。
 三项都要改原生模块。
 
-2026-11-22 做了这三项（要新安装包）。原生库报告 `binary-io` 时，JS 和引擎之间多一个 `io` 调用（`cindy_agent_net_io`；Android、iOS 的
-`CindyAgentNetModule.io` 各一份），`nativeTransport.ts` 的 `exchange` 与 `restBinary` 用它：
+2026-11-22 做了这三项（要新安装包）。原生库报告 `binary-io` 时，JS 和引擎之间多一个 `io` 调用（`aibert_agent_net_io`；Android、iOS 的
+`AIbertAgentNetModule.io` 各一份），`nativeTransport.ts` 的 `exchange` 与 `restBinary` 用它：
 
 - 字节不转 base64、不进 JSON。一帧是「4 字节头长＋小 JSON 头＋原始字节」，头里只写每段多长；读回的结果也一样，流数据和要经中转
   WebSocket 发的包原样跟在头后面（`engine.rs` 的 `io`、`take_blobs`）。
@@ -1908,7 +1908,7 @@ Host 的双控制端与全量 outbox 回归见 `apps/host/src/device-link.test.m
 
 ## 模块通过 Remote Resource 接入移动端
 
-面向移动端新增独立产品入口时，默认通过 `@cindy/device-link` 的 Remote Resource
+面向移动端新增独立产品入口时，默认通过 `@aibert/device-link` 的 Remote Resource
 协议接入，不为每个业务模块复制 DTO、store、channel 与 push reason。稳定 wire 入口只有：
 
 - `maker:remote-resources:manifest`：主机声明 collection、placement 与客户端可展示的有限原语；
@@ -1959,7 +1959,7 @@ Desktop 的同账号远程 Cindy Make 任务同样消费该投影：准备与测
 
 ## 桌面远程控制的伙伴设置（`management:settings`，2026-10-22）
 
-产品规则见 [`../product-rules/cindy-bots-runtime.md`](../product-rules/cindy-bots-runtime.md)「伙伴设置」。落点：
+产品规则见 [`../product-rules/bot-runtime.md`](../product-rules/bot-runtime.md)「伙伴设置」。落点：
 
 - **走 Remote Resource，不新增通道**：`teammates` 集合声明集合动作 `management:settings`，`input.op` 选固定操作，结果放在
   `RemoteActionInvokeResponse.result`（`{ ok, value | code, message }`）。`allowlist.ts` 不变；伙伴 `settings-*` 等原始 IPC 仍不放行。

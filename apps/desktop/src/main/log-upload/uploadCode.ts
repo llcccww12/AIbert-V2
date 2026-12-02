@@ -6,7 +6,7 @@
  * 虽然对「避免口述冲突」没有实质影响，但偏置的随机数没有存在的理由。
  */
 
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 import {
   formatUploadCode,
@@ -17,7 +17,7 @@ import {
 /** 注入随机字节，便于单测给定序列。 */
 export type RandomBytes = (size: number) => Uint8Array;
 
-export function generateUploadCode(randomBytes: RandomBytes, region: CindyRegion): string {
+export function generateUploadCode(randomBytes: RandomBytes, region: AppRegion): string {
   const alphabet = UPLOAD_CODE_ALPHABET;
   // 最大可用值:落在 [limit, 256) 的字节丢弃,保证均匀。
   const limit = Math.floor(256 / alphabet.length) * alphabet.length;

@@ -8,7 +8,7 @@
  * 接手,换账号即丢弃。
  */
 import { useSyncExternalStore } from 'react';
-import { parseRelayJoinLink, type RelayAccountOffer, type RelayJoinLink } from '@cindy/device-link';
+import { parseRelayJoinLink, type RelayAccountOffer, type RelayJoinLink } from '@aibert/device-link';
 
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
 

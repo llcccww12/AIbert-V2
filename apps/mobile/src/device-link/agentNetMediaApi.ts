@@ -3,7 +3,7 @@ import { DEVICE_LINK_API_BASE_URL } from '@/config/env';
 import type { MobileAgentNetEnrollmentOptions } from './agentNetIdentity';
 import { normalizeSelfHostedRelayBase } from './selfHostedRelayRouting';
 import { openMobileAgentNetMedia, deleteMobileAgentNetMedia } from './agentNetMedia';
-import { isAgentNetMediaReference } from '@cindy/agent-net-protocol';
+import { isAgentNetMediaReference } from '@aibert/agent-net-protocol';
 export async function mobileAgentNetMediaRequest<T>(path: string, opts: Omit<ApiFetchOptions, 'token'>,
   enrollment?: MobileAgentNetEnrollmentOptions): Promise<{ handled: false } | { handled: true; value: T }> {
   const key = (opts.body as { key?: unknown } | undefined)?.key;

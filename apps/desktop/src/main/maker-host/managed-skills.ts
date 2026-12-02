@@ -1,4 +1,4 @@
-import { getGhostManager, listAvailableGhostsAsync, loadGhostFirstPartyFactsForGhost } from '../cindy-brain/index.js';
+import { getGhostManager, listAvailableGhostsAsync, loadGhostFirstPartyFactsForGhost } from '../plugin-runtime/index.js';
 import {
   getActiveAppSession,
 } from '../appSessionState.js';
@@ -37,6 +37,6 @@ export const listCindyManagedSkills = (): Promise<ManagedSkill[]> => managedSkil
 /** Attest from the actual installed source, never from a name or skill frontmatter. */
 export async function markCindyOfficialSkills<T extends { path?: string }>(
   skills: readonly T[], remoteHostId?: string,
-): Promise<Array<T & { cindyOfficial: boolean; enabled?: boolean }>> {
+): Promise<Array<T & { aibertOfficial: boolean; enabled?: boolean }>> {
   return managedSkills.markCindyOfficialSkills(skills, remoteHostId);
 }

@@ -9,7 +9,7 @@ import {
   parseRemoteModelFavorite,
   type ModelFavoriteMutation,
   type RemoteModelFavorite,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   FAVORITE_HOST_READY,
   FAVORITE_HOST_REQUEST,

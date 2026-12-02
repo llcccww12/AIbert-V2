@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import type { AgentDeps, AuthState } from '@cindy/maker-core';
+import type { AgentDeps, AuthState } from '@aibert/maker-core';
 import { getActiveAppSession } from '../appSessionState.js';
 import { getActiveCatalog } from './active-catalog.js';
 import { terminateCodexLoginProcess, codexLoginArgs, type CodexLoginMode } from './codex-auth-state.js';

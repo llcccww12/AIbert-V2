@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import albert from '../../../../resources/albert-companions/albert.webp';
 import dash from '../../../../resources/albert-companions/dash.webp';
 import lizi from '../../../../resources/albert-companions/lizi.webp';

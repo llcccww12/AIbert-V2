@@ -1,7 +1,7 @@
-import { confirmsMcpAppViewGone, isMcpAppOpenRejectedBeforeAllocation, McpAppWindowLimitError } from '@cindy/maker-shared/mcp-app-controller';
+import { confirmsMcpAppViewGone, isMcpAppOpenRejectedBeforeAllocation, McpAppWindowLimitError } from '@aibert/maker-shared/mcp-app-controller';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { McpAppSdkCache } from '../../shared/mcpApps.js';
 import type { McpAppSandboxView } from '../../shared/mcpApps.js';
 import { isMcpAppLinkAuthorizationCurrent } from '../../shared/mcpApps.js';

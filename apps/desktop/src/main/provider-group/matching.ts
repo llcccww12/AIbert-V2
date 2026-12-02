@@ -8,7 +8,7 @@
  *
  * 只用远端目录里已有的去敏字段，不新增协议字段或改写连接身份。
  */
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 type ProviderIdentity = Pick<ProviderView, 'id' | 'name' | 'subscriptionAccountPool' | 'subscriptionPool'> & {
   auth?: { method?: string; native?: string; oauth?: unknown } | null;

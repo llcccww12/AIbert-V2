@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { isModelVisible, type Effort, type ProviderView } from '@cindy/model-providers';
+import { isModelVisible, type Effort, type ProviderView } from '@aibert/model-providers';
 
 import type { ModelSettingsSource } from '@/components/settings/modelSettingsSource';
 import { toast } from '@/lib/toast';

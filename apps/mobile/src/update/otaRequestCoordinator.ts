@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Updates from 'expo-updates';
 
-import type { UpdateChannel } from '@cindy/maker-shared/update-channel';
+import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 
 import { OTA_SERVER_BASE_URL } from '@/config/env';
 import { updateChannelRequestHeaders } from './canaryChannelStore';
@@ -15,7 +15,7 @@ import { createNativeOtaRequestCoordinator, type NativeOtaBridge } from './nativ
 export const SHARED_OTA_CLIENT_ID = '00000000-0000-4000-8000-000000000000';
 export const EAS_CLIENT_ID_HEADER = 'EAS-Client-ID';
 
-const STORAGE_KEY = 'cindy.mobile.update.request-header-baseline.v1';
+const STORAGE_KEY = 'aibert.mobile.update.request-header-baseline.v1';
 const EMERGENCY_BASELINE_UPDATE_ID = 'embedded-emergency-launch';
 
 // Bootstrap 边界：已经内置 #3359 且 consent=false 的旧客户端不会请求任何 OTA，尚未

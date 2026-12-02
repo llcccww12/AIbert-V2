@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { useLeaveSharedTask } from '@/device-link/useLeaveSharedTask';
 

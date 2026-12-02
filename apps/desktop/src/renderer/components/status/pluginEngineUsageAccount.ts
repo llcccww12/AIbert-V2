@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import type { GhostHarnessUsage } from '@cindy/plugin-protocol';
+import type { GhostHarnessUsage } from '@aibert/plugin-protocol';
 import {
   PLUGIN_FIVE_HOUR_WINDOW_MINUTES,
   PLUGIN_WEEKLY_WINDOW_MINUTES,
@@ -9,7 +9,7 @@ import {
   parsePluginQuotaWindowLabel,
   type PluginQuotaModelRef,
   type PluginQuotaWindow,
-} from '@cindy/maker-shared/plugin-engine-quota';
+} from '@aibert/maker-shared/plugin-engine-quota';
 
 import type { UsageCardAccount } from './usageCardModel';
 

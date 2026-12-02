@@ -1,5 +1,5 @@
 // Pinterest download — save a pin's original image to disk (PinResource + httpDownload).
-import { recipeOutputPath } from '@jackwener/opencli/cindy/host';
+import { recipeOutputPath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { cli, Strategy } from '@jackwener/opencli/registry';

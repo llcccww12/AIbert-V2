@@ -5,9 +5,9 @@ import {
   CONTROL_KINDS, MAX_FRAME_BYTES, PROTOCOL_VERSION, ROUTED_KINDS, SERVER_CAPABILITY_NOTIFY,
   SHARED_TASK_RELAY_CAPABILITY, PROVIDER_SHARE_RELAY_CAPABILITY,
   type Envelope, type HelloPayload, type PresenceSnapshot,
-} from '@cindy/device-link-protocol';
-import { computeDuplicateIdentityCooldownMs, type WsLike } from '@cindy/device-link';
-import { CERT_LIFETIME_MS, delegationEndpointCertificate, delegationVisibleTo, type Delegation, type DeviceView } from '@cindy/agent-net-protocol';
+} from '@aibert/device-link-protocol';
+import { computeDuplicateIdentityCooldownMs, type WsLike } from '@aibert/device-link';
+import { CERT_LIFETIME_MS, delegationEndpointCertificate, delegationVisibleTo, type Delegation, type DeviceView } from '@aibert/agent-net-protocol';
 import { frameMatchesDelegation, scopedFrame, delegatedPeerKey, delegatedPeerTarget, type ScopedPeerTarget } from './scopedRoutes.js';
 import { AGENT_NET_SESSION_V2, DRAIN_LOW_WATER_BYTES, MAX_CHANNEL_PENDING_BYTES, type PathPreference, type PeerChannel, type RelayRoute, type RosterEntry, type SessionWire, type Transport } from './types.js';
 import { SessionPeer, type SessionConfig, type SessionRole } from './session/peer.js';
@@ -959,7 +959,7 @@ export class AgentNetSocket extends SocketEvents implements WsLike {
   private async notify(frame: Envelope): Promise<void> {
     if (!this.uplink?.notifications || !this.options.bindings.notify) return;
     try {
-      const payload = frame.payload as import('@cindy/device-link-protocol').NotifyPayload;
+      const payload = frame.payload as import('@aibert/device-link-protocol').NotifyPayload;
       if (!payload || !['session-done', 'session-error', 'session-needs-reply'].includes(payload.category)
         || typeof payload.title !== 'string' || typeof payload.deepLink !== 'string' || payload.deepLink.length > 512
         || typeof payload.collapseId !== 'string') throw new Error('INVALID_NOTIFICATION');

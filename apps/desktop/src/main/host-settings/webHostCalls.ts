@@ -1,4 +1,4 @@
-import type { DesktopIceServer } from '@cindy/device-link';
+import type { DesktopIceServer } from '@aibert/device-link';
 import { SETTINGS_WEB_CHANNELS, type SettingsWebEnvelope, type SettingsWebResult } from '../../shared/settingsWeb.js';
 import { isProviderManagementRequest } from '../../shared/providerManagement.js';
 import { runReportedRemoteChange } from '../instance-runtime/maintenance.js';

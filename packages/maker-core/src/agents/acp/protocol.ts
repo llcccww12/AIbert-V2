@@ -2,14 +2,14 @@
  * Agent Client Protocol (ACP) v1 wire subset used by Cindy's generic ACP engine.
  *
  * Source of truth: https://agentclientprotocol.com (schema/v1/schema.json). Only
- * the fields Cindy reads or writes are typed here. Reads are tolerant in the same
+ * the fields AIbert reads or writes are typed here. Reads are tolerant in the same
  * way the schema is (`x-deserialize-default-on-error`): malformed optional fields
  * fall back to defaults instead of failing the whole message, because agents in
  * the wild send partial objects. Nothing in this file knows about a concrete
  * agent (DSH, Gemini, ...) or about plugins.
  */
 
-import type { GenerationTrace } from '@cindy/maker-shared/usage-format';
+import type { GenerationTrace } from '@aibert/maker-shared/usage-format';
 
 export const ACP_PROTOCOL_VERSION = 1;
 
@@ -43,10 +43,10 @@ export type AcpElicitationResult =
 export const ACP_STEERING_METHOD = '_session/steering';
 
 /**
- * Cindy extension, the per-turn permission gate (docs/dev-rules/protocol-compatibility/plugin-harnesses.md
+ * AIbert extension, the per-turn permission gate (docs/dev-rules/protocol-compatibility/plugin-harnesses.md
  * 每轮权限闸). An agent that can send `session/request_permission` for every tool call of a turn before
  * running it advertises top-level `_meta.permissionGate.supported: true` in the `initialize` result.
- * Cindy then marks turns that carry a host permission policy (IM group, guest and personal WeChat turns)
+ * AIbert then marks turns that carry a host permission policy (IM group, guest and personal WeChat turns)
  * or allow no tools with `_meta.permissionGate.scope: 'all-tool-calls'` on `session/prompt`, and the agent
  * asks before each tool call it makes for that prompt, including work it continues after answering.
  * Every prompt on a supporting agent carries a permissionGate.turnId, even without a scope. The
@@ -58,20 +58,20 @@ export const ACP_STEERING_METHOD = '_session/steering';
 export const ACP_PERMISSION_GATE_SCOPE = 'all-tool-calls';
 
 /**
- * Cindy extension (docs/dev-rules/protocol-compatibility/plugin-harnesses.md 引擎账号): an entry may
+ * AIbert extension (docs/dev-rules/protocol-compatibility/plugin-harnesses.md 引擎账号): an entry may
  * classify a JSON-RPC error of `session/new|load|resume|prompt` as
- * `error.data._meta.cindy = { kind, resetsAt?, model? }` so Cindy can cool the account and move the
+ * `error.data._meta.cindy = { kind, resetsAt?, model? }` so AIbert can cool the account and move the
  * task to another one. Unknown kinds are ordinary errors.
  */
-export type AcpCindyErrorKind = 'usage-limit' | 'auth-required' | 'overloaded';
-export interface AcpCindyError {
-  kind: AcpCindyErrorKind;
+export type AcpAIbertErrorKind = 'usage-limit' | 'auth-required' | 'overloaded';
+export interface AcpAIbertError {
+  kind: AcpAIbertErrorKind;
   /** Unix epoch milliseconds at which the usage limit resets. */
   resetsAt?: number;
   model?: string;
 }
 
-export function readAcpCindyError(data: unknown): AcpCindyError | null {
+export function readAcpAIbertError(data: unknown): AcpAIbertError | null {
   const meta = asRecord(asRecord(asRecord(data)._meta).cindy);
   const kind = meta.kind;
   if (kind !== 'usage-limit' && kind !== 'auth-required' && kind !== 'overloaded') return null;
@@ -90,7 +90,7 @@ export function readAcpCindyError(data: unknown): AcpCindyError | null {
  * overloaded service) for a classified agent error. A failed sign-in is carried by the turn's
  * `acp-auth-required` reason instead, so it never enters the built-in engines' login retries.
  */
-export function acpCindyErrorSignals(error: AcpCindyError): Record<string, unknown> {
+export function acpAIbertErrorSignals(error: AcpAIbertError): Record<string, unknown> {
   switch (error.kind) {
     case 'usage-limit':
       return { usageLimit: true, ...(error.resetsAt !== undefined ? { usageResetAt: error.resetsAt } : {}) };
@@ -211,12 +211,12 @@ export interface AcpTurnTiming {
 }
 
 /**
- * Optional Cindy extension (`usage_update._meta.cindy.requestUsage`): per-LLM-request
+ * Optional AIbert extension (`usage_update._meta.cindy.requestUsage`): per-LLM-request
  * output reported mid-turn by a plugin engine that can observe individual model calls.
  * Display/speed calibration only; billing and usage ledgers continue to settle on
  * `PromptResponse.usage`.
  */
-export interface AcpCindyRequestUsage {
+export interface AcpAIbertRequestUsage {
   outputTokens: number;
   thoughtTokens?: number;
   durationMs?: number;
@@ -477,7 +477,7 @@ export function normalizeTurnThoughtTokens(raw: unknown): number | undefined {
 }
 
 /** Reads optional `usage_update._meta.cindy.requestUsage` emitted by compatible ACP plugins. */
-export function readAcpCindyRequestUsage(update: unknown): AcpCindyRequestUsage | null {
+export function readAcpAIbertRequestUsage(update: unknown): AcpAIbertRequestUsage | null {
   const raw = asRecord(asRecord(asRecord(asRecord(update)._meta).cindy).requestUsage);
   const output = tokenCount(raw.outputTokens);
   if (output === null || output <= 0) return null;

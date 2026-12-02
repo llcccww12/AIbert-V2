@@ -22,7 +22,7 @@ Codex 原生未必自行发送 MCP 取消；服务仍须限制长操作，并区
 ## 插件的交互页面
 
 具名页面与 Cindy 原生位置的增量见随包作者手册
-[插件界面扩展](../apps/desktop/resources/system-skills/cindy-plugin-creator/references/plugin-host-ui.md)。
+[插件界面扩展](../apps/desktop/resources/system-skills/plugin-creator/references/plugin-host-ui.md)。
 `mcpApps.host` 引用同一个 MCP Apps 资源，复用原 Host/SDK/隔离/工具审批；
 支持真实全局/任务来源、原生入口、可选正文展示和按批准开放的宿主操作。
 这一增量尚未发布，不能套用下文历史 SDK 版本下限。新入口目前仅 Desktop 本机；原远程和手机卡片不变。
@@ -35,7 +35,7 @@ Codex 原生未必自行发送 MCP 取消；服务仍须限制长操作，并区
 外观资源与可写字段逐项批准，经原设置所有者应用；字体按资源缓存。
 实现回归见 `nativeState.test.ts`、`ghostNativeUi.test.ts`、`PluginUiContributions.test.tsx`、`MessageActionBar.test.tsx` 与 `hostUi.test.ts`。
 
-首个支持版本为 `0.1.122-beta`（`PLUGIN_UI_MIN_CINDY_VERSION`）。声明交互页面的包须填写
+首个支持版本为 `0.1.122-beta`（`PLUGIN_UI_MIN_AIBERT_VERSION`）。声明交互页面的包须填写
 不低于它的 `minCindyVersion`；`0.1.122-beta.1`、`0.1.122` 满足，`0.1.121`、`0.1.121-beta` 不满足。
 该下限用于打包校验和市场兼容版本投影，不新增客户端安装闸门。
 
@@ -120,7 +120,7 @@ CSP 域名不得超出 `network.hosts`。旧 Host 保留 v3 顶层未知 `mcpApp
 插件内部能力仍保留各自权限检查，页面工具审批不能抵消工作目录写入确认。系统选文件/另存为
 是选择动作；安装及交互页面能力批准是一次性授权，完全访问不替用户确认。SSH 任务不得借完全访问
 静默读取控制电脑文件的既有边界不变（插件页面不支持 SSH 任务）。
-作者格式与示例见[插件 Node 与交互页面手册](../apps/desktop/resources/system-skills/cindy-plugin-creator/references/plugin-node-worker.md#交互页面桥接原有工具)。
+作者格式与示例见[插件 Node 与交互页面手册](../apps/desktop/resources/system-skills/plugin-creator/references/plugin-node-worker.md#交互页面桥接原有工具)。
 
 ## 协议兼容矩阵
 
@@ -371,12 +371,12 @@ pnpm.cmd --filter desktop test:mcp-apps:conformance
 
 ```powershell
 pnpm.cmd --filter desktop exec vitest run src/main/mcp-apps/__tests__ --maxWorkers=2
-pnpm.cmd --filter @cindy/maker-shared exec vitest run
+pnpm.cmd --filter @aibert/maker-shared exec vitest run
 pnpm.cmd --filter desktop test:mcp-apps:sandbox
 pnpm.cmd --filter desktop typecheck
 pnpm.cmd --filter mobile typecheck
-pnpm.cmd --filter @cindy/maker-shared build
-pnpm.cmd --filter @cindy/device-link build
+pnpm.cmd --filter @aibert/maker-shared build
+pnpm.cmd --filter @aibert/device-link build
 pnpm.cmd check:i18n
 pnpm.cmd check:i18n-glossary
 ```

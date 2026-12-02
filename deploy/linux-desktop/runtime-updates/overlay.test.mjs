@@ -39,7 +39,7 @@ function runtime(platform = 'linux', managed = true) {
       BrowserWindow: { getAllWindows: () => [] },
     },
     './instance-runtime/config.js': { getInstanceConfig: () => managed ? {} : null },
-    './cindy-make/versionRuntimeIdentity.js': { isCindyPersonalRuntime: () => false },
+    './personal-build/versionRuntimeIdentity.js': { isPersonalBuildRuntime: () => false },
     './manifestService': { isDev: () => false, fetchManifest: fail('manifest'), probeBetaManifest: fail('betaManifest') },
     './logger': { createLogger: () => logger },
     './security/trustedAppRenderer': { assertTrustedAppRendererEvent: noop },
@@ -113,11 +113,12 @@ async function searchCatalog(cloud) {
   const bundle = await require('esbuild').build({
     entryPoints: [catalog], bundle: true, write: false, platform: 'node', format: 'cjs',
     alias: { '@': renderer },
+    loader: { '.png': 'dataurl', '.svg': 'dataurl', '.webp': 'dataurl' },
     // As the cloud build defines it (stage-cloud-overlays.mjs); sidecars may read the region.
-    define: { 'import.meta.env.VITE_CINDY_AUTH_REGION': '"cn"' },
+    define: { 'import.meta.env.VITE_AIBERT_AUTH_REGION': '"cn"' },
     plugins: [{ name: 'real-cloud-search-fixture', setup(build) {
       // Workspace packages resolve through their own exports, as the app build does.
-      build.onResolve({ filter: /^@cindy\// }, ({ path: specifier }) => {
+      build.onResolve({ filter: /^@aibert\// }, ({ path: specifier }) => {
         const [scope, name, ...rest] = specifier.split('/');
         const pkg = workspacePackages(source).get(`${scope}/${name}`);
         const target = pkg && (rest.length ? pkg.exports?.[`./${rest.join('/')}`] : pkg.exports?.['.'] ?? pkg.main);

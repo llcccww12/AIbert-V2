@@ -20,7 +20,7 @@ import {
   observePluginEngineContextWindow,
   resetPluginHarnessModelCacheForTests,
 } from '../../maker-host/pluginEngineModelCache';
-import { providerShareGuestPeer } from '@cindy/device-link';
+import { providerShareGuestPeer } from '@aibert/device-link';
 import { runDeviceLinkInvokeContext } from '../../device-link/invoke-context';
 
 import {

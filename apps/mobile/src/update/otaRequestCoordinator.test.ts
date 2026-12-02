@@ -31,7 +31,7 @@ vi.mock('expo-updates', () => ({
 vi.mock('@/config/env', () => ({ OTA_SERVER_BASE_URL: 'https://updates.example.test' }));
 vi.mock('./nativeOtaBridge', () => ({ getNativeOtaBridge: () => null }));
 
-import type { UpdateChannel } from '@cindy/maker-shared/update-channel';
+import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 import {
   __testing as analyticsConsentTesting,
   getAnalyticsConsentState,

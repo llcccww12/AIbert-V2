@@ -30,12 +30,12 @@ import type {
   SubagentChildRun,
   SubagentRunDetail,
   SubagentTranscriptEntry,
-} from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-workspace';
 
 import { AssistantMessage } from '@/components/chat/AssistantMessage';
 import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
 import { UserMessage } from '@/components/chat/UserMessage';
-import { usePluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { usePluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import { Spinner } from '@/components/ui/spinner';
 import { Tip } from '@/components/ui/tooltip';
 import {

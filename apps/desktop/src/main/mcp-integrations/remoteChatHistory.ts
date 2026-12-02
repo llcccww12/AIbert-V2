@@ -1,5 +1,5 @@
 /**
- * cindy_helper history 的 device-link adapter。
+ * aibert_helper history 的 device-link adapter。
  *
  * Wire 查询始终限定到一个远程 session；本模块负责保留公开 history 契约的
  * 过滤/分页参数，并把隧道错误收敛成 MCP 可稳定分支的业务错误码。
@@ -8,14 +8,14 @@ import {
   DeviceLinkError,
   DL_HISTORY_MESSAGES_CHANNEL,
   type InvokeResultPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type {
   ControlResult,
   GetMessagesArgs,
   HistoryMessage,
   HistoryPage,
   HistoryReadErrorCode,
-} from '@cindy/mcps';
+} from '@aibert/mcps';
 
 import type { RemoteHistoryMessagesRequest } from '../localDb/ipc/history.js';
 

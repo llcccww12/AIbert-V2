@@ -6,7 +6,7 @@
  * it never runs with full access. Plugin engines have no "accept edits in the workspace" level; it
  * asks for each action (`default`), or the engine's own new-task default when it has no such level.
  */
-import type { Effort, Maker, PermissionMode } from '@cindy/maker-core';
+import type { Effort, Maker, PermissionMode } from '@aibert/maker-core';
 
 import { PluginEngineUnsupportedError } from '../maker-host/engineKind.js';
 

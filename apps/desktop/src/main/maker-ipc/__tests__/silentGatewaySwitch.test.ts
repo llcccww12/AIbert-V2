@@ -14,7 +14,7 @@
  * - tier：unit（进程内 fake 依赖 + 真实 active-catalog 目录 setter）。
  * - 实测耗时：单文件墙钟约 1.6 秒（pnpm --filter desktop exec vitest run 本文件）。
  */
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getActiveCatalog,

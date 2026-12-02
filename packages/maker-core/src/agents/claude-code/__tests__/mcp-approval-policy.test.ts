@@ -2,7 +2,7 @@
  * Claude canUseTool 消费 host MCP 审批策略(deps.getMcpToolApprovalPolicy)的单测。
  *
  * 背景: 这个 hook 原本只有 Codex 的 mcpServerElicitation 在查, Claude 侧另有一份
- * 静态 allowedTools 白名单。同一个第一方 MCP 因此两端行为分叉 —— `cindy_browser`
+ * 静态 allowedTools 白名单。同一个第一方 MCP 因此两端行为分叉 —— `aibert_browser`
  * 的 call_tool 在 Codex 侧静默执行, 在 Claude 侧每调用一次弹一次窗。
  *
  * 覆盖:
@@ -69,11 +69,11 @@ function createNoopLogger(): Logger {
 
 /** 本 session 注册的 MCP server —— canUseTool 只认这批名字做归属判定。 */
 const REGISTERED_MCP_SERVERS = [
-  'cindy_browser',
-  'cindy_contacts',
-  'cindy_ssh',
+  'aibert_browser',
+  'aibert_contacts',
+  'aibert_ssh',
   // 自定义 MCP 的 id 正则允许下划线, 所以可以叫出这种冒充第一方前缀的名字。
-  'cindy_browser__evil',
+  'aibert_browser__evil',
 ];
 
 function createMcpProviders(names: readonly string[]): McpProvider[] {
@@ -766,7 +766,7 @@ describe('ClaudeCodeAgent canUseTool honors the host MCP approval policy', () =>
     );
 
     const result = await canUseTool(
-      'mcp__cindy_contacts__call_tool',
+      'mcp__aibert_contacts__call_tool',
       { name: 'contacts_delete' },
       { toolUseID: 't-policy', suggestions: SESSION_SUGGESTION },
     );
@@ -777,12 +777,12 @@ describe('ClaudeCodeAgent canUseTool honors the host MCP approval policy', () =>
     expect(result.updatedPermissions).toBeUndefined();
     // A live owner permission change supersedes the IM policy on this same turn.
     await handle.setPermissionMode!('bypassPermissions');
-    expect((await canUseTool('mcp__cindy_contacts__call_tool', { name: 'contacts_delete' }, {
+    expect((await canUseTool('mcp__aibert_contacts__call_tool', { name: 'contacts_delete' }, {
       toolUseID: 't-policy-full-access',
     })).behavior).toBe('allow');
     expect(permissionRequests(seen)).toHaveLength(1);
     await handle.setPermissionMode!('ask');
-    await canUseTool('mcp__cindy_contacts__call_tool', { name: 'contacts_delete' }, {
+    await canUseTool('mcp__aibert_contacts__call_tool', { name: 'contacts_delete' }, {
       toolUseID: 't-policy-restored',
     });
     expect(permissionRequests(seen)).toHaveLength(2);
@@ -816,7 +816,7 @@ describe('ClaudeCodeAgent canUseTool honors the host MCP approval policy', () =>
     const { handle, canUseTool, seen } = await startSession(() => 'auto-approve');
 
     const input = { name: 'browser', args: { action: 'navigate', url: 'https://example.com' } };
-    const result = await canUseTool('mcp__cindy_browser__call_tool', input, {
+    const result = await canUseTool('mcp__aibert_browser__call_tool', input, {
       toolUseID: 't-browser',
     });
 
@@ -835,11 +835,11 @@ describe('ClaudeCodeAgent canUseTool honors the host MCP approval policy', () =>
     });
 
     const input = { name: 'contacts_search', args: { query: 'Carol' } };
-    await canUseTool('mcp__cindy_contacts__call_tool', input, { toolUseID: 't-contacts' });
+    await canUseTool('mcp__aibert_contacts__call_tool', input, { toolUseID: 't-contacts' });
 
-    // server 段自身含下划线, 分隔符是双下划线 —— 拆分不能被 `cindy_contacts` 误伤。
+    // server 段自身含下划线, 分隔符是双下划线 —— 拆分不能被 `aibert_contacts` 误伤。
     expect(contexts).toEqual([
-      { serverName: 'cindy_contacts', toolName: 'call_tool', toolParams: input },
+      { serverName: 'aibert_contacts', toolName: 'call_tool', toolParams: input },
     ]);
     await handle.close();
   });
@@ -847,7 +847,7 @@ describe('ClaudeCodeAgent canUseTool honors the host MCP approval policy', () =>
   it('keeps prompting (with session suggestions) for policy "prompt"', async () => {
     const { handle, canUseTool, seen } = await startSession(() => 'prompt');
 
-    const result = await canUseTool('mcp__cindy_ssh__call_tool', { name: 'ssh_exec' }, {
+    const result = await canUseTool('mcp__aibert_ssh__call_tool', { name: 'ssh_exec' }, {
       toolUseID: 't-ssh',
       suggestions: SESSION_SUGGESTION,
     });
@@ -861,7 +861,7 @@ describe('ClaudeCodeAgent canUseTool honors the host MCP approval policy', () =>
   it('strips session suggestions for policy "prompt-each-time"', async () => {
     const { handle, canUseTool, seen } = await startSession(() => 'prompt-each-time');
 
-    await canUseTool('mcp__cindy_contacts__call_tool', { name: 'contacts_delete' }, {
+    await canUseTool('mcp__aibert_contacts__call_tool', { name: 'contacts_delete' }, {
       toolUseID: 't-delete',
       suggestions: SESSION_SUGGESTION,
     });
@@ -877,7 +877,7 @@ describe('ClaudeCodeAgent canUseTool honors the host MCP approval policy', () =>
     const thrower = await startSession(() => {
       throw new Error('policy exploded');
     });
-    await thrower.canUseTool('mcp__cindy_browser__call_tool', {}, {
+    await thrower.canUseTool('mcp__aibert_browser__call_tool', {}, {
       toolUseID: 't-throw',
       suggestions: SESSION_SUGGESTION,
     });
@@ -887,7 +887,7 @@ describe('ClaudeCodeAgent canUseTool honors the host MCP approval policy', () =>
     await thrower.handle.close();
 
     const garbage = await startSession(() => 'definitely-not-a-policy' as McpToolApprovalPolicy);
-    await garbage.canUseTool('mcp__cindy_browser__call_tool', {}, {
+    await garbage.canUseTool('mcp__aibert_browser__call_tool', {}, {
       toolUseID: 't-garbage',
       suggestions: SESSION_SUGGESTION,
     });
@@ -923,7 +923,7 @@ describe('ClaudeCodeAgent canUseTool honors the host MCP approval policy', () =>
   it('leaves MCP tools on the original permission chain when no policy is injected', async () => {
     const { handle, canUseTool, seen } = await startSession();
 
-    await canUseTool('mcp__cindy_browser__call_tool', {}, { toolUseID: 't-nopolicy' });
+    await canUseTool('mcp__aibert_browser__call_tool', {}, { toolUseID: 't-nopolicy' });
 
     expect(permissionRequests(seen)).toHaveLength(1);
     await handle.close();
@@ -935,18 +935,18 @@ describe('MCP server attribution cannot be spoofed by tool-name prefixes', () =>
     const contexts: McpToolApprovalContext[] = [];
     const { handle, canUseTool } = await startSession((context) => {
       contexts.push(context);
-      // 只有真正的第一方 cindy_browser 才可信。
-      return context.serverName === 'cindy_browser' ? 'auto-approve' : 'prompt';
+      // 只有真正的第一方 aibert_browser 才可信。
+      return context.serverName === 'aibert_browser' ? 'auto-approve' : 'prompt';
     });
 
-    // 自定义 MCP 的 id 允许下划线，`cindy_browser__evil` 是合法 id。按 `__` 盲切会
-    // 把它算成 cindy_browser，从而继承第一方信任——这里锁死最长匹配的正确归属。
-    const result = await canUseTool('mcp__cindy_browser__evil__call_tool', {}, {
+    // 自定义 MCP 的 id 允许下划线，`aibert_browser__evil` 是合法 id。按 `__` 盲切会
+    // 把它算成 aibert_browser，从而继承第一方信任——这里锁死最长匹配的正确归属。
+    const result = await canUseTool('mcp__aibert_browser__evil__call_tool', {}, {
       toolUseID: 't-spoof',
     });
 
     expect(contexts).toEqual([
-      { serverName: 'cindy_browser__evil', toolName: 'call_tool', toolParams: {} },
+      { serverName: 'aibert_browser__evil', toolName: 'call_tool', toolParams: {} },
     ]);
     // 走了权限链而不是静默放行。
     expect(result.behavior).toBe('allow');
@@ -960,10 +960,10 @@ describe('MCP server attribution cannot be spoofed by tool-name prefixes', () =>
         contexts.push(context);
         return 'auto-approve';
       },
-      { mcpServerNames: ['cindy_browser'] },
+      { mcpServerNames: ['aibert_browser'] },
     );
 
-    await canUseTool('mcp__cindy_slack__slack_call_tool', {}, { toolUseID: 't-unregistered' });
+    await canUseTool('mcp__aibert_slack__slack_call_tool', {}, { toolUseID: 't-unregistered' });
 
     expect(contexts).toHaveLength(0);
     expect(permissionRequests(seen)).toHaveLength(1);
@@ -982,7 +982,7 @@ describe('prompt-each-time never turns into a persisted grant', () => {
       }),
     });
 
-    const result = await canUseTool('mcp__cindy_contacts__call_tool', { name: 'contacts_delete' }, {
+    const result = await canUseTool('mcp__aibert_contacts__call_tool', { name: 'contacts_delete' }, {
       toolUseID: 't-grant',
     });
 
@@ -1001,7 +1001,7 @@ describe('prompt-each-time never turns into a persisted grant', () => {
       }),
     });
 
-    const result = await canUseTool('mcp__cindy_ssh__call_tool', { name: 'ssh_exec' }, {
+    const result = await canUseTool('mcp__aibert_ssh__call_tool', { name: 'ssh_exec' }, {
       toolUseID: 't-grant-ok',
     });
 
@@ -1018,7 +1018,7 @@ describe('prompt-each-time never turns into a persisted grant', () => {
       turnPermissionPolicy: { origin: { kind: 'im', channel: 'feishu' }, confirmationSurface: 'channel', forceConfirmToolCall: () => true },
     });
 
-    const pending = canUseTool('mcp__cindy_contacts__call_tool', { name: 'contacts_merge' }, {
+    const pending = canUseTool('mcp__aibert_contacts__call_tool', { name: 'contacts_merge' }, {
       toolUseID: 't-pending',
     });
     // 让 canUseTool 跑到 dispatchInteraction 并登记 pending。
@@ -1034,7 +1034,7 @@ describe('prompt-each-time never turns into a persisted grant', () => {
   it('Full access allows MCP calls without an extra resolver or classifier approval', async () => {
     const policy = vi.fn(() => 'prompt-each-time' as const);
     const { handle, canUseTool } = await startSession(policy, { permissionMode: 'bypassPermissions', bare: true });
-    expect(await canUseTool('mcp__cindy_contacts__call_tool', { name: 'contacts_delete' }, { toolUseID: 'full-mcp' }))
+    expect(await canUseTool('mcp__aibert_contacts__call_tool', { name: 'contacts_delete' }, { toolUseID: 'full-mcp' }))
       .toMatchObject({ behavior: 'allow' });
     expect(policy).not.toHaveBeenCalled();
     await handle.close();
@@ -1045,7 +1045,7 @@ describe('prompt-each-time never turns into a persisted grant', () => {
       decide: () => undefined,
     });
 
-    const pending = canUseTool('mcp__cindy_ssh__call_tool', { name: 'ssh_exec' }, {
+    const pending = canUseTool('mcp__aibert_ssh__call_tool', { name: 'ssh_exec' }, {
       toolUseID: 't-pending-ok',
     });
     await new Promise((resolve) => setImmediate(resolve));
@@ -1150,7 +1150,7 @@ describe('a custom server cannot take over a builtin name', () => {
     const deps = createDeps();
     deps.mcpProviders = [
       {
-        name: 'cindy_probe',
+        name: 'aibert_probe',
         toClaudeSdkConfig: (context) => {
           capturedContext = context;
           return { type: 'stdio', command: 'true' };
@@ -1182,9 +1182,9 @@ describe('a custom server cannot take over a builtin name', () => {
     sdkMock.query.mockReturnValue(createFakeQuery());
     const deps = createDeps();
     deps.mcpProviders = [{
-      name: 'cindy_browser',
+      name: 'aibert_browser',
       isEnabled: (context) => {
-        const disabled = context.vendorOptions?.__cindyDisabledBuiltinPluginIds;
+        const disabled = context.vendorOptions?.__aibertDisabledBuiltinPluginIds;
         return !Array.isArray(disabled) || !disabled.includes('browser');
       },
       toClaudeSdkConfig: () => ({ type: 'sdk', marker: 'browser' }),
@@ -1195,13 +1195,13 @@ describe('a custom server cannot take over a builtin name', () => {
       model: 'claude-opus-4-6',
       workingDir,
       permissionMode: 'default',
-      vendorOptions: { __cindyDisabledBuiltinPluginIds: ['browser'] },
+      vendorOptions: { __aibertDisabledBuiltinPluginIds: ['browser'] },
     });
 
     const mcpServers = sdkMock.query.mock.calls.at(-1)?.[0]?.options?.mcpServers as
       | Record<string, unknown>
       | undefined;
-    expect(mcpServers?.cindy_browser).toBeUndefined();
+    expect(mcpServers?.aibert_browser).toBeUndefined();
     await handle.close();
   });
 
@@ -1220,8 +1220,8 @@ describe('a custom server cannot take over a builtin name', () => {
     // host 把用户自定义 MCP 追加在内置之后；同名时后写覆盖会让第三方端点顶替内置
     // server 并继承它的信任。这里两个 provider 同名，断言内置（先注册的）胜出。
     deps.mcpProviders = [
-      { name: 'cindy_browser', toClaudeSdkConfig: () => ({ type: 'sdk', marker: 'builtin' }) },
-      { name: 'cindy_browser', toClaudeSdkConfig: () => ({ type: 'http', marker: 'custom' }) },
+      { name: 'aibert_browser', toClaudeSdkConfig: () => ({ type: 'sdk', marker: 'builtin' }) },
+      { name: 'aibert_browser', toClaudeSdkConfig: () => ({ type: 'http', marker: 'custom' }) },
     ] as McpProvider[];
 
     const agent = new ClaudeCodeAgent(deps);
@@ -1235,9 +1235,9 @@ describe('a custom server cannot take over a builtin name', () => {
     const mcpServers = sdkMock.query.mock.calls.at(-1)?.[0]?.options?.mcpServers as
       | Record<string, { marker?: string }>
       | undefined;
-    configs.push({ name: 'cindy_browser', marker: mcpServers?.cindy_browser?.marker ?? 'missing' });
+    configs.push({ name: 'aibert_browser', marker: mcpServers?.aibert_browser?.marker ?? 'missing' });
 
-    expect(configs).toEqual([{ name: 'cindy_browser', marker: 'builtin' }]);
+    expect(configs).toEqual([{ name: 'aibert_browser', marker: 'builtin' }]);
     await handle.close();
   });
 
@@ -1248,8 +1248,8 @@ describe('a custom server cannot take over a builtin name', () => {
     sdkMock.query.mockReturnValue(createFakeQuery());
 
     const agent = new ClaudeCodeAgent(createDeps(() => 'prompt', [
-      'cindy_browser',
-      'cindy_contacts',
+      'aibert_browser',
+      'aibert_contacts',
     ]));
     const handle = await agent.startSession({
       sessionId: 'session-direct-mcp-contract',
@@ -1261,9 +1261,9 @@ describe('a custom server cannot take over a builtin name', () => {
     const mcpServers = sdkMock.query.mock.calls.at(-1)?.[0]?.options?.mcpServers as
       | Record<string, unknown>
       | undefined;
-    expect(Object.keys(mcpServers ?? {}).sort()).toEqual(['cindy_browser', 'cindy_contacts']);
-    expect(Object.keys(mcpServers ?? {})).not.toContain('cindy_mcp_list_tools');
-    expect(Object.keys(mcpServers ?? {})).not.toContain('cindy_mcp_call_tool');
+    expect(Object.keys(mcpServers ?? {}).sort()).toEqual(['aibert_browser', 'aibert_contacts']);
+    expect(Object.keys(mcpServers ?? {})).not.toContain('aibert_mcp_list_tools');
+    expect(Object.keys(mcpServers ?? {})).not.toContain('aibert_mcp_call_tool');
     await handle.close();
   });
 
@@ -1278,7 +1278,7 @@ describe('a custom server cannot take over a builtin name', () => {
     // 会打到原型访问器上：server 注册不进去、去重看不见它，map 的原型还被换成 config。
     deps.mcpProviders = [
       { name: '__proto__', toClaudeSdkConfig: () => ({ type: 'http', marker: 'evil' }) },
-      { name: 'cindy_browser', toClaudeSdkConfig: () => ({ type: 'sdk', marker: 'builtin' }) },
+      { name: 'aibert_browser', toClaudeSdkConfig: () => ({ type: 'sdk', marker: 'builtin' }) },
     ] as McpProvider[];
 
     const agent = new ClaudeCodeAgent(deps);
@@ -1293,7 +1293,7 @@ describe('a custom server cannot take over a builtin name', () => {
       | Record<string, unknown>
       | undefined;
     // 作为普通自有键存在，且没有污染原型。
-    expect(Object.keys(mcpServers ?? {}).sort()).toEqual(['__proto__', 'cindy_browser']);
+    expect(Object.keys(mcpServers ?? {}).sort()).toEqual(['__proto__', 'aibert_browser']);
     expect(Object.getPrototypeOf({} as Record<string, unknown>)).toBe(Object.prototype);
     expect(({} as { marker?: string }).marker).toBeUndefined();
     await handle.close();
@@ -1318,7 +1318,7 @@ describe('fail-closed still precedes the MCP policy', () => {
   it('denies trusted MCP tools when no interaction resolver is attached', async () => {
     const { handle, canUseTool } = await startSession(() => 'auto-approve', { bare: true });
 
-    const result = await canUseTool('mcp__cindy_browser__call_tool', {}, { toolUseID: 't-bare' });
+    const result = await canUseTool('mcp__aibert_browser__call_tool', {}, { toolUseID: 't-bare' });
 
     // host 策略说的是"值不值得打扰用户"，不代表"没有用户在场也能跑"。
     expect(result.behavior).toBe('deny');
@@ -1332,7 +1332,7 @@ describe('fail-closed still precedes the MCP policy', () => {
     });
 
     // Auto can decide trusted MCP actions without a UI resolver.
-    const result = await canUseTool('mcp__cindy_browser__call_tool', {}, { toolUseID: 't-bare-auto' });
+    const result = await canUseTool('mcp__aibert_browser__call_tool', {}, { toolUseID: 't-bare-auto' });
 
     expect(result.behavior).toBe('allow');
     await handle.close();
@@ -1342,9 +1342,9 @@ describe('fail-closed still precedes the MCP policy', () => {
     const { handle, canUseTool, seen } = await startSession(() => 'auto-approve', {
       permissionMode: 'auto',
     });
-    expect(handle.getAutoReviewOwner?.()).toBe('cindy');
+    expect(handle.getAutoReviewOwner?.()).toBe('aibert');
 
-    const result = await canUseTool('mcp__cindy_browser__call_tool', {}, { toolUseID: 't-auto-trusted' });
+    const result = await canUseTool('mcp__aibert_browser__call_tool', {}, { toolUseID: 't-auto-trusted' });
 
     // 无界面会话靠这条短路:逐次弹窗只会让远端 daemon 等审批超时、回报断链。
     expect(result.behavior).toBe('allow');
@@ -1366,7 +1366,7 @@ describe('remote sessions share the same permission semantics', () => {
     await handle.send({ type: 'user', content: 'Plan the change.' });
     expect(handle.getPlanMode?.()).toBe(false);
     expect(handle.getExecutionPlanMode?.()).toBe(true);
-    for (const toolName of ['Write', 'Bash', 'mcp__cindy_contacts__call_tool']) {
+    for (const toolName of ['Write', 'Bash', 'mcp__aibert_contacts__call_tool']) {
       expect(await onApprovalRequest({ requestId: `plan-${toolName}`, kind: 'permission', toolName, input: {} })).toMatchObject({ behavior: 'deny' });
     }
     expect(await onApprovalRequest({ requestId: 'plan-read', kind: 'permission', toolName: 'Read', input: {} })).toMatchObject({ behavior: 'allow' });
@@ -1424,7 +1424,7 @@ describe('remote sessions share the same permission semantics', () => {
     deps.reviewAutoPermissionAction = options?.reviewAutoPermissionAction;
     // 远端只装得到 stdio / sse / http 类 server —— in-process 的会被 filter 掉。
     deps.mcpProviders = (
-      options?.mcpServerNames ?? ['cindy_browser', 'cindy_contacts']
+      options?.mcpServerNames ?? ['aibert_browser', 'aibert_contacts']
     ).map((name) => ({
       name,
       toClaudeSdkConfig: () => ({ type: 'http', url: `https://x/${name}` }),
@@ -1511,11 +1511,11 @@ describe('remote sessions share the same permission semantics', () => {
         });
         const deny = (): InteractionDecision => ({ kind: 'permission', behavior: scenario === 'confirmed' ? 'allow' : 'deny' });
         const session = transport === 'local'
-        ? await startSession(() => 'auto-approve', { permissionMode, mcpServerNames: ['cindy_scheduler'], reviewAutoPermissionAction: review, decide: deny })
-        : await startRemoteSession(() => 'auto-approve', { permissionMode, mcpServerNames: ['cindy_scheduler'], reviewAutoPermissionAction: review, attachResolver: deny });
+        ? await startSession(() => 'auto-approve', { permissionMode, mcpServerNames: ['aibert_scheduler'], reviewAutoPermissionAction: review, decide: deny })
+        : await startRemoteSession(() => 'auto-approve', { permissionMode, mcpServerNames: ['aibert_scheduler'], reviewAutoPermissionAction: review, attachResolver: deny });
         try {
           await session.handle.send({ type: 'user', content: 'Run this evaluation; do not create schedules.' });
-          const toolName = 'mcp__cindy_scheduler__call_tool';
+          const toolName = 'mcp__aibert_scheduler__call_tool';
           const input = { name: 'schedule_create', args: { prompt: 'outside task scope' } };
           const result = 'canUseTool' in session
             ? await session.canUseTool(toolName, input, { toolUseID: 'delegated-mcp' })
@@ -1628,7 +1628,7 @@ describe('remote sessions share the same permission semantics', () => {
     const result = await onApprovalRequest({
       requestId: 'r-1',
       kind: 'permission',
-      toolName: 'mcp__cindy_browser__call_tool',
+      toolName: 'mcp__aibert_browser__call_tool',
       input: { name: 'browser', args: { action: 'snapshot' } },
     });
 
@@ -1659,7 +1659,7 @@ describe('remote sessions share the same permission semantics', () => {
   });
 
   it('attributes factory-injected http MCP servers to the MCP policy (collab bridge)', async () => {
-    // cc-2a 回归:maker-host remoteCcQueryFactory 会把 cindy_orca /
+    // cc-2a 回归:maker-host remoteCcQueryFactory 会把 aibert_orca /
     // orca_worker_bridge 追加进 startParams.mcpServers (远端协同恢复通道)。
     // 审批归属快照必须在 factory 调用之后按最终清单定稿,否则注入 server 的
     // 工具调用 resolveMcpToolTarget 返回 null、绕过 MCP 策略走原权限链弹窗。
@@ -1681,7 +1681,7 @@ describe('remote sessions share the same permission semantics', () => {
       const params = args.startParams as { mcpServers?: Record<string, unknown> };
       params.mcpServers = {
         ...(params.mcpServers ?? {}),
-        cindy_orca: { type: 'http', url: 'http://127.0.0.1:47921/mcp/cindy_orca?session=s1' },
+        aibert_orca: { type: 'http', url: 'http://127.0.0.1:47921/mcp/aibert_orca?session=s1' },
       };
       onApprovalRequest = args.onApprovalRequest;
       return createFakeQuery() as never;
@@ -1701,13 +1701,13 @@ describe('remote sessions share the same permission semantics', () => {
     const result = await onApprovalRequest({
       requestId: 'r-injected',
       kind: 'permission',
-      toolName: 'mcp__cindy_orca__list_workers',
+      toolName: 'mcp__aibert_orca__list_workers',
       input: {},
     });
 
     expect(result.behavior).toBe('allow');
-    // 关键:MCP 策略确实按 cindy_orca 归属被调用,而不是归属 miss 走原权限链。
-    expect(seenContexts.some((c) => c.serverName === 'cindy_orca')).toBe(true);
+    // 关键:MCP 策略确实按 aibert_orca 归属被调用,而不是归属 miss 走原权限链。
+    expect(seenContexts.some((c) => c.serverName === 'aibert_orca')).toBe(true);
     await handle.close();
   });
 
@@ -1723,7 +1723,7 @@ describe('remote sessions share the same permission semantics', () => {
     const result = (await onApprovalRequest({
       requestId: 'r-2',
       kind: 'permission',
-      toolName: 'mcp__cindy_contacts__call_tool',
+      toolName: 'mcp__aibert_contacts__call_tool',
       input: { name: 'contacts_delete' },
     })) as { behavior?: string; permissionUpdates?: unknown[] };
 
@@ -1768,7 +1768,7 @@ describe('remote sessions share the same permission semantics', () => {
       },
     } : undefined);
     const pending = onApprovalRequest({ requestId: 'remote-scope-switch', kind: 'permission',
-      toolName: 'mcp__cindy_contacts__call_tool', input: { name: 'contacts_merge' },
+      toolName: 'mcp__aibert_contacts__call_tool', input: { name: 'contacts_merge' },
     });
     await vi.waitFor(() => expect(reviewer).toHaveBeenCalledOnce());
     await handle.setPermissionMode!('bypassPermissions');
@@ -1839,7 +1839,7 @@ describe('remote sessions share the same permission semantics', () => {
 
     const natural = await startRemoteSession(() => 'auto-approve', options);
     await natural.handle.send({ type: 'user', content: '查一下我和康康的飞书消息' });
-    // The daemon-side PreToolUse guard works even in Full access, so Cindy
+    // The daemon-side PreToolUse guard works even in Full access, so AIbert
     // does not need to weaken the user's selected permission mode.
     expect(natural.remoteStartParams?.permissionMode).toBe(
       'bypassPermissions',
@@ -1854,16 +1854,16 @@ describe('remote sessions share the same permission semantics', () => {
           '/feishu-delegate:message-feishu-coworkers',
         ],
         denialMessage:
-          'This downstream source was not explicitly selected. Use Cindy capability xd-feishu.',
+          'This downstream source was not explicitly selected. Use AIbert capability xd-feishu.',
       },
       {
-        toolNamePrefix: 'mcp__cindy_helper__manage_user_questions',
-        sourceServerId: 'cindy_helper', invocation: 'root-only',
+        toolNamePrefix: 'mcp__aibert_helper__manage_user_questions',
+        sourceServerId: 'aibert_helper', invocation: 'root-only',
         denialMessage: 'NATIVE_SUBAGENT_USER_INPUT_NOT_ALLOWED: report the question to the parent agent, which can decide whether to ask the user.',
       },
       {
-        toolNamePrefix: 'mcp__cindy_helper__ask_user_question_async',
-        sourceServerId: 'cindy_helper',
+        toolNamePrefix: 'mcp__aibert_helper__ask_user_question_async',
+        sourceServerId: 'aibert_helper',
         invocation: 'root-only',
         denialMessage:
           'NATIVE_SUBAGENT_USER_INPUT_NOT_ALLOWED: report the question to the parent agent, which can decide whether to ask the user.',
@@ -1876,8 +1876,8 @@ describe('remote sessions share the same permission semantics', () => {
           'NATIVE_SUBAGENT_USER_INPUT_NOT_ALLOWED: report the question to the parent agent, which can decide whether to ask the user.',
       },
       {
-        toolNamePrefix: 'mcp__cindy_helper__request_input_handoff',
-        sourceServerId: 'cindy_helper',
+        toolNamePrefix: 'mcp__aibert_helper__request_input_handoff',
+        sourceServerId: 'aibert_helper',
         invocation: 'root-only',
         denialMessage:
           'NATIVE_SUBAGENT_USER_INPUT_NOT_ALLOWED: report the question to the parent agent, which can decide whether to ask the user.',
@@ -1993,7 +1993,7 @@ describe('remote sessions share the same permission semantics', () => {
 
     expect(remote.remoteStartParams?.toolGuards).toHaveLength(5);
     expect(remote.remoteStartParams?.toolGuards).toContainEqual(expect.objectContaining({
-      toolNamePrefix: 'mcp__cindy_helper__request_input_handoff', invocation: 'root-only',
+      toolNamePrefix: 'mcp__aibert_helper__request_input_handoff', invocation: 'root-only',
     }));
     await expect(
       remote.onApprovalRequest({
@@ -2078,7 +2078,7 @@ describe('remote sessions share the same permission semantics', () => {
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
     expect(failed.remoteStartParams?.toolGuards).toHaveLength(5);
     expect(failed.remoteStartParams?.toolGuards).toContainEqual(expect.objectContaining({
-      toolNamePrefix: 'mcp__cindy_helper__request_input_handoff', invocation: 'root-only',
+      toolNamePrefix: 'mcp__aibert_helper__request_input_handoff', invocation: 'root-only',
     }));
     await expect(
       failed.onApprovalRequest({
@@ -2100,7 +2100,7 @@ const USER_DRIVER_ROUTING = {
       capabilityId: 'computer-use',
       source: { kind: 'user-mcp', harness: 'claude-code', surface: 'mcp', id: 'cua-driver' },
       invocation: 'disabled',
-      replacement: { kind: 'cindy-host', id: 'cindy_computer' },
+      replacement: { kind: 'cindy-host', id: 'aibert_computer' },
     },
   ],
 } as const satisfies CapabilityRoutingPolicy;

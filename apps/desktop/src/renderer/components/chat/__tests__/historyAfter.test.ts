@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { HistoryMessageSource, HistoryViewSnapshot, HistoryWorkSummary } from '@cindy/maker-shared/message-window';
+import type { HistoryMessageSource, HistoryViewSnapshot, HistoryWorkSummary } from '@aibert/maker-shared/message-window';
 import { historyAfter } from '../historyAfter';
 
 // Unit regression: real side-chat UI showed copied parent rows through the history projection,

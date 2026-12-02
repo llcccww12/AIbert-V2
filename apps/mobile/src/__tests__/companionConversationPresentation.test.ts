@@ -1,5 +1,5 @@
 import { redactMessageRowForSharedGuest } from '../../../desktop/src/main/device-link/sharedTaskMessageOrigin';
-import { HISTORY_GAP_SPLIT_MS } from '@cindy/maker-shared/history-gap';
+import { HISTORY_GAP_SPLIT_MS } from '@aibert/maker-shared/history-gap';
 import { expect, it } from 'vitest';
 import { buildMobileMessageRenderItems } from '../session/messageRenderModel';
 import { companionConversationItems, companionProcessItems } from '../session/companionConversationPresentation';

@@ -1,4 +1,4 @@
-import { isReasoningDominatedOutputLimit, parseOutputLimitDetails } from '@cindy/maker-shared';
+import { isReasoningDominatedOutputLimit, parseOutputLimitDetails } from '@aibert/maker-shared';
 type OutputLimitCopyKey =
   | 'logic.errors.outputLimit'
   | 'logic.errors.outputLimitReasoning'

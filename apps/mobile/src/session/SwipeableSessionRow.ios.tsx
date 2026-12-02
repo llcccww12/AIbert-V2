@@ -1,5 +1,5 @@
 import { useWallpaper } from '@/theme/wallpaper';
-import { taskSnoozeUntil } from '@cindy/maker-shared/live-task-priority';
+import { taskSnoozeUntil } from '@aibert/maker-shared/live-task-priority';
 import { useTaskRowSwipeWidth } from './useTaskRowSwipeWidth';
 /**
  * SwipeableSessionRow —— 首页会话行的 iOS 式滑动操作包装。

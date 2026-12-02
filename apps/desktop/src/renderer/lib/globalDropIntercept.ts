@@ -13,7 +13,7 @@
  * (dev / 旧版升级前)悬停阶段识别不到文件类型,内层遮罩已经亮起,若 drop
  * 被静默吞掉,内层的 dragCounter 永不归零、遮罩卡死。
  */
-import { CINDY_FILE_EXT, SHARE_FILE_EXTS } from '../../shared/fileTypes';
+import { isProductPackagePath, SHARE_FILE_EXTS } from '../../shared/fileTypes';
 
 export type GlobalDropKind = 'cindy' | 'share';
 
@@ -22,7 +22,7 @@ export type GlobalDropKind = 'cindy' | 'share';
  */
 export function classifyGlobalDropPath(path: string): GlobalDropKind | null {
   const lower = path.toLowerCase();
-  if (lower.endsWith(CINDY_FILE_EXT)) return 'cindy';
+  if (isProductPackagePath(lower)) return 'cindy';
   if (SHARE_FILE_EXTS.some((ext) => lower.endsWith(ext))) return 'share';
   return null;
 }

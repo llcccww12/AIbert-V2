@@ -8,7 +8,7 @@ import {
   type LocalClipboardReadCache,
   type RemoteDesktopCapabilities,
   type RemoteDesktopRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { RemoteViewerPreferences, RemoteViewerSafety } from '../../shared/remoteDesktopViewer';
 
 export interface ViewerClipboard {

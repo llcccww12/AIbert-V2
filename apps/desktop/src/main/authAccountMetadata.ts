@@ -1,4 +1,4 @@
 export {
   reconcileSavedAccountMetadata,
   type StoredAccountMetadata,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';

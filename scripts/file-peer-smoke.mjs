@@ -44,7 +44,7 @@ try {
   for (const streaming of [false, true]) {
     const result = await page.evaluate(
       async ({ large, streaming, benchmark, iceServers, expectedPath }) => {
-        const { createFilePeerRuntime } = CindyFilePeerRuntime;
+        const { createFilePeerRuntime } = AIbertFilePeerRuntime;
         let sourceSize = 0,
           outputSize = 0,
           sourceOffset = 0,

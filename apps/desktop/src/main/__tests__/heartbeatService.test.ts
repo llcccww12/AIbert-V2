@@ -36,7 +36,7 @@ vi.mock('electron', () => ({
   },
 }));
 
-vi.mock('@cindy/heartbeat-client', () => ({
+vi.mock('@aibert/heartbeat-client', () => ({
   createHeartbeatClient: mocks.createHeartbeatClient,
 }));
 

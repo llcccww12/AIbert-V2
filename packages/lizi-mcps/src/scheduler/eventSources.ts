@@ -1,5 +1,5 @@
 import type { SchedulerMcpDeps } from '../types.js';
-import type { SchedulerToolRegistry } from '../cindy_schedulerToolRegistry.js';
+import type { SchedulerToolRegistry } from '../aibert_schedulerToolRegistry.js';
 import { withScheduler } from './_shared.js';
 
 /**

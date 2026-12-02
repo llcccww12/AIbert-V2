@@ -3,8 +3,8 @@ import {
   REMOTE_DESKTOP_OFFER_BUDGET,
   type RemoteDesktopCursorFrame,
   type RemoteDesktopVideoSettings,
-} from '@cindy/device-link';
-import { isStrictBase64Chars } from '@cindy/maker-shared';
+} from '@aibert/device-link';
+import { isStrictBase64Chars } from '@aibert/maker-shared';
 import { app, nativeImage, screen } from 'electron';
 import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -24,7 +24,7 @@ import { GNOME_DISPLAY, gnomeMonitor, resolveGnomeCaptureBinary } from './gnomeD
 
 const log = createLogger('remote-desktop:native-capture');
 const exec = promisify(execFile);
-const name = 'cindy-macos-desktop-capture';
+const name = 'aibert-macos-desktop-capture';
 // A running helper answers within this; a fresh one may still be starting capture.
 const FRAME_MS = 3000;
 // The macOS helper has a five-second bound for completing SCStream shutdown.

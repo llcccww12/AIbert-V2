@@ -2,7 +2,7 @@ import { acceptedAttachmentReplay } from '../attachmentReplay.js';
 import { replayContextRecoveryWithPorts, type ReplayContextRecoveryPorts } from '../contextRecoveryAssembly.js';
 import { normalizeUserMessage } from '../normalizeAttachments.desktop.js';
 import { describe, expect, it, vi } from 'vitest';
-import { CODEX_COMPACTION_MODEL_UNAVAILABLE_REASON, CODEX_HISTORY_OVERSIZED_REASON, CONTEXT_OVERFLOW_REASON, UNSUPPORTED_REQUEST_OPTION_REASON } from '@cindy/maker-core';
+import { CODEX_COMPACTION_MODEL_UNAVAILABLE_REASON, CODEX_HISTORY_OVERSIZED_REASON, CONTEXT_OVERFLOW_REASON, UNSUPPORTED_REQUEST_OPTION_REASON } from '@aibert/maker-core';
 
 import {
   CODEX_HISTORY_CONTINUE_MESSAGE,
@@ -2826,7 +2826,7 @@ describe('withReplaySourceNotes', () => {
     const replayed = withReplaySourceNotes('reply body', {
       origin: { kind: 'session', senderSessionId: 'studio::source', senderSessionTitle: 'Source' },
     }, { agentKind: 'pi', supportsRemote: true });
-    expect(JSON.stringify(replayed)).toContain('cindy_mcp_call_tool');
+    expect(JSON.stringify(replayed)).toContain('aibert_mcp_call_tool');
     expect(JSON.stringify(replayed)).toContain('studio::source');
   });
 

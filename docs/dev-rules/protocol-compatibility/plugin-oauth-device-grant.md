@@ -10,7 +10,7 @@
   `tokenUrl` 之后：市场能力上限按归一化 JSON 逐字比较，未声明的存量清单输出逐字不变，
   安装批准、权限投影与已连账号都不受影响。
 - `authorizeUrl` 仍必填。旧 Host 的 oauth 构造器只保留已知字段，会静默丢掉新字段并退回授权码 +
-  loopback 流程；插件作者要么同时保留可用的重定向配置作为旧端降级，要么把 `minCindyVersion`
+  loopback 流程；插件作者要么同时保留可用的重定向配置作为旧端降级，要么把 `minHostVersion`
   设到支持本字段的版本，并在设置页说明需要更新 Cindy。
 - 服务端仓同名 `plugin-protocol` 尚未增加本字段前，声明了它的插件只适合本地 `.cindy` 安装；
   市场上架需先完成服务端同步，否则服务端剥掉字段后市场能力上限与真实包不一致，安装会按
@@ -28,5 +28,5 @@
   控制端展示验证码与确认页，不新增 device-link channel 或字段；控制端只回「已打开」，令牌仍由执行端
   轮询领取。旧控制端未协商 `authorizationV1` 时失败关闭，不回退到在执行设备打开浏览器。
 - 实现与回归见 `ghostOauthFlow.ts`（`runGhostDeviceFlow`）、`ghostOauthAccounts.ts`、
-  `cindy-brain/__tests__/ghostOauthFlow.test.ts`「设备码登录」、`ghostOauthAccounts.test.ts`、
+  `plugin-runtime/__tests__/ghostOauthFlow.test.ts`「设备码登录」、`ghostOauthAccounts.test.ts`、
   `shared/__tests__/ghost.oauth.test.ts` 与 `plugin-protocol` 的 `manifest.test.ts`。

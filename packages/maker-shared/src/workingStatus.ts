@@ -24,7 +24,7 @@ export function publicToolPhase(toolName: unknown, input: unknown): WorkingPhase
   if (typeof toolName !== 'string') return 'processing';
   const args = input && typeof input === 'object' ? input as Record<string, unknown> : {};
   const parsed = parseToolName(toolName);
-  const memoryTool = parsed.kind === 'mcp' && parsed.server === 'cindy_memory'
+  const memoryTool = parsed.kind === 'mcp' && parsed.server === 'aibert_memory'
     ? parsed.tool === 'call_tool' ? args.name : parsed.tool : undefined;
   const action = toolName === 'bot_memory' ? args.action
     : typeof memoryTool === 'string'

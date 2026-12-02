@@ -5,7 +5,7 @@ import type { SkillScanGrantInput, SkillScanGrants } from './skillScanGrants';
 import os from 'node:os';
 import path from 'node:path';
 import { utilityProcess } from 'electron';
-import type { AgentCustomization, ListCustomizationsOptions, ListCustomizationsResult } from '@cindy/maker-core';
+import type { AgentCustomization, ListCustomizationsOptions, ListCustomizationsResult } from '@aibert/maker-core';
 import { createLogger } from '../logger';
 import { CustomizationScanClient } from './customizationScanClient';
 

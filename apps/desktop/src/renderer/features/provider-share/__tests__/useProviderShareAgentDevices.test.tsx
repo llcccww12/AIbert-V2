@@ -2,8 +2,8 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ProviderShareReceived } from '@cindy/device-link';
-import { PROVIDER_SHARE_RECEIVED_CATALOGS_CHANNEL } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
+import { PROVIDER_SHARE_RECEIVED_CATALOGS_CHANNEL } from '@aibert/device-link';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { useDevicesPluginEngines } from '@/hooks/usePluginEngines';
 

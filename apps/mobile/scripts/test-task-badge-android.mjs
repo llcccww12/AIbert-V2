@@ -17,9 +17,9 @@ const started = performance.now();
 try {
   const fixtures = join(mobile, 'scripts/fixtures/task-badge-android');
   const jar = join(directory, 'badge.jar');
-  execFileSync(compiler, [join(mobile, 'modules/cindy-chat-notifications/android/src/main/java/app/cindy/notifications/TaskBadgeDelivery.kt'),
+  execFileSync(compiler, [join(mobile, 'modules/aibert-chat-notifications/android/src/main/java/app/cindy/notifications/TaskBadgeDelivery.kt'),
     ...readdirSync(fixtures).filter(file => file.endsWith('.kt')).map(file => join(fixtures, file)),
     '-cp', json, '-include-runtime', '-d', jar], { env: { ...process.env, JAVA_HOME: jdk }, stdio: 'inherit' });
-  execFileSync(join(jdk, 'bin', process.platform === 'win32' ? 'java.exe' : 'java'), ['-cp', jar + delimiter + json, 'app.cindy.notifications.BadgeFixtureKt'], { stdio: 'inherit' });
+  execFileSync(join(jdk, 'bin', process.platform === 'win32' ? 'java.exe' : 'java'), ['-cp', jar + delimiter + json, 'app.aibert.notifications.BadgeFixtureKt'], { stdio: 'inherit' });
   console.log(`Native compile and regression: ${((performance.now() - started) / 1000).toFixed(2)}s`);
 } finally { rmSync(directory, { recursive: true, force: true }); }

@@ -12,9 +12,9 @@ test('unrecognized/missing/duplicate ingress cannot silently pass a build',()=>{
   for(const t of targets) assert.throws(()=>transformMaintenanceSource('',t));
   assert.throws(()=>cloudMaintenancePlugin({sourceRoot:'/test'}).buildEnd(null),/Missing/);
 });
-const source=process.env.CINDY_ACTIVITY_TEST_SOURCE;
+const source=process.env.AIBERT_ACTIVITY_TEST_SOURCE;
 test('cloud build rejects omitted or mismatched deployment regions before packaging',()=>{
-  const config = region => ({define:{'import.meta.env.VITE_CINDY_AUTH_REGION':JSON.stringify(region)}});
+  const config = region => ({define:{'import.meta.env.VITE_AIBERT_AUTH_REGION':JSON.stringify(region)}});
   assert.throws(()=>cloudMaintenancePlugin({sourceRoot:'/test'}).configResolved(config('global')),/explicitly/);
   const plugin=cloudMaintenancePlugin({sourceRoot:'/test',expectedRegion:'cn'});
   assert.throws(()=>plugin.configResolved(config('global')),/must match/);
@@ -64,7 +64,7 @@ test('sealed replacement preserves due schedules and executes each once after re
   const transformed = transformMaintenanceSource(fs.readFileSync(path.join(source, relative), 'utf8'), relative);
   const compiled = esbuild.buildSync({ stdin: { contents: transformed, loader: 'ts',
     resolveDir: path.dirname(path.join(source, relative)) }, bundle: true, platform: 'node', format: 'cjs',
-    external: ['virtual:cindy-cloud-maintenance'], write: false }).outputFiles[0].text;
+    external: ['virtual:aibert-cloud-maintenance'], write: false }).outputFiles[0].text;
   let at = Date.parse('2030-01-01T03:00:00Z'), saved;
   const binding = { instanceId: 'i', deviceId: 'd', statefulSetUid: 's', pvcUid: 'p' };
   const options = { binding, ledgerFile: '/synthetic/ledger', now: () => at, coverage: ingresses,
@@ -105,7 +105,7 @@ test('sealed replacement preserves due schedules and executes each once after re
   };
   const module = { exports: {} };
   vm.runInNewContext(compiled, { module, exports: module.exports,
-    require: id => id === 'virtual:cindy-cloud-maintenance' ? { cloudMaintenance: gate } : require(id),
+    require: id => id === 'virtual:aibert-cloud-maintenance' ? { cloudMaintenance: gate } : require(id),
     setInterval: () => ({ unref() {} }), clearInterval() {}, AbortController, setTimeout, clearTimeout });
   let serial = 0;
   const scheduler = new module.exports.Scheduler({ storage, clock: { now: () => at }, generateId: () => `run-${++serial}`,

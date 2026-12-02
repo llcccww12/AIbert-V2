@@ -54,7 +54,7 @@ vi.mock('../logger-adapter', () => ({
   desktopMakerLogger: { ...probeLog, child: () => probeLog },
 }));
 
-import { BUNDLED_CATALOG, buildUserProvider, PROVIDER_MODEL_CATALOG, providerPresetOAuth } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, PROVIDER_MODEL_CATALOG, providerPresetOAuth } from '@aibert/model-providers';
 
 import { classifyProviderError } from '../../../shared/providerErrors.js';
 import {

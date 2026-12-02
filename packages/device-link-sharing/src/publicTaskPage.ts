@@ -3,15 +3,15 @@
 export const invitationHtml = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<title>Cindy · Shared task</title><link rel="stylesheet" href="./join.css"><script src="./join.js" defer></script></head>
-<body><main><img class="brand" src="./mark.png" width="48" height="48" alt="Cindy"><h1 id="title">Opening Cindy</h1>
+<title>AIbert · Shared task</title><link rel="stylesheet" href="./join.css"><script src="./join.js" defer></script></head>
+<body><main><img class="brand" src="./mark.png" width="48" height="48" alt="AIbert"><h1 id="title">Opening AIbert</h1>
 <p id="intro">Continue in the app to join this shared task.</p>
-<div id="actions" hidden><a id="open">Open Cindy</a>
+<div id="actions" hidden><a id="open">Open AIbert</a>
 <p id="fallback"><span id="fallbackBefore"></span> <button id="copy" type="button">Copy link</button><br><span id="fallbackAfter"></span></p>
 <p id="status" role="status" aria-live="polite"></p>
 <details><summary id="helpTitle"></summary><p id="helpBody"></p></details>
-<p class="download"><a id="download" href="https://cindy.app" rel="noreferrer">Download Cindy</a></p></div>
-<noscript>Enable JavaScript to open this invitation in Cindy.</noscript></main></body></html>`;
+<p class="download"><a id="download" rel="noreferrer">Download AIbert</a></p></div>
+<noscript>Enable JavaScript to open this invitation in AIbert.</noscript></main></body></html>`;
 
 export const invitationCss = `:root{color-scheme:light dark;--page:#f9f9f6;--text:#0f0f0f;--muted:#4d4d4a;--border:#ccccc8;--cta:#0f0f0f;--cta-text:#fff;--focus:#686864}
 @media(prefers-color-scheme:dark){:root{--page:#121212;--text:#ededed;--muted:#bdbdbd;--border:#383838;--cta:#ededed;--cta-text:#121212;--focus:#999}}
@@ -29,7 +29,12 @@ export const invitationScript = String.raw`(() => {
   };
   const language = (navigator.language || 'en').toLowerCase();
   const locale = language.startsWith('zh') ? (/tw|hk|hant/.test(language) ? 'zh-TW' : 'zh-CN') : language.startsWith('ja') ? 'ja' : language.startsWith('ko') ? 'ko' : 'en';
-  const text = copy[locale];
+  const page = new URL(location.href);
+  const [token, hint, extra] = page.hash.slice(1).split('?');
+  const app = hint === undefined ? 'cindy' : /^app=(aibert(?:cn|dev)?|cindy(?:cn|dev)?)$/.exec(hint)?.[1];
+  const legacy = app?.startsWith('cindy');
+  const product = legacy ? 'Cindy' : 'AIbert';
+  const text = copy[locale].map(message => message.replaceAll('Cindy', product));
   // Platform-specific next steps: only mobile automatically recognizes clipboard invitations.
   const guidance = {
     'en': ['Join a shared task in Cindy','Open the app to continue working with your teammate.','Didn’t open?', 'Then open Cindy and confirm to join.', 'Then paste it in Cindy to join manually.', 'Copied. Open Cindy to see the invitation and confirm to join.', 'Copied. Go to Cindy → Settings → Shared tasks → Join shared task and paste the link.', 'Still need help?', 'If no invitation appears, go to Cindy → Settings → Shared tasks → Join shared task and paste the link.', 'Go to Cindy → Settings → Shared tasks → Join shared task and paste the link.', 'Open Cindy'],
@@ -37,20 +42,17 @@ export const invitationScript = String.raw`(() => {
     'zh-TW': ['在 Cindy 中加入共享任務','開啟 App，繼續與夥伴一起完成任務。','沒有開啟？','再開啟 Cindy，確認即可加入。','前往 Cindy，貼上連結手動加入。','已複製。現在開啟 Cindy，會提示你確認加入。','已複製。前往 Cindy → 設定 → 共享任務 → 加入共享任務，貼上連結。','仍無法加入？','若開啟 App 後沒有出現邀請提示，前往 Cindy → 設定 → 共享任務 → 共享管理 → 加入共享任務，貼上連結。','前往 Cindy → 設定 → 共享任務 → 加入共享任務，貼上連結。','開啟 Cindy'],
     'ja': ['Cindy で共有タスクに参加','アプリを開いて、パートナーとタスクを続けましょう。','開きませんでしたか？','Cindy を開き、参加を確認してください。','Cindy でリンクを貼り付けて参加してください。','コピーしました。Cindy を開くと招待が表示され、参加を確認できます。','コピーしました。Cindy → 設定 → 共有タスク → 共有タスクに参加でリンクを貼り付けてください。','参加できない場合','招待が表示されない場合は、Cindy → 設定 → 共有タスク → 共有管理 → 共有タスクに参加でリンクを貼り付けてください。','Cindy → 設定 → 共有タスク → 共有タスクに参加でリンクを貼り付けてください。','Cindy を開く'],
     'ko': ['Cindy에서 공유 작업 참여','앱을 열고 동료와 함께 작업을 이어가세요.','열리지 않나요?','Cindy를 열고 참여를 확인하세요.','Cindy에서 링크를 붙여넣어 직접 참여하세요.','복사했습니다. Cindy를 열면 초대가 표시되고 참여를 확인할 수 있습니다.','복사했습니다. Cindy → 설정 → 공유 작업 → 공유 작업 참여에서 링크를 붙여넣으세요.','아직 참여할 수 없나요?','초대가 표시되지 않으면 Cindy → 설정 → 공유 작업 → 공유 관리 → 공유 작업 참여에서 링크를 붙여넣으세요.','Cindy → 설정 → 공유 작업 → 공유 작업 참여에서 링크를 붙여넣으세요.','Cindy 열기']
-  }[locale];
+  }[locale].map(message => message.replaceAll('Cindy', product));
   const el = id => document.getElementById(id);
   document.documentElement.lang = locale;
-  document.title = 'Cindy · ' + text[0];
+  document.title = product + ' · ' + text[0];
   ['title', 'intro', 'open', 'copy', 'download'].forEach((id, index) => { el(id).textContent = text[index]; });
-  const page = new URL(location.href);
-  const [token, hint, extra] = page.hash.slice(1).split('?');
-  const app = hint === undefined ? 'cindy' : /^app=(cindy|cindycn|cindydev)$/.exec(hint)?.[1];
   const suffix = '/shared-task/join';
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(page.hostname);
   if (!/^[A-Za-z0-9_-]{43}$/.test(token) || !app || extra !== undefined || page.search || !page.pathname.endsWith(suffix) || (page.protocol !== 'https:' && !(page.protocol === 'http:' && loopback))) {
     el('title').textContent = text[6];
     el('intro').textContent = text[5];
-    document.title = 'Cindy';
+    document.title = product;
     return;
   }
   const server = page.origin + page.pathname.slice(0, -suffix.length);
@@ -61,9 +63,10 @@ export const invitationScript = String.raw`(() => {
   el('helpTitle').textContent = guidance[7];
   el('helpBody').textContent = guidance[mobile ? 8 : 9];
   // The originating build supplies a closed-set app hint. It cannot supply a redirect URL.
-  const scheme = mobile ? app : 'cindy';
+  const scheme = mobile ? app : legacy ? 'cindy' : 'aibert';
   el('open').href = scheme + (mobile ? '://shared-session' : '://shared-task/join') + '?invitation=' + encodeURIComponent(token) + '&server=' + encodeURIComponent(server);
-  el('download').href = app === 'cindycn' ? 'https://cindy.com.cn' : 'https://cindy.app';
+  el('download').hidden = !legacy;
+  if (legacy) el('download').href = app === 'cindycn' ? 'https://cindy.com.cn' : 'https://cindy.app';
   el('actions').hidden = false;
   el('copy').addEventListener('click', async () => {
     try {
@@ -78,6 +81,6 @@ export const invitationScript = String.raw`(() => {
   setTimeout(() => {
     el('title').textContent = guidance[0];
     el('intro').textContent = guidance[1];
-    document.title = 'Cindy · ' + guidance[0];
+    document.title = product + ' · ' + guidance[0];
   }, 1500);
 })();`;

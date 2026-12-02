@@ -322,7 +322,7 @@ async function fetchJobCards(page, input) {
 //
 // The fix: surface `null` instead of `''` for missing/failed rows, set
 // `detail_error` to a short reason ("no url" / "fetch failed: <message>" /
-// "missing description"). Cindy returns these details only to the caller,
+// "missing description"). AIbert returns these details only to the caller,
 // without duplicating browsing activity in host logs. Successful rows have `detail_error: null`.
 async function enrichJobDetails(page, jobs) {
     const enriched = [];

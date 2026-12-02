@@ -16,8 +16,8 @@ import {
   storedCustomProviderId,
   type CustomProviderConfig,
   type ProviderView,
-} from '@cindy/model-providers';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/model-providers';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

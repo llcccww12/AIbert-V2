@@ -1,7 +1,7 @@
 /**
  * Pi filesystem customization scanner.
  *
- * Pi reads user skills from ~/.agents/skills in Cindy sessions. Project skills
+ * Pi reads user skills from ~/.agents/skills in AIbert sessions. Project skills
  * live in {cwd}/.pi/skills and in every .agents/skills directory from cwd up to
  * the nearest Git repository root. Project discovery is only a preview until
  * Pi's runtime catalog confirms a skill was loaded.

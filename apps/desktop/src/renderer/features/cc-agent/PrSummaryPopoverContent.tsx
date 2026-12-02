@@ -27,7 +27,7 @@ import {
   prNumberLabel,
   sessionPrUrl,
   type PrIdentity,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 
 import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';
@@ -39,7 +39,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { PrStatusKind, PrStatusResult } from '@/lib/gitContext.types';
-import type { useSessionPrCard } from '@/cindy-brain/useSessionPrCard';
+import type { useSessionPrCard } from '@/plugin-runtime/useSessionPrCard';
 import { GithubSetupDialog } from './GithubSetupDialog';
 
 export type SessionPrCard = NonNullable<ReturnType<typeof useSessionPrCard>>;

@@ -47,7 +47,7 @@ function formatBytes(bytes: number): string {
 }
 /** Where the original is and how to get it; shown inside the untrusted attachment data block. */
 function originalPointer(messageId: string, attachmentGuid: string): string {
-  return `message_id=${messageId}，attachment_guid=${attachmentGuid}；可用 cindy_imessage.fetch_attachment 取原件`;
+  return `message_id=${messageId}，attachment_guid=${attachmentGuid}；可用 aibert_imessage.fetch_attachment 取原件`;
 }
 
 export interface BlueBubblesConfig {

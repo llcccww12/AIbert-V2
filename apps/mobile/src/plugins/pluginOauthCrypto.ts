@@ -1,7 +1,7 @@
 import { ed25519, x25519 } from "@noble/curves/ed25519";
 import { hkdf } from "@noble/hashes/hkdf";
 import { sha256 } from "@noble/hashes/sha256";
-import { PLUGIN_OAUTH_SEALED_MAX_BYTES, isPluginOauthBox } from "@cindy/device-link";
+import { PLUGIN_OAUTH_SEALED_MAX_BYTES, isPluginOauthBox } from "@aibert/device-link";
 /** Bounded UTF-8 helpers work without TextEncoder/TextDecoder on Hermes. */
 export function oauthUtf8Bytes(value: string): Uint8Array {
   const encoded = encodeURIComponent(value),

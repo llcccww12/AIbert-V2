@@ -122,10 +122,10 @@ describe('Maker: agent on another computer', () => {
     expect(store.rows.get('task-1')?.agentDeviceId).toBe('dev-b');
     // 发送边界据此判断供应商目录在对端，不能拿本机目录裁决。
     expect(session.agentDeviceId).toBe('dev-b');
-    // 那台的 Cindy 不能转发对话截断时不提供回退(文件按本机保存点回退，对话在那台截断)。
+    // 那台的 AIbert 不能转发对话截断时不提供回退(文件按本机保存点回退，对话在那台截断)。
     expect(session.capabilities.rewind).toMatchObject({
       supported: false,
-      message: expect.stringMatching(/Update Cindy on the computer running the agent/),
+      message: expect.stringMatching(/Update AIbert on the computer running the agent/),
     });
     await maker.shutdown();
   });

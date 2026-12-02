@@ -6,8 +6,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { parseRemoteActionInvokeRequest } from '@cindy/device-link';
-import { parseLocalPluginShareSnapshot } from '@cindy/plugin-protocol';
+import { parseRemoteActionInvokeRequest } from '@aibert/device-link';
+import { parseLocalPluginShareSnapshot } from '@aibert/plugin-protocol';
 import { createIpcError } from '../../../../shared/ipc-errors';
 import { LocalPluginShareView } from '../LocalPluginShareView';
 import type { CatalogDeviceControl } from '../PluginDevicePicker';

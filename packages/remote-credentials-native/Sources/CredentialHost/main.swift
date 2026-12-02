@@ -1,5 +1,5 @@
 import Foundation
-import CindyRemoteCredentials
+import AIbertRemoteCredentials
 import DesktopNativeCaller
 
 #if os(macOS)
@@ -16,7 +16,7 @@ struct CredentialHostMain {
     application.run()
   }
   static func serve() async {
-    guard let caller = DesktopInputCaller.authenticate(resourceName: "cindy-macos-remote-credentials",
+    guard let caller = DesktopInputCaller.authenticate(resourceName: "aibert-macos-remote-credentials",
       developmentExecutable: "CREDENTIAL_HOST_DEVELOPMENT_EXECUTABLE"),
       CommandLine.arguments.count == 2, CommandLine.arguments[1].hasPrefix("/") else { exit(77) }
     let host = HostCredentialServer(directory: URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true))

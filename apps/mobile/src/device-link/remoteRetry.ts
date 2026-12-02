@@ -2,4 +2,4 @@ export {
   isTransientRemoteError,
   withTransientRemoteRetry,
   type RemoteRetryOptions,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';

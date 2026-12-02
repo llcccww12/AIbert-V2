@@ -2,15 +2,15 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-import { isReviewSensitiveCredentialPath } from '@cindy/maker-core';
+import { isReviewSensitiveCredentialPath } from '@aibert/maker-core';
 import { and, desc, eq, inArray, isNull, lt, ne, notLike, or } from 'drizzle-orm';
 
 import { getDbClient } from '../localDb/client/current.js';
 import { visibleMessageTextForConversationSearch } from '../localDb/conversationSearch.pure.js';
 import { messages } from '../localDb/schema.js';
 import * as imageCacheStore from '../imageCacheStore.desktop.js';
-import * as cindyChatAttachments from '../cindy-media/chatAttachments.js';
-import * as cindyMediaBlobStore from '../cindy-media/blobStore.desktop.js';
+import * as cindyChatAttachments from '../local-media/chatAttachments.js';
+import * as cindyMediaBlobStore from '../local-media/blobStore.desktop.js';
 import { readReviewBranchDiff, readReviewData } from '../git-review/ipc.js';
 import { getTurnChangeSets, listTurnChangeSets } from '../turn-change-set/store.js';
 import type { TurnChangeSetDetail } from '../../shared/turnChangeSet.js';

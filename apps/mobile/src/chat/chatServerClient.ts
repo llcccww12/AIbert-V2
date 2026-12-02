@@ -1,23 +1,23 @@
-import { botGroupMentionAudience } from '@cindy/maker-shared/botGroupMentions';
-import { BOT_GROUP_PERSONAL_REPLIES_ENABLED, chatGroupNotificationPreference, botGroupStopRunEpoch, canStopBotGroupWork, canStopBotGroupPlan } from '@cindy/maker-shared/botGroupChat';
-import { readBotGroupProcessCard, type BotGroupMention } from '@cindy/maker-shared/botGroupChat';
-import type { ChatMaskAction, ChatMaskState, ChatMaskMention, ChatGroupNotificationMode } from '@cindy/maker-shared/botGroupChat';
-import { teammateChatActivity, type TeammateActivity } from '@cindy/maker-shared/teammate-status';
-import { inferBotTemplatePresetId } from '@cindy/maker-shared/bot-template-preset';
-import { parseChatInvitationShareId, parseChatInvitationToken } from '@cindy/device-link';
+import { botGroupMentionAudience } from '@aibert/maker-shared/botGroupMentions';
+import { BOT_GROUP_PERSONAL_REPLIES_ENABLED, chatGroupNotificationPreference, botGroupStopRunEpoch, canStopBotGroupWork, canStopBotGroupPlan } from '@aibert/maker-shared/botGroupChat';
+import { readBotGroupProcessCard, type BotGroupMention } from '@aibert/maker-shared/botGroupChat';
+import type { ChatMaskAction, ChatMaskState, ChatMaskMention, ChatGroupNotificationMode } from '@aibert/maker-shared/botGroupChat';
+import { teammateChatActivity, type TeammateActivity } from '@aibert/maker-shared/teammate-status';
+import { inferBotTemplatePresetId } from '@aibert/maker-shared/bot-template-preset';
+import { parseChatInvitationShareId, parseChatInvitationToken } from '@aibert/device-link';
 import type { ChatInviteShares } from './chatInviteShare';
-import { createConversationListState } from '@cindy/maker-shared/chatConversationList';
-import type { ChatHistory, ChatHistoryBatch } from '@cindy/maker-shared/chat-history';
-import { isBotGroupAssistantDeviceWait, isBotGroupAssistantNoticeHidden, isBotGroupAssistantWaitPrivate, type BotGroupAssistantDeviceWait, BOT_GROUP_ASSISTANT_AVATAR, readBotGroupAssistantNotice, groupAssistantNoticeCode, groupAssistantNoticeReason, readBotGroupCapabilityNotice, botGroupMessageSummaryText, botGroupQuoteFromMessage, buildBotGroupQuoteCard, readBotGroupExecutionFailure, readBotGroupLiveTaskCard, readBotGroupQuote, readBotGroupQuoteCard, readBotGroupTaskCard, readImportedBotGroupRuntimeFailureCode, type BotGroupAttachment, type BotGroupMemberView, type BotGroupMessageView, type BotGroupRemoteChatData } from '@cindy/maker-shared/botGroupChat';
-import { chatGroupMemberName as memberName, chatGroupOwnerName, botGroupActivityAt, latestBotGroupMessage, botGroupExecutionFailureBatches, projectBotGroupExecutionFailures, extractBotGroupThreadCodeRefsFromMessages, describeBotGroupThreadRootFallback } from '@cindy/maker-shared/botGroupPresentation';
+import { createConversationListState } from '@aibert/maker-shared/chatConversationList';
+import type { ChatHistory, ChatHistoryBatch } from '@aibert/maker-shared/chat-history';
+import { isBotGroupAssistantDeviceWait, isBotGroupAssistantNoticeHidden, isBotGroupAssistantWaitPrivate, type BotGroupAssistantDeviceWait, BOT_GROUP_ASSISTANT_AVATAR, readBotGroupAssistantNotice, groupAssistantNoticeCode, groupAssistantNoticeReason, readBotGroupCapabilityNotice, botGroupMessageSummaryText, botGroupQuoteFromMessage, buildBotGroupQuoteCard, readBotGroupExecutionFailure, readBotGroupLiveTaskCard, readBotGroupQuote, readBotGroupQuoteCard, readBotGroupTaskCard, readImportedBotGroupRuntimeFailureCode, type BotGroupAttachment, type BotGroupMemberView, type BotGroupMessageView, type BotGroupRemoteChatData } from '@aibert/maker-shared/botGroupChat';
+import { chatGroupMemberName as memberName, chatGroupOwnerName, botGroupActivityAt, latestBotGroupMessage, botGroupExecutionFailureBatches, projectBotGroupExecutionFailures, extractBotGroupThreadCodeRefsFromMessages, describeBotGroupThreadRootFallback } from '@aibert/maker-shared/botGroupPresentation';
 import type { HostedRemoteCollectionItem } from '@/device-link/remoteResources';
 // The app's `@/i18n` sets up this default instance; importing it here would pull React bindings into a plain client.
 import i18next from 'i18next';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/i18n/locale';
 import { mobileMarkdownPreviewText } from '@/session/messageMarkdown';
-import { buildBotGroupThreadShareCard, botGroupThreadShareOperationId, readBotGroupThreadShareCard, type BotGroupThreadShareView, type BotGroupThreadSummary } from '@cindy/maker-shared/botGroupChat';
+import { buildBotGroupThreadShareCard, botGroupThreadShareOperationId, readBotGroupThreadShareCard, type BotGroupThreadShareView, type BotGroupThreadSummary } from '@aibert/maker-shared/botGroupChat';
 import type { RemoteSerializedAttachment } from '@/session/types';
-import type { BotGroupPlanView } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupPlanView } from '@aibert/maker-shared/botGroupChat';
 import { noteChatServerMediaAuthorized } from './chatServerMediaCache';
 
 

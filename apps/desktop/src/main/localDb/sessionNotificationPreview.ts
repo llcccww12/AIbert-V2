@@ -6,7 +6,7 @@ import { isTopLevelTitleAssistant } from './latestMessageText.logic.js';
 import { extractText } from '../sessionTaskSummary.logic.js';
 import { selectNotificationReply } from './sessionNotificationPreview.logic.js';
 import { notificationAvatar } from '../notificationAvatar.js';
-import type { NotifySender } from '@cindy/device-link';
+import type { NotifySender } from '@aibert/device-link';
 
 export interface SessionNotificationPreview {
   teammateName?: string;

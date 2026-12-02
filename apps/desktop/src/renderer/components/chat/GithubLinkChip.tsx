@@ -29,8 +29,8 @@ import {
   Tag,
   type LucideIcon,
 } from 'lucide-react';
-import { prStatusKey } from '@cindy/maker-shared';
-import { externalLinkLabel, type ExternalLinkInfo } from '@cindy/maker-shared/external-link';
+import { prStatusKey } from '@aibert/maker-shared';
+import { externalLinkLabel, type ExternalLinkInfo } from '@aibert/maker-shared/external-link';
 
 import { usePrActions, usePrStatuses } from '@/contexts/PrRefsContext';
 import { parsePrLinkUrl } from '@/features/cc-agent/PrSummaryPopoverContent';

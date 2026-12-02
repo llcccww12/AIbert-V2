@@ -16,10 +16,10 @@ import { invokeModelCatalog } from '@/lib/invokeModelCatalog';
 import { parseModelCatalogKey } from '../../shared/controlledModelCatalog';
 
 import { CONTROLLER_CAPABILITY_PROVIDER_LOGO_KINDS_V2, MetadataSnapshotExpiry, readProviderMetadataContinuity, isProviderAccessDeniedError,
-  type ProviderMetadataContinuity } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers';
-import { defaultEffortForCapabilities } from '@cindy/model-providers';
-import { isTransientRemoteError, isDeviceUnresponsiveRemoteError } from '@cindy/maker-shared/device-link-contract';
+  type ProviderMetadataContinuity } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers';
+import { defaultEffortForCapabilities } from '@aibert/model-providers';
+import { isTransientRemoteError, isDeviceUnresponsiveRemoteError } from '@aibert/maker-shared/device-link-contract';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 
 import { createLogger } from '@/lib/logger';

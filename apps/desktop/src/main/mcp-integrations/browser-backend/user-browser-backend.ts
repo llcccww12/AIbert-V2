@@ -20,8 +20,8 @@
 import { randomUUID } from 'node:crypto';
 import fsSync from 'node:fs';
 import path from 'node:path';
-import { RecipeBrowserSessions } from '@cindy/browser-control-runtime';
-import { buildDomReadSource } from '@cindy/browser-control-runtime/dom-read';
+import { RecipeBrowserSessions } from '@aibert/browser-control-runtime';
+import { buildDomReadSource } from '@aibert/browser-control-runtime/dom-read';
 import type {
   BrowserExtensionBridge,
   BrowserExtensionClientInfo,

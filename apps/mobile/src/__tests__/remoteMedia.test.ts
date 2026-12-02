@@ -564,7 +564,7 @@ describe("mobile remote media", () => {
 // Unit: existing stream test only exercised release, not native idle shutdown.
 // Jump the clock past five minutes, then drive one real production poll.
 it('keeps a leased file player alive across native idle expiry, then closes on release', async () => {
-  const { openNativeByteStream } = await import('@cindy/agent-net/portable');
+  const { openNativeByteStream } = await import('@aibert/agent-net/portable');
   const { recordPeerMediaPlayback } = await import('@/device-link/peerFileRegistry');
   vi.useFakeTimers();
   const command = vi.fn(async (request: { op: string }) => request.op === 'httpMediaStart'

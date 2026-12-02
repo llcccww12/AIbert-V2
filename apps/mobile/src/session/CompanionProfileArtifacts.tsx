@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useGuardedPush } from "@/utils/useGuardedPush";
 import { useTranslation } from "react-i18next";
-import type { BotDelegationListResult } from "@cindy/maker-shared/botDelegation";
+import type { BotDelegationListResult } from "@aibert/maker-shared/botDelegation";
 import { Text } from "@/components/AppText";
 import { MainWindowActionButton } from "@/components/MobilePrimitives";
 import { useRemoteCompanionQuery } from "./useRemoteCompanionQuery";

@@ -16,7 +16,7 @@ import { openPluginUiView } from '../openPluginUiView';
 import { type InstalledGhost } from '../../../../../shared/ghost';
 
 const installed = vi.hoisted(() => ({ ghosts: [] as InstalledGhost[] }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ readInstalledGhostsSnapshot: () => installed.ghosts }));
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ readInstalledGhostsSnapshot: () => installed.ghosts }));
 
 vi.mock('../detachedSidebarRouting', () => ({ routeSidebarCommand: vi.fn(async () => 'attached') }));
 

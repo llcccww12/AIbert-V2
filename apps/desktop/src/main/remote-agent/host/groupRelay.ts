@@ -10,8 +10,8 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 
-import { parseProviderSharePeer, REMOTE_AGENT_GROUP_SWITCH_STATE_KEY, type RemoteAgentErrorInfo } from '@cindy/device-link';
-import { isTerminalAgentErrorEvent, type AgentEvent } from '@cindy/maker-core';
+import { parseProviderSharePeer, REMOTE_AGENT_GROUP_SWITCH_STATE_KEY, type RemoteAgentErrorInfo } from '@aibert/device-link';
+import { isTerminalAgentErrorEvent, type AgentEvent } from '@aibert/maker-core';
 
 /** 受邀者在组内电脑上的不透明键(32 位十六进制)。 */
 export function relayKeyFor(guestController: string): string {

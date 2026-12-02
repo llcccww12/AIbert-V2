@@ -4,14 +4,14 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { GhostHandoffStore } from '../../cindy-brain/handoffStore';
-import { GhostCardService } from '../../cindy-brain/cardService';
-import { GhostNetworkSlot } from '../../cindy-brain/networkSlot';
+import { GhostHandoffStore } from '../../plugin-runtime/handoffStore';
+import { GhostCardService } from '../../plugin-runtime/cardService';
+import { GhostNetworkSlot } from '../../plugin-runtime/networkSlot';
 import type { GhostSetupAssessment, InstalledGhost } from '../../../shared/ghost';
-import { createBlobStore } from '../../cindy-media/blobStore';
-import { GhostSetupCoordinator } from '../../cindy-brain/ghostSetupCoordinator';
-import { GhostSetupChangeBus } from '../../cindy-brain/ghostSetupChangeBus';
-import { GhostSetupInteractionBridge } from '../../cindy-brain/ghostSetupInteractionBridge';
+import { createBlobStore } from '../../local-media/blobStore';
+import { GhostSetupCoordinator } from '../../plugin-runtime/ghostSetupCoordinator';
+import { GhostSetupChangeBus } from '../../plugin-runtime/ghostSetupChangeBus';
+import { GhostSetupInteractionBridge } from '../../plugin-runtime/ghostSetupInteractionBridge';
 
 // Unit regression #10649: real coordinator/cards and handoff, not a successful
 // dispatcher mock. A missing required account must finish setup before any copy
@@ -140,9 +140,9 @@ it.each(['disk-file', 'disk-image', 'cached-paste', 'bad-size', 'invalid-media',
     if (mode.startsWith('provider-error')) return { isError: true, content: [] };
     if (media) {
       expect(args.attachments).toEqual([hash]);
-      expect(args).not.toHaveProperty('cindy_handoff_files');
+      expect(args).not.toHaveProperty('aibert_handoff_files');
     } else {
-      const [file] = args.cindy_handoff_files as { ref: string; size: number }[];
+      const [file] = args.aibert_handoff_files as { ref: string; size: number }[];
       expect(file!.size).toBe(bytes.length);
       expect(await handoff.read('local__parse', file!.ref)).toMatchObject({ bytes });
       expect(await handoff.read('other__parse', file!.ref)).toBeNull();
@@ -154,7 +154,7 @@ it.each(['disk-file', 'disk-image', 'cached-paste', 'bad-size', 'invalid-media',
   try {
     await fs.writeFile(source, bytes);
     const pending = callPluginAttachmentProvider({ instance: 'local__parse', bytes, handoffDeclared: !media,
-      args: { attachments: ['declared-media'], cindy_handoff_files: ['forged'], attachment: {
+      args: { attachments: ['declared-media'], aibert_handoff_files: ['forged'], attachment: {
         name: media ? 'clipboard.png' : 'picked.txt', size: bytes.length + (mode === 'bad-size' ? 1 : 0),
         mimeType: media || mode === 'invalid-media' ? 'image/png' : 'text/plain',
       } },
@@ -188,7 +188,7 @@ it.each([
   try {
     await fs.writeFile(source, bytes);
     const call = vi.fn(async (args: Record<string, unknown>) => {
-      const [file] = args.cindy_handoff_files as { ref: string }[];
+      const [file] = args.aibert_handoff_files as { ref: string }[];
       expect(await handoff.read('local__parse', file!.ref)).toMatchObject({ bytes });
       return { content: [] };
     });

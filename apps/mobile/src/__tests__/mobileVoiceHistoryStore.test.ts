@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { formatVoiceInputHistoryContext } from '@cindy/voice-input-core';
+import { formatVoiceInputHistoryContext } from '@aibert/voice-input-core';
 import { setSecureItem } from '@/auth/secureStorage';
 
 const secureItems = vi.hoisted(() => new Map<string, string>());

@@ -9,7 +9,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { PiAgent, type Logger } from '@cindy/maker-core';
+import { PiAgent, type Logger } from '@aibert/maker-core';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -18,7 +18,7 @@ import {
   type CodexHttpBridge,
 } from '../codexHttpBridge.desktop.js';
 
-const SERVER_NAMES = ['cindy_orca', 'cindy_memory', 'cindy_helper'];
+const SERVER_NAMES = ['aibert_orca', 'aibert_memory', 'aibert_helper'];
 const ROUNDS = 5;
 const REAL_CLI = process.env.CINDY_MCP_LIFECYCLE_REAL_CLI === '1';
 const PI_BINARY = path.join(
@@ -61,7 +61,7 @@ function initializeBody(id: number): string {
 }
 
 async function initializeSharedConnection(bridge: CodexHttpBridge): Promise<void> {
-  const url = bridge.url('cindy_orca');
+  const url = bridge.url('aibert_orca');
   const headers: Record<string, string> = {
     authorization: `Bearer ${bridge.token}`,
     accept: 'application/json, text/event-stream',

@@ -3,7 +3,7 @@
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件只记录这一项能力的协议约定。
 
 待办、工作台／自动跟进、例行任务与伙伴私信随伙伴 V2 移除（产品规则见
-[伙伴运行时](../../product-rules/cindy-bots-runtime.md)）。新 Host 对旧控制端的稳定应答：
+[伙伴运行时](../../product-rules/bot-runtime.md)）。新 Host 对旧控制端的稳定应答：
 
 - `teammates` 集合动作 `send-message` / `verify-message` / `message-receipt`（跨电脑伙伴私信）返回
   `UNSUPPORTED_CAPABILITY`；升级前排队、尚未派发的 V1 私信在恢复时丢弃。旧私信线程只读可看；

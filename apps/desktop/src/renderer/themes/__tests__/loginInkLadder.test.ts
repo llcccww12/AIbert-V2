@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { cindyDark } from '../builtin/cindy-dark';
-import { cindyLight } from '../builtin/cindy-light';
+import { cindyDark } from '../builtin/aibert-dark';
+import { cindyLight } from '../builtin/aibert-light';
 import { renderOAuthResultPage } from '../../../main/oauthResultPage';
 import { colorRegistry } from '../color-registry';
 import '../colors';

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import { useOptionalAuthUser } from '@/contexts/AuthContext';
 import {
   getDataOwnerGeneration,

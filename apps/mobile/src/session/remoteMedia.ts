@@ -3,11 +3,11 @@ import { peerMediaPlayback } from '@/device-link/peerFileRegistry';
 import { isLocalAgentNetMediaReceipt } from '@/device-link/agentNetLocalMediaReceipt';
 import type { NormalizedToolMedia } from "@/session/messageNormalize";
 import type { RemoteMediaDiskCache } from "./remoteMediaDiskCache";
-import { isCanonicalBase64 } from "@cindy/maker-shared";
+import { isCanonicalBase64 } from "@aibert/maker-shared";
 import {
   isPayloadDesktopLocalMediaUrl,
   isPayloadDirectPreviewableUrl,
-} from "@cindy/maker-shared/payload-summary";
+} from "@aibert/maker-shared/payload-summary";
 import { i18n } from "@/i18n";
 import { errorText } from "@/debug/fileDiagnostics";
 import { mobileDebugLog } from "@/debug/mobileDebugLog";

@@ -15,7 +15,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   clearRateHistoryCache,
   loadCachedRateHistory,
-} from "@cindy/maker-shared/usage-format";
+} from "@aibert/maker-shared/usage-format";
 import { useRunningTokenRateHistory } from "../session/useRunningTokenRateHistory";
 import { RunningTokenRatePopover } from "@/session/RunningTokenRatePopover";
 import {

@@ -1,6 +1,6 @@
-import { normalizePrTrigger } from '@cindy/maker-scheduler/pr-trigger';
+import { normalizePrTrigger } from '@aibert/maker-scheduler/pr-trigger';
 import { projectHandoffPreview } from '../maker-ipc/agentHandoff.js';
-import { richAnswerText } from '@cindy/maker-shared/rich-answer';
+import { richAnswerText } from '@aibert/maker-shared/rich-answer';
 /**
  * chat-data-localization F5：IPC 边界 row ↔ camel/ISO 转换。
  *
@@ -10,13 +10,13 @@ import { richAnswerText } from '@cindy/maker-shared/rich-answer';
  * 目的：让上层 sessionService/messageService 函数签名与原 HTTP 响应字段完全一致，hooks 零改动。
  */
 
-import { DEFAULT_DRAFT_SESSION_TITLE } from '@cindy/maker-shared/session-title';
-import { hasPendingSessionInterruption } from '@cindy/maker-shared/session-activity';
+import { DEFAULT_DRAFT_SESSION_TITLE } from '@aibert/maker-shared/session-title';
+import { hasPendingSessionInterruption } from '@aibert/maker-shared/session-activity';
 import { DESKTOP_VISIBLE_SESSION_SOURCES } from '../../shared/sessionSource.js';
 import { getSessionInterruptionBootAt } from './sessionInterruptionBoot';
-import { stripInternalWebCitations } from '@cindy/maker-shared/internal-citation';
-import { parsePluginSessionSource } from '@cindy/maker-shared/mcp-apps';
-import { PLUGIN_PAGE_ACTIVITY_PHASES, PLUGIN_PAGE_LIST_TEXT_MAX_CHARS, type PluginPageActivityPhase } from '@cindy/plugin-protocol';
+import { stripInternalWebCitations } from '@aibert/maker-shared/internal-citation';
+import { parsePluginSessionSource } from '@aibert/maker-shared/mcp-apps';
+import { PLUGIN_PAGE_ACTIVITY_PHASES, PLUGIN_PAGE_LIST_TEXT_MAX_CHARS, type PluginPageActivityPhase } from '@aibert/plugin-protocol';
 import { projectMcpAppHistory } from '../mcp-apps/history.js';
 import { markdownPreviewText } from '../../shared/markdownPreviewText.js';
 import {
@@ -63,9 +63,9 @@ import type {
   ScriptCapability,
   PreRunHookRunResult,
   PreRunPluginFailureAction,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 // 子路径只加载这一份无依赖的格式校验，不引入引擎。
-import { normalizeScheduleWebhookSource, type ScheduleWebhookSource } from '@cindy/maker-scheduler/webhook-formats';
+import { normalizeScheduleWebhookSource, type ScheduleWebhookSource } from '@aibert/maker-scheduler/webhook-formats';
 import { normalizeSessionSource } from '../../shared/sessionSource.js';
 import type { SessionSource } from '../../shared/sessionSource.js';
 import { normalizeWorkingDirForStorage } from '../../shared/workingDir.js';
@@ -148,7 +148,7 @@ export type SessionRowWithCount = SessionRow & {
   orcaLeadSessionId?: string | null;
   pluginSessionJson?: string | null;
   companion?: Session['companion'];
-  tags?: import('@cindy/maker-shared').TaskTag[];
+  tags?: import('@aibert/maker-shared').TaskTag[];
   messageCount: number;
   latestMessageContent?: string | null;
   latestMessageExtract?: string | null;

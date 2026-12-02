@@ -2,7 +2,7 @@
  * Bash 模拟桌面键鼠守卫 hook (PreToolUse)。
  *
  * 解决问题:
- *   cindy_computer 拒绝输入(Electron 文本框、模拟器窗口、系统 sheet)后,模型会退到
+ *   aibert_computer 拒绝输入(Electron 文本框、模拟器窗口、系统 sheet)后,模型会退到
  *   `osascript … keystroke`、剪贴板 ⌘V、`cliclick`、自写 CGEvent 脚本或直接调
  *   cua-driver CLI。这些路径不认目标窗口、不认密码框、不给远程输入和正在用电脑的
  *   人让路,2026-10-31 复盘里真实打进了别的窗口(CU-014)。桌面输入只有一个入口。
@@ -10,7 +10,7 @@
  * 行为:
  *   1. PreToolUse 阶段拿到 Bash 的 tool_input.command
  *   2. 命中 maker-core 共用判定 isShellDesktopInputCommand → permissionDecision=deny,
- *      理由指向 cindy_computer;其余命令原样放行,不改写
+ *      理由指向 aibert_computer;其余命令原样放行,不改写
  *   3. Computer Use 未开启时同样拒绝,理由改为「请在设置里开启 Computer Use」:shell 模拟
  *      按键在任何档位都不是桌面操作的入口(2026-10-31 实测:关着 Computer Use 的沙箱里
  *      一条 keystroke 照样打进了前台窗口)
@@ -31,12 +31,12 @@ import type {
   HookEvent,
   PreToolUseHookInput,
 } from '@anthropic-ai/claude-agent-sdk';
-import type { Logger } from '@cindy/maker-core';
+import type { Logger } from '@aibert/maker-core';
 import {
   isShellDesktopInputCommand,
   SHELL_DESKTOP_INPUT_DENIAL_CODE,
   SHELL_DESKTOP_INPUT_DENIAL_REASON,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 const BASH_TOOL_NAME = 'Bash';
 
@@ -45,9 +45,9 @@ export const SHELL_DESKTOP_INPUT_DISABLED_REASON =
   '(osascript System Events keystroke/click, cliclick, CGEvent scripts, the cua-driver CLI ignore the target ' +
   'window and the person using this computer). Cindy Computer automation is disabled in Settings > Automation, so there is no ' +
   'desktop input entry in this task. Tell the person this step needs Computer automation. ' +
-  'Call cindy_helper get_settings_link with page=computer-use and show its device-bound Markdown link (macOS also asks for ' +
+  'Call aibert_helper get_settings_link with page=computer-use and show its device-bound Markdown link (macOS also asks for ' +
   'Accessibility and Screen Recording there), then send the next message or start a new task so the ' +
-  'cindy_computer tools appear. See cindy_helper get_capabilities({key:"computer-use"}).';
+  'aibert_computer tools appear. See aibert_helper get_capabilities({key:"computer-use"}).';
 
 export function createDesktopInputShellGuardHooks(
   isComputerUseEnabled: () => boolean,
@@ -78,7 +78,7 @@ export function createDesktopInputShellGuardHooks(
     }
     // Never log the command: the text being typed (`keystroke "…"`) is often exactly the
     // secret or message the model could not enter securely. Id and size are enough.
-    logger?.warn('shell desktop input denied; cindy_computer is the only desktop input entry', {
+    logger?.warn('shell desktop input denied; aibert_computer is the only desktop input entry', {
       toolUseId: pre.tool_use_id,
       commandLength: command.length,
       computerUseEnabled: enabled,

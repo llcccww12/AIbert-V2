@@ -14,7 +14,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import * as sessionService from '@/lib/sessionService';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';

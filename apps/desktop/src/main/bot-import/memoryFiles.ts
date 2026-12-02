@@ -1,6 +1,6 @@
 import { isUtf8 } from 'node:buffer';
 import type { ImportFile } from './types.js';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
 
 /** Memory trees also contain JSON, backups and extensionless notes. Classify
  * their bytes, not their suffix; empty delivery/lock markers are archived without creating searchable memory text. */

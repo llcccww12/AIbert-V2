@@ -38,7 +38,7 @@ import {
   resolveRemoteText,
   type PluginPageSurface,
   type RemoteResource,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { Text, TextInput } from "@/components/AppText";
 import { useAuth } from "@/auth/AuthContext";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
@@ -287,7 +287,7 @@ function PluginDirectory() {
   const detailGeneration = useRef(0),
     recentTouched = useRef(false);
   const recentOwner = useRef(getMobileAuthOwner()).current;
-  const recentKey = `cindy.pluginRecent.v1.${recentOwner.accountKey}`;
+  const recentKey = `aibert.pluginRecent.v1.${recentOwner.accountKey}`;
   useEffect(() => {
     let disposed = false;
     void AsyncStorage.getItem(recentKey)

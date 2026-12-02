@@ -6,7 +6,7 @@ import test from 'node:test';
 import { setImmediate as nextTurn } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
 import { createHeadlessPluginSandbox } from './chromium-sandbox.ts';
-import { createSubscriptionGatewayReader } from '../../../desktop/src/main/cindy-brain/runtimePluginHostCore.ts';
+import { createSubscriptionGatewayReader } from '../../../desktop/src/main/plugin-runtime/runtimePluginHostCore.ts';
 import { installedGhostStoragePart } from '../../../desktop/src/shared/pluginIdentity.ts';
 
 const plugin = { manifest: { id: 'fixture', name: 'Fixture', version: '1.0.0', entry: 'main.js',

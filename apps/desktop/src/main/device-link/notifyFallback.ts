@@ -10,7 +10,7 @@
  *   里的手机（在后台、此刻离线的也在，agentNetListedPhones）；两边都没有的（列表还没读到过的新手机）这时收不到。
  * 只在允许旧连接时由调用方发出（「仅使用 Agent-Net」时没有 Device Link 中转连接，不补发：那条路服务端看得见内容）。
  */
-import type { NotifyPayload } from '@cindy/device-link';
+import type { NotifyPayload } from '@aibert/device-link';
 
 export function notifyOutsideAgentNet(payload: NotifyPayload, sentOnAgentNet: boolean, covered: ReadonlySet<string>,
   phones: readonly string[], selfDeviceId: string | null): NotifyPayload[] {

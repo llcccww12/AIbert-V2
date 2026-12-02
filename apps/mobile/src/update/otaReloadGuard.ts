@@ -19,7 +19,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const STORAGE_KEY = 'cindy.mobile.update.reloadGuard';
+const STORAGE_KEY = 'aibert.mobile.update.reloadGuard';
 
 /**
  * 同一个 update 允许的 reload 次数上限。正常路径下一次就够:reload 后新 bundle 生效,

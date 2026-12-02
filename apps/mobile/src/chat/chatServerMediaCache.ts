@@ -1,4 +1,4 @@
-import type { BotGroupAttachment } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupAttachment } from '@aibert/maker-shared/botGroupChat';
 import {
   getMobileAuthOwner,
   subscribeMobileAuthOwner,

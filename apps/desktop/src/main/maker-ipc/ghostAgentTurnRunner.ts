@@ -1,6 +1,6 @@
-import type { SessionMeta } from '@cindy/maker-core';
-import { sanitizeSourceName } from '@cindy/maker-shared/message-source';
-import type { GhostAgentTurnRunner, GhostAgentTurnRunResult } from '../cindy-brain/agentSlot.js';
+import type { SessionMeta } from '@aibert/maker-core';
+import { sanitizeSourceName } from '@aibert/maker-shared/message-source';
+import type { GhostAgentTurnRunner, GhostAgentTurnRunResult } from '../plugin-runtime/agentSlot.js';
 
 type GhostAgentSendResult =
   | { ok: true; targetSessionId: string; wakeKind: 'created' | 'resumed' | 'already-active' | 'queued' | 'provisioning' }

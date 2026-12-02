@@ -1,10 +1,10 @@
-import { normalizeProviderRequest } from '@cindy/model-compat';
+import { normalizeProviderRequest } from '@aibert/model-compat';
 import { createHash } from 'node:crypto';
-import type { Effort, ProviderModelRecord } from '@cindy/model-providers';
+import type { Effort, ProviderModelRecord } from '@aibert/model-providers';
 import { reconcileOutboundReasoningEffort } from './outbound-reasoning-effort.js';
 import { createPiProviderFetch, nativeBridgeApiKey, NATIVE_BRIDGE_SESSION_HEADER } from './pi-provider-transport.js';
-import { createResponsesHandler, type ResponsesBridgeHandler } from '@cindy/anthropic-responses-bridge';
-import { ChatSseTranslator, classifySystemOrderError, coalesceLeadingSystemMessages, shouldRetrySystemNormalization, translateResponsesRequestWithContext, type ChatBridgeCapabilities, type ResponsesRequest } from '@cindy/responses-chat-bridge';
+import { createResponsesHandler, type ResponsesBridgeHandler } from '@aibert/anthropic-responses-bridge';
+import { ChatSseTranslator, classifySystemOrderError, coalesceLeadingSystemMessages, shouldRetrySystemNormalization, translateResponsesRequestWithContext, type ChatBridgeCapabilities, type ResponsesRequest } from '@aibert/responses-chat-bridge';
 
 /** Reasoning blobs are private to a connection, not to a shared upstream URL. */
 export function claudeProviderReasoningNamespace(url: string, providerId?: string): string {

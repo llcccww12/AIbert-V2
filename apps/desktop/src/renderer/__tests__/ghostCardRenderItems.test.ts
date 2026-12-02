@@ -14,15 +14,15 @@ import { buildRenderItems, buildCachedRenderItems, type RenderItem } from '../co
 import type { ChatMessage } from '@/lib/makerChatStore';
 import { getDataOwnerGeneration, setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { makerChatStore, mapServerMessages } from '@/lib/makerChatStore';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import { createMessagePersistence, type MessagePersistencePorts } from '../../main/messagePersistBroadcaster';
 import { persistSessionStreamEventCore } from '../../main/maker-ipc/sessionEventStreamCore';
-import type { GhostCardSnapshot, GhostCardEntry, GhostLiveCard } from '@/cindy-brain/ghostCardStore';
-import { __resetGhostCardStoreForTest, getGhostCardSnapshot, ingestCardPush } from '@/cindy-brain/ghostCardStore';
+import type { GhostCardSnapshot, GhostCardEntry, GhostLiveCard } from '@/plugin-runtime/ghostCardStore';
+import { __resetGhostCardStoreForTest, getGhostCardSnapshot, ingestCardPush } from '@/plugin-runtime/ghostCardStore';
 import type { TurnChangeSetSummary } from '../../shared/turnChangeSet';
 import { AcpUpdateTranslator } from '../../../../../packages/maker-core/src/agents/acp/translator.js';
 
-const GHOST_TOOL = 'mcp__cindy__ghost_call';
+const GHOST_TOOL = 'mcp__aibert__ghost_call';
 const HASH = 'a'.repeat(64);
 const IMG = `cindy-media://blobs/${HASH}.png`;
 
@@ -153,7 +153,7 @@ describe('ghost_card · live persisted tool identity', () => {
       const rendered = visible();
       expect(rendered.filter(item => item.type === 'ghost_card')).toHaveLength(truncate ? 1 : 0);
       if (!truncate) expect(rendered.some(item => item.type === 'tool_segment')).toBe(true);
-      expect(current?.mcpToolName).toBe(truncate ? 'mcp:cindy:ghost_call' : undefined);
+      expect(current?.mcpToolName).toBe(truncate ? 'mcp:aibert:ghost_call' : undefined);
       expect(current?.remoteContentTruncated).toBeUndefined();
     } finally {
       makerChatStore.purgeSession(id);
@@ -179,9 +179,9 @@ describe('ghost_card · settled 配对', () => {
       },
     });
     const events = [
-      ...translator.handleUpdate({ sessionUpdate: 'tool_call', toolCallId: 'first', name: 'mcp_cindy_ghost_call', title: 'First card', rawInput: { ghost_id: 'first', tool: 'make_card' } }),
-      ...translator.handleUpdate({ sessionUpdate: 'tool_call', toolCallId: 'second', name: 'mcp__cindy__ghost_call', title: 'Second card', rawInput: { ghost_id: 'second', tool: 'make_card' } }),
-      ...translator.handleUpdate({ sessionUpdate: 'tool_call', toolCallId: 'normal', name: 'mcp__cindy__example', title: '读取项目状态', rawInput: {} }),
+      ...translator.handleUpdate({ sessionUpdate: 'tool_call', toolCallId: 'first', name: 'mcp_aibert_ghost_call', title: 'First card', rawInput: { ghost_id: 'first', tool: 'make_card' } }),
+      ...translator.handleUpdate({ sessionUpdate: 'tool_call', toolCallId: 'second', name: 'mcp__aibert__ghost_call', title: 'Second card', rawInput: { ghost_id: 'second', tool: 'make_card' } }),
+      ...translator.handleUpdate({ sessionUpdate: 'tool_call', toolCallId: 'normal', name: 'mcp__aibert__example', title: '读取项目状态', rawInput: {} }),
       ...translator.handleUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'first', status: 'completed' }),
       ...translator.handleUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'second', status: 'completed', rawOutput: { xdt_card_id: 'native-second' } }),
     ];
@@ -190,7 +190,7 @@ describe('ghost_card · settled 配对', () => {
     await drain();
     const messages = mapServerMessages([...rows.values()]);
     expect(messages.find(message => message.toolUseId === 'normal')).toMatchObject({
-      toolName: '读取项目状态', mcpToolName: 'mcp:cindy:example', toolInput: {},
+      toolName: '读取项目状态', mcpToolName: 'mcp:aibert:example', toolInput: {},
     });
     const items = itemsOf(messages, snapshot({ 'receipt-first': readyEntry('first'), 'native-second': readyEntry('second') }));
     expect(items.filter(item => item.type === 'ghost_card').map(item => [item.callId, item.toolCall.toolUseId])).toEqual([
@@ -202,7 +202,7 @@ describe('ghost_card · settled 配对', () => {
   it('renders the Host card returned by a named startup plugin tool', () => {
     const call: ChatMessage = {
       ...mkGhostCall('startup'),
-      toolName: 'mcp__cindy__ghost_start_library_find_529157ba331ac99bbeaa',
+      toolName: 'mcp__aibert__ghost_start_library_find_529157ba331ac99bbeaa',
       toolInput: { args: { query: 'atlas' } },
     };
     const items = itemsOf([call, mkResult('result', 'tu-startup', { xdt_card_id: 'library-card' })],
@@ -216,7 +216,7 @@ describe('ghost_card · settled 配对', () => {
     const alias = 'ghost_start_library_find_529157ba331ac99bbeaa';
     const named: ChatMessage = {
       ...mkGhostCall('named'),
-      toolName: `mcp:cindy:${alias}`,
+      toolName: `mcp:aibert:${alias}`,
       toolInput: { args: { query: 'atlas' } },
     };
     __resetGhostCardStoreForTest();
@@ -481,7 +481,7 @@ describe('ghost_card · in-flight 锚定', () => {
 
   it('renders a Pi card before its tool returns and restores the settled card from old history', () => {
     const sessionId = 'pi-card-regression';
-    const content = { toolUseId: 'tu-pi', toolName: 'cindy_mcp_call_tool', input: {
+    const content = { toolUseId: 'tu-pi', toolName: 'aibert_mcp_call_tool', input: {
       server: 'cindy', tool: 'ghost_call', args: { ghost_id: 'cindy-art', tool: 'show_card' },
     } };
     try {

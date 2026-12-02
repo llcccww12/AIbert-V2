@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { BUNDLED_CATALOG, PROVIDER_MODEL_CATALOG, type Catalog } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, PROVIDER_MODEL_CATALOG, type Catalog } from '@aibert/model-providers';
 import type { DbClient } from '../localDb/client/DbClient.js';
 
 export type Counts = [number, number, number, number];

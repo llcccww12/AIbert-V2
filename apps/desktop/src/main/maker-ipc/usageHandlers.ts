@@ -6,11 +6,11 @@ import { CLAUDE_QUOTA_STATE_READ } from '../../shared/claudeQuotaState';
  * import Electron / runtime config。
  */
 
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import type {
   MobileCodexRateLimitResetResult,
   MobileCodexRateLimitsResult,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 import type { ClaudeSubscriptionUsageSnapshot } from '../../shared/claudeSubscriptionUsage.js';
 import type { XaiSubscriptionUsageSnapshot } from '../../shared/xaiSubscriptionUsage.js';
 import type { ClaudeAccountUsageSnapshot } from '../usage/claudeAccountUsage.js';

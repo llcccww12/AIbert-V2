@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { HostProjectAliasesSnapshot } from '@cindy/maker-shared/project-alias-sync';
+import type { HostProjectAliasesSnapshot } from '@aibert/maker-shared/project-alias-sync';
 import { remoteProjectAliases } from '../../device-link/remoteProjectAliases';
 import {
   getDataOwnerGeneration,

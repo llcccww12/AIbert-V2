@@ -10,13 +10,13 @@ import {
   type SubagentRun,
   type SubagentRunDetail,
   type SubagentRunStatus,
-} from '@cindy/maker-shared/subagent-workspace';
-import { normalizeSubagentObservation } from '@cindy/maker-shared/subagent-observation';
+} from '@aibert/maker-shared/subagent-workspace';
+import { normalizeSubagentObservation } from '@aibert/maker-shared/subagent-observation';
 import {
   normalizeAgentTaskUpdate,
   subagentSpawnResultIndicatesRunning,
   type AgentTaskUpdate,
-} from '@cindy/maker-shared/agent-task';
+} from '@aibert/maker-shared/agent-task';
 import { and, desc, eq, gt, inArray, isNull, lt, ne, notInArray, or, sql, type SQL } from 'drizzle-orm';
 
 import { getDbClient } from './client/current.js';

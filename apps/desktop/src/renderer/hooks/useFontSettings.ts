@@ -14,7 +14,7 @@ import {
   SCALED_TAILWIND_TOKENS,
   TAILWIND_LINE_HEIGHTS,
 } from '../styles/generated/token-mappings';
-import { usePluginAppearance } from '../cindy-brain/usePluginAppearance';
+import { usePluginAppearance } from '../plugin-runtime/usePluginAppearance';
 
 import {
   APPEARANCE_LIMITS,

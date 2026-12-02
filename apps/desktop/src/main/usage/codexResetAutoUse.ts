@@ -1,7 +1,7 @@
 import type {
   CodexResetAutoUseSettings, MobileCodexRateLimitsResult, MobileCodexRateLimitResetResult,
-} from '@cindy/maker-shared/device-link-contract';
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
+} from '@aibert/maker-shared/device-link-contract';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 
 export const DEFAULT_CODEX_RESET_AUTO_USE: Readonly<CodexResetAutoUseSettings> = {
   enabled: false, lowQuota: true, minimumDays: 3, expiring: true, expiryMinutes: 60,

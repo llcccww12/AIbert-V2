@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { readOnlyProviderModels, ReadOnlyProviderModelSection } from '../ReadOnlyProviderModels';
 
 vi.mock('react-i18next', () => ({

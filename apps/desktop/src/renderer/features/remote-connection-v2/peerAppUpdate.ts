@@ -14,8 +14,8 @@ import {
   type PeerAppUpdateErrorCode,
   type PeerAppUpdateRequest,
   type PeerAppUpdateStatus,
-} from '@cindy/device-link';
-import { isCindyApp } from '@cindy/maker-shared/device-list';
+} from '@aibert/device-link';
+import { isAIbertApp } from '@aibert/maker-shared/device-list';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,
@@ -81,7 +81,7 @@ export function isNonDevAppVersion(version: string | null | undefined): boolean 
 /** 该远端设备卡片是否允许探测更新。 */
 export function canProbePeerUpdate(node: TopologyNode): boolean {
   return (
-    isCindyApp(node.app)
+    isAIbertApp(node.app)
     && !node.isMobile
     && node.status !== 'offline'
     && node.status !== 'connecting'

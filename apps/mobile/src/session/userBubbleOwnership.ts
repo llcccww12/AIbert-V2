@@ -1,4 +1,4 @@
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 /**
  * 「我的消息气泡颜色」只染确定是自己发的消息。共享任务里所有 user 消息都右对齐,

@@ -14,7 +14,7 @@ describe('public activity copy', () => {
     expect(phase).toBe('saving-memory');
     const prompt = workingStatusPrompt(phase, 'zh-CN', null);
     expect(prompt).not.toMatch(/SECRET|private|bot_memory/);
-    expect(publicToolPhase('mcp__cindy_memory__call_tool', { name: 'memory_read', args: { filename: '/private/key' } })).toBe('reading-memory');
+    expect(publicToolPhase('mcp__aibert_memory__call_tool', { name: 'memory_read', args: { filename: '/private/key' } })).toBe('reading-memory');
     expect(publicToolPhase('exec', { command: 'memory_write' })).toBe('processing');
     expect(publicToolPhase('untrusted_memory_write', {})).toBe('processing');
   });
@@ -88,7 +88,7 @@ it('uses shared safe command semantics but sends neither command nor target', ()
     ['bash', { command: 'cat private-key.txt > copied.txt' }, 'processing'],
     ['bash', { command: 'curl -X POST https://example.com' }, 'processing'],
     ['bash', { command: 'cat a && rm b' }, 'processing'],
-    ['mcp:cindy_memory:call_tool', { name: 'memory_write', args: { body: 'SECRET' } }, 'saving-memory'],
+    ['mcp:aibert_memory:call_tool', { name: 'memory_write', args: { body: 'SECRET' } }, 'saving-memory'],
   ] as const;
   for (const [tool, input, expected] of cases) {
     const phase = publicToolPhase(tool, input);
@@ -110,7 +110,7 @@ it.each([
   const privateArgs = { filename: '/private/SECRET', body: 'SECRET', sources: ['SECRET'] };
   const calls = [
     ['bot_memory', { action, ...privateArgs }],
-    ['mcp__cindy_memory__call_tool', { name: `memory_${action}`, args: privateArgs }],
+    ['mcp__aibert_memory__call_tool', { name: `memory_${action}`, args: privateArgs }],
     [`mcp__cindy_memory__memory_${action}`, privateArgs],
   ] as const;
   for (const [tool, input] of calls) {

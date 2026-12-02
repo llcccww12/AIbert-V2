@@ -1,6 +1,6 @@
-import { isOpenAiSubscriptionProvider, type Provider } from '@cindy/model-providers';
+import { isOpenAiSubscriptionProvider, type Provider } from '@aibert/model-providers';
 import type { ProviderErrorCode } from './providerErrors.js';
-import type { ProviderBillingCode } from '@cindy/maker-shared/error-redaction';
+import type { ProviderBillingCode } from '@aibert/maker-shared/error-redaction';
 import type { ProviderGroupConfig } from './providerGroup.js';
 
 export function isOpenAiApiEndpoint(value: string): boolean {

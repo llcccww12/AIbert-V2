@@ -1,0 +1,48 @@
+#!/bin/sh
+# Launch the packaged desktop app from PATH. The command name follows the
+# installed edition. Pass one optional path to open it in the app.
+PROG=$(basename "$0")
+SELF="$0"
+
+# 当命令通过 PATH 调用时，$0 可能不带路径（例如 "aibert"），需要先解析为可访问的路径。
+case "$SELF" in
+  */*) ;;
+  *) SELF=$(command -v "$SELF" 2>/dev/null || printf '%s' "$SELF") ;;
+esac
+
+while [ -h "$SELF" ]; do
+  link=$(readlink "$SELF")
+  case "$link" in
+    /*) SELF="$link" ;;
+    *) SELF="$(dirname "$SELF")/$link" ;;
+  esac
+done
+BIN_DIR=$(cd "$(dirname "$SELF")" >/dev/null 2>&1 && pwd)
+APP=$(cd "$BIN_DIR/../../.." >/dev/null 2>&1 && pwd)
+
+# 无参数:仅唤起 / 聚焦 app。
+if [ "$#" -eq 0 ]; then
+  exec open -a "$APP"
+fi
+
+# 只接受单个路径:app 冷启动时目录经 open-file → handleIncomingOpenFolder 落地,
+# main 侧只有单个 pending 槽,窗口未就绪时多路径会互相覆盖、静默丢失。与其悄悄丢,
+# 不如显式拒绝,让用户分多次调用。
+if [ "$#" -gt 1 ]; then
+  echo "$PROG: 一次只能打开一个路径(收到 $# 个)。请分多次运行,例如:$PROG ." >&2
+  exit 2
+fi
+
+# 把参数解析成绝对路径(aibert . → 当前目录绝对路径),再交给 `open -a`;目录会通过
+# app 的 open-file 管线落成工作目录。`--` 结束选项解析,避免以 - 开头的路径被 open
+# 当成自身选项。
+arg="$1"
+if [ -d "$arg" ]; then
+  abs=$(cd "$arg" >/dev/null 2>&1 && pwd)
+elif [ -e "$arg" ]; then
+  dir=$(cd "$(dirname "$arg")" >/dev/null 2>&1 && pwd) && abs="$dir/$(basename "$arg")"
+else
+  abs="$arg"
+fi
+
+exec open -a "$APP" -- "$abs"

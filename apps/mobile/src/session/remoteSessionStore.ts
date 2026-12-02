@@ -1,8 +1,8 @@
 import { isTeammateTask } from './teammateTaskSource';
 import { applyMobileSessionRebalancePreferencePatch } from './sessionRebalanceCache';
-import { receiveTokenSpeedSnapshot, type TokenSpeedSnapshot } from '@cindy/maker-shared/usage-format';
-import { historyTurnEnded, nextHistoryCacheReceipt } from '@cindy/maker-shared/message-window';
-import { normalizeTaskTags, reconcileTaskTags } from '@cindy/maker-shared';
+import { receiveTokenSpeedSnapshot, type TokenSpeedSnapshot } from '@aibert/maker-shared/usage-format';
+import { historyTurnEnded, nextHistoryCacheReceipt } from '@aibert/maker-shared/message-window';
+import { normalizeTaskTags, reconcileTaskTags } from '@aibert/maker-shared';
 import {
   createContext,
   createElement,
@@ -22,28 +22,28 @@ import {
   SESSION_SYNC_CHANNEL,
   expandMakerEventBatchPayload,
   type SessionActivityPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   applyAgentTaskUpdateEvent,
   isSameAgentTaskAlias,
   normalizeAgentTaskUpdate,
   type AgentTaskUpdate,
-} from '@cindy/maker-shared/agent-task';
-import type { MobileGoalStatusPayload } from '@cindy/maker-shared/device-link-contract';
-import { isRemoteTextDelta, readRemoteTextSnapshot, reconcileRemoteText, consumeRemoteSessionSync } from '@cindy/maker-shared/message-window';
-import { applyCodexPlanSnapshotOnDone, markCodexPlanTurnFailed } from '@cindy/maker-shared/message-render';
+} from '@aibert/maker-shared/agent-task';
+import type { MobileGoalStatusPayload } from '@aibert/maker-shared/device-link-contract';
+import { isRemoteTextDelta, readRemoteTextSnapshot, reconcileRemoteText, consumeRemoteSessionSync } from '@aibert/maker-shared/message-window';
+import { applyCodexPlanSnapshotOnDone, markCodexPlanTurnFailed } from '@aibert/maker-shared/message-render';
 import {
   buildSessionMessagePreviewIndex,
   sessionRowMessagePreview,
   type RemoteSessionLiveActivity,
-} from '@cindy/maker-shared/session-list';
-import { buildDeviceIdentity, resolveCanonicalDeviceId } from '@cindy/maker-shared/mobile-home';
+} from '@aibert/maker-shared/session-list';
+import { buildDeviceIdentity, resolveCanonicalDeviceId } from '@aibert/maker-shared/mobile-home';
 import {
   isProductTurnDoneEvent,
   isTurnContinuationBoundaryEvent,
-} from '@cindy/maker-shared/turn-continuation';
-import { isDefaultDraftSessionTitle } from '@cindy/maker-shared/session-title';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
+} from '@aibert/maker-shared/turn-continuation';
+import { isDefaultDraftSessionTitle } from '@aibert/maker-shared/session-title';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { EMPTY_INPUT_PROJECTION, normalizeInputProjection } from '@/session/inputProjection';
 import { sortPendingInteractions } from '@/session/interactionModel';
 import { clearAskUserDraft, clearIssueConfirmDraft, clearAllInteractionDrafts } from '@/session/interactionDraftStore';
@@ -86,7 +86,7 @@ import { setRemoteSessionStoreSizeSource } from '@/debug/jankMetrics';
 import {
   projectSessionWithOfflineInboxIntent,
   type OfflineInboxIntent,
-} from '@cindy/maker-shared/offline-inbox-intent';
+} from '@aibert/maker-shared/offline-inbox-intent';
 import {
   getMobileOfflineInboxIntent,
   subscribeMobileOfflineInboxIntents,
@@ -637,7 +637,7 @@ function joinableWindowCoverage(
   return coverage;
 }
 // Per-session live sub-agent task state, decoded from `agent_task_update` events (live-only,
-// never persisted — see @cindy/maker-shared/agent-task). Keyed taskId/parentToolUseId → update.
+// never persisted — see @aibert/maker-shared/agent-task). Keyed taskId/parentToolUseId → update.
 const sessionTaskUpdates = new Map<string, ReadonlyMap<string, AgentTaskUpdate>>();
 // `maker:event` reaches the control phone before the desktop's async DB write completes.
 // Keep one temporary assistant row per session and reconcile it with the persisted row by
@@ -1882,7 +1882,7 @@ function isDetailOnlySession(session: RemoteSession): boolean {
 function reconcileVisibleSessions(): void {
   const next = mergedSessions.filter((session) => !isDetailOnlySession(session)
     && sessionListRemovalPreviews.pendingFields(session.id).length === 0
-    && (CINDY_MAKE_ENABLED || !isCindyMakeSource(session.source)));
+    && (CINDY_MAKE_ENABLED || !isAIbertMakeSource(session.source)));
   if (!sameElementRefs(visibleSessions, next)) visibleSessions = next;
 }
 

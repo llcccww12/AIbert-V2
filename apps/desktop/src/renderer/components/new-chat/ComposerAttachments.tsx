@@ -2,7 +2,7 @@ import {
   AttachmentCollectionContext,
   type AttachmentCollectionItem,
 } from '@/components/chat/AttachmentCollection';
-import { attachmentPreviewKind } from '@cindy/maker-shared/attachment-preview';
+import { attachmentPreviewKind } from '@aibert/maker-shared/attachment-preview';
 /**
  * ComposerAttachments — the attachment tray shared by the chat composers.
  * ---------------------------------------------------------------------------

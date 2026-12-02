@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import { isPrHost } from '@cindy/maker-shared';
+import { isPrHost } from '@aibert/maker-shared';
 
 export type GlabTokenResult =
   | { ok: true; token: string }

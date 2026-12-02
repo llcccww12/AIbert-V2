@@ -1,7 +1,7 @@
 import { Fragment, useContext, useState } from 'react';
 import { Linking } from 'react-native';
 import { Text } from '@/components/AppText';
-import { splitQuestionReferences } from '@cindy/maker-shared/interaction';
+import { splitQuestionReferences } from '@aibert/maker-shared/interaction';
 import { ChatPathChipSpan } from '@/session/ChatPathChipSpan';
 import { classifyChatPathLinkTarget } from '@/session/chatPathCandidate';
 import { ChatFilePathContext } from '@/session/chatFilePathContext';

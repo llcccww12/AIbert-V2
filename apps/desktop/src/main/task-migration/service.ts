@@ -20,13 +20,13 @@ import {
   type MigrationFiles,
   type TaskMigrationRequest,
   type TaskMigrationView,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { getDbClient, tryGetDbClient } from '../localDb/client/current';
 import { isOrcaReportStopSnapshotMarker } from '../localDb/agentInputQueueSnapshots';
 import { dialogueWorkspaceDayKey } from '../localDb/dialogueWorkspace';
 import { upsertRecentWorkdir } from '../localDb/ipc/recentWorkdirs';
 import { readDialogueWorkspaceSettings } from '../dialogue-workspace-settings';
-import { collapseWorktreeDirForGrouping, sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { collapseWorktreeDirForGrouping, sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { emitSessionCreated } from '../localDb/ipc/sessionCreatedBroadcast';
 import { withSessionRouteLocks } from '../localDb/sessionRouteLock';
 import { getActiveTeamByLead } from '../localDb/orcaTeamStore';
@@ -45,7 +45,7 @@ import { createLogger } from '../logger';
 import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer';
 import { throwIpcError } from '../utils/ipcValidate';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile';
-import { captureMediaRefCompensationScope } from '../cindy-media/refCompensationJournal.desktop';
+import { captureMediaRefCompensationScope } from '../local-media/refCompensationJournal.desktop';
 import { exportSessionShare } from '../session-share/sessionShareExport';
 import {
   commitShareImport,
@@ -60,8 +60,8 @@ import { GitExecError } from '../worktree/gitExec';
 import { getMakerIfReady } from '../maker-host';
 import { getDesktopProviderService } from '../maker-host/createDesktopProviderService';
 import { pickEnabledFallbackModel } from '../maker-host/model-route-guard';
-import { acpHarnessKeyFromProviderId, acpProviderIdForHarness } from '@cindy/maker-core';
-import { getPluginHarnessRegistry } from '../cindy-brain/pluginHarnesses';
+import { acpHarnessKeyFromProviderId, acpProviderIdForHarness } from '@aibert/maker-core';
+import { getPluginHarnessRegistry } from '../plugin-runtime/pluginHarnesses';
 import { advanceHandoff, canCancelHandoff, type MigrationHandoff } from './handoff';
 import { migrationScope, type MigrationRecord, type IncomingMigration } from './journal';
 import {

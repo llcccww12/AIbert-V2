@@ -17,7 +17,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 
-import { sanitizeWorkdir } from '@cindy/maker-core';
+import { sanitizeWorkdir } from '@aibert/maker-core';
 
 import { ownerScopedUserDataPath } from '../appSessionState';
 import { createLogger } from '../logger';

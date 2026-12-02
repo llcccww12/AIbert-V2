@@ -18,7 +18,7 @@ import { readOfficialTelegramRemoteStatus } from '../../device-link/telegramRemo
 import { decodeBotAvatarImage } from './botAvatarSelection.js';
 import { runRegisteredBotLifecycleAction } from '../../maker-ipc/botLifecycleService.js';
 import { listBotSettingsCapabilities, validateBotCapabilityAdditions } from '../../maker-host/index.js';
-import { isProviderSharePeer, isSharedTaskPeer } from '@cindy/device-link';
+import { isProviderSharePeer, isSharedTaskPeer } from '@aibert/device-link';
 import { readDeviceLinkSettings } from '../../device-link/settings-store.desktop.js';
 import { readRemoteBotSessionAccess } from './botRemoteSessionAccess.js';
 import { createBotRemoteSettingsHost } from './botRemoteSettingsHost.js';

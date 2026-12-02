@@ -4,7 +4,7 @@ import type {
   CustomProviderConfig,
   CustomProviderRuntimeConfig,
   ProviderRuntimeModelConfig,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import {
   canonicalOllamaModelRef,

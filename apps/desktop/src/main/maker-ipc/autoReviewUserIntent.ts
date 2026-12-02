@@ -1,13 +1,13 @@
-import { createAutoReviewIntentProjection, type AutoReviewHistoryMessage } from '@cindy/maker-shared/auto-review-intent';
-import { AUTO_REVIEW_DELEGATED_CONTINUATION, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT } from '@cindy/maker-core';
-import type { AutoReviewUserIntent, SendOptions, UserMessage } from '@cindy/maker-core';
-import { joinChatQuoteTextSegments, parseChatQuoteSegments } from '@cindy/maker-shared/chat-quotes';
-import { projectPersistedAgentFacingUserText, readAgentInputReferences } from '@cindy/maker-shared/agent-input-projection';
+import { createAutoReviewIntentProjection, type AutoReviewHistoryMessage } from '@aibert/maker-shared/auto-review-intent';
+import { AUTO_REVIEW_DELEGATED_CONTINUATION, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT } from '@aibert/maker-core';
+import type { AutoReviewUserIntent, SendOptions, UserMessage } from '@aibert/maker-core';
+import { joinChatQuoteTextSegments, parseChatQuoteSegments } from '@aibert/maker-shared/chat-quotes';
+import { projectPersistedAgentFacingUserText, readAgentInputReferences } from '@aibert/maker-shared/agent-input-projection';
 
 /** Main-only projection of a protected delegated receipt; never accepted from wire input. */
 export { AUTO_REVIEW_DELEGATED_CONTINUATION };
 
-export type { AutoReviewHistoryMessage } from '@cindy/maker-shared/auto-review-intent';
+export type { AutoReviewHistoryMessage } from '@aibert/maker-shared/auto-review-intent';
 export type AutoReviewHistory =
   | readonly AutoReviewHistoryMessage[]
   | { messages: readonly AutoReviewHistoryMessage[]; complete: boolean };

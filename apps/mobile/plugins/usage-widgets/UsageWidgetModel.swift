@@ -6,7 +6,7 @@ import Foundation
 /// Recognize the existing provider ID without changing the saved account key.
 func widgetDisplayLogo(id: String, name: String, logo: String?, detailTitle: String? = nil) -> String? {
   let options: String.CompareOptions = [.regularExpression, .caseInsensitive]
-  let knownId = id.range(of: #"(?:^|:)acp-plugin:(?:_root__|_ns__[a-z0-9-]+__)?(?:agy|agy-acp|agy-plugin|cindy-antigravity-acp|cindy-antigravity-plugin|antigravity):(?:agy|antigravity)(?:~[^:]+)?$"#, options: options) != nil
+  let knownId = id.range(of: #"(?:^|:)acp-plugin:(?:_root__|_ns__[a-z0-9-]+__)?(?:agy|agy-acp|agy-plugin|aibert-antigravity-acp|aibert-antigravity-plugin|antigravity):(?:agy|antigravity)(?:~[^:]+)?$"#, options: options) != nil
   let legacy = [name, detailTitle].contains { $0?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "antigravity" } &&
     id.range(of: #"(?:^|:)acp-plugin:[^:]+:[^:~]+(?:~[^:]+)?$"#, options: options) != nil
   return knownId || legacy ? "antigravity" : logo
@@ -239,11 +239,11 @@ struct WidgetStore: Decodable {
   let states: [String: WidgetState]
 
   static var group: String? {
-    Bundle.main.object(forInfoDictionaryKey: "CindyAppGroupId") as? String
+    Bundle.main.object(forInfoDictionaryKey: "AIbertAppGroupId") as? String
   }
 
   #if os(iOS)
-  /// Same file name as `CindyUsageWidgetsModule` in the app.
+  /// Same file name as `AIbertUsageWidgetsModule` in the app.
   static var fileURL: URL? {
     guard let group, let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
     else { return nil }
@@ -258,7 +258,7 @@ struct WidgetStore: Decodable {
   }
 
   /// Tells the app this computer has a widget, so it asks it on each refresh
-  /// (`readPinnedDeviceIds` in `CindyUsageWidgetsModule`).
+  /// (`readPinnedDeviceIds` in `AIbertUsageWidgetsModule`).
   static func recordPin(_ id: String) {
     guard let group, let defaults = UserDefaults(suiteName: group) else { return }
     let now = Date().timeIntervalSince1970
@@ -324,7 +324,7 @@ struct WidgetFormat {
     return s("durationShort.minutes", ["m": "\(m)"])
   }
 
-  /// Reset-time color (`resetTimeLevel` in `@cindy/maker-shared/quota-level`): only for quota that
+  /// Reset-time color (`resetTimeLevel` in `@aibert/maker-shared/quota-level`): only for quota that
   /// will go unused, a day or less to go is yellow, six hours or less red. Counted from now, so a
   /// widget that has not been refreshed still turns red on time.
   func resetLevel(_ source: WidgetSource) -> String {
@@ -396,9 +396,9 @@ enum WidgetText {
       "estimateUnavailable": "暂无估值", "partialEstimate": "部分用量暂无估值",
       "quotaName": "订阅余量", "quotaDescription": "每个订阅还剩多少、什么时候回满。",
       "usageName": "每日用量", "usageDescription": "今天用了多少，和最近每天的走势。",
-      "emptyTitle": "还没读到余量", "emptyBody": "打开 Cindy 连上一台电脑，这里就会显示每个订阅还剩多少、什么时候回满。",
-      "emptyUsageTitle": "还没读到用量", "emptyUsageBody": "打开 Cindy 连上一台电脑，这里就会显示每天的用量。",
-      "updateTitle": "电脑上的 Cindy 需要更新", "updateBody": "更新后这里会显示余量和每天的用量。",
+      "emptyTitle": "还没读到余量", "emptyBody": "打开 AIbert 连上一台电脑，这里就会显示每个订阅还剩多少、什么时候回满。",
+      "emptyUsageTitle": "还没读到用量", "emptyUsageBody": "打开 AIbert 连上一台电脑，这里就会显示每天的用量。",
+      "updateTitle": "电脑上的 AIbert 需要更新", "updateBody": "更新后这里会显示余量和每天的用量。",
       "noSources": "还没有带余量的账号", "valueBasis": "订阅等值", "valueBasisLong": "订阅等值估算", "reset": "已重置",
       "todayNone": "今天还没有用量", "resetsIn": "{{duration}}后重置", "other": "其他",
     ],
@@ -406,9 +406,9 @@ enum WidgetText {
       "estimateUnavailable": "暫無估值", "partialEstimate": "部分用量暫無估值",
       "quotaName": "訂閱餘量", "quotaDescription": "每個訂閱還剩多少、什麼時候回滿。",
       "usageName": "每日用量", "usageDescription": "今天用了多少，和最近每天的走勢。",
-      "emptyTitle": "還沒讀到餘量", "emptyBody": "打開 Cindy 連上一台電腦，這裡就會顯示每個訂閱還剩多少、什麼時候回滿。",
-      "emptyUsageTitle": "還沒讀到用量", "emptyUsageBody": "打開 Cindy 連上一台電腦，這裡就會顯示每天的用量。",
-      "updateTitle": "電腦上的 Cindy 需要更新", "updateBody": "更新後這裡會顯示餘量和每天的用量。",
+      "emptyTitle": "還沒讀到餘量", "emptyBody": "打開 AIbert 連上一台電腦，這裡就會顯示每個訂閱還剩多少、什麼時候回滿。",
+      "emptyUsageTitle": "還沒讀到用量", "emptyUsageBody": "打開 AIbert 連上一台電腦，這裡就會顯示每天的用量。",
+      "updateTitle": "電腦上的 AIbert 需要更新", "updateBody": "更新後這裡會顯示餘量和每天的用量。",
       "noSources": "還沒有帶餘量的帳號", "valueBasis": "訂閱等值", "valueBasisLong": "訂閱等值估算", "reset": "已重置",
       "todayNone": "今天還沒有用量", "resetsIn": "{{duration}}後重置", "other": "其他",
     ],
@@ -416,9 +416,9 @@ enum WidgetText {
       "estimateUnavailable": "推定額なし", "partialEstimate": "一部の利用量は未推定",
       "quotaName": "サブスクの残り", "quotaDescription": "各サブスクリプションの残りと、いつ満タンに戻るか。",
       "usageName": "毎日の使用量", "usageDescription": "今日の使用量と、最近の日ごとの推移。",
-      "emptyTitle": "残りをまだ取得できていません", "emptyBody": "Cindy を開いてコンピュータに接続すると、各サブスクリプションの残りがここに表示されます。",
-      "emptyUsageTitle": "使用量をまだ取得できていません", "emptyUsageBody": "Cindy を開いてコンピュータに接続すると、毎日の使用量がここに表示されます。",
-      "updateTitle": "コンピュータの Cindy を更新してください", "updateBody": "更新すると、残りと毎日の使用量がここに表示されます。",
+      "emptyTitle": "残りをまだ取得できていません", "emptyBody": "AIbert を開いてコンピュータに接続すると、各サブスクリプションの残りがここに表示されます。",
+      "emptyUsageTitle": "使用量をまだ取得できていません", "emptyUsageBody": "AIbert を開いてコンピュータに接続すると、毎日の使用量がここに表示されます。",
+      "updateTitle": "コンピュータの AIbert を更新してください", "updateBody": "更新すると、残りと毎日の使用量がここに表示されます。",
       "noSources": "残量を表示できるアカウントがまだありません", "valueBasis": "サブスク換算", "valueBasisLong": "サブスク換算（見積もり）",
       "reset": "リセット済み", "todayNone": "今日の使用量はまだありません", "resetsIn": "{{duration}}後にリセット", "other": "その他",
       "today": "今日", "dailyAverage": "1 日平均", "paid": "支払額", "tokenUnit": "token",
@@ -434,9 +434,9 @@ enum WidgetText {
       "estimateUnavailable": "추정액 없음", "partialEstimate": "일부 사용량 추정 불가",
       "quotaName": "구독 남은 양", "quotaDescription": "구독마다 얼마나 남았는지, 언제 다시 채워지는지.",
       "usageName": "일일 사용량", "usageDescription": "오늘 사용량과 최근 며칠의 추이.",
-      "emptyTitle": "아직 남은 양을 읽지 못했어요", "emptyBody": "Cindy를 열고 컴퓨터에 연결하면 구독마다 얼마나 남았는지 여기에 표시돼요.",
-      "emptyUsageTitle": "아직 사용량을 읽지 못했어요", "emptyUsageBody": "Cindy를 열고 컴퓨터에 연결하면 일일 사용량이 여기에 표시돼요.",
-      "updateTitle": "컴퓨터의 Cindy를 업데이트해 주세요", "updateBody": "업데이트하면 남은 양과 일일 사용량이 여기에 표시돼요.",
+      "emptyTitle": "아직 남은 양을 읽지 못했어요", "emptyBody": "AIbert를 열고 컴퓨터에 연결하면 구독마다 얼마나 남았는지 여기에 표시돼요.",
+      "emptyUsageTitle": "아직 사용량을 읽지 못했어요", "emptyUsageBody": "AIbert를 열고 컴퓨터에 연결하면 일일 사용량이 여기에 표시돼요.",
+      "updateTitle": "컴퓨터의 AIbert를 업데이트해 주세요", "updateBody": "업데이트하면 남은 양과 일일 사용량이 여기에 표시돼요.",
       "noSources": "남은 양을 보여 줄 계정이 아직 없어요", "valueBasis": "구독 환산", "valueBasisLong": "구독 환산 추정",
       "reset": "초기화됨", "todayNone": "오늘 사용량이 아직 없어요", "resetsIn": "{{duration}} 후 초기화", "other": "기타",
       "today": "오늘", "dailyAverage": "하루 평균", "paid": "실제 결제", "tokenUnit": "token",
@@ -455,10 +455,10 @@ enum WidgetText {
       "usageName": "Tägliche Nutzung",
       "usageDescription": "Die heutige Nutzung und der Verlauf der letzten Tage.",
       "emptyTitle": "Kontingent noch nicht abgerufen",
-      "emptyBody": "Öffne Cindy und verbinde einen Computer, dann siehst du hier, wie viel jedes Abo noch hat.",
+      "emptyBody": "Öffne AIbert und verbinde einen Computer, dann siehst du hier, wie viel jedes Abo noch hat.",
       "emptyUsageTitle": "Nutzung noch nicht abgerufen",
-      "emptyUsageBody": "Öffne Cindy und verbinde einen Computer, dann siehst du hier deine tägliche Nutzung.",
-      "updateTitle": "Aktualisiere Cindy auf deinem Computer",
+      "emptyUsageBody": "Öffne AIbert und verbinde einen Computer, dann siehst du hier deine tägliche Nutzung.",
+      "updateTitle": "Aktualisiere AIbert auf deinem Computer",
       "updateBody": "Nach dem Update erscheinen hier Kontingent und tägliche Nutzung.",
       "noSources": "Noch nichts mit Kontingent vorhanden",
       "valueBasis": "Abonnementwert",
@@ -495,10 +495,10 @@ enum WidgetText {
       "usageName": "Uso diario",
       "usageDescription": "El uso de hoy y la tendencia de los últimos días.",
       "emptyTitle": "Cuota no leída aún",
-      "emptyBody": "Abre Cindy y conecta una computadora para ver cuánto le queda a cada suscripción.",
+      "emptyBody": "Abre AIbert y conecta una computadora para ver cuánto le queda a cada suscripción.",
       "emptyUsageTitle": "Uso no leído aún",
-      "emptyUsageBody": "Abre Cindy y conecta una computadora para ver tu uso diario.",
-      "updateTitle": "Actualiza Cindy en tu computadora",
+      "emptyUsageBody": "Abre AIbert y conecta una computadora para ver tu uso diario.",
+      "updateTitle": "Actualiza AIbert en tu computadora",
       "updateBody": "Tras actualizar, aquí verás la cuota y el uso diario.",
       "noSources": "Nada con cuota todavía",
       "valueBasis": "Valor de suscripción",
@@ -535,10 +535,10 @@ enum WidgetText {
       "usageName": "Usage quotidien",
       "usageDescription": "L'usage d'aujourd'hui et la tendance des derniers jours.",
       "emptyTitle": "Quota pas encore lu",
-      "emptyBody": "Ouvrez Cindy et connectez un ordinateur pour voir ce qu'il reste à chaque abonnement.",
+      "emptyBody": "Ouvrez AIbert et connectez un ordinateur pour voir ce qu'il reste à chaque abonnement.",
       "emptyUsageTitle": "Usage pas encore lu",
-      "emptyUsageBody": "Ouvrez Cindy et connectez un ordinateur pour voir votre usage quotidien.",
-      "updateTitle": "Mettez à jour Cindy sur votre ordinateur",
+      "emptyUsageBody": "Ouvrez AIbert et connectez un ordinateur pour voir votre usage quotidien.",
+      "updateTitle": "Mettez à jour AIbert sur votre ordinateur",
       "updateBody": "Après la mise à jour, le quota et l'usage quotidien s'afficheront ici.",
       "noSources": "Aucune source avec quota pour l'instant",
       "valueBasis": "Valeur de l'abonnement",
@@ -575,10 +575,10 @@ enum WidgetText {
       "usageName": "Uso diário",
       "usageDescription": "O uso de hoje e a tendência dos últimos dias.",
       "emptyTitle": "Cota ainda não consultada",
-      "emptyBody": "Abra o Cindy e conecte um computador para ver quanto resta em cada assinatura.",
+      "emptyBody": "Abra o AIbert e conecte um computador para ver quanto resta em cada assinatura.",
       "emptyUsageTitle": "Uso ainda não consultado",
-      "emptyUsageBody": "Abra o Cindy e conecte um computador para ver seu uso diário.",
-      "updateTitle": "Atualize o Cindy no seu computador",
+      "emptyUsageBody": "Abra o AIbert e conecte um computador para ver seu uso diário.",
+      "updateTitle": "Atualize o AIbert no seu computador",
       "updateBody": "Depois da atualização, a cota e o uso diário aparecem aqui.",
       "noSources": "Ainda não há fontes com cota",
       "valueBasis": "Valor da assinatura",
@@ -615,10 +615,10 @@ enum WidgetText {
       "usageName": "Utilização diária",
       "usageDescription": "A utilização de hoje e a tendência dos últimos dias.",
       "emptyTitle": "Quota ainda não consultada",
-      "emptyBody": "Abra o Cindy e ligue um computador para ver quanto resta em cada subscrição.",
+      "emptyBody": "Abra o AIbert e ligue um computador para ver quanto resta em cada subscrição.",
       "emptyUsageTitle": "Utilização ainda não consultada",
-      "emptyUsageBody": "Abra o Cindy e ligue um computador para ver a sua utilização diária.",
-      "updateTitle": "Atualize o Cindy no seu computador",
+      "emptyUsageBody": "Abra o AIbert e ligue um computador para ver a sua utilização diária.",
+      "updateTitle": "Atualize o AIbert no seu computador",
       "updateBody": "Depois da atualização, a quota e a utilização diária aparecem aqui.",
       "noSources": "Ainda não há fontes com quota",
       "valueBasis": "Valor da subscrição",
@@ -652,9 +652,9 @@ enum WidgetText {
       "estimateUnavailable": "No estimate", "partialEstimate": "Some usage has no estimate",
       "quotaName": "Subscription quota", "quotaDescription": "What each subscription has left and when it refills.",
       "usageName": "Daily usage", "usageDescription": "Today's usage and the trend of recent days.",
-      "emptyTitle": "No quota yet", "emptyBody": "Open Cindy and connect a computer to see what each subscription has left.",
-      "emptyUsageTitle": "No usage yet", "emptyUsageBody": "Open Cindy and connect a computer to see your daily usage.",
-      "updateTitle": "Update Cindy on your computer", "updateBody": "Quota and daily usage appear here after the update.",
+      "emptyTitle": "No quota yet", "emptyBody": "Open AIbert and connect a computer to see what each subscription has left.",
+      "emptyUsageTitle": "No usage yet", "emptyUsageBody": "Open AIbert and connect a computer to see your daily usage.",
+      "updateTitle": "Update AIbert on your computer", "updateBody": "Quota and daily usage appear here after the update.",
       "noSources": "No accounts with quota yet", "valueBasis": "Subscription value", "valueBasisLong": "Subscription value estimate",
       "reset": "Reset", "todayNone": "No usage today", "resetsIn": "Resets in {{duration}}", "other": "Other",
       "today": "Today", "dailyAverage": "Daily avg", "paid": "Paid", "tokenUnit": "tokens",

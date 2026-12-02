@@ -1,5 +1,5 @@
-import { emptySharingState, type SharingStorage } from '@cindy/device-link-sharing/repositories';
-import type { DelegationRequest } from '@cindy/agent-net-protocol';
+import { emptySharingState, type SharingStorage } from '@aibert/device-link-sharing/repositories';
+import type { DelegationRequest } from '@aibert/agent-net-protocol';
 import type { RelayClusterBackend, RelayStateEntry } from './cluster.js';
 import type { NetworkRecord, RelayStore, State, TenantRequestRecord } from './store.js';
 

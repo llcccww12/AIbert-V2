@@ -59,7 +59,7 @@
  * 避免一次浮窗弹出被算成一次 PV。
  */
 
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 import TapDBAPI from '@/vendor/tapdb/tapdb.esm.min.js';
 import { createLogger } from '@/lib/logger';
 import { makerChatStore } from '@/lib/makerChatStore';
@@ -84,7 +84,7 @@ const log = createLogger('tapdb');
 // dev 是内部构建身份,行为语义归 cn 系(region-and-editions.md §1.1);其上报
 // 本身已被 isReportingBuild 闸住,仅 XDT_TAPDB_DEV=1 逃生口可达。
 export const TAPDB_PROJECT_BY_REGION: Readonly<
-  Record<CindyRegion, { appId: string; serverUrl: string }>
+  Record<AppRegion, { appId: string; serverUrl: string }>
 > = Object.freeze({
   cn: { appId: 'gczef0ey3e8ogpmizs', serverUrl: TAPDB_EVENT_URL_BY_REGION.cn },
   global: { appId: 'h08anxdfrvfocfs894', serverUrl: TAPDB_EVENT_URL_BY_REGION.global },

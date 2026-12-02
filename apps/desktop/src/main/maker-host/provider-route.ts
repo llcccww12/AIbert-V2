@@ -37,8 +37,8 @@ import {
   type ProviderView,
   type RoutingDescriptor,
   isCustomRoutedProvider,
-} from '@cindy/model-providers';
-import type { RoutingDecision } from '@cindy/anthropic-compat-proxy';
+} from '@aibert/model-providers';
+import type { RoutingDecision } from '@aibert/anthropic-compat-proxy';
 
 import { getActiveCatalog } from './active-catalog.js';
 import { getAppCapabilities } from '../appCapabilities.js';
@@ -515,7 +515,7 @@ function buildRouteDecisionBase(
           headerOverride['x-api-key'] = MISSING_CUSTOM_PROVIDER_API_KEY;
         }
       }
-      const forceCindyOriginator = agent === 'codex' && routing.forceCindyCodexOriginator === true;
+      const forceCindyOriginator = agent === 'codex' && routing.forceAIbertCodexOriginator === true;
       if (forceCindyOriginator) headerOverride.originator = CINDY_CODEX_ORIGINATOR;
       const decision: RoutingDecision = {};
       if (Object.keys(headerOverride).length > 0) decision.headerOverride = headerOverride;

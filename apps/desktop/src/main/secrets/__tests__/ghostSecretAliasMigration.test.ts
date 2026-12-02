@@ -19,12 +19,12 @@ describe('historical credential alias migration', () => {
     store.set(providerSecretStorageKey('brave'), 'legacy-brave-secret');
     expect(migrateGhostSecretAliases(original, io)).toBe(true);
     expect(store.get(ghostSecretStorageKey(original.instanceKey, 'brave_api_key'))).toBe('legacy-brave-secret');
-    expect(store.has(ghostSecretStorageKey('_ns__local__cindy-web-search', 'brave_api_key'))).toBe(false);
+    expect(store.has(ghostSecretStorageKey('_ns__local__aibert-web-search', 'brave_api_key'))).toBe(false);
   });
   it.each([false, true])('never grants aliases to a namespaced copy (eligible=%s)', eligible => {
     const { store, io } = fixture();
     store.set(providerSecretStorageKey('brave'), 'legacy-brave-secret');
-    migrateGhostSecretAliases({ ...original, instanceKey: '_ns__local__cindy-web-search', eligible }, io);
+    migrateGhostSecretAliases({ ...original, instanceKey: '_ns__local__aibert-web-search', eligible }, io);
     migrateGhostSecretAliases({ ...original, eligible: false }, io);
     expect(store.size).toBe(1);
   });

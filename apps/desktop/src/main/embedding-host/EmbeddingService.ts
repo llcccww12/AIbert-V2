@@ -22,7 +22,7 @@ import type {
   EmbeddingClient,
   EmbeddingInputType,
   EmbeddingModelId,
-} from '@cindy/embedding-client';
+} from '@aibert/embedding-client';
 
 import type { createLogger } from '../logger';
 import type { DbClient } from '../localDb/client/DbClient';
@@ -92,7 +92,7 @@ export interface EmbeddingServiceDeps {
  *
  * 为什么不是普通 Error(PR #1707 review):这条失败对上层的含义是**主机没得选**,
  * 与"目录里没有可用型号"同一个语义面(插件协议的 NO_CANDIDATE),而不是"主机内部
- * 炸了"。消费方(cindySlot 的 embeddingErrorCode)只认 `.code`,不带 code 就会被
+ * 炸了"。消费方(aibertSlot 的 embeddingErrorCode)只认 `.code`,不带 code 就会被
  * 压成 INTERNAL —— 而 FORGE_GUIDE 明确承诺"用户在设置里停用了"要报 NO_CANDIDATE,
  * 那就成了文档与实现不一致。
  *

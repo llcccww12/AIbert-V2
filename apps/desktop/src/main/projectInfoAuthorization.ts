@@ -1,5 +1,5 @@
 import { sameProjectDirectory } from './projectDirectoryValidation.js';
-import type { ProjectDirectory } from '@cindy/maker-shared/project-alias-sync';
+import type { ProjectDirectory } from '@aibert/maker-shared/project-alias-sync';
 import type { DataOwnerPushStamp } from '../shared/dataOwnerPush.js';
 import {
   consumeWritableDirectoryPickerGrants,

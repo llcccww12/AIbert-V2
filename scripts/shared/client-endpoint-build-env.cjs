@@ -16,7 +16,7 @@ function resolveRegion(value) {
 }
 
 function loadMobileClientBuildEnv() {
-  const region = resolveRegion(process.env.EXPO_PUBLIC_CINDY_AUTH_REGION);
+  const region = resolveRegion(process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION);
   const manifestPath = path.join(
     REPO_ROOT,
     'config',
@@ -52,7 +52,7 @@ function loadMobileClientBuildEnv() {
     throw new Error(`客户端端点清单字段 cdnBaseUrl 必须是无凭据 HTTPS URL: ${manifestPath}`);
   }
   return Object.freeze({
-    EXPO_PUBLIC_CINDY_AUTH_REGION: region,
+    EXPO_PUBLIC_AIBERT_AUTH_REGION: region,
     EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: normalized,
   });
 }

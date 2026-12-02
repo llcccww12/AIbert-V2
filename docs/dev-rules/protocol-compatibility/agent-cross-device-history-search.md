@@ -9,7 +9,7 @@
 跨设备转发不丢筛选字段；旧端若拒绝新参数，保留失败设备组与 `partial`，不能重试成无归属
 筛选的查询，也不能把失败当作无聊天。没有这些参数的旧调用保持兼容。
 
-`cindy_helper` 的 `list_history_devices` 使用现有同账号设备目录；`list_sessions` 和
+`aibert_helper` 的 `list_history_devices` 使用现有同账号设备目录；`list_sessions` 和
 `search_chat_history` 新增 `device` 参数，默认 `local` 保留原行为，`all` 查询本机和在线且
 允许访问的电脑，也可指定目录返回的设备 ID。跨设备响应按设备分组；`limit`、排序、
 `nextCursor` 和搜索相关性均属于单台设备，翻页使用该组设备 ID 和游标，不能把一个游标

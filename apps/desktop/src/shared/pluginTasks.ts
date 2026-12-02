@@ -1,6 +1,6 @@
-import type { CreatePluginPageTask, UpdatePluginPageTask } from '@cindy/plugin-protocol';
-export type { PluginPageTaskView } from '@cindy/plugin-protocol';
-import type { MessageSourcePluginRelay } from '@cindy/maker-shared/message-source';
+import type { CreatePluginPageTask, UpdatePluginPageTask } from '@aibert/plugin-protocol';
+export type { PluginPageTaskView } from '@aibert/plugin-protocol';
+import type { MessageSourcePluginRelay } from '@aibert/maker-shared/message-source';
 import type { PluginMessageAttachment } from './pluginAttachments.js';
 /**
  * Optional `tasks.send` relay: where the plugin says this IM message came from. Display and

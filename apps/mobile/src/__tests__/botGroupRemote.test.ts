@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { groupExecutionVisualFixture } from '@/debug/groupExecutionVisualFixture';
 import { getRemoteResource } from '@/device-link/remoteResources';
 import type { HostedRemoteCollectionItem } from '@/device-link/remoteResources';
-import { botGroupComposerPlanState, botGroupPlanStepState, chatGroupMembership, openBotGroupPlan } from '@cindy/maker-shared/botGroupPresentation';
-import { canStopBotGroupSpeaker } from '@cindy/maker-shared/botGroupChat';
+import { botGroupComposerPlanState, botGroupPlanStepState, chatGroupMembership, openBotGroupPlan } from '@aibert/maker-shared/botGroupPresentation';
+import { canStopBotGroupSpeaker } from '@aibert/maker-shared/botGroupChat';
 import {
   botGroupChatDataFromResource,
   botGroupErrorCode,
@@ -16,7 +16,7 @@ import {
   parseBotGroupChatData,
   canManageBotGroup,
 } from '@/session/botGroupRemote';
-import { BOT_GROUP_READ_ONLY_PRIMITIVE } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_READ_ONLY_PRIMITIVE } from '@aibert/maker-shared/botGroupChat';
 
 function chatData(overrides: Record<string, unknown> = {}) {
   return {

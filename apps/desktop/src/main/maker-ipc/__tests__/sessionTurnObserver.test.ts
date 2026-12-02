@@ -13,7 +13,7 @@ vi.mock('../../local-model-runtime/preflight.js', () => ({ ensureManagedOllamaRe
 vi.mock('../../logger.js', () => ({ createLogger: () => ({ debug: vi.fn() }) }));
 vi.mock('../botPermissionDispatch.js', () => ({ prepareBotPermissionDispatch: h.preparePermission }));
 
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import { MANAGED_LLAMACPP_PROVIDER_ID } from '../../../shared/llamaCpp.js';
 import { MANAGED_OLLAMA_PROVIDER_ID } from '../../../shared/localModelRuntime.js';
 import { installSessionTurnObserver } from '../sessionTurnObserver.js';

@@ -14,7 +14,7 @@
  */
 
 import { readChatReplyQuote, type ChatReplyQuote } from '../../shared/chatReplyQuote';
-import { isValidAttachmentIntegrity } from '@cindy/device-link';
+import { isValidAttachmentIntegrity } from '@aibert/device-link';
 import {
   parsePersistedSessionReferenceMetadata,
   type PersistedSessionReferenceMetadata,
@@ -22,7 +22,7 @@ import {
 import {
   readAgentInputReferences,
   type AgentInputReference,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 
 export interface ImageRef {
   /** Custom-protocol URL: 'xdt-image://{sessionId}/{filename}'. */

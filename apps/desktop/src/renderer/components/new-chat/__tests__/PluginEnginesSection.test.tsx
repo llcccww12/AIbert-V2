@@ -21,7 +21,7 @@
  *   那台没开开关或报告不可用的引擎仍被列出。
  * - tier：unit(jsdom，渲染真实组件，外部 hook 用内存替身)。
  */
-import { ANTIGRAVITY_MARK_DATA_URL } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_DATA_URL } from '@aibert/maker-shared/branding';
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -146,7 +146,7 @@ import {
   addModelFavorite,
   listModelFavorites,
 } from '@/state/modelFavorites';
-import { agentDeviceFavoriteSource, providerShareFavoriteSource } from '@cindy/device-link';
+import { agentDeviceFavoriteSource, providerShareFavoriteSource } from '@aibert/device-link';
 import { engineIconKindOf } from '@/components/sidebar/VendorIcon';
 import { getDataOwnerGeneration, setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import {
@@ -1189,7 +1189,7 @@ describe('a task running on a plugin engine', () => {
     const prevApi = window.electronAPI;
     window.electronAPI = { ...(prevApi ?? {}), maker: { ...(prevApi?.maker ?? {}), getPluginEngineUsage } } as typeof window.electronAPI;
     try {
-      const agy = engine('_root__cindy-antigravity-acp:agy', 'Antigravity', {
+      const agy = engine('_root__aibert-antigravity-acp:agy', 'Antigravity', {
         reportsUsage: true,
         models: [
           { id: 'gemini-4-neon', displayName: 'Gemini 4 Neon' },

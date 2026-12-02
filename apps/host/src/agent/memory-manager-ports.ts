@@ -6,7 +6,7 @@
  * written out below, bound for real or `undefined` with the reason. memory.mjs only calls it.
  */
 
-import type { MakerMemoryHostContext } from '@cindy/maker-core';
+import type { MakerMemoryHostContext } from '@aibert/maker-core';
 
 import { dataOwnerStorageKey } from '../../../desktop/src/main/dataOwnerPath.ts';
 import { createBetterSqliteDatabase } from '../../../desktop/src/main/localDb/betterSqliteFactory.ts';

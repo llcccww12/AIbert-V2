@@ -74,8 +74,8 @@ Cindy Make 的设置入口和指令前置弹窗共用源码准备流程：切到
 --config.node-linker=isolated --config.enable-modules-dir=false`，只下载／复用缓存，
 不为个人分支建立依赖目录、不执行安装脚本；这两个 config 参数仅作用于预热子进程。
 每次准备都由 pnpm 校验当前锁文件和缓存，缺失或变化的包才补下载，不用就绪标记跳过校验。
-实现与回归见 [sourcePreparation.ts](../../apps/desktop/src/main/cindy-make/sourcePreparation.ts)
-及其[测试](../../apps/desktop/src/main/cindy-make/__tests__/sourcePreparation.test.ts)。
+实现与回归见 [sourcePreparation.ts](../../apps/desktop/src/main/personal-build/sourcePreparation.ts)
+及其[测试](../../apps/desktop/src/main/personal-build/__tests__/sourcePreparation.test.ts)。
 用户继续后，开发任务的 worktree 使用已选定的系统或 Cindy 管理
 工具（含原生依赖构建所需的 Python），并通过
 `pnpm install --frozen-lockfile --prefer-offline --prod=false` 优先复用

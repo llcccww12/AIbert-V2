@@ -6,7 +6,7 @@ import type { RemoteMessage } from '@/session/types';
 const url = `cindy-media://blobs/${'a'.repeat(64)}.png`;
 function messages(content: unknown): RemoteMessage[] {
   return [
-    { id: 'use', clientId: 'use', sessionId: 's', role: 'tool_use', toolUseId: 'u', content: { toolName: 'mcp__cindy__ghost_call', toolUseId: 'u', input: {} }, createdAt: '2026-01-01T00:00:00Z', agentMeta: null },
+    { id: 'use', clientId: 'use', sessionId: 's', role: 'tool_use', toolUseId: 'u', content: { toolName: 'mcp__aibert__ghost_call', toolUseId: 'u', input: {} }, createdAt: '2026-01-01T00:00:00Z', agentMeta: null },
     { id: 'result', clientId: 'result', sessionId: 's', role: 'tool_result', toolUseId: 'u', content: JSON.stringify(content), createdAt: '2026-01-01T00:00:01Z', agentMeta: null },
   ];
 }
@@ -91,7 +91,7 @@ describe('plugin results are visible outside collapsed tool details', () => {
   });
   it('shows a referenced card only once within a user turn', () => {
     const rows = messages({ ok: true, xdt_card_id: 'c' });
-    rows.push(...messages({ ok: true, xdt_anchor_card_id: 'c' }).map((row) => ({ ...row, id: row.id + '2', clientId: row.clientId + '2', toolUseId: 'u2', content: row.role === 'tool_use' ? { toolName: 'mcp__cindy__ghost_call', toolUseId: 'u2', input: {} } : row.content })));
+    rows.push(...messages({ ok: true, xdt_anchor_card_id: 'c' }).map((row) => ({ ...row, id: row.id + '2', clientId: row.clientId + '2', toolUseId: 'u2', content: row.role === 'tool_use' ? { toolName: 'mcp__aibert__ghost_call', toolUseId: 'u2', input: {} } : row.content })));
     expect(normalizeRemoteMessages(rows).flatMap((row) => row.cardIds ?? [])).toEqual(['c']);
   });
   it('decodes read-only resource blocks without forwarding arbitrary data or actions', async () => {

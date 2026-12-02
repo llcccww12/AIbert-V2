@@ -2,7 +2,7 @@ import {
   PROJECT_AUTO_ICON_CHANNEL,
   parseAutomaticProjectIcon,
   type AutomaticProjectIcon,
-} from "@cindy/maker-shared/project-alias-sync";
+} from "@aibert/maker-shared/project-alias-sync";
 import { useEffect, useState } from "react";
 import { Image, View } from "react-native";
 import { Folder } from "lucide-react-native";
@@ -16,7 +16,7 @@ import {
   isProjectImage,
   isProjectImageDraft,
   PROJECT_ICON_IMAGE_CHANNEL,
-} from "@cindy/maker-shared/project-alias-sync";
+} from "@aibert/maker-shared/project-alias-sync";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import {
   getMobileAuthOwner,

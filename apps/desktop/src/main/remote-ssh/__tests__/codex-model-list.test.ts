@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { CodexModelListItem } from '@cindy/maker-core';
+import type { CodexModelListItem } from '@aibert/maker-core';
 vi.mock('electron', () => ({ app: {} }));
 import { remoteCodexProvider } from '../../maker-host/ssh-codex-models.js';
 import { readSshCodexModelList, assertSshCodexModel, isVerifiedSshCodexResume } from '../codex-model-list.js';

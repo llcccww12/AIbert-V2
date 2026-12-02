@@ -119,7 +119,7 @@ describe('claimLegacyOwnerNamespace', () => {
     await expect(fs.readFile(path.join(targetRoot, 'voice-input-data.v1.json'), 'utf-8')).resolves.toBe('legacy-voice-data');
     await expect(fs.readFile(path.join(targetRoot, 'subagent-model-settings.json'), 'utf-8')).resolves.toBe('legacy-subagent-models');
     await expect(fs.readFile(path.join(targetRoot, 'maker-contacts', 'contacts.db'), 'utf-8')).resolves.toBe('legacy-contacts');
-    await expect(fs.readFile(path.join(targetRoot, 'cindy-brain', 'user-plugin', 'manifest.json'), 'utf-8')).resolves.toBe('{}');
+    await expect(fs.readFile(path.join(targetRoot, 'plugin-runtime', 'user-plugin', 'manifest.json'), 'utf-8')).resolves.toBe('{}');
   });
 
   it('passive shared-userData instance defers the claim without touching anything', async () => {
@@ -926,6 +926,7 @@ it('lstats owner projection namespaces when readdir returns unknown Dirent types
   try {
     expect(listLegacyOwnerProjectionRoots(root)).toEqual(expect.arrayContaining([
       path.join(root, 'owners', ownerKey, 'brain'),
+      path.join(root, 'owners', ownerKey, 'plugin-runtime'),
       path.join(root, 'owners', ownerKey, 'cindy-brain'),
       path.join(root, 'owners', ownerKey, 'ghost-install-state'),
     ]));
@@ -959,7 +960,7 @@ describe('legacy Ghost plugin recovery', () => {
     const ownerId = 'cloud-a';
     const ownerKey = dataOwnerStorageKey(ownerId);
     const source = path.join(root, 'brain', 'legacy-plugin');
-    const target = path.join(root, 'owners', ownerKey, 'cindy-brain', 'legacy-plugin');
+    const target = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'legacy-plugin');
     const markerPath = path.join(
       root,
       'owners',
@@ -1052,7 +1053,7 @@ describe('legacy Ghost plugin recovery', () => {
     const ownerId = 'cloud-a';
     const ownerKey = dataOwnerStorageKey(ownerId);
     const source = path.join(root, 'brain', 'legacy-plugin');
-    const target = path.join(root, 'owners', ownerKey, 'cindy-brain', 'legacy-plugin');
+    const target = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'legacy-plugin');
     const markerPath = path.join(
       root,
       'owners',
@@ -1129,7 +1130,7 @@ describe('legacy Ghost plugin recovery', () => {
     const ownerId = 'cloud-a';
     const ownerKey = dataOwnerStorageKey(ownerId);
     const source = path.join(root, 'brain', 'legacy-plugin');
-    const target = path.join(root, 'owners', ownerKey, 'cindy-brain', 'legacy-plugin');
+    const target = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'legacy-plugin');
     const markerPath = path.join(
       root,
       'owners',
@@ -1182,7 +1183,7 @@ describe('legacy Ghost plugin recovery', () => {
     const root = await tempRoot();
     const ownerId = 'cloud-a';
     const ownerKey = dataOwnerStorageKey(ownerId);
-    const target = path.join(root, 'owners', ownerKey, 'cindy-brain', 'legacy-plugin');
+    const target = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'legacy-plugin');
     const markerPath = path.join(
       root,
       'owners',
@@ -1228,7 +1229,7 @@ describe('legacy Ghost plugin recovery', () => {
     const root = await tempRoot();
     const ownerId = 'cloud-a';
     const ownerKey = dataOwnerStorageKey(ownerId);
-    const target = path.join(root, 'owners', ownerKey, 'cindy-brain', 'legacy-plugin');
+    const target = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'legacy-plugin');
     const markerPath = path.join(
       root,
       'owners',
@@ -1270,7 +1271,7 @@ describe('legacy Ghost plugin recovery', () => {
     const root = await tempRoot();
     const ownerId = 'cloud-a';
     const ownerKey = dataOwnerStorageKey(ownerId);
-    const target = path.join(root, 'owners', ownerKey, 'cindy-brain', 'legacy-plugin');
+    const target = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'legacy-plugin');
     const markerPath = path.join(
       root,
       'owners',
@@ -1313,7 +1314,7 @@ describe('legacy Ghost plugin recovery', () => {
     const root = await tempRoot();
     const ownerId = 'cloud-a';
     const ownerKey = dataOwnerStorageKey(ownerId);
-    const target = path.join(root, 'owners', ownerKey, 'cindy-brain', 'legacy-plugin');
+    const target = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'legacy-plugin');
     const markerPath = path.join(
       root,
       'owners',
@@ -1360,7 +1361,7 @@ describe('legacy Ghost plugin recovery', () => {
       const ownerId = 'cloud-a';
       const ownerKey = dataOwnerStorageKey(ownerId);
       const source = path.join(root, 'brain', 'legacy-plugin');
-      const target = path.join(root, 'owners', ownerKey, 'cindy-brain', 'legacy-plugin');
+      const target = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'legacy-plugin');
       const markerPath = path.join(
         root,
         'owners',
@@ -1461,7 +1462,7 @@ describe('legacy Ghost plugin recovery', () => {
     const ownerId = 'cloud-a';
     const ownerKey = dataOwnerStorageKey(ownerId);
     const source = path.join(root, 'brain', 'legacy-plugin');
-    const target = path.join(root, 'owners', ownerKey, 'cindy-brain', 'legacy-plugin');
+    const target = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'legacy-plugin');
     await writeGhostDirAtPath(source, 'legacy-plugin');
 
     const result = await recoverLegacyGhostPlugins(
@@ -1539,7 +1540,7 @@ describe('legacy Ghost plugin recovery', () => {
       JSON.stringify({ version: 1, ownerKey, pendingIds: ['already-moved', 'still-legacy'] }),
     );
     await writeGhostDirAtPath(
-      path.join(root, 'owners', ownerKey, 'cindy-brain', 'already-moved'),
+      path.join(root, 'owners', ownerKey, 'plugin-runtime', 'already-moved'),
       'already-moved',
     );
     await writeGhostDirAtPath(path.join(root, 'brain', 'still-legacy'), 'still-legacy');
@@ -1561,10 +1562,10 @@ describe('legacy Ghost plugin recovery', () => {
     expect(marker.approvalProjectionSha256ById).not.toHaveProperty('already-moved');
     expect(marker.approvalProjectionSha256ById['still-legacy']).toMatch(/^[a-f0-9]{64}$/);
     await expect(
-      fs.access(path.join(root, 'owners', ownerKey, 'cindy-brain', 'still-legacy')),
+      fs.access(path.join(root, 'owners', ownerKey, 'plugin-runtime', 'still-legacy')),
     ).resolves.toBeUndefined();
     await expect(
-      fs.access(path.join(root, 'owners', ownerKey, 'cindy-brain', 'already-moved')),
+      fs.access(path.join(root, 'owners', ownerKey, 'plugin-runtime', 'already-moved')),
     ).resolves.toBeUndefined();
   });
 
@@ -1589,7 +1590,7 @@ describe('legacy Ghost plugin recovery', () => {
       fs.access(path.join(root, 'owners', ownerKey, 'brain', 'duplicate-plugin')),
     ).resolves.toBeUndefined();
     await expect(
-      fs.access(path.join(root, 'owners', ownerKey, 'cindy-brain', 'duplicate-plugin')),
+      fs.access(path.join(root, 'owners', ownerKey, 'plugin-runtime', 'duplicate-plugin')),
     ).rejects.toThrow();
   });
 
@@ -1724,7 +1725,7 @@ describe('legacy Ghost plugin recovery', () => {
       recoveredIds: ['fresh-plugin'],
     });
     await expect(
-      fs.access(path.join(root, 'owners', ownerKey, 'cindy-brain', 'fresh-plugin')),
+      fs.access(path.join(root, 'owners', ownerKey, 'plugin-runtime', 'fresh-plugin')),
     ).resolves.toBeUndefined();
   });
 
@@ -1756,7 +1757,7 @@ describe('legacy Ghost plugin recovery', () => {
           root,
           'owners',
           dataOwnerStorageKey('cloud-a'),
-          'cindy-brain',
+          'plugin-runtime',
           'external-plugin',
         ),
       ),
@@ -1790,7 +1791,7 @@ describe('legacy Ghost plugin recovery', () => {
           root,
           'owners',
           dataOwnerStorageKey('cloud-a'),
-          'cindy-brain',
+          'plugin-runtime',
           'linked-plugin',
         ),
       ),
@@ -1807,7 +1808,7 @@ describe('legacy Ghost plugin recovery', () => {
     await fs.mkdir(ownerRoot, { recursive: true });
     await fs.symlink(
       externalRoot,
-      path.join(ownerRoot, 'cindy-brain'),
+      path.join(ownerRoot, 'plugin-runtime'),
       process.platform === 'win32' ? 'junction' : 'dir',
     );
 
@@ -1842,7 +1843,7 @@ describe('legacy Ghost plugin recovery', () => {
       'legacy-plugin',
       'Draw',
     );
-    const targetRoot = path.join(root, 'owners', ownerKey, 'cindy-brain');
+    const targetRoot = path.join(root, 'owners', ownerKey, 'plugin-runtime');
     await writeGhostDirAtPath(
       path.join(targetRoot, 'current-plugin'),
       'current-plugin',
@@ -2116,7 +2117,7 @@ describe('legacy Ghost plugin recovery', () => {
           root,
           'owners',
           ownerKey,
-          'cindy-brain',
+          'plugin-runtime',
           '.builtin-provisioning.json',
         ),
         'utf-8',
@@ -2136,7 +2137,7 @@ describe('legacy Ghost plugin recovery', () => {
       path.join(root, 'brain', '.builtin-provisioning.json'),
       JSON.stringify({ removed: ['legacy'], seeded: [] }),
     );
-    const targetRoot = path.join(root, 'owners', ownerKey, 'cindy-brain');
+    const targetRoot = path.join(root, 'owners', ownerKey, 'plugin-runtime');
     await fs.mkdir(targetRoot, { recursive: true });
     await fs.writeFile(
       path.join(targetRoot, '.builtin-provisioning.json'),
@@ -2173,7 +2174,7 @@ describe('legacy Ghost plugin recovery', () => {
     const ownerKey = dataOwnerStorageKey(ownerId);
     const blockedRoot = path.join(root, 'cindy-brain');
     const safeRoot = path.join(root, 'brain');
-    const targetRoot = path.join(root, 'owners', ownerKey, 'cindy-brain');
+    const targetRoot = path.join(root, 'owners', ownerKey, 'plugin-runtime');
     await writeGhostDirAtPath(
       path.join(blockedRoot, 'blocked-plugin'),
       'blocked-plugin',
@@ -2227,7 +2228,7 @@ describe('legacy Ghost plugin recovery', () => {
     ).resolves.toContain('seeded-plugin');
     await expect(
       fs.access(
-        path.join(root, 'owners', ownerKey, 'cindy-brain', '.builtin-provisioning.json'),
+        path.join(root, 'owners', ownerKey, 'plugin-runtime', '.builtin-provisioning.json'),
       ),
     ).rejects.toThrow();
   });
@@ -2242,7 +2243,7 @@ describe('legacy Ghost plugin recovery', () => {
       root,
       'owners',
       ownerKey,
-      'cindy-brain',
+      'plugin-runtime',
       '.builtin-provisioning.json',
     );
     await fs.writeFile(
@@ -2286,7 +2287,7 @@ describe('legacy Ghost plugin recovery', () => {
       root,
       'owners',
       ownerKey,
-      'cindy-brain',
+      'plugin-runtime',
       '.builtin-provisioning.json',
     );
     await fs.writeFile(
@@ -2358,7 +2359,7 @@ describe('legacy Ghost plugin recovery', () => {
     });
     await expect(
       fs.readFile(
-        path.join(root, 'owners', ownerKey, 'cindy-brain', '.builtin-provisioning.json'),
+        path.join(root, 'owners', ownerKey, 'plugin-runtime', '.builtin-provisioning.json'),
         'utf-8',
       ),
     ).resolves.toContain('seeded-plugin');
@@ -2384,7 +2385,7 @@ describe('legacy Ghost plugin recovery', () => {
     const targetRoot = path.join(root, 'owners', dataOwnerStorageKey(ownerId));
     expect(result).toMatchObject({ status: 'partial', moved: 1, conflicts: 1 });
     await expect(
-      fs.readFile(path.join(targetRoot, 'cindy-brain', 'valid-plugin', 'ghost.json'), 'utf-8'),
+      fs.readFile(path.join(targetRoot, 'plugin-runtime', 'valid-plugin', 'ghost.json'), 'utf-8'),
     ).resolves.toContain('"id":"valid-plugin"');
     await expect(
       fs.readFile(path.join(root, 'cindy-brain', 'invalid-plugin', 'ghost.json'), 'utf-8'),
@@ -2429,7 +2430,7 @@ describe('legacy Ghost plugin recovery', () => {
         realFsDeps(root),
       ),
     ).resolves.toMatchObject({ status: 'partial', moved: 2, conflicts: 1 });
-    const targetRoot = path.join(root, 'owners', ownerKey, 'cindy-brain');
+    const targetRoot = path.join(root, 'owners', ownerKey, 'plugin-runtime');
     await expect(fs.access(path.join(targetRoot, 'legacy-string'))).resolves.toBeUndefined();
     await expect(fs.access(path.join(targetRoot, 'legacy-object'))).resolves.toBeUndefined();
     await expect(fs.access(path.join(root, 'brain', 'invalid-other-field'))).resolves.toBeUndefined();
@@ -2462,7 +2463,7 @@ describe('legacy Ghost plugin recovery', () => {
       ),
     ).resolves.toMatchObject({ status: 'partial', moved: 0 });
     await expect(
-      fs.access(path.join(root, 'owners', ownerKey, 'cindy-brain')),
+      fs.access(path.join(root, 'owners', ownerKey, 'plugin-runtime')),
     ).rejects.toThrow();
     await expect(
       fs.readFile(
@@ -2476,7 +2477,7 @@ describe('legacy Ghost plugin recovery', () => {
     const root = await tempRoot();
     const ownerId = 'cloud-a';
     await writeGhostDir(root, 'cindy-brain', 'valid-plugin');
-    const target = path.join(root, 'owners', dataOwnerStorageKey(ownerId), 'cindy-brain', 'valid-plugin');
+    const target = path.join(root, 'owners', dataOwnerStorageKey(ownerId), 'plugin-runtime', 'valid-plugin');
     await fs.mkdir(target, { recursive: true });
     await fs.writeFile(path.join(target, 'ghost.json'), 'scoped');
 
@@ -2564,7 +2565,7 @@ describe('legacy Ghost plugin recovery', () => {
       fs.readFile(path.join(root, 'cindy-brain', 'ready-plugin', 'ghost.json'), 'utf-8'),
     ).resolves.toContain('"id":"ready-plugin"');
     await expect(
-      fs.access(path.join(root, 'owners', dataOwnerStorageKey(ownerId), 'cindy-brain')),
+      fs.access(path.join(root, 'owners', dataOwnerStorageKey(ownerId), 'plugin-runtime')),
     ).rejects.toThrow();
   });
 
@@ -2612,7 +2613,7 @@ describe('legacy Ghost plugin recovery', () => {
     }
     await expect(fs.access(manifestPath)).resolves.toBeUndefined();
     await expect(
-      fs.access(path.join(root, 'owners', dataOwnerStorageKey(ownerId), 'cindy-brain')),
+      fs.access(path.join(root, 'owners', dataOwnerStorageKey(ownerId), 'plugin-runtime')),
     ).rejects.toThrow();
   });
 
@@ -2671,7 +2672,7 @@ describe('legacy Ghost plugin recovery', () => {
       root,
       'owners',
       ownerKey,
-      'cindy-brain',
+      'plugin-runtime',
       'cindy-reserved',
       'ghost.json',
     );
@@ -2749,7 +2750,7 @@ describe('legacy Ghost plugin recovery', () => {
     expect(result).toMatchObject({ status: 'migrated', moved: 1, conflicts: 0 });
     await expect(
       fs.readFile(
-        path.join(root, 'owners', ownerKey, 'cindy-brain', 'scoped-legacy-plugin', 'ghost.json'),
+        path.join(root, 'owners', ownerKey, 'plugin-runtime', 'scoped-legacy-plugin', 'ghost.json'),
         'utf-8',
       ),
     ).resolves.toContain('"id":"scoped-legacy-plugin"');
@@ -2791,7 +2792,7 @@ describe('legacy Ghost plugin recovery', () => {
     ).resolves.toMatchObject({ status: 'migrated', moved: 1, conflicts: 0 });
     await expect(
       fs.readFile(
-        path.join(root, 'owners', ownerKey, 'cindy-brain', 'scoped-legacy-plugin', 'ghost.json'),
+        path.join(root, 'owners', ownerKey, 'plugin-runtime', 'scoped-legacy-plugin', 'ghost.json'),
         'utf-8',
       ),
     ).resolves.toContain('"id":"scoped-legacy-plugin"');
@@ -2852,7 +2853,7 @@ describe('legacy Ghost plugin recovery', () => {
     ).resolves.toMatchObject({ status: 'migrated', moved: 1, conflicts: 0 });
     await expect(
       fs.readFile(
-        path.join(root, 'owners', ownerKey, 'cindy-brain', 'valid-plugin', 'ghost.json'),
+        path.join(root, 'owners', ownerKey, 'plugin-runtime', 'valid-plugin', 'ghost.json'),
         'utf-8',
       ),
     ).resolves.toContain('"id":"valid-plugin"');
@@ -2916,7 +2917,7 @@ describe('legacy Ghost plugin recovery', () => {
     expect(result).toMatchObject({ status: 'migrated', moved: 1 });
     await expect(
       fs.readFile(
-        path.join(root, 'owners', ownerKey, 'cindy-brain', 'valid-plugin', 'ghost.json'),
+        path.join(root, 'owners', ownerKey, 'plugin-runtime', 'valid-plugin', 'ghost.json'),
         'utf-8',
       ),
     ).resolves.toContain('"id":"valid-plugin"');
@@ -2950,7 +2951,7 @@ describe('legacy Ghost plugin recovery', () => {
       racedDeps,
     );
 
-    const targetRoot = path.join(root, 'owners', dataOwnerStorageKey('cloud-a'), 'cindy-brain');
+    const targetRoot = path.join(root, 'owners', dataOwnerStorageKey('cloud-a'), 'plugin-runtime');
     expect(result).toMatchObject({
       status: 'partial',
       moved: 1,
@@ -2972,7 +2973,7 @@ describe('legacy Ghost plugin recovery', () => {
     const ownerId = 'cloud-a';
     const ownerKey = dataOwnerStorageKey(ownerId);
     const markerPath = path.join(root, 'owners', ownerKey, __testing.LEGACY_GHOST_RECOVERY_MARKER);
-    const targetDir = path.join(root, 'owners', ownerKey, 'cindy-brain', 'broken-plugin');
+    const targetDir = path.join(root, 'owners', ownerKey, 'plugin-runtime', 'broken-plugin');
     await fs.mkdir(targetDir, { recursive: true });
     await fs.writeFile(path.join(targetDir, 'ghost.json'), '{ broken');
     await fs.mkdir(path.dirname(markerPath), { recursive: true });
@@ -2996,7 +2997,7 @@ describe('legacy Ghost plugin recovery', () => {
     const ownerRoot = path.join(root, 'owners', ownerKey);
     const markerPath = path.join(ownerRoot, __testing.LEGACY_GHOST_RECOVERY_MARKER);
     await fs.mkdir(ownerRoot, { recursive: true });
-    await fs.writeFile(path.join(ownerRoot, 'cindy-brain'), 'replaced target root');
+    await fs.writeFile(path.join(ownerRoot, 'plugin-runtime'), 'replaced target root');
     await fs.writeFile(
       markerPath,
       JSON.stringify({ version: 1, ownerKey, pendingIds: ['moved-plugin'] }),
@@ -3034,7 +3035,7 @@ describe('legacy Ghost plugin recovery', () => {
       canRetry: false,
     });
     await expect(
-      fs.access(path.join(root, 'owners', dataOwnerStorageKey('cloud-b'), 'cindy-brain')),
+      fs.access(path.join(root, 'owners', dataOwnerStorageKey('cloud-b'), 'plugin-runtime')),
     ).rejects.toThrow();
     await expect(
       fs.readFile(path.join(root, 'cindy-brain', 'valid-plugin', 'ghost.json'), 'utf-8'),

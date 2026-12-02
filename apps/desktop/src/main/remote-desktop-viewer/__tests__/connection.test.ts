@@ -5,7 +5,7 @@ import {
   ClipboardSync,
   remoteDesktopVideoSettingsWire,
   type RemoteDesktopRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { DEFAULT_VIEWER_PREFERENCES } from '../../../shared/remoteDesktopViewer';
 
 function fixture() {

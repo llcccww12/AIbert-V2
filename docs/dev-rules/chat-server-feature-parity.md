@@ -3,7 +3,7 @@
 核对日期：2026-10-09。客户端实测 `567ec9a22`，结束分工修复实测 `85fa05255`；服务端代码基线
 `xindong/cindy-server@8a61a72c`。本文区分实现、离线回归和隔离 DEV 实测；不代表线上部署或发布安装包已验收。
 原有行为以 [伙伴群聊](../product-rules/bot-group-chat.md) 为准；普通伙伴私聊仍走
-[伙伴运行时](../product-rules/cindy-bots-runtime.md)，不是服务器群时间线。
+[伙伴运行时](../product-rules/bot-runtime.md)，不是服务器群时间线。
 
 手机路径说明（#5759）：下文的手机实测走 Desktop Remote Resource 兼容入口，不证明手机直连
 已验收。直连已有安排的读取、卡片与控制操作现接入同一服务端 API，范围与未接入能力见

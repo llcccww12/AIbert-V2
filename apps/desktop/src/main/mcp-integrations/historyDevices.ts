@@ -2,8 +2,8 @@ import {
   DL_HISTORY_QUERY_CHANNEL,
   DeviceLinkError,
   type InvokeResultPayload,
-} from '@cindy/device-link';
-import type { HistoryRemoteDeps } from '@cindy/mcps';
+} from '@aibert/device-link';
+import type { HistoryRemoteDeps } from '@aibert/mcps';
 import type { DeviceLinkDeviceView } from '../../shared/deviceLinkIpc.js';
 import { classifyRemoteHistoryError } from './remoteChatHistory.js';
 

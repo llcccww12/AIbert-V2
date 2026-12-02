@@ -82,7 +82,7 @@ import {
   richMediaSource,
   richMarksValue,
   type RichValues,
-} from '@cindy/maker-shared/rich-answer';
+} from '@aibert/maker-shared/rich-answer';
 import { RichAnnotate, type RichImageResolver } from './RichAnnotate';
 import { WINDOW_DRAG_STYLE, WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import { useAuth } from '@/contexts/AuthContext';

@@ -21,7 +21,6 @@ import {
   LOGIN_HANDOFF_EASING,
   LOGIN_HANDOFF_TIMING,
   loginHandoffMoveMs,
-  loginHandoffSloganDelayMs,
 } from '@/auth/loginHandoff';
 import { useLoginHandoffOptional } from '@/auth/MobileLoginHandoffContext';
 import { useLoginFirstLaunchLight } from '@/auth/loginFirstLaunchGate';
@@ -30,7 +29,7 @@ import { ThemeOverrideProvider, useTheme } from '@/theme';
 import { useAdaptiveWindow } from '@/platform/AdaptiveWindowContext';
 import { resolveLoginWindowSurface } from '@/auth/loginGroupPlacement';
 import { Text } from '@/components/AppText';
-import { MOBILE_ALBERT_BRAND, MOBILE_BRAND_NAME } from '@/config/branding';
+import { MOBILE_BRAND_NAME } from '@/config/branding';
 import { fontWeight, lineHeight, typeScale } from '@/theme/tokens';
 
 /**
@@ -54,17 +53,6 @@ import { fontWeight, lineHeight, typeScale } from '@/theme/tokens';
  *    useNativeDriver(compositor-only,规则 7);spinner 仅 splash/handoff 期挂载。
  */
 
-// 品牌资产(asset-manifest 登记;@2x/@3x 由 Metro 按设备 scale 解析)。
-// 暗色画布用白字版字标/slogan(figma 532:585 CINDY_Standard_White / SLOGAN #FBFBFB),
-// 立绘两模式同资产。
-const heroAsset = require('../../assets/login/login-hero.png');
-const sloganAsset = require('../../assets/login/login-slogan.png');
-const sloganDarkAsset = require('../../assets/login/login-slogan-dark.png');
-const wordmarkAsset = require('../../assets/login/login-wordmark.png');
-const wordmarkDarkAsset = require('../../assets/login/login-wordmark-dark.png');
-// iPad/平板双构图专属立绘裁切(§3.6;slogan/字标与手机共用同一资产,demo 同源)
-const heroPadPortraitAsset = require('../../assets/login/login-hero-pad-portrait.png');
-const heroPadLandscapeAsset = require('../../assets/login/login-hero-pad-landscape.png');
 const albertMarkAsset = require('../../assets/albert-icon.png');
 
 /** hook:物理 viewport → §3.6 三构图 surface 布局(useWindowDimensions → resolveLoginSurface)。 */
@@ -102,7 +90,7 @@ function SplashSpinner({
   size: number;
   opacity: Animated.Value;
 }) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const rotation = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const loop = Animated.loop(
@@ -209,9 +197,6 @@ function MobileLoginHandoffStageInner({
   const brandProgress = useRef(
     new Animated.Value(phase === 'done' ? 0 : 1),
   ).current;
-  const sloganOpacity = useRef(
-    new Animated.Value(phase === 'done' ? 1 : 0),
-  ).current;
   const spinnerOpacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (phase === 'handoff') {
@@ -235,32 +220,16 @@ function MobileLoginHandoffStageInner({
           useNativeDriver: true,
         }),
       ]).start();
-      Animated.sequence([
-        Animated.delay(loginHandoffSloganDelayMs(stage.mode)),
-        Animated.timing(sloganOpacity, {
-          toValue: 1,
-          duration: LOGIN_HANDOFF_TIMING.sloganInMs,
-          easing: Easing.bezier(
-            LOGIN_HANDOFF_EASING.sloganIn[0],
-            LOGIN_HANDOFF_EASING.sloganIn[1],
-            LOGIN_HANDOFF_EASING.sloganIn[2],
-            LOGIN_HANDOFF_EASING.sloganIn[3],
-          ),
-          useNativeDriver: true,
-        }),
-      ]).start();
       return;
     }
     if (phase === 'done') {
       brandProgress.setValue(0);
-      sloganOpacity.setValue(1);
       spinnerOpacity.setValue(0);
       return;
     }
     brandProgress.setValue(1);
-    sloganOpacity.setValue(0);
     spinnerOpacity.setValue(1);
-  }, [phase, stage.mode, brandProgress, sloganOpacity, spinnerOpacity]);
+  }, [phase, stage.mode, brandProgress, spinnerOpacity]);
 
   // splash 簇偏移(stage 坐标;外层 scale 会同步放大,pad-landscape 恒 0 无位移)
   const brandTranslate = brandProgress.interpolate({
@@ -268,16 +237,7 @@ function MobileLoginHandoffStageInner({
     outputRange: [0, stage.splashOffset],
   });
 
-  const heroSource =
-    stage.mode === 'pad-portrait'
-      ? heroPadPortraitAsset
-      : (stage.mode === 'pad-landscape' || stage.mode === 'compact-wide')
-        ? heroPadLandscapeAsset
-        : heroAsset;
-  // 暗色画布用白字版字标/slogan;立绘两模式同资产(figma 532:585)
-  const wordmarkSource = mode === 'dark' ? wordmarkDarkAsset : wordmarkAsset;
-  const sloganSource = mode === 'dark' ? sloganDarkAsset : sloganAsset;
-  const markSize = Math.min(stage.cindy.w, stage.cindy.h, 230);
+  const markSize = Math.min(stage.mark.w, stage.mark.h, 230);
 
   return (
     <View
@@ -317,14 +277,13 @@ function MobileLoginHandoffStageInner({
               { transform: [{ translateY: brandTranslate }] },
             ]}
           >
-            {MOBILE_ALBERT_BRAND ? <>
               <Image
                 accessibilityIgnoresInvertColors
                 resizeMode="contain"
                 source={albertMarkAsset}
                 style={boxStyle({
-                  x: stage.cindy.x + (stage.cindy.w - markSize) / 2,
-                  y: stage.cindy.y + (stage.cindy.h - markSize) * 0.75,
+                  x: stage.mark.x + (stage.mark.w - markSize) / 2,
+                  y: stage.mark.y + (stage.mark.h - markSize) * 0.75,
                   w: markSize,
                   h: markSize,
                 })}
@@ -332,32 +291,8 @@ function MobileLoginHandoffStageInner({
               <View style={[boxStyle(stage.word), styles.albertWordmark]}>
                 <Text style={[styles.albertTitle, { color: colors.textPrimary }]}>{MOBILE_BRAND_NAME}</Text>
               </View>
-            </> : <>
-              <Image
-                accessibilityIgnoresInvertColors
-                resizeMode="contain"
-                source={heroSource}
-                style={boxStyle(stage.cindy)}
-              />
-              <Image
-                accessibilityIgnoresInvertColors
-                resizeMode="contain"
-                source={wordmarkSource}
-                style={boxStyle(stage.word)}
-              />
-            </>}
           </Animated.View>
           {/* Slogan:splash 期隐藏,面板起步后 100ms 渐显(终位固定不随簇移) */}
-          {!MOBILE_ALBERT_BRAND && <Animated.View
-            style={[boxStyle(stage.slogan), { opacity: sloganOpacity }]}
-          >
-            <Image
-              accessibilityIgnoresInvertColors
-              resizeMode="contain"
-              source={sloganSource}
-              style={styles.sloganImage}
-            />
-          </Animated.View>}
           {/* splash spinner:仅 splash/handoff 期挂载(限时长,规则 7) */}
           {handoff != null && phase !== 'done' ? (
             <View
@@ -387,10 +322,6 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     overflow: 'hidden',
-  },
-  sloganImage: {
-    height: '100%',
-    width: '100%',
   },
   stage: {
     position: 'absolute',

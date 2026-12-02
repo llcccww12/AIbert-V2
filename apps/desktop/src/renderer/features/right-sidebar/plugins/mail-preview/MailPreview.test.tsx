@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, act, fireEvent } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { GhostCardFormField } from '@cindy/maker-shared/ghost-card-form';
+import type { GhostCardFormField } from '@aibert/maker-shared/ghost-card-form';
 import { createHash } from 'node:crypto';
 const h = vi.hoisted(() => ({ read: vi.fn(), owner: 1 }));
 vi.mock('../../lib/mailPreview', () => ({ readMailPreview: h.read }));
@@ -13,9 +13,9 @@ vi.mock('@/components/chat/GhostCardForm', () => ({ GhostCardForm: ({ fields, re
 vi.mock('@/components/chat/GhostToolCard', () => ({ MailCardEditor: ({ html, callId }: { html: string; callId: string }) => <div data-testid="editor" data-call-id={callId}>{readMailCard(html)?.fields.find(f => f.name === 'body')?.value}</div> }));
 import { MailPreviewBody } from './index';
 import { MailCardBody } from './MailCardBody';
-import { renderMailCard } from '../../../../../main/cindy-brain/mailCards';
-import { readMailCard } from '@cindy/maker-shared/ghost-card-form';
-import { ingestCardPush } from '@/cindy-brain/ghostCardStore';
+import { renderMailCard } from '../../../../../main/plugin-runtime/mailCards';
+import { readMailCard } from '@aibert/maker-shared/ghost-card-form';
+import { ingestCardPush } from '@/plugin-runtime/ghostCardStore';
 const ctx = { tabId: 'tab', sessionId: 'a', workdir: '', remoteHostId: null, deviceLinkDeviceId: null, patchState() {}, onVisibilityChange() {}, setCloseInterceptor: () => () => {} };
 const mail = (bodyText: string) => ({ accountId: 'account', messageId: bodyText, from: 'sender', to: 'to', cc: '', bcc: '', subject: 'Subject', date: '', bodyText, bodyHtml: '', attachments: [] });
 // Integration through the reader: photo failure must advance exactly once to

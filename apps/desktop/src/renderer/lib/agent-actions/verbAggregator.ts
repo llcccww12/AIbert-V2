@@ -31,7 +31,7 @@ import {
   formatCollabTargetsSummary,
   type CommandIntentAction,
   type ToolUseDescriptor,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 
 import {
   COLLAB_ROW_COUNT_VERB_KEY,

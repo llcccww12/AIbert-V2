@@ -1,5 +1,5 @@
-import type { AgentEvent, SendOrigin } from '@cindy/maker-core';
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { AgentEvent, SendOrigin } from '@aibert/maker-core';
+import type { Schedule } from '@aibert/maker-scheduler';
 
 /** Live scheduler policy, registered by the scheduler host; IM relays read it without loading the host. */
 let silencedRunProbe: ((runId: string) => boolean) | null = null;

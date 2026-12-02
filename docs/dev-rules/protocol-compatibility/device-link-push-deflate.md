@@ -39,7 +39,7 @@ id，线上用 `transfer.dict` 标明（id 1 省略，v1 形状不变）；换�
 Desktop 与 Node Host 共用 `desktopTransferCodec`（Node zlib，同步，按 5 分钟窗口另记
 `push deflate summary`），Mobile 用已有依赖 pako 在 JS 线程同步解码，不改原生指纹。
 官方与自建中转只转发 push 帧、不解析 payload，设备签名照常覆盖压缩后的 payload，无需
-升级中转程序或修改服务端；`pnpm --filter @cindy/device-link-relay run interop` 已加一条
+升级中转程序或修改服务端；`pnpm --filter @aibert/device-link-relay run interop` 已加一条
 压缩推送经真实自建中转（含签名）送达并还原的断言。回归见
 `packages/device-link/src/__tests__/client.test.ts`「推送传输编码（push-deflate-v1）」与
 Mobile `utils/__tests__/gzipBase64.test.ts`「push-deflate decoding」。

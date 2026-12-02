@@ -1,4 +1,4 @@
-import { ANSWER_DELIVERY_PROMPT, PI_ANSWER_DELIVERY_PROMPT } from '@cindy/maker-shared/rich-answer-guide';
+import { ANSWER_DELIVERY_PROMPT, PI_ANSWER_DELIVERY_PROMPT } from '@aibert/maker-shared/rich-answer-guide';
 /**
  * Engine runtime configs (AgentRuntimeConfig) shared by Desktop and the Node Host.
  * Moved verbatim from runtime-configs.ts and pi-host.ts. The three reads that need
@@ -6,8 +6,8 @@ import { ANSWER_DELIVERY_PROMPT, PI_ANSWER_DELIVERY_PROMPT } from '@cindy/maker-
  * Codex binary status — arrive as ports; runtime-configs.ts binds them.
  */
 
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME, brandProductCopy } from '@cindy/maker-shared/branding';
-import type { AgentRuntimeConfig } from '@cindy/maker-core';
+import { brandProductCopy } from '@aibert/maker-shared/branding';
+import type { AgentRuntimeConfig } from '@aibert/maker-core';
 import fs from 'node:fs';
 import path from 'node:path';
 import { codexPackagePathPrepends } from '../agent-binaries/codexPackagePathPrepends.js';
@@ -15,7 +15,7 @@ import { codexPackagePathPrepends } from '../agent-binaries/codexPackagePathPrep
 import {
   isModelDisabled,
   isProviderDisabled,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { effectiveXdGatewayBaseUrl } from '../model-access/effectiveEndpoint.js';
 import { getActiveCatalog } from './active-catalog.js';
@@ -57,10 +57,7 @@ export interface AgentRuntimeConfigPorts {
   subagentRouteMembers?(routeId: string): readonly { providerId: string; model: string }[];
 }
 
-const productIdentityPrompt = ALBERT_DESKTOP_BRAND
-  ? hostSystemPrompt.replace('You are Cindy, an open-source AI assistant.\nSource: https://github.com/makecindy/cindy',
-    `You are an AI assistant running in ${BRAND_NAME}.`)
-  : hostSystemPrompt;
+const productIdentityPrompt = hostSystemPrompt;
 const productOwnershipPrompt = brandProductCopy(businessOwnershipPrompt);
 
 // Claude / Codex 的 host system prompt：产品身份 → Skill 来源优先级 → agent 专属段。

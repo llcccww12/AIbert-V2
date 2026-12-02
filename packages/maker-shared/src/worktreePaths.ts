@@ -5,7 +5,7 @@
  * worktree 名是随机生成的(见 desktop `worktree/nameGenerator.ts`,docker 风格
  * `形容词-名人`),所以**按 workingDir 原值分组会把每个 worktree 变成一个独立「项目」,
  * 标题显示成 `serene-lovelace` 这类随机名**。项目分组与项目归属判断必须先折叠到 base
- * repo(`groupingWorktreeBaseRepo`,认全部四种容器目录);项目设置读写只对 Cindy 托管
+ * repo(`groupingWorktreeBaseRepo`,认全部四种容器目录);项目设置读写只对 AIbert 托管
  * worktree 折叠(`managedWorktreeBaseRepo`)——用户自建的 `.worktrees` /
  * `.claude/worktrees` 可能刻意带独立的 `.claude/settings.json`,继承 base repo 会覆盖
  * 掉它的意图。需要真正读写文件的路径一律用会话 workingDir 原值。
@@ -14,24 +14,24 @@
  * 分隔符风格 —— 手机端的项目标题 / 副标题直接展示折叠结果,不能被改写成另一种风格。
  */
 
-/** Cindy 新建托管 worktree 使用的目录名。 */
+/** AIbert 新建托管 worktree 使用的目录名。 */
 export const MANAGED_WORKTREE_DIR_NAME = '.cindy-worktrees';
 
 /** 品牌迁移前使用的目录名;只用于识别和恢复既有 worktree。 */
 export const LEGACY_MANAGED_WORKTREE_DIR_NAME = '.xdt-worktrees';
 
-/** 所有受 Cindy 生命周期管理的 worktree 目录名,新目录必须排在第一位。 */
+/** 所有受 AIbert 生命周期管理的 worktree 目录名,新目录必须排在第一位。 */
 export const MANAGED_WORKTREE_DIR_NAMES = [
   MANAGED_WORKTREE_DIR_NAME,
   LEGACY_MANAGED_WORKTREE_DIR_NAME,
 ] as const;
 
-/** 判断一个目录 basename 是否属于 Cindy 托管的 worktree 根目录。 */
+/** 判断一个目录 basename 是否属于 AIbert 托管的 worktree 根目录。 */
 export function isManagedWorktreeDirectoryName(name: string): boolean {
   return MANAGED_WORKTREE_DIR_NAMES.some((candidate) => candidate === name);
 }
 
-/** Cindy 托管的 worktree 容器目录(生命周期由 Cindy 管理,项目设置继承 base repo)。 */
+/** AIbert 托管的 worktree 容器目录(生命周期由 AIbert 管理,项目设置继承 base repo)。 */
 const MANAGED_WORKTREE_CONTAINERS: readonly (readonly string[])[] = MANAGED_WORKTREE_DIR_NAMES.map(
   (name) => [name] as const,
 );
@@ -143,7 +143,7 @@ function resolveWorktreeBase(
 }
 
 /**
- * 解析 Cindy 托管 worktree 的 base repo(只认 `.cindy-worktrees` / `.xdt-worktrees`)。
+ * 解析 AIbert 托管 worktree 的 base repo(只认 `.cindy-worktrees` / `.xdt-worktrees`)。
  * 容器名始终精确匹配;不是托管 worktree 路径时返回 null。
  */
 export function managedWorktreeBaseRepo(value: string): string | null {

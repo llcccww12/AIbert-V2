@@ -11,7 +11,7 @@ import type {
   GiftCardFaceStyle,
   GiftCardFailure,
   GiftCardStatus,
-} from '@cindy/maker-shared/gift-card';
+} from '@aibert/maker-shared/gift-card';
 
 import type { ModelAccessBalance, ModelAccessCreditUsage } from './modelAccess';
 
@@ -93,7 +93,7 @@ export const BILLING_INVOKE = {
 
 /**
  * 礼品卡的卡片、入账结果与不可领取原因：与 Mobile 共用同一份契约，
- * 字段说明见 `@cindy/maker-shared/gift-card`。
+ * 字段说明见 `@aibert/maker-shared/gift-card`。
  */
 export type BillingGiftCardStatus = GiftCardStatus;
 export type BillingGiftCard = GiftCard;

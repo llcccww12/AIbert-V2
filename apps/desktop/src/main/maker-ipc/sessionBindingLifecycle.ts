@@ -1,4 +1,4 @@
-import type { Session, SessionStatus } from '@cindy/maker-core';
+import type { Session, SessionStatus } from '@aibert/maker-core';
 
 type BindingSession = Pick<Session, 'id' | 'onStatusChange' | 'setInteractionListener'>;
 

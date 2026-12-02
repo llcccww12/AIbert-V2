@@ -12,7 +12,7 @@ import { app } from 'electron';
 import {
   installFileServiceBundle,
   probeFileService,
-} from '@cindy/maker-remote-ssh';
+} from '@aibert/maker-remote-ssh';
 
 import { createLogger } from '../logger.js';
 import {

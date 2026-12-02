@@ -5,8 +5,8 @@
  * 所有远程数据均按不可信输入逐字段校验、设上限，不信任任意键或类型。旧电脑不返回 `sourceRoutes` /
  * `expandedRoutes` 时自然退化为空数组，不影响已有自定义路由列表。
  */
-import type { AgentKind, CatalogModel, ProviderView } from '@cindy/model-providers';
-import { resolveProviderLogoKind } from '@cindy/model-providers/branding';
+import type { AgentKind, CatalogModel, ProviderView } from '@aibert/model-providers';
+import { resolveProviderLogoKind } from '@aibert/model-providers/branding';
 import { parseCompanionModelGroups, type CompanionModelGroup } from './companionProfileData';
 
 export const MOBILE_SOURCE_ROUTE_PROVIDER_PREFIX = 'sroute:';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatQuoteForSend } from '@cindy/maker-shared/chat-quotes';
-import { buildTodoReferenceHref } from '@cindy/maker-shared/agent-input-projection';
+import { formatQuoteForSend } from '@aibert/maker-shared/chat-quotes';
+import { buildTodoReferenceHref } from '@aibert/maker-shared/agent-input-projection';
 import {
   appendComposerNode,
   composerDocumentFromEncodedMessage,

@@ -1,4 +1,4 @@
-﻿export * from '@cindy/maker-shared/mcp-apps';
+﻿export * from '@aibert/maker-shared/mcp-apps';
 
 /** Only plugin-owned local resource references need the execution computer. No URL fetching. */
 export function hasExecutionComputerFile(value: unknown): boolean {

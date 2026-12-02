@@ -4,10 +4,10 @@ import {
   toDeviceListItems as toDeviceListItemsShared,
   type DeviceListDeviceLike,
   type DeviceListVisibility,
-} from '@cindy/maker-shared/device-list';
+} from '@aibert/maker-shared/device-list';
 import { mobilePresentationLocalizer } from '@/i18n/presentationLocalizer';
 
-export * from '@cindy/maker-shared/device-list';
+export * from '@aibert/maker-shared/device-list';
 
 export interface DirectoryDisplayBudget {
   wallUntil?: number;

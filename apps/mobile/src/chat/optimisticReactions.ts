@@ -1,9 +1,9 @@
 /**
- * Mobile binding of the shared optimistic reaction store (`@cindy/maker-shared/optimistic-reactions`):
+ * Mobile binding of the shared optimistic reaction store (`@aibert/maker-shared/optimistic-reactions`):
  * intents belong to the signed-in account generation, and message rows subscribe per message.
  */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import { createOptimisticReactionStore, type ReactableMessage, type ReactionCallbacks, type ReactionRequest } from '@cindy/maker-shared/optimistic-reactions';
+import { createOptimisticReactionStore, type ReactableMessage, type ReactionCallbacks, type ReactionRequest } from '@aibert/maker-shared/optimistic-reactions';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 
 const store = createOptimisticReactionStore({ current: getMobileAuthOwner, isCurrent: isMobileAuthOwnerCurrent });

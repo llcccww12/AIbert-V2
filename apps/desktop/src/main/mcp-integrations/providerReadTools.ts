@@ -1,4 +1,4 @@
-import type { ProviderReadRequest } from '@cindy/mcps';
+import type { ProviderReadRequest } from '@aibert/mcps';
 import type { ProviderManagementRequest } from '../../shared/providerManagement.js';
 import type { ProviderGroupView } from '../../shared/providerGroup.js';
 

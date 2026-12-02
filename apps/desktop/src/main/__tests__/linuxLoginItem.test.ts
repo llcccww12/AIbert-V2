@@ -167,8 +167,8 @@ describe('Debian package launcher', () => {
   const links: Record<string, string> = {
     '/usr/lib/cindy/Cindy': '/usr/lib/cindy/Cindy',
     '/usr/bin/cindy': '/usr/lib/cindy/Cindy',
-    '/usr/lib/cindydev/CindyDev': '/usr/lib/cindydev/CindyDev',
-    '/usr/bin/cindydev': '/usr/lib/cindydev/CindyDev',
+    '/usr/lib/cindydev/AIbertDev': '/usr/lib/cindydev/AIbertDev',
+    '/usr/bin/cindydev': '/usr/lib/cindydev/AIbertDev',
     '/opt/Cindy/Cindy': '/opt/Cindy/Cindy',
   };
   const fakeFs = {
@@ -181,7 +181,7 @@ describe('Debian package launcher', () => {
 
   it.each([
     ['/usr/lib/cindy/Cindy', { desktopName: 'cindy.desktop', exec: '/usr/bin/cindy', name: 'Cindy' }],
-    ['/usr/lib/cindydev/CindyDev', { desktopName: 'cindydev.desktop', exec: '/usr/bin/cindydev', name: 'CindyDev' }],
+    ['/usr/lib/cindydev/AIbertDev', { desktopName: 'cindydev.desktop', exec: '/usr/bin/cindydev', name: 'AIbertDev' }],
   ])('uses the /usr/bin link and menu entry of %s', async (execPath, expected) => {
     expect(await resolveLinuxLauncher(execPath, '/home/test', 1000, fakeFs)).toEqual(expected);
   });

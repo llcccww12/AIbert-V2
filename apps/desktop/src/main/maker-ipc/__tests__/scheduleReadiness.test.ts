@@ -38,7 +38,7 @@ vi.mock('../../appSessionState.js', async (importOriginal) => ({
 }));
 
 // Readiness tests do not execute plugin or hook tools; keep their runtime out of this fixture.
-vi.mock('../../cindy-brain/index.js', () => ({ getGhostManager: vi.fn() }));
+vi.mock('../../plugin-runtime/index.js', () => ({ getGhostManager: vi.fn() }));
 
 vi.mock('electron', () => ({
   ipcMain: { handle: vi.fn() },

@@ -41,7 +41,7 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import type { Schedule, SchedulerEvent } from '@cindy/maker-scheduler';
+import type { Schedule, SchedulerEvent } from '@aibert/maker-scheduler';
 import { isDataOwnerPushCurrent } from '@/contexts/dataOwnerGeneration';
 
 let cache: Schedule[] | null = null;

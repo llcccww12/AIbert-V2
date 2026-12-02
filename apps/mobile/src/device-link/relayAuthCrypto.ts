@@ -10,7 +10,7 @@ import { hmac } from '@noble/hashes/hmac';
 import { sha256 } from '@noble/hashes/sha256';
 import { bytesToHex } from '@noble/hashes/utils';
 import { getRandomBytes } from 'expo-crypto';
-import type { RelayAuthCrypto } from '@cindy/device-link';
+import type { RelayAuthCrypto } from '@aibert/device-link';
 
 /**
  * 验证通过过的签名(公钥、消息、签名三者的 SHA-256)。纯 JS 的 Ed25519 在 Hermes 上一次几十毫秒,而 Agent-Net

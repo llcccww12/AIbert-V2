@@ -22,7 +22,7 @@ describe('openSystemBrowserAuthorization 分流', () => {
     expect(start).toBeGreaterThan(-1);
     const body = source.slice(start, source.indexOf('\n}', start));
 
-    expect(body).toContain('client: CindyAuthClient');
+    expect(body).toContain('client: AIbertAuthClient');
     expect(body).toContain('loginRealm: AuthRegion');
     expect(body).not.toContain('pendingAuthRealm ?? activeAuthRealm');
     expect(body).toContain(
@@ -48,10 +48,10 @@ describe('openSystemBrowserAuthorization 分流', () => {
       source.indexOf('\n}\n\nexport async function dispatchLoginAction', actionStart),
     );
 
-    expect(hostedBody).toContain('client: CindyAuthClient');
+    expect(hostedBody).toContain('client: AIbertAuthClient');
     expect(hostedBody).toContain('client.buildAuthorizeUrl(');
     expect(hostedBody).not.toContain('createAuthClient()');
-    expect(loopbackBody).toContain('client: CindyAuthClient');
+    expect(loopbackBody).toContain('client: AIbertAuthClient');
     expect(loopbackBody).toContain('client.buildAuthorizeUrl(');
     expect(loopbackBody).not.toContain('createAuthClient()');
     expect(actionBody).toContain('const client = createAuthClient(loginRealm);');

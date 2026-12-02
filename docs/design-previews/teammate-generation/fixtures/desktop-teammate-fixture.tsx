@@ -8,7 +8,7 @@ import { defaultLight as cindyLight } from '../../../../apps/desktop/src/rendere
 import '../../../../apps/desktop/src/renderer/themes/colors';
 import { ThemeService } from '../../../../apps/desktop/src/renderer/themes/theme-service';
 import { defaultDark as cindyDark } from '../../../../apps/desktop/src/renderer/themes/builtin/default-dark';
-import { CindyDeviceRow } from '../../../../apps/desktop/src/renderer/features/bots/CindyDeviceRow';
+import { CindyDeviceRow } from '../../../../apps/desktop/src/renderer/features/bots/AIbertDeviceRow';
 import { BotWorkingStatus } from '../../../../apps/desktop/src/renderer/features/bots/BotWorkingStatus';
 import { BotGenerationLabel } from '../../../../apps/desktop/src/renderer/features/bots/BotGenerationLabel';
 import { BotAvatar } from '../../../../apps/desktop/src/renderer/features/bots/BotAvatar';

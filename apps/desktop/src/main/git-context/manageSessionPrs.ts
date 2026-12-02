@@ -1,4 +1,4 @@
-import { parseGithubPr, type SessionPrRef, type SessionPrRefAction } from '@cindy/maker-shared';
+import { parseGithubPr, type SessionPrRef, type SessionPrRefAction } from '@aibert/maker-shared';
 import { managePrRefs } from './prRefsStore';
 import type { PrRef } from './prRefExtractor';
 

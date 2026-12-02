@@ -6,7 +6,7 @@
  * Codex 保留历史并交原生压缩。其它引擎按已知目标容量与占用决定是否交接。
  */
 
-import { composeAtomicModelSelection } from '@cindy/model-providers';
+import { composeAtomicModelSelection } from '@aibert/model-providers';
 
 import {
   assessModelSwitchContext,

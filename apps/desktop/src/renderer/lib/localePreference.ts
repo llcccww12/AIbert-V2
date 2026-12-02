@@ -3,7 +3,7 @@ import {
   isClassicalReplyStyle,
   type ClassicalReplyStyleContext,
   type ClassicalReplyStyleId,
-} from '@cindy/maker-shared/classical-reply';
+} from '@aibert/maker-shared/classical-reply';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isLocalePreference, LOCALE_STORAGE_KEY, type LocalePreference, type SupportedLocale } from '../../shared/locale';
 
 export { LOCALE_STORAGE_KEY };

@@ -56,7 +56,7 @@ import { createCompanionHomeRegistry } from '../../companion-cloud/homes.js';
 import { createCompanionCloudState } from '../../companion-cloud/state.js';
 import { activeCompanionCloud, type CompanionCloudHost } from '../../companion-cloud/runtime.js';
 import * as chatRoom from '../../companion-cloud/room.js';
-import type { ChatHistoryState } from '@cindy/maker-shared/chat-history';
+import type { ChatHistoryState } from '@aibert/maker-shared/chat-history';
 import type { BotGroupChatService, BotGroupChatServiceDeps } from '../botGroupChatService.js';
 
 const selfId = '30000000-0000-4000-8000-000000000001';

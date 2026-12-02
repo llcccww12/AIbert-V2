@@ -13,7 +13,7 @@ import path from 'node:path';
 
 import type Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
-import { UI_MOCK_TASKS } from '@cindy/maker-shared/ui-mock';
+import { UI_MOCK_TASKS } from '@aibert/maker-shared/ui-mock';
 import { describe, expect, it } from 'vitest';
 
 import { createBetterSqliteDatabase } from '../betterSqliteFactory';

@@ -5,7 +5,7 @@ import path from 'node:path';
 export const WINDOWS_UPDATER_RUNTIME_MISSING_ERROR_CODE =
   'windows_vc_runtime_missing';
 
-export const WINDOWS_UPDATER_RUNTIME_DIRECTORY = 'cindy-updater-runtime';
+export const WINDOWS_UPDATER_RUNTIME_DIRECTORY = 'windows-updater-runtime';
 
 export const WINDOWS_UPDATER_RUNTIME_FILES = [
   'vcruntime140.dll',

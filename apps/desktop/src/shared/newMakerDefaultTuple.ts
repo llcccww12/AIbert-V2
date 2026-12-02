@@ -1,8 +1,8 @@
 import {
   chatEligibleSourcesForModel,
-  isCindyAutoModelId,
+  isAIbertAutoModelId,
   connectedProvidersForAgent,
-  isCindyDistributedProvider,
+  isAIbertDistributedProvider,
   isModelSelectableForNewRoute,
   providerCatalogId,
   defaultEffortForCapabilities,
@@ -11,7 +11,7 @@ import {
   type CatalogModel,
   type Effort,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 type MakerVendor = 'cc' | 'codex' | 'pi' | 'orca';
 
@@ -123,7 +123,7 @@ function bySortOrder(a: CatalogModel, b: CatalogModel): number {
 
 /** Only an Auto marker counts; other server markers (e.g. legacy GLM) are ignored. */
 function isServerMarkedAuto(model: CatalogModel, agent: AgentKind): boolean {
-  return isCindyAutoModelId(model.id) && (model.newSessionDefault?.includes(agent) ?? false);
+  return isAIbertAutoModelId(model.id) && (model.newSessionDefault?.includes(agent) ?? false);
 }
 
 function matchingModel(
@@ -182,7 +182,7 @@ export function hasAvailableServerMarkedGroupAuto(
 ): boolean {
   return connectedProvidersForAgent([...providers], agent).some(
     (provider) =>
-      isCindyDistributedProvider(provider) &&
+      isAIbertDistributedProvider(provider) &&
       isAvailableDefaultProvider(provider) &&
       matchingModel(provider, agent, [], 'serverMarkedGroupAuto', isModelEnabled) !== undefined,
   );
@@ -212,7 +212,7 @@ export function resolveNewMakerDefaultTuples(args: {
       .filter(
         (candidate) =>
           ((isPolicyProvider(candidate) && candidate.access?.kind === policy.accessKind) ||
-            (policy.serverMarkedAuto === true && isCindyDistributedProvider(candidate))) &&
+            (policy.serverMarkedAuto === true && isAIbertDistributedProvider(candidate))) &&
           isAvailableDefaultProvider(candidate),
       )
       // 服务端每个引擎只标一个默认；管理员恰在两次拉取之间改配置时，Cindy AI 与号池可能

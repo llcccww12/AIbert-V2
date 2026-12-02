@@ -2,7 +2,7 @@
  * Gap: an O outage previously blocked a new same-account task despite a healthy C↔M path.
  * Minimal input: one acknowledged route, O offline, then a distinct task. No paid/native invocation. */
 import { describe, expect, it, vi } from 'vitest';
-import { providerShareGuestPeer } from '@cindy/device-link';
+import { providerShareGuestPeer } from '@aibert/device-link';
 import { normalizeProviderGroupConfig, parseProviderGroupRemotePick } from '../../../shared/providerGroup.js';
 import type { GroupContinuityGrant } from '../../../shared/providerGroupContinuity.js';
 import { createGroupContinuityExecutor } from '../continuityExecutor.js';
@@ -10,7 +10,7 @@ import { createGroupContinuityClient } from '../continuityClient.js';
 import { ProviderGroupLocalCapacityError } from '../localCapacity.js';
 import type { ProviderGroupRemoteClient, ProviderGroupRemoteInvoke } from '../remoteClient.js';
 
-vi.mock('@cindy/device-link', async () => {
+vi.mock('@aibert/device-link', async () => {
   const [protocol, metadata, group] = await Promise.all([
     import('../../../../../../packages/device-link/src/protocol.js'),
     import('../../../../../../packages/device-link/src/metadataContinuity.js'),

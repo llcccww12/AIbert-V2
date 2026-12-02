@@ -5,8 +5,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import { CindyAuthClient, reduceAuthFlow, type AuthFlowState } from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+import { AIbertAuthClient, reduceAuthFlow, type AuthFlowState } from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 
 import zhCN from '../../../i18n/locales/zh-CN/common.json';
 
@@ -15,7 +15,7 @@ import zhCN from '../../../i18n/locales/zh-CN/common.json';
  * 18 具名码 → `login.errors.<CODE>` 现网 i18n verbatim;UNKNOWN_CODE(未注册
  * wire code)与 LOGIN_BUSY(无专属 key 代表项)→ fallback「登录失败,请稍后重试」。
  *
- * 全真链:错误码经 scenario `error:verify-code:<CODE>` 由真实 CindyAuthClient
+ * 全真链:错误码经 scenario `error:verify-code:<CODE>` 由真实 AIbertAuthClient
  * 抛出(AuthError.code 提取),文案经真 i18next 实例(真 zh-CN common.json)
  * 渲染,LoginErrorText 断言与 JSON 逐字相等——不 mock 翻译层。
  */
@@ -67,7 +67,7 @@ const zhErrors = zhCN.login.errors as Record<string, string>;
 
 /** 真实 client 走 scenario error fetch,把 wire 错误码原样抛出后提取。 */
 async function wireErrorCode(code: string): Promise<string> {
-  const client = new CindyAuthClient({
+  const client = new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region: 'cn',
     deviceId: 'pr2a-error-copy',
@@ -93,7 +93,7 @@ beforeAll(async () => {
     interpolation: { escapeValue: false },
     resources: { 'zh-CN': { common: zhCN } },
   });
-  const providers = await new CindyAuthClient({
+  const providers = await new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region: 'cn',
     deviceId: 'pr2a-error-copy',

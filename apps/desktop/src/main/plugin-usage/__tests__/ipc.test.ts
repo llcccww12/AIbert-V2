@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { registerPluginUsageIpc } from '../ipc';
 import type { PluginUsageService } from '../service';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron';
-import { withGhostInstallLock } from '../../cindy-brain/ghostInstallLock';
+import { withGhostInstallLock } from '../../plugin-runtime/ghostInstallLock';
 import type { PluginUsageIdentity } from '../../../shared/pluginUsage';
 function harness(trusted = true, lockId?: (id: string) => string) {
   const handlers = new Map<string, Parameters<IpcMain['handle']>[1]>();

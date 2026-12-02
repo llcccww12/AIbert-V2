@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pluginDetailModel } from "@/plugins/pluginDetailModel";
-import type { PluginUsageSummary, RemoteResource } from "@cindy/device-link";
+import type { PluginUsageSummary, RemoteResource } from "@aibert/device-link";
 import type { HostedRemoteCollectionItem } from "@/device-link/remoteResources";
 const row = (enabled = true): HostedRemoteCollectionItem => ({
   key: "mac:demo",

@@ -9,7 +9,7 @@ import fs from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { SSH_ACCESS_MAX_HOST_KEYS, isSshAccessHost, type SshAccessAddress } from '@cindy/device-link';
+import { SSH_ACCESS_MAX_HOST_KEYS, isSshAccessHost, type SshAccessAddress } from '@aibert/device-link';
 
 const BANNER_TIMEOUT_MS = 1_500;
 const MAX_BANNER_BYTES = 256;

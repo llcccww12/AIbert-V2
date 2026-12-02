@@ -5,7 +5,7 @@
  */
 import { app } from 'electron';
 
-import type { XdtHelperMcpDeps } from '@cindy/mcps';
+import type { XdtHelperMcpDeps } from '@aibert/mcps';
 
 import { eq } from 'drizzle-orm';
 
@@ -150,7 +150,7 @@ export function setAgentAppUpdateSessionHost(host: AgentAppUpdateSessionHost | n
   sessionHost = host;
 }
 
-/** cindy_helper app_update callbacks. */
+/** aibert_helper app_update callbacks. */
 export function createAgentAppUpdateCallbacks(
   isCurrentSession: AppUpdateCallbacks['isCurrentSession'],
 ): AppUpdateCallbacks {

@@ -30,7 +30,7 @@ Telegram 建连握手（`getMe`）限时 15 秒，超时按启动网络失败处
 新绑定保存时若只是握手超时，凭证照常回滚，设置卡与伙伴「消息平台」对话框保留刚填的内容并提示「连接超时，请重试」，原输入直接重试，连上后才显示已连接（替换已有绑定时照旧恢复并重连旧绑定，界面按已有绑定显示）；超时只在本机保存结果里单独标出（`saveTimedOut`、伙伴添加的 `CONNECT_FAILED: timeout`），跨设备状态仍是 `code='network'`。
 账号 IM 启动时设置页个人 bot 与伙伴自有连接同时起，伙伴连接之间也并行，一条慢或失败不推迟其它连接。
 
-退避计算、默认间隔、抖动和可取消定时器统一放在 `@cindy/im/connection-retry`：飞书、
+退避计算、默认间隔、抖动和可取消定时器统一放在 `@aibert/im/connection-retry`：飞书、
 Telegram、Discord、钉钉和官方 hook 共用调度器，Telegram 长轮询复用同一退避策略。
 官方 hook 的冲突等待间隔和抖动范围通过参数保留；鉴权、冲突及 SDK 回调仍由渠道适配层处理。
 设置页共用 `ImConnectionRecovery.tsx` 的错误提示、重连按钮和已保存凭据恢复行，避免各渠道
@@ -168,7 +168,7 @@ Telegram、Discord、钉钉和官方 hook 共用调度器，Telegram 长轮询�
 | `pendingInteractions.pending` / `interactions.ts pending` | 两侧 | requestId / interactionId | 并入（批次 5：交互挂起表合一，超时策略按渠道参数） |
 | `groupHistoryAccess.activeBySession` | `im/shared` | sessionId | 已同源，不动 |
 | 群消息本地窗口（`hook_group_messages`）与上下文游标（`hook_group_context_cursors`） | `im/shared/groupWindowCore.ts`；个人渠道经 `im/shared/channelGroupWindow.ts`（Telegram / 企业微信 / 钉钉各一份 provider 前缀，`<渠道>-personal:<botContextId>`），官方经 `hook-control/groupWindow.ts` | provider + chat / cursorKey | 已同源，不另建存储：新渠道接群上下文时复用 `createChannelGroupWindow`，在 `prepareAgentTurnText` 入窗并拼前缀、受理后 `commit`，终稿发出后把机器人回复入窗 |
-| `channelToolScope.activeBySession`（`cindy_telegram_bot` / `cindy_feishu_bot` / `cindy_discord` 轮次内工具的逐轮作用域） | `im/shared` | sessionId | 个人渠道能力；与群历史租约同一生命周期（`beforeProviderStart` 登记、`releaseTurnInteractionRoute` 释放）。Telegram、飞书 / Lark、Discord 各一种作用域，带着触发本轮那条连接自己的 transport；企业微信 / 钉钉没有渠道直通工具，伙伴专线轮次由 `messageHandler` 登记不带 transport 的 `LaneTurnScope`（只给触发者身份与当前对话）；`cindy_feishu_bot` 的 `send_*_to_user` 优先按它选出站 bot，无租约时按下述主人通知规则解析 |
+| `channelToolScope.activeBySession`（`aibert_telegram_bot` / `aibert_feishu_bot` / `aibert_discord` 轮次内工具的逐轮作用域） | `im/shared` | sessionId | 个人渠道能力；与群历史租约同一生命周期（`beforeProviderStart` 登记、`releaseTurnInteractionRoute` 释放）。Telegram、飞书 / Lark、Discord 各一种作用域，带着触发本轮那条连接自己的 transport；企业微信 / 钉钉没有渠道直通工具，伙伴专线轮次由 `messageHandler` 登记不带 transport 的 `LaneTurnScope`（只给触发者身份与当前对话）；`aibert_feishu_bot` 的 `send_*_to_user` 优先按它选出站 bot，无租约时按下述主人通知规则解析 |
 | Telegram 传输层（`chatQueues` / `typingLoops` / 回挂目标） | `packages/lizi-im/src/telegram/index.ts` | chat | 保留（个人出站载体） |
 
 **飞书主人通知的无租约路径**：`send_message_to_user` / `send_file_to_user` 在伙伴 canonical
@@ -233,7 +233,7 @@ Telegram、Discord、钉钉和官方 hook 共用调度器，Telegram 长轮询�
    `contextOverflowRollover.prepareUnhealthySession`：伙伴对话（主任务 + channel / group 专线）沿用
    普通 Session 的真实满窗、明确压缩失败和坏历史恢复；健康上下文交给原生压缩，不按空闲时长
    或 70%/90% 伙伴阈值提前换窗，正常压缩也不重启伙伴实例。IM 不另设换窗 / 换任务规则
-   （[`cindy-bots-runtime.md` §3.2](../product-rules/cindy-bots-runtime.md)）。体检关闭 live handle 的原因是
+   （[`bot-runtime.md` §3.2](../product-rules/bot-runtime.md)）。体检关闭 live handle 的原因是
    `runtime-refresh`，close 监听在有 `acquirePendingAgentSwitch` 时保住任务，新 handle 由
    `refreshSessionAfterPendingAgentSwitch` 按最新 DB 行重建；体检抛错按直发口径让这条消息失败。
    6c. **全响应（ambient）前置判定不留痕迹**：`messageHandler.processOne` 只对 `event.ambient === true` 的消息、
@@ -286,7 +286,7 @@ Telegram、Discord、钉钉和官方 hook 共用调度器，Telegram 长轮询�
     新消息发送失败时保留进度卡并尝试就地展示终稿，撤回失败不得重复发送已成功的终稿。
 
 13. **飞书终稿完整送达、过程可回看**：终稿不截断。一张卡片装不下（请求体 30 KB，或单个富文本组件
-    超过 4 个表格）时，`@cindy/im` 的 `feishu/cardSplit.ts` 按内容边界分段：优先段落之间，其次行之间
+    超过 4 个表格）时，`@aibert/im` 的 `feishu/cardSplit.ts` 按内容边界分段：优先段落之间，其次行之间
     （切在代码块里就补收尾围栏并在下一段重开，切在表格里就给下一段补表头），最后才按字符；第一段更新
     原进度卡，其余按顺序在本轮回复位置另发，每张底部带页码；正文之外的图片挂不下时同样另起卡片。
     后续某一张发不出去就停下并说明，不跳过它继续发；第一段都没送达时不再发后面的。写作中的中间帧只有
@@ -296,7 +296,7 @@ Telegram、Discord、钉钉和官方 hook 共用调度器，Telegram 长轮询�
     正文上方一个默认折叠的面板，正文保持干净。没有工作项的快答不带记录，终稿与以前一致。失败收口仍把
     过程区留在正文里（用户要看到停在哪一步）。其它卡片渠道的 handle 忽略这份记录，行为不变；
     Telegram 的「成功终稿只含正文」裁决不受影响。
-    飞书卡片的排版只有 `@cindy/im` 的 `feishu/streamingText.ts` 这一份：它对外只依赖一条发送通道
+    飞书卡片的排版只有 `@aibert/im` 的 `feishu/streamingText.ts` 这一份：它对外只依赖一条发送通道
     （`FeishuStreamingDeps`：建卡、更新、放终稿第一张、发后续卡片）。个人 bot 与伙伴连接的通道直接调
     飞书接口；官方飞书 / Lark 的通道经 `msg.op` 交给服务端执行（`hook-control/feishuTurnCarrier.ts`）。
     改飞书回复长什么样只改这一处，不在服务端或 hook-control 里另写排版。
@@ -389,14 +389,14 @@ iMessage 伙伴连接可通过当前账号目录的 `imessage/steering.json` 为
   任一侧没有声明时全部照旧由服务端排版。不声明 `session-picker-v1`（查询不带收件身份，不交出本机任务列表）与任何
   `telegram-*` 能力。后台轮次回传（`backgroundResults`）暂不覆盖飞书。
 - 会话：`sessions.source` 复用 `feishu`（个人飞书会话靠 `feishu_bot_app_id` 区分）；`vendorOptions.source`
-  用 `feishu-hook`，让 `cindy_feishu_bot` 追加官方会话提示而不把它当个人渠道；模型说明为
+  用 `feishu-hook`，让 `aibert_feishu_bot` 追加官方会话提示而不把它当个人渠道；模型说明为
   `buildHookPromptNote('feishu')`。
 - 绑定链接只接受飞书 / Lark 网页授权页与打开机器人的 AppLink（`feishuDeepLink.ts`），关联码只随 pending 快照出现。
 
 ### 官方 Discord（2026-11-23，未发布）
 
 官方 Discord 寄宿在 telegram-hook-server 的独立 `/discord` 路径，经 provider-neutral 状态机接入
-（`manager.ts` 的 `discordConfig`），与个人 Discord bot（`im/discord/**`、`cindy_discord`）互不相干：
+（`manager.ts` 的 `discordConfig`），与个人 Discord bot（`im/discord/**`、`aibert_discord`）互不相干：
 
 - lane：私信 `discord:dm:…`，服务器频道 / 子区 `discord:ch:…`（同频道每个用户一条）；`deriveLaneKind` 把
   `discord:ch:` 视为群轮次，send 后持有 session turn lease。派发只接本机已确认绑定的应用与用户。
@@ -404,7 +404,7 @@ iMessage 伙伴连接可通过当前账号目录的 `imessage/steering.json` 为
   `provider:discord`，不声明 `msg-op-v1`、`session-picker-v1`、`session-result-v1` 与任何 `telegram-*`。
   后台轮次回传（`backgroundResults`）不覆盖 Discord。
 - 会话：`sessions.source` 与 `vendorOptions.source` 都用 `discord-hook`，不复用个人 bot 的 `discord`
-  （个人行会被启动回填强制归入「对话」并改写托管目录，`cindy_discord` 也只给个人任务用）；
+  （个人行会被启动回填强制归入「对话」并改写托管目录，`aibert_discord` 也只给个人任务用）；
   origin 为 `{ kind: 'hook', source: 'discord' }`；模型说明为 `buildHookPromptNote('discord')`。
 - 项目与模型只读共用那一份（§0），不等并入、不吃服务端便签；Discord 没有 `/model` 卡，不是偏好镜像渠道。
 - 关联只靠一次性关联码（私信或 `/bind`），设置页把它排在动作行之前；`connectUrl` 只是添加应用，
@@ -464,7 +464,7 @@ Dispatcher 只接受宿主解析的专线 ID 和精确工作目录，忽略入�
   `adapter.blocksLocalTaskAccess` 让 `/ctr /exctr /session /project` 及 `control:*` / `project:*` 卡片在 lane 里不执行。
 - **伙伴连接**：白名单按连接各一份（连接记录 `discordChannelAccess`，`createBotDiscordIM` 的 getter 每次现读，删除 / 撤销即时生效、
   不同 connectionId 互不串）；`companionLane` 把 lane 映射为 `group`（不落主人私聊主任务）。逐频道 `allowMembers` 只有伙伴连接可开，
-  语义沿用 `cindy-bots-runtime.md`（权限档唯一开关、共享 Bot 记忆、成员轮次只确认破坏性动作、命令只认主人）；
+  语义沿用 `bot-runtime.md`（权限档唯一开关、共享 Bot 记忆、成员轮次只确认破坏性动作、命令只认主人）；
   个人 bot 的 store 仍丢弃各层级的 `allowMembers`（逐频道、服务器级、保留的选择）。全部频道模式的「允许成员」是服务器级开关。目录隔离不等于权限隔离，不能据此宣称沙箱。
 - **出站复核**：lane 的每次 send / edit / 补传图片都复核「发起时的 bot 身份 + 当前白名单」，await 之后再复核；换 bot 或撤销后
   不再发出内容（只放行删除机器人自己的占位消息）；终稿编辑失败的兜底改发也经同一复核。
@@ -473,7 +473,7 @@ Dispatcher 只接受宿主解析的专线 ID 和精确工作目录，忽略入�
 ## Discord 上下文、工具与文本终稿恢复（2026-11-10）
 
 - 频道入站在附件规范化前捕获本次授权代次，并将同一进程内租约传到上下文、工具作用域与 provider 启动边界。撤权再授权不能复活旧消息；只有租约仍有效的历史读取失败才可降级为原文。归档公开 thread 的 `list_threads` 返回 `nextBefore`，下一页将其作为 `before` 传入（归档时间戳，不是消息/线程 ID）；没有后续页时返回 null。
-- 宿主只掌握已配置 bot 的凭证、身份、白名单、逐轮租约与出站边界；不增加 Token 配置、任意 REST、插件权限旁路或业务流程。桌面的 `cindy_discord` 在三个 Harness 保持稳定注册，普通账号任务在执行时核实真实任务与账号后使用个人 bot；公开频道/thread 只给当前 lane，伙伴必须有触发轮的 transport，租约释放后不回退个人 bot。成员仍按原 allowMembers 与权限档，不新增本机任务/项目接管能力。Host 的普通 Discord 轮次沿共用编排自动回复，但未装配 `cindy_discord`，因此渠道说明和逐轮工具作用域均不声明该能力。
+- 宿主只掌握已配置 bot 的凭证、身份、白名单、逐轮租约与出站边界；不增加 Token 配置、任意 REST、插件权限旁路或业务流程。桌面的 `aibert_discord` 在三个 Harness 保持稳定注册，普通账号任务在执行时核实真实任务与账号后使用个人 bot；公开频道/thread 只给当前 lane，伙伴必须有触发轮的 transport，租约释放后不回退个人 bot。成员仍按原 allowMembers 与权限档，不新增本机任务/项目接管能力。Host 的普通 Discord 轮次沿共用编排自动回复，但未装配 `aibert_discord`，因此渠道说明和逐轮工具作用域均不声明该能力。
 - `status` / `list_tools` 发现连接与范围；`call_tool` 提供缓存频道/已知 thread、公开归档 thread 分页、历史、单条、服务器搜索、发送/回复、自己的表情与消息编辑/撤回、受授权本机文件发送。缓存清单/归档列表不冒充完整私有 thread 清单；私有 thread 仍要求平台可见与成员身份。聚合调用按次使用任务原权限流程，发现授权不成为后续发送授权；修改/撤回自己消息仍要求主人轮次。
 - 历史只在触发时读取同 lane 的最近一页，落入既有 `hook_group_messages` 窗口，受理后提交 `hook_group_context_cursors`。provider 按稳定账号、连接、bot/主人隔离，lane 独立；进程/adapter 重建从同一持久游标恢复，内存缓存另按当前账号代次隔离。未 @ 不启动模型，也不后台扫描全服。
 - 官方 [消息接口](https://docs.discord.com/developers/resources/message) 现已提供 Search Guild Messages；锁定的 discord.js 14.27 没有高级搜索 helper，薄适配使用同一 SDK 的固定 REST 端点与限流队列，始终限定 channel_id 并再次过滤原生 channel_id。`202/code=110000` 返回 `DISCORD_SEARCH_INDEXING` 与 retryAfter，不轮询；`429` 与权限错误结构化报告。MESSAGE_CONTENT 的 [HTTP 与 Gateway 边界](https://docs.discord.com/developers/events/gateway#http-restrictions) 分别检查，不把缺正文误报为完整历史。

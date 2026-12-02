@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron';
 
-import type { EngineKind } from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
+import type { EngineKind } from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
 
 import { createLogger } from '../../logger';
 import { getMaker } from '../../maker-host';

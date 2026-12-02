@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBundledEndpointManifest } from '@cindy/maker-shared/client-endpoints';
+import { getBundledEndpointManifest } from '@aibert/maker-shared/client-endpoints';
 
 const storage = vi.hoisted(() => new Map<string, string>());
 vi.mock('@react-native-async-storage/async-storage', () => ({
@@ -21,7 +21,7 @@ const globalText = getBundledEndpointManifest(
 beforeEach(() => {
   storage.clear();
   vi.resetModules();
-  vi.stubEnv('EXPO_PUBLIC_CINDY_AUTH_REGION', 'global');
+  vi.stubEnv('EXPO_PUBLIC_AIBERT_AUTH_REGION', 'global');
   vi.stubEnv('EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL', globalBase);
   vi.stubEnv('EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL', cnBase);
 });

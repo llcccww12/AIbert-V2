@@ -3,14 +3,14 @@
  * Gap: pure routing tests cannot verify capability negotiation or Main permission epochs.
  * Minimal input: O prepares one route, then C starts one different task on M. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PROTOCOL_VERSION, PROVIDER_GROUP_REMOTE_CHANNEL, REMOTE_AGENT_CHANNEL, encodeReliableFrames, parseTransportPayload } from '@cindy/device-link';
+import { PROTOCOL_VERSION, PROVIDER_GROUP_REMOTE_CHANNEL, REMOTE_AGENT_CHANNEL, encodeReliableFrames, parseTransportPayload } from '@aibert/device-link';
 import { normalizeProviderGroupConfig } from '../../../shared/providerGroup.js';
 import type { GroupContinuityRequest } from '../../../shared/providerGroupContinuity.js';
 
 // The continuity path only uses protocol/transport/channel constants. Keep those
 // real SDK modules, but do not load the package root's unexecuted client/relay/
 // direct/transfer assembly in this unit test.
-vi.mock('@cindy/device-link', async () => import('./deviceLinkTestFacade.js'));
+vi.mock('@aibert/device-link', async () => import('./deviceLinkTestFacade.js'));
 
 type PrepareWire = Extract<GroupContinuityRequest, { action: 'continuity-prepare' }>;
 

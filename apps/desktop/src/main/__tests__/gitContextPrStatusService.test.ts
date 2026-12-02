@@ -1,7 +1,7 @@
 import { createGlabCliTokenSource, readGitlabStatusToken } from '../git-context/glabCliTokenSource';
 import { fetchGitlabMr, fetchGitlabMrStatus } from '../git-context/gitlabPrSummary';
-import { normalizePrTrigger } from '@cindy/maker-scheduler/pr-trigger';
-import { remotePrStatuses } from '@cindy/maker-shared';
+import { normalizePrTrigger } from '@aibert/maker-scheduler/pr-trigger';
+import { remotePrStatuses } from '@aibert/maker-shared';
 /**
  * git-context/prStatusService 单测 — 状态映射、TTL 缓存、in-flight 去重、
  * gh 缺失/未登录降级(不缓存,远端归一 no-token)、404/网络错误映射。依赖全注入,零网络零 Electron。
@@ -17,7 +17,7 @@ import {
   type Schedule as EngineSchedule,
   type ScheduleRun,
   type ScheduleStorage,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 import { executePreRunHook } from '../scheduler-host/pre-run-hook';
 
 import {
@@ -34,7 +34,7 @@ import { PrFollowWatch, prStatusSignature } from '../git-context/prFollowWatch';
 import { admitTaskAction, assertTaskActionCurrent } from '../maker-ipc/taskActionAuthorization';
 import { followedGithubPrs } from '../scheduler-host/webhook/github';
 import { cachedGithubPrHeads, refreshGithubPrEvents } from '../git-context/githubPrEvents';
-import type { GithubClient } from '@cindy/github-client';
+import type { GithubClient } from '@aibert/github-client';
 
 const Q = { owner: 'makecindy', repo: 'cindy', prNumber: 85 };
 const TOKEN_OK = async (): Promise<GhCliTokenReadResult> => ({ ok: true, token: 'ghp_x' });
@@ -918,7 +918,7 @@ describe('PR follow watch', () => {
     });
     let current = true;
     const decision = await admitTaskAction(
-      { server: 'cindy_helper', sessionId: 'caller', tool: 'manage_session_prs', args: {} },
+      { server: 'aibert_helper', sessionId: 'caller', tool: 'manage_session_prs', args: {} },
       { key: 'input', ownerInput: true, delegated: false, assertCurrent: async () => {
         if (!current) throw new Error('TASK_ACTION_AUTHORIZATION_EXPIRED');
       } },

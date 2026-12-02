@@ -68,7 +68,7 @@ IPC 作为内部参数传递，不从 wire payload 的字段获取。通过校�
 - 回归：Device Link `remoteDesktop.test.ts`、`invokePolicy.test.ts`；Desktop
   `captureBoundary.test.ts`、`controller.test.ts`、`connection.test.ts`；Mobile `screen.test.tsx`。
   覆盖能力缺失降级、真实媒体业务入口、10/40 秒信令中断、心跳回复丢失、撤权与旧请求隔离。
-- 自建中转：本 PR 已执行 `pnpm --filter @cindy/device-link test`（1303 项）、
-  `pnpm --filter @cindy/device-link-relay test`（50 项）及
-  `pnpm --filter @cindy/device-link-relay run interop`（真实本地中转新旧 SDK 互通 2 项），均通过；
+- 自建中转：本 PR 已执行 `pnpm --filter @aibert/device-link test`（1303 项）、
+  `pnpm --filter @aibert/device-link-relay test`（50 项）及
+  `pnpm --filter @aibert/device-link-relay run interop`（真实本地中转新旧 SDK 互通 2 项），均通过；
   本次协议记录同步未修改实现，无需制造服务端改动。

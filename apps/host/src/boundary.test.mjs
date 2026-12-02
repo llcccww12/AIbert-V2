@@ -315,8 +315,8 @@ function snapshotTree(dir) {
 /** An owner projection with one Ghost Skill linked from the shared ~/.claude/skills and privately. */
 async function plantOwnerSkillLinks(profile, home, ownerId) {
   const { ownerScopedPath } = await import('../../desktop/src/main/dataOwnerPath.ts');
-  const { ghostSkillPluginRoot } = await import('../../desktop/src/main/cindy-brain/skillSlot.ts');
-  const root = ownerScopedPath(profile, ownerId, 'cindy-brain');
+  const { ghostSkillPluginRoot } = await import('../../desktop/src/main/plugin-runtime/skillSlot.ts');
+  const root = ownerScopedPath(profile, ownerId, 'plugin-runtime');
   const source = path.join(root, 'fixture-ghost', 'skills', 'fixture-skill');
   fs.mkdirSync(source, { recursive: true });
   fs.writeFileSync(path.join(source, 'SKILL.md'), '---\nname: fixture-skill\ndescription: fixture\n---\n');
@@ -392,18 +392,18 @@ async function loginEnvironment(t, root, profile, port) {
   const records = new Map();
   const store = { read: (key) => records.get(key) ?? null, write: (key, value) => records.set(key, value), remove: (key) => records.delete(key) };
   const { runLoginCommand } = await import('./login-cli.mjs');
-  const { CindyAuthClient } = await import('@cindy/auth-client');
+  const { AIbertAuthClient } = await import('@aibert/auth-client');
   const diagnostics = [];
   const login = (deps = {}, stdout = () => {}, argv = [], terminal = {}) => runLoginCommand(['--no-open', ...argv], { stdout, stderr: line => diagnostics.push(line), ...terminal, deps: {
     store, readStatus: async () => ({ running: false }), scanDesktops: async () => [],
     // The manifest must be https (endpoints.mjs); the fake server listens on plain loopback HTTP.
-    createAuthClient: (options) => new CindyAuthClient({ ...options, fetch: (input, init) => fetch(String(input).replace(/^https:/, 'http:'), init) }),
+    createAuthClient: (options) => new AIbertAuthClient({ ...options, fetch: (input, init) => fetch(String(input).replace(/^https:/, 'http:'), init) }),
     ...deps } });
   return { login, records, diagnostics };
 }
 
 /*
- * Cloud status gap 9 / CLI entry: runLoginCommand with a loopback CindyAuthClient,
+ * Cloud status gap 9 / CLI entry: runLoginCommand with a loopback AIbertAuthClient,
  * isolated profile and simulated TTY streams. A personal realm advertising two
  * methods must accept an interactive choice, while a pipe must fail before any
  * authorize or credential write and tell scripts which --method to pass.
@@ -480,7 +480,7 @@ test('enterprise login uses the discovered realm once and respects an explicit r
   global.setKind('org');
   const { login, records, diagnostics } = await loginEnvironment(t, root, profile, { cn: cn.port, global: global.port });
   const { AUTH_SESSION_KEY } = await import('../../desktop/src/main/authCredentialKeys.ts');
-  const { parseAuthSessionRecord } = await import('@cindy/auth-client');
+  const { parseAuthSessionRecord } = await import('@aibert/auth-client');
   const org = '--org=fixture-org';
   const discover = '/api/auth/sso/discovery';
   const signIn = [discover, '/api/auth/desktop/callback/poll', '/api/auth/token'];
@@ -531,7 +531,7 @@ test('25b: cindy-host login publishes the owner that serve then reads as stable,
   try {
     const { login, records } = await loginEnvironment(t, root, profile, auth.port);
     const { AUTH_SESSION_KEY } = await import('../../desktop/src/main/authCredentialKeys.ts');
-    const { parseAuthSessionRecord } = await import('@cindy/auth-client');
+    const { parseAuthSessionRecord } = await import('@aibert/auth-client');
 
     await login();
     assert.equal(observer.readSkillProjectionBoundaryStatus('member-a'), 'stable');
@@ -675,7 +675,7 @@ test('25b: shared Skill preparation publishes the bundle under the stable owner,
 
 test('25b L1: /api/agent-skills drops a Skill the user switched off, and only lists while a desktop holds the profile', async (t) => {
   const { root, appData } = await skillBoundaryProfile(t);
-  const { Maker } = await import('@cindy/maker-core');
+  const { Maker } = await import('@aibert/maker-core');
   const { BaseAgent } = await import('../../../packages/maker-core/src/agents/base-agent.ts');
   const { setCindySkillEnabled } = await import('../../desktop/src/main/skillhub/activationPreferences.ts');
   const { createHostAgentSkillList } = await import('./agent/agent-skills.ts');

@@ -10,7 +10,7 @@ import { ProviderShareInsightsSection } from './ProviderShareInsightsSection';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { readProviderShareGroupSize, type ProviderShareReceived } from '@cindy/device-link';
+import { readProviderShareGroupSize, type ProviderShareReceived } from '@aibert/device-link';
 
 import { PluginEngineIcon } from '@/components/icons/PluginEngineIcon';
 import { hasProviderLogo, ProviderLogoMark } from '@/components/icons/ProviderLogoMark';

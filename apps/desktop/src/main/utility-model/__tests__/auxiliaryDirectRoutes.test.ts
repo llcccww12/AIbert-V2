@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUNDLED_CATALOG, buildUserProvider, type AgentKind } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, type AgentKind } from '@aibert/model-providers';
 import { buildTextOneshotPinOptions, decodeCatalogPin } from '../textOneshotPinOptions.js';
 import { resolveDirectTextRoute } from '../directTextRoute.js';
 import { normalizeAuxiliaryModelList } from '../../../shared/auxiliaryModelSettings.js';

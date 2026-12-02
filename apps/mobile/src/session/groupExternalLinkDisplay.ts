@@ -1,4 +1,4 @@
-import { describeExternalLink, externalLinkLabel } from '@cindy/maker-shared/external-link';
+import { describeExternalLink, externalLinkLabel } from '@aibert/maker-shared/external-link';
 import type { MobileMarkdownInline } from './messageMarkdown';
 
 type MarkdownLink = Extract<MobileMarkdownInline, { type: 'link' }>;

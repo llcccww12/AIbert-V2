@@ -1,10 +1,10 @@
-import type { IMAttachment, IMMessageEvent } from '@cindy/im';
+import type { IMAttachment, IMMessageEvent } from '@aibert/im';
 import {
   projectAutoReviewUserReferences,
   type AutoReviewQuotedMessage,
   type AutoReviewUserReferences,
-} from '@cindy/maker-shared/auto-review-intent';
-import type { TaskSource } from '@cindy/slack-hook-protocol';
+} from '@aibert/maker-shared/auto-review-intent';
+import type { TaskSource } from '@aibert/slack-hook-protocol';
 
 /**
  * Auto-review references for a personal IM message: only what the user pointed at

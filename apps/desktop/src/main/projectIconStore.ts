@@ -1,7 +1,7 @@
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from './appSessionState.js';
 import { createOverrideSettingsFile } from './maker-host/override-settings-file.js';
 import { createLogger } from './logger.js';
-import { validProjectIcon } from '@cindy/maker-shared/project-alias-sync';
+import { validProjectIcon } from '@aibert/maker-shared/project-alias-sync';
 import { normalizeProjectKey, projectKeyComparisonKey } from '../shared/projectKeys.js';
 import { throwIpcError } from './utils/ipcValidate.js';
 

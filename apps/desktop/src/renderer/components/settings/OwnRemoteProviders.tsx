@@ -16,9 +16,9 @@ import { toast } from '@/lib/toast';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { ProviderView } from '@cindy/model-providers';
-import { remoteInvocationModels } from '@cindy/model-providers';
-import { isProviderLogoKind } from '@cindy/model-providers/branding';
+import type { ProviderView } from '@aibert/model-providers';
+import { remoteInvocationModels } from '@aibert/model-providers';
+import { isProviderLogoKind } from '@aibert/model-providers/branding';
 
 import { CustomProviderIcon } from '@/components/icons/CustomProviderIcon';
 import { hasProviderLogo, ProviderLogoMark } from '@/components/icons/ProviderLogoMark';

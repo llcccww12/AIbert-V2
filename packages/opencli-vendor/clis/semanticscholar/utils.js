@@ -1,7 +1,7 @@
 // Shared helpers for the Semantic Scholar (`api.semanticscholar.org`) adapter.
 //
 // Semantic Scholar exposes a free Academic Graph + a separate Recommendations
-// API. Cindy uses anonymous traffic without ambient API keys. Paper refs
+// API. AIbert uses anonymous traffic without ambient API keys. Paper refs
 // accept Semantic Scholar paperIds, DOIs, arXiv ids, ACL ids, MAG ids, PMID,
 // or full URLs; they round-trip through `paper <ref>` to `citations <ref>`
 // and `recommendations <ref>`.

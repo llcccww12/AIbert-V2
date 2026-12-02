@@ -9,7 +9,7 @@
  * 决定（见 draftModelCalibration.test.ts），这里拿不到连接态与来源。
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ModelRegistry } from '@cindy/model-providers';
+import type { ModelRegistry } from '@aibert/model-providers';
 
 beforeEach(() => {
   vi.resetModules();
@@ -149,7 +149,7 @@ describe('getDefaultModelForVendor', () => {
     // bundle，为一个瞬态 label 不值得），所以 label 只能写在代码里 —— 那就由这条断言保证
     // 它不漂移，而不是靠人记得两处一起改。
     stubCapabilities({ 'claude-code': [], codex: [] });
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const md = await import('@/lib/modelDefinitions');
     const first = Object.entries(bundledMeta(BUNDLED_CATALOG))
       .filter(([, v]) => v.modelRef?.startsWith('anthropic/') &&
@@ -172,7 +172,7 @@ describe('getDefaultModelForVendor', () => {
     // 占位按订阅口径取（校准规则优先订阅供应商），锁死目录静态序会锁成另一个模型。
     // 这个不一致本身是目录数据问题，待产品裁决后再收紧本条断言。
     stubCapabilities({ 'claude-code': [], codex: [] });
-    const { BUNDLED_CATALOG } = await import('@cindy/model-providers');
+    const { BUNDLED_CATALOG } = await import('@aibert/model-providers');
     const md = await import('@/lib/modelDefinitions');
     const meta = bundledMeta(BUNDLED_CATALOG);
     const placeholder = md.coldStartModelIdForVendor('codex');

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
 
 import {
   formatSidebarFutureTime,

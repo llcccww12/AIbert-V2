@@ -32,7 +32,7 @@
  */
 
 import { execFile, execFileSync, spawnSync } from 'node:child_process';
-import { allUserDataDirNames } from '@cindy/maker-shared/brand-identity';
+import { allUserDataDirNames } from '@aibert/maker-shared/brand-identity';
 import { CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
 import { createLogger } from './logger';
 

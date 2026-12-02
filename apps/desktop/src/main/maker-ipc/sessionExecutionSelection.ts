@@ -1,4 +1,4 @@
-import type { AgentKind, Effort } from '@cindy/maker-core';
+import type { AgentKind, Effort } from '@aibert/maker-core';
 import { resolveSendToSessionExecutionConfig, type SendToSessionExecutionConfig } from './sendToSessionExecutionConfig.js';
 
 export type SessionExecutionSelection = SendToSessionExecutionConfig;

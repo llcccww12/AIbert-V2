@@ -1,4 +1,4 @@
-import type { AgentKind, Provider, CustomProviderConfig } from '@cindy/model-providers';
+import type { AgentKind, Provider, CustomProviderConfig } from '@aibert/model-providers';
 import { isGeminiChatEndpoint } from '../../shared/geminiApiConnection.js';
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState.js';
 import { desktopMakerLogger } from './logger-adapter.js';

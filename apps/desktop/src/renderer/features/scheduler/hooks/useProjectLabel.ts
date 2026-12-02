@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { teammateFolderName, teammateFolderOfProjectPath } from '@cindy/maker-shared/teammate-project';
+import { teammateFolderName, teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
 import { useBotProfiles } from '@/features/bots/botStore';
 import { useProjectAliases } from '@/features/cc-agent/hooks/useProjectAliases';
 import { normalizeProjectKey } from '../../../../shared/projectKeys';

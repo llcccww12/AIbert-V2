@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { randomUUID } from 'expo-crypto';
-import type { BotGroupRemoteActionId, BotGroupRemoteChatData } from '@cindy/maker-shared/botGroupChat';
-import { chatGroupMembership } from '@cindy/maker-shared/botGroupPresentation';
+import type { BotGroupRemoteActionId, BotGroupRemoteChatData } from '@aibert/maker-shared/botGroupChat';
+import { chatGroupMembership } from '@aibert/maker-shared/botGroupPresentation';
 import { chatGroupView, type ChatActor, type ChatGroupSettingsAction } from '@/chat/chatServerClient';
 import { useChatClient } from '@/chat/useChatServer';
 import { canManageBotGroup } from './botGroupRemote';

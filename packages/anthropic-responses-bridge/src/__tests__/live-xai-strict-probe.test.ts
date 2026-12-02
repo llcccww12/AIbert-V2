@@ -12,7 +12,7 @@
  * 默认跳过(不联网、不依赖凭证)。执行方式(操作者显式提供凭证,**绝不**从
  * 应用 safeStorage / 用户文件读取):
  *   BRIDGE_LIVE_XAI=1 XAI_PROBE_TOKEN=<access token 或 API key> \
- *     pnpm --filter @cindy/anthropic-responses-bridge test
+ *     pnpm --filter @aibert/anthropic-responses-bridge test
  *
  * 输出只含状态码、工具名、参数键名与布尔判定;不输出凭证与参数值。
  */

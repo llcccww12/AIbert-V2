@@ -8,9 +8,9 @@
  */
 
 import { z } from "zod";
-import type { Scheduler } from "@cindy/maker-scheduler";
+import type { Scheduler } from "@aibert/maker-scheduler";
 
-import type { SchedulerToolResult } from "../cindy_schedulerToolRegistry.js";
+import type { SchedulerToolResult } from "../aibert_schedulerToolRegistry.js";
 import type { SchedulerMcpDeps } from "../types.js";
 import { buildJsonResult, withScheduler } from "./_shared.js";
 import { classifySchedulerError } from "./errors.js";

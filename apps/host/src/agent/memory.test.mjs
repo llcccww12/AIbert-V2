@@ -30,7 +30,7 @@ const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
 const { InMemoryTransport } = require('@modelcontextprotocol/sdk/inMemory.js');
 
 /**
- * The toggle decides whether cindy_memory is registered at all, so a corrupt or
+ * The toggle decides whether aibert_memory is registered at all, so a corrupt or
  * partial file must fall back to the defaults instead of disabling memory.
  */
 test('reads the owner memory settings, defaulting missing or corrupt fields', () => {
@@ -76,7 +76,7 @@ test('memory retained by an old task cannot reopen storage across an account bou
 });
 
 /**
- * cindy_memory on the Host, called the way an Agent calls it: the provider main.ts registers
+ * aibert_memory on the Host, called the way an Agent calls it: the provider main.ts registers
  * (createHostMemoryMcpProviders), over MCP, with the review agent attached as main.ts attaches the
  * agent graph. The attached agent counts its one-shot calls: in runReview it is the only way to a
  * model once no auxiliary chain is injected. The owner database is open and current, as in main.ts,
@@ -115,7 +115,7 @@ async function hostMemoryFixture(t, ownerId, makeReview, queue = { profileHoldRe
   const provider = memory.providers({
     readsAccountHistory: async sessionId => { helperDecisions.push(sessionId); hooks.duringHistoryDecision(); return false; },
     deviceId: () => 'host-device',
-  }).find(p => p.name === 'cindy_memory');
+  }).find(p => p.name === 'aibert_memory');
   const connect = async (workingDir, sessionId = 'task-memory') => {
     const { instance } = provider.toClaudeSdkConfig({ sessionId, agentKind: 'claude-code', workingDir });
     const client = new Client({ name: 'host-memory-test', version: '1' });
@@ -320,7 +320,7 @@ test('session_search on the Host finds task history, with the desktop checks on 
   assert.match(stranger.content[0].text, /unavailable for this task/);
 });
 
-// The desktop wraps every cindy_memory call in withAccountDataAccess (mcp-providers.ts): the calling
+// The desktop wraps every aibert_memory call in withAccountDataAccess (mcp-providers.ts): the calling
 // task must be in the current database. The Host bound nothing there, so after an account change a
 // task of the previous account still read and wrote memories, now the new account's: only
 // session_search checked its caller. Gap: the tests above call from a task of the current database.

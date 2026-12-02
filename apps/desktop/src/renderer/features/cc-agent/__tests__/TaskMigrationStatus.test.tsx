@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { sharedTaskHostPeer, type TaskMigrationView } from '@cindy/device-link';
+import { sharedTaskHostPeer, type TaskMigrationView } from '@aibert/device-link';
 import type { Session } from '@/lib/ccAgent.types';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { TaskMigrationStatus, useTaskMigrationStatus } from '../TaskMigrationStatus';

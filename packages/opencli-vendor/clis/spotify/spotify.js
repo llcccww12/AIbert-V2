@@ -1,7 +1,7 @@
 import { cli, Strategy } from '@jackwener/opencli/registry';
 import { CliError } from '@jackwener/opencli/errors';
 import { readFileSync, existsSync } from 'fs';
-import { readSecretJSON, writeSecretJSON } from '@jackwener/opencli/cindy/host';
+import { readSecretJSON, writeSecretJSON } from '@jackwener/opencli/aibert/host';
 import { createServer } from 'http';
 import { randomUUID } from 'node:crypto';
 import { homedir } from 'os';

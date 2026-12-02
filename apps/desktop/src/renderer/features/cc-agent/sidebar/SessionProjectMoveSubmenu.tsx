@@ -1,7 +1,7 @@
 import { Folder, FolderPlus, MessageCircle, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
-import { sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
+import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import type { Session } from '@/lib/ccAgent.types';
 
 import type { FolderPickerOption } from '@/components/new-chat/FolderPickerPopover';

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { remotePrStatuses, prStatusQuery } from '@cindy/maker-shared';
+import { remotePrStatuses, prStatusQuery } from '@aibert/maker-shared';
 import { utf8ByteLength } from './mobileHomeListCache';
 import {
   PR_STATUS_REFRESH_INTERVAL_MS,
@@ -7,7 +7,7 @@ import {
   prStatusKey,
   type PrStatusResult,
   type SessionPrRef,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 
 /**
  * 首页「任务信息 · PR 状态」的按任务缓存。
@@ -263,7 +263,7 @@ export function latestPrRef(value: unknown): SessionPrRef | null {
 
 // ---- 本机持久化 ----
 
-const STORAGE_KEY_PREFIX = 'cindy.mobile.homeSessionPr.v1.';
+const STORAGE_KEY_PREFIX = 'aibert.mobile.homeSessionPr.v1.';
 /** 首页一两屏的任务足够;再多冷启动也看不到,只占 AsyncStorage(Android 整库 6 MiB)。 */
 export const MAX_PERSISTED_PR_ROWS = 200;
 export const MAX_PERSISTED_PR_BYTES = 128 * 1024;

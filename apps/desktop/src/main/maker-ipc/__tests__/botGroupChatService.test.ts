@@ -42,9 +42,9 @@ import type {
   BotGroupChangedPayload,
   BotGroupDetail,
 } from '../../../shared/botGroupChat.js';
-import type { InteractionDecision, InteractionRequest } from '@cindy/maker-core';
+import type { InteractionDecision, InteractionRequest } from '@aibert/maker-core';
 import { installDesktopInteractionHandler, installInteractionLifecycleObserver, requestHostInteraction } from '../interactionRouter.js';
-import { GhostSetupInteractionBridge, type GhostSetupInteractionSnapshot } from '../../cindy-brain/ghostSetupInteractionBridge.js';
+import { GhostSetupInteractionBridge, type GhostSetupInteractionSnapshot } from '../../plugin-runtime/ghostSetupInteractionBridge.js';
 
 function createDatabase(): Database.Database {
   const sqlite = new Database(':memory:');

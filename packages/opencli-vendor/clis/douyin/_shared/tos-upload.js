@@ -1,4 +1,4 @@
-import { closeRecipeFileSync, openRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { closeRecipeFileSync, openRecipeFileSync } from '@jackwener/opencli/aibert/host';
 /**
  * TOS multipart upload. Progress and upload IDs live only in this invocation;
  * no cross-call resume files are read or persisted by Cindy.

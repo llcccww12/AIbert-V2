@@ -35,15 +35,15 @@ import {
   type InvokeResultPayload,
   type LinkOpenPayload,
   type WsLike,
-} from '@cindy/device-link';
-import * as deviceLink from '@cindy/device-link';
+} from '@aibert/device-link';
+import * as deviceLink from '@aibert/device-link';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { DEVICE_LINK_PUSH } from '../../shared/deviceLinkIpc';
 import { requiresSessionLink } from '../device-link/linkRecovery';
 import { createSubscriptionReplayScheduler } from '../device-link/subscriptionReplayScheduler';
 import { createResponsivenessTracker, isDeviceResponsivenessProbeEligible } from '../device-link/responsivenessTracker';
-import { BREAKER_FAILURE_THRESHOLD, BREAKER_PROBE_BACKOFF_MAX_MS } from '@cindy/maker-shared/device-responsiveness';
+import { BREAKER_FAILURE_THRESHOLD, BREAKER_PROBE_BACKOFF_MAX_MS } from '@aibert/maker-shared/device-responsiveness';
 import type * as SubscriptionRegistry from '../device-link/subscriptions';
 
 const mainRoot = resolve(__dirname, '..');
@@ -298,7 +298,7 @@ const subscriptionRegistry = new Script(ts.transpileModule(
   { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } },
 ).outputText);
 function subscriptionRegistryRequire(id: string): unknown {
-  if (id === '@cindy/device-link') return deviceLink;
+  if (id === '@aibert/device-link') return deviceLink;
   throw new Error(`subscriptions.ts sandbox: unexpected runtime import ${id}`);
 }
 

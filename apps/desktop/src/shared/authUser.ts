@@ -1,4 +1,4 @@
-import type { AuthMembership } from '@cindy/auth-client';
+import type { AuthMembership } from '@aibert/auth-client';
 
 const DEFAULT_MODEL = 'claude-sonnet-4-6';
 const DEFAULT_EFFORT = 'medium';

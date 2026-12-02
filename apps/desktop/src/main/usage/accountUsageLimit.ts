@@ -8,14 +8,14 @@
  * 快照只是兜底：限额错误自带或文案里写明的重置时刻更准，调用方应优先用那个。
  */
 
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import {
   isXaiWeeklyUsageCurrent,
-} from '@cindy/maker-shared/subscription-usage';
+} from '@aibert/maker-shared/subscription-usage';
 import {
   NATIVE_SUBSCRIPTION_DEFAULT_PROVIDER_IDS,
   type NativeSubscriptionAuth,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   accountUsageLimitFromWindows as fromWindows,
   claudeAccountUsageLimit,

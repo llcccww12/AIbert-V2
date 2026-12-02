@@ -18,7 +18,7 @@ import {
   PROJECT_MEMORY_HARD_BYTES,
   type MakerMemoryStore,
   type MemoryRecord,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import {
   BOT_MEMORY_BODY_MAX_BYTES,

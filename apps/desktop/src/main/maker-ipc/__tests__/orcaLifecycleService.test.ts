@@ -2,7 +2,7 @@ import { admitTaskAction, captureTaskActionGuard } from '../taskActionAuthorizat
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { PluginTaskError } from '../pluginTaskService.js';
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import { AcceptedCallbackDispatchCancelled, runAcceptedCallback } from '../acceptedCallbackRunner';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -1189,7 +1189,7 @@ describe('Orca task authority is independent of task creator', () => {
       getActiveTeamByLead: vi.fn(async () => { current = false; return action === 'createWorker' ? activeTeam() : null; }),
     });
     const decision = await admitTaskAction({
-      sessionId: 'lead-1', server: 'cindy_orca', tool: action === 'startTeam' ? 'start_team' : 'create_worker', args: {},
+      sessionId: 'lead-1', server: 'aibert_orca', tool: action === 'startTeam' ? 'start_team' : 'create_worker', args: {},
     }, { key: 'owner', ownerInput: true, delegated: false,
       assertCurrent: async () => { if (!current) throw new Error('TASK_ACTION_AUTHORIZATION_EXPIRED'); } });
     if (!decision.ok || !decision.run) throw new Error('missing admission');

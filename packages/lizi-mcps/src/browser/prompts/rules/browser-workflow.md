@@ -11,7 +11,7 @@
 - **关键证据在图片里，普通网页抓取没有读到**：先探测浏览器状态，再打开链接、观察页面；图片已显示时用 `screenshot` 查看像素内容。短链接跳转成功、`curl -I` 响应头、页面快照里的图片标签或 alt 文本，都不能代替查看图片。尚未查看时不要据此断言图片里没有信息，也不要直接要求用户重传；遇到登录墙、图片删除或浏览器不可用等实际阻碍，再按对应流程处理并明确哪些内容尚未读取。静态正文已满足用户要求时无需额外打开浏览器。
 <!-- backend: external, rsb-webview -->
 - **内容依赖用户本人在系统浏览器(Chrome / Safari)里的登录态**(公司内网 SSO、用户私人账号页):先 `action: "status"` 看 `data.realProfile`。
-  - **`data.realProfile.applied === true`**(外置浏览器已套用用户同意的系统 Chrome / Edge / Brave 登录拷贝):先导航再 snapshot 判断是否已登录。已登录就继续,不要再让用户「在 Cindy 里再登一次」。仍撞登录墙时按下面「登录与登录墙」处理。
+  - **`data.realProfile.applied === true`**(外置浏览器已套用用户同意的系统 Chrome / Edge / Brave 登录拷贝):先导航再 snapshot 判断是否已登录。已登录就继续,不要再让用户「在 AIbert 里再登一次」。仍撞登录墙时按下面「登录与登录墙」处理。
   - **未套用**(没有该字段、`applied` 不为 true、或侧边栏模式):本工具拿不到系统浏览器登录态。两条路二选一,如实告诉用户:
     1. 请用户把该 URL 复制到**自己的系统浏览器**打开、自行查看/操作(你无法代看);
     2. 或请用户在本工具的浏览器里**重新登录一次**该站点(登录态此后持久保留),你再继续自动化。
@@ -22,7 +22,7 @@
 
 1. **先探测状态,别盲目开始**
    - `action: "status"` —— 浏览器是否可用、是否已启动;同时读结果里的 `data.backend` 认环境(见「三种浏览器目标」);不可用先看下面的「环境」。
-   - 仅当用户明确指定内置或外置浏览器且与当前模式不匹配时，才调用 `action: "setBackend", backend: "rsb-webview"`(内置)或 `"external"`(外置)（任意方向的 `setBackend` 都会进入任务审批），成功后重新查询 `status`。`start` 只启动当前模式,不会切换模式;工具名 `cindy_browser` 不代表内置浏览器。不要因扩展未连接、操作受限或报错自行切换模式，也不要在 shell 里自行启动 Playwright / Chrome 绕过当前浏览器。
+   - 仅当用户明确指定内置或外置浏览器且与当前模式不匹配时，才调用 `action: "setBackend", backend: "rsb-webview"`(内置)或 `"external"`(外置)（任意方向的 `setBackend` 都会进入任务审批），成功后重新查询 `status`。`start` 只启动当前模式,不会切换模式;工具名 `aibert_browser` 不代表内置浏览器。不要因扩展未连接、操作受限或报错自行切换模式，也不要在 shell 里自行启动 Playwright / Chrome 绕过当前浏览器。
    - `action: "tabs"` —— 列已有标签页,**复用**自己开过的页而不是无脑开新页(否则一屏堆满窗口);「我的浏览器」里用户自己的页签不复用,见下文。
    - 怀疑环境异常时 `action: "doctor"` 自检。
 
@@ -83,7 +83,7 @@
 - `id` 在页面跳转后失效。坐标点击落在当时可见的东西上:有遮罩或控件被禁用时先处理,不要硬点;每次改动后核实实际结果(可带 `afterSnapshot`,或放进 batch 接一步读取)。
 <!-- /backend -->
 <!-- backend: user-browser -->
-`cdp`(调试协议底层出口)在「我的浏览器」不可用:快照已包含 iframe 与开放 Shadow DOM;仍够不着时告诉用户可以改用 Cindy 专用浏览器,由用户决定。
+`cdp`(调试协议底层出口)在「我的浏览器」不可用:快照已包含 iframe 与开放 Shadow DOM;仍够不着时告诉用户可以改用 AIbert 专用浏览器,由用户决定。
 <!-- /backend -->
 
 <!-- backend: rsb-webview, user-browser -->
@@ -124,19 +124,19 @@
 
 开新页之前先 `tabs`:目标网站已有打开的页面时,它往往已在正确的账号和位置,不要另开新页从入口重新找账号。`open` 结果带 `sameSiteTabs` 就是在提醒这一点;新开的页面用不上时 `close`。需要用户亲手完成登录、验证码时,对那一页 `focus` 再告诉用户,不要自己尝试。
 
-- **自己开过的页面**(专用浏览器与侧边栏的全部页面,「我的浏览器」里 `owner:"cindy"` 的页面):直接在上面 `navigate` / 操作。
+- **自己开过的页面**(专用浏览器与侧边栏的全部页面,「我的浏览器」里 `owner:"aibert"` 的页面):直接在上面 `navigate` / 操作。
 <!-- backend: user-browser -->
-- **用户自己的页签**(「我的浏览器」里 `owner:"user"` 的页面):不要在上面点击、输入或跳转,用户可能正在用它。用 `open` 在 Cindy 窗口里开自己的页面,登录态与用户共用;多账号网站(如带 `/u/1/` 的 Google 后台)需要那一页的账号或位置时,把它的 `url` 传给 `open` 或你自己页面的 `navigate`。只有用户明确让你看「这一页」时才读取它,需要改动时先问用户。
+- **用户自己的页签**(「我的浏览器」里 `owner:"user"` 的页面):不要在上面点击、输入或跳转,用户可能正在用它。用 `open` 在 AIbert 窗口里开自己的页面,登录态与用户共用;多账号网站(如带 `/u/1/` 的 Google 后台)需要那一页的账号或位置时,把它的 `url` 传给 `open` 或你自己页面的 `navigate`。只有用户明确让你看「这一页」时才读取它,需要改动时先问用户。
 <!-- /backend -->
 
 #### 三种浏览器目标(先认环境,再谈登录)
 
 宿主用三种后端之一承接本工具。专用浏览器与侧边栏**顶层 action 集合一致**(都支持 snapshot / act 各 kind / requests / upload / dialog 等),差别在少数参数级能力与"页面呈现在哪里";用户浏览器(user-browser)与专用浏览器能力基本一致,`status.data.capabilities` 列出不支持项。判别依据是 `action: "status"` 返回结果里的 **`data.backend`**(工具结果的外层是 `{ ok, action, status, data }`,`status` 是数字状态码——**别去读 `status.backend`**,那是 undefined):
 
-- `external` = 专用浏览器:一个独立的持久自动化窗口;`rsb-webview` = 侧边栏:页面在 Cindy 的会话侧边栏里;`user-browser` = 「我的浏览器」:经 Cindy 扩展操作用户自己的 Chrome / Edge,带用户本人的登录态。下面是细则。
+- `external` = 专用浏览器:一个独立的持久自动化窗口;`rsb-webview` = 侧边栏:页面在 AIbert 的会话侧边栏里;`user-browser` = 「我的浏览器」:经 AIbert 扩展操作用户自己的 Chrome / Edge,带用户本人的登录态。下面是细则。
 
 <!-- backend: rsb-webview -->
-- **`data.backend === "rsb-webview"` = Cindy 侧边栏内置浏览器**:页面活在 Cindy 的会话侧边栏里,不是一个常规浏览器窗口。侧边栏本身可能内嵌在主窗口、也可能被用户开成独立子窗口,`status` **不区分**这两种承载方式——所以请用户看页面时说"Cindy 的侧边栏(若你把侧边栏开成了独立窗口,就是那个窗口)",不要断言窗口存在或不存在。系统默认的自动化后端是独立外置浏览器,不是侧边栏。
+- **`data.backend === "rsb-webview"` = AIbert 侧边栏内置浏览器**:页面活在 AIbert 的会话侧边栏里,不是一个常规浏览器窗口。侧边栏本身可能内嵌在主窗口、也可能被用户开成独立子窗口,`status` **不区分**这两种承载方式——所以请用户看页面时说"AIbert 的侧边栏(若你把侧边栏开成了独立窗口,就是那个窗口)",不要断言窗口存在或不存在。系统默认的自动化后端是独立外置浏览器,不是侧边栏。
   - 仅此模式支持:`act:saveResource`(托管下载)、以及 `query` 语义元素查询(role / name / text / label / placeholder / testId / css)。在外置模式下用这两个会被 schema 或运行时门控直接拒掉,别当通用能力使。
 <!-- /backend -->
 <!-- backend: external -->
@@ -144,13 +144,13 @@
   - 此模式的 `status.data.proxy` 报告当前启动路由:`direct`、`proxied`(带脱敏 `server`)或无法确认继承进程路由时的 `unknown`。需要指定代理时必须重新调用 `start` 并检查结果,不要从已有 tab 猜测出口。代理模式下只有 `proxyAllowedHostnames` 列出的公网域名可导航,内网地址不在其中。
 <!-- /backend -->
 <!-- backend: user-browser -->
-- **`data.backend === "user-browser"` = 用户正在使用的浏览器(经 Cindy 扩展)**:页面活在用户自己的 Chrome / Edge 里,带着用户本人的登录态;Cindy 在实际使用时会按需启动浏览器并等待扩展连接，不关闭它；status / doctor 只读状态，不启动浏览器。`open` 的新页面开在 Cindy 自己的后台窗口里,不抢焦点,登录态与用户共用;默认用 `open` 开自己的页面,不在用户自己的标签页(`tabs` 里 `owner:"user"`)上操作,也不要关闭、重排或切换它们。
-    - 不改变用户眼前的东西:不切换用户窗口里的标签页(`focus` 对用户窗口会被拒绝),也不把任何窗口带到前台。需要用户亲手操作(登录、验证码)时对 Cindy 窗口里的那一页 `focus`:它在 Cindy 窗口内切到这一页并让浏览器图标闪动提醒,然后告诉用户切到 Chrome 的 Cindy 窗口去完成。截图(只限可视区域)、`evaluate`、`requests` / `responseBody`、上传、原生弹窗、`focus` / `close`、坐标点击、拖拽、`resize` 可用,但有这些差别:
-    - 这些动作要 Chrome 的调试接口,而 Chrome 不允许扩展按需申请,所以这里做不了:`pdf`、读 Cookie 或抓网络请求的配方;整页 / 元素截图退回可视区域并在 `note` 里说明,用户窗口里的后台标签页不能截图。不要让用户去找开启入口;需要时告诉用户可以改用 Cindy 专用浏览器,由用户决定。大文件上传不受影响,最大 1 GB。`resize` 只作用于 Cindy 自己的窗口。
+- **`data.backend === "user-browser"` = 用户正在使用的浏览器(经 AIbert 扩展)**:页面活在用户自己的 Chrome / Edge 里,带着用户本人的登录态;AIbert 在实际使用时会按需启动浏览器并等待扩展连接，不关闭它；status / doctor 只读状态，不启动浏览器。`open` 的新页面开在 AIbert 自己的后台窗口里,不抢焦点,登录态与用户共用;默认用 `open` 开自己的页面,不在用户自己的标签页(`tabs` 里 `owner:"user"`)上操作,也不要关闭、重排或切换它们。
+    - 不改变用户眼前的东西:不切换用户窗口里的标签页(`focus` 对用户窗口会被拒绝),也不把任何窗口带到前台。需要用户亲手操作(登录、验证码)时对 AIbert 窗口里的那一页 `focus`:它在 AIbert 窗口内切到这一页并让浏览器图标闪动提醒,然后告诉用户切到 Chrome 的 AIbert 窗口去完成。截图(只限可视区域)、`evaluate`、`requests` / `responseBody`、上传、原生弹窗、`focus` / `close`、坐标点击、拖拽、`resize` 可用,但有这些差别:
+    - 这些动作要 Chrome 的调试接口,而 Chrome 不允许扩展按需申请,所以这里做不了:`pdf`、读 Cookie 或抓网络请求的配方;整页 / 元素截图退回可视区域并在 `note` 里说明,用户窗口里的后台标签页不能截图。不要让用户去找开启入口;需要时告诉用户可以改用 AIbert 专用浏览器,由用户决定。大文件上传不受影响,最大 1 GB。`resize` 只作用于 AIbert 自己的窗口。
     - 快照已包含所有 iframe 和开放 Shadow DOM 里的内容,主内容区与对话框排在最前,ref 可直接操作,不需要 `frame` 参数(`evaluate`、`extract` 与 selector 定位的动作仍只作用于顶层页面)。`truncated:true` 表示后面还有内容:加大 `limit` / `maxChars` 或用 `selector` 限定(如 `[role=main]`),不要据此判断页面上没有或工具做不到。
     - 点击、坐标与拖拽是合成事件(非可信输入),个别要求可信输入的站点会忽略。扩展 0.4.63 起点击发出完整的指针与鼠标事件序列,不会自行按键;旧版只发 `click`,靠「按下」打开的菜单可能打不开,改用第 4 步的按键办法;页面 CSP 禁止脚本时 `evaluate` 报 `EVAL_BLOCKED_BY_PAGE`,改用 snapshot / extract。
     - 控制台从第一次 `console` 调用开始捕获;`requests` 来自页面资源计时(无方法与请求头);`responseBody` 以页面身份重新请求该地址;`dialog` 预先应答页面下一个 alert / confirm / prompt,已经弹出的原生弹窗需要用户自己处理。
-    - 不支持:`saveResource` 与语义 `query`。`status.data.updateNote` 出现时说明扩展是旧版,只有基础读取与交互,请用户更新 Cindy 扩展。遇到不支持的操作先告诉用户,由用户决定是否改用专用浏览器,**不要自行 setBackend 切换**。
+    - 不支持:`saveResource` 与语义 `query`。`status.data.updateNote` 出现时说明扩展是旧版,只有基础读取与交互,请用户更新 AIbert 扩展。遇到不支持的操作先告诉用户,由用户决定是否改用专用浏览器,**不要自行 setBackend 切换**。
   - `profile` 是浏览器连接 id(一个浏览器用户配置一条),多条连接时必须指定,不要猜账号。
   - 页面跳转后旧 ref 失效(报 `STALE_REF`),先 `snapshot` 再继续;旧版扩展按 URL 寻址,跳转会报 `PAGE_CHANGED`,`navigate` 也可能落在另一个标签页并返回新的 targetId。`status.data.connected === false` 时先调用一次 `start`，宿主会尝试启动浏览器并等待扩展连接；恢复后继续任务。只有自动启动与等待后仍未连接，才根据返回原因请用户检查扩展启用或配对状态，不反复重试，也不把断线等同于未安装。
 <!-- /backend -->
@@ -170,7 +170,7 @@
   - **外置浏览器与我的浏览器(user-browser)**:调用 `request_input_handoff`(`purpose` 说明登录用途,`target` 传浏览器应用名和该页标题 `window_title`)后结束本轮。宿主会把窗口恢复并带到前面,主人直接在窗口里登录(手机或其它电脑走实时画面),完成后你会收到续接,或者主人直接发来消息。**不要**再解释窗口在哪,也不要催。
 <!-- /backend -->
 <!-- backend: rsb-webview -->
-  - **侧边栏(rsb-webview)**:页面在 Cindy 里,不是系统窗口,不能把 Cindy 作为 `request_input_handoff` 的窗口目标。若是登录二维码,可截取新截图并用 `image` 交给主人扫码；否则请用户**直接在 Cindy 侧边栏那个 tab 里登录**(若开成了独立窗口就是那个窗口);`focus` 只切活动 tab,不抢系统前台。登录态会长期保留,完成后你再继续。
+  - **侧边栏(rsb-webview)**:页面在 AIbert 里,不是系统窗口,不能把 AIbert 作为 `request_input_handoff` 的窗口目标。若是登录二维码,可截取新截图并用 `image` 交给主人扫码；否则请用户**直接在 AIbert 侧边栏那个 tab 里登录**(若开成了独立窗口就是那个窗口);`focus` 只切活动 tab,不抢系统前台。登录态会长期保留,完成后你再继续。
 <!-- /backend -->
   - 若用户表示"我只在自己浏览器里登录过 / 不想再登一次",不要硬试:把 URL 给用户,请他在**系统浏览器**里自行打开查看。
   **不要**自己硬试或假装能绕过,也不要在两条路之外把用户支去无关页面。

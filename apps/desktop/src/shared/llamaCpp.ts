@@ -1,4 +1,4 @@
-import type { LocalCatalogModel, LocalGgufVariant } from '@cindy/model-providers';
+import type { LocalCatalogModel, LocalGgufVariant } from '@aibert/model-providers';
 import type { DownloadProgress } from './downloadProgress.js';
 
 /** Managed llama.cpp uses its own loopback port; existing user servers stay independent. */

@@ -1,7 +1,7 @@
 /**
  * providerModelSections —— 手机版 provider-aware 模型下拉的派生逻辑(**纯逻辑,零 react-native**)。
  *
- * 复用 `@cindy/model-providers` 的 `buildProviderSections` / `connectedProvidersForAgent` /
+ * 复用 `@aibert/model-providers` 的 `buildProviderSections` / `connectedProvidersForAgent` /
  * `nativeDefaultSourceId`,保证手机和桌面、IM /model 三端「同一 agent 看到同样的供应商 × 模型」。
  * 可见性口径 = **被控端用户**的「设置 → 模型供应商」显示开关:PROVIDER_LIST 隧道把被控端的
  * override 快照(modelVisibilityOverrides,key `${agent}:${providerId}:${modelId}`)一并回传,
@@ -21,18 +21,18 @@ import {
   modelSupportsFastMode,
   nativeDefaultSourceId,
   type ProviderView,
-} from '@cindy/model-providers/registry';
+} from '@aibert/model-providers/registry';
 import {
   buildProviderSections,
   isModelVisible,
   type ProviderSection,
   type SectionModel,
-} from '@cindy/model-providers/sections';
+} from '@aibert/model-providers/sections';
 import {
   resolveEffort,
   resolveProviderSwitchEffort,
-} from '@cindy/model-providers/effort-resolution';
-import type { AgentKind } from '@cindy/model-providers/types';
+} from '@aibert/model-providers/effort-resolution';
+import type { AgentKind } from '@aibert/model-providers/types';
 
 import type { MobileModelMemoryAccessors } from './draftModelMemory';
 

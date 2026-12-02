@@ -1,8 +1,8 @@
-import type { AgentEvent } from '@cindy/maker-core';
-import type { ForegroundHostTaskActivity, SessionActivityPayload } from '@cindy/device-link';
+import type { AgentEvent } from '@aibert/maker-core';
+import type { ForegroundHostTaskActivity, SessionActivityPayload } from '@aibert/device-link';
 import { DeferredSessionCompletions } from '../../../desktop/src/main/agent-island/deferredSessionCompletions.js';
 import { toSessionActivity } from '../../../desktop/src/main/agent-island/sessionActivitySnapshot.js';
-import { isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
+import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
 import type { AgentIslandSessionActivity, AgentIslandSessionPhase } from '../../../desktop/src/shared/agentIsland.js';
 import { AGENT_ISLAND_DISPLAY_CONFIG } from '../../../desktop/src/main/agent-island/displayConfig.js';
 import { shouldNotifyAgentIslandForSession } from '../../../desktop/src/main/agent-island/notificationPolicy.js';

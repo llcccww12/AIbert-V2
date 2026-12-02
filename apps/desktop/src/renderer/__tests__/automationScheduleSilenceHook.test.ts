@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type PropsWithChildren } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SchedulerEvent } from '@cindy/maker-scheduler';
+import type { SchedulerEvent } from '@aibert/maker-scheduler';
 
 import {
   resetAutomationScheduleOptimisticUnreadForTests,

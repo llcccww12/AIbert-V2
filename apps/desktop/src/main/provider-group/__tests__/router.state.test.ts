@@ -2,7 +2,7 @@
  * 组内电脑的状态以组所在电脑为准(provider-groups.md §5，2026-10-11 用户确认)：冷却落盘、重启后照样避开；
  * 选电脑不等慢的那台；带着这一轮试过的来选时现读最新状态。
  */
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ProviderGroupConfig, ProviderGroupMember } from '../../../shared/providerGroup';

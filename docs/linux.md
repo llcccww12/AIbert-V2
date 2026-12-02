@@ -202,7 +202,7 @@ sudo apt install libarchive-tools desktop-file-utils xdg-utils
      installation's `com.xd.cindy.user.h*.desktop` entry.
 
    Removing the system `.deb` does not delete user data (`~/.config/Cindy` or
-   `~/.config/CindyGlobal`) or Secret Service keyring entries. After switching,
+   `~/.config/AIbertGlobal`) or Secret Service keyring entries. After switching,
    re-enable "Launch at login" in Settings if you used it previously.
 
 ## Updates, existing installations, and recovery
@@ -246,7 +246,7 @@ For a previously hand-extracted or locally patched installation:
    callback returns to the new installation instead of starting the old one.
    Run the new stable launcher with the same existing password-store selector
    if you previously specified one. The application's existing region-specific
-   userData mapping is unchanged (`CindyGlobal` / `Cindy`).
+   userData mapping is unchanged (`AIbertGlobal` / `Cindy`).
 4. Verify login and reopening. Only after verification remove obsolete
    launchers/manual patches yourself.
    Do not run both versions against the same profile simultaneously.

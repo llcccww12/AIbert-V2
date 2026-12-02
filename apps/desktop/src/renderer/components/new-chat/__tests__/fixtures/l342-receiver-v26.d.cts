@@ -1,4 +1,4 @@
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 declare function createLegacyReceiver(options: {
   id: string;

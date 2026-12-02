@@ -9,7 +9,7 @@ import {
   speakerModelCdnPath,
   speakerModelLocalName,
   type SpeakerModelAsset,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 import {
   DownloadError,

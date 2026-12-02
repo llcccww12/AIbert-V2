@@ -1,5 +1,5 @@
 import { stripChatQuoteMarkerLines } from './chatQuotes.js';
-import { allDeepLinkSchemes, buildTaskDeepLink } from './brandIdentity.js';
+import { UPSTREAM_BRAND_IDENTITY, allDeepLinkSchemes, buildTaskDeepLink } from './brandIdentity.js';
 
 /** Stable cross-client marker for a retryable local Codex resume preflight. */
 export const CODEX_RESUME_NOT_READY_MARKER = '[CODEX_RESUME_NOT_READY]';
@@ -21,7 +21,7 @@ interface AgentInputReferenceBase {
   /** Offsets in the persisted/wire `text`, before quote-marker projection. */
   start: number;
   end: number;
-  /** Cindy deep link retained only as stable location metadata. */
+  /** AIbert deep link retained only as stable location metadata. */
   href: string;
 }
 
@@ -77,7 +77,7 @@ export interface AgentInputPluginResourceReference extends AgentInputReferenceBa
   description?: string;
 }
 
-/** One persistent Cindy Bot selected as the intended collaboration target. */
+/** One persistent AIbert Bot selected as the intended collaboration target. */
 export interface AgentInputBotReference extends AgentInputReferenceBase {
   kind: 'bot';
   botId: string;
@@ -133,7 +133,7 @@ export interface AgentSendToSessionHint {
 /**
  * Derive the send_to_session capability from the same session-start facts used
  * to mount the helper. Review sessions, SSH Claude/Codex sessions, and plugin
- * engines without the Cindy bridge must not be told to call a missing tool.
+ * engines without the AIbert bridge must not be told to call a missing tool.
  */
 export function resolveAgentSendToSessionHint(options: {
   agentKind?: string;
@@ -206,7 +206,8 @@ function stripDeepLinkPrefix(
     | 'session/' | 'project/' | 'browser-tab/' | 'desktop-window/' | 'plugin-resource/' | 'bot/'
     | 'bot-todo/',
 ): string | null {
-  for (const scheme of allDeepLinkSchemes()) {
+  // Decode persisted references without registering the upstream schemes with the OS.
+  for (const scheme of [...allDeepLinkSchemes(), ...allDeepLinkSchemes(UPSTREAM_BRAND_IDENTITY)]) {
     const prefix = `${scheme}://${route}`;
     if (href.startsWith(prefix)) return href.slice(prefix.length);
   }
@@ -629,8 +630,8 @@ function formatSessionReferenceAction(
     return 'Action: this conversation is on another computer, and this task cannot send messages to it directly.';
   }
   const call = hint.agentKind === 'pi'
-    ? `call cindy_mcp_call_tool with server="cindy_helper", tool="call_tool", and args={"name":"send_to_session","args":{"target_session_id":${JSON.stringify(targetSessionId)},"message":"<message>"}}`
-    : `call cindy_helper's call_tool with name="send_to_session" and args containing target_session_id=${JSON.stringify(targetSessionId)} and message="<message>"`;
+    ? `call aibert_mcp_call_tool with server="aibert_helper", tool="call_tool", and args={"name":"send_to_session","args":{"target_session_id":${JSON.stringify(targetSessionId)},"message":"<message>"}}`
+    : `call aibert_helper's call_tool with name="send_to_session" and args containing target_session_id=${JSON.stringify(targetSessionId)} and message="<message>"`;
   const remoteClause = isRemoteTarget
     ? ' Use the deviceId::sessionId form because this conversation is on another computer.'
     : '';
@@ -711,7 +712,7 @@ function formatReference(
   if (reference.kind === 'bot') {
     const snapshot = reference.hostSnapshot;
     return [
-      '[Referenced Cindy Bot]',
+      '[Referenced AIbert Bot]',
       `Name: ${quotedMetadata(oneLine(reference.name))}`,
       `Bot ID: ${quotedMetadata(reference.botId)}`,
       'Intent: the user explicitly selected this Bot as a collaboration target.',
@@ -726,7 +727,7 @@ function formatReference(
           ]),
       `Action: infer intent from the surrounding request. Answer status questions from Host status without sending a new message. To contact this buddy, call send_to_session once with ${snapshot?.mainSessionId ? `target_session_id ${quotedMetadata(snapshot.mainSessionId)} (its main chat)` : 'the session_id that list_agents returns for this Bot ID'}.`,
       "Boundary: Do not blindly forward the surrounding user text. A buddy message only confirms delivery, not that any work is done.",
-      '[/Referenced Cindy Bot]',
+      '[/Referenced AIbert Bot]',
     ].join('\n');
   }
   if (reference.kind === 'todo') {

@@ -1,4 +1,4 @@
-import type { HostKeyErrorDetails } from '@cindy/maker-remote-ssh';
+import type { HostKeyErrorDetails } from '@aibert/maker-remote-ssh';
 import { t } from '../i18n.desktop.js';
 
 /** Use the current UI language and the store's actual path for SSH repair guidance. */

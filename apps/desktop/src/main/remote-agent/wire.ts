@@ -25,12 +25,12 @@ import {
   type TurnPermissionPolicy,
   type UserContentBlock,
   type UserMessage,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import {
   projectAutoReviewUserReferences,
   type AutoReviewUserIntent,
-} from '@cindy/maker-shared/auto-review-intent';
-import { REMOTE_AGENT_RELAY_KEY_PATTERN, type RemoteAgentKind } from '@cindy/device-link';
+} from '@aibert/maker-shared/auto-review-intent';
+import { REMOTE_AGENT_RELAY_KEY_PATTERN, type RemoteAgentKind } from '@aibert/device-link';
 
 import {
   channelForceConfirmMutatingToolCall,
@@ -381,7 +381,7 @@ export function decodeStartOptions(value: unknown): RemoteAgentWireStartOptions 
   if (value.localApplication !== undefined) {
     const client = value.localApplication;
     if (!isRecord(client) || typeof client.mcpName !== 'string' || !/^[a-z0-9_-]{1,64}$/i.test(client.mcpName)
-      || client.mcpName === 'cindy_exec' || typeof client.hostToolsOnly !== 'boolean'
+      || client.mcpName === 'aibert_exec' || typeof client.hostToolsOnly !== 'boolean'
       || typeof client.storageKey !== 'string' || !/^[a-f0-9]{64}$/.test(client.storageKey)) throw new Error('REMOTE_AGENT_INVALID');
     wire.localApplication = { mcpName: client.mcpName, hostToolsOnly: client.hostToolsOnly, storageKey: client.storageKey };
   }

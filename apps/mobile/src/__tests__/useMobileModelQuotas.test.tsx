@@ -5,7 +5,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ProviderView } from "@cindy/model-providers/registry";
+import type { ProviderView } from "@aibert/model-providers/registry";
 
 const h = vi.hoisted(() => ({
   invoke: vi.fn(),

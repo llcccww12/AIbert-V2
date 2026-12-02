@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CatalogModel, ProviderView } from '@cindy/model-providers';
+import type { CatalogModel, ProviderView } from '@aibert/model-providers';
 
 import {
   buildCodexSmartModelCatalog,

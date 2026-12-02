@@ -5,7 +5,7 @@
  * groups (`group:<groupId>`) and private-chat topics (`thread:<sessionId>`). The computer that
  * holds the conversation keeps the position, so this Mac's windows, the phone and other Macs
  * that open the companion through device-link all read and advance the same one
- * (docs/product-rules/cindy-bots-runtime.md「导航未读与系统角标」).
+ * (docs/product-rules/bot-runtime.md「导航未读与系统角标」).
  *
  * - Owner-scoped like the other small preference ledgers (`ownerScopedUserDataPath()`), so one
  *   account's positions never light up another's list.

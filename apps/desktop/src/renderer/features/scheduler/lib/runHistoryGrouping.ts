@@ -1,4 +1,4 @@
-import type { ScheduleRun } from '@cindy/maker-scheduler';
+import type { ScheduleRun } from '@aibert/maker-scheduler';
 
 export type RunHistoryDisplayEntry =
   | { kind: 'run'; key: string; run: ScheduleRun }

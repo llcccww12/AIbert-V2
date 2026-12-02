@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { CindyAuthClient } from '@cindy/auth-client';
-import { resolveLoginScenarioFetch } from '@cindy/auth-client/fixtures';
+import { AIbertAuthClient } from '@aibert/auth-client';
+import { resolveLoginScenarioFetch } from '@aibert/auth-client/fixtures';
 
 describe('guard 行为(production-mode 断言)', () => {
   it('非 __DEV__(devModeActive=false)→ 即使 env 设置了 scenario 也恒 null', () => {
@@ -21,7 +21,7 @@ describe('guard 行为(production-mode 断言)', () => {
       region: 'cn',
     });
     expect(scenarioFetch).toBeTypeOf('function');
-    const client = new CindyAuthClient({
+    const client = new AIbertAuthClient({
       baseUrl: 'https://auth.scenario.invalid',
       region: 'cn',
       deviceId: 'harness-device',

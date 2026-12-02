@@ -3,7 +3,7 @@ import {
   isAccountUsageLimitReachedText,
   isProviderSafetyRefusalError,
   readProviderAccountLimitCode,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 
 /**
  * Usage-limit detection shared by the renderer banner and the main-process

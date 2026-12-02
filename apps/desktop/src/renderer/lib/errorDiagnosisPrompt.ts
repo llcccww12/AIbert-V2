@@ -5,7 +5,7 @@
  * 工作区目标，调用方随后 navigate('/cc-agent/new')。不自动发送，用户确认后再发。
  */
 import type { TFunction } from 'i18next';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import { NEW_MAKER_DRAFT_KEY } from '@/features/cc-agent/newMakerDraftKeys';
 import {
   draftHasContent,

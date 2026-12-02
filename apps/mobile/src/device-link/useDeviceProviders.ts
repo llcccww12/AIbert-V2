@@ -11,8 +11,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 
-import type { ProviderPickerModel } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { ProviderPickerModel } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers/registry';
 
 import { connectionRecoverySyncRetryDelayMs, formatRemoteError, isAutoRecoveringRemoteError } from './remoteStatus';
 import { useDeviceLink } from './DeviceLinkContext';

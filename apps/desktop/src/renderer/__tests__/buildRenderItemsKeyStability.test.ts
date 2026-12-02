@@ -900,13 +900,13 @@ describe('buildRenderItems — key stability', () => {
     const receipt = (id: string, wake: string, title: string) => JSON.stringify({ ok: true, target_session_id: id, wake_kind: wake, target_title: title });
     const messages = [
       mkUser('u1'),
-      mkTool('send-1', 'mcp__cindy_helper__call_tool', { name: 'send_to_session', args: { title: 'Fix login' } }),
+      mkTool('send-1', 'mcp__aibert_helper__call_tool', { name: 'send_to_session', args: { title: 'Fix login' } }),
       mkResult('send-1-r', 'tu-send-1', receipt('s-a', 'created', 'Fix login')),
-      mkTool('send-2', 'mcp:cindy_helper:call_tool', JSON.stringify({ name: 'send_to_session', args: {} })),
+      mkTool('send-2', 'mcp:aibert_helper:call_tool', JSON.stringify({ name: 'send_to_session', args: {} })),
       mkResult('send-2-r', 'tu-send-2', receipt('s-b', 'resumed', 'Release notes')),
-      mkTool('send-3', 'mcp__cindy_helper__call_tool', { name: 'send_to_session', args: {} }),
+      mkTool('send-3', 'mcp__aibert_helper__call_tool', { name: 'send_to_session', args: {} }),
       mkResult('send-3-r', 'tu-send-3', receipt('s-a', 'already-active', 'Fix login · running')),
-      mkTool('other', 'mcp__cindy_helper__call_tool', { name: 'list_sessions', args: {} }),
+      mkTool('other', 'mcp__aibert_helper__call_tool', { name: 'list_sessions', args: {} }),
       mkResult('other-r', 'tu-other', receipt('s-c', 'created', 'Not a hand-off')),
       mkUser('u2'),
     ];
@@ -1204,7 +1204,7 @@ describe('buildRenderItems — key stability', () => {
   });
 
   // ── case 3:plan session 在流内只产一张 stable-key 卡 ─────────────────────
-  // session 分组 / 输入解析语义的覆盖在 @cindy/maker-shared 的 messageRender.test.ts;
+  // session 分组 / 输入解析语义的覆盖在 @aibert/maker-shared 的 messageRender.test.ts;
   // 这里只锁桌面时间线行为:多步骤计划插卡,单步骤计划继续保持紧凑。
 
   it('inserts a multi-step plan card between surrounding tool segments', () => {

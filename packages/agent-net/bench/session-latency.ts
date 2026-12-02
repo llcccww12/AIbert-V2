@@ -6,7 +6,7 @@
  * 环境见 harness.ts：生产入口 AgentNetWorkerSocket（Desktop 用的独立线程 + Main 代理）+ 真正的 DeviceLinkClient。
  *
  * 运行（仓库根目录）：
- *   pnpm --filter @cindy/agent-net run prepare-core
+ *   pnpm --filter @aibert/agent-net run prepare-core
  *   ELECTRON_RUN_AS_NODE=1 pnpm exec electron --import tsx packages/agent-net/bench/session-latency.ts [--runs 2] [--profiles fast,slow,very-slow] [--out results.json] [--log]
  */
 import { readFile, writeFile } from 'node:fs/promises';

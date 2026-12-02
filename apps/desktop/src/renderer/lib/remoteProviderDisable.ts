@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { remoteProviderDisableKey } from '@cindy/model-providers';
+import { remoteProviderDisableKey } from '@aibert/model-providers';
 import { useProviders } from '@/hooks/useProviders';
 
 /** Reuse the main-owned disable / picker-visibility preferences and provider refresh, with no second state store. */

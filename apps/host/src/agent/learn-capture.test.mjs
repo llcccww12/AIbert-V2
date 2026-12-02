@@ -2,8 +2,8 @@
  * 测试价值（放行表第 18 行，/learn 捕获）
  * - 可观察结果：Host 的捕获依赖（learn-capture.ts）对一条持久化的用户回合，按桌面同一个
  *   createCindyLearnInvocationCapture 的条件给出授权快照：桌面发布过、启用着的内置 learn，经真实的
- *   Host 引擎列出 Skill 后恰好一个候选时，Claude（/cindy:learn、/learn）与 Pi（/skill:learn、
- *   /cindy:learn）得到指向这份内置文件的快照；Codex 在 Skill 投影（第 25 行）之前拿不到：main 3b6a7dd883
+ *   Host 引擎列出 Skill 后恰好一个候选时，Claude（/aibert:learn、/learn）与 Pi（/skill:learn、
+ *   /aibert:learn）得到指向这份内置文件的快照；Codex 在 Skill 投影（第 25 行）之前拿不到：main 3b6a7dd883
  *   起未登录的 Codex 经自己起的引擎列 Skill，列出来没有 learn，捕获不给快照，那个引擎拿到的 CODEX_HOME
  *   是 profile 的 codex-home、HOME 是夹具里的目录。持久化与
  *   派发不一致、会话被换掉或不在 active、远程任务、机器人会话的无前缀 Claude /learn、learn 被禁用、
@@ -47,10 +47,10 @@ test('Claude and Pi get the published built-in learn', { timeout: TEST_TIMEOUT_M
     return f.capture(s, text, text);
   };
   for (const [id, kind, text] of [
-    ['claude-qualified', 'claude-code', '/cindy:learn how we deploy'],
+    ['claude-qualified', 'claude-code', '/aibert:learn how we deploy'],
     ['claude-plain', 'claude-code', '/learn how we deploy'],
     ['pi-native', 'pi', '/skill:learn how we deploy'],
-    ['pi-qualified', 'pi', '/cindy:learn how we deploy'],
+    ['pi-qualified', 'pi', '/aibert:learn how we deploy'],
   ]) {
     const grant = await expect(id, kind, text);
     assert.ok(grant, `${kind} ${text}`);
@@ -75,9 +75,9 @@ test('Codex gets no snapshot: its own Skill listing has no learn', {
   // Codex sees Cindy's built-in Skills only through the Skill projection (release table row 25).
   const listed = await f.graph.maker.listAgentSkills('codex', { workingDir: f.project });
   assert.deepEqual(listed.skills, []);
-  // A plain /learn would take the built-in learn if Codex listed it; /cindy:learn also needs the
+  // A plain /learn would take the built-in learn if Codex listed it; /aibert:learn also needs the
   // runtime command name only the projection gives.
-  for (const [id, text] of [['codex-plain', '/learn how we deploy'], ['codex-qualified', '/cindy:learn how we deploy']]) {
+  for (const [id, text] of [['codex-plain', '/learn how we deploy'], ['codex-qualified', '/aibert:learn how we deploy']]) {
     assert.equal(await f.capture(f.session(id, 'codex'), text, text), null, text);
   }
   // The listing engine got the profile's codex-home and the fixture's HOME, never a real ~/.codex.
@@ -93,9 +93,9 @@ test('no snapshot when the turn, the session or the Skill does not qualify', { t
   t = lifoCleanup(t);
   const f = await fixture(t);
   const descriptor = learnDescriptor(f);
-  const qualified = '/cindy:learn how we deploy';
+  const qualified = '/aibert:learn how we deploy';
   // The persisted and dispatched turns name different requests.
-  assert.equal(await f.capture(f.session('mismatch', 'claude-code'), qualified, '/cindy:learn something else'), null);
+  assert.equal(await f.capture(f.session('mismatch', 'claude-code'), qualified, '/aibert:learn something else'), null);
   // The session was replaced, is no longer active, or runs on a remote computer.
   const replaced = f.session('replaced', 'claude-code');
   f.session('replaced', 'claude-code');
@@ -105,7 +105,7 @@ test('no snapshot when the turn, the session or the Skill does not qualify', { t
   // A bot session must name Cindy's learn explicitly.
   f.sqlite.prepare('INSERT INTO bot_session_links(id, session_id) VALUES (?, ?)').run('link-1', 'bot-task');
   assert.equal(await f.capture(f.session('bot-task', 'claude-code'), '/learn x', '/learn x'), null);
-  assert.ok(await f.capture(f.session('bot-task', 'claude-code'), '/cindy:learn x', '/cindy:learn x'));
+  assert.ok(await f.capture(f.session('bot-task', 'claude-code'), '/aibert:learn x', '/aibert:learn x'));
   // A user Skill also named learn: the plain /learn is ambiguous, the qualified one is not.
   const userLearn = path.join(process.env.CLAUDE_CONFIG_DIR, 'skills', 'learn');
   fs.mkdirSync(userLearn, { recursive: true });
@@ -125,6 +125,6 @@ test('no snapshot when the desktop never published the built-in Skills', { timeo
   const f = await fixture(t, { publish: false });
   assert.equal(learnDescriptor(f), undefined);
   for (const kind of ['claude-code', 'pi', 'codex']) {
-    assert.equal(await f.capture(f.session(`unpublished-${kind}`, kind), '/cindy:learn x', '/cindy:learn x'), null, kind);
+    assert.equal(await f.capture(f.session(`unpublished-${kind}`, kind), '/aibert:learn x', '/aibert:learn x'), null, kind);
   }
 });

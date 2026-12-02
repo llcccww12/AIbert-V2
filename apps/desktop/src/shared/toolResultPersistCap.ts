@@ -17,7 +17,7 @@
  * 导入路径的媒体挂账在 main 侧对原文执行(worker 碰不到 cindy-media ledger)。
  */
 
-import { extractToolResultDiagnostics, type ToolResultDiagnostics } from '@cindy/maker-shared/tool-result-compaction';
+import { extractToolResultDiagnostics, type ToolResultDiagnostics } from '@aibert/maker-shared/tool-result-compaction';
 
 export const TOOL_RESULT_PERSIST_CONTENT_LIMIT = 8 * 1024;
 

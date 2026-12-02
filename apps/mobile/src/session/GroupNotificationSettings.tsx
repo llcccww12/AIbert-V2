@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ChatGroupNotificationMode } from '@cindy/maker-shared/botGroupChat';
+import type { ChatGroupNotificationMode } from '@aibert/maker-shared/botGroupChat';
 import { BotGroupMenu } from './BotGroupMenu';
 import { ActionInfoRow, SettingsGroup } from './SettingsGroupRows';
 

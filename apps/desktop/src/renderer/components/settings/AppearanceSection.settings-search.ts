@@ -1,7 +1,7 @@
 import { TAB_LABEL_KEY } from '@/lib/tabLabels';
 import { wallpaperOptionLabelKey } from '@/lib/wallpaper';
-import { ALBERT_DOCK_ICON_ARTWORK } from '@cindy/maker-shared/app-icons';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DOCK_ICON_ARTWORK } from '@aibert/maker-shared/app-icons';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { APP_ICONS, SELECTABLE_WALLPAPER_IDS, type AppIcon } from '../../../shared/appearanceSettings';
 import { defineSettings, type SettingsSearchModule } from './settingsSearchTypes';
 

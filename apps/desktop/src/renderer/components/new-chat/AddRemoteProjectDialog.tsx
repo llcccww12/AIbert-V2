@@ -47,7 +47,7 @@ import {
   loadDeviceLinkExistingProjects,
   type ExistingRemoteProject,
 } from './remoteExistingProjects';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 
 /** 用户最终确认添加的远程项目,带来源 kind —— 调用方据此决定立即建会话(SSH)还是进草稿(device-link)。 */
 export type RemoteProjectTarget =

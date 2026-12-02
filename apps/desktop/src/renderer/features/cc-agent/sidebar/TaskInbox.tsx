@@ -7,8 +7,8 @@ import {
   taskInboxSignalsFromRank,
   taskSnoozeUntil,
   type TaskInboxSection,
-} from '@cindy/maker-shared/live-task-priority';
-import { getSessionArchivedActivityAt } from '@cindy/maker-shared/session-activity';
+} from '@aibert/maker-shared/live-task-priority';
+import { getSessionArchivedActivityAt } from '@aibert/maker-shared/session-activity';
 import {
   getRemoteSessionActivity,
   useRemoteSessionActivityRevision,

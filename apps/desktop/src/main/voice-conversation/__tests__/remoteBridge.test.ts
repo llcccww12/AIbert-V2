@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DL_VOICE_CALL_EVENT_CHANNEL,
   type RemoteVoiceCallPushPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   CINDY_REALTIME_MODEL_ID,
   CINDY_REALTIME_PRO_MODEL_ID,

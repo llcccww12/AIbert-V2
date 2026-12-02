@@ -2,8 +2,8 @@
  * Older hosts without task IDs produce no marks; changes and owner switches reload the snapshot.
  */
 import { useMemo, useSyncExternalStore } from 'react';
-import { teammateFolderName, teammateFolderOfProjectPath } from '@cindy/maker-shared/teammate-project';
-import { sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { teammateFolderName, teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
+import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import type { Session } from '@/lib/ccAgent.types';
@@ -14,7 +14,7 @@ import { isWorkbenchTaskSource } from '../../../shared/botWorkbench';
 import { useRemoteBots, useRemoteCindyIds } from './useRemoteBots';
 import { useCompanionCloud } from './companionCloudStore';
 import { cloudRemoteBots, withoutShadowedBots } from './companionCloudPresentation';
-import { taskCreatorFilterKey } from './cindyDeviceRoster';
+import { taskCreatorFilterKey } from './aibertDeviceRoster';
 import { taskBotKey, type RemoteBot } from './remoteBotRoster';
 export { taskBotKey } from './remoteBotRoster';
 import { ensureBotProfilesLoaded, hasLoadedBotProfiles, useBotProfiles, type BotProfile } from './botStore';
@@ -128,7 +128,7 @@ function isFollowableSession(session: Session): boolean {
   return session.status === 'active' && isLocalPlainSession(session);
 }
 
-/** 伙伴自己开的后台任务:归档后从工作台打开仍要标明归属并能回到该伙伴(cindy-bots-runtime.md 任务入口)。 */
+/** 伙伴自己开的后台任务:归档后从工作台打开仍要标明归属并能回到该伙伴(bot-runtime.md 任务入口)。 */
 function isDelegatableSession(session: Session): boolean {
   return (session.status === 'active' || session.status === 'archived') && isLocalPlainSession(session);
 }

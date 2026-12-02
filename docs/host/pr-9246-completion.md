@@ -120,7 +120,7 @@
 | `src/main/__tests__/hostClientMode.test.ts` | 2 | 3 ms |
 | `src/main/localDb/client/__tests__/DbClient.inproc.test.ts` | 1 | 6231 ms |
 | `src/main/maker-host/__tests__/model-context-limit-store.test.ts` | 22 | 4763 ms |
-| `src/main/cindy-brain/__tests__/skillSlot.test.ts` | 43 | 3214 ms |
+| `src/main/plugin-runtime/__tests__/skillSlot.test.ts` | 43 | 3214 ms |
 | `src/main/maker-host/__tests__/piRosterAssembly.test.ts` | 3 | 328 ms |
 | `src/main/maker-host/__tests__/codexAuthBindingClaim.test.ts` | 9 | 400 ms |
 | `src/main/maker-host/__tests__/providerCatalogRealmReload.test.ts` | 31 | 1579 ms |

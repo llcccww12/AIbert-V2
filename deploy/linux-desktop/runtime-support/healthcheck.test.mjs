@@ -10,7 +10,7 @@ import { test } from "node:test";
 
 test("probe requires fresh, matching, complete readiness", () => {
   const root = fs.mkdtempSync(
-    path.join(os.tmpdir(), "cindy-instance-health-test-"),
+    path.join(os.tmpdir(), "aibert-instance-health-test-"),
   );
   const file = path.join(root, "status.json");
   const script = fileURLToPath(new URL("./healthcheck.mjs", import.meta.url));
@@ -19,8 +19,8 @@ test("probe requires fresh, matching, complete readiness", () => {
     return spawnSync(process.execPath, [script], {
       env: {
         ...process.env,
-        CINDY_CLOUD_STATUS_FILE: file,
-        CINDY_POD_DEVICE_ID: "test-device",
+        AIBERT_CLOUD_STATUS_FILE: file,
+        AIBERT_POD_DEVICE_ID: "test-device",
       },
       encoding: "utf8",
     }).status;
@@ -67,7 +67,7 @@ test("probe requires fresh, matching, complete readiness", () => {
 // A live runtime waiting for owner login passes startup while readiness stays
 // false. Synthetic status and a private local socket; no credentials.
 test("startup accepts a live login receiver without making the instance ready", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "cindy-health-startup-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aibert-health-startup-"));
   fs.chmodSync(root, 0o700);
   const socket = path.join(root, "control.sock");
   const server = net.createServer(connection => connection.end());

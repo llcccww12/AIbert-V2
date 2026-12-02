@@ -15,7 +15,7 @@
  * appends itself in openLink (reliable-transport-v1 …) are unchanged. Per-request fields can
  * only be stripped, because adding one the client cannot decode would break it.
  */
-import { parseTransportPayload, type Envelope } from '@cindy/device-link';
+import { parseTransportPayload, type Envelope } from '@aibert/device-link';
 import type { ControllerProfile } from './profiles';
 
 export interface CapabilitySwitches {

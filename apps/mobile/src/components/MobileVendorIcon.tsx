@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ANTIGRAVITY_MARK_DATA_URL } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_DATA_URL } from '@aibert/maker-shared/branding';
 import { Animated, Easing } from 'react-native';
 import { useLoopingAnimation } from '@/hooks/useLoopingAnimation';
 import { RemoteSourceMark } from '@/session/RemoteSourceMark';

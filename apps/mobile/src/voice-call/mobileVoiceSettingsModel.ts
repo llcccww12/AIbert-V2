@@ -1,12 +1,12 @@
 import {
-  REMOTE_CINDY_REALTIME_MODEL_ID,
-  REMOTE_CINDY_REALTIME_PRO_MODEL_ID,
+  REMOTE_AIBERT_REALTIME_MODEL_ID,
+  REMOTE_AIBERT_REALTIME_PRO_MODEL_ID,
   type RemoteVoiceCallModelOption,
   type RemoteVoiceCallProtocol,
   type RemoteVoiceCallSelection,
   type RemoteVoiceCallSettingsResult,
   type RemoteVoiceCallVoiceOption,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 export const COMPATIBLE_REMOTE_REALTIME_PROTOCOLS: readonly RemoteVoiceCallProtocol[] = [
   'openai-realtime',
@@ -61,8 +61,8 @@ export function isCindyGatewayAlias(
   modelId: string,
 ): 'standard' | 'pro' | null {
   if (providerId !== 'xd') return null;
-  if (modelId === REMOTE_CINDY_REALTIME_MODEL_ID) return 'standard';
-  if (modelId === REMOTE_CINDY_REALTIME_PRO_MODEL_ID) return 'pro';
+  if (modelId === REMOTE_AIBERT_REALTIME_MODEL_ID) return 'standard';
+  if (modelId === REMOTE_AIBERT_REALTIME_PRO_MODEL_ID) return 'pro';
   return null;
 }
 

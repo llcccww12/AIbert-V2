@@ -2,7 +2,7 @@
  * Platform-neutral 「允许被远程调用」logic for plugin-provided task engines
  * (docs/plans/acp-plugin-bridge.md, third phase). Shared by Desktop and Node Host.
  */
-import { getPluginHarnessRegistry, type PluginHarness } from '../cindy-brain/pluginHarnesses.js';
+import { getPluginHarnessRegistry, type PluginHarness } from '../plugin-runtime/pluginHarnesses.js';
 import {
   isPluginEngineModelDisabled,
   PLUGIN_ENGINE_DEFAULT_MODEL,

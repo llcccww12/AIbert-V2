@@ -139,7 +139,7 @@ describe('pinned native Skill activation', () => {
       fs.writeFileSync(path.join(config, 'config.toml'), disabled
         ? `[skills]\nconfig = [{ path = ${JSON.stringify(skillEntryPath(source))}, enabled = false }]\n` : '');
       return rpc({ binary: binary('codex'), args: ['app-server'], cwd, env: { ...safeEnv(home), CODEX_HOME: config },
-        initial: { id: 1, method: 'initialize', params: { clientInfo: { name: 'cindy_test', version: '1' }, capabilities: { experimentalApi: true } } },
+        initial: { id: 1, method: 'initialize', params: { clientInfo: { name: 'aibert_test', version: '1' }, capabilities: { experimentalApi: true } } },
         onMessage: (data, send) => {
           if (data.error) throw new Error(JSON.stringify(data.error));
           if (data.id === 1) {

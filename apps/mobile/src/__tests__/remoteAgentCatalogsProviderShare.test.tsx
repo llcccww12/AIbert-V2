@@ -2,11 +2,11 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { actualSourceIdForModel } from '@cindy/model-providers/registry';
+import { actualSourceIdForModel } from '@aibert/model-providers/registry';
 import {
   CONTROLLER_CAPABILITY_PROVIDER_LOGO_KINDS_V2,
   PROVIDER_SHARE_RECEIVED_CATALOGS_CHANNEL,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { i18n } from '@/i18n';
 import { clearAllDeviceProviders } from '@/device-link/deviceProvidersCache';

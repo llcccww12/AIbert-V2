@@ -1,5 +1,5 @@
 import { createId } from '@paralleldrive/cuid2';
-import type { NavigateSessionTreeResult } from '@cindy/maker-core';
+import type { NavigateSessionTreeResult } from '@aibert/maker-core';
 import { getCurrentDbClientSnapshot, type CurrentDbClientSnapshot } from '../localDb/client/current';
 import { recomputePrRefsForSession } from '../git-context/prRefsStore';
 import { throwIpcError } from '../utils/ipcValidate';

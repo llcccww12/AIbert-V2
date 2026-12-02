@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/AppText';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { useGuardedPush } from '@/utils/useGuardedPush';
-import { navigateRemoteSettings, type SettingsNavigationTarget } from '@cindy/maker-shared/settings-navigation';
+import { navigateRemoteSettings, type SettingsNavigationTarget } from '@aibert/maker-shared/settings-navigation';
 
 export function SettingsLinkSpan({ target, label, style, SpanText = Text }: {
   target: SettingsNavigationTarget; label: string; style?: ComponentProps<typeof Text>['style']; SpanText?: typeof Text;

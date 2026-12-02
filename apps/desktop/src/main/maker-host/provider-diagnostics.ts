@@ -30,8 +30,8 @@ import {
   isLoopbackProviderUrl,
   type AgentKind,
   type ProviderWireProtocol,
-} from '@cindy/model-providers';
-import { joinAnthropicMessagesUrl } from '@cindy/responses-anthropic-bridge';
+} from '@aibert/model-providers';
+import { joinAnthropicMessagesUrl } from '@aibert/responses-anthropic-bridge';
 
 import {
   classifyProviderError,

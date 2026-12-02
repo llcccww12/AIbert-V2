@@ -14,7 +14,7 @@ import userEvent from '@testing-library/user-event';
 import * as Dialog from '@radix-ui/react-dialog';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { SubscriptionAccountCommand } from '../../shared/subscriptionAccounts';
 
 const { createAccount, deleteAccount } = vi.hoisted(() => ({

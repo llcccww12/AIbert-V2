@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { setModelVisibilityOwner, setModelVisibilities } from '../../../src/renderer/state/modelVisibilityPrefs';
 import { useTranslation } from 'react-i18next';
-import { BUNDLED_CATALOG, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type ProviderView } from '@aibert/model-providers';
 import { ctx, mountPage, subscription } from '../../ui-page/harness';
 import { UnifiedModelList } from '../../../src/renderer/components/settings/UnifiedModelList';
 

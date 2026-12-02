@@ -11,7 +11,7 @@ import { PROVIDER_GROUP_MAX_REMOTE_COOLDOWN_MS } from '../remoteHandler';
 import { PROVIDER_GROUP_DEFAULT_COOLDOWN_MS, type ProviderGroupPickInput, type ProviderGroupRouter } from '../router';
 import { createProviderGroupRouter } from '../router';
 import { createProviderGroupDirectory } from '../directory';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 function member(key: string, kind: ProviderGroupMember['kind'], agentDeviceId: string | null, providerId: string): ProviderGroupMember {
   return { key, kind, agentDeviceId, providerId, limit: 4, weight: 1, paused: false };

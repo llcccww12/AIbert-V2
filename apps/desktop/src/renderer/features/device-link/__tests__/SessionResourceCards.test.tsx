@@ -6,8 +6,8 @@ import { I18nextProvider } from 'react-i18next';
 import {
   projectMakeRemoteCard,
   type MakeRemoteSnapshot,
-} from '../../../../main/cindy-make/remoteProjection';
-import type { MakeDoctorReport } from '../../../../shared/cindyMakeDoctor';
+} from '../../../../main/personal-build/remoteProjection';
+import type { MakeDoctorReport } from '../../../../shared/aibertMakeDoctor';
 import { SessionResourceCards } from '../SessionResourceCards';
 import {
   parseSessionResource,
@@ -49,15 +49,15 @@ const phases = [
     name: 'preparing',
     snapshot: { preparation: prep },
     blocked: true,
-    action: 'cindyMake.history.stop',
+    action: 'aibertMake.history.stop',
   },
   {
     name: 'preparation failure',
     snapshot: { preparation: { ...prep, status: 'failed' as const } },
     blocked: true,
-    action: 'cindyMake.history.actions.retry-prepare',
+    action: 'aibertMake.history.actions.retry-prepare',
   },
-  { name: 'test handoff', snapshot: { completion }, blocked: true, action: 'cindyMake.test.start' },
+  { name: 'test handoff', snapshot: { completion }, blocked: true, action: 'aibertMake.test.start' },
   {
     name: 'test startup',
     snapshot: {
@@ -70,7 +70,7 @@ const phases = [
       },
     },
     blocked: true,
-    action: 'cindyMake.test.continue',
+    action: 'aibertMake.test.continue',
     disabled: true,
   },
   {
@@ -86,13 +86,13 @@ const phases = [
       },
     },
     blocked: true,
-    action: 'cindyMake.history.stop',
+    action: 'aibertMake.history.stop',
   },
   {
     name: 'editing recovery',
     snapshot: { recoverable: true },
     blocked: false,
-    action: 'cindyMake.test.start',
+    action: 'aibertMake.test.start',
   },
 ];
 
@@ -137,7 +137,7 @@ it.each(locales)(
       expect(button.disabled).toBe(phase.disabled ?? false);
       fireEvent.click(button);
       expect(act).toHaveBeenCalledTimes(phase.disabled ? 0 : 1);
-      expect(view.container.textContent).not.toMatch(/cindyMake[.]|cindyMakeDoctor[.]|�/);
+      expect(view.container.textContent).not.toMatch(/aibertMake[.]|aibertMakeDoctor[.]|�/);
       view.unmount();
     }
   },
@@ -176,7 +176,7 @@ it('shows unknown primitives as inert readable text and disables stale actions',
   );
   expect(screen.getByText('<script>do not execute</script>')).toBeTruthy();
   expect(view.container.querySelector('script')).toBeNull();
-  expect(screen.getByText(en.cindyMake.remote.offline)).toBeTruthy();
+  expect(screen.getByText(en.aibertMake.remote.offline)).toBeTruthy();
   for (const button of screen.getAllByRole('button'))
     expect((button as HTMLButtonElement).disabled).toBe(true);
 });

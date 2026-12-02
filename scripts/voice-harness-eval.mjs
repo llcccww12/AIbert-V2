@@ -148,7 +148,7 @@ function runInspect(args) {
     {
       role: 'tool_use',
       content: JSON.stringify({
-        toolName: 'mcp__cindy_helper__call_tool',
+        toolName: 'mcp__aibert_helper__call_tool',
         input: { name: 'get_task_digest', args: { session_id: 'dev::1' } },
       }),
     },
@@ -471,7 +471,7 @@ async function runInteractive(args) {
         console.log(`\n[handoff_task] supplement=${JSON.stringify(tc.supplement)}`);
         console.log(`[main-task wire message]\n${tc.wireMessage}`);
       }
-      console.log(`\nCindy (${res.elapsedMs}ms)> ${res.spoken}`);
+      console.log(`\nAIbert (${res.elapsedMs}ms)> ${res.spoken}`);
     }
   } finally {
     rl.close();

@@ -3,7 +3,7 @@ import { useNewSessionHostDefaults } from '@/session/useNewSessionHostDefaults';
 import { useNewSessionDefaultSelection } from '@/session/useNewSessionDefaultSelection';
 import { DEFAULT_NEW_SESSION_DRAFT, isNewSessionRuntimePending, type NewSessionAgentKind, type NewSessionStoredPreferences } from '@/session/newSession';
 import type { MobileNewMakerDefaults } from '@/device-link/mobileMakerTransport';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { flattenProviderSections, buildMobileModelSections } from '@/session/providerModelSections';
 import { act, createElement, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';

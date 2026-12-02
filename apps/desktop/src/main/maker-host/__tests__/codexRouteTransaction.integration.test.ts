@@ -18,7 +18,7 @@ import { AppServerHost } from '../../../../../../packages/maker-core/src/agents/
 import { Maker } from '../../../../../../packages/maker-core/src/maker.js';
 import type { SessionMeta, SessionStorage } from '../../../../../../packages/maker-core/src/interfaces/session-storage.js';
 import { CodexAgent } from '../../../../../../packages/maker-core/src/agents/codex/index.js';
-import { buildUserProvider } from '@cindy/model-providers';
+import { buildUserProvider } from '@aibert/model-providers';
 import { setCustomProviders } from '../active-catalog.js';
 import { beginProviderRouteMutation, captureCodexLocalAuthPolicy } from '../provider-route.js';
 vi.mock('../../appCapabilities.js', () => ({ getAppCapabilities: () => ({ canUseCindyGateway: true }) }));
@@ -92,7 +92,7 @@ describe.skipIf(!binaryPath)('Desktop route transactions with real Codex app-ser
       'model="fixture-model"', 'model_provider="fixture"', 'cli_auth_credentials_store="file"',
       `chatgpt_base_url="${endpoint}"`, 'check_for_update_on_startup=false',
       '[analytics]', 'enabled=false',
-      '[mcp_servers.cindy_memory]', 'command="/usr/bin/false"', 'enabled=false',
+      '[mcp_servers.aibert_memory]', 'command="/usr/bin/false"', 'enabled=false',
       '[model_providers.fixture]', 'name="Fixture"', `base_url="${endpoint}/provider"`,
       'wire_api="responses"', 'env_key="FIXTURE_API_KEY"', 'requires_openai_auth=false', 'supports_websockets=false', 'request_max_retries=0',
     ].join('\n'));

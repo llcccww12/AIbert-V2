@@ -18,7 +18,7 @@ import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { toast } from '@/lib/toast';
 import { ApiError } from '@/lib/httpClient';
 import { forkAtMessage, getForkCapabilities, requestFork } from '@/lib/sessionService';
-import { createForkRequestId, shouldForgetForkRequest, type ForkRequest, type ForkTarget, type ForkOutcome } from '@cindy/maker-shared/fork-request';
+import { createForkRequestId, shouldForgetForkRequest, type ForkRequest, type ForkTarget, type ForkOutcome } from '@aibert/maker-shared/fork-request';
 import { ForkTargetPicker } from './ForkTargetPicker';
 import { saveDraft as saveComposerDraft } from '@/lib/composerDraftStore';
 import type { JSONContent } from '@tiptap/core';
@@ -30,9 +30,9 @@ import {
   useSessionNavigationMode,
 } from '@/features/cc-agent/embeddedSessionNavigation';
 import { createLogger } from '@/lib/logger';
-import { isCodexResumeNotReadyProjectionError } from '@cindy/maker-shared/agent-input-projection';
-import { remoteAgentErrorCode } from '@cindy/device-link';
-import { formatRemoteError } from '@cindy/maker-shared/device-link-contract';
+import { isCodexResumeNotReadyProjectionError } from '@aibert/maker-shared/agent-input-projection';
+import { remoteAgentErrorCode } from '@aibert/device-link';
+import { formatRemoteError } from '@aibert/maker-shared/device-link-contract';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 
 const log = createLogger('useForkAtMessage');

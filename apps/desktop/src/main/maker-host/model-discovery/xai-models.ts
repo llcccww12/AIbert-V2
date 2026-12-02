@@ -1,5 +1,5 @@
 /** Pure xAI discovery parsing, shared by runtime refresh and the sync CLI. */
-import { effortRank, type Effort, type CatalogModel } from '@cindy/model-providers';
+import { effortRank, type Effort, type CatalogModel } from '@aibert/model-providers';
 
 export interface XaiDiscoveredModel {
   id: string;

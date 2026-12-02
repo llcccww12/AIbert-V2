@@ -1,8 +1,8 @@
 import {
-  isCindyAutoModelId,
+  isAIbertAutoModelId,
   MODEL_ACCESS_CATALOG_V5_SCHEMA_VERSION,
   parseListModelsResponse,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type {
   ModelAccessAccountTier,
   ModelAccessGatewayModel,
@@ -29,7 +29,7 @@ export function cindyAutoModelIdsChanged(
   after: readonly { id: string }[],
 ): boolean {
   const autoIds = (models: readonly { id: string }[]) =>
-    new Set(models.map((model) => model.id).filter(isCindyAutoModelId));
+    new Set(models.map((model) => model.id).filter(isAIbertAutoModelId));
   const previous = autoIds(before);
   const next = autoIds(after);
   return previous.size !== next.size || [...previous].some((id) => !next.has(id));

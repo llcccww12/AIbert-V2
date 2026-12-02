@@ -3,7 +3,8 @@ import { BRAND_NAME } from '../branding.js';
 import {
   AIBERT_BRAND_IDENTITY,
   BRAND_IDENTITY,
-  DEFAULT_CINDY_REGION,
+  UPSTREAM_BRAND_IDENTITY,
+  DEFAULT_APP_REGION,
   allDeepLinkSchemes,
   allUserDataDirNames,
   brandAppId,
@@ -13,7 +14,7 @@ import {
   buildTaskDeepLink,
   legacyBrandUserDataDirNames,
   legacyDialogueUserDataDirNames,
-  resolveCindyRegion,
+  resolveAppRegion,
 } from '../brandIdentity.js';
 
 /**
@@ -23,7 +24,8 @@ import {
  * 运行时才爆炸。
  */
 describe('BRAND_IDENTITY invariants', () => {
-  it('displayName 与 branding.ts 的 BRAND_NAME 同源', () => {
+  it('default brand is AIbert and matches the display name', () => {
+    expect(BRAND_IDENTITY).toBe(AIBERT_BRAND_IDENTITY);
     expect(BRAND_IDENTITY.displayName).toBe(BRAND_NAME);
   });
 
@@ -100,9 +102,9 @@ describe('BRAND_IDENTITY invariants', () => {
   });
 
   it('身份翻转后 legacy 数组必须携带 xdt-maker 旧值(兼容锚,只增不减)', () => {
-    expect(BRAND_IDENTITY.legacySchemes).toContain('xdt-maker');
-    expect(BRAND_IDENTITY.legacyUserDataDirNames).toContain('xdt-maker');
-    expect(BRAND_IDENTITY.legacyDbFilePrefixes).toContain('xdt-maker');
+    expect(UPSTREAM_BRAND_IDENTITY.legacySchemes).toContain('xdt-maker');
+    expect(UPSTREAM_BRAND_IDENTITY.legacyUserDataDirNames).toContain('xdt-maker');
+    expect(UPSTREAM_BRAND_IDENTITY.legacyDbFilePrefixes).toContain('xdt-maker');
   });
 
   it('档案与内嵌数组已冻结,消费方无法运行时篡改', () => {
@@ -125,33 +127,33 @@ describe('BRAND_IDENTITY invariants', () => {
 });
 
 describe('区域解析与派生', () => {
-  it('resolveCindyRegion:空值 → 默认 global;合法值归一化;非法值抛错', () => {
-    expect(resolveCindyRegion(undefined)).toBe('global');
-    expect(resolveCindyRegion(null)).toBe('global');
-    expect(resolveCindyRegion('')).toBe('global');
-    expect(resolveCindyRegion('  ')).toBe('global');
-    expect(resolveCindyRegion('cn')).toBe('cn');
-    expect(resolveCindyRegion('global')).toBe('global');
-    expect(resolveCindyRegion('GLOBAL')).toBe('global');
-    expect(() => resolveCindyRegion('us')).toThrow(/Invalid Cindy region/);
+  it('resolveAppRegion:空值 → 默认 global;合法值归一化;非法值抛错', () => {
+    expect(resolveAppRegion(undefined)).toBe('global');
+    expect(resolveAppRegion(null)).toBe('global');
+    expect(resolveAppRegion('')).toBe('global');
+    expect(resolveAppRegion('  ')).toBe('global');
+    expect(resolveAppRegion('cn')).toBe('cn');
+    expect(resolveAppRegion('global')).toBe('global');
+    expect(resolveAppRegion('GLOBAL')).toBe('global');
+    expect(() => resolveAppRegion('us')).toThrow(/Invalid app region/);
   });
 
   it('brandAppId / brandBundleIdPrefix 按区域取值,默认 global', () => {
-    expect(DEFAULT_CINDY_REGION).toBe('global');
-    expect(brandAppId()).toBe('com.xd.cindy');
-    expect(brandAppId('global')).toBe('com.xd.cindy');
-    expect(brandBundleIdPrefix('cn')).toBe('com.xd.cindycn');
-    expect(brandBundleIdPrefix('global')).toBe('com.xd.cindy');
+    expect(DEFAULT_APP_REGION).toBe('global');
+    expect(brandAppId()).toBe('com.aibert.desktop');
+    expect(brandAppId('global')).toBe('com.aibert.desktop');
+    expect(brandBundleIdPrefix('cn')).toBe('com.aibert.desktop.cn');
+    expect(brandBundleIdPrefix('global')).toBe('com.aibert.desktop');
   });
 
   it('brandExecutableName / brandUserDataDirName 按区域取值,默认 global', () => {
-    expect(brandExecutableName()).toBe('Cindy');
+    expect(brandExecutableName()).toBe('AIbert');
     // global 与 cn 同值(2026-07-26 显示名统一决策);dev 仍独立。
-    expect(brandExecutableName('global')).toBe('Cindy');
-    expect(brandExecutableName('dev')).toBe('CindyDev');
-    expect(brandUserDataDirName()).toBe('CindyGlobal');
-    expect(brandUserDataDirName('global')).toBe('CindyGlobal');
-    expect(brandUserDataDirName('cn')).toBe('Cindy');
+    expect(brandExecutableName('global')).toBe('AIbert');
+    expect(brandExecutableName('dev')).toBe('AIbertDev');
+    expect(brandUserDataDirName()).toBe('AIbertGlobal');
+    expect(brandUserDataDirName('global')).toBe('AIbertGlobal');
+    expect(brandUserDataDirName('cn')).toBe('AIbert');
   });
 });
 
@@ -159,7 +161,7 @@ describe('派生 helper', () => {
   // Unit: before the AIbert configuration, a branded build shared the OS protocol
   // and data directories with Cindy. Check what the consumer helpers register,
   // generate and treat as belonging to the active installation.
-  it('builds AIbert links without claiming the Cindy scheme or profile', () => {
+  it('builds AIbert links without claiming the AIbert scheme or profile', () => {
     expect(allDeepLinkSchemes(AIBERT_BRAND_IDENTITY)).toEqual(['aibert']);
     expect(buildTaskDeepLink('task/one', 'device #1', AIBERT_BRAND_IDENTITY))
       .toBe('aibert://session/task%2Fone?device=device%20%231');
@@ -169,24 +171,25 @@ describe('派生 helper', () => {
   });
 
   it('allDeepLinkSchemes 主 scheme 恒为首位且包含全部 legacy', () => {
-    expect(allDeepLinkSchemes()).toEqual(['cindy', 'xdt-maker']);
+    expect(allDeepLinkSchemes(UPSTREAM_BRAND_IDENTITY)).toEqual(['cindy', 'xdt-maker']);
   });
 
   it('allUserDataDirNames 本区域目录名恒为首位 + 全部历史值,且不含另一区域', () => {
-    expect(allUserDataDirNames()).toEqual(['CindyGlobal']);
-    expect(allUserDataDirNames('cn')).toEqual(['Cindy', 'xdt-maker']);
-    // global 的匹配集不含 cn 的 Cindy / xdt-maker：orphan-reaper 按路径认领
+    expect(allUserDataDirNames()).toEqual(['AIbertGlobal']);
+    expect(allUserDataDirNames('cn')).toEqual(['AIbert']);
+    expect(allUserDataDirNames('cn', UPSTREAM_BRAND_IDENTITY)).toEqual(['Cindy', 'xdt-maker']);
+    // global 的匹配集不含 cn 的 AIbert / xdt-maker：orphan-reaper 按路径认领
     // 进程，跨区域匹配会误杀另一个安装的进程。
-    expect(allUserDataDirNames('global')).toEqual(['CindyGlobal']);
+    expect(allUserDataDirNames('global')).toEqual(['AIbertGlobal']);
   });
 
   it('legacyBrandUserDataDirNames 只返回品牌翻转前的共享 mToc 来源', () => {
-    expect(legacyBrandUserDataDirNames()).toEqual(['xdt-maker']);
+    expect(legacyBrandUserDataDirNames(UPSTREAM_BRAND_IDENTITY)).toEqual(['xdt-maker']);
   });
 
   it('dialogue cwd 迁移来源按区域保留旧品牌目录', () => {
     expect(legacyDialogueUserDataDirNames()).toEqual([]);
-    expect(legacyDialogueUserDataDirNames('cn')).toEqual(['xdt-maker']);
+    expect(legacyDialogueUserDataDirNames('cn', UPSTREAM_BRAND_IDENTITY)).toEqual(['xdt-maker']);
     expect(legacyDialogueUserDataDirNames('global')).toEqual([]);
     expect(legacyDialogueUserDataDirNames('dev')).toEqual([]);
   });

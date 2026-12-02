@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { getActiveSelfHostedRelay, isAgentNetOnlyRoute } from './selfHostedRelayRouting';
 
-const KEY = 'cindy.mobile.agent-net.preferences.v1';
+const KEY = 'aibert.mobile.agent-net.preferences.v1';
 /**
  * `removed`: the switch was turned off because the official service said this phone was removed from the account
  * (agentNetRuntime.ts, 2026-11-26: a removed device turns Agent-Net off, and turning it on again rejoins). Shown under the

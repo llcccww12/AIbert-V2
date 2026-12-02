@@ -317,7 +317,7 @@ vi.mock("react-i18next", () => {
 vi.mock("expo-modules-core", () => ({
   requireOptionalNativeModule: () => null,
 }));
-vi.mock("../../../modules/cindy-remote-presentation/src", () => ({
+vi.mock("../../../modules/aibert-remote-presentation/src", () => ({
   remotePresentation: {
     playback: fixture.playback,
     keyFeedback: fixture.keyFeedback,
@@ -2926,7 +2926,7 @@ describe("remote desktop controls", () => {
 
   it("forgets the remembered resolution when the computer's own mode is chosen again", async () => {
     await AsyncStorage.setItem(
-      "cindy.mobile.remote-desktop.resolution.v1.computer.display",
+      "aibert.mobile.remote-desktop.resolution.v1.computer.display",
       JSON.stringify({ kind: "mode", modeId: "4k", width: 3840, height: 2160 }),
     );
     let hostMode = "current";
@@ -3175,7 +3175,7 @@ describe("remote desktop controls", () => {
     "measures after the first frame instead of reusing a fit for %s",
     async (_name, window) => {
       await AsyncStorage.setItem(
-        "cindy.mobile.remote-desktop.resolution.v1.computer.display",
+        "aibert.mobile.remote-desktop.resolution.v1.computer.display",
         JSON.stringify({
           kind: "fit",
           width: 658,
@@ -3214,7 +3214,7 @@ describe("remote desktop controls", () => {
   it("does not retry a remembered fit that failed after the first frame", async () => {
     // Another window size: the fit is reapplied only after the first frame.
     await AsyncStorage.setItem(
-      "cindy.mobile.remote-desktop.resolution.v1.computer.display",
+      "aibert.mobile.remote-desktop.resolution.v1.computer.display",
       JSON.stringify({
         kind: "fit",
         width: 658,
@@ -3303,7 +3303,7 @@ describe("remote desktop controls", () => {
     "an early %s failure (%s) keeps the connection: %s",
     async (failingOp, code, keeps) => {
       await AsyncStorage.setItem(
-        "cindy.mobile.remote-desktop.resolution.v1.computer.display",
+        "aibert.mobile.remote-desktop.resolution.v1.computer.display",
         JSON.stringify({
           kind: "fit",
           width: 658,
@@ -3609,7 +3609,7 @@ describe("remote desktop controls", () => {
       await act(async () => vi.advanceTimersByTimeAsync(200));
       expect(fits()).toHaveLength(5);
       expect(await AsyncStorage.getAllKeys()).not.toContain(
-        "cindy.mobile.remote-desktop.resolution.v1.computer.display",
+        "aibert.mobile.remote-desktop.resolution.v1.computer.display",
       );
     },
   );
@@ -4070,7 +4070,7 @@ describe("remote desktop controls", () => {
     async (enabled) => {
       act(() => root.unmount());
       fixture.lockPreferenceFromStorage = true;
-      const key = "cindy.mobile.remote-desktop.lock-on-exit.v1.computer";
+      const key = "aibert.mobile.remote-desktop.lock-on-exit.v1.computer";
       storage.items.set(key, String(!enabled));
       root = createRoot(host);
       await act(async () => root.render(<RemoteDesktopScreen />));
@@ -4165,7 +4165,7 @@ describe("remote desktop controls", () => {
       ).click(),
     );
     expect(
-      storage.items.get("cindy.mobile.remote-desktop.idle-timeout.v1.computer"),
+      storage.items.get("aibert.mobile.remote-desktop.idle-timeout.v1.computer"),
     ).toBe("1");
     expect(
       requests()
@@ -4349,7 +4349,7 @@ describe("remote desktop controls", () => {
   it("reads an explicit never override before starting a protected-capable host", async () => {
     act(() => root.unmount());
     storage.items.set(
-      "cindy.mobile.remote-desktop.idle-timeout.v1.computer",
+      "aibert.mobile.remote-desktop.idle-timeout.v1.computer",
       "0",
     );
     fixture.idleSupported = true;
@@ -6284,7 +6284,7 @@ describe("remote desktop controls", () => {
       async (inputMode) => {
         act(() => root.unmount());
         storage.items.set(
-          "cindy.mobile.remote-desktop.input-mode.v1",
+          "aibert.mobile.remote-desktop.input-mode.v1",
           inputMode,
         );
         fixture.nativeMedia = true;
@@ -6476,7 +6476,7 @@ describe("remote desktop controls", () => {
   // Unit: a skin selected through the real swipe rail must survive leaving the
   // screen. Earlier fold tests only kept the same component mounted.
   it("restores the last selected skin on re-entry without overwriting a new choice with a late read", async () => {
-    const key = "cindy.mobile.remote-desktop.fold-skin.v1";
+    const key = "aibert.mobile.remote-desktop.fold-skin.v1";
     const geometry: WindowGeometry = {
       width: 900,
       height: 1400,

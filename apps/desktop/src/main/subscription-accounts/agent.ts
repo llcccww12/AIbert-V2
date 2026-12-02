@@ -14,8 +14,8 @@ import {
   type ForkSdkSessionOptions,
   type NativeSubscriptionAccount,
   type RefreshLocalModelsOptions,
-} from '@cindy/maker-core';
-import { CHATGPT_MODEL_PREFIX } from '@cindy/model-providers/classification';
+} from '@aibert/maker-core';
+import { CHATGPT_MODEL_PREFIX } from '@aibert/model-providers/classification';
 import { apiKeyEngineModel } from './apiKeyModel.js';
 import { isSubscriptionProvider, type SubscriptionProvider } from '../../shared/subscriptionAccounts.js';
 import {
@@ -46,7 +46,7 @@ import {
 import { captureOpenAiGroupApiResponse, settleOpenAiGroupAccountHealth } from '../provider-group/localOpenAiAccounts.js';
 import { PROVIDER_GROUP_FAILURE_COOLDOWN_MS } from '../provider-group/cooling.js';
 import { classifyTurnOverload } from '../goal-host/usageLimit.js';
-import { readProviderAccountLimitCode } from '@cindy/maker-shared/error-redaction';
+import { readProviderAccountLimitCode } from '@aibert/maker-shared/error-redaction';
 import type { OpenAiGroupProbeResult } from '../../shared/openAiAccountGroup.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 

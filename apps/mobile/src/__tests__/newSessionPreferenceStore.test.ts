@@ -1,5 +1,5 @@
 import { captureNewSessionOwner } from '@/session/newSessionForm';
-import { accountVaultKey } from '@cindy/auth-client';
+import { accountVaultKey } from '@aibert/auth-client';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

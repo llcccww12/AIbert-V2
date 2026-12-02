@@ -1,5 +1,5 @@
 import type { QueuedRemoteMessage, RemoteMessage } from './types';
-import { historyViewLeaves, isHistoryViewUnavailable, type HistoryViewSnapshot } from '@cindy/maker-shared/message-window';
+import { historyViewLeaves, isHistoryViewUnavailable, type HistoryViewSnapshot } from '@aibert/maker-shared/message-window';
 import { remoteMessageCompletesTurn } from './messageNormalize';
 import { pendingSendBubbleText } from './pendingSendItems';
 

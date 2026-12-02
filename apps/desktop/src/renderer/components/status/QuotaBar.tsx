@@ -4,7 +4,7 @@
 
 import React from 'react';
 
-import { quotaLevelFromUsed, type QuotaLevel } from '@cindy/maker-shared/quota-level';
+import { quotaLevelFromUsed, type QuotaLevel } from '@aibert/maker-shared/quota-level';
 
 import { cn } from '@/lib/utils';
 
@@ -29,7 +29,7 @@ function clampPercent(usedPercent: number): number {
   return Math.min(100, Math.max(0, usedPercent));
 }
 
-/** 额度预警等级：各端共用 `@cindy/maker-shared/quota-level`（剩 ≤30% 黄、≤10% 红）。 */
+/** 额度预警等级：各端共用 `@aibert/maker-shared/quota-level`（剩 ≤30% 黄、≤10% 红）。 */
 export function quotaSeverity(usedPercent: number): QuotaSeverity {
   return quotaLevelFromUsed(clampPercent(usedPercent));
 }

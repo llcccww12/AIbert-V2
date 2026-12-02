@@ -22,9 +22,9 @@ import { createHostService } from './service.mjs';
 import { createHostProjectInfoUpdate } from './project-info.ts';
 import { createWebAuth } from './web-auth.mjs';
 import { createEventHub } from './events.mjs';
-import { startHostEventStream } from '@cindy/maker-shared/host-event-stream';
-import { createLiziMcpProviders } from '@cindy/mcps';
-import { handlePluginHostToolRequest } from '../../desktop/src/main/cindy-brain/hostToolSlot.ts';
+import { startHostEventStream } from '@aibert/maker-shared/host-event-stream';
+import { createLiziMcpProviders } from '@aibert/mcps';
+import { handlePluginHostToolRequest } from '../../desktop/src/main/plugin-runtime/hostToolSlot.ts';
 import { createHostToolRuntime, setHostToolProviders } from '../../desktop/src/main/mcp-integrations/hostToolCaller.ts';
 import { HELP_KNOWLEDGE } from '../../desktop/src/main/maker-ipc/helpKnowledge.generated.ts';
 
@@ -99,7 +99,7 @@ test('Node provider assembly uses installation authority without supplementary c
     owner: () => ({ dataOwnerId: 'owner', ownerGeneration: 1 }), getGhost: () => ghost,
     getSession: () => undefined, confirmations, t: key => key,
   });
-  const call = () => service.request('demo', { type: 'host-tool-request', server: 'cindy_helper', tool: 'terminal_list', args: {} }, () => true);
+  const call = () => service.request('demo', { type: 'host-tool-request', server: 'aibert_helper', tool: 'terminal_list', args: {} }, () => true);
   const body = result => JSON.parse(result.content.find(item => item.type === 'text').text);
   try {
     assert.deepEqual(body(await call()).jobs, []);
@@ -145,7 +145,7 @@ test('Node history provider reads the current owner database and refuses a stale
   const service = createHostToolService({ profileDir: '/fixture', ownerId: 'owner', current: () => ownerCurrent,
     owner: () => ({ dataOwnerId: 'owner', ownerGeneration: 1 }), getGhost: () => ghost,
     getSession: () => undefined, manager: {}, confirmations, t: key => key });
-  const call = () => service.request('history', { type: 'host-tool-request', server: 'cindy_helper',
+  const call = () => service.request('history', { type: 'host-tool-request', server: 'aibert_helper',
     tool: 'list_sessions', args: { limit: 10 } }, () => true);
   const body = result => JSON.parse(result.content.find(item => item.type === 'text').text);
   try {
@@ -170,7 +170,7 @@ test('Node reports an unavailable scheduler as unsupported by the execution envi
   const service = createHostToolService({ profileDir: '/fixture', ownerId: 'owner', current: () => true,
     owner: () => ({ dataOwnerId: 'owner', ownerGeneration: 1 }), getGhost: () => ghost,
     getSession: () => undefined, manager: {}, confirmations, t: key => key });
-  const call = () => service.request('scheduler', { type: 'host-tool-request', server: 'cindy_scheduler',
+  const call = () => service.request('scheduler', { type: 'host-tool-request', server: 'aibert_scheduler',
     tool: 'schedule_list', args: {} }, () => true);
   const body = result => JSON.parse(result.content.find(item => item.type === 'text').text);
   try {
@@ -194,7 +194,7 @@ test('Node plugins cannot create computer snapshots or execute, while Desktop pl
   let executions = 0, runtimes = 0, prompts = 0;
   const provider = createLiziMcpProviders({ enabled: ['computer'], computer: {
     getStatus: async () => ({}), callTool: async () => { executions++; return { windows: [] }; },
-  } }).find(p => p.name === 'cindy_computer');
+  } }).find(p => p.name === 'aibert_computer');
   const factory = provider.toHostTools;
   provider.toHostTools = context => { runtimes++; return factory(context); };
   const confirmations = createHostConfirmations({ current: () => true });
@@ -202,7 +202,7 @@ test('Node plugins cannot create computer snapshots or execute, while Desktop pl
   const service = createHostToolService({ profileDir: '/fixture', ownerId: 'owner', current: () => true,
     owner: () => owner, getGhost: () => ghost, getSession: () => undefined, manager: {}, confirmations, t: key => key });
   service.providers.push(provider); service.services.replace(service.providers);
-  const request = { type: 'host-tool-request', server: 'cindy_computer', tool: 'list_windows', args: {} };
+  const request = { type: 'host-tool-request', server: 'aibert_computer', tool: 'list_windows', args: {} };
   const body = value => JSON.parse(value.content.find(item => item.type === 'text').text);
   try {
     for (let i = 0; i < 2; i++) {
@@ -211,10 +211,10 @@ test('Node plugins cannot create computer snapshots or execute, while Desktop pl
       assert.match(result.message, /not connected/i);
     }
     assert.equal(runtimes, 0); assert.equal(prompts, 0); assert.equal(executions, 0);
-    const discovery = body(await service.request('computer', { ...request, server: 'cindy_helper', tool: 'host_services' }, () => true));
+    const discovery = body(await service.request('computer', { ...request, server: 'aibert_helper', tool: 'host_services' }, () => true));
     assert.equal(discovery.ok, true, JSON.stringify(discovery));
     assert.deepEqual(discovery.services.find(s => s.group === 'computer'), {
-      group: 'computer', server: 'cindy_computer', tools: [], available: false, reason: 'unsupported', declared: true,
+      group: 'computer', server: 'aibert_computer', tools: [], available: false, reason: 'unsupported', declared: true,
     });
     assert.equal(service.services.list({ agentKind: 'codex', workingDir: '' }).find(s => s.group === 'computer').available, true);
     const agent = provider.toHostTools({ agentKind: 'codex', workingDir: '', sessionId: 'task' });
@@ -290,15 +290,15 @@ test('negotiated HTTP event streams deliver one live owner dialog without puttin
 });
 
 // Test value (engineering-conventions §3.2)
-// - Production entry and observable result: the Host's cindy_helper provider from createHostToolService,
+// - Production entry and observable result: the Host's aibert_helper provider from createHostToolService,
 //   called the way an engine calls it (toHostTools(...).call). get_capabilities({ scope: 'help' }) returns
 //   the desktop's product help (index, then a full document) instead of HELP_UNAVAILABLE.
-// - Rule: release table row 22 (cindy_helper ports); the desktop passes productHelpDocs: HELP_KNOWLEDGE
+// - Rule: release table row 22 (aibert_helper ports); the desktop passes productHelpDocs: HELP_KNOWLEDGE
 //   (mcp-providers.ts). Without it an agent on the Host answers "where is X / how do I" without the docs.
 // - Coverage gap: the tests above call plugin host tools and history; none reads get_capabilities.
 // - Minimal failing input: the Host xdtHelper deps without productHelpDocs.
 // - Tier: unit, in process with an in-memory SQLite task row; no engine or network.
-test('the Host cindy_helper serves the desktop product help to agents', async () => {
+test('the Host aibert_helper serves the desktop product help to agents', async () => {
   // An ordinary active task of the current owner, in the real tables the helper's authorizer and surface read.
   const sqlite = new Database(':memory:');
   for (const table of [sessions, botSessionLinks, botProfiles]) {
@@ -313,7 +313,7 @@ test('the Host cindy_helper serves the desktop product help to agents', async ()
     getSession: () => undefined, confirmations, t: key => key,
     // As main.ts: the input coordinator's facts for the calling turn, here an owner-typed turn.
     taskActions: { input: () => ({ key: 'owner-turn', ownerInput: true, boundary: 'fixture' }) } });
-  const agent = service.providers.find(p => p.name === 'cindy_helper').toHostTools({ agentKind: 'codex', workingDir: '', sessionId: 'task' });
+  const agent = service.providers.find(p => p.name === 'aibert_helper').toHostTools({ agentKind: 'codex', workingDir: '', sessionId: 'task' });
   const body = result => JSON.parse(result.content.find(item => item.type === 'text').text);
   try {
     const index = body(await agent.call('get_capabilities', { scope: 'help' }));
@@ -327,10 +327,10 @@ test('the Host cindy_helper serves the desktop product help to agents', async ()
 });
 
 // Test value (engineering-conventions §3.2): release-table 22b. The actual
-// Host cindy_helper provider must route a local Agent's runtime get/set through
+// Host aibert_helper provider must route a local Agent's runtime get/set through
 // the same control service used by Device Link. Without the assembly these two
 // calls fail with UNSUPPORTED_CAPABILITY before reaching the service.
-test('the Host cindy_helper uses its local session control service for runtime get and set', async () => {
+test('the Host aibert_helper uses its local session control service for runtime get and set', async () => {
   const sqlite = new Database(':memory:');
   for (const table of [sessions, botSessionLinks, botProfiles]) {
     sqlite.exec(`CREATE TABLE "${getTableName(table)}" (${Object.values(getTableColumns(table)).map(column => `"${column.name}" ${column.getSQLType()}`).join(',')})`);
@@ -359,7 +359,7 @@ test('the Host cindy_helper uses its local session control service for runtime g
     owner: () => ({ dataOwnerId: 'owner', ownerGeneration: 1 }), getGhost: () => null,
     getSession: () => undefined, confirmations, t: key => key, sessionControl,
     taskActions: { input: () => ({ key: 'owner-turn', ownerInput: true, boundary: 'fixture' }) } });
-  const agent = service.providers.find(p => p.name === 'cindy_helper').toHostTools({ agentKind: 'pi', workingDir: '', sessionId: 'task' });
+  const agent = service.providers.find(p => p.name === 'aibert_helper').toHostTools({ agentKind: 'pi', workingDir: '', sessionId: 'task' });
   const body = result => JSON.parse(result.content.find(item => item.type === 'text').text);
   try {
     const read = body(await agent.call('get_session_runtime', {}));
@@ -406,7 +406,7 @@ test('Node AI tools create, inspect and edit the complete project profile in the
     taskActions: { input: () => ({ key: 'input', ownerInput: true, boundary: 'input' }) },
   };
   const service = createHostToolService({ ...toolOptions, profileHold });
-  const runtime = service.providers.find(provider => provider.name === 'cindy_helper').toHostTools({
+  const runtime = service.providers.find(provider => provider.name === 'aibert_helper').toHostTools({
     agentKind: 'codex', workingDir: profile, sessionId: 'task' });
   t.after(async () => {
     await runtime.close(); service.close(); confirmations.close(); clearCurrentDbClient(db); sqlite.close();
@@ -447,7 +447,7 @@ test('Node AI tools create, inspect and edit the complete project profile in the
     const fixture = profileReleaseFixture(t);
     const services = bindHostProfileServices(fixture.queue);
     const tools = services.tools(toolOptions);
-    const helper = tools.providers.find(p => p.name === 'cindy_helper').toHostTools({
+    const helper = tools.providers.find(p => p.name === 'aibert_helper').toHostTools({
       agentKind: 'codex', workingDir: profile, sessionId: 'task' });
     t.after(async () => { await helper.close(); tools.close(); });
     const project = services.project({ platform: () => null, changed: value => changes.push(value) });

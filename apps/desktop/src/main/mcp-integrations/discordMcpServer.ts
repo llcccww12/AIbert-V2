@@ -4,9 +4,9 @@ import path from 'node:path';
 import { constants } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import type { LiziMcpSessionContext } from '@cindy/mcps';
-import { DiscordOperationError, discordOperationFailure } from '@cindy/im';
-import type { DiscordIM } from '@cindy/im';
+import type { LiziMcpSessionContext } from '@aibert/mcps';
+import { DiscordOperationError, discordOperationFailure } from '@aibert/im';
+import type { DiscordIM } from '@aibert/im';
 import { readChannelToolScope, type DiscordToolScope } from '../im/shared/channelToolScope';
 
 const lane = z.string().min(1).max(128).optional().describe('Exact laneId from list_channels; defaults to the trigger lane. Public turns cannot address another lane.');
@@ -81,7 +81,7 @@ export interface DiscordMcpDeps {
 }
 
 export function createDiscordMcpServer(deps: DiscordMcpDeps): McpServer {
-  const server = new McpServer({ name: 'cindy_discord', version: '1.0.0' });
+  const server = new McpServer({ name: 'aibert_discord', version: '1.0.0' });
   async function capture() {
     const context = deps.getSessionContext();
     const active = readChannelToolScope(context);

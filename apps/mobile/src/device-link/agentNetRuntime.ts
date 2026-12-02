@@ -1,8 +1,8 @@
 import * as Network from 'expo-network';
 import { AppState } from 'react-native';
-import { AgentNetMembership, AgentNetSocket, NativeTransport, type SessionConfig, type SessionHandle } from '@cindy/agent-net/portable';
-import { agentNetStunServer } from '@cindy/agent-net-protocol';
-import { getOfficialAgentNetPeerBase } from '@cindy/maker-shared/client-endpoints';
+import { AgentNetMembership, AgentNetSocket, NativeTransport, type SessionConfig, type SessionHandle } from '@aibert/agent-net/portable';
+import { agentNetStunServer } from '@aibert/agent-net-protocol';
+import { getOfficialAgentNetPeerBase } from '@aibert/maker-shared/client-endpoints';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { getOfficialAgentNetApiBaseUrl, getOfficialDeviceLinkApiBaseUrl } from '@/config/env';
 import { apiFetchRaw } from '@/api/client';
@@ -22,7 +22,7 @@ import { verifyMobileAgentNetModeProof } from './agentNetMode';
 import { clearMobileAgentNetRefusal, mobileAgentNetIdentityRefused, recordMobileAgentNetRefusal } from './agentNetRefusal';
 import { connectMobileAgentNetSharingSession, mobileAgentNetSharingMediaTarget, mobileAgentNetSharingReachable,
   mobileAgentNetSharingSession, setMobileAgentNetPrivateSharingSupport, useMobileAgentNetSharingSessions } from './agentNetSharing';
-import { DeviceLinkRegistrationRemovedError, isScopedPeer } from '@cindy/device-link';
+import { DeviceLinkRegistrationRemovedError, isScopedPeer } from '@aibert/device-link';
 
 let current: { socket: AgentNetSocket; guard(): void } | null = null;
 let openAttempt = 0;

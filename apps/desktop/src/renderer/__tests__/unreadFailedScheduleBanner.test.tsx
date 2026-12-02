@@ -12,7 +12,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 const installedGhosts: unknown[] = [];
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({
   readInstalledGhostsSnapshot: () => installedGhosts,
 }));
 vi.mock('@/lib/logger', () => ({

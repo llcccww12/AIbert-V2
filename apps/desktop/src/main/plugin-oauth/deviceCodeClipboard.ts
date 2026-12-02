@@ -1,4 +1,4 @@
-import { parseAuthorizationUserCode } from '@cindy/device-link';
+import { parseAuthorizationUserCode } from '@aibert/device-link';
 
 /** Own only this temporary code; never erase newer user clipboard content. */
 export function copyPrivateDeviceCode(

@@ -1,7 +1,7 @@
 /**
  * 消息气泡上方的来源标签行；群内显式私聊的 assistant 消息复用同一行。
  *
- * 两个独立维度（与 @cindy/maker-shared/message-source 同口径）：
+ * 两个独立维度（与 @aibert/maker-shared/message-source 同口径）：
  *  - 谁发的（至多一个）：自动化 / 其他任务 / 伙伴 / Orca 发送方 / Hook 渠道 / 插件；
  *  - 在哪台设备上发的：手机或另一台电脑远程操作本机时由被控端盖章（sourceDevice）。
  *    查看者就是发送设备时不标；被控电脑本机输入本来就没有设备章。
@@ -32,7 +32,7 @@ import {
   type MessageSourceDevice,
   type MessageSourcePlugin,
   type MessageSourceGroup,
-} from '@cindy/maker-shared/message-source';
+} from '@aibert/maker-shared/message-source';
 
 import { AutomationOriginBadge, MessageSourceLabelShell } from './AutomationOriginBadge';
 

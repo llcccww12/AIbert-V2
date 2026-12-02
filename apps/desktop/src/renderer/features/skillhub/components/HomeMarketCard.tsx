@@ -1,4 +1,4 @@
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { MarketSkill } from '../hooks/useMarketList';
@@ -10,6 +10,7 @@ import { MarketInstallStatus, type MarketInstallStatusProps } from './MarketInst
 export function HomeMarketCard({ skill: s, onClick, onUpdate, updating }: MarketInstallStatusProps & {
   onClick: (skill: MarketSkill) => void;
 }) {
+  const publisher = skillPublisherLabel(s);
   return (
     <div
       onClick={() => onClick(s)}
@@ -38,13 +39,15 @@ export function HomeMarketCard({ skill: s, onClick, onUpdate, updating }: Market
           {s.description}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2 text-11 text-[var(--cmd-palette-item-meta)]">
-        <span className="min-w-0 truncate">{skillPublisherLabel(s)}</span>
-        {!ALBERT_DESKTOP_BRAND && <span className="inline-flex shrink-0 items-center gap-0.5">
-          <Download size={11} />
-          {s.downloads}
-        </span>}
-      </div>
+      {(publisher || !ALBERT_DESKTOP_BRAND) && (
+        <div className="mt-auto flex flex-wrap items-center gap-2 text-11 text-[var(--cmd-palette-item-meta)]">
+          {publisher && <span className="min-w-0 truncate" title={publisher}>{publisher}</span>}
+          {!ALBERT_DESKTOP_BRAND && <span className="inline-flex shrink-0 items-center gap-0.5">
+            <Download size={11} aria-hidden="true" />
+            {s.downloads}
+          </span>}
+        </div>
+      )}
     </div>
   );
 }

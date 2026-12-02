@@ -1,6 +1,6 @@
-import type { CodexContextWindowInfo } from '@cindy/maker-core';
+import type { CodexContextWindowInfo } from '@aibert/maker-core';
 import type { ModelPriceOverrideTarget } from './modelPriceOverride';
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
 
 export const DEFAULT_MODEL_COMPACTION_PCT = 90;
 /** 逐模型自动压缩比例的可选范围；与 maker-core 的 auto-compact-controller 同口径。 */

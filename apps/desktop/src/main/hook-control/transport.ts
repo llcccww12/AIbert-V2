@@ -6,7 +6,7 @@
  *   - 拨出方向: 本机不开任何监听端口(与 feishu WSClient 同一模型),
  *     鉴权用 Authorization: Bearer <登录 accessToken> 头
  *     (与 device-link 同模型; token 每次重连实时取, 刷新天然兼容)。
- *   - 协议帧: 全部经 @cindy/slack-hook-protocol —— 出帧走构造器 + serialize, 入帧
+ *   - 协议帧: 全部经 @aibert/slack-hook-protocol —— 出帧走构造器 + serialize, 入帧
  *     一律先过 parseHookMessage, 坏帧记日志丢弃(规则 9)。
  *   - 生命周期: open -> 发 hello -> 等 welcome(此后状态才算 connected) ->
  *     心跳(定期 ping + 空闲看门狗); 断开按指数退避重连(1s -> 30s 封顶, 带向下
@@ -16,7 +16,7 @@
  */
 
 import WebSocket from 'ws';
-import { ConnectionRetry, connectionBackoffDelayMs } from '@cindy/im/connection-retry';
+import { ConnectionRetry, connectionBackoffDelayMs } from '@aibert/im/connection-retry';
 
 import {
   makeHello,
@@ -27,7 +27,7 @@ import {
   type HelloInput,
   type HookMessage,
   type WelcomePayload,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 
 /** transport 对外状态(manager 映射为 HookConnectionStatus)。 */
 export type HookTransportStatus = 'connecting' | 'connected' | 'standby' | 'error' | 'stopped';

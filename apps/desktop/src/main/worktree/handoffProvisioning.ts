@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 
 import { createLogger } from '../logger.js';
 import { redactLocalPathText } from '../maker-ipc/coldPiRehydrationFailure.js';

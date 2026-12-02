@@ -1,6 +1,6 @@
-import type { PiPackageCommandDiagnostic } from '@cindy/maker-core';
-import type { PiExtensionUiApi } from '@cindy/maker-core/pi-extension-ui';
-export type { PiExtensionUiApi } from '@cindy/maker-core/pi-extension-ui';
+import type { PiPackageCommandDiagnostic } from '@aibert/maker-core';
+import type { PiExtensionUiApi } from '@aibert/maker-core/pi-extension-ui';
+export type { PiExtensionUiApi } from '@aibert/maker-core/pi-extension-ui';
 
 export type PiPackageResourceKind = 'extension' | 'skill' | 'prompt' | 'theme';
 

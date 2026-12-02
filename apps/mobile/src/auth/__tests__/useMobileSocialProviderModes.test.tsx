@@ -2,7 +2,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SocialProvider } from '@cindy/auth-client';
+import type { SocialProvider } from '@aibert/auth-client';
 
 const native = vi.hoisted(() => ({
   platform: 'ios',

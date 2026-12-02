@@ -4,8 +4,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createBrowserMcpServer } from '../browser/server.js';
 import { createComputerMcpServer } from '../computer/server.js';
-import { createSshMcpServer } from '../cindy_sshMcpServer.js';
-import { createCindyDocsMcpServer } from '../cindy_docsMcpServer.js';
+import { createSshMcpServer } from '../aibert_sshMcpServer.js';
+import { createAIbertDocsMcpServer } from '../aibert_docsMcpServer.js';
 import { runWithLiziMcpSessionContext } from '../session-context.js';
 import type { HostToolRuntime } from '../host-tool-runtime.js';
 import type { LiziMcpSessionContext } from '../types.js';
@@ -65,7 +65,7 @@ describe('shared Host service adapters', () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'plugin-docs-provider-'));
     const pluginContext = { ...context, agentKind: 'claude-code' as const, workingDir: root };
     pluginContext.getSessionContext = () => pluginContext;
-    const runtime = createCindyDocsMcpServer({}, pluginContext).hostTools;
+    const runtime = createAIbertDocsMcpServer({}, pluginContext).hostTools;
     try {
       await fs.writeFile(path.join(root, 'own.csv'), 'name,count\nExample,7\n');
       const result = await runWithLiziMcpSessionContext({ agentKind: 'codex', workingDir: '/unrelated', sessionId: 'another-task' },

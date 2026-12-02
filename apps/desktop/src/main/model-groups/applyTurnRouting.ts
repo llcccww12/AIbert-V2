@@ -8,7 +8,7 @@ import type { SessionModelChoiceCommit, StoredSessionModelChoice } from '../loca
  * - 共享任务在宿主上下文下以 owner 权执行，不暴露宿主私密信息给访客。
  */
 import { randomUUID } from 'node:crypto';
-import type { EngineKind } from '@cindy/maker-core';
+import type { EngineKind } from '@aibert/maker-core';
 import { dbToMakerEngineKind, makerToDbEngineKind } from '../../shared/agentKindConversion.js';
 import {
   modelGroupCandidateKey,

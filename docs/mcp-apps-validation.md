@@ -73,8 +73,8 @@ form elicitation、roots 变更通知均到达原 harness；不同 facade 不串
 
 ```powershell
 pnpm.cmd --filter desktop exec vitest run src/main/mcp-apps/__tests__ src/main/maker-ipc/__tests__/makerSendTransaction.test.ts src/main/maker-ipc/__tests__/agent-input-coordinator.test.ts src/main/maker-ipc/__tests__/messageSourceNote.test.ts src/main/__tests__/mobileClientPromptNote.test.ts --maxWorkers=2 --reporter=dot
-pnpm.cmd --filter @cindy/maker-core exec vitest run src/session.origin.test.ts src/session-control.test.ts src/session-send-outcome.test.ts src/session.close.test.ts src/session.async-user-questions.test.ts --maxWorkers=2 --reporter=dot
-pnpm.cmd --filter @cindy/maker-core build
+pnpm.cmd --filter @aibert/maker-core exec vitest run src/session.origin.test.ts src/session-control.test.ts src/session-send-outcome.test.ts src/session.close.test.ts src/session.async-user-questions.test.ts --maxWorkers=2 --reporter=dot
+pnpm.cmd --filter @aibert/maker-core build
 ```
 
 结果：Desktop 16 个测试文件、925 项测试通过，退出码为 0；其中 MCP Apps 为 158 项，
@@ -128,15 +128,15 @@ head `298ad2a` 的 [Linux unit tests (2/2)](https://github.com/makecindy/cindy/a
 本次定向测试合计 7 个文件、284 项通过，完整 CI 需在新 head 正常重跑后判定。
 
 ```powershell
-pnpm.cmd --filter @cindy/maker-shared exec vitest run src/__tests__/mcpAppController.test.ts src/__tests__/mcpApps.test.ts --reporter=dot
+pnpm.cmd --filter @aibert/maker-shared exec vitest run src/__tests__/mcpAppController.test.ts src/__tests__/mcpApps.test.ts --reporter=dot
 pnpm.cmd --filter desktop exec vitest run src/main/mcp-apps/__tests__/conformance.test.ts src/renderer/components/chat/__tests__/McpAppCard.test.tsx --maxWorkers=2 --reporter=dot
 pnpm.cmd --filter mobile exec vitest run src/__tests__/mcpAppCard.test.tsx --maxWorkers=2 --reporter=dot
 pnpm.cmd --filter desktop exec vitest run src/main/maker-ipc/__tests__/pluginTaskAuthorshipWiring.test.ts src/main/goal-host/__tests__/controller.test.ts --maxWorkers=2 --reporter=dot
-pnpm.cmd --filter @cindy/maker-shared run --if-present typecheck
-pnpm.cmd --filter @cindy/maker-shared build
+pnpm.cmd --filter @aibert/maker-shared run --if-present typecheck
+pnpm.cmd --filter @aibert/maker-shared build
 pnpm.cmd --filter desktop run --if-present typecheck
 pnpm.cmd --filter mobile run --if-present typecheck
-pnpm.cmd --filter @cindy/maker-shared exec eslint src/mcpAppController.ts src/__tests__/mcpAppController.test.ts
+pnpm.cmd --filter @aibert/maker-shared exec eslint src/mcpAppController.ts src/__tests__/mcpAppController.test.ts
 pnpm.cmd --filter desktop exec eslint src/main/maker-ipc/__tests__/pluginTaskAuthorshipWiring.test.ts src/main/goal-host/__tests__/controller.test.ts
 ```
 

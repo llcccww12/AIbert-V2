@@ -8,7 +8,7 @@
  */
 
 import { timingSafeEqual } from 'node:crypto';
-import type { NativeSubscriptionAccount } from '@cindy/maker-core';
+import type { NativeSubscriptionAccount } from '@aibert/maker-core';
 import { captureHostedSessionModelAccess } from './session-provider-store.js';
 
 interface ActivePiProxySession {

@@ -1,5 +1,5 @@
 // Cloud packaging only. This module is never installed into the client source tree.
-export const CLOUD_MAIN_WINDOW_ARGUMENT = '--cindy-cloud-main-window';
+export const CLOUD_MAIN_WINDOW_ARGUMENT = '--aibert-cloud-main-window';
 
 export function hasCloudMainWindowControls(argv, platform) {
   return platform === 'linux' && argv.includes(CLOUD_MAIN_WINDOW_ARGUMENT);

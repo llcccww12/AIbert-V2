@@ -1,14 +1,14 @@
-import type { AutoReviewDelegate } from '@cindy/maker-core';
+import type { AutoReviewDelegate } from '@aibert/maker-core';
 import { createPluginTaskReviewResolver } from '../../../desktop/src/main/maker-ipc/pluginTaskReviewContext.js';
 import type { OrcaWorkerApprovalContext } from '../../../desktop/src/main/maker-ipc/orcaWorkerApprovalContext.js';
 
-/** The client id prefix of plugin target inputs (cindy-brain/pluginTargetSlot.ts). */
+/** The client id prefix of plugin target inputs (plugin-runtime/pluginTargetSlot.ts). */
 const PLUGIN_TARGET_CLIENT_ID_PREFIX = 'plugin-target:';
 export const HOST_PLUGIN_DELEGATION_UNAVAILABLE = 'Plugin-delegated tasks are not delivered on the Host yet; their authorization context is unavailable';
 
 /**
  * The desktop's Auto-review authorization context (register.ts setAutoReviewContextResolver):
- * the same resolver over a Host loader. The desktop loader (cindy-brain/pluginTargetReview.ts)
+ * the same resolver over a Host loader. The desktop loader (plugin-runtime/pluginTargetReview.ts)
  * returns no plugin snapshot for an input that is not a plugin target, before it reads anything
  * else; the Host loader does the same. Plugin targets are not delivered on the Host (M2/M3), so
  * an input that claims to be one, for example a client-chosen client id, fails closed: the

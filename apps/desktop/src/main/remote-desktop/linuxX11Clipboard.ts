@@ -1,5 +1,5 @@
 import { clipboard, nativeImage, powerMonitor } from 'electron';
-import type { RemoteClipboardContent } from '@cindy/device-link';
+import type { RemoteClipboardContent } from '@aibert/device-link';
 import { CLIPBOARD_IMAGE_BYTES, CLIPBOARD_IMAGE_PIXELS } from './clipboardLimits';
 import { supportsLinuxLock } from './linuxDesktop';
 import { linuxDisplaySocket, openLinuxX11Socket } from './linuxDisplay';

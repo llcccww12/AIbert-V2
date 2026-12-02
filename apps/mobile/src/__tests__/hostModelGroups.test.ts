@@ -320,7 +320,7 @@ describe('host model group strategies', () => {
     const provider = (id: string) => ({
       id, name: id, source: 'builtin', agents: ['codex'], auth: { method: 'api-key' }, connected: true, routing: { codex: {} },
       models: { codex: [{ id: 'gpt-6', name: 'GPT-6', efforts: [] }] },
-    }) as unknown as import('@cindy/model-providers').ProviderView;
+    }) as unknown as import('@aibert/model-providers').ProviderView;
     const payload = parseHostModelGroupsPayload({
       routes: [],
       sourceRoutes: [{
@@ -356,7 +356,7 @@ describe('host model group strategies', () => {
     const provider = (id: string, modelId: string) => ({
       id, name: id, source: 'builtin', agents: ['codex'], auth: { method: 'api-key' }, connected: true, routing: { codex: {} },
       models: { codex: [{ id: modelId, name: 'GPT-6', efforts: [] }] },
-    }) as unknown as import('@cindy/model-providers').ProviderView;
+    }) as unknown as import('@aibert/model-providers').ProviderView;
     const payload = parseHostModelGroupsPayload({
       routes: [],
       sourceRoutes: [{
@@ -409,7 +409,7 @@ describe('host model group strategies', () => {
       id: 'anthropic', name: 'Anthropic', source: 'builtin', agents: ['claude-code'], auth: { method: 'api-key' },
       connected: true, routing: { 'claude-code': {} },
       models: { 'claude-code': [{ id: 'claude-opus', name: 'Opus', efforts: [] }] },
-    } as unknown as import('@cindy/model-providers').ProviderView;
+    } as unknown as import('@aibert/model-providers').ProviderView;
     const listedWith = (off: boolean) => withMobileSourceRouteProviders([anthropic], parseHostModelGroupsPayload({
       routes: [],
       sourceRoutes: [{ id: 'auto:anthropic', name: 'Anthropic', sources: [
@@ -436,7 +436,7 @@ describe('host model group strategies', () => {
     const own = {
       id: 'openai', name: 'OpenAI', source: 'builtin', agents: ['codex'], auth: { method: 'api-key' },
       connected: true, routing: { codex: {} }, models: { codex: [{ id: 'gpt-6', name: 'GPT-6', efforts: [] }] },
-    } as unknown as import('@cindy/model-providers').ProviderView;
+    } as unknown as import('@aibert/model-providers').ProviderView;
     const payload = parseHostModelGroupsPayload({
       routes: [], sourceRoutes: [{ id: 'auto:openai', name: 'OpenAI', sources: [{ providerId: 'openai' }] }],
       expandedRoutes: [{ id: 'src:hidden', name: 'Hidden', parent: { id: 'auto:openai', name: 'OpenAI' }, hidden: true,
@@ -473,12 +473,12 @@ describe('host model group strategies', () => {
       connected: true, hidden: true, suspended: true, subscriptionAccountPool: 'openai',
       routing: { codex: {} },
       models: { codex: [{ id: 'gpt-6', name: 'GPT-6', defaultEnabled: false, efforts: [] }] },
-    } as unknown as import('@cindy/model-providers').ProviderView;
+    } as unknown as import('@aibert/model-providers').ProviderView;
     const healthySecond = {
       id: 'byok-1', name: 'BYOK', source: 'builtin', agents: ['codex'], auth: { method: 'api-key' },
       connected: true, routing: { codex: {} },
       models: { codex: [{ id: 'byok/gpt-6', name: 'GPT-6', defaultEnabled: false, efforts: [] }] },
-    } as unknown as import('@cindy/model-providers').ProviderView;
+    } as unknown as import('@aibert/model-providers').ProviderView;
     const payload = parseHostModelGroupsPayload({
       routes: [],
       sourceRoutes: [{ id: 'auto:openai', name: 'OpenAI', sources: [{ providerId: 'openai' }, { providerId: 'byok-1' }] }],

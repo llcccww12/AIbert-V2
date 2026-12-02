@@ -1,6 +1,6 @@
 import type {
   AgentKind, Catalog, CatalogModel, ModelMetadata, Provider, ProviderRuntimeModelConfig, RoutingDescriptor,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 // OpenAI documents these exact API model IDs in the Fast pricing tables:
 // https://developers.openai.com/api/docs/pricing.md#fast-pricing-data

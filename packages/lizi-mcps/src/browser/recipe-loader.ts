@@ -220,7 +220,7 @@ export function mergeSiteGuides(
 
 /** Glob recipe JSON bundled at build time (Vite), then parse. */
 export function loadRecipes(): Map<string, Recipe> {
-  const mods = import.meta.glob(['./recipes/*/recipe.json', './cindy-recipes/*/*.recipe.json'], {
+  const mods = import.meta.glob(['./recipes/*/recipe.json', './aibert-recipes/*/*.recipe.json'], {
     query: '?raw',
     import: 'default',
     eager: true,
@@ -242,7 +242,7 @@ export function loadRecipes(): Map<string, Recipe> {
 
 /** Glob siteguide JSON bundled at build time (Vite), then parse. */
 export function loadSiteGuides(): Map<string, SiteGuide> {
-  const mods = import.meta.glob(['./recipes/*/siteguide.json', './cindy-recipes/*/siteguide.json'], {
+  const mods = import.meta.glob(['./recipes/*/siteguide.json', './aibert-recipes/*/siteguide.json'], {
     query: '?raw',
     import: 'default',
     eager: true,
@@ -266,7 +266,7 @@ export function loadSiteGuides(): Map<string, SiteGuide> {
     guide.aliases = [...new Set([...aliases, entry.site, ...(entry.domain ? [entry.domain] : [])])];
     guides.set(site, guide);
   }
-  // Cindy additions can extend an existing site's capabilities (e.g. Steam
+  // AIbert additions can extend an existing site's capabilities (e.g. Steam
   // reviews) without replacing its upstream guide or duplicating the site.
   for (const recipe of loadRecipes().values()) {
     if (recipe.adapter) continue;

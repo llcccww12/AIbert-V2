@@ -7,15 +7,15 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const source = process.env.CINDY_TEST_CLIENT_SOURCE;
+const source = process.env.AIBERT_TEST_CLIENT_SOURCE;
 const script = fileURLToPath(new URL('./stage-cloud-overlays.mjs', import.meta.url));
 const forge = 'apps/desktop/forge.config.ts', manifest = 'apps/desktop/package.json';
 const overlays = ['activity', 'guidance', 'identity', 'maintenance', 'updates', 'window-controls'];
 const commit = 'a'.repeat(40);
-const version = { CINDY_UPSTREAM_VERSION: '1.2.3', APP_VERSION: '1.2.3-cloud.4', VITE_CINDY_AUTH_REGION: 'cn' };
+const version = { AIBERT_UPSTREAM_VERSION: '1.2.3', APP_VERSION: '1.2.3-cloud.4', VITE_AIBERT_AUTH_REGION: 'cn' };
 
 async function stage(t, { env = {}, sourceCommit = commit, edit = () => {} } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-cloud-overlays-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-cloud-overlays-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const root = path.join(dir, 'source'), recipe = path.join(dir, 'recipe');
   fs.mkdirSync(recipe);
@@ -44,8 +44,8 @@ test('invalid commit, version or region and changed anchors fail the build', { s
   for (const [options, error] of [
     [{ sourceCommit: 'main' }, /invalid source commit/],
     [{ env: { APP_VERSION: '1.2.4-cloud.1' } }, /CLOUD_APP_VERSION_MISMATCH/],
-    [{ env: { CINDY_UPSTREAM_VERSION: 'v1.2.3', APP_VERSION: 'v1.2.3-cloud.1' } }, /CLOUD_APP_VERSION_MISMATCH/],
-    [{ env: { VITE_CINDY_AUTH_REGION: 'global' } }, /Cloud main region/],
+    [{ env: { AIBERT_UPSTREAM_VERSION: 'v1.2.3', APP_VERSION: 'v1.2.3-cloud.1' } }, /CLOUD_APP_VERSION_MISMATCH/],
+    [{ env: { VITE_AIBERT_AUTH_REGION: 'global' } }, /Cloud main region/],
     [{ edit: root => fs.writeFileSync(path.join(root, forge), fs.readFileSync(path.join(root, forge), 'utf8').replace('packagerConfig: {', 'packager: {')) },
       /forge anchor changed/],
   ]) {

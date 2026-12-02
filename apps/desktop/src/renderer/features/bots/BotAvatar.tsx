@@ -1,6 +1,6 @@
-import { TEAMMATE_AVATAR } from '@cindy/maker-shared/teammate-status';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
-import { ALBERT_COMPANION_AVATAR } from '@cindy/maker-shared/bot-template-preset';
+import { TEAMMATE_AVATAR } from '@aibert/maker-shared/teammate-status';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { ALBERT_COMPANION_AVATAR } from '@aibert/maker-shared/bot-template-preset';
 /**
  * BotAvatar — the single Bot identity mark used by every Bot surface.
  *
@@ -27,7 +27,7 @@ import { ALBERT_COMPANION_AVATAR } from '@cindy/maker-shared/bot-template-preset
 import { rewriteToRemoteMediaOrigin } from '@/../shared/remoteMediaUrl';
 import { useEffect, useState } from 'react';
 
-import cindyPresetAvatar from '@/assets/bot-presets/cindy.png';
+import cindyPresetAvatar from '@/assets/bot-presets/aibert.png';
 import { albertCompanionArtwork } from './albertCompanionArtwork';
 // Upgrade failure/older remote-host fallback only; migrated profiles use cindy-media.
 import dashPresetAvatar from '../../../../resources/legacy-teammate-avatars/dash.png';

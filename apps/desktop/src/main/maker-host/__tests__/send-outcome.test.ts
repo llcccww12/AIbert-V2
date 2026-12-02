@@ -1,4 +1,4 @@
-import type { SessionSendResult } from '@cindy/maker-core';
+import type { SessionSendResult } from '@aibert/maker-core';
 import path from 'node:path';
 import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -376,7 +376,7 @@ function collectTypeDiagnostics(source: string): string[] {
       if (moduleName === '../send-outcome.js') {
         return { resolvedFileName: sendOutcomePath, extension: ts.Extension.Ts };
       }
-      if (moduleName === '@cindy/maker-core') {
+      if (moduleName === '@aibert/maker-core') {
         return { resolvedFileName: makerCorePath, extension: ts.Extension.Dts };
       }
       if (moduleName === '../logger.js') {

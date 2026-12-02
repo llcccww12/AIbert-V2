@@ -19,7 +19,7 @@ vi.mock('electron', () => ({
 const tryPeerFile = vi.hoisted(() => vi.fn());
 const persistentGet = vi.hoisted(() => vi.fn(async () => null));
 const persistentPut = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock('../../cindy-media/integrationCache', () => ({ integrationCacheGet: vi.fn(), integrationCachePut: vi.fn() }));
+vi.mock('../../local-media/integrationCache', () => ({ integrationCacheGet: vi.fn(), integrationCachePut: vi.fn() }));
 const owner = vi.hoisted(() => ({ key: 'owner:1', current: true }));
 vi.mock('../../appSessionState', () => ({ activeOwnerScopeKey: () => owner.key }));
 vi.mock('../remoteMediaPersistentCache', async (importOriginal) => {
@@ -67,9 +67,9 @@ vi.mock('../../file-browser/ssh-media', () => ({ serveSshRemoteMedia }));
 // 默认(beforeEach)设为「本机无此 blob」,既有远程管线用例语义不变。
 const blobResolveSafe = vi.hoisted(() => vi.fn());
 const openBlobFile = vi.hoisted(() => vi.fn());
-vi.mock('../../cindy-media/blobStore.desktop', () => ({ resolveSafe: blobResolveSafe, openBlobFile }));
+vi.mock('../../local-media/blobStore.desktop', () => ({ resolveSafe: blobResolveSafe, openBlobFile }));
 const touchBlob = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock('../../cindy-media/ledger', () => ({ touchBlob, hasNonCacheBlob: vi.fn(async () => true) }));
+vi.mock('../../local-media/ledger', () => ({ touchBlob, hasNonCacheBlob: vi.fn(async () => true) }));
 const fsReadFile = vi.hoisted(() => vi.fn());
 vi.mock('node:fs/promises', () => ({
   default: { readFile: fsReadFile },

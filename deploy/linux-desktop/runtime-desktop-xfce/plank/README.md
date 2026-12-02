@@ -12,7 +12,7 @@ ABI symbol of the stock library must remain, so the stock executable and docklet
 working. Build dependencies are pinned in `build-deps.txt` and never enter the runtime.
 
 Plank is GPL-3.0-or-later. The corresponding source archives, patch and build files are
-installed in `/usr/share/doc/cindy-plank/source/`. To rebuild with the build dependencies
+installed in `/usr/share/doc/aibert-plank/source/`. To rebuild with the build dependencies
 and the stock Debian libplank installed:
 
 ```sh

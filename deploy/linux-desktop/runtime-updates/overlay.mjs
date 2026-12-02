@@ -26,8 +26,8 @@ export function transformCloudUpdateSource(code, relativePath) {
       + "\nfunction cloudUpdatesManaged() { return process.platform === 'linux' && getInstanceConfig() !== null; }\n";
     // The personal-build guards already fence staging, staged patches, installer
     // execution and polling; ordinary-desktop paths stay unchanged.
-    assert.equal(code.split('isCindyPersonalRuntime()').length, 9, 'Cloud update guards changed');
-    code = code.replaceAll('isCindyPersonalRuntime()', '(isCindyPersonalRuntime() || cloudUpdatesManaged())');
+    assert.equal(code.split('isPersonalBuildRuntime()').length, 9, 'Cloud update guards changed');
+    code = code.replaceAll('isPersonalBuildRuntime()', '(isPersonalBuildRuntime() || cloudUpdatesManaged())');
     for (const name of ['getAutoRelaunchBlockReasonForCurrentState', 'getStartupRelaunchBlockReason']) {
       const anchor = `async function ${name}(): Promise<AutoRelaunchBlockReason | null> {`;
       code = once(code, anchor, `${anchor}\n  if (cloudUpdatesManaged()) return 'disabled';`);
@@ -37,9 +37,9 @@ export function transformCloudUpdateSource(code, relativePath) {
     code = once(code, "  if (!supportsBetaUpdateChannel(process.platform, process.arch)) return false;", "  if (cloudUpdatesManaged()) return false;\n  if (!supportsBetaUpdateChannel(process.platform, process.arch)) return false;");
   } else if (relativePath === preload) {
     // Reuse the main-window argument already emitted by runtime-window-controls.
-    code = once(code, '  platform: process.platform,', `  platform: process.platform,\n  cloudUpdatesManaged: process.platform === 'linux' && process.argv.includes('--cindy-cloud-main-window'),`);
+    code = once(code, '  platform: process.platform,', `  platform: process.platform,\n  cloudUpdatesManaged: process.platform === 'linux' && process.argv.includes('--aibert-cloud-main-window'),`);
   } else if (relativePath === notice) {
-    code = once(code, '  useEffect(() => {\n    const appVersion = window.electronAPI.appVersion;', `  useEffect(() => {\n    if (${hint}) return;\n    const appVersion = window.electronAPI.appVersion;`);
+    code = once(code, '  useEffect(() => {\n    if (versionless) return;', `  useEffect(() => {\n    if (${hint}) return;\n    if (versionless) return;`);
   } else if (relativePath === about) {
     // About rows draw their own dividers.
     code = once(code, '        <AutoUpdateToggleRow />\n', `        {!(${hint}) && <AutoUpdateToggleRow />}\n`);
@@ -57,7 +57,7 @@ export function transformCloudUpdateSource(code, relativePath) {
 export function cloudManagedUpdatesPlugin({ sourceRoot, onTransform = () => {} }) {
   assert.ok(path.isAbsolute(sourceRoot));
   return {
-    name: 'cindy-cloud-managed-updates', enforce: 'pre',
+    name: 'aibert-cloud-managed-updates', enforce: 'pre',
     transform(code, id) {
       const relativePath = path.relative(sourceRoot, id).split(path.sep).join('/');
       const result = transformCloudUpdateSource(code, relativePath);

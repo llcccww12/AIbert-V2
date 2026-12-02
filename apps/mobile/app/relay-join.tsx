@@ -31,7 +31,7 @@ import {
   type RelayJoinErrorCode,
   type RelayJoinLink,
   type RelaySigningKey,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { useAuth } from '@/auth/AuthContext';
 import { getMobileAuthOwner } from '@/auth/authOwnerGeneration';

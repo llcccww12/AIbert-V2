@@ -7,8 +7,8 @@
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { Logger, McpProvider, McpProviderContext } from '@cindy/maker-core';
-import { getLiziMcpSessionContext, type LiziMcpSessionContext } from '@cindy/mcps';
+import type { Logger, McpProvider, McpProviderContext } from '@aibert/maker-core';
+import { getLiziMcpSessionContext, type LiziMcpSessionContext } from '@aibert/mcps';
 import { pluginIdForKnownProviderName } from '../maker-host/plugins/builtin-plugins.js';
 import {
   CODEX_ALLOWED_BUILTIN_PLUGIN_IDS_KEY,
@@ -18,7 +18,7 @@ import {
 import {
   CINDY_MAKE_MCP_SERVER_NAME,
   isCindyMakeVendorOptions,
-} from '../../shared/cindyMakeSession.js';
+} from '../../shared/aibertMakeSession.js';
 import type { CodexHttpBridge } from './codexHttpBridge.js';
 import { hasImChannelVendorOptions } from '../../shared/botImConnection.js';
 
@@ -258,7 +258,7 @@ function closeCodexMcpSessionInstance(sessionInstanceId: string): void {
   activeBridge?.closeSessionInstance(sessionInstanceId);
 }
 
-const TELEGRAM_BOT_MCP_SERVER_NAME = 'cindy_telegram_bot';
+const TELEGRAM_BOT_MCP_SERVER_NAME = 'aibert_telegram_bot';
 
 async function doStart(
   opts: GetCodexExtraSpawnConfigOptions,
@@ -285,7 +285,7 @@ async function doStart(
         agentKind: active.agentKind,
         workingDir: active.workingDir,
         ...(active.memoryScopeKey ? { memoryScopeKey: active.memoryScopeKey } : {}),
-        // SSH remote 会话的 ctx 字段必须透传 — cindy_memory 用它算 scope key
+        // SSH remote 会话的 ctx 字段必须透传 — aibert_memory 用它算 scope key
         // (buildMemoryScopeKey);丢掉的话远端工具会落到本地路径 key 的 store,
         // 与 agent prompt 注入读的 ssh:<hostId>:<path> store 分家 (review R4 P1)。
         ...(active.remoteHostId ? { remoteHostId: active.remoteHostId } : {}),
@@ -472,9 +472,9 @@ async function doStart(
             // Telegram Bot API 直通同理: 只有带 Telegram 渠道标记(专线 chat / 伙伴绑了 Telegram)
             // 的线程看得到, 普通桌面任务按线程关掉。工具本身没有租约也 fail closed, 这里是让
             // 工具清单别在无关任务里出现。
-            ...(bridgeServerNames.includes('cindy_imessage')
+            ...(bridgeServerNames.includes('aibert_imessage')
               && !hasImChannelVendorOptions(session?.vendorOptions, 'imessage')
-              ? { 'mcp_servers.cindy_imessage.enabled': false } : {}),
+              ? { 'mcp_servers.aibert_imessage.enabled': false } : {}),
             ...(bridgeServerNames.includes(TELEGRAM_BOT_MCP_SERVER_NAME)
               && !hasImChannelVendorOptions(session?.vendorOptions, 'telegram')
               ? { [`mcp_servers.${TELEGRAM_BOT_MCP_SERVER_NAME}.enabled`]: false }

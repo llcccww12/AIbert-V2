@@ -8,7 +8,7 @@
  * its foreground-turn bookkeeping (it reads the session's instance and turn generation), and
  * contextSnapshotForStatus where it assembled pendingContextSnapshot.
  */
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 
 /** The fields of a status event's data these decisions read. */
 export interface ContextSnapshotStatusData {

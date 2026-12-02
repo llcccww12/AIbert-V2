@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { providerCatalogForPi } from "../providerModelCatalog.js";
-import { toCindyProviderModel } from "../../../../tools/pi/catalog-format.mjs";
+import { toAIbertProviderModel } from "../../../../tools/pi/catalog-format.mjs";
 const piCatalog = providerCatalogForPi();
 
 describe("Gemini 3.8 Flash catalog correction", () => {
@@ -27,7 +27,7 @@ describe("Gemini 3.8 Flash catalog correction", () => {
         defaultEffort: "minimal",
         thinkingLevelMap: { off: null, minimal: "minimal" },
       };
-      const converted = toCindyProviderModel(stale);
+      const converted = toAIbertProviderModel(stale);
       expect(converted.efforts).toEqual(["low", "medium", "high"]);
       expect(converted.defaultEffort).toBe("medium");
       expect(converted.execution.pi.thinkingLevelMap).toEqual({
@@ -35,9 +35,9 @@ describe("Gemini 3.8 Flash catalog correction", () => {
         minimal: null,
       });
       expect(
-        toCindyProviderModel({ ...stale, thinkingLevelMap: undefined }).efforts,
+        toAIbertProviderModel({ ...stale, thinkingLevelMap: undefined }).efforts,
       ).toEqual(["low", "medium", "high"]);
-      expect(toCindyProviderModel(bundled).efforts).toEqual([
+      expect(toAIbertProviderModel(bundled).efforts).toEqual([
         "low",
         "medium",
         "high",
@@ -47,7 +47,7 @@ describe("Gemini 3.8 Flash catalog correction", () => {
         { ...stale, id: "gemini-3-flash-preview" },
         { ...stale, provider: "custom-proxy" },
       ])
-        expect(toCindyProviderModel(unrelated).efforts).toContain("minimal");
+        expect(toAIbertProviderModel(unrelated).efforts).toContain("minimal");
     },
   );
   it("preserves the existing OpenRouter standard and batch mappings", () => {
@@ -59,12 +59,12 @@ describe("Gemini 3.8 Flash catalog correction", () => {
         (row) => row.id === id,
       )!;
       const model = { ...source, cost: { ...source.cost } };
-      expect(toCindyProviderModel(model).efforts).toEqual([
+      expect(toAIbertProviderModel(model).efforts).toEqual([
         "low",
         "medium",
         "high",
       ]);
-      expect(toCindyProviderModel(model).execution.pi.thinkingLevelMap).toEqual(
+      expect(toAIbertProviderModel(model).execution.pi.thinkingLevelMap).toEqual(
         model.thinkingLevelMap,
       );
     }

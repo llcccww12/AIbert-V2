@@ -202,7 +202,7 @@ describe('GitLab through the GitLab plugin', () => {
       { field: 'kind', operator: 'equals', value: 'pipeline' },
     ] }])).toBeNull();
     expect(isGitlabPluginId('public/cindy-gitlab')).toBe(true);
-    expect(isGitlabPluginId('_ns__local__cindy-gitlab')).toBe(true);
+    expect(isGitlabPluginId('_ns__local__aibert-gitlab')).toBe(true);
     expect(isGitlabPluginId('cindy-gitlab-fork')).toBe(false);
   });
 });

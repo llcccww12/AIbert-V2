@@ -17,7 +17,7 @@ vi.mock('../../device-link/providerShareHost.js', () => ({
 }));
 vi.mock('../../textClipboard.js', () => ({ rememberIssuedClipboardText: clipboard.remember }));
 
-import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 
 import type { ProviderManagementRequest } from '../../../shared/providerManagement';
 import { invokeProviderManagement } from '../managementClient';

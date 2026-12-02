@@ -24,7 +24,7 @@
 
 import { createHash, randomUUID } from 'node:crypto';
 
-import { CONVERSATION_SESSION_HEADER } from '@cindy/responses-chat-bridge';
+import { CONVERSATION_SESSION_HEADER } from '@aibert/responses-chat-bridge';
 
 export interface OpenCodeGoSessionRoute {
   /** 运行时供应商 id（从预设创建时通常是预设 id，复制/改名后可不同）。 */

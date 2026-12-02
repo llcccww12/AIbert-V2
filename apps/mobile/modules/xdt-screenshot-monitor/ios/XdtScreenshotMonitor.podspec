@@ -5,8 +5,8 @@ package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 Pod::Spec.new do |s|
   s.name           = 'XdtScreenshotMonitor'
   s.version        = package['version']
-  s.summary        = 'Foreground screenshot events for Cindy mobile.'
-  s.description    = 'Expo module that forwards the iOS screenshot notification to Cindy mobile.'
+  s.summary        = 'Foreground screenshot events for AIbert mobile.'
+  s.description    = 'Expo module that forwards the iOS screenshot notification to AIbert mobile.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
   s.author         = 'Cindy'
   s.homepage       = 'https://github.com/makecindy/cindy'

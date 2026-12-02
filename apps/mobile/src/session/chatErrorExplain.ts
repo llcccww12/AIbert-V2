@@ -4,7 +4,7 @@ import {
   matchesDeterministicUsageExhaustionText,
   isProviderSafetyRefusalError,
   isRemoteCompactEncryptedContentError,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import type { NoticeExplainContent } from './NoticeExplainSheet';
 
 export type MobileChatErrorExplainKind =

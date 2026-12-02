@@ -1,5 +1,5 @@
 /**
- * ACP `session/update` → Cindy `AgentEvent`, one instance per session.
+ * ACP `session/update` → AIbert `AgentEvent`, one instance per session.
  *
  * The instance outlives turns so a tool call that starts during autonomous
  * background work and finishes inside a later prompt keeps a single card.
@@ -24,8 +24,8 @@ import { createTwoFilesPatch } from 'diff';
 import {
   isProviderSafetyRefusalError,
   PROVIDER_SAFETY_REFUSAL_REASON,
-} from '@cindy/maker-shared/error-redaction';
-import { parseMessageToolUse } from '@cindy/maker-shared/message-normalize';
+} from '@aibert/maker-shared/error-redaction';
+import { parseMessageToolUse } from '@aibert/maker-shared/message-normalize';
 import type { AgentEvent } from '../../types/events.js';
 import type { TakeMcpToolResult } from '../base-agent.js';
 import { parseAcpMcpToolName } from './mcp-tool-result.js';
@@ -131,7 +131,7 @@ export function acpToolDisplayName(fields: Pick<AcpToolCallFields, 'title' | 'na
 }
 
 /** Maps ACP plan entry statuses to Cindy's `update_plan` status enum. */
-function toCindyPlanStatus(status: string): 'pending' | 'in_progress' | 'completed' {
+function toAIbertPlanStatus(status: string): 'pending' | 'in_progress' | 'completed' {
   switch (status.toLowerCase()) {
     case 'completed':
     case 'done':
@@ -246,7 +246,7 @@ export class AcpUpdateTranslator {
             input: {
               plan: parsed.map((entry) => ({
                 step: entry.content,
-                status: toCindyPlanStatus(entry.status),
+                status: toAIbertPlanStatus(entry.status),
               })),
             },
           },

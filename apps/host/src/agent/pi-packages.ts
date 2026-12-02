@@ -1,4 +1,4 @@
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 
 import { createPiPackageStore } from '../../../desktop/src/main/maker-host/piPackageStoreCore.js';
 import { createPiManagedPackageMutation } from '../../../desktop/src/main/maker-host/piManagedPackageMutationCore.js';
@@ -55,7 +55,7 @@ export function createHostPiPackages(options: { userDataDir: string; piBinaryPat
       pendingPiPackageRuntimeSnapshots.push(snapshot);
     }
   };
-  const onPiManagedPackageMutationSettled: NonNullable<import('@cindy/maker-core').AgentDeps['onPiManagedPackageMutationSettled']> =
+  const onPiManagedPackageMutationSettled: NonNullable<import('@aibert/maker-core').AgentDeps['onPiManagedPackageMutationSettled']> =
     async (callerSessionId, publishOutcome, createRetirementFailureEvent) => {
       const partial = () => publishOutcome({
         runtimeConvergence: 'partial',

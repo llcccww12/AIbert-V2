@@ -1,4 +1,4 @@
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { Button } from '@/components/ui/button';
 import { CatalogDeviceScope, type CatalogDeviceControl } from '@/features/plugin/useCatalogDevice';
 import { useSkillhubTarget } from './SkillhubTargetContext';
@@ -29,6 +29,7 @@ import {
 
 import { cn } from '@/lib/utils';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Tip } from '@/components/ui/tooltip';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import { toast } from '@/lib/toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -138,9 +139,10 @@ export function SkillhubHomeContent({
   const { catalogTab, query, setCatalogTab, setQuery } = useSkillhubHomeNavigation(navigationLocation);
   const normalizedQuery = query.trim().toLocaleLowerCase();
 
-  // 未登录也请求公开 Skill 目录；登录身份只扩大服务端可见范围。
   const { user, albertProfile } = useAuth();
   const accountReady = ALBERT_DESKTOP_BRAND ? !!albertProfile : !!user;
+  const isMarketTab = catalogTab !== 'local';
+  const marketEnabled = active && isMarketTab && (!ALBERT_DESKTOP_BRAND || accountReady);
   const marketUpdate = useMarketSkillUpdate();
   const showOrganization = !ALBERT_DESKTOP_BRAND && user?.membershipKind === 'org';
   const marketFilter: HomeMarketFilter = catalogTab === 'organization' ? 'organization' : 'public';
@@ -164,14 +166,20 @@ export function SkillhubHomeContent({
     setVisibility,
     loadMore: loadMoreMarket,
   } = useMarketList('all', {
-    enabled: active && catalogTab !== 'local' && (!ALBERT_DESKTOP_BRAND || accountReady),
+    enabled: marketEnabled,
     initialScope: 'market',
     initialSort: 'trending',
     initialSearchQuery: initialSearch.get('q') ?? '',
     initialCategoryFilter: initialSearch.get('category') ?? CATEGORY_ALL,
   });
   const categoryScope = marketRequest.scope === 'team' ? 'team' : 'market';
-  const { categories } = useCategoryList(categoryScope, ALBERT_DESKTOP_BRAND ? albertProfile?.id ?? null : undefined);
+  const { categories, loaded: categoriesLoaded, reload: reloadCategories } = useCategoryList(
+    categoryScope, ALBERT_DESKTOP_BRAND ? albertProfile?.id ?? null : undefined, marketEnabled,
+  );
+  const reloadCatalog = () => {
+    reloadMarket();
+    if (ALBERT_DESKTOP_BRAND) reloadCategories();
+  };
   const previousMarketRequest = useRef(marketRequest);
   useEffect(() => {
     setCatalogScope(marketRequest.scope);
@@ -184,6 +192,12 @@ export function SkillhubHomeContent({
     setSearchQuery(query);
   }, [query, setSearchQuery]);
   useEffect(() => {
+    if (ALBERT_DESKTOP_BRAND && isMarketTab && categoriesLoaded && categoryFilter !== CATEGORY_ALL &&
+      !categories.some((category) => category.slug === categoryFilter)) {
+      setCategoryFilter(CATEGORY_ALL);
+    }
+  }, [isMarketTab, categories, categoriesLoaded, categoryFilter, setCategoryFilter]);
+  useEffect(() => {
     if (!showOrganization && catalogTab === 'organization') setCatalogTab('public');
   }, [catalogTab, showOrganization]);
   const marketResponseCurrent = isHomeMarketResponseCurrent(marketRequest, {
@@ -194,7 +208,7 @@ export function SkillhubHomeContent({
     () =>
       (marketResponseCurrent ? marketItems : [])
         .filter((skill) =>
-          includesSkillQuery(
+          ALBERT_DESKTOP_BRAND || includesSkillQuery(
             [skill.displayName, skill.name, skill.description, skill.authorName, skill.publisherName],
             normalizedQuery,
           ),
@@ -270,7 +284,13 @@ export function SkillhubHomeContent({
     const route = withSkillDetailReturn(buildLocalSkillRoute(local), returnTo);
     navigate(route, { state: { from: '/skillhub/local', resetHistory: true, skillhubHome: { catalogTab, query } } });
   };
-  const openMarket = () => target ? target.openMarketList() : navigate('/skillhub/market');
+  const openMarket = () => {
+    if (target) return target.openMarketList();
+    const filters = new URLSearchParams();
+    if (query.trim()) filters.set('q', query.trim());
+    if (categoryFilter !== CATEGORY_ALL) filters.set('category', categoryFilter);
+    navigate({ pathname: '/skillhub/market', search: filters.toString() });
+  };
   const openCatalogSkill = (skill: MarketSkill) => target ? target.openMarket(skill) : navigate(buildMarketSkillRoute(skill, returnTo));
   const homeCatalogTabs = visibleHomeCatalogTabs(showOrganization);
 
@@ -304,7 +324,8 @@ export function SkillhubHomeContent({
     setImportGrantToken(null);
     setImportTarget(null);
   }, []);
-  const showMarketCatalog = catalogTab !== 'local' &&
+  const marketNeedsAccount = ALBERT_DESKTOP_BRAND && !accountReady;
+  const showMarketCatalog = isMarketTab &&
     (!normalizedQuery || catalogItems.length > 0 || marketLoading || marketError);
 
   return (
@@ -378,32 +399,39 @@ export function SkillhubHomeContent({
                         : t(ALBERT_DESKTOP_BRAND ? 'skillhub.home.enterpriseTab' : `skillhub.home.catalogFilter.${tab}`),
                   }))}
                 />
-                {ALBERT_DESKTOP_BRAND && accountReady && showMarketCatalog && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={reloadMarket}
-                    disabled={marketLoading}
-                  >
-                    <RefreshCw size={14} aria-hidden="true" />
-                    {t('skillhub.home.enterpriseRefresh')}
-                  </Button>
+                {(!marketNeedsAccount && isMarketTab) && (
+                  <div className="flex shrink-0 items-center gap-1">
+                    {ALBERT_DESKTOP_BRAND && (
+                      <Tip text={t('skillhub.home.enterpriseRefresh')}>
+                        <Button
+                          type="button"
+                          size="sm"
+                          tone="quiet"
+                          aria-label={t('skillhub.home.enterpriseRefresh')}
+                          className="size-7 p-0"
+                          onClick={reloadCatalog}
+                          disabled={marketLoading}
+                        >
+                          <RefreshCw size={14} aria-hidden="true" />
+                        </Button>
+                      </Tip>
+                    )}
+                    <button
+                      type="button"
+                      onClick={openMarket}
+                      className={cn(
+                        'inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-12 text-[var(--text-secondary)]',
+                        'transition-colors duration-150 hover:bg-[var(--surface-hover-soft)] hover:text-[var(--text-primary)]',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
+                      )}
+                    >
+                      {t('skillhub.home.catalogMore')}
+                      <ChevronRight size={13} strokeWidth={1.8} aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
-                {(!ALBERT_DESKTOP_BRAND || accountReady) && <button
-                  type="button"
-                  onClick={openMarket}
-                  className={cn(
-                    'inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-12 text-[var(--text-secondary)]',
-                    'transition-colors duration-150 hover:bg-[var(--surface-hover-soft)] hover:text-[var(--text-primary)]',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
-                  )}
-                >
-                  {t('skillhub.home.catalogMore')}
-                  <ChevronRight size={13} strokeWidth={1.8} aria-hidden="true" />
-                </button>}
               </div>
-              {showMarketCatalog && categories.length > 0 ? (
+              {isMarketTab && categories.length > 0 ? (
                 <SkillCategoryFilterBar
                   categories={categories}
                   selectedCategory={categoryFilter}
@@ -415,10 +443,10 @@ export function SkillhubHomeContent({
             </div>
 
             {/* ① 当前云端目录摘要 */}
-            {showMarketCatalog ? (
+            {showMarketCatalog || (isMarketTab && marketNeedsAccount) ? (
               <section className="plugin-motion-page-section min-w-0">
-                <MarketListError error={marketError} loading={marketLoading} onRetry={reloadMarket} />
-                {ALBERT_DESKTOP_BRAND && !accountReady ? (
+                <MarketListError error={marketError} loading={marketLoading} onRetry={reloadCatalog} />
+                {marketNeedsAccount ? (
                   <div className="rounded-xl border border-[var(--border-default)] px-4 py-5 text-13 text-[var(--text-secondary)]">
                     {t('skillhub.home.enterpriseSignIn')}
                   </div>
@@ -507,7 +535,7 @@ export function SkillhubHomeContent({
               </section>
             ) : null}
 
-            {normalizedQuery && (catalogTab === 'local' || !marketLoading) && !hasSearchResults ? (
+            {normalizedQuery && (catalogTab === 'local' || (!marketNeedsAccount && !marketLoading && !marketError)) && !hasSearchResults ? (
               <div className="plugin-motion-page-section rounded-xl border-[0.5px] border-[var(--border-default)] px-4 py-8 text-center text-13 leading-5 text-[var(--text-secondary)]">
                 {t('skillhub.home.noSearchResults')}
               </div>

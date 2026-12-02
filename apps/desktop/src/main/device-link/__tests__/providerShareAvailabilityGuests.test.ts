@@ -4,7 +4,7 @@ import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { providerShareGuestPeer } from '@cindy/device-link';
+import { providerShareGuestPeer } from '@aibert/device-link';
 import { createRemoteAgentHost } from '../../remote-agent/host/runHost';
 
 const scope = vi.hoisted(() => ({ root: '', owner: '', info: vi.fn(), warn: vi.fn() }));

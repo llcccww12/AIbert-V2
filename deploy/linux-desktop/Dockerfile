@@ -6,19 +6,19 @@ SHELL ["/bin/bash", "-o", "errexit", "-o", "nounset", "-o", "pipefail", "-c"]
 WORKDIR /workspace/source
 COPY source/ ./
 COPY recipe/download-build-assets.mjs recipe/prepare-codex.mjs recipe/prepare-other-assets.mjs recipe/prepare-linux.sh /workspace/recipe/
-ARG CINDY_UPSTREAM_VERSION
-ENV CINDY_UPSTREAM_VERSION=${CINDY_UPSTREAM_VERSION} CI=1 NODE_OPTIONS=--max-old-space-size=6144 \
-    CINDY_AUTH_REGION=cn VITE_CINDY_AUTH_REGION=cn APP_VERSION=${CINDY_UPSTREAM_VERSION}
+ARG AIBERT_UPSTREAM_VERSION
+ENV AIBERT_UPSTREAM_VERSION=${AIBERT_UPSTREAM_VERSION} CI=1 NODE_OPTIONS=--max-old-space-size=6144 \
+    AIBERT_AUTH_REGION=cn VITE_AIBERT_AUTH_REGION=cn APP_VERSION=${AIBERT_UPSTREAM_VERSION}
 # Optional mirror for build-only Debian packages; see prepare-linux.sh.
 ARG DEBIAN_BUILD_MIRROR
 # Keep Electron ZIP: Forge packager consumes electronZipDir after compilation.
-RUN --mount=type=cache,id=cindy-linux-build-assets,target=/var/cache/cindy-build-assets,sharing=locked \
-    --mount=type=cache,id=cindy-linux-pnpm-store,target=/var/cache/cindy-pnpm,sharing=locked \
+RUN --mount=type=cache,id=aibert-linux-build-assets,target=/var/cache/aibert-build-assets,sharing=locked \
+    --mount=type=cache,id=aibert-linux-pnpm-store,target=/var/cache/aibert-pnpm,sharing=locked \
     mkdir -p /workspace/debs /workspace/sysroot \
     && node /workspace/recipe/download-build-assets.mjs \
     && node /workspace/recipe/prepare-codex.mjs \
     && node /workspace/recipe/prepare-other-assets.mjs \
-    && pnpm config set store-dir /var/cache/cindy-pnpm --global \
+    && pnpm config set store-dir /var/cache/aibert-pnpm --global \
     && ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm install --frozen-lockfile \
     && /bin/sh /workspace/recipe/prepare-linux.sh \
     && rm -f /workspace/electron-v42.11.12-headers.tar.gz \
@@ -63,11 +63,11 @@ RUN --network=none test -x /workspace/source/node_modules/electron/dist/electron
 
 FROM prepared-native AS build
 COPY build-recipe/ /workspace/recipe/
-ARG CINDY_CLOUD_REVISION
-ENV APP_VERSION=${CINDY_UPSTREAM_VERSION}-cloud.${CINDY_CLOUD_REVISION}
+ARG AIBERT_CLOUD_REVISION
+ENV APP_VERSION=${AIBERT_UPSTREAM_VERSION}-cloud.${AIBERT_CLOUD_REVISION}
 RUN /bin/sh /workspace/recipe/build-runtime.sh
 RUN --network=none node /workspace/recipe/verify-native-modules.cjs \
-    /workspace/source/node_modules/electron/dist/electron /workspace/artifact/cindy /workspace/artifact/native-modules.json
+    /workspace/source/node_modules/electron/dist/electron /workspace/artifact/aibert /workspace/artifact/native-modules.json
 ARG SOURCE_DATE_EPOCH
 RUN cp -a /workspace/plank-runtime /workspace/artifact/plank \
     && python3 /workspace/recipe/assemble-runtime.py /workspace/artifact /layer \
@@ -83,23 +83,23 @@ COPY --from=build /workspace/recipe/overlay-application.json /
 COPY recipe/build-inputs.json /
 
 FROM ${BASE_IMAGE} AS runtime
-ARG CINDY_SOURCE_COMMIT
-ARG CINDY_UPSTREAM_VERSION
-ARG CINDY_ENTRYPOINT_SHA256
-ARG CINDY_RUNTIME_VERSION
-ARG CINDY_CLOUD_REVISION
+ARG AIBERT_SOURCE_COMMIT
+ARG AIBERT_UPSTREAM_VERSION
+ARG AIBERT_ENTRYPOINT_SHA256
+ARG AIBERT_RUNTIME_VERSION
+ARG AIBERT_CLOUD_REVISION
 COPY --from=build --chown=0:0 /layer/ /
-ENV HOME=/home/cindy DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/runtime-cindy
+ENV HOME=/home/aibert DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/runtime-aibert
 # Without root, users install tools into the persistent home: programs and
 # `npm install -g` into ~/.local, other runtimes through mise's shims.
-ENV PATH=/home/cindy/.local/bin:/home/cindy/.local/share/mise/shims:${PATH} \
-    NPM_CONFIG_PREFIX=/home/cindy/.local
-LABEL io.cindy.source-commit=${CINDY_SOURCE_COMMIT} \
-      io.cindy.entrypoint-sha256=${CINDY_ENTRYPOINT_SHA256} \
-      io.cindy.runtime-version=${CINDY_RUNTIME_VERSION} \
-      io.cindy.upstream-version=${CINDY_UPSTREAM_VERSION} io.cindy.cloud-revision=${CINDY_CLOUD_REVISION} \
-      org.opencontainers.image.version=${CINDY_UPSTREAM_VERSION}-cloud.${CINDY_CLOUD_REVISION} io.cindy.region=cn \
-      io.cindy.target-architecture=amd64
-USER cindy
-ENTRYPOINT ["/usr/local/bin/cindy-seccomp", "/usr/local/bin/cindy-linux-desktop"]
-CMD ["/opt/cindy/Cindy"]
+ENV PATH=/home/aibert/.local/bin:/home/aibert/.local/share/mise/shims:${PATH} \
+    NPM_CONFIG_PREFIX=/home/aibert/.local
+LABEL io.aibert.source-commit=${AIBERT_SOURCE_COMMIT} \
+      io.aibert.entrypoint-sha256=${AIBERT_ENTRYPOINT_SHA256} \
+      io.aibert.runtime-version=${AIBERT_RUNTIME_VERSION} \
+      io.aibert.upstream-version=${AIBERT_UPSTREAM_VERSION} io.aibert.cloud-revision=${AIBERT_CLOUD_REVISION} \
+      org.opencontainers.image.version=${AIBERT_UPSTREAM_VERSION}-cloud.${AIBERT_CLOUD_REVISION} io.aibert.region=cn \
+      io.aibert.target-architecture=amd64
+USER aibert
+ENTRYPOINT ["/usr/local/bin/aibert-seccomp", "/usr/local/bin/aibert-linux-desktop"]
+CMD ["/opt/aibert/AIbert"]

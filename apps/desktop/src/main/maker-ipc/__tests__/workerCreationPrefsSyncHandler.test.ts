@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ORCA_WORKER_PERMISSION_PREFERENCE } from '@cindy/device-link';
+import { ORCA_WORKER_PERMISSION_PREFERENCE } from '@aibert/device-link';
 import { runDeviceLinkInvokeContext } from '../../device-link/invoke-context.js';
 import { MAKER_SEND } from '../channels.js';
 import { registerWorkerCreationPrefsIpc } from '../workerCreationPrefsIpc.js';

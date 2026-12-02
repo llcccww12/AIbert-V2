@@ -1,4 +1,4 @@
-import { TEAMMATE_AVATAR } from '@cindy/maker-shared/teammate-status';
+import { TEAMMATE_AVATAR } from '@aibert/maker-shared/teammate-status';
 /**
  * 首页伙伴段的一行（伙伴与群聊共用，对齐任务行的几何）：固定 78 高；44 头像距左 16，文字列从 72 开始，
  * 右内边距 16；分割线画在文字列底边，从 72 一直到屏幕右缘，最后一行不画。

@@ -76,7 +76,7 @@ describe('prepareCodexGlobalSkillsLinks', () => {
     await fs.mkdir(foreign);
     await fs.symlink(foreign, path.join(codexHome, 'skills', 'cindy-foreign'), linkType);
     await fs.mkdir(path.join(codexHome, 'skills', 'cindy-user-directory'));
-    const command = 'cindy-plugin-example:learn';
+    const command = 'aibert-plugin-example:learn';
     const link = path.join(codexHome, 'skills', codexManagedSkillLinkName(command));
     const options = (owner: string) => ({
       homeDir,
@@ -121,7 +121,7 @@ describe('prepareCodexGlobalSkillsLinks', () => {
       const root = await makeTmpDir();
       const codexHome = path.join(root, 'codex');
       const snapshots = path.join(root, 'ghost-install-state', 'skill-snapshots');
-      const command = 'cindy-plugin-example:learn';
+      const command = 'aibert-plugin-example:learn';
       const link = path.join(codexHome, 'skills', codexManagedSkillLinkName(command));
       await fs.mkdir(path.dirname(link), { recursive: true });
       await writeSkill(snapshots, 'old');

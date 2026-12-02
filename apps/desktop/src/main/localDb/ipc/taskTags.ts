@@ -1,6 +1,6 @@
 import { createLogger } from '../../logger';
 import { ipcMain, BrowserWindow } from 'electron';
-import type { TaskTagRequest } from '@cindy/maker-shared';
+import type { TaskTagRequest } from '@aibert/maker-shared';
 import { createTaskTagService, TASK_TAG_CHANNEL } from './taskTagService.js';
 import {
   assertTrustedAppRendererEvent,

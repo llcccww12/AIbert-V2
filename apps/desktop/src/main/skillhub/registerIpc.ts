@@ -2,7 +2,7 @@ import { inspectSkillListGrants } from './customizationScanHost';
 import { createRemoteSkillsHost } from './remoteManagementHost';
 import { joinSharedSkillPreparation } from './sharedSkillPreparation';
 import { remoteResourceRegistry } from '../device-link/remoteResourceRegistry';
-import { REMOTE_RESOURCE_CHANGED_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_CHANGED_CHANNEL } from '@aibert/device-link';
 import { tapWindowBroadcast, getSafeDataOwnerPushStamp } from '../device-link/broadcast-tap';
 import fs from 'node:fs';
 import { t } from '../i18n.desktop.js';
@@ -12,7 +12,7 @@ import { isLocalSkillTargetCurrent, isPluginManagedSkillPath, type LocalSkillTar
 import { tryAcquireSkillInstallLock } from './installLock';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import type { BuiltInSkillDescriptor } from '../maker-host/built-in-skills';
 import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { getCurrentDataOwnerId } from '../authManager';

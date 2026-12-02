@@ -3,7 +3,7 @@ import type {
   CustomProviderRuntimeConfig,
   ProviderPreset,
   ProviderRuntimeModelConfig,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 /** Shared by the add wizard and import: keep defaults linked to the live preset. */
 export function presetConnectionRuntime(

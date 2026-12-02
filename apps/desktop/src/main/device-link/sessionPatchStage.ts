@@ -1,4 +1,4 @@
-import { DeviceLinkError, type PushOwnerStamp } from '@cindy/device-link';
+import { DeviceLinkError, type PushOwnerStamp } from '@aibert/device-link';
 
 export interface SessionPatch {
   sessionId: string;

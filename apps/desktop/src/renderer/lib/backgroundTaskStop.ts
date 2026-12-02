@@ -6,7 +6,7 @@
  * 丢失时残留的「运行中」属既有边界,由「离开五分钟清空、重开时从历史重建」兜底。
  */
 
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 

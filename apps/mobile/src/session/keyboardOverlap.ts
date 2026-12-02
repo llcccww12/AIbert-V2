@@ -40,7 +40,7 @@ export function isImplausibleIPhoneKeyboardFrame(frame: KeyboardMetrics, viewpor
  * 上一条而不另记一条。转屏途中的过渡帧由调用方排除（见 useMobileKeyboardState），否则一次过高的
  * 过渡帧会让之后几次一直抬得过高。
  */
-const DOCKED_KEYBOARD_HEIGHTS_KEY = 'cindy.mobile.keyboard-docked-height.v2';
+const DOCKED_KEYBOARD_HEIGHTS_KEY = 'aibert.mobile.keyboard-docked-height.v2';
 const RECENT_DOCKED_KEYBOARDS = 6;
 const KEYBOARD_SETTLING_MS = 1500;
 const dockedKeyboardHeights = new Map<number, number[]>();

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { RemoteDesktopController, type DesktopControllerDeps } from '../controller';
 import { enumerateDesktopSources } from '../captureSource';
-import type { RemoteDesktopIceReply, RemoteDesktopLease } from '@cindy/device-link';
+import type { RemoteDesktopIceReply, RemoteDesktopLease } from '@aibert/device-link';
 import { createHash } from 'node:crypto';
 
 const diagnosticLog = vi.hoisted(() => vi.fn());

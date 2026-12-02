@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 import { DefaultOverrideControls } from '@/components/settings/DefaultOverrideControls';
 import { SettingsRow } from '@/components/ui/settings-rows';

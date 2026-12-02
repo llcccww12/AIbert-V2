@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 const paths = vi.hoisted(() => ({ file: '' }));
 
@@ -200,7 +200,7 @@ describe('model groups store', () => {
     const remoteViews = vi.fn(async () => ({ views: [], stale: false }));
     const remotePluginEngines = vi.fn(async (deviceId: string) => {
       if (mode === 'plugin-fail' && deviceId === 'share:agy-1') throw new Error('timeout');
-      if (deviceId === 'share:agy-1') return [REMOTE_AGY('acp-plugin:_root__cindy-antigravity-acp:agy')];
+      if (deviceId === 'share:agy-1') return [REMOTE_AGY('acp-plugin:_root__aibert-antigravity-acp:agy')];
       if (deviceId === 'peer-mac') return [REMOTE_AGY('acp-plugin:_ns__local__agy-acp:agy')];
       return [];
     });
@@ -208,7 +208,7 @@ describe('model groups store', () => {
       status: (mode === 'degraded' ? 'degraded' : 'complete') as 'complete' | 'degraded',
       locations: [
         ...(mode === 'degraded' ? [] : [{ agentDeviceId: 'peer-mac' }]),
-        { agentDeviceId: 'share:agy-1', favoriteSource: { providerId: 'acp-plugin:_root__cindy-antigravity-acp:agy' } },
+        { agentDeviceId: 'share:agy-1', favoriteSource: { providerId: 'acp-plugin:_root__aibert-antigravity-acp:agy' } },
         { agentDeviceId: 'share:anthropic-1', favoriteSource: { providerId: 'anthropic' } },
       ],
     }));
@@ -268,7 +268,7 @@ describe('model groups store', () => {
       status: 'complete' as const,
       locations: ready ? [
         { agentDeviceId: 'peer-mac' },
-        { agentDeviceId: 'share:agy-1', favoriteSource: { providerId: 'acp-plugin:_root__cindy-antigravity-acp:agy' } },
+        { agentDeviceId: 'share:agy-1', favoriteSource: { providerId: 'acp-plugin:_root__aibert-antigravity-acp:agy' } },
       ] : [],
     }));
     const runtime = createModelGroupRuntime({
@@ -282,7 +282,7 @@ describe('model groups store', () => {
       locations,
       remotePluginEngines: async (deviceId) => (
         deviceId === 'share:agy-1'
-          ? [REMOTE_AGY('acp-plugin:_root__cindy-antigravity-acp:agy')]
+          ? [REMOTE_AGY('acp-plugin:_root__aibert-antigravity-acp:agy')]
           : [REMOTE_AGY('acp-plugin:_ns__local__agy-acp:agy')]
       ),
       readSession: async () => null,

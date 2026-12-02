@@ -19,7 +19,7 @@ import * as routeGuard from '../maker-host/model-route-guard-live.js';
 import { setSessionProvider } from '../maker-host/session-provider-store.js';
 import { setActiveLedgerCurrency, __resetActiveLedgerCurrencyForTesting } from '../usage/ledgerCurrency.js';
 import * as turnDefaults from '../maker-ipc/turnUsageSessionDefaults.js';
-import { Session, type AgentEvent, type AgentSessionHandle } from '@cindy/maker-core';
+import { Session, type AgentEvent, type AgentSessionHandle } from '@aibert/maker-core';
 import { wireSessionToIpc } from '../maker-ipc/register.js';
 import { setImmediate } from 'node:timers/promises';
 import { getModelUsageSince } from '../localDb/dailyModelUsage.js';

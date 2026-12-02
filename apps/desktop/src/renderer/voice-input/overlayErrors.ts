@@ -1,4 +1,4 @@
-import type { VoiceInputErrorCode } from '@cindy/voice-input-core';
+import type { VoiceInputErrorCode } from '@aibert/voice-input-core';
 import { VOICE_CONVERSATION_ACTIVE_MESSAGE, VOICE_INPUT_RATE_LIMITED_MESSAGE } from '../../shared/voiceInputErrors';
 
 /**

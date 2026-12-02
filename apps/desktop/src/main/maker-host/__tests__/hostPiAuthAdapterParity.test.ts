@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { AuthAdapter, AuthAdapterOptions } from '@cindy/maker-core';
+import type { AuthAdapter, AuthAdapterOptions } from '@aibert/maker-core';
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 

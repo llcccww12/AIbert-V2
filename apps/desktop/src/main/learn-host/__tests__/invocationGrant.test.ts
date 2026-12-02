@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { AgentSkillCommand } from '@cindy/maker-core';
+import type { AgentSkillCommand } from '@aibert/maker-core';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -58,7 +58,7 @@ afterEach(() => {
 
 describe('Learn invocation grant', () => {
   // #7381/#8549 (unit): real capture must produce a grant for Pi's
-  // /cindy:learn -> skill:learn mapping. Send tests injected a ready grant,
+  // /aibert:learn -> skill:learn mapping. Send tests injected a ready grant,
   // so they could not catch the bare namespaced command losing authorization.
   it('captures the trusted Pi runtime Skill for the namespaced Learn invocation', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'learn-invocation-capture-'));
@@ -84,7 +84,7 @@ describe('Learn invocation grant', () => {
         canGrantUnqualifiedClaudeInvocation: async () => true,
         listSkills,
       });
-      await expect(capture(session, '/cindy:learn', '/cindy:learn')).resolves.toEqual({
+      await expect(capture(session, '/aibert:learn', '/aibert:learn')).resolves.toEqual({
         version: 1,
         sessionInstanceId: session.instanceId,
         resolvedSkillPath: await fs.realpath(skillFile),
@@ -94,21 +94,21 @@ describe('Learn invocation grant', () => {
       for (const candidates of [
         [{ ...builtInSkill, builtIn: true, path: path.join(root, 'custom', 'SKILL.md') }],
         [builtInSkill, { ...builtInSkill }],
-        [{ ...builtInSkill, runtimeCommandName: 'cindy:learn' }],
+        [{ ...builtInSkill, runtimeCommandName: 'aibert:learn' }],
       ]) {
         skills = candidates;
-        await expect(capture(session, '/cindy:learn', '/cindy:learn')).resolves.toBeNull();
+        await expect(capture(session, '/aibert:learn', '/aibert:learn')).resolves.toBeNull();
       }
       skills = [builtInSkill];
       enabled = false;
-      await expect(capture(session, '/cindy:learn', '/cindy:learn')).resolves.toBeNull();
+      await expect(capture(session, '/aibert:learn', '/aibert:learn')).resolves.toBeNull();
       enabled = true;
-      await expect(capture(session, '/cindy:learn other', '/cindy:learn')).resolves.toBeNull();
+      await expect(capture(session, '/aibert:learn other', '/aibert:learn')).resolves.toBeNull();
       listSkills.mockImplementationOnce(async () => {
         currentSession = { ...session, instanceId: 'replaced-instance' };
         return { skills };
       });
-      await expect(capture(session, '/cindy:learn', '/cindy:learn')).resolves.toBeNull();
+      await expect(capture(session, '/aibert:learn', '/aibert:learn')).resolves.toBeNull();
     } finally {
       await fs.rm(root, { recursive: true, force: true });
     }
@@ -136,13 +136,13 @@ describe('Learn invocation grant', () => {
       });
       expect(listSkills).toHaveBeenCalledWith(session);
       // The prefixed form (review on #12820): the engine drops `cindy:` and reads the same built-in file.
-      await expect(capture(session, '/cindy:learn', '/cindy:learn')).resolves.toEqual({
+      await expect(capture(session, '/aibert:learn', '/aibert:learn')).resolves.toEqual({
         version: 1, sessionInstanceId: 'instance-acp', resolvedSkillPath: await fs.realpath(skillFile),
       });
       // A user Skill named learn elsewhere is never attested for the prefixed form.
       listSkills.mockImplementationOnce(async () => ({ skills: [{ kind: 'agent-skill' as const, name: 'learn',
         source: 'skill' as const, path: path.join(os.tmpdir(), 'not-cindy', 'SKILL.md') }] }));
-      await expect(capture(session, '/cindy:learn', '/cindy:learn')).resolves.toBeNull();
+      await expect(capture(session, '/aibert:learn', '/aibert:learn')).resolves.toBeNull();
     } finally {
       await fs.rm(root, { recursive: true, force: true });
     }
@@ -190,8 +190,9 @@ describe('Learn invocation grant', () => {
   it.each([
     ['/learn', { input: '', sourceKind: 'session' }],
     ['/Learn', { input: '', sourceKind: 'session' }],
+    ['/aibert:learn', { input: '', sourceKind: 'session' }],
     ['/cindy:learn', { input: '', sourceKind: 'session' }],
-    ['/cindy:learn release flow', { input: 'release flow', sourceKind: 'freetext' }],
+    ['/aibert:learn release flow', { input: 'release flow', sourceKind: 'freetext' }],
     ['/learn release flow', { input: 'release flow', sourceKind: 'freetext' }],
     ['/LEARN Preserve Release Case', { input: 'Preserve Release Case', sourceKind: 'freetext' }],
     [
@@ -219,7 +220,7 @@ describe('Learn invocation grant', () => {
   it.each([
     '/learner',
     '/other:learn',
-    '/cindy:learner',
+    '/aibert:learner',
     '/learning release flow',
     '/skill:learner release flow',
     'please inspect /Learn docs',

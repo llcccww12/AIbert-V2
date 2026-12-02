@@ -3,8 +3,8 @@ import {
   summarizeSessionOverview as summarizeSessionOverviewShared,
   type SessionActionStripInput,
   type SessionOverviewModel,
-} from '@cindy/maker-shared/session-action-strip';
-import { sessionWorktreeLabel } from '@cindy/maker-shared/session-identity';
+} from '@aibert/maker-shared/session-action-strip';
+import { sessionWorktreeLabel } from '@aibert/maker-shared/session-identity';
 import { sessionCollaborationLabel } from '@/session/collaboration';
 
 export {
@@ -13,7 +13,7 @@ export {
   type SessionActionStripInput,
   type SessionOverviewChip,
   type SessionOverviewModel,
-} from '@cindy/maker-shared/session-action-strip';
+} from '@aibert/maker-shared/session-action-strip';
 
 export function buildSessionActionStrip(input: SessionActionStripInput): SessionOverviewModel {
   return summarizeSessionOverview(input);

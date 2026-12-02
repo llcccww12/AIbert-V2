@@ -1,4 +1,4 @@
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 import type { CreateWorktreeReq, CreateWorktreeResp, DetectCwdResp } from '../worktree/types.js';
 
 export interface WorkdirResolveResult {

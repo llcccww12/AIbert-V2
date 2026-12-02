@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ScheduleTemplate, TemplateCategory } from '@cindy/maker-scheduler';
-import { TEMPLATE_CATEGORIES } from '@cindy/maker-scheduler/templates';
+import type { ScheduleTemplate, TemplateCategory } from '@aibert/maker-scheduler';
+import { TEMPLATE_CATEGORIES } from '@aibert/maker-scheduler/templates';
 
 import { localizeTemplate, localizeTemplateCategory } from '../lib/templateLocalization';
 

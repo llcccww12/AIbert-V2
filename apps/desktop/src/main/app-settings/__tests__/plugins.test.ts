@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isGhostHostUiSettingValue } from '@cindy/plugin-protocol';
+import { isGhostHostUiSettingValue } from '@aibert/plugin-protocol';
 import { createAppSettingsService } from '../service';
 import { createPluginSettingsSections } from '../plugins';
 

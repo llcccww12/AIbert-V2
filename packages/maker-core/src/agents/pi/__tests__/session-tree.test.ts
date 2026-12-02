@@ -140,14 +140,14 @@ describe('pi session tree adapter', () => {
 
   // #11339, unit: branch rehydration must distinguish old and new calls even
   // when their raw Pi tool names match. Existing tests only restored MCP calls.
-  it('distinguishes a native extension call from old and new Cindy subagent calls', () => {
+  it('distinguishes a native extension call from old and new AIbert subagent calls', () => {
     const toolCall = (id: string, name: string) => ({
       type: 'toolCall', id, name, arguments: {},
     });
     const data = retryTree([
       { type: 'message', message: { role: 'assistant', content: [toolCall('same-call-id', 'subagent')] } },
       { type: 'message', message: { role: 'assistant', content: [
-        toolCall('same-call-id', 'subagent'), toolCall('built-in', 'cindy_subagent'),
+        toolCall('same-call-id', 'subagent'), toolCall('built-in', 'aibert_subagent'),
       ] } },
       { type: 'custom', customType: 'cindy-native-subagent-call', data: { toolCallId: 'same-call-id' } },
       { type: 'message', message: { role: 'toolResult', toolCallId: 'same-call-id', content: 'extension result' } },
@@ -173,12 +173,12 @@ describe('pi session tree adapter', () => {
   it('restores gateway calls using the same tool contract as live events', () => {
     const data = structuredClone(treeData);
     const block = data.tree[0].children[0].entry.message.content[2];
-    Object.assign(block, { name: 'cindy_mcp_call_tool', arguments: {
-      server: 'cindy', tool: 'ghost_call', args: { ghost_id: 'demo', tool: 'show' },
+    Object.assign(block, { name: 'aibert_mcp_call_tool', arguments: {
+      server: 'aibert', tool: 'ghost_call', args: { ghost_id: 'demo', tool: 'show' },
     } });
     const history = activePiHistoryFromTree(data, normalizePiSessionTree(data));
     expect(history.find(m => m.role === 'tool_use')?.content).toEqual({
-      toolUseId: 'call-1', toolName: 'mcp:cindy:ghost_call', input: { ghost_id: 'demo', tool: 'show' },
+      toolUseId: 'call-1', toolName: 'mcp:aibert:ghost_call', input: { ghost_id: 'demo', tool: 'show' },
     });
   });
   it('normalizes branches and derives the active root-to-leaf path', () => {

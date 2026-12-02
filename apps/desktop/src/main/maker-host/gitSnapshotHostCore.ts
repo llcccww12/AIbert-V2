@@ -9,7 +9,7 @@
  * Node Host; it loads without Electron.
  */
 
-import type { AgentKind, Maker } from '@cindy/maker-core';
+import type { AgentKind, Maker } from '@aibert/maker-core';
 import path from 'node:path';
 import { currentOperationBudget, operationCheckpoint, operationWait } from '../utils/operationBudget';
 import { getActiveAppSession, ownerScopedUserDataPath } from '../appSessionState';
@@ -17,7 +17,7 @@ import { SnapshotAttemptStore } from '../git-snapshot/snapshotAttemptStore';
 import {
   isCindyMakeManagedWorktreePath,
   makeSourceCheckoutPath,
-} from '../cindy-make/sourcePaths.js';
+} from '../personal-build/sourcePaths.js';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 
 import { GitSnapshotCoordinator } from '../git-snapshot/gitSnapshotCoordinator.js';

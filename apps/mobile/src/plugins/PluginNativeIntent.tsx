@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type {
   PluginNativeIntent as Intent,
   PluginPageFetchResult,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { SheetModal } from "@/session/SheetModal";
 import { Text } from "@/components/AppText";
 import { HtmlWebsiteBrowser } from "@/session/HtmlWebsiteBrowser";

@@ -1,6 +1,6 @@
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { Button } from '@/components/ui/button';
-import { REMOTE_RESOURCE_GET_CHANNEL, type RemoteResourceGetRequest } from '@cindy/device-link';
+import { REMOTE_RESOURCE_GET_CHANNEL, type RemoteResourceGetRequest } from '@aibert/device-link';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useParams, type NavigateProps } from 'react-router-dom';
 import { standardSessionRoute } from '@/lib/orcaSessionIdentity';

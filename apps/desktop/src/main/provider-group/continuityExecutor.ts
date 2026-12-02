@@ -1,4 +1,4 @@
-import { isScopedPeer, isProviderAccessDeniedError } from '@cindy/device-link';
+import { isScopedPeer, isProviderAccessDeniedError } from '@aibert/device-link';
 import { GROUP_CONTINUITY_MS, parseGroupContinuityRequest, type GroupContinuityAck,
   type GroupContinuityGrant } from '../../shared/providerGroupContinuity.js';
 

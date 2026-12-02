@@ -21,7 +21,7 @@ import {
   isModelVisible,
   type ProviderSection,
   type SectionModel,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { readImPluginEngine } from './pluginEngineCatalog';
 import type { PluginEngineView } from '../../../shared/pluginEngines';
 import { createLogger } from '../../logger';
@@ -38,7 +38,7 @@ import {
 import { startThreadControlFlow } from './controlFlow';
 import { enterControl, enterDirectPicker } from './controlState';
 import { bindingStore, executeDetach } from '../binding';
-import type { IdentityKey, InteractiveCardSpec } from '@cindy/im';
+import type { IdentityKey, InteractiveCardSpec } from '@aibert/im';
 import type { ImChannelAdapter } from './types';
 import {
   permissionModeCommandContext,

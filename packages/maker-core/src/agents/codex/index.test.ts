@@ -1158,7 +1158,7 @@ describe('Codex official OAuth host isolation', () => {
 describe('CodexAgent spawn configuration', () => {
   it.each(['shared', 'isolated', 'custom-context'])('rebuilds a %s gateway host with the rotated key and resumes the same thread', async (scope) => {
     MockCodexTransport.onCreate = transport => transport.setMockResponse(Method.ThreadStart, {
-      result: { thread: { id: '11111111-1111-4111-8111-111111111111' }, model: 'gpt-5.4', modelProvider: 'cindy_gateway', cwd: '/repo' },
+      result: { thread: { id: '11111111-1111-4111-8111-111111111111' }, model: 'gpt-5.4', modelProvider: 'aibert_gateway', cwd: '/repo' },
     });
     let key = 'test-old-gateway-key';
     const deps = createDeps({}, {
@@ -1288,13 +1288,13 @@ describe('CodexAgent spawn configuration', () => {
 
   it('holds account session recovery until the MCP bridge replacement is ready', async () => {
     MockCodexTransport.onCreate = transport => transport.setMockResponse(Method.McpServerStatusList, {
-      result: { data: [{ name: 'cindy_scheduler', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null },
+      result: { data: [{ name: 'aibert_scheduler', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null },
     });
-    let endpoint = 'http://127.0.0.1:51359/mcp/cindy_scheduler';
+    let endpoint = 'http://127.0.0.1:51359/mcp/aibert_scheduler';
     const prepare = vi.fn(async () => {
       const frozenEndpoint = endpoint;
       return { extraArgs: [], extraEnv: {},
-        buildSessionMcpConfig: () => ({ 'mcp_servers.cindy_scheduler.url': frozenEndpoint }) };
+        buildSessionMcpConfig: () => ({ 'mcp_servers.aibert_scheduler.url': frozenEndpoint }) };
     });
     const agent = new CodexAgent(createDeps({}, {
       isolateCodexAccountSessions: true,
@@ -1307,12 +1307,12 @@ describe('CodexAgent spawn configuration', () => {
     await new Promise(resolve => setTimeout(resolve, 10));
     expect(prepare).not.toHaveBeenCalled();
     await guard.retireActiveHost();
-    endpoint = 'http://127.0.0.1:51409/mcp/cindy_scheduler';
+    endpoint = 'http://127.0.0.1:51409/mcp/aibert_scheduler';
     await guard.finalize();
     const handle = await recovery;
     const resume = createdTransports[0].lines.map(line => JSON.parse(line))
       .find(message => message.method === Method.ThreadResume);
-    expect(resume.params.config['mcp_servers.cindy_scheduler.url']).toBe(endpoint);
+    expect(resume.params.config['mcp_servers.aibert_scheduler.url']).toBe(endpoint);
     await handle.close();
     await agent.dispose();
   });
@@ -1610,12 +1610,12 @@ describe('CodexAgent spawn configuration', () => {
 
   it('rebuilds the lazy local Host from the latest custom Provider capability snapshot', async () => {
     let imageGenerationEnabled = false;
-    const modelProviderId = 'cindy_custom_0123456789abcdefabcd';
+    const modelProviderId = 'aibert_custom_0123456789abcdefabcd';
     const prepareCodexExtraSpawnConfig = vi.fn(async () => ({
       extraArgs: imageGenerationEnabled
         ? [
             '-c',
-            `model_providers.${modelProviderId}.name="Cindy Custom Provider"`,
+            `model_providers.${modelProviderId}.name="AIbert Custom Provider"`,
             '-c',
             `model_providers.${modelProviderId}.http_headers={ x-openai-actor-authorization = "local-image-extension" }`,
           ]
@@ -1877,7 +1877,7 @@ function installFakeHost(
     codexBrowserUseVersion?: string;
     codexBrowserMcpToolAvailable?: boolean;
     remoteCompactionProviderId?: string;
-    cindyRemoteCompactionProviderId?: string;
+    aibertRemoteCompactionProviderId?: string;
     defaultModelProviderId?: string;
     localCompactionProviderId?: string;
     codexCustomProviderRoutes?: Array<{
@@ -1969,8 +1969,8 @@ function installFakeHost(
     opts.codexBrowserMcpToolAvailable ?? opts.codexBrowserUseAvailable === true
   ));
   const getRemoteCompactionProviderId = vi.fn(() => opts.remoteCompactionProviderId ?? null);
-  const getCindyRemoteCompactionProviderId = vi.fn(
-    () => opts.cindyRemoteCompactionProviderId ?? null,
+  const getAIbertRemoteCompactionProviderId = vi.fn(
+    () => opts.aibertRemoteCompactionProviderId ?? null,
   );
   const getCustomProviderModelProviderId = vi.fn(
     (providerId?: string | null, model?: string | null) => {
@@ -2029,7 +2029,7 @@ function installFakeHost(
     getCodexBrowserUseVersion,
     waitForMcpTool,
     getRemoteCompactionProviderId,
-    getCindyRemoteCompactionProviderId,
+    getAIbertRemoteCompactionProviderId,
     getDefaultModelProviderId: () => opts.defaultModelProviderId,
     getLocalCompactionProviderId: () => opts.localCompactionProviderId ?? null,
     getCustomProviderModelProviderId,
@@ -2157,7 +2157,7 @@ describe('CodexAgent permissions', () => {
     });
   });
 
-  it.each([false, true])('keeps goal continuation owned by Cindy on thread startup (resume=%s)', async (resume) => {
+  it.each([false, true])('keeps goal continuation owned by AIbert on thread startup (resume=%s)', async (resume) => {
     const agent = new CodexAgent(createDeps());
     const host = installFakeHost(agent);
     const handle = await agent.startSession({
@@ -2257,7 +2257,7 @@ describe('CodexAgent permissions', () => {
             config: {
               mcp_servers: {
                 local_docs: { command: '/usr/bin/local-docs', enabled: true },
-                ...(memoryConfig ? { cindy_memory: memoryConfig } : {}),
+                ...(memoryConfig ? { aibert_memory: memoryConfig } : {}),
               },
               plugins: {
                 'configured@personal': {
@@ -2275,7 +2275,7 @@ describe('CodexAgent permissions', () => {
               { name: 'codex_apps', tools: {} },
               { name: 'local_docs', tools: {} },
               { name: 'configured_server', tools: {} },
-              ...(memoryConfig ? [{ name: 'cindy_memory', tools: {} }] : []),
+              ...(memoryConfig ? [{ name: 'aibert_memory', tools: {} }] : []),
             ],
             nextCursor: null,
           };
@@ -2380,9 +2380,9 @@ describe('CodexAgent permissions', () => {
     expect(threadStart.config).not.toHaveProperty(['mcp_servers.codex_apps.enabled']);
     expect(threadStart.config).not.toHaveProperty(['mcp_servers.configured_server.enabled']);
     if (memoryConfig) {
-      expect(threadStart.config).toHaveProperty(['mcp_servers.cindy_memory.enabled'], false);
+      expect(threadStart.config).toHaveProperty(['mcp_servers.aibert_memory.enabled'], false);
     } else {
-      expect(threadStart.config).not.toHaveProperty(['mcp_servers.cindy_memory.enabled']);
+      expect(threadStart.config).not.toHaveProperty(['mcp_servers.aibert_memory.enabled']);
     }
     expect(handle.getPlanMode?.()).toBe(false);
 
@@ -2483,7 +2483,7 @@ describe('CodexAgent permissions', () => {
     const host = installFakeHost(agent, undefined, { userAgent: 'mock-codex/0.145.0' });
     await expect(agent.startSession({
       sessionId: 'review-old-windows', model: 'gpt-5.5', workingDir, reviewMode: true,
-    })).rejects.toThrow('Windows Cindy Review requires Codex app-server 0.156.0');
+    })).rejects.toThrow('Windows AIbert Review requires Codex app-server 0.156.0');
     expect(host.request.mock.calls.some(([method]) => method === Method.ThreadStart)).toBe(false);
   });
 
@@ -2831,7 +2831,7 @@ describe('CodexAgent capability routing', () => {
         invocation: 'disabled',
         replacement: {
           kind: 'cindy-host',
-          id: 'cindy_computer',
+          id: 'aibert_computer',
         },
       },
     ],
@@ -3086,7 +3086,7 @@ describe('CodexAgent capability routing', () => {
     await resumeHandle.close();
   });
 
-  it('keeps the plugin enabled when Cindy Computer Use is unavailable but hides its incompatible Skill', async () => {
+  it('keeps the plugin enabled when AIbert Computer Use is unavailable but hides its incompatible Skill', async () => {
     const compatibilityOnlyRouting = {
       overrides: [capabilityRouting.overrides[1]],
     } as const;
@@ -3302,7 +3302,7 @@ describe('CodexAgent capability routing', () => {
       model: 'gpt-5.4',
       workingDir: '/repo',
     })).rejects.toThrow(
-      'Cannot start Codex safely because Cindy could not inspect restricted Codex Skills: skills/list unavailable',
+      'Cannot start Codex safely because AIbert could not inspect restricted Codex Skills: skills/list unavailable',
     );
   });
 
@@ -3612,7 +3612,7 @@ describe('CodexAgent capability routing', () => {
       item: {
         id: 'contacts-call-1',
         type: 'mcpToolCall',
-        server: 'cindy_contacts',
+        server: 'aibert_contacts',
         tool: 'call_tool',
       },
     });
@@ -4962,7 +4962,7 @@ describe('CodexAgent reference directories', () => {
       },
       {
         codexHome: '/tmp/mock-codex-home',
-        remoteCompactionProviderId: 'cindy_openai',
+        remoteCompactionProviderId: 'aibert_openai',
       },
     );
     const handle = await agent.startSession({
@@ -4993,7 +4993,7 @@ describe('CodexAgent reference directories', () => {
     const [, resumeParams] = resumeCalls[0] as [string, Record<string, unknown>];
     expect(resumeParams.permissions).toBe(profileName);
     expect(resumeParams.runtimeWorkspaceRoots).toEqual(['/repo', '/shared-a']);
-    expect(resumeParams.modelProvider).toBe('cindy_openai');
+    expect(resumeParams.modelProvider).toBe('aibert_openai');
     expect(resumeParams.model).toBe('gpt-5.4');
     expect(resumeParams.serviceTier).toBe('fast');
 
@@ -5899,11 +5899,11 @@ describe('CodexAgent.startSession developerInstructions', () => {
     expect(instructions[1]).toBe(instructions[0] + '\n\nSTATIC FRAGMENT');
   });
   it.each([
-    { action: 'start', resumeSessionId: undefined, expectedProvider: 'cindy_gateway' },
+    { action: 'start', resumeSessionId: undefined, expectedProvider: 'aibert_gateway' },
     {
       action: 'resume',
       resumeSessionId: '11111111-1111-1111-1111-111111111111',
-      expectedProvider: 'cindy_openai',
+      expectedProvider: 'aibert_openai',
     },
   ])('exposes the actual thread model provider returned by $action', async ({
     resumeSessionId,
@@ -5915,7 +5915,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
         return {
           thread: { id: 'start-thread-id' },
           model: 'gpt-5.4',
-          modelProvider: 'cindy_gateway',
+          modelProvider: 'aibert_gateway',
           cwd: '/repo',
         };
       }
@@ -5923,7 +5923,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
         return {
           thread: { id: 'resume-thread-id' },
           model: 'gpt-5.4',
-          modelProvider: 'cindy_openai',
+          modelProvider: 'aibert_openai',
           cwd: '/repo',
           approvalPolicy: 'never',
           sandbox: { type: 'dangerFullAccess' },
@@ -6017,9 +6017,9 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const agent = new CodexAgent(createDeps({}, { getCodexServerCompactionPreference: () => preference }));
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      localCompactionProviderId: 'cindy_summary',
-      remoteCompactionProviderId: 'cindy_openai',
-      cindyRemoteCompactionProviderId: 'cindy_codex',
+      localCompactionProviderId: 'aibert_summary',
+      remoteCompactionProviderId: 'aibert_openai',
+      aibertRemoteCompactionProviderId: 'aibert_codex',
     });
 
     // 显式 openai 来源(ChatGPT 订阅直连)→ thread 选 OpenAI 身份 provider(远端压缩)。
@@ -6032,10 +6032,10 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const oauthParams = host.request.mock.calls.find(([method]) => method === Method.ThreadStart)?.[1] as {
       modelProvider?: string;
     };
-    expect(oauthParams.modelProvider).toBe(preference === false ? 'cindy_summary' : 'cindy_openai');
+    expect(oauthParams.modelProvider).toBe(preference === false ? 'aibert_summary' : 'aibert_openai');
     await oauthHandle.close();
 
-    // Cindy Provider codex/* → 同一 app-server 内选择固定 HTTP 的远程压缩 identity。
+    // AIbert Provider codex/* → 同一 app-server 内选择固定 HTTP 的远程压缩 identity。
     host.request.mock.calls.length = 0;
     const gatewayHandle = await agent.startSession({
       sessionId: 'session-gateway',
@@ -6046,10 +6046,10 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const gatewayParams = host.request.mock.calls.find(([method]) => method === Method.ThreadStart)?.[1] as {
       modelProvider?: string;
     };
-    expect(gatewayParams.modelProvider).toBe(preference === false ? 'cindy_summary' : 'cindy_codex');
+    expect(gatewayParams.modelProvider).toBe(preference === false ? 'aibert_summary' : 'aibert_codex');
     await gatewayHandle.close();
 
-    // 旧会话未写 providerId 时，codex/* 仍属于 Cindy Provider。
+    // 旧会话未写 providerId 时，codex/* 仍属于 AIbert Provider。
     host.request.mock.calls.length = 0;
     const implicitGatewayHandle = await agent.startSession({
       sessionId: 'session-gateway-implicit',
@@ -6059,10 +6059,10 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const implicitGatewayParams = host.request.mock.calls.find(
       ([method]) => method === Method.ThreadStart,
     )?.[1] as { modelProvider?: string };
-    expect(implicitGatewayParams.modelProvider).toBe(preference === false ? 'cindy_summary' : 'cindy_codex');
+    expect(implicitGatewayParams.modelProvider).toBe(preference === false ? 'aibert_summary' : 'aibert_codex');
     await implicitGatewayHandle.close();
 
-    // openai-codex/* 与 codex/* 一样走 Cindy 远程压缩。
+    // openai-codex/* 与 codex/* 一样走 AIbert 远程压缩。
     host.request.mock.calls.length = 0;
     const openAiCodexHandle = await agent.startSession({
       sessionId: 'session-openai-codex',
@@ -6073,10 +6073,10 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const openAiCodexParams = host.request.mock.calls.find(
       ([method]) => method === Method.ThreadStart,
     )?.[1] as { modelProvider?: string };
-    expect(openAiCodexParams.modelProvider).toBe(preference === false ? 'cindy_summary' : 'cindy_codex');
+    expect(openAiCodexParams.modelProvider).toBe(preference === false ? 'aibert_summary' : 'aibert_codex');
     await openAiCodexHandle.close();
 
-    // Cindy Provider 的非 codex/* 模型不误开远程压缩。
+    // AIbert Provider 的非 codex/* 模型不误开远程压缩。
     host.request.mock.calls.length = 0;
     const plainGatewayHandle = await agent.startSession({
       sessionId: 'session-gateway-plain',
@@ -6118,8 +6118,8 @@ describe('CodexAgent.startSession developerInstructions', () => {
     ));
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
-      cindyRemoteCompactionProviderId: 'cindy_codex',
+      remoteCompactionProviderId: 'aibert_openai',
+      aibertRemoteCompactionProviderId: 'aibert_codex',
     });
     const handle = await agent.startSession({
       sessionId: 'session-gateway-gpt6',
@@ -6132,7 +6132,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
       ([method]) => method === (resume ? Method.ThreadResume : Method.ThreadStart),
     )?.[1] as { model?: string; modelProvider?: string; developerInstructions?: string };
     expect(params.model).toBe('codex/gpt-6-astra');
-    expect(params.modelProvider).toBe('cindy_codex');
+    expect(params.modelProvider).toBe('aibert_codex');
     expect(params.developerInstructions).toBeUndefined();
     expect(registerCodexSystemPromptForThread).toHaveBeenCalled();
     await handle.close();
@@ -6142,8 +6142,8 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const agent = new CodexAgent(createDeps());
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
-      cindyRemoteCompactionProviderId: 'cindy_codex',
+      remoteCompactionProviderId: 'aibert_openai',
+      aibertRemoteCompactionProviderId: 'aibert_codex',
     });
     const handle = await agent.startSession({
       sessionId: 'session-subscription-gpt6',
@@ -6152,7 +6152,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
       workingDir: '/repo',
     });
     expect(host.request.mock.calls.find(([method]) => method === Method.ThreadStart)?.[1])
-      .toMatchObject({ model: 'gpt-6-astra', modelProvider: 'cindy_openai' });
+      .toMatchObject({ model: 'gpt-6-astra', modelProvider: 'aibert_openai' });
     await handle.close();
   });
 
@@ -6162,26 +6162,26 @@ describe('CodexAgent.startSession developerInstructions', () => {
     { code: -32600, data: undefined },
     ...[
       'thread/resume error -32600: failed to load configuration: missing provider declaration',
-      "thread/start error -32600: failed to load configuration: Cannot change this thread's model provider from `cindy_gateway` to `cindy_openai` on resume.",
-      "thread/resume error -32600: failed to load configuration: Cannot change this thread's model provider from `cindy_openai` to `cindy_gateway` on resume.",
-      "thread/resume error -32600: failed to load configuration: Cannot change this thread's model provider from `cindy_gateway` to `another_provider` on resume.",
+      "thread/start error -32600: failed to load configuration: Cannot change this thread's model provider from `aibert_gateway` to `aibert_openai` on resume.",
+      "thread/resume error -32600: failed to load configuration: Cannot change this thread's model provider from `aibert_openai` to `aibert_gateway` on resume.",
+      "thread/resume error -32600: failed to load configuration: Cannot change this thread's model provider from `aibert_gateway` to `another_provider` on resume.",
     ].map(reason => ({ code: -32600, data: undefined, message: `codex app-server ${reason}` })),
-    { code: -32600, data: { type: 'modelProviderMismatch', modelProvider: 'cindy_openai', currentModelProvider: 'cindy_gateway' } },
-    { code: -32600, data: { type: 'modelProviderMismatch', modelProvider: 'cindy_openai', currentModelProvider: 'cindy_openai' } },
-    { code: -32000, data: { type: 'modelProviderMismatch', modelProvider: 'cindy_gateway', currentModelProvider: 'cindy_openai' } },
+    { code: -32600, data: { type: 'modelProviderMismatch', modelProvider: 'aibert_openai', currentModelProvider: 'aibert_gateway' } },
+    { code: -32600, data: { type: 'modelProviderMismatch', modelProvider: 'aibert_openai', currentModelProvider: 'aibert_openai' } },
+    { code: -32000, data: { type: 'modelProviderMismatch', modelProvider: 'aibert_gateway', currentModelProvider: 'aibert_openai' } },
   ])('does not fork history for a non-matching native refusal ($code, $data)', async (error) => {
     const agent = new CodexAgent(createDeps());
     const host = installFakeHost(agent, (method) => {
       if (method === Method.ThreadResume) throw Object.assign(new Error('This chat uses another provider'), error);
       return undefined;
-    }, { codexProxyActive: true, remoteCompactionProviderId: 'cindy_openai' });
+    }, { codexProxyActive: true, remoteCompactionProviderId: 'aibert_openai' });
     await expect(agent.startSession({ sessionId: 'resume-provider-refusal', model: 'gpt-6.1-sol', providerId: 'openai',
       workingDir: '/repo', resumeSessionId: '11111111-1111-1111-1111-111111111111' })).rejects.toThrow();
     expect(host.request.mock.calls.filter(([method]) => method === Method.ThreadFork)).toHaveLength(0);
   });
 
   // #8670: after switching a subscription task to another provider, the rebuilt
-  // app-server only declares cindy_openai as a spawn placeholder. That lets native
+  // app-server only declares aibert_openai as a spawn placeholder. That lets native
   // config validation pass and thread/resume surface the structured mismatch above,
   // so the saved history is forked onto the selected gateway identity. The bare
   // -32600 case stays a hard error — it is what a spawn without the declaration
@@ -6189,13 +6189,13 @@ describe('CodexAgent.startSession developerInstructions', () => {
   // provider-oauth route resolved threadModelProvider to undefined and this fork
   // was only reachable through the integration fixture that declares every
   // provider unconditionally (provider-compatibility.integration.test.ts).
-  it('forks history when a switched provider resumes a thread saved on cindy_openai', async () => {
+  it('forks history when a switched provider resumes a thread saved on aibert_openai', async () => {
     const agent = new CodexAgent(createDeps());
     const host = installFakeHost(agent, (method, params) => {
       if (method === Method.ThreadResume) {
         throw Object.assign(
-          new Error('This chat uses model provider "cindy_openai", which is no longer configured'),
-          { code: -32600, data: { type: 'modelProviderMismatch', modelProvider: 'cindy_openai', currentModelProvider: 'cindy_gateway' } },
+          new Error('This chat uses model provider "aibert_openai", which is no longer configured'),
+          { code: -32600, data: { type: 'modelProviderMismatch', modelProvider: 'aibert_openai', currentModelProvider: 'aibert_gateway' } },
         );
       }
       if (method === Method.ThreadFork) {
@@ -6203,7 +6203,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
         return { thread: { id: 'fork-thread-id' }, model, modelProvider, cwd: '/repo' };
       }
       return undefined;
-    }, { codexProxyActive: true, defaultModelProviderId: 'cindy_gateway' });
+    }, { codexProxyActive: true, defaultModelProviderId: 'aibert_gateway' });
     const handle = await agent.startSession({
       sessionId: 'resume-legacy-cindy-openai', model: 'gpt-6.1-sol', providerId: 'xai',
       workingDir: '/repo', resumeSessionId: '11111111-1111-1111-1111-111111111111',
@@ -6212,7 +6212,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     expect(forks).toHaveLength(1);
     expect(forks[0][1]).toMatchObject({
       threadId: '11111111-1111-1111-1111-111111111111',
-      modelProvider: 'cindy_gateway',
+      modelProvider: 'aibert_gateway',
     });
     await handle.close();
   });
@@ -6225,11 +6225,11 @@ describe('CodexAgent.startSession developerInstructions', () => {
     ));
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
+      remoteCompactionProviderId: 'aibert_openai',
       codexCustomProviderRoutes: [
         {
           providerId: 'custom-images',
-          modelProviderId: 'cindy_custom_0123456789abcdefabcd',
+          modelProviderId: 'aibert_custom_0123456789abcdefabcd',
           capabilities: { imageGeneration: true },
           responseModels: ['chat-image', 'chat-image-alt'],
         },
@@ -6251,7 +6251,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
       config?: Record<string, unknown>;
       developerInstructions?: string;
     };
-    expect(startParams.modelProvider).toBe('cindy_custom_0123456789abcdefabcd');
+    expect(startParams.modelProvider).toBe('aibert_custom_0123456789abcdefabcd');
     expect(startParams.developerInstructions).toBeUndefined();
     expect(registerCodexSystemPromptForThread).toHaveBeenCalledWith({
       sessionId: 'session-custom-image-start',
@@ -6281,7 +6281,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const resumeParams = host.request.mock.calls.find(
       ([method]) => method === Method.ThreadResume,
     )?.[1] as { modelProvider?: string };
-    expect(resumeParams.modelProvider).toBe('cindy_custom_0123456789abcdefabcd');
+    expect(resumeParams.modelProvider).toBe('aibert_custom_0123456789abcdefabcd');
     await resumeHandle.close();
 
     // env-key/gateway-key Host 上 dynamic identity 同样固定走 HTTP proxy，不因 Host 仍
@@ -6299,7 +6299,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const envKeyParams = host.request.mock.calls.find(
       ([method]) => method === Method.ThreadStart,
     )?.[1] as { modelProvider?: string; developerInstructions?: string };
-    expect(envKeyParams.modelProvider).toBe('cindy_custom_0123456789abcdefabcd');
+    expect(envKeyParams.modelProvider).toBe('aibert_custom_0123456789abcdefabcd');
     expect(envKeyParams.developerInstructions).toBeUndefined();
     expect(registerCodexSystemPromptForThread).toHaveBeenCalledWith({
       sessionId: 'session-custom-image-env-key',
@@ -6322,7 +6322,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const alternateParams = host.request.mock.calls.find(
       ([method]) => method === Method.ThreadStart,
     )?.[1] as { modelProvider?: string };
-    expect(alternateParams.modelProvider).toBe('cindy_custom_0123456789abcdefabcd');
+    expect(alternateParams.modelProvider).toBe('aibert_custom_0123456789abcdefabcd');
     await alternateHandle.close();
 
     host.request.mock.calls.length = 0;
@@ -6398,13 +6398,13 @@ describe('CodexAgent.startSession developerInstructions', () => {
       codexCustomProviderRoutes: [
         {
           providerId: 'custom-images-a',
-          modelProviderId: 'cindy_custom_aaaaaaaaaaaaaaaaaaaa',
+          modelProviderId: 'aibert_custom_aaaaaaaaaaaaaaaaaaaa',
           capabilities: { imageGeneration: true },
           responseModels: ['image-a', 'image-a-alt'],
         },
         {
           providerId: 'custom-images-b',
-          modelProviderId: 'cindy_custom_bbbbbbbbbbbbbbbbbbbb',
+          modelProviderId: 'aibert_custom_bbbbbbbbbbbbbbbbbbbb',
           capabilities: { imageGeneration: true },
           responseModels: ['image-b'],
         },
@@ -6435,11 +6435,11 @@ describe('CodexAgent.startSession developerInstructions', () => {
     await handle.close();
   });
 
-  it('keeps Cindy codex root compaction local when an independent subagent uses another backend', async () => {
+  it('keeps AIbert codex root compaction local when an independent subagent uses another backend', async () => {
     const agent = new CodexAgent(createDeps());
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      cindyRemoteCompactionProviderId: 'cindy_codex',
+      aibertRemoteCompactionProviderId: 'aibert_codex',
       subagentRoute: {
         providerId: 'xai',
         catalogModel: 'xai/grok-4.3',
@@ -6458,7 +6458,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     )?.[1] as { modelProvider?: string };
 
     expect(params.modelProvider).toBeUndefined();
-    expect(handle.codexCindyRemoteCompactionCompatible).toBe(false);
+    expect(handle.codexAIbertRemoteCompactionCompatible).toBe(false);
     await handle.close();
   });
 
@@ -6466,7 +6466,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const agent = new CodexAgent(createDeps());
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
+      remoteCompactionProviderId: 'aibert_openai',
     });
     // 隐式来源(providerId 缺省 + 普通模型)解析不出凭证家族,回退读 host 登记的
     // 归一化生效形态(createHost 时写入);oauth spawn → 订阅直连 → 授予 OpenAI 身份。
@@ -6481,7 +6481,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const params = host.request.mock.calls.find(([method]) => method === Method.ThreadStart)?.[1] as {
       modelProvider?: string;
     };
-    expect(params.modelProvider).toBe('cindy_openai');
+    expect(params.modelProvider).toBe('aibert_openai');
     await handle.close();
 
     // 对照:host 生效形态为 gateway-key(API key fallback)时,隐式会话不授予。
@@ -6521,7 +6521,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const agent = new CodexAgent(createDeps());
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
+      remoteCompactionProviderId: 'aibert_openai',
     });
 
     const handle = await agent.startSession({
@@ -6536,7 +6536,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
       excludeTurns?: boolean;
       initialTurnsPage?: unknown;
     };
-    expect(params.modelProvider).toBe('cindy_openai');
+    expect(params.modelProvider).toBe('aibert_openai');
     expect(params.excludeTurns).toBe(true);
     expect(params.initialTurnsPage).toBeUndefined();
     await handle.close();
@@ -6696,7 +6696,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     ));
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
+      remoteCompactionProviderId: 'aibert_openai',
       subagentModelFallback: 'codex/gpt-5.6-terra',
       subagentRoute: {
         providerId: 'xd',
@@ -6717,7 +6717,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
       modelProvider?: string;
     };
 
-    expect(params.modelProvider).toBe('cindy_openai');
+    expect(params.modelProvider).toBe('aibert_openai');
     expect(params.developerInstructions).toContain('HOST PRODUCT PROMPT');
     expect(params.developerInstructions).toContain('GHOST ROSTER PROMPT');
     expect(params.developerInstructions).toContain('USER PROMPT');
@@ -6746,7 +6746,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     ));
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
+      remoteCompactionProviderId: 'aibert_openai',
       openAiWebSocketsEnabled: false,
       subagentRoute: {
         providerId: 'xd',
@@ -6767,7 +6767,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
       modelProvider?: string;
     };
 
-    expect(params.modelProvider).toBe('cindy_openai');
+    expect(params.modelProvider).toBe('aibert_openai');
     expect(params.developerInstructions).toBeUndefined();
     expect(registerCodexSystemPromptForThread).toHaveBeenCalledWith({
       sessionId: 'session-http-for-subagent-route',
@@ -6803,14 +6803,14 @@ describe('CodexAgent.startSession developerInstructions', () => {
         return {
           thread: { id: 'start-thread-id' },
           model: 'gpt-5.4',
-          modelProvider: 'cindy_openai',
+          modelProvider: 'aibert_openai',
           cwd: '/repo',
         };
       }
       return undefined;
     }, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
+      remoteCompactionProviderId: 'aibert_openai',
     });
 
     const handle = await agent.startSession({
@@ -6828,7 +6828,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     const resumeParams = host.request.mock.calls.find(
       ([method]) => method === Method.ThreadResume,
     )?.[1] as { developerInstructions?: string; modelProvider?: string };
-    expect(resumeParams.modelProvider).toBe('cindy_openai');
+    expect(resumeParams.modelProvider).toBe('aibert_openai');
     expect(resumeParams.developerInstructions).toBe(startParams.developerInstructions);
     expect(resumeParams.developerInstructions).toContain('HOST PRODUCT PROMPT');
     expect(resumeParams.developerInstructions).toContain('USER PROMPT');
@@ -6904,7 +6904,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     ));
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
+      remoteCompactionProviderId: 'aibert_openai',
     });
 
     const handle = await agent.startSession({
@@ -6921,7 +6921,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
       modelProvider?: string;
     };
 
-    expect(params.modelProvider).toBe('cindy_openai');
+    expect(params.modelProvider).toBe('aibert_openai');
     expect(params.developerInstructions).toContain('HOST PRODUCT PROMPT');
     expect(params.developerInstructions).toContain('USER PROMPT');
     expect(registerCodexSystemPromptForThread).toHaveBeenCalledWith({
@@ -6944,7 +6944,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     ));
     const host = installFakeHost(agent, undefined, {
       codexProxyActive: true,
-      remoteCompactionProviderId: 'cindy_openai',
+      remoteCompactionProviderId: 'aibert_openai',
     });
 
     const handle = await agent.startSession({
@@ -6961,7 +6961,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
       modelProvider?: string;
     };
 
-    expect(params.modelProvider).toBe('cindy_openai');
+    expect(params.modelProvider).toBe('aibert_openai');
     expect(params.developerInstructions).toContain('HOST PRODUCT PROMPT');
     expect(params.developerInstructions).toContain('USER PROMPT');
     expect(registerCodexSystemPromptForThread).toHaveBeenCalledWith({
@@ -7193,7 +7193,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
     await handle.close();
   });
 
-  it('keeps global Cindy prompts and discovery context out of a Bot thread', async () => {
+  it('keeps global AIbert prompts and discovery context out of a Bot thread', async () => {
     const getGhostRosterPrompt = vi.fn(() => 'GLOBAL GHOST ROSTER');
     const agent = new CodexAgent(createDeps(
       { systemPrompt: 'GLOBAL CINDY HOST PROMPT' },
@@ -7305,7 +7305,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
           return {};
         }
       }, { userAgent: 'mock-codex/0.153.4',
-        buildSessionMcpConfig: () => ({ 'mcp_servers.cindy_helper.url': 'http://remote.test/mcp' }) });
+        buildSessionMcpConfig: () => ({ 'mcp_servers.aibert_helper.url': 'http://remote.test/mcp' }) });
       const handle = await agent.startSession({
         sessionId: 'old-remote-teammate', resumeSessionId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
         remoteHostId: 'remote-host', workingDir: '/remote', model: 'gpt-5.4', providerId: 'openai',
@@ -8472,7 +8472,7 @@ describe('CodexAgent MCP thread context hooks', () => {
 
   it('passes target context to Codex extra spawn config and reuses the shared local host', async () => {
     const prepareCodexExtraSpawnConfig = vi.fn(async () => ({
-      extraArgs: ['-c', 'mcp_servers.cindy_test.url="http://127.0.0.1:1234/mcp/cindy_test"'],
+      extraArgs: ['-c', 'mcp_servers.aibert_test.url="http://127.0.0.1:1234/mcp/aibert_test"'],
       extraEnv: { LIZI_MCP_TOKEN: 'token' },
     }));
     const agent = new CodexAgent(createDeps({}, {
@@ -8704,7 +8704,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const observed: Record<string, string[]> = {
       'session (none)': await inputsOf(session()),
       'session xd': await inputsOf(session('xd')),
-      'session cindy': await inputsOf(session('cindy')),
+      'session cindy': await inputsOf(session('aibert')),
       'session openai': await inputsOf(session('openai')),
       'session xai': await inputsOf(session('xai')),
       'session cprov-custom': await inputsOf(session('cprov-custom')),
@@ -11709,9 +11709,9 @@ describe('CodexAgent MCP thread context hooks', () => {
       const host = installFakeHost(agent, undefined, {
         userAgent: 'mock-codex/0.145.0',
         buildSessionMcpConfig: (instance) => ({
-          'mcp_servers.cindy_helper.url': `http://127.0.0.1:47921/mcp/cindy_helper?instance=${instance}`,
-          'mcp_servers.cindy_helper.bearer_token_env_var': 'LIZI_MCP_TOKEN',
-          'mcp_servers.cindy_helper.enabled': false,
+          'mcp_servers.aibert_helper.url': `http://127.0.0.1:47921/mcp/aibert_helper?instance=${instance}`,
+          'mcp_servers.aibert_helper.bearer_token_env_var': 'LIZI_MCP_TOKEN',
+          'mcp_servers.aibert_helper.enabled': false,
         }),
       });
       const handle = await agent.startSession({
@@ -11725,8 +11725,8 @@ describe('CodexAgent MCP thread context hooks', () => {
         } } : {}),
       });
       const params = host.request.mock.calls.find(([method]) => method === (resume ? Method.ThreadResume : Method.ThreadStart))?.[1] as { config: Record<string, unknown> };
-      expect(params.config['mcp_servers.cindy_helper.enabled']).toBe(bot);
-      expect(params.config['mcp_servers.cindy_helper.url']).toBe('http://127.0.0.1:47921/mcp/cindy_helper?instance=remote-instance');
+      expect(params.config['mcp_servers.aibert_helper.enabled']).toBe(bot);
+      expect(params.config['mcp_servers.aibert_helper.url']).toBe('http://127.0.0.1:47921/mcp/aibert_helper?instance=remote-instance');
       await handle.close();
     },
   );
@@ -11739,13 +11739,13 @@ describe('CodexAgent MCP thread context hooks', () => {
     let ready = false;
     let reads = 0;
     const host = installFakeHost(agent, (method) => method === Method.ConfigRead
-      ? { config: { mcp_servers: { cindy_helper: { url: 'http://127.0.0.1:47921/mcp/cindy_helper' } } } }
+      ? { config: { mcp_servers: { aibert_helper: { url: 'http://127.0.0.1:47921/mcp/aibert_helper' } } } }
       : undefined, {
       userAgent: 'mock-codex/0.145.0',
       // config/read can still contain an old daemon transport. Only the Host's
       // current instance-bound config proves its generation has been applied.
       buildSessionMcpConfig: () => ready || (driftAfterRead && reads++ === 0)
-        ? { 'mcp_servers.cindy_helper.url': 'http://127.0.0.1:47921/mcp/cindy_helper?instance=remote-instance' }
+        ? { 'mcp_servers.aibert_helper.url': 'http://127.0.0.1:47921/mcp/aibert_helper?instance=remote-instance' }
         : {},
     });
     const opts = {
@@ -11769,7 +11769,7 @@ describe('CodexAgent MCP thread context hooks', () => {
 
   it('applies instance-bound MCP URLs to both thread/start and thread/resume', async () => {
     const buildConfig = (sessionInstanceId?: string) => ({
-      'mcp_servers.cindy_ghosts.url': `http://127.0.0.1:47100/mcp/cindy_ghosts?instance=${sessionInstanceId}`,
+      'mcp_servers.aibert_ghosts.url': `http://127.0.0.1:47100/mcp/aibert_ghosts?instance=${sessionInstanceId}`,
     });
 
     const startAgent = new CodexAgent(createDeps());
@@ -11820,16 +11820,16 @@ describe('CodexAgent MCP thread context hooks', () => {
         return { thread: { id: threadId }, model: 'gpt-5.4', modelProvider: 'openai' };
       }
       if (method === Method.McpServerStatusList) {
-        expect(params).toMatchObject({ threadId, serverName: 'cindy_scheduler', detail: 'toolsAndAuthOnly' });
+        expect(params).toMatchObject({ threadId, serverName: 'aibert_scheduler', detail: 'toolsAndAuthOnly' });
         return {
-          data: resumeCount > 1 ? [{ name: 'cindy_scheduler', tools: { list_tools: {}, call_tool: {} } }] : [],
+          data: resumeCount > 1 ? [{ name: 'aibert_scheduler', tools: { list_tools: {}, call_tool: {} } }] : [],
           nextCursor: null,
         };
       }
       if (method === Method.TurnStart) return { turn: { id: 'scheduler-turn' } };
       return undefined;
     }, {
-      buildSessionMcpConfig: () => ({ 'mcp_servers.cindy_scheduler.url': 'http://127.0.0.1:47100/mcp/cindy_scheduler' }),
+      buildSessionMcpConfig: () => ({ 'mcp_servers.aibert_scheduler.url': 'http://127.0.0.1:47100/mcp/aibert_scheduler' }),
     });
     const handle = await agent.startSession({
       sessionId: 'session-scheduler-recovery', resumeSessionId: threadId,
@@ -11842,7 +11842,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const coldResume = host.request.mock.calls.filter(([method]) => method === Method.ThreadResume)[1]![1] as {
       threadId: string; config: Record<string, unknown>; developerInstructions?: string;
     };
-    expect(coldResume).toMatchObject({ threadId, config: { 'mcp_servers.cindy_scheduler.url': 'http://127.0.0.1:47100/mcp/cindy_scheduler' } });
+    expect(coldResume).toMatchObject({ threadId, config: { 'mcp_servers.aibert_scheduler.url': 'http://127.0.0.1:47100/mcp/aibert_scheduler' } });
     expect(coldResume.developerInstructions).toContain('HOST PRODUCT PROMPT');
     expect(coldResume.developerInstructions).toContain('USER PROMPT');
     const checksBeforeSend = host.request.mock.calls.filter(([method]) => method === Method.McpServerStatusList).length;
@@ -11862,12 +11862,12 @@ describe('CodexAgent MCP thread context hooks', () => {
       }
       if (method === Method.McpServerStatusList) {
         expect(params).toMatchObject({ threadId });
-        return { data: [{ name: 'cindy_scheduler', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null };
+        return { data: [{ name: 'aibert_scheduler', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null };
       }
       if (method === Method.TurnStart) return { turn: { id: 'available-scheduler-turn' } };
       return undefined;
     }, {
-      buildSessionMcpConfig: () => ({ 'mcp_servers.cindy_scheduler.url': 'http://127.0.0.1:47100/mcp/cindy_scheduler' }),
+      buildSessionMcpConfig: () => ({ 'mcp_servers.aibert_scheduler.url': 'http://127.0.0.1:47100/mcp/aibert_scheduler' }),
     });
     const handle = await agent.startSession({
       sessionId: 'session-scheduler-available', resumeSessionId: threadId,
@@ -11893,13 +11893,13 @@ describe('CodexAgent MCP thread context hooks', () => {
       }
       if (method === Method.McpServerStatusList) {
         if (resumeCount > 1 && ++checksAfterColdResume >= 3) {
-          return { data: [{ name: 'cindy_scheduler', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null };
+          return { data: [{ name: 'aibert_scheduler', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null };
         }
         return { data: [], nextCursor: null };
       }
       return undefined;
     }, {
-      buildSessionMcpConfig: () => ({ 'mcp_servers.cindy_scheduler.url': 'http://127.0.0.1:47100/mcp/cindy_scheduler' }),
+      buildSessionMcpConfig: () => ({ 'mcp_servers.aibert_scheduler.url': 'http://127.0.0.1:47100/mcp/aibert_scheduler' }),
     });
     const handle = await agent.startSession({ sessionId: 'scheduler-startup', resumeSessionId: threadId,
       model: 'gpt-5.4', workingDir: '/repo' });
@@ -11917,11 +11917,11 @@ describe('CodexAgent MCP thread context hooks', () => {
       if (method === Method.ThreadResume) return { thread: { id: threadId }, model: 'gpt-5.4', modelProvider: 'openai' };
       if (method === Method.McpServerStatusList) {
         if (++checks === 1) throw new Error('temporary status failure');
-        return { data: [{ name: 'cindy_scheduler', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null };
+        return { data: [{ name: 'aibert_scheduler', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null };
       }
       return undefined;
     }, {
-      buildSessionMcpConfig: () => ({ 'mcp_servers.cindy_scheduler.url': 'http://127.0.0.1:47100/mcp/cindy_scheduler' }),
+      buildSessionMcpConfig: () => ({ 'mcp_servers.aibert_scheduler.url': 'http://127.0.0.1:47100/mcp/aibert_scheduler' }),
     });
     const first = await agent.startSession({ sessionId: 'scheduler-retry', resumeSessionId: threadId,
       model: 'gpt-5.4', workingDir: '/repo' });
@@ -11942,7 +11942,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       if (method === Method.McpServerStatusList) return { data: [], nextCursor: 'repeated' };
       return undefined;
     }, {
-      buildSessionMcpConfig: () => ({ 'mcp_servers.cindy_scheduler.url': 'http://127.0.0.1:47100/mcp/cindy_scheduler' }),
+      buildSessionMcpConfig: () => ({ 'mcp_servers.aibert_scheduler.url': 'http://127.0.0.1:47100/mcp/aibert_scheduler' }),
     });
     const handle = await agent.startSession({ sessionId: 'scheduler-cursor', resumeSessionId: threadId,
       model: 'gpt-5.4', workingDir: '/repo' });
@@ -11958,8 +11958,8 @@ describe('CodexAgent MCP thread context hooks', () => {
       return undefined;
     }, {
       buildSessionMcpConfig: () => ({
-        'mcp_servers.cindy_scheduler.url': 'http://127.0.0.1:47100/mcp/cindy_scheduler',
-        'mcp_servers.cindy_scheduler.enabled': false,
+        'mcp_servers.aibert_scheduler.url': 'http://127.0.0.1:47100/mcp/aibert_scheduler',
+        'mcp_servers.aibert_scheduler.enabled': false,
       }),
     });
     const handle = await agent.startSession({
@@ -11977,7 +11977,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       if (method === Method.TurnStart) return { turn: { id: 'new-thread-turn' } };
       return undefined;
     }, {
-      buildSessionMcpConfig: () => ({ 'mcp_servers.cindy_scheduler.url': 'http://127.0.0.1:47100/mcp/cindy_scheduler' }),
+      buildSessionMcpConfig: () => ({ 'mcp_servers.aibert_scheduler.url': 'http://127.0.0.1:47100/mcp/aibert_scheduler' }),
     });
     const handle = await agent.startSession({
       sessionId: 'session-scheduler-new-thread', model: 'gpt-5.4', workingDir: '/repo',
@@ -12038,7 +12038,7 @@ describe('CodexAgent MCP thread context hooks', () => {
 
       await expect(closePromise).resolves.toBeUndefined();
       // A timed-out thread/unsubscribe means the daemon may still keep the
-      // thread loaded. Retiring the shared host prevents a later Cindy task
+      // thread loaded. Retiring the shared host prevents a later AIbert task
       // from resuming that loaded thread with a stale MCP identity/config.
       expect(createdTransports[0]?.closed).toBe(true);
     } finally {
@@ -12099,8 +12099,8 @@ describe('CodexAgent MCP thread context hooks', () => {
 
   describe('automatic remote compaction summary fallback', () => {
     it.each([
-      ['cindy_openai', null], ['cindy_summary', null], [null, null],
-      ['cindy_openai', false], ['cindy_summary', true],
+      ['aibert_openai', null], ['aibert_summary', null], [null, null],
+      ['aibert_openai', false], ['aibert_summary', true],
     ] as const)('resumes canonical account history (%s, server preference %s)', async (savedProvider, preference) => {
       const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-account-resume-'));
       const threadId = '0199ae4e-d6b0-7755-a755-66754cd7a847';
@@ -12120,14 +12120,14 @@ describe('CodexAgent MCP thread context hooks', () => {
           if (method === 'thread/read') throw new Error(`thread not loaded: ${threadId}`);
           if (method === Method.ThreadResume) return { thread: { id: threadId, path: source }, model: 'gpt-5.6-luna', modelProvider: (raw as { modelProvider?: string }).modelProvider };
           return undefined;
-        }, { codexProxyActive: true, remoteCompactionProviderId: 'cindy_openai', localCompactionProviderId: 'cindy_summary', codexHome: '/tmp/target-account-home' });
+        }, { codexProxyActive: true, remoteCompactionProviderId: 'aibert_openai', localCompactionProviderId: 'aibert_summary', codexHome: '/tmp/target-account-home' });
         const handle = await agent.startSession({ sessionId: 'account-switch', providerId: 'openai', model: 'gpt-5.6-luna', workingDir: dir, resumeSessionId: threadId });
         expect(prepare).toHaveBeenCalledOnce();
         expect(host.getHost).toHaveBeenCalledWith(undefined, expect.anything(), expect.objectContaining({ sqliteHome: dir, keyOverride: expect.stringContaining(`:storage:${dir}`) }));
         expect(recordLocation).toHaveBeenCalledWith(threadId, dir, source);
         const resume = host.request.mock.calls.find(([m]) => m === Method.ThreadResume)!;
         expect(resume[1]).toMatchObject({ threadId, path: source });
-        expect(resume[1]).toMatchObject({ modelProvider: preference === false || (savedProvider === 'cindy_summary' && preference !== true) ? 'cindy_summary' : 'cindy_openai' });
+        expect(resume[1]).toMatchObject({ modelProvider: preference === false || (savedProvider === 'aibert_summary' && preference !== true) ? 'aibert_summary' : 'aibert_openai' });
         expect(host.request.mock.calls.some(([m]) => m === 'thread/read' || m === Method.ThreadStart || m === Method.ThreadFork)).toBe(false);
         expect(handle.id).toBe(threadId);
         await handle.close();
@@ -12139,14 +12139,14 @@ describe('CodexAgent MCP thread context hooks', () => {
       const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-account-resume-error-'));
       const threadId = '0199ae4e-d6b0-7755-a755-66754cd7a847';
       const source = path.join(dir, 'rollout.jsonl');
-      const history = JSON.stringify({ type: 'session_meta', payload: { id: failure === 'wrong-id' ? 'other-thread' : threadId, model_provider: 'cindy_openai' } }) + '\n';
+      const history = JSON.stringify({ type: 'session_meta', payload: { id: failure === 'wrong-id' ? 'other-thread' : threadId, model_provider: 'aibert_openai' } }) + '\n';
       try {
         if (failure !== 'missing-file') await fs.writeFile(source, history);
         const agent = new CodexAgent(createDeps({}, { prepareCodexResumeSession: async () => source }));
         const host = installFakeHost(agent, (method) => {
           if (method === Method.ThreadResume) throw Object.assign(new Error(`codex app-server thread/resume error -32600: no rollout found for thread id ${threadId}`), { code: -32600, data: undefined });
           return undefined;
-        }, { localCompactionProviderId: 'cindy_summary' });
+        }, { localCompactionProviderId: 'aibert_summary' });
         await expect(agent.startSession({ sessionId: 'failed-account-switch', providerId: 'openai', model: 'gpt-5.6-luna', workingDir: dir, resumeSessionId: threadId })).rejects.toThrow();
         expect(host.request.mock.calls.some(([m]) => m === Method.ThreadStart || m === Method.ThreadFork)).toBe(false);
         expect((agent as unknown as { hostSessionBindingLeases: Map<string, number> }).hostSessionBindingLeases.size).toBe(0);
@@ -12156,7 +12156,7 @@ describe('CodexAgent MCP thread context hooks', () => {
 
     const failure = { message: 'unexpected status 502 Bad Gateway', codexErrorInfo: 'other' as const };
     const nativeId = '0199ae4e-d6b0-7755-a755-66754cd7a847';
-    function setup(savedProvider = 'cindy_codex', resolveModelContextLimit = () => 1_000_000, reviewMode = false) {
+    function setup(savedProvider = 'aibert_codex', resolveModelContextLimit = () => 1_000_000, reviewMode = false) {
       const agent = new CodexAgent(createDeps({}, { resolveModelContextLimit }));
       let turns = 0;
       const host = installFakeHost(agent, (method, raw) => {
@@ -12170,7 +12170,7 @@ describe('CodexAgent MCP thread context hooks', () => {
         if (method === 'thread/read') return { thread: { id: nativeId, modelProvider: savedProvider } };
         if (method === Method.TurnInterrupt) return {};
         return undefined;
-      }, { codexProxyActive: true, cindyRemoteCompactionProviderId: 'cindy_codex', localCompactionProviderId: 'cindy_summary',
+      }, { codexProxyActive: true, aibertRemoteCompactionProviderId: 'aibert_codex', localCompactionProviderId: 'aibert_summary',
         ...(reviewMode ? { userAgent: 'mock-codex/0.156.0' } : {}) });
       return { agent, host };
     }
@@ -12200,7 +12200,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       await waitForExpectation(() => expect(handle.getCurrentTurnId?.()).toBe('turn-2'));
 
       const resume = host.request.mock.calls.find(([m]) => m === Method.ThreadFork)![1];
-      expect(resume).toMatchObject({ threadId: nativeId, model: 'codex/gpt-6-astra', modelProvider: 'cindy_summary' });
+      expect(resume).toMatchObject({ threadId: nativeId, model: 'codex/gpt-6-astra', modelProvider: 'aibert_summary' });
       const turns = host.request.mock.calls.filter(([m]) => m === Method.TurnStart);
       expect(turns).toHaveLength(2);
       expect(turns[1][1]).toMatchObject({ threadId: 'fork-thread-id', input: partial ? [] : [{ type: 'text', text: 'Finish my existing work.' }] });
@@ -12254,7 +12254,7 @@ describe('CodexAgent MCP thread context hooks', () => {
         h.turnCompleted!({ threadId: nativeId, turn: { id: 'turn-1', status: 'failed', error } });
         await waitForExpectation(() => expect(handle.getCurrentTurnId?.()).toBe('turn-2'));
         expect(host.request.mock.calls.find(([m]) => m === Method.ThreadFork)![1]).toMatchObject({
-          threadId: nativeId, modelProvider: 'cindy_summary', model: 'codex/gpt-6-astra',
+          threadId: nativeId, modelProvider: 'aibert_summary', model: 'codex/gpt-6-astra',
         });
         expect(host.request.mock.calls.filter(([m]) => m === Method.TurnStart)[1][1]).toMatchObject({
           threadId: 'fork-thread-id', input: partial ? [] : [{ type: 'text', text: 'Finish my existing work.' }],
@@ -12460,7 +12460,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     it.skipIf(process.platform !== 'win32')('inherits Review read tools on a history fork without sending start-only parameters', async () => {
       const workingDir = await fs.mkdtemp(path.join(os.tmpdir(), 'codex-review-fork-'));
       await fs.writeFile(path.join(workingDir, 'evidence.md'), 'FORK_REVIEW_EVIDENCE');
-      const { agent, host } = setup('cindy_codex', () => 1_000_000, true);
+      const { agent, host } = setup('aibert_codex', () => 1_000_000, true);
       try {
         const handle = await agent.startSession({ sessionId: 'review-summary-task', providerId: 'xd',
           model: 'codex/gpt-6-astra', workingDir, reviewMode: true });
@@ -12504,7 +12504,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       h.turnCompleted!({ threadId: nativeId, turn: { id: 'turn-1', status: 'failed', error } });
       await waitForExpectation(() => expect(handle.getCurrentTurnId?.()).toBe('turn-2'));
       expect(host.request.mock.calls.find(([m]) => m === Method.ThreadFork)![1]).toMatchObject({
-        threadId: nativeId, modelProvider: 'cindy_summary', model: 'codex/gpt-6-astra',
+        threadId: nativeId, modelProvider: 'aibert_summary', model: 'codex/gpt-6-astra',
       });
       await handle.close();
     });
@@ -12554,7 +12554,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     });
     it('keeps the active native window when settings change during compaction', async () => {
       let limit = 1_000_000;
-      const { agent, host } = setup('cindy_codex', () => limit);
+      const { agent, host } = setup('aibert_codex', () => limit);
       const handle = await agent.startSession({ sessionId: 'summary-frozen-window', providerId: 'xd',
         model: 'codex/gpt-6-astra', workingDir: '/repo' });
       await handle.send({ type: 'user', content: 'Finish the work.' });
@@ -12624,8 +12624,8 @@ describe('CodexAgent MCP thread context hooks', () => {
       await handle.close();
     });
     it('honors the persisted summary provider when reopening the task', async () => {
-      const { host, handle } = await start('cindy_summary');
-      expect(host.request.mock.calls.find(([m]) => m === Method.ThreadResume)![1]).toMatchObject({ modelProvider: 'cindy_summary' });
+      const { host, handle } = await start('aibert_summary');
+      expect(host.request.mock.calls.find(([m]) => m === Method.ThreadResume)![1]).toMatchObject({ modelProvider: 'aibert_summary' });
       compact(host); fail(host);
       expect(host.request.mock.calls.filter(([m]) => m === Method.TurnStart)).toHaveLength(1);
       await handle.close();
@@ -12664,7 +12664,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       compact(host); fail(host);
       await waitForExpectation(() => expect(resolveFork).toBeTypeOf('function'));
       await handle.abort();
-      resolveFork({ thread: { id: 'fork-thread-id' }, model: 'codex/gpt-6-astra', modelProvider: 'cindy_summary' });
+      resolveFork({ thread: { id: 'fork-thread-id' }, model: 'codex/gpt-6-astra', modelProvider: 'aibert_summary' });
       await new Promise(resolve => setTimeout(resolve, 10));
       expect(host.request.mock.calls.filter(([m]) => m === Method.TurnStart)).toHaveLength(1);
       expect(handle.isTurnRunning?.()).toBe(false);
@@ -16920,7 +16920,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     });
 
     it('keeps an Auto retry alive when Guardian failure switches only the reviewer route', async () => {
-      // Guardian 不可用不再把用户选择改成 Ask，只把后续审批切到 Cindy fallback。
+      // Guardian 不可用不再把用户选择改成 Ask，只把后续审批切到 AIbert fallback。
       // 因为权限档没有收紧，退避中的同一 Auto turn 不应被额外 interrupt。
       vi.useFakeTimers();
       try {
@@ -17492,7 +17492,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       sessionId: 'session-remote-codex-mcp-context',
       workingDir: '/repo',
-      // remote thread 的 ctx 带 hostId — cindy_memory 据此把远端路径隔离到
+      // remote thread 的 ctx 带 hostId — aibert_memory 据此把远端路径隔离到
       // ssh:<hostId>:<path> 的独立 store。
       remoteHostId: 'remote-host-1',
       vendorOptions: {},
@@ -17515,7 +17515,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     });
     const handlers = host.getThreadHandlers();
     if (!handlers?.mcpServerElicitation) throw new Error('missing elicitation handler');
-    await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'raw-turn', serverName: 'cindy', mode: 'form',
+    await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'raw-turn', serverName: 'aibert', mode: 'form',
       _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'send', tool_params: { to: 'recipient' } }, message: 'Allow tool call', requestedSchema: {},
     });
     expect(JSON.stringify(review.mock.calls[0]?.[0].userIntent)).toContain('Do not send.');
@@ -17536,7 +17536,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     });
     const handlers = host.getThreadHandlers();
     if (!handlers?.mcpServerElicitation) throw new Error('missing elicitation handler');
-    await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'ref-turn', serverName: 'cindy', mode: 'form',
+    await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'ref-turn', serverName: 'aibert', mode: 'form',
       _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'search', tool_params: { q: 'news' } }, message: 'Allow tool call', requestedSchema: {},
     });
     expect(review.mock.calls[0]?.[0].userIntent)
@@ -17560,10 +17560,10 @@ describe('CodexAgent MCP thread context hooks', () => {
     if (!handlers?.mcpServerElicitation || !handlers.itemStarted) throw new Error('missing handlers');
     const count = source === 'ambiguous' ? 2 : source === 'unique' || source === 'missing-arguments' ? 1 : 0;
     for (let i = 0; i < count; i++) handlers.itemStarted({ threadId: 'start-thread-id', turnId: 'args-turn', item: {
-      id: `args-${i}`, type: 'mcpToolCall', server: 'cindy', tool: 'send',
+      id: `args-${i}`, type: 'mcpToolCall', server: 'aibert', tool: 'send',
       ...(source === 'missing-arguments' ? {} : { arguments: { to: `recipient-${i}` } }),
     } });
-    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'args-turn', serverName: 'cindy', mode: 'form',
+    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'args-turn', serverName: 'aibert', mode: 'form',
       _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'send', tool_params_display: 'send report',
         ...(source === 'explicit-empty' ? { tool_params: {} } : {}) }, message: 'Allow tool call', requestedSchema: {},
     });
@@ -17590,7 +17590,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       },
     } : undefined);
     const pending = host.getThreadHandlers()!.mcpServerElicitation!({
-      threadId: 'start-thread-id', turnId: 'scope-turn', serverName: 'cindy', mode: 'form',
+      threadId: 'start-thread-id', turnId: 'scope-turn', serverName: 'aibert', mode: 'form',
       _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'send', tool_params: {} }, message: 'Allow tool call', requestedSchema: {},
     });
     await vi.waitFor(() => expect(review).toHaveBeenCalledOnce());
@@ -17613,7 +17613,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       const handlers = host.getThreadHandlers();
       if (!handlers?.mcpServerElicitation) throw new Error('missing elicitation handler');
       const input = { ghost_id: 'google-gmail', tool: 'gmail', args: { action: 'search', query: 'in:inbox is:unread' } };
-      const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'gmail-turn', serverName: 'cindy', mode: 'form',
+      const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'gmail-turn', serverName: 'aibert', mode: 'form',
         _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'ghost_call', tool_params: input }, message: 'Allow tool call', requestedSchema: {},
       });
       expect(result.action).toBe(verdict === 'allow' ? 'accept' : 'decline');
@@ -17635,7 +17635,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const handlers = host.getThreadHandlers();
     if (!handlers?.mcpServerElicitation) throw new Error('missing elicitation handler');
     const input = { ghost_id: 'worker', tool: 'delegate', args: { action: 'run' } };
-    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'raw-evidence-turn', serverName: 'cindy', mode: 'form',
+    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'raw-evidence-turn', serverName: 'aibert', mode: 'form',
       _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'ghost_call', tool_params: input,
         // codex sends the same arguments again as a display rendering.
         tool_params_display: [{ name: 'args', value: input.args, display_name: 'args' }] },
@@ -17664,7 +17664,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     // instead of reviewed. Counting one copy keeps it reviewable.
     const args = { instruction: 'x'.repeat(90_000) };
     const input = { ghost_id: 'worker', tool: 'delegate', args };
-    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'long-args-turn', serverName: 'cindy', mode: 'form',
+    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'long-args-turn', serverName: 'aibert', mode: 'form',
       _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'ghost_call', tool_params: input,
         tool_params_display: [{ name: 'args', value: args, display_name: 'args' }] },
       message: 'Allow tool call', requestedSchema: {},
@@ -17693,7 +17693,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     // must not run, and the call must reach the user's confirmation instead of
     // being silently declined as if the user had rejected it (issue #7254 —
     // oversized now hands off, it no longer blocks).
-    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'over-budget-turn', serverName: 'cindy', mode: 'form',
+    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'over-budget-turn', serverName: 'aibert', mode: 'form',
       _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'ghost_call',
         tool_params: { ghost_id: 'worker', tool: 'delegate', args: { instruction: 'x'.repeat(132_000) } } },
       message: 'Allow tool call', requestedSchema: {},
@@ -17725,7 +17725,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     await handle.send({ type: 'user', content: 'Delegate the task to the worker.' });
     const handlers = host.getThreadHandlers();
     if (!handlers?.mcpServerElicitation) throw new Error('missing elicitation handler');
-    const elicitation = handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'freshness-turn', serverName: 'cindy', mode: 'form',
+    const elicitation = handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'freshness-turn', serverName: 'aibert', mode: 'form',
       _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'ghost_call',
         tool_params: { ghost_id: 'worker', tool: 'delegate', args: { action: 'run' } } },
       message: 'Allow tool call', requestedSchema: {},
@@ -17765,7 +17765,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     await handle.send({ type: 'user', content: 'Delegate the task to the worker.' });
     const handlers = host.getThreadHandlers();
     if (!handlers?.mcpServerElicitation) throw new Error('missing elicitation handler');
-    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'authorization-turn', serverName: 'cindy', mode: 'form',
+    const result = await handlers.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'authorization-turn', serverName: 'aibert', mode: 'form',
       _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'ghost_call',
         tool_params: { ghost_id: 'worker', tool: 'delegate', args: { action: 'run' } } },
       message: 'Allow tool call', requestedSchema: {},
@@ -17784,7 +17784,7 @@ describe('CodexAgent MCP thread context hooks', () => {
   it.each(['complete', 'missing-name', 'missing-arguments', 'missing-both', 'ambiguous', 'ambiguous-with-params', 'other-turn', 'other-server', 'ghost-call'] as const)(
     'uses the same MCP approval evidence for policy and display: %s', async (source) => {
       const policy = vi.fn((context: { serverName: string; toolName?: string }) =>
-        context.serverName === 'cindy' && context.toolName === 'ghost_info' ? 'auto-approve' as const : 'prompt' as const);
+        context.serverName === 'aibert' && context.toolName === 'ghost_info' ? 'auto-approve' as const : 'prompt' as const);
       const review = vi.fn<AutoReviewDelegate>(async () => ({ verdict: 'block' }));
       const agent = new CodexAgent(createDeps({}, { getMcpToolApprovalPolicy: policy, reviewAutoPermissionAction: review }));
       const host = installFakeHost(agent, (method) => method === Method.TurnStart ? { turn: { id: 'evidence-turn' } } : undefined);
@@ -17797,9 +17797,9 @@ describe('CodexAgent MCP thread context hooks', () => {
       const args = { ghost_id: 'xd-xds' };
       for (let i = 0; i < (source === 'ambiguous' || source === 'ambiguous-with-params' ? 2 : 1); i++) {
         handlers.itemStarted!({ threadId: 'start-thread-id', turnId: source === 'other-turn' ? 'previous-turn' : 'evidence-turn',
-          item: { id: `evidence-${i}`, type: 'mcpToolCall', server: source === 'other-server' ? 'unrelated' : 'cindy', tool, arguments: args } });
+          item: { id: `evidence-${i}`, type: 'mcpToolCall', server: source === 'other-server' ? 'unrelated' : 'aibert', tool, arguments: args } });
       }
-      const result = await handlers.mcpServerElicitation!({ threadId: 'start-thread-id', turnId: 'evidence-turn', serverName: 'cindy', mode: 'form',
+      const result = await handlers.mcpServerElicitation!({ threadId: 'start-thread-id', turnId: 'evidence-turn', serverName: 'aibert', mode: 'form',
         message: 'Allow tool call', requestedSchema: {}, _meta: { codex_approval_kind: 'mcp_tool_call',
           ...(['complete', 'missing-arguments'].includes(source) ? { tool_name: tool } : {}),
           ...(['complete', 'missing-name', 'ambiguous-with-params'].includes(source) ? { tool_params: args } : {}),
@@ -17807,8 +17807,8 @@ describe('CodexAgent MCP thread context hooks', () => {
       const safe = ['complete', 'missing-name', 'missing-arguments', 'missing-both'].includes(source);
       expect(result.action).toBe(safe ? 'accept' : 'decline');
       expect(policy).toHaveBeenCalledWith(safe || source === 'ghost-call'
-        ? { serverName: 'cindy', toolName: tool, toolParams: args }
-        : source === 'ambiguous-with-params' ? { serverName: 'cindy', toolParams: args } : { serverName: 'cindy' });
+        ? { serverName: 'aibert', toolName: tool, toolParams: args }
+        : source === 'ambiguous-with-params' ? { serverName: 'aibert', toolParams: args } : { serverName: 'aibert' });
       expect(review).toHaveBeenCalledTimes(source === 'ghost-call' || source === 'ambiguous-with-params' ? 1 : 0);
       expect(resolver).not.toHaveBeenCalled();
       await handle.close();
@@ -17830,7 +17830,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     await handle.send({ type: 'user', content: 'Read both files.' });
     const handlers = host.getThreadHandlers()!;
     const oldCall = { threadId: 'start-thread-id', turnId: 'omitted-context-turn',
-      item: { id: 'old-call', type: 'mcpToolCall', server: 'cindy', tool: 'ghost_info',
+      item: { id: 'old-call', type: 'mcpToolCall', server: 'aibert', tool: 'ghost_info',
         arguments: { ghost_id: 'old-plugin' } } };
     handlers.itemStarted!(oldCall);
     handlers.itemOmitted!({ threadId: oldCall.threadId, turnId: oldCall.turnId,
@@ -17839,16 +17839,16 @@ describe('CodexAgent MCP thread context hooks', () => {
     handlers.itemStarted!({ ...oldCall, item: { ...oldCall.item, id: 'current-call',
       arguments: { ghost_id: 'current-plugin' } } });
     const result = await handlers.mcpServerElicitation!({ threadId: oldCall.threadId,
-      turnId: oldCall.turnId, serverName: 'cindy', mode: 'form', message: 'Allow tool call',
+      turnId: oldCall.turnId, serverName: 'aibert', mode: 'form', message: 'Allow tool call',
       requestedSchema: {}, _meta: { codex_approval_kind: 'mcp_tool_call' } });
     expect(result.action).toBe('accept');
-    expect(policy).toHaveBeenLastCalledWith({ serverName: 'cindy', toolName: 'ghost_info',
+    expect(policy).toHaveBeenLastCalledWith({ serverName: 'aibert', toolName: 'ghost_info',
       toolParams: { ghost_id: 'current-plugin' } });
     await handle.close();
   });
 
   it.each(['auto-block', 'timeout', 'resolver-failure', 'no-resolver', 'user-denied'] as const)(
-    'preserves the MCP denial cause for Cindy without changing native approval: %s', async (cause) => {
+    'preserves the MCP denial cause for AIbert without changing native approval: %s', async (cause) => {
       const review = vi.fn<AutoReviewDelegate>(async () => ({ verdict: 'block', reason: 'secret reviewer content' }));
       const agent = new CodexAgent(createDeps({}, { reviewAutoPermissionAction: review, getMcpToolApprovalPolicy: () => 'prompt' }));
       const host = installFakeHost(agent);
@@ -17861,7 +17861,7 @@ describe('CodexAgent MCP thread context hooks', () => {
         return { kind: 'permission', behavior: 'deny', reason: cause === 'timeout' ? 'timeout' : 'User denied' };
       });
       const result = await host.getThreadHandlers()!.mcpServerElicitation!({ threadId: 'start-thread-id', turnId: 'denied-turn',
-        serverName: 'cindy', mode: 'form', message: 'Allow tool call', requestedSchema: {},
+        serverName: 'aibert', mode: 'form', message: 'Allow tool call', requestedSchema: {},
         _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'ghost_call', tool_params: { ghost_id: 'xd-xds', tool: 'xds_list_skills', args: {} } },
       });
       // Decline remains fail-closed. Adding a reason to content/_meta would not
@@ -17900,7 +17900,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const result = await handlers.mcpServerElicitation({
       threadId: 'start-thread-id',
       turnId: 'turn-1',
-      serverName: 'cindy_contacts',
+      serverName: 'aibert_contacts',
       mode: 'form',
       _meta: {
         codex_approval_kind: 'mcp_tool_call',
@@ -17912,7 +17912,7 @@ describe('CodexAgent MCP thread context hooks', () => {
 
     expect(result).toEqual({ action: 'accept', content: null, _meta: null });
     expect(policy).toHaveBeenCalledWith({
-      serverName: 'cindy_contacts',
+      serverName: 'aibert_contacts',
       toolParams: { name: 'contacts_search', args: { query: 'Carol' } },
     });
     await handle.close();
@@ -17961,14 +17961,14 @@ describe('CodexAgent MCP thread context hooks', () => {
       item: {
         id: 'contacts-call-1',
         type: 'mcpToolCall',
-        server: 'cindy_contacts',
+        server: 'aibert_contacts',
         tool: 'call_tool',
       },
     });
     const result = await handlers.mcpServerElicitation({
       threadId: 'start-thread-id',
       turnId: 'turn-wechat-mcp',
-      serverName: 'cindy_contacts',
+      serverName: 'aibert_contacts',
       mode: 'form',
       _meta: {
         codex_approval_kind: 'mcp_tool_call',
@@ -17987,7 +17987,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     expect(resolver.mock.calls[0]?.[0]).toMatchObject({
       kind: 'permission',
       toolUseId: 'contacts-call-1',
-      toolName: 'mcp:cindy_contacts',
+      toolName: 'mcp:aibert_contacts',
       suggestions: undefined,
     });
     handlers.itemStarted!({
@@ -17996,14 +17996,14 @@ describe('CodexAgent MCP thread context hooks', () => {
       item: {
         id: 'contacts-call-2',
         type: 'mcpToolCall',
-        server: 'cindy_contacts',
+        server: 'aibert_contacts',
         tool: 'call_tool',
       },
     });
     await handlers.mcpServerElicitation({
       threadId: 'start-thread-id',
       turnId: 'turn-wechat-mcp',
-      serverName: 'cindy_contacts',
+      serverName: 'aibert_contacts',
       mode: 'form',
       _meta: {
         codex_approval_kind: 'mcp_tool_call',
@@ -18023,7 +18023,7 @@ describe('CodexAgent MCP thread context hooks', () => {
         item: {
           id: itemId,
           type: 'mcpToolCall',
-          server: 'cindy_contacts',
+          server: 'aibert_contacts',
           tool: 'call_tool',
           status: 'completed',
         },
@@ -18035,7 +18035,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       item: {
         id: 'contacts-call-2',
         type: 'mcpToolCall',
-        server: 'cindy_contacts',
+        server: 'aibert_contacts',
         tool: 'call_tool',
         status: 'inProgress',
       },
@@ -18043,7 +18043,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     await handlers.mcpServerElicitation({
       threadId: 'start-thread-id',
       turnId: 'turn-wechat-mcp',
-      serverName: 'cindy_contacts',
+      serverName: 'aibert_contacts',
       mode: 'form',
       _meta: {
         codex_approval_kind: 'mcp_tool_call',
@@ -18076,10 +18076,10 @@ describe('CodexAgent MCP thread context hooks', () => {
     const resolver = vi.fn(async (req: InteractionRequest) => {
       expect(req).toMatchObject({
         kind: 'permission',
-        toolName: 'mcp:cindy_contacts',
+        toolName: 'mcp:aibert_contacts',
         title: 'Allow Codex to use contacts_delete?',
         input: {
-          serverName: 'cindy_contacts',
+          serverName: 'aibert_contacts',
           toolParams: { name: 'contacts_delete', args: { id: 'contact-1' } },
         },
       });
@@ -18097,7 +18097,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const request = {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
-      serverName: 'cindy_contacts',
+      serverName: 'aibert_contacts',
       mode: 'form' as const,
       _meta: {
         codex_approval_kind: 'mcp_tool_call',
@@ -18178,7 +18178,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const handlers = host.getThreadHandlers();
     if (!handlers?.mcpServerElicitation) throw new Error('expected mcpServerElicitation handler');
     const resolver = vi.fn(async (req: InteractionRequest) => {
-      expect(req).toMatchObject({ kind: 'permission', toolName: 'mcp:cindy_contacts' });
+      expect(req).toMatchObject({ kind: 'permission', toolName: 'mcp:aibert_contacts' });
       return { kind: 'permission' as const, behavior: 'deny' as const };
     });
     handle.setInteractionResolver(resolver);
@@ -18186,7 +18186,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const result = await handlers.mcpServerElicitation({
       threadId: 'start-thread-id',
       turnId: 'turn-1',
-      serverName: 'cindy_contacts',
+      serverName: 'aibert_contacts',
       mode: 'form',
       _meta: {
         codex_approval_kind: 'mcp_tool_call',
@@ -18227,7 +18227,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const responsePromise = handlers.mcpServerElicitation({
       threadId: 'start-thread-id',
       turnId: 'turn-1',
-      serverName: 'cindy_contacts',
+      serverName: 'aibert_contacts',
       mode: 'form',
       _meta: {
         codex_approval_kind: 'mcp_tool_call',
@@ -18643,7 +18643,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       workingDir: '/repo',
       permissionMode: 'auto',
     });
-    expect(handle.getAutoReviewOwner?.()).toBe('cindy');
+    expect(handle.getAutoReviewOwner?.()).toBe('aibert');
 
     const startParams = host.request.mock.calls.find(([method]) => method === Method.ThreadStart)?.[1] as {
       approvalPolicy?: string;
@@ -19008,7 +19008,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const steers = host.request.mock.calls.filter(([method]) => method === Method.TurnSteer);
     expect(steers).toHaveLength(1);
     expect(steers[0]?.[1]).toMatchObject({ threadId: params.threadId, expectedTurnId: params.turnId,
-      input: [{ type: 'text', text: expect.stringContaining('Cindy Auto-review denied this tool call: Keep the existing document.') }] });
+      input: [{ type: 'text', text: expect.stringContaining('AIbert Auto-review denied this tool call: Keep the existing document.') }] });
     handlers.itemCompleted?.({ threadId: params.threadId, turnId: params.turnId,
       item: { id: params.itemId, type: kind, status: 'declined', command: 'python3 rewrite.py', changes, aggregatedOutput: '' } });
     await handlers.commandExecutionApproval!({ ...params, itemId: 'second-item', command: 'python3 check.py', cwd: '/repo' });
@@ -19052,7 +19052,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     expect(steers).toHaveLength(scenario === 'turn-ended' ? 0 : 1);
     if (scenario === 'user') expect(JSON.stringify(steers)).toContain('User denied this tool call via Cindy');
     if (scenario === 'system') {
-      expect(JSON.stringify(steers)).toContain('Cindy could not approve');
+      expect(JSON.stringify(steers)).toContain('AIbert could not approve');
       // Native Codex calls every decline "user rejected"; the steer must say nobody answered in time.
       expect(JSON.stringify(steers)).toContain('the user did not reject it');
       expect(JSON.stringify(steers)).not.toContain('User denied');
@@ -19235,7 +19235,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     await handle.close();
   });
 
-  it('re-checks Ask and Full access after an in-flight Cindy auto-review', async () => {
+  it('re-checks Ask and Full access after an in-flight AIbert auto-review', async () => {
     const askReview = deferred<{ verdict: 'allow' }>();
     const askReviewer = vi.fn(() => askReview.promise);
     const askAgent = new CodexAgent(createDeps({}, { reviewAutoPermissionAction: askReviewer }));
@@ -19326,7 +19326,7 @@ describe('CodexAgent MCP thread context hooks', () => {
         if (!h?.mcpServerElicitation) throw new Error('missing MCP handlers');
         h.turnStarted?.({ threadId: 'start-thread-id', turn: { id: 'delegated-turn' } });
         const input = { name: 'schedule_create', args: { prompt: 'outside task scope' } };
-        const result = await h.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'delegated-turn', serverName: 'cindy_scheduler', mode: 'form', message: 'Allow tool call', requestedSchema: {},
+        const result = await h.mcpServerElicitation({ threadId: 'start-thread-id', turnId: 'delegated-turn', serverName: 'aibert_scheduler', mode: 'form', message: 'Allow tool call', requestedSchema: {},
           _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'call_tool', tool_params: input } });
         const allowed = scenario === 'ordinary' || (permissionMode === 'auto' ? scenario === 'allow' : scenario === 'confirmed');
         expect(result).toMatchObject({ action: allowed ? 'accept' : 'decline' });
@@ -19367,7 +19367,7 @@ describe('CodexAgent MCP thread context hooks', () => {
           : kind === 'file'
             ? h.fileChangeApproval({ threadId, turnId, itemId: 'review-item', grantRoot: null, changes: [{ path: '/repo/a.txt', kind: { type: 'add' }, diff: '+hello' }] })
             : kind === 'mcp'
-              ? h.mcpServerElicitation({ threadId, turnId, serverName: 'cindy_contacts', mode: 'form', message: 'Allow tool call', requestedSchema: {},
+              ? h.mcpServerElicitation({ threadId, turnId, serverName: 'aibert_contacts', mode: 'form', message: 'Allow tool call', requestedSchema: {},
                 _meta: { codex_approval_kind: 'mcp_tool_call', tool_name: 'call_tool', tool_params: { name: 'contacts_delete', args: { id: 'contact-1' } } } })
               : h.permissionsApproval({ threadId, turnId, itemId: 'review-item', permissions: { network: true } });
         await waitForExpectation(() => expect(reviewer).toHaveBeenCalledOnce());
@@ -19465,7 +19465,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     await handle.close();
   });
 
-  it('auto-approves safe fallback commands via the Cindy auto-review core without prompting', async () => {
+  it('auto-approves safe fallback commands via the AIbert auto-review core without prompting', async () => {
     const reviewAutoPermissionAction = vi.fn<AutoReviewDelegate>(async (_request) => ({ verdict: 'allow' as const }));
     const agent = new CodexAgent(createDeps({}, { reviewAutoPermissionAction }));
     const host = installFakeHost(agent);
@@ -19483,7 +19483,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     ));
     handle.setInteractionResolver(resolver);
 
-    // 只读 shell(命令行浏览器抓取)→ Cindy core 静默放行,不惊动 resolver(少打扰,模型无关)。
+    // 只读 shell(命令行浏览器抓取)→ AIbert core 静默放行,不惊动 resolver(少打扰,模型无关)。
     const safe = await handlers.commandExecutionApproval({
       threadId: 'start-thread-id', turnId: 'turn-1', itemId: 'cmd-safe', approvalId: 'a-safe',
       command: 'curl -sS https://example.com', cwd: '/repo',
@@ -19524,7 +19524,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       workingDir: '/repo',
       permissionMode: 'auto',
     });
-    // forceConfirmToolCall 恒 false:不靠宿主自带 policy 拦,专门验证 Cindy core 在无人值守下的兜底。
+    // forceConfirmToolCall 恒 false:不靠宿主自带 policy 拦,专门验证 AIbert core 在无人值守下的兜底。
     const policy: TurnPermissionPolicy = {
       origin: { kind: 'im', channel: 'wechat', taskId: 'task-danger' },
       confirmationSurface: 'desktop',
@@ -19685,7 +19685,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       review: { status: 'timedOut', riskLevel: null, userAuthorization: null, rationale: 'review timed out' },
       action: { type: 'networkAccess', target: 'https://example.com', host: 'example.com', protocol: 'https', port: 443 },
     });
-    expect(handle.getAutoReviewOwner?.()).toBe('cindy');
+    expect(handle.getAutoReviewOwner?.()).toBe('aibert');
     await handle.send({ type: 'user', content: 'Run the type checker' });
     const turnParams = host.request.mock.calls.find(([method]) => method === Method.TurnStart)?.[1] as {
       approvalPolicy?: string;
@@ -20325,7 +20325,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     expect(startParams.dynamicTools).toEqual([
       expect.objectContaining({
         type: 'function',
-        name: 'cindy__ask_user_question',
+        name: 'aibert__ask_user_question',
       }),
     ]);
     expect(startParams.dynamicTools?.[0]?.description).toContain('Prefer native request_user_input');
@@ -20350,7 +20350,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     expect(openAiParams.dynamicTools).toEqual([
       expect.objectContaining({
         type: 'function',
-        name: 'cindy__ask_user_question',
+        name: 'aibert__ask_user_question',
       }),
     ]);
 
@@ -20368,7 +20368,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     expect(xdParams.dynamicTools).toEqual([
       expect.objectContaining({
         type: 'function',
-        name: 'cindy__ask_user_question',
+        name: 'aibert__ask_user_question',
       }),
     ]);
 
@@ -21750,7 +21750,7 @@ describe('CodexAgent MCP thread context hooks', () => {
         id: 'dynamic-call-1',
         type: 'dynamicToolCall',
         namespace: null,
-        tool: 'cindy__ask_user_question',
+        tool: 'aibert__ask_user_question',
       },
     });
     let requestCount = 0;
@@ -21770,7 +21770,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       turnId: 'turn-1',
       callId: 'dynamic-call-1',
       namespace: null,
-      tool: 'cindy__ask_user_question',
+      tool: 'aibert__ask_user_question',
       arguments: {
         questions: [{
           header: 'Direction',
@@ -21865,7 +21865,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       turnId: 'turn-1',
       callId: 'dynamic-call-descendant',
       namespace: null,
-      tool: 'cindy__ask_user_question',
+      tool: 'aibert__ask_user_question',
       arguments: {
         questions: [{ header: 'Direction', question: 'Should I continue?' }],
       },
@@ -22014,7 +22014,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId,
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: {
         questions: [{ id: questionId, header: 'Direction', question }],
@@ -22070,7 +22070,7 @@ describe('CodexAgent MCP thread context hooks', () => {
           }, { requestId: 0 })
         : handlers.dynamicToolCall!({
             threadId: 'start-thread-id', turnId: 'turn-1', callId: 'question',
-            namespace: 'cindy', tool: 'ask_user_question',
+            namespace: 'aibert', tool: 'ask_user_question',
             arguments: { questions: [{ id: 'q', header: 'Choose', question: 'Choose?' }] },
           }, { requestId: 0 });
       return { handle, host, handlers, response };
@@ -22122,7 +22122,7 @@ describe('CodexAgent MCP thread context hooks', () => {
     const response = kind === 'native'
       ? handlers.requestUserInput!({ ...base, itemId: 'question',
           questions: [{ id: 'q', header: 'Scope', question: 'Choose?' }] }, { requestId: 0 })
-      : handlers.dynamicToolCall!({ ...base, callId: 'question', namespace: 'cindy', tool: 'ask_user_question',
+      : handlers.dynamicToolCall!({ ...base, callId: 'question', namespace: 'aibert', tool: 'ask_user_question',
           arguments: { questions: [{ id: 'q', question: 'Choose?' }] } }, { requestId: 0 });
     try {
       handlers.serverRequestResolved!({ threadId: base.threadId, requestId: 0 });
@@ -22346,7 +22346,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-joined',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: {
         questions: [{
@@ -22481,7 +22481,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-joined',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: {
         questions: [{
@@ -22608,7 +22608,7 @@ describe('CodexAgent MCP thread context hooks', () => {
         questions: [{ id: 'choice', header: 'Scope', question: 'Proceed?', options: [{ label: 'Yes' }] }] },
       { requestId: 0 });
     } else {
-      void handlers.dynamicToolCall?.({ ...base, callId: 'ask-1', namespace: 'cindy', tool: 'ask_user_question',
+      void handlers.dynamicToolCall?.({ ...base, callId: 'ask-1', namespace: 'aibert', tool: 'ask_user_question',
         arguments: { questions: [{ question: 'Proceed?', options: [{ label: 'Yes' }] }] } }, { requestId: 0 });
     }
     // Independent progress remains visible while the answer is pending.
@@ -22728,7 +22728,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-ask',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: {
         questions: [{
@@ -22803,7 +22803,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-ask-first',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: { questions: [{ question: 'First question?' }] },
     }, { requestId: 'req-ask-first' });
@@ -22811,7 +22811,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-ask-last',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: { questions: [{ question: 'Last question?' }] },
     }, { requestId: 'req-ask-last' });
@@ -22917,7 +22917,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-ask-fail',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: {
         questions: [{ question: 'Pick one' }],
@@ -22972,7 +22972,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-ask-fail-start',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: { questions: [{ question: 'Pick one' }] },
     }, { requestId: 'req-ask-fail-start' });
@@ -23018,7 +23018,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-ask-skip',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: { questions: [{ question: 'Pick one' }] },
     }, { requestId: 'req-ask-skip' });
@@ -23064,7 +23064,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-ask-resolver-error',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: { questions: [{ question: 'Pick one' }] },
     }, { requestId: 'req-ask-resolver-error' });
@@ -23181,7 +23181,7 @@ describe('CodexAgent MCP thread context hooks', () => {
       threadId: 'start-thread-id',
       turnId: 'turn-1',
       callId: 'item-ask-intent',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: { questions: [{ question: 'Pick one' }] },
     }, { requestId: 'req-ask-intent' });
@@ -26046,7 +26046,7 @@ describe('CodexAgent resume preparation', () => {
     });
     await expect(agent.startSession({ sessionId: 'strict-history', model: 'gpt-5.4',
       workingDir: '/repo', resumeSessionId: nativeId,
-      vendorOptions: { _cindyRequireNativeResume: true },
+      vendorOptions: { _aibertRequireNativeResume: true },
     })).rejects.toThrow(nativeId === '<failed>' ? 'valid Codex thread id' : 'Failed to resume Codex thread');
     expect(host.request.mock.calls.some(([method]) => method === Method.ThreadStart)).toBe(false);
   });
@@ -26097,7 +26097,7 @@ describe('CodexAgent resume preparation', () => {
     expect(startParams.developerInstructions).toContain('runtime developer instructions');
     expect(startParams.developerInstructions).toContain('user developer instructions');
     expect(startParams.dynamicTools).toEqual(expect.arrayContaining([
-      expect.objectContaining({ name: 'cindy__ask_user_question' }),
+      expect.objectContaining({ name: 'aibert__ask_user_question' }),
     ]));
     await handle.close();
   });
@@ -26122,7 +26122,7 @@ describe('CodexAgent resume preparation', () => {
         return { thread: { id, path: path.join(root, 'sessions', `${id}.jsonl`) }, model: (params as { model: string }).model };
       }
       return undefined;
-    }, { codexHome: root, userAgent: 'mock-codex/0.153.4', localCompactionProviderId: 'cindy_summary' });
+    }, { codexHome: root, userAgent: 'mock-codex/0.153.4', localCompactionProviderId: 'aibert_summary' });
     let handle: AgentSessionHandle | undefined;
     try {
       for (const model of ['gpt-5.6-sol', 'gpt-5.6-luna', 'gpt-6-astra']) {
@@ -26162,7 +26162,7 @@ describe('CodexAgent resume preparation', () => {
       ), { code: -32600, data: undefined });
       if (method === Method.ThreadResume) throw exactNoRolloutError();
       return undefined;
-    }, { localCompactionProviderId: 'cindy_summary' });
+    }, { localCompactionProviderId: 'aibert_summary' });
     const handle = await agent.startSession({ sessionId: 'unindexed-unused', resumeSessionId,
       model: 'gpt-6-astra', workingDir: '/repo' });
     expect(host.request.mock.calls.filter(([method]) => method === Method.ThreadStart)).toHaveLength(1);
@@ -26177,16 +26177,16 @@ describe('CodexAgent resume preparation', () => {
       resolveCodexThreadStorage: async () => ({ historyHome: root, sqliteHome: root, rolloutPath }),
       prepareCodexResumeSession: async () => undefined,
     }));
-    const thread = { id: resumeSessionId, path: rolloutPath, modelProvider: 'cindy_summary' };
+    const thread = { id: resumeSessionId, path: rolloutPath, modelProvider: 'aibert_summary' };
     const host = installFakeHost(agent, (method, params) => {
       if (method === 'thread/read') return { thread };
       if (method === Method.ThreadResume) return { thread, modelProvider: (params as { modelProvider: string }).modelProvider };
       return undefined;
-    }, { codexHome: root, localCompactionProviderId: 'cindy_summary' });
+    }, { codexHome: root, localCompactionProviderId: 'aibert_summary' });
     try {
       const handle = await agent.startSession({ sessionId: 'loaded-canonical', resumeSessionId, model: 'gpt-6-astra', workingDir: root });
       expect(handle.id).toBe(resumeSessionId);
-      expect(host.request.mock.calls.find(([method]) => method === Method.ThreadResume)?.[1]).toMatchObject({ modelProvider: 'cindy_summary' });
+      expect(host.request.mock.calls.find(([method]) => method === Method.ThreadResume)?.[1]).toMatchObject({ modelProvider: 'aibert_summary' });
       expect(host.request.mock.calls.filter(([method]) => method === Method.ThreadStart)).toHaveLength(0);
       await handle.close();
     } finally {
@@ -27022,7 +27022,7 @@ describe('CodexAgent.forkSdkSession', () => {
     else await expect(result).rejects.toBeInstanceOf(AgentNotAuthenticatedError);
   });
 
-  it.each(['indexed', 'lazy', 'legacy-agent-cipher'])('requests Cindy recovery before native forking (%s)', async (format) => {
+  it.each(['indexed', 'lazy', 'legacy-agent-cipher'])('requests AIbert recovery before native forking (%s)', async (format) => {
     const codexHome = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-indexed-fork-'));
     try {
       const agent = new CodexAgent(createDeps());
@@ -29660,7 +29660,7 @@ describe('CodexAgent turn lifecycle', () => {
     })).resolves.toEqual({ decision: 'accept' });
     await expect(handlers.mcpServerElicitation({
       ...child,
-      serverName: 'cindy_contacts',
+      serverName: 'aibert_contacts',
       mode: 'form',
       _meta: {
         codex_approval_kind: 'mcp_tool_call',
@@ -29702,7 +29702,7 @@ describe('CodexAgent turn lifecycle', () => {
     await expect(handlers.dynamicToolCall({
       ...child,
       callId: 'child-dynamic-call',
-      namespace: 'cindy',
+      namespace: 'aibert',
       tool: 'ask_user_question',
       arguments: {
         questions: [{
@@ -35919,7 +35919,7 @@ describe('CodexAgent context window reporting', () => {
       threadId: 'child-oversized-thread',
       turnId: 'child-turn',
       diff: '',
-      cindyOmitted: 'oversized',
+      aibertOmitted: 'oversized',
     });
     handlers.turnDiffUpdated?.({ threadId: 'start-thread-id', turnId: 'turn-oversized', diff: rootDiff });
 
@@ -38145,13 +38145,13 @@ describe('Codex idle reclamation probe', () => {
 });
 
 
-describe('expected Cindy helper readiness', () => {
+describe('expected AIbert helper readiness', () => {
   it.each([false, true])('reports a missing helper on startup (resume=%s)', async (resume) => {
     const agent = new CodexAgent(createDeps());
     const host = installFakeHost(agent, method => method === Method.McpServerStatusList
-      ? { data: [{ name: 'cindy_docs', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null }
+      ? { data: [{ name: 'aibert_docs', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null }
       : undefined, { buildSessionMcpConfig: () => ({
-        'mcp_servers.cindy_helper.url': 'http://127.0.0.1:47100/mcp/cindy_helper',
+        'mcp_servers.aibert_helper.url': 'http://127.0.0.1:47100/mcp/aibert_helper',
       }) });
     const handle = await agent.startSession({ sessionId: 'helper-check', sessionInstanceId: 'helper-instance',
       workingDir: '/repo', model: 'gpt-5.4',
@@ -38161,13 +38161,13 @@ describe('expected Cindy helper readiness', () => {
     const events = [];
     for await (const event of handle.events()) events.push(event);
     expect(events).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'error', data: expect.objectContaining({
-      code: 'CINDY_EXPECTED_HELPER_UNAVAILABLE', message: expect.stringContaining('cindy_helper'), isTerminal: false,
+      code: 'CINDY_EXPECTED_HELPER_UNAVAILABLE', message: expect.stringContaining('aibert_helper'), isTerminal: false,
     }) })]));
     expect(host.request.mock.calls.filter(([method]) => method === Method.McpServerStatusList).map(call => call.slice(0, 2))).toEqual([
       [Method.McpServerStatusList, expect.objectContaining({ threadId: resume ? 'resume-thread-id' : 'start-thread-id' })],
     ]);
     expect(events).toEqual(expect.arrayContaining([expect.objectContaining({
-      type: 'text', standaloneText: true, data: expect.objectContaining({ code: 'CINDY_EXPECTED_HELPER_UNAVAILABLE', text: expect.stringContaining('cindy_helper') }),
+      type: 'text', standaloneText: true, data: expect.objectContaining({ code: 'CINDY_EXPECTED_HELPER_UNAVAILABLE', text: expect.stringContaining('aibert_helper') }),
     })]));
     expect(host.request.mock.calls.some(([method]) => method === Method.TurnStart)).toBe(false);
     await agent.dispose();
@@ -38184,11 +38184,11 @@ describe('expected helper normal and failure boundaries', () => {
       const host = installFakeHost(agent, method => {
         if (method !== Method.McpServerStatusList) return undefined;
         if (mode === 'probe-error') throw new Error('sensitive transport details');
-        return { data: [{ name: 'cindy_helper', tools: mode === 'healthy'
+        return { data: [{ name: 'aibert_helper', tools: mode === 'healthy'
           ? { list_tools: {}, call_tool: {} } : mode === 'partial' ? { list_tools: {} } : {} }], nextCursor: null };
       }, { buildSessionMcpConfig: () => mode === 'absent' ? {} : ({
-        'mcp_servers.cindy_helper.command': 'synthetic-helper',
-        ...(mode === 'disabled' ? { 'mcp_servers.cindy_helper.enabled': false } : {}),
+        'mcp_servers.aibert_helper.command': 'synthetic-helper',
+        ...(mode === 'disabled' ? { 'mcp_servers.aibert_helper.enabled': false } : {}),
       }) });
       const handle = await agent.startSession({ sessionId: 'helper-boundaries',
         workingDir: '/repo', model: 'gpt-5.4' });
@@ -38324,7 +38324,7 @@ describe('unpublished Codex runtime cleanup', () => {
 // Plugin gateway outage: helper-only recovery missed an independently failed
 // cindy client. Exercise the same production send/Stop/owner fences for both
 // gateways (unit tier); the native fixture additionally checks ALL_TOOLS/calls.
-describe.each(['cindy_helper', 'cindy'])('failed expected %s recovery', serverName => {
+describe.each(['aibert_helper', 'aibert'])('failed expected %s recovery', serverName => {
   const threadId = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
   async function setup(state: string | null | (() => string | null), background: () => Promise<unknown> = async () => ({ data: [], nextCursor: null }), recover = true) {
     const agent = new CodexAgent(createDeps());
@@ -38336,18 +38336,18 @@ describe.each(['cindy_helper', 'cindy'])('failed expected %s recovery', serverNa
       }
       if (method === Method.ThreadBackgroundTerminalsList) return background();
       if (method === Method.McpServerStatusList) {
-        if ((params as { serverName?: string }).serverName === 'cindy_helper' && serverName === 'cindy') {
-          return { data: [{ name: 'cindy_helper', runtimeStatus: 'connected', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null };
+        if ((params as { serverName?: string }).serverName === 'aibert_helper' && serverName === 'aibert') {
+          return { data: [{ name: 'aibert_helper', runtimeStatus: 'connected', tools: { list_tools: {}, call_tool: {} } }], nextCursor: null };
         }
         return { data: [
           { name: serverName, runtimeStatus: resumes > 1 && recover ? 'connected' : typeof state === 'function' ? state() : state,
-            tools: serverName === 'cindy' ? { ghost_info: {}, ghost_call: {} } : { list_tools: {}, call_tool: {} } },
+            tools: serverName === 'aibert' ? { ghost_info: {}, ghost_call: {} } : { list_tools: {}, call_tool: {} } },
         ], nextCursor: null };
       }
       if (method === Method.TurnStart) return { turn: { id: 'helper-turn' } };
       return undefined;
     }, { buildSessionMcpConfig: () => ({
-      ...(serverName === 'cindy' ? { 'mcp_servers.cindy_helper.command': 'healthy-helper' } : {}),
+      ...(serverName === 'aibert' ? { 'mcp_servers.aibert_helper.command': 'healthy-helper' } : {}),
       [`mcp_servers.${serverName}.command`]: 'fixture-gateway',
     }) });
     const handle = await agent.startSession({ sessionId: 'helper-recovery', sessionInstanceId: 'helper-instance',
@@ -38372,7 +38372,7 @@ describe.each(['cindy_helper', 'cindy'])('failed expected %s recovery', serverNa
       for await (const event of handle.events()) events.push(event);
       const notices = events.filter(event => event.type === 'error' || event.standaloneText);
       const unavailable = { code: 'CINDY_EXPECTED_HELPER_UNAVAILABLE' };
-      expect(notices).toMatchObject(state === 'failed' && serverName === 'cindy_helper' ? [
+      expect(notices).toMatchObject(state === 'failed' && serverName === 'aibert_helper' ? [
         { type: 'error', data: unavailable },
         { type: 'text', standaloneText: true, data: unavailable },
       ] : []);
@@ -38503,11 +38503,11 @@ describe.each(['cindy_helper', 'cindy'])('failed expected %s recovery', serverNa
     const events = [];
     for await (const event of handle.events()) events.push(event);
     expect(events.filter(event => event.type === 'text' && event.standaloneText
-      && (event.data as { code?: string }).code === 'CINDY_EXPECTED_HELPER_UNAVAILABLE')).toHaveLength(serverName === 'cindy_helper' ? 1 : 0);
+      && (event.data as { code?: string }).code === 'CINDY_EXPECTED_HELPER_UNAVAILABLE')).toHaveLength(serverName === 'aibert_helper' ? 1 : 0);
     expect(host.request.mock.calls.filter(([m]) => m === Method.ThreadResume)).toHaveLength(1);
     const expectedProbes = finalState === 'failed' ? 3 : 2;
     const statusCalls = host.request.mock.calls.filter(([m]) => m === Method.McpServerStatusList);
-    expect(statusCalls).toHaveLength(expectedProbes * (serverName === 'cindy' ? 2 : 1));
+    expect(statusCalls).toHaveLength(expectedProbes * (serverName === 'aibert' ? 2 : 1));
     expect(statusCalls.filter(([, params]) => (params as { serverName?: string }).serverName === serverName))
       .toHaveLength(expectedProbes);
     await agent.dispose();
@@ -38575,14 +38575,14 @@ describe('expected helper runtime lifecycle', () => {
           if (resumeCount < 2) return { data: [], nextCursor: null };
           if (++recoveredChecks > 1 && mode === 'unverified') throw new Error('status unavailable');
           return { data: [
-            { name: 'cindy_scheduler', tools: { list_tools: {}, call_tool: {} } },
-            ...(mode === 'healthy' ? [{ name: 'cindy_helper', tools: { list_tools: {}, call_tool: {} } }] : []),
+            { name: 'aibert_scheduler', tools: { list_tools: {}, call_tool: {} } },
+            ...(mode === 'healthy' ? [{ name: 'aibert_helper', tools: { list_tools: {}, call_tool: {} } }] : []),
           ], nextCursor: null };
         }
         return undefined;
       }, { buildSessionMcpConfig: () => ({
-        'mcp_servers.cindy_scheduler.command': 'synthetic-scheduler',
-        'mcp_servers.cindy_helper.command': 'synthetic-helper',
+        'mcp_servers.aibert_scheduler.command': 'synthetic-scheduler',
+        'mcp_servers.aibert_helper.command': 'synthetic-helper',
       }) });
       const handle = await agent.startSession({ sessionId: 'helper-scheduler-recovery',
         resumeSessionId: threadId, workingDir: '/repo', model: 'gpt-5.4' });
@@ -38605,12 +38605,12 @@ describe('expected helper runtime lifecycle', () => {
     let threadSeq = 0;
     const host = installFakeHost(agent, (method, params) => {
       if (method === Method.ThreadStart) return { thread: { id: `helper-thread-${++threadSeq}` }, model: 'gpt-5.4' };
-      if (method === Method.McpServerStatusList) return { data: [{ name: 'cindy_helper', tools:
+      if (method === Method.McpServerStatusList) return { data: [{ name: 'aibert_helper', tools:
         (params as { threadId: string }).threadId === 'helper-thread-1' ? { list_tools: {}, call_tool: {} } : {} }], nextCursor: null };
       if (method === Method.TurnStart) return { turn: { id: 'helper-turn' } };
       return undefined;
     }, { codexHome: '/tmp/mock-codex-home', userAgent: 'codex/0.166.0', buildSessionMcpConfig: () => ({
-      'mcp_servers.cindy_helper.command': 'synthetic-helper',
+      'mcp_servers.aibert_helper.command': 'synthetic-helper',
     }) });
     const handle = await agent.startSession({ sessionId: 'helper-replacement', workingDir: '/repo', model: 'gpt-5.4' });
     await handle.setExtraDirs?.(['/shared-reference']);
@@ -38625,7 +38625,7 @@ describe('expected helper runtime lifecycle', () => {
     const events = [];
     for await (const event of handle.events()) events.push(event);
     expect(events.filter(event => event.type === 'error')).toEqual([
-      expect.objectContaining({ data: expect.objectContaining({ message: expect.stringContaining('cindy_helper'), isTerminal: false }) }),
+      expect.objectContaining({ data: expect.objectContaining({ message: expect.stringContaining('aibert_helper'), isTerminal: false }) }),
     ]);
     await agent.dispose();
   });

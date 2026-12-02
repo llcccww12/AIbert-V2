@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CINDY_BUILT_IN_SKILL_NAMES } from '../../shared/cindyBuiltInSkills';
+import { CINDY_BUILT_IN_SKILL_NAMES } from '../../shared/builtInSkillIdentity';
 const ACTIVE_BUNDLE_LINK = '.active';
 const VERSIONS_DIRECTORY = '.versions';
 function normalizeForCompare(value: string): string {

@@ -1,7 +1,7 @@
 /**
  * Persistent per-account queue and reconnect replayer for offline inbox actions on Mobile.
  * Uses AsyncStorage keyed by userId with a logout writeEpoch guard (same pattern as
- * mobileHomeListCache.ts) and shares all projection/replay rules via @cindy/maker-shared.
+ * mobileHomeListCache.ts) and shares all projection/replay rules via @aibert/maker-shared.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -15,15 +15,15 @@ import {
   type OfflineInboxIntent,
   type OfflineInboxReplayRejectReason,
   type OfflineInboxSessionSnapshot,
-} from '@cindy/maker-shared/offline-inbox-intent';
+} from '@aibert/maker-shared/offline-inbox-intent';
 import {
   isDeviceUnresponsiveRemoteError,
   isTransientRemoteError,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 import { isExplicitRemoteNotFoundError } from '@/session/newSessionWorktree';
 import type { RemoteSession } from '@/session/types';
 
-const STORAGE_KEY_PREFIX = 'cindy.offlineInboxIntents.v1.';
+const STORAGE_KEY_PREFIX = 'aibert.offlineInboxIntents.v1.';
 
 let activeUserId = '';
 let writeEpoch = 0;

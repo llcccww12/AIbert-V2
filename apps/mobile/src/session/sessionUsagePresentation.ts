@@ -7,7 +7,7 @@ import {
 } from "./remoteMoney";
 import type { RemoteSession } from "./types";
 import { quotaCountdown } from "./mobileModelRowPresentation";
-import { quotaLevelFromRemaining, type QuotaLevel } from "@cindy/maker-shared/quota-level";
+import { quotaLevelFromRemaining, type QuotaLevel } from "@aibert/maker-shared/quota-level";
 
 /**
  * Time left until a quota resets, used as the window label like the desktop status
@@ -85,7 +85,7 @@ export interface AccountUsageRow {
   label: string;
   value: string;
   detail?: string;
-  /** Shared quota rule (`@cindy/maker-shared/quota-level`): yellow at 30% left, red at 10%. */
+  /** Shared quota rule (`@aibert/maker-shared/quota-level`): yellow at 30% left, red at 10%. */
   level?: QuotaLevel;
 }
 

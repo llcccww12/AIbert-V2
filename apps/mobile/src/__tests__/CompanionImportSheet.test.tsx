@@ -158,7 +158,7 @@ it('rejects an oversized action before freezing the selection and can submit aft
   expect(h.submit).toHaveBeenCalledTimes(1);
   const request = h.submit.mock.calls[0]![2];
   expect(request.input).toMatchObject({ entryIds: [], avatarImageBase64: avatar });
-  const { parseRemoteActionInvokeRequest, REMOTE_RESOURCE_PROTOCOL_VERSION } = await import('@cindy/device-link');
+  const { parseRemoteActionInvokeRequest, REMOTE_RESOURCE_PROTOCOL_VERSION } = await import('@aibert/device-link');
   expect(parseRemoteActionInvokeRequest({ ...request, client: { protocolVersion: REMOTE_RESOURCE_PROTOCOL_VERSION, primitives: [] } })).not.toBeNull();
 });
 
@@ -217,7 +217,7 @@ it('submits sparse 100,000-entry choices using bounded actions with the original
   await act(async () => root!.render(createElement(CompanionImportSheet, { visible: true, deviceId: 'host', deviceName: 'Mac', online: true, onClose() {}, onCreated: h.created })));
   const click = async (text: string) => { await act(async () => [...container.querySelectorAll('button')].find(button => button.textContent === text)!.click()); };
   await click('Ada · Hermes'); await click('devices.companionImport.submit');
-  const { parseRemoteActionInvokeRequest, REMOTE_RESOURCE_PROTOCOL_VERSION } = await import('@cindy/device-link');
+  const { parseRemoteActionInvokeRequest, REMOTE_RESOURCE_PROTOCOL_VERSION } = await import('@aibert/device-link');
   expect(h.submit.mock.calls.length).toBeGreaterThan(2);
   let text = '';
   for (const call of h.submit.mock.calls) {

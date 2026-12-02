@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toCindyCatalog } from "../../../../tools/pi/catalog-format.mjs";
+import { toAIbertCatalog } from "../../../../tools/pi/catalog-format.mjs";
 import { readBundledCatalog } from "../../../../tools/pi/read-bundled-catalog.mjs";
 
 const model = {
@@ -24,17 +24,17 @@ describe("Pi source import", () => {
   it('imports the official MiMo V2.6 Chat switch without changing other routes', () => {
     const mimo = { ...model, id: 'mimo-v2.6-pro', provider: 'xiaomi',
       baseUrl: 'https://api.xiaomimimo.com/v1', thinkingLevelMap: { ...model.thinkingLevelMap, off: 'off' } };
-    const first = toCindyCatalog({ xiaomi: [mimo] }, 'fixture');
+    const first = toAIbertCatalog({ xiaomi: [mimo] }, 'fixture');
     expect(first.providers.xiaomi[0]).toMatchObject({ reasoning: true, thinkingToggle: true,
       efforts: [], defaultEffort: null, execution: { pi: { thinkingLevelMap: mimo.thinkingLevelMap } } });
-    expect(toCindyCatalog({ xiaomi: [mimo] }, 'fixture', { previous: first })).toEqual(first);
+    expect(toAIbertCatalog({ xiaomi: [mimo] }, 'fixture', { previous: first })).toEqual(first);
     // A later explicit negative capability must clear the retained switch.
-    expect(toCindyCatalog({ xiaomi: [{ ...mimo, reasoning: false }] }, 'updated', { previous: first })
+    expect(toAIbertCatalog({ xiaomi: [{ ...mimo, reasoning: false }] }, 'updated', { previous: first })
       .providers.xiaomi[0]).toMatchObject({ reasoning: false, thinkingToggle: false, efforts: [], defaultEffort: null });
     for (const changed of [{ ...mimo, baseUrl: 'https://proxy.example/v1' },
       { ...mimo, id: 'mimo-v2.7-pro' }, { ...mimo, api: 'openai-responses' },
       { ...mimo, provider: 'another-provider' }]) {
-      expect(toCindyCatalog({ [changed.provider]: [changed] }, 'fixture').providers[changed.provider][0])
+      expect(toAIbertCatalog({ [changed.provider]: [changed] }, 'fixture').providers[changed.provider][0])
         .toMatchObject({ efforts: ['high'] });
     }
   });
@@ -46,9 +46,9 @@ describe("Pi source import", () => {
     const stale = { ...model, provider: 'cerebras', id: 'gpt-oss-120b',
       baseUrl: 'https://api.cerebras.ai/v1', cost: { input: 0.35, output: 0.75, cacheRead: 0, cacheWrite: 0 } };
     const before = structuredClone(stale);
-    const previous = toCindyCatalog({ cerebras: [{ ...stale, cost: { ...stale.cost, cacheRead: 0.35 } }] }, 'before');
+    const previous = toAIbertCatalog({ cerebras: [{ ...stale, cost: { ...stale.cost, cacheRead: 0.35 } }] }, 'before');
     for (const options of [{}, { previous }]) {
-      const imported = toCindyCatalog({ cerebras: [stale] }, 'after', options);
+      const imported = toAIbertCatalog({ cerebras: [stale] }, 'after', options);
       expect(imported.providers.cerebras).toEqual(previous.providers.cerebras);
       expect(imported.source).toBe('pi');
     }
@@ -68,7 +68,7 @@ describe("Pi source import", () => {
       { ...stale, cost: { ...stale.cost, cacheRead: 0.1 } },
       { ...stale, cost: { input: 0.35, output: 0.75 } },
     ]) {
-      const imported = toCindyCatalog({ [input.provider]: [input] }, 'fixture');
+      const imported = toAIbertCatalog({ [input.provider]: [input] }, 'fixture');
       expect(imported.providers[input.provider][0].cost).toEqual(input.cost);
     }
   });
@@ -85,7 +85,7 @@ describe("Pi source import", () => {
     const errors: unknown[] = [];
     // Malformed external JSON bypasses the compile-time PiImportModel contract.
     const source = JSON.parse(JSON.stringify([null, argon]));
-    const imported = toCindyCatalog({ 'github-copilot': source }, 'fixture', { onError: error => errors.push(error) });
+    const imported = toAIbertCatalog({ 'github-copilot': source }, 'fixture', { onError: error => errors.push(error) });
     expect(errors).toHaveLength(1);
     const carbon = imported.providers['github-copilot'].find(row => row.id === 'gemini-4-carbon');
     expect(carbon).toEqual({ id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', upstream: argon.baseUrl,
@@ -94,11 +94,11 @@ describe("Pi source import", () => {
     expect(argon).toEqual(before);
     for (const changed of [{ ...argon, baseUrl: 'https://proxy.example' },
       { ...argon, api: 'anthropic-messages' }, { ...argon, provider: 'another-provider' }]) {
-      expect(toCindyCatalog({ [changed.provider]: [changed] }, 'fixture').providers[changed.provider])
+      expect(toAIbertCatalog({ [changed.provider]: [changed] }, 'fixture').providers[changed.provider])
         .not.toContainEqual(expect.objectContaining({ id: 'gemini-4-carbon' }));
     }
     const explicit = { ...argon, id: 'gemini-4-carbon', api: 'openai-responses', headers: {}, compat: {} };
-    const refreshed = toCindyCatalog({ 'github-copilot': [argon, explicit] }, 'fixture', { previous: imported });
+    const refreshed = toAIbertCatalog({ 'github-copilot': [argon, explicit] }, 'fixture', { previous: imported });
     expect(refreshed.providers['github-copilot'].find(row => row.id === explicit.id)?.execution.pi)
       .toMatchObject({ api: 'openai-responses', headers: {}, compat: {} });
   });
@@ -118,15 +118,15 @@ describe("Pi source import", () => {
     ];
     for (const [index, input] of inputs.entries()) {
       const before = structuredClone(input);
-      const first = toCindyCatalog({ [input.provider]: [input] }, 'fixture');
+      const first = toAIbertCatalog({ [input.provider]: [input] }, 'fixture');
       expect(first.providers[input.provider][0].execution.pi.api).toBe(index === 0 ? 'openai-responses' : input.api);
-      expect(toCindyCatalog({ [input.provider]: [input] }, 'fixture')).toEqual(first);
+      expect(toAIbertCatalog({ [input.provider]: [input] }, 'fixture')).toEqual(first);
       expect(input).toEqual(before);
     }
-    const previous = toCindyCatalog({ 'github-copilot': [{ ...astra,
+    const previous = toAIbertCatalog({ 'github-copilot': [{ ...astra,
       headers: { 'Copilot-Integration-Id': 'vscode-chat' }, compat: { supportsStore: false },
     }] }, 'before');
-    const refreshed = toCindyCatalog({ 'github-copilot': [astra] }, 'after', { previous });
+    const refreshed = toAIbertCatalog({ 'github-copilot': [astra] }, 'after', { previous });
     expect(refreshed.providers['github-copilot']).toEqual(previous.providers['github-copilot']);
   });
 
@@ -139,7 +139,7 @@ describe("Pi source import", () => {
       compat: { supportsStore: false, supportsDeveloperRole: false, supportsReasoningEffort: false },
     };
     const before = structuredClone(stale);
-    const catalog = toCindyCatalog({ 'github-copilot': [stale] }, 'fixture');
+    const catalog = toAIbertCatalog({ 'github-copilot': [stale] }, 'fixture');
     const corrected = catalog.providers['github-copilot'][0];
     expect(corrected.efforts).toEqual(['low', 'medium', 'high', 'xhigh', 'max']);
     expect(corrected.execution.pi).toEqual({
@@ -147,7 +147,7 @@ describe("Pi source import", () => {
       thinkingLevelMap: { off: null, minimal: null, low: 'low', medium: 'medium', high: 'high', xhigh: 'xhigh', max: 'max' },
       compat: { supportsOpenAIGrammarTools: true },
     });
-    expect(toCindyCatalog({ 'github-copilot': [stale] }, 'fixture', { previous: catalog })).toEqual(catalog);
+    expect(toAIbertCatalog({ 'github-copilot': [stale] }, 'fixture', { previous: catalog })).toEqual(catalog);
     expect(stale).toEqual(before);
   });
 
@@ -160,7 +160,7 @@ describe("Pi source import", () => {
     const providers = readBundledCatalog(
       shard(JSON.stringify({ "openai-completions": { "new-model": model } })),
     );
-    const result = toCindyCatalog(providers, "2026-09-12T00:00:00Z");
+    const result = toAIbertCatalog(providers, "2026-09-12T00:00:00Z");
     expect(result.providers["new-vendor"]).toMatchObject([
       {
         id: "new-model",
@@ -179,7 +179,7 @@ describe("Pi source import", () => {
       },
     ]);
     expect(result.providers["new-vendor"][0].cost).not.toHaveProperty("output");
-    expect(toCindyCatalog(providers, result.generatedAt)).toEqual(result);
+    expect(toAIbertCatalog(providers, result.generatedAt)).toEqual(result);
   });
   // Pi 1.x wraps each shard in a lazy `__esm` initializer and mixes image/classifier rows into
   // the same shard; the 0.x-only marker found no shards, so `--pi-bundle` could not import 1.x.
@@ -204,12 +204,12 @@ describe("Pi source import", () => {
   });
   it("does not copy credentials into the public catalog", () => {
     expect(() =>
-      toCindyCatalog(
+      toAIbertCatalog(
         { vendor: [{ ...model, baseUrl: "https://user:secret@example.test" }] },
         "now",
       ),
     ).toThrow("Credential-bearing");
-    const row = toCindyCatalog(
+    const row = toAIbertCatalog(
       {
         vendor: [
           {
@@ -226,9 +226,9 @@ describe("Pi source import", () => {
 
 
 it('retains partial upstream successes and previous rows without manufacturing negative capabilities', () => {
-  const previous = toCindyCatalog({ 'new-vendor': [model] }, 'before');
+  const previous = toAIbertCatalog({ 'new-vendor': [model] }, 'before');
   const errors: unknown[] = [];
-  const result = toCindyCatalog({ 'new-vendor': [
+  const result = toAIbertCatalog({ 'new-vendor': [
     { ...model, id: 'next-model', reasoning: undefined, input: undefined, contextWindow: undefined,
       supportsFastMode: false, supportsToolCalls: true },
     { ...model, api: '' },
@@ -243,30 +243,30 @@ it('retains partial upstream successes and previous rows without manufacturing n
 
 
 it('preserves an explicit unspecified default effort', () => {
-  expect(toCindyCatalog({ 'new-vendor': [{ ...model, defaultEffort: null }] }, 'now')
+  expect(toAIbertCatalog({ 'new-vendor': [{ ...model, defaultEffort: null }] }, 'now')
     .providers['new-vendor'][0]).toMatchObject({ efforts: ['high'], defaultEffort: null });
 });
 
 it('removes retired models only after a complete successful provider snapshot', () => {
-  const previous = toCindyCatalog({ 'new-vendor': [model, { ...model, id: 'retired-model' }] }, 'before');
-  const next = toCindyCatalog({ 'new-vendor': [model] }, 'after', { previous });
+  const previous = toAIbertCatalog({ 'new-vendor': [model, { ...model, id: 'retired-model' }] }, 'before');
+  const next = toAIbertCatalog({ 'new-vendor': [model] }, 'after', { previous });
   expect(next.providers['new-vendor'].map(row => row.id)).toEqual([model.id]);
-  expect(toCindyCatalog({ 'new-vendor': [] }, 'empty', { previous }).providers['new-vendor']).toEqual([]);
-  expect(toCindyCatalog({ 'new-vendor': [] }, 'incomplete', { previous, incompleteProviders: ['new-vendor'] })
+  expect(toAIbertCatalog({ 'new-vendor': [] }, 'empty', { previous }).providers['new-vendor']).toEqual([]);
+  expect(toAIbertCatalog({ 'new-vendor': [] }, 'incomplete', { previous, incompleteProviders: ['new-vendor'] })
     .providers['new-vendor']).toEqual(previous.providers['new-vendor']);
 });
 
 it('retains missing adapter fields on the same connection and accepts explicit replacements', () => {
-  const previous = toCindyCatalog({ 'new-vendor': [{ ...model, samplingParams: { temperature: 0.2 } }] }, 'before');
+  const previous = toAIbertCatalog({ 'new-vendor': [{ ...model, samplingParams: { temperature: 0.2 } }] }, 'before');
   const sparse = { ...model, thinkingLevelMap: undefined, compat: undefined, samplingParams: undefined };
-  const kept = toCindyCatalog({ 'new-vendor': [sparse] }, 'after', { previous }).providers['new-vendor'][0];
+  const kept = toAIbertCatalog({ 'new-vendor': [sparse] }, 'after', { previous }).providers['new-vendor'][0];
   expect(kept.execution.pi).toEqual(previous.providers['new-vendor'][0].execution.pi);
   expect(kept.efforts).toEqual(['high']);
-  const cleared = toCindyCatalog({ 'new-vendor': [{ ...sparse, thinkingLevelMap: {}, compat: {}, samplingParams: {} }] },
+  const cleared = toAIbertCatalog({ 'new-vendor': [{ ...sparse, thinkingLevelMap: {}, compat: {}, samplingParams: {} }] },
     'clear', { previous }).providers['new-vendor'][0];
   expect(cleared.execution.pi).toMatchObject({ thinkingLevelMap: {}, compat: {}, samplingParams: {} });
   for (const change of [{ api: 'anthropic-messages' }, { baseUrl: 'https://other.example/v1' }]) {
-    const moved = toCindyCatalog({ 'new-vendor': [{ ...sparse, ...change }] }, 'moved', { previous }).providers['new-vendor'][0];
+    const moved = toAIbertCatalog({ 'new-vendor': [{ ...sparse, ...change }] }, 'moved', { previous }).providers['new-vendor'][0];
     expect(moved.execution.pi).not.toHaveProperty('thinkingLevelMap');
     expect(moved.execution.pi).not.toHaveProperty('compat');
   }
@@ -277,7 +277,7 @@ it.each([
   { api: model.api, baseUrl: 'https://other.example/v1' },
   { api: model.api, baseUrl: undefined },
 ])('does not carry channel metadata across connection changes: %j', (connection) => {
-  const previous = toCindyCatalog({ 'new-vendor': [{
+  const previous = toAIbertCatalog({ 'new-vendor': [{
     ...model,
     nativeApi: 'openai-responses',
     supportsFastMode: true,
@@ -287,10 +287,10 @@ it.each([
     headers: { 'User-Agent': 'old-channel' },
   }] }, 'before');
   const sparse = { id: model.id, provider: model.provider, api: model.api, baseUrl: model.baseUrl };
-  const retained = toCindyCatalog({ 'new-vendor': [sparse] }, 'same', { previous }).providers['new-vendor'][0];
+  const retained = toAIbertCatalog({ 'new-vendor': [sparse] }, 'same', { previous }).providers['new-vendor'][0];
   expect(retained).toEqual(previous.providers['new-vendor'][0]);
 
-  const moved = toCindyCatalog({ 'new-vendor': [{ ...sparse, ...connection }] }, 'moved', { previous })
+  const moved = toAIbertCatalog({ 'new-vendor': [{ ...sparse, ...connection }] }, 'moved', { previous })
     .providers['new-vendor'];
   // Keep the discovered model usable, without presenting another channel's
   // price, native identity or capabilities as this connection's own metadata.
@@ -300,7 +300,7 @@ it.each([
     upstream: connection.baseUrl ?? '',
     execution: { pi: { api: connection.api } },
   }]);
-  const reported = toCindyCatalog({ 'new-vendor': [{ ...sparse, ...connection,
+  const reported = toAIbertCatalog({ 'new-vendor': [{ ...sparse, ...connection,
     cost: { input: 5 }, nativeApi: 'anthropic-messages', supportsFastMode: false,
   }] }, 'reported', { previous }).providers['new-vendor'][0];
   expect(reported).toMatchObject({ cost: { input: 5 }, nativeApi: 'anthropic-messages', supportsFastMode: false });

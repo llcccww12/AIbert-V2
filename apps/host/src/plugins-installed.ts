@@ -9,7 +9,8 @@
 
 import path from 'node:path';
 
-import { GhostManager, type GhostManagerOptions } from '../../desktop/src/main/cindy-brain/GhostManager.ts';
+import { GhostManager, type GhostManagerOptions } from '../../desktop/src/main/plugin-runtime/GhostManager.ts';
+import { locateInstalledGhostRepoRoot } from '../../desktop/src/main/plugin-runtime/repoRoot.ts';
 import { dataOwnerStorageKey } from '../../desktop/src/main/dataOwnerPath.ts';
 import type { InstalledGhost } from '../../desktop/src/shared/ghost.ts';
 
@@ -40,7 +41,7 @@ export function createHostGhostManager(options: HostGhostManagerOptions): GhostM
   const ownerKey = dataOwnerStorageKey(options.ownerId);
   const ownerRoot = path.join(options.userDataDir, 'owners', ownerKey);
   const manager = new GhostManager({
-    getRootDir: () => path.join(ownerRoot, 'cindy-brain'),
+    getRootDir: () => locateInstalledGhostRepoRoot(ownerRoot),
     getStateDir: () => path.join(ownerRoot, 'ghost-install-state'),
     getOwnerContextKey: () => ownerKey,
     getLocale: () => 'en',

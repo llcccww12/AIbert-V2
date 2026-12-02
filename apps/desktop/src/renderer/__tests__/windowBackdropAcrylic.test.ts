@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CINDY_ACRYLIC_WINDOW_BACKING } from '../../shared/windowBackdrop';
-import { cindyDark } from '../themes/builtin/cindy-dark';
-import { cindyLight } from '../themes/builtin/cindy-light';
+import { cindyDark } from '../themes/builtin/aibert-dark';
+import { cindyLight } from '../themes/builtin/aibert-light';
 
 const rendererRoot = resolve(__dirname, '..');
 const desktopSourceRoot = resolve(rendererRoot, '..');

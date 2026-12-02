@@ -3,7 +3,7 @@
 // instance: secret-free steps go over the private channel, keys only in the setup ticket.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 import { CLOUD_PROVIDER_SETTINGS_CHANNEL } from '../../../../shared/cloudProviderSettings';
 import type { ManagementItem } from '../../../../shared/settingsManagement';

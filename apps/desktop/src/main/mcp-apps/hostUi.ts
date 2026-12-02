@@ -3,7 +3,7 @@ import { MCP_APP_COMPOSER_ATTACHMENT_EVENT } from '../../shared/mcpApps.js';
 import { randomUUID } from 'node:crypto';
 import type { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { McpUiHostContext } from '@modelcontextprotocol/ext-apps/app-bridge';
-import { isInlineComposerAction } from '@cindy/plugin-protocol';
+import { isInlineComposerAction } from '@aibert/plugin-protocol';
 import { readPluginHostUi } from '../mcp-integrations/plugin-app-registry.js';
 import type { McpAppResourceBinding } from './host.js';
 import { activeOwnerScopeKey } from '../appSessionState.js';

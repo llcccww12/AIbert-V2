@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/model-providers';
+import type { AgentKind } from '@aibert/model-providers';
 import { GLM_REALTIME_FLASH } from './glmRealtimeDiscovery.js';
 import { alibabaSystemVoices } from './alibabaSpeechVoices.js';
 import { normalizeSpeechVoiceId, type SpeechVoice } from './voiceConversation.js';

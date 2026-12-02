@@ -22,8 +22,8 @@ import {
 } from '@/components/settings/UnifiedModelList';
 import { __resetForTest, setModelVisibilityOwner } from '@/state/modelVisibilityPrefs';
 
-import type { CatalogModel, ProviderView } from '@cindy/model-providers';
-import { BUNDLED_CATALOG, buildRegistry, buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse } from '@cindy/model-providers';
+import type { CatalogModel, ProviderView } from '@aibert/model-providers';
+import { BUNDLED_CATALOG, buildRegistry, buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse } from '@aibert/model-providers';
 
 function model(id: string, contextWindow = 100_000): CatalogModel {
   return { id, name: id, contextWindow, efforts: [], defaultEffort: null } as CatalogModel;
@@ -245,7 +245,7 @@ describe('停用轴(isRowDisabled / isCapabilityRow)', () => {
   });
 
   it('向量清单也合成能力行,可停用(否则停用轴有实现无入口)', () => {
-    // 派生侧(deriveCindyMediaConfig)一直按 isModelDisabled 过滤向量型号,但设置页
+    // 派生侧(deriveAIbertMediaConfig)一直按 isModelDisabled 过滤向量型号,但设置页
     // 此前只为 image/video 合成行 —— 用户没法单独拦住某个向量型号的付费调用,只能
     // 整家停用 XD(PR #1707 review)。
     const withEmbedding = {

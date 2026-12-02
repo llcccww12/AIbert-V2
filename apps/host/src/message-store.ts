@@ -1,7 +1,7 @@
 import { createMessageClearRecovery } from '../../desktop/src/main/localDb/messageClearRecovery.js';
 import { supersedeRetriedUserTurnWithPorts } from '../../desktop/src/main/localDb/retriedUserTurnSupersede.js';
 import { readVisiblePiUserEntry, patchMessageAgentMetaWithResultRow } from '../../desktop/src/main/localDb/messageMutations.js';
-import { removeRefs as removeMediaRefs, removeSessionAttachmentRefIfUnreferencedByLiveMessage } from '../../desktop/src/main/cindy-media/ledger.js';
+import { removeRefs as removeMediaRefs, removeSessionAttachmentRefIfUnreferencedByLiveMessage } from '../../desktop/src/main/local-media/ledger.js';
 import { recomputePrRefsForSession } from '../../desktop/src/main/git-context/prRefsStore.js';
 import { trackMessagePrRefs } from '../../desktop/src/main/localDb/messagePrRefs.js';
 import { createLogger } from '../../desktop/src/main/logger.js';

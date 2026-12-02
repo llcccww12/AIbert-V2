@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { PUSH_FORWARD_ALLOWLIST } from '@cindy/device-link';
+import { PUSH_FORWARD_ALLOWLIST } from '@aibert/device-link';
 import { createTurnExecutor } from './turn-executor.mjs';
 import { createHostUsageRecording } from './usage-recording.ts';
 import { PHASE1_UNFORWARDED_USAGE_CHANNELS, INTENTIONALLY_FORWARDED_USAGE_CHANNELS, withoutPhaseOneUsagePushes } from './usage-push-channels.ts';

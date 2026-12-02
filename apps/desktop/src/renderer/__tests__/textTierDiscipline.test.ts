@@ -15,8 +15,8 @@ import { join, relative, resolve, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { cindyDark } from '../themes/builtin/cindy-dark';
-import { cindyLight } from '../themes/builtin/cindy-light';
+import { cindyDark } from '../themes/builtin/aibert-dark';
+import { cindyLight } from '../themes/builtin/aibert-light';
 import '../themes/colors';
 import { resolveThemeValue } from '../themes/theme-service';
 import type { Theme } from '../themes/types';

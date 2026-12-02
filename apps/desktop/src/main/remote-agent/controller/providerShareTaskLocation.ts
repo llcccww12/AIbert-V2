@@ -1,5 +1,5 @@
 import { allocateShareAvailability, lookupShareAvailability, reportShareAvailabilityStatus } from '../../device-link/providerShareAvailability.js';
-import { parseProviderSharePeer, providerShareHostPeer, type RemoteAgentKind } from '@cindy/device-link';
+import { parseProviderSharePeer, providerShareHostPeer, type RemoteAgentKind } from '@aibert/device-link';
 
 import { getRemoteLinkCloseEpoch, openRemoteLink, remoteBackgroundInvoke } from '../../device-link/index.js';
 import { isCrossRegionProviderShareTarget, renewCrossRegionProviderShareLink } from '../../device-link/providerShareCrossRegion.js';

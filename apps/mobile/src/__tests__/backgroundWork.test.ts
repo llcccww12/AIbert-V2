@@ -72,7 +72,7 @@ afterEach(() => {
 
 describe('backgroundWork native adapter', () => {
   it('registers the Android headless task on module load and keeps it pending until native release', async () => {
-    expect(moduleFixtures.registeredKey).toBe('CindyBackgroundWork');
+    expect(moduleFixtures.registeredKey).toBe('AIbertBackgroundWork');
     expect(moduleFixtures.registeredTask).toBeTypeOf('function');
 
     let finish!: () => void;

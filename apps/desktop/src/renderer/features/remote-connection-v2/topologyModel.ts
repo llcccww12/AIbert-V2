@@ -10,7 +10,7 @@
  * 组内按名字排,往返刷新不挪位置。
  */
 
-import { isCindyApp, isMobilePlatform } from '@cindy/maker-shared/device-list';
+import { isAIbertApp, isMobilePlatform } from '@aibert/maker-shared/device-list';
 import { selfDeviceName } from '@/components/settings/deviceLabels';
 import type { DeviceLinkAgentNetPeerRouteView, DeviceLinkPeerPathPreference } from '../../../shared/deviceLinkIpc';
 
@@ -179,7 +179,7 @@ export function derivePeerNode(
   let attention: AttentionReason | null = null;
   if (online && unresponsive) attention = 'unresponsive';
   // 手机 / 平板是控制端,没有被控能力,不算「没开被控」。
-  else if (online && isCindyApp(d.app) && !isMobile && !d.remoteControlEnabled) attention = 'peer-control-off';
+  else if (online && isAIbertApp(d.app) && !isMobile && !d.remoteControlEnabled) attention = 'peer-control-off';
   const status: TopologyStatus = !online
     ? 'offline'
     : attention

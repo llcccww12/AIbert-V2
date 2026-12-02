@@ -1,6 +1,6 @@
-import { REMOTE_RESOURCE_GET_CHANNEL, REMOTE_RESOURCE_LIST_CHANNEL, type RemoteCollectionListResponse } from '@cindy/device-link';
-import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND } from '@cindy/maker-shared/botGroupChat';
-import { teammateChatActivity } from '@cindy/maker-shared/teammate-status';
+import { REMOTE_RESOURCE_GET_CHANNEL, REMOTE_RESOURCE_LIST_CHANNEL, type RemoteCollectionListResponse } from '@aibert/device-link';
+import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND } from '@aibert/maker-shared/botGroupChat';
+import { teammateChatActivity } from '@aibert/maker-shared/teammate-status';
 
 // Synthetic, process-local data for the ordinary --mock sidebar entry. No account or writes.
 const now = Date.now();

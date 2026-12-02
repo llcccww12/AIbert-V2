@@ -12,7 +12,7 @@ import {
   findSimilarWorkingDirectory, mkdirWorkingDirectory, realpathWorkingDirectory, statWorkingDirectory,
 } from '../../../desktop/src/main/workdir-probe-host/index.ts';
 import { getManagedWorktreeBasePath } from '../../../desktop/src/shared/managedWorktreePaths.ts';
-import { isCindyMakeWorktreePath } from '../../../desktop/src/main/cindy-make/sourcePaths.ts';
+import { isCindyMakeWorktreePath } from '../../../desktop/src/main/personal-build/sourcePaths.ts';
 import { getUserDataDir } from '../../../desktop/src/main/userDataPath.ts';
 import { throwIpcError } from '../../../desktop/src/main/utils/ipcValidate.ts';
 import { createLogger, type Logger } from '../../../desktop/src/main/logger.ts';

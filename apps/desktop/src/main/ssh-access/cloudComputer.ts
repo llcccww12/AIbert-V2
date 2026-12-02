@@ -4,8 +4,8 @@
  * Tencent instance metadata service. The managed pod/container instance (`--cloud-instance`, instance-runtime/config.ts)
  * is NOT a cloud guest; callers exclude it before asking. Shared by the desktop and the Node Host.
  */
-import { readCloudGuest } from '@cindy/auth-client/linux-cloud';
-import { isSshAccessHost } from '@cindy/device-link';
+import { readCloudGuest } from '@aibert/auth-client/linux-cloud';
+import { isSshAccessHost } from '@aibert/device-link';
 
 /** Verified on Lighthouse (2026-11-26). Instance-local, so it is fetched directly and never through a proxy. */
 export const TENCENT_PUBLIC_IPV4_URL = 'http://metadata.tencentyun.com/latest/meta-data/public-ipv4';

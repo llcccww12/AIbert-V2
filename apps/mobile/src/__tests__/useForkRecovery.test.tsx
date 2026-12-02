@@ -71,7 +71,7 @@ describe('phone fork recovery', () => {
   });
   it('preserves localized input-projection errors on a legacy host', async () => {
     capabilities.mockResolvedValue({});
-    const { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } = await import('@cindy/maker-shared/agent-input-projection');
+    const { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } = await import('@aibert/maker-shared/agent-input-projection');
     legacyFork.mockRejectedValueOnce(new Error(CODEX_RESUME_NOT_READY_WIRE_MESSAGE));
     const { result } = renderHook(() => useForkRecovery(input()));
     await act(async () => result.current.run('anchor'));
@@ -97,7 +97,7 @@ describe('phone fork recovery', () => {
   // Covers localized v1 Codex error & retry, NOT_FOUND clearing a deleted child's
   // saved status, and stable hook identity preventing full message-list redraws.
   it('shows localized Codex preparation error on v1 and releases the request for native retry', async () => {
-    const { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } = await import('@cindy/maker-shared/agent-input-projection');
+    const { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } = await import('@aibert/maker-shared/agent-input-projection');
     requestFork
       .mockRejectedValueOnce(new Error(`[CODEX_FORK_STATE_UNAVAILABLE] ${CODEX_RESUME_NOT_READY_WIRE_MESSAGE}`))
       .mockResolvedValueOnce({ state: 'complete', session: { id: 'retried-native' }, outcome: 'native' });

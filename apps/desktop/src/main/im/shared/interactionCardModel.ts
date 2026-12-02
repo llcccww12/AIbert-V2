@@ -8,7 +8,7 @@
  * (hook-control/interactions)。两边的 v1 简化规则(只渲染第一问、至多 6 个选项、
  * multiSelect 降级单选、plan 正文截断)与决策对象形状必须一致, 靠注释互相引用维持
  * 太脆。这里把「选项集 + 决策对象 + header/body 拆分」收进一处, 两侧只做渲染:
- *   - IM 侧渲染 @cindy/im InteractiveCardSpec(按钮 payload 是历史兼容契约);
+ *   - IM 侧渲染 @aibert/im InteractiveCardSpec(按钮 payload 是历史兼容契约);
  *   - hook 侧渲染 slack-hook-protocol 的按钮卡 + buttonId -> 决策映射。
  *
  * ask 的多题/多选打勾卡(仅支持卡片原地更新的 IM 渠道, 目前飞书)也出自这里:
@@ -28,7 +28,7 @@ import type {
   AskUserQuestionItem,
   InteractionDecision,
   InteractionRequest,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { isProviderShareCredentialSessionApproval } from '../../../shared/providerShareCredentialConsent';
 
 export type SessionPermissionRequest = Pick<

@@ -1,4 +1,4 @@
-import { projectionContainsInput, type InputDeliveryProjection } from "@cindy/device-link";
+import { projectionContainsInput, type InputDeliveryProjection } from "@aibert/device-link";
 import { isExplicitRemoteNotFoundError } from "./newSessionWorktree";
 import type { remoteSessionStore } from "./remoteSessionStore";
 import {

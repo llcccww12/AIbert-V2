@@ -14,7 +14,7 @@ import type {
   WorkspaceKind,
 } from '@/lib/ccAgent.types';
 import { ApiError } from '@/lib/httpClient';
-import { recoverForkRequest, type ForkRequest, type ForkReceipt, type ForkClientReceipt } from '@cindy/maker-shared/fork-request';
+import { recoverForkRequest, type ForkRequest, type ForkReceipt, type ForkClientReceipt } from '@aibert/maker-shared/fork-request';
 import { extractIpcError } from '@/utils/ipcError';
 // device-link 透明对等:fork / rewind 按 sessionId 来源路由(本机 → 本地 maker,
 // 远程 device-link 会话 → 隧道)。makerApiFor 是 channel 映射的唯一来源(手机版同此契约)。
@@ -23,7 +23,7 @@ import { extractIpcError } from '@/utils/ipcError';
 import { makerApiFor } from '@/lib/makerTransport';
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 import type { SessionReference } from '../../shared/sessionReference';
-import { patchSessionWithDeleteTarget, type SessionDeleteTarget } from '@cindy/maker-shared/device-link-contract';
+import { patchSessionWithDeleteTarget, type SessionDeleteTarget } from '@aibert/maker-shared/device-link-contract';
 import type { PLUGIN_ENGINE_AGENT_KIND } from '../../shared/pluginEngines';
 
 /**

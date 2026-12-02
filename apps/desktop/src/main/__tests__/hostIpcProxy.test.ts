@@ -19,7 +19,7 @@ vi.mock('electron', () => ({ BrowserWindow: { fromWebContents: mocks.fromWebCont
 
 import {
   HOST_IPC_ENTRIES, HOST_IPC_MANIFEST_TIMEOUT_MS, findHostIpcEntry, hostIpcFingerprint, type HostIpcEntry,
-} from '@cindy/maker-shared/host-ipc-registry';
+} from '@aibert/maker-shared/host-ipc-registry';
 
 import { createHostIpcProxy, registerHostIpcProxies, type HostIpcOwnerView } from '../host-ipc-proxy';
 import { mapIpcErrorToI18nKey } from '../../shared/ipcError';

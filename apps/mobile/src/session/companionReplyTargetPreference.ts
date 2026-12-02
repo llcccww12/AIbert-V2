@@ -6,7 +6,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const key = 'cindy.mobile.companion-reply-target.v1';
+const key = 'aibert.mobile.companion-reply-target.v1';
 let current = false;
 let loaded: Promise<void> | undefined;
 let revision = 0;

@@ -6,7 +6,7 @@
  * Platform API，401/403 也不得注销本来有效的订阅登录。无 key 时保留本地目录。
  */
 
-import { categorize, type Provider } from '@cindy/model-providers';
+import { categorize, type Provider } from '@aibert/model-providers';
 
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../appSessionState.js';
 import { createLogger, type Logger } from '../../logger.js';

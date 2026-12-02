@@ -1,12 +1,12 @@
 import { net } from 'electron';
-import type { PiBinaryUpdateFailureStage } from '@cindy/maker-core';
+import type { PiBinaryUpdateFailureStage } from '@aibert/maker-core';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { download } from '../downloader/index.js';
 import { createDownloadProgressReporter } from '../downloader/progressReporter.js';
 import type { DownloadProgress } from '../../shared/downloadProgress.js';
-import { extractMakeToolArchive } from '../cindy-make/toolArchive.js';
+import { extractMakeToolArchive } from '../personal-build/toolArchive.js';
 import { isBinaryVersionNotOlder, probeBinaryVersion } from './binary-version-probe.js';
 import { renameWithTransientRetry } from './pi-publish-rename.js';
 import { createLogger } from '../logger.js';

@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/agent-net-relay",
+  "name": "@aibert/agent-net-relay",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -20,8 +20,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@cindy/agent-net-protocol": "workspace:*",
-    "@cindy/device-link-sharing": "workspace:*",
+    "@aibert/agent-net-protocol": "workspace:*",
+    "@aibert/device-link-sharing": "workspace:*",
     "jose": "^6.2.2",
     "ws": "^8.18.3"
   },

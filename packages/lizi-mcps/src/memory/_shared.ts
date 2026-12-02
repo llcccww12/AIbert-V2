@@ -19,9 +19,9 @@ import {
   resolveMemoryScopeKey,
   type MakerMemoryManager,
   type MakerMemoryStore,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
-import type { MemoryToolResult } from '../cindy_memoryToolRegistry.js';
+import type { MemoryToolResult } from '../aibert_memoryToolRegistry.js';
 import type { MemoryMcpDeps } from '../types.js';
 import { classifyMemoryError } from './errors.js';
 

@@ -1500,7 +1500,7 @@ describe('managed config writers', () => {
       authMethod: 'key',
       identityFile,
       hostKeyAlias: 'cindy-device-abc123',
-      userKnownHostsFile: '~/.ssh/cindy_known_hosts',
+      userKnownHostsFile: '~/.ssh/aibert_known_hosts',
       strictHostKeyChecking: true,
     }), mainConfig, managedConfig);
     await addManagedHostWithInclude(host({ id: 'plain' }), mainConfig, managedConfig);
@@ -1519,7 +1519,7 @@ describe('managed config writers', () => {
       `IdentityFile "${identityFile.replace(/\\/g, '\\\\')}"`,
       'IdentitiesOnly yes',
       'HostKeyAlias cindy-device-abc123',
-      'UserKnownHostsFile ~/.ssh/cindy_known_hosts',
+      'UserKnownHostsFile ~/.ssh/aibert_known_hosts',
       'StrictHostKeyChecking yes',
       'CheckHostIP no',
     ]);
@@ -1539,7 +1539,7 @@ describe('managed config writers', () => {
     await fs.writeFile(mainConfig, `Include ${managedConfig}\n`);
     const pinned = host({
       id: 'cindy-studio', hostname: '203.0.113.7', authMethod: 'key', identityFile: '/keys/id_ed25519',
-      hostKeyAlias: 'cindy-device-abc123', userKnownHostsFile: '~/.ssh/cindy_known_hosts', strictHostKeyChecking: true,
+      hostKeyAlias: 'cindy-device-abc123', userKnownHostsFile: '~/.ssh/aibert_known_hosts', strictHostKeyChecking: true,
     });
     await addManagedHost(pinned, managedConfig);
     // A Settings edit never carries the pin.
@@ -1562,7 +1562,7 @@ describe('managed config writers', () => {
     await fs.writeFile(mainConfig, `Include ${managedConfig}\n`);
     const pinned = host({
       id: 'cindy-studio', hostname: '203.0.113.7', authMethod: 'key', identityFile: '/keys/id_ed25519',
-      hostKeyAlias: 'cindy-device-abc123', userKnownHostsFile: '~/.ssh/cindy_known_hosts', strictHostKeyChecking: true,
+      hostKeyAlias: 'cindy-device-abc123', userKnownHostsFile: '~/.ssh/aibert_known_hosts', strictHostKeyChecking: true,
     });
     await addManagedHost(host({ id: 'before' }), managedConfig);
     await addManagedHost(pinned, managedConfig);

@@ -1,5 +1,5 @@
 import { ErrorNotice } from '@/components/ErrorNotice';
-import { REMOTE_RESOURCE_INVOKE_CHANNEL, REMOTE_RESOURCE_PROTOCOL_VERSION } from '@cindy/device-link';
+import { REMOTE_RESOURCE_INVOKE_CHANNEL, REMOTE_RESOURCE_PROTOCOL_VERSION } from '@aibert/device-link';
 import { Host, List, ListItem, Text as NativeText } from '@expo/ui';
 import { List as SwiftUIList } from '@expo/ui/swift-ui';
 import { scrollContentBackground } from '@expo/ui/swift-ui/modifiers';

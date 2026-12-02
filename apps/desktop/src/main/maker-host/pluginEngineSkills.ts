@@ -9,7 +9,7 @@
  */
 
 import path from 'node:path';
-import { canonicalSkillPath, snapshotDisabledSkillPaths, type ListCustomizationsOptions, type ListCustomizationsResult, type PluginEngineBriefingSkill } from '@cindy/maker-core';
+import { canonicalSkillPath, snapshotDisabledSkillPaths, type ListCustomizationsOptions, type ListCustomizationsResult, type PluginEngineBriefingSkill } from '@aibert/maker-core';
 
 export interface PluginEngineSkillPorts {
   listManagedSkills(): Promise<ReadonlyArray<{ name: string; description?: string; path?: string }>>;

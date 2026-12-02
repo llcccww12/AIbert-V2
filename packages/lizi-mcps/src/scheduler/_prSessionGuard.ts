@@ -1,4 +1,4 @@
-import { schedulePrTriggers, type Schedule, type Scheduler } from '@cindy/maker-scheduler';
+import { schedulePrTriggers, type Schedule, type Scheduler } from '@aibert/maker-scheduler';
 import type { SchedulerMcpDeps } from '../types.js';
 import { qualifyRemoteSessionIds } from './_devices.js';
 

@@ -1,4 +1,4 @@
-import { parsePluginAppearancePatch, type PluginAppearancePatch, type PluginAppearanceFont } from '@cindy/plugin-protocol/appearance';
+import { parsePluginAppearancePatch, type PluginAppearancePatch, type PluginAppearanceFont } from '@aibert/plugin-protocol/appearance';
 
 /** Data shared by theme defaults and the Host's fixed appearance capabilities. */
 export interface AppearanceDefinition extends Omit<PluginAppearancePatch, 'theme'> {

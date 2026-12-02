@@ -33,7 +33,7 @@ import { isSecondaryWindow } from '@/lib/secondaryWindow';
 import { isSidebarWindow } from '@/lib/sidebarWindow';
 import { schedulePluginCatalogPrewarm } from '@/features/plugin/lib/prewarmPluginCatalog';
 import { installGithubStarPrompt } from '@/lib/githubStarPrompt';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { createGithubStarPromptEnvironment } from '@/lib/githubStarPromptHost';
 import { ToastContainer } from '@/components/ui/toast';
 import { LegacyMigrationDialog } from '@/components/auth/LegacyMigrationDialog';
@@ -41,14 +41,14 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ConfirmDialogProvider } from '@/components/ui/confirm-dialog-provider';
 import { FindInPageBar } from '@/components/find-in-page/FindInPageBar';
 import { ProjectAutomationNotifyBridge } from '@/features/scheduler/components/ProjectAutomationNotifyBridge';
-import { GhostConfirmDialogHost } from '@/cindy-brain/GhostConfirmDialogHost';
-import { GhostFormDialogHost } from '@/cindy-brain/GhostFormDialogHost';
-import { PluginModelPickerHost } from '@/cindy-brain/PluginModelPickerHost';
+import { GhostConfirmDialogHost } from '@/plugin-runtime/GhostConfirmDialogHost';
+import { GhostFormDialogHost } from '@/plugin-runtime/GhostFormDialogHost';
+import { PluginModelPickerHost } from '@/plugin-runtime/PluginModelPickerHost';
 import { LocalAgentConfirmationHost } from '@/components/LocalAgentConfirmationHost';
-import { ForgeOidcInstallConfirmHost } from '@/cindy-brain/ForgeOidcInstallConfirmHost';
-import { GhostInstallConsentHost } from '@/cindy-brain/GhostInstallConsentHost';
-const PluginUiHost = lazy(() => import('@/cindy-brain/PluginUiHost').then(module => ({ default: module.PluginUiHost })));
-import { PluginUiProvider } from '@/cindy-brain/PluginUiContributions';
+import { ForgeOidcInstallConfirmHost } from '@/plugin-runtime/ForgeOidcInstallConfirmHost';
+import { GhostInstallConsentHost } from '@/plugin-runtime/GhostInstallConsentHost';
+const PluginUiHost = lazy(() => import('@/plugin-runtime/PluginUiHost').then(module => ({ default: module.PluginUiHost })));
+import { PluginUiProvider } from '@/plugin-runtime/PluginUiContributions';
 import { SetupMigrationHost } from '@/features/setup-migration/SetupMigrationHost';
 import { PluginPublisherConfirmHost } from '@/features/plugin/PluginPublisherConfirmHost';
 import { GithubSetupRequestHost } from '@/features/cc-agent/GithubSetupRequestHost';
@@ -104,7 +104,7 @@ import {
   workerPermissionOverride,
   writeWorkerCreationPrefs,
 } from '@/state/workerCreationPrefs';
-import type { OrcaWorkerRolesMutation } from '@cindy/device-link';
+import type { OrcaWorkerRolesMutation } from '@aibert/device-link';
 import type { Effort } from '@/lib/userPreferences.types';
 
 import { router } from './router';

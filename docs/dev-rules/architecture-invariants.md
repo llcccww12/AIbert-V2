@@ -91,8 +91,8 @@ kind 隐藏）；根横排里包着 `chat-main` 的那块是唯一的弹性区�
 - **已成对的文件一起维护。** 桌面文件与 `*Core.ts` 等共用主体成对时，新逻辑写进主体，桌面只做接线。
 - **给共用主体新增依赖或端口，两个启动器都要接。** 只改桌面装配，桌面的类型检查和测试都会
   通过，Host 却要到运行时才报错。
-- **改完共用主体运行 Host 的测试和类型检查：** `pnpm --filter @cindy/host test` 与
-  `pnpm --filter @cindy/host typecheck`；CI 会在相关改动上执行同样的两项。
+- **改完共用主体运行 Host 的测试和类型检查：** `pnpm --filter @aibert/host test` 与
+  `pnpm --filter @aibert/host typecheck`；CI 会在相关改动上执行同样的两项。
 
 测试不读取运行者真实的个人目录，见[凭证不入仓](./credentials-and-local-storage.md#凭证不入仓)；
 此外，取个人目录的地方给替身（如 `os.homedir()` 的替身）并在用例结束时复原，不要只改环境变量

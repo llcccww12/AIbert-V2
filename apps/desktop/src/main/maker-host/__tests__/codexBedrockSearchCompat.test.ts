@@ -1,6 +1,6 @@
 import { createServer, type ServerResponse } from 'node:http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createAnthropicCompatProxy, type ProxyHandle } from '@cindy/anthropic-compat-proxy';
+import { createAnthropicCompatProxy, type ProxyHandle } from '@aibert/anthropic-compat-proxy';
 import { createCodexBedrockSearchCompatibilityRule } from '../codex-bedrock-search-compat.js';
 
 const rejection = JSON.stringify({ error: {

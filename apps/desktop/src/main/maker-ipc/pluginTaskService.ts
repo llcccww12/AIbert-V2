@@ -1,16 +1,16 @@
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
-import type { Session } from '@cindy/maker-core';
-import type { UpdatePluginPageTask } from '@cindy/plugin-protocol';
+import type { Session } from '@aibert/maker-core';
+import type { UpdatePluginPageTask } from '@aibert/plugin-protocol';
 import { normalizeWorkingDirForComparison } from '../../shared/workingDir.js';
 import { GHOST_ERRAND_PERMISSION_MODES, type GhostErrandPermissionMode } from '../../shared/ghost.js';
 import type { PluginPageTaskView, PluginImProjectOverride, PluginTaskMessageRelay, PluginTaskPermissionMode, PluginTaskRoute, PluginTaskRun, PluginTaskView, PluginTeamPlan } from '../../shared/pluginTasks.js';
 import { isPluginTaskPermissionMode, isPluginTeamPlanWithinBudget, PLUGIN_TASK_FOLLOW_UP_MS, PLUGIN_TASK_RECEIPT_MAX_JSON_CHARS, PLUGIN_TASK_RUN_PREVIEW_MAX_CHARS } from '../../shared/pluginTasks.js';
-import { stripInternalWebCitations } from '@cindy/maker-shared/internal-citation';
-import { readMessageSourcePluginRelay } from '@cindy/maker-shared/message-source';
+import { stripInternalWebCitations } from '@aibert/maker-shared/internal-citation';
+import { readMessageSourcePluginRelay } from '@aibert/maker-shared/message-source';
 import type { PluginMessageAttachment } from '../../shared/pluginAttachments.js';
-import { withParsedPluginMessageAttachments, type PluginMessageItem } from '../cindy-media/pluginMessageAttachments.js';
-import { DEFAULT_DRAFT_SESSION_TITLE } from '@cindy/maker-shared/session-title';
+import { withParsedPluginMessageAttachments, type PluginMessageItem } from '../local-media/pluginMessageAttachments.js';
+import { DEFAULT_DRAFT_SESSION_TITLE } from '@aibert/maker-shared/session-title';
 import {
   isSameSessionExecution,
   queuedInputBelongsTo,

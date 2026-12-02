@@ -1,7 +1,7 @@
 import { BookOpen, Brain } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { botLearningRows } from '@cindy/maker-shared/bot-learning';
+import { botLearningRows } from '@aibert/maker-shared/bot-learning';
 import { CHAT_BUBBLE_COLUMN_CLASS } from '@/components/chat/ChatBubble';
 import { cn } from '@/lib/utils';
 

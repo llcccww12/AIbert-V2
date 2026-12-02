@@ -1,4 +1,4 @@
-// cindy_browser provider 的 __mcpSessionId 注入契约:
+// aibert_browser provider 的 __mcpSessionId 注入契约:
 //  - sessionId 必须在 tool-call 时解析(AsyncLocalStorage 优先,闭包 ctx 兜底),
 //    不能在 server factory 期绑死 —— Codex HTTP bridge 的 factory 阶段 ctx 是
 //    全局空值,绑死会让 Codex agent 的浏览器请求退回 host 端 UI-焦点推断,
@@ -37,7 +37,7 @@ function buildWrappedRuntime(factoryCtx: {
   const innerCall = vi.fn(async (req: unknown) => ({ ok: true, req }));
   const provider = createLiziMcpProviders({
     browser: { getRuntime: () => ({ call: innerCall }) as never },
-  }).find((p) => p.name === 'cindy_browser');
+  }).find((p) => p.name === 'aibert_browser');
   expect(provider).toBeDefined();
   provider!.toClaudeSdkConfig(factoryCtx);
   // 恰好一条:配合 beforeEach 的清空,断言本次 factory 调用就是这条 deps 的来源,
@@ -46,7 +46,7 @@ function buildWrappedRuntime(factoryCtx: {
   return { runtime: capturedDeps[0]!.getRuntime(), innerCall };
 }
 
-describe('cindy_browser provider — __mcpSessionId 注入', () => {
+describe('aibert_browser provider — __mcpSessionId 注入', () => {
   // Unit, #9825 / 4546519902: a plugin has no task bucket. The existing task
   // attribution cases missed RSB's UI-focus fallback for this new caller.
   it.each([
@@ -56,7 +56,7 @@ describe('cindy_browser provider — __mcpSessionId 注入', () => {
     const innerCall = vi.fn(async (request: unknown) => ({ ok: true, request }));
     const provider = createLiziMcpProviders({ browser: {
       getRuntime: () => ({ call: innerCall }) as never, getBackendKind: () => backend,
-    } }).find(item => item.name === 'cindy_browser')!;
+    } }).find(item => item.name === 'aibert_browser')!;
     const context: LiziMcpSessionContext = { agentKind: 'claude-code', workingDir: '',
       ...(caller === 'plugin' ? { hostCaller: { kind: 'plugin', pluginId: 'browser-test', dataOwnerId: 'owner', ownerGeneration: 1 } } : {}) };
     context.getSessionContext = () => context;
@@ -81,7 +81,7 @@ describe('cindy_browser provider — __mcpSessionId 注入', () => {
     }));
     const provider = createLiziMcpProviders({ browser: {
       getRuntime: () => ({ call: vi.fn() }) as never, recipeFiles,
-    } }).find(p => p.name === 'cindy_browser')!;
+    } }).find(p => p.name === 'aibert_browser')!;
     provider.toClaudeSdkConfig({ agentKind: 'codex', workingDir: '' });
     for (const sessionId of ['first-task', 'second-task']) {
       await runWithLiziMcpSessionContext({ agentKind: 'codex', workingDir: '', sessionId },

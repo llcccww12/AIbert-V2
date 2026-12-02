@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 /**
  * 为依赖远端一次性快照的页面提供有意义的重试代次。

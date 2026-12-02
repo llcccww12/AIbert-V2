@@ -1,5 +1,5 @@
-import { createDirectRtcRuntime, createDirectRuntimeHost } from '@cindy/device-link';
-import { createAgentNetRtcHost, createDomAgentNetRtcRuntime } from '@cindy/agent-net/portable';
+import { createDirectRtcRuntime, createDirectRuntimeHost } from '@aibert/device-link';
+import { createAgentNetRtcHost, createDomAgentNetRtcRuntime } from '@aibert/agent-net/portable';
 import type { DirectLinkHostApi } from '../shared/directLink';
 import { createRtcTrafficObserver } from './rtcTraffic';
 

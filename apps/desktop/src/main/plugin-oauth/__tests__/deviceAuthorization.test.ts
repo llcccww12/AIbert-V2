@@ -3,13 +3,13 @@ import {
   parseDeviceAuthorizationUrl,
   parsePluginDeviceOffer,
   parsePluginOauthRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { OauthTransactions } from '../transactions.js';
 import { OauthBox } from '../box.js';
 import { openDeviceAuthorizationCard } from '../deviceCard.js';
 import { assistPluginOauth } from '../controller.js';
 import { copyPrivateDeviceCode } from '../deviceCodeClipboard.js';
-import { GhostSetupInteractionBridge } from '../../cindy-brain/ghostSetupInteractionBridge.js';
+import { GhostSetupInteractionBridge } from '../../plugin-runtime/ghostSetupInteractionBridge.js';
 
 const url = 'https://provider.example/device?code=synthetic-private-code';
 const cleanup: Array<() => void> = [];

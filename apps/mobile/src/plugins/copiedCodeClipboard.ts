@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import { remotePresentation } from "../../modules/cindy-remote-presentation/src";
+import { remotePresentation } from "../../modules/aibert-remote-presentation/src";
 
 interface CopiedCode {
   code: string;

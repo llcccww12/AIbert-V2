@@ -11,7 +11,7 @@
  * - 实测耗时：单独运行不到 1 秒（pnpm exec vitest run src/renderer/features/model-groups/__tests__/sourceRouteProviders.test.ts）。
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
 
 import { visiblePluginEngineChoices, type PluginEngineChoice } from '@/lib/pluginEngineSelection';
 import type { ModelGroupsConfig } from '../../../../shared/modelGroups';
@@ -679,7 +679,7 @@ describe('modelGroupsClient refresh/save race', () => {
     };
     const agyCandidate = {
       agentKind: 'acp' as const,
-      providerId: 'acp-plugin:_root__cindy-antigravity-acp:agy',
+      providerId: 'acp-plugin:_root__aibert-antigravity-acp:agy',
       model: 'gemini-4-neon',
       agentDeviceId: 'share:dash-agy',
     };

@@ -8,8 +8,8 @@ import type {
   RemoteResourceGetRequest,
   RemoteResourceManifestRequest,
   RemoteResourceManifestResponse,
-} from '@cindy/device-link';
-import { REMOTE_RESOURCE_PROTOCOL_VERSION } from '@cindy/device-link';
+} from '@aibert/device-link';
+import { REMOTE_RESOURCE_PROTOCOL_VERSION } from '@aibert/device-link';
 
 export interface RemoteResourceHostContext {
   /** Server-stamped device id. Providers may use it for per-controller view state, never auth. */

@@ -13,10 +13,10 @@ import {
 } from "../shared/desktop-dev-region.mjs";
 
 test("desktop shared userData follows the region identity", () => {
-  assert.equal(desktopUserDataDirNameForRegion(), "CindyGlobal");
-  assert.equal(desktopUserDataDirNameForRegion("global"), "CindyGlobal");
+  assert.equal(desktopUserDataDirNameForRegion(), "AIbertGlobal");
+  assert.equal(desktopUserDataDirNameForRegion("global"), "AIbertGlobal");
   assert.equal(desktopUserDataDirNameForRegion("cn"), "Cindy");
-  assert.equal(desktopUserDataDirNameForRegion("dev"), "CindyDev");
+  assert.equal(desktopUserDataDirNameForRegion("dev"), "AIbertDev");
   assert.throws(
     () => desktopUserDataDirNameForRegion("us"),
     /expected cn, global or dev/,
@@ -26,7 +26,7 @@ test("desktop shared userData follows the region identity", () => {
 test("desktop userData path follows platform appData rules and selected region", () => {
   assert.equal(
     desktopUserDataDirForRegion("global", "darwin", {}, "/Users/tester"),
-    "/Users/tester/Library/Application Support/CindyGlobal",
+    "/Users/tester/Library/Application Support/AIbertGlobal",
   );
   assert.equal(
     desktopUserDataDirForRegion(
@@ -44,20 +44,20 @@ test("desktop userData path follows platform appData rules and selected region",
       { APPDATA: "C:\\Users\\tester\\AppData\\Roaming" },
       "C:\\Users\\tester",
     ),
-    "C:\\Users\\tester\\AppData\\Roaming\\CindyDev",
+    "C:\\Users\\tester\\AppData\\Roaming\\AIbertDev",
   );
 });
 
 test("desktop dev region defaults to global and keeps the legacy env fallback", () => {
   assert.equal(resolveDesktopDevRegion([], {}), "global");
-  assert.equal(resolveDesktopDevRegion([], { CINDY_AUTH_REGION: "cn" }), "cn");
+  assert.equal(resolveDesktopDevRegion([], { AIBERT_AUTH_REGION: "cn" }), "cn");
 });
 
 test("desktop dev region accepts both CLI forms and overrides the legacy env", () => {
   assert.equal(resolveDesktopDevRegion(["--region=global"], {}), "global");
   assert.equal(
     resolveDesktopDevRegion(["--region", "cn"], {
-      CINDY_AUTH_REGION: "global",
+      AIBERT_AUTH_REGION: "global",
     }),
     "cn",
   );
@@ -118,7 +118,7 @@ test("remote dev selects the repository manifest matching the region", () => {
 });
 
 test("local dev applies the explicit region to the child environment", () => {
-  const env = { VITE_CINDY_AUTH_REGION: "global" };
+  const env = { VITE_AIBERT_AUTH_REGION: "global" };
   assert.deepEqual(
     applyDesktopDevStartupConfig({
       argv: ["start", "--", "--region=cn"],
@@ -132,8 +132,8 @@ test("local dev applies the explicit region to the child environment", () => {
     },
   );
   assert.deepEqual(env, {
-    CINDY_AUTH_REGION: "cn",
-    VITE_CINDY_AUTH_REGION: "cn",
+    AIBERT_AUTH_REGION: "cn",
+    VITE_AIBERT_AUTH_REGION: "cn",
   });
 });
 
@@ -160,8 +160,8 @@ test("--endpoints-cdn applies the selected region to the child process environme
     mode: "remote",
   });
   assert.deepEqual(env, {
-    CINDY_AUTH_REGION: "global",
-    VITE_CINDY_AUTH_REGION: "global",
+    AIBERT_AUTH_REGION: "global",
+    VITE_AIBERT_AUTH_REGION: "global",
     XDT_ENDPOINTS_CDN: "1",
   });
 });
@@ -209,13 +209,13 @@ test("remote dev replaces inherited manifests for every selected region", () => 
   ]) {
     for (const [region, manifest] of Object.entries(manifests)) {
       const env = {
-        CINDY_AUTH_REGION: "cn",
-        VITE_CINDY_AUTH_REGION: "cn",
+        AIBERT_AUTH_REGION: "cn",
+        VITE_AIBERT_AUTH_REGION: "cn",
         XDT_ENDPOINT_MANIFEST_FILE: inherited,
       };
       applyDesktopDevStartupConfig({ argv: [`--region=${region}`], env });
-      assert.equal(env.CINDY_AUTH_REGION, region);
-      assert.equal(env.VITE_CINDY_AUTH_REGION, region);
+      assert.equal(env.AIBERT_AUTH_REGION, region);
+      assert.equal(env.VITE_AIBERT_AUTH_REGION, region);
       assert.equal(env.XDT_ENDPOINT_MANIFEST_FILE, manifest);
       // The downstream dev wrapper parses the environment again without CLI flags.
       applyDesktopDevStartupConfig({ argv: [], env });
@@ -269,7 +269,7 @@ test("explicit private endpoint files survive the child wrapper without trusting
     const child = spawnSync(process.execPath, [
       fileURLToPath(new URL("../../apps/desktop/scripts/dev-remote-env.mjs", import.meta.url)),
       process.execPath, ...argv, "-e",
-      "process.stdout.write(JSON.stringify({file:process.env.XDT_ENDPOINT_MANIFEST_FILE,region:process.env.CINDY_AUTH_REGION}))",
+      "process.stdout.write(JSON.stringify({file:process.env.XDT_ENDPOINT_MANIFEST_FILE,region:process.env.AIBERT_AUTH_REGION}))",
     ], { encoding: "utf8", env: { ...process.env, ...env, XDT_ENDPOINTS_CDN: "0" } });
     assert.equal(child.status, 0, child.stderr);
     assert.deepEqual(JSON.parse(child.stdout), { file: manifest, region: "cn" });

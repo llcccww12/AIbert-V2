@@ -1,7 +1,7 @@
 /** Shared bounded metadata reads. Transport selection never changes query semantics. */
 import type { Session } from './ccAgent.types';
-import type { RemoteSessionListSessionLike } from '@cindy/maker-shared/session-list';
-import { DEVICE_LINK_RECONCILIATION_PROBE_MARKER } from '@cindy/maker-shared/device-link-contract';
+import type { RemoteSessionListSessionLike } from '@aibert/maker-shared/session-list';
+import { DEVICE_LINK_RECONCILIATION_PROBE_MARKER } from '@aibert/maker-shared/device-link-contract';
 import { extractIpcError } from '@/utils/ipcError';
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 

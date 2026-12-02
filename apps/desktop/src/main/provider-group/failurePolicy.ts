@@ -16,12 +16,12 @@
  * 走到运行中这一步的已是终态错误：偶发的网络 / 过载抖动先由中断自愈在同一台重试，重试用尽才会到这里，
  * 对应「同一台连续失败才算」。
  */
-import { AgentNotAuthenticatedError, SESSION_CLOSED_MID_TURN_MESSAGE } from '@cindy/maker-core';
+import { AgentNotAuthenticatedError, SESSION_CLOSED_MID_TURN_MESSAGE } from '@aibert/maker-core';
 import {
   isProviderSafetyRefusalError,
   PROVIDER_SAFETY_REFUSAL_REASON,
   readProviderBillingCode,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 
 import type { AutoResumeAgentSwitchCause } from '../../shared/agentInputQueue.js';
 import type { ProviderGroupUsageLimit } from '../../shared/providerGroup.js';

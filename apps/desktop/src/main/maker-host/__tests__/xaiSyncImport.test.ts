@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { BUNDLED_CATALOG, buildUserProvider, parseCatalog } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, parseCatalog } from '@aibert/model-providers';
 import { buildXaiSyncCandidate, inspectXaiImport } from '../../../../../../tools/model-catalog/xai-sync.js';
 import { getActiveCatalog, setActiveCatalog, setCustomProviders, setLocalCatalogOverrides, setXaiDiscoveredModels } from '../active-catalog.js';
 import { fastModelId } from '../model-fast-mode.js';

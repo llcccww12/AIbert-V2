@@ -368,7 +368,7 @@ it('does not count a Codex call repeated in a script burst, but still stops a mo
   let n = 0;
   const call = async (action: string, text: string, ref?: string) => {
     const item = {
-      type: 'mcpToolCall', id: `exec-${n++}`, server: 'cindy_browser', tool: 'call_tool',
+      type: 'mcpToolCall', id: `exec-${n++}`, server: 'aibert_browser', tool: 'call_tool',
       arguments: { name: 'browser', args: { action, ...(ref ? { ref } : {}) } }, status: 'completed',
       result: { content: [{ type: 'text', text }] },
     };

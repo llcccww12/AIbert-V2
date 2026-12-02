@@ -16,8 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useUpdateNotice } from '@/hooks/useUpdateNotice';
 
-vi.mock('@cindy/maker-shared/brand-identity', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/maker-shared/brand-identity')>();
+vi.mock('@aibert/maker-shared/brand-identity', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/maker-shared/brand-identity')>();
   return { ...actual, BRAND_IDENTITY: actual.AIBERT_BRAND_IDENTITY };
 });
 

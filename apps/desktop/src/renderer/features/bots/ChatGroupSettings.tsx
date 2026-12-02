@@ -22,7 +22,7 @@ import { ProfileEditDialog } from '@/components/settings/ProfileEditDialog';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { useDeviceLinkDeviceList } from '@/features/device-link/useDeviceLinkDeviceList';
 import { cn } from '@/lib/utils';
-import { chatGroupHumanDisplayName } from '@cindy/maker-shared/botGroupPresentation';
+import { chatGroupHumanDisplayName } from '@aibert/maker-shared/botGroupPresentation';
 import type { BotGroupMemberView, BotGroupSummary, ChatGroupAction } from '../../../shared/botGroupChat';
 import { groupRepositoryLabel, parseGroupRepository } from '../../../shared/botGroupChat';
 import { BotGroupExternalBadge } from './BotGroupExternalBadge';
@@ -38,7 +38,7 @@ import { BotAvatar } from './BotAvatar';
 import { BotGroupSidebarAvatar } from './BotGroupAvatars';
 import { chatErrorKey } from './chatError';
 import { refreshBotGroups } from './botGroupStore';
-import { chatGroupMembership, groupAssistantComputerOptions } from '@cindy/maker-shared/botGroupPresentation';
+import { chatGroupMembership, groupAssistantComputerOptions } from '@aibert/maker-shared/botGroupPresentation';
 import { BOT_GROUP_SETTINGS_PAGE_PARAM, BOT_GROUP_SETTINGS_PARAM, botGroupPathBasename } from './botGroupPresentation';
 
 const key = (name: string) => `bots.groupChat.server.settings.${name}`;

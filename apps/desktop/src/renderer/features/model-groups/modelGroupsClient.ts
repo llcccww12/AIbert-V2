@@ -6,7 +6,7 @@ import type { ModelGroupBindSessionResult, ModelGroupDeferredChoice } from '../.
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 import { remoteAgentProviders } from '@/components/new-chat/unifiedModelSelection';
 import type { PluginModelRouteNote } from '@/lib/ccAgent.types';

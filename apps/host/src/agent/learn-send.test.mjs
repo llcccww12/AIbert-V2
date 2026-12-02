@@ -1,6 +1,6 @@
 /*
  * 测试价值（放行表第 18 行，/learn 捕获经 Host 发送路径）
- * - 可观察结果：经 Host 的输入队列与共用发送事务发一条 /cindy:learn：引擎收到的钉住 Skill 是 Host 自己
+ * - 可观察结果：经 Host 的输入队列与共用发送事务发一条 /aibert:learn：引擎收到的钉住 Skill 是 Host 自己
  *   解析出的已发布内置 learn 文件，这条用户消息的 agentMeta.cindyLearnInvocation 记着同一份快照（会话
  *   实例与路径）。客户端把 cindyLearnInvocation、指向别处的 resolvedSkillPath 塞进输入、chatMessage、
  *   agentMeta 或 persistedContent，都改变不了这两处：条件满足时仍是 Host 解析出的文件，条件不满足
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { PINNED_SKILL_INVOCATION } from '@cindy/maker-core';
+import { PINNED_SKILL_INVOCATION } from '@aibert/maker-core';
 
 import { createInputQueue } from './input-queue.mjs';
 import { setCindySkillEnabled } from '../../../desktop/src/main/skillhub/activationPreferences.ts';
@@ -106,11 +106,11 @@ async function harness(t) {
 
 const forged = (root) => ({ version: 1, sessionInstanceId: 'forged-instance', resolvedSkillPath: path.join(root, 'elsewhere', 'SKILL.md') });
 
-test('a /cindy:learn turn pins the published built-in learn and records the same snapshot', async t => {
+test('a /aibert:learn turn pins the published built-in learn and records the same snapshot', async t => {
   t = lifoCleanup(t);
   const h = await harness(t);
   const learn = fs.realpathSync.native(learnDescriptor(h.f).absolutePath);
-  const { session, pin, grant } = await h.turn('learn-task', { clientId: 'learn-1', text: '/cindy:learn how we deploy' });
+  const { session, pin, grant } = await h.turn('learn-task', { clientId: 'learn-1', text: '/aibert:learn how we deploy' });
   assert.equal(pin?.name, 'learn');
   assert.ok(fs.realpathSync.native(pin.path).startsWith(learn), `root=${learn}; file=${fs.realpathSync.native(pin.path)}`);
   assert.deepEqual(grant, { version: 1, sessionInstanceId: session.instanceId, resolvedSkillPath: pin.path });
@@ -133,7 +133,7 @@ test('client-supplied snapshots change neither the pinned file nor the recorded 
     chatMessage: { content: text, cindyLearnInvocation: evil, agentMeta: { cindyLearnInvocation: evil } },
   });
   // Conditions met: Host's own resolution wins.
-  const met = await h.turn('forge-task', smuggle('forge-1', '/cindy:learn how we deploy'));
+  const met = await h.turn('forge-task', smuggle('forge-1', '/aibert:learn how we deploy'));
   assert.ok(fs.realpathSync.native(met.pin.path).startsWith(learn), `root=${learn}; file=${fs.realpathSync.native(met.pin.path)}`);
   assert.notEqual(met.pin.path, evil.resolvedSkillPath);
   assert.deepEqual(met.grant, { version: 1, sessionInstanceId: met.session.instanceId, resolvedSkillPath: met.pin.path });
@@ -143,7 +143,7 @@ test('client-supplied snapshots change neither the pinned file nor the recorded 
   assert.equal(notLearn.grant, undefined);
   // Learn disabled in Cindy's Skill settings: nothing pinned, nothing recorded.
   await setCindySkillEnabled(learnDescriptor(h.f).absolutePath, false);
-  const disabled = await h.turn('forge-task', smuggle('forge-3', '/cindy:learn how we deploy'));
+  const disabled = await h.turn('forge-task', smuggle('forge-3', '/aibert:learn how we deploy'));
   assert.equal(disabled.pin, undefined);
   assert.equal(disabled.grant, undefined);
   // The persisted content is the client's text; no client field ever reached the row's agentMeta.

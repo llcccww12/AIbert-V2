@@ -44,7 +44,7 @@
 
 - **身份**：固定 device 与 membership，从一次性 bootstrap 或既有凭证库恢复，拒绝本机账号操作
   （`assertInstanceAuthMutationAllowed`）。凭证或设备登记失效时状态为 `login-required`，主人重新登录后经
-  `/tmp/cindy-auth-recovery/control.sock` 恢复，不重建实例。
+  `/tmp/aibert-auth-recovery/control.sock` 恢复，不重建实例。
 - **状态**：`status.ts` 原子写状态文件，供镜像健康检查和 CIS 读取。
 - **设置**：设置属于运行任务的实例。写入带 revision 与 operationId，单领域提交，冲突不覆盖，结果未知先查回执。
   写入沿用本机各设置域的实现；新任务默认值、个人指令、桌面偏好和模型显示仍由应用窗口保存。

@@ -10,7 +10,7 @@
  * tier:unit。实测耗时：<1s。
  */
 
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import { describe, expect, it } from 'vitest';
 
 import type { Session } from '@/lib/ccAgent.types';

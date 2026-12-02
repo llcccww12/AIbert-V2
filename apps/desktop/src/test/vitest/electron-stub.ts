@@ -265,7 +265,7 @@ export const utilityProcess = {
         if (value.type !== 'mutate' || !value.request || !options?.cwd) return;
         // Loaded on use: a static import pulls main-process modules into every test's setup
         // graph before its own `node:os` / module mocks apply.
-        void import('../../main/cindy-brain/ghostSnapshotWorkerProcess').then(({ runGhostSnapshotWorkerRequest }) =>
+        void import('../../main/plugin-runtime/ghostSnapshotWorkerProcess').then(({ runGhostSnapshotWorkerRequest }) =>
           runGhostSnapshotWorkerRequest(value.request as never, options.cwd!)).then(
           () => emitter.emit('message', { ok: true }),
           (error) => emitter.emit('message', {

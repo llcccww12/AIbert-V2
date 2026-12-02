@@ -1,6 +1,6 @@
-import { hasVisibleHistoryResult, isHistoryDetailTool } from '@cindy/maker-shared/message-window';
-import { extractToolResultDiagnostics } from '@cindy/maker-shared/tool-result-compaction';
-import { CONTROLLER_CAPABILITY_TOOL_RESULT_LIVE_LIMIT_V1 } from '@cindy/device-link';
+import { hasVisibleHistoryResult, isHistoryDetailTool } from '@aibert/maker-shared/message-window';
+import { extractToolResultDiagnostics } from '@aibert/maker-shared/tool-result-compaction';
+import { CONTROLLER_CAPABILITY_TOOL_RESULT_LIVE_LIMIT_V1 } from '@aibert/device-link';
 
 /**
  * Live limit for ordinary tool results (tool-result-live-limit-v1), the same 256 KB T3 uses
@@ -60,7 +60,7 @@ export function createToolResultLiveLimiter(channel: string, payload: unknown,
     eligible = typeof sessionId === 'string' && ids.length > 0
       && ids.every((id) => isHistoryDetailTool(toolName(sessionId, id)))
       && !record(event.agentMeta)?.mcpApp
-      && !distinct.some((body) => body.includes('cindy_process_media') || hasVisibleHistoryResult(body));
+      && !distinct.some((body) => body.includes('aibert_process_media') || hasVisibleHistoryResult(body));
     return eligible;
   };
   const texts = new Map<string, string>();

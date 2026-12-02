@@ -1,5 +1,5 @@
 import { copyChatSelection } from '@/components/chat/chatSelectionClipboard';
-import { forwardedRequestDisplayText } from '@cindy/maker-shared/message-source';
+import { forwardedRequestDisplayText } from '@aibert/maker-shared/message-source';
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, CircleAlert, LockKeyhole } from 'lucide-react';

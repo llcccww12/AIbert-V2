@@ -2,8 +2,8 @@ import { resolveProviderCompatibilityProfile, type CompatibilityRoute } from './
 import { routeUsesContentChannelReasoning } from './upstream/server/responses-reasoning-summary-rewrite';
 import type { ResponsesItemIdRepairConfig } from './upstream/types/provider';
 import { isPlainObject } from './object';
-import { createResponsesCustomToolFunctionAdapter } from './cindy/custom-tool-function-adapter';
-import { chainResponseTransforms } from './cindy/responses-null-array-repair';
+import { createResponsesCustomToolFunctionAdapter } from './aibert/custom-tool-function-adapter';
+import { chainResponseTransforms } from './aibert/responses-null-array-repair';
 import { createResponsesCompatibilityAdapter } from './responses';
 
 /** Codex's code-mode contract includes Cindy's helper names and collision-safe aliases.

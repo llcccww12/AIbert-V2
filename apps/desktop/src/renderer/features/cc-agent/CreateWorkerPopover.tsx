@@ -14,7 +14,7 @@ import {
   parseOrcaWorkerPermissionPreference,
   type OrcaWorkerPermissionPreference,
   type OrcaWorkerRolesMutation,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { orcaWorkflowsForDevice } from '@/lib/makerTransport';
 import type { WorkerWorktreeRequest } from '../../../shared/orca-worker-project';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
@@ -39,7 +39,7 @@ import {
   isModelSelectableForNewRoute,
   modelSupportsFastMode,
   providerOffersModel,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { FastModeToggle } from '@/components/new-chat/FastModeToggle';
 import { ModelSelector, type RemoteAgentSelectorOptions } from '@/components/new-chat/ModelSelector';

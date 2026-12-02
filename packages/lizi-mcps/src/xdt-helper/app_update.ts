@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
 import { errorPayload, okPayload } from './_payload.js';
 
@@ -20,7 +20,7 @@ export interface AppUpdateCallbacks {
   setAutoUpdate?(caller: AppUpdateCaller, enabled: boolean): Promise<HostResult>;
 }
 
-const updateGuidance = '向用户说明返回的状态和原因。没有可安装的更新或不支持安装时，不要自行下载替换应用；工具不可用时，引导用户在运行 Cindy 的电脑上打开设置中的“检查更新”。';
+const updateGuidance = '向用户说明返回的状态和原因。没有可安装的更新或不支持安装时，不要自行下载替换应用；工具不可用时，引导用户在运行 AIbert 的电脑上打开设置中的“检查更新”。';
 
 function hostPayload(result: HostResult, guidance?: string) {
   const extra = guidance ? { guidance } : {};
@@ -39,10 +39,10 @@ export function registerAppUpdateTools(
 ): void {
   const resolveCaller = (): { error: ReturnType<typeof errorPayload> } | { caller: AppUpdateCaller } => {
     const context = deps.getSessionContext();
-    if (!context.sessionId) return { error: errorPayload('NO_SESSION_CONTEXT', '当前调用没有绑定 Cindy 任务。') };
+    if (!context.sessionId) return { error: errorPayload('NO_SESSION_CONTEXT', '当前调用没有绑定 AIbert 任务。') };
     if (context.remoteHostId) return { error: errorPayload('REMOTE_SESSION', '远程任务不能更新本机 Cindy；请在本机任务中操作。') };
     if (!context.sessionInstanceId || !deps.callbacks.isCurrentSession(context.sessionId, context.sessionInstanceId)) {
-      return { error: errorPayload('STALE_SESSION', '当前任务实例已结束或不再有效，不能更新 Cindy。') };
+      return { error: errorPayload('STALE_SESSION', '当前任务实例已结束或不再有效，不能更新 AIbert。') };
     }
     return { caller: { sessionId: context.sessionId, sessionInstanceId: context.sessionInstanceId } };
   };

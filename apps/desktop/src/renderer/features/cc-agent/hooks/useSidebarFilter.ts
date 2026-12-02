@@ -45,7 +45,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { parsePluginSessionFilter, type PluginSessionFilter, type PluginSessionSource } from '@cindy/maker-shared/mcp-apps';
+import { parsePluginSessionFilter, type PluginSessionFilter, type PluginSessionSource } from '@aibert/maker-shared/mcp-apps';
 import { useTaskListMode, type TaskListMode } from '@/hooks/useTaskListMode';
 import { cancelActiveSortable } from '@/components/sidebar/SortableList';
 import type { TaskBotIdentity } from '@/features/bots/botFollowScopes';

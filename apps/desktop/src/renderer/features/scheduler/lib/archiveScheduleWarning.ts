@@ -3,7 +3,7 @@
  * schedulesStore,远程任务读 remoteProjectsStore 的绑定分片;读取失败按「无绑定」处理
  * (有确认框兜底;静默归档改用 loadConfirmedActiveBoundScheduleNames,没读到就保留任务)。
  */
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 import {
   getActiveOrcaWorkersForLead,
   indexActiveOrcaWorkersByLead,
@@ -12,7 +12,7 @@ import {
   parseOrcaTeamWorkers,
   type OrcaBoundSessionRef,
   type OrcaRetainedWorkerProjection,
-} from '@cindy/maker-shared/orca-team';
+} from '@aibert/maker-shared/orca-team';
 import type { TFunction } from 'i18next';
 
 import { listRetainedWorkerProjections } from '@/features/cc-agent/hooks/workerProjectionStore';

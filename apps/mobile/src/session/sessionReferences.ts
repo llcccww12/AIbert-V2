@@ -2,7 +2,7 @@ import {
   DL_HISTORY_MESSAGES_CHANNEL,
   DL_SESSION_REFERENCE_CAPABILITY_CHANNEL,
   isSharedTaskPeer,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';
 import {
   createSessionLinkPattern,
@@ -10,12 +10,12 @@ import {
   resolveSessionLinkDeviceId,
   trimSessionLinkMatch,
 } from '@/session/sessionLinks';
-import { isSyntheticTriggerText } from '@cindy/maker-shared/synthetic-trigger';
+import { isSyntheticTriggerText } from '@aibert/maker-shared/synthetic-trigger';
 import {
   agentInputMessageReferenceKey,
   collectInlineMessageReferenceKeys,
   type AgentInputReference,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 
 export const MAX_MOBILE_SESSION_REFERENCES = 8;
 export const MAX_MOBILE_REFERENCE_MESSAGES = 20;

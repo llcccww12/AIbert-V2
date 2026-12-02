@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DeviceLinkError, DEVICE_LINK_CAPABILITY_HISTORY_VIEW_V1, type LinkAcceptPayload } from '@cindy/device-link';
-import { HistoryViewController, isHistoryViewUnavailable, projectHistoryView } from '@cindy/maker-shared/message-window';
+import { DeviceLinkError, DEVICE_LINK_CAPABILITY_HISTORY_VIEW_V1, type LinkAcceptPayload } from '@aibert/device-link';
+import { HistoryViewController, isHistoryViewUnavailable, projectHistoryView } from '@aibert/maker-shared/message-window';
 import { invokeWithHistoryViewCapability } from '../device-link/historyViewCapability';
 import { createMobileMakerTransport, type RemoteInvoke } from '../device-link/mobileMakerTransport';
 import type { RemoteMessage } from '../session/types';

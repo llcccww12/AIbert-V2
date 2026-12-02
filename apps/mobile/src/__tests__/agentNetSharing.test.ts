@@ -8,8 +8,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { randomBytes } from 'node:crypto';
 import { identityFromSeed, signature, verifyRequestProof, generateIdentity, createPrivateNetwork } from '../../../../packages/agent-net-relay/src/index.js';
-import { buildAgentNetSharingInvitation, parseAgentNetSharingInvitation } from '@cindy/agent-net/portable';
-import { RoutedDeviceLinkClient, sharedTaskHostPeer } from '@cindy/device-link';
+import { buildAgentNetSharingInvitation, parseAgentNetSharingInvitation } from '@aibert/agent-net/portable';
+import { RoutedDeviceLinkClient, sharedTaskHostPeer } from '@aibert/device-link';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 const fake = vi.hoisted(() => ({ storage: new Map<string, string>(), secure: new Map<string, string>(), http: vi.fn(), card: vi.fn(), member: vi.fn() }));
 vi.mock('@react-native-async-storage/async-storage', () => ({ default: {

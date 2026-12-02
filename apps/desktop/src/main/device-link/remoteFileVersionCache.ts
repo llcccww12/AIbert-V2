@@ -1,22 +1,22 @@
 import { createHash } from 'node:crypto';
 import { constants, promises as fs } from 'node:fs';
-import { validFileVersion, type DeviceFileResult } from '@cindy/device-link';
+import { validFileVersion, type DeviceFileResult } from '@aibert/device-link';
 import { getActiveAppSession } from '../appSessionState';
 import { getDbClient } from '../localDb/client/current';
 import {
   integrationCacheGet,
   integrationCachePut,
   supportedMime,
-} from '../cindy-media/integrationCache';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime';
-import { scanCache, evictCacheBlobs, CACHE_LIMIT_BYTES } from '../cindy-media/recycler';
+} from '../local-media/integrationCache';
+import { sniffMediaMime } from '../local-media/sniffMediaMime';
+import { scanCache, evictCacheBlobs, CACHE_LIMIT_BYTES } from '../local-media/recycler';
 import {
   readVersionedRemoteFile,
   removeVersionedRemoteFile,
   writeVersionedRemoteFile,
 } from '../file-browser/remote-file-cache';
 import { captureDataOwnerBroadcastScope, isDataOwnerBroadcastScopeCurrent } from './broadcast-tap';
-import { getIntegrationCacheBytes, removeRefs } from '../cindy-media/ledger';
+import { getIntegrationCacheBytes, removeRefs } from '../local-media/ledger';
 import { captureRemoteMediaCacheValidity, isImmutableRemoteMedia, REMOTE_MEDIA_INTEGRATION } from './remoteMediaPersistentCache';
 
 const INTEGRATION = 'remote-file';

@@ -21,8 +21,8 @@
  * 本模块只碰事件流与定时器, 不做 IO —— 图片旁路、附件收集、落库都留在调用方。
  */
 
-import type { AgentEvent, SendOrigin, TurnContinuationState } from '@cindy/maker-core';
-import { isTerminalAgentErrorEvent } from '@cindy/maker-core';
+import type { AgentEvent, SendOrigin, TurnContinuationState } from '@aibert/maker-core';
+import { isTerminalAgentErrorEvent } from '@aibert/maker-core';
 
 import {
   createTurnPresenter,

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { delegationPayload, MAX_GRANT_LIFETIME_MS, type Delegation, type DeviceCertificate } from '@cindy/agent-net-protocol';
-import { signature, verifyCertificate, verifyDelegation } from '@cindy/agent-net-relay';
-import type { AgentNetClient } from '@cindy/agent-net-relay/client';
+import { delegationPayload, MAX_GRANT_LIFETIME_MS, type Delegation, type DeviceCertificate } from '@aibert/agent-net-protocol';
+import { signature, verifyCertificate, verifyDelegation } from '@aibert/agent-net-relay';
+import type { AgentNetClient } from '@aibert/agent-net-relay/client';
 import { AgentNetSharingClient } from './sharingClient.js';
 export interface SharingExecutorInput { shareId: string; memberId: string; guestDeviceId: string; executorDeviceId: string; }
 interface Options { client: AgentNetClient; sharing: AgentNetSharingClient; assertCurrent(): void; }

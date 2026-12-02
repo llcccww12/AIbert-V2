@@ -90,12 +90,12 @@ describe('Pi runtime capability parsing', () => {
   });
 
   // #7381/#8549 (unit): exercise actual provider dispatch. The previous
-  // /learn and /skill:learn cases missed /cindy:learn before normalization.
+  // /learn and /skill:learn cases missed /aibert:learn before normalization.
   it.each([
     { input: '/learn release flow', expected: '/skill:learn release flow' },
     { input: '/skill:learn release flow', expected: '/skill:learn release flow' },
-    { input: '/cindy:learn', expected: '/skill:learn' },
-    { input: '/cindy:learn release flow', expected: '/skill:learn release flow' },
+    { input: '/aibert:learn', expected: '/skill:learn' },
+    { input: '/aibert:learn release flow', expected: '/skill:learn release flow' },
     {
       input: '/CINDY:LEARN hub:market:release-flow notes\nmore details',
       expected: '/skill:learn hub:market:release-flow notes\nmore details',
@@ -124,7 +124,7 @@ describe('Pi runtime capability parsing', () => {
     },
   );
 
-  it.each(['/learn release flow', '/cindy:learn release flow'])(
+  it.each(['/learn release flow', '/aibert:learn release flow'])(
     'rejects a colliding or ambiguous Pi runtime winner for %s',
     (input) => {
       const pinnedPath = path.resolve('system-skills', 'v10', 'learn', 'SKILL.md');

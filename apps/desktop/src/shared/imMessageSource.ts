@@ -1,4 +1,4 @@
-import type { MessageSourcePluginRelay } from '@cindy/maker-shared/message-source';
+import type { MessageSourcePluginRelay } from '@aibert/maker-shared/message-source';
 
 /** Displayable context captured from the same filtered prefixes used for this turn.
  * Never includes persona/system instructions or binary history attachments.

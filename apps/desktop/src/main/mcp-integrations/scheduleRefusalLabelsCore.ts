@@ -1,4 +1,4 @@
-import type { ScheduleUnsupportedReason } from '@cindy/maker-shared/schedule-errors';
+import type { ScheduleUnsupportedReason } from '@aibert/maker-shared/schedule-errors';
 
 const SCHEDULE_REFUSAL_LABELS = {
   'agent-location': ['logic.errors.scheduleRemoteAgentLocationUnsupported', '这台设备暂不支持在其他设备上运行定时任务的 Agent'],

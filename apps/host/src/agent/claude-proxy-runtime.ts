@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import type { InboundAdmissionCtx, InboundRejection } from '@cindy/anthropic-compat-proxy';
+import type { InboundAdmissionCtx, InboundRejection } from '@aibert/anthropic-compat-proxy';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../../desktop/src/main/appSessionState.js';
 import { createAnthropicCompatProxyHost, type AnthropicCompatProxyHostPorts } from '../../../desktop/src/main/maker-host/anthropicCompatProxyHostCore.js';
 import { CLAUDE_PROVIDER_AUTH_PLACEHOLDER_KEY } from '../../../desktop/src/main/maker-host/claude-gateway-config.js';

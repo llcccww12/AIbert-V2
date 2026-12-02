@@ -10,7 +10,7 @@ const passes = (basis) => validateDesignBasis(body(basis), UI_FILES).length === 
 test("现行设计文档的引用仍算有设计依据", () => {
 	assert.equal(passes("DESIGN.md §16.1 登录调色板：文字走墨水阶梯"), true);
 	assert.equal(passes("docs/design-rules/token-decision-table.md §3 色值决策"), true);
-	assert.equal(passes("docs/design-rules/cindy-design-system.md 索引"), true);
+	assert.equal(passes("docs/design-rules/aibert-design-system.md 索引"), true);
 });
 
 test("只引用已删除的 figma-component-spec，不论哪种写法都不算设计依据", () => {

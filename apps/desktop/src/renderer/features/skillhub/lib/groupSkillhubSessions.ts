@@ -1,6 +1,6 @@
 import { groupSessions, type GroupSessionsOptions, type ProjectNode } from '@/features/cc-agent/lib/projectGrouping';
 import type { Session } from '@/lib/ccAgent.types';
-import { sessionTaskProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { sessionTaskProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { normalizeWorkingDirForStorage, workingDirComparisonKey } from '../../../../shared/workingDir';
 import { projectHash } from './projectHash';
 

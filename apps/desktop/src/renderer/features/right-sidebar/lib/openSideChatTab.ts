@@ -25,7 +25,7 @@ import {
   type DataOwnerGeneration,
 } from '@/contexts/dataOwnerGeneration';
 import { isDeviceLinkRemotePushCurrent } from '@/lib/remoteDataOwnerPushFence';
-import { isSharedTaskPeer, remoteAgentErrorCode } from '@cindy/device-link';
+import { isSharedTaskPeer, remoteAgentErrorCode } from '@aibert/device-link';
 import type { Session } from '@/lib/ccAgent.types';
 import { readSessionBatch } from '@/lib/sessionBatchRead';
 import { standardSessionRoute } from '@/lib/orcaSessionIdentity';

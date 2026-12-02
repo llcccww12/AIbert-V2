@@ -4,7 +4,7 @@ export const taskProbes = Object.freeze({
   listClaudeBackgroundSessions: 'claude-background-activity',
   anyGhostSessionBusy: 'ghost-background-activity',
   anyBackgroundBashRunning: 'background-bash',
-  anyCindySlotJobRunning: 'cindy-slot-job',
+  anyPluginSlotJobRunning: 'aibert-slot-job',
   anyPiSubagentRunning: 'pi-subagent',
 });
 

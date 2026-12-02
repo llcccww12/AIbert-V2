@@ -11,7 +11,7 @@
  * - handleSetModel and readSessionRuntimeProfiles come in by value: register.ts defined both before it
  *   assigned recoverRenamedSessionModelOnSend.
  */
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { eq } from 'drizzle-orm';
 import { dbToMakerAgentKind, isPluginEngineKind } from '../../shared/agentKindConversion.js';
 import { hasBuiltinAgentKind } from '../maker-host/engineKind.js';

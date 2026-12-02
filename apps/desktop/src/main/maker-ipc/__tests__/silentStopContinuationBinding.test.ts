@@ -16,7 +16,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-import { Session, type AgentEvent, type AgentSessionHandle } from '@cindy/maker-core';
+import { Session, type AgentEvent, type AgentSessionHandle } from '@aibert/maker-core';
 import {
   bindSilentStopContinuationGeneration,
   type SilentStopContinuationBindingDeps,

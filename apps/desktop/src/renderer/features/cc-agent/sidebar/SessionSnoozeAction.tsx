@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { isSharedTaskPeer } from '@cindy/device-link';
-import { INDEFINITE_SNOOZE_UNTIL, taskSnoozeUntil, type TaskInboxState } from '@cindy/maker-shared/live-task-priority';
+import { isSharedTaskPeer } from '@aibert/device-link';
+import { INDEFINITE_SNOOZE_UNTIL, taskSnoozeUntil, type TaskInboxState } from '@aibert/maker-shared/live-task-priority';
 import {
   DropdownMenu,
   DropdownMenuContent,

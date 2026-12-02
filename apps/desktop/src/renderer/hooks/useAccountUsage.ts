@@ -34,7 +34,7 @@ import {
   isCodexBucketStale,
   matchCodexBucketForModel,
   nextCodexBucketStaleAtMs,
-} from '@cindy/maker-shared/codex-usage-buckets';
+} from '@aibert/maker-shared/codex-usage-buckets';
 
 export {
   CODEX_DEFAULT_LIMIT_BUCKET,

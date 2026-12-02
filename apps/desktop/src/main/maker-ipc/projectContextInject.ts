@@ -4,7 +4,7 @@
  * 在 createSession IPC 之前调用，向 systemPrompt 注入一个稳定的项目知识入口，
  * 引导 agent 仅在相关时用 Read 工具打开 TOC.md，再按需读取完整 .md 文件。
  *
- * 数据源唯一性：直接读 `.cindy/project-knowledge/TOC.md`。这是
+ * 数据源唯一性：直接读 `.aibert/project-knowledge/TOC.md`。这是
  * `project-context` CLI 在 init/update/refresh 时预生成的派生物，跟 manifest 和各
  * 模块 .md 一起入 git、由 CI 集中维护。desktop 端只确认 TOC 存在且非空，不把正文
  * 预载进每个会话，也不解析 markdown / manifest schema。
@@ -23,8 +23,8 @@ import { migrateLegacyXdmakerDir } from '../utils/legacyXdmakerMigration.js';
 
 const log = createLogger('project-context-inject');
 
-const TOC_REL_PATH = path.join('.cindy', 'project-knowledge', 'TOC.md');
-const TOC_PROMPT_PATH = '.cindy/project-knowledge/TOC.md';
+const LEGACY_TOC_PROMPT_PATH = '.cindy/project-knowledge/TOC.md';
+const TOC_PROMPT_PATH = '.aibert/project-knowledge/TOC.md';
 
 const CACHE_TTL_MS = 5_000;
 const cache = new Map<string, { result: InjectResult; ts: number }>();
@@ -64,12 +64,12 @@ export async function tryInjectProjectContext(workingDir: string): Promise<Injec
 async function readToc(workingDir: string): Promise<InjectResult> {
   const migration = await migrateLegacyXdmakerDir(workingDir);
   if (!migration.complete) return { injected: false, reason: 'migration-incomplete' };
-  const tocPath = path.join(workingDir, TOC_REL_PATH);
-  let raw: string;
-  try {
-    raw = await fs.readFile(tocPath, 'utf8');
-  } catch {
-    return { injected: false, reason: 'no-toc-file' };
+  let promptPath = TOC_PROMPT_PATH;
+  let raw = await fs.readFile(path.join(workingDir, promptPath), 'utf8').catch(() => undefined);
+  if (raw === undefined) {
+    promptPath = LEGACY_TOC_PROMPT_PATH;
+    raw = await fs.readFile(path.join(workingDir, promptPath), 'utf8').catch(() => undefined);
+    if (raw === undefined) return { injected: false, reason: 'no-toc-file' };
   }
   if (!raw.trim()) {
     return { injected: false, reason: 'empty-toc-file' };
@@ -77,7 +77,7 @@ async function readToc(workingDir: string): Promise<InjectResult> {
 
   const content = [
     '<project-context-toc>',
-    `Project Knowledge is available at ${TOC_PROMPT_PATH}.`,
+    `Project Knowledge is available at ${promptPath}.`,
     'When project or module knowledge is relevant, read that file and follow its links on demand.',
     '</project-context-toc>',
   ].join('\n');

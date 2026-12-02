@@ -1,6 +1,6 @@
-import { providerShareHostPeer, sharedTaskGuestPeer } from '@cindy/device-link';
-import { AgentNetSessionLinks, SessionPeer, agentNetSessionLane, routeSessionPeers, type SessionLane } from '@cindy/agent-net';
-import { projectScheduleEvent, type NormalizedSchedulerEvent } from '@cindy/maker-shared/schedule-events';
+import { providerShareHostPeer, sharedTaskGuestPeer } from '@aibert/device-link';
+import { AgentNetSessionLinks, SessionPeer, agentNetSessionLane, routeSessionPeers, type SessionLane } from '@aibert/agent-net';
+import { projectScheduleEvent, type NormalizedSchedulerEvent } from '@aibert/maker-shared/schedule-events';
 import { LatestStatePushStage } from '../latestStatePushStage';
 import { ScheduleEventPushStage } from '../scheduleEventPushStage';
 /**
@@ -41,7 +41,7 @@ import {
   type Envelope,
   type DirectRuntime,
   type DirectRuntimeEvents,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 vi.mock('electron', () => ({
   app: {

@@ -1,6 +1,6 @@
 """Apply native Xfce and Plank settings once per home. Preserve unrelated user settings."""
 import pathlib,subprocess,xml.etree.ElementTree as ET
-home=pathlib.Path.home(); config=home/'.config'; marker=config/'cindy-desktop/plank-matte-v1'
+home=pathlib.Path.home(); config=home/'.config'; marker=config/'aibert-desktop/plank-matte-v1'
 if marker.exists():raise SystemExit(0)
 def update(channel,values):
  p=config/'xfce4/xfconf/xfce-perchannel-xml'/(channel+'.xml')

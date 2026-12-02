@@ -9,7 +9,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AuthApiError } from '@cindy/auth-client';
+import { AuthApiError } from '@aibert/auth-client';
 
 import {
   LOGIN_PREPARING_GATE_TIMEOUT_MS,

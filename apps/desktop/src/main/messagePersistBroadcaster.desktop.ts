@@ -1,10 +1,10 @@
 /** Desktop presentation around the shared durable message pipeline. */
 import { BrowserWindow } from 'electron';
-import { materializeToolProcessMedia } from './cindy-media/toolProcessMedia.js';
+import { materializeToolProcessMedia } from './local-media/toolProcessMedia.js';
 import * as broadcastTap from './device-link/broadcast-tap.js';
 import { createMessagePersistence } from './messagePersistBroadcaster.js';
 import { assistantSamplingSettlements } from './assistantSamplingSettlement.js';
-import { commitMessageMediaRefs } from './cindy-media/chatAttachments.js';
+import { commitMessageMediaRefs } from './local-media/chatAttachments.js';
 export type { DeferredTurnErrorRow } from './messagePersistBroadcaster.js';
 import {
   broadcastMessageRow,

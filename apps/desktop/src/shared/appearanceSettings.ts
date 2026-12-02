@@ -1,4 +1,4 @@
-import { APP_ICONS, isAppIcon, type AppIcon } from '@cindy/maker-shared/app-icons';
+import { APP_ICONS, isAppIcon, type AppIcon } from '@aibert/maker-shared/app-icons';
 import { DEFAULT_FONT_SIZES } from './generated/appearance-tokens';
 import { normalizePluginAppearanceSettings, type PluginAppearanceSettingsFields } from './pluginAppearance';
 import type { AppearanceFontResource } from './pluginAppearance';

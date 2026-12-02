@@ -7,7 +7,7 @@ import {
   type SessionMenuUsageReader,
 } from "@/session/useSessionMenuUsage";
 import type { RemoteSession } from "@/session/types";
-import type { MobileCodexRateLimitsResult } from "@cindy/maker-shared/device-link-contract";
+import type { MobileCodexRateLimitsResult } from "@aibert/maker-shared/device-link-contract";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root | undefined;

@@ -40,7 +40,7 @@ export interface AskQuestion {
 
 const NATIVE_REPLY_OPEN = '<send_user_message_question_reply>\n';
 const NATIVE_REPLY_CLOSE = '\n</send_user_message_question_reply>';
-const LATE_ANSWER_CONTEXT = `\n\n<cindy_question_context>\nThis is a delayed answer to an earlier question. Check the current task state and whether the question still applies before acting; do not repeat work already completed. This context is added by Cindy, not part of the user's answer or new authorization.\n</cindy_question_context>`;
+const LATE_ANSWER_CONTEXT = `\n\n<aibert_question_context>\nThis is a delayed answer to an earlier question. Check the current task state and whether the question still applies before acting; do not repeat work already completed. This context is added by Cindy, not part of the user's answer or new authorization.\n</aibert_question_context>`;
 
 /** Every answer to an async question is delivered under this input identity. */
 export const ASYNC_QUESTION_REPLY_CLIENT_ID_PREFIX = 'question-reply:';

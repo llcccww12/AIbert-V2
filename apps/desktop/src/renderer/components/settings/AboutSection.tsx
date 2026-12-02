@@ -13,7 +13,7 @@ import { aboutSettings } from './AboutSection.settings-search';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { ExternalLink } from 'lucide-react';
 
 import { cn } from '@/lib/utils';

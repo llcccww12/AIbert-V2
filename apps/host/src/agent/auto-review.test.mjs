@@ -250,7 +250,7 @@ test('a failing native Auto classifier moves an Auto Claude task to the Cindy re
     'ask-task': { agentKind: 'claude-code', mode: 'ask' },
     'pi-task': { agentKind: 'pi', mode: 'auto' },
   };
-  graph.maker.getSession = id => sessions[id] && { agentKind: sessions[id].agentKind, async useCindyAutoReviewFallback() { switched.push(id); } };
+  graph.maker.getSession = id => sessions[id] && { agentKind: sessions[id].agentKind, async useAIbertAutoReviewFallback() { switched.push(id); } };
   graph.maker.getSessionMeta = async id => sessions[id] ? { permissionMode: sessions[id].mode } : null;
   for (const sessionId of Object.keys(sessions)) notifyAutoPermissionClassifierUnavailable({ sessionId, agentKind: 'claude-code', status: 529 });
   await new Promise(resolve => setTimeout(resolve, 20));

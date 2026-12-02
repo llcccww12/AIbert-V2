@@ -42,7 +42,7 @@ const gio = spawnSync('pkg-config', ['--cflags', '--libs', 'gio-unix-2.0'], {
 });
 const gnome = gio.status === 0 ? gio.stdout.trim().split(/\s+/).filter(Boolean) : null;
 if (!gnome) console.warn('Linux input: GNOME backend skipped (gio-unix-2.0 missing)');
-const binary = path.join(output, 'cindy-linux-desktop-input');
+const binary = path.join(output, 'aibert-linux-desktop-input');
 run('cc', [
   '-std=c11',
   '-Wall',

@@ -145,7 +145,7 @@ interface Fixture {
   linkActivity?: DeviceHostedSession['linkActivity'];
   /** 任务所在电脑带来的插件花名册快照。 */
   ghostRosterSnapshot?: string;
-  /** 经隧道的 Cindy MCP；默认只有通讯录。 */
+  /** 经隧道的 AIbert MCP；默认只有通讯录。 */
   mcpServers?: string[];
   /** Independently failed task-computer plugin gateway; cold resume repairs it. */
   recoverPluginGateway?: boolean;
@@ -224,7 +224,7 @@ async function startHosted(fixture: Fixture) {
     getGhostRosterPrompt,
     getDisabledSkillPaths,
     getManagedSkills: async () => [{
-      kind: 'agent-skill', name: 'learn', path: hostManagedSkill, source: 'skill', enabled: true, claudeCommandName: 'cindy:learn',
+      kind: 'agent-skill', name: 'learn', path: hostManagedSkill, source: 'skill', enabled: true, claudeCommandName: 'aibert:learn',
     }],
     prepareCodexSkills,
     prepareCodexResumeSession,
@@ -263,7 +263,7 @@ async function startHosted(fixture: Fixture) {
             cli_auth_credentials_store: 'ephemeral',
             mcp_servers: {
               local_docs: { command: '/usr/bin/local-docs', enabled: true },
-              cindy_contacts: { url: 'http://127.0.0.1:9/mcp/cindy_contacts', enabled: true },
+              aibert_contacts: { url: 'http://127.0.0.1:9/mcp/aibert_contacts', enabled: true },
             },
             plugins: {
               'configured@personal': {
@@ -278,11 +278,11 @@ async function startHosted(fixture: Fixture) {
           data: [
             { name: 'codex_apps', tools: {} },
             { name: 'local_docs', tools: {} },
-            { name: 'cindy_contacts', tools: {} },
+            { name: 'aibert_contacts', tools: {} },
             { name: 'configured_server', tools: {} },
             ...(fixture.recoverPluginGateway && (params as { threadId?: string }).threadId ? [
-              { name: 'cindy_helper', runtimeStatus: 'connected', tools: { list_tools: {}, call_tool: {} } },
-              { name: 'cindy', runtimeStatus: resumeCount > 1 ? 'connected' : 'failed', tools: { ghost_info: {}, ghost_call: {} } },
+              { name: 'aibert_helper', runtimeStatus: 'connected', tools: { list_tools: {}, call_tool: {} } },
+              { name: 'aibert', runtimeStatus: resumeCount > 1 ? 'connected' : 'failed', tools: { ghost_info: {}, ghost_call: {} } },
             ] : []),
           ],
           nextCursor: null,
@@ -328,7 +328,7 @@ async function startHosted(fixture: Fixture) {
     getCodexBrowserUseVersion: vi.fn(() => null),
     waitForMcpTool: vi.fn(async () => false),
     getRemoteCompactionProviderId: vi.fn(() => null),
-    getCindyRemoteCompactionProviderId: vi.fn(() => null),
+    getAIbertRemoteCompactionProviderId: vi.fn(() => null),
     getLocalCompactionProviderId: () => null,
     getCustomProviderModelProviderId: vi.fn(() => null),
     getCustomProviderThreadPolicy: vi.fn(() => ({ dynamicIdentity: false, disableSubagents: false, disableModelOverrides: false })),
@@ -362,7 +362,7 @@ async function startHosted(fixture: Fixture) {
     isGitRepo: false,
     tunnelUrl: 'http://127.0.0.1:4000/',
     tunnelToken: 'tok',
-    mcpServers: fixture.mcpServers ?? ['cindy_contacts'],
+    mcpServers: fixture.mcpServers ?? ['aibert_contacts'],
     mirrorRoot,
     ...(fixture.guest ? { guest: true, guestProvider: fixture.guestProvider ?? SHARED_PROVIDER } : {}),
     ...(guestHome ? { guestHome } : {}),
@@ -534,7 +534,7 @@ describe('Codex device-hosted guest sessions', () => {
       expect(threadParams(fixture.request, Method.ThreadFork)).toMatchObject({
         config: {
           'mcp_servers.local_docs.enabled': false,
-          'mcp_servers.cindy_contacts.enabled': false,
+          'mcp_servers.aibert_contacts.enabled': false,
           'plugins."configured@personal".enabled': false,
           'features.apps': false,
           'features.hooks': false,
@@ -570,8 +570,8 @@ describe('Codex device-hosted guest sessions', () => {
       environments: initial.environments,
       config: {
         'mcp_servers.local_docs.enabled': false,
-        'mcp_servers.cindy_contacts.enabled': true,
-        'mcp_servers.cindy_contacts.url': 'http://127.0.0.1:4000/t/tok/mcp/cindy_contacts',
+        'mcp_servers.aibert_contacts.enabled': true,
+        'mcp_servers.aibert_contacts.url': 'http://127.0.0.1:4000/t/tok/mcp/aibert_contacts',
       },
     });
     expect(fork.config).toEqual(initial.config);
@@ -614,8 +614,8 @@ describe('Codex device-hosted guest sessions', () => {
       'plugins."configured@personal".mcp_servers.configured_server.enabled': false,
       'plugins."secret-plugin@personal".enabled': false,
       // 经隧道的 MCP 指向受邀者电脑并保持启用。
-      'mcp_servers.cindy_contacts.enabled': true,
-      'mcp_servers.cindy_contacts.url': 'http://127.0.0.1:4000/t/tok/mcp/cindy_contacts',
+      'mcp_servers.aibert_contacts.enabled': true,
+      'mcp_servers.aibert_contacts.url': 'http://127.0.0.1:4000/t/tok/mcp/aibert_contacts',
     });
     // 联网搜索与同账号托管会话一致，不额外关闭。
     expect(config.web_search).toBeUndefined();
@@ -662,17 +662,17 @@ describe('Codex device-hosted guest sessions', () => {
     const fixture = await startHosted({
       guest: true,
       resume,
-      mcpProviders: [{ name: 'cindy_memory' }],
+      mcpProviders: [{ name: 'aibert_memory' }],
       makerMemoryEnabled: false,
-      mcpServers: tunnelMemory ? ['cindy_memory'] : [],
+      mcpServers: tunnelMemory ? ['aibert_memory'] : [],
     });
     const handle = await fixture.started;
     const config = threadParams(fixture.request, resume ? Method.ThreadResume : Method.ThreadStart).config as Record<string, unknown>;
     const memoryConfig = Object.fromEntries(Object.entries(config)
-      .filter(([key]) => key.startsWith('mcp_servers.cindy_memory.')));
+      .filter(([key]) => key.startsWith('mcp_servers.aibert_memory.')));
     expect(memoryConfig).toEqual(tunnelMemory ? {
-      'mcp_servers.cindy_memory.url': 'http://127.0.0.1:4000/t/tok/mcp/cindy_memory',
-      'mcp_servers.cindy_memory.enabled': true,
+      'mcp_servers.aibert_memory.url': 'http://127.0.0.1:4000/t/tok/mcp/aibert_memory',
+      'mcp_servers.aibert_memory.enabled': true,
     } : {});
     await handle.close();
   });
@@ -680,7 +680,7 @@ describe('Codex device-hosted guest sessions', () => {
   // 插件工具经隧道回到受邀者电脑：花名册用它带来的快照，本机的仍不读。
   it('gives a shared user the roster from its own computer', async () => {
     const ownerRoster = 'TASK COMPUTER GHOST ROSTER';
-    const fixture = await startHosted({ guest: true, ghostRosterSnapshot: ownerRoster, mcpServers: ['cindy'] });
+    const fixture = await startHosted({ guest: true, ghostRosterSnapshot: ownerRoster, mcpServers: ['aibert'] });
     const handle = await fixture.started;
     const instructions = String(threadParams(fixture.request, Method.ThreadStart).developerInstructions ?? '');
     expect(instructions).toContain(ownerRoster);
@@ -695,22 +695,22 @@ describe('Codex device-hosted guest sessions', () => {
   // a resumed task; inspect the cold-resume wire config and single input.
   it.each([false, true])('recovers the task-computer plugin gateway with its own tunnel (guest=%s)', async guest => {
     const fixture = await startHosted({ guest, resume: true, recoverPluginGateway: true,
-      mcpServers: ['cindy_helper', 'cindy'] });
+      mcpServers: ['aibert_helper', 'aibert'] });
     const handle = await fixture.started;
     const originalId = handle.id;
-    expect((await handle.readMcpServerTools?.('cindy'))?.state).toBe('failed');
-    expect((await handle.readMcpServerTools?.('cindy_helper'))?.state).toBe('connected');
+    expect((await handle.readMcpServerTools?.('aibert'))?.state).toBe('failed');
+    expect((await handle.readMcpServerTools?.('aibert_helper'))?.state).toBe('connected');
     await handle.send({ type: 'user', content: 'continue with the task computer plugins' }, { throwOnStartFailure: true });
     const resumes = fixture.request.mock.calls.filter(([method]) => method === Method.ThreadResume);
     expect(resumes).toHaveLength(2);
     expect(resumes[1][1]).toMatchObject({ threadId: originalId, config: {
-      'mcp_servers.cindy.url': 'http://127.0.0.1:4000/t/tok/mcp/cindy',
+      'mcp_servers.cindy.url': 'http://127.0.0.1:4000/t/tok/mcp/aibert',
       'mcp_servers.cindy.enabled': true,
-      'mcp_servers.cindy_helper.url': 'http://127.0.0.1:4000/t/tok/mcp/cindy_helper',
+      'mcp_servers.aibert_helper.url': 'http://127.0.0.1:4000/t/tok/mcp/aibert_helper',
       'mcp_servers.local_docs.enabled': false,
     } });
     expect(fixture.request.mock.calls.filter(([method]) => method === Method.TurnStart)).toHaveLength(1);
-    expect((await handle.readMcpServerTools?.('cindy'))?.state).toBe('connected');
+    expect((await handle.readMcpServerTools?.('aibert'))?.state).toBe('connected');
     expect(handle.id).toBe(originalId);
     expect(fixture.host.retire).not.toHaveBeenCalled();
     await handle.close();
@@ -748,8 +748,8 @@ describe('Codex device-hosted guest sessions', () => {
     expect(skillPaths).not.toContain(fixture.systemSkill);
     expect(config).toMatchObject({
       'mcp_servers.local_docs.enabled': false,
-      'mcp_servers.cindy_contacts.enabled': true,
-      'mcp_servers.cindy_contacts.url': 'http://127.0.0.1:4000/t/tok/mcp/cindy_contacts',
+      'mcp_servers.aibert_contacts.enabled': true,
+      'mcp_servers.aibert_contacts.url': 'http://127.0.0.1:4000/t/tok/mcp/aibert_contacts',
     });
     expect(String(params.developerInstructions)).toContain(GHOST_ROSTER);
     expect(fixture.getDisabledSkillPaths).toHaveBeenCalled();

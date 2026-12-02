@@ -67,7 +67,7 @@ it('scans and reads messages across appended DeepSeek frames', async () => {
     expect(listed.sessions).toHaveLength(1);
     expect(listed.sessions[0]!.title).toBe('question');
     const messages = [];
-    for await (const message of deepseekAdapter.read(listed.sessions[0]!, { cindySessionId: 'test' })) messages.push(message.content);
+    for await (const message of deepseekAdapter.read(listed.sessions[0]!, { aibertSessionId: 'test' })) messages.push(message.content);
     expect(messages).toEqual(['question', 'answer']);
   } finally {
     vi.unstubAllEnvs();

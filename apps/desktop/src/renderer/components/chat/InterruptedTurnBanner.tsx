@@ -30,14 +30,14 @@ import type { ReconnectHandoff } from '../../../shared/agentInputQueue';
  * 错误横幅统一复用 ErrorNotice 的中性表面与操作布局。
  */
 
-import type { OutputLimitDetails } from '@cindy/maker-shared';
+import type { OutputLimitDetails } from '@aibert/maker-shared';
 
 import { useMemo, useState } from 'react';
 import { CirclePause, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { extractUsageLimitRecoveryHint } from '@/lib/usageLimitRecovery';
-import type { ToolLoopErrorDetails } from '@cindy/maker-core';
+import type { ToolLoopErrorDetails } from '@aibert/maker-core';
 import { ErrorBanner } from './ErrorBanner';
 import type { ErrorDiagnosisSource } from '@/lib/errorDiagnosisPrompt';
 import { ErrorNotice } from '@/components/ui/error-notice';

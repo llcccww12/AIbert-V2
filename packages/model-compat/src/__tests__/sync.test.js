@@ -5,7 +5,7 @@ import path from 'node:path';
 import { extractProviderProfiles } from '../../scripts/provider-profiles.mjs';
 
 function fixture(source, run) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-profile-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-profile-test-'));
   try {
     fs.mkdirSync(path.join(root, 'src/providers'), { recursive: true });
     fs.writeFileSync(path.join(root, 'src/providers/registry.ts'), source);

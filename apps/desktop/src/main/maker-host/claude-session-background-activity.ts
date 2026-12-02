@@ -43,9 +43,9 @@
  * 不能再靠它撑 31 分钟,否则每轮结束都重新点亮一次(见 isLongRunningPluginEngineTool)。
  */
 
-import type { ResponseObserver } from '@cindy/anthropic-compat-proxy';
-import type { AgentEvent } from '@cindy/maker-core';
-import { classifyBackgroundCommand } from '@cindy/maker-core/background-command-kind';
+import type { ResponseObserver } from '@aibert/anthropic-compat-proxy';
+import type { AgentEvent } from '@aibert/maker-core';
+import { classifyBackgroundCommand } from '@aibert/maker-core/background-command-kind';
 import { createLogger } from '../logger.js';
 
 const log = createLogger('claude-bg-activity');

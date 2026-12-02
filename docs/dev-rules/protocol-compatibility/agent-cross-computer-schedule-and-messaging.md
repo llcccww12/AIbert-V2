@@ -4,7 +4,7 @@
 
 产品规则见 [`../product-rules/agent-user-parity.md`](../../product-rules/agent-user-parity.md)。
 
-**定时任务不新增 wire。** `cindy_scheduler` 的 `schedule_list` / `get` / `list_runs` 新增 `device`
+**定时任务不新增 wire。** `aibert_scheduler` 的 `schedule_list` / `get` / `list_runs` 新增 `device`
 （`local` 默认、`all`、设备 ID），`schedule_update` / `pause` / `resume` / `delete` / `run_now` 新增
 `device`（`local` 默认或设备 ID）。非本机请求走用户远程控制定时任务时已有的
 `maker:schedule:*` channel，参数形状不变，被控端仍由原 IPC 入口校验并执行。`schedule_list` 的
@@ -66,7 +66,7 @@ handler 完成后复核可见性与账号失败（`[NOT_FOUND] Session does not 
 与用户远程控制同一台电脑的请求共用设备级熔断计数，连续超时会让那台电脑被判为暂无响应
 （既有行为，未改动）。「两台控制端共享同一被控端」的回归未新增，沿用 `remoteInvoke` 既有覆盖。
 
-**审批。** `cindy_scheduler` 与 `cindy_helper` 是整体静默的可信 server；跨电脑写操作
+**审批。** `aibert_scheduler` 与 `aibert_helper` 是整体静默的可信 server；跨电脑写操作
 （`schedule_update` / `pause` / `resume` / `delete` / `run_now` 带非本机 `device`，以及
 `send_to_session` 的 `deviceId::sessionId` 目标，以及 `archive_sessions` / `unarchive_sessions`
 含非本机设备前缀的 ID）在 `mcp-tool-approval-policy.ts` 里按内层动作

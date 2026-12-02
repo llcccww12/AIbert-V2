@@ -12,8 +12,8 @@
 import sharp from 'sharp';
 import { once } from 'node:events';
 import type { Transform } from 'node:stream';
-import { createWebSocketMessageTransform } from '@cindy/anthropic-compat-proxy';
-import type { RequestSizeController } from '@cindy/anthropic-compat-proxy';
+import { createWebSocketMessageTransform } from '@aibert/anthropic-compat-proxy';
+import type { RequestSizeController } from '@aibert/anthropic-compat-proxy';
 import { createAttachmentRecoveryService } from '../oversizedAttachmentRecoveryCore.js';
 import { createAnthropicCompatProxyHost, type AnthropicCompatProxyHostPorts } from '../anthropicCompatProxyHostCore.js';
 import { setSessionProvider, clearSessionProvider } from '../session-provider-store.js';
@@ -21,8 +21,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 const captured = vi.hoisted(() => [] as Array<{ kind: string; options: Record<string, unknown> }>);
 const current = vi.hoisted(() => ({ kind: '' }));
-vi.mock('@cindy/anthropic-compat-proxy', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@cindy/anthropic-compat-proxy')>()),
+vi.mock('@aibert/anthropic-compat-proxy', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@aibert/anthropic-compat-proxy')>()),
   createAnthropicCompatProxy: vi.fn(async (options: Record<string, unknown>) => {
     captured.push({ kind: current.kind, options });
     return { url: `http://127.0.0.1:${10_000 + captured.length}`, dispose: async () => {} };
@@ -35,7 +35,7 @@ const ports = (): CodexProxyHostPorts => ({
   bearerKeyFromHeaders: () => null,
   reportCindyGatewayKeyRejected: () => {},
   createAttachmentRecovery: () => null,
-  createRequestSizeController: (_resolve: unknown, preprocessor: import('@cindy/anthropic-compat-proxy').InlineImagePreprocessor): ReturnType<CodexProxyHostPorts['createRequestSizeController']> => ({ preprocessor, control: async () => null }),
+  createRequestSizeController: (_resolve: unknown, preprocessor: import('@aibert/anthropic-compat-proxy').InlineImagePreprocessor): ReturnType<CodexProxyHostPorts['createRequestSizeController']> => ({ preprocessor, control: async () => null }),
   restrictSubscriptionRequest: (decision: unknown) => decision,
   withSubscriptionFastRequestPolicy: (decision: unknown) => decision,
   peekGrokAccessToken: () => null,

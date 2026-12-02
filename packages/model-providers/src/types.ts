@@ -1,7 +1,7 @@
 import type { ModelDisplayPricing } from './modelDisplayPricing.js';
 import type { ModelMetadata } from "./modelMetadataLayers.js";
 /**
- * @cindy/model-providers — 类型定义。
+ * @aibert/model-providers — 类型定义。
  *
  * 形状对齐 models.dev（OpenCode 同源）：provider 为单位、每个 model 带
  * cost / limit / modalities / 能力 / release_date / status。在此之上加两处
@@ -231,7 +231,7 @@ export interface RoutingDescriptor {
   /** 鉴权策略（见 AuthStrategy）。 */
   authStrategy: AuthStrategy;
   /** Enterprise BYOK API-key routes force Cindy's Codex originator, including resumed threads. */
-  forceCindyCodexOriginator?: boolean;
+  forceAIbertCodexOriginator?: boolean;
   /**
    * 配置保留用于展示/修复，但运行时不得向该上游路由。用于把升级前不再满足安全边界的
    * 历史配置留在设置页，同时让所有路由解析 fail closed。

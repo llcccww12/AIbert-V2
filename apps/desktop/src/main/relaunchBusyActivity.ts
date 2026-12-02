@@ -65,7 +65,7 @@ export interface RelaunchBusyActivitySources {
    * **必须单独查**:两半各自独立记账、都可能不伴随 turn 或 card-action,而 forceQuit() 会连
    * Ghost Node runtime 一起销毁 —— 正在生成的付费结果直接丢掉。
    */
-  anyCindySlotJobRunning: () => boolean;
+  anyPluginSlotJobRunning: () => boolean;
   /** Detached PI runners continue after parent navigation and need an explicit restart warning. */
   anyPiSubagentRunning: () => boolean;
   /**
@@ -105,7 +105,7 @@ export async function evaluateRelaunchBusyActivity(
     probe('claude-background-activity', () => sources.listClaudeBackgroundSessions().length > 0);
     probe('ghost-background-activity', () => sources.anyGhostSessionBusy());
     probe('background-bash', () => sources.anyBackgroundBashRunning());
-    probe('cindy-slot-async-job', () => sources.anyCindySlotJobRunning());
+    probe('cindy-slot-async-job', () => sources.anyPluginSlotJobRunning());
     probe('pi-subagent', () => sources.anyPiSubagentRunning());
     return hits;
   };

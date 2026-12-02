@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parseCodexConfigToml as parseToml } from './codex-config-toml.js';
-import type { CodexContextWindowInfo } from '@cindy/maker-core';
+import type { CodexContextWindowInfo } from '@aibert/maker-core';
 import {
   extractBundledCodexModelCatalog,
   findCodexCatalogModel,

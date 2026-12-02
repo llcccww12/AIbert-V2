@@ -25,7 +25,7 @@ import {
   validateCustomProviderConfig,
 } from '../custom-provider-store.js';
 import { buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse,
-  BUNDLED_CATALOG, type CustomProviderConfig } from '@cindy/model-providers';
+  BUNDLED_CATALOG, type CustomProviderConfig } from '@aibert/model-providers';
 import { mapCodexAppServerModelsToCatalog } from '../codex-model-discovery.js';
 
 const CREATE_SQL = `

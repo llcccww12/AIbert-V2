@@ -4,7 +4,7 @@ import { z } from 'zod';
 /** Settings IPC for the shared auxiliary-model chain. */
 
 import { ipcMain } from 'electron';
-import type { Catalog, ModelDisableOverrides } from '@cindy/model-providers';
+import type { Catalog, ModelDisableOverrides } from '@aibert/model-providers';
 
 import {
   isValidAuxiliaryModelListInput,
@@ -23,7 +23,7 @@ import {
 import { createLogger } from '../logger.js';
 import { getDesktopSelectableCatalog } from '../maker-host/createDesktopProviderService.js';
 import { getModelGroupStartBridge } from '../model-groups/startBridge.js';
-import { getCindyAiProviderName } from '../cindyAiProviderName.js';
+import { getCindyAiProviderName } from '../aibertAiProviderName.js';
 import { readModelDisableOverrides } from '../maker-host/model-disable-store.js';
 import { readProviderOrder } from '../maker-host/provider-order-store.js';
 import {

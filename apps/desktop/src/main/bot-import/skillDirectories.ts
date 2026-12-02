@@ -77,7 +77,7 @@ export async function* orderedSkillDirectories(directory: string, budget: Import
     const output = nextFile(); await merge(left, right, output); return output;
   };
   const spill = async () => {
-    staging ??= await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-import-skill-sort-'));
+    staging ??= await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-import-skill-sort-'));
     let file = nextFile();
     const handle = await fs.open(file, 'wx', 0o600);
     try {

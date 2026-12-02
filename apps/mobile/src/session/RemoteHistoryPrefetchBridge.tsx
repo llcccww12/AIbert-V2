@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { mergeHistoryPrefetchRequest, type HistoryPrefetchRequest } from '@cindy/maker-shared/message-window';
+import { mergeHistoryPrefetchRequest, type HistoryPrefetchRequest } from '@aibert/maker-shared/message-window';
 import { useAuth } from '@/auth/AuthContext';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { createMobileMakerTransport } from '@/device-link/mobileMakerTransport';

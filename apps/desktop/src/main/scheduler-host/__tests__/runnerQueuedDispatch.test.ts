@@ -1,4 +1,4 @@
-import { ScheduleQueueInterruptedError } from '@cindy/maker-scheduler';
+import { ScheduleQueueInterruptedError } from '@aibert/maker-scheduler';
 /**
  * 心跳撞忙排队派发(fireHeartbeatViaQueue)单测。
  *
@@ -32,11 +32,11 @@ vi.mock('original-fs', async () => {
 
 import { AcceptedCallbackDispatchCancelled } from '../../maker-ipc/acceptedCallbackRunner.js';
 
-import { Session as RealSession } from '@cindy/maker-core';
-import type { AgentEvent, Maker, Session, SessionSendResult } from '@cindy/maker-core';
-import { SCHEDULER_RUN_ID_VENDOR_OPTION } from '@cindy/maker-scheduler';
-import type { FireContext, Logger, Notifier, Schedule, ScheduleRun } from '@cindy/maker-scheduler';
-import type { ProviderView } from '@cindy/model-providers';
+import { Session as RealSession } from '@aibert/maker-core';
+import type { AgentEvent, Maker, Session, SessionSendResult } from '@aibert/maker-core';
+import { SCHEDULER_RUN_ID_VENDOR_OPTION } from '@aibert/maker-scheduler';
+import type { FireContext, Logger, Notifier, Schedule, ScheduleRun } from '@aibert/maker-scheduler';
+import type { ProviderView } from '@aibert/model-providers';
 import {
   resolveScheduledModelSelection,
   ScheduledModelSelectionBusyError,
@@ -3255,7 +3255,7 @@ describe('MakerScheduleRunner queued dispatch (busy bound session)', () => {
       agentKind: { value: 'codex' },
       model: { value: 'deepseek/deepseek-v4-pro', writable: true },
       codexProxyActive: { value: true },
-      codexThreadModelProviderId: { value: 'cindy_openai' },
+      codexThreadModelProviderId: { value: 'aibert_openai' },
     });
     const queue = createQueueHarness({ busy: true });
     const { runner } = createRunnerHarness(harness.session, queue.deps, {
@@ -3901,7 +3901,7 @@ describe('MakerScheduleRunner queued dispatch (busy bound session)', () => {
       mocks.getSessionProvider.mockReturnValue(providerId);
       const h = createSessionHarness(async () => ({ accepted: true }));
       Object.assign(h.session, { agentKind: 'codex', model, codexProxyActive: true,
-        codexThreadModelProviderId: 'cindy_gateway' });
+        codexThreadModelProviderId: 'aibert_gateway' });
       let valid = true;
       const unbind = bindPoolExecutionRoute(SESSION_ID, {
         providerId, connectionId: 'openai-api',
@@ -3991,8 +3991,8 @@ describe('MakerScheduleRunner queued dispatch (busy bound session)', () => {
       agentKind: { value: 'codex' },
       model: { value: 'codex/gpt-5.6-sol', writable: true },
       codexProxyActive: { value: true },
-      codexThreadModelProviderId: { value: 'cindy_gateway' },
-      codexCindyRemoteCompactionCompatible: { value: false },
+      codexThreadModelProviderId: { value: 'aibert_gateway' },
+      codexAIbertRemoteCompactionCompatible: { value: false },
     });
     const queue = createQueueHarness({ busy: true });
     const { runner } = createRunnerHarness(harness.session, queue.deps, {

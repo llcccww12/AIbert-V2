@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
-import { parseGitlabProjectReference } from '@cindy/maker-scheduler/github-item';
+import { parseGitlabProjectReference } from '@aibert/maker-scheduler/github-item';
 import type { GhostEventSourceCandidate } from '../../../../shared/ghost';
 
 const hintClass = 'text-12 leading-relaxed text-[var(--text-secondary)]';

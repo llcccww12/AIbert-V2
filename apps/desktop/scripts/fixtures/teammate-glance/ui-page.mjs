@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const data = 'window.__uiPage.ctx';
 const now = Date.now();
 
-/** 伙伴近况浮层（docs/product-rules/cindy-bots-runtime.md 6.3.4）。 */
+/** 伙伴近况浮层（docs/product-rules/bot-runtime.md 6.3.4）。 */
 export default {
   name: 'teammate-glance',
   entry: './glance-fixture.tsx',

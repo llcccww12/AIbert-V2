@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import {
   connectedProvidersForAgent,
   effectiveSourceIdForModel,
@@ -8,7 +8,7 @@ import {
   type Catalog,
   type CatalogModel,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import type { ProviderService } from '../maker-host/provider-service.js';
 import {

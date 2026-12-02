@@ -38,7 +38,7 @@ type JsonObject = Record<string, unknown>;
 
 /**
  * kimi 铸造器形态的 id:末段为纯数字。MCP 工具名带下划线
- * (`mcp__cindy_memory__call_tool_5`),实测 MCP id 当前为 `call_<random>` 无撞车
+ * (`mcp__aibert_memory__call_tool_5`),实测 MCP id 当前为 `call_<random>` 无撞车
  * 风险,此处按威胁面放宽防御(Fable-5 review P1-E)。
  */
 const MINTED_ID_RE = /^[A-Za-z][A-Za-z0-9_-]*_(\d+)$/;

@@ -1,1 +1,1 @@
-export * from '@cindy/maker-shared/schedule-form';
+export * from '@aibert/maker-shared/schedule-form';

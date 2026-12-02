@@ -10,7 +10,7 @@
       "node": "22.19.0",
       "ios": { "resourceClass": "m-medium" },
       "env": {
-        "EXPO_PUBLIC_CINDY_AUTH_REGION": "cn",
+        "EXPO_PUBLIC_AIBERT_AUTH_REGION": "cn",
         "XDT_SKIP_AGENT_BIN_INSTALL": "1"
       }
     },
@@ -28,7 +28,7 @@
       "node": "22.19.0",
       "ios": { "resourceClass": "m-medium" },
       "env": {
-        "EXPO_PUBLIC_CINDY_AUTH_REGION": "global",
+        "EXPO_PUBLIC_AIBERT_AUTH_REGION": "global",
         "XDT_SKIP_AGENT_BIN_INSTALL": "1"
       }
     },
@@ -47,7 +47,7 @@
       "node": "22.19.0",
       "ios": { "resourceClass": "m-medium" },
       "env": {
-        "EXPO_PUBLIC_CINDY_AUTH_REGION": "cn",
+        "EXPO_PUBLIC_AIBERT_AUTH_REGION": "cn",
         "XDT_SKIP_AGENT_BIN_INSTALL": "1"
       }
     },
@@ -55,7 +55,7 @@
       "extends": "adhoc",
       "channel": "staging-global",
       "env": {
-        "EXPO_PUBLIC_CINDY_AUTH_REGION": "global"
+        "EXPO_PUBLIC_AIBERT_AUTH_REGION": "global"
       }
     }
   }

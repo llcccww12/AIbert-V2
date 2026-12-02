@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { createAnthropicCompatProxy } from '@cindy/anthropic-compat-proxy';
+import { createAnthropicCompatProxy } from '@aibert/anthropic-compat-proxy';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {

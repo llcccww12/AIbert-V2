@@ -26,8 +26,8 @@ import {
 import type {
   GhostErrandRunner,
   GhostErrandRunOutcome,
-} from '../cindy-brain/errandSlot.js';
-import { clampPluginTaskPermissionMode, type PluginTaskConfig } from '../cindy-brain/pluginTaskPrefsStore.js';
+} from '../plugin-runtime/errandSlot.js';
+import { clampPluginTaskPermissionMode, type PluginTaskConfig } from '../plugin-runtime/pluginTaskPrefsStore.js';
 import type { SessionExecutionSelection } from './sessionExecutionSelection.js';
 import { observeHookTurn, type ObservableSession } from '../hook-control/turnObserver.js';
 

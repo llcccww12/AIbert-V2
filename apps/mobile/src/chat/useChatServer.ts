@@ -1,10 +1,10 @@
 import { randomUUID } from 'expo-crypto';
-import { createConversationListState } from '@cindy/maker-shared/chatConversationList';
+import { createConversationListState } from '@aibert/maker-shared/chatConversationList';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect, useIsFocused } from 'expo-router';
-import type { RemoteActionInvokeResponse } from '@cindy/device-link';
-import type { BotGroupAttachment, BotGroupRemoteActionId } from '@cindy/maker-shared/botGroupChat';
+import type { RemoteActionInvokeResponse } from '@aibert/device-link';
+import type { BotGroupAttachment, BotGroupRemoteActionId } from '@aibert/maker-shared/botGroupChat';
 import { useAuth } from '@/auth/AuthContext';
 import { mobileDebugEnabled, mobileDebugLog } from '@/debug/mobileDebugLog';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
@@ -16,9 +16,9 @@ import { cacheChatRoster, forgetRemoteResource, hideCachedChatRooms, markRemoteR
 import { useRemoteSyncCoordinator } from '@/device-link/remoteSyncTask';
 import type { BotGroupChatState } from '@/session/useBotGroupChat';
 import { chatAccessLost, chatCursor, chatGroupAssistantChanged, chatGroupView, chatThreadMetadata, chatHttpsUrl, chatRateLimitDeadline, chatRetryWaitMs, chatRoomRow, chatReadAt, chatReadSequence, chatLastReplyAt, chatLastReplySequence, createChatServerClient, type ChatAccountIdentity, type ChatActor, type ChatMessage, type ThreadBackfill, type ChatPage, type ChatRequest, type ChatSnapshot, type ResolveChatServerMedia } from './chatServerClient';
-import type { TeammateActivity } from '@cindy/maker-shared/teammate-status';
+import type { TeammateActivity } from '@aibert/maker-shared/teammate-status';
 import { subscribeChatServer, type ChatChangesFrame } from './chatServerSubscription';
-import { createChatHistory, type ChatHistory } from '@cindy/maker-shared/chat-history';
+import { createChatHistory, type ChatHistory } from '@aibert/maker-shared/chat-history';
 import { createMobileChatHistoryStore, mobileChatHistoryStoreEpoch } from './chatHistoryStore';
 import { cacheChatMessages, cacheChatThreadIndex, flushChatMessageCache, forgetChatMessages, forgetChatThreadIndex, peekChatMessages, peekChatThreadIndex, readChatMessages, readChatThreadIndex, subscribeChatInvalidation } from './chatMessageCache';
 import { clearChatServerMediaCache, forgetChatServerMediaRoom } from './chatServerMediaCache';
@@ -1033,7 +1033,7 @@ export function useChatServerGroup(groupId: string, enabled: boolean, threadRoot
     if (!latest || latest.identity !== identity) throw new Error('CHAT_READ_FAILED');
     const owner = getMobileAuthOwner();
     if (!valid() || owner.accountId !== api.userId || mobileDurableOutbox.getAccountId() !== owner.accountKey) throw new Error('OWNER_CHANGED');
-    const mentions = input.mentions as import('@cindy/maker-shared/botGroupChat').BotGroupMention;
+    const mentions = input.mentions as import('@aibert/maker-shared/botGroupChat').BotGroupMention;
     const inferAuthor = threadRootId && !mentions.all && !mentions.allBots && !mentions.botIds.length;
     const root = inferAuthor ? latest.page.messages.find(message => message.id === threadRootId) : undefined;
     const recipients = [...mentions.botIds];
@@ -1046,7 +1046,7 @@ export function useChatServerGroup(groupId: string, enabled: boolean, threadRoot
       ...(input.quote && typeof input.quote === 'object' && 'messageId' in input.quote
         ? { quote: { messageId: String(input.quote.messageId) } } : {}),
       mentions: { ...mentions, botIds: [...new Set(recipients)] },
-    }, latest.page.messages.length, input.quote as import('@cindy/maker-shared/botGroupChat').BotGroupQuoteView | undefined,
+    }, latest.page.messages.length, input.quote as import('@aibert/maker-shared/botGroupChat').BotGroupQuoteView | undefined,
     latest.page.messages.reduce<string | undefined>((seq, message) => !seq || BigInt(message.seq) > BigInt(seq) ? message.seq : seq, undefined));
     if (!isMobileAuthOwnerCurrent(owner)) throw new Error('OWNER_CHANGED');
     return { effects: [] };

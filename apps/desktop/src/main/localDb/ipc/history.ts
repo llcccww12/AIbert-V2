@@ -1,7 +1,7 @@
 /**
  * Device-link 专用的单会话历史读取入口。
  *
- * 该入口只暴露 cindy_helper 已有 history reader 的只读能力，不开放跨会话扫描。
+ * 该入口只暴露 aibert_helper 已有 history reader 的只读能力，不开放跨会话扫描。
  * 参数在被控端再次校验，避免 allowlist 只能校验 channel、不能校验 payload 的缺口。
  */
 import { eq } from 'drizzle-orm';
@@ -18,7 +18,7 @@ import { getDbClient } from '../client/current';
 import { sessions } from '../schema';
 import { readLatestSessionTerminal, type SessionTerminalHint } from '../sessionTerminal';
 import { requireObject, requireString, throwIpcError } from '../../utils/ipcValidate';
-import { redactSensitiveTextDeep } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveTextDeep } from '@aibert/maker-shared/error-redaction';
 
 const VALID_AGENT_KINDS: readonly HistoryAgentKind[] = ['cc', 'codex', 'pi', 'acp'];
 const VALID_ORDERS: readonly HistoryOrder[] = ['asc', 'desc'];

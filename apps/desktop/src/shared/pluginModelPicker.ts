@@ -1,9 +1,9 @@
-import type { PluginModelPickerRequest, PluginModelSelection } from '@cindy/device-link';
+import type { PluginModelPickerRequest, PluginModelSelection } from '@aibert/device-link';
 export type PluginModelPickerRoute = PluginModelSelection;
 export {
   isPluginModelSelection as isPluginModelPickerRoute,
   type PluginModelPickerRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 export interface PluginModelPickerOptions {
   allowRemote?: boolean;

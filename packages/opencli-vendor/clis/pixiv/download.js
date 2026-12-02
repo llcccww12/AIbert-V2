@@ -4,7 +4,7 @@
  * Pixiv's CDN (i.pximg.net) requires Referer: https://www.pixiv.net/ header.
  * Uses the /ajax/illust/{id}/pages API to get original-quality image URLs.
  */
-import { recipeOutputPath } from '@jackwener/opencli/cindy/host';
+import { recipeOutputPath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { cli, Strategy } from '@jackwener/opencli/registry';

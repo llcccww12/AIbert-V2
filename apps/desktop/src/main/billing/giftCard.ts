@@ -3,13 +3,13 @@ import {
   giftCardFailureForError,
   projectGiftCardPreview,
   projectGiftCardRedemption,
-} from '@cindy/maker-shared/gift-card';
+} from '@aibert/maker-shared/gift-card';
 
 import type { BillingGiftCardFailure } from '../../shared/billing.js';
 import { ServerApiError } from '../serverApiClient.desktop.js';
 
 /**
- * 礼品卡响应的投影与业务码在 `@cindy/maker-shared/gift-card`，与 Mobile 共用。
+ * 礼品卡响应的投影与业务码在 `@aibert/maker-shared/gift-card`，与 Mobile 共用。
  * 这些业务码只表达卡片状态，不含上游消息、兑换码或账号信息，可以越过脱敏边界
  * 交给 Renderer 分支呈现。
  */

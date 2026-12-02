@@ -1,5 +1,5 @@
 import { and, eq, ne } from 'drizzle-orm';
-import { getGhostManager, getPluginSessionInstallationKey } from '../cindy-brain/index.js';
+import { getGhostManager, getPluginSessionInstallationKey } from '../plugin-runtime/index.js';
 import { pluginTaskRequests, sessions } from '../localDb/schema.js';
 import type { CurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { findInstalledGhostByInstanceId } from '../../shared/pluginIdentity.js';

@@ -35,7 +35,7 @@ export function browserViewport(frame: BrowserFrame, controls: BrowserInsets, ke
 export function browserViewportScript(viewport: BrowserViewport): string {
   return `(() => {
     const native = ${JSON.stringify(viewport)};
-    const key = Symbol.for('cindy.browserViewport.cleanup');
+    const key = Symbol.for('aibert.browserViewport.cleanup');
     if (typeof window[key] === 'function') window[key]();
     let pending = 0;
     let last = '';
@@ -45,7 +45,7 @@ export function browserViewportScript(viewport: BrowserViewport): string {
       const scale = window.visualViewport?.scale || 1;
       const px = n => Math.round(n / scale * 1000) / 1000;
       const edges = value => Object.freeze(Object.fromEntries(Object.entries(value).map(([k,v]) => [k, px(v)])));
-      const offset = window[Symbol.for('cindy.browserViewport.offset')] || { x: -native.controls.left, y: -native.controls.top };
+      const offset = window[Symbol.for('aibert.browserViewport.offset')] || { x: -native.controls.left, y: -native.controls.top };
       const value = Object.freeze({ version: 1, width: px(native.width), height: px(native.height),
         controls: edges(native.controls), insets: edges(native.insets),
         availableTop: px(offset.y + native.insets.top), availableLeft: px(offset.x + native.insets.left),
@@ -72,7 +72,7 @@ export function browserViewportScript(viewport: BrowserViewport): string {
     // A background image (gradients included) counts as a page background too. The color goes on
     // body: with html transparent it propagates to the whole canvas, and Canvas then resolves with
     // body's own color-scheme (inherited from html unless body declares one).
-    const painted = Symbol.for('cindy.browserViewport.canvas');
+    const painted = Symbol.for('aibert.browserViewport.canvas');
     const paintCanvas = () => {
       const root = document.documentElement;
       const body = document.body;
@@ -119,6 +119,6 @@ export function browserViewportScript(viewport: BrowserViewport): string {
 /** UIKit offset includes the negative initial contentInset; window.scrollY does not. */
 export function browserViewportScrollScript(x: number, y: number): string {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return 'true;';
-  return `window[Symbol.for('cindy.browserViewport.offset')] = ${JSON.stringify({ x, y })};
+  return `window[Symbol.for('aibert.browserViewport.offset')] = ${JSON.stringify({ x, y })};
     window.dispatchEvent(new Event('cindy:viewport-scroll')); true;`;
 }

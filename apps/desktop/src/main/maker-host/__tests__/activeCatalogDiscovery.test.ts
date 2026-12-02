@@ -14,7 +14,7 @@ import {
   type AgentKind,
   type Catalog,
   type CatalogModel,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import {
   getActiveCatalog,

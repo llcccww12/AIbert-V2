@@ -201,7 +201,7 @@ Mobile 已由 DS-7 纳入同一台账（2026-09-10 静态入口发现），保�
 
 另册 / 排除（不进必做迁移清单）：
 
-- `apps/desktop/cindy-updater/ui/`：独立更新器子应用；
+- `apps/desktop/desktop-updater/ui/`：独立更新器子应用；
 - 插件沙箱窗 `electronSandboxAdapter.ts`：加载插件内容，不是主机 UI；
 - `htmlPdfRenderer.ts`：无头 PDF 渲染，用户不可见；
 - 测试样张与 `__tests__` fixture。

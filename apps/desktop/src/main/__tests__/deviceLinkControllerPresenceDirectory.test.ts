@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isCindyApp } from '@cindy/maker-shared/device-list';
+import { isAIbertApp } from '@aibert/maker-shared/device-list';
 import { clearControllerPlatforms, getControllerApp, setControllerPlatform } from '../device-link/controllerPlatform';
 
 import {
@@ -475,12 +475,12 @@ function createPresenceListAdapter(status: 'connecting' | 'online' | 'stopped', 
   const apply = new Function(
     'client', 'linkTornDown', 'applyControllerPresenceDirectorySnapshot', 'controllerPresenceFreshness',
     'presenceOnlineByDevice', 'presenceAvailableByDevice', 'presenceControlDisabledByDevice',
-    'hasOfflineDirectPath', 'setControllerPlatform', 'getControllerApp', 'isCindyApp', 'presenceNameByDevice', 'isDeviceRevoked',
+    'hasOfflineDirectPath', 'setControllerPlatform', 'getControllerApp', 'isAIbertApp', 'presenceNameByDevice', 'isDeviceRevoked',
     'isMobilePlatform', 'shouldExchangeDictionaryWith', 'handleMobilePeerOnline',
     'handleDesktopPeerOnline', 'replayActiveSubscriptions', 'retireControlOffRetention',
     compiled + '\nreturn applyPresenceList;',
   )(client, tornDown, applyControllerPresenceDirectorySnapshot, freshness, online, available, disabled,
-    () => false, setControllerPlatform, getControllerApp, isCindyApp, new Map(), () => false, (platform: string | null) => platform === 'ios' || platform === 'android',
+    () => false, setControllerPlatform, getControllerApp, isAIbertApp, new Map(), () => false, (platform: string | null) => platform === 'ios' || platform === 'android',
     () => true, mobileOnline, desktopOnline, vi.fn(), retire) as (devices: unknown[], requestEpoch: number) => Map<string, { online: boolean; enabled?: boolean }>;
   return { apply, client, online, available, disabled, retire, freshness, desktopOnline, mobileOnline };
 }

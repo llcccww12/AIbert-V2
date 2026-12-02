@@ -1,15 +1,15 @@
 import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createLiziMcpProviders } from '@cindy/mcps';
+import { createLiziMcpProviders } from '@aibert/mcps';
 import { createSourceFile, isFunctionDeclaration, ScriptTarget, transpileModule } from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { installedGhostStoragePart } from '../../shared/pluginIdentity.js';
-import { GhostManager } from '../cindy-brain/GhostManager.js';
-import { createHostServiceToolExecutor } from '../cindy-brain/hostServiceCatalog.js';
-import { handlePluginHostToolRequest } from '../cindy-brain/hostToolSlot.js';
-import { spawnResidentGhost } from '../cindy-brain/residentGhost.js';
-import { writeTestCindyPackage } from '../cindy-brain/__tests__/cindyPackageFixture.js';
+import { GhostManager } from '../plugin-runtime/GhostManager.js';
+import { createHostServiceToolExecutor } from '../plugin-runtime/hostServiceCatalog.js';
+import { handlePluginHostToolRequest } from '../plugin-runtime/hostToolSlot.js';
+import { spawnResidentGhost } from '../plugin-runtime/residentGhost.js';
+import { writeTestCindyPackage } from '../plugin-runtime/__tests__/aibertPackageFixture.js';
 import { StableOwnerPostCommitCoordinator } from '../stableOwnerPostCommit';
 import * as hostTools from '../mcp-integrations/hostToolCaller.js';
 import type { DataOwnerPushStamp } from '../../shared/dataOwnerPush.js';
@@ -160,7 +160,7 @@ describe('authentication does not wait for optional plugin provisioning', () => 
     const result = { content: [{ type: 'text' as const, text: 'history' }] };
     const runtime = { describe: () => ({ name: 'list_sessions', category: 'history' }),
       call: vi.fn(async () => result), close: vi.fn(async () => {}) };
-    hostTools.setHostToolProviders([{ name: 'cindy_helper', toClaudeSdkConfig: () => null, toHostTools: () => runtime }], original);
+    hostTools.setHostToolProviders([{ name: 'aibert_helper', toClaudeSdkConfig: () => null, toHostTools: () => runtime }], original);
     let task!: StableOwnerPostCommitTask;
     const deps = {
       authManager: { setStableOwnerPostCommitTask: (callback: StableOwnerPostCommitTask) => { task = callback; } },
@@ -176,11 +176,11 @@ describe('authentication does not wait for optional plugin provisioning', () => 
       new Function(...Object.keys(deps), stableTaskCode)(...Object.values(deps));
       await task({ reason: 'same-owner-projection-recovery', scopeKey: 'recovered-scope', dataOwnerId: scenario.ownerId });
       hostTools.refreshHostToolProviderOwner(original);
-      const current = hostTools.createHostToolRuntime('cindy_helper', recovered);
+      const current = hostTools.createHostToolRuntime('aibert_helper', recovered);
       expect(current !== null).toBe(scenario.ready);
       if (current) {
         expect(await current.call('list_sessions')).toEqual(result);
-        expect(hostTools.createHostToolRuntime('cindy_helper', original)).toBeNull();
+        expect(hostTools.createHostToolRuntime('aibert_helper', original)).toBeNull();
       } else expect(runtime.call).not.toHaveBeenCalled();
     } finally { hostTools.setHostToolProviders([], original); }
   });
@@ -199,7 +199,7 @@ describe('authentication does not wait for optional plugin provisioning', () => 
       ? manager.findInstalledInstance(id) ?? null : null;
     const request = async (id: string) => {
       const result = await handlePluginHostToolRequest(id, {
-        type: 'host-tool-request', server: 'cindy_helper', tool: 'host_services', args: {},
+        type: 'host-tool-request', server: 'aibert_helper', tool: 'host_services', args: {},
       }, () => true, { getGhost, owner: () => owner, createRuntime: hostTools.createHostToolRuntime });
       const content = result.content[0];
       if (content?.type !== 'text') throw new Error('Expected a Host tool text result');
@@ -221,7 +221,7 @@ describe('authentication does not wait for optional plugin provisioning', () => 
     };
     try {
       const pkg = await writeTestCindyPackage(join(dir, 'discovery.cindy'), {
-        schemaVersion: 3, minCindyVersion: '0.1.72', id: 'test-discovery', name: 'Test discovery',
+        schemaVersion: 3, minHostVersion: '0.1.72', id: 'test-discovery', name: 'Test discovery',
         version: '1.0.0', kind: 'chip', entry: 'main.js', launch: 'resident',
         agent: { hostTools: ['discovery'] },
       });
@@ -272,12 +272,12 @@ describe('authentication does not wait for optional plugin provisioning', () => 
       expect(afterBackgroundStartup, JSON.stringify(afterBackgroundStartup)).toMatchObject(discovery);
       const firstResult = await firstCall;
       expect(firstResult, JSON.stringify(firstResult)).toMatchObject(discovery);
-      expect(hostTools.createHostToolRuntime('cindy_helper', { ...signedOut, kind: 'plugin', pluginId: id })).toBeNull();
+      expect(hostTools.createHostToolRuntime('aibert_helper', { ...signedOut, kind: 'plugin', pluginId: id })).toBeNull();
       expect(await request('unknown-plugin')).toMatchObject({ errorCode: 'PERMISSION_DENIED' });
 
       owner = { dataOwnerId: 'owner-b', ownerGeneration: 3 };
       expect(await request(id)).toMatchObject({ errorCode: 'PERMISSION_DENIED' });
-      expect(hostTools.createHostToolRuntime('cindy_helper', { ...owner, kind: 'plugin', pluginId: id })).toBeNull();
+      expect(hostTools.createHostToolRuntime('aibert_helper', { ...owner, kind: 'plugin', pluginId: id })).toBeNull();
       owner = { dataOwnerId: null, ownerGeneration: 4 };
       expect(await request(id)).toMatchObject({ errorCode: 'PERMISSION_DENIED' });
     } finally {

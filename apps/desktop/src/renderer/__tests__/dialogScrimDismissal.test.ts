@@ -14,7 +14,7 @@ const RENDERER_ROOT = resolve(__dirname, '..');
 
 const EXEMPT_FILES = new Set([
   // 点遮罩先弹二次确认(DESIGN.md「Cindy Make preflight exception」)。
-  'components/cindy-make/CindyMakePreflightDialog.tsx',
+  'components/personal-build/AIbertMakePreflightDialog.tsx',
   // DESIGN.md §4 的侧边抽屉例外；真实点击和保存保护由 botSettingsDrawer.test.tsx 覆盖。
   'features/bots/BotSettingsDrawer.tsx',
   // 同一侧边抽屉例外；遮罩关闭、路由清理由 BotGroupSettingsDrawer.test.tsx 覆盖。
@@ -129,7 +129,7 @@ describe('dialog scrim dismissal', () => {
   });
 
   it('still recognizes the exempt preflight dialog as a Dialog.Content user', () => {
-    const exempt = resolve(RENDERER_ROOT, 'components/cindy-make/CindyMakePreflightDialog.tsx');
+    const exempt = resolve(RENDERER_ROOT, 'components/personal-build/AIbertMakePreflightDialog.tsx');
     expect(unguardedDialogContents('exempt', readFileSync(exempt, 'utf8')).length).toBeGreaterThan(
       0,
     );

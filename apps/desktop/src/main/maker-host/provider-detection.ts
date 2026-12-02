@@ -1,4 +1,4 @@
-import { detectDeploymentProviders, enrichDetectedModels, providerDeploymentRoot, type DeploymentProvider, type ProviderEvidence } from '@cindy/model-providers';
+import { detectDeploymentProviders, enrichDetectedModels, providerDeploymentRoot, type DeploymentProvider, type ProviderEvidence } from '@aibert/model-providers';
 import { fetchProviderModels, type ProviderModelsFetchSpec } from './provider-model-fetch.js';
 import type { DeploymentDetectionResult } from '../../shared/providerDetection.js';
 import { outboundFetch } from './outbound-fetch.desktop.js';

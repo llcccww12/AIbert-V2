@@ -54,7 +54,7 @@ vi.mock("@/device-link/DeviceLinkContext", () => ({
 vi.mock("../credentialIdentity", () => ({
   configureCredentialIdentity: fixture.configure,
 }));
-vi.mock("../../../modules/cindy-remote-credentials/src", () => ({
+vi.mock("../../../modules/aibert-remote-credentials/src", () => ({
   remoteCredentials: {
     savedUnlockSettings: fixture.read,
     forgetSavedUnlock: fixture.forget,

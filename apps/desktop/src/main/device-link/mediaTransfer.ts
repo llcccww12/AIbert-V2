@@ -31,7 +31,7 @@ import { readFile, rename, rm, stat, open } from 'node:fs/promises';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import path from 'node:path';
-import { isSharedTaskMediaKey, type AttachmentIntegrity } from '@cindy/device-link';
+import { isSharedTaskMediaKey, type AttachmentIntegrity } from '@aibert/device-link';
 
 import { sharedTaskMediaId } from './sharedTaskMediaContext.js';
 import { describeErrorChain } from '../utils/errorChain.js';

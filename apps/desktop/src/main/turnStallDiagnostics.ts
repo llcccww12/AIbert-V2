@@ -1,4 +1,4 @@
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 
 export interface TurnStallDiagnostics {
   turnStallMs?: number;

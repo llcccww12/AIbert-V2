@@ -11,7 +11,7 @@ vi.mock('../store', () => ({
 vi.mock('./detachedSidebarRouting', () => ({ routeSidebarCommand: vi.fn() }));
 vi.mock('./sidebarCommands', () => ({ requestRightSidebarVisibility: vi.fn() }));
 import { readMailPreview, openMailPreview, openMailCard } from './mailPreview';
-import { trackGhostCardFormDelivery, releaseGhostCardFormDelivery } from '@cindy/maker-shared/ghost-card-form';
+import { trackGhostCardFormDelivery, releaseGhostCardFormDelivery } from '@aibert/maker-shared/ghost-card-form';
 import { addOrFocusSingletonTab, ensureHydrated, patchTabState } from '../store';
 import { routeSidebarCommand } from './detachedSidebarRouting';
 import { requestRightSidebarVisibility } from './sidebarCommands';

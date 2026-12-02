@@ -12,7 +12,7 @@ import {
   resolveOfflineSnoozeIntent,
   type OfflineInboxIntent,
   type OfflineInboxSessionSnapshot,
-} from '@cindy/maker-shared/offline-inbox-intent';
+} from '@aibert/maker-shared/offline-inbox-intent';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,

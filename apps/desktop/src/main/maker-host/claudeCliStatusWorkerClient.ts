@@ -2,7 +2,7 @@ import path from 'node:path';
 // eslint-disable-next-line no-restricted-imports -- Isolate the blocking OS process launch from Electron Main.
 import { Worker } from 'node:worker_threads';
 import type { ClaudeCliStatusRequest } from './claudeCliStatusWorker';
-import type { ClaudeCliLoginStatus } from '@cindy/maker-core/claude-cli-login-status';
+import type { ClaudeCliLoginStatus } from '@aibert/maker-core/claude-cli-login-status';
 
 export function readClaudeCliStatusInWorker(request: ClaudeCliStatusRequest): Promise<ClaudeCliLoginStatus | null> {
   return new Promise((resolve, reject) => {

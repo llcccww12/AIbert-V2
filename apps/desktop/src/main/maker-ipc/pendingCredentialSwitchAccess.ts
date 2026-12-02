@@ -7,7 +7,7 @@
  * the bodies read them), the task's engine as its message persistence knows it, and getMaker
  * (messagePersistBroadcaster.desktop.ts and maker-host/index.ts load Electron).
  */
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { eq } from 'drizzle-orm';
 import { dbToMakerAgentKind, isPluginEngineKind } from '../../shared/agentKindConversion.js';
 import { getDbClient, getCurrentDbClientSnapshot } from '../localDb/client/current.js';

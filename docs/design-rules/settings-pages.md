@@ -29,7 +29,7 @@ with the shared grid `0fr ↔ 1fr` motion. Configuration lives in one heading li
 (Manage / Tool settings) instead of a button on every row; an unavailable tool says so in its
 note line with a "Turn on" link. Rows that open a page carry a trailing chevron and keep the switch
 as a separate control. Light and Dark use the existing tokens; prototype and screenshots live in
-the design archive for Cindy-伙伴能力页重设计-2026-11-01. Product rules: cindy-bots-runtime.md §6
+the design archive for Cindy-伙伴能力页重设计-2026-11-01. Product rules: bot-runtime.md §6
 「伙伴技能分层」. (2026-11-08: the System skills group — todo, routine, follow — was removed with
 V2 teammates; the page no longer shows it.)
 

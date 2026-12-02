@@ -1,4 +1,4 @@
 export {
   clipboardSyncErrorCode,
   clipboardSyncFailure,
-} from "@cindy/device-link";
+} from "@aibert/device-link";

@@ -2,7 +2,7 @@
 // Existing grouping tests do not cover a retained route hint or a mixed local/SSH group.
 // Minimal input: one /repo/app route, followed by a new host alias and then its removal.
 import { describe, expect, it } from 'vitest';
-import type { HostProjectAliasesSnapshot } from '@cindy/maker-shared/project-alias-sync';
+import type { HostProjectAliasesSnapshot } from '@aibert/maker-shared/project-alias-sync';
 import { resolveMobileProjectRouteTitle } from '@/session/projectAliasPresentation';
 import type { RemoteSession } from '@/session/types';
 

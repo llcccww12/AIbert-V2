@@ -15,7 +15,7 @@ import { readOrganizationAccountUsage } from './organizationAccountUsage.js';
  */
 
 import { BrowserWindow } from 'electron';
-import { isProviderDisabled } from '@cindy/model-providers';
+import { isProviderDisabled } from '@aibert/model-providers';
 
 import type { MoneyCurrency } from '../../shared/regionalMoney';
 import { getAuthState } from '../authManager';

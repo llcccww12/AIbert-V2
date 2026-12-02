@@ -11,7 +11,7 @@ import {
   AuthApiError,
   type AccountDeletionAvailability,
   type AccountDeletionStatus,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 
 import {
   parseDesktopAccountDeletionConfirmInput,

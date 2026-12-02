@@ -5,7 +5,7 @@ import {
   type ProjectDirectory,
   parseProjectRepository,
   projectCreationFolderName,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import { readProjectsRootDirectory } from './projects-root-settings.js';
 import { listRegisteredProjectPaths } from './localDb/ipc/recentWorkdirsCore.js';
 import { getDbClient } from './localDb/client/current.js';

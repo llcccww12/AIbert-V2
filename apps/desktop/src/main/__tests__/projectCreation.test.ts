@@ -11,7 +11,7 @@ import {
   isExplicitProjectRepositoryAddress,
   parseProjectRepository,
   projectCreationFolderName,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 vi.mock('../dialogue-workspace-settings.js', () => ({ dialogueWorkspaceRoots: () => [] }));
 let root: string;
 beforeEach(async () => {

@@ -19,7 +19,7 @@ vi.mock('../remotePluginManagementClient', async (original) => ({
   ...(await original<typeof import('../remotePluginManagementClient')>()),
   invokePluginManagement: invoke,
 }));
-vi.mock('@/cindy-brain/PluginTaskPrefs', () => ({
+vi.mock('@/plugin-runtime/PluginTaskPrefs', () => ({
   PluginTaskPrefs: ({
     remote,
     disabled,
@@ -59,7 +59,7 @@ vi.mock('@/cindy-brain/PluginTaskPrefs', () => ({
     </>
   ),
 }));
-vi.mock('@/cindy-brain/GhostSettingsWebview', () => ({
+vi.mock('@/plugin-runtime/GhostSettingsWebview', () => ({
   GhostSettingsWebview: ({
     ghost,
     remoteDeviceId,
@@ -75,7 +75,7 @@ vi.mock('@/cindy-brain/GhostSettingsWebview', () => ({
 const ghost = (cindy?: InstalledGhost['manifest']['cindy']): InstalledGhost => ({
   manifest: {
     schemaVersion: 3,
-    minCindyVersion: '0.1.61',
+    minHostVersion: '0.1.61',
     id: 'generic-plugin',
     name: 'Generic plugin',
     version: '1.0.0',

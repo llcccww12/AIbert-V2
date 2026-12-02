@@ -5,8 +5,8 @@
  * 模块读这里即可,不必连带加载 CLI 拉起 / 代理解析等依赖。
  */
 
-import type { ClaudeCliLoginStatus } from '@cindy/maker-core/claude-cli-login-status';
-export type { ClaudeCliLoginStatus } from '@cindy/maker-core/claude-cli-login-status';
+import type { ClaudeCliLoginStatus } from '@aibert/maker-core/claude-cli-login-status';
+export type { ClaudeCliLoginStatus } from '@aibert/maker-core/claude-cli-login-status';
 
 let cachedStatus: ClaudeCliLoginStatus | null = null;
 let cachedAt = 0;

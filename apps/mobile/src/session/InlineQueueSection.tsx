@@ -25,7 +25,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useEffect, useState, type ReactNode } from 'react';
-import { parseGeminiInputRateLimit } from '@cindy/maker-shared/error-redaction';
+import { parseGeminiInputRateLimit } from '@aibert/maker-shared/error-redaction';
 import { Text } from '@/components/AppText';
 import { Pause, Play } from 'lucide-react-native';
 import { describeAgentAuthError } from '@/device-link/remoteStatus';

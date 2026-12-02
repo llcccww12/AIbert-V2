@@ -15,10 +15,10 @@ import {
   type TaskTagColor,
   type TaskTagRequest,
   type TaskTagResult,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 import type { Session } from '@/lib/ccAgent.types';
 import { isRemoteSessionWriteBlocked } from '@/features/cc-agent/lib/remoteSessionWriteGuard';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 const buttonBase = 'rounded-full px-3 py-1.5 text-sm disabled:opacity-40';
 const button = `${buttonBase} enabled:hover:bg-[var(--surface-hover)]`;

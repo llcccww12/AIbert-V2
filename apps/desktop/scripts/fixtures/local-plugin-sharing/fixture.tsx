@@ -1,11 +1,11 @@
 import { mountPage, subscription } from '../../ui-page/harness';
 import { PluginShareButton } from '../../../src/renderer/features/plugin/PluginShareButton';
 import { LocalPluginShareView } from '../../../src/renderer/features/plugin/LocalPluginShareView';
-import { GhostInstallConsentHost } from '../../../src/renderer/cindy-brain/GhostInstallConsentHost';
+import { GhostInstallConsentHost } from '../../../src/renderer/plugin-runtime/GhostInstallConsentHost';
 import type { InstalledGhost } from '../../../src/shared/ghost';
 import { useState } from 'react';
 import type { CatalogDevice } from '../../../src/renderer/features/plugin/useCatalogDevice';
-import { REMOTE_RESOURCE_MANIFEST_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_MANIFEST_CHANNEL } from '@aibert/device-link';
 import { InteractivePreview, interactiveHost } from './interactive';
 
 const ghost: InstalledGhost = {

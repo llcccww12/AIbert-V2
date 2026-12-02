@@ -1,6 +1,6 @@
 import { incomingShareSlotOrder } from '@/session/mobileLocalAttachmentUpload';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 import { i18n } from '@/i18n';
 import {
   buildOutboxItem,

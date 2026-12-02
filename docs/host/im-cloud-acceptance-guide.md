@@ -103,4 +103,4 @@ unset telegram_bot_token
 - 若身份被拒，记录发生阶段（升级、hello、绑定、派发等）和脱敏拒绝码后停止。不要调高权限，不要修改服务端配置。
 - 附上脱敏日志片段、命令退出码和凭据金丝雀命中数。日志中出现 Token、Secret、Basic 授权值、授权链接、关联码或票据时，不要上传原文，先删除秘密并报告「发现敏感信息」。
 
-验收完成后只清理本轮测试资料和绑定，保留原有账号、应用、设备和工作电脑归属。将每项结果回填对应的[个人 Telegram](telegram-personal-acceptance.md)、[官方 Telegram](telegram-official-acceptance.md)、[个人飞书／Lark](feishu-personal-acceptance.md)、[官方飞书／Lark](feishu-official-acceptance.md)、[个人 Discord](discord-personal-acceptance.md)或[官方 Discord](discord-official-acceptance.md)验收文档，并在[云端状态页](cloud-cindy-status.md)注明实测日期、候选版本和「同事实测」结论。
+验收完成后只清理本轮测试资料和绑定，保留原有账号、应用、设备和工作电脑归属。将每项结果回填对应的[个人 Telegram](telegram-personal-acceptance.md)、[官方 Telegram](telegram-official-acceptance.md)、[个人飞书／Lark](feishu-personal-acceptance.md)、[官方飞书／Lark](feishu-official-acceptance.md)、[个人 Discord](discord-personal-acceptance.md)或[官方 Discord](discord-official-acceptance.md)验收文档，并在[云端状态页](cloud-instance-status.md)注明实测日期、候选版本和「同事实测」结论。

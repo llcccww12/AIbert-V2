@@ -4,11 +4,11 @@ import {
   type CachedProjectAliases,
   type HostProjectAliasesSnapshot,
   type ProjectAliasesByDevice,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import {
   parseSyncedProjectOrderOwnerStamp,
   type SyncedProjectOrderOwnerStamp,
-} from '@cindy/maker-shared/project-order-sync';
+} from '@aibert/maker-shared/project-order-sync';
 
 const mirror = createProjectAliasMirror();
 let account: { ownerId: string | null; generation: number } = { ownerId: null, generation: -1 };

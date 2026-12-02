@@ -5,13 +5,13 @@ import type {
   Maker,
   Session,
   SessionSendResult,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type {
   FireContext,
   Logger,
   Notifier,
   Schedule,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 
 const mocks = vi.hoisted(() => ({
   createMessage: vi.fn(),

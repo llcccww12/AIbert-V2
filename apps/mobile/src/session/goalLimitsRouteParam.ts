@@ -12,7 +12,7 @@
  * limitsTouched=true,重试时显式提交「全部无限」覆盖被控端默认
  * noProgressLimit:3)。
  */
-import type { MobileGoalLimitsInput } from '@cindy/maker-shared/device-link-contract';
+import type { MobileGoalLimitsInput } from '@aibert/maker-shared/device-link-contract';
 
 const isFinitePositiveInteger = (v: unknown): boolean =>
   typeof v === 'number' && Number.isInteger(v) && v > 0;

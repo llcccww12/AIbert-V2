@@ -11,13 +11,13 @@ export default {
     'src/renderer/contexts/PluginReviewUpdatesContext': {
       partial: 'export const usePluginReviewUpdates = () => ({ updates: [{ status: "approved", unread: true }] });',
     },
-    'src/renderer/cindy-brain/useInstalledGhosts': {
+    'src/renderer/plugin-runtime/useInstalledGhosts': {
       partial: 'export const useInstalledGhosts = () => []; export const readInstalledGhostsSnapshot = () => [];',
     },
-    'src/renderer/cindy-brain/ghostUnreadStore': {
+    'src/renderer/plugin-runtime/ghostUnreadStore': {
       partial: 'export const useAnyGhostUnread = () => false;',
     },
-    'src/renderer/cindy-brain/ghostMainViews': {
+    'src/renderer/plugin-runtime/ghostMainViews': {
       partial: 'export const useGhostMainViews = () => ({ declared: [], routeCapable: [], sidebarVisible: [] });',
     },
     'src/renderer/features/cc-agent/sidebar/conversationSearchContext': `export const useConversationSearchContext = () => ({

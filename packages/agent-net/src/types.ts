@@ -1,5 +1,5 @@
 import type { KeyObject } from 'node:crypto';
-import type { AgentNetUplink } from '@cindy/agent-net-relay/client';
+import type { AgentNetUplink } from '@aibert/agent-net-relay/client';
 import type { AgentNetRtcRuntime } from './webrtcOverlay.js';
 export type PathPreference = 'auto' | 'direct' | 'relay';
 export type PeerRelayVia = RelayRoute['via'] | 'webrtc';

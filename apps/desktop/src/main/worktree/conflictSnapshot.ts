@@ -660,7 +660,7 @@ export async function liveConflictStateMatches(
   oidLength = expectedConflictTree.length,
   { allowPartialRestore = false }: { allowPartialRestore?: boolean } = {},
 ): Promise<boolean> {
-  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-worktree-conflict-check-'));
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-worktree-conflict-check-'));
   const copiedIndex = path.join(temp, 'index');
   try {
     const parsed = await readConflictTree(worktreePath, expectedConflictTree);
@@ -755,7 +755,7 @@ export async function restoreWorktreeConflictState(
   const gitDir = await resolveWorktreeGitDir(worktreePath);
   const parsed = await readConflictTree(worktreePath, conflictTree);
 
-  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-worktree-conflict-restore-'));
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-worktree-conflict-restore-'));
   try {
     const extractedDir = path.join(temp, 'gitdir');
     if (parsed.gitdirTreeSha && parsed.gitdirBlobs.size > 0) {

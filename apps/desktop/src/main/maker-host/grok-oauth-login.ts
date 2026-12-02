@@ -19,7 +19,7 @@ import { openManagementAuthorization, attachManagementAuthorization } from '../h
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer, type Server, type IncomingMessage, type ServerResponse } from 'node:http';
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import {
   buildOAuthReturnAction,

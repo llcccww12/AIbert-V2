@@ -1,4 +1,4 @@
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import type { TFunction } from 'i18next';
 import type { NavigateOptions } from 'react-router-dom';
 

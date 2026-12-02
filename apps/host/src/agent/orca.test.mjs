@@ -17,12 +17,12 @@ import {
   DL_HISTORY_MESSAGES_CHANNEL, ORCA_EXECUTION_DEVICES_CHANNEL,
   ORCA_REMOTE_WORKER_ARCHIVE_CHANNEL, ORCA_REMOTE_WORKER_BRIDGE_CHANNEL, ORCA_REMOTE_WORKER_CAPS_CHANNEL,
   ORCA_REMOTE_WORKER_MODELS_CHANNEL, ORCA_REMOTE_WORKER_OPEN_CHANNEL, ORCA_REMOTE_WORKER_RELEASE_CHANNEL,
-} from '@cindy/device-link';
-import { toolAutoReviewAction } from '@cindy/maker-core';
-import { createOrcaMcpServer } from '@cindy/mcps';
+} from '@aibert/device-link';
+import { toolAutoReviewAction } from '@aibert/maker-core';
+import { createOrcaMcpServer } from '@aibert/mcps';
 
 import { commitVolatileAppSession, getActiveAppSession } from '../../../desktop/src/main/appSessionState.ts';
-import { configurePluginHarnessRegistry, reconcilePluginHarnesses } from '../../../desktop/src/main/cindy-brain/pluginHarnesses.ts';
+import { configurePluginHarnessRegistry, reconcilePluginHarnesses } from '../../../desktop/src/main/plugin-runtime/pluginHarnesses.ts';
 import { MAKER_PUSH, MAKER_INVOKE } from '../../../desktop/src/main/maker-ipc/channels.ts';
 import { configureAppDataDir, configureUserDataDir } from '../../../desktop/src/main/userDataPath.ts';
 import { getCurrentDbClientSnapshot, setCurrentDbClient, clearCurrentDbClient } from '../../../desktop/src/main/localDb/client/current.ts';
@@ -481,7 +481,7 @@ test('controllers share the authoritative Orca team, permission decisions and pe
     const acpSessionId = 'acp-worker';
     const acpWorkerId = 'desktop-acp-worker';
     const parsed = validateGhostManifest({
-      schemaVersion: 3, minCindyVersion: '0.1.61', id: 'orca-fixture-acp', name: 'Fixture ACP', version: '1.0.0', entry: 'main.js',
+      schemaVersion: 3, minHostVersion: '0.1.61', id: 'orca-fixture-acp', name: 'Fixture ACP', version: '1.0.0', entry: 'main.js',
       node: { entry: 'worker.js', protocol: 'json-rpc-stdio', entries: ['acp.js'] },
       harnesses: [{ id: 'engine', name: 'Fixture Engine', protocol: 'acp', entry: 'acp.js' }],
     });
@@ -900,7 +900,7 @@ test('controllers share the authoritative Orca team, permission decisions and pe
           execution_device_id: 'desktop', agent_device_id: 'local', agent: 'codex',
         });
         const prepare = () => runtime.prepareReview({ sessionId: id, agentKind: 'pi', userIntent: intent,
-          workspaceRoots: [profile], action: toolAutoReviewAction('mcp__cindy_orca__create_worker', {
+          workspaceRoots: [profile], action: toolAutoReviewAction('mcp__aibert_orca__create_worker', {
             execution_device_id: 'desktop', agent_device_id: 'local', agent: 'codex',
             model: model.id, provider_id: provider.id, role: 'tester', label: 'verify',
           }),

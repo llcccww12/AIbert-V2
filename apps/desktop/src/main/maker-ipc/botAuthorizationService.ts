@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { deliveryNamespaceFields } from '../../shared/pluginIdentity.js';
 import { getRemoteOauthContext, notifyOauthCardClosed } from '../plugin-oauth/context.js';
-import type { PluginOauthAction } from '@cindy/device-link';
+import type { PluginOauthAction } from '@aibert/device-link';
 import type { OauthCardBinding } from '../plugin-oauth/transactions.js';
 import { UI_ACTION_TRIGGER_PREFIX } from '../../shared/interruptedTurn.js';
 import type {
@@ -9,13 +9,13 @@ import type {
   GhostSetupAssessment,
   GhostSetupPlan,
 } from '../../shared/ghost.js';
-import type { GhostSetupActionResult } from '../cindy-brain/ghostSetupCoordinator.js';
-import { defaultPlan, toSnapshot, validatePlan } from '../cindy-brain/ghostSetupCoordinator.js';
-import type { GhostSetupInteractionResponseTarget } from '../cindy-brain/ghostSetupInteractionBridge.js';
+import type { GhostSetupActionResult } from '../plugin-runtime/ghostSetupCoordinator.js';
+import { defaultPlan, toSnapshot, validatePlan } from '../plugin-runtime/ghostSetupCoordinator.js';
+import type { GhostSetupInteractionResponseTarget } from '../plugin-runtime/ghostSetupInteractionBridge.js';
 import {
   parseGhostSetupInteractionCommand,
   parseGhostSetupInlineSubmit,
-} from '../cindy-brain/ghostSetupInteractionBridge.js';
+} from '../plugin-runtime/ghostSetupInteractionBridge.js';
 import type {
   BotAuthorizationCard,
   BotAuthorizationTarget,

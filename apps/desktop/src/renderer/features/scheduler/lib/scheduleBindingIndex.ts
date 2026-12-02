@@ -1,4 +1,4 @@
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 
 /** 图标与提示需要的绑定信息；远程镜像不保留 prompt 等执行配置。 */
 export type ScheduleBinding = Pick<

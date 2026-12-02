@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   isPreconditionFailedRemoteError,
   withTransientRemoteRetry,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 
 /**
  * 移动端两步建会话的恢复账本。

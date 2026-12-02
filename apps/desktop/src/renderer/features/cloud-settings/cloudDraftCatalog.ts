@@ -3,10 +3,10 @@ import {
   isModelSelectableForNewRoute,
   type CatalogModel,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type { AgentKind } from '@/hooks/useAgentCapabilities';
 import { pickConnectedModelForAgent } from '@/lib/draftModelCalibration';
-import { isCloudDeviceId } from '@cindy/device-link';
+import { isCloudDeviceId } from '@aibert/device-link';
 
 /**
  * The new-task model for a managed cloud instance's draft, chosen from the providers that

@@ -1,4 +1,4 @@
-import type { Catalog } from '@cindy/model-providers';
+import type { Catalog } from '@aibert/model-providers';
 
 import { getActiveCatalog, getActiveCatalogWithCodexModels, getActiveCatalogWithClaudeModels } from '../../../desktop/src/main/maker-host/active-catalog.js';
 import { filterLegacyGptContextProfiles } from '../../../desktop/src/main/maker-host/legacy-context-profiles.js';

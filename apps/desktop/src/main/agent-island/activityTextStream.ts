@@ -1,4 +1,4 @@
-import { richAnswerText, splitRichAnswer } from '@cindy/maker-shared/rich-answer';
+import { richAnswerText, splitRichAnswer } from '@aibert/maker-shared/rich-answer';
 import { markdownTextPreview, streamingMarkdownPreviewText } from '../../shared/markdownPreviewText.js';
 
 export const AGENT_ISLAND_ACTIVITY_TEXT_MAX_LENGTH = 280;

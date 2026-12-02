@@ -1,4 +1,4 @@
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 import type { AgentMeta } from '../../../desktop/src/renderer/lib/ccAgent.types.ts';
 import {
   claimContextRecoveryTerminal,

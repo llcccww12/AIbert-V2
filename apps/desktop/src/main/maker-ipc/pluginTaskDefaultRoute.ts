@@ -14,7 +14,7 @@
  * no-source path used to borrow the new-task composer selection, which made a
  * subtitle translation cost whatever model the user last picked for coding.
  */
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import { getUtilityModelProfile } from '../../shared/utilityModelProfiles.js';
 import { parsedAuxiliaryModelRefs } from '../utility-model/resolveAuxiliaryModelChain.js';
 

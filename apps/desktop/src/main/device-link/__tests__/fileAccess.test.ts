@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { promises as fs } from 'node:fs';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 const peer = vi.hoisted(() => vi.fn());
 const rangePeer = vi.hoisted(() => vi.fn());
 const remove = vi.hoisted(() => vi.fn());

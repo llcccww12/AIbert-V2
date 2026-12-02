@@ -1738,7 +1738,7 @@ export const MESSAGE_OP_ERROR_TURN_UNAVAILABLE = 'TURN_UNAVAILABLE';
  * 同时协商; 只在 telegram provider 的连接上声明。
  *
  * 协商后的分工(内容面在客户端, 投递面在服务端):
- *   - desktop 用与个人 bot 同一个过程载体与渲染(@cindy/im
+ *   - desktop 用与个人 bot 同一个过程载体与渲染(@aibert/im
  *     `startTelegramProgressCarrier` + `markdownToTelegramHtml`)生成 HTML, 首帧
  *     `send`、后续 `edit`; HTML 被拒(`channelErrorCode=400`)本地回落
  *     `tier: 'plain'`, `message is not modified` 视为成功, 429 按 `retryAfterMs`
@@ -1755,7 +1755,7 @@ export const HOOK_FEATURE_TELEGRAM_PROGRESS_OPS = 'telegram-progress-ops-v1';
 
 /**
  * 双向能力标识: 官方 Telegram **成功轮次**的终稿由 desktop 用与个人 bot 同一套收口
- * (@cindy/im `startTelegramStreaming` 的 finalize: Rich → HTML → 纯文本、分块、落地后
+ * (@aibert/im `startTelegramStreaming` 的 finalize: Rich → HTML → 纯文本、分块、落地后
  * 删进度消息)经 `msg.op`(`purpose: 'turn-final'`)发布。须与 HOOK_FEATURE_MESSAGE_OPS
  * 同时协商, 只在 telegram 连接上声明。
  *
@@ -1793,7 +1793,7 @@ export const HOOK_FEATURE_FEISHU_FINAL_OPS = 'feishu-final-ops-v1';
 
 /**
  * 双向能力标识: 官方 Telegram 执行中交互卡(ask / plan / 权限)由 desktop 用与个人 bot
- * 同一份卡片渲染(@cindy/im `layoutTelegramCard`: 标题 + markdown 正文 → HTML、正文上限、
+ * 同一份卡片渲染(@aibert/im `layoutTelegramCard`: 标题 + markdown 正文 → HTML、正文上限、
  * 按钮成对排布)经 `msg.op`(`purpose: 'interaction-card'`)发布与收口; 按钮回调仍由
  * 服务端收入站并照旧回 interaction.decision。须与 HOOK_FEATURE_MESSAGE_OPS 同时协商。
  * 任一侧缺席: 走 interaction.request / interaction.cancel 旧路径, 服务端照旧渲染。

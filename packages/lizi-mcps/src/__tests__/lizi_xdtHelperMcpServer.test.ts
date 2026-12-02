@@ -549,7 +549,7 @@ function parsePayload(result: unknown): Record<string, unknown> {
   return JSON.parse(first.text) as Record<string, unknown>;
 }
 
-describe("cindy_helper MCP server", () => {
+describe("aibert_helper MCP server", () => {
   // Unit through MCP discovery and call_tool. A shared-task link must reach the guest reader
   // for an owner task, and stay outside a bot's local-only history even if the session IDs match.
   it('discovers shared progress and checks the live history scope before reading the link', async () => {
@@ -704,10 +704,10 @@ describe("cindy_helper MCP server", () => {
         purpose: 'Sign in', target: {},
       } }))).toMatchObject({ errorCode: 'NO_SESSION_CONTEXT' });
       context = { ...context, sessionInstanceId: 'instance-2', sessionId: 'next-task' };
-      start.mockResolvedValueOnce({ ok: false, errorCode: 'TARGET_IS_CINDY', message: 'That window is Cindy itself.' } as never);
+      start.mockResolvedValueOnce({ ok: false, errorCode: 'TARGET_IS_AIBERT', message: 'That window is AIbert itself.' } as never);
       expect(parsePayload(await client.callTool({ name: 'request_input_handoff', arguments: {
         purpose: 'Sign in', target: { app: 'Cindy' },
-      } }))).toMatchObject({ errorCode: 'TARGET_IS_CINDY' });
+      } }))).toMatchObject({ errorCode: 'TARGET_IS_AIBERT' });
       expect(start).toHaveBeenLastCalledWith(expect.objectContaining({ sessionId: 'next-task', sessionInstanceId: 'instance-2' }),
         { purpose: 'Sign in', target: { app: 'Cindy' } });
       expect(start).toHaveBeenCalledTimes(3);
@@ -860,7 +860,7 @@ describe("cindy_helper MCP server", () => {
       remoteHostId = 'ssh-host';
       const remote = (await list()).categories as Array<{ name: string }>;
       expect(remote.map((category) => category.name)).not.toContain('app_update');
-      expect(remote.map((category) => category.name)).toContain('cindy');
+      expect(remote.map((category) => category.name)).toContain('aibert');
       expect(parsePayload(await client.callTool({
         name: 'list_tools', arguments: { category: 'app_update' },
       }))).toMatchObject({ ok: false, errorCode: 'CAPABILITY_NOT_AVAILABLE' });
@@ -898,7 +898,7 @@ describe("cindy_helper MCP server", () => {
       const overview = parsePayload(await client.callTool({ name: 'list_tools', arguments: {} }));
       // The dedicated sign-in entry is discoverable with its status and cancel tools.
       expect(overview.categories).toEqual([
-        { name: 'cindy', tool_count: 2, description: expect.stringContaining('self-management') },
+        { name: 'aibert', tool_count: 2, description: expect.stringContaining('self-management') },
         { name: 'auth', tool_count: 3, description: expect.any(String) },
       ]);
       expect((await client.listTools()).tools.some((tool) => tool.name === 'ask_owner')).toBe(false);
@@ -1476,7 +1476,7 @@ describe("cindy_helper MCP server", () => {
         await client.callTool({ name: "list_tools", arguments: {} }),
       );
       expect(overview.categories).toEqual(expect.arrayContaining([
-        expect.objectContaining({ name: 'cindy' }),
+        expect.objectContaining({ name: 'aibert' }),
         expect.objectContaining({ name: 'control' }),
         expect.objectContaining({ name: 'history' }),
         expect.objectContaining({ name: 'handoff' }),
@@ -1557,7 +1557,7 @@ describe("cindy_helper MCP server", () => {
       expect(stopSessionTurn).not.toHaveBeenCalled();
       expect(authorizeCall).toHaveBeenCalledWith({
         sessionId: "bot-a-main",
-        server: "cindy_helper",
+        server: "aibert_helper",
         tool: "stop_session_turn",
         args: { session_id: TARGET_SESSION_ID },
       });
@@ -1618,7 +1618,7 @@ describe("cindy_helper MCP server", () => {
         if (context.remoteHostId) {
           expect(categories).not.toContain("history");
         } else {
-          expect(categories).toContain("cindy");
+          expect(categories).toContain("aibert");
           expect(categories).toContain("control");
         }
       } finally {
@@ -1645,7 +1645,7 @@ describe("cindy_helper MCP server", () => {
     await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
     try {
       const overview = parsePayload(await client.callTool({ name: "list_tools", arguments: {} }));
-      expect(overview.categories).toEqual([{ name: "cindy", tool_count: 2, description: expect.any(String) }]);
+      expect(overview.categories).toEqual([{ name: "aibert", tool_count: 2, description: expect.any(String) }]);
       expect(
         parsePayload(await client.callTool({
           name: "call_tool",
@@ -2034,7 +2034,7 @@ it('forwards connection tool cancellation to the host in all three harnesses', a
 });
 
 // Screenshot regression: an authored theme could be dropped into the UI, but
-// its task could not discover an importer and launched another Cindy instead.
+// its task could not discover an importer and launched another AIbert instead.
 // Unit, real MCP wire: existing settings tests never import theme files. One
 // .cindy path must be discoverable/callable; wrong types, SSH and guests cannot write.
 it('discovers theme imports in each harness and keeps them on the authorized local host', async () => {

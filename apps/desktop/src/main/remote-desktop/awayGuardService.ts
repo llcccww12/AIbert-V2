@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { release as osRelease } from 'node:os';
 import { app, BrowserWindow, ipcMain, powerMonitor, powerSaveBlocker, screen } from 'electron';
-import type { DesktopPermissionStatus } from '@cindy/device-link';
+import type { DesktopPermissionStatus } from '@aibert/device-link';
 import { createLogger } from '../logger';
 import { t } from '../i18n.desktop';
 import { onQuit } from '../lifecycle';

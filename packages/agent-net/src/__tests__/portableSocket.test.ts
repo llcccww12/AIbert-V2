@@ -7,10 +7,10 @@
  */
 import { EventEmitter } from 'node:events';
 import { expect, it, vi } from 'vitest';
-import { createPrivateNetwork, generateIdentity, issueCertificate, verifyCertificate } from '@cindy/agent-net-relay';
-import type { DeviceView } from '@cindy/agent-net-protocol';
-import { PROTOCOL_VERSION } from '@cindy/device-link-protocol';
-import { DeviceLinkClient, SERVER_CAPABILITY_NOTIFY } from '@cindy/device-link';
+import { createPrivateNetwork, generateIdentity, issueCertificate, verifyCertificate } from '@aibert/agent-net-relay';
+import type { DeviceView } from '@aibert/agent-net-protocol';
+import { PROTOCOL_VERSION } from '@aibert/device-link-protocol';
+import { DeviceLinkClient, SERVER_CAPABILITY_NOTIFY } from '@aibert/device-link';
 import { AgentNetSocket } from '../portableSocket.js';
 import { SessionLanes } from '../session/lanes.js';
 import { AGENT_NET_SESSION_V2, type PeerChannel, type RosterEntry, type TransportOptions } from '../types.js';

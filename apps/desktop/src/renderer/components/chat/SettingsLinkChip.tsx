@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { SettingsNavigationTarget } from '@cindy/maker-shared/settings-navigation';
+import type { SettingsNavigationTarget } from '@aibert/maker-shared/settings-navigation';
 import { useDeviceLinkDeviceList } from '@/features/device-link/useDeviceLinkDeviceList';
 import { deviceDisplayName } from '@/lib/deviceName';
 import { openSettingsNavigation } from '@/lib/settingsNavigation';

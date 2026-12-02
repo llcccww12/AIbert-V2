@@ -36,7 +36,7 @@ Main 先用原一致性读取入口核对已批准的本地实例，绑定版本
 `local-share-detail` 和 `install-local-share`；不加入 device-link allowlist，不接收文件路径、
 服务地址或用户身份。下载只取固定服务签发的该快照票据，核对大小、SHA、ghostId 和版本后，
 复用本地包的真实权限确认、root/manual 安装／更新锁及 durable receipt。换源必须沿原确认，
-不写市场更新订阅，不改写 namespace、签名或 `minCindyVersion` 策略；取消不报告安装完成。
+不写市场更新订阅，不改写 namespace、签名或 `minHostVersion` 策略；取消不报告安装完成。
 分享包覆盖已安装的同 ID 插件时，即使权限未增加也必须明确点击“替换”；本机与远程目标
 共用原确认回执（`purpose=share-replace`）。普通本地来源更新的说明明确告知会继续使用旧账号和数据，
 相同 ID 不证明作者相同；已触发原换源判据时仍展示原隔离说明，不改变状态继承规则。

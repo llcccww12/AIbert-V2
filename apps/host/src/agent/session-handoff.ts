@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
-import type { AgentKind, Effort } from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
-import type { OrcaRemoteWorkerModelsRequest } from '@cindy/device-link';
+import type { AgentKind, Effort } from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
+import type { OrcaRemoteWorkerModelsRequest } from '@aibert/device-link';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../../desktop/src/main/appSessionState.js';
 import { getDbClient, getCurrentDbClientSnapshot } from '../../../desktop/src/main/localDb/client/current.js';
 import { botProfiles, botSessionLinks, sessions } from '../../../desktop/src/main/localDb/schema.js';

@@ -28,7 +28,7 @@ object XdtWechatAuthCoordinator {
   }
 
   fun cancel() {
-    reject("ERR_WECHAT_CANCELLED_BY_CLIENT", "WeChat authorization was cancelled by Cindy.")
+    reject("ERR_WECHAT_CANCELLED_BY_CLIENT", "WeChat authorization was cancelled by AIbert.")
   }
 
   fun handleResponse(response: BaseResp) {

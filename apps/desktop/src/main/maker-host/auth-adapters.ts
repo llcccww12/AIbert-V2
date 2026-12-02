@@ -38,7 +38,7 @@ import type {
   AuthAdapterOptions,
   AuthLoginOptions,
   AuthState,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { getCachedBinaryStatus, isVettedAgentBinaryPath } from '../agent-binaries/index.js';
 import { codexSharedAuthLinkUnavailableReason } from '../../shared/codexAuthReason.js';
 import { createLogger } from '../logger.js';
@@ -124,7 +124,7 @@ import {
   restoreNativeProviderAuthForRecovery,
   unbindNativeProviderAuth,
 } from './nativeProviderAuthBinding.js';
-import { getGhostSetupChangeBus } from '../cindy-brain/ghostSetupChangeBus.js';
+import { getGhostSetupChangeBus } from '../plugin-runtime/ghostSetupChangeBus.js';
 
 const execFileP = promisify(execFile);
 const log = createLogger('auth-adapters');

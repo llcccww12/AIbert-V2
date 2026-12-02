@@ -1,5 +1,5 @@
-import { isSyntheticTriggerContent } from '@cindy/maker-shared/synthetic-trigger';
-import type { EngineKind } from '@cindy/maker-core';
+import { isSyntheticTriggerContent } from '@aibert/maker-shared/synthetic-trigger';
+import type { EngineKind } from '@aibert/maker-core';
 
 export interface TurnModelIdentity {
   agentKind: EngineKind;

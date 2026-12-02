@@ -10,17 +10,17 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import type { ForkTarget, ForkOutcome } from '@cindy/maker-shared/fork-request';
+import type { ForkTarget, ForkOutcome } from '@aibert/maker-shared/fork-request';
 import { eq, and, lt, gt, asc, desc, isNull, or, sql, count } from 'drizzle-orm';
 import { createId } from '@paralleldrive/cuid2';
-import { CodexResumePreparationBlockedError, isCodexHistoryRecoveryRequired } from '@cindy/maker-core';
-import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@cindy/maker-shared/agent-input-projection';
+import { CodexResumePreparationBlockedError, isCodexHistoryRecoveryRequired } from '@aibert/maker-core';
+import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@aibert/maker-shared/agent-input-projection';
 
-import { assertCindyMakeSessionAvailable } from '../cindy-make/featureGate.js';
+import { assertCindyMakeSessionAvailable } from '../personal-build/featureGate.js';
 import { remoteBackgroundInvoke } from '../device-link/index.js';
 import { forkRemoteAgentSession } from '../remote-agent/controller/fork.js';
 import { remoteAgentInvoker } from '../remote-agent/controller/runClient.js';
-import { isSharedTaskPeer, parseProviderSharePeer, remoteAgentErrorCode } from '@cindy/device-link';
+import { isSharedTaskPeer, parseProviderSharePeer, remoteAgentErrorCode } from '@aibert/device-link';
 import {
   authorizeSharedTaskHistory, authorizeSharedTaskExecutor, releaseSharedTaskAuthorization,
 } from '../remote-agent/controller/providerShareTaskLocation.js';

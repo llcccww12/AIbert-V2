@@ -94,7 +94,7 @@ Agent 工具 `schedule_create` / `schedule_update` 接受可选布尔字段 `man
 本机和跨电脑沿用原调用链；跨电脑更新不得同时带 `cronExpr`、`manual`、`notify`，
 否则可能命中目标电脑的旧手机全量表单兼容逻辑。工具在发送前明确报错，可单独更新 `manual`；
 不自动拆分写入，也不先读后复制未修改字段。实现及回归见 `packages/lizi-mcps/src/scheduler/{create,update}.ts`
-与 `cindy_schedulerMcpServer.test.ts`、`schedulerDevices.test.ts`。
+与 `aibert_schedulerMcpServer.test.ts`、`schedulerDevices.test.ts`。
 
 ## 账号接收地址管理（2026-11-04）
 

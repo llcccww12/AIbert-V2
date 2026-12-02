@@ -13,7 +13,7 @@ import type {
   ScheduleRun,
   Scheduler,
   ScriptCapability,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 
 import { sessions } from '../localDb/schema';
 import { buildSkipResultText, executePreRunHook, formatPreRunHookFailure } from './pre-run-hook';

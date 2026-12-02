@@ -15,10 +15,10 @@
  */
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { createDelegation, createPrivateNetwork, generateIdentity, issueCertificate, type Identity } from '@cindy/agent-net-relay';
-import { AgentNetClient } from '@cindy/agent-net-relay/client';
-import type { DelegationRequest } from '@cindy/agent-net-protocol';
-import { RoutedDeviceLinkClient, providerShareGuestPeer, providerShareHostPeer, type ProviderShareReceived } from '@cindy/device-link';
+import { createDelegation, createPrivateNetwork, generateIdentity, issueCertificate, type Identity } from '@aibert/agent-net-relay';
+import { AgentNetClient } from '@aibert/agent-net-relay/client';
+import type { DelegationRequest } from '@aibert/agent-net-protocol';
+import { RoutedDeviceLinkClient, providerShareGuestPeer, providerShareHostPeer, type ProviderShareReceived } from '@aibert/device-link';
 
 const OFFICIAL = 'https://agent-net.example.test';
 const state = vi.hoisted(() => ({ key: 'owner-a', selfDeviceId: 'self-device', files: new Map<string, string>(), http: vi.fn(), card: vi.fn(),

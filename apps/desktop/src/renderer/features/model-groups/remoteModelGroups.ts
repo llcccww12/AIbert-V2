@@ -8,7 +8,7 @@ import type { ModelGroupBindSessionResult, ModelGroupDeferredChoice } from '../.
  * 按连接代记忆，本模块只维护当前 `(dataOwnerId, generation)` 下的业务快照与 15s 新鲜窗口。
  */
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import { isScopedPeer } from '@cindy/device-link';
+import { isScopedPeer } from '@aibert/device-link';
 
 import {
   getDataOwnerGeneration,

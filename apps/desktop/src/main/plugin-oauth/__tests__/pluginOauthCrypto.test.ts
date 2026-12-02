@@ -16,7 +16,7 @@ import {
   INPUT_HANDOFF_PICTURE_MAX_BYTES,
   PLUGIN_OAUTH_SEALED_MAX_BYTES,
   type PluginOauthPeerIdentity,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 const crypto: PluginOauthCrypto = {
   random: (n) => new Uint8Array(randomBytes(n)),
   encrypt: async (key, iv, body, aad) => {

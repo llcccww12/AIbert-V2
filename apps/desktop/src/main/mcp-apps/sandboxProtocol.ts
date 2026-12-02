@@ -1,5 +1,5 @@
-import { McpAppWindowLimitError } from '@cindy/maker-shared/mcp-app-controller';
-import { withHostAppSdk } from '@cindy/maker-shared/mcp-app-sdk';
+import { McpAppWindowLimitError } from '@aibert/maker-shared/mcp-app-controller';
+import { withHostAppSdk } from '@aibert/maker-shared/mcp-app-sdk';
 import { app, protocol, session, type WebContents, type WebFrameMain } from 'electron';
 import { createHash, randomUUID } from 'node:crypto';
 import { extractIpcError } from '../../shared/ipcError.js';

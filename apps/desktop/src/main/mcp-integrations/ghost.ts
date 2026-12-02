@@ -1,19 +1,19 @@
-import { EvaluationError } from '../cindy-evaluate/errors.js';
-import { getPluginToolUi } from '@cindy/plugin-protocol';
+import { EvaluationError } from '../evaluations/errors.js';
+import { getPluginToolUi } from '@aibert/plugin-protocol';
 
-import { pluginToolVisible, compareCindyVersions, PLUGIN_UI_MIN_CINDY_VERSION } from '@cindy/plugin-protocol';
+import { pluginToolVisible, compareAIbertVersions, PLUGIN_UI_MIN_AIBERT_VERSION } from '@aibert/plugin-protocol';
 
 import type { PluginPageCall } from '../mcp-apps/pluginPageCall.js';
 
-import type { GhostInstallConsentPrompt } from '../cindy-brain/ghostInstallConsent.js';
-import type { HostPermissionRequester } from '../cindy-brain/ghostInstallConsentInteraction.js';
+import type { GhostInstallConsentPrompt } from '../plugin-runtime/ghostInstallConsent.js';
+import type { HostPermissionRequester } from '../plugin-runtime/ghostInstallConsentInteraction.js';
 
 import type { PluginMarketService } from '../plugin-market/service.js';
 
 import { throwIpcError } from '../utils/ipcValidate.js';
 
 /**
- * ghost.ts — cindy-tools ghost 总机的 host 侧接线(docs/dev-rules/plugin-security-and-authoring.md)。
+ * ghost.ts — aibert-tools ghost 总机的 host 侧接线(docs/dev-rules/plugin-security-and-authoring.md)。
  * ---------------------------------------------------------------------------
  * 网关模式由 ghost_list / ghost_info / ghost_manual / ghost_call 按需发现和调用。
  * 普通本机任务可在同一网关挂载显式声明的少量具名工具。目录和花名册在会话启动时固定，
@@ -24,10 +24,10 @@ import { throwIpcError } from '../utils/ipcValidate.js';
  *   - callGhostTool:透传给管子派发器(pipeDispatcher),资格审/按需拉起/
  *     配对超时/崩溃收卷全在那边,错误码两侧同构直接原样交回;
  *   - forgeGuide / forgeScaffold / forgePack / forgeInstall:意识锻造(agent 帮用户做意识)——
- *     手册、骨架与打包真身在 cindy-brain/forge.ts；pack 始终只产出文件，只有显式
+ *     手册、骨架与打包真身在 plugin-runtime/forge.ts；pack 始终只产出文件，只有显式
  *     forgeInstall 才复用本地包事务安装/更新，publish intent 改签一次性发布票据。
  *
- * cindy-tools 是意识系统工具集,包内零 Electron
+ * aibert-tools 是意识系统工具集,包内零 Electron
  * 依赖,全部能力经本文件注入(设计规范规则 2)。
  */
 
@@ -38,19 +38,19 @@ import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 
 
-import { buildGhostRosterPrompt, prepareStartupGhostToolInputSchema } from 'cindy-tools';
+import { buildGhostRosterPrompt, prepareStartupGhostToolInputSchema } from 'aibert-tools';
 
 import type {
-  CindyForgeInstallResult,
-  CindyForgePackResult,
-  CindyForgePublishResult,
-  CindyForgePublishStatusResult,
-  CindyForgeScaffoldResult,
-  CindyGhostInfo,
-  CindyGhostsMcpDeps,
-} from 'cindy-tools';
+  AIbertForgeInstallResult,
+  AIbertForgePackResult,
+  AIbertForgePublishResult,
+  AIbertForgePublishStatusResult,
+  AIbertForgeScaffoldResult,
+  AIbertGhostInfo,
+  AIbertGhostsMcpDeps,
+} from 'aibert-tools';
 
-import { toolAutoReviewAction, type PermissionMode, type ReviewableAction, type AutoReviewDecision } from '@cindy/maker-core';
+import { toolAutoReviewAction, type PermissionMode, type ReviewableAction, type AutoReviewDecision } from '@aibert/maker-core';
 
 import {
   authorizedSessionPathStillBound,
@@ -59,7 +59,7 @@ import {
   type LiziMcpSessionContext,
   type SessionPathAuthorization,
   type SessionPathAuthorizationRequest,
-} from '@cindy/mcps';
+} from '@aibert/mcps';
 
 
 import {
@@ -69,7 +69,7 @@ import {
   MAX_GRANT_ATTACHMENTS,
   MAX_GRANT_ONLY_ATTACHMENTS,
   type ResolvedGrantSource,
-} from '../cindy-brain/attachmentGrant.js';
+} from '../plugin-runtime/attachmentGrant.js';
 
 import {
   collectDirFiles,
@@ -77,19 +77,19 @@ import {
   getSaveDepositVault,
   isDepositExcludedFileName,
   isPathInsideDir,
-} from '../cindy-brain/dirDeposit.js';
+} from '../plugin-runtime/dirDeposit.js';
 
-import { GhostHandoffQuotaError, handoffMimeType } from '../cindy-brain/handoffStore.js';
+import { GhostHandoffQuotaError, handoffMimeType } from '../plugin-runtime/handoffStore.js';
 
 import {
   getGhostGrantConfirmBridge as desktopGrantBridge,
   type GhostGrantFileItem,
   type GhostGrantLane,
-} from '../cindy-brain/ghostGrantConfirmBridge.js';
+} from '../plugin-runtime/ghostGrantConfirmBridge.js';
 
-import { classifyLocalAttachmentPath } from '../cindy-brain/ghostLocalPathGrant.js';
+import { classifyLocalAttachmentPath } from '../plugin-runtime/ghostLocalPathGrant.js';
 
-import { toolNotFoundMessage } from '../cindy-brain/pipeDispatcher.js';
+import { toolNotFoundMessage } from '../plugin-runtime/pipeDispatcher.js';
 
 import {
   activeOwnerScopeKey,
@@ -125,42 +125,42 @@ import {
   resolveInstalledGhost,
 } from '../../shared/pluginIdentity.js';
 
-import { withCardToken } from '../cindy-brain/cardService.js';
+import { withCardToken } from '../plugin-runtime/cardService.js';
 
-import { fitGhostModelImages } from '../cindy-brain/ghostModelImages.js';
+import { fitGhostModelImages } from '../plugin-runtime/ghostModelImages.js';
 
 import { compressInlineImage } from './inlineImageCompressor.js';
 
-import { drainGhostCallMedia } from '../cindy-brain/ghostMediaLedger.js';
+import { drainGhostCallMedia } from '../plugin-runtime/ghostMediaLedger.js';
 
-import { GhostInstallTargetRequiredError } from '../cindy-brain/ghostInstallTarget.js';
+import { GhostInstallTargetRequiredError } from '../plugin-runtime/ghostInstallTarget.js';
 
-import { getGhostSetupCoordinator as desktopSetupCoordinator } from '../cindy-brain/ghostSetupCoordinator.js';
+import { getGhostSetupCoordinator as desktopSetupCoordinator } from '../plugin-runtime/ghostSetupCoordinator.js';
 
-import { createGhostVisibility } from '../cindy-brain/ghostVisibility.js';
-import { registerStartupGhostToolTarget, STARTUP_GHOST_TOOLS_OWNER_KEY, startupGhostToolName } from '../cindy-brain/startupGhostTool.js';
+import { createGhostVisibility } from '../plugin-runtime/ghostVisibility.js';
+import { registerStartupGhostToolTarget, STARTUP_GHOST_TOOLS_OWNER_KEY, startupGhostToolName } from '../plugin-runtime/startupGhostTool.js';
 
-import { readInstalledGhostManual } from '../cindy-brain/ghostManual.js';
+import { readInstalledGhostManual } from '../plugin-runtime/ghostManual.js';
 
-import { isGhostDisabledForWorkdir } from '../cindy-brain/ghostWorkdirPrefs.js';
+import { isGhostDisabledForWorkdir } from '../plugin-runtime/ghostWorkdirPrefs.js';
 
-import { FORGE_GUIDE, FORGE_PAGE_MANUAL, packGhostDir, scaffoldGhostDir } from '../cindy-brain/forge.js';
+import { FORGE_GUIDE, FORGE_PAGE_MANUAL, packGhostDir, scaffoldGhostDir } from '../plugin-runtime/forge.js';
 
 import {
   completeForgePackStaging,
   getForgePackStagingController,
   releaseForgePackStaging,
-} from '../cindy-brain/forgePackStaging.js';
+} from '../plugin-runtime/forgePackStaging.js';
 
-import { consumeForgePackForPublish } from '../cindy-brain/forgePackPublishConsume.js';
+import { consumeForgePackForPublish } from '../plugin-runtime/forgePackPublishConsume.js';
 
-import { workdirWriteVerdict } from '../cindy-brain/fsSlot.js';
+import { workdirWriteVerdict } from '../plugin-runtime/fsSlot.js';
 
-import type { MediaDownloadContext } from '../cindy-media/mediaDownload.js';
+import type { MediaDownloadContext } from '../local-media/mediaDownload.js';
 
-import * as ledger from '../cindy-media/ledger.js';
+import * as ledger from '../local-media/ledger.js';
 
-import { chatAttachmentOrigin } from '../cindy-media/attachmentGrantGate.js';
+import { chatAttachmentOrigin } from '../local-media/attachmentGrantGate.js';
 
 import { ghostSetupInteractionSessionId } from './ghostSetupInteractionSurface.js';
 
@@ -197,7 +197,7 @@ export interface GhostGrantLiveSessionState {
   isCurrent?: () => boolean;
   reviewAction?: (action: ReviewableAction) => Promise<AutoReviewDecision>;
   /** Supplied by the live harness; absent means Cindy owns review. */
-  autoReviewOwner?: 'native' | 'cindy';
+  autoReviewOwner?: 'native' | 'aibert';
 }
 
 
@@ -225,8 +225,8 @@ export interface CindyGhostsHostDeps {
 
 }
 export interface GhostGatewayPorts {
-  callEvaluate: typeof import('../cindy-evaluate/service.js').callEvaluate;
-  readEvaluationImageFile: typeof import('../cindy-evaluate/service.js').readEvaluationImageFile;
+  callEvaluate: typeof import('../evaluations/service.js').callEvaluate;
+  readEvaluationImageFile: typeof import('../evaluations/service.js').readEvaluationImageFile;
   resolveEvaluationImage: (url: string) => { absPath: string };
   publishPluginAppResult: typeof import('../mcp-apps/pluginCards.js').publishPluginAppResult;
   pluginModelResult: typeof import('../mcp-apps/pluginCards.js').pluginModelResult;
@@ -235,31 +235,31 @@ export interface GhostGatewayPorts {
   assertContributionOwner: typeof import('../plugin-contributions/prepared.js').assertContributionOwner;
   getPreparedContribution: typeof import('../plugin-contributions/prepared.js').getPreparedContribution;
   createPluginMarketAgentTools: typeof import('../plugin-market/agentTools.js').createPluginMarketAgentTools;
-  createTaskInstallConsentPrompt: typeof import('../cindy-brain/ghostInstallConsentInteraction.js').createTaskInstallConsentPrompt;
+  createTaskInstallConsentPrompt: typeof import('../plugin-runtime/ghostInstallConsentInteraction.js').createTaskInstallConsentPrompt;
   getBotAuthorizationService: typeof import('../maker-ipc/botAuthorizationService.js').getBotAuthorizationService;
   isBotAuthorizationSession: typeof import('../maker-ipc/botAuthorizationHost.js').isBotAuthorizationSession;
-  publishImage: typeof import('../cindy-media/publishImage.js').publishImage;
+  publishImage: typeof import('../local-media/publishImage.js').publishImage;
   getSessionFsSnapshot: typeof import('../localDb/ipc/sessions.js').getSessionFsSnapshot;
-  getGhostCardService: typeof import('../cindy-brain/index.js').getGhostCardService;
+  getGhostCardService: typeof import('../plugin-runtime/index.js').getGhostCardService;
   /** GitHub device login of a managed cloud instance; absent or null keeps Cindy's GitHub sign-in. */
-  connectGhostGithubAccount?: typeof import('../cindy-brain/index.js').connectGhostGithubAccount;
-  getGhostManager: typeof import('../cindy-brain/index.js').getGhostManager;
-  listInstalledGhostsAsync: typeof import('../cindy-brain/index.js').listInstalledGhostsAsync;
-  getGhostPipeDispatcher: typeof import('../cindy-brain/index.js').getGhostPipeDispatcher;
-  getGhostSetupAssessment: typeof import('../cindy-brain/index.js').getGhostSetupAssessment;
-  ghostForgeForbiddenRootDirs: typeof import('../cindy-brain/index.js').ghostForgeForbiddenRootDirs;
-  captureGhostMutationOwnerForMcp: typeof import('../cindy-brain/index.js').captureGhostMutationOwnerForMcp;
-  acquireGhostMutationLeaseForMcp: typeof import('../cindy-brain/index.js').acquireGhostMutationLeaseForMcp;
-  installOrUpdateLocalGhostPackageFromForge: typeof import('../cindy-brain/index.js').installOrUpdateLocalGhostPackageFromForge;
-  isGhostAvailableForActiveSession: typeof import('../cindy-brain/index.js').isGhostAvailableForActiveSession;
-  getGhostHandoffStore: typeof import('../cindy-brain/index.js').getGhostHandoffStore;
-  writeForgeScaffoldWithStableParent: typeof import('../cindy-brain/forgeScaffoldCapability.js').writeForgeScaffoldWithStableParent;
+  connectGhostGithubAccount?: typeof import('../plugin-runtime/index.js').connectGhostGithubAccount;
+  getGhostManager: typeof import('../plugin-runtime/index.js').getGhostManager;
+  listInstalledGhostsAsync: typeof import('../plugin-runtime/index.js').listInstalledGhostsAsync;
+  getGhostPipeDispatcher: typeof import('../plugin-runtime/index.js').getGhostPipeDispatcher;
+  getGhostSetupAssessment: typeof import('../plugin-runtime/index.js').getGhostSetupAssessment;
+  ghostForgeForbiddenRootDirs: typeof import('../plugin-runtime/index.js').ghostForgeForbiddenRootDirs;
+  captureGhostMutationOwnerForMcp: typeof import('../plugin-runtime/index.js').captureGhostMutationOwnerForMcp;
+  acquireGhostMutationLeaseForMcp: typeof import('../plugin-runtime/index.js').acquireGhostMutationLeaseForMcp;
+  installOrUpdateLocalGhostPackageFromForge: typeof import('../plugin-runtime/index.js').installOrUpdateLocalGhostPackageFromForge;
+  isGhostAvailableForActiveSession: typeof import('../plugin-runtime/index.js').isGhostAvailableForActiveSession;
+  getGhostHandoffStore: typeof import('../plugin-runtime/index.js').getGhostHandoffStore;
+  writeForgeScaffoldWithStableParent: typeof import('../plugin-runtime/forgeScaffoldCapability.js').writeForgeScaffoldWithStableParent;
   currentPublisherIdentity: typeof import('../plugin-publisher/host.js').currentPublisherIdentity;
   getPluginPublisherOrchestrator: typeof import('../plugin-publisher/host.js').getPluginPublisherOrchestrator;
   startPluginPublish: typeof import('../plugin-publisher/host.js').startPluginPublish;
-  blobStore: typeof import('../cindy-media/blobStore.desktop.js');
-  commitMessageMediaRefs: typeof import('../cindy-media/chatAttachments.js').commitMessageMediaRefs;
-  callCindyMedia: typeof import('../cindy-media/invocationService.js').callCindyMedia;
+  blobStore: typeof import('../local-media/blobStore.desktop.js');
+  commitMessageMediaRefs: typeof import('../local-media/chatAttachments.js').commitMessageMediaRefs;
+  callCindyMedia: typeof import('../local-media/invocationService.js').callCindyMedia;
   resolveGhostAttachmentUrl: typeof import('./ghostAttachmentResolve.js').resolveGhostAttachmentUrl;
   forkForgeIconConversionHost: typeof import('./forgeIconConversionHost.js').forkForgeIconConversionHost;
   t: typeof import('../i18n.desktop.js').t;
@@ -1835,7 +1835,7 @@ type StartupGhostCatalog = {
   instance: string;
   workdir: string;
   targets: Map<string, ReturnType<typeof registerStartupGhostToolTarget>>;
-  tools: NonNullable<CindyGhostsMcpDeps['startupTools']>[number][];
+  tools: NonNullable<AIbertGhostsMcpDeps['startupTools']>[number][];
 };
 
 // The Agent owns the key for its entire runtime, including MCP reconnects.
@@ -1843,7 +1843,7 @@ type StartupGhostCatalog = {
 const startupCatalogs = new WeakMap<object, StartupGhostCatalog>();
 
 const PAGE_CONTROL_TOOL_MESSAGE =
-  '这个插件工具已由 Cindy 的 browser 工具取代:读取或操作用户自己的浏览器,请用 cindy_browser 的 browser 工具,浏览器目标选「我的浏览器」(user-browser)。';
+  '这个插件工具已由 Cindy 的 browser 工具取代:读取或操作用户自己的浏览器,请用 aibert_browser 的 browser 工具,浏览器目标选「我的浏览器」(user-browser)。';
 
 
 function ghostRecall(ghost: InstalledGhost): string | undefined {
@@ -1873,10 +1873,10 @@ function getGhostRosterPrompt({ workingDir }: { workingDir?: string }): string {
 }
 
 
-function toCindyGhostInfo(ghost: InstalledGhost): CindyGhostInfo {
+function toCindyGhostInfo(ghost: InstalledGhost): AIbertGhostInfo {
   const recall = ghostRecall(ghost);
   const hidden = pageControlHidden(ghost);
-  let setup: CindyGhostInfo['setup'];
+  let setup: AIbertGhostInfo['setup'];
   try {
     setup = getGhostSetupAssessment(installedGhostStoragePart(ghost));
   } catch (error) {
@@ -1932,7 +1932,7 @@ function getCindyGhostsMcpDeps(
   sessionCtx?: LiziMcpSessionContext,
   hostDeps: CindyGhostsHostDeps = {},
   pageCall?: PluginPageCall,
-): CindyGhostsMcpDeps {
+): AIbertGhostsMcpDeps {
   const resolveSessionContext = (): LiziMcpSessionContext | undefined => {
     if (pageCall) return sessionCtx;
     return sessionCtx ? resolveLiziMcpSessionContext(sessionCtx) : getLiziMcpSessionContext();
@@ -2034,22 +2034,22 @@ function getCindyGhostsMcpDeps(
     },
   });
   const BUILTIN_MCP_SERVER_HINTS = new Map<string, string>([
-    ['cindy', 'Built-in MCP server `cindy` is the plugin gateway itself (ghost_list / ghost_info / ghost_call), not an installed plugin. For Cindy host controls (worktree, session title, send_to_session), call built-in MCP server `cindy_helper` directly instead of ghost_info / ghost_market_search.'],
-    ['cindy-helper', 'Built-in MCP server `cindy_helper` is a Cindy host toolset, not an installed plugin. Call `cindy_helper` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-scheduler', 'Built-in MCP server `cindy_scheduler` is a Cindy host toolset, not an installed plugin. Call `cindy_scheduler` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-memory', 'Built-in MCP server `cindy_memory` is a Cindy host toolset, not an installed plugin. Call `cindy_memory` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-browser', 'Built-in MCP server `cindy_browser` is a Cindy host toolset, not an installed plugin. Call `cindy_browser` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-computer', 'Built-in MCP server `cindy_computer` is a Cindy host toolset, not an installed plugin. Call `cindy_computer` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-ssh', 'Built-in MCP server `cindy_ssh` is a Cindy host toolset, not an installed plugin. Call `cindy_ssh` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-orca', 'Built-in MCP server `cindy_orca` is a Cindy host toolset, not an installed plugin. Call `cindy_orca` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-docs', 'Built-in MCP server `cindy_docs` is a Cindy host toolset, not an installed plugin. Call `cindy_docs` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-wechat', 'Built-in MCP server `cindy_wechat` is a Cindy host toolset, not an installed plugin. Call `cindy_wechat` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-slack', 'Built-in MCP server `cindy_slack` is a Cindy host toolset, not an installed plugin. Call `cindy_slack` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-discord', 'Built-in MCP server `cindy_discord` is a Cindy host toolset, not an installed plugin. Call `cindy_discord` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-feishu-bot', 'Built-in MCP server `cindy_feishu_bot` is a Cindy host toolset, not an installed plugin. Call `cindy_feishu_bot` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-group-history', 'Built-in MCP server `cindy_group_history` is a Cindy host toolset, not an installed plugin. Call `cindy_group_history` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-imessage', 'Built-in MCP server `cindy_imessage` is a Cindy host toolset, not an installed plugin. Call `cindy_imessage` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['cindy-telegram-bot', 'Built-in MCP server `cindy_telegram_bot` is a Cindy host toolset, not an installed plugin. Call `cindy_telegram_bot` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy', 'Built-in MCP server `cindy` is the plugin gateway itself (ghost_list / ghost_info / ghost_call), not an installed plugin. For Cindy host controls (worktree, session title, send_to_session), call built-in MCP server `aibert_helper` directly instead of ghost_info / ghost_market_search.'],
+    ['cindy-helper', 'Built-in MCP server `aibert_helper` is a Cindy host toolset, not an installed plugin. Call `aibert_helper` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-scheduler', 'Built-in MCP server `aibert_scheduler` is a Cindy host toolset, not an installed plugin. Call `aibert_scheduler` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-memory', 'Built-in MCP server `aibert_memory` is a Cindy host toolset, not an installed plugin. Call `aibert_memory` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-browser', 'Built-in MCP server `aibert_browser` is a Cindy host toolset, not an installed plugin. Call `aibert_browser` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-computer', 'Built-in MCP server `aibert_computer` is a Cindy host toolset, not an installed plugin. Call `aibert_computer` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-ssh', 'Built-in MCP server `aibert_ssh` is a Cindy host toolset, not an installed plugin. Call `aibert_ssh` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-orca', 'Built-in MCP server `aibert_orca` is a Cindy host toolset, not an installed plugin. Call `aibert_orca` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['aibert-docs', 'Built-in MCP server `aibert_docs` is a Cindy host toolset, not an installed plugin. Call `aibert_docs` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-wechat', 'Built-in MCP server `aibert_wechat` is a Cindy host toolset, not an installed plugin. Call `aibert_wechat` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-slack', 'Built-in MCP server `aibert_slack` is a Cindy host toolset, not an installed plugin. Call `aibert_slack` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-discord', 'Built-in MCP server `aibert_discord` is a Cindy host toolset, not an installed plugin. Call `aibert_discord` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-feishu-bot', 'Built-in MCP server `aibert_feishu_bot` is a Cindy host toolset, not an installed plugin. Call `aibert_feishu_bot` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-group-history', 'Built-in MCP server `aibert_group_history` is a Cindy host toolset, not an installed plugin. Call `aibert_group_history` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-imessage', 'Built-in MCP server `aibert_imessage` is a Cindy host toolset, not an installed plugin. Call `aibert_imessage` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-telegram-bot', 'Built-in MCP server `aibert_telegram_bot` is a Cindy host toolset, not an installed plugin. Call `aibert_telegram_bot` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
   ]);
   async function visibilityFailure(
     failure: Extract<ReturnType<typeof classifyGhostVisibility>, { ok: false }>,
@@ -2383,7 +2383,7 @@ function getCindyGhostsMcpDeps(
         });
     },
     ...(startupCatalog?.tools.length ? { startupTools: startupCatalog.tools } : {}),
-    async listAwakeGhosts(): Promise<CindyGhostInfo[]> {
+    async listAwakeGhosts(): Promise<AIbertGhostInfo[]> {
       // 现查同样按会话 workdir 滤掉目录级禁用的意识(ALS 恢复的真实语境
       // 优先)——模型主动 ghost_list 也看不到被禁用的条目,清单层面干净。
       const context = resolveSessionContext();
@@ -2931,7 +2931,7 @@ function getCindyGhostsMcpDeps(
         // SSH remote 会话保留 host id，由 networkSlot 明确拒绝本地出口。
         remoteHostId: callSessionContext?.remoteHostId ?? null,
       });
-      // GhostToolCallResult 与 CindyGhostCallResult 同构(错误码枚举一致),
+      // GhostToolCallResult 与 AIbertGhostCallResult 同构(错误码枚举一致),
       // 原样透传;类型层若有漂移 tsc 会拦。
       const revokePageCall = () => { cardService.finalizeCall(callId); };
       if (pageCall) {
@@ -2965,7 +2965,7 @@ function getCindyGhostsMcpDeps(
       }
       signal?.removeEventListener('abort', revokePageCall);
       // 收口取账(ghostMediaLedger):本次调用期间主机实际入库的媒体地址。
-      // 失败也 drain(清账防泄漏),但只在成功结果上附带——cindy-tools 层
+      // 失败也 drain(清账防泄漏),但只在成功结果上附带——aibert-tools 层
       // 在意识未声明媒体字段时以 xdt_media_produced 注入,兜底 IM/hook 送达。
       const producedMedia = drainGhostCallMedia(instanceId, callId);
       // Images the plugin shows the model stay out of the card and media-ledger
@@ -3008,26 +3008,26 @@ function getCindyGhostsMcpDeps(
     async forgePageManual(): Promise<string> {
       return FORGE_PAGE_MANUAL;
     },
-    async forgeScaffold(request): Promise<CindyForgeScaffoldResult> {
+    async forgeScaffold(request): Promise<AIbertForgeScaffoldResult> {
       // C-4:owner lease 在首个 await 前捕获并持到副作用结束;workingDir 取权威
       // session snapshot(远程/只读/plan fail closed),不用裸 MCP workingDir。
       return withForgeOwnerLease(async () => {
         const gate = await getForgeSessionFsGate(resolveSessionContext());
         if (!gate.ok) return gate;
-        const declaredMinCindyVersion = request.minCindyVersion?.trim();
+        const declaredMinCindyVersion = request.minHostVersion?.trim();
         const stableCindyVersionPattern =
           /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
         if (
           declaredMinCindyVersion &&
           (declaredMinCindyVersion === '0.0.0' ||
             !(request.withUi
-              ? (compareCindyVersions(declaredMinCindyVersion, PLUGIN_UI_MIN_CINDY_VERSION) ?? -1) >= 0
+              ? (compareAIbertVersions(declaredMinCindyVersion, PLUGIN_UI_MIN_AIBERT_VERSION) ?? -1) >= 0
               : stableCindyVersionPattern.test(declaredMinCindyVersion)))
         ) {
           return {
             ok: false,
             errorCode: 'INVALID_INPUT',
-            message: request.withUi ? `交互页面要求 minCindyVersion >= ${PLUGIN_UI_MIN_CINDY_VERSION}` : 'minCindyVersion 必须是插件实际依赖的首个 Cindy 正式版本（major.minor.patch）',
+            message: request.withUi ? `交互页面要求 minHostVersion >= ${PLUGIN_UI_MIN_AIBERT_VERSION}` : 'minHostVersion 必须是插件实际依赖的首个 Cindy 正式版本（major.minor.patch）',
           };
         }
         const currentCindyVersion = hostDeps.getAppVersion?.().trim();
@@ -3038,15 +3038,15 @@ function getCindyGhostsMcpDeps(
             ? currentCindyVersion
             : null;
         const defaultMinCindyVersion = request.withUi &&
-          (!stableCurrentCindyVersion || (compareCindyVersions(stableCurrentCindyVersion, PLUGIN_UI_MIN_CINDY_VERSION) ?? -1) < 0)
-            ? PLUGIN_UI_MIN_CINDY_VERSION : stableCurrentCindyVersion;
-        const minCindyVersion = declaredMinCindyVersion || defaultMinCindyVersion;
-        if (!minCindyVersion) {
+          (!stableCurrentCindyVersion || (compareAIbertVersions(stableCurrentCindyVersion, PLUGIN_UI_MIN_AIBERT_VERSION) ?? -1) < 0)
+            ? PLUGIN_UI_MIN_AIBERT_VERSION : stableCurrentCindyVersion;
+        const minHostVersion = declaredMinCindyVersion || defaultMinCindyVersion;
+        if (!minHostVersion) {
           return {
             ok: false,
             errorCode: 'INVALID_INPUT',
             message:
-              '当前是未发布或预发布 Cindy 构建，请明确填写 minCindyVersion（插件实际依赖的首个 Cindy 正式版本）',
+              '当前是未发布或预发布 Cindy 构建，请明确填写 minHostVersion（插件实际依赖的首个 Cindy 正式版本）',
           };
         }
         const access = await authorizeForgeOutsideWorkdir({
@@ -3060,7 +3060,7 @@ function getCindyGhostsMcpDeps(
         if (!access.ok) return access;
         const currentAccess = assertForgeGrantCurrent(access);
         if (!currentAccess.ok) return currentAccess;
-        const result = await scaffoldGhostDir({ ...request, minCindyVersion }, {
+        const result = await scaffoldGhostDir({ ...request, minHostVersion }, {
           sessionWorkdir: gate.workingDir,
           forbiddenRootDirs: requireService('ghostForgeForbiddenRootDirs')(),
           writeScaffold: requireService('writeForgeScaffoldWithStableParent'),
@@ -3076,7 +3076,7 @@ function getCindyGhostsMcpDeps(
         return result;
       });
     },
-    async forgePack({ dir, iconSource, intent }): Promise<CindyForgePackResult> {
+    async forgePack({ dir, iconSource, intent }): Promise<AIbertForgePackResult> {
       return withForgeOwnerLease(async () => {
         const sessionContext = resolveSessionContext();
         const gate = await getForgeSessionFsGate(sessionContext);
@@ -3108,7 +3108,7 @@ function getCindyGhostsMcpDeps(
               manifestId: packed.manifest.id,
               owner: captureGhostMutationOwnerForMcp(),
               operationKind: alreadyInstalled ? 'update' : 'install',
-              authorCindyPath: packed.cindyPath,
+              authorCindyPath: packed.aibertPath,
             });
           } catch (err) {
             return {
@@ -3120,7 +3120,7 @@ function getCindyGhostsMcpDeps(
           log.info('ghost forge packed for publish', { dir, id: packed.manifest.id });
           return {
             ok: true,
-            cindyPath: staged.agentCindyPath,
+            aibertPath: staged.agentCindyPath,
             id: packed.manifest.id,
             name: packed.manifest.name,
             version: packed.manifest.version,
@@ -3128,10 +3128,10 @@ function getCindyGhostsMcpDeps(
             note: `${iconNote}已打包为待发布产物。仅企业组织成员可用 ghost_forge_publish 提交;个人账号不可用。`,
           };
         }
-        log.info('ghost forge packed', { dir, cindyPath: packed.cindyPath, id: packed.manifest.id });
+        log.info('ghost forge packed', { dir, aibertPath: packed.aibertPath, id: packed.manifest.id });
         return {
           ok: true,
-          cindyPath: packed.cindyPath,
+          aibertPath: packed.aibertPath,
           id: packed.manifest.id,
           name: packed.manifest.name,
           version: packed.manifest.version,
@@ -3139,7 +3139,7 @@ function getCindyGhostsMcpDeps(
         };
       });
     },
-    async forgeInstall({ dir, iconSource, targetInstanceId, installCopy, namespace }): Promise<CindyForgeInstallResult> {
+    async forgeInstall({ dir, iconSource, targetInstanceId, installCopy, namespace }): Promise<AIbertForgeInstallResult> {
       const sessionContext = resolveSessionContext();
       const packedAttempt = await withForgeOwnerLease(async (mutationOwner) => {
         const gate = await getForgeSessionFsGate(sessionContext);
@@ -3172,7 +3172,7 @@ function getCindyGhostsMcpDeps(
       if (!packedAttempt.ok) return packedAttempt;
       try {
         const installed = await requireService('installOrUpdateLocalGhostPackageFromForge')(
-          packedAttempt.packed.cindyPath,
+          packedAttempt.packed.aibertPath,
           {
             ghostId: packedAttempt.packed.manifest.id,
             packageSha256: createHash('sha256').update(packedAttempt.packed.buf).digest('hex'),
@@ -3225,7 +3225,7 @@ function getCindyGhostsMcpDeps(
         };
       }
     },
-    async forgePublish({ token }): Promise<CindyForgePublishResult> {
+    async forgePublish({ token }): Promise<AIbertForgePublishResult> {
       const boundaryPending = isAppSessionBoundaryPending();
       const consumed = consumeForgePackForPublish(getForgePackStagingController(), {
         token,
@@ -3280,7 +3280,7 @@ function getCindyGhostsMcpDeps(
         };
       }
     },
-    async forgePublishStatus({ transferId }): Promise<CindyForgePublishStatusResult> {
+    async forgePublishStatus({ transferId }): Promise<AIbertForgePublishStatusResult> {
       const orch = requireService('getPluginPublisherOrchestrator')();
       const progress = await orch.refreshReviewStatus(transferId);
       if (!progress) {

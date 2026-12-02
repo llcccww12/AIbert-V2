@@ -1,7 +1,7 @@
 import { sql, type SQL } from 'drizzle-orm';
-import { describeToolUse, createdPathsFromDescriptor } from '@cindy/maker-shared/tool-use-descriptor';
-import { parseMessageToolUse } from '@cindy/maker-shared/message-normalize';
-import type { HistoryMessageSource } from '@cindy/maker-shared/message-window';
+import { describeToolUse, createdPathsFromDescriptor } from '@aibert/maker-shared/tool-use-descriptor';
+import { parseMessageToolUse } from '@aibert/maker-shared/message-normalize';
+import type { HistoryMessageSource } from '@aibert/maker-shared/message-window';
 import { extractCommandOutputPathCandidates } from '../../../shared/commandOutputPaths';
 import { messages } from '../schema';
 
@@ -36,7 +36,7 @@ export function historyOutlineContent(): SQL<string> {
     WHEN ${messages.role} = 'tool_use' THEN json_object(
       'toolName', json_extract(${body}, '$.toolName'),
       'toolUseId', json_extract(${body}, '$.toolUseId'),
-      'input', CASE WHEN json_extract(${body}, '$.toolName') = 'cindy_mcp_call_tool'
+      'input', CASE WHEN json_extract(${body}, '$.toolName') = 'aibert_mcp_call_tool'
         THEN json_object('server', json_extract(${body}, '$.input.server'), 'tool', json_extract(${body}, '$.input.tool'))
         ELSE json_object('file_path', json_extract(${body}, '$.input.file_path'),
           'path', json_extract(${body}, '$.input.path'),

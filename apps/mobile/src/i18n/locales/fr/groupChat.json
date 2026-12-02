@@ -17,7 +17,7 @@
   "organizer": "Organisateur",
   "waitingConfirm": "{{name}} attend votre feu vert",
   "assistantDevice": {
-    "title": "La Cindy du groupe attend que vous choisissiez un ordinateur",
+    "title": "La AIbert du groupe attend que vous choisissiez un ordinateur",
     "onlyYou": "Visible uniquement par vous",
     "request": "« {{request}} » démarre dès que vous choisissez un ordinateur.",
     "requestUnknown": "Votre demande démarre dès que vous choisissez un ordinateur.",
@@ -129,8 +129,8 @@
     "runtimeFailureReason": {
       "unclaimed_timeout": {
         "summary": "{{name}} n’a pas commencé le traitement dans le délai d’attente. Cette demande est terminée.",
-        "advice": "Demandez au propriétaire de l’ami de vérifier que Cindy fonctionne et que son ordinateur est connecté au réseau.",
-        "details": "Une fois Cindy et le réseau rétablis, renvoyez le message."
+        "advice": "Demandez au propriétaire de l’ami de vérifier que AIbert fonctionne et que son ordinateur est connecté au réseau.",
+        "details": "Une fois AIbert et le réseau rétablis, renvoyez le message."
       }
     },
     "runtimeFailure": {
@@ -198,7 +198,7 @@
       "ATTACHMENTS_DOWNLOAD_FAILED": "Certaines pièces jointes n’ont pas été transmises à {{name}} en raison d’un échec de téléchargement. Renvoyez celles nécessaires à cette demande.",
       "ATTACHMENTS_LIMIT_REACHED": "Certaines pièces jointes n’ont pas été transmises à {{name}} en raison de la limite de pièces jointes. Renvoyez celles nécessaires à cette demande.",
       "ATTACHMENTS_DOWNLOAD_FAILED_AND_LIMIT_REACHED": "Certaines pièces jointes n’ont pas été transmises à {{name}} en raison d’un échec de téléchargement et de la limite de pièces jointes. Renvoyez celles nécessaires à cette demande.",
-      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, connectez votre Cindy pour que Cindy puisse travailler pour vous (aucun de vos Cindy n'est en ligne pour le moment).",
+      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, connectez votre AIbert pour que AIbert puisse travailler pour vous (aucun de vos AIbert n'est en ligne pour le moment).",
       "GROUP_ASSISTANT_DEVICE_REQUIRED": "{{name}}, choisissez un ordinateur pour ce groupe afin de poursuivre cette demande.",
       "GROUP_ASSISTANT_DEVICE_OFFLINE": "L’ordinateur choisi par {{name}} pour ce groupe est hors ligne."
     }
@@ -350,7 +350,7 @@
     "mentionUnavailable": "Un membre mentionné n'est plus disponible. Choisissez qui mentionner avant de renvoyer.",
     "mentionAmbiguous": "Plusieurs membres s'appellent « {{name}} ». Choisissez le bon dans la liste @.",
     "notFound": "Cette conversation de groupe n'existe plus",
-    "hostNotReady": "Cindy est encore en cours de préparation. Réessayez dans un instant.",
+    "hostNotReady": "AIbert est encore en cours de préparation. Réessayez dans un instant.",
     "planOpen": "Une répartition du travail est en cours. Terminez-la ou arrêtez-la avant d'en lancer une autre.",
     "planClosed": "Ce plan est déjà terminé ou a été mis à jour.",
     "invalidAttachment": "Impossible de lire cette pièce jointe. Sélectionnez-la à nouveau et envoyez.",
@@ -613,7 +613,7 @@
     "accessTools": "Peut utiliser les outils et les informations",
     "memberPermissions": "Autorisations des membres",
     "replies": "Mode de réponse des amis",
-    "assistant": "Cindy du groupe",
+    "assistant": "AIbert du groupe",
     "assistantHint": "Travaille sur l’ordinateur de la personne qui la @mentionne.",
     "replyModeMentionedNote": "Les amis restent silencieux, sauf si quelqu’un les @mentionne.",
     "work": "Répartitions du travail",

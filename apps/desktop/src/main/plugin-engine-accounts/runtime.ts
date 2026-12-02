@@ -9,7 +9,7 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 
-import type { GhostHarnessAccountStatus, GhostHarnessUsage } from '@cindy/plugin-protocol';
+import type { GhostHarnessAccountStatus, GhostHarnessUsage } from '@aibert/plugin-protocol';
 
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import {
@@ -20,7 +20,7 @@ import {
   readPluginHarnessAccountStatus,
   readPluginHarnessUsage,
   type PluginHarness,
-} from '../cindy-brain/pluginHarnesses.js';
+} from '../plugin-runtime/pluginHarnesses.js';
 import { readTurnUsageResetAt } from '../goal-host/usageLimit.js';
 import { desktopMakerLogger } from '../maker-host/logger-adapter.js';
 import { AccountServiceUnreachableError } from '../subscription-accounts/accountServiceError.js';

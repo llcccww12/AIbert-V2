@@ -7,7 +7,7 @@ import {
   parseRemoteCollectionListRequest,
   parseRemoteResourceGetRequest,
   parseRemoteResourceManifestRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { getDeviceLinkInvokeContext } from './invoke-context.js';
 import {

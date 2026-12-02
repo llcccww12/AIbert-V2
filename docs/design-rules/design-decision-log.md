@@ -54,7 +54,7 @@
 
 - **11-12 内联字号加守卫，选中态外框登记例外（维护者追加裁决，随规范整理一组落地）**——B-06 只登记了内联字号不随「外观 → UI 字号」缩放的缺口；维护者追加：现在就加守卫，只拦新增，存量登记基线只减不增，登录 / Splash 品牌画布按已登记例外豁免。现行：`typographyDiscipline.test.ts` 新增 `inline-literal-size` 规则，`apps/desktop/src/renderer` 里白名单内的静态内联字号也判红；基线 `INLINE_SIZE_DEBT` 登记真实界面 11 处（技能市场 6、`MakerExperimentalView` 4、`ModelLightbox` 1）与核对时新发现的 CodeMirror 编辑器主题 6 处 px 字面量；登录画布家族 10 处（`LoginControls` 2、`LegacyMigrationDialog` 3、`LoginCaptchaOverlay` 5）与分享图片生成按次数登记为豁免，§3 豁免表「登录 / Splash 品牌画布」行补上 `LoginCaptchaOverlay` 与 `LegacyMigrationDialog` 的设计 px 字号。已验证新增一处、删掉一条基线或修掉一处未下调基线都会失败。选中态外框：`TemplateCard` 1.5px、外观页主题预览与壁纸预览 2px 不改，在 §7 登记「选中态指示」例外，允许 1.5–2px，普通容器仍为 1px。落点：`DESIGN.md` §3「内联字号守卫」条与豁免表、§7 Don't 边框条。
 
-- **11-11 规范文档整理：合并重复、删除失效说法（维护者裁决：E-01 方案 B、E-19 方案 B，E-04 / E-06 / E-07 / E-08 / E-09 / E-10 / E-11 / E-14 / E-15 / E-17 / E-18 / A-08 / A-12 / A-13 / C-09 / C-10 / C-11 / C-14 / B-09 / D-02 / D-03 / D-08 / D-09 / D-12 / D-14 / D-15 方案 A）**——设计规范矛盾审核（基准 `6b8468f37c`）发现同一参数多处重复、部分说法已与代码不符，Agent 读到的颜色也不是大多数用户看到的。维护者要求给规范瘦身、去矛盾，只合并与删除，不重写其他章节。现行：称呼——原 Default 主题统一称 Classic，新用户默认是 CINDY，§9 速查表改列 CINDY Light / Dark（墨水写成「黑 88%」），Classic 降为附注，§15 标题去掉「可选」（E-01）。单一出处——按钮尺寸只在 §4 按钮结构块写一次（C-09）；用量图表几何、淡化与选中只留在 `usage-history-charts.md`，§4 两节合成一段指针，§5 只留圆角与点击区登记，§14.4 只留动效 token 与一次性超调例外，放大效果的适用范围写成「用量历史 + 供应商『远程与分享』页用量块」（C-10、D-08）；运行橙以 §15.14 为唯一正文，Desktop 中性按钮色值以 §15.10 为准（E-09）；品牌红用途只看 §15.10 白名单（E-08）；§7 圆角与 700 字重改为引用 §5 / §3（B-09）；CINDY 墨水透明度只在 §15.16，决策表 §9 只留裁决经过与对比度（A-13）；Android 更新弹层搬到手机设计指南 §9（C-14）。纠错——数值编辑源统一写成 `packages/design-tokens`（DTCG），`colors.ts` 是注册 API 与生成产物（E-04、A-08）；§9 示例拆分 Select 与 DropdownMenu，设置卡与输入框改为复用 `SettingsSection` / `ComposerCard`（E-06、E-07）；`status-badge-fg` 无界面使用，与 `shadow-chip-raised` 一样作兼容保留（E-10）；聊天代码块底为 `surface-elevated`，`perm-code-bg` 只给权限卡（E-11）；创建页登记可用宽度 < 560px 时的窄档位置（E-14）；外观页不再写「只保留三项」（E-15）；颜色门禁同时阻断规范外圆角（E-17）；治理、索引与入口的失效引用改到现行出处（E-18）；中性按钮的 8% / 10% 规则限定中性变体，并改正 `colors.ts` 旧注释（C-11）；`outline` 只对被聚焦元素本身失效（D-02）；展开收起参考实现改为 `components/ui/collapse.tsx`，`SectionCollapse` 改用 `--motion-base` / `--motion-ease-move`，默认值不变（D-03）；用量历史页面标题沿用设置页标题（D-09）；壁纸文档后半段的三张场景图规则只作退役兼容，见下条（D-12）；可点性文档旧接口名标为已被不变量 C 取代，「只多一条下划线」并入文件类型图标例外（D-14、D-15）；决策表「跳过登录」文字色标注 Desktop 已改为墨水次要档（A-12）；台账人工区去掉「尚未合并」、过期复查日期与临时负责人安排，未排期的下一动作写「待定」，`owner` 列按台账 schema 保留（E-19）。在最新 main 上核对时已失效、不再处理：E-18 中豁免表 Toast 一处（A-15 已把 Toast 改为 token，条目已删）、A-08 中权限高亮 token 的出处（§2 已无该句）、D-02 中输入框 `outline: revert` 的误述（已更正）。被取代：§9「Default-theme values」速查与三条示例、§15.13 品牌红 only-for 清单、§15.8 失效消费者行号、§7 圆角与豁免域列举、决策表 §9 的透明度列。落点：`DESIGN.md` §2、§3、§4、§5、§7、§9、§10、§14.2、§14.4、§15；`design-governance.md`、`cindy-design-system.md`、`token-decision-table.md`、`design-inventory.md`、`usage-history-charts.md`、`message-link-clickability.md`、`wallpaper.md`、手机设计指南 §9；`motionDiscipline.test.ts` 基线删去 `SectionCollapse`。
+- **11-11 规范文档整理：合并重复、删除失效说法（维护者裁决：E-01 方案 B、E-19 方案 B，E-04 / E-06 / E-07 / E-08 / E-09 / E-10 / E-11 / E-14 / E-15 / E-17 / E-18 / A-08 / A-12 / A-13 / C-09 / C-10 / C-11 / C-14 / B-09 / D-02 / D-03 / D-08 / D-09 / D-12 / D-14 / D-15 方案 A）**——设计规范矛盾审核（基准 `6b8468f37c`）发现同一参数多处重复、部分说法已与代码不符，Agent 读到的颜色也不是大多数用户看到的。维护者要求给规范瘦身、去矛盾，只合并与删除，不重写其他章节。现行：称呼——原 Default 主题统一称 Classic，新用户默认是 CINDY，§9 速查表改列 CINDY Light / Dark（墨水写成「黑 88%」），Classic 降为附注，§15 标题去掉「可选」（E-01）。单一出处——按钮尺寸只在 §4 按钮结构块写一次（C-09）；用量图表几何、淡化与选中只留在 `usage-history-charts.md`，§4 两节合成一段指针，§5 只留圆角与点击区登记，§14.4 只留动效 token 与一次性超调例外，放大效果的适用范围写成「用量历史 + 供应商『远程与分享』页用量块」（C-10、D-08）；运行橙以 §15.14 为唯一正文，Desktop 中性按钮色值以 §15.10 为准（E-09）；品牌红用途只看 §15.10 白名单（E-08）；§7 圆角与 700 字重改为引用 §5 / §3（B-09）；CINDY 墨水透明度只在 §15.16，决策表 §9 只留裁决经过与对比度（A-13）；Android 更新弹层搬到手机设计指南 §9（C-14）。纠错——数值编辑源统一写成 `packages/design-tokens`（DTCG），`colors.ts` 是注册 API 与生成产物（E-04、A-08）；§9 示例拆分 Select 与 DropdownMenu，设置卡与输入框改为复用 `SettingsSection` / `ComposerCard`（E-06、E-07）；`status-badge-fg` 无界面使用，与 `shadow-chip-raised` 一样作兼容保留（E-10）；聊天代码块底为 `surface-elevated`，`perm-code-bg` 只给权限卡（E-11）；创建页登记可用宽度 < 560px 时的窄档位置（E-14）；外观页不再写「只保留三项」（E-15）；颜色门禁同时阻断规范外圆角（E-17）；治理、索引与入口的失效引用改到现行出处（E-18）；中性按钮的 8% / 10% 规则限定中性变体，并改正 `colors.ts` 旧注释（C-11）；`outline` 只对被聚焦元素本身失效（D-02）；展开收起参考实现改为 `components/ui/collapse.tsx`，`SectionCollapse` 改用 `--motion-base` / `--motion-ease-move`，默认值不变（D-03）；用量历史页面标题沿用设置页标题（D-09）；壁纸文档后半段的三张场景图规则只作退役兼容，见下条（D-12）；可点性文档旧接口名标为已被不变量 C 取代，「只多一条下划线」并入文件类型图标例外（D-14、D-15）；决策表「跳过登录」文字色标注 Desktop 已改为墨水次要档（A-12）；台账人工区去掉「尚未合并」、过期复查日期与临时负责人安排，未排期的下一动作写「待定」，`owner` 列按台账 schema 保留（E-19）。在最新 main 上核对时已失效、不再处理：E-18 中豁免表 Toast 一处（A-15 已把 Toast 改为 token，条目已删）、A-08 中权限高亮 token 的出处（§2 已无该句）、D-02 中输入框 `outline: revert` 的误述（已更正）。被取代：§9「Default-theme values」速查与三条示例、§15.13 品牌红 only-for 清单、§15.8 失效消费者行号、§7 圆角与豁免域列举、决策表 §9 的透明度列。落点：`DESIGN.md` §2、§3、§4、§5、§7、§9、§10、§14.2、§14.4、§15；`design-governance.md`、`aibert-design-system.md`、`token-decision-table.md`、`design-inventory.md`、`usage-history-charts.md`、`message-link-clickability.md`、`wallpaper.md`、手机设计指南 §9；`motionDiscipline.test.ts` 基线删去 `SectionCollapse`。
 
 - **11-11 壁纸文档退役场景归档（D-12）**——Window Companion、Future Atelier、Dream Wander 已于 2026-10-17 退出选择器，`wallpaper.md` 后半段仍按「三张场景图」写现行规则。现行：通用的动态壁纸规则（固定机位、按需下载与校验、每窗一个解码器、静态 / 动态切换淡入淡出、消息层淡出）改写为适用于所有内置视频；三张退役场景只保留兼容已保存选择所需的说明（构图、遮罩、素材规格与「不得重做动效」）。以下为原文中只属于这三张场景的美术与动效验收要求，原样归档：
 
@@ -109,7 +109,7 @@
   > holds and doubled eyelid outlines. Decoder frame counts alone do not establish natural
   > motion; inspect the complete action and loop boundary before accepting an asset.
 
-- **11-11 颜色与主题一组落地（维护者裁决：A-03 A、A-04 A（含 E-16）、A-05 B、A-06 A、A-07 A、A-09 A、A-14 A、A-15 A、A-16 A、E-02 B、E-03 A、E-05 A、E-12 A）**——设计规范矛盾审核（基准 `6b8468f37c`）颜色组。改界面：Classic 的 `text-primary-hsl` / `surface-hover-hsl` / `text-tertiary-hsl` 改为与 hex 同色（Light `0 0% 9%`→`0 0% 15%`，Dark `60 2% 17%`→`60 2% 23%`、`0 0% 45%`→`0 0% 64%`；`text-tertiary-hsl` 跟随次要档，与 CINDY 一致；取代 DS-8「历史 HSL 不按名称纠正」），Classic 浅色 shadcn 正文/主按钮略浅、深色侧栏与标题栏悬停更明显、深色侧栏灰字提亮一档；聊天输入框占位字注册默认改为占位档本身（不再叠 40%），删除 CINDY 的同值覆盖，未使用的 `chat-placeholder-text` 改指占位档（ID 保留）；图片预览底、文件预览「未保存」浮签与旧副本横幅、worktree 失败提示、计划保存失败、搜索错误、转换对话框对勾、语音权限对勾、终端错误改走现有 token，删除 composer-pill 兜底色；`.diff` / `.patch` 文件在文件预览与文档预览里按 `--diff-*` 整行上色，patch 代码块与 diff 代码块同款渲染，深色 hljs 增删行改走 token；Toast 四色改走 `--focus-ring` / `--card-status-done` / `--warning-fg` / `--card-status-error`，撤销 10-30 续期的 Toast 豁免（与已过期的 composer 兜底豁免一起移入归档）；CINDY Dark `sidebar-item-hover` 由白 9% 并入墨水阶梯白 6%（取代 07-21 玻璃面白 9%；核对 #9828 只改侧栏底色、薄黑与系统磨砂，未改此值）；计划编辑框去掉自设光标、CodeMirror 主题删除被全局规则覆盖的 `caretColor`。只改规范：§2 补登在用的功能彩色（推理强度、价格档、Fast 蓝、收藏金、引擎徽标、SSH 状态点、Skill Hub 审核徽标、info 蓝），完整清单改为 §2 + §10 + §15.4 合读；§2 渐变清单补登模型名预算彩虹（7 段、深浅两套、只用于折扣路由模型名文字）、GhostTool 中性扫光与 Computer Use 光晕，改正 §7 / §15.4「中性色条」说法；§10 登记 `--shadow-soft-panel` 为命令面板 / 确认框阴影基值并删除未使用的 `--shadow-chip-raised`，§7 只引用 §6 清单；§10 豁免表补 `--warning-accent` 根 token，四个跟随者写成 `= var(--warning-accent)`；§15.11 登记截图标注光标跟随画笔色为例外；§15.4 改正 `destructive` / `search-match-bg` 与 `HSL_FORMAT_IDS` 的关系，`cindyThemes.test.ts` ③ 补「名单外不得写成 HSL」断言；CINDY 主题与冻结数据文件头改为数值看 `packages/design-tokens`、规则看 §15。现行落点：`DESIGN.md` §2、§7、§10、§15.4、§15.6、§15.11、§15.16；`packages/design-tokens` 源与生成物，`cindyDecisionData.ts` 与两份冻结快照。
+- **11-11 颜色与主题一组落地（维护者裁决：A-03 A、A-04 A（含 E-16）、A-05 B、A-06 A、A-07 A、A-09 A、A-14 A、A-15 A、A-16 A、E-02 B、E-03 A、E-05 A、E-12 A）**——设计规范矛盾审核（基准 `6b8468f37c`）颜色组。改界面：Classic 的 `text-primary-hsl` / `surface-hover-hsl` / `text-tertiary-hsl` 改为与 hex 同色（Light `0 0% 9%`→`0 0% 15%`，Dark `60 2% 17%`→`60 2% 23%`、`0 0% 45%`→`0 0% 64%`；`text-tertiary-hsl` 跟随次要档，与 CINDY 一致；取代 DS-8「历史 HSL 不按名称纠正」），Classic 浅色 shadcn 正文/主按钮略浅、深色侧栏与标题栏悬停更明显、深色侧栏灰字提亮一档；聊天输入框占位字注册默认改为占位档本身（不再叠 40%），删除 CINDY 的同值覆盖，未使用的 `chat-placeholder-text` 改指占位档（ID 保留）；图片预览底、文件预览「未保存」浮签与旧副本横幅、worktree 失败提示、计划保存失败、搜索错误、转换对话框对勾、语音权限对勾、终端错误改走现有 token，删除 composer-pill 兜底色；`.diff` / `.patch` 文件在文件预览与文档预览里按 `--diff-*` 整行上色，patch 代码块与 diff 代码块同款渲染，深色 hljs 增删行改走 token；Toast 四色改走 `--focus-ring` / `--card-status-done` / `--warning-fg` / `--card-status-error`，撤销 10-30 续期的 Toast 豁免（与已过期的 composer 兜底豁免一起移入归档）；CINDY Dark `sidebar-item-hover` 由白 9% 并入墨水阶梯白 6%（取代 07-21 玻璃面白 9%；核对 #9828 只改侧栏底色、薄黑与系统磨砂，未改此值）；计划编辑框去掉自设光标、CodeMirror 主题删除被全局规则覆盖的 `caretColor`。只改规范：§2 补登在用的功能彩色（推理强度、价格档、Fast 蓝、收藏金、引擎徽标、SSH 状态点、Skill Hub 审核徽标、info 蓝），完整清单改为 §2 + §10 + §15.4 合读；§2 渐变清单补登模型名预算彩虹（7 段、深浅两套、只用于折扣路由模型名文字）、GhostTool 中性扫光与 Computer Use 光晕，改正 §7 / §15.4「中性色条」说法；§10 登记 `--shadow-soft-panel` 为命令面板 / 确认框阴影基值并删除未使用的 `--shadow-chip-raised`，§7 只引用 §6 清单；§10 豁免表补 `--warning-accent` 根 token，四个跟随者写成 `= var(--warning-accent)`；§15.11 登记截图标注光标跟随画笔色为例外；§15.4 改正 `destructive` / `search-match-bg` 与 `HSL_FORMAT_IDS` 的关系，`aibertThemes.test.ts` ③ 补「名单外不得写成 HSL」断言；CINDY 主题与冻结数据文件头改为数值看 `packages/design-tokens`、规则看 §15。现行落点：`DESIGN.md` §2、§7、§10、§15.4、§15.6、§15.11、§15.16；`packages/design-tokens` 源与生成物，`aibertDecisionData.ts` 与两份冻结快照。
 - **11-11 动效一组：面板宽度回到 base 档，循环指示器逐个登记或移除（2026-11-11 维护者裁决：D-04 方案 A、D-05 方案 C、D-06 方案 C、D-07 方案 A、D-11 方案 B、D-16 方案 A）**——设计规范矛盾审核（基准 `6b8468f37c`）发现动效规范、开发规范与代码三方不一致。D-04：左右侧栏、标题栏红绿灯让位与浮动按钮簇、文件浏览聊天栏的宽度动画写死 250ms，比面板开合的 base 档（200ms）慢；Toast 列表重排写死 300ms + 浏览器默认 ease-out。现行：全部改用 `--motion-base` / `--motion-ease-move`（侧栏开合快 50ms），开发规范不再写死数值；新增守卫禁止 renderer 的 `.ts` / `.tsx` 写死时长与 `cubic-bezier`，存量 67 个文件 117 处登记为只减不增的基线。D-05：语音「整理中」转圈与麦克风波形在 SVG 内部做循环动画，违反「SVG 上不做动画」红线，但改到 HTML 层会让多行文字每帧重绘抖动；登记为 SVG 例外，转圈从 0.9s 改为共用的 `--motion-spinner-cycle`（1 秒）。D-06：Thinking 三点与 GhostTool 运行扫光登记为循环例外；插件页唯一一处呼吸脉冲未读点改为与其他未读点一致的静态点（`AttentionDot` 去掉 `breathing`）；已无人使用的 `session-card-prog`、`session-running-dot-wave` 残留样式删除。D-07：Agent Island 设置页吉祥物预览登记为品牌例外，代码与参数保持现状。D-11：壁纸视频 Static / Dynamic 淡入淡出从 base（200ms）改为与预览图相同的 fast / ease-move（150ms），下载进度条的 base + linear 登记为窄例外（以 #9828 后的现状为准，只改时长）。D-16：菜单栏面板任务列表的运行中图标扩散环（2.2s）与呼吸点（0.8s）补登记，代码不动。被取代：§14.4 菜单栏「持续动效只有液面涟漪与份额条高光两种」的说法、`wallpaper.md`「视频淡入淡出 base/ease-move (200ms)」、`desktop-development.md`「250ms 宽度动画」。落点：`DESIGN.md` §14.4（Panel width and list reorder、Registered looping indicators、红线、菜单栏段落、Application wallpaper）、§15.7（Agent Island mascot preview）；`wallpaper.md`、`macos-menu-bar-quota.md`、`desktop-development.md`；守卫 `motionDiscipline.test.ts`。
 
 - **11-11 固定行高的定义扩展到 rem 与 Tailwind 数字档（维护者裁决：方案 A）**——设计规范矛盾审核（基准 `6b8468f37c`，B-01）发现：§3 只把 `text-<n>` + `leading-[Mpx]` 算作固定行高缺陷，§4 DS-11 却要求行框随字号设置增长；而 Tailwind 自带的 `leading-3…10` 是 rem 长度，字号设置只改写 `--text-*`、不改根字号，UI 字号 24 时 `text-13` 变成 22px 而 `leading-5` 仍是 20px，多行文字几乎贴住。守卫只匹配 `leading-[数字px]`，renderer 中同类组合约 370 处，包括共享的 ErrorNotice 与 DownloadToast。维护者在三个方案中选 A：补规范和守卫，先改共享组件，存量分批。现行：固定行高 = `leading-[Mpx]` / `leading-[Nrem]` / `leading-3…10`，一律改无单位比例（原 px ÷ 默认字号）；守卫只拦新增，存量 119 个文件 375 处登记为只减不增的基线，按区域分五批迁移。被取代：#1553「只有 px 行高算缺陷」的口径。落点：`DESIGN.md §3` 排版 non-goals 行高例外条款；`typographyDiscipline.test.ts` 的 `fixed-leading` 规则与 `FIXED_LEADING_DEBT`；`components/ui/error-notice.tsx`、`components/ui/toast/DownloadToast.tsx`。
@@ -127,11 +127,11 @@
 - **11-06 桌面伙伴展开行与任务列表模式的任务行统一**——用户发现展开后的伙伴行比列表模式的一条任务高（头像外层是行内盒，落在文字基线上把行撑到 66px），要求「和任务一样高」，看过选中对比图后要求选中样式也统一。现行：伙伴、远程伙伴、多电脑 Cindy 与群行共用任务行的高度（`SIDEBAR_LIST_ROW_HEIGHT_CLASS`，默认约 59px，随界面字号缩放，头像仍为 44px）与选中样式（`SIDEBAR_LIST_ROW_ACTIVE_CLASS`：实色底 + 文字色 + 1px 内描边），行间距由 4px 改为与任务一致的 2px，行圆角由 12px 改为任务行的 8px（悬停与选中底色同形）。被取代：10-29「伙伴选中用淡色表面、不用任务侧栏选中底色」。收起头像行的圆形描边选中不变，手机端不变。落点：`cc-agent/sidebar/listRowStyle.ts`、`desktop-bot-list-status.md`；守护：`teammatesSectionSpacing.test.ts`、`teammates-section` 单页验证。
 - **11-05 填充按钮的悬停与按下改由基础色算出，借鉴苹果「基础色 + 系统效果」**——用户看 `cta` 按下色时发现白字按钮按下反而变亮（公式朝按钮文字色混 10%），11 个内置主题中 4 个反向；发送按钮在非 Cindy 主题没有悬停和按下反馈；授权按钮按下明显变亮；确认框按下与悬停同色。用户要求统一成一条规则，便于以后做更自由的主题自定义，看过对比图后确认。规则：OKLCH 亮度悬停 -0.045、按下 -0.085，亮度不高于 0.25 的底色改抬到 0.27 / 0.355。步长由 Cindy 定稿值反推（浅色 -0.051 / -0.091，深色 -0.036 / -0.079），Cindy 不留例外：`#2E3237` / `#25282C` → `#303337` / `#27292D`，`#E2E2E2` / `#D4D4D4` → `#DFDFDF` / `#D2D2D2`。唯一例外是深色 `danger-solid` 继续朝文字色走，否则对比度低于 4.5。列表与菜单悬停、登录页、设置页自有按钮、中性按钮不在范围内。落点：DESIGN §4 Filled button states、§15.10；`themes/filledButtonStates.ts`；`buttonStateContrast.test.ts`。
 
-- **11-04 规范内部矛盾第二轮清理，纯文档**——对最新 main 通读后，修正能从日期、代码和产品规则直接判定的矛盾，不改任何界面数值。其中 `Desktop group progress capsule` 从 `DESIGN.md §5` 退役：群聊进度已于 10-31 改为时间线内的过程记录入口（`BotGroupLiveStatus.tsx`、`bot-group-chat.md §5`），胶囊外框不再存在。隐藏渠道记录改为打开普通任务页（`cindy-bots-runtime.md`）。文字层级收窄：10-22 裁决针对 Cindy，其他内置主题只要求不倒置。阴影与渐变清单、CTA 按下色等需要裁决的项未动。落点：`DESIGN.md` 与各专题文件；清单见 `cindy-design-system.md` 版本记录。
+- **11-04 规范内部矛盾第二轮清理，纯文档**——对最新 main 通读后，修正能从日期、代码和产品规则直接判定的矛盾，不改任何界面数值。其中 `Desktop group progress capsule` 从 `DESIGN.md §5` 退役：群聊进度已于 10-31 改为时间线内的过程记录入口（`BotGroupLiveStatus.tsx`、`bot-group-chat.md §5`），胶囊外框不再存在。隐藏渠道记录改为打开普通任务页（`bot-runtime.md`）。文字层级收窄：10-22 裁决针对 Cindy，其他内置主题只要求不倒置。阴影与渐变清单、CTA 按下色等需要裁决的项未动。落点：`DESIGN.md` 与各专题文件；清单见 `aibert-design-system.md` 版本记录。
 
 ## 2026-10
 
-- **10-31 余量变色统一为一条规则 + iPhone 组件液柱按余量着色（D）**——用户看 iPhone 组件觉得灰色液柱在桌面上发闷，对比品牌色、柔和品牌色、统一心动橙与按余量变色四个方案后选 D；同时要求把「什么时候黄、什么时候红」在各端统一。现行：最紧窗口剩 ≤30% 黄 `#F3A115`、≤10% 红 `#EF4444`，服务端警告至少黄、超限/被拒为红，余额按剩余占比、为零即红；判据唯一来源 `@cindy/maker-shared/quota-level`。用户裁决：Mac 菜单栏面板与 App 进度条充足时保持中性灰，只统一黄红；iPhone 组件充足时青绿 `#14B8A6`/`#2DD4BF`。同日追加裁决：液柱界面（Mac 面板、iPhone 组件）的百分比、金额和重置时间数字不变色，只有液柱、光晕和详情圆环着色；没有进度条的纯文字处（输入框胶囊、模型行百分比、手机任务菜单）仍给数字上色。再追加：重置时间单独一条规则——周期长于 1 天的窗口按当前节奏到重置时用不完，离重置 ≤1 天黄、≤6 小时红（用户选「按节奏算」，不设余量门槛；实测周限最后一天几乎总是用不完，除非已用约 86% 以上），与液柱颜色互不影响，只用在 Mac 面板与 iPhone 组件。同日用户裁决：Cindy 本期配额（组织预算）不做这条提醒；液柱下只显示时长，不再带「后重置」。被取代：菜单栏/组件的 15%/用完、桌面输入框胶囊按供应商各异（Codex 从不变色、Kimi 80%、智谱 20%）、Mac 与手机的红 `#D91F37`（深色组件上发暗，用户看对比后改用桌面原有的 `#EF4444`）、Mac 黄 `#EA6B17`、手机任务菜单看不见的警告色。落点：DESIGN.md §2 额度色条目、§macOS menu bar 状态色、§10 Mobile token 表；Desktop `--quota-bar-crit` 维持 `--error-flat`（`#EF4444`），桌面 token 无改动。
+- **10-31 余量变色统一为一条规则 + iPhone 组件液柱按余量着色（D）**——用户看 iPhone 组件觉得灰色液柱在桌面上发闷，对比品牌色、柔和品牌色、统一心动橙与按余量变色四个方案后选 D；同时要求把「什么时候黄、什么时候红」在各端统一。现行：最紧窗口剩 ≤30% 黄 `#F3A115`、≤10% 红 `#EF4444`，服务端警告至少黄、超限/被拒为红，余额按剩余占比、为零即红；判据唯一来源 `@aibert/maker-shared/quota-level`。用户裁决：Mac 菜单栏面板与 App 进度条充足时保持中性灰，只统一黄红；iPhone 组件充足时青绿 `#14B8A6`/`#2DD4BF`。同日追加裁决：液柱界面（Mac 面板、iPhone 组件）的百分比、金额和重置时间数字不变色，只有液柱、光晕和详情圆环着色；没有进度条的纯文字处（输入框胶囊、模型行百分比、手机任务菜单）仍给数字上色。再追加：重置时间单独一条规则——周期长于 1 天的窗口按当前节奏到重置时用不完，离重置 ≤1 天黄、≤6 小时红（用户选「按节奏算」，不设余量门槛；实测周限最后一天几乎总是用不完，除非已用约 86% 以上），与液柱颜色互不影响，只用在 Mac 面板与 iPhone 组件。同日用户裁决：Cindy 本期配额（组织预算）不做这条提醒；液柱下只显示时长，不再带「后重置」。被取代：菜单栏/组件的 15%/用完、桌面输入框胶囊按供应商各异（Codex 从不变色、Kimi 80%、智谱 20%）、Mac 与手机的红 `#D91F37`（深色组件上发暗，用户看对比后改用桌面原有的 `#EF4444`）、Mac 黄 `#EA6B17`、手机任务菜单看不见的警告色。落点：DESIGN.md §2 额度色条目、§macOS menu bar 状态色、§10 Mobile token 表；Desktop `--quota-bar-crit` 维持 `--error-flat`（`#EF4444`），桌面 token 无改动。
 
 - **10-30 额外模型费用统一为「附加费用」，入口复用现有用量显示（#8082）**——用户要求图片、视频、语音等额外模型调用的费用不另开入口：消息底部的价值写成「价值 xx + xx」，加号后是本轮附加费用合计，展开后解释；右下角沿用现有「本任务价值」，只显示一个累计总额，不拆成两个。悬停临时查看、点击固定、手机点击，两处共用同一个用量面板。明细按模型与实际调用渠道分行（同一模型走不同渠道也分行），标明订阅账户的估算价值、Cindy AI 扣费与其他渠道，不按图片／视频等内容类型分类；主对话同样可能用到多个模型。没有额外调用时不显示无意义的「+0」；不同币种不静默换汇；总价值包含对话折算价值与附加费用，不得描述成全部实际扣款。
 
@@ -248,9 +248,9 @@
 
 - **09-20 Cindy Make 的 main 版本合为一行（后续修订）**——用户要求本地 main 与线上 main 合并显示：相同 SHA 只显示一次并用绿色；不同时显示灰色本地 SHA → 绿色线上 SHA，保留提交差距。personal 独占下一行，继续显示其 SHA 与本地 main 的关系，取代此前三行排列。复用 `text-secondary`、`text-tertiary`、`status-success`，两种主题同样适用；落点为 `DESIGN.md §2` 与 `CindyMakeSourceDetails`。此条记录用户方向授权，不表示实机视觉验收。
 
-- **09-20 Cindy Make 合并上游概览布局**——用户确认个人版源码、当前版本和切换入口合并到版本控制概览，保留该页创建入口；正常时显示实际版本差距，更新成功仅提示一次，进度及异常共用状态区域。前置弹窗保留右上角关闭与状态确认，继续制作按钮移到底部。版本对比颜色角色沿用语义 token，见 `DESIGN.md §2`；行为与回归见 `docs/cindy-make-upstream.md`。方向授权不等于实机视觉验收。
+- **09-20 Cindy Make 合并上游概览布局**——用户确认个人版源码、当前版本和切换入口合并到版本控制概览，保留该页创建入口；正常时显示实际版本差距，更新成功仅提示一次，进度及异常共用状态区域。前置弹窗保留右上角关闭与状态确认，继续制作按钮移到底部。版本对比颜色角色沿用语义 token，见 `DESIGN.md §2`；行为与回归见 `docs/aibert-make-upstream.md`。方向授权不等于实机视觉验收。
 
-- **09-20** **Cindy Make 前置准备弹窗改用右上角关闭图标**——用户指出准备结果下方单独一行「取消」显得奇怪，要求改为右上角关闭图标，并根据当前状态二次提示。仅此前置弹窗移除底部取消；关闭图标、Esc 和遮罩点击统一确认，实时说明环境／源码准备、上游查询与已结束状态下的关闭影响，创建任务期间禁止关闭。标题及关闭入口固定，报告单独滚动。现行落点：`DESIGN.md §4 Dialog & Modal` 的局部例外与 `CindyMakePreflightDialog.test.tsx`；这是方向授权，不代表实机视觉已验收。
+- **09-20** **Cindy Make 前置准备弹窗改用右上角关闭图标**——用户指出准备结果下方单独一行「取消」显得奇怪，要求改为右上角关闭图标，并根据当前状态二次提示。仅此前置弹窗移除底部取消；关闭图标、Esc 和遮罩点击统一确认，实时说明环境／源码准备、上游查询与已结束状态下的关闭影响，创建任务期间禁止关闭。标题及关闭入口固定，报告单独滚动。现行落点：`DESIGN.md §4 Dialog & Modal` 的局部例外与 `AIbertMakePreflightDialog.test.tsx`；这是方向授权，不代表实机视觉已验收。
 
 - **09-18 搜索命中层级（Issue #4650，用户授权实施）**：全局 Ctrl+F 普通与当前命中原本同色，且两模式底色与内容表面接近。增强普通命中，新增当前命中的独立金色背景与深色文字；全局保留下划线，文件预览与编辑器保留描边，统一消费搜索语义 token。旧 ID 与显式主题覆盖保留。方向授权不等于最终实机验收。落点：`DESIGN.md §10`、`themes/colors.ts`、颜色冻结快照与 `searchHighlightContrast.test.ts`。
 
@@ -258,7 +258,7 @@
 
 - **09-16（Switch 亮滑块与轻微形变）**：用户确认 HTML 并要求应用到当前 Cindy Switch。CINDY Dark 的开/关滑块统一为 `#FCFCFC`，开启轨道沿用蓝色 `#417CDD`；新增 `switch-thumb-on`，默认跟随旧 `background`，保留其他主题与用户覆盖。参考 Fluid Functionalism 后，用户认为压缩过大，将按压由 20×12 收敛到 18×14、悬停由 18×16 收敛到 17×16，静止仍为 16×16；沿用 Cindy 150ms 缓动和 80ms 轨道变色，无过冲、无阴影。共享 Desktop 组件支持拖动，保留 Radix 的 ref、checked/defaultChecked、键盘与表单回调；禁用与减少动态效果适配。规范见 `DESIGN.md §14.4 / §15.17`。本次为独立有意可见变化，DS-10 #4427 已合并，DS-11 #4455 的远端内容不在本次修改范围。
 
-- **09-15（CINDY 开关开启态改蓝）**：用户查看浅深模式 HTML 对比后明确要求「把开关打开状态改成蓝色 #417CDD 应用到 Cindy UI」。Desktop CINDY Light / Dark 的 `switch-track-on` 同为 `#417CDD`，取代 2026-08-05 的 Light `#4A4D51` / Dark `#EEEEEE`。关闭轨道、滑块、禁用透明度、尺寸与焦点处理沿用既有合同；普通主操作保持中性，其他主题与 Mobile 不扩展。蓝色与光标、焦点、自动批准同色但不互相绑定。现行规范见 `DESIGN.md §2 / §10 / §15.17`；DTCG 主题源生成生产值，`cindyDecisionData.ts` 与内置主题快照独立锁定新预期。此裁决独立于仍待合并的 DS-10 / DS-11，不将旧截图或其验收结论当作本次改色的实机证据。
+- **09-15（CINDY 开关开启态改蓝）**：用户查看浅深模式 HTML 对比后明确要求「把开关打开状态改成蓝色 #417CDD 应用到 Cindy UI」。Desktop CINDY Light / Dark 的 `switch-track-on` 同为 `#417CDD`，取代 2026-08-05 的 Light `#4A4D51` / Dark `#EEEEEE`。关闭轨道、滑块、禁用透明度、尺寸与焦点处理沿用既有合同；普通主操作保持中性，其他主题与 Mobile 不扩展。蓝色与光标、焦点、自动批准同色但不互相绑定。现行规范见 `DESIGN.md §2 / §10 / §15.17`；DTCG 主题源生成生产值，`aibertDecisionData.ts` 与内置主题快照独立锁定新预期。此裁决独立于仍待合并的 DS-10 / DS-11，不将旧截图或其验收结论当作本次改色的实机证据。
 
 - **09-12 IM 上下文卡片的轻量折叠入口（#4367，补记已确认方向）**：用户看过深浅 HTML 示意后确认统一所有 IM bot 的折叠分组与数字展示。本轮补齐组件登记：仅 `HookTaskCard` 的长正文和附带上下文开关使用无背景、无边框的文字控件；不将其他聊天操作豁免为裸文字按钮。两处共用点击留白与独立键盘焦点处理，分组不套背景框；规范落点为 `DESIGN.md §4`。本条记录既有需求与展示方向，不表示真实客户端双模式或真实 IM 端到端已经验收。
 
@@ -638,7 +638,7 @@
   (短屏以下分支)」(dh∈[850,1334) 采样点面板顶不得压到字标底);任一侧单独改动、或窄屏
   分支被改出压盖,都先在此红(已用注入 `dh-712` 实测:2 条转红)。
   (→ `DESIGN.md §16.2` 几何表 + 「面板 500→440 少掉的 60 去向」条 + §16 末尾勘误块 (6);
-  `cindy-design-system.md` 版本记录 2026-07-29 行)
+  `aibert-design-system.md` 版本记录 2026-07-29 行)
 - **07-28** **手机端「跳过登录」与无账号通路整体剥离(拍板人 = 用户)**——本条**修正**下方
   两条 07-27 记录(「手机端新增跳过登录入口与无账号通路」及其连带的移动端键盘锚 / 配置错误屏
   逃生口 / 移动命中区 50),07-27 那两条**作废但保留在册**(决策轨迹不删)。背景:本轮 PR 的
@@ -660,7 +660,7 @@
   (694 / 933 / `dh-640`)与面板几何同源,**保持 main 原值不动**。
   **桌面端不动**:桌面本来就有 local-mode 能力,UI 换成「跳过登录」文字按钮合法,
   07-27 的桌面侧决策继续有效。手机端保持无游客 / 无账号行为不变。
-  (→ `DESIGN.md §16` 末尾勘误块 / `cindy-design-system.md` 变更史 2026-07-28 行)
+  (→ `DESIGN.md §16` 末尾勘误块 / `aibert-design-system.md` 变更史 2026-07-28 行)
 - **07-27** 登录页改版:**「跳过登录」取代游客圆钮入口,且免协议门**(拍板人 = 用户;
   依据 = figma 新稿 `705:915` / `705:799` / `700:783` + 本轮任务指令)。第三方圆钮行
   删除游客人形圆钮(guest 图标资产一并删除,`count` 按 provider 动态:CN = Apple+SSO
@@ -779,7 +779,7 @@
   反向断言。(→ §15.7)
 - **07-20** U2 二级信息色 light 两轮调参定稿:`#9A9DA3`(Figma 原值)→ `#919399`
   → `#8C8E94`,桌面 cindy-light 与移动 tokens.ts 同步;dark `#6F6F6F` 不变;
-  `text-secondary-cross` light 未随调仍 `#9A9DA3`。`cindyThemes.test.ts` ⑦ 锁值。(→ §15.5)
+  `text-secondary-cross` light 未随调仍 `#9A9DA3`。`aibertThemes.test.ts` ⑦ 锁值。(→ §15.5)
 - **07-20** `sidebar-item-active` 撤红改反相胶囊(light 深底 `#3C3F43`+浅字
   `#FCFCFC` / dark 浅底 `#EEEEEE`+深字 `#252222`,描边 transparent;用户三轮改稿
   定稿,PR #174/#190 落地),同时退出红例外 map。(→ §15.10)
@@ -807,7 +807,7 @@
   详见 §15.10 现行文)。三份新 map(`NEUTRAL_PRIMARY_EXPECTED_BY_ID`/
   `NEUTRAL_PRIMARY_FOREGROUND_BY_ID` + `RED_EXCEPTION_ALLOWED_IDS`)取代旧
   `BRAND_RED_*`;D2T ⑤/⑦/⑧ 迁移。(→ §15.2/§15.10)
-- **07-17** 〔归档〕E1D 前的旧 `BRAND_RED_*` 三份名单原文(cindyDecisionData.ts 中
+- **07-17** 〔归档〕E1D 前的旧 `BRAND_RED_*` 三份名单原文(aibertDecisionData.ts 中
   保留供 D2T 迁移、迁完删):
   - `BRAND_RED_EXPECTED_BY_ID`(必须等于品牌红/深红):`accent-cta-bg`/
     `accent-cta-bg-pure`/`accent-emphasis`/`confirm-btn-primary-bg`/
@@ -830,13 +830,13 @@
   豁免档;dark `.hljs-section` `#1f6feb`×`#312F2F`=2.87 <3 补
   `[data-theme="cindy-dark"]` 提亮 `#2573ec`(H212 S84% L52→53.5%,=3.00);
   `.hljs-punctuation`/`.hljs-tag` github-dark 无显式色,继承 text `#c9d1d9`
-  (8.62 达标),防御性补显式覆盖。落档 `cindyCodeBlockContrast.test.ts`。(→ §15.4)
+  (8.62 达标),防御性补显式覆盖。落档 `aibertCodeBlockContrast.test.ts`。(→ §15.4)
 - **07-16** U2 裁决:二级信息色 (b) 忠于 Figma 原值,接受可读性折损(实测
   × surface 2.32/2.92:1 等,均低于 AA 4.5:1),作为记录在案的显式偏离;
   `#686B72` 加深方案证伪仅存档。(→ §15.5)
 - **〔勘误注记〕`brand-login-*` 已退役**:`brand-login-bg`/`brand-login-error-border`/
   `brand-login-error-text`(E1D A 类「保留红」)已随 wave4 登录白底改版退役——
-  `colors.ts` 无注册,仅存于 `cindyDecisionData.ts` 红例外白名单字符串(白名单语义
+  `colors.ts` 无注册,仅存于 `aibertDecisionData.ts` 红例外白名单字符串(白名单语义
   是"允许存在",token 不存在时无害);现行品牌红唯一出口为 `--login-brand-accent`
   (§16.1)。
 
@@ -886,19 +886,19 @@
 `apps/desktop/src/renderer/themes/builtin/*.ts`；原行尾 Token 说明继续随 DTCG `$description` 生成，
 以下跨 Token、分组和否决式决定保存在生成区外。现行规则以 `DESIGN.md §4/§10/§15` 为准，
 数值仍仅编辑 `packages/design-tokens/src/{reference,themes}`；兼容预期见
-`builtinThemesFreeze.test.ts` 与 `cindyThemes.test.ts`。旧常量名只用于解释历史角色，不能恢复为第二数值源。
+`builtinThemesFreeze.test.ts` 与 `aibertThemes.test.ts`。旧常量名只用于解释历史角色，不能恢复为第二数值源。
 
 ### atom-one-light
 
 > CREATE AGENT 卡片 / 顶部 pill / 分段开关 + composer pill(#607):
 > 卡片底与 surface 同值收敛(模板惯例),icon 圆底用 CHIP,send 走 tier1 反相 CTA。
 > 用 disabled(比 tertiary 更淡)而非 tertiary:亮色背景下 tertiary≈2.6:1,
-> 命中 docs/design-rules/cindy-design-system.md §4 禁用 Silver 的对比度,placeholder 需更淡才"读着像空"。
+> 命中 docs/design-rules/aibert-design-system.md §4 禁用 Silver 的对比度,placeholder 需更淡才"读着像空"。
 
 ### cindy-dark
 
 菜单行说明对应 model-item-hover，侧栏说明对应 surface-translucent-sidebar。
-“色阶改版”与“对侧入表”指 token-decision-table.md §9 及 cindyDecisionData.ts 的双边冻结；
+“色阶改版”与“对侧入表”指 token-decision-table.md §9 及 aibertDecisionData.ts 的双边冻结；
 这些是历史分组依据，不授权将原 alias 改成固定色。
 
 > 下拉行 hover/选中底:必须比弹层面板(surface-elevated #312F2F)更亮才可见。
@@ -911,7 +911,7 @@
 ### cindy-light
 
 菜单行说明对应 model-item-hover，侧栏说明对应 surface-translucent-sidebar。
-“色阶改版”与“对侧入表”指 token-decision-table.md §9 及 cindyDecisionData.ts 的双边冻结；
+“色阶改版”与“对侧入表”指 token-decision-table.md §9 及 aibertDecisionData.ts 的双边冻结；
 这些是历史分组依据，不授权将原 alias 改成固定色。
 
 > 下拉行 hover/选中底:surface-hover(#F1F1F1)相对面板(#F8F8F8)只差 7,行高亮几乎看不清。
@@ -953,7 +953,7 @@ BORDER_BG → border-default，TEXT_PRIMARY/SECONDARY/TERTIARY → 对应 text �
 
 > base3
 > ELEVATED (Card 层) 与 Chip 同色 = base2。Solarized 官方只有两档色板,
-> docs/design-rules/cindy-design-system.md §2.54 也明文承认 Dark Mode 里 "Card layer color and chip color
+> docs/design-rules/aibert-design-system.md §2.54 也明文承认 Dark Mode 里 "Card layer color and chip color
 > collapse to the same value — both represent one step lifted off Surface"
 > 这里把同一惯例搬到 light 模式:Card 比 Surface 略深一档 (94% → 88% L,
 > 差 6%) 产生"下沉式抬起"视觉,与 macOS 浅色模式 input 类似。
@@ -973,7 +973,7 @@ BORDER_BG → border-default，TEXT_PRIMARY/SECONDARY/TERTIARY → 对应 text �
 > 3.20:1,不达 DESIGN.md §10 小字 4.5:1;回退 registry 反相中性(codex P1
 > 3671457561),故本主题不覆盖 send-btn-*。
 > 用 disabled(比 tertiary 更淡)而非 tertiary:亮色背景下 tertiary 偏深,
-> 命中 docs/design-rules/cindy-design-system.md §4 禁用 Silver 的对比度,placeholder 需更淡才"读着像空"。
+> 命中 docs/design-rules/aibert-design-system.md §4 禁用 Silver 的对比度,placeholder 需更淡才"读着像空"。
 
 ## 2026-09-11 DS-8 默认代码字体依据迁移
 
@@ -988,7 +988,7 @@ BORDER_BG → border-default，TEXT_PRIMARY/SECONDARY/TERTIARY → 对应 text �
 - 用户要求多个未完成制作可容纳、可重新打开，归档可恢复，完成与放弃后清理。Settings 采用
   搜索＋列表／详情双栏，560px 以下改为上下布局；只显示当前选中项详情，列表与详情内容
   分别滚动，底部操作不随长需求滚出。全部表面、边框、文字与焦点使用语义 token，按钮复用
-  标准组件。完成、归档和删除的具体合同见 [Cindy Make](../cindy-make-upstream.md)。
+  标准组件。完成、归档和删除的具体合同见 [Cindy Make](../aibert-make-upstream.md)。
 - 这是根据用户反馈完成的实现决定，不代表用户已经对最终视觉签字验收。
 
 ## 2026-09-11 · DS-9 Desktop 范围与授权呈现
@@ -1234,7 +1234,7 @@ UI 从下拉改为滑杆：整段区间、1% 一档，拖动只做预览、松�
 - 伙伴能力页去掉「系统技能」分组；模型页去掉「任务模型」分组（见 `DESIGN.md`「Teammate model settings」）。
 - 伙伴聊天里的 V1 后台任务卡只读：不再有停止与补一句，未落终态的旧卡按子任务实际状态或「状态未知」显示（`desktop-bot-delegation-status.md`）。伙伴间私信不再产生新的单行入口，历史入口照常打开只读往来页。
 
-现行落点：`DESIGN.md` §3 例外色、「Teammate capability page」、「Desktop and Mobile task creator filters」、「伙伴内部通讯入口」；产品规则 `cindy-bots-runtime.md`。
+现行落点：`DESIGN.md` §3 例外色、「Teammate capability page」、「Desktop and Mobile task creator filters」、「伙伴内部通讯入口」；产品规则 `bot-runtime.md`。
 
 ## 2026-11-11 · 组件与控件：输入框默认高度、选框、图标按钮、窄下拉（维护者裁决 C-08、B-10、C-07、C-12）
 
@@ -1294,7 +1294,7 @@ Toast 仍在它之上：Toast 不拦截操作、只占角落，盖住阻断提�
 - **#6 选框**：手画方框和手画圆形选择圈换成共享 `Checkbox` 后，选中色从 CTA 色或专用色变成文字色，14px 变 16px，接受（B-10 已定 Checkbox 是唯一样式）。登录同意框有专门的读屏设计，保留。菜单里的打勾不算选框，走 `DropdownMenuCheckboxItem`；侧栏机器切换菜单保留已批准的右侧勾选位（`indicator="none"`）。
 - **#7 行内下拉**：给 `Select` 加 `size="inline"`（24px、无边框、跟随文字颜色），用于插件 UI 贡献位、运行位置行、伙伴设备选择；没有选强制 32px，因为这几处嵌在一行文字里，32px 会撑高整行。
 - **#10 恢复默认**：设置页内的页面/分组级恢复默认统一成 `ResetGroupButton`（secondary sm + 图标 + 文字）；输入框浮层里的下划线文字链接保留（空间小），下拉列表里的「恢复默认」选项和不可恢复的用量清零不算恢复默认按钮。
-- **#11 清理源码**：Cindy Make「清理源码」的 `clear-source` 会删除 Cindy 管理的源码目录、它的 worktree 和尚未打包的修改（`main/cindy-make/sourcePreparation.ts`），属于不可恢复操作，按钮用 `tone="danger"`，不换成还原图标。
+- **#11 清理源码**：Cindy Make「清理源码」的 `clear-source` 会删除 Cindy 管理的源码目录、它的 worktree 和尚未打包的修改（`main/personal-build/sourcePreparation.ts`），属于不可恢复操作，按钮用 `tone="danger"`，不换成还原图标。
 - **解绑**：按实际效果判断。个人微信解绑会删除本机凭证并清理未完成的执行，确认按钮标红；飞书、Telegram、X、Slack workspace 解绑只解除这台电脑的绑定、可以重新绑定，插件作品库「解除自定义位置」不删数据，保持默认。
 
 现行规则见 `DESIGN.md` §4 Desktop settings controls、§4 Select & Dropdown。
@@ -1399,7 +1399,7 @@ DESIGN.md 瘦身 4a 把下列历史说明从正文移到这里，原文逐字保
 
 - **§15.2 Red-Boundary Test Maps · 旧 `BRAND_RED_*` 表的保留状态**
 
-  > - The pre-E1D `BRAND_RED_*` maps are retained in `cindyDecisionData.ts` only for D2T migration and are marked for deletion; their contents are archived in the decision log — do not treat them as current rules.
+  > - The pre-E1D `BRAND_RED_*` maps are retained in `aibertDecisionData.ts` only for D2T migration and are marked for deletion; their contents are archived in the decision log — do not treat them as current rules.
 
 - **§15.13 Cross-platform color semantics 全文（现行正本已并入手机设计指南 §2）**
 
@@ -1493,7 +1493,7 @@ DESIGN.md 瘦身 4a 把下列历史说明从正文移到这里，原文逐字保
 
 DESIGN.md 瘦身 4b/4c 审查时列出的 main 原有重复与过时指向，这次按「全局规则 → DESIGN.md、单功能 → 专题、窄例外 → exceptions/」各留一处正本，别处改成一句话加链接。合并前逐条对照了代码，取值都一致；唯一改了说法的是下面第一条。
 
-- **额度颜色在「剩 30%」时的判法**：手机设计指南 §1 与 §2 色表写「剩余 ≥30% 用 textSecondary」「不足 30%」，产品规则 `model-selector-unified.md` 写「低于 30%」，都把正好剩 30% 判为中性；代码 `@cindy/maker-shared/quota-level` 判为黄（剩 ≤30% 黄、≤10% 红），Desktop 与 Mobile 都调用它。按代码改正：阈值只在 [exceptions/color.md](./exceptions/color.md)「Quota colors, one rule everywhere」写一份，手机指南、产品规则、`macos-menu-bar-quota.md` 和颜色登记里的 Mobile 额度条改为指向它。
+- **额度颜色在「剩 30%」时的判法**：手机设计指南 §1 与 §2 色表写「剩余 ≥30% 用 textSecondary」「不足 30%」，产品规则 `model-selector-unified.md` 写「低于 30%」，都把正好剩 30% 判为中性；代码 `@aibert/maker-shared/quota-level` 判为黄（剩 ≤30% 黄、≤10% 红），Desktop 与 Mobile 都调用它。按代码改正：阈值只在 [exceptions/color.md](./exceptions/color.md)「Quota colors, one rule everywhere」写一份，手机指南、产品规则、`macos-menu-bar-quota.md` 和颜色登记里的 Mobile 额度条改为指向它。
 - **规则真相的范围**：`design-governance.md` 开头与 §2 原来只写「以 DESIGN.md 为准」。现在写明 DESIGN.md、专题文件与例外登记效力相同、按范围分工；同一参数只写一处，两处取值不同视为登记错误，先对照代码和本日志，定不了交负责人裁决。
 - **各组正本**：Toast 四色、伙伴未读、资源用量进程色的取值在 exceptions/color.md 语义豁免表；用量历史类别色在同文件窄例外段；Desktop 伙伴与群列表状态在 [desktop-bot-list-status.md](./desktop-bot-list-status.md)；`--login-error-fg` 的值在 login-flow.md 生成表；BrandLoadingMark 的出现时机与禁用范围在 exceptions/motion.md；二维码不加品牌边在 exceptions/brand-surfaces.md；远程连接流动虚线在 exceptions/motion.md；GuideCover 字号与卡片尺寸在 first-run-guide.md「Cover page」；供应商折叠区在 provider-settings-ui.md；用量图表放大在 usage-history-charts.md。
 - **合并时从正文移出的来源说明**（原文逐字）：

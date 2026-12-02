@@ -18,14 +18,14 @@ import {
   type PeerAddress,
   type RecvStream,
   type SendStream,
-} from '@cindy/agent-net-core/node';
+} from '@aibert/agent-net-core/node';
 import os from 'node:os';
 import { StunClient } from './stun.js';
 import { createPortMapSession, portMappingToCandidate } from './portMap.js';
 import { RelaySendCounters, RelayUdpPath } from './relayUdp.js';
 import { PathRouter } from './pathRouter.js';
 import { AGENT_NET_WEBRTC_CONTROL_MAX_BYTES, AgentNetWebRtcOverlay, type AgentNetRtcPeerPort } from './webrtcOverlay.js';
-import { UDP_RELAY_UP_OVERHEAD } from '@cindy/agent-net-relay/client';
+import { UDP_RELAY_UP_OVERHEAD } from '@aibert/agent-net-relay/client';
 import {
   AGENT_NET_SESSION_V1, AGENT_NET_SESSION_V2, ChannelEvents, EARLY_BODY_EVENT_BYTES, MAX_CHANNEL_PENDING_BYTES, MAX_EARLY_SESSION_BYTES,
   SESSION_BODY_KIND, SESSION_LANE_KINDS,

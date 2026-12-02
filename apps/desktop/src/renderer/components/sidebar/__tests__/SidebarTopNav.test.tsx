@@ -27,7 +27,7 @@ vi.mock('@/features/plugin/GhostPluginRoute', () => ({ preloadPluginPage }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ dataOwnerId: authMock.owner }) }));
 // A non-empty installed roster marks the plugin list as loaded (Main sends none mid-switch).
 const installedMock = vi.hoisted(() => ({ ghosts: [{ manifest: { id: 'bundled' } }] as unknown[] }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ useInstalledGhosts: () => installedMock.ghosts,
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ useInstalledGhosts: () => installedMock.ghosts,
   readInstalledGhostsSnapshot: () => installedMock.ghosts }));
 const SITES: MainViewMock = {
   ghostId: 'xd-sites', instanceId: 'xd-sites', title: '站点', icon: 'globe', manifest: { name: 'XD Sites' },
@@ -41,8 +41,8 @@ vi.mock('react-i18next', () => ({
 const unreadMock = vi.hoisted(() => ({ ordinary: false }));
 const reviewMock = vi.hoisted(() => ({ updates: [] as Array<{ unread: boolean; status: string }> }));
 vi.mock('@/contexts/PluginReviewUpdatesContext', () => ({ usePluginReviewUpdates: () => reviewMock }));
-vi.mock('@/cindy-brain/ghostUnreadStore', () => ({ useAnyGhostUnread: () => unreadMock.ordinary }));
-vi.mock('@/cindy-brain/ghostMainViews', () => ({
+vi.mock('@/plugin-runtime/ghostUnreadStore', () => ({ useAnyGhostUnread: () => unreadMock.ordinary }));
+vi.mock('@/plugin-runtime/ghostMainViews', () => ({
   useGhostMainViews: () => ({
     declared: mainViewsMock.routeCapable,
     routeCapable: mainViewsMock.routeCapable,

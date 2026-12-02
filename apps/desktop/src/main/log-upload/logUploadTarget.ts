@@ -21,7 +21,7 @@
  * null ⇒ 功能整体静默关闭，不报错、不降级到别的目标、不产生任何字节。
  */
 
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 import type { LogUploadTarget } from './types';
 
@@ -29,7 +29,7 @@ import type { LogUploadTarget } from './types';
  * 注入的目标形状。比 `LogUploadTarget` 多一个 `region`，用于与本构建的区域身份交叉校验。
  */
 interface InjectedTarget extends LogUploadTarget {
-  region: CindyRegion;
+  region: AppRegion;
 }
 
 /**
@@ -106,7 +106,7 @@ export function parseInjectedTarget(raw: string): InjectedTarget | null {
   if (!SLS_NAME_RE.test(project) || !SLS_NAME_RE.test(logstore)) return null;
 
   return {
-    region: r.region.trim() as CindyRegion,
+    region: r.region.trim() as AppRegion,
     project,
     logstore,
     endpointHost,
@@ -115,7 +115,7 @@ export function parseInjectedTarget(raw: string): InjectedTarget | null {
 
 export interface ResolveTargetOptions {
   /** 本构建的区域身份（`CURRENT_CINDY_REGION`）。 */
-  region: CindyRegion;
+  region: AppRegion;
   /** 仅供测试注入；生产读构建期烘焙的注入串。 */
   raw?: string;
 }
@@ -123,7 +123,7 @@ export interface ResolveTargetOptions {
 /**
  * 解析本构建的上报目标；未配置或与本构建区域不匹配返回 null（= 功能整体关闭）。
  *
- * 区域交叉校验是这一层的关键：注入串与 `VITE_CINDY_AUTH_REGION` 由同一次打包写入，二者必须
+ * 区域交叉校验是这一层的关键：注入串与 `VITE_AIBERT_AUTH_REGION` 由同一次打包写入，二者必须
  * 一致。不一致说明注入链路串了（例如打包机 env 残留、或本地 `.env` 里放了另一区的目标），
  * 此时**宁可不上报**也不能往可能错误的 logstore 写——那是合规问题，不只是数据脏。
  */

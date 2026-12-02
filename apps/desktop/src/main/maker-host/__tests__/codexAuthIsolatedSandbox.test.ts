@@ -84,7 +84,7 @@ vi.mock('../model-discovery/xai.js', () => ({ discardXaiModelsDiskCache: vi.fn(a
 vi.mock('../../device-link/providerShareAvailabilityTransport.js', () => ({
   disableShareAvailability: vi.fn(async () => { throw new Error('Unexpected share revocation in auth fixture'); }),
 }));
-vi.mock('@cindy/maker-core', () => ({}));
+vi.mock('@aibert/maker-core', () => ({}));
 
 vi.mock('../../agent-binaries/index.js', () => ({
   getCachedBinaryStatus: () => ({ binaryReady: false, binaryPath: null }),
@@ -136,7 +136,7 @@ function fixture(): {
     }),
   );
   const codexHome = path.join(h.userDataDir, 'codex-home');
-  const releaseAuth = path.join(h.appDataDir, 'CindyGlobal', 'codex-home', 'auth.json');
+  const releaseAuth = path.join(h.appDataDir, 'AIbertGlobal', 'codex-home', 'auth.json');
   return {
     codexHome,
     systemAuth,
@@ -582,7 +582,7 @@ describe('dev 沙箱凭证隔离(XDT_ISOLATED_AUTH)', () => {
       if (alias) {
         fs.symlinkSync(path.dirname(releaseAuth), path.join(h.userDataDir, 'codex-home'), 'junction');
       } else {
-        h.userDataDir = path.join(h.appDataDir, 'CindyGlobal');
+        h.userDataDir = path.join(h.appDataDir, 'AIbertGlobal');
       }
       fs.writeFileSync(
         releaseAuth,
@@ -613,7 +613,7 @@ describe('dev 沙箱凭证隔离(XDT_ISOLATED_AUTH)', () => {
 
   it('共享 Dev 遇到未绑定的 Release 残留时不覆盖或回落', async () => {
     const { releaseAuth, systemAuth } = fixture();
-    h.userDataDir = path.join(h.appDataDir, 'CindyGlobal');
+    h.userDataDir = path.join(h.appDataDir, 'AIbertGlobal');
     fs.mkdirSync(path.dirname(releaseAuth), { recursive: true });
     fs.writeFileSync(
       releaseAuth,

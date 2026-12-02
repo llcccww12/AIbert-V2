@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/maker-remote-ssh",
+  "name": "@aibert/maker-remote-ssh",
   "version": "0.0.0",
   "private": true,
   "description": "xdt-maker SSH remote: connection pool, ~/.ssh/config IO, credential resolver. Zero Electron deps. Phase A — host management only (no agent-on-remote yet).",

@@ -1,5 +1,5 @@
-import { recipeOutputPath } from '@jackwener/opencli/cindy/host';
-import { recipeDiagnosticPath } from '@jackwener/opencli/cindy/host';
+import { recipeOutputPath } from '@jackwener/opencli/aibert/host';
+import { recipeDiagnosticPath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import { resolveInstagramRuntimeInfo } from './runtime-info.js';
 const DEFAULT_CAPTURE_VAR = '__opencli_ig_protocol_capture';

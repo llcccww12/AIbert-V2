@@ -130,14 +130,14 @@ const DEFAULT_THREAD_UNSUBSCRIBE_TIMEOUT_MS = 5_000;
 const TURN_STATUSES: ReadonlySet<string> = new Set<TurnStatus>(['completed', 'interrupted', 'failed', 'inProgress']);
 
 /**
- * Cindy 本地合成的通知, app-server 不会发送: 一条 item/* 通知超过单行上限, 正文已丢弃。
+ * AIbert 本地合成的通知, app-server 不会发送: 一条 item/* 通知超过单行上限, 正文已丢弃。
  * 被丢弃的条目仍是这一轮真实发生过的工作 (常见是写过大文件), 订阅方要据此维护产出与
  * 工具生命周期, 不能当它没发生过。
  */
 export const ITEM_OMITTED_METHOD = 'cindy/item/omitted';
 
 /**
- * Cindy 本地合成的通知: 一次模型响应由服务端报告的生成耗时, 读自 Codex 的计时 trace 行
+ * AIbert 本地合成的通知: 一次模型响应由服务端报告的生成耗时, 读自 Codex 的计时 trace 行
  * (见 response-timing.ts)。只用于显示速度。
  */
 export const RESPONSE_TIMING_METHOD = 'cindy/response/timing';
@@ -331,8 +331,8 @@ export interface AppServerHostOptions {
    * Host 创建时冻结的 ChatGPT OpenAI transport identity，仅 oauth-bearer spawn 存在。
    */
   remoteCompactionProviderId?: string;
-  /** Cindy Provider codex/* 的内部 OpenAI transport identity。 */
-  cindyRemoteCompactionProviderId?: string;
+  /** AIbert Provider codex/* 的内部 OpenAI transport identity。 */
+  aibertRemoteCompactionProviderId?: string;
   localCompactionProviderId?: string;
   contextProviderModels?: readonly string[];
   /** Generic custom Provider identities and capabilities frozen into this process. */
@@ -567,8 +567,8 @@ export class AppServerHost {
     return this.opts.localCompactionProviderId ?? null;
   }
 
-  getCindyRemoteCompactionProviderId(): string | null {
-    return this.opts.cindyRemoteCompactionProviderId ?? null;
+  getAIbertRemoteCompactionProviderId(): string | null {
+    return this.opts.aibertRemoteCompactionProviderId ?? null;
   }
 
   getContextProviderModels(): readonly string[] | undefined {
@@ -1627,7 +1627,7 @@ export class AppServerHost {
    * Server requests from descendant threads must use the root subscription's
    * handlers, just like descendant notifications. The app-server only knows
    * the concrete child thread id, while approvals / elicitation / dynamic
-   * tool callbacks belong to the Cindy session that owns the root thread.
+   * tool callbacks belong to the AIbert session that owns the root thread.
    */
   private handlersForThread(threadId: string): ThreadEventHandlers | undefined {
     const rootThreadId = this.lineageRoots.get(threadId)
@@ -1727,7 +1727,7 @@ export class AppServerHost {
   }
 
   /**
-   * Cindy 侧主动登记「子线程 → 父线程」血缘(spawn item 是唯一可靠来源)。
+   * AIbert 侧主动登记「子线程 → 父线程」血缘(spawn item 是唯一可靠来源)。
    *
    * codex 0.145 会把 spawn 出的子线程自动 attach 到本连接并转发它的
    * item / tokenUsage / turn 通知,但 `thread/started` 只在显式 thread/start /
@@ -2069,7 +2069,7 @@ export class AppServerHost {
           threadId,
           turnId,
           diff: '',
-          cindyOmitted: 'oversized',
+          aibertOmitted: 'oversized',
         };
         this.routeNotification(method, params);
         return true;

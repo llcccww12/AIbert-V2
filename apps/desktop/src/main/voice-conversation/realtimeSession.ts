@@ -9,9 +9,9 @@ import {
   sanitizeVoiceCallResultForSpeech,
   type NativeVoiceCallReference,
   type VoiceCallTaskProgress,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import WebSocket from 'ws';
-import type { AudioGate, AudioTrace } from '@cindy/voice-input-core';
+import type { AudioGate, AudioTrace } from '@aibert/voice-input-core';
 import {
   DEFAULT_OPENAI_REALTIME_SPEED,
   type RealtimeVoiceSelection,

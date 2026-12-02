@@ -67,7 +67,7 @@ it('clears local mobile voice credentials on logout and at auth startup', () => 
     expect(realtimeAudio).toContain('new module.AudioStream({');
     expect(realtimeAudio).toContain("encoding: 'int16'");
     expect(realtimeAudio).toContain('convertExpoAudioPcm16(');
-    expect(realtimeAudio).toContain("throw new UnavailabilityError('Cindy mobile voice input', 'realtime microphone PCM capture')");
+    expect(realtimeAudio).toContain("throw new UnavailabilityError('AIbert mobile voice input', 'realtime microphone PCM capture')");
     expect(realtimeAudio).toContain('EXPO_PUBLIC_XDT_MOBILE_E2E_MOCK_AUDIO');
   });
 

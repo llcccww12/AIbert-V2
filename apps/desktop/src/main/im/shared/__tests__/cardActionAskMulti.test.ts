@@ -9,8 +9,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setMainLocale } from '../../../i18n.desktop';
 
-import type { AskUserQuestionItem } from '@cindy/maker-core';
-import type { ChannelIM, IMCardActionEvent } from '@cindy/im';
+import type { AskUserQuestionItem } from '@aibert/maker-core';
+import type { ChannelIM, IMCardActionEvent } from '@aibert/im';
 import type { DesktopCcPrefs } from '../../index';
 
 const mocks = vi.hoisted(() => ({

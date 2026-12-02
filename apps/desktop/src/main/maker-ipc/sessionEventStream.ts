@@ -1,7 +1,7 @@
 import * as persistence from '../messagePersistBroadcaster.desktop.js';
 import { broadcastSubagentRunsChanged } from '../localDb/ipc/subagentRuns.js';
 import { persistSessionStreamEventCore, type PersistSessionStreamEventDeps } from './sessionEventStreamCore.js';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import type { PreparedSessionEvent } from './sessionEventPreparation.js';
 export type { PersistSessionStreamEventDeps, SessionStreamResult } from './sessionEventStreamCore.js';
 

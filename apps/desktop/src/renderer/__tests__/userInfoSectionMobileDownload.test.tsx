@@ -40,8 +40,8 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-vi.mock('@cindy/maker-shared/branding', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/maker-shared/branding')>(),
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
   get ALBERT_DESKTOP_BRAND() {
     return aibertBrand.enabled;
   },

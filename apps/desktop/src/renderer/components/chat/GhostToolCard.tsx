@@ -1,12 +1,12 @@
-import { qualifiedCardPrKey } from '@cindy/maker-shared';
+import { qualifiedCardPrKey } from '@aibert/maker-shared';
 import { DownloadImageMenuItem } from '@/components/chat/DownloadImageMenuItem';
 import { GhostCardSessionLink } from './GhostCardSessionLink';
-import { ghostCardSessionLinkId } from '@cindy/maker-shared/ghost-card-form';
+import { ghostCardSessionLinkId } from '@aibert/maker-shared/ghost-card-form';
 import { createRoot } from 'react-dom/client';
 import { MediaScrubber } from '@/components/ui/media-scrubber';
 import { GhostMailHistory } from './GhostMailHistory';
 import { GhostCardForm } from './GhostCardForm';
-import { readGhostCardForm, readGhostCardSupersededBy, readMailCard, mailCardStatus, mailSendRemainingFraction, isLegacyMailCard, readGhostCardFormChange, mergeGhostCardFormValues, trackGhostCardFormDelivery, releaseGhostCardFormDelivery, pendingGhostCardFormDelivery, ghostCardLinkOpensDirectly, visibleMailAttachments } from '@cindy/maker-shared/ghost-card-form';
+import { readGhostCardForm, readGhostCardSupersededBy, readMailCard, mailCardStatus, mailSendRemainingFraction, isLegacyMailCard, readGhostCardFormChange, mergeGhostCardFormValues, trackGhostCardFormDelivery, releaseGhostCardFormDelivery, pendingGhostCardFormDelivery, ghostCardLinkOpensDirectly, visibleMailAttachments } from '@aibert/maker-shared/ghost-card-form';
 import { openMailCard } from '@/features/right-sidebar/lib/mailPreview';
 import sliderCss from '@/components/ui/slider.css?inline';
 /**
@@ -57,7 +57,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { findInstalledGhostByInstanceId } from '../../../shared/pluginIdentity';
 import {
   getGhostCardEntry,
@@ -67,19 +67,19 @@ import {
   retainRemoteCardSession,
   subscribeGhostCards,
   type GhostRemoteCardSource,
-} from '@/cindy-brain/ghostCardStore';
+} from '@/plugin-runtime/ghostCardStore';
 import {
   dispatchGhostCardAction,
   prepareRemoteModelRoutes,
   routeForPicker,
-} from '@/cindy-brain/ghostCardActions';
-import { useRemoteCardIdentity } from '@/cindy-brain/useRemoteCardIdentity';
-import { useRemoteMailImages } from '@/cindy-brain/useRemoteMailImages';
+} from '@/plugin-runtime/ghostCardActions';
+import { useRemoteCardIdentity } from '@/plugin-runtime/useRemoteCardIdentity';
+import { useRemoteMailImages } from '@/plugin-runtime/useRemoteMailImages';
 import { RemoteCardModelRequest, useRemoteCardPromptFor } from './RemoteCardPrompt';
-import { useGhostCardThemeVars } from '@/cindy-brain/useGhostCardThemeVars';
+import { useGhostCardThemeVars } from '@/plugin-runtime/useGhostCardThemeVars';
 import { alignFrameWithGate } from '@/lib/hiddenAnimationGate';
-import { startGhostCardLiveIndicators } from '@/cindy-brain/ghostCardLive';
-import { fillGhostCardPrStatus, fillGhostCardTaskAutoArchiveHint, readPrStatusSlotKey } from '@/cindy-brain/ghostCardPrStatus';
+import { startGhostCardLiveIndicators } from '@/plugin-runtime/ghostCardLive';
+import { fillGhostCardPrStatus, fillGhostCardTaskAutoArchiveHint, readPrStatusSlotKey } from '@/plugin-runtime/ghostCardPrStatus';
 import {
   cancelGhostCardTaskAutoArchive,
   getGhostCardTaskAutoArchiveState,
@@ -88,14 +88,14 @@ import {
   onGhostCardTaskAutoArchiveChange,
   requestGhostCardTaskArchive,
   setGhostCardTaskAutoArchiveArmed,
-} from '@/cindy-brain/ghostCardTaskArchive';
-import { fillGhostCardIcons } from '@/cindy-brain/ghostCardIcons';
+} from '@/plugin-runtime/ghostCardTaskArchive';
+import { fillGhostCardIcons } from '@/plugin-runtime/ghostCardIcons';
 import { usePrStatuses, useTaskPrArchiveEligibility } from '@/contexts/PrRefsContext';
 import {
   extractGhostCardGallerySrcs,
   getGhostCardGalleryImages,
   ghostCardGalleryId,
-} from '@/cindy-brain/ghostCardGallery';
+} from '@/plugin-runtime/ghostCardGallery';
 import {
   GHOST_CARD_ACTION_INFLIGHT_MS,
   GHOST_CARD_HEIGHT_MAX,

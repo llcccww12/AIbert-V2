@@ -7,7 +7,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ChannelIM, IMCardActionEvent } from '@cindy/im';
+import type { ChannelIM, IMCardActionEvent } from '@aibert/im';
 import type { DesktopCcPrefs } from '../../index';
 
 const mocks = vi.hoisted(() => ({

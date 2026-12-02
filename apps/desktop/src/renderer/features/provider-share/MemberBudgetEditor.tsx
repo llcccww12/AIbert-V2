@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { unifiedModelKeyId } from '@cindy/model-providers';
+import { unifiedModelKeyId } from '@aibert/model-providers';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';

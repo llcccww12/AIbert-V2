@@ -19,8 +19,8 @@ import { isKimiCodingProviderView } from '../../shared/kimiCodingUsage';
 import { isOpenCodeGoProviderView } from '../../shared/opencodeGoUsage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
-import { PROVIDER_GROUP_CHANGED_CHANNEL } from '@cindy/device-link';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
+import { PROVIDER_GROUP_CHANGED_CHANNEL } from '@aibert/device-link';
 
 import {
   PROVIDER_ACCOUNT_USAGE_AGENTS,

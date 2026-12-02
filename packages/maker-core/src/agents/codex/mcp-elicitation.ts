@@ -1,4 +1,4 @@
-import { askAnswerError } from '@cindy/maker-shared/interaction';
+import { askAnswerError } from '@aibert/maker-shared/interaction';
 import type { AskUserQuestionItem, InteractionDecision } from '../../types/events.js';
 
 type Field = { id: string; required: boolean; type: 'string' | 'boolean'; values?: string[] };

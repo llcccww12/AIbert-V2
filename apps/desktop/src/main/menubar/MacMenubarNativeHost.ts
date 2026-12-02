@@ -22,7 +22,7 @@ import {
 } from '../../shared/menubarQuota.js';
 import { createLogger } from '../logger.js';
 import { CURRENT_APP_ID } from '../../shared/brandRegion.js';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { desktopWindowIconPath } from '../app-icon.js';
 
 const log = createLogger('menubar:native');

@@ -5,7 +5,7 @@
  * 颜色写法归一成 RGB，再按 Cindy token 需要的两种形态输出——hex（`--surface`
  * 一类）与 HSL 三元组（`--surface-hsl` 一类，消费点写 `hsl(var(--xxx))`）。
  *
- * 算法与 `renderer/themes/__tests__/cindyThemes.test.ts` 的 parseHex / hslToRgb
+ * 算法与 `renderer/themes/__tests__/aibertThemes.test.ts` 的 parseHex / hslToRgb
  * 同源（sRGB + WCAG 相对亮度），保证导入产物与既有主题的对比度口径一致。
  */
 

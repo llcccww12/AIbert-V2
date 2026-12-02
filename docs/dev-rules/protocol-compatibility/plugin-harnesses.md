@@ -34,7 +34,7 @@ Host 把它们列进权限菜单，末尾固定加 Cindy 的 `bypassPermissions`
 `{ type: 'harnesses-refresh-requested' }`，同一插件 10 分钟内最多一次，逻辑页不在线不发；插件不回复，重新 `PUT /harnesses`。
 不认识该消息的旧插件按未知消息忽略。
 
-Main 内部接口（不跨端）：`cindy-brain/pluginHarnesses.ts` 的注册表与 `nodeRuntimeBroker.spawnHarness`。引擎进程沿用 childSpawn 的
+Main 内部接口（不跨端）：`plugin-runtime/pluginHarnesses.ts` 的注册表与 `nodeRuntimeBroker.spawnHarness`。引擎进程沿用 childSpawn 的
 utilityProcess 原样 stdio 模式，stdin 为 base64 字节帧、stdout 为原始字节，wire 不变。实现与回归见
 `runtime/ghostHarnessesEndpoint.ts`、`ghostInstallConsent.ts`、`ghostInstallReceipt.ts` 及 `ghostHarnessesEndpoint.test.ts`、
 `pluginHarnesses.test.ts`、`nodeRuntimeBroker.test.ts`、`ghostLocalInstallIdentity.test.ts`。
@@ -83,7 +83,7 @@ Lead 的工具可显式选择同账号工作电脑和模型来源电脑，按[�
 
 任务在 A(文件、命令与任务记录所在)，Agent 用 B 上插件提供的引擎运行；B 可以是同账号的另一台电脑，也可以是跨账号分享给 A 的直连分享来源(`share:<shareId>`)。A 上无需预装对应的 `.cindy` 插件或 CLI。复用 [远程 Agent](remote-agent.md) 的 `maker:remote-agent:v1`、影子目录、工具隧道与 `provider-share-v1` 直连通道，不新增 wire channel、relay kind 或服务端表结构，官方与自建中转无需修改即可转发既有帧。
 
-- **插件上报**：`PUT /harnesses` 条目在 `remoteWorkspace: true` 之外追加可选 `guestWorkspace: true`(仅 `available: true` 时保留)，表示入口还认识固定启动参数 `--cindy-guest-workspace`(`GHOST_HARNESS_GUEST_WORKSPACE_ARG`)：受邀者任务启动时，Host 同时传入 `--cindy-remote-workspace --cindy-guest-workspace`，插件除关掉自带文件与命令工具外，还要隔离分享者个人的 CLI 技能、命令、记忆与自带网页抓取(网页抓取统一经受邀者本机 `cindy_exec` 的 `WebFetch` 执行)。旧 Host 丢弃 `guestWorkspace`；只发 `remoteWorkspace` 不发 `guestWorkspace` 的存量插件在同账号电脑间照旧可用，仅不开放跨账号分享；未声明 `guestWorkspace` 的引擎在受邀者启动时于 fork 前拒绝。不增加 manifest 字段、权限行或批准状态，存量安装零迁移。
+- **插件上报**：`PUT /harnesses` 条目在 `remoteWorkspace: true` 之外追加可选 `guestWorkspace: true`(仅 `available: true` 时保留)，表示入口还认识固定启动参数 `--cindy-guest-workspace`(`GHOST_HARNESS_GUEST_WORKSPACE_ARG`)：受邀者任务启动时，Host 同时传入 `--cindy-remote-workspace --cindy-guest-workspace`，插件除关掉自带文件与命令工具外，还要隔离分享者个人的 CLI 技能、命令、记忆与自带网页抓取(网页抓取统一经受邀者本机 `aibert_exec` 的 `WebFetch` 执行)。旧 Host 丢弃 `guestWorkspace`；只发 `remoteWorkspace` 不发 `guestWorkspace` 的存量插件在同账号电脑间照旧可用，仅不开放跨账号分享；未声明 `guestWorkspace` 的引擎在受邀者启动时于 fork 前拒绝。不增加 manifest 字段、权限行或批准状态，存量安装零迁移。
 - **开关与分享入口**：B 上逐引擎的「允许被远程调用」仍存在 `remote-provider-access-prefs.json`(键 `acp-plugin:<插件>:<引擎>`)。`maker:list-plugin-engines` 的 `remoteUse` 追加可选 `shareSupported: boolean`(当 `remoteWorkspace && guestWorkspace` 时为 `true`)；当 `shareSupported === true` 时插件详情页展示「远程与分享」入口，沿用既有一次性分享链接、配对码审批、按人/全局模型范围(`remote-model-access`)、暂停/恢复/移除与轮次/token 用量统计(不进入供应商组与备用机委托)。
 - **受邀者目录读取**：受邀者通道白名单(`PROVIDER_SHARE_CHANNELS` 与受邀者侧 `PROVIDER_SHARE_RENDERER_CHANNELS`)追加只读 `maker:list-plugin-engines` 与 `maker:refresh-plugin-engines`。B 在投影受邀者读取时只返回 `providerId` 命中该分享且 `shareSupported === true`、仍开启远程调用的单项引擎，剥离 `reportsUsage`，并按 `remoteModelAccess` 过滤 `models`；非插件引擎分享直接返回空数组，不向内置供应商分享发送插件引擎目录请求。
 - **能力位与打开**：`caps` 对同账号控制端和持有有效插件引擎直连分享授权的受邀者声明 `pluginEngines: true`。`open.agentKind = acp` 允许同账号控制端与直连分享受邀者(`!relayKey`、非 `groupAssigned`、非备用机委托)，受邀者载荷经 `sanitizeGuestOpenPayload` 清洗、会话续接经 `guestOwnsSession` 校验、凭证文件访问沿用受邀者逐次确认，且 `open` / `send` / `steer` / `setModel` 及模型权限变更时实时复核 `isPluginEngineOfferedToGuests` 与 `remoteModelAccess`(设有限制时 `default` 模型同样受控)。
@@ -107,7 +107,7 @@ Lead 的工具可显式选择同账号工作电脑和模型来源电脑，按[�
 ## 插件引擎进入模型供应商列表（2026-11-22）
 
 这台电脑上已启用、已批准的插件声明的引擎，同时列在「设置 → 模型供应商」左栏(名字后带「插件」标识)，插件停用或
-卸载后随引擎列表消失。只在视图与设置层和普通供应商并列：`@cindy/model-providers` 的类型、普通供应商的目录、
+卸载后随引擎列表消失。只在视图与设置层和普通供应商并列：`@aibert/model-providers` 的类型、普通供应商的目录、
 排序与停用存储(`model-disable-prefs.json`、供应商顺序、`local-codex-provider-prefs.json`)都不改，不增加 manifest
 字段、权限行、批准状态或安装迁移，存量插件影响：无。产品约定见[供应商设置](../../product-rules/provider-settings.md)。
 
@@ -224,7 +224,7 @@ Lead 的工具可显式选择同账号工作电脑和模型来源电脑，按[�
    `owners/<账号>/plugin-engine-account-cooling.json`（与 `subscription-account-cooling.json` 同格式，单独存放：旧版写内置账号冷却会丢掉它不认识的键），
    以及上面的账号目录。卸载插件时删除它引擎的账号设置、绑定与目录；停用保留。
 
-实现见 `packages/plugin-protocol/src/pluginHarnesses.ts`、`cindy-brain/pluginHarnesses.ts`、`nodeRuntimeBroker.ts`（`spawnHarness`）、
+实现见 `packages/plugin-protocol/src/pluginHarnesses.ts`、`plugin-runtime/pluginHarnesses.ts`、`nodeRuntimeBroker.ts`（`spawnHarness`）、
 maker-core `agents/acp/{protocol,session,acp-agent}.ts`、`main/plugin-engine-accounts/`（`store`、`runtime`、`agent`、`failover`）、
 `subscription-accounts/{commands,service,ipc}.ts`、`maker-ipc/pluginEnginesIpc.ts` 与 renderer `SubscriptionAccountsSection.tsx`、`PluginEngineSignIn.tsx`；
 回归见 `plugin-engine-accounts/__tests__/runtime.test.ts`、`pluginHarnesses.test.ts`、`ghostHarnessesEndpoint.test.ts`、maker-core `acp-session.test.ts`
@@ -307,14 +307,14 @@ main `sessionsUpdate.test.ts`「plugin engine runs on another computer」、`orc
   电脑的同一版本内使用，不跨设备、不落盘，没有对应的 `cindy://` 链接。
 - **旧端与其他端**：旧 Desktop、Node Host、手机页和远程设置页对该路径返回 404，插件保留文字引导即可；不新增
   device-link channel 或 allowlist，自建中转无需改动。
-- **实现与回归**：`apps/desktop/src/main/cindy-brain/runtime/{ghostEngineSettingsEndpoint,ghostPageHandler}.ts`、
+- **实现与回归**：`apps/desktop/src/main/plugin-runtime/runtime/{ghostEngineSettingsEndpoint,ghostPageHandler}.ts`、
   `apps/desktop/src/main/deepLink.ts`、`apps/desktop/src/renderer/components/settings/ProvidersSection.tsx`；
   `ghostEngineSettingsEndpoint.test.ts`、`deepLink.test.ts`、`providersSectionDeepLink.test.tsx`。
 
 ## 插件模型选择、插件任务与搜索筛选（2026-11-27）
 
 - **插件模型选择与插件任务**：`PluginModelSelection`、`PluginTaskPreferences.config`、`PluginTaskRoute`、`tasks-request`（`taskSlot` / `pluginTargetSlot` / `pluginTargetReview`）与 `MobileTaskSettings` 的 `agentKind` 新增取值 `acp`（此时 `providerId` 必为 `acp-plugin:<插件>:<引擎>` 且 `fastMode === false`）。本机与远程位置分别按对应电脑的插件引擎目录实时复核；插件「模型与任务」设置页在选了插件引擎时，快问快答（`cindy.text.oneshot`）与远程模型同口径回落到声明／系统辅助模型链，不借本机内置供应商。未升级的旧控制端不会发出 `acp`；新控制端发给旧被控端时旧端以 `INVALID_PARAMS` / `PLUGIN_SETTINGS_INVALID` 明确拒绝，不会静默切到内置引擎。
-- **搜索、筛选与历史读取**：会话搜索（`ConversationSearchAgentKind`、`local-db:conversations:search`）、侧栏与手机首页 Harness 筛选、`cindy_helper` 历史工具（`list_sessions` / `get_chat_history` / `search_chat_history`）及 `local-db:history:messages` 的 `agentKind` 新增取值 `acp`，且会话搜索返回行保留 `agentKind: 'acp'` 而不再压成 `'cc'`。旧被控端收到显式 `acp` 过滤时以 `INVALID_PARAMS` 拒绝，`all` 与既有内置取值不变。
+- **搜索、筛选与历史读取**：会话搜索（`ConversationSearchAgentKind`、`local-db:conversations:search`）、侧栏与手机首页 Harness 筛选、`aibert_helper` 历史工具（`list_sessions` / `get_chat_history` / `search_chat_history`）及 `local-db:history:messages` 的 `agentKind` 新增取值 `acp`，且会话搜索返回行保留 `agentKind: 'acp'` 而不再压成 `'cc'`。旧被控端收到显式 `acp` 过滤时以 `INVALID_PARAMS` 拒绝，`all` 与既有内置取值不变。
 - **远程灵动岛**：`applyDeviceSessionMeta` 保留远程任务 `agentKind = 'acp'`（插件引擎的 `/review` 只读审查沙盒已由下方「附加目录、只读 `/review` 与共享任务」支持）。
 - 均属既有字段的新取值，不新增 channel、allowlist 或中转帧，官方与自建中转无需修改。
 

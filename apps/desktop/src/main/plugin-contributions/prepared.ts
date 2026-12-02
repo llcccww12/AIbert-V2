@@ -17,8 +17,8 @@ import {
   ownerScopedUserDataPath,
 } from '../appSessionState.js';
 import { getAuthState, getActiveAuthRealm } from '../authManager.js';
-import { getGhostManager } from '../cindy-brain/index.js';
-import { snapshotInstalledGhostPackage } from '../cindy-brain/exportGhostPackage.js';
+import { getGhostManager } from '../plugin-runtime/index.js';
+import { snapshotInstalledGhostPackage } from '../plugin-runtime/exportGhostPackage.js';
 import { PluginMarketLedger } from '../plugin-market/ledger.js';
 import { onQuit } from '../lifecycle.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
@@ -130,7 +130,7 @@ async function prepare(
   assertContributionOwner(owner);
   if (snapshot.status !== 'prepared')
     throwIpcError('PRECONDITION_FAILED', 'Plugin package could not be prepared');
-  const directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'cindy-contribution-'));
+  const directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'aibert-contribution-'));
   const filePath = path.join(directory, 'plugin.cindy');
   try {
     await fs.writeFile(filePath, snapshot.bytes, { flag: 'wx', mode: 0o600 });

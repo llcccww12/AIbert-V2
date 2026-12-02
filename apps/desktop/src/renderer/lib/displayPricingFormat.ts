@@ -1,4 +1,4 @@
-import type { ModelDisplayPricing, SummaryQuote } from '@cindy/model-providers';
+import type { ModelDisplayPricing, SummaryQuote } from '@aibert/model-providers';
 
 /** Unknown categories are ordinary uncategorized quotes, not inferred from their units. */
 export function displayPricingComponent(component: string | undefined) {

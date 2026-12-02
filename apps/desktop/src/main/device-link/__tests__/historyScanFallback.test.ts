@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
-import { isHistoryViewUnavailable } from '@cindy/maker-shared/message-window';
+import { isHistoryViewUnavailable } from '@aibert/maker-shared/message-window';
 
 // Execute the actual consumer callbacks: a controller-only test cannot prove
 // that a timer-driven budget failure refills the raw mirror on both platforms.

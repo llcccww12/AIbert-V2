@@ -2,7 +2,7 @@
 import { act, createElement as el, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { BotGroupRemoteChatData } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupRemoteChatData } from '@aibert/maker-shared/botGroupChat';
 
 const h = vi.hoisted(() => ({
   push: vi.fn(),

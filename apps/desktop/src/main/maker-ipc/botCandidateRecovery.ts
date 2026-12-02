@@ -1,10 +1,10 @@
-import { isContextOverflowErrorMessage, isNetworkishErrorMessage, isOverloadErrorMessage, UPSTREAM_STREAM_INTERRUPTED_REASON } from '@cindy/maker-core';
+import { isContextOverflowErrorMessage, isNetworkishErrorMessage, isOverloadErrorMessage, UPSTREAM_STREAM_INTERRUPTED_REASON } from '@aibert/maker-core';
 import {
   extractNonSecretErrorSignals,
   isAccountUsageLimitReachedText,
   isProviderSafetyRefusalError,
   matchesDeterministicUsageExhaustionText,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import { isAcceptedTurnContinuationOnlyReason, isRemoteAgentRouteLostReason, type InterruptedTurnErrorSignals } from './interruptedTurnAutoResume.js';
 import { isBillingDepletionError } from '../../shared/usageLimitRecovery.js';
 import type { ModelGroupSwitchOffer } from '../../shared/modelGroups.js';

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useSharedTasks } from '../device-link/useSharedTasks';
 import { notifySharedTaskMembershipChanged } from '../device-link/sharedTaskMembershipSignal';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
-import { sharedTaskHostPeer, type SharedTaskListItem } from '@cindy/device-link';
+import { sharedTaskHostPeer, type SharedTaskListItem } from '@aibert/device-link';
 import type { RemoteSession } from '@/session/types';
 
 const state = vi.hoisted(() => ({

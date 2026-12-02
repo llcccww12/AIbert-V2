@@ -166,7 +166,7 @@ hashes interchangeable. Subsequent changes confined to the excluded Mac sources
 do not require another mobile runtime. Existing phones can use the updated Mac
 helper over the unchanged protocol without installing a new phone build.
 
-The `cindy-remote-unlock-inspect --prepare` diagnostic exercises wake and field
+The `aibert-remote-unlock-inspect --prepare` diagnostic exercises wake and field
 preparation without accepting any password or submitting login. On the test Mac,
 this probe reaches `fieldReady: true`; a separately cleared, never-submitted test
 value confirms the submit button appears after insertion. Actual password submission

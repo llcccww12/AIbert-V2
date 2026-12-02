@@ -157,7 +157,7 @@ vi.mock('@/plugins/PluginCardActions', () => ({ PluginCardActions: () => null })
 vi.mock('@/session/sessionOutbox', () => ({ outboxItemAttachments: () => [] }));
 // The package barrel re-exports ~70 transport modules. Keep the production helpers these
 // attachment and Markdown paths call, loaded from their dependency-light source files.
-vi.mock('@cindy/device-link', async () => ({
+vi.mock('@aibert/device-link', async () => ({
   ...await import('../../../../packages/device-link/src/attachmentOssRef'),
   ...await import('../../../../packages/device-link/src/peerAttachment'),
   ...await import('../../../../packages/device-link/src/sharedTaskPeer'),

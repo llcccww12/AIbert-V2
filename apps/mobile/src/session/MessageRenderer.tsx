@@ -1,6 +1,6 @@
 import { useWallpaper, wallpaperRaisedFill } from '@/theme/wallpaper';
 import { usePreviewChromeFrame } from "./usePreviewChromeFrame";
-import { parseSettingsNavigationUrl } from '@cindy/maker-shared/settings-navigation';
+import { parseSettingsNavigationUrl } from '@aibert/maker-shared/settings-navigation';
 import { SettingsLinkSpan } from './SettingsLinkSpan';
 import { groupExternalLinkDisplay, groupExternalLinkText } from './groupExternalLinkDisplay';
 import type { ViewInstance } from 'react-native';
@@ -10,16 +10,16 @@ import {
   PreviewFooter,
 } from "./PreviewChrome";
 import { RemoteAttachmentPreview } from "./RemoteAttachmentPreview";
-import { segmentTeammateWork, summarizeTeammateWork, teammateWorkSummaryText } from '@cindy/maker-shared/work-activity-projection';
+import { segmentTeammateWork, summarizeTeammateWork, teammateWorkSummaryText } from '@aibert/maker-shared/work-activity-projection';
 import { TeammateProcess, TeammateWorkSegment, useTeammateElapsedTitle } from './TeammateProcess';
 import { ProcessDisclosureViewport, useProcessDisclosureViewport } from './useProcessDisclosureViewport';
 import { VideoSitePreview } from './VideoSitePreview';
 import { InlineVideoPlayer } from './InlineVideoPlayer';
-import { youtubeVideo } from '@cindy/maker-shared/rich-answer';
-import { richVisualStyle, splitRichAnswer, richAnswerText, richMediaSource, richMarkdown, richString, type RichNode } from '@cindy/maker-shared/rich-answer';
+import { youtubeVideo } from '@aibert/maker-shared/rich-answer';
+import { richVisualStyle, splitRichAnswer, richAnswerText, richMediaSource, richMarkdown, richString, type RichNode } from '@aibert/maker-shared/rich-answer';
 import { RichAnswer } from './RichAnswer';
-import { readFailedImageDelivery, readToolProcessMedia, readToolProcessText } from '@cindy/maker-shared/tool-process-media';
-import { formatCollabToolResultText } from '@cindy/maker-shared/tool-use-descriptor';
+import { readFailedImageDelivery, readToolProcessMedia, readToolProcessText } from '@aibert/maker-shared/tool-process-media';
+import { formatCollabToolResultText } from '@aibert/maker-shared/tool-use-descriptor';
 import { PluginCardActions } from '@/plugins/PluginCardActions';
 import { McpAppCard } from './McpAppCard';
 import { RichContentContext } from './richContentContext';
@@ -30,7 +30,7 @@ import { MessageContentOpenButton } from './MessageContentOpenButton';
 import { AudioAttachmentCard } from './AudioAttachmentCard';
 import { CompanionLearningFooter } from './CompanionLearningFooter';
 import { CompanionTaskResultCard } from './CompanionTaskResultCard';
-import { botTaskResultKey, readBotTaskResults } from '@cindy/maker-shared/botCollaboration';
+import { botTaskResultKey, readBotTaskResults } from '@aibert/maker-shared/botCollaboration';
 import type { ErrorDiagnosisSource } from './errorDiagnosisPrompt';
 import { AgentErrorDetails } from './AgentErrorDetails';
 import { ErrorNotice, ErrorNoticeAction } from '@/components/ErrorNotice';
@@ -43,22 +43,22 @@ import { compactMessageBubble, messageBubbleBase, userMessageBubble } from './me
 import { MarkdownBlockCopyButton } from './MarkdownBlockCopyButton';
 import { BotGroupQuote } from './BotGroupQuote';
 import { companionReplyQuoteDisplay, companionReplyQuoteFor } from './companionReplyQuote';
-import type { ChatReplyQuote } from '@cindy/maker-shared/chat-reply-quote';
+import type { ChatReplyQuote } from '@aibert/maker-shared/chat-reply-quote';
 import { useMessageHistoryActive, useMessageHistoryPositioning } from './messageHistoryActivity';
 import { usePaneViewport } from '@/platform/AdaptiveWindowContext';
 import { messageReadingPosition } from './messageReadingPosition';
 import { PluginInvocationHeader } from './PluginInvocationHeader';
 import { companionPluginWorkEntries, type PluginInvocation } from './pluginInvocations';
 import { useAuth } from '@/auth/AuthContext';
-import { isScopedPeer } from '@cindy/device-link';
+import { isScopedPeer } from '@aibert/device-link';
 import type { PiSubagentTarget } from '@/device-link/piSubagentControl';
 import { downloadRemoteMediaShareTemp } from './remoteMediaDiskCacheExpo';
 import { usePluginResultCard } from './usePluginResultCard';
 import { MessageListRevealContext, MessageListKeepKeyboardContext } from './messageListReveal';
-import { extractPayloadToolResultMedia, managedToolMediaKind } from '@cindy/maker-shared/payload-summary';
-import { attachmentPreviewKind, previewSourceName } from '@cindy/maker-shared/attachment-preview';
+import { extractPayloadToolResultMedia, managedToolMediaKind } from '@aibert/maker-shared/payload-summary';
+import { attachmentPreviewKind, previewSourceName } from '@aibert/maker-shared/attachment-preview';
 import { AuthorizationMessageCard } from './AuthorizationMessageCard';
-import { collectBotMessageTimeGroups, formatBotMessageGroupTime, type BotTimelineMessage } from '@cindy/maker-shared/botTimeline';
+import { collectBotMessageTimeGroups, formatBotMessageGroupTime, type BotTimelineMessage } from '@aibert/maker-shared/botTimeline';
 import { VoiceCallHistoryCard } from './VoiceCallHistoryCard';
 import { CompanionMessageCard } from '@/session/CompanionMessageCard';
 import { CompanionEntering } from '@/session/CompanionEntering';
@@ -145,8 +145,8 @@ import {
   joinChatQuoteTextSegments,
   parseChatQuoteSegments,
   type ChatQuote,
-} from '@cindy/maker-shared/chat-quotes';
-import { formatCompactTokens } from '@cindy/maker-shared/usage-format';
+} from '@aibert/maker-shared/chat-quotes';
+import { formatCompactTokens } from '@aibert/maker-shared/usage-format';
 import { QuoteCapsule } from '@/session/QuoteCapsule';
 import { MessageListActionButton } from './MessageListActionButton';
 import { MessageScrollToBottomButton, SCROLL_TO_BOTTOM_FAB_SIZE } from './MessageScrollToBottomButton';
@@ -163,7 +163,7 @@ import { FailedSamplingNotice } from '@/session/FailedSamplingNotice';
 import { ModelMismatchNotice } from '@/session/ModelMismatchNotice';
 import { NoticeExplainButton } from '@/session/NoticeExplainSheet';
 import { resolveMobileErrorExplain } from '@/session/chatErrorExplain';
-import { messageCostParts } from '@cindy/maker-shared/usage-cost-details';
+import { messageCostParts } from '@aibert/maker-shared/usage-cost-details';
 import { buildMobileMessageMenu, type MobileMessageMenuActionId } from '@/session/messageActionMenu';
 import { isShareableMessage } from '@/session/shareSelectionStore';
 import {
@@ -284,7 +284,7 @@ import {
 import { MarkdownBlockContent } from '@/session/MarkdownBlockContent';
 import { useMarkdownSessionLinkTitles } from '@/session/useMarkdownSessionLinkTitles';
 import {
-  isCindyDeepLinkUrl,
+  isMobileDeepLinkUrl,
   parseProjectDeepLinkUrl,
   parseSessionDeepLinkUrl,
   projectDisplayName,
@@ -312,7 +312,7 @@ import {
   shouldShowSourceDevice,
   type MessageSourceDevice,
   type MessageSourcePlugin,
-} from '@cindy/maker-shared/message-source';
+} from '@aibert/maker-shared/message-source';
 import {
   automationOriginLabel,
   imSourceHeaderTitle,
@@ -353,13 +353,13 @@ import {
   type PendingSendBubbleActions,
 } from '@/session/PendingSendBubble';
 import { buildMobileMessageListExtraData } from '@/session/pendingSendItems';
-import { dedupeToolMediaByUrl } from '@cindy/maker-shared/message-render';
-import { tokenizeThinkingText } from '@cindy/maker-shared/thinking-text';
+import { dedupeToolMediaByUrl } from '@aibert/maker-shared/message-render';
+import { tokenizeThinkingText } from '@aibert/maker-shared/thinking-text';
 import {
   buildAgentTaskCardModel,
   type AgentTaskCardModel,
   type AgentTaskStatus,
-} from '@cindy/maker-shared/agent-task';
+} from '@aibert/maker-shared/agent-task';
 import {
   buildMessageActionBarPresentation,
   formatToolRowText,
@@ -459,7 +459,7 @@ import {
   recordMobileMarkdownParse,
   recordMobileMessageRenderItem,
 } from '@/session/mobileMarkdownRenderMetrics';
-import { tokenizeInlineMath } from '@cindy/maker-shared/math-markdown';
+import { tokenizeInlineMath } from '@aibert/maker-shared/math-markdown';
 import type { RemoteTextFilePreviewResult } from '@/device-link/mobileMakerTransport';
 import { fontWeight, lineHeight, radius, spacing, typeScale } from '@/theme/tokens';
 import { iconSize, iconStroke, monoFont, useTheme, useThemedStyles, type ThemeColors } from '@/theme';
@@ -471,7 +471,7 @@ import { mobilePresentationLocalizer } from '@/i18n/presentationLocalizer';
 import { mobileToolRowWording } from '@/i18n/toolWording';
 import { useStableValue } from '@/utils/useStableValue';
 import { mapContentEqual, sameArrayIdentity } from '@/utils/valueEquality';
-import type { HistoryWorkLine } from '@cindy/maker-shared/message-window';
+import type { HistoryWorkLine } from '@aibert/maker-shared/message-window';
 
 // The message list is imported by history renderers that never open this sheet.
 const PiSubagentControlSheet = lazy(async () => ({
@@ -7374,7 +7374,7 @@ function renderInline(
       // scheme 未注册到手机 OS,openURL 必失败,还会在部分 Android 上弹系统
       // 报错)。裸项目链接(text === url,侧边栏复制的无标题形态)推导目录名
       // 展示,不给用户看 percent-encoded 原串(review P2)。
-      if (isCindyDeepLinkUrl(inline.url)) {
+      if (isMobileDeepLinkUrl(inline.url)) {
         const explicitLabel =
           inline.text.trim() && inline.text.trim() !== inline.url ? inline.text.trim() : null;
         const projectTarget = explicitLabel ? null : parseProjectDeepLinkUrl(inline.url);

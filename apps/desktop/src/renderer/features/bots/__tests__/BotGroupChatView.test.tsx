@@ -24,7 +24,7 @@ import { resetCompanionCloudStoreForTests } from '../companionCloudStore';
 import { botGroupWorkPreview, BotGroupProcessNotes } from '../BotGroupLivePreview';
 import { makerChatStore } from '@/lib/makerChatStore';
 import { WorkGroupBlock } from '@/components/chat/WorkGroupBlock';
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { BotGroupChatView } from '../BotGroupChatView';
 import { GroupMaskContext, type GroupMaskPresentation } from '../groupMaskPresentation';
 import { _resetComposerSendShortcutPreferenceForTests, COMPOSER_SEND_SHORTCUT_STORAGE_KEY, useComposerSendShortcutPreference } from '@/hooks/useComposerSendShortcutPreference';
@@ -126,7 +126,7 @@ vi.mock('@/components/ui/confirm-dialog-provider', () => ({
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'account-a' } }) }));
 vi.mock('@/components/chat/MarkdownRenderer', async () => {
   const { RichAnswer } = await import('@/components/chat/RichAnswer');
-  const { splitRichAnswer } = await import('@cindy/maker-shared/rich-answer');
+  const { splitRichAnswer } = await import('@aibert/maker-shared/rich-answer');
   return { MarkdownRenderer: ({ content, renderRichAnswers, streamFadeKey }: { content: string; renderRichAnswers?: boolean; streamFadeKey?: string }) => <div data-markdown>
     {renderRichAnswers ? splitRichAnswer(content).map(part => part.kind === 'rich'
       ? <RichAnswer key={part.key} source={part.source} complete stateKey={`${streamFadeKey}:${part.key}`} renderMarkdown={text => <span>{text}</span>} />

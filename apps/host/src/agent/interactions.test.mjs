@@ -229,7 +229,7 @@ test('permission requests leave the Host with the desktop tool-input redaction',
   const session = createSession();
   broker.attach(session, 'task-proxy');
   const input = { name: 'browser', args: { action: 'open', proxyServer: 'http://fixture-user:fixture-pass@proxy.test:8080' } };
-  const request = { requestId: 'req-proxy', kind: 'permission', toolName: 'mcp__cindy_browser__call_tool', input };
+  const request = { requestId: 'req-proxy', kind: 'permission', toolName: 'mcp__aibert_browser__call_tool', input };
   const decision = session.listener(request);
   await Promise.resolve();
   const expected = { ...request, input: redactToolInputForUntrustedBoundary(request.toolName, request.input) };

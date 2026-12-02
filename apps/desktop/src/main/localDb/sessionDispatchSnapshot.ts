@@ -1,4 +1,4 @@
-import type { FastMode } from '@cindy/maker-shared';
+import type { FastMode } from '@aibert/maker-shared';
 import { eq } from 'drizzle-orm';
 import { sessions } from './schema.js';
 import { getDbClient } from './client/current.js';

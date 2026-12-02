@@ -1,7 +1,7 @@
 import type WebSocket from 'ws';
 import { eq } from 'drizzle-orm';
-import type { EngineKind } from '@cindy/maker-core';
-import { COMPANION_CLOUD_STORE_READ_VERSION, COMPANION_CLOUD_TEAMMATE_PROJECT_VERSION, isScopedPeer } from '@cindy/device-link';
+import type { EngineKind } from '@aibert/maker-core';
+import { COMPANION_CLOUD_STORE_READ_VERSION, COMPANION_CLOUD_TEAMMATE_PROJECT_VERSION, isScopedPeer } from '@aibert/device-link';
 import {
   getCurrentDbClientSnapshot, type CurrentDbClientSnapshot,
 } from '../../../desktop/src/main/localDb/client/current.js';

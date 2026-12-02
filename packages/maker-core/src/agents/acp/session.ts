@@ -1,5 +1,5 @@
 /**
- * One Cindy task running on one ACP agent endpoint.
+ * One AIbert task running on one ACP agent endpoint.
  *
  * `openAcpSession` performs the v1 handshake (initialize → session/new, or
  * session/resume / session/load for an existing task) over a host-provided
@@ -25,7 +25,7 @@ import {
   type TurnChangeCaptureHooks,
   type TurnPermissionPolicy,
 } from '../base-agent.js';
-import { ACP_ACCOUNT_VERIFICATION_REQUIRED_MESSAGE, ACP_SIGN_IN_REQUIRED_MESSAGE } from '@cindy/maker-shared/error-redaction';
+import { ACP_ACCOUNT_VERIFICATION_REQUIRED_MESSAGE, ACP_SIGN_IN_REQUIRED_MESSAGE } from '@aibert/maker-shared/error-redaction';
 import { NotSupportedError, type Capabilities, type ManualCompactResult } from '../../types/capabilities.js';
 import type { Effort, PermissionMode, UserContentBlock, UserMessage } from '../../types/common.js';
 import type { ContextUsageData } from '../../types/context-usage.js';
@@ -93,11 +93,11 @@ import {
   ACP_STEERING_METHOD,
   JSONRPC_INVALID_PARAMS,
   JSONRPC_METHOD_NOT_FOUND,
-  acpCindyErrorSignals,
+  acpAIbertErrorSignals,
   asNonEmptyString,
-  readAcpCindyError,
-  readAcpCindyRequestUsage,
-  type AcpCindyError,
+  readAcpAIbertError,
+  readAcpAIbertRequestUsage,
+  type AcpAIbertError,
   asRecord,
   normalizeAvailableCommandNames,
   normalizeConfigOptions,
@@ -262,7 +262,7 @@ export interface OpenAcpSessionOptions {
   reviewReadGrants?: readonly ReviewReadGrant[];
   logger?: Logger;
   requestTimeoutMs?: number;
-  /** How long a cancelled prompt may take to settle before Cindy ends the turn itself. */
+  /** How long a cancelled prompt may take to settle before AIbert ends the turn itself. */
   cancelGraceMs?: number;
   readFile?: (path: string) => Promise<Uint8Array>;
   imagePromptByteLimit?: number;
@@ -275,7 +275,7 @@ export interface OpenAcpSessionOptions {
   briefing?: string | ((acceptedMcpServers: readonly string[]) => string);
   /**
    * Lazy builder invoked only after context compaction (or when a resumed session restores a
-   * pending compaction refresh) to re-inject durable Cindy memory, plugin roster, and Skills.
+   * pending compaction refresh) to re-inject durable AIbert memory, plugin roster, and Skills.
    */
   refreshDurableBriefing?: (
     acceptedMcpServers: readonly string[],
@@ -304,10 +304,10 @@ export interface OpenAcpSessionOptions {
   onVendorOptionsChange?: (patch: Record<string, unknown>) => void;
   /** Called once when the session's event stream ends (closed, or the endpoint exited). */
   onEnded?: () => void;
-  /** Cindy session id used for host-side turn change capture (defaults to the ACP session id). */
+  /** AIbert session id used for host-side turn change capture (defaults to the ACP session id). */
   captureSessionId?: string;
-  /** Cindy task session id used for host auto-review context resolution (distinct from ACP native sessionId). */
-  cindySessionId?: string;
+  /** AIbert task session id used for host auto-review context resolution (distinct from ACP native sessionId). */
+  aibertSessionId?: string;
   /** Task provider id (`acp-plugin:<ghostId>:<harnessId>`) reported to auto-review requests. */
   providerId?: string | null;
   /** Working directory on the task's own computer when running as a device-hosted runtime. */
@@ -335,7 +335,7 @@ export type AcpResumeOutcome = 'new' | 'resumed' | 'loaded';
 
 export class AcpProtocolVersionError extends Error {
   constructor(readonly agentProtocolVersion: number) {
-    super(`ACP agent speaks protocol version ${agentProtocolVersion}; Cindy supports ${ACP_PROTOCOL_VERSION}`);
+    super(`ACP agent speaks protocol version ${agentProtocolVersion}; AIbert supports ${ACP_PROTOCOL_VERSION}`);
     this.name = 'AcpProtocolVersionError';
   }
 }
@@ -354,7 +354,7 @@ export class AcpAuthRequiredError extends Error {
  */
 export class AcpAccountError extends Error {
   readonly signals: Record<string, unknown>;
-  constructor(readonly classified: AcpCindyError, readonly cause?: unknown) {
+  constructor(readonly classified: AcpAIbertError, readonly cause?: unknown) {
     super(classified.kind === 'usage-limit'
       ? '[SUBSCRIPTION_ACCOUNT_LIMITED] The plugin engine account has reached its usage limit'
         + (classified.resetsAt !== undefined ? `\nresetAtMs=${classified.resetsAt}` : '')
@@ -362,23 +362,23 @@ export class AcpAccountError extends Error {
         ? '[SUBSCRIPTION_ACCOUNT_LOGIN_REQUIRED] The plugin engine account requires login'
         : 'The plugin engine service is currently overloaded');
     this.name = 'AcpAccountError';
-    this.signals = acpCindyErrorSignals(classified);
+    this.signals = acpAIbertErrorSignals(classified);
   }
 }
 
 /** The agent cannot connect to an MCP server this task depends on. */
 export class AcpRequiredMcpUnavailableError extends Error {
   constructor(readonly servers: readonly string[]) {
-    super(servers.includes('cindy_exec')
+    super(servers.includes('aibert_exec')
       ? '[PLUGIN_ENGINE_REMOTE_TOOLS_UNSUPPORTED] This plugin engine cannot use the tools of the computer the task is on, so it cannot run this task from another computer.'
-      : 'This collaboration task cannot run without its Cindy tools: ' + servers.join(', ') + '. Retry after the tool bridge is available.');
+      : 'This collaboration task cannot run without its AIbert tools: ' + servers.join(', ') + '. Retry after the tool bridge is available.');
     this.name = 'AcpRequiredMcpUnavailableError';
   }
 }
 
 /** Worker must be able to report to the Lead and use Orca queue tools. */
 export function requiredOrcaMcpServers(role: unknown): readonly string[] {
-  return role === 'worker' ? ['cindy_orca', 'orca_worker_bridge'] : role === 'lead' ? ['cindy_orca'] : [];
+  return role === 'worker' ? ['aibert_orca', 'orca_worker_bridge'] : role === 'lead' ? ['aibert_orca'] : [];
 }
 
 /** Retains the task's native identity when its conversation cannot be restored. */
@@ -404,7 +404,7 @@ export function filterMcpServers(
 }
 
 function authAware(error: unknown, init: AcpInitializeResult): unknown {
-  const classified = error instanceof AcpRpcError ? readAcpCindyError(error.data) : null;
+  const classified = error instanceof AcpRpcError ? readAcpAIbertError(error.data) : null;
   if (classified && classified.kind !== 'auth-required') return new AcpAccountError(classified, error);
   return error instanceof AcpRpcError && (error.code === ACP_ERROR_AUTH_REQUIRED || classified?.kind === 'auth-required')
     ? new AcpAuthRequiredError(init.authMethods)
@@ -486,7 +486,7 @@ export async function openAcpSession(opts: OpenAcpSessionOptions): Promise<AcpSe
     const init = normalizeInitializeResult(await connection.request('initialize', {
       protocolVersion: ACP_PROTOCOL_VERSION,
       // Phase 1 lets the agent read/write files and run commands itself;
-      // advertise form elicitation so agents can present native Cindy question cards.
+      // advertise form elicitation so agents can present native AIbert question cards.
       clientCapabilities: {
         fs: { readTextFile: false, writeTextFile: false },
         terminal: false,
@@ -797,7 +797,7 @@ export class AcpSession {
   private directoryGrantsDirty = false;
   private initialDirectoryBriefingPending: boolean;
   private readonly captureSessionId: string;
-  private readonly cindySessionId: string | undefined;
+  private readonly aibertSessionId: string | undefined;
   private readonly providerId: string | null | undefined;
   private readonly deviceHostedWorkingDir: string | undefined;
   private readonly reviewAutoPermissionActionDelegate: AgentDeps['reviewAutoPermissionAction'];
@@ -866,7 +866,7 @@ export class AcpSession {
   private steeringOffered: boolean;
   private permissionMode: 'ask' | 'bypassPermissions' = 'ask';
   private lastNonPlanModeValue: string | null = null;
-  /** The Cindy mode the task asked for, reported when a turn policy is refused. */
+  /** The AIbert mode the task asked for, reported when a turn policy is refused. */
   private selectedPermissionMode: PermissionMode = 'ask';
   /** The most recent finished turn can still own permission requests while the session is idle. */
   private backgroundPermission: Pick<ActiveTurn, 'permissionTurnId' | 'gate'> | null = null;
@@ -911,7 +911,7 @@ export class AcpSession {
     this.libraryRoot = this.reviewMode ? undefined : init.options.libraryRoot;
     this.initialDirectoryBriefingPending = !this.reviewMode && init.resumeOutcome === 'new';
     this.captureSessionId = init.options.captureSessionId ?? init.sessionId;
-    this.cindySessionId = init.options.cindySessionId;
+    this.aibertSessionId = init.options.aibertSessionId;
     this.providerId = init.options.providerId;
     this.deviceHostedWorkingDir = init.options.deviceHostedWorkingDir;
     this.reviewAutoPermissionActionDelegate = init.options.reviewAutoPermissionAction;
@@ -974,7 +974,7 @@ export class AcpSession {
     if (!this.getOrcaRole?.()) this.readOrcaDiscoveryBriefing = init.options.bindOrcaDiscoveryBriefing?.({
       nativeId: init.sessionId,
       fresh: init.resumeOutcome === 'new',
-      hasOrca: init.acceptedMcpServers.includes('cindy_orca'),
+      hasOrca: init.acceptedMcpServers.includes('aibert_orca'),
     });
     this.readRoleBriefing = init.options.readRoleBriefing;
     for (const name of init.options.skillCommandNames ?? []) {
@@ -1222,7 +1222,7 @@ export class AcpSession {
     const params = {
       sessionId: this.id,
       prompt,
-      // Without this an agent whose turn just ended starts a turn of its own, which Cindy does not track.
+      // Without this an agent whose turn just ended starts a turn of its own, which AIbert does not track.
       _meta: { steering: { idleBehavior: 'promptRequired' } },
     };
     if (prompt.some(block => block.type === 'image')) this.checkImagePromptSize(ACP_STEERING_METHOD, params);
@@ -1705,7 +1705,7 @@ export class AcpSession {
     this.lastNonPlanModeValue = option.currentValue;
   }
 
-  /** Switches the agent's own mode when it offers one standing for this Cindy mode (`ask` <-> `default`). */
+  /** Switches the agent's own mode when it offers one standing for this AIbert mode (`ask` <-> `default`). */
   private async applyAgentMode(mode: PermissionMode): Promise<void> {
     const option = findModeOption(this.configOptions);
     const mappedModes = mapModeValues(option);
@@ -2176,7 +2176,7 @@ export class AcpSession {
     if (error instanceof AcpConnectionClosedError) {
       return { error: 'The agent process ended unexpectedly.', reason: 'acp-agent-exited' };
     }
-    const classified = error instanceof AcpRpcError ? readAcpCindyError(error.data) : null;
+    const classified = error instanceof AcpRpcError ? readAcpAIbertError(error.data) : null;
     if (error instanceof AcpRpcError && (error.code === ACP_ERROR_AUTH_REQUIRED || classified?.kind === 'auth-required')) {
       return { error: 'The agent needs you to sign in again.', reason: 'acp-auth-required' };
     }
@@ -2187,7 +2187,7 @@ export class AcpSession {
           ? 'The plugin engine account has reached its usage limit.'
           : 'The plugin engine service is currently overloaded.'),
         reason: classified.kind === 'usage-limit' ? 'acp-usage-limit' : 'acp-overloaded',
-        signals: acpCindyErrorSignals(classified),
+        signals: acpAIbertErrorSignals(classified),
       };
     }
     return { error: error instanceof Error ? error.message : String(error), reason: 'acp-request-failed' };
@@ -2298,7 +2298,7 @@ export class AcpSession {
 
   private applyUsage(update: AcpRecord): void {
     const now = this.now();
-    const requestUsage = this.turn ? readAcpCindyRequestUsage(update) : null;
+    const requestUsage = this.turn ? readAcpAIbertRequestUsage(update) : null;
     const speedRefresh = requestUsage ? this.generationTiming.observeRequestUsage(requestUsage, now) : false;
     const used = typeof update.used === 'number' && update.used >= 0 ? update.used : null;
     const size = typeof update.size === 'number' && update.size >= 0 ? update.size : null;
@@ -2378,8 +2378,8 @@ export class AcpSession {
   private applyPermissionMode(mode: PermissionMode): void {
     const changed = mode !== this.selectedPermissionMode;
     this.selectedPermissionMode = mode;
-    // Modes Cindy cannot enforce for ACP fall back to asking, never to auto-approval.
-    // `auto` stays `'ask'` on this fast path and is evaluated via Cindy Auto-Review in decidePermission.
+    // Modes AIbert cannot enforce for ACP fall back to asking, never to auto-approval.
+    // `auto` stays `'ask'` on this fast path and is evaluated via AIbert Auto-Review in decidePermission.
     this.permissionMode = mode === 'bypassPermissions' ? 'bypassPermissions' : 'ask';
     if (changed) {
       this.autoReviewDecisionCache.clear();
@@ -2494,7 +2494,7 @@ export class AcpSession {
     const primaryRoot = this.deviceHostedWorkingDir ?? this.cwd;
     const agentContext = this.autoReviewAgentText.snapshot(opts?.toolDescription);
     const request: AutoReviewRequest = {
-      ...(this.cindySessionId ? { sessionId: this.cindySessionId } : {}),
+      ...(this.aibertSessionId ? { sessionId: this.aibertSessionId } : {}),
       agentKind: 'acp',
       ...(this.providerId !== undefined ? { providerId: this.providerId } : {}),
       model: this.model,

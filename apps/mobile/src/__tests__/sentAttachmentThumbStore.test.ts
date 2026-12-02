@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { vi } from 'vitest';
-import { buildAttachmentOssRef, buildPeerAttachmentRef } from '@cindy/device-link';
+import { buildAttachmentOssRef, buildPeerAttachmentRef } from '@aibert/device-link';
 import { resolveMobileRemoteMedia } from '@/session/remoteMedia';
 import { getMobileAuthOwner, setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 

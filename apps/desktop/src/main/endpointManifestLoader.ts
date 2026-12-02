@@ -3,7 +3,7 @@ import {
   resolveResilientEndpointManifest,
   type ClientEndpointRegion,
   type ResilientEndpointDeps,
-} from '@cindy/maker-shared/client-endpoints';
+} from '@aibert/maker-shared/client-endpoints';
 import { readEndpointManifestCache, writeEndpointManifestCache } from './endpointManifestCache';
 
 /** Keep the legacy build cache readable; each realm now writes its own atomic file. */

@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useRemoteSessionSync } from '../features/cc-agent/hooks/useRemoteSessionSync';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 
 const mocks = vi.hoisted(() => ({ reconcile: vi.fn(async () => true), running: false, devices: ['host', 'neighbor'], query: vi.fn(async () => true), finalize: vi.fn() }));
 vi.mock('@/lib/makerChatStore', () => ({

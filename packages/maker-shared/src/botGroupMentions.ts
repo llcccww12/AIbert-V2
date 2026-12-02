@@ -73,7 +73,7 @@ interface LabelEntry {
 /**
  * Who an unpicked `@label` names: exactly one identity or nobody. A member whose full name
  * is the label wins over members it is only a short name of (「@Cindy」 is the member named
- * 「Cindy」, not 「Cindy (Chris)」); a label several members still share names none of them.
+ * 「Cindy」, not 「AIbert (Chris)」); a label several members still share names none of them.
  */
 function typedTargets(entry: LabelEntry): { botIds: string[]; ambiguous: boolean } {
   const owners = entry.botIds.length ? entry.botIds : entry.aliasIds;

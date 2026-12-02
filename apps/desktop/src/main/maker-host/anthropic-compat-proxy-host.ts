@@ -19,7 +19,7 @@
 // The proxy itself lives in anthropicCompatProxyHostCore.ts (shared with the Node Host).
 // This module builds the single Desktop instance. Its ports resolve the Desktop modules
 // when called, never when this module loads.
-import type { RoutingTransform } from '@cindy/anthropic-compat-proxy';
+import type { RoutingTransform } from '@aibert/anthropic-compat-proxy';
 import { createAttachmentRecovery, createRequestSizeController } from './oversized-attachment-recovery.js';
 import { outboundFetch } from './outbound-fetch.desktop.js';
 import { isOpenAiSubscriptionProviderId } from './codex-account-auth.desktop.js';

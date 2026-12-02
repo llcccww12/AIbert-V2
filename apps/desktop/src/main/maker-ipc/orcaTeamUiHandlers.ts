@@ -1,5 +1,5 @@
-import type { EngineKind } from '@cindy/maker-core';
-import { normalizeOrcaWorkerLabel } from '@cindy/maker-shared/orca-team';
+import type { EngineKind } from '@aibert/maker-core';
+import { normalizeOrcaWorkerLabel } from '@aibert/maker-shared/orca-team';
 import type { OrcaWorkerRecord } from '../localDb/orcaTeamStore.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { isOrcaWorkerPermissionMode } from '../../shared/orca-worker-permission-mode.js';

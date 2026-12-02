@@ -1,5 +1,5 @@
 import { sql, type SQL } from 'drizzle-orm';
-import type { HistoryCompanion } from '@cindy/mcps';
+import type { HistoryCompanion } from '@aibert/mcps';
 
 /** Attribution is a persisted link, never a directory, channel, name or current connection guess. */
 export function historyCompanionJson(sessionId: SQL): SQL<string | null> {

@@ -8,7 +8,7 @@ import {
   type AgentKind,
   type ModelDisableOverrides,
   type ModelCatalogEntry,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   MODEL_ACCESS_INVOCATION_GUIDE_PATH,
   MODEL_ACCESS_INVOCATION_GUIDES_PATH,
@@ -17,14 +17,14 @@ import {
   type ResolvedMediaInvocationGuide,
 } from '../../shared/mediaInvocation.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
-import { supportsMediaCapability } from '../cindy-media/mediaCapabilities.js';
-import { listSharedImageModels } from '../cindy-media/sharedImageCatalog.js';
-import { supportsLegacyMediaInput } from '../cindy-media/legacyMediaInvocation.js';
-import { listProviderMediaModels, providerMediaGuideScope, providerMediaGuideProtocol, providerMediaGuideTarget } from '../cindy-media/providerMediaRuntime.js';
-import { resolveMediaGuide, type MediaGuideSource } from '../cindy-media/guideResolver.js';
-import { createLocalGuideStore, type MediaGuideTarget } from '../cindy-media/localGuideStore.js';
+import { supportsMediaCapability } from '../local-media/mediaCapabilities.js';
+import { listSharedImageModels } from '../local-media/sharedImageCatalog.js';
+import { supportsLegacyMediaInput } from '../local-media/legacyMediaInvocation.js';
+import { listProviderMediaModels, providerMediaGuideScope, providerMediaGuideProtocol, providerMediaGuideTarget } from '../local-media/providerMediaRuntime.js';
+import { resolveMediaGuide, type MediaGuideSource } from '../local-media/guideResolver.js';
+import { createLocalGuideStore, type MediaGuideTarget } from '../local-media/localGuideStore.js';
 import { activeDataOwnerId, isOwnerBoundaryPending, ownerScopedPath } from '../ownerContext.js';
-import { isCatalogMediaModelVisible } from '../cindy-brain/mediaDisplayVisibility.js';
+import { isCatalogMediaModelVisible } from '../plugin-runtime/mediaDisplayVisibility.js';
 import { readModelDisableOverrides } from '../maker-host/model-disable-store.js';
 import { serverApiFetch, ServerApiError } from '../serverApiClient.desktop.js';
 
@@ -152,7 +152,7 @@ export function isMediaModelExecutableForLegacyInput(
   );
 }
 
-export { supportsMediaCapability } from '../cindy-media/mediaCapabilities.js';
+export { supportsMediaCapability } from '../local-media/mediaCapabilities.js';
 
 async function availableProviderMediaModels(
   capabilities: readonly MediaCapability[] = [],

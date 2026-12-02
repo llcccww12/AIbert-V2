@@ -1,4 +1,4 @@
-import type { Schedule, ScheduleRun } from '@cindy/maker-scheduler';
+import type { Schedule, ScheduleRun } from '@aibert/maker-scheduler';
 import { useEffect, useState } from 'react';
 import { ctx, forbid, mountPage } from '../../ui-page/harness';
 import { WebhookSourceFields } from '../../../src/renderer/features/scheduler/components/WebhookSourceFields';

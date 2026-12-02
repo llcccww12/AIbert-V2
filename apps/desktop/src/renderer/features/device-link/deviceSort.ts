@@ -1,4 +1,4 @@
-import { compareDevicesByName } from '@cindy/maker-shared/device-list';
+import { compareDevicesByName } from '@aibert/maker-shared/device-list';
 
 export { compareDevicesByName };
 

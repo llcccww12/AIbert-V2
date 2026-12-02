@@ -1,4 +1,4 @@
-/** Preserve Pi's provider-specific serializers for independently named Cindy connections. */
+/** Preserve Pi's provider-specific serializers for independently named AIbert connections. */
 export function nativeProviderAdapterAliases(
   nativeProviders: Array<{ id: string; name: string; adapterProvider?: string; apiKeyEnvVar?: string;
     sourceProviderId?: string; api?: string; headers?: Record<string, string>;
@@ -30,15 +30,15 @@ export function nativeProviderAdapterAliases(
 }
 
 export const PI_NATIVE_PROVIDER_ADAPTER_SOURCE = String.raw`
-type CindyAdapterAlias = { id: string; name: string; provider: string; keyEnv?: string; cachedCodex?: boolean; remoteProviderId?: string; models?: Array<{ id: string; grant: string }> };
-type CindyProviderRefreshSnapshot = {
+type AIbertAdapterAlias = { id: string; name: string; provider: string; keyEnv?: string; cachedCodex?: boolean; remoteProviderId?: string; models?: Array<{ id: string; grant: string }> };
+type AIbertProviderRefreshSnapshot = {
   nonce: string;
   env: Record<string, string>;
-  aliases: CindyAdapterAlias[];
+  aliases: AIbertAdapterAlias[];
 };
 
 const CINDY_DYNAMIC_KEY_ENV_PATTERN = /^CINDY_PI_KEY_[A-Z0-9_]+$/;
-function cindyRefreshEnvAllowed(name: string): boolean {
+function aibertRefreshEnvAllowed(name: string): boolean {
   return CINDY_DYNAMIC_KEY_ENV_PATTERN.test(name)
     || name === 'CINDY_PI_SESSION_TOKEN'
     || name === 'CINDY_PI_API_KEY'
@@ -49,7 +49,7 @@ const CINDY_FIXED_ADAPTER_KEYS = new Set([
   'CINDY_PI_XAI_PROXY_API_KEY',
 ]);
 
-function parseCindyProviderRefreshSnapshot(raw: unknown, nonce: string): CindyProviderRefreshSnapshot | undefined {
+function parseAIbertProviderRefreshSnapshot(raw: unknown, nonce: string): AIbertProviderRefreshSnapshot | undefined {
   if (typeof raw !== 'string') return undefined;
   let payload: any;
   try { payload = JSON.parse(raw); } catch { return undefined; }
@@ -58,10 +58,10 @@ function parseCindyProviderRefreshSnapshot(raw: unknown, nonce: string): CindyPr
   if (!Array.isArray(payload.aliases)) return undefined;
   const env: Record<string, string> = Object.create(null);
   for (const [name, value] of Object.entries(payload.env)) {
-    if (!cindyRefreshEnvAllowed(name) || typeof value !== 'string') return undefined;
+    if (!aibertRefreshEnvAllowed(name) || typeof value !== 'string') return undefined;
     env[name] = value;
   }
-  const aliases: CindyAdapterAlias[] = [];
+  const aliases: AIbertAdapterAlias[] = [];
   const seen = new Set<string>();
   for (const alias of payload.aliases) {
     if (!alias || typeof alias !== 'object' || Array.isArray(alias)) return undefined;
@@ -72,7 +72,7 @@ function parseCindyProviderRefreshSnapshot(raw: unknown, nonce: string): CindyPr
     if (alias.remoteProviderId !== undefined && (typeof alias.remoteProviderId !== 'string' || !alias.remoteProviderId)) return undefined;
     if (alias.keyEnv !== undefined && (
       typeof alias.keyEnv !== 'string'
-      || !cindyRefreshEnvAllowed(alias.keyEnv)
+      || !aibertRefreshEnvAllowed(alias.keyEnv)
       || !Object.hasOwn(env, alias.keyEnv)
     )) return undefined;
     if (alias.models !== undefined && (!Array.isArray(alias.models) || alias.models.some((model: any) =>
@@ -87,8 +87,8 @@ function parseCindyProviderRefreshSnapshot(raw: unknown, nonce: string): CindyPr
   return { nonce, env, aliases };
 }
 
-async function registerCindyNativeProviderAdapters(pi: any, cacheRecovery?: any) {
-  let aliases: CindyAdapterAlias[] = [];
+async function registerAIbertNativeProviderAdapters(pi: any, cacheRecovery?: any) {
+  let aliases: AIbertAdapterAlias[] = [];
   try {
     const initial = JSON.parse(process.env.CINDY_PI_NATIVE_PROVIDER_ADAPTERS ?? '[]');
     if (Array.isArray(initial)) aliases = initial;
@@ -107,7 +107,7 @@ async function registerCindyNativeProviderAdapters(pi: any, cacheRecovery?: any)
     }
     return apis;
   }
-  function registerAliases(models: any[], currentAliases: CindyAdapterAlias[], ctx: any) {
+  function registerAliases(models: any[], currentAliases: AIbertAdapterAlias[], ctx: any) {
     if (!apis) throw new Error('Native provider adapter is unavailable');
     const { lazyStream, envApiKeyAuth, getApiProvider } = apis;
     for (const alias of currentAliases) {
@@ -262,12 +262,12 @@ async function registerCindyNativeProviderAdapters(pi: any, cacheRecovery?: any)
     }
   });
   return {
-    async refresh(snapshot: CindyProviderRefreshSnapshot, ctx: any, secretEnvNames: Set<string>) {
+    async refresh(snapshot: AIbertProviderRefreshSnapshot, ctx: any, secretEnvNames: Set<string>) {
       if (snapshot.aliases.length) await loadApis();
       // The host supplies the entire current dynamic-key snapshot, so deleted
       // provider/header keys disappear from both Pi and future bash children.
       for (const name of Object.keys(process.env)) {
-        if (cindyRefreshEnvAllowed(name) && !Object.hasOwn(snapshot.env, name)) {
+        if (aibertRefreshEnvAllowed(name) && !Object.hasOwn(snapshot.env, name)) {
           delete process.env[name];
           secretEnvNames.delete(name);
         }

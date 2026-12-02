@@ -6,7 +6,7 @@ import {
   parseProviderSharePeer,
   providerShareGuestPeer,
   type RemoteAgentFastPolicy,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { createLogger } from '../logger.js';
 import {
   createOverrideSettingsFile,

@@ -4,11 +4,11 @@ import {
   type SessionActivitySnapshot,
   type SessionInterruptionState,
   type SessionRightStatus,
-} from '@cindy/maker-shared/session-activity';
+} from '@aibert/maker-shared/session-activity';
 
 import type { AttentionKind } from '@/lib/sessionAttentionStore';
 
-export { resolveSessionRightStatus as resolveSidebarRightStatus } from '@cindy/maker-shared/session-activity';
+export { resolveSessionRightStatus as resolveSidebarRightStatus } from '@aibert/maker-shared/session-activity';
 
 /**
  * 会话行右侧状态档位：共享的五档之外，桌面端本地多一档「排队中」。

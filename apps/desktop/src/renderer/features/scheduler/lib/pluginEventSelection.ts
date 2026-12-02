@@ -3,7 +3,7 @@
  * 勾选插件本身 = 该插件的全部事件（不写 events，以后插件新增的事件也会触发）；
  * 只勾部分事件时写明列表；取消最后一个事件即移除该插件。字段条件（filters）界面不编辑，原样保留。
  */
-import type { SchedulePluginEventSource } from '@cindy/maker-scheduler/plugin-events';
+import type { SchedulePluginEventSource } from '@aibert/maker-scheduler/plugin-events';
 
 export interface PluginEventChoice {
   plugin: string;

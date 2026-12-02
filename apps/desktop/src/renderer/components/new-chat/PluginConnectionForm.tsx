@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { normalizePluginConnectionHost, parsePluginConnectionInput } from '@cindy/device-link';
+import { normalizePluginConnectionHost, parsePluginConnectionInput } from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';

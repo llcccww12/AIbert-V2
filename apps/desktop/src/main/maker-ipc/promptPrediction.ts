@@ -5,7 +5,7 @@
  * 失败静默返回 null，不 fallback 任何默认文案。
  */
 
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 
 import { dbToMakerAgentKind } from '../../shared/agentKindConversion.js';
 import { getResolvedMainLocale } from '../i18n.desktop.js';

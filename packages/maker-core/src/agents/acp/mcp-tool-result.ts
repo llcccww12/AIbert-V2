@@ -62,7 +62,7 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
  * Parses an ACP tool display/wire name into `{ serverName, toolName }`.
  *
  * Supports:
- * - `mcp__<server>__<tool>` (Cindy / Claude / normalized Antigravity MCP format)
+ * - `mcp__<server>__<tool>` (AIbert / Claude / normalized Antigravity MCP format)
  * - `mcp:<server>:<tool>`
  * - `mcp_<sanitizedServer>_<tool>` when `serverNames` is provided (un-normalized ACP agents)
  * - `<sanitizedServer>___<tool>` when `serverNames` is provided

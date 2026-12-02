@@ -12,21 +12,21 @@
 
 import { spawn } from 'node:child_process';
 import { app, BrowserWindow, webContents } from 'electron';
-import { parseGoalCommand } from '@cindy/maker-shared/goal-command';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { parseGoalCommand } from '@aibert/maker-shared/goal-command';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { MAKER_PUSH } from '../maker-ipc/channels.js';
 import { createLogger } from '../logger.js';
 import { t } from '../i18n.desktop.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { isTrustedAppRendererWindow } from '../security/trustedAppRenderer.js';
-import { createMakeDoctorCommand } from '../cindy-make/doctorCommand.js';
-import { createMakeToolchainEnvironment } from '../cindy-make/toolchainEnvironment.js';
-import { prepareCindyMakeEnvironment } from '../cindy-make/prepare.js';
-import { searchCindyUpstream } from '../cindy-make/upstreamQuery.js';
-import { resolveMakeRuntime } from '../cindy-make/runtimeVersion.js';
-import { makeToolRoot } from '../cindy-make/toolInstaller.js';
-import { makeSourceRoot, prepareCindySource } from '../cindy-make/sourcePreparation.js';
-import type { MakeDoctorReport } from '../../shared/cindyMakeDoctor.js';
+import { createMakeDoctorCommand } from '../personal-build/doctorCommand.js';
+import { createMakeToolchainEnvironment } from '../personal-build/toolchainEnvironment.js';
+import { prepareCindyMakeEnvironment } from '../personal-build/prepare.js';
+import { searchCindyUpstream } from '../personal-build/upstreamQuery.js';
+import { resolveMakeRuntime } from '../personal-build/runtimeVersion.js';
+import { makeToolRoot } from '../personal-build/toolInstaller.js';
+import { makeSourceRoot, prepareCindySource } from '../personal-build/sourcePreparation.js';
+import type { MakeDoctorReport } from '../../shared/aibertMakeDoctor.js';
 // type-only:不引入对 goal-host / learn-host 的运行时依赖(避免潜在 import 环),
 // 运行时实例由 bootstrap 经 deps.getGoalController / getLearnController 注入。
 import type { GoalController } from '../goal-host/controller.js';
@@ -388,7 +388,7 @@ export function registerBuiltinDesktopCommands(
         name,
         isVisible: () => false,
         description: () =>
-          t(name === 'cindy-make' ? 'cindyMake.description' : 'cindyMakeDoctor.description'),
+          t(name === 'cindy-make' ? 'aibertMake.description' : 'aibertMakeDoctor.description'),
         environment: (ctx) =>
           createMakeToolchainEnvironment(app.getPath('userData'), {
             forceManagedTools: ctx.forceManagedTools === true,

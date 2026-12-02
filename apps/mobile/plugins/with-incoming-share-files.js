@@ -23,7 +23,7 @@ function patchShareExtension(source) {
   );
   replace(
     "    let destinationURL = containerURL.appendingPathComponent(fileName)",
-    '    let directory = containerURL.appendingPathComponent("cindy-share-" + UUID().uuidString, isDirectory: true)\n    let destinationURL = directory.appendingPathComponent(fileName)',
+    '    let directory = containerURL.appendingPathComponent("aibert-share-" + UUID().uuidString, isDirectory: true)\n    let destinationURL = directory.appendingPathComponent(fileName)',
     2,
   );
   replace(
@@ -38,7 +38,7 @@ function patchShareExtension(source) {
   );
   replace(
     "      userDefaults.set(encoded, forKey: SHARE_INTO_DEFAULTS_KEY)\n      userDefaults.synchronize()",
-    '      do {\n        try IncomingShareSlot.write(encoded, group: appGroupId)\n        return true\n      } catch {\n        NSLog("[CindyShare] snapshot write failed (%ld)", (error as NSError).code)\n        return false\n      }',
+    '      do {\n        try IncomingShareSlot.write(encoded, group: appGroupId)\n        return true\n      } catch {\n        NSLog("[AIbertShare] snapshot write failed (%ld)", (error as NSError).code)\n        return false\n      }',
     1,
   );
   replace(
@@ -68,7 +68,7 @@ function patchShareExtension(source) {
     fs.readFileSync(
       path.join(
         __dirname,
-        "../modules/cindy-incoming-share/ios/IncomingShareSlot.swift",
+        "../modules/aibert-incoming-share/ios/IncomingShareSlot.swift",
       ),
       "utf8",
     )
@@ -77,13 +77,13 @@ function patchShareExtension(source) {
 
 function resolveShareScheme(config) {
   const raw = Array.isArray(config.scheme) ? config.scheme[0] : config.scheme;
-  return typeof raw === "string" && raw.trim() ? raw.trim() : "cindy";
+  return typeof raw === "string" && raw.trim() ? raw.trim() : "aibert";
 }
 
 function withIncomingShareFiles(config) {
   config = withStringsXml(config, (mod) => {
     mod.modResults = AndroidConfig.Strings.setStringItem(
-      [{ $: { name: "cindy_incoming_share_scheme", translatable: "false" }, _: resolveShareScheme(config) }],
+      [{ $: { name: "aibert_incoming_share_scheme", translatable: "false" }, _: resolveShareScheme(config) }],
       mod.modResults,
     );
     return mod;
@@ -100,11 +100,11 @@ function withIncomingShareFiles(config) {
     const folder = path.dirname(file);
     const infoPath = path.join(folder, 'Info.plist');
     const info = plist.parse(fs.readFileSync(infoPath, 'utf8'));
-    const displayName = config.name || 'Cindy';
+    const displayName = config.name || 'AIbert';
     info.CFBundleDisplayName = displayName;
     const attributes = info.NSExtension.NSExtensionAttributes;
     // Match exportable representations, including mixed shares and custom data.
-    // No TRUEPREDICATE: unsupported provider-only objects do not advertise Cindy.
+    // No TRUEPREDICATE: unsupported provider-only objects do not advertise AIbert.
     attributes.NSExtensionActivationRule = 'SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.data" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.url" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.text" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.directory" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "com.apple.property-list").@count == $item.attachments.@count).@count == extensionItems.@count';
     attributes.NSExtensionJavaScriptPreprocessingFile = 'incoming-share-webpage';
     fs.writeFileSync(infoPath, plist.build(info));

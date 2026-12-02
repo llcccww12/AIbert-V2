@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib';
 
-import type { ResponseObserverCtx } from '@cindy/anthropic-compat-proxy';
+import type { ResponseObserverCtx } from '@aibert/anthropic-compat-proxy';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {

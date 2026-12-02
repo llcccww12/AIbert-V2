@@ -6,5 +6,5 @@
 旧调用可直接使用新客户端；修复 `args` 丢失需要升级执行工具的客户端，无需服务端配套升级。
 工具定义在启动时固定，不在会话中途重排，也不改变 Slack 身份、账号访问检查或审批规则。
 
-实现与真实 MCP 入口回归：[Slack 网关](../../../packages/lizi-mcps/src/cindy_slackMcpServer.ts)、
-[网关测试](../../../packages/lizi-mcps/src/__tests__/cindy_slackMcpServer.test.ts)。
+实现与真实 MCP 入口回归：[Slack 网关](../../../packages/lizi-mcps/src/aibert_slackMcpServer.ts)、
+[网关测试](../../../packages/lizi-mcps/src/__tests__/aibert_slackMcpServer.test.ts)。

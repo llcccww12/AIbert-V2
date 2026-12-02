@@ -1,7 +1,7 @@
 import { modelAccountQuotaStatus, modelQuotaWarning } from './modelAccountQuotaStatus';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { subscriptionQuotaOverview } from '@cindy/maker-shared/subscription-selection';
+import { subscriptionQuotaOverview } from '@aibert/maker-shared/subscription-selection';
 import { Tip } from '@/components/ui/tooltip';
 import { MixedBalanceSummary, useMixedBalanceLookup } from './MixedBalance';
 import { useModelPickerAccount } from './ModelPickerAccount';

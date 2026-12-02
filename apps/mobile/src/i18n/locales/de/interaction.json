@@ -257,7 +257,7 @@
       "AUTH_NETWORK": "Der Autorisierungsdienst konnte nicht erreicht werden. Prüfe deine Netzwerkverbindung und versuche es erneut.",
       "AUTH_SERVICE_UNAVAILABLE": "Der Autorisierungsdienst ist vorübergehend nicht verfügbar. Versuche es später erneut.",
       "INLINE_INVALID": "Diese Konfiguration ist ungültig. Prüfe sie und versuche es erneut.",
-      "INLINE_UNAVAILABLE": "Diese Cindy-Version kann diese Konfiguration nicht im Chat speichern. Aktualisiere Cindy und versuche es erneut.",
+      "INLINE_UNAVAILABLE": "Diese AIbert-Version kann diese Konfiguration nicht im Chat speichern. Aktualisiere AIbert und versuche es erneut.",
       "SAVE_FAILED": "Diese Konfiguration konnte nicht gespeichert werden. Versuche es erneut.",
       "WINDOW_CLOSED": "Das Fenster, in dem die Einrichtung gestartet wurde, wurde geschlossen. Kehre zur Sitzung zurück und versuche es erneut.",
       "TARGET_UNAVAILABLE": "Dieses Plugin ist deaktiviert, deinstalliert oder nicht verfügbar. Prüfe das Plugin und versuche es erneut.",
@@ -284,7 +284,7 @@
       "embedded-frame": "Diese Felder befinden sich auf einer anderen Website, die in die Seite eingebettet ist. Prüfe, ob die Quelle vertrauenswürdig ist."
     },
     "agentControlled": "Der Agent hat diesen Bildschirm geöffnet. Prüfe vor dem Ausfüllen, ob du dich wirklich hier anmelden möchtest.",
-    "agentPicture": "Dieser Code stammt aus einem Screenshot des Agents, daher kann Cindy den ursprünglichen Bildschirm nicht sehen oder erkennen, wann du fertig bist. Prüfe, ob er zur gewünschten Anmeldeseite führt, und wähle nach dem Scannen „An Agent zurückgeben“.",
+    "agentPicture": "Dieser Code stammt aus einem Screenshot des Agents, daher kann AIbert den ursprünglichen Bildschirm nicht sehen oder erkennen, wann du fertig bist. Prüfe, ob er zur gewünschten Anmeldeseite führt, und wähle nach dem Scannen „An Agent zurückgeben“.",
     "error": {
       "decision": "Das hat nicht geklappt. Versuch es erneut.",
       "stale": "Der Bildschirm hat sich geändert. Verwende die neueste Version.",
@@ -297,14 +297,14 @@
       "expired": "Eingabeübergabe wegen zu langer Wartezeit beendet."
     },
     "failure": {
-      "permission": "Cindy kann die Oberfläche auf diesem Mac nicht lesen. Prüfe die Steuerungsberechtigung für die laufende Cindy-App. Die Steuerungsberechtigung findest du ab macOS 27.3 unter „System & App Protection Override“, auf älteren Versionen unter „Bedienungshilfen“. Darf Cindy nur ausgewählte Apps steuern, füge auch diese App hinzu.",
+      "permission": "AIbert kann die Oberfläche auf diesem Mac nicht lesen. Prüfe die Steuerungsberechtigung für die laufende AIbert-App. Die Steuerungsberechtigung findest du ab macOS 27.3 unter „System & App Protection Override“, auf älteren Versionen unter „Bedienungshilfen“. Darf AIbert nur ausgewählte Apps steuern, füge auch diese App hinzu.",
       "target_gone": "Das Zielfenster wurde geschlossen.",
       "unreadable": "Dieser Bildschirm kann nicht gelesen werden. Du kannst den Schritt auf dem Host-Computer abschließen und dann an den Agent zurückgeben.",
       "action_failed": "Diese Aktion hatte keine Wirkung. Prüfe den Bildschirm und versuche es erneut.",
       "timeout": "Eingabeübergabe wegen zu langer Wartezeit beendet.",
       "unsupported": "Dieser Computer unterstützt noch keine Eingabeübergabe.",
-      "origin_changed": "Die Seite hat sich geändert, bevor Cindy sie ausfüllen konnte. Es wurde nichts eingegeben. Prüfe die aktuelle Seite und versuche es erneut.",
-      "picture_unavailable": "Dieser Schritt konnte nicht als Bild angezeigt werden. Erlaube Cindy die Bildschirmaufnahme in den Systemeinstellungen und stelle sicher, dass das Fenster nicht minimiert ist.",
+      "origin_changed": "Die Seite hat sich geändert, bevor AIbert sie ausfüllen konnte. Es wurde nichts eingegeben. Prüfe die aktuelle Seite und versuche es erneut.",
+      "picture_unavailable": "Dieser Schritt konnte nicht als Bild angezeigt werden. Erlaube AIbert die Bildschirmaufnahme in den Systemeinstellungen und stelle sicher, dass das Fenster nicht minimiert ist.",
       "screen_locked": "Der Bildschirm dieses Computers ist gesperrt (auch der Ruhezustand des Displays sperrt ihn). Aktiviere und entsperre ihn und bitte den Agent dann, es erneut zu versuchen.",
       "nothing_to_fill": "Auf diesem Bildschirm ist keine Texteingabe nötig, daher macht der Agent selbstständig weiter."
     },
@@ -363,7 +363,7 @@
     },
     "agentNote": "Hinweis vom Agent: {{note}}",
     "picture": {
-      "hint": "Tippe auf eine Stelle im Bild und Cindy klickt auf dieselbe Stelle auf dem Host-Computer.",
+      "hint": "Tippe auf eine Stelle im Bild und AIbert klickt auf dieselbe Stelle auf dem Host-Computer.",
       "open": "Diesen Schritt anzeigen",
       "openHint": "Dieser Schritt kann nicht als Formular angezeigt werden. Das Bild wird verschlüsselt nur an dieses Gerät gesendet und nicht gespeichert.",
       "alt": "Bild des Zielfensters",
@@ -395,12 +395,12 @@
       "copyFailed": "Kopieren fehlgeschlagen. Versuch es erneut.",
       "openFailed": "Dieses Gerät kann den Link nicht öffnen. Speichere das Bild und wähle es im Scanner der App aus deinen Fotos aus.",
       "shareFailed": "Teilen konnte nicht geöffnet werden. Versuch es erneut.",
-      "hintLink": "Wenn du den Link hier öffnest, übernimmt die zuständige App die Anmeldung. Oder speichere das Bild und wähle es im Scanner der App aus deinen Fotos aus. Cindy fährt fort, sobald du angemeldet bist.",
-      "hint": "Speichere das Bild und wähle es im Scanner der App aus deinen Fotos aus oder scanne diesen Code mit einem anderen Gerät. Cindy fährt fort, sobald du angemeldet bist.",
+      "hintLink": "Wenn du den Link hier öffnest, übernimmt die zuständige App die Anmeldung. Oder speichere das Bild und wähle es im Scanner der App aus deinen Fotos aus. AIbert fährt fort, sobald du angemeldet bist.",
+      "hint": "Speichere das Bild und wähle es im Scanner der App aus deinen Fotos aus oder scanne diesen Code mit einem anderen Gerät. AIbert fährt fort, sobald du angemeldet bist.",
       "alt": "QR-Code auf dem Computer. Wenn du darauf tippst, wird der Code auf dem Computer angeklickt.",
       "loading": "QR-Code wird abgerufen…",
       "failed": "QR-Code konnte nicht abgerufen werden. Tippe, um es erneut zu versuchen.",
-      "scanned": "Gescannt. Bestätige auf deinem Smartphone, damit Cindy fortfahren kann."
+      "scanned": "Gescannt. Bestätige auf deinem Smartphone, damit AIbert fortfahren kann."
     }
   },
   "presentation": {
@@ -477,7 +477,7 @@
     "submissionMethodLabel": "Identität beim Einreichen",
     "identityGithubUser": "Mein GitHub-Konto @{{login}}",
     "identityGithubUserHint": "Du wirst auf GitHub als Autor eingetragen und kannst dieses Issue dort bearbeiten oder schließen",
-    "identityPlatform": "Offizieller Cindy-Bot @{{login}} (Standard)",
+    "identityPlatform": "Offizieller AIbert-Bot @{{login}} (Standard)",
     "identityPlatformHint": "Es muss kein GitHub-Konto eingerichtet werden. Der offizielle Bot erstellt das Issue, und du kannst im Text eine öffentliche Namensnennung hinzufügen",
     "publicNameLabel": "Öffentliche Namensnennung",
     "publicNameHint": "Diese Namensnennung erscheint öffentlich im Text des Issues",

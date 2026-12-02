@@ -6,7 +6,7 @@
  * Minimal input: one O/M acknowledged row; O is unreachable after the control-off.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 import { normalizeProviderGroupConfig, parseProviderGroupRemotePick } from '../../../shared/providerGroup.js';
 import type { GroupContinuityGrant } from '../../../shared/providerGroupContinuity.js';
 import { createGroupContinuityClient } from '../../provider-group/continuityClient.js';

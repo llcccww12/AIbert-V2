@@ -1,4 +1,4 @@
-import { stripChatQuoteMarkerLines } from '@cindy/maker-shared/chat-quotes';
+import { stripChatQuoteMarkerLines } from '@aibert/maker-shared/chat-quotes';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { i18n } from '@/i18n';
 import { categorizeMobileAttachment, extractRemoteFileExt, mergeAttachmentsWithinLimit, mimeTypeForMobileAttachment } from './attachments';

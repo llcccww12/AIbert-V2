@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 import type { DevProfileKind } from './devCliFlags.js';
 import type { DesktopRuntimeKind } from './hostDelegationEnv.js';
 import { withLocalProfileMigrationStartupBarrier } from './localProfileDataMigration.js';
@@ -41,7 +41,7 @@ export interface DesktopDevInstanceRecord {
   commit: string | null;
   mode: DesktopDevMode;
   /** 构建区域；共享 userData 启动器据此拒绝跨区域 passive 预览。 */
-  region: CindyRegion;
+  region: AppRegion;
   passive: boolean;
   /** 解析后是否真的落在独立纪元沙箱。不是「有 userData 覆写」。 */
   isolated: boolean;
@@ -69,7 +69,7 @@ export interface BeginDesktopDevInstanceOptions {
   rootDir: string;
   commit?: string | null;
   mode?: DesktopDevMode;
-  region?: CindyRegion;
+  region?: AppRegion;
   passive: boolean;
   isolated: boolean;
   isolationIntent?: boolean;

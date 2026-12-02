@@ -16,7 +16,7 @@ import {
   forEachInlineBase64DataUrl,
   replaceInlineBase64DataUrls,
   type InlineBase64DataUrlOptions,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 import { CodexHistoryRecoveryRequiredError } from './history-recovery.js';
 
 /** 与 compaction-storm 同族的终态 reason：磁盘实测活尾巴过大，不是普通 timeout。 */

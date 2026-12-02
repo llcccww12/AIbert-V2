@@ -1,4 +1,4 @@
-import type { HostConnectionApi, HostConnectionState } from '@cindy/maker-shared/host-event-stream';
+import type { HostConnectionApi, HostConnectionState } from '@aibert/maker-shared/host-event-stream';
 
 export type HostRecoveryView = HostConnectionState & { restoring: boolean; failed: boolean };
 

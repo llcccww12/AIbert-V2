@@ -3,7 +3,7 @@
  * 关键外部契约, 防止重构 / 加渠道时静默漂移:
  *   - session id 格式 `feishu_{botAppId}_{openId}`(决定老用户能否续上历史会话)
  *   - sessions 表渠道专属列(feishuBotAppId / feishuOpenId)与 source='feishu'
- *   - vendorOptions { feishuChatId, source:'feishu' }(决定 cindy_feishu_bot
+ *   - vendorOptions { feishuChatId, source:'feishu' }(决定 aibert_feishu_bot
  *     MCP 注入, 见 lizi-mcps providers.ts isEnabled 门控)
  *   - 默认 title / ack emoji
  *   - 群 lane prepareAgentTurnText: 拉取最近历史 + 不使用辅助模型 + 失败通知 owner
@@ -70,8 +70,8 @@ import type {
   FeishuRecentChatMessage,
   IMMessageEvent,
   IMStatus,
-} from '@cindy/im';
-import { FEISHU_MERGE_FORWARD_PLACEHOLDER, QUOTE_AS_REQUEST_NOTE } from '@cindy/im';
+} from '@aibert/im';
+import { FEISHU_MERGE_FORWARD_PLACEHOLDER, QUOTE_AS_REQUEST_NOTE } from '@aibert/im';
 import { getResolvedMainLocale, setMainLocale } from '../../../i18n.desktop';
 import { buildFeishuAdapter, feishuToolsHint } from '../adapter';
 import { formatHistoryTime } from '../groupContext';
@@ -209,7 +209,7 @@ describe('feishu ImChannelAdapter characterization', () => {
     });
   });
 
-  it('vendorOptions 注入 feishuChatId + source=feishu(cindy_feishu_bot MCP 门控)', () => {
+  it('vendorOptions 注入 feishuChatId + source=feishu(aibert_feishu_bot MCP 门控)', () => {
     expect(adapter.buildVendorOptions('ou_xyz')).toEqual({
       feishuChatId: 'ou_xyz',
       source: 'feishu',
@@ -554,7 +554,7 @@ describe('feishu group lane adapter hooks', () => {
       })]),
     );
     const desktop = await adapter.prepareAgentTurnText?.(groupEvent());
-    expect(desktop?.agentText).toContain('cindy_group_history');
+    expect(desktop?.agentText).toContain('aibert_group_history');
   });
 
   it('prepareAgentTurnText: 群主流 @ 开新话题时按 groupContextLane(群主流)拉上下文', async () => {
@@ -833,7 +833,7 @@ describe('feishu group lane adapter hooks', () => {
 
   it('channelNoteSourceFor: 私聊给 chat_id; 群 lane 给群 id、群名与发言人 open_id; 都点名本轮可用的渠道工具', async () => {
     const toolsHint = feishuToolsHint('feishu');
-    expect(toolsHint).toContain('cindy_feishu_bot');
+    expect(toolsHint).toContain('aibert_feishu_bot');
     expect(feishuToolsHint('lark')).toContain('Lark Open API');
     expect(
       await adapter.channelNoteSourceFor?.(

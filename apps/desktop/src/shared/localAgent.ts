@@ -1,4 +1,4 @@
-import { BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 
 /** Local settings projection. This does not expose bearer credentials or native session ids. */
 export interface LocalAgentConnection {

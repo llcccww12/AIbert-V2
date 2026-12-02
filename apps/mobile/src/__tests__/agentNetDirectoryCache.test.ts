@@ -10,7 +10,7 @@
  * - tier：unit，真实证书与校验，存储在内存里；每个用例重新加载模块一次，模拟冷启动后空的「已验证」记录。
  */
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { DeviceView } from '@cindy/agent-net-protocol';
+import type { DeviceView } from '@aibert/agent-net-protocol';
 import { createPrivateNetwork, generateIdentity, issueCertificate } from '../../../../packages/agent-net-relay/src/index.js';
 
 const stored = vi.hoisted(() => new Map<string, string>());

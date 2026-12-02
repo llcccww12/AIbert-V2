@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import { isCanonicalBase64 } from '@cindy/maker-shared';
+import { isCanonicalBase64 } from '@aibert/maker-shared';
 import { MAX_TRACE_FILE_BYTES, MAX_TRACE_TOTAL_BYTES, TRACE_ARTIFACT_NAMES } from './artifacts';
 
 function requireValue(condition: unknown, message: string): asserts condition {

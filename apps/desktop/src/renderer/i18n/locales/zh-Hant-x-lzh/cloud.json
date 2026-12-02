@@ -1,10 +1,10 @@
 {
   "settings": {
     "wechatBot": {
-      "introOnHost": "連後，君遣此微信連線之私訊，將入 {{name}} 上之 Cindy。授權網頁由騰訊所供，頁中或現 OpenClaw。"
+      "introOnHost": "連後，君遣此微信連線之私訊，將入 {{name}} 上之 AIbert。授權網頁由騰訊所供，頁中或現 OpenClaw。"
     },
     "devices": {
-      "deleteCloudMessage": "此乃雲端 Cindy。刪之則與帳號相離，不可遠用，待其主於 Cindy 中重登此雲端 Cindy 乃復；任務與檔案皆存。"
+      "deleteCloudMessage": "此乃雲端 AIbert。刪之則與帳號相離，不可遠用，待其主於 AIbert 中重登此雲端 AIbert 乃復；任務與檔案皆存。"
     }
   },
   "login": {
@@ -43,15 +43,15 @@
     "storageDiskLabel": "磁碟空間",
     "storageDiskUnknown": "未能讀磁碟之容量，請再試。",
     "storageTitle": "{{name}} 之儲藏",
-    "storageDescription": "資料庫與媒體快取皆存於雲端，磁碟容量有定。Cindy 不自刪歷史記錄。",
+    "storageDescription": "資料庫與媒體快取皆存於雲端，磁碟容量有定。AIbert 不自刪歷史記錄。",
     "storageDisk": "已用 {{used}}，共 {{total}}，餘 {{free}}",
     "storageDiskLow": "磁碟所餘不足 10%，用盡則不能運作。",
     "storageCleanupTitle": "清理與維護",
     "wecomGroupHint": "用於自運完成之告。請貼企業微信群機器人之 Webhook URL，URL 將加密存於 {{name}}。",
     "imReadFailed": "未能讀新言談配置，請察連線後再試。",
     "imReadTooLarge": "配置過大，不能讀之。",
-    "title": "雲端 Cindy 規制",
-    "choose": "擇欲設之雲端 Cindy",
+    "title": "雲端 AIbert 規制",
+    "choose": "擇欲設之雲端 AIbert",
     "open": "啟規制",
     "offline": "未連",
     "unsupported": "雲端服務尚未開放客戶端接入規制。現有網頁規制仍可用。",
@@ -91,7 +91,7 @@
     "authConnected": "已連",
     "authDisconnected": "未連",
     "cliDetect": {
-      "groupLabel": "察得雲端 Cindy 上之 CLI",
+      "groupLabel": "察得雲端 AIbert 上之 CLI",
       "action": "用其名籍",
       "hintLoggedIn": "察得 {{cli}} 已登門，可用其名籍連之",
       "hintInstalled": "察得已裝 {{cli}}"
@@ -107,18 +107,18 @@
     "instance": {
       "upgradeNow": "即刻更新",
       "upgradeConfirmTitle": "更新「{{name}}」乎？",
-      "upgradeConfirm": "更新雲端 Cindy",
+      "upgradeConfirm": "更新雲端 AIbert",
       "upgradeDescription": "俟無差事方行時乃始，更新之際暫不可用。",
       "upgradeQueued": "更新已排定，俟無差事方行時乃始。",
-      "title": "雲端 Cindy",
+      "title": "雲端 AIbert",
       "refresh": "重察狀態",
       "wake": "喚醒",
       "sleep": "休眠",
       "sleepTitle": "令「{{name}}」休眠乎？",
       "sleepBody": "休眠之後，遠端連線、IM 機器人與定時差事皆止；喚醒則續行。",
-      "sleepConfirm": "休眠雲端 Cindy",
+      "sleepConfirm": "休眠雲端 AIbert",
       "currentVersion": "今之版本",
-      "versionSource": "與此機 Cindy 各自更新",
+      "versionSource": "與此機 AIbert 各自更新",
       "availableVersion": "可用之更新",
       "unknown": "未詳",
       "revisionAvailable": "有新版",
@@ -225,21 +225,21 @@
       "wakeAfterUpdate": "更新畢乃可喚醒"
     },
     "onboarding": {
-      "subtitle": "領取、掌理君之雲端 Cindy",
-      "preview": "互動先覽 · 用模擬資料，不真立雲端 Cindy",
-      "loading": "方讀君之雲端 Cindy…",
-      "emptyTitle": "尚無雲端 Cindy",
+      "subtitle": "領取、掌理君之雲端 AIbert",
+      "preview": "互動先覽 · 用模擬資料，不真立雲端 AIbert",
+      "loading": "方讀君之雲端 AIbert…",
+      "emptyTitle": "尚無雲端 AIbert",
       "emptyDescription": "領取之後，見於「我之裝置」，可如他裝置般遠端操控。",
-      "claim": "領取雲端 Cindy",
-      "defaultNameSole": "雲端 Cindy",
-      "readFailed": "未能讀雲端 Cindy，請再試。",
+      "claim": "領取雲端 AIbert",
+      "defaultNameSole": "雲端 AIbert",
+      "readFailed": "未能讀雲端 AIbert，請再試。",
       "loginFailed": "登入頁未能開啟，請察系統瀏覽器之設定",
       "needsLogin": "須登入",
       "wakeAndLogin": "喚醒並重登",
       "asleepNeedsLogin": "已休眠 · 須重登",
       "ready": "已備",
-      "starting": "方啟雲端 Cindy…",
-      "initialize": "登入雲端 Cindy",
+      "starting": "方啟雲端 AIbert…",
+      "initialize": "登入雲端 AIbert",
       "reopenLogin": "重開登入頁",
       "openSettings": "規制",
       "loginDescription": "於瀏覽器以今之名籍登入",
@@ -252,24 +252,24 @@
       "claimNotDone": "領取未成",
       "claimUnreadable": "其果尚未確認，可察原操作之果。",
       "capacity": "已用 {{used}} / {{limit}} 台",
-      "capacityRemaining": "尚可再領 {{n}} 台。新之雲端 Cindy 須另行登入，現有者不受影響。",
+      "capacityRemaining": "尚可再領 {{n}} 台。新之雲端 AIbert 須另行登入，現有者不受影響。",
       "capacityFull": "已達上限，如需更多，請告管理員調整。",
       "claimAnother": "再領一台",
-      "claimAnotherTitle": "再領雲端 Cindy 一台",
-      "claimAnotherBody": "將為君新立雲端 Cindy 一台，與現有者互不相擾。新者須先登入，方可用之。"
+      "claimAnotherTitle": "再領雲端 AIbert 一台",
+      "claimAnotherBody": "將為君新立雲端 AIbert 一台，與現有者互不相擾。新者須先登入，方可用之。"
     },
     "authNotDone": "授權未成",
     "authChecking": "方授權…",
     "authProgressUnreadable": "授權進度讀之未成，請再試。",
     "mcpRemoveBody": "除之，則 {{name}} 上所存之 Token 與請求標頭將一併刪去。",
     "refusal": {
-      "CLOUD_SETTINGS_ACCESS_DENIED": "此帳號尚未獲准使用雲端 Cindy，請告管理員開通。",
-      "CLOUD_SETTINGS_MEMBER_SUSPENDED": "此帳號之雲端 Cindy 已停用，或授權已屆期；資料仍存。請告管理員。",
-      "CLOUD_SETTINGS_ADMISSION_CLOSED": "所屬企業暫不發放新之雲端 Cindy，請告管理員。",
-      "CLOUD_SETTINGS_ADMISSION_NOT_LISTED": "此帳號尚未獲准領取雲端 Cindy，請告管理員列入名單。",
-      "CLOUD_SETTINGS_ADMISSION_FULL": "所屬企業之雲端 Cindy 數已達上限，請告管理員。",
-      "CLOUD_SETTINGS_QUOTA_EXCEEDED": "此帳號之雲端 Cindy 數已達上限，請告管理員調整。",
-      "CLOUD_SETTINGS_INSTANCE_TRANSFERRED": "此雲端 Cindy 已轉交他人，不可復喚醒。如仍需之，請告管理員。",
+      "CLOUD_SETTINGS_ACCESS_DENIED": "此帳號尚未獲准使用雲端 AIbert，請告管理員開通。",
+      "CLOUD_SETTINGS_MEMBER_SUSPENDED": "此帳號之雲端 AIbert 已停用，或授權已屆期；資料仍存。請告管理員。",
+      "CLOUD_SETTINGS_ADMISSION_CLOSED": "所屬企業暫不發放新之雲端 AIbert，請告管理員。",
+      "CLOUD_SETTINGS_ADMISSION_NOT_LISTED": "此帳號尚未獲准領取雲端 AIbert，請告管理員列入名單。",
+      "CLOUD_SETTINGS_ADMISSION_FULL": "所屬企業之雲端 AIbert 數已達上限，請告管理員。",
+      "CLOUD_SETTINGS_QUOTA_EXCEEDED": "此帳號之雲端 AIbert 數已達上限，請告管理員調整。",
+      "CLOUD_SETTINGS_INSTANCE_TRANSFERRED": "此雲端 AIbert 已轉交他人，不可復喚醒。如仍需之，請告管理員。",
       "CLOUD_SETTINGS_TRANSFER_IN_PROGRESS": "轉交之檔案正在複製，數分鐘後復可用。"
     },
     "piKernel": {
@@ -277,7 +277,7 @@
       "selectionInvalid": "所選 Pi 版本不可用，請安裝一版以復原。",
       "current": "今版本：{{version}}",
       "notInstalled": "尚未裝 Pi 版本",
-      "restartRequired": "裝後請重啟 Cindy 後臺服務。",
+      "restartRequired": "裝後請重啟 AIbert 後臺服務。",
       "refresh": "刷新",
       "source": "來源",
       "official": "官方",

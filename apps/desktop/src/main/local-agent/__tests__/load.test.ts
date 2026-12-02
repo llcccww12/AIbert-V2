@@ -4,7 +4,7 @@
  * ordinary task leases; completion/close releases load. Fake time, no account or model.
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import { createLocalAgentLoadRegistry } from '../load.js';
 import { createLocalAgentGroupRouteResolver, localAgentResumeId, readLocalAgentResumeId } from '../groupRoute.js';
 import { createProviderGroupRemoteClient } from '../../provider-group/remoteClient.js';

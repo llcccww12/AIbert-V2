@@ -1,7 +1,7 @@
 import { readGithubTokenDetailed } from './githubToken.desktop.js';
 import { glabCliTokenSource } from './glabCliTokenSource';
 import { createGitlabTokenChain, gitlabPluginToken } from './gitlabTokenChain';
-import { getGhostSetupChangeBus } from '../cindy-brain/ghostSetupChangeBus.js';
+import { getGhostSetupChangeBus } from '../plugin-runtime/ghostSetupChangeBus.js';
 import { createPluginLogicalIdentity, pluginInstallStoragePart, pluginNewInstallRelId } from '../../shared/pluginIdentity.js';
 import {
   activeOwnerScopeKey,
@@ -36,9 +36,9 @@ import { manageSessionPrs } from './manageSessionPrs';
  */
 
 import { app, BrowserWindow, ipcMain } from 'electron';
-import type { Schedule } from '@cindy/maker-scheduler';
-import { GithubClient } from '@cindy/github-client';
-import { prStatusKey, isPrHost, parseSessionPrUrl, sessionPrUrl } from '@cindy/maker-shared';
+import type { Schedule } from '@aibert/maker-scheduler';
+import { GithubClient } from '@aibert/github-client';
+import { prStatusKey, isPrHost, parseSessionPrUrl, sessionPrUrl } from '@aibert/maker-shared';
 import { getScheduleWebhookHost } from '../scheduler-host/webhook/runtime';
 import { GITHUB_EVENT_CACHE_TTL_MS, type GithubPrRefresh } from '../scheduler-host/webhook/github';
 import { cachedGithubPrHeads, refreshGithubPrEvents } from './githubPrEvents';
@@ -58,7 +58,7 @@ import {
   resolveGithubItem,
 } from './githubReadHost';
 import type { GithubReadService } from './githubReadService';
-import type { GithubReadMethod } from '@cindy/maker-shared';
+import type { GithubReadMethod } from '@aibert/maker-shared';
 import { optionalNullableString, requireString, throwIpcError } from '../utils/ipcValidate';
 import { registerGithubSetupIpc } from './githubSetupIpc.js';
 import { GitContextService } from './GitContextService.js';

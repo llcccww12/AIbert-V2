@@ -1,6 +1,6 @@
 /** Links private bot notification receipts to their original Cindy session, independently of /ctr. */
 import { and, eq } from 'drizzle-orm';
-import type { FeishuIM, IMMessageEvent } from '@cindy/im';
+import type { FeishuIM, IMMessageEvent } from '@aibert/im';
 import { getDbClient } from '../../localDb/client/current';
 import { imNotificationOrigins, sessions } from '../../localDb/schema';
 import { createLogger } from '../../logger';

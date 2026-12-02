@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CindyAuthClient } from '@cindy/auth-client';
+import { AIbertAuthClient } from '@aibert/auth-client';
 import { withProviderResponseDiagnostics } from '../authProviderResponse';
 import { mapLoginProvidersLoadFailure } from '../authStartupGate';
 import { loginPreparingErrorState } from '../../shared/authIpc';
@@ -9,7 +9,7 @@ import { loginPreparingErrorState } from '../../shared/authIpc';
 function setup(body: string, status = 418, headers: Record<string, string> = {}) {
   const report = vi.fn();
   const fetch = vi.fn(async () => new Response(body, { status, headers }));
-  const client = new CindyAuthClient({
+  const client = new AIbertAuthClient({
     baseUrl: 'https://auth.example.com', region: 'global', deviceId: 'test', clientType: 'desktop',
     fetch: withProviderResponseDiagnostics(fetch, report),
   });

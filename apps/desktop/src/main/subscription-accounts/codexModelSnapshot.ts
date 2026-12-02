@@ -6,7 +6,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { replaceFile } from '../utils/replaceFile.js';
 import { mapCodexModelsToCatalog } from '../maker-host/codexModelMapping.js';
-import type { CatalogModel } from '@cindy/model-providers';
+import type { CatalogModel } from '@aibert/model-providers';
 
 function snapshotPath(slot: string): string {
   return ownerScopedUserDataPath('model-discovery', `codex-pool-${slot}.json`);

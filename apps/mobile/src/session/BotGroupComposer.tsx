@@ -15,7 +15,7 @@ import type { TextInputInstance } from 'react-native';
  * 群聊输入框（对照桌面 BotGroupComposer.tsx，docs/product-rules/bot-group-chat.md §4.1 / §7.2 / §8）。
  *
  * 输入 `@` 在输入框上方弹出点名候选，第一项固定是「所有人」。发送时以正文重新解析点名
- * （与桌面同一套规则，见 @cindy/maker-shared/botGroupMentions），clientId 作为幂等键：同一段
+ * （与桌面同一套规则，见 @aibert/maker-shared/botGroupMentions），clientId 作为幂等键：同一段
  * 文字、点名目标和附件未变时重试沿用同一个 clientId。支持附件时，「+」打开附件面板。
  */
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
@@ -24,7 +24,7 @@ import { randomUUID } from 'expo-crypto';
 import { Camera, Circle, CircleCheck, Folder, Image as ImageIcon, Plus, Square, Users } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useConfirmLeaveWhileUploading } from '@/session/useConfirmLeaveWhileUploading';
-import { BOT_GROUP_MESSAGE_MAX_CHARS, type BotGroupMemberView, type BotGroupMention } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_MESSAGE_MAX_CHARS, type BotGroupMemberView, type BotGroupMention } from '@aibert/maker-shared/botGroupChat';
 import {
   ambiguousBotGroupMentionLabels,
   filterBotGroupMentionCandidates,
@@ -34,13 +34,13 @@ import {
   resolveBotGroupMentions,
   retainBotGroupTrackedMentions,
   type BotGroupTrackedMention,
-} from '@cindy/maker-shared/botGroupMentions';
-import { createBotGroupMemberSearch } from '@cindy/maker-shared/botGroupMemberSearch';
+} from '@aibert/maker-shared/botGroupMentions';
+import { createBotGroupMemberSearch } from '@aibert/maker-shared/botGroupMemberSearch';
 import {
   chatGroupMentionRoster,
   isActiveBotGroupMember,
   type BotGroupComposerPlanState,
-} from '@cindy/maker-shared/botGroupPresentation';
+} from '@aibert/maker-shared/botGroupPresentation';
 import { Text } from '@/components/AppText';
 import { PaperPlaneIcon } from '@/components/PaperPlaneIcon';
 import { mobileInteractionStyles } from '@/components/mobileInteractionStyles';

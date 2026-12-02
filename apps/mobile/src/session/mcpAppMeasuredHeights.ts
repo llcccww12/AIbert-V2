@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { McpAppMeasuredHeights } from '@cindy/maker-shared/mcp-app-controller';
+import { McpAppMeasuredHeights } from '@aibert/maker-shared/mcp-app-controller';
 import { getMobileAuthOwner, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
 
 const listeners = new Set<() => void>();
@@ -17,7 +17,7 @@ function activate() {
   const owner = getMobileAuthOwner();
   current?.dispose();
   loaded = false;
-  const key = owner.accountKey && `cindy.mobile.mcpAppHeights.v1.${owner.accountKey}`;
+  const key = owner.accountKey && `aibert.mobile.mcpAppHeights.v1.${owner.accountKey}`;
   current = new McpAppMeasuredHeights(undefined, snapshot => {
     if (!key || owner !== getMobileAuthOwner()) return;
     writing = AsyncStorage.setItem(key, JSON.stringify(snapshot)).catch(() => {});

@@ -51,7 +51,7 @@ vi.mock('@/device-link/DeviceLinkContext', () => ({
 }));
 import { useRemoteProjectAliases } from '@/session/useRemoteProjectAliases';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
-import { remoteProjectAlias } from '@cindy/maker-shared/mobile-home';
+import { remoteProjectAlias } from '@aibert/maker-shared/mobile-home';
 let view: ReadonlyMap<string, string>;
 let root: ReturnType<typeof createRoot>;
 function Probe({ ids = ['a'] }: { ids?: string[] }) {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { DeviceLinkError, type InvokeResultPayload } from '@cindy/device-link';
+import { DeviceLinkError, type InvokeResultPayload } from '@aibert/device-link';
 import scheduleUnsupportedReceipts from '../../../../../host/src/test-support/schedule-unsupported-receipts.json';
 import { createMainI18n } from '../../i18n.js';
 import { createSchedulerRemoteDeps } from '../schedulerDevices.js';
@@ -42,7 +42,7 @@ describe('desktop scheduler cross-device transport', () => {
     const remote = createSchedulerRemoteDeps({ invoke, captureAccess: () => () => {}, listDevices: async () => [],
       captureInvocationGuard: () => getPluginHostToolCaller()?.assertCurrent });
     const result = runPluginHostToolCall({ caller: { kind: 'plugin', pluginId: 'reader', dataOwnerId: 'owner', ownerGeneration: 1 },
-      server: 'cindy_scheduler', tool: 'schedule_delete', argsJson: '["schedule"]',
+      server: 'aibert_scheduler', tool: 'schedule_delete', argsJson: '["schedule"]',
       assertCurrent: () => { if (!enabled) throw new Error('PERMISSION_DENIED'); } }, () => remote.invoke('other', 'delete', ['schedule']));
     enabled = false; connect();
     await expect(result).rejects.toThrow('PERMISSION_DENIED');

@@ -19,7 +19,7 @@
     "version": "バージョン {{version}}",
     "notesLabel": "更新内容",
     "updateNow": "今すぐ更新",
-    "permissionTitle": "Cindy にアプリのインストールを許可",
+    "permissionTitle": "AIbert にアプリのインストールを許可",
     "permissionBody": "システム設定で許可して戻ると、更新が自動的に続きます。",
     "grantAndUpdate": "許可して更新",
     "deniedTitle": "インストールがまだ許可されていません",

@@ -399,7 +399,7 @@ function validateProvider(p: Provider, allowEmptyModalities = false): void {
   validateMediaModels(p.id, 'videoModels', p.videoModels, 'videoDefaults', p.videoDefaults, allowEmptyModalities);
   // 向量清单同一套规则(PR #1707 review):不校验的话,远端把 embeddingModels 写成
   // 对象、给重复/空 id、或让 embeddingDefaults 指向清单外型号,都能通过
-  // parseCatalog();前一种随后在 deriveCindyMediaConfig 的 for...of 里抛错,被上层
+  // parseCatalog();前一种随后在 deriveAIbertMediaConfig 的 for...of 里抛错,被上层
   // 降级成空清单 —— 表现是所有插件向量请求变 NO_CANDIDATE,而真正的坏数据在目录里。
   validateMediaModels(
     p.id,

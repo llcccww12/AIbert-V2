@@ -182,8 +182,8 @@ UI 证据位于 `artifacts/ui-check/subscription-fast-FsIswe/`：`summary.json` 
 
 ```sh
 pnpm --filter desktop run typecheck
-pnpm --filter @cindy/model-providers run build
-pnpm --filter @cindy/device-link run build
+pnpm --filter @aibert/model-providers run build
+pnpm --filter @aibert/device-link run build
 pnpm check:i18n
 pnpm check:i18n-glossary
 pnpm ui:check --page subscription-fast --case all --theme all --locale zh-CN --engine chromium

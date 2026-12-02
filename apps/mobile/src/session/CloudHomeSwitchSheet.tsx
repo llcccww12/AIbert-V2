@@ -17,7 +17,7 @@ import {
   parseCompanionCloudRemoteTargets,
   type CompanionCloudRemoteActionResult,
   type CompanionCloudRemoteTarget,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { Text } from '@/components/AppText';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { useThemedStyles, type ThemeColors } from '@/theme';

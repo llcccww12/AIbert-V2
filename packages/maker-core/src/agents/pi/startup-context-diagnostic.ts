@@ -1,7 +1,7 @@
 import { execFile, type ChildProcess } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import { PI_GLOBAL_CONTEXT_FILE_NAMES } from './global-context.js';
 
 const SF_DATALESS = 0x40000000;

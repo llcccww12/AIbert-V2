@@ -245,7 +245,7 @@ test('every engine the Host assembles skips the Skills the user disabled and get
  */
 test('every engine the Host assembles gets the desktop runtime config: product prompt, answer delivery, flags and live memory settings', { timeout: TEST_TIMEOUT_MS }, async t => {
   t = lifoCleanup(t);
-  const { ANSWER_DELIVERY_PROMPT, PI_ANSWER_DELIVERY_PROMPT } = await import('@cindy/maker-shared/rich-answer-guide');
+  const { ANSWER_DELIVERY_PROMPT, PI_ANSWER_DELIVERY_PROMPT } = await import('@aibert/maker-shared/rich-answer-guide');
   const { DEFAULT_MODEL_COMPACTION_PCT } = await import('../../../desktop/src/shared/modelContextLimit.ts');
   const { writeMemorySetting, readMemorySettings } = await import('../../../desktop/src/main/maker-host/memory-settings-store.ts');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-host-agent-graph-'));

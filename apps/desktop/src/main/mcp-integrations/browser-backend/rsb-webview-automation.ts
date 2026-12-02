@@ -2,7 +2,7 @@ import type {
   BrowserActRequest,
   BrowserControlRequest,
   BrowserElementQuery,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 import type { WebContents } from 'electron';
 
 interface AutomationLogger {

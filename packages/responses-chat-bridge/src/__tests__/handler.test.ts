@@ -663,7 +663,7 @@ describe('createResponsesChatHandler', () => {
   it('answers an unsupported-feature error from another module copy with a terminal 400 (#9344)', async () => {
     const translate = await import('../translate-request.js');
     const spy = vi.spyOn(translate, 'translateResponsesRequestWithContext').mockImplementation(() => {
-      // 另一份 @cindy/model-compat 实例抛出的同名错误:instanceof 不成立,name 成立。
+      // 另一份 @aibert/model-compat 实例抛出的同名错误:instanceof 不成立,name 成立。
       throw Object.assign(
         new Error('Responses feature is not supported by the Chat Completions bridge: input[1].content'),
         { name: 'UnsupportedResponsesFeatureError' },

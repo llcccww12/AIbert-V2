@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { isMissing } from '../../../desktop/src/main/concurrentInstanceScan.js';
-import { classifyGhostDirEntry } from '../../../desktop/src/main/cindy-brain/ghostContentTree.js';
-import { GhostInstallReceiptStore } from '../../../desktop/src/main/cindy-brain/ghostInstallReceipt.js';
+import { classifyGhostDirEntry } from '../../../desktop/src/main/plugin-runtime/ghostContentTree.js';
+import { GhostInstallReceiptStore } from '../../../desktop/src/main/plugin-runtime/ghostInstallReceipt.js';
 import { readInstalledGhostManifestSnapshotAsync } from '../../../desktop/src/main/installedGhostManifest.js';
 import { listLegacyOwnerProjectionRoots } from '../../../desktop/src/main/ownerProjectionRoots.js';
 import { GHOST_MANIFEST_FILE, GHOST_MANIFEST_MAX_BYTES, isValidGhostId, type InstalledGhost } from '../../../desktop/src/shared/ghost.js';

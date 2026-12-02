@@ -63,7 +63,7 @@
 ## IM 入口声明 `imEntrance`
 
 manifest 顶层 `imEntrance: true`（需同时声明 `agent.tasks` 与 `agent.targets`；桌面与
-`@cindy/plugin-protocol` 两个 manifest reader 同一规则）只影响展示：已启用的此类插件出现在
+`@aibert/plugin-protocol` 两个 manifest reader 同一规则）只影响展示：已启用的此类插件出现在
 「设置 → IM 机器人」的「插件」分栏（打开插件页），「项目与模型」在没开官方机器人时也显示；本地模式
 没有官方分栏时，这一块随「插件」分栏显示。不新增权限项，加上它的插件更新不产生新的安装确认；
 旧 Host 把它当未知字段保留。新包继续严格校验，历史清单保留此前同名扩展的原值，界面只识别

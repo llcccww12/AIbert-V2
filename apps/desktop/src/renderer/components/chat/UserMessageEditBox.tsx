@@ -33,7 +33,7 @@ import {
   leadingSlashCommandRange,
   restoreSlashCommandRuntimeAlias,
   slashCommandRangeCoversToken,
-} from '@cindy/maker-shared/composer-palette';
+} from '@aibert/maker-shared/composer-palette';
 import { cn } from '@/lib/utils';
 import { ListComposerTextarea } from '@/components/new-chat/ListComposerTextarea';
 import { toast } from '@/lib/toast';

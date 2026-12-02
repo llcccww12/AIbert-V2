@@ -274,7 +274,7 @@ describe('review artifact fingerprint', () => {
     );
     await fs.mkdir(path.dirname(sourceFile), { recursive: true });
     await fs.mkdir(path.dirname(dependencyFile), { recursive: true });
-    await fs.writeFile(manifest, '{"name":"@cindy/maker-core"}');
+    await fs.writeFile(manifest, '{"name":"@aibert/maker-core"}');
     await fs.writeFile(sourceFile, 'export const value = 1;');
     await fs.link(sourceFile, dependencyFile);
     const unrelatedFile = path.join(workspace, 'outside-package.txt');
@@ -300,7 +300,7 @@ describe('review artifact fingerprint', () => {
     );
 
     const outsideManifest = path.join(root, 'outside-package.json');
-    await fs.writeFile(outsideManifest, '{"name":"@cindy/maker-core"}');
+    await fs.writeFile(outsideManifest, '{"name":"@aibert/maker-core"}');
     await fs.unlink(manifest);
     await fs.symlink(outsideManifest, manifest);
     await expect(fingerprintReviewArtifacts([sourceFile], linkOptions)).rejects.toBeInstanceOf(

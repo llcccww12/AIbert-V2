@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const alert = vi.hoisted(() => vi.fn());
 vi.mock('react-native', () => ({ Alert: { alert } }));
 
-import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 
 import { i18n } from '@/i18n';
 import {

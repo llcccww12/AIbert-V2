@@ -46,7 +46,7 @@ describe("mobile account deletion", () => {
       context.indexOf("const dispatchLoginAction", acceptStart),
     );
 
-    expect(context).toContain("'cindy.mobile.auth.accountDeletionReceipt'");
+    expect(context).toContain("'aibert.mobile.auth.accountDeletionReceipt'");
     const selectionPending = acceptBody.indexOf(
       "if (outcome.status === 'select_account')",
     );

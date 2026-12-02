@@ -22,7 +22,7 @@
 
 import { createId } from '@paralleldrive/cuid2';
 
-import type { IMAttachment } from '@cindy/im';
+import type { IMAttachment } from '@aibert/im';
 
 import type { createMessage, patchMessageAgentMeta, broadcastMessageAgentMetaUpdate } from '../localDb/ipc/messages';
 import type { enqueueDurableWrite } from '../messagePersistBroadcaster.desktop';

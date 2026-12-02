@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { RemoteResourceRef } from '@cindy/device-link';
+import type { RemoteResourceRef } from '@aibert/device-link';
 import { useAuth } from '@/auth/AuthContext';
 import type { RemoteResourceHostTarget } from '@/device-link/remoteResources';
 import { NativePullDownMenu, usesNativePullDownMenu, type NativePullDownAction } from '@/platform/chrome/NativePullDownMenu';

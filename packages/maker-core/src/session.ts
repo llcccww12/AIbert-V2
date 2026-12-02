@@ -1,4 +1,4 @@
-import { parseOutputLimitDetails, type OutputLimitDetails } from '@cindy/maker-shared';
+import { parseOutputLimitDetails, type OutputLimitDetails } from '@aibert/maker-shared';
 /**
  * Session — 单次 agent 会话的上层包装。
  *
@@ -28,9 +28,9 @@ import type { AutoReviewDecision } from './agents/shared/auto-review-decision.js
 import {
   extractNonSecretErrorSignals,
   redactSensitiveText,
-} from '@cindy/maker-shared/error-redaction';
-import type { SessionGracefulStopState } from '@cindy/maker-shared/session-activity';
-export type { SessionGracefulStopState } from '@cindy/maker-shared/session-activity';
+} from '@aibert/maker-shared/error-redaction';
+import type { SessionGracefulStopState } from '@aibert/maker-shared/session-activity';
+export type { SessionGracefulStopState } from '@aibert/maker-shared/session-activity';
 import type {
   Effort,
   PermissionMode,
@@ -231,7 +231,7 @@ export interface SessionOptions {
   /** Runtime permission mode used to create/resume the underlying handle. */
   permissionMode?: PermissionMode;
   /**
-   * 远端 SSH 主机的 alias (来自 `@cindy/maker-remote-ssh` ConnectionPool)。
+   * 远端 SSH 主机的 alias (来自 `@aibert/maker-remote-ssh` ConnectionPool)。
    * 非空 → 这个 session 实际跑在远端机器上, workDir 是远端机器上的路径。
    * 主进程的 send 路径用它判断 "local fs guard 应不应该跑" — 远端 workdir
    * 是不可能存在于本地 fs 的, 没必要也不该 stat。
@@ -513,7 +513,7 @@ function createSendReservation(generation: number): SendReservation {
 
 /**
  * Align declared capabilities with the methods actually exposed by a remote
- * device handle (`agentDeviceId`). A peer may run an older or newer Cindy build
+ * device handle (`agentDeviceId`). A peer may run an older or newer AIbert build
  * (including after a reconnect), so never advertise a capability whose backing
  * handle method is absent on this computer.
  */
@@ -524,7 +524,7 @@ function capabilitiesForRemoteHandle(base: Capabilities, handle: AgentSessionHan
     overrides.rewind = {
       supported: false,
       reason: 'platform-limited',
-      message: 'Update Cindy on the computer running the agent to rewind this task',
+      message: 'Update AIbert on the computer running the agent to rewind this task',
     };
     changed = true;
   }
@@ -532,7 +532,7 @@ function capabilitiesForRemoteHandle(base: Capabilities, handle: AgentSessionHan
     overrides.extraDirs = {
       supported: false,
       reason: 'platform-limited',
-      message: 'Update Cindy on the computer running the agent to change extra directories',
+      message: 'Update AIbert on the computer running the agent to change extra directories',
     };
     changed = true;
   }
@@ -540,7 +540,7 @@ function capabilitiesForRemoteHandle(base: Capabilities, handle: AgentSessionHan
     overrides.writableDirs = {
       supported: false,
       reason: 'platform-limited',
-      message: 'Update Cindy on the computer running the agent to change writable directories',
+      message: 'Update AIbert on the computer running the agent to change writable directories',
     };
     changed = true;
   }
@@ -548,7 +548,7 @@ function capabilitiesForRemoteHandle(base: Capabilities, handle: AgentSessionHan
     overrides.manualCompact = {
       supported: false,
       reason: 'platform-limited',
-      message: 'Update Cindy on the computer running the agent to compact this task',
+      message: 'Update AIbert on the computer running the agent to compact this task',
     };
     changed = true;
   }
@@ -2186,9 +2186,9 @@ export class Session {
     return this.handle.codexThreadMayHaveRollout;
   }
 
-  /** Codex-only: 当前 host 的独立 Subagent 路由是否兼容 Cindy Codex 远程压缩。 */
-  get codexCindyRemoteCompactionCompatible(): boolean | undefined {
-    return this.handle.codexCindyRemoteCompactionCompatible;
+  /** Codex-only: 当前 host 的独立 Subagent 路由是否兼容 AIbert Codex 远程压缩。 */
+  get codexAIbertRemoteCompactionCompatible(): boolean | undefined {
+    return this.handle.codexAIbertRemoteCompactionCompatible;
   }
 
   /** Snapshot used by temporary host overrides to avoid undoing a newer user change. */
@@ -2222,11 +2222,11 @@ export class Session {
   }
 
   /** Native ownership covers harness tool calls, never independently initiated Host work. */
-  get autoReviewOwner(): 'native' | 'cindy' {
+  get autoReviewOwner(): 'native' | 'aibert' {
     return this.stablePermissionModeState?.mode === 'auto'
       && this.stablePlanModeState?.enabled === false
-      ? this.handle.getAutoReviewOwner?.() ?? 'cindy'
-      : 'cindy';
+      ? this.handle.getAutoReviewOwner?.() ?? 'aibert'
+      : 'aibert';
   }
 
   /** Review a Host-side tool step without reconstructing or persisting another copy of user intent. */

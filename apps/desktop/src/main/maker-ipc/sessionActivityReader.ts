@@ -1,4 +1,4 @@
-import { projectSessionActivity, type SessionActivitySnapshot } from '@cindy/maker-shared/session-activity';
+import { projectSessionActivity, type SessionActivitySnapshot } from '@aibert/maker-shared/session-activity';
 
 import type { WorktreeProvisioningSnapshot } from '../../shared/worktreeProvisioning.js';
 import type { PersistedSessionActivityFacts } from '../localDb/sessionActivityFacts.js';

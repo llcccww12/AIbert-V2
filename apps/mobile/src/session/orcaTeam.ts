@@ -17,16 +17,16 @@ import {
   type OrcaTeamWorker,
   type OrcaWorkerAgentKind,
   type OrcaWorkerPermissionMode,
-} from '@cindy/maker-shared/orca-team';
-import { formatRemoteError, isTransientRemoteError } from '@cindy/maker-shared/device-link-contract';
-import { isLocalOnlyProviderForAgent, isSubscriptionDirectRoute } from '@cindy/model-providers';
+} from '@aibert/maker-shared/orca-team';
+import { formatRemoteError, isTransientRemoteError } from '@aibert/maker-shared/device-link-contract';
+import { isLocalOnlyProviderForAgent, isSubscriptionDirectRoute } from '@aibert/model-providers';
 import {
   chatEligibleSourcesForModel,
   effectiveSourceIdForModel,
   getModel,
   type ProviderView,
-} from '@cindy/model-providers/registry';
-import type { AgentKind } from '@cindy/model-providers/types';
+} from '@aibert/model-providers/registry';
+import type { AgentKind } from '@aibert/model-providers/types';
 import { normalizeMobileAgentCapabilities } from '@/session/agentCapabilities';
 import { humanizeRemoteError } from '@/device-link/remoteStatus';
 import { i18n } from '@/i18n';
@@ -35,7 +35,7 @@ import type {
   MobileOrcaEnableOptions,
 } from '@/device-link/mobileMakerTransport';
 import type { RemoteSession } from '@/session/types';
-import type { OrcaExecutionDeviceView } from '@cindy/device-link';
+import type { OrcaExecutionDeviceView } from '@aibert/device-link';
 import type { MobileAgentCapabilities } from '@/session/agentCapabilities';
 import type { OrcaWorkerCreationPrefs } from '@/session/orcaWorkerPrefs';
 

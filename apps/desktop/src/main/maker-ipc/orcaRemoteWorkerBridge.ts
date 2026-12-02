@@ -5,10 +5,10 @@ import {
   parseOrcaRemoteWorkerBridgeRequest,
   isOrcaRemoteWorkerSessionId,
   type InvokeResultPayload,
-} from '@cindy/device-link';
-import type { McpProviderContext } from '@cindy/maker-core';
-import { authorizeSendToLeadCaller } from '@cindy/orca-workflow/mcp';
-import type { OrcaToolResult } from '@cindy/orca-workflow';
+} from '@aibert/device-link';
+import type { McpProviderContext } from '@aibert/maker-core';
+import { authorizeSendToLeadCaller } from '@aibert/orca-workflow/mcp';
+import type { OrcaToolResult } from '@aibert/orca-workflow';
 import type { OrcaRemoteLead } from '../../shared/orcaRemoteWorker.js';
 import type { OrcaWorkerRecord } from '../localDb/orcaTeamStore.js';
 import { throwIpcError } from '../utils/ipcValidate.js';

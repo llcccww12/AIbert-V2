@@ -73,11 +73,11 @@
 ## 实现位置与作者约束
 
 - `packages/device-link/src/pluginPages.ts`：远程资源和页面类型。
-- `apps/desktop/src/main/cindy-brain/mobilePageService.ts`：页面租约、原生意图、来源校验与回执。
-- `apps/desktop/src/main/cindy-brain/mobilePageAssets.ts`：包内资源；`mobilePreview.ts`：电脑预览。
-- `apps/desktop/src/main/cindy-brain/runtime/mobilePageRelay.ts`：原逻辑页频道桥接。
+- `apps/desktop/src/main/plugin-runtime/mobilePageService.ts`：页面租约、原生意图、来源校验与回执。
+- `apps/desktop/src/main/plugin-runtime/mobilePageAssets.ts`：包内资源；`mobilePreview.ts`：电脑预览。
+- `apps/desktop/src/main/plugin-runtime/runtime/mobilePageRelay.ts`：原逻辑页频道桥接。
 - `apps/mobile/src/plugins/`：目录、页面、配置、任务设置和原生交互。
-- `apps/desktop/src/main/cindy-brain/forge.ts`：插件作者公开契约。
+- `apps/desktop/src/main/plugin-runtime/forge.ts`：插件作者公开契约。
 
 修改 `pluginPageBootstrap.ts` 后运行 `node scripts/generate-mobile-plugin-bootstrap.mjs`，
 检查时加 `--check`。预生成脚本避免依赖 Hermes 的函数源码序列化。

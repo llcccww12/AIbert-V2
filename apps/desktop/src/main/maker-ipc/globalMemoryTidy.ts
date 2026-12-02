@@ -19,7 +19,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import { CORE_MEMORY_INDEX_MAX_BYTES, readProjectCoreMemoryIndex } from '@cindy/maker-core';
+import { CORE_MEMORY_INDEX_MAX_BYTES, readProjectCoreMemoryIndex } from '@aibert/maker-core';
 import { teammateProjectMemoryDir } from './botProjectMemory.js';
 
 export const MEMORY_TIDY_CADENCES = ['weekly', 'biweekly', 'monthly', 'off'] as const;

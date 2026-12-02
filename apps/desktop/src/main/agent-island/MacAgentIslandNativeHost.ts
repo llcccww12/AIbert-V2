@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Readable, Writable } from 'node:stream';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 import type { AgentIslandDisplayState, AgentIslandSoundChoice } from '../../shared/agentIsland.js';
 import type { AgentIslandLayoutPreference } from './geometry.js';

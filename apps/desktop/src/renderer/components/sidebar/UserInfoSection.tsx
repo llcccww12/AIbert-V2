@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOptionalConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { useUpdateStatus } from '@/hooks/useUpdateStatus';

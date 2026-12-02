@@ -1,7 +1,7 @@
 import { mountPage, subscription, forbid } from '../../ui-page/harness';
 import { SubscriptionFastSetting } from '../../../src/renderer/features/provider-share/SubscriptionFastSetting';
 import { ProviderGroupSection } from '../../../src/renderer/features/provider-group/ProviderGroupSection';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ProviderGroupConfig } from '../../../src/shared/providerGroup';
 
 mountPage({

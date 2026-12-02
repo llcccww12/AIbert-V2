@@ -1,5 +1,5 @@
 import type { RemoteSessionScheduleInfo } from '@/session/sessionList';
-import type { ScheduleEventProjection } from '@cindy/maker-shared/schedule-events';
+import type { ScheduleEventProjection } from '@aibert/maker-shared/schedule-events';
 import { isTransientRemoteError } from '@/device-link/remoteRetry';
 import type { MobileMakerTransport } from '@/device-link/mobileMakerTransport';
 import { loadSharedSessionScheduleIndex } from '@/session/scheduleIndex';

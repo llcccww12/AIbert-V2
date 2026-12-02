@@ -99,7 +99,7 @@ afterEach(() => {
 });
 
 describe('BotSettingsDrawer', () => {
-  // Settings leave/focus contract (cindy-bots-runtime.md: save before leaving;
+  // Settings leave/focus contract (bot-runtime.md: save before leaving;
   // DESIGN.md §14.2): real drawer/router/popover + a deferred save boundary.
   // Existing navigation cases resolve immediately and miss stale destinations
   // or a pointer lock surviving an allowed navigation. Minimal input: two

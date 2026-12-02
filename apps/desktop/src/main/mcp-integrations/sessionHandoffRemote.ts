@@ -1,4 +1,4 @@
-import { normalizeAutoTitle } from '@cindy/maker-shared/session-title';
+import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
 import { creationOperation, remoteSessionCreationSchema, type RemoteSessionCreation, type RemoteSessionCreated } from '../../shared/remoteSessionCreation.js';
 import type { CapturedAgentRequest } from '../maker-ipc/forwardedRequest.js';
 import type { ForwardedRequestSource } from '../../shared/forwardedRequest.js';
@@ -6,7 +6,7 @@ import {
   DeviceLinkError,
   DL_SESSION_HANDOFF_CHANNEL,
   type InvokeResultPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { issueRemoteTaskActionReceipt, releaseRemoteTaskActionReceipt } from '../maker-ipc/remoteTaskActionReceipt.js';
 
 /**

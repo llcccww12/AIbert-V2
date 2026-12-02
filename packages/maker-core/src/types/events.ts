@@ -9,24 +9,24 @@
  * 与现有 ccAgent.types StreamEvent 接近，但精简了未启用字段。
  */
 
-import type { AnnotationRegion } from '@cindy/maker-shared/image-annotation';
-import type { OutputLimitDetails } from '@cindy/maker-shared';
+import type { AnnotationRegion } from '@aibert/maker-shared/image-annotation';
+import type { OutputLimitDetails } from '@aibert/maker-shared';
 import { NATIVE_SUBSCRIPTION_ACCOUNT, type NativeSubscriptionAccount } from '../interfaces/auth-adapter.js';
 
-import type { SubagentRecentActivity, WorkflowProgressEntry } from '@cindy/maker-shared/agent-task';
-import type { TokenSpeedSnapshot } from '@cindy/maker-shared/usage-format';
-import type { SubagentObservation } from '@cindy/maker-shared/subagent-observation';
+import type { SubagentRecentActivity, WorkflowProgressEntry } from '@aibert/maker-shared/agent-task';
+import type { TokenSpeedSnapshot } from '@aibert/maker-shared/usage-format';
+import type { SubagentObservation } from '@aibert/maker-shared/subagent-observation';
 import {
   parseToolLoopErrorDetails,
   type ToolLoopErrorDetails,
-} from '@cindy/maker-shared/tool-loop-error';
+} from '@aibert/maker-shared/tool-loop-error';
 import type { PiRuntimeCapabilityManifest } from './pi-runtime-capabilities.js';
 
 export {
   parseToolLoopErrorDetails,
   type ToolLoopErrorDetails,
   type ToolLoopErrorKind,
-} from '@cindy/maker-shared/tool-loop-error';
+} from '@aibert/maker-shared/tool-loop-error';
 
 export type AgentEventType =
   | 'text'                  // 流式文本输出（增量或完整）
@@ -160,7 +160,7 @@ export interface AgentTaskUpdateEventData {
   subagentObservation?: SubagentObservation;
   /**
    * workflow 逐 agent 进度树(taskType=local_workflow 时 task_progress 事件携带,
-   * 经 `@cindy/maker-shared/agent-task` 的 normalizeWorkflowProgressEntries 收窄截断)。
+   * 经 `@aibert/maker-shared/agent-task` 的 normalizeWorkflowProgressEntries 收窄截断)。
    * CLI 对纯心跳帧节流省略本字段(undefined = 沿用上一帧),下游 merge 不得清空。
    */
   workflowProgress?: WorkflowProgressEntry[];
@@ -360,7 +360,7 @@ export interface AskUserQuestionItem {
   header?: string;
   options?: Array<{ label: string; description?: string; preview?: string }>;
   multiSelect?: boolean;
-  answerConstraints?: import('@cindy/maker-shared').AskAnswerConstraints;
+  answerConstraints?: import('@aibert/maker-shared').AskAnswerConstraints;
 }
 
 type InteractionRequestBase = {

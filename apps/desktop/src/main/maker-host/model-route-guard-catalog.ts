@@ -12,7 +12,7 @@ import {
   type AgentKind,
   type ModelDisableOverrides,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { getActiveCatalog, isXdGatewayPaymentRequiredRoute } from './active-catalog.js';
 import { readModelDisableOverrides } from './model-disable-store.js';
 import { isRegistryTombstoneForConsumer, MODEL_PLANE_POLICIES } from './model-plane/modelPlanePolicy.js';

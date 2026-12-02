@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { makeTurnEnd, type HookMessage } from '@cindy/slack-hook-protocol';
+import { makeTurnEnd, type HookMessage } from '@aibert/slack-hook-protocol';
 import type { HookSessionRunner } from './dispatcher';
 import type { HookBindingStore } from './bindings';
 import { providerForExternalKey } from './providerRouting.js';

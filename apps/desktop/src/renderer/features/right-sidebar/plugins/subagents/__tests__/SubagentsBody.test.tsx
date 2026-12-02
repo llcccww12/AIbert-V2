@@ -9,7 +9,7 @@ import type {
   SubagentRunsChangedPayload,
   SubagentTranscriptEntry,
   SubagentTranscriptPageResponse,
-} from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-workspace';
 
 import {
   __testing as dataOwnerTesting,

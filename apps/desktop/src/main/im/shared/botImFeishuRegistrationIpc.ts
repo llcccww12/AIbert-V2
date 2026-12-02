@@ -5,7 +5,7 @@
  * 验证链接 / 授权码 / 轮次与最终状态。取消发生在建连过程中时会回滚刚建好的连接。
  */
 import { BrowserWindow, ipcMain } from 'electron';
-import { pollFeishuAppRegistration, requestFeishuAppRegistration } from '@cindy/im';
+import { pollFeishuAppRegistration, requestFeishuAppRegistration } from '@aibert/im';
 
 import { createLogger } from '../../logger';
 import { assertTrustedAppRendererEvent } from '../../security/trustedAppRenderer';

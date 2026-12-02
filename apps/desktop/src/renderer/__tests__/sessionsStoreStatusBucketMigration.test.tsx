@@ -12,7 +12,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_DRAFT_SESSION_TITLE } from '@cindy/maker-shared/session-title';
+import { DEFAULT_DRAFT_SESSION_TITLE } from '@aibert/maker-shared/session-title';
 
 import type { Session } from '@/lib/ccAgent.types';
 

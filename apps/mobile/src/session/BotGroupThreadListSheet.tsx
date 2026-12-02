@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { BellRing, CircleDot, GitPullRequest, MessagesSquare, Search, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import type { BotGroupThreadSummary } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupThreadSummary } from '@aibert/maker-shared/botGroupChat';
 import {
   botGroupCodeRefLabel,
   botGroupThreadActivityAt,
@@ -11,7 +11,7 @@ import {
   isBotGroupThreadActionable,
   pickBotGroupThreadDisplayRefs,
   type BotGroupThreadFilter,
-} from '@cindy/maker-shared/botGroupPresentation';
+} from '@aibert/maker-shared/botGroupPresentation';
 import { Text, TextInput } from '@/components/AppText';
 import { MainWindowActionButton } from '@/components/MobilePrimitives';
 import { fontWeight, iconSize, lineHeight, radius, spacing, typeScale, useTheme, useThemedStyles, type ThemeColors } from '@/theme';

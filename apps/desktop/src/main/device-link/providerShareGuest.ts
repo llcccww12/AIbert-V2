@@ -19,7 +19,7 @@ import {
   type ProviderShareLinkPreview,
   type ProviderShareReceived,
   type ProviderShareRequestState,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { getActiveDataOwnerPushStamp, isAppSessionBoundaryPending } from '../appSessionState.js';
 import type { ProviderShareFavoriteRecovery, ProviderShareReceivedSnapshot, ProviderShareRegionBudget } from '../../shared/providerShare.js';

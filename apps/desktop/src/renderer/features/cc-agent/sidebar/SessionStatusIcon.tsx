@@ -18,7 +18,7 @@
  */
 
 import type { ReactNode } from 'react';
-import { isSharedTaskPeer, providerSharePickerState } from '@cindy/device-link';
+import { isSharedTaskPeer, providerSharePickerState } from '@aibert/device-link';
 import { Archive, Pencil, RadioTower, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -27,7 +27,7 @@ import type { Session } from '@/lib/ccAgent.types';
 import { isOrcaLeadSession } from '@/lib/orcaSessionIdentity';
 import { useComposerDraftPresence } from '@/hooks/useComposerDraftPresence';
 import { useSessionPausedQueue } from '@/hooks/useSessionPausedQueue';
-import { useGhostSessionBusy } from '@/cindy-brain/ghostSessionActivityStore';
+import { useGhostSessionBusy } from '@/plugin-runtime/ghostSessionActivityStore';
 import { useSessionAttentionKind } from '@/lib/sessionAttentionStore';
 import {
   mergeOrcaLeadAttentionKind,
@@ -53,7 +53,7 @@ import {
 } from '../../../../shared/providerShare';
 import { PluginSessionIcon } from './PluginSessionIcon';
 import { SidebarRightStatusIndicator } from './SidebarRightStatusIndicator';
-import { useCindyMakeActivity } from './useCindyMakeActivity';
+import { useAIbertMakeActivity } from './useAIbertMakeActivity';
 
 /**
  * 插件引擎任务(agent_kind = 'acp')的身份图标：提供该引擎的插件自己的图标(没有则画通用插件引擎
@@ -220,7 +220,7 @@ export function SessionStatusIcon({
   const isGhostBusy = useGhostSessionBusy(session.id);
   // Native preparation/builds remain task activity outside an Agent turn,
   // including pinned rail icons that have no row projection.
-  const cindyMakeActivity = useCindyMakeActivity(session);
+  const cindyMakeActivity = useAIbertMakeActivity(session);
   const isRunning = isAgentRunning || isGhostBusy || cindyMakeActivity != null;
   // 插件引擎任务画通用引擎图标，不回落成 Claude(docs/plans/acp-plugin-bridge.md)。
   const vendor = engineIconKindOf(session.agentKind);

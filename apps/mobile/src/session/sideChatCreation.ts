@@ -12,7 +12,7 @@ const writes = new Map<string, Promise<void>>();
 const running = new Set<string>();
 
 function storageKey(owner: MobileAuthOwnerGeneration, deviceId: string, parentId: string) {
-  return 'cindy.sideChatCreation.v1.' + JSON.stringify([owner.accountKey, deviceId, parentId]);
+  return 'aibert.sideChatCreation.v1.' + JSON.stringify([owner.accountKey, deviceId, parentId]);
 }
 
 async function readSaved(key: string): Promise<SavedChild[]> {

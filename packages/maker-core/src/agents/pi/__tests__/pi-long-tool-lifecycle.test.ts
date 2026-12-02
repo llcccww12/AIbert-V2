@@ -125,7 +125,7 @@ vi.mock('../transport.js', async (importOriginal) => {
           if (cmd.type === 'fixture_exit') return process.exit(23);
           output({ type: 'response', id: cmd.id, command: cmd.type, success: true,
             data: cmd.type === 'get_state'
-              ? { sessionFile: '/fixture/session.jsonl', model: { id: 'm', provider: 'cindy', contextWindow: 200000 } }
+              ? { sessionFile: '/fixture/session.jsonl', model: { id: 'm', provider: 'aibert', contextWindow: 200000 } }
               : { commands: [], entries: [] } });
           if (cmd.type === 'prompt') {
             if (loseNextPrompt) return endOutput();
@@ -616,7 +616,7 @@ describe('Pi long tool lifecycle through real stdio RPC', () => {
     const frame = { type: 'extension_ui_request', id: 'eof-request', method: 'input', title,
       placeholder: JSON.stringify(title === 'cindy:pi-package'
         ? { action: 'install', source: 'npm:fixture-extension', token: fixture.packageToken }
-        : { provider: 'cindy', model: 'm' }) };
+        : { provider: 'aibert', model: 'm' }) };
     await transport.writeLine(JSON.stringify({ type: 'fixture_eof_tail', frame }));
     await vi.waitFor(() => expect(nativeFrames).toContain('extension_ui_request'));
     expect(mutatePiManagedPackage).not.toHaveBeenCalled();

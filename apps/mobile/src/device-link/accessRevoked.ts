@@ -1,5 +1,5 @@
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
-import type { Envelope, LinkClosePayload } from '@cindy/device-link';
+import type { Envelope, LinkClosePayload } from '@aibert/device-link';
 import { remoteSessionStore } from '@/session/remoteSessionStore';
 import { evictDeviceProviders } from '@/device-link/deviceProvidersCache';
 import { evictProviderShareCatalogs } from '@/device-link/providerShareCatalogCache';
@@ -13,7 +13,7 @@ import { remoteScheduleEventStore } from '@/scheduler/remoteScheduleEvents';
 import { invalidateScheduleIndexForDevice } from '@/session/scheduleIndex';
 import {
   isAccessRevokedRemoteError,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 
 /** A late operation cannot restore cached data after an account switch or revocation. */
 export function captureMobileRemoteControlScope(deviceId: string): () => boolean {

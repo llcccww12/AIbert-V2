@@ -53,7 +53,7 @@ const PENDING: ProviderBindStatusPayload = {
   principalId: null,
   principalName: null,
   scopeId: 'bot-1',
-  scopeName: 'cindy_example_bot',
+  scopeName: 'aibert_example_bot',
   connectUrl: 'https://t.me/cindy_example_bot?start=abcdefghijklmnopqrstuvwxyz_0123456789-ABCDE',
   expiresAt: 1_800_000_000_000,
   reason: null,
@@ -70,7 +70,7 @@ const CONFIRMED: ProviderBindStatusPayload = {
   principalId: 'telegram-user-1',
   principalName: 'Cindy User',
   scopeId: 'bot-1',
-  scopeName: 'cindy_example_bot',
+  scopeName: 'aibert_example_bot',
   connectUrl: null,
   expiresAt: null,
   reason: null,
@@ -179,7 +179,7 @@ describe('provider.bind frames', () => {
       ...PENDING,
       provider: 'x',
       scopeId: 'x-app-1',
-      scopeName: 'cindy_example_app',
+      scopeName: 'aibert_example_app',
       connectUrl: 'https://example.com/x/connect?attempt=attempt-x',
     };
     roundTrip(makeProviderBindUpdate(xPending));

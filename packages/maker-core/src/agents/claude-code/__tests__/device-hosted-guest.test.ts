@@ -181,7 +181,7 @@ async function startHostedSession(
       path: path.join(configDir, 'managed', 'learn', 'SKILL.md'),
       source: 'skill',
       enabled: true,
-      claudeCommandName: 'cindy:learn',
+      claudeCommandName: 'aibert:learn',
     }],
   };
   const deviceHosted: DeviceHostedSession = {
@@ -248,14 +248,14 @@ describe('Claude Code device-hosted guest sessions', () => {
   it('injects the task computer roster instead of this computer roster when its plugin tools are tunnelled', async () => {
     const ownerRoster = 'TASK COMPUTER GHOST ROSTER';
     for (const guest of [true, false]) {
-      const { options } = await startHostedSession(guest, { ghostRosterSnapshot: ownerRoster, mcpServers: ['cindy'] });
+      const { options } = await startHostedSession(guest, { ghostRosterSnapshot: ownerRoster, mcpServers: ['aibert'] });
       expect(options.systemPrompt?.append).toContain(ownerRoster);
       expect(options.systemPrompt?.append).not.toContain(GHOST_ROSTER);
     }
     const { options } = await startHostedSession(true, { ghostRosterSnapshot: ownerRoster, mcpServers: [] });
     expect(options.systemPrompt?.append).not.toContain(ownerRoster);
     // 任务所在电脑没有可召回的插件(空快照)：同账号也不能退回本机的花名册。
-    const empty = await startHostedSession(false, { ghostRosterSnapshot: '', mcpServers: ['cindy'] });
+    const empty = await startHostedSession(false, { ghostRosterSnapshot: '', mcpServers: ['aibert'] });
     expect(empty.options.systemPrompt?.append).not.toContain(GHOST_ROSTER);
   });
 
@@ -263,7 +263,7 @@ describe('Claude Code device-hosted guest sessions', () => {
   it('mounts the task computer managed skills instead of this computer ones', async () => {
     for (const guest of [true, false]) {
       const shadow = await makeTempDir();
-      const root = path.join(shadow, '.cindy', 'managed-skills', 'cindy');
+      const root = path.join(shadow, '.cindy', 'managed-skills', 'aibert');
       const { options } = await startHostedSession(guest, { controllerManagedSkills: { claudePluginRoots: [root] } });
       expect(options.plugins).toEqual([{ type: 'local', path: root }]);
       // 插件目录属于影子目录，随任务清理；这里提前删掉，好让公共收尾只核对本机临时挂载的插件。

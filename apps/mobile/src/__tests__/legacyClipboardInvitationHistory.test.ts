@@ -18,9 +18,9 @@ beforeEach(() => {
 
 it('removes only the old per-account clipboard invitation digests', async () => {
   storage.keys = [
-    'cindy.mobile.shared-task.clipboard-history.v1.["global","a"]',
-    'cindy.mobile.shared-task.clipboard-history.v1.["cn","b"]',
-    'cindy.mobile.other',
+    'aibert.mobile.shared-task.clipboard-history.v1.["global","a"]',
+    'aibert.mobile.shared-task.clipboard-history.v1.["cn","b"]',
+    'aibert.mobile.other',
   ];
   await removeLegacyClipboardInvitationHistory();
   expect(storage.multiRemove).toHaveBeenCalledExactlyOnceWith(storage.keys.slice(0, 2));

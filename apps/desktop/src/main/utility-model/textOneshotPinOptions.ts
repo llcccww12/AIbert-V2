@@ -1,4 +1,4 @@
-import { isOpenAiSubscriptionProvider } from '@cindy/model-providers';
+import { isOpenAiSubscriptionProvider } from '@aibert/model-providers';
 /**
  * textOneshotPinOptions.ts — 快问快答(text.oneshot)可选目录模型清单与路由解析。
  *
@@ -12,7 +12,7 @@ import { isOpenAiSubscriptionProvider } from '@cindy/model-providers';
  * 系统辅助模型链。声明只表达意图——目录没有 / 已停用 / 不可路由时按未声明处理,
  * 绝不构成硬依赖。
  *
- * 纯逻辑、零 Electron:被 cindySlot(类型)与 IPC 接线共用,单测直测。
+ * 纯逻辑、零 Electron:被 aibertSlot(类型)与 IPC 接线共用,单测直测。
  */
 
 import {
@@ -25,7 +25,7 @@ import {
   type CatalogModel,
   type ModelDisableOverrides,
   type Provider,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { applyProviderOrder } from '../../shared/providerOrder.js';
 import { resolveDirectTextRoute, usesDirectTextRoute } from './directTextRoute.js';

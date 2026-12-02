@@ -7,7 +7,7 @@ import {
   type CustomProviderConfig,
   type ProviderPreset,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { getCustomProvider } from '../maker-host/custom-provider-store.js';
 import { callCloudManagement, hasCloudManagementCall } from './managementCalls.js';
 import { CLOUD_PROVIDER_SETUP_ITEM } from '../../shared/cloudProviderSettings.js';

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 const artwork =
   'data:image/png;base64,' +
   (
-    await readFile(new URL('../../../../mobile/assets/bot-presets/cindy.png', import.meta.url))
+    await readFile(new URL('../../../../mobile/assets/bot-presets/aibert.png', import.meta.url))
   ).toString('base64');
 export default {
   name: 'project-settings',
@@ -748,10 +748,10 @@ export default {
       .click();
     await ui.capture('image-empty');
     await page.locator('input[type="file"]').setInputFiles({
-      name: 'cindy.png',
+      name: 'aibert.png',
       mimeType: 'image/png',
       buffer: await readFile(
-        new URL('../../../../mobile/assets/bot-presets/cindy.png', import.meta.url),
+        new URL('../../../../mobile/assets/bot-presets/aibert.png', import.meta.url),
       ),
     });
     await page.locator('img[src^="data:image/png"]').first().waitFor();

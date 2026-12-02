@@ -3,7 +3,7 @@
  * 选模型时留在此刻运行的那台。组的绑定记在任务所在电脑上：本机任务问本机，被控电脑上的任务经设备互联问
  * 那台(`provider-group:remote` 的只读 `session-group`)。读不到(含旧版本)按没归组处理。
  */
-import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 
 import type { RemoteProviderGroupEntry } from '@/lib/remoteProviderGroups';
 

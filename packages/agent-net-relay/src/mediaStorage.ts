@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs';
 import { mkdir, open, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
-import type { DirectMediaRequest } from '@cindy/agent-net-protocol';
+import type { DirectMediaRequest } from '@aibert/agent-net-protocol';
 
 /**
  * Where attachment ciphertext is kept. The relay holds the metadata (owner, recipient, size, bytes confirmed) in its

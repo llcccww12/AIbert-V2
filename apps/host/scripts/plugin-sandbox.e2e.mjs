@@ -9,9 +9,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { createHeadlessPluginSandbox } from '../src/plugins/chromium-sandbox.ts';
-import { createGhostPageHandler } from '../../desktop/src/main/cindy-brain/runtime/ghostPageHandler.ts';
-import { GhostRuntime } from '../../desktop/src/main/cindy-brain/runtime/GhostRuntime.ts';
-import { GhostPipeDispatcher } from '../../desktop/src/main/cindy-brain/pipeDispatcher.ts';
+import { createGhostPageHandler } from '../../desktop/src/main/plugin-runtime/runtime/ghostPageHandler.ts';
+import { GhostRuntime } from '../../desktop/src/main/plugin-runtime/runtime/GhostRuntime.ts';
+import { GhostPipeDispatcher } from '../../desktop/src/main/plugin-runtime/pipeDispatcher.ts';
 import { createHostNodeRuntimeBroker } from '../src/plugins/node-process.ts';
 import { installedGhostStoragePart } from '../../desktop/src/shared/pluginIdentity.ts';
 

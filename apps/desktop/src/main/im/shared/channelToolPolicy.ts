@@ -136,7 +136,7 @@ export function checkChannelDestructiveToolCall(
 /** Pi management is confirmable, not a hard-denied destructive operation. */
 function piManagementNeedsConfirmation(toolName: string, input: unknown): boolean {
   const name = toolLeafName(toolName);
-  if (name !== 'cindy_pi_command' && name !== 'cindy_pi_extension') return false;
+  if (name !== 'aibert_pi_command' && name !== 'aibert_pi_extension') return false;
   const payload = record(input);
   // Legacy action/source calls are mutations. Unknown inputs remain confirmable;
   // the Host parser still owns command validity and rejects unsupported syntax.

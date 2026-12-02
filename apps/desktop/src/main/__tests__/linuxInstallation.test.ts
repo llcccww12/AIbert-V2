@@ -16,7 +16,7 @@ import {
 } from '../linuxInstallation';
 import { stageLinuxBuildInfo } from '../../../forge-linux';
 import { buildLinuxUpdateScript } from '../updateScriptLinux';
-import { allDeepLinkSchemes } from '@cindy/maker-shared/brand-identity';
+import { allDeepLinkSchemes } from '@aibert/maker-shared/brand-identity';
 
 describe('Linux install routing', () => {
   it('requires exact Debian package ownership, not the existence of dpkg', () => {

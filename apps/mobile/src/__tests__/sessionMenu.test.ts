@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import { i18n } from '@/i18n';
 import {
   addSessionExtraDir,
@@ -171,16 +171,16 @@ describe('sessionMenu info model', () => {
 
 describe('sessionMenu navigation', () => {
   it('copies the mobile deep link for the session', () => {
-    expect(sessionMenuCopyLink(session({ id: 'abc' }))).toBe('cindy://session/abc');
+    expect(sessionMenuCopyLink(session({ id: 'abc' }))).toBe('aibertcn://session/abc');
     expect(sessionMenuCopyLink(session({ id: 'abc', deviceLinkDeviceId: 'physical' })))
-      .toBe('cindy://session/abc?device=physical');
+      .toBe('aibertcn://session/abc?device=physical');
     expect(sessionMenuCopyLink(session({ id: 'abc', canonicalDeviceId: 'canonical', deviceLinkDeviceId: 'physical' })))
-      .toBe('cindy://session/abc?device=canonical');
+      .toBe('aibertcn://session/abc?device=canonical');
     const peer = sharedTaskHostPeer('shared-task', 'host-device');
     expect(sessionMenuCopyLink(session({
       id: 'abc',
       deviceLinkDeviceId: peer,
-    }))).toBe(`cindy://session/abc?device=${encodeURIComponent(peer)}`);
+    }))).toBe(`aibertcn://session/abc?device=${encodeURIComponent(peer)}`);
   });
 
   it('settles back navigation in two stages', () => {

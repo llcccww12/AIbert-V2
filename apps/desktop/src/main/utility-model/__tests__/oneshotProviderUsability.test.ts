@@ -10,7 +10,7 @@ vi.mock('../../subscription-accounts/runtime.js', () => ({
   readSubscriptionPoolCodexModels: () => poolState.models,
   hasConnectedSubscriptionPool: () => poolState.connected,
 }));
-import type { Provider } from '@cindy/model-providers';
+import type { Provider } from '@aibert/model-providers';
 
 vi.mock('../../maker-host/auth-adapters.js', () => ({ readClaudeApiKey: vi.fn() }));
 vi.mock('../../maker-host/codex-oauth-readiness.js', () => ({ hasChatgptOneshotReadiness: vi.fn() }));

@@ -3,7 +3,7 @@ import {
   createAutoReviewIntentProjection,
   type AutoReviewHistoryMessage,
   type AutoReviewUserIntent,
-} from '@cindy/maker-shared/auto-review-intent';
+} from '@aibert/maker-shared/auto-review-intent';
 
 export interface StoredAutoReviewProjection {
   revision: number;

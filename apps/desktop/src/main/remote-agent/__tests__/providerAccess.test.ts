@@ -7,9 +7,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { AgentEvent, AgentSessionHandle } from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
-import { providerShareGuestPeer } from '@cindy/device-link';
+import type { AgentEvent, AgentSessionHandle } from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
+import { providerShareGuestPeer } from '@aibert/device-link';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { startRemoteAgentSession } from '../controller/startRemote';

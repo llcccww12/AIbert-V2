@@ -13,8 +13,8 @@ import { MAX_HISTORY_SCAN_ROWS, type HistoryPageShape } from '../../../desktop/s
 import { getDeviceLinkInvokeContext, isDeviceLinkInvoke } from '../../../desktop/src/main/device-link/invoke-context.js';
 import { encodeHistoryViewDelta } from '../../../desktop/src/main/device-link/historyViewDelta.js';
 import { requireString, throwIpcError } from '../../../desktop/src/main/utils/ipcValidate.js';
-import { DeviceLinkError, isScopedPeer, parseHistoryViewDeltaOptions } from '@cindy/device-link';
-import { historyViewLeaves, isHistoryViewUnavailable } from '@cindy/maker-shared/message-window';
+import { DeviceLinkError, isScopedPeer, parseHistoryViewDeltaOptions } from '@aibert/device-link';
+import { historyViewLeaves, isHistoryViewUnavailable } from '@aibert/maker-shared/message-window';
 import { messageToCamel } from '../../../desktop/src/main/localDb/mapper.js';
 import { writeMessageContentRow } from '../../../desktop/src/main/localDb/messageMutations.js';
 import { mergeDismissedIntoErrorContent } from '../../../desktop/src/shared/interruptedTurn.js';
@@ -23,7 +23,7 @@ import { messages as messageTable, sessions as sessionTable } from '../../../des
 import { getDbClient } from '../../../desktop/src/main/localDb/client/current.js';
 import type { Message } from '../../../desktop/src/renderer/lib/ccAgent.types.js';
 import { explicitPorts } from './explicit-ports.js';
-import { recoverGeneratedImagesForHistory } from '../../../desktop/src/main/cindy-media/generatedImageRecovery.js';
+import { recoverGeneratedImagesForHistory } from '../../../desktop/src/main/local-media/generatedImageRecovery.js';
 
 const messageRowid = sql<number>`"messages"."rowid"`;
 

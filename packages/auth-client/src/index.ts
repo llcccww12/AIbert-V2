@@ -1,4 +1,4 @@
-export { AuthApiError, CindyAuthClient, authRequestId, retryAfterDeadline } from "./client.js";
+export { AuthApiError, AIbertAuthClient, authRequestId, retryAfterDeadline } from "./client.js";
 export {
   accountVaultKey,
   isStoredAccountMetadata,

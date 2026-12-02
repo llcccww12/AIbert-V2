@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MAX_FRAME_BYTES, type ProviderShareOwned } from '@cindy/device-link';
+import { MAX_FRAME_BYTES, type ProviderShareOwned } from '@aibert/device-link';
 import type { ProviderUsageHistoryView } from '../../../shared/providerShare';
 import { parseProviderShareInsights } from '../../../shared/providerShareInsights';
 import { createProviderShareInsightsReader } from '../providerShareInsights';

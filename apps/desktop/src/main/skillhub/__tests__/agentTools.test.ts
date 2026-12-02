@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createSkillhubAgentTools, type SkillhubAgentServices } from '../agentTools';
 import { mapHubSkillInfoToDesktopInfo } from '../infoMapping';
-import type { SkillhubAgentRequest } from '@cindy/mcps';
+import type { SkillhubAgentRequest } from '@aibert/mcps';
 
 let root: string;
 let workingDir: string;

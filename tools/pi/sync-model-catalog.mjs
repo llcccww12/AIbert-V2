@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import fs from "node:fs/promises";
-import { toCindyCatalog } from "./catalog-format.mjs";
+import { toAIbertCatalog } from "./catalog-format.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -133,7 +133,7 @@ async function main() {
     ? new Date(generatedAtArg).toISOString()
     : new Date(newestModified || Date.now()).toISOString();
   const standard = {
-    ...toCindyCatalog(providers, generatedAt, { previous, incompleteProviders, onError: () => console.warn('Skipping invalid model; keeping last good record') }),
+    ...toAIbertCatalog(providers, generatedAt, { previous, incompleteProviders, onError: () => console.warn('Skipping invalid model; keeping last good record') }),
     ...(sourceVersion ? { sourceVersion } : {}),
   };
   standard.providers = { ...previous.providers, ...standard.providers };

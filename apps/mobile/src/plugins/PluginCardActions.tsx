@@ -1,7 +1,7 @@
-import { cardPrLinkKey } from '@cindy/maker-shared';
-import { ghostCardSessionLinkId } from '@cindy/maker-shared/ghost-card-form';
+import { cardPrLinkKey } from '@aibert/maker-shared';
+import { ghostCardSessionLinkId } from '@aibert/maker-shared/ghost-card-form';
 import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { prStatusItemKeys, type PrStatusKind, type PrStatusResult } from "@cindy/maker-shared";
+import { prStatusItemKeys, type PrStatusKind, type PrStatusResult } from "@aibert/maker-shared";
 import {
   parseGhostCardForm,
   parseMailCard,
@@ -19,7 +19,7 @@ import {
   mailPreviewImages,
   type GhostCardFormField,
   ghostCardLinkOpensDirectly,
-} from "@cindy/maker-shared/ghost-card-form";
+} from "@aibert/maker-shared/ghost-card-form";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -46,7 +46,7 @@ import {
   type PluginPagePoll,
   type PluginNativeIntent as NativeIntent,
   type PluginPageFetchResult,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { Text, TextInput } from "@/components/AppText";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import {
@@ -77,7 +77,7 @@ import { Check, CircleMinus, CircleX, Clock, ExternalLink, GitBranch, RotateCcw,
 import { prStatusVisual } from '@/session/prStatusVisual';
 import { MessageListItemViewableContext } from '@/session/messageListVisibility';
 import { taskAutoArchive } from './taskAutoArchive';
-import { formatByteSize } from '@cindy/maker-shared/file-preview';
+import { formatByteSize } from '@aibert/maker-shared/file-preview';
 
 interface Action {
   id: string;

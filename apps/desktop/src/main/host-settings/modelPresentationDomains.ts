@@ -1,6 +1,6 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import type { AgentKind } from '@cindy/model-providers';
-import type { RemoteModelFavorite } from '@cindy/device-link';
+import type { AgentKind } from '@aibert/model-providers';
+import type { RemoteModelFavorite } from '@aibert/device-link';
 import { manageAppPreferences } from '../app-settings/preferences.js';
 import { requestModelFavorites } from '../maker-ipc/modelFavoritesSync.js';
 import { getModelVisibilityMirrorSnapshot, waitForModelVisibilityMirror } from '../maker-host/model-visibility-mirror.js';

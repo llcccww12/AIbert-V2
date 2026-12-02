@@ -16,7 +16,7 @@
  *     + backfillSessionMeta 落库；schedule.model 留空才沿用 meta.model，且不触发 setModel。
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { providerShareGuestPeer, sharedTaskGuestPeer } from '@cindy/device-link';
+import { providerShareGuestPeer, sharedTaskGuestPeer } from '@aibert/device-link';
 
 vi.mock('electron', () => ({ app: { getPath: () => '/tmp/cindy-scheduler-test' } }));
 vi.mock('electron-store', () => ({ default: class {
@@ -29,8 +29,8 @@ vi.mock('original-fs', async () => {
   return { ...fs, default: fs };
 });
 
-import type { AgentEvent, Maker, Session, SessionSendResult } from '@cindy/maker-core';
-import type { FireContext, Logger, Notifier, Schedule } from '@cindy/maker-scheduler';
+import type { AgentEvent, Maker, Session, SessionSendResult } from '@aibert/maker-core';
+import type { FireContext, Logger, Notifier, Schedule } from '@aibert/maker-scheduler';
 import {
   setCodexAppliedCustomProviderRoutes,
   type CodexCustomProviderRoute,
@@ -106,8 +106,8 @@ import {
   createScheduledModelSelectionResolver,
   resolveScheduledModelSelection,
 } from '../../maker-ipc/scheduledModelSelection';
-import type { ProviderView } from '@cindy/model-providers';
-import { Scheduler, type ScheduleStorage } from '@cindy/maker-scheduler';
+import type { ProviderView } from '@aibert/model-providers';
+import { Scheduler, type ScheduleStorage } from '@aibert/maker-scheduler';
 
 type SessionSendOptions = Parameters<Session['send']>[1];
 type SendImpl = (
@@ -2855,7 +2855,7 @@ describe('MakerScheduleRunner model selection', () => {
         agentKind: { value: 'codex' },
         model: { value: 'deepseek/deepseek-v4-pro', writable: true },
         codexProxyActive: { value: true },
-        codexThreadModelProviderId: { value: 'cindy_openai' },
+        codexThreadModelProviderId: { value: 'aibert_openai' },
       });
       const unrelatedBusyCodex = {
         id: 'unrelated-busy-codex',

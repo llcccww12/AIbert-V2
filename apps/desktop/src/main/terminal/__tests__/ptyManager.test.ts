@@ -504,7 +504,7 @@ describe('HostTerminalService caller ownership', () => {
     let attested = false;
     const call = createTerminalToolExecutor({ service: host, owner: () => ({ dataOwnerId: 'owner', ownerGeneration: 1 }), pending: () => false,
       getGhost: () => ghost, getSession: () => undefined, pluginDirectory: () => terminalCwd,
-      pluginCall: () => attested ? { caller, server: 'cindy_helper', tool: 'terminal_start', argsJson: '{}', assertCurrent() {} } : undefined });
+      pluginCall: () => attested ? { caller, server: 'aibert_helper', tool: 'terminal_start', argsJson: '{}', assertCurrent() {} } : undefined });
     const context = { agentKind: 'codex', workingDir: '', hostCaller: caller };
     await expect(call.call(context, 'terminal_start', {})).rejects.toThrow('PERMISSION_DENIED');
     expect(allSpawns).toHaveLength(0);

@@ -1,2 +1,2 @@
 // Shared with the Desktop viewer window.
-export { fittedDisplayModes } from "@cindy/device-link";
+export { fittedDisplayModes } from "@aibert/device-link";

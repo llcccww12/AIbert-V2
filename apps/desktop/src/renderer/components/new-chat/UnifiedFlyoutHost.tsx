@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { DismissableLayer, DismissableLayerBranch } from '@radix-ui/react-dismissable-layer';
 
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import { cn } from '@/lib/utils';

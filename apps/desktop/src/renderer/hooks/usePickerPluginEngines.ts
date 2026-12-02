@@ -15,7 +15,7 @@
  * closed popovers emit zero Device Link traffic.
  */
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 import { useDeviceLinkDeviceList } from '@/features/device-link/useDeviceLinkDeviceList';
 import { useControlledModelLocations } from '@/hooks/useControlledModelLocations';

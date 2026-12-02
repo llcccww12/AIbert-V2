@@ -1,4 +1,4 @@
-import { formatTaskTopicTitle } from '@cindy/maker-shared/session-title';
+import { formatTaskTopicTitle } from '@aibert/maker-shared/session-title';
 import { captureImContext } from '../../../shared/imMessageSource';
 /**
  * main/im/feishu/adapterCore.ts
@@ -6,10 +6,10 @@ import { captureImContext } from '../../../shared/imMessageSource';
  * 飞书渠道的 ImChannelAdapter — im/shared 编排层所需的全部渠道差异在此收敛:
  *   - session 行策略: id `feishu_{botAppId}_{openId}` / source='feishu' /
  *     feishu 专属列 / im-working-dir/{botAppId} 共享工作目录
- *   - vendorOptions: { feishuChatId, source:'feishu' } → 注入 cindy_feishu_bot
+ *   - vendorOptions: { feishuChatId, source:'feishu' } → 注入 aibert_feishu_bot
  *     MCP (send_file_to_user)
  *   - ack emoji: REACTION_PROCESSING
- *   - 群 lane(senderId = `g/{chatId}[/{threadId}]`, @cindy/im feishu/codec.ts):
+ *   - 群 lane(senderId = `g/{chatId}[/{threadId}]`, @aibert/im feishu/codec.ts):
  *     群主流提问留在群 lane, 话题内提问留在原话题 lane, 不自动开新话题;
  *     接管绑定按完整 lane 区分, 群主流不会改道进入某个话题的接管会话;
  *     群里新建的会话一律用渠道设置「群聊新建任务权限档」(sessions.permissionModeFor,
@@ -22,7 +22,7 @@ import { captureImContext } from '../../../shared/imMessageSource';
  */
 
 import { resolveFeishuNotificationReply } from './notificationOrigin';
-import { FEISHU_MERGE_FORWARD_PLACEHOLDER, decodeFeishuLaneUserId, type FeishuIM, type FeishuLane, type IMAttachment } from '@cindy/im';
+import { FEISHU_MERGE_FORWARD_PLACEHOLDER, decodeFeishuLaneUserId, type FeishuIM, type FeishuLane, type IMAttachment } from '@aibert/im';
 
 import { imChannelNoteDirectSourceFromEvent } from '../shared/channelNote';
 import { receivedHistoryScope } from '../shared/receivedImageHistory';
@@ -317,7 +317,7 @@ export function buildFeishuAdapterCore(
         ...tools,
       };
     },
-    // cindy_feishu_bot 轮次内工具的逐轮作用域: 目标 chat 就是触发消息所在的 chat / 话题; 触发者
+    // aibert_feishu_bot 轮次内工具的逐轮作用域: 目标 chat 就是触发消息所在的 chat / 话题; 触发者
     // 是不是主人由 Main 校验过的 speaker / owner open_id 决定(不来自模型参数)。transport 就是
     // 这条连接自己的 FeishuIM —— 伙伴自有连接的工具不会串到设置页那份 bot。
     channelToolScopeFor: (event): FeishuToolScope => {

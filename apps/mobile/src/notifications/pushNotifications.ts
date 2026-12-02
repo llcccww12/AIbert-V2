@@ -4,7 +4,7 @@ import { getMobileAuthOwner, isMobileAuthOwnerCurrent, type MobileAuthOwnerGener
 import { mobileDebugLog } from '@/debug/mobileDebugLog';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import type { ClientEndpointRegion } from '@cindy/maker-shared/client-endpoints';
+import type { ClientEndpointRegion } from '@aibert/maker-shared/client-endpoints';
 import type { ApiFetchOptions } from '@/api/client';
 import {
   AUTH_REGION,
@@ -29,12 +29,12 @@ import { clearNotificationBadge } from './notificationBadge';
 import { buildPushTokenRegistrationBody, parseNotificationResponseDeepLink } from './pushRegistrationModel';
 
 /** APNs / FCM registration, scoped to the current account realm and lifecycle. */
-const PUSH_ENABLED_KEY = 'cindy.push.enabled';
+const PUSH_ENABLED_KEY = 'aibert.push.enabled';
 /** 成功或可能成功注册过 token 的区域集合，避免把注销请求发到错误区域。 */
-const PUSH_REGISTERED_KEY = 'cindy.push.registered';
+const PUSH_REGISTERED_KEY = 'aibert.push.registered';
 // Last registration attempt, not a delivery receipt. One bounded phone-local
 // snapshot lets support distinguish registration from the compensation marker.
-const PUSH_LAST_REGISTRATION_KEY = 'cindy.push.lastRegistration';
+const PUSH_LAST_REGISTRATION_KEY = 'aibert.push.lastRegistration';
 
 interface PushRegistrationStatus {
   version: 1;
@@ -61,7 +61,7 @@ async function saveRegistrationStatus(status: PushRegistrationStatus, scope: Pus
  * 注销失败的区域集合。只允许在以后重新持有同一区域登录态时补偿，
  * 不会用 CN token 请求 Global，也不会用 Global token 请求 CN。
  */
-const PUSH_PENDING_UNREGISTER_KEY = 'cindy.push.pendingUnregister';
+const PUSH_PENDING_UNREGISTER_KEY = 'aibert.push.pendingUnregister';
 const PUSH_TOKEN_PATH = '/api/device-link/push-token';
 const PUSH_REALM_STATE_VERSION = 1;
 const PUSH_DEVICE_TOKEN_MAX_LENGTH = 512;
@@ -387,9 +387,9 @@ const pushPreferenceListeners = new Set<(signedOut?: boolean) => void>();
 export function subscribePushPreferences(listener: (signedOut?: boolean) => void) {
   pushPreferenceListeners.add(listener); return () => { pushPreferenceListeners.delete(listener); };
 }
-export async function readPushPreviewEnabled() { return (await AsyncStorage.getItem('cindy.push.preview')) !== '0'; }
+export async function readPushPreviewEnabled() { return (await AsyncStorage.getItem('aibert.push.preview')) !== '0'; }
 export async function writePushPreviewEnabled(enabled: boolean) {
-  await AsyncStorage.setItem('cindy.push.preview', enabled ? '1' : '0');
+  await AsyncStorage.setItem('aibert.push.preview', enabled ? '1' : '0');
   await refreshMobileAgentNetPushPreferences();
   for (const listener of pushPreferenceListeners) listener();
 }

@@ -3,10 +3,10 @@ import { z } from 'zod';
 import {
   AuthApiError,
   ssoOrgDiscoveryToMethods,
-  type CindyAuthClient,
+  type AIbertAuthClient,
   type ProviderConfig,
   type LoginMethod,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 import type { CloudInstanceLoginView, CloudLoginAction } from '../../shared/cloudInstanceLogin';
 import type { CloudClientCaller } from './service';
 import {
@@ -19,7 +19,7 @@ import { continuation } from './onboarding';
 import { parseCloud, parseOwnedInstances, type CloudOwnedInstance } from './ownedInstances';
 
 export interface CloudLoginAuth {
-  client: Pick<CindyAuthClient, 'getProviders' | 'discover' | 'discoverSsoOrg' | 'requestCode'>;
+  client: Pick<AIbertAuthClient, 'getProviders' | 'discover' | 'discoverSsoOrg' | 'requestCode'>;
   baseUrl: string;
 }
 export interface CloudLoginDependencies {

@@ -6,7 +6,7 @@
  * spreading it would evaluate the policy once.
  */
 
-import type { AgentDeps } from '@cindy/maker-core';
+import type { AgentDeps } from '@aibert/maker-core';
 
 import { buildDesktopCapabilityRoutingPolicy } from './capability-routing.js';
 import { readDisabledBuiltinPluginIds } from '../mcp-integrations/codexBuiltinToolPolicy.js';
@@ -22,7 +22,7 @@ export function createCodexCapabilityRouting(ports: CodexCapabilityRoutingPorts)
   // alone can be ahead of it while a busy Codex turn defers refresh.
   const capabilityRouting = () => buildDesktopCapabilityRoutingPolicy({
     cindyComputerAvailable:
-      ports.getBridgeServerNames()?.includes('cindy_computer') === true,
+      ports.getBridgeServerNames()?.includes('aibert_computer') === true,
   });
   const resolveCapabilityRouting: NonNullable<AgentDeps['resolveCapabilityRouting']> = async ({
     workingDir,
@@ -41,7 +41,7 @@ export function createCodexCapabilityRouting(ports: CodexCapabilityRoutingPorts)
     }
     return buildDesktopCapabilityRoutingPolicy({
       cindyComputerAvailable:
-        ports.getBridgeServerNames()?.includes('cindy_computer') === true,
+        ports.getBridgeServerNames()?.includes('aibert_computer') === true,
       cindyBrowserEnabled,
       codexBrowserUseAvailable: connectedCodexBrowserUse,
       codexBrowserUseProvisioned,

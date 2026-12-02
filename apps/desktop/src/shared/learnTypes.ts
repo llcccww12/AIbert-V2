@@ -6,7 +6,7 @@
  * 到 ~/.agents/skills/。状态机实现在 apps/desktop/src/main/learn-host/。
  */
 
-import type { ToolLoopErrorDetails } from '@cindy/maker-shared/tool-loop-error';
+import type { ToolLoopErrorDetails } from '@aibert/maker-shared/tool-loop-error';
 
 /** 触发来源:聊天 /learn 自由文本 | skill hub 详情页按钮 | 会话内(预留)。 */
 export type LearnSourceKind = 'freetext' | 'hub' | 'session';

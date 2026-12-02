@@ -9,7 +9,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { AlertTriangle, AppWindow, Globe, Lock, QrCode, SquareTerminal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import type { InputHandoffSnapshot } from '@cindy/device-link';
+import type { InputHandoffSnapshot } from '@aibert/device-link';
 import { inputHandoffPlace, inputHandoffPlaceKind } from './inputHandoffModel';
 
 export interface InputHandoffDialogProps {

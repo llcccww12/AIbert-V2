@@ -5,7 +5,7 @@ import {
   stopRuntimeForQuitIfUsed,
   trackBrowserRuntimeUsage,
 } from '../browser-dispose.js';
-import type { BrowserControlRequest, BrowserControlResult } from '@cindy/browser-control-runtime';
+import type { BrowserControlRequest, BrowserControlResult } from '@aibert/browser-control-runtime';
 
 function fakeLogger() {
   return { info: vi.fn(), warn: vi.fn() };

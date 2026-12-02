@@ -1,4 +1,4 @@
-import { isInputHandoffDeviceCode, type InputHandoffDeviceCode } from '@cindy/device-link';
+import { isInputHandoffDeviceCode, type InputHandoffDeviceCode } from '@aibert/device-link';
 import type { NativeAxNode } from './types.js';
 import { classifyOrigin } from './originPolicy.js';
 

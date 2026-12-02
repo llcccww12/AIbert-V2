@@ -193,7 +193,7 @@ import { DEVICE_LINK_INVOKE } from '../../../shared/deviceLinkIpc';
 import { registerDeviceLinkIpc } from '../ipc';
 import { readWithSourceFileAccessRecovery, sourceFileAccessTransferOptions, onSourceFileAccessDiscard } from '../sourceFileAccessRecovery';
 import { rewriteOutboundMedia } from '../outboundMedia';
-import { DeviceLinkError, REMOTE_INVOKE_ALLOWLIST } from '@cindy/device-link';
+import { DeviceLinkError, REMOTE_INVOKE_ALLOWLIST } from '@aibert/device-link';
 import { DESKTOP_LOCAL } from '../../../shared/remoteDesktop';
 import { LOCAL_NETWORK_LOCAL } from '../../../shared/localNetwork';
 import {

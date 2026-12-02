@@ -36,11 +36,11 @@ import {
   type RequestTransformCtx,
   type RoutingDecision,
   type RoutingTransform,
-} from '@cindy/anthropic-compat-proxy';
+} from '@aibert/anthropic-compat-proxy';
 
 import { CLAUDE_PROVIDER_AUTH_PLACEHOLDER_KEY, anthropicCatalogModelIds, isAnthropicWireModel } from './claude-gateway-config.js';
 import { getActiveCatalog } from './active-catalog.js';
-import { providerModelRecord, modelWithInterface, type Provider } from '@cindy/model-providers';
+import { providerModelRecord, modelWithInterface, type Provider } from '@aibert/model-providers';
 import { invocationModelRecord, requiresNativeProviderAuth } from './pi-provider-transport.js';
 import { createClaudeProviderBridge } from './claude-provider-bridge.js';
 import { withCopilotForwardHeaders } from './copilot-account-url.js';
@@ -152,7 +152,7 @@ export interface AnthropicCompatProxyHostPorts {
   readSilentEncryptedRetrySettings: typeof import('./silent-encrypted-retry-store.js').readSilentEncryptedRetrySettings;
   /** Optional inbound admission, checked before all routing (the Node Host requires inbound
    * credentials on its loopback proxy). Not set: no check, as before. */
-  authorizeInbound?: import('@cindy/anthropic-compat-proxy').ProxyOptions['authorizeInbound'];
+  authorizeInbound?: import('@aibert/anthropic-compat-proxy').ProxyOptions['authorizeInbound'];
 }
 
 /** One loopback proxy with its routing, transforms, recovery rules and observers. */

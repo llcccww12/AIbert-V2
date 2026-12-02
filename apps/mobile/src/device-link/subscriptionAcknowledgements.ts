@@ -1,4 +1,4 @@
-import type { Topic } from '@cindy/device-link';
+import type { Topic } from '@aibert/device-link';
 
 const pendingReleases = new WeakMap<object, Map<string, Promise<void>>>();
 const pendingAcks = new WeakMap<object, Map<string, Promise<boolean>>>();

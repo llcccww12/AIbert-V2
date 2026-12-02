@@ -200,7 +200,7 @@ describe('native e2e environment', () => {
       resolveJavaRuntimeEnv, probeMetroOwnership, spawnSync: spawn,
       resolveMobileE2eProfile: () => undefined,
       mobileRoot: '/mobile', flowRoot: '/mobile/flows', doctorScript: '/mobile/doctor.mjs',
-      defaultAppId: 'com.xd.cindy', loginScenario: 'providers:email-only',
+      defaultAppId: 'com.aibert.mobile', loginScenario: 'providers:email-only',
       console: { log },
       process: {
         argv: ['node', 'maestro-e2e.mjs', ...(dryRun ? ['--dry-run'] : [])],
@@ -211,7 +211,7 @@ describe('native e2e environment', () => {
     expect(resolveJavaRuntimeEnv).toHaveBeenCalledTimes(dryRun ? 0 : 1);
     expect(probeMetroOwnership).not.toHaveBeenCalled();
     expect(spawn).not.toHaveBeenCalled();
-    if (dryRun) expect(log).toHaveBeenCalledWith('maestro dry run: APP_ID=com.xd.cindy');
+    if (dryRun) expect(log).toHaveBeenCalledWith('maestro dry run: APP_ID=com.aibert.mobile');
   });
 
   it('keeps Maestro dry runs independent of Metro ownership', () => {
@@ -264,14 +264,14 @@ const mockWorktree = createMockWorktreeState(state);
 }
 
 describe('native e2e developer workflows', () => {
-  it.each(['com.xd.cindy', 'host.exp.Exponent'])('passes Java env to doctor and Maestro after opening %s', (appId) => {
+  it.each(['com.aibert.mobile', 'host.exp.Exponent'])('passes Java env to doctor and Maestro after opening %s', (appId) => {
     const spawn = vi.fn((_command: string, _args: string[], _options: object) => ({ status: 0, stdout: '', stderr: '' }));
     const toolEnv = { JAVA_HOME: '/jdk17', PATH: '/jdk17/bin:/tools' };
     runInNewContext(maestroBody, {
       resolve: posix.resolve, existsSync: () => true, readFileSync: () => 'appId: test',
       resolveJavaRuntimeEnv: () => toolEnv, probeMetroOwnership: vi.fn(), spawnSync: spawn,
       resolveMobileE2eProfile: () => undefined, mobileRoot: '/mobile', flowRoot: '/mobile/flows',
-      doctorScript: '/mobile/doctor.mjs', defaultAppId: 'com.xd.cindy', loginScenario: 'providers:email-only',
+      doctorScript: '/mobile/doctor.mjs', defaultAppId: 'com.aibert.mobile', loginScenario: 'providers:email-only',
       console: { log: vi.fn() }, URL,
       process: {
         argv: ['node', 'maestro-e2e.mjs', '--platform', 'ios', '--app-id', appId],

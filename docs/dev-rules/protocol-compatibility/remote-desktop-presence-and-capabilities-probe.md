@@ -40,4 +40,4 @@
 - 共享包与自建中转：`packages/device-link/src/__tests__/remoteDesktop.test.ts`（V1/V2 合并防离线覆盖）、
   `packages/device-link-relay/src/__tests__/relay.test.ts`（自建 Device Link 中转透传与旧端省略）、
   `packages/agent-net-relay/src/__tests__/relay.integration.test.ts`（自建 Agent-Net 中转透传与校验）、
-  `pnpm --filter @cindy/device-link-relay run interop`。
+  `pnpm --filter @aibert/device-link-relay run interop`。

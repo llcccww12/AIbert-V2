@@ -121,7 +121,7 @@ vi.mock('../index.js', () => ({
   getDeviceLinkPeerLinks: () => ({ links: [] }),
   restartDeviceLinkForRelayChange: h.restart, setKeepAwakeEnabled: vi.fn(), rejoinThisDevice: h.rejoin,
 }));
-vi.mock('@cindy/device-link-relay', () => ({
+vi.mock('@aibert/device-link-relay', () => ({
   createDeviceCredential: () => ({ credential: 'fake-credential' }),
   hashSecret: () => 'fake-hash', initializeRelay: vi.fn(), startRelayServer: h.startServer,
 }));
@@ -171,10 +171,10 @@ vi.mock('../agentNetRuntime.js', () => ({
 
 import {
   buildRelayJoinLink, computeRelayPairProof, createRelayPairSecret, parseRelayAccountOffers, parseRelayJoinLink, relayAccountTag, relayPublicKeyOf,
-} from '@cindy/device-link';
-import { createTenantJoinRequest, generateIdentity } from '@cindy/agent-net-relay';
+} from '@aibert/device-link';
+import { createTenantJoinRequest, generateIdentity } from '@aibert/agent-net-relay';
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
-import { nodeRelayAuthCrypto } from '@cindy/device-link/node-relay-crypto';
+import { nodeRelayAuthCrypto } from '@aibert/device-link/node-relay-crypto';
 import { agentNetSwitchRemoteHandler, getState, notifyRelayAccountPreferenceChanged, registerSelfHostedRelayIpc } from '../selfHostedRelayRuntime';
 
 function emptyConfig(): RelayConfig {

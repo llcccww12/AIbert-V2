@@ -265,19 +265,19 @@ S·本地：界面设置与登录首帧提示，由窗口本地读同一份 prof
 | 通道 | 类型 | 归属 | 原因 | 调用次数 | 注册文件 |
 |---|---|---|---|---:|---|
 | `sidebar-settings:load-snapshot-sync` | event | 同步·本地（窗口读 profile：界面设置与首帧提示） | 同步通道·界面设置：窗口本地读同一份 profile 文件 | 21 | `sidebarSettingsStore.desktop.ts` |
-| `ghosts:recommendations` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 8 | `cindy-brain/index.ts` |
+| `ghosts:recommendations` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 8 | `plugin-runtime/index.ts` |
 | `sidebar-settings:claim-renderer-legacy-owner-sync` | event | 同步·本地（窗口读 profile：界面设置与首帧提示） | 同步通道·界面设置：窗口本地读同一份 profile 文件 | 8 | `sidebarSettingsStore.desktop.ts` |
 | `auth:has-persisted-session-hint-sync` | event | 同步·本地（窗口读 profile：界面设置与首帧提示） | 同步通道·账号提示：只读 profile 里的首帧提示（事件流连上之前就要回答），登录状态仍以 Host 为准 | 4 | `bootstrap-electron.ts` |
 | `appearance-settings:get-sync` | event | 同步·本地（窗口读 profile：界面设置与首帧提示） | 同步通道·界面设置：窗口本地读同一份 profile 文件 | 3 | `appearance-settings-ipc.ts` |
 | `layout:get` | event | 同步·本地（窗口读 profile：界面设置与首帧提示） | 同步通道·界面设置：窗口本地读同一份 profile 文件 | 3 | `layout/index.ts` |
 | `local-themes:list-sync` | event | 同步·本地（窗口读 profile：界面设置与首帧提示） | 同步通道·界面设置：窗口本地读同一份 profile 文件 | 3 | `local-themes/register.ts` |
-| `ghosts:recent-usage` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 2 | `cindy-brain/index.ts` |
+| `ghosts:recent-usage` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 2 | `plugin-runtime/index.ts` |
 | `app-shortcuts:get` | event | 同步·本地（窗口读 profile：界面设置与首帧提示） | 同步通道·界面设置：窗口本地读同一份 profile 文件 | 1 | `app-shortcuts/index.ts` |
 | `client-endpoints:get-sync` | event | 同步·本地（窗口读 profile：界面设置与首帧提示） | 同步通道·界面设置：窗口本地读同一份 profile 文件 | 1 | `clientEndpointsService.ts` |
-| `ghosts:unread` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 1 | `cindy-brain/index.ts` |
-| `ghosts:builtin-status` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 0 | `cindy-brain/index.ts` |
-| `ghosts:errand-prefs` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 0 | `cindy-brain/index.ts` |
-| `ghosts:workdir-prefs` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 0 | `cindy-brain/index.ts` |
+| `ghosts:unread` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 1 | `plugin-runtime/index.ts` |
+| `ghosts:builtin-status` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 0 | `plugin-runtime/index.ts` |
+| `ghosts:errand-prefs` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 0 | `plugin-runtime/index.ts` |
+| `ghosts:workdir-prefs` | event | 同步·数据归 Host（需窗口缓存镜像） | 同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计 | 0 | `plugin-runtime/index.ts` |
 
 ## 回执通道 R（6）
 
@@ -328,14 +328,14 @@ C-后台：换窗口时不能断、网页和手机也要用，计入要 Host 做
 | `fs:resolve-path` | invoke | C-窗口本地 | 用户在本窗口选择或拖入的本机文件、本机进程监视：窗口直接处理，客户端模式下照常注册 | 0 | `bootstrap-electron.ts` |
 | `fs:stat-path` | invoke | C-窗口本地 | 用户在本窗口选择或拖入的本机文件、本机进程监视：窗口直接处理，客户端模式下照常注册 | 0 | `fsBrowse/ipc.ts` |
 | `ghosts:background-tasks:reveal` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 在访达／资源管理器或系统浏览器里打开后台持有的内容 | 0 | `maker-ipc/register.ts` |
-| `ghosts:card:remote-mail-attachment` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：dialog；窗口做界面动作，数据那一半调 Host | 0 | `cindy-brain/index.ts` |
-| `ghosts:export` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host | 0 | `cindy-brain/index.ts` |
-| `ghosts:github-release` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.getFocusedWindow；窗口做界面动作，数据那一半调 Host | 0 | `cindy-brain/index.ts` |
-| `ghosts:install-github-release` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.getFocusedWindow；窗口做界面动作，数据那一半调 Host | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-delete` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-pick-location` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-reattach-legacy` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host | 0 | `cindy-brain/index.ts` |
-| `ghosts:pick-file` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 弹出系统选择框后写入后台数据：选择在窗口，结果归后台 | 0 | `cindy-brain/index.ts` |
+| `ghosts:card:remote-mail-attachment` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：dialog；窗口做界面动作，数据那一半调 Host | 0 | `plugin-runtime/index.ts` |
+| `ghosts:export` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host | 0 | `plugin-runtime/index.ts` |
+| `ghosts:github-release` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.getFocusedWindow；窗口做界面动作，数据那一半调 Host | 0 | `plugin-runtime/index.ts` |
+| `ghosts:install-github-release` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.getFocusedWindow；窗口做界面动作，数据那一半调 Host | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-delete` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-pick-location` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-reattach-legacy` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host | 0 | `plugin-runtime/index.ts` |
+| `ghosts:pick-file` | invoke | C-两段式（窗口做界面动作，数据调 Host） | 弹出系统选择框后写入后台数据：选择在窗口，结果归后台 | 0 | `plugin-runtime/index.ts` |
 | `git-review:open-file` | invoke | C-两段式（窗口做界面动作，数据调 Host） | git 与工作树，但处理函数用到窗口 API：shell；窗口做界面动作，数据那一半调 Host | 0 | `git-review/ipc.ts` |
 | `input-handoff:picture` | invoke | C-专项设计（安全边界） | 安全边界待专项设计：用户填写的值只交给宿主执行（input-handoff），远程控制派发；方案出来前不动 | 0 | `maker-ipc/register.ts` |
 | `input-handoff:raise` | invoke | C-专项设计（安全边界） | 安全边界待专项设计：用户填写的值只交给宿主执行（input-handoff），远程控制派发；方案出来前不动 | 0 | `maker-ipc/register.ts` |
@@ -835,84 +835,84 @@ C-后台：换窗口时不能断、网页和手机也要用，计入要 Host 做
 
 | 通道 | 类型 | 归属 | 调用次数 | 注册文件 |
 |---|---|---|---:|---|
-| `forge-oidc-install:resolve-confirm` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghost-page:cancel-model-picker` | event | B（单个窗口内的插件页面 IPC（webContents.ipc）） | 0 | `cindy-brain/ghostPageModelPicker.ts` |
-| `ghost-page:pick-model` | invoke | B（单个窗口内的插件页面 IPC（webContents.ipc）） | 0 | `cindy-brain/ghostPageModelPicker.ts` |
-| `ghost-pipe:ping` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghost-pipe:send` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:acknowledge-retirement` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:activate-browser` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:builtin-status` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 0 | `cindy-brain/index.ts` |
-| `ghosts:card:action` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:card:get` | invoke | contract | 0 | `cindy-brain/index.ts` |
-| `ghosts:card:get-remote` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:card:list-by-session` | invoke | contract | 13 | `cindy-brain/index.ts` |
-| `ghosts:card:remote-mail-attachment` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：dialog；窗口做界面动作，数据那一半调 Host） | 0 | `cindy-brain/index.ts` |
-| `ghosts:card:report-height` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:clear-unread` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:composer-list` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:confirm:resolve` | invoke | contract | 0 | `cindy-brain/index.ts` |
-| `ghosts:control-points:candidates` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:control-points:get` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:defer-ui-prompt` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:dev-runtime` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:errand-prefs` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 0 | `cindy-brain/index.ts` |
-| `ghosts:errand-prefs:set` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:export` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host） | 0 | `cindy-brain/index.ts` |
-| `ghosts:github-release` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.getFocusedWindow；窗口做界面动作，数据那一半调 Host） | 0 | `cindy-brain/index.ts` |
-| `ghosts:handoff-delete` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:handoff-folder` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:handoff-list` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:inspect` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:install` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:install-consent:resolve` | invoke | contract | 0 | `cindy-brain/index.ts` |
-| `ghosts:install-github-release` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.getFocusedWindow；窗口做界面动作，数据那一半调 Host） | 0 | `cindy-brain/index.ts` |
-| `ghosts:legacy-recovery-status` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-bind` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-delete` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host） | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-overview` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-pick-location` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host） | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-reattach-legacy` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host） | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-relocate` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-revert-default` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:library-unbind` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:list` | event | contract | 5 | `cindy-brain/index.ts` |
-| `ghosts:mail-preview` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:mark-used` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:model-picker:resolve` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:models:list` | invoke | A（插件、技能与 MCP） | 4 | `cindy-brain/index.ts` |
-| `ghosts:open-retirement` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:pick-file` | invoke | C-两段式（窗口做界面动作，数据调 Host）（弹出系统选择框后写入后台数据：选择在窗口，结果归后台） | 0 | `cindy-brain/index.ts` |
-| `ghosts:readme` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:recent-usage` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 2 | `cindy-brain/index.ts` |
-| `ghosts:recommendations` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 8 | `cindy-brain/index.ts` |
-| `ghosts:reload` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:request-task-approval` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:request-ui-approval` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:resolve-panel-media` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:restore-builtin` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:retry-legacy-recovery` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:reusable-accounts` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:reuse-account` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:runtime-states` | invoke | contract | 0 | `cindy-brain/index.ts` |
-| `ghosts:session-focused` | event | A（插件、技能与 MCP） | 32 | `cindy-brain/index.ts` |
-| `ghosts:set-enabled` | invoke | contract | 0 | `cindy-brain/index.ts` |
-| `ghosts:setup-status` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:start-task:route` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:take-pending-install` | invoke | A（插件、技能与 MCP） | 1 | `cindy-brain/index.ts` |
-| `ghosts:ui-prompts` | invoke | A（插件、技能与 MCP） | 19 | `cindy-brain/index.ts` |
-| `ghosts:uninstall` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:unread` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 1 | `cindy-brain/index.ts` |
-| `ghosts:update` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:workdir-prefs` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 0 | `cindy-brain/index.ts` |
-| `ghosts:workdir-prefs` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
-| `ghosts:workdir-prefs:set` | invoke | A（插件、技能与 MCP） | 0 | `cindy-brain/index.ts` |
+| `forge-oidc-install:resolve-confirm` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghost-page:cancel-model-picker` | event | B（单个窗口内的插件页面 IPC（webContents.ipc）） | 0 | `plugin-runtime/ghostPageModelPicker.ts` |
+| `ghost-page:pick-model` | invoke | B（单个窗口内的插件页面 IPC（webContents.ipc）） | 0 | `plugin-runtime/ghostPageModelPicker.ts` |
+| `ghost-pipe:ping` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghost-pipe:send` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:acknowledge-retirement` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:activate-browser` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:builtin-status` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:card:action` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:card:get` | invoke | contract | 0 | `plugin-runtime/index.ts` |
+| `ghosts:card:get-remote` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:card:list-by-session` | invoke | contract | 13 | `plugin-runtime/index.ts` |
+| `ghosts:card:remote-mail-attachment` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：dialog；窗口做界面动作，数据那一半调 Host） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:card:report-height` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:clear-unread` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:composer-list` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:confirm:resolve` | invoke | contract | 0 | `plugin-runtime/index.ts` |
+| `ghosts:control-points:candidates` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:control-points:get` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:defer-ui-prompt` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:dev-runtime` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:errand-prefs` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:errand-prefs:set` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:export` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:github-release` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.getFocusedWindow；窗口做界面动作，数据那一半调 Host） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:handoff-delete` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:handoff-folder` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:handoff-list` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:inspect` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:install` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:install-consent:resolve` | invoke | contract | 0 | `plugin-runtime/index.ts` |
+| `ghosts:install-github-release` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.getFocusedWindow；窗口做界面动作，数据那一半调 Host） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:legacy-recovery-status` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-bind` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-delete` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-overview` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-pick-location` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-reattach-legacy` | invoke | C-两段式（窗口做界面动作，数据调 Host）（插件、技能与 MCP，但处理函数用到窗口 API：BrowserWindow.fromWebContents、dialog；窗口做界面动作，数据那一半调 Host） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-relocate` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-revert-default` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:library-unbind` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:list` | event | contract | 5 | `plugin-runtime/index.ts` |
+| `ghosts:mail-preview` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:mark-used` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:model-picker:resolve` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:models:list` | invoke | A（插件、技能与 MCP） | 4 | `plugin-runtime/index.ts` |
+| `ghosts:open-retirement` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:pick-file` | invoke | C-两段式（窗口做界面动作，数据调 Host）（弹出系统选择框后写入后台数据：选择在窗口，结果归后台） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:readme` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:recent-usage` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 2 | `plugin-runtime/index.ts` |
+| `ghosts:recommendations` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 8 | `plugin-runtime/index.ts` |
+| `ghosts:reload` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:request-task-approval` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:request-ui-approval` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:resolve-panel-media` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:restore-builtin` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:retry-legacy-recovery` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:reusable-accounts` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:reuse-account` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:runtime-states` | invoke | contract | 0 | `plugin-runtime/index.ts` |
+| `ghosts:session-focused` | event | A（插件、技能与 MCP） | 32 | `plugin-runtime/index.ts` |
+| `ghosts:set-enabled` | invoke | contract | 0 | `plugin-runtime/index.ts` |
+| `ghosts:setup-status` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:start-task:route` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:take-pending-install` | invoke | A（插件、技能与 MCP） | 1 | `plugin-runtime/index.ts` |
+| `ghosts:ui-prompts` | invoke | A（插件、技能与 MCP） | 19 | `plugin-runtime/index.ts` |
+| `ghosts:uninstall` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:unread` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 1 | `plugin-runtime/index.ts` |
+| `ghosts:update` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:workdir-prefs` | event | 同步·数据归 Host（需窗口缓存镜像）（同步通道·插件、技能与 MCP：数据归 Host，需窗口缓存镜像（Host 经事件流推送，窗口同步回答缓存）或改界面为异步，放进对应小批单独设计） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:workdir-prefs` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
+| `ghosts:workdir-prefs:set` | invoke | A（插件、技能与 MCP） | 0 | `plugin-runtime/index.ts` |
 
 ### cindy-files
 
 | 通道 | 类型 | 归属 | 调用次数 | 注册文件 |
 |---|---|---|---:|---|
-| `cindy-files:open` | invoke | A（未登记前缀，处理函数没有用到窗口 API） | 0 | `cindy-files/register.ts` |
+| `cindy-files:open` | invoke | A（未登记前缀，处理函数没有用到窗口 API） | 0 | `managed-files/register.ts` |
 
 ### clientEndpointsService
 

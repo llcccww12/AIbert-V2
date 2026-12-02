@@ -3,7 +3,7 @@
  * open /companions/groups/settings-qa?deviceId=cindy-visual-mock-mac to see its settings as the owner.
  * Writes change this in-memory copy only and are gone on restart.
  */
-import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND } from '@aibert/maker-shared/botGroupChat';
 
 const NOW = 1793250000000;
 const person = (id: string, name: string, role: string, isSelf = false) => ({ botId: id, actorId: id, actorKind: 'human', name, avatar: '', isSelf, isOwned: isSelf, role, status: 'active' });

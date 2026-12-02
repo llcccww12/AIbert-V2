@@ -11,7 +11,7 @@ import {
   withBotHomeAccess,
 } from '../botProfileRuntime';
 import { buildDefaultBotIdentity } from '../../../shared/botProfileDefaults';
-import { TEAMMATE_CORE_TOPICS } from '@cindy/mcps';
+import { TEAMMATE_CORE_TOPICS } from '@aibert/mcps';
 import { TEAMMATE_CORE_MAX_CHARS } from '../teammateGuide';
 import { buildBotMcpCatalog } from '../../maker-host/botMcpCatalog';
 
@@ -93,7 +93,7 @@ describe('Bot Profile runtime prompt', () => {
     expect(context).toContain('Do not present terminal-only slash commands');
   });
 
-  // Rule (cindy-bots-runtime.md §6「伙伴技能分层」, 2026-11-01): the core keeps orchestration and points to
+  // Rule (bot-runtime.md §6「伙伴技能分层」, 2026-11-01): the core keeps orchestration and points to
   // details instead of preloading them; every detail it names must be one read away.
   it('keeps orchestration in a capped core and the details one read away', () => {
     const prompt = buildBotCapabilityContextPrompt();
@@ -129,7 +129,7 @@ describe('Bot Profile runtime prompt', () => {
   });
 
   it('keeps helper capability tools when cindy is not on the remote tool surface', () => {
-    const prompt = buildBotCapabilityContextPrompt({ helperAvailable: true, cindyAvailable: false });
+    const prompt = buildBotCapabilityContextPrompt({ helperAvailable: true, aibertAvailable: false });
     expect(prompt).toContain('`find_teammate_capabilities`');
     expect(prompt).toContain('`set_teammate_capability`');
     expect(prompt).toContain('discover only what the work needs');
@@ -193,15 +193,15 @@ describe('Bot Profile runtime prompt', () => {
     expect(
       resolveBotMcpReferences({
         mode: 'allowlist',
-        configured: ['search', 'missing', 'cindy_memory'],
+        configured: ['search', 'missing', 'aibert_memory'],
         catalog: [
           { name: 'search', source: 'custom', available: true },
-          { name: 'cindy_memory', source: 'builtin', available: true },
+          { name: 'aibert_memory', source: 'builtin', available: true },
         ],
       }),
     ).toEqual({
       resolved: ['search'],
-      unavailable: ['missing', 'cindy_memory'],
+      unavailable: ['missing', 'aibert_memory'],
     });
   });
 

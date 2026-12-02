@@ -6,7 +6,7 @@
  * Unit tier: in-memory catalog only; the five-file related suite takes 2.98s.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, type CatalogModel, type CustomProviderConfig } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type CatalogModel, type CustomProviderConfig } from '@aibert/model-providers';
 
 import {
   getActiveCatalog,

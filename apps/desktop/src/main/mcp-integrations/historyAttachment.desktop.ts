@@ -1,18 +1,18 @@
 import path from 'node:path';
-import type { LiziMcpSessionContext, ReadSessionAttachmentArgs } from '@cindy/mcps';
+import type { LiziMcpSessionContext, ReadSessionAttachmentArgs } from '@aibert/mcps';
 import { getDbClient, tryGetDbClient } from '../localDb/client/current.js';
 import { getActiveDataOwnerPushStamp } from '../appSessionState.js';
 import { getPluginHostToolCaller } from './hostToolCaller.js';
 import { historyAttachmentSource, readHistoryAttachment, type HistoryAttachmentSource } from './historyAttachment.js';
-import { isDepositExcludedFileName } from '../cindy-brain/dirDeposit.js';
+import { isDepositExcludedFileName } from '../plugin-runtime/dirDeposit.js';
 import { GHOST_HANDOFF_MAX_BYTES_PER_FILE } from '../../shared/ghost.js';
 import { readBoundedFileNoFollow } from '../utils/readBoundedFile.js';
-import { getGhostHandoffStore } from '../cindy-brain/handoffStore.desktop.js';
-import { ingestMedia } from '../cindy-media/ingest.js';
-import { chatAttachmentOrigin } from '../cindy-media/attachmentGrantGate.js';
-import { captureMediaRefCompensationScope } from '../cindy-media/refCompensationJournal.desktop.js';
-import { ghostCanRead, getBlobInfo } from '../cindy-media/ledger.js';
-import { blobUrl, openBlobFile, parseBlobUrl, resolveSafe } from '../cindy-media/blobStore.desktop.js';
+import { getGhostHandoffStore } from '../plugin-runtime/handoffStore.desktop.js';
+import { ingestMedia } from '../local-media/ingest.js';
+import { chatAttachmentOrigin } from '../local-media/attachmentGrantGate.js';
+import { captureMediaRefCompensationScope } from '../local-media/refCompensationJournal.desktop.js';
+import { ghostCanRead, getBlobInfo } from '../local-media/ledger.js';
+import { blobUrl, openBlobFile, parseBlobUrl, resolveSafe } from '../local-media/blobStore.desktop.js';
 
 async function resolveStoredHistoryAttachment(args: ReadSessionAttachmentArgs): Promise<HistoryAttachmentSource | null> {
   const row = await getDbClient().queryOne<{ content: unknown; role: string }>(

@@ -8,7 +8,7 @@ import {
   REMOTE_RESOURCE_INVOKE_CHANNEL,
   REMOTE_RESOURCE_MANIFEST_CHANNEL,
   resolveRemoteText,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import {
   getDataOwnerGeneration,

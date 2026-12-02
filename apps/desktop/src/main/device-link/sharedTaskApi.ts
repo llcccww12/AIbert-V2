@@ -1,6 +1,6 @@
-import { buildSharedTaskInvitationLink, createSharedTaskApi, parseSharedTaskInvitation, sharedTaskAccountName, SharedTaskScopeChangedError, type SharedTaskListItem } from '@cindy/device-link';
+import { buildSharedTaskInvitationLink, createSharedTaskApi, parseSharedTaskInvitation, sharedTaskAccountName, SharedTaskScopeChangedError, type SharedTaskListItem } from '@aibert/device-link';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getAccessToken, getActiveAuthRealm, getAuthState, getCurrentUserId } from './sharingIdentity.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
@@ -131,8 +131,8 @@ export const sharedTaskApi = {
       return { ...result, invitationLink };
     }
     // Keep the bare token for older controlling clients; new clients copy the link.
-    const region = import.meta.env.VITE_CINDY_AUTH_REGION;
-    const app = region === 'cn' ? 'cindycn' : region === 'dev' ? 'cindydev' : 'cindy';
+    const region = import.meta.env.VITE_AIBERT_AUTH_REGION;
+    const app = region === 'cn' ? 'aibertcn' : region === 'dev' ? 'aibertdev' : 'aibert';
     return { ...result, invitationLink: agentNetSharingInvitation('shared-task', sharedTaskId, result.invitation, app)
       ?? buildSharedTaskInvitationLink(result.invitation, endpoint, app) };
   },

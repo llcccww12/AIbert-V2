@@ -24,9 +24,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { RemoteAgentKind } from '@cindy/device-link';
+import type { RemoteAgentKind } from '@aibert/device-link';
 
-import { isSkillDisabled } from '@cindy/maker-core';
+import { isSkillDisabled } from '@aibert/maker-core';
 
 import { codexHomeDir as resolveCodexHomeDir } from '../../../shared/codexHome.js';
 

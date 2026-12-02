@@ -174,7 +174,7 @@ checkout 占用而中止，不要换命令绕过，应把 verdict 交给用户�
 已手动设 `XDT_USER_DATA_DIR` 时尊重用户值，不覆盖，也不探测或迁移正式区域目录。
 唯一例外：`--isolated` / `XDT_ISOLATED=1` 把该目录指到正式 profile 时直接拒绝启动。
 
-正式版目录保持历史兼容：CN → `Cindy`，Global → `CindyGlobal`，不在启动时改名或搬迁用户数据。
+正式版目录保持历史兼容：CN → `Cindy`，Global → `AIbertGlobal`，不在启动时改名或搬迁用户数据。
 `--shared` dev 使用当前区域对应的正式 profile；`--isolated` 沙箱再按相同区域映射派生目录。
 **dev writer 不得把正式 profile 升到当前 checkout 比安装版更新的 schema**：有 pending
 migration 就拒绝启动，改用 `--isolated=<名字>`。`--preserve-running` / 共库 passive 仍只读。
@@ -353,7 +353,7 @@ macOS 的录屏、控制其他 App、麦克风、文件访问等申请入口和�
 
 普通控件继续使用 `get_window_state` 和窗口内元素／坐标。macOS 菜单栏、状态栏图标不属于
 设置窗口：不能删除 `window_id` 或关闭驱动的窗口归属检查来让窗口 token 越界操作。
-经用户允许占用前台键鼠后，先通过 `cindy_computer.get_desktop_state` 取得桌面截图，再以
+经用户允许占用前台键鼠后，先通过 `aibert_computer.get_desktop_state` 取得桌面截图，再以
 `click`／`drag` 的 `target: { kind: "desktop", display_id: "primary" }`、该截图的
 `capture_id` 和 `delivery_mode: "foreground"` 操作。坐标来自这次截图，不混用窗口截图、
 AX token 或 zoom；操作后重新截图核实。窗口失败不会自动转成桌面输入。

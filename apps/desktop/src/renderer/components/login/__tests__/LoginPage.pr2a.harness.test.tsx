@@ -4,17 +4,17 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  CindyAuthClient,
+  AIbertAuthClient,
   reduceAuthFlow,
   type AuthFlowState,
   type VerificationKind,
-} from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+} from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 
 /**
  * PR2a harness 场景驱动渲染单测(implementation-plan Step 3 + 附录 A)。
  *
- * 与 PR1 harness 同构:真实 CindyAuthClient + scenario fetch → reduceAuthFlow
+ * 与 PR1 harness 同构:真实 AIbertAuthClient + scenario fetch → reduceAuthFlow
  * 得 AuthFlowState → mock useLogin 注入。本文件承载 state-manifest pr2a slice
  * 状态行(state/style 维)的 tests 映射锚;copy 维(19 错误码表)在
  * LoginPage.errorCopy.harness.test.tsx(真 i18next 实例,文案 verbatim 断言)。
@@ -57,7 +57,7 @@ vi.mock('@/lib/scrollbarAutoHide', () => ({ flashScrollbar }));
 import { LoginPage } from '../LoginPage';
 
 function scenarioClient(scenario: string, region: 'cn' | 'global' = 'cn') {
-  return new CindyAuthClient({
+  return new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region,
     deviceId: 'pr2a-harness',

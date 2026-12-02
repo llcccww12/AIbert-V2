@@ -16,10 +16,10 @@ vi.mock('../../appearance-settings-store.js', () => ({
   },
 }));
 vi.mock('../../appearance-settings-ipc.js', () => ({ publishAppearanceFromOwner: h.publish }));
-vi.mock('../../cindy-brain/pluginAppearanceResources.js', () => ({ loadPluginAppearanceResource: h.readResource }));
-vi.mock('../../cindy-brain/pluginAppearanceService.js', async original => {
+vi.mock('../../plugin-runtime/pluginAppearanceResources.js', () => ({ loadPluginAppearanceResource: h.readResource }));
+vi.mock('../../plugin-runtime/pluginAppearanceService.js', async original => {
   h.serviceLoads++;
-  return original<typeof import('../../cindy-brain/pluginAppearanceService.js')>();
+  return original<typeof import('../../plugin-runtime/pluginAppearanceService.js')>();
 });
 vi.mock('../../custom-wallpaper.js', () => ({
   savePluginWallpaper: vi.fn(),

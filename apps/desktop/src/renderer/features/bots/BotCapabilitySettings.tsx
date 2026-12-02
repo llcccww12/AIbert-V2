@@ -4,7 +4,6 @@ import { Collapse } from '@/components/ui/collapse';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
-import { builtInSkillDisplayName } from '@/features/skillhub/lib/builtInSkillPresentation';
 import { cn } from '@/lib/utils';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
@@ -30,7 +29,7 @@ function folded(rows: Row[], open: boolean, searching: boolean) {
 }
 
 /**
- * The capability page (cindy-bots-runtime.md §6「伙伴技能分层」): the shared core, its learned
+ * The capability page (bot-runtime.md §6「伙伴技能分层」): the shared core, its learned
  * Skills, then shared references (Skills on this computer, built-in tools, MCP) and permissions. References are edited per companion; installations and connections stay
  * host-owned.
  */
@@ -187,9 +186,6 @@ export function BotCapabilitySettings({
         ...item,
         name: t(`settings.builtinTools.plugins.${item.id}.name`, { defaultValue: item.name }),
         description: t(`settings.builtinTools.plugins.${item.id}.description`, { defaultValue: item.description ?? '' }),
-      } : kind === 'skill' && item.cindyOfficial ? {
-        ...item,
-        name: builtInSkillDisplayName({ builtIn: true, name: item.name }),
       } : item);
     // A kept reference this computer does not have: its name (not its internal id), flagged as not here.
     if (!personal) for (const id of selected[kind])
@@ -210,11 +206,11 @@ export function BotCapabilitySettings({
     const shown: Row[] = rows
       .filter((item) => matches(item.id, item.name, item.description))
       .map((item) => {
-        const checked = personal || item.cindyOfficial ? item.available : selectedIds.includes(item.id);
+        const checked = personal || item.aibertOfficial ? item.available : selectedIds.includes(item.id);
         return {
           ...item,
           checked,
-          disabled: item.cindyOfficial ? true : personal ? !target.skills || pendingSkill !== null : !canEdit || (!item.available && !checked),
+          disabled: item.aibertOfficial ? true : personal ? !target.skills || pendingSkill !== null : !canEdit || (!item.available && !checked),
         };
       });
     return { mode, canEdit, selectedIds, total: rows.length, rows: shown };
@@ -281,7 +277,7 @@ export function BotCapabilitySettings({
       : t('bots.capabilities.selectedMeta', { count: checkedCount, total: data.total });
     const row = (item: Row) => (
       <ListRow key={item.id} title={item.name} hint={item.description} dim={!item.available}
-        note={item.cindyOfficial ? t('bots.capabilities.officialInherited') : item.available ? undefined : (
+        note={item.aibertOfficial ? t('bots.capabilities.officialInherited') : item.available ? undefined : (
           <>
             {t(item.missing ? 'bots.capabilities.notOnThisComputer' : kind === 'toolset' ? 'bots.capabilities.notTurnedOn' : 'bots.capabilities.unavailableHint')}
             {kind === 'toolset' && !item.missing && onConfigure ? (

@@ -5,7 +5,7 @@
  *   - 请求/回执配对(MsgOpResultRouter): 回执按 opId 路由回等待方, 发不出去 /
  *     超时 / 断线都以 null(回执未知)收口, 绝不悬挂;
  *   - 失败映射(TelegramMsgOpError): 把 msg.op.result 映射成与 Bot API
- *     `TelegramApiError` 同形的错误, 让 @cindy/im `outboundPolicy` 的判据
+ *     `TelegramApiError` 同形的错误, 让 @aibert/im `outboundPolicy` 的判据
  *     (HTML 400 回落 / not modified / 429 退避)对两个 bot 原样生效;
  *   - opId 命名: 由 requestId 派生, 带用途标记, dispatcher 据此把回执只路由给
  *     这些模块(不落到 ack 表情的失败日志里)。
@@ -23,7 +23,7 @@ import {
   MESSAGE_OP_ERROR_UNSUPPORTED_PARAMETERS,
   type HookMessage,
   type MessageOpResultPayload,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 
 /** 等 msg.op.result 的时限; 过时按"回执未知"处理。 */
 export const TELEGRAM_MSG_OP_RESULT_TIMEOUT_MS = 30_000;

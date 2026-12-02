@@ -33,7 +33,7 @@ import {
   type ProviderShareLinkPreview,
   type ProviderShareReceived,
   type ProviderShareRequestState,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { getActiveAuthRealm, getAuthState, getCurrentUserId, getDeviceId } from '../authManager.js';
 import { getClientEndpointForRealm, loadClientEndpointsForRealm } from '../clientEndpointsService.js';

@@ -38,11 +38,11 @@ vi.mock('../../../git-context/prRefsStore', () => ({
   recomputePrRefsForSession: vi.fn(async () => undefined),
   recordPrRefsForMessage: vi.fn(async () => undefined),
 }));
-vi.mock('../../../cindy-media/chatAttachments', () => ({
+vi.mock('../../../local-media/chatAttachments', () => ({
   commitMessageMediaRefs: vi.fn(async () => null),
   collectCindyMediaHashes: vi.fn(() => []),
 }));
-vi.mock('../../../cindy-media/ledger', () => ({
+vi.mock('../../../local-media/ledger', () => ({
   removeRefs: vi.fn(async () => undefined),
   removeSessionAttachmentRefIfUnreferencedByLiveMessage: vi.fn(async () => undefined),
 }));

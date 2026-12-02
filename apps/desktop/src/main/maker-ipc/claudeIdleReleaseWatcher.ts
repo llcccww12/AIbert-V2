@@ -1,4 +1,4 @@
-import type { Maker, Session } from '@cindy/maker-core';
+import type { Maker, Session } from '@aibert/maker-core';
 import type { DbClient } from '../localDb/client/DbClient.js';
 
 /** Only live runtime capabilities; persistent task state is never modified here. */

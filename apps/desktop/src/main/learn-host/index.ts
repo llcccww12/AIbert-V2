@@ -12,9 +12,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import type { Effort, Maker } from '@cindy/maker-core';
+import type { Effort, Maker } from '@aibert/maker-core';
 import { createPluginEngineLearnSession, type LearnPluginEngineAdmission } from './pluginEngineLearnSession';
-import { isTerminalAgentErrorEvent } from '@cindy/maker-core';
+import { isTerminalAgentErrorEvent } from '@aibert/maker-core';
 
 import { emitSessionCreated } from '../localDb/ipc/sessionCreatedBroadcast.js';
 import { createLogger } from '../logger.js';
@@ -344,7 +344,7 @@ export function startLearnHost(deps: StartLearnHostDeps): LearnController {
   return controller;
 }
 
-/** null-safe 取单例 —— startLearnHost 之前调用返回 null(cindy_helper Learn 工具使用)。 */
+/** null-safe 取单例 —— startLearnHost 之前调用返回 null(aibert_helper Learn 工具使用)。 */
 export function getLearnController(): LearnController | null {
   return _controller;
 }

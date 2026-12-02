@@ -1,4 +1,4 @@
-import { isCodexResumeNotReadyProjectionError } from '@cindy/maker-shared/agent-input-projection';
+import { isCodexResumeNotReadyProjectionError } from '@aibert/maker-shared/agent-input-projection';
 
 export const PI_IMAGE_INPUT_UNSUPPORTED_MARKER = '[PI_IMAGE_INPUT_UNSUPPORTED]';
 

@@ -1,5 +1,5 @@
-import type { InvokeResultPayload, PresenceSnapshot } from '@cindy/device-link';
-export { isPresenceEligibleForRemoteRequest } from '@cindy/maker-shared/device-responsiveness';
+import type { InvokeResultPayload, PresenceSnapshot } from '@aibert/device-link';
+export { isPresenceEligibleForRemoteRequest } from '@aibert/maker-shared/device-responsiveness';
 
 type PresenceAvailabilitySnapshot = Pick<PresenceSnapshot, 'deviceId' | 'online' | 'remoteControlEnabled'>;
 

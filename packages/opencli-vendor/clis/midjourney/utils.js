@@ -1,5 +1,5 @@
-import { recipeCopySource, recipeOutputPath, resolveRecipePath, statRecipeFileSync } from '@jackwener/opencli/cindy/host';
-import { readRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { recipeCopySource, recipeOutputPath, resolveRecipePath, statRecipeFileSync } from '@jackwener/opencli/aibert/host';
+import { readRecipeFileSync } from '@jackwener/opencli/aibert/host';
 import {
   ArgumentError,
   AuthRequiredError,
@@ -865,7 +865,7 @@ export async function recordQuotaSnapshot(account, source = 'unknown') {
     periodCreditsUsed: numberOrNull(account?.period_credits_used ?? account?.credit_period_usage),
     remainingCredits: numberOrNull(account?.total_credits ?? account?.credits_total),
   };
-  // Cindy does not persist optional account-monitoring snapshots.
+  // AIbert does not persist optional account-monitoring snapshots.
   return row;
 }
 

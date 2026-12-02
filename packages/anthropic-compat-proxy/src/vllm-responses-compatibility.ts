@@ -2,4 +2,4 @@
 export {
   normalizeVllmResponsesRequest,
   createVllmResponsesCompatibilityRule
-} from '@cindy/model-compat';
+} from '@aibert/model-compat';

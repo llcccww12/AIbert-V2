@@ -1,7 +1,7 @@
-import type { InvokeResultPayload } from '@cindy/device-link';
-import type { XdtHelperMcpDeps } from '@cindy/mcps';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
-import { isSyntheticTriggerText } from '@cindy/maker-shared/synthetic-trigger';
+import type { InvokeResultPayload } from '@aibert/device-link';
+import type { XdtHelperMcpDeps } from '@aibert/mcps';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { isSyntheticTriggerText } from '@aibert/maker-shared/synthetic-trigger';
 import { parseSharedTaskTarget } from './sharedTaskTarget.js';
 import { visibleMessageText } from '../localDb/conversationSearch.pure.js';
 import { classifyRemoteHistoryError } from './remoteChatHistory.js';
@@ -75,7 +75,7 @@ export function createSharedTaskProgressReader(deps: SharedTaskCallerAccess & { 
       await group?.refresh();
       const session = record(await read('local-db:sessions:get', [sessionId]));
       if (session?.id !== sessionId || session.status === 'deleted' ||
-          (!CINDY_MAKE_ENABLED && typeof session.source === 'string' && isCindyMakeSource(session.source))) {
+          (!CINDY_MAKE_ENABLED && typeof session.source === 'string' && isAIbertMakeSource(session.source))) {
         return failure('NOT_FOUND', '该共享任务当前不可访问。');
       }
       const [inTurn, rows] = await Promise.all([

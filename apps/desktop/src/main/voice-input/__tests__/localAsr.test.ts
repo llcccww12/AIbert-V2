@@ -18,7 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AsrEvent } from '@cindy/voice-input-core';
+import type { AsrEvent } from '@aibert/voice-input-core';
 
 // Tiny assets with real hashes exercise the same layout and marker checks as production.
 vi.mock('../../../shared/voiceLocalAsr', async (importOriginal) => {

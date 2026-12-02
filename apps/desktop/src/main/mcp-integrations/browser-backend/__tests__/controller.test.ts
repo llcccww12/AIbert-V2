@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { BrowserControlRequest, BrowserControlResult } from '@cindy/browser-control-runtime';
+import type { BrowserControlRequest, BrowserControlResult } from '@aibert/browser-control-runtime';
 
 import { BrowserBackendController, resolveBackendProfile } from '../controller.js';
 import { createBrowserProfileLifecycleQueue } from '../../browser-real-profile/runtime-stop.js';

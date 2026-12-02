@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { FeishuAppRegistrationBegin, FeishuAppRegistrationPoll } from '@cindy/im';
+import type { FeishuAppRegistrationBegin, FeishuAppRegistrationPoll } from '@aibert/im';
 
 import type { BotImFeishuRegistrationStatus } from '../../../../shared/botImConnection';
 import {

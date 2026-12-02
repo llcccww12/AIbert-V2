@@ -3,7 +3,7 @@ import {
   isSharedTaskPeer,
   PROVIDER_SHARE_RECEIVED_CATALOGS_CHANNEL,
   type ProviderShareReceived,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { isTemporaryCatalogFailure } from '@/lib/temporaryCatalogFailure';

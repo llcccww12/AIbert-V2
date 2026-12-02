@@ -7,9 +7,9 @@ const controls = { top: 122, right: 0, bottom: 94, left: 0 };
 const geometry = () => browserViewport(portrait, controls, null);
 const run = (value = geometry()) => new Function(browserViewportScript(value))();
 afterEach(() => {
-  (window as any)[Symbol.for('cindy.browserViewport.cleanup')]?.();
+  (window as any)[Symbol.for('aibert.browserViewport.cleanup')]?.();
   delete (window as any).cindyViewport;
-  delete (window as any)[Symbol.for('cindy.browserViewport.offset')];
+  delete (window as any)[Symbol.for('aibert.browserViewport.offset')];
   vi.unstubAllGlobals();
 });
 
@@ -103,7 +103,7 @@ describe('page-local viewport contract', () => {
 });
 
 describe('page canvas fallback', () => {
-  const painted = Symbol.for('cindy.browserViewport.canvas');
+  const painted = Symbol.for('aibert.browserViewport.canvas');
   const page = (root: Partial<CSSStyleDeclaration>, body: Partial<CSSStyleDeclaration> = {}) => {
     const computed = (style: Partial<CSSStyleDeclaration>) => ({ backgroundColor: 'rgba(0, 0, 0, 0)', backgroundImage: 'none', ...style });
     vi.stubGlobal('getComputedStyle', (element: Element) => computed(element === document.documentElement ? root : body));

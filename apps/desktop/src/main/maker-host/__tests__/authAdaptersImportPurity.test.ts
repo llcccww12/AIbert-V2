@@ -36,7 +36,7 @@ vi.mock('electron', () => ({
 }));
 
 // 同 providerOneShot.test:剪断 maker-core runtime 图,只保留 auth-adapters 需要的类型面。
-vi.mock('@cindy/maker-core', () => ({}));
+vi.mock('@aibert/maker-core', () => ({}));
 
 // The guard is armed in vi.hoisted BEFORE this real import, including its
 // singletons. Vite's cold transformation belongs to collection, not the test's

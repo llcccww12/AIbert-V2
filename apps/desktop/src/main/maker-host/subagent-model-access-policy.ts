@@ -1,8 +1,8 @@
 import type {
   AgentCredentialMode,
   ClaudeSubagentModelAccessResult,
-} from '@cindy/maker-core';
-import { isSubscriptionDirectModel, type ProviderView } from '@cindy/model-providers';
+} from '@aibert/maker-core';
+import { isSubscriptionDirectModel, type ProviderView } from '@aibert/model-providers';
 
 const CLAUDE_ALIASES = ['sonnet', 'opus', 'haiku', 'fable'] as const;
 

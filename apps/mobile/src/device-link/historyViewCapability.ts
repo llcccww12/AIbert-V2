@@ -1,4 +1,4 @@
-import { DeviceLinkError, DEVICE_LINK_CAPABILITY_HISTORY_VIEW_V1, type LinkAcceptPayload } from '@cindy/device-link';
+import { DeviceLinkError, DEVICE_LINK_CAPABILITY_HISTORY_VIEW_V1, type LinkAcceptPayload } from '@aibert/device-link';
 
 const HISTORY_VIEW_CHANNELS = new Set([
   'local-db:messages:view',

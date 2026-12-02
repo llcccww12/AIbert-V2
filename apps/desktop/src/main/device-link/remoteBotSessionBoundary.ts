@@ -1,5 +1,5 @@
 import { PROJECT_ARCHIVE_CHANNEL } from '../../shared/projectArchive.js';
-import { DL_HISTORY_QUERY_CHANNEL, REMOTE_RESOURCE_INVOKE_CHANNEL, TASK_ACTIVITY_SNAPSHOT } from '@cindy/device-link';
+import { DL_HISTORY_QUERY_CHANNEL, REMOTE_RESOURCE_INVOKE_CHANNEL, TASK_ACTIVITY_SNAPSHOT } from '@aibert/device-link';
 import { isBotDeletionReceipt } from '../localDb/ipc/botRemoteSettingsResource.js';
 import { TEAMMATES_REMOTE_COLLECTION_ID } from '../localDb/ipc/botRemoteResourceProjection.js';
 import { currentDbRpcAdmissionClass, type DbRpcAdmissionClass } from '../localDb/client/rpcAdmission.js';

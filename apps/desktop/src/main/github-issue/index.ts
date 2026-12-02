@@ -2,11 +2,11 @@
  * github-issue/index.ts —— module holder + 真实依赖接线。
  *
  * register.ts 启动时注入确认桥与任务环境读取器;mcp-providers.ts 通过
- * submitGithubIssueForSession 给 cindy_helper 注入 githubIssue 回调
+ * submitGithubIssueForSession 给 aibert_helper 注入 githubIssue 回调
  * (deferred-lookup:holder 未就绪时返回 HOST_NOT_READY,模式同 OrcaCollabService)。
  */
 
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { app } from 'electron';
 
 import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
@@ -17,7 +17,7 @@ import { serverApiFetch } from '../serverApiClient.desktop';
 import { getClientEndpoint } from '../clientEndpointsService';
 import type { IssueConfirmBridge } from './issueConfirmBridge';
 import { getAppCapabilities } from '../appCapabilities.js';
-import { buildGithubUserSubmitterDeps } from './cindyGithubGhostDeps.js';
+import { buildGithubUserSubmitterDeps } from './aibertGithubGhostDeps.js';
 import {
   submitGithubIssueWithConfirm,
   type GithubIssueSubmitResult,

@@ -1,4 +1,4 @@
-import type { VoiceInputState } from '@cindy/voice-input-core';
+import type { VoiceInputState } from '@aibert/voice-input-core';
 
 /** 在输入框里按住鼠标左键多久才开始语音输入。 */
 export const COMPOSER_LONG_PRESS_VOICE_INPUT_MS = 600;

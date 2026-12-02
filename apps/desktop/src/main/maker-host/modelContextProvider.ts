@@ -1,4 +1,4 @@
-import { isCodexGatewayWireModel, type AgentKind, type Catalog } from '@cindy/model-providers';
+import { isCodexGatewayWireModel, type AgentKind, type Catalog } from '@aibert/model-providers';
 import { gatewayDefaultRouteDecision } from './provider-route.js';
 import { resolveModelContextProviderId } from './catalog-to-descriptors.js';
 

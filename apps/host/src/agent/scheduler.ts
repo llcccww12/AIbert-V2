@@ -1,9 +1,9 @@
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs/promises';
-import { formatScheduleUnsupportedMessage } from '@cindy/maker-shared/schedule-errors';
-import type { SchedulerMcpDeps } from '@cindy/mcps';
-import type { CreateScheduleInput, Schedule, ScheduleRunner, SchedulerEvent } from '@cindy/maker-scheduler';
+import { formatScheduleUnsupportedMessage } from '@aibert/maker-shared/schedule-errors';
+import type { SchedulerMcpDeps } from '@aibert/mcps';
+import type { CreateScheduleInput, Schedule, ScheduleRunner, SchedulerEvent } from '@aibert/maker-scheduler';
 import { createSchedulerHost, type SchedulerHostStartDeps } from '../../../desktop/src/main/scheduler-host/index.js';
 import { MakerScheduleRunner, ScheduledFireDeferredError, type SchedulerRunnerRuntime } from '../../../desktop/src/main/scheduler-host/runner.js';
 import { ScriptScheduleRunner, type ScriptCapabilityBroker } from '../../../desktop/src/main/scheduler-host/script-runner.js';

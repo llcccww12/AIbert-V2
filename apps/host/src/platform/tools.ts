@@ -4,8 +4,8 @@ import os from 'node:os';
 import type { createPlatformClientBridge } from './client-bridge.js';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
-import { createLiziMcpProviders } from '@cindy/mcps';
-import { refreshBrowserRuntimeConfigDir } from '@cindy/browser-control-runtime';
+import { createLiziMcpProviders } from '@aibert/mcps';
+import { refreshBrowserRuntimeConfigDir } from '@aibert/browser-control-runtime';
 import { createBrowserRuntime, type BrowserRuntimePorts } from '../../../desktop/src/main/mcp-integrations/browser.js';
 import { createComputerRuntime } from '../../../desktop/src/main/mcp-integrations/computer.js';
 import { createBrowserBackendSettingsStore } from '../../../desktop/src/main/browser-backend-settings-store.js';
@@ -13,7 +13,7 @@ import { createUserRecipeLoader } from '../../../desktop/src/main/browser-recipe
 import { createUserRecipeWriter } from '../../../desktop/src/main/browser-recipes/writer.js';
 import { createPluginRegistry } from '../../../desktop/src/main/maker-host/plugins/index.js';
 import { gateBuiltinMcpProviders } from '../../../desktop/src/main/mcp-integrations/provider-gate.js';
-import type { GhostBrowserExtensionSlot } from '../../../desktop/src/main/cindy-brain/browserExtensionSlot.js';
+import type { GhostBrowserExtensionSlot } from '../../../desktop/src/main/plugin-runtime/browserExtensionSlot.js';
 import { hostOutbound, resolveHostOutboundProxy } from '../outbound.mjs';
 import { createHostPowerMonitor } from './power.mjs';
 

@@ -2,9 +2,9 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import type { SessionPathAuthorization } from '@cindy/mcps';
-import * as blobStore from '../cindy-media/blobStore.desktop.js';
-import { classifyLocalAttachmentPath } from '../cindy-brain/ghostLocalPathGrant.js';
+import type { SessionPathAuthorization } from '@aibert/mcps';
+import * as blobStore from '../local-media/blobStore.desktop.js';
+import { classifyLocalAttachmentPath } from '../plugin-runtime/ghostLocalPathGrant.js';
 import * as imageCacheStore from '../imageCacheStore.desktop.js';
 
 /**

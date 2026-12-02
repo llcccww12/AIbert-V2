@@ -12,7 +12,7 @@
  * - 实测耗时: 单独运行约 3.4 秒(主要是导入飞书 / Telegram 模块)。
  */
 import { describe, expect, it } from 'vitest';
-import { QUOTE_AS_REQUEST_NOTE } from '@cindy/im';
+import { QUOTE_AS_REQUEST_NOTE } from '@aibert/im';
 import { buildImReplyContextBlock } from '../replyContext';
 import { buildFeishuReplyContextBlock } from '../../feishu/groupContext';
 import { buildTelegramReplyContextBlock } from '../../telegram/groupWindow';

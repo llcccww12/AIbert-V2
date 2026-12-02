@@ -3,7 +3,7 @@ import {
   readBotGroupRuntimeFailureReason,
   type BotGroupLocalFailureDiagnostic,
   type BotGroupRuntimeFailureCode,
-} from '@cindy/maker-shared/botGroupChat';
+} from '@aibert/maker-shared/botGroupChat';
 import { ErrorNotice } from '@/components/ErrorNotice';
 import { AgentErrorDetails } from './AgentErrorDetails';
 

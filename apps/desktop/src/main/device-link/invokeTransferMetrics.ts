@@ -4,7 +4,7 @@
  * 只在 debug 日志开启时计数：统计需要把回包再序列化一次，默认 info 级别不付这份开销。
  * 只记 channel（allowlist 内的固定名）与字节数，不记参数、内容或对端身份。
  */
-import { REMOTE_INVOKE_ALLOWLIST } from '@cindy/device-link';
+import { REMOTE_INVOKE_ALLOWLIST } from '@aibert/device-link';
 import { createLogger, getLogLevel } from '../logger';
 
 const log = createLogger('device-link-transfer');

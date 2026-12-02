@@ -5,7 +5,7 @@
  * 单测环境跑不起来 —— 与仓库其它 *Model 模块同规, 纯判定抽出来单测。
  */
 import { i18n } from '@/i18n';
-import type { MobileGoalStatus } from '@cindy/maker-shared/device-link-contract';
+import type { MobileGoalStatus } from '@aibert/maker-shared/device-link-contract';
 
 /**
  * goal-host 在「上游过载」时写进 GoalState.lastReason 的判据串。

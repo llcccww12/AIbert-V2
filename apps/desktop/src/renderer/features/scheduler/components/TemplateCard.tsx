@@ -14,7 +14,7 @@ import {
   Timer,
   type LucideProps,
 } from 'lucide-react';
-import type { ScheduleTemplate, TemplateCapability } from '@cindy/maker-scheduler';
+import type { ScheduleTemplate, TemplateCapability } from '@aibert/maker-scheduler';
 
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';

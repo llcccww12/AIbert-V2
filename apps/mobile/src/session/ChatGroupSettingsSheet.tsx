@@ -9,13 +9,13 @@
  * 其余入口不显示。
  */
 import { useEffect, useRef, useMemo, useState, type ReactNode } from 'react';
-import { createBotGroupMemberSearch } from '@cindy/maker-shared/botGroupMemberSearch';
+import { createBotGroupMemberSearch } from '@aibert/maker-shared/botGroupMemberSearch';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { AtSign, Check, Ellipsis, Plus, Reply, SlidersHorizontal, UserPlus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText } from '@cindy/device-link';
-import { BOT_GROUP_NAME_MAX_CHARS, type BotGroupMemberView, type BotGroupRemoteActionId, type BotGroupRemoteChatData } from '@cindy/maker-shared/botGroupChat';
-import { groupAssistantComputerOptions, chatGroupHumanDisplayName, chatGroupMembership, isActiveBotGroupMember } from '@cindy/maker-shared/botGroupPresentation';
+import { resolveRemoteText } from '@aibert/device-link';
+import { BOT_GROUP_NAME_MAX_CHARS, type BotGroupMemberView, type BotGroupRemoteActionId, type BotGroupRemoteChatData } from '@aibert/maker-shared/botGroupChat';
+import { groupAssistantComputerOptions, chatGroupHumanDisplayName, chatGroupMembership, isActiveBotGroupMember } from '@aibert/maker-shared/botGroupPresentation';
 import { BotGroupExternalBadge } from './BotGroupExternalBadge';
 import { botGroupMentionDisplayName } from './botGroupMentions';
 import { useAuth } from '@/auth/AuthContext';

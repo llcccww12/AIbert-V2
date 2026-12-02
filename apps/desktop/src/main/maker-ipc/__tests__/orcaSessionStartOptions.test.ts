@@ -1,4 +1,4 @@
-import { AcpAgent, createConsoleLogger, LOCAL_AGENT_CLIENT, type AcpLineTransport } from '@cindy/maker-core';
+import { AcpAgent, createConsoleLogger, LOCAL_AGENT_CLIENT, type AcpLineTransport } from '@aibert/maker-core';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -248,7 +248,7 @@ describe('ordinary Orca discovery at session startup', () => {
     workingDir: '/repo', workspaceKind: 'project', source: 'desktop',
   };
   const managed = (dir: string) => dir === '/managed-dialogue';
-  const hasDiscovery = (opts: MakerSessionCreateOpts) => opts.userPrompt?.includes('start_team on cindy_orca') ?? false;
+  const hasDiscovery = (opts: MakerSessionCreateOpts) => opts.userPrompt?.includes('start_team on aibert_orca') ?? false;
 
   it.each(['claude-code', 'codex', 'pi'] as const)('appends a stable introduction for a fresh or restored %s ordinary task', async agentKind => {
     const start = async (resumed: boolean) => {
@@ -358,7 +358,7 @@ describe('ordinary Orca discovery at session startup', () => {
     }
     if (scenario === 'remote hosted') {
       opts.deviceHosted = { workingDir: '/repo', platform: 'darwin', shell: 'bash', isGitRepo: false, extraDirs: [], writableDirs: [],
-        tunnelUrl: 'http://127.0.0.1:9', tunnelToken: 'fixture', mcpServers: ['cindy_exec', 'cindy_orca'] };
+        tunnelUrl: 'http://127.0.0.1:9', tunnelToken: 'fixture', mcpServers: ['aibert_exec', 'aibert_orca'] };
     }
     let rebuilt = false;
     let canUseHttp = scenario !== 'no HTTP';
@@ -419,7 +419,7 @@ describe('ordinary Orca discovery at session startup', () => {
       runtimeConfig: {}, binaryPath: '', logger: createConsoleLogger('acp-discovery-test'), clientInfo: { name: 'test', version: '1' },
       endpoints: { connect: async () => transport },
       preparePiExtraSpawnConfig: async () => scenario === 'no bridge' ? null : {
-        mcpBridge: { token: 'fixture', servers: ['cindy_orca', 'orca_worker_bridge'].map(name =>
+        mcpBridge: { token: 'fixture', servers: ['aibert_orca', 'orca_worker_bridge'].map(name =>
           ({ name, url: 'http://127.0.0.1:9/mcp/' + name })) },
       },
     });
@@ -483,7 +483,7 @@ describe('ordinary Orca discovery at session startup', () => {
           createOpts: { agentKind: 'acp', workingDir: '/repo', model: '' } as unknown as AgentInputCreateOpts,
         }, { wasFirst: true, sendAtMs: 1234 });
         await completion;
-        expect(mcpNames).toContain('cindy_orca');
+        expect(mcpNames).toContain('aibert_orca');
         expect(prompts).toEqual([[{ type: 'text', text: sharedText }, { type: 'text', text }]]);
       } finally {
         coordinator.onSessionClosed(sessionId);
@@ -494,7 +494,7 @@ describe('ordinary Orca discovery at session startup', () => {
     }
     let session = await engine.startSession(opts);
     try {
-      expect(mcpNames.includes('cindy_orca')).toBe(scenario !== 'no HTTP' && scenario !== 'no bridge' && scenario !== 'review');
+      expect(mcpNames.includes('aibert_orca')).toBe(scenario !== 'no HTTP' && scenario !== 'no bridge' && scenario !== 'review');
       let roleText = opts.pluginEngineBriefing;
       if (scenario === 'promoted before first prompt') {
         const handoff = createAcpLeadBriefingHandoff({
@@ -531,7 +531,7 @@ describe('ordinary Orca discovery at session startup', () => {
         session = await engine.startSession(next);
         expect(session.id).toBe(nativeId);
         expect(startedNativeIds).toEqual([undefined, nativeId]);
-        expect(mcpNames.includes('cindy_orca')).toBe(canUseHttp);
+        expect(mcpNames.includes('aibert_orca')).toBe(canUseHttp);
         if (scenario === 'rebuild with failed row lookup') {
           // An undefined row is what the real startup hook passes after a read error.
           await session.send({ type: 'user', content: 'first write while row unavailable' });

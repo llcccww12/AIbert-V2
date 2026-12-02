@@ -1,7 +1,7 @@
 import {
   BARE_HTTP_URL_RE_SOURCE,
   clipBareHttpAutolink,
-} from '@cindy/maker-shared/url-text-boundary';
+} from '@aibert/maker-shared/url-text-boundary';
 import {
   SESSION_DEEP_LINK_RE_SOURCE,
   PROJECT_DEEP_LINK_RE_SOURCE,

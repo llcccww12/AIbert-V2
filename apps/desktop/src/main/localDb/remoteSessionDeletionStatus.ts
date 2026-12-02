@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { isScopedPeer, parseSessionDeletionStatusRequest, SESSION_DELETE_STATUS_CHANNEL, type SessionDeletionStatus } from '@cindy/device-link';
+import { isScopedPeer, parseSessionDeletionStatusRequest, SESSION_DELETE_STATUS_CHANNEL, type SessionDeletionStatus } from '@aibert/device-link';
 import { getDeviceLinkInvokeContext } from '../device-link/invoke-context.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { getDbClient } from './client/current.js';

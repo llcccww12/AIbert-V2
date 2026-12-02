@@ -18,8 +18,8 @@ import { mobileInteractionStyles } from "@/components/mobileInteractionStyles";
 
 import type { MobileAgentCapabilities } from "@/session/agentCapabilities";
 import type { MobileModelPricingMap } from "@/device-link/mobileMakerTransport";
-import type { ProviderView } from "@cindy/model-providers/registry";
-import type { AgentKind } from "@cindy/model-providers/types";
+import type { ProviderView } from "@aibert/model-providers/registry";
+import type { AgentKind } from "@aibert/model-providers/types";
 import type { MobileModelMemoryAccessors } from "@/session/draftModelMemory";
 import { useDraftModelMemoryVersion } from "@/session/draftModelMemory";
 import { useSessionModelMirrorVersion } from "@/session/sessionModelMirror";

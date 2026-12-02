@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import {
   isInputHandoffDeviceCode,
   type InputHandoffSnapshot,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { MainWindowActionGroup } from "@/components/MobilePrimitives";
 import { useThemedStyles } from "@/theme";

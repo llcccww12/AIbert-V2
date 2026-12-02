@@ -1,4 +1,4 @@
-import { projectAliasComparisonKey, resolveProjectIcon } from '@cindy/maker-shared/project-alias-sync';
+import { projectAliasComparisonKey, resolveProjectIcon } from '@aibert/maker-shared/project-alias-sync';
 import { ProjectIcon } from './ProjectIcon';
 import { useRemoteProjectAliases } from './remoteProjectAliases';
 

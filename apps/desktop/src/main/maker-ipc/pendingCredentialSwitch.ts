@@ -1,5 +1,5 @@
 import { withRehydrateCloseSuppressed } from '../maker-host/rehydrateCloseSuppression.js';
-import type { AgentKind, EngineKind } from '@cindy/maker-core';
+import type { AgentKind, EngineKind } from '@aibert/maker-core';
 import type { PublicAgentSwitchIntent } from './sessionAgentSwitchHandler.js';
 import type { CredentialTaskRow } from './pendingCredentialSwitchAccess.js';
 

@@ -2,10 +2,10 @@ import { useId, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Check, ImagePlus, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import {
   CONNECTION_BRAND_OPTIONS, isProviderConnectionIcon, isProviderConnectionImage, type ConnectionArtwork,
-} from '@cindy/model-providers/branding';
+} from '@aibert/model-providers/branding';
 import { hasProviderLogo, ProviderLogoMark } from '@/components/icons/ProviderLogoMark';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

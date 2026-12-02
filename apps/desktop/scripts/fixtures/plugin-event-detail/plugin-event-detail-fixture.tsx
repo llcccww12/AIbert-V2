@@ -1,4 +1,4 @@
-import type { Schedule, ScheduleRun } from '@cindy/maker-scheduler';
+import type { Schedule, ScheduleRun } from '@aibert/maker-scheduler';
 import { forbid, mountPage, subscription } from '../../ui-page/harness';
 import { RunHistoryPane } from '../../../src/renderer/features/scheduler/components/RunHistoryPane';
 

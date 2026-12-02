@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 
 import WebSocket from 'ws';
 
-import { findPortOwnerPids, killPortOwner } from '../../cindy-brain/portReclaim.js';
+import { findPortOwnerPids, killPortOwner } from '../../plugin-runtime/portReclaim.js';
 
 import {
   isBrowserProxyRequestUrlAllowedAsync,
@@ -13,7 +13,7 @@ import {
   readManagedProfileOwnerPid,
   type BrowserProxyRoute,
   type LookupFn,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 
 type CdpResponse = {
   id?: number;

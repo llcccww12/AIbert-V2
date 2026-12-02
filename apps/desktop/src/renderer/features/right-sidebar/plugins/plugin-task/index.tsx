@@ -1,4 +1,4 @@
-import { pluginSourceTooltip } from '@cindy/maker-shared/mcp-apps';
+import { pluginSourceTooltip } from '@aibert/maker-shared/mcp-apps';
 /**
  * plugin-task —— 右侧栏里跟对话的插件任务页页签(taskView)。
  *
@@ -18,13 +18,13 @@ import { pluginSourceTooltip } from '@cindy/maker-shared/mcp-apps';
  */
 
 import { Puzzle } from 'lucide-react';
-import { PluginUiView } from '@/cindy-brain/PluginUiView';
+import { PluginUiView } from '@/plugin-runtime/PluginUiView';
 import { getApprovedGhostHostUi } from '../../../../../shared/ghost';
 import type { TFunction } from 'i18next';
 
-import { GhostPanelError, GhostWebviewBody } from '@/cindy-brain/ghostPanelBody';
-import { useGhostRuntimeState } from '@/cindy-brain/runtimeStates';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { GhostPanelError, GhostWebviewBody } from '@/plugin-runtime/ghostPanelBody';
+import { useGhostRuntimeState } from '@/plugin-runtime/runtimeStates';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { useDeviceLinkDeviceList } from '@/features/device-link/useDeviceLinkDeviceList';
 import type { InstalledGhost } from '../../../../../shared/ghost';
 import { installedGhostStoragePart } from '../../../../../shared/pluginIdentity';

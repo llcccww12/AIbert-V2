@@ -7,7 +7,7 @@ import { CreditPoolRowView } from '@/features/billing/CreditPoolRowView';
 import { formatBillingAmount } from '@/features/billing/money';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import { useOptionalAuthUser } from '@/contexts/AuthContext';
 import {
   getDataOwnerGeneration,

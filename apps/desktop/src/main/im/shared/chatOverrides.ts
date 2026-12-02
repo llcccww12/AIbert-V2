@@ -13,8 +13,8 @@
  */
 
 import { readImDefaults as readImDefaultSettings } from './runtimePorts.js';
-import type { PermissionMode } from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
+import type { PermissionMode } from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
 
 import type { ImChatRoute, ImChatSettingsChannel } from '../../../shared/imChatSettings.js';
 import { normalizeWorkingDirForStorage } from '../../../shared/workingDir.js';

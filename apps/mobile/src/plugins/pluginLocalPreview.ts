@@ -4,14 +4,14 @@ import {
 } from "./pluginPreviewQueries";
 import { Directory, File, Paths } from "expo-file-system";
 import { getRandomBytes } from "expo-crypto";
-import native from "../../modules/cindy-html-preview/src/CindyHtmlPreviewModule";
+import native from "../../modules/aibert-html-preview/src/AIbertHtmlPreviewModule";
 import {
   HTML_SNAPSHOT_CSP,
   withSnapshotHtmlCsp,
 } from "@/session/htmlPreviewCsp";
 import type { MobileHtmlPreview } from "@/session/mobileHtmlPreview";
-import { createFileReadQueue } from "@cindy/device-link";
-import type { PluginPageFetchResult } from "@cindy/device-link";
+import { createFileReadQueue } from "@aibert/device-link";
+import type { PluginPageFetchResult } from "@aibert/device-link";
 
 /** Reuse the installed native resource server. Remote localhost is fetched by its execution Host. */
 export async function preparePluginLocalPreview(

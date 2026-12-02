@@ -70,7 +70,7 @@ function patchIncomingShareFormats(source) {
       }
     } catch {
       try? FileManager.default.removeItem(at: directory)
-      NSLog("[CindyShare] copy failed (%ld)", (error as NSError).code)
+      NSLog("[AIbertShare] copy failed (%ld)", (error as NSError).code)
       return nil
     }`);
   return source;

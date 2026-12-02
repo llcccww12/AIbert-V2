@@ -1,4 +1,4 @@
-import type { DeferredHistoryWork } from '@cindy/maker-shared/message-window';
+import type { DeferredHistoryWork } from '@aibert/maker-shared/message-window';
 import {
   buildMessageRenderItems,
   extractTodosFromSourceMessage,
@@ -14,8 +14,8 @@ import {
   type MessageRenderToolMediaItem,
   type MessageRenderWorkChildItem,
   type MessageRenderWorkGroupItem,
-} from '@cindy/maker-shared/message-render';
-import type { AgentTaskStatus, AgentTaskUpdate } from '@cindy/maker-shared/agent-task';
+} from '@aibert/maker-shared/message-render';
+import type { AgentTaskStatus, AgentTaskUpdate } from '@aibert/maker-shared/agent-task';
 import type { MobilePendingSendItem } from '@/session/pendingSendItems';
 import { normalizeRemoteMessages, type NormalizedRemoteMessage } from '@/session/messageNormalize';
 import type { RemoteMessage } from '@/session/types';

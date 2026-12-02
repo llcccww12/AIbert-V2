@@ -5,10 +5,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useOptionalAuthDeviceId } from '@/contexts/AuthContext';
 import type { SubscriptionAccountUsage } from '../../../shared/subscriptionAccounts';
 import { useModelPickerAccount, type ModelPickerAccountInfo } from './ModelPickerAccount';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { providerUsageReaderSource, providerWeeklyQuotaSource } from '../../../shared/providerQuotaSource';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import { useCodexRateLimits } from '@/hooks/useCodexRateLimits';
 import {
   splitCodexAccountUsagePayload,

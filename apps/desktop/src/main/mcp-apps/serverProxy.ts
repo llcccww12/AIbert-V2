@@ -28,7 +28,7 @@ import {
   type ServerNotification,
   type ServerRequest,
 } from '@modelcontextprotocol/sdk/types.js';
-import type { McpProviderContext } from '@cindy/maker-core';
+import type { McpProviderContext } from '@aibert/maker-core';
 import type { McpAppRecord } from '../../shared/mcpApps.js';
 import { AppConnection, type AppServerConfig } from './connection.js';
 import { appServerRevision } from './host.js';

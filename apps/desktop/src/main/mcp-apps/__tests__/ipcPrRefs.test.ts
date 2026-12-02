@@ -56,13 +56,13 @@ vi.mock('../../logger', () => ({
 }));
 vi.mock('../../session-import/legacy', () => ({ adoptLegacySessionBeforeOpen: vi.fn() }));
 vi.mock('../../embedders/chat-history-embedder', () => ({ onMessageCreated: async () => {} }));
-vi.mock('../../cindy-media/chatAttachments', () => ({
+vi.mock('../../local-media/chatAttachments', () => ({
   collectCindyMediaHashes: () => [], commitMessageMediaRefs: async () => {},
 }));
-vi.mock('../../cindy-media/taskImageDelivery', () => ({
+vi.mock('../../local-media/taskImageDelivery', () => ({
   restoreTaskImageRows: async (_client: unknown, rows: unknown[]) => rows,
 }));
-vi.mock('../../cindy-media/generatedImageRecovery', () => ({ recoverGeneratedImagesForHistory: vi.fn() }));
+vi.mock('../../local-media/generatedImageRecovery', () => ({ recoverGeneratedImagesForHistory: vi.fn() }));
 vi.mock('../../maker-ipc/botRemoteResourceInvalidation', () => ({
   scheduleBotRemoteResourceChangedForSession: vi.fn(),
 }));

@@ -10,7 +10,7 @@
   "confirmAction": "Utiliser",
   "close": "Fermer",
   "from": "De la part de {{sender}}",
-  "cardLabel": "Carte cadeau Cindy, {{amount}}",
+  "cardLabel": "Carte cadeau AIbert, {{amount}}",
   "fields": {
     "validity": "Validité",
     "validityValue_one": "{{count}} jour après utilisation",
@@ -31,8 +31,8 @@
   "done": "Terminé",
   "errors": {
     "notFound": "Ce code n’est pas valide. Vérifiez-le et réessayez.",
-    "wrongRegionCn": "Cette carte cadeau est destinée à l’édition Chine continentale de Cindy et ne peut pas être utilisée avec ce compte.",
-    "wrongRegionGlobal": "Cette carte cadeau est destinée à l’édition internationale de Cindy et ne peut pas être utilisée avec ce compte.",
+    "wrongRegionCn": "Cette carte cadeau est destinée à l’édition Chine continentale de AIbert et ne peut pas être utilisée avec ce compte.",
+    "wrongRegionGlobal": "Cette carte cadeau est destinée à l’édition internationale de AIbert et ne peut pas être utilisée avec ce compte.",
     "alreadyClaimed": "Cette carte cadeau a déjà été utilisée.",
     "expired": "Cette carte cadeau ne peut plus être utilisée : sa date limite est dépassée.",
     "voided": "Cette carte cadeau a été annulée.",

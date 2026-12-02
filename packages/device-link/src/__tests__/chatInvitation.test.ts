@@ -11,7 +11,7 @@ const page = `https://share.example.test/chat-invite/${id}`;
 describe('chat invitation links', () => {
   it('keeps accepting bare tokens and all three native app schemes', () => {
     expect(parseChatInvitationToken(token)).toBe(token);
-    for (const scheme of ['cindy', 'cindycn', 'cindydev']) expect(parseChatInvitationToken(`  ${scheme}://chat-invite/${token}\n`)).toBe(token);
+    for (const scheme of ['aibert', 'aibertcn', 'aibertdev', 'cindy', 'cindycn', 'cindydev']) expect(parseChatInvitationToken(`  ${scheme}://chat-invite/${token}\n`)).toBe(token);
     expect(parseChatInvitationToken(page)).toBeNull();
     expect(parseChatInvitationToken(`https://relay.example.test/chat-invite/join#${token}`)).toBeNull();
   });

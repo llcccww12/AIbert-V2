@@ -22,7 +22,7 @@ import type {
   SubagentRun,
   SubagentRunDetail,
   SubagentRunUsage,
-} from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-workspace';
 
 import { formatCompactTokens } from '@/lib/usageFormat';
 

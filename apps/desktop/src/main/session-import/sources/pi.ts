@@ -188,7 +188,7 @@ async function* read(session: SourceSession, ctx: ReadContext): AsyncIterable<No
 /** 副本编号按账号 + 目标任务 + 原编号生成（见 Claude Code 的同名说明）。 */
 function importedPiFile(sourceSessionId: string, ctx: ReadContext): { newId: string; target: string } {
   const newId = migrationNativeContext(
-    `session-import:pi:${ctx.ownerId ?? ''}:${ctx.cindySessionId}:${sourceSessionId}`,
+    `session-import:pi:${ctx.ownerId ?? ''}:${ctx.aibertSessionId}:${sourceSessionId}`,
     [sourceSessionId],
   ).id(sourceSessionId);
   return { newId, target: path.join(cindyPiAgentHome(), 'sessions', 'imported', `${newId}.jsonl`) };

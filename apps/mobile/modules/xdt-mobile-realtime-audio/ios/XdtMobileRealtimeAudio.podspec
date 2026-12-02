@@ -5,8 +5,8 @@ package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 Pod::Spec.new do |s|
   s.name           = 'XdtMobileRealtimeAudio'
   s.version        = package['version']
-  s.summary        = 'Realtime PCM microphone capture for Cindy mobile voice input.'
-  s.description    = 'Expo module that streams iOS microphone audio as PCM16 chunks for Cindy mobile realtime dictation.'
+  s.summary        = 'Realtime PCM microphone capture for AIbert mobile voice input.'
+  s.description    = 'Expo module that streams iOS microphone audio as PCM16 chunks for AIbert mobile realtime dictation.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
   s.author         = 'Cindy'
   s.homepage       = 'https://github.com/makecindy/cindy'

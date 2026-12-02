@@ -31,7 +31,7 @@
 
 import { useSyncExternalStore } from 'react';
 
-import { isModelVisible, type ProviderView } from '@cindy/model-providers';
+import { isModelVisible, type ProviderView } from '@aibert/model-providers';
 
 import { hasAnyProviderModelOverride, hasProviderModelHistory } from './providerModelMemory';
 import { hasAnyModelEngineOverride } from './modelEnginePrefs';

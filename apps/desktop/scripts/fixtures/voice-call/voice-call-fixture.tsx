@@ -6,7 +6,7 @@ import {
   VoiceCallCard,
   VoiceCallTaskEntry,
 } from '../../../src/renderer/features/bots/voice/VoiceCallTranscript';
-import type { VoiceCallRecord } from '@cindy/maker-core';
+import type { VoiceCallRecord } from '@aibert/maker-core';
 import type { ChatMessage } from '../../../src/renderer/lib/makerChatStore';
 
 const startedAt = Date.now() - 125_000;

@@ -63,10 +63,10 @@ test('only providers pointing at a running proxy of this runtime carry the heade
   const spawn = {
     extraArgs: [
       '-c', 'features.code_mode_only=true',
-      '-c', `model_providers.cindy_gateway.base_url="${proxy}"`,
-      '-c', `model_providers.cindy_openai.base_url="${proxy}"`,
+      '-c', `model_providers.aibert_gateway.base_url="${proxy}"`,
+      '-c', `model_providers.aibert_openai.base_url="${proxy}"`,
       '-c', `model_providers.cprov-a.base_url="${proxy}/custom/route-a"`,
-      '-c', `model_providers.cindy_summary.base_url="${controlPlane}"`,
+      '-c', `model_providers.aibert_summary.base_url="${controlPlane}"`,
       '-c', `model_providers.direct.base_url="${fallbackGateway}"`,
       '-c', `model_providers.elsewhere.base_url="${notRunning}"`,
       '-c', `model_providers.lookalike.base_url="${proxy}0"`,
@@ -76,12 +76,12 @@ test('only providers pointing at a running proxy of this runtime carry the heade
   };
   const out = inbound.withToken(spawn);
   const added = out.extraArgs.slice(spawn.extraArgs.length);
-  assert.deepEqual(added, ['cindy_gateway', 'cindy_openai', 'cprov-a', 'cindy_summary'].flatMap(id =>
+  assert.deepEqual(added, ['aibert_gateway', 'aibert_openai', 'cprov-a', 'aibert_summary'].flatMap(id =>
     ['-c', `model_providers.${id}.env_http_headers.${CODEX_PROXY_TOKEN_HEADER}="${CODEX_PROXY_TOKEN_ENV}"`]));
   assert.deepEqual(out.extraEnv, { EXISTING: '1', [CODEX_PROXY_TOKEN_ENV]: inbound.token() });
   assert.equal(out.other, 'kept');
   assert.ok(out.extraArgs.every(arg => !arg.includes(inbound.token())), 'the token is never on the command line');
   // A spawn that points nowhere near our proxies (proxy not ready) gets neither the header nor the variable.
-  const direct = { extraArgs: ['-c', `model_providers.cindy_gateway.base_url="${fallbackGateway}"`], extraEnv: {} };
+  const direct = { extraArgs: ['-c', `model_providers.aibert_gateway.base_url="${fallbackGateway}"`], extraEnv: {} };
   assert.equal(inbound.withToken(direct), direct);
 });

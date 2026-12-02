@@ -1,6 +1,6 @@
-# Cindy Mobile
+# AIbert Mobile
 
-Mobile controller for Cindy device link. The app logs in with the same Cindy account as desktop, discovers controllable desktop devices, mirrors active sessions, sends messages, and resolves pending remote interactions.
+AIbert Mobile uses the same account as the desktop app to connect to devices, mirror sessions, send messages, and answer pending requests.
 
 ## Planning
 
@@ -23,9 +23,13 @@ Required Expo public env:
 
 - `EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL` / `EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL`: the current and peer region endpoint-manifest bootstrap bases. Runtime business endpoints are resolved from each trusted `<base>/endpoint.json`; organization discovery uses both manifests' `authApiBaseUrl` values. In dev, endpoint defaults still come from the repo region config. Set `EXPO_PUBLIC_ENDPOINTS_CDN=1` to make dev fetch the online manifest used by packaged clients.
 
-The mobile redirect URI is region-specific: `cindycn://auth` for CN and
-`cindy://auth` for Global. Cindy Auth and native social login callbacks must
-return to the scheme selected by the build region.
+The app identity follows the build region. CN uses `com.aibert.mobile.cn` and
+`aibertcn://auth`, Global uses `com.aibert.mobile` and `aibert://auth`,
+and Dev uses `com.aibert.mobile.dev` and `aibertdev://auth`.
+
+Native modules and extension IDs require a fresh iOS or Android build. OAuth
+redirects, push, store signing and EAS must use registrations for the matching
+AIbert app identity. Existing in-app links still accept historical schemes.
 
 ## Automated Checks
 
@@ -84,7 +88,7 @@ For the iOS-first runtime gate, let the runner launch the local server, Expo/Met
 pnpm --filter mobile test:e2e:local:ios
 ```
 
-To browse real local Cindy session/message data through the same mobile flow, use the real-DB fixture. This keeps the host protocol mocked but reads the desktop SQLite `sessions` and `messages` tables:
+To browse real local AIbert session/message data through the same mobile flow, use the real-DB fixture. This keeps the host protocol mocked but reads the desktop SQLite `sessions` and `messages` tables:
 
 ```bash
 pnpm --filter mobile test:e2e:local:real-db:ios
@@ -142,7 +146,7 @@ pnpm --filter mobile test:e2e:reconnect:local
 
 The package script starts the local server fixture automatically; pass `-- --dry-run` to inspect the host/controller IDs and server command.
 
-Runtime mobile voice input uses the Cindy login access token to create a short-lived voice session. ASR frames and refinement go through `voice-server`; the dedicated inference project key never reaches the app and no LiteLLM key is required in mobile Settings. The old desktop-key relay path (`device-link:voice:credential-sync`) has been removed: desktop now rejects that channel with `VOICE_CREDENTIAL_SYNC_REMOVED`, the mock host mirrors the same rejection, and the legacy credential export/fetch/relay/doctor scripts are gone.
+Runtime mobile voice input uses the AIbert login access token to create a short-lived voice session. ASR frames and refinement go through `voice-server`; the dedicated inference project key never reaches the app and no LiteLLM key is required in mobile Settings. The old desktop-key relay path (`device-link:voice:credential-sync`) has been removed: desktop now rejects that channel with `VOICE_CREDENTIAL_SYNC_REMOVED`, the mock host mirrors the same rejection, and the legacy credential export/fetch/relay/doctor scripts are gone.
 
 For headless endpoint validation, the ASR/refine preflight remains. It is config-driven: point it at an ASR/refine proxy through `XDT_MOBILE_VOICE_PROXY_BASE_URL` / `XDT_MOBILE_VOICE_PROXY_API_KEY` (or a local credential JSON fixture via `XDT_MOBILE_VOICE_CREDENTIAL_JSON` / `--credential-file`), then add `--run` to actually call the endpoints:
 
@@ -163,7 +167,7 @@ The Maestro voice flow remains a stable UI/controller regression and may use moc
 
 Mobile voice input keeps the same provider-neutral fallback order as desktop: Volcengine SAUC first, then Qwen realtime, then OpenAI-compatible realtime. Every candidate/recovery obtains a fresh one-shot ticket from `voice-server`; refinement keeps its two-model fallback and falls back to raw ASR text if both fail.
 
-The default app id is `com.xd.cindy`. Override when testing Expo Go or a custom dev build:
+The default app id is `com.aibert.mobile`. Override when testing Expo Go or a custom dev build:
 
 ```bash
 XDT_MOBILE_E2E_APP_ID=host.exp.Exponent pnpm --filter mobile test:e2e:maestro

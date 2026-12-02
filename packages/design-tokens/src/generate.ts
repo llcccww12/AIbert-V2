@@ -279,7 +279,7 @@ export function assertFresh(
   for (const file of files)
     if (read(file.path) !== file.body)
       throw new Error(
-        `Stale generated output: ${file.path}. Run pnpm --filter @cindy/design-tokens generate`,
+        `Stale generated output: ${file.path}. Run pnpm --filter @aibert/design-tokens generate`,
       );
 }
 export async function generateProduction(root = findRepoRoot(), check = false) {

@@ -29,7 +29,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { createId } from '@paralleldrive/cuid2';
-import { historyViewLeaves, isHistoryViewUnavailable } from '@cindy/maker-shared/message-window';
+import { historyViewLeaves, isHistoryViewUnavailable } from '@aibert/maker-shared/message-window';
 import { projectMcpAppHistory } from '../../mcp-apps/history.js';
 
 import { getDbClient } from '../client/current';
@@ -47,12 +47,12 @@ import {
 import { throwIpcError, requireString } from '../../utils/ipcValidate';
 import * as broadcastTap from '../../device-link/broadcast-tap';
 import { createLogger } from '../../logger';
-import { collectCindyMediaHashes, commitMessageMediaRefs } from '../../cindy-media/chatAttachments';
-import { restoreTaskImageRows } from '../../cindy-media/taskImageDelivery';
+import { collectCindyMediaHashes, commitMessageMediaRefs } from '../../local-media/chatAttachments';
+import { restoreTaskImageRows } from '../../local-media/taskImageDelivery';
 import {
   removeRefs as removeMediaRefs,
   removeSessionAttachmentRefIfUnreferencedByLiveMessage,
-} from '../../cindy-media/ledger';
+} from '../../local-media/ledger';
 import { adoptLegacySessionBeforeOpen } from '../../session-import/legacy';
 import { getDeviceLinkInvokeContext, isDeviceLinkInvoke } from '../../device-link/invoke-context';
 import { onMessageCreated as onChatMessageCreatedForEmbedding } from '../../embedders/chat-history-embedder';
@@ -84,7 +84,7 @@ import {
 } from './localHistoryViewReader';
 import { setHistoryWorkPageReader } from '../../device-link/historyViewPush';
 import { encodeHistoryViewDelta } from '../../device-link/historyViewDelta';
-import { isScopedPeer, parseHistoryViewDeltaOptions } from '@cindy/device-link';
+import { isScopedPeer, parseHistoryViewDeltaOptions } from '@aibert/device-link';
 import { hasTaskChangeListener, publishTaskChange } from '../taskEvents.js';
 import { createMessageClearRecovery } from '../messageClearRecovery.js';
 import { markLatestAgentHandoffConsumedWithPorts } from '../agentHandoffPendingQueries.js';

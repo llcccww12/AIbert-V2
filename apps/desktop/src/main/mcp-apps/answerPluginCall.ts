@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { RICH_ANSWER_CALL_CHANNEL, type RichPluginCallResult } from '@cindy/maker-shared/rich-answer';
+import { RICH_ANSWER_CALL_CHANNEL, type RichPluginCallResult } from '@aibert/maker-shared/rich-answer';
 import type { PluginPageCall } from './pluginPageCall.js';
 
 /**

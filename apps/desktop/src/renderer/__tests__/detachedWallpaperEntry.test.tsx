@@ -32,9 +32,9 @@ vi.mock('../components/ui/confirm-dialog-provider', () => ({
 vi.mock('../contexts/AuthContext', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock('../cindy-brain/ghostPanels', () => ({ ensureGhostPanelsRegistered: vi.fn() }));
+vi.mock('../plugin-runtime/ghostPanels', () => ({ ensureGhostPanelsRegistered: vi.fn() }));
 // Model UI is unrelated to the real entry's palette/font/wallpaper synchronization.
-vi.mock('../cindy-brain/PluginModelPickerHost', () => ({ PluginModelPickerHost: () => null }));
+vi.mock('../plugin-runtime/PluginModelPickerHost', () => ({ PluginModelPickerHost: () => null }));
 vi.mock('../components/layout/SidebarWindowLayout', () => ({
   SidebarWindowLayout: () => <div>sidebar host</div>,
 }));

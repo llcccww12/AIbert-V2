@@ -99,11 +99,11 @@ test('projects an adopted Desktop login without exposing the refresh token', asy
 
 // PR #9246 native credential adapter (integration, isolated files + injected OS
 // process): existing Linux tests did not cover identity or secret transport.
-// Minimal regressions: CRLF CindyDev marker, truncated marker, helper failure.
+// Minimal regressions: CRLF AIbertDev marker, truncated marker, helper failure.
 test('macOS and Windows retain Desktop keychain identity and pass secrets only on stdin', async (t) => {
   for (const platform of ['darwin', 'win32']) {
     const userDataDir = tempProfile(t);
-    fs.writeFileSync(path.join(userDataDir, 'keychain-identity'), 'CindyDev\r\n');
+    fs.writeFileSync(path.join(userDataDir, 'keychain-identity'), 'AIbertDev\r\n');
     const calls = [];
     const store = await createCredentialStore({ userDataDir, platform, electronBinary: 'test-electron',
       run: (binary, args, options) => {
@@ -116,7 +116,7 @@ test('macOS and Windows retain Desktop keychain identity and pass secrets only o
     assert.equal(store.read('synthetic'), 'test-only-secret');
     assert.equal(calls.length, 2);
     for (const { args, options } of calls) {
-      assert.equal(options.env.CINDY_HOST_CREDENTIAL_APP, 'CindyDev');
+      assert.equal(options.env.CINDY_HOST_CREDENTIAL_APP, 'AIbertDev');
       assert.equal(options.env.CINDY_HOST_DATA_DIR, userDataDir);
       assert.equal(JSON.stringify(args).includes('test-only-secret'), false);
       assert.equal(options.env.ELECTRON_RUN_AS_NODE, undefined);

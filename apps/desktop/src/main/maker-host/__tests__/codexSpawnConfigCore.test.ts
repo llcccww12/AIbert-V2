@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { BUNDLED_CATALOG, buildUserProvider } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider } from '@aibert/model-providers';
 import { setActiveCatalog } from '../active-catalog.js';
 import { captureCodexLocalAuthPolicy } from '../provider-route.js';
 import { createCodexSpawnConfig } from '../codexSpawnConfigCore.js';

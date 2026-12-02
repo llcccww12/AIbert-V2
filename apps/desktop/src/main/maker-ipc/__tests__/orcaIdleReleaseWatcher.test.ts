@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 
 import {
   createOrcaIdleReleaseWatcher,

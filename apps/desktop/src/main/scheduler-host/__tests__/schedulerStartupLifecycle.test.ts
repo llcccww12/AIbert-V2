@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Scheduler } from '@cindy/maker-scheduler';
+import type { Scheduler } from '@aibert/maker-scheduler';
 
 import { runSchedulerStartup } from '../scheduler-startup-lifecycle';
 

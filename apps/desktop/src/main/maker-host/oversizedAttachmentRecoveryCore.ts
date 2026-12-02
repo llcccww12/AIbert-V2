@@ -5,19 +5,19 @@ import { copyFile, lstat, mkdir, mkdtemp, open, realpath, rm, writeFile } from '
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { and, eq } from 'drizzle-orm';
-import { requestSizeBudgetAfterRejection, requestSizeModelFamily, countInlineRequestImages, hasRequestMediaMarkers, DEFAULT_REQUEST_SIZE_TRIGGER, controlRequestSize, recoverInlineAttachments, type ImageRouteInfo, type InlineImagePreprocessor, type OversizedRequestRecovery, type RequestSizeController } from '@cindy/anthropic-compat-proxy';
+import { requestSizeBudgetAfterRejection, requestSizeModelFamily, countInlineRequestImages, hasRequestMediaMarkers, DEFAULT_REQUEST_SIZE_TRIGGER, controlRequestSize, recoverInlineAttachments, type ImageRouteInfo, type InlineImagePreprocessor, type OversizedRequestRecovery, type RequestSizeController } from '@aibert/anthropic-compat-proxy';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { sessions, mediaRefs } from '../localDb/schema.js';
-import { addRef, removeRefById } from '../cindy-media/ledger.js';
+import { addRef, removeRefById } from '../local-media/ledger.js';
 import { createLogger } from '../logger.js';
 import { attachmentMimeType, hostedAttachmentPreservation, type PreserveAttachment, type PreserveAttachmentBatch } from './attachmentPreservation.js';
 
 
 export function createAttachmentRecoveryService(ports: {
   getUserDataDir: typeof import('../userDataPath.js').getUserDataDir;
-  media: Pick<typeof import('../cindy-media/blobStore.desktop.js'), 'blobUrl' | 'extForMime' | 'resolveSafe'>
-    & Pick<typeof import('../cindy-media/ingest.js'), 'ingestMedia'>
-    & Pick<typeof import('../cindy-media/refCompensationJournal.desktop.js'), 'captureMediaRefCompensationScope' | 'withMediaRefCompensation'>;
+  media: Pick<typeof import('../local-media/blobStore.desktop.js'), 'blobUrl' | 'extForMime' | 'resolveSafe'>
+    & Pick<typeof import('../local-media/ingest.js'), 'ingestMedia'>
+    & Pick<typeof import('../local-media/refCompensationJournal.desktop.js'), 'captureMediaRefCompensationScope' | 'withMediaRefCompensation'>;
 }) {
 const { getUserDataDir } = ports;
 const log = createLogger('request-size-control');
@@ -314,7 +314,7 @@ function attachmentPreservation(sessionId: string, bindingCurrent: () => void = 
           const destination = mimeType
             ? resolveSafe(blobUrl(hash, ext)).absPath
             : path.join(getUserDataDir(), 'hook-attachments', sessionId, `${hash}-recovered${ext}`);
-          directory ??= await mkdtemp(path.join(tmpdir(), 'cindy-request-size-'));
+          directory ??= await mkdtemp(path.join(tmpdir(), 'aibert-request-size-'));
           const source = path.join(directory, `${index}-${hash}${ext}`);
           await writeFile(source, bytes, { flag: 'wx', mode: 0o600 });
           if (!staged.has(destination)) {

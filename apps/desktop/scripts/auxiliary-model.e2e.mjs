@@ -65,7 +65,7 @@ try {
   const profile = await realpath(await app.evaluate(({ app }) => app.getPath('userData')));
   const appData = await realpath(await app.evaluate(({ app }) => app.getPath('appData')));
   assert.equal(path.dirname(profile), appData);
-  assert.ok(['Cindy', 'CindyGlobal'].some(product => path.basename(profile) === product + '-dev2-' + name));
+  assert.ok(['Cindy', 'AIbertGlobal'].some(product => path.basename(profile) === product + '-dev2-' + name));
   ownedProfile = profile;
   await page.waitForFunction(() => !!window.electronAPI?.authInitialize);
   await page.waitForFunction(async () => {

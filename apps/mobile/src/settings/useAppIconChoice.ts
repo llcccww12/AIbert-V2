@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { AppIcon } from '@cindy/maker-shared';
+import type { AppIcon } from '@aibert/maker-shared';
 import { applyAppIcon, readAppIconState, type AppIconState } from '@/platform/appIcon';
-import { MOBILE_ALBERT_BRAND } from '@/config/branding';
+import { MOBILE_SOURCE_PREVIEW } from '@/config/branding';
 
 export interface AppIconChoice {
   state: AppIconState;
@@ -20,10 +20,10 @@ export function useAppIconChoice(): AppIconChoice | null {
   const pendingRef = useRef(false);
 
   useEffect(() => {
-    if (MOBILE_ALBERT_BRAND) return;
+    if (MOBILE_SOURCE_PREVIEW) return;
     let active = true;
     void readAppIconState().then((next) => {
-      if (active) setState(next);
+      if (active) setState(next && next.icons.length > 1 ? next : null);
     });
     return () => {
       active = false;
@@ -48,7 +48,7 @@ export function useAppIconChoice(): AppIconChoice | null {
         );
       } finally {
         const actual = await readAppIconState();
-        setState(actual ?? confirmed);
+        setState(actual && actual.icons.length > 1 ? actual : confirmed);
         pendingRef.current = false;
       }
     })();

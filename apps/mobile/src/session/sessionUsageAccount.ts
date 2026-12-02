@@ -4,7 +4,7 @@
  * 远程 Agent 让 Agent 在另一台电脑上用那台的登录与供应商发模型请求,余量事实也只在那台。被控电脑上
  * 同名的账号与这一轮无关,不能拿来展示。任务价值、上下文等任务数据仍在被控电脑上读。
  */
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { ProviderView } from '@aibert/model-providers/registry';
 
 import { isProviderShareAgentDeviceId } from './remoteAgentCatalogs';
 

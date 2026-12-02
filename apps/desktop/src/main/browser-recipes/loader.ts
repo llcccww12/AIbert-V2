@@ -3,7 +3,7 @@
  *
  * Scans `userData/browser-recipes/<site>/recipes/*.json`, legacy `recipe.json`
  * and `siteguide.json`, and parses
- * them with @cindy/mcps' pure `parseRecipes`/`parseSiteGuides`, so the MCP package
+ * them with @aibert/mcps' pure `parseRecipes`/`parseSiteGuides`, so the MCP package
  * stays free of electron/fs. The result (resolved maps + a `version` content
  * fingerprint) is injected into the browser MCP via `BrowserMcpDeps.getUserRecipes`,
  * where it is merged over the bundled L1 catalog (user shadows builtin by id).
@@ -15,7 +15,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parseRecipes, parseSiteGuides, type Recipe, type SiteGuide } from '@cindy/mcps';
+import { parseRecipes, parseSiteGuides, type Recipe, type SiteGuide } from '@aibert/mcps';
 
 import { createLogger } from '../logger.js';
 import { readAtomicFileSync } from '../utils/atomicWriteFile.js';

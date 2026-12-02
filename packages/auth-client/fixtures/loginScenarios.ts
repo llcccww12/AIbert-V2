@@ -1,8 +1,8 @@
 /**
  * 登录 scenario harness(PR0a,implementation-plan Step 0 WHAT4 + 附录 A 冻结表)。
  *
- * 形态 = 真实 `CindyAuthClient` + scenario `AuthFetch` 注入:双端始终
- * `new CindyAuthClient({...真实配置, fetch: devScenarioFetch ?? realFetch})`——
+ * 形态 = 真实 `AIbertAuthClient` + scenario `AuthFetch` 注入:双端始终
+ * `new AIbertAuthClient({...真实配置, fetch: devScenarioFetch ?? realFetch})`——
  * 不替换 client、不 fake 方法,zod schema / 错误归一 / REGION_MISMATCH 路径全真。
  *
  * 生产排除双保险:
@@ -25,7 +25,7 @@ import type { AuthMembership, AuthRegion } from "../src/types.js";
  * 生产泄漏侦测哨兵:字符串字面量,minify 不改名。生产构建若未被 stub 替换,
  * check-login-production-guard.mjs 会在产物中扫到它并 exit 非零。
  */
-export const CINDY_LOGIN_FIXTURE_SENTINEL = "__CINDY_LOGIN_FIXTURE_SENTINEL__";
+export const CINDY_LOGIN_FIXTURE_SENTINEL = "__AIBERT_LOGIN_FIXTURE_SENTINEL__";
 
 /** 附录 A scenario token 值域(error:<endpoint>:<CODE> 单列语法校验)。 */
 export const LOGIN_SCENARIO_TOKENS = Object.freeze([

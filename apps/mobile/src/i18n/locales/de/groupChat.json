@@ -17,7 +17,7 @@
   "organizer": "Organisator",
   "waitingConfirm": "{{name}} wartet auf dein Okay",
   "assistantDevice": {
-    "title": "Die Gruppen-Cindy wartet, bis du einen Computer auswählst",
+    "title": "Die Gruppen-AIbert wartet, bis du einen Computer auswählst",
     "onlyYou": "Nur für dich sichtbar",
     "request": "„{{request}}“ startet, sobald du einen Computer auswählst.",
     "requestUnknown": "Deine Anfrage startet, sobald du einen Computer auswählst.",
@@ -125,8 +125,8 @@
     "runtimeFailureReason": {
       "unclaimed_timeout": {
         "summary": "{{name}} hat die Verarbeitung nicht innerhalb der Wartezeit begonnen. Diese Anfrage ist beendet.",
-        "advice": "Bitte den Besitzer des Freundes, zu prüfen, ob Cindy auf dem zugehörigen Computer läuft und eine Netzwerkverbindung besteht.",
-        "details": "Sobald Cindy und das Netzwerk wieder funktionieren, sende die Nachricht erneut."
+        "advice": "Bitte den Besitzer des Freundes, zu prüfen, ob AIbert auf dem zugehörigen Computer läuft und eine Netzwerkverbindung besteht.",
+        "details": "Sobald AIbert und das Netzwerk wieder funktionieren, sende die Nachricht erneut."
       }
     },
     "runtimeFailure": {
@@ -194,7 +194,7 @@
       "ATTACHMENTS_DOWNLOAD_FAILED": "Einige Anhänge wurden {{name}} wegen eines Downloadfehlers nicht übermittelt. Sende die für diese Anfrage benötigten Anhänge erneut.",
       "ATTACHMENTS_LIMIT_REACHED": "Einige Anhänge wurden {{name}} wegen der maximalen Anzahl an Anhängen nicht übermittelt. Sende die für diese Anfrage benötigten Anhänge erneut.",
       "ATTACHMENTS_DOWNLOAD_FAILED_AND_LIMIT_REACHED": "Einige Anhänge wurden {{name}} wegen eines Downloadfehlers und der maximalen Anzahl an Anhängen nicht übermittelt. Sende die für diese Anfrage benötigten Anhänge erneut.",
-      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, verbinde dein Cindy, damit Cindy für dich arbeiten kann (gerade ist kein Cindy von dir online).",
+      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, verbinde dein AIbert, damit AIbert für dich arbeiten kann (gerade ist kein AIbert von dir online).",
       "GROUP_ASSISTANT_DEVICE_REQUIRED": "{{name}}, wähle einen Computer für diese Gruppe, um die Anfrage fortzusetzen.",
       "GROUP_ASSISTANT_DEVICE_OFFLINE": "Der von {{name}} für diese Gruppe gewählte Computer ist offline."
     }
@@ -343,7 +343,7 @@
     "mentionUnavailable": "Ein erwähntes Mitglied ist nicht mehr verfügbar. Wähle vor dem erneuten Senden, wen du erwähnen möchtest.",
     "mentionAmbiguous": "Mehrere Mitglieder heißen „{{name}}“. Wähle die gemeinte Person aus der @-Liste.",
     "notFound": "Dieser Gruppenchat existiert nicht mehr",
-    "hostNotReady": "Cindy wird noch vorbereitet. Versuch es gleich noch einmal.",
+    "hostNotReady": "AIbert wird noch vorbereitet. Versuch es gleich noch einmal.",
     "planOpen": "Eine Arbeitsaufteilung läuft bereits. Beende oder stoppe sie, bevor du eine weitere startest.",
     "planClosed": "Dieser Plan wurde bereits beendet oder aktualisiert.",
     "invalidAttachment": "Dieser Anhang kann nicht gelesen werden. Wähle ihn erneut aus und sende ihn.",
@@ -603,7 +603,7 @@
     "accessTools": "Kann Tools und Informationen nutzen",
     "memberPermissions": "Mitgliederberechtigungen",
     "replies": "Antwortverhalten der Freunde",
-    "assistant": "Gruppen-Cindy",
+    "assistant": "Gruppen-AIbert",
     "assistantHint": "Arbeitet auf dem Computer der Person, die sie mit @ erwähnt.",
     "replyModeMentionedNote": "Freunde bleiben still, solange sie niemand mit @ erwähnt.",
     "work": "Arbeitsaufteilung",

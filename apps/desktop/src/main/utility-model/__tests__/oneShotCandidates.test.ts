@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const usageSink = vi.hoisted(() => ({ record: vi.fn(async () => {}), close: vi.fn(), begin: vi.fn() }));
 import { saveAuxiliaryModelSettings } from '../../maker-ipc/auxiliary-model-settings.js';
 vi.mock('../../app-settings/runtime.js', () => ({ registerRuntimeSettingsSection: vi.fn() }));
-vi.mock('../../cindyAiProviderName.js', () => ({ getCindyAiProviderName: () => 'Cindy AI' }));
+vi.mock('../../aibertAiProviderName.js', () => ({ getCindyAiProviderName: () => 'Cindy AI' }));
 vi.mock('../oneshotProviderUsability.js', () => ({ hasOneshotProviderCredential: () => true }));
 vi.mock('../../security/trustedAppRenderer.js', () => ({ assertTrustedAppRendererEvent: vi.fn() }));
 const writeChain = vi.hoisted(() => vi.fn());
@@ -16,7 +16,7 @@ vi.mock('../../usage/auxiliaryUsage.js', () => ({
 const localReady = vi.hoisted(() => vi.fn(async () => {}));
 const acquireAccount = vi.hoisted(() => vi.fn(async (): Promise<import('../../subscription-accounts/runtime.js').SubscriptionAccountLease | null> => null));
 const poolMembership = vi.hoisted(() => ({ provider: 'pool-a' }));
-const projectedCatalog = vi.hoisted(() => vi.fn<() => import('@cindy/model-providers').Catalog | undefined>());
+const projectedCatalog = vi.hoisted(() => vi.fn<() => import('@aibert/model-providers').Catalog | undefined>());
 vi.mock('../../subscription-accounts/placement.js', () => ({ accountProviderId: () => poolMembership.provider }));
 vi.mock('../../subscription-accounts/runtime.js', () => ({ acquireSubscriptionAccount: acquireAccount }));
 vi.mock('../../maker-host/createDesktopProviderService.js', async () => {
@@ -125,13 +125,13 @@ vi.mock('../../model-access/gatewayKeyRejection.js', () => ({
   reportCindyGatewayKeyRejected: vi.fn(),
 }));
 
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 // model-compat's own profile table; one test adds a temporary gateway-object
 // profile because the only real one (cline-pass) shares its address with a
 // conflicting profile and never resolves.
 import upstreamProfiles from '../../../../../../packages/model-compat/src/upstream-profiles.json';
-import { BUNDLED_CATALOG, buildUserProvider, type PiModelApi } from '@cindy/model-providers';
-import { DictationDictionaryAdvisor } from '@cindy/voice-input-core';
+import { BUNDLED_CATALOG, buildUserProvider, type PiModelApi } from '@aibert/model-providers';
+import { DictationDictionaryAdvisor } from '@aibert/voice-input-core';
 import { DictionaryLearningTextModelClient } from '../../voice-input/DictionaryLearningTextModelClient.js';
 import { fetch as undiciFetch } from 'undici';
 

@@ -272,7 +272,7 @@ import {
   extractNonSecretErrorSignals,
   isProviderSafetyRefusalError,
   matchesDeterministicUsageExhaustionText,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import { AppServerHost, CodexNativeInitializationStoppedError, type ThreadEventHandlers, type ThreadSubscription } from './app-server/host.js';
 import { AppServerRequestTimeoutError, type RequestProgressDeadline } from './app-server/client.js';
 import { useCodexHistoryHome, type CodexExternalAuth } from './app-server/external-auth.js';
@@ -293,7 +293,7 @@ import { resolveMemoryScopeKey } from '../../memory/scope-resolver.js';
 import { CODEX_AGENT_COMMANDS } from './commands.js';
 import {
   canReuseCodexHostForCredentialMode,
-  isCindyProviderCodexRemoteCompactionRoute,
+  isAIbertProviderCodexRemoteCompactionRoute,
   resolveAgentCredentialMode,
   resolveEffectiveCredentialModeFromAuthSource,
 } from '../credential-mode.js';
@@ -784,7 +784,7 @@ function mapBehaviorToApproval(behavior: 'allow' | 'deny'): ApprovalDecision {
   return behavior === 'allow' ? 'accept' : 'decline';
 }
 
-const ASK_USER_DYNAMIC_TOOL_NAMESPACE = 'cindy';
+const ASK_USER_DYNAMIC_TOOL_NAMESPACE = 'aibert';
 const LEGACY_ASK_USER_DYNAMIC_TOOL_NAMESPACE = 'xdt_maker';
 const ASK_USER_DYNAMIC_TOOL_NAME = 'ask_user_question';
 const ASK_USER_DYNAMIC_TOOL_CANONICAL_NAME =
@@ -808,7 +808,7 @@ const ASK_USER_DYNAMIC_TOOL: DynamicToolSpec = {
     'Do not use it for routine implementation details; choose a reasonable default.',
     'This tool does not replace authorization for destructive or external actions.',
     'Codex code-mode returns the awaited result as a JSON string shaped like {"question-id":{"answers":["Choice"]}}; it is not an MCP CallToolResult object.',
-    'In functions.exec, use: const raw = await tools.cindy__ask_user_question({ questions: [...] }); const answers = JSON.parse(raw); text(JSON.stringify(answers));',
+    'In functions.exec, use: const raw = await tools.aibert__ask_user_question({ questions: [...] }); const answers = JSON.parse(raw); text(JSON.stringify(answers));',
     'Do not read .content or .structuredContent from the result; expose the raw or parsed answer with text(...) before the exec cell ends.',
   ].join(' '),
   inputSchema: {
@@ -2239,7 +2239,7 @@ export class CodexAgent extends BaseAgent {
         }),
         requireEphemeralAuth: true,
         logger: this.deps.logger,
-        clientInfo: { name: 'cindy', version: '0.0.0' },
+        clientInfo: { name: 'aibert', version: '0.0.0' },
       });
       this.skillDiscoveryHosts.add(host);
       try {
@@ -3342,7 +3342,7 @@ assertRouteCurrent();
     let codexBrowserUseVersion: string | undefined;
     let codexBrowserUseStartupTimeoutMs: number | undefined;
     let remoteCompactionProviderId: string | undefined;
-    let cindyRemoteCompactionProviderId: string | undefined;
+    let aibertRemoteCompactionProviderId: string | undefined;
     let localCompactionProviderId: string | undefined;
     let defaultModelProviderId: string | undefined;
     let contextProviderModels: readonly string[] | undefined;
@@ -3384,7 +3384,7 @@ assertRouteCurrent();
       codexBrowserUseVersion = undefined;
       codexBrowserUseStartupTimeoutMs = undefined;
       remoteCompactionProviderId = undefined;
-      cindyRemoteCompactionProviderId = undefined;
+      aibertRemoteCompactionProviderId = undefined;
       localCompactionProviderId = undefined;
       defaultModelProviderId = undefined;
       contextProviderModels = undefined;
@@ -3486,8 +3486,8 @@ assertRouteCurrent();
           if (codexProxyActive && cfg.codexRemoteCompactionProviderId) {
             remoteCompactionProviderId = cfg.codexRemoteCompactionProviderId;
           }
-          if (codexProxyActive && cfg.codexCindyRemoteCompactionProviderId) {
-            cindyRemoteCompactionProviderId = cfg.codexCindyRemoteCompactionProviderId;
+          if (codexProxyActive && cfg.codexAIbertRemoteCompactionProviderId) {
+            aibertRemoteCompactionProviderId = cfg.codexAIbertRemoteCompactionProviderId;
             localCompactionProviderId = cfg.codexLocalCompactionProviderId;
           }
           contextProviderModels = cfg.contextProviderModels;
@@ -3635,13 +3635,13 @@ assertRouteCurrent();
       logger: this.deps.logger,
       // 自报名只进 codex app-server 的 userAgent 展示串,无门控消费
       // (2026-07-17 随品牌翻转改 cindy;上游 gating 走 originator,与此无关)。
-      clientInfo: { name: 'cindy', version: '0.0.0' },
+      clientInfo: { name: 'aibert', version: '0.0.0' },
       codexProxyActive,
       codexBrowserUseAvailable,
       codexBrowserUseVersion,
       codexBrowserUseStartupTimeoutMs,
       remoteCompactionProviderId,
-      cindyRemoteCompactionProviderId,
+      aibertRemoteCompactionProviderId,
       localCompactionProviderId,
       contextProviderModels,
       codexCustomProviderRoutes,
@@ -3908,7 +3908,7 @@ assertRouteCurrent();
   }
 
   async startSession(opts: StartSessionOptions): Promise<AgentSessionHandle> {
-    if (opts.vendorOptions?._cindyRequireNativeResume === true && opts.resumeSessionId
+    if (opts.vendorOptions?._aibertRequireNativeResume === true && opts.resumeSessionId
       && !isLikelyValidThreadId(opts.resumeSessionId)) {
       throw new AgentStartupStoppedError(new Error('Native history requires a valid Codex thread id'));
     }
@@ -3992,7 +3992,7 @@ assertRouteCurrent();
     const reviewMode = opts.reviewMode === true;
     // 设备托管：Codex 在本机运行(本机的登录与供应商)，项目、文件与命令在任务所在电脑上。
     // 那台电脑经隧道提供 Codex 原生的 exec-server 环境，命令、读写与补丁都在那里执行；
-    // Cindy 工具也经隧道。opts.workingDir 是本机影子目录。
+    // AIbert 工具也经隧道。opts.workingDir 是本机影子目录。
     const hosted = opts.deviceHosted && !opts.remoteHostId && !reviewMode ? opts.deviceHosted : undefined;
     const hostedEnvironmentId = hosted ? `cindy-device-${randomUUID()}` : undefined;
     // 受邀者(另一个账号)：本机用户的插件、技能、MCP、hooks、connectors、记忆与全局说明不进入会话。
@@ -4030,7 +4030,7 @@ assertRouteCurrent();
       ? snapshotManagedSkillGrants(isolatedBotProfile(opts.botRuntimeProfile)?.skillPolicy) : undefined;
     let refreshedBotSkillConfig: Record<string, unknown> | undefined;
     if (reviewMode && opts.remoteHostId) {
-      throw new Error('Cindy Review currently supports local Codex sessions only');
+      throw new Error('AIbert Review currently supports local Codex sessions only');
     }
 
     log.info('startSession', {
@@ -4064,9 +4064,9 @@ assertRouteCurrent();
     const makerMemory = this.deps.makerMemory;
     const makerMemoryEnabled = makerMemoryFlag === true && !!makerMemory;
     // A memory override is only meaningful when this host actually bridged the
-    // cindy_memory server; a bare entry makes Codex reject the thread.
+    // aibert_memory server; a bare entry makes Codex reject the thread.
     const memoryBridgeAvailable = (this.deps.mcpProviders ?? [])
-      .some((provider) => provider.name === 'cindy_memory');
+      .some((provider) => provider.name === 'aibert_memory');
     // SSH remote 的 workingDir 是远端路径 — store 定位统一经 scope key;
     // 本地会话额外做 git worktree 归一化 (#2379)。已注入的 makerMemoryScopeKey
     // (含 bot:) 原样透传。Maker Memory 关闭时跳过 git 探测 (Codex #2399 P1):
@@ -5537,12 +5537,12 @@ assertRouteCurrent();
       try {
         if (process.platform === 'win32') {
           if ([opts.workingDir, ...(opts.reviewReadPaths ?? [])].some((candidate) => !isWindowsReviewLocalPath(candidate, opts.workingDir))) {
-            throw new Error('Windows Cindy Review requires local drive paths; UNC shares, device paths and alternate data streams are not supported. Use a local copy before retrying Review.');
+            throw new Error('Windows AIbert Review requires local drive paths; UNC shares, device paths and alternate data streams are not supported. Use a local copy before retrying Review.');
           }
         }
         reviewReadGrants = await buildReviewReadGrants(opts.workingDir, opts.reviewReadPaths ?? []);
         if (process.platform === 'win32' && reviewReadGrants.some((grant) => !isWindowsReviewLocalPath(grant.realPath, opts.workingDir))) {
-          throw new Error('Windows Cindy Review requires evidence paths that resolve to a local drive. Use a local copy before retrying Review.');
+          throw new Error('Windows AIbert Review requires evidence paths that resolve to a local drive. Use a local copy before retrying Review.');
         }
       } catch (error) {
         // Codex app-server has not been contacted before review grants are validated.
@@ -5556,7 +5556,7 @@ assertRouteCurrent();
     // Named profiles defined through thread/start.config are thread-local. Codex
     // 0.145.0 cannot resolve that thread-local definition when the selector is
     // repeated on turn/start, so remember whether the thread is already using
-    // the currently selected Cindy workspace profile (Review or read-only references).
+    // the currently selected AIbert workspace profile (Review or read-only references).
     let workspacePermissionProfileActive = false;
     let workspacePermissionProfileFingerprint: string | null = null;
     // A fresh thread/start has no rollout yet, so thread/resume fails until a
@@ -5873,24 +5873,24 @@ assertRouteCurrent();
     let customProviderThreadConfig: Record<string, unknown> = {};
     const hostUsesCodexProxy = host.isCodexProxyActive();
 
-    // Codex 只按 model provider 的 name="OpenAI" 判断远程压缩能力。Cindy 先按
+    // Codex 只按 model provider 的 name="OpenAI" 判断远程压缩能力。AIbert 先按
     // 产品来源 + openai-codex/* / codex/* 模型做语义路由，再选择同一 app-server 内固定 HTTP 的 identity。
-    const cindyProviderRemoteCompactionRequested = isCindyProviderCodexRemoteCompactionRoute({
+    const aibertProviderRemoteCompactionRequested = isAIbertProviderCodexRemoteCompactionRoute({
       providerId: mutableProviderId,
       model: mutableModel,
     });
     const independentSubagentRoute = host.getSubagentRoute?.();
     // 独立 Subagent 只在 proxy 层改写 Provider/model，Codex child thread 仍继承 root
-    // 的 model provider identity。若 child 不是同一 Cindy Codex 后端，给 root 打开
+    // 的 model provider identity。若 child 不是同一 AIbert Codex 后端，给 root 打开
     // remote compaction 会让 child 也错误调用不兼容上游；该组合保持本地压缩。
-    const cindyProviderRemoteCompactionCompatible = (
-      !independentSubagentRoute || isCindyProviderCodexRemoteCompactionRoute({
+    const aibertProviderRemoteCompactionCompatible = (
+      !independentSubagentRoute || isAIbertProviderCodexRemoteCompactionRoute({
         providerId: independentSubagentRoute.providerId,
         model: independentSubagentRoute.catalogModel,
       })
     );
-    const cindyProviderRemoteCompaction =
-      cindyProviderRemoteCompactionRequested && cindyProviderRemoteCompactionCompatible;
+    const aibertProviderRemoteCompaction =
+      aibertProviderRemoteCompactionRequested && aibertProviderRemoteCompactionCompatible;
     const threadCredentialFamily =
       credentialMode ?? this.hostEffectiveCredentialModes.get(currentHostKey);
     const customProviderModelProvider = opts.remoteHostId
@@ -5922,8 +5922,8 @@ assertRouteCurrent();
       ? undefined
       : customProviderModelProvider
         ? customProviderModelProvider
-        : cindyProviderRemoteCompaction
-          ? host.getCindyRemoteCompactionProviderId?.() ?? undefined
+        : aibertProviderRemoteCompaction
+          ? host.getAIbertRemoteCompactionProviderId?.() ?? undefined
           : threadCredentialFamily === 'oauth-bearer'
             ? host.getRemoteCompactionProviderId?.() ?? host.getDefaultModelProviderId?.()
             : host.getDefaultModelProviderId?.();
@@ -5937,7 +5937,7 @@ assertRouteCurrent();
     // already use native local compaction and must retain their routing/auth policy.
     if (serverCompactionPreference === false && localSummaryProvider && threadModelProvider
       && (threadModelProvider === host.getRemoteCompactionProviderId?.()
-        || threadModelProvider === host.getCindyRemoteCompactionProviderId?.())) {
+        || threadModelProvider === host.getAIbertRemoteCompactionProviderId?.())) {
       threadModelProvider = localSummaryProvider;
     }
 
@@ -6023,16 +6023,16 @@ assertRouteCurrent();
     const capabilityRoutingPolicy = buildCodexSessionCapabilityRoutingPolicy(
       hostCapabilityRoutingPolicy,
       {
-        // Remote Codex does not receive the local Cindy MCP bridge. Keep
+        // Remote Codex does not receive the local AIbert MCP bridge. Keep
         // compatibility restrictions, but do not disable a remote capability
         // in favor of a replacement that only exists on the local host.
-        cindyHostReplacementsAvailable: !opts.remoteHostId,
+        aibertHostReplacementsAvailable: !opts.remoteHostId,
       },
     );
     let capabilityRoutingConfig = buildCodexCapabilityConfigOverrides(
       capabilityRoutingPolicy,
       {
-        // Remote Codex uses its own isolated CODEX_HOME. Cindy currently
+        // Remote Codex uses its own isolated CODEX_HOME. AIbert currently
         // prepares provenance-preserving plugin overlays only in the local
         // home, so remote explicit-only harness plugins must fail closed.
         isolatedPluginOverlays: !opts.remoteHostId,
@@ -6109,7 +6109,7 @@ assertRouteCurrent();
         releaseHostBindingLeaseIfNeeded();
         if (error instanceof CodexRouteSelectionChangedError) throw error;
         throw new Error(
-          `Cannot start Codex safely because Cindy could not inspect restricted Codex Skills: ${error instanceof Error ? error.message : String(error)}`,
+          `Cannot start Codex safely because AIbert could not inspect restricted Codex Skills: ${error instanceof Error ? error.message : String(error)}`,
         );
       }
     }
@@ -6158,7 +6158,7 @@ assertRouteCurrent();
         );
       }
     }
-    // 设备托管：本机 MCP 一律停用，只用任务所在电脑经隧道提供的 Cindy 工具(令牌放在隧道路径里，
+    // 设备托管：本机 MCP 一律停用，只用任务所在电脑经隧道提供的 AIbert 工具(令牌放在隧道路径里，
     // 本机 MCP 的 bearer 令牌对隧道无效)。
     let hostedLocalMcpNames: string[] = [];
     // 受邀者：白名单之外的 Codex 功能在线程配置里逐个关闭(启动时按 app-server 的功能清单生成)。
@@ -6186,7 +6186,7 @@ assertRouteCurrent();
       if (hosted) return readHostedMcpConfig();
       const config = host.getSessionMcpConfig(opts.sessionInstanceId, { vendorOptions: vo });
       if (opts.remoteHostId && opts.botRuntimeProfile?.mcpPolicy
-        && typeof config['mcp_servers.cindy_helper.url'] !== 'string') {
+        && typeof config['mcp_servers.aibert_helper.url'] !== 'string') {
         throw new Error('Remote Codex Bot tools are not ready. Retry after the active remote task finishes.');
       }
       return config;
@@ -6222,11 +6222,11 @@ assertRouteCurrent();
         }
         botMcpConfig = buildCodexBotMcpConfigOverrides(isolatedBotProfile(opts.botRuntimeProfile)!.mcpPolicy, transports);
         // Remote daemons keep this shared transport disabled for ordinary tasks.
-        if (opts.remoteHostId && transports.has('cindy_helper')) {
-          botMcpConfig['mcp_servers.cindy_helper.enabled'] = true;
+        if (opts.remoteHostId && transports.has('aibert_helper')) {
+          botMcpConfig['mcp_servers.aibert_helper.enabled'] = true;
         }
-        if (!makerMemoryEnabled && transports.has('cindy_memory')) {
-          botMcpConfig['mcp_servers.cindy_memory.enabled'] = false;
+        if (!makerMemoryEnabled && transports.has('aibert_memory')) {
+          botMcpConfig['mcp_servers.aibert_memory.enabled'] = false;
         }
       } catch (error) {
         releaseHostBindingLeaseIfNeeded();
@@ -6240,7 +6240,7 @@ assertRouteCurrent();
         reviewMode ? undefined : botRuntimeSkillPolicy(opts.botRuntimeProfile),
       ),
     );
-    // Host Skills of this session (e.g. 群协作 for a group's Cindy task) as explicit per-thread paths,
+    // Host Skills of this session (e.g. 群协作 for a group's AIbert task) as explicit per-thread paths,
     // like a Bot's own Skills: Codex has no plugin-root mount. Local, non-Review threads only.
     const hostSkillPaths = reviewMode || hostedGuest || opts.remoteHostId ? [] : (opts.hostSkills ?? []).map((skill) => skill.filePath);
     if (hostSkillPaths.length) capabilityRoutingConfig = mergeCodexSkillConfigOverrides(capabilityRoutingConfig,
@@ -6345,7 +6345,7 @@ assertRouteCurrent();
     if (reviewMode && process.platform === 'win32' && !codexUserAgentAtLeast(initResp.userAgent, [0, 156, 0])) {
       releaseHostBindingLeaseIfNeeded();
       throw new Error(
-        `Windows Cindy Review requires Codex app-server 0.156.0 or newer to enforce scoped reads (current: ${initResp.userAgent ?? 'unknown'})`,
+        `Windows AIbert Review requires Codex app-server 0.156.0 or newer to enforce scoped reads (current: ${initResp.userAgent ?? 'unknown'})`,
       );
     }
     if (reviewMode && !readonlyReferenceDirsSupported) {
@@ -6428,7 +6428,7 @@ assertRouteCurrent();
       let key: string | undefined;
       let pending: Promise<AutoReviewDecision> | undefined;
       return withAutoReviewContext(request, this.deps.reviewAutoPermissionAction, (prepared) => {
-        // 这三处是 Cindy 自己的确定性文案(不含用户数据),标 policyReason 才能进诊断/UI 通道;
+        // 这三处是 AIbert 自己的确定性文案(不含用户数据),标 policyReason 才能进诊断/UI 通道;
         // 缺标会被当成模型自由文本过滤掉,通知只剩一句通用文案。
         if (request.userIntent !== currentAutoReviewIntent || request.authorizationContext !== (currentAutoReviewAuthority ?? undefined)) {
           return Promise.resolve({
@@ -6529,7 +6529,7 @@ assertRouteCurrent();
           releaseHostBindingLeaseIfNeeded();
           await this.retireHostKey(
             currentHostKey,
-            'Cindy Review could not disable Codex memory',
+            'AIbert Review could not disable Codex memory',
             {
               failIfActive: false,
               logPrefix: 'codex review memory isolation',
@@ -6541,7 +6541,7 @@ assertRouteCurrent();
               error: retireError instanceof Error ? retireError.message : String(retireError),
             });
           });
-          throw new Error('Cindy Review could not disable Codex memory; review was not started');
+          throw new Error('AIbert Review could not disable Codex memory; review was not started');
         }
         log.warn('ensureMemoryOverridePushed failed, continuing without memory override', {
           error: e instanceof Error ? e.message : String(e),
@@ -6652,7 +6652,7 @@ assertRouteCurrent();
       ?? host.getSubagentModelFallback?.();
     const subagentLiveCards = createSubagentLiveCardTracker({
       // Fake/legacy hosts used by older callers may not expose this optional
-      // Cindy metadata accessor; absence must remain an honest no-model state.
+      // AIbert metadata accessor; absence must remain an honest no-model state.
       subagentModelFallback: configuredSubagentModelFallback,
       lockSubagentModel: Boolean(configuredSubagentRoute),
     });
@@ -6861,7 +6861,7 @@ assertRouteCurrent();
         }
       }
       if (method === 'turn/diff/updated') {
-        const diffParams = params as { turnId?: unknown; diff?: unknown; cindyOmitted?: unknown } | null;
+        const diffParams = params as { turnId?: unknown; diff?: unknown; aibertOmitted?: unknown } | null;
         if (
           currentTurnId
           && !descendantTurnIsTerminal
@@ -6872,7 +6872,7 @@ assertRouteCurrent();
           publishTurnDiff(
             childThreadId,
             currentTurnId,
-            diffParams.cindyOmitted === 'oversized' ? null : diffParams.diff,
+            diffParams.aibertOmitted === 'oversized' ? null : diffParams.diff,
           );
         }
       }
@@ -7374,13 +7374,13 @@ assertRouteCurrent();
         // Install while the thread is created/resumed: a later switch to Auto
         // changes the turn reviewer without rebuilding this thread config.
         ...nativeContinuationConfig,
-        // Cindy owns goal dispatch, budgets and pause/resume. A native goal
+        // AIbert owns goal dispatch, budgets and pause/resume. A native goal
         // starts a second continuation loop whose turns bypass Session.send
         // and lose the Host origin after the first terminal event.
         'features.goals': false,
         ...taskShellEnvConfig,
         ...commandRustLogConfig,
-        // Keep companion memory (both V1 and V2 project teammates) in its own Cindy memory
+        // Keep companion memory (both V1 and V2 project teammates) in its own AIbert memory
         // folder rather than Codex's native <CODEX_HOME>/memories/ store.
         ...(opts.botRuntimeProfile || opts.makerMemorySwitchOwned ? {
           'memories.generate_memories': false,
@@ -7436,13 +7436,13 @@ assertRouteCurrent();
         // Review and guest hosts omit Cindy's local MCP bridge. Their isolation
         // config disables only discovered transports; guests use controller
         // tunnels. Executor providers must not create or disable a guest entry.
-        // 设备托管：只停用本机确实配置了的 cindy_memory(没有传输配置的空条目会让 Codex 拒绝配置)。
+        // 设备托管：只停用本机确实配置了的 aibert_memory(没有传输配置的空条目会让 Codex 拒绝配置)。
         // A bare `enabled` override for a server the host never bridged makes Codex
-        // reject the whole thread ("invalid transport in mcp_servers.cindy_memory").
+        // reject the whole thread ("invalid transport in mcp_servers.aibert_memory").
         // Hosts without the memory bridge (for example cindy-host) must omit it.
         ...(!reviewMode && !hostedGuest && !opts[LOCAL_AGENT_CLIENT] && !makerMemoryEnabled && !isolatedBotProfile(opts.botRuntimeProfile)
-          && (hostedLocalMcpNames.includes('cindy_memory') || memoryBridgeAvailable)
-          ? { 'mcp_servers.cindy_memory.enabled': false }
+          && (hostedLocalMcpNames.includes('aibert_memory') || memoryBridgeAvailable)
+          ? { 'mcp_servers.aibert_memory.enabled': false }
           : {}),
         // Local custom-context hosts carry per-model budgets in their catalog.
         // Global overrides hide the previous model's larger window from native
@@ -7733,7 +7733,7 @@ assertRouteCurrent();
      */
     let threadUsesWebSocket = threadModelProvider !== localSummaryProvider
       && !customProviderThreadPolicy.dynamicIdentity
-      && !cindyProviderRemoteCompaction
+      && !aibertProviderRemoteCompaction
       && !!threadModelProvider
       && threadModelProvider === host.getRemoteCompactionProviderId?.()
       && (host.getOpenAiWebSocketsEnabled?.() ?? true);
@@ -7873,7 +7873,7 @@ assertRouteCurrent();
     let mcpRecoveryAbort: AbortController | undefined;
     let mcpRecoveryPending: Promise<void> | null = null;
     let reportedHelperState: string | undefined;
-    const expectedGatewayNames = ['cindy_helper', 'cindy'];
+    const expectedGatewayNames = ['aibert_helper', 'aibert'];
     const expectedRuntimeMcpConfig = (): Record<string, unknown> | null => {
       const config = currentThreadWorkspaceConfig().config;
       if (!config || reviewMode) return null;
@@ -7908,9 +7908,9 @@ assertRouteCurrent();
       expectedMcpNeedsRecheck = !reports || [...reports.values()].some(report => report.state === 'failed' || report.state === 'pending');
       // A healthy helper does not prove that the plugin gateway initialized.
       // Keep its independently failed client eligible for the same cold resume.
-      const helperExpected = Object.keys(mcpConfig).some(key => key.startsWith('mcp_servers.cindy_helper.'));
+      const helperExpected = Object.keys(mcpConfig).some(key => key.startsWith('mcp_servers.aibert_helper.'));
       if (!helperExpected) { reportedHelperState = undefined; return; }
-      const report = reports?.get('cindy_helper');
+      const report = reports?.get('aibert_helper');
       const state = report?.state ?? 'unverified';
       const ready = report?.state === 'connected' && ['list_tools', 'call_tool'].every(name => report.tools.some(tool => tool.name === name));
       if (ready) { reportedHelperState = undefined; return; }
@@ -7923,7 +7923,7 @@ assertRouteCurrent();
       // the last confirmed warning until an ordinary send can check again.
       if (state === 'unverified') return;
       reportedHelperState = state;
-      const message = 'cindy_helper is enabled but unavailable in this task. Task result reporting may be unavailable.';
+      const message = 'aibert_helper is enabled but unavailable in this task. Task result reporting may be unavailable.';
       const code = 'CINDY_EXPECTED_HELPER_UNAVAILABLE';
       eventQueue.push({ type: 'error', data: { code, message, isTerminal: false }, source: 'codex' });
       // Recoverable error banners disappear on the next event. The existing
@@ -8074,7 +8074,7 @@ assertRouteCurrent();
       // provider "no rollout found" response below may fall back to thread/start.
       // WS proxy 看不到请求体,不能像 HTTP registry 通道那样逐请求补 prompt。即使历史
       // marker=true,冷恢复时也必须把当前值重新写进 Codex 的 session configuration,
-      // 保证自动 compact 后构建出来的 canonical developer context 仍含 Cindy 指令。
+      // 保证自动 compact 后构建出来的 canonical developer context 仍含 AIbert 指令。
       // loaded-thread resume 在 Codex 0.145 会忽略 override；同文本仍由既有历史保留。
       const shouldSendNativeDeveloperInstructions =
         !!developerInstructions
@@ -8129,7 +8129,7 @@ assertRouteCurrent();
             if (startup.retriedResume || !hostUsesCodexProxy || opts.remoteHostId || indexedRolloutMissing
               || !isSavedModelProviderMismatch(error, threadModelProvider)) throw error;
             // New native versions forbid changing a saved thread's provider.
-            // Fork the complete canonical history, keeping the Cindy task and
+            // Fork the complete canonical history, keeping the AIbert task and
             // source rollout intact. Older versions retain their native resume.
             startup.threadDispatched = false;
             assertCurrentHost('provider history fork');
@@ -8239,7 +8239,7 @@ assertRouteCurrent();
       } catch (e) {
         if (!startup.threadDispatched && (e instanceof CodexRouteSelectionChangedError || startup.signal.aborted)) throw e;
         let freshThreadStarted = false;
-        if (!startup.retriedResume && opts.vendorOptions?._cindyRequireNativeResume !== true
+        if (!startup.retriedResume && opts.vendorOptions?._aibertRequireNativeResume !== true
           && !preparedResumePath && (!indexedRolloutMissing || indexedThreadAbsent)
           && isExactNoRolloutThreadResumeError(e, opts.resumeSessionId)) {
           // For indexed threads, both native metadata and rollout must be absent.
@@ -8425,7 +8425,7 @@ assertRouteCurrent();
       });
 
     /**
-     * Apply configuration in a fresh native runtime, then move the existing Cindy
+     * Apply configuration in a fresh native runtime, then move the existing AIbert
      * task's subscription and registrations. Unused threads have no rollout;
      * automatic summary recovery instead forks the intact persisted history.
      */
@@ -8771,9 +8771,9 @@ assertRouteCurrent();
     const ensureSchedulerMcpForResumedThread = (): Promise<void> | null => {
       if (reviewMode || !threadMayHaveRollout) return null;
       const config = currentThreadWorkspaceConfig().config;
-      if ((typeof config?.['mcp_servers.cindy_scheduler.url'] !== 'string' &&
-          typeof config?.['mcp_servers.cindy_scheduler.command'] !== 'string') ||
-        config?.['mcp_servers.cindy_scheduler.enabled'] === false) return null;
+      if ((typeof config?.['mcp_servers.aibert_scheduler.url'] !== 'string' &&
+          typeof config?.['mcp_servers.aibert_scheduler.command'] !== 'string') ||
+        config?.['mcp_servers.aibert_scheduler.enabled'] === false) return null;
 
       const verifyAndRecover = async (): Promise<void> => {
         const hasScheduler = async (deadline: number): Promise<boolean> => {
@@ -8789,10 +8789,10 @@ assertRouteCurrent();
             if (remainingMs <= 0) return false;
             const status: CodexMcpServerStatusListResponse = await host.request<CodexMcpServerStatusListResponse>(
               Method.McpServerStatusList,
-              { cursor, limit: 100, detail: 'toolsAndAuthOnly', threadId, serverName: 'cindy_scheduler' },
+              { cursor, limit: 100, detail: 'toolsAndAuthOnly', threadId, serverName: 'aibert_scheduler' },
               { timeoutMs: remainingMs },
             );
-            const scheduler = status.data.find((server) => server.name === 'cindy_scheduler');
+            const scheduler = status.data.find((server) => server.name === 'aibert_scheduler');
             if (scheduler && Object.hasOwn(scheduler.tools, 'list_tools') &&
               Object.hasOwn(scheduler.tools, 'call_tool')) return true;
             cursor = status.nextCursor;
@@ -9155,7 +9155,7 @@ assertRouteCurrent();
           emitAutoReviewRuntimeNotice(`[${code}] ${text}${policyCause ? ` ${policyCause}` : ''}`);
         };
         /**
-         * Cindy 自己的确定性判定原因（动作文本超限、证据不足、授权范围变化）。
+         * AIbert 自己的确定性判定原因（动作文本超限、证据不足、授权范围变化）。
          * 这些是固定文案，不含用户数据，可以原样进诊断/UI 通道；审阅模型的自由
          * 文本可能含参数、路径、片段，一律不进（policyReason 缺省即视为模型文本）。
          */
@@ -9168,7 +9168,7 @@ assertRouteCurrent();
         let approvalRequest = req;
         // Full access 的普通审批不应打断用户。Auto 在已验证路由上由 app-server
         // auto_review 负责；fallback 路由则由 user reviewer 把越界请求发回客户端，
-        // 再由 Cindy reviewer 静默裁决。
+        // 再由 AIbert reviewer 静默裁决。
         // MCP 的逐次审批标记不能覆盖用户选择的 Full access。
         // 主人运行中选择 Full access 后，本轮 IM 策略同样跟随当前权限。
         if (
@@ -11370,7 +11370,7 @@ assertRouteCurrent();
     ): Promise<DynamicToolCallResponse> => {
       if (reviewMode && process.platform !== 'win32') {
         return {
-          contentItems: [{ type: 'inputText', text: 'Cindy Review does not allow dynamic tools.' }],
+          contentItems: [{ type: 'inputText', text: 'AIbert Review does not allow dynamic tools.' }],
           success: false,
         };
       }
@@ -11407,7 +11407,7 @@ assertRouteCurrent();
         // Codex app-server keeps dynamic tools at the root thread and may make
         // them callable from descendant threads. User interaction is a
         // root-owned capability: a native subagent must report the question to
-        // its parent instead of opening a Cindy card of its own.
+        // its parent instead of opening a AIbert card of its own.
         if (params.threadId !== threadId) {
           return {
             contentItems: [{
@@ -12080,7 +12080,7 @@ assertRouteCurrent();
           threadUsesWebSocket = false;
           // unsubscribe retains a loaded Codex 0.153 thread for 30 minutes;
           // resume would ignore provider overrides. Native fork preserves its
-          // full history in a fresh runtime while Cindy keeps this business task.
+          // full history in a fresh runtime while AIbert keeps this business task.
           try {
             await replaceThreadWithCurrentProfile(undefined, true);
           } catch (error) {
@@ -12143,7 +12143,7 @@ assertRouteCurrent();
      */
     const canRecoverRemoteCompaction = (deadTurnId: string, error: { message?: string; additionalDetails?: unknown; codexErrorInfo?: CodexErrorInfo | null } | null | undefined): boolean => {
       if (!localSummaryProvider || !threadModelProvider || !hostUsesCodexProxy || threadModelProvider === localSummaryProvider) return false;
-      if (threadModelProvider !== host.getCindyRemoteCompactionProviderId?.()
+      if (threadModelProvider !== host.getAIbertRemoteCompactionProviderId?.()
         && threadModelProvider !== host.getRemoteCompactionProviderId?.()) return false;
       if (!compactingTurnIds.has(deadTurnId)) return false;
       // In-memory exec continuations cannot be moved to another native thread.
@@ -13520,10 +13520,10 @@ assertRouteCurrent();
         approvalsReviewerRouteSupported = false;
         // approvalsReviewer 是 thread sticky setting:只改本地布尔值只会影响下一次 turn/start,
         // 当前 turn 后续审批仍会继续撞已经失效的 Guardian。立即把当前 thread 的后续审批切到
-        // user protocol,使同一 turn 从下一次审批起进入 Cindy 当前模型 fallback;RPC 失败仍由
+        // user protocol,使同一 turn 从下一次审批起进入 AIbert 当前模型 fallback;RPC 失败仍由
         // 下一 turn 的显式字段兜底(codex 报)。
         void pushThreadSettings({ approvalsReviewer: 'user' });
-        log.warn('Codex native Auto reviewer unavailable; keeping Auto with Cindy fallback', {
+        log.warn('Codex native Auto reviewer unavailable; keeping Auto with AIbert fallback', {
           reviewId: params.reviewId,
           turnId: params.turnId,
           providerId: mutableProviderId ?? null,
@@ -13994,7 +13994,7 @@ assertRouteCurrent();
       turnDiffUpdated: (params) => {
         if (enqueueIfBufferedTurn(params.turnId, () => handlers.turnDiffUpdated?.(params))) return;
         if (shouldIgnoreStaleTurnEvent(params.turnId)) return;
-        publishTurnDiff(threadId, params.turnId, params.cindyOmitted === 'oversized' ? null : params.diff);
+        publishTurnDiff(threadId, params.turnId, params.aibertOmitted === 'oversized' ? null : params.diff);
       },
       turnCompleted: (params) => {
         if (ownsManualCompact(params.turn.id)) {
@@ -14903,7 +14903,7 @@ assertRouteCurrent();
 
     const handle: AgentSessionHandle = {
       disabledSkillPaths: disabledSkillSnapshot,
-      getAutoReviewOwner: () => currentApprovalConfig().approvalsReviewer === 'auto_review' ? 'native' : 'cindy',
+      getAutoReviewOwner: () => currentApprovalConfig().approvalsReviewer === 'auto_review' ? 'native' : 'aibert',
       reviewAutoPermissionAction: async (action) => {
         const decision = await reviewAutoAction(action);
         if (decision.unavailable) autoReviewUnavailableNotice.notify(decision);
@@ -14916,8 +14916,8 @@ assertRouteCurrent();
       get codexHostKey() { return currentHostKey; },
       get codexThreadModelProviderId() { return codexThreadModelProviderId; },
       get codexThreadMayHaveRollout() { return threadMayHaveRollout; },
-      get codexCindyRemoteCompactionCompatible() {
-        return cindyProviderRemoteCompactionCompatible;
+      get codexAIbertRemoteCompactionCompatible() {
+        return aibertProviderRemoteCompactionCompatible;
       },
       get codexProductPromptDelivery() { return codexProductPromptDelivery; },
 
@@ -17024,7 +17024,7 @@ assertRouteCurrent();
               ...(preparedSourcePath ? { path: preparedSourcePath } : {}),
               ...(!usedNativeForkAnchor ? { persistExtendedHistory: true } : {}),
               ...(usedNativeForkAnchor ? { lastTurnId } : {}),
-              // 响应体瘦身:fork 后 Cindy 自己的会话数据负责历史展示,thread.turns 全量
+              // 响应体瘦身:fork 后 AIbert 自己的会话数据负责历史展示,thread.turns 全量
               // 回传只会撑爆单行上限。老 daemon 不认识该字段则保持 legacy 行为 —— 此时
               // 一次性 host 的隔离仍兜住故障半径。
               ...(supportsCodexForkExcludeTurns(initResp.userAgent) ? { excludeTurns: true } : {}),

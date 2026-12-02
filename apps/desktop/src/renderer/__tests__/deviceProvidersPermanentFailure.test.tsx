@@ -5,9 +5,9 @@ import { act, createElement, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import { PROVIDER_METADATA_TRUST_MS, REMOTE_CATALOG_FRESH_MS } from '../../../../../packages/device-link/src/metadataContinuity';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { refreshProviderShareFavoriteMembership, refreshProviderShareReceived, resetProviderShareStoreForTests, useProviderShareReceived } from '@/features/provider-share/providerShareStore';
 import { invalidateRemoteCatalogSnapshots, refreshRemoteCatalogSnapshot } from '@/lib/remoteCatalogSnapshot';
@@ -32,12 +32,12 @@ import type { ProviderShareReceivedSnapshot, ProviderShareRegionBudget } from '.
 // This mounted fixture uses empty model lists and does not exercise the full
 // catalog package. Keep the real store/hook; only avoid loading the unrelated
 // catalog graph for every share-lifecycle case. Catalog behavior has its own tests.
-vi.mock('@cindy/model-providers', () => ({ defaultEffortForCapabilities: () => null }));
+vi.mock('@aibert/model-providers', () => ({ defaultEffortForCapabilities: () => null }));
 
 // Load the real SDK submodules used by this mounted graph instead of the root
 // index's unused client/transport assembly. The root export wiring is covered by
 // SDK build/typechecks; this file still uses the actual helpers below.
-vi.mock('@cindy/device-link', async () => {
+vi.mock('@aibert/device-link', async () => {
   const [metadata, protocol, favorites] = await Promise.all([
     import('../../../../../packages/device-link/src/metadataContinuity'),
     import('../../../../../packages/device-link/src/protocol'),

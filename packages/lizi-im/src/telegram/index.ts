@@ -1208,7 +1208,7 @@ export class TelegramIM extends BaseIM implements ChannelIM {
 
   // ── 宿主 Agent 工具的 Bot API 直通 ───────────────────────────────────────
   //
-  // 下面这组方法给 desktop 的 cindy_telegram_bot MCP 用: Agent 在 Telegram 轮次里
+  // 下面这组方法给 desktop 的 aibert_telegram_bot MCP 用: Agent 在 Telegram 轮次里
   // 直接驱动 Bot API(发媒体 / 投票 / 表情 / 群信息 / 任意方法)。谁能调、能对哪个
   // chat 调由宿主按轮次作用域判定, 这层只负责目标解码、回流与上传纪律。
 

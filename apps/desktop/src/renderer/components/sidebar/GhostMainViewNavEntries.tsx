@@ -9,7 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useMatch, useNavigate } from 'react-router-dom';
 
-import { useGhostMainViews, type GhostMainViewItem } from '@/cindy-brain/ghostMainViews';
+import { useGhostMainViews, type GhostMainViewItem } from '@/plugin-runtime/ghostMainViews';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,8 +37,8 @@ const ROW_ACTIVE_CLASS =
 const RAIL_ACTIVE_CLASS =
   '[--button-face-bg:var(--chat-input-chip-bg)] text-[var(--msg-assistant-text)] enabled:hover:[--button-face-bg:var(--chat-input-chip-bg)] enabled:active:[--button-face-bg:var(--chat-input-chip-bg)]';
 
-export { MAIN_VIEW_ICONS } from '@/cindy-brain/mainViewIcons';
-import { MAIN_VIEW_ICONS } from '@/cindy-brain/mainViewIcons';
+export { MAIN_VIEW_ICONS } from '@/plugin-runtime/mainViewIcons';
+import { MAIN_VIEW_ICONS } from '@/plugin-runtime/mainViewIcons';
 
 /** Expanded and rail variants consume the exact same sorted visibility projection. */
 export function GhostMainViewNavEntries({ variant }: { variant: 'row' | 'rail' }) {

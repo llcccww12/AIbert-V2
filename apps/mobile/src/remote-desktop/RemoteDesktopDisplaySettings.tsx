@@ -14,7 +14,7 @@ import {
   type RemoteDesktopDisplayMode,
   type RemoteDesktopVideoQuality,
   type RemoteDesktopVideoSettings,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { mobileInteractionStyles } from "@/components/mobileInteractionStyles";
 import {

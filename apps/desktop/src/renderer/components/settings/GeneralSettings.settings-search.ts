@@ -25,12 +25,12 @@ export const generalSettings = defineSettings({
     targetId: 'settings-search-target-general-contact-change',
     fallbackTargetId: 'settings-search-target-general-user',
     titleKey:
-      import.meta.env.VITE_CINDY_AUTH_REGION === 'global'
+      import.meta.env.VITE_AIBERT_AUTH_REGION === 'global'
         ? 'settings.contactChange.email.rowTitle'
         : 'settings.contactChange.phone.rowTitle',
     sectionKey: 'settings.sections.user',
     descriptionKey:
-      import.meta.env.VITE_CINDY_AUTH_REGION === 'global'
+      import.meta.env.VITE_AIBERT_AUTH_REGION === 'global'
         ? 'settings.contactChange.email.rowHint'
         : 'settings.contactChange.phone.rowHint',
     keywordKeys: ['settings.contactChange.codeLabel'],

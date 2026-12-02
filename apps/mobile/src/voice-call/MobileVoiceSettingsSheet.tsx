@@ -17,7 +17,7 @@ import {
   type RemoteVoiceCallProtocol,
   type RemoteVoiceCallSelection,
   type RemoteVoiceCallSettingsResult,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { useAuth } from '@/auth/AuthContext';
 import { Text, TextInput } from '@/components/AppText';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';

@@ -6,7 +6,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { teammateFolderName } from '@cindy/maker-shared/teammate-project';
+import { teammateFolderName } from '@aibert/maker-shared/teammate-project';
 
 import { readBoundedFileNoFollow } from '../utils/readBoundedFile.js';
 import { withCrossProcessLock } from '../device-link/crossProcessLock.js';

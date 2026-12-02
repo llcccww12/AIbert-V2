@@ -147,7 +147,7 @@ describe('newMakerDraft store', () => {
   it.each([false, true])('Gateway 后到不抢订阅，Codex 后到只更新未自定义草稿（手动选择=%s）', async (customized) => {
     const { resolveNewMakerDefaultTuple } = await import('@/lib/newMakerDefaultTuple');
     const { applySuggestedDefaultTuple, getDraft, markDefaultTupleCustomized } = await loadModule();
-    const sources: import('@cindy/model-providers').ProviderView[] = [
+    const sources: import('@aibert/model-providers').ProviderView[] = [
       {
         id: 'anthropic',
         name: 'Claude',
@@ -240,7 +240,7 @@ describe('newMakerDraft store', () => {
     const { resolveSilentSwitchDraftTuple } = await import('@/lib/newMakerDefaultTuple');
     const { savedDraftModelIssue } = await import('../features/cc-agent/newMakerDraftModelPrefs');
     const { applySilentSwitchDraftTuple, getDraft, patchVendorPrefs, switchVendor } = await loadModule();
-    const gateway: import('@cindy/model-providers').ProviderView = {
+    const gateway: import('@aibert/model-providers').ProviderView = {
       id: 'xd', name: 'Cindy AI', source: 'builtin', connected: true, agents: ['pi', 'codex'],
       auth: { method: 'managed' }, access: { kind: 'managed' },
       routing: { pi: { upstream: 'https://provider.invalid', authStrategy: 'none' },

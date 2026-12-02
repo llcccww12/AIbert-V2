@@ -65,7 +65,7 @@ it('never clears a slot for an unknown array or missing native snapshot', () => 
 });
 
 const root = 'file:///group';
-const directory = new fs.Directory(`${root}/cindy-share-12345678-1234-1234-1234-123456789abc`);
+const directory = new fs.Directory(`${root}/aibert-share-12345678-1234-1234-1234-123456789abc`);
 const uri = `${directory.uri}/report.pdf`;
 const snapshot = JSON.stringify([{ type: 'file', value: uri }]);
 
@@ -252,8 +252,8 @@ it('preserves per-share identity while accepting legacy arrays after upgrading',
 // 入口/结果：真实 getShareContainerUri 校验原生返回的共享目录 URI；依据：双端过期清理依赖此入口，非法/非 file:// 路径不得进入清理；
 // 缺口：原测试未覆盖容器 URI 入口；最小反例：合法 file:// 返回原值，https:// 或异常返回 null。
 it('returns only valid file:// share container URIs from the native module', () => {
-  native.getShareContainerUri.mockReturnValueOnce('file:///data/user/0/com.xd.cindy/files/cindy-incoming-share');
-  expect(getShareContainerUri()).toBe('file:///data/user/0/com.xd.cindy/files/cindy-incoming-share');
+  native.getShareContainerUri.mockReturnValueOnce('file:///data/user/0/com.aibert.mobile/files/aibert-incoming-share');
+  expect(getShareContainerUri()).toBe('file:///data/user/0/com.aibert.mobile/files/aibert-incoming-share');
   native.getShareContainerUri.mockReturnValueOnce('https://example.invalid/not-local');
   expect(getShareContainerUri()).toBeNull();
   native.getShareContainerUri.mockImplementationOnce(() => { throw new Error('unavailable'); });

@@ -1,4 +1,4 @@
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 // @vitest-environment jsdom
 import { render, screen, fireEvent, createEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

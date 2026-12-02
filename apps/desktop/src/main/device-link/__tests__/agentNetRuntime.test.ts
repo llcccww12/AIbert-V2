@@ -7,10 +7,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { generateKeyPairSync } from 'node:crypto';
 import fs from 'node:fs';
 import { EventEmitter } from 'node:events';
-import { AgentNetWorkerSocket } from '@cindy/agent-net';
-import { DeviceLinkRegistrationRemovedError } from '@cindy/device-link';
-import { generateIdentity, issueCertificate, publicBytes } from '@cindy/agent-net-relay';
-import { AgentNetClient } from '@cindy/agent-net-relay/client';
+import { AgentNetWorkerSocket } from '@aibert/agent-net';
+import { DeviceLinkRegistrationRemovedError } from '@aibert/device-link';
+import { generateIdentity, issueCertificate, publicBytes } from '@aibert/agent-net-relay';
+import { AgentNetClient } from '@aibert/agent-net-relay/client';
 import { outboundFetch } from '../../maker-host/outbound-fetch.desktop.js';
 const state = vi.hoisted(() => ({ owner: 'membership-a', pending: false, enabled: true, onlyEncrypted: false, secrets: null as any, writes: [] as any[],
   official: false, officialBase: 'https://agent-net.example.test', officialApi: null as any, officialEnsure: vi.fn(), relayCredential: 'unit' }));

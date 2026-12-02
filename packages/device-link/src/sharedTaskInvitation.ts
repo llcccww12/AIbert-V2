@@ -16,12 +16,16 @@ export function sharedTaskInvitationServer(value: string): string | null {
   } catch { return null; }
 }
 
-export type SharedTaskInvitationApp = 'cindy' | 'cindycn' | 'cindydev';
-const APPS = new Set(['cindy', 'cindycn', 'cindydev']);
+const APPS = ['aibert', 'aibertcn', 'aibertdev', 'cindy', 'cindycn', 'cindydev'] as const;
+export type SharedTaskInvitationApp = typeof APPS[number];
 
-export function buildSharedTaskInvitationLink(invitation: string, server: string, app: SharedTaskInvitationApp = 'cindy'): string {
+export function isSharedTaskInvitationApp(value: string): value is SharedTaskInvitationApp {
+  return (APPS as readonly string[]).includes(value);
+}
+
+export function buildSharedTaskInvitationLink(invitation: string, server: string, app: SharedTaskInvitationApp = 'aibert'): string {
   const base = sharedTaskInvitationServer(server);
-  if (!isSharedTaskInvitation(invitation) || !base || !APPS.has(app)) throw new Error('Invalid shared task invitation');
+  if (!isSharedTaskInvitation(invitation) || !base || !isSharedTaskInvitationApp(app)) throw new Error('Invalid shared task invitation');
   return `${base}${SHARED_TASK_INVITATION_PATH}#${invitation}${app === 'cindy' ? '' : '?app=' + app}`;
 }
 
@@ -46,7 +50,7 @@ export function parseSharedTaskInvitation(input: string, server: string): Shared
     const url = new URL(links[0].replace(/[.,;!?]+$/, ''));
     if (url.search || url.username || url.password || !url.pathname.endsWith(SHARED_TASK_INVITATION_PATH)) return invalid;
     const [invitation, hint, extra] = url.hash.slice(1).split('?');
-    if (extra !== undefined || (hint !== undefined && !/^app=(cindy|cindycn|cindydev)$/.test(hint))) return invalid;
+    if (extra !== undefined || (hint !== undefined && (!hint.startsWith('app=') || !isSharedTaskInvitationApp(hint.slice(4))))) return invalid;
     if (!isSharedTaskInvitation(invitation)) return invalid;
     const source = sharedTaskInvitationServer(url.origin + url.pathname.slice(0, -SHARED_TASK_INVITATION_PATH.length));
     if (!source) return invalid;
@@ -62,7 +66,7 @@ export function parseSharedTaskInvitationIntent(value: string): SharedTaskInvita
   if (value.length > 4096) return null;
   try {
     const url = new URL(value);
-    if (!['cindy:', 'cindycn:', 'cindydev:'].includes(url.protocol) || url.username || url.password || url.port || url.hash) return null;
+    if (!isSharedTaskInvitationApp(url.protocol.slice(0, -1)) || url.username || url.password || url.port || url.hash) return null;
     if (!(url.host === 'shared-task' && url.pathname === '/join') && !(url.host === 'shared-session' && !url.pathname)) return null;
     if ([...url.searchParams.keys()].some(key => key !== 'invitation' && key !== 'server')) return null;
     if (url.searchParams.getAll('invitation').length !== 1 || url.searchParams.getAll('server').length !== 1) return null;
@@ -77,5 +81,5 @@ export function sharedTaskAccountName(name: string | null | undefined): string {
   const text = (name ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim();
   let end = Math.min(text.length, 32);
   if (end < text.length && /[\uD800-\uDBFF]/.test(text[end - 1] ?? '') && /[\uDC00-\uDFFF]/.test(text[end] ?? '')) end--;
-  return text.slice(0, end) || 'Cindy';
+  return text.slice(0, end) || 'AIbert';
 }

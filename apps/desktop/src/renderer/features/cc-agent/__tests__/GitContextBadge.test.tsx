@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Tooltip } from '@/components/ui/tooltip';
 import { toast } from '@/lib/toast';
 import { copyTextToClipboard } from '../../../../main/textClipboard';
-import type { PrStatusResult, SessionPrRef, SessionPrRefAction } from '@cindy/maker-shared';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import type { PrStatusResult, SessionPrRef, SessionPrRefAction } from '@aibert/maker-shared';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import type { Session } from '@/lib/ccAgent.types';
 import type { SessionGitContext } from '@/hooks/useSessionGitContext';
 

@@ -1,5 +1,5 @@
 import os from 'node:os';
-import type { DeviceInfo } from '@cindy/device-link';
+import type { DeviceInfo } from '@aibert/device-link';
 
 function normalizeDeviceInfoText(value: string | undefined): string | null {
   const trimmed = value?.trim();

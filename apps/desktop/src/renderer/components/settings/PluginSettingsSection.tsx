@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isGhostHostUiSettingValue, type GhostHostUiSetting } from '@cindy/plugin-protocol';
+import { isGhostHostUiSettingValue, type GhostHostUiSetting } from '@aibert/plugin-protocol';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';

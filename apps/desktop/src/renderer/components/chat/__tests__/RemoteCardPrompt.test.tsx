@@ -2,10 +2,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { RemoteCardModelRequest, useRemoteCardPromptFor } from '../RemoteCardPrompt';
-import type { RemoteCardPrompt } from '@/cindy-brain/ghostCardActions';
+import type { RemoteCardPrompt } from '@/plugin-runtime/ghostCardActions';
 
 const mocks = vi.hoisted(() => ({ answer: vi.fn(), claim: vi.fn(), prompt: undefined as unknown }));
-vi.mock('@/cindy-brain/ghostCardActions', () => ({
+vi.mock('@/plugin-runtime/ghostCardActions', () => ({
   answerRemoteCardModel: mocks.answer, claimRemoteCardPrompt: mocks.claim,
   answerRemoteCardConfirm: vi.fn(), getRemoteCardPrompt: () => mocks.prompt,
   subscribeRemoteCardPrompts: () => () => {}, routeForPicker: () => null,

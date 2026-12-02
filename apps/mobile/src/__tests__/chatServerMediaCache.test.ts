@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { accountVaultKey } from '@cindy/auth-client';
-import type { BotGroupAttachment } from '@cindy/maker-shared/botGroupChat';
+import { accountVaultKey } from '@aibert/auth-client';
+import type { BotGroupAttachment } from '@aibert/maker-shared/botGroupChat';
 import {
   __testing as authOwnerTesting,
   invalidateMobileAuthOwnerForSwitch,

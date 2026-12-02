@@ -180,10 +180,10 @@ test('paths outside the declared run directory are refused before any process st
 // run) the embedded createPiCacheInputTracker.toString() carries tsx's __name helper, which the
 // runner process does not define; esbuild without keepNames, as the Host release build, does not.
 const { outputFiles: [runnerModule] } = await build({
-  entryPoints: [path.join(here, '../../../../packages/maker-core/src/agents/pi/cindy-subagent-runner-source.ts')],
+  entryPoints: [path.join(here, '../../../../packages/maker-core/src/agents/pi/aibert-subagent-runner-source.ts')],
   bundle: true, format: 'esm', platform: 'node', target: 'node22', write: false,
 });
-const { CINDY_SUBAGENT_RUNNER_SOURCE } = await import(`data:text/javascript;base64,${Buffer.from(runnerModule.text).toString('base64')}`);
+const { AIBERT_SUBAGENT_RUNNER_SOURCE } = await import(`data:text/javascript;base64,${Buffer.from(runnerModule.text).toString('base64')}`);
 
 // The real runner (maker-core's runner source) with a fake Pi binary: a Node script that records its
 // pid and waits. The runner starts it in its own process group, as it starts Pi.
@@ -203,7 +203,7 @@ setInterval(() => {}, 1000);
 require('node:child_process').spawn(${JSON.stringify(fakePi)}, [], { stdio: 'ignore', detached: true }).unref();
 setInterval(() => {}, 1000);
 `
-    : CINDY_SUBAGENT_RUNNER_SOURCE;
+    : AIBERT_SUBAGENT_RUNNER_SOURCE;
   fs.writeFileSync(path.join(runDir, 'runner.cjs'), runner);
   fs.writeFileSync(path.join(runDir, 'config.json'), JSON.stringify({
     version: 1, runId, runDir, cwd: root, binary: fakePi, timeoutMs: 60_000, interactiveOwner: 'host',

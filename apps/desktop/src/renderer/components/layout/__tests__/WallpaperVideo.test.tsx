@@ -59,7 +59,7 @@ describe('dynamic wallpaper lifecycle', () => {
   it('does not create a decoder for static, reduced motion or unsupported artwork', () => {
     const { rerender } = render(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="static"
       />,
@@ -70,7 +70,7 @@ describe('dynamic wallpaper lifecycle', () => {
     state.reduced = true;
     rerender(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="dynamic"
       />,
@@ -182,7 +182,7 @@ describe('dynamic wallpaper lifecycle', () => {
     vi.useFakeTimers();
     const { rerender } = render(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="dynamic"
       />,
@@ -199,7 +199,7 @@ describe('dynamic wallpaper lifecycle', () => {
     expect(video.play).toHaveBeenCalledTimes(2);
     rerender(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="static"
       />,
@@ -220,7 +220,7 @@ describe('dynamic wallpaper lifecycle', () => {
     vi.useFakeTimers();
     const { rerender } = render(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="dynamic"
       />,
@@ -233,7 +233,7 @@ describe('dynamic wallpaper lifecycle', () => {
     expect(layer.style.opacity).toBe('1');
     rerender(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="static"
       />,
@@ -252,7 +252,7 @@ describe('dynamic wallpaper lifecycle', () => {
     vi.useFakeTimers();
     const { rerender } = render(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="dynamic"
       />,
@@ -262,7 +262,7 @@ describe('dynamic wallpaper lifecycle', () => {
     fireEvent.playing(video);
     rerender(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="static"
       />,
@@ -270,7 +270,7 @@ describe('dynamic wallpaper lifecycle', () => {
     act(() => vi.advanceTimersByTime(100));
     rerender(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="dynamic"
       />,
@@ -280,7 +280,7 @@ describe('dynamic wallpaper lifecycle', () => {
     expect(video.parentElement!.style.opacity).toBe('1');
     rerender(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="static"
       />,
@@ -292,7 +292,7 @@ describe('dynamic wallpaper lifecycle', () => {
   it('releases immediately if reduced motion is enabled during a fade', () => {
     const { rerender } = render(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="dynamic"
       />,
@@ -302,7 +302,7 @@ describe('dynamic wallpaper lifecycle', () => {
     state.reduced = true;
     rerender(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="dynamic"
       />,
@@ -314,7 +314,7 @@ describe('dynamic wallpaper lifecycle', () => {
     vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error('decode failed'));
     render(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="dynamic"
       />,
@@ -325,7 +325,7 @@ describe('dynamic wallpaper lifecycle', () => {
   it('switches scenes without retaining a second decoder', () => {
     const { rerender } = render(
       <WallpaperVideo
-        officialVideoUrl="/cindy-window.mp4"
+        officialVideoUrl="/aibert-window.mp4"
         wallpaperId="cindy-window"
         motion="dynamic"
       />,
@@ -334,7 +334,7 @@ describe('dynamic wallpaper lifecycle', () => {
     fireEvent.playing(old);
     rerender(
       <WallpaperVideo
-        officialVideoUrl="/cindy-dream.mp4"
+        officialVideoUrl="/aibert-dream.mp4"
         wallpaperId="cindy-dream"
         motion="dynamic"
       />,

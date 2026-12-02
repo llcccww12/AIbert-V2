@@ -3,10 +3,10 @@ import { promises as fsp } from 'node:fs';
 
 import { BOT_AVATAR_MAX_BYTES } from '../../shared/botAvatarValue.js';
 import { rewriteToRemoteMediaOrigin } from '../../shared/remoteMediaUrl.js';
-import { resolveSafe } from '../cindy-media/blobStore.desktop.js';
+import { resolveSafe } from '../local-media/blobStore.desktop.js';
 import { getActiveAppSession } from '../appSessionState.js';
-import { integrationCacheGet, integrationCachePut } from '../cindy-media/integrationCache.js';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
+import { integrationCacheGet, integrationCachePut } from '../local-media/integrationCache.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
 import { captureRemoteMediaOwner } from '../device-link/remoteMediaPersistentCache.js';
 import { fetchRemoteMediaImageBytes } from '../device-link/remoteMediaProtocol.js';
 import { getDbClient } from '../localDb/client/current.js';

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ByokProvidersResponse } from '@cindy/model-providers';
+import type { ByokProvidersResponse } from '@aibert/model-providers';
 const state = vi.hoisted(() => ({
   reader: null as null | ((id: string, agent: string) => string | null),
   endpointReader: null as null | ((id: string) => string | null),

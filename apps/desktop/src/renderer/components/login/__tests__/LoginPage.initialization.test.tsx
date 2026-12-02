@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { CindyAuthClient, reduceAuthFlow, type AuthFlowState } from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+import { AIbertAuthClient, reduceAuthFlow, type AuthFlowState } from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 import type {
   DesktopLoginAction,
   DesktopLoginActionResult,
@@ -86,7 +86,7 @@ beforeEach(async () => {
     configurable: true,
     value: { platform: 'darwin', acceptPrivacyConsent: auth.acceptPrivacyConsent },
   });
-  const providers = await new CindyAuthClient({
+  const providers = await new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region: 'global',
     deviceId: 'login-initialization-test',

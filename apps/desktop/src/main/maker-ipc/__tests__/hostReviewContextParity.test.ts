@@ -11,14 +11,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { AutoReviewRequest } from '@cindy/maker-core';
+import type { AutoReviewRequest } from '@aibert/maker-core';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { createOrcaMcpServer, type OrcaMcpDeps } from '@cindy/mcps';
-import type { PeerLinks } from '@cindy/agent-net';
+import { createOrcaMcpServer, type OrcaMcpDeps } from '@aibert/mcps';
+import type { PeerLinks } from '@aibert/agent-net';
 
 import { createPluginTaskReviewResolver } from '../pluginTaskReviewContext.js';
-import { createPluginTargetReviewLoader } from '../../cindy-brain/pluginTargetReview.js';
+import { createPluginTargetReviewLoader } from '../../plugin-runtime/pluginTargetReview.js';
 import { buildAutoPermissionReviewPrompt, createAutoPermissionReviewer } from '../../maker-host/auto-permission-reviewer.js';
 import { resolveAutoReviewDecision, toolAutoReviewAction, withAutoReviewContext } from '../../../../../../packages/maker-core/src/agents/shared/auto-review-decision.js';
 import { createOrcaWorkerApprovalContext, readOrcaWorkerApprovalInput, type OrcaWorkerApprovalContext } from '../orcaWorkerApprovalContext.js';
@@ -93,7 +93,7 @@ const workerArgs = { execution_device_id: 'fixture-isolated-computer', agent_dev
   agent: 'codex', model: 'fixture-model', provider_id: 'fixture-provider', role: 'tester', label: 'verify' };
 const workerReview: AutoReviewRequest = {
   ...base, agentKind: 'pi', userIntent: 'Create one testing Worker on the exact computer once its local source is verified.',
-  action: toolAutoReviewAction('mcp__cindy_orca__create_worker', workerArgs),
+  action: toolAutoReviewAction('mcp__aibert_orca__create_worker', workerArgs),
 };
 const modelQuery = { callerSessionId: 'task', executionDeviceId: workerArgs.execution_device_id,
   agentDeviceId: null, agent: 'codex' as const };
@@ -235,7 +235,7 @@ it('gives both Auto reviewers the verified catalog for the exact remote Worker r
   expect(JSON.stringify(submitted)).not.toContain('revision');
 });
 
-function reviewWithRoute(patch: Record<string, unknown>, toolName = 'mcp__cindy_orca__create_worker') {
+function reviewWithRoute(patch: Record<string, unknown>, toolName = 'mcp__aibert_orca__create_worker') {
   return { ...workerReview, action: toolAutoReviewAction(toolName, { ...workerArgs, ...patch }) };
 }
 

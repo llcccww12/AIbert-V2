@@ -1,4 +1,4 @@
-import type { AgentCustomization, ListCustomizationsOptions, ListCustomizationsResult } from '@cindy/maker-core';
+import type { AgentCustomization, ListCustomizationsOptions, ListCustomizationsResult } from '@aibert/maker-core';
 
 export interface EngineScanRequest {
   kind: 'scan';

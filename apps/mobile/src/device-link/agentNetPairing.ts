@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
-import { joinPayload, type DeviceCertificate, type JoinRequest } from '@cindy/agent-net-protocol';
-import { RelayJoinError, relayPairingVerifyCode, type RelayJoinLink } from '@cindy/device-link';
-import { toBase64Url, utf8 } from '@cindy/agent-net/portable';
+import { joinPayload, type DeviceCertificate, type JoinRequest } from '@aibert/agent-net-protocol';
+import { RelayJoinError, relayPairingVerifyCode, type RelayJoinLink } from '@aibert/device-link';
+import { toBase64Url, utf8 } from '@aibert/agent-net/portable';
 import { isMobileAuthOwnerCurrent, type MobileAuthOwnerGeneration } from '@/auth/authOwnerGeneration';
 import { MobileAgentNetEngine } from './agentNetNative';
 import type { MobileAgentNetMembership } from './agentNetMembership';

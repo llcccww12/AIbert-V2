@@ -1,9 +1,9 @@
 /**
- * 插件事件来源与自动化之间的进程内交接：插件管子（cindy-brain/routineSlot.ts）上报监听状态、
+ * 插件事件来源与自动化之间的进程内交接：插件管子（plugin-runtime/routineSlot.ts）上报监听状态、
  * 发布事件；Webhook 宿主（index.ts）登记哪些插件被启用的自动化订阅，并接收事件入队。
  * 两边不直接依赖，避免插件运行时与调度器互相加载。规则见 docs/product-rules/plugin-event-triggers.md。
  */
-import type { PluginEventSubscription, PluginPublishedEvent } from '@cindy/maker-scheduler';
+import type { PluginEventSubscription, PluginPublishedEvent } from '@aibert/maker-scheduler';
 
 export type PluginEventListenState = 'listening' | 'disconnected' | 'error';
 

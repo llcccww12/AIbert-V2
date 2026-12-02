@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { hmac } from '@noble/hashes/hmac';
 import { sha256 } from '@noble/hashes/sha256';
 import { bytesToHex } from '@noble/hashes/utils';
-import { CERT_LIFETIME_MS, type DeviceView } from '@cindy/agent-net-protocol';
-import { fromBase64Url, toBase64Url, utf8 } from '@cindy/agent-net/portable';
+import { CERT_LIFETIME_MS, type DeviceView } from '@aibert/agent-net-protocol';
+import { fromBase64Url, toBase64Url, utf8 } from '@aibert/agent-net/portable';
 import { getMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import type { PreparedMobileAgentNetIdentity } from './agentNetIdentity';
 import { restoreVerifiedMobileAgentNetCertificate, verifyMobileAgentNetCertificate } from './agentNetProtocol';
@@ -11,14 +11,14 @@ import { restoreVerifiedMobileAgentNetCertificate, verifyMobileAgentNetCertifica
 interface DirectoryRecord { version: 2; receivedAt: number; devices: DeviceView[]; mac: string; }
 const writes = new Map<string, Promise<void>>();
 function key(identity: PreparedMobileAgentNetIdentity): string {
-  return 'cindy.agent-net.directory.v2.' + bytesToHex(sha256(utf8(JSON.stringify([
+  return 'aibert.agent-net.directory.v2.' + bytesToHex(sha256(utf8(JSON.stringify([
     getMobileAuthOwner().accountKey, identity.api.base, identity.api.rootPublicKey,
     identity.api.certificate.networkId, identity.api.identity.deviceId,
   ]))));
 }
 function mac(identity: PreparedMobileAgentNetIdentity, value: Omit<DirectoryRecord, 'mac'>): Uint8Array {
   return hmac(sha256, fromBase64Url(identity.seed), utf8(JSON.stringify([
-    'cindy-agent-net/mobile-directory-cache/2', identity.api.rootPublicKey,
+    'aibert-agent-net/mobile-directory-cache/2', identity.api.rootPublicKey,
     identity.api.certificate.networkId, identity.api.certificate.subject, identity.api.identity.deviceId,
     value.version, value.receivedAt, value.devices,
   ])));

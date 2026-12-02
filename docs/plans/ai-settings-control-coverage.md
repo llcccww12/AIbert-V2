@@ -7,7 +7,7 @@
 
 ## 入口与当前作用范围
 
-第一步直接用 `cindy_helper.list_tools({query:"伙伴模型"})` 搜索；`{key:"appearance.wallpaper"}`
+第一步直接用 `aibert_helper.list_tools({query:"伙伴模型"})` 搜索；`{key:"appearance.wallpaper"}`
 读取单项，`{name:"update_app_settings"}` 只读查询已发现操作的完整参数。原来的
 `list_tools({category:"settings"})` 保留。普通任务与伙伴、三种 Harness 共用宿主服务。
 
@@ -17,8 +17,8 @@
 `unavailable_in_context` 等状态，不能把缺接口包装成没有权限。已注册但尚未整理成专题的
 helper 操作仍可通过 `native.<tool-name>` 搜索，新增工具不依赖再次添加常驻提示。
 
-Pi 先 `cindy_mcp_list_tools({server:"cindy_helper",tool:"list_tools"})`，再经
-`cindy_mcp_call_tool` 执行返回的入口；调用 `call_tool` 前也按 Pi 原披露规则发现该 schema。
+Pi 先 `aibert_mcp_list_tools({server:"aibert_helper",tool:"list_tools"})`，再经
+`aibert_mcp_call_tool` 执行返回的入口；调用 `call_tool` 前也按 Pi 原披露规则发现该 schema。
 不绕过原权限与工具定义变更检查。完整说明不注入每轮上下文。
 `list_app_settings` 返回实际已注册分类，`get_app_settings` 返回当前值及严格 schema，
 `update_app_settings` 只改指定字段；支持整组恢复的分类才声明 `reset_app_settings`。

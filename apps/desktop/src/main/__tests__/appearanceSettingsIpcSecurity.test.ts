@@ -66,7 +66,7 @@ vi.mock('../appearance-settings-store.js', () => ({
 }));
 
 import { registerAppearanceSettingsIpc, installWindowZoomRestoration, updateAppearanceFromSettings, refreshAppearanceTheme, publishAppearanceFromOwner, __testing } from '../appearance-settings-ipc.js';
-import { pluginAppearanceRevision } from '../cindy-brain/pluginAppearanceRevision.js';
+import { pluginAppearanceRevision } from '../plugin-runtime/pluginAppearanceRevision.js';
 import {
   normalizeAppearanceSettings,
   WALLPAPER_DOWNLOAD_PROGRESS_CHANNEL,

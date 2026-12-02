@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parseClaudeSettingsJson } from '@cindy/maker-core';
+import { parseClaudeSettingsJson } from '@aibert/maker-core';
 import { groupMcpDuplicateConnections, type CustomMcpConfig, type McpDuplicateChoice, type McpDuplicateReport } from '../../shared/customMcp.js';
 
 type JsonObject = Record<string, unknown>;

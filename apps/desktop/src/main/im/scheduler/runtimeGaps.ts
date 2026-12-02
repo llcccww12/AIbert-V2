@@ -1,4 +1,4 @@
-import { MAX_RUNTIME_GAPS, type SchedulerRuntimeFrame } from '@cindy/device-link';
+import { MAX_RUNTIME_GAPS, type SchedulerRuntimeFrame } from '@aibert/device-link';
 import { compareSchedulerStrings } from './state';
 
 const MAX_RESOLVED_RUNTIME_GENERATIONS = MAX_RUNTIME_GAPS * 4;

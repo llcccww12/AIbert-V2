@@ -3,7 +3,7 @@ import {
   type AsrEvent,
   type AsrProvider,
   type AsrRecognitionHints,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 import { reportCindyGatewayKeyRejected } from '../model-access/gatewayKeyRejection.js';

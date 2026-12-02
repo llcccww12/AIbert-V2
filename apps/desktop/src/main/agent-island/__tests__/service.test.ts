@@ -9,9 +9,9 @@ import { ScriptTarget, transpileModule } from 'typescript';
 import type { AgentIslandLiveActivity } from '../liveActivity.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BrowserWindow } from 'electron';
-import { SESSION_ACTIVITY_CHANNEL } from '@cindy/device-link';
-import type { AgentEvent, InteractionRequest } from '@cindy/maker-core';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { SESSION_ACTIVITY_CHANNEL } from '@aibert/device-link';
+import type { AgentEvent, InteractionRequest } from '@aibert/maker-core';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import { computeAgentIslandWindowBounds, type AgentIslandLayoutPreference } from '../geometry.js';
 import {

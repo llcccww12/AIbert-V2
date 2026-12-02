@@ -20,7 +20,7 @@ describe('EAS endpoint injection', () => {
     writeFileSync(easPath, original);
 
     const endpointEnv = {
-      EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn',
+      EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn',
       EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: 'https://hotfix.example.invalid/app',
     };
     const restore = injectMobileEndpointsIntoEasFile(easPath, { endpointEnv });
@@ -39,8 +39,8 @@ describe('EAS endpoint injection', () => {
     const easPath = join(root, 'eas.json');
     writeFileSync(easPath, JSON.stringify({
       build: {
-        cn: { env: { EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn' } },
-        global: { env: { EXPO_PUBLIC_CINDY_AUTH_REGION: 'global' } },
+        cn: { env: { EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn' } },
+        global: { env: { EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global' } },
         'global-child': { extends: 'global' },
       },
     }));
@@ -50,12 +50,12 @@ describe('EAS endpoint injection', () => {
     const endpointEnvByRegion = {
       cn: {
         ...common,
-        EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn',
+        EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn',
         EXPO_PUBLIC_CINDY_AUTH_BASE_URL: 'https://auth-cn.example.invalid',
       },
       global: {
         ...common,
-        EXPO_PUBLIC_CINDY_AUTH_REGION: 'global',
+        EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global',
         EXPO_PUBLIC_CINDY_AUTH_BASE_URL: 'https://auth-global.example.invalid',
       },
     };

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sessionToCamel, setSessionRuntimeProjector, type SessionRowWithCount } from '../mapper';
 import { setSessionInterruptionBootAtForTests } from '../sessionInterruptionBoot';
-import { projectSessionActivity } from '@cindy/maker-shared/session-activity';
+import { projectSessionActivity } from '@aibert/maker-shared/session-activity';
 import { createSessionRuntimeProjector, createSessionRuntimeProjection } from '../../maker-ipc/sessionRuntimeProjection';
 
 afterEach(() => {

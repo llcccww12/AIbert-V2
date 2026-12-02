@@ -4,7 +4,7 @@ import {
   mapMessageBodies,
   messageRecord,
   MESSAGE_BODY_FORMAT,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 /** The digest covers the exact sanitized wire body, not its sidebar preview. */
 export function versionMessageBody(row: Record<string, unknown>): Record<string, unknown> {

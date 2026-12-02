@@ -61,7 +61,7 @@ export function buildDesktopBlur(output, arch = process.arch) {
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   buildDesktopBlur(
-    process.argv[2] || path.join(source, '../../resources/tools/desktop-blur/cindy-desktop-blur.node'),
+    process.argv[2] || path.join(source, '../../resources/tools/desktop-blur/desktop-blur.node'),
     process.argv[3],
   );
 }

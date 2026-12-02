@@ -1,4 +1,4 @@
-import type { CompanionImportResult } from '@cindy/maker-shared/companion-import';
+import type { CompanionImportResult } from '@aibert/maker-shared/companion-import';
 import { modernLocaleOf, resolveSystemLocale } from './locale';
 
 /** Same whitelist as the offline package compiler. */

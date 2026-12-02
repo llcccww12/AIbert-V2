@@ -19,9 +19,9 @@
 import { app, net } from 'electron';
 import * as canaryFlagStore from './canaryFlagStore';
 
-import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
-import { isCindyServiceUrl } from '../shared/cindyServiceUrl.js';
-import { resolveUpdateChannel, type UpdateChannel } from '@cindy/maker-shared/update-channel';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
+import { isCindyServiceUrl } from '../shared/aibertServiceUrl.js';
+import { resolveUpdateChannel, type UpdateChannel } from '@aibert/maker-shared/update-channel';
 
 import { supportsBetaUpdateChannel } from '../shared/updateChannelCapability';
 import { createLogger } from './logger';

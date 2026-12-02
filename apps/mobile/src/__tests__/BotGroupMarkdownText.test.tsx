@@ -57,7 +57,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 // Keep native media/WebViews out of jsdom; use real controls and the production protocol.
 vi.mock('@/session/MessageRenderer', async () => {
   const { RichAnswer } = await import('@/session/RichAnswer');
-  const { splitRichAnswer } = await import('@cindy/maker-shared/rich-answer');
+  const { splitRichAnswer } = await import('@aibert/maker-shared/rich-answer');
   const { createContext } = await import('react');
   return { MessageHeavyContentVisibilityContext: createContext(true), MarkdownBody: ({ text, richStateKey, publicMediaOnly, codeCopyEnabled }: any) => createElement('div', { 'data-public-media-only': publicMediaOnly },
     splitRichAnswer(text).map(part => part.kind === 'rich'

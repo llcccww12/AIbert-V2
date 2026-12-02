@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { scanAllSkills } from '../../skillhub/scanner';
-import { FORGE_GUIDE } from '../../cindy-brain/forgeGuide';
+import { FORGE_GUIDE } from '../../plugin-runtime/forgeGuide';
 
 vi.mock('../../skillhub/customizationScanHost', async () => {
   const { buildSkillList } = await import('../../skillhub/skillListProjection');
@@ -1123,7 +1123,7 @@ describe('built-in Skills', () => {
 
   it('repairs a broken link left by an earlier Cindy profile', async () => {
     const input = fixture();
-    const oldProfile = path.join(input.appDataDir, 'CindyDev-dev2-old-checkout');
+    const oldProfile = path.join(input.appDataDir, 'AIbertDev-dev2-old-checkout');
     const oldTarget = path.join(oldProfile, 'system-skills', 'cindy-skill-creator');
     const link = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
     fs.mkdirSync(path.dirname(link), { recursive: true });

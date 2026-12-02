@@ -21,7 +21,7 @@ const temp = await mkdtemp(path.join(os.tmpdir(), 'cindy-ghost-theme-'));
 let app;
 try {
   const bundle = await build({
-    entryPoints: [fileURLToPath(new URL('../src/renderer/cindy-brain/ghostPanelTheme.ts', import.meta.url))],
+    entryPoints: [fileURLToPath(new URL('../src/renderer/plugin-runtime/ghostPanelTheme.ts', import.meta.url))],
     bundle: true, write: false, format: 'iife', globalName: 'ghostTheme',
   });
   const entry = path.join(temp, 'main.cjs');

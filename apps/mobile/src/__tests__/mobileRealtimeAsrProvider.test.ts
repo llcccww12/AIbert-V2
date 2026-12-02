@@ -3,7 +3,7 @@ import { DEFAULT_MOBILE_VOICE_LITELLM_BASE_URL } from '@/config/env';
 import { i18n } from '@/i18n';
 import { setMobileDebugSink } from '@/debug/mobileDebugLog';
 import { serializeMobileDebugRecord } from '@/debug/mobileDebugRecord';
-import { VoiceInputController, VoiceTimelineLogger } from '@cindy/voice-input-core';
+import { VoiceInputController, VoiceTimelineLogger } from '@aibert/voice-input-core';
 
 const GW_PROXY = `${DEFAULT_MOBILE_VOICE_LITELLM_BASE_URL}/proxy`;
 const GW_PROXY_WSS = GW_PROXY.replace(/^https/, 'wss');
@@ -1055,7 +1055,7 @@ describe('mobileRealtimeAsrProvider', () => {
       reason: 'Received bad response code from server: 403.',
     });
 
-    await expect(started).rejects.toThrow('Cindy 语音服务的登录已失效或没有权限，请确认登录状态后重试（状态码 403）。');
+    await expect(started).rejects.toThrow('AIbert 语音服务的登录已失效或没有权限，请确认登录状态后重试（状态码 403）。');
   });
 
   it('redacts the synced voice key from Volcengine websocket errors', async () => {

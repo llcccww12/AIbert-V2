@@ -1,7 +1,7 @@
 import { runInNewContext } from 'node:vm';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { BrowserControlRuntime } from '@cindy/browser-control-runtime';
+import type { BrowserControlRuntime } from '@aibert/browser-control-runtime';
 import { describe, expect, it } from 'vitest';
 
 import { createBrowserMcpServer } from './server.js';
@@ -1847,7 +1847,7 @@ describe('browser · backend capability gating (user browser via extension)', ()
       if (request.action === 'open') return { targetId: 'new', url: 'https://play.example.test/console' };
       if (request.action === 'tabs') return { tabs: [
         { targetId: 'mine', suggestedTargetId: 't1', url: 'https://play.example.test/console/u/1/app', owner: 'user' },
-        { targetId: 'new', url: 'https://play.example.test/console', owner: 'cindy' },
+        { targetId: 'new', url: 'https://play.example.test/console', owner: 'aibert' },
       ] };
       return undefined;
     });

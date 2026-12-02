@@ -11,7 +11,7 @@
  * `@/lib/fileTypes` 的现存 import 不用改。
  */
 
-import type { AnnotationRegion } from '@cindy/maker-shared/image-annotation';
+import type { AnnotationRegion } from '@aibert/maker-shared/image-annotation';
 import {
   SUPPORTED_TEXT_EXTS,
   COMPOUND_EXTS,

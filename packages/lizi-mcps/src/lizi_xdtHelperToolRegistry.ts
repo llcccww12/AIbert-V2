@@ -5,7 +5,7 @@
  * NOT directly on the McpServer. The MCP server only exposes `list_tools` +
  * `call_tool` entry tools, keeping startup context cost low.
  *
- * 当前只有一个 category 'cindy' 一个工具 get_capabilities,registry 看似过度设计,
+ * 当前只有一个 category 'aibert' 一个工具 get_capabilities,registry 看似过度设计,
  * 但保留它的原因是:
  *  1. 与其他 lizi_* server 一致(维护成本低,新人一眼看懂)
  *  2. 让 list_tools/call_tool 入口代价仍只有两条工具 schema 进系统提示,
@@ -13,12 +13,12 @@
  *  3. 未来要加 get_shortcuts / get_changelog 这类同源工具时直接 register 即可
  */
 
-import { brandProductCopy } from '@cindy/maker-shared/branding';
+import { brandProductCopy } from '@aibert/maker-shared/branding';
 import { z } from 'zod';
 
 /**
  * Category 分两类:
- *  - 'cindy'   : 只读自省 (get_capabilities / get_current_session_id)
+ *  - 'aibert'   : 只读自省 (get_capabilities / get_current_session_id)
  *  - 'auth'    : Host 托管的供应商授权流程；短码可见，长期凭证不返回。
  *  - 'history' : 只读查询本地数据库里的历史聊天数据 (list_workdirs /
  *                list_sessions / get_chat_history / search_chat_history),
@@ -30,7 +30,7 @@ import { z } from 'zod';
  * 第三类 'control' 是会话控制面：标题 / 归档，以及跨 session 的本人队列消息控制、
  * same-turn 插话、优雅停止与只读运行探针。
  *
- * 第四类 'feedback' 是向 Cindy 官方提交反馈的工具 (submit_github_issue),
+ * 第四类 'feedback' 是向 AIbert 官方提交反馈的工具 (submit_github_issue),
  * 有副作用但提交前由 host 弹系统确认卡片把关。
  *
  * 第五类 'handoff' 是 session 间 handoff 原语 send_to_session(投递消息到一个已知
@@ -38,11 +38,11 @@ import { z } from 'zod';
  * 是为了让 list_tools(control) 的"改会话标题"结果里不混入 handoff,避免 LLM 在"改名"
  * 意图下误选 send_to_session。
  *
- * 'skills' 是由 Cindy 宿主管理的 Skill 工作流入口。工具只负责启动，
+ * 'skills' 是由 AIbert 宿主管理的 Skill 工作流入口。工具只负责启动，
  * staging、审查与安装仍由宿主状态机控制。
  */
 export type XdtHelperToolCategory =
-  | 'cindy'
+  | 'aibert'
   | 'auth'
   | 'history'
   | 'control'
@@ -100,7 +100,7 @@ export class XdtHelperToolRegistry {
   /** Accept saved legacy calls without advertising a second set of names to the model. */
   registerAlias(alias: string, name: string): void {
     if (this.tools.has(alias) || this.aliases.has(alias) || !this.tools.has(name)) {
-      throw new Error(`[cindyHelperToolRegistry] invalid tool alias: ${alias}`);
+      throw new Error(`[aibertHelperToolRegistry] invalid tool alias: ${alias}`);
     }
     this.aliases.set(alias, name);
   }
@@ -114,7 +114,7 @@ export class XdtHelperToolRegistry {
     hidden?: boolean;
   }): void {
     if (this.tools.has(def.name) || this.aliases.has(def.name)) {
-      throw new Error(`[cindyHelperToolRegistry] duplicate tool name: ${def.name}`);
+      throw new Error(`[aibertHelperToolRegistry] duplicate tool name: ${def.name}`);
     }
     this.tools.set(def.name, { ...def, description: brandProductCopy(def.description) } as unknown as XdtHelperToolDef);
   }

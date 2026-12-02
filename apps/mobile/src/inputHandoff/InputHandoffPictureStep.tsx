@@ -21,7 +21,7 @@ import {
   type InputHandoffPicture,
   type InputHandoffSnapshot,
   type InputHandoffSubmission,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { Text, TextInput } from "@/components/AppText";
 import { MainWindowActionGroup } from "@/components/MobilePrimitives";
 import { useTheme, useThemedStyles } from "@/theme";

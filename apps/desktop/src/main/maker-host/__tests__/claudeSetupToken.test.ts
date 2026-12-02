@@ -20,10 +20,10 @@ vi.mock('../../logger.js', () => ({
   createLogger: () => ({ debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }));
 vi.mock('../cli-proxy-bridge.js', () => ({ ensureCliProxyBridge: vi.fn() }));
-vi.mock('@cindy/maker-core', () => ({ cleanProcessEnv: () => ({ PATH: '/usr/bin' }) }));
+vi.mock('@aibert/maker-core', () => ({ cleanProcessEnv: () => ({ PATH: '/usr/bin' }) }));
 vi.mock('node:child_process', () => ({ spawn: h.spawn, execFile: vi.fn() }));
 
-import type { ClaudeCliLoginStatus } from '@cindy/maker-core/claude-cli-login-status';
+import type { ClaudeCliLoginStatus } from '@aibert/maker-core/claude-cli-login-status';
 import { removeClaudeLongLivedToken, replaceClaudeLongLivedToken, saveClaudeLongLivedToken } from '../claude-long-lived-token.js';
 import { createClaudeNativeCli } from '../claude-native-cli.js';
 import { runClaudeSetupToken, type SetupTokenTerminal } from '../claude-setup-token.js';

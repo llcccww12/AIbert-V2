@@ -34,7 +34,7 @@ Ghost manifest、自建中转同步维护与 Review 清单。每项具体能力�
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | hook 双工任务协议        | 客户端 `packages/slack-hook-protocol`；服务端仓同名本地 package，desktop hook-control 与 slack／telegram／x hook server 分别消费本仓实现                                                   |
 | device-link relay 层定义 | 客户端 `packages/device-link-protocol`；服务端仓同名本地 package，客户端重连、IPC allowlist、隧道 payload 在 `packages/device-link`                                                        |
-| Plugin 交付与 manifest   | 客户端 `packages/plugin-protocol`；服务端仓同名本地 package，desktop、`packages/cindy-tools` 与 plugin-server 分别消费本仓实现                                                             |
+| Plugin 交付与 manifest   | 客户端 `packages/plugin-protocol`；服务端仓同名本地 package，desktop、`packages/aibert-tools` 与 plugin-server 分别消费本仓实现                                                             |
 | 模型目录                 | 客户端由 `packages/model-providers/src/modelAccessBean.ts` 与 `modelAccessValidator.ts` 维护；model-access-server 在服务端仓维护对应 Bean／validator，双方只共享稳定 wire 语义，不共享实现 |
 | Skill Hub                | Desktop 的 `apps/desktop/src/main/skillhub` 与 `shared/skillhubCatalog.ts`；服务端仓 `packages/skill-hub-protocol` 与 `cindy-skill-hub-server`                                             |
 | 插件来源                 | 客户端不预装插件；一律通过 SkillHub 或用户手动安装 `.cindy` 包                                                                                                                             |
@@ -131,7 +131,7 @@ Ghost manifest、自建中转同步维护与 Review 清单。每项具体能力�
   需要调整的实现、测试和协议说明必须一起更新；能由已有通用转发或共享客户端直接支持的，
   不要求制造无意义的服务端改动，但必须说明为何无需修改并提供验证结果。
 - **一起验证**：影响通信兼容或恢复行为时，必须运行共享客户端测试、自建中转测试，以及
-  `pnpm --filter @cindy/device-link-relay run interop`，验证当前生产客户端与真实自建中转的
+  `pnpm --filter @aibert/device-link-relay run interop`，验证当前生产客户端与真实自建中转的
   加入、签名通信和重连。涉及设备、媒体等未被该互通场景覆盖的接口时，补充对应定向验证。
   官方中转测试或本地 fixture 通过，不能替代自建中转互通结果。
 - **照顾已部署版本**：服务器上的自建中转不会随客户端自动更新。新增能力遵循可选字段与能力协商，

@@ -1,5 +1,5 @@
 /**
- * cindy_telegram_bot —— Agent 在 Telegram 轮次里直接驱动 Bot API。
+ * aibert_telegram_bot —— Agent 在 Telegram 轮次里直接驱动 Bot API。
  *
  * 作用域不来自模型参数:渠道在 provider 开始这一轮前登记 `ChannelToolScope`
  * (当前 chat / 触发者是不是主人 / 这条连接自己的 transport), 终态释放
@@ -26,8 +26,8 @@ import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
-import type { LiziMcpSessionContext } from '@cindy/mcps';
-import { TELEGRAM_OUTBOUND_MEDIA, TelegramApiError, type TgMessage } from '@cindy/im';
+import type { LiziMcpSessionContext } from '@aibert/mcps';
+import { TELEGRAM_OUTBOUND_MEDIA, TelegramApiError, type TgMessage } from '@aibert/im';
 
 import { createLogger } from '../logger.js';
 import {
@@ -36,7 +36,7 @@ import {
   type TelegramToolScope,
 } from '../im/shared/channelToolScope';
 
-const log = createLogger('mcp/cindy_telegram_bot');
+const log = createLogger('mcp/aibert_telegram_bot');
 
 export interface TelegramBotMcpDeps {
   getSessionContext(): LiziMcpSessionContext;
@@ -108,7 +108,7 @@ function failure(err: unknown, method: string) {
   if (/^[A-Z_]+(:\d+)?$/.test(message)) {
     return result({ ok: false, errorCode: message.split(':')[0], error: message, method }, true);
   }
-  log.warn(`cindy_telegram_bot ${method} failed: ${message}`);
+  log.warn(`aibert_telegram_bot ${method} failed: ${message}`);
   return result({ ok: false, errorCode: 'INTERNAL', error: '调用失败, 请稍后重试。', method }, true);
 }
 
@@ -206,7 +206,7 @@ async function describeChat(scope: TelegramToolScope) {
 }
 
 export function createTelegramBotMcpServer(deps: TelegramBotMcpDeps): McpServer {
-  const server = new McpServer({ name: 'cindy_telegram_bot', version: '1.0.0' });
+  const server = new McpServer({ name: 'aibert_telegram_bot', version: '1.0.0' });
 
   const scopeOf = (): TelegramToolScope | null => {
     const ctx = deps.getSessionContext();

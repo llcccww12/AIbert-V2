@@ -22,7 +22,7 @@ const baseline = execFileSync('git', ['rev-parse', process.argv[2] ?? 'HEAD'], {
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-switch-stalls-'));
 const output = process.argv[3];
 const changed = new Set([
-  'apps/desktop/src/main/cindy-brain/GhostManager.ts',
+  'apps/desktop/src/main/plugin-runtime/GhostManager.ts',
   'apps/desktop/src/main/plugin-market/ledger.ts',
   'packages/maker-core/src/maker.ts',
   'packages/maker-core/src/agents/base-agent.ts',
@@ -35,7 +35,7 @@ const entries = [
 const hostStubs = {
   electron:
     'export const app = {getPath: name => globalThis.__switchFixture[name]}; export const utilityProcess = undefined;',
-  '@cindy/maker-core': 'export class CodexResumePreparationBlockedError extends Error {}',
+  '@aibert/maker-core': 'export class CodexResumePreparationBlockedError extends Error {}',
   logger:
     'export const createLogger=()=>({trace(){},debug(){},info(){},warn(){},error(){},fatal(){}}); export const maskPath=x=>x; export const getLogLevel=()=>"error";',
   db: 'export function getDbClient(){throw Error("fixture must not access app DB")}',
@@ -59,7 +59,7 @@ async function bundle(label) {
       {
         name: 'fixture',
         setup(b) {
-          b.onResolve({ filter: /^(electron|@cindy\/maker-core)$/ }, (a) => ({
+          b.onResolve({ filter: /^(electron|@aibert\/maker-core)$/ }, (a) => ({
             path: a.path,
             namespace: 'fixture',
           }));
@@ -139,7 +139,7 @@ try {
   const modules = { before: await bundle('before'), after: await bundle('after') };
   const bundledRoot = path.join(root, 'bundled');
   fs.cpSync(path.join(desktop, 'resources/system-skills'), bundledRoot, { recursive: true });
-  const extra = path.join(bundledRoot, 'cindy-skill-creator', 'benchmark');
+  const extra = path.join(bundledRoot, 'skill-creator', 'benchmark');
   fs.mkdirSync(extra);
   for (let n = 0; n < 120; n++)
     fs.writeFileSync(path.join(extra, `${n}.md`), 'fixture '.repeat(512));

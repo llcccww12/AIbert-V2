@@ -9,7 +9,7 @@ import {
   normalizeDiscordChannelAccess,
   type DiscordChannelAccessConfig,
   type DiscordChannelAccessStore,
-} from '@cindy/im';
+} from '@aibert/im';
 
 import type { createLogger } from '../../logger.js';
 import { createOverrideSettingsFile } from '../../maker-host/override-settings-file.js';

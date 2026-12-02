@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import crypto from 'node:crypto';
-import { ALBERT_BRAND_NAME } from '@cindy/maker-shared/branding';
+import { ALBERT_BRAND_NAME } from '@aibert/maker-shared/branding';
 import { guardPrivateServiceBundle } from './forge-guard-private-services';
 
 const TIPTAP_AND_PROSEMIRROR_PACKAGES = [
@@ -157,7 +157,7 @@ function pdfjsAssetsPlugin(): Plugin {
  * 无需重启。这里**自动扫描** `packages/<package>` 而非手写名单:未来新增的纯内部包会被自动覆盖,不会漏。
  *
  * 「是不是内部包」按**位置**判定(`pnpm-workspace.yaml` 声明 packages 下的包即 workspace 包),
- * 而非按包名前缀(`@cindy/`)——后者会漏掉 `@cindy/im` / `@cindy/mcps` / `@cindy/*` 这类不带该
+ * 而非按包名前缀(`@cindy/`)——后者会漏掉 `@aibert/im` / `@aibert/mcps` / `@aibert/*` 这类不带该
  * scope 的内部包。位置是权威信号,包名 scope 不是。
  *
  * 只排除 deps 为空的「纯源码包」——它们没有(可能是 CJS 的)第三方子依赖,排除 100% 安全、也不会
@@ -336,7 +336,7 @@ function omitDockPreviewAssetsPlugin(): Plugin {
 export default defineConfig(({ command }) => {
   if (command === 'serve') invalidateStalePrebundleCache();
   const aibertDev = command === 'serve' && process.env.VITE_ALBERT_DEV === '1';
-  const aibertPackage = process.env.VITE_ALBERT_BRAND === '1';
+  const aibertPackage = process.env.VITE_ALBERT_BRAND !== '0';
   const albert = aibertPackage || aibertDev;
   const aibertIdentity = aibertPackage || (aibertDev && process.env.XDT_ISOLATED === '1'
     && process.env.XDT_ISOLATED_NAME === 'aibert-mvp');
@@ -351,7 +351,7 @@ export default defineConfig(({ command }) => {
   if (command !== 'build') return brandedConfig;
   // 仅 fixtures 生产排除条件(implementation-plan v6.17 允许范围):renderer 现状
   // 不 import 登录 scenario fixtures,此 alias 为防御性兜底——未来任何 renderer
-  // 代码引用 '@cindy/auth-client/fixtures',生产构建也只会拿到空 stub
+  // 代码引用 '@aibert/auth-client/fixtures',生产构建也只会拿到空 stub
   // (check-login-production-guard.mjs 以 sentinel 扫描产物兜底)。
   return {
     ...brandedConfig,
@@ -365,7 +365,7 @@ export default defineConfig(({ command }) => {
       ...rendererConfig.resolve,
       alias: {
         ...rendererConfig.resolve.alias,
-        '@cindy/auth-client/fixtures': path.resolve(
+        '@aibert/auth-client/fixtures': path.resolve(
           __dirname,
           '../../packages/auth-client/fixtures/loginScenarios.production-stub.ts',
         ),

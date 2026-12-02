@@ -1,4 +1,4 @@
-import { prStatusKey, type PrStatusKind } from '@cindy/maker-shared';
+import { prStatusKey, type PrStatusKind } from '@aibert/maker-shared';
 import type { AutoFastForwardResult } from '../worktree/branchSync.js';
 import type { PrStatusQuery, PrStatusResult } from './prStatusService.js';
 

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight, Monitor, QrCode, Settings2, Smartphone, X } from 'lucide-react';
 import * as QRCode from 'qrcode';
 
-import cindyIconUrl from '@/../../resources/icon.png?url';
+import { productIconUrl } from '@/assets/productIconUrl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -442,7 +442,7 @@ export function MobileDownloadDialog({
 
           <div className="flex flex-col items-center text-center">
             <img
-              src={cindyIconUrl}
+              src={productIconUrl}
               alt=""
               aria-hidden="true"
               className="h-16 w-16 select-none object-contain"

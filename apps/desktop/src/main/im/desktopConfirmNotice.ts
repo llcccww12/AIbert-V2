@@ -16,7 +16,7 @@
  * 提示文案跟随主人的 Cindy 界面语言(`imBot.text.shared.desktopConfirm.*`),发送时现取。
  */
 
-import type { GhostGrantLane } from '../cindy-brain/ghostGrantConfirmBridge';
+import type { GhostGrantLane } from '../plugin-runtime/ghostGrantConfirmBridge';
 import { imText } from './shared/imText.desktop';
 
 const K = 'imBot.text.shared.desktopConfirm';

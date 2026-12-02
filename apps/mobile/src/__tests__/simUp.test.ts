@@ -7,7 +7,7 @@ import {
   selectSimUpDevice,
 } from "../../scripts/lib/sim-up.mjs";
 
-const bundleId = "com.xd.cindy";
+const bundleId = "com.aibert.mobile";
 const cindy = { name: "cindy", path: "/set" };
 const iPhone = "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro";
 const device = (

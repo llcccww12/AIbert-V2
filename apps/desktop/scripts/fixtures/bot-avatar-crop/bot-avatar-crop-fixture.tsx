@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { mountPage, forbid } from '../../ui-page/harness';
 import { BotPortraitPicker } from '../../../src/renderer/features/bots/BotPortraitPicker';
-import cindy from '../../../src/renderer/assets/bot-presets/cindy.png';
+import cindy from '../../../src/renderer/assets/bot-presets/aibert.png';
 
 function Portrait() {
   const [value, setValue] = useState(cindy);

@@ -1,9 +1,9 @@
-import type { ProviderView } from '@cindy/model-providers';
-import { providerShareHostPeer } from '@cindy/device-link';
+import type { ProviderView } from '@aibert/model-providers';
+import { providerShareHostPeer } from '@aibert/device-link';
 import { buildUsageWidgetSnapshot } from '../../quota-overview/widgetSnapshot';
 import { codexAccountDisplayKey } from '../../maker-host/codex-auth-identity';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { remoteProviderDisableKey } from '@cindy/model-providers';
+import { remoteProviderDisableKey } from '@aibert/model-providers';
 const disabled = vi.hoisted(() => ({ providers: {} as Record<string, boolean> }));
 vi.mock('../../maker-host/model-disable-store.js', () => ({ readModelDisableOverrides: () => ({ disabledProviders: disabled.providers }) }));
 beforeEach(() => { disabled.providers = {}; });

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { classifyCodexError } from '../../../../../../packages/maker-core/src/agents/codex/translator.js';
 import * as openaiCompletions from '@earendil-works/pi-ai/api/openai-completions';
-import { SseTranslator } from '@cindy/anthropic-responses-bridge';
-import { PROVIDER_MODEL_CATALOG, BUNDLED_CATALOG, buildUserProvider, modelProtocolComparison, parseModelsListResponse, mergeDiscoveredRuntimeModels, providerPresetModelRecord } from '@cindy/model-providers';
+import { SseTranslator } from '@aibert/anthropic-responses-bridge';
+import { PROVIDER_MODEL_CATALOG, BUNDLED_CATALOG, buildUserProvider, modelProtocolComparison, parseModelsListResponse, mergeDiscoveredRuntimeModels, providerPresetModelRecord } from '@aibert/model-providers';
 import { probePiProvider, createPiProviderFetch, handlePiProviderRequest, hostCredentialEndpointAllowed, invocationModelRecord, nativeBridgeApiKey, NATIVE_ADAPTER_ERROR_BODY_LIMIT, NATIVE_BRIDGE_SESSION_HEADER, readBoundedResponseText, sanitizePiAssistantContent } from '../pi-provider-transport.js';
 import { buildRouteDecision } from '../provider-route.js';
 import { withCopilotForwardHeaders } from '../copilot-account-url.js';
@@ -88,7 +88,7 @@ describe('Pi-owned transport for Cindy harnesses', () => {
   it.each([
     [true, false], [true, true], [false, false],
   ])('preserves deferred native tool calls (prefix=%s, text=%s)', async (prefix, text) => {
-    const name = 'mcp__cindy_orca__create_worker';
+    const name = 'mcp__aibert_orca__create_worker';
     const row = PROVIDER_MODEL_CATALOG.providers['opencode-go'].find(model => model.id === 'deepseek-v4.1-flash')!;
     const upstream = [
       { choices: [{ index: 0, delta: { role: 'assistant', reasoning_content: 'Plan' } }] },

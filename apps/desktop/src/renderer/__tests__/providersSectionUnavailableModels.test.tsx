@@ -12,13 +12,13 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { remoteProviderDisableKey } from '@cindy/model-providers';
-import type { CustomProviderConfig, ModelRegistry, ProviderView } from '@cindy/model-providers';
+import { remoteProviderDisableKey } from '@aibert/model-providers';
+import type { CustomProviderConfig, ModelRegistry, ProviderView } from '@aibert/model-providers';
 import { createIpcError } from '../../shared/ipc-errors';
 import { toast } from '@/lib/toast';
 import { getDataOwnerGeneration, setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { resetProviderShareStoreForTests } from '@/features/provider-share/providerShareStore';
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import type { ProviderShareCommand } from '../../shared/providerShare';
 import { evictDeviceProviders, prefetchDeviceProviders } from '@/hooks/useDeviceProviders';
 
@@ -246,7 +246,7 @@ vi.mock('@/components/settings/AddProviderWizard', () => ({
 
 import { resetModelVisibilities, setModelVisibilities } from '@/state/modelVisibilityPrefs';
 import { readCustomProviderKey, updateCustomProvider } from '@/lib/customProviders';
-import { BUNDLED_CATALOG, buildUserProvider, providerPresetOAuth } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, providerPresetOAuth } from '@aibert/model-providers';
 
 import { ModelSelectorContent } from '@/components/new-chat/ModelSelector';
 import { ProvidersSection } from '@/components/settings/ProvidersSection';

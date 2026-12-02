@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import { isReviewSensitiveCredentialPath } from '@cindy/maker-core';
+import { isReviewSensitiveCredentialPath } from '@aibert/maker-core';
 
 import { readReviewBranchDiff } from '../git-review/ipc.js';
 import { runGit } from '../git-review/gitRunner.js';

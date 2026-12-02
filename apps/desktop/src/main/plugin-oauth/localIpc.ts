@@ -16,7 +16,7 @@ import {
   type InputHandoffSubmission,
   type InvokeResultPayload,
   type PluginOauthPeerIdentity,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { randomUUID } from 'node:crypto';
 import { assistPluginOauth } from './controller.js';
 import { capturePluginOauthPeer } from './runtime.js';

@@ -5,7 +5,7 @@ import {
   type CatalogModel,
   type Provider,
   type RoutingDescriptor,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 /** Subscription adapters own their endpoints and authentication; never treat them as BYOK. */
 export function usesDirectTextRoute(provider: Provider): boolean {

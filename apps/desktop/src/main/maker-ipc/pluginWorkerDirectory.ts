@@ -1,6 +1,6 @@
 import { lstat, readlink, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { isPathInsideDir } from '../cindy-brain/dirDeposit.js';
+import { isPathInsideDir } from '../plugin-runtime/dirDeposit.js';
 import { PluginTaskError } from './pluginTaskService.js';
 
 function localDirectory(directory: string): string {

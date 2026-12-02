@@ -1,4 +1,4 @@
-import type { RemoteCredentialRequest } from '@cindy/device-link';
+import type { RemoteCredentialRequest } from '@aibert/device-link';
 import type { RemoteViewerCredentialState } from '../../shared/remoteDesktopViewer';
 import { RemoteCredentialHost, remoteCredentialHost } from '../remote-desktop/credentialHost';
 import { getResolvedMainLocale } from '../i18n.desktop';

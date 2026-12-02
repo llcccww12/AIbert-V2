@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { AgentKind, EngineKind } from '@cindy/maker-core';
+import type { AgentKind, EngineKind } from '@aibert/maker-core';
 import type { Logger } from '../logger.js';
 import type { createWorkingDirectoryRecovery } from './workingDirectoryRecovery.js';
 import { workdirDiagnosticContext, workdirDiagnosticErrorCode, workdirDiagnosticId } from '../workdirDiagnostics.js';

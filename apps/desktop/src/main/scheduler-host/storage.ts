@@ -1,4 +1,4 @@
-import { supplementalConversationEstimates } from '@cindy/maker-shared/usage-cost-details';
+import { supplementalConversationEstimates } from '@aibert/maker-shared/usage-cost-details';
 /**
  * Phase 2: DrizzleScheduleStorage —— `ScheduleStorage` 接口的 SQLite 实现。
  *
@@ -6,7 +6,7 @@ import { supplementalConversationEstimates } from '@cindy/maker-shared/usage-cos
  *   - **构造接收 `getDb: () => DrizzleDb`**，沿用 maker-host / sessions IPC 的 lazy
  *     模式（参见 `localDb/index.ts:35` getDrizzle）。这样 storage 实例可在
  *     localDb 还没 ensureReady 时就 new 出来，调用方法时才解引用 DB。
- *   - **只 import 来自 `@cindy/maker-scheduler` 的 type/interface 或纯 helper 子路径**，
+ *   - **只 import 来自 `@aibert/maker-scheduler` 的 type/interface 或纯 helper 子路径**，
  *     **绝不** import 引擎类（Scheduler / nextRun）。Phase 2 hardrule。
  *   - **storage 不生成 run id**：Plan 明示 id 由 Scheduler 引擎传入 `insertRun(run)`。
  *   - **`update(id, patch)` 找不到 row 时返回 `null`，不 throw**：与 Phase 1 接口
@@ -26,11 +26,11 @@ import type {
   ScheduleStorage,
   ListFilter,
   TransientPrecheckOutageState,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 import {
   isTransientPrecheckHookFailure,
   TRANSIENT_PRECHECK_ESCALATION_MS,
-} from '@cindy/maker-scheduler/precheck-transient';
+} from '@aibert/maker-scheduler/precheck-transient';
 
 import * as schema from '../localDb/schema';
 import {
@@ -40,7 +40,7 @@ import {
   scheduleSessionLatestRuns,
   sessions,
 } from '../localDb/schema';
-import { readPrCheckDiagnosis, scheduleRunMissingPlugin, type PrCheckDiagnosis, type ScheduleMissingPlugin } from '@cindy/maker-shared/schedule-model';
+import { readPrCheckDiagnosis, scheduleRunMissingPlugin, type PrCheckDiagnosis, type ScheduleMissingPlugin } from '@aibert/maker-shared/schedule-model';
 import {
   scheduleToCamel,
   scheduleCreateToRow,

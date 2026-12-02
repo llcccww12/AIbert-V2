@@ -1,10 +1,10 @@
 /**
- * list_machines 的数据来源（docs/product-rules/cindy-machines.md）：账号下的电脑加这台电脑配置的 SSH 主机，都带实时资源。
+ * list_machines 的数据来源（docs/product-rules/remote-machines.md）：账号下的电脑加这台电脑配置的 SSH 主机，都带实时资源。
  * 只暴露情况，不替 Agent 判断、排序或过滤；看不到的如实写明原因，不从结果里消失。
  */
 import type { ProviderLocalLoadDeps } from '../provider-group/localLoad.js';
-import { isMobilePlatform } from '@cindy/maker-shared/device-list';
-import { MACHINE_STATUS_CHANNEL, parseMachineStatus, type MachineStatus } from '@cindy/device-link';
+import { isMobilePlatform } from '@aibert/maker-shared/device-list';
+import { MACHINE_STATUS_CHANNEL, parseMachineStatus, type MachineStatus } from '@aibert/device-link';
 import type { DeviceLinkDeviceView } from '../../shared/deviceLinkIpc.js';
 import { parseSshStatus } from './sshStatus.js';
 

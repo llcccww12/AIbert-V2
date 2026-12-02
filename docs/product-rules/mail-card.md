@@ -1,7 +1,7 @@
 # 邮件卡：阅读、编辑与发送
 
 > **读取时机**：新增或修改邮件卡（阅读、编辑、草稿同步、发送、头像）或邮箱插件与 Cindy 之间的分工之前
-> **适用路径**：`apps/desktop/src/main/cindy-brain/**/mail*`、`apps/desktop/scripts/mailComposeRuntime.test.mjs`、
+> **适用路径**：`apps/desktop/src/main/plugin-runtime/**/mail*`、`apps/desktop/scripts/mailComposeRuntime.test.mjs`、
 > `apps/desktop/src/renderer/components/chat/**/{GhostMail,Mail,mail}*`、
 > `apps/desktop/src/renderer/features/right-sidebar/plugins/mail-preview/**`、
 > `apps/desktop/src/renderer/features/right-sidebar/lib/mailPreview*`、

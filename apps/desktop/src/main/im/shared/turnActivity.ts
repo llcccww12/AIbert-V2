@@ -9,9 +9,9 @@
  */
 
 import { imText } from './imText';
-import { summarizeToolUseText } from '@cindy/maker-shared/message-presentation';
-import { tokenizeThinkingText } from '@cindy/maker-shared/thinking-text';
-import { RATE_SAMPLE_FRESH_MS, readTokenSpeedSnapshot, tokenSpeedSampleAt } from '@cindy/maker-shared/usage-format';
+import { summarizeToolUseText } from '@aibert/maker-shared/message-presentation';
+import { tokenizeThinkingText } from '@aibert/maker-shared/thinking-text';
+import { RATE_SAMPLE_FRESH_MS, readTokenSpeedSnapshot, tokenSpeedSampleAt } from '@aibert/maker-shared/usage-format';
 
 /** Keep parity with the desktop/mobile running work preview. */
 export const MAX_VISIBLE_STEPS = 5;

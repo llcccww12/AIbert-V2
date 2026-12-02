@@ -13,14 +13,14 @@
  *
  * 列表按电脑缓存在内存里：打开模型选择器时读一次并请那台的插件重新上报模型，不轮询。
  */
-import { ANTIGRAVITY_MARK_DATA_URL, isAntigravityEngine } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_DATA_URL, isAntigravityEngine } from '@aibert/maker-shared/branding';
 import {
   isSharedTaskPeer,
   parseAgentDeviceFavoriteSource,
   parseProviderShareFavoriteSource,
   providerShareFavoriteWireKey,
   type ProviderShareFavoriteSource,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   clampPluginQuotaPercent,
@@ -28,13 +28,13 @@ import {
   pickPluginEngineQuotaPools,
   pickPluginEngineWeeklyQuota,
   pickPluginModelPickerWindow,
-} from '@cindy/maker-shared/plugin-engine-quota';
-import { quotaLevelFromRemaining, strongerQuotaLevel, type QuotaLevel } from '@cindy/maker-shared/quota-level';
-import { subscriptionQuotaOverview } from '@cindy/maker-shared/subscription-selection';
-import { resolvePermissionModeForOptions } from '@cindy/maker-shared/permission-mode';
-import { createPluginHarnessUsageReader, type GhostHarnessUsage } from '@cindy/plugin-protocol';
+} from '@aibert/maker-shared/plugin-engine-quota';
+import { quotaLevelFromRemaining, strongerQuotaLevel, type QuotaLevel } from '@aibert/maker-shared/quota-level';
+import { subscriptionQuotaOverview } from '@aibert/maker-shared/subscription-selection';
+import { resolvePermissionModeForOptions } from '@aibert/maker-shared/permission-mode';
+import { createPluginHarnessUsageReader, type GhostHarnessUsage } from '@aibert/plugin-protocol';
 
-import type { MobileAgentCapabilities, MobileChoiceOption, MobileModelOption } from '@cindy/maker-shared/agent-capabilities';
+import type { MobileAgentCapabilities, MobileChoiceOption, MobileModelOption } from '@aibert/maker-shared/agent-capabilities';
 
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';

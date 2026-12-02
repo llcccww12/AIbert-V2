@@ -17,9 +17,9 @@ import { createHookRequestLedger } from '../../desktop/src/main/hook-control/req
 import {
   createMakerHookSessionRunner, type HookSessionRunnerPorts,
 } from '../../desktop/src/main/hook-control/session-runner.js';
-import { createIntegrationCache } from '../../desktop/src/main/cindy-media/integrationCacheCore.js';
+import { createIntegrationCache } from '../../desktop/src/main/local-media/integrationCacheCore.js';
 import { resolveGroupHistoryImageFile } from '../../desktop/src/main/im/shared/groupHistoryImages.js';
-import { createTaskImageDelivery } from '../../desktop/src/main/cindy-media/taskImageDeliveryCore.js';
+import { createTaskImageDelivery } from '../../desktop/src/main/local-media/taskImageDeliveryCore.js';
 import {
   dialogueWorkspaceRootDir, dialogueWorkspaceRoots, ensureDialogueWorkspaceDir,
 } from '../../desktop/src/main/localDb/dialogueWorkspace.js';
@@ -32,7 +32,7 @@ import { getForSession, listAll, revParseCommit } from '../../desktop/src/main/w
 import { resolveFreshSourceBranch } from '../../desktop/src/main/worktree/freshBase.js';
 import { prepareHandoffWorktree } from '../../desktop/src/main/maker-ipc/handoffWorktree.js';
 import type { HostWorktreeLifecycle } from './agent/worktree-lifecycle.js';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { throwIpcError } from '../../desktop/src/main/utils/ipcValidate.js';
 import { assertTaskNotBusyForArchive } from '../../desktop/src/main/localDb/archiveBusyGuard.js';
 import type { createInputQueue } from './agent/input-queue.mjs';

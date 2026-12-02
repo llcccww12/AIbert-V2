@@ -415,7 +415,7 @@ export function extractPayloadToolResultMedia(toolResult: string): ExtractedPayl
   }
 
   // 音频双世界:老 _xdt_audio_tracks + xdt-audio://(退役 lizi_mivo MCP 历史消息)
-  // + 新 xdt_audio_tracks + cindy-media://(意识 xd-mivo 等,cindy-tools hoist 上提)。
+  // + 新 xdt_audio_tracks + cindy-media://(意识 xd-mivo 等,aibert-tools hoist 上提)。
   const isManagedAudioUrl = (url: string): boolean =>
     url.startsWith('xdt-audio://') || url.startsWith('cindy-media://');
   const rawAudioTracks = parsed.xdt_audio_tracks ?? parsed._xdt_audio_tracks;

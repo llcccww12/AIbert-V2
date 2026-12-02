@@ -1,4 +1,4 @@
-import { subscriptionQuotaOverview } from '@cindy/maker-shared/subscription-selection';
+import { subscriptionQuotaOverview } from '@aibert/maker-shared/subscription-selection';
 import { modelNeedsReselection } from './modelReselection';
 import { mobileProviderAccountTitle } from "./mobileModelRowPresentation";
 import { mobileCostMarks } from "./mobileModelRowPresentation";
@@ -12,12 +12,12 @@ import {
   parseProviderShareFavoriteSource,
   PLUGIN_ENGINE_FAVORITE_WIRE_AGENT,
   providerShareFavoriteWireKey,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { useTranslation } from "react-i18next";
 import type { MobileProviderMarkProps } from "./MobileProviderMark";
-import type { AgentKind } from "@cindy/model-providers/types";
-import { isModelVisible } from "@cindy/model-providers/sections";
-import { listedSourceFolds, resolveStoredModelEntry, sameRunLocationProvider, type ProviderView, type UnifiedModelEntry } from "@cindy/model-providers";
+import type { AgentKind } from "@aibert/model-providers/types";
+import { isModelVisible } from "@aibert/model-providers/sections";
+import { listedSourceFolds, resolveStoredModelEntry, sameRunLocationProvider, type ProviderView, type UnifiedModelEntry } from "@aibert/model-providers";
 import type { MobileAgentCapabilities } from "./agentCapabilities";
 import type { ModelPickerSheetProps } from "./ModelPickerSheet";
 import {

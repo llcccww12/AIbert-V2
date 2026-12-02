@@ -1,9 +1,9 @@
-import { isStrictBase64Chars } from '@cindy/maker-shared';
+import { isStrictBase64Chars } from '@aibert/maker-shared';
 import type {
   AnthropicImageCodec,
   AnthropicImageCodecInput,
   AnthropicImageCodecOutput,
-} from '@cindy/responses-anthropic-bridge';
+} from '@aibert/responses-anthropic-bridge';
 import { Buffer } from 'node:buffer';
 import sharp from 'sharp';
 

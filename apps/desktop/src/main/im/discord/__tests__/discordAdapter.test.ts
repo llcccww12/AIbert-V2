@@ -27,7 +27,7 @@ vi.mock('../../ownerScopedStorage', () => ({
   claimLegacyImPath: scopeMocks.claimLegacy,
 }));
 
-import { DiscordIM, type DiscordIMOptions, type IMHost, type IMMessageEvent } from '@cindy/im';
+import { DiscordIM, type DiscordIMOptions, type IMHost, type IMMessageEvent } from '@aibert/im';
 import { desktopDiscordAdapterPorts } from '../adapter.desktop';
 import { buildDiscordAdapterCore } from '../adapterCore';
 
@@ -211,7 +211,7 @@ describe('discord ImChannelAdapter characterization', () => {
     });
     expect(await withoutTools.channelNoteSourceFor?.(event)).toEqual({ chatKind: 'direct', chatId: '3' });
     expect(withoutTools.channelToolScopeFor?.(event)).toBeUndefined();
-    expect(await adapter.channelNoteSourceFor?.(event)).toMatchObject({ toolsHint: expect.stringContaining('cindy_discord') });
+    expect(await adapter.channelNoteSourceFor?.(event)).toMatchObject({ toolsHint: expect.stringContaining('aibert_discord') });
     expect(adapter.channelToolScopeFor?.(event)).toMatchObject({ channel: 'discord', requesterIsOwner: true });
   });
 

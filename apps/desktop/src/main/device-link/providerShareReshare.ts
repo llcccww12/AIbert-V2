@@ -18,7 +18,7 @@ import {
   type RemoteAgentReshareEntry,
   type RemoteAgentReshareResult,
   type RemoteAgentReshareState,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState.js';
 import { createLogger } from '../logger.js';

@@ -2,7 +2,7 @@
  * 手机模型列表里的供应商组(provider-groups.md §10，与桌面 remoteProviderGroups 同口径)：组里其他电脑上的这个供应商
  * 收进组那一项，被控电脑自己的照常显示；任务归哪个组由被控电脑回答。
  */
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { ProviderView } from '@aibert/model-providers/registry';
 import { describe, expect, it } from 'vitest';
 
 import {

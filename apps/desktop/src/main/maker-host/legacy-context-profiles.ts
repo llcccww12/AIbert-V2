@@ -1,4 +1,4 @@
-import { isOpenAiSubscriptionProvider, type AgentKind, type Catalog, type Provider } from '@cindy/model-providers';
+import { isOpenAiSubscriptionProvider, type AgentKind, type Catalog, type Provider } from '@aibert/model-providers';
 
 /** Old GPT window presets remain in the runtime catalog for history/resume only. */
 export function isLegacyGptContextProfile(provider: Pick<Provider, 'id' | 'auth'>, modelId: string): boolean {

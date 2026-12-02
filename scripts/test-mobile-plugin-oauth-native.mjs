@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-const source = fs.readFileSync(new URL('../apps/mobile/modules/cindy-plugin-oauth/ios/CindyPluginOauthModule.swift', import.meta.url), 'utf8');
+const source = fs.readFileSync(new URL('../apps/mobile/modules/aibert-plugin-oauth/ios/AIbertPluginOauthModule.swift', import.meta.url), 'utf8');
 const marker = 'private final class PluginOauthListener';
 if (!source.includes(marker)) throw new Error('Production listener not found');
 const listener = source.slice(source.indexOf(marker)).replace(marker, 'final class PluginOauthListener');

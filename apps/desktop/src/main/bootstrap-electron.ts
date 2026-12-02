@@ -1,8 +1,9 @@
+import { isProductPackagePath } from '../shared/fileTypes';
 import { createCompanyTokenReporting } from './usage/companyTokenReporting.desktop.js';
-import type { HostConnectionState } from '@cindy/maker-shared/host-event-stream';
+import type { HostConnectionState } from '@aibert/maker-shared/host-event-stream';
 import { applyMacWindowBackdrop, setMacSidebarWidth } from './macosDesktopBlur';
 import { createPersonalBuildMonitor, createPersonalRendererProbe, personalMonitorEnvironment } from './personalBuildMonitor.js';
-import { setPrPublishFallbackGoalActiveProvider, updatePersonalLocalPlugins } from './cindy-brain/index.js';
+import { setPrPublishFallbackGoalActiveProvider, updatePersonalLocalPlugins } from './plugin-runtime/index.js';
 import { observeDesktopStartupResult } from './devStartupStatus.js';
 import { getClaudeSessionBackgroundActivity } from './maker-host/claude-session-background-activity';
 import { registerRuntimeSettingsSection } from './app-settings/runtime.js';
@@ -31,19 +32,19 @@ import { getQuotaOverviewService, readUsageWidgetSnapshot } from './quota-overvi
 import {
   createLatestSourceVersionReader,
   sourceChannel,
-} from './cindy-make/latestSourceVersion.js';
-import { refreshCindySourceStatus } from './cindy-make/sourceStatusRefresh.js';
+} from './personal-build/latestSourceVersion.js';
+import { refreshCindySourceStatus } from './personal-build/sourceStatusRefresh.js';
 import {
   configureUpstreamMerge,
   actUpstreamMerge,
   refreshUpstreamMergeProjection,
-} from './cindy-make/upstreamMergeRuntime.js';
+} from './personal-build/upstreamMergeRuntime.js';
 import {
   configurePersonalRemote,
   actPersonalRemote,
   actCindyMakeContribution,
-} from './cindy-make/personalRemoteRuntime.js';
-import { configurePersonalSync, actPersonalSync } from './cindy-make/personalSyncRuntime.js';
+} from './personal-build/personalRemoteRuntime.js';
+import { configurePersonalSync, actPersonalSync } from './personal-build/personalSyncRuntime.js';
 import {
   configureMakeHistory,
   getCindyMakeHistory,
@@ -52,11 +53,11 @@ import {
   cancelHistoryPersonalVersion,
   openHistoryPersonalBuild,
   stopMakeHistoryBuild,
-} from './cindy-make/historyRuntime.js';
+} from './personal-build/historyRuntime.js';
 import {
   readCindyMakeSettings,
   writeCindyMakeSyncLatestBeforeBuild,
-} from './cindy-make/settingsStore.js';
+} from './personal-build/settingsStore.js';
 import { cloudManagementProviderRegistry, isCloudManagementInvocation, cloudManagementExecution, registerCloudDomainCall } from './host-settings/managementCalls.js';
 import { presentManagementDeviceCode } from './host-settings/managementAuthorization.js';
 import { configureAdditionalSettingsRuntime } from './host-settings/additionalRuntime.js';
@@ -141,8 +142,8 @@ import os from 'node:os';
 import { pipeline } from 'node:stream/promises';
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import windowStateKeeper from 'electron-window-state';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
-import { assertCindyMakeEnabled } from './cindy-make/featureGate.js';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
+import { assertCindyMakeEnabled } from './personal-build/featureGate.js';
 import {
   shouldRequestSingleInstanceLock,
   resolveSingleInstanceLockUserDataDir,
@@ -333,8 +334,8 @@ import { fetchManifest, getCachedManifest } from './manifestService.js';
 import { RendererBootGuard } from './renderer-boot-guard';
 import yaml from 'js-yaml';
 import matter from 'gray-matter';
-import type { Maker } from '@cindy/maker-core';
-import { shouldPruneSkillScanDirectory } from '@cindy/maker-core/skill-scan-limits';
+import type { Maker } from '@aibert/maker-core';
+import { shouldPruneSkillScanDirectory } from '@aibert/maker-core/skill-scan-limits';
 import {
   im,
   feishuIm,
@@ -349,7 +350,7 @@ import {
 import { buildBotImConnectionListPayload, configureTeammateIMessageGroup, listTeammateIMessageGroups } from './im/shared/botImConnectionRuntime.js';
 import { readWechatChannelSettings } from './im/wechat/channelSettings.js';
 import { readXCompanionAssignment } from './hook-control/ipc.js';
-import type { BotControlState } from '@cindy/mcps';
+import type { BotControlState } from '@aibert/mcps';
 import { setTelegramRemoteSource } from './device-link/telegramRemoteControl';
 import * as authManager from './authManager';
 import { connectAlbertModel, getAlbertAccountProfile, getAlbertServerUrl, getAlbertTelemetryAuthorization, hasAlbertAuthorization, isAlbertLoginEnabled, revokeAlbertAuthorization, updateAlbertAvatar } from './albertLogin';
@@ -372,7 +373,7 @@ import { createAccountContactChangeHandlers } from './accountContactChange';
 import * as profileEdit from './profileEdit';
 import { uploadPublicAsset } from './ossPublicUpload';
 import { toSdrAvatarImage } from './hdrAvatarToSdr';
-import { removeRefs as removeMediaRefs } from './cindy-media/ledger';
+import { removeRefs as removeMediaRefs } from './local-media/ledger';
 import {
   installWebviewHardener,
   setLoginCaptchaOriginResolver,
@@ -403,7 +404,7 @@ import { shutdownPiEnvironment } from './mcp-integrations/piEnvironment.desktop.
 import { fetchRemoteMediaImageBytes, openRemoteMediaForSave } from './device-link/remoteMediaProtocol';
 import { saveMediaStream } from './mediaSaveStream';
 import * as imageCacheStore from './imageCacheStore.desktop';
-import { readCachedImage } from './cindy-media/readCachedImage';
+import { readCachedImage } from './local-media/readCachedImage';
 import {
   collectStreamWithLimit,
   createLightboxMediaHandlers,
@@ -419,7 +420,7 @@ import {
   stageLocalFileToCache,
 } from './file-browser/remote-file-cache';
 import { sweepLegacyDialogueWorkingDirs } from './localDb/dialogueWorkdirSelfHeal';
-import { BRAND_IDENTITY, legacyDialogueUserDataDirNames } from '@cindy/maker-shared/brand-identity';
+import { BRAND_IDENTITY, legacyDialogueUserDataDirNames } from '@aibert/maker-shared/brand-identity';
 import * as videoCacheStore from './videoCacheStore';
 import { imageSchemePrivilege, registerImageProtocolHandler } from './imageProtocol';
 import { videoSchemePrivilege, registerVideoProtocolHandler } from './videoProtocol';
@@ -427,59 +428,59 @@ import { modelSchemePrivilege, registerModelProtocolHandler } from './modelProto
 import {
   cindyMediaSchemePrivilege,
   registerCindyMediaProtocolHandler,
-} from './cindy-media/cindyMediaProtocol';
-import * as cindyMediaBlobStore from './cindy-media/blobStore.desktop';
-import * as cindyChatAttachments from './cindy-media/chatAttachments';
-import { getFixedDirectoryStats, openOrCreateFixedDirectory } from './cindy-media/fixedDirectory';
-import { openMakeSourceDirectory, openMakeToolsDirectory } from './cindy-make/toolsDirectory';
+} from './local-media/aibertMediaProtocol';
+import * as cindyMediaBlobStore from './local-media/blobStore.desktop';
+import * as cindyChatAttachments from './local-media/chatAttachments';
+import { getFixedDirectoryStats, openOrCreateFixedDirectory } from './local-media/fixedDirectory';
+import { openMakeSourceDirectory, openMakeToolsDirectory } from './personal-build/toolsDirectory';
 import {
   cancelCindySourcePreparation,
   makeSourceRoot,
   readCurrentCindySourceStatus,
   subscribeCindySourceStatus,
-} from './cindy-make/sourcePreparation.js';
-import { broadcastCindyMakeSourceStatus } from './cindy-make/sourceStatusBroadcast.js';
-import { broadcastCindyMakeHistoryChanged } from './cindy-make/historyBroadcast.js';
-import { cindyMakeManager } from './cindy-make/manager.js';
-import { broadcastCindyMakeState } from './cindy-make/stateBroadcast.js';
+} from './personal-build/sourcePreparation.js';
+import { broadcastCindyMakeSourceStatus } from './personal-build/sourceStatusBroadcast.js';
+import { broadcastCindyMakeHistoryChanged } from './personal-build/historyBroadcast.js';
+import { cindyMakeManager } from './personal-build/manager.js';
+import { broadcastCindyMakeState } from './personal-build/stateBroadcast.js';
 import {
   createMakeToolchainEnvironment,
   resolveMakeToolEnvironment,
-} from './cindy-make/toolchainEnvironment.js';
+} from './personal-build/toolchainEnvironment.js';
 import {
   CINDY_MAKE_RUN_ID_PATTERN,
   isCindyMakeManagedWorktreePath,
-} from './cindy-make/sourcePaths.js';
-import { prepareCindyMakeWorkspace } from './cindy-make/taskWorkspace.js';
-import { restoreCindyMakeTaskState, startCindyMakeTask, configureCindyMakeEditingGuard } from './cindy-make/taskRuntime.js';
-import { registerMakeRemoteResources } from './cindy-make/remoteRuntime.js';
+} from './personal-build/sourcePaths.js';
+import { prepareCindyMakeWorkspace } from './personal-build/taskWorkspace.js';
+import { restoreCindyMakeTaskState, startCindyMakeTask, configureCindyMakeEditingGuard } from './personal-build/taskRuntime.js';
+import { registerMakeRemoteResources } from './personal-build/remoteRuntime.js';
 import {
   configureCindyMakeTaskManagement,
   manageCindyMakeTask,
   refreshCindyMakeTaskIntegration,
-} from './cindy-make/taskManagement.js';
+} from './personal-build/taskManagement.js';
 import {
   actCindyMakeTest,
   cindyMakeTestController,
   configureCindyMakeTestRuntime,
-} from './cindy-make/testRuntime.js';
+} from './personal-build/testRuntime.js';
 import {
   actCindyVersion,
   configureCindyVersions,
   getCindyVersions,
-} from './cindy-make/versionService.js';
+} from './personal-build/versionService.js';
 import {
   deliverCindyVersionOpenEvents,
   finishCindyVersionStartup,
   isCindyVersionLaunchPending,
   isCindyVersionSwitching,
   watchCindyVersionStartupResult,
-} from './cindy-make/versionStartup.js';
+} from './personal-build/versionStartup.js';
 import {
   getCindyVersionLockScope,
-  isCindyPersonalRuntime,
-} from './cindy-make/versionRuntimeIdentity.js';
-import { createStorageIpcHandlers } from './cindy-media/storageIpc';
+  isPersonalBuildRuntime,
+} from './personal-build/versionRuntimeIdentity.js';
+import { createStorageIpcHandlers } from './local-media/storageIpc';
 import { registerLocalAgentConfirmationIpc, cancelLocalAgentConfirmations } from './local-agent/confirmation.js';
 import { disposeLocalAgentHost, localAgentConnections, localAgentDeveloperConnection, revokeLocalAgentConnections, setLocalAgentCreateVisibleSessions } from './local-agent/service.js';
 import { clearLocalEntries } from './device-link/remoteMediaCacheStore';
@@ -490,7 +491,7 @@ import {
 import {
   getAllRegisteredDraftUrls,
   reportDraftUrls as registerWindowDraftUrls,
-} from './cindy-media/draftUrlRegistry';
+} from './local-media/draftUrlRegistry';
 import { loadAllQueueSnapshotPayloads } from './localDb/agentInputQueueSnapshots';
 import {
   remoteMediaSchemePrivilege,
@@ -509,7 +510,7 @@ import { resolveLocalOriginalForPluginOpen, resolveShellOpenPathTarget } from '.
 import { posixDrivePathToWin32 } from '../shared/pathText';
 import { handleOpenFileInBrowser } from './openFileInBrowser';
 import { createWindowsFileUrlOpener } from './windowsFileUrlOpener';
-import { cindyGhostSchemePrivilege } from './cindy-brain/runtime/electronSandboxAdapter';
+import { cindyGhostSchemePrivilege } from './plugin-runtime/runtime/electronSandboxAdapter';
 import { fetchReleaseNotes, fetchReleaseNotesIndex } from './releaseNotesService';
 import { resolveWorkspacePathCached, resolveWorkspacePathBatchCached } from './pathResolver';
 import { registerLocalDbIpc } from './localDb/ipc/registerAll';
@@ -653,7 +654,7 @@ import {
   hasActivePiSubagentRuns,
   hasActivePiSubagentRunsSync,
   stopAllPiSubagentRunsForExit,
-} from '@cindy/maker-core/pi-subagent-runs';
+} from '@aibert/maker-core/pi-subagent-runs';
 
 import { onQuit, installQuitHandler, trackMainWindow } from './lifecycle';
 import { initStartupDiagnostics, noteSystemResume, noteSystemSuspend } from './startup-diagnostics';
@@ -791,7 +792,7 @@ import {
   revokeController,
 } from './device-link';
 import { findReceivedShare, getReceivedShares } from './device-link/providerShareGuest.js';
-import { configureSharedImageAccess } from './cindy-media/sharedImageCatalog.js';
+import { configureSharedImageAccess } from './local-media/sharedImageCatalog.js';
 import { closeSharedTasksBeforeLogout } from './device-link/sharedTaskRuntime.js';
 import { closeSharedTasksBeforeAccountHandover } from './device-link/sharedTaskAccountBoundary.js';
 import { registerSharedTaskIpc } from './device-link/sharedTaskIpc.js';
@@ -852,7 +853,7 @@ import { registerModelVisibilityOwnerClaimIpc } from './maker-host/model-visibil
 import { registerRemotePrecreatedWorktreeLedgerIpc } from './remotePrecreatedWorktreeLedger';
 import { registerTerminalHandlers } from './maker-ipc/terminal-handlers';
 import { registerLocalThemesIpc } from './local-themes/register';
-import { registerCindyFileIpc } from './cindy-files/register';
+import { registerCindyFileIpc } from './managed-files/register';
 import {
   registerRemoteSshIpc,
   probeRemoteWorkingDirectory,
@@ -919,7 +920,7 @@ import {
 import { isCindyEmbeddingModelAvailable } from './maker-host/provider-access-policy.js';
 import { setCustomProviders } from './maker-host/active-catalog.js';
 import { clearModelVisibilityMirror } from './maker-host/model-visibility-mirror.js';
-import { setClaudeSupportedModelsListener } from '@cindy/maker-core';
+import { setClaudeSupportedModelsListener } from '@aibert/maker-core';
 import {
   noteAnthropicSdkSupportedModels,
   clearAnthropicDiscoveredModels,
@@ -1233,7 +1234,7 @@ import {
   focusMainWindow as activateMainWindow,
   takePendingDeepLinkFromRenderer,
 } from './deepLink.js';
-import { createMakeTestWindowBehavior } from './cindy-make/testWindowBehavior.js';
+import { createMakeTestWindowBehavior } from './personal-build/testWindowBehavior.js';
 import { registerFolderContextMenu } from './folderContextMenu.js';
 import { healWindowsShortcuts } from './windowsShortcutSelfHeal.js';
 import { CURRENT_APP_ID, CURRENT_CINDY_REGION } from '../shared/brandRegion.js';
@@ -1293,7 +1294,7 @@ import {
 } from '../shared/subagentModelSettings.js';
 import { isBrowserOpenablePath } from '../shared/browserOpenableExts.js';
 import { resolveConsoleExternalUrlForDesktop } from './consoleHandoff.js';
-import { isCindyServiceUrl } from '../shared/cindyServiceUrl.js';
+import { isCindyServiceUrl } from '../shared/aibertServiceUrl.js';
 import {
   getClientEndpoint,
   getClientEndpointForRealm,
@@ -1318,8 +1319,8 @@ import {
   refreshXdGatewayModels,
 } from './model-access/index.js';
 import { effectiveXdGatewayBaseUrl } from './model-access/effectiveEndpoint.js';
-import { installEvaluationRuntime } from './cindy-evaluate/runtime.js';
-import { callEvaluate, readEvaluationImageFile } from './cindy-evaluate/service.js';
+import { installEvaluationRuntime } from './evaluations/runtime.js';
+import { callEvaluate, readEvaluationImageFile } from './evaluations/service.js';
 import { withCindyGatewayKeyRejectionReport, noteCindyGatewayKeyReplaced } from './model-access/gatewayKeyRejection.js';
 import { isLocalDbOwnerCurrent } from './appSessionPolicy.js';
 import { getAppCapabilities, requireAppCapability } from './appCapabilities.js';
@@ -1373,15 +1374,15 @@ import {
   getGhostLastActivityAt,
   pluginLiveScreenViews,
   openFileWithPluginFileOpener,
-} from './cindy-brain/index.js';
-import { createCodexImageAuthAcquirer, setCodexImageAuthBinding } from './cindy-brain/codexImageAuthBinding.js';
-import { configureMailAttachmentHost } from './cindy-brain/mailAttachmentUpload.js';
+} from './plugin-runtime/index.js';
+import { createCodexImageAuthAcquirer, setCodexImageAuthBinding } from './plugin-runtime/codexImageAuthBinding.js';
+import { configureMailAttachmentHost } from './plugin-runtime/mailAttachmentUpload.js';
 import { writeTempFile, materializeDirectSendOssAttachments } from './maker-ipc/normalizeAttachments.desktop.js';
 import { listActiveClaudeBackgroundActivitySessions } from './maker-host/claude-session-background-activity.js';
 import { registerRelaunchBusyActivityIpc } from './relaunchBusyActivityIpc.js';
 import { describeRelaunchTurns } from './relaunchTurnFacts.js';
-import { getGhostSetupChangeBus } from './cindy-brain/ghostSetupChangeBus.js';
-import { getGhostSetupInteractionBridge } from './cindy-brain/ghostSetupInteractionBridge.js';
+import { getGhostSetupChangeBus } from './plugin-runtime/ghostSetupChangeBus.js';
+import { getGhostSetupInteractionBridge } from './plugin-runtime/ghostSetupInteractionBridge.js';
 import {
   configurePluginIdleUpgradeGate,
   disposePluginIdleUpgradeGate,
@@ -1398,13 +1399,13 @@ import { installLocalPluginShare } from './plugin-market/localSharing.js';
 import { StableOwnerPostCommitStep } from './stableOwnerPostCommit.js';
 import { registerPluginContributionsIpc } from './plugin-contributions/registerIpc.js';
 import { registerPluginPublisherIpc } from './plugin-publisher/registerIpc.js';
-import { findCindyFileInArgv } from './cindy-brain/argv.js';
-import { handleIncomingCindyFile } from './cindy-brain/openFileInstall.js';
-import { registerCindyFileAssociation } from './cindy-brain/fileAssociation.js';
+import { findCindyFileInArgv } from './plugin-runtime/argv.js';
+import { handleIncomingCindyFile } from './plugin-runtime/openFileInstall.js';
+import { registerCindyFileAssociation } from './plugin-runtime/fileAssociation.js';
 import { runPluginStorageSmoke } from './smoke/pluginStorageSmoke.js';
 import { runComputerUseSmokeIfRequested } from './smoke/computerUseSmoke.js';
 import { getResolvedMainLocale, setMainClassicalStyle, setMainLocale, t } from './i18n.desktop.js';
-import { isClassicalReplyStyle } from '@cindy/maker-shared/classical-reply';
+import { isClassicalReplyStyle } from '@aibert/maker-shared/classical-reply';
 import { registerModelGroupDecisionIpc } from './model-groups/decisionIpc.js';
 import { registerDesktopSshCodexProvidersReader } from './model-groups/desktopResolver.js';
 import { registerModelGroupsIpc } from './model-groups/ipc.js';
@@ -1432,7 +1433,7 @@ import {
   attachSchedulerEventListeners,
   resetSchedulerReady,
 } from './maker-ipc/schedule.js';
-import { reconcileRenamedBuiltinGhostCards } from './cindy-brain/cardStoreDb.js';
+import { reconcileRenamedBuiltinGhostCards } from './plugin-runtime/cardStoreDb.js';
 import { attachProjectAutomationEventListeners, registerProjectAutomationIpc } from './maker-ipc/project-automation.js';
 import {
   startGoalController,
@@ -3194,7 +3195,7 @@ registerLayoutIpc();
 
 // ── 意识仓库 IPC──────────────────────────────────────────────────────
 // renderer 首帧 sendSync 拉已装意识清单(意识面板与内置面板同帧注册,规则 7
-// 无跳变)、install/uninstall 写路径、changed 广播。见 main/cindy-brain/。
+// 无跳变)、install/uninstall 写路径、changed 广播。见 main/plugin-runtime/。
 // 图片通道的 ChatGPT 鉴权必须由 Main 静态装配；禁止在请求时 import maker-host
 // 生成延迟 chunk（Main bundle 反向 require 会重复执行启动副作用）。
 setCodexImageAuthBinding({
@@ -3246,7 +3247,7 @@ configurePluginIdleUpgradeGate({
       sources.listClaudeBackgroundSessions().length > 0 ||
       sources.anyGhostSessionBusy() ||
       sources.anyBackgroundBashRunning() ||
-      sources.anyCindySlotJobRunning() ||
+      sources.anyPluginSlotJobRunning() ||
       sources.anyPiSubagentRunning()
     );
   },
@@ -3388,7 +3389,7 @@ import { installCindyCliCommand, CLI_COMMAND_NAME } from './installCliCommand.js
 // Keep these three last. Static imports evaluate in source order, so listing them
 // first would load everything they reach ahead of the existing startup sequence.
 import { workdirProbeHostClient } from './workdir-probe-host/index.js';
-import { setToolProcessMediaRemoteReader } from './cindy-media/toolProcessMedia.js';
+import { setToolProcessMediaRemoteReader } from './local-media/toolProcessMedia.js';
 import { materializeSshRemoteMedia } from './file-browser/ssh-media.js';
 
 if (started) {
@@ -4000,7 +4001,7 @@ function readRelaunchActivitySources(): RelaunchBusyActivitySources {
         .some((session) => session.listBackgroundTasks().length > 0) ?? false,
     // Cindy slot 的全部在途工作:异步(mode:'submit' 的图 / 视频)与同步代办各自独立记账,
     // 都可能不伴随任何 turn 或 card-action,只查一半就漏一半。
-    anyCindySlotJobRunning: () => getGhostCindySlot().anyInflightWork(),
+    anyPluginSlotJobRunning: () => getGhostCindySlot().anyInflightWork(),
     // Scope to this process: `pi-agent-home` is shared with a concurrent
     // dev/packaged/`--passive` instance, and its running Subagents are not
     // a reason to hold up *our* quit.
@@ -4529,7 +4530,7 @@ function applyPageZoomLevel(mainWindow: BrowserWindow, nextFactor: number): numb
 //   - app.on('open-url') 是 macOS-only 事件, 冷启动时也会在 ready 之前 fire,
 //     必须在 app.whenReady() 之前 attach；dev 仍接收显式投递的事件
 watchCindyVersionStartupResult();
-if (!isCindyPersonalRuntime()) registerDeepLinkProtocol();
+if (!isPersonalBuildRuntime()) registerDeepLinkProtocol();
 app.on('open-url', (event, url) => {
   event.preventDefault();
   handleIncomingDeepLink(url, 'open-url');
@@ -4548,7 +4549,7 @@ app.on('open-file', (event, filePath) => {
   event.preventDefault();
   // mac 双击 .cindy(CFBundleDocumentTypes 关联):装入 + 停靠,文件存在性
   // 校验在处理器内部完成。
-  if (filePath.toLowerCase().endsWith('.cindy')) {
+  if (isProductPackagePath(filePath)) {
     void handleIncomingCindyFile(filePath, 'open-file');
     return;
   }
@@ -4684,8 +4685,8 @@ if (
           if (openShareFile) {
             handleIncomingShareFile(openShareFile, 'second-instance');
           } else {
-            const cindyFile = findCindyFileInArgv(argv);
-            if (cindyFile) void handleIncomingCindyFile(cindyFile, 'second-instance');
+            const aibertFile = findCindyFileInArgv(argv);
+            if (aibertFile) void handleIncomingCindyFile(aibertFile, 'second-instance');
           }
         }
       }
@@ -7842,7 +7843,7 @@ const registerIpcHandlers = () => {
       registerMakerCoreIpc(ipcMaker, {
         builtinApiKeyDeps,
         // Keep aligned with maker-host/index.ts historyRemote injection. That provider fact wires
-        // sendToRemoteSession into cindy_helper; the shared register option carries the same fact
+        // sendToRemoteSession into aibert_helper; the shared register option carries the same fact
         // into model-facing delivery hints.
         supportsRemoteSessionHandoff: true,
         onAnySessionTurnKeepaliveChange: (isRunning) => {
@@ -9969,7 +9970,7 @@ const registerIpcHandlers = () => {
   });
 
   // ── 存储空间卡片(关于页)IPC:媒体总仓回收器 + 对账──
-  // 业务体在 cindy-media/storageIpc.ts(依赖注入,规则 14),这里只做接线。
+  // 业务体在 local-media/storageIpc.ts(依赖注入,规则 14),这里只做接线。
   {
     const fixedDirectoryIpcLog = createLogger('fixed-directory-ipc');
     const runFixedDirectoryIpcAction = async <T>(
@@ -11576,7 +11577,7 @@ app.on('ready', async () => {
       );
     }
   }
-  // IM channels (@cindy/im): 完全独立 workspace 包，跟随 app 生命周期。
+  // IM channels (@aibert/im): 完全独立 workspace 包，跟随 app 生命周期。
   // 注册 IPC handlers 必须在 init 之前——init 失败时 emit 的状态事件依赖 IPC bridge 转发。
   // IPC handlers 必须无条件注册:用户在 Settings 页保存凭证时, renderer 走这些
   // channel 跟 main 通信, 跟用户登录态无关。

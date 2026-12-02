@@ -17,7 +17,7 @@
   "organizer": "主事",
   "waitingConfirm": "{{name}}候君首肯",
   "assistantDevice": {
-    "title": "群中 Cindy 待君擇機",
+    "title": "群中 AIbert 待君擇機",
     "onlyYou": "唯君可見",
     "request": "「{{request}}」既擇機即行。",
     "requestUnknown": "既擇機即行此事。",
@@ -125,8 +125,8 @@
     "runtimeFailureReason": {
       "unclaimed_timeout": {
         "summary": "{{name}}逾候未始處理，此請已終。",
-        "advice": "請同伴之主人察其機上 Cindy 是否運行、網路是否連線。",
-        "details": "待 Cindy 與網路復常，請重遣訊。"
+        "advice": "請同伴之主人察其機上 AIbert 是否運行、網路是否連線。",
+        "details": "待 AIbert 與網路復常，請重遣訊。"
       }
     },
     "runtimeFailure": {
@@ -194,7 +194,7 @@
       "ATTACHMENTS_DOWNLOAD_FAILED": "部分附件下載失敗，未能交給 {{name}}。請重新傳送需要的附件。",
       "ATTACHMENTS_LIMIT_REACHED": "本輪附件數量超過上限，部分附件未能交給 {{name}}。請分批傳送需要的附件。",
       "ATTACHMENTS_DOWNLOAD_FAILED_AND_LIMIT_REACHED": "部分附件下載失敗，另一些超出本輪數量上限，未能交給 {{name}}。請分批重新傳送需要的附件。",
-      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}，連君之 Cindy，而後 Cindy 可代君行事（君之電腦今無在線之 Cindy）。",
+      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}，連君之 AIbert，而後 AIbert 可代君行事（君之電腦今無在線之 AIbert）。",
       "GROUP_ASSISTANT_DEVICE_REQUIRED": "{{name}}，請擇本群執行之機，既擇即續此事。",
       "GROUP_ASSISTANT_DEVICE_OFFLINE": "{{name}} 於本群所擇之機已離線。"
     }
@@ -343,7 +343,7 @@
     "mentionUnavailable": "所點名之成員已不可用，請重擇後再遣",
     "mentionAmbiguous": "名「{{name}}」者非一，請於 @ 列中擇之",
     "notFound": "此群議已不存",
-    "hostNotReady": "Cindy 尚在籌備，請稍後再試",
+    "hostNotReady": "AIbert 尚在籌備，請稍後再試",
     "planOpen": "方分職事，畢或止後方可另派",
     "planClosed": "此安排已終或已更",
     "invalidAttachment": "附件不能讀取，請重擇後再遣。",
@@ -603,7 +603,7 @@
     "accessTools": "可用工具與資料",
     "memberPermissions": "群員權柄",
     "replies": "同伴如何接話",
-    "assistant": "群中 Cindy",
+    "assistant": "群中 AIbert",
     "assistantHint": "誰 @ 之，即於其人之電腦行事。",
     "replyModeMentionedNote": "無人被 @ 時，同伴不接話。",
     "work": "分職",

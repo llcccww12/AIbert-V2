@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { LedgerDb } from '../../cindy-media/ledger';
+import type { LedgerDb } from '../../local-media/ledger';
 
 const state = vi.hoisted(() => ({ root: '', db: undefined as LedgerDb | undefined }));
 vi.mock('electron', () => ({ app: { getPath: () => state.root } }));
@@ -20,9 +20,9 @@ vi.mock('../broadcast-tap', () => ({
   isDataOwnerBroadcastScopeCurrent: () => true,
 }));
 import * as schema from '../../localDb/schema';
-import { addRef, getStorageStats, pinBlob, removeRefs } from '../../cindy-media/ledger';
-import { integrationCacheGet, integrationCachePut } from '../../cindy-media/integrationCache';
-import { CACHE_LIMIT_BYTES } from '../../cindy-media/recycler';
+import { addRef, getStorageStats, pinBlob, removeRefs } from '../../local-media/ledger';
+import { integrationCacheGet, integrationCachePut } from '../../local-media/integrationCache';
+import { CACHE_LIMIT_BYTES } from '../../local-media/recycler';
 import { remoteFileVersionCache } from '../remoteFileVersionCache';
 
 const { default: migration0071 } =

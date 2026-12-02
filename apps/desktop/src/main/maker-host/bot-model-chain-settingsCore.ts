@@ -1,10 +1,10 @@
 import path from 'node:path';
 import {
-  isCindyAutoModelId,
+  isAIbertAutoModelId,
   isModelVisible,
-  movedCindyAutoSourceId,
+  movedAIbertAutoSourceId,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { defaultBotModelChain } from '../../shared/botDefaultModelChain.js';
 
 import {
@@ -183,7 +183,7 @@ export function createBotModelChainStore(ports: {
     providers: readonly ProviderView[] | undefined,
   ): Promise<BotModelRoute[]> {
     // 预设 auto 只在 Cindy AI 上、不会被挪动；只有模型组 Auto 才值得为此读一次目录。
-    if (!chain.some((route) => route.harness !== 'acp' && !route.agentDeviceId && route.model !== 'auto' && isCindyAutoModelId(route.model)))
+    if (!chain.some((route) => route.harness !== 'acp' && !route.agentDeviceId && route.model !== 'auto' && isAIbertAutoModelId(route.model)))
       return chain;
     let views = providers;
     if (!views) {
@@ -202,7 +202,7 @@ export function createBotModelChainStore(ports: {
     const catalog = views;
     return chain.map((route) => {
       if (route.agentDeviceId || route.harness === 'acp') return route;
-      const providerId = movedCindyAutoSourceId(catalog, {
+      const providerId = movedAIbertAutoSourceId(catalog, {
         agent: route.harness === 'claude' ? 'claude-code' : route.harness,
         model: route.model,
         providerId: route.providerId,

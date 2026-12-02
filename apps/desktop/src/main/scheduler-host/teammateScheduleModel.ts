@@ -1,4 +1,4 @@
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 import type { BotModelRoute } from '../../shared/botModelChain.js';
 import { routeModelFields } from '../maker-ipc/botV2Carryover.js';
 

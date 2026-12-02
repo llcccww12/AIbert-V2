@@ -5,10 +5,10 @@ import { createCodexLocalModelSink } from './codexLocalModelSink.js';
 import { createCodexSpawnConfig, createCodexRoutingSignature } from './codexSpawnConfigCore.js';
 import { refreshCodexGatewayRuntime } from './codexGatewayRefresh.js';
 import { isReplacedCindyGatewayKey } from '../model-access/gatewayKeyRejection.js';
-import { refreshInstalledPluginApps } from '../cindy-brain/index.js';
+import { refreshInstalledPluginApps } from '../plugin-runtime/index.js';
 import { readCodexCompactionState } from './compaction-settings-store.js';
 import { configureSessionModelInterfaceStorage, sessionModelInterface } from './session-model-interface.js';
-import { readGeneratedImageEpoch } from '../cindy-media/generatedImageStorage';
+import { readGeneratedImageEpoch } from '../local-media/generatedImageStorage';
 import { resolveHelperSurface } from '../mcp-integrations/helperSurface.js';
 import { applyBotRuntimeToolPolicy } from './botRuntimeToolPolicy.js';
 import { readAgentCapabilityCatalog, type AgentCapabilityQuery } from './agentCapabilityCatalog.js';
@@ -21,8 +21,8 @@ import { registerCodexTextOnlyPolicy } from './codex-text-only-policy.js';
 import { ensureCodexCliLauncher } from '../agent-binaries/codex-cli-launcher.js';
 import { readDisabledSkillPaths } from '../skillhub/activationPreferences';
 import { resolveLocalMcpDuplicateChoices } from './mcp-duplicate-preferences.js';
-import { cindyMakeManager } from '../cindy-make/manager.js';
-import { makeSourceRoot } from '../cindy-make/sourcePaths.js';
+import { cindyMakeManager } from '../personal-build/manager.js';
+import { makeSourceRoot } from '../personal-build/sourcePaths.js';
 import { captureHostPersonalization } from '../host-settings/startup.js';
 import { isManagedCloudInstance } from '../host-settings/personalization.js';
 import { clearCodexAccountUsageSnapshot } from '../usageBroadcaster.js';
@@ -36,14 +36,14 @@ import { clearCodexAccountUsageSnapshot } from '../usageBroadcaster.js';
  * 这样可以确保 localDb.ensureReady(userId) 已经完成才能用 SessionStorage。
  */
 
-import { createMediaDownloadContext } from '../cindy-media/mediaDownloadApproval.js';
-import { setPluginModelPickerAgentProvider, setPluginRouteAgentStatusProvider } from '../cindy-brain/ghostModelPicker.js';
+import { createMediaDownloadContext } from '../local-media/mediaDownloadApproval.js';
+import { setPluginModelPickerAgentProvider, setPluginRouteAgentStatusProvider } from '../plugin-runtime/ghostModelPicker.js';
 import { isCodexAccountProvider, setCodexAccountRetirement } from './codex-account-auth.desktop.js';
 import { withSubscriptionAccounts } from '../subscription-accounts/agent.js';
 import { readModelGroupRoutedAccount } from '../model-groups/sessionBindings.js';
 import { prepareLegacyOpenAiPool } from '../subscription-accounts/openAiPoolMerge.js';
 import { onSubscriptionPoolCodexModelsChanged, onSubscriptionPoolClaudeModelsChanged } from '../subscription-accounts/runtime.js';
-import { NATIVE_SUBSCRIPTION_ACCOUNT } from '@cindy/maker-core';
+import { NATIVE_SUBSCRIPTION_ACCOUNT } from '@aibert/maker-core';
 import { installPluginEngines } from './acp-host.js';
 import { createPluginEngineSkillLister } from './pluginEngineSkills.js';
 import { builtinAgentKindOrNull } from './engineKind.js';
@@ -77,8 +77,8 @@ import {
   type InteractionRequest,
   type AutoReviewDelegate,
   type McpProvider,
-} from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
+} from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
 import {
   getActiveCatalog,
   getActiveCatalogRevision,
@@ -92,23 +92,23 @@ import {
   createCodexModelBackfillCoordinator,
   type CodexModelBackfillCoordinator,
 } from './codex-model-backfill.js';
-import { createOrcaWorkerBridgeMcpProvider, type OrcaBridgeMcpDeps } from '@cindy/orca-workflow';
-import { LspServerPool } from '@cindy/mcps';
+import { createOrcaWorkerBridgeMcpProvider, type OrcaBridgeMcpDeps } from '@aibert/orca-workflow';
+import { LspServerPool } from '@aibert/mcps';
 import { listCustomMcpRuntimeGenerations } from './custom-mcp-store.desktop.js';
 
 import { createMessage } from '../localDb/ipc/messages.js';
-import { createCindyMakeMcpProvider } from '../cindy-make/mcpProvider.js';
-import { captureMakeHistoryStore } from '../cindy-make/historyOwner.js';
-import { captureMakeHistoryCompletion } from '../cindy-make/historyCapture.js';
-import { broadcastMakeRemoteChanged } from '../cindy-make/remoteBroadcast.js';
+import { createCindyMakeMcpProvider } from '../personal-build/mcpProvider.js';
+import { captureMakeHistoryStore } from '../personal-build/historyOwner.js';
+import { captureMakeHistoryCompletion } from '../personal-build/historyCapture.js';
+import { broadcastMakeRemoteChanged } from '../personal-build/remoteBroadcast.js';
 import { captureDataOwnerBroadcastScope, isDataOwnerBroadcastScopeCurrent } from '../device-link/broadcast-tap.js';
 import {
   collectCindyMakeChanges,
   createCindyMakeCompletionTracker,
-} from '../cindy-make/completion.js';
-import { isCindyMakeWorktreePath } from '../cindy-make/taskWorkspace.js';
-import { runSourceGit } from '../cindy-make/sourceGit.js';
-import { createMakeToolchainEnvironment } from '../cindy-make/toolchainEnvironment.js';
+} from '../personal-build/completion.js';
+import { isCindyMakeWorktreePath } from '../personal-build/taskWorkspace.js';
+import { runSourceGit } from '../personal-build/sourceGit.js';
+import { createMakeToolchainEnvironment } from '../personal-build/toolchainEnvironment.js';
 import { getMessagesForHistory } from '../localDb/chatHistoryReader.js';
 import { getWorkerLink, updateWorkerStatus, getRemoteOrcaSession, listWorkersByLead, getActiveTeamByLead } from '../localDb/orcaTeamStore.js';
 import { createOrcaRemoteWorkerBridge } from '../maker-ipc/orcaRemoteWorkerBridge.js';
@@ -116,7 +116,7 @@ import { throwIpcError } from '../utils/ipcValidate.js';
 import { makerStartupGate } from './startup-gate.js';
 import { cleanupSessionTempAttachments } from '../maker-ipc/normalizeAttachments.desktop.js';
 import { resolveGhostFsSessionSnapshot } from '../maker-ipc/ghostFsSessionSnapshot.js';
-import { ghostNativeRecoveryObserver, ghostToolLifecycleControl } from '../cindy-brain/index.js';
+import { ghostNativeRecoveryObserver, ghostToolLifecycleControl } from '../plugin-runtime/index.js';
 import { HOST_CONFIRM_TIMEOUT_MS } from '../maker-ipc/hostConfirmTiming.js';
 import { getActiveInteractionRoute, requestHostInteraction } from '../maker-ipc/interactionRouter.js';
 import { setAgentAppUpdateSessionHost } from '../agent-app-update/index.js';
@@ -176,7 +176,7 @@ import { isCrossRegionProviderShareTarget, renewCrossRegionProviderShareLink } f
 import { handleListDevices, defaultDeps as deviceDirectoryDeps } from '../device-link/ipc.js';
 import { parseProviderShareAgentDeviceId, skipsReceivedShareCredentialConsent } from '../device-link/providerShareGuest.js';
 import { t } from '../i18n.desktop.js';
-import { MACHINE_STATUS_CHANNEL } from '@cindy/device-link';
+import { MACHINE_STATUS_CHANNEL } from '@aibert/device-link';
 import { invokeDeviceValue } from '../maker-ipc/orcaRemoteWorkers.js';
 import { createHistoryRemoteDeps } from '../mcp-integrations/historyDevices.js';
 import { WorktreeManager, WorktreePool } from '../worktree/index.js';
@@ -323,7 +323,7 @@ import {
 } from './codex-proxy-host.desktop.js';
 import { createDesktopMcpProviders } from '../mcp-integrations/mcp-providers.js';
 import { getGhostRosterPrompt } from '../mcp-integrations/ghost.desktop.js';
-import { STARTUP_GHOST_TOOLS_OWNER_KEY } from '../cindy-brain/startupGhostTool.js';
+import { STARTUP_GHOST_TOOLS_OWNER_KEY } from '../plugin-runtime/startupGhostTool.js';
 import { getSessionRowSnapshotStrict } from '../localDb/sessionDispatchSnapshot.js';
 import { isManagedDialogueWorkspace } from '../localDb/dialogueWorkspace.js';
 import { getPiExtraSpawnConfig, invalidatePiEnvironment } from '../mcp-integrations/piEnvironment.desktop.js';
@@ -692,7 +692,7 @@ export function setBeforeLocalCodexSessionStartHook(hook: (() => Promise<void>) 
 }
 
 /**
- * 远程执行器（`cindy_exec`）后台命令完成自动唤醒通道。
+ * 远程执行器（`aibert_exec`）后台命令完成自动唤醒通道。
  * 依赖方向：maker-ipc → maker-host，由 maker-ipc 注册阶段注入，跨 resetMaker 保留。
  */
 let _remoteExecBackgroundContinuation: RemoteExecBackgroundContinuation | null = null;
@@ -891,7 +891,7 @@ export async function ensureCodexMcpBridgeStartedForRemote(): Promise<{
           // 恢复路径同闸门 (codex-connector R21 P1):collab 全局禁用时
           // ensure 走清理而非重注入。
           isCollabEnabled: () => getPluginRegistry().isEnabled('collab'),
-          // Maker Memory 同源闸门:开着时补刀不得把 cindy_memory 剥掉。
+          // Maker Memory 同源闸门:开着时补刀不得把 aibert_memory 剥掉。
           isMakerMemoryEnabled: () => _maker?.makerMemory?.isEnabled() ?? false,
           detachRemoteCodexSessionsOnHost: (hostId) =>
             detachActiveRemoteCodexSessions(hostId, 'bridge-recreate-rebootstrap'),
@@ -1022,7 +1022,7 @@ export function getPluginRegistry() {
  * 获取 Maker 单例。第一次调用时构造（要求 localDb 已 ensureReady, 且 splash
  * 阶段已完成 claude/codex binary provisioning —— 否则 binaryPath 拿不到, 直接抛错）。
  *
- * MCP 由 @cindy/mcps 包提供 server/tool 定义，desktop main 在这里注入 token、
+ * MCP 由 @aibert/mcps 包提供 server/tool 定义，desktop main 在这里注入 token、
  * OAuth、缓存、bot 发送等宿主能力，再交给 maker-core 的 ClaudeCodeAgent。
  */
 
@@ -1086,7 +1086,7 @@ export function getMaker(): Maker {
     });
 
     const makerMemoryProviderDeps = {
-      runtimeCapabilities: async (context: import('@cindy/mcps').LiziMcpSessionContext, query: AgentCapabilityQuery) => {
+      runtimeCapabilities: async (context: import('@aibert/mcps').LiziMcpSessionContext, query: AgentCapabilityQuery) => {
         const session = context.sessionId ? _maker?.getSession(context.sessionId) : undefined;
         if (!session || (context.sessionInstanceId && session.instanceId !== context.sessionInstanceId))
           return { ok: false, errorCode: 'CALLER_UNAVAILABLE' };
@@ -1172,8 +1172,8 @@ export function getMaker(): Maker {
           && session.getStatus() === 'active' && !isAppSessionBoundaryPending());
       },
       manageUserQuestions: (
-        context: import('@cindy/mcps').LiziMcpSessionContext,
-        input: Parameters<import('@cindy/maker-core').Session['manageAsyncUserQuestions']>[0],
+        context: import('@aibert/mcps').LiziMcpSessionContext,
+        input: Parameters<import('@aibert/maker-core').Session['manageAsyncUserQuestions']>[0],
       ) => {
         const session = context.sessionId ? _maker?.getSession(context.sessionId) : undefined;
         if (!session || session.instanceId !== context.sessionInstanceId || isAppSessionBoundaryPending()) {
@@ -1182,8 +1182,8 @@ export function getMaker(): Maker {
         return session.manageAsyncUserQuestions(input);
       },
       askUserQuestionAsync: (
-        context: import('@cindy/mcps').LiziMcpSessionContext,
-        questions: Parameters<import('@cindy/maker-core').Session['askUserQuestionAsync']>[0],
+        context: import('@aibert/mcps').LiziMcpSessionContext,
+        questions: Parameters<import('@aibert/maker-core').Session['askUserQuestionAsync']>[0],
       ) => {
         const session = context.sessionId ? _maker?.getSession(context.sessionId) : undefined;
         if (!session || session.instanceId !== context.sessionInstanceId || isAppSessionBoundaryPending()) {
@@ -1559,7 +1559,7 @@ export function getMaker(): Maker {
       //    意识的 slack_call_tool。)
       //   - desktop-input-shell-guard-hook: Bash 里模拟桌面键鼠(osascript keystroke /
       //     cliclick / CGEvent / cua-driver CLI)在 Computer Use 开启时一律拒绝,理由指向
-      //     cindy_computer;完全访问档同样生效(与能力路由守卫同一机制)。
+      //     aibert_computer;完全访问档同样生效(与能力路由守卫同一机制)。
       claudeHooks: mergeClaudeHooks(
         {
           PreToolUse: [
@@ -1618,7 +1618,7 @@ export function getMaker(): Maker {
         const claudeBinaryPath = await getRemoteClaudeBinaryPath(host);
 
         // 远端 cc 的协同 MCP 恢复通道:bridge + remote-forward + per-session
-        // token,把 cindy_orca / orca_worker_bridge 以 http 形态追加进
+        // token,把 aibert_orca / orca_worker_bridge 以 http 形态追加进
         // startParams.mcpServers (cc remote 过滤器本来就放行 http transport)。
         // 普通任务保留可选 MCP 降级;伙伴缺少 helper 时必须在 query 建立前失败。
         const injected = await prepareCcRemoteQueryMcp(
@@ -2036,7 +2036,7 @@ export function getMaker(): Maker {
       // PermissionPrompt。`cindy_` 只是 namespace，不构成信任边界；新 provider
       // 默认仍弹审批，必须显式加入 allowlist。同一份策略也注入 Claude Code
       // (见上方 claudeAgent 构造)，两端对同一个 MCP 工具必须给出同一个答案。
-      // 例外:`cindy_ssh` 显式排除——它的 ssh_exec 在远端机器上执行任意命令,
+      // 例外:`aibert_ssh` 显式排除——它的 ssh_exec 在远端机器上执行任意命令,
       // 属于跨机器写操作,必须保留 Codex MCP elicitation 审批(PR #874 review)。
       // 插件宿主 `cindy` 的 ghost_call 是聚合入口，按内层 ghost_id/tool 判定，
       // 只有已 review 的第一方只读/媒体工具静默。
@@ -2466,11 +2466,11 @@ export function getMaker(): Maker {
         return resolveRemotePiBinaryPath(remoteHost);
       },
       // 远端会话:MCP bridge 经 SSH remote-forward 隧道化,远端 pi 够到本地
-      // in-process MCP(cindy_orca / orca_worker_bridge / cindy_memory / ghost)。
+      // in-process MCP(aibert_orca / orca_worker_bridge / aibert_memory / ghost)。
       // 改 URL 前缀为 remote-forward 地址,identity/token 不变。
       // collab 全局禁用由 piEnvironment 按 server 名精确剥除 orca 类工具
       // (CC/Codex 同闸门, R5 配置审计 H-7);此处不整体 skip —— 整体 skip 会
-      // 连 cindy_memory / ghost / 外部 HTTP MCP 一起误杀。
+      // 连 aibert_memory / ghost / 外部 HTTP MCP 一起误杀。
       remotePiSkipMcpBridge: () => false,
       // 把本地 bridge 的 loopback URL(http://127.0.0.1:<localPort>/mcp/<name>)
       // 改写为远端 remote-forward 地址(http://127.0.0.1:<remotePort>/mcp/<name>)。

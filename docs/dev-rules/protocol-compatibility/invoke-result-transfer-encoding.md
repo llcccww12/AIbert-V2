@@ -37,7 +37,7 @@ Desktop 的压缩保持 gzip level 4 与同步发送／错误处理契约，手�
 共用这一实现。收益按 gzip 的 base64 长度（加约 48 字节的传输包装）与原始 JSON 的 UTF-8
 **字节数**比较，缩小超过 10% 才采用；gzip 的 1 KiB 门槛同样按 UTF-8 字节计，标签门槛、解压上限
 与缓存预算仍按原有字符数计。Node 编解码及数字统计复用
-`@cindy/device-link/node-compression` 独立入口，跨平台主入口与 Mobile 不加载 Node 模块。
+`@aibert/device-link/node-compression` 独立入口，跨平台主入口与 Mobile 不加载 Node 模块。
 DEBUG 统计只记原始／gzip／wire 字节与压缩耗时（按 5 分钟窗口汇总，单次 ≥100ms 单独记），
 不记录正文或凭证。
 回归见 Desktop `device-link/__tests__/transferCodec.test.ts`（实际 zlib／pako 解码）。

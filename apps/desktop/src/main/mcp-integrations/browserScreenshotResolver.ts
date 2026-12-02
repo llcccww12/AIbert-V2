@@ -1,9 +1,9 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import type { BrowserControlResult } from '@cindy/browser-control-runtime';
-import { isCanonicalBase64 } from '@cindy/maker-shared';
-import type { ResolvedBrowserScreenshot } from '@cindy/mcps';
+import type { BrowserControlResult } from '@aibert/browser-control-runtime';
+import { isCanonicalBase64 } from '@aibert/maker-shared';
+import type { ResolvedBrowserScreenshot } from '@aibert/mcps';
 
 import { readBoundedFileNoFollow } from '../utils/readBoundedFile.js';
 

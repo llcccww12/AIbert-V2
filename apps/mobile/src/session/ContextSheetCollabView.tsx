@@ -20,7 +20,7 @@ import {
   type OrcaTeamWorker,
   type OrcaWorkerAgentKind,
   type OrcaWorkerPermissionMode,
-} from '@cindy/maker-shared/orca-team';
+} from '@aibert/maker-shared/orca-team';
 import { Text } from '@/components/AppText';
 import {
   ContextSheetChipRow,
@@ -47,7 +47,7 @@ import {
   usePluginEngineFor,
 } from '@/session/pluginEngines';
 import { iconSize, iconStroke, lineHeight, radius, typeScale, useTheme } from '@/theme';
-import type { OrcaExecutionDeviceView, OrcaWorkerPermissionPreference } from '@cindy/device-link';
+import type { OrcaExecutionDeviceView, OrcaWorkerPermissionPreference } from '@aibert/device-link';
 
 /** iOS 的下拉行(Picker menu)自带行名、分段控件选项自明;Android 的药丸 / 选择行没有行名,要靠分组标题。 */
 const ROW_NAMES_ITSELF = Platform.OS === 'ios';

@@ -9,19 +9,19 @@ const h = vi.hoisted(() => ({
   db: {},
   scope: {},
 }));
-vi.mock('../cindy-media/blobStore.js', () => ({
+vi.mock('../local-media/blobStore.js', () => ({
   createBlobStore: () => ({ readFile: h.read, parseBlobUrl: () => ({ hash: 'a'.repeat(64) }) }),
 }));
-vi.mock('../cindy-media/ingestCore.js', () => ({
+vi.mock('../local-media/ingestCore.js', () => ({
   createMediaIngest: () => ({ ingestMedia: h.ingest }),
 }));
-vi.mock('../cindy-media/refCompensationJournal.js', () => ({
+vi.mock('../local-media/refCompensationJournal.js', () => ({
   createMediaRefCompensationJournal: () => ({
     captureMediaRefCompensationScope: () => h.scope,
     withMediaRefCompensation: vi.fn(),
   }),
 }));
-vi.mock('../cindy-media/ledger.js', () => ({ removeRefs: h.remove, removeRefsExceptHash: h.keep }));
+vi.mock('../local-media/ledger.js', () => ({ removeRefs: h.remove, removeRefsExceptHash: h.keep }));
 vi.mock('../userDataPath.js', () => ({ getUserDataDir: () => '/unused' }));
 vi.mock('../appSessionState.js', () => ({
   activeOwnerScopeKey: vi.fn(),

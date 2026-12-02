@@ -22,12 +22,12 @@ import {
   isGhostAvailableForActiveSession,
   acquireGhostMutationLeaseForMcp,
   captureGhostMutationOwnerForMcp,
-} from '../cindy-brain/index.js';
-import { getGhostSetupChangeBus } from '../cindy-brain/ghostSetupChangeBus.js';
+} from '../plugin-runtime/index.js';
+import { getGhostSetupChangeBus } from '../plugin-runtime/ghostSetupChangeBus.js';
 import { ghostInstallApprovalToken } from '../../shared/ghost.js';
-import { classifyGhostVisibility } from '../cindy-brain/ghostVisibility.desktop.js';
+import { classifyGhostVisibility } from '../plugin-runtime/ghostVisibility.desktop.js';
 import { installedGhostStoragePart, installedGhostMutationTargetToken } from '../../shared/pluginIdentity.js';
-import { isGhostDisabledForWorkdir } from '../cindy-brain/ghostWorkdirPrefs.js';
+import { isGhostDisabledForWorkdir } from '../plugin-runtime/ghostWorkdirPrefs.js';
 import {
   getGrokAccessToken,
   hasGrokOAuthLogin,
@@ -35,12 +35,12 @@ import {
   getGrokOAuthCredentialGeneration,
   cancelGrokOAuthLogin,
 } from '../maker-host/grok-oauth-login.desktop.js';
-import { toReauthInteractionAssessment } from '../cindy-brain/ghostSetupCoordinator.js';
+import { toReauthInteractionAssessment } from '../plugin-runtime/ghostSetupCoordinator.js';
 import { initBotAuthorizationService } from './botAuthorizationService.js';
 import { botAuthorizationImChannel, readBotAuthorizationCard } from '../../shared/botAuthorization.js';
 import { createBotImAuthorizationAdapter } from './botImAuthorization.js';
 import type { BotAuthorizationCard } from '../../shared/botAuthorization.js';
-import { sanitizeGhostSetupSnapshotForDesktop } from '../cindy-brain/ghostSetupInteractionBridge.js';
+import { sanitizeGhostSetupSnapshotForDesktop } from '../plugin-runtime/ghostSetupInteractionBridge.js';
 import { createLogger } from '../logger.js';
 const log = createLogger('bot-authorization');
 

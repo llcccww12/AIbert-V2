@@ -13,7 +13,7 @@ import { createServer, type Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
-import { ClaudeCodeAgent, type AgentDeps, type AgentEvent, type Logger } from '@cindy/maker-core';
+import { ClaudeCodeAgent, type AgentDeps, type AgentEvent, type Logger } from '@aibert/maker-core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { RemoteAgentPoller } from '../controller/poller';

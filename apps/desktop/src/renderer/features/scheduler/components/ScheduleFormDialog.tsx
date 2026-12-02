@@ -13,15 +13,15 @@ import {
   resolveScheduleWebhookFormat,
   scheduleWebhookPreset,
   type ScheduleWebhookPresetId,
-} from '@cindy/maker-scheduler/webhook-formats';
+} from '@aibert/maker-scheduler/webhook-formats';
 import { PreRunPluginFields } from './PreRunPluginFields';
 import { PROJECT_AUTOMATION_REL_SEGMENTS } from '../../../../shared/projectAutomationPaths';
-import { teammateFolderOfProjectPath } from '@cindy/maker-shared/teammate-project';
+import { teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
 import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';
 import * as sessionService from '@/lib/sessionService';
 import { extractIpcError } from '@/utils/ipcError';
-import { parseAgentErrorCode } from '@cindy/maker-shared/error-redaction';
+import { parseAgentErrorCode } from '@aibert/maker-shared/error-redaction';
 import { Tip } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -36,21 +36,21 @@ import {
   effectiveSourceIdForModel,
   getModel,
   sessionModelSupportsFastMode,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type { UtilityTextAttemptReason, UtilityTextFailure } from '../../../../shared/utilityTextResult';
 import { useFeishuBot } from '@/hooks/useFeishuBot';
 import { useProjectPickerOptions } from '@/hooks/useProjectPickerOptions';
 import { useWecomGroupNotificationSettings } from '@/hooks/useWecomGroupNotificationSettings';
-import type { Schedule, CreateScheduleInput, ScheduleTemplate, UpdateScheduleInput } from '@cindy/maker-scheduler';
-import { applyTemplateParams } from '@cindy/maker-scheduler/template-engine';
+import type { Schedule, CreateScheduleInput, ScheduleTemplate, UpdateScheduleInput } from '@aibert/maker-scheduler';
+import { applyTemplateParams } from '@aibert/maker-scheduler/template-engine';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScriptCapabilityMultiSelect } from './ScriptCapabilityMultiSelect';
 import { WebhookSourceFields } from './WebhookSourceFields';
 import { GithubItemFields } from './GithubItemFields';
 import { GitlabItemFields } from './GitlabItemFields';
 import { GitlabPluginProjectFields } from './GitlabPluginProjectFields';
-import { githubItemUrl, gitlabItemUrl, isGitlabPluginId } from '@cindy/maker-scheduler/github-item';
-import { isGithubPrTriggerUrl } from '@cindy/maker-scheduler/pr-trigger';
+import { githubItemUrl, gitlabItemUrl, isGitlabPluginId } from '@aibert/maker-scheduler/github-item';
+import { isGithubPrTriggerUrl } from '@aibert/maker-scheduler/pr-trigger';
 import { usePluginEventSources } from './PluginEventSourceFields';
 import { WebhookAccountManager } from './WebhookAccountManager';
 

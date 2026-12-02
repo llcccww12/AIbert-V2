@@ -6,7 +6,7 @@ import {
 import {
   PROJECT_SYMBOL_ICON_NODES,
   type ProjectSymbolName,
-} from "@cindy/maker-shared";
+} from "@aibert/maker-shared";
 
 /**
  * Components for the project symbols. The list and drawings are shared with

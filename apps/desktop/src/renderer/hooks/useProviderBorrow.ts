@@ -1,7 +1,7 @@
 import { useRemoteProviderDisable } from '@/lib/remoteProviderDisable';
 import { useMemo } from 'react';
 
-import { sameRunLocationProvider, remoteInvocationModels, type ProviderView } from '@cindy/model-providers';
+import { sameRunLocationProvider, remoteInvocationModels, type ProviderView } from '@aibert/model-providers';
 
 import { useControllableDevices } from '@/hooks/useControllableDevices';
 import { useDevicesProviders } from '@/hooks/useDevicesProviders';

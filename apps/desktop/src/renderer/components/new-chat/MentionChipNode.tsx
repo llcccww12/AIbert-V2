@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 
 import { InlineReferenceChip } from '@/components/chat/InlineReferenceChip';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { findInstalledGhostByInstanceId } from '../../../shared/pluginIdentity';
 import { GhostPluginIcon } from '@/features/plugin/GhostPluginIcon';
 import { parseSessionDeepLinkHref } from '@/lib/deepLink';

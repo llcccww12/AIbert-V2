@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/orca-workflow",
+  "name": "@aibert/orca-workflow",
   "version": "0.0.0",
   "private": true,
   "description": "Orca workflow package for xdt-maker: MCP bridge and lead prompt",
@@ -22,8 +22,8 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "@cindy/maker-core": "workspace:*",
-    "@cindy/maker-shared": "workspace:*",
+    "@aibert/maker-core": "workspace:*",
+    "@aibert/maker-shared": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "zod": "^4.0.0"
   },

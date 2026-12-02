@@ -4,4 +4,4 @@ export {
   DEFAULT_THREAD_ID_HEADERS,
   headerValue,
   selectedHeaderValue
-} from '@cindy/model-compat';
+} from '@aibert/model-compat';

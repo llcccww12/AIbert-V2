@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { MobileCodexRateLimitResetCredit, MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
-import { summarizeCodexRateLimitReset } from '@cindy/maker-shared/session-controls';
+import type { MobileCodexRateLimitResetCredit, MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
+import { summarizeCodexRateLimitReset } from '@aibert/maker-shared/session-controls';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { toast } from '@/lib/toast';

@@ -42,9 +42,9 @@ import type {
   CreateScheduleInput,
   ScheduleTemplate,
   UpdateScheduleInput,
-} from '@cindy/maker-scheduler';
-import { schedulePrTriggers } from '@cindy/maker-scheduler/pr-trigger';
-import { parseSessionPrUrl, prStatusKey, type PrStatusResult } from '@cindy/maker-shared';
+} from '@aibert/maker-scheduler';
+import { schedulePrTriggers } from '@aibert/maker-scheduler/pr-trigger';
+import { parseSessionPrUrl, prStatusKey, type PrStatusResult } from '@aibert/maker-shared';
 
 import { useHorizontalResize } from '@/hooks/useHorizontalResize';
 

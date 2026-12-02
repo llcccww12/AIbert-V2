@@ -8,7 +8,7 @@
 
 import { app, session } from 'electron';
 
-import type { OutboundProxyResolver } from '@cindy/anthropic-compat-proxy';
+import type { OutboundProxyResolver } from '@aibert/anthropic-compat-proxy';
 
 import { createOutboundProxyResolver } from './outboundProxyResolverCore.js';
 

@@ -1,4 +1,4 @@
-import type { PeerAttachment } from '@cindy/device-link';
+import type { PeerAttachment } from '@aibert/device-link';
 import { ownerScopedUserDataPath } from '../appSessionState';
 import { captureDataOwnerBroadcastScope, isDataOwnerBroadcastScopeCurrent } from './broadcast-tap';
 import { getDeviceLinkInvokeContext } from './invoke-context';

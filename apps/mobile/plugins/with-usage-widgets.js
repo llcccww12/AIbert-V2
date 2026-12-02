@@ -5,17 +5,17 @@ const { withInfoPlist, withXcodeProject } = require('@expo/config-plugins');
 
 // iOS home-screen widgets (subscription quota and daily usage). The app writes the snapshot
 // into the App Group expo-sharing already provisions (`group.<bundle id>`); the extension reads it.
-const TARGET = 'CindyHomeWidgets';
+const TARGET = 'AIbertHomeWidgets';
 const SOURCES = [
-  'CindyUsageWidgets.swift',
+  'AIbertUsageWidgets.swift',
   'UsageWidgetModel.swift',
   'WidgetPalette.swift',
   'QuotaWidgetViews.swift',
   'UsageWidgetViews.swift',
   'SingleSourceViews.swift',
   'ComputerIntent.swift',
-  'CindyAgentActivityWidget.swift',
-  'CindyAgentActivityAttributes.swift',
+  'AIbertAgentActivityWidget.swift',
+  'AIbertAgentActivityAttributes.swift',
 ];
 // The edit sheet's strings ("Data source", "Accounts first", "Hidden accounts") (App Intents metadata reads the Localizable table).
 const LOCALIZATIONS = ['en.lproj', 'zh-Hans.lproj', 'zh-Hant.lproj', 'ja.lproj', 'ko.lproj', 'de.lproj', 'es.lproj', 'fr.lproj', 'pt-BR.lproj', 'pt-PT.lproj'];
@@ -30,15 +30,15 @@ function appGroupOf(config) {
 
 function extensionInfo(config) {
   return {
-    CFBundleDisplayName: 'Cindy',
+    CFBundleDisplayName: 'AIbert',
     CFBundleIdentifier: '$(PRODUCT_BUNDLE_IDENTIFIER)',
     CFBundleExecutable: '$(EXECUTABLE_NAME)',
     CFBundleName: '$(PRODUCT_NAME)',
     CFBundlePackageType: 'XPC!',
     CFBundleShortVersionString: '$(MARKETING_VERSION)',
     CFBundleVersion: '$(CURRENT_PROJECT_VERSION)',
-    CindyAppGroupId: appGroupOf(config),
-    CindyURLScheme: Array.isArray(config.scheme) ? config.scheme[0] : config.scheme,
+    AIbertAppGroupId: appGroupOf(config),
+    AIbertURLScheme: Array.isArray(config.scheme) ? config.scheme[0] : config.scheme,
     UIAppFonts: FONTS,
     NSExtension: { NSExtensionPointIdentifier: 'com.apple.widgetkit-extension' },
   };
@@ -60,8 +60,8 @@ function configureProject(project, config, platformRoot, projectRoot) {
   const assets = path.join(__dirname, 'usage-widgets');
   fs.mkdirSync(directory, { recursive: true });
   for (const file of SOURCES) {
-    const source = file === 'CindyAgentActivityAttributes.swift'
-      ? path.join(projectRoot, 'modules/cindy-agent-activity/ios', file)
+    const source = file === 'AIbertAgentActivityAttributes.swift'
+      ? path.join(projectRoot, 'modules/aibert-agent-activity/ios', file)
       : path.join(assets, file);
     fs.copyFileSync(source, path.join(directory, file));
   }
@@ -120,7 +120,7 @@ function configureProject(project, config, platformRoot, projectRoot) {
   return project;
 }
 
-/** Background App Refresh for the widgets (`UsageWidgetBackgroundRefresh.swift` in cindy-usage-widgets). */
+/** Background App Refresh for the widgets (`UsageWidgetBackgroundRefresh.swift` in aibert-usage-widgets). */
 function refreshTaskIdOf(config) {
   return `${config.ios.bundleIdentifier}.usage-widget-refresh`;
 }
@@ -131,7 +131,7 @@ function withWidgetBackgroundRefresh(config) {
     const info = mod.modResults;
     info.UIBackgroundModes = [...new Set([...(info.UIBackgroundModes ?? []), 'fetch'])];
     info.BGTaskSchedulerPermittedIdentifiers = [...new Set([...(info.BGTaskSchedulerPermittedIdentifiers ?? []), id])];
-    info.CindyUsageWidgetRefreshTaskId = id;
+    info.AIbertUsageWidgetRefreshTaskId = id;
     return mod;
   });
 }

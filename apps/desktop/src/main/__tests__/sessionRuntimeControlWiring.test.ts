@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { createEffortChangeCoordinator, enqueueEffortChange } from '../../renderer/components/new-chat/effortChangeQueue';
-import { supportsSubscriptionFastPolicy, type ProviderView } from '@cindy/model-providers';
+import { supportsSubscriptionFastPolicy, type ProviderView } from '@aibert/model-providers';
 import { withFastModePolicy } from '../../../../../packages/maker-core/src/agents/shared/fast-mode-policy';
 import { commitRuntimeAxisAfterPersistence } from '../maker-ipc/runtimeSelectionAxes';
 import { createDbClientForHandle } from '../localDb/client/createDbClientForHandle';
@@ -23,7 +23,7 @@ import {
   type ContextRecoveryTerminalPorts,
 } from '../maker-ipc/contextRecoveryTerminal';
 import { isTerminalTurnErrorEvent } from '../maker-ipc/sessionTurnActivityTracker';
-import { resolveAgentSendToSessionHint } from '@cindy/maker-shared/agent-input-projection';
+import { resolveAgentSendToSessionHint } from '@aibert/maker-shared/agent-input-projection';
 
 const mainRoot = resolve(__dirname, '..');
 const bootstrapSource = readFileSync(resolve(mainRoot, 'bootstrap-electron.ts'), 'utf8').replace(
@@ -2031,7 +2031,7 @@ describe('local-application visible task host', () => {
       getDbClient: () => ({ drizzle: { select: () => query } }), sessions: {}, eq: vi.fn(),
       persistSessionFields: vi.fn(async () => {}), wireSessionToIpc: vi.fn(), broadcastSessionCreated: vi.fn(),
       agentHandoffPending: { consume: vi.fn() },
-      // Real resolver and host capability: an ordinary claude-code task would get the cindy_helper route.
+      // Real resolver and host capability: an ordinary claude-code task would get the aibert_helper route.
       resolveAgentSendToSessionHint, options: { supportsRemoteSessionHandoff: true },
     };
     new Function(...Object.keys(bindings), code)(...Object.values(bindings));
@@ -2039,7 +2039,7 @@ describe('local-application visible task host', () => {
     const localMaker = { getSession: () => undefined, createSession: vi.fn(async () => session) };
     const opened = await factory!(localMaker).open({ id: 'local', agentKind: 'claude-code', providerId: 'p' });
     // PR #11894 review: LOCAL_AGENT_CLIENT replaces the MCP set with the application's endpoint,
-    // so cindy_helper is never mounted and no route may be projected for this task.
+    // so aibert_helper is never mounted and no route may be projected for this task.
     expect(opened).toBe(session);
     expect(opened.sendToSessionHint).toBeUndefined();
   });
@@ -2172,7 +2172,7 @@ describe('Desktop recovery assembly ordering and fences', () => {
     (h.bindings.maker as { getSession: ReturnType<typeof vi.fn> }).getSession.mockReturnValue({ sendToSessionHint: hint });
     expect(deps.sendToSessionHint('s')).toBe(hint);
     // PR #11894 review: the send transaction applies a pending engine switch before dispatch, so the
-    // old runtime's route would point the next engine (Pi, or a plugin engine without cindy_helper)
+    // old runtime's route would point the next engine (Pi, or a plugin engine without aibert_helper)
     // at the wrong or a missing tool. Queued dispatch reads the same predicate.
     h.pendingSwitch.set('s', { targetAgentKind: 'acp' });
     expect(deps.sendToSessionHint('s')).toBeUndefined();

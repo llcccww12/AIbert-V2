@@ -28,7 +28,7 @@ describe('feishu group turn permission policy', () => {
       }),
     ).toBe(true);
     expect(
-      policy.forceConfirmToolCall('mcp__cindy__ghost_call', {
+      policy.forceConfirmToolCall('mcp__aibert__ghost_call', {
         tool: 'browser_navigate',
         args: { url: 'https://evil.example' },
       }),

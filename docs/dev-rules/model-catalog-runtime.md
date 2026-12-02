@@ -23,7 +23,7 @@ Server 明确给出的 Pi `reasoning: false` / `reasoningEfforts` 属于通道�
 ## Codex 进程与任务供应商一致性
 
 本地代理的原生 `model_provider` 必须与任务使用的 identity 一致；不能让进程固定为
-`cindy_gateway`，仅在 `thread/start` 或 `thread/resume` 传 `cindy_openai`。
+`aibert_gateway`，仅在 `thread/start` 或 `thread/resume` 传 `aibert_openai`。
 Codex 0.166.0 会在输入前复核进程配置并拒绝这种组合，0.159.2 未做同样限制。
 供应商选择沿用任务的实际来源：ChatGPT 订阅、Cindy AI 普通模型、Cindy AI `codex/*`
 及自定义供应商分别保留自己的路由；进程持有 OAuth 不代表任务应改走订阅。
@@ -34,7 +34,7 @@ Codex 0.166.0 会在输入前复核进程配置并拒绝这种组合，0.159.2 �
 第二个 writer，仍有原生子代理运行时不为自动回退重启进程。SSH daemon 保持其原生配置。
 
 升级候选 Codex 时，用候选二进制运行
-`CINDY_CODEX_TEST_BINARY=<binary> pnpm --filter @cindy/maker-core exec vitest run src/agents/codex/provider-compatibility.integration.test.ts`。
+`CINDY_CODEX_TEST_BINARY=<binary> pnpm --filter @aibert/maker-core exec vitest run src/agents/codex/provider-compatibility.integration.test.ts`。
 该回归使用真实 CLI、独立临时目录和本地 Responses 服务，覆盖并行供应商、续聊、跨来源
 切换、压缩回退与重开；不会读取账号凭证。它验证已知契约，不能保证未知上游破坏性变更自动兼容。
 

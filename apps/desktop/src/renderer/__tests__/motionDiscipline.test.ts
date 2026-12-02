@@ -44,7 +44,7 @@ const PATTERNS: Array<{ rule: string; re: RegExp }> = [
 
 /** 存量写死时长（2026-11-11 基线，只减不增）。key 为相对 renderer 的路径。 */
 const MOTION_LITERAL_DEBT: Record<string, number> = {
-  'cindy-brain/ghostCardLive.ts': 1,
+  'plugin-runtime/ghostCardLive.ts': 1,
   'components/chat/CopyAsImageBlock.tsx': 1,
   'components/chat/GhostToolCard.tsx': 3,
   'components/chat/ImageLightbox.tsx': 2,

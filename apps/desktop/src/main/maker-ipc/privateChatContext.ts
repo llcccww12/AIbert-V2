@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises';
-import { sessionCanRead } from '../cindy-media/ledger.js';
-import { taskImageReferences } from '../cindy-media/taskImageMarkdown.js';
+import { sessionCanRead } from '../local-media/ledger.js';
+import { taskImageReferences } from '../local-media/taskImageMarkdown.js';
 import { getCurrentDbClientSnapshot, type CurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { prependNoteToWireUserMessage, type HandoffWireMessage } from './agentHandoff.js';
 

@@ -28,7 +28,7 @@ vi.mock('@/features/scheduler/lib/archiveScheduleWarning', async (importOriginal
 vi.mock('@/hooks/useAgentIslandSettings', () => ({ isAgentIslandSupported: () => false }));
 vi.mock('@/features/device-link/remoteProjectsStore', () => ({ getSessionDeviceId: () => null, remoteProjectsStore: { subscribe: () => () => {}, getVisibleMergedRemoteSessions: () => state.empty } }));
 vi.mock('@/features/cc-agent/CCAgentSessionView', () => ({ CCAgentSessionView: () => null }));
-vi.mock('@/features/cc-agent/CindyMakeSessionGate', () => ({ CindyMakeSessionGate: ({ children }: { children: ReactNode }) => children }));
+vi.mock('@/features/cc-agent/AIbertMakeSessionGate', () => ({ AIbertMakeSessionGate: ({ children }: { children: ReactNode }) => children }));
 vi.mock('@/features/cc-agent/OrcaSplitView', () => ({ OrcaSplitView: () => null }));
 vi.mock('@/components/interaction-portal', () => ({ InteractionPromptSlot: () => null }));
 vi.mock('../hooks/useFileContent', () => ({ useFileContent: () => ({ content: null, setLocal: vi.fn() }) }));

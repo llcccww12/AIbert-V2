@@ -1,4 +1,4 @@
-import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@cindy/maker-shared/device-link-contract';
+import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@aibert/maker-shared/device-link-contract';
 
 import { extractIpcError } from '@/utils/ipcError';
 

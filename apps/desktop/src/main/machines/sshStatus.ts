@@ -1,8 +1,8 @@
 /**
- * 读 SSH 主机此刻的资源（docs/product-rules/cindy-machines.md）。命令写死、只读、不接受任何输入，
+ * 读 SSH 主机此刻的资源（docs/product-rules/remote-machines.md）。命令写死、只读、不接受任何输入，
  * 所以和读本机状态一样不走 ssh_exec 的审批。读不到的项是 null，不用近似值冒充。
  */
-import type { MachineStatus } from '@cindy/device-link';
+import type { MachineStatus } from '@aibert/device-link';
 
 export const SSH_STATUS_COMMAND = [
   'os=$(uname -s); echo "os=$os"; echo "arch=$(uname -m)"',

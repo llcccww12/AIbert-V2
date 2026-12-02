@@ -44,7 +44,7 @@ docs/design-rules/design-governance.md §6。
 
 <!-- 涉及 UI 时必填：列出本次改动遵循的设计规范章节与约束，并说明如何满足。
 规范正本为 docs/design-rules/DESIGN.md（相关文档索引见
-docs/design-rules/cindy-design-system.md）。写到具体章节/条款，
+docs/design-rules/aibert-design-system.md）。写到具体章节/条款，
 如“DESIGN.md §间距与栅格：卡片内边距 16px”。
 改动命中 UI 代码路径但确无视觉/交互/文案变化时，写“不涉及：<理由>”；
 完全不涉及 UI 则写“不涉及”。CI（pr-design-basis）会在变更命中 UI 路径时

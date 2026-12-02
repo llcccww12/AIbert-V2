@@ -4,7 +4,7 @@ import {
   isClassicalReplyStyle,
   replyStyleFamilyOf,
   type ClassicalReplyStyleId,
-} from '@cindy/maker-shared/classical-reply';
+} from '@aibert/maker-shared/classical-reply';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '../../shared/locale.js';
 
 const INTERFACE_LANGUAGE_NAME: Record<SupportedLocale, string> = {

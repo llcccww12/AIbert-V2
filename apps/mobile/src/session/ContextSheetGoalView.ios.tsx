@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, DisclosureGroup, Picker, ProgressView, Section as NativeSection, Text, TextField, VStack, useNativeState } from '@expo/ui/swift-ui';
 import { accessibilityHint, accessibilityLabel, buttonStyle, contentShape, disabled as disable, font, foregroundStyle, frame, lineLimit, listRowBackground, listRowInsets, listRowSeparator, pickerStyle, shapes, tag, tint } from '@expo/ui/swift-ui/modifiers';
 import { useTheme } from '@/theme';
-import type { MobileGoalLimitsInput } from '@cindy/maker-shared/device-link-contract';
+import type { MobileGoalLimitsInput } from '@aibert/maker-shared/device-link-contract';
 import type { ContextSheetGoalViewProps, ContextSheetGoalCreateForm as GoalCreateForm } from './ContextSheetGoalView';
 import { ComposerNativeSection as Section } from './ComposerNativeSection';
 import { goalReasonText, goalStatusLabel } from './goalStatusLabel';

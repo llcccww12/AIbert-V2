@@ -20,7 +20,7 @@
 
 ## AI 工具
 
-通过现有 `cindy_helper` 的渐进发现入口暴露：`list_task_tags`、`get_task_tags`、`find_tasks_by_tag`、`create_task_tag`、`update_task_tag`、`reorder_task_tags`、`add_task_tags`、`remove_task_tags`、`delete_task_tag`。查询属于 history，写入属于 control。没有当前任务身份或受限制的伙伴调用不可管理账号标签。
+通过现有 `aibert_helper` 的渐进发现入口暴露：`list_task_tags`、`get_task_tags`、`find_tasks_by_tag`、`create_task_tag`、`update_task_tag`、`reorder_task_tags`、`add_task_tags`、`remove_task_tags`、`delete_task_tag`。查询属于 history，写入属于 control。没有当前任务身份或受限制的伙伴调用不可管理账号标签。
 
 工具以当前任务所在电脑为来源，跨任务操作传明确 ID。全局删除先返回数量及短期确认 token；用户明确确认后才能执行，token 绑定调用任务、标签和预览版本，不替代用户授权。不会自动给用户任务分类。
 

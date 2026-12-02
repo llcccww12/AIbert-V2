@@ -12,7 +12,7 @@ import {
   shouldSuppressEmptyMessageState,
   shouldSuppressRemoteListEmptyState,
 } from '@/session/sessionEmptyState';
-import { HistoryViewController } from '@cindy/maker-shared/message-window';
+import { HistoryViewController } from '@aibert/maker-shared/message-window';
 import zhMessages from '@/i18n/locales/zh-CN/message.json';
 
 // Run the real detail-page sync callback without loading native navigation.

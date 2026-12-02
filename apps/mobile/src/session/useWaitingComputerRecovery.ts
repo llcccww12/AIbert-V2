@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import { diagnosticRef } from '@cindy/device-link';
+import { diagnosticRef } from '@aibert/device-link';
 import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import type { DeviceLinkContextValue } from '@/device-link/DeviceLinkContext';

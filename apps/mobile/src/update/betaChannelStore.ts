@@ -1,14 +1,14 @@
 /**
  * Mobile beta 渠道的设备级本地状态。
  *
- * 旧版本只有 `cindy.mobile.update.beta = "true"`，无法区分“从未设置”和
+ * 旧版本只有 `aibert.mobile.update.beta = "true"`，无法区分“从未设置”和
  * “用户手动关闭”。新版本把用户 override 与 xd 组织默认拆开，仍同步维护旧
  * key 作为回滚到旧 JS bundle 时的兼容镜像。
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const LEGACY_STORAGE_KEY = 'cindy.mobile.update.beta';
-const META_STORAGE_KEY = 'cindy.mobile.update.beta.meta.v1';
+const LEGACY_STORAGE_KEY = 'aibert.mobile.update.beta';
+const META_STORAGE_KEY = 'aibert.mobile.update.beta.meta.v1';
 const META_VERSION = 1;
 
 interface BetaMetaRecord {

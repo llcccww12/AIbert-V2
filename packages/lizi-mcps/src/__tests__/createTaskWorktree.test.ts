@@ -6,7 +6,7 @@ import type { LiziMcpSessionContext } from '../types.js';
 
 const parse = (result: unknown) => JSON.parse((result as { content: { text: string }[] }).content[0].text);
 
-// Production entry: the cindy_helper `create_task_worktree` tool. It binds the worktree to the
+// Production entry: the aibert_helper `create_task_worktree` tool. It binds the worktree to the
 // calling task only, so the task identity it forwards and the callers it refuses are the contract.
 describe('create_task_worktree MCP', () => {
   it('creates the worktree for the calling task and refuses callers that cannot own one', async () => {

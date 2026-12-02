@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { CornerDownRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { parseSourceSessionTarget } from '@cindy/maker-shared/message-source';
+import { parseSourceSessionTarget } from '@aibert/maker-shared/message-source';
 
 import { useSessionLinkTarget } from '@/components/chat/SessionLinkChip';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';

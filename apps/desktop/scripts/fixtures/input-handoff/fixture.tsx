@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { InputHandoffSnapshot } from '@cindy/device-link';
+import type { InputHandoffSnapshot } from '@aibert/device-link';
 import { mountPage } from '../../ui-page/harness';
 import { Button } from '../../../src/renderer/components/ui/button';
 import { InputHandoffDialog } from '../../../src/renderer/features/input-handoff/InputHandoffDialog';

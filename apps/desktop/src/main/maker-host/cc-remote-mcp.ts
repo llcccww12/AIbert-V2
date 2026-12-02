@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { app } from 'electron';
-import type { RemoteHost } from '@cindy/maker-remote-ssh';
+import type { RemoteHost } from '@aibert/maker-remote-ssh';
 
 import type { CodexHttpBridge } from '../mcp-integrations/codexHttpBridge.desktop.js';
 import {
@@ -71,7 +71,7 @@ export interface CcRemoteHttpMcpDeps {
   synthesizeVendorOptions?: (sessionId: string) => Promise<Record<string, unknown>>;
   /**
    * Collab 全局开关 (plugin registry Tier 4)。缺省视为开启。provider 层在
-   * 禁用时仍注册 cindy_orca (keepOrcaProviderStable 保工具面稳定), bridge
+   * 禁用时仍注册 aibert_orca (keepOrcaProviderStable 保工具面稳定), bridge
    * 名单不反映开关 — 远端注入必须以本闸门为准, 禁用时整个不注入
    * (codex-connector R20 P2, 与 codex daemon 侧同一语义)。
    */
@@ -98,8 +98,8 @@ export async function prepareCcRemoteQueryMcp(
   let injected: Awaited<ReturnType<typeof buildCcRemoteHttpMcpServers>> | undefined;
   try {
     injected = await buildCcRemoteHttpMcpServers(args, deps);
-    if (args.botSession && !injected.servers.cindy_helper) {
-      throw new Error('Remote Claude Code Bot tools are not ready: cindy_helper was not injected.');
+    if (args.botSession && !injected.servers.aibert_helper) {
+      throw new Error('Remote Claude Code Bot tools are not ready: aibert_helper was not injected.');
     }
     return injected;
   } catch (error) {
@@ -136,7 +136,7 @@ export async function buildCcRemoteHttpMcpServers(
     vendorOptions?: Record<string, unknown>;
     /**
      * per-session Maker Memory 开关 (maker-core startSession 归一后透传)。
-     * true 时把 cindy_memory 一并注入 — 必须与 maker-core 的 prompt 注入
+     * true 时把 aibert_memory 一并注入 — 必须与 maker-core 的 prompt 注入
      * (rules + MEMORY.md index) 同源同值, 否则模型被 rules 引导去调不存在
      * 的工具。缺省 false。
      */
@@ -144,7 +144,7 @@ export async function buildCcRemoteHttpMcpServers(
     /**
      * per-session Maker Memory 作用域键 (maker-core startSession 透传)。
      * Cindy Bot 会话恒为 `bot:<botId>` —— 必须写进注册的 session ctx,
-     * 否则远端 cindy_memory 的 withStore 只能回落 workdir 键, 与本地
+     * 否则远端 aibert_memory 的 withStore 只能回落 workdir 键, 与本地
      * prompt 注入读的伙伴记忆分家。
      */
     makerMemoryScopeKey?: string;
@@ -183,7 +183,7 @@ export async function buildCcRemoteHttpMcpServers(
   const vendorOptions = args.vendorOptions ?? (await synthesize(args.sessionId));
   // collab 全局禁用时 bridge 名单不反映开关 (keepOrcaProviderStable) —
   // 远端注入以同一闸门为准, 协同段整个不注入 (codex-connector R20 P2)。
-  // cindy_memory 独立走 per-session Maker Memory 开关, 与 collab 互不牵连。
+  // aibert_memory 独立走 per-session Maker Memory 开关, 与 collab 互不牵连。
   // 合成规则唯一真源在 selectRemoteInjectableServerNames (codexHttpBridge.ts)。
   //
   // 冻结策略必须走 isFrozenBuiltinPluginAllowed —— 与调用期同一个判据。

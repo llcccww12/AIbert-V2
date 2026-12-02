@@ -41,7 +41,7 @@ import { Transform, type TransformCallback } from 'node:stream';
 
 /**
  * kimi 铸造器形态的 tool_call id:末段为纯数字(`Bash_210` / `TaskCreate_35` /
- * `mcp__cindy_memory__call_tool_5` —— MCP 工具名带下划线,实测 MCP id 当前为
+ * `mcp__aibert_memory__call_tool_5` —— MCP 工具名带下划线,实测 MCP id 当前为
  * `call_<random>` 无撞车风险,此处按威胁面放宽防御,Fable-5 review P1-E)。
  */
 const MINTED_TOOL_USE_ID_RE = /^[A-Za-z][A-Za-z0-9_-]*_\d+$/;

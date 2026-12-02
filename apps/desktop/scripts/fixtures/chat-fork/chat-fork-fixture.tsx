@@ -1,9 +1,9 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { useState } from 'react';
 import { mountPage, subscription } from '../../ui-page/harness';
 import { beginProvidersRefresh, commitProvidersSnapshot } from '../../../src/renderer/lib/providersSnapshotStore';
 import { getDataOwnerGeneration } from '../../../src/renderer/contexts/dataOwnerGeneration';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { UserMessage } from '../../../src/renderer/components/chat/UserMessage';
 import { AssistantMessage } from '../../../src/renderer/components/chat/AssistantMessage';
 import { MessageReadAloudContext } from '../../../src/renderer/components/chat/MessageReadAloudContext';

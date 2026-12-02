@@ -5,7 +5,7 @@
  * encrypted per account, and the renderer only ever sees whether one exists.
  */
 
-import { SPEAKER_ENROLLMENT_MAX_CLIP_SEC } from '@cindy/voice-input-core';
+import { SPEAKER_ENROLLMENT_MAX_CLIP_SEC } from '@aibert/voice-input-core';
 import type { DownloadProgress } from './downloadProgress';
 
 export const VOICE_SPEAKER_FILTER_CHANNELS = {

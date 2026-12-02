@@ -48,8 +48,8 @@ vi.mock('@/components/ui/confirm-dialog-provider', () => ({
 vi.mock('@/features/device-link/useDeviceLinkDeviceList', () => ({
   useDeviceLinkDeviceList: () => [],
 }));
-vi.mock('@/lib/useCindyVersions', () => ({
-  useCindyVersions: () => ({ state: 'idle' }),
+vi.mock('@/lib/useAIbertVersions', () => ({
+  useAIbertVersions: () => ({ state: 'idle' }),
 }));
 
 const { Stub, voicePage, slowSection } = vi.hoisted(() => ({
@@ -120,7 +120,7 @@ vi.mock('../CollaborationSection', () => ({ CollaborationSection: Stub }));
 vi.mock('../NewChatDefaultPermissionSection', () => ({ NewChatDefaultPermissionSection: Stub }));
 vi.mock('../BuiltinToolsSection', () => ({ BuiltinToolsSection: Stub }));
 vi.mock('../ComputerUseSection', () => ({ ComputerUseSection: Stub }));
-vi.mock('../CindyMakeSection', () => ({ CindyMakeSection: Stub }));
+vi.mock('../AIbertMakeSection', () => ({ AIbertMakeSection: Stub }));
 vi.mock('../SettingsCatalogPanel', () => ({ SettingsCatalogPanel: Stub }));
 vi.mock('@/features/billing/BillingPage', () => ({
   BillingSettingsSection: ({ accountName }: { accountName?: string | null }) => (

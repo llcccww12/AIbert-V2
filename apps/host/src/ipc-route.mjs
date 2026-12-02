@@ -1,7 +1,7 @@
 /**
  * Generic route for registered desktop IPC channels: `POST /api/ipc/<channel>`.
  *
- * The registry (`@cindy/maker-shared/host-ipc-registry`) is the contract; this
+ * The registry (`@aibert/maker-shared/host-ipc-registry`) is the contract; this
  * module binds it to Node handlers and enforces admission in a fixed order:
  * caller audience, Host instance, registration, contract fingerprint, owner,
  * arguments. Results are dropped when the owner changes while a handler runs.
@@ -31,7 +31,7 @@ import {
   checkHostIpcValue,
   hostIpcFingerprint,
   isHostIpcOwnerStamp,
-} from '@cindy/maker-shared/host-ipc-registry';
+} from '@aibert/maker-shared/host-ipc-registry';
 import { parseTypedError, typedErrorStatus } from './typed-error.mjs';
 
 const reject = (status, code, message) => ({ status, body: { ok: false, error: { code, message } } });
@@ -55,7 +55,7 @@ function handlerFailure(error) {
  *   instanceId?: string,
  *   bindings: Record<string, (args: unknown[]) => unknown>,
  *   unsupported?: readonly string[],
- *   entries?: readonly import('@cindy/maker-shared/host-ipc-registry').HostIpcEntry[],
+ *   entries?: readonly import('@aibert/maker-shared/host-ipc-registry').HostIpcEntry[],
  *   readOwnerStamp: () => { dataOwnerId: string | null, ownerGeneration: number },
  *   isOwnerBoundaryPending?: () => boolean,
  *   log?: (event: { channel: string, caller: string, outcome: string, ms: number, detail?: string }) => void,

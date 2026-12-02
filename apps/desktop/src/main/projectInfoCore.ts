@@ -14,7 +14,7 @@ import {
   projectAliasComparisonKey,
   parseProjectDirectories,
   resolveProjectDirectories,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import {
   requireCanonicalProjectDirectory,
   validateProjectDirectories,
@@ -30,14 +30,14 @@ import {
   isProjectImage,
   isProjectImageDraft,
   resolveProjectIcon,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import { readProjectIcons, setProjectIcon } from './projectIconStore.js';
 import { getActiveDataOwnerPushStamp, isAppSessionBoundaryPending } from './appSessionState.js';
 import { normalizeProjectKey } from '../shared/projectKeys.js';
 import {
   validProjectIcon,
   type HostProjectAliasesSnapshot,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import * as core from './localDb/ipc/projectAliasesCore.js';
 import { getDbClient } from './localDb/client/current.js';
 import { requireObject, throwIpcError } from './utils/ipcValidate.js';

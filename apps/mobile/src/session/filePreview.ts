@@ -4,7 +4,7 @@ import {
   type RemoteFilePreviewKind,
   type RemoteTextFilePreviewResultLike,
   type TextFilePreviewState,
-} from '@cindy/maker-shared/file-preview';
+} from '@aibert/maker-shared/file-preview';
 
 export {
   basenameRemotePath,
@@ -16,7 +16,7 @@ export {
   type RemoteFilePreviewKind,
   type RemoteTextFilePreviewResultLike,
   type TextFilePreviewState,
-} from '@cindy/maker-shared/file-preview';
+} from '@aibert/maker-shared/file-preview';
 
 export function nonTextFilePreviewStatusText(kind: RemoteFilePreviewKind): string {
   return i18n.t(`files.presentation.preview.nonText.${kind}`);

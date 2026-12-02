@@ -14,13 +14,13 @@
  *   - buildScheduleInput:表单 → CreateScheduleInput(原 toInput 迁入)
  */
 
-import type { Schedule, CreateScheduleInput, PreRunPluginFailureAction, ScheduleTemplate, ScheduleWorkspaceKind, ScriptCapability } from '@cindy/maker-scheduler';
+import type { Schedule, CreateScheduleInput, PreRunPluginFailureAction, ScheduleTemplate, ScheduleWorkspaceKind, ScriptCapability } from '@aibert/maker-scheduler';
 import {
   effectiveSourceIdForModel,
   getModel,
   type AgentKind,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type { SessionReference } from '../../../../shared/sessionReference';
 import { PLUGIN_ENGINE_DEFAULT_MODEL, type PluginEngineSelection } from '@/lib/pluginEngineSelection';
 import { isPluginEngineEffort } from '../../../../shared/pluginEngines';
@@ -29,8 +29,8 @@ import {
   parseWebhookFormat,
   scheduleWebhookPreset,
   type ScheduleWebhookSource,
-} from '@cindy/maker-scheduler/webhook-formats';
-import type { SchedulePluginEventSource } from '@cindy/maker-scheduler/plugin-events';
+} from '@aibert/maker-scheduler/webhook-formats';
+import type { SchedulePluginEventSource } from '@aibert/maker-scheduler/plugin-events';
 import {
   githubItemUrl,
   gitlabIssueChangeEvents,
@@ -47,8 +47,8 @@ import {
   type GitlabIssueChange,
   type GitlabPluginIssueChange,
   type IssueChange,
-} from '@cindy/maker-scheduler/github-item';
-import { parseScheduleDeadline } from '@cindy/maker-shared/schedule-form';
+} from '@aibert/maker-scheduler/github-item';
+import { parseScheduleDeadline } from '@aibert/maker-shared/schedule-form';
 
 /** Effort 白名单 — 与 Phase 2 mapper enum 一致;UI 提交前的最后一道关卡。 */
 export const EFFORT_VALUES = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'] as const;
@@ -172,7 +172,7 @@ export interface ScheduleFormState {
   /** undefined = 这次编辑不涉及 Webhook，保存时不动已有配置。 */
   prEnabled?: boolean;
   prUrl?: string;
-  prChange?: import('@cindy/maker-scheduler/pr-trigger').PrChange;
+  prChange?: import('@aibert/maker-scheduler/pr-trigger').PrChange;
   webhookEnabled?: boolean;
   /** 逗号分隔的事件筛选，原样保留用户输入。 */
   webhookEvents?: string;

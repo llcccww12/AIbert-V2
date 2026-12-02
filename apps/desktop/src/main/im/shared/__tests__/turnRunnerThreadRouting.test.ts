@@ -14,8 +14,8 @@ import path from 'node:path';
 import { activateTelegramQuestionReply } from '../../../maker-ipc/telegramQuestionReply';
 import { readTelegramReplyMediaScope, readChannelToolScope } from '../channelToolScope';
 
-import type { AgentEvent, InteractionDecision, InteractionRequest, InteractionResolver, Session, SessionSendResult } from '@cindy/maker-core';
-import type { ChannelIM } from '@cindy/im';
+import type { AgentEvent, InteractionDecision, InteractionRequest, InteractionResolver, Session, SessionSendResult } from '@aibert/maker-core';
+import type { ChannelIM } from '@aibert/im';
 
 const mocks = vi.hoisted(() => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },

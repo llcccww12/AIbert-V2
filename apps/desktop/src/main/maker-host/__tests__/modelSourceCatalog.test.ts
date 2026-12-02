@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { mergeDiscoveredRuntimeModels, type CustomProviderConfig } from '@cindy/model-providers';
+import { mergeDiscoveredRuntimeModels, type CustomProviderConfig } from '@aibert/model-providers';
 
 describe('model source projection after a process restart', () => {
   it('withholds persisted sources until this process discovers them, including interrupted credential writes', async () => {

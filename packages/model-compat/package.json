@@ -1,8 +1,8 @@
 {
-  "name": "@cindy/model-compat",
+  "name": "@aibert/model-compat",
   "version": "0.0.0",
   "private": true,
-  "description": "Provider protocol compatibility with pinned OpenCodex modules and Cindy route policies.",
+  "description": "Provider protocol compatibility with pinned OpenCodex modules and AIbert route policies.",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

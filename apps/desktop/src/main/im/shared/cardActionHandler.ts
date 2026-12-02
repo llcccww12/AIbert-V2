@@ -20,14 +20,14 @@ import { withSendToSessionLock } from '../../maker-ipc/sendToSessionLock.js';
 import { imText } from './imText';
 import fs from 'node:fs';
 
-import type { ChannelIM, IMCardActionEvent } from '@cindy/im';
+import type { ChannelIM, IMCardActionEvent } from '@aibert/im';
 import {
   hasSessionPermissionUpdates,
   type Effort,
   type EngineKind,
   type InteractionDecision,
   type PermissionMode,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import { createLogger } from '../../logger';
 import { PluginEngineUnsupportedError } from '../../maker-host/engineKind';
@@ -59,7 +59,7 @@ import { startThreadControlFlow } from './controlFlow';
 import { bindingStore, executeDetach, type BindingAttachResult } from '../binding';
 import { generateTakeoverSummary } from './sessionSummary';
 import { imChatPermissionMode } from './chatOverrides';
-import { decodeFeishuLaneUserId, type IdentityKey } from '@cindy/im';
+import { decodeFeishuLaneUserId, type IdentityKey } from '@aibert/im';
 import {
   readModelRouteSnapshot,
   readPermissionMode,

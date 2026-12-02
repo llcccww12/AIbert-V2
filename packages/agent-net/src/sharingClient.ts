@@ -1,4 +1,4 @@
-import { MAX_CONTROL_BYTES, requestPayload, sharingIdentityPayload, stripTrailingSlashes } from '@cindy/agent-net-protocol';
+import { MAX_CONTROL_BYTES, requestPayload, sharingIdentityPayload, stripTrailingSlashes } from '@aibert/agent-net-protocol';
 import { concatBytes, decodeUtf8, fromBase64Url, toBase64Url, utf8 } from './portableBytes.js';
 import type { AgentNetSigner } from './portableClient.js';
 

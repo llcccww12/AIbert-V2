@@ -4,9 +4,9 @@
  *   - 一个账号：没过期的窗口里最紧的那个的剩余百分比——任何地方看到的数，都不比写两段(5 小时、周限)的地方更乐观。
  *   - 几个成员合成的一格(几个账号的供应商、一台电脑、一条路由)：成员各自那个数的平均；没有订阅余额的成员
  *     (按量计费、读不到)不算。平均会盖住个别用完的成员，所以这种格子的悬停卡片要逐个列出成员。
- *   - 变色用各端共用的那条规则(@cindy/maker-shared/quota-level：剩 30% 以下黄、10% 以下红)，不另设阈值。
+ *   - 变色用各端共用的那条规则(@aibert/maker-shared/quota-level：剩 30% 以下黄、10% 以下红)，不另设阈值。
  */
-import { quotaLevelFromRemaining, type QuotaLevel } from '@cindy/maker-shared/quota-level';
+import { quotaLevelFromRemaining, type QuotaLevel } from '@aibert/maker-shared/quota-level';
 
 const percent = (value: number): number => Math.round(Math.max(0, Math.min(100, value)));
 

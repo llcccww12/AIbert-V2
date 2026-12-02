@@ -1,4 +1,4 @@
-import { createDesktopOnlyConfirmationRequestId } from '../cindy-brain/desktopOnlyConfirmationProjection.js';
+import { createDesktopOnlyConfirmationRequestId } from '../plugin-runtime/desktopOnlyConfirmationProjection.js';
 import { MAKER_PUSH } from './channels.js';
 import { HOST_CONFIRM_TIMEOUT_MS } from './hostConfirmTiming.js';
 import type { McpSetupProposal, McpSetupRequest, McpSetupResult } from '../../shared/mcpSetup.js';

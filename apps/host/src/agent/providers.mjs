@@ -14,7 +14,7 @@ const HELD_MODELS = Object.freeze({
 });
 
 /** Refresh account facts only. The shared catalog owns provider projection.
- * @param {{ readProviders: (connected: boolean) => Promise<import('@cindy/model-providers').ProviderView[]>, fetchModels: (gateway: {endpoint: string, credential: string}) => Promise<any[]>, applyModels: (models: any[], options: {authoritative: boolean, preservePaymentRequiredRoutes?: boolean, suppressEmbeddingFallback?: boolean}) => void, readModels: () => readonly any[], markModelsUnknown?: () => void, readOwner?: () => { dataOwnerId: string | null, generation: number, pending: boolean }, applyPricedModels?: (models: any[], ownerId: string | undefined) => void, trackModelsSync?: (sync: Promise<unknown>) => void, isProfileHeld?: () => boolean }} deps
+ * @param {{ readProviders: (connected: boolean) => Promise<import('@aibert/model-providers').ProviderView[]>, fetchModels: (gateway: {endpoint: string, credential: string}) => Promise<any[]>, applyModels: (models: any[], options: {authoritative: boolean, preservePaymentRequiredRoutes?: boolean, suppressEmbeddingFallback?: boolean}) => void, readModels: () => readonly any[], markModelsUnknown?: () => void, readOwner?: () => { dataOwnerId: string | null, generation: number, pending: boolean }, applyPricedModels?: (models: any[], ownerId: string | undefined) => void, trackModelsSync?: (sync: Promise<unknown>) => void, isProfileHeld?: () => boolean }} deps
  *
  * `applyPricedModels` receives the XD price projection's input where the desktop's applyGatewayModels
  * replaces it (model-access/index.ts): a successful /models round and an account boundary (an empty

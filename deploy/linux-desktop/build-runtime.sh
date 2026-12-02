@@ -4,7 +4,7 @@ cd /workspace/source
 export TAR_OPTIONS=--no-same-owner
 # The production bundle exceeds a 6 GiB heap. Only this step uses the larger limit.
 export CI=1 NODE_OPTIONS=--max-old-space-size=12288
-export CINDY_AUTH_REGION=cn VITE_CINDY_AUTH_REGION=cn
+export AIBERT_AUTH_REGION=cn VITE_AIBERT_AUTH_REGION=cn VITE_ALBERT_BRAND=1
 test -n "${APP_VERSION:-}"
 export PATH=/workspace/sysroot/usr/bin:$PATH
 # The release builds its GNOME input backend using the base image's GIO package.
@@ -28,11 +28,11 @@ node /workspace/recipe/stage-cloud-overlays.mjs
 pnpm --filter desktop package --platform=linux --arch=x64
 # A failed child process can still leave a successful wrapper exit, so require
 # the package before staging runtime assets.
-test -x apps/desktop/out/Cindy-linux-x64/Cindy
-test -s apps/desktop/out/Cindy-linux-x64/resources/app.asar
+test -x apps/desktop/out/AIbert-linux-x64/AIbert
+test -s apps/desktop/out/AIbert-linux-x64/resources/app.asar
 mkdir -p /workspace/artifact
-test ! -e /workspace/artifact/cindy
-cp -a apps/desktop/out/Cindy-linux-x64 /workspace/artifact/cindy
+test ! -e /workspace/artifact/aibert
+cp -a apps/desktop/out/AIbert-linux-x64 /workspace/artifact/aibert
 python3 /workspace/recipe/stage-runtime-agents.py /workspace/source /workspace/artifact
 chmod -R a+rX /workspace/artifact
 printf 'CLOUD_PACKAGE_COMPLETE\n'

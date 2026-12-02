@@ -1,4 +1,4 @@
-import { parsePluginAuthorizationResult, type PluginOauthCallback } from "@cindy/device-link";
+import { parsePluginAuthorizationResult, type PluginOauthCallback } from "@aibert/device-link";
 export interface MobileLoopbackRequest { url: string; callbackUrl: string; state: string }
 export interface MobileLoopbackNative {
   start(options: { id: string; callbackUrl: string; state: string; expiresAt: number }): Promise<void>;

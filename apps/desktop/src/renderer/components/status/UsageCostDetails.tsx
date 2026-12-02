@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { usageCostTotals, type UsageCostRow } from '@cindy/maker-shared/usage-cost-details';
+import { usageCostTotals, type UsageCostRow } from '@aibert/maker-shared/usage-cost-details';
 import { formatTurnCostMoney } from '@/lib/usageFormat';
 
 const subtotalKinds = ['actual-cost', 'value-estimate'] as const;

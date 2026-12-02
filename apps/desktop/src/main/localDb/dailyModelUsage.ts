@@ -1,5 +1,5 @@
 import type { UsageAttribution } from './worker/opHandlers/modelUsageTx.js';
-import type { EngineKind } from '@cindy/maker-core';
+import type { EngineKind } from '@aibert/maker-core';
 import { sql } from 'drizzle-orm';
 
 import {

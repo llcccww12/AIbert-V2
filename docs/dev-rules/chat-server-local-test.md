@@ -29,7 +29,7 @@ XDT_CDP_PORT=9238 pnpm restart:desktop:remote --region=global -- --isolated=chat
 XDT_CDP_PORT=9239 pnpm restart:desktop:remote --region=global -- --isolated=chat-server-peer --wait-ready
 ```
 
-每条命令须在对应 worktree 执行，成功须返回 `DESKTOP_DEV_VERDICT=ready`。数据目录分别是 `CindyGlobal-dev2-chat-server` 和 `CindyGlobal-dev2-chat-server-peer`。启动遵守当次用户授权；不从正式 profile 复制账户、数据库或模型凭证。
+每条命令须在对应 worktree 执行，成功须返回 `DESKTOP_DEV_VERDICT=ready`。数据目录分别是 `AIbertGlobal-dev2-chat-server` 和 `AIbertGlobal-dev2-chat-server-peer`。启动遵守当次用户授权；不从正式 profile 复制账户、数据库或模型凭证。
 
 由用户通过正常界面登录两个不同账号。国内外、个人与企业账号均可互相邀请，不要求同一区域或同一组织。每个账号由自己的认证服务验证；服务端身份包含 issuer，防止不同认证域编号碰撞。两个独立 profile 拥有不同设备身份，但不能据此宣称已验证两台物理设备或手机直连。
 

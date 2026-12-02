@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import type { IMMessageEvent, ImOutputDriver, TextChannelIM } from '@cindy/im';
+import type { IMMessageEvent, ImOutputDriver, TextChannelIM } from '@aibert/im';
 import type { QuestionControls } from '../../maker-ipc/interactionRouter';
 import { createQuestionCard, type QuestionRequest } from './questionCard';
 import { imText } from './imText';

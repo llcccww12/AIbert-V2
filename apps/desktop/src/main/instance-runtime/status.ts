@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { InstanceConfig } from "./config.js";
-import type { PluginOauthPublicIdentity } from '@cindy/device-link';
+import type { PluginOauthPublicIdentity } from '@aibert/device-link';
 import { AUTH_RECOVERY_CAPABILITIES } from "./auth-recovery.js";
 
 export type InstanceReadiness = Record<

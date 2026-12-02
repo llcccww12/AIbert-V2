@@ -26,7 +26,7 @@ vi.mock('@/session/incomingShareNative', () => ({ getShareContainerUri: () => fs
 
 const week = 7 * 24 * 60 * 60 * 1000;
 const now = 10 * week;
-const name = 'cindy-share-12345678-1234-1234-1234-123456789abc';
+const name = 'aibert-share-12345678-1234-1234-1234-123456789abc';
 
 describe('incoming share copy expiry', () => {
   beforeEach(() => {
@@ -51,7 +51,7 @@ describe('incoming share copy expiry', () => {
 
   it('never deletes unrelated directories, plain files, or entries of unknown or future age', async () => {
     fs.roots.sharing = { list: () => [
-      new fs.Directory('Library', 1), new fs.Directory('cindy-share-not-a-uuid', 1),
+      new fs.Directory('Library', 1), new fs.Directory('aibert-share-not-a-uuid', 1),
       new fs.Directory(`prefix-${name}`, 1), new fs.Directory(`${name}/nested`, 1),
       { name, uri: 'file:///original.pdf', info: () => ({ creationTime: 1 }) },
       ...[undefined, NaN, Infinity, 0, now + week].map((created) => new fs.Directory(name, created)),
@@ -75,9 +75,9 @@ describe('incoming share copy expiry', () => {
   // 依据：Android 无 appleSharedContainers 且 ext4/F2FS 下 creationTime 常为 null；缺口：原测试仅覆盖 iOS App Group + creationTime；
   // 最小反例：仅存在 Android containerUri 且 creationTime=undefined、modificationTime=now-week 时须清理过期目录并保留新鲜目录。
   it('reclaims expired Android share directories using modificationTime when creationTime is unavailable', async () => {
-    fs.containerUri = 'file:///data/user/0/com.xd.cindy/files/cindy-incoming-share';
+    fs.containerUri = 'file:///data/user/0/com.aibert.mobile/files/aibert-incoming-share';
     const expired = new fs.Directory(name, undefined, now - week);
-    const fresh = new fs.Directory('cindy-share-abcdefab-1234-1234-1234-123456789abc', undefined, now - week + 1);
+    const fresh = new fs.Directory('aibert-share-abcdefab-1234-1234-1234-123456789abc', undefined, now - week + 1);
     fs.listings.set(fs.containerUri, [expired, fresh]);
     await cleanupExpiredIncomingShares(now);
     expect(fs.delete).toHaveBeenCalledExactlyOnceWith(expired.uri, { idempotent: true });

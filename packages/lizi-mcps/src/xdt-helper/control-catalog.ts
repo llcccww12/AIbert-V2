@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
@@ -26,9 +26,9 @@ const domains = [
   ['accounts-and-mobile', '账号与手机', '账号连接和手机自身的本地设置'],
 ] as const;
 const setting = (key: string, domain: string, title: string, summary: string, section: string, aliases: string[], reset = true): Control =>
-  ({ key, domain, title, summary, section, aliases, server: 'cindy_helper', tools: ['get_app_settings', 'update_app_settings', ...(reset ? ['reset_app_settings'] : [])] });
+  ({ key, domain, title, summary, section, aliases, server: 'aibert_helper', tools: ['get_app_settings', 'update_app_settings', ...(reset ? ['reset_app_settings'] : [])] });
 const helper = (key: string, domain: string, title: string, summary: string, tools: string[], aliases: string[], notes?: string): Control =>
-  ({ key, domain, title, summary, tools, aliases, notes, server: 'cindy_helper' });
+  ({ key, domain, title, summary, tools, aliases, notes, server: 'aibert_helper' });
 const nativeSearchPhrases: Record<string, readonly string[] | undefined> = {
   'native.send_to_session': [
     '给共享任务发消息', '向共享任务发送消息', '发给别人共享的任务', 'message a shared task', 'send to shared task',
@@ -47,7 +47,7 @@ export const CONTROL_CATALOG: readonly Control[] = [
   helper('devices.remote-consent', 'devices', '远程控制授权请求', '请求同账号在线电脑弹出本机确认窗口，由用户开启持续有效的远程控制设置。', ['request_remote_control'], ['远程控制', '授权', '弹窗', 'remote control', 'consent'], '使用 list_machines 的精确设备 ID；只有目标电脑返回 enabled 才能继续原操作。拒绝、超时或旧版无响应不代表同意。'),
   setting('application.preferences', 'application', '语言、主题与通知', '发送快捷键、链接打开方式、动效、消息导航和首页偏好。', 'preferences', ['language', 'theme', 'notification', '语言', '主题', '通知', '快捷键', '动效', '链接'], false),
   setting('appearance.wallpaper', 'appearance', '字体与内置壁纸', '字体、字号、窗口缩放、内置壁纸及效果；自定义图片导入另查 appearance.assets。', 'appearance', ['wallpaper', 'font', '壁纸', '背景', '字体', '字号', '缩放']),
-  helper('appearance.themes', 'appearance', '导入主题包', `将 .cindy 主题包导入当前 ${BRAND_NAME} 并刷新主题列表；同 ID 更新。切换与回读用 application.preferences。`, ['import_theme_package'], ['theme', '主题', '导入主题', '安装主题', '主题包', 'cindy'], '仅本机任务；沿用当前任务的文件权限，不安装插件、不自动切换主题。'),
+  helper('appearance.themes', 'appearance', '导入主题包', `将 .aibert 主题包导入当前 ${BRAND_NAME} 并刷新主题列表；同 ID 更新。切换与回读用 application.preferences。`, ['import_theme_package'], ['theme', '主题', '导入主题', '安装主题', '主题包', 'aibert'], '仅本机任务；沿用当前任务的文件权限，不安装插件、不自动切换主题。'),
   setting('projects.git-safety', 'projects', 'Git 安全快照', 'Git 自动快照开关。', 'git-safety', ['git', '快照']),
   setting('tasks.goal-defaults', 'tasks', '目标模式默认限制', '以后启动目标模式的轮数、token 预算与无进展限制。', 'goal-defaults', ['goal', '目标模式', '预算']),
   setting('runtimes.resources', 'runtimes-and-storage', '运行资源', '命令并发、进程优先级、工具链线程。', 'agent-resources', ['resource', '并发', '资源', '线程']),
@@ -60,14 +60,14 @@ export const CONTROL_CATALOG: readonly Control[] = [
   helper('teammates.profile', 'teammates', '当前伙伴资料与模型', '修改当前调用任务绑定的伙伴资料和模型链。', ['get_teammate_state', 'update_teammate_profile', 'configure_teammate_voice', 'configure_teammate_imessage_group'], ['teammate', 'companion', 'bot', '伙伴', '人设', '伙伴模型', '伙伴默认模型', '语音', '音色', 'iMessage', '消息平台', '接管群'], '仅绑定该伙伴的任务可用；不是任意 botId 管理接口。使用 expectedVersion；运行中切模遵循原安全边界。'),
   helper('teammates.capabilities', 'teammates', '伙伴能力与技能', '查询并选择当前伙伴的 Skill、MCP、工具和特性。', ['find_teammate_capabilities', 'set_teammate_capability', 'list_teammate_skills', 'restore_teammate_standard_skills', 'remove_teammate_personal_skill', 'read_teammate_skill', 'save_teammate_skill'], ['伙伴能力', '伙伴技能', 'capability']),
   helper('teammates.management', 'teammates', '伙伴创建与管理入口', '发现伙伴与主力电脑；本机工作区可再次迁移或搬回默认位置；创建及管理能力依当前身份。', ['create_teammate', 'list_agents', 'get_teammate_home', 'move_teammate_home', 'teammate_workspace_migration'], ['创建伙伴', '主力电脑', '伙伴设置', '迁移', '工作区', '磁盘']),
-  { key: 'automations.schedule', domain: 'automations', title: '自动化设置与运行', summary: '时间、时区、模型、脚本、位置、暂停与恢复。', aliases: ['automation', 'schedule', 'cron', '自动化', '定时', '时间'], server: 'cindy_scheduler', tools: ['schedule_list', 'schedule_get', 'schedule_update', 'schedule_create', 'schedule_pause', 'schedule_resume', 'schedule_run_now', 'schedule_list_models'], notes: 'intervalMs 非空时优先于 cronExpr；改时间需同时核对时区和 nextFireAt。保存不会立即运行；run_now 是独立动作。' },
+  { key: 'automations.schedule', domain: 'automations', title: '自动化设置与运行', summary: '时间、时区、模型、脚本、位置、暂停与恢复。', aliases: ['automation', 'schedule', 'cron', '自动化', '定时', '时间'], server: 'aibert_scheduler', tools: ['schedule_list', 'schedule_get', 'schedule_update', 'schedule_create', 'schedule_pause', 'schedule_resume', 'schedule_run_now', 'schedule_list_models'], notes: 'intervalMs 非空时优先于 cronExpr；改时间需同时核对时区和 nextFireAt。保存不会立即运行；run_now 是独立动作。' },
   helper('projects.management', 'projects', '项目管理', '查询、创建、修改和删除项目；可跨电脑按名称自动分配目录、从 GitHub/GitLab 链接克隆，设置名称、图标与项目目录，并查询自动图标与来源。', ['list_projects', 'create_project', 'rename_project', 'get_project_icon', 'get_project_info', 'update_project_info', 'remove_project'], ['project', '项目', '工作目录']),
   helper('tasks.shared-progress', 'groups-and-sharing', '查看共享任务进度', '使用已加入的共享任务链接，读取同事任务的最新运行状态和对话记录。', ['get_shared_task_progress'], ['共享任务', '同事共享', '复制任务链接', '分析任务', '监控进度', '跟进进度', 'shared task', 'monitor progress']),
   helper('tasks.runtime', 'tasks', '任务运行设置', '本机当前/指定任务的 Harness、模型、权限、运行状态及暂停、恢复、重试、压缩。', ['get_session_runtime', 'set_session_runtime', 'get_current_session_id', 'control_session'], ['task', 'session', '任务', '思考', '权限', 'harness', '暂停', '恢复', '重试', '压缩', 'pause', 'resume', 'retry', 'compact']),
   helper('tasks.organization', 'tasks', '归档、置顶与稍后处理', '批量归档与取消归档、置顶与取消置顶、稍后处理与取回任务；均可逆、不删数据。默认本机，也可操作同账号另一台电脑上的任务。', ['archive_sessions', 'unarchive_sessions', 'pin_sessions', 'unpin_sessions', 'snooze_sessions'], ['归档', '取消归档', '恢复归档', '置顶', '取消置顶', '稍后处理', '取回', '任务', '会话', 'archive', 'unarchive', 'restore', 'pin', 'unpin', 'snooze', 'task', 'session'], '每批最多 50 个，一次只接受一台电脑的任务；跨电脑传 deviceId::sessionId（来自 list_sessions）。远程按顺序写入，结果不明时先查询状态，不自动重发。闲置任务的自动归档设置见 tasks.auto-archive。'),
   helper('tasks.lifecycle', 'tasks', '删除、分叉与回退', '删除明确任务，从指定消息分叉或恢复检查点，沿用宿主历史与运行清理。', ['delete_session', 'fork_session', 'rewind_session'], ['删除任务', '分叉', '回退', '检查点', 'delete task', 'fork', 'rewind'], '删除与回退风险固定为逐次确认；跨电脑使用 deviceId::sessionId，结果不明时先查询，不能自动重发。'),
-  { key: 'devices.ssh', domain: 'devices', title: 'SSH 连接与设备名字', summary: 'SSH 主机的查询、创建、改名、修改和移除。', aliases: ['ssh', '主机', '设备名字', '设备名', '改名'], server: 'cindy_ssh', tools: ['ssh_list_hosts', 'ssh_add_host', 'ssh_update_host', 'ssh_remove_host', 'ssh_reload_config'], notes: '显示名与连接 alias 区分；改名不修改远端机器 hostname。' },
-  { key: 'tools.plugins', domain: 'tools-and-extensions', title: '插件及插件自身设置', summary: '按插件实时详情、手册和工具查询；保留 namespace 与实例身份。', aliases: ['plugin', '插件'], delegate: { server: 'cindy', tool: 'ghost_list', args: {} } },
+  { key: 'devices.ssh', domain: 'devices', title: 'SSH 连接与设备名字', summary: 'SSH 主机的查询、创建、改名、修改和移除。', aliases: ['ssh', '主机', '设备名字', '设备名', '改名'], server: 'aibert_ssh', tools: ['ssh_list_hosts', 'ssh_add_host', 'ssh_update_host', 'ssh_remove_host', 'ssh_reload_config'], notes: '显示名与连接 alias 区分；改名不修改远端机器 hostname。' },
+  { key: 'tools.plugins', domain: 'tools-and-extensions', title: '插件及插件自身设置', summary: '按插件实时详情、手册和工具查询；保留 namespace 与实例身份。', aliases: ['plugin', '插件'], delegate: { server: 'aibert', tool: 'ghost_list', args: {} } },
   helper('tools.mcp', 'tools-and-extensions', '连接 MCP', '使用宿主的 MCP 配置表单。', ['request_mcp_setup'], ['mcp', '外部工具']),
   helper('tools.skills', 'tools-and-extensions', 'Skill 管理', '按当前宿主提供的 Skill 能力发现。', ['search_skills', 'start_skill_learning', 'publish_skill'], ['skill', '技能']),
   helper('runtimes.pi', 'runtimes-and-storage', 'Pi 托管运行环境', '读取版本、检查和安装托管 Pi；复用现有内核管理器。', ['get_pi_runtime', 'update_pi_runtime'], ['pi', '升级 pi', '更新 pi', '运行环境'], '更新不是改 JSON；正在运行的进程与后续任务使用版本分别报告。'),
@@ -112,7 +112,7 @@ const stem = (word: string): string => {
  * Relevance of each item to a free-text query, by words rather than by the whole string.
  *
  * 2026-11-28: “archive session task” and “归档任务 archive session” both returned only
- * tasks.runtime, so an agent told the user Cindy had no archive tool. The whole query was
+ * tasks.runtime, so an agent told the user AIbert had no archive tool. The whole query was
  * compared as one string: `archive_sessions` neither contains it nor is contained by it, and
  * the common words “task” / “session” / “任务” outscored everything else.
  *
@@ -188,12 +188,12 @@ export function createControlReader(deps: Deps) {
     if (deps.local?.() === false && (control.section || control.key === 'models.configuration' || control.key === 'runtimes.pi' || control.key === 'appearance.themes'))
       return { tools: [] as ToolInfo[], reason: 'requires_local_task' };
     if (!control.server) return { tools: [] as ToolInfo[], reason: 'not_exposed' };
-    if (control.server === 'cindy_helper') {
+    if (control.server === 'aibert_helper') {
       const tools = (control.tools ?? []).map(name => localTool(name, detail, allowed)).filter((tool): tool is ToolInfo => !!tool);
       return { tools, reason: tools.length ? 'available' : 'unavailable_in_context' };
     }
     if (!deps.readRuntime) return { tools: [] as ToolInfo[], reason: 'runtime_discovery_unavailable' };
-    const runtime = payload(await deps.readRuntime({ server: control.server, category: control.server === 'cindy_scheduler' ? 'scheduler' : 'ssh' }).catch(() => undefined));
+    const runtime = payload(await deps.readRuntime({ server: control.server, category: control.server === 'aibert_scheduler' ? 'scheduler' : 'ssh' }).catch(() => undefined));
     if (!runtime?.ok) return { tools: [] as ToolInfo[], reason: 'unavailable_in_context' };
     const discovery = payload(runtime.discovery);
     const all = Array.isArray(discovery?.tools) ? discovery.tools as ToolInfo[] : [];
@@ -211,14 +211,14 @@ export function createControlReader(deps: Deps) {
     if (query.category && !domains.some(([id]) => id === query.category)) return error('UNKNOWN_DOMAIN', '请查询 control 目录取得领域 ID。');
     // New registered helper operations stay searchable without adding another
     // prompt paragraph or waiting for a hand-written product topic.
-    const represented = new Set(CONTROL_CATALOG.filter(item => item.server === 'cindy_helper').flatMap(item => item.tools ?? []));
+    const represented = new Set(CONTROL_CATALOG.filter(item => item.server === 'aibert_helper').flatMap(item => item.tools ?? []));
     const nativeDomains: Record<string, string> = { settings: 'application', bots: 'teammates', control: 'tasks', history: 'tasks', handoff: 'tasks', skills: 'tools-and-extensions', app_update: 'application' };
     const allowed = await deps.allowedNames();
     const native = deps.registry.list().filter(tool => !represented.has(tool.name) && allowed.has(tool.name))
       .map(tool => helper(`native.${tool.name}`, nativeDomains[tool.category] ?? 'application', tool.name,
         tool.description.slice(0, 180), [tool.name], [tool.name]));
     const catalog = [...CONTROL_CATALOG, ...native];
-    const next = (key: string) => ({ server: 'cindy_helper', tool: 'list_tools', args: { key } });
+    const next = (key: string) => ({ server: 'aibert_helper', tool: 'list_tools', args: { key } });
     if (query.key) {
       if (query.cursor) return error('INVALID_ARGS', '单项详情不接受列表游标。');
       const control = catalog.find(item => item.key === query.key);
@@ -231,14 +231,14 @@ export function createControlReader(deps: Deps) {
       const operations = found.tools.map(tool => ({ name: tool.name, description: query.operation ? tool.description : tool.description.slice(0, 180),
         call: { server: control.server, tool: 'call_tool', args: { name: tool.name, ...(control.section ? { args: { section: control.section } } : {}) } },
         ...(query.operation ? { inputSchema: tool.inputSchema, schemaComplete: !!tool.inputSchema }
-          : { describe: { server: 'cindy_helper', tool: 'call_tool', args: { name: 'get_capabilities', args: { scope: 'control', key: control.key, operation: tool.name } } } }),
+          : { describe: { server: 'aibert_helper', tool: 'call_tool', args: { name: 'get_capabilities', args: { scope: 'control', key: control.key, operation: tool.name } } } }),
       }));
       return { ok: true, control: { key: control.key, domain: control.domain, kind: control.section ? 'settings' : 'operations', title: control.title, summary: control.summary, availability: found.reason,
         scope: '以原生工具 schema 和目标端结果为准；默认本机，不代表发消息的手机。',
         ...(control.notes ? { notes: control.notes } : {}), operations,
         missingOperations: (scoped.tools ?? []).filter(name => !found.tools.some(tool => tool.name === name)),
         definitionRevision: hash([control, operations]),
-        ...(control.section ? { settingsSchema: { server: 'cindy_helper', tool: 'call_tool', args: { name: 'get_app_settings', args: { section: control.section } } } } : {}),
+        ...(control.section ? { settingsSchema: { server: 'aibert_helper', tool: 'call_tool', args: { name: 'get_app_settings', args: { section: control.section } } } } : {}),
         recovery: '恢复默认、撤销和外部操作恢复以领域声明为准；本目录不提供全局事务或回滚。',
       } };
     }

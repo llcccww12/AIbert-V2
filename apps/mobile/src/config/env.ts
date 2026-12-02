@@ -8,13 +8,13 @@ import {
   type ClientEndpointMap,
   type ClientEndpointRegion,
   type RealmManifestBaseUrls,
-} from '@cindy/maker-shared/client-endpoints';
+} from '@aibert/maker-shared/client-endpoints';
 
 import type { LoginMessageKey } from '@/auth/loginMessages';
-import { MOBILE_ALBERT_BRAND, MOBILE_LINK_IDENTITY } from './branding';
+import { MOBILE_SOURCE_PREVIEW, mobileAppScheme } from './branding';
 import { resolveMobileEndpointManifest } from './endpointManifestLoader';
 
-export type CindyAuthRegion = 'cn' | 'global' | 'dev';
+export type MobileAuthRegion = 'cn' | 'global' | 'dev';
 
 export interface MobileGoogleConfig {
   webClientId: string;
@@ -25,18 +25,18 @@ export interface MobileGoogleConfig {
 const configuredExpoExtra =
   (Constants.expoConfig?.extra as {
     xdtProductionEnv?: Record<string, string>;
-    cindy?: {
+    aibert?: {
       regionConfigSource?: string;
       google?: Partial<MobileGoogleConfig>;
     };
   } | null) ?? {};
 const configuredBuildEnv = (configuredExpoExtra.xdtProductionEnv ??
   {}) as Record<string, string>;
-const configuredRegionGoogle = configuredExpoExtra.cindy?.google;
+const configuredRegionGoogle = configuredExpoExtra.aibert?.google;
 
 // Expo only inlines static property reads; Hermes has no runtime shell env.
 const configuredPublicEnv = {
-  EXPO_PUBLIC_CINDY_AUTH_REGION: process.env.EXPO_PUBLIC_CINDY_AUTH_REGION,
+  EXPO_PUBLIC_AIBERT_AUTH_REGION: process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION,
   EXPO_PUBLIC_CINDY_AUTH_BASE_URL: process.env.EXPO_PUBLIC_CINDY_AUTH_BASE_URL,
   EXPO_PUBLIC_XDT_DEVICE_LINK_API_BASE_URL:
     process.env.EXPO_PUBLIC_XDT_DEVICE_LINK_API_BASE_URL,
@@ -49,19 +49,17 @@ const configuredPublicEnv = {
 };
 
 function configuredValue(key: keyof typeof configuredPublicEnv): string {
-  if (MOBILE_ALBERT_BRAND) return '';
+  if (MOBILE_SOURCE_PREVIEW) return '';
   return configuredPublicEnv[key]?.trim() || configuredBuildEnv[key]?.trim() || '';
 }
 
-export const AUTH_REGION: CindyAuthRegion = (() => {
-  const value = configuredValue('EXPO_PUBLIC_CINDY_AUTH_REGION');
+export const AUTH_REGION: MobileAuthRegion = (() => {
+  const value = configuredValue('EXPO_PUBLIC_AIBERT_AUTH_REGION');
   return value === 'global' ? 'global' : value === 'dev' ? 'dev' : 'cn';
 })();
 export const BUILD_AUTH_REGION: ClientEndpointRegion =
   AUTH_REGION === 'global' ? 'global' : 'cn';
-export const APP_SCHEME = MOBILE_ALBERT_BRAND ? MOBILE_LINK_IDENTITY.primaryScheme : { cn: 'cindycn', global: 'cindy', dev: 'cindydev' }[
-  AUTH_REGION
-];
+export const APP_SCHEME = mobileAppScheme(AUTH_REGION);
 export const MOBILE_REDIRECT_URL = `${APP_SCHEME}://auth`;
 
 // __DEV__ 端点初值来源:metro 构建期按 AUTH_REGION 把仓内
@@ -72,7 +70,7 @@ export const MOBILE_REDIRECT_URL = `${APP_SCHEME}://auth`;
 // prod(非 __DEV__)此处为空:生效端点由启动闸门拉取的 endpoint.json 回填
 // live binding,闸门放行前业务树不挂载,初值空串不会被真实消费。
 const DEV_MANIFEST_PARSED = (() => {
-  if (!__DEV__ || MOBILE_ALBERT_BRAND) return null;
+  if (!__DEV__ || MOBILE_SOURCE_PREVIEW) return null;
   const manifestPath = {
     cn: 'config/endpoint.json',
     global: 'config/endpoint.global.json',
@@ -158,9 +156,9 @@ export function resolveEnvFlag(value: string | undefined): boolean {
 }
 
 export const MOBILE_VISUAL_MOCK_ENABLED =
-  MOBILE_ALBERT_BRAND || (__DEV__ && resolveEnvFlag(process.env.EXPO_PUBLIC_CINDY_MOBILE_VISUAL_MOCK));
+  MOBILE_SOURCE_PREVIEW || (__DEV__ && resolveEnvFlag(process.env.EXPO_PUBLIC_CINDY_MOBILE_VISUAL_MOCK));
 
-export const MOBILE_VISUAL_MOCK_REALDATA_URL = __DEV__ && !MOBILE_ALBERT_BRAND
+export const MOBILE_VISUAL_MOCK_REALDATA_URL = __DEV__ && !MOBILE_SOURCE_PREVIEW
   ? process.env.EXPO_PUBLIC_CINDY_MOBILE_REALDATA_URL?.trim() || ''
   : '';
 
@@ -233,7 +231,7 @@ export function resolveMobileGoogleConfig(
 }
 
 const GOOGLE_CONFIG = resolveMobileGoogleConfig(
-  configuredExpoExtra.cindy?.regionConfigSource === 'self-host-regions',
+  configuredExpoExtra.aibert?.regionConfigSource === 'self-host-regions',
   configuredRegionGoogle,
   {
     EXPO_PUBLIC_CINDY_GOOGLE_WEB_CLIENT_ID:
@@ -249,7 +247,7 @@ export const GOOGLE_IOS_CLIENT_ID = GOOGLE_CONFIG.iosClientId;
 export const GOOGLE_IOS_URL_SCHEME = GOOGLE_CONFIG.iosUrlScheme;
 /** 微信配置只属于国内构建；与原生插件选择同源，不受登录后的组织区域影响。 */
 export function resolveMobileWechatConfig(
-  region: CindyAuthRegion,
+  region: MobileAuthRegion,
   env: {
     EXPO_PUBLIC_CINDY_WECHAT_APP_ID?: string;
     EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK?: string;
@@ -429,7 +427,7 @@ export const MOBILE_VOICE_LITELLM_BASE_URL =
 export const ENDPOINT_MANIFEST_BASE_URL = configuredValue(
   'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL',
 ).replace(/\/+$/, '');
-export const ENDPOINT_MANIFEST_PEER_BASE_URL = MOBILE_ALBERT_BRAND ? '' : (
+export const ENDPOINT_MANIFEST_PEER_BASE_URL = MOBILE_SOURCE_PREVIEW ? '' : (
   // Expo/Metro 只内联静态属性访问；不能改回 configuredValue(dynamicKey)。
   process.env.EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL?.trim() ||
   configuredBuildEnv.EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL?.trim() ||
@@ -628,7 +626,7 @@ export let OTA_SERVER_BASE_URL = '';
 // 真实更新地址只来自 endpoint 清单,不能拿它反推包身份,否则会破坏 EAS / 自建两条线隔离。
 // EXPO_PUBLIC_ 前缀保证该标志会被 inline 进 JS bundle,
 // 与包的真实身份严格对齐。
-export const IS_OTA_SELFHOST = !MOBILE_ALBERT_BRAND && process.env.EXPO_PUBLIC_XDT_OTA_SELFHOST === '1';
+export const IS_OTA_SELFHOST = !MOBILE_SOURCE_PREVIEW && process.env.EXPO_PUBLIC_XDT_OTA_SELFHOST === '1';
 
 // 二级版本号:本次自建线打包所配对的桌面产品线版本(如 `0.0.147`)。仅自建线发版脚本
 // 会经 selfhostEnv() 注入该值(取自桌面 CDN manifest 的当前版本),EAS beta/prod 不注入。

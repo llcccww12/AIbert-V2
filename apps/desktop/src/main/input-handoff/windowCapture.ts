@@ -1,6 +1,6 @@
 import { nativeImage, screen, systemPreferences, type NativeImage } from 'electron';
 import { photographMacWindow } from '../remote-desktop/nativeCapture.js';
-import { INPUT_HANDOFF_PICTURE_MAX_BYTES } from '@cindy/device-link';
+import { INPUT_HANDOFF_PICTURE_MAX_BYTES } from '@aibert/device-link';
 import type { FoundQr, WindowCapture, WindowCaptureError } from './types.js';
 
 /** Longest side sent to the owner: legible on a phone, small enough for one sealed offer. */

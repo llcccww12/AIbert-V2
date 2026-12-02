@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { parseSharedTaskInvitationIntent, type SharedTaskInvitationIntent } from '@cindy/device-link';
+import { parseSharedTaskInvitationIntent, type SharedTaskInvitationIntent } from '@aibert/device-link';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
-import { buildAgentNetSharingInvitation, parseAgentNetSharingInvitation } from '@cindy/agent-net/portable';
+import { buildAgentNetSharingInvitation, parseAgentNetSharingInvitation } from '@aibert/agent-net/portable';
 
 let pending: (SharedTaskInvitationIntent & { expiresAt: number; link?: string }) | null = null;
 let stopWatching: (() => void) | undefined;

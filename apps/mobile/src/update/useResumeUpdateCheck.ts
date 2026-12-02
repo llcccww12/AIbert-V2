@@ -21,7 +21,7 @@ import { createResumeUpdateChecker } from './resumeUpdateCheck';
 import { downloadAndroidBundleUpdate, promptBundleUpdate } from './useBundleUpdatePrompt';
 import { resolveUpdateChannelForDevice } from './canaryChannelStore';
 import { runSelfHostedOtaRequest } from './otaRequestCoordinator';
-import type { UpdateChannel } from '@cindy/maker-shared/update-channel';
+import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 
 export function useResumeUpdateCheck(
   channel: UpdateChannel = resolveUpdateChannelForDevice(),

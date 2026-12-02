@@ -3,7 +3,7 @@ export {
   isResponsesImageContentPartType,
   isUnsupportedResponsesImageErrorPayload,
   UnsupportedResponsesFeatureError
-} from '@cindy/model-compat';
+} from '@aibert/model-compat';
 export type {
   ResponsesInputTextPart,
   ResponsesInputImagePart,
@@ -41,4 +41,4 @@ export type {
   ChatBridgeProviderConfig,
   ChatBridgeHandleArgs,
   ResponsesChatBridgeHandler
-} from '@cindy/model-compat';
+} from '@aibert/model-compat';

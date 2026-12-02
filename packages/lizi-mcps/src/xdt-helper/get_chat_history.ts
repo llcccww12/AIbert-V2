@@ -12,8 +12,8 @@
  *  - 默认排除 rewindAt IS NOT NULL 的软删消息, includeRewound=true 时全量返
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
-import { redactSensitiveTextDeep } from '@cindy/maker-shared/error-redaction';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import { redactSensitiveTextDeep } from '@aibert/maker-shared/error-redaction';
 import { z } from 'zod';
 
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
@@ -94,7 +94,7 @@ const DESCRIPTION = [
   '  - messages: 数组, 每行字段 id / sessionId / role / content(已 JSON 解析) / createdAt(ISO);',
   '    可选字段: clientId（源记录提供时返回）/ toolUseId / agentMeta(已 JSON 解析) / rewindAt(ISO)。',
   '  要拿某条 message 的 workdir / agentKind / title, 用 sessions[message.sessionId] 查。',
-  '【用户消息链接】取目标用户消息的 clientId，在原 sessionUrl 上设置 message 查询参数并保留 device 等现有参数，例如 cindy://session/s1?device=d1&message=c1。',
+  '【用户消息链接】取目标用户消息的 clientId，在原 sessionUrl 上设置 message 查询参数并保留 device 等现有参数，例如 aibert://session/s1?device=d1&message=c1。',
   '  示例：const url = new URL(sessionUrl); url.searchParams.set("message", clientId); 使用 url.href。clientId 缺失时引用原任务链接。消息行 id 和 agentMeta.uuid 不能用作消息锚点。',
   '',
   '【分页】游标分页, 默认 200/次, 最大 1000。串联 nextCursor 多次调用拿全量, 信息不丢。',

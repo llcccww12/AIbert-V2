@@ -117,6 +117,6 @@ Do not wrap the cindy-ui fence in another code block unless showing source.`
 }
 
 /** Host addition only: native CLI instructions and execution remain unchanged. */
-export const ANSWER_DELIVERY_PROMPT = basicDeliveryPrompt(`call cindy_helper's call_tool with ${LOOKUP}`);
+export const ANSWER_DELIVERY_PROMPT = basicDeliveryPrompt(`call aibert_helper's call_tool with ${LOOKUP}`);
 
-export const PI_ANSWER_DELIVERY_PROMPT = basicDeliveryPrompt(`discover cindy_helper's call_tool schema with cindy_mcp_list_tools, then use cindy_mcp_call_tool to invoke cindy_helper.call_tool with ${LOOKUP}`);
+export const PI_ANSWER_DELIVERY_PROMPT = basicDeliveryPrompt(`discover aibert_helper's call_tool schema with aibert_mcp_list_tools, then use aibert_mcp_call_tool to invoke aibert_helper.call_tool with ${LOOKUP}`);

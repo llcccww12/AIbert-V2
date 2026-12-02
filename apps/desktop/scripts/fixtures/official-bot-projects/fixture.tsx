@@ -1,5 +1,5 @@
 // 「项目与模型」区块(所有官方机器人共用一份)经真实设置页渲染的各种状态。
-import { BUNDLED_CATALOG, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type ProviderView } from '@aibert/model-providers';
 
 import { HookConnectionsSection } from '../../../src/renderer/components/settings/HookConnectionsSection';
 import { ImPluginEntrancesCard } from '../../../src/renderer/components/settings/ImPluginEntrances';

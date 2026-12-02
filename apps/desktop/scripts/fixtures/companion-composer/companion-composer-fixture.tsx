@@ -3,7 +3,7 @@ import { ctx, mountPage, subscription } from '../../ui-page/harness';
 import type { UiPageRuntime } from '../../ui-page/harness/types';
 import { ChatInput } from '../../../src/renderer/components/new-chat/ChatInput';
 import { UserMessage } from '../../../src/renderer/components/chat/UserMessage';
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '../../../src/renderer/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '../../../src/renderer/plugin-runtime/PluginUiContributions';
 import { getDefaultVoiceInputSettings } from '../../../src/shared/voiceInputData';
 import { makerChatStore, type QueuedMessage } from '../../../src/renderer/lib/makerChatStore';
 import { GoalIndicator } from '../../../src/renderer/components/new-chat/GoalIndicator';
@@ -11,10 +11,10 @@ import { RunningStatusBar } from '../../../src/renderer/features/cc-agent/CCAgen
 import { PendingQueuePanel } from '../../../src/renderer/components/new-chat/PendingQueuePanel';
 import { useAttachments } from '../../../src/renderer/hooks/useAttachments';
 import { getDraft } from '../../../src/renderer/lib/composerDraftStore';
-import { PluginUiProvider } from '../../../src/renderer/cindy-brain/PluginUiContributions';
+import { PluginUiProvider } from '../../../src/renderer/plugin-runtime/PluginUiContributions';
 import type { InstalledGhost } from '../../../src/shared/ghost';
 import { pluginUiInterestKey, type PluginUiInterest, type PluginUiControlItem } from '../../../src/shared/pluginUi';
-import fixturePhoto from '../../../src/renderer/assets/bot-presets/cindy.png';
+import fixturePhoto from '../../../src/renderer/assets/bot-presets/aibert.png';
 import {
   __testing as promptRecommendations,
   beginPromptRecommendationPrediction,

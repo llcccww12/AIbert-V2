@@ -20,7 +20,7 @@ const idle = {
   listClaudeBackgroundSessions: () => [] as readonly string[],
   anyGhostSessionBusy: () => false,
   anyBackgroundBashRunning: () => false,
-  anyCindySlotJobRunning: () => false,
+  anyPluginSlotJobRunning: () => false,
   anyPiSubagentRunning: () => false,
   anySchedulerRunRunning: async () => false,
 };
@@ -58,7 +58,7 @@ describe('evaluateRelaunchBusyActivity', () => {
       listClaudeBackgroundSessions: () => ['sess-a'],
       anyGhostSessionBusy: () => true,
       anyBackgroundBashRunning: () => true,
-      anyCindySlotJobRunning: () => true,
+      anyPluginSlotJobRunning: () => true,
       anyPiSubagentRunning: () => true,
     });
     expect(r.busy).toBe(true);
@@ -77,7 +77,7 @@ describe('evaluateRelaunchBusyActivity', () => {
     ['listClaudeBackgroundSessions', 'claude-background-activity'],
     ['anyGhostSessionBusy', 'ghost-background-activity'],
     ['anyBackgroundBashRunning', 'background-bash'],
-    ['anyCindySlotJobRunning', 'cindy-slot-async-job'],
+    ['anyPluginSlotJobRunning', 'cindy-slot-async-job'],
     ['anyPiSubagentRunning', 'pi-subagent'],
   ] as const)('%s 抛错时 fail closed 并标记探针失败', async (key, label) => {
     const r = await evaluateRelaunchBusyActivity({
@@ -115,7 +115,7 @@ describe('evaluateRelaunchBusyActivity', () => {
   it('Cindy slot 异步代办在途时阻断', async () => {
     const r = await evaluateRelaunchBusyActivity({
       ...idle,
-      anyCindySlotJobRunning: () => true,
+      anyPluginSlotJobRunning: () => true,
     });
     expect(r.busy).toBe(true);
     expect(r.reasons).toEqual(['cindy-slot-async-job']);

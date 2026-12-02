@@ -13,7 +13,7 @@ export default {
   notCovered: 'Live plugin process, installation, MCP App iframe and real plugin panel body; the popover uses a labelled sample body. Host IPC and installed metadata use scenario data. Slash/at panels are not rendered; their original sibling anchor is unchanged.',
   stubs: { ...companion.stubs,
     'src/renderer/hooks/useAgentCapabilities': { partial: 'export const useAgentCapabilities = () => ({ capabilities: { planMode: { supported: true } }, loading: false });' },
-    'src/renderer/cindy-brain/PluginUiView': 'export const PluginUiView = () => <div data-header-view>验收样本，非产品界面</div>;',
+    'src/renderer/plugin-runtime/PluginUiView': 'export const PluginUiView = () => <div data-header-view>验收样本，非产品界面</div>;',
   },
   cases: {
     empty: { about: 'No contribution leaves the input layout unchanged' },

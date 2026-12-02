@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { RelayJoinError, type RelayAccountOffer } from '@cindy/device-link';
+import { RelayJoinError, type RelayAccountOffer } from '@aibert/device-link';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { clearRelayJoinIntent, receiveRelayJoinIntent, startRelayAccountJoin } from '@/device-link/relayJoinIntent';
 import RelayJoinScreen from '../../app/relay-join';
@@ -40,8 +40,8 @@ vi.mock('@/platform/chrome/SimpleStackHeader', () => ({
   simpleScrollScreenSafeAreaEdges: () => [],
 }));
 
-vi.mock('@cindy/device-link', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/device-link')>(),
+vi.mock('@aibert/device-link', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/device-link')>(),
   fetchRelayInfo: mocks.probe,
   isRelayLinkForOtherAccount: () => false,
   createRelaySigningKey: () => ({ publicKey: 'test-phone-key', seed: new Uint8Array(32) }),

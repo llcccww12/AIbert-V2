@@ -176,7 +176,7 @@ ASR Hints A/B options (live OpenAI batch/realtime term-recognition A/B):
   --out <path>                      JSON report path
   --json                            Print JSON only
 
-Core Eval options (offline deterministic A/B on real @cindy/voice-input-core):
+Core Eval options (offline deterministic A/B on real @aibert/voice-input-core):
   --candidate-core <path>           Path to candidate core index.ts or package root (default: current repo)
   --baseline-core <path>            Optional path to baseline core index.ts or package root for before/after delta
   --latency-rounds <n>              Iterations for micro-latency sampling. Default: 50
@@ -189,7 +189,7 @@ Refine options:
   --dictation-text <text>           Single ad-hoc case input
   --expected-text <text>            Expected output for the single ad-hoc case
   --context <path>                  JSON context merged into every case
-  --region <cn|global|dev>          userData 区域 (默认读取 CINDY_AUTH_REGION, 再默认 global)
+  --region <cn|global|dev>          userData 区域 (默认读取 AIBERT_AUTH_REGION, 再默认 global)
   --iterations <n>                  Default: 1
   --timeout-ms <n>                  Default: 15000
   --base-url <url>                  LiteLLM gateway. Default: VITE_XD_GATEWAY_BASE_URL
@@ -746,7 +746,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { app, safeStorage } = require('electron');
 // safeStorage service name remains Cindy for the shared packaged CN/Global keychain;
-// the profile path is selected explicitly so Global reads CindyGlobal storage.
+// the profile path is selected explicitly so Global reads AIbertGlobal storage.
 app.setName('Cindy');
 app.setPath('userData', ${JSON.stringify(userDataDir)});
 app.whenReady().then(() => {

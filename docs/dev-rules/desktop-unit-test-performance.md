@@ -291,7 +291,7 @@ named 与 namespace wrapper、短等待、常量内层等待和参数／fixture 
   `scripts/test-workspaces.config.mjs` 维护，由 runner 从 unit 排除；
   不要在 `apps/desktop/vitest.config.ts` 的项目 exclude 里重复排除，否则 guard 层自己也收集不到这些
   文件（2026-10-16 发现 29 个 allowlist 文件实际只跑了 2 个，已修复）。
-- 缺少 timing 的文件是 `src/main/cindy-brain/__tests__/pluginModelPrefsIpc.test.ts`。
+- 缺少 timing 的文件是 `src/main/plugin-runtime/__tests__/pluginModelPrefsIpc.test.ts`。
 
 本机（Windows、32 CPU）按当时的 Desktop unit tier 实跑：3,448 个文件／53,987 条测试，53,814 通过、
 168 跳过，墙钟 414.5 秒。5 条失败都是当前账户无法创建目录 symlink 的 EPERM 能力探测路径

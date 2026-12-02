@@ -10,7 +10,7 @@ import {
   type PluginOauthRequest,
   type PluginPageFile,
   type PluginSettingsCommand,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { pluginSettingsMediaType } from "./pluginSettingsAssets";
 
 export interface PluginSettingsIdentity {

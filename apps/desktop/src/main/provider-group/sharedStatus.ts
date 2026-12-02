@@ -2,7 +2,7 @@
  * 受邀者可见的组状态：白名单投影，不携带组员身份和用量，也不分配任务或改变冷却。
  * 按电脑而不是按账号列(provider-groups.md §10，2026-10-15)：同一台电脑上的几个账号合成一项，受邀者看不出有几个账号。
  */
-import type { ProviderShareGroupState, RemoteAgentCaps } from '@cindy/device-link';
+import type { ProviderShareGroupState, RemoteAgentCaps } from '@aibert/device-link';
 
 import {
   providerGroupPhysicalDeviceKey,

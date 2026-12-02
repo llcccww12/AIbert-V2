@@ -24,7 +24,7 @@ import { parseAuxiliaryTokens, usageTokenCount } from '../../shared/auxiliaryUsa
  * 一个由 bootstrap 注册的 starter 回调, 不把 bootstrap 反向 import 进来。
  */
 
-import { EmbeddingClient, type EmbeddingClientOptions } from '@cindy/embedding-client';
+import { EmbeddingClient, type EmbeddingClientOptions } from '@aibert/embedding-client';
 
 import type { createLogger } from '../logger';
 import type { DbClient } from '../localDb/client/DbClient';

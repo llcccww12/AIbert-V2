@@ -7,9 +7,9 @@ import { deviceDisplayName } from '@/device-link/deviceName';
  * 只剩渲染。
  */
 
-import type { DeviceView, PresenceSnapshot } from '@cindy/device-link';
-import { dictionaryTermKey } from '@cindy/voice-input-core';
-import type { MobileVoiceCredentialSyncDictionaryEntry } from '@cindy/maker-shared/device-link-contract';
+import type { DeviceView, PresenceSnapshot } from '@aibert/device-link';
+import { dictionaryTermKey } from '@aibert/voice-input-core';
+import type { MobileVoiceCredentialSyncDictionaryEntry } from '@aibert/maker-shared/device-link-contract';
 
 /** 桌面平台白名单:词典只存在于电脑上,手机之间不互相同步。 */
 const DESKTOP_PLATFORMS = new Set(['darwin', 'win32', 'linux']);

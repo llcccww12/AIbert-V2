@@ -1,11 +1,11 @@
 import { hkdf } from '@noble/hashes/hkdf';
 import { sha256 } from '@noble/hashes/sha256';
 import { ed25519 } from '@noble/curves/ed25519';
-import { encodeBase64Url, decodeBase64Url } from '@cindy/device-link';
-import { agentNetNative } from '../../modules/cindy-agent-net/src';
+import { encodeBase64Url, decodeBase64Url } from '@aibert/device-link';
+import { agentNetNative } from '../../modules/aibert-agent-net/src';
 import { File, Paths } from 'expo-file-system';
-import { notificationPayload } from '@cindy/agent-net-protocol';
-import { openNativeMediaStream, concatBytes, type NativeMediaApi } from '@cindy/agent-net/portable';
+import { notificationPayload } from '@aibert/agent-net-protocol';
+import { openNativeMediaStream, concatBytes, type NativeMediaApi } from '@aibert/agent-net/portable';
 import { createVideoPlayer } from 'expo-video';
 import { AGENT_NET_PROBE_VIDEO } from './agentNetProbeVideo';
 
@@ -39,7 +39,7 @@ export async function runAgentNetNativeSmoke(): Promise<void> {
     const ia = await command(a, { op: 'identity' }), ib = await command(b, { op: 'identity' });
     const ascii = (value: string) => Uint8Array.from(value, ch => ch.charCodeAt(0));
     const decode = (value: string) => { const bytes = decodeBase64Url(value); if (!bytes) throw new Error('INVALID_NATIVE_BYTES'); return bytes; };
-    const signing = hkdf(sha256, new Uint8Array(32).fill(31), ascii(context), ascii('cindy-agent-net/device-signing/2'), 32);
+    const signing = hkdf(sha256, new Uint8Array(32).fill(31), ascii(context), ascii('aibert-agent-net/device-signing/2'), 32);
     const identityMatches = encodeBase64Url(ed25519.getPublicKey(signing)) === ia.signingKey;
     signing.fill(0);
     const message = 'public-native-bridge-proof';
@@ -70,7 +70,7 @@ export async function runAgentNetNativeSmoke(): Promise<void> {
     if (!identityMatches || !signatureVerified || !udpVerified) throw new Error('NATIVE_MISMATCH');
     stage = 'media';
     const plainMedia = new Uint8Array(1024 * 1024).fill(37), mediaData = encodeBase64Url(plainMedia);
-    const binding = 'cindy-agent-net/media-scope/3/native-smoke';
+    const binding = 'aibert-agent-net/media-scope/3/native-smoke';
     const upload = await command(a, { op: 'mediaCreateUpload', recipientKey: ib.transportKey, size: plainMedia.length, binding });
     const encryptedMedia = await command<string>(a, { op: 'mediaEncrypt', id: upload.id, data: mediaData });
     const download = await command(b, { op: 'mediaOpen', header: upload.header, headerSha256: upload.headerSha256, binding });

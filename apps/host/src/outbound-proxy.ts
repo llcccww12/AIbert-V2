@@ -11,7 +11,7 @@
  * Only main.ts starts the system settings (startHostSystemProxySettings); a process that did not, such as a test
  * or an acceptance script importing outbound.mjs, reads the proxy environment variables only.
  */
-import { hasProxyEnvConfig } from '@cindy/anthropic-compat-proxy';
+import { hasProxyEnvConfig } from '@aibert/anthropic-compat-proxy';
 
 import {
   createOutboundProxyResolver,

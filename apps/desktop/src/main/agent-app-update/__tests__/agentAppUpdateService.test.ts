@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { InteractionDecision } from '@cindy/maker-core';
+import type { InteractionDecision } from '@aibert/maker-core';
 
 import {
   createAgentAppUpdateService,

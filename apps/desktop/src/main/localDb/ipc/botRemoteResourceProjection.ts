@@ -5,7 +5,7 @@ import type {
   RemoteLocalizedText,
   RemoteResource,
   RemoteResourceStatus,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import type { BotRemoteResourceSource } from './bots.js';
 import { isBotVisibleRemotely } from './botRemoteVisibility.js';

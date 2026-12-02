@@ -1,4 +1,4 @@
-import { parseRoutineInput, type RoutineTrigger } from '@cindy/maker-scheduler';
+import { parseRoutineInput, type RoutineTrigger } from '@aibert/maker-scheduler';
 import { fingerprint } from './files.js';
 import { object, string, type ImportItem, type ImportSource } from './types.js';
 import path from 'node:path';

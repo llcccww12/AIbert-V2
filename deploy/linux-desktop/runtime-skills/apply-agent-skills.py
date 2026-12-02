@@ -1,4 +1,4 @@
-"""Write this image's agent Skills into ~/.agents/skills before Cindy starts.
+"""Write this image's agent Skills into ~/.agents/skills before AIbert starts.
 
 Each folder next to this file holds one SKILL.md. Its copy in the home is written when it
 is missing and was never written there, and refreshed while it still holds a version this
@@ -15,8 +15,8 @@ import tempfile
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parent
-MARKER = '.cindy-cloud-skill.json'
-ORIGIN = 'cindy-cloud-image'
+MARKER = '.aibert-cloud-skill.json'
+ORIGIN = 'aibert-cloud-image'
 
 
 def digest(data):
@@ -75,7 +75,7 @@ def apply(name, content, root, history):
         if history is None or name in history:
             return False
         # Assemble beside the scanned folder so that no partial Skill is ever listed.
-        temp = Path(tempfile.mkdtemp(prefix='.cindy-skill-', dir=root.parent))
+        temp = Path(tempfile.mkdtemp(prefix='.aibert-skill-', dir=root.parent))
         try:
             write_file(temp / 'SKILL.md', content)
             write_file(temp / MARKER, marker(content))
@@ -101,7 +101,7 @@ def apply(name, content, root, history):
 def main():
     home = Path.home()
     root = home / '.agents' / 'skills'
-    state = home / '.config' / 'cindy-desktop' / 'agent-skills.json'
+    state = home / '.config' / 'aibert-desktop' / 'agent-skills.json'
     record = {'version': 1, 'written': []} if not os.path.lexists(state) else read_json(state)
     names = record.get('written') if isinstance(record, dict) else None
     history = set(names) if isinstance(names, list) and all(isinstance(n, str) for n in names) else None

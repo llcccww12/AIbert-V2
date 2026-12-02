@@ -4,7 +4,7 @@
  * 显式清除(explicit)可清任何 kind,并把 intent 随 IPC 桥接给 main。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 
 import {
   addSessionAttention,

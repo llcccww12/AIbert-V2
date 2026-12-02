@@ -83,7 +83,7 @@ import {
 } from '../workspace-migration/service.js';
 import { readBuddyWorkspaceRootForOwner } from '../buddy-workspace-settings.js';
 
-import { teammateFolderName } from '@cindy/maker-shared/teammate-project';
+import { teammateFolderName } from '@aibert/maker-shared/teammate-project';
 
 /** 原子写的临时文件序号,进程内自增 —— 见 writeTextAtomic 里的并发说明。 */
 let writeSeq = 0;

@@ -16,6 +16,6 @@ Kimi 配额，用户已有登录及配置保留。
 自建中转沿用 `packages/device-link-relay/src/hub.ts` 的通用 envelope 转发：
 `invoke` 的 channel、args 与响应 payload 不由中转解析，因此此只读通道无需修改中转、
 升级 `RELAY_VERSION` 或新增能力协商；旧中转也可转发，是否支持查询仍由执行端决定。
-验证包括共享客户端与自建中转单测、`pnpm --filter @cindy/device-link-relay run interop`
+验证包括共享客户端与自建中转单测、`pnpm --filter @aibert/device-link-relay run interop`
 的真实客户端加入／签名通信／重连，以及 Desktop 的 Kimi dispatch 回归；这些验证不替代
 真实 Kimi 账号与两台实机的端到端验收。

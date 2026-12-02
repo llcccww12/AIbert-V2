@@ -47,7 +47,7 @@ describe("incoming share native file ownership", () => {
   it("isolates both file-copy and raw-image paths without changing display names", () => {
     const patched = patchShareExtension(template);
     expect(
-      patched.match(/"cindy-share-" \+ UUID\(\).uuidString/g),
+      patched.match(/"aibert-share-" \+ UUID\(\).uuidString/g),
     ).toHaveLength(2);
     expect(patched.match(/createDirectory\(at: directory/g)).toHaveLength(2);
     expect(
@@ -113,7 +113,7 @@ describe("incoming share native file ownership", () => {
   it("resolves Android deep-link scheme from Expo config without hardcoding one region", () => {
     expect(resolveShareScheme({ scheme: "cindycn" })).toBe("cindycn");
     expect(resolveShareScheme({ scheme: ["cindydev", "cindy"] })).toBe("cindydev");
-    expect(resolveShareScheme({})).toBe("cindy");
+    expect(resolveShareScheme({})).toBe("aibert");
   });
 
   it("embeds complete localized feedback in the extension, without relying on the JS app", () => {

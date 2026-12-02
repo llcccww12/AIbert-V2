@@ -15,8 +15,8 @@
  * - tier：unit(纯函数，引擎列表由调用方传入)。
  */
 import { describe, expect, it } from 'vitest';
-import { providerShareGuestPeer, sharedTaskGuestPeer } from '@cindy/device-link';
-import type { PluginHarness } from '../../cindy-brain/pluginHarnesses.js';
+import { providerShareGuestPeer, sharedTaskGuestPeer } from '@aibert/device-link';
+import type { PluginHarness } from '../../plugin-runtime/pluginHarnesses.js';
 import type { SessionOpenBody } from '../../localDb/sessionOpening.js';
 import { admitPluginEngineSession as admitWith, admitPluginEngineSwitchTarget } from '../pluginEngineSessionAdmission.js';
 import type { PluginEngineModel, PluginEngineView } from '../../../shared/pluginEngines.js';

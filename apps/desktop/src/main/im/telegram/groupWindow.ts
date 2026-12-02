@@ -1,4 +1,4 @@
-import { truncateChannelHistory, channelHistoryTime } from '@cindy/slack-hook-protocol';
+import { truncateChannelHistory, channelHistoryTime } from '@aibert/slack-hook-protocol';
 /**
  * main/im/telegram/groupWindow.ts
  * ---------------------------------------------------------------------------
@@ -16,7 +16,7 @@ import { truncateChannelHistory, channelHistoryTime } from '@cindy/slack-hook-pr
  *     (调试期的常态)两套窗口互不污染。
  */
 
-import { quotedMessageNote, type TelegramGroupWindowEntry } from '@cindy/im';
+import { quotedMessageNote, type TelegramGroupWindowEntry } from '@aibert/im';
 
 import { createChannelGroupWindow } from '../shared/channelGroupWindow';
 import {

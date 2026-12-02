@@ -44,8 +44,8 @@ import {
   retainBotGroupTrackedMentions,
   type BotGroupTrackedMention,
 } from './botGroupMentions';
-import { chatGroupMentionRoster, isActiveBotGroupMember } from '@cindy/maker-shared/botGroupPresentation';
-import { createBotGroupMemberSearch } from '@cindy/maker-shared/botGroupMemberSearch';
+import { chatGroupMentionRoster, isActiveBotGroupMember } from '@aibert/maker-shared/botGroupPresentation';
+import { createBotGroupMemberSearch } from '@aibert/maker-shared/botGroupMemberSearch';
 
 type MentionOption =
   | { kind: 'all' | 'allBots'; label: string }

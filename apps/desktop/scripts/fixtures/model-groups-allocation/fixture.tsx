@@ -2,7 +2,7 @@ import { mountPage } from '../../ui-page/harness';
 import { SettingsCard } from '../../../src/renderer/components/ui/settings-rows';
 import { ProviderAllocationRows } from '../../../src/renderer/components/settings/ModelGroupsAutoRoutes';
 import { ProviderOpenerContext } from '../../../src/renderer/components/settings/ProviderLink';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 // One built-in provider whose account pool holds two accounts, one of them not verified right now (so the provider
 // reports fewer verified logins than accounts), one grouped across three computers, and a plugin engine with two

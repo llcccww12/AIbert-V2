@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { Session, type AgentEvent, type AgentSessionHandle, type BackgroundTaskSnapshot, type StartSessionOptions } from '@cindy/maker-core';
+import { Session, type AgentEvent, type AgentSessionHandle, type BackgroundTaskSnapshot, type StartSessionOptions } from '@aibert/maker-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -413,7 +413,7 @@ function fakeAgent(input: HostedStartInput): AgentSessionHandle {
   const auth = { authorization: `Bearer ${input.tunnel.token}` };
   const tool = async (name: string, args: Record<string, unknown>) => {
     // 只收 JSON：声明 text/event-stream 时隧道会改回 SSE(给真实 Claude Code 保活用)。
-    const response = await fetch(`${input.tunnel.url}/mcp/cindy_exec`, {
+    const response = await fetch(`${input.tunnel.url}/mcp/aibert_exec`, {
       method: 'POST',
       headers: { ...auth, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
@@ -2223,10 +2223,10 @@ describe('remote connection pool with a real host', () => {
     expect(a.getUsageSnapshot()).toEqual(usage);
   });
 
-  // 生产入口：真实 startRemoteAgentSession ↔ createRemoteAgentHost 经 /mcp/cindy_exec 启动后台命令。
+  // 生产入口：真实 startRemoteAgentSession ↔ createRemoteAgentHost 经 /mcp/aibert_exec 启动后台命令。
   // 2026-11-30 事故回归：后台工作命令自然退出后自动通过 backgroundContinuation 唤醒会话，
   // 且用户调用 abort() 后停止前启动的旧作业不再误唤醒。
-  it('auto-wakes the session when a cindy_exec background job exits and suppresses pre-abort jobs after abort()', async () => {
+  it('auto-wakes the session when a aibert_exec background job exits and suppresses pre-abort jobs after abort()', async () => {
     const sessionId = randomUUID();
     const dispatched: Array<{ sessionId: string; clientId: string; message: string }> = [];
     const handle = await startRemoteAgentSession('claude-code', {

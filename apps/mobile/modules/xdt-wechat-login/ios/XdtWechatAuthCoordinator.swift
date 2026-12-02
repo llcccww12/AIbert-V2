@@ -88,7 +88,7 @@ final class XdtWechatAuthCoordinator: NSObject, WXApiDelegate {
   func cancel() {
     rejectPending(
       code: "ERR_WECHAT_CANCELLED_BY_CLIENT",
-      message: "WeChat authorization was cancelled by Cindy."
+      message: "WeChat authorization was cancelled by AIbert."
     )
   }
 

@@ -242,7 +242,7 @@ export function resolveSelfHostRegion(args, options = {}) {
     if (missing.length > 0) {
       throw new Error(
         `dev 渠道尚未配置:请在 self-host-regions.json 的 dev 块填 ${missing.join(' / ')}` +
-          '(建议身份用 com.xd.cindydev,与 desktop CindyDev 同一套命名)',
+          '(建议身份用 com.aibert.mobile.dev,与 desktop CindyDev 同一套命名)',
       );
     }
   }

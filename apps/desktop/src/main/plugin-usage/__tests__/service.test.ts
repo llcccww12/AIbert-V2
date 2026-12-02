@@ -11,7 +11,7 @@ import { createDbClient, type DbClient } from '../../localDb/client/DbClient';
 import type { PluginUsageIdentity } from '../../../shared/pluginUsage';
 import type { PluginUsageReporting } from '../reporting';
 import { registerPluginUsageIpc } from '../ipc';
-import { withGhostInstallLock } from '../../cindy-brain/ghostInstallLock';
+import { withGhostInstallLock } from '../../plugin-runtime/ghostInstallLock';
 import type { IpcMain, IpcMainInvokeEvent } from 'electron';
 
 const identity: PluginUsageIdentity = {

@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import Database from 'better-sqlite3';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { parseToolResultCompactionMarker } from '@cindy/maker-shared/tool-result-compaction';
+import { parseToolResultCompactionMarker } from '@aibert/maker-shared/tool-result-compaction';
 
 import { SESSION_SOURCES } from '../../../../shared/sessionSource.js';
 import { buildDbWorkerBundle } from '../../__tests__/dbWorkerTestUtils.js';

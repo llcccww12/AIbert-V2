@@ -1,10 +1,10 @@
 # Agent 与用户同权：工具能力不以「Agent 不该做」为由少给
 
-> **读取时机**：新增或修改 Agent 管理用户自己的任务、定时任务、项目、伙伴的工具（`cindy_helper` /
-> `cindy_scheduler` 等），或调整工具索引、工具的作用范围说明之前
+> **读取时机**：新增或修改 Agent 管理用户自己的任务、定时任务、项目、伙伴的工具（`aibert_helper` /
+> `aibert_scheduler` 等），或调整工具索引、工具的作用范围说明之前
 > **适用路径**：`packages/lizi-mcps/src/xdt-helper/**`、`packages/lizi-mcps/src/scheduler/**`、
-> `packages/lizi-mcps/src/{lizi_xdtHelper,cindy_scheduler}*`、
-> `packages/lizi-mcps/src/__tests__/{lizi_xdtHelperMcpServer,cindy_schedulerMcpServer,schedulerDevices}.test.ts`、
+> `packages/lizi-mcps/src/{lizi_xdtHelper,aibert_scheduler}*`、
+> `packages/lizi-mcps/src/__tests__/{lizi_xdtHelperMcpServer,aibert_schedulerMcpServer,schedulerDevices}.test.ts`、
 > `apps/desktop/src/main/mcp-integrations/{taskDigest,taskDigestHost,sessionHandoffRemote,schedulerDevices}.ts`、
 > `apps/desktop/src/main/maker-ipc/{taskActionAuthorization,taskActionHost,sessionHandoffIpc,sendToSessionExecutionConfig,remoteSessionCreation,botTaskCreation}.ts`
 
@@ -19,7 +19,7 @@
   主要依赖 AI 审阅。不在工具层另加一道「Agent 专用」的收窄。
 - **不在放开范围内**：群成员、共享任务访客等「不是用户本人」的身份，沿用各自规则里的既有边界
   （见 [`shared-task-mode.md`](shared-task-mode.md)、[`bot-group-chat.md`](bot-group-chat.md)、
-  [`cindy-bots-runtime.md`](cindy-bots-runtime.md)）。
+  [`bot-runtime.md`](bot-runtime.md)）。
 - **插件任务**：插件创建的任务及 Worker 按普通任务权限使用工具；创建来源不改变 Agent 的工具权限，
   插件消息标签不额外设限。原本要求用户当场输入的操作仍按通用规则判断。插件直接调用的 `cindy.tasks` 仍限自己的任务。
 - **第一时间能发现**：Agent 在工具索引的第一步（类目总览）就要看到每类工具的用途和作用范围
@@ -108,7 +108,7 @@ Cindy 应用更新（2026-11-11）：`list_tools({query:"更新 Cindy"})`（含�
 
 | 对象     | 操作                                                       | 本机 | 跨电脑           |
 | -------- | ---------------------------------------------------------- | ---- | ---------------- |
-| Discord | 发现当前连接、白名单频道/thread、读取/搜索、发送/回复/表情、自己的消息编辑/撤回与附件发送（`cindy_discord`） | 有（普通主人任务用个人 bot；公开轮次仅当前 lane，伙伴仅触发 transport） | 工具在执行电脑使用其已配置连接；手机/同账号远控继续操作同一任务，不新增指定其它电脑或 SSH 文件读取 |
+| Discord | 发现当前连接、白名单频道/thread、读取/搜索、发送/回复/表情、自己的消息编辑/撤回与附件发送（`aibert_discord`） | 有（普通主人任务用个人 bot；公开轮次仅当前 lane，伙伴仅触发 transport） | 工具在执行电脑使用其已配置连接；手机/同账号远控继续操作同一任务，不新增指定其它电脑或 SSH 文件读取 |
 | 原生工具目录 | `get_session_tool_catalog` / `set_session_tool_catalog` 按需直转引擎 MCP／active tools；通过现有工具 registry 第一层搜索发现 | 有（Desktop 本机已有运行实例；Agent 与声明 control 的插件同入口，添加 MCP 限已批准 node 插件自带 HTTP/SSE；原生新方法不向访客／Review 开放，既有 MCP 读取不加新隔离规则） | 无；不启动远程运行时，不新增控制通道 |
 | 供应商分享 | 列出自己分享的成员、暂停／恢复、读改成员模型范围（`list_provider_share_members`、`set_provider_share_member_status`、`get_provider_share_model_access`、`set_provider_share_model_access`）；名单沿原 owned 跳过用量与页面轮询，写入与界面共用处理器，暂停立即关停运行中任务，回执不等待全部实例关停 | 有（Agent 与声明 `settings` 的插件共用；受邀者无管理权） | 有（`device` 指定同账号已授权电脑，沿现有 `provider-group:remote` 管理通道；旧端缺轻读取回执时明确报错） |
 | 模型目录 | `list_model_providers` 先返回全部供应商的摘要（准确 ID、连接与启停状态、顺序、各引擎与媒体类别的型号数量），传 `providerId` 再读取该供应商的型号，可按引擎、名称筛选并分页；单次结果有体积上限，不再一次返回设置页的整份目录（2026-11-28，此前一次 320 KB）。`configure_model_provider` 的 `rediscover`：内置供应商复用设置页真实刷新，等待发现完成后返回该供应商的摘要与型号首页。插件代码调用时保持原有的完整目录结构 | 有（2026-11-10；Claude 订阅通过内置 CLI 的 SDK 发现） | 在执行电脑的任务中调用；同账号远控 UI 复用原有刷新 IPC |
@@ -127,7 +127,7 @@ Cindy 应用更新（2026-11-11）：`list_tools({query:"更新 Cindy"})`（含�
 | 任务     | 获取可直接引用的任务链接（列表、搜索、聊天记录、摘要与 `send_to_session` 回执返回 `sessionUrl`） | 有 | 有（链接携带所属电脑；旧远端查询结果由调用端补齐） |
 | 任务     | 读摘要（状态、最后的要求与回答、模型路线与供应电脑 `provider_device_id`/脱敏设备名、最近路由切换归因 `last_route_change`、`runtime_generation`、PR、排队数与队列暂停态）     | 有   | 有（2026-10-17；2026-11-28 补充 `provider_device_id`、`source_kind`、`provider_device_name`（分享来源固定 `null`）、`last_route_change`、`runtime_generation`（均复用既有 `local-db:sessions:get`）与 `queued_count`／`queue_paused`（复用既有 `maker:input:get-projection` 的轻量摘要响应；旧端可返回完整投影）；共享任务不暴露宿主来源、切换历史与队列暂停态） |
 | GitHub | 查询明确 PR 的 CI、评审和变化；明确关联、移除、恢复、固定、排序 | 有（桌面与手机关联管理） | 有：helper `github` 类目，同账号跨电脑；脚本 `github.read` |
-| 机器     | 看账号下的电脑与 SSH 主机及实时资源（`list_machines`，[规则](cindy-machines.md)） | 有（含 SSH 普通任务） | 有（2026-11-02） |
+| 机器     | 看账号下的电脑与 SSH 主机及实时资源（`list_machines`，[规则](remote-machines.md)） | 有（含 SSH 普通任务） | 有（2026-11-02） |
 | 终端与后台进程 | `terminal_start/list/read/write/resize/stop/forget`，复用界面 PTY 与宿主作业注册表，当前调用方归属及独立游标 | 有（仅执行电脑本机；SSH 工作区明确拒绝本机代跑） | 尚无独立指定另一台电脑的参数；重连执行电脑后可续读同一作业 |
 | 授权目录文件操作 | `file_request`，复用文件浏览器与 FsSlot；普通任务使用真实工作目录，插件使用亲选引用 | 有（仅执行电脑本机；SSH 目录不在控制端代操作） | 原生选择器授权插件目录；手机、远程页与 Node Host 当前不能建立新引用，watcher 以执行宿主实际装配为准 |
 | 宿主服务发现 | `host_services`，Agent 与插件共用当前 provider 目录；插件另有本实例的声明与批准事实 | 有（discovery 组；只读，不管理其他插件） | 仅查询执行宿主本机；未接入或已关闭的服务明确不可用，不代查其他电脑 |
@@ -204,12 +204,12 @@ Worker 工具省略 working_dir 时保持继承 Lead 任务记录目录，不跟
 暂停、恢复、删除、立即运行和运行记录；`settings` 的应用分类读改复用设置页保存与生效路径，
 不返回秘密值。工具的本机/跨电脑范围与 Host 业务约束不变；插件不另走逐次确认，真实 Agent 运行仍使用自身既有权限流程。
 插件自己的设置界面不属于这些宿主工具。调用契约见
-[插件宿主工具](../../apps/desktop/resources/system-skills/cindy-plugin-creator/references/plugin-host-tools.md)。
+[插件宿主工具](../../apps/desktop/resources/system-skills/plugin-creator/references/plugin-host-tools.md)。
 
 ## 实现入口
 
 - 工具索引与作用范围：`packages/lizi-mcps/src/lizi_xdtHelperMcpServer.ts`
-  （`HELPER_CATEGORY_DESCRIPTIONS`）、`cindy_schedulerMcpServer.ts`
+  （`HELPER_CATEGORY_DESCRIPTIONS`）、`aibert_schedulerMcpServer.ts`
   （`SCHEDULER_CATEGORY_DESCRIPTIONS`）、`xdt-helper/capabilities.ts` 的 `self-management`。
 - 定时任务的 Agent 运行位置：`packages/lizi-mcps/src/scheduler/listModels.ts`（与协同 Worker 的
   `list_available_models` 共用 host 实现；模型项的 `id` 对应 `model`，`providers[].id` 对应
@@ -269,8 +269,8 @@ Worker 工具省略 working_dir 时保持继承 Lead 任务记录目录，不跟
 （2026-11-08 起 V2 不再适用：工作台、自主跟进与伙伴专属的行动风险确认已移除，伙伴与普通任务同一权限流程，
 见 [伙伴的来源与操作权限](teammate-authority.md)；以下普通任务、定时任务与 Orca 的权限规则仍有效。）
 
-任务读取与提醒保持原发现入口及可见范围。`cindy_helper` 的工作台、通用任务控制与
-Session 委托写操作，以及 `cindy_orca` 的协作写操作，共用 Host 行动授权入口；
+任务读取与提醒保持原发现入口及可见范围。`aibert_helper` 的工作台、通用任务控制与
+Session 委托写操作，以及 `aibert_orca` 的协作写操作，共用 Host 行动授权入口；
 直接调用、渐进式调用与 CC / Codex / Pi 路由相同。工具描述明确角色不授予行动权限。
 2026-10-20 修订：主人私聊输入及经 Chat Server 实时核验的群内主人请求，沿用普通任务原有权限流程，
 不再额外弹行动确认卡；helper 与 Orca、直接与渐进调用保持一致。群专线必须通过
@@ -329,7 +329,7 @@ Host 不因当前输入缺少主人标记再追加行动同意判定。只认运
 ## 社区插件贡献
 
 普通个人作者的独立入口为 `ghost_contribution_prepare`、`ghost_contribution_submit`、
-`ghost_contribution_status`、`ghost_contribution_stop`、`ghost_my_plugins`、`ghost_cancel_plugin_review`，由 `cindy-tools`
+`ghost_contribution_status`、`ghost_contribution_stop`、`ghost_my_plugins`、`ghost_cancel_plugin_review`，由 `aibert-tools`
 直接提供工具说明。手动和 AI 复用 Host 的精确安装快照、操作键、回执及个人读取接口；AI 不拿到
 Bearer、PUT 票据或受管文件路径。公开写入遵循当前任务 Full Access / Auto / Ask，不加最后人工点击。
 共享任务访客不得借用 Host 账号读取个人插件发布资料或执行发布。插件创建的任务、Worker 和
@@ -374,7 +374,7 @@ Claude Code／Pi 的非阻塞澄清恢复独立的 `ask_user_question_async`；P
 用户可在目标电脑本机开启远程控制；Agent 的 `request_remote_control` 可请求该电脑显示
 本机确认框，用户直接点击开启，不必另找设置。工具发现为 `devices.remote-consent`，
 精确目标来自 `list_machines`。此入口只请求确认，不能远程改开关；原任务收到 enabled 后
-继续工作。未授权消息通道与普通远控命令分离，详情见 [机器能力](cindy-machines.md)。
+继续工作。未授权消息通道与普通远控命令分离，详情见 [机器能力](remote-machines.md)。
 
 ### GitHub App 自动任务（2026-11-11，测试）
 

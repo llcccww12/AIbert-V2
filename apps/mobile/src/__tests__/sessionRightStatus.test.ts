@@ -113,7 +113,7 @@ it('unread failed automation is red even without a live activity, and clears aft
 });
 
 describe('resolveMobileCollapsedGroupStatus(收起项目 / 对话组组头,对齐桌面收起项目)', () => {
-  type Row = import('@cindy/maker-shared/session-list').RemoteSessionListItem;
+  type Row = import('@aibert/maker-shared/session-list').RemoteSessionListItem;
   const row = (id: string, patch: Partial<Row> = {}): Row => ({
     session: { id, status: 'active' } as Row['session'],
     title: id,

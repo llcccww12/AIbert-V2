@@ -1,4 +1,4 @@
-import { isMobilePlatform } from '@cindy/maker-shared/device-list';
+import { isMobilePlatform } from '@aibert/maker-shared/device-list';
 import { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';

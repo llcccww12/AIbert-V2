@@ -3,15 +3,15 @@ import { readGithub } from '../git-context/githubReadRuntime';
 import { createHash, randomUUID } from 'node:crypto';
 import { isAbsolute } from 'node:path';
 
-import type { AgentKind, Schedule, ScriptCapability } from '@cindy/maker-scheduler';
-import { AUTO_REVIEW_DELEGATED_CONTINUATION } from '@cindy/maker-core';
+import type { AgentKind, Schedule, ScriptCapability } from '@aibert/maker-scheduler';
+import { AUTO_REVIEW_DELEGATED_CONTINUATION } from '@aibert/maker-core';
 import { providerReadInputSchema, providerShareMembersInputSchema, providerShareModelAccessInputSchema,
   subscriptionUsageInputSchema, projectProviderReadError, projectProviderSharingError,
-  projectSubscriptionUsageError, type ProviderSharingRequest } from '@cindy/mcps';
+  projectSubscriptionUsageError, type ProviderSharingRequest } from '@aibert/mcps';
 
 import type { GhostToolCallResult } from '../../shared/ghost.js';
 import { hasDeliveryNamespace, installedGhostStoragePart } from '../../shared/pluginIdentity.js';
-import { validateFsRelPath } from '../cindy-brain/fsSlot.js';
+import { validateFsRelPath } from '../plugin-runtime/fsSlot.js';
 import { assertReviewSessionExternalInputAllowed } from '../reviewer/reviewSessionInputPolicy';
 import { isManagedScheduledTarget } from './restore-target';
 import { runProviderSharingRequest, type ProviderSharingPorts } from '../mcp-integrations/providerSharingTools.js';
@@ -22,9 +22,9 @@ import type { ScriptCapabilityBroker, ScriptCapabilityCall } from './script-runn
 // model 兜底与 runner 同源(2026-06 曾因多份拷贝不同步导致 UI 显示与实跑模型不一致)
 
 export interface SchedulerScriptRuntime {
-  findTrustedXdGhostForScript: typeof import('../cindy-brain/index.js').findTrustedXdGhostForScript;
-  getGhostCardService: typeof import('../cindy-brain/index.js').getGhostCardService;
-  getGhostPipeDispatcher: typeof import('../cindy-brain/index.js').getGhostPipeDispatcher;
+  findTrustedXdGhostForScript: typeof import('../plugin-runtime/index.js').findTrustedXdGhostForScript;
+  getGhostCardService: typeof import('../plugin-runtime/index.js').getGhostCardService;
+  getGhostPipeDispatcher: typeof import('../plugin-runtime/index.js').getGhostPipeDispatcher;
   tryGetOrcaCollabService: () => Pick<NonNullable<ReturnType<typeof import('../maker-ipc/register.js').tryGetOrcaCollabService>>, 'sendToSession'> | null;
   /** Host can omit the Desktop collaboration service without advertising dispatch. */
   sessionDispatchAvailable?: () => boolean;

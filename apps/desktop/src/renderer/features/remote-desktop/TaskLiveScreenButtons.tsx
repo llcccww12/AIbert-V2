@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type CSS
 import { Smartphone, Tablet, Tv } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import type { RemoteLiveScreen } from '@cindy/device-link';
+import type { RemoteLiveScreen } from '@aibert/device-link';
 
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import { Button } from '@/components/ui/button';
 import { ErrorNotice } from '@/components/ui/error-notice';

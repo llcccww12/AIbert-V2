@@ -2,8 +2,8 @@ import {
   PROJECT_AUTO_ICON_CHANNEL,
   parseAutomaticProjectIcon,
   type AutomaticProjectIcon,
-} from '@cindy/maker-shared/project-alias-sync';
-import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/project-alias-sync';
+import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@aibert/maker-shared/device-link-contract';
 import { useEffect, useState } from 'react';
 import { Folder } from 'lucide-react';
 import {
@@ -14,7 +14,7 @@ import {
   isProjectImage,
   isProjectImageDraft,
   PROJECT_ICON_IMAGE_CHANNEL,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,

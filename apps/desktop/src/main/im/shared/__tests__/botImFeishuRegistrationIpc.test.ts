@@ -21,7 +21,7 @@ vi.mock('electron', () => ({
   },
 }));
 vi.mock('../../host', () => ({ postForm: vi.fn() }));
-vi.mock('@cindy/im', () => ({
+vi.mock('@aibert/im', () => ({
   requestFeishuAppRegistration: mocks.request,
   pollFeishuAppRegistration: mocks.poll,
 }));

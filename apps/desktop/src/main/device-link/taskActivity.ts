@@ -2,9 +2,9 @@ import {
   HOST_TASK_ACTIVITY_COMPANION_JPEG_MAX,
   type HostTaskActivity,
   type HostTaskActivityCompanion,
-} from '@cindy/device-link';
-import { taskInboxSection } from '@cindy/maker-shared/live-task-priority';
-import { resolveTeammateStatus } from '@cindy/maker-shared/teammate-status';
+} from '@aibert/device-link';
+import { taskInboxSection } from '@aibert/maker-shared/live-task-priority';
+import { resolveTeammateStatus } from '@aibert/maker-shared/teammate-status';
 import type { AgentIslandSessionSnapshot } from '../../shared/agentIsland.js';
 import type { SessionInboxFacts } from '../localDb/sessionInboxFacts.js';
 

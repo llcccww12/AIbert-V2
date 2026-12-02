@@ -5,8 +5,8 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Envelope, InvokePayload, InvokeResultPayload, LinkAcceptPayload } from '@cindy/device-link';
-import { PROJECT_ALIASES_GET_CHANNEL, PROJECT_ALIASES_CHANGED_CHANNEL } from '@cindy/maker-shared/project-alias-sync';
+import type { Envelope, InvokePayload, InvokeResultPayload, LinkAcceptPayload } from '@aibert/device-link';
+import { PROJECT_ALIASES_GET_CHANNEL, PROJECT_ALIASES_CHANGED_CHANNEL } from '@aibert/maker-shared/project-alias-sync';
 import { DeviceLinkProvider, useDeviceLink, type DeviceLinkContextValue } from '@/device-link/DeviceLinkContext';
 import { remoteProjectAliasesSnapshot, useRemoteProjectAliases } from '@/session/remoteProjectAliases';
 import { buildMobileHomePresentation } from '@/session/mobileHome';
@@ -41,7 +41,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({ default: {
 // Native WebView lifecycle has separate coverage; this suite exercises Provider subscriptions.
 vi.mock('@/device-link/DirectLinkTransport', () => ({ DirectLinkTransport: () => null }));
 // Exercise the existing V1/no-new-native-binary path without loading Expo's device runtime.
-vi.mock('../../modules/cindy-agent-net/src', () => ({ agentNetNative: null }));
+vi.mock('../../modules/aibert-agent-net/src', () => ({ agentNetNative: null }));
 vi.mock('@/notifications/nativeNotifications', () => ({ default: {} }));
 vi.mock('@/notifications/nativePushEnvironment', () => ({ readIosPushEnvironment: async () => undefined }));
 vi.mock('expo-updates', () => ({ updateId: null, runtimeVersion: null, isEmbeddedLaunch: true }));
@@ -85,8 +85,8 @@ const transport = vi.hoisted(() => {
   }
   return { Client, clients: [] as Client[] };
 });
-vi.mock('@cindy/device-link', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/device-link')>(),
+vi.mock('@aibert/device-link', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/device-link')>(),
   RoutedDeviceLinkClient: class extends transport.Client {
     constructor() { super(); transport.clients.push(this); }
   },

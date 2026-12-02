@@ -144,7 +144,7 @@ const COMPUTER_TOOL_DEFINITIONS: readonly ComputerToolDef[] = [
   {
     name: 'launch_app',
     description:
-      'Launch or locate an application without stealing focus. Prefer bundle_id when known. On an explicit name-resolution failure, Cindy tries a unique exact-name bundle from list_apps once; for a plain name it can also locate a unique running process through list_windows (e.g. {"process_name":"Simulator"}). Located is not newly launched; URL, launch-option and new-instance requests are never replaced by locating.',
+      'Launch or locate an application without stealing focus. Prefer bundle_id when known. On an explicit name-resolution failure, AIbert tries a unique exact-name bundle from list_apps once; for a plain name it can also locate a unique running process through list_windows (e.g. {"process_name":"Simulator"}). Located is not newly launched; URL, launch-option and new-instance requests are never replaced by locating.',
     inputShape: {
       name: z.string().optional(),
       bundle_id: z.string().optional(),
@@ -453,7 +453,7 @@ export const COMPUTER_TOOLS: readonly ComputerToolDef[] =
           ...(POSTCHECK_ACTION_TOOLS.has(tool.name)
             ? {
                 postcondition: POSTCONDITION.optional().describe(
-                  "Optional expected final state, using verify_state predicates. Cindy checks it once after delivery (requires an exact window). Without it, unknown delivery gets one fresh observation but is never declared successful. Actions are never replayed automatically.",
+                  "Optional expected final state, using verify_state predicates. AIbert checks it once after delivery (requires an exact window). Without it, unknown delivery gets one fresh observation but is never declared successful. Actions are never replayed automatically.",
                 ),
                 observe: z.object({
                   ...WINDOW_READ_SCOPE,

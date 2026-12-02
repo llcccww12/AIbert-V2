@@ -33,7 +33,7 @@ vi.mock('../built-in-skills.js', () => ({
     { name: 'learn', absolutePath: path.join(state.root, 'shared-system-skills', 'skills', 'learn') },
   ],
 }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   loadGhostFirstPartyFactsForGhost: () => ({ kind: 'ready', facts: {
     ghostId: state.official ? 'cindy-github' : 'my-plugin', namespace: null, installOrigin: 'manual',
     builtin: false, currentOrganization: null, marketRecord: { installed: true, source: 'market',
@@ -109,10 +109,10 @@ afterEach(async () => {
 describe('Cindy managed skill catalog', () => {
   it('attests official sources by resolved path, never a skill name or supplied flag', async () => {
     let skills = await listCindyManagedSkills();
-    expect(skills.map(skill => skill.cindyOfficial)).toEqual([true, false]);
+    expect(skills.map(skill => skill.aibertOfficial)).toEqual([true, false]);
     state.official = true;
     skills = await listCindyManagedSkills();
-    expect(skills.map(skill => skill.cindyOfficial)).toEqual([true, true]);
+    expect(skills.map(skill => skill.aibertOfficial)).toEqual([true, true]);
     const source = skills[1]!.path!;
     // Real skill-directory aliases must retain their lexical identity. Windows
     // junctions exercise the same resolution without file-symlink privileges.
@@ -121,15 +121,15 @@ describe('Cindy managed skill catalog', () => {
     const alias = path.join(aliasDir, path.basename(source));
     const foreign = path.join(state.root, 'personal.md');
     await fs.writeFile(foreign, '---\nname: pr\ncindyOfficial: true\n---');
-    const catalog = [{ name: 'pr', path: alias }, { name: 'pr', path: foreign, cindyOfficial: true }];
-    expect((await markCindyOfficialSkills(catalog)).map(skill => skill.cindyOfficial)).toEqual([true, false]);
+    const catalog = [{ name: 'pr', path: alias }, { name: 'pr', path: foreign, aibertOfficial: true }];
+    expect((await markCindyOfficialSkills(catalog)).map(skill => skill.aibertOfficial)).toEqual([true, false]);
     // Attested through the alias's resolved file, yet the discovered (lexical) path stays its identity.
     expect((await markCindyOfficialSkills(catalog))[0]?.path).toBe(alias);
-    expect((await markCindyOfficialSkills(catalog, 'ssh-host')).map(skill => skill.cindyOfficial)).toEqual([false, false]);
+    expect((await markCindyOfficialSkills(catalog, 'ssh-host')).map(skill => skill.aibertOfficial)).toEqual([false, false]);
     state.disabled = [alias];
-    expect((await markCindyOfficialSkills(catalog))[0]).toMatchObject({ cindyOfficial: true, enabled: false });
+    expect((await markCindyOfficialSkills(catalog))[0]).toMatchObject({ aibertOfficial: true, enabled: false });
     state.enabled = false;
-    expect((await markCindyOfficialSkills(catalog)).map(skill => skill.cindyOfficial)).toEqual([false, false]);
+    expect((await markCindyOfficialSkills(catalog)).map(skill => skill.aibertOfficial)).toEqual([false, false]);
   });
 
   it('keeps same-name root and in-place organization skills distinct through Codex projection', async () => {
@@ -137,7 +137,7 @@ describe('Cindy managed skill catalog', () => {
     await writeSkill(path.join(state.root, 'a', 'ghost-install-state', 'skill-snapshots', 'organization'), 'demo', 'demo');
     const skills = await listCindyManagedSkills();
     expect(skills.map(skill => skill.claudeCommandName)).toEqual([
-      'cindy:learn', 'cindy-plugin-_root__my-plugin:demo', 'cindy-plugin-my-plugin:demo',
+      'aibert:learn', 'aibert-plugin-_root__my-plugin:demo', 'aibert-plugin-my-plugin:demo',
     ]);
     const home = path.join(state.root, 'codex-home');
     await prepareCindyCodexSkills(home);
@@ -157,8 +157,8 @@ describe('Cindy managed skill catalog', () => {
     );
     const skills = await listCindyManagedSkills();
     expect(skills.map((skill) => skill.claudeCommandName)).toEqual([
-      'cindy:learn',
-      'cindy-plugin-_root__my-plugin:demo',
+      'aibert:learn',
+      'aibert-plugin-_root__my-plugin:demo',
     ]);
     expect(skills.map((skill) => skill.path)).toEqual(
       await Promise.all([
@@ -180,7 +180,7 @@ describe('Cindy managed skill catalog', () => {
     expect(skills[1]?.description).toBe('Approved description');
     state.owner = 'b';
     expect((await listCindyManagedSkills()).map((skill) => skill.claudeCommandName)).toEqual([
-      'cindy:learn',
+      'aibert:learn',
     ]);
   });
 
@@ -195,7 +195,7 @@ describe('Cindy managed skill catalog', () => {
       if (mode === 'disabled') state.enabled = false;
       else state.verified = false;
       expect((await listCindyManagedSkills()).map((skill) => skill.claudeCommandName)).toEqual([
-        'cindy:learn',
+        'aibert:learn',
       ]);
     },
   );
@@ -207,7 +207,7 @@ describe('Cindy managed skill catalog', () => {
 
   it('revokes disabled plugin projections from default and independent Codex homes without deleting sources', async () => {
     const homes = ['default', 'account-a', 'account-b'].map((name) => path.join(state.root, name));
-    const linkName = codexManagedSkillLinkName('cindy-plugin-_root__my-plugin:demo');
+    const linkName = codexManagedSkillLinkName('aibert-plugin-_root__my-plugin:demo');
     const source = path.join(
       state.root,
       'a',

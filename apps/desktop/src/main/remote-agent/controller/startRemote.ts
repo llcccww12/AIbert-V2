@@ -31,17 +31,17 @@ import {
   type RemoteAgentReply,
   type RemoteAgentReverseRequest,
   type RemoteAgentStreamItem,
-} from '@cindy/device-link';
-import type { AgentEvent, AgentSessionHandle, Effort, StartSessionOptions } from '@cindy/maker-core';
+} from '@aibert/device-link';
+import type { AgentEvent, AgentSessionHandle, Effort, StartSessionOptions } from '@aibert/maker-core';
 import {
   AgentStartupCleanupPendingError,
   AgentStartupResourcesReleasedError,
   AgentStartupStoppedError,
   createAcpMcpResultBackfiller,
   LOCAL_AGENT_CLIENT,
-} from '@cindy/maker-core';
-import { isAntigravityProviderId } from '@cindy/maker-shared/branding';
-import { withTransientRemoteRetry } from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-core';
+import { isAntigravityProviderId } from '@aibert/maker-shared/branding';
+import { withTransientRemoteRetry } from '@aibert/maker-shared/device-link-contract';
 
 import { PROVIDER_SHARE_CREDENTIAL_SESSION_APPROVAL } from '../../../shared/providerShareCredentialConsent';
 import { credentialGrantPermission, type CredentialGrantRecord } from '../executor/credentialGrants';
@@ -127,7 +127,7 @@ export interface PreparedRemoteMcp {
   /** Close only the transports owned by a confirmed remote Agent process run. */
   closeSessionInstance?(): void;
   /** Backfill empty ACP MCP tool results from this computer's Host MCP bridge. */
-  takeMcpToolResult?: import('@cindy/maker-core').TakeMcpToolResult;
+  takeMcpToolResult?: import('@aibert/maker-core').TakeMcpToolResult;
 }
 
 export interface StartRemoteAgentDeps {
@@ -190,7 +190,7 @@ export interface StartRemoteAgentDeps {
   extractPdfText?: PdfTextExtractor;
   /** 远程执行器访问本机工作树（文件/命令工具）前等待后台 worktree 完整检出就绪。 */
   ensureWorktreeReady?(sessionId: string, signal?: AbortSignal): Promise<void>;
-  /** 远程执行器（cindy_exec）工作类后台命令自然退出时自动唤醒当前会话。 */
+  /** 远程执行器（aibert_exec）工作类后台命令自然退出时自动唤醒当前会话。 */
   backgroundContinuation?: RemoteExecBackgroundContinuation;
   /**
    * 在本机抓取网页的出站通道：给 Claude Code 提供 WebFetch(供应商分享的受邀者任务，自带的
@@ -526,7 +526,7 @@ async function prepareAndStartRemoteAgentSession(
   const hostToolsOnly = client?.hostToolsOnly === true;
   /**
    * 插件引擎(那台电脑上的插件提供)：本机交过去的 Cindy 工具范围、项目与个人说明文件按内置 Pi 的口径
-   * (与本机的插件引擎任务同一约定)；文件与命令经 cindy_exec 在本机执行，写入前的改动抓取同样在本机执行器完成。
+   * (与本机的插件引擎任务同一约定)；文件与命令经 aibert_exec 在本机执行，写入前的改动抓取同样在本机执行器完成。
    */
   const pluginEngine = kind === REMOTE_AGENT_PLUGIN_ENGINE_KIND;
   const builtinKind: RemoteAgentKind = pluginEngine ? 'pi' : kind;
@@ -582,7 +582,7 @@ async function prepareAndStartRemoteAgentSession(
         }
       : {}),
     ...(deps.extractPdfText ? { extractPdfText: deps.extractPdfText } : {}),
-    // 只有 Claude Code 经 cindy_exec 使用这组工具。
+    // 只有 Claude Code 经 aibert_exec 使用这组工具。
     ...(kind === 'claude-code' && deps.webFetch ? { webFetch: deps.webFetch } : {}),
     // 权限上限拦下的操作都在本机补问(凭证类用分享凭证卡)，不在没有卡的情况下拒绝。
     confirm: async (action, signal, credential) =>
@@ -1287,7 +1287,7 @@ async function prepareAndStartRemoteAgentSession(
     if (!same(writableDirs, openedDirs.writableDirs) && methods.has('setWritableDirs')) {
       steps.push(['setWritableDirs', [workspace.virtualizeDirs(writableDirs)]]);
     }
-    if (autoReviewFallback && methods.has('useCindyAutoReviewFallback')) steps.push(['useCindyAutoReviewFallback', []]);
+    if (autoReviewFallback && methods.has('useAIbertAutoReviewFallback')) steps.push(['useAIbertAutoReviewFallback', []]);
     for (const [method, args] of steps) {
       try {
         await client.call(method, args);

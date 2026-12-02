@@ -711,7 +711,7 @@ describe('OrcaTeamService', () => {
     const list = deps.listWorkersByLead;
     deps.listWorkersByLead = vi.fn(async id => { const workers = await list(id); allowed = false; return workers; });
     const admitted = await admitTaskAction({
-      sessionId: 'lead-1', server: 'cindy_orca', tool: action === 'send' ? 'send_to_worker' : 'interrupt_worker', args: {},
+      sessionId: 'lead-1', server: 'aibert_orca', tool: action === 'send' ? 'send_to_worker' : 'interrupt_worker', args: {},
     }, { key: 'owner', ownerInput: true, delegated: false,
       assertCurrent: async () => { if (!allowed) throw new Error('TASK_ACTION_AUTHORIZATION_EXPIRED'); } });
     if (!admitted.ok || !admitted.run) throw new Error('missing admission');

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, type AgentKind } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type AgentKind } from '@aibert/model-providers';
 import { modelPricingKey, providerReferencePriceQuote } from '../../../shared/modelPriceQuote.js';
 import {
   __testing,

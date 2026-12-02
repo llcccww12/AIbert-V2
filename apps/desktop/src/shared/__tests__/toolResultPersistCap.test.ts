@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractToolResultDiagnostics } from '@cindy/maker-shared/tool-result-compaction';
+import { extractToolResultDiagnostics } from '@aibert/maker-shared/tool-result-compaction';
 
 import {
   TOOL_RESULT_PERSIST_CONTENT_LIMIT,

@@ -1,4 +1,4 @@
-import type { McpProvider, McpProviderContext } from '@cindy/maker-core';
+import type { McpProvider, McpProviderContext } from '@aibert/maker-core';
 import type { McpTransport } from '../../shared/customMcp.js';
 import { isPiCustomMcpProviderAvailable } from '../mcp-integrations/piMcpTransport.js';
 import { CustomMcpProvider } from '../mcp-integrations/custom-mcp-provider.js';

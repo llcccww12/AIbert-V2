@@ -11,8 +11,8 @@
  *   7. Content safety check
  *   8. create_v2 publish
  */
-import { recipeFileExistsSync, statRecipeFileSync, recipeOutputPath } from '@jackwener/opencli/cindy/host';
-import { resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import { recipeFileExistsSync, statRecipeFileSync, recipeOutputPath } from '@jackwener/opencli/aibert/host';
+import { resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { cli, Strategy } from '@jackwener/opencli/registry';

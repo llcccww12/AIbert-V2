@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { expect, it, vi } from 'vitest';
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 import { ensureInvokeLinkReady } from '../linkRecovery';
 
 // Execute the production probe adapter without starting Electron or a real relay.

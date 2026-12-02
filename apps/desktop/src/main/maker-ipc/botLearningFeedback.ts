@@ -1,10 +1,10 @@
 import { createLogger } from '../logger.js';
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 import {
   mergeBotLearningReceipts,
   readBotLearningReceipts,
   type BotLearningReceipt,
-} from '@cindy/maker-shared/bot-learning';
+} from '@aibert/maker-shared/bot-learning';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getDbClient } from '../localDb/client/current.js';
 import {

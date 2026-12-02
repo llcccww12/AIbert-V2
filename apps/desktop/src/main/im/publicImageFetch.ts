@@ -8,7 +8,7 @@
 import {
   fetchWithSsrFGuard,
   type GuardedFetchResult,
-} from '@cindy/browser-control-runtime/ssrf-runtime';
+} from '@aibert/browser-control-runtime/ssrf-runtime';
 
 const FETCH_TIMEOUT_MS = 30_000;
 const MAX_REDIRECTS = 3;

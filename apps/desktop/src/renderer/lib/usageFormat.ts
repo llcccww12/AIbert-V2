@@ -4,7 +4,7 @@
  * 保证两处金额口径 / 文案形态一致。
  */
 
-import { formatCompactTokens } from '@cindy/maker-shared/usage-format';
+import { formatCompactTokens } from '@aibert/maker-shared/usage-format';
 
 import type { RegionalMoney } from '../../shared/regionalMoney';
 

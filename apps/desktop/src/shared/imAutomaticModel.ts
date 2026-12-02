@@ -3,7 +3,7 @@ import {
   clampEffortToSupported,
   defaultEffortForCapabilities,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { resolveNewMakerDefaultTuple } from './newMakerDefaultTuple.js';
 import { resolveNewTaskDefaultRoute } from './draftModelCalibration.js';
 import {

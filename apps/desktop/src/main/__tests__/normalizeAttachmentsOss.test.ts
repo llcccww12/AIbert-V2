@@ -49,13 +49,13 @@ vi.mock('../imageCacheStore.desktop.js', () => ({
 const BLOB_HASH = 'a'.repeat(64);
 const BLOB_URL = `cindy-media://blobs/${BLOB_HASH}.png`;
 const ingestMedia = vi.hoisted(() => vi.fn());
-vi.mock('../cindy-media/ingest.js', () => ({ ingestMedia }));
+vi.mock('../local-media/ingest.js', () => ({ ingestMedia }));
 const removeRefById = vi.hoisted(() => vi.fn(async () => 1));
 const deleteZeroRefBlobRecord = vi.hoisted(() => vi.fn(async () => false));
-vi.mock('../cindy-media/ledger.js', () => ({ removeRefById, deleteZeroRefBlobRecord }));
+vi.mock('../local-media/ledger.js', () => ({ removeRefById, deleteZeroRefBlobRecord }));
 const blobResolveSafe = vi.hoisted(() => vi.fn());
 const deleteBlobFile = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock('../cindy-media/blobStore.desktop.js', () => ({
+vi.mock('../local-media/blobStore.desktop.js', () => ({
   deleteBlobFile,
   resolveSafe: blobResolveSafe,
   mimeForExt: (ext: string) =>
@@ -91,7 +91,7 @@ import {
 } from '../maker-ipc/normalizeAttachments.desktop';
 import { QueuedAttachmentOwnershipRegistry } from '../maker-ipc/queuedAttachmentOwnership';
 import { buildAttachmentOssRef, buildLegacyAttachmentOssRef } from '../../shared/attachmentOssRef';
-import { buildPeerAttachmentRef } from '@cindy/device-link';
+import { buildPeerAttachmentRef } from '@aibert/device-link';
 import { CHAT_FOLDER_MIME } from '../../shared/chatFolderAttachment';
 
 const ATTACHMENT_SHA256 = 'a'.repeat(64);
@@ -561,7 +561,7 @@ describe('materializeQueuedOssAttachmentsDeferred — 出方向 files[] + persis
 
   it('retains an uncertain-location raw image when its MIME cannot be identified', async () => {
     sessionRow.mockResolvedValue(null);
-    const store = await import('../cindy-media/blobStore.desktop.js');
+    const store = await import('../local-media/blobStore.desktop.js');
     const identify = vi.spyOn(store, 'mimeForExt').mockReturnValueOnce(null);
     try {
       const item = { persistedContent: JSON.stringify({ images: [{ url: '/fixture/photo.png' }] }) };

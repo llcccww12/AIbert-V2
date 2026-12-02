@@ -1,5 +1,5 @@
 import { deviceDisplayName } from '@/lib/deviceName';
-import type { DeviceNameSource } from '@cindy/maker-shared/device-list';
+import type { DeviceNameSource } from '@aibert/maker-shared/device-list';
 
 /** 远程项目在 UI 中显示的机器身份,统一供项目树、搜索与筛选使用。 */
 export interface RemoteProjectMachineIdentity {

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import WebSocket, { WebSocketServer } from 'ws';
-import { PROTOCOL_VERSION } from '@cindy/device-link';
+import { PROTOCOL_VERSION } from '@aibert/device-link';
 
 import { restoreDeviceLinkRegistration } from './device-link-registration.mjs';
 

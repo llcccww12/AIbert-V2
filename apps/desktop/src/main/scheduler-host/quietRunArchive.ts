@@ -6,7 +6,7 @@
  * Notified, failed, deferred and aborted rounds keep their task, and so does any user
  * activity in it meanwhile. Rules: docs/product-rules/archive-pauses-automations.md.
  */
-import type { ScheduleRunner } from '@cindy/maker-scheduler';
+import type { ScheduleRunner } from '@aibert/maker-scheduler';
 
 export interface QuietRunArchiveDeps {
   /** Status of the target before the round restores it; null when it cannot be read. */

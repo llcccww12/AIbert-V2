@@ -2,10 +2,10 @@
 import fs from "node:fs";
 
 try {
-  const file = process.env.CINDY_POD_KEYRING_PASSWORD_FILE;
+  const file = process.env.AIBERT_POD_KEYRING_PASSWORD_FILE;
   if (
     file !== "/run/secrets/credential-store-key" ||
-    process.env.HOME !== "/home/cindy" ||
+    process.env.HOME !== "/home/aibert" ||
     process.getuid() !== 10001
   )
     throw new Error();

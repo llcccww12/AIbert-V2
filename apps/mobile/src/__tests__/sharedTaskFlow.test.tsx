@@ -2,7 +2,7 @@
 import { act, createElement, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { parseSharedTaskInvitation, sharedTaskHostPeer } from '@cindy/device-link';
+import { parseSharedTaskInvitation, sharedTaskHostPeer } from '@aibert/device-link';
 import { writeClipboardText } from '@/session/messageActions';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { ApiError } from '@/api/client';

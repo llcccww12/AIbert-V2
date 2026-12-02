@@ -4,7 +4,7 @@ import {
   isDataOwnerPushCurrent,
   type DataOwnerGeneration,
 } from '@/contexts/dataOwnerGeneration';
-import { parseSharedTaskPeer } from '@cindy/device-link';
+import { parseSharedTaskPeer } from '@aibert/device-link';
 
 import { isDataOwnerPushStamp, type DataOwnerPushStamp } from '../../shared/dataOwnerPush';
 

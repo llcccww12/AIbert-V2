@@ -1,14 +1,14 @@
-import { LIVE_TASK_PRIORITY } from '@cindy/maker-shared/live-task-priority';
+import { LIVE_TASK_PRIORITY } from '@aibert/maker-shared/live-task-priority';
 import { ResolvedProjectIcon } from './ResolvedProjectIcon';
-import { sessionProjectDirectory, sessionTaskProjectIconDirectory } from '@cindy/maker-shared/worktree-paths';
+import { sessionProjectDirectory, sessionTaskProjectIconDirectory } from '@aibert/maker-shared/worktree-paths';
 import { SessionSnoozeAction, useSessionSnooze, type SnoozeAction } from './SessionSnoozeAction';
 import { SessionTaskMenu } from './SessionTaskMenu';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import {
   getSessionArchivedActivityAt,
   getSessionListActivityAt,
-} from '@cindy/maker-shared/session-activity';
-import { resolvePluginPageListActivity } from '@cindy/maker-shared/session-list';
+} from '@aibert/maker-shared/session-activity';
+import { resolvePluginPageListActivity } from '@aibert/maker-shared/session-list';
 import { TaskTagMenuSection, TaskTagEditor, TaskTagDots } from '@/features/task-tags/TaskTags';
 import { Button } from '@/components/ui/button';
 /**
@@ -113,9 +113,9 @@ import { Tip } from '@/components/ui/tooltip';
 import { BotFollowMark, useSessionFollowers } from '@/features/bots/BotFollowMark';
 import { SidebarRightStatusIndicator } from './SidebarRightStatusIndicator';
 import { shouldPrefetchSessionOnPointerDown } from './sessionSwitchPrefetch';
-import { useCindyMakeActivity } from './useCindyMakeActivity';
+import { useAIbertMakeActivity } from './useAIbertMakeActivity';
 import { SIDEBAR_LIST_ROW_ACTIVE_CLASS, SIDEBAR_LIST_ROW_HEIGHT_CLASS } from './listRowStyle';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../../../shared/cindyMakeSession';
+import { CINDY_MAKE_SESSION_SOURCE } from '../../../../shared/aibertMakeSession';
 import {
   finishSessionDrag,
   isSplitGroupDragSource,
@@ -190,7 +190,7 @@ export const SessionCard = withSidebarNavigation<SessionCardProps>(function Sess
 }: SessionCardProps & SidebarNavigationProps) {
   const { t } = useTranslation();
   const followers = useSessionFollowers(session);
-  const cindyMakeActivity = useCindyMakeActivity(session);
+  const cindyMakeActivity = useAIbertMakeActivity(session);
   const cindyMakePreparing = cindyMakeActivity === 'building' ? undefined : cindyMakeActivity;
   // mod+1..9 序号徽标:模块 store 按 sessionId 精准订阅,非按住态恒为 null。
   const ordinalBadge = useSessionOrdinalBadge(session.id);
@@ -275,7 +275,7 @@ export const SessionCard = withSidebarNavigation<SessionCardProps>(function Sess
     session,
     t(
       session.source === CINDY_MAKE_SESSION_SOURCE
-        ? 'cindyMake.code.taskName'
+        ? 'aibertMake.code.taskName'
         : 'ccAgent.common.unnamedSession',
     ),
     t,
@@ -333,7 +333,7 @@ export const SessionCard = withSidebarNavigation<SessionCardProps>(function Sess
       ? previewActivity.compactDetail
       : null;
   const preparationText = cindyMakePreparing
-    ? t('cindyMake.code.phases.' + cindyMakePreparing)
+    ? t('aibertMake.code.phases.' + cindyMakePreparing)
     : null;
   const listPreview = awaitingText ?? preparationText ?? runningDetail ?? bodyPreview;
   const cardPreview = awaitingText ?? preparationText ?? bodyPreview;

@@ -3,7 +3,7 @@
  * 的 packages 白名单里放行,否则 EAS 上传的归档不含该包源码,云端 `pnpm install` 解析不到
  * `workspace:*` → Prebuild/安装阶段失败(本地有 node_modules 故不复现)。
  *
- * 背景:2026-06 给手机版加 `@cindy/model-providers` 依赖,但漏了同步 `.easignore` 白名单,
+ * 背景:2026-06 给手机版加 `@aibert/model-providers` 依赖,但漏了同步 `.easignore` 白名单,
  * 导致 TestFlight 构建在 Prebuild 阶段失败。本测试把"加 workspace 依赖须同步 .easignore"
  * 这条约定变成代码强制——再漏 CI 当场拦下,并直接给出该补的 .easignore 行。
  *

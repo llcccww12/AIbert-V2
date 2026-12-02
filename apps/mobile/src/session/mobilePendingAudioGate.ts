@@ -1,4 +1,4 @@
-import type { AudioGate, AudioTrace } from '@cindy/voice-input-core';
+import type { AudioGate, AudioTrace } from '@aibert/voice-input-core';
 
 /**
  * Opening the microphone must not wait for AsyncStorage / Keychain. Hold the

@@ -9,7 +9,7 @@ import path from 'node:path';
  * reference later changes, the local patch wins and the UI exposes a conflict/reset state.
  */
 
-import type { AgentKind, ModelRegistry, Provider } from '@cindy/model-providers';
+import type { AgentKind, ModelRegistry, Provider } from '@aibert/model-providers';
 
 import { modelCostQuote, modelPricingKey } from '../../shared/modelPriceQuote.js';
 import { accountReferencePriceQuote as providerReferencePriceQuote, providerRegistryTariffEndedAt, providerSnapshotReferencePriceQuote } from './accountReferencePrice.js';

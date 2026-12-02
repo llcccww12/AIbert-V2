@@ -57,8 +57,8 @@ runtime 冻结密文；暂存写入失败时仅凭原密文摘要继续。安全
   短期 access token；不得注入 refresh token、返回 Renderer/Agent、写日志或落盘。
   Worker 启动第三方 CLI 时仅用该次子进程环境传递，不修改全局环境或复用他账号配置。
   这是高权限 Node 的受审查信任边界，不是系统沙箱或对恶意 Worker 的隔离保证。
-  实现与回归见 [nodeRuntimeBroker.ts](../../apps/desktop/src/main/cindy-brain/nodeRuntimeBroker.ts)
-  和 [nodeRuntimeBroker.test.ts](../../apps/desktop/src/main/cindy-brain/__tests__/nodeRuntimeBroker.test.ts)。
+  实现与回归见 [nodeRuntimeBroker.ts](../../apps/desktop/src/main/plugin-runtime/nodeRuntimeBroker.ts)
+  和 [nodeRuntimeBroker.test.ts](../../apps/desktop/src/main/plugin-runtime/__tests__/nodeRuntimeBroker.test.ts)。
 - 插件自定义的账号昵称、展示偏好和业务配置属于插件数据，使用现有隔离 `/kv`，
   不扩充 Host OAuth 账号模型、凭证库或专用接口。插件按账号 ID 合并这些数据用于展示
   和选择账号；传给 Host 的授权身份仍是账号 ID，不能用昵称替代。
@@ -259,16 +259,16 @@ Claude.ai 登录，也不得收集、存储或中转订阅凭证。Cindy 因此�
   （service = `<app.name> Safe Storage`）。当前语义（#871）：packaged cn / global 与
   **共享 userData** 的 dev 共用 `Cindy Safe Storage`；**显式隔离**的 dev 沙箱
   （`--isolated` / `XDT_ISOLATED=1`）在首启（profile 为空）时选定独立的
-  `CindyDev Safe Storage`，并把身份写入 profile 根的 `keychain-identity` 标记文件、
+  `AIbertDev Safe Storage`，并把身份写入 profile 根的 `keychain-identity` 标记文件、
   跨重启粘住（见 `apps/desktop/src/main/devKeychainName.ts`；身份不能用「目录是否
   为空」做持续判据）。隔离沙箱默认目录随之升纪元为 `<userData>-dev2[-<名字>]`：旧
   `-dev` 目录属 `Cindy` 身份纪元、留给旧 checkout，同名目录被两种身份轮流打开会互毁
   密文。无标记且已有数据的旧沙箱永久保持默认条目名（存量密文绑定旧
   条目主密钥，零迁移只对新沙箱成立）；裸设 `XDT_USER_DATA_DIR` 只是目录覆写、不表达
-  隔离意图（devCliFlags 契约），**绝不认领 `CindyDev`**——但打开的目录已带标记时依
+  隔离意图（devCliFlags 契约），**绝不认领 `AIbertDev`**——但打开的目录已带标记时依
   标记运行（观察模式：身份是 profile 的属性，不随启动旗标切换），标记不可读或内容
   不可识别同样拒绝启动。空 profile 的身份在两种模式下都经标记文件**原子落定**
-  （隔离启动认领 `CindyDev`，覆写启动认领默认身份 `Cindy`，输家依胜者标记），
+  （隔离启动认领 `AIbertDev`，覆写启动认领默认身份 `Cindy`，输家依胜者标记），
   防并发启动对同一 profile 以两种身份写密文。
 - 钥匙串条目名与 userData profile 的存量密文一一绑定：**不得**在共享既有 profile 的
   进程里改 `app.name`——换名后新写入的密文对共用该 profile 的其它身份不可解，双向串坏。
@@ -277,7 +277,7 @@ Claude.ai 登录，也不得收集、存储或中转订阅凭证。Cindy 因此�
   名称；Dev 和安装版同属原版。它只能沿用现有身份，不能认领另一套钥匙串或复制凭证。
   已有 `keychain-identity` 必须与交接身份一致；无标记只接受默认身份。原版入口和普通
   packaged 启动的原规则不变，不开放任意环境变量的 packaged profile 覆写。
-  见 [versionStartup](../../apps/desktop/src/main/cindy-make/versionStartup.ts)。
+  见 [versionStartup](../../apps/desktop/src/main/personal-build/versionStartup.ts)。
 - 同机装过 cn 与 global 双版的机器上，后启动的版本首次访问 `safeStorage` 会触发系统
   钥匙串授权弹窗，属 macOS 按预期征求同意；应引导用户点「始终允许」。点「拒绝」后
   加解密降级失败，authManager 的 safeStorage helpers 会按原因落一次 warn 日志。
@@ -405,8 +405,8 @@ relay 原有 60 秒主动续期节流保持不变。
 | SSH 访问：派生的授权文件 | 用户主目录的 `~/.ssh/`，不在 Cindy 数据目录：Cindy 云电脑为 `cindy-owner-authorized-keys`（Cindy 管理，首行固定为 `# Managed by Cindy SSH access; manual edits are overwritten.`；镜像开机时暂扣的 `.held` 副本由 Cindy 重写后删除，只删以该行开头的）；其它 macOS / Linux 为 `authorized_keys` 顶部按 profile 区分的标记段，用户自己的行逐字节保留。都由上面的记录派生，冲突检查的原子写、0600，`~/.ssh` 缺失时以 0700 创建；符号链接或非普通文件不改写；关闭、主开关关闭或登出时清空本 profile 的段。没有标记行的云电脑文件视为手工维护，接管前先把其中的 ed25519 公钥导入记录。见 `ssh-access/authorizedKeysFile.ts` |
 | SSH 访问：发起端专用密钥 | `owners/<owner-key>/ssh-access/id_ed25519` 和 `id_ed25519.pub`：每个账号在这台电脑上各有一对 Cindy 生成的 ed25519 密钥，目录 0700、明文私钥文件 0600、公钥文件 0644；发现目录或私钥权限过宽时，使用前收紧（Windows 除外）。私钥不出本机、不进入仓库或设备间迁移；只把公钥发给同账号的被控设备登记。私钥不加密是为了终端里的 `ssh cindy-<别名>` 不弹出解密提示。换账号或登出时保留原账号文件；从另一台电脑复制 profile 后若本机设备 id 不同，会重新生成密钥。见 `ssh-access/dedicatedKey.ts`、`sshAccessController.desktop.ts` |
 | SSH 访问：发起端状态记录 | `owners/<owner-key>/ssh-device-access.json`（同目录 `ssh-device-access.json.lock` 是跨进程锁）：记录专用密钥对应的本机设备 id，以及各被控设备的别名、用户是否删除过主机、访问状态、最近的地址与端口、公钥指纹和公开的主机密钥；不含专用私钥。账号作用域未确定时不读写；跨进程锁内以 0600 临时文件原子替换，读取失败时保留原文件并停止该账号的自动登记。换账号或登出时记录留在原账号目录，旧账号的在途工作不能写入新账号目录。见 `ssh-access/sshDeviceAccessRecord.ts`、`sshAccessController.desktop.ts` |
-| SSH 访问：发起端主机配置 | 用户主目录的 `~/.ssh/cindy.conf` 是 Cindy 管理的 SSH Host 配置，`~/.ssh/config` 只插入指向它的 Include；每台被控设备的 Host 别名同时是「SSH 远程主机」列表的 hostId，配置含地址、端口、用户名、专用私钥路径，以及固定的 `HostKeyAlias cindy-device-<设备 id>`、`UserKnownHostsFile ~/.ssh/cindy_known_hosts` 和严格主机密钥检查，不含私钥正文。新文件以 0600 创建，已有文件保留原权限；比较原内容后原子替换，别名改名时原地更新 Host 块。用户删除主机后只移除该块，不因设备变化自动加回；登出或换账号不自动删除已有主机块。见 `remote-ssh/index.ts`、`packages/maker-remote-ssh/src/sshConfig.ts` |
-| SSH 访问：发起端主机密钥 | 用户主目录的 `~/.ssh/cindy_known_hosts`（同目录 `cindy_known_hosts.lock` 是跨进程锁）由 Cindy 写入被控设备公开的 SSH 主机密钥，按固定 `cindy-device-<设备 id>` 而非可变 Host 别名归属；Cindy 不读写用户的 `~/.ssh/known_hosts`。多个 profile／账号共用此文件时只替换指定 HostKeyAlias 的行，其余字节保留；`~/.ssh` 缺失时以 0700 创建，跨进程锁与冲突比较后用 0600 临时文件原子替换。符号链接、非普通文件或过大文件拒绝改写；登出或换账号不清空已有行。见 `ssh-access/knownHostsFile.ts` |
+| SSH 访问：发起端主机配置 | 用户主目录的 `~/.ssh/cindy.conf` 是 Cindy 管理的 SSH Host 配置，`~/.ssh/config` 只插入指向它的 Include；每台被控设备的 Host 别名同时是「SSH 远程主机」列表的 hostId，配置含地址、端口、用户名、专用私钥路径，以及固定的 `HostKeyAlias cindy-device-<设备 id>`、`UserKnownHostsFile ~/.ssh/aibert_known_hosts` 和严格主机密钥检查，不含私钥正文。新文件以 0600 创建，已有文件保留原权限；比较原内容后原子替换，别名改名时原地更新 Host 块。用户删除主机后只移除该块，不因设备变化自动加回；登出或换账号不自动删除已有主机块。见 `remote-ssh/index.ts`、`packages/maker-remote-ssh/src/sshConfig.ts` |
+| SSH 访问：发起端主机密钥 | 用户主目录的 `~/.ssh/aibert_known_hosts`（同目录 `aibert_known_hosts.lock` 是跨进程锁）由 Cindy 写入被控设备公开的 SSH 主机密钥，按固定 `cindy-device-<设备 id>` 而非可变 Host 别名归属；Cindy 不读写用户的 `~/.ssh/known_hosts`。多个 profile／账号共用此文件时只替换指定 HostKeyAlias 的行，其余字节保留；`~/.ssh` 缺失时以 0700 创建，跨进程锁与冲突比较后用 0600 临时文件原子替换。符号链接、非普通文件或过大文件拒绝改写；登出或换账号不清空已有行。见 `ssh-access/knownHostsFile.ts` |
 | 设备身份替换记录 | profile 根 `device-identity.json`，Desktop 与使用同一 profile 的 Node Host 共读：`{ version: 1, deviceId, replaces, retiredDeviceIds?, createdAt }`，`deviceId` 为随机 64 位小写十六进制，`replaces` 为本机的硬件设备身份，`retiredDeviceIds` 记录已让出的替换身份，供 Agent-Net 识别旧证书。只在确认「另一台电脑在用本机设备身份」后由用户点击写入（原子替换），写完重启生效；启动时只有 `replaces` 等于本机当前硬件身份才采用，profile 被复制到硬件身份不同的电脑或硬件身份变化时自动回到硬件身份；记录缺失或损坏同样回到硬件身份，不会让没换过身份的电脑变化。显式 `XDT_DEVICE_ID_OVERRIDE` 始终优先。不含凭证，不按账号隔离，退出或切换账号不删除；删除文件即回到硬件身份。见 `deviceId.ts` 与 `device-link/deviceIdentityConflict.ts` |
 | 自动化任务 Webhook | `owners/<账号>/schedule-webhooks/`：`state.json` 存本机端口、排队事件所属的本机路由 ID、固定元数据和 24 小时投递回执，不含请求正文和密钥；`secrets/<路由 ID>.enc` 存开发版本机入口的 safeStorage 加密签名密钥；`remote-identities.json` 只存任务 ID 与本机触发路由 ID 的对应关系，不含云端 URL 或密钥，创建请求前落盘、云端删除确认后清除，离线关闭时保留以防重启复用旧地址。宿主创建时固定账号目录，队列、身份与密钥的读写及清理始终使用该目录，停止后的迟到操作不得改用新账号目录。均为 0600 原子写入；触发条件关闭或任务删除时清理本机队列与密钥，启动时补清孤儿文件。加密不可用时生成密钥明确报错，不回退明文；启动不访问钥匙串，首个事件才解密。见 `scheduler-host/webhook/index.ts` 与 `__tests__/host.test.ts` |
 | macOS 桌面小组件数据 | `~/Library/Application Support/<应用 bundle id>/Widgets/usage-widget-snapshot.json`，Desktop 主进程在桌面上放了 Cindy 小组件时写入，内容与手机组件读到的快照相同（订阅余量与每日用量，不含凭证），原子替换写入、权限 0600。桌面小组件扩展的沙盒只开放这一目录、只读（`native/desktop-widgets/build.mjs` 按 bundle id 生成路径与 entitlements）。退出登录后写成空状态，不再保留上一个账号的读数；App 卸载不会自动删除。见 `apps/desktop/src/main/quota-overview/desktopWidgets.ts` |
@@ -422,7 +422,7 @@ relay 原有 60 秒主动续期节流保持不变。
 | 本机应用 Agent 授权 | `owners/<owner-key>/local-agent/grants.json`，仅含令牌 SHA-256、自报应用资料、账号范围和按授权归属的原生恢复绑定，不存令牌明文、供应商凭据或消息。复用原子写入与恢复 helper；profile 根 `local-agent/host.lock` 复用跨进程锁，保证一个发现端点和写入者。开发连接码从当前服务内存按需生成，不新增公共实例登记或短码映射文件。临时输入与新授权的 Codex 运行历史在同一 owner 下的 `local-agent/clients/<grant-hash>/`；撤权同时关闭执行及工具入口，不允许跨授权恢复。协议与旧版兼容见 [本机应用接入](../local-agent-api.md) |
 | 预创建 worktree 的取消标记          | `userData/worktree-cancelled-creations/<sessionId 的 SHA-256>`，空文件原子排他创建；不含路径、草稿或关联密钥。保留以拒绝重启后迟到的创建请求，不按超时删除。只在核实未被任务认领后写入。同路径加 `.lock` 是可释放的跨进程操作锁，复用既有锁协议；同一 profile、同一任务的创建登记与取消回收串行，拿不到锁不得确认回收完成。异步创建完成后、登记前再次核对取消标记                                               |
 | Mobile 已取消创建的草稿             | 复用账号隔离的 durable outbox；持久创建流程先保存草稿、原项目目录和附件，再登记 reservation 和发送远端 worktree 创建；创建回包前暂停发件箱投递。回收确认后，`creation.cancelled` 与原项目目录先持久写入，再忘记回收账本。重建使用新远端 ID，`storageSessionId` 保持原 AsyncStorage 键和附件目录，通过单次记录写入提交；写入失败时原草稿仍可读。编辑页恢复目录时重新探测资格，不沿用旧 worktree 的资格或分支偏好 |
-| 对话交给插件的文件副本 | `owners/<账号>/ghost-handoff/<插件实例键>/<uuid>/`：以清理后的原文件名（每段最多 64 字符、无保留字符与尾点、避开 Windows 保留名）存批准时读入的字节，便于用户在设置页打开目录后认出；`.cindy-handoff.json` 只含显示用原文件名、磁盘文件名、类型、大小、SHA-256 与时间，不含原路径。写入先落 `.tmp/<uuid>` 并刷盘后整目录改名；删除先改名进 `.tmp/del-*`。连续 7 天未使用（签发页面地址、页面读取、上传成功会顺延）后在访问时、启动后延迟清理及切换账号时删除，卸载随插件删除，换源随归档实例键搬走；每实例 512 MiB／200 个。见 `cindy-brain/handoffStore.ts` |
+| 对话交给插件的文件副本 | `owners/<账号>/ghost-handoff/<插件实例键>/<uuid>/`：以清理后的原文件名（每段最多 64 字符、无保留字符与尾点、避开 Windows 保留名）存批准时读入的字节，便于用户在设置页打开目录后认出；`.cindy-handoff.json` 只含显示用原文件名、磁盘文件名、类型、大小、SHA-256 与时间，不含原路径。写入先落 `.tmp/<uuid>` 并刷盘后整目录改名；删除先改名进 `.tmp/del-*`。连续 7 天未使用（签发页面地址、页面读取、上传成功会顺延）后在访问时、启动后延迟清理及切换账号时删除，卸载随插件删除，换源随归档实例键搬走；每实例 512 MiB／200 个。见 `plugin-runtime/handoffStore.ts` |
 | 可丢弃的临时数据                    | `app.getPath('temp')` 或 `os.tmpdir()` 下的任务专属目录                                                                                                                                                                                                                                                                                                                                                         |
 | 测试生成物                          | `os.tmpdir()` 下通过 `mkdtemp` 创建的独立目录，并在测试结束时清理                                                                                                                                                                                                                                                                                                                                               |
 | Skill 卸载清理回执                  | `app.getPath('userData')/skillhub/uninstall-cleanups/<token>.json`，记录操作 owner、旧文件/注册/偏好身份与完成阶段；跨窗口和重启保留，当前 owner 重试完成后删除，不作为授权凭据                                                                                                                                                                                                                                 |
@@ -495,7 +495,7 @@ relay 原有 60 秒主动续期节流保持不变。
   不能保证后续写入不跟随被替换的链接。直接落盘命令暂缓，生成返回链接、网页读取返回正文，
   需要保存时使用既有宿主文件工具。SSH 无本地根时拒绝读取，不使用控制端 cwd。诊断截图、跟踪、Cookie
   交接与媒体转换复用每次调用的唯一临时目录，调用结束时清理，不作为持久成果。
-  实现见 `packages/opencli-vendor/cindy/host.ts` 与
+  实现见 `packages/opencli-vendor/aibert/host.ts` 与
   `apps/desktop/src/main/mcp-integrations/browser-backend/rsb-webview-upload-policy.ts`；
   回归见对应上传策略测试和 `packages/lizi-mcps/src/browser/opencli-recipes.test.ts`。
 

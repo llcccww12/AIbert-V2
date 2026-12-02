@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { InputHandoffSnapshot } from '@cindy/device-link';
+import type { InputHandoffSnapshot } from '@aibert/device-link';
 import { InputHandoffSession, type HandoffResult } from '../session.js';
 import type { HandoffDriver } from '../macDriver.js';
 import { fakeDesktop } from './fakeDesktop.js';

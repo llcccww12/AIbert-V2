@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { AgentKind, Effort, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, Effort, ProviderView } from '@aibert/model-providers';
 
 import type {
   isModelEnabled,

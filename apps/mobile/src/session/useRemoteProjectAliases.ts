@@ -11,12 +11,12 @@ import {
 } from '@/device-link/DeviceLinkContext';
 import { startFocusedTopicSubscription } from '@/device-link/focusedTopicSubscription';
 import { useUnresponsiveDevices } from '@/device-link/unresponsiveDevicesStore';
-import { isHostProjectOrderChannelMissing } from '@cindy/maker-shared/project-order-sync';
+import { isHostProjectOrderChannelMissing } from '@aibert/maker-shared/project-order-sync';
 import {
   parseHostProjectAliases,
   PROJECT_ALIASES_LIST_CHANNEL,
   type RemoteProjectAliasIndex,
-} from '@cindy/maker-shared/mobile-home';
+} from '@aibert/maker-shared/mobile-home';
 
 const EMPTY: RemoteProjectAliasIndex = new Map();
 

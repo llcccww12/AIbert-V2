@@ -15,7 +15,7 @@ function manifest(secret: Record<string, unknown>, extra: Record<string, unknown
       hosts: ['service-a.x.test', 'other.x.test'],
       secrets: [
         {
-          key: 'cindy_identity',
+          key: 'aibert_identity',
           label: 'Cindy Enterprise Identity',
           source: 'oidc-token',
           inject: {
@@ -46,7 +46,7 @@ describe('ghost manifest oidc-token source', () => {
     });
     expect(ghostPermissionItems(result.manifest)).toContainEqual(
       expect.objectContaining({
-        key: 'network:secret:cindy_identity:oidc-token',
+        key: 'network:secret:aibert_identity:oidc-token',
         labelKey: 'networkSecretOrganizationIdentity',
       }),
     );
@@ -86,7 +86,7 @@ describe('ghost manifest oidc-token source', () => {
 
   it('rejects setup references because there is no user configuration action', () => {
     const result = validateGhostManifest(
-      manifest({}, { setup: { requires: [{ anyOf: ['secret:cindy_identity'] }] } }),
+      manifest({}, { setup: { requires: [{ anyOf: ['secret:aibert_identity'] }] } }),
     );
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.reason).toContain('oidc-token');

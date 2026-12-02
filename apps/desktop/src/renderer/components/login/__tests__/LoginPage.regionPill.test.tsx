@@ -3,8 +3,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CindyAuthClient, reduceAuthFlow, type AuthFlowState } from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+import { AIbertAuthClient, reduceAuthFlow, type AuthFlowState } from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 
 /**
  * 区域徽标(标题旁品牌红胶囊)的区域映射单测。
@@ -53,7 +53,7 @@ import { LoginPage } from '../LoginPage';
  * 区域、与服务端下发的 providers 无关,所以三档区域共用同一份 cn scenario 状态。
  */
 async function identifierState(): Promise<AuthFlowState> {
-  const client = new CindyAuthClient({
+  const client = new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region: 'cn',
     deviceId: 'region-pill-test',

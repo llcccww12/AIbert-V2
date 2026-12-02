@@ -1,4 +1,4 @@
-import type { ProviderRuntimeModelConfig } from '@cindy/model-providers';
+import type { ProviderRuntimeModelConfig } from '@aibert/model-providers';
 
 export const GLM_REALTIME_FLASH = 'glm-realtime-flash';
 export const GLM_API_BASE = 'https://open.bigmodel.cn/api/paas/v4';

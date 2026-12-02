@@ -1,4 +1,4 @@
-import { isCindyServiceUrl } from './cindyServiceUrl';
+import { isCindyServiceUrl } from './aibertServiceUrl';
 
 /** Root URL of an AIbert deployment. Plain HTTP is limited to local networks. */
 export function parseAlbertServerUrl(input: unknown): string | null {

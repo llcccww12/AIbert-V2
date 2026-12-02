@@ -8,7 +8,7 @@
  * Tier: unit. This file isolates the process-local authorization lifetime from SQLite/IPC.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AutoReviewDecision, PermissionMode, SendOrigin } from '@cindy/maker-core';
+import type { AutoReviewDecision, PermissionMode, SendOrigin } from '@aibert/maker-core';
 import { getDesktopMcpToolApprovalPolicy } from '../../maker-host/mcp-tool-approval-policy.js';
 import { withToolCallAuthority } from '../../../../../../packages/lizi-mcps/src/tool-call-authority.js';
 import { createOrcaMcpServer } from '../../../../../../packages/lizi-mcps/src/orca/server.js';
@@ -54,7 +54,7 @@ function fixture(ownerInput = false, delegated = false) {
 }
 const call = (tool = 'steer_session') => ({
   sessionId: 'companion',
-  server: 'cindy_helper' as const,
+  server: 'aibert_helper' as const,
   tool,
   args: { task_id: 'task', message: 'Continue the approved work' },
 });
@@ -142,7 +142,7 @@ describe('Host task action authorization', () => {
       expect(
         await withToolCallAuthority(
           h.authorize,
-          { ...call(tool), server: 'cindy_orca' },
+          { ...call(tool), server: 'aibert_orca' },
           async () => {
             queue.push('unauthorized');
           },
@@ -335,11 +335,11 @@ function desktopFixture(kind: 'private' | 'group' | 'automatic' = 'group') {
   return { authorize, confirm, activeInput, caller, rows, runtime, getSession };
 }
 const ownerWrites = [
-  ['cindy_helper', 'send_to_session'],
-  ['cindy_helper', 'set_session_runtime'],
-  ['cindy_orca', 'create_worker'],
-  ['cindy_orca', 'send_to_worker'],
-  ['cindy_orca', 'switch_focus'],
+  ['aibert_helper', 'send_to_session'],
+  ['aibert_helper', 'set_session_runtime'],
+  ['aibert_orca', 'create_worker'],
+  ['aibert_orca', 'send_to_worker'],
+  ['aibert_orca', 'switch_focus'],
 ] as const;
 
 // Unit regression #9801 / s2AK: real Desktop admission and coordinator Stop.
@@ -377,7 +377,7 @@ describe('self rewind admission across its own Stop', () => {
     h.activeInput.permission = { permissionMode: 'auto', planModeEnabled: false, isCurrent: () => true };
     expect(coordinator.getAcceptedInputProvenance('companion')).not.toBeNull();
     const writeHistory = vi.fn(async () => ({ rewound: true }));
-    const request = { sessionId: 'companion', server: 'cindy_helper' as const, tool: 'rewind_session',
+    const request = { sessionId: 'companion', server: 'aibert_helper' as const, tool: 'rewind_session',
       args: { session_id: 'companion', message_client_id: 'message-1', stop_if_running: true } };
     const stop = async () => {
       locked = true;
@@ -861,23 +861,23 @@ describe('Existing execution authority', () => {
       expect(
         await withToolCallAuthority(
           h.authorize,
-          { ...call(tool), server: 'cindy_orca' },
+          { ...call(tool), server: 'aibert_orca' },
           async () => 'continued',
         ),
       ).toBe('continued');
     }
     expect(await h.authorize(call('send_to_session'))).toMatchObject({ ok: false });
-    const decision = await h.authorize({ ...call('send_to_worker'), server: 'cindy_orca' });
+    const decision = await h.authorize({ ...call('send_to_worker'), server: 'aibert_orca' });
     h.rows.team = null; // closed team or a sender not in this Lead's active team
     if (!decision.ok || !decision.run) throw new Error('missing scoped admission');
     const write = vi.fn(async () => 'changed');
     await expect(decision.run(write)).rejects.toThrow('AUTHORIZATION_EXPIRED');
-    expect(await h.authorize({ ...call('create_worker'), server: 'cindy_orca' })).toMatchObject({
+    expect(await h.authorize({ ...call('create_worker'), server: 'aibert_orca' })).toMatchObject({
       ok: false,
     });
     h.rows.team = { id: 'owned-active-team' };
     h.activeInput.orcaSenderSessionId = undefined; // scheduler/forwarded input, not a Worker report
-    expect(await h.authorize({ ...call('create_worker'), server: 'cindy_orca' })).toMatchObject({
+    expect(await h.authorize({ ...call('create_worker'), server: 'aibert_orca' })).toMatchObject({
       ok: false,
     });
     expect(write).not.toHaveBeenCalled();
@@ -890,7 +890,7 @@ describe('teammate turn principal', () => {
     h.activeInput.permission = { permissionMode, planModeEnabled: false, isCurrent: () => true };
   };
   const helper = (tool: string, args: Record<string, unknown>) => ({
-    sessionId: 'companion', server: 'cindy_helper' as const, tool, args,
+    sessionId: 'companion', server: 'aibert_helper' as const, tool, args,
   });
   const ownerTaskWrites = [
     helper('send_to_session', { target_session_id: 'owner-task', message: 'Add a requirement' }),
@@ -905,7 +905,7 @@ describe('teammate turn principal', () => {
   it.each(['bypassPermissions', 'auto', 'ask'])('uses ordinary permissions without an extra provenance gate under %s', async mode => {
     const h = desktopFixture('automatic');
     live(h, mode);
-    for (const request of [...ownerTaskWrites, { ...call('create_worker'), server: 'cindy_orca' as const }]) {
+    for (const request of [...ownerTaskWrites, { ...call('create_worker'), server: 'aibert_orca' as const }]) {
       const effect = vi.fn(async () => 'changed');
       const result = await withToolCallAuthority(h.authorize, request, effect);
       expect(result).toBe('changed');
@@ -919,7 +919,7 @@ describe('teammate turn principal', () => {
     live(h);
     h.activeInput.orcaSenderSessionId = 'worker-session';
     h.rows.team = { id: 'team' };
-    const orca = (tool: string) => ({ ...call(tool), server: 'cindy_orca' as const });
+    const orca = (tool: string) => ({ ...call(tool), server: 'aibert_orca' as const });
     expect(await withToolCallAuthority(h.authorize, orca('send_to_worker'), async () => 'changed')).toBe('changed');
     expect(await withToolCallAuthority(h.authorize, orca('start_team'), async () => 'changed')).toBe('changed');
     expect(h.confirm).not.toHaveBeenCalled();
@@ -938,7 +938,7 @@ describe('teammate turn principal', () => {
     for (const request of [
       ownerTaskWrites[0],
       helper('send_to_session', { message: 'Start a Full Access task' }),
-      { sessionId: 'companion', server: 'cindy_scheduler' as const, tool: 'schedule_resume', args: { id: 'paused' } },
+      { sessionId: 'companion', server: 'aibert_scheduler' as const, tool: 'schedule_resume', args: { id: 'paused' } },
     ]) expect(await withToolCallAuthority(h.authorize, request, async () => 'changed')).toBe('changed');
     expect(h.confirm).not.toHaveBeenCalled();
   });

@@ -1,4 +1,4 @@
-import type { UsageCostRow } from '@cindy/maker-shared/usage-cost-details';
+import type { UsageCostRow } from '@aibert/maker-shared/usage-cost-details';
 import { mountPage } from '../../ui-page/harness';
 import { QuotaHoverCard } from '../../../src/renderer/components/status/QuotaHoverCard';
 import { UsageCostDetails } from '../../../src/renderer/components/status/UsageCostDetails';

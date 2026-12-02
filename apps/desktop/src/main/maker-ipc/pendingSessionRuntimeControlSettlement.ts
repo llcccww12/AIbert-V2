@@ -1,4 +1,4 @@
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 import { dbToMakerAgentKind } from '../../shared/agentKindConversion.js';
 import { nextDeferredModelWindowRetry } from '../../shared/runtimeModelSwitchGate.js';
 import type { Logger } from '../logger.js';

@@ -3,15 +3,15 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CindyAuthClient, reduceAuthFlow, type AuthFlowState } from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+import { AIbertAuthClient, reduceAuthFlow, type AuthFlowState } from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 
 /**
  * identifier 本地格式校验错误态(设计稿 347:1727,2026-07-22 MT 补齐)。
  *
  * 验证「非法邮箱/手机号提交 → 设计稿定义的红边 + 底部红字,且不发 discover/
  * request-code」这条本地即时校验链,以及输入变更即清除错误态。
- * 形态与 pr2a harness 同构:真实 CindyAuthClient + scenario fetch → reduceAuthFlow
+ * 形态与 pr2a harness 同构:真实 AIbertAuthClient + scenario fetch → reduceAuthFlow
  * 投影出 identifier 态 → mock useLogin 注入;t 用 key-echo(无参回显 key 本身),
  * 故错误文案断言直接锚定 i18n key(login.invalidEmail / login.invalidPhone)。
  * providers 开关位强制 email-only / phone-only 以确定性钉住 identifierKind,
@@ -49,7 +49,7 @@ let emailOnlyState: AuthFlowState;
 let phoneOnlyState: AuthFlowState;
 
 beforeAll(async () => {
-  const providers = await new CindyAuthClient({
+  const providers = await new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region: 'cn',
     deviceId: 'identifier-format-harness',

@@ -30,8 +30,8 @@
 业务恢复，熔断与响应性判定不变。控制端与被控端可以任意版本组合，无发布顺序要求。
 
 **自建中转**：中继按既有 kind / dst 透明转发 `link-open` 与业务帧，`packages/device-link-relay` 无需
-修改，已部署的中转无需升级，`RELAY_VERSION` 不变。验证：`pnpm --filter @cindy/device-link-relay test`、
-`pnpm --filter @cindy/device-link-relay run interop`（真实自建中转上的加入、签名通信、自动重连与 SDK
+修改，已部署的中转无需升级，`RELAY_VERSION` 不变。验证：`pnpm --filter @aibert/device-link-relay test`、
+`pnpm --filter @aibert/device-link-relay run interop`（真实自建中转上的加入、签名通信、自动重连与 SDK
 版本矩阵）以及 `pnpm test:device-link`（真实 loopback WebSocket 上的重连、半开探测与另一控制端隔离）
 均通过。
 

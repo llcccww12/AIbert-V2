@@ -17,8 +17,8 @@ import {
   type GitlabIssueChange,
   type GitlabPluginIssueChange,
   type GitlabItemReference,
-} from '@cindy/maker-scheduler/github-item';
-import { PR_CHANGES, type PrChange } from '@cindy/maker-scheduler/pr-trigger';
+} from '@aibert/maker-scheduler/github-item';
+import { PR_CHANGES, type PrChange } from '@aibert/maker-scheduler/pr-trigger';
 
 const hintClass = 'text-12 leading-relaxed text-[var(--text-secondary)]';
 

@@ -6,7 +6,7 @@
  */
 import { randomBytes } from 'node:crypto';
 
-import { ACP_PLUGIN_PROVIDER_PREFIX } from '@cindy/maker-core';
+import { ACP_PLUGIN_PROVIDER_PREFIX } from '@aibert/maker-core';
 
 import { ENGINE_KEY_RE, PROVIDER_SUFFIX_RE } from './store.js';
 

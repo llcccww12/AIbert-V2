@@ -5,7 +5,7 @@ import {
   sharedTaskDeviceId,
   type Envelope,
   type ProviderShareEndpoint,
-} from '@cindy/device-link-protocol';
+} from '@aibert/device-link-protocol';
 import { DeviceLinkError } from './protocol.js';
 import { parseProviderSharePeer, providerShareGuestPeer, providerShareHostPeer } from './providerSharePeer.js';
 import { decodeSharedTaskEnvelope, encodeSharedTaskEnvelope } from './sharedTaskEnvelope.js';

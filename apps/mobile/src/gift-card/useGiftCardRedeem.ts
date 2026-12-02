@@ -5,7 +5,7 @@ import {
   type GiftCard,
   type GiftCardCredit,
   type GiftCardFailure,
-} from '@cindy/maker-shared/gift-card';
+} from '@aibert/maker-shared/gift-card';
 import { useGiftCardClient } from './useGiftCardClient';
 
 export type GiftCardStep =

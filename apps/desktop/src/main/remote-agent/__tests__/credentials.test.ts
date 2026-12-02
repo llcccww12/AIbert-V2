@@ -3,7 +3,7 @@
  * 子代理、命令、规则、个人说明)、.env 模板与公钥不算凭证，只按源码扩展名缩小范围的搜索不算读取凭证，
  * git 查看内容交给执行器在本机核实。
  */
-import { isSensitiveCredentialPath, shellCommandReadsCredentials } from '@cindy/maker-core';
+import { isSensitiveCredentialPath, shellCommandReadsCredentials } from '@aibert/maker-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isShareCredentialCommand, isShareCredentialPath, shareCredentialGitReads, textSpellsOutSecret } from '../credentials';

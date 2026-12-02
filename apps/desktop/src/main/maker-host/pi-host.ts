@@ -1,5 +1,5 @@
 import { createPiAuthAdapter } from './pi-auth.js';
-import { hasProxyEnvConfig } from '@cindy/anthropic-compat-proxy';
+import { hasProxyEnvConfig } from '@aibert/anthropic-compat-proxy';
 import { ensureCliProxyBridge } from './cli-proxy-bridge.js';
 import { resolveDesktopOutboundProxy } from './outbound-proxy-resolver.js';
 import { piNativeKeyEnvVar, wireProtocolToPiApi, resolvePiBundledModelById, urlOrigin, officialPiRouteMatches, piModelCatalog, anthropicRootForV1Endpoint, type PiCatalogModel } from './pi-native-catalog.js';
@@ -8,7 +8,7 @@ import { listCindyManagedSkills } from './managed-skills.js';
 import { scanLocalCustomizations } from '../skillhub/customizationScanHost';
 import { resolveCompanionRuntimeEnvironment } from '../bot-import/runtime.js';
 import { readCachedGenericOAuthAccessToken } from './generic-oauth.desktop.js';
-import { providerPresetModelRecord, providerModelAdapterId, providerBaseUrlForApi } from '@cindy/model-providers';
+import { providerPresetModelRecord, providerModelAdapterId, providerBaseUrlForApi } from '@aibert/model-providers';
 import { readDisabledSkillPaths } from '../skillhub/activationPreferences';
 import { subscriptionAccountKind, subscriptionAccountState } from './subscription-account-auth.js';
 /**
@@ -41,26 +41,26 @@ import {
   type AgentDeps,
   type AuthAdapter,
   type AuthState,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type {
   AgentRuntimeConfig,
   AuthAdapterOptions,
   PiMcpServerRef,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import {
   resolvePiModelRoute,
   runtimeCustomProviderId,
   storedCustomProviderId,
-} from '@cindy/model-providers';
-import { providerCatalogForPi, providerModelRecord, providerModelGenerationRecord } from '@cindy/model-providers';
+} from '@aibert/model-providers';
+import { providerCatalogForPi, providerModelRecord, providerModelGenerationRecord } from '@aibert/model-providers';
 import type {
   ModelCost,
   ProviderWireProtocol,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { getReadyBinaryPath } from '../agent-binaries/index.js';
 import { t } from '../i18n.desktop.js';
-import { spawnPiSubagentRunner } from '../cindy-brain/piSubagentRunnerHost.js';
+import { spawnPiSubagentRunner } from '../plugin-runtime/piSubagentRunnerHost.js';
 import { getPiExtraSpawnConfig } from '../mcp-integrations/piEnvironment.desktop.js';
 import { listCustomProvidersWithSecureHeaders } from './custom-provider-header-secrets.js';
 import {

@@ -4,8 +4,8 @@
  * Bundle export for the xdt-helper tool family. lizi_xdtHelperMcpServer.ts imports
  * from here and registers everything in one go (mirrors scheduler/index.ts).
  *
- * Note: handoff 工具 send_to_session 注册在 cindy_helper 的 handoff 类目(走 call_tool,essential 常开)。
- * 协同 team 工具由 cindy_orca server(src/orca/)托管,通过本目录的 register*Tool 注册。
+ * Note: handoff 工具 send_to_session 注册在 aibert_helper 的 handoff 类目(走 call_tool,essential 常开)。
+ * 协同 team 工具由 aibert_orca server(src/orca/)托管,通过本目录的 register*Tool 注册。
  */
 
 export { registerGetCapabilitiesTool } from './get_capabilities.js';
@@ -214,7 +214,7 @@ export {
 export {
   registerBotCapabilityTools,
   buildFindBotCapabilitiesDescription,
-  withCindyGatedBotToolDescriptions,
+  withAIbertGatedBotToolDescriptions,
   type BotCapabilityCallbacks,
 } from './bot_capabilities.js';
 export {

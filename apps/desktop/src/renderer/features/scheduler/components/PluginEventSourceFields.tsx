@@ -20,7 +20,7 @@ import {
   type PluginEventFilterOperator,
   type SchedulePluginEventFilter,
   type SchedulePluginEventSource,
-} from '@cindy/maker-scheduler/plugin-events';
+} from '@aibert/maker-scheduler/plugin-events';
 import type { GhostEventSourceCandidate } from '../../../../shared/ghost';
 import {
   pluginCheckState,

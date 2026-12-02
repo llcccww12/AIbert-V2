@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { createLiziMcpProviders } from '@cindy/mcps';
+import { createLiziMcpProviders } from '@aibert/mcps';
 import { readAgentCapabilityCatalog, RUNTIME_MCP_NAMES_KEY } from '../agentCapabilityCatalog';
 import { buildBotMcpCatalog } from '../botMcpCatalog';
 
@@ -57,8 +57,8 @@ describe('shared runtime capability discovery', () => {
     const result = await readAgentCapabilityCatalog(providers, runtime, {});
     expect(JSON.stringify(result)).not.toMatch(/ios.?simulator/i);
     expect(result).toMatchObject({ capabilities: expect.arrayContaining([
-      expect.objectContaining({ server: 'cindy_android' }),
-      expect.objectContaining({ server: 'cindy_browser' }),
+      expect.objectContaining({ server: 'aibert_android' }),
+      expect.objectContaining({ server: 'aibert_browser' }),
     ]) });
     expect(await readAgentCapabilityCatalog(providers, runtime, { server: 'cindy_ios_simulator' }))
       .toMatchObject({ ok: false, errorCode: 'UNKNOWN_CAPABILITY' });
@@ -150,7 +150,7 @@ describe('shared runtime capability discovery', () => {
       scheduler: {} as never, ssh: { updateHost } as never, memory: {} as never,
       docs: {} as never, xdtHelper: {} as never, orca: {} as never, lsp: {} as never,
     });
-    const result = await readAgentCapabilityCatalog(providers.map(provider => ({ ...provider, capability: { title: provider.name, description: '', source: 'builtin' as const } })), context, { server: 'cindy_ssh', toolName: 'ssh_update_host' });
+    const result = await readAgentCapabilityCatalog(providers.map(provider => ({ ...provider, capability: { title: provider.name, description: '', source: 'builtin' as const } })), context, { server: 'aibert_ssh', toolName: 'ssh_update_host' });
     expect(result).toMatchObject({ ok: true });
     const discovery = (result as { discovery: { content: Array<{ text: string }> } }).discovery;
     expect(JSON.parse(discovery.content[0].text)).toMatchObject({ ok: true, tool: {

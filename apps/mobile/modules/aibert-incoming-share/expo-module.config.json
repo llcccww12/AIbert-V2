@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["AIbertIncomingShareModule"]
+  },
+  "android": {
+    "modules": ["app.aibert.incomingshare.AIbertIncomingShareModule"]
+  }
+}

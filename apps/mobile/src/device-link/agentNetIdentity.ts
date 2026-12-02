@@ -2,8 +2,8 @@ import { getRandomBytes } from 'expo-crypto';
 import { sha256 } from '@noble/hashes/sha256';
 import { md5 } from '@noble/hashes/legacy';
 import { bytesToHex } from '@noble/hashes/utils';
-import { enrollmentPayload, type DeviceCertificate } from '@cindy/agent-net-protocol';
-import { PortableAgentNetClient, fromBase64Url, toBase64Url, utf8, type BinarySocket } from '@cindy/agent-net/portable';
+import { enrollmentPayload, type DeviceCertificate } from '@aibert/agent-net-protocol';
+import { PortableAgentNetClient, fromBase64Url, toBase64Url, utf8, type BinarySocket } from '@aibert/agent-net/portable';
 import { getSecureItem, setSecureItem } from '@/auth/secureStorage';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, type MobileAuthOwnerGeneration } from '@/auth/authOwnerGeneration';
 import { getOfficialAgentNetApiBaseUrl } from '@/config/env';
@@ -56,7 +56,7 @@ export async function clearMobileAgentNetIdentity(): Promise<void> {
   await previous?.dispose();
 }
 function officialSlot(owner: MobileAuthOwnerGeneration, base: string): string {
-  return bytesToHex(sha256(utf8(JSON.stringify(['cindy-agent-net/mobile-official-vault/2', owner.accountKey, base]))));
+  return bytesToHex(sha256(utf8(JSON.stringify(['aibert-agent-net/mobile-official-vault/2', owner.accountKey, base]))));
 }
 /** Loading an existing V2 key for an explicit V1 mode proof does not enroll a
  * device, enable V2, contact a service or require a new native binary. */
@@ -66,7 +66,7 @@ export async function loadExistingMobileAgentNetModeIdentity(deviceId: string): 
   if (!base) return;
   const owner = getMobileAuthOwner(), scope = mobileAgentNetIdentityScope(deviceId), guard = ownerGuard(owner, scope, deviceId);
   guard();
-  const context = officialSlot(owner, base), raw = await getSecureItem('cindy.agent-net.official.v2.' + context);
+  const context = officialSlot(owner, base), raw = await getSecureItem('aibert.agent-net.official.v2.' + context);
   guard();
   if (!raw) return;
   const record = JSON.parse(raw) as OfficialRecord;
@@ -82,7 +82,7 @@ export async function loadExistingMobileAgentNetModeIdentity(deviceId: string): 
 export async function hasStoredMobileOfficialAgentNetIdentity(): Promise<boolean> {
   const base = getOfficialAgentNetApiBaseUrl(), owner = getMobileAuthOwner();
   if (getActiveSelfHostedRelay() || !base || !owner.accountKey) return false;
-  const raw = await getSecureItem('cindy.agent-net.official.v2.' + officialSlot(owner, base));
+  const raw = await getSecureItem('aibert.agent-net.official.v2.' + officialSlot(owner, base));
   if (!raw) return false;
   try { return !!(JSON.parse(raw) as OfficialRecord).certificate; } catch { return false; }
 }
@@ -207,7 +207,7 @@ export async function ensureMobileAgentNetIdentity(options: MobileAgentNetEnroll
     const base = getOfficialAgentNetApiBaseUrl();
     if (!base || !base.startsWith('https://')) throw new Error('AGENT_NET_NOT_CONFIGURED');
     const slot = officialSlot(owner, base);
-    const key = 'cindy.agent-net.official.v2.' + slot;
+    const key = 'aibert.agent-net.official.v2.' + slot;
     const raw = await getSecureItem(key); guard();
     let record: OfficialRecord;
     if (raw) {

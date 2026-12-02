@@ -7,7 +7,7 @@
  * a dead session on disk.
  */
 
-import { parseAuthSessionRecord, accountVaultKey } from '@cindy/auth-client';
+import { parseAuthSessionRecord, accountVaultKey } from '@aibert/auth-client';
 import { removeLoggedOutVaultAccount } from '../../../desktop/src/main/authAccountLogoutPolicy.js';
 
 import {

@@ -137,4 +137,4 @@ Orca 协同、记忆与文件工具等仍由 Desktop 内 Runtime 提供，不会
 | `pnpm --filter maker-shared test` | 111 文件 / 2126 测试全数通过 |
 | `pnpm check:test-hygiene` | PASS（356 files within baseline） |
 | `pnpm check:dev-docs` | PASS |
-| 生产环境实机切换验收（Debian Linux） | **已验证达成**：`cindy-host.service` 持有生产 profile（`~/.config/CindyGlobal`）排他 SQLite 锁并推至 seq 129；`cindy-desktop.service` 自动发现 endpoint 进入客户端模式，窗口在 Wayland 桌面稳定渲染，192 条存量任务与外观设置双向同步；`fuser -v` 验证唯一数据库写者为 Host 进程。 |
+| 生产环境实机切换验收（Debian Linux） | **已验证达成**：`aibert-host.service` 持有生产 profile（`~/.config/AIbertGlobal`）排他 SQLite 锁并推至 seq 129；`cindy-desktop.service` 自动发现 endpoint 进入客户端模式，窗口在 Wayland 桌面稳定渲染，192 条存量任务与外观设置双向同步；`fuser -v` 验证唯一数据库写者为 Host 进程。 |

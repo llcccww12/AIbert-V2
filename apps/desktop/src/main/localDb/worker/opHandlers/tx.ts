@@ -1,7 +1,7 @@
 import { PROJECT_ARCHIVE_GUARD_SQL, type ProjectArchiveGuard } from '../../projectArchiveGuard.js';
 import { deleteDeletedSessionViewStates, saveMcpAppViewState } from './mcpAppViewState.js';
-import { fastModeFromStorage, fastModeToStorage } from '@cindy/maker-shared';
-import { extractToolResultDiagnostics } from '@cindy/maker-shared/tool-result-compaction';
+import { fastModeFromStorage, fastModeToStorage } from '@aibert/maker-shared';
+import { extractToolResultDiagnostics } from '@aibert/maker-shared/tool-result-compaction';
 import { runPluginUsageTransaction } from './pluginUsageTx.js';
 import { runSessionImportTransaction } from './sessionImportTx.js';
 import { registerPluginPage, updatePluginPage } from './pluginPageRegistration.js';

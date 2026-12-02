@@ -1,5 +1,5 @@
-import answerPicture from '../../../src/renderer/assets/cindy-share-character.jpg';
-import answerVideo from '../../../src/renderer/assets/wallpapers/cindy-window.mp4?url';
+import answerPicture from '../../../src/renderer/assets/aibert-share-character.jpg';
+import answerVideo from '../../../src/renderer/assets/wallpapers/aibert-window.mp4?url';
 import answerAudio from '../../../native/agent-island/sounds/startup-chime.mp3?url';
 import { makerChatStore } from '../../../src/renderer/lib/makerChatStore';
 import { useEffect, useRef } from 'react';

@@ -9,7 +9,7 @@ import { isProviderShareAgentDeviceId, PROVIDER_SHARE_AGENT_DEVICE_PREFIX } from
 import type { ProviderManagementRequest, ProviderManagementResult } from './providerManagement';
 import type { OpenAiGroupAccount, OpenAiGroupAccountDetail, OpenAiGroupApiAgent, OpenAiGroupMergeResult, OpenAiGroupProbeResult } from './openAiAccountGroup.js';
 import type { SubscriptionAccountView } from './subscriptionAccounts.js';
-import { readProviderMetadataContinuity, type ProviderMetadataContinuity, type PROVIDER_GROUP_CHANGED_CHANNEL } from '@cindy/device-link';
+import { readProviderMetadataContinuity, type ProviderMetadataContinuity, type PROVIDER_GROUP_CHANGED_CHANNEL } from '@aibert/device-link';
 import { legacyPoolStrategy, routeStrategyOf, type LegacyPoolStrategy, type RouteStrategy } from './routeStrategy.js';
 
 export const PROVIDER_GROUP_IPC = {

@@ -6,7 +6,7 @@ import { addImports } from '../overlay-imports.mjs';
 
 export const settingsPrompt = fs.readFileSync(new URL('./settings.md', import.meta.url), 'utf8').trimEnd();
 export const promptSha256 = createHash('sha256').update(settingsPrompt).digest('hex');
-const virtualId = 'virtual:cindy-cloud-settings-guidance';
+const virtualId = 'virtual:aibert-cloud-settings-guidance';
 const resolvedId = '\0' + virtualId;
 
 // The guidance rides on the getter every engine's cloud prompt already uses.
@@ -18,7 +18,7 @@ const wiring = {
   'apps/desktop/src/main/maker-host/runtimeConfigsCore.ts': [
     'systemPrompt: composeHostPrompt(claudeSystemPrompt),',
     'systemPrompt: composeHostPrompt(codexSystemPrompt),',
-    'systemPrompt: composePiSystemPrompt(`${hostSystemPrompt.trim()}\\n\\n${businessOwnershipPrompt.trim()}`, piSystemPrompt),',
+    'systemPrompt: composePiSystemPrompt(`${productIdentityPrompt.trim()}\\n\\n${productOwnershipPrompt.trim()}`, brandProductCopy(piSystemPrompt)),',
   ],
   'apps/desktop/src/main/maker-host/runtime-configs.ts': [
     'withCloudPluginOauthPrompt(desktopRuntimeConfigs.buildClaudeRuntimeConfig(',
@@ -56,7 +56,7 @@ export function cloudSettingsGuidancePlugin({ sourceRoot, onTransform = () => {}
   assert.ok(path.isAbsolute(sourceRoot), 'Explicit absolute client source root required');
   const seen = new Set();
   return {
-    name: 'cindy-cloud-settings-guidance',
+    name: 'aibert-cloud-settings-guidance',
     enforce: 'pre',
     resolveId(id) { return id === virtualId ? resolvedId : null; },
     load(id) {

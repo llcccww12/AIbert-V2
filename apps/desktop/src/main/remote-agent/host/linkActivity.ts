@@ -6,7 +6,7 @@
  * 上的线程启动是否仍在推进(有往来就顺延关键 RPC 的上限)，超时时说明停在哪一步(#5764)。
  * 只记方法名、计数与耗时，不记路径与内容。
  */
-import type { DeviceHostedLinkActivity } from '@cindy/maker-core';
+import type { DeviceHostedLinkActivity } from '@aibert/maker-core';
 
 /** 不超过这个长度的消息完整解析出 id / method；更长的(整段文件内容)只看开头。 */
 const ENVELOPE_PARSE_LIMIT = 64 * 1024;

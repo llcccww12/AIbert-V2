@@ -1,6 +1,6 @@
 // The reference price projection lives in referenceModelPricingCore.ts (shared with the Node Host).
 // This module keeps the Desktop display provider projection and window broadcast.
-import type { Catalog } from '@cindy/model-providers';
+import type { Catalog } from '@aibert/model-providers';
 import { BrowserWindow } from 'electron';
 import type { ModelPricingCatalog } from '../../shared/regionalMoney.js';
 import { createLogger } from '../logger.js';

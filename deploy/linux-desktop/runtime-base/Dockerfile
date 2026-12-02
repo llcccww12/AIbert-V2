@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.10@sha256:865e5dd094beca432e8c0a1d5e1c465db5f998dca4e439981029b3b81fb39ed5
 
-# Cindy cloud runtime dependency base: CN, linux/amd64, one layer, no /opt/cindy.
+# AIbert cloud runtime dependency base: CN, linux/amd64, one layer, no /opt/aibert.
 # Third-party files from pinned inputs only. Build context: deploy/linux-desktop.
 # See README.md.
 
@@ -35,7 +35,7 @@ Components: main
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 Check-Valid-Until: no
 SOURCES
-python3 -I /recipe/base_lock.py preferences /recipe/packages.lock > /etc/apt/preferences.d/cindy-base-lock.pref
+python3 -I /recipe/base_lock.py preferences /recipe/packages.lock > /etc/apt/preferences.d/aibert-base-lock.pref
 apt-get -o Acquire::Retries=5 update
 EOF
 
@@ -137,11 +137,11 @@ install -m 0755 /downloads/mise-v2026.11.14-linux-x64-musl /out/usr/local/bin/mi
 EOF
 
 FROM snapshot AS assembled
-ARG CINDY_SOURCE_COMMIT
+ARG AIBERT_SOURCE_COMMIT
 RUN --mount=type=bind,source=runtime-base,target=/recipe \
     --mount=type=bind,from=fetch,source=/downloads,target=/downloads <<'EOF'
-[[ "$CINDY_SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || {
-  echo 'CINDY_SOURCE_COMMIT must be the full commit of this recipe' >&2
+[[ "$AIBERT_SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || {
+  echo 'AIBERT_SOURCE_COMMIT must be the full commit of this recipe' >&2
   exit 1
 }
 # Logs only record this build; keep the base image's originals instead.
@@ -156,13 +156,13 @@ RUN --mount=type=bind,source=runtime-base,target=/recipe <<'EOF'
 # Index the two copied sonames.
 ldconfig
 # A fixed epoch keeps the password-age record in /etc/shadow reproducible.
-SOURCE_DATE_EPOCH=1789344000 useradd --create-home --uid 10001 --shell /usr/sbin/nologin cindy
+SOURCE_DATE_EPOCH=1789344000 useradd --create-home --uid 10001 --shell /usr/sbin/nologin aibert
 corepack enable
 # dbus generates a random ID on install; a fixed one keeps the layer reproducible
 # and the machine ID of a home directory stable across image upgrades.
 printf '36c1a9d00cf02ee536892c246aa7ccfa\n' > /var/lib/dbus/machine-id
 python3 -I /recipe/base_lock.py verify /recipe/packages.lock
-rm /etc/apt/preferences.d/cindy-base-lock.pref
+rm /etc/apt/preferences.d/aibert-base-lock.pref
 # Record the canonical snapshot even when a mirror served the build.
 sed --in-place --regexp-extended \
   's#^URIs: .*/archive/(debian(-security)?/[0-9]{8}T[0-9]{6}Z)$#URIs: https://snapshot.debian.org/archive/\1#' \
@@ -184,16 +184,16 @@ rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin /tmp/* /root/.cache
 EOF
 
 FROM scratch AS runtime-base
-ARG CINDY_SOURCE_COMMIT
+ARG AIBERT_SOURCE_COMMIT
 COPY --from=assembled / /
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     NODE_VERSION=24.19.0 \
     YARN_VERSION=1.22.22 \
     LANG=zh_CN.UTF-8 \
     LANGUAGE=zh_CN:zh
-LABEL io.cindy.base-recipe-commit=${CINDY_SOURCE_COMMIT} \
-      io.cindy.region=cn \
-      io.cindy.target-architecture=amd64
+LABEL io.aibert.base-recipe-commit=${AIBERT_SOURCE_COMMIT} \
+      io.aibert.region=cn \
+      io.aibert.target-architecture=amd64
 
 # The application is built on this variant: the full target above without the
 # duplicate browser. Development and agent tools stay available.
@@ -225,10 +225,10 @@ RUN --mount=type=bind,source=normalize-timestamps.py,target=/normalize-timestamp
     python3 -I /normalize-timestamps.py /rootfs
 
 FROM scratch AS runtime-base-slim
-ARG CINDY_SOURCE_COMMIT
+ARG AIBERT_SOURCE_COMMIT
 COPY --from=normalized-slim /rootfs/ /
 ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     NODE_VERSION=24.19.0 YARN_VERSION=1.22.22 LANG=zh_CN.UTF-8 LANGUAGE=zh_CN:zh
-LABEL io.cindy.base-recipe-commit=${CINDY_SOURCE_COMMIT} \
-      io.cindy.region=cn io.cindy.target-architecture=amd64 \
-      io.cindy.base-variant=single-browser
+LABEL io.aibert.base-recipe-commit=${AIBERT_SOURCE_COMMIT} \
+      io.aibert.region=cn io.aibert.target-architecture=amd64 \
+      io.aibert.base-variant=single-browser

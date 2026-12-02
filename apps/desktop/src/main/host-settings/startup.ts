@@ -1,4 +1,4 @@
-import type { CreateSessionOptions } from '@cindy/maker-core';
+import type { CreateSessionOptions } from '@aibert/maker-core';
 import { isManagedCloudInstance, windowUserPrompt } from './personalization.js';
 
 /** 在生成项目上下文之前冻结启动偏好；后续拼接顺序和存活任务快照保持不变。

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Stats } from 'node:fs';
 import type { FileHandle } from 'node:fs/promises';
-import { FILE_INLINE_MAX_BYTES } from '@cindy/device-link';
+import { FILE_INLINE_MAX_BYTES } from '@aibert/device-link';
 
 /** Same opened file identity in prepare/open; no raw path or stat fields cross the wire. */
 function fileVersion(absPath: string, stat: Stats, sourceVersion?: string, bytes?: Buffer): string {

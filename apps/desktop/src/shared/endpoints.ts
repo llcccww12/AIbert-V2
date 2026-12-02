@@ -11,7 +11,7 @@
  * 生产地址。空值表示当前构建未配置,消费方(clientEndpointsService)会阻断暴露。
  */
 
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 function injectedEndpoint(value: string | undefined): string {
   return value?.trim().replace(/\/+$/, '') ?? '';
@@ -38,9 +38,9 @@ export const ENDPOINT_MANIFEST_PEER_BASE_URL = injectedEndpoint(
  * 配对关系的唯一消费点是 renderer/analytics/tapdbClient.ts 的 TAPDB_PROJECT_BY_REGION。
  *
  * dev 是内部构建身份,行为语义归 cn 系(region-and-editions.md §1.1),复用国内端点。
- * Record 按 CindyRegion 穷举:新增区域时编译期强制在此决定采集端归属。
+ * Record 按 AppRegion 穷举:新增区域时编译期强制在此决定采集端归属。
  */
-export const TAPDB_EVENT_URL_BY_REGION: Readonly<Record<CindyRegion, string>> = Object.freeze({
+export const TAPDB_EVENT_URL_BY_REGION: Readonly<Record<AppRegion, string>> = Object.freeze({
   cn: 'https://e.tapdb.com/event',
   global: 'https://e.tapdb.ap-sg.tapapis.com/event',
   dev: 'https://e.tapdb.com/event',

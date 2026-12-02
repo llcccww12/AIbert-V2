@@ -1,4 +1,4 @@
-import { resolveRecipePath, statRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { resolveRecipePath, statRecipeFileSync } from '@jackwener/opencli/aibert/host';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ArgumentError, AuthRequiredError, CommandExecutionError } from '@jackwener/opencli/errors';

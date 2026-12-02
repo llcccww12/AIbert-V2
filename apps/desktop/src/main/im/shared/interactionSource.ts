@@ -1,5 +1,5 @@
 import { imText } from './imText';
-import type { IMMessageEvent } from '@cindy/im';
+import type { IMMessageEvent } from '@aibert/im';
 
 function excerpt(value: string | undefined, max: number): string {
   const text = (value ?? '')

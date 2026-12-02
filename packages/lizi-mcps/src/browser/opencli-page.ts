@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { recipeOutputPath, stageRecipeUploadFiles } from '@jackwener/opencli/cindy/host';
+import { recipeOutputPath, stageRecipeUploadFiles } from '@jackwener/opencli/aibert/host';
 import {
   CDPBasePage,
   buildEvaluateExpression,
@@ -11,11 +11,11 @@ import {
   type ScreenshotOptions,
   type RecipeSecrets,
   type RecipeFiles,
-} from "@jackwener/opencli/cindy";
+} from "@jackwener/opencli/aibert";
 import type {
   BrowserControlRequest,
   BrowserControlResult,
-} from "@cindy/browser-control-runtime";
+} from "@aibert/browser-control-runtime";
 import { isHttpUrl } from "./url-guard.js";
 
 interface PageDeps {

@@ -111,7 +111,7 @@ export async function isIncompleteCheckoutWorktreeDirty(worktreePath: string): P
     );
     if (cached.stdout.trim().length > 0) return true;
 
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-wt-index-'));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-wt-index-'));
     const tmpIndex = path.join(tmpDir, 'index');
     const indexEnv = {
       LC_ALL: 'C',

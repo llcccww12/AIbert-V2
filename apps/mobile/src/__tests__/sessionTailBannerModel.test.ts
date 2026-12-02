@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   APP_EXIT_INTERRUPTED_REASON,
   CONTINUE_AFTER_ERROR_PROMPT,
-} from '@cindy/maker-shared/synthetic-trigger';
+} from '@aibert/maker-shared/synthetic-trigger';
 import { i18n } from '@/i18n';
 import {
   findRetryableDismissedErrorTailClientId,

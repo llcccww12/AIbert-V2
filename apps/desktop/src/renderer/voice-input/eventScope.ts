@@ -1,4 +1,4 @@
-import type { VoiceInputRendererEvent, VoiceInputState } from '@cindy/voice-input-core';
+import type { VoiceInputRendererEvent, VoiceInputState } from '@aibert/voice-input-core';
 
 export function isVoiceInputEventScopeActive(state: VoiceInputState): boolean {
   return state === 'listening' || state === 'submitting' || state === 'refining';

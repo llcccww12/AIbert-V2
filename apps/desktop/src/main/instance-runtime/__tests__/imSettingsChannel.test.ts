@@ -146,7 +146,7 @@ describe('cloud IM settings channel', () => {
     ).rejects.toThrow('[HOOK_NOT_CONNECTED] telegram is not connected');
     const plain = setup(undefined, {
       call: async () => {
-        throw new Error('/home/cindy/.config leaked');
+        throw new Error('/home/aibert/.config leaked');
       },
     });
     await expect(

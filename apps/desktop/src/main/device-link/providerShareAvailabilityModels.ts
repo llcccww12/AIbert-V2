@@ -1,4 +1,4 @@
-import type { AgentKind, CatalogModel, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, CatalogModel, ProviderView } from '@aibert/model-providers';
 import { deriveAvailableModels } from '../maker-host/catalog-to-descriptors.js';
 
 /** Only model discovery can be answered by the published directory, never runtime status. */

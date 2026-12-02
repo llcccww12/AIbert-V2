@@ -1,4 +1,4 @@
-import type { ProviderRuntimeModelConfig } from '@cindy/model-providers';
+import type { ProviderRuntimeModelConfig } from '@aibert/model-providers';
 
 /**
  * Rebase saved model routes when editing their connection endpoint. Routes that

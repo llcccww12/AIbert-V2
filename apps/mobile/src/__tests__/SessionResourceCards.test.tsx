@@ -2,7 +2,7 @@
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { RemoteResource } from "@cindy/device-link";
+import type { RemoteResource } from "@aibert/device-link";
 import { SessionResourceCards } from "@/session/SessionResourceCards";
 import type { useSessionResourceCards } from "@/session/useSessionResourceCards";
 

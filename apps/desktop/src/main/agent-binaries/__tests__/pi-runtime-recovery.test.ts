@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Maker, createConsoleLogger, type BaseAgent } from '@cindy/maker-core';
+import { Maker, createConsoleLogger, type BaseAgent } from '@aibert/maker-core';
 
 import {
   createPiRuntimeRecovery,

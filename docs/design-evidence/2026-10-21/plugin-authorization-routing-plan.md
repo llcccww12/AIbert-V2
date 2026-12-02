@@ -183,13 +183,13 @@ TapTap Maker 的 Runtime/频道路径与邮箱标准 OAuth 不能互相替代验
 - apps/mobile/src/plugins/pluginSettingsClient.ts
 - apps/mobile/src/plugins/pluginAuthorizationController.ts
 - apps/mobile/modules/cindy-plugin-oauth/
-- apps/desktop/src/main/cindy-brain/mobilePageService.ts
-- apps/desktop/src/main/cindy-brain/runtime/electronSandboxAdapter.ts
-- apps/desktop/src/main/cindy-brain/runtime/ghostOauthEndpoint.ts
-- apps/desktop/src/main/cindy-brain/ghostOauthAccounts.ts
-- apps/desktop/src/main/cindy-brain/ghostOauthFlow.ts
+- apps/desktop/src/main/plugin-runtime/mobilePageService.ts
+- apps/desktop/src/main/plugin-runtime/runtime/electronSandboxAdapter.ts
+- apps/desktop/src/main/plugin-runtime/runtime/ghostOauthEndpoint.ts
+- apps/desktop/src/main/plugin-runtime/ghostOauthAccounts.ts
+- apps/desktop/src/main/plugin-runtime/ghostOauthFlow.ts
 - apps/desktop/src/main/plugin-oauth/transactions.ts
-- apps/desktop/src/main/cindy-brain/nodeRuntimeBroker.ts
+- apps/desktop/src/main/plugin-runtime/nodeRuntimeBroker.ts
 
 
 ## 后续实现与再次复核（2026-10-21）

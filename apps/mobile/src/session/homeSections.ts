@@ -1,14 +1,14 @@
-import { isTeammateOwnInboxTask, taskInboxSection, taskInboxSignalsFromRank, taskSnoozeUntil } from '@cindy/maker-shared/live-task-priority';
-import { getSessionArchivedActivityAt } from '@cindy/maker-shared/session-activity';
+import { isTeammateOwnInboxTask, taskInboxSection, taskInboxSignalsFromRank, taskSnoozeUntil } from '@aibert/maker-shared/live-task-priority';
+import { getSessionArchivedActivityAt } from '@aibert/maker-shared/session-activity';
 import { getMobileOfflineInboxIntent } from './offlineInboxIntents';
-import { orcaLeadSessionKey } from '@cindy/maker-shared/orca-team';
+import { orcaLeadSessionKey } from '@aibert/maker-shared/orca-team';
 import type { HomePinnedSort } from './homeDisplaySettings';
 import { i18n } from '@/i18n';
 import {
   automationGroupKey,
   compareSessionListStrings,
   groupAutomationListItems,
-} from '@cindy/maker-shared/session-list';
+} from '@aibert/maker-shared/session-list';
 import { mobilePresentationLocalizer } from '@/i18n/presentationLocalizer';
 import {
   compareSessionsByStatusThenActivityDesc,
@@ -16,7 +16,7 @@ import {
   type MobileHomeProjectGroup,
   type MobileHomeSessionLike,
 } from './mobileHome';
-import { LIVE_TASK_PRIORITY } from '@cindy/maker-shared/live-task-priority';
+import { LIVE_TASK_PRIORITY } from '@aibert/maker-shared/live-task-priority';
 import {
   activityMsFromIso,
   collectInboxHomePriorityContext,

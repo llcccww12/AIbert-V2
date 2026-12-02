@@ -9,7 +9,7 @@ import {
   type GhostDirectMediaResponse,
 } from '../../shared/ghost.js';
 import type { MediaAsyncPollGuide, ResolvedMediaInvocationGuide } from '../../shared/mediaInvocation.js';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
 import type { GatewayMediaBillingRecorder } from '../usage/gatewayMediaBilling.js';
 
 const MAX_PAYLOAD_BYTES = 32 * 1024 * 1024;

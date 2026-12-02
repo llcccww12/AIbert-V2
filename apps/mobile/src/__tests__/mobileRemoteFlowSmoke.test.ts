@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { i18n } from '@/i18n';
-import { DeviceLinkError, type DeviceView } from '@cindy/device-link';
+import { DeviceLinkError, type DeviceView } from '@aibert/device-link';
 import { createMobileMakerTransport, type RemoteInvoke } from '@/device-link/mobileMakerTransport';
 import { toDeviceListItems } from '@/device-link/devices';
 import { formatRemoteError, describeRemoteError } from '@/device-link/remoteStatus';

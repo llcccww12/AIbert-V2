@@ -4,13 +4,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  CindyAuthClient,
+  AIbertAuthClient,
   reduceAuthFlow,
   type AuthFlowState,
   type CaptchaRequiredAction,
   type VerificationKind,
-} from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+} from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 
 /**
  * 登录人机验证(captcha)harness 测试:
@@ -58,7 +58,7 @@ import { getLoginEmailCaptchaGate } from '@/lib/loginCaptchaGate';
 const CHALLENGE_BASE = 'https://auth.scenario.invalid/captcha/turnstile';
 
 function scenarioClient(scenario: string) {
-  return new CindyAuthClient({
+  return new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region: 'global',
     deviceId: 'captcha-harness',

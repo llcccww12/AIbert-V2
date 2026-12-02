@@ -39,14 +39,14 @@ FINAL OK                       just now
 ```
 
 数据来源：Host 在回合进行中把 user / assistant 行写入共用 `messages` 表，
-`historyView` 用共享投影器（`@cindy/maker-shared/message-window`）生成页面，刷新后由
+`historyView` 用共享投影器（`@aibert/maker-shared/message-window`）生成页面，刷新后由
 同一条路径读回。
 
 ## 4. 命令与结果
 
 | 命令 | 结果 |
 |---|---|
-| `pnpm --filter @cindy/host test` | 35/35 |
+| `pnpm --filter @aibert/host test` | 35/35 |
 | `pnpm --filter desktop run typecheck` | exit 0 |
 | `GET /health` | `runtime.state=ready`，`agents=["claude-code","codex"]` |
 | `POST /api/input/enqueue` → `/events` | `text`("QUEUE OK") → `done` |

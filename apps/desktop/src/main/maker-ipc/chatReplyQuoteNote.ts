@@ -15,7 +15,7 @@ export const REPLY_QUOTE_SOURCE_CONTENT: unique symbol = Symbol('cindy.replyQuot
 const QUOTED_TEXT_LIMIT = 4_000;
 
 /**
- * 伙伴私聊引用回复的 `[引用说明]`（docs/product-rules/cindy-bots-runtime.md「私聊引用回复」）：
+ * 伙伴私聊引用回复的 `[引用说明]`（docs/product-rules/bot-runtime.md「私聊引用回复」）：
  * 用户消息信封里带 `replyQuote` 时，把被引用的原消息作为背景前置在这一条 wire 消息上。
  * 只进发给模型的内容，不进落库与显示的原话；原文按 clientId 从同一任务的库里重读，不信渲染端的摘要。
  * 原消息已回滚或不存在时如实说明不可用。

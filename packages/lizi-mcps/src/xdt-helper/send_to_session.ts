@@ -1,4 +1,4 @@
-import { BRAND_NAME } from "@cindy/maker-shared/branding";
+import { BRAND_NAME } from "@aibert/maker-shared/branding";
 import { z } from "zod";
 
 import type { XdtHelperToolRegistry } from "../lizi_xdtHelperToolRegistry.js";
@@ -22,7 +22,7 @@ import { errorPayload, okPayload } from "./_payload.js";
  */
 export type SendToSessionCallback = (params: {
   targetSessionId?: string;
-  /** Create on this Cindy computer; omitted/local keeps existing local behavior. */
+  /** Create on this AIbert computer; omitted/local keeps existing local behavior. */
   device?: string;
   message: string;
   dispatcherSessionId?: string;
@@ -178,11 +178,11 @@ export const sessionDeliveryScope = (supportsRemote: boolean, supportsShared = f
 const describeSendToSession = (supportsRemote: boolean, supportsShared: boolean) => [
   `【已有任务】发消息必须传 target_session_id（${sessionDeliveryScope(supportsRemote, supportsShared)}）；不知道 id 先用 history/list_sessions 查找。只有明确新建任务时才省略 target_session_id。新建时省略 project_path 继承来源归属，传已有项目路径切换项目，传 null 创建不绑项目的任务。`,
   ...(supportsShared ? [
-    '【共享任务】别人共享给当前账号且已加入的任务：target_session_id 直接传「复制任务链接」得到的完整 Cindy 链接（与 get_shared_task_progress 相同），或该链接中 device 的完整共享引用加 ::sessionId。保留共享身份，不能改成房主 deviceId::sessionId 或裸 ID；不自动加入、不创建替代任务。仅发送显式 message，不附带本机历史、附件或工具权限；原任务保留执行者、模型、工作目录与权限。',
+    '【共享任务】别人共享给当前账号且已加入的任务：target_session_id 直接传「复制任务链接」得到的完整 AIbert 链接（与 get_shared_task_progress 相同），或该链接中 device 的完整共享引用加 ::sessionId。保留共享身份，不能改成房主 deviceId::sessionId 或裸 ID；不自动加入、不创建替代任务。仅发送显式 message，不附带本机历史、附件或工具权限；原任务保留执行者、模型、工作目录与权限。',
     '共享投递返回 task_link（可直接写成 [任务标题](task_link) 返回给用户）、delivery_id、delivery_state=pending/accepted；pending 对应 wake_kind=queued，无需重试；accepted 对应 wake_kind=accepted，仅证明原任务已接受输入，不证明仍在运行或执行成功。DELIVERY_UNKNOWN 时消息可能已入队，保留 task_link 和 delivery_id；再次调用相同 target_session_id、message 并带 delivery_id 只对账，绝不重发。unknown 不能证明未送达，不能换新 ID 重发；也可用 get_shared_task_progress 查看进展。只读、退出、移除、撤销共享、旧版或不可用均明确失败，不改走同账号远控。',
   ] : []),
   "",
-  '⚠️【不要用于"开协同 / 多 worker"或内部临时子步骤】本工具 create 模式会创建用户侧边栏可见的普通独立任务（不会隐藏，也不进入 Orca 协同分组或 Lead 右侧 worker 栏）。只服务于当前任务的临时代码检查、独立复核、调研或拆分子步骤，优先用当前引擎原生 subagent；用户明确需要多 worker 协同 team 时才使用 cindy_orca。只有在确实需要独立的、用户可见的业务任务（如跟进 issue / jira / pr 或长期独立工作流）时才用本工具新建任务。',
+  '⚠️【不要用于"开协同 / 多 worker"或内部临时子步骤】本工具 create 模式会创建用户侧边栏可见的普通独立任务（不会隐藏，也不进入 Orca 协同分组或 Lead 右侧 worker 栏）。只服务于当前任务的临时代码检查、独立复核、调研或拆分子步骤，优先用当前引擎原生 subagent；用户明确需要多 worker 协同 team 时才使用 aibert_orca。只有在确实需要独立的、用户可见的业务任务（如跟进 issue / jira / pr 或长期独立工作流）时才用本工具新建任务。',
   "",
   "把一条控制层 handoff 消息投递到一个 session。两种模式:",
   "- 传 target_session_id → jump:投递到该既有 session(已关闭会自动 resume),wake_kind 返 resumed / already-active;wake_kind=queued 仅确认已入队，消费和处理结果待核实，请勿重复投递。",

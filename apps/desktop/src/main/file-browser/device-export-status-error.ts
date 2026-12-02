@@ -1,4 +1,4 @@
-import { isTransientRemoteError } from '@cindy/maker-shared/device-link-contract';
+import { isTransientRemoteError } from '@aibert/maker-shared/device-link-contract';
 
 /**
  * 大文件上传状态轮询只对瞬时链路失败重试。

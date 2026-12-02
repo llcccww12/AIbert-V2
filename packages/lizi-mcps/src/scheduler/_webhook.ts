@@ -24,15 +24,15 @@ export const webhookSourceSchema = z
   .optional()
   .describe(
     '发送方。preset=plugin 使用本机已安装插件提供的事件（如收到消息、新邮件），sources 必填，先用 schedule_list_event_sources 查可选插件、事件与字段；'
-      + '不需要 Cindy 账号、接收地址或密钥，事件只投给插件所在电脑上的自动化，此时不传顶层 events。插件不会替自动化过滤任何事件（包括自动化自己发出的消息），'
+      + '不需要 AIbert 账号、接收地址或密钥，事件只投给插件所在电脑上的自动化，此时不传顶层 events。插件不会替自动化过滤任何事件（包括自动化自己发出的消息），'
       + '要不要处理用 filters、前置检查或提示词决定；电脑休眠、关机或插件停用期间的事件收不到。'
-      + 'preset=github-app 使用已连接的 Cindy GitHub App，repositories 必填仓库名列表（owner/repository），无需单独配置地址或密钥；'
+      + 'preset=github-app 使用已连接的 AIbert GitHub App，repositories 必填仓库名列表（owner/repository），无需单独配置地址或密钥；'
       + '普通 Webhook 的 preset：github（默认）/ gitea / bitbucket / linear / gitlab / gitlab-token / standard-webhooks / stripe；'
       + 'signed=false 关闭签名（拿到地址的人都能触发）；preset=custom 时用 format 给出格式描述。省略 = 不修改',
   );
 
 /**
- * 使用 Webhook 必须有 Cindy 账号；开启后收不到事件比直接报错更难发现。
+ * 使用 Webhook 必须有 AIbert 账号；开启后收不到事件比直接报错更难发现。
  * 插件事件只在本机交接，不需要账号或接收服务。
  */
 export function assertWebhookReceiverAvailable(
@@ -42,7 +42,7 @@ export function assertWebhookReceiverAvailable(
   if (trigger?.source?.preset === 'plugin') return;
   const receiver = deps.webhookReceiver?.();
   if (receiver === 'signed-out') {
-    throw new Error('invalid request: Webhook 触发需要登录 Cindy 账号');
+    throw new Error('invalid request: Webhook 触发需要登录 AIbert 账号');
   }
   if (receiver === 'unavailable') {
     throw new Error('invalid request: 当前环境没有可用的 Webhook 接收服务');

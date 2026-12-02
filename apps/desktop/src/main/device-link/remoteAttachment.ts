@@ -6,7 +6,7 @@ import {
   type AttachmentIntegrity,
   type AttachmentOssRef,
   type PeerAttachment,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { downloadToFile } from './mediaTransfer.desktop';
 import { copyPeerAttachment } from './peerAttachmentStore';
 

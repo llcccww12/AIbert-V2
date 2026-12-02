@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isInputHandoffDeviceCode } from '@cindy/device-link';
+import { isInputHandoffDeviceCode } from '@aibert/device-link';
 import { extractStep } from '../stepExtractor.js';
 import type { NativeAxNode, NativeAxSnapshot } from '../types.js';
 

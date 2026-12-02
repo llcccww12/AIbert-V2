@@ -1,6 +1,6 @@
-import { sharedTaskGuestPeer } from '@cindy/device-link';
+import { sharedTaskGuestPeer } from '@aibert/device-link';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import { setDataOwnerGeneration } from '../contexts/dataOwnerGeneration';
 import { bindSharedTaskPushOwner, isDeviceLinkRemotePushCurrent, isRemoteDataOwnerPushCurrent, resetRemoteDataOwnerPushFence } from '../lib/remoteDataOwnerPushFence';
 

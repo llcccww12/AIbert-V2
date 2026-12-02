@@ -23,7 +23,7 @@ export interface RemotePluginSettingsStatus {
 }
 export interface RemotePluginSettingsDirectory {
   viewId: string;
-  request: import('@cindy/device-link').PluginDirectoryRequest;
+  request: import('@aibert/device-link').PluginDirectoryRequest;
 }
 export interface RemotePluginSettingsDirectoryAnswer {
   viewId: string;

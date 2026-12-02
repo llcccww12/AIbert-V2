@@ -14,7 +14,7 @@
  * 两者都没有属于正常状态,不去碰 GitHub 匿名额度(60 req/h,很快 403)。
  */
 
-import { GithubClient } from '@cindy/github-client';
+import { GithubClient } from '@aibert/github-client';
 
 import {
   MY_ISSUES_REPOSITORY,
@@ -29,7 +29,7 @@ import { createLogger } from '../logger.js';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 import { serverApiFetch } from '../serverApiClient.desktop';
 import { ghostSecretSaved } from '../secrets/providerSecretStore';
-import { getSharedGithubUserSubmitterDeps } from './cindyGithubGhostDeps.js';
+import { getSharedGithubUserSubmitterDeps } from './aibertGithubGhostDeps.js';
 import { parseIssuePage } from './githubIssuePayload.js';
 import {
   callCindyGithubOperation,

@@ -4,9 +4,9 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-import { cleanProcessEnv } from '@cindy/maker-core';
-import { claudeLongLivedTokenFile } from '@cindy/maker-core/claude-cli-login-status';
-import { hasProxyEnvConfig, parseOutboundProxyUrl } from '@cindy/anthropic-compat-proxy';
+import { cleanProcessEnv } from '@aibert/maker-core';
+import { claudeLongLivedTokenFile } from '@aibert/maker-core/claude-cli-login-status';
+import { hasProxyEnvConfig, parseOutboundProxyUrl } from '@aibert/anthropic-compat-proxy';
 
 import { createLogger } from '../logger.js';
 import { ensureCliProxyBridge } from './cli-proxy-bridge.js';

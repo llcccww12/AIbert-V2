@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/agent-net-protocol",
+  "name": "@aibert/agent-net-protocol",
   "version": "0.0.0",
   "private": true,
   "type": "module",

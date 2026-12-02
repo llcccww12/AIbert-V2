@@ -14,8 +14,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildMessageSourceNote,
   messageSourceSenderFromMeta,
-} from '@cindy/maker-shared/message-source';
-import { DL_SESSION_HANDOFF_CHANNEL } from '@cindy/device-link';
+} from '@aibert/maker-shared/message-source';
+import { DL_SESSION_HANDOFF_CHANNEL } from '@aibert/device-link';
 import {
   createSessionHandoffHandler,
   registerSessionHandoffIpc,

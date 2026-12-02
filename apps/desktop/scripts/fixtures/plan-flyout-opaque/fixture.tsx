@@ -1,7 +1,7 @@
 import { mountPage } from '../../ui-page/harness';
 import { useWallpaperBackground } from '../../../src/renderer/hooks/useWallpaperBackground';
 import { TodoListCard, type TodoItem } from '../../../src/renderer/components/chat/TodoListCard';
-import wallpaper from '../../../src/renderer/assets/wallpapers/cindy-window.webp';
+import wallpaper from '../../../src/renderer/assets/wallpapers/aibert-window.webp';
 
 const TODOS: TodoItem[] = [
   { content: 'Verify realtime schema and integration points', status: 'completed' },

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OfflineInboxIntent } from '@cindy/maker-shared/offline-inbox-intent';
+import type { OfflineInboxIntent } from '@aibert/maker-shared/offline-inbox-intent';
 import type { Session } from '@/lib/ccAgent.types';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import {

@@ -1,4 +1,4 @@
-import { segmentTeammateWork, summarizeTeammateWork, teammateWorkSummaryText } from '@cindy/maker-shared/work-activity-projection';
+import { segmentTeammateWork, summarizeTeammateWork, teammateWorkSummaryText } from '@aibert/maker-shared/work-activity-projection';
 /**
  * WorkGroupBlock
  * ---------------------------------------------------------------------------
@@ -80,7 +80,7 @@ export type WorkGroupChild =
       isStreaming: boolean;
       startedAtMs?: number;
       childItems: WorkGroupChild[];
-      deferred?: import('@cindy/maker-shared/message-window').DeferredHistoryWork;
+      deferred?: import('@aibert/maker-shared/message-window').DeferredHistoryWork;
     }
   | { kind: 'rendered'; key: string; renderNode: () => ReactNode };
 
@@ -107,10 +107,10 @@ export function collectLiveWorkActivities(
 }
 
 export interface WorkGroupBlockProps {
-  pluginUi: import('@/cindy-brain/PluginUiContributions').PluginUiMessageCandidates;
+  pluginUi: import('@/plugin-runtime/PluginUiContributions').PluginUiMessageCandidates;
   /** Teammates keep public execution details collapsed, including while running. */
   compact?: boolean;
-  deferred?: import('@cindy/maker-shared/message-window').DeferredHistoryWork;
+  deferred?: import('@aibert/maker-shared/message-window').DeferredHistoryWork;
   /** Stable persistence key:动作段 `work:<clientId>`,外层 `work:summary-<clientId>`. */
   blockId: string;
   /** Wall-clock span of the run; undefined when timestamps are unavailable. */
@@ -219,7 +219,7 @@ function ThinkingActivityRow({ activity }: { activity: ProjectedThinkingActivity
   );
 }
 
-type HistoryWorkLine = import('@cindy/maker-shared/message-window').HistoryWorkLine;
+type HistoryWorkLine = import('@aibert/maker-shared/message-window').HistoryWorkLine;
 
 /** Remote running line: the Host already resolved the descriptor from the full input. */
 function ToolLineRow({

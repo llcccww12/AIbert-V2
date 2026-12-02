@@ -8,7 +8,7 @@
  * 监听者由 dispatch.ts(被控端隧道层)在有 active link 时注册;无 link 时 listener 为 null。
  */
 
-import { PROVIDER_GROUP_CHANGED_CHANNEL, PUSH_FORWARD_ALLOWLIST, isSharedTaskPeer, isProviderSharePeer } from '@cindy/device-link';
+import { PROVIDER_GROUP_CHANGED_CHANNEL, PUSH_FORWARD_ALLOWLIST, isSharedTaskPeer, isProviderSharePeer } from '@aibert/device-link';
 import { CONTROLLED_MODEL_CATALOG_CHANGED, isModelCatalogSourceChange } from '../../shared/controlledModelCatalog.js';
 import type {
   activeOwnerScopeKey,

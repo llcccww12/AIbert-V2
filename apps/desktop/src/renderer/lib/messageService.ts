@@ -33,7 +33,7 @@ export async function estimatedSessionValue(
   sessionId: string,
   options?: { includeBreakdown?: boolean; clientId?: string },
 ): Promise<{
-  costBreakdown?: import('@cindy/maker-shared/usage-cost-details').UsageCostRow[];
+  costBreakdown?: import('@aibert/maker-shared/usage-cost-details').UsageCostRow[];
   totalValueMoney?: RegionalMoney | null;
   totalValueUsd?: number;
   entries: Array<{

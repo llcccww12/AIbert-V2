@@ -1,4 +1,4 @@
-import { isReviewSensitiveCredentialPath } from '@cindy/maker-core';
+import { isReviewSensitiveCredentialPath } from '@aibert/maker-core';
 import { escapeUntrustedPromptMarkup } from '../../shared/untrustedPrompt.js';
 
 import type { TurnChangeSetDetail } from '../../shared/turnChangeSet.js';

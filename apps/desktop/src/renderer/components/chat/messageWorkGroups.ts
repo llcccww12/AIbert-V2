@@ -1,17 +1,17 @@
 /** Desktop item projection for the shared work-run grouping algorithm. No UI side effects. */
-import { isContinuationMessage } from '@cindy/maker-shared/synthetic-trigger';
+import { isContinuationMessage } from '@aibert/maker-shared/synthetic-trigger';
 import {
   deriveAgentTaskStatus,
   subagentSpawnReceiptName,
   subagentSpawnResultIndicatesRunning,
   type AgentTaskStatus,
   type AgentTaskTerminalStatus,
-} from '@cindy/maker-shared/agent-task';
+} from '@aibert/maker-shared/agent-task';
 import {
   groupWorkRuns as groupSharedWorkRuns,
   isDeliveryProseText,
   isSteerUserRow,
-} from '@cindy/maker-shared/message-render';
+} from '@aibert/maker-shared/message-render';
 import type { AgentTaskUpdate, ChatMessage } from '@/hooks/useCCAgentChat';
 import type { GeneratedFileRef } from '@/lib/generatedFiles';
 import type { TurnChangeSetSummary } from '../../../shared/turnChangeSet';
@@ -106,7 +106,7 @@ interface WorkGroupRenderItem {
   teammateJournal?: boolean;
   key: string;
   children: WorkGroupChildItem[];
-  deferred?: import('@cindy/maker-shared/message-window').DeferredHistoryWork;
+  deferred?: import('@aibert/maker-shared/message-window').DeferredHistoryWork;
   durationMs?: number;
   /** 当前是否是仍在执行的尾部动作段。完成态时间线始终 false。 */
   isStreaming: boolean;

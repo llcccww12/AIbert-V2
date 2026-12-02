@@ -10,9 +10,9 @@ import {
   ghostManifestDigest,
   type PluginMarketInstallationRecord,
 } from '../ledger';
-import { loadGhostFirstPartyFactsLoader } from '../../cindy-brain/ghostFirstPartyFacts';
-import { authorizeGhostTokenBroker } from '../../cindy-brain/ghostFirstPartyPrivilege';
-import { loadConnectionAudienceResolver } from '../../cindy-brain/connectionAudienceResolver';
+import { loadGhostFirstPartyFactsLoader } from '../../plugin-runtime/ghostFirstPartyFacts';
+import { authorizeGhostTokenBroker } from '../../plugin-runtime/ghostFirstPartyPrivilege';
+import { loadConnectionAudienceResolver } from '../../plugin-runtime/connectionAudienceResolver';
 import type { GhostManifest } from '../../../shared/ghost';
 
 const roots: string[] = [];

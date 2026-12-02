@@ -1,5 +1,5 @@
 import type { ProviderShareMemberBudget, ProviderShareBudgetStatus } from '../../shared/providerShareBudget.js';
-import { unifiedModelKeyId } from '@cindy/model-providers';
+import { unifiedModelKeyId } from '@aibert/model-providers';
 
 export interface MemberTokenSnapshot {
   available: boolean;

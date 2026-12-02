@@ -3,7 +3,7 @@ import { Writable } from 'node:stream';
 import type { ChildProcess } from 'node:child_process';
 import path from 'node:path';
 import { utilityProcess } from 'electron';
-import { adaptPluginNodeProcess, pluginNodeEnvironment } from '../cindy-brain/nodeRuntimeProcessAdapter.js';
+import { adaptPluginNodeProcess, pluginNodeEnvironment } from '../plugin-runtime/nodeRuntimeProcessAdapter.js';
 import { GHOST_NODE_CHILD_MODE_FLAG } from '../../shared/ghost.js';
 import { configurePreRunNodeScriptSpawner } from './pre-run-hook.js';
 

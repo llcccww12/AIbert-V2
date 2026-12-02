@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import {
   ORCA_PREDEFINED_WORKER_ROLES as PREDEFINED_ROLES,
   normalizeOrcaWorkerLabel,
-} from '@cindy/maker-shared/orca-team';
+} from '@aibert/maker-shared/orca-team';
 
 import type { WorkerInfo } from './hooks/useWorkers';
 

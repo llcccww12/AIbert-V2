@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
-import type { AgentKind, Maker } from '@cindy/maker-core';
-import { DEFAULT_DRAFT_SESSION_TITLE, normalizeAutoTitle } from '@cindy/maker-shared/session-title';
+import type { AgentKind, Maker } from '@aibert/maker-core';
+import { DEFAULT_DRAFT_SESSION_TITLE, normalizeAutoTitle } from '@aibert/maker-shared/session-title';
 import { dbToMakerAgentKind } from '../../../desktop/src/shared/agentKindConversion.js';
 import { deriveAutoTitleSeed, type AgentInputQueuedMessage } from '../../../desktop/src/shared/agentInputQueue.js';
 import { resolveSystemLocale, type SupportedLocale } from '../../../desktop/src/shared/locale.js';

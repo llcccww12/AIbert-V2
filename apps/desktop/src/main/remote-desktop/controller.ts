@@ -23,7 +23,7 @@ import {
   type RemoteLiveScreen,
   desktopPermissionReady,
   isLiveScreenOnlyInput,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 const log = createLogger('remote-desktop:controller');
 

@@ -26,9 +26,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { presetDisplayName, type ProviderView } from '@cindy/model-providers';
-import { IMPORT_SOURCE_NAMES } from '@cindy/maker-shared/import-source-marks';
-import type { CompanionImportSource } from '@cindy/maker-shared/companion-import';
+import { presetDisplayName, type ProviderView } from '@aibert/model-providers';
+import { IMPORT_SOURCE_NAMES } from '@aibert/maker-shared/import-source-marks';
+import type { CompanionImportSource } from '@aibert/maker-shared/companion-import';
 
 import { ThemeBrandLockup } from '@/components/branding/ThemeBrandLockup';
 import { at, GuideCover } from '@/components/feature-intro/GuideCover';

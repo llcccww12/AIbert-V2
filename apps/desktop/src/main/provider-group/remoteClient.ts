@@ -4,7 +4,7 @@
  * 组所在电脑是旧版本(`CHANNEL_NOT_ALLOWED`)或这个供应商已经没有组时，`pick` 返回 `none`，调用方照常
  * 直接在组所在电脑上运行；其他失败原样抛出，由调用方决定(分配阶段按连不上组所在电脑处理)。
  */
-import { MAX_FRAME_BYTES, MAX_TRANSPORT_MESSAGE_BYTES, PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { MAX_FRAME_BYTES, MAX_TRANSPORT_MESSAGE_BYTES, PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 
 import {
   parseProviderGroupRemotePick,

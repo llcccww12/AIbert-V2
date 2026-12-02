@@ -29,7 +29,7 @@ const m = vi.hoisted(() => ({
   rows: new Map<string, { remoteHostId?: string | null; deviceLinkDeviceId?: string | null; deviceLinkConnectionStatus?: string }>(),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ useInstalledGhosts: () => m.ghosts }));
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ useInstalledGhosts: () => m.ghosts }));
 // Radix 浮层在 jsdom 里不需要真的开合:菜单摊平成按钮,只验证有哪些项、点了做什么。
 vi.mock('@/components/ui/dropdown-menu', () => ({
   DropdownMenuContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,

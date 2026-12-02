@@ -39,7 +39,7 @@
 import type { AttachedFile } from '@/lib/fileTypes';
 import type { BrowserCommentDraftItem } from '@/lib/browserComments';
 import type { ChatQuote } from '@/lib/chatQuotes';
-import type { BotGroupTrackedMention } from '@cindy/maker-shared/botGroupMentions';
+import type { BotGroupTrackedMention } from '@aibert/maker-shared/botGroupMentions';
 import type { BotGroupQuoteView } from '../../shared/botGroupChat';
 import {
   appendQuoteToComposerDocument,
@@ -47,7 +47,7 @@ import {
   COMPOSER_QUOTE_NODE_TYPE,
 } from '@/lib/composerQuoteDocument';
 import type { JSONContent } from '@tiptap/core';
-import { leadingSlashInvocation } from '@cindy/maker-shared';
+import { leadingSlashInvocation } from '@aibert/maker-shared';
 import { createLogger } from '@/lib/logger';
 import { cleanupStagedChatAttachmentFiles } from './chatAttachmentStageCleanup';
 import {

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { groupRepositoryKey, parseGroupRepository, readGroupRepository, type GroupRepository } from '@cindy/maker-shared/botGroupChat';
+import { groupRepositoryKey, parseGroupRepository, readGroupRepository, type GroupRepository } from '@aibert/maker-shared/botGroupChat';
 
 export interface GroupProjectRoom { id: string; name?: string; project?: GroupRepository | null }
 export interface GroupProjectFolder { dir: string | null; auto: boolean }

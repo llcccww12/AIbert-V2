@@ -1,5 +1,5 @@
 import { useInRouterContext, useNavigate } from 'react-router-dom';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { buildErrorDiagnosisPrompt, prefillErrorDiagnosisDraft, type ErrorDiagnosisSource } from '@/lib/errorDiagnosisPrompt';
 import { buildSessionDeepLink } from '@/lib/deepLink';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ import type {
   SubagentRunsListResponse,
   SubagentTranscriptEntry,
   SubagentTranscriptPageResponse,
-} from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-workspace';
 
 import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { isRemoteControlUpdateRequired, reportBackgroundTaskStopFailure } from '@/lib/backgroundTaskStopFailure';

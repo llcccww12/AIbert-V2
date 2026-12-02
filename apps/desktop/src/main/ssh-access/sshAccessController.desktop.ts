@@ -5,8 +5,8 @@
  * (ipc.desktop.ts) and the SSH host list receive it here. Desktop only: the Node Host is never a controller.
  */
 import os from 'node:os';
-import { SSH_ACCESS_CHANNEL, type SshAccessRequest } from '@cindy/device-link';
-import { generateOpenSshEd25519KeyPair } from '@cindy/maker-remote-ssh';
+import { SSH_ACCESS_CHANNEL, type SshAccessRequest } from '@aibert/device-link';
+import { generateOpenSshEd25519KeyPair } from '@aibert/maker-remote-ssh';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { ownerScopedPath } from '../dataOwnerPath.js';
 import { readDeviceLinkSettings } from '../device-link/settings-store.desktop.js';

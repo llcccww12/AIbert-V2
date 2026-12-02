@@ -3,8 +3,8 @@ import { chromium, type Browser, type JSHandle } from 'playwright-core';
 import {
   FILE_PEER_CHANNEL, FILE_PEER_MAX_CONNECTIONS, FILE_PEER_RUNTIME_SOURCE, FILE_PEER_VERSION,
   parseFilePeerRequest, type createFilePeerRuntime, type DesktopIceServer, type PeerAttachment,
-} from '@cindy/device-link';
-import { PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES } from '@cindy/plugin-protocol';
+} from '@aibert/device-link';
+import { PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES } from '@aibert/plugin-protocol';
 import { createPeerAttachmentStore } from '../../../desktop/src/main/device-link/peerAttachmentStoreCore.js';
 
 const transferIdleMs = 60_000;
@@ -122,7 +122,7 @@ export function createHostPackageFilePeer(options: {
         });
         await page.addScriptTag({ content: FILE_PEER_RUNTIME_SOURCE });
         const bridge: JSHandle<BrowserRuntime> = await page.evaluateHandle(`
-          CindyFilePeerRuntime.createFilePeerRuntime({
+          AIbertFilePeerRuntime.createFilePeerRuntime({
             read: () => Promise.reject(new Error('FILE_PEER_DENIED')),
             write: () => Promise.reject(new Error('FILE_PEER_DENIED')),
             invoke: globalThis.cindyReceivePackage,

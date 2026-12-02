@@ -1,7 +1,7 @@
 import { createChatMediaCore } from '../../../desktop/src/main/maker-ipc/chatServerMediaCore.js';
 import { isTransientGetTransportReset } from '../../../desktop/src/main/maker-ipc/chatTransportRecovery.js';
 import { createPersistentImageCache } from '../../../desktop/src/main/device-link/persistentImageCacheCore.js';
-import { createIntegrationCache } from '../../../desktop/src/main/cindy-media/integrationCacheCore.js';
+import { createIntegrationCache } from '../../../desktop/src/main/local-media/integrationCacheCore.js';
 import type { CompanionApi } from '../../../desktop/src/main/companion-cloud/types.js';
 import { hostBlobStore, hostMediaIngest } from '../media-store.js';
 import { hostOutbound } from '../outbound.mjs';

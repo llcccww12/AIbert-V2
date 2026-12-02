@@ -9,7 +9,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({ default: {
 } }));
 vi.mock('expo-localization', () => ({ getLocales: () => [{ regionCode: state.country }], getCalendars: () => [{ timeZone: state.timeZone }] }));
 vi.mock('@/config/env', () => ({ getActiveMobileSessionRealm: () => state.region }));
-vi.mock('../../modules/cindy-chat-notifications/src', () => ({ default: native }));
+vi.mock('../../modules/aibert-chat-notifications/src', () => ({ default: native }));
 vi.mock('expo-notifications', () => ({ ...sdk, setNotificationChannelAsync: vi.fn(),
   AndroidImportance: { HIGH: 4 }, AndroidNotificationVisibility: { PRIVATE: 0 },
 }));

@@ -1,7 +1,7 @@
 import { keyFingerprint, createGatewayKeyRejectionReporter, bearerKeyFromHeaders, type GatewayKeyRejectionReporter } from './gatewayKeyRejectionCore.js';
 export { CINDY_KEY_REJECTION_RETRIGGER_WINDOW_MS, createGatewayKeyRejectionReporter, bearerKeyFromHeaders, type GatewayKeyRejectionDeps, type GatewayKeyRejectionReporter } from './gatewayKeyRejectionCore.js';
 
-import { isProviderDisabled } from '@cindy/model-providers';
+import { isProviderDisabled } from '@aibert/model-providers';
 
 import type { ModelAccessCredentialSource } from '../../shared/modelAccess.js';
 import { getAppCapabilities } from '../appCapabilities.js';

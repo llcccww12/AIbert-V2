@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const source = fs.readFileSync(new URL('../apps/mobile/modules/cindy-plugin-oauth/android/src/main/java/expo/modules/cindypluginoauth/CindyPluginOauthModule.kt', import.meta.url), 'utf8');
+const source = fs.readFileSync(new URL('../apps/mobile/modules/aibert-plugin-oauth/android/src/main/java/expo/modules/aibertpluginoauth/AIbertPluginOauthModule.kt', import.meta.url), 'utf8');
 const marker = 'private class CallbackListener';
 if (!source.includes(marker)) throw new Error('Production listener not found');
 const imports = source.match(/^import java\..+$/gm).join('\n');

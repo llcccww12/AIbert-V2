@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { BUNDLED_CATALOG, type Catalog, type CatalogModel, type Provider } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type Catalog, type CatalogModel, type Provider } from '@aibert/model-providers';
 import { getActiveCatalog, setActiveCatalog, setCustomProviders, setLocalCatalogOverrides } from '../active-catalog.js';
 import { EMPTY_MODEL_CATALOG_OVERRIDES } from '../model-plane/localCatalogOverrides.js';
 

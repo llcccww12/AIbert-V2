@@ -1,8 +1,8 @@
 import {
   transferClipboardContent as transfer,
   type RemoteDesktopRequest,
-} from "@cindy/device-link";
-import { remotePresentation } from "../../modules/cindy-remote-presentation/src";
+} from "@aibert/device-link";
+import { remotePresentation } from "../../modules/aibert-remote-presentation/src";
 export async function transferClipboardContent(
   action: "copy" | "paste",
   lease: string,

@@ -108,7 +108,7 @@ describe.skipIf(!codexBoundaryAvailable)('Codex Ask code-mode return contract', 
   it('returns the dynamic Ask response to functions.exec as a directly parseable JSON string', async () => {
     const responseBodies: Array<Record<string, unknown>> = [];
     const code = `
-const raw = await tools.cindy__ask_user_question({
+const raw = await tools.aibert__ask_user_question({
   questions: [{
     id: "pr_3322_decision",
     header: "熔断裁决",
@@ -225,7 +225,7 @@ stream_max_retries = 0
         approvalPolicy: 'never',
         sandbox: 'read-only',
         dynamicTools: [{
-          namespace: 'cindy',
+          namespace: 'aibert',
           name: 'ask_user_question',
           description: 'Collect a user choice.',
           inputSchema: {
@@ -269,7 +269,7 @@ stream_max_retries = 0
 
     expect(dynamicCalls).toEqual([
       expect.objectContaining({
-        namespace: 'cindy',
+        namespace: 'aibert',
         tool: 'ask_user_question',
       }),
     ]);

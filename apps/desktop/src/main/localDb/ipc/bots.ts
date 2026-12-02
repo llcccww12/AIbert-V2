@@ -1,9 +1,9 @@
 import { projectBotIdentitySource } from '../../../shared/botProfileDefaults.js';
-import { DEFAULT_DRAFT_SESSION_TITLE, normalizeAutoTitle } from '@cindy/maker-shared/session-title';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { DEFAULT_DRAFT_SESSION_TITLE, normalizeAutoTitle } from '@aibert/maker-shared/session-title';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { emitSessionCreated } from './sessionCreatedBroadcast.js';
 import { readBotProfileSource } from '../../../shared/botProfileSources.js';
-import { isSubagentParentToolUseId } from '@cindy/maker-shared/message-render';
+import { isSubagentParentToolUseId } from '@aibert/maker-shared/message-render';
 import { loadBotReadState, loadAcknowledgedBotReadState, readBotReadPosition } from '../../maker-ipc/botReadStateStore.js';
 import { registerBotReadStateIpc } from '../../maker-ipc/botReadStateIpc.js';
 import { botLinkedProjectAccess } from '../../maker-ipc/botLinkedProjects.js';
@@ -130,7 +130,7 @@ import { normalizeBotWelcomeContext, type BotWelcomeContext } from '../../../sha
 import { broadcastBotRemoteResourceChanged } from '../../maker-ipc/botRemoteResourceInvalidation.js';
 import { createBotMemoryService } from '../../maker-ipc/botMemoryService.js';
 import { privateBotWorkspace, readTeammateProjectMode } from '../../maker-ipc/botWorkspaceRuntime.js';
-import { resolveMemoryScopeKey } from '@cindy/maker-core';
+import { resolveMemoryScopeKey } from '@aibert/maker-core';
 
 const log = createLogger('bots');
 
@@ -473,7 +473,7 @@ export type EnsureBotDmThreadResult =
 
 /**
  * The Bot's hidden lane for one private-chat topic (`role = 'thread'`,
- * docs/product-rules/cindy-bots-runtime.md「私聊话题」). Same Profile, Home workspace,
+ * docs/product-rules/bot-runtime.md「私聊话题」). Same Profile, Home workspace,
  * model chain and permission profile as the canonical Chat; never a second canonical
  * Session and never visible in the task list. The root is a message of the current
  * canonical Chat, identified by its Session and clientId.

@@ -1,6 +1,6 @@
 """Use unmodified Arc and Papirus resources; configure only native Xfce properties."""
 import configparser,pathlib,xml.etree.ElementTree as ET
-home=pathlib.Path.home();marker=home/'.config/cindy-desktop/appearance-stock-arc-v2'
+home=pathlib.Path.home();marker=home/'.config/aibert-desktop/appearance-stock-arc-v2'
 if marker.exists():raise SystemExit(0)
 config=home/'.config/xfce4/xfconf/xfce-perchannel-xml'
 config.mkdir(parents=True,exist_ok=True)
@@ -38,9 +38,9 @@ tmp.chmod(0o600);tmp.replace(gtk)
 css=home/'.config/gtk-3.0/gtk.css'
 if css.exists():
  content=css.read_text()
- block='\n/* Cindy desktop appearance v1 */\n@import url("/usr/local/share/cindy/appearance/panel.css");\n'
+ block='\n/* AIbert desktop appearance v1 */\n@import url("/usr/local/share/aibert/appearance/panel.css");\n'
  content=content.replace(block,'')
- # Remove only Cindy's own import of this file; preserve any independent user CSS.
- if '/usr/local/share/cindy/appearance/panel.css' in content:raise RuntimeError('Unexpected existing panel CSS import; preserve for review')
+ # Remove only AIbert's own import of this file; preserve any independent user CSS.
+ if '/usr/local/share/aibert/appearance/panel.css' in content:raise RuntimeError('Unexpected existing panel CSS import; preserve for review')
  css.write_text(content);css.chmod(0o600)
 marker.parent.mkdir(parents=True,exist_ok=True);marker.write_text('Arc + Papirus, unmodified packaged themes\n');marker.chmod(0o600)

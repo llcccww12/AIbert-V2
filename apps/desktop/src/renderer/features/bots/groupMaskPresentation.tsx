@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { BOT_GROUP_PERSONAL_REPLIES_ENABLED } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_PERSONAL_REPLIES_ENABLED } from '@aibert/maker-shared/botGroupChat';
 import type { BotAvatarProps } from './BotAvatar';
 
 export type GroupMaskTrigger = 'scheduled' | 'manual' | 'always';

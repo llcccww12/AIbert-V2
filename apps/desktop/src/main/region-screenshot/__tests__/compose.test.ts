@@ -13,7 +13,7 @@ vi.mock('electron', () => ({
     handle: (channel: string, fn: (event: unknown) => unknown) => mocks.handlers.set(channel, fn),
   },
 }));
-vi.mock('../../cindy-media/chatAttachments', () => ({ ingestChatImageBuffer: mocks.ingest }));
+vi.mock('../../local-media/chatAttachments', () => ({ ingestChatImageBuffer: mocks.ingest }));
 vi.mock('../../appSessionState', () => ({
   activeOwnerScopeKey: () => mocks.scope,
   isAppSessionBoundaryPending: () => mocks.boundary,

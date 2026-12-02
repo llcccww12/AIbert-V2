@@ -7,16 +7,16 @@
  *
  * 所有 ID 都使用短且一致的名字，不带 `cindy_` 前缀：
  *   android | browser | computer | feishu_bot | wechat |
- *   scheduler | ssh | memory | docs | xdt_helper | collab(→ cindy_orca) | lsp
+ *   scheduler | ssh | memory | docs | xdt_helper | collab(→ aibert_orca) | lsp
  *
- * @cindy/mcps/providers.ts 里的现役 MCP provider `name` 使用 `cindy_` 前缀；
+ * @aibert/mcps/providers.ts 里的现役 MCP provider `name` 使用 `cindy_` 前缀；
  * 用户配置仍使用稳定的短 plugin id。映射关系由 PROVIDER_NAME_TO_PLUGIN_ID 定义，
  * mcp-providers.ts 包装 isEnabled gate 时消费。
  */
 
 import type { Plugin, PluginId } from './types.js';
 import { ESSENTIAL_PLUGIN_IDS } from './types.js';
-import type { LiziMcpId } from '@cindy/mcps';
+import type { LiziMcpId } from '@aibert/mcps';
 
 interface BuiltinPluginMeta {
   id: PluginId;
@@ -50,7 +50,7 @@ const BUILTIN_META: BuiltinPluginMeta[] = [
   // (老 PAT 由 githubAccountsMigration 无感搬账),不再是 MCP 插件。
   // gitlab 已于 2026-07-14 退役:GitLab 能力整体迁入内置意识 cindy-gitlab
   // (老 PAT + 实例地址由 gitlabAccountsMigration 无感搬账),不再是 MCP 插件。
-  // slack 插件 2026-07-19 回归(cindy_slack): Slack 能力并轨 hook 通道 ——
+  // slack 插件 2026-07-19 回归(aibert_slack): Slack 能力并轨 hook 通道 ——
   // slack-hook-server 以 bind v2 托管的 user token 调 Slack 官方 MCP,
   // 桌面侧经 tool.request 帧透传; cindy-slack 意识同日退役。
   // feishu 已于 2026-07-16 摘壳:飞书 OpenAPI 能力(44 精品 + 123 只读直通)
@@ -66,26 +66,26 @@ const BUILTIN_META: BuiltinPluginMeta[] = [
 ];
 
 /**
- * @cindy/mcps/providers.ts 里的已知 MCP provider name。
+ * @aibert/mcps/providers.ts 里的已知 MCP provider name。
  * 每个内置 provider 都必须在 PROVIDER_NAME_TO_PLUGIN_ID 里有映射。
  */
 export type KnownProviderName =
-  | 'cindy_android'
-  | 'cindy_browser'
-  | 'cindy_computer'
-  | 'cindy_feishu_bot'
-  | 'cindy_wechat'
-  | 'cindy_slack'
-  | 'cindy_scheduler'
-  | 'cindy_ssh'
-  | 'cindy_memory'
-  | 'cindy_docs'
-  | 'cindy_helper'
-  | 'cindy_orca'
-  | 'cindy_lsp';
+  | 'aibert_android'
+  | 'aibert_browser'
+  | 'aibert_computer'
+  | 'aibert_feishu_bot'
+  | 'aibert_wechat'
+  | 'aibert_slack'
+  | 'aibert_scheduler'
+  | 'aibert_ssh'
+  | 'aibert_memory'
+  | 'aibert_docs'
+  | 'aibert_helper'
+  | 'aibert_orca'
+  | 'aibert_lsp';
 
 /**
- * MCP provider `name`(@cindy/mcps/providers.ts) → 用户可见 plugin id 的映射。
+ * MCP provider `name`(@aibert/mcps/providers.ts) → 用户可见 plugin id 的映射。
  *
  * 现役 provider name 使用 `cindy_` 前缀；用户配置使用短 id('feishu'、'memory')。
  * 这张表桥接两者，让 mcp-providers.ts
@@ -99,23 +99,23 @@ export type KnownProviderName =
  * 派生后校验，防止新增 provider 漏映射。
  */
 export const PROVIDER_NAME_TO_PLUGIN_ID: Record<KnownProviderName, PluginId> = {
-  cindy_android: 'android',
-  cindy_browser: 'browser',
-  cindy_computer: 'computer',
-  cindy_feishu_bot: 'feishu_bot',
-  cindy_wechat: 'wechat',
-  cindy_slack: 'slack',
-  cindy_scheduler: 'scheduler',
-  cindy_ssh: 'ssh',
-  cindy_memory: 'memory',
-  cindy_docs: 'docs',
-  cindy_helper: 'xdt_helper',
-  cindy_orca: 'collab',
-  cindy_lsp: 'lsp',
+  aibert_android: 'android',
+  aibert_browser: 'browser',
+  aibert_computer: 'computer',
+  aibert_feishu_bot: 'feishu_bot',
+  aibert_wechat: 'wechat',
+  aibert_slack: 'slack',
+  aibert_scheduler: 'scheduler',
+  aibert_ssh: 'ssh',
+  aibert_memory: 'memory',
+  aibert_docs: 'docs',
+  aibert_helper: 'xdt_helper',
+  aibert_orca: 'collab',
+  aibert_lsp: 'lsp',
 };
 
 /**
- * 把 @cindy/mcps 的 MCP provider name 解析成用户可见 plugin id。
+ * 把 @aibert/mcps 的 MCP provider name 解析成用户可见 plugin id。
  * 未知 name 原样透传；registry 会按 fail-open 处理为默认启用。
  */
 export function pluginIdForProviderName(name: string): PluginId {
@@ -158,16 +158,16 @@ const PLUGIN_ID_TO_MCP_ID: Record<PluginId, LiziMcpId | undefined> = {
   android: 'android',
   browser: 'browser',
   computer: 'computer',
-  feishu_bot: 'cindy_feishu_bot',
-  wechat: 'cindy_wechat',
-  slack: 'cindy_slack',
-  scheduler: 'cindy_scheduler',
-  ssh: 'cindy_ssh',
-  memory: 'cindy_memory',
-  docs: 'cindy_docs',
-  xdt_helper: 'cindy_helper',
-  collab: 'cindy_orca',
-  lsp: 'cindy_lsp',
+  feishu_bot: 'aibert_feishu_bot',
+  wechat: 'aibert_wechat',
+  slack: 'aibert_slack',
+  scheduler: 'aibert_scheduler',
+  ssh: 'aibert_ssh',
+  memory: 'aibert_memory',
+  docs: 'aibert_docs',
+  xdt_helper: 'aibert_helper',
+  collab: 'aibert_orca',
+  lsp: 'aibert_lsp',
 };
 
 /** createLiziMcpProviders `enabled` 数组使用的有序 LiziMcpId。模块加载时计算一次，运行期不变。 */

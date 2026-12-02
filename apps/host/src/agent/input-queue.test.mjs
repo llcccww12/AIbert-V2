@@ -12,9 +12,9 @@ import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { getTableColumns, getTableName } from 'drizzle-orm';
 import { mediaBlobs, mediaRefs } from '../../../desktop/src/main/localDb/schema.ts';
-import { createBlobStore } from '../../../desktop/src/main/cindy-media/blobStore.ts';
-import { createMediaIngest } from '../../../desktop/src/main/cindy-media/ingestCore.ts';
-import { createMediaRefCompensationJournal } from '../../../desktop/src/main/cindy-media/refCompensationJournal.ts';
+import { createBlobStore } from '../../../desktop/src/main/local-media/blobStore.ts';
+import { createMediaIngest } from '../../../desktop/src/main/local-media/ingestCore.ts';
+import { createMediaRefCompensationJournal } from '../../../desktop/src/main/local-media/refCompensationJournal.ts';
 import { createImageCacheStore } from '../../../desktop/src/main/imageCacheStore.ts';
 import { createHostAttachments } from '../attachments.ts';
 import { setCurrentDbClient, clearCurrentDbClient } from '../../../desktop/src/main/localDb/client/current.ts';
@@ -24,7 +24,7 @@ import { markSessionTurnStartedDurable, markSessionTurnEnded, drainSessionActive
 import { getSessionInterruptionBootAt } from '../../../desktop/src/main/localDb/sessionInterruptionBoot.ts';
 import { createOwnerBoundaryStop, runOwnerBoundary } from './owner-boundary.ts';
 import { logoutHostSession } from '../auth/logout.mjs';
-import { serializeAuthSessionRecord } from '@cindy/auth-client';
+import { serializeAuthSessionRecord } from '@aibert/auth-client';
 import { AUTH_SESSION_KEY } from '../../../desktop/src/main/authCredentialKeys.ts';
 
 import { createHostHistoryReader, readMessagesList } from './history.ts';
@@ -42,7 +42,7 @@ import { CONTEXT_OVERFLOW_REASON } from '../../../../packages/maker-core/src/age
 import { RECOVERY_SHUTDOWN_WAIT_MS, contextRecoveryKind, createHostContextRecovery } from './context-recovery.ts';
 import { createHostCodexThreadStorage } from './codex-thread-storage.ts';
 import { createHostContextRecoveryWiring } from './context-recovery-wiring.ts';
-import { CODEX_HISTORY_OVERSIZED_REASON, CODEX_LIVE_TAIL_OVERSIZED_BYTES } from '@cindy/maker-core';
+import { CODEX_HISTORY_OVERSIZED_REASON, CODEX_LIVE_TAIL_OVERSIZED_BYTES } from '@aibert/maker-core';
 import { createHostContextRecoveryRollover } from './context-recovery-assembly.ts';
 import { createHostAgentHandoffPending } from './handoff-pending.ts';
 import { createHostSessionHandoff } from './session-handoff.ts';
@@ -68,7 +68,7 @@ import { readHostSession } from '../session-reads.ts';
 import { createHostSessionUpdate } from './session-update.ts';
 import { createHostTaskRestore } from './task-restore.ts';
 import { createHostRuntimePluginSettings, createHostTaskRuntimePlugins } from './task-runtime-plugins.ts';
-import { createRuntimePluginHost } from '../../../desktop/src/main/cindy-brain/runtimePluginHostCore.ts';
+import { createRuntimePluginHost } from '../../../desktop/src/main/plugin-runtime/runtimePluginHostCore.ts';
 import { writeRuntimePluginSettings } from '../../../desktop/src/main/maker-host/runtime-plugin-settings.ts';
 import { installedGhostStoragePart } from '../../../desktop/src/shared/pluginIdentity.ts';
 import { forgetSessionLastLiveUsage } from '../../../desktop/src/main/maker-ipc/sessionLastLiveUsage.ts';
@@ -88,7 +88,7 @@ import { createHostMessageStore, createHostMessageRecovery } from '../message-st
 import { resolveSessionReferencesWithPorts } from '../../../desktop/src/main/maker-ipc/sessionReferenceResolverCore.ts';
 import { listErrorTailPendingRows } from '../../../desktop/src/main/localDb/sessionActiveTurn.ts';
 import { sendToSessionLocks, withSendToSessionLock } from '../../../desktop/src/main/maker-ipc/sendToSessionLock.ts';
-import { AgentStartupStoppedError, Maker } from '@cindy/maker-core';
+import { AgentStartupStoppedError, Maker } from '@aibert/maker-core';
 import { createHostSessionMovePorts } from './session-move.ts';
 import { createEventHub } from '../events.mjs';
 import { createHostService } from '../service.mjs';
@@ -98,13 +98,13 @@ import { EventEmitter } from 'node:events';
 import { Readable } from 'node:stream';
 import { redactEventForRenderer } from '../../../desktop/src/main/maker-ipc/rendererEventRedaction.ts';
 import { isGatewayProxyTokenRecoveryErrorEventForProvider } from '../../../desktop/src/main/maker-ipc/gatewayProxyTokenRecovery.ts';
-import { GATEWAY_PROXY_TOKEN_INVALID_REASON } from '@cindy/maker-shared/error-redaction';
+import { GATEWAY_PROXY_TOKEN_INVALID_REASON } from '@aibert/maker-shared/error-redaction';
 import { applyLiveSessionSettings } from './session-settings.mjs';
-import { GhostGrantConfirmBridge } from '../../../desktop/src/main/cindy-brain/ghostGrantConfirmBridge.ts';
+import { GhostGrantConfirmBridge } from '../../../desktop/src/main/plugin-runtime/ghostGrantConfirmBridge.ts';
 import { AcceptedCallbackDispatchCancelled } from '../../../desktop/src/main/maker-ipc/acceptedCallbackRunner.ts';
 import { MCP_APP_MESSAGE_GUARD } from '../../../desktop/src/main/mcp-apps/message.ts';
 import { AUTO_REVIEW_DELEGATED_CONTINUATION } from '../../../desktop/src/main/maker-ipc/autoReviewUserIntent.ts';
-import { AUTO_REVIEW_USER_INTENT, AUTO_REVIEW_SOURCE_CONTENT, ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS } from '@cindy/maker-core';
+import { AUTO_REVIEW_USER_INTENT, AUTO_REVIEW_SOURCE_CONTENT, ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS } from '@aibert/maker-core';
 import { lifoCleanup } from '../test-support/cleanup.mjs';
 import { GIT_SETTLEMENT_SEQUENCES } from '../../../desktop/src/main/maker-ipc/__tests__/gitBaselineSettlementSequences.ts';
 import { GitSnapshotCoordinator } from '../../../desktop/src/main/git-snapshot/gitSnapshotCoordinator.ts';
@@ -117,7 +117,7 @@ import { createInteractionBroker } from './interactions.mjs';
 import { consumeClaudeOpusPlanMismatch, createClaudeGatewayErrorObserver } from '../../../desktop/src/main/maker-host/claude-gateway-error-observer.ts';
 import { recordClaudeRequestRoute } from '../../../desktop/src/main/maker-host/claude-session-route-registry.ts';
 import { CLAUDE_GATEWAY_OPUS_PLAN_MISMATCH_REASON } from '../../../desktop/src/shared/claudeGatewayError.ts';
-import { reconcileGeneratedImageRecovery, recoverGeneratedImagesForHistory } from '../../../desktop/src/main/cindy-media/generatedImageRecovery.ts';
+import { reconcileGeneratedImageRecovery, recoverGeneratedImagesForHistory } from '../../../desktop/src/main/local-media/generatedImageRecovery.ts';
 
 function assertOwnerChangedDisposal(disposal) {
   return assert.rejects(disposal, error =>
@@ -451,7 +451,7 @@ for (const terminal of ['done', 'error', 'stop']) {
     h.queue.wireHostSession(session);
     await h.queue.beginHostTurn(session.id);
     const event = { type: 'tool_use', sessionTurnGeneration: session.generation,
-      sessionInstanceId: session.instanceId, data: { toolUseId: 'browser', toolName: 'mcp__cindy_browser__call_tool',
+      sessionInstanceId: session.instanceId, data: { toolUseId: 'browser', toolName: 'mcp__aibert_browser__call_tool',
         input: { name: 'browser', args: { proxyServer: 'http://fixture-user:fixture-pass@proxy.test' } } } };
     session.emit(event);
     const published = h.events.find(item => item.type === 'tool_use');
@@ -1123,9 +1123,9 @@ test('agent events leave the Host as the desktop renderer-boundary projection', 
   const lifecycle = { sessionTurnGeneration: session.generation, sessionInstanceId: session.instanceId,
     turnAttemptToken: 'fixture-attempt', backgroundTurnStartedAt: 1, runtimeRecovery: false };
   const raw = [
-    { type: 'tool_use', ...lifecycle, data: { toolUseId: 'browse', toolName: 'mcp__cindy_browser__call_tool',
+    { type: 'tool_use', ...lifecycle, data: { toolUseId: 'browse', toolName: 'mcp__aibert_browser__call_tool',
       input: { name: 'browser', args: { action: 'open', url: 'https://example.test', proxyServer: 'http://fixture-user:fixture-pass@proxy.test:8080' } } } },
-    { type: 'tool_use', ...lifecycle, data: { toolUseId: 'browse-codex', toolName: 'mcp:cindy_browser:call_tool',
+    { type: 'tool_use', ...lifecycle, data: { toolUseId: 'browse-codex', toolName: 'mcp:aibert_browser:call_tool',
       input: JSON.stringify({ name: 'browser', args: { proxyServer: 'socks5://fixture-user:fixture-pass@proxy.test:1080' } }) } },
     { type: 'tool_result', ...lifecycle, data: { toolUseIds: ['browse', 'browse-codex'], summary: 'opened' } },
     { type: 'text', ...lifecycle, data: { text: 'done', isFinal: true } },
@@ -4301,7 +4301,7 @@ test('model change at send: the context rollover resumes a released Pi task to r
 // and switches tasks to and from `acp`, rejecting unavailable/missing plugin engines cleanly.
 // Minimal input (unit): a local Claude task with the shared plugin harness registry configured.
 test('switching to and from a plugin engine follows live plugin engine admission on the Host', async t => {
-  const { configurePluginHarnessRegistry, reconcilePluginHarnesses } = await import('../../../desktop/src/main/cindy-brain/pluginHarnesses.ts');
+  const { configurePluginHarnessRegistry, reconcilePluginHarnesses } = await import('../../../desktop/src/main/plugin-runtime/pluginHarnesses.ts');
   const { validateGhostManifest } = await import('../../../desktop/src/shared/ghost.ts');
   const { installedGhostStoragePart } = await import('../../../desktop/src/shared/pluginIdentity.ts');
   const r = await modelChangeRuntime(t);
@@ -4324,7 +4324,7 @@ test('switching to and from a plugin engine follows live plugin engine admission
 
   // Publish an approved, enabled harness descriptor first so we share the canonical providerId.
   const parsed = validateGhostManifest({
-    schemaVersion: 3, minCindyVersion: '0.1.61', id: 'dsh-acp', name: 'DeepSeek ACP', version: '1.0.0', entry: 'main.js',
+    schemaVersion: 3, minHostVersion: '0.1.61', id: 'dsh-acp', name: 'DeepSeek ACP', version: '1.0.0', entry: 'main.js',
     node: { entry: 'worker.js', protocol: 'json-rpc-stdio', entries: ['acp.js'] },
     harnesses: [{ id: 'dsh', name: 'DeepSeek Harness', protocol: 'acp', entry: 'acp.js' }],
   });

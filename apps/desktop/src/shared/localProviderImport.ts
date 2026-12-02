@@ -1,4 +1,4 @@
-import type { AgentKind, ProviderWireProtocol } from '@cindy/model-providers';
+import type { AgentKind, ProviderWireProtocol } from '@aibert/model-providers';
 
 export type LocalProviderSource = 'alma' | 'cc-switch' | 'claude-code' | 'codex' | 'opencode';
 export type LocalProviderIssue =

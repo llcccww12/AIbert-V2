@@ -13,9 +13,9 @@
 生产注册函数与 JSON schema 未替换。基线源码用 `git archive` 解出，使用同一套已安装依赖。
 
 Claude 原生进程通过 stdio 完成 MCP 初始化后，在 `stream-json` 输入里执行 `/context`；
-先检查 init 回执 `cindy_orca.status=connected`，避免把未加载 MCP 的空上下文计为结果。
+先检查 init 回执 `aibert_orca.status=connected`，避免把未加载 MCP 的空上下文计为结果。
 两版各启动两次，模型、工作目录、权限配置及工具配置保持相同，关闭原生工具与工具搜索，
-只加载 `cindy_orca`。这是原生 `/context` 的估算 token 对比，不是厂商账单或缓存命中率采样。
+只加载 `aibert_orca`。这是原生 `/context` 的估算 token 对比，不是厂商账单或缓存命中率采样。
 所有有效回执 `duration_api_ms=0`、`total_cost_usd=0`，未发送推理请求。
 
 另用真实 MCP Client 在同一连接内连续调用 `tools/list` 各 20 次，测完整清单的 UTF-8 字节数、
@@ -77,7 +77,7 @@ await createOrcaMcpServer(deps, {
 }).connect(new StdioServerTransport());
 ```
 
-MCP 配置的 server 名称为 `cindy_orca`，命令为 `node --import <tsx-loader> <入口文件> <该版server.ts>`。
+MCP 配置的 server 名称为 `aibert_orca`，命令为 `node --import <tsx-loader> <入口文件> <该版server.ts>`。
 在相同空目录分别执行（保留 stdin 直至命令完成）：
 
 ```sh

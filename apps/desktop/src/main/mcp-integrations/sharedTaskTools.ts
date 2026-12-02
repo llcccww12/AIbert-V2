@@ -1,5 +1,5 @@
-import { parseSharedTaskInvitation, SHARED_TASK_INVITATION_PATH, type SharedTaskHostCommand } from '@cindy/device-link';
-import type { LiziMcpSessionContext, XdtHelperMcpDeps } from '@cindy/mcps';
+import { parseSharedTaskInvitation, SHARED_TASK_INVITATION_PATH, type SharedTaskHostCommand } from '@aibert/device-link';
+import type { LiziMcpSessionContext, XdtHelperMcpDeps } from '@aibert/mcps';
 
 /** Host facts only: account, live instance, accepted input and permission generation. */
 export interface SharedTaskCaller {

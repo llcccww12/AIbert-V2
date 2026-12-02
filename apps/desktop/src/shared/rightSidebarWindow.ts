@@ -5,7 +5,7 @@
  * (主窗镜像 store + 子窗口根组件)。只放纯类型,不放运行时代码。
  */
 
-import type { SubagentProvider } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentProvider } from '@aibert/maker-shared/subagent-workspace';
 
 import type { ConversationSearchJump } from './conversationSearchJump.js';
 import type { DataOwnerPushStamp } from './dataOwnerPush.js';

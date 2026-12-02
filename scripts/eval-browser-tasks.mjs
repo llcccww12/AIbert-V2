@@ -75,7 +75,7 @@ if (values.mcp) {
   const vite = await createServer({ root, configFile: false, logLevel: 'silent', appType: 'custom',
     optimizeDeps: { noDiscovery: true, include: [], entries: [] },
     server: { middlewareMode: true, watch: null, hmr: false, ws: false },
-    ssr: { noExternal: [/^@cindy\//, /^@jackwener\//] },
+    ssr: { noExternal: [/^@aibert\//, /^@jackwener\//] },
     plugins: [{ name: 'evaluation-baseline-source', enforce: 'pre', load(id) {
       const [file, query] = id.split('?');
       if (!baseline.has(file)) return undefined;
@@ -590,13 +590,13 @@ async function runOne(task, variant, repetition) {
   await fs.writeFile(trace, '');
   const config = path.join(dir, 'mcp.json');
   const bmcp = variant === 'B' ? await browserMcpEnv.startBrowserMcpEnv(path.join(dir, 'runtime')) : null;
-  await fs.writeFile(config, JSON.stringify({ mcpServers: bmcp ? { browsermcp: bmcp.mcpServer } : { cindy_browser: { command: process.execPath, args: ['--import', import.meta.resolve('tsx'),
+  await fs.writeFile(config, JSON.stringify({ mcpServers: bmcp ? { browsermcp: bmcp.mcpServer } : { aibert_browser: { command: process.execPath, args: ['--import', import.meta.resolve('tsx'),
     fileURLToPath(import.meta.url), '--mcp', '--variant', variant, '--baseline-ref', baselineSha, '--runtime-dir', path.join(dir, 'runtime'),
     '--trace', trace, '--cdp-port', String(await freePort())] } } }));
   const started = Date.now();
   const child = spawn('claude', ['-p', task.prompt(state), '--output-format', 'stream-json', '--verbose', '--model', values.model, ...(values.effort ? ['--effort', values.effort] : []),
     '--system-prompt', SYSTEM, '--tools', '', '--strict-mcp-config', '--mcp-config', config,
-    '--allowedTools', ...(bmcp ? ['mcp__browsermcp'] : ['mcp__cindy_browser__list_tools', 'mcp__cindy_browser__call_tool']),
+    '--allowedTools', ...(bmcp ? ['mcp__browsermcp'] : ['mcp__cindy_browser__list_tools', 'mcp__aibert_browser__call_tool']),
     '--no-session-persistence', '--setting-sources', 'project', '--max-turns', '40'],
   { cwd: path.join(dir, 'cwd'), stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MCP_TIMEOUT: '90000' } });
   let stdout = '', stderr = '';

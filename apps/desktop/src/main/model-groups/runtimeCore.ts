@@ -4,12 +4,12 @@
  * 伙伴/定时任务选路，以及切账号时的状态释放。
  */
 import { scheduledBillingHold } from '../scheduler-host/billingHolds.js';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ModelGroupAgentKind, ModelGroupResolveRequest, ModelGroupTraceQuota } from '../../shared/modelGroups.js';
 import { pluginEngineKeyFromProviderId, type PluginEngineView } from '../../shared/pluginEngines.js';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare.js';
 import type { ModelPricingCatalog } from '../../shared/regionalMoney.js';
-import { isPluginModelPickerRouteAvailable } from '../cindy-brain/ghostModelPicker.js';
+import { isPluginModelPickerRouteAvailable } from '../plugin-runtime/ghostModelPicker.js';
 import { createLogger } from '../logger.js';
 import { getSessionProvider, hasSessionProvider } from '../maker-host/session-provider-store.js';
 import { recordModelGroupDecision } from './decisionLog.js';

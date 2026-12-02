@@ -1,4 +1,4 @@
-import { effectiveSourceIdForModel, findCatalogModel } from '@cindy/model-providers';
+import { effectiveSourceIdForModel, findCatalogModel } from '@aibert/model-providers';
 import { getActiveCatalog } from '../maker-host/active-catalog.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { withSendToSessionLock } from './sendToSessionLock.js';

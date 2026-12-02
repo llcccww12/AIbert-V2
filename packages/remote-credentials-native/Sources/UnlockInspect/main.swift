@@ -1,5 +1,5 @@
 import Foundation
-import CindyRemoteCredentials
+import AIbertRemoteCredentials
 
 /// Bounded diagnostics; default is read-only. Explicit --prepare may wake/show
 /// the verified password field, but never accepts a password or submits login.

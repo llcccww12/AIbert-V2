@@ -3,13 +3,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { AcpAgentDeps, StartSessionOptions } from '@cindy/maker-core';
+import type { AcpAgentDeps, StartSessionOptions } from '@aibert/maker-core';
 
 import {
   getPluginHarnessRegistry,
   hasRunningPluginEngineTurn,
   resetPluginEngineSessionsForTests,
-} from '../../cindy-brain/pluginHarnesses.js';
+} from '../../plugin-runtime/pluginHarnesses.js';
 import { buildAcpAgentCore, installPluginEnginesCore } from '../acpHostCore.js';
 import {
   getDesktopMcpToolApprovalEvidence,
@@ -43,8 +43,8 @@ const fakeSessions = vi.hoisted((): Array<{
 }> => []);
 const startGate = vi.hoisted((): { wait: Promise<void> | null } => ({ wait: null }));
 
-vi.mock('@cindy/maker-core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/maker-core')>();
+vi.mock('@aibert/maker-core', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/maker-core')>();
   class FakeAcpAgent {
     constructor(deps: AcpAgentDeps) {
       capturedDeps.push(deps);

@@ -4,14 +4,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-import { speakerModelAsset, speakerModelLocalName, SpeakerGate } from '@cindy/voice-input-core';
+import { speakerModelAsset, speakerModelLocalName, SpeakerGate } from '@aibert/voice-input-core';
 
 let tempDir = '';
 let owner = 'owner-1';
 let generation = 1;
 
-vi.mock('@cindy/voice-input-core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/voice-input-core')>();
+vi.mock('@aibert/voice-input-core', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/voice-input-core')>();
   const assets = [
     { role: 'vad', fileName: 'vad.onnx', sha256: createHash('sha256').update(Buffer.alloc(8)).digest('hex'), bytes: 8 },
     { role: 'embedding', fileName: 'embed.onnx', sha256: createHash('sha256').update(Buffer.alloc(16)).digest('hex'), bytes: 16 },

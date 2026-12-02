@@ -23,7 +23,7 @@ import type { RemoteMessage, RemoteSession } from '@/session/types';
 import { normalizeRemoteMessages } from '@/session/messageNormalize';
 import { buildOutboxItem } from '@/session/sessionOutbox';
 import { buildMobileMessageRenderItems } from '@/session/messageRenderModel';
-import { CONTINUE_AFTER_ERROR_PROMPT, CONTINUE_AFTER_APP_EXIT_PROMPT } from '@cindy/maker-shared/synthetic-trigger';
+import { CONTINUE_AFTER_ERROR_PROMPT, CONTINUE_AFTER_APP_EXIT_PROMPT } from '@aibert/maker-shared/synthetic-trigger';
 
 const ATTACHMENT_SHA256 = 'a'.repeat(64);
 

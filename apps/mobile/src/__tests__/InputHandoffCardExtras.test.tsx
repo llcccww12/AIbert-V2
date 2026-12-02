@@ -2,7 +2,7 @@
 import { act, createElement, forwardRef, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-import type { InputHandoffSnapshot } from "@cindy/device-link";
+import type { InputHandoffSnapshot } from "@aibert/device-link";
 
 // Render the platform's real sheet with native controls projected into the test DOM.
 let platform: "android" | "ios" = "android";

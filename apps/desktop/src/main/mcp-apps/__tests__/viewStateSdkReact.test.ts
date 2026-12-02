@@ -1,11 +1,11 @@
-/// <reference path="../../../../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/cindy-ext-apps.d.ts" />
+/// <reference path="../../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/ext-apps.d.ts" />
 // @vitest-environment jsdom
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { createViewState, flushViewState } from '@cindy/ext-apps';
-import { createViewStateHooks } from '@cindy/ext-apps/react';
+import { createViewState, flushViewState } from '@aibert/ext-apps';
+import { createViewStateHooks } from '@aibert/ext-apps/react';
 const { useViewState } = createViewStateHooks(React);
 const initial = { version: 1, page: 1 };
 function app() {

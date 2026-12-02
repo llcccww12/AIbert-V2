@@ -1,7 +1,7 @@
 /**
  * github-client HTTP 安全加固回归测试(2026-07 对外安全评估 P2)。
  *
- * github-client 包本身无测试基建,故在 @cindy/mcps(已有 vitest 且依赖该 client)覆盖:
+ * github-client 包本身无测试基建,故在 @aibert/mcps(已有 vitest 且依赖该 client)覆盖:
  *  1. assertSafeBaseUrl:GitHub 侧默认强制 https(非 loopback http 拒绝),
  *     userinfo / 非 http(s) / 不可解析一律拒绝。
  *  2. fetchWithSafeRedirect:非 3xx 原样返回;同源 3xx 带凭据继续跟随;跨源 3xx
@@ -15,7 +15,7 @@ import {
   GithubApiError,
   assertSafeBaseUrl,
   fetchWithSafeRedirect,
-} from '@cindy/github-client';
+} from '@aibert/github-client';
 
 type RequestFn = (method: string, path: string, body?: unknown) => Promise<unknown>;
 function rawRequest(c: GithubClient): RequestFn {
@@ -31,7 +31,7 @@ afterEach(() => {
 
 // Unit: GitHub requires User-Agent to identify the calling application. Cover
 // REST, GraphQL and download redirects, which have separate request builders.
-it('identifies Cindy on each GitHub API transport without changing authentication', async () => {
+it('identifies AIbert on each GitHub API transport without changing authentication', async () => {
   const sent: Headers[] = [];
   const fetchImpl: typeof fetch = async (url, init) => {
     sent.push(new Headers(init?.headers));
@@ -45,7 +45,7 @@ it('identifies Cindy on each GitHub API transport without changing authenticatio
   await client.getArtifactDownloadUrl(1);
   expect(sent).toHaveLength(3);
   for (const headers of sent) {
-    expect(headers.get('user-agent')).toBe('Cindy (+https://cindy.app)');
+    expect(headers.get('user-agent')).toBe('AIbert (+https://cindy.app)');
     expect(headers.get('authorization')).toBe('Bearer fixture-token');
   }
 });
@@ -186,7 +186,7 @@ describe('GithubClient.request() end-to-end redirect safety', () => {
       }),
     );
     vi.stubGlobal('fetch', spy);
-    const client = new GithubClient({ token: 'SECRET-TOKEN', owner: 'makecindy', repo: 'cindy' });
+    const client = new GithubClient({ token: 'SECRET-TOKEN', owner: 'makecindy', repo: 'aibert' });
     await expect(rawRequest(client)('GET', '/user')).rejects.toBeInstanceOf(GithubApiError);
     expect(spy).toHaveBeenCalledTimes(1);
     expect(spy.mock.calls[0][0]).toBe('https://api.github.com/user');

@@ -56,8 +56,8 @@ import {
 } from './useConfirmTaskArchive';
 import type { ListStatusFilter } from '@/lib/sessionService';
 import type { Session, SessionStatus } from '@/lib/ccAgent.types';
-import { isRemoteSessionDeletionUnknown } from '@cindy/device-link';
-import type { SessionDeleteTarget } from '@cindy/maker-shared/device-link-contract';
+import { isRemoteSessionDeletionUnknown } from '@aibert/device-link';
+import type { SessionDeleteTarget } from '@aibert/maker-shared/device-link-contract';
 
 const log = createLogger('useSessionLifecycleActions');
 

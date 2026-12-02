@@ -2,7 +2,7 @@
 
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件只记录这一项能力的协议约定。
 
-三种 Harness 共用直接发现的 `cindy_helper.manage_user_questions`（Pi 同名直接工具）：
+三种 Harness 共用直接发现的 `aibert_helper.manage_user_questions`（Pi 同名直接工具）：
 `list` 返回当前任务逐题 request_id、题干和 pending／answer_in_flight；`withdraw` 必须给
 精确 ID 与用户语言的原因，返回逐题 withdrawn／not_pending／answer_in_flight。仅当前活跃
 Session 实例的已证实根代理可调用；不提供通用 call_tool 别名，不涉及同步问题或权限审批。
@@ -21,5 +21,5 @@ cancelled 处理，新端显示「无需再回答」及原因；当前正在编�
 撤回原因限制 200 字符。未答失效的历史行显示题干与「未回答」；手机须等权威 pending
 快照后才判断持久 pending 行是否失效，未知状态保持隐藏，待答集合变化须使历史渲染缓存失效。
 撤回后保留本端草稿，选项转为可编辑的补充文本，不再提供原选项、跳过等旧动作。
-原轮次结束后才交付的回答在原回复格式外附带 `cindy_question_context`，提醒核对适用性与
+原轮次结束后才交付的回答在原回复格式外附带 `aibert_question_context`，提醒核对适用性与
 不要重复已完成工作；运行中同轮回答不添加。该上下文不是用户新授权，不新增 RPC 字段。

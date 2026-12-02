@@ -18,7 +18,7 @@
  */
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import { getGhostGithubReleaseRepository } from '@cindy/plugin-protocol';
+import { getGhostGithubReleaseRepository } from '@aibert/plugin-protocol';
 
 import {
   getDataOwnerGeneration,

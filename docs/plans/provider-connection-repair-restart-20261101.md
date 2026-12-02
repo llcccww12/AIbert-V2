@@ -220,7 +220,7 @@ Codex/Pi 做本次归属及保存不退化回归；不把修好三引擎所有�
 
 本轮只读核对正式版、Dev、旧独立验收实例的数据目录与加载日志；没有启动/退出 App，没有刷新或改写实例缓存、账号设置、模型配置、数据库或凭证，没有发模型请求。
 
-- 当前 Dev 的进程登记指向 `e98940c6d8b8` 开发包，使用独立 `CindyDev` profile；旧验收实例的 profile 为 `CindyAcceptance/provider-engine-membership`，数据仍在，当前未运行。
+- 当前 Dev 的进程登记指向 `e98940c6d8b8` 开发包，使用独立 `AIbertDev` profile；旧验收实例的 profile 为 `CindyAcceptance/provider-engine-membership`，数据仍在，当前未运行。
 - 正式版、Dev、验收数据分别检查，未把后续修复包的验收成功当作原截图证据。无法仅凭现存截图把它唯一绑定到某个历史 PID；下表是实际保留的数据，不声称它们是截图当刻的内存 dump。
 - 原问题消息时间为 2026-10-30 15:04（Asia/Shanghai）。Dev 当日 14:47:16 的日志记录成功加载 `https://model-access.cindy.com.cn/api/model-catalog/catalog`；当前 Dev 12:07:59 也记录成功加载相同远端目录。正式版与验收实例的日志也有远端目录加载记录。
 

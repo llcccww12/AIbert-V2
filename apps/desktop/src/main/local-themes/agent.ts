@@ -1,12 +1,13 @@
+import { isProductPackagePath } from '../../shared/fileTypes';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { SessionPathAuthorization } from '@cindy/mcps';
+import type { SessionPathAuthorization } from '@aibert/mcps';
 import { LOCAL_THEME_SUFFIX } from '../../shared/local-themes';
-import { CindyFileError } from '../../shared/cindyFile';
+import { CindyFileError } from '../../shared/aibertFile';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState';
 import { manageAppPreferences } from '../app-settings/preferences';
-import { classifyLocalAttachmentPath } from '../cindy-brain/ghostLocalPathGrant';
-import { inspectCindyFile } from '../cindy-files/reader';
+import { classifyLocalAttachmentPath } from '../plugin-runtime/ghostLocalPathGrant';
+import { inspectCindyFile } from '../managed-files/reader';
 import { getLocalThemesDir, loadLocalThemesSync } from './loader';
 import { installThemePackage } from './packages';
 import { broadcastLocalThemes } from './register';
@@ -27,10 +28,10 @@ export async function importThemePackageFromTask(
   const revalidate = async () => { await access.assertCurrent(); assertActive(); };
   await revalidate();
   if (!input.workingDir.trim() || !input.filePath || input.filePath.includes('\0') || input.filePath.length > 4096
-    || !input.filePath.toLowerCase().endsWith('.cindy'))
-    return { ok: false, errorCode: 'INVALID_THEME_PACKAGE', message: '请提供本任务中 .cindy 主题包的路径。' };
+    || !isProductPackagePath(input.filePath))
+    return { ok: false, errorCode: 'INVALID_THEME_PACKAGE', message: '请提供本任务中 .aibert 主题包的路径。' };
   const source = classifyLocalAttachmentPath(path.resolve(input.workingDir, input.filePath), input.workingDir,
-    { mimeForExt: ext => ext === '.cindy' ? 'application/zip' : null });
+    { mimeForExt: ext => isProductPackagePath('package' + ext) ? 'application/zip' : null });
   if (source.kind === 'not-local' || source.kind === 'unsupported-type')
     return { ok: false, errorCode: 'INVALID_THEME_PACKAGE', message: '无法读取该主题包，请核对路径和文件类型。' };
   const identity = fs.statSync(source.absPath);

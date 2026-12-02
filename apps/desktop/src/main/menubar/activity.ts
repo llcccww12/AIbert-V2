@@ -1,4 +1,4 @@
-import { isDefaultDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { isDefaultDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import type { AgentIslandSessionSnapshot } from '../../shared/agentIsland.js';
 import type { MenubarActivity } from '../../shared/menubarQuota.js';
 import { MENUBAR_HARNESS_LOGOS } from './logos.js';

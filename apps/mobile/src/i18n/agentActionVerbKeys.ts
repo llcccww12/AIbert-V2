@@ -6,8 +6,8 @@
  * 5 语言齐全性由 i18nCatalogParity.test.ts 兜底。
  */
 
-import type { CollabToolAction, CommandIntentAction } from '@cindy/maker-shared';
-import type { ToolRowVerbKey } from '@cindy/maker-shared/message-presentation';
+import type { CollabToolAction, CommandIntentAction } from '@aibert/maker-shared';
+import type { ToolRowVerbKey } from '@aibert/maker-shared/message-presentation';
 
 export type KnownCollabToolAction = Exclude<CollabToolAction, 'other'>;
 

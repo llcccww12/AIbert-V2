@@ -19,8 +19,8 @@ import {
 import {
   collapseWorktreeDirForGrouping,
   sessionProjectDirectory,
-} from '@cindy/maker-shared/worktree-paths';
-import { isProjectImage, type AutomaticProjectIcon } from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/worktree-paths';
+import { isProjectImage, type AutomaticProjectIcon } from '@aibert/maker-shared/project-alias-sync';
 import { requireObject, throwIpcError } from './utils/ipcValidate.js';
 import {
   importProjectIcon,
@@ -29,7 +29,7 @@ import {
 } from './projectIconMedia.js';
 import { discoverProjectIcon, safeIconUrl, localIconPath } from './projectIconDiscovery.js';
 import { createOutboundTransport } from './maker-host/outbound-fetch.js';
-import { createEnvOutboundProxyResolver } from '@cindy/anthropic-compat-proxy';
+import { createEnvOutboundProxyResolver } from '@aibert/anthropic-compat-proxy';
 import { createMakerLogger } from './maker-host/logger-adapter.js';
 import { withCrossProcessLock } from './device-link/crossProcessLock.js';
 const transport = createOutboundTransport(

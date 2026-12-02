@@ -59,7 +59,7 @@ vi.mock('../transfer.js', () => ({ createSetupTransferSource: () => h.blocked, r
 // Named host imports are cut at this file's boundary, not recursively auto-mocked.
 // None of these operations is part of the predicate/normalizer contract under test.
 vi.mock('../../appSessionState.js', () => ({ activeOwnerScopeKey: h.blocked, getActiveAppSession: h.blocked, isAppSessionBoundaryPending: h.blocked, ownerScopedUserDataPath: h.blocked }));
-vi.mock('../../cindy-brain/index.js', () => ({ createWindowGhostInstallConsentPrompt: h.blocked, getGhostManager: h.blocked, getGhostSetupAssessment: h.blocked, readGhostUserSecretsForSetup: h.blocked, hasGhostUserSecretsForSetup: h.blocked, setGhostEnabledForUser: h.blocked, storeGhostUserSecretsForSetup: h.blocked }));
+vi.mock('../../plugin-runtime/index.js', () => ({ createWindowGhostInstallConsentPrompt: h.blocked, getGhostManager: h.blocked, getGhostSetupAssessment: h.blocked, readGhostUserSecretsForSetup: h.blocked, hasGhostUserSecretsForSetup: h.blocked, setGhostEnabledForUser: h.blocked, storeGhostUserSecretsForSetup: h.blocked }));
 vi.mock('../../device-link/index.js', () => ({ remoteBackgroundInvoke: h.blocked }));
 vi.mock('../../instance-runtime/config.js', () => ({ getInstanceConfig: () => h.instance }));
 vi.mock('../../device-link/ipc.js', () => ({ defaultDeps: h.blocked, handleListDevices: h.blocked }));

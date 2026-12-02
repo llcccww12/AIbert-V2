@@ -1,14 +1,14 @@
 import {
   splitRichAnswer,
   type RichValues,
-} from "@cindy/maker-shared/rich-answer";
+} from "@aibert/maker-shared/rich-answer";
 import {
   conversationShareReadableBody,
   conversationShareRichHtml,
 } from "./conversationShareRichAnswer";
 import { layoutConversationShareRichBody } from "./conversationShareRichSvg";
-import { redactSensitiveText } from "@cindy/maker-shared/error-redaction";
-import { summarizeMessageBubblePresentation } from "@cindy/maker-shared/message-presentation";
+import { redactSensitiveText } from "@aibert/maker-shared/error-redaction";
+import { summarizeMessageBubblePresentation } from "@aibert/maker-shared/message-presentation";
 import { buildKatexLoaderJs } from "@/session/mathWebViewHtml";
 import { buildMermaidLoaderJs } from "@/session/mermaidWebViewHtml";
 import {
@@ -686,7 +686,7 @@ function buildConversationShareRichContentScript({
       var repaired = node.getAttribute('data-mermaid-repaired-source') || '';
       function renderSource(value) {
         return window.mermaid.parse(value).then(function () {
-          return window.mermaid.render('cindy-share-mermaid-' + index, value);
+          return window.mermaid.render('aibert-share-mermaid-' + index, value);
         });
       }
       return renderSource(source).catch(function () {

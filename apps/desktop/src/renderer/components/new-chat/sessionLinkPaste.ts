@@ -19,12 +19,12 @@
  * ASCII 方括号会破坏 markdown 链接语法,清洗为空格。
  */
 import type { Editor } from '@tiptap/core';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import {
   boundAgentReferenceText,
   type AgentInputReference,
-} from '@cindy/maker-shared/agent-input-projection';
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
+} from '@aibert/maker-shared/agent-input-projection';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
 
 import { i18n } from '@/i18n';
 import { parseSessionDeepLinkHref } from '@/lib/deepLink';

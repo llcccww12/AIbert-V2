@@ -1,7 +1,7 @@
-import { delegationEndpointCertificate, type Delegation } from '@cindy/agent-net-protocol';
-import { parseProviderShareScope, parseSharedTaskScope, type Envelope } from '@cindy/device-link-protocol';
+import { delegationEndpointCertificate, type Delegation } from '@aibert/agent-net-protocol';
+import { parseProviderShareScope, parseSharedTaskScope, type Envelope } from '@aibert/device-link-protocol';
 import { parseProviderSharePeer, parseSharedTaskPeer, providerShareGuestPeer, providerShareHostPeer, sharedTaskGuestPeer,
-  sharedTaskHostPeer } from '@cindy/device-link';
+  sharedTaskHostPeer } from '@aibert/device-link';
 
 export interface ScopedPeerTarget { relayId: string; transportKey: string; delegation: Delegation; }
 /**

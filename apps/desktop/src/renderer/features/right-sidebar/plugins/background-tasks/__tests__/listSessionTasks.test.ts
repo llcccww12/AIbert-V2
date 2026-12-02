@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { buildSubagentRunStatusIndex } from '@cindy/maker-shared/agent-task';
+import { buildSubagentRunStatusIndex } from '@aibert/maker-shared/agent-task';
 
 import type { Message } from '@/lib/ccAgent.types';
 import type { AgentTaskUpdate } from '@/lib/makerChatStore';

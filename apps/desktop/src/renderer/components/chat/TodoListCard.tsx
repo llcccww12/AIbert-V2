@@ -29,7 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { MessageRenderTodoItem } from '@cindy/maker-shared/message-render';
+import type { MessageRenderTodoItem } from '@aibert/maker-shared/message-render';
 
 import { Spinner, type SpinnerIconComponent } from '@/components/ui/spinner';
 import { Tip } from '@/components/ui/tooltip';

@@ -1,4 +1,4 @@
-import { normalizeTaskTags, type TaskTag, type TaskTagColor } from '@cindy/maker-shared';
+import { normalizeTaskTags, type TaskTag, type TaskTagColor } from '@aibert/maker-shared';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,

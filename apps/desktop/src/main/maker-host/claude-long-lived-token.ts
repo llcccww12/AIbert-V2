@@ -15,7 +15,7 @@ import { randomBytes } from 'node:crypto';
 import { constants as fsConstants, promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import { CLAUDE_LONG_LIVED_TOKEN_FILE, claudeConfigDirectory } from '@cindy/maker-core/claude-cli-login-status';
+import { CLAUDE_LONG_LIVED_TOKEN_FILE, claudeConfigDirectory } from '@aibert/maker-core/claude-cli-login-status';
 
 const TOKEN_ENV_KEY = 'CLAUDE_CODE_OAUTH_TOKEN';
 

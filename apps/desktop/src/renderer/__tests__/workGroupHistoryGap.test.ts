@@ -27,7 +27,7 @@ import {
 } from '../components/chat/MessageStream';
 import { HISTORY_GAP_SPLIT_MS } from '../lib/historyGap';
 import type { ChatMessage } from '@/lib/makerChatStore';
-import type { GhostCardSnapshot, GhostCardEntry } from '@/cindy-brain/ghostCardStore';
+import type { GhostCardSnapshot, GhostCardEntry } from '@/plugin-runtime/ghostCardStore';
 
 // ── 工厂(带 createdAt:本组回归全靠时间戳) ──────────────────────────────────
 
@@ -454,7 +454,7 @@ describe('历史窗口空洞 — 正常 turn 不受影响', () => {
 //    C2 insertForkOriginItem 按"第一个时间 >= 分叉时刻的 item"插标记 → 报 null 的卡
 //       被跳过,于是**分叉之后**生成的卡片渲染在「从这里分叉」标记之上,视觉上被算进父会话。
 
-const GHOST_TOOL = 'mcp__cindy__ghost_call';
+const GHOST_TOOL = 'mcp__aibert__ghost_call';
 
 const mkGhostCall = (id: string, createdAt: string): ChatMessage => ({
   clientId: id,

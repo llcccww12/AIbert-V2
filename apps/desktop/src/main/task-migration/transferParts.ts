@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import { createReadStream, createWriteStream } from 'node:fs';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
-import type { MigrationFile, MigrationFileRef } from '@cindy/device-link';
+import type { MigrationFile, MigrationFileRef } from '@aibert/device-link';
 import { assertDiskCapacity } from './resources';
 
 /** Segments reuse the existing attachment transport and its per-object limits. */

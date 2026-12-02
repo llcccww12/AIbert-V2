@@ -195,7 +195,7 @@ Host 的模型回读复用与桌面相同的运行时投影：已有控制覆盖
 `expectedGeneration` 比较交换，目标 Host 自身设备号归一为本机。`control-session: compact` 只能调用
 当前引擎实际支持的原生压缩能力，冷任务须先恢复该引擎；不支持时明确返回
 `UNSUPPORTED_CAPABILITY`，不以队列文字模拟压缩。Host 没有桌面窗口的交互面，运行时设置若需要
-窗口确认，沿用现有明确拒绝而不静默采用。Host 本机 Agent 的 `cindy_helper` 也使用同一服务执行
+窗口确认，沿用现有明确拒绝而不静默采用。Host 本机 Agent 的 `aibert_helper` 也使用同一服务执行
 `get_session_runtime` / `set_session_runtime`，不借远程控制端身份提升权限。
 
 旧 Host 不声明 v1，新桌面在探测阶段继续给出 `REMOTE_UNSUPPORTED` 和现有更新提示，不发写请求。

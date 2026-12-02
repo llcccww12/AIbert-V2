@@ -11,10 +11,10 @@ import { chromium } from 'playwright-core';
 import { beginAppSessionBoundary, commitVolatileAppSession, getActiveDataOwnerPushStamp, LOCAL_DATA_OWNER_ID } from '../../../desktop/src/main/appSessionState.ts';
 import { ownerScopedPath } from '../../../desktop/src/main/dataOwnerPath.ts';
 import { configureAppDataDir } from '../../../desktop/src/main/userDataPath.ts';
-import { configureGhostSnapshotProcess } from '../../../desktop/src/main/cindy-brain/ghostSnapshotCapability.ts';
-import { GhostInstallReceiptStore } from '../../../desktop/src/main/cindy-brain/ghostInstallReceipt.ts';
+import { configureGhostSnapshotProcess } from '../../../desktop/src/main/plugin-runtime/ghostSnapshotCapability.ts';
+import { GhostInstallReceiptStore } from '../../../desktop/src/main/plugin-runtime/ghostInstallReceipt.ts';
 import { installedGhostPhysicalRelId } from '../../../desktop/src/shared/pluginIdentity.ts';
-import { GhostRuntime } from '../../../desktop/src/main/cindy-brain/runtime/GhostRuntime.ts';
+import { GhostRuntime } from '../../../desktop/src/main/plugin-runtime/runtime/GhostRuntime.ts';
 import { installedGhostStoragePart } from '../../../desktop/src/shared/pluginIdentity.ts';
 import { setCurrentDbClient, clearCurrentDbClient } from '../../../desktop/src/main/localDb/client/current.ts';
 import { createHostToolService } from '../agent/host-tools.ts';
@@ -76,8 +76,8 @@ const nodeWorker = String.raw`
     if (request.id === undefined) return;
     let result = process.pid;
     if (request.method === 'approved-services') {
-      const tools = await cindy.host.call('cindy_helper', 'terminal_list', {});
-      const denied = await cindy.host.call('cindy_helper', 'storage_request', { op: 'targets' });
+      const tools = await cindy.host.call('aibert_helper', 'terminal_list', {});
+      const denied = await cindy.host.call('aibert_helper', 'storage_request', { op: 'targets' });
       const response = await cindy.fetch({ url: 'https://example.invalid/account' });
       result = { jobs: JSON.parse(tools.content[0].text).jobs,
         denied: JSON.parse(denied.content[0].text).errorCode, response };
@@ -110,7 +110,7 @@ async function fixture(t, { executable, resident = true, node = false, services 
   cleanup.after(() => manager.disposeNotificationIndex());
   const zip = new JSZip();
   zip.file('ghost.json', JSON.stringify({
-    schemaVersion: 3, minCindyVersion: '0.1.61', id: 'pause-fixture',
+    schemaVersion: 3, minHostVersion: '0.1.61', id: 'pause-fixture',
     name: 'Pause fixture', kind: 'chip', version: '1.0.0', entry: 'main.js',
     settingsHtml: 'panel.html', ...(resident ? { launch: 'resident' } : {}),
     subscribe: { hooks: ['will-tool-call', 'did-tool-result'], topics: ['session'] },
@@ -298,7 +298,7 @@ test('Host drops held plugin notifications and observer events, then keeps the n
     f.hold();
     if (round === 0) {
       await assert.rejects(page.send('send', { type: 'notify', text: 'while held' }), { code: 'PRECONDITION_FAILED' });
-      await assert.rejects(page.send('send', { type: 'host-tool-request', server: 'cindy_helper', tool: 'terminal_start' }),
+      await assert.rejects(page.send('send', { type: 'host-tool-request', server: 'aibert_helper', tool: 'terminal_start' }),
         { code: 'PRECONDITION_FAILED' });
       assert.deepEqual(f.pushes, [], 'stopping a resident must not publish a plugin state notification');
       assert.deepEqual(f.terminalCleanup, [], 'pause preserves existing plugin terminals');

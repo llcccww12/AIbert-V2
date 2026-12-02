@@ -14,7 +14,7 @@
  * 默认不勾。Telegram 由传输层的群准入决定（设置页的勾选就是批准），这里默认放行它已放进来的成员。
  */
 
-import type { IMMessageEvent } from '@cindy/im';
+import type { IMMessageEvent } from '@aibert/im';
 
 import {
   IM_CHAT_LEGACY_MEMBER_CHANNELS,

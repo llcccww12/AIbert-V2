@@ -229,7 +229,7 @@ test('personal preparation embeds the input helper and propagates build failure'
    assert.ok(args.at(-1).endsWith('apps/desktop/native/remote-desktop/macos-input-Info.plist'));
    fs.writeFileSync(args[args.indexOf('-o')+1],'compiled fixture');
   });
-  assert.equal(fs.readFileSync(path.join(app,'Contents/Resources/tools/remote-desktop/cindy-macos-desktop-input'),'utf8'),'compiled fixture');
+  assert.equal(fs.readFileSync(path.join(app,'Contents/Resources/tools/remote-desktop/aibert-macos-desktop-input'),'utf8'),'compiled fixture');
   assert.equal(fs.existsSync(temporary),false);
   assert.throws(()=>preparePersonalInput(root,app,(_cmd,args)=>{
    temporary=path.dirname(args[4]);throw Error('compiler failed');
@@ -288,19 +288,19 @@ test('registry repair retires managed ad-hoc copies and missing entries without 
 });
 
 // Regression (2026-11): identical CFBundleVersion across personal builds let PlugInKit keep
-// a retired legacy backup's CindyAgentActivity.appex active over the updated fixed app.
+// a retired legacy backup's AIbertAgentActivity.appex active over the updated fixed app.
 test('PlugInKit registration parses duplicates, unregisters retired extensions and stops stale widget processes',async()=>{
  const {parseRegisteredExtensions,appRegistry,reconcileRegistrations,stopExtensionProcesses}=await import('../personal-build/app-registry.mjs');
  const extId='app.cindy.personal.fixture.agent-activity';
  const out=[
-  `     ${extId}(42.11.12)\tUUID-1\t2026-11-25 12:56:27 +0000\t/Users/me/Applications/Cindy Personal.app/Contents/PlugIns/CindyAgentActivity.appex`,
-  ` +   ${extId}(42.11.12)\tUUID-2\t2026-11-25 12:28:07 +0000\t/Users/me/Applications/.Cindy Personal.app.previous-old/Contents/PlugIns/CindyAgentActivity.appex`,
+  `     ${extId}(42.11.12)\tUUID-1\t2026-11-25 12:56:27 +0000\t/Users/me/Applications/Cindy Personal.app/Contents/PlugIns/AIbertAgentActivity.appex`,
+  ` +   ${extId}(42.11.12)\tUUID-2\t2026-11-25 12:28:07 +0000\t/Users/me/Applications/.Cindy Personal.app.previous-old/Contents/PlugIns/AIbertAgentActivity.appex`,
   '     com.other.activity(1.0)\tUUID-3\t2026-11-25 12:00:00 +0000\t/Applications/Other.app/Contents/PlugIns/Other.appex',
   ' (3 plug-ins)',
  ].join('\n');
  assert.deepEqual(parseRegisteredExtensions(out,extId),[
-  '/Users/me/Applications/Cindy Personal.app/Contents/PlugIns/CindyAgentActivity.appex',
-  '/Users/me/Applications/.Cindy Personal.app.previous-old/Contents/PlugIns/CindyAgentActivity.appex',
+  '/Users/me/Applications/Cindy Personal.app/Contents/PlugIns/AIbertAgentActivity.appex',
+  '/Users/me/Applications/.Cindy Personal.app.previous-old/Contents/PlugIns/AIbertAgentActivity.appex',
  ]);
  const lsCalls=[], pkCalls=[], stopped=[];
  const reg=appRegistry(args=>lsCalls.push(args),{
@@ -308,20 +308,20 @@ test('PlugInKit registration parses duplicates, unregisters retired extensions a
    pkCalls.push(args);
    if(args[0]==='-r' && args[1].includes('already-gone'))throw Object.assign(Error('pluginkit'),{stderr:'remove: no plugin at '+args[1]});
   },
-  listExtensions:app=>[path.join(app,'Contents/PlugIns/CindyAgentActivity.appex')],
+  listExtensions:app=>[path.join(app,'Contents/PlugIns/AIbertAgentActivity.appex')],
   stopExtension:ext=>{stopped.push(ext);return [];},
  });
  reg.retire('/tmp/old.bundle','/tmp/Personal.app',{refreshExtensions:true});
  assert.deepEqual(lsCalls,[['-u','/tmp/old.bundle'],['-f','/tmp/Personal.app']]);
  assert.deepEqual(pkCalls,[
-  ['-r','/tmp/old.bundle/Contents/PlugIns/CindyAgentActivity.appex'],
-  ['-a','/tmp/Personal.app/Contents/PlugIns/CindyAgentActivity.appex'],
+  ['-r','/tmp/old.bundle/Contents/PlugIns/AIbertAgentActivity.appex'],
+  ['-a','/tmp/Personal.app/Contents/PlugIns/AIbertAgentActivity.appex'],
  ]);
  assert.deepEqual(stopped,[
-  '/tmp/old.bundle/Contents/PlugIns/CindyAgentActivity.appex',
-  '/tmp/Personal.app/Contents/PlugIns/CindyAgentActivity.appex',
+  '/tmp/old.bundle/Contents/PlugIns/AIbertAgentActivity.appex',
+  '/tmp/Personal.app/Contents/PlugIns/AIbertAgentActivity.appex',
  ]);
- assert.doesNotThrow(()=>reg.unregisterExtension('/tmp/already-gone.bundle/Contents/PlugIns/CindyAgentActivity.appex'));
+ assert.doesNotThrow(()=>reg.unregisterExtension('/tmp/already-gone.bundle/Contents/PlugIns/AIbertAgentActivity.appex'));
  // Failure in one OS registration subsystem must not skip the other (unregister, register, retire).
  const partialLs=[], partialPk=[], partialStopped=[];
  const partial=appRegistry(args=>{
@@ -332,28 +332,28 @@ test('PlugInKit registration parses duplicates, unregisters retired extensions a
    partialPk.push(args);
    if(args[0]==='-r')throw Error('pluginkit timeout');
   },
-  listExtensions:app=>[path.join(app,'Contents/PlugIns/CindyAgentActivity.appex')],
+  listExtensions:app=>[path.join(app,'Contents/PlugIns/AIbertAgentActivity.appex')],
   stopExtension:ext=>{partialStopped.push(ext);return [];},
  });
  assert.throws(()=>partial.unregister('/tmp/old.bundle'),/pluginkit timeout/);
  assert.deepEqual(partialLs,[['-u','/tmp/old.bundle']]);
- assert.deepEqual(partialStopped,['/tmp/old.bundle/Contents/PlugIns/CindyAgentActivity.appex']);
+ assert.deepEqual(partialStopped,['/tmp/old.bundle/Contents/PlugIns/AIbertAgentActivity.appex']);
  assert.throws(()=>partial.register('/tmp/Personal.app',{refreshExtensions:true}),/lsregister register failed/);
  assert.deepEqual(partialPk,[
-  ['-r','/tmp/old.bundle/Contents/PlugIns/CindyAgentActivity.appex'],
-  ['-a','/tmp/Personal.app/Contents/PlugIns/CindyAgentActivity.appex'],
+  ['-r','/tmp/old.bundle/Contents/PlugIns/AIbertAgentActivity.appex'],
+  ['-a','/tmp/Personal.app/Contents/PlugIns/AIbertAgentActivity.appex'],
  ]);
  assert.deepEqual(partialStopped,[
-  '/tmp/old.bundle/Contents/PlugIns/CindyAgentActivity.appex',
-  '/tmp/Personal.app/Contents/PlugIns/CindyAgentActivity.appex',
+  '/tmp/old.bundle/Contents/PlugIns/AIbertAgentActivity.appex',
+  '/tmp/Personal.app/Contents/PlugIns/AIbertAgentActivity.appex',
  ]);
  assert.throws(()=>partial.retire('/tmp/old.bundle','/tmp/Personal.app'),/pluginkit timeout; lsregister register failed/);
  const killed=[];
- const pids=stopExtensionProcesses('/apps/.old/Contents/PlugIns/CindyAgentActivity.appex',{
+ const pids=stopExtensionProcesses('/apps/.old/Contents/PlugIns/AIbertAgentActivity.appex',{
   listProcesses:()=>[
-   '  101 /apps/.old/Contents/PlugIns/CindyAgentActivity.appex/Contents/MacOS/CindyAgentActivity',
-   '  202 /apps/Cindy Personal.app/Contents/PlugIns/CindyAgentActivity.appex/Contents/MacOS/CindyAgentActivity',
-   '  303 /usr/bin/grep /apps/.old/Contents/PlugIns/CindyAgentActivity.appex',
+   '  101 /apps/.old/Contents/PlugIns/AIbertAgentActivity.appex/Contents/MacOS/AIbertAgentActivity',
+   '  202 /apps/Cindy Personal.app/Contents/PlugIns/AIbertAgentActivity.appex/Contents/MacOS/AIbertAgentActivity',
+   '  303 /usr/bin/grep /apps/.old/Contents/PlugIns/AIbertAgentActivity.appex',
   ].join('\n'),
   kill:(pid,sig)=>killed.push([pid,sig]),
  });
@@ -363,13 +363,13 @@ test('PlugInKit registration parses duplicates, unregisters retired extensions a
  const reconciled=reconcileRegistrations('/fixed.app',{
   paths:[],
   extensionPaths:[
-   '/fixed.app/Contents/PlugIns/CindyAgentActivity.appex',
-   '/state/old.bundle/Contents/PlugIns/CindyAgentActivity.appex',
-   '/missing.app/Contents/PlugIns/CindyAgentActivity.appex',
-   '/foreign.app/Contents/PlugIns/CindyAgentActivity.appex',
-   '/running.app/Contents/PlugIns/CindyAgentActivity.appex',
+   '/fixed.app/Contents/PlugIns/AIbertAgentActivity.appex',
+   '/state/old.bundle/Contents/PlugIns/AIbertAgentActivity.appex',
+   '/missing.app/Contents/PlugIns/AIbertAgentActivity.appex',
+   '/foreign.app/Contents/PlugIns/AIbertAgentActivity.appex',
+   '/running.app/Contents/PlugIns/AIbertAgentActivity.appex',
   ],
-  listExtensions:app=>[path.join(app,'Contents/PlugIns/CindyAgentActivity.appex')],
+  listExtensions:app=>[path.join(app,'Contents/PlugIns/AIbertAgentActivity.appex')],
   canonical:p=>{if(p.startsWith('/missing.app'))throw Object.assign(Error('missing'),{code:'ENOENT'});return p;},
   managed:copy=>copy.startsWith('/state/'),
   sameBundle:copy=>copy!=='/foreign.app',
@@ -378,8 +378,8 @@ test('PlugInKit registration parses duplicates, unregisters retired extensions a
   registry:{unregister:()=>{},unregisterExtension:ext=>extRemoved.push(ext),register:app=>appRegistered.push(app)},
  });
  assert.deepEqual(extRemoved,[
-  '/state/old.bundle/Contents/PlugIns/CindyAgentActivity.appex',
-  '/missing.app/Contents/PlugIns/CindyAgentActivity.appex',
+  '/state/old.bundle/Contents/PlugIns/AIbertAgentActivity.appex',
+  '/missing.app/Contents/PlugIns/AIbertAgentActivity.appex',
  ]);
  assert.deepEqual(appRegistered,['/fixed.app']);
  assert.equal(reconciled.results.filter(r=>r.kind==='extension' && r.state==='retained').length,2);

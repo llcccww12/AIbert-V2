@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
-import { BOT_GROUP_PERSONAL_REPLIES_ENABLED, type ChatMaskAction, type ChatMaskMention, type ChatMaskOriginal, type ChatMaskSettings, type ChatMaskState, type BotGroupRemoteActionId } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_PERSONAL_REPLIES_ENABLED, type ChatMaskAction, type ChatMaskMention, type ChatMaskOriginal, type ChatMaskSettings, type ChatMaskState, type BotGroupRemoteActionId } from '@aibert/maker-shared/botGroupChat';
 import { THREAD_BACKFILL_MAX_MESSAGES, type ChatMessage } from '@/chat/chatServerClient';
 import { useChatClient } from '@/chat/useChatServer';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';

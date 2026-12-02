@@ -5,11 +5,11 @@ export XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_DESKTOP=xfce DESKTOP_SESSION=xfce
 # D-Bus starts before Xvfb. GUI-activated services (BAMF) need its final DISPLAY.
 dbus-update-activation-environment DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP DESKTOP_SESSION
 if [ -n "${XAUTHORITY:-}" ]; then dbus-update-activation-environment XAUTHORITY; fi
-/usr/bin/python3 /usr/local/share/cindy/appearance/apply-appearance.py
-/usr/bin/python3 /usr/local/share/cindy/appearance/apply-dock.py
-/usr/bin/python3 /usr/local/share/cindy/appearance/apply-dock-apps.py
+/usr/bin/python3 /usr/local/share/aibert/appearance/apply-appearance.py
+/usr/bin/python3 /usr/local/share/aibert/appearance/apply-dock.py
+/usr/bin/python3 /usr/local/share/aibert/appearance/apply-dock-apps.py
 # Agent Skills for this instance (runtime-skills); a failure must not stop the desktop.
-/usr/bin/python3 /usr/local/share/cindy/agent-skills/apply-agent-skills.py || true
+/usr/bin/python3 /usr/local/share/aibert/agent-skills/apply-agent-skills.py || true
 critical=()
 dock=''
 cleanup() {
@@ -37,7 +37,7 @@ critical+=("$!")
 timeout 10s gdbus call --session --dest org.ayatana.bamf --object-path /org/ayatana/bamf/matcher --method org.ayatana.bamf.matcher.RunningApplications >/dev/null
 plank &
 dock=$!
-# Wait until WM and Dock reserve their screen space before launching Cindy.
+# Wait until WM and Dock reserve their screen space before launching AIbert.
 ready=0
 for ((tick=0; tick<100; tick++)); do
   for pid in "${critical[@]}" "$dock"; do kill -0 "$pid" 2>/dev/null || exit 1; done

@@ -4,7 +4,7 @@ import {
   type AgentKind,
   type CustomProviderConfig,
   type PiModelApi,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 /** One per-model edit from the model panel of a custom provider. */
 export type CustomModelEdit =

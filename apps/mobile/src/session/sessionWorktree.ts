@@ -2,4 +2,4 @@ export {
   sessionWorktreeInfo,
   sessionWorktreeLabel,
   type SessionWorktreeInfo as MobileSessionWorktreeInfo,
-} from '@cindy/maker-shared/session-identity';
+} from '@aibert/maker-shared/session-identity';

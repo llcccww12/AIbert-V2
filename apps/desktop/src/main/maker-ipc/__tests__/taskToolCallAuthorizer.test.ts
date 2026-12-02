@@ -16,8 +16,8 @@ describe('shared task tool admission', () => {
   });
   afterEach(() => sqlite.close());
   const commands = [
-    ['cindy_helper', 'archive_sessions'], ['cindy_helper', 'some_future_tool'],
-    ['cindy_helper', 'set_teammate_capability'], ['cindy_scheduler', 'schedule_create'],
+    ['aibert_helper', 'archive_sessions'], ['aibert_helper', 'some_future_tool'],
+    ['aibert_helper', 'set_teammate_capability'], ['aibert_scheduler', 'schedule_create'],
   ] as const;
   it('uses the same admission for ordinary tasks and companions, including future tools', async () => {
     const authorize = createTaskToolCallAuthorizer({ getDb: () => db, isScopeCurrent: () => current });
@@ -37,12 +37,12 @@ describe('shared task tool admission', () => {
   it('retains missing caller and account-change checks', async () => {
     const authorize = createTaskToolCallAuthorizer({ getDb: () => db, isScopeCurrent: () => current });
     for (const sessionId of [undefined, 'missing'])
-      expect((await authorize({ sessionId, server: 'cindy_helper', tool: 'list_sessions', args: {} })).ok).toBe(false);
+      expect((await authorize({ sessionId, server: 'aibert_helper', tool: 'list_sessions', args: {} })).ok).toBe(false);
     current = false;
-    expect(await authorize({ sessionId: 'companion', server: 'cindy_helper', tool: 'list_sessions', args: {} }))
+    expect(await authorize({ sessionId: 'companion', server: 'aibert_helper', tool: 'list_sessions', args: {} }))
       .toMatchObject({ ok: false, errorCode: 'OWNER_SCOPE_CHANGED' });
     expect(await createTaskToolCallAuthorizer({ getDb: () => null, isScopeCurrent: () => true })({
-      sessionId: 'companion', server: 'cindy_helper', tool: 'list_sessions', args: {},
+      sessionId: 'companion', server: 'aibert_helper', tool: 'list_sessions', args: {},
     })).toMatchObject({ ok: false, errorCode: 'HOST_NOT_READY' });
   });
 
@@ -51,7 +51,7 @@ describe('shared task tool admission', () => {
     const authorizeAction = vi.fn(async () => ({ ok: true as const }));
     const authorize = createTaskToolCallAuthorizer({ getDb: () => db, isScopeCurrent: () => current, authorizePluginCall, authorizeAction });
     const call = { caller: { kind: 'plugin' as const, pluginId: 'dashboard', dataOwnerId: 'owner', ownerGeneration: 1 }, sessionId: undefined,
-      server: 'cindy_helper' as const, tool: 'archive_sessions', args: { session_ids: ['ordinary'] } };
+      server: 'aibert_helper' as const, tool: 'archive_sessions', args: { session_ids: ['ordinary'] } };
     expect(await authorize(call)).toEqual({ ok: true });
     expect(authorizePluginCall).toHaveBeenCalledExactlyOnceWith(call);
     expect(authorizeAction).not.toHaveBeenCalled();

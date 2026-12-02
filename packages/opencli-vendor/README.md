@@ -2,9 +2,9 @@
 
 来源：<https://github.com/jackwener/opencli>，Apache-2.0。
 固定版本及逐文件 SHA-256 在 [UPSTREAM.json](UPSTREAM.json)；上游原始依赖声明保存在
-[package.upstream.json](package.upstream.json)。本包为 Cindy 私有 workspace，不发布到 npm。
+[package.upstream.json](package.upstream.json)。本包为 AIbert 私有 workspace，不发布到 npm。
 
-## 全量来源与 Cindy 默认目录
+## 全量来源与 AIbert 默认目录
 
 上游 `fe5f1d96aff01c32fd84f86b52af922bfe6ca93f`（2.0.2）：
 
@@ -14,25 +14,25 @@
   小宇宙适配器、PaperReview、Quark、Kimi、微信读书官方 API、MiniMax、Jira 和 Confluence 共 139 条，
   另暂缓 19 条直接落盘命令（含两个强制截图的 GeoGebra 绘图命令），剩余 1,065 条命令、25 个上游别名。原因记录在 [selection.json](cindy/selection.json)，
   同步会沿用此选择，排除条目不进入模块导入表和可执行目录。
-- Cindy 原有 56 个 ID：47 个转到新版适配器，7 个保留原流程，两个爬虫练习站移至
+- AIbert 原有 56 个 ID：47 个转到新版适配器，7 个保留原流程，两个爬虫练习站移至
   `packages/lizi-mcps/src/browser/recipe-examples`，不再出现在默认列表。
-  逐项记录见 [legacy-coverage.json](cindy/legacy-coverage.json)。
-- Cindy 独立增加 App Store 搜索、Google Play 搜索、TapTap 中国站游戏详情、Steam 玩家评价、
+  逐项记录见 [legacy-coverage.json](aibert/legacy-coverage.json)。
+- AIbert 独立增加 App Store 搜索、Google Play 搜索、TapTap 中国站游戏详情、Steam 玩家评价、
   Open Library 书目查询和 Crossref 文献/DOI 查询，共 6 个配方，位于
-  `packages/lizi-mcps/src/browser/cindy-recipes`。共 1,150 个可发现 ID、166 份指南；这个数包含别名和兼容入口。
+  `packages/lizi-mcps/src/browser/aibert-recipes`。共 1,150 个可发现 ID、166 份指南；这个数包含别名和兼容入口。
 - 兼容入口保持输入名，输出改为新版结构化结果；用户本地覆盖层仍优先于内置层。
 
 通过 `browser(action="siteguide")` 查询精简完整目录；传 `site`（域名或上游站点名）
 取得参数类型、默认值及访问分类；执行使用 `recipeId="opencli:<site>/<command>"`。
-完整的上游来源列表见 [cli-manifest.json](cli-manifest.json)，它不等于 Cindy 默认清单。
+完整的上游来源列表见 [cli-manifest.json](cli-manifest.json)，它不等于 AIbert 默认清单。
 
-## Cindy 适配
+## AIbert 适配
 
 `cindy/` 是宿主集成代码。原始文件的必要修改集中记录在 [patches.json](cindy/patches.json)，
 同步时逐项精确匹配；上游变化导致补丁失效会报错。`UPSTREAM.json` 同时保存被改文件的
 原始摘要及实际落地摘要。不要直接修改 `src/` 或 `clis/` 而不登记补丁。
 
-- 浏览器操作使用 Cindy 当前任务、profile 和目标页；不启动 OpenCLI daemon/扩展。
+- 浏览器操作使用 AIbert 当前任务、profile 和目标页；不启动 OpenCLI daemon/扩展。
 - 宿主页的 `insertText` 兼容名委托已有 `nativeType`/CDP 输入路径，供 LinkedIn 等适配器
   使用；输入失败直接传回，LinkedIn 继续在填写后核对正文和收件人，未通过时不点击发送。
 - Desktop 的配方执行逐次进入已有会话权限流程，Full Access 免操作审批，Auto 走统一审核，
@@ -42,7 +42,7 @@
 - CDP 对象和节点沿用一次配方调用的连接；网络响应按上游格式捕获，读取只清空已完成响应，未完成请求保留至结束事件。
   100 条容量优先淘汰已完成条目；全为未完成请求时明确报告容量不足，不误报网络空闲。累计正文超过
   8 MB 时只移除正文并标记截断，不删除完成状态。网页读取传播捕获错误；重新开始捕获才清除此错误。结束时
-  释放监听和连接。导航、上传仍走 Cindy 原有校验路径；代输入后的页面读取限制仍生效。
+  释放监听和连接。导航、上传仍走 AIbert 原有校验路径；代输入后的页面读取限制仍生效。
 - 通用执行器不自动重放操作。Instagram reel 移除独立 daemon 和整次发布重试。
 - X 发帖 `opencli:twitter/post` 支持 `text` + `images`（最多四张），或 `text` +
   `video`（单个本地 MP4/MOV，沿用宿主单文件 100 MiB 上限，暂不混发图片与视频）。
@@ -51,7 +51,7 @@
   上传后等待视频预览、媒体进度结束及发布按钮可用，再核对正文并发布；处理等待最多
   180 秒。失败或等待超时不点击发布，提交结果不确定时不自动重放。
   平台限制见 [X 官方视频说明](https://help.x.com/en/using-x/x-videos)；此处的
-  100 MiB 是 Cindy 上传通道限制，不是 X 的平台上限。
+  100 MiB 是 AIbert 上传通道限制，不是 X 的平台上限。
 - Claude.ai 站点不进入默认目录，Claude 订阅沿用内置 Claude Code CLI 登录与使用。
 - Spotify 暂不进入默认目录：客户端密钥的明文文件配置尚未接入宿主加密凭据库。
 - 小宇宙适配器暂不进入默认目录：缺少安全配置入口；原有免登录公开播客配方保留。
@@ -117,11 +117,11 @@
 
 ## 验证范围和运行条件
 
-安全扫描按 Cindy 实际边界判断：来源中的去标签和实体解码用于文本/Markdown 提取，
+安全扫描按 AIbert 实际边界判断：来源中的去标签和实体解码用于文本/Markdown 提取，
 不是 HTML 安全清洗器；返回值经结构化工具结果传递，聊天 Markdown 禁用原始 HTML，
 不能把这些格式转换函数当作允许执行网页标签的入口。浏览器 evaluate 则有意执行配方
 源代码，数据参数通过 JSON 序列化；源码规范化不是不可信代码的沙箱或安全清洗。
-已排除站点和未打包的原始浏览器/终端实现仍作为完整来源保留，不进入 Cindy 执行目录。
+已排除站点和未打包的原始浏览器/终端实现仍作为完整来源保留，不进入 AIbert 执行目录。
 扫描误报按具体告警记录证据，不关闭规则或排除整个来源目录。
 
 站点判断使用 URL 的 hostname 和标签边界，不接受域名出现在其他主机、路径或查询中。
@@ -132,15 +132,15 @@
 全量校验覆盖所有模块注册、ID、访问分类、可发现性、源文件摘要和生产 CJS 打包。
 真实 Chrome 的隔离本地页面覆盖 evaluate、参数传递、输入、点击、连续 CDP、跨导航
 网络捕获、截图及文章提取。它不代表 1,223 条命令都已在真实账号上逐一验收。
-`--public-recipes` 额外通过真实浏览器执行六个 Cindy 配方的只读公开查询，核对结果身份，
+`--public-recipes` 额外通过真实浏览器执行六个 AIbert 配方的只读公开查询，核对结果身份，
 而不只是判断请求成功；Crossref 同时检查关键词和 DOI 两种输入。
 `RECIPE_CHECK_IDS` 可指定逗号分隔的配方 ID，仅复验发生变化的公开查询。
 
 `check-opencli-bundle.mjs` 输出生产压缩后的独立适配器构建字节数与 gzip 字节数，
-包含可达依赖，但不是完整安装包增量，也不包括 Cindy 的 JSON 配方。
+包含可达依赖，但不是完整安装包增量，也不包括 AIbert 的 JSON 配方。
 
 站点登录、API 凭据、本机应用和下载工具等条件仍由各适配器要求；需要浏览器桥接特有的
-可选能力仍受 Cindy 后端能力限制。Midjourney 下载命令与其他直接落盘命令暂缓，
+可选能力仍受 AIbert 后端能力限制。Midjourney 下载命令与其他直接落盘命令暂缓，
 生成仍可返回页面结果；完整来源不代表对应的本地写出能力已向适配器开放。不要为测试写命令对真实账号执行发布、
 点赞、删除或付款。
 
@@ -153,8 +153,8 @@ pnpm install --no-frozen-lockfile
 node scripts/check-opencli-recipes.mjs
 node scripts/check-opencli-bundle.mjs
 node scripts/verify-opencli-browser.mjs
-pnpm --filter @cindy/mcps exec vitest run src/browser --maxWorkers=1
-pnpm --filter @cindy/browser-control-runtime exec vitest run src/recipe-sessions.test.ts
+pnpm --filter @aibert/mcps exec vitest run src/browser --maxWorkers=1
+pnpm --filter @aibert/browser-control-runtime exec vitest run src/recipe-sessions.test.ts
 pnpm licenses:generate
 ```
 

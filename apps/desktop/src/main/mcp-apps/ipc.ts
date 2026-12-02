@@ -1,23 +1,23 @@
-import { McpAppViewSlots } from '@cindy/maker-shared/mcp-app-controller';
+import { McpAppViewSlots } from '@aibert/maker-shared/mcp-app-controller';
 import { createMcpAppsService } from './service.js';
 import { extractIpcError } from '../../shared/ipcError.js';
 import { pagePermissionGrants, onPagePermissionSessionChanged } from './pagePermissions.js';
 import { supportsComposerDrag } from './composerDrag.js';
 import { createPluginFileAccess } from './pluginFileAccess.js';
 import { configurePluginAppearanceFiles } from './appearance.js';
-import { mediaTypeForLibraryPath } from '../cindy-brain/runtime/ghostFiles.js';
+import { mediaTypeForLibraryPath } from '../plugin-runtime/runtime/ghostFiles.js';
 import { ipcMain, shell, BrowserWindow, dialog, webContents } from 'electron';
 import { bindPluginUiResource, finishPluginUiAction, hasComposerAttachmentInWindow } from './hostUi.js';
 import { readPluginHostUi } from '../mcp-integrations/plugin-app-registry.js';
 import { nativePluginUi, parsePluginUiInterests } from './nativeRuntime.js';
 import { manageAppSettings } from '../app-settings/sections.js';
-import { matchesGhostHostUiAttachment, isDynamicComposerContribution, type GhostHostUiContribution } from '@cindy/plugin-protocol';
+import { matchesGhostHostUiAttachment, isDynamicComposerContribution, type GhostHostUiContribution } from '@aibert/plugin-protocol';
 import { preparePluginAttachmentResult } from './pluginAttachment.js';
 import { getActiveAppSession } from '../appSessionState.js';
 import { stageLocalFileToCache, cleanupOwnedUnpersistedStagedChatAttachments } from '../file-browser/remote-file-cache.js';
-import { ingestMedia } from '../cindy-media/ingest.js';
-import { ingestChatImageBuffer } from '../cindy-media/chatAttachments.js';
-import { resolveSafe } from '../cindy-media/blobStore.desktop.js';
+import { ingestMedia } from '../local-media/ingest.js';
+import { ingestChatImageBuffer } from '../local-media/chatAttachments.js';
+import { resolveSafe } from '../local-media/blobStore.desktop.js';
 import { GHOST_HANDOFF_MAX_BYTES_PER_FILE } from '../../shared/ghost.js';
 import fs from 'node:fs/promises';
 import { saveAppDownload } from './downloadFile.js';
@@ -28,7 +28,7 @@ import type {
   InteractionRequest,
   InteractionDecision,
   AutoReviewDecision,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { messages, sessions } from '../localDb/schema.js';
 import { createMessage, broadcastMessageRow } from '../localDb/ipc/messages.js';
@@ -86,12 +86,12 @@ export function registerMcpAppsIpc(
   const currentOwner = () => getCurrentDbClientSnapshot() ?? undefined;
   const pluginFiles = configurePluginAppearanceFiles(createPluginFileAccess({
     libraryPath: async (instance, relativePath) => {
-      const { getGhostLibrarySlot } = await import('../cindy-brain/index.js');
+      const { getGhostLibrarySlot } = await import('../plugin-runtime/index.js');
       return getGhostLibrarySlot().resolvePanelFilePath(instance, relativePath);
     },
     libraryMime: mediaTypeForLibraryPath,
     openHandoff: async (instance, ref) => {
-      const { getGhostHandoffStore } = await import('../cindy-brain/index.js');
+      const { getGhostHandoffStore } = await import('../plugin-runtime/index.js');
       return getGhostHandoffStore().openForPage(instance, ref);
     },
   }));

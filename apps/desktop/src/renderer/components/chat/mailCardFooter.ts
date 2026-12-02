@@ -1,4 +1,4 @@
-import { readMailCard } from '@cindy/maker-shared/ghost-card-form';
+import { readMailCard } from '@aibert/maker-shared/ghost-card-form';
 
 /** Native mail fields are rendered by the parent. Their hidden serialized copy
  * must not navigate the footer iframe on every keystroke, including conflicts. */

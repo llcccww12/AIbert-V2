@@ -1,5 +1,5 @@
-import type { CodexModelListItem } from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
+import type { CodexModelListItem } from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
 import { mapCodexAppServerModelsToCatalog } from './codex-model-discovery.js';
 
 /** Remote native identity. `openai` retains the existing SSH session wire contract;

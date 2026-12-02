@@ -1,4 +1,4 @@
-import type { RemoteDesktopDisplay } from '@cindy/device-link';
+import type { RemoteDesktopDisplay } from '@aibert/device-link';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   DESKTOP_AUDIO_RETRY_MS,

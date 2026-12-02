@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { formatAsyncQuestionReplyDisplay, formatAsyncQuestionSupplement } from '@cindy/maker-shared';
+import { formatAsyncQuestionReplyDisplay, formatAsyncQuestionSupplement } from '@aibert/maker-shared';
 import type {
   AskUserQuestionImageAttachment,
   AskUserQuestionItem,

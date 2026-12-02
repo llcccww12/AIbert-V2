@@ -11,7 +11,7 @@ import { hostSessionIdFor } from '../../remote-agent/host/sessionIdentity.js';
 import { reshareKeyFor } from '../../remote-agent/host/groupRelay.js';
 import { createProviderGroupExternalLoad } from '../externalLoad.js';
 import type { ProviderGroupPickInput, ProviderGroupPickResult, ProviderGroupRouter } from '../router.js';
-import { providerShareGuestPeer, type ProviderShareOwned, type RemoteAgentFastPolicy, type RemoteAgentRequest } from '@cindy/device-link';
+import { providerShareGuestPeer, type ProviderShareOwned, type RemoteAgentFastPolicy, type RemoteAgentRequest } from '@aibert/device-link';
 
 const state = vi.hoisted(() => ({
   owner: 'test',
@@ -162,7 +162,7 @@ vi.mock('../../remote-agent/host/limitsStore.js', () => ({
 }));
 vi.mock('../../remote-agent/host/providerAccess', () => ({ createGuestProviderRouteBinder: () => vi.fn() }));
 vi.mock('../../remote-agent/host/transcripts', () => ({}));
-vi.mock('../../cindy-media/generatedImageStorage', () => ({}));
+vi.mock('../../local-media/generatedImageStorage', () => ({}));
 vi.mock('../../goal-host/usageLimit.js', () => ({}));
 vi.mock('../../maker-host/createDesktopProviderService.js', () => ({}));
 vi.mock('../../maker-host/session-provider-store.js', () => ({ bindHostedSessionProvider() {} }));

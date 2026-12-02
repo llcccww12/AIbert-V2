@@ -104,7 +104,7 @@ Options:
   --user-id <id>     显式指定 user_id (默认从 XDT_USER_ID 读, 或 glob 匹配)
   --db <path>        覆盖 db 路径 (绕过 user-id 解析)
   --region <cn|global|dev>
-                     选择 userData 区域 (默认读取 CINDY_AUTH_REGION, 再默认 global)
+                     选择 userData 区域 (默认读取 AIBERT_AUTH_REGION, 再默认 global)
 
 环境变量:
   ANTHROPIC_API_KEY  必填 — 与 desktop 同一个 LiteLLM bearer token
@@ -133,7 +133,7 @@ function fail(msg) {
  * Electron app.getPath('userData') 在不同平台的等价路径 — 与
  * apps/desktop/src/main/localDb/index.ts 中 dbPath() 的拼接逻辑一致。
  * userData 子目录名由 shared/desktop-dev-region.mjs 镜像区域映射；本脚本
- * 复用该路径函数，默认 Global → CindyGlobal，避免辅助工具读错 profile。
+ * 复用该路径函数，默认 Global → AIbertGlobal，避免辅助工具读错 profile。
  */
 const DB_FILE_PREFIX = 'cindy';
 

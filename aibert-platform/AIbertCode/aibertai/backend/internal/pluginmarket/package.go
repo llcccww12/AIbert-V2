@@ -29,19 +29,19 @@ var (
 )
 
 type packageManifest struct {
-	SchemaVersion   int
-	ID              string
-	Name            string
-	Version         string
-	Author          *string
-	Description     *string
-	ReleaseNotes    *string
-	Namespace       *string
-	Kind            *string
-	Entry           string
-	Icon            *string
-	MinCindyVersion *string
-	Network         struct{ Secrets []struct{ Source string } }
+	SchemaVersion  int
+	ID             string
+	Name           string
+	Version        string
+	Author         *string
+	Description    *string
+	ReleaseNotes   *string
+	Namespace      *string
+	Kind           *string
+	Entry          string
+	Icon           *string
+	MinHostVersion *string
+	Network        struct{ Secrets []struct{ Source string } }
 }
 
 type inspectedPackage struct {
@@ -119,14 +119,22 @@ func (m *packageManifest) read(declarations map[string]json.RawMessage) bool {
 	for key, target := range map[string]any{
 		"schemaVersion": &m.SchemaVersion, "id": &m.ID, "name": &m.Name, "version": &m.Version, "entry": &m.Entry,
 		"namespace": &m.Namespace, "author": &m.Author, "description": &m.Description, "releaseNotes": &m.ReleaseNotes,
-		"kind": &m.Kind, "icon": &m.Icon, "minCindyVersion": &m.MinCindyVersion, "network": &m.Network,
+		"kind": &m.Kind, "icon": &m.Icon, "minHostVersion": &m.MinHostVersion, "network": &m.Network,
 	} {
 		if value := declarations[key]; value != nil && ((string(value) == "null" && key != "namespace") || json.Unmarshal(value, target) != nil) {
 			return false
 		}
 	}
+	if value := declarations["minCindyVersion"]; value != nil {
+		var legacyMinimum string
+		if string(value) == "null" || json.Unmarshal(value, &legacyMinimum) != nil ||
+			(m.MinHostVersion != nil && *m.MinHostVersion != legacyMinimum) {
+			return false
+		}
+		m.MinHostVersion = &legacyMinimum
+	}
 	if m.SchemaVersion == 3 {
-		if m.MinCindyVersion == nil || declarations["slots"] != nil {
+		if m.MinHostVersion == nil || declarations["slots"] != nil {
 			return false
 		}
 		for _, name := range booleanPowers {
@@ -144,7 +152,7 @@ func (m packageManifest) valid() bool {
 		(m.Kind != nil && *m.Kind != "chip") || (m.Author != nil && !validText(*m.Author, 64)) ||
 		(m.Description != nil && !validText(*m.Description, 300)) ||
 		(m.Icon != nil && (!safeGhostPath(*m.Icon) || packageIconType(*m.Icon) == "")) ||
-		(m.MinCindyVersion != nil && parseVersion(*m.MinCindyVersion) == nil) {
+		(m.MinHostVersion != nil && parseVersion(*m.MinHostVersion) == nil) {
 		return false
 	}
 	for _, secret := range m.Network.Secrets {

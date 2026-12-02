@@ -1,7 +1,7 @@
 import { hostSessionIdFor } from '../remote-agent/host/sessionIdentity.js';
 import { randomUUID } from 'node:crypto';
-import { isProviderAccessDeniedError, isScopedPeer, PROVIDER_GROUP_REMOTE_CHANNEL, REMOTE_AGENT_CHANNEL, parseRemoteAgentCaps } from '@cindy/device-link';
-import { findCatalogModel, isModelSelectableForNewRoute, supportsSubscriptionFastPolicy } from '@cindy/model-providers';
+import { isProviderAccessDeniedError, isScopedPeer, PROVIDER_GROUP_REMOTE_CHANNEL, REMOTE_AGENT_CHANNEL, parseRemoteAgentCaps } from '@aibert/device-link';
+import { findCatalogModel, isModelSelectableForNewRoute, supportsSubscriptionFastPolicy } from '@aibert/model-providers';
 import { activeOwnerScopeKey } from '../appSessionState.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { getRemoteLinkCloseEpoch, getSelfDeviceId, remoteBackgroundInvoke } from '../device-link/index.js';

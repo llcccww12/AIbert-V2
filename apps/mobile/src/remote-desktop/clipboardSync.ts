@@ -3,13 +3,13 @@ import {
   parseClipboardContent,
   type ClipboardSyncDeps as SharedClipboardSyncDeps,
   type ClipboardSyncBaseline,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex } from "@noble/hashes/utils";
 export type {
   ClipboardSyncBaseline,
   LocalClipboardReadCache,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 export type ClipboardSyncDeps = Omit<SharedClipboardSyncDeps, "digest">;
 export function clipboardDigest(json: string): string {
   const content = parseClipboardContent(json);

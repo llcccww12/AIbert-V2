@@ -8,8 +8,8 @@
  */
 import { beforeEach, expect, it, vi } from 'vitest';
 import { randomBytes } from 'node:crypto';
-import { certificatePayload, type DeviceView } from '@cindy/agent-net-protocol';
-import { toBase64Url, utf8 } from '@cindy/agent-net/portable';
+import { certificatePayload, type DeviceView } from '@aibert/agent-net-protocol';
+import { toBase64Url, utf8 } from '@aibert/agent-net/portable';
 import { mobileRelayAuthCrypto as crypto } from '@/device-link/relayAuthCrypto';
 import type { PreparedMobileAgentNetIdentity } from '@/device-link/agentNetIdentity';
 import { clearMobileAgentNetNotifications, clearMobileAgentNetNotificationDelivery,
@@ -21,7 +21,7 @@ const native = vi.hoisted(() => ({ ticket: 0, config: null as any,
     native.config = JSON.parse(raw);
   }) }));
 const automaticPush = vi.hoisted(() => ({ enabled: false, permission: 'denied' }));
-vi.mock('../../modules/cindy-agent-net/src', () => ({ agentNetNative: {
+vi.mock('../../modules/aibert-agent-net/src', () => ({ agentNetNative: {
   beginNotificationScope() { native.config = null; return String(++native.ticket); },
   configureNotifications: native.configure,
 } }));
@@ -32,7 +32,7 @@ vi.mock('expo-notifications', () => ({
   getDevicePushTokenAsync: vi.fn(async () => ({ data: 'a'.repeat(64) })),
 }));
 vi.mock('@react-native-async-storage/async-storage', () => ({ default: {
-  getItem: async (key: string) => key === 'cindy.push.preview' ? '0' : key === 'cindy.push.enabled' && automaticPush.enabled ? '1' : null,
+  getItem: async (key: string) => key === 'aibert.push.preview' ? '0' : key === 'aibert.push.enabled' && automaticPush.enabled ? '1' : null,
 } }));
 vi.mock('@/auth/authOwnerGeneration', () => ({
   getMobileAuthOwner: () => ({ accountKey: 'global:unit-owner', generation: 1 }),

@@ -1,5 +1,5 @@
 /**
- * chatHistoryReader.ts —— 给 cindy_helper 的 history 类 MCP 工具用的纯查询层。
+ * chatHistoryReader.ts —— 给 aibert_helper 的 history 类 MCP 工具用的纯查询层。
  *
  * 三个函数:
  *  - listWorkdirsForHistory  → 列出所有出现在 sessions.working_dir 里的目录 + 聚合
@@ -15,7 +15,7 @@
 
 import { and, asc, desc, eq, gt, gte, lt, inArray, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 
-import type { HistoryCompanion } from '@cindy/mcps';
+import type { HistoryCompanion } from '@aibert/mcps';
 import { historyCompanionJson, parseHistoryCompanion, teammateHistoryFilter } from './historyCompanion';
 import { getDbClient } from './client/current';
 import { historyPageWithinBudget } from './historyPageBudget';

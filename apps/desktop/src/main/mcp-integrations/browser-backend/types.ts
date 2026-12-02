@@ -2,10 +2,10 @@
 //
 // Why this layer exists
 // ---------------------
-// The vendored `@cindy/browser-control-runtime` drives a managed external Chrome
+// The vendored `@aibert/browser-control-runtime` drives a managed external Chrome
 // via Playwright. We want to add a second control target — the RSB sidebar's
 // embedded `<webview>` — without touching the vendored runtime (upstream sync
-// stays clean) and without rewriting the MCP browser tool (@cindy/mcps keeps its
+// stays clean) and without rewriting the MCP browser tool (@aibert/mcps keeps its
 // single `runtime.call(req)` contract).
 //
 // The solution is a thin host-side router that implements `BrowserControlRuntime`
@@ -21,7 +21,7 @@ import type {
   BrowserControlRequest,
   BrowserControlResult,
   BrowserControlRuntime,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 import type { BrowserBackendKind } from '../../../shared/browserBackend.js';
 
 /**
@@ -37,7 +37,7 @@ export type BackendKind = BrowserBackendKind;
  *
  * Intentionally a superset of `BrowserControlRuntime`:
  *  - `call` matches the runtime contract verbatim so a backend (or the router)
- *    can be handed to @cindy/mcps as `getRuntime()` with no adapter shim.
+ *    can be handed to @aibert/mcps as `getRuntime()` with no adapter shim.
  *  - `kind` lets the host introspect the active target (Settings UI, diagnostics).
  *  - `dispose` is the cleanup hook the router invokes when switching backends or
  *    on app quit. Idempotent + must never throw — runs inside the disposer chain.
@@ -56,7 +56,7 @@ export interface BrowserBackend {
 
 /**
  * Re-export the runtime contract under a neutral name so backend implementations
- * type their `.call` against the same shape @cindy/mcps consumes — without each
+ * type their `.call` against the same shape @aibert/mcps consumes — without each
  * file having to import from the vendored package directly.
  */
 export type BackendRequest = BrowserControlRequest;

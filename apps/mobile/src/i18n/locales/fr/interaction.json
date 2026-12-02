@@ -257,7 +257,7 @@
       "AUTH_NETWORK": "Impossible de joindre le service d'autorisation. Vérifiez votre réseau et réessayez.",
       "AUTH_SERVICE_UNAVAILABLE": "Le service d'autorisation est temporairement indisponible. Réessayez plus tard.",
       "INLINE_INVALID": "Cette configuration n'est pas valide. Vérifiez-la et réessayez.",
-      "INLINE_UNAVAILABLE": "Cette version de Cindy ne peut pas enregistrer cette configuration dans la conversation. Mettez Cindy à jour et réessayez.",
+      "INLINE_UNAVAILABLE": "Cette version de AIbert ne peut pas enregistrer cette configuration dans la conversation. Mettez AIbert à jour et réessayez.",
       "SAVE_FAILED": "Impossible d'enregistrer cette configuration. Réessayez.",
       "WINDOW_CLOSED": "La fenêtre qui a lancé la configuration a été fermée. Revenez à la session et réessayez.",
       "TARGET_UNAVAILABLE": "Ce plugin est désactivé, désinstallé ou indisponible. Vérifiez le plugin et réessayez.",
@@ -284,7 +284,7 @@
       "embedded-frame": "Ces champs se trouvent dans un autre site intégré à la page. Vérifiez que la source est fiable."
     },
     "agentControlled": "C'est l'Agent qui a ouvert cet écran. Vérifiez qu'il s'agit bien de l'endroit où vous voulez vous connecter avant de le remplir.",
-    "agentPicture": "Ce code provient d'une capture d'écran prise par l'Agent, donc Cindy ne peut pas voir l'écran d'origine ni savoir quand vous avez terminé. Vérifiez qu'il mène au site auquel vous souhaitez vous connecter et choisissez Rendre la main à l'Agent après le scan.",
+    "agentPicture": "Ce code provient d'une capture d'écran prise par l'Agent, donc AIbert ne peut pas voir l'écran d'origine ni savoir quand vous avez terminé. Vérifiez qu'il mène au site auquel vous souhaitez vous connecter et choisissez Rendre la main à l'Agent après le scan.",
     "error": {
       "decision": "L'opération n'a pas abouti. Réessayez.",
       "stale": "L'écran a changé. Utilisez la version la plus récente.",
@@ -297,14 +297,14 @@
       "expired": "Transfert de saisie terminé après une attente trop longue."
     },
     "failure": {
-      "permission": "Cindy ne peut pas lire l’interface de ce Mac. Vérifiez l’autorisation de contrôle de la copie de Cindy en cours d’exécution. Sous macOS 27.3 ou ultérieur, l’autorisation de contrôle se trouve dans « System & App Protection Override ». Sur les versions antérieures, ouvrez Accessibilité. Si Cindy ne peut contrôler que certaines apps, ajoutez aussi celle-ci.",
+      "permission": "AIbert ne peut pas lire l’interface de ce Mac. Vérifiez l’autorisation de contrôle de la copie de AIbert en cours d’exécution. Sous macOS 27.3 ou ultérieur, l’autorisation de contrôle se trouve dans « System & App Protection Override ». Sur les versions antérieures, ouvrez Accessibilité. Si AIbert ne peut contrôler que certaines apps, ajoutez aussi celle-ci.",
       "target_gone": "La fenêtre cible a été fermée.",
       "unreadable": "Cet écran ne peut pas être lu. Vous pouvez terminer sur l'ordinateur hôte, puis rendre la main à l'Agent.",
       "action_failed": "Cette action n'a pas eu d'effet. Vérifiez l'écran et réessayez.",
       "timeout": "Transfert de saisie terminé après une attente trop longue.",
       "unsupported": "Cet ordinateur ne prend pas encore en charge le transfert de saisie.",
-      "origin_changed": "La page a changé avant que Cindy puisse la remplir ; rien n'a donc été saisi. Vérifiez la page actuelle, puis réessayez.",
-      "picture_unavailable": "Impossible d'afficher cette étape sous forme d'image. Autorisez Cindy à enregistrer l'écran dans les Réglages Système et assurez-vous que la fenêtre n'est pas réduite.",
+      "origin_changed": "La page a changé avant que AIbert puisse la remplir ; rien n'a donc été saisi. Vérifiez la page actuelle, puis réessayez.",
+      "picture_unavailable": "Impossible d'afficher cette étape sous forme d'image. Autorisez AIbert à enregistrer l'écran dans les Réglages Système et assurez-vous que la fenêtre n'est pas réduite.",
       "screen_locked": "L'écran de cet ordinateur est verrouillé (la mise en veille de l'écran le verrouille aussi). Réveillez-le et déverrouillez-le, puis demandez à l'Agent de réessayer.",
       "nothing_to_fill": "Rien à saisir sur cet écran : l'Agent continue seul."
     },
@@ -367,7 +367,7 @@
     },
     "agentNote": "Note de l'Agent : {{note}}",
     "picture": {
-      "hint": "Touchez un point de l'image et Cindy touchera le même point sur l'ordinateur hôte.",
+      "hint": "Touchez un point de l'image et AIbert touchera le même point sur l'ordinateur hôte.",
       "open": "Afficher cette étape",
       "openHint": "Cette étape ne peut pas être affichée sous forme de formulaire. L'image est envoyée chiffrée à cet appareil uniquement et n'est pas enregistrée.",
       "alt": "Image de la fenêtre cible",
@@ -399,12 +399,12 @@
       "copyFailed": "Impossible de copier. Réessayez.",
       "openFailed": "Cet appareil ne peut pas ouvrir le lien. Enregistrez l'image et sélectionnez-la depuis Photos dans le scanner de l'app.",
       "shareFailed": "Impossible d'ouvrir le partage. Réessayez.",
-      "hintLink": "L'ouvrir ici transmet la connexion à l'app qui gère le lien. Vous pouvez aussi enregistrer l'image et la sélectionner depuis Photos dans le scanner de l'app. Cindy continuera une fois que vous serez connecté.",
-      "hint": "Enregistrez l'image et sélectionnez-la depuis Photos dans le scanner de l'app, ou scannez ce code depuis un autre appareil. Cindy continuera une fois que vous serez connecté.",
+      "hintLink": "L'ouvrir ici transmet la connexion à l'app qui gère le lien. Vous pouvez aussi enregistrer l'image et la sélectionner depuis Photos dans le scanner de l'app. AIbert continuera une fois que vous serez connecté.",
+      "hint": "Enregistrez l'image et sélectionnez-la depuis Photos dans le scanner de l'app, ou scannez ce code depuis un autre appareil. AIbert continuera une fois que vous serez connecté.",
       "alt": "QR code sur l'ordinateur. Le toucher revient à toucher le code sur l'ordinateur.",
       "loading": "Récupération du QR code…",
       "failed": "Impossible de récupérer le QR code. Touchez pour réessayer.",
-      "scanned": "Code scanné. Confirmez sur votre téléphone ; Cindy continuera ensuite."
+      "scanned": "Code scanné. Confirmez sur votre téléphone ; AIbert continuera ensuite."
     }
   },
   "presentation": {
@@ -481,7 +481,7 @@
     "submissionMethodLabel": "Identité d'envoi",
     "identityGithubUser": "Mon compte GitHub @{{login}}",
     "identityGithubUserHint": "Vous serez l'auteur sur GitHub et pourrez modifier ou fermer cette issue sur GitHub",
-    "identityPlatform": "Bot officiel de Cindy @{{login}} (par défaut)",
+    "identityPlatform": "Bot officiel de AIbert @{{login}} (par défaut)",
     "identityPlatformHint": "Aucun compte GitHub n'est nécessaire. Le bot officiel crée l'issue, et vous pouvez ajouter une mention publique dans le corps",
     "publicNameLabel": "Mention publique",
     "publicNameHint": "Cette mention apparaîtra publiquement dans le corps de l'issue",

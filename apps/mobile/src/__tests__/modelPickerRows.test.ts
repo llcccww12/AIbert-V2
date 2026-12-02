@@ -4,7 +4,7 @@
  * budgetRowDisabled 三态)。纯逻辑,node env。
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { ProviderView } from '@aibert/model-providers/registry';
 
 import { i18n } from '@/i18n';
 import type { MobileAgentCapabilities } from '@/session/agentCapabilities';
@@ -61,16 +61,17 @@ describe('providerDisplayTitle / formatPriceLine / buildRowMetaLine', () => {
   it('内置供应商用桌面 zh-CN 标题,自定义回退 name', () => {
     expect(providerDisplayTitle({ id: 'anthropic', name: 'x' })).toBe('Anthropic');
     expect(providerDisplayTitle({ id: 'openai', name: 'x' })).toBe('OpenAI');
-    expect(providerDisplayTitle({ id: 'xd', name: 'XD Gateway' })).toBe('Cindy AI');
+    expect(providerDisplayTitle({ id: 'xd', name: 'XD Gateway' })).toBe('AIbert AI');
     expect(providerDisplayTitle({ id: 'my-proxy', name: '我的代理' })).toBe('我的代理');
   });
 
   it.each(['Cindy AI · 个人', 'Cindy AI · 心动', 'Cindy AI · Example Studio'])(
     'uses the source computer identity %s in model rows', (name) => {
       const provider = { id: 'xd', name };
-      expect(providerDisplayTitle(provider)).toBe(name);
+      const brandedName = name.replace('Cindy AI', 'AIbert AI');
+      expect(providerDisplayTitle(provider)).toBe(brandedName);
       expect(buildRowMetaLine({ provider, model: { id: 'auto', contextWindow: 272_000 } }))
-        .toBe(`${name} · 272K 上下文`);
+        .toBe(`${brandedName} · 272K 上下文`);
     },
   );
 
@@ -89,7 +90,7 @@ describe('providerDisplayTitle / formatPriceLine / buildRowMetaLine', () => {
       provider: { id: 'xd', name: 'XD Gateway' },
       model: { id: 'gpt-5.5', contextWindow: 272_000, supportsFastMode: true },
     });
-    expect(full).toBe('Cindy AI · 272K 上下文 · 快速');
+    expect(full).toBe('AIbert AI · 272K 上下文 · 快速');
 
     const minimal = buildRowMetaLine({
       provider: null,

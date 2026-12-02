@@ -18,7 +18,7 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { getSlotElement, subscribeSlot } from './store';
-import { isPluginUiElementVisible, usePluginUiRegions } from '@/cindy-brain/pluginUiVisibility';
+import { isPluginUiElementVisible, usePluginUiRegions } from '@/plugin-runtime/pluginUiVisibility';
 
 export interface InteractionPromptHostProps {
   /**

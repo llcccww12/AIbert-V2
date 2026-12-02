@@ -1,7 +1,7 @@
 import {
   REMOTE_DESKTOP_IDLE_MINUTES,
   REMOTE_DESKTOP_DEFAULT_IDLE_MINUTES,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import {
   NativePullDownMenu,
   usesNativePullDownMenu,

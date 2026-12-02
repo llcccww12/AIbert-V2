@@ -93,7 +93,7 @@ import { ModelSelector, type RemoteAgentRelocation } from '@/components/new-chat
 import { evictDeviceCapabilities } from '@/hooks/useAgentCapabilities';
 import { evictDeviceProviders } from '@/hooks/useDeviceProviders';
 import { makerApiForDevice } from '@/lib/makerTransport';
-import { MODEL_FAVORITES_GET } from '@cindy/device-link';
+import { MODEL_FAVORITES_GET } from '@aibert/device-link';
 
 const remoteError = () => new Error('[DEVICE_LINK_TIMEOUT] remote device did not respond');
 const capabilities = (modelId: string, modelName: string) => ({

@@ -177,7 +177,7 @@ describe('deviceHostedSubagentAllows', () => {
   it('applies a custom allow list, including parameterised and prefixed entries', () => {
     const rules = new Map<string, DeviceHostedAgentToolRule>([
       ['reader', { tools: ['Read', 'Bash(git log:*)'] }],
-      ['prefixed', { tools: ['mcp__cindy_exec__Edit'] }],
+      ['prefixed', { tools: ['mcp__aibert_exec__Edit'] }],
       ['star', { tools: ['*'] }],
     ]);
     expect(deviceHostedSubagentAllows('reader', 'Read', rules)).toBe(true);
@@ -261,11 +261,11 @@ describe('device-hosted guest Claude tools', () => {
   });
 
   it('judges the WebFetch that runs on the guest computer like the built-in one, without promising it to the model', () => {
-    expect(deviceHostedBuiltinToolName('mcp__cindy_exec__WebFetch')).toBe('WebFetch');
-    expect(deviceHostedBuiltinToolName('mcp__cindy_exec__Bash')).toBe('Bash');
-    expect(deviceHostedBuiltinToolName('mcp__cindy_exec__Monitor')).toBeNull();
+    expect(deviceHostedBuiltinToolName('mcp__aibert_exec__WebFetch')).toBe('WebFetch');
+    expect(deviceHostedBuiltinToolName('mcp__aibert_exec__Bash')).toBe('Bash');
+    expect(deviceHostedBuiltinToolName('mcp__aibert_exec__Monitor')).toBeNull();
     expect(deviceHostedBuiltinToolName('mcp__other__WebFetch')).toBeNull();
-    // 受邀者电脑上的 Cindy 较旧时没有这个工具，说明里不提。
+    // 受邀者电脑上的 AIbert 较旧时没有这个工具，说明里不提。
     expect(deviceHostedClaudeNote(hosted({ guest: true }), '/local')).not.toContain('WebFetch');
   });
 });

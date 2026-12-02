@@ -12,7 +12,7 @@ import type {
   SetupSnapshotPluginSource,
   SetupSnapshotProvider,
   SetupSnapshotSection,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { DataOwnerPushStamp } from './dataOwnerPush';
 import type { GhostInstallConsentFacts } from './ghostInstallConsent';
 

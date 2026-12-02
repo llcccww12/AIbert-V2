@@ -257,7 +257,7 @@
       "AUTH_NETWORK": "Couldn't reach the authorization service. Check your network and try again.",
       "AUTH_SERVICE_UNAVAILABLE": "The authorization service is temporarily unavailable. Try again later.",
       "INLINE_INVALID": "This configuration is invalid. Check it and try again.",
-      "INLINE_UNAVAILABLE": "This Cindy version can't save this configuration in chat. Update Cindy and try again.",
+      "INLINE_UNAVAILABLE": "This AIbert version can't save this configuration in chat. Update AIbert and try again.",
       "SAVE_FAILED": "Couldn't save this configuration. Try again.",
       "WINDOW_CLOSED": "The window that started setup was closed. Return to the session and try again.",
       "TARGET_UNAVAILABLE": "This plugin is disabled, uninstalled, or unavailable. Check the plugin and try again.",
@@ -284,7 +284,7 @@
       "embedded-frame": "These fields are inside another site embedded in the page. Make sure the source is trusted."
     },
     "agentControlled": "The agent opened this screen. Make sure it's really where you want to sign in before filling it.",
-    "agentPicture": "This code is from a screenshot the agent took, so Cindy can't see the original screen or tell when you're done. Check that it leads to the site you mean to sign in to, and choose Hand Back to Agent after scanning.",
+    "agentPicture": "This code is from a screenshot the agent took, so AIbert can't see the original screen or tell when you're done. Check that it leads to the site you mean to sign in to, and choose Hand Back to Agent after scanning.",
     "error": {
       "decision": "That didn't go through. Try again.",
       "stale": "The screen has changed. Use the latest version.",
@@ -297,14 +297,14 @@
       "expired": "Input handoff ended after waiting too long."
     },
     "failure": {
-      "permission": "Cindy can’t read the interface on this Mac. Check control access for the running copy of Cindy. On macOS 27.3 or later, control access is in System & App Protection Override. On earlier versions, use Accessibility. If Cindy may control only chosen apps, add this app to them.",
+      "permission": "AIbert can’t read the interface on this Mac. Check control access for the running copy of AIbert. On macOS 27.3 or later, control access is in System & App Protection Override. On earlier versions, use Accessibility. If AIbert may control only chosen apps, add this app to them.",
       "target_gone": "The target window was closed.",
       "unreadable": "This screen can't be read. You can finish it on the host computer, then hand back to the agent.",
       "action_failed": "That action didn't take effect. Check the screen and try again.",
       "timeout": "Input handoff ended after waiting too long.",
       "unsupported": "This computer doesn't support input handoff yet.",
-      "origin_changed": "The page changed before Cindy could fill it, so nothing was entered. Check the current page, then try again.",
-      "picture_unavailable": "Couldn't show this step as a picture. Allow Cindy to record the screen in System Settings, and make sure the window isn't minimized.",
+      "origin_changed": "The page changed before AIbert could fill it, so nothing was entered. Check the current page, then try again.",
+      "picture_unavailable": "Couldn't show this step as a picture. Allow AIbert to record the screen in System Settings, and make sure the window isn't minimized.",
       "screen_locked": "This computer's screen is locked (a display going to sleep locks it too). Wake and unlock it, then ask the agent to try again.",
       "nothing_to_fill": "Nothing on this screen needs typing, so the agent carries on by itself."
     },
@@ -333,7 +333,7 @@
       "scan": "Scan"
     },
     "directSignIn": {
-      "hint": "Sign in directly in the window. Cindy continues on its own when you finish."
+      "hint": "Sign in directly in the window. AIbert continues on its own when you finish."
     },
     "remoteUnavailable": "This computer can't receive input remotely. Finish this step on the host computer, then hand back to the agent.",
     "unnamedField": "Field",
@@ -363,7 +363,7 @@
     },
     "agentNote": "Note from the agent: {{note}}",
     "picture": {
-      "hint": "Tap a spot in the picture and Cindy taps the same spot on the host computer.",
+      "hint": "Tap a spot in the picture and AIbert taps the same spot on the host computer.",
       "open": "Show this step",
       "openHint": "This step can't be shown as a form. The picture is sent encrypted to this device only and isn't saved.",
       "alt": "Picture of the target window",
@@ -395,12 +395,12 @@
       "copyFailed": "Couldn't copy. Try again.",
       "openFailed": "This device can't open the link. Save the image and pick it from Photos in the app's scanner.",
       "shareFailed": "Couldn't open sharing. Try again.",
-      "hintLink": "Opening it here hands the sign-in to the app that handles the link. Or save the image and pick it from Photos in the app's scanner. Cindy continues once you're signed in.",
-      "hint": "Save the image and pick it from Photos in the app's scanner, or scan this code from another device. Cindy continues once you're signed in.",
+      "hintLink": "Opening it here hands the sign-in to the app that handles the link. Or save the image and pick it from Photos in the app's scanner. AIbert continues once you're signed in.",
+      "hint": "Save the image and pick it from Photos in the app's scanner, or scan this code from another device. AIbert continues once you're signed in.",
       "alt": "QR code on the computer. Tapping it taps the code on the computer.",
       "loading": "Getting the QR code…",
       "failed": "Couldn't get the QR code. Tap to try again.",
-      "scanned": "Scanned. Confirm on your phone; Cindy continues once you do."
+      "scanned": "Scanned. Confirm on your phone; AIbert continues once you do."
     }
   },
   "presentation": {
@@ -477,7 +477,7 @@
     "submissionMethodLabel": "Submission Identity",
     "identityGithubUser": "My GitHub account @{{login}}",
     "identityGithubUserHint": "You will be the GitHub author and can edit or close this Issue on GitHub",
-    "identityPlatform": "Cindy official bot @{{login}} (default)",
+    "identityPlatform": "AIbert official bot @{{login}} (default)",
     "identityPlatformHint": "No GitHub account setup is required. The official bot creates the Issue, and you can add a public attribution in the body",
     "publicNameLabel": "Public Attribution",
     "publicNameHint": "This attribution will appear publicly in the Issue body",

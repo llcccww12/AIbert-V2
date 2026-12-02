@@ -36,7 +36,7 @@ vi.mock('@/contexts/AuthContext', () => ({
 vi.mock('@/hooks/useComposerDraftPresence', () => ({ useComposerDraftPresence: () => false }));
 vi.mock('@/hooks/useSessionPausedQueue', () => ({ useSessionPausedQueue: () => false }));
 
-import { sharedTaskHostPeer, type ProviderShareReceived } from '@cindy/device-link';
+import { sharedTaskHostPeer, type ProviderShareReceived } from '@aibert/device-link';
 import { VendorIcon } from '@/components/sidebar/VendorIcon';
 import { isSilhouetteIcon, rememberPluginIconSilhouetteForTests } from '@/components/icons/pluginIconSilhouette';
 import { getDataOwnerGeneration, setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';

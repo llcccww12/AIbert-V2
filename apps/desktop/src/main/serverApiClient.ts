@@ -1,4 +1,4 @@
-import { retryAfterDeadline } from '@cindy/auth-client';
+import { retryAfterDeadline } from '@aibert/auth-client';
 import { requestErrorMessage } from './requestErrorMessage.js';
 import type { createLogger } from './logger.js';
 

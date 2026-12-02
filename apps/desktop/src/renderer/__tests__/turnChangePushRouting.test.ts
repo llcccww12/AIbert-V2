@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { PUSH_FORWARD_ALLOWLIST, REMOTE_INVOKE_ALLOWLIST, topicForPush, isPeerResetRetryableReadChannel, isCompletedInvokeRetryableReadChannel, canCoalesceRemoteListing } from '@cindy/device-link';
+import { PUSH_FORWARD_ALLOWLIST, REMOTE_INVOKE_ALLOWLIST, topicForPush, isPeerResetRetryableReadChannel, isCompletedInvokeRetryableReadChannel, canCoalesceRemoteListing } from '@aibert/device-link';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { remoteProjectsStore } from '@/features/device-link/remoteProjectsStore';
 import { subscribeTurnChangeSetUpdated, makerApiForSticky } from '@/lib/makerTransport';

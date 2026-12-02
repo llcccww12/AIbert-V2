@@ -11,7 +11,7 @@
  * - tier：unit（纯函数，模块边界只 mock 模型级覆盖的存储；不起进程、不读真实 profile）。
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, type AgentKind, type Catalog } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type AgentKind, type Catalog } from '@aibert/model-providers';
 
 const state = vi.hoisted(() => ({ limits: new Map<string, number>(), compaction: new Map<string, number>() }));
 vi.mock('../model-context-limit-store.js', () => ({

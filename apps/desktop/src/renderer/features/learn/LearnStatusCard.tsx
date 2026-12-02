@@ -29,7 +29,7 @@ import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOr
 import { refreshRemoteDeviceSessions } from '@/features/device-link/refreshRemoteSessions';
 import { ERROR_REASON_I18N_KEYS } from '@/components/chat/errorReasonI18n';
 import { getToolLoopI18nKey } from '@/components/chat/toolLoopI18n';
-import { parseToolLoopErrorDetails } from '@cindy/maker-shared/tool-loop-error';
+import { parseToolLoopErrorDetails } from '@aibert/maker-shared/tool-loop-error';
 
 /** 首次跳转登记(模块级,跨组件重挂存活):自动带用户去蒸馏会话只发生一次。
  *  用 ref 会在"用户切回原会话 → 卡片重挂"时归零,把用户再次强行拽走

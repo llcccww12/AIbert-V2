@@ -13,10 +13,10 @@ import {
   matchesDeterministicUsageExhaustionText,
   PROVIDER_SAFETY_REFUSAL_REASON,
   redactSensitiveText,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import { remoteAgentLimitErrorKey } from '../../shared/remoteAgentLimits.js';
 import type { BotGroupChatService } from './botGroupChatService.js';
-import { parseOverloadError, UPSTREAM_OVERLOAD_REASON } from '@cindy/maker-core';
+import { parseOverloadError, UPSTREAM_OVERLOAD_REASON } from '@aibert/maker-core';
 
 export { BOT_GROUP_RUNTIME_FAILURE_PREFIX, botGroupRuntimeFailureDetail, readBotGroupRuntimeFailureDetail } from '../../shared/botGroupChat.js';
 

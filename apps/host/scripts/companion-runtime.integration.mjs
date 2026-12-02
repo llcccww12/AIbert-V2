@@ -8,7 +8,7 @@ import WebSocket, { WebSocketServer } from 'ws';
 import { COMPANION_CLOUD_CAPS_CHANNEL, COMPANION_CLOUD_HAND_OVER_CHANNEL, COMPANION_CLOUD_FLUSH_CHANNEL,
   COMPANION_CLOUD_MERGE_CHANNEL, COMPANION_CLOUD_TARGETS_CHANNEL, DeviceLinkClient, PROTOCOL_VERSION,
   PROVIDER_SHARE_RELAY_CAPABILITY, providerShareHostPeer, REMOTE_RESOURCE_GET_CHANNEL, REMOTE_RESOURCE_INVOKE_CHANNEL, REMOTE_RESOURCE_LIST_CHANNEL,
-  remoteInputRefusal } from '@cindy/device-link';
+  remoteInputRefusal } from '@aibert/device-link';
 import { createHostDeviceLink } from '../src/device-link.ts';
 import { createHostAttachments } from '../src/attachments.ts';
 import { createHostService } from '../src/service.mjs';

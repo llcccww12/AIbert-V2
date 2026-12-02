@@ -4,8 +4,8 @@
  * 重命名自 send_to_session, 语义从"通用 session 间 handoff"收窄为"Lead → Worker 派活"。
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
-import { orcaQueuePreview } from '@cindy/maker-shared/orca-queue';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import { orcaQueuePreview } from '@aibert/maker-shared/orca-queue';
 import { z } from 'zod';
 
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';

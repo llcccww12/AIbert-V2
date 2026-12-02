@@ -12,7 +12,7 @@ import path from 'node:path';
 import { app, type BrowserWindow } from 'electron';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { createComputerMcpServer } from '@cindy/mcps/computer';
+import { createComputerMcpServer } from '@aibert/mcps/computer';
 import { cleanupComputerDriverSession, getComputerMcpDeps } from '../mcp-integrations/computer.desktop.js';
 
 export async function runFolderPickerWheelSmoke(window: BrowserWindow): Promise<void> {

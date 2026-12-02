@@ -6,7 +6,7 @@
  * 交互 —— 但旧实现只返回 boolean, 卡片地址被丢掉, 于是私聊里那张卡原样留着、按钮
  * 照旧可点。用户点下去不会有任何反应, 群里也不会动。
  */
-import { isSystemPermissionDenialReason } from '@cindy/maker-core';
+import { isSystemPermissionDenialReason } from '@aibert/maker-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {

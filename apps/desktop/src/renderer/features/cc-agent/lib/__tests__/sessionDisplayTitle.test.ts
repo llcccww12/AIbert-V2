@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { posix, win32 } from 'node:path';
 
-import { DEFAULT_DRAFT_SESSION_TITLE } from '@cindy/maker-shared/session-title';
+import { DEFAULT_DRAFT_SESSION_TITLE } from '@aibert/maker-shared/session-title';
 
 import type { Session } from '@/lib/ccAgent.types';
 
@@ -35,9 +35,9 @@ describe('getSessionDisplayTitle', () => {
     posix.join('/managed', 'merge-worktrees', MAKE_RUN),
   ])('recovers persisted conflict title keys without rewriting data for %s', (workingDir) => {
     for (const [key, label] of [
-      ['cindyMake.merge.taskTitle', '处理源码更新冲突'],
-      ['cindyMake.history.mergeTaskTitle', '处理合入冲突'],
-      ['cindyMake.history.revertTaskTitle', '处理撤销合入冲突'],
+      ['aibertMake.merge.taskTitle', '处理源码更新冲突'],
+      ['aibertMake.history.mergeTaskTitle', '处理合入冲突'],
+      ['aibertMake.history.revertTaskTitle', '处理撤销合入冲突'],
     ]) {
       for (const title of [key, `[f428] ${key}`, `[Cindy-Make] ${key}`]) {
         const s = session({
@@ -56,7 +56,7 @@ describe('getSessionDisplayTitle', () => {
   });
 
   it('uses the current language for old keys and preserves renamed or ordinary titles', () => {
-    const key = 'cindyMake.merge.taskTitle';
+    const key = 'aibertMake.merge.taskTitle';
     const s = session({ source: 'cindy-make-merge', title: key, createdAt: MAKE_CREATED_AT });
     expect(getSessionDisplayTitle(s, UNNAMED, () => '处理源码更新冲突')).toBe(
       '09-20 14:07 处理源码更新冲突',
@@ -85,7 +85,7 @@ describe('getSessionDisplayTitle', () => {
   // 语言包按需加载后，非当前语言的旧默认标题靠跨语言常驻表识别，而不是 t(key, { lng })。
   it('recognizes an old default title saved in another language and shows it in the current one', () => {
     const english = (key: string) =>
-      key === 'cindyMake.merge.taskTitle' ? 'Resolve Source Update Conflicts' : 'unexpected';
+      key === 'aibertMake.merge.taskTitle' ? 'Resolve Source Update Conflicts' : 'unexpected';
     for (const saved of ['ソース更新時の競合を解決', '處理原始碼更新衝突']) {
       const s = session({ source: 'cindy-make-merge', title: saved, createdAt: MAKE_CREATED_AT });
       expect(getSessionDisplayTitle(s, UNNAMED, english)).toBe(
@@ -111,7 +111,7 @@ describe('getSessionDisplayTitle', () => {
   it('does not invent a time for a retained task whose creation date is unavailable', () => {
     const s = session({
       source: 'cindy-make-merge',
-      title: 'cindyMake.merge.taskTitle',
+      title: 'aibertMake.merge.taskTitle',
       createdAt: '',
     });
     expect(getSessionDisplayTitle(s, UNNAMED, () => '处理源码更新冲突')).toBe('处理源码更新冲突');

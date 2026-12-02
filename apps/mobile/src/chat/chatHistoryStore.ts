@@ -1,6 +1,6 @@
 import { sha256 } from '@noble/hashes/sha256';
 import { bytesToHex } from '@noble/hashes/utils';
-import type { ChatHistoryState, ChatHistoryStore } from '@cindy/maker-shared/chat-history';
+import type { ChatHistoryState, ChatHistoryStore } from '@aibert/maker-shared/chat-history';
 import type { HistoryDiskIO } from '@/session/historyDiskStore';
 
 const writes = new Map<string, Promise<unknown>>();

@@ -3,10 +3,10 @@
  * 目录只给同账号电脑补组摘要。
  */
 import { describe, expect, it, vi } from 'vitest';
-import { encodeReliableFrames, MAX_FRAME_BYTES, MAX_TRANSPORT_MESSAGE_BYTES, PROVIDER_GROUP_REMOTE_CHANNEL, type Envelope } from '@cindy/device-link';
+import { encodeReliableFrames, MAX_FRAME_BYTES, MAX_TRANSPORT_MESSAGE_BYTES, PROVIDER_GROUP_REMOTE_CHANNEL, type Envelope } from '@aibert/device-link';
 
 import type { ProviderGroupConfig, ProviderGroupMember } from '../../../shared/providerGroup';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { DeviceLinkDeviceView } from '../../../shared/deviceLinkIpc';
 import {
   normalizeProviderGroupConfig,
@@ -50,7 +50,7 @@ vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: () => 'ht
 // Load only the five real SDK submodules this file's production chain uses. The SDK
 // root index unconditionally assembles client/routedClient/direct runtime unrelated to
 // these tests; this facade re-exports the real values and keeps wire encoding/reader real.
-vi.mock('@cindy/device-link', async () => {
+vi.mock('@aibert/device-link', async () => {
   const [protocol, transport, metadata, group, share] = await Promise.all([
     import('../../../../../../packages/device-link/src/protocol.js'),
     import('../../../../../../packages/device-link/src/transport.js'),

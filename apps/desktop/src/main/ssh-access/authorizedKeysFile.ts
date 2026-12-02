@@ -24,7 +24,7 @@ import { randomBytes } from 'node:crypto';
 import { constants as fsConstants } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parseSshEd25519PublicKey } from '@cindy/device-link';
+import { parseSshEd25519PublicKey } from '@aibert/device-link';
 import { withCrossProcessLock } from '../device-link/crossProcessLock.js';
 
 export const CLOUD_GUEST_AUTHORIZED_KEYS_FILE = 'cindy-owner-authorized-keys';

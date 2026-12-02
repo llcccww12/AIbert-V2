@@ -80,8 +80,8 @@ describe('Responses tool history normalization', () => {
     expect(normalized?.input).toEqual([
       { type: 'function_call', call_id: 'call_retry', name: 'write', arguments: '{}' },
       { type: 'function_call_output', call_id: 'call_retry', output: 'failed' },
-      { type: 'function_call', call_id: 'call_retry__cindy_dup_2', name: 'write', arguments: '{}' },
-      { type: 'function_call_output', call_id: 'call_retry__cindy_dup_2', output: 'succeeded' },
+      { type: 'function_call', call_id: 'call_retry__aibert_dup_2', name: 'write', arguments: '{}' },
+      { type: 'function_call_output', call_id: 'call_retry__aibert_dup_2', output: 'succeeded' },
     ]);
     expect(body.input[2]?.call_id).toBe('call_retry');
   });
@@ -152,8 +152,8 @@ describe('Responses tool history normalization', () => {
         { type: 'function_call_output', call_id: 'call_retry', output: 'first' },
         { type: 'function_call', call_id: 'call_retry', name: 'write', arguments: '{}' },
         { type: 'function_call_output', call_id: 'call_retry', output: 'second' },
-        { type: 'function_call', call_id: 'call_retry__cindy_dup_2', name: 'read', arguments: '{}' },
-        { type: 'function_call_output', call_id: 'call_retry__cindy_dup_2', output: 'independent' },
+        { type: 'function_call', call_id: 'call_retry__aibert_dup_2', name: 'read', arguments: '{}' },
+        { type: 'function_call_output', call_id: 'call_retry__aibert_dup_2', output: 'independent' },
       ],
     };
 
@@ -161,8 +161,8 @@ describe('Responses tool history normalization', () => {
 
     expect(normalized?.input).toEqual([
       body.input[0], body.input[1],
-      { ...body.input[2], call_id: 'call_retry__cindy_dup_3' },
-      { ...body.input[3], call_id: 'call_retry__cindy_dup_3' },
+      { ...body.input[2], call_id: 'call_retry__aibert_dup_3' },
+      { ...body.input[3], call_id: 'call_retry__aibert_dup_3' },
       body.input[4], body.input[5],
     ]);
   });
@@ -181,8 +181,8 @@ describe('Responses tool history normalization', () => {
 
     expect(normalized?.input).toEqual([
       body.input[0], body.input[1],
-      { ...body.input[2], call_id: 'call_custom__cindy_dup_2' },
-      { ...body.input[3], call_id: 'call_custom__cindy_dup_2' },
+      { ...body.input[2], call_id: 'call_custom__aibert_dup_2' },
+      { ...body.input[3], call_id: 'call_custom__aibert_dup_2' },
     ]);
   });
 

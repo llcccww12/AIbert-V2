@@ -1,7 +1,7 @@
-import { serializeModelRoutes } from '@cindy/maker-shared/model-route';
+import { serializeModelRoutes } from '@aibert/maker-shared/model-route';
 import { parseRemoteBotModelChain, type BotModelRoute } from '../../../shared/botModelChain.js';
 import { createHash } from 'node:crypto';
-import { resolveRemoteText, type RemoteActionDescriptor, type RemoteActionInvokeResponse, type RemoteLocalizedText, type RemoteResource } from '@cindy/device-link';
+import { resolveRemoteText, type RemoteActionDescriptor, type RemoteActionInvokeResponse, type RemoteLocalizedText, type RemoteResource } from '@aibert/device-link';
 import type { BotRemoteSettingsDeps, createBotRemoteSettingsResource } from './botRemoteSettingsResource.js';
 import type { RemoteResourceHostContext } from '../../device-link/remoteResourceRegistry.js';
 import type { BotSkillDetail } from '../../../shared/botSkill.js';
@@ -11,7 +11,7 @@ import { createBotRemoteAutomationsEditor, type BotRemoteAutomationService } fro
 import type { BotProjectOption } from '../../../shared/botWorkbench.js';
 
 type Kind = 'skill' | 'mcp' | 'toolset';
-type Capability = { id: string; name: string; description: string; available: boolean; joined: boolean; cindyOfficial?: boolean };
+type Capability = { id: string; name: string; description: string; available: boolean; joined: boolean; aibertOfficial?: boolean };
 export interface BotRemoteEditorDeps extends Pick<BotRemoteSettingsDeps, 'owner' | 'assertOwner' | 'read' | 'update' | 'skills' | 'modelGroups' | 'fillModelGroups'> {
   projects?: { list(botId: string): Promise<BotProjectOption[]>; set(botId: string, id: string, linked: boolean): Promise<unknown> };
   /** Learned skills, including turned-off ones (`enabled: false`). */
@@ -63,7 +63,7 @@ export const editorCopy = {
   saved: text('Saved', '已保存', '已儲存', '保存しました', '저장됨', {"es":"Guardado","fr":"Enregistré","de":"Gespeichert","pt-PT":"Guardado","pt-BR":"Salvo","zh-Hant-x-lzh":"已存","zh-Hans-x-lzh":"已存"}),
   remove: text('Delete Skill', '删除技能', '刪除技能', 'スキルを削除', '스킬 삭제', {"es":"Eliminar habilidad","fr":"Supprimer la compétence","de":"Skill löschen","pt-PT":"Eliminar competência","pt-BR":"Excluir habilidade","zh-Hant-x-lzh":"刪技藝","zh-Hans-x-lzh":"删技艺"}),
   removeBody: text('Delete this buddy’s saved skill?', '删除此伙伴保存的这项技能？', '刪除此夥伴儲存的這項技能？', 'この仲間が保存したスキルを削除しますか？', '이 동반자가 저장한 스킬을 삭제할까요?', {"es":"¿Eliminar la habilidad guardada de este amigo?","fr":"Supprimer la compétence enregistrée de cet ami ?","de":"Den gespeicherten Skill dieses Freundes löschen?","pt-PT":"Eliminar a competência guardada deste amigo?","pt-BR":"Excluir a habilidade salva deste amigo?","zh-Hant-x-lzh":"刪此同伴所存之技藝乎？","zh-Hans-x-lzh":"删此同伴所存之技艺乎？"}),
-  // Skill layers (cindy-bots-runtime.md §6「伙伴技能分层」): the shared core, the system Skills and the learned ones.
+  // Skill layers (bot-runtime.md §6「伙伴技能分层」): the shared core, the system Skills and the learned ones.
   skillsPage: text('Skills', '技能', '技能', 'スキル', '스킬', {"es":"Habilidades","fr":"Skills","de":"Skills","pt-PT":"Skills","pt-BR":"Skills","zh-Hant-x-lzh":"技藝","zh-Hans-x-lzh":"技艺"}),
   coreSkill: text('Core Skill', '核心技能', '核心技能', 'コアスキル', '핵심 스킬', {"es":"Habilidad principal","fr":"Skill principal","de":"Kern-Skill","pt-PT":"Skill principal","pt-BR":"Skill principal","zh-Hant-x-lzh":"核心技藝","zh-Hans-x-lzh":"核心技艺"}),
   coreSkillDetail: text('Shared by every buddy · Always on · Updated with Cindy', '所有伙伴共用 · 始终开启 · 随 Cindy 更新', '所有夥伴共用 · 始終開啟 · 隨 Cindy 更新', 'すべての仲間で共通 · 常にオン · Cindy とともに更新', '모든 동반자가 공유 · 항상 켜짐 · Cindy와 함께 업데이트', {"es":"Compartida por todos los amigos · Siempre activa · Se actualiza con Cindy","fr":"Partagé par tous les amis · Toujours actif · Mis à jour avec Cindy","de":"Für alle Freunde · Immer aktiv · Wird mit Cindy aktualisiert","pt-PT":"Partilhada por todos os amigos · Sempre ativa · Atualizada com Cindy","pt-BR":"Compartilhada por todos os amigos · Sempre ativa · Atualizada com Cindy","zh-Hant-x-lzh":"諸同伴共用 · 恆啟 · 隨 Cindy 而新","zh-Hans-x-lzh":"诸同伴共用 · 恒启 · 随 Cindy 而新"}),
@@ -286,12 +286,12 @@ export function createBotRemoteEditors(deps: BotRemoteEditorDeps, bind: ReturnTy
     const entry = catalog.find(entry => hash(entry.id) === entryId);
     if (!entry) throwIpcError('NOT_FOUND', 'Capability unavailable');
     resource.display.title = entry.name;
-    const panel = form('capability', entry.cindyOfficial ? editorCopy.officialInherited : editorCopy.joined, [{ id: 'joined', label: editorCopy.joined, kind: 'toggle' }], { joined: entry.joined });
-    resource.blocks = [panel.block]; resource.actions = [{ ...panel.action, disabled: entry.cindyOfficial || (!entry.available && !entry.joined) }];
-    panel.block.fallbackMarkdown = entry.cindyOfficial ? `${resolveRemoteText(editorCopy.officialInherited, locale)}\n\n${entry.description}` : entry.description;
+    const panel = form('capability', entry.aibertOfficial ? editorCopy.officialInherited : editorCopy.joined, [{ id: 'joined', label: editorCopy.joined, kind: 'toggle' }], { joined: entry.joined });
+    resource.blocks = [panel.block]; resource.actions = [{ ...panel.action, disabled: entry.aibertOfficial || (!entry.available && !entry.joined) }];
+    panel.block.fallbackMarkdown = entry.aibertOfficial ? `${resolveRemoteText(editorCopy.officialInherited, locale)}\n\n${entry.description}` : entry.description;
     return bind(context, resource, () => revision(), async request => {
       const input = request.input ?? {}; keys(input, ['joined']);
-      if (entry.cindyOfficial) fail();
+      if (entry.aibertOfficial) fail();
       if (typeof input.joined !== 'boolean' || input.joined && !entry.available) fail();
       const field = { skill: 'skills', mcp: 'mcpServers', toolset: 'toolsets' }[kind];
       const selected = { skill: settings.skills, mcp: settings.connections, toolset: settings.toolsets }[kind];

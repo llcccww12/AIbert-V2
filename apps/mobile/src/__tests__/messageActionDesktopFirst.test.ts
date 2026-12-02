@@ -4,8 +4,8 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTranslation } from 'react-i18next';
-import { readFailedImageDelivery, readToolProcessMedia, readToolProcessText } from '@cindy/maker-shared/tool-process-media';
-import { formatCollabToolResultText } from '@cindy/maker-shared/tool-use-descriptor';
+import { readFailedImageDelivery, readToolProcessMedia, readToolProcessText } from '@aibert/maker-shared/tool-process-media';
+import { formatCollabToolResultText } from '@aibert/maker-shared/tool-use-descriptor';
 import { i18n } from '@/i18n';
 import { mobilePresentationLocalizer } from '@/i18n/presentationLocalizer';
 import { mobileToolRowWording } from '@/i18n/toolWording';
@@ -74,7 +74,7 @@ function decodedReadImageTool() {
       content: { toolName: 'Read', input: { file_path: '/project/capture.png' } } },
     { ...base, id: 'result', clientId: 'result', role: 'tool_result', content: {
       text: '[Image: source: /provider/tool-results/capture.png]',
-      cindy_process_media: [{ kind: 'image', url }],
+      aibert_process_media: [{ kind: 'image', url }],
     } },
   ];
   return normalizeRemoteMessages(rows)[0];

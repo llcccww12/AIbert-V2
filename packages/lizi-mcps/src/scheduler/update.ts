@@ -14,8 +14,8 @@ import { schedulePrTriggerSchema, assertWebhookReceiverAvailable, webhookSourceS
 import { LOCAL_SCHEDULE_AGENT_DEVICE } from './listModels.js';
 import { attachMultiPrSessionWarning, attachRemoteMultiPrSessionWarning } from './_prSessionGuard.js';
 import type { LiziMcpSessionContext, SchedulerMcpDeps } from '../types.js';
-import type { SchedulerToolRegistry } from '../cindy_schedulerToolRegistry.js';
-import { stabilizePreRunHookForUpdate, type UpdateScheduleInput } from '@cindy/maker-scheduler';
+import type { SchedulerToolRegistry } from '../aibert_schedulerToolRegistry.js';
+import { stabilizePreRunHookForUpdate, type UpdateScheduleInput } from '@aibert/maker-scheduler';
 
 export function registerScheduleUpdateTool(
   registry: SchedulerToolRegistry,

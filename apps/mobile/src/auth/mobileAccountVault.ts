@@ -10,11 +10,11 @@ import {
   type AuthSessionRecord,
   type AuthTokenPair,
   type StoredAccountMetadata,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 
 import { deleteSecureItem, getSecureItem, setSecureItem } from './secureStorage';
 
-export const MOBILE_ACCOUNT_VAULT_KEY = 'cindy.mobile.auth.accounts.v1';
+export const MOBILE_ACCOUNT_VAULT_KEY = 'aibert.mobile.auth.accounts.v1';
 /**
  * Refreshing a login reads and rewrites the vault and the active session together.
  * Both stay readable on a locked phone so an answer given from a notification can

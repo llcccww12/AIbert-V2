@@ -10,7 +10,7 @@ import {
   markGhostCardTaskSeen,
   requestGhostCardTaskArchive,
   setGhostCardTaskAutoArchiveArmed,
-} from '@/cindy-brain/ghostCardTaskArchive';
+} from '@/plugin-runtime/ghostCardTaskArchive';
 import type { Session } from '@/lib/ccAgent.types';
 import { useGhostCardTaskArchive } from '../useGhostCardTaskArchive';
 

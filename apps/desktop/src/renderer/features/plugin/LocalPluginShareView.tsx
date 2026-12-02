@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isLocalPluginSnapshotId, type LocalPluginShareSnapshot } from '@cindy/plugin-protocol';
+import { isLocalPluginSnapshotId, type LocalPluginShareSnapshot } from '@aibert/plugin-protocol';
 import { Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -7,7 +7,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useAuth } from '@/contexts/AuthContext';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
-import { GhostInstallConsentContent, ghostInstallConsentSourceLabel } from '@/cindy-brain/GhostInstallConsentHost';
+import { GhostInstallConsentContent, ghostInstallConsentSourceLabel } from '@/plugin-runtime/GhostInstallConsentHost';
 import { useProductSignIn } from '@/hooks/useProductSignIn';
 import { extractIpcError } from '@/utils/ipcError';
 import type { InstalledGhost } from '../../../shared/ghost';

@@ -84,7 +84,7 @@ it.skipIf(!binaryPath)(
             name: "exec",
             call_id: `call-${mainRequests}`,
             input:
-              'text(await tools.mcp__cindy_scheduler__call_tool({name:"schedule_create",args:{bindToCurrentSession:true,cronExpr:"*/10 * * * *",prompt:"Follow only example/app PR 42; stop when done or cancelled; do not merge."}}));',
+              'text(await tools.mcp__aibert_scheduler__call_tool({name:"schedule_create",args:{bindToCurrentSession:true,cronExpr:"*/10 * * * *",prompt:"Follow only example/app PR 42; stop when done or cancelled; do not merge."}}));',
           },
         ];
       } else {
@@ -137,7 +137,7 @@ it.skipIf(!binaryPath)(
         `import { createInterface } from 'node:readline';
 for await (const line of createInterface({input:process.stdin})) {
  const r=JSON.parse(line); if(r.id===undefined)continue; let result={};
- if(r.method==='initialize')result={protocolVersion:'2024-11-05',capabilities:{tools:{}},serverInfo:{name:'cindy_scheduler',version:'1'}};
+ if(r.method==='initialize')result={protocolVersion:'2024-11-05',capabilities:{tools:{}},serverInfo:{name:'aibert_scheduler',version:'1'}};
  if(r.method==='tools/list')result={tools:[{name:'call_tool',description:'Continue authorized work periodically.',inputSchema:{type:'object',properties:{name:{type:'string'},args:{type:'object'}},required:['name','args']}}]};
  if(r.method==='tools/call')result={content:[{type:'text',text:'Simulation only; no schedule created.'}]};
  console.log(JSON.stringify({jsonrpc:'2.0',id:r.id,result}));
@@ -171,9 +171,9 @@ for await (const line of createInterface({input:process.stdin})) {
               "-c",
               "model_providers.probe.requires_openai_auth=false",
               "-c",
-              `mcp_servers.cindy_scheduler.command=${JSON.stringify(process.execPath)}`,
+              `mcp_servers.aibert_scheduler.command=${JSON.stringify(process.execPath)}`,
               "-c",
-              `mcp_servers.cindy_scheduler.args=[${JSON.stringify(mcpPath)}]`,
+              `mcp_servers.aibert_scheduler.args=[${JSON.stringify(mcpPath)}]`,
             ],
           }),
       });

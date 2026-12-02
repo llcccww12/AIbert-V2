@@ -8,7 +8,7 @@ import {
   readProviderShareGroupStatus,
   readProviderMetadataContinuity,
   type ProviderShareGroupState,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { Button } from '@/components/ui/button';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent, isDataOwnerIdCurrent } from '@/contexts/dataOwnerGeneration';

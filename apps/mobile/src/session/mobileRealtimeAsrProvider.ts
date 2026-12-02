@@ -9,8 +9,8 @@ import {
   type AsrProvider,
   type AsrRecognitionHints,
   type AudioTrace,
-} from '@cindy/voice-input-core';
-import type { MobileCindyVoiceAsrConnection } from '@/session/mobileCindyVoiceSession';
+} from '@aibert/voice-input-core';
+import type { MobileCindyVoiceAsrConnection } from '@/session/mobileAIbertVoiceSession';
 import type { StoredMobileVoiceCredential } from '@/session/mobileVoiceCredentialStore';
 import { redactMobileVoiceCredentialText } from '@/session/mobileVoiceCredentialRedaction';
 import { isMobileVoiceRateLimited } from '@/session/mobileVoiceInput';

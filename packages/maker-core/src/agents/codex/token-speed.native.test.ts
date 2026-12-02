@@ -124,7 +124,7 @@ it.skipIf(!process.env.CINDY_CODEX_TEST_BINARY)(
               'features.code_mode=false',
               // Fresh profile: keep the adapter-disabled MCP transport syntactically valid.
               '-c',
-              'mcp_servers.cindy_memory={command="false",enabled=false}',
+              'mcp_servers.aibert_memory={command="false",enabled=false}',
             ],
             extraEnv: {},
           }),

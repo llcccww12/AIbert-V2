@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { withRecipeHost, recipeDiagnosticPath, recipeOutputPath, statRecipeFileSync } from '../../../../../../../packages/opencli-vendor/cindy/host.js';
+import { withRecipeHost, recipeDiagnosticPath, recipeOutputPath, statRecipeFileSync } from '../../../../../../../packages/opencli-vendor/aibert/host.js';
 
 import { resolveUploadFiles, openRecipeInputFileSync, readRecipeInputFileSync, createRecipeFileBroker } from '../rsb-webview-upload-policy.js';
 

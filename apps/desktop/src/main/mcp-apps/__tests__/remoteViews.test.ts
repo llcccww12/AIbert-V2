@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { sharedTaskHostPeer } from '@cindy/device-link';
-import { McpAppController } from '@cindy/maker-shared/mcp-app-controller';
+import { sharedTaskHostPeer } from '@aibert/device-link';
+import { McpAppController } from '@aibert/maker-shared/mcp-app-controller';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';

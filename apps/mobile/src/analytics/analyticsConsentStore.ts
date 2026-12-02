@@ -20,7 +20,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const STORAGE_KEY = 'cindy.mobile.analytics.consent';
+const STORAGE_KEY = 'aibert.mobile.analytics.consent';
 
 /** 未自定义时开关的默认值。 */
 const DEFAULT_ENABLED = true;

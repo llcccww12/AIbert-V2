@@ -923,20 +923,20 @@ describe('Host automatic review lifecycle', () => {
   const action = { kind: 'other' as const, description: 'plugin file handoff' };
   it('reports the actual reviewer without bypassing independently initiated Host work', async () => {
     const { session, handle, review, reviewGate, closeGate } = setup('codex');
-    expect(session.autoReviewOwner).toBe('cindy');
+    expect(session.autoReviewOwner).toBe('aibert');
     handle.getAutoReviewOwner = () => 'native';
     expect(session.autoReviewOwner).toBe('native');
     reviewGate.resolve();
     expect(await session.reviewHostPermissionAction(action)).toMatchObject({ verdict: 'allow' });
     expect(review).toHaveBeenCalledOnce();
     handle.getExecutionPlanMode = () => true;
-    expect(session.autoReviewOwner).toBe('cindy');
+    expect(session.autoReviewOwner).toBe('aibert');
     handle.getExecutionPlanMode = () => false;
-    handle.getAutoReviewOwner = () => 'cindy';
-    expect(session.autoReviewOwner).toBe('cindy');
+    handle.getAutoReviewOwner = () => 'aibert';
+    expect(session.autoReviewOwner).toBe('aibert');
     closeGate.resolve();
     await session.close();
-    expect(session.autoReviewOwner).toBe('cindy');
+    expect(session.autoReviewOwner).toBe('aibert');
   });
   it('uses execution Plan authority after the one-shot UI toggle has been consumed', async () => {
     const { session, handle, closeGate } = setup('claude-code', 'bypassPermissions');

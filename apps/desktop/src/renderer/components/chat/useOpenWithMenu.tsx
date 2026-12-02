@@ -25,7 +25,7 @@ import {
   parseSessionPrUrl,
   prStatusKey,
   type SessionPrRef,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 import { usePrActions, usePrRefsForSession } from '@/contexts/PrRefsContext';
 import {
   getDataOwnerGeneration,

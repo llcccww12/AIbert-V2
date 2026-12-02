@@ -1,4 +1,4 @@
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import { z } from 'zod';
 import type { LiziMcpSessionContext } from '../types.js';
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
@@ -22,7 +22,7 @@ export function registerManageUserQuestionsTool(
   getSurface: () => Promise<ReadonlySet<string> | null>,
 ): void {
   registry.register({
-    name: 'manage_user_questions', category: 'cindy',
+    name: 'manage_user_questions', category: 'aibert',
     description: 'List or withdraw your current task’s unanswered asynchronous questions, including native Codex questions. '
       + 'Before finishing, review pending questions: keep those whose answers still help; withdraw only questions made obsolete by completed work, new evidence or changed scope. '
       + 'Execution ending or elapsed time alone does not make a question obsolete. Use the per-question request_ids from the ask receipt, or list to obtain them (including native Codex questions), then withdraw with a short user-facing reason in the user’s language. '
@@ -36,7 +36,7 @@ export function registerManageUserQuestionsTool(
       const context = getContext();
       if (!context?.sessionId || !context.sessionInstanceId) return errorPayload('NO_SESSION_CONTEXT', 'No current task instance.');
       const surface = await getSurface();
-      if (!['codex', 'claude-code', 'pi'].includes(context.agentKind ?? '') || (surface && !surface.has('cindy'))) {
+      if (!['codex', 'claude-code', 'pi'].includes(context.agentKind ?? '') || (surface && !surface.has('aibert'))) {
         return errorPayload('CAPABILITY_NOT_AVAILABLE', 'Question management is unavailable in this task.');
       }
       if (context.mcpCallerKind !== 'root' || context.mcpCallerAttested !== true) return errorPayload('ROOT_REQUIRED', 'Ask the parent agent to manage its questions.');
@@ -65,8 +65,8 @@ export function registerAsyncQuestionTool(
 ): void {
   registry.register({
     name: 'ask_user_question_async',
-    category: 'cindy',
-    description: 'Ask questions in Cindy cards and immediately continue independent work. '
+    category: 'aibert',
+    description: 'Ask questions in AIbert cards and immediately continue independent work. '
       + 'This returns per-question request_ids and the task’s pending_count, not an answer. Users can answer or skip each question independently; answers arrive as user input. '
       + 'Unanswered questions remain available after execution ends; a later answer can start a new turn. Never infer a choice. '
       + 'Use manage_user_questions to review pending questions and withdraw obsolete ones before finishing. '
@@ -89,7 +89,7 @@ export function registerAsyncQuestionTool(
         return errorPayload('CAPABILITY_NOT_AVAILABLE', 'Use your native question tool.');
       }
       const surface = await getSurface();
-      if (surface && !surface.has('cindy')) {
+      if (surface && !surface.has('aibert')) {
         return errorPayload('CAPABILITY_NOT_AVAILABLE', 'Async questions are not available in this task.');
       }
       if (context.mcpCallerKind !== 'root' || context.mcpCallerAttested !== true) {

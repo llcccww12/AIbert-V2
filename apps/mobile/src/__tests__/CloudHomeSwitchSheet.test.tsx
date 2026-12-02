@@ -9,7 +9,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { COMPANION_CLOUD_CAPS_CHANNEL, COMPANION_CLOUD_HAND_OVER_CHANNEL, COMPANION_CLOUD_TARGETS_CHANNEL } from '@cindy/device-link';
+import { COMPANION_CLOUD_CAPS_CHANNEL, COMPANION_CLOUD_HAND_OVER_CHANNEL, COMPANION_CLOUD_TARGETS_CHANNEL } from '@aibert/device-link';
 
 const h = vi.hoisted(() => ({ invoke: vi.fn(), alert: vi.fn() }));
 vi.mock('react-native', () => ({

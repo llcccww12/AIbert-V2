@@ -41,9 +41,9 @@ async function rebuild(options: {
     }
     if (command === options.unavailableTool) throw Object.assign(new Error('private child output'), { code: options.toolFailure ?? 'ENOENT' });
     if (command === 'pod') return '1.16.2';
-    if (command === 'plutil') return args[1] === 'CFBundleIdentifier' ? 'com.xd.cindy' : 'Cindy';
+    if (command === 'plutil') return args[1] === 'CFBundleIdentifier' ? 'com.aibert.mobile' : 'Cindy';
     if (command === 'lipo') return args[1].startsWith(cacheRoot) ? (options.cachedArch ?? 'arm64') : (options.builtArch ?? 'arm64');
-    if (command === '/node' && args.includes('config')) return JSON.stringify({ android: { package: 'com.xd.cindy' } });
+    if (command === '/node' && args.includes('config')) return JSON.stringify({ android: { package: 'com.aibert.mobile' } });
     if (command === 'xcrun' && args.includes('get_app_container')) return '/installed/Cindy.app';
     if (command === 'xcrun' && args.includes('list')) {
       const inCindySet = args.includes(cindySet.path);
@@ -73,7 +73,7 @@ async function rebuild(options: {
     extractSimWhoamiUdidArgs, selectBootedSimulator, findSimulatorDeviceSet, simctlArgs,
     simulatorBackendNotice: (input: object) => simulatorBackendNotice({ cindyAvailable: true, ...input } as never),
     resolveSimulatorDeviceSets: () => [cindySet, { name: 'system', path: null }],
-    resolveMobileSimulatorBundleId: (region: string) => resolveMobileSimulatorBundleId(region, { execFile: () => JSON.stringify({ ios: { bundleIdentifier: 'com.xd.cindy' } }) }),
+    resolveMobileSimulatorBundleId: (region: string) => resolveMobileSimulatorBundleId(region, { execFile: () => JSON.stringify({ ios: { bundleIdentifier: 'com.aibert.mobile' } }) }),
     resolvePnpmInvocation: (args: string[], opts: object) => resolvePnpmInvocation(args, { ...opts, platform: processStub.platform, execPath: '/node' }),
     usablePnpmExecPath, ensureMobileLocalRegionConfig: () => ({}), formatMobileLocalConfigStatus: () => '',
     ensureMobileEnv: () => ({ created: false, addedKeys: [] }), formatMobileEnvStatus: () => '',
@@ -159,7 +159,7 @@ describe('sim-rebuild workflow', () => {
       expect(result.podInstallBounded).toHaveBeenCalledWith({ iosDir: `${mobileDir}/ios`, env: fingerprintEnv });
       expect(result.execFileSync).toHaveBeenCalledWith('xcodebuild', expect.arrayContaining(['-destination', `platform=iOS Simulator,id=${udid}`]), expect.objectContaining({ env: fingerprintEnv }));
       expect(result.cpSync).toHaveBeenCalledWith(builtApp, `${cacheDir}/Cindy.app`, expect.any(Object));
-      expect(JSON.parse(result.writeFileSync.mock.calls[0][1])).toMatchObject({ scheme: 'Cindy', bundleId: 'com.xd.cindy' });
+      expect(JSON.parse(result.writeFileSync.mock.calls[0][1])).toMatchObject({ scheme: 'Cindy', bundleId: 'com.aibert.mobile' });
       expect(result.cpSync.mock.invocationCallOrder[0]).toBeLessThan(result.writeFileSync.mock.invocationCallOrder[0]);
       expect(result.rmSync).toHaveBeenCalledWith(`${cacheRoot}/old`, { recursive: true, force: true });
       expect(result.rmSync).not.toHaveBeenCalledWith(`${cacheRoot}/young`, expect.anything());
@@ -209,7 +209,7 @@ describe('sim-rebuild workflow', () => {
     expect(result.log).toHaveBeenCalledWith(expect.stringContaining('正在使用系统模拟器'));
     expect(result.error).toBeUndefined();
     expect(result.execFileSync).toHaveBeenCalledWith('xcodebuild', expect.arrayContaining(['-destination', `platform=iOS Simulator,id=${udid}`]), expect.any(Object));
-    expect(result.execFileSync).toHaveBeenCalledWith('xcrun', ['simctl', 'launch', udid, 'com.xd.cindy'], expect.any(Object));
+    expect(result.execFileSync).toHaveBeenCalledWith('xcrun', ['simctl', 'launch', udid, 'com.aibert.mobile'], expect.any(Object));
   });
 
   it('rejects incompatible build architecture before installing on the simulator', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ToolLoopReviewRequest } from '@cindy/maker-core';
+import type { ToolLoopReviewRequest } from '@aibert/maker-core';
 
 import type { UtilityTextResult } from '../../../shared/utilityTextResult.js';
 

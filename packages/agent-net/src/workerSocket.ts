@@ -1,12 +1,12 @@
 import { EventEmitter } from 'node:events';
 import { Worker } from 'node:worker_threads';
 import WebSocket from 'ws';
-import type { AgentNetClient } from '@cindy/agent-net-relay/client';
-import { delegationVisibleTo, type DeviceCertificate, type DeviceView, type Delegation } from '@cindy/agent-net-protocol';
-import { DatagramSendQueue, verifyDelegation } from '@cindy/agent-net-relay';
+import type { AgentNetClient } from '@aibert/agent-net-relay/client';
+import { delegationVisibleTo, type DeviceCertificate, type DeviceView, type Delegation } from '@aibert/agent-net-protocol';
+import { DatagramSendQueue, verifyDelegation } from '@aibert/agent-net-relay';
 import { delegatedPeerTarget, type ScopedPeerTarget } from './scopedRoutes.js';
-import { MAX_CONTROL_BYTES } from '@cindy/agent-net-protocol';
-import { shortDeviceRef } from '@cindy/device-link';
+import { MAX_CONTROL_BYTES } from '@aibert/agent-net-protocol';
+import { shortDeviceRef } from '@aibert/device-link';
 import type { AgentNetSocketOptions } from './socket.js';
 import type { PeerRule } from './socketPorts.js';
 import { DRAIN_LOW_WATER_BYTES, type PathPreference, type RelayRoute, type UdpRebindReason } from './types.js';

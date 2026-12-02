@@ -3,7 +3,7 @@ import type { RemoteSession } from '@/session/types';
 import {
   summarizeMobileSessionBulkAction as summarizeMobileSessionBulkActionShared,
   type MobileSessionBulkAction,
-} from '@cindy/maker-shared/session-selection';
+} from '@aibert/maker-shared/session-selection';
 
 export {
   isMobileSessionBulkActionAvailable,
@@ -19,7 +19,7 @@ export {
   type MobileSessionBulkPatch,
   type MobileSessionBulkSummary,
   type MobileSessionWritableStatus,
-} from '@cindy/maker-shared/session-selection';
+} from '@aibert/maker-shared/session-selection';
 
 export function summarizeMobileSessionBulkAction<TSession extends RemoteSession>(
   sessions: readonly TSession[],

@@ -1,9 +1,9 @@
 /**
  * JSON-RPC 2.0 peer for one ACP endpoint.
  *
- * Both sides send requests: Cindy calls `initialize` / `session/*`, the agent
+ * Both sides send requests: AIbert calls `initialize` / `session/*`, the agent
  * calls back (`session/request_permission`). One connection is owned by exactly
- * one Cindy session, so a crash only affects that task.
+ * one AIbert session, so a crash only affects that task.
  */
 
 import type { Logger } from '../../interfaces/logger.js';
@@ -62,7 +62,7 @@ export interface AcpConnectionOptions {
   onNotification(method: string, params: AcpRecord): void;
   /** Answers agent → client requests. The signal aborts when the connection closes. */
   onRequest(method: string, params: AcpRecord, signal: AbortSignal): Promise<unknown>;
-  /** Default timeout for Cindy → agent requests; `session/prompt` passes `null`. */
+  /** Default timeout for AIbert → agent requests; `session/prompt` passes `null`. */
   requestTimeoutMs?: number;
 }
 

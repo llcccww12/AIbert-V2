@@ -12,7 +12,7 @@
  * already recorded in the visible user round, which turn cost recording adds to the final message.
  */
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, lte, or, sql, type SQL } from 'drizzle-orm';
-import { sumUsageAmounts, supplementalConversationAmounts } from '@cindy/maker-shared/usage-cost-details';
+import { sumUsageAmounts, supplementalConversationAmounts } from '@aibert/maker-shared/usage-cost-details';
 import { historyOutlineContent, historyOutlineContentStamp, withHistoryArtifacts } from './historyViewOutline';
 import { getDbClient, getCurrentDbClientSnapshot } from '../client/current';
 import type { DbClient } from '../client/DbClient';
@@ -21,8 +21,8 @@ import { messageRowid } from '../retriedUserTurnSupersede.js';
 import { messageToCamel } from '../mapper';
 import { parseAgentMetaRecord } from '../messageMutations.js';
 import { throwIpcError, requireString } from '../../utils/ipcValidate';
-import { recoverGeneratedImagesForHistory } from '../../cindy-media/generatedImageRecovery';
-import type { restoreTaskImageRows } from '../../cindy-media/taskImageDelivery';
+import { recoverGeneratedImagesForHistory } from '../../local-media/generatedImageRecovery';
+import type { restoreTaskImageRows } from '../../local-media/taskImageDelivery';
 import { buildTurnUsageDetails, normalizeTurnUsageDetails } from '../../../shared/turnUsageDetails.js';
 import {
   addCompatibleRegionalMoney,

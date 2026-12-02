@@ -13,7 +13,7 @@ export type RemoteVoiceCallHandoff = {
   state: 'sending' | 'accepted' | 'failed' | 'completed';
 };
 
-/** Structurally identical to `@cindy/maker-shared/voice-call-record`'s `VoiceCallRecord`. */
+/** Structurally identical to `@aibert/maker-shared/voice-call-record`'s `VoiceCallRecord`. */
 export type RemoteVoiceCallRecord = {
   callId: string;
   startedAt: number;
@@ -52,8 +52,8 @@ export const REMOTE_VOICE_CALL_START_TIMEOUT_MS = 30_000;
 export const REMOTE_VOICE_CALL_AUDIO_TIMEOUT_MS = 8_000;
 
 /** Dedicated Cindy AI Gateway hidden realtime aliases. */
-export const REMOTE_CINDY_REALTIME_MODEL_ID = 'cindy/realtime';
-export const REMOTE_CINDY_REALTIME_PRO_MODEL_ID = 'cindy/realtime-pro';
+export const REMOTE_AIBERT_REALTIME_MODEL_ID = 'cindy/realtime';
+export const REMOTE_AIBERT_REALTIME_PRO_MODEL_ID = 'cindy/realtime-pro';
 
 export type RemoteVoiceCallProtocol =
   | 'openai-realtime'

@@ -223,7 +223,7 @@ UDP 每个包 28 字节，算上之后两者差约 4%。直连（打洞成功、
 复跑（仓库根目录；真实线路先在中转那台电脑上运行 `node --import tsx packages/agent-net/bench/network-process.ts --listen 47200 --advertise <它的地址>`）：
 
 ```sh
-pnpm --filter @cindy/agent-net run prepare-core
+pnpm --filter @aibert/agent-net run prepare-core
 # 真实线路：纯传、边传边交互
 node --import tsx packages/agent-net/bench/bulk-transfer.ts --remote-network <地址>:47200 --no-line --profiles real --modes v1,udp-relay,worker-session --runs 5 --total-mib 20 --interleave --no-taps
 node --import tsx packages/agent-net/bench/bulk-transfer.ts --remote-network <地址>:47200 --no-line --profiles real --modes v1,udp-relay,worker-session --runs 5 --total-mib 20 --interleave

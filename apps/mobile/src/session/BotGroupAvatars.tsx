@@ -1,4 +1,4 @@
-import { TEAMMATE_AVATAR } from '@cindy/maker-shared/teammate-status';
+import { TEAMMATE_AVATAR } from '@aibert/maker-shared/teammate-status';
 /**
  * 群的身份标记（对照桌面 BotGroupAvatars.tsx）：双人斜向叠放，三人以上圆形聚拢，最多前五位。
  * 列表行 44 框、任务首页头像条 36 框、聊天顶栏 32 框；第一位始终在最前层。每个头像仍是 RemoteCompanionAvatar；叠放处用与
@@ -9,8 +9,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Users } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText, type RemoteResourceAvatar } from '@cindy/device-link';
-import type { BotGroupMemberView } from '@cindy/maker-shared/botGroupChat';
+import { resolveRemoteText, type RemoteResourceAvatar } from '@aibert/device-link';
+import type { BotGroupMemberView } from '@aibert/maker-shared/botGroupChat';
 import { useAuth } from '@/auth/AuthContext';
 import { RemoteCompanionAvatar } from '@/components/RemoteCompanionAvatar';
 import {

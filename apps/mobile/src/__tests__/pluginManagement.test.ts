@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { pluginConsentPresentation } from '@/plugins/pluginConsentPresentation';
-import { sharedTaskHostPeer, providerShareHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer, providerShareHostPeer } from '@aibert/device-link';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';

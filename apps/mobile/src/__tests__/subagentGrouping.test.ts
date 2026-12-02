@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildMessageRenderItems } from '@cindy/maker-shared/message-render';
-import { CONTINUE_AFTER_ERROR_PROMPT } from '@cindy/maker-shared/synthetic-trigger';
+import { buildMessageRenderItems } from '@aibert/maker-shared/message-render';
+import { CONTINUE_AFTER_ERROR_PROMPT } from '@aibert/maker-shared/synthetic-trigger';
 import { normalizeRemoteMessages } from '@/session/messageNormalize';
 import {
   buildMobileMessageRenderItems,

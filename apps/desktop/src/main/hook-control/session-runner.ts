@@ -27,7 +27,7 @@
  * 正确。后续要精确区分时再与 maker-core 一起演进。
  */
 
-import { formatTaskTopicTitle } from '@cindy/maker-shared/session-title';
+import { formatTaskTopicTitle } from '@aibert/maker-shared/session-title';
 import { refineCreatedTaskTitle } from '../maker-ipc/createdTaskTitles.js';
 import { beginChannelToolScope } from '../im/shared/channelToolScope.js';
 import { getSessionRuntimeStartOverride } from '../maker-ipc/sessionRuntimeControl.js';
@@ -36,13 +36,13 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { TASK_IMAGE_MAX_BYTES } from '../cindy-media/taskImageDeliveryCore.js';
+import { TASK_IMAGE_MAX_BYTES } from '../local-media/taskImageDeliveryCore.js';
 import { readImRuntimePorts, type ImRuntimePorts } from '../im/shared/runtimePorts.js';
 import { getSessionRowSnapshot, getSessionRowSnapshotStrict } from '../localDb/sessionDispatchSnapshot.js';
 import { listMessagesForAgentHandoff } from '../localDb/agentHandoffHistory.js';
-import { isUnsafeLocalTaskImagePath, localTaskImagePath, rewriteTaskImageReferences } from '../cindy-media/taskImageMarkdown';
-import { stripInternalWebCitations } from '@cindy/maker-shared/internal-citation';
-import { MAIN_OWNED_SEND_CONTEXT } from '@cindy/maker-core';
+import { isUnsafeLocalTaskImagePath, localTaskImagePath, rewriteTaskImageReferences } from '../local-media/taskImageMarkdown';
+import { stripInternalWebCitations } from '@aibert/maker-shared/internal-citation';
+import { MAIN_OWNED_SEND_CONTEXT } from '@aibert/maker-core';
 
 import type {
   AgentKind,
@@ -53,13 +53,13 @@ import type {
   TurnPermissionOrigin,
   UserContentBlock,
   UserMessage,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import {
   effectiveSourceIdForModel,
   providerOffersModel,
   type ProviderView,
   visibleModelUnion,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { getModelGroupStartBridge } from '../model-groups/startBridge.js';
 import { setSessionEffort, setSessionFastMode } from '../maker-host/session-effort-store.js';
@@ -168,10 +168,10 @@ export interface HookSessionRunnerPorts {
   readImRemoteAutomaticDefaults: typeof import('../im/remoteProviderRoute.js').readImRemoteAutomaticDefaults;
   readImRemotePermissionModes: typeof import('../im/remoteProviderRoute.js').readImRemotePermissionModes;
   readImRemoteProviderRoute: typeof import('../im/remoteProviderRoute.js').readImRemoteProviderRoute;
-  resolveCindyMediaUrl: ReturnType<typeof import('../cindy-media/blobStore.js').createBlobStore>['resolveSafe'];
-  ingestMedia: ReturnType<typeof import('../cindy-media/ingestCore.js').createMediaIngest>['ingestMedia'];
+  resolveCindyMediaUrl: ReturnType<typeof import('../local-media/blobStore.js').createBlobStore>['resolveSafe'];
+  ingestMedia: ReturnType<typeof import('../local-media/ingestCore.js').createMediaIngest>['ingestMedia'];
   isCindyMediaMime(mimeType: string): boolean;
-  materializeTaskImageTextResult: ReturnType<typeof import('../cindy-media/taskImageDeliveryCore.js').createTaskImageDelivery>['materializeTaskImageTextResult'];
+  materializeTaskImageTextResult: ReturnType<typeof import('../local-media/taskImageDeliveryCore.js').createTaskImageDelivery>['materializeTaskImageTextResult'];
   locale(): SupportedLocale;
   assertCurrent?(): void;
   translate: ImRuntimePorts['translate'];
@@ -1178,7 +1178,7 @@ export function createMakerHookSessionRunner(
           ? { workspaceKind: req.workspaceKind }
           : {}),
         title: req.isNew ? (req.title ?? undefined) : undefined,
-        // 渠道标记(仅 hook 亲生新会话): cindy_feishu_bot 据此在构建期给
+        // 渠道标记(仅 hook 亲生新会话): aibert_feishu_bot 据此在构建期给
         // 工具描述注入渠道路由提示。两个刻意限定:
         //   - 不用 'slack'(那是已退役的 organic SlackIM relay 渠道的历史
         //     标记,留给存量会话的侧边栏显示,新会话不再产生);
@@ -1191,8 +1191,8 @@ export function createMakerHookSessionRunner(
           ? {
               vendorOptions: {
                 // 官方飞书刻意不用 'feishu': 那是个人飞书 bot 会话的来源值, 会让
-                // cindy_feishu_bot 把本会话当成个人 bot 渠道。官方 Discord 同理不用
-                // 'discord'(个人 Discord bot 与 cindy_discord 工具的渠道值)。
+                // aibert_feishu_bot 把本会话当成个人 bot 渠道。官方 Discord 同理不用
+                // 'discord'(个人 Discord bot 与 aibert_discord 工具的渠道值)。
                 source:
                   req.source?.im === 'telegram'
                     ? 'telegram'
@@ -1774,7 +1774,7 @@ export function createMakerHookSessionRunner(
       }
       // 渠道说明只进喂给 agent 的内容,不进落库的 userMessageContent ——
       // 渲染层展示的用户消息保持来源 IM 原话。逐 turn 追加固定文本,教模型
-      // 用 xdt-file 引用回传文件而非误用 cindy_feishu_bot(规则 9,实踩背景
+      // 用 xdt-file 引用回传文件而非误用 aibert_feishu_bot(规则 9,实踩背景
       // 见 outbound.ts 的常量注释)。
       // 只有 X 是公开回帖; 其它官方渠道交给伙伴时是主人与伙伴的私聊 / 群, 不加这条。
       const publicCompanionNote = req.companionBotId && req.source?.im === 'x'

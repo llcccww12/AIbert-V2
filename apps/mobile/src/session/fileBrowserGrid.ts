@@ -4,8 +4,8 @@ import {
   buildWorkdirPathLevels as buildWorkdirPathLevelsShared,
   type FileBrowserRemoteOpEntry,
   type FileBrowserSortMode,
-} from '@cindy/maker-shared/file-browser-grid';
-import { formatByteSize } from '@cindy/maker-shared/file-preview';
+} from '@aibert/maker-shared/file-browser-grid';
+import { formatByteSize } from '@aibert/maker-shared/file-preview';
 
 export {
   fileThumbKind,
@@ -19,7 +19,7 @@ export {
   type FileBrowserRemoteOpEntry,
   type FileBrowserSortMode,
   type FileBrowserViewMode,
-} from '@cindy/maker-shared/file-browser-grid';
+} from '@aibert/maker-shared/file-browser-grid';
 
 export function formatFileBrowserDate(mtimeMs: number, nowMs: number): string {
   if (!mtimeMs) return '';

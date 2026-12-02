@@ -10,9 +10,9 @@ import {
   type CatalogModel,
   type ProviderWireProtocol,
   type RoutingDescriptor,
-} from '@cindy/model-providers';
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
-import type { UsageBillingSource } from '@cindy/maker-shared/usage-cost-details';
+} from '@aibert/model-providers';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
+import type { UsageBillingSource } from '@aibert/maker-shared/usage-cost-details';
 
 import { getModelPriceQuote } from '../../shared/modelPriceQuote.js';
 import {
@@ -129,7 +129,7 @@ export function billingRouteForExplicitProvider(
 export interface TurnPricingContext {
   providerId: string | null;
   billingRoute: BillingRoute;
-  region: CindyRegion;
+  region: AppRegion;
   /** Captured when the request starts, so logout cannot reclassify an in-flight enterprise turn. */
   accessKind?: 'subscription' | 'api' | 'managed' | null;
   /** Selected request model when upstream may return a different routed backend model name. */

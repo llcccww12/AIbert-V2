@@ -8,7 +8,7 @@ export function receiveMobilePluginOauthLoopback(
 ) {
   return receivePluginOauthLoopback({
     request, expiresAt, signal, assertCurrent, id: randomUUID(), platform: Platform.OS,
-    native: requireOptionalNativeModule<MobileLoopbackNative>("CindyPluginOauth"),
+    native: requireOptionalNativeModule<MobileLoopbackNative>("AIbertPluginOauth"),
     openBrowser: (url) => WebBrowser.openBrowserAsync(url, { showTitle: true }),
     dismissBrowser: async () => { await WebBrowser.dismissBrowser(); },
     onAppState: (listener) => {

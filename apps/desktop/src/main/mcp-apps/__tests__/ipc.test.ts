@@ -4,13 +4,13 @@ import os from 'node:os';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { createPluginAppTransport } from '../pluginServer.js';
 import { callPluginAttachmentProvider } from '../pluginAttachment.js';
-import { GhostHandoffStore } from '../../cindy-brain/handoffStore.js';
-import * as blobs from '../../cindy-media/blobStore.desktop.js';
+import { GhostHandoffStore } from '../../plugin-runtime/handoffStore.js';
+import * as blobs from '../../local-media/blobStore.desktop.js';
 import { SQLiteSyncDialect } from 'drizzle-orm/sqlite-core';
 import type { SQL } from 'drizzle-orm';
 import type { McpAppsHostDeps } from '../host.js';
 import type { AppServerConfig } from '../connection.js';
-import type { GhostHostUi } from '@cindy/plugin-protocol';
+import type { GhostHostUi } from '@aibert/plugin-protocol';
 import path from 'node:path';
 import { configurePluginSettings } from '../../app-settings/plugins.js';
 const state = vi.hoisted(() => ({
@@ -58,8 +58,8 @@ vi.mock('electron', () => ({
   shell: { openExternal: vi.fn() },
 }));
 // Native input uses explicit Host context, not roster rendering or MCP ALS.
-vi.mock('cindy-tools', () => ({ buildGhostRosterPrompt: vi.fn() }));
-vi.mock('@cindy/mcps', () => ({
+vi.mock('aibert-tools', () => ({ buildGhostRosterPrompt: vi.fn() }));
+vi.mock('@aibert/mcps', () => ({
   getLiziMcpSessionContext: () => undefined,
   resolveLiziMcpSessionContext: (context: unknown) => context,
 }));
@@ -77,7 +77,7 @@ vi.mock('../host.js', () => ({
     }
   },
 }));
-vi.mock('../../cindy-media/chatAttachments.js', () => ({ ingestChatImageBuffer: async () => ({ url: 'cindy-media://blobs/preview' }) }));
+vi.mock('../../local-media/chatAttachments.js', () => ({ ingestChatImageBuffer: async () => ({ url: 'cindy-media://blobs/preview' }) }));
 vi.mock('../../mcp-integrations/plugin-app-registry.js', () => ({ readPluginHostUi: () => state.plugin, runPluginSurfaceTool: vi.fn() }));
 vi.mock('../runtime.js', () => ({ setMcpAppsHost: vi.fn(), readAppServer: vi.fn(), replacePluginAppServers: vi.fn() }));
 vi.mock('../../secrets/providerSecretStore.js', () => ({ getMcpAppRevisionKey: state.revisionKey }));
@@ -332,13 +332,13 @@ describe('MCP App persistence and IPC wiring', () => {
     if (!image) await fs.writeFile(disk, bytes);
     const handoff = new GhostHandoffStore({ root: () => path.join(root, 'handoff') });
     const tool = { name: 'parse', description: 'Parse input', parameters: { type: 'object' as const,
-      properties: { cindy_handoff_files: { type: 'array' as const } } } };
+      properties: { aibert_handoff_files: { type: 'array' as const } } } };
     const authorizeTool = vi.fn(async () => { throw new Error('must not ask Agent policy'); });
     const delivered = vi.fn(async (args: Record<string, unknown>) => {
       expect(JSON.stringify(args)).not.toContain(root);
       if (image) expect(args.attachments).toEqual([image.hash]);
       else {
-        const [file] = args.cindy_handoff_files as Array<{ ref: string }>;
+        const [file] = args.aibert_handoff_files as Array<{ ref: string }>;
         expect(await handoff.read('local__parse', file!.ref)).toMatchObject({ bytes });
       }
       return { content: [{ type: 'text' as const, text: JSON.stringify({ handled: false }) }] };

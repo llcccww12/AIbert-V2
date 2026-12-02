@@ -2,7 +2,7 @@ import { createViewStateStorage } from './viewStateStore.js';
 import { randomUUID } from 'node:crypto';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
-import type { InteractionRequest, InteractionDecision, AutoReviewDecision } from '@cindy/maker-core';
+import type { InteractionRequest, InteractionDecision, AutoReviewDecision } from '@aibert/maker-core';
 import { messages, sessions } from '../localDb/schema.js';
 import type { CurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { messageToCamel } from '../localDb/mapper.js';

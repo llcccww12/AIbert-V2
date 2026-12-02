@@ -6,7 +6,7 @@ import type {
   InputHandoffPicture,
   InputHandoffSnapshot,
   InputHandoffSubmission,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 
 vi.mock("react-native", async () => {
   const { createElement, useEffect } = await import("react");

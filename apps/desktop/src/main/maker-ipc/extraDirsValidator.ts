@@ -17,7 +17,7 @@
  * "父目录/祖先" 不在这里挡 — UI 已经弹 confirmDialog 警告过, 通过则放行。
  */
 
-import { LIBRARY_READ_ROOT } from '@cindy/maker-core';
+import { LIBRARY_READ_ROOT } from '@aibert/maker-core';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 

@@ -12,8 +12,8 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { GithubAppCard } from '@/features/cc-agent/GithubAppCard';
-import { ISSUE_CHANGES, parseGithubItemReference, type GithubItemReference, type IssueChange } from '@cindy/maker-scheduler/github-item';
-import { PR_CHANGES, type PrChange } from '@cindy/maker-scheduler/pr-trigger';
+import { ISSUE_CHANGES, parseGithubItemReference, type GithubItemReference, type IssueChange } from '@aibert/maker-scheduler/github-item';
+import { PR_CHANGES, type PrChange } from '@aibert/maker-scheduler/pr-trigger';
 
 const hintClass = 'text-12 leading-relaxed text-[var(--text-secondary)]';
 const RESOLVE_DELAY_MS = 400;

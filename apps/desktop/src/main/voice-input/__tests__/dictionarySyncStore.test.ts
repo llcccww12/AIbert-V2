@@ -9,7 +9,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { VoiceDictionarySyncState } from '@cindy/voice-input-core';
+import type { VoiceDictionarySyncState } from '@aibert/voice-input-core';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -54,7 +54,7 @@ const {
   deleteTerms,
   materializeDictionary,
   recordLearningEvent,
-} = await import('@cindy/voice-input-core');
+} = await import('@aibert/voice-input-core');
 
 const DATA_FILE = 'voice-input-data.v1.json';
 const SYNC_FILE = 'voice-dictionary-sync.v1.json';

@@ -1,4 +1,4 @@
-import { isDefaultDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { isDefaultDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { recentWorkdirsStore } from '@/lib/recentWorkdirsStore';
 import { sessionsStore } from '@/lib/sessionsStore';

@@ -1,12 +1,12 @@
 import {
   normalizeAgentTaskUpdate,
   type AgentTaskUpdate,
-} from '@cindy/maker-shared/agent-task';
+} from '@aibert/maker-shared/agent-task';
 import {
   normalizeSubagentObservation,
   type SubagentObservation,
-} from '@cindy/maker-shared/subagent-observation';
-import type { SubagentProvider } from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-observation';
+import type { SubagentProvider } from '@aibert/maker-shared/subagent-workspace';
 
 interface PendingObservationWrite<T> {
   generation: number;

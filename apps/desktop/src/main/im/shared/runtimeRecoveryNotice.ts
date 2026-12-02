@@ -1,4 +1,4 @@
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import { imText as t } from './imText.js';
 
 // One actual channel owner per runtime. A product terminal does not unsubscribe:

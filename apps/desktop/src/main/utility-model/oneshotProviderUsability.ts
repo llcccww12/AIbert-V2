@@ -8,7 +8,7 @@ import { hasConnectedSubscriptionPool, readSubscriptionPoolCodexModels } from '.
  * 选项是清单的失职。这里全部走同步缓存态(读 handler 是 sendSync,
  * 不能 async);它是展示层过滤,不是安全边界——执行侧仍逐候选现查现验。
  */
-import { isOpenAiSubscriptionProvider, storedCustomProviderId, type AgentKind, type Provider } from '@cindy/model-providers';
+import { isOpenAiSubscriptionProvider, storedCustomProviderId, type AgentKind, type Provider } from '@aibert/model-providers';
 
 import { readClaudeApiKey } from '../maker-host/auth-adapters.js';
 import { hasChatgptOneshotReadiness } from '../maker-host/codex-oauth-readiness.js';

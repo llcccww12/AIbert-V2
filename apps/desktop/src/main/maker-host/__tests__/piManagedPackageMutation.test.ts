@@ -1,6 +1,6 @@
 import { createPiPackageCommandError } from '../pi-package-diagnostic.js';
 
-import { PiManagedPackageMutationCancelledError, PiManagedPackageMutationFailedError } from '@cindy/maker-core';
+import { PiManagedPackageMutationCancelledError, PiManagedPackageMutationFailedError } from '@aibert/maker-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loggerMocks = vi.hoisted(() => ({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ProviderPreset } from '@cindy/model-providers';
+import type { ProviderPreset } from '@aibert/model-providers';
 
 import {
   configuredPresetAgents,

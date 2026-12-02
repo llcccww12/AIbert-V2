@@ -41,8 +41,8 @@
 - 安全边界：官方 Discord 与个人 Discord bot 共用 `source.im = 'discord'`。hook 路径把它映射成
   `{ kind: 'hook', source: 'discord' }`，不得落到个人 bot 的可信 `im` origin；新任务的 `sessions.source` 与
   `vendorOptions.source` 用 `discord-hook`，个人 bot 的 `'discord'` 行逻辑（「对话」分组回填、托管目录改写、
-  渠道默认路由跟随、`cindy_discord` 的个人任务准入）都不会接管官方任务。模型说明为
-  `buildHookPromptNote('discord')`，点名 Discord，并说明 `cindy_discord` 不是这条对话的出口。
+  渠道默认路由跟随、`aibert_discord` 的个人任务准入）都不会接管官方任务。模型说明为
+  `buildHookPromptNote('discord')`，点名 Discord，并说明 `aibert_discord` 不是这条对话的出口。
 - 项目与模型只读共用的那一份（`hook-control/sharedProjectPrefs.ts`），不等「并入」，也不吃服务端便签；
   Discord 没有 `/model` 卡，不是偏好镜像渠道，不读个人 Discord bot 的 `'discord'` 默认值。
 

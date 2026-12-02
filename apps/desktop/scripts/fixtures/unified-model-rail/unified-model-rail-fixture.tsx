@@ -5,10 +5,10 @@ import { addModelFavorite, setModelFavoritesOwner } from '../../../src/renderer/
 import { providerShareFavoriteSource } from '../../../src/renderer/state/providerShareFavorites';
 import { getDataOwnerGeneration } from '../../../src/renderer/contexts/dataOwnerGeneration';
 import { UnifiedModelPanel } from '../../../src/renderer/components/new-chat/UnifiedModelPanel';
-import type { ProviderShareReceived } from '@cindy/device-link';
-import type { ProviderView, UnifiedModelEntry } from '@cindy/model-providers';
+import type { ProviderShareReceived } from '@aibert/device-link';
+import type { ProviderView, UnifiedModelEntry } from '@aibert/model-providers';
 import { useTranslation } from 'react-i18next';
-import { cindyAiAccountName } from '../../../src/shared/cindyAiPresentation';
+import { cindyAiAccountName } from '../../../src/shared/aibertAiPresentation';
 
 // 与 unifiedModelPanelRendering.test.tsx 同一套供应商夹具:归一化行 gpt-5.6 在 codex 上
 // 是 root 条目、在 cc 上是 `chatgpt/` bridge 壳;Opus 5 在 anthropic 上只有 cc。

@@ -1,5 +1,5 @@
 /**
- * @cindy/im/binding/types.ts
+ * @aibert/im/binding/types.ts
  * ---------------------------------------------------------------------------
  * Channel-agnostic identity binding abstraction.
  *

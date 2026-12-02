@@ -1,4 +1,4 @@
-import { giftCardCodeFromInput } from '@cindy/maker-shared/gift-card';
+import { giftCardCodeFromInput } from '@aibert/maker-shared/gift-card';
 import { useSyncExternalStore } from 'react';
 
 /**

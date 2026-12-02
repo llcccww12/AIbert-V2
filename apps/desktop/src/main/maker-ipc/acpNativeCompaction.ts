@@ -12,7 +12,7 @@
  * The context ring, `/compact` typed in the task and Agent control_session all reach this
  * through compactSessionFromHost, under the task's send lock.
  */
-import type { ManualCompactResult } from '@cindy/maker-core';
+import type { ManualCompactResult } from '@aibert/maker-core';
 import { throwIpcError } from '../utils/ipcValidate.js';
 
 export interface AcpCompactionRow {

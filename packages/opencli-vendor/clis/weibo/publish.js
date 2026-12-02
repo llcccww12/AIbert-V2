@@ -15,8 +15,8 @@
  *   opencli weibo publish "Hello from OpenCLI! #opencli"  # publishes immediately
  *   opencli weibo publish "Check this out" --images /path/a.jpg,/path/b.jpg
  */
-import { statRecipeFileSync, recipeOutputPath } from '@jackwener/opencli/cindy/host';
-import { resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import { statRecipeFileSync, recipeOutputPath } from '@jackwener/opencli/aibert/host';
+import { resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { cli, Strategy } from '@jackwener/opencli/registry';

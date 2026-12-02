@@ -94,9 +94,9 @@ v3 首轮验证暴露了 v6 的漏学，随后转为开发/回归集。v4 在 v7
 
 ```sh
 node --test scripts/__tests__/voice-dictionary-eval.test.mjs
-pnpm --filter @cindy/voice-input-core exec vitest run src/__tests__/DictationDictionaryAdvisor.test.ts
+pnpm --filter @aibert/voice-input-core exec vitest run src/__tests__/DictationDictionaryAdvisor.test.ts
 pnpm --filter desktop exec vitest run src/main/voice-input/__tests__/dictionarySyncStore.test.ts src/renderer/voice-input/__tests__/dictionaryLearningSettings.test.ts
-pnpm --filter @cindy/voice-input-core build
+pnpm --filter @aibert/voice-input-core build
 pnpm --filter desktop typecheck
 ```
 

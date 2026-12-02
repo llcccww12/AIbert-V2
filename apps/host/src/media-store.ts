@@ -1,8 +1,8 @@
-import { createBlobStore } from "../../desktop/src/main/cindy-media/blobStore.js";
-import { createChatAttachments } from "../../desktop/src/main/cindy-media/chatAttachmentsCore.js";
-import { createMediaIngest } from "../../desktop/src/main/cindy-media/ingestCore.js";
-import { createMediaRefCompensationJournal } from "../../desktop/src/main/cindy-media/refCompensationJournal.js";
-import { createToolProcessMedia } from "../../desktop/src/main/cindy-media/toolProcessMediaCore.js";
+import { createBlobStore } from "../../desktop/src/main/local-media/blobStore.js";
+import { createChatAttachments } from "../../desktop/src/main/local-media/chatAttachmentsCore.js";
+import { createMediaIngest } from "../../desktop/src/main/local-media/ingestCore.js";
+import { createMediaRefCompensationJournal } from "../../desktop/src/main/local-media/refCompensationJournal.js";
+import { createToolProcessMedia } from "../../desktop/src/main/local-media/toolProcessMediaCore.js";
 import { getUserDataDir } from "../../desktop/src/main/userDataPath.js";
 import { getCurrentDbClientSnapshot } from "../../desktop/src/main/localDb/client/current.js";
 

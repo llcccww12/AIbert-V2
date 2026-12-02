@@ -1,7 +1,7 @@
 import type { NativeImage } from 'electron';
 import { describe, expect, it, vi } from 'vitest';
 import { encodeDesktopFrame, encodeNativeRelayFrame } from '../frame';
-import { REMOTE_DESKTOP_MAX_FRAME_BYTES } from '@cindy/device-link';
+import { REMOTE_DESKTOP_MAX_FRAME_BYTES } from '@aibert/device-link';
 
 function image(empty: boolean, bytes = Buffer.from('jpeg')) {
   const thumbnail = {

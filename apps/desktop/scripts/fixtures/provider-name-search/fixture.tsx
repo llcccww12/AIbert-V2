@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { mountPage, subscription } from '../../ui-page/harness';
-import { BUNDLED_CATALOG } from '@cindy/model-providers';
+import { BUNDLED_CATALOG } from '@aibert/model-providers';
 import { ProviderConnectionDialog } from '../../../src/renderer/components/settings/ProviderConnectionDialog';
 import { AddProviderWizard, type WizardEntry } from '../../../src/renderer/components/settings/AddProviderWizard';
 

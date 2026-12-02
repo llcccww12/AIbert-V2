@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { TEAMMATE_AVATAR, type TeammateStatus } from '@cindy/maker-shared/teammate-status';
+import { TEAMMATE_AVATAR, type TeammateStatus } from '@aibert/maker-shared/teammate-status';
 import { useTheme, radius } from '@/theme';
 
 export function TeammateStatusDot({ status }: { status: TeammateStatus }) {

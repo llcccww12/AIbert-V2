@@ -1,5 +1,5 @@
-import type { AuthAdapter, AuthAdapterOptions, AuthState } from '@cindy/maker-core';
-import { storedCustomProviderId } from '@cindy/model-providers';
+import type { AuthAdapter, AuthAdapterOptions, AuthState } from '@aibert/maker-core';
+import { storedCustomProviderId } from '@aibert/model-providers';
 import { getActiveCatalog } from './active-catalog.js';
 import { mergeByokNativeConfigs } from '../model-access/byokProvider.js';
 import { createLogger } from '../logger.js';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isModelVisible } from '@cindy/model-providers';
+import { isModelVisible } from '@aibert/model-providers';
 import { selectDefaultModels } from '../model-default-selection.js';
 
 describe('discovered model defaults', () => {

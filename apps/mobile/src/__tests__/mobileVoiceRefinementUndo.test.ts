@@ -17,12 +17,12 @@ vi.mock('@/auth/secureStorage', () => ({
   deleteSecureItem: vi.fn(async () => undefined),
 }));
 
-import type { AsrEvent } from '@cindy/voice-input-core';
+import type { AsrEvent } from '@aibert/voice-input-core';
 import {
   DEFAULT_MOBILE_VOICE_MAX_SESSION_MS,
   MobileCindyVoiceRunContext,
   createMobileCindyVoiceCredential,
-} from '@/session/mobileCindyVoiceSession';
+} from '@/session/mobileAIbertVoiceSession';
 import { MobileVolcengineSaucAsrProvider } from '@/session/mobileRealtimeAsrProvider';
 import { applyMobileVoiceRefinementUndoToDraft } from '@/session/useMobileVoiceRefinementUndo';
 

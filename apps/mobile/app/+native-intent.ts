@@ -22,16 +22,15 @@ import {
 } from '@/device-link/providerShareLinkIntent';
 import { isRelayJoinPath, RELAY_JOIN_ROUTE, receiveRelayJoinIntent } from '@/device-link/relayJoinIntent';
 import { WECHAT_APP_ID, WECHAT_UNIVERSAL_LINK } from '@/config/env';
-import { MOBILE_ALBERT_BRAND, MOBILE_LINK_IDENTITY } from '@/config/branding';
+import { MOBILE_LINK_IDENTITY } from '@/config/branding';
 import { isWechatSdkCallback } from '@/auth/wechatCallback';
 import { isChatInviteLinkPath, receiveChatInviteLink } from '@/chat/chatInviteIntent';
 import { isGiftCardLinkPath, receiveGiftCardLink } from '@/gift-card/giftCardIntent';
-import { parseSharedTaskPeer } from '@cindy/device-link';
-import { allDeepLinkSchemes } from '@cindy/maker-shared/brand-identity';
+import { parseSharedTaskPeer } from '@aibert/device-link';
+import { allDeepLinkSchemes } from '@aibert/maker-shared/brand-identity';
 
-const DEVICE_LINK_SCHEMES = MOBILE_ALBERT_BRAND ? [MOBILE_LINK_IDENTITY.primaryScheme] : ['cindy', 'cindycn', 'cindydev'];
-const TASK_LINK_SCHEMES = new Set([...allDeepLinkSchemes(MOBILE_LINK_IDENTITY), ...DEVICE_LINK_SCHEMES]);
-const PREVIEW_LINK_PREFIX = `${MOBILE_LINK_IDENTITY.primaryScheme}://`;
+const DEVICE_LINK_SCHEMES = allDeepLinkSchemes(MOBILE_LINK_IDENTITY);
+const TASK_LINK_SCHEMES = new Set(DEVICE_LINK_SCHEMES);
 
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string | null {
   try {
@@ -42,25 +41,23 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
       appId: WECHAT_APP_ID,
       universalLink: WECHAT_UNIVERSAL_LINK,
     })) return '/';
-    // The preview registers aibert:// with the OS; invitation parsers still
-    // consume the existing shared protocol. Keep this translation at ingress.
-    const invitationPath = MOBILE_ALBERT_BRAND && path.startsWith(PREVIEW_LINK_PREFIX)
-      ? `cindy://${path.slice(PREVIEW_LINK_PREFIX.length)}`
-      : path;
+    // Normalize branded OS callbacks for shared link parsers that also serve
+    // older clients. The registered scheme and newly copied links stay AIbert.
+    const invitationPath = path.replace(/^(?:aibert|aibertcn|aibertdev):\/\//i, 'cindy://');
     // Group invitations stay in memory across login. A warm link preserves the
     // current page; the single root Host presents the invitation after auth.
-    if (receiveChatInviteLink(invitationPath)) return initial ? '/' : null;
+    if (receiveChatInviteLink(path)) return initial ? '/' : null;
     // 礼品卡兑换码等同于余额：只留在内存，不进路由状态。冷启动回首页，热唤起保留当前页面，
     // 登录后由根级 GiftCardHost 呈现兑换面板；残缺的链接同样在面板里提示无效。
-    if (receiveGiftCardLink(path)) return initial ? '/' : null;
+    if (receiveGiftCardLink(invitationPath)) return initial ? '/' : null;
     // 供应商分享链接只能在电脑上申请:手机只显示「请在电脑上打开」的提示页。口令不进路由
     // 状态与诊断(提示页从内存取走可复制的链接),不合法的链接同样落到提示页、什么都不留。
-    if (receiveProviderShareLinkIntent(invitationPath)) return PROVIDER_SHARE_LINK_ROUTE;
+    if (receiveProviderShareLinkIntent(path)) return PROVIDER_SHARE_LINK_ROUTE;
     // 加入自建中转(扫电脑上的二维码):加入码只留在内存,加入页不带参数;不合法的链接同样
     // 落到加入页显示「链接无效」,什么都不留。
-    if (receiveRelayJoinIntent(invitationPath)) return RELAY_JOIN_ROUTE;
-    const invitationUrl = /^\/(?:shared-session|shared-task\/join)\?/.test(invitationPath)
-      ? `cindy:/${invitationPath}` : invitationPath;
+    if (receiveRelayJoinIntent(path)) return RELAY_JOIN_ROUTE;
+    const invitationUrl = /^\/(?:shared-session|shared-task\/join)\?/.test(path)
+      ? `${MOBILE_LINK_IDENTITY.primaryScheme}:/${path}` : path;
     if (receiveSharedTaskInvitationIntent(invitationUrl)) return '/shared-session';
     // path 可能是完整 URL('cindycn://auth?code=...')或路径('/auth?code=...'),统一取出 pathname。
     const noScheme = path.replace(/^[a-zA-Z][\w+.-]*:\/\//, '/');

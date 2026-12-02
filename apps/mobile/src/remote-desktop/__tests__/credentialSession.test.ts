@@ -19,7 +19,7 @@ vi.mock("@/auth/authOwnerGeneration", () => ({
   getMobileAuthOwner: () => fixture.owner,
   isMobileAuthOwnerCurrent: (owner: unknown) => owner === fixture.owner,
 }));
-vi.mock("../../../modules/cindy-remote-credentials/src", () => ({
+vi.mock("../../../modules/aibert-remote-credentials/src", () => ({
   remoteCredentials: fixture.native,
 }));
 import {

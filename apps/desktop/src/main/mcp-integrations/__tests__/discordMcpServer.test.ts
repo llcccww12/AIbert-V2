@@ -5,7 +5,7 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DiscordIM, DiscordOperationError, type DiscordIMOptions, type IMHost } from '@cindy/im';
+import { DiscordIM, DiscordOperationError, type DiscordIMOptions, type IMHost } from '@aibert/im';
 import { createDiscordMcpServer } from '../discordMcpServer';
 import { beginChannelToolScope, resetChannelToolScopeForTests } from '../../im/shared/channelToolScope';
 

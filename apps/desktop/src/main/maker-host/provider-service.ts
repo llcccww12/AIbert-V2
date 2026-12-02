@@ -12,10 +12,10 @@
  * active-catalog 统一持有；连接状态每次实时读（凭证变化要立即反映）。
  */
 
-import { connectionArtworkFields, type ConnectionArtwork } from '@cindy/model-providers/branding';
-import type { ProviderPickerModel } from '@cindy/device-link';
+import { connectionArtworkFields, type ConnectionArtwork } from '@aibert/model-providers/branding';
+import type { ProviderPickerModel } from '@aibert/device-link';
 import { createLogger } from '../logger.js';
-import { mediaErrorForLog } from '../cindy-media/mediaRequestLog.js';
+import { mediaErrorForLog } from '../local-media/mediaRequestLog.js';
 
 import {
   buildRegistry,
@@ -28,11 +28,11 @@ import {
   type Provider,
   isCustomRoutedProvider,
   isProviderDisabled,
-  isCindyDistributedProvider,
-  isCindyAutoModelId,
+  isAIbertDistributedProvider,
+  isAIbertAutoModelId,
   providerCatalogId,
   type AgentKind,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 const log = createLogger('provider-service');
 
@@ -248,11 +248,11 @@ export function createProviderService(deps: ProviderServiceDeps): ProviderServic
         for (const p of deferred) {
           // Saved Auto choices can move between Cindy-distributed sources. Preserve just
           // their membership for relocation, without reading credentials or publishing routes.
-          if (isCindyDistributedProvider(p)) autoSourceIdentities.push({
+          if (isAIbertDistributedProvider(p)) autoSourceIdentities.push({
             id: p.id, name: p.name, source: p.source, agents: p.agents, auth: { method: p.auth.method },
             routing: {}, connected: false, suspended: true,
             models: Object.fromEntries(p.agents.map(agent => [agent,
-              p.models[agent]?.filter(m => isCindyAutoModelId(m.id)).map(m => ({
+              p.models[agent]?.filter(m => isAIbertAutoModelId(m.id)).map(m => ({
                 id: m.id, name: m.name, efforts: m.efforts, defaultEffort: m.defaultEffort, contextWindow: m.contextWindow,
                 defaultEnabled: m.defaultEnabled, availability: m.availability,
               })) ?? [],

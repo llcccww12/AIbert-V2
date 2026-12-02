@@ -8,7 +8,7 @@
  * 而非平行实现(避免逻辑漂移)。
  */
 
-import { projectPersistedAgentFacingUserText } from '@cindy/maker-shared/agent-input-projection';
+import { projectPersistedAgentFacingUserText } from '@aibert/maker-shared/agent-input-projection';
 import { isSyntheticTriggerText } from '../shared/interruptedTurn.js';
 
 /** 输出硬上限(字符)——与 prompt 长档上限相同(≤26 字)。实测模型(haiku/mini)

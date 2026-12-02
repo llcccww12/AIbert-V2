@@ -10,7 +10,7 @@
 
 import { randomBytes } from 'node:crypto';
 
-import { normalizeDiscordChannelAccess } from '@cindy/im';
+import { normalizeDiscordChannelAccess } from '@aibert/im';
 
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../appSessionState.js';
 import { desktopMakerLogger } from '../../maker-host/logger-adapter.js';

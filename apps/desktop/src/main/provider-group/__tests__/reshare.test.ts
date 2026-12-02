@@ -2,7 +2,7 @@
  * 供应商组的转分享(组所在电脑这一边，provider-sharing.md §4.3)：组里有分享来的电脑、组所在的供应商又分享给了别人时，
  * 把分享的人整体报给那台，按那台回来的结果决定能不能分给这个人；没问到之前一律当作没同意。
  */
-import type { ProviderShareOwned, RemoteAgentCaps } from '@cindy/device-link';
+import type { ProviderShareOwned, RemoteAgentCaps } from '@aibert/device-link';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ProviderGroupConfig, ProviderGroupMember } from '../../../shared/providerGroup';

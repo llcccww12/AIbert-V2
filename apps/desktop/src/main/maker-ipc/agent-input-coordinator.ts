@@ -1,11 +1,11 @@
 import type { ClaimedOversizedInput } from './contextOverflowRollover.js';
 import { ACCEPTED_ATTACHMENT_REPLAY } from './attachmentReplay.js';
-import { parseOutputLimitDetails, type OutputLimitDetails } from '@cindy/maker-shared';
+import { parseOutputLimitDetails, type OutputLimitDetails } from '@aibert/maker-shared';
 import { FORWARDED_REQUEST_RECEIPT, verifiedOwnerRequestText, type ForwardedRequestSource } from '../../shared/forwardedRequest.js';
 import { TELEGRAM_QUESTION_ORIGIN, telegramQuestionAnswerOrigin, inheritTelegramQuestionRetry } from './telegramQuestionReply.js';
-import type { Session } from '@cindy/maker-core';
-import { ACP_IMAGE_PROMPT_TOO_LARGE, TurnDispatchRejectedError } from '@cindy/maker-core';
-import { ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
+import { ACP_IMAGE_PROMPT_TOO_LARGE, TurnDispatchRejectedError } from '@aibert/maker-core';
+import { ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT } from '@aibert/maker-core';
 import { getDeviceLinkInvokeContext } from '../device-link/invoke-context.js';
 import { assertSharedTaskQueueMutation } from './sharedTaskInput.js';
 import { acceptTaskActionRecoveryCopy, assertTaskActionCurrent, bindTaskActionInput, combineInputGuards, hasTaskActionAuthorization, taskActionRevocationCode, taskActionInputGuard, TASK_ACTION_INPUT_GUARD } from './taskActionAuthorization.js';
@@ -46,11 +46,11 @@ import { isIpcError } from '../../shared/ipc-errors.js';
  * 它只提交 intent payload；排序、投递模式、回滚和持久化由本模块决定。
  */
 
-import { parseAgentErrorCode, redactSensitiveText } from '@cindy/maker-shared/error-redaction';
-import { isUnsupportedResponsesImageErrorPayload } from '@cindy/responses-chat-bridge';
+import { parseAgentErrorCode, redactSensitiveText } from '@aibert/maker-shared/error-redaction';
+import { isUnsupportedResponsesImageErrorPayload } from '@aibert/responses-chat-bridge';
 import { isPiImageInputUnsupportedError } from '../../shared/inputError.js';
 import { isAccountUsageLimitError } from './usageLimitAutoResume.js';
-import { parseGeminiInputRateLimit } from '@cindy/maker-shared/error-redaction';
+import { parseGeminiInputRateLimit } from '@aibert/maker-shared/error-redaction';
 import type { UsageLimitRecoverySnapshot } from './usageLimitRecoveryStore.js';
 import { createLogger } from '../logger.js';
 import { AUTO_BRIDGE_BATCH_HEADER_RESERVE, AUTO_BRIDGE_BATCH_MAX_CHARS, AUTO_BRIDGE_BATCH_MAX_ITEMS, AUTO_BRIDGE_BATCH_SEPARATOR, autoBridgeReportCount, buildOrcaAutoBridgeBatch, isOrcaAutoBridgeQueueItem, sameAutoBridgeDispatchOptions } from './orcaAutoBridgeBatch.js';
@@ -59,7 +59,7 @@ import type { createMessage as createDbMessage } from '../localDb/ipc/messages.j
 import { REPLY_QUOTE_SOURCE_CONTENT } from './chatReplyQuoteNote.js';
 import type { touchUserSendInDb } from '../localDb/ipc/sessions.js';
 import type { AgentInputQueueSnapshotItem, AgentInputQueueSnapshotState } from '../localDb/agentInputQueueSnapshots.js';
-import type { UnsentInput, UnsentInputMutation } from '@cindy/device-link';
+import type { UnsentInput, UnsentInputMutation } from '@aibert/device-link';
 import type { QueuedAttachmentReceipt } from './queuedAttachmentOwnership.js';
 import {
   codexReconnectRecoveryNote,
@@ -108,10 +108,10 @@ import {
   USAGE_LIMIT_RESET_AUTO_RESUME_REASON,
 } from '../../shared/agentInputQueue.js';
 import { CONTINUE_AFTER_ERROR_PROMPT, syntheticTriggerKind } from '../../shared/interruptedTurn.js';
-import { isSyntheticTriggerText } from '@cindy/maker-shared/synthetic-trigger';
+import { isSyntheticTriggerText } from '@aibert/maker-shared/synthetic-trigger';
 import { attachSessionReferenceMetadata } from '../../shared/sessionReferenceMetadata.js';
-import type { AgentSendToSessionHint } from '@cindy/maker-shared/agent-input-projection';
-import { collectInlineMessageReferenceKeys } from '@cindy/maker-shared/agent-input-projection';
+import type { AgentSendToSessionHint } from '@aibert/maker-shared/agent-input-projection';
+import { collectInlineMessageReferenceKeys } from '@aibert/maker-shared/agent-input-projection';
 import {
   appendRecoveryCheckpointPrompt,
   buildRecoveryCheckpoint,
@@ -247,7 +247,7 @@ function hasRetryableQueuedContent(item: AgentInputQueuedMessage): boolean {
 
 export interface AgentInputSendOpts {
   [ACCEPTED_ATTACHMENT_REPLAY]?: true;
-  readonly [TELEGRAM_QUESTION_ORIGIN]?: import('@cindy/maker-core').SendOrigin;
+  readonly [TELEGRAM_QUESTION_ORIGIN]?: import('@aibert/maker-core').SendOrigin;
   /** Host-proven non-dispatch: retain this input while preparation is retried. */
   onUndispatchedRetry?: () => void;
   /** Main-owned boundary for recovering a send that never reached the supplier. */
@@ -1816,7 +1816,7 @@ export class AgentInputCoordinator {
     };
   }
 
-  /** Main-only inspection view for cindy_helper; never crosses renderer/device-link IPC. */
+  /** Main-only inspection view for aibert_helper; never crosses renderer/device-link IPC. */
   getQueueInspection(sessionId: string): SessionQueueInspectionEntry[] {
     const state = this.getState(sessionId);
     return this.projectQueueInspection(state);
@@ -2822,7 +2822,7 @@ export class AgentInputCoordinator {
   }
 
   /**
-   * Agent-chosen steer (Orca / cindy_helper tools) of either a host-built message or a
+   * Agent-chosen steer (Orca / aibert_helper tools) of either a host-built message or a
    * queued row. The agent picked "steer", so it may pass earlier queued rows, but it must
    * not reopen Stop/pause/recovery/interaction boundaries. The same guard is re-checked
    * just before provider dispatch. A failed ACK can leave the item in a paused queue:

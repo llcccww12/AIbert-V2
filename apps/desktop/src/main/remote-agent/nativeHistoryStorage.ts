@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createReadStream, promises as fs } from 'node:fs';
 import path from 'node:path';
-import { findClaudeSessionJsonl, sanitizeClaudeProjectKey } from '@cindy/maker-core';
+import { findClaudeSessionJsonl, sanitizeClaudeProjectKey } from '@aibert/maker-core';
 import { defaultClaudeConfigDirCandidates } from '../maker-orchestration/claudeTranscriptAnchors';
 import { readBoundClaudeConfigDir } from '../subscription-accounts/store.js';
 import { readCodexThreadStorageReadOnly } from '../maker-host/codex-thread-storage';

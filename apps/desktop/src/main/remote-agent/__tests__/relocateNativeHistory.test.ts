@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { providerShareHostPeer } from '@cindy/device-link';
+import { providerShareHostPeer } from '@aibert/device-link';
 import { createNativeHistoryRelocator } from '../controller/relocateNativeHistory';
 
 const h = vi.hoisted(() => ({ generation: 1, caps: vi.fn(), remote: vi.fn(), transfer: vi.fn(), local: vi.fn(), backup: vi.fn() }));

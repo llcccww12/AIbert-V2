@@ -12,12 +12,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { registerSendToSessionTool, XdtHelperToolRegistry, type SendToSessionCallback } from '@cindy/mcps';
+import { registerSendToSessionTool, XdtHelperToolRegistry, type SendToSessionCallback } from '@aibert/mcps';
 import { sessionQueueOriginForDispatcher } from '../../maker-ipc/sessionControlService';
 import { buildSessionCreatedBy, serializeSessionCreatedBy } from '../../../shared/sessionOrigin';
-import type { RemoteAgentKind } from '@cindy/device-link';
+import type { RemoteAgentKind } from '@aibert/device-link';
 import { ScriptTarget, transpileModule } from 'typescript';
-import type { AgentEvent, AgentSessionHandle } from '@cindy/maker-core';
+import type { AgentEvent, AgentSessionHandle } from '@aibert/maker-core';
 import { expect, vi } from 'vitest';
 import {
   createMakerSendTransaction,
@@ -28,11 +28,11 @@ import { createAgentSwitchBoundaryInsert } from '../../maker-ipc/agentSwitchDeps
 import { relocateForFreshStart } from '../../maker-ipc/sessionAgentSwitchHandler';
 import { withSharedSessionResumeRecovery } from '../../maker-ipc/sharedSessionResumeRecovery';
 import { isProviderShareAgentDeviceId, providerShareIdOfAgentDeviceId } from '../../../shared/providerShare';
-import { RuntimePluginControlError } from '../../cindy-brain/runtimeControl';
-import { SessionCreationCleanupPendingError } from '@cindy/maker-core';
+import { RuntimePluginControlError } from '../../plugin-runtime/runtimeControl';
+import { SessionCreationCleanupPendingError } from '@aibert/maker-core';
 
 import { createAcpLeadBriefingHandoff, prepareAcpRoleBriefingForStart } from '../../maker-ipc/orcaSessionStartOptions';
-import { resolveAgentSendToSessionHint } from '@cindy/maker-shared/agent-input-projection';
+import { resolveAgentSendToSessionHint } from '@aibert/maker-shared/agent-input-projection';
 import { dbToMakerEngineKind } from '../../../shared/agentKindConversion.js';
 import { applySessionRuntimeOverrideForStart } from '../../maker-ipc/sessionRuntimeControl.js';
 import type { ContextOverflowRolloverDeps } from '../../maker-ipc/contextOverflowRollover.js';

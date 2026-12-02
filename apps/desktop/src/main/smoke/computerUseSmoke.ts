@@ -12,7 +12,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { createComputerMcpServer } from '@cindy/mcps/computer';
+import { createComputerMcpServer } from '@aibert/mcps/computer';
 import { cleanupComputerDriverSession, getComputerMcpDeps } from '../mcp-integrations/computer.desktop.js';
 import { createLogger } from '../logger.js';
 import { windowStateElements } from './windowStateElements.js';
@@ -51,7 +51,7 @@ export async function runComputerUseSmokeIfRequested(mainWindow?: BrowserWindow)
     checks.push(message);
   };
   try {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-cua-smoke-'));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-cua-smoke-'));
     if (process.platform === 'darwin') {
       const { stdout } = await promisify(execFile)(
         '/usr/sbin/ioreg',

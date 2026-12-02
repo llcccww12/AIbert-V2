@@ -1,4 +1,4 @@
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 import type { RegionalMoney } from '../../shared/regionalMoney.js';
 
 export type SharedTurnValue = Pick<RegionalMoney, 'amount' | 'currency'>;

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { RemoteResourceBlock, RemoteResourceChangedPayload } from '@cindy/device-link';
+import type { RemoteResourceBlock, RemoteResourceChangedPayload } from '@aibert/device-link';
 
 /** Matches the Host's PR status cache TTL (PrStatusService default 60s). */
 export const PLUGIN_RESOURCE_PR_REFRESH_MS = 60_000;
@@ -9,7 +9,7 @@ export const MAX_PLUGIN_RESOURCE_CACHE_ENTRIES = 256;
 export const MAX_PLUGIN_RESOURCE_CACHE_BYTES = 4 * 1024 * 1024;
 
 /** Cold-start disk persistence bounds (lightweight non-mail cards only, well inside Android's 6 MiB AsyncStorage cap). */
-const STORAGE_KEY_PREFIX = 'cindy.mobile.pluginResultCard.v1.';
+const STORAGE_KEY_PREFIX = 'aibert.mobile.pluginResultCard.v1.';
 export const MAX_PERSISTED_CARD_ENTRIES = 120;
 export const MAX_PERSISTED_CARD_BYTES = 256 * 1024;
 export const MAX_PERSISTED_CARD_ENTRY_BYTES = 16 * 1024;

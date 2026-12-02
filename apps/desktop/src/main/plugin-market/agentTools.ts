@@ -1,4 +1,4 @@
-import type { GhostInstallConsentPrompt } from '../cindy-brain/ghostInstallConsent.js';
+import type { GhostInstallConsentPrompt } from '../plugin-runtime/ghostInstallConsent.js';
 import type { PluginMarketService } from './service.js';
 import { type PluginMarketItem } from '../../shared/pluginMarket.js';
 import { deliveryNamespaceFields } from '../../shared/pluginIdentity.js';

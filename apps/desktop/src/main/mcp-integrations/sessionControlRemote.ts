@@ -2,16 +2,16 @@ import {
   DeviceLinkError,
   DL_SESSION_HANDOFF_CHANNEL,
   type InvokeResultPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type {
   AgentKind,
   Effort,
   PermissionMode,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type {
   SessionQueuedMessageEntry,
   SessionRuntimeSnapshot,
-} from '@cindy/mcps';
+} from '@aibert/mcps';
 import type { CapturedAgentRequest } from '../maker-ipc/forwardedRequest.js';
 import {
   issueRemoteTaskActionReceipt,

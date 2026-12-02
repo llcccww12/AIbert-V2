@@ -44,8 +44,8 @@ describe('self-host native OTA build contract', () => {
     expect(patched.get(android + 'loader/LoaderTask.kt')).toContain('.observeEmbedded(embeddedUpdate)');
     expect(patched.get(android + 'procedures/FetchUpdateProcedure.kt')).toContain('loadUpdateWithId(availableUpdate.id)');
     expect(patched.get('ios/EXUpdates/Procedures/FetchUpdateProcedure.swift')).toContain('self.database.update(withId: update.updateId');
-    expect(patched.get(android + 'errorrecovery/ErrorRecoveryHandler.kt')).toContain('if (cindyActive) super.dispatchMessage(msg)');
-    expect(patched.get('ios/EXUpdates/Procedures/StartupProcedure.swift')).toContain('errorRecovery.cindyRetire()');
+    expect(patched.get(android + 'errorrecovery/ErrorRecoveryHandler.kt')).toContain('if (aibertActive) super.dispatchMessage(msg)');
+    expect(patched.get('ios/EXUpdates/Procedures/StartupProcedure.swift')).toContain('errorRecovery.aibertRetire()');
   });
   it('assembles an isolated source dependency without changing shared node_modules', () => {
     const directory = mkdtempSync(join(tmpdir(), 'cindy-ota-adapter-'));
@@ -54,7 +54,7 @@ describe('self-host native OTA build contract', () => {
     const original = readFileSync(join(packageRoot, 'ios/EXUpdates/UpdatesModule.swift'), 'utf8');
     const destination = plugin.prepareAdapter(process.cwd(), directory);
     for (const [file, source] of patched) expect(readFileSync(join(destination, file), 'utf8')).toBe(source);
-    expect(readFileSync(join(destination, 'ios/EXUpdates/CindyOtaJournal.swift'), 'utf8')).toContain('maximumAttempts = 2');
+    expect(readFileSync(join(destination, 'ios/EXUpdates/AIbertOtaJournal.swift'), 'utf8')).toContain('maximumAttempts = 2');
     expect(readFileSync(join(packageRoot, 'ios/EXUpdates/UpdatesModule.swift'), 'utf8')).toBe(original);
     expect(plugin.prepareAdapter(process.cwd(), directory)).toBe(destination);
     expect(readFileSync(join(packageRoot, 'ios/EXUpdates/UpdatesModule.swift'), 'utf8')).toBe(original);
@@ -62,7 +62,7 @@ describe('self-host native OTA build contract', () => {
   it('does not overwrite an unrelated directory', () => {
     const directory = mkdtempSync(join(tmpdir(), 'cindy-ota-unowned-'));
     directories.push(directory);
-    const destination = join(directory, 'cindy-selfhost-expo-updates');
+    const destination = join(directory, 'aibert-selfhost-expo-updates');
     mkdirSync(destination);
     writeFileSync(join(destination, 'user-file.txt'), 'keep');
     expect(() => plugin.prepareAdapter(process.cwd(), directory)).toThrow();

@@ -153,13 +153,13 @@ describe.each(['claude-code', 'pi', 'codex'] as const)('%s terminal-aligned asyn
       s.ask();
       s.resolvers[0](answer);
       await vi.waitFor(() => expect(s.handle.steer).toHaveBeenCalledOnce());
-      expect(JSON.stringify(vi.mocked(s.handle.steer).mock.calls[0])).not.toContain('<cindy_question_context>');
+      expect(JSON.stringify(vi.mocked(s.handle.steer).mock.calls[0])).not.toContain('<aibert_question_context>');
       s.ask();
       s.end();
       await flush();
       s.resolvers[1](answer);
       await vi.waitFor(() => expect(s.handle.send).toHaveBeenCalledTimes(2));
-      expect(JSON.stringify(vi.mocked(s.handle.send).mock.calls[1])).toContain('<cindy_question_context>');
+      expect(JSON.stringify(vi.mocked(s.handle.send).mock.calls[1])).toContain('<aibert_question_context>');
       expect(JSON.stringify(vi.mocked(s.handle.send).mock.calls[1])).toContain('Both');
     } finally { await s.session.close(); }
   });

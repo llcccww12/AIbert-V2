@@ -34,11 +34,11 @@ import {
   formatAgentTaskTitle,
   type SubagentRecentActivity,
   type SubagentToolActivityStatus,
-} from '@cindy/maker-shared/agent-task';
-import { normalizeDisplayCommand } from '@cindy/maker-shared/command-display';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
-import { basenameRemotePath } from '@cindy/maker-shared/file-preview';
-import { isLikelyInternalThreadId } from '@cindy/maker-shared/tool-use-descriptor';
+} from '@aibert/maker-shared/agent-task';
+import { normalizeDisplayCommand } from '@aibert/maker-shared/command-display';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
+import { basenameRemotePath } from '@aibert/maker-shared/file-preview';
+import { isLikelyInternalThreadId } from '@aibert/maker-shared/tool-use-descriptor';
 
 import { stripTerminalControlSequences } from '../shared/terminal-output.js';
 import { displayCommandForCommandExecution } from './command-display.js';

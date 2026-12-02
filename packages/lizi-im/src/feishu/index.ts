@@ -904,7 +904,7 @@ export class FeishuIM extends BaseIM implements ChannelIM {
     return outbound.removeReaction(messageId, reactionId);
   }
 
-  // ── Agent 直通 Open API(cindy_feishu_bot 轮次内工具) ──────────────────────
+  // ── Agent 直通 Open API(aibert_feishu_bot 轮次内工具) ──────────────────────
   // 都在本实例作用域里跑(构造器包了 runInScope): 伙伴自有连接调到的是它自己的
   // client, 不会串到设置页那份。目标 chat / message 由桌面侧逐轮作用域钉死。
 

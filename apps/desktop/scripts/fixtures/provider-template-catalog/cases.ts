@@ -1,5 +1,5 @@
 import retainedDeepSeek from '../../../src/renderer/__tests__/fixtures/deepseek-retained-catalog.json';
-import { BUNDLED_CATALOG, parseCatalog } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, parseCatalog } from '@aibert/model-providers';
 // Enumerate the live bundled catalog; adding a template automatically adds browser cases.
 export const presets = BUNDLED_CATALOG.presets ?? [];
 export const deployments = ['sub2api', 'litellm', 'lmstudio', 'llamacpp', 'vllm'];

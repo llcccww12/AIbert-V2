@@ -3,12 +3,12 @@ import type { ViewInstance } from 'react-native';
 /**
  * 群正文按需启用富文本和 HTTP(S) 链接；其它回看入口保持轻量，本人消息保留原文。
  */
-import { botGroupBodyParts } from '@cindy/maker-shared/botGroupPresentation';
-import type { BotGroupAuthorKind } from '@cindy/maker-shared/botGroupChat';
+import { botGroupBodyParts } from '@aibert/maker-shared/botGroupPresentation';
+import type { BotGroupAuthorKind } from '@aibert/maker-shared/botGroupChat';
 import { memo, useContext, useId, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActionSheetIOS, Alert, Linking, Pressable, Platform, ScrollView, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent, type StyleProp, type TextStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { tokenizeInlineMath } from '@cindy/maker-shared/math-markdown';
+import { tokenizeInlineMath } from '@aibert/maker-shared/math-markdown';
 import { groupExternalLinkDisplay, groupExternalLinkText } from './groupExternalLinkDisplay';
 import { playHaptic } from '@/platform/haptics';
 import { copyMessageText } from './messageActions';
@@ -17,8 +17,8 @@ import { HighlightedCodeText } from './HighlightedCodeText';
 import { MarkdownBlockCopyButton } from './MarkdownBlockCopyButton';
 import { MermaidDiagramWebView } from './mermaidWebView';
 import { MathFormulaWebView } from './mathWebView';
-import { hasRichAnswer } from '@cindy/maker-shared/rich-answer';
-import type { BotGroupTextSegment } from '@cindy/maker-shared/botGroupMentions';
+import { hasRichAnswer } from '@aibert/maker-shared/rich-answer';
+import type { BotGroupTextSegment } from '@aibert/maker-shared/botGroupMentions';
 import { Text } from '@/components/AppText';
 import { MarkdownSelectableText, MarkdownSelectableSpan } from './MarkdownSelectableText';
 import { fontWeight, monoFont, useThemedStyles, type ThemeColors } from '@/theme';

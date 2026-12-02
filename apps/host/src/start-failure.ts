@@ -1,4 +1,4 @@
-import { AuthApiError } from '@cindy/auth-client';
+import { AuthApiError } from '@aibert/auth-client';
 import { isDefinitiveRefreshError } from '../../desktop/src/main/authRefreshError.js';
 import { OwnerDatabaseError } from '../../desktop/src/main/localDb/startupCore.js';
 import type { HostStartFailureReason } from '../../desktop/src/shared/hostStartFailure.js';

@@ -2305,7 +2305,7 @@ registerColor('md-strong-fg', {
   light: 'inherit',
   dark: 'inherit',
 }, 'Markdown 加粗文字色(默认继承容器文字色)');
-registerColor('border-default', GENERATED_DEFAULTS["border-default"], 'docs/design-rules/cindy-design-system.md Board 1px 边框');
+registerColor('border-default', GENERATED_DEFAULTS["border-default"], 'docs/design-rules/aibert-design-system.md Board 1px 边框');
 registerColor('border-default-hsl', GENERATED_DEFAULTS["border-default-hsl"], 'Board HSL 形式');
 registerColor('border-shadcn-hsl', GENERATED_DEFAULTS["border-shadcn-hsl"], 'shadcn input/border HSL');
 registerColor('border-transparent-mixed', GENERATED_DEFAULTS["border-transparent-mixed"], 'Light transparent / dark board border');
@@ -2385,10 +2385,10 @@ registerColor('titlebar-border', GENERATED_DEFAULTS["titlebar-border"], 'Light B
 registerColor('titlebar-icon', GENERATED_DEFAULTS["titlebar-icon"], 'Stone #737373');
 registerColor('titlebar-button-hover', GENERATED_DEFAULTS["titlebar-button-hover"], 'Light Gray #e5e5e5');
 registerColor('titlebar-control-hover', GENERATED_DEFAULTS["titlebar-control-hover"], 'Light Gray #e5e5e5');
-registerColor('splash-bg', GENERATED_DEFAULTS["splash-bg"], 'Light Surface #f8f8f6 — docs/design-rules/cindy-design-system.md layer system (high-precision HSL for exact hex match)');
-registerColor('splash-text', GENERATED_DEFAULTS["splash-text"], 'Stone #737373 — docs/design-rules/cindy-design-system.md secondary text');
-registerColor('splash-text-muted', GENERATED_DEFAULTS["splash-text-muted"], 'Warm Gray #a39e98 — docs/design-rules/cindy-design-system.md muted text');
-registerColor('splash-text-destructive', GENERATED_DEFAULTS["splash-text-destructive"], 'Near Black #262626 — docs/design-rules/cindy-design-system.md max emphasis (grayscale)');
+registerColor('splash-bg', GENERATED_DEFAULTS["splash-bg"], 'Light Surface #f8f8f6 — docs/design-rules/aibert-design-system.md layer system (high-precision HSL for exact hex match)');
+registerColor('splash-text', GENERATED_DEFAULTS["splash-text"], 'Stone #737373 — docs/design-rules/aibert-design-system.md secondary text');
+registerColor('splash-text-muted', GENERATED_DEFAULTS["splash-text-muted"], 'Warm Gray #a39e98 — docs/design-rules/aibert-design-system.md muted text');
+registerColor('splash-text-destructive', GENERATED_DEFAULTS["splash-text-destructive"], 'Near Black #262626 — docs/design-rules/aibert-design-system.md max emphasis (grayscale)');
 registerColor('splash-fade-duration', GENERATED_DEFAULTS["splash-fade-duration"], 'Titlebar — Ollama layer system (Light) Light only in source CSS; dark mode inherits the root value.');
 registerColor('splash-fade-easing', GENERATED_DEFAULTS["splash-fade-easing"], 'Titlebar — Ollama layer system (Light) Light only in source CSS; dark mode inherits the root value.');
 registerColor('destructive', GENERATED_DEFAULTS["destructive"], 'Titlebar — Ollama layer system (Light)');
@@ -2428,8 +2428,8 @@ registerColor('search-match-active-bg', GENERATED_DEFAULTS["search-match-active-
 registerColor('search-match-active-fg', GENERATED_DEFAULTS["search-match-active-fg"], 'Current search match text and outline on the gold fill');
 
 // UpdateBanner — Relaunch button (White Pill variant)
-registerColor('update-btn-border', GENERATED_DEFAULTS["update-btn-border"], 'Border Light — per docs/design-rules/cindy-design-system.md White Pill');
-registerColor('update-btn-text', GENERATED_DEFAULTS["update-btn-text"], 'Button Text Dark — per docs/design-rules/cindy-design-system.md White Pill');
+registerColor('update-btn-border', GENERATED_DEFAULTS["update-btn-border"], 'Border Light — per docs/design-rules/aibert-design-system.md White Pill');
+registerColor('update-btn-text', GENERATED_DEFAULTS["update-btn-text"], 'Button Text Dark — per docs/design-rules/aibert-design-system.md White Pill');
 registerColor('update-btn-hover', GENERATED_DEFAULTS["update-btn-hover"], 'Alpha-blended overlay — intentionally not an HSL token; needs transparency over variable backgrounds');
 // Fill background for the relaunch pill. Default themes keep the classic
 // transparent-outline White Pill (transparent → border+text define the shape);
@@ -2469,7 +2469,7 @@ registerColor('welcome-text', GENERATED_DEFAULTS["welcome-text"], 'Stone #737373
 // (= PR #104 白底机制在 cindy-light 下的实际渲染值)。2026-07-20 的
 // 「消费 var(--surface)」改判作废——var(--surface) 随主题,cindy-dark 下取
 // #2A2828,登录页背景变深且与 slogan #2A2828 同色隐形(沙盒手测 MT-1/2/5)。
-// 2026-10-01 对齐 CINDY 皮肤页底:#2571 把 cindy-light/cindy-dark 的 surface 改为
+// 2026-10-01 对齐 CINDY 皮肤页底:#2571 把 cindy-light/aibert-dark 的 surface 改为
 // #F2F2ED / #181818 时登录链路按豁免族未跟进,登录前后背景色不一致;本 token 同步为
 // 这两个值,仍写固定值而非 var(--surface),扩展主题照旧不染色登录页。
 registerColor('login-bg-base', GENERATED_DEFAULTS["login-bg-base"], 'Login — 画布底(亮色 #F2F2ED / 暗色 #181818,与 CINDY 皮肤页底 surface 同值、固定不随扩展主题;纯平,红渐变两层随 PR#104 拍板撤除,暗色沿用纯平口径)');
@@ -2652,7 +2652,7 @@ registerColor('bot-avatar-graphite-bg', GENERATED_DEFAULTS["bot-avatar-graphite-
 // 作用域严格限定为伙伴列表的未读徽标与待办点,不得外溢到别的徽标、状态点或表面。
 registerColor('bot-unread-bg', GENERATED_DEFAULTS["bot-unread-bg"], '伙伴列表未读徽标底色 — IM 未读语义(登记例外,theme-invariant;× bot-unread-fg = 4.53:1)');
 registerColor('bot-unread-fg', GENERATED_DEFAULTS["bot-unread-fg"], '伙伴列表未读徽标前景 — 恒白(不能借 accent-pure-cta-fg:那个会在 Dark 翻成黑)');
-registerColor('chat-input-chip-bg', GENERATED_DEFAULTS["chat-input-chip-bg"], 'Light Gray — docs/design-rules/cindy-design-system.md Chip');
+registerColor('chat-input-chip-bg', GENERATED_DEFAULTS["chat-input-chip-bg"], 'Light Gray — docs/design-rules/aibert-design-system.md Chip');
 registerColor('chat-input-chip-border', GENERATED_DEFAULTS["chat-input-chip-border"], 'Board — 1px outline');
 registerColor('chat-input-chip-text', GENERATED_DEFAULTS["chat-input-chip-text"], 'Near Black');
 registerColor('chat-input-chip-icon', GENERATED_DEFAULTS["chat-input-chip-icon"], 'Near Black');
@@ -2754,7 +2754,7 @@ registerColor('perm-bypass-selected-text', GENERATED_DEFAULTS["perm-bypass-selec
 // Folder picker
 registerColor('folder-picker-bg', GENERATED_DEFAULTS["folder-picker-bg"], 'Card');
 registerColor('folder-picker-border', GENERATED_DEFAULTS["folder-picker-border"], 'Board');
-registerColor('folder-item-hover', GENERATED_DEFAULTS["folder-item-hover"], 'Light Gray — docs/design-rules/cindy-design-system.md Chip');
+registerColor('folder-item-hover', GENERATED_DEFAULTS["folder-item-hover"], 'Light Gray — docs/design-rules/aibert-design-system.md Chip');
 registerColor('folder-item-name', GENERATED_DEFAULTS["folder-item-name"], 'Near Black');
 registerColor('folder-item-path', GENERATED_DEFAULTS["folder-item-path"], 'Stone');
 registerColor('folder-item-icon', GENERATED_DEFAULTS["folder-item-icon"], 'Stone');
@@ -2864,7 +2864,7 @@ registerColor('quota-bar-crit', GENERATED_DEFAULTS["quota-bar-crit"], 'Claude �
 registerColor('quota-bar-track', GENERATED_DEFAULTS["quota-bar-track"], 'Claude 额度条轨道(alias 到中性 chip 表面)');
 
 // Running Status Bar (F-SDK-3)
-registerColor('status-bar-accent', GENERATED_DEFAULTS["status-bar-accent"], 'Thinking Orange — docs/design-rules/cindy-design-system.md');
+registerColor('status-bar-accent', GENERATED_DEFAULTS["status-bar-accent"], 'Thinking Orange — docs/design-rules/aibert-design-system.md');
 // 状态徽章前景(§7 必炸点):橙底(status-bar-accent #FF6600)深字。
 // 此前橙徽章借用 accent-pure-cta-fg(白字)→ #FFFFFF×#FF6600=2.94:1 不达标;
 // 拆独立 token 走深字(=text-primary/text-primary-inv),× status-bar-accent ≥4.5:1。
@@ -2974,7 +2974,7 @@ registerColor('settings-integration-avatar-bg', GENERATED_DEFAULTS["settings-int
 registerColor('settings-integration-avatar-border', GENERATED_DEFAULTS["settings-integration-avatar-border"], 'Hairline');
 registerColor('settings-integration-avatar-icon', GENERATED_DEFAULTS["settings-integration-avatar-icon"], 'Mono Google G');
 registerColor('settings-integration-subtitle', GENERATED_DEFAULTS["settings-integration-subtitle"], 'Stone — email / "Not connected"');
-registerColor('settings-integration-warning', GENERATED_DEFAULTS["settings-integration-warning"], 'Thinking Orange — "Reconnect required" (docs/design-rules/cindy-design-system.md §2 sanctioned brand orange)');
+registerColor('settings-integration-warning', GENERATED_DEFAULTS["settings-integration-warning"], 'Thinking Orange — "Reconnect required" (docs/design-rules/aibert-design-system.md §2 sanctioned brand orange)');
 
 // Remote SSH host status dot — semantic colors (sanctioned exception to the
 // "no hue" rule for this widget specifically: user explicitly asked for
@@ -2987,7 +2987,7 @@ registerColor('remote-status-progress', GENERATED_DEFAULTS["remote-status-progre
 registerColor('remote-status-failed', GENERATED_DEFAULTS["remote-status-failed"], 'Status — connect failed (red)');
 
 // 会话状态点(AttentionDot / 列表行右槽 / 灵动岛)三态语义色 —— 同 remote-status 走
-// docs/design-rules/cindy-design-system.md §2 "小状态点 hue 豁免":跨主题同色,靠位置高对比区分。
+// docs/design-rules/aibert-design-system.md §2 "小状态点 hue 豁免":跨主题同色,靠位置高对比区分。
 // 全端统一色表(与灵动岛 native 对齐):running=Thinking Orange(status-bar-accent)、
 // awaiting=TapTap 蓝、error=红、完成未读=绿。
 registerColor('card-status-awaiting', GENERATED_DEFAULTS["card-status-awaiting"], '状态点 — 待用户回复/选择 (设计定稿 2026-07-17 #19D2C1,取代 #00D9C5 冻结红线;light/dark 同值)');
@@ -3063,13 +3063,13 @@ registerColor('plan-action-approve-icon-fg', GENERATED_DEFAULTS["plan-action-app
 registerColor('plan-min-title', GENERATED_DEFAULTS["plan-min-title"], 'Minimized bar');
 registerColor('plan-min-icon', GENERATED_DEFAULTS["plan-min-icon"], 'Minimized bar');
 
-// History bubbles (FP-8) — grayscale per docs/design-rules/cindy-design-system.md
+// History bubbles (FP-8) — grayscale per docs/design-rules/aibert-design-system.md
 registerColor('plan-bubble-badge-bg', GENERATED_DEFAULTS["plan-bubble-badge-bg"], 'Light Gray chip');
 registerColor('plan-bubble-badge-text', GENERATED_DEFAULTS["plan-bubble-badge-text"], '主文字 — badge 文字随主题(勿接 on-dark 槽位)');
 registerColor('plan-bubble-body-text', GENERATED_DEFAULTS["plan-bubble-body-text"], 'Mid Gray');
 registerColor('plan-bubble-summary-text', GENERATED_DEFAULTS["plan-bubble-summary-text"], 'Stone');
 registerColor('color-primary', GENERATED_DEFAULTS["color-primary"], '= foreground');
-registerColor('color-neutral-300', GENERATED_DEFAULTS["color-neutral-300"], 'History bubbles (FP-8) — grayscale per docs/design-rules/cindy-design-system.md');
+registerColor('color-neutral-300', GENERATED_DEFAULTS["color-neutral-300"], 'History bubbles (FP-8) — grayscale per docs/design-rules/aibert-design-system.md');
 registerColor('color-neutral-400', GENERATED_DEFAULTS["color-neutral-400"], 'Silver');
 registerColor('color-error-600', GENERATED_DEFAULTS["color-error-600"], 'Danger');
 registerColor('color-error-700', GENERATED_DEFAULTS["color-error-700"], 'Danger hover');

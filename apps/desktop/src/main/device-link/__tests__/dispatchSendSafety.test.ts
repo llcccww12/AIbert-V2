@@ -26,7 +26,7 @@ import {
   CONTROLLER_CAPABILITY_TOOL_RESULT_EVENT_TEXT_OPTIONAL_V1,
   CONTROLLER_CAPABILITY_TOOL_RESULT_LIVE_LIMIT_V1,
   CONTROLLER_CAPABILITY_TOOL_USE_EVENT_INPUT_OPTIONAL_V1,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { versionMessageBody } from '../sessionMessageReuse';
 import { createIpcError } from '../../../shared/ipc-errors';
 import { encodeHistoryViewDelta } from '../historyViewDelta';
@@ -60,7 +60,7 @@ import { setRemoteBotSessionLookup } from '../remoteBotSessionBoundary';
 import { botDeleteResponse } from '../../localDb/ipc/botRemoteSettingsResource';
 import { currentDbRpcAdmissionClass } from '../../localDb/client/rpcAdmission';
 import { getDeviceLinkInvokeContext } from '../invoke-context';
-import { HistoryViewController, type HistoryViewPage, type HistoryMessageSource } from '@cindy/maker-shared/message-window';
+import { HistoryViewController, type HistoryViewPage, type HistoryMessageSource } from '@aibert/maker-shared/message-window';
 import * as subscriptions from '../subscriptions';
 import { setHistoryWorkPageReader } from '../historyViewPush';
 
@@ -237,7 +237,7 @@ describe('negotiated mobile tool projection', () => {
       subscriptions.subscribe('limit-only', ['session:s1'], 'limit-only', [CONTROLLER_CAPABILITY_TOOL_RESULT_LIVE_LIMIT_V1]);
       const log = '编译输出 line\n'.repeat(30_000);
       const card = JSON.stringify({ xdt_card_id: 'card-1', ok: true, rows: 'r'.repeat(300_000) });
-      const media = JSON.stringify({ text: 'x'.repeat(300_000), cindy_process_media: [{ kind: 'image', url: 'https://example.com/a.png' }] });
+      const media = JSON.stringify({ text: 'x'.repeat(300_000), aibert_process_media: [{ kind: 'image', url: 'https://example.com/a.png' }] });
       const result = (toolUseId: string, body: string) => ({ sessionId: 's1', persistId: `p-${toolUseId}`, resolvedContent: body,
         event: { type: 'tool_result_full', data: { toolUseId, fullText: body } } });
       const failure = `<tool_use_error>${log}</tool_use_error>`;

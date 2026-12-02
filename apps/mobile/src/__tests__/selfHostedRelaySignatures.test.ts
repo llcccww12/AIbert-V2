@@ -27,8 +27,8 @@ import {
   type Envelope,
   type RelayJoinLink,
   type WsLike,
-} from '@cindy/device-link';
-import { nodeRelayAuthCrypto } from '@cindy/device-link/node-relay-crypto';
+} from '@aibert/device-link';
+import { nodeRelayAuthCrypto } from '@aibert/device-link/node-relay-crypto';
 
 vi.mock('expo-crypto', () => ({ getRandomBytes: (size: number) => new Uint8Array(randomBytes(size)) }));
 

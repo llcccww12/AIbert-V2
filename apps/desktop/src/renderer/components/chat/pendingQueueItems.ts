@@ -1,5 +1,5 @@
-import { isAnsweredAsyncQuestionClientId } from '@cindy/maker-shared/interaction';
-import { insertUnsentInputs } from '@cindy/maker-shared/agent-input-projection';
+import { isAnsweredAsyncQuestionClientId } from '@aibert/maker-shared/interaction';
+import { insertUnsentInputs } from '@aibert/maker-shared/agent-input-projection';
 import type { ChatMessage } from '@/lib/makerChatStore';
 import type { RenderItem } from './messageWorkGroups';
 

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { app } from 'electron';
-import { decodeDiscordLaneUserId } from '@cindy/im';
+import { decodeDiscordLaneUserId } from '@aibert/im';
 import { desktopMakerLogger } from '../../maker-host/logger-adapter';
 import { claimLegacyImPath, ownerScopedImUserDataPath } from '../ownerScopedStorage';
 import { discordWorkingDirectoryLeaf, type DiscordAdapterPorts } from './adapterCore';

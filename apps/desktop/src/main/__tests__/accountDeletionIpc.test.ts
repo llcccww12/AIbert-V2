@@ -1,4 +1,4 @@
-import { AuthApiError, type AccountDeletionStatus } from '@cindy/auth-client';
+import { AuthApiError, type AccountDeletionStatus } from '@aibert/auth-client';
 import { describe, expect, it, vi } from 'vitest';
 
 import {

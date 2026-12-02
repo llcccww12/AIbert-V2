@@ -281,7 +281,7 @@ it('signs live handoff copies and keeps unavailable attachments unsigned', async
   const fs = await import('node:fs');
   const os = await import('node:os');
   const path = await import('node:path');
-  const { GhostHandoffStore } = await import('../../cindy-brain/handoffStore.js');
+  const { GhostHandoffStore } = await import('../../plugin-runtime/handoffStore.js');
   const { createPluginFileAccess } = await import('../pluginFileAccess.js');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ghost-handoff-page-'));
   try {
@@ -321,7 +321,7 @@ it('renews handoff copies on page use and drops the link after 7 unused days', a
   const fs = await import('node:fs');
   const os = await import('node:os');
   const path = await import('node:path');
-  const { GhostHandoffStore } = await import('../../cindy-brain/handoffStore.js');
+  const { GhostHandoffStore } = await import('../../plugin-runtime/handoffStore.js');
   const { createPluginFileAccess } = await import('../pluginFileAccess.js');
   const day = 24 * 60 * 60_000;
   const clock = { now: 0 };

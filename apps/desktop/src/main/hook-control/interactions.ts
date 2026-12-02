@@ -31,10 +31,10 @@
  * 回调承担, 单测直接驱动(规则 14)。
  */
 
-import type { InteractionButton, InteractionRequestPayload } from '@cindy/slack-hook-protocol';
-import type { InteractionDecision, InteractionRequest } from '@cindy/maker-core';
+import type { InteractionButton, InteractionRequestPayload } from '@aibert/slack-hook-protocol';
+import type { InteractionDecision, InteractionRequest } from '@aibert/maker-core';
 import type { SharedPermission } from '../maker-ipc/sharedPermission';
-import { describePermissionAction } from '@cindy/maker-shared/interaction';
+import { describePermissionAction } from '@aibert/maker-shared/interaction';
 import { permissionOutcomeText } from '../im/shared/permissionPresentation';
 import { autoReviewUnavailablePromptLine, permissionPromptDescription } from '../im/shared/autoReviewUnavailablePrompt';
 import { imText } from '../im/shared/imText';

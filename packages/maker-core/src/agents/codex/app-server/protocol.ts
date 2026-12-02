@@ -411,7 +411,7 @@ export interface ThreadResumeParams {
   developerInstructions?: string;
   /**
    * 只恢复 thread 元数据与 live state，不把完整历史塞进单条 NDJSON response。
-   * 历史展示由 Cindy 自己的会话数据负责。
+   * 历史展示由 AIbert 自己的会话数据负责。
    */
   excludeTurns?: boolean;
   [k: string]: unknown;
@@ -840,10 +840,10 @@ export interface TurnDiffUpdatedNotification {
     turnId: string;
     diff: string;
     /**
-     * Cindy 本地字段, app-server 不会发送: 这次累计 diff 超过单行上限, 已由 AppServerHost
+     * AIbert 本地字段, app-server 不会发送: 这次累计 diff 超过单行上限, 已由 AppServerHost
      * 丢弃正文, `diff` 为空串, 只表示「该线程本轮 diff 未知」。
      */
-    cindyOmitted?: 'oversized';
+    aibertOmitted?: 'oversized';
     [k: string]: unknown;
   };
 }

@@ -526,7 +526,7 @@ impl NativeEngine {
         self.reported_hash = self.state_hash();
         result
     }
-    /// `binary-io` builds (lib.rs `cindy_agent_net_io`): in one call, relayed datagrams (`datagrams`: `[link, length]`), stream
+    /// `binary-io` builds (lib.rs `aibert_agent_net_io`): in one call, relayed datagrams (`datagrams`: `[link, length]`), stream
     /// writes (`writes`: `[connection, stream, length]`) and, with `poll`, everything `poll` reads. The bytes are not in the
     /// header: they follow it raw, in the order it lists them, both ways; a datagram or a stream chunk in the poll carries
     /// `len` where `poll` carries base64 `data`. On the phone, base64 and JSON text of stream data cost the JS thread more
@@ -581,7 +581,7 @@ impl NativeEngine {
         } else { Value::Null };
         Ok((json!({"written":written,"poll":poll}), out))
     }
-    /// The engine's own turn, without the application (`native-wait` builds; lib.rs `cindy_agent_net_pump`): read the socket,
+    /// The engine's own turn, without the application (`native-wait` builds; lib.rs `aibert_agent_net_pump`): read the socket,
     /// run the timers, send what is due. Acknowledgements, retransmissions and keepalives no longer wait for the JS thread.
     /// Returns whether the application has something to read with `poll` (stream data or events, a new or changed
     /// connection, a datagram for its relay WebSocket) and in how many milliseconds to call again when nothing arrives.
@@ -879,7 +879,7 @@ impl WaitSlot {
     }
 }
 
-/// Waits for a datagram on the engine's UDP socket from any thread; holds no engine state (lib.rs `cindy_agent_net_wait`).
+/// Waits for a datagram on the engine's UDP socket from any thread; holds no engine state (lib.rs `aibert_agent_net_wait`).
 /// Automatically follows UDP socket rebinds via the shared `WaitSlot`.
 pub struct Waiter {
     slot: Arc<RwLock<WaitSlot>>,

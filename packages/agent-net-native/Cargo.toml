@@ -1,5 +1,5 @@
 [package]
-name = "cindy-agent-net-native"
+name = "aibert-agent-net-native"
 version = "0.0.0"
 edition = "2024"
 license = "Apache-2.0"

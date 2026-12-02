@@ -1,7 +1,7 @@
 import { getResolvedMainLocale, t } from '../i18n.desktop.js';
-import { ingestMedia, supportedMime } from '../cindy-media/ingest.js';
-import { resolveSafe as resolveCindyMediaUrl } from '../cindy-media/blobStore.desktop.js';
-import { materializeTaskImageTextResult } from '../cindy-media/taskImageDelivery.js';
+import { ingestMedia, supportedMime } from '../local-media/ingest.js';
+import { resolveSafe as resolveCindyMediaUrl } from '../local-media/blobStore.desktop.js';
+import { materializeTaskImageTextResult } from '../local-media/taskImageDelivery.js';
 import {
   readImRemoteAutomaticDefaults, readImRemotePermissionModes, readImRemoteProviderRoute,
 } from '../im/remoteProviderRoute.js';

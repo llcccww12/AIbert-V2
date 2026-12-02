@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { InteractionDecision, InteractionRequest } from '@cindy/maker-core';
+import type { InteractionDecision, InteractionRequest } from '@aibert/maker-core';
 
 import { MAKER_PUSH } from './channels.js';
 import { HOST_CONFIRM_TIMEOUT_MS } from './hostConfirmTiming.js';
@@ -60,7 +60,7 @@ export class OrcaWorkerPermissionConfirmBridge {
     const request: Extract<InteractionRequest, { kind: 'permission' }> = {
       kind: 'permission',
       requestId,
-      toolName: copy.action?.toolName ?? 'mcp__cindy_orca__start_team',
+      toolName: copy.action?.toolName ?? 'mcp__aibert_orca__start_team',
       input: copy.action ? structuredClone(copy.action.input) : { worker_permission_mode: 'bypassPermissions' },
       title: copy.title,
       description: copy.description,

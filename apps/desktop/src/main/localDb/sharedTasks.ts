@@ -1,4 +1,4 @@
-import { parseSharedTaskSnapshot, type SharedTaskIdentity, type SharedTaskSnapshot } from '@cindy/device-link';
+import { parseSharedTaskSnapshot, type SharedTaskIdentity, type SharedTaskSnapshot } from '@aibert/device-link';
 import type { DbClient } from './client/DbClient.js';
 import { CLOSE_SHARED_TASKS_FOR_SESSION_SQL, PREPARE_SHARED_TASKS_FOR_SESSION_SQL } from './sharedTaskClosureSql.js';
 

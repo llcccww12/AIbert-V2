@@ -17,7 +17,7 @@ import {
   type ProjectOrderWriteScope,
   type SyncedProjectOrderMode,
   type SyncedProjectOrderSnapshot,
-} from '@cindy/maker-shared/project-order-sync';
+} from '@aibert/maker-shared/project-order-sync';
 import {
   MACHINE_ALL,
   MACHINE_LOCAL,

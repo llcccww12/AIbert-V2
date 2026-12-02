@@ -30,7 +30,7 @@ profile。适合检查任务列表、任务页、消息渲染、深浅色和多�
 
 ## 一套数据，两端共用
 
-正本在 `packages/maker-shared/src/uiMock.ts`（`@cindy/maker-shared/ui-mock`）：
+正本在 `packages/maker-shared/src/uiMock.ts`（`@aibert/maker-shared/ui-mock`）：
 
 - `UI_MOCK_PROJECTS`：`orbit-garden-zh` / `orbit-garden-en` 展示项目，以及原有
   `cindy-demo`、`design-system` 回归项目和对应文件。

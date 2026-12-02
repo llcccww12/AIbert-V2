@@ -4,7 +4,7 @@ import { act, cleanup, createEvent, fireEvent, render, screen, waitFor, within }
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { PiModelApi, ProviderPreset } from '@cindy/model-providers';
+import type { PiModelApi, ProviderPreset } from '@aibert/model-providers';
 
 const i18nState = vi.hoisted(() => ({ language: 'zh-TW' }));
 

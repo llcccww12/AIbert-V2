@@ -88,12 +88,12 @@ export function loadPeerEndpointManifestBaseUrl(options = {}) {
 export function desktopClientBuildEnv({ allowEnvOverride = true, authRegion, repoRoot, privateDeployment = false } = {}) {
   const region = resolveClientBuildRegion(
     authRegion ||
-      process.env.CINDY_AUTH_REGION?.trim() ||
-      (allowEnvOverride ? process.env.VITE_CINDY_AUTH_REGION?.trim() : ''),
+      process.env.AIBERT_AUTH_REGION?.trim() ||
+      (allowEnvOverride ? process.env.VITE_AIBERT_AUTH_REGION?.trim() : ''),
   );
   if (privateDeployment) {
     return {
-      VITE_CINDY_AUTH_REGION: region,
+      VITE_AIBERT_AUTH_REGION: region,
       VITE_ENDPOINT_MANIFEST_BASE_URL: '',
       VITE_ENDPOINT_MANIFEST_PEER_BASE_URL: '',
     };
@@ -105,7 +105,7 @@ export function desktopClientBuildEnv({ allowEnvOverride = true, authRegion, rep
     ? process.env.VITE_ENDPOINT_MANIFEST_PEER_BASE_URL?.trim()
     : '';
   return {
-    VITE_CINDY_AUTH_REGION: region,
+    VITE_AIBERT_AUTH_REGION: region,
     VITE_ENDPOINT_MANIFEST_BASE_URL:
       override || loadEndpointManifestBaseUrl({ authRegion: region, repoRoot }),
     VITE_ENDPOINT_MANIFEST_PEER_BASE_URL:
@@ -116,10 +116,10 @@ export function desktopClientBuildEnv({ allowEnvOverride = true, authRegion, rep
 /** Mobile/EAS 构建所需的公开变量。 */
 export function mobileClientBuildEnv({ authRegion, repoRoot } = {}) {
   const region = resolveClientBuildRegion(
-    authRegion || process.env.EXPO_PUBLIC_CINDY_AUTH_REGION?.trim(),
+    authRegion || process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION?.trim(),
   );
   return {
-    EXPO_PUBLIC_CINDY_AUTH_REGION: region,
+    EXPO_PUBLIC_AIBERT_AUTH_REGION: region,
     EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: loadEndpointManifestBaseUrl({
       authRegion: region,
       repoRoot,
@@ -128,13 +128,13 @@ export function mobileClientBuildEnv({ authRegion, repoRoot } = {}) {
 }
 
 /**
- * Mobile JS bundle 额外需要对端区域清单基址；CindyDev 还需要 CN Release
+ * Mobile JS bundle 额外需要对端区域清单基址；AIbertDev 还需要 CN Release
  * 清单基址供内部运行时切换。与 mobileClientBuildEnv 分开，避免把这些纯 JS
  * 变量加入 app.config 的既有 Expo extra / runtime fingerprint。
  */
 export function mobileClientBundleEnv(options = {}) {
   const buildEnv = mobileClientBuildEnv(options);
-  const authRegion = buildEnv.EXPO_PUBLIC_CINDY_AUTH_REGION;
+  const authRegion = buildEnv.EXPO_PUBLIC_AIBERT_AUTH_REGION;
   return {
     ...buildEnv,
     EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL: loadPeerEndpointManifestBaseUrl({
@@ -155,7 +155,7 @@ export function mobileClientBundleEnv(options = {}) {
 
 /**
  * 合并最终传给 Mobile bundling 子进程的环境。正式构建必须主动删除 runner
- * 可能残留的 CindyDev Release 清单变量，不能只依赖 app.config.js 在子进程内清理。
+ * 可能残留的 AIbertDev Release 清单变量，不能只依赖 app.config.js 在子进程内清理。
  */
 export function mobileClientBundleProcessEnv({
   authRegion,
@@ -167,7 +167,7 @@ export function mobileClientBundleProcessEnv({
   // selects endpoints, not Babel's build mode. Do not inherit an agent/server's
   // development environment into the production Worklets transform.
   const env = { ...baseEnv, ...bundleEnv, NODE_ENV: 'production', BABEL_ENV: 'production' };
-  if (bundleEnv.EXPO_PUBLIC_CINDY_AUTH_REGION !== 'dev') {
+  if (bundleEnv.EXPO_PUBLIC_AIBERT_AUTH_REGION !== 'dev') {
     delete env.EXPO_PUBLIC_CINDY_DEV_RELEASE_ENDPOINT_MANIFEST_BASE_URL;
   }
   return env;

@@ -88,7 +88,7 @@ export function preparePersonalInput(root, app, run) {
     fs.writeFileSync(main, caller + '\n' + input);
     // The linked Info.plist names Cindy in the owner-verification prompt; identifier unchanged.
     run('xcrun', ['swiftc', '-D', 'DESKTOP_INPUT_PERSONAL', '-O', main,
-      '-o', path.join(directory, 'cindy-macos-desktop-input'),
+      '-o', path.join(directory, 'aibert-macos-desktop-input'),
       '-Xlinker', '-sectcreate', '-Xlinker', '__TEXT', '-Xlinker', '__info_plist',
       '-Xlinker', path.join(root, 'apps/desktop/native/remote-desktop/macos-input-Info.plist')]);
   } finally { fs.rmSync(temporary, {recursive:true,force:true}); }
@@ -142,14 +142,14 @@ export function prepareNativeCapabilities(root, {name = 'personal', region = 'gl
   const packagedResources = path.join(app,'Contents/Resources/tools/agent-island');
   fs.cpSync(resources,packagedResources,{recursive:true});
   run(process.execPath,[build,'extension',app,'arm64']);
-  const extension = path.join(app,'Contents/PlugIns/CindyAgentActivity.appex');
+  const extension = path.join(app,'Contents/PlugIns/AIbertAgentActivity.appex');
   if (!fs.existsSync(extension)) throw Error('Required Live Activity widget extension was skipped');
   if (signingIdentity) preparePersonalInput(root, app, run);
   // Preserve the extension's sandbox signature; do not use --deep to re-sign it.
   run('codesign',['--force','--sign','-',app]);
   if (signingIdentity) {
     signDeveloperRuntime(app, signingIdentity);
-    verifyDeveloperSignature(path.join(app,'Contents/Resources/tools/remote-desktop/cindy-macos-desktop-input'), signingIdentity);
+    verifyDeveloperSignature(path.join(app,'Contents/Resources/tools/remote-desktop/aibert-macos-desktop-input'), signingIdentity);
   }
   run('codesign',['--verify','--deep','--strict',app]);
   const files = {};

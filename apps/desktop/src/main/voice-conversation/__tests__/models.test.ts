@@ -5,7 +5,7 @@ import {
   type Catalog,
   type ProviderMediaModel,
   type ProviderRuntimeModelConfig,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { resolveSpeechConnection, speechModels, type SpeechCatalogDeps } from '../models.js';
 import { speechRequest } from '../speechProtocols.js';
 import { loadSpeechVoices } from '../voices.js';

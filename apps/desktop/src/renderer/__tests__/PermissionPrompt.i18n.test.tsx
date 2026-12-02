@@ -96,7 +96,7 @@ describe('PermissionPrompt i18n', () => {
       <PermissionPrompt
         permission={{
           requestId: 'permission-ask',
-          toolName: 'mcp:cindy:ghost_call',
+          toolName: 'mcp:aibert:ghost_call',
           input: { ghost_id: 'cindy-github', tool: 'call_tool', args: { name: 'add_repo_collaborator', args: { username: 'octo' } } },
           autoReviewReason: '这会给 octo 开通仓库权限，你只让我查看协作者。',
         }}
@@ -114,7 +114,7 @@ describe('PermissionPrompt i18n', () => {
   it('preserves the Host title and operation for an internal MCP confirmation', () => {
     const onRespond = vi.fn();
     render(<PermissionPrompt permission={{ requestId: 'mcp-permission',
-      toolName: 'mcp__cindy_scheduler__schedule_delete', title: '确认任务操作',
+      toolName: 'mcp__aibert_scheduler__schedule_delete', title: '确认任务操作',
       input: { id: 'completed-followup' } }} onRespond={onRespond} />);
     expect(screen.getByText('确认任务操作')).toBeTruthy();
     expect(screen.getByText('schedule_delete {"id":"completed-followup"}')).toBeTruthy();

@@ -1,7 +1,7 @@
-import { canStopBotGroupSpeaker } from '@cindy/maker-shared/botGroupChat';
-import { hasActionableGroupThreads, interleaveBotGroupWork, type BotGroupThreadFilter } from '@cindy/maker-shared/botGroupPresentation';
+import { canStopBotGroupSpeaker } from '@aibert/maker-shared/botGroupChat';
+import { hasActionableGroupThreads, interleaveBotGroupWork, type BotGroupThreadFilter } from '@aibert/maker-shared/botGroupPresentation';
 import { copyChatSelection } from '@/components/chat/chatSelectionClipboard';
-import { usePluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { usePluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import { useProcessDisclosureScroll } from './useProcessDisclosureScroll';
 import { RemoveChatFromListButton } from './RemoveChatFromListButton';
 import { ChatInviteDialog } from './ChatInviteDialog';
@@ -37,7 +37,7 @@ import { useRemoteDevices } from '@/features/device-link/remoteProjectsStore';
 import { useTranslation } from 'react-i18next';
 import { UNSAFE_DataRouterStateContext, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom';
 
-import { attachGhostMediaToSession, getGhostMediaHandoverFromDataTransfer } from '@/cindy-brain/ghostMediaHandover';
+import { attachGhostMediaToSession, getGhostMediaHandoverFromDataTransfer } from '@/plugin-runtime/ghostMediaHandover';
 import { ShareSelectionBar } from '@/components/chat/ShareSelectionBar';
 import { NewMessageIndicator } from '@/components/chat/NewMessageIndicator';
 import { JumpToBottomChip } from '@/components/chat/JumpToBottomChip';

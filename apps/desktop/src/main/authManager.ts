@@ -40,11 +40,11 @@ import {
   markCloudGuestSaved,
   readCloudGuest,
   watchCloudGuestReconnect,
-} from '@cindy/auth-client/linux-cloud';
+} from '@aibert/auth-client/linux-cloud';
 import { enrollTestCloudDesktop } from './cloudDesktopTestEnrollment';
 import {
   AuthApiError,
-  CindyAuthClient,
+  AIbertAuthClient,
   retryAfterDeadline,
   discoverEmailLogin,
   discoverPersonalLoginOrganization,
@@ -69,12 +69,12 @@ import {
   type ProviderConfig,
   type QrRequesterInfo,
   type SocialProvider,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 import { readReloginFlag, clearReloginFlag, enableUncustomizedBetaChannel } from './updateService';
 import { linuxCredentialFailureFields } from './linuxPasswordStore.js';
 import { probeBetaManifest } from './manifestService';
 import { isEnableBetaUserCustomized, readUpdateChannelSettings } from './updateChannelStore';
-import { BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 import * as canaryFlagStore from './canaryFlagStore';
 import { accessTokenRefreshDelayMs, decodeAccessTokenOrgSlug } from './authTokenClaims';
 import { AuthRefreshBackoff } from './authRefreshBackoff';
@@ -146,7 +146,7 @@ import {
 // dev-only 登录 scenario harness(implementation-plan Step 0 WHAT4):静态 import
 // (main 禁运行时动态 import),生产构建由 vite alias 把整模块替换为空 stub
 // (vite.main.config.ts),运行时另有 app.isPackaged guard 双保险。
-import { resolveLoginScenarioFetch } from '@cindy/auth-client/fixtures';
+import { resolveLoginScenarioFetch } from '@aibert/auth-client/fixtures';
 
 import { createLogger } from './logger';
 import { requestErrorMessage } from './requestErrorMessage';
@@ -258,7 +258,7 @@ async function claimLegacyNamespaceForVerifiedUser(userId: string): Promise<void
 // ── Config ──────────────────────────────────────────────────────────────────
 
 const AUTH_REGION: AuthRegion =
-  import.meta.env.VITE_CINDY_AUTH_REGION === 'global' ? 'global' : 'cn';
+  import.meta.env.VITE_AIBERT_AUTH_REGION === 'global' ? 'global' : 'cn';
 // 端点惰性读取(勿固化成模块级常量):远程清单在 app.ready 内解析,
 // 顶层求值会把值钉死在烘焙值上。clientEndpointsService 的烘焙值已含 dev fallback。
 // 默认读取构建区域；组织 SSO 发现后按冻结的 session realm 读取对应清单。
@@ -468,7 +468,7 @@ const desktopAuthFetch: typeof fetch = (input, init) => net.fetch(input instance
 
 function createAuthClient(
   realm: AuthRegion = pendingAuthRealm ?? activeAuthRealm,
-): CindyAuthClient {
+): AIbertAuthClient {
   // 登录 scenario harness 注入点(仅 client 构造参数,不替换 client、不 fake 方法;
   // zod schema/错误归一/REGION_MISMATCH 路径全真)。guard:!app.isPackaged +
   // XDT_LOGIN_SCENARIO(值域见 implementation-plan 附录 A,经 restart 脚本
@@ -478,7 +478,7 @@ function createAuthClient(
     scenario: process.env.XDT_LOGIN_SCENARIO,
     region: realm,
   });
-  return new CindyAuthClient({
+  return new AIbertAuthClient({
     baseUrl: authServerUrl(realm),
     region: realm,
     deviceId,
@@ -1831,7 +1831,7 @@ async function removePassportSessionIfCurrent(
   });
 }
 
-type PassportAccountRefreshPair = Awaited<ReturnType<CindyAuthClient['refreshAccount']>>;
+type PassportAccountRefreshPair = Awaited<ReturnType<AIbertAuthClient['refreshAccount']>>;
 
 const passportAccountRefreshFlights = new Map<string, Promise<PassportAccountRefreshPair>>();
 // Keep only an unpersisted refresh-token rotation, never a cached account JWT.
@@ -1948,7 +1948,7 @@ async function commitDesktopRefreshCredentials(
  * must share the same request until its rotated replacement is durable.
  */
 async function refreshPassportSessionSingleFlight(
-  client: CindyAuthClient,
+  client: AIbertAuthClient,
   realm: AuthRegion,
   passportId: string,
 ): Promise<PassportAccountRefreshPair> {
@@ -2082,7 +2082,7 @@ function bindResourcePairToSavedAccount(
  * while success and cleanup both use compare-and-swap under that lock.
  */
 async function refreshSavedResourceSession(input: {
-  client: CindyAuthClient;
+  client: AIbertAuthClient;
   accountKey: string;
   realm: AuthRegion;
   metadata: StoredAccountMetadata;
@@ -3264,7 +3264,7 @@ function sleepUnlessAborted(ms: number, signal: AbortSignal): Promise<void> {
  * 这里另生成一对凭据,只把哈希后的 clientState 交给 authorize。
  */
 async function openHostedBrowserAuthorization(
-  client: CindyAuthClient,
+  client: AIbertAuthClient,
   input: BrowserAuthorizationInput,
   redirectUri: string,
   signal: AbortSignal,
@@ -3305,7 +3305,7 @@ async function openHostedBrowserAuthorization(
 
 /** 按端点清单分流到托管回调或 loopback(语义见本节顶部注释)。 */
 async function openSystemBrowserAuthorization(
-  client: CindyAuthClient,
+  client: AIbertAuthClient,
   loginRealm: AuthRegion,
   input: BrowserAuthorizationInput,
   signal: AbortSignal,
@@ -3317,7 +3317,7 @@ async function openSystemBrowserAuthorization(
 }
 
 async function openLoopbackBrowserAuthorization(
-  client: CindyAuthClient,
+  client: AIbertAuthClient,
   input: BrowserAuthorizationInput,
   signal: AbortSignal,
 ): Promise<{ code: string } | { error: string }> {
@@ -5393,7 +5393,7 @@ export async function issuePassportAccountToken(realm: AuthRegion, passportId: s
   return pair.accountToken;
 }
 
-export function createContactChangeAuthClient(realm: AuthRegion): CindyAuthClient {
+export function createContactChangeAuthClient(realm: AuthRegion): AIbertAuthClient {
   return createAuthClient(realm);
 }
 

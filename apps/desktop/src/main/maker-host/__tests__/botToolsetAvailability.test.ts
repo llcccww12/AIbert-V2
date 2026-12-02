@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import { createLiziMcpProviders } from '@cindy/mcps';
+import { createLiziMcpProviders } from '@aibert/mcps';
 import { isBotToolsetProviderAvailable } from '../botToolsetAvailability';
 
 const root = mkdtempSync(join(tmpdir(), 'cindy-bot-toolsets-'));
@@ -18,7 +18,7 @@ describe('Bot toolset provider availability', () => {
   it('follows the real LSP gate rather than registry enablement', () => {
     let lspEnabled = false;
     const providers = createLiziMcpProviders({
-      enabled: ['cindy_lsp', 'cindy_memory'],
+      enabled: ['aibert_lsp', 'aibert_memory'],
       lsp: { pool: {} as never, isUserEnabled: () => lspEnabled },
       memory: { getManager: () => ({ isEnabled: () => false }) as never },
     });
@@ -44,9 +44,9 @@ describe('Bot toolset provider availability', () => {
 
   it('keeps target restrictions and never uses custom MCP collisions to bypass a builtin gate', () => {
     const providers = [
-      { name: 'cindy_scheduler', isEnabled: () => false },
-      { name: 'cindy_scheduler', isEnabled: () => true },
-      { name: 'cindy_docs', isEnabled: () => true },
+      { name: 'aibert_scheduler', isEnabled: () => false },
+      { name: 'aibert_scheduler', isEnabled: () => true },
+      { name: 'aibert_docs', isEnabled: () => true },
     ];
     const input = { botId: 'bot-1', agentKind: 'claude-code' as const, workingDir: plainDir };
     expect(isBotToolsetProviderAvailable(providers, { ...input, toolsetId: 'scheduler' })).toBe(false);

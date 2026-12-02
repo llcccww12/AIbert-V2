@@ -3,7 +3,7 @@ import { request as httpRequest, STATUS_CODES, type ClientRequest, type Incoming
 import { request as httpsRequest } from 'node:https';
 import type { Socket } from 'node:net';
 import type { Duplex } from 'node:stream';
-import { ID_PATTERN } from '@cindy/agent-net-protocol';
+import { ID_PATTERN } from '@aibert/agent-net-protocol';
 
 /**
  * Horizontal scaling for the official relay (self-hosted relays stay one process).

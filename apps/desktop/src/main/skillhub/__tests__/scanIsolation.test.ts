@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 
 const { project, listAllInstalls, readDisabled } = vi.hoisted(() => ({
   project: vi.fn(), listAllInstalls: vi.fn(), readDisabled: vi.fn(() => []),

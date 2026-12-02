@@ -18,16 +18,16 @@ vi.mock('electron', () => ({
 vi.mock('../../imageCacheStore.desktop.js', () => ({
   resolveSafe: vi.fn(),
 }));
-vi.mock('../../cindy-media/blobStore.desktop.js', () => ({
+vi.mock('../../local-media/blobStore.desktop.js', () => ({
   resolveSafe: vi.fn(),
   supportedMime: vi.fn(),
   mimeForExt: vi.fn(),
 }));
-vi.mock('../../cindy-media/ledger.js', () => ({
+vi.mock('../../local-media/ledger.js', () => ({
   removeRefById: vi.fn(),
   deleteZeroRefBlobRecord: vi.fn(),
 }));
-vi.mock('../../cindy-media/ingest.js', () => ({ ingestMedia: vi.fn() }));
+vi.mock('../../local-media/ingest.js', () => ({ ingestMedia: vi.fn() }));
 vi.mock('../../device-link/mediaTransfer.desktop.js', () => ({
   downloadToFile: vi.fn(),
   removeRemote: vi.fn(),
@@ -47,11 +47,11 @@ import {
   writeTempFile,
 } from '../normalizeAttachments.desktop.js';
 import * as imageCacheStore from '../../imageCacheStore.desktop.js';
-import * as cindyMediaBlobStore from '../../cindy-media/blobStore.desktop.js';
-import { ingestMedia } from '../../cindy-media/ingest.js';
+import * as cindyMediaBlobStore from '../../local-media/blobStore.desktop.js';
+import { ingestMedia } from '../../local-media/ingest.js';
 import { downloadToFile, removeRemote } from '../../device-link/mediaTransfer.desktop.js';
 import { buildAttachmentOssRef } from '../../../shared/attachmentOssRef.js';
-import { configureMailAttachmentHost, prepareMailAttachmentSelection } from '../../cindy-brain/mailAttachmentUpload.js';
+import { configureMailAttachmentHost, prepareMailAttachmentSelection } from '../../plugin-runtime/mailAttachmentUpload.js';
 import { createAttachmentNormalizer, type AttachmentNormalizerIO } from '../normalizeAttachments.js';
 import { isRemoteAttachmentRef, parseRemoteAttachmentRef } from '../../device-link/remoteAttachment.js';
 

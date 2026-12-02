@@ -2,7 +2,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CONTINUE_AFTER_ERROR_PROMPT } from '@cindy/maker-shared/synthetic-trigger';
+import { CONTINUE_AFTER_ERROR_PROMPT } from '@aibert/maker-shared/synthetic-trigger';
 import { i18n } from '@/i18n';
 import { __test_internals as expansion } from '@/session/expandedBlockMemory';
 import { collectMobileMessageGalleryImages } from '@/session/messageGallery';

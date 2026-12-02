@@ -63,7 +63,7 @@ async function adoptOne(row: LegacyRow): Promise<void> {
   let nativeSessionId: string | undefined;
   if (adapter.materialize && (source === 'codex' || !continued)) {
     try {
-      const m = await adapter.materialize(sourceSession, { cindySessionId: row.id, ownerId: getCurrentDbClientUserId() ?? undefined });
+      const m = await adapter.materialize(sourceSession, { aibertSessionId: row.id, ownerId: getCurrentDbClientUserId() ?? undefined });
       const ok = adapter.verify ? (await adapter.verify(m, sourceSession)).ok : true;
       if (ok) nativeSessionId = m.sdkSessionId;
     } catch (err) {
@@ -77,7 +77,7 @@ async function adoptOne(row: LegacyRow): Promise<void> {
       clientIdPrefix: legacyPrefix,
       idPrefix: `${source}-import-${row.sdkSessionId}-`,
     });
-    for await (const message of adapter.read(sourceSession, { cindySessionId: row.id, nativeSessionId })) {
+    for await (const message of adapter.read(sourceSession, { aibertSessionId: row.id, nativeSessionId })) {
       await sink.push(message);
     }
     await sink.flush();

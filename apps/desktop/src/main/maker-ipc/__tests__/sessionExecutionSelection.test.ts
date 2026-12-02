@@ -7,8 +7,8 @@ import {
   type LocalGhostSessionMeta,
 } from '../ghostAgentTurnRunner';
 import { admitPluginEngineSession } from '../pluginEngineSessionAdmission';
-import { GhostAgentSlot } from '../../cindy-brain/agentSlot';
-import type { PluginHarness } from '../../cindy-brain/pluginHarnesses';
+import { GhostAgentSlot } from '../../plugin-runtime/agentSlot';
+import type { PluginHarness } from '../../plugin-runtime/pluginHarnesses';
 import type { InstalledGhost } from '../../../shared/ghost';
 
 const caller = { agentKind: 'codex' as const, model: 'gpt-6-astra', providerId: 'openai', effort: 'high' as const, fastMode: false };
@@ -222,8 +222,8 @@ describe('plugin runner execution location admission (#9489)', () => {
 
 describe('plugin runner local plugin-engine (ACP) admission', () => {
   const harness = (overrides: Partial<PluginHarness> = {}): PluginHarness => ({
-    key: '_root__cindy-antigravity-acp:agy',
-    ghostId: '_root__cindy-antigravity-acp',
+    key: '_root__aibert-antigravity-acp:agy',
+    ghostId: '_root__aibert-antigravity-acp',
     harnessId: 'agy',
     name: 'Antigravity',
     protocol: 'acp',
@@ -242,7 +242,7 @@ describe('plugin runner local plugin-engine (ACP) admission', () => {
     const source: LocalGhostSessionMeta = {
       agentKind: 'acp',
       model: 'gemini-4-neon',
-      providerId: 'acp-plugin:_root__cindy-antigravity-acp:agy',
+      providerId: 'acp-plugin:_root__aibert-antigravity-acp:agy',
       effort: 'high',
       ...options.source,
     };
@@ -321,7 +321,7 @@ describe('plugin runner local plugin-engine (ACP) admission', () => {
 
   it('admits split plugin-engine providers and new-task handoffs from ACP sessions', async () => {
     const f = acpFixture({
-      source: { providerId: 'acp-plugin:_root__cindy-antigravity-acp:agy~abcd1234' },
+      source: { providerId: 'acp-plugin:_root__aibert-antigravity-acp:agy~abcd1234' },
     });
     expect(await f.runner({ ...f.request, mode: 'new', title: 'Publish PR' })).toEqual({
       ok: true,

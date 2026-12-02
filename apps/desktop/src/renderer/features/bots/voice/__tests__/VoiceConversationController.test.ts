@@ -361,7 +361,7 @@ describe('independent call transcript and task acceptance', () => {
     f.utterance('Research this.');
     await vi.advanceTimersByTimeAsync(0);
     const first = submit.mock.calls[0][1];
-    const record: import('@cindy/maker-core').VoiceCallRecord = {
+    const record: import('@aibert/maker-core').VoiceCallRecord = {
       version: 1, callId: 'call-1', startedAt: 0,
       handoffs: [{ id: 'task', inputId: first, text: 'Research this.', state: 'accepted' }],
       turns: [{ id: first, role: 'user', text: 'Research this.', createdAt: 1, complete: true }],

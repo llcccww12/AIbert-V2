@@ -175,7 +175,7 @@ try {
     await fs.readFile(
       path.join(
         sourceRoot,
-        'packages/lizi-mcps/src/browser/cindy-recipes/itch.io/itch-search.recipe.json',
+        'packages/lizi-mcps/src/browser/aibert-recipes/itch.io/itch-search.recipe.json',
       ),
       'utf8',
     ),

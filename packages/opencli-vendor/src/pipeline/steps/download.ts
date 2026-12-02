@@ -8,7 +8,7 @@
  * - Filename templating and deduplication
  */
 
-import { recipeFileExistsSync, statRecipeFileSync, recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import { recipeFileExistsSync, statRecipeFileSync, recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { IPage } from '../../types.js';

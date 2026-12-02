@@ -1,8 +1,8 @@
-import type { AgentEvent } from '@cindy/maker-core';
+import type { AgentEvent } from '@aibert/maker-core';
 import {
   mergeBotLearningReceipts,
   type BotLearningReceipt,
-} from '@cindy/maker-shared/bot-learning';
+} from '@aibert/maker-shared/bot-learning';
 
 type NativeReceiptReader = (writtenPaths: readonly string[]) => Promise<BotLearningReceipt[]>;
 

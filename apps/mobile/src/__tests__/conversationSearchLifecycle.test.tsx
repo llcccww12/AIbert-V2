@@ -9,7 +9,7 @@ import {
   shouldReplaceListWithSearchResults,
   type ConversationSearchDeviceOrigin,
 } from '@/session/conversationSearch';
-import type { ConversationSearchRequest, ConversationSearchResponse } from '@cindy/maker-shared/conversation-search';
+import type { ConversationSearchRequest, ConversationSearchResponse } from '@aibert/maker-shared/conversation-search';
 
 vi.mock('react-i18next', async (original) => ({
   ...(await original<typeof import('react-i18next')>()),
@@ -33,7 +33,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root;
 let search: ReturnType<typeof useConversationSearch>;
 function Probe({ count = 1, reachable = true, retainedState, origins, pluginSources }: {
-  pluginSources?: import('@cindy/maker-shared/mcp-apps').PluginSessionFilter;
+  pluginSources?: import('@aibert/maker-shared/mcp-apps').PluginSessionFilter;
   count?: number; reachable?: boolean; retainedState?: HomeViewSession;
   origins?: ConversationSearchDeviceOrigin[];
 }) {

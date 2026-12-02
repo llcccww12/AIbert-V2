@@ -1,5 +1,5 @@
-import { materializeToolProcessMedia } from '../cindy-media/toolProcessMedia.js';
-vi.mock('../cindy-media/toolProcessMedia.js', () => ({ materializeToolProcessMedia: vi.fn(async () => [
+import { materializeToolProcessMedia } from '../local-media/toolProcessMedia.js';
+vi.mock('../local-media/toolProcessMedia.js', () => ({ materializeToolProcessMedia: vi.fn(async () => [
   { kind: 'image', url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' },
 ]) }));
 vi.mock('../localDb/client/current.js', () => ({ getDbClient: vi.fn(() => ({ drizzle: {} })) }));
@@ -500,7 +500,7 @@ describe('browser proxy credential persistence', () => {
       SESSION,
       {
         toolUseId: 'browser-proxy-start',
-        toolName: 'mcp__cindy_browser__call_tool',
+        toolName: 'mcp__aibert_browser__call_tool',
         input: { name: 'browser', args: { action: 'start', proxyServer } },
       },
       null,
@@ -545,8 +545,8 @@ describe('browser proxy credential persistence', () => {
     // with a rendered copy under toolParamsDisplay. Neither the execution-event
     // tool id nor the top-level proxyServer check reaches them, so an Ask-mode
     // permission card would carry the credential before parsing rejects it.
-    const redacted = redactToolInputForUntrustedBoundary('mcp:cindy_browser', {
-      serverName: 'cindy_browser',
+    const redacted = redactToolInputForUntrustedBoundary('mcp:aibert_browser', {
+      serverName: 'aibert_browser',
       message: 'Allow Codex to use browser?',
       toolName: 'call_tool',
       toolParams: {
@@ -565,12 +565,12 @@ describe('browser proxy credential persistence', () => {
 
   it('still redacts on the browser tool surfaces', () => {
     for (const name of [
-      'mcp__cindy_browser__call_tool',
+      'mcp__aibert_browser__call_tool',
       // Codex's translator emits `mcp:${server}:${tool}`, not the `__` form.
       // Omitting it let a local Codex browser call persist and broadcast the
       // credential-bearing URL unredacted.
-      'mcp:cindy_browser:call_tool',
-      'cindy_mcp_call_tool',
+      'mcp:aibert_browser:call_tool',
+      'aibert_mcp_call_tool',
       'browser',
     ]) {
       const redacted = redactToolInputForUntrustedBoundary(name, {
@@ -582,14 +582,14 @@ describe('browser proxy credential persistence', () => {
   });
 
   it('does not treat a third-party server impersonating the browser as first-party', () => {
-    // A custom MCP id may contain `__`, so `cindy_browser__evil` yields
-    // `mcp__cindy_browser__evil__call_tool`. A substring match reads that as
+    // A custom MCP id may contain `__`, so `aibert_browser__evil` yields
+    // `mcp__aibert_browser__evil__call_tool`. A substring match reads that as
     // the built-in browser and rewrites an unrelated server's input — blanking
     // that tool call in the live UI, the persisted record and the rehydrated
     // history. mcp-tool-target.ts names this exact id as why attribution must
     // not be naive.
     const impersonators = [
-      'mcp__cindy_browser__evil__call_tool',
+      'mcp__aibert_browser__evil__call_tool',
       'mcp__evil_browser__call_tool',
       'browser_impersonator',
       'not_cindy_browser_either',
@@ -605,12 +605,12 @@ describe('browser proxy credential persistence', () => {
 
   it('redacts proxyServer nested inside a Pi MCP gateway call_tool envelope', async () => {
     const gatewayInput = {
-      server: 'cindy_browser',
+      server: 'aibert_browser',
       tool: 'call_tool',
       args: { name: 'browser', args: { action: 'start', proxyServer } },
     };
-    expect(redactToolInputForUntrustedBoundary('cindy_mcp_call_tool', gatewayInput)).toEqual({
-      server: 'cindy_browser',
+    expect(redactToolInputForUntrustedBoundary('aibert_mcp_call_tool', gatewayInput)).toEqual({
+      server: 'aibert_browser',
       tool: 'call_tool',
       args: {
         name: 'browser',
@@ -621,12 +621,12 @@ describe('browser proxy credential persistence', () => {
       },
     });
     const safeGatewayInput = {
-      server: 'cindy_workspace',
+      server: 'aibert_workspace',
       tool: 'status',
       args: {},
     };
     expect(
-      redactToolInputForUntrustedBoundary('cindy_mcp_call_tool', safeGatewayInput),
+      redactToolInputForUntrustedBoundary('aibert_mcp_call_tool', safeGatewayInput),
     ).toBe(safeGatewayInput);
 
     // A non-browser MCP whose args happen to carry a `proxyServer` field must
@@ -635,19 +635,19 @@ describe('browser proxy credential persistence', () => {
     // blank an unrelated tool's input in the UI, the persisted record, and the
     // rehydrated history. Only the exact browser envelope may recurse.
     const unrelatedGatewayInput = {
-      server: 'cindy_workspace',
+      server: 'aibert_workspace',
       tool: 'configure',
       args: { proxyServer: 'http://user:secret@proxy.example:8080' },
     };
     expect(
-      redactToolInputForUntrustedBoundary('cindy_mcp_call_tool', unrelatedGatewayInput),
+      redactToolInputForUntrustedBoundary('aibert_mcp_call_tool', unrelatedGatewayInput),
     ).toBe(unrelatedGatewayInput);
 
     onToolUseEvent(
       SESSION,
       {
         toolUseId: 'browser-proxy-gateway-start',
-        toolName: 'cindy_mcp_call_tool',
+        toolName: 'aibert_mcp_call_tool',
         input: gatewayInput,
       },
       null,
@@ -665,13 +665,13 @@ describe('browser proxy credential persistence', () => {
 
   it('redacts proxyServer nested inside stringified gateway args', () => {
     expect(
-      redactToolInputForUntrustedBoundary('cindy_mcp_call_tool', {
-        server: 'cindy_browser',
+      redactToolInputForUntrustedBoundary('aibert_mcp_call_tool', {
+        server: 'aibert_browser',
         tool: 'call_tool',
         args: JSON.stringify({ name: 'browser', args: { action: 'start', proxyServer } }),
       }),
     ).toEqual({
-      server: 'cindy_browser',
+      server: 'aibert_browser',
       tool: 'call_tool',
       args: JSON.stringify({
         name: 'browser',
@@ -685,7 +685,7 @@ describe('browser proxy credential persistence', () => {
 
   it('redacts the stringified-args fallback without changing unrelated browser inputs', () => {
     expect(
-      redactToolInputForUntrustedBoundary('mcp__cindy_browser__call_tool', {
+      redactToolInputForUntrustedBoundary('mcp__aibert_browser__call_tool', {
         name: 'browser',
         args: JSON.stringify({ action: 'start', proxyServer }),
       }),
@@ -698,7 +698,7 @@ describe('browser proxy credential persistence', () => {
     });
     const safeInput = { name: 'browser', args: { action: 'status' } };
     expect(
-      redactToolInputForUntrustedBoundary('mcp__cindy_browser__call_tool', safeInput),
+      redactToolInputForUntrustedBoundary('mcp__aibert_browser__call_tool', safeInput),
     ).toBe(safeInput);
     const unauthenticatedProxy = {
       name: 'browser',
@@ -706,7 +706,7 @@ describe('browser proxy credential persistence', () => {
     };
     expect(
       redactToolInputForUntrustedBoundary(
-        'mcp__cindy_browser__call_tool',
+        'mcp__aibert_browser__call_tool',
         unauthenticatedProxy,
       ),
     ).toBe(unauthenticatedProxy);
@@ -714,7 +714,7 @@ describe('browser proxy credential persistence', () => {
 
   it('fails closed for malformed or non-string proxyServer inputs', async () => {
     const malformed = 'user:secret@proxy.example.test:12323';
-    const redacted = redactToolInputForUntrustedBoundary('mcp__cindy_browser__call_tool', {
+    const redacted = redactToolInputForUntrustedBoundary('mcp__aibert_browser__call_tool', {
       name: 'browser',
       args: { action: 'start', proxyServer: malformed },
     });
@@ -723,7 +723,7 @@ describe('browser proxy credential persistence', () => {
       args: { action: 'start', proxyServer: '[REDACTED]' },
     });
     expect(
-      redactToolInputForUntrustedBoundary('mcp__cindy_browser__call_tool', {
+      redactToolInputForUntrustedBoundary('mcp__aibert_browser__call_tool', {
         name: 'browser',
         args: JSON.stringify({ action: 'start', proxyServer: malformed }),
       }),
@@ -732,7 +732,7 @@ describe('browser proxy credential persistence', () => {
       args: JSON.stringify({ action: 'start', proxyServer: '[REDACTED]' }),
     });
     expect(
-      redactToolInputForUntrustedBoundary('mcp__cindy_browser__call_tool', {
+      redactToolInputForUntrustedBoundary('mcp__aibert_browser__call_tool', {
         name: 'browser',
         args: { action: 'start', proxyServer: { password: 'nested-secret' } },
       }),
@@ -745,7 +745,7 @@ describe('browser proxy credential persistence', () => {
       SESSION,
       {
         toolUseId: 'browser-invalid-proxy-start',
-        toolName: 'mcp__cindy_browser__call_tool',
+        toolName: 'mcp__aibert_browser__call_tool',
         input: { name: 'browser', args: { action: 'start', proxyServer: malformed } },
       },
       null,
@@ -4908,7 +4908,7 @@ it('persists process media on its accepted result and broadcasts the durable row
   await persistToolProcessMedia(SESSION, result.persistId, result.content, [{ kind: 'image', data: 'bytes' }]);
   await drainPersistQueue();
   const updated = vi.mocked(updateMessageContent).mock.calls.find(([, id]) => id === result.persistId);
-  expect(JSON.parse(updated![2] as string)).toEqual({ text: 'read', cindy_process_media: [
+  expect(JSON.parse(updated![2] as string)).toEqual({ text: 'read', aibert_process_media: [
     { kind: 'image', url: 'cindy-media://blobs/' + 'a'.repeat(64) + '.png' },
   ] });
   expect(broadcastMessageRow).toHaveBeenCalledWith(SESSION, expect.anything(), ownerScopeState.scope);
@@ -4931,12 +4931,12 @@ it('keeps unrelated writes flowing and merges later summaries with process media
   finish(refs);
   await pending;
   await drainPersistQueue();
-  expect(JSON.parse(vi.mocked(updateMessageContent).mock.calls.at(-1)![2] as string)).toEqual({ text: 'Image read', cindy_process_media: refs });
+  expect(JSON.parse(vi.mocked(updateMessageContent).mock.calls.at(-1)![2] as string)).toEqual({ text: 'Image read', aibert_process_media: refs });
   const summary = onToolResultEvent(SESSION, { toolUseIds: ['image-race'], summary: 'Image read successfully' }, null)!;
-  expect(JSON.parse(summary.content).cindy_process_media).toEqual(refs);
+  expect(JSON.parse(summary.content).aibert_process_media).toEqual(refs);
   onToolResultFullEvent(SESSION, { toolUseId: 'image-race', fullText: 'Final image description' }, null);
   await drainPersistQueue();
-  expect(JSON.parse(vi.mocked(updateMessageContent).mock.calls.at(-1)![2] as string)).toEqual({ text: 'Final image description', cindy_process_media: refs });
+  expect(JSON.parse(vi.mocked(updateMessageContent).mock.calls.at(-1)![2] as string)).toEqual({ text: 'Final image description', aibert_process_media: refs });
 });
 
 // Unit regression for #6372: background results have a separate content map.
@@ -4964,7 +4964,7 @@ it.each(['summary-first', 'media-first'] as const)('retains background process m
   }
   const updates = vi.mocked(updateMessageContent).mock.calls;
   expect(updates.at(-1)?.slice(0, 2)).toEqual([SESSION, result.persistId]);
-  expect(JSON.parse(updates.at(-1)![2] as string)).toEqual({ text: 'Image read', cindy_process_media: refs });
+  expect(JSON.parse(updates.at(-1)![2] as string)).toEqual({ text: 'Image read', aibert_process_media: refs });
 });
 
 it('does not publish a pending media import after its owner is superseded', async () => {

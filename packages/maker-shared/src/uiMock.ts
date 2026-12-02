@@ -43,7 +43,7 @@ export const UI_MOCK_PR_CARD_IDS = {
 function prCardCall(card: keyof typeof UI_MOCK_PR_CARD_IDS, args: Record<string, unknown>): UiMockMessage {
   return {
     role: 'tool',
-    name: 'mcp__cindy__ghost_call',
+    name: 'mcp__aibert__ghost_call',
     input: { ghost_id: 'cindy-github', namespace: null, tool: 'pr_card', args },
     result: JSON.stringify({ ok: true, xdt_card_id: UI_MOCK_PR_CARD_IDS[card], xdt_card_turn_end: true }),
   };
@@ -87,7 +87,7 @@ export const UI_MOCK_PROJECTS: readonly UiMockProject[] = [
   {
     name: 'cindy-demo',
     files: {
-      'README.md': '# Cindy Demo\n\nA small demo project used by the UI mock data.\n',
+      'README.md': '# AIbert Demo\n\nA small demo project used by the UI mock data.\n',
       'src/login.tsx': 'export function Login() {\n  return <form className="login" />;\n}\n',
       'src/settings.tsx': 'export function Settings() {\n  return <section className="settings" />;\n}\n',
       'package.json': '{\n  "name": "cindy-demo",\n  "private": true\n}\n',

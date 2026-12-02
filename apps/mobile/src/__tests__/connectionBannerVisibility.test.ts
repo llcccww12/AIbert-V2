@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import {
   resolveConnectionBannerSyncActionVisibility,
   resolveConnectionBannerVisibility,

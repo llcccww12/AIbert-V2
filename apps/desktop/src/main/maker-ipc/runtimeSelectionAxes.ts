@@ -1,5 +1,5 @@
-import type { AgentKind, Effort, EngineKind } from '@cindy/maker-core';
-import { EFFORT_VALUES } from '@cindy/model-providers';
+import type { AgentKind, Effort, EngineKind } from '@aibert/maker-core';
+import { EFFORT_VALUES } from '@aibert/model-providers';
 
 /** Runtime validation for effort values crossing IPC and Device Link boundaries. */
 export function isSupportedRuntimeEffort(value: unknown): value is Effort {

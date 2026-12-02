@@ -10,7 +10,7 @@
   "confirmAction": "Canjear",
   "close": "Cerrar",
   "from": "De {{sender}}",
-  "cardLabel": "Tarjeta de regalo de Cindy, {{amount}}",
+  "cardLabel": "Tarjeta de regalo de AIbert, {{amount}}",
   "fields": {
     "validity": "Validez",
     "validityValue_one": "{{count}} día tras el canje",
@@ -31,8 +31,8 @@
   "done": "Listo",
   "errors": {
     "notFound": "El código no es válido. Revísalo e inténtalo de nuevo.",
-    "wrongRegionCn": "Esta tarjeta de regalo es para la edición de China continental de Cindy y no se puede canjear con esta cuenta.",
-    "wrongRegionGlobal": "Esta tarjeta de regalo es para la edición internacional de Cindy y no se puede canjear con esta cuenta.",
+    "wrongRegionCn": "Esta tarjeta de regalo es para la edición de China continental de AIbert y no se puede canjear con esta cuenta.",
+    "wrongRegionGlobal": "Esta tarjeta de regalo es para la edición internacional de AIbert y no se puede canjear con esta cuenta.",
     "alreadyClaimed": "Esta tarjeta de regalo ya se ha canjeado.",
     "expired": "Esta tarjeta de regalo ya no se puede canjear porque venció su plazo.",
     "voided": "Esta tarjeta de regalo se ha anulado.",

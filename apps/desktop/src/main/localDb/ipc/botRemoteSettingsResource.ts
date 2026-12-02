@@ -1,8 +1,8 @@
-import { serializeModelRoutes } from '@cindy/maker-shared/model-route';
+import { serializeModelRoutes } from '@aibert/maker-shared/model-route';
 import { parseRemoteBotModelChain, type BotModelRoute } from '../../../shared/botModelChain.js';
 import type { ModelGroupsConfig } from '../../../shared/modelGroups.js';
 import { createHash, randomUUID } from 'node:crypto';
-import type { RemoteActionDescriptor, RemoteActionInvokeRequest, RemoteActionInvokeResponse, RemoteLocalizedText, RemoteResource } from '@cindy/device-link';
+import type { RemoteActionDescriptor, RemoteActionInvokeRequest, RemoteActionInvokeResponse, RemoteLocalizedText, RemoteResource } from '@aibert/device-link';
 import type { getBotRemoteSettingsSource } from './bots.js';
 import { botRemoteResourceFromSource } from './botRemoteResourceProjection.js';
 import { automationsTitle } from './botRemoteAutomations.js';

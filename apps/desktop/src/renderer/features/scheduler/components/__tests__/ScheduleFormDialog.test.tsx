@@ -2,8 +2,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Schedule, ScheduleTemplate } from '@cindy/maker-scheduler';
-import type { ProviderView } from '@cindy/model-providers';
+import type { Schedule, ScheduleTemplate } from '@aibert/maker-scheduler';
+import type { ProviderView } from '@aibert/model-providers';
 import { __resetForTest as resetDraft } from '@/state/newMakerDraft';
 
 // PR #6832: exercise the real form's save/effect path. Pure form-logic tests cannot

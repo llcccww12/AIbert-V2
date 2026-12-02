@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render as renderUI, screen, within } from '@te
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReactElement } from 'react';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 import { ConfirmDialogProvider } from '@/components/ui/confirm-dialog-provider';
 
 function render(ui: ReactElement) {
@@ -17,7 +17,7 @@ import type { XaiSubscriptionUsageSnapshot } from '../../../../shared/xaiSubscri
 import type { ClaudeAccountUsageSnapshot } from '@/hooks/useClaudeAccountUsage';
 import { DEFAULT_USAGE_CURRENCY, type RegionalMoney } from '../../../../shared/regionalMoney';
 import type { SessionUsageMoney } from '@/hooks/useSessionUsageMoney';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ModelAccessCreditUsage } from '../../../../shared/modelAccess';
 import type { RouteBalance } from '@/features/model-groups/relationGraph';
 

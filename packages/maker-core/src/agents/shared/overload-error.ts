@@ -13,9 +13,9 @@
  *    `Selected model is at capacity. Please try a different model.`
  *    指所选模型的服务槽位不足，**不是**账号配额耗尽，也**不是**上下文超长。
  *    OpenAI 侧不会自己重试（openai/codex#22390 至今 open），turn 直接终止，
- *    所以这类必须由 Cindy 接管退避重投。
+ *    所以这类必须由 AIbert 接管退避重投。
  *  - `overloaded`：Anthropic HTTP 529 overloaded_error。Claude Code SDK **自己**
- *    带退避重试（见 claude-code translator 的 `api_retry` 分支），Cindy 只负责
+ *    带退避重试（见 claude-code translator 的 `api_retry` 分支），AIbert 只负责
  *    把状态和文案透出，**绝不能再叠一层重投**——双层重试会让单次过载被放大成
  *    指数级请求，而且额度按次扣。
  *
@@ -64,7 +64,7 @@ export interface OverloadError {
  * model.` 是 codex 二进制里硬编码的用户可见提示语（`CodexErr::ServerOverloaded`
  * 上的 `#[error(...)]`，见 codex-rs/protocol/src/error.rs），不是 API 契约。
  * codex 改一次措辞，靠它驱动的整套退避重投就**静默失效**：用户回到秒失败，日志
- * 里没有任何东西指向原因，而用同一句文案写的测试仍然全绿。Cindy 捆绑 codex 并
+ * 里没有任何东西指向原因，而用同一句文案写的测试仍然全绿。AIbert 捆绑 codex 并
  * 跟着升级，所以这不是假想风险。结构化 tag 由 schema 承诺，不随文案漂移。
  *
  * 文案 pattern 仍然**保留**而不是删掉：远端可能跑着旧 daemon，Anthropic 侧也只有

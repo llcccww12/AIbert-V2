@@ -1,5 +1,5 @@
-import { isProviderDisabled } from '@cindy/model-providers';
-import type { AuthRegion } from '@cindy/auth-client';
+import { isProviderDisabled } from '@aibert/model-providers';
+import type { AuthRegion } from '@aibert/auth-client';
 import { createCredentialsSync, type CredentialsPayload } from '../../../desktop/src/main/model-access/credentialsSync.js';
 import { getModelAccessCredentialsStore } from '../../../desktop/src/main/model-access/credentialsStore.js';
 import { createGatewayKeyRejectionReporter, keyFingerprint } from '../../../desktop/src/main/model-access/gatewayKeyRejectionCore.js';

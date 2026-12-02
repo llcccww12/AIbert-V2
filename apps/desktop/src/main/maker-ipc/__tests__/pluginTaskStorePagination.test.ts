@@ -165,7 +165,7 @@ it('rejects a target-store write against a stale account snapshot before mutatio
 // Unit, real in-memory receipt SQL + production Auto resolver. Prior tests only
 // covered created plugin tasks; a bot target had no scoped review intent.
 // Minimal input: one currently accepted plugin-target receipt and canonical bot.
-import { createPluginTargetReviewLoader } from '../../cindy-brain/pluginTargetReview.js';
+import { createPluginTargetReviewLoader } from '../../plugin-runtime/pluginTargetReview.js';
 import { createPluginTaskReviewResolver } from '../pluginTaskReviewContext.js';
 import type { CurrentDbClientSnapshot } from '../../localDb/client/current.js';
 it.each(['valid','legacy','cancelled','reinstalled','other plugin','shared guest','owner text','steered',

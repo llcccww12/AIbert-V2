@@ -1,4 +1,4 @@
-import { sanitizeSourceName } from '@cindy/maker-shared/message-source';
+import { sanitizeSourceName } from '@aibert/maker-shared/message-source';
 
 /**
  * 由另一个任务经 `send_to_session`（create 模式）新建时的会话级来源归属

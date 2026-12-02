@@ -7,7 +7,7 @@ import {
   formatCompactTimeUntilReset,
   WEEKLY_WINDOW_MINUTES,
 } from '@/lib/compactQuotaCountdown';
-import { isClaudeSubscriptionProvider, isCodexGatewayWireModel, isOpenAiSubscriptionProvider, type AgentKind } from '@cindy/model-providers';
+import { isClaudeSubscriptionProvider, isCodexGatewayWireModel, isOpenAiSubscriptionProvider, type AgentKind } from '@aibert/model-providers';
 import { providerDisplayNameById } from '@/lib/providerDisplayName';
 import { useDeviceProviders } from '@/hooks/useDeviceProviders';
 import { useProviders } from '@/hooks/useProviders';
@@ -26,7 +26,7 @@ import { Tip } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { summarizeCodexRateLimitReset } from '@cindy/maker-shared/session-controls';
+import { summarizeCodexRateLimitReset } from '@aibert/maker-shared/session-controls';
 
 import { cn } from '@/lib/utils';
 import { handOffTabFromCard } from '@/lib/focusTraversal';
@@ -154,7 +154,7 @@ import {
   quotaLevelFromUsed,
   strongerQuotaLevel,
   type QuotaLevel,
-} from '@cindy/maker-shared/quota-level';
+} from '@aibert/maker-shared/quota-level';
 import { QUOTA_TEXT_COLOR_CLASSES } from './QuotaBar';
 import { MixedBalanceHeader, mixedBalanceSections, mixedBalanceSegments } from './MixedBalanceCard';
 import type { RouteBalance } from '@/features/model-groups/relationGraph';

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AgentEvent, Maker } from '@cindy/maker-core';
-import { buildUserProvider } from '@cindy/model-providers';
+import type { AgentEvent, Maker } from '@aibert/maker-core';
+import { buildUserProvider } from '@aibert/model-providers';
 import type { OpenCodeGoUsageSnapshot } from '../../../shared/opencodeGoUsage';
 import type { readOpenCodeGoAccountUsage } from '../../maker-host/provider-account-usage';
 import type { CodexAccountUsagePayload } from '../../usageBroadcaster';

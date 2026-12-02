@@ -1,9 +1,9 @@
 import { requireOptionalNativeModule } from 'expo-modules-core';
-import type { DeviceView } from '@cindy/device-link';
+import type { DeviceView } from '@aibert/device-link';
 import {
   DEVICE_LINK_USAGE_WIDGET_SNAPSHOT_CHANNEL,
   type MobileUsageWidgetSnapshot,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 import { mobileDebugLog } from '@/debug/mobileDebugLog';
 
 /** One computer's answer. `update-desktop`: its Cindy is too old to answer. */
@@ -35,7 +35,7 @@ const native = requireOptionalNativeModule<{
   /** iOS binaries with background refresh (`UsageWidgetBackgroundRefresh.swift`). */
   finishBackgroundRefresh?(success: boolean): Promise<void>;
   addListener?(event: 'onBackgroundRefresh', listener: () => void): { remove(): void };
-}>('CindyUsageWidgets');
+}>('AIbertUsageWidgets');
 
 export const usageWidgetsSupported = native !== null;
 

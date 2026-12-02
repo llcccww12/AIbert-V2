@@ -1,6 +1,6 @@
 import { deviceDisplayName } from '@/device-link/deviceName';
 import type { RemoteSession } from '@/session/types';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { i18n } from '@/i18n';
 import { mobilePresentationLocalizer } from '@/i18n/presentationLocalizer';
 import { createSessionListTranslator, localizeRemoteSessionListItem } from '@/session/sessionList';
@@ -11,9 +11,9 @@ import {
   type MobileHomeNoDeviceContext,
   type MobileHomeOptions,
   type MobileHomePresentation,
-} from '@cindy/maker-shared/mobile-home';
+} from '@aibert/maker-shared/mobile-home';
 
-export * from '@cindy/maker-shared/mobile-home';
+export * from '@aibert/maker-shared/mobile-home';
 
 export function buildMobileHomePresentation(options: MobileHomeOptions): MobileHomePresentation {
   const now = options.now ?? Date.now();

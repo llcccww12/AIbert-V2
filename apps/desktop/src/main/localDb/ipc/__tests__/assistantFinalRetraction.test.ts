@@ -7,7 +7,7 @@ import { tx } from '../../worker/opHandlers/tx';
 import { createMessage, discardPersistedAssistantMessage, updateMessageContent } from '../messages';
 import * as prRefsStore from '../../../git-context/prRefsStore';
 import * as previewRows from '../../latestMessageText';
-import { commitMessageMediaRefs } from '../../../cindy-media/chatAttachments';
+import { commitMessageMediaRefs } from '../../../local-media/chatAttachments';
 import { onAssistantTextEvent, clearSessionPersistState, drainPersistQueue,
   flushAssistantBlock, noteSessionClearBoundary } from '../../../messagePersistBroadcaster.desktop';
 
@@ -39,8 +39,8 @@ vi.mock('../../../session-import/legacy', () => ({
 vi.mock('../../../embedders/chat-history-embedder', () => ({
   onMessageCreated: vi.fn(async () => undefined),
 }));
-vi.mock('../../../cindy-media/chatAttachments', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../cindy-media/chatAttachments')>();
+vi.mock('../../../local-media/chatAttachments', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../local-media/chatAttachments')>();
   return { ...actual, commitMessageMediaRefs: vi.fn(actual.commitMessageMediaRefs) };
 });
 vi.mock('../../../device-link/invoke-context', () => ({
@@ -331,7 +331,7 @@ it.each([{ shared: false, clear: false }, { shared: true, clear: false }, { shar
   if (shared) {
     h.sqlite!.prepare("INSERT INTO messages (id, client_id, session_id, role, content, created_at) VALUES ('keep-media', 'keep-media', 's1', 'user', ?, 1)").run(url);
   }
-  const actual = await vi.importActual<typeof import('../../../cindy-media/chatAttachments')>('../../../cindy-media/chatAttachments');
+  const actual = await vi.importActual<typeof import('../../../local-media/chatAttachments')>('../../../local-media/chatAttachments');
   let release!: () => void;
   const pending = new Promise<void>((resolve) => { release = resolve; });
   vi.mocked(commitMessageMediaRefs).mockImplementationOnce(async (params, db) => {
@@ -400,7 +400,7 @@ it.each(['after-update', 'during-preview', 'row-deleted'] as const)(
     const hash = 'a'.repeat(64);
     const url = `cindy-media://blobs/${hash}.png`;
     h.sqlite!.prepare("INSERT INTO media_blobs VALUES (?, '.png', 'image/png', 8, 0, 1, 1)").run(hash);
-    const actual = await vi.importActual<typeof import('../../../cindy-media/chatAttachments')>('../../../cindy-media/chatAttachments');
+    const actual = await vi.importActual<typeof import('../../../local-media/chatAttachments')>('../../../local-media/chatAttachments');
     let release!: () => void;
     const pending = new Promise<void>((resolve) => { release = resolve; });
     vi.mocked(commitMessageMediaRefs).mockImplementationOnce(async (params, db) => {

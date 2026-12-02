@@ -21,7 +21,7 @@ import {
   type Capabilities,
   type Logger,
   type StartSessionOptions,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { observePluginEngineContextWindow, observePluginEngineModelDetails, rememberPluginHarnessModels } from './pluginEngineModelCache.js';
 import { createPluginEngineContextWatermarkStore } from './pluginEngineBriefingState.js';
 import {
@@ -29,12 +29,12 @@ import {
   recordPluginHarnessActivity,
   trackPluginEngineSession,
   type PluginHarness,
-} from '../cindy-brain/pluginHarnesses.js';
+} from '../plugin-runtime/pluginHarnesses.js';
 import {
   getDesktopMcpToolApprovalEvidence,
   getDesktopMcpToolApprovalPolicy,
 } from './mcp-tool-approval-policy.js';
-import type { NodeWorkerProcess } from '../cindy-brain/nodeRuntimeBroker.js';
+import type { NodeWorkerProcess } from '../plugin-runtime/nodeRuntimeBroker.js';
 import { createAcpProcessTransport } from './acp-transport.js';
 import { withPluginEngineAccounts } from '../plugin-engine-accounts/agent.js';
 import { parsePluginEngineProviderId } from '../plugin-engine-accounts/ids.js';
@@ -144,10 +144,10 @@ export function buildAcpAgentCore(opts: BuildAcpAgentCoreOpts): AcpAgent {
     ...(opts.getGhostRosterPrompt ? { getGhostRosterPrompt: opts.getGhostRosterPrompt } : {}),
     ...(opts.listSessionSkills ? { listSessionSkills: opts.listSessionSkills } : {}),
     preparePiExtraSpawnConfig: opts.preparePiExtraSpawnConfig,
-    clientInfo: { name: 'cindy', title: 'Cindy', version: opts.appVersion },
+    clientInfo: { name: 'aibert', title: 'Cindy', version: opts.appVersion },
     endpoints: {
       // The official agy relay buffers an incomplete NDJSON line up to 16 MiB.
-      imagePromptByteLimit: key => key === '_root__cindy-antigravity-acp:agy' ? 16 * 1024 * 1024 : undefined,
+      imagePromptByteLimit: key => key === '_root__aibert-antigravity-acp:agy' ? 16 * 1024 * 1024 : undefined,
       connect: async (key, options) => createAcpProcessTransport(
         options?.remoteWorkspace || options?.guestWorkspace || options?.accountDir
           ? await opts.spawnHarness(key, {

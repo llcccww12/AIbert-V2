@@ -33,7 +33,7 @@ describe("managed skill Bot grants", () => {
         catalog: [
           {
             name: "learn",
-            runtimeCommandName: "cindy:learn",
+            runtimeCommandName: "aibert:learn",
             path: path.join(alias, "SKILL.md"),
             enabled: true,
           },
@@ -45,7 +45,7 @@ describe("managed skill Bot grants", () => {
           kind: "agent-skill" as const,
           name: "learn",
           source: "skill" as const,
-          claudeCommandName: "cindy:learn",
+          claudeCommandName: "aibert:learn",
           path: path.join(alias, "SKILL.md"),
         },
       ];

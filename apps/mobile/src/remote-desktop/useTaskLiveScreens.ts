@@ -4,7 +4,7 @@ import {
   taskLiveScreens,
   type RemoteDesktopCapabilities,
   type RemoteLiveScreen,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 
 const REFRESH_MS = 15_000;

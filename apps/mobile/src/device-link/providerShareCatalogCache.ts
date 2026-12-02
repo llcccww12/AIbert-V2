@@ -12,8 +12,8 @@
  */
 import { isProviderAccessDeniedError, parseProviderShareReceivedCatalogs, scrubSharedProvider,
   readProviderMetadataContinuity, MetadataSnapshotExpiry, PROVIDER_METADATA_TRUST_MS,
-  type ProviderShareFavoriteSource } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers/registry';
+  type ProviderShareFavoriteSource } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers/registry';
 
 import {
   isDeviceProvidersUnsupportedError,

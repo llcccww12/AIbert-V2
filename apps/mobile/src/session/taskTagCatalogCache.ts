@@ -1,4 +1,4 @@
-import { normalizeTaskTags, type TaskTag, type TaskTagColor } from '@cindy/maker-shared';
+import { normalizeTaskTags, type TaskTag, type TaskTagColor } from '@aibert/maker-shared';
 
 // Account/device scoped last-known directories survive panel and page unmounts.
 // A disconnect retains display data; revocation and account changes clear it.

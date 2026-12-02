@@ -60,8 +60,8 @@ mountPage({
         onMcpChanged: subscription('mcp'),
         listCustomMcpServers: async () => ({ agentKind: 'pi', servers: [{ id: 'search-gateway', name: 'Search Gateway', available: true }] }),
         listAgentSkills: async () => ({ success: true, skills: ctx.case === 'official' ? [
-          { name: 'pr', description: 'Follow a pull request through review and merge', enabled: true, cindyOfficial: true },
-          { name: 'cindy-skill-creator', description: 'Create a Cindy Skill', enabled: false, cindyOfficial: true },
+          { name: 'pr', description: 'Follow a pull request through review and merge', enabled: true, aibertOfficial: true },
+          { name: 'cindy-skill-creator', description: 'Create a Cindy Skill', enabled: false, aibertOfficial: true },
           { name: 'personal-notes', description: 'Organize my personal notes', enabled: true },
         ] : LOCAL }),
         plugins: { list: async () => ctx.case === 'official' ? [] : TOOLS },

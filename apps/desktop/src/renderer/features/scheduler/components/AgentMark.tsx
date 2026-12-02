@@ -12,7 +12,7 @@
 import { CodexMark } from '@/components/icons/CodexMark';
 import { ClaudeMark } from '@/components/icons/ClaudeMark';
 import { PiMark } from '@/components/icons/PiMark';
-import type { ScheduleAgentKind } from '@cindy/maker-scheduler';
+import type { ScheduleAgentKind } from '@aibert/maker-scheduler';
 import { PluginEngineIcon } from '@/components/icons/PluginEngineIcon';
 
 interface Props {

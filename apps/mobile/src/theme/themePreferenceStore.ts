@@ -14,7 +14,7 @@ export type ThemePreference = 'system' | ThemeMode;
 
 export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 
-const STORAGE_KEY = 'cindy.mobile.theme-preference.v1';
+const STORAGE_KEY = 'aibert.mobile.theme-preference.v1';
 
 function isThemeOverride(value: unknown): value is ThemeMode {
   return value === 'light' || value === 'dark';

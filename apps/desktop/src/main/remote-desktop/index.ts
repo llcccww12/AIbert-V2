@@ -38,7 +38,7 @@ import {
   type RemoteDesktopDisplay,
   type RemoteDesktopLease,
   type RemoteDesktopVideoSettings,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   DESKTOP_LOCAL,
   DESKTOP_AUDIO_RETRY_MS,

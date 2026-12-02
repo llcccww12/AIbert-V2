@@ -1,5 +1,5 @@
 import { GithubAppCard } from '@/features/cc-agent/GithubAppCard';
-import { schedulePrTriggers, isGithubPrTriggerUrl } from '@cindy/maker-scheduler/pr-trigger';
+import { schedulePrTriggers, isGithubPrTriggerUrl } from '@aibert/maker-scheduler/pr-trigger';
 import { Button } from '@/components/ui/button';
 import { shouldShowOpenPathError } from '../../../../shared/openPathResult';
 /**
@@ -25,7 +25,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
 import { toast } from '@/lib/toast';
-import type { Schedule, ScheduleAgentKind, ScheduleRun, SchedulerDeferredSchedule } from '@cindy/maker-scheduler';
+import type { Schedule, ScheduleAgentKind, ScheduleRun, SchedulerDeferredSchedule } from '@aibert/maker-scheduler';
 import { usePluginEngineIdentity } from '@/hooks/usePluginEngines';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { useCCSessions } from '@/hooks/useCCSessions';

@@ -6,8 +6,8 @@ import { CreateWorkerPopover } from '../../../src/renderer/features/cc-agent/Cre
 import { modelCatalogKey } from '../../../src/shared/controlledModelCatalog';
 import { beginProvidersRefresh, commitProvidersSnapshot } from '../../../src/renderer/lib/providersSnapshotStore';
 import { getDataOwnerGeneration } from '../../../src/renderer/contexts/dataOwnerGeneration';
-import type { ProviderView } from '@cindy/model-providers';
-import { MODEL_FAVORITES_GET, MODEL_FAVORITES_APPLY, type RemoteModelFavorite, type ModelFavoriteMutation } from '@cindy/device-link';
+import type { ProviderView } from '@aibert/model-providers';
+import { MODEL_FAVORITES_GET, MODEL_FAVORITES_APPLY, type RemoteModelFavorite, type ModelFavoriteMutation } from '@aibert/device-link';
 
 const provider = (id: string, name: string, enabled = true): ProviderView => ({
   id, name, source: 'user', connected: true, remoteInvocationEnabled: enabled,

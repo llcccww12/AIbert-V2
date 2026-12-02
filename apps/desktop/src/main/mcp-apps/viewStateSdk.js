@@ -1,4 +1,4 @@
-/// <reference path="../../../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/cindy-ext-apps.d.ts" />
+/// <reference path="../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/ext-apps.d.ts" />
 import { McpUiResourceTeardownResultSchema } from '@modelcontextprotocol/ext-apps';
 
 const key = 'cindy/view-state';
@@ -44,10 +44,10 @@ function snapshot(value) {
 
 /**
  * @template {Record<string, unknown>} T
- * @param {import('@cindy/ext-apps').ConnectedApp} app
+ * @param {import('@aibert/ext-apps').ConnectedApp} app
  * @param {T} initial
- * @param {import('@cindy/ext-apps').ViewStateOptions} [options]
- * @returns {import('@cindy/ext-apps').ViewState<T>}
+ * @param {import('@aibert/ext-apps').ViewStateOptions} [options]
+ * @returns {import('@aibert/ext-apps').ViewState<T>}
  */
 export function createViewState(app, initial, { debounceMs = 500 } = {}) {
   // Initialization is only the first snapshot. Component remounts share the

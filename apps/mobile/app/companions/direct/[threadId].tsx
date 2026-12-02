@@ -1,13 +1,13 @@
 import { WallpaperBackdrop } from '@/theme/WallpaperBackdrop';
-import { forwardedRequestDisplayText } from '@cindy/maker-shared/message-source';
+import { forwardedRequestDisplayText } from '@aibert/maker-shared/message-source';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText } from '@cindy/device-link';
-import type { BotDirectMessageThreadResult } from '@cindy/maker-shared/botDirectMessage';
-import { formatBotMessageGroupTime } from '@cindy/maker-shared/botTimeline';
+import { resolveRemoteText } from '@aibert/device-link';
+import type { BotDirectMessageThreadResult } from '@aibert/maker-shared/botDirectMessage';
+import { formatBotMessageGroupTime } from '@aibert/maker-shared/botTimeline';
 import { Text } from '@/components/AppText';
 import { MainWindowActionButton } from '@/components/MobilePrimitives';
 import { RemoteCompanionAvatar } from '@/components/RemoteCompanionAvatar';

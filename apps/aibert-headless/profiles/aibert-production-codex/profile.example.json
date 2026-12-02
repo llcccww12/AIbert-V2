@@ -1,0 +1,25 @@
+{
+  "id": "aibert-production-codex",
+  "version": 1,
+  "agentBackend": "codex",
+  "agentBinaryPath": "/opt/aibert-headless/bin/codex",
+  "agentBinaryVersion": "0.159.2",
+  "supportedModelIds": ["gpt-5.4-mini"],
+  "model": {
+    "provider": "openai",
+    "requestedId": "gpt-5.4-mini",
+    "routeId": "codex-authenticated-account",
+    "effort": "high"
+  },
+  "permissionMode": "bypassPermissions",
+  "systemPromptFile": "prompt.md",
+  "expectedSystemPromptDigest": "02bc6bb172c354260549c445df94ec37ab726cf34f8d63cde33e4abbcff99895",
+  "makerMemory": true,
+  "nativeMemory": false,
+  "projectContext": true,
+  "containerSandbox": true,
+  "compaction": {
+    "enabled": true,
+    "thresholdPct": 80
+  }
+}

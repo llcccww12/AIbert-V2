@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import { desktopClientBuildEnv } from '../../scripts/shared/client-endpoint-build-env.mjs';
-import { cindyRuntimeSourcePlugin } from './cindy-runtime-source';
+import { cindyRuntimeSourcePlugin } from './runtime-source';
 import { guardPrivateServiceBundle } from './forge-guard-private-services';
 
 const configDir = path.dirname(fileURLToPath(import.meta.url));
@@ -19,7 +19,7 @@ const loginFixturesStub = path.resolve(
 const DEV_WATCH_BUILD_DELAY_MS = 250;
 
 export default defineConfig(({ mode }) => {
-  const aibertPackage = process.env.VITE_ALBERT_BRAND === '1';
+  const aibertPackage = process.env.VITE_ALBERT_BRAND !== '0';
   const aibertDev = mode === 'development' && process.env.VITE_ALBERT_DEV === '1';
   const privateDeployment = aibertPackage || aibertDev;
   const env = loadEnv(mode, process.cwd(), 'VITE_');
@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => {
   const aibertDevProfile = aibertDev && process.env.XDT_ISOLATED === '1'
     && process.env.XDT_ISOLATED_NAME === 'aibert-mvp';
   const aibertIsolatedRelease = (aibertDevProfile
-    || (aibertPackage && readViteEnv('VITE_CINDY_AUTH_REGION') === 'dev'))
+    || (aibertPackage && readViteEnv('VITE_AIBERT_AUTH_REGION') === 'dev'))
     && readMainEnvPreservingEmpty('AIBERT_DESKTOP_ISOLATED_RELEASE') === '1';
   return {
     plugins: [
@@ -49,9 +49,9 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       // 仅 fixtures 生产排除条件(v6.17 允许范围):production 构建把
-      // '@cindy/auth-client/fixtures' 整模块替换为空 stub,dev 构建保留真模块。
+      // '@aibert/auth-client/fixtures' 整模块替换为空 stub,dev 构建保留真模块。
       alias: [
-        ...(mode === 'production' ? [{ find: '@cindy/auth-client/fixtures', replacement: loginFixturesStub }] : []),
+        ...(mode === 'production' ? [{ find: '@aibert/auth-client/fixtures', replacement: loginFixturesStub }] : []),
         ...(privateDeployment ? [
           {
             find: /^(?:\.\.?\/)+clientEndpointsService(?:\.js)?$/,
@@ -71,8 +71,8 @@ export default defineConfig(({ mode }) => {
         aibertPackage || aibertIsolatedRelease ? readMainEnvPreservingEmpty('AIBERT_UPDATE_BASE_URL').trim() : '',
       ),
       __AIBERT_DESKTOP_ISOLATED_RELEASE__: JSON.stringify(aibertIsolatedRelease),
-      'import.meta.env.VITE_CINDY_AUTH_REGION': JSON.stringify(
-        readViteEnv('VITE_CINDY_AUTH_REGION'),
+      'import.meta.env.VITE_AIBERT_AUTH_REGION': JSON.stringify(
+        readViteEnv('VITE_AIBERT_AUTH_REGION'),
       ),
       // 本区与对端的两份端点清单自举基址(业务端点已全部改走运行期清单,
       // 旧的 VITE_API_BASE_URL 等端点 define 随之退役)。dev 构建也注入 cn 值,
@@ -140,7 +140,7 @@ export default defineConfig(({ mode }) => {
         mode === 'development' ? { buildDelay: DEV_WATCH_BUILD_DELAY_MS } : undefined,
       rollupOptions: {
         output: {
-          // Keep the vendored @cindy/browser-control-runtime (including its
+          // Keep the vendored @aibert/browser-control-runtime (including its
           // dynamically-imported pw-ai.js / chrome-mcp.js) in ONE chunk. Otherwise
           // vite code-splits those dynamic imports into separate chunks that
           // `require()` the bootstrap-electron entry chunk again at load time →
@@ -209,7 +209,7 @@ export default defineConfig(({ mode }) => {
           'ssh2',
           'cpu-features',
           // ssh-config (remote-ssh): 解析 ~/.ssh/config。纯 JS, 但跟 ssh2
-          // 同包 (@cindy/maker-remote-ssh) 出现, 同样不让 bundle 以保持依赖闭包对称。
+          // 同包 (@aibert/maker-remote-ssh) 出现, 同样不让 bundle 以保持依赖闭包对称。
           'ssh-config',
           // ws (codex remote transport, P2): SshDaemonTransport 用 ws/lib/receiver
           // + ws/lib/sender 给 ssh exec channel 上的 NDJSON over WebSocket 做帧编解码。

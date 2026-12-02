@@ -1,6 +1,6 @@
 /** Host-local grant generations. Stored atomically with the existing access settings, never on the wire. */
 import { createHash, randomBytes } from 'node:crypto';
-import { decodeDiscordLaneUserId, isDiscordLaneAdmitted, type DiscordChannelAccessConfig } from '@cindy/im';
+import { decodeDiscordLaneUserId, isDiscordLaneAdmitted, type DiscordChannelAccessConfig } from '@aibert/im';
 
 export interface DiscordFinalTextGrants {
   seed: string;

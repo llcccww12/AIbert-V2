@@ -3,7 +3,7 @@
  *
  * 职责:
  *  - 从运行期端点清单读 endpoint(getClientEndpoint('heartbeatUrl'))
- *  - 把 @cindy/heartbeat-client 按 app-mode 接入 authManager:
+ *  - 把 @aibert/heartbeat-client 按 app-mode 接入 authManager:
  *      · 仅已验证的 cloud 会话(mode === 'cloud' 且 isAuthenticated 且有 user)才启动
  *        云端心跳;signed-out / local 模式不与云端联络(account-free 本地模式的
  *        隐私语义:本地模式不得向云端上报在线状态)
@@ -18,12 +18,12 @@
  *
  * 设计原则:
  *  - 跟主 server / IM / scheduler 一样,纯 host 层,不写任何业务逻辑
- *  - 任何异常都被 @cindy/heartbeat-client 内部静默吃掉,不会抛到 init
+ *  - 任何异常都被 @aibert/heartbeat-client 内部静默吃掉,不会抛到 init
  *  - 即便 heartbeat-server 完全挂了,这里也不会影响 App 启动或任何业务
  */
 
 import { app } from 'electron';
-import { createHeartbeatClient, type HeartbeatHandle } from '@cindy/heartbeat-client';
+import { createHeartbeatClient, type HeartbeatHandle } from '@aibert/heartbeat-client';
 import * as authManager from './authManager';
 import { createLogger } from './logger';
 import { onQuit } from './lifecycle';

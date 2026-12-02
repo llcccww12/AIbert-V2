@@ -5,7 +5,7 @@
  * `GithubClientConfig.fetchImpl` 注入自己的实现(desktop 注入代理感知 fetch:Node /
  * Electron 主进程下的全局 fetch 是 undici,不读系统代理)。所有方法均可在 main / server 进程直接调用。
  *
- * 与 @cindy/gitlab-client 接口形状对齐,差异点:
+ * 与 @aibert/gitlab-client 接口形状对齐,差异点:
  *   - GitHub 用 `number` 标识 issue/PR(GitLab 是 `iid`)
  *   - GitHub 路径是 `/repos/{owner}/{repo}/...`(GitLab 是 `/projects/{id}/...`)
  *   - 认证 header 是 `Authorization: Bearer <token>`(GitLab 是 `PRIVATE-TOKEN: <token>`)

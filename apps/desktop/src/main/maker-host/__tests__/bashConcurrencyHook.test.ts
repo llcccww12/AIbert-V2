@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Logger } from '@cindy/maker-core';
+import type { Logger } from '@aibert/maker-core';
 
 import {
   createBashConcurrencyHooks,

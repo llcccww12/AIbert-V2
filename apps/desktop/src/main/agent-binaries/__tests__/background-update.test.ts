@@ -16,7 +16,7 @@ vi.mock('electron', () => ({ app: {
   once: mocks.once,
   removeListener: vi.fn(),
 } }));
-vi.mock('../../cindy-make/versionRuntimeIdentity.js', () => ({ isCindyPersonalRuntime: () => mocks.personal }));
+vi.mock('../../personal-build/versionRuntimeIdentity.js', () => ({ isPersonalBuildRuntime: () => mocks.personal }));
 vi.mock('../../manifestService.js', () => ({
   getCachedManifest: () => ({ app: { version: '1.0.0' } }),
   onManifestFetched: (callback: (manifest: Manifest) => void) => {

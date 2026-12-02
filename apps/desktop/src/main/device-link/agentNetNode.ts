@@ -9,13 +9,13 @@
  * self-hosted relays stay on their existing Device Link paths on this launcher.
  */
 import { createHash, createPrivateKey, randomBytes } from 'node:crypto';
-import { AgentNetWorkerSocket, type AgentNetAppSocket, type SessionConfig, type SessionHandle } from '@cindy/agent-net';
-import { identityFromSeed, publicBytes, verifyCertificate, type DeviceCertificate, type Identity } from '@cindy/agent-net-relay';
-import { AgentNetClient, acceptEnrollment, createEnrollmentRequest, createTransportModeProof } from '@cindy/agent-net-relay/client';
+import { AgentNetWorkerSocket, type AgentNetAppSocket, type SessionConfig, type SessionHandle } from '@aibert/agent-net';
+import { identityFromSeed, publicBytes, verifyCertificate, type DeviceCertificate, type Identity } from '@aibert/agent-net-relay';
+import { AgentNetClient, acceptEnrollment, createEnrollmentRequest, createTransportModeProof } from '@aibert/agent-net-relay/client';
 import { acceptTransportStatement } from './agentNetTransportStatement.js';
-import { agentNetStunServer } from '@cindy/agent-net-protocol';
-import { AgentNetMembership } from '@cindy/agent-net';
-import { normalizeAgentNetReportedName } from '@cindy/device-link';
+import { agentNetStunServer } from '@aibert/agent-net-protocol';
+import { AgentNetMembership } from '@aibert/agent-net';
+import { normalizeAgentNetReportedName } from '@aibert/device-link';
 import { readAgentNetDirectoryCache, writeAgentNetDirectoryCache } from './agentNetDirectoryCache.js';
 import {
   getCachedPeerOfficialStunServer,

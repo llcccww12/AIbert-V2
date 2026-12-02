@@ -5,7 +5,7 @@ import {
   SPEAKER_GATE_STRICTNESS_VALUES,
   SPEAKER_MODEL_TOTAL_BYTES,
   type SpeakerGateStrictness,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 import { Button } from '@/components/ui/button';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';

@@ -28,10 +28,10 @@ import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 
-import type { RemoteHost, ExecStreamHandle } from '@cindy/maker-remote-ssh';
-import { probeRemoteAgent, probePiManager } from '@cindy/maker-remote-ssh';
+import type { RemoteHost, ExecStreamHandle } from '@aibert/maker-remote-ssh';
+import { probeRemoteAgent, probePiManager } from '@aibert/maker-remote-ssh';
 
 import { piManagerEnsure, piManagerKill } from './pi-manager-client.js';
 import type {
@@ -41,7 +41,7 @@ import type {
   PiCloseHandler,
   PiOversizedFrameHandler,
   PiRemoteFileOps,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 interface Logger {
   debug(msg: string, ctx?: Record<string, unknown>): void;

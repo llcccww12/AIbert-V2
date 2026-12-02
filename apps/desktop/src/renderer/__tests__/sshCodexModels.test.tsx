@@ -6,7 +6,7 @@ import { loadSshSessionModelSelection } from '@/features/cc-agent/sshSessionMode
 import { useSshCodexDraftSelection } from '@/features/cc-agent/useSshCodexDraftSelection';
 import { sshNativeCodexProvider, sshModel } from '@/features/cc-agent/__tests__/sshModelFixtures';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
-import { connectedProvidersForAgent } from '@cindy/model-providers';
+import { connectedProvidersForAgent } from '@aibert/model-providers';
 import { mergeSshCodexCatalog } from '@/lib/sshCodexCatalog';
 import { sshProvider } from '@/features/cc-agent/__tests__/sshModelFixtures';
 

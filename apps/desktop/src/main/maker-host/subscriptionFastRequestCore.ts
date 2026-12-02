@@ -1,8 +1,8 @@
-import type { RoutingDecision, RequestTransformCtx } from '@cindy/anthropic-compat-proxy';
+import type { RoutingDecision, RequestTransformCtx } from '@aibert/anthropic-compat-proxy';
 import { promisify } from 'node:util';
 import { brotliDecompress, gunzip, zstdDecompress } from 'node:zlib';
-import { standardSpeedRequest } from '@cindy/maker-core';
-import { supportsSubscriptionFastPolicy } from '@cindy/model-providers';
+import { standardSpeedRequest } from '@aibert/maker-core';
+import { supportsSubscriptionFastPolicy } from '@aibert/model-providers';
 import { getActiveCatalog } from './active-catalog.js';
 
 

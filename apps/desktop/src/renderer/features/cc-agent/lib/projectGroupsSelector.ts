@@ -1,4 +1,4 @@
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
 import type { Session } from '@/lib/ccAgent.types';
 import {
   groupSessions,

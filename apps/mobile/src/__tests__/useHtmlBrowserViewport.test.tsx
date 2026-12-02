@@ -48,7 +48,7 @@ function keyboard(name: string, top = 505) {
 }
 afterEach(() => {
   act(() => root?.unmount());
-  (window as any)[Symbol.for('cindy.browserViewport.cleanup')]?.();
+  (window as any)[Symbol.for('aibert.browserViewport.cleanup')]?.();
   root = undefined; native.metrics = undefined; native.platform.Version = '25.0';
   native.frame = { x: 0, y: 0, width: 402, height: 874 };
 });

@@ -28,7 +28,7 @@ describe('Windows Git PATH PowerShell probes', () => {
     expect(script).toContain("Get-ItemPropertyValue -LiteralPath $key -Name 'InstallPath' -ErrorAction Stop");
     expect(script).toContain('[Text.Encoding]::Unicode.GetBytes([string]$value)');
     expect(script).toContain('catch [System.Management.Automation.ItemNotFoundException]');
-    expect(script).toContain('WriteLine("__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__`tregistry")');
+    expect(script).toContain('WriteLine("__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__`tregistry")');
     expect(script).not.toContain('catch {}');
   });
 
@@ -37,7 +37,7 @@ describe('Windows Git PATH PowerShell probes', () => {
 
     expect(script).toContain('[System.IO.DriveInfo]::GetDrives()');
     expect(script).toContain('[System.IO.DriveType]::Network');
-    expect(script).toContain('WriteLine("__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__`tnetwork-drives")');
+    expect(script).toContain('WriteLine("__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__`tnetwork-drives")');
     expect(script).not.toContain('catch {}');
   });
 
@@ -48,7 +48,7 @@ describe('Windows Git PATH PowerShell probes', () => {
     expect(script).toContain('[Text.Encoding]::UTF8.GetString($memory.ToArray())');
     expect(script).toContain('$candidate = [string]($json | ConvertFrom-Json)');
     expect(script).toContain('Get-Item -LiteralPath $candidate -Force -ErrorAction Stop');
-    expect(script).toContain('"__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__`tpath-kind"');
+    expect(script).toContain('"__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__`tpath-kind"');
     expect(script).not.toContain('catch {}');
   });
 
@@ -71,7 +71,7 @@ describe('Windows Git PATH PowerShell probes', () => {
     expect(script).toContain('$budgetMs = 2750');
     expect(script).toContain('if ($nextGroupIndex -lt $groups.Count -or $operations.Count -gt 0) {');
     for (const phase of ['output', 'start', 'exit', 'complete', 'timeout', 'budget', 'coordinator', 'cleanup']) {
-      expect(script).toContain(`WriteLine("__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__\`tpath-process-${phase}")`);
+      expect(script).toContain(`WriteLine("__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__\`tpath-process-${phase}")`);
     }
     expect(script).not.toContain('foreach ($candidate in $paths)');
     expect(script).not.toContain('[RunspaceFactory]');
@@ -96,7 +96,7 @@ describe('Windows Git PATH PowerShell probes', () => {
     expect(script).toContain('$maxConcurrency = 4');
     expect(script).toContain('$operationTimeoutMs = 1250');
     expect(script).toContain('$groups = @($allGroups | Select-Object -First 8)');
-    expect(script).toContain('__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__`tpath-budget');
+    expect(script).toContain('__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__`tpath-budget');
     expect(script).toContain('$nextGroupIndex += 1');
   });
 
@@ -105,10 +105,10 @@ describe('Windows Git PATH PowerShell probes', () => {
 
     expect(script).toContain('limits.Basic.Flags = 0x2000; // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE');
     expect(script).toContain('AssignProcessToJobObject(job, GetCurrentProcess())');
-    expect(script.indexOf('[CindyWindowsPathProbeJob]::Attach()')).toBeLessThan(
+    expect(script.indexOf('[AIbertWindowsPathProbeJob]::Attach()')).toBeLessThan(
       script.indexOf('[void]$process.Start()'),
     );
-    expect(script).toContain('__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__`tpath-process-job');
+    expect(script).toContain('__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__`tpath-process-job');
     expect(script).not.toContain('Get-CimInstance');
   });
 
@@ -179,7 +179,7 @@ describe('Windows Git PATH PowerShell probes', () => {
             buildWindowsPathKindProbeScript(4, 10_000, 2),
             PATH_PROBE_TEST_PROCESS_TIMEOUT_MS * 2,
           );
-          expect(expired).toMatch(/__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__\tpath-process-(timeout|budget)/);
+          expect(expired).toMatch(/__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__\tpath-process-(timeout|budget)/);
           expect(expired).not.toContain(`F\t${Buffer.from(validGit, 'utf16le').toString('base64')}`);
         }
 
@@ -276,8 +276,8 @@ describe('Windows Git PATH PowerShell probes', () => {
   it('reports recoverable script failures only when a logger is supplied', () => {
     const warn = vi.fn();
     const output = [
-      '__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__\tpath-kind',
-      '__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__\tpath-runspace',
+      '__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__\tpath-kind',
+      '__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__\tpath-runspace',
       'F\tignored-record',
     ].join('\r\n');
 

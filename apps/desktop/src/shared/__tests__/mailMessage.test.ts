@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest';
-import { parseMailMessage, parseMailReader, mailMessageFields } from '@cindy/maker-shared/mail-message';
+import { parseMailMessage, parseMailReader, mailMessageFields } from '@aibert/maker-shared/mail-message';
 import { validateGhostManifest } from '../ghost';
-import { validateGhostManifest as validateProtocolManifest } from '@cindy/plugin-protocol';
+import { validateGhostManifest as validateProtocolManifest } from '@aibert/plugin-protocol';
 // Unit: protocol and installer must reject an unusable known capability, not
 // silently accept it as a future extension (PR #6404 review). Prior tests only
 // exercised reader shape; malformed mail and cross-field links were accepted.
 it('validates mail and reader dependencies in both manifest entry points', () => {
   for (const schemaVersion of [2, 3]) for (const validate of [validateGhostManifest, validateProtocolManifest]) {
-    const base = { schemaVersion, ...(schemaVersion === 2 ? { slots: ['tool'] } : { minCindyVersion: '0.1.92' }),
+    const base = { schemaVersion, ...(schemaVersion === 2 ? { slots: ['tool'] } : { minHostVersion: '0.1.92' }),
       id: 'example-mail', name: 'Mail', version: '1.0.0', entry: 'main.js',
       tools: [{ name: 'read_mail', description: 'Read only' }] };
     for (const mail of [false, 'yes', null, {}, []]) expect(validate({ ...base, mail }).ok).toBe(false);
@@ -26,7 +26,7 @@ it.each([null, false, [], { tool: 'read_mail', hosts: 'mail.example.com' }, { to
 ].map(mailReader => ({ mailReader })))('rejects a malformed known mailReader declaration: $mailReader', ({ mailReader }) => {
   expect(parseMailReader(mailReader)).toBeNull();
   for (const validate of [validateGhostManifest, validateProtocolManifest]) {
-    const result = validate({ schemaVersion: 3, minCindyVersion: '0.1.92', id: 'example-mail', name: 'Mail', version: '1.0.0', entry: 'main.js', mailReader });
+    const result = validate({ schemaVersion: 3, minHostVersion: '0.1.92', id: 'example-mail', name: 'Mail', version: '1.0.0', entry: 'main.js', mailReader });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.reason).toContain('mailReader');
   }
@@ -34,7 +34,7 @@ it.each([null, false, [], { tool: 'read_mail', hosts: 'mail.example.com' }, { to
 it.each([undefined, true])('preserves a valid reader and future metadata through normalization (markRead=%j)', markRead => {
   const reader = { tool: 'read_mail', hosts: ['mail.example.com'], ...(markRead === undefined ? {} : { markRead }), future: { mode: 'extension' } };
   expect(parseMailReader(reader)).toEqual({ tool: reader.tool, hosts: reader.hosts, ...(markRead === undefined ? {} : { markRead }) });
-  const result = validateGhostManifest({ schemaVersion: 3, minCindyVersion: '0.1.92', id: 'example-mail', name: 'Mail', version: '1.0.0', entry: 'main.js', agent: {}, mail: true, mailReader: reader,
+  const result = validateGhostManifest({ schemaVersion: 3, minHostVersion: '0.1.92', id: 'example-mail', name: 'Mail', version: '1.0.0', entry: 'main.js', agent: {}, mail: true, mailReader: reader,
     tools: [{ name: 'read_mail', description: 'Read only', parameters: { type: 'object', properties: {} } }] });
   expect(result.ok, result.ok ? '' : result.reason).toBe(true);
   if (result.ok) expect(result.manifest.mailReader).toEqual(reader);

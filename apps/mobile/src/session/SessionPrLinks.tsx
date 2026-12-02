@@ -1,8 +1,8 @@
-import { prNumberLabel } from '@cindy/maker-shared';
+import { prNumberLabel } from '@aibert/maker-shared';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { type SessionPrRef, type SessionPrRefAction, sessionPrUrl } from '@cindy/maker-shared';
+import { type SessionPrRef, type SessionPrRefAction, sessionPrUrl } from '@aibert/maker-shared';
 import { Text, TextInput } from '@/components/AppText';
 import { ActionPill } from '@/components/MobilePrimitives';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';

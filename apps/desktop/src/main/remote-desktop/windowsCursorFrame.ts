@@ -1,4 +1,4 @@
-import { isRemoteDesktopCursor, type RemoteDesktopCursorFrame } from '@cindy/device-link';
+import { isRemoteDesktopCursor, type RemoteDesktopCursorFrame } from '@aibert/device-link';
 
 type EncodeCursor = (bgra: Buffer, size: { width: number; height: number }) => Buffer;
 const base64 = /^[A-Za-z0-9+/]+={0,2}$/;

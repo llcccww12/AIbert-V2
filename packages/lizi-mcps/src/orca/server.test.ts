@@ -40,7 +40,7 @@ async function harness(readWorker: OrcaMcpDeps['readWorker']) {
   };
 }
 
-describe('cindy_orca.read_worker', () => {
+describe('aibert_orca.read_worker', () => {
   it('把本轮 terminal error 一并交给 Lead', async () => {
     const turnError = {
       message: 'Rate limit reached',

@@ -12,4 +12,4 @@ export function formatReceiveRate(bytes: number | null): string {
     : `${Math.round(bytes / 1000)} KB/s`;
 }
 
-export { DESKTOP_NETWORK_STATS_SCRIPT } from '@cindy/maker-shared/remote-desktop-scripts';
+export { DESKTOP_NETWORK_STATS_SCRIPT } from '@aibert/maker-shared/remote-desktop-scripts';

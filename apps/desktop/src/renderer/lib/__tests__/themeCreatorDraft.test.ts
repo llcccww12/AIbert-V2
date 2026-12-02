@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { UnifiedCommand } from '@cindy/maker-core';
+import type { UnifiedCommand } from '@aibert/maker-core';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { NEW_MAKER_DRAFT_KEY } from '@/features/cc-agent/newMakerDraftKeys';
 import { clearDraft, getDraft, plainTextToTiptapDoc, saveDraft } from '../composerDraftStore';

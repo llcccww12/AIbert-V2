@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { REMOTE_RESOURCE_PROTOCOL_VERSION, type RemoteResourceRef } from '@cindy/device-link';
+import { REMOTE_RESOURCE_PROTOCOL_VERSION, type RemoteResourceRef } from '@aibert/device-link';
 
 const id = z.string().min(1).max(160);
 const text = z.union([

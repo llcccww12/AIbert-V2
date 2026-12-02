@@ -37,7 +37,7 @@ export interface BotDelegationArtifact {
 export interface BotDelegationView {
   id: string;
   requestingBotId: string;
-  /** null = an ordinary Cindy task. */
+  /** null = an ordinary AIbert task. */
   targetBotId: string | null;
   targetBotName: string;
   parentSessionId: string | null;

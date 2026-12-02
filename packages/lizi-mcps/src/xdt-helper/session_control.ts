@@ -1,6 +1,6 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
-import type { AgentKind, Effort, EngineKind, PermissionMode } from '@cindy/maker-core';
-import type { SessionActivitySnapshot } from '@cindy/maker-shared/session-activity';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import type { AgentKind, Effort, EngineKind, PermissionMode } from '@aibert/maker-core';
+import type { SessionActivitySnapshot } from '@aibert/maker-shared/session-activity';
 import { z } from 'zod';
 
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';

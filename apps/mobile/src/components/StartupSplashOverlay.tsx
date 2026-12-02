@@ -13,14 +13,12 @@ import { useLoginHandoffOptional } from '@/auth/MobileLoginHandoffContext';
 import { useLoginFirstLaunchLight } from '@/auth/loginFirstLaunchGate';
 import { resolveStartupSplashHandoff } from '@/auth/startupSplashContinuity';
 import { CenteredScreen } from '@/components/CenteredScreen';
-import { MOBILE_ALBERT_BRAND, MOBILE_BRAND_NAME } from '@/config/branding';
+import { MOBILE_BRAND_NAME } from '@/config/branding';
 import { motionDuration, useTheme } from '@/theme';
 
 /** splash 释放后的淡出时长(ms):盖住底下首屏首帧的绘制间隙,避免红→白闪帧 */
 const SPLASH_FADE_OUT_MS = 220;
-const nativeSplashHeroAsset = MOBILE_ALBERT_BRAND
-  ? require('../../assets/albert-icon.png')
-  : require('../../assets/login/login-hero.png');
+const nativeSplashHeroAsset = require('../../assets/albert-icon.png');
 
 type StartupSplashContextValue = {
   /** 启动链最后一道门通过后调用:淡出并卸载常驻 splash(幂等,可重复调用) */
@@ -152,7 +150,7 @@ export function StartupSplashOverlay({
                 StyleSheet.absoluteFill,
                 styles.nativeBridge,
                 {
-                  backgroundColor: MOBILE_ALBERT_BRAND ? colors.login.bgBase : colors.brandSplashBackground,
+                  backgroundColor: colors.login.bgBase,
                   opacity: nativeBridgeOpacity,
                 },
               ]}

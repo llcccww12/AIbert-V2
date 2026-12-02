@@ -1,6 +1,6 @@
 import { isCompanionShadowed } from '../companion-cloud/homes';
 import { createHash } from 'node:crypto';
-import { formatTaskTopicTitle } from '@cindy/maker-shared/session-title';
+import { formatTaskTopicTitle } from '@aibert/maker-shared/session-title';
 import { eq } from 'drizzle-orm';
 import { getDbClient } from '../localDb/client/current';
 import { botProfiles, sessions } from '../localDb/schema';

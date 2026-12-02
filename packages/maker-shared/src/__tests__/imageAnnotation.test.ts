@@ -54,7 +54,7 @@ function loadScript(): {
 } {
   // eslint-disable-next-line @typescript-eslint/no-implied-eval
   const factory = new Function(
-    `${ANNOTATION_CANVAS_SCRIPT}\nreturn { width: cindyAnnotationStrokeWidth, draw: cindyDrawAnnotationStrokes };`,
+    `${ANNOTATION_CANVAS_SCRIPT}\nreturn { width: aibertAnnotationStrokeWidth, draw: aibertDrawAnnotationStrokes };`,
   );
   return factory();
 }

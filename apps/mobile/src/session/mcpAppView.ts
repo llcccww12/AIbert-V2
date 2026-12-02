@@ -1,9 +1,9 @@
 import { Keyboard } from 'react-native';
 import { getMobileHeights } from './mcpAppMeasuredHeights';
 import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytes } from 'expo-crypto';
-import { confirmsMcpAppViewGone, McpAppController, McpAppHeightGuard, McpAppViewSlots, mcpAppFailureKey, type AppRpc } from '@cindy/maker-shared/mcp-app-controller';
+import { confirmsMcpAppViewGone, McpAppController, McpAppHeightGuard, McpAppViewSlots, mcpAppFailureKey, type AppRpc } from '@aibert/maker-shared/mcp-app-controller';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
-import { McpAppSdkCache, MCP_APPS_INVOKE, type McpAppDocument } from '@cindy/maker-shared/mcp-apps';
+import { McpAppSdkCache, MCP_APPS_INVOKE, type McpAppDocument } from '@aibert/maker-shared/mcp-apps';
 import { prepareMcpAppNativeDocument, type McpAppNativeDocument } from './mcpAppNativeDocument';
 
 export interface McpAppViewState {
@@ -217,7 +217,7 @@ export class McpAppView {
     try {
       const envelope = JSON.parse(data) as { key?: string; message: AppRpc };
       if (envelope.key !== this.bridgeKey) return;
-      if (envelope.message.method === 'ui/notifications/cindy-mobile-focus') {
+      if (envelope.message.method === 'ui/notifications/aibert-mobile-focus') {
         if (this.closing) return;
         const rect = envelope.message.params;
         if (rect === null) this.update({ focus: undefined });

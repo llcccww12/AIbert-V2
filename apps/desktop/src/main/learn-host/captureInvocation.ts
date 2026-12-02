@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 
-import type { EngineKind, ListAgentSkillsResult } from '@cindy/maker-core';
+import { canonicalManagedSkillCommandName } from '@aibert/maker-shared';
+import type { EngineKind, ListAgentSkillsResult } from '@aibert/maker-core';
 
 import { visibleMessageTextForConversationSearch } from '../localDb/conversationSearch.pure.js';
 import {
@@ -57,8 +58,9 @@ export function createCindyLearnInvocationCapture(deps: LearnInvocationCaptureDe
       || (session.getStatus && session.getStatus() !== 'active')
     ) return null;
 
+    const explicitlyManaged = /^\/(?:aibert|cindy):learn(?:\s|$)/i.test(dispatchedText.trim());
     if (session.agentKind === 'claude-code'
-      && !/^\/cindy:learn(?:\s|$)/i.test(dispatchedText.trim())
+      && !explicitlyManaged
       && !await deps.canGrantUnqualifiedClaudeInvocation(session.id)) return null;
 
     const descriptors = deps.builtInSkillDescriptors();
@@ -67,20 +69,19 @@ export function createCindyLearnInvocationCapture(deps: LearnInvocationCaptureDe
 
     const result = await deps.listSkills(session);
     if (result.errors?.length || deps.getSession(session.id) !== session) return null;
-    // The explicit Cindy alias still selects the attested built-in file;
-    // Pi exposes that file under its native skill:learn runtime command.
-    const namespacedRuntimeName = session.agentKind === 'pi' ? 'skill:learn' : 'cindy:learn';
-    // A plugin engine expands `/cindy:learn` by dropping the `cindy:` prefix and reading the attested
-    // built-in file; its Skill list carries no runtime command names, so the prefixed form selects the
-    // built-in entry itself (still checked below to be Cindy's own file).
+    // Pi mounts the same attested built-in under its native Skill command.
+    // ACP expands the attested file inline and exposes no runtime name.
+    const namespacedRuntimeName = session.agentKind === 'pi' ? 'skill:learn' : 'aibert:learn';
+    const runtimeName = (skill: { runtimeCommandName?: string }) =>
+      canonicalManagedSkillCommandName(skill.runtimeCommandName ?? '');
     const prefixedSelectsBuiltIn = (skill: { builtIn?: boolean; runtimeCommandName?: string }) =>
-      skill.builtIn === true && (session.agentKind === 'acp' || skill.runtimeCommandName === namespacedRuntimeName);
+      skill.builtIn === true && (session.agentKind === 'acp' || runtimeName(skill) === namespacedRuntimeName);
     const learnCandidates = activeCindyBuiltInAgentSkills(
       result.skills,
       descriptors,
       deps.isSkillEnabled,
-    ).filter((skill) => (skill.name.toLowerCase() === 'learn' || skill.runtimeCommandName === 'cindy:learn')
-      && (!/^\/cindy:learn(?:\s|$)/i.test(dispatchedText.trim()) || prefixedSelectsBuiltIn(skill)));
+    ).filter((skill) => (skill.name.toLowerCase() === 'learn' || runtimeName(skill) === 'aibert:learn')
+      && (!explicitlyManaged || prefixedSelectsBuiltIn(skill)));
     if (
       learnCandidates.length !== 1
       || learnCandidates.some((skill) => skill.builtIn !== true || !skill.path)

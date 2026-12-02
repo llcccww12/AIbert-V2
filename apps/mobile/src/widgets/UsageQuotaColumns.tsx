@@ -1,11 +1,11 @@
 import { useEffect, useId, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ANTIGRAVITY_MARK_DATA_URL, isAntigravityProviderId } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_DATA_URL, isAntigravityProviderId } from '@aibert/maker-shared/branding';
 import { PluginEngineMark } from '@/session/PluginEngineMark';
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
-import type { MobileUsageWidgetSnapshot, MobileUsageWidgetSource as Source } from '@cindy/maker-shared/device-link-contract';
-import { resetTimeLevel } from '@cindy/maker-shared/quota-level';
+import type { MobileUsageWidgetSnapshot, MobileUsageWidgetSource as Source } from '@aibert/maker-shared/device-link-contract';
+import { resetTimeLevel } from '@aibert/maker-shared/quota-level';
 import { Text } from '@/components/AppText';
 import { MobileProviderMark } from '@/session/MobileProviderMark';
 import { CountUp, OpeningLiquid, TUBE_STAGGER } from './usageOpeningMotion';

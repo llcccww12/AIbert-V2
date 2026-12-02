@@ -1,4 +1,4 @@
-import type { Delegation, DeviceCertificate, GrantKind } from '@cindy/agent-net-protocol';
+import type { Delegation, DeviceCertificate, GrantKind } from '@aibert/agent-net-protocol';
 import type { AgentNetSigner } from './portableClient.js';
 import { AgentNetSharingClient } from './sharingClient.js';
 

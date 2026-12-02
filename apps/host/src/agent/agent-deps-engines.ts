@@ -11,7 +11,7 @@
  * the deps object as given and read its members with `?.` or `??`, so an explicit `undefined` is the same
  * as an absent key.
  */
-import type { AgentDeps } from '@cindy/maker-core';
+import type { AgentDeps } from '@aibert/maker-core';
 
 type UnreadPorts = { [K in keyof AgentDeps]?: undefined };
 

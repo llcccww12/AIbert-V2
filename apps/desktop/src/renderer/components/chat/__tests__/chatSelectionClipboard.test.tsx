@@ -1,4 +1,4 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
@@ -35,11 +35,11 @@ vi.mock('@/features/learn/LearnStatusCard', () => ({ LearnStatusCard: () => null
 const { taskLink } = vi.hoisted(() => ({ taskLink: vi.fn() }));
 
 // Isolate task/plugin live stores, while testing their actual presentation below.
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ useInstalledGhosts: () => [{
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ useInstalledGhosts: () => [{
   manifest: { id: 'clipboard-plugin', name: 'Clipboard plugin' }, namespace: null, instanceKey: '_root__clipboard-plugin',
   iconDataUrl: 'https://example.com/plugin.png',
 }] }));
-vi.mock('@/cindy-brain/ghostUnreadStore', () => ({ useElementVisible: () => ({ ref: () => {}, visible: false }) }));
+vi.mock('@/plugin-runtime/ghostUnreadStore', () => ({ useElementVisible: () => ({ ref: () => {}, visible: false }) }));
 vi.mock('@/features/bots/BotSessionTaskLink', () => ({ useBotTaskSession: () => taskLink() ?? ({
   resolved: true, targetId: null, row: null, session: null, activity: null,
 }) }));

@@ -1,5 +1,5 @@
 /** The same authorized device/share directory used by Cindy's model picker. */
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import { readDeviceProviderViews } from '../remote-agent/controller/deviceCatalog.js';
 import { remoteBackgroundInvoke } from '../device-link/index.js';
 import { deviceLinkApiFetch } from '../device-link/deviceLinkApi.desktop.js';

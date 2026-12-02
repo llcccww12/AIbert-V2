@@ -17,8 +17,8 @@ import {
   hashSecret,
   safeEqualHex,
 } from './credentials';
-import { nodeRelayAuthCrypto } from '@cindy/device-link/node-relay-crypto';
-import { isRelayPublicKey, verifyRelayDeviceCert, type RelayDeviceCert } from '@cindy/device-link/relay-auth';
+import { nodeRelayAuthCrypto } from '@aibert/device-link/node-relay-crypto';
+import { isRelayPublicKey, verifyRelayDeviceCert, type RelayDeviceCert } from '@aibert/device-link/relay-auth';
 import { RelayError } from './errors';
 import { DEVICE_ID_PATTERN, normalizeName, type RelayStore, type StoredDevice } from './store';
 

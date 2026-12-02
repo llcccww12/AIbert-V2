@@ -1,4 +1,4 @@
-import type { ModelRoute } from '@cindy/maker-shared/model-route';
+import type { ModelRoute } from '@aibert/maker-shared/model-route';
 import type { DataOwnerPushStamp } from './dataOwnerPush.js';
 
 /** Host-only write-through request; existing remote preference payloads remain unchanged. */

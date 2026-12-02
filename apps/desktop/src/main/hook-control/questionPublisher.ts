@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { makeInteractionRequest, makeInteractionCancel, type HookMessage } from '@cindy/slack-hook-protocol';
-import type { InteractionDecision } from '@cindy/maker-core';
+import { makeInteractionRequest, makeInteractionCancel, type HookMessage } from '@aibert/slack-hook-protocol';
+import type { InteractionDecision } from '@aibert/maker-core';
 import type { QuestionControls } from '../maker-ipc/interactionRouter';
 import { createQuestionCard, type QuestionCardLook, type QuestionRequest } from '../im/shared/questionCard';
 import { imText } from '../im/shared/imText';

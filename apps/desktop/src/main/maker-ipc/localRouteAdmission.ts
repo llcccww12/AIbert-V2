@@ -14,7 +14,7 @@
  * The returned function changes `o.providerId` in place when it reroutes or pins, as the closure did;
  * the caller persists it.
  */
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import { eq } from 'drizzle-orm';
 
 import { dbToMakerAgentKind } from '../../shared/agentKindConversion.js';

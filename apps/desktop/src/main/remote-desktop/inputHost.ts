@@ -12,7 +12,7 @@ import type {
   DesktopInput,
   DesktopPermissionStatus,
   RemoteDesktopDisplayMode,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { createLogger } from '../logger';
 import { HumanDesktopInput } from './inputOwnership';
 import { resolveLinuxInputBinary, isX11Desktop, x11InputGeometry, x11PhysicalBounds } from './linuxInput';
@@ -36,7 +36,7 @@ import {
 const exec = promisify(execFile);
 const log = createLogger('remote-desktop:input');
 const inputBinaryName = () =>
-  process.platform === 'darwin' ? 'cindy-macos-desktop-input' : 'cindy-windows-desktop-input.exe';
+  process.platform === 'darwin' ? 'aibert-macos-desktop-input' : 'cindy-windows-desktop-input.exe';
 let build: Promise<string> | null = null;
 async function resolveBinary(): Promise<string> {
   if (process.platform === 'linux') return resolveLinuxInputBinary();

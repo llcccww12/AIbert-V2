@@ -1,4 +1,4 @@
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 import { SilentStopTurnLeaseGate } from '../../../desktop/src/main/maker-ipc/sessionTurnLease.ts';
 import { handleSilentStopTurnEndWithPorts, type SilentStopTurnEndPorts } from '../../../desktop/src/main/maker-ipc/silentStopTurnEnd.ts';
 import {

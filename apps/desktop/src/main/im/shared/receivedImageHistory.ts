@@ -1,9 +1,9 @@
-import type { IMAttachment } from '@cindy/im';
+import type { IMAttachment } from '@aibert/im';
 import { stat } from 'node:fs/promises';
-import { getBlobInfo } from '../../cindy-media/ledger';
+import { getBlobInfo } from '../../local-media/ledger';
 import { getCurrentDbClientSnapshot } from '../../localDb/client/current';
 import { getGroupHistoryImages, type GroupHistorySearchLane } from './groupHistorySearch';
-import { createBlobStore } from '../../cindy-media/blobStore';
+import { createBlobStore } from '../../local-media/blobStore';
 import { getUserDataDir } from '../../userDataPath';
 import type { GroupHistoryAccessScope } from './groupHistoryAccess';
 import { DEFAULT_GROUP_WINDOW_RETENTION, recordGroupWindowEntry } from './groupWindowCore';

@@ -5,7 +5,7 @@ import {
   useBackgroundCommandWorkSessionIds,
 } from '@/lib/sessionBackgroundActivityStore';
 import { useStartingSessionIds } from '@/lib/sessionStartingStore';
-import { useCindyMakeRunningSessionIds } from '@/lib/cindyMakeState';
+import { useCindyMakeRunningSessionIds } from '@/lib/aibertMakeState';
 import { useOrcaLeadWorkerMap } from './useOrcaLeadWorkerMap';
 
 /** 列表、折叠栏和系统角标共享显示口径；后台/启动中不扩大操作拦截范围。 */

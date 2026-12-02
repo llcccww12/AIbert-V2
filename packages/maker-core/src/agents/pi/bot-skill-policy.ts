@@ -13,7 +13,7 @@ export interface PiBotSkillSelection {
  * 伙伴自己沉淀的技能路径。
  *
  * 它们不走 allowlist —— 那份名单管的是「用户允许这个伙伴保留哪些 harness 发现到的
- * Skill」,而这些是伙伴自己写进 Cindy 自有存储的文件,恒挂载。放在最前面:先是
+ * Skill」,而这些是伙伴自己写进 AIbert 自有存储的文件,恒挂载。放在最前面:先是
  * 「我自己的本事」,再是用户给的,最后才是项目里的。
  */
 function ownSkillPaths(policy: BotRuntimeSkillPolicy | undefined): string[] {

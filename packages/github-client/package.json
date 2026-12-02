@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/github-client",
+  "name": "@aibert/github-client",
   "version": "0.0.0",
   "private": true,
   "description": "GitHub REST API v3 client for xdt-maker, zero runtime deps",

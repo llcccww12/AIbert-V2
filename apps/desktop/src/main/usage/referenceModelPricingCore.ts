@@ -8,7 +8,7 @@
  * the Desktop window broadcast (broadcastReferenceModelPricing) and re-exports this module.
  */
 
-import type { AgentKind, Catalog, Provider } from '@cindy/model-providers';
+import type { AgentKind, Catalog, Provider } from '@aibert/model-providers';
 
 import {
   getModelPriceQuote,

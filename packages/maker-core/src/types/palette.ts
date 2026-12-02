@@ -65,10 +65,10 @@ export interface AgentSkillCommand {
   kind: 'agent-skill';
   name: string;
   description?: string;
-  /** Main-attested Cindy bundle identity; never inferred from user-authored metadata. */
+  /** Main-attested AIbert bundle identity; never inferred from user-authored metadata. */
   builtIn?: boolean;
-  /** Host-attested Cindy built-in or verified official plugin source. */
-  cindyOfficial?: boolean;
+  /** Host-attested AIbert built-in or verified official plugin source. */
+  aibertOfficial?: boolean;
   /** Whether the skill came from a user-global or project-local directory. */
   source: SlashCommandSource;
   path?: string;

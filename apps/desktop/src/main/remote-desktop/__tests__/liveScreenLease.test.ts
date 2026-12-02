@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { RemoteDesktopLease, RemoteLiveScreen } from '@cindy/device-link';
+import type { RemoteDesktopLease, RemoteLiveScreen } from '@aibert/device-link';
 import { RemoteDesktopController, type DesktopControllerDeps } from '../controller';
 
 vi.mock('../../logger', () => ({

@@ -15,7 +15,7 @@
  * - 业务 token 管理、飞书业务态
  */
 
-import { DEFAULT_DRAFT_SESSION_TITLE } from '@cindy/maker-shared/session-title';
+import { DEFAULT_DRAFT_SESSION_TITLE } from '@aibert/maker-shared/session-title';
 import fs from 'node:fs';
 import path from 'node:path';
 import { clearTimeout as clearNodeTimeout, setTimeout as setNodeTimeout } from 'node:timers';
@@ -557,7 +557,7 @@ export class Maker {
    */
   private readonly failedHandleCleanups = new Map<string, FailedHandleCleanup>();
   /**
-   * Codex 0.145 会忽略已加载 thread 的 thread/resume.config。不同 Cindy task
+   * Codex 0.145 会忽略已加载 thread 的 thread/resume.config。不同 AIbert task
    * 若同时复用同一 native thread，后启动者会继续使用前一 Session 的 MCP URL，
    * 使实例绑定失配并破坏通知路由。按 target(local / remote host)+thread 独占；
    * claim 由启动前持有到 Session 真正 close，禁止覆盖或抢占。
@@ -620,7 +620,7 @@ export class Maker {
       const existing = this.activeCodexThreadClaims.get(nextKey);
       if (existing && existing.token !== owner.token) {
         throw new Error(
-          `Codex thread ${threadId} is already active in another Cindy task. Close that task and try again.`,
+          `Codex thread ${threadId} is already active in another AIbert task. Close that task and try again.`,
         );
       }
       this.activeCodexThreadClaims.set(nextKey, owner);

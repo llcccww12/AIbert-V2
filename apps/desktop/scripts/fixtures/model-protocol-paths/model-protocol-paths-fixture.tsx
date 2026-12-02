@@ -1,7 +1,7 @@
 import { mountPage, subscription } from '../../ui-page/harness';
 import { ModelAdvancedDrawer } from '../../../src/renderer/components/settings/ModelAdvancedDrawer';
 import { buildUnionRows } from '../../../src/renderer/components/settings/UnifiedModelList';
-import { BUNDLED_CATALOG, type AgentKind, type CatalogModel, type ModelInterfaceSnapshot, type PiModelApi, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type AgentKind, type CatalogModel, type ModelInterfaceSnapshot, type PiModelApi, type ProviderView } from '@aibert/model-providers';
 
 type Api = 'anthropic-messages' | 'openai-responses' | 'openai-completions' | 'google-generative-ai';
 const WIRE = { 'anthropic-messages': 'anthropic-messages', 'openai-responses': 'openai-responses', 'openai-completions': 'openai-chat', 'google-generative-ai': 'google-generative-ai' } as const;

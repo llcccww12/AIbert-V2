@@ -3,7 +3,7 @@
  * (host watch, built-in follow-up routine, "follow all tasks" setting) was removed; only the
  * prefixes that recognise its leftover data and the pieces other features use remain.
  */
-import { UI_ACTION_TRIGGER_PREFIX } from '@cindy/maker-shared/synthetic-trigger';
+import { UI_ACTION_TRIGGER_PREFIX } from '@aibert/maker-shared/synthetic-trigger';
 
 /** Id prefix of the V1 built-in follow-up routine; a leftover one is hidden and never runs. */
 export const BUILTIN_FOLLOW_UP_ROUTINE_PREFIX = 'builtin-follow-up-';

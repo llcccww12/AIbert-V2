@@ -1,13 +1,13 @@
-import { mcpAppInitialHeight } from '@cindy/maker-shared/mcp-apps';
+import { mcpAppInitialHeight } from '@aibert/maker-shared/mcp-apps';
 import { Maximize2 } from 'lucide-react';
-import { parseMcpAppSource, parseMcpAppCustomMcp, isExceptionalPluginSource } from '@cindy/maker-shared/mcp-apps';
+import { parseMcpAppSource, parseMcpAppCustomMcp, isExceptionalPluginSource } from '@aibert/maker-shared/mcp-apps';
 import { McpAppPermissionPrompt } from './McpAppPermissionPrompt';
-import { isPluginUiElementVisible, subscribePluginUiRegions } from '@/cindy-brain/pluginUiVisibility';
-import { observeHostTheme, readHostColorScheme } from '@/cindy-brain/ghostPanelTheme';
+import { isPluginUiElementVisible, subscribePluginUiRegions } from '@/plugin-runtime/pluginUiVisibility';
+import { observeHostTheme, readHostColorScheme } from '@/plugin-runtime/ghostPanelTheme';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import {
   McpAppController,
   MCP_APP_MAX_HEIGHT,
@@ -16,7 +16,7 @@ import {
   type McpAppResourceSource,
   type AppRpc,
   type AppInvoker,
-} from '@cindy/maker-shared/mcp-app-controller';
+} from '@aibert/maker-shared/mcp-app-controller';
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';
 import { remoteProjectsStore } from '@/features/device-link/remoteProjectsStore';
 import { CONTENT_HEADER_HEIGHT_PX } from '@/components/layout/ContentHeader';

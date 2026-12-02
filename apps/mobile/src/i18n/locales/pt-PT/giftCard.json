@@ -10,7 +10,7 @@
   "confirmAction": "Utilizar",
   "close": "Fechar",
   "from": "De {{sender}}",
-  "cardLabel": "Cartão de oferta Cindy, {{amount}}",
+  "cardLabel": "Cartão de oferta AIbert, {{amount}}",
   "fields": {
     "validity": "Validade",
     "validityValue_one": "{{count}} dia após a utilização",
@@ -31,8 +31,8 @@
   "done": "Concluído",
   "errors": {
     "notFound": "Este código não é válido. Verifique-o e tente novamente.",
-    "wrongRegionCn": "Este cartão de oferta destina-se à edição da China continental do Cindy e não pode ser utilizado com esta conta.",
-    "wrongRegionGlobal": "Este cartão de oferta destina-se à edição internacional do Cindy e não pode ser utilizado com esta conta.",
+    "wrongRegionCn": "Este cartão de oferta destina-se à edição da China continental do AIbert e não pode ser utilizado com esta conta.",
+    "wrongRegionGlobal": "Este cartão de oferta destina-se à edição internacional do AIbert e não pode ser utilizado com esta conta.",
     "alreadyClaimed": "Este cartão de oferta já foi utilizado.",
     "expired": "Este cartão de oferta já não pode ser utilizado porque o prazo terminou.",
     "voided": "Este cartão de oferta foi anulado.",

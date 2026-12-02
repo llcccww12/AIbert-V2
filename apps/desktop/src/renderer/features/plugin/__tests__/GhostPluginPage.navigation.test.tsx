@@ -8,7 +8,7 @@ import path from 'node:path';
 import type { PluginMarketDetail } from '../../../../shared/pluginMarket';
 import type { ContributionTransferView, MyPluginDetailView, MyPluginReleasePageView } from '../../../../shared/pluginContributions';
 import type { InstalledGhost } from '../../../../shared/ghost';
-import { __resetInstalledGhostsStoreForTest, readInstalledGhostsSnapshot } from '@/cindy-brain/useInstalledGhosts';
+import { __resetInstalledGhostsStoreForTest, readInstalledGhostsSnapshot } from '@/plugin-runtime/useInstalledGhosts';
 import { PluginReviewUpdatesProvider } from '@/contexts/PluginReviewUpdatesContext';
 import {
   cancelPendingPluginSuggestion,
@@ -69,8 +69,8 @@ vi.mock('../GhostPagePanelHost', () => ({
 }));
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth, useOptionalDataOwnerGeneration: () => 0 }));
-vi.mock('@/cindy-brain/installFlow', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/cindy-brain/installFlow')>()),
+vi.mock('@/plugin-runtime/installFlow', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/plugin-runtime/installFlow')>()),
   pickAndUpdateGhost,
 }));
 vi.mock('react-i18next', async (importOriginal) => ({
@@ -2231,7 +2231,7 @@ describe('retirement migration from the original plugin', () => {
   });
 
   it.each(['legacy', 'root'] as const)('enables the %s replacement without reinstalling it', async (layout) => {
-    const instanceId = layout === 'root' ? '_root__cindy-simulator' : 'cindy-simulator';
+    const instanceId = layout === 'root' ? '_root__aibert-simulator' : 'cindy-simulator';
     const installed = { ...replacement, namespace: null,
       dir: path.join('plugins', ...(layout === 'root' ? ['_ns', '_root'] : []), 'cindy-simulator') };
     const bridge = installFixture([old, installed]);

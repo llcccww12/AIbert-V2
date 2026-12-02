@@ -4,7 +4,7 @@ import type {
   AccountDeletionStatus,
   AuthFlowState,
   VerificationKind,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 
 export type DesktopLoginAction =
   | { type: 'reset' }

@@ -8,7 +8,7 @@ import {
 
 /**
  * Rule basis: CU-014 (2026-10-31 audit) — shell-simulated desktop input bypasses
- * every cindy_computer guard and typed into the wrong window. Gap: no shared
+ * every aibert_computer guard and typed into the wrong window. Gap: no shared
  * classifier existed; `osascript` only counted as a pipe executor. Tier: unit.
  */
 describe("isShellDesktopInputCommand", () => {
@@ -157,8 +157,8 @@ describe("isShellDesktopInputCommand", () => {
     ).not.toBe("prompt-each-time");
   });
 
-  it("names cindy_computer as the only entry in the denial reason", () => {
-    expect(SHELL_DESKTOP_INPUT_DENIAL_REASON).toContain("cindy_computer");
+  it("names aibert_computer as the only entry in the denial reason", () => {
+    expect(SHELL_DESKTOP_INPUT_DENIAL_REASON).toContain("aibert_computer");
     expect(SHELL_DESKTOP_INPUT_DENIAL_REASON).toContain(
       "SHELL_DESKTOP_INPUT_NOT_ALLOWED",
     );

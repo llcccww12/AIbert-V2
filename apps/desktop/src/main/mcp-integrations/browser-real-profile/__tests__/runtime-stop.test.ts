@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type {
   BrowserControlRequest,
   BrowserControlResult,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 
 import {
   assertManagedBrowserStopped,

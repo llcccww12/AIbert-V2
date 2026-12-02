@@ -1,4 +1,4 @@
-import type { MessageSourceGroup } from '@cindy/maker-shared/message-source';
+import type { MessageSourceGroup } from '@aibert/maker-shared/message-source';
 
 /** A group link identifies a lane, not an authorization. Only its live Chat Server
  * execution may supply authority; persisted route keys cannot recreate a grant. */

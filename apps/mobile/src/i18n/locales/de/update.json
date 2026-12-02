@@ -19,7 +19,7 @@
     "version": "Version {{version}}",
     "notesLabel": "Neuigkeiten",
     "updateNow": "Jetzt aktualisieren",
-    "permissionTitle": "Cindy erlauben, Apps zu installieren",
+    "permissionTitle": "AIbert erlauben, Apps zu installieren",
     "permissionBody": "Aktiviere die Option in den Systemeinstellungen und komm zurück. Das Update wird automatisch fortgesetzt.",
     "grantAndUpdate": "Erlauben und aktualisieren",
     "deniedTitle": "Installation noch nicht erlaubt",

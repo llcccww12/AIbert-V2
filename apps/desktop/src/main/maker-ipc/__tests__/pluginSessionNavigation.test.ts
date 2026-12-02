@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
-import type { InvokeResultPayload } from '@cindy/device-link';
-import { handlePluginObserveRequest } from '../../cindy-brain/pluginObserveSlot.js';
+import type { InvokeResultPayload } from '@aibert/device-link';
+import { handlePluginObserveRequest } from '../../plugin-runtime/pluginObserveSlot.js';
 import { openPluginSession } from '../pluginSessionNavigation.js';
 
 function fixture() {

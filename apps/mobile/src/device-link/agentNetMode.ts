@@ -1,7 +1,7 @@
 import { hkdf } from '@noble/hashes/hkdf';
 import { sha256 } from '@noble/hashes/sha256';
-import { transportModePayload, type DeviceCertificate, type TransportModeProof } from '@cindy/agent-net-protocol';
-import { fromBase64Url, toBase64Url, utf8 } from '@cindy/agent-net/portable';
+import { transportModePayload, type DeviceCertificate, type TransportModeProof } from '@aibert/agent-net-protocol';
+import { fromBase64Url, toBase64Url, utf8 } from '@aibert/agent-net/portable';
 import { getActiveSelfHostedRelay } from './selfHostedRelayRouting';
 import { currentMobileAgentNetIdentity, currentMobileAgentNetModeIdentity } from './agentNetIdentity';
 import { getMobileAgentNetPreferences } from './agentNetPreferences';
@@ -21,7 +21,7 @@ export function mobileAgentNetTransportProof(peer: string, requestId: string): u
     } else if (!route && (cached || currentMobileAgentNetModeIdentity())) {
       const existing = currentMobileAgentNetModeIdentity();
       const seed = cached?.seed ?? existing!.seed, context = cached?.context ?? existing!.context;
-      key = hkdf(sha256, fromBase64Url(seed), utf8(context), utf8('cindy-agent-net/device-signing/2'), 32);
+      key = hkdf(sha256, fromBase64Url(seed), utf8(context), utf8('aibert-agent-net/device-signing/2'), 32);
       deviceId = cached?.api.identity.deviceId ?? existing!.deviceId;
     } else return undefined;
     // Refused by Agent-Net, this phone runs on Device Link and says "off", as the Desktop does: a computer that hears "on" over

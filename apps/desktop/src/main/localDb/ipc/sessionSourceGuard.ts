@@ -1,7 +1,7 @@
-import { CINDY_MAKE_SESSION_SOURCE } from '../../../shared/cindyMakeSession.js';
-import { CINDY_MAKE_ENABLED } from '@cindy/maker-shared/cindy-make-feature';
+import { CINDY_MAKE_SESSION_SOURCE } from '../../../shared/aibertMakeSession.js';
+import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { normalizeWorkingDirForStorage } from '../../../shared/workingDir.js';
-import { isCindyMakeWorktreePath } from '../../cindy-make/taskWorkspace.js';
+import { isCindyMakeWorktreePath } from '../../personal-build/taskWorkspace.js';
 import { normalizeRemoteHostId } from '../mapper.js';
 import { throwIpcError } from '../../utils/ipcValidate.js';
 

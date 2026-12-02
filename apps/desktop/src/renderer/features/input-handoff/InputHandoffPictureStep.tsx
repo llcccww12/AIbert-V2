@@ -16,7 +16,7 @@ import {
   type InputHandoffAction,
   type InputHandoffControl,
   type InputHandoffSnapshot,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { openInputHandoffPicture, type InputHandoffPictureSession } from '@/lib/makerTransport';

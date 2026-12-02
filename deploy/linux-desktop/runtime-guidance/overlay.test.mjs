@@ -5,8 +5,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { appendCloudSettingsPrompt, cloudSettingsGuidancePlugin, transformCloudSource, settingsPrompt, targets } from './overlay.mjs';
 
-const sourceRoot = process.env.CINDY_TEST_CLIENT_SOURCE;
-assert.ok(sourceRoot && path.isAbsolute(sourceRoot), 'Set CINDY_TEST_CLIENT_SOURCE to the client checkout');
+const sourceRoot = process.env.AIBERT_TEST_CLIENT_SOURCE;
+assert.ok(sourceRoot && path.isAbsolute(sourceRoot), 'Set AIBERT_TEST_CLIENT_SOURCE to the client checkout');
 const require = createRequire(path.join(sourceRoot, 'package.json'));
 const ts = require('typescript');
 const read = relative => fs.readFileSync(path.join(sourceRoot, relative), 'utf8');
@@ -19,7 +19,7 @@ function loadTransformedPrompt(instance) {
   const code = transformCloudSource(read(promptFile), promptFile);
   const js = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const imports = {
-    'virtual:cindy-cloud-settings-guidance': { appendCloudSettingsPrompt },
+    'virtual:aibert-cloud-settings-guidance': { appendCloudSettingsPrompt },
     '../instance-runtime/config.js': { getInstanceConfig: () => (instance.cloud ? {} : null) },
   };
   const module = { exports: {} };
@@ -106,7 +106,7 @@ test('cloud build rejects an omitted engine and resolves the exact virtual modul
   const plugin = cloudSettingsGuidancePlugin({ sourceRoot });
   assert.throws(() => plugin.buildEnd());
   assert.equal(plugin.resolveId('unrelated'), null);
-  const id = plugin.resolveId('virtual:cindy-cloud-settings-guidance');
+  const id = plugin.resolveId('virtual:aibert-cloud-settings-guidance');
   assert.ok(plugin.load(id).includes(JSON.stringify(settingsPrompt)));
   const [first, ...rest] = targets;
   plugin.transform(read(first), path.join(sourceRoot, first));

@@ -29,13 +29,13 @@ afterEach(async () => {
 
 describe('preparePinnedClaudeSkillInvocation', () => {
   // #8549 (unit): the provider must expand the exact attested file for
-  // /cindy:learn. Existing coverage only exercised the unqualified aliases;
+  // /aibert:learn. Existing coverage only exercised the unqualified aliases;
   // the bare namespaced command is the smallest previously failing input.
   it.each([
     { input: '/learn release flow', args: 'release flow' },
     { input: '/skill:learn release flow', args: 'release flow' },
-    { input: '/cindy:learn', args: '' },
-    { input: '/cindy:learn release flow', args: 'release flow' },
+    { input: '/aibert:learn', args: '' },
+    { input: '/aibert:learn release flow', args: 'release flow' },
     {
       input: '/CINDY:LEARN hub:market:release-flow notes\nmore details',
       args: 'hub:market:release-flow notes\nmore details',
@@ -65,14 +65,14 @@ describe('preparePinnedClaudeSkillInvocation', () => {
       '/other release flow',
       '/cindy:other release flow',
       '/other:learn release flow',
-      '/cindy:learner release flow',
+      '/aibert:learner release flow',
     ]) {
       await expect(preparePinnedClaudeSkillInvocation(
         input,
         { name: 'learn', path: skillFile },
       )).rejects.toThrow('does not match the user invocation');
     }
-    for (const input of ['/learn release flow', '/cindy:learn release flow']) {
+    for (const input of ['/learn release flow', '/aibert:learn release flow']) {
       await expect(preparePinnedClaudeSkillInvocation(
         input,
         { name: 'learn', path: skillFile },

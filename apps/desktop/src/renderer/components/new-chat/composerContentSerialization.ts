@@ -8,7 +8,7 @@ import {
   parseDesktopWindowReferenceHref,
   parsePluginResourceReferenceHref,
   type AgentInputReference,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 
 import type { MentionedResource } from '@/lib/fileTypes';
 import { formatQuoteForSend } from '@/lib/chatQuotes';

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { InputHandoffSnapshot } from '@cindy/device-link';
+import type { InputHandoffSnapshot } from '@aibert/device-link';
 import {
   inputHandoffRecordMessage,
   parseInputHandoffEndRecord,
   UI_ACTION_TRIGGER_PREFIX,
-} from '@cindy/maker-shared/synthetic-trigger';
+} from '@aibert/maker-shared/synthetic-trigger';
 import { INPUT_HANDOFF_MAX_PER_TASK, InputHandoffService, buildInputHandoffContinuation, type InputHandoffServiceDeps } from '../service.js';
 import { readInputHandoffSetting } from '../botPolicy.js';
 import { fakeDesktop, type FakeStage } from './fakeDesktop.js';
@@ -138,15 +138,15 @@ describe('代输入 owner controls', () => {
 // screenshot (a simulator inside Cindy) is scanned and handed back by the owner.
 describe('代输入 requests the agent makes', () => {
   it.each([
-    [{ app: 'Cindy' }, 'TARGET_IS_CINDY'],
-    [{ pid: 1 }, 'TARGET_IS_CINDY'],
+    [{ app: 'Cindy' }, 'TARGET_IS_AIBERT'],
+    [{ pid: 1 }, 'TARGET_IS_AIBERT'],
     [{ app: 'Feishu' }, 'TARGET_NOT_FOUND'],
     [{ app: 'Example' }, null],
   ] as const)('checks target %j before starting', async (target, errorCode) => {
     const problem = await harness().service.checkTarget(target);
     expect(problem?.errorCode ?? null).toBe(errorCode);
     if (errorCode === 'TARGET_NOT_FOUND') expect(problem!.message).toContain('Example, Google Chrome');
-    if (errorCode === 'TARGET_IS_CINDY') expect(problem!.message).toContain('request_input_handoff');
+    if (errorCode === 'TARGET_IS_AIBERT') expect(problem!.message).toContain('request_input_handoff');
   });
 
   // #12506 review: during partial authorization the target's AXWindows read fails.
@@ -289,7 +289,7 @@ describe('代输入 requests the agent makes', () => {
       { pid: 1, app: 'Electron', bundleId: 'com.github.Electron', windows: [shown] },
     ] });
     expect(await h.service.checkTarget({ app: 'Finder' })).toBeNull();
-    expect((await h.service.checkTarget({ app: 'Cindy' }))?.errorCode).toBe('TARGET_IS_CINDY');
+    expect((await h.service.checkTarget({ app: 'Cindy' }))?.errorCode).toBe('TARGET_IS_AIBERT');
   });
 
   it('scans a code from the agent\'s screenshot, shows where it leads, and hands back on the owner\'s word', async () => {

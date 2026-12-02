@@ -11,7 +11,7 @@ import {
   UNAVAILABLE_PROJECT_ORDER_SNAPSHOT,
   type SyncedProjectOrderOwnerStamp,
   type SyncedProjectOrderSnapshot,
-} from '@cindy/maker-shared/project-order-sync';
+} from '@aibert/maker-shared/project-order-sync';
 
 export function isProjectOrderUnavailable(error: unknown): boolean {
   return isHostProjectOrderChannelMissing(error);

@@ -8,7 +8,7 @@ import { createAgentRuntimeConfigs } from './runtimeConfigsCore.js';
  * binds the Electron reads and keeps the exports Desktop callers already use.
  */
 
-import type { AgentRuntimeConfig } from '@cindy/maker-core';
+import type { AgentRuntimeConfig } from '@aibert/maker-core';
 import { app } from 'electron';
 import path from 'node:path';
 import { getCachedBinaryStatus } from '../agent-binaries/index.js';

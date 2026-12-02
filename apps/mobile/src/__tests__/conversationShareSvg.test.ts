@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { redactSensitiveText } from "@cindy/maker-shared/error-redaction";
+import { redactSensitiveText } from "@aibert/maker-shared/error-redaction";
 
 import { i18n } from "@/i18n";
 import { createConversationShareAssetGate } from "@/session/conversationShareAssetGate";

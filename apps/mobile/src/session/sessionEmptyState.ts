@@ -1,4 +1,4 @@
-import type { DeviceLinkStatus } from '@cindy/device-link';
+import type { DeviceLinkStatus } from '@aibert/device-link';
 
 /**
  * 会话消息区"空状态"(暂无消息)是否应被抑制的纯判定。判定为 true 时消息区渲染

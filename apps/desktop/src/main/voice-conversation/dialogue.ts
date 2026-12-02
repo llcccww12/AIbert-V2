@@ -8,7 +8,7 @@ import {
   type VoiceCallRecord,
   type VoiceCallTaskProgress,
   type VoiceCallTaskProgressEvent,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import {

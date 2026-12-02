@@ -1,5 +1,5 @@
 /**
- * @cindy/maker-remote-ssh — SSH remote host management for xdt-maker.
+ * @aibert/maker-remote-ssh — SSH remote host management for xdt-maker.
  *
  * Phase A: connection lifecycle + OpenSSH discovery/managed writes + credential resolution.
  * Phase B (next): bootstrap agent CLI on remote + RemoteAgent that spawns

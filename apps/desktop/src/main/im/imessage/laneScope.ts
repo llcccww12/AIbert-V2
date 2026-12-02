@@ -1,4 +1,4 @@
-import type { BlueBubblesIM } from '@cindy/im';
+import type { BlueBubblesIM } from '@aibert/im';
 import type { IMessageToolScope } from '../shared/channelToolScope';
 
 export interface IMessageLaneScopeDeps {

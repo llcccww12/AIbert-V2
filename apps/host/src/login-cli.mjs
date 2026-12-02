@@ -1,4 +1,4 @@
-import {initializeCloudHostAccess,readCloudGuest,cloudGuestAuthorization,cloudGuestSaved,markCloudGuestSaved} from '@cindy/auth-client/linux-cloud';
+import {initializeCloudHostAccess,readCloudGuest,cloudGuestAuthorization,cloudGuestSaved,markCloudGuestSaved} from '@aibert/auth-client/linux-cloud';
 import { readHostProcessStatus } from './control.mjs';
 import { getOrCreateHostDeviceId, readSessionDeviceId } from './auth/device-identity.mjs';
 /**
@@ -14,7 +14,7 @@ import { createInterface } from 'node:readline/promises';
 
 
 
-import { AuthApiError, CindyAuthClient, discoverSsoOrgRealm, parseAuthSessionRecord } from '@cindy/auth-client';
+import { AuthApiError, AIbertAuthClient, discoverSsoOrgRealm, parseAuthSessionRecord } from '@aibert/auth-client';
 
 import { readAuthEndpoints } from './auth/endpoints.mjs';
 import { runHostLogin } from './auth/login.mjs';
@@ -176,7 +176,7 @@ export async function runLoginCommand(argv, io = {}) {
       clientType: 'desktop',
       fetch: (input, init) => hostAuthFetch(input, init),
     };
-    return { endpoints, client: deps.createAuthClient ? deps.createAuthClient(options) : new CindyAuthClient(options) };
+    return { endpoints, client: deps.createAuthClient ? deps.createAuthClient(options) : new AIbertAuthClient(options) };
   };
   let region = explicitRegion ?? resolveHostRegion();
   let realm;

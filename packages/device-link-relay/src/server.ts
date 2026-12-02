@@ -13,7 +13,7 @@ import { createServer as createHttpServer, type IncomingMessage, type Server, ty
 import { createServer as createHttpsServer } from 'node:https';
 import { isIP, type AddressInfo, type Socket } from 'node:net';
 import path from 'node:path';
-import { PROTOCOL_VERSION, WS_MAX_PAYLOAD_BYTES } from '@cindy/device-link-protocol';
+import { PROTOCOL_VERSION, WS_MAX_PAYLOAD_BYTES } from '@aibert/device-link-protocol';
 import { WebSocketServer } from 'ws';
 import { AGENT_NET_MAX_FRAME_BYTES, AGENT_NET_RELAY_FEATURE, AgentNetHub, DEFAULT_AGENT_NET_LIMITS, type AgentNetLimits } from './agentNet';
 import { parseRelayAuthorization } from './credentials';

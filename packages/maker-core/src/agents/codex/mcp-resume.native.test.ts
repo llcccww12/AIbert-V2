@@ -31,7 +31,7 @@ it.skipIf(!binaryPath)('loads an authorized MCP on cold resume of the same threa
     if (number === 3) codeModeSawScheduler = JSON.stringify(body.input).includes('SCHEDULER_PRESENT');
     const output = number === 2
       ? [{ type: 'custom_tool_call', name: 'exec', call_id: 'check-scheduler',
-          input: 'text(["list_tools", "call_tool"].every(name => ALL_TOOLS.some(x => x.name === `mcp__cindy_scheduler__${name}`)) ? "SCHEDULER_PRESENT" : "SCHEDULER_MISSING")' }]
+          input: 'text(["list_tools", "call_tool"].every(name => ALL_TOOLS.some(x => x.name === `mcp__aibert_scheduler__${name}`)) ? "SCHEDULER_PRESENT" : "SCHEDULER_MISSING")' }]
       : [{
           type: 'message', role: 'assistant', id: 'done', status: 'completed',
           content: [{ type: 'output_text', text: 'Done.', annotations: [] }],
@@ -55,7 +55,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   const request = JSON.parse(line);
   if (request.id === undefined) continue;
   let result = {};
-  if (request.method === 'initialize') result = { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'cindy_scheduler', version: '1' } };
+  if (request.method === 'initialize') result = { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'aibert_scheduler', version: '1' } };
   if (request.method === 'tools/list') result = { tools: [
     { name: 'list_tools', description: 'List scheduler tools', inputSchema: { type: 'object' } },
     { name: 'call_tool', description: 'Call scheduler tool', inputSchema: { type: 'object' } },
@@ -77,8 +77,8 @@ for await (const line of createInterface({ input: process.stdin })) {
         '-c', `model_providers.probe.base_url="http://127.0.0.1:${address.port}"`,
         '-c', 'model_providers.probe.wire_api="responses"',
         '-c', 'model_providers.probe.requires_openai_auth=false',
-        '-c', `mcp_servers.cindy_scheduler.command=${JSON.stringify(process.execPath)}`,
-        '-c', `mcp_servers.cindy_scheduler.args=[${JSON.stringify(mcpPath)}]`,
+        '-c', `mcp_servers.aibert_scheduler.command=${JSON.stringify(process.execPath)}`,
+        '-c', `mcp_servers.aibert_scheduler.args=[${JSON.stringify(mcpPath)}]`,
       ],
     }),
   });
@@ -86,14 +86,14 @@ for await (const line of createInterface({ input: process.stdin })) {
     await host.ensureStarted();
     const started = await host.request<{ thread: { id: string } }>('thread/start', {
       cwd: root, model: 'gpt-5.6-luna', modelProvider: 'probe',
-      config: { 'mcp_servers.cindy_scheduler.enabled': false },
+      config: { 'mcp_servers.aibert_scheduler.enabled': false },
     });
     const threadId = started.thread.id;
     const list = () => host.request<{ data: Array<{ name: string; tools: Record<string, unknown> }>; nextCursor: string | null }>(
       'mcpServerStatus/list', { threadId, detail: 'toolsAndAuthOnly', limit: 100, cursor: null },
     );
     const before = await list();
-    expect(before.data.some((server) => server.name === 'cindy_scheduler' && 'list_tools' in server.tools)).toBe(false);
+    expect(before.data.some((server) => server.name === 'aibert_scheduler' && 'list_tools' in server.tools)).toBe(false);
     let complete = false;
     const subscription = host.subscribeThread(threadId, { turnCompleted: () => { complete = true; } });
     await host.request('turn/start', { threadId, input: [{ type: 'text', text: 'Say done.' }] });
@@ -101,18 +101,18 @@ for await (const line of createInterface({ input: process.stdin })) {
     await host.request('thread/resume', {
       threadId, cwd: root, excludeTurns: true,
       model: 'gpt-5.6-luna', modelProvider: 'probe',
-      config: { 'mcp_servers.cindy_scheduler.enabled': true },
+      config: { 'mcp_servers.aibert_scheduler.enabled': true },
     });
     const loaded = await list();
-    expect(loaded.data.some((server) => server.name === 'cindy_scheduler' && 'list_tools' in server.tools)).toBe(false);
+    expect(loaded.data.some((server) => server.name === 'aibert_scheduler' && 'list_tools' in server.tools)).toBe(false);
     await subscription.release();
     await host.request('thread/resume', {
       threadId, cwd: root, excludeTurns: true,
       model: 'gpt-5.6-luna', modelProvider: 'probe',
-      config: { 'mcp_servers.cindy_scheduler.enabled': true },
+      config: { 'mcp_servers.aibert_scheduler.enabled': true },
     });
     const after = await list();
-    expect(after.data.some((server) => server.name === 'cindy_scheduler' &&
+    expect(after.data.some((server) => server.name === 'aibert_scheduler' &&
       'list_tools' in server.tools && 'call_tool' in server.tools)).toBe(true);
     let secondComplete = false;
     const resumedSubscription = host.subscribeThread(threadId, { turnCompleted: () => { secondComplete = true; } });

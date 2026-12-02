@@ -1,4 +1,4 @@
-import { prNumberLabel } from '@cindy/maker-shared';
+import { prNumberLabel } from '@aibert/maker-shared';
 /**
  * SessionInfoMeta — 任务行右侧信息槽的内容(sidebar-redesign C / C' 期)。
  * ---------------------------------------------------------------------------
@@ -37,7 +37,7 @@ import { prNumberLabel } from '@cindy/maker-shared';
 
 import { useEffect, useState } from 'react';
 import { Folders, GitPullRequest } from 'lucide-react';
-import { formatCompactTokens } from '@cindy/maker-shared/usage-format';
+import { formatCompactTokens } from '@aibert/maker-shared/usage-format';
 import { useTranslation } from 'react-i18next';
 
 import { useIsDarkMode } from '@/components/markdown/useIsDarkMode';

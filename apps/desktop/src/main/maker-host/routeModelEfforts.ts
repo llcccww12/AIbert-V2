@@ -1,4 +1,4 @@
-import type { AgentKind, Catalog, Effort } from '@cindy/model-providers';
+import type { AgentKind, Catalog, Effort } from '@aibert/model-providers';
 
 /** Resolves the provider whose catalog entry describes a model (context, efforts). */
 export type ModelContextProviderResolver = (

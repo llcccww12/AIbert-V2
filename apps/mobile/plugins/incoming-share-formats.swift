@@ -17,7 +17,7 @@
       let copied: SharePayload? = await withCheckedContinuation { continuation in
         provider.loadFileRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { url, error in
           if let error {
-            NSLog("[CindyShare] loadFileRepresentation(public.file-url) failed (%ld)", (error as NSError).code)
+            NSLog("[AIbertShare] loadFileRepresentation(public.file-url) failed (%ld)", (error as NSError).code)
           }
           continuation.resume(returning: url.flatMap { self.copyAndProcessFile(url: $0, type: self.fileShareType($0)) })
         }
@@ -51,7 +51,7 @@
       let file: SharePayload? = await withCheckedContinuation { continuation in
         provider.loadFileRepresentation(forTypeIdentifier: UTType.data.identifier) { url, error in
           if let error {
-            NSLog("[CindyShare] loadFileRepresentation(public.data) failed (%ld)", (error as NSError).code)
+            NSLog("[AIbertShare] loadFileRepresentation(public.data) failed (%ld)", (error as NSError).code)
           }
           continuation.resume(returning: url.flatMap { self.copyAndProcessFile(url: $0, type: self.fileShareType($0)) })
         }
@@ -63,7 +63,7 @@
       let loaded: PlainTextItem? = await withCheckedContinuation { continuation in
         provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { value, error in
           if let error {
-            NSLog("[CindyShare] loadItem(public.plain-text) failed (%ld)", (error as NSError).code)
+            NSLog("[AIbertShare] loadItem(public.plain-text) failed (%ld)", (error as NSError).code)
           }
           // Some apps share real .txt files as a file URL under public.plain-text;
           // keep them as file attachments instead of stuffing megabytes into composer text.
@@ -107,7 +107,7 @@
     }
     // PDF, Office, archives, vCard, calendar, HTML/RTF, models and custom exports.
     if let file = await loadShareFile(provider, format: .data, kind: .file) { return file }
-    NSLog("[CindyShare] unhandled provider types=%@", provider.registeredTypeIdentifiers.joined(separator: ","))
+    NSLog("[AIbertShare] unhandled provider types=%@", provider.registeredTypeIdentifiers.joined(separator: ","))
     return nil
   }
 
@@ -231,7 +231,7 @@
 
   nonisolated private func cleanupSharedPayloads(_ payloads: [SharePayload]) {
     for payload in payloads where payload.type != .text && payload.type != .url && payload.value.hasPrefix("file://") {
-      if let url = URL(string: payload.value), url.deletingLastPathComponent().lastPathComponent.hasPrefix("cindy-share-") {
+      if let url = URL(string: payload.value), url.deletingLastPathComponent().lastPathComponent.hasPrefix("aibert-share-") {
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
       }
     }

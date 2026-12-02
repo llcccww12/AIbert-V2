@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   parseBrowserTabReferenceHref,
   parseDesktopWindowReferenceHref,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 
 import {
   AT_FILE_PICKER_RESOURCE,

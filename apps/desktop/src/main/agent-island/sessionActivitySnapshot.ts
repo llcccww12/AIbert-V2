@@ -1,4 +1,4 @@
-import { projectSessionActivity } from '@cindy/maker-shared/session-activity';
+import { projectSessionActivity } from '@aibert/maker-shared/session-activity';
 import type { AgentIslandSessionActivity, AgentIslandSessionSnapshot } from '../../shared/agentIsland.js';
 import { completedReplySummary } from './state.js';
 

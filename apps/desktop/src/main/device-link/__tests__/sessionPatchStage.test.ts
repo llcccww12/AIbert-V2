@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 import { SessionPatchStage, type SessionPatch } from '../sessionPatchStage';
 
 describe('session patch backpressure', () => {

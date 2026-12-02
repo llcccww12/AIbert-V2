@@ -6,7 +6,7 @@ import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { DingTalkIM, IMMessageEvent } from '@cindy/im';
+import type { DingTalkIM, IMMessageEvent } from '@aibert/im';
 
 const holder = vi.hoisted(() => ({ drizzle: null as unknown }));
 

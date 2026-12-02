@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from "@/cindy-brain/PluginUiContributions";
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from "@/plugin-runtime/PluginUiContributions";
 import { act, cleanup, fireEvent, render as renderUI, renderHook, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { Tooltip } from '@/components/ui/tooltip';

@@ -5,15 +5,15 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { app } from 'electron';
 import {
   isLocalPluginSnapshotId, parseLocalPluginShareCheck, parseLocalPluginShareDownload, parseLocalPluginShareSnapshot, parseLocalPluginShareUpload, type LocalPluginShareSnapshot,
-} from '@cindy/plugin-protocol';
+} from '@aibert/plugin-protocol';
 import { ghostInstallApprovalToken, isGhostInstallApprovalToken } from '../../shared/ghost.js';
 import { findInstalledGhostByInstanceId, LOCAL_PLUGIN_NAMESPACE } from '../../shared/pluginIdentity.js';
 import type { LocalPluginShareBinding, SharePreparation, ShareOptions } from '../../shared/share.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import * as auth from '../authManager.js';
-import { getGhostManager, installLocalPluginSharePackage } from '../cindy-brain/index.js';
-import type { GhostInstallConsentPrompt } from '../cindy-brain/ghostInstallConsent.js';
-import { inspectInstalledGhostPackageContent, snapshotInstalledGhostPackage } from '../cindy-brain/exportGhostPackage.js';
+import { getGhostManager, installLocalPluginSharePackage } from '../plugin-runtime/index.js';
+import type { GhostInstallConsentPrompt } from '../plugin-runtime/ghostInstallConsent.js';
+import { inspectInstalledGhostPackageContent, snapshotInstalledGhostPackage } from '../plugin-runtime/exportGhostPackage.js';
 import { getBuildClientEndpoint } from '../clientEndpointsService.js';
 import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
 import { onQuit } from '../lifecycle.js';
@@ -94,7 +94,7 @@ async function freezePackage(instanceId: string, expected: LocalPluginShareBindi
   assertCurrent();
   if (snapshot.status !== 'prepared') throwIpcError('PRECONDITION_FAILED', 'Local plugin could not be packaged');
   if (snapshot.shareContentSha256 !== contentSha256) throw new LocalShareContentChangedError();
-  const directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'cindy-local-share-'));
+  const directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'aibert-local-share-'));
   const filePath = path.join(directory, 'plugin.cindy');
   try {
     await fs.writeFile(filePath, snapshot.bytes, { flag: 'wx', mode: 0o600 });
@@ -300,7 +300,7 @@ export async function installLocalPluginShare(snapshotId: string, expected: unkn
       ticket.snapshot.sizeBytes !== snapshot.sizeBytes || ticket.snapshot.ghostId !== snapshot.ghostId ||
       ticket.snapshot.version !== snapshot.version || new Date(ticket.expiresAt).getTime() <= Date.now())
     throwIpcError('PRECONDITION_FAILED', 'The shared package changed');
-  const directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'cindy-shared-plugin-install-'));
+  const directory = await fs.mkdtemp(path.join(app.getPath('temp'), 'aibert-shared-plugin-install-'));
   const filePath = path.join(directory, 'package.cindy');
   try {
     assertCurrent();

@@ -11,7 +11,7 @@
 import { useEffect } from 'react';
 import { Alert } from 'react-native';
 
-import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
+import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
 
 import { i18n } from '@/i18n';
 

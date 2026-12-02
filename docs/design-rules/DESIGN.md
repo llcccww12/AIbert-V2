@@ -1,7 +1,7 @@
 # Cindy Design System
 
 > **读取时机**：新增或修改任何界面、组件、布局、样式、动效或 UI 文案之前。先读下面的「阅读路由」，
-> 再按路由读相关章节与专题，不需要通读全文；设计文档索引见 `cindy-design-system.md`。
+> 再按路由读相关章节与专题，不需要通读全文；设计文档索引见 `aibert-design-system.md`。
 > **适用路径**：`apps/desktop/src/renderer/**`、`apps/mobile/app/**`、`apps/mobile/src/**/*.tsx`、
 > `apps/mobile/src/theme/**`、`packages/design-tokens/**`
 
@@ -972,7 +972,7 @@ Source: `apps/desktop/src/renderer/themes/`
 - `color-registry.ts` — the `ColorRegistry` singleton and the `registerColor(id, defaults, description)` API
 - `colors.ts` — registers every token, organized "semantic slots first, aliases and singletons after" (counts drift constantly — **the registration API in `colors.ts` is the live inventory; generated defaults are edited in `packages/design-tokens/src`**; this document does not track totals)
 - `theme-service.ts` — `applyTheme(theme)` serializes all tokens into `:root{}` and injects `<style id="theme-vars">`
-- `builtin/` — built-in theme objects (`cindy-light.ts` / `cindy-dark.ts` / `eclipse.ts` / `default-light.ts` / `default-dark.ts` and the community palettes). Their colors live in a `GENERATED DS-8: theme` block written by `packages/design-tokens`; only identity (`id` / `name` / `type`) and hand-kept runtime expressions sit outside it
+- `builtin/` — built-in theme objects (`aibert-light.ts` / `aibert-dark.ts` / `eclipse.ts` / `default-light.ts` / `default-dark.ts` and the community palettes). Their colors live in a `GENERATED DS-8: theme` block written by `packages/design-tokens`; only identity (`id` / `name` / `type`) and hand-kept runtime expressions sit outside it
 - `registry.ts` — the `builtinThemes` registry (id → theme lookup, legacy id aliases, `listThemesByType('light' | 'dark')`)
 - `families.ts` — `BUILTIN_FAMILIES`, the theme list shown in Settings, each family pairing an optional light and dark variant; local themes are appended after them
 
@@ -1063,10 +1063,10 @@ Built-in theme colors are not hand-written in the theme file. They are edited in
    - `desktop-bindings.json` — `themes["<file>.ts"]` with `type` (`light` / `dark`), `tokens` (registry id → `themes.<id>.<token>`) and `retained` (expressions kept by hand outside the generated block; usually `{}`).
 
    Override only the roles that differ from the base theme; the ported community themes override 108–111 (the import template's 108 base roles plus a few local ones). Every file in `builtin/` must have a `desktop-bindings.json` entry, otherwise generation stops with `Theme bindings must cover every builtin file`.
-3. **Generate**: `pnpm --filter @cindy/design-tokens generate` fills the theme file's generated block; `pnpm --filter @cindy/design-tokens generate -- --check` must then pass. Never edit the generated block by hand.
+3. **Generate**: `pnpm --filter @aibert/design-tokens generate` fills the theme file's generated block; `pnpm --filter @aibert/design-tokens generate -- --check` must then pass. Never edit the generated block by hand.
 4. **Register the theme** in `builtinThemes` in `themes/registry.ts`. This alone does not show it in Settings.
 5. **Add the family** to `BUILTIN_FAMILIES` in `themes/families.ts` (`{ id, name, light, dark }`, `null` for a missing variant; array order is the Settings order). Only families appear in Settings → Appearance → Theme; a single-variant family is tagged “Light only” / “Dark only” there.
-6. **Verify and update the deliberate freezes** in the same change: `themes/__tests__/fixtures/builtin-theme-overrides.json` (`builtinThemesFreeze.test.ts`), the builtin theme list in `themes/__tests__/cindyThemes.test.ts`, and the generated-output count in `packages/design-tokens/src/__tests__/structure.test.ts`; then run the theme contrast guards (`switchThemeContrast`, `buttonStateContrast`, `searchHighlightContrast`, `formHintContrast`, …) under `themes/__tests__/` and the `packages/design-tokens` tests. New built-in colors need design approval and real evidence in both modes ([design-governance.md §6](./design-governance.md)).
+6. **Verify and update the deliberate freezes** in the same change: `themes/__tests__/fixtures/builtin-theme-overrides.json` (`builtinThemesFreeze.test.ts`), the builtin theme list in `themes/__tests__/aibertThemes.test.ts`, and the generated-output count in `packages/design-tokens/src/__tests__/structure.test.ts`; then run the theme contrast guards (`switchThemeContrast`, `buttonStateContrast`, `searchHighlightContrast`, `formHintContrast`, …) under `themes/__tests__/` and the `packages/design-tokens` tests. New built-in colors need design approval and real evidence in both modes ([design-governance.md §6](./design-governance.md)).
 
 Use any existing non-default theme as a template: its file under `themes/builtin/` and its entries in the three token files.
 
@@ -1360,7 +1360,7 @@ _Reference-implementation paths in this table are relative to `apps/desktop/src/
 
 ## 15. CINDY Skin Family(品牌化 family,新用户默认)
 
-> This section records the CINDY skin family, the default for new users; it does **not** rewrite the §1–7 rules, which name roles and tokens rather than values; the Classic values are in the §10 generated table. Values were finalized from design-stage working files (`skin-docs/10-specs/` desktop, `skin-docs/30-mobile/` mobile errata — **not in this repo**, same status as the §16 login working files) plus the user's final sign-off of 2026-07-18. Zero discretion at implementation time: within the repo, the authoritative encodings are the DTCG sources in `packages/design-tokens` (generated into `cindy-light.ts` / `cindy-dark.ts`), `cindyDecisionData.ts`, and the frozen tests — this section is their prose summary.
+> This section records the CINDY skin family, the default for new users; it does **not** rewrite the §1–7 rules, which name roles and tokens rather than values; the Classic values are in the §10 generated table. Values were finalized from design-stage working files (`skin-docs/10-specs/` desktop, `skin-docs/30-mobile/` mobile errata — **not in this repo**, same status as the §16 login working files) plus the user's final sign-off of 2026-07-18. Zero discretion at implementation time: within the repo, the authoritative encodings are the DTCG sources in `packages/design-tokens` (generated into `aibert-light.ts` / `aibert-dark.ts`), `aibertDecisionData.ts`, and the frozen tests — this section is their prose summary.
 >
 > Subsection numbers are **stable identifiers** (referenced by §16, code comments, frozen tests, and other documents; 15.9 was never assigned) — do not renumber. Decision history for this section is archived in [`design-decision-log.md`](./design-decision-log.md).
 
@@ -1370,12 +1370,12 @@ The CINDY palette values — page, card, border, text tiers, brand red, deep bra
 
 ### 15.2 Red-Boundary Test Maps(品牌红边界)
 
-- Current authority (post-E1D, see 15.10): `NEUTRAL_PRIMARY_EXPECTED_BY_ID` / `NEUTRAL_PRIMARY_FOREGROUND_BY_ID` (exact neutral values for primary actions) + `RED_EXCEPTION_ALLOWED_IDS` (the complete set of tokens allowed to contain red), all in `apps/desktop/src/renderer/themes/__tests__/cindyDecisionData.ts`.
+- Current authority (post-E1D, see 15.10): `NEUTRAL_PRIMARY_EXPECTED_BY_ID` / `NEUTRAL_PRIMARY_FOREGROUND_BY_ID` (exact neutral values for primary actions) + `RED_EXCEPTION_ALLOWED_IDS` (the complete set of tokens allowed to contain red), all in `apps/desktop/src/renderer/themes/__tests__/aibertDecisionData.ts`.
 - One-way ban: any token outside `RED_EXCEPTION_ALLOWED_IDS` containing `#DF0C27` / `#A61629` fails the suite.
 
 ### 15.3 Interpolation Table (sRGB per-channel `round(A+(B-A)*t)`)
 
-See the skin decision table §2 (design-stage working file, not in repo). The Light/Dark 20/40/65/75% shades were frozen with exact values in unit tests (`#EFEFEF/#F1F1F1/#F4F4F4/#F5F5F5`, `#2B2929/#2D2B2B/#2F2D2D/#2F2D2D`). **Superseded 2026-08**: the interpolation shades were replaced by the ladder model of the color-ramp revision (rules in 15.16, decision record `token-decision-table.md` §9); the current frozen values live in `cindyDecisionData.ts`.
+See the skin decision table §2 (design-stage working file, not in repo). The Light/Dark 20/40/65/75% shades were frozen with exact values in unit tests (`#EFEFEF/#F1F1F1/#F4F4F4/#F5F5F5`, `#2B2929/#2D2B2B/#2F2D2D/#2F2D2D`). **Superseded 2026-08**: the interpolation shades were replaced by the ladder model of the color-ramp revision (rules in 15.16, decision record `token-decision-table.md` §9); the current frozen values live in `aibertDecisionData.ts`.
 
 ### 15.4 Cross-Theme Exemptions (not covered by CINDY overrides)
 
@@ -1383,13 +1383,13 @@ See the skin decision table §2 (design-stage working file, not in repo). The Li
 
 ### 15.5 U2 Explicit Exception — retired 2026-10-22
 
-- **Retired by user ruling (2026-10-22).** CINDY text tiers are translucent ink (§2, §15.16), so the dark secondary `#6F6F6F` "stay true to Figma" exemption and the light `#888883` secondary no longer apply on Desktop. The reverse-frozen test in `cindyThemes.test.ts` group ⑦ is re-baselined to the ink ladder under this ruling; changing a tier's alpha still requires a fresh user ruling.
+- **Retired by user ruling (2026-10-22).** CINDY text tiers are translucent ink (§2, §15.16), so the dark secondary `#6F6F6F` "stay true to Figma" exemption and the light `#888883` secondary no longer apply on Desktop. The reverse-frozen test in `aibertThemes.test.ts` group ⑦ is re-baselined to the ink ladder under this ruling; changing a tier's alpha still requires a fresh user ruling.
 - Mobile keeps its own secondary values (`#4D4D4A` / `#BDBDBD`, §15.13) until its own phase.
 - History (U2 2026-07-16, light re-tunes 2026-07-20 / 2026-08-13, mobile scope 2026-09-26) is in [`design-decision-log.md`](./design-decision-log.md).
 
 ### 15.6 HSL Format Contract
 
-The 42 `HSL_FORMAT_IDS` must be HSL triplets (`h s% l%`, `h∈[0,360)`, grays use `hue=0`, 1 decimal place); every other token is hex/rgba. Translucent values append the same alpha as their rgba twin (`h s% l% / a`, e.g. the text tiers). Tailwind opacity modifiers on these slots (`border-border/40`) compile through `color-mix` (`tailwind.config.ts` `hslVar`), so a slot that carries its own alpha stays valid; never hand-write `hsl(var(--x) / a)` for a slot that may be translucent. Round-trip HSL→RGB channel error ≤1. Nothing outside `HSL_FORMAT_IDS` may be written as an HSL triplet. `cindyThemes.test.ts` group ③ checks both directions for the CINDY overrides (since 2026-11-11, E-12).
+The 42 `HSL_FORMAT_IDS` must be HSL triplets (`h s% l%`, `h∈[0,360)`, grays use `hue=0`, 1 decimal place); every other token is hex/rgba. Translucent values append the same alpha as their rgba twin (`h s% l% / a`, e.g. the text tiers). Tailwind opacity modifiers on these slots (`border-border/40`) compile through `color-mix` (`tailwind.config.ts` `hslVar`), so a slot that carries its own alpha stays valid; never hand-write `hsl(var(--x) / a)` for a slot that may be translucent. Round-trip HSL→RGB channel error ≤1. Nothing outside `HSL_FORMAT_IDS` may be written as an HSL triplet. `aibertThemes.test.ts` group ③ checks both directions for the CINDY overrides (since 2026-11-11, E-12).
 
 ### 15.7 Brand Assets (icon + logo)
 
@@ -1403,7 +1403,7 @@ The 42 `HSL_FORMAT_IDS` must be HSL triplets (`h s% l%`, `h∈[0,360)`, grays us
 ### 15.10 Red-System Boundary & Neutral CTAs — current state(E1D 红色边界)
 
 - Ordinary primary actions never use brand red — they are neutral-inverse. **Neutral button four states**: light bg `#3C3F43` / text `#FCFCFC`, hover `#303337`, pressed `#27292D`; dark bg `#EEEEEE` / text `#151515` (2026-08: inverse dark text shifted with the darker ramp, was `#252222`), hover `#DFDFDF`, pressed `#D2D2D2` (WCAG 10.32/15.74:1). Hover and pressed are computed from the base by §4 Filled button states.
-- Red is confined to brand display / splash surfaces (§15.7, §15.13) and semantic exceptions: `destructive`/delete, `error-*`, warning, diff red, status dots, the explicit Mobile Beta-channel state badge (`betaChannelBadgeBackground/Foreground`, user decision 2026-08-25), the Windows taskbar attention badge (§2), the quota critical fill (§2, §10), the Computer Use automated cursor (§15.7) and the Mobile list `activeGlyph` (brand red; Dark uses the deep `#A61629`) — plus the login brand accent via `--login-brand-accent` (§16). Red members of palettes that identify rather than signal stay registered with their palette and carry no red semantics: file-type badges and Bot avatar hues (§2, §10), task tags, screenshot annotation ink (§2), chart series and tier scales, and code syntax highlighting. This list is the complete red whitelist; other sections only refer to it. The Desktop sidebar's Beta label is ordinary version text. The older `brand-login-*` tokens were retired with the wave4 white-canvas login and survive only as whitelist strings in `cindyDecisionData.ts` (harmless — the whitelist permits, it does not require).
+- Red is confined to brand display / splash surfaces (§15.7, §15.13) and semantic exceptions: `destructive`/delete, `error-*`, warning, diff red, status dots, the explicit Mobile Beta-channel state badge (`betaChannelBadgeBackground/Foreground`, user decision 2026-08-25), the Windows taskbar attention badge (§2), the quota critical fill (§2, §10), the Computer Use automated cursor (§15.7) and the Mobile list `activeGlyph` (brand red; Dark uses the deep `#A61629`) — plus the login brand accent via `--login-brand-accent` (§16). Red members of palettes that identify rather than signal stay registered with their palette and carry no red semantics: file-type badges and Bot avatar hues (§2, §10), task tags, screenshot annotation ink (§2), chart series and tier scales, and code syntax highlighting. This list is the complete red whitelist; other sections only refer to it. The Desktop sidebar's Beta label is ordinary version text. The older `brand-login-*` tokens were retired with the wave4 white-canvas login and survive only as whitelist strings in `aibertDecisionData.ts` (harmless — the whitelist permits, it does not require).
 - **send-btn family**: `send-btn-bg/-icon/-disabled-bg/-disabled-icon` — CINDY overrides these to the neutral fill + disabled grays (light `#444242`/`#585555` unchanged; dark shifted 2026-08 to `#323232`/`#464646`); these sit in `cindyDecisionData` REQUIRED_IDS + CINDY_EXPECTED, guarded by assertion ③. `-hover-bg/-pressed-bg` are computed from `send-btn-bg` in every theme by §4 Filled button states. SendButton does not consume `-disabled-bg/-icon`: a disabled send keeps the normal `send-btn-bg/-icon` at 40% opacity, and the two disabled tokens stay registered for compatibility.
 - **Sidebar color hierarchy** (same set for light/dark):
   - Body (session titles) = `text-foreground` (= `text-primary`: black ink 88% / white ink 82%, §15.16).
@@ -1418,7 +1418,7 @@ The 42 `HSL_FORMAT_IDS` must be HSL triplets (`h s% l%`, `h∈[0,360)`, grays us
 
 - Every editable input surface takes its caret color from the `--caret-accent` token. `globals.css` owns this globally (native `caret-color` plus the ProseMirror pseudo-caret); components MUST NOT set their own caret color.
 - **Registered exception — screenshot annotation text (2026-11-11, E-03):** while typing an annotation in the screenshot overlay, the caret takes the current annotation ink (`SCREENSHOT_INK`, §2 screenshot exception), so it previews the color being drawn on the user's image. It applies only to that in-overlay text field; every other input, including the plan editor and the CodeMirror editors, uses `--caret-accent`.
-- Value: default themes = `var(--accent-cta-bg)` (neutral inverse, follows the theme). CINDY overrides both modes to `#417CDD` (information blue, same value as the focus ring); removed from `RED_EXCEPTION_ALLOWED_IDS`, value locked by `cindyDecisionData.ts`.
+- Value: default themes = `var(--accent-cta-bg)` (neutral inverse, follows the theme). CINDY overrides both modes to `#417CDD` (information blue, same value as the focus ring); removed from `RED_EXCEPTION_ALLOWED_IDS`, value locked by `aibertDecisionData.ts`.
 - Do not wire the caret to any red token — red is not in the caret's allowed palette.
 - Do not alias the caret to `--focus-ring` even though the values match: the semantics differ, and `--caret-accent` must stay independently adjustable.
 - Mobile parity: `inputCaret` in `apps/mobile/src/theme/tokens.ts` carries the same value in both modes, consumed via TextInput `cursorColor` / `selectionColor`; `themeTokens.test.ts` locks it.
@@ -1435,7 +1435,7 @@ _(Finalized 2026-07-18 after two same-day revisions — earlier "brand-red caret
 - Material selected via the `XDT_VIBRANCY_MATERIAL` env knob, **code default `hud`** (user-tested). Windows: Win11+ uses `backgroundMaterial` (default `acrylic`, `XDT_BACKDROP_MATERIAL` knob — not yet device-verified); Win10 / non-CINDY fall back to opaque `--surface`.
 - **No gradient overlays on translucent surfaces** — the light-red gradient layer was confirmed absent from the design and removed wholesale (2026-07-18); the splash gradient glow is likewise unimplemented (backlog, awaiting a ruling).
 - **Floating cards on `--cmd-palette-bg`** (menus, including the shared dropdown default): `--surface-translucent-overlay` + `blur(6px)` on macOS Cindy themes; opaque with no `backdrop-filter` on Windows (the rule 3 black-box risk; Windows native material not device-verified). See §4 Select & Dropdown.
-- The `surface-translucent-sidebar` alpha is the **only open look-and-feel knob** in the theme-frozen zone; adjusting it requires synchronized changes in three places (`cindy-light.ts` / `cindy-dark.ts` / `cindyDecisionData.ts`) with the themes suite green.
+- The `surface-translucent-sidebar` alpha is the **only open look-and-feel knob** in the theme-frozen zone; adjusting it requires synchronized changes in three places (`aibert-light.ts` / `aibert-dark.ts` / `aibertDecisionData.ts`) with the themes suite green.
 
 ### 15.13 Cross-Platform Skin Rules(双端换肤定稿规则,2026-07-18)
 
@@ -1499,7 +1499,7 @@ The execution rulebook for subsequent desktop / mobile UI updates. Sources: the 
 
 ### 15.16 2026-08 Color-Ramp Revision (warm ivory light / neutral near-black dark)
 
-> Numeric source: the DTCG files in `packages/design-tokens` (generated into the Desktop defaults), with the CINDY expectations frozen in `cindyDecisionData.ts`. [`token-decision-table.md`](./token-decision-table.md) §9 is the decision record (full ladders, text tiers, contrast matrix, approval trail), not a numeric source (`design-governance.md` §11). This subsection pins the rules.
+> Numeric source: the DTCG files in `packages/design-tokens` (generated into the Desktop defaults), with the CINDY expectations frozen in `aibertDecisionData.ts`. [`token-decision-table.md`](./token-decision-table.md) §9 is the decision record (full ladders, text tiers, contrast matrix, approval trail), not a numeric source (`design-governance.md` §11). This subsection pins the rules.
 
 - **Light** = warm ivory: page `#F2F2ED`; every surface is warm with **B = R−5**, and the translucent borders and fills inherit that warmth (single warmth constant; one sanctioned ceiling exception — pure white `#FFFFFF` stays for floating planes that need maximum lift above the near-white card, currently `ask-option-list-bg` only). Cards stay near-white (`#FDFDF8`) — card lift ≈9.4%, matching the original spec. Hover/chip tiers sit **below** the page (the white ceiling leaves no room above); the sidebar is its own plane one step darker (`#EEEEE9` at 85% glass opacity).
 - **Dark** = pure neutral: page `#181818`, cards `#1F1F1F`, all layers R=G=B (zero warmth), simple parallel shift from the 2026-07 values. Known debt: near-black compression keeps only ~65% of the original perceived layer separation — recorded in [#2559](https://github.com/makecindy/cindy/issues/2559), fix is the equal-luminance ladder.
@@ -1518,7 +1518,7 @@ The execution rulebook for subsequent desktop / mobile UI updates. Sources: the 
 - The shared Desktop Switch keeps its 36 × 20 track and 16 × 16 resting thumb. Mouse hover widens the thumb to 17 × 16; press/drag uses 18 × 14 (the user reduced the earlier 20 × 12 prototype). The outer edge stays anchored, the thumb stays vertically centered, and the original focus treatment and shadow-free pill shape remain. A transparent hit area provides at least 24px height without resizing the visible track.
 - Motion: geometry uses `--motion-fast` / `--motion-ease-out`; track color uses `--motion-instant`. No overshoot. Dragging tracks the pointer after 2px of horizontal travel; release chooses the nearest state, cancellation restores the current value, and each completed change uses the existing Radix click/form/callback path once. Disabled controls do not deform or drag; opacity remains track 0.3 × thumb 0.5. Reduced motion changes state/shape immediately.
 - Scope: approved thumb colors belong to CINDY; shared Switch feedback applies across Desktop themes. Ordinary CTAs keep their own contracts. Mobile retains its separate baseline pending its own follow-up.
-- Values live in the DTCG sources and generated theme defaults/overrides. `cindyDecisionData.ts` and the builtin-theme fixture independently freeze the approved values; `switchThemeContrast.test.ts` guards both states against the thumb and all five surfaces (checked blue minimum: Light 3.50:1 / Dark 3.97:1). Component input tests cover controlled/uncontrolled use, form events, drag cancellation and disabled behavior.
+- Values live in the DTCG sources and generated theme defaults/overrides. `aibertDecisionData.ts` and the builtin-theme fixture independently freeze the approved values; `switchThemeContrast.test.ts` guards both states against the thumb and all five surfaces (checked blue minimum: Light 3.50:1 / Dark 3.97:1). Component input tests cover controlled/uncontrolled use, form events, drag cancellation and disabled behavior.
 
 ### 15.18 Slider family (owner-approved 2026-09-17)
 

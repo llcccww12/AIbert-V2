@@ -9,7 +9,7 @@
  *    模型列表把它显示在组那一项下(见 memberOf)；
  *  - 本机自己的供应商不在远程列表里，组里的「本机这台」不影响本机那一栏。
  */
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 import { readProviderGroupSummary, type ProviderGroupConfig } from './providerGroup.js';
 

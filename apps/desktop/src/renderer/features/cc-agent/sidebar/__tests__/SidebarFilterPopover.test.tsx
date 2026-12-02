@@ -49,7 +49,7 @@ vi.mock('../../hooks/useRemoteHostProjectOrders', () => ({
   projectOrderWriteScopeForSelection: () => ({ kind: 'viewer' }),
   controllerManualOrderForDevice: () => [],
 }));
-vi.mock('@cindy/maker-shared/project-order-sync', () => ({
+vi.mock('@aibert/maker-shared/project-order-sync', () => ({
   resolveDisplayedProjectOrder: (_scope: unknown, _snapshot: unknown, viewer: unknown) => viewer,
   projectOrderWriteLedger: () => 'viewer',
 }));

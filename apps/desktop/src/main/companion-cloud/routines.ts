@@ -3,7 +3,7 @@
  * `{ id, input, originDeviceId }`). Teammates' scheduled work is now their project's automations,
  * so each routine becomes automations of the teammate's project here (botRoutineAutomations.ts).
  */
-import { parseRoutineInput, type RoutineInput } from '@cindy/maker-scheduler';
+import { parseRoutineInput, type RoutineInput } from '@aibert/maker-scheduler';
 
 import {
   BUILTIN_FOLLOW_UP_ROUTINE_PREFIX,

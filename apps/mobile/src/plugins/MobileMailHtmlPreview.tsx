@@ -1,7 +1,7 @@
 import type { ViewInstance } from 'react-native';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, View } from 'react-native';
-import { applyMailInlineEdits, mailInlineDocument, mailReadingDocument, mailReadingThemeScript, mailInlineBindingScript, mailInlineRefreshScript, type MailInlineImage } from '@cindy/maker-shared/mail-text-edit';
+import { applyMailInlineEdits, mailInlineDocument, mailReadingDocument, mailReadingThemeScript, mailInlineBindingScript, mailInlineRefreshScript, type MailInlineImage } from '@aibert/maker-shared/mail-text-edit';
 import { WebView } from 'react-native-webview';
 import { interceptHtmlNavigation } from '@/session/htmlNavigationPolicy';
 import { useBotGroupRemoteMedia } from '@/session/useBotGroupRemoteMedia';

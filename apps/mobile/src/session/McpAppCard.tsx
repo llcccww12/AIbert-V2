@@ -1,11 +1,11 @@
-import { mcpAppInitialHeight, parseMcpAppSource, parseMcpAppCustomMcp, isExceptionalPluginSource } from '@cindy/maker-shared/mcp-apps';
-import { MCP_APP_MAX_HEIGHT } from '@cindy/maker-shared/mcp-app-controller';
+import { mcpAppInitialHeight, parseMcpAppSource, parseMcpAppCustomMcp, isExceptionalPluginSource } from '@aibert/maker-shared/mcp-apps';
+import { MCP_APP_MAX_HEIGHT } from '@aibert/maker-shared/mcp-app-controller';
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Dimensions, Keyboard, Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 import { MessageListRevealContext, MessageListKeepKeyboardContext } from './messageListReveal';
 import { MessageListItemViewableContext, MessageListVisibilityContext } from './messageListVisibility';
 import { useTranslation } from 'react-i18next';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { Text } from '@/components/AppText';
 import { useTheme, textStyles, fontWeight, radius, spacing } from '@/theme';
 import { useMcpAppViews, NativeMcpAppSlot, mcpAppSurfaceAvailable } from './McpAppViews';

@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { getAlbertAccountScope, getAlbertAuthorization, hasAlbertAuthorization } from './albertLogin.js';
 import { ServerApiError, serverApiFetch, type ApiFetchOptions } from './serverApiClient.desktop.js';
 

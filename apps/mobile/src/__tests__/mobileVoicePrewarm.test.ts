@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AsrEvent, AsrProvider, AudioTrace } from '@cindy/voice-input-core';
+import type { AsrEvent, AsrProvider, AudioTrace } from '@aibert/voice-input-core';
 import { ApiError } from '@/api/client';
 
 const prewarmMobileRealtimeAudio = vi.fn();
@@ -21,7 +21,7 @@ vi.mock('@/session/mobileVoiceHistoryStore', () => ({
   getMobileVoiceInputHistoryForHost: (deviceId: string, synced?: readonly string[]) => readHistory(deviceId, synced),
 }));
 const createCindyCredential = vi.fn();
-vi.mock('@/session/mobileCindyVoiceSession', () => ({
+vi.mock('@/session/mobileAIbertVoiceSession', () => ({
   CINDY_MANAGED_REFINER_PROVIDER: 'auto',
   createMobileCindyVoiceCredential: (...args: unknown[]) => createCindyCredential(...args),
   MobileCindyVoiceRunContext: class {

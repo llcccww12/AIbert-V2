@@ -23,7 +23,7 @@ import { createHostToolService } from '../src/agent/host-tools.ts';
 import { createHostRuntimeSelection } from '../src/agent/runtime-selection.ts';
 import { createHostAgentHandoffPending } from '../src/agent/handoff-pending.ts';
 import { createHostConfirmations } from '../src/host-confirmations.ts';
-import { Maker } from '@cindy/maker-core';
+import { Maker } from '@aibert/maker-core';
 import { createHostMessageStore } from '../src/message-store.ts';
 import { createEventHub } from '../src/events.mjs';
 import { OwnerSessionStorage } from '../../desktop/src/main/localDb/sessionStorageAdapter.ts';
@@ -42,7 +42,7 @@ import { beginAppSessionBoundary, commitVolatileAppSession, getActiveAppSession,
 import { createCompanionProjectIo } from '../../desktop/src/main/companion-cloud/projectHostCore.ts';
 import { applyProjectAutomations, readProjectValues } from '../../desktop/src/main/companion-cloud/project.ts';
 import { ProjectAutomationLoader } from '../../desktop/src/main/scheduler-host/project-automation-loader.ts';
-import { Scheduler } from '@cindy/maker-scheduler';
+import { Scheduler } from '@aibert/maker-scheduler';
 import { teammateWorkspaceDir } from '../../desktop/src/main/maker-ipc/botProjectMemory.ts';
 import { createSchedulerHost } from '../../desktop/src/main/scheduler-host/index.ts';
 import { createMainI18n } from '../../desktop/src/main/i18n.ts';
@@ -53,7 +53,7 @@ import { recordScheduleRunCostDirect } from '../../desktop/src/main/scheduler-ho
 import { SchedulerScriptCapabilityBroker } from '../../desktop/src/main/scheduler-host/script-capability-broker.ts';
 import { isManagedScheduledTarget } from '../../desktop/src/main/scheduler-host/restore-target.ts';
 import { acquireSendToSessionLock, sendToSessionLocks } from '../../desktop/src/main/maker-ipc/sendToSessionLock.ts';
-import { CONTINUE_AFTER_APP_EXIT_PROMPT } from '@cindy/maker-shared/synthetic-trigger';
+import { CONTINUE_AFTER_APP_EXIT_PROMPT } from '@aibert/maker-shared/synthetic-trigger';
 
 const profile = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-host-scheduler-e2e-')));
 const inherited = process.env.XDT_OFFICIAL_SHARED_PROFILE;
@@ -726,7 +726,7 @@ setInterval(() => {}, 1000);
     profileHold: () => hold, scheduler: hostScheduler.mcp, t: localI18n.t,
     taskActions: { input: () => ({ key: 'fixture-input', ownerInput: true, boundary: 'input' }) },
   });
-  const mcp = tools.providers.find(provider => provider.name === 'cindy_scheduler')
+  const mcp = tools.providers.find(provider => provider.name === 'aibert_scheduler')
     .toHostTools({ agentKind: 'claude-code', workingDir: profile, sessionId: run.sessionId });
   try {
     // A local Agent on the cloud device also uses the target's notification default.

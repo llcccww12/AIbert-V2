@@ -113,7 +113,7 @@ describe('MakerMemoryManager · owner scope guard (#2341)', () => {
       const context = await loadMemoryContext({ manager, scopeKey: workdir, snapshot: 'PRIVATE_INDEX_CANARY' });
       expect(context.index).toBe('');
       expect(context.rules).toContain(JSON.stringify(directory));
-      expect(context.rules).not.toContain('cindy_memory');
+      expect(context.rules).not.toContain('aibert_memory');
       expect(factory).not.toHaveBeenCalled();
       expect(existsSync(workdir)).toBe(false);
       const store = await manager.getStore(workdir);
@@ -131,7 +131,7 @@ describe('MakerMemoryManager · owner scope guard (#2341)', () => {
       expect(hosted.projectDirectory).toBe(directory);
       const ordinary = await loadMemoryContext({ manager, scopeKey: path.join(rootB, 'ordinary'), snapshot: 'ordinary index' });
       expect(ordinary.index).toBe('ordinary index');
-      expect(ordinary.rules).toContain('cindy_memory');
+      expect(ordinary.rules).toContain('aibert_memory');
     } finally { manager.dispose(); }
   });
   // 测试价值:

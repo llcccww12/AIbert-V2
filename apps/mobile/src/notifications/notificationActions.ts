@@ -10,7 +10,7 @@ import {
   permissionRiskSummary,
   permissionToolName,
   readRequestId,
-} from '@cindy/maker-shared/interaction';
+} from '@aibert/maker-shared/interaction';
 import { buildPermissionDecision, resolveInteractionResilient } from '@/session/interactionModel';
 import { buildQueuedTextMessage } from '@/session/inputProjection';
 import type { MobileMakerTransport } from '@/device-link/mobileMakerTransport';

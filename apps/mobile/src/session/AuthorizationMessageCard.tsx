@@ -2,7 +2,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { buildRemotePluginSetupPresentation, buildPluginSetupCancelDecision } from '@cindy/maker-shared/interaction';
+import { buildRemotePluginSetupPresentation, buildPluginSetupCancelDecision } from '@aibert/maker-shared/interaction';
 import { Text } from '@/components/AppText';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { useThemedStyles, type ThemeColors } from '@/theme';

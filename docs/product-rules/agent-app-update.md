@@ -7,7 +7,7 @@ Agent 只能反复引导用户去点「检查更新」；那次收紧的起因�
 
 ## 行为
 
-- `cindy_helper` 的 `app_update` 类目：`check_app_update`（只读）、`install_app_update`、
+- `aibert_helper` 的 `app_update` 类目：`check_app_update`（只读）、`install_app_update`、
   `set_app_auto_update`。后两者每次执行前都由宿主在调用任务上弹确认卡，**不看权限档**，
   完全访问也跳不过：卡片由 Main 通过 `requestHostPermission` 发起，不经 Agent 自己的审批回调。
 - 确认卡复用通用 `permission` 交互（`cindy.app.update` / `cindy.app.auto_update`），桌面、
@@ -62,7 +62,7 @@ Agent 只能反复引导用户去点「检查更新」；那次收紧的起因�
 
 host system prompt 只保留模型自己推不出、代码又拦不住的部分：
 
-- 用户要更新时调用 `install_app_update`，由宿主向用户确认（工具藏在 `cindy_helper` 二级目录，不提示找不到）。
+- 用户要更新时调用 `install_app_update`，由宿主向用户确认（工具藏在 `aibert_helper` 二级目录，不提示找不到）。
 - 工具报无可装更新或不支持时转述原因、不旁装 Release；工具不可用（如远程任务）时引导用户到 Cindy 所在电脑的设置里检查更新。
   不支持的安装环境里内置「检查更新」同样装不了，不能一律引导去点它。
 - 除非用户明确指定这种方式，不用 shell 下载、替换、结束或重启 Cindy：完全访问下代码拦不住 shell，

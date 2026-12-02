@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { validateGhostManifest as validateProtocol } from '@cindy/plugin-protocol';
+import { validateGhostManifest as validateProtocol } from '@aibert/plugin-protocol';
 import { validateGhostManifest, ghostPermissionItems } from '../ghost.js';
 
 const manifest = {
   schemaVersion: 3,
-  minCindyVersion: '0.1.72',
+  minHostVersion: '0.1.72',
   id: 'routine-test',
   name: 'Routine Test',
   description: 'Local events',

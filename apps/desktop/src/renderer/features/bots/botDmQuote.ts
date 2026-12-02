@@ -1,10 +1,10 @@
 /**
- * 伙伴私聊的引用回复（docs/product-rules/cindy-bots-runtime.md「私聊引用回复」）：输入框上方等待发出的
+ * 伙伴私聊的引用回复（docs/product-rules/bot-runtime.md「私聊引用回复」）：输入框上方等待发出的
  * 引用（按任务保存在本次运行中，切换任务再回来仍在），以及把引用落成与群聊同一个引用块的显示数据。
  */
 import { useSyncExternalStore } from 'react';
-import { richAnswerText } from '@cindy/maker-shared/rich-answer';
-import { forwardedRequestDisplayText } from '@cindy/maker-shared/message-source';
+import { richAnswerText } from '@aibert/maker-shared/rich-answer';
+import { forwardedRequestDisplayText } from '@aibert/maker-shared/message-source';
 
 import { isFeishuIm, resolveUserDisplayText } from '@/components/chat/userMessageDisplayText';
 import type { ChatMessage } from '@/lib/makerChatStore';

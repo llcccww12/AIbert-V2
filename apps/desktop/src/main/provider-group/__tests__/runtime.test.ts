@@ -1,9 +1,9 @@
 /**
  * 运行期单例按账号隔离：换账号后冷却、目录缓存不沿用上一个账号的。
  */
-import type { ProviderShareReceived } from '@cindy/device-link';
-import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderShareReceived } from '@aibert/device-link';
+import { PROVIDER_GROUP_REMOTE_CHANNEL } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { normalizeProviderGroupConfig, providerGroupSummaryForWire, type ProviderGroupConfig } from '../../../shared/providerGroup.js';
 import { PROVIDER_GROUP_PICK_QUICK_MS } from '../router.js';

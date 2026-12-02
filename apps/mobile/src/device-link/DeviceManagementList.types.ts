@@ -1,5 +1,5 @@
-import type { DeviceView } from '@cindy/device-link';
-import type { DeviceListItem } from '@cindy/maker-shared/device-list';
+import type { DeviceView } from '@aibert/device-link';
+import type { DeviceListItem } from '@aibert/maker-shared/device-list';
 
 export interface DeviceManagementListProps {
   rows: DeviceListItem<DeviceView>[];

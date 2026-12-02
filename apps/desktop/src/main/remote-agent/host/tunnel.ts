@@ -9,7 +9,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
 
-import type { DeviceHostedLinkActivity } from '@cindy/maker-core';
+import type { DeviceHostedLinkActivity } from '@aibert/maker-core';
 import { WebSocketServer, type WebSocket } from 'ws';
 
 import { TunnelLinkActivity } from './linkActivity';
@@ -23,7 +23,7 @@ const MCP_KEEPALIVE_MS = 15_000;
 
 /** 只识别本机执行器的单次工具调用及标准取消通知，不接管其他 MCP 服务。 */
 function execMcpMessage(req: IncomingMessage, requestPath: string, body: Buffer): { kind: 'call' | 'cancel'; id: string | number } | undefined {
-  if (req.method !== 'POST' || requestPath.split('?')[0] !== '/mcp/cindy_exec') return undefined;
+  if (req.method !== 'POST' || requestPath.split('?')[0] !== '/mcp/aibert_exec') return undefined;
   try {
     const message = JSON.parse(body.toString('utf8'));
     if (message?.jsonrpc !== '2.0') return undefined;

@@ -4,7 +4,7 @@ import { Alert, Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
-import type { PluginUsageSummary, RemoteResource } from "@cindy/device-link";
+import type { PluginUsageSummary, RemoteResource } from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { SimpleStackHeader, simpleScreenSafeAreaEdges } from "@/platform/chrome/SimpleStackHeader";
 import { PluginDetailView } from "@/plugins/PluginDetailView";

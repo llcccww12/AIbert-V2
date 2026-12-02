@@ -11,8 +11,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { piSubagentRunRoot } from '@cindy/maker-core/pi-subagent-runs';
-import { CINDY_SUBAGENT_RUNNER_SOURCE } from '../../../../../packages/maker-core/src/agents/pi/cindy-subagent-runner-source';
+import { piSubagentRunRoot } from '@aibert/maker-core/pi-subagent-runs';
+import { AIBERT_SUBAGENT_RUNNER_SOURCE } from '../../../../../packages/maker-core/src/agents/pi/aibert-subagent-runner-source';
 
 import type { WorktreeMeta } from '../worktree/types';
 import { formatDirectoryIdentity, formatLegacyDirectoryIdentity } from '../worktree/resourceSafety';
@@ -133,7 +133,7 @@ describe('worktree recovery with real Git', () => {
     const sessionId = runId + '-1';
     const runnerFile = path.join(runDir, 'runner.cjs');
     const configFile = path.join(runDir, 'config.json');
-    const bridgeExtension = path.join(runDir, 'cindy-bridge.ts');
+    const bridgeExtension = path.join(runDir, 'aibert-bridge.ts');
     const peer = path.join(runDir, 'peer.cjs');
     const ready = path.join(runDir, 'peer-ready');
     const release = path.join(runDir, 'peer-release');
@@ -141,7 +141,7 @@ describe('worktree recovery with real Git', () => {
     await fs.mkdir(sessionDir);
     await fs.writeFile(path.join(childConfigHome, 'models.json'), '{"providers":{}}\n');
     await fs.writeFile(bridgeExtension, 'export default function bridge() {}\n');
-    await fs.writeFile(runnerFile, CINDY_SUBAGENT_RUNNER_SOURCE);
+    await fs.writeFile(runnerFile, AIBERT_SUBAGENT_RUNNER_SOURCE);
     await fs.writeFile(peer, String.raw`
 const fs = require('node:fs');
 const events = require('node:readline').createInterface({ input: process.stdin });

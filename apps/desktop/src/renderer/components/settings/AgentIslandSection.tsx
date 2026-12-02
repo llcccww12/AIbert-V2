@@ -1,5 +1,5 @@
 import { agentIslandSettings } from './AgentIslandSection.settings-search';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 /**
  * AgentIslandSection — macOS Agent Island settings.
  *
@@ -33,7 +33,7 @@ import anniePreviewUrl from '@/assets/agent-island-annie.png?url';
 import blackcatPreviewUrl from '@/assets/agent-island-blackcat.png?url';
 import boliPreviewUrl from '@/assets/agent-island-boli.png?url';
 import chakuPreviewUrl from '@/assets/agent-island-chaku.png?url';
-import cindyPreviewUrl from '@/assets/agent-island-cindy.png?url';
+import cindyPreviewUrl from '@/assets/agent-island-aibert.png?url';
 import erikaPreviewUrl from '@/assets/agent-island-erika.png?url';
 import muffinPreviewUrl from '@/assets/agent-island-muffin.png?url';
 import pululuPreviewUrl from '@/assets/agent-island-pululu.svg?url';

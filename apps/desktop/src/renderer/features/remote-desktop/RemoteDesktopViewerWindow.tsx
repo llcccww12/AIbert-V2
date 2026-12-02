@@ -23,7 +23,7 @@ import {
   REMOTE_DESKTOP_DEFAULT_IDLE_MINUTES,
   type RemoteDesktopDisplayMode,
   type RemoteDesktopVideoQuality,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { WindowControls } from '@/components/title-bar/WindowControls';
 import { useMacFullscreen } from '@/hooks/useMacFullscreen';
 import i18n from '@/i18n';

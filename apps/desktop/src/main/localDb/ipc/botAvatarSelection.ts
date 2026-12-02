@@ -1,9 +1,10 @@
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { validateBotAvatarBuffer } from './botAvatarBytes.js';
 export { decodeBotAvatarImage, validateBotAvatarBuffer } from './botAvatarBytes.js';
 import path from 'node:path';
 import { app } from 'electron';
-import { writeBlob } from '../../cindy-media/blobStore.desktop.js';
-import { recordBlob, type LedgerDb } from '../../cindy-media/ledger.js';
+import { writeBlob } from '../../local-media/blobStore.desktop.js';
+import { recordBlob, type LedgerDb } from '../../local-media/ledger.js';
 import { toSdrAvatarImage } from '../../hdrAvatarToSdr.js';
 
 import { BOT_AVATAR_MAX_BYTES } from '../../../shared/botAvatarValue.js';
@@ -32,6 +33,12 @@ export async function storeTeammateAvatarImage(
 export async function readDefaultTeammatePortrait(index: number): Promise<{ buffer: Buffer; mimeType: string }> {
   const { default: sharp } = await import('sharp');
   const root = app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), 'resources');
+  if (ALBERT_DESKTOP_BRAND) {
+    const portraits = ['albert.webp', 'dash.webp', 'lizi.webp'] as const;
+    const portrait = portraits[Math.abs(Math.trunc(index)) % portraits.length];
+    const buffer = await sharp(path.join(root, 'albert-companions', portrait)).resize(256, 256).png().toBuffer();
+    return { buffer, mimeType: validateBotAvatarBuffer(buffer) };
+  }
   const image = sharp(path.join(root, 'teammate-portrait-gallery.png'));
   const { width, height } = await image.metadata();
   if (!width || !height || width < 5 || height < 5) throw new Error('Invalid buddy portrait gallery');

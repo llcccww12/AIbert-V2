@@ -1,8 +1,8 @@
-import { collapseLegacyIdleGapCards, groupTeammateProcess } from '@cindy/maker-shared/message-render';
-import { hasRichAnswer } from '@cindy/maker-shared/rich-answer';
-import { botTaskResultKey, readBotTaskResults } from '@cindy/maker-shared/botCollaboration';
-import { HISTORY_GAP_SPLIT_MS } from '@cindy/maker-shared/history-gap';
-import { collectBotTurnContinuations } from '@cindy/maker-shared/botTimeline';
+import { collapseLegacyIdleGapCards, groupTeammateProcess } from '@aibert/maker-shared/message-render';
+import { hasRichAnswer } from '@aibert/maker-shared/rich-answer';
+import { botTaskResultKey, readBotTaskResults } from '@aibert/maker-shared/botCollaboration';
+import { HISTORY_GAP_SPLIT_MS } from '@aibert/maker-shared/history-gap';
+import { collectBotTurnContinuations } from '@aibert/maker-shared/botTimeline';
 import type { MobileMessageRenderItem, MobileWorkGroupItem, MobileWorkChildItem } from './messageRenderModel';
 
 function companionRowKind(item: MobileMessageRenderItem) {

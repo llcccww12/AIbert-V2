@@ -17,11 +17,11 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import type { AttachmentIntegrity } from '@cindy/device-link';
+import type { AttachmentIntegrity } from '@aibert/device-link';
 
-import * as blobStore from '../cindy-media/blobStore.desktop.js';
-import { ingestMedia } from '../cindy-media/ingest.js';
-import * as ledger from '../cindy-media/ledger.js';
+import * as blobStore from '../local-media/blobStore.desktop.js';
+import { ingestMedia } from '../local-media/ingest.js';
+import * as ledger from '../local-media/ledger.js';
 import { getDbClient } from '../localDb/client/current.js';
 import { removeRemote } from '../device-link/mediaTransfer.desktop.js';
 import {

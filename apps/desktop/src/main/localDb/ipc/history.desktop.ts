@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron';
-import { DL_HISTORY_MESSAGES_CHANNEL } from '@cindy/device-link';
+import { DL_HISTORY_MESSAGES_CHANNEL } from '@aibert/device-link';
 import { createRemoteHistoryHandler, type RemoteHistoryIpcDeps } from './history.js';
 
 export function registerRemoteHistoryIpc(deps?: RemoteHistoryIpcDeps): void {

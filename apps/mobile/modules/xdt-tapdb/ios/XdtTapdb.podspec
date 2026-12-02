@@ -5,8 +5,8 @@ package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 Pod::Spec.new do |s|
   s.name           = 'XdtTapdb'
   s.version        = package['version']
-  s.summary        = 'TapDB mobile analytics bridge for Cindy mobile.'
-  s.description    = 'Expo module that initializes TapTapSDK Core TapDB analytics for Cindy mobile.'
+  s.summary        = 'TapDB mobile analytics bridge for AIbert mobile.'
+  s.description    = 'Expo module that initializes TapTapSDK Core TapDB analytics for AIbert mobile.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
   s.author         = 'Cindy'
   s.homepage       = 'https://github.com/makecindy/cindy'

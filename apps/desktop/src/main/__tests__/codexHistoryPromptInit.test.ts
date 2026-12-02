@@ -67,7 +67,7 @@ function createFakeDb() {
 }
 
 describe('initializeCodexHistoryPromptState', () => {
-  it('marks legacy rows for one-time prompt restoration after the cindy_memory rename', () => {
+  it('marks legacy rows for one-time prompt restoration after the aibert_memory rename', () => {
     const fake = createFakeDb();
     fake.sessions.set('old', null);
     fake.sessions.set('history-prompt', true);
@@ -97,7 +97,7 @@ describe('initializeCodexHistoryPromptState', () => {
     expect(fake.sessions.get('current-prompt')).toBe(true);
   });
 
-  it('resets existing v1 history state when upgrading to the cindy_memory prompt', () => {
+  it('resets existing v1 history state when upgrading to the aibert_memory prompt', () => {
     const fake = createFakeDb();
     fake.meta.set('codex_history_has_product_prompt_initialized_v1', 'done');
     fake.sessions.set('legacy-prompt', true);

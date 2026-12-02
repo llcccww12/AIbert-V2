@@ -7,7 +7,7 @@ import { act, Children, createContext, forwardRef, Fragment, isValidElement, use
 import { createRoot } from 'react-dom/client';
 import ts from 'typescript';
 import { expect, it, vi } from 'vitest';
-import { getRemoteSessionPreviewCollapse, toRemoteSessionListItem } from '@cindy/maker-shared/session-list';
+import { getRemoteSessionPreviewCollapse, toRemoteSessionListItem } from '@aibert/maker-shared/session-list';
 import { buildHomeProjectChildOffsets, resolveHomeProjectChildAnchor, resolveHomeProjectChildWindow, shouldWindowHomeProjectChildren } from '@/session/homeProjectChildWindow';
 
 // Exercise the production child renderer without importing the entire native

@@ -1,7 +1,7 @@
 /**
  * responsivenessTracker.ts — 桌面控制端「目标设备无响应」熔断的 main 侧接线(可注入依赖,免 Electron 单测)。
  * ---------------------------------------------------------------------------
- * 状态机本体在 @cindy/maker-shared/device-responsiveness(与 mobile 控制端共享):
+ * 状态机本体在 @aibert/maker-shared/device-responsiveness(与 mobile 控制端共享):
  * 连续 INVOKE_TIMEOUT 熔断 → 新请求快速失败(DEVICE_UNRESPONSIVE)→ 周期单飞探测
  * (10s 起 ×2 封顶 120s)→ 真实回包自动恢复。
  *
@@ -19,7 +19,7 @@ import {
   isPresenceValueEligible,
   type BreakerSendSlot,
   type BreakerSettleOutcome,
-} from '@cindy/maker-shared/device-responsiveness';
+} from '@aibert/maker-shared/device-responsiveness';
 import {
   DeviceLinkError,
   DL_SUBSCRIBE_CHANNEL,
@@ -28,10 +28,10 @@ import {
   shortDeviceRef,
   REMOTE_AGENT_CHANNEL,
   type DeviceLinkErrorCode,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 /**
- * DEVICE_UNRESPONSIVE 尚未收编进 @cindy/device-link 的 DeviceLinkErrorCode 联合
+ * DEVICE_UNRESPONSIVE 尚未收编进 @aibert/device-link 的 DeviceLinkErrorCode 联合
  * (与 mobile 同一口径:零接触共享协议包)。下游分类按字符串匹配(maker-shared 的
  * PERMANENT_REMOTE_ERROR_MARKERS / renderer 的 isTransientRemoteError),不依赖联合类型。
  */

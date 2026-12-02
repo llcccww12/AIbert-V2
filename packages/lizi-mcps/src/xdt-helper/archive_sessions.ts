@@ -14,8 +14,8 @@
  *  - 批量大小 1..MAX_BATCH;同批 id 去重。
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
-import { INDEFINITE_SNOOZE_UNTIL } from '@cindy/maker-shared/live-task-priority';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import { INDEFINITE_SNOOZE_UNTIL } from '@aibert/maker-shared/live-task-priority';
 import { z } from 'zod';
 
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';

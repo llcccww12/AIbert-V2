@@ -4,7 +4,7 @@
  * **单一真相源**:需要真正出站 / 渠道能力才能兑现的呈现策略与车道差异。合同要求
  * "不能只留声明/TODO" —— 本模块的值由**同包 driver(index.ts)真正消费**:typing
  * 续命间隔/上限、link preview 关闭都直接引用这里,不再各写字面量;desktop 侧
- * `turnPresenter` 再从 `@cindy/im` re-export(依赖方向 desktop → @cindy/im,不成环),
+ * `turnPresenter` 再从 `@aibert/im` re-export(依赖方向 desktop → @aibert/im,不成环),
  * 作为 L1 呈现层的能力声明锚。
  *
  * **不含 replyQuote**:emoji / replyQuoteGroup / replyQuoteDm 三档继续由各车道的

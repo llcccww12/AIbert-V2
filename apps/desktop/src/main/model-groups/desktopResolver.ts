@@ -2,13 +2,13 @@
  * 智能路由运行时的桌面装配(architecture-invariants §2 & §5)：
  * 所有依赖顶层静态导入，所有端口调用期转发；纯 Node 核心逻辑在 runtimeCore.ts。
  */
-import { isSessionActivityRunning } from '@cindy/maker-shared/session-activity';
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
+import { isSessionActivityRunning } from '@aibert/maker-shared/session-activity';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
 import type { ModelGroupAgentKind, ModelGroupTraceQuota } from '../../shared/modelGroups.js';
 import { isSubscriptionProvider } from '../../shared/subscriptionAccounts.js';
 import { getAgentIslandService } from '../agent-island/service.js';
 import { activeOwnerScopeKey } from '../appSessionState.js';
-import { getPluginModelPickerAgents, isPluginRouteHarnessInstalled } from '../cindy-brain/ghostModelPicker.js';
+import { getPluginModelPickerAgents, isPluginRouteHarnessInstalled } from '../plugin-runtime/ghostModelPicker.js';
 import { remoteBackgroundInvoke } from '../device-link/index.js';
 import { remoteModelAccess } from '../device-link/remoteModelAccess.js';
 import { isSessionSharedTaskActive } from '../device-link/sharedTaskDispatch.js';

@@ -99,7 +99,7 @@ describe('mobile endpoint overrides after Expo bundle transform', () => {
     'keeps explicit endpoints without a runtime shell env (production=%s)',
     (isProd) => {
       const env = {
-        EXPO_PUBLIC_CINDY_AUTH_REGION: 'global',
+        EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global',
         EXPO_PUBLIC_CINDY_AUTH_BASE_URL: 'http://localhost:3344',
         EXPO_PUBLIC_XDT_DEVICE_LINK_API_BASE_URL: 'http://localhost:3335',
       };
@@ -120,15 +120,19 @@ describe('mobile endpoint overrides after Expo bundle transform', () => {
               expoConfig: {
                 extra: {
                   xdtProductionEnv: {
-                    EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn',
+                    EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn',
                     EXPO_PUBLIC_CINDY_AUTH_BASE_URL:
                       'https://fallback.example.invalid',
                   },
                 },
               },
             };
-          if (id === '@cindy/maker-shared/client-endpoints') return {};
-          if (id === './endpointManifestLoader')
+          if (id === '@aibert/maker-shared/client-endpoints') return {};
+          if (id === './branding') return {
+              MOBILE_SOURCE_PREVIEW: false,
+              mobileAppScheme: (region: string) => ({ cn: 'aibertcn', global: 'aibert', dev: 'aibertdev' } as const)[region as 'cn' | 'global' | 'dev'],
+            };
+            if (id === './endpointManifestLoader')
             return {
               resolveMobileEndpointManifest() {
                 throw new Error(
@@ -161,7 +165,7 @@ describe('mobile endpoint overrides after Expo bundle transform', () => {
   ] as const)(
     'bundles %s without requiring or embedding private dev endpoints (production=%s)',
     (region, isProd) => {
-      vi.stubEnv('EXPO_PUBLIC_CINDY_AUTH_REGION', region);
+      vi.stubEnv('EXPO_PUBLIC_AIBERT_AUTH_REGION', region);
       const { dependencies } = collectDependencies(transformEnv(isProd).ast!, {
         asyncRequireModulePath: 'metro-runtime/src/modules/asyncRequire',
         dependencyMapName: null,
@@ -202,7 +206,7 @@ describe('mobile endpoint overrides after Expo bundle transform', () => {
   );
 
   it('keeps explicit dev builds on their private manifest and fails if it is missing', () => {
-    vi.stubEnv('EXPO_PUBLIC_CINDY_AUTH_REGION', 'dev');
+    vi.stubEnv('EXPO_PUBLIC_AIBERT_AUTH_REGION', 'dev');
     const moduleName = '../../../../config/endpoint.dev.json';
     expect(
       resolveMobileModule(

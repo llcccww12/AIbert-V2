@@ -16,7 +16,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compileFunction, constants as vmConstants } from 'node:vm';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPrivateNetwork } from '@cindy/agent-net-relay';
+import { createPrivateNetwork } from '@aibert/agent-net-relay';
 
 const appRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-relay-deploy-test-'));
 const appPath = path.join(appRoot, 'apps', 'desktop');

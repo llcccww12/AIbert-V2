@@ -1,4 +1,4 @@
-import type { McpProviderContext } from '@cindy/maker-core';
+import type { McpProviderContext } from '@aibert/maker-core';
 
 // Reserved across all engines: custom configs are shared and can outlive a route switch.
 const CODEX_APPS_SERVER_NAME = 'codex_apps';

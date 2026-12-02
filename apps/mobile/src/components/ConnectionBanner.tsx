@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LoaderCircle } from 'lucide-react-native';
 import { useReduceMotionEnabled } from '@/hooks/useReduceMotion';
 import { Text } from '@/components/AppText';
-import type { DeviceLinkConnectionIssue, DeviceLinkStatus } from '@cindy/device-link';
+import type { DeviceLinkConnectionIssue, DeviceLinkStatus } from '@aibert/device-link';
 import {
   connectionHealthCopy,
   describeRemoteError,

@@ -5,7 +5,7 @@ import {
   FILE_INLINE_MAX_BYTES,
   REMOTE_INVOKE_ALLOWLIST,
   sharedTaskHostPeer,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import {
   createMobileMakerTransport,
   MOBILE_MAKER_CHANNELS,

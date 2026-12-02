@@ -5,7 +5,7 @@ import { ipcMain } from 'electron';
 import { AUXILIARY_MODEL_HEALTH_SECTION, type AuxiliaryModelHealth } from '../../shared/auxiliaryModelHealth.js';
 import { notifyAppSettingsChanged } from '../app-settings/changes.js';
 import { activeOwnerScopeKey } from '../appSessionState.js';
-import { getCindyAiProviderName } from '../cindyAiProviderName.js';
+import { getCindyAiProviderName } from '../aibertAiProviderName.js';
 import { createLogger } from '../logger.js';
 import { isXdGatewayPaymentRequiredRoute } from '../maker-host/active-catalog.js';
 import { getDesktopSelectableCatalog } from '../maker-host/createDesktopProviderService.js';

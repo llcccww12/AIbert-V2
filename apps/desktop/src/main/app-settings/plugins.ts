@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isGhostHostUiSettingValue, type GhostHostUiSetting } from '@cindy/plugin-protocol';
+import { isGhostHostUiSettingValue, type GhostHostUiSetting } from '@aibert/plugin-protocol';
 import type { AppSettingsSection } from './service.js';
 
 export interface PluginSettingsEntry {

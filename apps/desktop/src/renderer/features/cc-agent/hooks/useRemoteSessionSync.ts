@@ -17,7 +17,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 
 import { createLogger } from '@/lib/logger';
 import { createRemoteSessionSubscription } from '@/lib/remoteSessionSubscription';

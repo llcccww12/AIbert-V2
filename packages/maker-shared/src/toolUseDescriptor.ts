@@ -153,7 +153,7 @@ export type ToolUseDescriptor =
        * 这次调用产出的文件路径（按 `outPath` 约定判定，见 mcpOutputPath）。
        *
        * 存在的理由：产物卡此前只认 Write / file_change 两种来源，用 MCP 工具做出来的
-       * 文件在结构上根本不算「本轮产物」——`cindy_docs` 做完一份 PPT，对话里只能得到
+       * 文件在结构上根本不算「本轮产物」——`aibert_docs` 做完一份 PPT，对话里只能得到
        * 模型自己写的一行路径，没有卡（2026-08-21 实测）。
        *
        * 判定走约定而不是工具名单：任何 MCP 工具，只要带一个非空字符串 `outPath`，

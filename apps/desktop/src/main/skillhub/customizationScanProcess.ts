@@ -2,7 +2,7 @@ import { buildSkillList } from './skillListProjection';
 import { prepareSkillScanGrants } from './skillScanGrants';
 import {
   scanClaudeCustomizations, scanCodexCustomizations, scanPiCustomizations,
-} from '@cindy/maker-core/customization-scanner';
+} from '@aibert/maker-core/customization-scanner';
 import type { CustomizationScanRequest, CustomizationScanResponse } from './customizationScanProtocol';
 
 interface ParentPort {

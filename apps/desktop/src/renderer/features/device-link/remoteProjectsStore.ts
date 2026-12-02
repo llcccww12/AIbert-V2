@@ -1,6 +1,6 @@
-import { normalizeTaskTags, reconcileTaskTags } from '@cindy/maker-shared';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
-import { projectSessionWithOfflineInboxIntent } from '@cindy/maker-shared/offline-inbox-intent';
+import { normalizeTaskTags, reconcileTaskTags } from '@aibert/maker-shared';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { projectSessionWithOfflineInboxIntent } from '@aibert/maker-shared/offline-inbox-intent';
 import {
   getOfflineInboxIntent,
   subscribeOfflineInboxIntents,
@@ -45,8 +45,8 @@ import {
  */
 
 import { useSyncExternalStore } from 'react';
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
-import { DEFAULT_DRAFT_SESSION_TITLE } from '@cindy/maker-shared/session-title';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
+import { DEFAULT_DRAFT_SESSION_TITLE } from '@aibert/maker-shared/session-title';
 import type { DeviceLinkConnectionStatus, Session } from '@/lib/ccAgent.types';
 import { sessionRowKey } from '@/features/cc-agent/sidebar/sessionRowKey';
 import type { ListStatusFilter } from '@/lib/sessionService';
@@ -547,7 +547,7 @@ function settlePendingStatuses(
 }
 
 function isVisibleSession(session: Session): boolean {
-  return !isCindyMakeSource(session.source);
+  return !isAIbertMakeSource(session.source);
 }
 
 /** 重算扁平快照 + origin 注册表,然后通知订阅者。所有 mutation 走这里。 */

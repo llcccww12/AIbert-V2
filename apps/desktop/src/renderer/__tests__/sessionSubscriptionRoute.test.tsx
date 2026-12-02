@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { SessionSubscriptionAccountProvider, useSessionSubscriptionAccount, sessionSubscriptionPoolProvider } from '../components/new-chat/SessionSubscriptionAccount';
 import { getDataOwnerGeneration, setDataOwnerGeneration } from '../contexts/dataOwnerGeneration';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 vi.mock('@/contexts/AuthContext', () => ({ useOptionalDataOwnerGeneration: () => getDataOwnerGeneration() }));
 vi.mock('@/hooks/useWindowVisible', () => ({ useDocumentVisible: () => false }));
 const connection = vi.hoisted(() => ({ epoch: 0 }));

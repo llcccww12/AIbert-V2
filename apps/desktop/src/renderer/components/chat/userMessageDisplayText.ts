@@ -1,5 +1,5 @@
-import { mailTextParagraphs } from '@cindy/maker-shared/mail-text-edit';
-import { forwardedRequestDisplayText } from '@cindy/maker-shared/message-source';
+import { mailTextParagraphs } from '@aibert/maker-shared/mail-text-edit';
+import { forwardedRequestDisplayText } from '@aibert/maker-shared/message-source';
 import { captureImContext, type ImMessageOrigin, type ImMessageSource } from '../../../shared/imMessageSource';
 /**
  * userMessageDisplayText

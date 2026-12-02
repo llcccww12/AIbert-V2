@@ -2,7 +2,7 @@
  * 伙伴自己沉淀的技能在 Claude Code 侧的挂载。
  *
  * cc 的 `skillOverrides` 只能开关它**自己发现到的** Skill(`~/.claude/skills` 与
- * 项目 `.claude/skills`)。伙伴的技能躺在 Cindy 自有的 per-bot userData 目录里,
+ * 项目 `.claude/skills`)。伙伴的技能躺在 AIbert 自有的 per-bot userData 目录里,
  * 唯一不污染那两个共享目录(会串到别的伙伴和普通任务)的挂载方式,就是把 per-bot
  * 根当 `{type:'local'}` plugin 传给 SDK。
  */
@@ -173,7 +173,7 @@ async function startBotSession(input: {
     await fs.mkdir(`${configDir}/managed/learn`, { recursive: true });
     await fs.writeFile(`${configDir}/managed/learn/SKILL.md`, '---\nname: learn\ndescription: Fixture\n---\nBody');
     deps.getManagedSkills = async () => [{kind: 'agent-skill', name: 'learn', path: `${configDir}/managed/learn/SKILL.md`,
-      source: 'skill', enabled: true, claudeCommandName: 'cindy:learn'}];
+      source: 'skill', enabled: true, claudeCommandName: 'aibert:learn'}];
     if (input.disabled) deps.getDisabledSkillPaths = () => [`${configDir}/managed/learn`];
   }
   let remoteOptions: unknown;
@@ -213,9 +213,9 @@ async function startBotSession(input: {
       profileVersion: 1,
       skillPolicy: {
         mode: input.allowManaged !== undefined ? 'allowlist' : 'inherit',
-        configured: input.allowManaged ? [input.catalogState === 'user-collision' ? 'learn' : 'cindy:learn'] : [],
+        configured: input.allowManaged ? [input.catalogState === 'user-collision' ? 'learn' : 'aibert:learn'] : [],
         catalog: !input.managed || input.catalogState === 'missing' ? [] : [
-          { name: 'cindy:learn', runtimeCommandName: 'cindy:learn', path: `${configDir}/managed/learn`,
+          { name: 'aibert:learn', runtimeCommandName: 'aibert:learn', path: `${configDir}/managed/learn`,
             enabled: input.catalogState !== 'disabled',
             runtimeStatus: input.catalogState === 'failed' ? 'failed' as const : 'loaded' as const },
           ...(input.catalogState === 'user-collision'
@@ -253,7 +253,7 @@ async function startBotSession(input: {
 
 // 测试价值：实际 adapter 的 SDK 启动选项是 Claude 工具隔离执行点；普通伙伴挂载用例不覆盖本机接入。
 // 最小输入：一个受管技能与独立客户端 MCP；tier unit，无进程或网络。
-// 2026-10-22 维护者裁决：接入保持 Cindy 提示词装配，权限由实际工具面约束。
+// 2026-10-22 维护者裁决：接入保持 AIbert 提示词装配，权限由实际工具面约束。
 // 普通任务对照锁住完整追加段，不复制提示词常量；禁用记忆仍不得带出已有索引。
 it.each([false, true])('local client-only sessions expose only their own tools (shared=%s)', async (hostedGuest) => {
   const ordinary = await startBotSession({ordinary:true,managed:true});
@@ -306,10 +306,10 @@ afterEach(async () => {
 describe('Claude Code mounts the Bot\'s own learned Skills', () => {
   // #8902: the public startSession must change the actual SDK tool/config inputs,
   // while preserving native user settings and excluding nonlocal/strict runtimes.
-  it.each(['cindy', 'claude'] as const)('applies the explicit %s source choice to ordinary local sessions', async choice => {
+  it.each(['aibert', 'claude'] as const)('applies the explicit %s source choice to ordinary local sessions', async choice => {
     const duplicateResolver = vi.fn(async () => ({
       skipHostServers: choice === 'claude' ? ['custom_magpie'] : [],
-      denyNativeServers: choice === 'cindy' ? ['magpie'] : [],
+      denyNativeServers: choice === 'aibert' ? ['magpie'] : [],
       nativeServersToKeep: choice === 'claude' ? ['magpie'] : [],
     }));
     const query = createFakeQuery();
@@ -321,7 +321,7 @@ describe('Claude Code mounts the Bot\'s own learned Skills', () => {
       expect(query.setMcpServers).toHaveBeenNthCalledWith(2, { other: options.mcpServers!.other });
       expect(query.setMcpServers.mock.calls[1]![0].other).toBe(options.mcpServers!.other);
     } else expect(query.setMcpServers).not.toHaveBeenCalled();
-    expect(options.settings?.deniedMcpServers ?? []).toEqual(choice === 'cindy' ? [{ serverName: 'magpie' }] : []);
+    expect(options.settings?.deniedMcpServers ?? []).toEqual(choice === 'aibert' ? [{ serverName: 'magpie' }] : []);
     expect(options.settingSources).toEqual(['user', 'project', 'local']);
     expect(options.strictMcpConfig).toBeUndefined();
   });
@@ -348,7 +348,7 @@ describe('Claude Code mounts the Bot\'s own learned Skills', () => {
   // PR #9055: a connected name alone can belong to a host/provider, plugin or
   // project override. Unit: saved user-scope choice + non-user runtime status.
   it.each([['dynamic', 'magpie'], ['project', 'magpie'], [undefined, 'magpie'], ['user', 'other']] as const)(
-    'does not replace Cindy with a %s-scoped connection named %s', async (scope, name) => {
+    'does not replace AIbert with a %s-scoped connection named %s', async (scope, name) => {
       const query = createFakeQuery();
       query.mcpServerStatus.mockResolvedValue([{ name, status: 'connected', scope }]);
       const options = await startBotSession({ ordinary: true, query,
@@ -426,7 +426,7 @@ describe('Claude Code mounts the Bot\'s own learned Skills', () => {
     expect(options.plugins).toEqual([{ type: 'local', path: OWN_SKILL_ROOT }]);
   });
 
-  it('keeps global Cindy identity, roster, and user prompt out of Bot context', async () => {
+  it('keeps global AIbert identity, roster, and user prompt out of Bot context', async () => {
     const options = await startBotSession({});
     const prompt = options.systemPrompt?.append ?? '';
     expect(prompt).toContain('BOT SOUL');
@@ -438,7 +438,7 @@ describe('Claude Code mounts the Bot\'s own learned Skills', () => {
 });
 
 
-describe('Cindy managed skills use Claude session plugins', () => {
+describe('AIbert managed skills use Claude session plugins', () => {
   it('mounts managed skills for ordinary sessions without setting a global config directory', async () => {
     const options = await startBotSession({ ordinary: true, managed: true });
     expect(options.plugins).toHaveLength(1);
@@ -494,7 +494,7 @@ describe('managed skill command collisions', () => {
     await fs.mkdir(path.join(workingDir, '.git'));
     return workingDir;
   }
-  it('keeps user /learn and exposes Cindy under its full native name', async () => {
+  it('keeps user /learn and exposes AIbert under its full native name', async () => {
     const configDir = await makeTempDir();
     process.env.CLAUDE_CONFIG_DIR = configDir;
     const userSkill = path.join(configDir, 'skills', 'learn');
@@ -502,11 +502,11 @@ describe('managed skill command collisions', () => {
     await fs.writeFile(path.join(userSkill, 'SKILL.md'), '---\nname: learn\ndescription: User Learn\n---\nUser body');
     const deps = createDeps();
     deps.getManagedSkills = async () => [{ kind: 'agent-skill', name: 'learn', source: 'skill',
-      path: '/cindy/learn/SKILL.md', enabled: true, claudeCommandName: 'cindy:learn' }];
+      path: '/cindy/learn/SKILL.md', enabled: true, claudeCommandName: 'aibert:learn' }];
     const agent = new ClaudeCodeAgent(deps);
     const result = await agent.listRuntimeSkills({ workingDir: await isolatedWorkingDir(), runtimeConfigDir: configDir });
-    expect(result.skills.map((skill) => skill.name)).toEqual(['cindy:learn', 'learn']);
-    expect(result.skills[0]?.runtimeCommandName).toBe('cindy:learn');
+    expect(result.skills.map((skill) => skill.name)).toEqual(['aibert:learn', 'learn']);
+    expect(result.skills[0]?.runtimeCommandName).toBe('aibert:learn');
     expect(result.skills[1]?.path).toBe(path.join(userSkill, 'SKILL.md'));
   });
 
@@ -514,12 +514,12 @@ describe('managed skill command collisions', () => {
     const configDir = await makeTempDir();
     process.env.CLAUDE_CONFIG_DIR = configDir;
     const deps = createDeps();
-    deps.getManagedSkills = async () => ['cindy', 'cindy-plugin-a', 'cindy-plugin-b'].map((plugin, index) => ({
+    deps.getManagedSkills = async () => ['aibert', 'aibert-plugin-a', 'aibert-plugin-b'].map((plugin, index) => ({
       kind: 'agent-skill', name: index ? 'demo' : 'learn', source: 'skill', enabled: true,
       path: `/${plugin}/SKILL.md`, claudeCommandName: `${plugin}:${index ? 'demo' : 'learn'}`,
     }));
     const result = await new ClaudeCodeAgent(deps).listRuntimeSkills({ workingDir: await isolatedWorkingDir(), runtimeConfigDir: configDir });
-    expect(result.skills.map((skill) => skill.name)).toEqual(['learn', 'cindy-plugin-a:demo', 'cindy-plugin-b:demo']);
+    expect(result.skills.map((skill) => skill.name)).toEqual(['learn', 'aibert-plugin-a:demo', 'aibert-plugin-b:demo']);
   });
 });
 

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { GhostToolCard } from '../../../src/renderer/components/chat/GhostToolCard';
 import { PrRefsProvider, usePrActions } from '../../../src/renderer/contexts/PrRefsContext';
-import { enableGhostCardTaskAutoArchive } from '../../../src/renderer/cindy-brain/ghostCardTaskArchive';
+import { enableGhostCardTaskAutoArchive } from '../../../src/renderer/plugin-runtime/ghostCardTaskArchive';
 import { mountPage, ctx, subscription } from '../../ui-page/harness';
 import cards from './cards.json';
 

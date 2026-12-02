@@ -310,7 +310,7 @@ Device Link 只为两类对端保留：还是旧版本的 Cindy，以及没打�
   旧版和没开 Agent-Net 的设备走旧版中转。行为与今天一致，只更新一端不会让任何功能失效。
 - **失败退回。** 新会话建立失败或对端重启成旧版，退回 Device Link over Agent-Net，不退回明文。
 - **开关语义不变。** 关闭 Agent-Net 完全回到原路径；「仅使用 Agent-Net」的含义不变。
-- **代码位置。** 会话层放在 Agent-Net 一侧（`packages/agent-net` 内或新包），依赖 `@cindy/device-link`
+- **代码位置。** 会话层放在 Agent-Net 一侧（`packages/agent-net` 内或新包），依赖 `@aibert/device-link`
   的协议类型、通道表和优先级表；`device-link` 不反向依赖它，避免成环。`RoutedDeviceLinkClient`
   已经按对端在几条连接之间路由（`packages/device-link/src/routedClient.ts`），新会话层作为另一种对端连接注入，
   业务代码面对的仍是同一个客户端。Desktop 在 `apps/desktop/src/main/device-link/index.ts` 装配，
@@ -352,7 +352,7 @@ Device Link 只为两类对端保留：还是旧版本的 Cindy，以及没打�
 **解耦规则（硬性）**
 
 1. **代码依赖**：会话层（`packages/agent-net/src/session/`）不引入 Device Link 的收发代码（`client`、`routedClient`、可靠传输 `transport`），
-   只用业务契约：`@cindy/device-link-protocol` 的类型，以及 `packages/device-link/src` 里不依赖客户端的 `allowlist`、`invokePolicy`、`topics`、
+   只用业务契约：`@aibert/device-link-protocol` 的类型，以及 `packages/device-link/src` 里不依赖客户端的 `allowlist`、`invokePolicy`、`topics`、
    `invokeTransfer`（按文件路径引入，不经包入口，免得带进客户端）。Device Link 不引入 Agent-Net 的任何东西。
 2. **运行时**：两条路不共享连接、队列、计时器和状态。会话层出错只影响走会话层的对端，Device Link 不知道会话层存在。
 3. **只在桌面端封装里组合**：`apps/desktop/src/main/device-link/index.ts` 按对端选会话层或 Device Link，业务代码不改。

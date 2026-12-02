@@ -28,7 +28,7 @@ test('an import placed before the module\'s own imports is rejected', () => {
 const overlays = [[guidanceTargets, transformCloudSource], [windowTargets, transformCloudWindowSource],
   [updateTargets, transformCloudUpdateSource], [identityTargets, transformCloudIdentitySource],
   [activityTargets, transformCloudActivitySource], [maintenanceTargets, transformMaintenanceSource]];
-const client = process.env.CINDY_TEST_CLIENT_SOURCE;
+const client = process.env.AIBERT_TEST_CLIENT_SOURCE;
 test('real sources keep their own imports first after every overlay', { skip: !client }, () => {
   const files = new Map();
   for (const [targets, transform] of overlays) {

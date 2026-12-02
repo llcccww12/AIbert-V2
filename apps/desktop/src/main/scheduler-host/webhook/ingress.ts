@@ -9,7 +9,7 @@ import {
   type Schedule,
   type ScheduleWebhookAcceptResult,
   type ScheduleWebhookEvent,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 
 const FIELD_MAX = 200;
 

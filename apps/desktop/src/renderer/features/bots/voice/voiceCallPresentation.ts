@@ -1,7 +1,7 @@
-import { hasVoiceCallContent, readVoiceCallRecord } from '@cindy/maker-shared/voice-call-record';
+import { hasVoiceCallContent, readVoiceCallRecord } from '@aibert/maker-shared/voice-call-record';
 import type { ChatMessage } from '@/lib/makerChatStore';
 
-export { hasVoiceCallContent } from '@cindy/maker-shared/voice-call-record';
+export { hasVoiceCallContent } from '@aibert/maker-shared/voice-call-record';
 
 /** Display-only: keep failed/interrupted originals and every handoff state.
  * Apply to both live rows and independently loaded history before grouping;

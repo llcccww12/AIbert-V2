@@ -1,6 +1,6 @@
-import { isAntigravityEngine } from '@cindy/maker-shared/branding';
+import { isAntigravityEngine } from '@aibert/maker-shared/branding';
 import { isZhipuCodingPlanRoute, type ProviderAccountUsageResult } from '../../shared/providerAccountUsage.js';
-import { formatClaudeSubscriptionPlanLabel, formatCodexPlanLabel } from '@cindy/maker-shared/subscription-usage';
+import { formatClaudeSubscriptionPlanLabel, formatCodexPlanLabel } from '@aibert/maker-shared/subscription-usage';
 import { codexAccountDisplayKey } from '../maker-host/codex-auth-identity.js';
 import { kimiUsageWindowMinutes } from '../../shared/kimiCodingUsage.js';
 import { opencodeGoUsageWindowMinutes } from '../../shared/opencodeGoUsage.js';
@@ -12,16 +12,16 @@ import { opencodeGoUsageWindowMinutes } from '../../shared/opencodeGoUsage.js';
  * that fails only drops its own source; the rest of the panel still renders.
  */
 
-import { parseGhostHarnessUsage, type GhostHarnessUsage } from '@cindy/plugin-protocol';
-import { actualSourceIdForModel, type ProviderView } from '@cindy/model-providers';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
+import { parseGhostHarnessUsage, type GhostHarnessUsage } from '@aibert/plugin-protocol';
+import { actualSourceIdForModel, type ProviderView } from '@aibert/model-providers';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import type {
   ClaudeSubscriptionUsageSnapshot,
   XaiSubscriptionUsageSnapshot,
-} from '@cindy/maker-shared/subscription-usage';
-import { isXaiWeeklyUsageCurrent } from '@cindy/maker-shared/subscription-usage';
-import { isSessionActivityRunning, type SessionActivitySnapshot } from '@cindy/maker-shared/session-activity';
+} from '@aibert/maker-shared/subscription-usage';
+import { isXaiWeeklyUsageCurrent } from '@aibert/maker-shared/subscription-usage';
+import { isSessionActivityRunning, type SessionActivitySnapshot } from '@aibert/maker-shared/session-activity';
 
 import type { MenubarModelUsage, MenubarUsageScope, MenubarUsageScopeData } from '../../shared/menubarQuota.js';
 import { dbToMakerAgentKind } from '../../shared/agentKindConversion.js';
@@ -851,7 +851,7 @@ async function collectTasks(
     if (isSessionActivityRunning(activity)) ids.add(sessionId);
   }
   const ranked = [...ids]
-    .filter((sessionId) => CINDY_MAKE_ENABLED || !isCindyMakeSource(meta.get(sessionId)?.source))
+    .filter((sessionId) => CINDY_MAKE_ENABLED || !isAIbertMakeSource(meta.get(sessionId)?.source))
     .sort((a, b) => {
       const runningA = activities.get(a) && isSessionActivityRunning(activities.get(a)!) ? 1 : 0;
       const runningB = activities.get(b) && isSessionActivityRunning(activities.get(b)!) ? 1 : 0;
@@ -863,7 +863,7 @@ async function collectTasks(
     const batch = await Promise.all(
       ranked.slice(offset, offset + MAX_TASK_ROWS).map(async (sessionId): Promise<MenubarTaskInput | null> => {
         const row = await safe(`session:${sessionId}`, () => deps.sessionRow(sessionId), null);
-        if (!CINDY_MAKE_ENABLED && isCindyMakeSource(row?.source)) return null;
+        if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(row?.source)) return null;
         const info = meta.get(sessionId);
         const activity = activities.get(sessionId);
         const model = info?.model || row?.model || '';

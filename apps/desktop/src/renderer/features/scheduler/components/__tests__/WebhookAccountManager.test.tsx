@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import messages from '../../../../i18n/locales/zh-CN/common.json';
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 
 const state = vi.hoisted(() => ({ owner: 0, confirm: vi.fn() }));
 vi.mock('@/contexts/AuthContext', () => ({ useOptionalDataOwnerGeneration: () => state.owner }));

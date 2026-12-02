@@ -1,4 +1,4 @@
-import type { AgentEvent, SessionSendOptions, UserMessage } from '@cindy/maker-core';
+import type { AgentEvent, SessionSendOptions, UserMessage } from '@aibert/maker-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { assertRemoteBotInvocationAllowed, setRemoteBotSessionLookup } from '../../device-link/remoteBotSessionBoundary.js';
 import { isBotVisibleRemotely } from '../../localDb/ipc/botRemoteVisibility.js';
@@ -15,7 +15,7 @@ import {
   type ReviewStartHandlerDeps,
 } from '../reviewStartHandler.js';
 import { IpcHarness } from './helpers/ipcHarness.js';
-import { buildAttachmentOssRef } from '@cindy/device-link';
+import { buildAttachmentOssRef } from '@aibert/device-link';
 import { prepareRemoteReviewAttachments } from '../reviewRemoteInput.js';
 
 class FakeReviewer implements ReviewRunnerHandle {

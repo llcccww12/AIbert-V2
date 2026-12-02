@@ -349,7 +349,7 @@ Agent 工具按 `product-rules/agent-user-parity.md` 执行；摄像头、麦克
 
 ## 13. 验证方法
 
-- 让现有 `scripts/device-link/interop.test.ts`、`reconnect.test.ts` 和 `pnpm --filter @cindy/device-link-relay run interop` 同时跑在 EdgeHub 上，用同一套断言证明功能没丢。
+- 让现有 `scripts/device-link/interop.test.ts`、`reconnect.test.ts` 和 `pnpm --filter @aibert/device-link-relay run interop` 同时跑在 EdgeHub 上，用同一套断言证明功能没丢。
 - 加密断言：在测试中转上记录所有经过的帧，断言新版节点之间看不到任何业务明文。
 - 自建中转：新客户端配旧版中转、移除设备后失去中继权限、多台中继切换、“只用我的中继”时官方中继零流量。
 - 故障半径：至少两个控制端共享一台被控端，其中一个静默，另一个不受影响。

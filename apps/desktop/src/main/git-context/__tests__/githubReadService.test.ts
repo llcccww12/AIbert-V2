@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GithubReadService, type Journal } from '../githubReadService';
 import { GithubReadTransport } from '../githubReadTransport';
-import { parseGithubPr } from '@cindy/maker-shared';
+import { parseGithubPr } from '@aibert/maker-shared';
 
 const host = vi.hoisted(() => ({
   account: null as unknown,

@@ -1,4 +1,4 @@
-import type { PluginIconMetadata } from '@cindy/plugin-protocol';
+import type { PluginIconMetadata } from '@aibert/plugin-protocol';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export const ICON_REFRESH_LEAD_MS = 30_000;

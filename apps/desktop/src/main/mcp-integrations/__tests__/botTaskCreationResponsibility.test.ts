@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { normalizeAutoTitle } from '@cindy/maker-shared/session-title';
+import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
 import ts from 'typescript';
 import { expect, it, vi } from 'vitest';
 

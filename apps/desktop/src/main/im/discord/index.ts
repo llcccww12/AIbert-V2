@@ -4,7 +4,7 @@
  * Wire personal and companion Discord connections to the shared orchestrator.
  */
 
-import type { DiscordIM } from '@cindy/im';
+import type { DiscordIM } from '@aibert/im';
 
 import { IM_DEFAULT_EFFORT_OVERRIDES, IM_DEFAULT_SETTINGS } from '../../../shared/imDefaultSettings.js';
 import { createImOrchestrator, type ImOrchestrator } from '../shared/orchestrator';

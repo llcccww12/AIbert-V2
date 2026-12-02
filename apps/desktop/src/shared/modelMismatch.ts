@@ -17,7 +17,7 @@
  *     去 vendor 路由前缀、点横等价、去 claude- 前缀,大小写不敏感。
  */
 
-import { stripCodexGatewayWirePrefix } from '@cindy/model-providers';
+import { stripCodexGatewayWirePrefix } from '@aibert/model-providers';
 
 /** 判定结果:selected / actual 均为原始 raw id(展示层再折算短标签)。 */
 export interface ModelMismatchInfo {

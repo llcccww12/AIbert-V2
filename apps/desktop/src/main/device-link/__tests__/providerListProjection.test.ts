@@ -15,8 +15,8 @@
  * 只 mock electron(app)+ logger,与同目录 dispatchSendSafety.test 同范式。
  */
 import { describe, it, expect, vi } from 'vitest';
-import { connectedProvidersForAgent, pickRecommendedAgent, remoteInvocationModels, type ProviderView } from '@cindy/model-providers';
-import { PROVIDER_METADATA_TRUST_MS } from '@cindy/device-link';
+import { connectedProvidersForAgent, pickRecommendedAgent, remoteInvocationModels, type ProviderView } from '@aibert/model-providers';
+import { PROVIDER_METADATA_TRUST_MS } from '@aibert/device-link';
 import { TEST_XD_GATEWAY_BASE_URL as XD_GATEWAY_BASE_URL } from '../../../test/vitest/clientEndpointsFixture';
 
 // The projection never reads persistence; avoid loading Electron through transitive stores.

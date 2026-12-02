@@ -11,7 +11,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-import type { IMStatus } from '@cindy/im';
+import type { IMStatus } from '@aibert/im';
 
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), debug: vi.fn(), warn: vi.fn(), error: vi.fn() }),

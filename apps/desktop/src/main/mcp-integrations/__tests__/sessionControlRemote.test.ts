@@ -12,7 +12,7 @@
  * - tier：unit（进程内依赖注入，无 Electron、数据库与网络）。
  */
 import { describe, expect, it, vi } from 'vitest';
-import { DeviceLinkError, DL_SESSION_HANDOFF_CHANNEL, type InvokeResultPayload } from '@cindy/device-link';
+import { DeviceLinkError, DL_SESSION_HANDOFF_CHANNEL, type InvokeResultPayload } from '@aibert/device-link';
 import {
   registerSessionHandoffHandlers,
   type SessionHandoffControlDeps,

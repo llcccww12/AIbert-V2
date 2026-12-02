@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import {
   buildMobileSessionDeepLink,
   buildMobileSessionMessageDeepLink,
@@ -10,9 +10,9 @@ import {
 } from '@/session/sessionLinks';
 
 describe('session links', () => {
-  it('matches the desktop xdt-maker session deep link format', () => {
+  it('generates a session deep link for the AIbert edition', () => {
     expect(buildMobileSessionDeepLink('session/with space')).toBe(
-      'cindy://session/session%2Fwith%20space',
+      'aibertcn://session/session%2Fwith%20space',
     );
   });
 
@@ -85,10 +85,10 @@ describe('session links', () => {
 
   it('freezes the owner device into generated links in the desktop query order', () => {
     expect(buildMobileSessionDeepLink('abc', { deviceId: 'device/1' })).toBe(
-      'cindy://session/abc?device=device%2F1',
+      'aibertcn://session/abc?device=device%2F1',
     );
     expect(buildMobileSessionMessageDeepLink('abc', 'client/9', { deviceId: 'device/1' })).toBe(
-      'cindy://session/abc?message=client%2F9&device=device%2F1',
+      'aibertcn://session/abc?message=client%2F9&device=device%2F1',
     );
     expect(parseSessionDeepLinkUrl(buildMobileSessionMessageDeepLink('abc', 'client/9', { deviceId: 'device/1' }))).toEqual({
       sessionId: 'abc',
@@ -96,7 +96,7 @@ describe('session links', () => {
       deviceId: 'device/1',
     });
     // 缺设备时保持旧格式。
-    expect(buildMobileSessionMessageDeepLink('abc', 'c1', { deviceId: null })).toBe('cindy://session/abc?message=c1');
+    expect(buildMobileSessionMessageDeepLink('abc', 'c1', { deviceId: null })).toBe('aibertcn://session/abc?message=c1');
   });
 
   it.each([
@@ -115,7 +115,7 @@ describe('session links', () => {
       session: { canonicalDeviceId: 'physical-host', deviceLinkDeviceId: deviceId },
     }))!;
     expect(target.deviceId).toBe(deviceId);
-    expect(buildMobileSessionMessageDeepLink('abc', 'm1', { deviceId })).toBe('cindy://session/abc?message=m1');
+    expect(buildMobileSessionMessageDeepLink('abc', 'm1', { deviceId })).toBe('aibertcn://session/abc?message=m1');
     expect(resolveSessionLinkDeviceId({
       listedDeviceId: 'other-device',
       linkedDeviceId: target.deviceId,

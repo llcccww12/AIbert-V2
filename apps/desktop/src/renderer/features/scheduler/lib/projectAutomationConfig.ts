@@ -1,5 +1,5 @@
-import type { Schedule } from '@cindy/maker-scheduler';
-import { parseScheduleDeadline } from '@cindy/maker-shared/schedule-form';
+import type { Schedule } from '@aibert/maker-scheduler';
+import { parseScheduleDeadline } from '@aibert/maker-shared/schedule-form';
 import { PLUGIN_ENGINE_DEFAULT_MODEL } from '@/lib/pluginEngineSelection';
 
 import { buildPreRunHook, scheduleAgentKindForForm } from './scheduleFormLogic';

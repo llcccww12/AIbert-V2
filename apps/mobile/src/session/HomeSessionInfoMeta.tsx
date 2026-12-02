@@ -1,4 +1,4 @@
-import { prNumberLabel } from '@cindy/maker-shared';
+import { prNumberLabel } from '@aibert/maker-shared';
 import {
   createContext,
   Fragment,
@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { AppState, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
-import { PR_STATUS_REFRESH_INTERVAL_MS } from '@cindy/maker-shared';
+import { PR_STATUS_REFRESH_INTERVAL_MS } from '@aibert/maker-shared';
 import { useAuth } from '@/auth/AuthContext';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { useTranslation } from 'react-i18next';

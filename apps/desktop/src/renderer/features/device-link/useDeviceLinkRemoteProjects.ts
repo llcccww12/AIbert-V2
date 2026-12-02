@@ -34,14 +34,14 @@ import { evictTaskTagCatalog } from '../task-tags/taskTagEvents';
  */
 
 import { useEffect, useRef } from 'react';
-import { isSharedTaskPeer, readProviderMetadataContinuity } from '@cindy/device-link';
+import { isSharedTaskPeer, readProviderMetadataContinuity } from '@aibert/device-link';
 import {
   isPatchableSkippedScheduleEvent,
   projectScheduleEvent,
-} from '@cindy/maker-shared/schedule-events';
-import { isCindyApp } from '@cindy/maker-shared/device-list';
-import { historyTurnEnded } from '@cindy/maker-shared/message-window';
-import { PROJECT_ALIASES_CHANGED_CHANNEL } from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/schedule-events';
+import { isAIbertApp } from '@aibert/maker-shared/device-list';
+import { historyTurnEnded } from '@aibert/maker-shared/message-window';
+import { PROJECT_ALIASES_CHANGED_CHANNEL } from '@aibert/maker-shared/project-alias-sync';
 import { useAuth } from '@/contexts/AuthContext';
 import { isDeviceLinkRemotePushCurrent } from '@/lib/remoteDataOwnerPushFence';
 import { createLogger } from '@/lib/logger';
@@ -407,7 +407,7 @@ export function resolveIneligibleRemoteProjectAction(input: {
   app?: string;
 }): IneligibleRemoteProjectAction {
   if (!input.wasEligible && !input.hasCachedShard) return 'ignore';
-  if (input.isSelf || input.disabledControl || !isCindyApp(input.app)) return 'remove';
+  if (input.isSelf || input.disabledControl || !isAIbertApp(input.app)) return 'remove';
   // Offline rows can report remoteControlEnabled=false even when the peer did not explicitly disable
   // remote control. Treat that as a transient disconnect; only an online false bit is authoritative.
   if (!input.online) return 'disconnect';
@@ -845,7 +845,7 @@ export function useDeviceLinkRemoteProjects(
       app?: string;
     }): void => {
       const ok =
-        isCindyApp(d.app) &&
+        isAIbertApp(d.app) &&
         !d.isSelf &&
         d.online &&
         d.remoteControlEnabled &&

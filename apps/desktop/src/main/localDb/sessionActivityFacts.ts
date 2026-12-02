@@ -1,4 +1,4 @@
-import type { SessionRecordStatus } from '@cindy/maker-shared/session-activity';
+import type { SessionRecordStatus } from '@aibert/maker-shared/session-activity';
 import { eq } from 'drizzle-orm';
 
 import { getDbClient } from './client/current.js';

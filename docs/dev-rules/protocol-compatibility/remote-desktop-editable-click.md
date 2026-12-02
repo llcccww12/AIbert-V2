@@ -48,10 +48,10 @@
 
 2026-11-22，在 PR #11855 分支实际运行：
 
-- `pnpm --filter @cindy/device-link test`，60 个文件、1347 项通过。
-- `pnpm --filter @cindy/device-link-relay test`，5 个文件、61 项通过。
+- `pnpm --filter @aibert/device-link test`，60 个文件、1347 项通过。
+- `pnpm --filter @aibert/device-link-relay test`，5 个文件、61 项通过。
   真实 WebSocket 路由测试覆盖该 op 的 payload 与布尔回复透传。
-- `pnpm --filter @cindy/device-link-relay run interop`，2 项通过。
+- `pnpm --filter @aibert/device-link-relay run interop`，2 项通过。
   该命令启动独立的真实自建中转，执行加入、设备签名通信和生产客户端重连。
   互通场景验证传输兼容，Mac 的 AX 命中及手机键盘行为由控制器、原生输入与手机测试另行覆盖。
 

@@ -257,7 +257,7 @@
       "AUTH_NETWORK": "授权之服不可连，请察网络后再试。",
       "AUTH_SERVICE_UNAVAILABLE": "授权之服暂不可用，请稍后再试。",
       "INLINE_INVALID": "设置之内容无效，请察后再试。",
-      "INLINE_UNAVAILABLE": "今版不能于言谈中存此设置，请更新 Cindy 后再试。",
+      "INLINE_UNAVAILABLE": "今版不能于言谈中存此设置，请更新 AIbert 后再试。",
       "SAVE_FAILED": "设置未能存之，请再试。",
       "WINDOW_CLOSED": "发起设置之窗已阖，请归其差事再试。",
       "TARGET_UNAVAILABLE": "法器已停、已卸或不可用，请察法器之状后再试。",
@@ -284,7 +284,7 @@
       "embedded-frame": "输入框在嵌入之他站中，请确其来源可信。"
     },
     "agentControlled": "此界面乃 Agent 所启。填写之前，请确其实为君欲登录之处。",
-    "agentPicture": "此 QR 码出自 Agent 之截屏，Cindy 不见原画，扫毕亦不自续。请确其所指之站乃君欲登录之处，扫毕点「交还给 Agent」。",
+    "agentPicture": "此 QR 码出自 Agent 之截屏，AIbert 不见原画，扫毕亦不自续。请确其所指之站乃君欲登录之处，扫毕点「交还给 Agent」。",
     "error": {
       "decision": "此举未达，请再试。",
       "stale": "界面已变，请依最新内容为之。",
@@ -297,14 +297,14 @@
       "expired": "候之过久，代书已终。"
     },
     "failure": {
-      "permission": "Cindy 无法读取这台 Mac 的界面。请检查正在运行的这份 Cindy 的控制权限。在 Mac 上，控制权限位于「系统设置 → 隐私与安全性」。macOS 27.3 起选「System & App Protection Override」，旧版选「辅助功能」。若只允许 Cindy 控制部分 App，请把这个 App 也加进去。",
+      "permission": "AIbert 无法读取这台 Mac 的界面。请检查正在运行的这份 AIbert 的控制权限。在 Mac 上，控制权限位于「系统设置 → 隐私与安全性」。macOS 27.3 起选「System & App Protection Override」，旧版选「辅助功能」。若只允许 AIbert 控制部分 App，请把这个 App 也加进去。",
       "target_gone": "目标之窗已阖。",
       "unreadable": "此界面不可读。可于主机之上径自竟之，再交还 Agent。",
       "action_failed": "方才之举未生效，请察界面后再试。",
       "timeout": "候之过久，代书已终。",
       "unsupported": "此机暂不支代书。",
       "origin_changed": "填写之前页已变，一字未填。请确今页后再填。",
-      "picture_unavailable": "此步之画面无从显示。请于系统设置中许 Cindy 录制屏幕，并确其窗未缩至最小。",
+      "picture_unavailable": "此步之画面无从显示。请于系统设置中许 AIbert 录制屏幕，并确其窗未缩至最小。",
       "screen_locked": "此机屏幕已锁（显示器休眠亦锁屏幕）。请先唤醒解锁，再令 Agent 重试。",
       "nothing_to_fill": "此界面无须君书之处，已交还 Agent 自续。"
     },
@@ -363,7 +363,7 @@
     },
     "agentNote": "Agent 附言：{{note}}",
     "picture": {
-      "hint": "点画中某处，Cindy 即于主机点其同处。",
+      "hint": "点画中某处，AIbert 即于主机点其同处。",
       "open": "显此步之画面",
       "openHint": "此步不能整为表单。画面唯加密传至此器，不存。",
       "alt": "目标之窗之画面",
@@ -477,7 +477,7 @@
     "submissionMethodLabel": "呈送身分",
     "identityGithubUser": "以 GitHub 名籍 @{{login}} 径发",
     "identityGithubUserHint": "君将为此 Issue 之 GitHub 作者，可于 GitHub 修之或阖之",
-    "identityPlatform": "Cindy 官方 Bot @{{login}}（默认）",
+    "identityPlatform": "AIbert 官方 Bot @{{login}}（默认）",
     "identityPlatformHint": "无需设 GitHub 名籍；Issue 由官方 Bot 立之，君可于正文中择公开署名",
     "publicNameLabel": "公署其名",
     "publicNameHint": "此署名将公开示于 Issue 正文",

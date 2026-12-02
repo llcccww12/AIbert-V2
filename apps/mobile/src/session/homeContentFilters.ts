@@ -1,5 +1,5 @@
-import { matchesPluginSessionSource } from '@cindy/maker-shared/mcp-apps';
-import { groupAutomationListItems, isAutomationSidebarSession } from '@cindy/maker-shared/session-list';
+import { matchesPluginSessionSource } from '@aibert/maker-shared/mcp-apps';
+import { groupAutomationListItems, isAutomationSidebarSession } from '@aibert/maker-shared/session-list';
 import { mobilePresentationLocalizer } from '@/i18n/presentationLocalizer';
 import {
   activeContentFilterCount,

@@ -9,8 +9,8 @@ import {
   passportVaultKey,
   retryAfterDeadline,
   serializeAuthSessionRecord,
-} from '@cindy/auth-client';
-import { cloudGuestFailureReason } from '@cindy/auth-client/linux-cloud';
+} from '@aibert/auth-client';
+import { cloudGuestFailureReason } from '@aibert/auth-client/linux-cloud';
 import {
   isDefinitiveRefreshFailure,
   isForeignDeviceRefreshFailure,

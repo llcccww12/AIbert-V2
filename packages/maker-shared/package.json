@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/maker-shared",
+  "name": "@aibert/maker-shared",
   "version": "0.0.0",
   "private": true,
   "description": "Cindy shared presentation and contract models for desktop and mobile clients. Zero React/Electron/Expo runtime dependencies.",
@@ -27,7 +27,7 @@
     "./gift-card": "./src/giftCard.ts",
     "./gift-card-amount": "./src/giftCardAmount.ts",
     "./client-endpoints": "./src/clientEndpoints.ts",
-    "./cindy-make-feature": "./src/cindyMakeFeature.ts",
+    "./aibert-make-feature": "./src/aibertMakeFeature.ts",
     "./companion-import": "./src/companionImport.ts",
     "./import-source-marks": "./src/importSourceMarks.ts",
     "./composer-palette": "./src/composerPalette.ts",

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { InteractionRequest, Session } from '@cindy/maker-core';
+import type { InteractionRequest, Session } from '@aibert/maker-core';
 import { requestHostInteraction } from './interactionRouter.js';
 import type { TaskActionConfirmation } from './taskActionAuthorization.js';
 
@@ -18,7 +18,7 @@ export function createTaskActionConfirmation(deps: {
     const request: Extract<InteractionRequest, { kind: 'permission' }> = {
       kind: 'permission', requestId: randomUUID(), title: deps.t('taskActionConfirmation.title'),
       description: deps.t('taskActionConfirmation.once'),
-      toolName: `mcp__${context?.server ?? 'cindy_helper'}__${tool}`, input,
+      toolName: `mcp__${context?.server ?? 'aibert_helper'}__${tool}`, input,
       metadata: { hostOwnedConfirmation: 'task_action' },
     };
     try {

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useIsFocused, usePathname } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
 
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';

@@ -1,6 +1,6 @@
-import { MAPPED_REMOTE_TRANSIENT_ERROR_MARKERS } from '@cindy/maker-shared/agent-task';
+import { MAPPED_REMOTE_TRANSIENT_ERROR_MARKERS } from '@aibert/maker-shared/agent-task';
 import { remoteProjectAliases } from './remoteProjectAliases';
-import { projectAliasesForSessionList } from '@cindy/maker-shared/project-alias-sync';
+import { projectAliasesForSessionList } from '@aibert/maker-shared/project-alias-sync';
 /**
  * refreshRemoteDeviceSessions —— 立即(可 await)重拉某被控设备的会话列表(bootstrap / reconcile)。
  *

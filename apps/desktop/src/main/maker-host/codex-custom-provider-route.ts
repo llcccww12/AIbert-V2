@@ -10,7 +10,7 @@ import {
   type Effort,
   type Provider,
   type RoutingDescriptor,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import {
   CODEX_GATEWAY_ENV_KEY,

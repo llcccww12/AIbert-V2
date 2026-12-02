@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { REMOTE_INVOKE_ALLOWLIST } from '@cindy/device-link';
+import { REMOTE_INVOKE_ALLOWLIST } from '@aibert/device-link';
 import { LocalDeviceCodeSessions } from '../deviceCodeSessions';
 import { copyPrivateDeviceCode } from '../deviceCodeClipboard';
 import { PLUGIN_OAUTH_DEVICE_CODE_CHANNEL } from '../../../shared/pluginOauthDeviceCode';

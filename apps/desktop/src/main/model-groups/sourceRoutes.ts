@@ -5,7 +5,7 @@
  * 「能不能为新任务选用」由调用方给，与解析路由时用的是同一个判断。
  */
 import { createHash } from 'node:crypto';
-import { isAntigravityEngine } from '@cindy/maker-shared/branding';
+import { isAntigravityEngine } from '@aibert/maker-shared/branding';
 import {
   listedSourceFolds,
   recommendedAgentForModel,
@@ -13,8 +13,8 @@ import {
   unifiedModelKeyId,
   type AgentKind,
   type ProviderView,
-} from '@cindy/model-providers';
-import { resolveProviderLogoKind } from '@cindy/model-providers/branding';
+} from '@aibert/model-providers';
+import { resolveProviderLogoKind } from '@aibert/model-providers/branding';
 import {
   MODEL_GROUP_AUTO_PREFIX,
   MODEL_GROUP_EXPANDED_LIMIT,

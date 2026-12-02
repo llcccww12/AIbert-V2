@@ -1,6 +1,6 @@
-import { buildAgentNetMediaKey, parseAgentNetMediaKey, agentNetMediaBinding, type AgentNetMediaKey } from '@cindy/agent-net-protocol';
-import { parseSharedTaskPeer, isScopedPeer } from '@cindy/device-link';
-import { openEncryptedMedia, uploadEncryptedMedia } from '@cindy/agent-net-relay/client';
+import { buildAgentNetMediaKey, parseAgentNetMediaKey, agentNetMediaBinding, type AgentNetMediaKey } from '@aibert/agent-net-protocol';
+import { parseSharedTaskPeer, isScopedPeer } from '@aibert/device-link';
+import { openEncryptedMedia, uploadEncryptedMedia } from '@aibert/agent-net-relay/client';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getDeviceLinkInvokeContext } from './invoke-context.js';
 import { agentNetClientForMediaSlot, agentNetMediaTarget, agentNetRequiresEncryption, agentNetSelectionKey, agentNetAllowsLegacy } from './agentNetRuntime.js';

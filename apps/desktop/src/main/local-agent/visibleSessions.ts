@@ -1,4 +1,4 @@
-import type { CreateSessionOptions, Maker, Session, UserMessage } from '@cindy/maker-core';
+import type { CreateSessionOptions, Maker, Session, UserMessage } from '@aibert/maker-core';
 
 /** The desktop's existing task pipeline owns visible records and event persistence. */
 export interface LocalAgentVisibleSessionHost {

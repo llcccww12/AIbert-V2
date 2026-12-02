@@ -49,7 +49,7 @@ vi.mock('@/components/ui/tooltip', () => ({
   Tip: ({ children }: { children: React.ReactElement }) => children,
 }));
 
-vi.mock('@/cindy-brain/OneshotModelPinPicker', () => ({
+vi.mock('@/plugin-runtime/OneshotModelPinPicker', () => ({
   OneshotModelPinPicker: ({
     value,
     disabled,
@@ -261,7 +261,7 @@ describe('AuxiliaryModelSection', () => {
     const publishName = (name: string) => {
       commitProvidersSnapshot(beginProvidersRefresh(), {
         dataOwnerId: null, ownerGeneration: 0, providerOrder: ['xd'],
-        providers: [{ id: 'xd', name } as import('@cindy/model-providers').ProviderView],
+        providers: [{ id: 'xd', name } as import('@aibert/model-providers').ProviderView],
       });
     };
     publishName('Cindy AI · 个人');

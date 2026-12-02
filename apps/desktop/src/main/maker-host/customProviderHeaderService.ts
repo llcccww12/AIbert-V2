@@ -1,4 +1,4 @@
-import type { AgentKind, CustomProviderConfig } from '@cindy/model-providers';
+import type { AgentKind, CustomProviderConfig } from '@aibert/model-providers';
 import { UNRECOVERABLE_PROVIDER_CREDENTIAL } from '../secrets/providerCredentialState.js';
 
 /** Preserve Desktop's encrypted migration and rollback on every launcher. */

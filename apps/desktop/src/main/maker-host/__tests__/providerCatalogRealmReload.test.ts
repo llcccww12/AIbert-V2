@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { promises as fsp } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { providerShareGuestPeer } from '@cindy/device-link';
+import { providerShareGuestPeer } from '@aibert/device-link';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -50,7 +50,7 @@ const h = vi.hoisted(() => ({
   recoverGrokAuthAfterRejection: vi.fn(),
   warn: vi.fn(),
   request: vi.fn(),
-  catalogIo: null as Parameters<typeof import('@cindy/model-providers').loadCatalog>[1] | null,
+  catalogIo: null as Parameters<typeof import('@aibert/model-providers').loadCatalog>[1] | null,
   pool: null as import('../../../shared/subscriptionAccounts.js').SubscriptionPoolConfig | null,
   claudePool: null as import('../../../shared/subscriptionAccounts.js').SubscriptionPoolConfig | null,
   claudeModelRefresh: vi.fn<() => Promise<boolean>>(async () => false),
@@ -65,10 +65,10 @@ const h = vi.hoisted(() => ({
   /** Error that subscription pool reads reject with after recording the read. */
   poolRefreshError: null as Error | null,
   openAiSiblingHealthy: false,
-  retainedOpenAiModels: null as import('@cindy/model-providers').CatalogModel[] | null,
-  poolModels: null as import('@cindy/model-providers').CatalogModel[] | null,
-  poolModelsByProvider: {} as Record<string, import('@cindy/model-providers').CatalogModel[]>,
-  boundPoolModelsByProvider: {} as Record<string, import('@cindy/model-providers').CatalogModel[]>,
+  retainedOpenAiModels: null as import('@aibert/model-providers').CatalogModel[] | null,
+  poolModels: null as import('@aibert/model-providers').CatalogModel[] | null,
+  poolModelsByProvider: {} as Record<string, import('@aibert/model-providers').CatalogModel[]>,
+  boundPoolModelsByProvider: {} as Record<string, import('@aibert/model-providers').CatalogModel[]>,
   boundAccountIdsByProvider: {} as Record<string, string[]>,
   poolConnectionByProvider: {} as Record<string, { serving: boolean; bound: boolean }>,
   disabledModels: {} as Record<string, true>,
@@ -158,14 +158,14 @@ vi.mock('electron', () => ({
   net: { request: h.request },
 }));
 
-vi.mock('@cindy/model-providers', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/model-providers')>();
+vi.mock('@aibert/model-providers', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/model-providers')>();
   return {
     ...actual,
     loadCatalog: vi.fn(
       (
         source: Record<string, unknown>,
-        io: Parameters<typeof import('@cindy/model-providers').loadCatalog>[1],
+        io: Parameters<typeof import('@aibert/model-providers').loadCatalog>[1],
         onResolved?: (result: unknown) => void,
       ) =>
         new Promise((resolve) => {
@@ -339,13 +339,13 @@ import {
   type Catalog,
   type CustomProviderConfig,
   XAI_API_CUSTOM_PROVIDER_ID,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { resolveScheduledModelSelection } from '../../maker-ipc/scheduledModelSelection.js';
-import * as providerMediaRuntime from '../../cindy-media/providerMediaRuntime.js';
-import { createAccountCodexImageChannel, setCodexImageAuthBinding } from '../../cindy-brain/codexImageAuthBinding.js';
-import { ImageChannelRegistry } from '../../cindy-brain/imageChannelRegistry.js';
-import { deriveCindyMediaConfig } from '../../cindy-brain/cindyMediaCatalog.js';
-import { listEvaluationModels } from '../../cindy-evaluate/models.js';
+import * as providerMediaRuntime from '../../local-media/providerMediaRuntime.js';
+import { createAccountCodexImageChannel, setCodexImageAuthBinding } from '../../plugin-runtime/codexImageAuthBinding.js';
+import { ImageChannelRegistry } from '../../plugin-runtime/imageChannelRegistry.js';
+import { deriveAIbertMediaConfig } from '../../plugin-runtime/aibertMediaCatalog.js';
+import { listEvaluationModels } from '../../evaluations/models.js';
 import { setModelVisibilityMirror, clearModelVisibilityMirror } from '../model-visibility-mirror.js';
 import { getProviderSecretStore } from '../../secrets/providerSecretStore.js';
 import {
@@ -464,7 +464,7 @@ describe('provider catalog realm reload', () => {
     const builtin = state === 'builtin-signed-out' || state === 'builtin-disconnected';
     const original = builtin ? 'openai' : 'openai-sub-a';
     const target = 'openai-sub-b';
-    const model = (id: string): import('@cindy/model-providers').CatalogModel => ({
+    const model = (id: string): import('@aibert/model-providers').CatalogModel => ({
       id, name: id, contextWindow: 272_000, efforts: [], defaultEffort: null,
     });
     h.pool = { strategy: 'expiring', disconnected: state === 'builtin-disconnected',
@@ -519,7 +519,7 @@ describe('provider catalog realm reload', () => {
   // previous fixtures had just one pool, so copying the global OpenAI union looked correct.
   it('keeps discovered models inside the created or legacy provider that owns the account', async () => {
     const previous = getActiveCatalog();
-    const model = (id: string): import('@cindy/model-providers').CatalogModel => ({
+    const model = (id: string): import('@aibert/model-providers').CatalogModel => ({
       id, name: id, contextWindow: 272_000, efforts: [], defaultEffort: null,
     });
     h.pool = { strategy: 'expiring', accounts: ['a', 'b', 'legacy', 'imported'].map(id => ({ id, paused: false, limit: 4, weight: 1 })),
@@ -745,7 +745,7 @@ describe('provider catalog realm reload', () => {
   // projected legacy connection aliases, not ordinary pool accounts.
   it('keeps healthy pooled membership at guest and Pi startup after default auth invalidation', async () => {
     const previous = getActiveCatalog();
-    const model = (id: string): import('@cindy/model-providers').CatalogModel => ({
+    const model = (id: string): import('@aibert/model-providers').CatalogModel => ({
       id, name: id, contextWindow: 272_000, efforts: [], defaultEffort: null,
     });
     h.pool = { strategy: 'expiring', accounts: ['default', 'second'].map(id => ({ id, paused: false, limit: 4, weight: 1 })) };
@@ -1852,12 +1852,12 @@ describe('provider catalog realm reload', () => {
         .find((provider) => provider.id === 'xai')
         ?.videoModels?.map((model) => model.id),
     ).toEqual(['xai/grok-imagine-video', 'xai/grok-imagine-video-1.5']);
-    expect(deriveCindyMediaConfig(fallbackCatalog.providers, 'embed')).toEqual({
+    expect(deriveAIbertMediaConfig(fallbackCatalog.providers, 'embed')).toEqual({
       models: [],
       defaults: null,
     });
     expect(
-      deriveCindyMediaConfig(fallbackCatalog.providers, 'video').models.map((model) => model.id),
+      deriveAIbertMediaConfig(fallbackCatalog.providers, 'video').models.map((model) => model.id),
     ).toContain('xai/grok-imagine-video-1.5');
 
     h.endpoint = 'https://model.cn-current.example';
@@ -1886,7 +1886,7 @@ describe('provider catalog realm reload', () => {
     expect(currentXd?.imageModels).toEqual([]);
     expect(currentXd?.embeddingModels).toEqual([]);
     expect(currentXd?.videoModels).toEqual([]);
-    expect(deriveCindyMediaConfig(currentCatalog.providers, 'embed')).toEqual({
+    expect(deriveAIbertMediaConfig(currentCatalog.providers, 'embed')).toEqual({
       models: [],
       defaults: null,
     });

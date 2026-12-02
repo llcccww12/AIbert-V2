@@ -14,7 +14,7 @@ import {
 
 test('defaults to the global profile and reuses Desktop DB naming', () => {
   assert.equal(resolveHostRegion(), 'global');
-  assert.equal(ownerDatabasePath(path.join('/profile', 'CindyGlobal'), 'owner-1'), path.join('/profile', 'CindyGlobal', 'cindy-owner-1.db'));
+  assert.equal(ownerDatabasePath(path.join('/profile', 'AIbertGlobal'), 'owner-1'), path.join('/profile', 'AIbertGlobal', 'cindy-owner-1.db'));
 });
 
 test('accepts only explicit CN or global identities', () => {

@@ -257,7 +257,7 @@
       "AUTH_NETWORK": "无法连接授权服务，请检查网络后重试。",
       "AUTH_SERVICE_UNAVAILABLE": "授权服务暂不可用，请稍后重试。",
       "INLINE_INVALID": "配置内容无效，请检查后重试。",
-      "INLINE_UNAVAILABLE": "当前版本无法在对话中保存此配置，请更新 Cindy 后重试。",
+      "INLINE_UNAVAILABLE": "当前版本无法在对话中保存此配置，请更新 AIbert 后重试。",
       "SAVE_FAILED": "未能保存配置，请重试。",
       "WINDOW_CLOSED": "发起设置的窗口已关闭，请回到该任务重试。",
       "TARGET_UNAVAILABLE": "插件已停用、卸载或不可用，请检查插件状态后重试。",
@@ -284,7 +284,7 @@
       "embedded-frame": "输入框位于嵌入的其他网站中，请确认来源可信。"
     },
     "agentControlled": "这个界面由 Agent 打开。填写前请确认它确实是你要登录的地方。",
-    "agentPicture": "这张二维码来自 Agent 的截图，Cindy 看不到原来的画面，扫完也不会自动继续。请确认它指向的网站是你要登录的地方，扫完点「交还给 Agent」。",
+    "agentPicture": "这张二维码来自 Agent 的截图，AIbert 看不到原来的画面，扫完也不会自动继续。请确认它指向的网站是你要登录的地方，扫完点「交还给 Agent」。",
     "error": {
       "decision": "操作没有送达，请重试。",
       "stale": "界面已经变化，请按最新内容操作。",
@@ -297,14 +297,14 @@
       "expired": "等待时间过长，代输入已结束。"
     },
     "failure": {
-      "permission": "Cindy 无法读取这台 Mac 的界面。请检查正在运行的这份 Cindy 的控制权限。在 Mac 上，控制权限位于「系统设置 → 隐私与安全性」。macOS 27.3 起选「System & App Protection Override」，旧版选「辅助功能」。若只允许 Cindy 控制部分 App，请把这个 App 也加进去。",
+      "permission": "AIbert 无法读取这台 Mac 的界面。请检查正在运行的这份 AIbert 的控制权限。在 Mac 上，控制权限位于「系统设置 → 隐私与安全性」。macOS 27.3 起选「System & App Protection Override」，旧版选「辅助功能」。若只允许 AIbert 控制部分 App，请把这个 App 也加进去。",
       "target_gone": "目标窗口已关闭。",
       "unreadable": "无法读取这个界面。可以在宿主电脑上直接完成，然后交还给 Agent。",
       "action_failed": "刚才的操作没有生效，请检查界面后重试。",
       "timeout": "等待时间过长，代输入已结束。",
       "unsupported": "这台电脑暂不支持代输入。",
       "origin_changed": "填写前页面已变化，什么都没有填入。请确认现在的页面后再填写。",
-      "picture_unavailable": "没能显示这一步的画面。请在系统设置中允许 Cindy 录制屏幕，并确认窗口没有被最小化。",
+      "picture_unavailable": "没能显示这一步的画面。请在系统设置中允许 AIbert 录制屏幕，并确认窗口没有被最小化。",
       "screen_locked": "这台电脑的屏幕已锁定（显示器休眠也会锁屏）。请先唤醒并解锁，再让 Agent 重试。",
       "nothing_to_fill": "这个界面没有需要你输入的内容，已交还给 Agent 继续。"
     },
@@ -363,7 +363,7 @@
     },
     "agentNote": "Agent 补充：{{note}}",
     "picture": {
-      "hint": "点按画面里的位置，Cindy 会在宿主电脑上点按同一个位置。",
+      "hint": "点按画面里的位置，AIbert 会在宿主电脑上点按同一个位置。",
       "open": "显示这一步的画面",
       "openHint": "这一步无法整理成表单。画面只加密发送到这台设备，不会保存。",
       "alt": "目标窗口的画面",
@@ -477,7 +477,7 @@
     "submissionMethodLabel": "提交身份",
     "identityGithubUser": "我的 GitHub 账号 @{{login}}",
     "identityGithubUserHint": "你将成为该 Issue 的 GitHub 作者，可以在 GitHub 编辑或关闭",
-    "identityPlatform": "Cindy 官方 Bot @{{login}}（默认）",
+    "identityPlatform": "AIbert 官方 Bot @{{login}}（默认）",
     "identityPlatformHint": "无需配置 GitHub 账号；Issue 由官方 Bot 创建，你可在正文中选择公开署名",
     "publicNameLabel": "公开署名",
     "publicNameHint": "该署名会公开显示在 Issue 正文中",

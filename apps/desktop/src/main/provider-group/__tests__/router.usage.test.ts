@@ -1,6 +1,6 @@
 /** Real directory → quota eligibility → scheduler → status projection, using only in-memory accounts. */
-import type { ProviderShareReceived } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderShareReceived } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers';
 import { describe, expect, it, vi } from 'vitest';
 import type { ClaudeSubscriptionUsageSnapshot } from '../../../shared/claudeSubscriptionUsage';
 import { normalizeProviderGroupConfig, type ProviderGroupMember } from '../../../shared/providerGroup';

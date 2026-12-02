@@ -54,7 +54,7 @@ const AUTHORITATIVE = { authoritative: true } as const;
 const NOT_AUTHORITATIVE = { authoritative: false } as const;
 
 // buildMobilePermissionCardState 已 i18n 化;固定 zh-CN 让字面量断言与语言环境解耦
-// (全局 mock 默认 en-US)。共享层(@cindy/maker-shared/interaction)的中文直出不受影响。
+// (全局 mock 默认 en-US)。共享层(@aibert/maker-shared/interaction)的中文直出不受影响。
 beforeAll(async () => {
   await i18n.changeLanguage('zh-CN');
 });

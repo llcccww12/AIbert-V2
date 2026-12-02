@@ -52,7 +52,7 @@ vi.mock('@/session/ImageLightbox', () => ({ ImageLightbox: ({ images, onResolveR
 // callbacks and disclosure state so this checks the group-to-viewer handoff.
 vi.mock('@/session/MessageRenderer', async () => {
   const { buildToolResultPayload, buildTextPayload, buildMediaPayload } = await import('@/session/messagePayload');
-  const { readToolProcessMedia } = await import('@cindy/maker-shared/tool-process-media');
+  const { readToolProcessMedia } = await import('@aibert/maker-shared/tool-process-media');
   return {
     WorkToolActivityRow: ({ activity, actions, onOpenInput }: any) => {
       history.toolActions = actions;
@@ -70,7 +70,7 @@ vi.mock('@/session/MessageRenderer', async () => {
     MessagePayloadModal: ({ payload, onClose }: any) => payload ? el('div', { role: 'dialog' }, payload.body, el('button', { onClick: onClose }, 'Close output')) : null,
   };
 });
-import { SESSION_SYNC_CHANNEL, type Topic } from '@cindy/device-link';
+import { SESSION_SYNC_CHANNEL, type Topic } from '@aibert/device-link';
 import { i18n } from '@/i18n';
 import { SubscriptionAcknowledgements } from '@/device-link/subscriptionAcknowledgements';
 import { remoteSessionStore } from '@/session/remoteSessionStore';
@@ -317,7 +317,7 @@ it('recovers an offline history read using retry without removing its disclosure
 });
 
 it('restores a persisted late tool result after leaving and returning to history', async () => {
-  const rows: import('@cindy/maker-shared/botGroupChat').BotGroupProcessMessage[] = [source,
+  const rows: import('@aibert/maker-shared/botGroupChat').BotGroupProcessMessage[] = [source,
     { clientId: 'tool', role: 'tool_use', toolUseId: 'tool', content: { toolName: 'Read', input: { file_path: '/repo/notes.md' } }, agentMeta: meta }, final];
   history.invoke.mockImplementation(async () => [...rows]);
   await act(async () => root.render(cachedGroup()));
@@ -333,7 +333,7 @@ it('restores a persisted late tool result after leaving and returning to history
 
 it('updates an open history from a persisted tool result without remounting', async () => {
   vi.useFakeTimers();
-  const rows: import('@cindy/maker-shared/botGroupChat').BotGroupProcessMessage[] = [source,
+  const rows: import('@aibert/maker-shared/botGroupChat').BotGroupProcessMessage[] = [source,
     { clientId: 'tool', role: 'tool_use', toolUseId: 'tool', content: { toolName: 'Read', input: { file_path: '/repo/notes.md' } }, agentMeta: meta }, final];
   history.invoke.mockImplementation(async () => [...rows]);
   await act(async () => root.render(group()));
@@ -540,7 +540,7 @@ it.each(['image', 'video'] as const)('routes group tool %s through the execution
   const url = `cindy-media://blobs/${'c'.repeat(64)}.${kind === 'image' ? 'png' : 'mp4'}`;
   await act(async () => root.render(el(BotGroupProcessEntries, { id: `media-${kind}`, deviceId: 'execution-mac', sessionId: 'execution-lane', messages: [
     { clientId: 'capture', role: 'tool_use', toolUseId: 'capture', content: { toolName: 'Capture', input: {} } },
-    { clientId: 'captured', role: 'tool_result', toolUseId: 'capture', content: JSON.stringify({ cindy_process_media: [{ kind, url }] }) },
+    { clientId: 'captured', role: 'tool_result', toolUseId: 'capture', content: JSON.stringify({ aibert_process_media: [{ kind, url }] }) },
   ] })));
   await act(async () => header().click());
   expect(history.toolActions.onResolveRemoteMedia).toBe(history.resolveMedia);

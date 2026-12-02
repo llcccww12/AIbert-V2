@@ -56,7 +56,7 @@ vi.mock('../../serverApiClient.desktop', () => ({
 }));
 vi.mock('../../lifecycle', () => ({ onQuit: vi.fn() }));
 vi.mock('../../logger', () => ({ createLogger: () => ({ warn: vi.fn() }) }));
-vi.mock('../../cindy-brain/index', () => ({
+vi.mock('../../plugin-runtime/index', () => ({
   getGhostManager: () => ({
     list: () => harness.ghosts,
     approvedInstallEvidence: harness.evidence,
@@ -705,7 +705,7 @@ describe('author installation projection', () => {
   it('shows page permissions in a stored submission with a historical height hint', async () => {
     harness.detail.mockResolvedValue({
       ...ownDetail(), plugin: { ...ownPlugin(), latestSubmission: submission() },
-      latestSubmissionContent: { manifest: { schemaVersion: 3, minCindyVersion: '0.1.122-beta',
+      latestSubmissionContent: { manifest: { schemaVersion: 3, minHostVersion: '0.1.122-beta',
         id: 'hello', name: 'Hello', version: '1.0.0', entry: 'main.js',
         tools: [{ name: 'open', description: 'Open' }],
         mcpApps: { ui: { resources: [{ uri: 'ui://form', file: 'form.html', initialHeight: '240' }],

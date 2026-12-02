@@ -1,2 +1,0 @@
--keep class app.cindy.incomingshare.CindyIncomingShareModule { *; }
--keep class app.cindy.incomingshare.IncomingShareActivity { *; }

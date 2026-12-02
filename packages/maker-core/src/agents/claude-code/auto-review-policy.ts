@@ -1,9 +1,9 @@
 /**
  * Claude Code 的 Auto-review adapter —— 把 CC 内置工具调用翻译成归一化 `ReviewableAction`,
- * 交给 harness 无关的 Cindy Auto-Review Core(`../shared/auto-review.ts`)裁决。
+ * 交给 harness 无关的 AIbert Auto-Review Core(`../shared/auto-review.ts`)裁决。
  *
  * 背景与判定档见 core 的文件头。Claude 侧特有的只是"工具名→动作"的映射:CC 的
- * `--permission-mode auto` 会绕过 Cindy 的 canUseTool(实机探针证实),故 auto 映射到 SDK
+ * `--permission-mode auto` 会绕过 AIbert 的 canUseTool(实机探针证实),故 auto 映射到 SDK
  * `default` 让 canUseTool 生效后,非 MCP 内置工具在此分类(见 claude-code/index.ts 的 dispatcher)。
  */
 
@@ -250,7 +250,7 @@ export function normalizeBuiltinToolForAutoReview(
       path: extractReadPath(toolName, input),
       scope,
       // Claude Query 的 additionalDirectories 是创建时快照；运行时撤权后必须由
-      // Cindy 用最新 roots 拦住旧 Query 的读取，不能继续信任 SDK 的旧 allowlist。
+      // AIbert 用最新 roots 拦住旧 Query 的读取，不能继续信任 SDK 的旧 allowlist。
       requireWorkspaceBoundary: true,
     };
   }

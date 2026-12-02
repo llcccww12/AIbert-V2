@@ -50,7 +50,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { CustomProviderIcon } from '@/components/icons/CustomProviderIcon';
-import { isProviderConnectionIcon, isProviderConnectionImage } from '@cindy/model-providers/branding';
+import { isProviderConnectionIcon, isProviderConnectionImage } from '@aibert/model-providers/branding';
 import { ProviderLogoMark } from '@/components/icons/ProviderLogoMark';
 import {
   litWholeMarks,
@@ -94,8 +94,8 @@ import {
   nativeModelAgents,
   resolveModelIconKind,
   markedSelectionAliasGroups, type SelectionAliasPreferences,
-} from '@cindy/model-providers';
-import type { AgentKind, CatalogModel, ProviderView } from '@cindy/model-providers';
+} from '@aibert/model-providers';
+import type { AgentKind, CatalogModel, ProviderView } from '@aibert/model-providers';
 import { modelCompactionTarget } from '../../../shared/modelContextLimit';
 
 /** 模型行右侧事实列的共同样式：默认隐藏，由各列自己的容器宽度条件显示；数字等宽、右对齐。 */

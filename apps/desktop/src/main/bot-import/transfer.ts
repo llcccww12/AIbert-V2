@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import type { CompanionImportResult, CompanionImportSelection } from '@cindy/maker-shared/companion-import';
-import type { RoutineInput } from '@cindy/maker-scheduler';
+import type { CompanionImportResult, CompanionImportSelection } from '@aibert/maker-shared/companion-import';
+import type { RoutineInput } from '@aibert/maker-scheduler';
 import { createImportBudget, fingerprint, readImportFile, readImportTree, reserveSnapshotItems, type ImportReadBudget } from './files.js';
 import { CompanionImportError, importFailureCode, object, type ImportItem, type ImportSnapshot, type ImportSource } from './types.js';
 import { normalizeImportSkill, readImportSkillTree } from './skills.js';

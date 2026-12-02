@@ -7,7 +7,7 @@
 // 的电脑、一份设备列表与本机已装插件；unit tier，单独约 3 秒。
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { REMOTE_DESKTOP_CHANNEL } from '@cindy/device-link';
+import { REMOTE_DESKTOP_CHANNEL } from '@aibert/device-link';
 import i18n from '@/i18n';
 import { revokedDevicesStore } from '@/features/device-link/revokedDevicesStore';
 import { unresponsiveDevicesStore } from '@/features/device-link/unresponsiveDevicesStore';
@@ -29,7 +29,7 @@ vi.mock('@/features/device-link/useDeviceLinkDeviceList', () => ({
 const openTab = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('@/features/right-sidebar/lib/openPluginTaskTab', () => ({ openPluginTaskTab: openTab }));
 const installed = vi.hoisted(() => ({ ghosts: [] as unknown[] }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ useInstalledGhosts: () => installed.ghosts }));
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ useInstalledGhosts: () => installed.ghosts }));
 const lookup = vi.hoisted(() => vi.fn());
 const detail = vi.hoisted(() => vi.fn());
 const install = vi.hoisted(() => vi.fn());
@@ -41,8 +41,8 @@ vi.mock('@/lib/toast', () => ({ toast: toasts }));
 
 const invoke = vi.fn();
 const listed = (id: string, name: string, taskIds: string[], state = 'running') => ({
-  plugin: '_root__cindy-simulator',
-  pluginIdentity: '_root__cindy-simulator',
+  plugin: '_root__aibert-simulator',
+  pluginIdentity: '_root__aibert-simulator',
   pluginName: 'Device Simulator',
   id,
   name,
@@ -109,7 +109,7 @@ it.each(['installed', 'update-without-remote', 'other-source', 'lookup-unavailab
     expect(setEnabled).not.toHaveBeenCalled();
     expect(openTab).not.toHaveBeenCalled();
     if (state === 'lookup-unavailable') {
-      expect(navigate).toHaveBeenCalledExactlyOnceWith('/plugins?ghost=_root__cindy-simulator');
+      expect(navigate).toHaveBeenCalledExactlyOnceWith('/plugins?ghost=_root__aibert-simulator');
       expect(toasts.error).not.toHaveBeenCalled();
       expect(toasts.info).not.toHaveBeenCalled();
     } else {
@@ -265,7 +265,7 @@ it('opens the plugin’s own task page when a device of this task appears, once,
     await act(async () => void (await vi.advanceTimersByTimeAsync(0)));
     expect(invoke).toHaveBeenCalledWith('remote', REMOTE_DESKTOP_CHANNEL, [{ op: 'screens' }]);
     const instance = installedGhostStoragePart(plugin() as never);
-    expect(instance).toBe('_root__cindy-simulator');
+    expect(instance).toBe('_root__aibert-simulator');
     // The device appeared: the plugin's task page opens by itself, without claiming a user gesture.
     expect(openTab).toHaveBeenCalledExactlyOnceWith('task-1', instance, { userInitiated: false });
     expect(notice()).toBeNull();
@@ -329,7 +329,7 @@ it('asks above the composer and sets the plugin up right here when this computer
     allowSourceReplacement: false,
   });
   expect(navigate).not.toHaveBeenCalled();
-  expect(openTab).toHaveBeenLastCalledWith('task-1', '_root__cindy-simulator');
+  expect(openTab).toHaveBeenLastCalledWith('task-1', '_root__aibert-simulator');
   openTab.mockClear();
 
   // Installed but turned off: say so, and turn it on with the same click.
@@ -339,7 +339,7 @@ it('asks above the composer and sets the plugin up right here when this computer
   expect(notice()?.textContent).toContain('Enable the “Device Simulator” plugin');
   fireEvent.click(within(notice()!).getByRole('button', { name: 'Turn on' }));
   await settle();
-  expect(setEnabled).toHaveBeenCalledExactlyOnceWith('_root__cindy-simulator', true, 'approved:r');
+  expect(setEnabled).toHaveBeenCalledExactlyOnceWith('_root__aibert-simulator', true, 'approved:r');
 
   // Missing support: check for a release that really supplies it, then update in place.
   installed.ghosts = [plugin({ remote: false })];
@@ -367,7 +367,7 @@ it('asks above the composer and sets the plugin up right here when this computer
   view.rerender(<Entries />);
   await settle();
   expect(notice()).toBeNull();
-  expect(openTab).toHaveBeenCalledExactlyOnceWith('task-1', '_root__cindy-simulator', {
+  expect(openTab).toHaveBeenCalledExactlyOnceWith('task-1', '_root__aibert-simulator', {
     userInitiated: false,
   });
 });
@@ -431,7 +431,7 @@ it('matches stamped logical source instead of the physical install name', () => 
     },
     {
       ...listed('other', 'Root phone', ['task-1']),
-      plugin: '_root__cindy-simulator',
+      plugin: '_root__aibert-simulator',
       pluginIdentity: 'cindy-simulator',
     },
   ];
@@ -452,7 +452,7 @@ it('matches stamped logical source instead of the physical install name', () => 
 // one same-name listing from another source must never be installed.
 it.each([
   { name: 'organization alongside root', identity: '_ns__acme__cindy-simulator', sources: [null, 'acme'], installs: 'item-1' },
-  { name: 'local with only root available', identity: '_ns__local__cindy-simulator', sources: [null], installs: null },
+  { name: 'local with only root available', identity: '_ns__local__aibert-simulator', sources: [null], installs: null },
   { name: 'root with unknown legacy source', identity: 'cindy-simulator', sources: [undefined], installs: null },
   { name: 'root with explicit verified source', identity: 'cindy-simulator', sources: [null], installs: 'item-0' },
   { name: 'ambiguous same-source listings', identity: '_ns__acme__cindy-simulator', sources: ['acme', 'acme'], installs: null },

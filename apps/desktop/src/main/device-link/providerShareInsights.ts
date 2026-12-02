@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { MAX_FRAME_BYTES, type ProviderShareOwned } from '@cindy/device-link';
+import { MAX_FRAME_BYTES, type ProviderShareOwned } from '@aibert/device-link';
 import type { ProviderShareBudgetStatus } from '../../shared/providerShareBudget.js';
 import type { ProviderUsageHistoryView } from '../../shared/providerShare.js';
 import type {

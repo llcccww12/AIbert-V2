@@ -2,7 +2,7 @@
 
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { BotModelRoute } from '../../../../shared/botModelChain';
 import { BOT_SETTINGS_CAPABILITY_FIELDS } from '../../../../shared/botRemoteSettings';
 import { capabilitiesFollowingDefault, capabilitiesWithModelChain, createBuddyModelSaveQueue } from '../botModelChainPatch';

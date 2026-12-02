@@ -14,13 +14,13 @@ import type { ForgeArch, ForgeConfig, ForgePlatform } from '@electron-forge/shar
 import { stageLinuxBuildInfo } from './forge-linux';
 import {
   AIBERT_BRAND_IDENTITY,
-  CINDY_BRAND_IDENTITY,
+  UPSTREAM_BRAND_IDENTITY,
   allDeepLinkSchemes,
   brandAppId,
   brandBundleIdPrefix,
   brandExecutableName,
-  resolveCindyRegion,
-} from '@cindy/maker-shared/brand-identity';
+  resolveAppRegion,
+} from '@aibert/maker-shared/brand-identity';
 import { preparePackagedNodePty } from './forge-node-pty';
 import { prunePackagedRuntime, prunePackagedMigrationSnapshots } from './forge-prune-runtime';
 import { copyRuntimeDependencyTrees as copyRuntimeTrees } from './forge-runtime-deps';
@@ -30,7 +30,7 @@ import {
   swiftTargetTriple,
   swiftTargetTriplesForForgeArch,
 } from './src/main/remote-desktop/swiftTarget';
-import { READ_SHEET_RUNTIME_PACKAGES } from '../../packages/lizi-mcps/src/cindy-docs/readSheetRuntimeDeps';
+import { READ_SHEET_RUNTIME_PACKAGES } from '../../packages/lizi-mcps/src/aibert-docs/readSheetRuntimeDeps';
 import { reviewPdfRuntimePackages } from './src/main/reviewer/reviewPdfRuntimeDeps';
 import {
   validateBundledWindowsUpdaterRuntime,
@@ -39,7 +39,7 @@ import {
 
 const _require = createRequire(__filename);
 const DESKTOP_PACKAGE_VERSION = (_require('./package.json') as { version: string }).version;
-const CINDY_SOURCE_METADATA_PATH = path.join(__dirname, 'resources', 'cindy-source.json');
+const SOURCE_METADATA_PATH = path.join(__dirname, 'resources', 'source-metadata.json');
 
 function resolveSourceCommit(): string {
   try {
@@ -69,41 +69,41 @@ function formatLocalBuildTime(date = new Date()): string {
  * Cindy can identify the exact source checkout that produced it, even when
  * package.json still contains the 0.0.0 placeholder.
  */
-function stageCindySourceMetadata(): void {
+function stageSourceMetadata(): void {
   const sourceCommit = resolveSourceCommit();
   const builtAt = formatLocalBuildTime();
   fs.writeFileSync(
-    CINDY_SOURCE_METADATA_PATH,
+    SOURCE_METADATA_PATH,
     `${JSON.stringify({ sourceCommit, builtAt }, null, 2)}\n`,
     'utf8',
   );
   console.log(
-    `[forge:prePackage] staged Cindy source metadata (${sourceCommit || 'unknown commit'})`,
+    `[forge:prePackage] staged source metadata (${sourceCommit || 'unknown commit'})`,
   );
 }
 
-function removeCindySourceMetadata(): void {
-  fs.rmSync(CINDY_SOURCE_METADATA_PATH, { force: true });
+function removeSourceMetadata(): void {
+  fs.rmSync(SOURCE_METADATA_PATH, { force: true });
 }
 
 // ── 构建期身份(2026-07-17 Cindy 渠道分叉) ─────────────────────────────────────
-// 区域默认 global;中国大陆包由发布脚本显式注入 CINDY_AUTH_REGION=cn。appId 随区域
+// 区域默认 global;中国大陆包由发布脚本显式注入 AIBERT_AUTH_REGION=cn。appId 随区域
 // 派生(com.xd.cindycn / com.xd.cindy),必须与运行时 shared/brandRegion
-// (经 vite.main.config 的 VITE_CINDY_AUTH_REGION define 烘焙)同源——AUMID
+// (经 vite.main.config 的 VITE_AIBERT_AUTH_REGION define 烘焙)同源——AUMID
 // 三位一体:NSIS appId = 运行时 setAppUserModelId = 快捷方式 AUMID。
-const CINDY_REGION = resolveCindyRegion(
-  process.env.CINDY_AUTH_REGION?.trim() || process.env.VITE_CINDY_AUTH_REGION,
+const CINDY_REGION = resolveAppRegion(
+  process.env.AIBERT_AUTH_REGION?.trim() || process.env.VITE_AIBERT_AUTH_REGION,
 );
 // 把归一化后的区域回写给 vite 构建(plugin-vite 与 forge 同进程,loadEnv 读
-// process.env):防止「只设 CINDY_AUTH_REGION 直跑 forge」时 NSIS appId 用
+// process.env):防止「只设 AIBERT_AUTH_REGION 直跑 forge」时 NSIS appId 用
 // global 而 main 烘焙的 CURRENT_APP_ID 落回 cn——AUMID 漂移 = toast 静默丢失。
-process.env.VITE_CINDY_AUTH_REGION = CINDY_REGION;
-const ALBERT_PACKAGE = process.env.VITE_ALBERT_BRAND === '1';
-const PACKAGED_IDENTITY = ALBERT_PACKAGE ? AIBERT_BRAND_IDENTITY : CINDY_BRAND_IDENTITY;
+process.env.VITE_AIBERT_AUTH_REGION = CINDY_REGION;
+const ALBERT_PACKAGE = process.env.VITE_ALBERT_BRAND !== '0';
+const PACKAGED_IDENTITY = ALBERT_PACKAGE ? AIBERT_BRAND_IDENTITY : UPSTREAM_BRAND_IDENTITY;
 const CINDY_APP_ID = brandAppId(CINDY_REGION, PACKAGED_IDENTITY);
 const CINDY_UTI_PREFIX = brandBundleIdPrefix(CINDY_REGION, PACKAGED_IDENTITY);
 /**
- * 可执行文件基名,按区域派生(cn/global 同值 'Cindy',dev 'CindyDev';
+ * 可执行文件基名,按区域派生(cn/global 同值 'Cindy',dev 'AIbertDev';
  * 2026-07-26 显示名统一决策,cn/global 文件层双装隔离随之放弃,见
  * brandIdentity.ts executableNameByRegion doc)。运行时 userData 目录由 main
  * 入口按同一区域切换(src/main/regionUserData.ts),两端从 brand-identity
@@ -192,7 +192,7 @@ const NATIVE_RUNTIME_DEPS = [
   // app 带。bufferutil / utf-8-validate 是可选 native 加速依赖, 缺失自动 fallback
   // 纯 JS, 故不强带。
   'ws',
-  // playwright-core (@cindy/browser-control-runtime 的运行时依赖): vendored 浏览器
+  // playwright-core (@aibert/browser-control-runtime 的运行时依赖): vendored 浏览器
   // runtime 通过 `require('playwright-core')` 加载它来驱动 act / snapshot / 截图 /
   // 交互等 Playwright 路径。vite externalize 后, packaged app 的 node_modules 只含
   // 本表的包 —— 不带它则打包版任何 Playwright 路径 `Cannot find module 'playwright-core'`
@@ -211,7 +211,7 @@ const NATIVE_RUNTIME_DEPS = [
   // 会 Cannot find module 直接炸 (better-sqlite3 不踩是因为它用 bindings 而非 node-addon-api)。
   // header-only, rebuild 后即无用但体积极小, 随包带无妨。
   'node-addon-api',
-  // undici (同 @cindy/browser-control-runtime 运行时依赖): vendored runtime 的
+  // undici (同 @aibert/browser-control-runtime 运行时依赖): vendored runtime 的
   // CDP 网络层 (_generated/leaf/src/infra/net/undici-runtime.ts) 通过
   // `createRequire(...).require('undici')` 懒加载它建 pinned dispatcher —— 任何
   // CDP 路径 (navigate/snapshot/act 等托管 Chrome 起来后) 都会用到。和
@@ -477,7 +477,7 @@ function buildCindyUpdater(): void {
   if (process.platform !== 'win32') return;
   console.log(`[forge:prePackage] Building ${UPDATER_EXE} (Rust + Tauri)...`);
 
-  const updaterRoot = path.join(__dirname, 'cindy-updater', 'src-tauri');
+  const updaterRoot = path.join(__dirname, 'desktop-updater', 'src-tauri');
   if (!fs.existsSync(updaterRoot)) {
     throw new Error(`[forge] cindy-updater source missing at ${updaterRoot}`);
   }
@@ -559,8 +559,8 @@ function findMtExe(): string {
 }
 
 function patchUpdaterManifest(exePath: string): void {
-  const updaterRoot = path.join(__dirname, 'cindy-updater', 'src-tauri');
-  const source = path.join(updaterRoot, 'cindy-updater.manifest');
+  const updaterRoot = path.join(__dirname, 'desktop-updater', 'src-tauri');
+  const source = path.join(updaterRoot, 'updater.manifest');
   let manifestPath = source;
   let tempDir: string | undefined;
   // -outputresource:<exe>;#1 — 替换 exe 里资源 ID 1 (RT_MANIFEST), 不新增。
@@ -702,11 +702,11 @@ function signPackagedExes(buildPath: string): void {
  * ⚠️ 绝不能改 CFBundleName:Electron 启动时用主 app 的 CFBundleName 拼
  * `Frameworks/<CFBundleName> Helper.app` 查找 Helper(electron_main_delegate_mac.mm,
  * 唯一 fallback 是 'Electron Helper.app'),而 Helper 目录名跟随 packager name
- * (区域派生:cn/global 'Cindy' / dev 'CindyDev')。把 CFBundleName 改成
+ * (区域派生:cn/global 'Cindy' / dev 'AIbertDev')。把 CFBundleName 改成
  * 与 Helper 目录不一致的值会让包启动即 FATAL "Unable to find helper app"
  * (SIGTRAP;2026-07-21 dev region smoke 实踩)。
  * 代价:菜单栏粗体标题取自 CFBundleName 且运行时改不了,dev 构建上显示
- * CindyDev 而非 Cindy——cn/global(packager 已写 Cindy)不受影响,可接受。
+ * AIbertDev 而非 Cindy——cn/global(packager 已写 Cindy)不受影响,可接受。
  *
  * 为什么在 postPackage 改而不是 packagerConfig:electron-packager 在
  * updatePlistFiles 里先合并 extendInfo、后用 appName/executableName 覆写
@@ -717,7 +717,7 @@ function signPackagedExes(buildPath: string): void {
  * userData 均为 xdt-maker 系,这里是唯一的显示名来源)。2026-07-17 身份翻转后
  * cn 构建的 packager 本身就会把 CFBundleName/CFBundleDisplayName 写成 Cindy,
  * 对 cn 是冗余兜底;2026-07-26 global exe 名与 cn 统一为 'Cindy' 后 global
- * 同样只是冗余兜底;dev 构建的 packager name 仍是 'CindyDev',本步骤把
+ * 同样只是冗余兜底;dev 构建的 packager name 仍是 'AIbertDev',本步骤把
  * Dock 名、Cmd+Tab、系统通知的**显示层**拉回 Cindy(BRAND_NAME 各区共用),
  * 对 dev 是显示名的唯一来源。正式签名/公证(外部发布流程)发生在
  * postPackage 之后,本改动会被签名一起封印,不存在破坏签名问题。
@@ -825,7 +825,7 @@ async function applyMacUniqueExecutableUuid(buildPath: string, platform: string)
  * every step unless the macOS 27.3 SDK and Apple silicon are available, so older
  * toolchains still package the app without it. The widget extension needs its own
  * App Sandbox entitlements: release signing must sign
- * `Contents/PlugIns/CindyAgentActivity.appex` with
+ * `Contents/PlugIns/AIbertAgentActivity.appex` with
  * `native/agent-island/live-activity/extension.entitlements` before the app.
  */
 function runAgentActivityBuild(args: string[]): void {
@@ -928,14 +928,12 @@ function stageRipgrep(targetPlatform: string, targetArch: string): void {
 
 function extraResourcesForTarget(targetPlatform: string): string[] {
   const base = [
-    'resources/icon.png',
-    'resources/cindy-source.json',
-    'resources/cindy-version-protocol.json',
+    'resources/source-metadata.json',
+    'resources/version-protocol.json',
     // Input bytes for upgrading retired preset avatars to ordinary managed images.
     'resources/legacy-teammate-avatars',
     // Bundled preset artwork main draws outside the renderer (Agent Island companion avatars).
     'resources/companion-preset-avatars',
-    'resources/teammate-portrait-gallery.png',
     // Cindy-owned Agent Skills are materialized under userData on startup.
     'resources/system-skills',
     // Bundled Bot Market teammate packages; packaged builds read them from process.resourcesPath (bot-import/host.ts).
@@ -960,6 +958,7 @@ function extraResourcesForTarget(targetPlatform: string): string[] {
     'resources/THIRD-PARTY-RESTRICTED.txt',
   ];
   if (ALBERT_PACKAGE) base.push('resources/icon-albert.png', 'resources/albert-companions');
+  else base.push('resources/icon.png', 'resources/teammate-portrait-gallery.png');
 
   const windowsUpdaterRuntimeResource = windowsUpdaterRuntimeExtraResourceForTarget(targetPlatform);
   if (windowsUpdaterRuntimeResource) {
@@ -970,7 +969,7 @@ function extraResourcesForTarget(targetPlatform: string): string[] {
     );
   }
 
-  // macOS 「帮助 → 安装到命令行」symlink 的目标脚本(<App>/Contents/Resources/cli/cindy)。
+  // macOS 「帮助 → 安装到命令行」symlink 的目标脚本(<App>/Contents/Resources/cli/aibert)。
   // 仅 darwin 有此功能,其它平台不打进包。exec 位由 git 跟踪,extraResource 拷贝时保留。
   if (targetPlatform === 'darwin') {
     base.push('resources/cli');
@@ -1167,8 +1166,8 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
       );
       if (result.error || result.status !== 0) throw new Error('Linux desktop input build failed');
       fs.copyFileSync(
-        path.join(temporary, 'cindy-linux-desktop-input'),
-        path.join(destDir, 'cindy-linux-desktop-input'),
+        path.join(temporary, 'aibert-linux-desktop-input'),
+        path.join(destDir, 'aibert-linux-desktop-input'),
       );
       const capture = spawnSync(
         process.execPath,
@@ -1178,8 +1177,8 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
       if (capture.error || capture.status !== 0)
         throw new Error('Linux desktop capture build failed');
       fs.copyFileSync(
-        path.join(temporary, 'cindy-linux-desktop-capture'),
-        path.join(destDir, 'cindy-linux-desktop-capture'),
+        path.join(temporary, 'aibert-linux-desktop-capture'),
+        path.join(destDir, 'aibert-linux-desktop-capture'),
       );
       // Optional GNOME (Mutter/PipeWire) capture: builders without its headers
       // skip it, and must not ship an earlier checkout's binary instead.
@@ -1198,8 +1197,8 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
       if (clipboard.error || clipboard.status !== 0)
         throw new Error('Linux desktop clipboard build failed');
       fs.copyFileSync(
-        path.join(temporary, 'cindy-linux-desktop-clipboard'),
-        path.join(destDir, 'cindy-linux-desktop-clipboard'),
+        path.join(temporary, 'aibert-linux-desktop-clipboard'),
+        path.join(destDir, 'aibert-linux-desktop-clipboard'),
       );
       fs.copyFileSync(
         path.join(__dirname, 'native', 'remote-desktop', 'linux-viewer-display.py'),
@@ -1253,7 +1252,7 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
       fs.rmSync(temporary, { recursive: true, force: true });
     }
   } else if (process.platform === 'darwin' && isMacForgePlatform(platform)) {
-    const dest = path.join(destDir, 'cindy-macos-desktop-input');
+    const dest = path.join(destDir, 'aibert-macos-desktop-input');
     const inputBuild = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-input-build-'));
     try {
       const main = path.join(inputBuild, 'main.swift');
@@ -1301,7 +1300,7 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
           '-c',
           'release',
           '--product',
-          'cindy-macos-remote-credentials',
+          'aibert-macos-remote-credentials',
           '--triple',
           target,
           '--scratch-path',
@@ -1313,14 +1312,14 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
         const location = spawnSync('swift', [...args, '--show-bin-path'], { encoding: 'utf8' });
         if (location.error || location.status !== 0)
           throw new Error('Remote credentials output unavailable');
-        outputs.push(path.join(location.stdout.trim(), 'cindy-macos-remote-credentials'));
+        outputs.push(path.join(location.stdout.trim(), 'aibert-macos-remote-credentials'));
         fs.cpSync(
-          path.join(location.stdout.trim(), 'CindyRemoteCredentials_CindyRemoteCredentials.bundle'),
-          path.join(destDir, 'CindyRemoteCredentials_CindyRemoteCredentials.bundle'),
+          path.join(location.stdout.trim(), 'AIbertRemoteCredentials_AIbertRemoteCredentials.bundle'),
+          path.join(destDir, 'AIbertRemoteCredentials_AIbertRemoteCredentials.bundle'),
           { recursive: true },
         );
       }
-      const credential = path.join(destDir, 'cindy-macos-remote-credentials');
+      const credential = path.join(destDir, 'aibert-macos-remote-credentials');
       if (outputs.length === 1) fs.copyFileSync(outputs[0], credential);
       else {
         const result = spawnSync('lipo', ['-create', ...outputs, '-output', credential], {
@@ -1333,7 +1332,7 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
     } finally {
       fs.rmSync(credentialBuild, { recursive: true, force: true });
     }
-    const capture = path.join(destDir, 'cindy-macos-desktop-capture');
+    const capture = path.join(destDir, 'aibert-macos-desktop-capture');
     const captureArch =
       arch === 'universal'
         ? ['-arch', 'arm64', '-arch', 'x86_64']
@@ -1493,7 +1492,7 @@ const AGENT_NET_NATIVE_TARGETS: Record<string, string> = {
  * CINDY_REQUIRE_AGENT_NET_NATIVE=1.
  */
 function stageAgentNetNative(platform: ForgePlatform, arch: ForgeArch): void {
-  const dest = path.join(__dirname, 'resources', 'agent-net', 'cindy-agent-net.node');
+  const dest = path.join(__dirname, 'resources', 'agent-net', 'agent-net.node');
   fs.rmSync(dest, { force: true });
   const required = platform === 'win32' || process.env.CINDY_REQUIRE_AGENT_NET_NATIVE === '1';
   const target = AGENT_NET_NATIVE_TARGETS[`${platform}-${arch}`];
@@ -1599,7 +1598,7 @@ function buildRegionScreenshotHelper(platform: ForgePlatform, arch: ForgeArch): 
   if (process.platform === 'darwin' && isMacForgePlatform(platform)) {
     const src = path.join(__dirname, 'native', 'region-screenshot', 'macos-snapshot.swift');
     fs.mkdirSync(dest, { recursive: true });
-    const output = path.join(dest, 'cindy-macos-screenshot-snapshot');
+    const output = path.join(dest, 'macos-screenshot-snapshot');
     buildSwiftHelperForForgeArch(
       src,
       output,
@@ -1647,7 +1646,7 @@ function buildMacXboxGamepadHelper(platform: ForgePlatform, arch: ForgeArch): vo
   const switch2UsbC = path.join(__dirname, 'native', 'xbox-gamepad', 'switch2_usb.c');
   const switch2UsbH = path.join(__dirname, 'native', 'xbox-gamepad', 'switch2_usb.h');
   const destDir = path.join(__dirname, 'resources', 'tools', 'xbox-gamepad');
-  const dest = path.join(destDir, 'cindy-macos-xbox-gamepad-helper');
+  const dest = path.join(destDir, 'aibert-macos-xbox-gamepad-helper');
   if (!fs.existsSync(src)) {
     throw new Error(`[forge] Xbox gamepad helper source missing at ${src}`);
   }
@@ -2010,7 +2009,7 @@ if (isWin) {
         appId: CINDY_APP_ID,
         // 安装目录名跟随区域 exe 名(默认装到 …\Programs\<productName>):
         // cn/global 'Cindy'(2026-07-26 显示名统一,双装同目录互抢已被 owner
-        // 接受)/ dev 'CindyDev'(仍与正式包隔离)。显式设值防 app-builder
+        // 接受)/ dev 'AIbertDev'(仍与正式包隔离)。显式设值防 app-builder
         // 回落 package.json productName 造成 dev 与正式包同目录。
         productName: CINDY_EXE,
         // Setup.exe 与 Uninstall <App>.exe 的 FileDescription 版本资源。
@@ -2021,8 +2020,8 @@ if (isWin) {
         // 快捷方式悬停提示上就会显示那段面向开发者的文本。
         //
         // ⚠️ 取 displayName 而非 CINDY_EXE:展示名两区(含 dev)共用 'Cindy',
-        // 而 exe 名 dev 派生为 'CindyDev'。用后者会让 dev 包的安装器显示
-        // CindyDev、装完的主 exe 却显示 Cindy(win32metadata 同样取
+        // 而 exe 名 dev 派生为 'AIbertDev'。用后者会让 dev 包的安装器显示
+        // AIbertDev、装完的主 exe 却显示 Cindy(win32metadata 同样取
         // displayName)——安装前后自相矛盾,正是本次要消除的那类不一致。
         // 文件名层的区分由 productName / shortcutName 承担,与展示层解耦。
         //
@@ -2040,7 +2039,7 @@ if (isWin) {
           createDesktopShortcut: 'always',
           createStartMenuShortcut: true,
           // 快捷方式显示名,跟随区域 exe 名(cn/global 'Cindy'——同名 .lnk
-          // 双装互抢已被 owner 接受 / dev 'CindyDev')。installer.nsh 只清理/
+          // 双装互抢已被 owner 接受 / dev 'AIbertDev')。installer.nsh 只清理/
           // 重建自家 .lnk——同机可能并存老 XDMaker 安装,它的 xdt-maker.lnk /
           // XDMaker.lnk 属于老 app,绝不能删(共存红线,见 installer.nsh
           // customInit 注释)。
@@ -2079,7 +2078,7 @@ const config: ForgeConfig = {
     },
     // 打包名(out 目录 / mac .app 包名 / Helper 目录名 / 主 plist CFBundleName)
     // 按区域派生:cn/global 'Cindy'(2026-07-26 显示名统一,.app 撞名双装
-    // 互覆已被 owner 接受)/ dev 'CindyDev'(显式设值防 packager 回落
+    // 互覆已被 owner 接受)/ dev 'AIbertDev'(显式设值防 packager 回落
     // package.json productName 让 dev 与正式包撞名)。mac 的 Dock/Cmd+Tab/
     // 通知**显示名**由 postPackage 的 applyMacPackagedDisplayName 经
     // CFBundleDisplayName 统一拉回 Cindy(对 dev 是唯一显示名来源;
@@ -2155,7 +2154,7 @@ const config: ForgeConfig = {
           CFBundleTypeRole: 'Viewer',
           LSHandlerRank: 'Owner',
           LSItemContentTypes: [`${CINDY_UTI_PREFIX}.cindy`],
-          CFBundleTypeExtensions: ['cindy'],
+          CFBundleTypeExtensions: ['aibert', 'cindy'],
         },
       ],
       // 自有文件格式的 UTI + MIME 声明:LaunchServices 扫到 app 后即在系统层
@@ -2169,7 +2168,7 @@ const config: ForgeConfig = {
           UTTypeDescription: `${PACKAGED_DISPLAY_NAME} Cartridge`,
           UTTypeConformsTo: ['public.data'],
           UTTypeTagSpecification: {
-            'public.filename-extension': ['cindy'],
+            'public.filename-extension': ['aibert', 'cindy'],
             'public.mime-type': ['application/x-xd-cindy'],
           },
         },
@@ -2265,7 +2264,7 @@ const config: ForgeConfig = {
     prePackage: async (_forgeConfig, platform, arch) => {
       const targetPlatform = requestedTargetPlatform();
       const targetArch = requestedTargetArch();
-      stageCindySourceMetadata();
+      stageSourceMetadata();
       if (targetPlatform === 'win32') {
         if (targetArch !== 'x64') {
           throw new Error(
@@ -2288,19 +2287,36 @@ const config: ForgeConfig = {
       buildWindowsGamepadHelper(platform, arch);
       buildWindowsAtomicRenameHelper(platform, arch);
       buildWindowsTaskbarAddon(platform, arch);
+      // Clear obsolete generated helper files before copying whole resource directories.
+      for (const resource of [
+        'agent-net/cindy-agent-net.node',
+        'tools/desktop-blur/cindy-desktop-blur.node',
+        'tools/login-item/cindy-login-item.node',
+        'tools/trackpad/cindy-trackpad.node',
+        'tools/region-screenshot/cindy-macos-screenshot-snapshot',
+        'tools/agent-island/mascots/cindy.png',
+        'tools/desktop-widgets/cindy-desktop-widgets.node',
+        'tools/remote-desktop/cindy-macos-desktop-input',
+        'tools/remote-desktop/cindy-macos-desktop-capture',
+        'tools/remote-desktop/cindy-macos-remote-credentials',
+        'tools/remote-desktop/CindyRemoteCredentials_CindyRemoteCredentials.bundle',
+        'tools/xbox-gamepad/cindy-macos-xbox-gamepad-helper',
+      ]) {
+        fs.rmSync(path.join(__dirname, 'resources', resource), { recursive: true, force: true });
+      }
       stageAgentNetNative(platform, arch);
       if (platform === 'darwin') {
         const desktopBlurBuild = spawnSync(
           process.execPath,
           [path.join(__dirname, 'native/desktop-blur/build.mjs'),
-            path.join(__dirname, 'resources/tools/desktop-blur/cindy-desktop-blur.node'), arch],
+            path.join(__dirname, 'resources/tools/desktop-blur/desktop-blur.node'), arch],
           { stdio: 'inherit' },
         );
         if (desktopBlurBuild.error || desktopBlurBuild.status !== 0)
           throw new Error('Native desktop blur build failed');
         const loginItemBuild = spawnSync(process.execPath, [
           path.join(__dirname, 'native/login-item/build.mjs'),
-          path.join(__dirname, 'resources/tools/login-item/cindy-login-item.node'), arch,
+          path.join(__dirname, 'resources/tools/login-item/login-item.node'), arch,
         ], { stdio: 'inherit' });
         if (loginItemBuild.error || loginItemBuild.status !== 0)
           throw new Error('Native login item build failed');
@@ -2308,7 +2324,7 @@ const config: ForgeConfig = {
           process.execPath,
           [
             path.join(__dirname, 'native/trackpad/build.mjs'),
-            path.join(__dirname, 'resources/tools/trackpad/cindy-trackpad.node'),
+            path.join(__dirname, 'resources/tools/trackpad/trackpad.node'),
             arch,
           ],
           { stdio: 'inherit' },
@@ -2322,7 +2338,7 @@ const config: ForgeConfig = {
         ]);
         runDesktopWidgetsBuild([
           'addon',
-          path.join(__dirname, 'resources/tools/desktop-widgets/cindy-desktop-widgets.node'),
+          path.join(__dirname, 'resources/tools/desktop-widgets/aibert-desktop-widgets.node'),
           arch,
         ]);
       }
@@ -2357,7 +2373,7 @@ const config: ForgeConfig = {
           installMacDesktopWidgetsExtension(buildPath, opts.platform, opts.arch);
         }
       } finally {
-        removeCindySourceMetadata();
+        removeSourceMetadata();
       }
     },
   },
@@ -2392,7 +2408,7 @@ const config: ForgeConfig = {
           target: 'preload',
         },
         {
-          entry: 'src/main/cindy-brain/libraryDbWorker.ts',
+          entry: 'src/main/plugin-runtime/libraryDbWorker.ts',
           config: 'vite.library-db-worker.config.ts',
           // 插件 Library SQLite 隔离在 per-plugin worker：恶意慢查询只饿死
           // 自己的线程，宿主可 terminate（WAL 保证不损坏库）。
@@ -2492,28 +2508,28 @@ const config: ForgeConfig = {
           target: 'preload',
         },
         {
-          entry: 'src/main/cindy-brain/piSubagentRunnerProcess.ts',
+          entry: 'src/main/plugin-runtime/piSubagentRunnerProcess.ts',
           config: 'vite.preload.config.ts',
           // 正式包关闭 RunAsNode；Pi Subagent 后台管理程序通过固定的
           // utility-process 入口执行，开发版和正式包保持同一进程边界。
           target: 'preload',
         },
         {
-          entry: 'src/main/cindy-brain/nodeRuntimeWorkerProcess.desktop.ts',
+          entry: 'src/main/plugin-runtime/nodeRuntimeWorkerProcess.desktop.ts',
           config: 'vite.preload.config.ts',
           // 正式包关闭 RunAsNode fuse；随包插件改由 Electron utilityProcess
           // 承载。独立 CJS entry 与 main bundle 同目录，dev / packaged 同路径。
           target: 'preload',
         },
         {
-          entry: 'src/main/cindy-brain/forgeScaffoldWorkerProcess.ts',
+          entry: 'src/main/plugin-runtime/forgeScaffoldWorkerProcess.ts',
           config: 'vite.preload.config.ts',
           // Stable-parent scaffold publish/cleanup runs in a utility process;
           // the worker's cwd is the validated parent directory capability.
           target: 'preload',
         },
         {
-          entry: 'src/main/cindy-brain/ghostSnapshotWorkerProcess.ts',
+          entry: 'src/main/plugin-runtime/ghostSnapshotWorkerProcess.ts',
           config: 'vite.preload.config.ts',
           // Approval snapshot mutation is cwd-relative inside a stable-parent worker.
           target: 'preload',

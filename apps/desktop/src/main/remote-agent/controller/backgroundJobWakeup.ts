@@ -1,5 +1,5 @@
 /**
- * 远程执行器（`cindy_exec`）后台命令完成自动唤醒协调器（控制端）。
+ * 远程执行器（`aibert_exec`）后台命令完成自动唤醒协调器（控制端）。
  *
  * 远程 / 共享引擎（ACP 插件引擎、远程 Claude Code 等）的 `Bash(run_in_background: true)`
  * 跑在本机控制端的 `ShellSession` 里，外部引擎本身收不到进程退出事件。本模块在「工作类」

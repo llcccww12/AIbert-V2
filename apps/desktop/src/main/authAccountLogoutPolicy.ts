@@ -3,7 +3,7 @@ import {
   passportVaultKey,
   type AuthRegion,
   type StoredAccountMetadata,
-} from '@cindy/auth-client';
+} from '@aibert/auth-client';
 
 export interface LoggedOutAccountIdentity {
   accountKey: string;

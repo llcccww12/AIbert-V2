@@ -5,14 +5,15 @@ import fs from 'node:fs';
 import { promises as fsp } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { AgentSkillCommand } from '@cindy/maker-core';
+import { canonicalManagedSkillCommandName } from '@aibert/maker-shared';
+import type { AgentSkillCommand } from '@aibert/maker-core';
 import {
   CINDY_LEARN_NAME,
   CINDY_SKILL_CREATOR_NAME,
   CINDY_BUILT_IN_SKILL_NAMES,
   CINDY_PLUGIN_CREATOR_NAME,
   CINDY_THEME_CREATOR_NAME,
-} from '../../shared/cindyBuiltInSkills';
+} from '../../shared/builtInSkillIdentity';
 import { withSkillMutation } from '../skillhub/sharedMutationLease';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile';
 import { atomicReplaceWindowsDirectoryEntry } from '../windowsAtomicRename.js';
@@ -805,8 +806,9 @@ function realPathOrNormalized(value: string): string {
 }
 
 function builtInCommandName(skill: AgentSkillCommand): string {
-  return skill.name.startsWith('cindy:') && skill.runtimeCommandName === skill.name
-    ? skill.name.slice('cindy:'.length)
+  const command = canonicalManagedSkillCommandName(skill.name);
+  return command.startsWith('aibert:') && skill.runtimeCommandName === skill.name
+    ? command.slice('aibert:'.length)
     : skill.name;
 }
 
@@ -1235,6 +1237,7 @@ export async function prepareBuiltInSkills(
       return true;
     }
 
+    const bundledDirectories = new Set(await fsp.readdir(options.bundledRoot).catch(() => []));
     const plans: Array<{
       descriptor: BuiltInSkillDescriptor;
       source: string;
@@ -1247,7 +1250,8 @@ export async function prepareBuiltInSkills(
       const outcomes = await Promise.all(descriptors.slice(offset, offset + 4).map(async (descriptor): Promise<
         { plan: (typeof plans)[number] } | { warning: string }
       > => {
-        const source = path.join(options.bundledRoot, descriptor.name);
+        const directoryName = descriptor.name.replace(/^cindy-/, '');
+        const source = path.join(options.bundledRoot, bundledDirectories.has(directoryName) ? directoryName : descriptor.name);
         try {
           if (!(await fsp.stat(path.join(source, 'SKILL.md')).catch(() => null))?.isFile()) {
             throw new Error(`bundled Skill is missing SKILL.md: ${source}`);

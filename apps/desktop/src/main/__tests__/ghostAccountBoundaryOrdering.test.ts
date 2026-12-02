@@ -9,7 +9,7 @@ describe('Ghost account-boundary teardown ordering', () => {
     'utf8',
   ).replace(/\r\n?/g, '\n');
   const ghostIndex = readFileSync(
-    resolve(__dirname, '../cindy-brain/index.ts'),
+    resolve(__dirname, '../plugin-runtime/index.ts'),
     'utf8',
   ).replace(/\r\n?/g, '\n');
 

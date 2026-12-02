@@ -1,4 +1,4 @@
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 // @vitest-environment jsdom
 
 /**
@@ -24,12 +24,12 @@ import { i18n } from '../i18n';
 
 const ghostFixtures = vi.hoisted(() => ({ ghosts: [] as unknown[] }));
 const openFileMenuAt = vi.hoisted(() => vi.fn());
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({
   useInstalledGhosts: () => ghostFixtures.ghosts,
 }));
 
-vi.mock('@cindy/maker-shared/branding', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@cindy/maker-shared/branding')>()),
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@aibert/maker-shared/branding')>()),
   ALBERT_DESKTOP_BRAND: true,
   BRAND_NAME: 'AIbert',
 }));
@@ -145,7 +145,7 @@ describe('AgentActionRow — ghost_call 插件名称', () => {
       ? { ghost_id: ghostId, tool: 'echo' }
       : { ghost_id: ghostId, namespace, tool: 'echo' };
     render(createElement(AgentActionRow, { pluginUi: EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES,
-      message: mkTool('ghost', 'mcp__cindy__ghost_call', toolInput),
+      message: mkTool('ghost', 'mcp__aibert__ghost_call', toolInput),
     }));
   };
 
@@ -217,10 +217,10 @@ describe('document tool result presentation', () => {
       errorCode: 'FILE_TOO_LARGE',
       data: { hint: '文件超过检查上限，请先压缩或拆分。' },
     });
-    expect(humanizeDocumentToolResult('mcp__cindy_docs__read_sheet', error)).toBe(
+    expect(humanizeDocumentToolResult('mcp__aibert_docs__read_sheet', error)).toBe(
       '文件超过检查上限，请先压缩或拆分。',
     );
-    expect(humanizeDocumentToolResult('mcp:cindy_docs:inspect_pdf', error)).toBe(
+    expect(humanizeDocumentToolResult('mcp:aibert_docs:inspect_pdf', error)).toBe(
       '文件超过检查上限，请先压缩或拆分。',
     );
   });
@@ -359,9 +359,9 @@ describe('AgentActionRow — 行主文案', () => {
   });
 
   it.each([
-    ['cindy_mcp_list_tools', { server: 'cindy' }, 'MCP · list tools'],
-    ['cindy_mcp_call_tool', { server: 'cindy', tool: 'ghost_info', args: {} }, 'AIbert · ghost info'],
-    ['mcp__cindy__ghost_info', {}, 'AIbert · ghost info'],
+    ['aibert_mcp_list_tools', { server: 'cindy' }, 'MCP · list tools'],
+    ['aibert_mcp_call_tool', { server: 'cindy', tool: 'ghost_info', args: {} }, 'AIbert · ghost info'],
+    ['mcp__aibert__ghost_info', {}, 'AIbert · ghost info'],
   ] as const)('shows a readable AIbert work-log label for %s', (toolName, input, label) => {
     render(createElement(AgentActionRow, { pluginUi: EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES,
       message: mkTool('t1', toolName, input),

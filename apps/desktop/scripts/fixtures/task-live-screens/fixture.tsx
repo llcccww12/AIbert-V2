@@ -4,7 +4,7 @@ import {
   useAutoOpenTaskLiveScreens,
 } from '../../../src/renderer/features/remote-desktop/TaskLiveScreenButtons';
 import type { InstalledGhost } from '../../../src/shared/ghost';
-import type { RemoteLiveScreen } from '@cindy/device-link';
+import type { RemoteLiveScreen } from '@aibert/device-link';
 import { ctx, mountPage, subscription } from '../../ui-page/harness';
 import { ToastContainer } from '../../../src/renderer/components/ui/toast/ToastContainer';
 
@@ -23,8 +23,8 @@ const installed = {
 } as InstalledGhost;
 const screens = [
   {
-    plugin: '_root__cindy-simulator',
-    pluginIdentity: '_root__cindy-simulator',
+    plugin: '_root__aibert-simulator',
+    pluginIdentity: '_root__aibert-simulator',
     pluginName: 'Device Simulator',
     id: 'a',
     name: 'iPhone Air',
@@ -44,7 +44,7 @@ const screens = [
   },
   {
     plugin: 'cindy-simulator',
-    pluginIdentity: '_root__cindy-simulator',
+    pluginIdentity: '_root__aibert-simulator',
     pluginName: 'Device Simulator',
     id: 'a',
     name: 'iPhone Air',

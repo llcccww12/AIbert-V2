@@ -12,27 +12,27 @@ import path from 'node:path';
 import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
 import { performance as hooks } from 'node:perf_hooks';
 import { createLocalJWKSet, SignJWT } from 'jose';
-import { createAgentNetSharingAuth } from '@cindy/agent-net-relay/sharing-auth';
-import { createPrivateNetwork, startAgentNetRelay, generateIdentity, createJoinRequest, approveJoin, createDelegation, issueCertificate, signature } from '@cindy/agent-net-relay';
-import { notificationKeyPayload, delegationPayload, MAX_GRANT_LIFETIME_MS, type DeviceView } from '@cindy/agent-net-protocol';
-import { AgentNetClient, createDelegationApprover, submitJoin, uploadEncryptedMedia, openEncryptedMedia } from '@cindy/agent-net-relay/client';
+import { createAgentNetSharingAuth } from '@aibert/agent-net-relay/sharing-auth';
+import { createPrivateNetwork, startAgentNetRelay, generateIdentity, createJoinRequest, approveJoin, createDelegation, issueCertificate, signature } from '@aibert/agent-net-relay';
+import { notificationKeyPayload, delegationPayload, MAX_GRANT_LIFETIME_MS, type DeviceView } from '@aibert/agent-net-protocol';
+import { AgentNetClient, createDelegationApprover, submitJoin, uploadEncryptedMedia, openEncryptedMedia } from '@aibert/agent-net-relay/client';
 import { DeviceLinkClient, PROTOCOL_VERSION, issueRelayDeviceCert, sharedTaskHostPeer, providerShareHostPeer,
-  sharedTaskGuestPeer, providerShareGuestPeer, isSharedTaskAttachment, buildAttachmentOssRef, type Envelope, type InvokePayload } from '@cindy/device-link';
-import { createProviderShareApi, createSharedTaskApi } from '@cindy/device-link';
+  sharedTaskGuestPeer, providerShareGuestPeer, isSharedTaskAttachment, buildAttachmentOssRef, type Envelope, type InvokePayload } from '@aibert/device-link';
+import { createProviderShareApi, createSharedTaskApi } from '@aibert/device-link';
 import { AgentNetSharingClient } from '../sharingClient.js';
 import { AgentNetSharingTransport } from '../sharingTransport.js';
 import { grantAgentNetSharingExecutor, revokeAgentNetSharingExecutor, checkAgentNetSharingExecutor } from '../sharingExecutors.js';
-import { buildAgentNetMediaKey } from '@cindy/agent-net-protocol';
-import { verifyCertificate, verifyDelegation } from '@cindy/agent-net-relay';
-import { nodeRelayAuthCrypto } from '@cindy/device-link/node-relay-crypto';
-import { initializeRelay, startRelayServer, createDeviceCredential, hashSecret } from '@cindy/device-link-relay';
+import { buildAgentNetMediaKey } from '@aibert/agent-net-protocol';
+import { verifyCertificate, verifyDelegation } from '@aibert/agent-net-relay';
+import { nodeRelayAuthCrypto } from '@aibert/device-link/node-relay-crypto';
+import { initializeRelay, startRelayServer, createDeviceCredential, hashSecret } from '@aibert/device-link-relay';
 import { AgentNetSocket } from '../socket.js';
 import { SessionLanes } from '../session/lanes.js';
 import { AgentNetWorkerSocket, type AgentNetAppSocket } from '../workerSocket.js';
 import { startRelayGateway } from '../gateway.js';
 import { StunClient } from '../stun.js';
 import { createCoreTransport } from '../transport.js';
-import { Endpoint, type Connection, type RecvStream } from '@cindy/agent-net-core/node';
+import { Endpoint, type Connection, type RecvStream } from '@aibert/agent-net-core/node';
 import { LanDiscovery } from '../lan.js';
 import type { PeerChannel, UdpRebindReason } from '../types.js';
 import WebSocket, { WebSocketServer } from 'ws';
@@ -41,11 +41,11 @@ import type { AddressInfo } from 'node:net';
 
 const cleanup: Array<() => Promise<unknown> | void> = [];
 /** The host's lease decision; a case may replace it with its own business rule (reset after each case). */
-const defaultHostAuthorizes = (request: import('@cindy/agent-net-protocol').DelegationRequest) => request.scope.guestSubject === 'guest-account';
-let hostAuthorizes: (request: import('@cindy/agent-net-protocol').DelegationRequest) => boolean = defaultHostAuthorizes;
+const defaultHostAuthorizes = (request: import('@aibert/agent-net-protocol').DelegationRequest) => request.scope.guestSubject === 'guest-account';
+let hostAuthorizes: (request: import('@aibert/agent-net-protocol').DelegationRequest) => boolean = defaultHostAuthorizes;
 afterEach(async () => { hostAuthorizes = defaultHostAuthorizes; for (const dispose of cleanup.splice(0).reverse()) await dispose(); });
 async function network(udp: boolean, ingress?: 'gateway', isolated = false, scoped = false,
-  sharing?: import('@cindy/agent-net-relay').RelayOptions['sharing']) {
+  sharing?: import('@aibert/agent-net-relay').RelayOptions['sharing']) {
   const directory = await mkdtemp(path.join(tmpdir(), 'cindy-agent-net-socket-'));
   cleanup.push(async () => {
     if (!path.resolve(directory).startsWith(path.join(tmpdir(), 'cindy-agent-net-socket-'))) throw new Error('UNSAFE_TEST_DIRECTORY');
@@ -705,7 +705,7 @@ it.each(['undeclared', 'budget'] as const)('closes a connection whose peer opens
 }, 40_000);
 
 /** 测试价值（Node 驱动按速率发包时不空转）
- * - 生产入口与可观察结果：`@cindy/agent-net-core/node` 的端点（Desktop 的 Agent-Net 线程与 Node Host 的核心驱动）。按速率发包、
+ * - 生产入口与可观察结果：`@aibert/agent-net-core/node` 的端点（Desktop 的 Agent-Net 线程与 Node Host 的核心驱动）。按速率发包、
  *   两次发包之间不到一毫秒时，驱动所在线程大部分时间空着（事件循环利用率），而不是一轮一轮看时间。
  * - Bug 依据：2026-11-22 容器弱网矩阵（Linux、Electron 42）：计时器精度 1 毫秒的系统（Linux、macOS）上，驱动把所有短于一毫秒的等待都当成
  *   等不起，两毫秒没有包到达就每轮看时间，20 Mbit 线路上每 MiB 285–470 毫秒 CPU（Device Link 43–46）。Windows 的计时器精度 16 毫秒，
@@ -750,7 +750,7 @@ it('leaves the driver thread mostly idle while it paces a transfer, instead of p
   expect(busy).toBeLessThan(0.4);
 }, 30_000);
 /** 测试价值（Node 驱动收回交完的流）
- * - 生产入口与可观察结果：`@cindy/agent-net-core/node` 的连接（Desktop 的 Agent-Net 线程与 Node Host 的核心驱动）。写完、连结束标记
+ * - 生产入口与可观察结果：`@aibert/agent-net-core/node` 的连接（Desktop 的 Agent-Net 线程与 Node Host 的核心驱动）。写完、连结束标记
  *   都交给核心的流，以及放弃了的流，不再留在连接的表里；进度和缓冲照样按流号问核心。
  * - Bug 依据：2026-11-22 自审会话 v2：一条大消息一条流，这张表只增不减，驱动每一轮都要遍历它，长连着的连接越用越慢。
  * - 现有覆盖缺口：会话的测试只看结果送到，看不到驱动里留着多少条流。

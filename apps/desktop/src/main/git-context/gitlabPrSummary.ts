@@ -1,5 +1,5 @@
-import { assertSafeBaseUrl, fetchWithSafeRedirect } from '@cindy/gitlab-client';
-import { isPrHost, sessionPrUrl, type PrChecksSummary } from '@cindy/maker-shared';
+import { assertSafeBaseUrl, fetchWithSafeRedirect } from '@aibert/gitlab-client';
+import { isPrHost, sessionPrUrl, type PrChecksSummary } from '@aibert/maker-shared';
 import type { PrRemoteState, PrStatusQuery } from './prStatusService';
 
 export const GITLAB_MR_QUERY = `query MrStatus($path: ID!, $iid: String!) {

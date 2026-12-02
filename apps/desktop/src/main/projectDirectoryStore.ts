@@ -1,7 +1,7 @@
 import {
   parseProjectDirectories,
   type ProjectDirectory,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from './appSessionState.js';
 import { createOverrideSettingsFile } from './maker-host/override-settings-file.js';
 import { createLogger } from './logger.js';

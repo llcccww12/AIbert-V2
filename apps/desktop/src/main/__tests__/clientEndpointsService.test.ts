@@ -1,7 +1,7 @@
 /**
  * clientEndpointsService 单测(规则 14:依赖注入 + 内存 harness)。
  *
- * 校验语义(缺省字段归一/协议白名单/allowHttp)在 @cindy/maker-shared 侧已覆盖;
+ * 校验语义(缺省字段归一/协议白名单/allowHttp)在 @aibert/maker-shared 侧已覆盖;
  * 这里只测 desktop 宿主层:清单来源解析(resolveEndpointSource 表驱动)、
  * 阻断式重试循环(失败 → prompt → 重试/退出,无静默降级、无烘焙合并)、
  * 弹框前的网络层自动重试(mac 首装瞬时失败自愈;配置事故不消耗预算)、
@@ -15,7 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { app } from 'electron';
-import { setCindyPersonalRuntime, setCindyVersionEndpointOverride } from '../cindy-make/versionRuntimeIdentity';
+import { setCindyPersonalRuntime, setCindyVersionEndpointOverride } from '../personal-build/versionRuntimeIdentity';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

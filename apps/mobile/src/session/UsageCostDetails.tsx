@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   usageCostTotals,
   type UsageCostRow,
-} from "@cindy/maker-shared/usage-cost-details";
+} from "@aibert/maker-shared/usage-cost-details";
 import { Text } from "@/components/AppText";
 import { useThemedStyles, type ThemeColors } from "@/theme";
 import { typeScale, lineHeight, fontWeight, spacing } from "@/theme/tokens";

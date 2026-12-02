@@ -71,11 +71,11 @@ vi.mock('@/features/right-sidebar/store', () => ({
   getTabSnapshot: vi.fn(() => null),
   importTabSnapshot: mocks.importTabSnapshot,
 }));
-vi.mock('@/cindy-brain/ghostPanels', () => ({
+vi.mock('@/plugin-runtime/ghostPanels', () => ({
   ensureGhostPanelsRegistered: vi.fn(),
   useGhostPanelsSync: vi.fn(),
 }));
-vi.mock('@/cindy-brain/GhostMediaLightboxHost', () => ({
+vi.mock('@/plugin-runtime/GhostMediaLightboxHost', () => ({
   GhostMediaLightboxHost: ({ sessionId }: { sessionId?: string }) => {
     const [mountId] = React.useState(() => ++mocks.sidebarLightboxMounts);
     mocks.sidebarLightboxSessionId = sessionId;
@@ -83,13 +83,13 @@ vi.mock('@/cindy-brain/GhostMediaLightboxHost', () => ({
     return null;
   },
 }));
-vi.mock('@/cindy-brain/ghostPanelBody', () => ({
+vi.mock('@/plugin-runtime/ghostPanelBody', () => ({
   GhostChipPanelBody: () => null,
   GhostPanelError: () => null,
 }));
-vi.mock('@/cindy-brain/installErrorKey', () => ({ ghostInstallErrorKey: () => 'error' }));
-vi.mock('@/cindy-brain/runtimeStates', () => ({ useGhostRuntimeState: () => 'running' }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
+vi.mock('@/plugin-runtime/installErrorKey', () => ({ ghostInstallErrorKey: () => 'error' }));
+vi.mock('@/plugin-runtime/runtimeStates', () => ({ useGhostRuntimeState: () => 'running' }));
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({
   readInstalledGhostsSnapshot: () => [],
   useInstalledGhosts: () => [
     {

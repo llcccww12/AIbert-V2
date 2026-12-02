@@ -206,7 +206,7 @@ describe('plugin providers in the provider list', () => {
 
   // Unit: a renamed, suspended provider must still confirm uninstall of its exact plugin instance.
   it.each(['market', 'local'] as const)('confirms the plugin name before uninstalling a %s provider', async source => {
-    const { __resetInstalledGhostsStoreForTest } = await import('@/cindy-brain/useInstalledGhosts');
+    const { __resetInstalledGhostsStoreForTest } = await import('@/plugin-runtime/useInstalledGhosts');
     __resetInstalledGhostsStoreForTest();
     const view = engine({ ghostId: '_root__sample', name: 'My provider', suspended: true });
     const uninstallLocal = vi.fn().mockResolvedValue(undefined);

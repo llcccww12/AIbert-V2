@@ -6,7 +6,7 @@
  * 不因 PR、队列、候选链任一项失败而让整份摘要失败。输出合同(≤300 字 / ≤2KB)由工具层的
  * boundTaskDigest 保证;这里只负责事实。
  */
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import { redactLocalPathText } from '../maker-ipc/coldPiRehydrationFailure.js';
 import type {
   TaskDigestCurrentRoute,
@@ -15,7 +15,7 @@ import type {
   TaskDigestRouteChange,
   TaskDigestRouteEndpoint,
   TaskDigestWire,
-} from '@cindy/mcps';
+} from '@aibert/mcps';
 import type { WatchedSession } from '../../shared/botAutonomy.js';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare.js';
 

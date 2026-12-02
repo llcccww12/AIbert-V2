@@ -10,7 +10,7 @@ import type {
   PluginDeviceOpened,
   InputHandoffOffer,
   InputHandoffSubmission,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 /** Captured by a validated card action, never from model/Renderer URL parameters. */
 export interface RemoteOauthContext {

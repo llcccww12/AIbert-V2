@@ -31,7 +31,7 @@ import {
   type TextModelClient,
   type VoiceInputRendererEvent,
   type VoiceTimelineEvent,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 import { createLogger } from '../logger.js';
 import { getVoiceInputRateLimitMessage } from './voiceInputStartError.js';
 import {
@@ -92,7 +92,7 @@ import {
   getVoiceApiWebSocketOriginHint,
   isCindyVoiceServiceReady,
   type CindyVoiceAsrConnection,
-} from './CindyVoiceSessionClient.js';
+} from './AIbertVoiceSessionClient.js';
 import { orderVoiceInputProvidersByHealth } from './VoiceInputProviderHealth.js';
 import {
   collectRefinerPrewarmTransports,

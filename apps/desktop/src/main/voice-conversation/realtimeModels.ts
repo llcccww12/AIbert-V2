@@ -7,7 +7,7 @@ import {
   resolveModelNativeApi,
   type Catalog,
   type ProviderMediaModel,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   CINDY_REALTIME_MODEL_ID,
   CINDY_REALTIME_PRO_MODEL_ID,

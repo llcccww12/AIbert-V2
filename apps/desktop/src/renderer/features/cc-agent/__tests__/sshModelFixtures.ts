@@ -1,4 +1,4 @@
-import type { AgentKind, CatalogModel, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, CatalogModel, ProviderView } from '@aibert/model-providers';
 
 export function sshModel(id: string, patch: Partial<CatalogModel> = {}): CatalogModel {
   return {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RemoteModelFavorite } from '@cindy/device-link';
+import type { RemoteModelFavorite } from '@aibert/device-link';
 
 // The app window's stores, reached only through the app's preferences and favorites operations.
 const window = vi.hoisted(() => ({

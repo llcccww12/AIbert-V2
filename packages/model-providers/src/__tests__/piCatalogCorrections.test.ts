@@ -10,13 +10,13 @@ import { providerCatalogForPi } from '../providerModelCatalog.js';
 const piCatalog = providerCatalogForPi();
 import { BUNDLED_CATALOG } from '../catalog.js';
 import { modelProtocolComparison } from '../modelProtocol.js';
-import { toCindyProviderModel } from '../../../../tools/pi/catalog-format.mjs';
+import { toAIbertProviderModel } from '../../../../tools/pi/catalog-format.mjs';
 
 describe('Pi xAI catalog corrections', () => {
   it('adds Grok 4.7 reproducibly and preserves newer upstream definitions', () => {
     const providers = applyGrok47CatalogAddition({});
     const model = providers.xai[0];
-    expect(toCindyProviderModel(model)).toMatchObject({
+    expect(toAIbertProviderModel(model)).toMatchObject({
       id: 'grok-4.7', contextWindow: 500_000, maxOutput: 500_000,
       supportsImageInput: true,
       efforts: ['low', 'medium', 'high', 'xhigh'], defaultEffort: 'high',
@@ -27,13 +27,13 @@ describe('Pi xAI catalog corrections', () => {
       thinkingLevelMap: model.thinkingLevelMap, cost: model.cost,
     });
     expect(applyGrok47CatalogAddition(providers)).toEqual(providers);
-    expect(toCindyProviderModel({ ...model, defaultEffort: 'max' }).defaultEffort).toBe('medium');
+    expect(toAIbertProviderModel({ ...model, defaultEffort: 'max' }).defaultEffort).toBe('medium');
     const future = { ...model, contextWindow: 600_000 };
     expect(applyGrok47CatalogAddition({ xai: [future] }).xai).toEqual([future]);
     const { defaultEffort: _default, ...upstream } = future;
     const imported = applyGrok47CatalogAddition({ xai: [upstream] });
     expect(imported.xai).toEqual([{ ...upstream, defaultEffort: 'high' }]);
-    expect(toCindyProviderModel(imported.xai[0]).defaultEffort).toBe('high');
+    expect(toAIbertProviderModel(imported.xai[0]).defaultEffort).toBe('high');
     expect(upstream).not.toHaveProperty('defaultEffort');
     expect(applyGrok47CatalogAddition(imported)).toEqual(imported);
     const explicit = { ...upstream, defaultEffort: 'xhigh' };

@@ -2,49 +2,49 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { holdError, holdRefusal, releaseFailure, type ProfileHold } from '../agent/profile-hold.js';
 import { createRequire } from 'node:module';
 import { setMaxListeners } from 'node:events';
-import type { GhostManager, GhostUninstallStateContext } from '../../../desktop/src/main/cindy-brain/GhostManager.js';
-import { createGhostUninstallDataCleanup } from '../../../desktop/src/main/cindy-brain/ghostUninstallDataCore.js';
-import { GhostBrowserExtensionSlot } from '../../../desktop/src/main/cindy-brain/browserExtensionSlot.js';
+import type { GhostManager, GhostUninstallStateContext } from '../../../desktop/src/main/plugin-runtime/GhostManager.js';
+import { createGhostUninstallDataCleanup } from '../../../desktop/src/main/plugin-runtime/ghostUninstallDataCore.js';
+import { GhostBrowserExtensionSlot } from '../../../desktop/src/main/plugin-runtime/browserExtensionSlot.js';
 import { hostRuntimeLayout } from '../runtime-layout.mjs';
-import { GhostRuntime } from '../../../desktop/src/main/cindy-brain/runtime/GhostRuntime.js';
-import { GhostPipeDispatcher } from '../../../desktop/src/main/cindy-brain/pipeDispatcher.js';
-import { createGhostExecutionPipe } from '../../../desktop/src/main/cindy-brain/executionPipe.js';
-import { createGhostKvStore, removeGhostKvBestEffort } from '../../../desktop/src/main/cindy-brain/ghostKvStore.js';
-import { createGhostPageHandler } from '../../../desktop/src/main/cindy-brain/runtime/ghostPageHandler.js';
-import { handleGhostSecretsRequest } from '../../../desktop/src/main/cindy-brain/runtime/ghostSecretsEndpoint.js';
-import { handleGhostModelsRequest } from '../../../desktop/src/main/cindy-brain/runtime/ghostModelsEndpoint.js';
-import { handleGhostHarnessesRequest } from '../../../desktop/src/main/cindy-brain/runtime/ghostHarnessesEndpoint.js';
-import { configurePluginHarnessRegistry, PLUGIN_USAGE_WORKER_FAILURE, reconcilePluginHarnesses } from '../../../desktop/src/main/cindy-brain/pluginHarnesses.js';
+import { GhostRuntime } from '../../../desktop/src/main/plugin-runtime/runtime/GhostRuntime.js';
+import { GhostPipeDispatcher } from '../../../desktop/src/main/plugin-runtime/pipeDispatcher.js';
+import { createGhostExecutionPipe } from '../../../desktop/src/main/plugin-runtime/executionPipe.js';
+import { createGhostKvStore, removeGhostKvBestEffort } from '../../../desktop/src/main/plugin-runtime/ghostKvStore.js';
+import { createGhostPageHandler } from '../../../desktop/src/main/plugin-runtime/runtime/ghostPageHandler.js';
+import { handleGhostSecretsRequest } from '../../../desktop/src/main/plugin-runtime/runtime/ghostSecretsEndpoint.js';
+import { handleGhostModelsRequest } from '../../../desktop/src/main/plugin-runtime/runtime/ghostModelsEndpoint.js';
+import { handleGhostHarnessesRequest } from '../../../desktop/src/main/plugin-runtime/runtime/ghostHarnessesEndpoint.js';
+import { configurePluginHarnessRegistry, PLUGIN_USAGE_WORKER_FAILURE, reconcilePluginHarnesses } from '../../../desktop/src/main/plugin-runtime/pluginHarnesses.js';
 import { pluginEngineAccountRoot } from '../../../desktop/src/main/plugin-engine-accounts/paths.js';
 import { forgetPluginEngineAccountsOfPlugin } from '../../../desktop/src/main/plugin-engine-accounts/store.js';
-import { checkGhostSecret } from '../../../desktop/src/main/cindy-brain/runtime/ghostSecretCheck.js';
-import { mediaTypeForLibraryPath } from '../../../desktop/src/main/cindy-brain/runtime/ghostFiles.js';
-import { GhostLibrarySlot } from '../../../desktop/src/main/cindy-brain/librarySlot.js';
-import { LibraryBindingStore } from '../../../desktop/src/main/cindy-brain/libraryBinding.js';
-import { LibraryVault, statfsFreeBytes } from '../../../desktop/src/main/cindy-brain/libraryVault.js';
-import { LibrarySqlService } from '../../../desktop/src/main/cindy-brain/librarySqlService.js';
-import { LibraryStagingStore } from '../../../desktop/src/main/cindy-brain/libraryStaging.js';
-import { GhostNetworkSlot } from '../../../desktop/src/main/cindy-brain/networkSlot.js';
-import { GhostCardService } from '../../../desktop/src/main/cindy-brain/cardService.js';
-import { sanitizeGhostCardHtml } from '../../../desktop/src/main/cindy-brain/cardSanitizer.js';
-import { upsertGhostCard } from '../../../desktop/src/main/cindy-brain/cardStoreDb.js';
+import { checkGhostSecret } from '../../../desktop/src/main/plugin-runtime/runtime/ghostSecretCheck.js';
+import { mediaTypeForLibraryPath } from '../../../desktop/src/main/plugin-runtime/runtime/ghostFiles.js';
+import { GhostLibrarySlot } from '../../../desktop/src/main/plugin-runtime/librarySlot.js';
+import { LibraryBindingStore } from '../../../desktop/src/main/plugin-runtime/libraryBinding.js';
+import { LibraryVault, statfsFreeBytes } from '../../../desktop/src/main/plugin-runtime/libraryVault.js';
+import { LibrarySqlService } from '../../../desktop/src/main/plugin-runtime/librarySqlService.js';
+import { LibraryStagingStore } from '../../../desktop/src/main/plugin-runtime/libraryStaging.js';
+import { GhostNetworkSlot } from '../../../desktop/src/main/plugin-runtime/networkSlot.js';
+import { GhostCardService } from '../../../desktop/src/main/plugin-runtime/cardService.js';
+import { sanitizeGhostCardHtml } from '../../../desktop/src/main/plugin-runtime/cardSanitizer.js';
+import { upsertGhostCard } from '../../../desktop/src/main/plugin-runtime/cardStoreDb.js';
 import { resolveGhostFsSessionSnapshot } from '../../../desktop/src/main/maker-ipc/ghostFsSessionSnapshot.js';
-import { recordGhostCallMedia } from '../../../desktop/src/main/cindy-brain/ghostMediaLedger.js';
-import type { GhostGrantConfirmBridge } from '../../../desktop/src/main/cindy-brain/ghostGrantConfirmBridge.js';
-import type { Session } from '@cindy/maker-core';
-import { GhostFsSlot } from '../../../desktop/src/main/cindy-brain/fsSlot.js';
-import { getGhostPickedDirectory } from '../../../desktop/src/main/cindy-brain/pickGrantsStore.js';
-import { HostStorageService } from '../../../desktop/src/main/cindy-brain/storageService.js';
-import { createHostStorageProviders } from '../../../desktop/src/main/cindy-brain/storageProviders.js';
-import { GhostNotifySlot } from '../../../desktop/src/main/cindy-brain/notifySlot.js';
-import { getDirDepositVault, getSaveDepositVault } from '../../../desktop/src/main/cindy-brain/dirDeposit.js';
-import { PluginDownloadSlot } from '../../../desktop/src/main/cindy-brain/downloadSlot.js';
+import { recordGhostCallMedia } from '../../../desktop/src/main/plugin-runtime/ghostMediaLedger.js';
+import type { GhostGrantConfirmBridge } from '../../../desktop/src/main/plugin-runtime/ghostGrantConfirmBridge.js';
+import type { Session } from '@aibert/maker-core';
+import { GhostFsSlot } from '../../../desktop/src/main/plugin-runtime/fsSlot.js';
+import { getGhostPickedDirectory } from '../../../desktop/src/main/plugin-runtime/pickGrantsStore.js';
+import { HostStorageService } from '../../../desktop/src/main/plugin-runtime/storageService.js';
+import { createHostStorageProviders } from '../../../desktop/src/main/plugin-runtime/storageProviders.js';
+import { GhostNotifySlot } from '../../../desktop/src/main/plugin-runtime/notifySlot.js';
+import { getDirDepositVault, getSaveDepositVault } from '../../../desktop/src/main/plugin-runtime/dirDeposit.js';
+import { PluginDownloadSlot } from '../../../desktop/src/main/plugin-runtime/downloadSlot.js';
 import { createDownloader } from '../../../desktop/src/main/downloader/service.js';
 import { createPluginFileAccessCore } from '../../../desktop/src/main/mcp-apps/pluginFileAccessCore.js';
-import { GhostMutationCoordinator } from '../../../desktop/src/main/cindy-brain/ghostMutationCoordinator.js';
-import { GhostHandoffStore } from '../../../desktop/src/main/cindy-brain/handoffStore.js';
-import { spawnResidentGhost } from '../../../desktop/src/main/cindy-brain/residentGhost.js';
-import { setPluginEnabled } from '../../../desktop/src/main/cindy-brain/pluginEnableService.js';
+import { GhostMutationCoordinator } from '../../../desktop/src/main/plugin-runtime/ghostMutationCoordinator.js';
+import { GhostHandoffStore } from '../../../desktop/src/main/plugin-runtime/handoffStore.js';
+import { spawnResidentGhost } from '../../../desktop/src/main/plugin-runtime/residentGhost.js';
+import { setPluginEnabled } from '../../../desktop/src/main/plugin-runtime/pluginEnableService.js';
 import { ghostInstallApprovalToken, type InstalledGhost, type GhostAppContextResult } from '../../../desktop/src/shared/ghost.js';
 import { installedGhostStoragePart, installedGhostPhysicalRelId, findInstalledGhostByInstanceId, LOCAL_PLUGIN_NAMESPACE } from '../../../desktop/src/shared/pluginIdentity.js';
 import { activeOwnerScopeKey, getActiveAppSession, getActiveDataOwnerPushStamp, isAppSessionBoundaryPending, type ActiveAppSession } from '../../../desktop/src/main/appSessionState.js';
@@ -54,31 +54,31 @@ import {
   isGhostAvailableForSessionIn,
   listAvailableGhostsFrom,
   listInstalledGhostsForOwner,
-} from '../../../desktop/src/main/cindy-brain/ghostAvailability.js';
+} from '../../../desktop/src/main/plugin-runtime/ghostAvailability.js';
 import { createManagedSkills } from '../../../desktop/src/main/maker-host/managedSkillsCore.js';
 import { ownerScopedPath } from '../../../desktop/src/main/dataOwnerPath.js';
 import { createLogger, type Logger } from '../../../desktop/src/main/logger.js';
 import { hostBlobStore, hostMediaIngest } from '../media-store.js';
-import * as ledger from '../../../desktop/src/main/cindy-media/ledger.js';
+import * as ledger from '../../../desktop/src/main/local-media/ledger.js';
 import { createHeadlessPluginSandbox } from './chromium-sandbox.js';
 import type { HostChromiumReadiness } from './chromium-readiness.js';
 import { createHostNodeRuntimeBroker } from './node-process.js';
 import { createHostPluginSecrets } from './secrets.js';
 import { createHostPluginIdentity } from './identity.js';
 import { createHostPluginAuthorization, type PluginAccountPorts } from './authorization.js';
-import { handleGhostOauthRequest } from '../../../desktop/src/main/cindy-brain/runtime/ghostOauthEndpoint.js';
-import { handleGhostConnectionsRequest } from '../../../desktop/src/main/cindy-brain/runtime/ghostConnectionsEndpoint.js';
+import { handleGhostOauthRequest } from '../../../desktop/src/main/plugin-runtime/runtime/ghostOauthEndpoint.js';
+import { handleGhostConnectionsRequest } from '../../../desktop/src/main/plugin-runtime/runtime/ghostConnectionsEndpoint.js';
 import type { User } from '../../../desktop/src/shared/authUser.js';
 import { hostOutbound } from '../outbound.mjs';
 import { prepareHostPluginAssets } from './assets.mjs';
-import type { GhostNodeRuntimeBrokerDeps } from '../../../desktop/src/main/cindy-brain/nodeRuntimeBroker.js';
+import type { GhostNodeRuntimeBrokerDeps } from '../../../desktop/src/main/plugin-runtime/nodeRuntimeBroker.js';
 
-import { createRuntimePluginHost, type RuntimePluginHostPorts } from '../../../desktop/src/main/cindy-brain/runtimePluginHostCore.js';
+import { createRuntimePluginHost, type RuntimePluginHostPorts } from '../../../desktop/src/main/plugin-runtime/runtimePluginHostCore.js';
 import { summarizeLegacyPluginApprovals, type LegacyPluginApprovals } from './legacy-approvals.js';
 import { throwIpcError } from '../../../desktop/src/main/utils/ipcValidate.js';
-import { withGhostInstallLock } from '../../../desktop/src/main/cindy-brain/ghostInstallLock.js';
-import { verifyGhostPackageApproval, type GhostInstallConsentDecision } from '../../../desktop/src/main/cindy-brain/ghostInstallConsent.js';
-import { classifyGhostLocalUpdateSource } from '../../../desktop/src/main/cindy-brain/ghostLocalUpdateSource.js';
+import { withGhostInstallLock } from '../../../desktop/src/main/plugin-runtime/ghostInstallLock.js';
+import { verifyGhostPackageApproval, type GhostInstallConsentDecision } from '../../../desktop/src/main/plugin-runtime/ghostInstallConsent.js';
+import { classifyGhostLocalUpdateSource } from '../../../desktop/src/main/plugin-runtime/ghostLocalUpdateSource.js';
 import { throwHostPluginInstallError, throwHostPluginMutationError } from './remote-mutation-errors.js';
 import { revealAllPluginHiddenTasks, revokePluginTaskOwnership } from '../../../desktop/src/main/maker-ipc/pluginHiddenTasks.js';
 import { createSetSessionHidden } from '../../../desktop/src/main/localDb/ipc/sessionHiddenCore.js';
@@ -206,7 +206,7 @@ export async function createHostPluginRuntime(options: PluginRuntimeOptions) {
   const identity = createHostPluginIdentity({ manager: options.manager, root,
     findGhost: id => (current() ? findGhostForInstanceIdIn(identityLookup, id) : null),
     getUser: options.getUser ?? (() => null), assertCurrent });
-  // Desktop ghostOwnerScope (cindy-brain/index.ts): capture fails during an account
+  // Desktop ghostOwnerScope (plugin-runtime/index.ts): capture fails during an account
   // boundary; owner and generation must still match after the scan. The Host also
   // requires this runtime to be current.
   const sameAppSession = (a: ActiveAppSession, b: ActiveAppSession) =>
@@ -568,7 +568,7 @@ export async function createHostPluginRuntime(options: PluginRuntimeOptions) {
     log,
   });
   function startResident(ghost: InstalledGhost) {
-    // Mirror Desktop's spawnIfResident (cindy-brain/index.ts): lift the harness spawn gate
+    // Mirror Desktop's spawnIfResident (plugin-runtime/index.ts): lift the harness spawn gate
     // set by node.stopAndWait() whenever an enabled, available plugin (resident or on-demand)
     // is safely back in place after re-enable, update, or desktop-hold recovery.
     const storagePart = installedGhostStoragePart(ghost);

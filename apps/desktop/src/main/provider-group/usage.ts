@@ -3,9 +3,9 @@ import {
   matchScopedWindowForModel,
   type ClaudeSubscriptionUsageSnapshot,
   type ClaudeUsageWindow,
-} from '@cindy/maker-shared/subscription-usage';
+} from '@aibert/maker-shared/subscription-usage';
 
-import { codexLimitBucketKey, matchCodexBucketForModel, resolveCodexBucketTable } from '@cindy/maker-shared/codex-usage-buckets';
+import { codexLimitBucketKey, matchCodexBucketForModel, resolveCodexBucketTable } from '@aibert/maker-shared/codex-usage-buckets';
 import { accountUsageLimitFromWindows, claudeAccountUsageLimit } from '../../shared/accountUsageLimit.js';
 import type { ProviderGroupMember, ProviderGroupMemberQuota } from '../../shared/providerGroup.js';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare.js';

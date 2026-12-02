@@ -1,4 +1,4 @@
-import { isModelVisible, type ProviderView } from '@cindy/model-providers';
+import { isModelVisible, type ProviderView } from '@aibert/model-providers';
 
 /**
  * What an Agent reads from `list_model_providers`: providers first, one provider's models on request.

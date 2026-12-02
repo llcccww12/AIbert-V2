@@ -152,7 +152,7 @@ describe.skipIf(!existsSync(PI_BINARY))('Pi device-hosted guest context files (r
         systems.push(JSON.stringify(JSON.parse(request!.body).system));
         toolLists.push((JSON.parse(request!.body).tools ?? []).map((tool: { name: string }) => tool.name));
       }
-      // 受邀者：模型只看到 Cindy 扩展注册的工具，Pi 自带而没被替换的(Windows 上默认开着的 powershell)不出现；
+      // 受邀者：模型只看到 AIbert 扩展注册的工具，Pi 自带而没被替换的(Windows 上默认开着的 powershell)不出现；
       // 工具清单在轮次之间不变。
       if (guest) {
         expect(toolLists[0]).toEqual(expect.arrayContaining(['read', 'bash', 'edit', 'write', 'grep', 'find', 'ls']));

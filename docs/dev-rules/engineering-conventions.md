@@ -467,7 +467,7 @@ PR 门禁必须在 Windows 上用多个并行分片（当前为 8 个）完整�
 - 靠销毁来做到隐藏后不再请求时，产品需要保留的用户状态（草稿、页码、展开位置）必须能从
   持久化数据或最初的输入重建，重建的读取和传输成本也要算进去；销毁不能成为状态丢失的
   理由。交互页面的销毁条件与状态保存见
-  [页面生命周期](../../apps/desktop/resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/REFERENCE.md#等待取消与页面生命周期)
+  [页面生命周期](../../apps/desktop/resources/system-skills/plugin-creator/references/examples/interactive-pages/REFERENCE.md#等待取消与页面生命周期)
   （#9929、#9989）。
 - 最后一个使用者离开后，共享层可以保留已取得的数据和失效监听，供切回来复用；保留期限要
   写在代码或 PR 里。保留期间不发新读取、不轮询，新通知只标记失效、不延长期限；到期释放
@@ -548,7 +548,7 @@ PR 门禁必须在 Windows 上用多个并行分片（当前为 8 个）完整�
 | 8.3 可见性与卸载后保留 | `PluginCatalogBrowser.test.tsx`、`PluginUsageCard.test.tsx`、`RemotePluginPage.test.tsx`、`McpAppCard.test.tsx`（离屏销毁）、`viewState.test.ts`（重建后恢复） |
 | 8.4 缓存与并发 | `providerShareInsights.test.ts`、`providerShareInsightsFlow.test.tsx` |
 | 8.5 同步 I/O | `useInstalledGhosts.test.tsx`、精确查找测试 |
-| 8.6 变化通知 | `RemotePluginPage.test.tsx`（过滤、同一窗口的突发合并、切换复用）、`cindy-brain/__tests__/remotePluginManagement.test.ts`（轻量载荷、无授权副作用）；间隔分布的持续通知、慢请求下最终读到最后一次变化，现有测试未覆盖 |
+| 8.6 变化通知 | `RemotePluginPage.test.tsx`（过滤、同一窗口的突发合并、切换复用）、`plugin-runtime/__tests__/remotePluginManagement.test.ts`（轻量载荷、无授权副作用）；间隔分布的持续通知、慢请求下最终读到最后一次变化，现有测试未覆盖 |
 
 ## 9. 不制造共享追加点
 

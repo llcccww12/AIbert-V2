@@ -21,7 +21,7 @@
  *   原用户消息（防重复工具副作用）。
  */
 
-import { UPSTREAM_OVERLOAD_REASON } from '@cindy/maker-core';
+import { UPSTREAM_OVERLOAD_REASON } from '@aibert/maker-core';
 import { classifyTurnOverload } from '../../goal-host/usageLimit.js';
 import { readImRuntimePorts } from './runtimePorts.js';
 import { interruptedTurnResumeDelayMs } from '../../maker-ipc/interruptedTurnAutoResume.js';

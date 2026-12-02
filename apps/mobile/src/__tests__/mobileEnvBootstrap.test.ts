@@ -13,7 +13,7 @@ const roots: string[] = [];
 // 2026-07 端点清单重构后,.env 必填键收缩为构建身份 + 本区/对端清单自举基址;
 // 业务端点初值 dev 走仓内 config/endpoint.json,不再进 .env 必填集。
 const productionEnv = {
-  EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn',
+  EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn',
   EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: 'https://hotfix.example.invalid/app',
   EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL:
     'https://hotfix-peer.example.invalid/app',
@@ -44,7 +44,7 @@ describe('mobile simulator env bootstrap', () => {
       join(mobileDir, '.env'),
       [
         '# local overrides',
-        'EXPO_PUBLIC_CINDY_AUTH_REGION=global',
+        'EXPO_PUBLIC_AIBERT_AUTH_REGION=global',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL=',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL=',
         'EXPO_PUBLIC_LOGIN_SCENARIO=providers:email-only',
@@ -60,7 +60,7 @@ describe('mobile simulator env bootstrap', () => {
       'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL',
       'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL',
     ]);
-    expect(env.EXPO_PUBLIC_CINDY_AUTH_REGION).toBe('global');
+    expect(env.EXPO_PUBLIC_AIBERT_AUTH_REGION).toBe('global');
     expect(env.EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL).toBe(
       productionEnv.EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL,
     );
@@ -76,7 +76,7 @@ describe('mobile simulator env bootstrap', () => {
     writeFileSync(
       join(mobileDir, '.env'),
       [
-        'EXPO_PUBLIC_CINDY_AUTH_REGION=',
+        'EXPO_PUBLIC_AIBERT_AUTH_REGION=',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL=""',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL=""',
         '',
@@ -94,13 +94,13 @@ describe('mobile simulator env bootstrap', () => {
     // 回归:真实仓库 eas.json production env 只有 REGION(清单基址在私有端点配置里)。
     // .env 必填 key 都有真实值时不应再要求 defaults 齐备(曾出现「第二次运行必炸」)。
     const mobileDir = createMobileFixture({
-      production: { env: { EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn' } },
+      production: { env: { EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn' } },
     });
     writeEnvExample(mobileDir);
     writeFileSync(
       join(mobileDir, '.env'),
       [
-        'EXPO_PUBLIC_CINDY_AUTH_REGION=global',
+        'EXPO_PUBLIC_AIBERT_AUTH_REGION=global',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL=https://hotfix.user.example.com/app',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL=https://hotfix-peer.user.example.com/app',
         'EXPO_PUBLIC_CINDY_AUTH_BASE_URL=https://auth.user.example.com',
@@ -115,7 +115,7 @@ describe('mobile simulator env bootstrap', () => {
     const env = readEnvMap(join(mobileDir, '.env'));
 
     expect(result.addedKeys).toEqual([]);
-    expect(env.EXPO_PUBLIC_CINDY_AUTH_REGION).toBe('global');
+    expect(env.EXPO_PUBLIC_AIBERT_AUTH_REGION).toBe('global');
     expect(env.EXPO_PUBLIC_CINDY_AUTH_BASE_URL).toBe('https://auth.user.example.com');
   });
 
@@ -125,7 +125,7 @@ describe('mobile simulator env bootstrap', () => {
     writeFileSync(
       join(mobileDir, '.env'),
       [
-        'EXPO_PUBLIC_CINDY_AUTH_REGION="global"',
+        'EXPO_PUBLIC_AIBERT_AUTH_REGION="global"',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL="https://hotfix.custom.example.invalid/app"',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL="https://hotfix-peer.custom.example.invalid/app"',
         '',
@@ -136,7 +136,7 @@ describe('mobile simulator env bootstrap', () => {
     const env = readEnvMap(join(mobileDir, '.env'));
 
     expect(result.addedKeys).toEqual([]);
-    expect(env.EXPO_PUBLIC_CINDY_AUTH_REGION).toBe('"global"');
+    expect(env.EXPO_PUBLIC_AIBERT_AUTH_REGION).toBe('"global"');
     expect(env.EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL).toBe(
       '"https://hotfix.custom.example.invalid/app"',
     );
@@ -147,12 +147,12 @@ describe('mobile simulator env bootstrap', () => {
 
   it('accepts complete existing env when the inherited EAS profile omits the manifest base', () => {
     const mobileDir = createMobileFixture({
-      production: { env: { EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn' } },
+      production: { env: { EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn' } },
     });
     writeFileSync(
       join(mobileDir, '.env'),
       [
-        'EXPO_PUBLIC_CINDY_AUTH_REGION=global',
+        'EXPO_PUBLIC_AIBERT_AUTH_REGION=global',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL=https://hotfix.global.example.invalid/app',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL=https://hotfix.cn.example.invalid/app',
         '',
@@ -163,7 +163,7 @@ describe('mobile simulator env bootstrap', () => {
 
     expect(result.addedKeys).toEqual([]);
     expect(readEnvMap(join(mobileDir, '.env'))).toMatchObject({
-      EXPO_PUBLIC_CINDY_AUTH_REGION: 'global',
+      EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global',
       EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: 'https://hotfix.global.example.invalid/app',
       EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL:
         'https://hotfix.cn.example.invalid/app',
@@ -172,12 +172,12 @@ describe('mobile simulator env bootstrap', () => {
 
   it('synchronizes both region keys when a local dev command selects a region', () => {
     const mobileDir = createMobileFixture({
-      production: { env: { EXPO_PUBLIC_CINDY_AUTH_REGION: 'cn' } },
+      production: { env: { EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn' } },
     });
     writeFileSync(
       join(mobileDir, '.env'),
       [
-        'EXPO_PUBLIC_CINDY_AUTH_REGION=cn',
+        'EXPO_PUBLIC_AIBERT_AUTH_REGION=cn',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL=https://hotfix.cn.example.invalid/app',
         'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL=https://hotfix.global.example.invalid/app',
         '',
@@ -214,7 +214,7 @@ function writeEnvExample(mobileDir: string) {
   writeFileSync(
     join(mobileDir, '.env.example'),
     [
-      'EXPO_PUBLIC_CINDY_AUTH_REGION=cn',
+      'EXPO_PUBLIC_AIBERT_AUTH_REGION=cn',
       'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL=',
       'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL=',
       '',

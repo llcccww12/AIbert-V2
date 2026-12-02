@@ -2,7 +2,7 @@
  * scheduler/_enums.ts
  *
  * Shared zod enum tuples (single source of truth for tool input schemas).
- * Mirror the literal-union types in `@cindy/maker-scheduler` types.ts.
+ * Mirror the literal-union types in `@aibert/maker-scheduler` types.ts.
  *
  * EFFORT: 与 maker-core Effort 一致 —
  *   `['minimal','low','medium','high','xhigh','max','ultra']`(max/ultra 见 issue #352)。
@@ -15,4 +15,4 @@ export const SCHEDULE_AGENT_KIND = [...AGENT_KIND, 'acp'] as const;
 export const EFFORT = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'] as const;
 export const SCHEDULE_STATUS = ['active', 'paused', 'expired'] as const;
 export const EXECUTION_MODE = ['agent', 'script'] as const;
-export { SCRIPT_CAPABILITIES as SCRIPT_CAPABILITY } from '@cindy/maker-scheduler';
+export { SCRIPT_CAPABILITIES as SCRIPT_CAPABILITY } from '@aibert/maker-scheduler';

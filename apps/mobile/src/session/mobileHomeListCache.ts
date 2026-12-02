@@ -1,9 +1,9 @@
 import { projectAliasesForCache } from './remoteProjectAliases';
-import { cachedProjectAliases, projectAliasesForSessionList } from '@cindy/maker-shared/project-alias-sync';
+import { cachedProjectAliases, projectAliasesForSessionList } from '@aibert/maker-shared/project-alias-sync';
 import { normalizeHomeDisplayOrder, type HomeDisplayOrder } from './homeProjectOrder';
 import { parseTaskCompanion, parseTaskTeammate } from './teammateTaskSource';
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
-import { normalizeTaskTags } from '@cindy/maker-shared';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
+import { normalizeTaskTags } from '@aibert/maker-shared';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { RemoteSession } from '@/session/types';
 import { normalizeRemoteMoney } from '@/session/remoteMoney';
@@ -36,7 +36,7 @@ const HOME_LIST_PERSIST_DEBOUNCE_MS = 1200;
 export interface CachedHomeDeviceSnapshot {
   deviceId: string;
   deviceName: string;
-  projectAliases?: import('@cindy/maker-shared/project-alias-sync').CachedProjectAliases;
+  projectAliases?: import('@aibert/maker-shared/project-alias-sync').CachedProjectAliases;
   sessions: RemoteSession[];
 }
 

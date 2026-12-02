@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Bell, BellRing, ChevronRight, CircleDot, GitPullRequest, MessagesSquare, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { prStatusKey, prStatusQuery, type PrIdentity } from '@cindy/maker-shared';
+import { prStatusKey, prStatusQuery, type PrIdentity } from '@aibert/maker-shared';
 import {
   botGroupCodeRefLabel,
   botGroupThreadActivityAt,
@@ -15,7 +15,7 @@ import {
   isBotGroupThreadActionable,
   pickBotGroupThreadDisplayRefs,
   type BotGroupThreadFilter,
-} from '@cindy/maker-shared/botGroupPresentation';
+} from '@aibert/maker-shared/botGroupPresentation';
 import { useIsDarkMode } from '@/components/markdown/useIsDarkMode';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl, type SegmentedOption } from '@/components/ui/segmented-control';

@@ -25,7 +25,7 @@ const utilityModuleUrl = pathToFileURL(
 const tsxLoader = createRequire(import.meta.url).resolve('tsx');
 
 beforeEach(async () => {
-  root = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-docs-writer-'));
+  root = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aibert-docs-writer-'));
   cleanup.push(root);
 });
 
@@ -129,7 +129,7 @@ describe('docs output cwd-bound writer', () => {
       runDocsOutputWriteForTest(await request('report.bin', 'two', false), root),
     ).rejects.toMatchObject({ code: 'FILE_EXISTS' });
     expect(await fs.promises.readFile(path.join(root, 'report.bin'), 'utf8')).toBe('one');
-    expect((await fs.promises.readdir(root)).some((name) => name.includes('.cindy-docs-'))).toBe(
+    expect((await fs.promises.readdir(root)).some((name) => name.includes('.aibert-docs-'))).toBe(
       false,
     );
   });
@@ -149,7 +149,7 @@ describe('docs output cwd-bound writer', () => {
       runDocsOutputWriteForTest(await request('report.bin', 'partial-data', false), root),
     ).rejects.toMatchObject({ code: 'ENOSPC' });
     await expect(fs.promises.stat(path.join(root, 'report.bin'))).rejects.toThrow();
-    expect((await fs.promises.readdir(root)).some((name) => name.includes('.cindy-docs-'))).toBe(
+    expect((await fs.promises.readdir(root)).some((name) => name.includes('.aibert-docs-'))).toBe(
       false,
     );
   });
@@ -165,7 +165,7 @@ describe('docs output cwd-bound writer', () => {
         runDocsOutputWriteForTest(await request('report.bin', 'not-published', false), root),
       ).rejects.toMatchObject({ code: 'ATOMIC_PUBLISH_UNSUPPORTED' });
       await expect(fs.promises.stat(path.join(root, 'report.bin'))).rejects.toThrow();
-      expect((await fs.promises.readdir(root)).some((name) => name.includes('.cindy-docs-'))).toBe(
+      expect((await fs.promises.readdir(root)).some((name) => name.includes('.aibert-docs-'))).toBe(
         false,
       );
     },
@@ -182,7 +182,7 @@ describe('docs output cwd-bound writer', () => {
     await fs.promises.writeFile(path.join(root, 'report.bin'), 'old');
     await runDocsOutputWriteForTest(await request('report.bin', 'new', true), root);
     expect(await fs.promises.readFile(path.join(root, 'report.bin'), 'utf8')).toBe('new');
-    expect((await fs.promises.readdir(root)).some((name) => name.includes('.cindy-docs-'))).toBe(
+    expect((await fs.promises.readdir(root)).some((name) => name.includes('.aibert-docs-'))).toBe(
       false,
     );
   });
@@ -199,7 +199,7 @@ describe('docs output cwd-bound writer', () => {
         runDocsOutputWriteForTest(await request('report.bin', 'new', true), root),
       ).rejects.toMatchObject({ code: 'ATOMIC_PUBLISH_UNSUPPORTED' });
       expect(await fs.promises.readFile(path.join(root, 'report.bin'), 'utf8')).toBe('old');
-      expect((await fs.promises.readdir(root)).some((name) => name.includes('.cindy-docs-'))).toBe(
+      expect((await fs.promises.readdir(root)).some((name) => name.includes('.aibert-docs-'))).toBe(
         false,
       );
     },
@@ -208,7 +208,7 @@ describe('docs output cwd-bound writer', () => {
   it('rejects a parent path rebound to an outside symlink before the final operation', async () => {
     const safe = path.join(root, 'safe');
     const moved = path.join(root, 'safe-original');
-    const outside = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-docs-outside-'));
+    const outside = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aibert-docs-outside-'));
     cleanup.push(outside);
     await fs.promises.mkdir(safe);
     const pending = await request('report.bin', 'blocked', false, safe);
@@ -227,7 +227,7 @@ describe('docs output cwd-bound writer', () => {
       for (const overwrite of [false, true]) {
         const safe = path.join(root, overwrite ? 'overwrite-safe' : 'create-safe');
         const moved = `${safe}-original`;
-        const outside = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'cindy-docs-outside-'));
+        const outside = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aibert-docs-outside-'));
         cleanup.push(outside);
         await fs.promises.mkdir(safe);
         if (overwrite) await fs.promises.writeFile(path.join(safe, 'report.bin'), 'old');

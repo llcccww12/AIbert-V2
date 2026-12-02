@@ -10,7 +10,7 @@ import {
   getModel,
   isModelSelectableForNewRoute,
   visibleModelUnion,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { ClaudeMark } from '@/components/icons/ClaudeMark';
 import { CodexMark } from '@/components/icons/CodexMark';

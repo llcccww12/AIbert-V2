@@ -2,21 +2,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { app } from 'electron';
-import { CLIENT_ENDPOINT_KEYS, type ClientEndpointMap } from '@cindy/maker-shared/client-endpoints';
-import type { VisiblePluginSummary } from '@cindy/plugin-protocol';
+import { CLIENT_ENDPOINT_KEYS, type ClientEndpointMap } from '@aibert/maker-shared/client-endpoints';
+import type { VisiblePluginSummary } from '@aibert/plugin-protocol';
 
 import {
   commitActiveAppSession,
   dataOwnerStorageKey,
 } from '../appSessionState.js';
-import { getGhostManager } from '../cindy-brain/index.js';
+import { getGhostManager } from '../plugin-runtime/index.js';
+import { PLUGIN_RUNTIME_DIR } from '../plugin-runtime/repoRoot.js';
 import { resetClientEndpointsForTest } from '../clientEndpointsService.js';
 import type { PluginMarketApi } from '../plugin-market/api.js';
 import { PluginMarketLedger } from '../plugin-market/ledger.js';
 import { PluginMarketService } from '../plugin-market/service.js';
 import { MarketSourceStore } from '../plugin-market/sources/store.js';
 
-const GHOST_ID = 'cindy-smoke-storage';
+const GHOST_ID = 'aibert-smoke-storage';
 const PLUGIN_ID = `c${'f'.repeat(24)}`;
 
 export interface PluginStorageSmokeResult {
@@ -41,7 +42,7 @@ function pluginSummary(): VisiblePluginSummary {
     ghostId: GHOST_ID,
     name: 'Plugin storage smoke',
     description: 'Packaged smoke fixture',
-    author: 'Cindy',
+    author: 'AIbert',
     scope: 'public',
     organizationId: null,
     defaultInstall: false,
@@ -68,7 +69,7 @@ export async function runPluginStorageSmoke(ownerId: string): Promise<PluginStor
     'owners',
     dataOwnerStorageKey(ownerId),
   );
-  const ghostDir = path.join(ownerRoot, 'cindy-brain', GHOST_ID);
+  const ghostDir = path.join(ownerRoot, PLUGIN_RUNTIME_DIR, GHOST_ID);
   const marketDir = path.join(ownerRoot, 'plugin-market');
   const ledgerPath = path.join(marketDir, 'ledger.v1.json');
   fs.mkdirSync(ghostDir, { recursive: true });
@@ -77,11 +78,11 @@ export async function runPluginStorageSmoke(ownerId: string): Promise<PluginStor
     path.join(ghostDir, 'ghost.json'),
     `${JSON.stringify({
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: GHOST_ID,
       name: 'Plugin storage smoke',
       description: 'Packaged smoke fixture',
-      author: 'Cindy',
+      author: 'AIbert',
       version: '1.0.0',
       kind: 'chip',
       entry: 'main.js',
@@ -108,7 +109,7 @@ export async function runPluginStorageSmoke(ownerId: string): Promise<PluginStor
   const ownerGhost = manager.list().find((ghost) => ghost.manifest.id === GHOST_ID) ?? null;
 
   // A passive snapshot must not translate temporary absence into an uninstall.
-  fs.renameSync(ghostDir, path.join(ownerRoot, 'cindy-brain', `.${GHOST_ID}-hidden`));
+  fs.renameSync(ghostDir, path.join(ownerRoot, PLUGIN_RUNTIME_DIR, `.${GHOST_ID}-hidden`));
   resetClientEndpointsForTest(endpointFixture());
   const api = {
     listAll: async () => ({ plugins: [pluginSummary()], removals: [] }),

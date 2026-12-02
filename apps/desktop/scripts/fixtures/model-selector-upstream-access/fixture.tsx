@@ -1,6 +1,6 @@
 import { mountPage, subscription } from '../../ui-page/harness';
 import { ModelSelector } from '../../../src/renderer/components/new-chat/ModelSelector';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 const EFFORTS = ['low', 'medium', 'high'];
 const upstreamAccess = { state: 'requires_application', reason: 'not_listed', applyUrl: 'https://console.example.com/#/work-orders/apply/22' };

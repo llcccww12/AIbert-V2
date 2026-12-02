@@ -4,7 +4,7 @@
  * desktop reads arrive as ports: the Codex auth adapter, the one-shot credential read, whether this
  * Codex agent is still the live one, and the account realm.
  */
-import type { AuthAdapter } from '@cindy/maker-core';
+import type { AuthAdapter } from '@aibert/maker-core';
 
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from '../../../desktop/src/main/appSessionState.js';
 

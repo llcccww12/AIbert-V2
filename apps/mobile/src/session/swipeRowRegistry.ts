@@ -1,4 +1,4 @@
-import { taskSnoozeUntil } from '@cindy/maker-shared/live-task-priority';
+import { taskSnoozeUntil } from '@aibert/maker-shared/live-task-priority';
 /**
  * 首页会话行滑动操作的纯逻辑层(刻意不依赖 react / react-native,便于 node 单测):
  *  - createSwipeRowRegistry:同一时间只允许一行处于滑开状态的互斥注册表;

@@ -5,16 +5,16 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
-import { AgentNetClient, openEncryptedMedia, uploadEncryptedMedia } from '@cindy/agent-net-relay/client';
-import { startAgentNetRelay } from '@cindy/agent-net-relay';
+import { AgentNetClient, openEncryptedMedia, uploadEncryptedMedia } from '@aibert/agent-net-relay/client';
+import { startAgentNetRelay } from '@aibert/agent-net-relay';
 import { expect, it, vi } from 'vitest';
-import { parseSharedTaskInvitation } from '@cindy/device-link';
+import { parseSharedTaskInvitation } from '@aibert/device-link';
 import { encodeAgentNetSharingInvitation, decodeAgentNetSharingInvitation, buildAgentNetSharingInvitation,
   parseAgentNetSharingInvitation, type AgentNetSharingInvitation } from '../sharingInvitation.js';
 import { toBase64Url, utf8 } from '../portableBytes.js';
 import { syncAgentNetSharingOrigins } from '../sharingOrigins.js';
-import { createPrivateNetwork, createDelegation, generateIdentity, issueCertificate, signature, verifyCertificate, verifySignature, verifyDelegation } from '@cindy/agent-net-relay';
-import { sharingOriginsPayload } from '@cindy/agent-net-protocol';
+import { createPrivateNetwork, createDelegation, generateIdentity, issueCertificate, signature, verifyCertificate, verifySignature, verifyDelegation } from '@aibert/agent-net-relay';
+import { sharingOriginsPayload } from '@aibert/agent-net-protocol';
 import { AgentNetSharingClient } from '../sharingClient.js';
 import { AgentNetSharingTransport } from '../sharingTransport.js';
 
@@ -171,7 +171,7 @@ it('creates, joins and revokes private shares using only the selected relay', as
       random: async () => randomBytes(18).toString('base64url') };
     const pending = await guest.request<{ id: string }>('/api/agent-net/sharing/transport', { method: 'POST', applicant,
       body: { kind: 'shared-task', resourceId: sharedTaskId, memberId, signingKey: transportIdentity.signingKey, transportKey: transportIdentity.transportKey } });
-    const listing = await member.request<{ delegationRequests: import('@cindy/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
+    const listing = await member.request<{ delegationRequests: import('@aibert/agent-net-protocol').DelegationRequest[] }>('GET', '/directory');
     const request = listing.delegationRequests.find(r => r.id === pending.id)!;
     const grant = await member.acceptDelegationRequest(request, () => undefined);
     const visiting = new AgentNetClient(relay.url, transportIdentity, bootstrap.ownerCertificate, bootstrap.rootPublicKey, grant);

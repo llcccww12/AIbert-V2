@@ -2,8 +2,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { GhostManifest } from '../../../shared/ghost.js';
-import { createNamespaceMigrationHost } from '../../cindy-brain/pluginNamespaceMigrationHost.js';
-import { type NamespaceClassification } from '../../cindy-brain/pluginNamespaceMigration.js';
+import { createNamespaceMigrationHost } from '../../plugin-runtime/pluginNamespaceMigrationHost.js';
+import { type NamespaceClassification } from '../../plugin-runtime/pluginNamespaceMigration.js';
 import { ghostManifestDigest, type PluginMarketInstallationRecord } from '../ledger.js';
 
 const manifest = {

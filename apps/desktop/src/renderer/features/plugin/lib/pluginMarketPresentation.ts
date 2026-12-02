@@ -5,8 +5,8 @@
  * public Plugin is installed by default is an installation policy, not a source.
  * An installed Ghost without a matching market record remains local.
  */
-import { pluginCatalogPublisherGroup } from '@cindy/plugin-protocol';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME, brandProductCopy } from '@cindy/maker-shared/branding';
+import { pluginCatalogPublisherGroup } from '@aibert/plugin-protocol';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME, brandProductCopy } from '@aibert/maker-shared/branding';
 import type { GhostInstallApproval } from '../../../../shared/ghost';
 import {
   createPluginLogicalIdentity,

@@ -3,7 +3,7 @@ import { MOBILE_TOOL_RESULT_BYTES, projectMobileMessagePage, projectMobileToolMe
 import { normalizeRemoteMessages } from '@/session/messageNormalize';
 import { fetchMobileToolInputDetail } from '@/session/messageToolPayloadProjection';
 import { remoteSessionStore } from '@/session/remoteSessionStore';
-import { readFailedImageDelivery, readToolProcessMedia, readToolProcessText } from '@cindy/maker-shared/tool-process-media';
+import { readFailedImageDelivery, readToolProcessMedia, readToolProcessText } from '@aibert/maker-shared/tool-process-media';
 import type { RemoteMessage } from '@/session/types';
 
 describe('Desktop tool projection consumed by Mobile', () => {
@@ -46,7 +46,7 @@ describe('Desktop tool projection consumed by Mobile', () => {
     };
     remoteSessionStore.setMessages(tool.sessionId, [input, summary]);
 
-    update({ ...summary, content: { text, cindy_process_media: media } });
+    update({ ...summary, content: { text, aibert_process_media: media } });
 
     const [normalized] = normalizeRemoteMessages(remoteSessionStore.getMessages(tool.sessionId));
     expect(readToolProcessMedia(normalized.secondaryBody)).toEqual(media);

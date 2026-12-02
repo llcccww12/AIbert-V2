@@ -32,12 +32,12 @@ import {
   type PresenceSnapshot,
   type RelayErrorCode,
   type RelayErrorPayload,
-} from '@cindy/device-link-protocol';
+} from '@aibert/device-link-protocol';
 import type { InvokeResultTransfer, InvokeTransferOptions } from './invokeTransfer.js';
 import { isProviderSharePeer as isProviderSharePeerLocal } from './providerSharePeer.js';
 import { isSharedTaskPeer as isSharedTaskPeerLocal } from './sharedTaskPeer.js';
 
-export { SHARED_TASK_RELAY_CAPABILITY, sharedTaskDeviceId, parseSharedTaskScope, type SharedTaskScope } from '@cindy/device-link-protocol';
+export { SHARED_TASK_RELAY_CAPABILITY, sharedTaskDeviceId, parseSharedTaskScope, type SharedTaskScope } from '@aibert/device-link-protocol';
 export { sharedTaskHostPeer, sharedTaskGuestPeer, isSharedTaskPeer, parseSharedTaskPeer } from './sharedTaskPeer.js';
 export type { SharedTaskPeer } from './sharedTaskPeer.js';
 export {
@@ -46,7 +46,7 @@ export {
   providerShareIdentifier,
   type ProviderShareEndpoint,
   type ProviderShareScope,
-} from '@cindy/device-link-protocol';
+} from '@aibert/device-link-protocol';
 export { providerShareHostPeer, providerShareGuestPeer, isProviderSharePeer, parseProviderSharePeer } from './providerSharePeer.js';
 export type { ProviderSharePeer } from './providerSharePeer.js';
 

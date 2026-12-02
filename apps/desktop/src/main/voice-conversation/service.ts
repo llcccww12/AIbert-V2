@@ -12,7 +12,7 @@ import {
   type AsrProvider,
   type AudioGate,
   type AudioTrace,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 import {
   voiceModelKey,
   type SpeechModelSelection,
@@ -105,11 +105,11 @@ export class VoiceConversationService {
       models(): VoiceConversationModel[];
       createDialogue?(
         selection: VoiceConversationStart,
-        emit: (record: import('@cindy/maker-core').VoiceCallRecord) => void,
+        emit: (record: import('@aibert/maker-core').VoiceCallRecord) => void,
         nativeResult?: (taskId: string, text: string) => void,
         nativeProgress?: (
           taskId: string,
-          progress: import('@cindy/maker-core').VoiceCallTaskProgress,
+          progress: import('@aibert/maker-core').VoiceCallTaskProgress,
         ) => boolean | void,
         locale?: string,
       ): CompanionCallDialogue;
@@ -364,7 +364,7 @@ export class VoiceConversationService {
   private createRealtimeSession(
     call: Call,
     selection: VoiceConversationStart & RealtimeVoiceSelection,
-    reference: string | import('@cindy/maker-core').NativeVoiceCallReference,
+    reference: string | import('@aibert/maker-core').NativeVoiceCallReference,
     assertCurrent: () => void,
   ): RealtimeVoiceSession {
     let session!: RealtimeVoiceSession;

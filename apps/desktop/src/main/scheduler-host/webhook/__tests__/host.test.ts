@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Schedule, Scheduler } from '@cindy/maker-scheduler';
+import type { Schedule, Scheduler } from '@aibert/maker-scheduler';
 import type { ScheduleWebhookRemoteDeps } from '../remote';
 
 // 测试价值
@@ -385,7 +385,7 @@ describe('ScheduleWebhookHost', () => {
     const onBatch = await startCloudHost();
     let timerSawStore: boolean | undefined;
     const decision = await admitTaskAction(
-      { sessionId: 'creator', server: 'cindy_scheduler', tool: 'schedule_create', args: {} },
+      { sessionId: 'creator', server: 'aibert_scheduler', tool: 'schedule_create', args: {} },
       { key: 'mid-turn', ownerInput: true, delegated: true, assertCurrent: async () => {} },
     );
     if (!decision.ok || !decision.run) throw new Error('expected the creating tool call to be admitted');

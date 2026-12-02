@@ -36,14 +36,14 @@ import { parseSessionModelChoice, type createSessionModelChoiceStore, type Sessi
 
 import { CredentialModeSwitchBusyError } from '../maker-host/credentialSwitchError.js';
 import { PROVIDER_GROUP_SUPERSEDED_ERROR } from '../provider-group/failurePolicy.js';
-import type { AgentKind, EngineKind } from '@cindy/maker-core';
+import type { AgentKind, EngineKind } from '@aibert/maker-core';
 import {
   CONTROLLER_CAPABILITY_PLUGIN_ENGINE_SWITCH_INTENT_V1,
   isSharedTaskPeer,
   parseProviderSharePeer,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { createIpcError, isIpcError } from '../../shared/ipc-errors.js';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import { deviceLinkInvokeControllerSupports, getDeviceLinkInvokeContext, isDeviceLinkInvoke, readDeviceLinkModelSelectionOrigin, runOutsideDeviceLinkInvokeContext } from '../device-link/invoke-context.js';
 import { parseOrcaRemoteLead } from '../../shared/orcaRemoteWorker.js';
 import { isProviderShareAgentDeviceId } from '../../shared/providerShare.js';

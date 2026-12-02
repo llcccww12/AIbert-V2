@@ -1,4 +1,4 @@
-import { pluginSourceTooltip } from '@cindy/maker-shared/mcp-apps';
+import { pluginSourceTooltip } from '@aibert/maker-shared/mcp-apps';
 /**
  * plugin-view —— 右侧栏里承载插件页面的页签(全局页签,不跟对话)。
  *
@@ -12,7 +12,7 @@ import { pluginSourceTooltip } from '@cindy/maker-shared/mcp-apps';
  */
 
 import { Puzzle } from 'lucide-react';
-import { PluginUiView } from '@/cindy-brain/PluginUiView';
+import { PluginUiView } from '@/plugin-runtime/PluginUiView';
 import { getApprovedGhostHostUi } from '../../../../../shared/ghost';
 import type { TFunction } from 'i18next';
 
@@ -20,10 +20,10 @@ import {
   GhostChipPanelBody,
   GhostPanelError,
   GhostWebviewBody,
-} from '@/cindy-brain/ghostPanelBody';
-import { useGhostRuntimeState } from '@/cindy-brain/runtimeStates';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
-import { MAIN_VIEW_ICONS, mainViewIconName } from '@/cindy-brain/mainViewIcons';
+} from '@/plugin-runtime/ghostPanelBody';
+import { useGhostRuntimeState } from '@/plugin-runtime/runtimeStates';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
+import { MAIN_VIEW_ICONS, mainViewIconName } from '@/plugin-runtime/mainViewIcons';
 import type { InstalledGhost } from '../../../../../shared/ghost';
 import { installedGhostStoragePart } from '../../../../../shared/pluginIdentity';
 import {

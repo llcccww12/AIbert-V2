@@ -1,7 +1,7 @@
-import manifest from '../../../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/host-ui/ghost.json';
+import manifest from '../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/host-ui/ghost.json';
 import type { InstalledGhost } from '../../../src/shared/ghost';
 import { pluginUiInterestKey, type PluginUiInterest, type PluginUiStateChange } from '../../../src/shared/pluginUi';
-import { PluginUiBody, PluginUiMenu, PluginUiProvider, PluginUiSlot, PluginUiWorkdirButton, usePluginUiMessageCandidates } from '../../../src/renderer/cindy-brain/PluginUiContributions';
+import { PluginUiBody, PluginUiMenu, PluginUiProvider, PluginUiSlot, PluginUiWorkdirButton, usePluginUiMessageCandidates } from '../../../src/renderer/plugin-runtime/PluginUiContributions';
 import { Button } from '../../../src/renderer/components/ui/button';
 import { MessageActionBar } from '../../../src/renderer/components/chat/MessageActionBar';
 import { AppFrame, mountPage } from '../../ui-page/harness';

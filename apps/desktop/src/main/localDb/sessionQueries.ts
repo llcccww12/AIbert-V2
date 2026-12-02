@@ -1,5 +1,5 @@
 import { historyCompanionJson, parseHistoryCompanion } from './historyCompanion';
-import { normalizeTaskTags } from '@cindy/maker-shared';
+import { normalizeTaskTags } from '@aibert/maker-shared';
 /** Shared database reads for local IPC, remote IPC and internal callers. */
 import { and, desc, eq, inArray, isNotNull, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { DbClient } from './client/DbClient';

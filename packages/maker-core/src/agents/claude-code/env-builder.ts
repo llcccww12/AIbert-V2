@@ -165,7 +165,7 @@ export const SENSITIVE_ANTHROPIC_ENV_KEYS = [
   'CLAUDE_CONFIG_DIR',
   // 凭证库定位:CLI 用它(而不是 CLAUDE_CONFIG_DIR)算钥匙串条目名。设了就盖过配置目录,
   // 设成空串还会回到默认条目 —— 继承残留会让「供应商内订阅账号」的会话读到默认登录,
-  // 或让默认账号读到别人的登录。Cindy 从不写它。
+  // 或让默认账号读到别人的登录。AIbert 从不写它。
   'CLAUDE_SECURESTORAGE_CONFIG_DIR',
   // host 接管标记:非订阅会话由 buildClaudeEnv 显式写 '1';继承来的残留(终端里的 cc
   // 会话跑 dev)会让订阅会话的 CLI 不读自己的登录凭证,而 SDK merge 只能覆盖、删不掉。
@@ -336,7 +336,7 @@ const CLAUDE_FAMILY_MARKERS = ['claude', 'fable'] as const;
  *
  * ## 为什么要关
  *
- * 「在 cap 之内」是靠**模型名里有没有那三个词**判定的。Cindy 的 fp 路由在 CC 眼里是
+ * 「在 cap 之内」是靠**模型名里有没有那三个词**判定的。AIbert 的 fp 路由在 CC 眼里是
  * firstParty,而经它路由的非 Claude 模型(`gpt-5.6-sol[1m]` 等)名字里三个词都没有,于是
  * 被判成「超过 opus」→ 静默改判成 Opus。实测:GPT 会话里 8 次 Explore 派发,3 次没带
  * `model` 参数的全部打到 `claude-opus-5[1m]`,跨了供应商与计费(另 5 次调用时显式写了
@@ -375,7 +375,7 @@ export function shouldDisableExploreInheritCap(activeModel: string | undefined):
  * 把 Explore inherit-cap 开关写进(或移出) env 字典。
  *
  * - `if-undefined`:spawn 用。behaviorFlags / 用户显式设的值优先,只在键缺失时注入 `'1'`。
- * - `replace`:本机热切跨策略时用。只动 Cindy 注入的 `'1'` / 缺省,不碰显式覆盖(如 `'0'`)。
+ * - `replace`:本机热切跨策略时用。只动 AIbert 注入的 `'1'` / 缺省,不碰显式覆盖(如 `'0'`)。
  */
 export function applyExploreInheritCapEnv(
   env: Record<string, string>,
@@ -395,7 +395,7 @@ export function applyExploreInheritCapEnv(
   else delete env[EXPLORE_INHERIT_CAP_DISABLE_ENV];
 }
 
-/** Cindy 可改写的 cap 开关是否与目标模型失配。显式覆盖(非 `'1'`)视为用户钉死,不算失配。 */
+/** AIbert 可改写的 cap 开关是否与目标模型失配。显式覆盖(非 `'1'`)视为用户钉死,不算失配。 */
 export function exploreInheritCapEnvNeedsSync(
   env: Record<string, string>,
   activeModel: string | undefined,

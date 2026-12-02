@@ -1,4 +1,4 @@
-import type { PluginPageAsset, PluginPageDocument } from "@cindy/device-link";
+import type { PluginPageAsset, PluginPageDocument } from "@aibert/device-link";
 
 export interface PageConfig {
   document: PluginPageDocument;

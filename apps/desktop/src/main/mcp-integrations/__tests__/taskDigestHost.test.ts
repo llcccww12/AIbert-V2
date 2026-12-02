@@ -20,7 +20,7 @@ vi.mock('../../maker-ipc/sessionLastExchange.js', () => ({ lastExchange: () => (
 vi.mock('../remoteChatHistory.js', () => ({ readChatHistoryMessages: async () => ({ ok: false }) }));
 import { createTaskDigestReader } from '../taskDigest.js';
 import { createDesktopTaskDigestDeps, type DesktopTaskDigestHost } from '../taskDigestHost.js';
-import { DL_HISTORY_MESSAGES_CHANNEL } from '@cindy/device-link';
+import { DL_HISTORY_MESSAGES_CHANNEL } from '@aibert/device-link';
 import { AgentInputCoordinator } from '../../maker-ipc/agent-input-coordinator.desktop.js';
 import { createInputEnqueueHarness, createInputStopHarness } from '../../maker-ipc/__tests__/inputEnqueueHarness.js';
 import { resolveSessionQueueCounts } from '../../maker-ipc/sessionQueueInspection.js';

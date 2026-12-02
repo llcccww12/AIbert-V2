@@ -37,7 +37,7 @@
 | New JS OTA on **older native binary** (pre-full-duplex) | New Desktop | Any | `isMobileVoiceCallAudioSupported()` detects missing native `enqueuePlayback`/`stopPlayback` methods and surfaces a clear upgrade prompt (`unsupported_native`) without breaking dictation or crashing. |
 | New Mobile | **Older Desktop** (without `DL_VOICE_CALL_CHANNEL`) | Any | Older Desktop rejects with `CHANNEL_NOT_ALLOWED`; Mobile classifies as `unsupported_host` and prompts the user to update Desktop. |
 | Older Mobile | New Desktop | Any | Older Mobile never invokes `DL_VOICE_CALL_CHANNEL`; zero impact on existing sessions or dictation. |
-| Any | New Desktop | **Unupgraded Self-Hosted Relay** | Relay forwards opaque `invoke` / `push` envelopes blindly without channel inspection; verified via `@cindy/device-link-relay` `interop`. |
+| Any | New Desktop | **Unupgraded Self-Hosted Relay** | Relay forwards opaque `invoke` / `push` envelopes blindly without channel inspection; verified via `@aibert/device-link-relay` `interop`. |
 
 ## Cold-Update Boundary & Rollout Order
 

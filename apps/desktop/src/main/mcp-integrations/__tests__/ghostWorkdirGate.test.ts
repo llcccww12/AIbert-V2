@@ -20,20 +20,20 @@ import { withPluginPageTicket, consumePluginPageTicket, restorePluginPageSession
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { AttachmentGrantDeps } from '../../cindy-brain/attachmentGrant';
+import type { AttachmentGrantDeps } from '../../plugin-runtime/attachmentGrant';
 import type {
   GhostSetupEnsureRequest,
   GhostSetupEnsureResult,
-} from '../../cindy-brain/ghostSetupCoordinator';
+} from '../../plugin-runtime/ghostSetupCoordinator';
 import { t } from '../../i18n.desktop';
-import { Session } from '@cindy/maker-core';
+import { Session } from '@aibert/maker-core';
 import { resolveGhostFsSessionSnapshot } from '../../maker-ipc/ghostFsSessionSnapshot';
 import { createIpcError } from '../../../shared/ipc-errors';
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity';
 import type { CindyGhostsHostDeps } from '../ghost.desktop';
-import type { GhostInstallConsentPrompt } from '../../cindy-brain/ghostInstallConsent';
+import type { GhostInstallConsentPrompt } from '../../plugin-runtime/ghostInstallConsent';
 import { beginHeadlessGhostSetupTurn } from '../ghostSetupInteractionSurface';
-import { STARTUP_GHOST_TOOLS_OWNER_KEY } from '../../cindy-brain/startupGhostTool';
+import { STARTUP_GHOST_TOOLS_OWNER_KEY } from '../../plugin-runtime/startupGhostTool';
 import type { InstalledGhost, GhostSetupAssessment } from '../../../shared/ghost';
 
 const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'ghost-workdir-gate-'));
@@ -121,7 +121,7 @@ vi.mock('../../instance-runtime/config.js', () => ({ getInstanceConfig: instance
 const callCindyMediaMock = vi.fn();
 const callEvaluateMock = vi.fn();
 const readEvaluationImageFileMock = vi.fn();
-vi.mock('../../cindy-evaluate/runtime.js', () => ({ callEvaluate: callEvaluateMock, readEvaluationImageFile: readEvaluationImageFileMock }));
+vi.mock('../../evaluations/runtime.js', () => ({ callEvaluate: callEvaluateMock, readEvaluationImageFile: readEvaluationImageFileMock }));
 const dirDepositMock = vi.fn(() => ({ ok: true, receipt: { token: 'dir-ticket' } }));
 const saveDepositMock = vi.fn(() => ({ ok: true, receipt: { token: 'save-ticket' } }));
 const liveGrantStateMock = vi.fn();
@@ -159,8 +159,8 @@ vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: logInfoMock, warn: logWarnMock, error: () => {}, debug: () => {} }),
 }));
 // Claude 走建线闭包 ctx；Codex / Pi 用此 mock 模拟 HTTP bridge 的 ALS 恢复。
-vi.mock('@cindy/mcps', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/mcps')>();
+vi.mock('@aibert/mcps', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/mcps')>();
   return {
     resolveLiziMcpSessionContext: actual.resolveLiziMcpSessionContext,
     authorizedSessionPathStillBound: actual.authorizedSessionPathStillBound,
@@ -212,7 +212,7 @@ const sessionSnapshotMock = vi.fn(async (): Promise<{
   planModeEnabled: false,
   remoteHostId: null,
 }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   connectGhostGithubAccount: githubConnectMock,
   getGhostManager: () => ({ list: listInstalledMock,
     findInstalledInstance: findInstalledInstanceMock,
@@ -231,38 +231,38 @@ vi.mock('../../cindy-brain/index.js', () => ({
   isGhostAvailableForActiveSession: activeSessionAvailableMock,
   getGhostHandoffStore: () => handoffHolder.store,
 }));
-vi.mock('../../cindy-brain/ghostSetupCoordinator.js', () => ({
+vi.mock('../../plugin-runtime/ghostSetupCoordinator.js', () => ({
   getGhostSetupCoordinator: () => ({
     ensureReady: ensureReadyMock,
   }),
 }));
 // 以下依赖在本测试路径上不会被触达,但 import 副作用重,一律断开。
-vi.mock('../../cindy-brain/attachmentGrant.js', async (importOriginal) => ({
-  ...await importOriginal<typeof import('../../cindy-brain/attachmentGrant.js')>(),
+vi.mock('../../plugin-runtime/attachmentGrant.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../plugin-runtime/attachmentGrant.js')>(),
   grantAttachmentsToGhost: grantAttachmentsMock,
   MAX_GRANT_ATTACHMENTS: 4,
   MAX_GRANT_ONLY_ATTACHMENTS: 32,
 }));
-vi.mock('../../cindy-brain/dirDeposit.js', () => ({
+vi.mock('../../plugin-runtime/dirDeposit.js', () => ({
   collectDirFiles: () => ({ ok: true, files: [], totalBytes: 0 }),
   getDirDepositVault: () => ({ deposit: dirDepositMock }),
   getSaveDepositVault: () => ({ deposit: saveDepositMock }),
   isPathInsideDir: () => false,
   isDepositExcludedFileName: (name: string) => name === '.env' || name.startsWith('.env.'),
 }));
-vi.mock('../../cindy-brain/ghostGrantConfirmBridge.js', () => ({
+vi.mock('../../plugin-runtime/ghostGrantConfirmBridge.js', () => ({
   getGhostGrantConfirmBridge: () => ({ request: confirmRequestMock }),
 }));
-vi.mock('../../cindy-brain/ghostLocalPathGrant.js', () => ({
+vi.mock('../../plugin-runtime/ghostLocalPathGrant.js', () => ({
   classifyLocalAttachmentPath: classifyLocalAttachmentPathMock,
 }));
-vi.mock('../../cindy-brain/cardService.js', () => ({ withCardToken: (r: unknown) => r }));
-vi.mock('../../cindy-brain/forge.js', () => ({
+vi.mock('../../plugin-runtime/cardService.js', () => ({ withCardToken: (r: unknown) => r }));
+vi.mock('../../plugin-runtime/forge.js', () => ({
   FORGE_GUIDE: 'guide',
   packGhostDir: packGhostDirMock,
   scaffoldGhostDir: scaffoldGhostDirMock,
 }));
-vi.mock('../../cindy-brain/forgePackStaging.js', () => ({
+vi.mock('../../plugin-runtime/forgePackStaging.js', () => ({
   completeForgePackStaging: completeForgePackStagingMock,
   getForgePackStagingController: () => ({
     consume: publishTicketConsumeMock,
@@ -280,19 +280,19 @@ vi.mock('../../plugin-publisher/host.js', () => ({
   startPluginPublish: startPluginPublishMock,
 }));
 // Existing cases classify through the mock below; only handoff routing reads non-media extensions.
-vi.mock('../../cindy-media/blobStore.desktop.js', () => ({ mimeForExt: (ext: string) => (['.csv', ''].includes(ext) ? null : 'image/png') }));
-vi.mock('../../cindy-media/ledger.js', () => ({
+vi.mock('../../local-media/blobStore.desktop.js', () => ({ mimeForExt: (ext: string) => (['.csv', ''].includes(ext) ? null : 'image/png') }));
+vi.mock('../../local-media/ledger.js', () => ({
   hasRef: ledgerHasRefMock,
   hasGhostToolGrant: ledgerHasGhostToolGrantMock,
   addRef: ledgerAddRefMock,
 }));
-vi.mock('../../cindy-media/invocationService.js', () => ({
+vi.mock('../../local-media/invocationService.js', () => ({
   callCindyMedia: callCindyMediaMock,
 }));
 // Image ingestion has its own publishImage tests; keep this permission-gate
 // fixture isolated from the real blob store and database dependency graph.
-vi.mock('../../cindy-media/publishImage.js', () => ({ publishImage: vi.fn() }));
-vi.mock('../../cindy-media/attachmentGrantGate.js', () => ({ chatAttachmentOrigin: vi.fn() }));
+vi.mock('../../local-media/publishImage.js', () => ({ publishImage: vi.fn() }));
+vi.mock('../../local-media/attachmentGrantGate.js', () => ({ chatAttachmentOrigin: vi.fn() }));
 vi.mock('../ghostAttachmentResolve.js', () => ({
   resolveGhostAttachmentUrl: resolveGhostAttachmentUrlMock,
 }));
@@ -311,11 +311,11 @@ vi.mock('../../plugin-contributions/prepared.js', () => ({
 }));
 
 const { authorizeDesktopSessionPath, getCindyGhostsMcpDeps, getGhostRosterPrompt, setPageControlGhostProvider } = await import('../ghost.desktop');
-const { createCindyGhostsMcpServer, handleGhostList, handleGhostInfo, handleGhostCall, handleGhostManual } = await import('cindy-tools');
-const chatAttachments = await import('../../cindy-media/chatAttachments');
+const { createAIbertGhostsMcpServer, handleGhostList, handleGhostInfo, handleGhostCall, handleGhostManual } = await import('aibert-tools');
+const chatAttachments = await import('../../local-media/chatAttachments');
 const { setGhostDisabledForWorkdir, listDisabledGhostIdsForWorkdir, isGhostDisabledForWorkdir } =
-  await import('../../cindy-brain/ghostWorkdirPrefs');
-import type { LiziMcpSessionContext } from '@cindy/mcps';
+  await import('../../plugin-runtime/ghostWorkdirPrefs');
+import type { LiziMcpSessionContext } from '@aibert/mcps';
 
 function chipGhost(
   id: string,
@@ -585,7 +585,7 @@ describe('Forge session workdir gate', () => {
         isCurrent: () => !!snapshot && !snapshot.planModeEnabled && snapshot.isCurrent?.() === true };
     });
     packGhostDirMock.mockResolvedValue({ ok: true, buf: Buffer.from('packed'),
-      cindyPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
+      aibertPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
       manifest: { id: 'demo', name: 'Demo', version: '1.0.0' } });
     const deps = makeDeps('pi');
     const invoke = () => operation === 'forgeScaffold'
@@ -627,13 +627,13 @@ describe('Forge session workdir gate', () => {
     packGhostDirMock.mockResolvedValueOnce({
       ok: true,
       buf: Buffer.from('packed'),
-      cindyPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
+      aibertPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
       manifest: { id: 'demo', name: 'Demo', version: '1.0.0' },
     });
     const result = await makeDeps().forgePack({ dir: path.join(WORKDIR, 'plugin-src') });
     expect(result).toMatchObject({
       ok: true,
-      cindyPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
+      aibertPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
     });
     if (!result.ok) throw new Error('default pack unexpectedly failed');
     expect(result).not.toHaveProperty('publishToken');
@@ -643,11 +643,11 @@ describe('Forge session workdir gate', () => {
 
   it('installs only through the explicit Forge install method and binds the packed bytes', async () => {
     const bytes = Buffer.from('packed');
-    const cindyPath = path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy');
+    const aibertPath = path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy');
     packGhostDirMock.mockResolvedValueOnce({
       ok: true,
       buf: bytes,
-      cindyPath,
+      aibertPath,
       manifest: { id: 'demo', name: 'Demo', version: '1.0.0' },
     });
 
@@ -655,7 +655,7 @@ describe('Forge session workdir gate', () => {
       dir: path.join(WORKDIR, 'plugin-src'),
     });
 
-    expect(forgeInstallPackageMock).toHaveBeenCalledWith(cindyPath, {
+    expect(forgeInstallPackageMock).toHaveBeenCalledWith(aibertPath, {
       isCurrent: expect.any(Function),
       ghostId: 'demo',
       packageSha256: createHash('sha256').update(bytes).digest('hex'),
@@ -677,7 +677,7 @@ describe('Forge session workdir gate', () => {
     packGhostDirMock.mockResolvedValueOnce({
       ok: true,
       buf: Buffer.from('packed'),
-      cindyPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
+      aibertPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
       manifest: { id: 'demo', name: 'Demo', version: '1.0.0' },
     });
     forgeInstallPackageMock.mockImplementationOnce(() => waiting);
@@ -694,7 +694,7 @@ describe('Forge session workdir gate', () => {
     packGhostDirMock.mockResolvedValueOnce({
       ok: true,
       buf: Buffer.from('packed'),
-      cindyPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
+      aibertPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
       manifest: { id: 'demo', name: 'Demo', version: '1.0.0' },
     });
 
@@ -712,7 +712,7 @@ describe('Forge session workdir gate', () => {
     packGhostDirMock.mockResolvedValueOnce({
       ok: true,
       buf: Buffer.from('packed'),
-      cindyPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
+      aibertPath: path.join(WORKDIR, 'plugin-src', 'demo-1.0.0.cindy'),
       manifest: { id: 'demo', name: 'Demo', version: '1.0.0' },
     });
     const result = await makeDeps().forgePack({
@@ -827,7 +827,7 @@ describe('Forge session workdir gate', () => {
       }),
     ).resolves.toMatchObject({ ok: true });
     expect(scaffoldGhostDirMock).toHaveBeenCalledWith(
-      expect.objectContaining({ minCindyVersion: '2.3.4' }),
+      expect.objectContaining({ minHostVersion: '2.3.4' }),
       expect.any(Object),
     );
   });
@@ -835,15 +835,15 @@ describe('Forge session workdir gate', () => {
   // Production tool entry must select the published UI floor on dev builds, while
   // keeping the existing no-UI version policy unchanged. Minimal input: withUi in 0.0.0.
   it.each([undefined, '0.1.122-beta', '0.1.122-beta.1', '0.1.122', '0.1.121-beta', '0.1.121', '0.1.120'])(
-    'resolves the optional UI scaffold floor for %s', async minCindyVersion => {
+    'resolves the optional UI scaffold floor for %s', async minHostVersion => {
       appVersionMock.mockReturnValue('0.0.0');
-      const response = await makeDeps().forgeScaffold({ dir: path.join(WORKDIR, 'new-plugin'), template: 'plain', id: 'new-plugin', name: 'New plugin', withUi: true, minCindyVersion });
-      if (minCindyVersion === '0.1.120' || minCindyVersion === '0.1.121-beta' || minCindyVersion === '0.1.121') {
+      const response = await makeDeps().forgeScaffold({ dir: path.join(WORKDIR, 'new-plugin'), template: 'plain', id: 'new-plugin', name: 'New plugin', withUi: true, minHostVersion });
+      if (minHostVersion === '0.1.120' || minHostVersion === '0.1.121-beta' || minHostVersion === '0.1.121') {
         expect(response).toMatchObject({ ok: false, errorCode: 'INVALID_INPUT' });
         expect(scaffoldGhostDirMock).not.toHaveBeenCalled();
       } else {
         expect(response).toMatchObject({ ok: true });
-        expect(scaffoldGhostDirMock).toHaveBeenCalledWith(expect.objectContaining({ withUi: true, minCindyVersion: minCindyVersion ?? '0.1.122-beta' }), expect.any(Object));
+        expect(scaffoldGhostDirMock).toHaveBeenCalledWith(expect.objectContaining({ withUi: true, minHostVersion: minHostVersion ?? '0.1.122-beta' }), expect.any(Object));
       }
     },
   );
@@ -867,11 +867,11 @@ describe('Forge session workdir gate', () => {
         template: 'plain',
         id: 'new-plugin',
         name: 'New plugin',
-        minCindyVersion: '1.4.0',
+        minHostVersion: '1.4.0',
       }),
     ).resolves.toMatchObject({ ok: true });
     expect(scaffoldGhostDirMock).toHaveBeenCalledWith(
-      expect.objectContaining({ minCindyVersion: '1.4.0' }),
+      expect.objectContaining({ minHostVersion: '1.4.0' }),
       expect.any(Object),
     );
 
@@ -882,7 +882,7 @@ describe('Forge session workdir gate', () => {
         template: 'plain',
         id: 'new-plugin',
         name: 'New plugin',
-        minCindyVersion: '1.4.0-beta.1',
+        minHostVersion: '1.4.0-beta.1',
       }),
     ).resolves.toMatchObject({ ok: false, errorCode: 'INVALID_INPUT' });
     expect(scaffoldGhostDirMock).not.toHaveBeenCalled();
@@ -893,7 +893,7 @@ describe('Forge session workdir gate', () => {
         template: 'plain',
         id: 'new-plugin',
         name: 'New plugin',
-        minCindyVersion: '0.0.0',
+        minHostVersion: '0.0.0',
       }),
     ).resolves.toMatchObject({ ok: false, errorCode: 'INVALID_INPUT' });
     expect(scaffoldGhostDirMock).not.toHaveBeenCalled();
@@ -927,7 +927,7 @@ describe('Forge workdir-out permission path', () => {
     return {
       ok: true as const,
       buf: Buffer.from('packed'),
-      cindyPath: path.join(sourceDir, 'demo-1.0.0.cindy'),
+      aibertPath: path.join(sourceDir, 'demo-1.0.0.cindy'),
       manifest: { id: 'demo', name: 'Demo', version: '1.0.0' },
     };
   }
@@ -1055,7 +1055,7 @@ describe('Forge workdir-out permission path', () => {
     ).resolves.toMatchObject({ ok: true });
     expect(confirmRequestMock).not.toHaveBeenCalled();
     expect(scaffoldGhostDirMock).toHaveBeenCalledWith(
-      expect.objectContaining({ minCindyVersion: '2.3.4' }),
+      expect.objectContaining({ minHostVersion: '2.3.4' }),
       expect.objectContaining({
         sessionWorkdir: localWorkdir,
         allowOutsideWorkdir: true,
@@ -1123,7 +1123,7 @@ describe('Forge workdir-out permission path', () => {
       makeDeps('pi', 'forge-install-current').forgeInstall({ dir: sourceDir }),
     ).resolves.toMatchObject({ ok: true });
     expect(forgeInstallPackageMock).toHaveBeenCalledWith(
-      packedOk().cindyPath,
+      packedOk().aibertPath,
       expect.objectContaining({
         ghostId: 'demo',
         isCurrent,
@@ -1166,7 +1166,7 @@ describe('session path authorization for docs/computer', () => {
       sessionInstanceId: 's1-instance',
       workingDir: WORKDIR,
       path: outsidePath,
-      toolName: 'cindy-docs',
+      toolName: 'aibert-docs',
       operation: 'write',
     }, liveGrantStateMock)).resolves.toEqual({ allowed: true, isCurrent });
     expect(confirmRequestMock).not.toHaveBeenCalled();
@@ -1188,12 +1188,12 @@ describe('session path authorization for docs/computer', () => {
       sessionInstanceId: 's1-instance',
       workingDir: WORKDIR,
       path: outsidePath,
-      toolName: 'cindy-docs',
+      toolName: 'aibert-docs',
       operation: 'write',
     }, liveGrantStateMock)).resolves.toEqual({ allowed: true, isCurrent });
     expect(reviewAction).toHaveBeenCalledOnce();
     const reviewed = reviewAction.mock.calls[0]?.[0];
-    expect(reviewed?.description).toContain('cindy-docs');
+    expect(reviewed?.description).toContain('aibert-docs');
     expect(reviewed?.description).toContain('"operation":"write"');
     expect(confirmRequestMock).not.toHaveBeenCalled();
 
@@ -1220,7 +1220,7 @@ describe('session path authorization for docs/computer', () => {
       sessionInstanceId: 's1-instance',
       workingDir: WORKDIR,
       path: outsidePath,
-      toolName: 'cindy-docs',
+      toolName: 'aibert-docs',
       operation: 'write',
     }, liveGrantStateMock)).resolves.toEqual({ allowed: true, isCurrent });
     expect(confirmRequestMock).toHaveBeenCalledOnce();
@@ -1228,7 +1228,7 @@ describe('session path authorization for docs/computer', () => {
       's1',
       expect.objectContaining({
         lane: 'outside_workdir',
-        sourceTool: 'cindy-docs',
+        sourceTool: 'aibert-docs',
         operation: 'write',
       }),
     );
@@ -1239,7 +1239,7 @@ describe('session path authorization for docs/computer', () => {
       workingDir: WORKDIR,
       remoteHostId: 'ssh-1',
       path: outsidePath,
-      toolName: 'cindy-docs',
+      toolName: 'aibert-docs',
       operation: 'write',
     }, liveGrantStateMock)).resolves.toMatchObject({ allowed: false });
   });
@@ -1253,7 +1253,7 @@ describe('session path authorization for docs/computer', () => {
       sessionId: 's1',
       workingDir: WORKDIR,
       path: outsidePath,
-      toolName: 'cindy-docs',
+      toolName: 'aibert-docs',
       operation: 'write',
     }, liveGrantStateMock)).resolves.toMatchObject({ allowed: false });
     expect(confirmRequestMock).not.toHaveBeenCalled();
@@ -1277,7 +1277,7 @@ describe('session path authorization for docs/computer', () => {
       sessionInstanceId: 's1-instance',
       workingDir: WORKDIR,
       path: outsidePath,
-      toolName: 'cindy-docs',
+      toolName: 'aibert-docs',
       operation: 'write',
     }, liveGrantStateMock)).resolves.toMatchObject({ allowed: false });
     expect(confirmRequestMock).not.toHaveBeenCalled();
@@ -1711,7 +1711,7 @@ describe('花名册 / ghost_list 过滤', () => {
     expect(getGhostRosterPrompt({ workingDir: '' })).toBe('');
     alsSessionContextMock.mockReturnValue(undefined);
     const deps = getCindyGhostsMcpDeps();
-    const server = createCindyGhostsMcpServer(deps) as unknown as {
+    const server = createAIbertGhostsMcpServer(deps) as unknown as {
       _registeredTools: Record<string, { description?: string } | undefined>;
     };
     expect(server._registeredTools.ghost_list?.description).not.toContain('<ghost-roster>');
@@ -1727,7 +1727,7 @@ describe('花名册 / ghost_list 过滤', () => {
   it('system 花名册与 ghost_list 描述使用同一 JSONL 块', () => {
     const deps = makeDeps();
     const systemPrompt = getGhostRosterPrompt({ workingDir: WORKDIR });
-    const server = createCindyGhostsMcpServer(deps) as unknown as {
+    const server = createAIbertGhostsMcpServer(deps) as unknown as {
       _registeredTools: Record<string, { description?: string } | undefined>;
     };
     const listDescription = server._registeredTools.ghost_list?.description ?? '';
@@ -1831,11 +1831,11 @@ describe('花名册 / ghost_list 过滤', () => {
   });
 
   it.each([
-    ['cindy-helper', 'cindy_helper'],
-    ['cindy_helper', 'cindy_helper'],
-    ['cindy-scheduler', 'cindy_scheduler'],
-    ['cindy_scheduler', 'cindy_scheduler'],
-    ['cindy', 'cindy_helper'],
+    ['cindy-helper', 'aibert_helper'],
+    ['aibert_helper', 'aibert_helper'],
+    ['cindy-scheduler', 'aibert_scheduler'],
+    ['aibert_scheduler', 'aibert_scheduler'],
+    ['cindy', 'aibert_helper'],
   ])('ghost_info 对内置 MCP 名 %s 返回精准纠偏而非市场搜索', async (requestedId, expectedServer) => {
     const result = await makeDeps().getAwakeGhost(requestedId);
     expect(result).toEqual({
@@ -1972,7 +1972,7 @@ describe('Manual-only Ghost discovery and read gates', () => {
       });
       await expect(deps.getAwakeGhost('workflow-guide')).resolves.toEqual({ ok: true, ghost: ghosts[0] });
       const prompt = getGhostRosterPrompt({ workingDir: WORKDIR });
-      const server = createCindyGhostsMcpServer(deps) as unknown as {
+      const server = createAIbertGhostsMcpServer(deps) as unknown as {
         _registeredTools: Record<string, { description?: string }>;
       };
       const promptItems = prompt.split('\n').filter((line) => line.startsWith('{')).map((line) => JSON.parse(line));
@@ -3506,7 +3506,7 @@ describe('Host Auto review', () => {
     alsSessionContextMock.mockReturnValue({ agentKind: 'codex', workingDir: workspace,
       sessionId: `native-alias-${lane}`, sessionInstanceId: `native-alias-${lane}-instance` });
     sessionSnapshotMock.mockResolvedValue({ workingDir: workspace, permissionMode: 'auto', planModeEnabled: false, remoteHostId: null });
-    const actual = await vi.importActual<typeof import('../../cindy-brain/ghostLocalPathGrant')>('../../cindy-brain/ghostLocalPathGrant');
+    const actual = await vi.importActual<typeof import('../../plugin-runtime/ghostLocalPathGrant')>('../../plugin-runtime/ghostLocalPathGrant');
     classifyLocalAttachmentPathMock.mockImplementation(actual.classifyLocalAttachmentPath);
     const result = lane === 'forge'
       ? await deps.forgePack({ dir: alias })
@@ -3536,7 +3536,7 @@ describe('Host Auto review', () => {
       if (granting) current = false;
       return false;
     });
-    const actual = await vi.importActual<typeof import('../../cindy-brain/attachmentGrant')>('../../cindy-brain/attachmentGrant');
+    const actual = await vi.importActual<typeof import('../../plugin-runtime/attachmentGrant')>('../../plugin-runtime/attachmentGrant');
     grantAttachmentsMock.mockImplementationOnce((deps: AttachmentGrantDeps, params) => {
       granting = true;
       return actual.grantAttachmentsToGhost({ ...deps,
@@ -3718,7 +3718,7 @@ describe('Host Auto review', () => {
 
   // Regression: Guardian allowed screenshot delivery, then Cindy re-reviewed and blocked it.
   // Exercise the production handoff/media entries and count actual reviewer invocations.
-  it.each(['native', 'cindy'] as const)('%s owns file handoff and media approval exactly once', async (autoReviewOwner) => {
+  it.each(['native', 'aibert'] as const)('%s owns file handoff and media approval exactly once', async (autoReviewOwner) => {
     const file = path.join(outsideDir, 'single-review.png');
     fs.writeFileSync(file, 'png');
     let permissionMode = 'auto';
@@ -4340,14 +4340,14 @@ describe('「我的浏览器」取代插件自有页面工具', () => {
   });
 });
 
-describe('对话文件交接(cindy_handoff_files)', async () => {
+describe('对话文件交接(aibert_handoff_files)', async () => {
   // Rule: plugin-security-and-authoring.md §4 handoff + §5 compatibility red line.
   // Gap: non-media attachments had no host-owned reference path. Tier: unit through
   // callGhostTool with the real classifier and a real store under the temp userData.
-  const { GhostHandoffStore } = await import('../../cindy-brain/handoffStore');
+  const { GhostHandoffStore } = await import('../../plugin-runtime/handoffStore');
   const { classifyLocalAttachmentPath: realClassify } =
-    await vi.importActual<typeof import('../../cindy-brain/ghostLocalPathGrant')>('../../cindy-brain/ghostLocalPathGrant');
-  const handoffTool = { name: 'run', description: 'd', parameters: { type: 'object', properties: { cindy_handoff_files: { type: 'array' } } } };
+    await vi.importActual<typeof import('../../plugin-runtime/ghostLocalPathGrant')>('../../plugin-runtime/ghostLocalPathGrant');
+  const handoffTool = { name: 'run', description: 'd', parameters: { type: 'object', properties: { aibert_handoff_files: { type: 'array' } } } };
   let store: InstanceType<typeof GhostHandoffStore>;
   let root = 0;
   const useStore = (quota?: { files: number; bytes: number }) => {
@@ -4379,7 +4379,7 @@ describe('对话文件交接(cindy_handoff_files)', async () => {
 
     expect(result).toMatchObject({ ok: true });
     expect(confirmRequestMock).not.toHaveBeenCalled();
-    const [handed] = dispatchedArgs()!.cindy_handoff_files as Array<{ ref: string; name: string; size: number; sha256: string; createdAt: number; expiresAt: number }>;
+    const [handed] = dispatchedArgs()!.aibert_handoff_files as Array<{ ref: string; name: string; size: number; sha256: string; createdAt: number; expiresAt: number }>;
     expect(handed).toMatchObject({ name: 'a.csv', size: 3, sha256: createHash('sha256').update('a,b').digest('hex') });
     expect(handed!.expiresAt - handed!.createdAt).toBe(7 * 24 * 60 * 60_000);
     expect(dispatchedArgs()).not.toHaveProperty('attachments');
@@ -4405,8 +4405,8 @@ describe('对话文件交接(cindy_handoff_files)', async () => {
 
   // Compatibility: a same-name business parameter that is not the reserved array keeps its behaviour.
   it('ignores a same-name parameter that is not declared as an array', async () => {
-    listMock.mockReturnValue([chipGhost('art', ['tool'], { tools: [{ ...handoffTool, parameters: { type: 'object', properties: { cindy_handoff_files: { type: 'string' } } } }] })]);
-    const result = await makeDeps().callGhostTool({ ghostId: 'art', tool: 'run', args: { cindy_handoff_files: 'business' }, attachments: [csv('string.csv', 'x')] });
+    listMock.mockReturnValue([chipGhost('art', ['tool'], { tools: [{ ...handoffTool, parameters: { type: 'object', properties: { aibert_handoff_files: { type: 'string' } } } }] })]);
+    const result = await makeDeps().callGhostTool({ ghostId: 'art', tool: 'run', args: { aibert_handoff_files: 'business' }, attachments: [csv('string.csv', 'x')] });
     expect(result).toMatchObject({ ok: false, errorCode: 'ATTACHMENT_INVALID', message: expect.stringContaining('其它类型请改用 ghost_call 顶层 dir') });
     expect(await store.list('art')).toEqual([]);
   });
@@ -4486,7 +4486,7 @@ describe('对话文件交接(cindy_handoff_files)', async () => {
     });
     await makeDeps().callGhostTool({ ghostId: 'art', tool: 'run', args: {}, attachments: [file] });
     expect(confirmRequestMock).toHaveBeenCalledWith('s1', expect.objectContaining({ lane: 'handoff' }));
-    const [handed] = dispatchedArgs()!.cindy_handoff_files as Array<{ ref: string }>;
+    const [handed] = dispatchedArgs()!.aibert_handoff_files as Array<{ ref: string }>;
     const opened = await store.open('art', handed!.ref);
     expect(await opened!.file.readFile({ encoding: 'utf8' })).toBe('before');
     await opened!.file.close();
@@ -4623,7 +4623,7 @@ describe('对话文件交接(cindy_handoff_files)', async () => {
   // The reserved value is host-minted: a model-supplied one never reaches the plugin.
   it('strips a forged reserved argument when nothing is handed over', async () => {
     await makeDeps().callGhostTool({
-      ghostId: 'art', tool: 'run', args: { keep: 1, cindy_handoff_files: [{ ref: 'handoff:00000000-0000-4000-8000-000000000000' }] },
+      ghostId: 'art', tool: 'run', args: { keep: 1, aibert_handoff_files: [{ ref: 'handoff:00000000-0000-4000-8000-000000000000' }] },
     });
     expect(dispatchedArgs()).toEqual({ keep: 1 });
   });
@@ -4642,7 +4642,7 @@ it('does not couple ordinary desktop setup cards to a tool abort signal', async 
 // Unit regression: the image grant must survive file reading and subsequent quote/codec work.
 // Existing media-path tests only authorize path disclosure, not this later paid dispatch.
 it.each(['read', 'submit'])('retains evaluate image grants through %s and rejects revocation', async phase => {
-  const actual = await vi.importActual<typeof import('../../cindy-brain/ghostLocalPathGrant')>('../../cindy-brain/ghostLocalPathGrant');
+  const actual = await vi.importActual<typeof import('../../plugin-runtime/ghostLocalPathGrant')>('../../plugin-runtime/ghostLocalPathGrant');
   classifyLocalAttachmentPathMock.mockImplementation(actual.classifyLocalAttachmentPath);
   const file = path.join(outsideDir, 'evaluation.png');
   fs.writeFileSync(file, 'fixture');
@@ -4669,7 +4669,7 @@ it.each(['read', 'submit'])('retains evaluate image grants through %s and reject
 // Unit: use the canonical target for approval/read, and reject a symlink substituted
 // during the read. The earlier revocation test covered permission state, not path binding.
 it('binds evaluate image reads to the canonical file and rejects link substitution', async ({ skip }) => {
-  const actual = await vi.importActual<typeof import('../../cindy-brain/ghostLocalPathGrant')>('../../cindy-brain/ghostLocalPathGrant');
+  const actual = await vi.importActual<typeof import('../../plugin-runtime/ghostLocalPathGrant')>('../../plugin-runtime/ghostLocalPathGrant');
   classifyLocalAttachmentPathMock.mockImplementation(actual.classifyLocalAttachmentPath);
   const file = path.join(outsideDir, 'bound-evaluation.png');
   const alias = path.join(outsideDir, 'evaluation-alias.png');

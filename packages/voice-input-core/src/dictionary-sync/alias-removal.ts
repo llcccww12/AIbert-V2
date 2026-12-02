@@ -20,7 +20,7 @@ import {
   type SyncAliasState,
 } from "./types";
 
-const ALIAS_REMOVAL_KEY_PREFIX = "\u0000cindy-alias-removal-v1:";
+const ALIAS_REMOVAL_KEY_PREFIX = "\u0000aibert-alias-removal-v1:";
 
 export interface AliasRemovalMarker {
   aliasKey: string;

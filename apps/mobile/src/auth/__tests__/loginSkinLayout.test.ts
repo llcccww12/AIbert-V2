@@ -84,7 +84,7 @@ describe("loginSkin 750 stage 布局引擎", () => {
     const layout = resolveLoginStage(375, 667); // scale 0.5 → dh 1334
     expect(layout.designHeight).toBe(1334);
     // 立绘 599×720 @(75,60)(新稿 hero y=87,2026-07-27 用户拍板方案 B 再上移 27 避脸)
-    expectBox(layout.cindy, { x: 75, y: 60, w: 599, h: 720 });
+    expectBox(layout.mark, { x: 75, y: 60, w: 599, h: 720 });
     // slogan 可见图形框 = 容器 @(385,387) + vector(77.55,21.37);尺寸稿内未变
     expectBox(layout.slogan, { x: 462.55, y: 408.37, w: 254.01, h: 72.8 });
     // 字标图像框 = 主容器 @(35,422) + WORD_MARK 内字标 @(173,65) = (208,487),335×115
@@ -97,7 +97,7 @@ describe("loginSkin 750 stage 布局引擎", () => {
   it("长屏档 1624:新稿 figma 705:799 品牌簇 + 功能区落位逐字段命中(hero y=106,loginY 827)", () => {
     const layout = resolveLoginStage(375, 812); // scale 0.5 → dh 1624
     expect(layout.designHeight).toBe(1624);
-    expectBox(layout.cindy, { x: 0, y: 106, w: 750, h: 902 });
+    expectBox(layout.mark, { x: 0, y: 106, w: 750, h: 902 });
     // slogan 可见图形框 = 容器 @(362.57,545.32) + vector(82.33,22.68),269.66×77.29
     // (2026-07-27 用户审 demo 拍板:slogan 下移避脸,inner y 536.68 → 568,距字标 24px)
     expectBox(layout.slogan, { x: 444.9, y: 568, w: 269.66, h: 77.29 });
@@ -109,7 +109,7 @@ describe("loginSkin 750 stage 布局引擎", () => {
   it("两档间 lerp:designHeight=1479 中点全字段线性插值(含 loginY)", () => {
     const layout = resolveLoginStage(750, 1479); // scale 1 → dh 1479,t=0.5
     // 立绘 y 中点 = (60 + 106)/2(短屏档上移 27 后)
-    expectBox(layout.cindy, { x: 37.5, y: 83, w: 674.5, h: 811 });
+    expectBox(layout.mark, { x: 37.5, y: 83, w: 674.5, h: 811 });
     // slogan y 中点 = (408.37 + 568)/2(2026-07-27 LONG 档下移避脸后)
     expectBox(layout.slogan, { x: 453.725, y: 488.185, w: 261.835, h: 75.045 });
     expectBox(layout.word, { x: 195, y: 578.085, w: 361, h: 123.59 });
@@ -120,7 +120,7 @@ describe("loginSkin 750 stage 布局引擎", () => {
   it("两档外超长:designHeight clamp 1800 → t=1 长屏几何原样", () => {
     const layout = resolveLoginStage(750, 2400); // dh 2400 → clamp 1800
     expect(layout.designHeight).toBe(1800);
-    expectBox(layout.cindy, LOGIN_STAGE_LONG.cindy);
+    expectBox(layout.mark, LOGIN_STAGE_LONG.mark);
     expectBox(layout.slogan, LOGIN_STAGE_LONG.slogan);
     expectBox(layout.word, LOGIN_STAGE_LONG.word);
     expect(layout.loginY).toBe(LOGIN_STAGE_LONG.loginY);
@@ -131,7 +131,7 @@ describe("loginSkin 750 stage 布局引擎", () => {
     // loginY = min(622, 1000-640) = 360(未触顶,仍是 main 逐值行为)
     const layout = resolveLoginStage(750, 1000);
     expect(layout.loginY).toBe(360);
-    expectBox(layout.cindy, {
+    expectBox(layout.mark, {
       x: 211.51226158038146,
       y: 32.697547683923706,
       w: 326.43051771117164,
@@ -140,9 +140,9 @@ describe("loginSkin 750 stage 布局引擎", () => {
     // v 下限 0.25:dh=600 时 v=max(0.25, 0)=0.25,loginY=0
     const floor = resolveLoginStage(750, 600);
     expect(floor.loginY).toBe(0);
-    expectBox(floor.cindy, { x: 300, y: 15, w: 149.75, h: 180 });
+    expectBox(floor.mark, { x: 300, y: 15, w: 149.75, h: 180 });
     // 短屏表仍是压缩基准(锚定回归:防有人把基准换成 long 表)
-    expect(LOGIN_STAGE_SHORT.cindy).toEqual({ x: 75, y: 60, w: 599, h: 720 });
+    expect(LOGIN_STAGE_SHORT.mark).toEqual({ x: 75, y: 60, w: 599, h: 720 });
   });
 
   it("品牌簇不重叠不变式:字标框底不压面板顶、slogan 不压字标(两档)", () => {
@@ -229,15 +229,15 @@ describe("loginSkin 750 stage 布局引擎", () => {
 
   it("避脸不变式(2026-07-27 方案 B):短屏立绘上移 27 且可见发顶仍在 Status Bar 下沿之下", () => {
     // 上移量固定:稿值 87 → 60。像素级实测依据 = 上移后 dh ≤1450 全段 slogan ink ∩ 脸 = 0
-    expect(LOGIN_STAGE_SHORT.cindy.y).toBe(60);
+    expect(LOGIN_STAGE_SHORT.mark.y).toBe(60);
     // hero 资产(750×902)不透明内容起于 y=86(上方是透明留白),contain 缩放 720/902
-    const heroScale = LOGIN_STAGE_SHORT.cindy.h / 902;
-    const visibleHairTop = LOGIN_STAGE_SHORT.cindy.y + 86 * heroScale;
+    const heroScale = LOGIN_STAGE_SHORT.mark.h / 902;
+    const visibleHairTop = LOGIN_STAGE_SHORT.mark.y + 86 * heroScale;
     expect(visibleHairTop).toBeCloseTo(128.65, 2);
     // Status Bar 高 115.67(见 LOGIN_DELETION_BUBBLE 注释的同一权威值):发顶不侵入状态栏
     expect(visibleHairTop).toBeGreaterThan(115.67);
     // 长屏档立绘不跟着动(新稿实测值)
-    expect(LOGIN_STAGE_LONG.cindy.y).toBe(106);
+    expect(LOGIN_STAGE_LONG.mark.y).toBe(106);
   });
 });
 
@@ -301,16 +301,16 @@ describe("loginSkin §3.6 平板/横竖屏 surface 构图(PR4b Step 5b.3;adaptat
     [393, 852],
   ])("%i×%i 启动立绘按实际视口居中，字标与加载圈不越出屏幕", (width, height) => {
     const surface = resolveLoginSurface(width, height);
-    const { scale, splashOffset, cindy, word, spinner } = surface;
+    const { scale, splashOffset, mark, word, spinner } = surface;
     if (surface.mode === 'compact-wide') {
-      expect(surface.offsetY + cindy.y * scale).toBeGreaterThanOrEqual(0);
-      expect(surface.offsetY + (cindy.y + cindy.h) * scale).toBeLessThanOrEqual(height);
+      expect(surface.offsetY + mark.y * scale).toBeGreaterThanOrEqual(0);
+      expect(surface.offsetY + (mark.y + mark.h) * scale).toBeLessThanOrEqual(height);
       expect(surface.offsetY + (spinner.y + spinner.size) * scale).toBeLessThanOrEqual(height);
       return;
     }
     expect(surface.mode).toBe("phone");
-    const heroTop = (cindy.y + splashOffset) * scale;
-    const heroBottom = heroTop + cindy.h * scale;
+    const heroTop = (mark.y + splashOffset) * scale;
+    const heroBottom = heroTop + mark.h * scale;
     // splashOffset 取整最多产生半个设计像素误差。
     expect(Math.abs((heroTop + heroBottom) / 2 - height / 2)).toBeLessThanOrEqual(
       scale / 2,

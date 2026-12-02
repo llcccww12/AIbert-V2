@@ -1,5 +1,5 @@
-import type { HistoryMessageSource, HistoryViewSnapshot } from '@cindy/maker-shared/message-window';
-import { historyWorkSummaries, isHistoryCacheReceipt } from '@cindy/maker-shared/message-window';
+import type { HistoryMessageSource, HistoryViewSnapshot } from '@aibert/maker-shared/message-window';
+import { historyWorkSummaries, isHistoryCacheReceipt } from '@aibert/maker-shared/message-window';
 
 /** One eligibility rule for write admission, serialization and old cache reads. */
 export function currentRemoteHistoryDetails<T extends HistoryMessageSource>(snapshot: HistoryViewSnapshot<T>) {

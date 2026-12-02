@@ -149,7 +149,7 @@ Host 每次调用都重新读取本插件的模型设置，复用创建任务的
 `localDb/sessionOpening.openSession` 是普通新建任务的公共入口：模型准入、目录准备、Session 行构造与提交。
 普通新建任务 UI、`send_to_session` 新建、伙伴普通任务、插件普通任务和工作区创建均使用该入口。
 伙伴通过提交回调把 Session 与原有委派回执保存在同一个事务中；伙伴信号、卡片、超时及完成回报留在伙伴层。
-（2026-11-08 起 V2 不再适用：V1 委派已移除，伙伴用普通 `send_to_session` 开任务，宿主只另记「由这位伙伴开的」，见 [伙伴运行时](../product-rules/cindy-bots-runtime.md) §6.1。）
+（2026-11-08 起 V2 不再适用：V1 委派已移除，伙伴用普通 `send_to_session` 开任务，宿主只另记「由这位伙伴开的」，见 [伙伴运行时](../product-rules/bot-runtime.md) §6.1。）
 插件继续使用自己的持久操作回执。公共入口不认识伙伴／插件身份，不创建回叫任务。
 `sessionExecutionSelection` 复用普通模型能力及供应商校验；显式目录选项沿用 `appDefaultModelControl`。
 已有任务改模复用 `sessionControlService`，不另造运行时或供应商选择器。
@@ -252,7 +252,7 @@ Claude Code 适配层 `toSdkModelString` 会按目录窗口自动追加 `[1m]`�
 - 回执独立落库，区分任务、输入执行及原生执行代次；原生终态按 instanceId + generation 结算，不以 idle 或最后一条 assistant 消息猜测完成。
 - send 回执写入后，进入宿主派发前的检查拒绝可确定未发送，结算为 failed；进入派发后的异常仍为 reconciling，明确拒绝仍为 failed，已有原生进展优先。同 requestKey 只读取旧回执，权限恢复后需新 key 显式提交。若账号、归属或存储条件不再允许结算，调用仍拒绝并保留回执，不绕过权限门补写终态。
 - 读取限定于本插件创建的任务；返回消息 clientId。list/listRuns 按 (createdAt, id) 排序，现有回执 ID 游标在同插件与目标内解析，不再只按随机 UUID 排序。列表是分页查询，不是增量订阅；刷新应从首页重扫，不能把游标当永久同步水位（同毫秒追加、系统时钟回退或既有回执终态更新均需刷新）。
-- 插件创建的任务及其 Orca Worker 使用普通任务的 `cindy_helper` 能力面；`cindy_memory`（含 `session_search`）、`cindy_scheduler` 和 `cindy_slack` 也按普通任务的账号、对象归属及工具权限检查。任务创建来源不参与 Agent 工具授权；插件消息标签不额外收窄任务权限，原本要求用户当场输入的操作仍按通用规则判断。个人插件投稿同样沿当前任务权限档与账号身份检查。插件直接调用的 `cindy.tasks` 仍只能管理自己的任务，不能凭此接口读取或控制其他任务。
+- 插件创建的任务及其 Orca Worker 使用普通任务的 `aibert_helper` 能力面；`aibert_memory`（含 `session_search`）、`aibert_scheduler` 和 `aibert_slack` 也按普通任务的账号、对象归属及工具权限检查。任务创建来源不参与 Agent 工具授权；插件消息标签不额外收窄任务权限，原本要求用户当场输入的操作仍按通用规则判断。个人插件投稿同样沿当前任务权限档与账号身份检查。插件直接调用的 `cindy.tasks` 仍只能管理自己的任务，不能凭此接口读取或控制其他任务。
 - 账号数据工具仍在访问前和返回前复核任务与账号，缺少任务、账号变化或查询失败时拒绝，不伪装为空结果，也不回滚已经接受的外部写入。插件卸载或创建回执损坏只撤销插件继续调用自有任务接口的资格，不收窄保留任务内 Agent 的工具面，也不保证停止已接受执行。
 - 取消只撤回自己的排队输入或其原生重试别名；停止前在 Session 锁内再次核对执行身份与插件权限。
 - 请求跨账号切换后不能继续操作新账号数据库。禁用插件后不能继续发送或停止。
@@ -314,7 +314,7 @@ Claude Code 适配层 `toSdkModelString` 会按目录窗口自动追加 `[1m]`�
 
 服务、执行归属、权限入口、清单兼容、Worker 创建与释放均有定向回归。数据库迁移使用隔离临时数据库验证，不触碰真实用户数据库。完整 UI、真实 provider 执行和重启后的长期恢复仍需发布前验收；不能把模块测试通过解释为无人值守评测已完成。
 
-代码入口：`apps/desktop/src/main/maker-ipc/pluginTaskService.ts`、`pluginTaskStore.ts`、`sessionExecutionOwnership.ts`、`register.ts`；插件入口 `apps/desktop/src/main/cindy-brain/taskSlot.ts` 与 `apps/desktop/src/preload/ghostPreload.ts`。
+代码入口：`apps/desktop/src/main/maker-ipc/pluginTaskService.ts`、`pluginTaskStore.ts`、`sessionExecutionOwnership.ts`、`register.ts`；插件入口 `apps/desktop/src/main/plugin-runtime/taskSlot.ts` 与 `apps/desktop/src/preload/ghostPreload.ts`。
 
 ## 首次修改授权
 
@@ -403,7 +403,7 @@ DB 中下一条输入的 armed 值为 false 不代表原生执行已退出 Plan�
 
 ## 只读查看项目任务（增量接口，尚未发布）
 
-`cindy.observe` 的作者契约见 `FORGE_GUIDE` §4.11.8。入口 `observe-request` 在 `cindy-brain/index.ts` 守门，
+`cindy.observe` 的作者契约见 `FORGE_GUIDE` §4.11.8。入口 `observe-request` 在 `plugin-runtime/index.ts` 守门，
 请求解析在 `pluginObserveSlot.ts`，数据在 `maker-ipc/pluginObserveTasks.ts`。
 - 要求 `agent.observe: true`，不依赖 tasks；单列 `agent:observe`，需 Host receipt 的 `observeCapabilityApproved`。
   安装/更新只记录实际展示的确认；同能力更新保留批准，移除声明后不保留。首次调用经 `requestPluginTaskApproval(..., 'observe')` 复用既有确认。
@@ -418,7 +418,7 @@ DB 中下一条输入的 armed 值为 false 不代表原生执行已退出 Plan�
 
 ## 查看伙伴和状态（增量接口，尚未发布）
 
-`cindy.companions` 的作者契约见 `FORGE_GUIDE` §4.11.9。入口 `companions-request` 在 `cindy-brain/index.ts` 守门，
+`cindy.companions` 的作者契约见 `FORGE_GUIDE` §4.11.9。入口 `companions-request` 在 `plugin-runtime/index.ts` 守门，
 请求解析与推送合并在 `pluginCompanionSlot.ts`，数据在 `maker-ipc/pluginCompanionHost.ts`。
 - 要求 `agent.companions: true`，单列 `agent:companions`，需 Host receipt 的 `companionsCapabilityApproved`（`hasPluginCompanionsApproval`）。
   安装/更新只记录实际展示的确认；首次调用经 `requestPluginTaskApproval(..., 'companions')` 复用既有确认，
@@ -457,7 +457,7 @@ DB 中下一条输入的 armed 值为 false 不代表原生执行已退出 Plan�
 `list_teammates` 返回伙伴及保存的任务关系，`read_session_attachment` 按明确的本机任务、消息和附件序号读取已有宿主授权的 Cindy 媒体，或取用既有 grant / deposit / handoff 引用。
 历史 JSON 的 `files.path`、绝对路径、旧文件直读 URL 及跨电脑附件返回 `UNSUPPORTED_CAPABILITY`；不从历史路径创建新授权或交接副本，返回分块字节与摘要，不暴露宿主路径。
 媒体后续请求带回 `mediaHash`，复核当前插件的既有 grant 后，从总仓安全文件句柄只读取指定范围，不重复读取来源、计算整图摘要或入仓；未获 grant 的指纹不提供字节。
-完整历史导出由插件基于 `get_chat_history` 游标页组装。作者说明见[宿主工具调用](../../apps/desktop/resources/system-skills/cindy-plugin-creator/references/plugin-host-tools.md)。
+完整历史导出由插件基于 `get_chat_history` 游标页组装。作者说明见[宿主工具调用](../../apps/desktop/resources/system-skills/plugin-creator/references/plugin-host-tools.md)。
 消息与任务状态订阅使用 manifest 的 `subscribe.topics` 中的 `message` / `task-state`，由整体安装批准授予，不另存主题批准。
 宿主消息保存和生命周期状态变化走同一事件源；`task-state` 不发高频进度、活动或仅隐藏状态的变化。
 花名册变化时重建 `GhostTaskEventIndex`；热路径只访问该 topic 的订阅者，零订阅不读目录、投影正文或唤醒进程。

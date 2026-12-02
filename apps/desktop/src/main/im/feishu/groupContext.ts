@@ -13,15 +13,15 @@ import type {
   FeishuRecentChatMessage,
   IMAttachment,
   IMMessageEvent,
-} from '@cindy/im';
-import { GROUP_HISTORY_NOTE, quotedMessageNote } from '@cindy/im';
+} from '@aibert/im';
+import { GROUP_HISTORY_NOTE, quotedMessageNote } from '@aibert/im';
 
 import {
   createFenceNeutralizer,
   formatImHistoryTime,
   formatImHistoryTimeNote,
 } from '../shared/groupWindowCore';
-import { channelHistoryTime, CHANNEL_HISTORY_MAX_MESSAGES, CHANNEL_HISTORY_MAX_CHARS, CHANNEL_HISTORY_ATTACHMENT_TEXT_MAX_CHARS, truncateChannelHistory, selectChannelHistory } from '@cindy/slack-hook-protocol';
+import { channelHistoryTime, CHANNEL_HISTORY_MAX_MESSAGES, CHANNEL_HISTORY_MAX_CHARS, CHANNEL_HISTORY_ATTACHMENT_TEXT_MAX_CHARS, truncateChannelHistory, selectChannelHistory } from '@aibert/slack-hook-protocol';
 
 /** 每页条数 — 飞书 im.message.list 单页上限。 */
 export const HISTORY_PAGE_SIZE = 50;
@@ -380,7 +380,7 @@ export async function buildFeishuGroupContext(args: {
     '\n\n';
   return {
     prefix: buildPrefix(renderLines(true), missingHistoryImage && args.historyMediaToolsAvailable !== false
-      ? '用户问到未提供的图片时，可用 cindy_group_history 的 get_images 按原消息号尝试读取。'
+      ? '用户问到未提供的图片时，可用 aibert_group_history 的 get_images 按原消息号尝试读取。'
       : ''),
     displayPrefix: buildPrefix(renderLines(false)),
     contextAttachments,

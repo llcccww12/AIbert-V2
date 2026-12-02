@@ -406,13 +406,13 @@ describe('mobile:sim simulator choice', () => {
   });
 
   it('scopes simctl to the selected device set', () => {
-    expect(simctlArgs(cindy, ['launch', 'booted', 'com.xd.cindy'])).toEqual([
-      'simctl', '--set', cindy.path, 'launch', 'booted', 'com.xd.cindy',
+    expect(simctlArgs(cindy, ['launch', 'booted', 'com.aibert.mobile'])).toEqual([
+      'simctl', '--set', cindy.path, 'launch', 'booted', 'com.aibert.mobile',
     ]);
     expect(simctlArgs(system, ['list'])).toEqual(['simctl', 'list']);
     const run = vi.fn(() => '/cindy/Cindy.app');
-    getSimulatorAppContainer(run, null, 'com.xd.cindy', cindy);
-    expect(run).toHaveBeenCalledWith('xcrun', ['simctl', '--set', cindy.path, 'get_app_container', 'booted', 'com.xd.cindy', 'app']);
+    getSimulatorAppContainer(run, null, 'com.aibert.mobile', cindy);
+    expect(run).toHaveBeenCalledWith('xcrun', ['simctl', '--set', cindy.path, 'get_app_container', 'booted', 'com.aibert.mobile', 'app']);
   });
 
   it('stays on Cindy while it is idle and only leaves it for an exact UDID', () => {
@@ -535,7 +535,7 @@ describe('mobile:sim:whoami bundle identity', () => {
         env: expect.objectContaining({
           KEEP_ME: 'yes',
           CINDY_USE_LOCAL_REGION_CONFIG: '1',
-          EXPO_PUBLIC_CINDY_AUTH_REGION: region,
+          EXPO_PUBLIC_AIBERT_AUTH_REGION: region,
         }),
       }),
     );

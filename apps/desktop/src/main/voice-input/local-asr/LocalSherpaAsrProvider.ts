@@ -1,4 +1,4 @@
-import { pcm16ToFloat, type AsrEvent, type AsrProvider } from '@cindy/voice-input-core';
+import { pcm16ToFloat, type AsrEvent, type AsrProvider } from '@aibert/voice-input-core';
 
 import type { LocalAsrDecodeEngine } from './localAsrEngineHost.js';
 import { joinDecodedPieces, quietestCut } from './localAsrSegments.js';

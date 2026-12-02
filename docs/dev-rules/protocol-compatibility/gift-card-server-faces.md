@@ -9,7 +9,7 @@ model-access-server 的礼品卡接口在原有 `faceCode` / `faces` 之外追�
 `POST /api/gift-cards/preview` 与 `/redeem` 的 `card.face`、`GET /api/gift-cards/purchased` 每张卡的
 `face`；服务端不认识卡面代号时为 `null`。新卡面只在服务端登记，客户端不发版即可选、可画。
 
-解析在 `@cindy/maker-shared/gift-card`（`projectGiftCardFaceStyle`、`projectGiftCardFaceCatalog`），
+解析在 `@aibert/maker-shared/gift-card`（`projectGiftCardFaceStyle`、`projectGiftCardFaceCatalog`），
 Desktop Main 投影与 Mobile 共用：代号须与卡的 `faceCode` 一致；底图只收 https（本机 localhost 可为
 http），不收带账号密码的地址；印法须落在 1200×757 内，颜色为 `#RRGGBB`；名称 1–32 项、每项 1–40 字。
 不合法时只丢弃这一项卡面信息，卡与列表照常读出，绝不因卡面整页按坏响应处理。

@@ -12,7 +12,7 @@ import { isProviderShareMemberBudget } from '../../shared/providerShareBudget.js
 import { CONTROLLED_MODEL_CATALOG_CHANGED } from '../../shared/controlledModelCatalog.js';
 import { readMemberBudgetStatus, supportsMemberBudget } from './providerShareBudgetRuntime.js';
 import { isRemoteAgentLimitsPatch } from '../../shared/remoteAgentLimits.js';
-import { supportsSubscriptionFastPolicy, unifiedModelKeyId, type AgentKind } from '@cindy/model-providers';
+import { supportsSubscriptionFastPolicy, unifiedModelKeyId, type AgentKind } from '@aibert/model-providers';
 import { providerFastPolicy } from '../maker-host/provider-fast-policy-store.js';
 import { notifySubscriptionFastPolicyChanged } from '../maker-host/subscription-fast-policy.js';
 import { invalidateSharedProviderCatalogCache, notifyProviderShareCatalogChanged } from './dispatch.desktop.js';
@@ -24,7 +24,7 @@ import { remoteAgentLimitUsage, revalidateRemoteModelAccess } from './dispatch.d
  * Renderer 的命令通道。账号操作只接受本机应用窗口，不能经设备互联从别的电脑调用。
  */
 import { app, BrowserWindow, ipcMain, Notification } from 'electron';
-import { PROVIDER_MEDIA_FIELDS } from '@cindy/model-providers';
+import { PROVIDER_MEDIA_FIELDS } from '@aibert/model-providers';
 
 import {
   PROVIDER_SHARE_LINK_TTL_MS,
@@ -43,7 +43,7 @@ import {
   type ProviderShareFavoriteSource,
   type ProviderShareReceived,
   type ProviderShareReceivedCatalog,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import {
   PROVIDER_SHARE_IPC,
@@ -63,7 +63,7 @@ import { getAuthState, getDeviceId } from '../authManager.js';
 import { type ProviderShareInsights, parseProviderShareInsights, PROVIDER_SHARE_INSIGHTS_CHANNEL } from '../../shared/providerShareInsights.js';
 import { isProviderGroupProviderId } from '../../shared/providerGroup.js';
 import { pluginEngineKeyFromProviderId } from '../../shared/pluginEngines.js';
-import { getPluginHarnessRegistry, requestPluginHarnessRefresh } from '../cindy-brain/pluginHarnesses.js';
+import { getPluginHarnessRegistry, requestPluginHarnessRefresh } from '../plugin-runtime/pluginHarnesses.js';
 import { onPluginHarnessModelsChanged } from '../maker-host/acp-host.js';
 import { isPluginEngineOfferedToGuests } from '../maker-host/pluginEngineRemoteUse.js';
 import { onPluginEnginePrefsChanged } from '../maker-host/plugin-engine-prefs-store.js';

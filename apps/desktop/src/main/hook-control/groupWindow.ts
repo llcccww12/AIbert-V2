@@ -19,7 +19,7 @@
 
 import { desc, eq, ne, sql } from 'drizzle-orm';
 
-import type { GroupMessagePayload, TaskDispatchPayload } from '@cindy/slack-hook-protocol';
+import type { GroupMessagePayload, TaskDispatchPayload } from '@aibert/slack-hook-protocol';
 
 import {
   assembleGroupWindowContext,

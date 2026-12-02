@@ -107,28 +107,28 @@ describe('resolveIosSigningEnv（从 region JSON 的 iosSigning 取值,非机密
 
 describe('buildExportOptionsPlist', () => {
   it('含 development / manual / team / profile 映射', () => {
-    const plist = buildExportOptionsPlist({ teamId: 'TEAMID1234', bundleId: 'com.xd.cindycn', profileName: 'cindycn_dev' });
+    const plist = buildExportOptionsPlist({ teamId: 'TEAMID1234', bundleId: 'com.aibert.mobile.cn', profileName: 'cindycn_dev' });
     expect(plist).toContain('<string>development</string>');
     expect(plist).toContain('<string>manual</string>');
     expect(plist).toContain('<string>TEAMID1234</string>');
-    expect(plist).toContain('<key>com.xd.cindycn</key>');
+    expect(plist).toContain('<key>com.aibert.mobile.cn</key>');
     expect(plist).toContain('<string>cindycn_dev</string>');
   });
   it('传 signingCertificate 时钉死 export 证书', () => {
     const plist = buildExportOptionsPlist({
-      teamId: 'TEAMID1234', bundleId: 'com.xd.cindycn', profileName: 'cindycn_dev',
+      teamId: 'TEAMID1234', bundleId: 'com.aibert.mobile.cn', profileName: 'cindycn_dev',
       signingCertificate: 'Apple Development: Jane Doe (ABCD1234EF)',
     });
     expect(plist).toContain('<key>signingCertificate</key>');
     expect(plist).toContain('<string>Apple Development: Jane Doe (ABCD1234EF)</string>');
   });
   it('不传 signingCertificate 时输出不含该键(向后兼容)', () => {
-    const plist = buildExportOptionsPlist({ teamId: 'TEAMID1234', bundleId: 'com.xd.cindycn', profileName: 'cindycn_dev' });
+    const plist = buildExportOptionsPlist({ teamId: 'TEAMID1234', bundleId: 'com.aibert.mobile.cn', profileName: 'cindycn_dev' });
     expect(plist).not.toContain('signingCertificate');
   });
   it('signingCertificate 值做 XML 转义(意外特殊字符不产出坏 plist)', () => {
     const plist = buildExportOptionsPlist({
-      teamId: 'TEAMID1234', bundleId: 'com.xd.cindycn', profileName: 'cindycn_dev',
+      teamId: 'TEAMID1234', bundleId: 'com.aibert.mobile.cn', profileName: 'cindycn_dev',
       signingCertificate: 'Apple Development: A & B <Co> (ID)',
     });
     expect(plist).toContain('<string>Apple Development: A &amp; B &lt;Co&gt; (ID)</string>');
@@ -138,7 +138,7 @@ describe('buildExportOptionsPlist', () => {
   });
   it('传 method 时使用指定分发方式(纯构建 exportMethod 直通)', () => {
     const plist = buildExportOptionsPlist({
-      teamId: 'TEAMID1234', bundleId: 'com.xd.cindycn', profileName: 'cindycn_dist', method: 'enterprise',
+      teamId: 'TEAMID1234', bundleId: 'com.aibert.mobile.cn', profileName: 'cindycn_dist', method: 'enterprise',
     });
     expect(plist).toContain('<string>enterprise</string>');
     expect(plist).not.toContain('<string>development</string>');

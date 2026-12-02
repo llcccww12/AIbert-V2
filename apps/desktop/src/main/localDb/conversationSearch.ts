@@ -1,9 +1,9 @@
-import { matchesPluginSessionSource, parsePluginSessionSource } from '@cindy/maker-shared/mcp-apps';
+import { matchesPluginSessionSource, parsePluginSessionSource } from '@aibert/maker-shared/mcp-apps';
 import { PLUGIN_SESSION_SOURCE_SQL } from './sessionQueries.js';
-import { normalizeTaskTags } from '@cindy/maker-shared';
-import { matchExplicitConversationSearchText, parseConversationSearchQuery } from '@cindy/maker-shared/conversation-search';
+import { normalizeTaskTags } from '@aibert/maker-shared';
+import { matchExplicitConversationSearchText, parseConversationSearchQuery } from '@aibert/maker-shared/conversation-search';
 import { and, count, desc, eq, gte, inArray, isNull, ne, or, sql } from 'drizzle-orm';
-import { normalizeProjectOrderPath } from '@cindy/maker-shared/project-order-sync';
+import { normalizeProjectOrderPath } from '@aibert/maker-shared/project-order-sync';
 
 import type {
   ConversationSearchAgentFilter,

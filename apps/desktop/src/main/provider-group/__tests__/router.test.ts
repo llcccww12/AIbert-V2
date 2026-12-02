@@ -2,8 +2,8 @@
  * 组内电脑的运行数(provider-groups.md §5、§10)：分享来的电脑报来本账号在那台实际跑着几个(含不经组直接用的)，
  * 设置页与分配用同一个数，取它与经组计数中较大的。
  */
-import type { ProviderView } from '@cindy/model-providers';
-import type { RemoteAgentCaps } from '@cindy/device-link';
+import type { ProviderView } from '@aibert/model-providers';
+import type { RemoteAgentCaps } from '@aibert/device-link';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { normalizeProviderGroupConfig, type ProviderGroupConfig, type ProviderGroupMember } from '../../../shared/providerGroup';
@@ -13,11 +13,11 @@ import type { DeviceLinkDeviceView } from '../../../shared/deviceLinkIpc';
 import { createProviderGroupDirectory, type ProviderGroupDirectory, type ResolvedProviderGroupMember } from '../directory';
 import { createProviderGroupRouter, PROVIDER_GROUP_PICK_QUICK_MS, type ProviderGroupRouterDeps } from '../router';
 import { SHARED_GROUP_STATUS_CAPS_CACHE_MS, SHARED_GROUP_STATUS_TIMEOUT_MS } from '../sharedStatus';
-// The full @cindy/device-link barrel is not under test here. The reachable
+// The full @aibert/device-link barrel is not under test here. The reachable
 // router/directory modules use only these three real helpers; re-export the
 // real submodules so behavior stays real while the unexecuted client/relay
 // surface is not assembled for this file.
-vi.mock('@cindy/device-link', async () => {
+vi.mock('@aibert/device-link', async () => {
   const [providerGroup, providerShareCatalog, metadataContinuity] = await Promise.all([
     import('../../../../../../packages/device-link/src/providerGroup.js'),
     import('../../../../../../packages/device-link/src/providerShareCatalog.js'),

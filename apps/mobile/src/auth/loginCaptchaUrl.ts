@@ -1,4 +1,4 @@
-import { CAPTCHA_CHALLENGE_PAGE_PATH } from '@cindy/auth-client';
+import { CAPTCHA_CHALLENGE_PAGE_PATH } from '@aibert/auth-client';
 
 const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 const TURNSTILE_LOCAL_DOCUMENT_URLS = new Set(['about:blank', 'about:srcdoc']);

@@ -35,7 +35,7 @@ import {
 import { CodexResetAutoUse, DEFAULT_CODEX_RESET_AUTO_USE } from '../codexResetAutoUse';
 import { createCodexAccountUsageSnapshotReader } from '../codexAccountUsageRefresh';
 import { UsageLimitAutoResume } from '../../maker-ipc/usageLimitAutoResume';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 import type { CodexAccountUsagePayload } from '../../usageBroadcaster';
 import { readLegacySubscriptionQuota } from '../../subscription-accounts/legacyQuota';
 

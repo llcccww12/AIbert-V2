@@ -1,5 +1,5 @@
 import { withSessionRouteLock } from '../localDb/sessionRouteLock';
-import { formatTaskTopicTitle } from '@cindy/maker-shared/session-title';
+import { formatTaskTopicTitle } from '@aibert/maker-shared/session-title';
 import { imChannelDisplayName } from '../../shared/imMessageSource.js';
 import { createHookQuestionPublisher } from './questionPublisher';
 /**
@@ -37,7 +37,7 @@ import { createHookQuestionPublisher } from './questionPublisher';
  * 以 Slack 卡片呈现(允许一次/本对话总是允许/拒绝), 超时安全默认拒绝。
  */
 
-import type { HookMediaStore } from '../cindy-media/hookOutbox';
+import type { HookMediaStore } from '../local-media/hookOutbox';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
@@ -83,15 +83,15 @@ import {
   CHANNEL_HISTORY_MAX_MESSAGES,
   CHANNEL_HISTORY_ENTRY_MAX_CHARS,
   CHANNEL_HISTORY_ATTACHMENT_TEXT_MAX_CHARS,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 import {
   createTelegramMessageLifecycle,
   type StreamingProcessRecord,
   type TelegramMessageLifecycle,
-} from '@cindy/im';
-import type { SendOrigin } from '@cindy/maker-core';
+} from '@aibert/im';
+import type { SendOrigin } from '@aibert/maker-core';
 import type { ChannelTurnSource } from '../maker-ipc/channelTurnSignal.js';
-import type { AutoReviewQuotedMessage } from '@cindy/maker-shared/auto-review-intent';
+import type { AutoReviewQuotedMessage } from '@aibert/maker-shared/auto-review-intent';
 
 import { HOOK_CHAT_WORKSPACE_ALIAS } from '../../shared/hookControlIpc.js';
 import { captureImContext, type ImContextSnapshot } from '../../shared/imMessageSource.js';

@@ -3,7 +3,7 @@
  *
  * 两个消费方共用同一条进程链路(同一个 forge entry,pdfjs 只打包一份):
  *  - 'extract' : Reviewer 读 PDF 交付物的正文(有字符上限)。
- *  - 'inspect' : cindy_docs 的 inspect_pdf —— 出完 PDF 后回读结构做产出自检。
+ *  - 'inspect' : aibert_docs 的 inspect_pdf —— 出完 PDF 后回读结构做产出自检。
  */
 
 export interface ReviewPdfTextProcessResult {

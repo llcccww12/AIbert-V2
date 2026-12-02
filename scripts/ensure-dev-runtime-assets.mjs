@@ -29,8 +29,8 @@ import { buildTrackpad } from '../apps/desktop/native/trackpad/build.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 if (process.platform === 'darwin') {
-  buildDesktopBlur(path.join(ROOT, 'apps/desktop/resources/tools/desktop-blur/cindy-desktop-blur.node'));
-  buildTrackpad(path.join(ROOT, 'apps/desktop/resources/tools/trackpad/cindy-trackpad.node'));
+  buildDesktopBlur(path.join(ROOT, 'apps/desktop/resources/tools/desktop-blur/desktop-blur.node'));
+  buildTrackpad(path.join(ROOT, 'apps/desktop/resources/tools/trackpad/trackpad.node'));
 }
 const LFS_POINTER_HEADER = 'version https://git-lfs.github.com/spec/v1';
 const MIN_EXPECTED_BYTES = 1024;

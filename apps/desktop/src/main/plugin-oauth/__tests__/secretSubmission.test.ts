@@ -5,10 +5,10 @@ import type {
   GhostSetupAllowedAction,
   GhostSetupAssessment,
 } from '../../../shared/ghost.js';
-import { GhostSetupChangeBus } from '../../cindy-brain/ghostSetupChangeBus.js';
-import { GhostSetupCoordinator } from '../../cindy-brain/ghostSetupCoordinator.js';
-import { GhostSetupInteractionBridge } from '../../cindy-brain/ghostSetupInteractionBridge.js';
-import { executeGhostSetupInlineSubmission } from '../../cindy-brain/ghostSetupInlineExecutor.js';
+import { GhostSetupChangeBus } from '../../plugin-runtime/ghostSetupChangeBus.js';
+import { GhostSetupCoordinator } from '../../plugin-runtime/ghostSetupCoordinator.js';
+import { GhostSetupInteractionBridge } from '../../plugin-runtime/ghostSetupInteractionBridge.js';
+import { executeGhostSetupInlineSubmission } from '../../plugin-runtime/ghostSetupInlineExecutor.js';
 import { initializePluginOauthCards } from '../cards.js';
 import { assistPluginOauth } from '../controller.js';
 import {

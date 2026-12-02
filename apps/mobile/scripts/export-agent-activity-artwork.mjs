@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 const mobile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const desktop = path.resolve(mobile, '../desktop/native/agent-island');
 const helperSource = path.join(desktop, 'macos-agent-island-helper.swift');
-const widgetSource = path.join(desktop, 'live-activity/CindyAgentActivityWidget.swift');
+const widgetSource = path.join(desktop, 'live-activity/AIbertAgentActivityWidget.swift');
 const palette = fs.readFileSync(widgetSource, 'utf8');
 // Mobile uses the owner's selected Cindy character from the desktop catalog.
 const skin = 'cindy';

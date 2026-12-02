@@ -10,7 +10,7 @@
 > `apps/mobile/src/session/CloudCompanionScreen.tsx`、`apps/mobile/app/companions/cloud/**`
 
 > 修改伙伴的跨电脑身份、主力电脑、云端对话、切换电脑继续或相关 Chat Server 合同前必须先读本文。
-> 伙伴运行时其余规则见 [cindy-bots-runtime.md](cindy-bots-runtime.md)，群聊见 [bot-group-chat.md](bot-group-chat.md)。
+> 伙伴运行时其余规则见 [bot-runtime.md](bot-runtime.md)，群聊见 [bot-group-chat.md](bot-group-chat.md)。
 
 ## 1. 用户心智
 
@@ -92,7 +92,7 @@
 
 | 内容 | 云端键 | 说明 |
 |---|---|---|
-| 记忆 | `companion.memory.v1:<文件>`（沿用） | V2 读写项目记忆（与它的任务同一记忆范围），文件在伙伴项目里的 `.cindy/memory/`（cindy-bots-runtime.md §4「V2 伙伴的记忆在伙伴项目里」）；旧的伙伴 `memories/` 保留为 V1 存档、不再上传；搬进项目没走完（没有 `project-memory-move.json`）时也读项目外的旧位置，升级没走完（没有 `v2-migration.json`）时也读旧 `memories/`，都是项目优先，之前已上传的记忆不会被误判删除 |
+| 记忆 | `companion.memory.v1:<文件>`（沿用） | V2 读写项目记忆（与它的任务同一记忆范围），文件在伙伴项目里的 `.cindy/memory/`（bot-runtime.md §4「V2 伙伴的记忆在伙伴项目里」）；旧的伙伴 `memories/` 保留为 V1 存档、不再上传；搬进项目没走完（没有 `project-memory-move.json`）时也读项目外的旧位置，升级没走完（没有 `v2-migration.json`）时也读旧 `memories/`，都是项目优先，之前已上传的记忆不会被误判删除 |
 | 技能 | `companion.skill.v1:<slug>` 等（沿用） | 每次读写都按档案里的项目模式定位到项目 `.agents/skills`，不依赖内存登记 |
 | 规则 | `companion.project-rules.v1` = `{ content }` | 项目 `AGENTS.md`，超过 256 KB 不读（不上传也不墓碑）；接管时内容不同才写入并记一个项目版本（Git 快照）；墓碑不删本机规则 |
 | 自动化 | `companion.automation.v1:<configId>` = `{ config, paused, originDeviceId }` | `schedules.json` 每条一份，含暂停状态；接管时按 configId 幂等写入（相同不重写，含升级自建的 `teammate-memory-review`），再暂停/恢复到一致；墓碑删除本机同一条；带检查命令且来自别的电脑的先暂停；运行位置指向本机时改为本机；定义不合法的跳过、不拦接管 |

@@ -13,8 +13,8 @@
  * 错误码与用户可见文案不变，行为仍然 fail-closed、不改路由。
  */
 
-import { isByokProviderId } from '@cindy/model-providers';
-import { AgentStartupStoppedError, PiByomRouteAbsentError } from '@cindy/maker-core';
+import { isByokProviderId } from '@aibert/model-providers';
+import { AgentStartupStoppedError, PiByomRouteAbsentError } from '@aibert/maker-core';
 import type { IpcErrorCode } from '../../shared/ipc-errors.js';
 
 export type ColdPiRehydrationFailureCategory =

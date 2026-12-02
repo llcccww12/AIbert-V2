@@ -1,4 +1,4 @@
-import * as groupChatContract from '@cindy/maker-shared/botGroupChat';
+import * as groupChatContract from '@aibert/maker-shared/botGroupChat';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 const fixture = vi.hoisted(() => ({ download: vi.fn(), handle: vi.fn(), profiles: [] as unknown[], workspaces: new Map<string, unknown>() }));
 vi.mock('../../authManager.js', () => ({ getAccessToken: () => 'isolated-test-token', refresh: vi.fn(async () => true) }));

@@ -1,5 +1,5 @@
-import { certificatePayload, certificatePolicyValid, delegationPayload, delegationPolicyValid, type Delegation, type DeviceCertificate } from '@cindy/agent-net-protocol';
-import { fromBase64Url, utf8 } from '@cindy/agent-net/portable';
+import { certificatePayload, certificatePolicyValid, delegationPayload, delegationPolicyValid, type Delegation, type DeviceCertificate } from '@aibert/agent-net-protocol';
+import { fromBase64Url, utf8 } from '@aibert/agent-net/portable';
 import { mobileRelayAuthCrypto, rememberVerifiedSignature } from './relayAuthCrypto';
 export function verifyMobileAgentNetSignature(key: string, payload: string, signature: string): boolean {
   try { return mobileRelayAuthCrypto.ed25519Verify(fromBase64Url(key), utf8(payload), fromBase64Url(signature)); }

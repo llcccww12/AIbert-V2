@@ -7,7 +7,7 @@
  * 在 confirmed 后继续。
  */
 
-import { createDesktopOnlyConfirmationRequestId } from '../cindy-brain/desktopOnlyConfirmationProjection.js';
+import { createDesktopOnlyConfirmationRequestId } from '../plugin-runtime/desktopOnlyConfirmationProjection.js';
 import { MAKER_PUSH } from '../maker-ipc/channels';
 import { HOST_CONFIRM_TIMEOUT_MS } from '../maker-ipc/hostConfirmTiming.js';
 

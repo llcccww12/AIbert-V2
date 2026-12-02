@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { resolve } from 'node:path';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { sshModel, sshProvider } from '@/features/cc-agent/__tests__/sshModelFixtures';
 import { makerChatStore } from '@/lib/makerChatStore';
 import { ChatInput } from '../ChatInput';
@@ -56,7 +56,7 @@ vi.mock('@/voice-input/VoiceInputStatusNotice', () => ({ VoiceInputStatusNotice:
 vi.mock('@/voice-input/useVoiceInput', () => ({
   useVoiceInput: () => ({ state: 'idle', isListening: false, isBusy: false, start() {}, stop() {}, cancel() {} }),
 }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ useInstalledGhosts: () => [], readInstalledGhostsSnapshot: () => [] }));
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ useInstalledGhosts: () => [], readInstalledGhostsSnapshot: () => [] }));
 
 const noop = () => {};
 const attachmentState: ComponentProps<typeof ChatInput>['attachmentState'] = {

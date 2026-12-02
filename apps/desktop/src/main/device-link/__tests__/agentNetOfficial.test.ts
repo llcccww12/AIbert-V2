@@ -5,8 +5,8 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { generateKeyPairSync } from 'node:crypto';
-import { enrollmentPayload } from '@cindy/agent-net-protocol';
-import { issueCertificate, publicBytes, verifySignature } from '@cindy/agent-net-relay';
+import { enrollmentPayload } from '@aibert/agent-net-protocol';
+import { issueCertificate, publicBytes, verifySignature } from '@aibert/agent-net-relay';
 const state = vi.hoisted(() => ({
   subject: 'membership-a', scope: 'scope-a', base: 'https://agent-net.example.test', pending: false, unreadable: false,
   root: null as any, secrets: new Map<string, any>(), writes: [] as any[], requests: 0, bodies: [] as any[],

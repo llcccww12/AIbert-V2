@@ -62,7 +62,7 @@ esac`);
     fs.mkdirSync(path.join(app, 'resources/linux'), { recursive: true });
     fs.writeFileSync(path.join(app, 'Cindy'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     fs.writeFileSync(path.join(app, 'resources/app.asar'), 'synthetic app');
-    fs.writeFileSync(path.join(app, 'resources/linux-build-info'), `cindy-linux-v1\n${version}\n${arch}\n${region}\nCindy\n`);
+    fs.writeFileSync(path.join(app, 'resources/linux-build-info'), `cindy-linux-v1\n${version}\n${arch}\n${region}\nAIbert\n`);
     if (!legacy) for (const name of ['install-user.sh', 'register-desktop.sh']) {
       fs.copyFileSync(path.join(resources, name), path.join(app, 'resources/linux', name));
     }
@@ -110,8 +110,8 @@ esac`);
   await t.test('curl pipe, newest manifest on each invocation, two upgrades and idempotent repair', () => {
     const home = fixture('upgrade');
     const prefix = prefixFor(home);
-    fs.mkdirSync(path.join(home, '.config/CindyGlobal'), { recursive: true });
-    const data = path.join(home, '.config/CindyGlobal/fixture-data');
+    fs.mkdirSync(path.join(home, '.config/AIbertGlobal'), { recursive: true });
+    const data = path.join(home, '.config/AIbertGlobal/fixture-data');
     fs.writeFileSync(data, 'keep existing data');
     ok(run(home, v1, { input: fs.readFileSync(bootstrap, 'utf8') }));
     const first = pointer(prefix);

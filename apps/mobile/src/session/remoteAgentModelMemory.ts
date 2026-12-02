@@ -13,7 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
 import { getMobileAuthOwner } from '@/auth/authOwnerGeneration';
-import type { AgentKind } from '@cindy/model-providers/types';
+import type { AgentKind } from '@aibert/model-providers/types';
 
 import type { MobileModelMemoryAccessors } from './draftModelMemory';
 

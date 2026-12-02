@@ -4,8 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DURABLE_OUTBOX_PREFIX, type DurableOutboxRecord, type DurableUpload } from "./durableOutbox";
 import type { MobileLocalAttachmentUploadCandidate } from "./mobileLocalAttachmentUpload";
 import { isAttachmentOssRef } from './attachmentOssRef';
-import { isPeerAttachmentRef } from '@cindy/device-link';
-import { sanitizeAnnotationRegions, summarizeAnnotationRegions } from '@cindy/maker-shared/image-annotation';
+import { isPeerAttachmentRef } from '@aibert/device-link';
+import { sanitizeAnnotationRegions, summarizeAnnotationRegions } from '@aibert/maker-shared/image-annotation';
 
 /** Desktop path references already have their source on the controlled device. */
 export function outboxAttachmentNeedsLocalBytes(attachment: { path: string }): boolean {

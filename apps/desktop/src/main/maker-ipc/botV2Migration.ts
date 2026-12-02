@@ -18,7 +18,7 @@ import path from 'node:path';
 
 import { app } from 'electron';
 import { inArray } from 'drizzle-orm';
-import type { Routine } from '@cindy/maker-scheduler';
+import type { Routine } from '@aibert/maker-scheduler';
 
 import { readBotProjectMode } from '../../shared/botProjectMode.js';
 import { companionHomes } from '../companion-cloud/homes.js';

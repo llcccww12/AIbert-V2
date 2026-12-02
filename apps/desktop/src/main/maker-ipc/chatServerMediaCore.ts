@@ -1,9 +1,9 @@
 import { chatErrorDiagnostic, chatRetryDeadline, rememberUploadRetryDeadline } from './chatServerErrors.js';
-import { retryAfterDeadline } from '@cindy/auth-client';
+import { retryAfterDeadline } from '@aibert/auth-client';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
 import { ownerScopedUserDataPath } from '../appSessionState.js';
 import { botGroupAttachmentsPath } from './botGroupWorkDir.js';
 import { safeAttachmentFileName } from './chatAttachmentName.js';

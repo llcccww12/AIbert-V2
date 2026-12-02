@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Cindy",
-    "slug": "xdt-maker-mobile",
-    "scheme": "cindycn",
+    "name": "AIbert",
+    "slug": "aibert-mobile",
+    "scheme": "aibertcn",
     "version": "0.1.0",
     "orientation": "default",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/albert-app-icon.png",
     "userInterfaceStyle": "automatic",
     "locales": {
       "en": "./locales/en.json",
@@ -23,7 +23,7 @@
       "policy": "fingerprint"
     },
     "ios": {
-      "bundleIdentifier": "com.xd.cindycn",
+      "bundleIdentifier": "com.aibert.mobile.cn",
       "usesAppleSignIn": true,
       "buildNumber": "2026072301",
       "entitlements": {
@@ -48,11 +48,10 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.xd.cindycn",
+      "package": "com.aibert.mobile.cn",
       "adaptiveIcon": {
-        "backgroundColor": "#F70121",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/albert-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": ["android.permission.MODIFY_AUDIO_SETTINGS"],
@@ -66,12 +65,11 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/albert-icon.png"
     },
     "plugins": [
       "./plugins/with-agent-net-native",
       "./plugins/with-message-menu-icons",
-      "./plugins/with-app-icons",
       "./plugins/with-third-party-notices",
       "./plugins/with-google-signin-modular-headers",
       "./plugins/with-wechat-opensdk-modulemap",
@@ -92,17 +90,17 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#DF0C27",
+          "backgroundColor": "#EDEDED",
           "dark": {
-            "backgroundColor": "#DF0C27"
+            "backgroundColor": "#1F1F1E"
           },
           "android": {
-            "backgroundColor": "#DF0C27",
-            "image": "./assets/login/login-hero@2x.png",
+            "backgroundColor": "#EDEDED",
+            "image": "./assets/albert-icon.png",
             "imageWidth": 128,
             "dark": {
-              "backgroundColor": "#DF0C27",
-              "image": "./assets/login/login-hero@2x.png"
+              "backgroundColor": "#1F1F1E",
+              "image": "./assets/albert-icon.png"
             }
           }
         }
@@ -165,7 +163,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Cindy needs microphone access for voice input in remote sessions.",
+          "microphonePermission": "AIbert needs microphone access for voice input in remote sessions.",
           "recordAudioAndroid": true,
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
@@ -174,16 +172,16 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Cindy needs photo library access to attach images to remote sessions.",
-          "cameraPermission": "Cindy needs camera access to take photos for remote sessions and to scan sign-in QR codes.",
-          "microphonePermission": "Cindy needs microphone access for voice input in remote sessions."
+          "photosPermission": "AIbert needs photo library access to attach images to remote sessions.",
+          "cameraPermission": "AIbert needs camera access to take photos for remote sessions and to scan sign-in QR codes.",
+          "microphonePermission": "AIbert needs microphone access for voice input in remote sessions."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Cindy needs camera access to take photos for remote sessions and to scan sign-in QR codes.",
-          "microphonePermission": "Cindy needs microphone access for voice input in remote sessions.",
+          "cameraPermission": "AIbert needs camera access to take photos for remote sessions and to scan sign-in QR codes.",
+          "microphonePermission": "AIbert needs microphone access for voice input in remote sessions.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }
@@ -191,7 +189,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Cindy needs photo library access to show recent photos and screenshots for quick attaching.",
+          "photosPermission": "AIbert needs photo library access to show recent photos and screenshots for quick attaching.",
           "savePhotosPermission": false,
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": []

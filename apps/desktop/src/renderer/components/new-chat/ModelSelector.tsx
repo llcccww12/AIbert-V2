@@ -1,5 +1,5 @@
 import { useRemoteProviderDisable } from '@/lib/remoteProviderDisable';
-import { listedSourceFolds } from '@cindy/model-providers';
+import { listedSourceFolds } from '@aibert/model-providers';
 import { deviceDisplayName } from '@/lib/deviceName';
 import { ProviderShareQuotaViewingContext, useProviderShareQuotaViewing } from '@/features/provider-share/useProviderShareWeeklyQuota';
 import { SpeedIcon } from './SpeedIcon';
@@ -162,7 +162,7 @@ import {
 } from '@/lib/remoteProviderGroups';
 import { providerGroupDeviceCount, type ProviderGroupConfig } from '../../../shared/providerGroup';
 import { useLocalProviderGroups } from '@/features/provider-group/useLocalProviderGroups';
-import { isProviderAccessDeniedError, providerSharePickerState, readProviderShareGroupSize } from '@cindy/device-link';
+import { isProviderAccessDeniedError, providerSharePickerState, readProviderShareGroupSize } from '@aibert/device-link';
 import { SharedProviderGroupStatus } from '@/features/provider-share/SharedProviderGroupStatus';
 import { useProviderShareReceived } from '@/features/provider-share/providerShareStore';
 import { providerShareAgentDeviceId } from '@/features/provider-share/providerShareFormat';
@@ -201,7 +201,7 @@ import {
   getModel,
   isCustomRoutedProvider,
   isCodexGatewayWireModel,
-  movedCindyAutoSourceId,
+  movedAIbertAutoSourceId,
   modelSupportsFastMode,
   providerOffersModel,
   resolveModelIconKind,
@@ -211,9 +211,9 @@ import {
   visibleModelUnion,
   withEffectiveModelContextWindows,
   type ProviderView,
-} from '@cindy/model-providers';
-import { isProviderLogoKind } from '@cindy/model-providers/branding';
-import { compactEnglishEffortLabel } from '@cindy/maker-shared/agent-capabilities';
+} from '@aibert/model-providers';
+import { isProviderLogoKind } from '@aibert/model-providers/branding';
+import { compactEnglishEffortLabel } from '@aibert/maker-shared/agent-capabilities';
 import type { ModelAccessAccountTier } from '../../../shared/modelAccess';
 import { applyProviderOrder } from '../../../shared/providerOrder';
 import type { ModelPricingCatalog } from '../../../shared/regionalMoney';
@@ -5304,7 +5304,7 @@ export function ModelSelector({
   const canCheckSavedSource = checkSavedSource && !deviceId && !localModelLoading
     && !localProviders.loadFailed && !routeProvider?.subscriptionReadUnavailable;
   const movedAutoSource = canCheckSavedSource && currentAgentKind && modelId !== 'auto'
-    && movedCindyAutoSourceId(providers, { agent: currentAgentKind, model: modelId, providerId: currentProviderId ?? null });
+    && movedAIbertAutoSourceId(providers, { agent: currentAgentKind, model: modelId, providerId: currentProviderId ?? null });
   const savedSourceDisconnected = canCheckSavedSource && !movedAutoSource && isSelectedSourceDisconnected({
     providers,
     agent: currentAgentKind,

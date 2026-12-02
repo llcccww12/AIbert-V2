@@ -1,5 +1,5 @@
 /**
- * doc-tools/pdfInspector.ts —— cindy_docs `inspect_pdf` 的宿主实现。
+ * doc-tools/pdfInspector.ts —— aibert_docs `inspect_pdf` 的宿主实现。
  *
  * 只是一层薄适配:把 MCP 侧的入参转成 reviewer 那条**已经打包好的**一次性 PDF
  * utility process 请求。
@@ -16,7 +16,7 @@
  * 设施」而非 reviewer 业务逻辑,协议里已按 kind 分成 extract / inspect 两种作业。
  */
 
-import type { InspectPdfFn } from '@cindy/mcps';
+import type { InspectPdfFn } from '@aibert/mcps';
 
 import { inspectPdfPagesInChild } from '../reviewer/reviewPdfProcess.js';
 

@@ -19,7 +19,7 @@
     "version": "Version {{version}}",
     "notesLabel": "Nouveautés",
     "updateNow": "Mettre à jour",
-    "permissionTitle": "Autoriser Cindy à installer des applications",
+    "permissionTitle": "Autoriser AIbert à installer des applications",
     "permissionBody": "Activez l'option dans les paramètres du système, puis revenez. La mise à jour reprendra automatiquement.",
     "grantAndUpdate": "Autoriser et mettre à jour",
     "deniedTitle": "L'installation n'est pas encore autorisée",

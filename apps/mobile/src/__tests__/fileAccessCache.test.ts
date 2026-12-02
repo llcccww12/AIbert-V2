@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { sharedTaskHostPeer } from "@cindy/device-link";
+import { sharedTaskHostPeer } from "@aibert/device-link";
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {
     getItem: vi.fn(async () => null),

@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/anthropic-compat-proxy",
+  "name": "@aibert/anthropic-compat-proxy",
   "version": "0.0.0",
   "private": true,
   "description": "Loopback HTTP proxy that strips Anthropic-only request fields when the target model is non-Anthropic. Lets Claude Code SDK talk to gateways routing to OpenAI/Azure/etc backends.",
@@ -33,6 +33,6 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "@cindy/model-compat": "workspace:*"
+    "@aibert/model-compat": "workspace:*"
   }
 }

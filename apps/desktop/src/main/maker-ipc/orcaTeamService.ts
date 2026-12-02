@@ -1,5 +1,5 @@
-import type { AgentKind, EngineKind } from '@cindy/maker-core';
-import { normalizeOrcaWorkerLabel, normalizeOrcaWorkerRole } from '@cindy/maker-shared/orca-team';
+import type { AgentKind, EngineKind } from '@aibert/maker-core';
+import { normalizeOrcaWorkerLabel, normalizeOrcaWorkerRole } from '@aibert/maker-shared/orca-team';
 
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
 import { createHostSendFailure } from '../maker-host/send-outcome.js';

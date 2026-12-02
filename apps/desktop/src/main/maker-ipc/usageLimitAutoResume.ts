@@ -14,7 +14,7 @@
  *  - 同一任务连续自动继续而没有任何实质产出达到上限后停下，防止重置时刻算早时反复撞限额。
  */
 
-import { parseGeminiInputRateLimit } from '@cindy/maker-shared/error-redaction';
+import { parseGeminiInputRateLimit } from '@aibert/maker-shared/error-redaction';
 import type { AutoResumeInfo } from '../../shared/agentInputQueue.js';
 import { USAGE_LIMIT_RESET_AUTO_RESUME_REASON } from '../../shared/agentInputQueue.js';
 import { classifyTurnOverload, classifyTurnUsageLimit } from '../goal-host/usageLimit.js';

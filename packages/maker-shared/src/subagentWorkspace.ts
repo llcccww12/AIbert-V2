@@ -25,7 +25,7 @@ export type SubagentActivityKind =
   | 'stopped';
 
 export interface SubagentActivityEntry {
-  /** Monotonic within one Cindy run. */
+  /** Monotonic within one AIbert run. */
   sequence: number;
   kind: SubagentActivityKind;
   status: SubagentRunStatus;
@@ -173,7 +173,7 @@ export interface SubagentRunDetail extends SubagentRun {
   returnedResultTruncated?: boolean;
 }
 
-/** Provider-scoped lookup for a Cindy run id or harness-native alias. */
+/** Provider-scoped lookup for a AIbert run id or harness-native alias. */
 export interface SubagentRunDetailRequest {
   sessionId: string;
   provider: SubagentProvider;

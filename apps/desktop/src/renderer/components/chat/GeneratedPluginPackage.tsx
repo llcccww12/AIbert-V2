@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { installInspectedGhostFromFile } from '@/cindy-brain/installFlow';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { installInspectedGhostFromFile } from '@/plugin-runtime/installFlow';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { Button } from '@/components/ui/button';
 import { GhostPluginIcon } from '@/features/plugin/GhostPluginIcon';
 import {

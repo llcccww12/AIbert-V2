@@ -14,8 +14,8 @@ import { useEffect, useState } from 'react';
 import { invokeModelCatalog } from '@/lib/invokeModelCatalog';
 import { parseModelCatalogKey } from '../../shared/controlledModelCatalog';
 
-import { MetadataSnapshotExpiry } from '@cindy/device-link';
-import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@cindy/maker-shared/device-link-contract';
+import { MetadataSnapshotExpiry } from '@aibert/device-link';
+import { isDeviceUnresponsiveRemoteError, isTransientRemoteError } from '@aibert/maker-shared/device-link-contract';
 import { extractIpcError } from '@/utils/ipcError';
 import { createLogger } from '@/lib/logger';
 import type { Effort, PermissionMode } from '@/lib/userPreferences.types';

@@ -3,8 +3,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CindyAuthClient, discoverEmailLogin, reduceAuthFlow, type AuthFlowState } from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+import { AIbertAuthClient, discoverEmailLogin, reduceAuthFlow, type AuthFlowState } from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 
 /**
  * Global(国际区)构建变体的登录皮回归。
@@ -13,7 +13,7 @@ import { createScenarioFetch } from '@cindy/auth-client/fixtures';
  * (`LoginPage.harness.test.tsx` / `LoginPage.consent.test.tsx` /
  * `LoginPage.pr2a.harness.test.tsx` 的 `CURRENT_CINDY_REGION: 'cn'`),
  * `providers:global-social` 场景只换服务端 provider 组合、不冒充构建区域。
- * 本文件把 `CURRENT_CINDY_REGION` 与 `VITE_CINDY_AUTH_REGION` 双双置为 global,
+ * 本文件把 `CURRENT_CINDY_REGION` 与 `VITE_AIBERT_AUTH_REGION` 双双置为 global,
  * 锁住「登录面板改版四件事(面板 500 / 删游客圆钮 / 面板内跳过登录 / 跳过免协议门)
  * 在国际区同样生效」——即区域分支只影响 identifier 形态、区域徽标、协议 URL
  * 与服务端 social 组合,不影响面板几何与本地模式入口。
@@ -57,7 +57,7 @@ const GLOBAL_TERMS_URL = 'https://cindy.app/terms';
 const GLOBAL_PRIVACY_URL = 'https://cindy.app/privacy';
 
 async function globalIdentifierState(scenario = 'providers:global-social'): Promise<AuthFlowState> {
-  const client = new CindyAuthClient({
+  const client = new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region: 'global',
     deviceId: 'region-harness',
@@ -92,7 +92,7 @@ function mount(state: AuthFlowState | null, extra?: Partial<typeof loginHook.val
 
 beforeEach(() => {
   // isGlobalBuild 在渲染时读 import.meta.env,必须在 render 前置好
-  vi.stubEnv('VITE_CINDY_AUTH_REGION', 'global');
+  vi.stubEnv('VITE_AIBERT_AUTH_REGION', 'global');
   openExternal.mockClear();
   enterLocalMode.mockClear();
   acceptPrivacyConsent.mockClear();

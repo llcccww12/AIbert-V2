@@ -1,4 +1,4 @@
-import { historyViewLeaves, isHistoryViewUnavailable, type HistoryViewSnapshot } from '@cindy/maker-shared/message-window';
+import { historyViewLeaves, isHistoryViewUnavailable, type HistoryViewSnapshot } from '@aibert/maker-shared/message-window';
 import { replaceCachedSessionMessages } from './mobileSessionMessageCache';
 import { historyDiskAuthority, readHistoryDisk, writeHistoryDisk } from './remoteHistoryDiskCache';
 import { findRemoteHistoryView } from './remoteHistoryViews';

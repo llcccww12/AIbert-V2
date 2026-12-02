@@ -9,7 +9,7 @@
     "src/main/__tests__/**/*",
     "src/main/maker-ipc/**/__tests__/**/*",
     "src/main/maker-host/**/__tests__/**/*",
-    "src/main/cindy-brain/**/__tests__/**/*",
+    "src/main/plugin-runtime/**/__tests__/**/*",
     "src/renderer/vite-env.d.ts",
     "*.d.ts"
   ]

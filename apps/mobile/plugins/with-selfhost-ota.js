@@ -4,9 +4,9 @@ const { withDangerousMod, withPodfile, withSettingsGradle } = require('@expo/con
 const { EXPO_UPDATES_VERSION, nativeSourceHash } = require('./selfhost-ota/contract');
 const { patchSources, replaceChecked } = require('./selfhost-ota/patches');
 
-const DIRECTORY = 'cindy-selfhost-expo-updates';
-const OWNER_FILE = '.cindy-selfhost-ota-adapter';
-const MARKER = 'cindy-selfhost-native-ota-v1';
+const DIRECTORY = 'aibert-selfhost-expo-updates';
+const OWNER_FILE = '.aibert-selfhost-ota-adapter';
+const MARKER = 'aibert-selfhost-native-ota-v1';
 
 function resolveSources(projectRoot) {
   const packageFile = require.resolve('expo-updates/package.json', { paths: [projectRoot] });
@@ -45,10 +45,10 @@ function prepareAdapter(projectRoot, platformRoot) {
     },
   });
   for (const [file, source] of patched) fs.writeFileSync(path.join(destination, file), source);
-  fs.copyFileSync(path.join(__dirname, 'selfhost-ota/android/CindyOtaJournal.kt'),
-    path.join(destination, 'android/src/main/java/expo/modules/updates/CindyOtaJournal.kt'));
-  fs.copyFileSync(path.join(__dirname, 'selfhost-ota/ios/CindyOtaJournal.swift'),
-    path.join(destination, 'ios/EXUpdates/CindyOtaJournal.swift'));
+  fs.copyFileSync(path.join(__dirname, 'selfhost-ota/android/AIbertOtaJournal.kt'),
+    path.join(destination, 'android/src/main/java/expo/modules/updates/AIbertOtaJournal.kt'));
+  fs.copyFileSync(path.join(__dirname, 'selfhost-ota/ios/AIbertOtaJournal.swift'),
+    path.join(destination, 'ios/EXUpdates/AIbertOtaJournal.swift'));
   fs.writeFileSync(path.join(destination, OWNER_FILE), MARKER);
   return destination;
 }

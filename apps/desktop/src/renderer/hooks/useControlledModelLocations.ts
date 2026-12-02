@@ -4,8 +4,8 @@ import {
   isProviderAccessDeniedError,
   isSharedTaskPeer,
   readProviderMetadataContinuity,
-} from '@cindy/device-link';
-import { withTransientRemoteRetry } from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/device-link';
+import { withTransientRemoteRetry } from '@aibert/maker-shared/device-link-contract';
 import {
   CONTROLLED_MODEL_CATALOG_CHANNEL,
   CONTROLLED_MODEL_CATALOG_CHANGED,

@@ -1,4 +1,4 @@
-import { classifyModel } from '@cindy/model-providers';
+import { classifyModel } from '@aibert/model-providers';
 
 /** Editorial display copy only: never use a description to infer routing or capabilities.
  * Shared by the renderer picker and Main (plugin `/agent-models`), so both show the same blurb.

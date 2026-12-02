@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { annotatePermissionRequestForAutoReview, resolveAutoReviewDecision, type AutoReviewDecision, type InteractionDecision, type InteractionRequest } from '@cindy/maker-core';
+import { annotatePermissionRequestForAutoReview, resolveAutoReviewDecision, type AutoReviewDecision, type InteractionDecision, type InteractionRequest } from '@aibert/maker-core';
 import { getMakerIfReady, reviewAutoPermissionAction } from '../maker-host/index.js';
 import { desktopSessionStorage } from '../maker-host/session-storage.js';
 import { HOST_CONFIRM_TIMEOUT_MS } from '../maker-ipc/hostConfirmTiming.js';

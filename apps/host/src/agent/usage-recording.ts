@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { AgentEvent, Session } from '@cindy/maker-core';
-import { isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
+import type { AgentEvent, Session } from '@aibert/maker-core';
+import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
 import { bindUsageBroadcastPorts } from '../../../desktop/src/main/usageBroadcastPorts.ts';
 import { bindTurnUsagePorts } from '../../../desktop/src/main/maker-ipc/turnUsagePorts.ts';
 import { recordSessionTurnSpend, recordSessionTurnTokens } from '../../../desktop/src/main/sessionSpendBroadcasterCore.ts';

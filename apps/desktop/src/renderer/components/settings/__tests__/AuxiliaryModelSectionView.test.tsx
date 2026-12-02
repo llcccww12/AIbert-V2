@@ -42,7 +42,7 @@ vi.mock('@/state/modelVisibilityPrefs', () => ({
   },
 }));
 
-vi.mock('@/cindy-brain/OneshotModelPinPicker', () => ({
+vi.mock('@/plugin-runtime/OneshotModelPinPicker', () => ({
   OneshotModelPinPicker: ({
     value,
     options,

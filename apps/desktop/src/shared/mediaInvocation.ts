@@ -4,7 +4,7 @@ import {
   type MediaCapability,
   type ModelAccessParseResult,
   type ProviderVideoApi,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { providerShareIdOfAgentDeviceId } from './providerShare.js';
 
 export const MODEL_ACCESS_INVOCATION_GUIDE_SCHEMA_VERSION = 1 as const;

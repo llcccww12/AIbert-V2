@@ -1,4 +1,4 @@
-import { resolveTeammateStatus, teammateGroupActivity } from '@cindy/maker-shared/teammate-status';
+import { resolveTeammateStatus, teammateGroupActivity } from '@aibert/maker-shared/teammate-status';
 import type { AgentIslandSessionActivity } from '../../../shared/agentIsland';
 import type { BotGroupSummary } from '../../../shared/botGroupChat';
 import { canonicalBotSessionId, type BotProfile } from './botStore';

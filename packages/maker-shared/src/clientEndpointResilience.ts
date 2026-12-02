@@ -103,7 +103,7 @@ export function getOfficialAgentNetPeerBase(apiBase: string): string | null {
   return null;
 }
 
-/** Custom/self-hosted discovery must never fall back to Cindy production. */
+/** Custom/self-hosted discovery must never fall back to AIbert production. */
 export function getBundledEndpointManifest(
   region: ClientEndpointRegion,
   sourceUrl: string,

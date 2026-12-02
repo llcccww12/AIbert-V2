@@ -1,5 +1,5 @@
-import { createGhostCardTaskAutoArchive } from '@cindy/maker-shared/ghost-card-task-archive';
-import { isHookSchedulerOrigin, readMessageSourcePlugin } from '@cindy/maker-shared/message-source';
+import { createGhostCardTaskAutoArchive } from '@aibert/maker-shared/ghost-card-task-archive';
+import { isHookSchedulerOrigin, readMessageSourcePlugin } from '@aibert/maker-shared/message-source';
 import type { RemoteMessage } from '@/session/types';
 
 /**

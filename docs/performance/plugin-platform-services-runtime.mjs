@@ -8,9 +8,9 @@ const host = process.cwd();
 const load = file => import(pathToFileURL(path.resolve(host, file)).href);
 const { createHostToolService } = await load('src/agent/host-tools.ts');
 const { createHostConfirmations } = await load('src/host-confirmations.ts');
-const { GhostInstallReceiptStore, createGhostInstallReceipt } = await load('../desktop/src/main/cindy-brain/ghostInstallReceipt.ts');
+const { GhostInstallReceiptStore, createGhostInstallReceipt } = await load('../desktop/src/main/plugin-runtime/ghostInstallReceipt.ts');
 const { validateGhostManifest } = await load('../desktop/src/shared/ghost.ts');
-const { HostStorageService } = await load('../desktop/src/main/cindy-brain/storageService.ts');
+const { HostStorageService } = await load('../desktop/src/main/plugin-runtime/storageService.ts');
 const { setCurrentDbClient, clearCurrentDbClient } = await load('../desktop/src/main/localDb/client/current.ts');
 
 const profile = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-platform-perf-')));
@@ -67,7 +67,7 @@ report.calls = [];
 for (const [tool, args] of [['terminal_list', {}], ['host_services', {}],
   ['storage_request', { op: 'providers' }], ['storage_request', { op: 'call', provider: 'fixture', request: { op: 'read' } }]]) {
   const run = async () => {
-    const result = await service.request('bench', { type: 'host-tool-request', server: 'cindy_helper', tool, args }, () => true);
+    const result = await service.request('bench', { type: 'host-tool-request', server: 'aibert_helper', tool, args }, () => true);
     const value = JSON.parse(result.content.find(item => item.type === 'text').text);
     if (value.ok !== true) throw new Error(JSON.stringify(value));
   };

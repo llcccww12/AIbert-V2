@@ -18,9 +18,9 @@ SSH 任务继续在保存任务的 Desktop 管理关联；无需工作目录文�
 Mobile 继续消费既有引用与状态，暂不新增管理界面。
 官方与自建中转均沿用通用 invoke 转发，新增通道只在客户端宿主 allowlist 判定，
 不改变签名、帧格式或连接恢复，无需更新中转内核。已运行共享客户端测试
-`pnpm --filter @cindy/device-link test`、自建中转测试
-`pnpm --filter @cindy/device-link-relay test`，以及真实互通验证
-`pnpm --filter @cindy/device-link-relay run interop`。
+`pnpm --filter @aibert/device-link test`、自建中转测试
+`pnpm --filter @aibert/device-link-relay test`，以及真实互通验证
+`pnpm --filter @aibert/device-link-relay run interop`。
 
 `session_pr_refs` 增量保存固定、优先顺序、手动添加与移除标记；自动提取不会清除用户的
 移除决定，恢复需显式操作。已有行按原先最近提及排序，固定最多三条。

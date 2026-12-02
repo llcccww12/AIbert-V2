@@ -28,8 +28,8 @@ import {
   verifyRelayPairProof,
   waitForRelayApproval,
   type RelayFetch,
-} from '@cindy/device-link';
-import { nodeRelayAuthCrypto as crypto } from '@cindy/device-link/node-relay-crypto';
+} from '@aibert/device-link';
+import { nodeRelayAuthCrypto as crypto } from '@aibert/device-link/node-relay-crypto';
 import { createDeviceCredential, initializeRelay, startRelayServer } from '../src/index';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));

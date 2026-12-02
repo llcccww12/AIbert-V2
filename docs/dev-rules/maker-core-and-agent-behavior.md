@@ -5,7 +5,7 @@
 > tool／MCP 暴露、translator、event loop、model 映射、usage／token 计量，或任何会进入
 > 模型 system 段的提示词之前
 > **适用路径**：`packages/maker-core/**`、`apps/desktop/src/main/maker-host/*prompt*.md`、
-> `apps/desktop/src/main/maker-ipc/botSystemPrompt.ts`、`apps/cindy-headless/profiles/**`
+> `apps/desktop/src/main/maker-ipc/botSystemPrompt.ts`、`apps/aibert-headless/profiles/**`
 
 本文治理 Cindy 连接 Claude／Codex／Pi／ACP（插件执行引擎）等 Agent 的编排核心
 `packages/maker-core`。它是所有 Agent 会话的事件流与 prompt 组装中枢，这里的改动会在用户
@@ -47,7 +47,7 @@ transport；关闭未确认时复用原有隔离清理记录和 `AgentStartupCle
 Codex 的 MCP 目录探测可能拿到新工具，但原线程的客户端仍启动失败；读取工具时优先采用原生
 `runtimeStatus`，不以目录非空代替线程就绪。明确的 `null` 表示当前配置尚无原生运行状态，保持
 `pending` 并在后续发送时复查；只有字段缺失的旧运行时才保留目录兼容判据。明确配置且启用的
-`cindy_helper` 或 `cindy` 插件网关失败后，在下次普通发送
+`aibert_helper` 或 `cindy` 插件网关失败后，在下次普通发送
 之前复查；仅原线程明确 `failed`、没有原生子 Agent／终端／待续接工作时，释放该线程并冷恢复同一份
 完整历史，重用当前任务的 MCP 发现身份和配置。并发恢复合并，每个 handle 最多尝试两次，间隔至少
 30 秒；不后台轮询、不重放输入或工具，不重启共享 app-server／设备连接。两组网关并行查询同一线程，
@@ -301,7 +301,7 @@ Codex 手动压缩使用原生 `thread/compact/start`，ACK 只表示受理；�
 
 Cindy 保底压缩是**一套**交接重建流程。装得进当前约束就不动；字节预算破了
 （可剥的超大内联图）或 token 预算破了，都直接交接重建。Codex 索引历史归原生运行时
-所有，不再先尝试改写历史／剥图。决定函数见 `cindyContextCompression.ts`。
+所有，不再先尝试改写历史／剥图。决定函数见 `aibertContextCompression.ts`。
 字节预算目前只有 Codex 能测量。图片恢复的交接保留带调用关联的可读结果，省略图片数据。普通跨引擎交接及同引擎重建按
 [2026-11-18 对话重放规则](protocol-compatibility/same-harness-cross-computer-native-resume.md)使用目标窗口预算，
 先保留较新的完整记录。检索指引与结束标记预留空间，重建不额外调用模型。
@@ -414,7 +414,7 @@ Maker 被替换后旧 reader 必须失效，包括切走再切回同一 owner。
 `codexAuthTokenReaderBoundary.test.ts`，可通过 `CINDY_CODEX_TEST_BINARY` 实跑原生 401 恢复。
 该 adapter 依赖 Codex 实验性的 `chatgptAuthTokens` 协议，0.145.0 已支持该协议且通过
 真实登录及 401 刷新契约验证，不能把 0.153.4 当作协议最低版本。更换原生运行时前必须
-用目标二进制运行 `CINDY_CODEX_TEST_BINARY=<绝对路径> pnpm --filter @cindy/maker-core exec
+用目标二进制运行 `CINDY_CODEX_TEST_BINARY=<绝对路径> pnpm --filter @aibert/maker-core exec
 vitest run src/agents/codex/app-server/external-auth.native.test.ts`，覆盖分页祖先、归档、
 分叉、重连、实际请求身份和 401 刷新。测试只用临时历史、假凭证和本地 HTTP 服务。
 管理员 requirements 可能覆盖 CLI 临时凭证设置：客户端可阻止后续任务，但启动后的
@@ -585,7 +585,7 @@ sessionRunningRetry 就停。每次因 replacement 关闭而重新入队都计�
   旧 `call_tool` 路径继续兼容，Grok 的 `start_grok_device_login` 恢复在 auth 类目列出。
   普通问题使用各 Harness 原生同步提问及独立异步入口；保密输入不会进入普通问答。
   使用时机只写在工具说明里，**不改 system prompt**；代输入拒绝子 Agent 与远程工作区。
-  目标窗口不可用（Cindy 自身、找不到）在调用当下返回 `TARGET_IS_CINDY`／`TARGET_NOT_FOUND` 并说明
+  目标窗口不可用（Cindy 自身、找不到）在调用当下返回 `TARGET_IS_AIBERT`／`TARGET_NOT_FOUND` 并说明
   下一步，不再先回 pending。浏览器登录墙与保密输入字段提示指向 `request_input_handoff`。
 - 续接是隐藏的 `[Input handoff ended]` 合成消息，只有事实；产品规则见
   [`../product-rules/input-handoff.md`](../product-rules/input-handoff.md)。
@@ -613,7 +613,7 @@ sessionRunningRetry 就停。每次因 replacement 关闭而重新入队都计�
   匹配，分不清来源，同名的用户／项目 Skill 或 MCP 会被一起关掉；路由表只写 harness 专属名字（如
   `artifact-*`、带命名空间的插件 Skill、`claude.ai ` 前缀的账号连接器），`design` 这类通用名不关。
   唯一例外是 `user-mcp` 来源：用户在 harness 自己的配置里注册的、与 Cindy 能力同一引擎的服务器
-  （`~/.claude.json` 里的 `cua-driver`／`cua` 对应 `cindy_computer`），无条件按名 `disabled` 并指向
+  （`~/.claude.json` 里的 `cua-driver`／`cua` 对应 `aibert_computer`），无条件按名 `disabled` 并指向
   替代能力——Cindy 的 Computer Use 开关是 Agent 能否操作这台电脑的唯一总闸，原始驱动服务器恰恰在它
   关着时绕过它；不得用它关掉无关的用户服务器。桌面键鼠的另一条绕行路径（shell 模拟
   按键：osascript keystroke／cliclick／CGEvent／cua-driver CLI）由
@@ -668,7 +668,7 @@ sessionRunningRetry 就停。每次因 replacement 关闭而重新入队都计�
   回答沿用原任务、权限、模型与输入事务，已有执行插话，空闲时排队启动新轮。
   `question-reply:` 的输入标识仅区分回答与普通追问以保留其它题，不授予来源身份或权限。
   本端草稿保存在内存；手机/远控复用 Host pending 快照与现有提交回执，不新增传输协议。
-  Claude Code／Pi 通过独立的 `cindy_helper.ask_user_question_async` 复用现有卡片（2026-11-08 从
+  Claude Code／Pi 通过独立的 `aibert_helper.ask_user_question_async` 复用现有卡片（2026-11-08 从
   `ask_owner` 拆回）；Claude 直接看到 MCP 工具，Pi 直接注册同名工具并复用宿主 MCP schema、
   调用与权限身份，不要求先搜索网关。工具立即返回
   pending 回执（保留批次 request_id，增加逐题 questions[].request_id／题干与当前 pending_count），
@@ -680,7 +680,7 @@ sessionRunningRetry 就停。每次因 replacement 关闭而重新入队都计�
   当前已编辑草稿允许用户显式补充，沿用原任务输入事务；选项转为可编辑文本，撤回后只留
   补充发送与关闭，原因限制 200 字符。未答失效的题在历史保留题干和「未回答」，不再丢失上下文。
   手机依据权威 pending 快照判断遗留 pending 行，未同步时不猜测失效，集合变化须使历史缓存失效。
-  原轮次结束／代次改变后交付的回答附加 `cindy_question_context` 提醒检查适用性、不重复已完成
+  原轮次结束／代次改变后交付的回答附加 `aibert_question_context` 提醒检查适用性、不重复已完成
   工作；该提示放在原生答案格式外，明确不是用户回答或新增授权。同轮运行中回答不附加。
   **回答只在提问卡上展示（2026-11-10）。** 原生答案格式与延迟说明只进模型输入；历史落库的是
   「题目 + 回答」的可读正文，供搜索、预览和旧版客户端使用。宿主结算提问卡的回答使用
@@ -1064,7 +1064,7 @@ AIbert 构建使用产品品牌配置生成宿主身份、回答指南、插件�
 `piRosterAssembly.test.ts` 与 Headless 的 `prompt-parity.test.ts`。
 
 提交与 PR 的 Cindy 署名约定由 GitHub 插件的 PR Skill 按需提供，不再作为所有任务的常驻
-规则；未加载该 Skill 的独立提交不保证带 Cindy 署名。Cindy 更新步骤由 `cindy_helper`
+规则；未加载该 Skill 的独立提交不保证带 Cindy 署名。Cindy 更新步骤由 `aibert_helper`
 工具目录、`app_update` 工具说明与回执提供，普通任务通过共用的工具发现入口查找。
 不要为了特定工作流的操作细节重新扩大 system prompt。
 

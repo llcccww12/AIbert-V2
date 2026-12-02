@@ -1,5 +1,5 @@
-import { compareFailedScheduleRuns, type FailedScheduleRunSnapshot } from '@cindy/maker-shared/schedule-model';
-export { compareFailedScheduleRuns, type FailedScheduleRunSnapshot } from '@cindy/maker-shared/schedule-model';
+import { compareFailedScheduleRuns, type FailedScheduleRunSnapshot } from '@aibert/maker-shared/schedule-model';
+export { compareFailedScheduleRuns, type FailedScheduleRunSnapshot } from '@aibert/maker-shared/schedule-model';
 
 export function failedScheduleDismissalPrefix(ownerId: string, sessionId: string): string {
   return `scheduleFailureDismissal:${JSON.stringify([ownerId, sessionId])}:`;

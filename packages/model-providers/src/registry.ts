@@ -18,7 +18,7 @@ import {
   isModelSelectableForNewRoute,
 } from './classification.js';
 import type { ProviderLogoKind } from './providerBranding.js';
-import { isCindyAutoModelId, isCindyDistributedProvider } from './provider-identity.js';
+import { isAIbertAutoModelId, isAIbertDistributedProvider } from './provider-identity.js';
 import {
   isModelDisabled,
   isProviderDisabled,
@@ -383,7 +383,7 @@ export function effectiveSourceIdForModel(
 }
 
 /**
- * Auto（isCindyAutoModelId）只按模型 ID 认：服务端可以把同一个 Auto 在 Cindy AI 与
+ * Auto（isAIbertAutoModelId）只按模型 ID 认：服务端可以把同一个 Auto 在 Cindy AI 与
  * 企业号池供应商之间挪动（平台模型 ↔ 号池模型）。记住的来源是这两类之一、且已不再提供
  * 该 Auto 时，改用当前提供它的那一家（同样限于这两类），不判失效。记住的来源仍列着该
  * 模型（只是断连 / 停用）或是用户自己接的供应商时不改道，仍按显式来源失效处理。
@@ -395,11 +395,11 @@ function relocatedAutoSourceId(
   agent: AgentKind,
   sources: ProviderView[],
 ): string | null {
-  if (!isCindyAutoModelId(modelId)) return null;
+  if (!isAIbertAutoModelId(modelId)) return null;
   const remembered = views.find((provider) => provider.id === providerId);
-  if (!remembered || !isCindyDistributedProvider(remembered)) return null;
+  if (!remembered || !isAIbertDistributedProvider(remembered)) return null;
   if (providerOffersModel(remembered, modelId, agent)) return null;
-  return nativeDefaultSourceId(sources.filter(isCindyDistributedProvider), agent);
+  return nativeDefaultSourceId(sources.filter(isAIbertDistributedProvider), agent);
 }
 
 /**
@@ -407,11 +407,11 @@ function relocatedAutoSourceId(
  * Cindy 来源后，现在该走的来源；没挪动或不适用时返回 null。只在使用时解析，不改写保存的值。
  * Pi 的 providerId=null 就是 Cindy AI 网关；其它引擎的 null 不一定落在 Cindy AI，不推断。
  */
-export function movedCindyAutoSourceId(
+export function movedAIbertAutoSourceId(
   views: readonly ProviderView[],
   route: { agent: AgentKind; model: string; providerId: string | null },
 ): string | null {
-  if (!isCindyAutoModelId(route.model)) return null;
+  if (!isAIbertAutoModelId(route.model)) return null;
   const remembered = route.providerId ?? (route.agent === 'pi' ? 'xd' : null);
   if (!remembered) return null;
   const effective = effectiveSourceIdForModel([...views], remembered, route.model, route.agent);

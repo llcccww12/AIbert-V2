@@ -5,17 +5,17 @@ import * as React from 'react';
 import ts from 'typescript';
 import * as loginLayout from '../loginSkinLayout';
 import { isCompleteCnPhone, sanitizeCnPhoneInput, toCnE164, CN_PHONE_PREFIX } from '../cnPhone';
-import { isValidEmail } from '@cindy/auth-client';
+import { isValidEmail } from '@aibert/auth-client';
 import { canResumePendingConsent, makeConsentStamp } from '../consentGate';
 
 import {
-  CindyAuthClient,
+  AIbertAuthClient,
   reduceAuthFlow,
   ssoOrgDiscoveryToMethods,
   type AuthFlowState,
   type AuthRegion,
-} from '@cindy/auth-client';
-import { createScenarioFetch } from '@cindy/auth-client/fixtures';
+} from '@aibert/auth-client';
+import { createScenarioFetch } from '@aibert/auth-client/fixtures';
 import {
   LOGIN_CONTROL,
   LOGIN_SSO_ORG_HISTORY,
@@ -26,7 +26,7 @@ import { loginSizes } from '../../theme/tokens';
  * PR4a 全登录态测试(SC-1 harness 真链 + SC-7 slice pr4a 状态行)。
  *
  * 形态 = 仓内既有双轨:
- *  - 状态构造走 harness 真链:真实 CindyAuthClient + createScenarioFetch
+ *  - 状态构造走 harness 真链:真实 AIbertAuthClient + createScenarioFetch
  *    (zod/错误归一全真)→ reduceAuthFlow 纯投影出 AuthFlowState,断言 step/字段;
  *  - 渲染层接线走读源码断言(login.tsx 依赖 expo/RN 运行时,node vitest 不加载),
  *    核对各状态分支消费新皮肤组件、testID 与 dispatch 措辞 verbatim 保留。
@@ -41,7 +41,7 @@ const loginSource = readFileSync(
 );
 
 function makeClient(scenario: string, region: AuthRegion = 'cn') {
-  return new CindyAuthClient({
+  return new AIbertAuthClient({
     baseUrl: 'https://auth.scenario.invalid',
     region,
     deviceId: 'pr4a-harness-device',

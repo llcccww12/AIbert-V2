@@ -242,7 +242,7 @@ function isReviewPdfInspectResult(
 }
 
 /**
- * 读一份 PDF 的结构快照(页数/尺寸/文本量/空白判定),供 cindy_docs 的 inspect_pdf
+ * 读一份 PDF 的结构快照(页数/尺寸/文本量/空白判定),供 aibert_docs 的 inspect_pdf
  * 做产出自检。与文本抽取共用同一个一次性 utility process。
  */
 export async function inspectPdfPagesInChild(

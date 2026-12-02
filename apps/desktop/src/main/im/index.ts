@@ -55,7 +55,7 @@ import { configureCloudWechatManagement } from '../host-settings/managementBots.
  * the logged-in user's DbClient; a later login reconnects saved credentials.
  */
 
-import { TELEGRAM_DEFAULT_BEHAVIOR } from '@cindy/im';
+import { TELEGRAM_DEFAULT_BEHAVIOR } from '@aibert/im';
 import path from 'node:path';
 
 import { ipcMain, BrowserWindow, dialog, type IpcMainEvent } from 'electron';

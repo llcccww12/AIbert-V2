@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Ellipsis, Folder, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import {
   BOT_GROUP_MAX_MEMBERS,
   BOT_GROUP_MIN_MEMBERS,
@@ -15,8 +15,8 @@ import {
   type BotGroupRemoteChatData,
   type BotGroupReplyMode,
   type BotGroupSpeakingMode,
-} from '@cindy/maker-shared/botGroupChat';
-import { isActiveBotGroupMember } from '@cindy/maker-shared/botGroupPresentation';
+} from '@aibert/maker-shared/botGroupChat';
+import { isActiveBotGroupMember } from '@aibert/maker-shared/botGroupPresentation';
 import { useAuth } from '@/auth/AuthContext';
 import { Text, TextInput } from '@/components/AppText';
 import { MainWindowOptionButton } from '@/components/MobilePrimitives';

@@ -3,7 +3,7 @@
  * scheduler-host 不直接依赖插件系统；执行器的进程语义不受影响。
  */
 
-import type { PreRunHookMissingPlugin, PreRunHookRunResult } from '@cindy/maker-scheduler';
+import type { PreRunHookMissingPlugin, PreRunHookRunResult } from '@aibert/maker-scheduler';
 
 /** 返回检查脚本所属、当前不可用的插件；与插件无关时返回 undefined。 */
 export type DiagnosePreRunHookFailure = (

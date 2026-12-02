@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { probeBinaryVersion } from '../binary-version-probe.js';
-import { extractMakeToolArchive } from '../../cindy-make/toolArchive.js';
+import { extractMakeToolArchive } from '../../personal-build/toolArchive.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';

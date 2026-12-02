@@ -14,7 +14,7 @@
  * 文件再交给 agent。
  */
 
-import { isSupportedImageMime, type TaskAttachment } from '@cindy/slack-hook-protocol';
+import { isSupportedImageMime, type TaskAttachment } from '@aibert/slack-hook-protocol';
 
 /** 解码后的图片附件(字节 + 元信息); session-runner 据此写 cindy-media 媒体总仓。 */
 export interface DecodedImage {

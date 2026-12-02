@@ -65,7 +65,7 @@ export interface AgentRuntimeConfig {
   behaviorFlags?: Record<string, string> | ((ctx: BehaviorFlagsContext) => Record<string, string>);
 
   /**
-   * Variables for the commands the agent runs in one task (Cindy input handoff
+   * Variables for the commands the agent runs in one task (AIbert input handoff
    * askpass). Harnesses call it only for local tasks of this account: never for
    * SSH, Review or device-hosted guest tasks. Claude Code and Pi add it to the
    * agent process env; Codex, whose app-server is shared, sets it per thread via

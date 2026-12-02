@@ -70,7 +70,7 @@ vi.mock('ws', async () => {
 });
 import { withChatServer } from '../chatServer.js';
 import type { BotGroupChatService, BotGroupChatServiceDeps } from '../botGroupChatService.js';
-import type { ChatHistoryState, ChatHistoryStore } from '@cindy/maker-shared/chat-history';
+import type { ChatHistoryState, ChatHistoryStore } from '@aibert/maker-shared/chat-history';
 
 const selfId = '30000000-0000-4000-8000-000000000001';
 const rooms = Array.from({ length: 8 }, (_, index) => `10000000-0000-4000-8000-00000000000${index + 1}`);

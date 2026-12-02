@@ -1,7 +1,7 @@
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MessageSquareQuote } from 'lucide-react-native';
-import { quoteSourceDisplayLabel, type ChatQuote } from '@cindy/maker-shared/chat-quotes';
+import { quoteSourceDisplayLabel, type ChatQuote } from '@aibert/maker-shared/chat-quotes';
 import { InlineReferenceChip } from '@/session/InlineReferenceChip';
 import { compactQuoteLabel } from '@/session/quotePresentation';
 import { iconSize, iconStroke, useTheme } from '@/theme';

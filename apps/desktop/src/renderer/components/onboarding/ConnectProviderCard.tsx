@@ -20,8 +20,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, KeyRound } from 'lucide-react';
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
-import { presetDisplayName } from '@cindy/model-providers';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import { presetDisplayName } from '@aibert/model-providers';
 
 import { localCliDisplayName } from '../../../shared/localCliDetect';
 import { cn } from '@/lib/utils';

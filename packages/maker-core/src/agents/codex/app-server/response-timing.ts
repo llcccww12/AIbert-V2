@@ -4,7 +4,7 @@
  * The Responses API returns, with each WebSocket response, how many tokens the
  * engine sampled and how long sampling and streaming took. Codex does not pass
  * this on through the app-server protocol; it only writes it to its trace log
- * (`codex_api::responses_websocket_timing`). Cindy enables that one target and
+ * (`codex_api::responses_websocket_timing`). AIbert enables that one target and
  * reads the line here, solely to show an exact tok/s: a response that is only a
  * tool call streams nothing the client could time, and its wait before the first
  * token varies by seconds. The line never drives any other behaviour and is not

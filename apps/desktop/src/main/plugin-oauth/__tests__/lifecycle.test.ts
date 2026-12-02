@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { PluginOauthOffer } from '@cindy/device-link';
-import { GhostOauthAccountManager } from '../../cindy-brain/ghostOauthAccounts.js';
+import type { PluginOauthOffer } from '@aibert/device-link';
+import { GhostOauthAccountManager } from '../../plugin-runtime/ghostOauthAccounts.js';
 import {
   cancelActiveGhostOauthFlow,
   startGhostOauthFlow,
-} from '../../cindy-brain/ghostOauthFlow.js';
+} from '../../plugin-runtime/ghostOauthFlow.js';
 import { OauthBox } from '../box.js';
 import { assistPluginOauth } from '../controller.js';
 import { getRemoteOauthContext } from '../context.js';

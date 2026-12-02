@@ -26,7 +26,7 @@ await esbuild.build({
   format: 'esm',
   outfile: 'dist/relay.mjs',
   // ws 是 CommonJS,可选的原生加速模块(bufferutil / utf-8-validate)不打包:没有时 ws 自动退回纯 JS。
-  banner: { js: "#!/usr/bin/env node\nimport { createRequire as __cindyCreateRequire } from 'node:module';\nconst require = __cindyCreateRequire(import.meta.url);" },
+  banner: { js: "#!/usr/bin/env node\nimport { createRequire as __aibertCreateRequire } from 'node:module';\nconst require = __aibertCreateRequire(import.meta.url);" },
   external: ['bufferutil', 'utf-8-validate'],
   legalComments: 'none',
   minify: false, // 远端日志里的堆栈保持可读

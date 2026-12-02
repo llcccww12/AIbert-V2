@@ -487,7 +487,7 @@ const command = cli({
         // to process.stdout inside downloadArticle(), so returning rows here
         // would make Commander append table/JSON output to the same stdout
         // stream and break piping.
-        return result; // Cindy returns markdown in the tool result instead of process stdout.
+        return result; // AIbert returns markdown in the tool result instead of process stdout.
     },
 });
 export const __test__ = {

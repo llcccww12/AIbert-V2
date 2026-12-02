@@ -1,1 +1,1 @@
-export { DESKTOP_RTC_SCRIPT } from '@cindy/maker-shared/remote-desktop-scripts';
+export { DESKTOP_RTC_SCRIPT } from '@aibert/maker-shared/remote-desktop-scripts';

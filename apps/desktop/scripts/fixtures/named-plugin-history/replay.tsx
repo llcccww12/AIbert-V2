@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { projectHistoryView, type HistoryWorkReference } from '@cindy/maker-shared/message-window';
+import { projectHistoryView, type HistoryWorkReference } from '@aibert/maker-shared/message-window';
 import { MessageStream } from '@/components/chat/MessageStream';
-import { ingestCardPush } from '@/cindy-brain/ghostCardStore';
+import { ingestCardPush } from '@/plugin-runtime/ghostCardStore';
 import { getRemoteHistoryView, makerChatStore, type ChatMessage } from '@/lib/makerChatStore';
 import type { Message } from '@/lib/ccAgent.types';
 import { AppFrame, ctx, mountPage, subscription } from '../../ui-page/harness';
@@ -12,7 +12,7 @@ const legacy = ctx.case === 'legacy';
 const agentKind = isClaude ? 'cc' : ctx.case === 'pi' ? 'pi' : 'codex';
 const sessionId = 'named-plugin-history-replay';
 const startupToolName = 'ghost_start_library_find_529157ba331ac99bbeaa';
-const toolPrefix = isClaude ? 'mcp__cindy__' : 'mcp:cindy:';
+const toolPrefix = isClaude ? 'mcp__aibert__' : 'mcp:aibert:';
 const toolName = toolPrefix + (legacy ? 'ghost_call' : startupToolName);
 const toolUseId = isClaude ? 'toolu_replay' : 'call_replay';
 const callId = 'replay-card';

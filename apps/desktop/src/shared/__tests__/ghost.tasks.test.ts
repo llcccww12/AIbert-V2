@@ -15,7 +15,7 @@ import {
 
 const base = {
   schemaVersion: 3,
-  minCindyVersion: '0.1.0',
+  minHostVersion: '0.1.0',
   id: 'task-test',
   name: 'Tasks',
   version: '1.0.0',

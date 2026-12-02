@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { compressImageBuffer } from '@cindy/maker-core/image-compressor';
+import { compressImageBuffer } from '@aibert/maker-core/image-compressor';
 import { ImageResizer } from '../../../../../../packages/maker-core/src/agents/shared/image-resizer.js';
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';

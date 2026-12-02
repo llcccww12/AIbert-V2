@@ -3,7 +3,7 @@ import type { AgentEvent } from '../../types/events.js';
 import type { AcpLineTransport, AcpTransportClosed } from './line-transport.js';
 import {
   normalizeTurnThoughtTokens,
-  readAcpCindyRequestUsage,
+  readAcpAIbertRequestUsage,
   type AcpRecord,
 } from './protocol.js';
 import { AcpGenerationTiming, isAcpSummarizedThinkingModel } from './generation-timing.js';
@@ -109,19 +109,19 @@ describe('ACP protocol speed helpers', () => {
   });
 
   it('reads valid _meta.cindy.requestUsage and ignores malformed values', () => {
-    expect(readAcpCindyRequestUsage({
+    expect(readAcpAIbertRequestUsage({
       sessionUpdate: 'usage_update',
       _meta: { cindy: { requestUsage: { outputTokens: 107, thoughtTokens: 40, durationMs: 1200 } } },
     })).toEqual({ outputTokens: 107, thoughtTokens: 40, durationMs: 1200 });
-    expect(readAcpCindyRequestUsage({
+    expect(readAcpAIbertRequestUsage({
       sessionUpdate: 'usage_update',
       _meta: { cindy: { requestUsage: { outputTokens: 50, thoughtTokens: 99 } } },
     })).toEqual({ outputTokens: 50, thoughtTokens: 50 });
-    expect(readAcpCindyRequestUsage({
+    expect(readAcpAIbertRequestUsage({
       sessionUpdate: 'usage_update',
       _meta: { cindy: { requestUsage: { outputTokens: 0 } } },
     })).toBeNull();
-    expect(readAcpCindyRequestUsage({ sessionUpdate: 'usage_update', used: 100, size: 1000 })).toBeNull();
+    expect(readAcpAIbertRequestUsage({ sessionUpdate: 'usage_update', used: 100, size: 1000 })).toBeNull();
   });
 
   it('classifies summarized thinking models vs verbatim reasoning models', () => {

@@ -109,7 +109,7 @@ test('a Codex thread whose backend is unreachable reports the outbound path its 
   // Codex's own request, as it sends it: through the main proxy, naming its thread.
   const spawn = await runtime.deps.prepareCodexExtraSpawnConfig([], { credentialMode: 'gateway-key', codexHome: path.join(profile, 'codex-home') });
   const args = spawn.extraArgs;
-  const mainProxy = args.map(arg => /^model_providers\.cindy_gateway\.base_url="([^"]*)"$/.exec(arg)?.[1]).find(Boolean);
+  const mainProxy = args.map(arg => /^model_providers\.aibert_gateway\.base_url="([^"]*)"$/.exec(arg)?.[1]).find(Boolean);
   assert.ok(mainProxy, 'the main proxy is in the spawn config');
   const threadId = 'thread-unreachable-gateway';
   const res = await fetch(`${mainProxy.replace(/\/$/, '')}/responses`, { method: 'POST',

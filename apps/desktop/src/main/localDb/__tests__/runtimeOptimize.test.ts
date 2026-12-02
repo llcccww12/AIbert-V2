@@ -8,7 +8,7 @@ const fixture = vi.hoisted(() => ({ root: '', packaged: true }));
 vi.mock('../../logger', () => ({ createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }) }));
 vi.mock('../../userDataPath.js', () => ({ userDataPath: () => fixture.root }));
 vi.mock('../../host-client-mode.js', () => ({ isHostClientMode: () => false }));
-vi.mock('../../cindy-make/versionRuntimeIdentity.js', () => ({ isCindyPersonalRuntime: () => false }));
+vi.mock('../../personal-build/versionRuntimeIdentity.js', () => ({ isPersonalBuildRuntime: () => false }));
 vi.mock('../hostUi.js', () => ({ localDbHostUi: () => ({ isPackaged: () => fixture.packaged, showMessageBoxSync: () => 1 }) }));
 vi.mock('../betterSqliteFactory', () => ({ createBetterSqliteDatabase: vi.fn((file: string) => new Database(file)) }));
 vi.mock('../registerCjkSeg', () => ({ ensureCjkFtsTempTriggersInstalled: () => undefined }));

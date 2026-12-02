@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { useIsFocused } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { PLUGIN_OAUTH_CHANNEL } from "@cindy/device-link";
+import { PLUGIN_OAUTH_CHANNEL } from "@aibert/device-link";
 import { useTranslation } from "react-i18next";
 import { Text, TextInput } from "@/components/AppText";
 import { useAuth } from "@/auth/AuthContext";

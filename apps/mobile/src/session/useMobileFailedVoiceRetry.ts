@@ -3,7 +3,7 @@ import {
   FAILED_VOICE_AUDIO_TTL_MS,
   isRetainedFailedVoiceAudioExpired,
   type RetainedFailedVoiceAudio,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 /**
  * Holds at most one failed voice recording in bounded memory for one-click

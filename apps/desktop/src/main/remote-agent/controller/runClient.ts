@@ -33,7 +33,7 @@ import {
   type RemoteAgentReverseRequest,
   type RemoteAgentStreamItem,
   type RemoteAgentTeardownReason,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { LineSplitter } from '../eventLog';
 import { openPayloadFieldBytes, remoteAgentStartupTiming, type StartupPayloadStats } from '../startupTiming';

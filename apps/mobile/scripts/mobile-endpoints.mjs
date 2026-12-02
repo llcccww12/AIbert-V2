@@ -210,7 +210,7 @@ function resolveProfileAuthRegion(buildProfiles, profileName, seen = new Set()) 
     throw new Error(`Circular EAS profile extends: ${[...seen, profileName].join(' -> ')}`);
   }
   const profile = buildProfiles[profileName];
-  const ownRegion = profile?.env?.EXPO_PUBLIC_CINDY_AUTH_REGION;
+  const ownRegion = profile?.env?.EXPO_PUBLIC_AIBERT_AUTH_REGION;
   if (ownRegion === 'cn' || ownRegion === 'global' || ownRegion === 'dev') return ownRegion;
   if (profile?.extends) {
     return resolveProfileAuthRegion(

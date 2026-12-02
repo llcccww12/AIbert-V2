@@ -54,7 +54,7 @@ export type BotGroupMemberStatus = 'active' | 'paused' | 'error' | 'archived' | 
 
 /**
  * Non-terminal host notices: these never settle a turn or change execution status.
- * `GROUP_ASSISTANT_UNAVAILABLE` is the server's notice that a request to the group's Cindy found no
+ * `GROUP_ASSISTANT_UNAVAILABLE` is the server's notice that a request to the group's AIbert found no
  * online computer of its requester (card `cindy.group-assistant`, bot-group-chat.md「群里的 Cindy」);
  * Desktop projects it under this code with the requester's name, it is never posted from a client.
  */
@@ -82,8 +82,8 @@ export function buildBotGroupCapabilityNotice(code: BotGroupCapabilityNoticeCode
 }
 
 /**
- * The server's notice that a request to the group's Cindy found no online computer of its requester:
- * a message by the group's Cindy carrying one `cindy.group-assistant` card of type
+ * The server's notice that a request to the group's AIbert found no online computer of its requester:
+ * a message by the group's AIbert carrying one `cindy.group-assistant` card of type
  * `executor_unavailable`. Returns whom it is about, or null for anything else (including a look-alike
  * card from a person).
  */
@@ -278,7 +278,7 @@ export interface BotGroupMemberView {
   accessRevision?: number;
   actorKind?: 'human' | 'bot' | 'integration';
   /**
-   * The group's own Cindy (servers with `groupAssistant`): one per group, nobody's companion. It
+   * The group's own AIbert (servers with `groupAssistant`): one per group, nobody's companion. It
    * answers on the computer of whoever asks it (bot-group-chat.md「群里的 Cindy」).
    */
   assistant?: boolean;
@@ -794,7 +794,7 @@ export interface BotGroupSummary {
   canInvite?: boolean;
   /** Legacy wire field; new hosts always return false and new clients ignore it. */
   canStopAll?: boolean;
-  /** Host enforces companion ownership / public Cindy requester isolation, including legacy scopes. */
+  /** Host enforces companion ownership / public AIbert requester isolation, including legacy scopes. */
   supportsOwnedStop?: boolean;
   /** Legacy scope capability, retained for wire compatibility; use supportsOwnedStop for controls. */
   supportsScopedStop?: boolean;
@@ -832,9 +832,9 @@ export interface BotGroupSummary {
   supportsGroupProjectGit?: boolean;
   /** The group's shared project (a GitHub repository); null when none is set. */
   project?: GroupRepository | null;
-  /** The server gives each group its own Cindy (`groupAssistant`); absent on older servers/hosts. */
+  /** The server gives each group its own AIbert (`groupAssistant`); absent on older servers/hosts. */
   supportsGroupAssistant?: boolean;
-  /** The group's Cindy is on (group management 「群里的 Cindy」); only with `supportsGroupAssistant`. */
+  /** The group's AIbert is on (group management 「群里的 Cindy」); only with `supportsGroupAssistant`. */
   assistantEnabled?: boolean;
   /**
    * Server groups: 分工 you start here go on to the next step by themselves instead of waiting
@@ -1219,7 +1219,7 @@ export const BOT_GROUP_CLIENT_ID = {
     `${BOT_GROUP_CLIENT_ID_PREFIX}${groupId}:plan:${planId}:${position}:${turnId}`,
 } as const;
 
-/** The group's own Cindy is called Cindy in every language, with Cindy's own artwork. */
+/** The group's own AIbert is called AIbert in every language, with Cindy's own artwork. */
 export const BOT_GROUP_ASSISTANT_NAME = 'Cindy';
 export const BOT_GROUP_ASSISTANT_AVATAR = 'cindy://avatar/preset/cindy';
 /**
@@ -1232,7 +1232,7 @@ export const botGroupAssistantClientId = (executionId: string, epoch: number) =>
  * task). Not a `bot-group:` ID either: the reply is the task's own and its end notifies as usual.
  */
 export const botGroupCardTaskClientId = (executionId: string, epoch: number) => `group-task:${executionId}:${epoch}`;
-/** A group execution answered by a turn of an ordinary task (the group's Cindy task or a task card's task). */
+/** A group execution answered by a turn of an ordinary task (the group's AIbert task or a task card's task). */
 export function isBotGroupInTaskClientId(clientId: string | null | undefined): boolean {
   return typeof clientId === 'string' && (clientId.startsWith('group-cindy:') || clientId.startsWith('group-task:'));
 }

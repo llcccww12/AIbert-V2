@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import type { InboundAdmissionCtx, InboundRejection } from '@cindy/anthropic-compat-proxy';
+import type { InboundAdmissionCtx, InboundRejection } from '@aibert/anthropic-compat-proxy';
 
 /** The header this runtime's Codex processes carry to its loopback proxies. */
 export const CODEX_PROXY_TOKEN_HEADER = 'x-cindy-proxy-token';

@@ -2,11 +2,11 @@ import { createHash, randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { eq } from 'drizzle-orm';
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 import {
   extractForkErrorCode, isForkTransportFailure,
   type ForkRequest, type ForkReceipt, type ForkTarget, type ForkOutcome,
-} from '@cindy/maker-shared/fork-request';
+} from '@aibert/maker-shared/fork-request';
 import { getDbClient } from '../localDb/client/current';
 import { isDbTransportOutcomeUnknown } from '../localDb/client/DbTransport';
 import { sessions } from '../localDb/schema';

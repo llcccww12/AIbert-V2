@@ -44,7 +44,7 @@ export async function withImportedSkillResources<T>(environment: CompanionEnviro
   const archives = Object.entries(environment.skillArchives ?? {});
   if (!skills.length && !archives.length) return run(environment.env);
   assertOwner();
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-import-skills-'));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-import-skills-'));
   try {
     assertOwner();
     for (const [slug, files] of skills) for (const file of files) {

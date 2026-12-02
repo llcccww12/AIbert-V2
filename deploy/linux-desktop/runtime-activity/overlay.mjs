@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { addImports } from '../overlay-imports.mjs';
 
-const virtualId = 'virtual:cindy-cloud-task-activity';
+const virtualId = 'virtual:aibert-cloud-task-activity';
 const bootstrap = 'apps/desktop/src/main/bootstrap-electron.ts';
 const status = 'apps/desktop/src/main/instance-runtime/status.ts';
 const register = 'apps/desktop/src/main/maker-ipc/register.ts';
@@ -94,7 +94,7 @@ export function cloudTaskActivityPlugin({ sourceRoot, onTransform = () => {} }) 
   const publisher = fs.readFileSync(new URL('./publisher.mjs', import.meta.url), 'utf8')
     .replace("'./activity.mjs'", JSON.stringify(fileURLToPath(new URL('./activity.mjs', import.meta.url))));
   return {
-    name: 'cindy-cloud-task-activity', enforce: 'pre',
+    name: 'aibert-cloud-task-activity', enforce: 'pre',
     resolveId(id) { return id === virtualId ? '\0' + virtualId : null; },
     load(id) { return id === '\0' + virtualId ? publisher : null; },
     transform(code, id) {

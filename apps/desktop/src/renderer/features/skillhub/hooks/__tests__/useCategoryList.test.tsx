@@ -72,4 +72,22 @@ describe('useCategoryList data-owner isolation', () => {
 
     expect(second.result.current.categories).toEqual([freshCategory]);
   });
+
+  // Unit regression: the skills page refreshed its cards but kept an old category filter.
+  // At the real browsing hook, replacing one server category must replace the selectable options.
+  it('refreshes the categories after the administrator changes the catalog', async () => {
+    const original = { slug: 'previous', name: 'Previous', count: 1, myCount: 0 };
+    const replacement = { slug: 'replacement', name: 'Replacement', count: 1, myCount: 0 };
+    const listCategories = vi.fn<() => Promise<CategoryResponse>>()
+      .mockResolvedValueOnce({ success: true, categories: [original], totalCount: 1, myTotalCount: 0 })
+      .mockResolvedValueOnce({ success: true, categories: [replacement], totalCount: 1, myTotalCount: 0 });
+    (window as unknown as {
+      electronAPI: { skillhub: { listCategories: typeof listCategories } };
+    }).electronAPI = { skillhub: { listCategories } };
+
+    const { result } = renderHook(() => useCategoryList('market', 'owner-a'));
+    await waitFor(() => expect(result.current.categories).toEqual([original]));
+    act(() => result.current.reload());
+    await waitFor(() => expect(result.current.categories).toEqual([replacement]));
+  });
 });

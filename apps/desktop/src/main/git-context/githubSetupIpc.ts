@@ -17,7 +17,7 @@ import {
 } from '../../shared/pluginIdentity.js';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 import { getActiveAppSession, activeOwnerScopeKey } from '../appSessionState.js';
-import { getGhostSetupChangeBus } from '../cindy-brain/ghostSetupChangeBus.js';
+import { getGhostSetupChangeBus } from '../plugin-runtime/ghostSetupChangeBus.js';
 import { getDeepLinkMainWindow } from '../deepLink.js';
 import { isSecondaryAppWindow } from '../secondary-windows.js';
 import type { GithubConnectionState } from '../../shared/githubSetup.js';

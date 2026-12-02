@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionTreeNode, SessionTreeSnapshot } from '@cindy/maker-core';
+import type { SessionTreeNode, SessionTreeSnapshot } from '@aibert/maker-core';
 import type { Session } from '@/lib/ccAgent.types';
 import { SessionBranchTreeDialog } from '../SessionBranchTreeDialog';
 

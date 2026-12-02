@@ -1,4 +1,4 @@
-import { buildUserProvider, providerPresetOAuth } from '@cindy/model-providers';
+import { buildUserProvider, providerPresetOAuth } from '@aibert/model-providers';
 import { setCustomProviders } from '../active-catalog';
 /**
  * claudeProxyScopeGate.test.ts
@@ -19,7 +19,7 @@ import { setCustomProviders } from '../active-catalog';
  */
 
 import { createServer, type IncomingHttpHeaders } from 'node:http';
-import { createAnthropicCompatProxy, type ProxyHandle } from '@cindy/anthropic-compat-proxy';
+import { createAnthropicCompatProxy, type ProxyHandle } from '@aibert/anthropic-compat-proxy';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../appCapabilities.js', () => ({

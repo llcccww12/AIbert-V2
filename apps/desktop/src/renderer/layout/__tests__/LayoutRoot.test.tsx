@@ -15,8 +15,8 @@ import { usePaneAtWindowTop, usePaneFill, usePaneAtWindowLeft } from '../panePla
 
 const ghostPanelSyncMock = vi.hoisted(() => ({ version: 0 }));
 
-vi.mock('../../cindy-brain/ghostPanels', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../cindy-brain/ghostPanels')>();
+vi.mock('../../plugin-runtime/ghostPanels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../plugin-runtime/ghostPanels')>();
   return {
     ...actual,
     useGhostPanelsSync: () => ghostPanelSyncMock.version,

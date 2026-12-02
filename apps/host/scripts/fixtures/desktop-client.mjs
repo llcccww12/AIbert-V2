@@ -18,7 +18,7 @@ export const desktopProfile = () =>
     process.env.HOME,
     "Library",
     "Application Support",
-    "CindyGlobal-dev2-host-handoff",
+    "AIbertGlobal-dev2-host-handoff",
   );
 const packagedInput = process.env.CINDY_TEST_DESKTOP_APP;
 let packagedBinary, packagedChild;

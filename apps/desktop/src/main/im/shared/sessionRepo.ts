@@ -17,10 +17,10 @@ import { mayRefineTaskTitle } from '../../maker-ipc/createdTaskTitles.js';
 import { randomUUID } from 'node:crypto';
 
 import { and, desc, eq, sql } from 'drizzle-orm';
-import type { IdentityKey } from '@cindy/im';
-import type { AgentKind, Effort, EngineKind, PermissionMode } from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
-import { permissionModeOrAsk } from '@cindy/maker-shared/permission-mode';
+import type { IdentityKey } from '@aibert/im';
+import type { AgentKind, Effort, EngineKind, PermissionMode } from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
+import { permissionModeOrAsk } from '@aibert/maker-shared/permission-mode';
 
 import { getDbClient } from '../../localDb/client/current';
 import { makerToDbEngineKind } from '../../../shared/agentKindConversion';

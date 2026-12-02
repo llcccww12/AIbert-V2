@@ -14,8 +14,8 @@ import type { BotGroupOutboxCommandRequest, BotGroupOutboxExecution, BotGroupOut
 vi.mock('../../appSessionState.js', () => ({ getActiveAppSession: () => ({ dataOwnerId: null, generation: 0 }),
   isAppSessionBoundaryPending: () => false, ownerScopedUserDataPath: () => '', onAppSessionInvalidated: () => () => {} }));
 vi.mock('../../localDb/client/current.js', () => ({ getDbClient: () => ({ drizzle: {} }) }));
-vi.mock('../../cindy-media/blobStore.desktop.js', () => ({ parseBlobUrl: () => null }));
-vi.mock('../../cindy-media/ledger.js', () => ({}));
+vi.mock('../../local-media/blobStore.desktop.js', () => ({ parseBlobUrl: () => null }));
+vi.mock('../../local-media/ledger.js', () => ({}));
 import * as atomic from '../../utils/atomicWriteFile.js';
 import { createBotGroupOutboxStorage } from '../botGroupOutboxStorage.js';
 import { createBotGroupOutboxIpc } from '../botGroupOutboxIpc.js';

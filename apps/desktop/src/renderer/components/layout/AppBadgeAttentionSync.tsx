@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 
 import { makerChatStore } from '@/lib/makerChatStore';
 import { useCCSessions } from '@/hooks/useCCSessions';
@@ -60,7 +60,7 @@ export function AppBadgeAttentionSync() {
   const history = useCCSessions({ includeArchived: 'all' });
   const remoteSessions = useSyncExternalStore(remoteProjectsStore.subscribe, remoteProjectsStore.getMergedRemoteSessions);
   const allSessions = useMemo(
-    () => [...sessions, ...remoteSessions].filter(session => CINDY_MAKE_ENABLED || !isCindyMakeSource(session.source)),
+    () => [...sessions, ...remoteSessions].filter(session => CINDY_MAKE_ENABLED || !isAIbertMakeSource(session.source)),
     [sessions, remoteSessions],
   );
   const catalogSessionIds = useMemo(

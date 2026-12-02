@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { buildRegistry, type Catalog, type CatalogModel, type Provider } from '@cindy/model-providers';
+import { buildRegistry, type Catalog, type CatalogModel, type Provider } from '@aibert/model-providers';
 
 import {
   checkModelRoute,

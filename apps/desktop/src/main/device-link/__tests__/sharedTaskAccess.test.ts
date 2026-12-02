@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SharedTaskQueueItem } from '@cindy/device-link';
+import type { SharedTaskQueueItem } from '@aibert/device-link';
 import { SharedTaskAccess } from '../sharedTaskAccess';
 
 const identity = { sharedTaskId: 'sharedTask-1', sessionId: 'task-1', ownerAccountId: 'owner', hostDeviceId: 'host' };

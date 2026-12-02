@@ -1,4 +1,4 @@
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
 /**
  * projectGrouping — CC Agent Sidebar 分组算法（纯函数）
  * ---------------------------------------------------------------------------
@@ -41,10 +41,10 @@ import { splitPathSegments, tailJoin } from '../../../../shared/projectDisplayNa
 export { extractDisplayName } from '../../../../shared/projectDisplayName';
 
 import type { DeviceLinkConnectionStatus, Session } from '@/lib/ccAgent.types';
-import { resolveProjectAliasForSessions, type ProjectAliasesByDevice } from '@cindy/maker-shared/project-alias-sync';
+import { resolveProjectAliasForSessions, type ProjectAliasesByDevice } from '@aibert/maker-shared/project-alias-sync';
 import { isOrcaLeadSession, isOrcaWorkerSession } from '@/lib/orcaSessionIdentity';
 import { normalizeWorkingDirForGrouping } from '../../../../shared/workingDir';
-import { sessionTaskProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { sessionTaskProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import {
   deviceLinkProjectKey,
   normalizeProjectKey,

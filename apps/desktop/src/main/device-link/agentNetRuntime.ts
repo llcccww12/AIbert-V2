@@ -1,6 +1,6 @@
-import { ACCOUNT_RELAY_RENEW_MS } from '@cindy/agent-net-relay';
+import { ACCOUNT_RELAY_RENEW_MS } from '@aibert/agent-net-relay';
 import { connectAlbertAccountRelay, selectedAlbertAccountRelay } from './albertAccountRelayRouting.js';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { getCurrentUserId, getDeviceId } from './sharingIdentity.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,11 +8,11 @@ import { createPrivateKey, randomUUID } from 'node:crypto';
 import { app } from 'electron';
 import { currentLinkTraffic } from './linkTraffic.desktop.js';
 import { openLinkWebSocket } from './linkWebSocket.desktop.js';
-import { AgentNetWorkerSocket, type AgentNetAppSocket, type PathPreference, type RelayRoute, type SessionConfig, type SessionHandle } from '@cindy/agent-net';
-import { DeviceLinkRegistrationRemovedError, isScopedPeer, normalizeAgentNetReportedName } from '@cindy/device-link';
-import { approveJoin, identityFromSeed, issueCertificate, publicBytes, signTenantJoinRequest, verifyCertificate, type Bootstrap, type Identity, type JoinRequest, type DeviceCertificate, type TenantJoinRequest } from '@cindy/agent-net-relay';
-import { AgentNetClient, createDelegationApprover, createTransportModeProof } from '@cindy/agent-net-relay/client';
-import { CERT_LIFETIME_MS, agentNetStunServer, type DeviceView } from '@cindy/agent-net-protocol';
+import { AgentNetWorkerSocket, type AgentNetAppSocket, type PathPreference, type RelayRoute, type SessionConfig, type SessionHandle } from '@aibert/agent-net';
+import { DeviceLinkRegistrationRemovedError, isScopedPeer, normalizeAgentNetReportedName } from '@aibert/device-link';
+import { approveJoin, identityFromSeed, issueCertificate, publicBytes, signTenantJoinRequest, verifyCertificate, type Bootstrap, type Identity, type JoinRequest, type DeviceCertificate, type TenantJoinRequest } from '@aibert/agent-net-relay';
+import { AgentNetClient, createDelegationApprover, createTransportModeProof } from '@aibert/agent-net-relay/client';
+import { CERT_LIFETIME_MS, agentNetStunServer, type DeviceView } from '@aibert/agent-net-protocol';
 import { outboundFetch } from '../maker-host/outbound-fetch.desktop.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { readDeviceLinkSettings } from './settings-store.desktop.js';
@@ -25,7 +25,7 @@ import { acceptTransportStatement } from './agentNetTransportStatement.js';
 import { deviceName } from './deviceName.js';
 import { authorizeAgentNetSharingRequest, prepareAgentNetSharingPrimary } from './agentNetSharingPolicy.js';
 import { createLogger } from '../logger';
-import { AgentNetMembership } from '@cindy/agent-net';
+import { AgentNetMembership } from '@aibert/agent-net';
 import { isMobilePlatform } from './controllerPlatform.js';
 import { readAgentNetDirectoryCache, writeAgentNetDirectoryCache } from './agentNetDirectoryCache.js';
 import {
@@ -623,7 +623,7 @@ async function loadCore(): Promise<WebAssembly.Module> {
  * `stageAgentNetNative`) or for development by `node packages/agent-net-native/node/build.mjs`. The worker runs the transport on
  * it, off this thread and the worker's JS alike; without the module, or when it does not load, the worker stays on WASM.
  */
-const AGENT_NET_NATIVE_BINDING = 'cindy-agent-net.node';
+const AGENT_NET_NATIVE_BINDING = 'agent-net.node';
 function agentNetNative(): { binding: string } | undefined {
   const binding = [path.join(process.resourcesPath ?? '', 'agent-net', AGENT_NET_NATIVE_BINDING),
     path.join(app.getAppPath(), 'resources', 'agent-net', AGENT_NET_NATIVE_BINDING)].find(file => fs.existsSync(file));

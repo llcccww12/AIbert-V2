@@ -4,13 +4,13 @@ import { Button } from '../../../src/renderer/components/ui/button';
 import { GhostPluginDetailView } from '../../../src/renderer/features/plugin/GhostPluginDetailView';
 import { toGhostPluginDetail } from '../../../src/renderer/features/plugin/lib/ghostPluginViewModel';
 import { LocalPluginShareView } from '../../../src/renderer/features/plugin/LocalPluginShareView';
-import { GhostInstallConsentHost } from '../../../src/renderer/cindy-brain/GhostInstallConsentHost';
+import { GhostInstallConsentHost } from '../../../src/renderer/plugin-runtime/GhostInstallConsentHost';
 import { ToastContainer } from '../../../src/renderer/components/ui/toast/ToastContainer';
 import { toast } from '../../../src/renderer/lib/toast';
 import { createIpcError } from '../../../src/shared/ipc-errors';
 import type { InstalledGhost } from '../../../src/shared/ghost';
-import type { LocalPluginShareSnapshot } from '@cindy/plugin-protocol';
-import { REMOTE_RESOURCE_MANIFEST_CHANNEL } from '@cindy/device-link';
+import type { LocalPluginShareSnapshot } from '@aibert/plugin-protocol';
+import { REMOTE_RESOURCE_MANIFEST_CHANNEL } from '@aibert/device-link';
 import { subscription } from '../../ui-page/harness';
 import type { UiPageRuntime } from '../../ui-page/harness/types';
 

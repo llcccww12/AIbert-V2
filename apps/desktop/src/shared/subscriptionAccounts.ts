@@ -1,4 +1,4 @@
-import type { GhostHarnessAccountMethod, GhostHarnessUsage } from '@cindy/plugin-protocol';
+import type { GhostHarnessAccountMethod, GhostHarnessUsage } from '@aibert/plugin-protocol';
 import type { RouteStrategy } from './routeStrategy.js';
 import type { ClaudeSubscriptionUsageSnapshot } from './claudeSubscriptionUsage.js';
 import type { OpenAiGroupAccount } from './openAiAccountGroup.js';

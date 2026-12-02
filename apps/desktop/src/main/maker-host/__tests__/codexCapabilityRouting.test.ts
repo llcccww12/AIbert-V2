@@ -19,7 +19,7 @@ describe('createCodexCapabilityRouting', () => {
     let names: string[] | null = null;
     const routing = createCodexCapabilityRouting({ getBridgeServerNames: () => names, getDisabledRuntimePluginIds: () => [] });
     expect(routing.capabilityRouting()).toEqual(buildDesktopCapabilityRoutingPolicy({ cindyComputerAvailable: false }));
-    names = ['cindy_computer'];
+    names = ['aibert_computer'];
     expect(routing.capabilityRouting()).toEqual(buildDesktopCapabilityRoutingPolicy({ cindyComputerAvailable: true }));
   });
 

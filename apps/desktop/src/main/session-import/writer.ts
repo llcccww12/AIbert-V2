@@ -10,8 +10,8 @@ import { promises as fsp } from 'node:fs';
 
 import { getDbClient } from '../localDb/client/current.js';
 import type { SessionImportTransactionArgs } from '../localDb/client/tx/types.js';
-import { commitMessageMediaRefs } from '../cindy-media/chatAttachments.js';
-import { ingestMedia } from '../cindy-media/ingest.js';
+import { commitMessageMediaRefs } from '../local-media/chatAttachments.js';
+import { ingestMedia } from '../local-media/ingest.js';
 import { createLogger } from '../logger.js';
 import { capImportedToolResultContent } from '../../shared/toolResultPersistCap.js';
 import type { NormalizedImage, NormalizedMessage } from './types.js';

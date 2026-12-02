@@ -109,7 +109,7 @@ describe('buildWireMessageSourceNote', () => {
     const claude = buildWireMessageSourceNote(source, {
       sendToSession: { agentKind: 'claude-code', supportsRemote: true },
     });
-    expect(claude).toContain('需要回复时再用 cindy_helper 的 call_tool');
+    expect(claude).toContain('需要回复时再用 aibert_helper 的 call_tool');
     expect(claude).toContain('name="send_to_session"');
     expect(claude).toContain('target_session_id="s-1"');
     expect(claude).toContain('只有用户要求你回复，或确实需要回复时才这样做');
@@ -118,8 +118,8 @@ describe('buildWireMessageSourceNote', () => {
     const pi = buildWireMessageSourceNote(source, {
       sendToSession: { agentKind: 'pi', supportsRemote: true },
     });
-    expect(pi).toContain('cindy_mcp_call_tool');
-    expect(pi).toContain('server="cindy_helper"');
+    expect(pi).toContain('aibert_mcp_call_tool');
+    expect(pi).toContain('server="aibert_helper"');
     expect(pi).toContain('tool="call_tool"');
     expect(pi).toContain('target_session_id":"s-1"');
     expect(buildWireMessageSourceNote(source)).not.toContain('send_to_session');

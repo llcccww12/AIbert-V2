@@ -370,7 +370,7 @@ export function sessionCacheInvalidationToken(sessionId: string): number {
 export interface CachedDeviceSessionsSnapshot {
   deviceId: string;
   deviceName: string;
-  projectAliases?: import('@cindy/maker-shared/project-alias-sync').CachedProjectAliases;
+  projectAliases?: import('@aibert/maker-shared/project-alias-sync').CachedProjectAliases;
   sessions: Session[];
 }
 

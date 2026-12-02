@@ -1,4 +1,4 @@
-import { schedulePrTriggers } from '@cindy/maker-scheduler/pr-trigger';
+import { schedulePrTriggers } from '@aibert/maker-scheduler/pr-trigger';
 /**
  * TaskListCell — 左侧任务列表单元格
  * ---------------------------------------------------------------------------
@@ -29,7 +29,7 @@ import { useTranslation } from 'react-i18next';
 
 import { cn } from '@/lib/utils';
 import { AttentionDot } from '@/components/sidebar/AttentionDot';
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -303,7 +303,7 @@ export function TaskListCell({
             'absolute right-2 bottom-2.5 z-[1]',
             // 与侧栏对话列表的悬浮 Run 按钮完全同款(AutomationSessionGroupItem):
             // size-5 幽灵按钮 + Silver 图标 + hover 浅灰底,连 token 都复用同一组,
-            // 两处"运行"入口视觉与后续调整保持同步。零阴影(docs/design-rules/cindy-design-system.md §6)、
+            // 两处"运行"入口视觉与后续调整保持同步。零阴影(docs/design-rules/aibert-design-system.md §6)、
             // 零缩放位移(§14.4),只保留 ≤150ms 的 opacity/颜色功能性过渡。
             'flex size-5 items-center justify-center rounded-lg',
             'text-sidebar-action-icon',

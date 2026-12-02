@@ -1,6 +1,6 @@
 /** Synthetic data for the existing __DEV__ visual-mock provider, never an account or a live bot. */
 import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND,
-  type ChatMaskState, type ChatMaskMention, type ChatMaskAction } from '@cindy/maker-shared/botGroupChat';
+  type ChatMaskState, type ChatMaskMention, type ChatMaskAction } from '@aibert/maker-shared/botGroupChat';
 const human = { id: 'mask-human', name: 'Alex', avatarUrl: '🙂' };
 const companion = { id: 'mask-companion', name: 'Cindy', avatarUrl: 'cindy://avatar/preset/cindy' };
 let state: ChatMaskState = { toolAccessSupported: true, revision: 1, status: 'enabled', manualRunning: false,

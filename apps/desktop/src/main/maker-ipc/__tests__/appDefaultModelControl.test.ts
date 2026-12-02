@@ -1,5 +1,5 @@
-import type { ModelRoute } from '@cindy/maker-shared/model-route';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ModelRoute } from '@aibert/maker-shared/model-route';
+import type { ProviderView } from '@aibert/model-providers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeAppDefaultModel, configureAppDefaultModelSelection, configureTaskModelGroupPreview, inspectAppDefaultModel, inspectTeammateModelChoices, validateTaskModel, resolveAvailableTaskModels, resolveTaskModelSelection } from '../appDefaultModelControl';
 import { setNewMakerDraftCache, syncNewMakerDraftCache } from '../../maker-host/newMakerDefaultsCache';

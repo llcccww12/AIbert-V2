@@ -3,9 +3,9 @@
  * No Electron dependencies, so it is testable in plain Node.
  */
 
-import { AcpLineDecoder, type AcpLineTransport, type AcpTransportClosed, type Logger } from '@cindy/maker-core';
+import { AcpLineDecoder, type AcpLineTransport, type AcpTransportClosed, type Logger } from '@aibert/maker-core';
 import { GHOST_NODE_STDIO_B64_MAX_CHARS } from '../../shared/ghost.js';
-import type { NodeWorkerProcess } from '../cindy-brain/nodeRuntimeBroker.js';
+import type { NodeWorkerProcess } from '../plugin-runtime/nodeRuntimeBroker.js';
 
 const STDERR_TAIL_CHARS = 4_096;
 const CLOSE_STEP_MS = 3_000;

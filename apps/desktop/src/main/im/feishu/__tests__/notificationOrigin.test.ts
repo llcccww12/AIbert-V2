@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FeishuIM, IMMessageEvent } from '@cindy/im';
+import type { FeishuIM, IMMessageEvent } from '@aibert/im';
 
 const mocks = vi.hoisted(() => ({
   values: vi.fn(), origin: null as null | { sessionId: string },

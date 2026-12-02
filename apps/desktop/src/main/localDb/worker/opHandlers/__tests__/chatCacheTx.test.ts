@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { tx } from '../tx.js';
 import type { DbClient } from '../../../client/DbClient.js';
 import { createSqliteChatHistoryStore } from '../../../../maker-ipc/chatHistoryStore.js';
-import type { ChatHistoryState } from '@cindy/maker-shared/chat-history';
+import type { ChatHistoryState } from '@aibert/maker-shared/chat-history';
 
 // Unit tier: actual worker transaction and SQLite rollback. A cursor committed before its
 // tombstone would permanently resurrect content after restart; old Bot tests never covered it.

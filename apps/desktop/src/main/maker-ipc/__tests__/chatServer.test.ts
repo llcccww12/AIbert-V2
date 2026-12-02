@@ -1,4 +1,4 @@
-import * as groupChatContract from '@cindy/maker-shared/botGroupChat';
+import * as groupChatContract from '@aibert/maker-shared/botGroupChat';
 import { createGroupAssistantTasks } from '../groupAssistantTask.js';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -19,7 +19,7 @@ const replyFiles = vi.hoisted(() => ({ prepare: vi.fn(async (text: string, _sess
 vi.mock('../chatServerReplyFiles.js', () => ({ prepareChatReplyFiles: replyFiles.prepare }));
 vi.mock('../chatServerMedia.js', () => ({ createChatMedia: () => ({ upload: fixture.upload, download: fixture.download }) }));
 const replyImages = vi.hoisted(() => vi.fn<typeof import('../chatServerReplyImages.js').prepareChatReplyImages>(async text => ({ text, attachments: [] })));
-vi.mock('../../cindy-media/taskImageDelivery.js', () => ({ materializeTaskImageTextResult: vi.fn() }));
+vi.mock('../../local-media/taskImageDelivery.js', () => ({ materializeTaskImageTextResult: vi.fn() }));
 vi.mock('../../device-link/remoteMediaPersistentCache.js', () => ({ captureRemoteMediaCacheValidity: () => () => {}, remoteMediaCacheGeneration: () => 0 }));
 vi.mock('../botGroupAttachments.js', () => ({ safeAttachmentFileName: (name: string) => name }));
 vi.mock('../chatServerReplyImages.js', () => ({ prepareChatReplyImages: replyImages }));
@@ -113,15 +113,15 @@ vi.mock('ws', async () => {
 import { isRetiredGroupWelcomeInput, ChatResponseError, REACTION_REVISION_MESSAGE_LIMIT, splitChatMessageText, withChatServer } from '../chatServer.js';
 import { t } from '../../i18n.desktop.js';
 import { signalBotProfilesChanged } from '../botProfilesChangedSignal.js';
-import { projectBotGroupExecutionFailures } from '@cindy/maker-shared/botGroupPresentation';
+import { projectBotGroupExecutionFailures } from '@aibert/maker-shared/botGroupPresentation';
 import { botGroupRuntimeFailureCode, settleClosedBotGroupTurn, settleUndispatchedBotGroupTurn } from '../botGroupRuntimeFailure.js';
 import { authorizeGroupTool, reportGroupTaskCreated } from '../botGroupToolAuthorization.js';
 import { createAutoPermissionReviewer, type AutoPermissionReviewerDeps } from '../../maker-host/auto-permission-reviewer.js';
-import { createAutoReviewIntentProjection, verifiedOwnerRequestText } from '@cindy/maker-shared/auto-review-intent';
-import { buildMessageSourceNote, messageSourceSenderFromMeta } from '@cindy/maker-shared/message-source';
+import { createAutoReviewIntentProjection, verifiedOwnerRequestText } from '@aibert/maker-shared/auto-review-intent';
+import { buildMessageSourceNote, messageSourceSenderFromMeta } from '@aibert/maker-shared/message-source';
 import { buildBotGroupCapabilityNotice, botGroupQuoteFromMessage, buildBotGroupQuoteCard, buildBotGroupTaskCard, buildBotGroupThreadShareCard } from '../../../shared/botGroupChat.js';
 import type { BotGroupChatService, BotGroupChatServiceDeps } from '../botGroupChatService.js';
-import type { ChatHistoryState } from '@cindy/maker-shared/chat-history';
+import type { ChatHistoryState } from '@aibert/maker-shared/chat-history';
 const realReplyFiles = await vi.importActual<typeof import('../chatServerReplyFiles.js')>('../chatServerReplyFiles.js');
 const realReplyFs = await vi.importActual<typeof import('node:fs/promises')>('node:fs/promises');
 
@@ -3762,16 +3762,16 @@ describe('Chat Server result delivery and refresh', () => {
   // #11712, unit: real settlement, reply preparation and upload with a playable repository MP4.
   // Isolate storage and transport. Both supported reply forms must seal the original bytes as video.
   it.each(['component', 'file', 'revoked'] as const)('checks delivery of a playable MP4 (%s)', async form => {
-    const file = fileURLToPath(new URL('../../../renderer/assets/wallpapers/cindy-studio.mp4', import.meta.url));
+    const file = fileURLToPath(new URL('../../../renderer/assets/wallpapers/aibert-studio.mp4', import.meta.url));
     const bytes = await realReplyFs.readFile(file);
     const { createHash } = await import('node:crypto');
     const hash = createHash('sha256').update(bytes).digest('hex');
     const url = 'cindy-media://blobs/' + hash + '.mp4';
     const rich = '```cindy-ui\n' + JSON.stringify({ version: 1, seq: 1, op: 'create', id: 'clip', kind: 'video', props: { src: url } }) + '\n```';
-    const resultText = form === 'file' ? '[Clip](./cindy-studio.mp4)' : rich;
+    const resultText = form === 'file' ? '[Clip](./aibert-studio.mp4)' : rich;
     const actual = await vi.importActual<typeof import('../chatServerReplyImages.js')>('../chatServerReplyImages.js');
-    const blob = await import('../../cindy-media/blobStore.desktop.js');
-    const ledger = await import('../../cindy-media/ledger.js');
+    const blob = await import('../../local-media/blobStore.desktop.js');
+    const ledger = await import('../../local-media/ledger.js');
     const canRead = vi.spyOn(ledger, 'sessionCanRead').mockResolvedValue(true);
     const resolve = vi.spyOn(blob, 'resolveSafe').mockReturnValue({ absPath: file, mimeType: 'video/mp4', hash });
     const read = vi.spyOn(blob, 'readFile').mockResolvedValue({ buffer: bytes, mimeType: 'video/mp4' });
@@ -3803,8 +3803,8 @@ describe('Chat Server result delivery and refresh', () => {
       expect(api.mock.calls[0]?.[2]).toMatchObject({ type: 'video/mp4', size: bytes.length });
       const uploaded = new Uint8Array(videoPut.mock.lastCall?.[1].body);
       expect(Buffer.from(uploaded).equals(bytes)).toBe(true);
-      expect(deliveries()[0]?.[2].content).toContainEqual({ type: 'media', mediaId: 'clip', caption: 'cindy-studio.mp4' });
-      const memberApi = vi.fn().mockResolvedValue({ name: 'cindy-studio.mp4', type: 'video/mp4', size: uploaded.length, url: 'https://download.example.test/clip' });
+      expect(deliveries()[0]?.[2].content).toContainEqual({ type: 'media', mediaId: 'clip', caption: 'aibert-studio.mp4' });
+      const memberApi = vi.fn().mockResolvedValue({ name: 'aibert-studio.mp4', type: 'video/mp4', size: uploaded.length, url: 'https://download.example.test/clip' });
       videoPut.mockResolvedValueOnce(new Response(uploaded));
       const received = await createChatMedia(memberApi, () => true, 'https://chat.example.test').download('room', 'clip');
       expect(memberApi).toHaveBeenCalledWith('/conversations/room/media/clip');

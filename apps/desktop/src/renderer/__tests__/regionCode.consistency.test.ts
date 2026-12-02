@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 import { CINDY_REGION_CODE, shouldLabelRegion } from '../../shared/regionCode';
 import en from '../i18n/locales/en/common.json';
@@ -163,7 +163,7 @@ describe('区域代号:界面 i18n 与常量一致', () => {
 
   it('每个消费点组件都真的引用了各自的 key —— 只补 bundle 不补组件分支要能被发现', () => {
     const labeled = Object.keys(CINDY_REGION_CODE).filter(
-      (region) => CINDY_REGION_CODE[region as CindyRegion] !== null,
+      (region) => CINDY_REGION_CODE[region as AppRegion] !== null,
     );
     expect(labeled.length).toBeGreaterThan(0);
     expect(SOURCE_CONSUMERS.length).toBeGreaterThan(0);
@@ -181,7 +181,7 @@ describe('区域代号:界面 i18n 与常量一致', () => {
 
   it('不标注的区域不得在任何消费点组件里出现 key 引用', () => {
     const unlabeled = Object.keys(CINDY_REGION_CODE).filter(
-      (region) => CINDY_REGION_CODE[region as CindyRegion] === null,
+      (region) => CINDY_REGION_CODE[region as AppRegion] === null,
     );
     expect(unlabeled.length).toBeGreaterThan(0);
     for (const consumer of SOURCE_CONSUMERS) {
@@ -197,11 +197,11 @@ describe('区域代号:界面 i18n 与常量一致', () => {
   });
 
   it('未知 region 按不标处理 —— 表里取不到值时不得落进「有代号」分支', () => {
-    // issue 链路的 region 来自 IPC payload,运行期不受 CindyRegion 类型保证。
+    // issue 链路的 region 来自 IPC payload,运行期不受 AppRegion 类型保证。
     // 旧实现用 `!== null` 判定,undefined !== null 成立 → 未知区域被误判为要标注。
     for (const bogus of ['xx', 'GLOBAL', 'Cn', '', 'production']) {
       expect(
-        shouldLabelRegion(bogus as CindyRegion),
+        shouldLabelRegion(bogus as AppRegion),
         `未知 region ${JSON.stringify(bogus)} 必须 fail-closed 到不标注`,
       ).toBe(false);
     }

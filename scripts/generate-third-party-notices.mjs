@@ -39,7 +39,7 @@ const CARGO_MANIFESTS = [
   path.join(DESKTOP_DIR, "native", "worklouder", "windows-micro-helper", "Cargo.toml"),
   path.join(DESKTOP_DIR, "native", "remote-desktop", "windows-input", "Cargo.toml"),
   path.join(DESKTOP_DIR, "native", "remote-desktop", "windows-host", "Cargo.toml"),
-  path.join(DESKTOP_DIR, "cindy-updater", "src-tauri", "Cargo.toml"),
+  path.join(DESKTOP_DIR, "desktop-updater", "src-tauri", "Cargo.toml"),
   path.join(
     DESKTOP_DIR,
     "native",
@@ -645,7 +645,7 @@ function readWindowsUpdaterRuntimeVersion() {
         "apps",
         "desktop",
         "resources",
-        "cindy-updater-runtime",
+        "windows-updater-runtime",
         "manifest.json",
       ),
     ).version;
@@ -749,7 +749,7 @@ function buildDesktopCommonEntries(apacheText, sharpPackageNames) {
       license: "OFL-1.1",
       url: "https://github.com/JetBrains/JetBrainsMono",
       licenseText: readBundledLicense(
-        "apps/desktop/resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-OFL.txt",
+        "apps/desktop/resources/system-skills/plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-OFL.txt",
       ),
     }),
     bundledComponent({
@@ -804,7 +804,7 @@ function buildDesktopCommonEntries(apacheText, sharpPackageNames) {
       license: "Apache-2.0",
       url: "https://github.com/openai/codex/tree/977193486dfe7a88c4dab24abeafe9b754f5b13f/codex-rs/skills/src/assets/samples/skill-creator",
       licenseText: readBundledLicense(
-        "apps/desktop/resources/system-skills/cindy-skill-creator/license.txt",
+        "apps/desktop/resources/system-skills/skill-creator/license.txt",
       ),
     }),
   );
@@ -817,7 +817,7 @@ function buildDesktopCommonEntries(apacheText, sharpPackageNames) {
       license: "MIT",
       url: "https://github.com/yaml/pyyaml/tree/6.0.3",
       licenseText: readBundledLicense(
-        "apps/desktop/resources/system-skills/cindy-skill-creator/scripts/_vendor/PyYAML-LICENSE.txt",
+        "apps/desktop/resources/system-skills/skill-creator/scripts/_vendor/PyYAML-LICENSE.txt",
       ),
     }),
   );
@@ -1572,11 +1572,11 @@ function assertTrackedBinariesRegistered() {
   // Windows updater 内置 VC++ Runtime 按精确文件登记(披露条目见
   // restrictedManualEntries):目录内新增其它二进制时这里会重新拦下要求补披露。
   const registeredFiles = new Set([
-    "apps/desktop/resources/cindy-updater-runtime/vcruntime140.dll",
-    "apps/desktop/resources/cindy-updater-runtime/vcruntime140_1.dll",
+    "apps/desktop/resources/windows-updater-runtime/vcruntime140.dll",
+    "apps/desktop/resources/windows-updater-runtime/vcruntime140_1.dll",
     // Disclosed by buildDesktopCommonEntries; keep these registrations exact.
     "apps/desktop/src/renderer/assets/fonts/dancing-script-latin.woff2",
-    "apps/desktop/resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-Regular.ttf",
+    "apps/desktop/resources/system-skills/plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-Regular.ttf",
     "packages/agent-net-core/prebuilt/core.wasm",
   ]);
   const files = execFileSync("git", ["ls-files", "-z"], {
@@ -1740,7 +1740,7 @@ const restrictedManualEntries = [
     license: "LicenseRef-Microsoft-Visual-Studio-Distributable-Code",
     category: "proprietary",
     url: "https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution",
-    note: "Bundled only with the Windows x64 updater; not covered by Cindy's Apache-2.0 license. Exact Microsoft source, hashes, sizes and signer identities are recorded in apps/desktop/resources/cindy-updater-runtime/manifest.json.",
+    note: "Bundled only with the Windows x64 updater; not covered by Cindy's Apache-2.0 license. Exact Microsoft source, hashes, sizes and signer identities are recorded in apps/desktop/resources/windows-updater-runtime/manifest.json.",
     artifacts: ["desktop-win"],
   },
   {

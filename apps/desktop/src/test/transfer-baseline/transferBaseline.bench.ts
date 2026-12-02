@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, it } from 'vitest';
 import type WebSocket from 'ws';
-import { encodeReliableFrames, MAX_TRANSPORT_CHUNK_BYTES, PROTOCOL_VERSION } from '@cindy/device-link';
+import { encodeReliableFrames, MAX_TRANSPORT_CHUNK_BYTES, PROTOCOL_VERSION } from '@aibert/device-link';
 import { buildFixture, LARGE_SIDEBAR_SESSIONS } from './fixture';
 import { startBaselineHost } from './hostHarness';
 import { PROFILES } from './profiles';

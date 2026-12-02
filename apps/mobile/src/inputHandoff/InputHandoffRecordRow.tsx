@@ -9,7 +9,7 @@ import {
   inputHandoffRecordHost,
   inputHandoffRecordMessage,
   type InputHandoffEndRecord,
-} from "@cindy/maker-shared/synthetic-trigger";
+} from "@aibert/maker-shared/synthetic-trigger";
 import { Text } from "@/components/AppText";
 import {
   fontWeight,

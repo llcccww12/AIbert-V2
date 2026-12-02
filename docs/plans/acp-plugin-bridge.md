@@ -177,7 +177,7 @@ worktree 完整检出，才用新目录创建任务；远程控制另一台电�
   所有服务共用的声明预算（按它在 `~/.gemini/antigravity-cli/mcp/<服务>/` 写下的单个工具 JSON 计），
   超出时从最大的工具开始整个删掉，模型看不到、也没有别的调用途径
   （[上游 #1530](https://github.com/google-antigravity/antigravity-cli/issues/1530)）。Cindy 的完整目录约
-  160 KB，`ghost_call`、`cindy_scheduler.call_tool` 等因此不可用，PR Skill 挂不了卡片、建不了跟进。
+  160 KB，`ghost_call`、`aibert_scheduler.call_tool` 等因此不可用，PR Skill 挂不了卡片、建不了跟进。
   HTTP MCP 桥对 `antigravity-client` 按服务数加权分配 12 KB 总量（`antigravityToolCatalog.ts`）：放得下就原样下发；
   否则压成一句话摘要加参数类型，完整说明经 `describe_tool` 读取；仍放不下时只保留首选入口与
   `list_tools` / `call_tool`，其余经 `run_tool` 调用。`run_tool` 在传输层还原成原来的 `tools/call`，
@@ -233,7 +233,7 @@ worktree 完整检出，才用新目录创建任务；远程控制另一台电�
 入口的 stdin/stdout 只承载 ACP JSON-RPC 行，日志写 stderr；入口退出即 Agent 退出。插件停用、
 更新、卸载前 Cindy 先结束这些进程。
 
-**主进程注册表**（第 2 步提供，第 3 步使用）：`apps/desktop/src/main/cindy-brain/pluginHarnesses.ts`
+**主进程注册表**（第 2 步提供，第 3 步使用）：`apps/desktop/src/main/plugin-runtime/pluginHarnesses.ts`
 
 ```ts
 export interface PluginHarness {
@@ -293,7 +293,7 @@ export interface PluginHarnessRegistry {
 分叉、侧聊、上下文溢出续接、每轮权限闸、附加目录、只读 `/review` 与共享任务见下文。）回退、移到另一台电脑或 SSH、插件引擎当协同 Lead、
 Node Host（`apps/host`）。插件引擎任务的消息按 `agent_kind = 'acp'` 落库，不带供应商元信息。
 
-伙伴的后续支持范围见[模型候选链](../product-rules/cindy-bots-runtime.md#5-模型候选链)。伙伴可以在设置中选择所在电脑的插件模型，主聊天按所选模型运行。
+伙伴的后续支持范围见[模型候选链](../product-rules/bot-runtime.md#5-模型候选链)。伙伴可以在设置中选择所在电脑的插件模型，主聊天按所选模型运行。
 
 ## 第二期：任务里换引擎（2026-11-19）
 
@@ -325,7 +325,7 @@ Node Host（`apps/host`）。插件引擎任务的消息按 `agent_kind = 'acp'`
 - **手机**：电脑经 device-link 只读通道把本机插件引擎列表交给手机（名称、图标、模型、思考深度、工作模式）。手机新建任务可以
   选插件引擎，插件引擎任务显示正确的引擎与模型，也能在任务里切换引擎；规则与电脑相同，只限被控电脑本机的普通任务。
   手机端改动只走 JS 热更新。
-- **定时任务**：自动任务的模型选择里列出本机与同账号其他电脑开放的插件引擎，`cindy_scheduler` 工具同样能选。支持每次新建任务
+- **定时任务**：自动任务的模型选择里列出本机与同账号其他电脑开放的插件引擎，`aibert_scheduler` 工具同样能选。支持每次新建任务
   （可用 worktree，2026-11-25；支持另一台电脑，2026-11-26）以及绑定普通桌面任务或独立自动任务产出的会话（2026-11-26，经 `scheduledModelScope` 临时切换并在下次
   用户消息前恢复原引擎，含另一台电脑上的插件引擎）；持续会话、协同/SSH 任务、脚本执行、伙伴例行任务与项目自动化不提供。保存与每次运行前都按对应电脑此刻
   提供的引擎准入，插件停用、不可用或对端不可达时保存或本次运行明确失败，不回落内置模型。权限与内置引擎的自动任务一样默认「全部允许」；
@@ -391,7 +391,7 @@ Node Host（`apps/host`）。插件引擎任务的消息按 `agent_kind = 'acp'`
   模型、思考深度与权限档来自引擎在 B 上握手的结果，随任务状态带回 A。交给引擎的 Cindy 工具范围
   与项目说明文件仍按内置 Pi 的口径，来自 A。B 自己的 Cindy 工具、已装插件与记忆不进入这个任务。
 - **第一条消息前的说明**：引擎收不到 Cindy system prompt，新会话第一条消息前附一段工作区说明(项目位置、平台、
-  该用 `cindy_exec` 的哪些工具)，协同 Worker 的角色说明接在它后面；恢复的会话不重复。
+  该用 `aibert_exec` 的哪些工具)，协同 Worker 的角色说明接在它后面；恢复的会话不重复。
 - **暂未开放**：协同 Worker、手机上选择另一台电脑的插件引擎、
   分叉与回退（自动任务已于 2026-11-26 开放，见上文「定时任务」与「绑定插件引擎任务的自动化」）。遇到即明确拒绝，不回落内置引擎。
 - **兼容**：全部为追加。旧版本的 B 不声明能力，A 提示更新那台的 Cindy；旧版本的 A 不会发出这类请求。

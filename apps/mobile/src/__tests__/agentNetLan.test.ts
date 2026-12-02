@@ -2,8 +2,8 @@
  * fixture keys exercise the production verifier and late native-handle cleanup. */
 import { afterEach, expect, it, vi } from 'vitest';
 import { randomBytes } from 'node:crypto';
-import { certificatePayload, delegationPayload, type Delegation, type DeviceCertificate } from '@cindy/agent-net-protocol';
-import { toBase64Url, utf8 } from '@cindy/agent-net/portable';
+import { certificatePayload, delegationPayload, type Delegation, type DeviceCertificate } from '@aibert/agent-net-protocol';
+import { toBase64Url, utf8 } from '@aibert/agent-net/portable';
 import { mobileRelayAuthCrypto as crypto } from '@/device-link/relayAuthCrypto';
 import { mobileAgentNetDiscovery } from '@/device-link/agentNetLan';
 import { verifyMobileAgentNetDelegation } from '@/device-link/agentNetProtocol';
@@ -15,7 +15,7 @@ const bridge = vi.hoisted(() => ({
   startLan: vi.fn<(...args: any[]) => Promise<string>>(), updateLan: vi.fn(async () => undefined),
   stopLan: vi.fn(async () => undefined), remove: vi.fn(),
 }));
-vi.mock('../../modules/cindy-agent-net/src', () => ({ agentNetNative: {
+vi.mock('../../modules/aibert-agent-net/src', () => ({ agentNetNative: {
   startLan: bridge.startLan, updateLan: bridge.updateLan, stopLan: bridge.stopLan,
   addListener: (_event: string, listener: (event: any) => void) => { bridge.listener = listener; return { remove: bridge.remove }; },
 } }));

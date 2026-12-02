@@ -1,4 +1,4 @@
-import type { PluginAppearanceFont, PluginAppearancePatch } from '@cindy/plugin-protocol/appearance';
+import type { PluginAppearanceFont, PluginAppearancePatch } from '@aibert/plugin-protocol/appearance';
 import type { AppearanceDefinition } from '../../shared/appearanceDefinition.js';
 import type { AppearanceOverrides } from '../../shared/appearanceSettings.js';
 import type { AppearanceFontResource } from '../../shared/pluginAppearance.js';

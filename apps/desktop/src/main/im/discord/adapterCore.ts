@@ -3,12 +3,12 @@
  * ---------------------------------------------------------------------------
  * Discord 渠道的 ImChannelAdapter — 私聊 + 服务器频道 lane 双形态, 不启用 threadScoped:
  *   - 私聊: userId = Discord 数字 user id, 每 (bot, owner) 一个长期会话(既有路由不变);
- *   - 服务器频道 / thread: userId = lane id `g/{guild}/{channel}[/{thread}]`(见 @cindy/im
+ *   - 服务器频道 / thread: userId = lane id `g/{guild}/{channel}[/{thread}]`(见 @aibert/im
  *     discord/lane.ts), 每个 lane 一个独立会话与独立托管目录, 频道共享上下文、thread 独立。
  *     个人 bot 只认主人，伙伴连接可显式允许成员；公共频道不接入本机桌面任务。
  */
 
-import { decodeDiscordLaneUserId, type DiscordIM } from '@cindy/im';
+import { decodeDiscordLaneUserId, type DiscordIM } from '@aibert/im';
 
 import type { ImChannelAdapter, ImOrchestratorConfig, ImUiTextPack } from '../shared/types';
 import type { GroupHistoryAccessScope } from '../shared/groupHistoryAccess';
@@ -105,7 +105,7 @@ export function buildDiscordAdapterCore(
     channelNoteSourceFor: event => ({
       ...imChannelNoteSourceFromEvent(event),
       ...(ports.supportsChannelTools
-        ? { toolsHint: '本轮可使用 cindy_discord 的 status / list_tools / call_tool；频道和 thread 工具仅限当前 lane。' }
+        ? { toolsHint: '本轮可使用 aibert_discord 的 status / list_tools / call_tool；频道和 thread 工具仅限当前 lane。' }
         : {}),
     }),
     channelToolScopeFor: event => {

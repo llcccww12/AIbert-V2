@@ -9,7 +9,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "paths": {
-      "@cindy/device-link-protocol": ["../../packages/device-link-protocol/src/index.ts"]
+      "@aibert/device-link-protocol": ["../../packages/device-link-protocol/src/index.ts"]
     }
   }
 }

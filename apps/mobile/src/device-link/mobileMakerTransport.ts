@@ -1,6 +1,6 @@
-import type { GhostHarnessUsage } from '@cindy/plugin-protocol';
-import type { ComposerSlashCommand } from '@cindy/maker-shared/composer-palette';
-import { pendingGhostCardFormDelivery } from '@cindy/maker-shared/ghost-card-form';
+import type { GhostHarnessUsage } from '@aibert/plugin-protocol';
+import type { ComposerSlashCommand } from '@aibert/maker-shared/composer-palette';
+import { pendingGhostCardFormDelivery } from '@aibert/maker-shared/ghost-card-form';
 import {
   tryMobilePeerFile,
   peerMediaUri,
@@ -9,9 +9,9 @@ import {
 } from "./peerFileRegistry";
 import { withTransientRemoteRetry } from "./remoteRetry";
 import { getActiveMobileSessionRealm } from '@/config/env';
-import { expandGhostCommand, parseGhostCommandWord, splitGhostDirective } from '@cindy/maker-shared/ghost-command';
+import { expandGhostCommand, parseGhostCommandWord, splitGhostDirective } from '@aibert/maker-shared/ghost-command';
 import { composerPluginListSchema, isComposerPluginCatalogUnsupportedError as isPluginCatalogUnsupportedError, type ComposerPlugin } from '@/session/remoteComposerPlugins';
-import type { OrcaWorkerAgentKind, OrcaWorkerPermissionMode } from "@cindy/maker-shared/orca-team";
+import type { OrcaWorkerAgentKind, OrcaWorkerPermissionMode } from "@aibert/maker-shared/orca-team";
 import { fetchAgentCapabilities } from "@/session/agentCapabilitiesCache";
 import {
   getMobileAuthOwner,
@@ -20,7 +20,7 @@ import {
 import type {
   ConversationSearchRequest,
   ConversationSearchResponse,
-} from "@cindy/maker-shared/conversation-search";
+} from "@aibert/maker-shared/conversation-search";
 import type {
   InputProjection,
   PendingInteraction,
@@ -39,7 +39,7 @@ import {
   DEVICE_LINK_VOICE_TRANSCRIBE_CHANNEL,
   MOBILE_REMOTE_INVOKE_CHANNELS,
   formatRemoteError,
-} from "@cindy/maker-shared/device-link-contract";
+} from "@aibert/maker-shared/device-link-contract";
 import {
   providerPickerListArgs,
   type ProviderPickerModel,
@@ -56,14 +56,14 @@ import {
   validFileVersion,
   type DeviceFileResult,
   type OrcaWorkerRolesMutation,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { errorText, mediaExtOf, nextFileTrace } from "@/debug/fileDiagnostics";
 import { mobileDebugLog } from "@/debug/mobileDebugLog";
 import type {
   HistoryViewPage,
   HistoryDetailPage,
   HistoryWorkReference,
-} from "@cindy/maker-shared/message-window";
+} from "@aibert/maker-shared/message-window";
 import type {
   MobileGoalLimitsInput,
   MobileGoalStatusPayload,
@@ -75,12 +75,12 @@ import type {
   MobileVoiceDictionaryLearningRequest,
   MobileVoiceDictionarySnapshotResult,
   MobileVoiceDictionaryLearningResult,
-} from "@cindy/maker-shared/device-link-contract";
-import type { ProviderView } from "@cindy/model-providers/registry";
+} from "@aibert/maker-shared/device-link-contract";
+import type { ProviderView } from "@aibert/model-providers/registry";
 import {
   NATIVE_SUBSCRIPTION_DEFAULT_PROVIDER_IDS,
   type NativeSubscriptionAuth,
-} from "@cindy/model-providers/types";
+} from "@aibert/model-providers/types";
 import type { RewindPreviewPayload } from "@/session/rewindPreview";
 import { normalizePluginEngines, pluginUsageReader, type MobilePluginEngine } from "@/session/pluginEngines";
 import type {
@@ -801,7 +801,7 @@ export interface MobileMakerTransport {
     messageClientId: string,
   ): Promise<RemoteSession>;
   getForkCapabilities(): Promise<{ forkRequestVersion?: number; historyHandoff?: boolean }>;
-  requestFork(request: import('@cindy/maker-shared/fork-request').ForkRequest): Promise<import('@cindy/maker-shared/fork-request').ForkReceipt<RemoteSession>>;
+  requestFork(request: import('@aibert/maker-shared/fork-request').ForkRequest): Promise<import('@aibert/maker-shared/fork-request').ForkReceipt<RemoteSession>>;
   forkStripEncrypted(sourceSessionId: string): Promise<RemoteSession>;
   rewindPreview(
     sessionId: string,
@@ -1796,4 +1796,4 @@ export function createMobileMakerTransport({
     },
   };
 }
-import type { UnsentInputMutation } from '@cindy/device-link';
+import type { UnsentInputMutation } from '@aibert/device-link';

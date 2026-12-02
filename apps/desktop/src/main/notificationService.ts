@@ -22,8 +22,8 @@
  */
 
 import { app, ipcMain, nativeImage, Notification, type BrowserWindow } from 'electron';
-import type { FeishuIM } from '@cindy/im';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import type { FeishuIM } from '@aibert/im';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import { desktopWindowIconPath } from './app-icon';
 

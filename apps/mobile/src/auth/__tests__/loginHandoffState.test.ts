@@ -203,7 +203,7 @@ describe('loginHandoff 接线(Provider/reporter 拓扑 + 清理,读源码断言)
     expect(stageSource).toContain('useNativeDriver: true');
     expect(stageSource).toContain("phase !== 'done' ? (");
     expect(stageSource).toContain('brandProgress');
-    expect(stageSource).toContain('sloganOpacity');
+    expect(stageSource).toContain('albertMarkAsset');
     // 面板入场在登录页(自下而上 20px + 渐显 420ms)
     expect(loginSource).toContain('usePanelEntrance');
     expect(loginSource).toContain('LOGIN_HANDOFF_TIMING.panelInMs');
@@ -237,7 +237,7 @@ const metroConfigSource = readFileSync(resolve(process.cwd(), 'metro.config.js')
 describe('AuthContext 注入点(静态源码断言)', () => {
   it('经静态 import 使用 fixtures', () => {
     expect(authContextSource).toContain(
-      "import { resolveLoginScenarioFetch } from '@cindy/auth-client/fixtures'",
+      "import { resolveLoginScenarioFetch } from '@aibert/auth-client/fixtures'",
     );
   });
 
@@ -246,15 +246,15 @@ describe('AuthContext 注入点(静态源码断言)', () => {
     expect(authContextSource).toContain('scenario: process.env.EXPO_PUBLIC_LOGIN_SCENARIO');
   });
 
-  it('注入形态 = 真实 CindyAuthClient + fetch 构造参数(scenarioFetch ?? 真 fetch)', () => {
+  it('注入形态 = 真实 AIbertAuthClient + fetch 构造参数(scenarioFetch ?? 真 fetch)', () => {
     expect(authContextSource).toContain(
       'fetch: scenarioFetch ?? (async (input, init) => fetch(input, init))',
     );
-    expect(authContextSource.match(/new CindyAuthClient\(/g)).toHaveLength(1);
+    expect(authContextSource.match(/new AIbertAuthClient\(/g)).toHaveLength(1);
   });
 
   it('metro.config 挂了生产 stub resolveRequest(build-time 排除双保险)', () => {
-    expect(metroConfigSource).toContain("'@cindy/auth-client/fixtures'");
+    expect(metroConfigSource).toContain("'@aibert/auth-client/fixtures'");
     expect(metroConfigSource).toContain("process.env.NODE_ENV === 'production'");
     expect(metroConfigSource).toContain('loginScenarios.production-stub.ts');
   });

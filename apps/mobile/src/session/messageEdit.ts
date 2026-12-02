@@ -6,7 +6,7 @@
  * 同款),本模块只放与页面状态无关的纯逻辑:附件重建、带重试的 rewind 提交、
  * 错误文案与文件回滚提示。
  */
-import { parseBase64DataUrl } from '@cindy/maker-shared';
+import { parseBase64DataUrl } from '@aibert/maker-shared';
 import { formatRemoteError } from '@/device-link/remoteStatus';
 import {
   composerDocumentHasContent,

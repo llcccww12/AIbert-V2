@@ -34,14 +34,14 @@ import { useTranslation } from 'react-i18next';
 
 import { isComposerAttachmentDrag } from '@/lib/composerDrop';
 import { isSessionLinkDropTarget } from '@/lib/sessionLinkDrop';
-import { importCindyFile } from '@/cindy-brain/importCindyFile';
+import { importCindyFile } from '@/plugin-runtime/importAIbertFile';
 import {
   classifyGlobalDropPath,
   markGlobalDropIntercepted,
 } from '@/lib/globalDropIntercept';
 import { createLogger } from '@/lib/logger';
 import { patchDraft } from '@/state/newMakerDraft';
-import { CINDY_MIME_TYPE, SHARE_MIME_TYPE } from '../../../shared/fileTypes';
+import { CINDY_MIME_TYPE, SHARE_MIME_TYPE, isProductPackagePath } from '../../../shared/fileTypes';
 
 const log = createLogger('GlobalDropImportListener');
 
@@ -192,7 +192,7 @@ export function GlobalDropImportListener({
       if (!path) return;
       // .cindy / .cshare 已被 capture 层接管,落到这里的 .cindy(理论上不会
       // 出现)静默忽略,不走 classify-path。
-      if (path.toLowerCase().endsWith('.cindy')) return;
+      if (isProductPackagePath(path)) return;
       void window.electronAPI.localDb.sessionShare
         .classifyPath({ path })
         .then((res) => {

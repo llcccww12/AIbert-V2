@@ -1,4 +1,4 @@
-import type { AuthFetch } from '@cindy/auth-client';
+import type { AuthFetch } from '@aibert/auth-client';
 import { redact } from './log-upload/redact';
 
 /** Untrusted proxy pages can echo credentials in HTML, URLs or plain text. */
@@ -36,7 +36,7 @@ export function withProviderResponseDiagnostics(
       status: response.status,
       headers: response.headers,
       async json() {
-        // Read exactly once, within CindyAuthClient's existing body-read deadline.
+        // Read exactly once, within AIbertAuthClient's existing body-read deadline.
         const body = await response.text!();
         try {
           return JSON.parse(body) as unknown;

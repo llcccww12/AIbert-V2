@@ -1329,9 +1329,9 @@ it('restores group summaries and member avatars before HTTP, retains them offlin
     ] } : value;
   });
   await render();
-  const saved = h.disk.get('cindy.remoteResources.v1.owner')!;
+  const saved = h.disk.get('aibert.remoteResources.v1.owner')!;
   act(() => root!.unmount()); root = undefined;
-  await clearRemoteResourceCache(); h.disk.set('cindy.remoteResources.v1.owner', saved);
+  await clearRemoteResourceCache(); h.disk.set('aibert.remoteResources.v1.owner', saved);
   h.auth.accountGeneration++;
   let reject!: (error: Error) => void;
   h.auth.apiFetch.mockImplementation(() => new Promise((_, fail) => { reject = fail; }));
@@ -1381,7 +1381,7 @@ it('removes a saved roster row when opening the group confirms revoked membershi
 // Review regression (unit): an absent cache must not settle the first empty screen
 // while HTTP is pending; an authoritative saved empty list may render immediately.
 it.each(['missing', 'empty', 'read-error'] as const)('keeps initial loading correct with %s cache', async mode => {
-  if (mode === 'empty') h.disk.set('cindy.remoteResources.v1.owner', JSON.stringify({ chatRosters: { global: { items: [], ids: [] } } }));
+  if (mode === 'empty') h.disk.set('aibert.remoteResources.v1.owner', JSON.stringify({ chatRosters: { global: { items: [], ids: [] } } }));
   if (mode === 'read-error') {
     const { default: storage } = await import('@react-native-async-storage/async-storage');
     vi.mocked(storage.getItem).mockRejectedValueOnce(new Error('read failed'));

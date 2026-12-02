@@ -126,16 +126,16 @@ function verifyPackagedSourceMetadata({ appName, platform, arch, expectedCommit 
   const packagedDir = path.join(DESKTOP_ROOT, 'out', `${appName}-${platform}-${arch}`);
   const metadataPath =
     platform === 'darwin'
-      ? path.join(packagedDir, `${appName}.app`, 'Contents', 'Resources', 'cindy-source.json')
-      : path.join(packagedDir, 'resources', 'cindy-source.json');
+      ? path.join(packagedDir, `${appName}.app`, 'Contents', 'Resources', 'source-metadata.json')
+      : path.join(packagedDir, 'resources', 'source-metadata.json');
   if (!fs.existsSync(metadataPath)) {
-    throw new Error(`packaged Cindy source metadata missing at ${metadataPath}`);
+    throw new Error(`packaged source metadata missing at ${metadataPath}`);
   }
   let metadata;
   try {
     metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
   } catch (err) {
-    throw new Error(`packaged Cindy source metadata is invalid JSON: ${err.message}`);
+    throw new Error(`packaged source metadata is invalid JSON: ${err.message}`);
   }
   if (
     !metadata ||
@@ -145,11 +145,11 @@ function verifyPackagedSourceMetadata({ appName, platform, arch, expectedCommit 
     !metadata.builtAt ||
     Number.isNaN(Date.parse(metadata.builtAt))
   ) {
-    throw new Error(`packaged Cindy source metadata has invalid sourceCommit/builtAt: ${metadataPath}`);
+    throw new Error(`packaged source metadata has invalid sourceCommit/builtAt: ${metadataPath}`);
   }
   if (expectedCommit && metadata.sourceCommit !== expectedCommit) {
     throw new Error(
-      `packaged Cindy source metadata commit mismatch: expected ${expectedCommit}, got ${metadata.sourceCommit}`,
+      `packaged source metadata commit mismatch: expected ${expectedCommit}, got ${metadata.sourceCommit}`,
     );
   }
   console.log(`    verified packaged source metadata: ${metadata.sourceCommit}`);
@@ -198,7 +198,7 @@ function runForgeMake({
   execSync('node scripts/build-remote-bundles.mjs', { cwd: DESKTOP_ROOT, stdio: 'inherit' });
 
   console.log(`==> Running electron-forge make (${platform}-${arch}, region=${region})...`);
-  const privateDeployment = process.env.VITE_ALBERT_BRAND === '1';
+  const privateDeployment = process.env.VITE_ALBERT_BRAND !== '0';
   const forgeEnv = {
     ...process.env,
     NODE_ENV: 'production',
@@ -216,7 +216,7 @@ function runForgeMake({
       ? { XDT_LOG_UPLOAD_TARGET: '' }
       : desktopLogUploadBuildEnv({ authRegion: region, allowMissing: versionless })),
     // forge.config.ts 的 NSIS appId / AUMID 优先读这个(与 VITE_ 同源,双保险)。
-    CINDY_AUTH_REGION: region,
+    AIBERT_AUTH_REGION: region,
     // forge.config.ts 注入 packagerConfig.appVersion;版本无关时为占位 0.0.0。
     APP_VERSION: version,
     // 只给最终会做 Developer ID 签名的 macOS bundle 烘焙 Team ID。ad-hoc、
@@ -293,7 +293,7 @@ async function finishWindows({ artifactDir, baseName, appName, version, versionl
   }
 
   // 签名已全部在 forge make 阶段完成,这里不再后置补签:
-  //   - 包内 exe(Cindy/cindy-updater/loudness/node-pty/adb/rg)由
+  //   - 包内 exe(Cindy/desktop-updater/loudness/node-pty/adb/rg)由
   //     forge.config.ts 的 postPackage signPackagedExes 签;
   //   - 安装器 Setup.exe + 卸载器 Uninstall <App>.exe 由 NSIS maker 的
   //     win.sign(customSign)签(Issue #998)。
@@ -441,7 +441,7 @@ async function finishDarwin({
     const dmgPath = path.join(artifactDir, `${baseName}-${arch}.dmg`);
     console.log('==> Creating DMG...');
     // DMG 卷名 = 安装窗口标题,走 '<appName> Installer'(cn/global
-    // 'Cindy Installer' / dev 'CindyDev Installer');版本号不进卷名,
+    // 'Cindy Installer' / dev 'AIbertDev Installer');版本号不进卷名,
     // 安装包文件名里已有。
     createMacDMG(appPath, dmgPath, `${appName} Installer`, identity);
     files.push(fileEntry('installer', dmgPath));
@@ -499,9 +499,9 @@ async function main() {
     process.exit(1);
   }
   const { platform, archs, region, versionSpec, skipSmoke, allowUnsigned, noSign } = args;
-  const aibert = process.env.VITE_ALBERT_BRAND === '1';
+  const aibert = process.env.VITE_ALBERT_BRAND !== '0';
   // ensureBinary 的 CDN fallback 按此 region 选择清单基址；必须早于二进制准备。
-  process.env.CINDY_AUTH_REGION = region;
+  process.env.AIBERT_AUTH_REGION = region;
   // mac 签名身份按区域从 release-regions.json 注入(文件缺失时静默跳过,
   // 届时签名要求身份齐备,由 resolveAppleIdentity fail closed)。只在 darwin
   // 且未显式跳签时加载:appPasswordEnv 声明即承诺(指向空 env 会抛错),
@@ -585,7 +585,7 @@ async function main() {
   // 版本号临时写入 package.json(asar 内 app.getVersion() 的来源),退出自动恢复。
   writePackageVersion(version);
 
-  // 产物基名按区域派生(cn/global 'Cindy' / dev 'CindyDev',out 目录 / exe /
+  // 产物基名按区域派生(cn/global 'Cindy' / dev 'AIbertDev',out 目录 / exe /
   // .app 同名;forge.config 的 packagerConfig.name 同源)。
   const appName = packagedAppName(region, aibert);
   const baseName = artifactBaseName({ version, versionless, aibert });

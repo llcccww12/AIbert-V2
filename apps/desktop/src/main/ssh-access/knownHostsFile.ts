@@ -1,6 +1,6 @@
 /**
- * `~/.ssh/cindy_known_hosts`: the host keys of the person's own devices for the terminal aliases Cindy writes into
- * `~/.ssh/cindy.conf` (each alias has `HostKeyAlias cindy-device-<id>`, `UserKnownHostsFile ~/.ssh/cindy_known_hosts`
+ * `~/.ssh/aibert_known_hosts`: the host keys of the person's own devices for the terminal aliases Cindy writes into
+ * `~/.ssh/cindy.conf` (each alias has `HostKeyAlias cindy-device-<id>`, `UserKnownHostsFile ~/.ssh/aibert_known_hosts`
  * and `StrictHostKeyChecking yes`, decision 8). Cindy owns this file; `~/.ssh/known_hosts` is never read or written.
  *
  * Lines are owned per HostKeyAlias: an update replaces exactly the lines of the aliases it names and keeps every
@@ -16,7 +16,7 @@ import path from 'node:path';
 import { withCrossProcessLock } from '../device-link/crossProcessLock.js';
 import { isDeviceHostKeyAlias } from './deviceHostNames.js';
 
-export const CINDY_KNOWN_HOSTS_FILE = 'cindy_known_hosts';
+export const CINDY_KNOWN_HOSTS_FILE = 'aibert_known_hosts';
 /** First line of a file Cindy creates. Only informative: ownership is per alias, not by this line. */
 export const CINDY_KNOWN_HOSTS_HEADER = '# Host keys of your own devices for the cindy-* SSH aliases. Cindy rewrites these lines.';
 const MAX_FILE_BYTES = 1024 * 1024;
@@ -50,12 +50,12 @@ async function readExact(filePath: string): Promise<string | null> {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
   }
-  if (!stat.isFile()) throw new KnownHostsFileError('UNSUPPORTED', 'cindy_known_hosts is not a regular file');
-  if (stat.size > MAX_FILE_BYTES) throw new KnownHostsFileError('UNSUPPORTED', 'cindy_known_hosts is too large');
+  if (!stat.isFile()) throw new KnownHostsFileError('UNSUPPORTED', 'aibert_known_hosts is not a regular file');
+  if (stat.size > MAX_FILE_BYTES) throw new KnownHostsFileError('UNSUPPORTED', 'aibert_known_hosts is too large');
   const handle = await fs.open(filePath, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0));
   try {
     const bytes = await handle.readFile();
-    if (bytes.length > MAX_FILE_BYTES) throw new KnownHostsFileError('UNSUPPORTED', 'cindy_known_hosts is too large');
+    if (bytes.length > MAX_FILE_BYTES) throw new KnownHostsFileError('UNSUPPORTED', 'aibert_known_hosts is too large');
     return bytes.toString('latin1');
   } finally {
     await handle.close();
@@ -104,7 +104,7 @@ export function renderCindyKnownHosts(content: string | null, entries: readonly 
 }
 
 /**
- * Replaces the lines of the given aliases (and only those) in `~/.ssh/cindy_known_hosts`. Returns whether the file
+ * Replaces the lines of the given aliases (and only those) in `~/.ssh/aibert_known_hosts`. Returns whether the file
  * changed. Throws KnownHostsFileError UNSUPPORTED for a file Cindy must not rewrite, CONFLICT when it kept changing.
  */
 export async function updateCindyKnownHosts(homeDir: string, entries: readonly DeviceHostKeys[]): Promise<boolean> {
@@ -112,7 +112,7 @@ export async function updateCindyKnownHosts(homeDir: string, entries: readonly D
   const sshDir = path.dirname(filePath);
   await fs.mkdir(sshDir, { recursive: true, mode: 0o700 });
   return withCrossProcessLock(`${filePath}.lock`, { label: 'cindy-known-hosts', waitMs: 12_000 }, async (lock) => {
-    if (!lock.held) throw new KnownHostsFileError('CONFLICT', 'cindy_known_hosts is busy in another process');
+    if (!lock.held) throw new KnownHostsFileError('CONFLICT', 'aibert_known_hosts is busy in another process');
     for (let attempt = 0; attempt < WRITE_ATTEMPTS; attempt += 1) {
       const content = await readExact(filePath);
       const next = renderCindyKnownHosts(content, entries);
@@ -132,6 +132,6 @@ export async function updateCindyKnownHosts(homeDir: string, entries: readonly D
         throw error;
       }
     }
-    throw new KnownHostsFileError('CONFLICT', 'cindy_known_hosts kept changing while Cindy was updating it');
+    throw new KnownHostsFileError('CONFLICT', 'aibert_known_hosts kept changing while Cindy was updating it');
   });
 }

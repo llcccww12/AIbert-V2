@@ -1,4 +1,4 @@
-import type { DiscordFinalTextStorage } from '@cindy/im';
+import type { DiscordFinalTextStorage } from '@aibert/im';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../appSessionState';
 import { ownerScopedImSecretRevision, ownerScopedImUserDataPath } from '../ownerScopedStorage';
 import { personalDiscordFinalTextAuthorization } from './channelAccessStore';

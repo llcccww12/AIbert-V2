@@ -1,14 +1,14 @@
 import {
   PLUGIN_REFERENCE_MATERIAL_CLOSE,
   PLUGIN_REFERENCE_MATERIAL_OPEN,
-} from '@cindy/maker-shared/message-source';
+} from '@aibert/maker-shared/message-source';
 
 /**
  * Inverse of {@link buildPluginMessage}: the plugin's visible text and its reference material.
  * Pass the stored pasted-text ranges; the split never searches the body for the markers.
- * Shared with Mobile through `@cindy/maker-shared/message-source`.
+ * Shared with Mobile through `@aibert/maker-shared/message-source`.
  */
-export { splitPluginMessage } from '@cindy/maker-shared/message-source';
+export { splitPluginMessage } from '@aibert/maker-shared/message-source';
 
 /** Plugin context remains ordinary, untrusted user-message material. */
 export const PLUGIN_MESSAGE_CONTEXT_MAX_CHARS = 32768;

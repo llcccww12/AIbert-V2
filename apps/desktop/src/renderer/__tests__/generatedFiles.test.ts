@@ -37,18 +37,18 @@ describe('collectGeneratedFiles', () => {
       { ...toolUse(toolName, { dir: '/work/quiet' }), toolUseId: 'pack' },
       { role: 'tool_result', toolUseId: 'pack', content: JSON.stringify(result) },
     ], WORKDIR);
-    expect(packed('mcp__cindy__ghost_forge_pack', { ok: true, cindyPath: path }))
+    expect(packed('mcp__aibert__ghost_forge_pack', { ok: true, aibertPath: path }))
       .toEqual([{ name: 'quiet-1.0.0.cindy', path, source: 'tool', artifactConfirmed: true, packageToolUseId: 'pack' }]);
-    expect(packed('mcp__cindy__ghost_forge_pack', { ok: true, cindyPath: path, publishToken: 'ticket' })).toEqual([]);
-    expect(packed('mcp__other__ghost_forge_pack', { ok: true, cindyPath: path })).toEqual([]);
-    expect(packed('mcp__cindy__ghost_forge_pack', { ok: false, cindyPath: path })).toEqual([]);
+    expect(packed('mcp__aibert__ghost_forge_pack', { ok: true, aibertPath: path, publishToken: 'ticket' })).toEqual([]);
+    expect(packed('mcp__other__ghost_forge_pack', { ok: true, aibertPath: path })).toEqual([]);
+    expect(packed('mcp__aibert__ghost_forge_pack', { ok: false, aibertPath: path })).toEqual([]);
   });
 
   it('accepts a Forge result inside the Windows share used by the task', () => {
     const cwd = '\\\\files\\projects\\quiet';
     const packed = (path: string, workingDir = cwd) => collectGeneratedFiles([
       { ...toolUse('ghost_forge_pack', { dir: cwd }), toolUseId: 'pack' },
-      { role: 'tool_result', toolUseId: 'pack', content: JSON.stringify({ ok: true, cindyPath: path }) },
+      { role: 'tool_result', toolUseId: 'pack', content: JSON.stringify({ ok: true, aibertPath: path }) },
     ], workingDir);
     const path = cwd + '\\dist\\quiet.cindy';
     expect(packed(path)).toEqual([
@@ -64,7 +64,7 @@ describe('collectGeneratedFiles', () => {
     const path = '/work/quiet/plugin.cindy';
     const result = (toolUseId: string, ok: boolean) => [
       { ...toolUse('ghost_forge_pack', { dir: '/work/quiet' }), toolUseId },
-      { role: 'tool_result', toolUseId, content: JSON.stringify({ ok, cindyPath: path }) },
+      { role: 'tool_result', toolUseId, content: JSON.stringify({ ok, aibertPath: path }) },
     ];
     const files = collectGeneratedFiles([
       ...result('first', true), ...result('second', true), ...result('third', false),
@@ -78,7 +78,7 @@ describe('collectGeneratedFiles', () => {
       [
         {
           role: 'tool_use',
-          toolName: 'mcp__cindy_docs__make_pptx',
+          toolName: 'mcp__aibert_docs__make_pptx',
           toolUseId: 'ppt-1',
           toolInput: {
             outPath: 'documents/roadmap.pptx',
@@ -146,7 +146,7 @@ describe('collectGeneratedFiles', () => {
 
   it('recognizes document metadata without a result for replayed tool calls', () => {
     expect(
-      extractDocumentArtifactMetadata('mcp:cindy_docs:make_docx', {
+      extractDocumentArtifactMetadata('mcp:aibert_docs:make_docx', {
         outPath: 'documents/report.docx',
         title: '季度报告',
         subtitle: '内部版',

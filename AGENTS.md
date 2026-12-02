@@ -103,7 +103,7 @@ Cindy 面向大众用户，让人以简单高效的方式用 AI 完成工作。�
   判断前，必须先读 `docs/dev-rules/pi-harness.md`。Pi 原生允许的安装、更新、扩展加载与 Agent
   自助修复，Cindy 不得拒绝、停用或变成不可逆流程，不能让 Cindy Pi 比同版本原生 Pi 更难用。
 - **自动更新链路**：修改 `cindy-updater` 或 Electron 侧更新服务前，必须先读
-  `docs/dev-rules/cindy-updater.md`，并先取得仓库维护者确认。
+  `docs/dev-rules/desktop-updater.md`，并先取得仓库维护者确认。
 - **日志脱敏**：修改客户端日志采集／脱敏／上报链路、main 日志行格式、崩溃判定或待补传标记
   前，必须先读 `docs/dev-rules/log-upload-and-redaction.md`。记录边界、白名单方向、标记代次
   三条不变量不得破坏，脱敏规则只增不减。

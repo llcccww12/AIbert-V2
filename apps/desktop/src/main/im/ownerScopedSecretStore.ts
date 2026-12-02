@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { IMHost, IMSecretReadResult } from '@cindy/im';
+import type { IMHost, IMSecretReadResult } from '@aibert/im';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 
 const SAFE_SECRET_NAME = /^[A-Za-z0-9_-]+$/;

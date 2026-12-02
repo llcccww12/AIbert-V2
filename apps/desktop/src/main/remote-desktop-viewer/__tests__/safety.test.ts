@@ -3,7 +3,7 @@ import {
   ClipboardSync,
   type RemoteDesktopCapabilities,
   type RemoteDesktopRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { DEFAULT_VIEWER_PREFERENCES } from '../../../shared/remoteDesktopViewer';
 import { ViewerSafety } from '../safety';
 

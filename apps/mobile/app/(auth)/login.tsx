@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Keyboard, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { AccountDeletionStatus, SocialProvider, VerificationKind } from '@cindy/auth-client';
+import type { AccountDeletionStatus, SocialProvider, VerificationKind } from '@aibert/auth-client';
 
 import { useAuth } from '@/auth/AuthContext';
 import { LoginCaptchaWebView } from '@/auth/LoginCaptchaWebView';
@@ -26,7 +26,7 @@ import {
   sanitizeCnPhoneInput,
   toCnE164,
 } from '@/auth/cnPhone';
-import { AuthApiError, isValidEmail } from '@cindy/auth-client';
+import { AuthApiError, isValidEmail } from '@aibert/auth-client';
 import { authErrorText, getAuthLocale, loginText } from '@/auth/loginMessages';
 import { isQrScanSupported } from '@/auth/qrScanSupport';
 import { canResumePendingConsent, makeConsentStamp, type ConsentStamp } from '@/auth/consentGate';

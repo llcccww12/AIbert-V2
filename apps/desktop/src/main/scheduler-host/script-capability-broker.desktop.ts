@@ -1,4 +1,4 @@
-import { findTrustedXdGhostForScript, getGhostCardService, getGhostPipeDispatcher } from '../cindy-brain/index.js';
+import { findTrustedXdGhostForScript, getGhostCardService, getGhostPipeDispatcher } from '../plugin-runtime/index.js';
 import { tryGetOrcaCollabService } from '../maker-ipc/register.js';
 import { getSessionRowSnapshotStrict, restoreArchivedSessionForSend } from '../localDb/ipc/sessions';
 import { SchedulerScriptCapabilityBroker as SharedBroker } from './script-capability-broker';

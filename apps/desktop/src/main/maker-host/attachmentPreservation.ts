@@ -1,4 +1,4 @@
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
 
 /** Lookup and storage must classify the same bytes, not trust their declared MIME. */
 export function attachmentMimeType(bytes: Buffer, declaredMime: string): string {

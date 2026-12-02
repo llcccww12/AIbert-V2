@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { CatalogModel, ModelDisplayPricing, SummaryQuote } from '@cindy/model-providers';
+import type { CatalogModel, ModelDisplayPricing, SummaryQuote } from '@aibert/model-providers';
 import { displayPricingAmount, displayPricingDenominator, displayPricingQuantity } from '@/lib/displayPricingFormat';
 
 type PricingModel = Pick<CatalogModel, 'displayPricing' | 'currency' | 'costDiscount'>;

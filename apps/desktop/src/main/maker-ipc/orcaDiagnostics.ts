@@ -1,6 +1,6 @@
 import type { OrcaExecutionDirectory } from './orcaRemoteWorkers.js';
-import type { EngineKind } from '@cindy/maker-core';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import type { EngineKind } from '@aibert/maker-core';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import type { WorkerOwnedWorktree } from '../../shared/orca-worker-project';
 import type { OrcaRemoteWorkerRuntime } from './orcaRemoteWorkerRuntime.js';
 

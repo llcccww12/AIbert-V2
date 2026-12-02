@@ -2,7 +2,7 @@ import { setActiveLedgerCurrency, __resetActiveLedgerCurrencyForTesting } from '
 import { applyModelPriceOverrides, readModelPriceOverrideView } from '../modelPriceOverrideStore.js';
 import { resolveTurnCost } from '../turnCostCalculator.js';
 import { describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, buildUserProvider } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider } from '@aibert/model-providers';
 import { providerReferencePriceQuote, getModelPriceQuote, modelPricingKey } from '../../../shared/modelPriceQuote.js';
 
 // Match the production catalog's stable snapshot: rebuilding these providers on every
@@ -54,7 +54,7 @@ vi.mock('../modelPriceOverrideStore.js', async (importOriginal) => ({
 
 import { accountReferencePriceQuote } from '../accountReferencePrice.js';
 import { BrowserWindow } from 'electron';
-import type { CatalogModel } from '@cindy/model-providers';
+import type { CatalogModel } from '@aibert/model-providers';
 import { projectSubscriptionPoolCatalog } from '../../maker-host/subscriptionPoolCatalog.js';
 import {
   broadcastReferenceModelPricing, followReferenceModelPricingAfterProviderChange,

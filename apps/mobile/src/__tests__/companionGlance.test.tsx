@@ -167,7 +167,7 @@ it('opens attributed tasks on their own host, with existing unread and true PR t
     status: { ok: true, status: 'merged', title: 'Real PR title' } });
   await act(async () => root.render(<CompanionGlanceSheet visible onClose={() => {}} name="Cindy" avatar={undefined} botId="cindy-default"
     deviceId="pc" deviceName="PC" sessionId="chat" online cloudHome={false} onOpenTask={onOpenTask}
-    onOpenCindy={() => {}} onSwitchHome={() => {}} />));
+    onOpenCompanion={() => {}} onSwitchHome={() => {}} />));
   expect(host.textContent).not.toContain('Unrelated task');
   expect(host.querySelectorAll('[aria-label="devices.glance.unread"]')).toHaveLength(1);
   expect(host.querySelectorAll('[data-testid="companion.glance.pr"]')).toHaveLength(1);
@@ -192,7 +192,7 @@ it('mixes PRs and files by time and expands all outputs together', async () => {
     artifacts: [{ path: `file-${at}.pdf`, status: 'added' }] }));
   await act(async () => root.render(<CompanionGlanceSheet visible onClose={() => {}} name="Cindy" avatar={undefined} botId="cindy-default"
     deviceId="pc" deviceName="PC" sessionId="chat" online cloudHome={false} onOpenTask={() => {}}
-    onOpenCindy={() => {}} onSwitchHome={() => {}} />));
+    onOpenCompanion={() => {}} onSwitchHome={() => {}} />));
   const rows = () => [...host.querySelectorAll('[data-testid="companion.glance.pr"], [data-testid="companion.glance.output"]')]
     .map(row => row.querySelector('span')?.textContent);
   expect(rows()).toEqual(['PR title 4', 'file-3.pdf', 'PR title 2']);
@@ -216,7 +216,7 @@ it('refreshes tasks in an open sheet and stops querying after closing it', async
   link.invoke.mockImplementation(async (_device, channel) => channel === 'local-db:sessions:list' ? h.queried : { ok: true, delegations: [] });
   const render = (visible: boolean) => <CompanionGlanceSheet visible={visible} onClose={() => {}} name="Cindy" avatar={undefined} botId="cindy-default"
     deviceId="pc" deviceName="PC" sessionId="chat" online cloudHome={false} onOpenTask={() => {}}
-    onOpenCindy={() => {}} onSwitchHome={() => {}} />;
+    onOpenCompanion={() => {}} onSwitchHome={() => {}} />;
   await act(async () => root.render(render(true)));
   expect(host.textContent).toContain('Original task');
   h.queried = [task('old', 'Renamed task'), task('new', 'New task')];
@@ -244,10 +244,10 @@ it('keeps six computers compact, expands all copies and switches only after clos
   }));
   h.offline.add('pc-4');
   h.queried = [{ id: 'task', title: 'Recent task stays available', status: 'active', taskTeammate: { id: 'cindy-default' } }];
-  const onClose = vi.fn(), onOpenCindy = vi.fn();
+  const onClose = vi.fn(), onOpenCompanion = vi.fn();
   const render = (visible: boolean) => act(async () => root.render(<CompanionGlanceSheet visible={visible} onClose={onClose}
     name="Cindy" avatar={undefined} botId="cindy-default" deviceId="pc" deviceName="Current computer" sessionId="chat"
-    online cloudHome={false} onOpenTask={() => {}} onOpenCindy={onOpenCindy} onSwitchHome={() => {}} />));
+    online cloudHome={false} onOpenTask={() => {}} onOpenCompanion={onOpenCompanion} onSwitchHome={() => {}} />));
   const more = () => host.querySelector('[data-testid="companion.glance.computer.more"]') as HTMLButtonElement;
   await render(true);
   expect(host.textContent).toContain('Current computer');
@@ -262,12 +262,12 @@ it('keeps six computers compact, expands all copies and switches only after clos
   await act(async () => more().click());
   await act(async () => (host.querySelector('[data-testid="companion.glance.computer.pc-2"]') as HTMLButtonElement).click());
   expect(onClose).toHaveBeenCalledOnce();
-  expect(onOpenCindy).not.toHaveBeenCalled();
+  expect(onOpenCompanion).not.toHaveBeenCalled();
   await render(false);
   // The native sheet retains its children during exit: keep expanded rows until onClosed.
   expect(host.textContent).toContain('Computer 0');
   await act(async () => h.closed?.());
-  expect(onOpenCindy).toHaveBeenCalledWith(h.copies[2]);
+  expect(onOpenCompanion).toHaveBeenCalledWith(h.copies[2]);
   await render(true);
   expect(host.textContent).not.toContain('Computer 0');
   expect(host.textContent).toContain('Recent task stays available');

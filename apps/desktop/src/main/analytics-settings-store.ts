@@ -21,7 +21,7 @@ import { validateAdditionalSettingsOverrides } from '../shared/settingsEditableC
 import { app } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 import { desktopMakerLogger } from './maker-host/logger-adapter.js';
 import {

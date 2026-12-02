@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Schema } from '@tiptap/pm/model';
-import { DictationRefiner } from '@cindy/voice-input-core';
+import { DictationRefiner } from '@aibert/voice-input-core';
 
 import {
   buildReplyToMessageFromChatMessages,

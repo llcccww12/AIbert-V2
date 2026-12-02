@@ -18,13 +18,13 @@ import {
   GHOST_OAUTH_SCOPES_MAX,
   GHOST_TOOLS_MAX,
   LEGACY_GHOST_SLOTS,
-  compareCindyVersions,
+  compareAIbertVersions,
   ghostManifestUsesOidcToken,
   isSafeGhostRelativePath,
-  isValidCindyVersion,
+  isValidAIbertVersion,
   isValidGhostId,
-  isVersionlessCindyVersion,
-  supportsCindyVersion,
+  isVersionlessAIbertVersion,
+  supportsAIbertVersion,
   validateGhostManifest,
   validateStoredGhostManifest,
   getGhostGithubReleaseRepository,
@@ -44,7 +44,7 @@ const validManifest = {
 // Unit: explicit Node environment inheritance must survive both manifest schemas;
 // malformed opt-ins must not silently become capability declarations.
 it.each([2, 3])('validates Node environment inheritance in schema v%s', schemaVersion => {
-  const base = { ...validManifest, schemaVersion, minCindyVersion: '0.1.0',
+  const base = { ...validManifest, schemaVersion, minHostVersion: '0.1.0',
     slots: schemaVersion === 2 ? ['tool', 'node'] : undefined };
   const node = { entry: 'node/worker.cjs', protocol: 'json-rpc-stdio' };
   for (const inheritEnv of [undefined, false, true]) {
@@ -64,7 +64,7 @@ it.each([2, 3])('validates Node environment inheritance in schema v%s', schemaVe
 // tier=unit，纯内存解析，无新增资源。单文件实测耗时 0.424s。
 it.each([2, 3])('preserves preferred navigation icons and ignores malformed hints in schema v%s', schemaVersion => {
   const base = {
-    schemaVersion, minCindyVersion: '0.1.61', id: 'icon-hint', name: 'Icon hint',
+    schemaVersion, minHostVersion: '0.1.61', id: 'icon-hint', name: 'Icon hint',
     version: '1.0.0', entry: 'index.js',
     ...(schemaVersion === 2 ? { slots: ['main-view'] } : {}),
   };
@@ -128,7 +128,7 @@ describe('Ghost manifest contract', () => {
    */
   describe('fileOpener', () => {
     const node = { entry: 'worker.js', protocol: 'json-rpc-stdio' };
-    const v3 = (extra: Record<string, unknown>) => ({ ...validManifest, schemaVersion: 3, minCindyVersion: '0.1.145', slots: undefined, node, ...extra });
+    const v3 = (extra: Record<string, unknown>) => ({ ...validManifest, schemaVersion: 3, minHostVersion: '0.1.145', slots: undefined, node, ...extra });
 
     it('keeps a valid declaration and unknown subfields', () => {
       const fileOpener = { extensions: ['.docx', '.xlsx', '.tar.gz'], label: 'future' };
@@ -175,7 +175,7 @@ describe('Ghost manifest contract', () => {
   describe('harnesses', () => {
     const node = { entry: 'worker.js', protocol: 'json-rpc-stdio', entries: ['engine.js'] };
     const harness = { id: 'dsh', name: 'DeepSeek Harness', protocol: 'acp', entry: 'engine.js' };
-    const v3 = (extra: Record<string, unknown>) => ({ ...validManifest, schemaVersion: 3, minCindyVersion: '0.1.61', slots: undefined, node, ...extra });
+    const v3 = (extra: Record<string, unknown>) => ({ ...validManifest, schemaVersion: 3, minHostVersion: '0.1.61', slots: undefined, node, ...extra });
 
     it('keeps a valid declaration, its locales, unknown protocols and extension fields', () => {
       const declared = [
@@ -236,7 +236,7 @@ describe('Ghost manifest contract', () => {
   });
 
   it('validates static task prompt declarations while preserving older installed plugin behavior', () => {
-    const base = { ...validManifest, schemaVersion: 3, minCindyVersion: '0.1.61', slots: undefined };
+    const base = { ...validManifest, schemaVersion: 3, minHostVersion: '0.1.61', slots: undefined };
     expect(validateGhostManifest({ ...base, systemPrompt: [{ id: 'style', order: 0, text: 'Static', scope: 'selected-task' }] })).toMatchObject({ ok: true });
     const historical = { ...base, systemPrompt: { vendorExtension: 'previously unknown' } };
     expect(validateGhostManifest(historical).ok).toBe(false);
@@ -247,7 +247,7 @@ describe('Ghost manifest contract', () => {
   // Runtime controls are on-demand entry points. Unlike message hooks, selecting
   // one must not require a resident process (protocol contract, unit).
   it('accepts on-demand runtime controls without making message hooks non-resident', () => {
-    const base = { ...validManifest, schemaVersion: 3, minCindyVersion: '0.1.61', slots: undefined };
+    const base = { ...validManifest, schemaVersion: 3, minHostVersion: '0.1.61', slots: undefined };
     const hooks = ['will-start-turn', 'will-model-request', 'will-compose-context', 'will-search-memory'];
     const result = validateGhostManifest({ ...base, subscribe: { hooks } });
     expect(result).toMatchObject({ ok: true, manifest: { subscribe: { hooks } } });
@@ -258,7 +258,7 @@ describe('Ghost manifest contract', () => {
     const base = {
       ...validManifest,
       schemaVersion,
-      ...(schemaVersion === 3 ? { minCindyVersion: '0.1.0' } : {}),
+      ...(schemaVersion === 3 ? { minHostVersion: '0.1.0' } : {}),
       slots: schemaVersion === 2 ? ['agent'] : undefined,
       tools: undefined,
       agent: { tasks: true },
@@ -299,7 +299,7 @@ describe('Ghost manifest contract', () => {
     expect(GHOST_MANIFEST_SCHEMA_VERSION).toBe(3);
     const result = validateGhostManifest({
       schemaVersion: GHOST_MANIFEST_SCHEMA_VERSION,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'direct-helper',
       name: 'Direct Helper',
       version: '1.0.0',
@@ -323,14 +323,14 @@ describe('Ghost manifest contract', () => {
       validateGhostManifest({
         ...validManifest,
         schemaVersion: 3,
-        minCindyVersion: '0.1.61',
+        minHostVersion: '0.1.61',
       }).ok,
     ).toBe(false);
     expect(
       validateGhostManifest({
         ...validManifest,
         schemaVersion: 3,
-        minCindyVersion: '0.1.61',
+        minHostVersion: '0.1.61',
         slots: undefined,
         notify: false,
       }).ok,
@@ -338,7 +338,7 @@ describe('Ghost manifest contract', () => {
     expect(
       validateGhostManifest({
         schemaVersion: 3,
-        minCindyVersion: '0.1.60',
+        minHostVersion: '0.1.60',
         id: 'older-compatible-v3',
         name: 'Older Compatible v3',
         version: '1.0.0',
@@ -350,7 +350,7 @@ describe('Ghost manifest contract', () => {
   it('validates and normalizes setup at the shared protocol boundary', () => {
     const manifest = {
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'setup-helper',
       name: 'Setup Helper',
       version: '1.0.0',
@@ -457,37 +457,50 @@ describe('Ghost manifest contract', () => {
     })).toEqual({ ok: false, reason: 'tools[].parameters 过大(上限 16KB)' });
   });
 
-  it('keeps minCindyVersion optional for old plugins and validates declared versions', () => {
+  it('projects the legacy minimum host version and rejects conflicting keys', () => {
+    const legacy = { ...validManifest, minCindyVersion: '1.2.3' };
+    expect(validateGhostManifest(legacy)).toEqual({
+      ok: true,
+      manifest: { ...validManifest, minHostVersion: '1.2.3' },
+    });
+    expect(validateGhostManifest({ ...legacy, minHostVersion: '1.2.3' })).toEqual(
+      validateGhostManifest(legacy),
+    );
+    expect(validateGhostManifest({ ...legacy, minHostVersion: '1.2.4' }).ok).toBe(false);
+    expect(validateGhostManifest({ ...legacy, minHostVersion: null }).ok).toBe(false);
+  });
+
+  it('keeps minHostVersion optional for old plugins and validates declared versions', () => {
     expect(validateGhostManifest(validManifest)).toEqual({
       ok: true,
       manifest: validManifest,
     });
-    expect(validateGhostManifest({ ...validManifest, minCindyVersion: '1.2.3' })).toEqual({
+    expect(validateGhostManifest({ ...validManifest, minHostVersion: '1.2.3' })).toEqual({
       ok: true,
-      manifest: { ...validManifest, minCindyVersion: '1.2.3' },
+      manifest: { ...validManifest, minHostVersion: '1.2.3' },
     });
     for (const invalid of ['v1.2.3', '1.2', '01.2.3', '1.2.3-01', '']) {
-      expect(validateGhostManifest({ ...validManifest, minCindyVersion: invalid }).ok).toBe(false);
+      expect(validateGhostManifest({ ...validManifest, minHostVersion: invalid }).ok).toBe(false);
     }
   });
 
   it('compares Cindy versions with SemVer precedence', () => {
-    expect(compareCindyVersions('1.2.3', '1.2.3')).toBe(0);
-    expect(compareCindyVersions('1.3.0', '1.2.9')).toBe(1);
-    expect(compareCindyVersions('1.2.3-beta.2', '1.2.3-beta.10')).toBe(-1);
-    expect(compareCindyVersions('1.2.3-999999999999999999', '1.2.3-1000000000000000000')).toBe(-1);
-    expect(compareCindyVersions('1.2.3', '1.2.3-rc.1')).toBe(1);
-    expect(compareCindyVersions('not-a-version', '1.2.3')).toBeNull();
-    expect(isValidCindyVersion('1.2.3')).toBe(true);
-    expect(isValidCindyVersion('v1.2.3')).toBe(false);
-    expect(isVersionlessCindyVersion('0.0.0-dev.1')).toBe(true);
-    expect(supportsCindyVersion('0.1.0', undefined)).toBe(true);
-    expect(supportsCindyVersion('0.0.0-dev.1', '99.0.0')).toBe(true);
-    expect(supportsCindyVersion('0.0.0-not valid', '1.0.0')).toBe(false);
-    expect(supportsCindyVersion('0.0.0-dev.1', 'not-a-version')).toBe(false);
-    expect(supportsCindyVersion('1.2.3', '1.2.3')).toBe(true);
-    expect(supportsCindyVersion('1.2.2', '1.2.3')).toBe(false);
-    expect(supportsCindyVersion('not-a-version', '1.2.3')).toBe(false);
+    expect(compareAIbertVersions('1.2.3', '1.2.3')).toBe(0);
+    expect(compareAIbertVersions('1.3.0', '1.2.9')).toBe(1);
+    expect(compareAIbertVersions('1.2.3-beta.2', '1.2.3-beta.10')).toBe(-1);
+    expect(compareAIbertVersions('1.2.3-999999999999999999', '1.2.3-1000000000000000000')).toBe(-1);
+    expect(compareAIbertVersions('1.2.3', '1.2.3-rc.1')).toBe(1);
+    expect(compareAIbertVersions('not-a-version', '1.2.3')).toBeNull();
+    expect(isValidAIbertVersion('1.2.3')).toBe(true);
+    expect(isValidAIbertVersion('v1.2.3')).toBe(false);
+    expect(isVersionlessAIbertVersion('0.0.0-dev.1')).toBe(true);
+    expect(supportsAIbertVersion('0.1.0', undefined)).toBe(true);
+    expect(supportsAIbertVersion('0.0.0-dev.1', '99.0.0')).toBe(true);
+    expect(supportsAIbertVersion('0.0.0-not valid', '1.0.0')).toBe(false);
+    expect(supportsAIbertVersion('0.0.0-dev.1', 'not-a-version')).toBe(false);
+    expect(supportsAIbertVersion('1.2.3', '1.2.3')).toBe(true);
+    expect(supportsAIbertVersion('1.2.2', '1.2.3')).toBe(false);
+    expect(supportsAIbertVersion('not-a-version', '1.2.3')).toBe(false);
   });
 
   it('rejects invalid ids and schema versions', () => {
@@ -525,7 +538,7 @@ describe('Ghost manifest contract', () => {
         hosts: ['api.example.com'],
         secrets: [
           {
-            key: 'cindy_identity',
+            key: 'aibert_identity',
             label: 'Cindy organization identity',
             source: 'oidc-token',
             inject: {
@@ -545,7 +558,7 @@ describe('Ghost manifest contract', () => {
           hosts: ['api.example.com'],
           secrets: [
             {
-              key: 'cindy_identity',
+              key: 'aibert_identity',
               label: 'Cindy organization identity',
               source: 'oidc-token',
               inject: {
@@ -572,7 +585,7 @@ describe('Ghost manifest contract', () => {
         hosts: ['api.example.com'],
         secrets: [
           {
-            key: 'cindy_identity',
+            key: 'aibert_identity',
             label: 'Cindy organization identity',
             source: 'oidc-token',
             inject: {
@@ -1135,7 +1148,7 @@ describe('Ghost manifest contract', () => {
   it('normalizes a representative full capability manifest', () => {
     const result = validateGhostManifest({
       schemaVersion: GHOST_MANIFEST_SCHEMA_VERSION,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'full-helper',
       name: 'Full Helper',
       version: '2.0.0',
@@ -1225,7 +1238,7 @@ describe('Ghost manifest contract', () => {
   it('accepts the taptap-maker style manifest with node/session-context/pick/preview slots', () => {
     const result = validateGhostManifest({
       schemaVersion: GHOST_MANIFEST_SCHEMA_VERSION,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'taptap-maker',
       name: 'TapTap Maker',
       version: '2.0.0',
@@ -1269,7 +1282,7 @@ describe('Ghost manifest contract', () => {
     expect(result.manifest.card).toEqual({ externalLinks: true });
   });
 
-  it('keeps minCindyVersion optional for Host-owned slots', () => {
+  it('keeps minHostVersion optional for Host-owned slots', () => {
     const manifest = {
       ...validManifest,
       id: 'simulator-workflow',
@@ -1303,7 +1316,7 @@ describe('Ghost manifest contract', () => {
   it('accepts direct v3 taskView, pairs v2 task-view, and rejects unsafe or missing entries', () => {
     const direct = {
       schemaVersion: 3,
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       id: 'direct-task-view',
       name: 'Direct Task View',
       version: '1.0.0',
@@ -1313,7 +1326,7 @@ describe('Ghost manifest contract', () => {
     expect(validateGhostManifest(direct)).toMatchObject({ ok: true, manifest: { taskView: direct.taskView } });
     expect(validateGhostManifest({ ...direct, taskView: { html: '../task.html' } }).ok).toBe(false);
     expect(validateGhostManifest({ ...direct, taskView: { title: 'Simulator' } }).ok).toBe(false);
-    const v2 = { ...validManifest, minCindyVersion: '1.2.3', slots: ['task-view'], tools: undefined, taskView: { html: 'task.html' } };
+    const v2 = { ...validManifest, minHostVersion: '1.2.3', slots: ['task-view'], tools: undefined, taskView: { html: 'task.html' } };
     expect(validateGhostManifest(JSON.parse(JSON.stringify(v2)))).toMatchObject({ ok: true });
     expect(validateGhostManifest({ ...v2, slots: [] }).ok).toBe(false);
     expect(validateGhostManifest({ ...v2, taskView: undefined }).ok).toBe(false);
@@ -1322,7 +1335,7 @@ describe('Ghost manifest contract', () => {
   it('accepts direct v3 mainView and round-trips v2 main-view compatibility', () => {
     const direct = {
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'direct-main-view',
       name: 'Direct Main View',
       version: '1.0.0',
@@ -1339,7 +1352,7 @@ describe('Ghost manifest contract', () => {
 
     const manifest = {
       ...validManifest,
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       slots: ['main-view'],
       tools: undefined,
       mainView: {
@@ -1355,14 +1368,14 @@ describe('Ghost manifest contract', () => {
     });
 
     const withoutMin = { ...manifest } as Record<string, unknown>;
-    delete withoutMin.minCindyVersion;
+    delete withoutMin.minHostVersion;
     expect(validateGhostManifest(withoutMin)).toEqual({ ok: true, manifest: withoutMin });
   });
 
   it('keeps v2 main-view paired, rejects unsafe paths and preserves extension fields', () => {
     const legacyBase = {
       ...validManifest,
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       slots: ['main-view'],
       tools: undefined,
     };
@@ -1373,7 +1386,7 @@ describe('Ghost manifest contract', () => {
     expect(
       validateGhostManifest({
         ...validManifest,
-        minCindyVersion: '1.2.3',
+        minHostVersion: '1.2.3',
         mainView: { html: 'main-view.html' },
       }),
     ).toMatchObject({
@@ -1382,7 +1395,7 @@ describe('Ghost manifest contract', () => {
     });
     const base = {
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'invalid-main-view',
       name: 'Invalid Main View',
       version: '1.0.0',
@@ -2213,7 +2226,7 @@ describe('Ghost manifest contract', () => {
     const withView = (mainView: Record<string, unknown>) =>
       validateGhostManifest({
         schemaVersion: 3,
-        minCindyVersion: '0.1.61',
+        minHostVersion: '0.1.61',
         id: 'view-helper',
         name: 'View Helper',
         version: '1.0.0',
@@ -2308,7 +2321,7 @@ describe('cindy 详单:media/text/embed/search 类目与 oneshotModel 校验', (
 });
 
 describe('agent.hiddenTasks declaration', () => {
-  const v3 = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'bg-tasks', name: 'Background', version: '1.0.0', entry: 'main.js' };
+  const v3 = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'bg-tasks', name: 'Background', version: '1.0.0', entry: 'main.js' };
   it('accepts it only together with agent.tasks', () => {
     const ok = validateGhostManifest({ ...v3, agent: { tasks: true, hiddenTasks: true } });
     expect(ok.ok && ok.manifest.agent).toEqual({ tasks: true, hiddenTasks: true });
@@ -2321,7 +2334,7 @@ describe('agent.hiddenTasks declaration', () => {
 
 // Model favorites/recents access is standalone; a non-boolean value must not install (plugin-security §1.2).
 it('validates standalone agent.modelPreferences', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'prefs-test', name: 'Prefs', version: '1.0.0', entry: 'main.js' };
+  const base = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'prefs-test', name: 'Prefs', version: '1.0.0', entry: 'main.js' };
   const approved = validateGhostManifest({ ...base, agent: { modelPreferences: true } });
   expect(approved.ok && approved.manifest.agent).toEqual({ modelPreferences: true });
   expect(validateGhostManifest({ ...base, agent: { modelPreferences: 'yes' } }).ok).toBe(false);
@@ -2332,7 +2345,7 @@ it('validates standalone agent.modelPreferences', () => {
 // validateGhostManifest. Desktop's mirror does not cover this entry point;
 // e.g. checkSources: ['mail'] without checks: true must fail here as well.
 describe('agent source checks declaration', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'checks-test', name: 'Checks', version: '1.0.0', entry: 'main.js' };
+  const base = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'checks-test', name: 'Checks', version: '1.0.0', entry: 'main.js' };
 
   it('preserves an enabled capability and declared source names', () => {
     for (const agent of [{ checks: true }, { checks: true, checkSources: ['mail'] }]) {
@@ -2355,7 +2368,7 @@ describe('agent source checks declaration', () => {
 
 // New target access is not implied by the old plugin-owned tasks declaration.
 it('validates independent target access without dropping the tasks dependency', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'target-test', name: 'Targets', version: '1.0.0', entry: 'main.js' };
+  const base = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'target-test', name: 'Targets', version: '1.0.0', entry: 'main.js' };
   const approved = validateGhostManifest({ ...base, agent: { tasks: true, targets: true } });
   expect(approved.ok && approved.manifest.agent).toEqual({ tasks: true, targets: true });
   expect(validateGhostManifest({ ...base, agent: { targets: true } }).ok).toBe(false);
@@ -2366,7 +2379,7 @@ it('validates independent target access without dropping the tasks dependency', 
 
 // Read-only observation is standalone; a non-boolean value must not install.
 it('validates read-only observe access without a tasks dependency', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'observe-test', name: 'Observe', version: '1.0.0', entry: 'main.js' };
+  const base = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'observe-test', name: 'Observe', version: '1.0.0', entry: 'main.js' };
   const approved = validateGhostManifest({ ...base, agent: { observe: true } });
   expect(approved.ok && approved.manifest.agent).toEqual({ observe: true });
   expect(validateGhostManifest({ ...base, agent: { observe: 'yes' } }).ok).toBe(false);
@@ -2375,7 +2388,7 @@ it('validates read-only observe access without a tasks dependency', () => {
 
 // Companion viewing is standalone; a non-boolean value must not install.
 it('validates companion viewing without a tasks dependency', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'companions-test', name: 'Companions', version: '1.0.0', entry: 'main.js' };
+  const base = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'companions-test', name: 'Companions', version: '1.0.0', entry: 'main.js' };
   const approved = validateGhostManifest({ ...base, agent: { companions: true } });
   expect(approved.ok && approved.manifest.agent).toEqual({ companions: true });
   expect(validateGhostManifest({ ...base, agent: { companions: 1 } }).ok).toBe(false);
@@ -2383,7 +2396,7 @@ it('validates companion viewing without a tasks dependency', () => {
 });
 
 describe('package release notes', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'notes-test', name: 'Notes test', version: '1.0.0', entry: 'main.js' };
+  const base = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'notes-test', name: 'Notes test', version: '1.0.0', entry: 'main.js' };
   it('keeps old packages without notes installable', () => {
     const result = validateGhostManifest(base);
     expect(result.ok).toBe(true);
@@ -2404,7 +2417,7 @@ describe('package release notes', () => {
 // The old top-level extension tests cover preservation; these cases protect the new
 // page/reference/path/domain authority at the production validator. Tier: unit.
 describe('interactive page declarations', () => {
-  const base = { ...validManifest, schemaVersion: 3, slots: undefined, minCindyVersion: '0.1.0',
+  const base = { ...validManifest, schemaVersion: 3, slots: undefined, minHostVersion: '0.1.0',
     network: { hosts: ['api.example.com'] },
     mcpApps: { ui: { resources: [{
             uri: "ui://planner",
@@ -2721,7 +2734,7 @@ it.each(['../page.html', '/page.html', 'ui/../page.html', 'ui\\page.html', 'con.
 it('keeps a liveScreen declaration as a granted capability only in v3', () => {
   const base = {
     schemaVersion: GHOST_MANIFEST_SCHEMA_VERSION,
-    minCindyVersion: '0.1.116',
+    minHostVersion: '0.1.116',
     id: 'sim',
     name: 'Simulator',
     version: '1.0.0',
@@ -2768,7 +2781,7 @@ it('retains tool startup opt-in while ignoring unknown values for installed pack
     { name: 'list', description: 'List items', exposure: { legacy: true } },
   ];
   for (const validate of [validateGhostManifest, validateStoredGhostManifest]) {
-    expect(validate({ ...validManifest, schemaVersion: 3, minCindyVersion: '0.1.61', slots: undefined, tools })).toMatchObject({
+    expect(validate({ ...validManifest, schemaVersion: 3, minHostVersion: '0.1.61', slots: undefined, tools })).toMatchObject({
       ok: true,
       manifest: { tools: [tools[0], tools[1], { name: 'list', description: 'List items' }] },
     });

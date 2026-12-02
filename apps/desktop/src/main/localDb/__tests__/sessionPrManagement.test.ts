@@ -9,7 +9,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTableConfig, type SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { eq, isNull } from 'drizzle-orm';
-import type { NavigateSessionTreeResult } from '@cindy/maker-core';
+import type { NavigateSessionTreeResult } from '@aibert/maker-core';
 import type { CurrentDbClientSnapshot } from '../client/current';
 import type { DbClient } from '../client/DbClient';
 import { tx as runTx } from '../worker/opHandlers/tx';

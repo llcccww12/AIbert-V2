@@ -11,10 +11,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { LOCAL_AGENT_CLIENT, type AgentEvent, type AgentSessionHandle } from '@cindy/maker-core';
+import { LOCAL_AGENT_CLIENT, type AgentEvent, type AgentSessionHandle } from '@aibert/maker-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WebSocket from 'ws';
-import { providerShareGuestPeer } from '@cindy/device-link';
+import { providerShareGuestPeer } from '@aibert/device-link';
 import { createProviderShareUsageStore } from '../../device-link/providerShareUsageStore';
 
 import {
@@ -470,7 +470,7 @@ describe('collectPersonalConfig', () => {
     const big = path.join(root, 'bundle', 'big');
     write(path.join(big, 'SKILL.md'), 'big');
     for (let index = 0; index < 600; index += 1) write(path.join(big, 'references', `r${index}.txt`), 'x');
-    const managedSkills = [{ command: 'cindy-plugin-x:big', dir: big }, { command: 'cindy:pr', dir: pr }];
+    const managedSkills = [{ command: 'aibert-plugin-x:big', dir: big }, { command: 'cindy:pr', dir: pr }];
     const disabledSkillPaths = [path.join(home, '.claude', 'skills', 'off', 'SKILL.md')];
 
     const claude = await collectPersonalConfig('claude-code', [], { env: {}, home, disabledSkillPaths, managedSkills });
@@ -504,12 +504,12 @@ describe('collectPersonalConfig', () => {
     const digest = await managedSkillDigest(pr);
     const { personal } = await collectPersonalConfig('claude-code', [], {
       env: {}, home,
-      managedSkills: [{ command: 'cindy:pr', dir: pr }, { command: 'cindy:learn', dir: learn }],
-      agentDigests: { 'cindy:pr': digest!, 'cindy:learn': '0'.repeat(64) },
+      managedSkills: [{ command: 'cindy:pr', dir: pr }, { command: 'aibert:learn', dir: learn }],
+      agentDigests: { 'cindy:pr': digest!, 'aibert:learn': '0'.repeat(64) },
     });
     expect(personal.managedSkills).toEqual([
       { command: 'cindy:pr', dir: '.claude/skills/cindy-pr', digest, reuse: true },
-      { command: 'cindy:learn', dir: '.claude/skills/cindy-learn', digest: await managedSkillDigest(learn) },
+      { command: 'aibert:learn', dir: '.claude/skills/cindy-learn', digest: await managedSkillDigest(learn) },
     ]);
     expect(decode(personal.files)).toEqual({ '.claude/skills/mine/SKILL.md': 'mine' });
     expect(decode(personal.managedFiles ?? [])).toEqual({ '.claude/skills/cindy-learn/SKILL.md': 'learn skill' });
@@ -531,13 +531,13 @@ describe('collectPersonalConfig', () => {
     const a = make('a', { 'SKILL.md': 'a' });
     const b = make('b', { 'SKILL.md': 'b' });
     const managedSkills = [
-      { command: 'cindy-plugin-x:big', dir: big }, { command: 'cindy-plugin-x:secret', dir: secret },
-      { command: 'cindy-plugin-x:deep', dir: deep },
-      { command: 'cindy-plugin-foo:bar-baz', dir: a }, { command: 'cindy-plugin-foo-bar:baz', dir: b },
+      { command: 'aibert-plugin-x:big', dir: big }, { command: 'aibert-plugin-x:secret', dir: secret },
+      { command: 'aibert-plugin-x:deep', dir: deep },
+      { command: 'aibert-plugin-foo:bar-baz', dir: a }, { command: 'aibert-plugin-foo-bar:baz', dir: b },
     ];
     const shared = await collectPersonalConfig('claude-code', [], { env: {}, home, managedSkills, skipCredentials: true });
     expect(shared.personal.managedSkills?.map((skill) => skill.command)).toEqual([
-      'cindy-plugin-foo:bar-baz', 'cindy-plugin-foo-bar:baz',
+      'aibert-plugin-foo:bar-baz', 'aibert-plugin-foo-bar:baz',
     ]);
     const dirs = shared.personal.managedSkills!.map((skill) => skill.dir);
     expect(new Set(dirs).size).toBe(2);

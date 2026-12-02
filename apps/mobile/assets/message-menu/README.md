@@ -13,11 +13,11 @@ session, and file action sheets; the native menu retains system row spacing.
 
 | Asset                     | Desktop / React Native glyph |
 | ------------------------- | ---------------------------- |
-| cindy-message-square-plus | MessageSquarePlus            |
-| cindy-link-2              | Link2                        |
-| cindy-undo-2              | Undo2                        |
-| cindy-trash-2             | Trash2                       |
-| cindy-pencil              | Pencil                       |
+| aibert-message-square-plus | MessageSquarePlus            |
+| aibert-link-2              | Link2                        |
+| aibert-undo-2              | Undo2                        |
+| aibert-trash-2             | Trash2                       |
+| aibert-pencil              | Pencil                       |
 
 `with-message-menu-icons` copies the image sets into the app's existing Xcode
 asset catalog. The native menu loads them with `UIImage(named:)`; the JS wrapper

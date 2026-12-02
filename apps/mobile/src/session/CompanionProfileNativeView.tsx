@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { RemoteResource } from '@cindy/device-link';
+import type { RemoteResource } from '@aibert/device-link';
 import type { CompanionProfileData, ProfilePanel, ProfileValues } from './companionProfileData';
 import type { useCompanionAutomations } from './useCompanionAutomations';
 export interface CompanionProfileNativeViewProps {

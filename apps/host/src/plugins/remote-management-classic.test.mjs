@@ -9,7 +9,7 @@ import WebSocket from 'ws';
 import {
   buildPeerAttachmentRef, DeviceLinkClient, PLUGIN_COLLECTION, PROTOCOL_VERSION,
   REMOTE_RESOURCE_INVOKE_CHANNEL, REMOTE_RESOURCE_MANIFEST_CHANNEL, REMOTE_RESOURCE_PROTOCOL_VERSION,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { createHostDeviceLink } from '../device-link.ts';
 import { createHostRemotePluginManagement } from './remote-management.ts';
 import { createPeerAttachmentStore } from '../../../desktop/src/main/device-link/peerAttachmentStoreCore.ts';

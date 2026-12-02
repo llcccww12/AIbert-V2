@@ -23,7 +23,7 @@ import {
 import { File } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useTranslation } from "react-i18next";
-import { attachmentPreviewKind } from "@cindy/maker-shared/attachment-preview";
+import { attachmentPreviewKind } from "@aibert/maker-shared/attachment-preview";
 import { Text } from "@/components/AppText";
 import { spacing, textStyles, useTheme } from "@/theme";
 import {

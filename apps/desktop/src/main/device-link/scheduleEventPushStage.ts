@@ -1,10 +1,10 @@
-import { byteLength, DeviceLinkError, type PushOwnerStamp } from '@cindy/device-link';
+import { byteLength, DeviceLinkError, type PushOwnerStamp } from '@aibert/device-link';
 import {
   projectScheduleEvent,
   SCHEDULE_CHANGE_MAX_TEAMMATES,
   type NormalizedSchedulerEvent,
   type ScheduleEventProjection,
-} from '@cindy/maker-shared/schedule-events';
+} from '@aibert/maker-shared/schedule-events';
 
 /**
  * 拥塞期的调度事件推送整流（per-peer 有界因果队列 + 超限权威状态补读 + 无进展停滞退避）。

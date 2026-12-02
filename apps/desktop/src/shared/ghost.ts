@@ -1,35 +1,35 @@
-import { ghostCardSessionLinkId } from '@cindy/maker-shared/ghost-card-form';
-import { getGhostGithubReleaseRepository, declaredGhostHostToolGroups, isGhostCindyModelActionsDeclaration } from '@cindy/plugin-protocol';
-import { isValidGhostNetworkHostPattern as isValidPluginNetworkHostPattern, ghostNetworkTargetMatches } from '@cindy/plugin-protocol';
-export { ghostNetworkTargetMatches } from '@cindy/plugin-protocol';
-import { isSafeGhostRelativePath as isSafePluginUiPath, getPluginToolUi, validateWithStoredMcpApps, ghostMcpAppsValidationError, parseGhostMcpApps } from '@cindy/plugin-protocol';
-import { pluginHasToolUi, pluginToolVisible, pluginUiDomains, pluginUiPermissionsExpand } from '@cindy/plugin-protocol';
-import { getPluginHostUi, hostUiApprovalSubjects, HOST_UI_CAPABILITIES, isHostUiPosition, type GhostHostUi } from '@cindy/plugin-protocol';
-import { PLUGIN_APPEARANCE_FIELDS } from '@cindy/plugin-protocol/appearance';
-import { parseGhostSecretCheck, type GhostSecretCheckDecl } from '@cindy/plugin-protocol';
-import { parseGhostRoutineEvents, type GhostRoutineEvents } from '@cindy/plugin-protocol';
-import { parseGhostModelsNeeds, type GhostModelsNeeds } from '@cindy/plugin-protocol';
-import { activeGhostHarnesses, parseGhostHarnesses, type GhostHarnessDecl } from '@cindy/plugin-protocol';
-import { ghostFileOpenerWithinCap, parseGhostFileOpener, type GhostFileOpenerDecl } from '@cindy/plugin-protocol';
-export type { GhostFileOpenerDecl } from '@cindy/plugin-protocol';
-export type { GhostHarnessDecl } from '@cindy/plugin-protocol';
-export type { GhostModelRoute } from '@cindy/plugin-protocol';
-import type { GhostModelRoute } from '@cindy/plugin-protocol';
-import { parseGhostSystemPromptFragments, type GhostSystemPromptFragment, type GhostContextBlock, type GhostMemoryEntry } from '@cindy/plugin-protocol';
-import { parseMailReader } from '@cindy/maker-shared/mail-message';
-import { isPluginModelSelection, parsePluginAuthorizationRequest, type PluginAuthorizationRequest, type PluginAuthorizationResult, type PluginModelSelection } from '@cindy/device-link';
+import { ghostCardSessionLinkId } from '@aibert/maker-shared/ghost-card-form';
+import { getGhostGithubReleaseRepository, declaredGhostHostToolGroups, isGhostAIbertModelActionsDeclaration } from '@aibert/plugin-protocol';
+import { isValidGhostNetworkHostPattern as isValidPluginNetworkHostPattern, ghostNetworkTargetMatches } from '@aibert/plugin-protocol';
+export { ghostNetworkTargetMatches } from '@aibert/plugin-protocol';
+import { isSafeGhostRelativePath as isSafePluginUiPath, getPluginToolUi, validateWithStoredMcpApps, ghostMcpAppsValidationError, parseGhostMcpApps } from '@aibert/plugin-protocol';
+import { pluginHasToolUi, pluginToolVisible, pluginUiDomains, pluginUiPermissionsExpand } from '@aibert/plugin-protocol';
+import { getPluginHostUi, hostUiApprovalSubjects, HOST_UI_CAPABILITIES, isHostUiPosition, type GhostHostUi } from '@aibert/plugin-protocol';
+import { PLUGIN_APPEARANCE_FIELDS } from '@aibert/plugin-protocol/appearance';
+import { parseGhostSecretCheck, type GhostSecretCheckDecl } from '@aibert/plugin-protocol';
+import { parseGhostRoutineEvents, type GhostRoutineEvents } from '@aibert/plugin-protocol';
+import { parseGhostModelsNeeds, type GhostModelsNeeds } from '@aibert/plugin-protocol';
+import { activeGhostHarnesses, parseGhostHarnesses, type GhostHarnessDecl } from '@aibert/plugin-protocol';
+import { ghostFileOpenerWithinCap, parseGhostFileOpener, type GhostFileOpenerDecl } from '@aibert/plugin-protocol';
+export type { GhostFileOpenerDecl } from '@aibert/plugin-protocol';
+export type { GhostHarnessDecl } from '@aibert/plugin-protocol';
+export type { GhostModelRoute } from '@aibert/plugin-protocol';
+import type { GhostModelRoute } from '@aibert/plugin-protocol';
+import { parseGhostSystemPromptFragments, type GhostSystemPromptFragment, type GhostContextBlock, type GhostMemoryEntry } from '@aibert/plugin-protocol';
+import { parseMailReader } from '@aibert/maker-shared/mail-message';
+import { isPluginModelSelection, parsePluginAuthorizationRequest, type PluginAuthorizationRequest, type PluginAuthorizationResult, type PluginModelSelection } from '@aibert/device-link';
 import {
   type GhostRecommendation,
   GHOST_LOCALES,
   GHOST_MANIFEST_SUMMARY_MAX_CHARS,
   GHOST_OAUTH_SCOPES_MAX,
   GHOST_TOOLS_MAX,
-  isValidCindyVersion,
+  isValidAIbertVersion,
   selectGhostReadmePath,
   validateGhostReadmeDeclaration,
   type GhostLocale,
   type GhostManifestLocales,
-} from '@cindy/plugin-protocol';
+} from '@aibert/plugin-protocol';
 import { PLUGIN_STORAGE_PART_RE } from './pluginStoragePartPattern.js';
 import { PLUGIN_TASK_PERMISSION_MODES } from './pluginTasks.js';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isClassicalLocale, modernLocaleOf, type SupportedLocale } from './locale';
@@ -671,8 +671,8 @@ export type GhostModelVideoAction = (typeof GHOST_MODEL_VIDEO_ACTIONS)[number];
  * 没有撤回口的配额等于"用满即永久坏掉",不成立。撤回只删本意识的寄存引用,
  * 不删字节(字节归回收器按引用归零处理),因此不是额外的信任面。
  */
-export const GHOST_CINDY_MEDIA_ACTIONS = ['deposit'] as const;
-export type GhostCindyMediaAction = (typeof GHOST_CINDY_MEDIA_ACTIONS)[number];
+export const GHOST_AIBERT_MEDIA_ACTIONS = ['deposit'] as const;
+export type GhostAIbertMediaAction = (typeof GHOST_AIBERT_MEDIA_ACTIONS)[number];
 
 /**
  * cindy 槽·文本类可申请的动作(2026-07-31 开闸)。
@@ -683,8 +683,8 @@ export type GhostCindyMediaAction = (typeof GHOST_CINDY_MEDIA_ACTIONS)[number];
  * 会话——它与 agent 派活(agent 槽 errand)是两条信任面完全不同的路:
  * 这条只花模型额度,拿不到任何宿主能力。
  */
-export const GHOST_CINDY_TEXT_ACTIONS = ['oneshot'] as const;
-export type GhostCindyTextAction = (typeof GHOST_CINDY_TEXT_ACTIONS)[number];
+export const GHOST_AIBERT_TEXT_ACTIONS = ['oneshot'] as const;
+export type GhostAIbertTextAction = (typeof GHOST_AIBERT_TEXT_ACTIONS)[number];
 
 /**
  * cindy 槽·向量类可申请的动作(2026-08-04 开闸)。
@@ -699,21 +699,21 @@ export type GhostCindyTextAction = (typeof GHOST_CINDY_TEXT_ACTIONS)[number];
  * (轻量任务模型链 vs embedding 模型),合成一档就没法只授权其中一样。信任面同 oneshot —— 只花额度,拿不到任何宿主
  * 能力,不进会话。
  */
-export const GHOST_CINDY_MODELS_ACTIONS = ['decisions', 'rerank', 'media_request'] as const;
-export type GhostCindyModelsAction = (typeof GHOST_CINDY_MODELS_ACTIONS)[number];
+export const GHOST_AIBERT_MODELS_ACTIONS = ['decisions', 'rerank', 'media_request'] as const;
+export type GhostAIbertModelsAction = (typeof GHOST_AIBERT_MODELS_ACTIONS)[number];
 
-export function declaredGhostCindyModelActions(manifest: GhostManifest): GhostCindyModelsAction[] {
+export function declaredGhostCindyModelActions(manifest: GhostManifest): GhostAIbertModelsAction[] {
   const actions = manifest.cindy?.models;
-  return isGhostCindyModelActionsDeclaration(actions) ? GHOST_CINDY_MODELS_ACTIONS.filter(action => actions.includes(action)) : [];
+  return isGhostAIbertModelActionsDeclaration(actions) ? GHOST_AIBERT_MODELS_ACTIONS.filter(action => actions.includes(action)) : [];
 }
 
-export function ghostCindyModelActionApproved(ghost: InstalledGhost | null | undefined, action: GhostCindyModelsAction): boolean {
+export function ghostCindyModelActionApproved(ghost: InstalledGhost | null | undefined, action: GhostAIbertModelsAction): boolean {
   return ghost?.enabled === true && ghost.approval?.state === 'approved' &&
     ghost.approvedCindyModelActions?.includes(action) === true && declaredGhostCindyModelActions(ghost.manifest).includes(action);
 }
 
-export const GHOST_CINDY_EMBED_ACTIONS = ['text'] as const;
-export type GhostCindyEmbedAction = (typeof GHOST_CINDY_EMBED_ACTIONS)[number];
+export const GHOST_AIBERT_EMBED_ACTIONS = ['text'] as const;
+export type GhostAIbertEmbedAction = (typeof GHOST_AIBERT_EMBED_ACTIONS)[number];
 
 /**
  * cindy 槽·搜索类可申请的动作。
@@ -723,8 +723,8 @@ export type GhostCindyEmbedAction = (typeof GHOST_CINDY_EMBED_ACTIONS)[number];
  * Anthropic Messages 原生网页搜索，不把网关 key、模型名或工具定义暴露给
  * 意识。它与 network 槽里的 BYO Brave/Tavily 是两条独立凭证与计费路径。
  */
-export const GHOST_CINDY_SEARCH_ACTIONS = ['web'] as const;
-export type GhostCindySearchAction = (typeof GHOST_CINDY_SEARCH_ACTIONS)[number];
+export const GHOST_AIBERT_SEARCH_ACTIONS = ['web'] as const;
+export type GhostAIbertSearchAction = (typeof GHOST_AIBERT_SEARCH_ACTIONS)[number];
 
 /**
  * cindy 槽能力详单(卡槽⑤配套,原名模型槽,2026-07-11 设计定案):声明"这个意识被允许
@@ -733,20 +733,20 @@ export type GhostCindySearchAction = (typeof GHOST_CINDY_SEARCH_ACTIONS)[number]
  * 插件选的模型 > 意识声明的偏好模型 > 系统辅助模型链;媒体/向量 = 调用时显式点名 >
  * 档位 > 目录默认;意识只表达意图,永不腐烂)。插件详情与代办资格审共同消费。
  */
-export interface GhostCindyNeeds {
+export interface GhostAIbertNeeds {
   /** 图像类:generate=出图,edit=改图(改图仅限本意识名下媒体)。 */
   image?: GhostModelImageAction[];
   /** 视频类:generate=文生视频,edit=参考图生视频(源图仅限本意识名下媒体,1–2 张首/尾帧)。 */
   video?: GhostModelVideoAction[];
   /** 媒体类:deposit=寄存自己手里的媒体字节入总仓(换指纹,兼授权 release_media)。 */
-  media?: GhostCindyMediaAction[];
+  media?: GhostAIbertMediaAction[];
   /** 文本类:oneshot=快问快答(轻量任务模型链直答一次,无 agent 无工具)。 */
-  text?: GhostCindyTextAction[];
+  text?: GhostAIbertTextAction[];
   /** 向量类:text=文本转向量(只生成不存储,向量原样递回意识自己保管)。 */
-  embed?: GhostCindyEmbedAction[];
-  models?: GhostCindyModelsAction[];
+  embed?: GhostAIbertEmbedAction[];
+  models?: GhostAIbertModelsAction[];
   /** 搜索类:web=Cindy 托管的公网搜索(主机固定路由，意识不经手网关凭证)。 */
-  search?: GhostCindySearchAction[];
+  search?: GhostAIbertSearchAction[];
   /**
    * 快问快答偏好模型(目录模型 id,如 "codex/gpt-5.5";须与 text 含 "oneshot"
    * 成对)。主机能从当前供应商目录解析到(且用户未停用)就用它,解析不到按
@@ -1060,7 +1060,7 @@ export interface GhostSecretExchangeDecl {
  *
  * 当前 256 上限外另留 64 条防御余量。涨过 320 前必须同步两处 320 上限,
  * 否则会拒绝合法的缺权上报 / 静默判废 assessment:insufficient-scopes
- * 端点的整包条数上限(runtime/ghostOauthEndpoint.ts)与 cindy-tools 的
+ * 端点的整包条数上限(runtime/ghostOauthEndpoint.ts)与 aibert-tools 的
  * SETUP_REAUTH_SCOPE_MAX(ghost/mcpServer.ts,包依赖方向不允许直接引用本常量)。
  */
 export { GHOST_OAUTH_SCOPES_MAX };
@@ -1088,7 +1088,7 @@ export const GHOST_OAUTH_RESERVED_AUTHORIZE_PARAMS: readonly string[] = [
  * clientSecret 由用户在意识设置页自填(经 /oauth 只写通道入库),插件详情
  * 全量展示授权域名与 scopes。声明化的是**参数**不是**代码**:
  * 授权流程(拉浏览器、loopback 回调、state/PKCE 校验、code 换 token、刷新)
- * 永远由主机可信代码执行(cindy-brain/ghostOauthFlow.ts),意识无从插手,
+ * 永远由主机可信代码执行(plugin-runtime/ghostOauthFlow.ts),意识无从插手,
  * access / refresh token 与 client 凭证全程不进沙箱,注入按 inject 声明由
  * networkSlot 出网时现取现注(401 作废重刷重试一次,与 exchange 同套路)。
  */
@@ -1807,7 +1807,7 @@ export interface GhostManifest {
   /** 包内本版本完整更新说明；旧包可省略。 */
   releaseNotes?: string;
   /** 安装此 Release 所需的最低 Cindy 客户端 SemVer；缺省表示不限制。 */
-  minCindyVersion?: string;
+  minHostVersion?: string;
   /** 作者展示名(仅展示用)。 */
   author?: string;
   /**
@@ -1891,21 +1891,21 @@ export interface GhostManifest {
   /** Host-owned mail editor; providers supply mailbox adapters only. */
   mail?: true;
   /** Fixed read-only tool for native mail previews; URLs must match an exact HTTPS host. */
-  mailReader?: import('@cindy/maker-shared/mail-message').MailReaderDeclaration;
+  mailReader?: import('@aibert/maker-shared/mail-message').MailReaderDeclaration;
   /** 注册给 agent 的工具声明；字段本身就是能力声明。 */
   tools?: GhostToolDecl[];
   /** `@` 面板入口由已安装插件的 command 提供；不支持资源搜索字段。 */
   /**
    * Cindy 代办能力及范围。v2 清单里的旧字段名 model 在兼容校验层收入本字段。
    */
-  cindy?: GhostCindyNeeds;
+  cindy?: GhostAIbertNeeds;
   /**
    * 订阅能力与事件范围。
    * hooks 非空时 launch 必须为 'resident'(校验强制)。
    */
   subscribe?: GhostSubscribeNeeds;
   /**
-   * Events this plugin may publish through `routine-request` (cindy-brain/routineSlot.ts). Originally for
+   * Events this plugin may publish through `routine-request` (plugin-runtime/routineSlot.ts). Originally for
    * teammate routines; since 2026-11-23 they wake automations whose trigger chose this plugin
    * (docs/product-rules/plugin-event-triggers.md).
    */
@@ -2075,7 +2075,7 @@ export function ghostFallbackDisplayAuthor(ghost: Pick<InstalledGhost, 'manifest
 /** 已装入主机的插件(批准清单 + 安装位置 + 启用态)。 */
 export interface InstalledGhost {
   /** Host-derived display provenance, independent of trust and publishing authority. */
-  installationSource?: import('@cindy/maker-shared/mcp-apps').PluginInstallationSource;
+  installationSource?: import('@aibert/maker-shared/mcp-apps').PluginInstallationSource;
   /** Read-only Host provenance, not authorship or publication permission. Missing is unknown. */
   publishingSource?:
     | { kind: 'local'; source: 'manual' | 'agent-forge' }
@@ -2100,7 +2100,7 @@ export interface InstalledGhost {
   /** Independent Host consent for reading companions: roster, live status, pending request summaries and latest reply. */
   companionsCapabilityApproved?: true;
   /** Only model APIs explicitly shown in an install/update confirmation. Missing means none. */
-  approvedCindyModelActions?: GhostCindyModelsAction[];
+  approvedCindyModelActions?: GhostAIbertModelsAction[];
   /**
    * Host receipt fact: task engines (`harnesses[].id`) whose permission row the user confirmed,
    * filtered to active declarations. Missing means none, so a declaration written before this Host
@@ -2473,7 +2473,7 @@ export function ghostPermissionItems(manifest: GhostManifest): GhostPermissionIt
 
   for (const [category, actions] of Object.entries(manifest.cindy ?? {})) {
     if (category === 'oneshotModel') continue; // 偏好模型是标量意图,不是能力键
-    if (category === 'models' && !isGhostCindyModelActionsDeclaration(actions)) continue;
+    if (category === 'models' && !isGhostAIbertModelActionsDeclaration(actions)) continue;
     if (!Array.isArray(actions)) continue;
     for (const action of actions) {
       if (typeof action !== 'string') continue;
@@ -3798,7 +3798,7 @@ const GHOST_MANIFEST_KNOWN_TOP_LEVEL_FIELDS = new Set([
   'name',
   'version',
   'releaseNotes',
-  'minCindyVersion',
+  'minHostVersion',
   'author',
   'locales',
   'resolvedLocale',
@@ -3905,9 +3905,16 @@ type PreparedGhostManifest = {
 };
 
 function prepareGhostManifestForValidation(
-  value: unknown,
+  input: unknown,
 ): { ok: true; prepared: PreparedGhostManifest } | { ok: false; reason: string } {
-  if (!isPlainObject(value)) return { ok: false, reason: '清单不是对象' };
+  if (!isPlainObject(input)) return { ok: false, reason: '清单不是对象' };
+  const { minCindyVersion: legacyMinimum, ...value } = input;
+  if (legacyMinimum !== undefined) {
+    if (value.minHostVersion !== undefined && value.minHostVersion !== legacyMinimum) {
+      return { ok: false, reason: 'minHostVersion 与旧版字段值不一致' };
+    }
+    value.minHostVersion = legacyMinimum;
+  }
   if (value.schemaVersion !== 2 && value.schemaVersion !== 3) {
     return {
       ok: false,
@@ -3942,8 +3949,8 @@ function prepareGhostManifestForValidation(
   if (value.slots !== undefined) {
     return { ok: false, reason: 'schemaVersion 3 不再支持 slots；请直接声明对应能力字段' };
   }
-  if (value.minCindyVersion === undefined) {
-    return { ok: false, reason: 'schemaVersion 3 必须声明 minCindyVersion' };
+  if (value.minHostVersion === undefined) {
+    return { ok: false, reason: 'schemaVersion 3 必须声明 minHostVersion' };
   }
   for (const field of V3_BOOLEAN_CAPABILITY_FIELDS) {
     if (value[field] !== undefined && value[field] !== true) {
@@ -4754,8 +4761,8 @@ function validateGhostManifestInput(
   if (raw.releaseNotes !== undefined && typeof raw.releaseNotes !== 'string') {
     return { ok: false, reason: 'releaseNotes 必须是纯文本字符串' };
   }
-  if (raw.minCindyVersion !== undefined && !isValidCindyVersion(raw.minCindyVersion)) {
-    return { ok: false, reason: 'minCindyVersion 必须是合法的 SemVer 字符串' };
+  if (raw.minHostVersion !== undefined && !isValidAIbertVersion(raw.minHostVersion)) {
+    return { ok: false, reason: 'minHostVersion 必须是合法的 SemVer 字符串' };
   }
   // kind 可省略(2026-07-12 晚定案:单形态后字段纯冗余,缺省即 chip);
   // 写了就必须是 chip——写错值仍拒,不静默纠正(规则 9)。
@@ -5279,20 +5286,20 @@ function validateGhostManifestInput(
   // cindy 槽能力详单:与 slots 含 'cindy' 成对(有详单必有槽;有槽无详单
   // 允许装入但运行时零能力——老包不消失,只是代办被拒并提示作者更新)。
   // 字段旧名 model 作别名收入(两个都写以 cindy 为准)。
-  const cindyRaw =
+  const aibertRaw =
     raw.cindy !== undefined ? raw.cindy : prepared.schemaVersion === 2 ? raw.model : undefined;
-  let cindy: GhostCindyNeeds | undefined;
-  if (cindyRaw !== undefined) {
-    if (!isPlainObject(cindyRaw)) {
+  let cindy: GhostAIbertNeeds | undefined;
+  if (aibertRaw !== undefined) {
+    if (!isPlainObject(aibertRaw)) {
       return { ok: false, reason: 'cindy 能力详单必须是对象(如 { "image": ["generate"] })' };
     }
     if (!slots.includes('cindy')) {
       return { ok: false, reason: '声明了 cindy 能力详单但 slots 未包含 "cindy"' };
     }
-    cindy = unknownDeclarationFields(cindyRaw, ['image', 'video', 'media', 'text', 'embed', 'models', 'search', 'oneshotModel']);
+    cindy = unknownDeclarationFields(aibertRaw, ['image', 'video', 'media', 'text', 'embed', 'models', 'search', 'oneshotModel']);
     // oneshotModel(快问快答偏好模型)是标量键不是类目:先摘出,不进类目循环。
     // 只验形态不验存在——目录随主机演进,声明式字段永不构成硬依赖。
-    const oneshotModelRaw = cindyRaw.oneshotModel;
+    const oneshotModelRaw = aibertRaw.oneshotModel;
     if (
       oneshotModelRaw !== undefined &&
       (typeof oneshotModelRaw !== 'string' ||
@@ -5310,16 +5317,16 @@ function validateGhostManifestInput(
     const actionTable: Record<string, readonly string[]> = {
       image: GHOST_MODEL_IMAGE_ACTIONS,
       video: GHOST_MODEL_VIDEO_ACTIONS,
-      media: GHOST_CINDY_MEDIA_ACTIONS,
-      text: GHOST_CINDY_TEXT_ACTIONS,
-      embed: GHOST_CINDY_EMBED_ACTIONS,
-      models: GHOST_CINDY_MODELS_ACTIONS,
-      search: GHOST_CINDY_SEARCH_ACTIONS,
+      media: GHOST_AIBERT_MEDIA_ACTIONS,
+      text: GHOST_AIBERT_TEXT_ACTIONS,
+      embed: GHOST_AIBERT_EMBED_ACTIONS,
+      models: GHOST_AIBERT_MODELS_ACTIONS,
+      search: GHOST_AIBERT_SEARCH_ACTIONS,
     };
-    for (const [category, actionsRaw] of Object.entries(cindyRaw)) {
+    for (const [category, actionsRaw] of Object.entries(aibertRaw)) {
       if (category === 'oneshotModel') continue;
       if (!Object.hasOwn(actionTable, category)) continue;
-      if (category === 'models' && preserveHistoricalParameterSize && !isGhostCindyModelActionsDeclaration(actionsRaw)) {
+      if (category === 'models' && preserveHistoricalParameterSize && !isGhostAIbertModelActionsDeclaration(actionsRaw)) {
         // Keep old opaque bytes for receipt comparisons/downgrades, but never grant them.
         Object.assign(cindy, { models: actionsRaw });
         continue;
@@ -5345,11 +5352,11 @@ function validateGhostManifestInput(
       // 类目时漏改这里会把新动作静默塞进 video(actionTable 已放行,校验不报错)。
       if (category === 'image') cindy.image = actions as GhostModelImageAction[];
       else if (category === 'video') cindy.video = actions as GhostModelVideoAction[];
-      else if (category === 'media') cindy.media = actions as GhostCindyMediaAction[];
-      else if (category === 'text') cindy.text = actions as GhostCindyTextAction[];
-      else if (category === 'embed') cindy.embed = actions as GhostCindyEmbedAction[];
-      else if (category === 'models') cindy.models = actions as GhostCindyModelsAction[];
-      else if (category === 'search') cindy.search = actions as GhostCindySearchAction[];
+      else if (category === 'media') cindy.media = actions as GhostAIbertMediaAction[];
+      else if (category === 'text') cindy.text = actions as GhostAIbertTextAction[];
+      else if (category === 'embed') cindy.embed = actions as GhostAIbertEmbedAction[];
+      else if (category === 'models') cindy.models = actions as GhostAIbertModelsAction[];
+      else if (category === 'search') cindy.search = actions as GhostAIbertSearchAction[];
       else
         return {
           ok: false,
@@ -7238,8 +7245,8 @@ function validateGhostManifestInput(
       name: raw.name,
       version: raw.version,
       ...(raw.releaseNotes !== undefined ? { releaseNotes: raw.releaseNotes as string } : {}),
-      ...(raw.minCindyVersion !== undefined
-        ? { minCindyVersion: raw.minCindyVersion as string }
+      ...(raw.minHostVersion !== undefined
+        ? { minHostVersion: raw.minHostVersion as string }
         : {}),
       kind: 'chip',
       ...(raw.author !== undefined ? { author: raw.author as string } : {}),
@@ -7973,7 +7980,7 @@ export type GhostPipePickResult =
     };
 
 /**
- * dir_deposit 票据的意识可见形态(与 main/cindy-brain/dirDeposit.ts 的
+ * dir_deposit 票据的意识可见形态(与 main/plugin-runtime/dirDeposit.ts 的
  * DirDepositReceipt 同构;shared 不反向 import main,这里镜像声明)。
  */
 export interface DirDepositReceiptShape {
@@ -8854,7 +8861,7 @@ export const GHOST_VIDEO_MAX_FPS = 120;
 /**
  * 异步代办(mode:'submit')完成结果的保留时长(毫秒,30 分钟):完成后
  * 过期即清,query_job 查无此单。TTL 之外还有每意识完成记录条数上限
- * (cindySlot 的 settled-job eviction):快速提交循环下最旧的完成记录会
+ * (aibertSlot 的 settled-job eviction):快速提交循环下最旧的完成记录会
  * 在 TTL 未到时被提前淘汰。任务表在内存(主进程重启即丢),意识须把
  * "查无此单"当作可重新提交的正常失败面。
  */
@@ -9654,7 +9661,7 @@ export interface GhostMemorySearchPointData {
 }
 export interface GhostComposeContextPointData { sessionId: string; text: string }
 
-export type GhostToolPointData = import('@cindy/maker-core/tool-lifecycle').ToolLifecycleEvent & { sessionId: string };
+export type GhostToolPointData = import('@aibert/maker-core/tool-lifecycle').ToolLifecycleEvent & { sessionId: string };
 export type GhostControlPointData = GhostScheduleRunPointData | GhostRoutineRunPointData | GhostStartTaskPointData | GhostRuntimePointData | GhostMemorySearchPointData | GhostComposeContextPointData | GhostToolPointData;
 
 /** 选择器里的一个插件模型(已按当前语言解析文案)。 */
@@ -9684,7 +9691,7 @@ export type GhostControlPointResult =
   | { action: 'route'; ghostId: string; ghostName: string; route: GhostModelRoute; reason: string };
 
 export type GhostRuntimeControlPointResult = GhostControlPointResult
-  | { action: 'tool'; ghostId: string; ghostName: string; tool: import('@cindy/maker-core/tool-lifecycle').ToolLifecycleVerdict }
+  | { action: 'tool'; ghostId: string; ghostName: string; tool: import('@aibert/maker-core/tool-lifecycle').ToolLifecycleVerdict }
   | { action: 'context'; ghostId: string; ghostName: string; blocks: GhostContextBlock[] }
   | { action: 'memories'; ghostId: string; ghostName: string; entries: GhostMemoryEntry[] }
   | { action: 'transform'; ghostId: string; ghostName: string; request: Record<string, unknown> };
@@ -9702,7 +9709,7 @@ export interface GhostPipeCompanionsChanged { type: 'companions-changed'; subscr
  */
 export interface GhostPipeRoutineSubscriptions {
   type: 'routine-subscriptions';
-  subscriptions: import('@cindy/maker-scheduler').PluginEventSubscription[];
+  subscriptions: import('@aibert/maker-scheduler').PluginEventSubscription[];
 }
 
 /**
@@ -9854,7 +9861,7 @@ export interface GhostPipeEventVerdict {
   type: 'event-verdict';
   hookId: string;
   action: 'allow' | 'block' | 'rewrite' | 'render' | 'skip' | 'route' | 'transform' | 'context' | 'memories' | 'tool';
-  tool?: import('@cindy/maker-core/tool-lifecycle').ToolLifecycleVerdict;
+  tool?: import('@aibert/maker-core/tool-lifecycle').ToolLifecycleVerdict;
   blocks?: GhostContextBlock[];
   entries?: GhostMemoryEntry[];
   /** Provider request JSON body, only for will-model-request phase=payload. */
@@ -9929,7 +9936,7 @@ export const GHOST_FETCH_UPLOAD_FIELD_RE = /^[A-Za-z0-9_-]{1,64}$/;
  * upload.handoff 上传,页面经签发的只读地址读取。副本 7 天后由宿主删除。 */
 
 /** 宿主保留的工具参数名:声明即启用,值由宿主注入(模型或页面自带的值被剥除)。 */
-export const GHOST_HANDOFF_FILES_ARG = 'cindy_handoff_files';
+export const GHOST_HANDOFF_FILES_ARG = 'aibert_handoff_files';
 /** 交接引用:`handoff:<uuid>`,只在交接给的那个插件实例里有效。 */
 export const GHOST_HANDOFF_REF_RE = /^handoff:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 /** 副本连续未使用多久后删除:每次使用(签发、页面读取、上传成功)从那一刻重新起算。 */
@@ -10591,7 +10598,7 @@ export type GhostPipeNetworkResult =
   | { ok: true }
   | { ok: false; errorCode: string; message: string };
 
-/** 工具调用的结构化失败分类(与 cindy-tools 的 CindyGhostCallErrorCode 同构)。 */
+/** 工具调用的结构化失败分类(与 aibert-tools 的 AIbertGhostCallErrorCode 同构)。 */
 export type GhostToolCallErrorCode =
   | 'GHOST_NOT_FOUND'
   | 'GHOST_NAMESPACE_MISMATCH'
@@ -10645,15 +10652,15 @@ export type GhostToolCallResult =
  * Claude Code 是 `mcp__<server>__<tool>`,Codex translator 组装成
  * `mcp:<server>:<tool>`(见 maker-core codex/translator.ts handleMcpToolCall),
  * 两种都要认——漏了 Codex 形态时,Codex 会话的意识召唤行/意识卡全部退化成
- * 通用 MCP 行「cindy · ghost call」。2026-07-12 server 由 'cindy_ghosts'
+ * 通用 MCP 行「cindy · ghost call」。2026-07-12 server 由 'aibert_ghosts'
  * 更名 'cindy'(调用名更短);旧名保留用于匹配改名前持久化的历史消息
  * (召唤行/已召唤卡对老会话不失效)。
  */
 export const GHOST_CALL_TOOL_NAMES: readonly string[] = [
-  'mcp__cindy__ghost_call',
+  'mcp__aibert__ghost_call',
   'mcp__cindy_ghosts__ghost_call',
-  'mcp:cindy:ghost_call',
-  'mcp:cindy_ghosts:ghost_call',
+  'mcp:aibert:ghost_call',
+  'mcp:aibert_ghosts:ghost_call',
 ];
 
 /** toolName 是否是 ghost_call(兼容新旧 server 名)。 */
@@ -10665,14 +10672,14 @@ export const STARTUP_GHOST_TOOL_PREFIX = 'ghost_start_';
 
 /** Named calls use the same result card protocol without the ghost_call input envelope. */
 export function isGhostStartupToolCallName(name: string): boolean {
-  return name.startsWith(`mcp__cindy__${STARTUP_GHOST_TOOL_PREFIX}`) ||
-    name.startsWith(`mcp:cindy:${STARTUP_GHOST_TOOL_PREFIX}`);
+  return name.startsWith(`mcp__aibert__${STARTUP_GHOST_TOOL_PREFIX}`) ||
+    name.startsWith(`mcp:aibert:${STARTUP_GHOST_TOOL_PREFIX}`);
 }
 
 /** Plugin-to-host routine protocol; source identity always comes from the authenticated pipe. */
 export type GhostPipeRoutineRequest =
   | { type: 'routine-request'; action: 'status'; status: 'listening' | 'disconnected' | 'error' }
-  | { type: 'routine-request'; action: 'publish'; event: import('@cindy/maker-scheduler').RoutineEvent }
+  | { type: 'routine-request'; action: 'publish'; event: import('@aibert/maker-scheduler').RoutineEvent }
   | { type: 'routine-request'; action: 'subscriptions' };
 
 /** A historical unknown declaration is not authorization. */

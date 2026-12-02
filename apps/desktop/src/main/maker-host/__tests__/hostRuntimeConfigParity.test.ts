@@ -18,7 +18,7 @@ import path from 'node:path';
 import { app } from 'electron';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import type { AgentRuntimeConfig } from '@cindy/maker-core';
+import type { AgentRuntimeConfig } from '@aibert/maker-core';
 
 // Everything below is needed only to construct the desktop PiAgent; none of it
 // feeds runtimeConfig, and the Host graph does not import these modules.

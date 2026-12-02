@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isSharedTaskPeer, type TaskMigrationView } from '@cindy/device-link';
+import { isSharedTaskPeer, type TaskMigrationView } from '@aibert/device-link';
 import type { Session } from '@/lib/ccAgent.types';
 import { Button } from '@/components/ui/button';
 import {

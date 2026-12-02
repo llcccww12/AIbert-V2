@@ -663,7 +663,7 @@ export function relayStatusHint(status: DeviceLinkRelayStatus, lastSyncedAt: num
 }
 
 /**
- * 镜像 @cindy/device-link 的 DeviceLinkConnectionIssueKind。
+ * 镜像 @aibert/device-link 的 DeviceLinkConnectionIssueKind。
  * maker-shared 保持零运行时依赖(与 DeviceLinkRelayStatus 同款处理),两边字面量
  * 必须一致;deviceLinkContract.test.ts 校验两处字面量，避免消费端迁移后静默漂移。
  */
@@ -724,7 +724,7 @@ const AGENT_NOT_AUTHENTICATED_RE = /^(?:\[[A-Z_]+\] )?(claude-code|codex|pi) not
 /**
  * agent 未鉴权错误 → 手机端直出文案(桌面端走 i18n,不用这组)。
  *
- * 密钥 / OAuth 都存在被控电脑的 Cindy 里(safeStorage),手机端改不了,文案统一
+ * 密钥 / OAuth 都存在被控电脑的 AIbert 里(safeStorage),手机端改不了,文案统一
  * 引导用户回电脑端「设置 → 模型供应商」处理。识别不了的输入返回 null,由调用方
  * 展示原文,不误伤其它错误。
  */

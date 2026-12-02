@@ -1,4 +1,4 @@
-import { isCanonicalBase64 } from '@cindy/maker-shared';
+import { isCanonicalBase64 } from '@aibert/maker-shared';
 
 /**
  * Bytes supplied by the plugin itself, never a Host path, URL or existing media URI.

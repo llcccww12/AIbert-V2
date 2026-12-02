@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUNDLED_CATALOG, buildUserProvider, parseModelRegistry, type ProviderPreset } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, parseModelRegistry, type ProviderPreset } from '@aibert/model-providers';
 import { presetCandidateRoute, presetModelCandidate, presetSupplementalModels } from '../providerModelCandidates';
 import { presetConnectionRuntime } from '../presetConnectionRuntime';
 

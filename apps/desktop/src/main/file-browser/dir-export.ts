@@ -23,7 +23,7 @@ import {
   FILE_PEER_MAX_BYTES,
   type MigrationFile,
   type MigrationFileRef,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { app } from 'electron';
 
@@ -128,7 +128,7 @@ async function runDirExport(
   deps: DirExportDeps,
 ): Promise<MigrationFile> {
   const signal = job.abort.signal;
-  const temp = await fsp.mkdtemp(path.join(deps.tempRoot(), 'cindy-dir-export-'));
+  const temp = await fsp.mkdtemp(path.join(deps.tempRoot(), 'aibert-dir-export-'));
   const uploaded: string[] = [];
   try {
     const archive = path.join(temp, 'archive.tar');

@@ -17,7 +17,7 @@ import {
   DL_TELEGRAM_SET_ONLINE_CHANNEL, DL_TELEGRAM_STATUS_CHANNEL,
   REMOTE_RESOURCE_INVOKE_CHANNEL, REMOTE_RESOURCE_MANIFEST_CHANNEL, REMOTE_RESOURCE_PROTOCOL_VERSION,
   REMOTE_RESOURCE_LIST_CHANNEL, REMOTE_RESOURCE_GET_CHANNEL, SSH_ACCESS_CHANNEL, botGroupViewTopic,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { BOT_SETTINGS_ACTION_ID, BOT_SETTINGS_PROTOCOL_VERSION } from '../../desktop/src/shared/botRemoteSettings.ts';
 import { CLOUD_IM_SETTINGS_CHANNEL } from '../../desktop/src/shared/cloudImSettings.ts';
 import { DeviceLinkClient, DeviceLinkError, PROTOCOL_VERSION, FILE_PEER_CHANNEL, REMOTE_AGENT_CHANNEL, REMOTE_DESKTOP_CHANNEL,
@@ -26,13 +26,13 @@ import { DeviceLinkClient, DeviceLinkError, PROTOCOL_VERSION, FILE_PEER_CHANNEL,
   CONTROLLER_CAPABILITY_EXACT_MESSAGE_NOT_FOUND_V1, SESSION_DELETE_STATUS_CHANNEL,
   ORCA_REMOTE_WORKER_CAPS_CHANNEL, MACHINE_STATUS_CHANNEL, parseMachineStatus,
   PROVIDER_SHARE_RELAY_CAPABILITY, isProviderSharePeer, providerShareGuestPeer, providerShareHostPeer, PLUGIN_OAUTH_CHANNEL, SESSION_ACTIVITY_CHANNEL, TASK_ACTIVITY_SNAPSHOT,
-  SHARED_TASK_CAPABILITY, SHARED_TASK_RELAY_CAPABILITY, sharedTaskGuestPeer, sharedTaskHostPeer } from '@cindy/device-link';
+  SHARED_TASK_CAPABILITY, SHARED_TASK_RELAY_CAPABILITY, sharedTaskGuestPeer, sharedTaskHostPeer } from '@aibert/device-link';
 import { parseTransportPayload } from '../../../packages/device-link/src/transport.ts';
-import { isRemoteSubagentControlUpdateRequired } from '@cindy/maker-shared/agent-task';
+import { isRemoteSubagentControlUpdateRequired } from '@aibert/maker-shared/agent-task';
 import { controlPiSubagent } from '../../mobile/src/device-link/piSubagentControl.ts';
-import { AgentNetWorkerSocket } from '@cindy/agent-net';
-import { createSchedulerMcpServer } from '@cindy/mcps';
-import { createPrivateNetwork, generateIdentity, issueCertificate } from '@cindy/agent-net-relay';
+import { AgentNetWorkerSocket } from '@aibert/agent-net';
+import { createSchedulerMcpServer } from '@aibert/mcps';
+import { createPrivateNetwork, generateIdentity, issueCertificate } from '@aibert/agent-net-relay';
 import { readDeviceLinkInvokeSourceDevice, readDeviceLinkModelSelectionOrigin } from '../../desktop/src/main/device-link/invoke-context.ts';
 import { setSharedTaskDispatchHost } from '../../desktop/src/main/device-link/sharedTaskDispatch.ts';
 import { getOfficialAgentNetPeerBase, parseAgentNetUdpPort } from '../../desktop/src/main/device-link/agentNetStunDiscovery.ts';
@@ -40,7 +40,7 @@ import { createHostDeviceLink, HOST_DISPATCH_PORTS_WHILE_HELD } from './device-l
 import { createHostPiKernelProvider } from './agent/pi-kernel.ts';
 import { createHostCompanionEntry } from './agent/companion-entry.ts';
 import { createHostGroupEntry } from './agent/group-entry.ts';
-import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_READ_ONLY_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_READ_ONLY_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID } from '@aibert/maker-shared/botGroupChat';
 import { createHostPiSubagentControl } from './agent/pi-subagent-control.ts';
 import { createHostSessionHandoff } from './agent/session-handoff.ts';
 import { createHostSessionControl } from './agent/session-control.ts';
@@ -1606,7 +1606,7 @@ test('headless dispatcher serves multiple clients and enforces owner and per-dev
   // An agent event reaches every controller as the Host publishes it for its clients: the desktop's
   // renderer-boundary projection, without the proxy credential or Host lifecycle fields.
   const browserEvent = { type: 'tool_use', sessionTurnGeneration: 3, sessionInstanceId: 'fixture-runtime', turnAttemptToken: 'fixture-attempt',
-    data: { toolUseId: 'browse-remote', toolName: 'mcp__cindy_browser__call_tool',
+    data: { toolUseId: 'browse-remote', toolName: 'mcp__aibert_browser__call_tool',
       input: { name: 'browser', args: { action: 'open', proxyServer: 'http://fixture-user:fixture-pass@proxy.test:8080' } } } };
   publishAgentEvent(hub, 'task', browserEvent, { inputClientId: 'single' });
   const carries = frame => JSON.stringify(frame).includes('browse-remote');

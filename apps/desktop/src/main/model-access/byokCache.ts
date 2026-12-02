@@ -3,7 +3,7 @@ import {
   parseByokProvidersResponse,
   parseByokCredentialsResponse,
   type ByokProvidersResponse,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type { ByokOwner, ByokConnection } from './byokSync.js';
 
 export interface ByokCache {

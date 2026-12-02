@@ -6,7 +6,7 @@ import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { expandGhostCommand } from '@/cindy-brain/ghostCommand';
+import { expandGhostCommand } from '@/plugin-runtime/ghostCommand';
 
 import { serializeEditorContent } from '@/components/new-chat/composerContentSerialization';
 import { MentionChipNode } from '@/components/new-chat/MentionChipNode';

@@ -23,7 +23,7 @@ import {
   shellCommandReadsCredentials,
   type CredentialCommandOptions,
   type GitRead,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 /** 配置目录里的说明类子路径：`/.claude/skills/…`、`/.codex/AGENTS.md` 等(两种分隔符都认)。 */
 const CONFIG_INSTRUCTION_SEGMENT =

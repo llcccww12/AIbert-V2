@@ -23,7 +23,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   getLatestMessageTodoState,
   isPlanUserBoundary,
-} from '@cindy/maker-shared/message-render';
+} from '@aibert/maker-shared/message-render';
 
 import { TodoListCard } from '@/components/chat/TodoListCard';
 import type { ChatMessage } from '@/lib/makerChatStore';

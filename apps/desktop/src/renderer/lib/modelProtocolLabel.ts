@@ -1,5 +1,5 @@
-import { compatibilityProtocol } from '@cindy/model-compat/protocol';
-import { PI_MODEL_APIS, type PiModelApi } from '@cindy/model-providers';
+import { compatibilityProtocol } from '@aibert/model-compat/protocol';
+import { PI_MODEL_APIS, type PiModelApi } from '@aibert/model-providers';
 
 const labels = { anthropic: 'Messages', 'openai-responses': 'Responses', 'openai-chat': 'Chat Completions', google: 'Google Gemini' };
 // Platform adapters do not become additional user-facing API languages.

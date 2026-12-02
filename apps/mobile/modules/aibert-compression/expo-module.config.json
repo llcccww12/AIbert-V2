@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["AIbertCompressionModule"] },
+  "android": { "modules": ["app.aibert.compression.AIbertCompressionModule"] }
+}

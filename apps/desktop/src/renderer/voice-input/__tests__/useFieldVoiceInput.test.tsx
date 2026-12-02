@@ -7,7 +7,7 @@ import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { VoiceInputRendererEvent } from '@cindy/voice-input-core';
+import type { VoiceInputRendererEvent } from '@aibert/voice-input-core';
 
 import { Tooltip } from '@/components/ui/tooltip';
 import type { VoiceInputShortcut } from '@/voice-input/shortcut';

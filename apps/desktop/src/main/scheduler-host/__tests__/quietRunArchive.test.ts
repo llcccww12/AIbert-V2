@@ -9,7 +9,7 @@
  * - tier：unit（fake runner，无调度器与数据库；用户活动与运行中判定在 desktop 写入口内重查）。
  */
 import { expect, it, vi } from 'vitest';
-import type { FireContext, FireResult, Schedule } from '@cindy/maker-scheduler';
+import type { FireContext, FireResult, Schedule } from '@aibert/maker-scheduler';
 
 import { withQuietRunArchive } from '../quietRunArchive.js';
 

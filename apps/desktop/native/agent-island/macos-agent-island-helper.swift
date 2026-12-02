@@ -1381,10 +1381,10 @@ struct AgentIslandStrings: Codable, Equatable {
   var archive: String? = nil
 
   // Older main-process payloads do not contain appName; keep their idle view brand-current.
-  var displayAppName: String { appName ?? "Cindy" }
+  var displayAppName: String { appName ?? "AIbert" }
 
   static let fallback = AgentIslandStrings(
-    appName: "Cindy",
+    appName: "AIbert",
     newConversationTitle: "New Session",
     newConversationHint: "Start a new session",
     muteSound: "Mute Agent Notch",
@@ -1664,7 +1664,7 @@ private let whitesnowMascotFileName = "whitesnow.png"
 private let annieMascotFileName = "annie.png"
 private let chakuMascotFileName = "chaku.png"
 private let muffinMascotFileName = "muffin.png"
-private let cindyMascotFileName = "cindy.png"
+private let cindyMascotFileName = "aibert.png"
 private let blackcatMascotFileName = "blackcat.png"
 private let erikaMascotFileName = "erika.png"
 private let defaultAgentIslandMascotSkin = "cindy"

@@ -1,4 +1,4 @@
-import { parseOrcaWorkerRoles, type OrcaWorkerRoles } from '@cindy/device-link';
+import { parseOrcaWorkerRoles, type OrcaWorkerRoles } from '@aibert/device-link';
 import { isDataOwnerPushStamp, type DataOwnerPushStamp } from '../../shared/dataOwnerPush.js';
 import {
   normalizeWorkerCreationSelection,

@@ -1,11 +1,11 @@
-import { matchesDeterministicUsageExhaustionText } from '@cindy/maker-shared/error-redaction';
+import { matchesDeterministicUsageExhaustionText } from '@aibert/maker-shared/error-redaction';
 
 import {
   codexErrorInfoTag,
   type CodexErrorInfo,
 } from './app-server/protocol.js';
 
-/** Cindy 只在 daemon 自己的 retry budget 已耗尽后，再给短时 429 两次外层机会。 */
+/** AIbert 只在 daemon 自己的 retry budget 已耗尽后，再给短时 429 两次外层机会。 */
 export const TERMINAL_RATE_LIMIT_RETRY_MAX_ATTEMPTS = 2;
 /** 终态 429 外层重投的稳定 reason key；Desktop / Mobile 镜像同值。 */
 export const TERMINAL_RATE_LIMIT_RETRY_REASON = 'terminal-rate-limit-retry';

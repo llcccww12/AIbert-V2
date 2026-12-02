@@ -5,7 +5,7 @@ export type McpCallerKind = 'root' | 'descendant' | 'unknown';
 export interface McpProviderContext {
   agentKind: AgentKind;
   workingDir: string;
-  /** Host-owned memory namespace override (for example a stable Cindy Bot scope). */
+  /** Host-owned memory namespace override (for example a stable AIbert Bot scope). */
   memoryScopeKey?: string;
   vendorOptions?: Record<string, unknown>;
   /**

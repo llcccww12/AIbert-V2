@@ -1,7 +1,7 @@
 import { githubAppAuthorization, configureGithubAppRefresh } from '../../git-context/githubAppAuthorization.desktop.js';
 /** 进程级入口：把账号、端点清单和代理接到 ScheduleWebhookHost。 */
 import { app, BrowserWindow, Notification } from 'electron';
-import type { Scheduler } from '@cindy/maker-scheduler';
+import type { Scheduler } from '@aibert/maker-scheduler';
 import { ScheduleWebhookHost, type ScheduleWebhookReceiver } from './index.js';
 import type { RemoteWebhookQuota } from './remote.js';
 import { deviceName } from '../../device-link/deviceName.js';

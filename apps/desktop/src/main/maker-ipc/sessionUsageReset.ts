@@ -1,5 +1,5 @@
-import type { AgentKind, NativeSubscriptionAuth, ProviderView } from '@cindy/model-providers';
-import { effectiveSourceIdForModel, NATIVE_SUBSCRIPTION_DEFAULT_PROVIDER_IDS } from '@cindy/model-providers';
+import type { AgentKind, NativeSubscriptionAuth, ProviderView } from '@aibert/model-providers';
+import { effectiveSourceIdForModel, NATIVE_SUBSCRIPTION_DEFAULT_PROVIDER_IDS } from '@aibert/model-providers';
 import type { AccountUsageLimit } from '../../shared/accountUsageLimit.js';
 import { readTurnUsageResetAt } from '../goal-host/usageLimit.js';
 import type { InterruptedTurnErrorSignals } from './interruptedTurnAutoResume.js';

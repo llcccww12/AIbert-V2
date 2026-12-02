@@ -13,7 +13,7 @@ import {
   type HookMessage,
   type HookMessageOpMessage,
   type MessageOpResultPayload,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 
 import { createMsgOpResultRouter, isTelegramTurnOpId } from '../telegramMsgOp';
 import {

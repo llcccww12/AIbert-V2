@@ -1,6 +1,6 @@
 import type { ProviderShareMemberBudget } from '../../shared/providerShareBudget.js';
 import { memberBudgetStatus, type MemberTokenSnapshot } from './providerShareBudgetCalculation.js';
-import { unifiedModelKeyId } from '@cindy/model-providers';
+import { unifiedModelKeyId } from '@aibert/model-providers';
 
 const matches = (models: string[], model: string) => models.some(id => unifiedModelKeyId(id) === unifiedModelKeyId(model));
 

@@ -28,7 +28,7 @@ import {
   parseUserBubblePreference,
   userBubbleSeed,
   type UserBubblePreference,
-} from "@cindy/maker-shared";
+} from "@aibert/maker-shared";
 import { Text } from "@/components/AppText";
 import {
   SimpleStackHeader,

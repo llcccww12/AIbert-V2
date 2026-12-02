@@ -64,22 +64,22 @@ it.skipIf(!binaryPath).each(['connected', 'failed'] as const)(
         onProcessSpawned: pid => { nativePid = pid; return () => { nativePid = undefined; }; },
         env: { PATH: process.env.PATH ?? '', HOME: root, USERPROFILE: root, CODEX_HOME: root,
           ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) },
-        extraArgs: ['-c', `mcp_servers.cindy_helper.url="${endpoint}/helper"`,
+        extraArgs: ['-c', `mcp_servers.aibert_helper.url="${endpoint}/helper"`,
           '-c', `mcp_servers.cindy.url="${endpoint}/gateway"`,
           '-c', 'mcp_servers.cindy.startup_timeout_sec=2',
-          '-c', `mcp_servers.cindy_docs.url="${endpoint}/docs"`,
-          '-c', 'mcp_servers.cindy_docs.startup_timeout_sec=2'],
+          '-c', `mcp_servers.aibert_docs.url="${endpoint}/docs"`,
+          '-c', 'mcp_servers.aibert_docs.startup_timeout_sec=2'],
       }),
     });
     const started = await host.request<{ thread: { id: string } }>('thread/start', { cwd: root });
     const threadId = started.thread.id;
     // Establish the control: actual thread clients have settled before the
     // sibling becomes unavailable to new discovery. No model request is sent.
-    for (const serverName of ['cindy_helper', 'cindy', 'cindy_docs']) {
+    for (const serverName of ['aibert_helper', 'aibert', 'aibert_docs']) {
       const status = await host.request<CodexMcpServerStatusListResponse>('mcpServerStatus/list',
         { threadId, serverName, detail: 'toolsAndAuthOnly' });
       expect(status.data.find(server => server.name === serverName)?.runtimeStatus)
-        .toBe(serverName === 'cindy' ? gatewayState : 'connected');
+        .toBe(serverName === 'aibert' ? gatewayState : 'connected');
     }
     const before = { ...initializes };
     expect(before.helper).toBeGreaterThan(0);
@@ -88,21 +88,21 @@ it.skipIf(!binaryPath).each(['connected', 'failed'] as const)(
     stallNewSibling = true;
     const activeHost = host;
     const report = await readCodexThreadMcpServerTools(
-      (method, params, options) => activeHost.request(method, params, options), threadId, 'cindy_helper', 500,
+      (method, params, options) => activeHost.request(method, params, options), threadId, 'aibert_helper', 500,
     );
     expect(report.state).toBe('connected');
     expect(report.tools.map(tool => tool.name).sort()).toEqual(['call_tool', 'list_tools']);
     const requests = vi.fn((method: string, params: Record<string, unknown>, options: { timeoutMs: number }) =>
       activeHost.request(method, params, options));
     const reports = await readCodexThreadMcpServersTools(
-      requests as Parameters<typeof readCodexThreadMcpServersTools>[0], threadId, ['cindy_helper', 'cindy'], 500,
+      requests as Parameters<typeof readCodexThreadMcpServersTools>[0], threadId, ['aibert_helper', 'aibert'], 500,
     );
-    const batchHelper = reports.get('cindy_helper');
+    const batchHelper = reports.get('aibert_helper');
     expect(batchHelper?.state).toBe(report.state);
     expect(batchHelper?.tools.toSorted((a, b) => a.name.localeCompare(b.name)))
       .toEqual(report.tools.toSorted((a, b) => a.name.localeCompare(b.name)));
-    expect(reports.get('cindy')?.state).toBe(gatewayState);
-    expect(requests.mock.calls.map(([, params]) => params.serverName)).toEqual(['cindy_helper', 'cindy']);
+    expect(reports.get('aibert')?.state).toBe(gatewayState);
+    expect(requests.mock.calls.map(([, params]) => params.serverName)).toEqual(['aibert_helper', 'aibert']);
     expect(initializes).toEqual(before);
   } finally {
     await stopWindowsFixtureTree(nativePid);
@@ -170,9 +170,9 @@ for await (const line of createInterface({ input: process.stdin })) {
       const host = new AppServerHost({
         logger, clientInfo: { name: 'cindy-helper-readiness-test', version: '1' },
         buildSessionMcpConfig: () => ({
-          'mcp_servers.cindy_helper.command': process.execPath,
-          'mcp_servers.cindy_helper.args': [script, mode === 'healthy' ? 'healthy' : 'fail'],
-          'mcp_servers.cindy_helper.enabled': mode !== 'disabled',
+          'mcp_servers.aibert_helper.command': process.execPath,
+          'mcp_servers.aibert_helper.args': [script, mode === 'healthy' ? 'healthy' : 'fail'],
+          'mcp_servers.aibert_helper.enabled': mode !== 'disabled',
         }),
         createTransport: () => createStdioTransport({
           binaryPath: binaryPath!, cwd: root,
@@ -183,8 +183,8 @@ for await (const line of createInterface({ input: process.stdin })) {
             '-c', 'model_provider="probe"', '-c', 'model_providers.probe.name="Probe"',
             '-c', `model_providers.probe.base_url="http://127.0.0.1:${address.port}"`,
             '-c', 'model_providers.probe.wire_api="responses"', '-c', 'model_providers.probe.requires_openai_auth=false',
-            '-c', `mcp_servers.cindy_docs.command=${JSON.stringify(process.execPath)}`,
-            '-c', `mcp_servers.cindy_docs.args=${JSON.stringify([script, 'healthy'])}`,
+            '-c', `mcp_servers.aibert_docs.command=${JSON.stringify(process.execPath)}`,
+            '-c', `mcp_servers.aibert_docs.args=${JSON.stringify([script, 'healthy'])}`,
           ],
         }),
       });
@@ -211,11 +211,11 @@ for await (const line of createInterface({ input: process.stdin })) {
         })();
         await handle.send({ type: 'user', content: 'Return Done.' });
         await consume;
-        expect((await handle.readMcpServerTools?.('cindy_docs'))?.state).toBe('connected');
+        expect((await handle.readMcpServerTools?.('aibert_docs'))?.state).toBe('connected');
         const errors = events.filter(event => event.type === 'error');
         expect(errors).toHaveLength(mode === 'failed' ? 1 : 0);
         if (mode === 'failed') {
-          expect(errors[0].data).toMatchObject({ message: expect.stringContaining('cindy_helper is enabled but unavailable'), isTerminal: false });
+          expect(errors[0].data).toMatchObject({ message: expect.stringContaining('aibert_helper is enabled but unavailable'), isTerminal: false });
           expect(events.findIndex(event => event.type === 'error')).toBeLessThan(events.findIndex(event => event.type === 'text'));
         }
         expect(events.filter(event => event.standaloneText)).toHaveLength(mode === 'failed' ? 1 : 0);
@@ -245,8 +245,8 @@ for await (const line of createInterface({ input: process.stdin })) {
 // The plugin-gateway cases cover the missing branch in helper-only recovery:
 // helper stays healthy while ALL_TOOLS loses ghost_info until the cold resume.
 it.skipIf(!binaryPath).each([
-  ['initialize', 'cindy_helper'], ['tools/list', 'cindy_helper'],
-  ['initialize', 'cindy'], ['tools/list', 'cindy'],
+  ['initialize', 'aibert_helper'], ['tools/list', 'aibert_helper'],
+  ['initialize', 'aibert'], ['tools/list', 'aibert'],
 ] as const)(
   'recovers a timed-out %s %s in the same task without retiring a healthy peer', async (failedMethod, serverName) => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-helper-recovery-'));
@@ -274,7 +274,7 @@ it.skipIf(!binaryPath).each([
         if (requestRead) attemptedRead = true;
         const output = requestRead
           ? [{ type: 'custom_tool_call', name: 'exec', call_id: 'read-helper', input:
-            `const tool = ALL_TOOLS.find(t => t.name === "mcp__${serverName}__${serverName === 'cindy' ? 'ghost_info' : 'list_tools'}"); if (!tool) throw new Error("GATEWAY_MISSING"); text(await tools[tool.name]({}));` }]
+            `const tool = ALL_TOOLS.find(t => t.name === "mcp__${serverName}__${serverName === 'aibert' ? 'ghost_info' : 'list_tools'}"); if (!tool) throw new Error("GATEWAY_MISSING"); text(await tools[tool.name]({}));` }]
           : [{ type: 'message', role: 'assistant', id: `done-${modelCalls}`, status: 'completed',
             content: [{ type: 'output_text', text: 'Done.', annotations: [] }] }];
         res.writeHead(200, { 'content-type': 'text/event-stream' });
@@ -291,7 +291,7 @@ it.skipIf(!binaryPath).each([
       if (q.id === undefined) { res.writeHead(202); res.end(); return; }
       let result = {};
       if (q.method === 'initialize') result = { protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'probe', version: '1' } };
-      if (q.method === 'tools/list') result = { tools: (helper && serverName === 'cindy'
+      if (q.method === 'tools/list') result = { tools: (helper && serverName === 'aibert'
         ? ['ghost_info', 'ghost_call'] : ['list_tools', 'call_tool'])
         .map(name => ({ name, description: 'Read-only probe', inputSchema: { type: 'object', properties: {} } })) };
       if (q.method === 'tools/call') { if (helper) helperCalls++; result = { content: [{ type: 'text', text: 'READ_ONLY_HELPER_OK' }] }; }
@@ -310,11 +310,11 @@ it.skipIf(!binaryPath).each([
         logger, clientInfo: { name: 'cindy-helper-recovery-test', version: '1' },
         buildSessionMcpConfig: instance => ({
           // The plugin gateway can fail independently of a healthy helper.
-          ...(serverName === 'cindy' ? { 'mcp_servers.cindy_helper.url': `${endpoint}/docs` } : {}),
+          ...(serverName === 'aibert' ? { 'mcp_servers.aibert_helper.url': `${endpoint}/docs` } : {}),
           [`mcp_servers.${serverName}.url`]: `${endpoint}/helper`,
           [`mcp_servers.${serverName}.enabled`]: instance !== 'peer',
           [`mcp_servers.${serverName}.startup_timeout_sec`]: 0.25,
-          'mcp_servers.cindy_docs.url': `${endpoint}/docs`,
+          'mcp_servers.aibert_docs.url': `${endpoint}/docs`,
         }),
         createTransport: () => createStdioTransport({ binaryPath: binaryPath!, cwd: root,
           onProcessSpawned: pid => { nativePid = pid; return () => { nativePid = undefined; }; },
@@ -348,7 +348,7 @@ it.skipIf(!binaryPath).each([
       const originalId = handle.id;
       await run(handle, 'first turn before recovery');
       expect((await handle.readMcpServerTools?.(serverName))?.state).toBe('failed');
-      if (serverName === 'cindy') expect((await handle.readMcpServerTools?.('cindy_helper'))?.state).toBe('connected');
+      if (serverName === 'aibert') expect((await handle.readMcpServerTools?.('aibert_helper'))?.state).toBe('connected');
       healthy = true;
       const recovered = await run(handle, 'recover helper with a read-only call');
       expect(handle.id).toBe(originalId);
@@ -362,11 +362,11 @@ it.skipIf(!binaryPath).each([
       expect(unsubscribes.mock.calls.map(([id]) => id)).toEqual([originalId]);
       expect(recovered.some(event => event.type === 'error')).toBe(false);
       expect(host.activeSubscriptions).toBe(2);
-      expect((await handle.readMcpServerTools?.('cindy_docs'))?.state).toBe('connected');
+      expect((await handle.readMcpServerTools?.('aibert_docs'))?.state).toBe('connected');
       const docsBeforePeer = docsInitializes;
       await run(peer, 'healthy peer continues');
       expect(docsInitializes).toBe(docsBeforePeer);
-      expect((await peer.readMcpServerTools?.('cindy_docs'))?.state).toBe('connected');
+      expect((await peer.readMcpServerTools?.('aibert_docs'))?.state).toBe('connected');
     } finally {
       try { for (const handle of handles) await handle.close(); }
       finally {

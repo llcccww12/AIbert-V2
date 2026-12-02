@@ -1,1 +1,1 @@
-export * from '@cindy/maker-shared/settings-tabs';
+export * from '@aibert/maker-shared/settings-tabs';

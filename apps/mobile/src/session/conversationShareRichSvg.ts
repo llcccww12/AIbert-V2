@@ -1,9 +1,9 @@
-import { splitRichAnswer } from "@cindy/maker-shared/rich-answer";
+import { splitRichAnswer } from "@aibert/maker-shared/rich-answer";
 import {
   layoutConversationShareRichAnswer,
   type ShareVector,
 } from "./conversationShareRichAnswer";
-import { latexToUnicodeApproximation } from "@cindy/maker-shared/math-markdown";
+import { latexToUnicodeApproximation } from "@aibert/maker-shared/math-markdown";
 import { i18n } from "@/i18n";
 import { tokenizeCode } from "@/session/codeHighlight";
 import {

@@ -4,7 +4,7 @@ import {
   inputHandoffRecordHost,
   inputHandoffRecordMessage,
   type InputHandoffEndRecord,
-} from '@cindy/maker-shared/synthetic-trigger';
+} from '@aibert/maker-shared/synthetic-trigger';
 
 /**
  * The one visible trace a 代输入 leaves in the task: who finished how many

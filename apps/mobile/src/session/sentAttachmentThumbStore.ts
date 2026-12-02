@@ -16,8 +16,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
-import { isAttachmentOssRef, parseAttachmentOssRef, isPeerAttachmentRef, parsePeerAttachmentRef } from '@cindy/device-link';
-import { isPayloadDesktopLocalMediaUrl } from '@cindy/maker-shared/payload-summary';
+import { isAttachmentOssRef, parseAttachmentOssRef, isPeerAttachmentRef, parsePeerAttachmentRef } from '@aibert/device-link';
+import { isPayloadDesktopLocalMediaUrl } from '@aibert/maker-shared/payload-summary';
 import { extOfMime, imageMimeFromUrl, type RemoteMediaDiskCacheHit } from '@/session/remoteMediaDiskCache';
 
 const STORAGE_KEY = 'xdt.sentAttachmentThumbs.v1';

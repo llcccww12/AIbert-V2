@@ -20,7 +20,7 @@
 import type {
   SubagentControlAction,
   SubagentTranscriptEntry,
-} from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-workspace';
 
 export interface SubagentMessageItem {
   kind: 'parent' | 'subagent';

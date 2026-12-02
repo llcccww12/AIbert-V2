@@ -10,7 +10,7 @@ import { holdError } from './profile-hold.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { attachAgentsToMakerMemory, createMakerMemoryManagerForHost } from '@cindy/maker-core';
+import { attachAgentsToMakerMemory, createMakerMemoryManagerForHost } from '@aibert/maker-core';
 import { createLiziMcpProviders } from '../../../../packages/lizi-mcps/src/index.ts';
 
 import { getActiveAppSession, isAppSessionBoundaryPending } from '../../../desktop/src/main/appSessionState.ts';
@@ -66,14 +66,14 @@ export function createHostMemoryManager({ userDataDir, ownerId, review, profileH
 }
 
 /**
- * The cindy_memory MCP server; Codex reaches it through the Host MCP bridge (mcp-runtime codexDeps), checked by codex-runtime.e2e.mjs.
+ * The aibert_memory MCP server; Codex reaches it through the Host MCP bridge (mcp-runtime codexDeps), checked by codex-runtime.e2e.mjs.
  * The port bag is written out in memory-mcp-ports.ts, where `explicitPorts` is type-checked.
  * @param {ReturnType<typeof createHostMemoryManager>} manager
  * @param {import('./memory-mcp-ports.ts').HostMemoryMcpPortInput} ports
  */
 export function createHostMemoryMcpProviders(manager, ports) {
   return createLiziMcpProviders({
-    enabled: ['cindy_memory'],
+    enabled: ['aibert_memory'],
     memory: hostMemoryMcpPorts(manager, ports),
   });
 }

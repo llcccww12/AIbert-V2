@@ -23,8 +23,8 @@ import type {
   BrowserActRequest,
   BrowserControlRequest,
   BrowserControlResult,
-} from '@cindy/browser-control-runtime';
-import { isPublicHttpResourceUrl, RecipeBrowserSessions } from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
+import { isPublicHttpResourceUrl, RecipeBrowserSessions } from '@aibert/browser-control-runtime';
 import type { WebContents } from 'electron';
 
 import type { TabRegistry } from '../../rsb-browser-bridge/registry.js';
@@ -60,7 +60,7 @@ export interface RsbWebviewBackendOptions {
    * Fallback session-id resolver for paths that DON'T originate from an MCP
    * tool call (Settings UI status probe, dev diagnostics). MCP-driven actions
    * carry the authoritative session in `req.__mcpSessionId` injected by the
-   * @cindy/mcps provider wrap; the backend prefers that and only falls back to
+   * @aibert/mcps provider wrap; the backend prefers that and only falls back to
    * this resolver when the field is absent.
    *
    * Why this distinction matters: the previous design used UI-focus inference

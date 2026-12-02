@@ -1,4 +1,4 @@
-import { chatGroupMentionRoster } from '@cindy/maker-shared/botGroupPresentation';
+import { chatGroupMentionRoster } from '@aibert/maker-shared/botGroupPresentation';
 import { describe, expect, it } from 'vitest';
 
 import {

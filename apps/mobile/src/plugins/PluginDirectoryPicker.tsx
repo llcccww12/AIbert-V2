@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { Folder, ChevronLeft } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import type { PluginDirectoryRequest } from "@cindy/device-link";
+import type { PluginDirectoryRequest } from "@aibert/device-link";
 import { Text } from "@/components/AppText";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import type { RemoteDirectoryListResult } from "@/device-link/mobileMakerTransport";

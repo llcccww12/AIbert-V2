@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildUserProvider, runtimeCustomProviderId, type CustomProviderConfig } from '@cindy/model-providers';
+import { buildUserProvider, runtimeCustomProviderId, type CustomProviderConfig } from '@aibert/model-providers';
 const state = vi.hoisted(() => ({ root: '', generation: 1 }));
 const fetch = vi.hoisted(() => vi.fn());
 vi.mock('../preferences.js', () => ({ manageAppPreferences: vi.fn() }));
@@ -12,9 +12,9 @@ vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: () => 'ht
 vi.mock('../../serverApiClient.desktop.js', () => ({ serverApiFetch: fetch,
   ServerApiError: class extends Error { constructor(readonly code: string, readonly statusCode: number, message: string) { super(message); } } }));
 vi.mock('../../maker-host/model-disable-store.js', () => ({ readModelDisableOverrides: () => ({}) }));
-vi.mock('../../cindy-brain/mediaDisplayVisibility.js', () => ({ isCatalogMediaModelVisible: () => true }));
+vi.mock('../../plugin-runtime/mediaDisplayVisibility.js', () => ({ isCatalogMediaModelVisible: () => true }));
 import { ServerApiError } from '../../serverApiClient.desktop.js';
-import { configureProviderMediaRuntime } from '../../cindy-media/providerMediaRuntime.js';
+import { configureProviderMediaRuntime } from '../../local-media/providerMediaRuntime.js';
 import { configureModelSettingsActions, manageAppModels } from '../models.js';
 
 const target = { providerId: 'relay', agent: 'pi' as const, modelId: 'new-image' };

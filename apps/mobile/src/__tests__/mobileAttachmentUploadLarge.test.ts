@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { apiFetchRaw } from '@/api/client';
 import { installPeerUpload, installPeerUploadProbe } from '@/device-link/peerFileRegistry';
 import { installMobileAgentNetMedia } from '@/device-link/agentNetMediaRegistry';
-import { OSS_ATTACHMENT_MAX_BYTES, buildPeerAttachmentRef, parsePeerAttachmentRef, sharedTaskHostPeer } from '@cindy/device-link';
+import { OSS_ATTACHMENT_MAX_BYTES, buildPeerAttachmentRef, parsePeerAttachmentRef, sharedTaskHostPeer } from '@aibert/device-link';
 import { i18n } from '@/i18n';
 import { sha256MobileAttachmentFile } from '@/session/mobileAttachmentSha256';
 import { uploadMobileAttachmentFromFile } from '@/session/mobileAttachmentUpload';

@@ -1,4 +1,4 @@
-import type { AgentKind, Effort } from '@cindy/maker-core';
+import type { AgentKind, Effort } from '@aibert/maker-core';
 import type { SessionRuntimeSetResult } from './sessionControlService.js';
 import { isUserPendingAgentSwitchIntent, type PendingAgentSwitchIntent } from './sessionAgentSwitchHandler.js';
 import type {

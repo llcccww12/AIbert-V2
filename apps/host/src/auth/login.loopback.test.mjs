@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 
-import { CindyAuthClient, parseAuthSessionRecord } from '@cindy/auth-client';
+import { AIbertAuthClient, parseAuthSessionRecord } from '@aibert/auth-client';
 
 import { runHostLogin } from './login.mjs';
 
@@ -148,7 +148,7 @@ test('refuses a callback whose state does not match the request', async () => {
  * H-1 (release table; user decision 2026-11-17 “和桌面版一致”): `cindy-host login` applies the
  * Desktop's cross-region rule (`canRestoreAuthSessionForMembership`) to the package region, the
  * `--region` realm and the account kind returned by the exchange.
- * Production entry: runHostLogin with the real CindyAuthClient against two fake auth servers on
+ * Production entry: runHostLogin with the real AIbertAuthClient against two fake auth servers on
  * loopback (one per region, each reporting its own region), as the region inventory did.
  * Gap: the tests above use client stubs without a membership and never cross regions.
  * Minimal failure: package global, --region=cn, personal account → must not be stored.
@@ -197,7 +197,7 @@ test('login follows the Desktop rule: personal accounts stay in the package regi
     const written = new Map();
     try {
       const login = runHostLogin({
-        client: new CindyAuthClient({ baseUrl: fake.servers[region].url, region, deviceId: 'fixture-device', clientType: 'desktop', fetch }),
+        client: new AIbertAuthClient({ baseUrl: fake.servers[region].url, region, deviceId: 'fixture-device', clientType: 'desktop', fetch }),
         store: { write: (key, value) => written.set(key, value) },
         deviceId: 'fixture-device',
         region,
@@ -234,7 +234,7 @@ test('a refused login ends its session at most best effort and stays refused', a
     const written = new Map();
     try {
       await assert.rejects(runHostLogin({
-        client: new CindyAuthClient({ baseUrl: fake.servers.cn.url, region: 'cn', deviceId: 'fixture-device', clientType: 'desktop', fetch }),
+        client: new AIbertAuthClient({ baseUrl: fake.servers.cn.url, region: 'cn', deviceId: 'fixture-device', clientType: 'desktop', fetch }),
         store: { write: (key, value) => written.set(key, value) }, deviceId: 'fixture-device',
         region: 'cn', packageRegion: 'global', hostedCallbackUrl: `${fake.servers.cn.url}/desktop/callback`,
         openBrowser: async () => {}, warn: (line) => warnings.push(line), refusedSessionLogoutTimeoutMs: 50,

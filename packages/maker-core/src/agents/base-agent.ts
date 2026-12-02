@@ -113,7 +113,7 @@ export interface CodexMcpThreadContextArgs {
   /** Whether this concrete Session should receive the memory bridge server. */
   memoryEnabled?: boolean;
   /**
-   * SSH remote 会话的 host id。cindy_memory 的 store 定位键要靠它区分
+   * SSH remote 会话的 host id。aibert_memory 的 store 定位键要靠它区分
    * 「远端路径」与「本地同名路径」(buildMemoryScopeKey), 缺省 = 本地会话。
    */
   remoteHostId?: string;
@@ -290,7 +290,7 @@ export type PiGatewayModelSpec = Pick<
 >;
 
 /**
- * BYOM:一个**原生 pi provider**(用户自定义/本地模型)—— 直连用户端点,不经 Cindy 的
+ * BYOM:一个**原生 pi provider**(用户自定义/本地模型)—— 直连用户端点,不经 AIbert 的
  * anthropic-compat 代理(设计原则:pi 主导,禁双重转义)。host 从 custom-provider-store
  * 解析产出;PiAgent 写进 models.json 的独立 provider 块,并按 model→provider 路由 set_model。
  */
@@ -299,7 +299,7 @@ export interface PiNativeProviderSpec {
   adapterProvider?: string;
   /** PI runtime provider id(slug,禁与网关 provider `cindy` 撞名)。 */
   id: string;
-  /** Cindy catalog / persisted provider id; defaults to the runtime id. */
+  /** AIbert catalog / persisted provider id; defaults to the runtime id. */
   sourceProviderId?: string;
   name: string;
   baseUrl: string;
@@ -351,7 +351,7 @@ export class PiByomRouteAbsentError extends Error {
  * The host could not construct the first-party Pi provider because its local
  * compatibility proxy is not ready. This is a fatal startup condition for
  * every SuperGrok route, including provider-less and legacy sessions; it must
- * not be converted into a silent fallback to the Cindy gateway.
+ * not be converted into a silent fallback to the AIbert gateway.
  */
 export class PiNativeProviderProxyNotReadyError extends Error {
   readonly code = 'PI_NATIVE_PROVIDER_PROXY_NOT_READY';
@@ -383,9 +383,9 @@ export interface PiExtraSpawnConfigContext {
   /**
    * 本会话的 Maker Memory 作用域键 (startSession opts.makerMemoryScopeKey)。
    *
-   * 必须透到 bridge 注册的 session ctx 上:cindy_memory 的 withStore 优先用
+   * 必须透到 bridge 注册的 session ctx 上:aibert_memory 的 withStore 优先用
    * ctx.memoryScopeKey 定位 store, 缺失时才回落 buildMemoryScopeKey(workingDir)。
-   * Cindy Bot 会话的注入索引来自 `bot:<botId>` store —— 这里丢掉就会出现
+   * AIbert Bot 会话的注入索引来自 `bot:<botId>` store —— 这里丢掉就会出现
    * 「prompt 读伙伴记忆、工具写项目记忆」的两张皮。
   */
   memoryScopeKey?: string;
@@ -451,7 +451,7 @@ export interface CodexExtraSpawnConfig {
     catalogModel: string;
     reasoningEffort?: ReasoningEffort | null;
   };
-  /** Per-model Provider routes exposed only when Cindy smart Subagent routing is enabled. */
+  /** Per-model Provider routes exposed only when AIbert smart Subagent routing is enabled. */
   smartSubagentRoutes?: Array<{
     providerId: string;
     catalogModel: string;
@@ -486,8 +486,8 @@ export interface CodexExtraSpawnConfig {
    * ChatGPT 订阅直连的内部 OpenAI transport identity，仅 oauth-bearer spawn 下发。
    */
   codexRemoteCompactionProviderId?: string;
-  /** Cindy Provider codex/* 的内部 OpenAI transport identity；固定走 HTTP。 */
-  codexCindyRemoteCompactionProviderId?: string;
+  /** AIbert Provider codex/* 的内部 OpenAI transport identity；固定走 HTTP。 */
+  codexAIbertRemoteCompactionProviderId?: string;
   /** Native summary identity persisted per thread after remote auto-compaction fails. */
   codexLocalCompactionProviderId?: string;
   /** Generic custom Provider identities and capabilities frozen into this app-server spawn. */
@@ -831,7 +831,7 @@ export interface AgentDeps {
   resolvePiGlobalContextHome?: (remoteHostId?: string | null) => string | undefined;
 
   /**
-   * Pi-only: advisory metadata for Cindy UI/command projection. This resolver
+   * Pi-only: advisory metadata for AIbert UI/command projection. This resolver
    * may inspect or snapshot known resources, but its result is never the launch
    * allowlist; resolvePiNativePackagePaths preserves Pi-native discovery.
    */
@@ -848,7 +848,7 @@ export interface AgentDeps {
 
   /**
    * Pi-only: installed local package roots that Pi must discover natively.
-   * Cindy inspection metadata is advisory; a host analyzer that does not
+   * AIbert inspection metadata is advisory; a host analyzer that does not
    * understand a valid future package shape must not remove Pi functionality.
    */
   resolvePiNativePackagePaths?: () => Promise<PiNativePackageEntry[]>;
@@ -898,7 +898,7 @@ export interface AgentDeps {
   ) => PiSubagentRunnerProcess;
 
   /**
-   * Pi-only: resolve the immutable Cindy project-approval input for one new
+   * Pi-only: resolve the immutable AIbert project-approval input for one new
    * runtime. The host owns identity canonicalization, approval audit/revocation,
    * and discovered-resource provenance. Missing/throwing resolvers fail closed.
    */
@@ -914,7 +914,7 @@ export interface AgentDeps {
    * 与 prepareCodexExtraSpawnConfig 同因:pi 是独立子进程,没法消费 in-process
    * JS McpServer instance —— host 起 streamable-HTTP bridge 把 instance 暴露到
    * localhost,PiAgent 把 {token, servers} 经 env(CINDY_PI_MCP_BRIDGE)交给
-   * agentHome/extensions/cindy-bridge.ts,由它在 pi 内注册成工具。
+   * agentHome/extensions/aibert-bridge.ts,由它在 pi 内注册成工具。
    *
    * 缺省 / 返回 null → pi 跑纯内置工具(read/bash/edit/write),仍能基础对话。
    *
@@ -1003,7 +1003,7 @@ export interface AgentDeps {
   ) => ModelDescriptor | null;
 
   /**
-   * Pi-only:按 Cindy Server > 执行环境本地 Pi 目录 > Gateway hint 解析 `cindy` API。
+   * Pi-only:按 AIbert Server > 执行环境本地 Pi 目录 > Gateway hint 解析 `cindy` API。
    * `remote` 让 host 在无法探测实际远端 Pi 时跳过本机目录，禁止跨二进制借 metadata。
    * null = 已知 Gateway Pi 模型但无法安全解析；undefined = 不属于 Gateway Pi 目录。
    */
@@ -1183,7 +1183,7 @@ export interface AgentDeps {
       /**
        * Control-plane host that only serves native thread storage RPCs
        * (thread/read, thread/archive, thread/unarchive) and never runs a turn,
-       * so it must not start the Cindy MCP bridge.
+       * so it must not start the AIbert MCP bridge.
        */
       nativeStorageOnly?: boolean;
       /** Wire model id whose native catalog entry must allow the requested window. */
@@ -1366,7 +1366,7 @@ export interface AgentDeps {
 
   /**
    * Pi 专用:远端会话是否跳过 MCP bridge 注入。Phase 1 远端不桥 in-process MCP
-   * (cindy_orca / orca_worker_bridge / cindy_memory 的 loopback URL 远端够不到),
+   * (aibert_orca / orca_worker_bridge / aibert_memory 的 loopback URL 远端够不到),
    * host 据此 gate 掉 preparePiExtraSpawnConfig 的 bridge 部分;外部 HTTP MCP
    * 直连不受影响。缺省 false = 本地行为不变。
    */
@@ -1423,7 +1423,7 @@ export interface AgentDeps {
   /**
    * Maker Memory 顶层单例 (host 注入). 当 runtimeConfig.makerMemoryEnabled === true 时,
    * agent.startSession 会从这里拉当前 workdir 的 MEMORY.md 索引拼进 system prompt;
-   * cindy_memory MCP server 也通过 host 端的 createDesktopMcpProviders({ memory: { getManager } })
+   * aibert_memory MCP server 也通过 host 端的 createDesktopMcpProviders({ memory: { getManager } })
    * 拿到同一个引用。
    *
    * 缺省 / undefined → 即使 runtimeConfig.makerMemoryEnabled=true 也不注入 (host 没接好 manager,
@@ -1603,7 +1603,7 @@ export interface AgentDeps {
    * 调:`for await of` (event 流) / `interrupt` / `setModel` /
    * `setPermissionMode` / `applyFlagSettings` / `stopTask`(可选 — 缺失时用户
    * Stop 退化为 interrupt-only,后台 wake 任务不被连带停止)。`RemoteQuery`
-   * (`@cindy/maker-cc-manager`) 全部已实现, host 直接 cast as Query 即可。
+   * (`@aibert/maker-cc-manager`) 全部已实现, host 直接 cast as Query 即可。
    *
    * **MVP 不支持**:rewind / fork 等需要 SDK 内部重建 Query 的操作 — 远端
    * cc-mgr daemon 协议没暴露, ClaudeCodeAgent 撞到会 throw。
@@ -1622,9 +1622,9 @@ export interface AgentDeps {
      * 给 cc-mgr daemon 起 SDK Query 时用的全部 options
      * (cwd / model / env / mcpServers / systemPrompt / additionalDirectories /
      *  permissionMode / extraOptions)。结构参见
-     *  `import('@cindy/maker-cc-manager').QueryStartParams`。
+     *  `import('@aibert/maker-cc-manager').QueryStartParams`。
      *
-     * 用 `unknown` 是为了避免 maker-core 顶层 import @cindy/maker-cc-manager
+     * 用 `unknown` 是为了避免 maker-core 顶层 import @aibert/maker-cc-manager
      * (那是 host-only 包, maker-core 不该耦合)。host 层实现时 cast 进去即可。
      */
     startParams: Record<string, unknown>;
@@ -1641,7 +1641,7 @@ export interface AgentDeps {
      * ExitPlanMode). Host layer registers this on the RPC client; maker-core wires
      * it to the session's interactionResolver.
      *
-     * Params/Result shapes follow `@cindy/maker-cc-manager` ApprovalRequestParams/Result
+     * Params/Result shapes follow `@aibert/maker-cc-manager` ApprovalRequestParams/Result
      * but typed as unknown here to avoid cross-package dependency.
      */
     onApprovalRequest?: (params: unknown) => Promise<unknown>;
@@ -1652,7 +1652,7 @@ export interface AgentDeps {
     onSubagentModelAccessRequest?: (params: unknown) => Promise<unknown>;
     /**
      * 本 session 的 Maker Memory 注入开关 (startSession 时已按 per-session flag
-     * + manager 就绪归一)。host 据此决定是否把 cindy_memory 以 http 形态经
+     * + manager 就绪归一)。host 据此决定是否把 aibert_memory 以 http 形态经
      * bridge 注进远端 startParams.mcpServers — prompt 段 (rules + MEMORY.md
      * index) 由 maker-core 自己拼, 两侧必须同源同值, 否则模型被 rules 引导去
      * 调不存在的工具。缺省视为 false。
@@ -1661,9 +1661,9 @@ export interface AgentDeps {
     /**
      * 本 session 的 Maker Memory 作用域键 (startSession opts.makerMemoryScopeKey)。
      *
-     * host 必须把它注册到远端 bridge 的 per-session ctx 上 —— cindy_memory 的
+     * host 必须把它注册到远端 bridge 的 per-session ctx 上 —— aibert_memory 的
      * withStore 优先用 ctx.memoryScopeKey 定位 store, 缺失时回落
-     * buildMemoryScopeKey(workingDir, remoteHostId)。Cindy Bot 会话的 prompt
+     * buildMemoryScopeKey(workingDir, remoteHostId)。AIbert Bot 会话的 prompt
      * 索引来自 `bot:<botId>` store, 丢掉这个键就会「读伙伴记忆、写远端项目记忆」。
      */
     makerMemoryScopeKey?: string;
@@ -1673,7 +1673,7 @@ export interface AgentDeps {
      * only when the remote env actually carries CLAUDE_CODE_OAUTH_TOKEN
      * (native OAuth route), never for gateway-key sessions.
      *
-     * Params/Result follow `@cindy/maker-cc-manager` OAuthRefreshParams/Result
+     * Params/Result follow `@aibert/maker-cc-manager` OAuthRefreshParams/Result
      * ({ sessionId } → { token: string | null }), typed as unknown
      * to avoid cross-package dependency.
      */
@@ -2025,10 +2025,10 @@ export interface DeviceHostedSession {
   osVersion?: string;
   homeDir?: string;
   isGitRepo: boolean;
-  /** 本机 loopback 隧道：Agent 经它访问任务所在电脑的执行器与 Cindy 工具。 */
+  /** 本机 loopback 隧道：Agent 经它访问任务所在电脑的执行器与 AIbert 工具。 */
   tunnelUrl: string;
   tunnelToken: string;
-  /** 经隧道可用的 Cindy MCP 服务名(`<tunnelUrl>/mcp/<name>`)。 */
+  /** 经隧道可用的 AIbert MCP 服务名(`<tunnelUrl>/mcp/<name>`)。 */
   mcpServers: string[];
   /**
    * 本机虚拟工作区根：父目录层级对应执行端的上级说明文件，Agent 照常向上加载。
@@ -2056,7 +2056,7 @@ export interface DeviceHostedSession {
    */
   guestProvider?: DeviceHostedGuestProvider;
   /**
-   * 任务所在电脑提供了这个任务的 Cindy 托管 Skill(内置与插件带的，已按那台的启用状态与伙伴授权过滤)。
+   * 任务所在电脑提供了这个任务的 AIbert 托管 Skill(内置与插件带的，已按那台的启用状态与伙伴授权过滤)。
    * 存在时 Agent 不再加载本机的托管 Skill，受邀者也一样；缺省(旧控制端)时沿用原规则。
    *  - claudePluginRoots：Claude Code 以本地插件挂载的目录(在影子目录里，保持 `cindy:` 等命名)；
    *    Codex / Pi 的托管 Skill 已作为项目 Skill 放在影子目录，这里为空。
@@ -2076,7 +2076,7 @@ export interface DeviceHostedSession {
  */
 export interface DeviceHostedLinkActivity {
   /**
-   * 最近一次往来的时间(Date.now 毫秒)：Agent 发给执行环境的消息、执行环境的回复或 Cindy 工具请求；
+   * 最近一次往来的时间(Date.now 毫秒)：Agent 发给执行环境的消息、执行环境的回复或 AIbert 工具请求；
    * 执行环境主动推的通知(后台命令输出等)不算。还没有往来时为 null。
    */
   lastActivityAt: number | null;
@@ -2090,7 +2090,7 @@ export interface DeviceHostedLinkActivity {
   /** 最近若干次执行环境往返的平均与最大耗时(毫秒)；还没有完成的往返时缺省。 */
   execRoundTripAvgMs?: number;
   execRoundTripMaxMs?: number;
-  /** 正在经隧道处理的 Cindy 工具(HTTP)请求数。 */
+  /** 正在经隧道处理的 AIbert 工具(HTTP)请求数。 */
   httpInFlight: number;
   /**
    * 隧道上现在开着的 WebSocket 连接数(Codex 的执行环境连接走这里)。为 0 时执行环境可能已断开或从没连上；
@@ -2163,7 +2163,7 @@ export interface StartSessionOptions {
   /** Product project membership; does not change filesystem permissions or cwd. */
   projectDir?: string | null;
   /**
-   * 远端目标 host id (`@cindy/maker-remote-ssh` ConnectionPool 里的 host alias)。
+   * 远端目标 host id (`@aibert/maker-remote-ssh` ConnectionPool 里的 host alias)。
    * 设置后, agent 不在本机 spawn 进程, 改成通过 deps.getRemoteCodexTransport(id) 拿到
    * SSH-bridged transport 跟远端 codex daemon 通信。
    * workingDir 在 remote 场景下是 *远端机器上的绝对路径* (本地 fs 不存在也行)。
@@ -2175,7 +2175,7 @@ export interface StartSessionOptions {
   /**
    * 设备托管：Agent 进程在本机运行(用本机的程序、登录、供应商与网络)，任务、项目文件与
    * 命令执行在同账号的另一台电脑上。workingDir 是本机的影子目录(只放同步过来的项目说明，
-   * 供 Agent 照常加载)；文件与命令工具、Cindy 工具全部经 tunnel 回到任务所在电脑执行。
+   * 供 Agent 照常加载)；文件与命令工具、AIbert 工具全部经 tunnel 回到任务所在电脑执行。
    * 与 remoteHostId 互斥。
    */
   deviceHosted?: DeviceHostedSession;
@@ -2225,7 +2225,7 @@ export interface StartSessionOptions {
   userPrompt?: string;
   /**
    * Plugin engines only (agentKind 'acp'): host text sent ahead of the first message of a newly
-   * created engine session. Plugin engines get no Cindy system prompt, so role instructions that
+   * created engine session. Plugin engines get no AIbert system prompt, so role instructions that
    * the task cannot work without (collaboration Workers) travel this way. Other engines ignore it.
    */
   pluginEngineBriefing?: string;
@@ -2236,7 +2236,7 @@ export interface StartSessionOptions {
   /** Host-owned role briefing that survives replacing a native session handle. */
   readPluginEngineRoleBriefing?: () => { text: string; onSent: () => void } | undefined;
   /**
-   * Plugin engines only: Cindy cannot tell the engine's own sub-agents from the engine itself.
+   * Plugin engines only: AIbert cannot tell the engine's own sub-agents from the engine itself.
    * true = the host trusts the engine as a whole, so its tool calls count as the task's own
    * (collaboration Workers reporting to their Lead). Default: caller unknown.
    */
@@ -2267,7 +2267,7 @@ export interface StartSessionOptions {
   botRuntimeProfile?: BotRuntimeProfile;
   /**
    * Host-owned Skills mounted for this session only, such as Cindy's 「群协作」 Skill for the task of a
-   * group's Cindy. Each is a versioned directory Cindy manages (`path` holds `SKILL.md`, `pluginRoot`
+   * group's Cindy. Each is a versioned directory AIbert manages (`path` holds `SKILL.md`, `pluginRoot`
    * is its Claude Code local plugin). Never written to user or project discovery directories; local,
    * non-Review sessions only.
    */
@@ -2286,7 +2286,7 @@ export interface StartSessionOptions {
    */
   makerMemoryEnabled?: boolean;
   /**
-   * Stable host-owned Maker Memory scope. Cindy Bots use this to keep memory
+   * Stable host-owned Maker Memory scope. AIbert Bots use this to keep memory
    * isolated by Bot identity instead of sharing it with every task in a workdir.
    */
   makerMemoryScopeKey?: string;
@@ -2310,7 +2310,7 @@ export interface StartSessionOptions {
    */
   ghostRosterSnapshot?: string;
   /**
-   * Host-owned Cindy Review policy. This is not a user permission preset:
+   * Host-owned AIbert Review policy. This is not a user permission preset:
    * adapters must keep the session local, fresh, memory-free and hard
    * read-only even if a later control request tries to widen permissions.
    */
@@ -2469,7 +2469,7 @@ export interface SendOptions {
   messageUuid?: string;
   /**
    * Adapter 回报这条 user prompt 在原生 transcript 中的稳定 entry id。
-   * Host 可把它补到已落库的 Cindy user 行，供后续原生分支重投影精确恢复附件。
+   * Host 可把它补到已落库的 AIbert user 行，供后续原生分支重投影精确恢复附件。
    * 回调失败不得改变已经接受的 provider dispatch 结果。
    */
   onTranscriptUserEntry?: (entryId: string) => void | Promise<void>;
@@ -2756,8 +2756,8 @@ export interface AgentSessionHandle {
   readonly codexThreadModelProviderId?: string;
   /** Codex-only: provider-owned proof that this thread has crossed a turn boundary. */
   readonly codexThreadMayHaveRollout?: boolean;
-  /** Codex-only: 当前 host 的独立 Subagent 路由是否兼容 Cindy Codex 远程压缩。 */
-  readonly codexCindyRemoteCompactionCompatible?: boolean;
+  /** Codex-only: 当前 host 的独立 Subagent 路由是否兼容 AIbert Codex 远程压缩。 */
+  readonly codexAIbertRemoteCompactionCompatible?: boolean;
   /**
    * Codex-only: start/resume 成功后,产品 prompt 这一次到底有没有进入
    * codex thread history。Maker 用这个事实更新 host 持久化 bit,避免再从
@@ -2915,7 +2915,7 @@ export interface AgentSessionHandle {
   reviewAutoPermissionAction?(action: ReviewableAction): Promise<AutoReviewDecision>;
 
   /** Actual runtime reviewer, not subscription availability. Only applies to harness-dispatched tools. */
-  getAutoReviewOwner?(): 'native' | 'cindy';
+  getAutoReviewOwner?(): 'native' | 'aibert';
 
   /** 运行时切换模型 —— 不支持时抛 NotSupportedError。
    * thinkingEnabled = 目标模型的思考开关意图（Pi 用它收敛切模后的 thinking level）。 */
@@ -2960,7 +2960,7 @@ export interface AgentSessionHandle {
    * Vendor-native Auto reviewer became unavailable. Keep the product mode at
    * Auto, but route subsequent approvals through Cindy's lightweight reviewer.
    */
-  useCindyAutoReviewFallback?(): Promise<void>;
+  useAIbertAutoReviewFallback?(): Promise<void>;
 
   /**
    * 运行时开关计划模式（Capabilities.planMode 支持时实现）。

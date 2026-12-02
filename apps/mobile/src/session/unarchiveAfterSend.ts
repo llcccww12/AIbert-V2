@@ -1,4 +1,4 @@
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { isExplicitRemoteNotFoundError } from './newSessionWorktree';
 import { isHostManagedSession } from './hostManagedSession';
 import {

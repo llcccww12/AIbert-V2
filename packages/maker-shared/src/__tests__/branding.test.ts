@@ -9,7 +9,7 @@ import {
 // Unit regression for the locale presentation path: English and German compound
 // words kept the old brand, and Japanese copy could follow an unspaced colon.
 it('rebrands visible product copy while preserving links and identifiers', () => {
-  const oldCopy = '内容:Cindy / Cindy-managed / Cloud-Cindy / AIbertAI';
+  const oldCopy = '内容:AIbert / Cindy-managed / Cloud-Cindy / AIbertAI';
   const identifiers = 'cindy://gift/code, https://cindy.app, help@cindy.app, `Cindy`, .cindy, CINDY_REGION, @Cindy';
 
   expect(brandProductCopy(`${oldCopy} (${identifiers})`, ALBERT_BRAND_NAME))
@@ -24,6 +24,7 @@ it('uses plugin names for legacy command labels in AIbert', async () => {
   vi.resetModules();
   try {
     const { brandedPluginCommandLabel } = await import('../branding.js');
+    expect(brandedPluginCommandLabel('aibert-github', 'GitHub')).toBe('GitHub');
     expect(brandedPluginCommandLabel('cindy-github', 'GitHub')).toBe('GitHub');
     expect(brandedPluginCommandLabel('cindy-simulator', '设备模拟器')).toBe('设备模拟器');
     expect(brandedPluginCommandLabel('feishu', '飞书')).toBeUndefined();
@@ -36,7 +37,7 @@ it('uses plugin names for legacy command labels in AIbert', async () => {
 // PR #12735 missed modern root and namespaced installation keys, leaving the
 // generic icon in those views. Bare IDs alone could not reproduce this fallback.
 describe('Antigravity display identity', () => {
-  it.each(['agy-plugin', '_root__agy-plugin', '_ns__local__agy-plugin', '_ns__example-org__agy-plugin'])(
+  it.each(['agy-plugin', '_root__agy-plugin', '_ns__local__agy-plugin', '_ns__example-org__agy-plugin', 'aibert-antigravity-plugin', 'cindy-antigravity-acp'])(
     'recognizes the installed plugin and its provider for %s',
     (id) => {
       expect(isAntigravityPluginId(id)).toBe(true);

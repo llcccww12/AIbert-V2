@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { RecipeBrowserSessions, type BrowserControlRequest } from "@cindy/browser-control-runtime";
-import * as guardedNetwork from '@cindy/browser-control-runtime/ssrf-runtime';
+import { RecipeBrowserSessions, type BrowserControlRequest } from "@aibert/browser-control-runtime";
+import * as guardedNetwork from '@aibert/browser-control-runtime/ssrf-runtime';
 import { MockAgent } from 'undici';
 import { httpDownload } from '@jackwener/opencli/download';
 import * as downloads from '@jackwener/opencli/download';
@@ -12,9 +12,9 @@ import { createBrowserMcpServer } from "./server.js";
 import { OpenCliPage, runOpenCliAdapter } from "./opencli-page.js";
 import { loadRecipes, RecipeSchema, type Recipe } from "./recipe-loader.js";
 import { runRecipe } from "./recipe-runner.js";
-import { executeAdapter, type IPage } from '@jackwener/opencli/cindy';
+import { executeAdapter, type IPage } from '@jackwener/opencli/aibert';
 import { saveBase64ToFile } from '@jackwener/opencli/utils';
-import { withRecipeHost, recipeDiagnosticPath, recipeOutputPath, recipeCopySource, readRecipeFileSync, readSecretJSON, writeSecretJSON } from '@jackwener/opencli/cindy/host';
+import { withRecipeHost, recipeDiagnosticPath, recipeOutputPath, recipeCopySource, readRecipeFileSync, readSecretJSON, writeSecretJSON } from '@jackwener/opencli/aibert/host';
 import { mkdtemp, mkdir, writeFile, rm, readFile, realpath, access, readdir, truncate } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -1469,7 +1469,7 @@ describe("bundled OpenCLI recipes", () => {
   });
 
   // Product decision 2026-10-23: exclusions must disappear from discovery and
-  // execution, while independent Cindy recipes remain discoverable. Unit tier;
+  // execution, while independent AIbert recipes remain discoverable. Unit tier;
   // the previous all-catalog assertion did not cover this selected-catalog contract.
   it("exposes the selected catalog and rejects excluded recipes through the public MCP entry", async () => {
     const server = createBrowserMcpServer({

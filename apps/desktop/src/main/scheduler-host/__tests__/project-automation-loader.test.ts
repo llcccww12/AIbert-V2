@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
-import { Scheduler, type CreateScheduleInput, type Schedule, type ScheduleStorage } from '@cindy/maker-scheduler';
+import { Scheduler, type CreateScheduleInput, type Schedule, type ScheduleStorage } from '@aibert/maker-scheduler';
 
 import {
   __testing,

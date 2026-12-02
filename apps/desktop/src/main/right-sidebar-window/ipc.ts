@@ -8,7 +8,7 @@
 
 import { ipcMain } from 'electron';
 import type { BrowserWindow } from 'electron';
-import type { SubagentProvider } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentProvider } from '@aibert/maker-shared/subagent-workspace';
 
 import { MAKER_INVOKE, MAKER_SEND } from '../maker-ipc/channels.js';
 import { getActiveDataOwnerPushStamp, isAppSessionBoundaryPending } from '../appSessionState.js';

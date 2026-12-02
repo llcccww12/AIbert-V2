@@ -9,7 +9,7 @@ import {
   type ModelRegistry,
   type Provider,
   type ProviderWireProtocol,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { providerReferencePriceQuote } from '../../shared/modelPriceQuote.js';
 import { getActiveCatalog } from '../maker-host/active-catalog.js';
 

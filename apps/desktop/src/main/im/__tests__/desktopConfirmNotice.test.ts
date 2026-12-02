@@ -15,7 +15,7 @@ import {
   ghostGrantConfirmSubject,
   resolveFeishuNoticeTarget,
 } from '../desktopConfirmNotice.js';
-import { GhostGrantConfirmBridge, type GhostGrantLane } from '../../cindy-brain/ghostGrantConfirmBridge';
+import { GhostGrantConfirmBridge, type GhostGrantLane } from '../../plugin-runtime/ghostGrantConfirmBridge';
 import { setMainLocale } from '../../i18n.desktop';
 
 // 断言中文控制文案:显式锁定界面语言,结束后还原默认。

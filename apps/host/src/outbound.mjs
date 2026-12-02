@@ -4,7 +4,7 @@ import { createLogger } from '../../desktop/src/main/logger.js';
  * first, then the platform system proxy session from outbound-proxy.ts), with
  * the same HTTP CONNECT / SOCKS implementation used by desktop. */
 import { isLoopbackHostname, parseOutboundProxyUrl,
-  Socks5HttpAgent, Socks5HttpsAgent, TunnelingHttpsAgent } from '@cindy/anthropic-compat-proxy';
+  Socks5HttpAgent, Socks5HttpsAgent, TunnelingHttpsAgent } from '@aibert/anthropic-compat-proxy';
 import { resolveHostOutboundProxy } from './outbound-proxy.ts';
 export { resolveHostOutboundProxy };
 export async function createHostWebSocketAgent(url) {

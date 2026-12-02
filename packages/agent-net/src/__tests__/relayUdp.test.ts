@@ -24,8 +24,8 @@
  */
 import { afterEach, expect, it, vi } from 'vitest';
 import { UDP_RELAY_PROBE_BYTES, encodeUdpDown, encodeUdpProbeAck, encodeUdpRegisterAck, verifyUdpProbe, verifyUdpRegister, verifyUdpUp,
-  type UdpRelayCredentials } from '@cindy/agent-net-relay';
-import { UDP_RELAY_DOWN, UDP_RELAY_REGISTER_ACK, udpRelayPeerHash } from '@cindy/agent-net-relay/client';
+  type UdpRelayCredentials } from '@aibert/agent-net-relay';
+import { UDP_RELAY_DOWN, UDP_RELAY_REGISTER_ACK, udpRelayPeerHash } from '@aibert/agent-net-relay/client';
 import { RELAY_UDP_DATA_COOLDOWNS_MS, RELAY_UDP_PROBE_COOLDOWNS_MS, RelaySendCounters, RelayUdpPath, type RelayUdpOptions } from '../relayUdp.js';
 import { StunClient, isFakeIp, parseDohIpv4, resolveUdpHost } from '../stun.js';
 import { AUTO_SWITCH_COOLDOWN_MS, decideAutoPreferRelay } from '../transport.js';

@@ -1,8 +1,8 @@
 /** Pure state and deterministic election rules for the dormant Discord ingress scheduler. */
 
-import type { SchedulerChannelIdentity } from '@cindy/device-link';
+import type { SchedulerChannelIdentity } from '@aibert/device-link';
 
-export type { SchedulerChannelIdentity } from '@cindy/device-link';
+export type { SchedulerChannelIdentity } from '@aibert/device-link';
 
 export type SchedulerPlatform = 'darwin' | 'linux' | 'win32';
 

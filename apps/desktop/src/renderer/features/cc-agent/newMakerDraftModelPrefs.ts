@@ -3,7 +3,7 @@ import {
   effectiveSourceIdForModel,
   type AgentKind,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import type { Effort } from '@/lib/userPreferences.types';
 

@@ -4,7 +4,7 @@
 
 官方飞书的进度卡与成功终稿原先由服务端排版，服务端那份是个人飞书 bot 卡片代码的移植，长回复仍在
 30 KB 处截断，呈现上的任何改进都要两仓各做一遍。现在与官方 Telegram 一样把内容面上收客户端：桌面端
-用个人飞书 bot 同一份排版（`@cindy/im` `feishu/streamingText.ts`）生成卡片，经 `msg.op` 交给服务端执行。
+用个人飞书 bot 同一份排版（`@aibert/im` `feishu/streamingText.ts`）生成卡片，经 `msg.op` 交给服务端执行。
 
 两个双向能力，只在飞书连接上声明，都要求同时协商 `msg-op-v1`，各自独立生效：
 

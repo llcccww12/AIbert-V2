@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { ScriptTarget, transpileModule } from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthApiError as ClientAuthApiError } from '@cindy/auth-client';
+import { AuthApiError as ClientAuthApiError } from '@aibert/auth-client';
 import { loginPreparingErrorState } from '../../shared/authIpc';
 import { AUTH_ACCOUNT_VAULT_KEY } from '../authCredentialKeys';
 import { probeSafeStorageRoundTrip } from '../authSafeStorageHealth';

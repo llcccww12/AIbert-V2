@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { isWaylandDesktop } from './waylandCapture';
 
 const exec = promisify(execFile);
-const binaryName = 'cindy-linux-desktop-input';
+const binaryName = 'aibert-linux-desktop-input';
 let building: Promise<string> | null = null;
 export function resolveLinuxInputBinary(): Promise<string> {
   if (app.isPackaged)

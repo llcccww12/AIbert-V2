@@ -8,7 +8,7 @@
 import {
   DEVICE_LINK_CAPABILITY_BACKGROUND_LINK_V1,
   type LinkAcceptPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 export function linkOpenCapabilities(
   base: readonly string[],

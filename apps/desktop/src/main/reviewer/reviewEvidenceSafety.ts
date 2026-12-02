@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { isReviewSensitiveCredentialPath } from '@cindy/maker-core';
+import { isReviewSensitiveCredentialPath } from '@aibert/maker-core';
 
 import type {
   FileDiff,

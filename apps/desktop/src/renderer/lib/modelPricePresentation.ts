@@ -18,7 +18,7 @@
 import type { AgentKind } from '@/hooks/useAgentCapabilities';
 import { modelPricePresentation, type ModelPricePresentation } from '@/lib/modelPriceFormat';
 
-import { getModel, isByokProviderId, type ProviderView } from '@cindy/model-providers';
+import { getModel, isByokProviderId, type ProviderView } from '@aibert/model-providers';
 
 import { getModelPriceQuote } from '../../shared/modelPriceQuote';
 import type { ModelPricingCatalog } from '../../shared/regionalMoney';

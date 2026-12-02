@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   REMOTE_RESOURCE_CHANGED_CHANNEL,
   parseRemoteResourceChangedPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,

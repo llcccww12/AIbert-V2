@@ -7,8 +7,8 @@ import {
   sharedTaskHostPeer,
   startSharedTaskListPoller,
   type SharedTaskListItem,
-} from '@cindy/device-link';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
+} from '@aibert/device-link';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import { useAuth } from '@/auth/AuthContext';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { remoteSessionStore } from '@/session/remoteSessionStore';
@@ -66,12 +66,12 @@ export function useSharedTasks(): readonly SharedTaskListItem[] {
           if (!current()) return null;
           const peer = sharedTaskHostPeer(task.sharedTaskId, task.hostDeviceId);
           try {
-            if (!CINDY_MAKE_ENABLED && isCindyMakeSource(task.sessionSource)) {
+            if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(task.sessionSource)) {
               await leaveHiddenSharedTask(task, closeLink, api.leave, current);
               continue;
             }
             const known = remoteSessionStore.getSessions().find(session => session.id === task.sessionId && session.deviceLinkDeviceId === peer);
-            if (!CINDY_MAKE_ENABLED && isCindyMakeSource(known?.source)) {
+            if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(known?.source)) {
               await leaveHiddenSharedTask(task, closeLink, api.leave, current);
               continue;
             }
@@ -84,7 +84,7 @@ export function useSharedTasks(): readonly SharedTaskListItem[] {
             if (!current()) return null;
             if (session.id !== task.sessionId) continue;
             remoteDisabledCooldown.recordReachable(peer);
-            if (!CINDY_MAKE_ENABLED && isCindyMakeSource(session.source)) {
+            if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(session.source)) {
               await leaveHiddenSharedTask(task, closeLink, api.leave, current);
               continue;
             }

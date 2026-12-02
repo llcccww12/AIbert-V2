@@ -3,7 +3,7 @@ import { createAuxiliaryUsageRecorder } from '../../../desktop/src/main/usage/au
 import { createMemoryReviewOneShotCore } from '../../../desktop/src/main/maker-host/memory-review-one-shot-core.js';
 import { createOneShotRouteGuard } from '../../../desktop/src/main/maker-host/oneShotRouteGuardCore.js';
 import { verdictForModelRouteWithProviders } from '../../../desktop/src/main/maker-host/model-route-guard-catalog.js';
-import type { AutoReviewDelegate, Maker } from '@cindy/maker-core';
+import type { AutoReviewDelegate, Maker } from '@aibert/maker-core';
 import { createOneShotCandidates, DEDICATED_AUTO_REVIEW_CANDIDATES } from '../../../desktop/src/main/utility-model/oneShotCandidatesCore.js';
 import { AUTO_REVIEW_ROUTER_GUARD_TIMEOUT_MS, createAutoReviewModelRouter } from '../../../desktop/src/main/maker-host/autoReviewModelRouterCore.js';
 import { createAutoPermissionReviewer } from '../../../desktop/src/main/maker-host/auto-permission-reviewer.js';

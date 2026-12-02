@@ -3,13 +3,13 @@ const path = require('node:path');
 const plist = require('@expo/plist');
 const { withXcodeProject } = require('@expo/config-plugins');
 
-const TARGET = 'CindyNotificationContent';
+const TARGET = 'AIbertNotificationContent';
 /** Alerts under this category open the custom view; see docs/product-rules/notification-actions.md. */
 const CATEGORY = 'cindy.question.card';
 
 function extensionInfo() {
   return {
-    CFBundleDisplayName: 'Cindy',
+    CFBundleDisplayName: 'AIbert',
     CFBundleIdentifier: '$(PRODUCT_BUNDLE_IDENTIFIER)',
     CFBundleExecutable: '$(EXECUTABLE_NAME)',
     CFBundleName: '$(PRODUCT_NAME)',

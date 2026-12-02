@@ -1,4 +1,4 @@
-import { prNumberLabel } from '@cindy/maker-shared';
+import { prNumberLabel } from '@aibert/maker-shared';
 /**
  * SessionTooltip — sidebar 会话行的统一 hover 浮层。
  *

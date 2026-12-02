@@ -1,6 +1,6 @@
 import { mountPage, subscription, ctx } from '../../ui-page/harness';
 import { ModelSelector } from '../../../src/renderer/components/new-chat/ModelSelector';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 const provider = (id: string, name: string, model = 'gpt-6-astra'): ProviderView => ({
   id, name, source: 'builtin', agents: ['codex'], auth: { method: 'oauth' },

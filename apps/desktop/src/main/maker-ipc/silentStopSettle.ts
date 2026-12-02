@@ -1,4 +1,4 @@
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import type { AgentInputCoordinator } from './agent-input-coordinator.js';
 import type { SilentStopTurnLeaseGate, SessionTurnLeaseTracker } from './sessionTurnLease.js';
 import type { SessionListActivityTracker, SessionTurnActivityTracker } from './sessionTurnActivityTracker.js';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BUNDLED_CATALOG, type ProviderView } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type ProviderView } from '@aibert/model-providers';
 import { ModelSelector, type UnifiedSelectionAgentDevice } from '../../../src/renderer/components/new-chat/ModelSelector';
 import { ConfirmDialogProvider } from '../../../src/renderer/components/ui/confirm-dialog-provider';
 import { mountPage, subscription, ctx } from '../../ui-page/harness';

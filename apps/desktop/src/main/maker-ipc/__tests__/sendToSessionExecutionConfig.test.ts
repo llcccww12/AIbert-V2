@@ -1,5 +1,5 @@
-import type { AgentKind } from '@cindy/maker-core';
-import { providerShareGuestPeer, sharedTaskGuestPeer } from '@cindy/device-link';
+import type { AgentKind } from '@aibert/maker-core';
+import { providerShareGuestPeer, sharedTaskGuestPeer } from '@aibert/device-link';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { PluginEngineView } from '../../../shared/pluginEngines';

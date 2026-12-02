@@ -85,7 +85,7 @@ describe('bundled recipe catalog', () => {
     }
   });
 
-  it('a Cindy guide for an upstream site keeps its entries and gains the upstream recipes', () => {
+  it('a AIbert guide for an upstream site keeps its entries and gains the upstream recipes', () => {
     const guide = siteGuides.get('chatgpt.com');
     expect(guide?.entry?.billing).toBe('https://chatgpt.com/settings/billing');
     expect(guide?.recipes).toContain('opencli:chatgpt/ask');

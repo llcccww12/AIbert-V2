@@ -10,9 +10,9 @@
  * 调用先连回同一个会话；只改设置的调用(换模型、权限档、计划模式、目录等)只记在本机，连回来时带上。
  */
 import fsp from 'node:fs/promises';
-import { markSessionSendTerminal, readSessionSendTerminalStatus, MAIN_OWNED_SEND_CONTEXT, TurnDispatchRejectedError } from '@cindy/maker-core';
+import { markSessionSendTerminal, readSessionSendTerminalStatus, MAIN_OWNED_SEND_CONTEXT, TurnDispatchRejectedError } from '@aibert/maker-core';
 
-import { DeviceLinkError, type RemoteAgentMethod, type RemoteAgentReply, type RemoteAgentReverseRequest, type RemoteAgentTeardownReason } from '@cindy/device-link';
+import { DeviceLinkError, type RemoteAgentMethod, type RemoteAgentReply, type RemoteAgentReverseRequest, type RemoteAgentTeardownReason } from '@aibert/device-link';
 import type {
   AgentEvent,
   AgentKind,
@@ -28,13 +28,13 @@ import type {
   SendOptions,
   UsageSnapshot,
   UserMessage,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import type { ExecutorAction } from '../executor/gate';
 import type { ExecutorConfirmation } from '../executor/executor';
 import type { ExecutorWorkspace } from '../executor/workspace';
 import { resolveExecutorShell } from '../executor/shell';
-import { describePermissionAction } from '@cindy/maker-shared';
+import { describePermissionAction } from '@aibert/maker-shared';
 import { isProviderShareCredentialSessionApproval } from '../../../shared/providerShareCredentialConsent';
 import { encodeSendOptions, encodeUserMessage } from '../wire';
 import { isRetryableLinkError, RemoteAgentRemoteError, type RemoteAgentRunClient } from './runClient';
@@ -63,7 +63,7 @@ export interface RemoteStartedInfo {
   requestSessionId?: string;
   codexProxyActive?: boolean;
   codexHostKey?: string;
-  codexCindyRemoteCompactionCompatible?: boolean;
+  codexAIbertRemoteCompactionCompatible?: boolean;
   codexProductPromptDelivery?: { threadId: string; historyHasProductPrompt: boolean };
 }
 
@@ -88,8 +88,8 @@ export function parseStartedInfo(value: Record<string, unknown>, kind: EngineKin
     ...(str(value.requestSessionId) ? { requestSessionId: str(value.requestSessionId) } : {}),
     ...(typeof value.codexProxyActive === 'boolean' ? { codexProxyActive: value.codexProxyActive } : {}),
     ...(str(value.codexHostKey) ? { codexHostKey: str(value.codexHostKey) } : {}),
-    ...(typeof value.codexCindyRemoteCompactionCompatible === 'boolean'
-      ? { codexCindyRemoteCompactionCompatible: value.codexCindyRemoteCompactionCompatible }
+    ...(typeof value.codexAIbertRemoteCompactionCompatible === 'boolean'
+      ? { codexAIbertRemoteCompactionCompatible: value.codexAIbertRemoteCompactionCompatible }
       : {}),
     ...(delivery && typeof delivery.threadId === 'string' && typeof delivery.historyHasProductPrompt === 'boolean'
       ? { codexProductPromptDelivery: { threadId: delivery.threadId, historyHasProductPrompt: delivery.historyHasProductPrompt } }
@@ -634,8 +634,8 @@ export function createRemoteAgentHandle(deps: RemoteHandleDeps): RemoteAgentHand
     getContextUsage: (async () => call('getContextUsage')) as AgentSessionHandle['getContextUsage'],
     getCodexContextWindowInfo: (async () =>
       call('getCodexContextWindowInfo')) as AgentSessionHandle['getCodexContextWindowInfo'],
-    useCindyAutoReviewFallback: async () => {
-      await callIfLive('useCindyAutoReviewFallback');
+    useAIbertAutoReviewFallback: async () => {
+      await callIfLive('useAIbertAutoReviewFallback');
       deps.onAutoReviewFallback?.();
     },
     previewRewindFiles: (async (userUuid: string) =>
@@ -677,8 +677,8 @@ export function createRemoteAgentHandle(deps: RemoteHandleDeps): RemoteAgentHand
     get codexThreadMayHaveRollout() {
       return typeof state.codexThreadMayHaveRollout === 'boolean' ? state.codexThreadMayHaveRollout : undefined;
     },
-    ...(started.codexCindyRemoteCompactionCompatible !== undefined
-      ? { codexCindyRemoteCompactionCompatible: started.codexCindyRemoteCompactionCompatible }
+    ...(started.codexAIbertRemoteCompactionCompatible !== undefined
+      ? { codexAIbertRemoteCompactionCompatible: started.codexAIbertRemoteCompactionCompatible }
       : {}),
     ...(started.codexProductPromptDelivery ? { codexProductPromptDelivery: started.codexProductPromptDelivery } : {}),
     get disabledSkillPaths() {

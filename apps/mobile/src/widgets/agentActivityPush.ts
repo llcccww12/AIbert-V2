@@ -1,7 +1,7 @@
-import { retryAfterDeadline } from "@cindy/auth-client";
+import { retryAfterDeadline } from "@aibert/auth-client";
 import { AppState, Platform } from "react-native";
 import { requireOptionalNativeModule } from "expo-modules-core";
-import type { ClientEndpointRegion } from "@cindy/maker-shared/client-endpoints";
+import type { ClientEndpointRegion } from "@aibert/maker-shared/client-endpoints";
 import {
   AUTH_REGION,
   getActiveMobileSessionRealm,
@@ -51,7 +51,7 @@ export interface AgentActivityNative extends AgentActivitySink {
 }
 export const agentActivityNative =
   Platform.OS === "ios"
-    ? requireOptionalNativeModule<AgentActivityNative>("CindyAgentActivity")
+    ? requireOptionalNativeModule<AgentActivityNative>("AIbertAgentActivity")
     : null;
 const path = "/api/device-link/live-activity";
 // Long enough for a recovery request to come back as an update or an end.

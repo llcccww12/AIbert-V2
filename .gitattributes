@@ -35,11 +35,11 @@ apps/desktop/native/sqlite-vec/**/*.so filter=lfs diff=lfs merge=lfs -text
 # （见 apps/desktop/scripts/ensure-android-platform-tools.mjs）；路径已在
 # .gitignore 中排除。同目录的 NOTICE.txt 与 source.properties 是文本、照常入仓。
 # cindy-updater.exe 不再进 git/LFS——Windows 打包的 prePackage 每次都从
-# apps/desktop/cindy-updater/ 现场 cargo build 并覆盖 resources/ 下的产物
+# apps/desktop/desktop-updater/ 现场 cargo build 并覆盖 resources/ 下的产物
 # （见 forge.config.ts buildCindyUpdater）；路径已在 .gitignore 中排除。
 # Windows updater 的两个 VC Runtime DLL 很小且必须让 release 构建完全离线可复现，
 # 因此有意直接入 Git（不走 LFS）；来源、版本和 sha256 见同目录 manifest.json。
-apps/desktop/resources/cindy-updater-runtime/*.dll -text
+apps/desktop/resources/windows-updater-runtime/*.dll -text
 # Pencil 设计稿（加密二进制，体积大且改动频繁）—— 走 Git LFS
 *.pen filter=lfs diff=lfs merge=lfs -text
 # Vendored browser-control-runtime：由 scripts/browser-runtime/sync.mjs 从上游同步生成，非手写源码。
@@ -54,7 +54,7 @@ packages/opencli-vendor/clis/** linguist-vendored=true
 packages/opencli-vendor/resources/** linguist-vendored=true
 packages/opencli-vendor/cli-manifest.json linguist-generated=true
 packages/opencli-vendor/UPSTREAM.json linguist-generated=true
-packages/opencli-vendor/cindy/modules.js linguist-generated=true
+packages/opencli-vendor/aibert/modules.js linguist-generated=true
 
 # ── 开源公开仓排除(内部专用,不进对外发布)────────────────────────────
 # export-ignore 让 `git archive` 导出时自动剔除;若以「复制工作树 + git init」方式建

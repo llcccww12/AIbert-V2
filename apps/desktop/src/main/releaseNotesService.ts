@@ -27,7 +27,7 @@
 
 import { StringDecoder } from 'node:string_decoder';
 
-import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 import { app, net } from 'electron';
 
 import {

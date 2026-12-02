@@ -8,7 +8,7 @@
  * - 最小失败输入：指定一台已覆盖 / 未覆盖的手机；不指定时零覆盖、部分覆盖；主连接没发出去。
  * - tier：unit，纯函数，无 IO。 */
 import { describe, expect, it } from 'vitest';
-import type { NotifyPayload } from '@cindy/device-link';
+import type { NotifyPayload } from '@aibert/device-link';
 import { notifyOutsideAgentNet } from '../notifyFallback';
 
 const push = { category: 'session-done', title: 'Task', deepLink: 'cindy://x', collapseId: 'c' } as NotifyPayload;

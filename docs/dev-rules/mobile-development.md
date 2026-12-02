@@ -158,7 +158,7 @@ Metro，那里没有 Metro 响应时才退回 `8081`。`8081` 属于其他任务
 内容只包含截断标题、本地化状态、任务数和带电脑 ID 的任务深链，不放工具参数或消息正文；
 锁屏标题使用系统 `privacySensitive()`。退出账号／切换账号会结束旧活动。
 
-WidgetKit 的收起、最小、展开与锁屏视图在 `plugins/usage-widgets/CindyAgentActivityWidget.swift`，
+WidgetKit 的收起、最小、展开与锁屏视图在 `plugins/usage-widgets/AIbertAgentActivityWidget.swift`，
 复用已有扩展；ActivityAttributes 从原生模块复制到扩展编译，避免两份 schema 漂移。
 收起／最小态头像为 27pt，右侧仍保持原有「待处理＋未读结果 · 运行中」数字和颜色。
 长按展开时，两组数字下方用扩展的 `Localizable.strings` 标注「待查看／进行中」，
@@ -345,7 +345,7 @@ pnpm --filter mobile test:smoke
 - TypeScript 改动至少运行 typecheck 和相关定向测试。
 - 修改跨端协议、Device Link、导航主流程或原生边界时，追加 scope、smoke 或相应 E2E。
 - 用模拟器验证后运行 `pnpm mobile:sim:logcheck` 并汇报结果：`ERROR` 要修复或说明与本次改动无关，新 `WARN` 要写进汇报，无法判定不算通过。详见[模拟器调试手册](../../apps/mobile/docs/simulator-debugging.md#logs)。
-- 视觉改动同时遵守 [Cindy 设计规范](../design-rules/cindy-design-system.md) 与
+- 视觉改动同时遵守 [Cindy 设计规范](../design-rules/aibert-design-system.md) 与
   [Mobile 设计规范](../../apps/mobile/docs/mobile-design-guide.md)。
 - 记录实际执行和结果；未执行的高相关检查必须说明原因。
 
@@ -545,7 +545,7 @@ PR 按冷更边界说明影响平台与旧包兼容。Android 使用现有 Expo 
   重复返回编辑，失败后释放。页面入口统一释放创建管线预订阅的任务 topic；恢复页切到
   正常内容时保留订阅，最终离页时清理。
 
-实现与回归：`CindyMakeSessionGate.tsx`、`SessionEntryRecovery.tsx`、
+实现与回归：`AIbertMakeSessionGate.tsx`、`SessionEntryRecovery.tsx`、
 `useFailedCreationReturnToEdit.ts`、`returnNewSessionToEdit.ts`、`cindyMakeSessionGate.test.tsx`、
 `useFailedCreationReturnToEdit.test.tsx` 与 `newSessionCreation.test.ts`。
 
@@ -714,7 +714,7 @@ L2、R2 或 Start 被选为语音键时，优先保留语音操作，不同时�
 不是 APNs 接受或手机展示的回执。不要据此宣布推送恢复。
 
 手机在 AsyncStorage `cindy.push.lastRegistration` 保留最近一次启用注册尝试的单条状态，
-CindyDev 按 `.dev` / `.release` 分开。状态记录时间、账号区域（不含身份）、签名对应的
+AIbertDev 按 `.dev` / `.release` 分开。状态记录时间、账号区域（不含身份）、签名对应的
 APNs 环境、失败阶段和 device-link/chat 分别接受、失败或不支持的结果及 HTTP 状态码。
 它不依赖调试日志开关，不含 token、账号 ID、地址、正文或原始错误；写入失败不影响注册。
 这是有时间戳的历史尝试，关闭推送或切换账号后不能当作当前订阅状态；`registered` 只证明

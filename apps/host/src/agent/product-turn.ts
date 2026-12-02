@@ -1,4 +1,4 @@
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 import {
   captureProductTurnFailureOwner,
   createDeferredProductTurnFailureGate,
@@ -22,7 +22,7 @@ import { SessionListActivityTracker } from '../../../desktop/src/main/maker-ipc/
  *
  * The finalizer's other two steps have no Host subsystem yet and are bound empty: plugin task
  * receipts (settlePluginTasks; the plugin batch, release table row 33) and the Cindy Make upstream
- * merge turn (interrupt; cindy-make/upstreamMergeRuntime.ts, which needs Electron and is not loaded).
+ * merge turn (interrupt; personal-build/upstreamMergeRuntime.ts, which needs Electron and is not loaded).
  */
 export function createHostProductTurn(deps: {
   /** The runtime the Host currently binds for a task (the desktop's sessionBindings.getSession). */

@@ -1,4 +1,4 @@
-import type { RecoveryRule } from '@cindy/anthropic-compat-proxy';
+import type { RecoveryRule } from '@aibert/anthropic-compat-proxy';
 
 const RESPONSES_WEB_SEARCH_TYPES = new Set([
   'web_search',

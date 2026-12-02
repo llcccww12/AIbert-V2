@@ -196,7 +196,7 @@ struct EmptyStateView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 3) {
-      Image("logo-cindy").renderingMode(.template).resizable().scaledToFit()
+      Image("logo-aibert").renderingMode(.template).resizable().scaledToFit()
         .frame(width: 16, height: 16).foregroundStyle(WidgetPalette.ink3)
       Spacer(minLength: 0)
       Text(title).font(.system(size: 15, weight: .semibold)).tracking(-0.3).foregroundStyle(WidgetPalette.ink)
@@ -240,7 +240,7 @@ struct QuotaWidgetView: View {
   private func content(_ sources: [WidgetSource], format: WidgetFormat) -> some View {
     switch family {
     case .systemSmall:
-      // Accounts placed first, then subscriptions; the Cindy balance is not a subscription.
+      // Accounts placed first, then subscriptions; the AIbert balance is not a subscription.
       let rest = Array(sources.dropFirst(pinnedCount))
       let subscriptions = rest.filter { $0.kind == "subscription" }
       let list = Array((sources.prefix(pinnedCount) + (subscriptions.isEmpty ? rest : subscriptions)).prefix(4))

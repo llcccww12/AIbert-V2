@@ -1,6 +1,6 @@
 /** 首页项目顺序:对齐桌面侧栏 #3030,但不共用桌面 localStorage / owner 作用域。 */
 
-import { reconcileManualProjectOrder } from '@cindy/maker-shared/project-order-sync';
+import { reconcileManualProjectOrder } from '@aibert/maker-shared/project-order-sync';
 
 export type HomeProjectOrder = 'activity' | 'custom';
 

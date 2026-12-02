@@ -1,0 +1,11 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'app.aibert.backgroundwork'
+version = '0.1.0'
+dependencies { implementation 'com.facebook.react:react-android' }
+android {
+  namespace 'app.aibert.backgroundwork'
+  defaultConfig { minSdkVersion 24 }
+}

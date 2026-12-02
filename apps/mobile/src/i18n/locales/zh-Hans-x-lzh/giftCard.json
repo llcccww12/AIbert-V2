@@ -10,7 +10,7 @@
   "confirmAction": "确认领取",
   "close": "阖",
   "from": "来自 {{sender}}",
-  "cardLabel": "Cindy 礼品卡，{{amount}}",
+  "cardLabel": "AIbert 礼品卡，{{amount}}",
   "fields": {
     "validity": "有效期",
     "validityValue_one": "领取后 {{count}} 天",
@@ -30,8 +30,8 @@
   "done": "完成",
   "errors": {
     "notFound": "兑换码无效，请检查后重试。",
-    "wrongRegionCn": "这张礼品卡属于 Cindy 中国大陆版，当前账号无法领取。",
-    "wrongRegionGlobal": "这张礼品卡属于 Cindy 国际版，当前账号无法领取。",
+    "wrongRegionCn": "这张礼品卡属于 AIbert 中国大陆版，当前账号无法领取。",
+    "wrongRegionGlobal": "这张礼品卡属于 AIbert 国际版，当前账号无法领取。",
     "alreadyClaimed": "这张礼品卡已被领取。",
     "expired": "这张礼品卡已过领取期限。",
     "voided": "这张礼品卡已作废。",

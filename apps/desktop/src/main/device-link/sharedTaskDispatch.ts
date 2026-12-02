@@ -1,7 +1,7 @@
-import { FILE_BROWSER_EVENT_CHANNEL, FILE_BROWSER_REMOTE_OP_CHANNEL, fsWatchTopic, isSharedTaskPeer, parseFsWatchTopic, parseSharedTaskPeer, isSharedTaskAttachment, type InvokePayload, type InvokeResultPayload, type SharedTaskQueueItem } from '@cindy/device-link';
-import { MCP_APPS_INVOKE } from '@cindy/maker-shared/mcp-apps';
+import { FILE_BROWSER_EVENT_CHANNEL, FILE_BROWSER_REMOTE_OP_CHANNEL, fsWatchTopic, isSharedTaskPeer, parseFsWatchTopic, parseSharedTaskPeer, isSharedTaskAttachment, type InvokePayload, type InvokeResultPayload, type SharedTaskQueueItem } from '@aibert/device-link';
+import { MCP_APPS_INVOKE } from '@aibert/maker-shared/mcp-apps';
 import { mcpAppOperationSchema } from '../mcp-apps/operations.js';
-import { GIT_REVIEW_REMOTE_OP_CHANNEL } from '@cindy/device-link';
+import { GIT_REVIEW_REMOTE_OP_CHANNEL } from '@aibert/device-link';
 import type { SharedTaskHost } from './sharedTaskHost.js';
 import * as subscriptions from './subscriptions.js';
 import { normalizeWorkingDirForStorage } from '../../shared/workingDir.js';

@@ -2,7 +2,7 @@ import {
   HISTORY_VIEW_VERSION,
   historyViewLeaves,
   type HistoryViewPage,
-} from '@cindy/maker-shared/message-window';
+} from '@aibert/maker-shared/message-window';
 import type { RemoteInvoke } from '../device-link/mobileMakerTransport';
 import type { DurableOutboxRecord } from './durableOutbox';
 import type { RemoteMessage } from './types';

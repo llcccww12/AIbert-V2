@@ -1,10 +1,10 @@
-import type { OutputLimitDetails } from '@cindy/maker-shared';
-import type { MobileSessionAgentSwitchIntent } from '@cindy/maker-shared/device-link-contract';
-import type { AgentInputReference } from '@cindy/maker-shared/agent-input-projection';
+import type { OutputLimitDetails } from '@aibert/maker-shared';
+import type { MobileSessionAgentSwitchIntent } from '@aibert/maker-shared/device-link-contract';
+import type { AgentInputReference } from '@aibert/maker-shared/agent-input-projection';
 import type { RemoteMoney } from '@/session/remoteMoney';
 import type { MobileToolLoopErrorDetails } from '@/session/agentErrorI18n';
 import type { MobileToolInputProjection } from '@/session/messageToolPayloadProjection';
-import type { AnnotationRegion } from '@cindy/maker-shared/image-annotation';
+import type { AnnotationRegion } from '@aibert/maker-shared/image-annotation';
 
 export type RemoteSessionStatus = 'active' | 'archived' | 'deleted';
 
@@ -34,11 +34,11 @@ export type RemoteMessageRole =
   | 'agent_switch';
 
 export interface RemoteSession {
-  pluginSession?: import('@cindy/maker-shared/mcp-apps').PluginSessionSource;
-  pluginPageActivityPhase?: import('@cindy/maker-shared/session-list').RemoteSessionListSessionLike['pluginPageActivityPhase'];
+  pluginSession?: import('@aibert/maker-shared/mcp-apps').PluginSessionSource;
+  pluginPageActivityPhase?: import('@aibert/maker-shared/session-list').RemoteSessionListSessionLike['pluginPageActivityPhase'];
   /** Explicit host project membership; older hosts fall back to workingDir. */
   projectDir?: string | null;
-  tags?: import('@cindy/maker-shared').TaskTag[];
+  tags?: import('@aibert/maker-shared').TaskTag[];
   id: string;
   userId: string;
   title: string;
@@ -188,7 +188,7 @@ export type MobileSystemCardData = Record<string, unknown> & { handoffCoverage?:
 
 export interface RemoteMessage {
   /** Local durable-push order, retained by the display cache. */
-  cacheReceipt?: import('@cindy/maker-shared/message-window').HistoryCacheReceipt;
+  cacheReceipt?: import('@aibert/maker-shared/message-window').HistoryCacheReceipt;
   id: string;
   clientId: string;
   sessionId: string;
@@ -389,4 +389,4 @@ export interface PendingInteraction {
   };
   persistId?: string;
 }
-import type { UnsentInput } from '@cindy/device-link';
+import type { UnsentInput } from '@aibert/device-link';

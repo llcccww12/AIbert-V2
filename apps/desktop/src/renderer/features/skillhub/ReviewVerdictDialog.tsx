@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
  *   BLOCK: VIuO3 (Light) / cRUum (Dark)
  *
  * 480px wide; scrim and panel come from the shared modal-scrim / modal-panel.
- * All icons strictly grayscale per docs/design-rules/cindy-design-system.md / N12.
+ * All icons strictly grayscale per docs/design-rules/aibert-design-system.md / N12.
  */
 
 import * as Dialog from '@radix-ui/react-dialog';

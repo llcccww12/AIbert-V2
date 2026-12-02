@@ -1,9 +1,9 @@
 import path from 'node:path';
 import { validateProjectDirectories } from './projectDirectoryValidation.js';
-import { sessionTaskProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { sessionTaskProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { eq } from 'drizzle-orm';
-import type { Session } from '@cindy/maker-core';
-import { resolveProjectDirectories } from '@cindy/maker-shared/project-alias-sync';
+import type { Session } from '@aibert/maker-core';
+import { resolveProjectDirectories } from '@aibert/maker-shared/project-alias-sync';
 import { getDbClient } from './localDb/client/current.js';
 import { sessions } from './localDb/schema.js';
 import { readProjectDirectories } from './projectDirectoryStore.js';

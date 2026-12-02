@@ -61,7 +61,7 @@ private extension ShareIntoViewController {
       from: Self.shareStrings.keys.sorted(), forPreferences: Locale.preferredLanguages
     ).first ?? "en"
     let message = Self.shareStrings[locale]?[key] ?? Self.shareStrings["en"]![key]!
-    let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Cindy"
+    let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "AIbert"
     return message.replacingOccurrences(of: "{{appName}}", with: appName)
   }
 

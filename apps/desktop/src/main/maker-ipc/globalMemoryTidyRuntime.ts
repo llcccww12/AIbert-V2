@@ -9,8 +9,8 @@ import path from 'node:path';
 
 import { app, BrowserWindow } from 'electron';
 import { and, eq, inArray, isNull, like, or } from 'drizzle-orm';
-import { isTerminalAgentErrorEvent, type AgentEvent, type EngineKind } from '@cindy/maker-core';
-import { UI_ACTION_TRIGGER_PREFIX } from '@cindy/maker-shared/synthetic-trigger';
+import { isTerminalAgentErrorEvent, type AgentEvent, type EngineKind } from '@aibert/maker-core';
+import { UI_ACTION_TRIGGER_PREFIX } from '@aibert/maker-shared/synthetic-trigger';
 
 import { activeOwnerScopeKey, getActiveDataOwnerPushStamp, ownerScopedUserDataPath } from '../appSessionState.js';
 import { companionHomes } from '../companion-cloud/homes.js';

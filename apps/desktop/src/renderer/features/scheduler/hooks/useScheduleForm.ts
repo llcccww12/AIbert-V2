@@ -9,9 +9,9 @@
  */
 
 import { useCallback, useRef, useState } from 'react';
-import { formatScheduleDeadline, parseScheduleDeadline } from '@cindy/maker-shared/schedule-form';
-import type { CreateScheduleInput, Schedule, ScheduleTemplate, ScheduleWorkspaceKind } from '@cindy/maker-scheduler';
-import { effectiveSourceIdForModel, type ProviderView } from '@cindy/model-providers';
+import { formatScheduleDeadline, parseScheduleDeadline } from '@aibert/maker-shared/schedule-form';
+import type { CreateScheduleInput, Schedule, ScheduleTemplate, ScheduleWorkspaceKind } from '@aibert/maker-scheduler';
+import { effectiveSourceIdForModel, type ProviderView } from '@aibert/model-providers';
 import { getDraft, getPersistedVendorModel } from '@/state/newMakerDraft';
 import { isModelEnabled } from '@/state/modelVisibilityPrefs';
 import { resolveNewTaskDefaultRoute } from '@/lib/draftModelCalibration';
@@ -38,8 +38,8 @@ export { EFFORT_VALUES, isEffortValue } from '../lib/scheduleFormLogic';
 export type { EffortValue, ScheduleFormState, RunMode } from '../lib/scheduleFormLogic';
 export { deriveRunMode, hasRealBinding, PENDING_SESSION_ID } from '../lib/scheduleFormLogic';
 
-import { isGithubPrTriggerUrl, isGitlabMrTriggerUrl, normalizePrTrigger, schedulePrTriggers } from '@cindy/maker-scheduler/pr-trigger';
-import { parseGitlabItemReference, parseGitlabProjectReference } from '@cindy/maker-scheduler/github-item';
+import { isGithubPrTriggerUrl, isGitlabMrTriggerUrl, normalizePrTrigger, schedulePrTriggers } from '@aibert/maker-scheduler/pr-trigger';
+import { parseGitlabItemReference, parseGitlabProjectReference } from '@aibert/maker-scheduler/github-item';
 
 function prFields(schedule: Schedule): Partial<ScheduleFormState> {
   if (schedule.webhookTrigger && schedule.prTrigger === undefined) return {};

@@ -14,7 +14,7 @@ import {
   isClassicalReplyStyle,
   type ClassicalReplyStyleContext,
   type ClassicalReplyStyleId,
-} from '@cindy/maker-shared/classical-reply';
+} from '@aibert/maker-shared/classical-reply';
 
 const STORAGE_KEYS = {
   classical: 'xdt-maker.mobile.classical-reply-style.v1',

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import {
   projectAliasComparisonKey,
   projectDirectoryName,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import type { Session } from '@/lib/ccAgent.types';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import { useProjectInfo } from '../hooks/useProjectInfo';

@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import type { XdtHelperMcpDeps } from '@cindy/mcps';
+import type { XdtHelperMcpDeps } from '@aibert/mcps';
 import { sessions, orcaTeams, orcaWorkers, botSessionLinks } from '../localDb/schema.js';
 import { updateSessionInDb } from '../localDb/ipc/sessions.js';
 import { bindingStore } from '../im/binding.js';

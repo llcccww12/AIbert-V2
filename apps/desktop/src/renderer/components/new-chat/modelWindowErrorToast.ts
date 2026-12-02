@@ -1,5 +1,5 @@
-import type { AgentKind, ProviderView } from '@cindy/model-providers';
-import { isCustomRoutedProvider } from '@cindy/model-providers';
+import type { AgentKind, ProviderView } from '@aibert/model-providers';
+import { isCustomRoutedProvider } from '@aibert/model-providers';
 
 import { extractIpcError } from '@/utils/ipcError';
 

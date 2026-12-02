@@ -10,12 +10,12 @@ import {
   insertMailImage,
   mailPreviewImages,
   type GhostCardFormField,
-} from '@cindy/maker-shared/ghost-card-form';
+} from '@aibert/maker-shared/ghost-card-form';
 import { GhostCardRecipients } from './GhostCardRecipients';
 import { MailHtmlPreview } from './MailHtmlPreview';
 import { Maximize2, Paperclip, X } from 'lucide-react';
 import { FileTypeIcon } from '@/components/ui/file-type-icon';
-import { formatByteSize } from '@cindy/maker-shared/file-preview';
+import { formatByteSize } from '@aibert/maker-shared/file-preview';
 import { ImageLightbox } from './ImageLightbox';
 import { useTranslation } from 'react-i18next';
 

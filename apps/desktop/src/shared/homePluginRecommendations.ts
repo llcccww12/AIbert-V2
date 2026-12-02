@@ -1,4 +1,4 @@
-import type { GhostRecommendation } from '@cindy/plugin-protocol';
+import type { GhostRecommendation } from '@aibert/plugin-protocol';
 
 export interface HomePluginRecommendationSource {
   ghostId: string;

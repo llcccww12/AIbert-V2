@@ -1,4 +1,4 @@
-import type { AgentKind, Provider, ProviderView } from '@cindy/model-providers';
+import type { AgentKind, Provider, ProviderView } from '@aibert/model-providers';
 
 export const KIMI_USAGE_WINDOWS = [
   'limit_5h',

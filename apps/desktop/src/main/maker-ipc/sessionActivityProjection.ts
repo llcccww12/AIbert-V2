@@ -1,4 +1,4 @@
-import type { SessionActivitySnapshot } from '@cindy/maker-shared/session-activity';
+import type { SessionActivitySnapshot } from '@aibert/maker-shared/session-activity';
 
 import type { WorktreeProvisioningSnapshot } from '../../shared/worktreeProvisioning.js';
 import { getAgentIslandService } from '../agent-island/service.js';

@@ -1,4 +1,4 @@
-import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 
 export const privatePluginMarket = BRAND_IDENTITY === AIBERT_BRAND_IDENTITY;

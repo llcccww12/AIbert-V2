@@ -11,9 +11,9 @@
  *    pending 状态可从 DB 确定性重建(无额外状态列)。
  */
 
-import { replaceInlineBase64DataUrls } from '@cindy/maker-shared';
-import { projectPersistedAgentFacingUserText } from '@cindy/maker-shared/agent-input-projection';
-import { isSyntheticTriggerText } from '@cindy/maker-shared/synthetic-trigger';
+import { replaceInlineBase64DataUrls } from '@aibert/maker-shared';
+import { projectPersistedAgentFacingUserText } from '@aibert/maker-shared/agent-input-projection';
+import { isSyntheticTriggerText } from '@aibert/maker-shared/synthetic-trigger';
 import {
   describeMessageSourceSender,
   formatSourceRef,
@@ -22,7 +22,7 @@ import {
   readMessageSourceGroup,
   readMessageSourceDevice,
   promptSafeSourceName,
-} from '@cindy/maker-shared/message-source';
+} from '@aibert/maker-shared/message-source';
 
 import { imChannelDisplayName } from '../../shared/imMessageSource.js';
 
@@ -52,7 +52,7 @@ export interface BuildHandoffOptions {
   toLabel: string;
   /**
    * business 层会话 id。提供时交接文本附带「早期原文检索」指引——新引擎可用
-   * cindy_helper 的 get_chat_history / search_chat_history(带 session_ids
+   * aibert_helper 的 get_chat_history / search_chat_history(带 session_ids
    * 定向过滤)按需检索本会话预算之外的原文。此指引走既有 history 工具及授权。
    */
   sessionId?: string;
@@ -1268,7 +1268,7 @@ function assembleHandoffSections(
     sections.push(
       `== Recalling earlier history (use when needed) ==\n` +
         `Session id: ${opts.sessionId}\n` +
-        `This is your long-running chat with the user. The index above is only a hint: when the user refers to something you do not see here, search before saying you have no record of it, then answer naturally without mentioning that you searched (tools live under cindy_helper's history category):\n` +
+        `This is your long-running chat with the user. The index above is only a hint: when the user refers to something you do not see here, search before saying you have no record of it, then answer naturally without mentioning that you searched (tools live under aibert_helper's history category):\n` +
         `1. First: search_chat_history, args {"query":"<keywords>","limit":10,"session_ids":${JSON.stringify(ownSessionIds)}}. Those session_ids are your own history as recorded by the host (this chat and your earlier chats before a restart first, then the background tasks you started) — keep them so the search stays within it.${
           opts.companionSessionIdsTruncated
             ? ` The host could list only your newest ${COMPANION_SESSION_IDS_LIMIT} chats; older chats of yours exist beyond that list, so a hit from a session outside the list may be an older chat of yours or an unrelated task — you cannot tell which from the hit alone. If the user refers to something older and the scoped search finds nothing, search once more without session_ids and treat any hit as possibly yours but unverified: confirm with the user before relying on it, and never present it as something promised or decided here on your own authority.`
@@ -1280,12 +1280,12 @@ function assembleHandoffSections(
     );
   } else if (opts.sessionId) {
     // 早期原文检索指引:预算外的用户原文和回复细节可能缺失,用户追问时模型必须能
-    // 翻到有效原文。工具名 / 参数是确定性事实(@cindy/mcps xdt-helper,session_ids 过滤,
+    // 翻到有效原文。工具名 / 参数是确定性事实(@aibert/mcps xdt-helper,session_ids 过滤,
     // 两个工具均支持),写死在指引里比让模型自己发现可靠(规则 9)。
     sections.push(
       `== Retrieving earlier verbatim history (use when needed) ==\n` +
         `Session id: ${opts.sessionId}\n` +
-        `The replay may omit earlier details. Retrieve earlier verbatim text only when needed (tools live under cindy_helper's history category):\n` +
+        `The replay may omit earlier details. Retrieve earlier verbatim text only when needed (tools live under aibert_helper's history category):\n` +
         `1. First: search_chat_history, args {"query":"<keywords>","session_ids":["${opts.sessionId}"],"limit":10}\n` +
         `2. Only if that is not enough: get_chat_history, args {"session_ids":["${opts.sessionId}"],"roles":["user","assistant"],"limit":20}\n` +
         `Page with nextCursor only when hasMore is true and the needed detail is still missing. Never request the default 200-row page and never dump the full history.\n` +

@@ -14,7 +14,7 @@
  *   - 页面卸载时 hook 自动 dispose(在途上传完成后回收 OSS 中转对象)。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { parseSharedTaskPeer } from '@cindy/device-link';
+import { parseSharedTaskPeer } from '@aibert/device-link';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';

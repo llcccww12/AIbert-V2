@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import type { CustomMcpConfig } from '../../shared/customMcp.js';
 import { callCloudManagement } from './managementCalls.js';
 import {

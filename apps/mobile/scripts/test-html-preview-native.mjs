@@ -48,7 +48,7 @@ termination.setEventHandler { server.stop(); exit(0) }
 termination.resume()
 dispatchMain()
 `);
-  execFileSync('xcrun', ['swiftc', fileURLToPath(new URL('../modules/cindy-html-preview/ios/HtmlSnapshotServer.swift', import.meta.url)), join(dir, 'main.swift'), '-o', join(dir, 'server')], { timeout: 60_000 });
+  execFileSync('xcrun', ['swiftc', fileURLToPath(new URL('../modules/aibert-html-preview/ios/HtmlSnapshotServer.swift', import.meta.url)), join(dir, 'main.swift'), '-o', join(dir, 'server')], { timeout: 60_000 });
   child = spawn(join(dir, 'server'), [dir], { stdio: ['ignore', 'pipe', 'inherit'] });
   const url = await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('Native listener did not start')), 10_000);

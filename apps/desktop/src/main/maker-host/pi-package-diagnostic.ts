@@ -1,4 +1,4 @@
-import type { PiManagedPackageMutationFailureCode, PiPackageCommandDiagnostic } from '@cindy/maker-core';
+import type { PiManagedPackageMutationFailureCode, PiPackageCommandDiagnostic } from '@aibert/maker-core';
 import { redact } from '../log-upload/redact.js';
 
 // Only errors minted here carry process evidence. Arbitrary Error properties

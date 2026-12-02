@@ -13,14 +13,14 @@ import {
   type DictationRefinementContext,
   type TextModelClient,
   type VoiceInputErrorCode,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 import type { StoredMobileVoiceCredential } from '@/session/mobileVoiceCredentialStore';
-import type { MobileVoiceCredentialSyncDictionaryEntry as MobileVoiceDictionaryEntry } from '@cindy/maker-shared/device-link-contract';
+import type { MobileVoiceCredentialSyncDictionaryEntry as MobileVoiceDictionaryEntry } from '@aibert/maker-shared/device-link-contract';
 import { redactMobileVoiceCredentialText } from '@/session/mobileVoiceCredentialRedaction';
 import {
   composerVoiceStateLabel as composerVoiceStateLabelShared,
   type ComposerVoiceState,
-} from '@cindy/maker-shared/session-operation';
+} from '@aibert/maker-shared/session-operation';
 import { mobilePresentationLocalizer } from '@/i18n/presentationLocalizer';
 
 export const MOBILE_MAX_VOICE_AUDIO_BYTES = 64 * 1024 * 1024;

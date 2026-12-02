@@ -29,7 +29,7 @@ vi.mock('../../../appBadgeService.js', () => ({
 vi.mock('../../../logger.js', () => ({
   createLogger: () => ({ warn: vi.fn() }),
 }));
-vi.mock('../../../cindy-brain/index.js', () => ({
+vi.mock('../../../plugin-runtime/index.js', () => ({
   notifyGhostSessionEvent: h.notifyGhostSessionEvent,
 }));
 vi.mock('../../../session-share/sessionShareExport.js', () => ({
@@ -50,7 +50,7 @@ vi.mock('../../../appSessionState.js', () => ({
   activeOwnerScopeKey: () => h.owner,
   isAppSessionBoundaryPending: () => false,
 }));
-vi.mock('../../../cindy-media/refCompensationJournal.desktop.js', () => ({
+vi.mock('../../../local-media/refCompensationJournal.desktop.js', () => ({
   captureMediaRefCompensationScope: () => ({ assertStillValid: h.assertStillValid }),
 }));
 vi.mock('../../toolResultCompaction.js', () => ({

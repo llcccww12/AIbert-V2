@@ -9,13 +9,13 @@ import {
   parseLocalSystemCommand,
   type SystemCardPresentation,
   type SystemCardType,
-} from '@cindy/maker-shared/system-card';
+} from '@aibert/maker-shared/system-card';
 import { i18n } from '@/i18n';
 import {
   mobileAgentLabelFromUnknown,
   readAgentSwitchLocationTarget,
 } from '@/session/sessionAgentSwitch';
-import { formatCompactTokens } from '@cindy/maker-shared/usage-format';
+import { formatCompactTokens } from '@aibert/maker-shared/usage-format';
 
 /**
  * 手机端系统卡类型 = 共享 slash 命令卡 + goal 持久记录卡 + silent-stop 自动续跑卡。

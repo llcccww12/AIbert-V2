@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { providerShareGuestPeer, sharedTaskGuestPeer } from '@cindy/device-link';
-import type { CatalogModel, ProviderView } from '@cindy/model-providers';
+import { providerShareGuestPeer, sharedTaskGuestPeer } from '@aibert/device-link';
+import type { CatalogModel, ProviderView } from '@aibert/model-providers';
 import {
   applyScheduledModelSelection,
   assertScheduledHarnessSupported,

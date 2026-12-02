@@ -9,7 +9,7 @@ import {
   type BrowserControlRequest,
   type BrowserControlResult,
   type BrowserProxyRoute,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 
 import type {
   BackendRequest,

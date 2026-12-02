@@ -23,7 +23,7 @@ it.each(['missing', 'mismatch', 'failure', 'success'])(
     fs.mkdirSync(destDir);
     fs.mkdirSync(temporary);
     for (const name of names) fs.writeFileSync(path.join(destDir, name), 'old revision');
-    fs.writeFileSync(path.join(destDir, 'cindy-linux-desktop-input'), 'unrelated helper');
+    fs.writeFileSync(path.join(destDir, 'aibert-linux-desktop-input'), 'unrelated helper');
     let builds = 0;
     try {
       const run = () =>
@@ -57,7 +57,7 @@ it.each(['missing', 'mismatch', 'failure', 'success'])(
           expect(fs.readFileSync(destination, 'utf8')).toBe('new revision');
         else expect(fs.existsSync(destination)).toBe(false);
       }
-      expect(fs.readFileSync(path.join(destDir, 'cindy-linux-desktop-input'), 'utf8')).toBe(
+      expect(fs.readFileSync(path.join(destDir, 'aibert-linux-desktop-input'), 'utf8')).toBe(
         'unrelated helper',
       );
     } finally {

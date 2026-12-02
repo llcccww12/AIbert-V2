@@ -16,7 +16,7 @@ import type { AgentEvent } from '../../types/events.js';
 import type { Logger } from '../../interfaces/logger.js';
 
 const binaryPath = process.env.CINDY_CODEX_TEST_BINARY;
-it.skipIf(!binaryPath)('keeps Cindy AI, subscription and custom routes usable across native resume and provider changes', async () => {
+it.skipIf(!binaryPath)('keeps AIbert AI, subscription and custom routes usable across native resume and provider changes', async () => {
   let nativeInitializations = 0;
   const logger: Logger = {
     trace() {}, debug() {},
@@ -62,7 +62,7 @@ it.skipIf(!binaryPath)('keeps Cindy AI, subscription and custom routes usable ac
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('No loopback address');
-  const providers = ['cindy_gateway', 'cindy_codex', 'cindy_openai', 'cindy_custom_probe', 'cindy_summary'];
+  const providers = ['aibert_gateway', 'aibert_codex', 'aibert_openai', 'aibert_custom_probe', 'aibert_summary'];
   const locations = new Map<string, string>();
   const agent = new CodexAgent({
     binaryPath: binaryPath!, logger, runtimeConfig: {}, isolateCodexAccountSessions: true,
@@ -72,15 +72,15 @@ it.skipIf(!binaryPath)('keeps Cindy AI, subscription and custom routes usable ac
     prepareCodexResumeSession: async (id) => locations.get(id),
     prepareCodexExtraSpawnConfig: async () => ({
       extraArgs: [
-        '-c', 'model_provider="cindy_gateway"',
-        ...providers.flatMap((id) => ['-c', `model_providers.${id}={name="${['cindy_codex', 'cindy_openai'].includes(id) ? 'OpenAI' : 'Fixture'}",base_url="http://127.0.0.1:${address.port}/${id}/v1",wire_api="responses",requires_openai_auth=false,request_max_retries=0,supports_websockets=false}`]),
+        '-c', 'model_provider="aibert_gateway"',
+        ...providers.flatMap((id) => ['-c', `model_providers.${id}={name="${['aibert_codex', 'aibert_openai'].includes(id) ? 'OpenAI' : 'Fixture'}",base_url="http://127.0.0.1:${address.port}/${id}/v1",wire_api="responses",requires_openai_auth=false,request_max_retries=0,supports_websockets=false}`]),
         '-c', 'check_for_update_on_startup=false', '-c', 'analytics.enabled=false',
-        '-c', 'mcp_servers.cindy_memory={command="false",enabled=false}',
+        '-c', 'mcp_servers.aibert_memory={command="false",enabled=false}',
       ],
       extraEnv: {}, codexProxyActive: true, codexOpenAiWebSocketsEnabled: false,
-      codexDefaultModelProviderId: 'cindy_gateway', codexRemoteCompactionProviderId: 'cindy_openai',
-      codexCindyRemoteCompactionProviderId: 'cindy_codex', codexLocalCompactionProviderId: 'cindy_summary',
-      codexCustomProviderRoutes: [{ providerId: 'custom-probe', modelProviderId: 'cindy_custom_probe',
+      codexDefaultModelProviderId: 'aibert_gateway', codexRemoteCompactionProviderId: 'aibert_openai',
+      codexAIbertRemoteCompactionProviderId: 'aibert_codex', codexLocalCompactionProviderId: 'aibert_summary',
+      codexCustomProviderRoutes: [{ providerId: 'custom-probe', modelProviderId: 'aibert_custom_probe',
         capabilities: {}, responseModels: ['custom-model'] }],
     }),
     auth: {
@@ -136,33 +136,33 @@ it.skipIf(!binaryPath)('keeps Cindy AI, subscription and custom routes usable ac
     for (const [provider, model] of [['openai', 'gpt-6.1-sol'], ['xd', 'codex/gpt-6.1-sol']]) {
       const before = nativeInitializations;
       const cold = await open(`summary-cold-${provider}`, provider, model);
-      await cold.send(`LOCAL_COLD_START_${provider}`, 'cindy_summary');
+      await cold.send(`LOCAL_COLD_START_${provider}`, 'aibert_summary');
       expect(nativeInitializations - before).toBe(1);
       await cold.close();
     }
     serverCompactionPreference = null;
-    const cindy = await open('cindy', 'xd', 'codex/gpt-6.1-sol');
+    const cindy = await open('aibert', 'xd', 'codex/gpt-6.1-sol');
     const subscription = await open('subscription', 'openai', 'gpt-6.1-sol');
     const [original] = await Promise.all([
-      cindy.send('HISTORY_CINDY_SENTINEL', 'cindy_codex'),
-      subscription.send('SUBSCRIPTION_SENTINEL', 'cindy_openai'),
+      cindy.send('HISTORY_AIBERT_SENTINEL', 'aibert_codex'),
+      subscription.send('SUBSCRIPTION_SENTINEL', 'aibert_openai'),
     ]);
     await cindy.close();
     await subscription.close();
-    const resumed = await open('cindy', 'xd', 'codex/gpt-6.1-sol', original);
-    expect(await resumed.send('RESUME_SENTINEL', 'cindy_codex', 'HISTORY_CINDY_SENTINEL')).toBe(original);
+    const resumed = await open('aibert', 'xd', 'codex/gpt-6.1-sol', original);
+    expect(await resumed.send('RESUME_SENTINEL', 'aibert_codex', 'HISTORY_AIBERT_SENTINEL')).toBe(original);
     await resumed.close();
     let previousId = original;
     for (const [provider, model, nativeProvider] of [
-      ['openai', 'gpt-6.1-sol', 'cindy_openai'],
-      ['xd', 'deepseek/deepseek-v4-pro', 'cindy_gateway'],
-      ['custom-probe', 'custom-model', 'cindy_custom_probe'],
-      ['xd', 'codex/gpt-6.1-sol', 'cindy_codex'],
+      ['openai', 'gpt-6.1-sol', 'aibert_openai'],
+      ['xd', 'deepseek/deepseek-v4-pro', 'aibert_gateway'],
+      ['custom-probe', 'custom-model', 'aibert_custom_probe'],
+      ['xd', 'codex/gpt-6.1-sol', 'aibert_codex'],
     ]) {
       const sourcePath = locations.get(previousId)!;
       const source = await readFile(sourcePath, 'utf8');
-      const next = await open('cindy', provider, model, previousId);
-      const nextId = await next.send(`SWITCH_TO_${nativeProvider}`, nativeProvider, 'HISTORY_CINDY_SENTINEL');
+      const next = await open('aibert', provider, model, previousId);
+      const nextId = await next.send(`SWITCH_TO_${nativeProvider}`, nativeProvider, 'HISTORY_AIBERT_SENTINEL');
       await next.close();
       if (provider === 'custom-probe') {
         // #13314: the very first child must resume on its own ID with the selected history.
@@ -180,7 +180,7 @@ it.skipIf(!binaryPath)('keeps Cindy AI, subscription and custom routes usable ac
             .toMatchObject({ model_provider: nativeProvider });
         } finally { database.close(); }
         const child = await open('side-chat', provider, model, newSdkSessionId);
-        expect(await child.send('SIDE_CHAT_FIRST_TURN', nativeProvider, 'HISTORY_CINDY_SENTINEL')).toBe(newSdkSessionId);
+        expect(await child.send('SIDE_CHAT_FIRST_TURN', nativeProvider, 'HISTORY_AIBERT_SENTINEL')).toBe(newSdkSessionId);
         await child.close();
         expect(await readFile(parentPath, 'utf8')).toBe(parentHistory);
       }
@@ -191,20 +191,20 @@ it.skipIf(!binaryPath)('keeps Cindy AI, subscription and custom routes usable ac
     // preserving the earlier history across the native provider mismatch guard.
     for (const enabled of [false, true]) {
       serverCompactionPreference = enabled;
-      const next = await open('cindy', 'xd', 'codex/gpt-6.1-sol', previousId);
+      const next = await open('aibert', 'xd', 'codex/gpt-6.1-sol', previousId);
       previousId = await next.send(`SERVER_COMPACTION_${enabled}`,
-        enabled ? 'cindy_codex' : 'cindy_summary', 'HISTORY_CINDY_SENTINEL');
+        enabled ? 'aibert_codex' : 'aibert_summary', 'HISTORY_AIBERT_SENTINEL');
       await next.close();
     }
     serverCompactionPreference = null;
     exerciseCompaction = true;
     const compacting = await open('compacting', 'xd', 'codex/gpt-6.1-sol');
-    await compacting.send('COMPACTION_SEED', 'cindy_codex');
-    const summaryId = await compacting.send('CONTINUE_AFTER_COMPACT', 'cindy_summary');
+    await compacting.send('COMPACTION_SEED', 'aibert_codex');
+    const summaryId = await compacting.send('CONTINUE_AFTER_COMPACT', 'aibert_summary');
     expect(failedCompactions).toBeGreaterThan(0);
     await compacting.close();
     const restoredSummary = await open('compacting', 'xd', 'codex/gpt-6.1-sol', summaryId);
-    expect(await restoredSummary.send('REOPEN_AFTER_COMPACT', 'cindy_summary')).toBe(summaryId);
+    expect(await restoredSummary.send('REOPEN_AFTER_COMPACT', 'aibert_summary')).toBe(summaryId);
     await restoredSummary.close();
   } finally {
     for (const handle of handles) await handle.close();

@@ -8,25 +8,25 @@ import test from 'node:test';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { getTableColumns, getTableName } from 'drizzle-orm';
-import { AgentNetSocket } from '@cindy/agent-net';
-import { approveJoin, createJoinRequest, createPrivateNetwork, generateIdentity, startAgentNetRelay } from '@cindy/agent-net-relay';
-import { AgentNetClient, submitJoin } from '@cindy/agent-net-relay/client';
+import { AgentNetSocket } from '@aibert/agent-net';
+import { approveJoin, createJoinRequest, createPrivateNetwork, generateIdentity, startAgentNetRelay } from '@aibert/agent-net-relay';
+import { AgentNetClient, submitJoin } from '@aibert/agent-net-relay/client';
 import {
   DeviceLinkClient, FILE_PEER_CHANNEL, FILE_PEER_RUNTIME_SOURCE, PROTOCOL_VERSION, PLUGIN_COLLECTION,
   REMOTE_RESOURCE_GET_CHANNEL, REMOTE_RESOURCE_INVOKE_CHANNEL, REMOTE_RESOURCE_LIST_CHANNEL,
   REMOTE_RESOURCE_MANIFEST_CHANNEL, REMOTE_RESOURCE_PROTOCOL_VERSION, uploadPeerAttachment,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { chromium } from 'playwright-core';
 import { createHostDeviceLink } from '../device-link.ts';
 import { createHostGhostManager } from '../plugins-installed.ts';
 import { createHostPluginRuntime } from './runtime.ts';
 import { createSnapshotProcess } from '../snapshot-process.mjs';
-import { configureGhostSnapshotProcess } from '../../../desktop/src/main/cindy-brain/ghostSnapshotCapability.ts';
+import { configureGhostSnapshotProcess } from '../../../desktop/src/main/plugin-runtime/ghostSnapshotCapability.ts';
 import { configureHostOwner } from '../agent/claude-auth.mjs';
 import { createHostWorktreeLifecycle } from '../agent/worktree-lifecycle.ts';
 import { lifoCleanup } from '../test-support/cleanup.mjs';
 import { chromiumUnavailable, testChromiumExecutable } from '../test-support/hook-plugin-fixture.mjs';
-import { writeTestCindyPackage } from '../../../desktop/src/main/cindy-brain/__tests__/cindyPackageFixture.ts';
+import { writeTestCindyPackage } from '../../../desktop/src/main/plugin-runtime/__tests__/aibertPackageFixture.ts';
 import { ghostInstallApprovalToken } from '../../../desktop/src/shared/ghost.ts';
 import { ownerScopedPath } from '../../../desktop/src/main/dataOwnerPath.ts';
 import { commitVolatileAppSession } from '../../../desktop/src/main/appSessionState.ts';
@@ -37,7 +37,7 @@ import { pluginTaskRequests, sessions } from '../../../desktop/src/main/localDb/
 const clientOptions = { protocolVersion: REMOTE_RESOURCE_PROTOCOL_VERSION, primitives: ['plugin-capabilities'] };
 const resource = id => ({ collectionId: PLUGIN_COLLECTION, kind: 'plugin', id });
 const manifestFor = (id, version = '1.0.0') => ({
-  schemaVersion: 3, minCindyVersion: '0.0.0', id, name: id, version, entry: 'main.js',
+  schemaVersion: 3, minHostVersion: '0.0.0', id, name: id, version, entry: 'main.js',
 });
 async function until(read, ready = Boolean) {
   const deadline = Date.now() + 6_000;
@@ -123,7 +123,7 @@ test('Host serves plugin management to certified controllers and binds package c
   });
   cleanup.after(() => manager.disposeNotificationIndex());
   for (const id of ['legacy-active', 'legacy-off']) {
-    const directory = ownerScopedPath(profile, ownerId, 'cindy-brain', id);
+    const directory = ownerScopedPath(profile, ownerId, 'plugin-runtime', id);
     const commands = path.join(directory, 'skills', 'sample');
     await fs.mkdir(commands, { recursive: true });
     await fs.writeFile(path.join(directory, 'ghost.json'), JSON.stringify({
@@ -280,7 +280,7 @@ test('Host serves plugin management to certified controllers and binds package c
     close.after(() => browser.close());
     const page = await browser.newPage();
     await page.addScriptTag({ content: FILE_PEER_RUNTIME_SOURCE });
-    const sender = await page.evaluateHandle('CindyFilePeerRuntime.createFilePeerRuntime({})');
+    const sender = await page.evaluateHandle('AIbertFilePeerRuntime.createFilePeerRuntime({})');
     async function upload(controller, version) {
       const file = await writeTestCindyPackage(path.join(profile, 'synthetic.cindy'), manifestFor('managed-file-test', version));
       const bytes = await fs.readFile(file);

@@ -7,12 +7,12 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { resolveUpdateChannel, type UpdateChannel } from '@cindy/maker-shared/update-channel';
+import { resolveUpdateChannel, type UpdateChannel } from '@aibert/maker-shared/update-channel';
 
 import { isBetaChannel } from './betaChannelStore';
 
 export const CANARY_UPDATE_HEADER = 'x-cindy-update-channel';
-const STORAGE_KEY = 'cindy.mobile.update.canary';
+const STORAGE_KEY = 'aibert.mobile.update.canary';
 
 let canary = false;
 let hydrated = false;

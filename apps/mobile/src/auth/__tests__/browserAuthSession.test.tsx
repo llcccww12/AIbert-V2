@@ -81,11 +81,11 @@ vi.mock('@/config/env', () => ({
   loadMobileEndpointsForRealm: async () => {},
   activateMobileSessionRealm() {}, resetMobileSessionRealm() {},
 }));
-vi.mock('@cindy/auth-client', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/auth-client')>();
+vi.mock('@aibert/auth-client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/auth-client')>();
   return {
     ...actual,
-    CindyAuthClient: class {
+    AIbertAuthClient: class {
       constructor(options: { region?: string; capabilities?: readonly string[] }) {
         native.clientOptions.push(options);
       }
@@ -105,7 +105,7 @@ vi.mock('@cindy/auth-client', async (importOriginal) => {
     },
   };
 });
-vi.mock('@cindy/auth-client/fixtures', () => ({ resolveLoginScenarioFetch: () => undefined }));
+vi.mock('@aibert/auth-client/fixtures', () => ({ resolveLoginScenarioFetch: () => undefined }));
 vi.mock('@/auth/secureStorage', () => ({
   getSecureItem: native.readSecure,
   setSecureItem: native.writeSecure,
@@ -160,14 +160,14 @@ vi.mock('@/update/canaryChannelStore', () => ({ clearCanaryChannel: async () => 
 vi.mock('@/update/betaChannelStore', () => ({ prepareBetaChannelForDevice: async () => {} }));
 vi.mock('@/update/fetchLatestRelease', () => ({}));
 
-import { AuthApiError, accountVaultKey } from '@cindy/auth-client';
+import { AuthApiError, accountVaultKey } from '@aibert/auth-client';
 import { ApiError } from '@/api/client';
 import { MOBILE_ACCOUNT_VAULT_KEY } from '../mobileAccountVault';
 import { AuthProvider, useAuth } from '../AuthContext';
 import AddAccountScreen from '../../../app/add-account';
 import { redirectSystemPath } from '../../../app/+native-intent';
 
-const pendingKey = 'cindy.mobile.auth.pendingOAuth';
+const pendingKey = 'aibert.mobile.auth.pendingOAuth';
 const verifiedOutcome = {
   status: 'sso_verification_required', verificationTicket: 'fixture-ticket',
   channel: 'email', targetMasked: 'u***@example.invalid',
@@ -272,8 +272,8 @@ describe('browser auth session lifecycle (real AuthProvider, mocked native/netwo
 
   // Regression: a locked Keychain, an offline refresh and a resource 401 must
   // leave the account recoverable. Exercise the provider with actual vault records.
-  const profileKey = 'cindy.mobile.auth.userProfile';
-  const sessionKey = 'cindy.mobile.auth.session.v1';
+  const profileKey = 'aibert.mobile.auth.userProfile';
+  const sessionKey = 'aibert.mobile.auth.session.v1';
   const membership = {
     id: 'saved', passportId: 'passport', displayName: 'Saved', kind: 'personal',
     role: 'owner', email: null, orgName: null, orgId: null, orgLogoUrl: null, avatarUrl: null,
@@ -407,10 +407,10 @@ describe('browser auth session lifecycle (real AuthProvider, mocked native/netwo
     const { setMobileAuthOwner, getMobileAuthOwner } = await import('../authOwnerGeneration');
     setMobileAuthOwner('speaker-fixture', 'cn');
     const owner = getMobileAuthOwner();
-    native.storage.set('cindy.mobile.auth.session.v1', 'fixture session');
-    native.storage.set('cindy.mobile.auth.userProfile', 'fixture user');
+    native.storage.set('aibert.mobile.auth.session.v1', 'fixture session');
+    native.storage.set('aibert.mobile.auth.userProfile', 'fixture user');
     native.logoutCleanup.mockImplementationOnce(async () => {
-      native.storage.delete('cindy.mobile.auth.session.v1');
+      native.storage.delete('aibert.mobile.auth.session.v1');
     });
     native.chatFiles.set('fixture-room.json', 'private chat history');
     native.clearSpeaker.mockRejectedValueOnce(new Error('keychain unavailable'));
@@ -418,8 +418,8 @@ describe('browser auth session lifecycle (real AuthProvider, mocked native/netwo
     await act(async () => { await auth[action](); });
     expect(native.clearSpeaker).toHaveBeenCalledWith(owner.accountKey);
     expect(native.chatFiles.size).toBe(0);
-    expect(native.storage.has('cindy.mobile.auth.session.v1')).toBe(false);
-    expect(native.storage.has('cindy.mobile.auth.userProfile')).toBe(false);
+    expect(native.storage.has('aibert.mobile.auth.session.v1')).toBe(false);
+    expect(native.storage.has('aibert.mobile.auth.userProfile')).toBe(false);
     expect(getMobileAuthOwner().accountKey).toBe('');
     expect(warn).toHaveBeenCalledWith('[auth] speaker filter cleanup pending; will retry');
   });
@@ -443,8 +443,8 @@ describe('browser auth session lifecycle (real AuthProvider, mocked native/netwo
     await emitLink(callbackUrl());
     expect(native.removeChatFile).toHaveBeenCalledTimes(2);
     expect(auth.isAuthenticated).toBe(false);
-    expect(native.storage.has('cindy.mobile.auth.session.v1')).toBe(false);
-    expect(native.storage.has('cindy.mobile.auth.accounts.v1')).toBe(false);
+    expect(native.storage.has('aibert.mobile.auth.session.v1')).toBe(false);
+    expect(native.storage.has('aibert.mobile.auth.accounts.v1')).toBe(false);
     expect(native.chatFiles.size).toBe(1);
 
     await act(async () => { await auth.dispatchLoginAction({ type: 'reset' }); });
@@ -452,7 +452,7 @@ describe('browser auth session lifecycle (real AuthProvider, mocked native/netwo
     await emitLink(callbackUrl());
     expect(native.chatFiles.size).toBe(0);
     expect(auth.isAuthenticated).toBe(true);
-    expect(native.storage.get('cindy.mobile.auth.session.v1')).toContain('fixture-refresh');
+    expect(native.storage.get('aibert.mobile.auth.session.v1')).toContain('fixture-refresh');
   });
 
   it.each(['sso', 'social'] as const)('retains %s login on Android dismiss and accepts a delayed deep link', async (kind) => {

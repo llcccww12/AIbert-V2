@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/responses-chat-bridge",
+  "name": "@aibert/responses-chat-bridge",
   "version": "0.0.0",
   "private": true,
   "description": "In-process bridge that translates OpenAI Responses requests and streaming events to and from OpenAI Chat Completions compatible providers.",
@@ -29,6 +29,6 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "@cindy/model-compat": "workspace:*"
+    "@aibert/model-compat": "workspace:*"
   }
 }

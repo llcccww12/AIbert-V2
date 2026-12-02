@@ -9,7 +9,7 @@ import type {
   BrowserControlRequest,
   BrowserControlResult,
   BrowserProxyRoute,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 
 import { ExternalChromeBackend } from '../external-chrome-backend.js';
 

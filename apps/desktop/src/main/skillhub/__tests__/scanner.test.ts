@@ -27,7 +27,7 @@ import {
   scanAllSkills,
   writeSkillFile,
 } from '../scanner';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { registryService, type StoredInstall } from '../registry';
 
 const tempRoots: string[] = [];

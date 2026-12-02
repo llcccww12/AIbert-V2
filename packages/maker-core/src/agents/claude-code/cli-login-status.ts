@@ -1,7 +1,7 @@
 /**
  * `claude auth status --json` — parsing and a host-neutral reader.
  *
- * Cindy never reads Claude credentials: it asks the bundled CLI, whose own login
+ * AIbert never reads Claude credentials: it asks the bundled CLI, whose own login
  * stays in the CLI's credential store. Only the subscription decision lives here,
  * shared by the Desktop main process and the Node host so both classify an
  * account identically (Console keys and third-party clouds are not subscriptions).
@@ -22,7 +22,7 @@ import { stripVTControlCharacters } from 'node:util';
 export type ClaudeLongLivedTokenSource = 'descriptor' | 'settings';
 
 export interface ClaudeCliLoginStatus {
-  /** CLI signed in with a Claude.ai subscription — the only shape Cindy counts. */
+  /** CLI signed in with a Claude.ai subscription — the only shape AIbert counts. */
   loggedIn: boolean;
   /**
    * Signed in, but not as a Claude.ai subscription (Console account, API key,

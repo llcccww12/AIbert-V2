@@ -315,7 +315,7 @@ export function reconcileRuntimeDraftWithCapabilities<T extends MobileRuntimeDra
 
 /**
  * 手机端跨厂商切换提示用的粗分类(只服务 buildMobileModelSwitchConfirmation,不做展示分组)。
- * 与桌面 `@cindy/model-providers` 的 `categorize` 同一取向:认不出厂商就落 `ungrouped`,不猜。
+ * 与桌面 `@aibert/model-providers` 的 `categorize` 同一取向:认不出厂商就落 `ungrouped`,不猜。
  * 提示语会把分类名直接读给用户看(「X 和 Y 的消息格式可能不兼容」),猜错就是错的断言。
  *
  * 本包按设计零依赖(见 docs/dev-rules/architecture-invariants.md 的依赖方向),不能反向引用

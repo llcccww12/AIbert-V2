@@ -1,5 +1,5 @@
-import { deviceDisplayName } from '@cindy/maker-shared/device-list';
-import { remoteCreateEngineFailureReason } from '@cindy/maker-shared/device-link-contract';
+import { deviceDisplayName } from '@aibert/maker-shared/device-list';
+import { remoteCreateEngineFailureReason } from '@aibert/maker-shared/device-link-contract';
 import { extractIpcError } from '@/utils/ipcError';
 
 export function getRemoteCreateEngineErrorMessage(

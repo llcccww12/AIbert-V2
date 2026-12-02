@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { GhostHarnessUsage } from '@cindy/plugin-protocol';
+import type { GhostHarnessUsage } from '@aibert/plugin-protocol';
 import {
   clampPluginQuotaPercent,
   effectivePluginWindowMinutes,
   formatPluginQuotaPercent,
   selectPluginWindowsForModel,
   type PluginQuotaModelRef,
-} from '@cindy/maker-shared/plugin-engine-quota';
-import { quotaLevelFromRemaining, type QuotaLevel } from '@cindy/maker-shared/quota-level';
+} from '@aibert/maker-shared/plugin-engine-quota';
+import { quotaLevelFromRemaining, type QuotaLevel } from '@aibert/maker-shared/quota-level';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { readPluginEngineUsage } from '@/hooks/pluginEngineUsage';
 import { formatCompactTimeUntilReset } from '@/lib/compactQuotaCountdown';

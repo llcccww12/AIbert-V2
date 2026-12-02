@@ -1,6 +1,6 @@
 /** Runs inside unmodified Pi, after every extension payload hook. */
 export const PI_CACHE_RECOVERY_SOURCE = String.raw`
-function installCindyCacheRecovery(pi) {
+function installAIbertCacheRecovery(pi) {
   const supported = (api) => api === 'openai-completions' || api === 'openai-responses';
   const fields = ['prompt_cache_key', 'prompt_cache_retention'];
   const ownedRegistries = new WeakSet();
@@ -482,14 +482,14 @@ function installCindyCacheRecovery(pi) {
           }
           const evidence = failureKind(event.error, provider);
           if (!evidence || learned || !hasCache || !originalFingerprint || !sameInput() || owner.attempted) {
-            yield { ...event, error: { ...event.error, cindyCacheRecoveryHandled: true } };
+            yield { ...event, error: { ...event.error, aibertCacheRecoveryHandled: true } };
             continue;
           }
           owner.attempted = true;
           owner.trialKey = key;
           for await (const retried of invoke(requestOptions(true))) {
             if (skipped) {
-              yield options?.signal?.aborted ? retried : { ...event, error: { ...event.error, cindyCacheRecoveryHandled: true } };
+              yield options?.signal?.aborted ? retried : { ...event, error: { ...event.error, aibertCacheRecoveryHandled: true } };
               return;
             }
             if (retried.type === 'done' && turn === owner && owner.valid && !options?.signal?.aborted
@@ -499,7 +499,7 @@ function installCindyCacheRecovery(pi) {
             }
             if (retried.type !== 'error') owner.safe = false;
             yield retried.type === 'error'
-              ? { ...retried, error: { ...retried.error, cindyCacheRecoveryHandled: true } } : retried;
+              ? { ...retried, error: { ...retried.error, aibertCacheRecoveryHandled: true } } : retried;
           }
           return;
         }

@@ -13,7 +13,7 @@ import {
   TASK_MIGRATION_LOCAL_CHANNEL,
   TASK_MIGRATION_MAX_FILES,
   TASK_MIGRATION_MAX_TRANSCRIPTS,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 const state = vi.hoisted(() => ({
   root: '',
@@ -147,7 +147,7 @@ vi.mock('../../device-link', () => ({
     opts?.preSend();
     if (state.offlineError) throw state.offlineError;
     if (state.timeoutAction === args[0].action) {
-      const { DeviceLinkError } = await import('@cindy/device-link');
+      const { DeviceLinkError } = await import('@aibert/device-link');
       throw new DeviceLinkError('INVOKE_TIMEOUT', 'no invoke-result within 180000ms');
     }
     const peer = device();
@@ -200,7 +200,7 @@ vi.mock('../../device-link/remoteAttachment', () => ({
   },
 }));
 vi.mock('../../security/trustedAppRenderer', () => ({ assertTrustedAppRendererEvent() {} }));
-vi.mock('../../cindy-media/refCompensationJournal.desktop', () => ({
+vi.mock('../../local-media/refCompensationJournal.desktop', () => ({
   captureMediaRefCompensationScope: () => ({}),
 }));
 vi.mock('../../im/binding', () => ({ bindingStore: { findByTarget: () => null } }));
@@ -219,7 +219,7 @@ vi.mock('../../maker-host/createDesktopProviderService', () => ({
 vi.mock('../../maker-host/model-route-guard', () => ({
   pickEnabledFallbackModel: () => ({ model: 'target-model', providerId: 'target-provider' }),
 }));
-vi.mock('../../cindy-brain/pluginHarnesses', () => ({
+vi.mock('../../plugin-runtime/pluginHarnesses', () => ({
   getPluginHarnessRegistry: () => ({
     list: () => state.acpHarnesses.get(device()) ?? [],
   }),
@@ -749,7 +749,7 @@ describe('resumable cross-computer copy', () => {
     'preserves the offline reason across migration IPC (%s)',
     async (kind) => {
       const { ipcMain } = await import('electron');
-      const { DeviceLinkError } = await import('@cindy/device-link');
+      const { DeviceLinkError } = await import('@aibert/device-link');
       const handler = vi
         .mocked(ipcMain.handle)
         .mock.calls.findLast(([channel]) => channel === TASK_MIGRATION_LOCAL_CHANNEL)![1];

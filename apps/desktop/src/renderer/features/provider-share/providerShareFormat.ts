@@ -2,8 +2,8 @@
  * 供应商分享界面的纯函数：倒计时、头像首字、错误归类与已收到分享的变化比对。
  * 不读 window、不碰 i18n，便于单测。
  */
-import type { ProviderShareReceived, ProviderShareRequestItem } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderShareReceived, ProviderShareRequestItem } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers';
 
 import { formatCompactTokens, formatTurnCostMoney } from '@/lib/usageFormat';
 

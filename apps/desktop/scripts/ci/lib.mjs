@@ -54,7 +54,7 @@ const APP_EXTENSION_ENTITLEMENTS_PATH = path.resolve(
   __dirname, '../../native/agent-island/live-activity/extension.entitlements',
 );
 /** Desktop widget extension (native/desktop-widgets); its entitlements are generated at install. */
-const DESKTOP_WIDGETS_EXTENSION = 'CindyDesktopWidgets.appex';
+const DESKTOP_WIDGETS_EXTENSION = 'AIbertDesktopWidgets.appex';
 export const DESKTOP_ROOT = path.resolve(SCRIPTS_DIR, '..');
 export const PROJECT_ROOT = path.resolve(DESKTOP_ROOT, '../..');
 export const RELEASE_DIR = path.join(DESKTOP_ROOT, 'release');
@@ -85,7 +85,7 @@ export const PACKAGED_APP_NAME = 'Cindy';
 export const PACKAGED_APP_NAME_BY_REGION = Object.freeze({
   cn: 'Cindy',
   global: 'Cindy',
-  dev: 'CindyDev',
+  dev: 'AIbertDev',
 });
 
 // Mirrors the AIbert executable names in maker-shared's brandIdentity.ts.
@@ -858,7 +858,7 @@ export function signMacAppWithIdentity(
   }
 
   // 0c. Agent-Net 原生模块通过 extraResource 放在独立目录，公证前需要单独签名。
-  const agentNetAddon = path.join(appPath, 'Contents', 'Resources', 'agent-net', 'cindy-agent-net.node');
+  const agentNetAddon = path.join(appPath, 'Contents', 'Resources', 'agent-net', 'agent-net.node');
   if (fs.existsSync(agentNetAddon)) {
     console.log('    Signing Agent-Net native module...');
     exec(`${signBase} "${agentNetAddon}"`);
@@ -1196,7 +1196,7 @@ export function createMacDMG(appPath, dmgPath, volumeName, identity) {
     throw new Error(`DMG background missing: ${backgroundPath}`);
   }
 
-  const appName = path.basename(appPath); // Cindy.app(cn/global)/ CindyDev.app(dev 线)
+  const appName = path.basename(appPath); // Cindy.app(cn/global)/ AIbertDev.app(dev 线)
   // JSON.stringify 产出合法 Python 字符串字面量(转义引号/反斜杠语义一致)
   const py = (s) => JSON.stringify(s);
   const settings = [
@@ -1241,7 +1241,7 @@ export function runSmokeTest(platform, arch, region = 'global', aibert = false) 
       'scripts/smoke-packaged.mjs',
       `--platform=${platform}`,
       `--arch=${arch}`,
-      // 产物基名按区域派生(cn/global 'Cindy' / dev 'CindyDev')。
+      // 产物基名按区域派生(cn/global 'Cindy' / dev 'AIbertDev')。
       `--app-name=${packagedAppName(region, aibert)}`,
     ],
     { stdio: 'inherit', cwd: DESKTOP_ROOT, shell: false },

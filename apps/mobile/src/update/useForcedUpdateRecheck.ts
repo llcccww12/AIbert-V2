@@ -17,7 +17,7 @@ import {
   getForcedUpdateTarget,
 } from './forcedUpdateStore';
 import { resolveUpdateChannelForDevice } from './canaryChannelStore';
-import type { UpdateChannel } from '@cindy/maker-shared/update-channel';
+import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 
 /** 定时敲门间隔;真实请求频率仍由核对器内部节流决定(默认 30s)。 */
 const RECHECK_TICK_MS = 30_000;

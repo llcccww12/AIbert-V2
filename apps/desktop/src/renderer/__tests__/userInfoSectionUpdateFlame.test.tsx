@@ -36,8 +36,8 @@ vi.mock('@/contexts/AuthContext', () => ({
 const updateStatus = vi.hoisted(() => ({ version: '1.2.3' }));
 const aibertBrand = vi.hoisted(() => ({ enabled: false }));
 
-vi.mock('@cindy/maker-shared/branding', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/maker-shared/branding')>(),
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
   get ALBERT_DESKTOP_BRAND() { return aibertBrand.enabled; },
 }));
 
@@ -209,6 +209,6 @@ describe('UserInfoSection update flame vs rail', () => {
     render(<UserInfoSection isCollapsed={false} />);
 
     expect(screen.getByText('1.0.0')).toBeTruthy();
-    expect(screen.queryByText('cindyMake.versions.personal')).toBeNull();
+    expect(screen.queryByText('aibertMake.versions.personal')).toBeNull();
   });
 });

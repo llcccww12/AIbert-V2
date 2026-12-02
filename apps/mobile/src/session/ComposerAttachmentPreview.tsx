@@ -1,4 +1,4 @@
-import { attachmentPreviewKind } from "@cindy/maker-shared/attachment-preview";
+import { attachmentPreviewKind } from "@aibert/maker-shared/attachment-preview";
 import {
   ImageLightbox,
   type ImageLightboxAnnotationConfig,

@@ -10,7 +10,7 @@
 import path from 'node:path';
 
 import { app } from 'electron';
-import type { Routine, Schedule } from '@cindy/maker-scheduler';
+import type { Routine, Schedule } from '@aibert/maker-scheduler';
 
 import type { BotModelRoute } from '../../shared/botModelChain.js';
 import { readBotSettingsProfile } from '../localDb/ipc/bots.js';

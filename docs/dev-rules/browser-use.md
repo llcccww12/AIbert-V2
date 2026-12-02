@@ -8,7 +8,7 @@
 > `apps/desktop/src/main/mcp-integrations/browser-*/**`、
 > `apps/desktop/src/main/{rsb-browser-bridge,browser-extension}/**`、
 > `apps/desktop/src/main/browser-backend-settings-store*`、
-> `apps/desktop/src/main/cindy-brain/browserExtensionSlot.ts`、
+> `apps/desktop/src/main/plugin-runtime/browserExtensionSlot.ts`、
 > `apps/desktop/src/shared/{browserBackend,rsbBrowserBridge}.ts`、
 > `apps/desktop/src/renderer/features/right-sidebar/plugins/web-browser/**`
 
@@ -297,7 +297,7 @@ node --import tsx scripts/eval-browser-tasks.mjs --live --baseline-ref origin/ma
 
 - **谁要付**：工具说明进入上下文的会话。Claude Code 走 Anthropic／XD 线路或本机订阅时开启了按需加载
   工具（`claude-behavior-flags.ts` 的 `ENABLE_TOOL_SEARCH`），浏览器工具只列名字，用到时才取说明；Pi
-  经自己的 `cindy_mcp_list_tools` 按需查看。走其它第三方线路的 Claude Code 开场就加载全部工具说明。
+  经自己的 `aibert_mcp_list_tools` 按需查看。走其它第三方线路的 Claude Code 开场就加载全部工具说明。
   Codex 是否延迟加载没有核实。
 - **付多少**：按这批评测反推的单价（写缓存 $8／百万 token，读缓存 $0.2／百万 token），开场加载时每个
   会话首个请求多 $0.0075（缓存已热则 $0.0002），之后每个请求多 $0.0002；一个 50 次请求的会话约
@@ -362,7 +362,7 @@ bundle id 投递打开链接事件，外部链接会落到 Cindy 的实例。采
 
 默认内置清单与可追溯的上游全量来源分开维护：默认清单按实际用途筛选——移除不合适或过期的
 站点，补充 Cindy 自己需要的能力（应用商店、游戏平台评价、文献与图书查询等）——而不是为了
-差异改名或堆数量。排除项清单与筛选在 `packages/opencli-vendor/cindy/catalog.ts`
+差异改名或堆数量。排除项清单与筛选在 `packages/opencli-vendor/aibert/catalog.ts`
 （`excludedSites` / `excludedCommands`），`scripts/check-opencli-recipes.mjs` 校验被排除的条目没有
 泄漏进产品目录；后续同步上游时不能自动恢复已排除的条目。保留上游署名与许可证，不把引入的
 第三方实现说成原创。

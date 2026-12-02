@@ -13,7 +13,7 @@
  */
 import { randomUUID } from 'node:crypto';
 
-import type { InteractionDecision, InteractionRequest } from '@cindy/maker-core';
+import type { InteractionDecision, InteractionRequest } from '@aibert/maker-core';
 
 import {
   AGENT_APP_AUTO_UPDATE_TOOL_NAME,

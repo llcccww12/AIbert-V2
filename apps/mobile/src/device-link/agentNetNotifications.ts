@@ -1,10 +1,10 @@
 import { sha256 } from '@noble/hashes/sha256';
 import { bytesToHex } from '@noble/hashes/utils';
-import { CERT_LIFETIME_MS, notificationKeyPayload, notificationPayload, type DeviceView } from '@cindy/agent-net-protocol';
-import { utf8, fromBase64Url } from '@cindy/agent-net/portable';
-import type { NotifyPayload } from '@cindy/device-link';
+import { CERT_LIFETIME_MS, notificationKeyPayload, notificationPayload, type DeviceView } from '@aibert/agent-net-protocol';
+import { utf8, fromBase64Url } from '@aibert/agent-net/portable';
+import type { NotifyPayload } from '@aibert/device-link';
 import { mobileRelayAuthCrypto } from './relayAuthCrypto';
-import { agentNetNative } from '../../modules/cindy-agent-net/src';
+import { agentNetNative } from '../../modules/aibert-agent-net/src';
 import { getMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import Notifications from '@/notifications/nativeNotifications';
 import { readIosPushEnvironment } from '@/notifications/nativePushEnvironment';
@@ -119,7 +119,7 @@ export function updateMobileAgentNetNotificationTrust(
   if (!active || active.guard !== guard) {
     clearMobileAgentNetNotifications();
     const owner = getMobileAuthOwner(), api = identity.api;
-    const scope = bytesToHex(sha256(utf8(JSON.stringify(['cindy-agent-net/push-scope/2', owner.accountKey,
+    const scope = bytesToHex(sha256(utf8(JSON.stringify(['aibert-agent-net/push-scope/2', owner.accountKey,
       api.base, api.rootPublicKey, api.certificate.networkId, api.identity.deviceId]))));
     active = {
       identity, devices, guard, scope, expiresAt, revision: 0,

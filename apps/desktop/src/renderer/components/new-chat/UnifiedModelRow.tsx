@@ -5,14 +5,14 @@ import { SpeedIcon } from './SpeedIcon';
 import { useTranslation } from 'react-i18next';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react';
 
-import type { ProviderView, UnifiedModelEntry } from '@cindy/model-providers';
+import type { ProviderView, UnifiedModelEntry } from '@aibert/model-providers';
 
 import type { AgentKind } from '@/hooks/useAgentCapabilities';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { COMPOSER_MENU_ROW, menuRowAttrs } from '@/components/ui/menu-row';
 import { providerDisplayName } from '@/lib/providerDisplayName';
-import { isCustomRoutedProvider, modelSupplierLabel } from '@cindy/model-providers';
+import { isCustomRoutedProvider, modelSupplierLabel } from '@aibert/model-providers';
 import type { Effort } from '@/lib/userPreferences.types';
 
 import { PriceFreeBadge, PriceTierMarks, type UnifiedRowPriceDisplay } from './priceTierMarks';

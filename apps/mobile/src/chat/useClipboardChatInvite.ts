@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { remotePresentation } from '../../modules/cindy-remote-presentation/src';
+import { remotePresentation } from '../../modules/aibert-remote-presentation/src';
 import { isMobileAuthOwnerCurrent, type MobileAuthOwnerGeneration } from '@/auth/authOwnerGeneration';
 import { getChatInviteIntent, getChatInviteSequence, parseChatInviteLink, receiveChatInviteLink, subscribeChatInviteIntent } from './chatInviteIntent';
 

@@ -1,4 +1,4 @@
-import type { AgentLoginMode, AuthLoginOptions, AuthState } from '@cindy/maker-core';
+import type { AgentLoginMode, AuthLoginOptions, AuthState } from '@aibert/maker-core';
 import { describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
@@ -26,7 +26,7 @@ vi.mock('../managed-skills.js', () => ({
   cindyManagedSkillRoots: async () => [],
 }));
 
-vi.mock('@cindy/maker-core', () => ({}));
+vi.mock('@aibert/maker-core', () => ({}));
 
 // Load the production adapter once during collection, outside each login deadline.
 import { DesktopCodexAuthAdapter } from '../auth-adapters.js';

@@ -1,4 +1,4 @@
-import type { DictationRefinementContext } from '@cindy/voice-input-core';
+import type { DictationRefinementContext } from '@aibert/voice-input-core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import {
   formatVoiceInputHistoryContext,
@@ -6,7 +6,7 @@ import {
   takeRefinementContextTail,
   truncateRefinementReply,
   MAX_REFINEMENT_REPLY_TO_MESSAGE_CHARS,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 export {
   MAX_REFINEMENT_SIDE_CONTEXT_CHARS,
   MAX_REFINEMENT_REPLY_TO_MESSAGE_CHARS,
@@ -14,7 +14,7 @@ export {
   VOICE_INPUT_HISTORY_COMPACT_CHARS,
   VOICE_INPUT_HISTORY_COMPACT_KEEP_ENTRIES,
   VOICE_INPUT_HISTORY_COMPACT_TARGET_CHARS,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 export const VOICE_INPUT_REFINEMENT_CACHE_SCOPE = 'voice-input-refinement';
 

@@ -1,4 +1,4 @@
-import { selectCodexUsageForModel } from '@cindy/maker-shared/codex-usage-buckets';
+import { selectCodexUsageForModel } from '@aibert/maker-shared/codex-usage-buckets';
 import { providerShareIdOfAgentDeviceId } from '../../shared/providerShare.js';
 import type { ProviderShareInsights } from '../../shared/providerShareInsights.js';
 import {

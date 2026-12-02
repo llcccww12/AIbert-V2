@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, Mail } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { type MailMessage, type MailReaderChoice } from '@cindy/maker-shared/mail-message';
+import { type MailMessage, type MailReaderChoice } from '@aibert/maker-shared/mail-message';
 import { ChatSessionFileProvider } from '@/components/chat/ChatSessionFileContext';
 import { Button } from '@/components/ui/button';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';

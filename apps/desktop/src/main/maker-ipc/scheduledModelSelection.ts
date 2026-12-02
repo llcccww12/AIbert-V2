@@ -1,6 +1,6 @@
 import { ScheduledModelSelectionBusyError } from './modelSelectionBusyError.js';
-import type { AgentKind, Effort, EngineKind } from '@cindy/maker-core';
-import { actualSourceIdForModel, connectedProvidersForAgent, effectiveSourceIdForModel, findCatalogModel, isModelSelectableForNewRoute, type ProviderView } from '@cindy/model-providers';
+import type { AgentKind, Effort, EngineKind } from '@aibert/maker-core';
+import { actualSourceIdForModel, connectedProvidersForAgent, effectiveSourceIdForModel, findCatalogModel, isModelSelectableForNewRoute, type ProviderView } from '@aibert/model-providers';
 import { isDisallowedPluginEngineDeviceId } from './pluginEngineSessionAdmission';
 import { resolveCompatibleSessionRuntimeEffort } from './sessionRuntimeControl';
 import { parseScheduledModelBaseline, type ScheduledModelBaseline } from '../../shared/scheduledModelBaseline';

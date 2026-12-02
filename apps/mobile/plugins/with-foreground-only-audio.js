@@ -2,7 +2,7 @@ const { withInfoPlist } = require('@expo/config-plugins');
 
 // expo-audio@56 defaults enableBackgroundPlayback to true and only ever appends
 // UIBackgroundModes/audio; setting the option to false does not remove a value
-// left by an earlier incremental prebuild. Cindy's playback and voice capture are
+// left by an earlier incremental prebuild. AIbert's playback and voice capture are
 // foreground-only, so deterministically strip just `audio` while preserving any
 // unrelated background modes that may be added in the future.
 //

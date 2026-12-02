@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateGhostManifest as validateProtocolManifest, validateStoredGhostManifest as validateStoredProtocolManifest, type GhostHostUi } from '@cindy/plugin-protocol';
+import { validateGhostManifest as validateProtocolManifest, validateStoredGhostManifest as validateStoredProtocolManifest, type GhostHostUi } from '@aibert/plugin-protocol';
 
 // 测试价值：validateGhostManifest 的主视图图标提示须在安装解析后保留，
 // 依据 plugin-security-and-authoring §6 的双解析器契约；既有 icon 用例未覆盖 preferredIcon。
@@ -7,7 +7,7 @@ import { validateGhostManifest as validateProtocolManifest, validateStoredGhostM
 // tier=unit，纯内存解析，无新增资源。单文件实测耗时 1.01s。
 it.each([2, 3])('preserves preferred navigation icons and ignores malformed hints in schema v%s', schemaVersion => {
   const base = {
-    schemaVersion, minCindyVersion: '0.1.61', id: 'icon-hint', name: 'Icon hint',
+    schemaVersion, minHostVersion: '0.1.61', id: 'icon-hint', name: 'Icon hint',
     version: '1.0.0', entry: 'index.js',
     ...(schemaVersion === 2 ? { slots: ['main-view'] } : {}),
   };
@@ -26,7 +26,7 @@ it.each([2, 3])('preserves preferred navigation icons and ignores malformed hint
 
 // Host groups are separate install permissions; unknown groups never become permissions.
 it('validates and projects each host tool group independently in both manifest readers', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'host-tools', name: 'Host tools', version: '1.0.0', entry: 'main.js' };
+  const base = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'host-tools', name: 'Host tools', version: '1.0.0', entry: 'main.js' };
   const agent = { hostTools: ['history', 'scheduler', 'terminal', 'future-group'] };
   for (const validate of [validateGhostManifest, validateProtocolManifest]) {
     const result = validate({ ...base, agent });
@@ -47,7 +47,7 @@ it('validates and projects each host tool group independently in both manifest r
 // must agree, it needs the task/target declarations it relies on, and adding it in an update must not
 // add a permission prompt (existing installs keep working). Minimal inputs: with/without tasks+targets.
 it('accepts imEntrance only with tasks and targets, in both readers, without a new permission', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'im-plugin', name: 'IM plugin', version: '1.0.0', entry: 'main.js',
+  const base = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'im-plugin', name: 'IM plugin', version: '1.0.0', entry: 'main.js',
     agent: { tasks: true, targets: true } };
   for (const validate of [validateGhostManifest, validateProtocolManifest]) {
     expect(validate({ ...base, imEntrance: true })).toMatchObject({ ok: true, manifest: { imEntrance: true } });
@@ -69,7 +69,7 @@ it('accepts imEntrance only with tasks and targets, in both readers, without a n
 
 // 第23项：HTTPS 域名旧批准不能变成 HTTP 或自定义端口批准；双 validator 与权限 diff 共用真实入口。
 it('keeps exact-origin network permissions separate from existing HTTPS domain approvals', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'local-service', name: 'Local service', version: '1.0.0', kind: 'chip', entry: 'main.js' };
+  const base = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'local-service', name: 'Local service', version: '1.0.0', kind: 'chip', entry: 'main.js' };
   const oldNetwork = { hosts: ['*.example.com'] }, newNetwork = { hosts: ['http://api.example.com', 'https://api.example.com:8443'] };
   for (const validate of [validateGhostManifest, validateProtocolManifest]) {
     const result = validate({ ...base, network: newNetwork });
@@ -139,7 +139,7 @@ import {
 
 // Unit: mirror the protocol's stored compatibility at the Desktop production readers.
 it.each([{}, [], ['rerank', 'rerank'], [42]])('keeps old capabilities beside malformed historical model APIs %j', models => {
-  const raw = { schemaVersion: 3, minCindyVersion: '0.1.0', id: 'example', name: 'Example',
+  const raw = { schemaVersion: 3, minHostVersion: '0.1.0', id: 'example', name: 'Example',
     version: '1', kind: 'chip', entry: 'main.js', cindy: { image: ['generate'], models } };
   expect(validateGhostManifest(raw).ok).toBe(false);
   for (const validate of [validateStoredGhostManifest, validateInstalledGhostManifest]) {
@@ -184,7 +184,7 @@ describe('installed Host UI', () => {
   it('retains installed legacy entries beside invalid historical extensions', () => {
     const host: GhostHostUi = { contributions: [{ id: 'old', title: 'Toolbar', position: 'composer.toolbar', tool: 'help' }],
       commands: [{ id: 'open', title: 'Command', tool: 'help', shortcut: 'Mod+Shift+H' }] };
-    const manifest: GhostManifest = { schemaVersion: 3, minCindyVersion: '0.1.61', id: 'example', name: 'Example',
+    const manifest: GhostManifest = { schemaVersion: 3, minHostVersion: '0.1.61', id: 'example', name: 'Example',
       version: '1', kind: 'chip', entry: 'main.js', tools: [{ name: 'help', description: 'Help' }], mcpApps: { host } };
     const stored = validateInstalledGhostManifest({ ...manifest, mcpApps: { host: { ...host, settings: { vendor: true },
       contributions: [...host.contributions!, { id: 'future', title: 'Future', position: 'composer.completion', tool: 'help' }] } } });
@@ -271,18 +271,18 @@ function goodChipManifest(): Record<string, unknown> {
 
 describe('ghost · ghost_call 工具名匹配(Claude / Codex 双形态)', () => {
   it('认 Claude Code 形态 mcp__<server>__ghost_call(含旧 server 名)', () => {
-    expect(isGhostCallToolName('mcp__cindy__ghost_call')).toBe(true);
+    expect(isGhostCallToolName('mcp__aibert__ghost_call')).toBe(true);
     expect(isGhostCallToolName('mcp__cindy_ghosts__ghost_call')).toBe(true);
   });
 
   it('认 Codex translator 形态 mcp:<server>:ghost_call(含旧 server 名)——漏了会让 Codex 会话退化成通用 MCP 行', () => {
-    expect(isGhostCallToolName('mcp:cindy:ghost_call')).toBe(true);
-    expect(isGhostCallToolName('mcp:cindy_ghosts:ghost_call')).toBe(true);
+    expect(isGhostCallToolName('mcp:aibert:ghost_call')).toBe(true);
+    expect(isGhostCallToolName('mcp:aibert_ghosts:ghost_call')).toBe(true);
   });
 
   it('不误伤其它工具名', () => {
-    expect(isGhostCallToolName('mcp__cindy__ghost_list')).toBe(false);
-    expect(isGhostCallToolName('mcp:cindy:ghost_list')).toBe(false);
+    expect(isGhostCallToolName('mcp__aibert__ghost_list')).toBe(false);
+    expect(isGhostCallToolName('mcp:aibert:ghost_list')).toBe(false);
     expect(isGhostCallToolName('ghost_call')).toBe(false);
     expect(isGhostCallToolName(undefined)).toBe(false);
     expect(isGhostCallToolName(null)).toBe(false);
@@ -389,12 +389,12 @@ describe('ghost · 清单校验', () => {
     expect(validateGhostManifest({ ...goodManifest(), version: 'v'.repeat(33) }).ok).toBe(false);
   });
 
-  it('minCindyVersion 缺省兼容旧插件，声明时只接受 SemVer', () => {
+  it('minHostVersion 缺省兼容旧插件，声明时只接受 SemVer', () => {
     expect(validateGhostManifest(goodManifest()).ok).toBe(true);
-    const declared = validateGhostManifest({ ...goodManifest(), minCindyVersion: '1.2.3' });
-    expect(declared.ok && declared.manifest.minCindyVersion).toBe('1.2.3');
-    expect(validateGhostManifest({ ...goodManifest(), minCindyVersion: 'v1.2.3' }).ok).toBe(false);
-    expect(validateGhostManifest({ ...goodManifest(), minCindyVersion: '1.2' }).ok).toBe(false);
+    const declared = validateGhostManifest({ ...goodManifest(), minHostVersion: '1.2.3' });
+    expect(declared.ok && declared.manifest.minHostVersion).toBe('1.2.3');
+    expect(validateGhostManifest({ ...goodManifest(), minHostVersion: 'v1.2.3' }).ok).toBe(false);
+    expect(validateGhostManifest({ ...goodManifest(), minHostVersion: '1.2' }).ok).toBe(false);
   });
 
   it('kind 可省略:缺省归一化为 chip(2026-07-12 晚定案,单形态后纯冗余)', () => {
@@ -987,7 +987,7 @@ describe('ghost · 清单校验', () => {
       id: 'localized-labels',
       name: 'Base',
       version: '1.0.0',
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       entry: 'main.js',
       settingsHtml: 'settings.html',
       slots: ['panel', 'main-view', 'network', 'node'],
@@ -1255,7 +1255,7 @@ describe('ghost · Manifest v3 直接能力声明', () => {
   it('规范化为无 slots 的运行时模型，并保留但不授权未知顶层字段', () => {
     const result = validateGhostManifest({
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'direct-helper',
       name: 'Direct Helper',
       version: '1.0.0',
@@ -1286,18 +1286,18 @@ describe('ghost · Manifest v3 直接能力声明', () => {
     );
   });
 
-  it('拒绝 v3 slots、缺 minCindyVersion 和 false 布尔能力，但不设置统一版本下限', () => {
+  it('拒绝 v3 slots、缺 minHostVersion 和 false 布尔能力，但不设置统一版本下限', () => {
     const base = {
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'direct-helper',
       name: 'Direct Helper',
       version: '1.0.0',
       entry: 'main.js',
     };
     expect(validateGhostManifest({ ...base, slots: [] }).ok).toBe(false);
-    expect(validateGhostManifest({ ...base, minCindyVersion: undefined }).ok).toBe(false);
-    expect(validateGhostManifest({ ...base, minCindyVersion: '0.1.60' }).ok).toBe(true);
+    expect(validateGhostManifest({ ...base, minHostVersion: undefined }).ok).toBe(false);
+    expect(validateGhostManifest({ ...base, minHostVersion: '0.1.60' }).ok).toBe(true);
     expect(validateGhostManifest({ ...base, notify: false }).ok).toBe(false);
   });
 
@@ -1317,7 +1317,7 @@ describe('ghost · Manifest v3 直接能力声明', () => {
     const direct = validateGhostManifest({
       ...common,
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       card: {},
       notify: true,
       library: true,
@@ -1993,7 +1993,7 @@ describe('ghost · 芯片型清单(schemaVersion 2)', () => {
     ]);
     const valid = validateGhostManifest({
       ...goodChipManifest(),
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       slots: ['panel', 'main-view'],
       mainView: { title: '工作台', icon: 'globe', html: 'ui/main-view.html' },
     });
@@ -2015,21 +2015,21 @@ describe('ghost · 芯片型清单(schemaVersion 2)', () => {
     expect(
       validateGhostManifest({
         ...goodChipManifest(),
-        minCindyVersion: '1.2.3',
+        minHostVersion: '1.2.3',
         mainView: { html: 'main-view.html' },
       }),
     ).toMatchObject({ ok: false, reason: expect.stringContaining('main-view') });
     expect(
       validateGhostManifest({
         ...goodChipManifest(),
-        minCindyVersion: '1.2.3',
+        minHostVersion: '1.2.3',
         slots: ['panel', 'main-view'],
       }),
     ).toMatchObject({ ok: false, reason: expect.stringContaining('mainView') });
     expect(
       validateGhostManifest({
         ...goodChipManifest(),
-        minCindyVersion: '1.2.3',
+        minHostVersion: '1.2.3',
         slots: ['panel', 'main-view'],
         mainView: { html: '../escape.html' },
       }).ok,
@@ -2037,7 +2037,7 @@ describe('ghost · 芯片型清单(schemaVersion 2)', () => {
     expect(
       validateGhostManifest({
         ...goodChipManifest(),
-        minCindyVersion: '1.2.3',
+        minHostVersion: '1.2.3',
         slots: ['panel', 'main-view'],
         mainView: { html: 'assets/AUX.html' },
       }).ok,
@@ -2045,7 +2045,7 @@ describe('ghost · 芯片型清单(schemaVersion 2)', () => {
     expect(
       validateGhostManifest({
         ...goodChipManifest(),
-        minCindyVersion: '1.2.3',
+        minHostVersion: '1.2.3',
         slots: ['panel', 'main-view'],
         mainView: { html: 'main-view.html', position: 'left' },
       }),
@@ -2053,7 +2053,7 @@ describe('ghost · 芯片型清单(schemaVersion 2)', () => {
     expect(
       validateGhostManifest({
         ...goodChipManifest(),
-        minCindyVersion: '1.2.3',
+        minHostVersion: '1.2.3',
         slots: ['panel', 'main-view'],
         mainView: { html: 'main-view.html', icon: 'plugin' },
       }),
@@ -2061,7 +2061,7 @@ describe('ghost · 芯片型清单(schemaVersion 2)', () => {
     expect(
       validateGhostManifest({
         ...goodChipManifest(),
-        minCindyVersion: '1.2.3',
+        minHostVersion: '1.2.3',
         slots: ['panel', 'main-view'],
         mainView: { html: 'main-view.html', icon: 'globe-2' },
       }),
@@ -2609,7 +2609,7 @@ describe('ghost · panel.position 校验', () => {
   it('mainView.open / side:合法组合保留,open 野值与 open 非 sidebar 时的 side 都拒', () => {
     const withView = (mainView: Record<string, unknown>) => ({
       ...goodChipManifest(),
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       slots: ['panel', 'main-view'],
       mainView: { html: 'main-view.html', ...mainView },
     });
@@ -2642,7 +2642,7 @@ describe('ghost · panel.position 校验', () => {
   it('taskView:合法声明保留并放行入口、本地化标题、作为新增能力;html 缺失或与槽不成对都拒', () => {
     const withTask = (taskView: unknown, slots = ['panel', 'task-view']) => ({
       ...goodChipManifest(),
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       slots,
       taskView,
     });
@@ -2884,7 +2884,7 @@ describe('ghost · 逐项权限清单', () => {
     const next: GhostManifest = {
       ...previous,
       version: '2.0.0',
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       mainView: { title: '工作台', html: 'main-view.html' },
     };
 
@@ -4013,7 +4013,7 @@ describe('ghost · settingsHtml 自绘设置区 + settingsHeight', () => {
     const base = {
       ...goodManifest(),
       schemaVersion,
-      ...(schemaVersion === 3 ? { minCindyVersion: '0.1.0' } : {}),
+      ...(schemaVersion === 3 ? { minHostVersion: '0.1.0' } : {}),
       slots: schemaVersion === 2 ? ['agent'] : undefined,
       panel: undefined,
       agent: { tasks: true },
@@ -4112,7 +4112,7 @@ describe('ghost · settingsHtml 自绘设置区 + settingsHeight', () => {
 
     const mainView = validateGhostManifest({
       ...goodManifest(),
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       slots: ['panel', 'main-view'],
       mainView: { html: 'main-view.html' },
       settingsHtml: 'settings.html',
@@ -4125,7 +4125,7 @@ describe('ghost · settingsHtml 自绘设置区 + settingsHeight', () => {
 
     const sharedEntry = validateGhostManifest({
       ...goodManifest(),
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       slots: ['panel', 'main-view'],
       mainView: { html: 'panel.html' },
       settingsHtml: 'panel.html',
@@ -4289,7 +4289,7 @@ describe('ghost · 2026-07-23 通用能力四件套(session-context / pick / pre
   it('active slots generate permission items; retired slots only round-trip', () => {
     const r = validateGhostManifest({
       ...goodChipManifest(),
-      minCindyVersion: '1.2.3',
+      minHostVersion: '1.2.3',
       slots: [
         'panel',
         'main-view',
@@ -4304,7 +4304,7 @@ describe('ghost · 2026-07-23 通用能力四件套(session-context / pick / pre
     });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.manifest.minCindyVersion).toBe('1.2.3');
+    expect(r.manifest.minHostVersion).toBe('1.2.3');
     expect(ghostContentKeys(r.manifest)).toContain('slotWorkspace');
     expect(ghostContentKeys(r.manifest)).not.toContain('slotIOSSimulator');
     expect(ghostContentKeys(r.manifest)).toContain('mainView');
@@ -4911,7 +4911,7 @@ describe('ghostPermissionProjectionFingerprint', () => {
   it('market cap only allows setup requirement groups to stay identical or be removed', () => {
     const reviewed = validateGhostManifest({
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'setup-helper',
       name: 'Setup helper',
       version: '1.0.0',
@@ -5142,7 +5142,7 @@ describe('ghostPermissionProjectionFingerprint', () => {
   it('真实包的未知 v3 字段只能是市场声明的逐项一致子集', () => {
     const reviewed = validateGhostManifest({
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'future-helper',
       name: 'Future helper',
       version: '1.0.0',
@@ -5152,7 +5152,7 @@ describe('ghostPermissionProjectionFingerprint', () => {
     });
     const same = validateGhostManifest({
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'future-helper',
       name: 'Future helper',
       version: '1.0.0',
@@ -5161,7 +5161,7 @@ describe('ghostPermissionProjectionFingerprint', () => {
     });
     const expanded = validateGhostManifest({
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'future-helper',
       name: 'Future helper',
       version: '1.0.0',
@@ -5170,7 +5170,7 @@ describe('ghostPermissionProjectionFingerprint', () => {
     });
     const undeclared = validateGhostManifest({
       schemaVersion: 3,
-      minCindyVersion: '0.1.61',
+      minHostVersion: '0.1.61',
       id: 'future-helper',
       name: 'Future helper',
       version: '1.0.0',
@@ -5189,7 +5189,7 @@ describe('ghostPermissionProjectionFingerprint', () => {
     const manifest = (binding: Record<string, unknown>) =>
       validateGhostManifest({
         schemaVersion: 3,
-        minCindyVersion: '0.1.61',
+        minHostVersion: '0.1.61',
         id: 'node-secret-helper',
         name: 'Node secret helper',
         version: '1.0.0',
@@ -5276,7 +5276,7 @@ describe('ghostPermissionProjectionFingerprint', () => {
 
 describe('ghost · browserExtension 槽(2026-10-27 浏览器扩展经宿主桥接连接)', () => {
   const base = {
-    schemaVersion: 3, minCindyVersion: '0.1.0', id: 'ext-ghost', name: 'Ext Ghost', version: '1.0.0', entry: 'main.js',
+    schemaVersion: 3, minHostVersion: '0.1.0', id: 'ext-ghost', name: 'Ext Ghost', version: '1.0.0', entry: 'main.js',
   };
   const chromeId = 'a'.repeat(32);
   const edgeId = 'b'.repeat(32);
@@ -5394,7 +5394,7 @@ describe('ghost · browserExtension 槽(2026-10-27 浏览器扩展经宿主桥�
 describe('liveScreen declaration', () => {
   const base = {
     schemaVersion: 3,
-    minCindyVersion: '0.1.116',
+    minHostVersion: '0.1.116',
     id: 'sim',
     name: 'Simulator',
     version: '1.0.0',
@@ -5437,7 +5437,7 @@ describe('liveScreen declaration', () => {
  * - tier：unit。实测耗时：随本文件整体约 1–2s。
  */
 describe('harnesses declaration', () => {
-  const base = { schemaVersion: 3, minCindyVersion: '0.1.61', id: 'dsh', name: 'DSH', version: '1.0.0', entry: 'main.js',
+  const base = { schemaVersion: 3, minHostVersion: '0.1.61', id: 'dsh', name: 'DSH', version: '1.0.0', entry: 'main.js',
     node: { entry: 'worker.js', protocol: 'json-rpc-stdio', entries: ['engine.js', 'other.js'] } };
   const harness = { id: 'dsh', name: 'DeepSeek Harness', protocol: 'acp', entry: 'engine.js' };
 
@@ -5509,7 +5509,7 @@ describe('ghost · readme 详细介绍声明', () => {
  */
 it('lists fileOpener as its own permission, caps it to reviewed extensions and keeps old installs usable', () => {
   const base = {
-    schemaVersion: 3, minCindyVersion: '0.1.145', id: 'office', name: 'Office', version: '1.0.0', kind: 'chip',
+    schemaVersion: 3, minHostVersion: '0.1.145', id: 'office', name: 'Office', version: '1.0.0', kind: 'chip',
     entry: 'main.js', node: { entry: 'node/worker.cjs', protocol: 'json-rpc-stdio' },
   };
   const reviewed = validateGhostManifest({ ...base, fileOpener: { extensions: ['.docx', '.xlsx'] } });

@@ -15,7 +15,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-import { EmbeddingClient, EmbeddingError } from '@cindy/embedding-client';
+import { EmbeddingClient, EmbeddingError } from '@aibert/embedding-client';
 
 /** 造一个回固定维度的假网关;返回抓到的每次请求体供断言。 */
 function harness(dim = 4) {

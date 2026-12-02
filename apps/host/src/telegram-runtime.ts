@@ -2,12 +2,12 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { and, eq, isNull } from 'drizzle-orm';
 import { dataOwnerStorageKey } from '../../desktop/src/main/appSessionState.js';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { createMainI18n } from '../../desktop/src/main/i18n.js';
 import { captureDataOwnerBroadcastScope } from '../../desktop/src/main/device-link/broadcast-tap.js';
-import { createIntegrationCache } from '../../desktop/src/main/cindy-media/integrationCacheCore.js';
-import { createTaskImageDelivery } from '../../desktop/src/main/cindy-media/taskImageDeliveryCore.js';
-import { pinBlob } from '../../desktop/src/main/cindy-media/ledger.js';
+import { createIntegrationCache } from '../../desktop/src/main/local-media/integrationCacheCore.js';
+import { createTaskImageDelivery } from '../../desktop/src/main/local-media/taskImageDeliveryCore.js';
+import { pinBlob } from '../../desktop/src/main/local-media/ledger.js';
 import { createImageCacheStore } from '../../desktop/src/main/imageCacheStore.js';
 import {
   activateImAccountBoundary, captureImAccountGeneration, deactivateImAccountBoundary,

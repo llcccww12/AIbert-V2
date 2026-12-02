@@ -6,7 +6,7 @@ import {
   noteGhostCardTaskUserMessage,
   onGhostCardTaskArchiveRequest,
   takeGhostCardTaskSeen,
-} from '@/cindy-brain/ghostCardTaskArchive';
+} from '@/plugin-runtime/ghostCardTaskArchive';
 import { useTaskPrArchiveEligibility } from '@/contexts/PrRefsContext';
 import { getDraftPresence } from '@/lib/composerDraftStore';
 import { loadConfirmedActiveBoundScheduleNames } from '@/features/scheduler/lib/archiveScheduleWarning';

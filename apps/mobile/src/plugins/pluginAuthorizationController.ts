@@ -21,7 +21,7 @@ import {
   type PluginOauthAction,
   type PluginSecretPresentation,
   type PluginConnectionPresentation,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { MobileOauthBox, type PluginOauthCrypto } from "./pluginOauthCrypto";
 const object = (v: unknown): Record<string, unknown> => {
   if (!v || typeof v !== "object" || Array.isArray(v))

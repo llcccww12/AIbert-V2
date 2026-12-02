@@ -2,7 +2,7 @@ import type { AutomationScheduleSessionInfo } from '../../cc-agent/lib/automatio
 import type { ScheduleSidebarIndexRun } from './scheduleSidebarIndexRuns';
 import { isUnreadFailedScheduleRun, isUnreadScheduleRun } from './runUnread';
 import { compareFailedScheduleRuns } from './failedScheduleDismissal';
-import { activeScheduleFailures, readPrCheckDiagnosis } from '@cindy/maker-shared/schedule-model';
+import { activeScheduleFailures, readPrCheckDiagnosis } from '@aibert/maker-shared/schedule-model';
 
 /** Local and remote snapshots have the same unread projection. */
 export function projectScheduleSidebarIndex(

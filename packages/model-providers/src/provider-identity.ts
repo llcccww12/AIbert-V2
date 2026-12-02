@@ -62,7 +62,7 @@ export function isOrganizationManagedProvider(
  * which of them carries a model-group Auto and may move it between them; user-added
  * connections never take part.
  */
-export function isCindyDistributedProvider(
+export function isAIbertDistributedProvider(
   provider: Pick<Provider, 'id' | 'source'> | null | undefined,
 ): boolean {
   return (provider?.source === 'builtin' && provider.id === 'xd') || isOrganizationManagedProvider(provider);
@@ -72,6 +72,6 @@ export function isCindyDistributedProvider(
  * Cindy Auto, recognized by model id alone: the preset `auto` or a model-group Auto
  * (`auto/<groupId>`). The server routes it upstream and may move it between Cindy sources.
  */
-export function isCindyAutoModelId(modelId: string): boolean {
+export function isAIbertAutoModelId(modelId: string): boolean {
   return modelId === 'auto' || (modelId.startsWith('auto/') && modelId.length > 'auto/'.length);
 }

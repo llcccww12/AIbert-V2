@@ -9,7 +9,7 @@
  *   （关链走控制通道时越过了它们，推送被对方丢掉、订阅在关链之后才处理）。
  * - tier：unit，内存里的字节，默认按 1、5、64、3 字节轮流拆开喂。 */
 import { afterEach, expect, it, vi } from 'vitest';
-import { REMOTE_DESKTOP_CHANNEL } from '@cindy/device-link';
+import { REMOTE_DESKTOP_CHANNEL } from '@aibert/device-link';
 import { SessionLanes, type SessionLane } from '../session/lanes.js';
 import { agentNetRequestLane } from '../session/sessionLinks.js';
 import { base64Codec, type Base64Platform } from '../session/binarySegments.js';

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEVICE_LINK_CAPABILITY_BACKGROUND_LINK_V1 } from '@cindy/device-link';
+import { DEVICE_LINK_CAPABILITY_BACKGROUND_LINK_V1 } from '@aibert/device-link';
 
 import { assertBackgroundLinkAccepted, linkOpenCapabilities } from '../backgroundLink';
 

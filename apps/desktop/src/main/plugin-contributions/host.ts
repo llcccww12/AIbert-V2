@@ -28,7 +28,7 @@ import {
 } from '../../shared/pluginIdentity.js';
 import { ownerScopedUserDataPath } from '../appSessionState.js';
 import { isPassiveSharedUserDataInstance, onAuthStateChange } from '../authManager.js';
-import { getGhostManager } from '../cindy-brain/index.js';
+import { getGhostManager } from '../plugin-runtime/index.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
 import { onQuit } from '../lifecycle.js';
 import { putLocalFile } from '../plugin-publisher/putObject.js';

@@ -1,4 +1,4 @@
-import { REMOTE_RESOURCE_GET_CHANNEL } from '@cindy/device-link';
+import { REMOTE_RESOURCE_GET_CHANNEL } from '@aibert/device-link';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SupportedLocale } from '../../../shared/locale';

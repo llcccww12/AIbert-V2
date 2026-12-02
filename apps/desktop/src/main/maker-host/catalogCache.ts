@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { promises as fsp } from 'node:fs';
 import path from 'node:path';
-import { parseCatalog, decideModelRegistrySnapshot } from '@cindy/model-providers';
+import { parseCatalog, decideModelRegistrySnapshot } from '@aibert/model-providers';
 
 /** Endpoint-scoped last-known-good catalog, shared by graphical and Node launchers. */
 export function createCatalogCache(getUserDataDir: () => string) {

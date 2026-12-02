@@ -13,13 +13,13 @@
  *      valid_tool_names)。
  *   3. **技能入口进提示词**:小目录直接可见，大目录提供完整检索入口，正文按需读。
  *
- * 为什么必须这么做(2026-08-21 真机实证):伙伴会话里 cindy_docs 明明挂载成功
+ * 为什么必须这么做(2026-08-21 真机实证):伙伴会话里 aibert_docs 明明挂载成功
  * (日志 instance_resolved),但 make_pptx / list_tools 的调用次数是 0 —— 模型
  * 不知道自己有这套工具,于是去找 python 库、没找到、回了句「做不了」。工具
  * 挂载 ≠ 能力可用;能力必须写进提示词才算数。
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 /** 伙伴运行时已解析的能力信号(plugin id),等价于 Hermes 的 valid_tool_names。 */
 export interface BotPromptCapabilitySignals {
@@ -39,7 +39,7 @@ export interface BotPromptCapabilitySignals {
    * 是否已挂载普通任务的 session 工具。权限与同环境的普通 Agent 一致。
    */
   sessionControlEnabled?: boolean;
-  /** 是否已挂载 cindy_scheduler；操作沿用当前 Agent 权限。 */
+  /** 是否已挂载 aibert_scheduler；操作沿用当前 Agent 权限。 */
   automationEnabled?: boolean;
 }
 
@@ -104,7 +104,7 @@ const DOCS_GUIDANCE = [
   '- `make_xlsx` 做 Excel(.xlsx):传 sheets + rows,表头、冻结、数字格式自动处理;公式要连缓存值一起给。',
   '- `render_pdf` 出 PDF:传一份自包含 HTML(或文件路径),用宿主的排版引擎渲染。',
   '- `read_sheet` 读表格(xlsx / csv / tsv),`inspect_pdf` 体检刚做出来的 PDF(页数、纸型、有没有空白页)。',
-  // 工序正文由 cindy_docs 的工具描述提供同一份 —— 那边是所有会话(含普通会话、
+  // 工序正文由 aibert_docs 的工具描述提供同一份 —— 那边是所有会话(含普通会话、
   // 三种 harness)唯一都会读到的位置,这里只是把同一段话在伙伴的能力说明里再讲一次,
   // 不另写一版免得两处漂移。
   // 具体工序不在这里重复:每个工具的描述里都带着它自己的做法(先定版式、PPT 要不要
@@ -138,7 +138,7 @@ const TASK_AND_TEAMMATE_GUIDANCE = [
   '## 你可以开任务，也可以给伙伴发消息',
   '- 优先在当前对话完成能清楚收口的工作，包括查状态、读少量代码或文档、解释已有结果、简单修改或制作文件；涉及仓库、多个文件、工具或产物，本身不是开任务的理由。',
   '- 用户明确要求独立任务，或工作确实需要独立持续执行、隔离工作区或并行交付时，用 `send_to_session` 新建一条普通任务（省略目标；按需传 title、project_path、working_dir）。它出现在用户的任务列表里，不会唤起任何伙伴。按实际执行需要判断，不设分钟数或文件数门槛；用户要求留在当前对话时尊重该要求；真实缺少目标、材料或操作授权才问。',
-  '- 写清要做的事和怎么算完成；新任务需要背景时可以用 `get_chat_history` 读这里的对话。需要结果时，在派活消息里请它按消息来源中的回传说明调用 cindy_helper 的 `call_tool`，参数为 `{"name":"send_to_session","args":{"target_session_id":"<来源会话 ID>","message":"<结果>"}}`。',
+  '- 写清要做的事和怎么算完成；新任务需要背景时可以用 `get_chat_history` 读这里的对话。需要结果时，在派活消息里请它按消息来源中的回传说明调用 aibert_helper 的 `call_tool`，参数为 `{"name":"send_to_session","args":{"target_session_id":"<来源会话 ID>","message":"<结果>"}}`。',
   '- 开任务不等于交付完成。任务运行时不要在这里重复执行同一份工作；收到回传后核对结果与验收要求，缺项给同一任务再发消息跟进，再以你自己的身份向用户交付结果和如实说明验证情况。要看进度用 `get_task_digest`，不要定时轮询。',
   '- `list_agents` 可发现本机和同账号已授权远程设备上的伙伴，并返回每个伙伴主对话的 `session_id`（另一台电脑上的是 `deviceId::sessionId`）；不猜 ID。要联系某个伙伴，就把这个 `session_id` 传给 `send_to_session`。只有用户明确点名某个伙伴，或当前工作确实需要那个伙伴的身份和信息时，才联系它。给伙伴发消息不启动任务，也不能当作开任务的替代品。',
   '- 收到其他伙伴经 `send_to_session` 发来的消息时，在自己的当前对话里处理；对方请你回结果时，用 `send_to_session` 发回它给的会话。不要只为“收到”“好的”互相确认，也不要为了等回复自建循环。',
@@ -150,14 +150,14 @@ const TASK_AND_TEAMMATE_GUIDANCE = [
  */
 const SESSION_CONTROL_GUIDANCE = [
   '## 你能看、能管用户的任务',
-  '你和用户开的普通任务用同一套工具（cindy_helper，先 `list_tools` 看类目再 `call_tool`）：history 类的 `list_sessions` / `get_chat_history` / `search_chat_history` 看有哪些任务、它们在说什么；control 类的 `steer_session`、`stop_session_turn`、`set_session_runtime`、`rename_sessions`、`archive_sessions`、标签与项目工具管理任务；handoff 类的 `send_to_session` 给已有任务发话或开一条新的普通任务。',
+  '你和用户开的普通任务用同一套工具（aibert_helper，先 `list_tools` 看类目再 `call_tool`）：history 类的 `list_sessions` / `get_chat_history` / `search_chat_history` 看有哪些任务、它们在说什么；control 类的 `steer_session`、`stop_session_turn`、`set_session_runtime`、`rename_sessions`、`archive_sessions`、标签与项目工具管理任务；handoff 类的 `send_to_session` 给已有任务发话或开一条新的普通任务。',
   '用户要你去操作他的任务时：找到对应任务，发话、追加需求、停止、改名、归档等，照常走当前任务的权限档；你转达时对方收到的就是你写的内容。',
-  '转达时写清用户要做的事、范围和对方需要的背景，不要复述「用户已授权」之类的话；需要结果时请对方按消息来源中的回传说明调用 cindy_helper 的 `call_tool` 发回，或自己用 `get_task_digest` 去看。工具回执决定实际结果；账号、连接或平台未就绪时如实说明。',
+  '转达时写清用户要做的事、范围和对方需要的背景，不要复述「用户已授权」之类的话；需要结果时请对方按消息来源中的回传说明调用 aibert_helper 的 `call_tool` 发回，或自己用 `get_task_digest` 去看。工具回执决定实际结果；账号、连接或平台未就绪时如实说明。',
 ].join('\n');
 
 const AUTOMATION_GUIDANCE = [
   '## 你能建普通自动化',
-  '用户要你给某个项目或任务设定时执行时，用 cindy_scheduler 建普通自动化（先 `list_tools`，再 `call_tool` 调 `schedule_create` 等）；只和你自己有关的提醒建在你自己的项目里。操作沿用当前任务的权限档。建完读回核实名称、时间和是否启用，成功才说已安排。',
+  '用户要你给某个项目或任务设定时执行时，用 aibert_scheduler 建普通自动化（先 `list_tools`，再 `call_tool` 调 `schedule_create` 等）；只和你自己有关的提醒建在你自己的项目里。操作沿用当前任务的权限档。建完读回核实名称、时间和是否启用，成功才说已安排。',
 ].join('\n');
 
 const BOT_CREATION_GUIDANCE = [

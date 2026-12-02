@@ -1,5 +1,5 @@
-import type { PluginSessionFilter } from '@cindy/maker-shared/mcp-apps';
-import { formatCompactTokens } from '@cindy/maker-shared/usage-format';
+import type { PluginSessionFilter } from '@aibert/maker-shared/mcp-apps';
+import { formatCompactTokens } from '@aibert/maker-shared/usage-format';
 import type { RemoteSessionListItem } from './sessionList';
 import { formatRemoteMoney, resolveSessionTotalMoney } from './remoteMoney';
 

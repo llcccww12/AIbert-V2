@@ -540,7 +540,7 @@ Desktop「设置 → 模型供应商」的左栏(2026-10-08 用户裁决)：
    受邀者电脑上的 Cindy 较旧时没有）：本机、内网与云 metadata 地址须受邀者在确认卡上批准，跳到其他网站
    时交回 Agent 重新调用；联网搜索由模型服务方执行，保持可用。同账号远程供应商不受影响。
    实现：Claude Code 用 SDK `tools` 白名单，Codex 按功能清单关闭白名单之外的功能，Pi 只放行 Cindy
-   扩展注册的工具（`packages/maker-core/src/agents/{shared/device-hosted,codex/device-hosted-guest,pi/cindy-bridge-source}.ts`）；
+   扩展注册的工具（`packages/maker-core/src/agents/{shared/device-hosted,codex/device-hosted-guest,pi/aibert-bridge-source}.ts`）；
    受邀者电脑上的 WebFetch 见 `apps/desktop/src/main/remote-agent/executor/webFetch.ts`。
    Codex 受邀者的独立进程在 spawn 阶段就不注入分享者的 Cindy MCP、对应凭证或本机浏览器 companion，
    避免启动前的 MCP 清单检查等待无关的本机服务；受邀者的工具仍在线程创建时经隧道接入。

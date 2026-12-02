@@ -1,5 +1,5 @@
 import { net } from 'electron';
-import { readFile as readMedia, supportedMime } from '../cindy-media/blobStore.desktop.js';
+import { readFile as readMedia, supportedMime } from '../local-media/blobStore.desktop.js';
 import { captureRemoteMediaCacheValidity, chatMediaPersistentCache, remoteMediaCacheGeneration } from '../device-link/remoteMediaPersistentCache.js';
 import { isTransientGetTransportReset } from './chatServerTransport.js';
 import { createChatMediaCore } from './chatServerMediaCore.js';

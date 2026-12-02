@@ -39,17 +39,17 @@ import { closeTab, getBucket, importTabSnapshot } from '@/features/right-sidebar
 import { getGlobalTabs, type PluginViewTabState } from '@/features/right-sidebar/globalTabs';
 import { WindowControls } from '@/components/title-bar/WindowControls';
 import { ChromeIconButton } from '@/components/title-bar/ChromeIconButton';
-import { readPluginUiEntries, PluginUiSlotControls } from '@/cindy-brain/PluginUiContributions';
+import { readPluginUiEntries, PluginUiSlotControls } from '@/plugin-runtime/PluginUiContributions';
 import { useAppShortcut } from '@/hooks/useAppShortcut';
 import { useCloseShortcutShellOwner } from '@/hooks/useCloseWindowShortcut';
 import { useLocale } from '@/hooks/useLocale';
 import { createLogger } from '@/lib/logger';
 import { makerChatStore } from '@/lib/makerChatStore';
-import { GhostMediaLightboxHost } from '@/cindy-brain/GhostMediaLightboxHost';
+import { GhostMediaLightboxHost } from '@/plugin-runtime/GhostMediaLightboxHost';
 import {
   ensureGhostPanelsRegistered,
   useGhostPanelsSync,
-} from '@/cindy-brain/ghostPanels';
+} from '@/plugin-runtime/ghostPanels';
 
 const log = createLogger('SidebarWindowLayout');
 

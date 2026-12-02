@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { SetupSnapshotRequest } from '@cindy/device-link';
+import type { SetupSnapshotRequest } from '@aibert/device-link';
 
 import {
   createSetupMigrationService,

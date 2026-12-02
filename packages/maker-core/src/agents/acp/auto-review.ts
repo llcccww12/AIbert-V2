@@ -1,8 +1,8 @@
 /**
- * ACP tool-call classification and normalization for Cindy Auto-Review and MCP approval policy.
+ * ACP tool-call classification and normalization for AIbert Auto-Review and MCP approval policy.
  *
  * Keeps external ACP harnesses aligned with Claude Code, Codex, and Pi:
- * - Mounted Cindy MCP tools are matched strictly by delimited server prefix (longest match wins),
+ * - Mounted AIbert MCP tools are matched strictly by delimited server prefix (longest match wins),
  *   never by ambiguous single-underscore prefixes that an unmounted server could spoof.
  * - Native ACP tool calls (`execute`, `edit`, `delete`, `move`, `read`, `search`, `fetch`, `other`)
  *   translate into normalized `ReviewableAction` values with realpath verification for local writes
@@ -42,13 +42,13 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Resolves an ACP tool call to a mounted Cindy MCP server for approval policy lookup.
+ * Resolves an ACP tool call to a mounted AIbert MCP server for approval policy lookup.
  *
  * Strictly checks `toolCall.name` when present (falling back to `toolCall.title` only when
  * `name` is absent), and matches only unambiguously delimited formats (`mcp__<server>__<tool>`,
  * `mcp:<server>:<tool>`, and `<server>___<tool>`) against `acceptedMcpServers` (longest first).
  * Single-underscore `mcp_<server>_<tool>` is intentionally excluded here because an unmounted
- * server named `cindy_browser_evil` would collide with trusted `cindy_browser`.
+ * server named `aibert_browser_evil` would collide with trusted `aibert_browser`.
  */
 export function resolveAcpMcpApprovalTarget(
   toolCall: Pick<AcpToolCallFields, 'name' | 'title'>,
@@ -127,7 +127,7 @@ export interface NormalizeAcpToolCallContext {
 }
 
 /**
- * Translates an ACP `session/request_permission` tool call into a Cindy `ReviewableAction`.
+ * Translates an ACP `session/request_permission` tool call into a AIbert `ReviewableAction`.
  */
 export async function normalizeAcpToolCallForAutoReview(
   ctx: NormalizeAcpToolCallContext,

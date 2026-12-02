@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { isSensitiveCredentialPath } from '@cindy/maker-core';
+import { isSensitiveCredentialPath } from '@aibert/maker-core';
 import { diffLines, diffWordsWithSpace } from 'diff';
 
 export interface ExecutorPathAlias {

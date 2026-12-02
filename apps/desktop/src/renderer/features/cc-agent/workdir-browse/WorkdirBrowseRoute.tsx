@@ -53,8 +53,8 @@ import { isAgentIslandSupported } from '@/hooks/useAgentIslandSettings';
 import { resolveAgentIslandVisibleSessionIdForWorkdirBrowseRail } from '@/lib/agentIslandVisibleSessionRoute';
 import type { AgentKind } from '@/lib/ccAgent.types';
 import { CCAgentSessionView } from '../CCAgentSessionView';
-import { CindyMakeSessionGate } from '../CindyMakeSessionGate';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
+import { AIbertMakeSessionGate } from '../AIbertMakeSessionGate';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import {
   comparePinnedByStatusThenPinnedDesc,
   compareSessionsByStatusThenSortTimeDesc,
@@ -86,9 +86,9 @@ export function WorkdirBrowseRoute() {
   const [searchParams] = useSearchParams();
   const requestedDeviceId = searchParams.get('device');
   return (
-    <CindyMakeSessionGate sessionId={sessionId}>
+    <AIbertMakeSessionGate sessionId={sessionId}>
       <WorkdirBrowseContent key={requestedDeviceId} requestedDeviceId={requestedDeviceId} />
-    </CindyMakeSessionGate>
+    </AIbertMakeSessionGate>
   );
 }
 
@@ -169,7 +169,7 @@ function WorkdirBrowseContent({ requestedDeviceId }: { requestedDeviceId: string
       (s) =>
         projectIdentityKeyForSession(s) === currentProjectKey &&
         s.status === 'active' &&
-        (CINDY_MAKE_ENABLED || !isCindyMakeSource(s.source)) &&
+        (CINDY_MAKE_ENABLED || !isAIbertMakeSource(s.source)) &&
         !isOrcaWorkerSession(s),
     );
     return list.slice().sort((a, b) => {

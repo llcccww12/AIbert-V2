@@ -1,4 +1,4 @@
-import type { RemoteActionDescriptor, RemoteActionField, RemoteResourceBlock, RemoteText } from '@cindy/device-link';
+import type { RemoteActionDescriptor, RemoteActionField, RemoteResourceBlock, RemoteText } from '@aibert/device-link';
 
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;

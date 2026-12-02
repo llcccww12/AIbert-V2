@@ -13,7 +13,7 @@ import {
   agentDeviceFavoriteSource,
   MODEL_FAVORITE_TEXT_MAX_LENGTH,
   parseModelFavorites,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { ModelFavoritesHostApi } from '../../shared/modelFavoritesSync';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import {

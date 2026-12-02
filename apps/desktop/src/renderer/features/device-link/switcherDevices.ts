@@ -17,8 +17,8 @@ import { deviceDisplayName } from '@/lib/deviceName';
  */
 
 import type { RemoteDeviceSummary } from './remoteProjectsStore';
-import { isSharedTaskPeer } from '@cindy/device-link';
-import { compareDevicesByName, isCindyApp, isMobilePlatform } from '@cindy/maker-shared/device-list';
+import { isSharedTaskPeer } from '@aibert/device-link';
+import { compareDevicesByName, isAIbertApp, isMobilePlatform } from '@aibert/maker-shared/device-list';
 
 export type DeviceConnectionStatus = 'connected' | 'connecting' | 'rejected';
 
@@ -67,7 +67,7 @@ export function buildSwitcherDevices({
       continue;
     }
     // 手机和非 Cindy App 仅作为控制端,不进电脑列表(即便自报 remoteControlEnabled=true)。
-    if (!isCindyApp(d.app) || isMobilePlatform(d.platform)) {
+    if (!isAIbertApp(d.app) || isMobilePlatform(d.platform)) {
       controllerOnlyIds.add(d.deviceId);
       continue;
     }

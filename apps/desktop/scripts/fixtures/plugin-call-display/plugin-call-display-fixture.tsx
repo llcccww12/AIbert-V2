@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { HistoryViewController, mapHistoryViewMessages, projectHistoryView } from '@cindy/maker-shared/message-window';
+import { HistoryViewController, mapHistoryViewMessages, projectHistoryView } from '@aibert/maker-shared/message-window';
 import { mountPage, subscription } from '../../ui-page/harness';
 import { MessageStream } from '../../../src/renderer/components/chat/MessageStream';
 import { Button } from '../../../src/renderer/components/ui/button';
 import {
   commandDirectiveSegments,
   mentionDirectiveSegments,
-} from '../../../src/renderer/cindy-brain/ghostCommand';
+} from '../../../src/renderer/plugin-runtime/ghostCommand';
 import type { ChatMessage, HistoryChatMessage } from '../../../src/renderer/lib/makerChatStore';
 // Original plugin artwork, copied unchanged from the plugin source assets.
 import feishuIcon from './assets/feishu.png';
@@ -40,7 +40,7 @@ function HistoryHandoffSubject({ mode }: { mode: string }) {
     const turn = (id: string): ChatMessage[] => [
       message(id, 'user', '查询 GitHub 任务。'),
       ...(mode === 'history-steer' ? [{ ...message(`${id}-steer`, 'user', '也查看尚未完成的任务。'), delivery: 'steer' as const }] : []),
-      { ...message(`${id}-call`, 'tool_use'), toolName: 'mcp__cindy__ghost_call', toolUseId: `${id}-call`,
+      { ...message(`${id}-call`, 'tool_use'), toolName: 'mcp__aibert__ghost_call', toolUseId: `${id}-call`,
         toolInput: { ghost_id: 'cindy-github', namespace: null, tool: 'list_issues' }, replyToClientId: mode === 'history-steer' ? `${id}-steer` : id },
       { ...message(`${id}-result`, 'tool_result', '{"ok":true}'), toolUseId: `${id}-call` },
       { ...message(`${id}-final`, 'assistant', '查询已完成。'), turnCompleted: true, replyToClientId: mode === 'history-steer' ? `${id}-steer` : id },
@@ -111,7 +111,7 @@ function Subject({ mode }: { mode: string }) {
     message('ask', 'user', body),
     ...(mode === 'selection' ? [] : [{
       ...message('call', 'tool_use'),
-      toolName: 'mcp__cindy__ghost_call',
+      toolName: 'mcp__aibert__ghost_call',
       toolUseId: 'call',
       toolInput: {
         ghost_id: mode === 'default' || mode === 'interrupted' ? 'cindy-github' : 'xd-feishu',
@@ -121,7 +121,7 @@ function Subject({ mode }: { mode: string }) {
       },
     }]),
     ...(multi ? [{
-      ...message('github-call', 'tool_use'), toolName: 'mcp:cindy:ghost_call', toolUseId: 'github-call',
+      ...message('github-call', 'tool_use'), toolName: 'mcp:aibert:ghost_call', toolUseId: 'github-call',
       toolInput: { ghost_id: 'cindy-github', namespace: null, tool: 'list_issues', args: {} },
     }] : []),
     ...(stage >= 1

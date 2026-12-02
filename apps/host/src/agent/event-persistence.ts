@@ -16,7 +16,7 @@ import {
   extractMessagePreview,
 } from "../../../desktop/src/main/localDb/mapper.js";
 import { latestVisiblePreviewRow } from "../../../desktop/src/main/localDb/latestMessageText.js";
-import { removeSessionAttachmentRefIfUnreferencedByLiveMessage } from "../../../desktop/src/main/cindy-media/ledger.js";
+import { removeSessionAttachmentRefIfUnreferencedByLiveMessage } from "../../../desktop/src/main/local-media/ledger.js";
 import {
   writeMessageContentRow,
   rollbackAssistantMessageRow,
@@ -32,7 +32,7 @@ import {
   hostChatAttachments,
   materializeHostToolMedia,
 } from "../media-store.js";
-import type { AgentEvent, Session } from "@cindy/maker-core";
+import type { AgentEvent, Session } from "@aibert/maker-core";
 import type { AgentMeta } from "../../../desktop/src/renderer/lib/ccAgent.types.js";
 
 /** Node presentation and IO around the SAME message event reducer as Desktop. */

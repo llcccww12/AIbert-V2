@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { UpdateChannel } from '@cindy/maker-shared/update-channel';
+import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 
 import {
   hydrateCanaryChannel,

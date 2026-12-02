@@ -459,7 +459,7 @@ test("client CI no longer builds model-access protocol for consumers", () => {
 		path.join(ROOT, ".github", "workflows", "ci.yml"),
 		"utf8",
 	).replace(/\r\n/g, "\n");
-	assert.doesNotMatch(workflow, /pnpm --filter @cindy\/model-access-protocol build/);
+	assert.doesNotMatch(workflow, /pnpm --filter @aibert\/model-access-protocol build/);
 });
 
 test("help groups copyable desktop, binary, and Mobile workflows", async () => {
@@ -681,9 +681,9 @@ test("validateManifestCoverage fails when a pnpm workspace is missing", () => {
 test("discoverTestFiles ignores generated and nested non-workspace directories", () => {
 	const files = [
 		"packages/orca-workflow/src/__tests__/orca-bridge-mcp.test.ts",
-		"packages/orca-workflow/node_modules/@cindy/maker-core/src/session.test.ts",
+		"packages/orca-workflow/node_modules/@aibert/maker-core/src/session.test.ts",
 		"apps/server/release/src/__tests__/ignored.test.ts",
-		"apps/desktop/cindy-updater/src/__tests__/ignored.test.ts",
+		"apps/desktop/desktop-updater/src/__tests__/ignored.test.ts",
 		"apps/server/src/__tests__/services/oss.spec.ts",
 		"packages/generated/src/__tests__/ignored.test.ts",
 		"apps/desktop/src/renderer/__tests__/automationGeneratedSessions.test.ts",
@@ -1058,7 +1058,7 @@ test("desktop guard selects source-contract tests only", () => {
 			"apps/desktop/src/main/__tests__/directSessionSendGuard.test.ts",
 			"apps/desktop/src/main/__tests__/makerSendToSessionOrdering.test.ts",
 			"apps/desktop/src/main/__tests__/authCaptchaIpcSecurity.test.ts",
-			"apps/desktop/src/main/cindy-brain/__tests__/ghostIpcSenderTrust.test.ts",
+			"apps/desktop/src/main/plugin-runtime/__tests__/ghostIpcSenderTrust.test.ts",
 			"apps/desktop/src/main/__tests__/lifecycle.test.ts",
 			"apps/desktop/src/main/localDb/ipc/messages.test.ts",
 		]),
@@ -1067,7 +1067,7 @@ test("desktop guard selects source-contract tests only", () => {
 			"apps/desktop/src/main/__tests__/directSessionSendGuard.test.ts",
 			"apps/desktop/src/main/__tests__/makerSendToSessionOrdering.test.ts",
 			"apps/desktop/src/main/__tests__/authCaptchaIpcSecurity.test.ts",
-			"apps/desktop/src/main/cindy-brain/__tests__/ghostIpcSenderTrust.test.ts",
+			"apps/desktop/src/main/plugin-runtime/__tests__/ghostIpcSenderTrust.test.ts",
 		],
 	);
 });
@@ -1372,14 +1372,14 @@ test("parseCliOptions supports workspace include and exclude selectors", () => {
 			"--workspace",
 			"desktop,apps/server",
 			"--workspace",
-			"@cindy/maker-core",
+			"@aibert/maker-core",
 			"--exclude-workspace",
 			"packages/orca-workflow",
 		]),
 		{
 			all: false,
 			tier: "unit",
-			workspaces: ["desktop", "apps/server", "@cindy/maker-core"],
+			workspaces: ["desktop", "apps/server", "@aibert/maker-core"],
 			excludeWorkspaces: ["packages/orca-workflow"],
 			workspaceConcurrency: undefined,
 			lock: false,

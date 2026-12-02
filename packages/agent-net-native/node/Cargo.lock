@@ -44,7 +44,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
-name = "cindy-agent-net-native"
+name = "aibert-agent-net-native"
 version = "0.0.0"
 dependencies = [
  "agent-net-core",
@@ -56,10 +56,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "cindy-agent-net-node"
+name = "aibert-agent-net-node"
 version = "0.0.0"
 dependencies = [
- "cindy-agent-net-native",
+ "aibert-agent-net-native",
  "napi",
  "napi-build",
  "napi-derive",

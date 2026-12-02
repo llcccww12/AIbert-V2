@@ -1,4 +1,4 @@
-import type { EngineKind } from '@cindy/maker-core';
+import type { EngineKind } from '@aibert/maker-core';
 
 import { beginTurnChangeSet, finalizeTurnChangeSet, waitForTurnChangeSetSeal } from './store.js';
 

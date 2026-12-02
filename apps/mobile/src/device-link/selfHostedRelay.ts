@@ -2,10 +2,10 @@
  * 手机的自建中转设置(docs/self-hosted-relay-plan.md §5.2、§5.3)。
  *
  * 按 Cindy 账号保存:
- * - 非秘密设置在 AsyncStorage `cindy.mobile.self-hosted-relay.v2.<账号 key>`:没有这条 = 官方中转;
+ * - 非秘密设置在 AsyncStorage `aibert.mobile.self-hosted-relay.v2.<账号 key>`:没有这条 = 官方中转;
  *   有 = `{ mode: 'self-hosted', relayId, name, baseUrl, role, deviceId, ownerPublicKey }`。
  * - 中转设备凭证与本机签名密钥种子(§16)作为一个 JSON `{ credential, seed }` 存在安全存储
- *   `cindy.selfHostedRelay.credential.v2.<账号 key 的 SHA-256 前 32 位>`,`WHEN_UNLOCKED_THIS_DEVICE_ONLY`:
+ *   `aibert.selfHostedRelay.credential.v2.<账号 key 的 SHA-256 前 32 位>`,`WHEN_UNLOCKED_THIS_DEVICE_ONLY`:
  *   不随备份迁到别的手机,也不进日志与诊断。
  * - v1(设备签名之前)的条目没有签名密钥,电脑不再接受这台手机发出的未签名消息:读到时按官方中转处理,
  *   并尽力删除,用户需要重新加入。
@@ -18,7 +18,7 @@ import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { sha256 } from '@noble/hashes/sha256';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
-import { isRelayPublicKey, normalizeRelayBaseUrl, type RelayFetch } from '@cindy/device-link';
+import { isRelayPublicKey, normalizeRelayBaseUrl, type RelayFetch } from '@aibert/device-link';
 
 import {
   getMobileAuthOwner,
@@ -39,11 +39,11 @@ import {
   type SelfHostedRelayRoute,
 } from './selfHostedRelayRouting';
 
-const CONFIG_PREFIX = 'cindy.mobile.self-hosted-relay.v2.';
+const CONFIG_PREFIX = 'aibert.mobile.self-hosted-relay.v2.';
 // SecureStore 的 key 只允许 [A-Za-z0-9._-];账号 key 是 JSON,取哈希。
-const SECRETS_PREFIX = 'cindy.selfHostedRelay.credential.v2.';
-const LEGACY_CONFIG_PREFIX = 'cindy.mobile.self-hosted-relay.v1.';
-const LEGACY_CREDENTIAL_PREFIX = 'cindy.selfHostedRelay.credential.v1.';
+const SECRETS_PREFIX = 'aibert.selfHostedRelay.credential.v2.';
+const LEGACY_CONFIG_PREFIX = 'aibert.mobile.self-hosted-relay.v1.';
+const LEGACY_CREDENTIAL_PREFIX = 'aibert.selfHostedRelay.credential.v1.';
 const SEED_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const LEAVE_TIMEOUT_MS = 5_000;
 

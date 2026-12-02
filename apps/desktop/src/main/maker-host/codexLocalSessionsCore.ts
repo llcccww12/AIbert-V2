@@ -23,14 +23,14 @@ import { parseCodexConfigToml as parseToml } from './codex-config-toml.js';
 import {
   allUserDataDirNames,
   brandUserDataDirName,
-} from '@cindy/maker-shared/brand-identity';
+} from '@aibert/maker-shared/brand-identity';
 import { CURRENT_CINDY_REGION } from '../../shared/brandRegion.js';
 
 import {
   CodexResumePreparationBlockedError,
   isOversizedLiveTailStats,
   measureRolloutLiveTailStats,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import { getDbClient } from '../localDb/client/current.js';
 import { createBetterSqliteDatabase } from '../localDb/betterSqliteFactory.js';
@@ -4062,7 +4062,7 @@ export function createCodexLocalSessions(ports: CodexLocalSessionsPorts) {
       /* fallback for non-Electron test runners */
     }
 
-    // 兜底路径按现有区域目录映射取值(global=CindyGlobal,cn=Cindy，同机双装分库)。
+    // 兜底路径按现有区域目录映射取值(global=AIbertGlobal,cn=Cindy，同机双装分库)。
     const dirName = brandUserDataDirName(CURRENT_CINDY_REGION);
     if (process.platform === 'darwin') {
       return path.join(os.homedir(), 'Library', 'Application Support', dirName, 'codex-home');

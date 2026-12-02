@@ -36,7 +36,7 @@ import {
   normalizeGiftCardCode,
   projectGiftCardFaceCatalog,
   projectGiftCardFaceStyle,
-} from '@cindy/maker-shared/gift-card';
+} from '@aibert/maker-shared/gift-card';
 import { BILLING_CURRENCY } from '../../shared/billingCurrency.js';
 
 import { isAllowedBillingRedirectUrl, isAllowedStripeBillingPortalUrl } from './paymentRedirect.js';

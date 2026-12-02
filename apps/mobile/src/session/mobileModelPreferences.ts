@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { useRemoteMobileFavorites } from './useRemoteMobileFavorites';
 import type { MobileModelPreferences, MobileModelFavorite } from './unifiedMobileModels';
-import type { AgentKind } from '@cindy/model-providers/types';
+import type { AgentKind } from '@aibert/model-providers/types';
 const agents = new Set(['claude-code', 'codex', 'pi']);
 export function sanitizeModelPreferences(value: unknown): MobileModelPreferences {
   const result: MobileModelPreferences = { favorites: [], engines: {} };
@@ -24,7 +24,7 @@ export function useMobileModelPreferences(scope: string, visible = true, transie
   const [state, setState] = useState<{ scope: string; value: MobileModelPreferences } | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [draft, setDraft] = useState<{ scope: string; value: MobileModelPreferences } | null>(null);
-  const key = `cindy:mobileModelPicker:v1:${scope}`;
+  const key = `aibert:mobileModelPicker:v1:${scope}`;
   useEffect(() => {
     let disposed = false;
     setError(null);

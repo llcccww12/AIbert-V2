@@ -25,19 +25,19 @@ CI=1 npm_config_nodedir=/usr/local pnpm install --frozen-lockfile
 # instead. Either way apt verifies every index with the Debian keyring and each
 # package stays pinned to its exact version. The choice persists into the Dock
 # build-tools stage; runtime images keep the snapshot sources.
-mkdir -p /etc/apt/cindy-build-sources.d
+mkdir -p /etc/apt/aibert-build-sources.d
 if [ -n "${DEBIAN_BUILD_MIRROR:-}" ]; then
   case "$DEBIAN_BUILD_MIRROR" in https://*) ;; *) echo 'DEBIAN_BUILD_MIRROR must be an https URL' >&2; exit 1 ;; esac
   for suite in 'debian bookworm' 'debian bookworm-updates' 'debian-security bookworm-security'; do
     printf 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] %s/%s main\n' "${DEBIAN_BUILD_MIRROR%/}" "$suite"
-  done > /etc/apt/cindy-build-sources.d/mirror.list
+  done > /etc/apt/aibert-build-sources.d/mirror.list
 else
-  cp /etc/apt/sources.list.d/debian.sources /etc/apt/cindy-build-sources.d/
+  cp /etc/apt/sources.list.d/debian.sources /etc/apt/aibert-build-sources.d/
 fi
-: > /etc/apt/cindy-build-sources.list
-cat > /etc/apt/apt.conf.d/99cindy-build-sources <<'CONF'
-Dir::Etc::SourceList "/etc/apt/cindy-build-sources.list";
-Dir::Etc::SourceParts "/etc/apt/cindy-build-sources.d";
+: > /etc/apt/aibert-build-sources.list
+cat > /etc/apt/apt.conf.d/99aibert-build-sources <<'CONF'
+Dir::Etc::SourceList "/etc/apt/aibert-build-sources.list";
+Dir::Etc::SourceParts "/etc/apt/aibert-build-sources.d";
 Acquire::Retries "8";
 CONF
 apt-get -o APT::Sandbox::User=root update

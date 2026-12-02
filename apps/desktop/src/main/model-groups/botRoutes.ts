@@ -6,7 +6,7 @@
  * 保存、云同步与设置界面看到的始终是存下来的那一项。
  */
 import type { BotModelRoute } from '../../shared/botModelChain.js';
-import { modelRouteLocationKey } from '@cindy/maker-shared/model-route';
+import { modelRouteLocationKey } from '@aibert/maker-shared/model-route';
 import { expandMergedSources, type ModelGroupCandidate, type ModelGroupRoute, type ModelGroupsConfig } from '../../shared/modelGroups.js';
 import { modelGroupRouteFor } from './routeFor.js';
 

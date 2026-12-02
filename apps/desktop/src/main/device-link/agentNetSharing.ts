@@ -1,19 +1,19 @@
 import { selectedAlbertAccountRelay } from './albertAccountRelayRouting.js';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { getAlbertApiSession } from '../albertApiClient.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { safeStorage } from 'electron';
 import { openLinkWebSocket } from './linkWebSocket.desktop.js';
-import { DeviceLinkClient, parseSharedTaskPeer, parseProviderSharePeer, providerShareGuestPeer, providerShareHostPeer, type DeviceLinkClientOptions, type RoutedDeviceLinkClient, type SharedTaskApi } from '@cindy/device-link';
+import { DeviceLinkClient, parseSharedTaskPeer, parseProviderSharePeer, providerShareGuestPeer, providerShareHostPeer, type DeviceLinkClientOptions, type RoutedDeviceLinkClient, type SharedTaskApi } from '@aibert/device-link';
 import { AgentNetSharingClient, AgentNetSharingTransport, buildAgentNetSharingInvitation,
   parseAgentNetSharingInvitation,
   encodeAgentNetSharingInvitation, syncAgentNetSharingOrigins,
   grantAgentNetSharingExecutor, revokeAgentNetSharingExecutor, checkAgentNetSharingExecutor, type SharingExecutorInput,
-  type AgentNetSharingInvitation, type SharingRequestOptions } from '@cindy/agent-net';
-import { identityFromSeed, signature, verifyCertificate, verifyDelegation, verifySignature, type Identity } from '@cindy/agent-net-relay';
-import { AgentNetClient } from '@cindy/agent-net-relay/client';
+  type AgentNetSharingInvitation, type SharingRequestOptions } from '@aibert/agent-net';
+import { identityFromSeed, signature, verifyCertificate, verifyDelegation, verifySignature, type Identity } from '@aibert/agent-net-relay';
+import { AgentNetClient } from '@aibert/agent-net-relay/client';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getCurrentUserId, getDeviceId, getAuthState, getActiveAuthRealm } from './sharingIdentity.js';
 import { getClientEndpoint } from '../clientEndpointsService.js';
@@ -31,7 +31,7 @@ import { directoryRetryDeadline, directoryThrottleMembershipOf, recordDirectoryR
 import { agentNetSelectionKey, supportsPrivateAgentNetSharing } from './agentNetRuntime.js';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { createSharedTaskJournal } from '../localDb/sharedTasks.js';
-import { agentNetMediaBinding, agentNetSharingSubject } from '@cindy/agent-net-protocol';
+import { agentNetMediaBinding, agentNetSharingSubject } from '@aibert/agent-net-protocol';
 import { readDeviceLinkSettings } from './settings-store.desktop.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { bindLinkedProviderShares, ensureLinkedProviderShares, linkedProviderShareRouteViews,
@@ -59,7 +59,7 @@ interface Session {
   connections: Map<string, DeviceLinkClient>;
   leases: Set<AgentNetSharingTransport>;
   committed: Map<string, { route: AgentNetSharingRoute; member: AgentNetClient }>;
-  sockets: Map<string, { api: AgentNetClient; socket: import('@cindy/agent-net').AgentNetAppSocket }>;
+  sockets: Map<string, { api: AgentNetClient; socket: import('@aibert/agent-net').AgentNetAppSocket }>;
   lists: Map<string, unknown[]>;
   unavailableProviderOrigins: Set<string>;
   providerListReads: Set<ProviderListRead>;
@@ -90,7 +90,7 @@ let retiredVia: { client: RoutedDeviceLinkClient; via: Map<string, 'blocked'> } 
  * computer has not installed yet only the main connection (an executor or owner learns of a share from the guest's first
  * open and installs it then).
  */
-function sessionRoute(peer: string): import('@cindy/agent-net').AgentNetAppSocket | 'primary' | null {
+function sessionRoute(peer: string): import('@aibert/agent-net').AgentNetAppSocket | 'primary' | null {
   const task = parseSharedTaskPeer(peer), provider = task ? null : parseProviderSharePeer(peer);
   if (!task && !provider) return null;
   const key = task ? keyOf('shared-task', task.sharedTaskId) : keyOf('provider-share', provider!.shareId);
@@ -552,7 +552,7 @@ export function captureAgentNetSharingBoundaryClose(token: string, authBase: str
   };
 }
 export function agentNetSharingInvitation(kind: Kind, resourceId: string, invitation: string,
-  app: 'aibert' | 'cindy' | 'cindycn' | 'cindydev'): string | null {
+  app: 'aibert' | 'aibertcn' | 'aibertdev' | 'cindy' | 'cindycn' | 'cindydev'): string | null {
   const route = agentNetSharingRoute(kind, resourceId); if (!route) return null;
   return buildAgentNetSharingInvitation(publicReceipt(route, invitation), route.server, app);
 }

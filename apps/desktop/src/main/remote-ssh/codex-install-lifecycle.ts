@@ -1,4 +1,4 @@
-import type { RemoteAgentKind } from '@cindy/maker-remote-ssh';
+import type { RemoteAgentKind } from '@aibert/maker-remote-ssh';
 import { throwIpcError } from '../utils/ipcValidate.js';
 
 /** Stop the managed daemon before replacing its package, so disk and runtime cannot diverge. */

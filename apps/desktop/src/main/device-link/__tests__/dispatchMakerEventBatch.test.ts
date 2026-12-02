@@ -30,7 +30,7 @@ import {
   SESSION_ACTIVITY_CHANNEL,
   topicForPush,
   type MakerEventBatchPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 vi.mock('electron', () => ({
   app: {

@@ -10,7 +10,7 @@ const native = requireOptionalNativeModule<{
   discardSnapshot?(expected: string): boolean;
   rejectUnreadableSnapshot?(): void;
   getShareContainerUri?(): string | null;
-}>('CindyIncomingShare');
+}>('AIbertIncomingShare');
 const snapshots = new WeakMap<SharePayload[], string>();
 const shareIds = new WeakMap<SharePayload[], string>();
 
@@ -51,7 +51,7 @@ export function rejectUnreadableSharedPayloads(): void {
  * File.exists alone also returns false for inaccessible files (e.g. device protection).
  */
 function isMissingShareCopy(uri: string): boolean {
-  const match = /^(file:\/\/.*)\/(cindy-share-[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})\/([^/]+)$/i.exec(uri);
+  const match = /^(file:\/\/.*)\/(aibert-share-[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})\/([^/]+)$/i.exec(uri);
   if (!match) return false;
   try {
     const root = new Directory(match[1]!);

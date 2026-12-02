@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
-import { historyPrefetchThreshold } from '@cindy/maker-shared/message-window';
+import { historyPrefetchThreshold } from '@aibert/maker-shared/message-window';
 import {
   isUpwardWheelIntent,
   shouldUnpinOnWheel,

@@ -1,15 +1,15 @@
-import { remotePrStatuses, prStatusQuery, type PrIdentity } from '@cindy/maker-shared';
+import { remotePrStatuses, prStatusQuery, type PrIdentity } from '@aibert/maker-shared';
 /**
  * get_task_digest 的 Desktop 数据源:把 `taskDigest.ts` 的纯组装接到本机数据库、会话控制、
  * 观察层与跨电脑只读通路上。跨电脑只走已有、已在被控端白名单里的读通道
  * (local-db:sessions:get / maker:list-active / 历史消息 / PR 引用与状态),不新增 wire 协议。
  */
 import { and, eq, isNull } from 'drizzle-orm';
-import { DL_HISTORY_MESSAGES_CHANNEL } from '@cindy/device-link';
-import type { InvokeResultPayload } from '@cindy/device-link';
-import type { HistoryDevice, TaskDigestCurrentRoute, TaskDigestRoute } from '@cindy/mcps';
-import { isProviderSafetyRefusalError, PROVIDER_SAFETY_REFUSAL_REASON } from '@cindy/maker-shared/error-redaction';
-import type { AgentKind } from '@cindy/model-providers';
+import { DL_HISTORY_MESSAGES_CHANNEL } from '@aibert/device-link';
+import type { InvokeResultPayload } from '@aibert/device-link';
+import type { HistoryDevice, TaskDigestCurrentRoute, TaskDigestRoute } from '@aibert/mcps';
+import { isProviderSafetyRefusalError, PROVIDER_SAFETY_REFUSAL_REASON } from '@aibert/maker-shared/error-redaction';
+import type { AgentKind } from '@aibert/model-providers';
 
 import { getDbClient } from '../localDb/client/current.js';
 import { botProfileVersions, botSessionLinks, sessions } from '../localDb/schema.js';

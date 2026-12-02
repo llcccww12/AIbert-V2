@@ -27,7 +27,7 @@ const connects = [];
 // When set, the fixture first answers with an `exec` tool call that runs `env`, then captures its output.
 let toolScenario = null;
 // When set, the fixture first answers with an `exec` tool call that writes a memory through the
-// Host's cindy_memory MCP server, then captures the tool result.
+// Host's aibert_memory MCP server, then captures the tool result.
 let memoryScenario = null;
 // When positive, that many next /responses requests are refused as exceeding the context window.
 let overflowNext = 0;
@@ -55,7 +55,7 @@ const upstream = createServer(async (req, res) => {
     const item = output
       ? { type: 'message', role: 'assistant', id: `msg-${id}`, content: [{ type: 'output_text', text: 'synthetic complete' }] }
       : { type: 'function_call', id: `fc-${id}`, call_id: 'call-memory', name: 'exec',
-          arguments: JSON.stringify({ input: `const r = await tools.mcp__cindy_memory__call_tool({ name: 'memory_write', args: { type: 'project', name: '${memoryScenario.name}', title: 'Host e2e memory', description: 'written by a Codex task through the Host MCP bridge', body: 'synthetic memory body' } });\ntext(typeof r === 'string' ? r : JSON.stringify(r));` }) };
+          arguments: JSON.stringify({ input: `const r = await tools.mcp__aibert_memory__call_tool({ name: 'memory_write', args: { type: 'project', name: '${memoryScenario.name}', title: 'Host e2e memory', description: 'written by a Codex task through the Host MCP bridge', body: 'synthetic memory body' } });\ntext(typeof r === 'string' ? r : JSON.stringify(r));` }) };
     if (output) memoryScenario.output = typeof output.output === 'string' ? output.output : JSON.stringify(output.output);
     res.writeHead(200, { 'content-type': 'text/event-stream', connection: 'close' });
     res.end(responsesStream([{ type: 'response.created', response: { id } }, { type: 'response.output_item.done', item },
@@ -155,7 +155,7 @@ let stripProxyToken = false;
 const handles = [];
 const threadRegistrations = [];
 const historyOperations = [];
-const { NATIVE_SUBSCRIPTION_ACCOUNT } = await import('@cindy/maker-core');
+const { NATIVE_SUBSCRIPTION_ACCOUNT } = await import('@aibert/maker-core');
 try {
   await fs.mkdir(profile, { recursive: true });
   configureHostOwner({ userDataDir: profile, ownerId });
@@ -703,8 +703,8 @@ try {
   await memoryTurn.close();
   assert.equal(memoryEnd?.type, 'done', JSON.stringify(memoryEnd ?? memoryTurn.events.at(-1)));
   const memoryTools = JSON.stringify(memoryScenario.requests[0]?.tools ?? []);
-  assert.ok(memoryTools.includes('mcp__cindy_memory__call_tool') && memoryTools.includes('mcp__cindy_memory__list_tools'),
-    'the Codex request lists the cindy_memory tools');
+  assert.ok(memoryTools.includes('mcp__aibert_memory__call_tool') && memoryTools.includes('mcp__aibert_memory__list_tools'),
+    'the Codex request lists the aibert_memory tools');
   const memoryRoot = path.join(profile, 'owners', dataOwnerStorageKey(ownerId), 'maker-memory');
   const assertShard = async (name) => {
     assert.match(memoryScenario.output ?? '', new RegExp(`project_${name}\\.md`), 'the memory tool answered with the written shard');
@@ -718,12 +718,12 @@ try {
   };
   await assertShard('host-e2e-memory');
   memoryScenario = null;
-  console.log('PASS a Codex task reaches the Host memory manager through the MCP bridge: its request lists cindy_memory, and a memory_write stored the shard in the Host profile');
+  console.log('PASS a Codex task reaches the Host memory manager through the MCP bridge: its request lists aibert_memory, and a memory_write stored the shard in the Host profile');
 
   //    The same call in auto mode on the gateway route. Codex's own reviewer is only enabled for
   //    oauth-bearer routes; here the approval goes to the Host's review path, with the context
   //    resolver main.ts installs right after building the graph (set here so the earlier steps keep
-  //    their setup). cindy_memory is a trusted first-party server: approved without a review model
+  //    their setup). aibert_memory is a trusted first-party server: approved without a review model
   //    call. The fixture would answer a review request with allow, and counts any.
   graph.autoReview.setContextResolver(createHostReviewContextResolver({ acceptedInput: () => null }));
   memoryScenario = { output: null, requests: [], reviews: [], name: 'host-e2e-memory-auto' };
@@ -759,7 +759,7 @@ try {
   assert.equal(loopDecision, 'continue');
   console.log(`PASS a tool-loop review through a Codex profile crosses the loopback proxy with its token (${reviewRequests.length} upstream request(s), 0 refusals)`);
 
-  // A synthetic ChatGPT login in the profile, so the next host uses cindy_openai with WebSockets.
+  // A synthetic ChatGPT login in the profile, so the next host uses aibert_openai with WebSockets.
   // Token and revoke URLs point at the fixture; HTTPS goes through the fixture, which refuses tunnels.
   const codexHome = path.join(profile, 'codex-home');
   const jwt = payload => `${[{ alg: 'none', typ: 'JWT' }, payload].map(part => Buffer.from(JSON.stringify(part)).toString('base64url')).join('.')}.`;

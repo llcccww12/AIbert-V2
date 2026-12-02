@@ -28,7 +28,7 @@ import {
   acpProviderIdForHarness,
   isClaudeProjectKeyExact,
   sanitizeClaudeProjectKey,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { app } from 'electron';
 
 import type { DbClient } from '../localDb/client/DbClient.js';
@@ -63,14 +63,14 @@ import {
   parseBlobUrl,
   mimeForExt,
   resolveHashRef as resolveBlobHashRef,
-} from '../cindy-media/blobStore.desktop.js';
-import { ingestMedia } from '../cindy-media/ingest.js';
-import type { MediaRefCompensationScope } from '../cindy-media/refCompensationJournal.desktop.js';
+} from '../local-media/blobStore.desktop.js';
+import { ingestMedia } from '../local-media/ingest.js';
+import type { MediaRefCompensationScope } from '../local-media/refCompensationJournal.desktop.js';
 import {
   removeSessionRefs as removeSessionMediaRefs,
   removeSessionRefsIfDeleted,
   type LedgerDb,
-} from '../cindy-media/ledger.js';
+} from '../local-media/ledger.js';
 import { withSessionRouteLocks } from '../localDb/sessionRouteLock.js';
 import { recordPrRefsForImportedMessages } from '../git-context/prRefsStore.js';
 import { buildHandoff, type HandoffSourceMessage } from '../maker-ipc/agentHandoff.js';

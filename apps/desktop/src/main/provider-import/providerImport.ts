@@ -13,7 +13,7 @@ import {
   MODEL_METADATA_FIELDS,
   pickModelMetadata,
   validModelMetadata,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import type {
   AgentKind,
@@ -24,7 +24,7 @@ import type {
   ProviderView,
   ProviderPreset,
   ProviderWireProtocol,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type {
   ProviderImportPreview,
   ProviderImportRuntimePreview,

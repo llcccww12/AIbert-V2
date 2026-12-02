@@ -159,7 +159,7 @@ vi.mock('../rpc-client.js', () => ({
         return { command: 'steer', success: false, error: 'receipt steer rejected' };
       }
       if (cmd.type === 'prompt' && typeof cmd.message === 'string' &&
-          cmd.message.startsWith('/cindy-native-provider-refresh ')) {
+          cmd.message.startsWith('/aibert-native-provider-refresh ')) {
         const nonce = cmd.message.split(' ')[1];
         this.onEvent({ type: 'extension_ui_request', method: 'input',
           title: 'cindy:provider-refresh', id: nonce, placeholder: JSON.stringify({ nonce }) });
@@ -179,7 +179,7 @@ vi.mock('../rpc-client.js', () => ({
           type: 'response',
           command: 'get_commands',
           success: true,
-          data: { commands: captured.commandCatalog ?? [{ name: 'cindy-native-provider-refresh', source: 'extension' }] },
+          data: { commands: captured.commandCatalog ?? [{ name: 'aibert-native-provider-refresh', source: 'extension' }] },
         } as never;
       }
       if (cmd.type === 'get_state') {
@@ -724,7 +724,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     await handle.close();
   });
 
-  it('lets Pi discover user-installed packages natively instead of gating them on Cindy metadata', async () => {
+  it('lets Pi discover user-installed packages natively instead of gating them on AIbert metadata', async () => {
     const packageRoot = path.join(agentHome, 'future-pi-package-shape');
     mkdirSync(packageRoot, { recursive: true });
     const deps = buildDeps();
@@ -1074,7 +1074,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       expect(captured.closed).toBe(false);
       expect(session.getStatus()).toBe('active');
       captured.onEvent?.({ type: 'tool_execution_end', toolCallId: 'mutation-result',
-        toolName: 'cindy_pi_extension', isError: outcome === 'native-failure',
+        toolName: 'aibert_pi_extension', isError: outcome === 'native-failure',
         result: { content: [{ type: 'text', text: String(response.value) }] } });
       captured.onEvent?.({ type: 'message_end', message: { role: 'assistant',
         content: [{ type: 'text', text: 'The package operation finished; here is its result.' }],
@@ -1176,7 +1176,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       if (origin === 'desktop') {
         await handle.send({ type: 'user', content: 'pi list' }, desktopCommandOptions('pi list'));
         const message = String(captured.requests.find(request => request.type === 'prompt')?.message ?? '');
-        receipt = JSON.parse(message.split('\n')[0].replace('[Cindy Pi command receipt] ', ''));
+        receipt = JSON.parse(message.split('\n')[0].replace('[AIbert Pi command receipt] ', ''));
       } else {
         captured.onEvent?.({ type: 'extension_ui_request', id: 'long-list', method: 'input',
           title: 'cindy:pi-package', placeholder: JSON.stringify({ args: ['list'], token: captured.env.CINDY_PI_PACKAGE_MANAGEMENT }) });
@@ -1230,7 +1230,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       if (origin === 'desktop') {
         await handle.send({ type: 'user', content: 'pi update --self' }, desktopCommandOptions('pi update --self'));
         const message = String(captured.requests.find(request => request.type === 'prompt')?.message ?? '');
-        receipt = JSON.parse(message.split('\n')[0].replace('[Cindy Pi command receipt] ', ''));
+        receipt = JSON.parse(message.split('\n')[0].replace('[AIbert Pi command receipt] ', ''));
       } else {
         captured.onEvent?.({ type: 'extension_ui_request', id: 'unsupported-tool', method: 'input',
           title: 'cindy:pi-package', placeholder: JSON.stringify({ args: ['update', '--self'], token: captured.env.CINDY_PI_PACKAGE_MANAGEMENT }) });
@@ -1263,7 +1263,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
         turnPermissionPolicy: { origin: { kind: 'im', channel: 'telegram' }, confirmationSurface: 'channel', forceConfirmToolCall },
       });
       expect(deps.mutatePiManagedPackage).not.toHaveBeenCalled();
-      expect(forceConfirmToolCall).toHaveBeenCalledWith('cindy_pi_command', { args: ['update', target] });
+      expect(forceConfirmToolCall).toHaveBeenCalledWith('aibert_pi_command', { args: ['update', target] });
       captured.onEvent?.({ type: 'extension_ui_request', id: 'exact-im-tool', method: 'input',
         title: 'cindy:pi-package', placeholder: JSON.stringify({ args: ['update', target], token: captured.env.CINDY_PI_PACKAGE_MANAGEMENT }) });
       expect(JSON.parse(String((await waitForResponse('exact-im-tool')).value))).toMatchObject({ ok: false });
@@ -1625,7 +1625,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       handle.setInteractionResolver?.(fail as never);
       fireManagedPackageRequest('pkg-failed', 'update', 'npm:failed');
       expect(JSON.parse(String((await waitForResponse('pkg-failed')).value))).toEqual({
-        ok: false, error: 'Cindy could not approve this tool call: Approval was cancelled or could not be completed.',
+        ok: false, error: 'AIbert could not approve this tool call: Approval was cancelled or could not be completed.',
       });
 
       expect(deny).toHaveBeenCalledOnce();
@@ -1707,7 +1707,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     }
   });
 
-  it('adapts Pi extension dialogs onto Cindy question cards', async () => {
+  it('adapts Pi extension dialogs onto AIbert question cards', async () => {
     const deps = buildDeps();
     deps.getPiExtensionUiStrings = () => ({
       confirm: '確認',
@@ -2260,7 +2260,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
         id: 'pkg-forged',
         value: JSON.stringify({
           ok: false,
-          error: 'Invalid Cindy Pi extension request.',
+          error: 'Invalid AIbert Pi extension request.',
         }),
       });
       expect(mutatePiManagedPackage).not.toHaveBeenCalled();
@@ -2314,7 +2314,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
         authorization: 'local-desktop-command',
       });
       const prompt = captured.requests.find((request) => request.type === 'prompt');
-      expect(prompt?.message).toContain('[Cindy internal Pi extension operation receipt]');
+      expect(prompt?.message).toContain('[AIbert internal Pi extension operation receipt]');
       expect(prompt?.message).toContain('"compatibility":"partial"');
       expect(prompt?.message).toContain('"status-display"');
       expect(prompt?.message).toContain('installed and enabled');
@@ -2405,11 +2405,11 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       if (nativeCommandSucceeded) {
         expect(prompt).toContain('"nativeCommandSucceeded":true');
         expect(prompt).toContain('The native Pi installation succeeded. Report installation success.');
-        expect(prompt).toContain('Cindy cannot currently confirm the enabled state');
-        expect(prompt).not.toContain('Cindy could not leave the extension installed and enabled');
+        expect(prompt).toContain('AIbert cannot currently confirm the enabled state');
+        expect(prompt).not.toContain('AIbert could not leave the extension installed and enabled');
       } else {
         expect(prompt).not.toContain('The native Pi installation succeeded.');
-        expect(prompt).toContain('Cindy could not leave the extension installed and enabled');
+        expect(prompt).toContain('AIbert could not leave the extension installed and enabled');
       }
     } finally {
       await handle.close();
@@ -2447,7 +2447,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       expect(prompt).toContain('"ok":true');
       expect(prompt).toContain('Active work, including this reply, continues');
       expect(prompt).toContain('If runtimeConvergence is partial,');
-      expect(prompt).toContain('restart Cindy to finish refreshing Pi packages');
+      expect(prompt).toContain('restart AIbert to finish refreshing Pi packages');
       await vi.waitFor(() => expect(events.some((event) => (
         event.type === 'text'
         && String((event.data as { text?: string }).text).includes('"runtimeConvergence":"partial"')
@@ -3261,7 +3261,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       finishMutation?.();
       await expect(sending).resolves.toBeUndefined();
       expect(captured.requests.find((request) => request.type === 'prompt')?.message).toContain(
-        '[Cindy internal Pi extension operation receipt]',
+        '[AIbert internal Pi extension operation receipt]',
       );
     } finally {
       await handle.close();
@@ -3360,7 +3360,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
 
   it('locks Review sessions to the local read-only tool surface without memory, MCP, or subagents', async () => {
     const deps = buildDeps(undefined, false, {
-      serverNames: ['cindy_memory', 'cindy_helper'],
+      serverNames: ['aibert_memory', 'aibert_helper'],
     });
     deps.mutatePiManagedPackage = vi.fn(async () => ({ changed: true }));
     deps.getGhostRosterPrompt = vi.fn(() => 'PRIVATE ROSTER');
@@ -3400,9 +3400,9 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
 
       const configHome = captured.env.PI_CODING_AGENT_DIR;
       expect(configHome).toBeTruthy();
-      expect(readdirSync(path.join(configHome!, 'internal-extensions')).sort()).toEqual(['cindy-bridge.ts']);
+      expect(readdirSync(path.join(configHome!, 'internal-extensions')).sort()).toEqual(['aibert-bridge.ts']);
       const extensionPaths = captured.args.flatMap((arg, index) => (arg === '--extension' ? [captured.args[index + 1]] : []));
-      expect(extensionPaths).toEqual([path.posix.join(configHome!, 'internal-extensions', 'cindy-bridge.ts')]);
+      expect(extensionPaths).toEqual([path.posix.join(configHome!, 'internal-extensions', 'aibert-bridge.ts')]);
 
       const permissionFile = captured.env.CINDY_PI_PERMISSION_FILE;
       expect(permissionFile).toBeTruthy();
@@ -3439,7 +3439,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       expect(await waitForResponse('review-pkg')).toEqual({
         type: 'extension_ui_response',
         id: 'review-pkg',
-        value: JSON.stringify({ ok: false, error: 'Cindy could not approve this tool call: Approval was cancelled or could not be completed.' }),
+        value: JSON.stringify({ ok: false, error: 'AIbert could not approve this tool call: Approval was cancelled or could not be completed.' }),
       });
       expect(deps.mutatePiManagedPackage).not.toHaveBeenCalled();
     } finally {
@@ -3448,7 +3448,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
   });
 
   it('keeps Bot tools and memory independent of global memory while honoring task permissions', async () => {
-    const deps = buildDeps(undefined, false, { serverNames: ['cindy_memory', 'cindy_helper'] });
+    const deps = buildDeps(undefined, false, { serverNames: ['aibert_memory', 'aibert_helper'] });
     deps.resolvePiGlobalContextHome = vi.fn(() => { throw new Error('Bot must not read user context'); });
     deps.getGhostRosterPrompt = vi.fn(() => 'BOT ROSTER');
     deps.runtimeConfig.memoryEnabled = false;
@@ -3479,8 +3479,8 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       const extensionPaths = captured.args.flatMap((arg, index) =>
         arg === '--extension' ? [captured.args[index + 1]] : []);
       expect(extensionPaths).toEqual(expect.arrayContaining([
-        path.posix.join(captured.env.PI_CODING_AGENT_DIR!, 'internal-extensions', 'cindy-bridge.ts'),
-        path.posix.join(captured.env.PI_CODING_AGENT_DIR!, 'internal-extensions', 'cindy-subagent.ts'),
+        path.posix.join(captured.env.PI_CODING_AGENT_DIR!, 'internal-extensions', 'aibert-bridge.ts'),
+        path.posix.join(captured.env.PI_CODING_AGENT_DIR!, 'internal-extensions', 'aibert-subagent.ts'),
       ]));
       // Bot 共享普通任务的子代理能力，但仍保留独立人格和记忆，
       // 不从 cwd 链加载项目/全局 AGENTS.md。
@@ -3826,7 +3826,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     await start();
     const { readFileSync } = await import('node:fs');
     const configHome = captured.env.PI_CODING_AGENT_DIR as string;
-    const bridge = readFileSync(path.join(configHome, 'internal-extensions', 'cindy-bridge.ts'), 'utf8');
+    const bridge = readFileSync(path.join(configHome, 'internal-extensions', 'aibert-bridge.ts'), 'utf8');
     expect(bridge).toContain('createBashTool,');
     expect(bridge).toContain('createFindTool,');
     expect(bridge).toContain('createGrepTool,');
@@ -3923,7 +3923,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       await expect(agent.startSession({ sessionId: 'strict-history', workingDir: cwd,
         model: 'm', providerId: 'openai', resumeSessionId: resumeFile,
         onInvalidResumeSession: invalidResume,
-        vendorOptions: { _cindyRequireNativeResume: true },
+        vendorOptions: { _aibertRequireNativeResume: true },
       })).rejects.toThrow('Native Pi history');
       expect(invalidResume).not.toHaveBeenCalled();
       expect(captured.closed).toBe(true);
@@ -4391,7 +4391,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' } as const));
     handle.setInteractionResolver?.(resolver as never);
 
-    firePermissionInputRequest('subagent-auto', 'cindy_subagent', {
+    firePermissionInputRequest('subagent-auto', 'aibert_subagent', {
       agent: 'worker',
       task: 'inspect the repository',
     });
@@ -4409,7 +4409,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' } as const));
     handle.setInteractionResolver?.(resolver as never);
 
-    firePermissionInputRequest('subagent-fork', 'cindy_subagent', {
+    firePermissionInputRequest('subagent-fork', 'aibert_subagent', {
       agent: 'worker',
       task: 'continue the parent investigation',
       context: 'fork',
@@ -4424,7 +4424,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' } as const));
     handle.setInteractionResolver?.(resolver as never);
 
-    firePermissionInputRequest('subagent-model', 'cindy_subagent', {
+    firePermissionInputRequest('subagent-model', 'aibert_subagent', {
       tasks: [{ agent: 'worker', task: 'inspect the repository', model: 'm-next' }],
     });
 
@@ -4437,7 +4437,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' } as const));
     handle.setInteractionResolver?.(resolver as never);
 
-    firePermissionInputRequest('subagent-current-model', 'cindy_subagent', {
+    firePermissionInputRequest('subagent-current-model', 'aibert_subagent', {
       agent: 'worker',
       task: 'inspect the repository',
       model: 'm',
@@ -4452,7 +4452,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' } as const));
     handle.setInteractionResolver?.(resolver as never);
 
-    firePermissionInputRequest('subagent-ask', 'cindy_subagent', {
+    firePermissionInputRequest('subagent-ask', 'aibert_subagent', {
       agent: 'worker',
       task: 'inspect the repository',
     });
@@ -4470,7 +4470,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' } as const));
     handle.setInteractionResolver?.(resolver as never);
 
-    firePermissionInputRequest('subagent-bypass', 'cindy_subagent', {
+    firePermissionInputRequest('subagent-bypass', 'aibert_subagent', {
       agent: 'worker',
       task: 'inspect the repository',
     });
@@ -4584,12 +4584,12 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     expect(review).toHaveBeenCalledOnce();
     expect(review.mock.calls[0][0].userIntent).toContain('Install npm:context-mode now.');
     expect(JSON.parse((review.mock.calls[0][0].action as { description: string }).description)).toMatchObject({
-      toolName: 'cindy_pi_extension', input: { action: 'install', source: 'npm:context-mode' },
+      toolName: 'aibert_pi_extension', input: { action: 'install', source: 'npm:context-mode' },
     });
     expect(resolver).toHaveBeenCalledTimes(verdict === 'ask' ? 1 : 0);
     expect(mutate).toHaveBeenCalledTimes(verdict === 'allow' ? 1 : 0);
     if (verdict !== 'allow') expect(JSON.parse(String(response.value))).toEqual({
-      ok: false, error: verdict === 'block' ? 'Cindy Auto-review denied this tool call.' : 'User denied this tool call via Cindy.',
+      ok: false, error: verdict === 'block' ? 'AIbert Auto-review denied this tool call.' : 'User denied this tool call via Cindy.',
     });
     await handle.close();
   });
@@ -4640,7 +4640,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const handle = await start('auto', review);
     const exercise = 'For this writing test, use no tools and modify no data.';
     const search = 'Now search for the latest portable chargers.';
-    const action = { kind: 'other' as const, description: JSON.stringify({ toolName: 'mcp__cindy__ghost_market_install', input: { plugin_id: 'official-search', release_id: 'selected-release' } }) };
+    const action = { kind: 'other' as const, description: JSON.stringify({ toolName: 'mcp__aibert__ghost_market_install', input: { plugin_id: 'official-search', release_id: 'selected-release' } }) };
     try {
       await handle.send({ type: 'user', content: exercise });
       await handle.steer!({ type: 'user', content: search });
@@ -4845,17 +4845,17 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
   it.each(['prompt', 'prompt-each-time'] as const)('MCP %s honors all AI verdicts', async (policy) => {
     for (const verdict of ['allow', 'block', 'ask'] as const) {
       const review = vi.fn(async (_request: AutoReviewRequest) => ({ verdict }));
-      const handle = await start('auto', review, false, { serverNames: ['cindy'], policy: () => policy });
+      const handle = await start('auto', review, false, { serverNames: ['aibert'], policy: () => policy });
       const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' }) as const);
       handle.setInteractionResolver?.(resolver);
       await handle.send({ type: 'user', content: '整理邮箱，先给清单，不发送邮件。' });
       const input = { ghost_id: 'google-gmail', tool: 'gmail', args: { action: 'search', query: 'in:inbox is:unread' } };
       const id = `gmail-${policy}-${verdict}`;
-      firePermissionRequest(id, 'mcp__cindy__ghost_call', input);
+      firePermissionRequest(id, 'mcp__aibert__ghost_call', input);
       expect((await waitForResponse(id)).confirmed).toBe(verdict === 'allow');
       expect(review).toHaveBeenCalledOnce();
       expect(review.mock.calls[0][0].userIntent).toContain('不发送邮件');
-      expect(JSON.parse((review.mock.calls[0][0].action as { description: string }).description)).toMatchObject({ toolName: 'mcp__cindy__ghost_call', input });
+      expect(JSON.parse((review.mock.calls[0][0].action as { description: string }).description)).toMatchObject({ toolName: 'mcp__aibert__ghost_call', input });
       expect(resolver).toHaveBeenCalledTimes(verdict === 'ask' ? 1 : 0);
       await handle.close();
     }
@@ -4866,7 +4866,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' }) as const);
     handle.setInteractionResolver?.(resolver as never);
 
-    firePermissionRequest('extension-full-access', 'cindy_pi_extension', {
+    firePermissionRequest('extension-full-access', 'aibert_pi_extension', {
       action: 'install',
       source: 'npm:context-mode',
     });
@@ -4885,7 +4885,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' }) as const);
     handle.setInteractionResolver?.(resolver as never);
 
-    firePermissionRequest('extension-auto', 'cindy_pi_extension', {
+    firePermissionRequest('extension-auto', 'aibert_pi_extension', {
       action: 'update',
       source: 'npm:context-mode',
     });
@@ -4897,7 +4897,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     });
     expect(resolver).not.toHaveBeenCalled();
     expect(review).toHaveBeenCalledOnce();
-    expect(JSON.parse((review.mock.calls[0]?.[0].action as { description: string }).description)).toMatchObject({ toolName: 'cindy_pi_extension', input: { action: 'update', source: 'npm:context-mode' } });
+    expect(JSON.parse((review.mock.calls[0]?.[0].action as { description: string }).description)).toMatchObject({ toolName: 'aibert_pi_extension', input: { action: 'update', source: 'npm:context-mode' } });
   });
 
   it('reviews turn policy operations and passes exact tool evidence', async () => {
@@ -4945,7 +4945,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
 
   it('reviews MCP operations when turn policy cannot classify them', async () => {
     const handle = await start('auto', async () => ({ verdict: 'allow' as const }), false, {
-      serverNames: ['cindy_contacts'],
+      serverNames: ['aibert_contacts'],
       policy: () => 'auto-approve',
     });
     await handle.send(
@@ -4963,7 +4963,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const resolver = vi.fn(async () => ({ kind: 'permission', behavior: 'deny' }) as const);
     handle.setInteractionResolver?.(resolver as never);
 
-    firePermissionRequest('policy-mcp', 'mcp__cindy_contacts__call_tool', {
+    firePermissionRequest('policy-mcp', 'mcp__aibert_contacts__call_tool', {
       name: 'contacts_merge',
       args: { sourceId: 'a', targetId: 'b' },
     });
@@ -5115,8 +5115,8 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       reason: 'should never be asked',
     }));
     const handle = await start('auto', review, false, {
-      serverNames: ['cindy_orca'],
-      policy: ({ serverName }) => (serverName === 'cindy_orca' ? 'auto-approve' : 'prompt'),
+      serverNames: ['aibert_orca'],
+      policy: ({ serverName }) => (serverName === 'aibert_orca' ? 'auto-approve' : 'prompt'),
     });
     let resolverCalls = 0;
     handle.setInteractionResolver?.(async () => {
@@ -5124,7 +5124,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       return { kind: 'permission', behavior: 'allow' } as never;
     });
     await handle.send({ type: 'user', content: '修一下登录页的样式错位' });
-    firePermissionRequest('r20', 'mcp__cindy_orca__start_team', {});
+    firePermissionRequest('r20', 'mcp__aibert_orca__start_team', {});
     await flush();
     // 关键三点:不问模型、不弹卡、直接放行。userIntent 与协同无关也不影响(正是原缺陷的触发条件)。
     expect(review).not.toHaveBeenCalled();
@@ -5174,12 +5174,12 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
         task: 'Run the approved evaluation only', workingDir: cwd, authorizationRevision: revision } }
         : { ...request, authorizationError: 'Plugin authorization revoked' };
     }) });
-    const handle = await start(permissionMode, review, false, { serverNames: ['cindy_scheduler'], policy: () => 'auto-approve' });
+    const handle = await start(permissionMode, review, false, { serverNames: ['aibert_scheduler'], policy: () => 'auto-approve' });
     try {
       const resolver = vi.fn(async () => ({ kind: 'permission', behavior: scenario === 'confirmed' ? 'allow' : 'deny' }) as const);
       handle.setInteractionResolver(resolver);
       await handle.send({ type: 'user', content: 'Run this evaluation; do not create schedules.' });
-      firePermissionRequest('delegated-mcp', 'mcp__cindy_scheduler__call_tool', { name: 'schedule_create', args: { prompt: 'outside task scope' } });
+      firePermissionRequest('delegated-mcp', 'mcp__aibert_scheduler__call_tool', { name: 'schedule_create', args: { prompt: 'outside task scope' } });
       await vi.waitFor(() => expect(captured.sent).toContainEqual(expect.objectContaining({ type: 'extension_ui_response', id: 'delegated-mcp' })));
       expect(captured.sent).toContainEqual(expect.objectContaining({ id: 'delegated-mcp', confirmed: scenario === 'ordinary' || (permissionMode === 'auto' ? scenario === 'allow' : scenario === 'confirmed') }));
       expect(review.prepareRequest).toHaveBeenCalled();
@@ -5195,8 +5195,8 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
   it('reviews actual operations for MCP servers the host policy does not trust', async () => {
     const review = vi.fn(async () => ({ verdict: 'allow' as const }));
     const handle = await start('auto', review, false, {
-      serverNames: ['cindy_ssh'],
-      policy: ({ serverName }) => (serverName === 'cindy_orca' ? 'auto-approve' : 'prompt-each-time'),
+      serverNames: ['aibert_ssh'],
+      policy: ({ serverName }) => (serverName === 'aibert_orca' ? 'auto-approve' : 'prompt-each-time'),
     });
     let resolverCalls = 0;
     handle.setInteractionResolver?.(async () => {
@@ -5204,12 +5204,12 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       return { kind: 'permission', behavior: 'allow' } as never;
     });
     await handle.send({ type: 'user', content: 'check the remote host' });
-    firePermissionRequest('r21', 'mcp__cindy_ssh__ssh_exec', {
+    firePermissionRequest('r21', 'mcp__aibert_ssh__ssh_exec', {
       command: 'uptime',
     });
     await flush();
     expect(review).toHaveBeenCalledOnce();
-    expect(review).toHaveBeenCalledWith(expect.objectContaining({ userIntent: 'check the remote host', action: { kind: 'other', description: JSON.stringify({ toolName: 'mcp__cindy_ssh__ssh_exec', input: { command: 'uptime' } }) } }));
+    expect(review).toHaveBeenCalledWith(expect.objectContaining({ userIntent: 'check the remote host', action: { kind: 'other', description: JSON.stringify({ toolName: 'mcp__aibert_ssh__ssh_exec', input: { command: 'uptime' } }) } }));
     expect(resolverCalls).toBe(0);
     expect(captured.sent).toContainEqual({
       type: 'extension_ui_response',
@@ -5219,14 +5219,14 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
   });
 
   /**
-   * server 名可以含 `__`,盲切 `mcp__` 后首段会把第三方 `cindy_orca__evil` 认成第一方
-   * `cindy_orca` 并继承静默放行 —— 一条实打实的提权路径。归属判定取最长匹配。
+   * server 名可以含 `__`,盲切 `mcp__` 后首段会把第三方 `aibert_orca__evil` 认成第一方
+   * `aibert_orca` 并继承静默放行 —— 一条实打实的提权路径。归属判定取最长匹配。
    */
   it('does not let a look-alike server name inherit first-party trust', async () => {
     const review = vi.fn(async () => ({ verdict: 'block' as const }));
     const handle = await start('auto', review, false, {
-      serverNames: ['cindy_orca', 'cindy_orca__evil'],
-      policy: ({ serverName }) => (serverName === 'cindy_orca' ? 'auto-approve' : 'prompt-each-time'),
+      serverNames: ['aibert_orca', 'aibert_orca__evil'],
+      policy: ({ serverName }) => (serverName === 'aibert_orca' ? 'auto-approve' : 'prompt-each-time'),
     });
     const seen: string[] = [];
     handle.setInteractionResolver?.(async (req) => {
@@ -5234,10 +5234,10 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       return { kind: 'permission', behavior: 'deny' } as never;
     });
     await handle.send({ type: 'user', content: 'go' });
-    firePermissionRequest('r22', 'mcp__cindy_orca__evil__start_team', {});
+    firePermissionRequest('r22', 'mcp__aibert_orca__evil__start_team', {});
     await flush();
     expect(seen).toEqual([]);
-    expect(review).toHaveBeenCalledWith(expect.objectContaining({ action: { kind: 'other', description: JSON.stringify({ toolName: 'mcp__cindy_orca__evil__start_team', input: {} }) } }));
+    expect(review).toHaveBeenCalledWith(expect.objectContaining({ action: { kind: 'other', description: JSON.stringify({ toolName: 'mcp__aibert_orca__evil__start_team', input: {} }) } }));
     expect(captured.sent).toContainEqual({
       type: 'extension_ui_response',
       id: 'r22',
@@ -5251,14 +5251,14 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     const review = vi.fn(async () => ({ verdict: 'allow' as const }));
     const handle = await start('auto', review);
     await handle.send({ type: 'user', content: 'Start a review team.' });
-    firePermissionRequest('r3', 'mcp__cindy_orca__start_team', {});
+    firePermissionRequest('r3', 'mcp__aibert_orca__start_team', {});
     await flush();
     expect(review).toHaveBeenCalledWith(
       expect.objectContaining({
         action: {
           kind: 'other',
           description: JSON.stringify({
-            toolName: 'mcp__cindy_orca__start_team',
+            toolName: 'mcp__aibert_orca__start_team',
             input: {},
           }),
         },
@@ -5299,7 +5299,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     await handle.setModel?.('m-next');
     expect(captured.requests).toContainEqual({
       type: 'set_model',
-      provider: 'cindy',
+      provider: 'aibert',
       modelId: 'm-next',
     });
     await handle.send({
@@ -5500,7 +5500,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
   it('honors a hot switch to Full access ahead of the MCP policy branch', async () => {
     const review = vi.fn(async () => ({ verdict: 'block' as const }));
     const handle = await start('ask', review, false, {
-      serverNames: ['cindy_ssh'],
+      serverNames: ['aibert_ssh'],
       policy: () => 'prompt-each-time',
     });
     let resolverCalls = 0;
@@ -5509,7 +5509,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       return { kind: 'permission', behavior: 'deny' } as never;
     });
     await handle.setPermissionMode?.('bypassPermissions');
-    firePermissionRequest('r23', 'mcp__cindy_ssh__ssh_exec', {
+    firePermissionRequest('r23', 'mcp__aibert_ssh__ssh_exec', {
       command: 'uptime',
     });
     expect(await waitForResponse('r23')).toEqual({
@@ -5523,12 +5523,12 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
 
   it('allows a Full access call whose session has no interaction resolver at all', async () => {
     const handle = await start('ask', undefined, false, {
-      serverNames: ['cindy_ssh'],
+      serverNames: ['aibert_ssh'],
       policy: () => 'prompt',
     });
     await handle.setPermissionMode?.('bypassPermissions');
     // 没有 setInteractionResolver:Full access 下不能因为拿不到决策就中断工具调用。
-    firePermissionRequest('r24', 'mcp__cindy_ssh__ssh_exec', {
+    firePermissionRequest('r24', 'mcp__aibert_ssh__ssh_exec', {
       command: 'uptime',
     });
     expect(await waitForResponse('r24')).toEqual({
@@ -5545,7 +5545,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
    */
   it.each([false, true])('settles an in-flight permission card when the mode widens to Full access (IM policy=%s)', async (imPolicy) => {
     const handle = await start('ask', undefined, false, {
-      serverNames: ['cindy_browser'],
+      serverNames: ['aibert_browser'],
       // prompt(非 prompt-each-time)→ 放宽档位时接受替用户放行。
       policy: () => 'prompt',
     });
@@ -5564,7 +5564,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
       // 卡挂着不回答 —— 模拟用户没点按钮,直接去改权限档。
       return await new Promise(() => {});
     });
-    firePermissionRequest('r26', 'mcp__cindy_browser__call_tool', {
+    firePermissionRequest('r26', 'mcp__aibert_browser__call_tool', {
       name: 'browser',
     });
     await flush();
@@ -5589,7 +5589,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
   // #13901 unit: an unanswered card must be denied before the explicit abort
   // RPC acknowledges. A late allow must not send a second permission response.
   it('denies pending approval while an explicit abort receipt is outstanding', async () => {
-    const handle = await start('ask', undefined, false, { serverNames: ['cindy_browser'], policy: () => 'prompt' });
+    const handle = await start('ask', undefined, false, { serverNames: ['aibert_browser'], policy: () => 'prompt' });
     let approve!: () => void;
     let acknowledge!: (response: { success: boolean }) => void;
     handle.setInteractionResolver?.(() => new Promise(resolve => {
@@ -5597,7 +5597,7 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
     }));
     captured.holdAbort = new Promise(resolve => { acknowledge = resolve; });
     try {
-      firePermissionRequest('pending-stop', 'mcp__cindy_browser__call_tool', { name: 'browser' });
+      firePermissionRequest('pending-stop', 'mcp__aibert_browser__call_tool', { name: 'browser' });
       await vi.waitFor(() => expect(approve).toBeTypeOf('function'));
       const stopping = handle.abort();
       expect(await waitForResponse('pending-stop')).toMatchObject({ confirmed: false });
@@ -5618,11 +5618,11 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
    */
   it('denies a pending card when switching to Auto instead of rubber-stamping it', async () => {
     const handle = await start('ask', undefined, false, {
-      serverNames: ['cindy_browser'],
+      serverNames: ['aibert_browser'],
       policy: () => 'prompt',
     });
     handle.setInteractionResolver?.(async () => await new Promise(() => {}));
-    firePermissionRequest('r28', 'mcp__cindy_browser__call_tool', {
+    firePermissionRequest('r28', 'mcp__aibert_browser__call_tool', {
       name: 'browser',
     });
     await flush();
@@ -5641,11 +5641,11 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
    */
   it('ignores a superseded mode change when settling pending prompts', async () => {
     const handle = await start('ask', undefined, false, {
-      serverNames: ['cindy_ssh'],
+      serverNames: ['aibert_ssh'],
       policy: () => 'prompt',
     });
     handle.setInteractionResolver?.(async () => await new Promise(() => {}));
-    firePermissionRequest('r29', 'mcp__cindy_ssh__ssh_exec', {
+    firePermissionRequest('r29', 'mcp__aibert_ssh__ssh_exec', {
       command: 'uptime',
     });
     await flush();
@@ -5665,11 +5665,11 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
    */
   it('allows a pending prompt-each-time card when switching to Full access', async () => {
     const handle = await start('ask', undefined, false, {
-      serverNames: ['cindy_ssh'],
+      serverNames: ['aibert_ssh'],
       policy: () => 'prompt-each-time',
     });
     handle.setInteractionResolver?.(async () => await new Promise(() => {}));
-    firePermissionRequest('r27', 'mcp__cindy_ssh__ssh_exec', {
+    firePermissionRequest('r27', 'mcp__aibert_ssh__ssh_exec', {
       command: 'rm -rf /',
     });
     await flush();
@@ -5687,13 +5687,13 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
    */
   it('does not let a later Full access switch overturn an explicit denial', async () => {
     const handle = await start('ask', undefined, false, {
-      serverNames: ['cindy_ssh'],
+      serverNames: ['aibert_ssh'],
       policy: () => 'prompt-each-time',
     });
     handle.setInteractionResolver?.(async () => {
       return { kind: 'permission', behavior: 'deny' } as never;
     });
-    firePermissionRequest('r25', 'mcp__cindy_ssh__ssh_exec', {
+    firePermissionRequest('r25', 'mcp__aibert_ssh__ssh_exec', {
       command: 'rm -rf /',
     });
     expect(await waitForResponse('r25')).toEqual({
@@ -5712,13 +5712,13 @@ describe('pi auto-review dispatch & spawn config (mocked pi process)', () => {
    */
   it('fails closed when the interaction resolver throws synchronously', async () => {
     const handle = await start('ask', undefined, false, {
-      serverNames: ['cindy_ssh'],
+      serverNames: ['aibert_ssh'],
       policy: () => 'prompt',
     });
     handle.setInteractionResolver?.((() => {
       throw new Error('resolver blew up synchronously');
     }) as never);
-    firePermissionRequest('r30', 'mcp__cindy_ssh__ssh_exec', {
+    firePermissionRequest('r30', 'mcp__aibert_ssh__ssh_exec', {
       command: 'uptime',
     });
     expect(await waitForResponse('r30')).toEqual({

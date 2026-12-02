@@ -1,6 +1,6 @@
 import { describe,expect,it } from 'vitest';
 import { mobileCostMarks,mobileQuotaSource,mobileWeeklyQuota,quotaCountdown } from '@/session/mobileModelRowPresentation';
-import type { ProviderView } from '@cindy/model-providers/registry';
+import type { ProviderView } from '@aibert/model-providers/registry';
 const provider=(extra:object={})=>({id:'xd',connected:true,auth:{method:'api-key'},...extra}) as unknown as ProviderView;
 describe('model row cost tiers',()=>{
   it.each([[3,'$'],[3.01,'$$'],[15,'$$'],[15.01,'$$$']])('uses Desktop standard output threshold %s',(output,expected)=>{

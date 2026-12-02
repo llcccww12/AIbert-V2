@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import * as schema from '../../localDb/schema';
 const { default: migration0071 } = await import('../../../../drizzle/scripts/0071_bright_ultron') as unknown as { default: { run(db: Database.Database): void } };
-import type { LedgerDb } from '../../cindy-media/ledger';
+import type { LedgerDb } from '../../local-media/ledger';
 
 let root = '';
 let raw: Database.Database;

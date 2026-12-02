@@ -18,7 +18,7 @@ import {
   type ConversationSearchDeviceOrigin,
   type ConversationSearchInvoke,
 } from '@/session/conversationSearch';
-import type { ConversationSearchRequest, ConversationSearchResponse } from '@cindy/maker-shared/conversation-search';
+import type { ConversationSearchRequest, ConversationSearchResponse } from '@aibert/maker-shared/conversation-search';
 import type { RemoteSession } from '@/session/types';
 
 function session(partial: Partial<RemoteSession> & Pick<RemoteSession, 'id' | 'title'>): RemoteSession {

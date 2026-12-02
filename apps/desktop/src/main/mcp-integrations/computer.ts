@@ -5,8 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, statSync } from 'node:fs';
 import type { Stream } from 'node:stream';
-import { hasProxyEnvConfig, parseOutboundProxyUrl } from '@cindy/anthropic-compat-proxy';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { hasProxyEnvConfig, parseOutboundProxyUrl } from '@aibert/anthropic-compat-proxy';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
@@ -19,7 +19,7 @@ import type {
   ComputerDriverStatus,
   ComputerMcpDeps,
   ComputerMcpToolName,
-} from '@cindy/mcps';
+} from '@aibert/mcps';
 import { createLogger } from '../logger.js';
 // progressReporter only (not the downloader facade): this module must not pull in Electron's net transport.
 import { createDownloadProgressReporter } from '../downloader/progressReporter.js';
@@ -29,7 +29,7 @@ import {
   selectAdvertisedComputerDriverArgs,
   type ComputerDriverToolSchema,
 } from './computer-contract.js';
-import { computerResultOutcome, computerPointerTargetError, getComputerTool, isDesktopComputerTarget, isUnavailableDesktopObservation, isUnavailableWindowObservation } from '@cindy/mcps/computer';
+import { computerResultOutcome, computerPointerTargetError, getComputerTool, isDesktopComputerTarget, isUnavailableDesktopObservation, isUnavailableWindowObservation } from '@aibert/mcps/computer';
 import { callComputerToolWithOutputValidation } from './computer-output.js';
 import { getPluginHostToolCaller } from './hostToolCaller.js';
 
@@ -267,7 +267,7 @@ const { powerMonitor, outboundFetch } = ports;
 const resolveDesktopOutboundProxy = ports.resolveOutboundProxy;
 
 
-const logger = createLogger('mcp/cindy_computer');
+const logger = createLogger('mcp/aibert_computer');
 const DRIVER_COMMAND = 'cua-driver';
 const STATUS_TIMEOUT_MS = 3_000;
 const DOCTOR_TIMEOUT_MS = 10_000;
@@ -4217,7 +4217,7 @@ function getComputerMcpDeps(options: ComputerMcpDepsOptions = {}): ComputerMcpDe
       }
       if (options.isComputerUseEnabled && !options.isComputerUseEnabled(context)) {
         throw new ComputerDriverError(
-          'Computer automation is disabled in Settings > Automation. Tell the person this step needs it: Use cindy_helper get_settings_link with page=computer-use and show its returned device-bound Markdown link (macOS also asks for Accessibility and Screen Recording there). Only they can enable it; do not simulate input from the shell.',
+          'Computer automation is disabled in Settings > Automation. Tell the person this step needs it: Use aibert_helper get_settings_link with page=computer-use and show its returned device-bound Markdown link (macOS also asks for Accessibility and Screen Recording there). Only they can enable it; do not simulate input from the shell.',
           'COMPUTER_USE_DISABLED',
         );
       }

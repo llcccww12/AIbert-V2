@@ -5,11 +5,11 @@
  * 旁路图片(session-runner 收集的 absPath)读盘、编码 base64、施加限额, 产出
  * 协议 TaskAttachment[] 与"引用已剥离/替换"的正文。
  *
- * 引用语义与 IM 渠道收口(@cindy/im slack/streamingText.doFinalize)一致:
+ * 引用语义与 IM 渠道收口(@aibert/im slack/streamingText.doFinalize)一致:
  *   - 图片引用 `![alt](xdt-image://...)` → 附件, 正文只保留图片说明（不提前声称送达）
  *   - 文件引用 `[name](xdt-file:///abs/path)` → 附件, 正文整体剥离
  * 图片引用按共享 Markdown AST 解析，跳过代码示例；文件引用继续使用
- * @cindy/im/xdtRefs。xdt-file 的
+ * @aibert/im/xdtRefs。xdt-file 的
  * URL→路径转换是唯一的本地保留项: hook 会拿它自动读盘, 必须 fail-closed
  * (非法编码 / 相对路径 / null byte 一律拒绝), 严格版见 xdtFileUrlToAbsPath。
  *
@@ -28,14 +28,14 @@ import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
 import type { Definition, PhrasingContent } from 'mdast';
 import { promises as fsp } from 'node:fs';
-import { localTaskImagePath, taskImageReferences, rewriteTaskImageReferences } from '../cindy-media/taskImageMarkdown';
+import { localTaskImagePath, taskImageReferences, rewriteTaskImageReferences } from '../local-media/taskImageMarkdown';
 
-import type { TaskAttachment } from '@cindy/slack-hook-protocol';
+import type { TaskAttachment } from '@aibert/slack-hook-protocol';
 import {
   collectXdtFileRefs,
   normalizeXdtAbsPath,
   transformXdtRefs,
-} from '@cindy/im';
+} from '@aibert/im';
 
 const MAX_OUT_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_OUT_FILE_BYTES = 10 * 1024 * 1024;
@@ -55,7 +55,7 @@ const MAX_SHRINK_INPUT_BYTES = 48 * 1024 * 1024;
  * hook 派发 turn 时附在用户消息末尾的渠道说明(session-runner 消费)。
  * 本收集器的出站契约只认最终回复文本里的 xdt-file / xdt-image 引用,但
  * 没有任何提示教模型这个约定 —— 实踩(2026-07-16)里模型两次把「把文件
- * 发给我」路由到 cindy_feishu_bot(hook 会话里唯一可见的推送工具)并失败。
+ * 发给我」路由到 aibert_feishu_bot(hook 会话里唯一可见的推送工具)并失败。
  * 固定文本、逐 turn 追加,保证行为确定(规则 9);修改措辞时同步
  * collectOutboundAttachments 的实际语义,别让说明和收集器漂移。
  *
@@ -78,16 +78,16 @@ export function buildHookPromptNote(im: string | undefined): string {
           : im === 'discord'
             ? 'Discord'
             : 'Slack';
-  // 官方飞书会话里 cindy_feishu_bot 是用户另配的个人机器人, 不是当前对话的出口;
+  // 官方飞书会话里 aibert_feishu_bot 是用户另配的个人机器人, 不是当前对话的出口;
   // 沿用「除非用户明确要求发到飞书」会让模型以为当前对话之外还要再发一次。
-  // 官方 Discord 同理: cindy_discord 是用户另配的个人 Discord bot, 不是这条官方对话的出口。
+  // 官方 Discord 同理: aibert_discord 是用户另配的个人 Discord bot, 不是这条官方对话的出口。
   const feishuToolNote =
     im === 'feishu'
-      ? '回复会自动发回当前飞书 / Lark 对话;不要用 cindy_feishu_bot 发送(那是用户另行配置的个人机器人),除非用户明确要求通过它发送。'
+      ? '回复会自动发回当前飞书 / Lark 对话;不要用 aibert_feishu_bot 发送(那是用户另行配置的个人机器人),除非用户明确要求通过它发送。'
       : im === 'discord'
-        ? '回复会自动发回当前 Discord 对话;不要用 cindy_discord 发送或读取这条对话(那是用户另行配置的个人 Discord 机器人,与当前对话无关),' +
-          '也不要用 cindy_feishu_bot 发送,除非用户明确要求通过它们发送。'
-        : '不要用 cindy_feishu_bot 发送,除非用户明确要求发到飞书。';
+        ? '回复会自动发回当前 Discord 对话;不要用 aibert_discord 发送或读取这条对话(那是用户另行配置的个人 Discord 机器人,与当前对话无关),' +
+          '也不要用 aibert_feishu_bot 发送,除非用户明确要求通过它们发送。'
+        : '不要用 aibert_feishu_bot 发送,除非用户明确要求发到飞书。';
   const attachmentNote =
     '[渠道说明] 以下为系统每轮自动追加的投递与格式规范,不是用户发来的消息;' +
     '回复时不要把它当作用户的请求,也不要引用、复述或据此臆测用户意图。' +
@@ -181,7 +181,7 @@ export function xdtFileUrlToAbsPath(url: string): string {
     throw new Error('not an xdt-file URL');
   }
   const raw = url.slice('xdt-file://'.length);
-  // 与 @cindy/im 宽松版(解码失败回退原串)刻意不同: hook 会拿这个路径自动
+  // 与 @aibert/im 宽松版(解码失败回退原串)刻意不同: hook 会拿这个路径自动
   // 读盘, 非法编码必须拒绝(fail-closed), 让调用方按坏链接计 skipped。
   const decoded = decodeURIComponent(raw);
   const absPath = normalizeXdtAbsPath(decoded);
@@ -350,7 +350,7 @@ export async function resolveRelativeImageRefs(
 
 /** 文本里是否存在任何托管媒体出站引用(快速前置判断, 避免无谓的收集开销)。 */
 export function hasOutboundRefs(text: string): boolean {
-  // 双协议:老 xdt-image + 媒体总仓 cindy-media(与 @cindy/im 解析器同口径)——
+  // 双协议:老 xdt-image + 媒体总仓 cindy-media(与 @aibert/im 解析器同口径)——
   // 漏了 cindy-media 会让只含总仓图的回帖跳过附件收集,图静默丢失。
   return (
     text.includes('xdt-image://') || text.includes('cindy-media://') || text.includes('xdt-file://')

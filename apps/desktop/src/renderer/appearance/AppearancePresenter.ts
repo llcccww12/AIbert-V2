@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { getWallpaperVisibility, normalizeAppearanceSettings, type AppearanceSettings } from '@/../shared/appearanceSettings';
-import type { PluginAppearanceColor } from '@cindy/plugin-protocol/appearance';
+import type { PluginAppearanceColor } from '@aibert/plugin-protocol/appearance';
 import { themeService } from '../themes/theme-service';
 import type { Theme } from '../themes/types';
 import { SCALABLE_APPEARANCE_TOKENS } from '../styles/generated/token-mappings';

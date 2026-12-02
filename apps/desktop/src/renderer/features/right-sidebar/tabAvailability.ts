@@ -1,6 +1,6 @@
 import type { InstalledGhost } from '../../../shared/ghost';
 import { getApprovedGhostHostUi } from '../../../shared/ghost';
-import { CINDY_MAKE_ENABLED } from '@cindy/maker-shared/cindy-make-feature';
+import { CINDY_MAKE_ENABLED } from '@aibert/maker-shared/aibert-make-feature';
 import { FEATURE_RETIREMENTS } from '../../../shared/featureRetirements';
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity';
 import { isGlobalTabCapableGhost, type PluginViewTabState } from './globalTabs';

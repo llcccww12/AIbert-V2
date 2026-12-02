@@ -4,7 +4,7 @@ import os from 'node:os';
 import { describe, expect, it, vi } from 'vitest';
 import { validateImportSelection, transferCompanion, type ImportReceipt, type TransferDeps } from '../transfer.js';
 import { CompanionImportError, type ImportSnapshot } from '../types.js';
-import type { CompanionImportSelection } from '@cindy/maker-shared/companion-import';
+import type { CompanionImportSelection } from '@aibert/maker-shared/companion-import';
 import { indexAutomationDependencies, normalizeAutomation } from '../sourceAutomations.js';
 import { fingerprint } from '../files.js';
 

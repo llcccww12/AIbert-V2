@@ -1,7 +1,7 @@
-import { localizeGhostRecommendation, type GhostRecommendation } from '@cindy/plugin-protocol';
+import { localizeGhostRecommendation, type GhostRecommendation } from '@aibert/plugin-protocol';
 import type { HomePluginRecommendationsSnapshot } from '../../../shared/homePluginRecommendations';
 import { hasDeliveryNamespace } from '../../../shared/pluginIdentity';
-import { formatGhostCommandInsertion, formatGhostCommandToken } from '../../cindy-brain/ghostCommand';
+import { formatGhostCommandInsertion, formatGhostCommandToken } from '../../plugin-runtime/ghostCommand';
 import {
   ghostQualifierDisplay,
   type GhostSourceLabels,

@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { atomOneLight } from './builtin/atom-one-light';
 import { defaultDark } from './builtin/default-dark';
 import { defaultLight } from './builtin/default-light';
@@ -8,8 +8,8 @@ import { materialOceanHC } from './builtin/material-ocean-hc';
 import { monokaiPro } from './builtin/monokai-pro';
 import { oneDarkPro } from './builtin/one-dark-pro';
 import { solarizedLight } from './builtin/solarized-light';
-import { cindyDark } from './builtin/cindy-dark';
-import { cindyLight } from './builtin/cindy-light';
+import { cindyDark } from './builtin/aibert-dark';
+import { cindyLight } from './builtin/aibert-light';
 import { LOCAL_THEME_SUFFIX } from '../../shared/local-themes';
 import { getLocalThemes } from './local-themes';
 import type { Theme, ThemeType } from './types';

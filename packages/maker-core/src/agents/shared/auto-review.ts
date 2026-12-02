@@ -1,15 +1,15 @@
 /**
- * Cindy Auto-Review Core —— harness 无关的确定性审查层。
+ * AIbert Auto-Review Core —— harness 无关的确定性审查层。
  *
  * ## 为什么在这里(而非某个 agent 内)
  *
  * "Auto-review"(权限档 `auto`)先复用 harness 已验证可用的原生 reviewer；原生能力不存在或
- * 运行期失效时，再由 Cindy 用当前会话模型做轻量 fallback。各 harness 只写薄 adapter，把
+ * 运行期失效时，再由 AIbert 用当前会话模型做轻量 fallback。各 harness 只写薄 adapter，把
  * 自己的工具调用/审批请求翻译成归一化 `ReviewableAction`，避免兼容特判散落。
  *
- * 与原生的分工(Chris 2026-07-29 定:原生优先、Cindy 兜底):harness 原生 reviewer 在已验证
+ * 与原生的分工(Chris 2026-07-29 定:原生优先、AIbert 兜底):harness 原生 reviewer 在已验证
  * 可用的路由上照用(如 Codex 在 OpenAI OAuth 直连的 auto_review);路由不支持/不可靠时落到
- * 本 core。Claude Code 第三方模型也走 Cindy fallback，不把原生分类器请求错误发给第三方。
+ * 本 core。Claude Code 第三方模型也走 AIbert fallback，不把原生分类器请求错误发给第三方。
  *
  * ## 两层判定
  *

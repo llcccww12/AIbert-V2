@@ -4,7 +4,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useChatClient } from '@/chat/useChatServer';
 import { useSelfHostedRelay } from '@/device-link/selfHostedRelay';
 import { getMobileEndpointForRealm } from '@/config/env';
-import Native from '../../modules/cindy-notification-state';
+import Native from '../../modules/aibert-notification-state';
 import Notifications from './nativeNotifications';
 import { reconcileDeliveredNotifications } from './notificationReconciliation';
 import { isPushSupported } from './pushNotifications';

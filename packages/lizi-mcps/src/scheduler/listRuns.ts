@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import { readDeviceShape, readOnDevices } from './_devices.js';
 import type { SchedulerMcpDeps } from '../types.js';
-import type { SchedulerToolRegistry } from '../cindy_schedulerToolRegistry.js';
+import type { SchedulerToolRegistry } from '../aibert_schedulerToolRegistry.js';
 
 export function registerScheduleListRunsTool(
   registry: SchedulerToolRegistry,

@@ -1,22 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import { groupChatIslandId, type AgentIslandGroupChatInput } from './groupChat.js';
-import { isSubagentParentToolUseId } from '@cindy/maker-shared/message-render';
+import { isSubagentParentToolUseId } from '@aibert/maker-shared/message-render';
 import {
   isCompactingWorkingStatus,
   publicToolPhase,
   publicToolResultPhase,
   readWorkingPhase,
   type WorkingPhase,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 import {
   parseReconnectAttemptMessage,
   type AgentEvent,
   type InteractionRequest,
-} from '@cindy/maker-core';
-import { DEFAULT_TOOL_ROW_WORDING, type ToolRowWording } from '@cindy/maker-shared/message-presentation';
-import { isSyntheticTriggerText } from '@cindy/maker-shared/synthetic-trigger';
-import { isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
-import { sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+} from '@aibert/maker-core';
+import { DEFAULT_TOOL_ROW_WORDING, type ToolRowWording } from '@aibert/maker-shared/message-presentation';
+import { isSyntheticTriggerText } from '@aibert/maker-shared/synthetic-trigger';
+import { isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
+import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 
 import { dbToMakerEngineKind } from '../../shared/agentKindConversion';
 import { LIVE_TASK_PRIORITY, liveTaskPriorityRank } from '../../shared/liveTaskPriority';

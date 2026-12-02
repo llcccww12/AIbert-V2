@@ -25,7 +25,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
-import { normalizeMathDelimiters } from '@cindy/maker-shared/math-markdown';
+import { normalizeMathDelimiters } from '@aibert/maker-shared/math-markdown';
 import { normalizeDisplayMathFences } from '../components/chat/normalizeDisplayMath';
 import remarkStrictInlineMath from '../components/chat/remarkStrictInlineMath';
 

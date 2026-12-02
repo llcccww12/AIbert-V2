@@ -12,7 +12,7 @@ import {
   DeviceLinkError,
   parseClipboardContent,
   parseRemoteDesktopRequest,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { createHash } from 'node:crypto';
 import { desktopDiagnosticCode } from '../../shared/remoteDesktopDiagnostics';
 import {

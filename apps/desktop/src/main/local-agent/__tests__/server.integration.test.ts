@@ -148,7 +148,7 @@ describe('local application authorization and lifecycle', () => {
       ...(input.visibleSession ? { visibleSessionId: 'visible-task' } : {}),
     }));
     const opened = await f.start(first, 'visible');
-    expect(opened.result.cindySessionId).toBe('visible-task');
+    expect(opened.result.aibertSessionId).toBe('visible-task');
     expect(f.open.mock.calls.at(-1)![0].visibleSession).toEqual({
       title: 'First',
       clientId: 'org.example.first',

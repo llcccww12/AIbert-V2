@@ -1,9 +1,9 @@
-import { parsePluginInstallationSource } from '@cindy/maker-shared/mcp-apps';
-import { getPluginToolUi, type GhostReadmeContent } from '@cindy/plugin-protocol';
-import { pluginHasToolUi } from '@cindy/plugin-protocol';
+import { parsePluginInstallationSource } from '@aibert/maker-shared/mcp-apps';
+import { getPluginToolUi, type GhostReadmeContent } from '@aibert/plugin-protocol';
+import { pluginHasToolUi } from '@aibert/plugin-protocol';
 import type { PreparedPluginContribution } from '../../../shared/pluginContributions';
 import { PluginShareButton } from './PluginShareButton';
-import { PluginUiMenu } from '@/cindy-brain/PluginUiContributions';
+import { PluginUiMenu } from '@/plugin-runtime/PluginUiContributions';
 import { Button } from '@/components/ui/button';
 import { GithubAccountCard } from '@/features/cc-agent/GithubAccountCard';
 import { shouldShowOpenPathError } from '../../../shared/openPathResult';
@@ -51,9 +51,9 @@ import { PluginEngineIcon } from '@/components/icons/PluginEngineIcon';
 import { providerShareGate } from '@/features/provider-share/providerShareFormat';
 import { ProviderShareManagePage } from '@/features/provider-share/ProviderShareManagePage';
 import { useRemoteControlEnabled } from '@/hooks/useRemoteControlEnabled';
-import { PluginTaskPrefs } from '@/cindy-brain/PluginTaskPrefs';
+import { PluginTaskPrefs } from '@/plugin-runtime/PluginTaskPrefs';
 import { PluginFileOpenerSwitch } from './PluginFileOpenerSwitch';
-import { GhostSettingsWebview } from '@/cindy-brain/GhostSettingsWebview';
+import { GhostSettingsWebview } from '@/plugin-runtime/GhostSettingsWebview';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -86,7 +86,7 @@ import {
   resetPluginPlacementAndReturn,
 } from '@/features/right-sidebar/pluginPlacement';
 import { useTabGroupAssignments } from '@/features/right-sidebar/tabGroups';
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity';
 import { ghostPluginSummary } from './lib/ghostPluginDetailModel';
 import { ghostPrimaryAction } from './lib/ghostPluginViewModel';

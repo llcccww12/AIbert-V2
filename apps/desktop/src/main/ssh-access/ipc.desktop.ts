@@ -7,7 +7,7 @@
  */
 import { BrowserWindow, ipcMain } from 'electron';
 import { z } from 'zod';
-import { SSH_ACCESS_MAX_KEY_TEXT_CHARS } from '@cindy/device-link';
+import { SSH_ACCESS_MAX_KEY_TEXT_CHARS } from '@aibert/device-link';
 import {
   SSH_ACCESS_CHANGED_CHANNEL,
   SSH_ACCESS_IPC_CHANNEL,

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppState, Platform } from 'react-native';
-import type { AuthRegion, SocialProvider } from '@cindy/auth-client';
+import type { AuthRegion, SocialProvider } from '@aibert/auth-client';
 
 import {
   isNativeSocialProviderAvailable,

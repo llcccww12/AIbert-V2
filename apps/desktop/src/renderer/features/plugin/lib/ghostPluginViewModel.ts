@@ -16,7 +16,7 @@ import {
   type GhostToolDecl,
   type InstalledGhost,
 } from '../../../../shared/ghost';
-import { brandProductCopy } from '@cindy/maker-shared/branding';
+import { brandProductCopy } from '@aibert/maker-shared/branding';
 import { installedGhostStoragePart } from '../../../../shared/pluginIdentity';
 import type { PluginMarketItem } from '../../../../shared/pluginMarket';
 import { marketItemMatchesInstalledGhost, type PluginPresentationOrigin } from './pluginMarketPresentation';

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { raiseAgentBrowserWindow } from '../raise-agent-browser-window.js';
-import type { BrowserControlRequest, BrowserControlResult } from '@cindy/browser-control-runtime';
+import type { BrowserControlRequest, BrowserControlResult } from '@aibert/browser-control-runtime';
 
 function tabsResult(
   tabs: Array<{

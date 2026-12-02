@@ -9,7 +9,7 @@
  */
 
 import { useMemo } from 'react';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 
 import { useCCSessions } from '@/hooks/useCCSessions';
 import { groupSkillhubSessions } from '../lib/groupSkillhubSessions';

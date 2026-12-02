@@ -5,9 +5,9 @@
  * 这台电脑的供应商暂时用不了时不会自动换到别的电脑：模型选择器另列那台电脑的同一供应商，
  * 用之前先问用户(2026-11-18 用户裁决)。改选的电脑此刻不在可用名单里时回到这台电脑。
  */
-import { effectiveRunLocation, RUN_LOCATION_LOCAL } from '@cindy/model-providers';
+import { effectiveRunLocation, RUN_LOCATION_LOCAL } from '@aibert/model-providers';
 
-// One run-location rule for Settings and both model pickers (see @cindy/model-providers).
+// One run-location rule for Settings and both model pickers (see @aibert/model-providers).
 export { effectiveRunLocation, RUN_LOCATION_LOCAL };
 
 /** 同账号另一台电脑，提供了这个供应商且对本机开放。 */

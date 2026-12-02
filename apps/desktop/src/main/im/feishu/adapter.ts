@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { app } from 'electron';
 import { createLogger } from '../../logger';
-import type { FeishuIM } from '@cindy/im';
+import type { FeishuIM } from '@aibert/im';
 import type { ImChannelAdapter, ImOrchestratorConfig } from '../shared/types';
 import { claimLegacyImPath, ownerScopedImUserDataPath } from '../ownerScopedStorage';
 import { feishuText, ui } from './uiText';
@@ -14,7 +14,7 @@ import { buildFeishuAdapterCore, type FeishuAdapterOptions, type FeishuAdapterPo
  */
 export function feishuToolsHint(service: 'feishu' | 'lark'): string {
   const platform = service === 'lark' ? 'Lark' : '飞书';
-  return `本轮可直接用 cindy_feishu_bot 工具操作${platform} Open API(send_text / send_markdown / send_file 发到本对话或回复某条消息, set_reaction 表情, get_chat 群信息与成员, get_message 读消息, pin_message 置顶, call_api 任意接口), 默认目标就是本条所在对话。`;
+  return `本轮可直接用 aibert_feishu_bot 工具操作${platform} Open API(send_text / send_markdown / send_file 发到本对话或回复某条消息, set_reaction 表情, get_chat 群信息与成员, get_message 读消息, pin_message 置顶, call_api 任意接口), 默认目标就是本条所在对话。`;
 }
 
 export const desktopFeishuAdapterPorts: FeishuAdapterPorts = {

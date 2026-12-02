@@ -1,6 +1,6 @@
 import { runInNewContext } from 'node:vm';
 
-import type { BrowserControlRequest, BrowserControlResult } from '@cindy/browser-control-runtime';
+import type { BrowserControlRequest, BrowserControlResult } from '@aibert/browser-control-runtime';
 import { describe, expect, it } from 'vitest';
 
 import type { Recipe } from './recipe-loader.js';

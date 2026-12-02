@@ -32,8 +32,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import type { Session } from '@/lib/ccAgent.types';
-import { cindyMakeState } from '@/lib/cindyMakeState';
-import type { CindyMakeGlobalState, MakeDoctorReport } from '../../../../../shared/cindyMakeDoctor';
+import { aibertMakeState } from '@/lib/aibertMakeState';
+import type { CindyMakeGlobalState, MakeDoctorReport } from '../../../../../shared/aibertMakeDoctor';
 import { addSessionAttention, clearSessionAttention } from '@/lib/sessionAttentionStore';
 import { SessionAttentionUrgencyProvider } from '../../contexts/SessionAttentionUrgencyContext';
 import { SPLIT_GROUP_SESSION_MIME } from '../../splitGroupDnd';
@@ -197,8 +197,8 @@ describe('SessionItem — Cindy Make preparation', () => {
   it('keeps a personal build running outside an Agent turn without waking unrelated rows', () => {
     let state: CindyMakeGlobalState = {};
     const listeners = new Set<() => void>();
-    vi.spyOn(cindyMakeState, 'getSnapshot').mockImplementation(() => state);
-    vi.spyOn(cindyMakeState, 'subscribe').mockImplementation((listener) => {
+    vi.spyOn(aibertMakeState, 'getSnapshot').mockImplementation(() => state);
+    vi.spyOn(aibertMakeState, 'subscribe').mockImplementation((listener) => {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     });
@@ -228,8 +228,8 @@ describe('SessionItem — Cindy Make preparation', () => {
   it('shows preparation as activity and redraws only when this task changes phase', () => {
     let state: CindyMakeGlobalState = {};
     const listeners = new Set<() => void>();
-    vi.spyOn(cindyMakeState, 'getSnapshot').mockImplementation(() => state);
-    const subscribe = vi.spyOn(cindyMakeState, 'subscribe').mockImplementation((listener) => {
+    vi.spyOn(aibertMakeState, 'getSnapshot').mockImplementation(() => state);
+    const subscribe = vi.spyOn(aibertMakeState, 'subscribe').mockImplementation((listener) => {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
@@ -263,10 +263,10 @@ describe('SessionItem — Cindy Make preparation', () => {
       });
     publish();
     expect(screen.getByTestId(makeA.id).getAttribute('data-running')).toBe('true');
-    expect(screen.getByText('cindyMake.code.phases.workspace')).toBeTruthy();
+    expect(screen.getByText('aibertMake.code.phases.workspace')).toBeTruthy();
     report = { ...report, task: { ...report.task!, phase: 'dependencies' } };
     publish();
-    expect(screen.getByText('cindyMake.code.phases.dependencies')).toBeTruthy();
+    expect(screen.getByText('aibertMake.code.phases.dependencies')).toBeTruthy();
     const baselineA = renderCounts.get(makeA.id);
     report = { ...report, task: { ...report.task!, dependencies: { added: 42, reused: 200 } } };
     publish();
@@ -278,7 +278,7 @@ describe('SessionItem — Cindy Make preparation', () => {
       report = { ...report, status };
       publish();
       expect(screen.getByTestId(makeA.id).getAttribute('data-running')).toBe('false');
-      expect(screen.queryByText('cindyMake.code.phases.dependencies')).toBeNull();
+      expect(screen.queryByText('aibertMake.code.phases.dependencies')).toBeNull();
     }
   });
 });

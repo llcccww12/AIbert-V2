@@ -1,4 +1,4 @@
-import { listEvaluationModels } from '../cindy-evaluate/models.js';
+import { listEvaluationModels } from '../evaluations/models.js';
 import { createXaiProviderTokenReader } from './xaiProviderToken.js';
 import { createCatalogCache } from './catalogCache.js';
 import { isModelContextLimitCustomized, readModelContextLimits } from './model-context-limit-store.js';
@@ -60,7 +60,7 @@ import {
   type CatalogIO,
   type CatalogLoadResult,
   type CatalogSourceConfig,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { createLogger } from '../logger.js';
 import { codexAccountState, codexAccountHome } from './codex-account-auth.desktop.js';
@@ -70,7 +70,7 @@ import { getCodexHome } from './codex-home-path.js';
 import { publishSubscriptionPoolProviders as publishSubscriptionPoolProvidersWith } from './subscriptionPoolCatalog.js';
 import { getDesktopProviderModelAccessCatalog, projectDesktopSubscriptionPoolCatalog as projectSubscriptionPoolCatalog } from './subscriptionPoolCatalog.desktop.js';
 import { setGuestProviderModelCatalogReader } from './guest-provider-route-store.js';
-import { listReadyProviderMediaModels } from '../cindy-media/providerMediaRuntime.js';
+import { listReadyProviderMediaModels } from '../local-media/providerMediaRuntime.js';
 import { speechModels } from '../voice-conversation/models.js';
 import { effectiveXdGatewayBaseUrl } from '../model-access/effectiveEndpoint.js';
 import {
@@ -158,7 +158,7 @@ import {
 import { clearXaiMediaModels } from './model-discovery/xai-media.js';
 import { organizationProviderLogoKind } from '../organizationProviderLogo.js';
 import { getAuthState } from '../authManager.js';
-import { getCindyAiProviderName, getCindyAiProviderLogoKind } from '../cindyAiProviderName.js';
+import { getCindyAiProviderName, getCindyAiProviderLogoKind } from '../aibertAiProviderName.js';
 import { getActiveAppSession, activeOwnerScopeKey } from '../appSessionState.js';
 import { filterProviderCatalogForAccount } from './provider-access-policy.js';
 import { getAppCapabilities } from '../appCapabilities.js';

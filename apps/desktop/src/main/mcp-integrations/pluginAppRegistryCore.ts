@@ -1,12 +1,12 @@
-import { getPluginToolUi } from '@cindy/plugin-protocol';
+import { getPluginToolUi } from '@aibert/plugin-protocol';
 import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { activeOwnerScopeKey } from '../appSessionState.js';
-import { pluginUiDomains } from '@cindy/plugin-protocol';
+import { pluginUiDomains } from '@aibert/plugin-protocol';
 import { hasGhostUiPermission, getApprovedGhostHostUi, type InstalledGhost } from '../../shared/ghost.js';
-import type { GhostHostUi } from '@cindy/plugin-protocol';
+import type { GhostHostUi } from '@aibert/plugin-protocol';
 import { deliveryNamespaceFields, installedGhostStoragePart } from '../../shared/pluginIdentity.js';
-import { resolveGhostContentPathSync } from '../cindy-brain/ghostContentTree.js';
+import { resolveGhostContentPathSync } from '../plugin-runtime/ghostContentTree.js';
 import { readBoundedFileNoFollowSync } from '../utils/readBoundedFile.js';
 import { MCP_APPS_MAX_BYTES } from '../mcp-apps/protocol.js';
 import { createPluginAppTransport } from '../mcp-apps/pluginServer.js';

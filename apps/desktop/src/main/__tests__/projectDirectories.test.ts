@@ -5,7 +5,7 @@ import { mkdtemp, realpath, mkdir, rm, symlink } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 const h = vi.hoisted(() => ({ root: '', owner: 'a', row: null as Record<string, unknown> | null }));
 vi.mock('../appSessionState.js', () => ({
   activeOwnerScopeKey: () => h.owner,
@@ -33,7 +33,7 @@ import { libraryExtraDirSlot } from '../maker-ipc/extraDirsValidator.js';
 import {
   parseHostProjectAliasesSnapshot,
   resolveProjectDirectories,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 let main: string, reference: string, output: string;
 beforeAll(async () => {
   h.root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'cindy-project-directories-')));

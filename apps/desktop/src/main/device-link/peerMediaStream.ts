@@ -1,5 +1,5 @@
 import { promises as fs } from 'node:fs';
-import { FILE_PEER_MAX_BYTES, FILE_PEER_RANGE_BYTES, validFileVersion, type DeviceFileResult } from '@cindy/device-link';
+import { FILE_PEER_MAX_BYTES, FILE_PEER_RANGE_BYTES, validFileVersion, type DeviceFileResult } from '@aibert/device-link';
 import { parseRangeHeader } from '../httpRange';
 import { tryPeerFileRange } from './filePeer';
 

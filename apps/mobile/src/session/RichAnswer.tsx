@@ -120,7 +120,7 @@ import {
   richSafeUrl,
   richMediaSource,
   richMarksValue,
-} from "@cindy/maker-shared/rich-answer";
+} from "@aibert/maker-shared/rich-answer";
 
 import { useSessionQuickSend } from './SessionQuickSendContext';
 import { useSessionPluginCall } from './SessionPluginCallContext';
@@ -154,10 +154,10 @@ const answerIcons = {
 
 const memory = new RichInteractionMemory({
   async read() {
-    return AsyncStorage.getItem("cindy.richAnswer.viewState.v1");
+    return AsyncStorage.getItem("aibert.richAnswer.viewState.v1");
   },
   async write(value) {
-    await AsyncStorage.setItem("cindy.richAnswer.viewState.v1", value);
+    await AsyncStorage.setItem("aibert.richAnswer.viewState.v1", value);
   },
 });
 /** Click-time copy: an export never changes the conversation's local controls. */

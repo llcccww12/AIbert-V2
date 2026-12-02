@@ -1,12 +1,12 @@
 import { normalizeWorkerCreationSelection, type WorkerCreationSelection } from '../../shared/workerCreationSelection.js';
 import { isPluginEnginePermissionModeId, pluginEngineKeyFromProviderId, type NewTaskPluginEngineSelection } from '../../shared/pluginEngines.js';
-import { normalizeCompanionModelRoute, type ModelRoute } from '@cindy/maker-shared/model-route';
+import { normalizeCompanionModelRoute, type ModelRoute } from '@aibert/maker-shared/model-route';
 import { isDataOwnerPushStamp, type DataOwnerPushStamp } from '../../shared/dataOwnerPush.js';
 import {
   resolveOrcaWorkerPermissionMode,
   type OrcaWorkerPermissionMode,
 } from '../../shared/orca-worker-permission-mode.js';
-import type { OrcaWorkerRoles } from '@cindy/device-link';
+import type { OrcaWorkerRoles } from '@aibert/device-link';
 
 /**
  * newMakerDefaultsCache —— renderer "New Maker" 面板用户当前选择的 main 端缓存。

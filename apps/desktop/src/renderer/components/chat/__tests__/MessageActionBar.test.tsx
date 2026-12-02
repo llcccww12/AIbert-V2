@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from "@/cindy-brain/PluginUiContributions";
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from "@/plugin-runtime/PluginUiContributions";
 
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -8,7 +8,7 @@ import { type InstalledGhost } from '../../../../shared/ghost';
 import { pluginUiInterestKey, type PluginUiStateChange } from '../../../../shared/pluginUi';
 
 const installed = vi.hoisted(() => ({ ghosts: [] as InstalledGhost[] }));
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({ useInstalledGhosts: () => installed.ghosts }));
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({ useInstalledGhosts: () => installed.ghosts }));
 
 vi.mock('react-i18next', async () => {
   const { default: en } = await import('@/i18n/locales/en/common.json');
@@ -53,9 +53,9 @@ vi.mock('@/lib/toast', () => ({
 
 import { MessageActionBar } from '../MessageActionBar';
 import * as usageTooltip from '@/lib/turnUsageTooltip';
-import { PluginUiProvider, usePluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { PluginUiProvider, usePluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import { GroupReactionFixture } from '@/features/bots/__tests__/GroupReactionFixture';
-import type { GhostMcpApps } from '@cindy/plugin-protocol';
+import type { GhostMcpApps } from '@aibert/plugin-protocol';
 import { MessageReadAloudContext, type MessageReadAloud } from '../MessageReadAloudContext';
 
 // 真实菜单消费入口：只替换已装插件投影与 IPC，保留声明批准、菜单和按需订阅实现。

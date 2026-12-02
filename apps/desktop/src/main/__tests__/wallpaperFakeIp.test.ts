@@ -48,15 +48,15 @@ vi.mock('../downloader/index.js', async () => {
     },
   };
 });
-vi.mock('../cindy-media/blobStore.desktop.js', () => ({
+vi.mock('../local-media/blobStore.desktop.js', () => ({
   resolveHashRef: () => ({ absPath: path.join(m.dir, 'absent') }),
   blobUrl: () => 'unused-cache-url',
 }));
-vi.mock('../cindy-media/ingest.js', () => ({ ingestClientWallpaper: m.ingest }));
-vi.mock('../cindy-media/clientWallpaperLock.js', () => ({
+vi.mock('../local-media/ingest.js', () => ({ ingestClientWallpaper: m.ingest }));
+vi.mock('../local-media/clientWallpaperLock.js', () => ({
   withClientWallpaperLock: (fn: () => unknown) => fn(),
 }));
-vi.mock('../cindy-media/recycler.js', () => ({ recycleClientWallpapers: async () => undefined }));
+vi.mock('../local-media/recycler.js', () => ({ recycleClientWallpapers: async () => undefined }));
 vi.mock('../custom-wallpaper-settings.js', () => ({ readReferencedClientWallpaperUrls: () => [] }));
 import { ensureWallpaperImage, ensureWallpaperVideo, __testing } from '../wallpaper-video';
 

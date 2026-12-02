@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Envelope } from '@cindy/device-link';
+import type { Envelope } from '@aibert/device-link';
 import {
   handlePeerLinkCloseFrame,
   invalidatePeerLinkState,

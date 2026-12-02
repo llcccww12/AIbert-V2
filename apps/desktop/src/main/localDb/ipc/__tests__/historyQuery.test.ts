@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DL_HISTORY_QUERY_CHANNEL, REMOTE_INVOKE_ALLOWLIST } from '@cindy/device-link';
+import { DL_HISTORY_QUERY_CHANNEL, REMOTE_INVOKE_ALLOWLIST } from '@aibert/device-link';
 import { createHistoryQueryHandler, registerHistoryQueryIpc } from '../historyQuery.js';
 import { runDeviceLinkInvokeContext } from '../../../device-link/invoke-context.js';
 import { listSessionsForHistory } from '../../chatHistoryReader.js';

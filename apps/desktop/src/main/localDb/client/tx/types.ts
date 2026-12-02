@@ -1,6 +1,6 @@
 import type { ProjectArchiveGuard } from '../../projectArchiveGuard.js';
 import type { PluginUsageTransaction, PluginUsageHandle } from '../../../../shared/pluginUsage.js';
-import type { TaskTagRequest, TaskTagResult } from '@cindy/maker-shared';
+import type { TaskTagRequest, TaskTagResult } from '@aibert/maker-shared';
 import type { ChatCacheTransaction, ChatCacheResult } from '../../worker/opHandlers/chatCacheTx.js';
 
 export type DbTxName =

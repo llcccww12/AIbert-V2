@@ -20,7 +20,7 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { isIPv4 } from 'node:net';
 import os from 'node:os';
-import type { Address } from '@cindy/agent-net-core/node';
+import type { Address } from '@aibert/agent-net-core/node';
 
 export type PortMapProtocol = 'nat-pmp' | 'upnp';
 

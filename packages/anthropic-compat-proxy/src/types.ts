@@ -1,5 +1,5 @@
-import type { RequestTransformCtx, RequestTransform, RecoveryRule as ModelRecoveryRule } from '@cindy/model-compat';
-export type { RequestTransformCtx, RequestTransform } from '@cindy/model-compat';
+import type { RequestTransformCtx, RequestTransform, RecoveryRule as ModelRecoveryRule } from '@aibert/model-compat';
+export type { RequestTransformCtx, RequestTransform } from '@aibert/model-compat';
 
 export interface RecoveryRule extends ModelRecoveryRule {
   /** Defaults to the legacy 400/422 recovery path. */

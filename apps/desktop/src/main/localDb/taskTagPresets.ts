@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import { TASK_TAG_PRESETS } from '@cindy/maker-shared';
+import { TASK_TAG_PRESETS } from '@aibert/maker-shared';
 
 /** Called only when this owner first receives the task-tag schema. */
 export function initializeTaskTagPresets(db: Database.Database): void {

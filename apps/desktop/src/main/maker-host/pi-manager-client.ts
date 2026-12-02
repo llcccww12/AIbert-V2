@@ -30,7 +30,7 @@ import {
   type PiEnsureResult,
   type PiListResult,
   PROTOCOL_VERSION,
-} from '@cindy/maker-pi-manager';
+} from '@aibert/maker-pi-manager';
 import {
   installPiManagerBundle,
   probePiManager,
@@ -41,7 +41,7 @@ import {
   type RemoteHost,
   type ExecStreamHandle,
   type PiManagerInstallEventCallback,
-} from '@cindy/maker-remote-ssh';
+} from '@aibert/maker-remote-ssh';
 import { setPendingPiUpgrade, clearPendingUpgrade } from '../remote-ssh/cc-manager-install.js';
 
 interface Logger {

@@ -1,6 +1,6 @@
 import vm from "node:vm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { REMOTE_DESKTOP_NETWORK as net } from "@cindy/device-link";
+import { REMOTE_DESKTOP_NETWORK as net } from "@aibert/device-link";
 import { DESKTOP_RTC_SCRIPT } from "../viewerRtc";
 
 // Executes the exact static script embedded in WKWebView, with only RTC/DOM replaced.

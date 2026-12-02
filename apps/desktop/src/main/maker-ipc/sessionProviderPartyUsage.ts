@@ -9,7 +9,7 @@
  * 和绑定那台对得上才按组记，对不上按没有组处理。
  * 每个任务实例一个计量器(Claude 的累计值跟着 SDK 进程走)，与受邀者用量同一套算法。
  */
-import type { AgentEvent, Session } from '@cindy/maker-core';
+import type { AgentEvent, Session } from '@aibert/maker-core';
 
 import { PROVIDER_GROUP_LOCAL_MEMBER_KEY } from '../../shared/providerGroup.js';
 import { PROVIDER_SHARE_AGENT_DEVICE_PREFIX } from '../../shared/providerShare.js';

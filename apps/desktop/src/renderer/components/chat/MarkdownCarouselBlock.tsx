@@ -10,7 +10,7 @@
 import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { splitCarouselSlides } from '@cindy/maker-shared/markdown-carousel';
+import { splitCarouselSlides } from '@aibert/maker-shared/markdown-carousel';
 
 import { cn } from '@/lib/utils';
 import { CHAT_ICON_BUTTON_CLASS } from './chatChrome';

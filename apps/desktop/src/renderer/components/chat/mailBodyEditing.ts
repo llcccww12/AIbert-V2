@@ -1,4 +1,4 @@
-import { mailTextParagraphs, safeMailDocument, type MailInlineImage } from '@cindy/maker-shared/mail-text-edit';
+import { mailTextParagraphs, safeMailDocument, type MailInlineImage } from '@aibert/maker-shared/mail-text-edit';
 import { restoreMailPreviewPaint } from './mailPreviewAppearance';
 
 /** Restore authored paint on a clone before saving. Only sanitized

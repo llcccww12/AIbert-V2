@@ -18,9 +18,9 @@
 
 import { brotliDecompressSync, gunzipSync, inflateSync } from 'node:zlib';
 
-import type { ResponseObserver, ResponseObserverCtx, ResponseObserverSink } from '@cindy/anthropic-compat-proxy';
-import type { AgentKind } from '@cindy/model-providers';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import type { ResponseObserver, ResponseObserverCtx, ResponseObserverSink } from '@aibert/anthropic-compat-proxy';
+import type { AgentKind } from '@aibert/model-providers';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 
 import {
   classifyProviderError,

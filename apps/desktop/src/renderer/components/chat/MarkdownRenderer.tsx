@@ -1,12 +1,12 @@
 import { DownloadImageMenuItem } from '@/components/chat/DownloadImageMenuItem';
-import { parseSettingsNavigationUrl } from '@cindy/maker-shared/settings-navigation';
-import { describeExternalLink, externalLinkLabel } from '@cindy/maker-shared/external-link';
+import { parseSettingsNavigationUrl } from '@aibert/maker-shared/settings-navigation';
+import { describeExternalLink, externalLinkLabel } from '@aibert/maker-shared/external-link';
 import { GITHUB_LINK_CHIP_CLASS, GithubLinkChipBody, type GithubLinkInfo } from './GithubLinkChip';
 import { SettingsLinkChip } from './SettingsLinkChip';
 import '@/styles/chatContentDirection.css';
 import { VideoSitePreview } from './VideoSitePreview';
-import { youtubeVideo } from '@cindy/maker-shared/rich-answer';
-import { splitRichAnswer, richMediaSource, richMarkdown, richString, type RichNode } from '@cindy/maker-shared/rich-answer';
+import { youtubeVideo } from '@aibert/maker-shared/rich-answer';
+import { splitRichAnswer, richMediaSource, richMarkdown, richString, type RichNode } from '@aibert/maker-shared/rich-answer';
 import { RichAnswer } from './RichAnswer';
 import { WorkspaceMediaSrc } from './useWorkspaceMediaPath';
 /**
@@ -40,7 +40,7 @@ import 'katex/dist/katex.min.css';
 import remarkTruncateCjkUrls from './remarkTruncateCjkUrls';
 import remarkStrictInlineMath from './remarkStrictInlineMath';
 import { normalizeDisplayMathFences } from './normalizeDisplayMath';
-import { normalizeMathDelimiters } from '@cindy/maker-shared/math-markdown';
+import { normalizeMathDelimiters } from '@aibert/maker-shared/math-markdown';
 import remarkLocalPathLinks, { BARE_PATH_ATTR } from './remarkLocalPathLinks';
 import remarkHtmlImages from './remarkHtmlImages';
 import remarkBareSpaceLocalImages from './remarkBareSpaceLocalImages';
@@ -132,7 +132,7 @@ import { SessionHandoffCard } from './SessionHandoffCard';
 import { SessionLinkChip } from './SessionLinkChip';
 import { ProjectLinkChip } from './ProjectLinkChip';
 import { ImageLightbox } from './ImageLightbox';
-import { splitQuestionReferences } from '@cindy/maker-shared/interaction';
+import { splitQuestionReferences } from '@aibert/maker-shared/interaction';
 import { useImageClipboard } from './useImageClipboard';
 import { ImageHoverPreview } from './ImageHoverPreview';
 import { ImageMissingPlaceholder } from './ImageMissingPlaceholder';
@@ -141,7 +141,7 @@ import { isManagedMarkdownVideoUrl, markdownMediaFilename } from './markdownMedi
 import { MarkdownDiffBlock } from './MarkdownDiffBlock';
 import { MarkdownMermaidBlock } from './MarkdownMermaidBlock';
 import { MarkdownCarouselBlock } from './MarkdownCarouselBlock';
-import { isCarouselFenceLanguage } from '@cindy/maker-shared/markdown-carousel';
+import { isCarouselFenceLanguage } from '@aibert/maker-shared/markdown-carousel';
 import { TextLightbox } from './lazyPreviewLightboxes';
 import { ModelLightbox } from './ModelLightbox';
 import { useFileChipContextMenu } from './useFileChipContextMenu';
@@ -233,7 +233,7 @@ function isCarouselCodeChild(child: ReactNode): boolean {
 // 常量,引用稳定,不破坏 react-markdown 的 re-parse 优化。
 // remarkMath: `$...$` / `$$...$$` → inlineMath / math 节点(micromark 语法扩展,
 // parse 阶段生效)。`\(...\)` / `\[...\]` 定界符在 parse 前由 normalizeMathDelimiters
-// 归一化成 dollar 形式(desktop / mobile 共用实现,见 @cindy/maker-shared 的
+// 归一化成 dollar 形式(desktop / mobile 共用实现,见 @aibert/maker-shared 的
 // mathMarkdown.ts)。remarkStrictInlineMath 紧随 remarkMath 注册,在 micromark
 // 词法层替换松散的 inline `mathText` tokenizer(规则与 mobile parser 对齐),
 // 让货币文本/跨反引号/跨行的 `$` 在分词阶段直接回退成普通字符,不吞掉两个 `$`

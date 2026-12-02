@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { getPluginToolUi } from '@cindy/plugin-protocol';
+import { getPluginToolUi } from '@aibert/plugin-protocol';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { sharedPluginConnection, type AppServerConfig } from '../../mcp-apps/connection.js';
 import { McpAppsHost, appServerRevision } from '../../mcp-apps/host.js';
@@ -10,8 +10,8 @@ import { validateGhostManifest, validateNormalizedGhostManifest, type InstalledG
 import { installedGhostStoragePart } from '../../../shared/pluginIdentity.js';
 import type { McpAppRecord } from '../../../shared/mcpApps.js';
 import { publishPluginAppResult } from '../../mcp-apps/pluginCards.js';
-import { refreshGhostLocalizationIfChanged } from '../../cindy-brain/ghostLocalizationRefresh.js';
-import { createGhostProductionCallbacks } from '../../cindy-brain/__tests__/ghostProductionCallbacksFixture.js';
+import { refreshGhostLocalizationIfChanged } from '../../plugin-runtime/ghostLocalizationRefresh.js';
+import { createGhostProductionCallbacks } from '../../plugin-runtime/__tests__/ghostProductionCallbacksFixture.js';
 const state = vi.hoisted(() => ({
   owner: 'A',
   configs: new Map<string, () => AppServerConfig>(),
@@ -29,8 +29,8 @@ vi.mock('../../mcp-apps/runtime.js', async (importOriginal) => {
     },
   };
 });
-vi.mock('../../cindy-brain/ghostContentTree.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../cindy-brain/ghostContentTree.js')>();
+vi.mock('../../plugin-runtime/ghostContentTree.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../plugin-runtime/ghostContentTree.js')>();
   return { resolveGhostContentPathSync: (...args: Parameters<typeof actual.resolveGhostContentPathSync>) => {
     state.reads++;
     if (state.realFiles) return actual.resolveGhostContentPathSync(...args);
@@ -192,7 +192,7 @@ it.each([['240', undefined], [-1, 80], [240, 240], [900, 720]] as const)(
   'opens the approved page and projects its initialHeight %s', async (initialHeight, expected) => {
     const f = fixture();
     const uri = 'ui://form';
-    const manifest = { ...f.ghost.manifest, minCindyVersion: '0.1.122-beta',
+    const manifest = { ...f.ghost.manifest, minHostVersion: '0.1.122-beta',
       mcpApps: { ui: { resources: [{ uri, file: 'form.html', initialHeight }], tools: { open: { resourceUri: uri } } } } };
     const installed = validateNormalizedGhostManifest(manifest);
     if (!installed.ok) throw new Error(installed.reason);

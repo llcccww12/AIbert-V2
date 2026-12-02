@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy, FolderPlus, X } from 'lucide-react';
-import type { ProjectDirectory } from '@cindy/maker-shared/project-alias-sync';
+import type { ProjectDirectory } from '@aibert/maker-shared/project-alias-sync';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/form-field';

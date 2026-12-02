@@ -1,5 +1,5 @@
-import { REMOTE_DESKTOP_DEFAULT_IDLE_MINUTES } from '@cindy/device-link';
-import type { DesktopIceServer, RemoteDesktopRequest } from '@cindy/device-link';
+import { REMOTE_DESKTOP_DEFAULT_IDLE_MINUTES } from '@aibert/device-link';
+import type { DesktopIceServer, RemoteDesktopRequest } from '@aibert/device-link';
 
 export const REMOTE_VIEWER = {
   OPEN: 'remote-desktop-viewer:open',

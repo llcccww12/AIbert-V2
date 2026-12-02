@@ -49,7 +49,7 @@ describe("startup splash overlay", () => {
     expect(overlay).toContain("<CenteredScreen");
     expect(overlay).toContain('variant="splash"');
     expect(overlay).toContain("nativeSplashHeroAsset");
-    expect(overlay).toContain("colors.brandSplashBackground");
+    expect(overlay).toContain("colors.login.bgBase");
     expect(overlay).toContain("height: 128");
     expect(overlay).toContain("width: 128");
     expect(overlay).toContain("duration: motionDuration.fast");
@@ -60,7 +60,7 @@ describe("startup splash overlay", () => {
     expect(overlay).toContain("handoffContext?.state.reducedMotion");
   });
 
-  it("keeps iOS unchanged while Android uses a theme-independent brand anchor", () => {
+  it("keeps iOS native art-free and uses the same AIbert mark in both Android modes", () => {
     // ios/android 目录是 prebuild 产物(gitignored),app.json 是原生启动页的权威来源。
     // iOS 保留旧的红底无图配置;Android light/night 使用同一品牌红与同源 hero,
     // 不在原生 starting window 阶段猜测 JS 才能读取的「是否首启」状态。
@@ -87,38 +87,29 @@ describe("startup splash overlay", () => {
 
     expect(splashConfig).not.toHaveProperty("image");
     expect(splashConfig.backgroundColor).toBe(
-      lightColors.brandSplashBackground,
+      lightColors.login.bgBase,
     );
     expect(splashConfig.dark).toEqual({
-      backgroundColor: darkColors.brandSplashBackground,
+      backgroundColor: darkColors.login.bgBase,
     });
     expect(splashConfig.android).toEqual({
-      backgroundColor: lightColors.brandSplashBackground,
-      image: "./assets/login/login-hero@2x.png",
+      backgroundColor: lightColors.login.bgBase,
+      image: "./assets/albert-icon.png",
       imageWidth: 128,
       dark: {
-        backgroundColor: darkColors.brandSplashBackground,
-        image: "./assets/login/login-hero@2x.png",
+        backgroundColor: darkColors.login.bgBase,
+        image: "./assets/albert-icon.png",
       },
     });
 
-    // Android 12 无 icon background 的安全圆直径是 192dp。prebuild 后对 288dp
-    // splashscreen_logo 做 alpha 像素扫描,这份 hero 在 imageWidth=128 时的最远不透明
-    // 像素半径为 53.6dp(<96dp)。锁住资产字节,后续换图必须重新做安全圆验证并更新契约。
-    const heroSha256 = (file: string) =>
-      createHash("sha256")
-        .update(readFileSync(resolve(process.cwd(), file)))
-        .digest("hex");
-    expect(heroSha256("assets/login/login-hero@2x.png")).toBe(
-      "4e0ce24b482ac28e1160ded2166a29a0054f497c5f63a21b7211805e9aa3ff01",
-    );
-    // JS bridge 的无倍率 require 在高密度设备会选 @3x，亦需锁住同构资产。
-    expect(heroSha256("assets/login/login-hero@3x.png")).toBe(
-      "d3cb03089d71e8f6cb6402ebce78009e5a72555380f81eaf932b74d96be0e8da",
-    );
+    // A 128dp square fits inside Android's 192dp icon safe circle.
+    const markSha256 = createHash("sha256")
+      .update(readFileSync(resolve(process.cwd(), "assets/albert-icon.png")))
+      .digest("hex");
+    expect(markSha256).toBe("fc3049cfdb47d81cf29540272cd889198cbf55d0d2c94965aaad51d709c1ab2e");
   });
 
-  it("generates a dedicated Android splash icon and the same light/night brand background", () => {
+  it("generates a dedicated Android splash icon and matches the app background in each mode", () => {
     const nodeRequire = createRequire(import.meta.url);
     const expoCli = nodeRequire.resolve("expo/bin/cli");
     // The Expo CLI keeps its state in ~/.expo; give it a home of its own, not the test runner's.
@@ -165,10 +156,10 @@ describe("startup splash overlay", () => {
       "@color/splashscreen_background",
     );
     expect(colorValue(android.colors.resources.color)).toBe(
-      lightColors.brandSplashBackground,
+      lightColors.login.bgBase,
     );
     expect(colorValue(android.colorsNight.resources.color)).toBe(
-      darkColors.brandSplashBackground,
+      darkColors.login.bgBase,
     );
   });
 });

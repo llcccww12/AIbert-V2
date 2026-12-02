@@ -1,5 +1,5 @@
 import { WebSocket } from 'ws';
-import { createHostPlatformRpc } from '@cindy/maker-shared/host-platform-rpc';
+import { createHostPlatformRpc } from '@aibert/maker-shared/host-platform-rpc';
 import { createPlatformClientHandoff } from './client-handoff.mjs';
 
 /** One bridge per account runtime. The bearer-authenticated socket is additionally

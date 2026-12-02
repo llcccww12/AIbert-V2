@@ -2,7 +2,7 @@ import {
   isExplicitProjectRepositoryAddress,
   parseProjectRepository,
   projectCreationFolderName,
-} from "@cindy/maker-shared/project-alias-sync";
+} from "@aibert/maker-shared/project-alias-sync";
 import { createMobileMakerTransport } from "@/device-link/mobileMakerTransport";
 import { useOrcaWorkerDirectoryPicker } from "./useOrcaWorkerDirectoryPicker";
 import { OrcaWorkerDirectoryPicker } from "./OrcaWorkerDirectoryPicker";
@@ -10,7 +10,7 @@ import { ProjectDirectoriesEditor } from "./ProjectDirectoriesEditor";
 import {
   resolveProjectDirectories,
   type ProjectDirectory,
-} from "@cindy/maker-shared/project-alias-sync";
+} from "@aibert/maker-shared/project-alias-sync";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { ChevronDown, Pencil, Check, Monitor } from "lucide-react-native";
@@ -35,7 +35,7 @@ import {
   resolveProjectIcon,
   projectAliasComparisonKey,
   validProjectIcon,
-} from "@cindy/maker-shared/project-alias-sync";
+} from "@aibert/maker-shared/project-alias-sync";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
 import {
   getMobileAuthOwner,

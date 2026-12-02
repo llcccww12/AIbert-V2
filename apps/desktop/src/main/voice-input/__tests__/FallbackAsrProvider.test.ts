@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AsrEvent, AsrProvider, AsrSegment } from '@cindy/voice-input-core';
-import { VoiceInputController, VoiceTimelineLogger } from '@cindy/voice-input-core';
+import type { AsrEvent, AsrProvider, AsrSegment } from '@aibert/voice-input-core';
+import { VoiceInputController, VoiceTimelineLogger } from '@aibert/voice-input-core';
 import { getVoiceInputRateLimitMessage } from '../voiceInputStartError.js';
 import { VOICE_INPUT_RATE_LIMITED_MESSAGE } from '../../../shared/voiceInputErrors.js';
 

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { BlueBubblesState, BlueBubblesStateStorage, BlueBubblesReceiptUpdate } from '@cindy/im';
-import { applyBlueBubblesReceiptUpdate } from '@cindy/im';
+import type { BlueBubblesState, BlueBubblesStateStorage, BlueBubblesReceiptUpdate } from '@aibert/im';
+import { applyBlueBubblesReceiptUpdate } from '@aibert/im';
 import { atomicWriteFileSync, readAtomicFileSync } from '../../utils/atomicWriteFile';
 import { ownerScopedImUserDataPath } from '../ownerScopedStorage';
 

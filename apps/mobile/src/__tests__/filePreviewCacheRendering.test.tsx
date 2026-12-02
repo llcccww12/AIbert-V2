@@ -52,7 +52,7 @@ vi.mock('@/session/remoteSessionStore', () => {
   const sessions = [{ id: 'task', workingDir: '/repo' }];
   return { useRemoteSessions: () => sessions, remoteSessionStore: {} };
 });
-vi.mock('@/session/CindyMakeSessionGate', () => ({ CindyMakeSessionGate: ({ children }: { children: ReactNode }) => children }));
+vi.mock('@/session/AIbertMakeSessionGate', () => ({ AIbertMakeSessionGate: ({ children }: { children: ReactNode }) => children }));
 vi.mock('@/theme', async () => {
   const tokens = await import('@/theme/tokens');
   return { ...tokens, monoFont: 'monospace', useTheme: () => ({ colors: tokens.darkColors }), useThemedStyles: (make: any) => make(tokens.darkColors) };

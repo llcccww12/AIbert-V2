@@ -3,12 +3,12 @@ import {
   sanitizeAskUserDecisionForBroadcast,
 } from '../askUserQuestionAttachments';
 import { hasTelegramQuestionRoute, stampTelegramQuestionAnswer, telegramQuestionOrigin, telegramQuestionAnswerOrigin } from '../telegramQuestionReply';
-import type { SendOrigin } from '@cindy/maker-core';
+import type { SendOrigin } from '@aibert/maker-core';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import ts from 'typescript';
 import { expect, it, vi } from 'vitest';
-import { ASYNC_QUESTION_ANSWERED_CLIENT_ID_PREFIX, isAnsweredAsyncQuestionClientId } from '@cindy/maker-shared/interaction';
+import { ASYNC_QUESTION_ANSWERED_CLIENT_ID_PREFIX, isAnsweredAsyncQuestionClientId } from '@aibert/maker-shared/interaction';
 
 // Exercise the actual Host dispatcher without booting Electron or a real account.
 const source = readFileSync(new URL('../register.ts', import.meta.url), 'utf8');

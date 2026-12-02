@@ -1,4 +1,4 @@
-import { isDesktopInput, type DesktopInput } from '@cindy/device-link';
+import { isDesktopInput, type DesktopInput } from '@aibert/device-link';
 import type {
   LiveScreenRelayBridge,
   LiveScreenRelayStart,

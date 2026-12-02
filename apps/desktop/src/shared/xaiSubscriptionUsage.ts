@@ -17,11 +17,11 @@ import {
   isXaiWeeklyUsageCurrent,
   type XaiProductUsage,
   type XaiSubscriptionUsageSnapshot,
-} from '@cindy/maker-shared/subscription-usage';
+} from '@aibert/maker-shared/subscription-usage';
 
 // 快照契约与新鲜度判定在 maker-shared,mobile 任务菜单复用同一份口径。
-export type { XaiProductUsage, XaiSubscriptionUsageSnapshot } from '@cindy/maker-shared/subscription-usage';
-export { isXaiWeeklyUsageCurrent, XAI_USAGE_STALE_MS } from '@cindy/maker-shared/subscription-usage';
+export type { XaiProductUsage, XaiSubscriptionUsageSnapshot } from '@aibert/maker-shared/subscription-usage';
+export { isXaiWeeklyUsageCurrent, XAI_USAGE_STALE_MS } from '@aibert/maker-shared/subscription-usage';
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);

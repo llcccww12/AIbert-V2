@@ -4,14 +4,14 @@ import {
   isExplicitProjectRepositoryAddress,
   parseProjectRepository,
   projectCreationFolderName,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import { deviceLinkProjectKey } from '../../../../shared/projectKeys';
 import { AddRemoteProjectDialog } from '@/components/new-chat/AddRemoteProjectDialog';
 import { ProjectDirectoriesEditor } from './ProjectDirectoriesEditor';
 import {
   resolveProjectDirectories,
   type ProjectDirectory,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import { useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
@@ -43,7 +43,7 @@ import {
   resolveProjectIcon,
   projectAliasComparisonKey,
   validProjectIcon,
-} from '@cindy/maker-shared/project-alias-sync';
+} from '@aibert/maker-shared/project-alias-sync';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';

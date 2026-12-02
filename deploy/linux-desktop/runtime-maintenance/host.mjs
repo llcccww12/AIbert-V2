@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import { createMaintenanceGate, atomicJson, ingresses, shutdownEvidence, maintenanceActivitySample } from './gate.mjs';
 
-const directory = '/run/cindy-maintenance';
-const ledgerFile = '/var/lib/cindy/user-data/.cis-maintenance/ledger.json';
-const receiptFile = '/var/lib/cindy/status/maintenance.json';
+const directory = '/run/aibert-maintenance';
+const ledgerFile = '/var/lib/aibert/user-data/.cis-maintenance/ledger.json';
+const receiptFile = '/var/lib/aibert/status/maintenance.json';
 // Read by the stopped-volume backup Pod; next to the ledger, outside business data.
-const shutdownFile = '/var/lib/cindy/user-data/.cis-maintenance/shutdown.json';
+const shutdownFile = '/var/lib/aibert/user-data/.cis-maintenance/shutdown.json';
 let gate, activity, polling = false;
 // ConfigMap projections are symlinks, reopened each time; the PVC ledger is not.
 const projected = name => {
@@ -16,8 +16,8 @@ const projected = name => {
 if (process.platform === 'linux' && process.argv.includes('--cloud-instance')) {
   if (fs.existsSync(directory)) {
     const binding = projected('binding.json');
-    if (binding.deviceId !== process.env.CINDY_POD_DEVICE_ID) throw new Error('MAINTENANCE_DEVICE_MISMATCH');
-    const podUid = fs.readFileSync('/run/cindy-maintenance-identity/pod-uid', 'utf8').trim();
+    if (binding.deviceId !== process.env.AIBERT_POD_DEVICE_ID) throw new Error('MAINTENANCE_DEVICE_MISMATCH');
+    const podUid = fs.readFileSync('/run/aibert-maintenance-identity/pod-uid', 'utf8').trim();
     const existed = fs.existsSync(ledgerFile);
     gate = createMaintenanceGate({ binding, podUid, ledgerFile, coverage: ingresses });
     // Loss of an active operation ledger is not permission to start work.

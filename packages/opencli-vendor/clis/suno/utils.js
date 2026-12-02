@@ -15,7 +15,7 @@
  *   - browser-token: {"token":"<base64 of {timestamp: ms}>"} (anti-replay)
  *   - device-id: <uuid> (persistent per browser, found in `suno_device_id` cookie)
  */
-import { statRecipeFileSync, recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import { statRecipeFileSync, recipeOutputPath, resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { ArgumentError, AuthRequiredError, CommandExecutionError, EmptyResultError, TimeoutError } from '@jackwener/opencli/errors';

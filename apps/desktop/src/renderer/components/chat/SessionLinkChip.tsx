@@ -20,7 +20,7 @@ import { AppWindow, CornerDownRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
 
 import { confirmSessionOrigin } from '@/features/device-link/confirmSessionOrigin';
 import { getStickySessionDeviceId } from '@/features/device-link/stickySessionOrigin';

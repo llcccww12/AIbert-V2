@@ -1,5 +1,5 @@
 import { createCipheriv, createPublicKey, diffieHellman, generateKeyPairSync, hkdfSync, randomBytes, randomUUID } from 'node:crypto';
-import { notificationKeyPayload, notificationPayload, type DeviceView } from '@cindy/agent-net-protocol';
+import { notificationKeyPayload, notificationPayload, type DeviceView } from '@aibert/agent-net-protocol';
 import { signature, verifyCertificate, verifySignature, type Identity } from './identity.js';
 
 /** Only root-certified devices can bind notification keys. A relay cannot substitute its own key. */

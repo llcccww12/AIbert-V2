@@ -28,7 +28,7 @@ function keyPair() {
 it('verifies the same signature once and still rejects altered messages, other keys and failures', () => {
   const verify = vi.spyOn(ed25519, 'verify');
   const signer = keyPair(), other = keyPair();
-  const message = new TextEncoder().encode('cindy-agent-net certificate ' + randomBytes(8).toString('hex'));
+  const message = new TextEncoder().encode('aibert-agent-net certificate ' + randomBytes(8).toString('hex'));
   const signature = signer.sign(message);
 
   expect(mobileRelayAuthCrypto.ed25519Verify(signer.publicKey, message, signature)).toBe(true);

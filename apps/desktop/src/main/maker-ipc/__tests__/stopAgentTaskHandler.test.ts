@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { piSubagentRuntimeOwnerId, type PiSubagentRunStatus } from '@cindy/maker-core/pi-subagent-runs';
+import { piSubagentRuntimeOwnerId, type PiSubagentRunStatus } from '@aibert/maker-core/pi-subagent-runs';
 
 import { createIpcError } from '../../../shared/ipc-errors';
 import { MAKER_INVOKE } from '../channels';

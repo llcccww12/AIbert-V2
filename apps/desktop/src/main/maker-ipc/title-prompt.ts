@@ -1,4 +1,4 @@
-import { AUTO_TITLE_MAX_CHARS } from '@cindy/maker-shared/session-title';
+import { AUTO_TITLE_MAX_CHARS } from '@aibert/maker-shared/session-title';
 import type { SupportedLocale } from '../../shared/locale.js';
 
 export const TITLE_LANGUAGE_BY_LOCALE: Record<SupportedLocale, string> = {

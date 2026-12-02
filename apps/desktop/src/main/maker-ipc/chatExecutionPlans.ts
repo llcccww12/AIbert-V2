@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { botGroupStopRunEpoch, canStopBotGroupPlan, canStopBotGroupWork } from '@cindy/maker-shared/botGroupChat';
-import { chatGroupManagementActor } from '@cindy/maker-shared/botGroupPresentation';
+import { botGroupStopRunEpoch, canStopBotGroupPlan, canStopBotGroupWork } from '@aibert/maker-shared/botGroupChat';
+import { chatGroupManagementActor } from '@aibert/maker-shared/botGroupPresentation';
 import { readBotGroupThreadShareCard } from '../../shared/botGroupChat.js';
 import type { ChatExecutionCorePorts, Execution, ServerPlan } from './chatExecutionCore.js';
 import { ordinaryExecution } from './chatExecutionRequests.js';

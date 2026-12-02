@@ -8,7 +8,7 @@ import { request as httpRequest } from 'node:http';
 import { createWebAuth } from './web-auth.mjs';
 import { WebSocket } from 'ws';
 import { createPlatformClientBridge } from './platform/client-bridge.ts';
-import { createHostPlatformRpc } from '@cindy/maker-shared/host-platform-rpc';
+import { createHostPlatformRpc } from '@aibert/maker-shared/host-platform-rpc';
 
 import { createHostServer } from './server.mjs';
 import { publishHostEndpoint, readHostProcessStatus } from './control.mjs';

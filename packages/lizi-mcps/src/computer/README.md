@@ -40,17 +40,17 @@ its error code and partial-input progress alongside the new observation. A faile
 observation does not replace the original action error. Cancelled actions and
 unresolved window identities do not trigger this follow-up read.
 
-Cindy MCP supplies the task's stable driver session and is the only desktop
+AIbert MCP supplies the task's stable driver session and is the only desktop
 input entry. The native `cua-driver` CLI/MCP, `osascript` keystrokes, `cliclick`,
 CGEvent scripts and clipboard paste are not alternatives: they skip the session,
 the secure-field refusal, remote-input and user-activity yield and result
-verification. Cindy keeps them out of reach: the user's own `cua-driver` / `cua`
+verification. AIbert keeps them out of reach: the user's own `cua-driver` / `cua`
 MCP registrations are always denied for Claude Code (`maker-host/capability-routing.ts`;
 Cindy's Computer Use setting is the one switch for driving this desktop, and a
 raw driver server would bypass it exactly when it is off), shell-synthesized
 input is denied by a Claude PreToolUse guard (local runtimes only; full-access
 included) and, under Ask / Auto, by the shared reviewer policy for the computer
-running Cindy (`maker-core/agents/shared/desktop-input-shell.ts`,
+running AIbert (`maker-core/agents/shared/desktop-input-shell.ts`,
 `continuation-policy.ts`). Codex full access has no host interception point and
 Pi full access is left native. A refusal is a result to report. Reuse discovered process/window identities; do not guess bundle IDs.
 Foreground input already activates its target, so a preceding `bring_to_front`
@@ -97,7 +97,7 @@ target.
 
 A `click` on a row label without `AXPress` is answered by an `AXSelected` write
 reported as confirmed. That proves the selection, not the app's click action:
-Xcode's project navigator stays on "No Selection". Cindy reports it as
+Xcode's project navigator stays on "No Selection". AIbert reports it as
 `unknown` with a hint to click the row's coordinates or `double_click` it. The
 variant where the driver delivered a coordinate click and read the selection
 back stays confirmed.
@@ -127,7 +127,7 @@ movement must be validated separately against the running version.
 
 For `type_text`, `background_unavailable` and `type_text_incomplete` preserve
 error codes and structured progress/uncertainty, but replace driver recovery
-prose with Cindy MCP guidance. The driver may suggest pixel-targeted typing or
+prose with AIbert MCP guidance. The driver may suggest pixel-targeted typing or
 foreground retries; Cindy's `type_text` schema does not accept `x/y` and a refusal
 must not trigger an automatic route change. Inspect web-content fields with
 `get_window_state`; `set_value` with a fresh element token is the supported text

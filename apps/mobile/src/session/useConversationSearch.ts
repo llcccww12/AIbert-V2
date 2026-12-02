@@ -1,5 +1,5 @@
-import { conversationSearchPluginSource } from '@cindy/maker-shared/conversation-search';
-import type { PluginSessionFilter } from '@cindy/maker-shared/mcp-apps';
+import { conversationSearchPluginSource } from '@aibert/maker-shared/conversation-search';
+import type { PluginSessionFilter } from '@aibert/maker-shared/mcp-apps';
 import { useRetainedHomeState, type HomeViewSession } from './homeViewSession';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,14 +22,14 @@ import {
 } from '@/session/conversationSearch';
 import { remoteSessionStore } from '@/session/remoteSessionStore';
 import { useStableValue } from '@/utils/useStableValue';
-import type { ProjectAliasDisplayIndex } from '@cindy/maker-shared/project-alias-sync';
+import type { ProjectAliasDisplayIndex } from '@aibert/maker-shared/project-alias-sync';
 import type {
   ConversationSearchAgentFilter,
   ConversationSearchLastActivityFilter,
   ConversationSearchSortBy,
   ConversationSearchStatusFilter,
   ConversationSearchResponse,
-} from '@cindy/maker-shared/conversation-search';
+} from '@aibert/maker-shared/conversation-search';
 
 export const CONVERSATION_SEARCH_DEBOUNCE_MS = 250;
 

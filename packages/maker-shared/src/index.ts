@@ -7,7 +7,7 @@ export * from './branding.js';
 export * from './brandIdentity.js';
 export * from './commandIntent.js';
 export * from './commandDisplay.js';
-export * from './cindyMakeFeature.js';
+export * from './aibertMakeFeature.js';
 export * from './composerPalette.js';
 export * from './dataUrl.js';
 export * from './deviceList.js';

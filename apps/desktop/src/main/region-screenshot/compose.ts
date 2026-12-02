@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { activeOwnerScopeKey, getActiveDataOwnerPushStamp, isAppSessionBoundaryPending } from '../appSessionState';
 import { getDbClient } from '../localDb/client/current';
 
-import { ingestChatImageBuffer } from '../cindy-media/chatAttachments';
+import { ingestChatImageBuffer } from '../local-media/chatAttachments';
 import { focusMainWindow, getDeepLinkMainWindow, sendMainWindowMessage } from '../deepLink';
 import { createLogger } from '../logger';
 import {

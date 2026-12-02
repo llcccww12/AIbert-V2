@@ -2,8 +2,8 @@
  * 组内电脑的实时情况(provider-groups.md §3、§5)：可加入的电脑只列这台电脑已经能用的同一个供应商；
  * 组里每台按在线、远程调用、分享状态给出能不能用与原因。
  */
-import type { ProviderShareReceived, RemoteAgentCaps } from '@cindy/device-link';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderShareReceived, RemoteAgentCaps } from '@aibert/device-link';
+import type { ProviderView } from '@aibert/model-providers';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { DeviceLinkDeviceView } from '../../../shared/deviceLinkIpc';

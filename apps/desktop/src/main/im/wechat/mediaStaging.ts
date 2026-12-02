@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import type { IMAttachment } from '@cindy/im';
-import type { WechatMediaRef, WechatTransport } from '@cindy/wechat-ilink';
+import type { IMAttachment } from '@aibert/im';
+import type { WechatMediaRef, WechatTransport } from '@aibert/wechat-ilink';
 
-import * as blobStore from '../../cindy-media/blobStore.desktop';
-import { ingestMedia } from '../../cindy-media/ingest';
+import * as blobStore from '../../local-media/blobStore.desktop';
+import { ingestMedia } from '../../local-media/ingest';
 import type {
   WechatPollFileAttachmentInput,
   WechatPollMediaBlobInput,

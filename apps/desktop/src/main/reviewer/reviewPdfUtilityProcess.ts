@@ -3,7 +3,7 @@
  *
  * 两种作业共用这一条链路(同一个 forge entry —— pdfjs 只打包一份,也只在这里跑):
  *  - 'extract' : Reviewer 读 PDF 交付物正文。
- *  - 'inspect' : cindy_docs 的 inspect_pdf,回读刚生成的 PDF 做产出自检。
+ *  - 'inspect' : aibert_docs 的 inspect_pdf,回读刚生成的 PDF 做产出自检。
  * 正式包关闭 RunAsNode,PDF.js 一律在这个一次性进程里跑,超时直接 kill。
  */
 
@@ -205,7 +205,7 @@ export function selectPdfPageNumbers(
  * 并据此判定结构上空白页。这里不做位图渲染,但算子读取成功的页面仍可
  * 正常给出结构 verdict;只有算子解析失败/未完成才标记 visibilityUnverified。
  *
- * 这是 cindy_docs 产出自检的数据来源 —— 生成 PDF 最常见也最难自查的翻车是
+ * 这是 aibert_docs 产出自检的数据来源 —— 生成 PDF 最常见也最难自查的翻车是
  * 「文件生成了、打开是白的」,它在字节数上完全正常。这里给的是确定性证据:
  * 某页 textChars=0 且 drawOps=0 且 imageOps=0,那它在结构上就是白的；反之
  * 仅能证明存在结构内容,不能证明最终像素肉眼可见;这不把每一页都降级成 warning。

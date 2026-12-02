@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INVOKE_TIMEOUT_OVERRIDES_MS } from '@cindy/device-link';
+import { INVOKE_TIMEOUT_OVERRIDES_MS } from '@aibert/device-link';
 import {
   MOBILE_INVOKE_TIMEOUT_OVERRIDES_MS,
   MOBILE_SCHEDULE_CHANNEL_TIMEOUT_MS,

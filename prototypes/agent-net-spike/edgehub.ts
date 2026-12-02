@@ -11,7 +11,7 @@ import {
   ROUTED_KINDS,
   type Envelope,
   type PresenceSnapshot,
-} from '@cindy/device-link-protocol';
+} from '@aibert/device-link-protocol';
 import type { KeyObject } from 'node:crypto';
 import type { WsLike } from '../../packages/device-link/src/client';
 import type { RelayUplink } from './relay-client.ts';

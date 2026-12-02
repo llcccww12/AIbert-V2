@@ -1,4 +1,4 @@
-import type { AuthState, Maker } from '@cindy/maker-core';
+import type { AuthState, Maker } from '@aibert/maker-core';
 import { describe, expect, it, vi } from 'vitest';
 import { parseCodexDeviceCodeProgress, registerMakerAuthHandlers } from '../authHandlers';
 import { MAKER_INVOKE, MAKER_PUSH } from '../channels';

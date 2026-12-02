@@ -12,7 +12,7 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { isSshAccessHost, type SshAccessParsedBlock } from '@cindy/device-link';
+import { isSshAccessHost, type SshAccessParsedBlock } from '@aibert/device-link';
 import { withCrossProcessLock } from '../device-link/crossProcessLock.js';
 import { isSshAccessDeviceId } from './sshAccessRecord.js';
 
@@ -43,7 +43,7 @@ export interface SshDeviceEndpointRecord {
   port: number;
   /** The address in the SSH config: the first the device listed. */
   hostname: string;
-  /** All the device's host keys (`<type> <base64>`), as written to cindy_known_hosts. */
+  /** All the device's host keys (`<type> <base64>`), as written to aibert_known_hosts. */
   hostKeys: string[];
 }
 

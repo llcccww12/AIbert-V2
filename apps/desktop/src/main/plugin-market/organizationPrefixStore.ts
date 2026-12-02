@@ -15,7 +15,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { PLUGIN_PREFIX_PATTERN } from '@cindy/plugin-protocol';
+import { PLUGIN_PREFIX_PATTERN } from '@aibert/plugin-protocol';
 
 const STORE_VERSION = 1 as const;
 

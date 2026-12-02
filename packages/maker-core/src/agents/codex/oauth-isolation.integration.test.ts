@@ -58,7 +58,7 @@ describe.skipIf(!binaryPath)('CodexAgent disk OAuth isolation with real app-serv
       'model="fixture-model"', 'model_provider="fixture"', 'cli_auth_credentials_store="file"',
       `chatgpt_base_url="${endpoint}"`, 'check_for_update_on_startup=false',
       '[analytics]', 'enabled=false',
-      '[mcp_servers.cindy_memory]', 'command="/usr/bin/false"', 'enabled=false',
+      '[mcp_servers.aibert_memory]', 'command="/usr/bin/false"', 'enabled=false',
       '[model_providers.fixture]', 'name="Fixture"', `base_url="${endpoint}/provider"`,
       'wire_api="responses"', 'env_key="FIXTURE_API_KEY"', 'requires_openai_auth=false', 'supports_websockets=false', 'request_max_retries=0',
     ].join('\n'));

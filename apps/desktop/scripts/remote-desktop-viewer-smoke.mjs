@@ -385,7 +385,7 @@ try {
   assert.deepEqual(await viewer.evaluate(() => window.clipboardActions), []);
   await viewer.evaluate(async () => {
     const { themeService } = await import('/themes/theme-service.ts');
-    const { cindyDark } = await import('/themes/builtin/cindy-dark.ts');
+    const { cindyDark } = await import('/themes/builtin/aibert-dark.ts');
     themeService.applyTheme(cindyDark);
   });
   await viewer.screenshot({ animations: 'disabled', path: path.join(artifacts, 'dark.png') });
@@ -448,7 +448,7 @@ try {
   await checkSegmented('帧率', '30 fps', 'fps-segmented-zh-dark.png');
   await viewer.evaluate(async () => {
     const { themeService } = await import('/themes/theme-service.ts');
-    const { cindyLight } = await import('/themes/builtin/cindy-light.ts');
+    const { cindyLight } = await import('/themes/builtin/aibert-light.ts');
     themeService.applyTheme(cindyLight);
   });
   await viewer.screenshot({

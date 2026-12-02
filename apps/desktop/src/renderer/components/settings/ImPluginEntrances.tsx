@@ -10,7 +10,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { useInstalledGhosts } from '@/cindy-brain/useInstalledGhosts';
+import { useInstalledGhosts } from '@/plugin-runtime/useInstalledGhosts';
 import { Button } from '@/components/ui/button';
 import { SettingsCard, SettingsRow } from '@/components/ui/settings-rows';
 import { GhostPluginIcon } from '@/features/plugin/GhostPluginIcon';

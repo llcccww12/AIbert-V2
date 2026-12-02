@@ -3,9 +3,9 @@ import {
   parseSsoOrgHistory,
   rememberSsoOrgIdentifier as mergeSsoOrgIdentifier,
   serializeSsoOrgHistory,
-} from "@cindy/auth-client";
+} from "@aibert/auth-client";
 
-const STORAGE_KEY = "cindy.mobile.auth.sso-org-history.v1";
+const STORAGE_KEY = "aibert.mobile.auth.sso-org-history.v1";
 
 let cache: string[] = [];
 let hydrated = false;

@@ -7,7 +7,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, valu
   key === 'richAnswer.requestImageAgainMessage' ? `Show the existing image ${values?.name} (${values?.source}) again without generating a new image.` : key,
 }) }));
 import { RichAnswer } from '../RichAnswer';
-import type { RichNode } from '@cindy/maker-shared/rich-answer';
+import type { RichNode } from '@aibert/maker-shared/rich-answer';
 afterEach(cleanup);
 vi.stubGlobal(
   'ResizeObserver',

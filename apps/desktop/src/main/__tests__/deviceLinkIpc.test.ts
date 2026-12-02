@@ -3,7 +3,7 @@
  * 覆盖:参数校验、ServerApiError → IpcError 映射、settings normalize。
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { createProviderGroupDirectory } from '../provider-group/directory';
 import { onProviderDirectoryDenied } from '../device-link/providerMetadataContinuity.js';
 
@@ -178,7 +178,7 @@ import {
   retryUnsubscribeAfterWindowGone,
   type DeviceLinkIpcDeps,
 } from '../device-link/ipc';
-import { DeviceLinkError, PLUGIN_OAUTH_CHANNEL, PLUGIN_SECRET_LOCAL_CHANNEL } from '@cindy/device-link';
+import { DeviceLinkError, PLUGIN_OAUTH_CHANNEL, PLUGIN_SECRET_LOCAL_CHANNEL } from '@aibert/device-link';
 import { MCP_APPS_INVOKE } from '../../shared/mcpApps.js';
 import { invokeWithClosedLinkRecovery } from '../device-link/linkRecovery';
 import { ServerApiError } from '../serverApiClient.desktop';

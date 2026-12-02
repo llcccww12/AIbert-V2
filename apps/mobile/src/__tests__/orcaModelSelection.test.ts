@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { resolveAgentLocationPick } from '@/session/sessionAgentSwitch';
-import { shouldBlockLegacyRemoteModelWindowSwitch } from '@cindy/maker-shared/agent-capabilities';
+import { shouldBlockLegacyRemoteModelWindowSwitch } from '@aibert/maker-shared/agent-capabilities';
 
 vi.mock('react-native', () => ({ Alert: { alert: vi.fn() } }));
 

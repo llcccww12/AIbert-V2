@@ -5,7 +5,7 @@ import {
   normalizeOfflineInboxIntents,
   offlineInboxIntentKey,
   type OfflineInboxIntent,
-} from '@cindy/maker-shared/offline-inbox-intent';
+} from '@aibert/maker-shared/offline-inbox-intent';
 import { ownerScopedUserDataPath } from '../appSessionState';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile';
 import { throwIpcError } from '../utils/ipcValidate';

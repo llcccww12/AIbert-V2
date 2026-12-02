@@ -71,16 +71,16 @@ async function main() {
   if (nextEnv !== previousEnv) writeFileSync(envPath, nextEnv);
 
   const builtInBundleId = {
-    cn: 'com.xd.cindycn',
-    global: 'com.xd.cindy',
-    dev: 'com.xd.cindydev',
+    cn: 'com.aibert.mobile.cn',
+    global: 'com.aibert.mobile',
+    dev: 'com.aibert.mobile.dev',
   }[args.region];
   const editionLabel = {
     cn: '中国大陆版',
-    global: 'Cindy',
-    dev: 'CindyDev',
+    global: 'AIbert',
+    dev: 'AIbert',
   }[args.region];
-  console.log(`\n› 准备 Cindy iOS Xcode 工程(region=${args.region})`);
+  console.log(`\n› 准备 AIbert iOS Xcode 工程(region=${args.region})`);
   console.log(`  bundle: ${builtInBundleId}`);
   console.log(`  已同步 apps/mobile/.env；原生构建与 Metro 将读取 self-host-regions.json 的 ${args.region}。`);
   console.log('› clean prebuild(重新生成 ios/，避免沿用另一地区的 bundle/scheme)…');

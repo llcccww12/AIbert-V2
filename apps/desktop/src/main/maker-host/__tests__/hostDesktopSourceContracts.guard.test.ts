@@ -66,10 +66,10 @@ describe('Host main.ts wiring', () => {
   // 放行表第 33 项：两端必须共享同一个裁决、超时和熔断工厂。行为测试能证明单个输入的
   // 结果相同，不能隔离“另一端改用独立工厂”的结构变化。
   it('builds the desktop and Host plugin controls from the same factory', () => {
-    const desktop = read(path.join(desktopMain, 'cindy-brain/runtimePluginHost.desktop.ts'));
+    const desktop = read(path.join(desktopMain, 'plugin-runtime/runtimePluginHost.desktop.ts'));
     const host = read(path.join(hostSrc, 'plugins/runtime.ts'));
     assert.match(desktop, /import \{ createRuntimePluginHost, [^\n]+ from '\.\/runtimePluginHostCore\.js'/);
-    assert.match(host, /import \{ createRuntimePluginHost, [^\n]+ from '\.\.\/\.\.\/\.\.\/desktop\/src\/main\/cindy-brain\/runtimePluginHostCore\.js'/);
+    assert.match(host, /import \{ createRuntimePluginHost, [^\n]+ from '\.\.\/\.\.\/\.\.\/desktop\/src\/main\/plugin-runtime\/runtimePluginHostCore\.js'/);
     assert.match(desktop, /return createRuntimePluginHost\(/);
     assert.match(host, /const taskPlugins = createRuntimePluginHost\(/);
   });
@@ -129,7 +129,7 @@ describe('Host main.ts wiring', () => {
   it('builds every Cindy auth client on hostAuthFetch', () => {
     for (const [file, count] of [['main.ts', 2], ['login-cli.mjs', 1]] as const) {
       const source = read(path.join(hostSrc, file));
-      assert.equal(source.split('new CindyAuthClient(').length - 1, count, file);
+      assert.equal(source.split('new AIbertAuthClient(').length - 1, count, file);
       assert.equal(source.split('fetch: (input, init) => hostAuthFetch(input, init),').length - 1, count, file);
       assert.equal(source.includes('globalThis.fetch'), false, file);
     }
@@ -496,7 +496,7 @@ describe('Host copies of desktop expressions', () => {
   // 失效后果：Host 上的 runner 行为与桌面分叉（P4、m1-cp18c 审核方定乙）。
   it('starts the Pi subagent runner with the desktop entry, except the ready frame, the channel and the watchdog', () => {
     const lines = (file: string) => read(file).split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('//'));
-    const desktop = lines(path.join(desktopMain, 'cindy-brain/piSubagentRunnerProcess.ts'));
+    const desktop = lines(path.join(desktopMain, 'plugin-runtime/piSubagentRunnerProcess.ts'));
     const host = lines(path.join(hostAgent, 'pi-subagent-runner-process.cts'));
     assert.deepEqual(desktop.filter(line => !host.includes(line)), [
       'interface ParentPortLike {',
@@ -544,7 +544,7 @@ describe('Host copies of desktop expressions', () => {
     assert.equal(copied, desktopDeps);
   });
 
-  // 规则：cindy_memory 每次调用前的账号数据检查（Host `hostAccountDataAccess`）与 session_search 的调用方
+  // 规则：aibert_memory 每次调用前的账号数据检查（Host `hostAccountDataAccess`）与 session_search 的调用方
   // 检查（Host `createHostSessionSearch`），照抄桌面 mcp-providers.ts 里的两段内联闭包（`withAccountDataAccess`、
   // memory 依赖的 `searchSessions`；放行表第七节第 26、25 项）。两段都内联在桌面的 provider 装配里
   // （`searchSessions` 在 createLiziMcpProviders 的参数里），pluginTaskHelperScope.test.ts 按源码截取它们来测，
@@ -552,7 +552,7 @@ describe('Host copies of desktop expressions', () => {
   // 失效后果：桌面收紧了检查而 Host 没跟上，Host 的记忆工具悄悄比桌面松（换账号后上一个账号的任务读写数据）。
   // 缺口：Host 的行为测试（memory.test.mjs）只验证现有的几种拒绝，看不到桌面以后加的检查。
   // 最小失败输入：Host 副本里任一行与桌面不同。比较去掉缩进、空行与注释；session_search 只允许检索那一处不同。
-  it('keeps the cindy_memory caller checks line for line with the desktop closures', () => {
+  it('keeps the aibert_memory caller checks line for line with the desktop closures', () => {
     const fn = (file: string, pick: (node: ts.Node) => ts.Node | undefined) => {
       const source = ts.createSourceFile(file, read(file), ts.ScriptTarget.ESNext, true);
       const found: (ts.ArrowFunction | ts.FunctionDeclaration)[] = [];
@@ -1037,12 +1037,12 @@ function hostImportGraph(): Promise<string[]> {
       absWorkingDir: repo, bundle: true, write: false, metafile: true, splitting: true, platform: 'node', format: 'esm',
       target: 'node22', outdir: path.join(os.tmpdir(), 'cindy-host-graph-unused'), logLevel: 'silent',
       entryPoints: ['apps/host/src/main.ts', 'apps/host/src/plugins/node-worker.ts', 'apps/host/src/agent/pi-subagent-runner-process.cts',
-        'apps/desktop/src/main/cindy-brain/libraryDbWorker.ts', 'apps/desktop/src/main/cindy-brain/ghostSnapshotWorkerProcess.ts', ...scripts],
+        'apps/desktop/src/main/plugin-runtime/libraryDbWorker.ts', 'apps/desktop/src/main/plugin-runtime/ghostSnapshotWorkerProcess.ts', ...scripts],
       plugins: [{ name: 'host-graph', setup(builder) {
         builder.onResolve({ filter: /\?raw$/ }, () => ({ path: 'raw', namespace: 'raw' }));
         builder.onLoad({ filter: /.*/, namespace: 'raw' }, () => ({ contents: '', loader: 'text' }));
         builder.onResolve({ filter: /^[^./]/ }, args => (isBuiltin(args.path)
-          || !(args.path.startsWith('@cindy/') || /^cindy-tools(\/|$)/.test(args.path) || args.path.startsWith('#'))
+          || !(args.path.startsWith('@cindy/') || /^aibert-tools(\/|$)/.test(args.path) || args.path.startsWith('#'))
           ? { path: args.path, external: true } : undefined));
       } }],
     });
@@ -1535,8 +1535,8 @@ describe('module-level port setters the Host loads, classified for the Host', ()
  * apps/host/src/desktop-region-readers.ts.
  * Collection: the Host's import graph of the setter guard above (hostImportGraph); in its desktop and
  * package sources (generated and vendored code excluded), imports and re-exports of CURRENT_CINDY_REGION
- * or CURRENT_APP_ID from shared/brandRegion, and direct reads of VITE_CINDY_AUTH_REGION or
- * CINDY_AUTH_REGION on import.meta.env or process.env (comments and strings do not count); in the Host's
+ * or CURRENT_APP_ID from shared/brandRegion, and direct reads of VITE_AIBERT_AUTH_REGION or
+ * AIBERT_AUTH_REGION on import.meta.env or process.env (comments and strings do not count); in the Host's
  * own sources, region fallbacks `x === 'cn' ? 'cn' : 'global'` (either way round), keyed by the enclosing
  * function: they fall to a fixed region rather than the release's, and are listed with why they cannot be
  * reached (startDeviceLink and disableShareAvailability: only after sign-in sets the realm).
@@ -1549,7 +1549,7 @@ describe('module-level port setters the Host loads, classified for the Host', ()
 describe('desktop modules the Host loads that read the build region, classified for the Host', () => {
   const tableFile = path.join(hostSrc, 'desktop-region-readers.ts');
   const REGION_CONSTANTS = new Set(['CURRENT_CINDY_REGION', 'CURRENT_APP_ID']);
-  const REGION_ENV = /^(VITE_)?CINDY_AUTH_REGION$/;
+  const REGION_ENV = /^(VITE_)?AIBERT_AUTH_REGION$/;
 
   /** The Host's own `x === 'cn' ? 'cn' : 'global'` fallbacks, by enclosing function. */
   function fallbacksIn(file: string): string[] {
@@ -1634,7 +1634,7 @@ describe('desktop modules the Host loads that read the build region, classified 
       const text = read(path.join(repo, file));
       if (/^apps\/host\/src\//.test(file) && /['"`]cn['"`]/.test(text)) for (const what of fallbacksIn(file)) collected.add(`${file}#${what}`);
       if (!/^(apps\/desktop\/src|packages\/[^/]+\/src)\//.test(file) || /\/(_generated|vendor)\//.test(file)) continue;
-      if (/brandRegion|CINDY_AUTH_REGION/.test(text)) for (const what of readsIn(file)) collected.add(`${file}#${what}`);
+      if (/brandRegion|AIBERT_AUTH_REGION/.test(text)) for (const what of readsIn(file)) collected.add(`${file}#${what}`);
     }
     const keys = table().map(row => row.key);
     expect([...collected].filter(key => !keys.includes(key)).sort(), 'region readers missing from desktop-region-readers.ts').toEqual([]);

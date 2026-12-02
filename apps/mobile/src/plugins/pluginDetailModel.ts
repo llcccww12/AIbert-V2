@@ -3,7 +3,7 @@ import {
   type PluginPageSurface,
   type RemoteResource,
   type PluginConfigurationSummary,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import type { HostedRemoteCollectionItem } from "@/device-link/remoteResources";
 
 export type PluginDetailStatus =

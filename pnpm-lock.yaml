@@ -65,12 +65,12 @@ importers:
         specifier: ^8.18.3
         version: 8.21.1
 
-  apps/cindy-headless:
+  apps/aibert-headless:
     dependencies:
-      '@cindy/maker-core':
+      '@aibert/maker-core':
         specifier: workspace:*
         version: link:../../packages/maker-core
-      '@cindy/mcps':
+      '@aibert/mcps':
         specifier: workspace:*
         version: link:../../packages/lizi-mcps
       '@modelcontextprotocol/sdk':
@@ -95,100 +95,100 @@ importers:
       '@babel/parser':
         specifier: ^7.29.7
         version: 7.29.7
-      '@cindy/agent-net':
+      '@aibert/agent-net':
         specifier: workspace:*
         version: link:../../packages/agent-net
-      '@cindy/agent-net-protocol':
+      '@aibert/agent-net-protocol':
         specifier: workspace:*
         version: link:../../packages/agent-net-protocol
-      '@cindy/agent-net-relay':
+      '@aibert/agent-net-relay':
         specifier: workspace:*
         version: link:../../packages/agent-net-relay
-      '@cindy/anthropic-compat-proxy':
+      '@aibert/anthropic-compat-proxy':
         specifier: workspace:*
         version: link:../../packages/anthropic-compat-proxy
-      '@cindy/anthropic-responses-bridge':
+      '@aibert/anthropic-responses-bridge':
         specifier: workspace:*
         version: link:../../packages/anthropic-responses-bridge
-      '@cindy/auth-client':
+      '@aibert/auth-client':
         specifier: workspace:*
         version: link:../../packages/auth-client
-      '@cindy/browser-control-runtime':
+      '@aibert/browser-control-runtime':
         specifier: workspace:*
         version: link:../../packages/browser-control-runtime
-      '@cindy/device-link':
+      '@aibert/device-link':
         specifier: workspace:*
         version: link:../../packages/device-link
-      '@cindy/device-link-relay':
+      '@aibert/device-link-relay':
         specifier: workspace:*
         version: link:../../packages/device-link-relay
-      '@cindy/embedding-client':
+      '@aibert/embedding-client':
         specifier: workspace:*
         version: link:../../packages/embedding-client
-      '@cindy/file-browser-core':
+      '@aibert/file-browser-core':
         specifier: workspace:*
         version: link:../../packages/file-browser-core
-      '@cindy/github-client':
+      '@aibert/github-client':
         specifier: workspace:*
         version: link:../../packages/github-client
-      '@cindy/gitlab-client':
+      '@aibert/gitlab-client':
         specifier: workspace:*
         version: link:../../packages/gitlab-client
-      '@cindy/heartbeat-client':
+      '@aibert/heartbeat-client':
         specifier: workspace:*
         version: link:../../packages/heartbeat-client
-      '@cindy/im':
+      '@aibert/im':
         specifier: workspace:*
         version: link:../../packages/lizi-im
-      '@cindy/maker-cc-manager':
+      '@aibert/maker-cc-manager':
         specifier: workspace:*
         version: link:../../packages/maker-cc-manager
-      '@cindy/maker-core':
+      '@aibert/maker-core':
         specifier: workspace:*
         version: link:../../packages/maker-core
-      '@cindy/maker-pi-manager':
+      '@aibert/maker-pi-manager':
         specifier: workspace:*
         version: link:../../packages/maker-pi-manager
-      '@cindy/maker-remote-ssh':
+      '@aibert/maker-remote-ssh':
         specifier: workspace:*
         version: link:../../packages/maker-remote-ssh
-      '@cindy/maker-scheduler':
+      '@aibert/maker-scheduler':
         specifier: workspace:*
         version: link:../../packages/maker-scheduler
-      '@cindy/maker-shared':
+      '@aibert/maker-shared':
         specifier: workspace:*
         version: link:../../packages/maker-shared
-      '@cindy/mcps':
+      '@aibert/mcps':
         specifier: workspace:*
         version: link:../../packages/lizi-mcps
-      '@cindy/model-compat':
+      '@aibert/model-compat':
         specifier: workspace:*
         version: link:../../packages/model-compat
-      '@cindy/model-providers':
+      '@aibert/model-providers':
         specifier: workspace:*
         version: link:../../packages/model-providers
-      '@cindy/orca-workflow':
+      '@aibert/orca-workflow':
         specifier: workspace:*
         version: link:../../packages/orca-workflow
-      '@cindy/plugin-protocol':
+      '@aibert/plugin-protocol':
         specifier: workspace:*
         version: link:../../packages/plugin-protocol
-      '@cindy/remote-file-service':
+      '@aibert/remote-file-service':
         specifier: workspace:*
         version: link:../../packages/remote-file-service
-      '@cindy/responses-anthropic-bridge':
+      '@aibert/responses-anthropic-bridge':
         specifier: workspace:*
         version: link:../../packages/responses-anthropic-bridge
-      '@cindy/responses-chat-bridge':
+      '@aibert/responses-chat-bridge':
         specifier: workspace:*
         version: link:../../packages/responses-chat-bridge
-      '@cindy/slack-hook-protocol':
+      '@aibert/slack-hook-protocol':
         specifier: workspace:*
         version: link:../../packages/slack-hook-protocol
-      '@cindy/voice-input-core':
+      '@aibert/voice-input-core':
         specifier: workspace:*
         version: link:../../packages/voice-input-core
-      '@cindy/wechat-ilink':
+      '@aibert/wechat-ilink':
         specifier: workspace:*
         version: link:../../packages/wechat-ilink
       '@codemirror/commands':
@@ -380,9 +380,9 @@ importers:
       canvas-confetti:
         specifier: 1.9.4
         version: 1.9.4
-      cindy-tools:
+      aibert-tools:
         specifier: workspace:*
-        version: link:../../packages/cindy-tools
+        version: link:../../packages/aibert-tools
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -684,42 +684,42 @@ importers:
 
   apps/host:
     dependencies:
-      '@cindy/agent-net':
+      '@aibert/agent-net':
         specifier: workspace:*
         version: link:../../packages/agent-net
-      '@cindy/anthropic-compat-proxy':
+      '@aibert/anthropic-compat-proxy':
         specifier: workspace:*
         version: link:../../packages/anthropic-compat-proxy
-      '@cindy/auth-client':
+      '@aibert/auth-client':
         specifier: workspace:*
         version: link:../../packages/auth-client
-      '@cindy/browser-control-runtime':
+      '@aibert/browser-control-runtime':
         specifier: workspace:*
         version: link:../../packages/browser-control-runtime
-      '@cindy/device-link':
+      '@aibert/device-link':
         specifier: workspace:*
         version: link:../../packages/device-link
-      '@cindy/maker-core':
+      '@aibert/maker-core':
         specifier: workspace:*
         version: link:../../packages/maker-core
-      '@cindy/maker-shared':
+      '@aibert/maker-shared':
         specifier: workspace:*
         version: link:../../packages/maker-shared
-      '@cindy/mcps':
+      '@aibert/mcps':
         specifier: workspace:*
         version: link:../../packages/lizi-mcps
-      '@cindy/model-providers':
+      '@aibert/model-providers':
         specifier: workspace:*
         version: link:../../packages/model-providers
-      '@cindy/plugin-protocol':
+      '@aibert/plugin-protocol':
         specifier: workspace:*
         version: link:../../packages/plugin-protocol
       better-sqlite3:
         specifier: ^12.9.0
         version: 12.11.1
-      cindy-tools:
+      aibert-tools:
         specifier: workspace:*
-        version: link:../../packages/cindy-tools
+        version: link:../../packages/aibert-tools
       node-machine-id:
         specifier: ^1.1.12
         version: 1.1.12
@@ -739,28 +739,28 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@cindy/agent-net':
+      '@aibert/agent-net':
         specifier: workspace:*
         version: link:../../packages/agent-net
-      '@cindy/agent-net-protocol':
+      '@aibert/agent-net-protocol':
         specifier: workspace:*
         version: link:../../packages/agent-net-protocol
-      '@cindy/auth-client':
+      '@aibert/auth-client':
         specifier: workspace:*
         version: link:../../packages/auth-client
-      '@cindy/device-link':
+      '@aibert/device-link':
         specifier: workspace:*
         version: link:../../packages/device-link
-      '@cindy/maker-shared':
+      '@aibert/maker-shared':
         specifier: workspace:*
         version: link:../../packages/maker-shared
-      '@cindy/model-providers':
+      '@aibert/model-providers':
         specifier: workspace:*
         version: link:../../packages/model-providers
-      '@cindy/plugin-protocol':
+      '@aibert/plugin-protocol':
         specifier: workspace:*
         version: link:../../packages/plugin-protocol
-      '@cindy/voice-input-core':
+      '@aibert/voice-input-core':
         specifier: workspace:*
         version: link:../../packages/voice-input-core
       '@expo/dom-webview':
@@ -965,26 +965,26 @@ importers:
 
   packages/agent-net:
     dependencies:
-      '@cindy/agent-net-core':
+      '@aibert/agent-net-core':
         specifier: workspace:*
         version: link:../agent-net-core
-      '@cindy/agent-net-protocol':
+      '@aibert/agent-net-protocol':
         specifier: workspace:*
         version: link:../agent-net-protocol
-      '@cindy/agent-net-relay':
+      '@aibert/agent-net-relay':
         specifier: workspace:*
         version: link:../agent-net-relay
-      '@cindy/device-link':
+      '@aibert/device-link':
         specifier: workspace:*
         version: link:../device-link
-      '@cindy/device-link-protocol':
+      '@aibert/device-link-protocol':
         specifier: workspace:*
         version: link:../device-link-protocol
       bonjour-service:
         specifier: ^1.4.4
         version: 1.4.4
     devDependencies:
-      '@cindy/device-link-relay':
+      '@aibert/device-link-relay':
         specifier: workspace:*
         version: link:../device-link-relay
       '@types/node':
@@ -1028,10 +1028,10 @@ importers:
 
   packages/agent-net-relay:
     dependencies:
-      '@cindy/agent-net-protocol':
+      '@aibert/agent-net-protocol':
         specifier: workspace:*
         version: link:../agent-net-protocol
-      '@cindy/device-link-sharing':
+      '@aibert/device-link-sharing':
         specifier: workspace:*
         version: link:../device-link-sharing
       jose:
@@ -1065,7 +1065,7 @@ importers:
 
   packages/anthropic-compat-proxy:
     dependencies:
-      '@cindy/model-compat':
+      '@aibert/model-compat':
         specifier: workspace:*
         version: link:../model-compat
     devDependencies:
@@ -1099,7 +1099,7 @@ importers:
 
   packages/anthropic-responses-bridge:
     dependencies:
-      '@cindy/model-compat':
+      '@aibert/model-compat':
         specifier: workspace:*
         version: link:../model-compat
     devDependencies:
@@ -1175,9 +1175,9 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(@types/debug@4.1.13)(@types/node@25.9.5)(jiti@2.7.0)(jsdom@29.1.1(@noble/hashes@1.8.0))(lightningcss@1.33.0)(terser@5.49.0)(tsx@4.23.1)(yaml@2.9.0)
 
-  packages/cindy-tools:
+  packages/aibert-tools:
     dependencies:
-      '@cindy/plugin-protocol':
+      '@aibert/plugin-protocol':
         specifier: workspace:*
         version: link:../plugin-protocol
       '@modelcontextprotocol/sdk':
@@ -1217,7 +1217,7 @@ importers:
 
   packages/device-link:
     dependencies:
-      '@cindy/device-link-protocol':
+      '@aibert/device-link-protocol':
         specifier: workspace:*
         version: link:../device-link-protocol
     devDependencies:
@@ -1239,10 +1239,10 @@ importers:
 
   packages/device-link-relay:
     dependencies:
-      '@cindy/device-link':
+      '@aibert/device-link':
         specifier: workspace:*
         version: link:../device-link
-      '@cindy/device-link-protocol':
+      '@aibert/device-link-protocol':
         specifier: workspace:*
         version: link:../device-link-protocol
       ws:
@@ -1378,22 +1378,22 @@ importers:
 
   packages/lizi-mcps:
     dependencies:
-      '@cindy/browser-control-runtime':
+      '@aibert/browser-control-runtime':
         specifier: workspace:*
         version: link:../browser-control-runtime
-      '@cindy/github-client':
+      '@aibert/github-client':
         specifier: workspace:*
         version: link:../github-client
-      '@cindy/gitlab-client':
+      '@aibert/gitlab-client':
         specifier: workspace:*
         version: link:../gitlab-client
-      '@cindy/maker-core':
+      '@aibert/maker-core':
         specifier: workspace:*
         version: link:../maker-core
-      '@cindy/maker-scheduler':
+      '@aibert/maker-scheduler':
         specifier: workspace:*
         version: link:../maker-scheduler
-      '@cindy/maker-shared':
+      '@aibert/maker-shared':
         specifier: workspace:*
         version: link:../maker-shared
       '@googleapis/calendar':
@@ -1463,7 +1463,7 @@ importers:
       '@anthropic-ai/claude-agent-sdk':
         specifier: 0.3.321
         version: 0.3.321(@anthropic-ai/sdk@0.93.0(zod@4.3.6))(@modelcontextprotocol/sdk@1.29.0(zod@4.3.6))(zod@4.3.6)
-      '@cindy/maker-shared':
+      '@aibert/maker-shared':
         specifier: workspace:*
         version: link:../maker-shared
     devDependencies:
@@ -1488,10 +1488,10 @@ importers:
       '@anthropic-ai/sdk':
         specifier: 0.93.0
         version: 0.93.0(zod@4.3.6)
-      '@cindy/maker-shared':
+      '@aibert/maker-shared':
         specifier: workspace:*
         version: link:../maker-shared
-      '@cindy/model-providers':
+      '@aibert/model-providers':
         specifier: workspace:*
         version: link:../model-providers
       better-sqlite3:
@@ -1641,7 +1641,7 @@ importers:
 
   packages/model-providers:
     dependencies:
-      '@cindy/model-compat':
+      '@aibert/model-compat':
         specifier: workspace:*
         version: link:../model-compat
     devDependencies:
@@ -1657,7 +1657,7 @@ importers:
 
   packages/opencli-vendor:
     dependencies:
-      '@cindy/browser-control-runtime':
+      '@aibert/browser-control-runtime':
         specifier: workspace:*
         version: link:../browser-control-runtime
       '@mozilla/readability':
@@ -1697,10 +1697,10 @@ importers:
 
   packages/orca-workflow:
     dependencies:
-      '@cindy/maker-core':
+      '@aibert/maker-core':
         specifier: workspace:*
         version: link:../maker-core
-      '@cindy/maker-shared':
+      '@aibert/maker-shared':
         specifier: workspace:*
         version: link:../maker-shared
       '@modelcontextprotocol/sdk':
@@ -1798,7 +1798,7 @@ importers:
 
   packages/remote-file-service:
     dependencies:
-      '@cindy/file-browser-core':
+      '@aibert/file-browser-core':
         specifier: workspace:*
         version: link:../file-browser-core
     devDependencies:
@@ -1847,7 +1847,7 @@ importers:
 
   packages/responses-chat-bridge:
     dependencies:
-      '@cindy/model-compat':
+      '@aibert/model-compat':
         specifier: workspace:*
         version: link:../model-compat
     devDependencies:

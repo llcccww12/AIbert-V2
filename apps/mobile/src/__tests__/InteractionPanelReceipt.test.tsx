@@ -2,7 +2,7 @@
 import { act, useLayoutEffect, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import { AuthorizationMessageCard } from '@/session/AuthorizationMessageCard';
 import type { NormalizedRemoteMessage } from '@/session/messageNormalize';
 import { InteractionPanel, PluginSetupMessageContent } from '@/session/InteractionPanel';
@@ -673,12 +673,12 @@ it.each(['send', 'close', 'stopped', 'stopped-empty', 'already-answered', 'uncon
       clientId: expect.stringMatching(/^question-reply:codex:test:0:[a-f0-9]{64}$/),
     });
     const text = asyncReply.input.enqueue.mock.calls[0][1].text;
-    expect(text.split('\n\n<cindy_question_context>')[0]).toBe('> Original?\n\nFinished');
+    expect(text.split('\n\n<aibert_question_context>')[0]).toBe('> Original?\n\nFinished');
     expect(text).toContain('This is a delayed answer');
     expect(text).toContain('do not repeat work already completed');
     // The note is for the model only: the message people see is the question and the answer.
     expect(asyncReply.input.enqueue.mock.calls[0][1].chatMessage.content).toBe('> Original?\n\nFinished');
-    expect(asyncReply.input.enqueue.mock.calls[0][1].persistedContent).not.toContain('cindy_question_context');
+    expect(asyncReply.input.enqueue.mock.calls[0][1].persistedContent).not.toContain('aibert_question_context');
     expect(asyncReply.input.resume).toHaveBeenCalledTimes(action === 'stopped' ? 1 : 0);
   } else expect(asyncReply.input.enqueue).not.toHaveBeenCalled();
 });

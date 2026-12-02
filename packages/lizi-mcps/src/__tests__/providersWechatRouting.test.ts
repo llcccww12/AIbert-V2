@@ -15,7 +15,7 @@ function tools(server: unknown) {
   )._registeredTools;
 }
 
-describe('cindy_wechat provider routing', () => {
+describe('aibert_wechat provider routing', () => {
   // Regression: shared Pi/Codex bridges capture a blank workdir at registration.
   // Real provider handler, unit tier: current-call HTML succeeds; another task's
   // file, missing provenance and a symlink escape must never upload. Existing
@@ -31,7 +31,7 @@ describe('cindy_wechat provider routing', () => {
       getActivePeerIdForSession: id => id ? `peer-${id}` : null,
       getMostRecentPeerId: () => 'peer-recent',
       sendMessage: vi.fn(), sendFile,
-    } }).find(p => p.name === 'cindy_wechat')!;
+    } }).find(p => p.name === 'aibert_wechat')!;
     const config = provider.toClaudeSdkConfig({
       agentKind: 'pi', workingDir: '', getSessionContext: getLiziMcpSessionContext,
     }) as { instance: unknown };
@@ -93,8 +93,8 @@ describe('cindy_wechat provider routing', () => {
         sendMessage,
         sendFile: vi.fn(),
       },
-    }).find((candidate) => candidate.name === 'cindy_wechat');
-    if (!provider) throw new Error('cindy_wechat provider missing');
+    }).find((candidate) => candidate.name === 'aibert_wechat');
+    if (!provider) throw new Error('aibert_wechat provider missing');
 
     const config = provider.toClaudeSdkConfig({
       agentKind: 'codex',

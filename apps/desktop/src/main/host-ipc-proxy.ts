@@ -1,5 +1,5 @@
 /**
- * Client-mode proxy for registered IPC channels (`@cindy/maker-shared/host-ipc-registry`).
+ * Client-mode proxy for registered IPC channels (`@aibert/maker-shared/host-ipc-registry`).
  *
  * The embedded registrations stay untouched; in client mode each registered
  * channel is answered by forwarding to the Host's generic route. The proxy:
@@ -40,7 +40,7 @@ import {
   hostIpcPath,
   type HostIpcEntry,
   type HostIpcSenderKind,
-} from '@cindy/maker-shared/host-ipc-registry';
+} from '@aibert/maker-shared/host-ipc-registry';
 
 import { createIpcError, isIpcErrorCode } from '../shared/ipc-errors.js';
 

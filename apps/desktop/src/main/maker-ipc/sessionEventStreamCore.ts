@@ -1,5 +1,5 @@
-import type { NativeToolMedia } from '@cindy/maker-shared/tool-process-media';
-import type { Session } from '@cindy/maker-core';
+import type { NativeToolMedia } from '@aibert/maker-shared/tool-process-media';
+import type { Session } from '@aibert/maker-core';
 import { persistSubagentTaskUpdate } from '../localDb/subagentRuns.js';
 import type { broadcastSubagentRunsChanged } from '../localDb/ipc/subagentRuns.js';
 import {

@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import type { AgentCustomization, AgentKind, AtResourceItem } from '@cindy/maker-core';
+import type { AgentCustomization, AgentKind, AtResourceItem } from '@aibert/maker-core';
 
 function oneLine(value: unknown, maxLength: number): string {
   return typeof value === 'string'

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validateGhostManifest } from '../manifest.js';
 
 const base = {
-  schemaVersion: 3, minCindyVersion: '0.1.0', id: 'future-declarations',
+  schemaVersion: 3, minHostVersion: '0.1.0', id: 'future-declarations',
   name: 'Future declarations', version: '1.0.0', entry: 'main.js',
 };
 const extension = { mode: 'future', options: [1, null, { enabled: true }] };

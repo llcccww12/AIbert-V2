@@ -1,4 +1,4 @@
-import { storedCustomProviderId } from '@cindy/model-providers';
+import { storedCustomProviderId } from '@aibert/model-providers';
 import { customProviderSecretStorageKey } from '../../../desktop/src/shared/providerSecrets.ts';
 import { dataOwnerStorageKey } from '../../../desktop/src/main/dataOwnerPath.ts';
 

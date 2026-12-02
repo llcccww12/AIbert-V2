@@ -43,7 +43,7 @@ Cindy 云电脑（腾讯云轻量实例）加入主人的设备列表后，主�
 
 没有新帧、能力位或中转行为：invoke 仍受目标 `remoteControlEnabled` 的 CONTROL_KINDS 门禁，push 原样转发，
 `packages/device-link-relay` 与服务端无需修改（中转只认连接层帧与路由头，不解析 channel）。2026-11-26
-`pnpm --filter @cindy/device-link-relay run interop` 通过（2/2）；互通用例在真实自建中转上额外确认：控制端远控关闭时
+`pnpm --filter @aibert/device-link-relay run interop` 通过（2/2）；互通用例在真实自建中转上额外确认：控制端远控关闭时
 announce 仍以签名 push 送达，`device-link:ssh-access:v1` 的请求与回包原样往返并按共享样例解析（`scripts/device-link/interop.test.ts`）。
 
 ## 被控端落盘（决定 9、12 与 2026-11-26 补充）
@@ -58,7 +58,7 @@ announce 仍以签名 push 送达，`device-link:ssh-access:v1` 的请求与回�
 - 其它电脑：`~/.ssh/authorized_keys` 顶部的标记段，用户自己的字节（含缺失的末尾换行）原样保留；冲突检查的原子写、0600，
   `~/.ssh` 缺失时以 0700 创建；符号链接、非普通文件或损坏的标记段不改写，回 `AUTHORIZED_KEYS_UNSUPPORTED`。
 - 每个 Cindy profile 各写自己的标记段（`# >>> Cindy SSH access <profileKey> >>>`），同机的正式版与开发版、桌面与 Host 互不覆盖。
-- 共享的 `authorized_keys` 与 `cindy_known_hosts` 写入使用现有跨进程锁保护比较和原子替换；锁忙时不绕过冲突检查。
+- 共享的 `authorized_keys` 与 `aibert_known_hosts` 写入使用现有跨进程锁保护比较和原子替换；锁忙时不绕过冲突检查。
 - SSH 服务暂时未启动时，被控端每 30 秒仅在本机重探；可用后广播变化。控制端从回包的多个地址并行探测 SSH banner，
   按回包顺序选首个可达地址，仍按固定主机密钥验证真正连接；暂时都不可达时按现有有界重试处理。
 - 设置只存用户的选择：`device-link-settings.json` 的可选 `sshAccessEnabled`，恢复默认即删除；默认值云电脑开、其它关。
@@ -69,7 +69,7 @@ announce 仍以签名 push 送达，`device-link:ssh-access:v1` 的请求与回�
 ## 控制端的主机与别名（决定 6、8 与 2026-11-28 补充）
 
 - 每台被控设备在 `~/.ssh/cindy.conf` 里有一个 Cindy 管理的 Host 块，它的别名同时是终端里的 `ssh <别名>` 和「SSH 远程主机」
-  的 hostId。主机密钥固定在 `HostKeyAlias cindy-device-<设备 id>` 下（`~/.ssh/cindy_known_hosts` 与 Cindy 自己的
+  的 hostId。主机密钥固定在 `HostKeyAlias cindy-device-<设备 id>` 下（`~/.ssh/aibert_known_hosts` 与 Cindy 自己的
   host-key store），与别名无关。
 - 别名跟着设备名走：按 `deviceAliasSlug` 生成 `cindy-<名字>`；名字没有 ASCII 字母数字，或这个别名已被其它主机占用时，
   按 `chooseDeviceAlias` 改用设备 id 前缀（仍被占用再加长、再加编号）。设备在设备列表里改名后（目录、presence 或启动时的

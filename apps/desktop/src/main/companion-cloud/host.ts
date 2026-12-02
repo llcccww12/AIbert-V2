@@ -4,8 +4,8 @@ import { broadcastBotProfileChanged, createBotProfile, getBotMemoryService, setB
 import { decodeBotAvatarImage } from '../localDb/ipc/botAvatarSelection.js';
 import { createMessage } from '../localDb/ipc/messages.js';
 import { flushAssistantSamplingMetadata, getAssistantSamplingRuntimeId } from '../messagePersistBroadcaster.desktop.js';
-import { parseBlobUrl, resolveSafe } from '../cindy-media/blobStore.desktop.js';
-import { commitChatImageUrls } from '../cindy-media/chatAttachments.js';
+import { parseBlobUrl, resolveSafe } from '../local-media/blobStore.desktop.js';
+import { commitChatImageUrls } from '../local-media/chatAttachments.js';
 import { readExplicitBotModelChain } from '../maker-host/bot-model-chain-settings-store.js';
 import { listCustomMcpServers } from '../maker-host/custom-mcp-store.desktop.js';
 import { companionProjectIo, upgradeArrivedTeammate } from './projectHost.js';

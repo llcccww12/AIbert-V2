@@ -689,7 +689,7 @@ test('local Telegram management validates, receives, resumes and removes the enc
   const telegramGroupReply = () => delivered.find(text => text.includes('Fixture reply for') && text.includes('Telegram group turn'));
   await until(telegramGroupReply, readTestLog);
   assert.match(telegramGroupReply(), /Telegram history proof/);
-  assert.doesNotMatch(telegramGroupReply(), /cindy_group_history|cindy_telegram_bot/);
+  assert.doesNotMatch(telegramGroupReply(), /aibert_group_history|aibert_telegram_bot/);
 
   conflict = true;
   await until(async () => (await cli(['list'])).status.kind === 'conflict');
@@ -794,7 +794,7 @@ test('local Telegram management validates, receives, resumes and removes the enc
     const groupCompletion = await finish('official-hook-group-turn');
     assert.equal(groupCompletion.payload.status, 'ok', JSON.stringify(groupCompletion));
     assert.match(groupCompletion.payload.finalText, /Official Telegram history proof/);
-    assert.doesNotMatch(groupCompletion.payload.finalText, /cindy_group_history/);
+    assert.doesNotMatch(groupCompletion.payload.finalText, /aibert_group_history/);
 
     assert.equal((await officialCli('offline')).status, 'disabled');
     assert.equal((await officialCli('list')).bindingId, hookConfirmed.bindingId);
@@ -847,7 +847,7 @@ test('local Telegram management validates, receives, resumes and removes the enc
     await until(() => firstReply(), readTestLog);
     // The fake Maker echoes the input it received from the production turn runner.
     assert.match(firstReply(), /\[渠道说明\].*oc_feishu_owner/);
-    assert.doesNotMatch(firstReply(), /cindy_feishu_bot/);
+    assert.doesNotMatch(firstReply(), /aibert_feishu_bot/);
     const feishuSessions = opened.db.prepare("SELECT working_dir FROM sessions WHERE source = 'feishu'").all();
     assert.equal(feishuSessions.length, 1);
     assert.equal(feishuSessions[0].working_dir, path.join(ownerRoot, 'im-working-dir', 'cli_0000000000000003'));
@@ -861,7 +861,7 @@ test('local Telegram management validates, receives, resumes and removes the enc
       value.includes('Fixture reply for') && value.includes('Lark group turn'));
     await until(larkGroupReply, readTestLog);
     assert.match(larkGroupReply(), /Lark history proof/);
-    assert.doesNotMatch(larkGroupReply(), /cindy_group_history|cindy_feishu_bot/);
+    assert.doesNotMatch(larkGroupReply(), /aibert_group_history|aibert_feishu_bot/);
 
     await shutdownRuntime();
     const connections = feishuConnected;
@@ -987,7 +987,7 @@ test('local Telegram management validates, receives, resumes and removes the enc
     assert.deepEqual(dmMessages.filter(row => row.role === 'user').map(row => row.content), [request]);
     const delivered = platform.terminal.filter(text => text.includes(request));
     assert.deepEqual([desktopInputs, discordInputs.length, delivered.length], [1, 1, 1]);
-    assert.doesNotMatch(discordInputs[0], /cindy_discord/);
+    assert.doesNotMatch(discordInputs[0], /aibert_discord/);
     const guildRequest = 'Discord allowed channel proof';
     // Integration, #14267: an oversized history image stays in the context
     // as an unavailable attachment without contacting an external CDN.
@@ -1000,7 +1000,7 @@ test('local Telegram management validates, receives, resumes and removes the enc
     await until(() => platform.terminal.some(text => text.includes(guildRequest)), readTestLog);
     assert.equal(discordInputs.length, 2);
     assert.match(discordInputs[1], /Discord history proof.*fixture-history\.png/);
-    assert.doesNotMatch(discordInputs[1], /cindy_discord|cindy_group_history|Discord blocked channel/);
+    assert.doesNotMatch(discordInputs[1], /aibert_discord|aibert_group_history|Discord blocked channel/);
     const guildTasks = await client.drizzle.select().from(sessions).where(eq(sessions.source, 'discord'));
     assert.deepEqual(guildTasks.map(row => row.imUserId).sort(), [
       platform.ownerUserId, `g/${platform.guildId}/${platform.allowedChannelId}`,

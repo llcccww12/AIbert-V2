@@ -14,7 +14,7 @@ const directory = mkdtempSync(join(tmpdir(), 'cindy-native-ota-test-'));
 try {
   const executable = join(directory, 'journal-tests');
   execFileSync('swiftc', [
-    join(mobile, 'plugins/selfhost-ota/ios/CindyOtaJournal.swift'),
+    join(mobile, 'plugins/selfhost-ota/ios/AIbertOtaJournal.swift'),
     join(mobile, 'scripts/fixtures/selfhost-ota-journal.swift'), '-o', executable,
   ], { stdio: 'inherit' });
   execFileSync(executable, [directory], { stdio: 'inherit' });

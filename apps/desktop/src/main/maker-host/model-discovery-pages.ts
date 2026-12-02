@@ -1,4 +1,4 @@
-import { isOpenRouterModelsUrl, mergeModelMetadata, parseModelsListResponse, type DiscoveredModel } from '@cindy/model-providers';
+import { isOpenRouterModelsUrl, mergeModelMetadata, parseModelsListResponse, type DiscoveredModel } from '@aibert/model-providers';
 
 /**
  * A collected catalog plus whether every advertised page was actually read.

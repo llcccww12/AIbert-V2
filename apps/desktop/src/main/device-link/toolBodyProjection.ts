@@ -1,7 +1,7 @@
 import {
   CONTROLLER_CAPABILITY_TOOL_RESULT_EVENT_TEXT_OPTIONAL_V1,
   CONTROLLER_CAPABILITY_TOOL_USE_EVENT_INPUT_OPTIONAL_V1,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 /**
  * Per-controller wire projection of tool bodies (see packages/device-link toolBodyStub.ts).

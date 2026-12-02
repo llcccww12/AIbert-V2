@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { CERT_LIFETIME_MS, type DeviceView } from '@cindy/agent-net-protocol';
+import { CERT_LIFETIME_MS, type DeviceView } from '@aibert/agent-net-protocol';
 
 /** 缓存文件最大这么大，再大按坏文件处理（名册最多 256 台）。 */
 const MAX_CACHE_BYTES = 2 * 1024 * 1024;

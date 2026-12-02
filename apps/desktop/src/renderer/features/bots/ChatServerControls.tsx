@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { shareSelectionStore } from '@/components/chat/shareSelectionStore';
 import { SHARE_EXCLUDE_ATTR } from '@/lib/shareConversationImage';
 import { cn } from '@/lib/utils';
-import type { PluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import type { PluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import type { BotGroupDetail, BotGroupMemberView, BotGroupMessageView } from '../../../shared/botGroupChat';
 
 export { chatErrorKey } from './chatError';

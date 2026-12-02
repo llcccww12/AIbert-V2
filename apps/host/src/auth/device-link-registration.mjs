@@ -8,7 +8,7 @@
  * with it and closes. The token is not stored or logged; a failure only means the Host stays removed, as before.
  */
 import WebSocket from 'ws';
-import { PROTOCOL_VERSION } from '@cindy/device-link';
+import { PROTOCOL_VERSION } from '@aibert/device-link';
 import { createHostWebSocketAgent } from '../outbound.mjs';
 import { readHostDeviceName } from '../platform/machine-status.js';
 

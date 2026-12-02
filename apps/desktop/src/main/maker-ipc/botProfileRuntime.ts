@@ -1,8 +1,8 @@
 import { groupLaneUsesChatWorkspace } from '../../shared/botGroupChat.js';
 import { buildTeammateGuide as buildBotCapabilityContextPrompt } from './teammateGuide.js';
 import { and, desc, eq, inArray } from 'drizzle-orm';
-import { BRAND_NAME, brandProductCopy } from '@cindy/maker-shared/branding';
-import { buildBotMemoryScopeKey, resolveMemoryScopeKey } from '@cindy/maker-core';
+import { BRAND_NAME, brandProductCopy } from '@aibert/maker-shared/branding';
+import { buildBotMemoryScopeKey, resolveMemoryScopeKey } from '@aibert/maker-core';
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 
@@ -39,7 +39,7 @@ import { joinSharedSkillPreparation } from '../skillhub/sharedSkillPreparation.j
 const log = createLogger('maker-ipc:bot-profile-runtime');
 
 interface BotSkillCatalogItem {
-  cindyOfficial?: boolean;
+  aibertOfficial?: boolean;
   name: string;
   enabled?: boolean;
   runtimeStatus?: 'discovered' | 'approved' | 'loaded' | 'failed' | 'unknown';
@@ -135,7 +135,7 @@ export interface BotProfileRuntimeDeps {
    * 这个伙伴绑定了哪些平台的机器人(Telegram / 飞书), 来自 bot-im-connections 记录(不含凭证)。
    *
    * 主人私聊进的是伙伴主任务, 它与桌面共用、不带专线的 `telegramChatId` / `feishuChatId`;
-   * 没有这份清单, 主任务上就挂不上 `cindy_telegram_bot` / `cindy_feishu_bot`, 主人在私聊里
+   * 没有这份清单, 主任务上就挂不上 `aibert_telegram_bot` / `aibert_feishu_bot`, 主人在私聊里
    * 让伙伴发投票 / 发文件时它只能说「没有这组工具」。远端会话同样适用: 出站走的是本机连接。
    */
   listBotImChannels?: (input: { botId: string }) => readonly BotImChannel[];
@@ -535,7 +535,7 @@ export async function hydrateBotProfileRuntime(
   // full-profile lanes (not chat-only).
   if (!row || !['canonical', 'delegation', 'group', 'channel', 'thread', 'routine'].includes(row.role)) return null;
   // A private-chat topic is the owner's own conversation, so it carries the main
-  // Chat's owner-private abilities (cindy-bots-runtime.md「私聊话题」).
+  // Chat's owner-private abilities (bot-runtime.md「私聊话题」).
   const privateChat = row.role === 'canonical' || row.role === 'thread';
   const ownerChat = privateChat || row.role === 'routine';
   const [profile] = await db
@@ -639,7 +639,7 @@ export async function hydrateBotProfileRuntime(
     && !path.resolve(opts.workingDir).startsWith(path.dirname(workspaceDir) + path.sep);
   // Every session of a V2 teammate runs as an ordinary project task wherever it works: the owner's
   // chats, IM channel lanes, group lanes (whoever spoke), topics and 分工 (owner 2026-11-22: there is
-  // no "isolated lane"; cindy-bots-runtime.md §6). Who may do what is the permission tier's job
+  // no "isolated lane"; bot-runtime.md §6). Who may do what is the permission tier's job
   // (channelToolPolicy for non-owner turns), not a narrower context. A chat-only group has no tools.
   const projectContext = !!workspaceDir && readBotProjectMode(config) && !chatOnly;
   // Only the teammate's own working directory discovers its skills and memory natively.
@@ -743,7 +743,7 @@ export async function hydrateBotProfileRuntime(
       // same-name personal file frozen before this inheritance existed stays in effect.
       const frozenPaths = previousSnapshot && !followsProfile && Array.isArray(previousResolved?.skillResources)
         ? new Set((previousResolved.skillResources as Array<{ path?: unknown }>).map(entry => entry.path)) : null;
-      const official = chatOnly ? [] : catalog.filter(item => item.cindyOfficial &&
+      const official = chatOnly ? [] : catalog.filter(item => item.aibertOfficial &&
         item.enabled !== false && item.runtimeStatus !== 'failed' &&
         (!frozenPaths || frozenPaths.has(item.path?.trim() || null)));
       const officialNames = new Set(official.flatMap(item => [item.name.trim(), item.runtimeCommandName?.trim()].filter(Boolean)));
@@ -958,7 +958,7 @@ export async function hydrateBotProfileRuntime(
     (row.role === 'channel' && typeof opts.vendorOptions?.feishuChatId === 'string')
     || boundImChannels.includes('feishu')
   ) {
-    const imServer = 'cindy_feishu_bot';
+    const imServer = 'aibert_feishu_bot';
     const imToolset = PROVIDER_NAME_TO_PLUGIN_ID[imServer];
     if (
       !runtimeConfiguredMcpServers.includes(imServer)
@@ -974,7 +974,7 @@ export async function hydrateBotProfileRuntime(
     }
     disabledToolsets = disabledToolsets.filter((id) => id !== imToolset);
   }
-  // Telegram 专线同理: cindy_telegram_bot 是这条专线在 Telegram 里发媒体 / 投票 / 表情、下载
+  // Telegram 专线同理: aibert_telegram_bot 是这条专线在 Telegram 里发媒体 / 投票 / 表情、下载
   // 对方文件的载体, 不是伙伴可选能力; 会话带 Telegram 渠道 vendorOptions 时始终进 allowlist。
   // 它不映射到工具集(无插件 id), 所以只动 MCP allowlist。能不能动哪个 chat 由逐轮作用域判定。
   // 主任务同理: 伙伴绑了 Telegram 机器人, 主人私聊里就该能直接发投票 / 媒体 / 调 Bot API。
@@ -982,7 +982,7 @@ export async function hydrateBotProfileRuntime(
     (row.role === 'channel' && typeof opts.vendorOptions?.telegramChatId === 'string')
     || boundImChannels.includes('telegram')
   ) {
-    const imServer = 'cindy_telegram_bot';
+    const imServer = 'aibert_telegram_bot';
     if (
       !runtimeConfiguredMcpServers.includes(imServer)
       && mcpCatalog.some((item) => item.name === imServer && item.available !== false)
@@ -992,9 +992,9 @@ export async function hydrateBotProfileRuntime(
   }
   if ((row.role === 'channel' && typeof opts.vendorOptions?.imessageChatId === 'string')
     || boundImChannels.includes('imessage')) {
-    if (!runtimeConfiguredMcpServers.includes('cindy_imessage')
-      && mcpCatalog.some(item => item.name === 'cindy_imessage' && item.available !== false)) {
-      runtimeConfiguredMcpServers.push('cindy_imessage');
+    if (!runtimeConfiguredMcpServers.includes('aibert_imessage')
+      && mcpCatalog.some(item => item.name === 'aibert_imessage' && item.available !== false)) {
+      runtimeConfiguredMcpServers.push('aibert_imessage');
     }
   }
   const identity = chatOnly ? profile.description : version.identitySource.trim();
@@ -1007,7 +1007,7 @@ export async function hydrateBotProfileRuntime(
     || toolsetCatalog.some((item) => item.id === 'xdt_helper' && item.available !== false));
   // Local sessions always mount the cindy gateway. Remote Claude/Codex do not
   // (REMOTE_ALLOWED_SERVER_NAMES). Remote Pi tunnels cindy via the MCP bridge.
-  const cindyAvailable = !opts.remoteHostId || opts.agentKind === 'pi';
+  const aibertAvailable = !opts.remoteHostId || opts.agentKind === 'pi';
   // 三层装配(见 botSystemPrompt.ts):身份与「你会做什么」进稳定段,会话控制等
   // 进上下文段,技能索引与记忆快照进易变段并排在最后。能力说明按**这个伙伴
   // 实际挂载到的 toolset** 注入 —— 挂了 docs 才讲怎么做文件,没挂的一个字不提。
@@ -1095,7 +1095,7 @@ export async function hydrateBotProfileRuntime(
       // Session prompt plus their narrow task context.
       // V2 works like an ordinary task: its tools describe themselves.
       ...(fullLane && !projectContext
-        ? [buildBotCapabilityContextPrompt({ helperAvailable, cindyAvailable,
+        ? [buildBotCapabilityContextPrompt({ helperAvailable, aibertAvailable,
           ownSkillsEnabled: promptCapabilities.ownSkillsEnabled,
           // Same local canonical boundary as isBotAuthorizationSession; remote Pi still has plugins.
           pluginAuthorizationCardsEnabled: opts.remoteHostId == null })]

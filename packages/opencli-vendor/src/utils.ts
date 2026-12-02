@@ -2,7 +2,7 @@
  * Shared utility functions used across the codebase.
  */
 
-import { recipeOutputPath } from '@jackwener/opencli/cindy/host';
+import { recipeOutputPath } from '@jackwener/opencli/aibert/host';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import TurndownService from 'turndown';

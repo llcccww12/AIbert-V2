@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { IMMessageEvent } from '@cindy/im';
+import type { IMMessageEvent } from '@aibert/im';
 
 import { setMainLocale } from '../../../i18n.desktop';
 import { buildTelegramAdapter, TELEGRAM_TOOLS_HINT } from '../adapter';

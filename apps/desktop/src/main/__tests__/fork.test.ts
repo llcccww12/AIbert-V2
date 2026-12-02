@@ -27,11 +27,11 @@ import { createDbTransportError, DB_TRANSPORT_OUTCOME_UNKNOWN } from '../localDb
 import { buildDbWorkerBundle } from '../localDb/__tests__/dbWorkerTestUtils';
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { CodexResumePreparationBlockedError } from '@cindy/maker-core';
-import { providerShareGuestPeer, providerShareHostPeer, sharedTaskGuestPeer } from '@cindy/device-link';
+import { CodexResumePreparationBlockedError } from '@aibert/maker-core';
+import { providerShareGuestPeer, providerShareHostPeer, sharedTaskGuestPeer } from '@aibert/device-link';
 import { createRemoteAgentHost } from '../remote-agent/host/runHost';
 import { RemoteAgentPoller, RemoteAgentRunClient } from '../remote-agent/controller/runClient';
-import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@cindy/maker-shared/agent-input-projection';
+import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@aibert/maker-shared/agent-input-projection';
 import { projectSessionContextWindow } from '../../shared/sessionContextWindow';
 import { computeForkSourceMessagesDigest } from '../localDb/forkRecoverySnapshot.js';
 import { findPendingAgentHandoff } from '../localDb/agentHandoffPendingQueries.js';
@@ -41,7 +41,7 @@ import { messageToCamel } from '../localDb/mapper.js';
 import { admitTaskAction } from '../maker-ipc/taskActionAuthorization.js';
 import { configureOwnerContext } from '../ownerContext.js';
 import { runDeviceLinkInvokeContext } from '../device-link/invoke-context.js';
-import type { ForkRequest, ForkTarget } from '@cindy/maker-shared/fork-request';
+import type { ForkRequest, ForkTarget } from '@aibert/maker-shared/fork-request';
 import {
   pruneSessionContextWindowBudget,
   readSessionContextWindowBudget,
@@ -834,7 +834,7 @@ describe('forkSessionAtMessage', () => {
     selectQueue.push([makeSourceRow({})], [makeMessageRow({ id: 'target-user', role: 'user', createdAt: 3000 })],
       [makeMessageRow({ id: 'assistant', role: 'assistant', createdAt: 2500, agentMeta: JSON.stringify({ uuid: 'prior' }) })]);
     let current = true;
-    const decision = await admitTaskAction({ server: 'cindy_helper', tool: 'fork_session', sessionId: 'caller', args: {} },
+    const decision = await admitTaskAction({ server: 'aibert_helper', tool: 'fork_session', sessionId: 'caller', args: {} },
       { key: 'approved', ownerInput: true, delegated: false, assertCurrent: async () => { if (!current) throw new Error('PERMISSION_DENIED'); } });
     if (!decision.ok || !decision.run) throw new Error('expected admission');
     forkSdkSessionMock.mockImplementationOnce(async () => { current = false; return { newSdkSessionId: 'native-fork', uuidMap: new Map() }; });

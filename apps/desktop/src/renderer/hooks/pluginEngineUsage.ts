@@ -1,4 +1,4 @@
-import { createPluginHarnessUsageReader } from '@cindy/plugin-protocol';
+import { createPluginHarnessUsageReader } from '@aibert/plugin-protocol';
 import { isDataOwnerGenerationCurrent, type DataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { PLUGIN_ENGINES_INVOKE } from '../../shared/pluginEngines';
 

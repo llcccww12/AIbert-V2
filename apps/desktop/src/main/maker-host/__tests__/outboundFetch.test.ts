@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { Agent as UndiciAgent, Dispatcher, ProxyAgent } from 'undici';
 
-import { Socks5HttpsAgent, TunnelingHttpsAgent } from '@cindy/anthropic-compat-proxy';
+import { Socks5HttpsAgent, TunnelingHttpsAgent } from '@aibert/anthropic-compat-proxy';
 
 const resolverState = vi.hoisted(() => ({
   resolve: vi.fn<(url: string) => Promise<string | null>>(async () => null),

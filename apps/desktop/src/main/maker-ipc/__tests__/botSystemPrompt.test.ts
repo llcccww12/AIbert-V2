@@ -1,7 +1,7 @@
 /**
  * 伙伴系统提示词三层装配的行为锁。
  *
- * 这些断言存在的理由是一次真机事故:cindy_docs 明明挂载成功(日志
+ * 这些断言存在的理由是一次真机事故:aibert_docs 明明挂载成功(日志
  * instance_resolved),伙伴却从没调用过 make_pptx —— 提示词里一个字都没写它会
  * 做文件,只写了「自己用 list_tools 去发现」。所以这里锁的不是措辞,而是
  * **能力有没有被写进提示词**,以及**没挂的能力有没有被闭嘴**。
@@ -119,7 +119,7 @@ describe('稳定层:能力必须写进提示词', () => {
     expect(all).toContain('你可以开任务，也可以给伙伴发消息');
     expect(all).not.toContain('session_task');
     expect(all).not.toContain('notify_when_done');
-    expect(all).toContain('cindy_helper 的 `call_tool`');
+    expect(all).toContain('aibert_helper 的 `call_tool`');
     expect(all).toContain('"name":"send_to_session","args":{"target_session_id":"<来源会话 ID>","message":"<结果>"}');
     expect(all).not.toContain('send_to_agent');
     expect(all).toContain('不启动任务');

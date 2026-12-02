@@ -1,4 +1,4 @@
-import { encodeQrLoginUrl } from '@cindy/auth-client';
+import { encodeQrLoginUrl } from '@aibert/auth-client';
 import { useRef } from 'react';
 import { MobileDownloadDialog } from '../../../src/renderer/components/sidebar/MobileDownloadDialog';
 import { forbid, mountPage, subscription } from '../../ui-page/harness';

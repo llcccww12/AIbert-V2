@@ -195,7 +195,7 @@ const XD_PROVIDER: Provider = {
   auth: { method: 'managed' },
   access: { kind: 'managed' },
   titleModel: 'gpt-5.4-mini',
-  // 向量模型:id 必须与 @cindy/embedding-client 的 EmbeddingModelId 逐字一致
+  // 向量模型:id 必须与 @aibert/embedding-client 的 EmbeddingModelId 逐字一致
   // (执行侧按 id 查 catalog 拿 provider 做 input_type 值域翻译,对不上就翻译不了)。
   // 只列 2026-08-04 经网关实测确认可用的型号 + 同族高置信的 3-large。
   // voyage-context-4 经同一 OpenAI 形态端点支持:索引侧把 input 传二维数组

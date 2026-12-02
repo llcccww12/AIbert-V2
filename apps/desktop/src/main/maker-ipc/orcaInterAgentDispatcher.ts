@@ -2,10 +2,10 @@ import { createQueuedAcceptedCallbacks } from './queuedAcceptedCallbacks.js';
 import {
   formatAgentMessage,
   formatOrcaCommunicationMessage,
-} from '@cindy/orca-workflow';
-import { AUTO_REVIEW_DELEGATED_CONTINUATION, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT } from '@cindy/maker-core';
+} from '@aibert/orca-workflow';
+import { AUTO_REVIEW_DELEGATED_CONTINUATION, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT } from '@aibert/maker-core';
 import { restoreAutoReviewUserIntent, type AutoReviewHistory } from './autoReviewUserIntent.js';
-import type { AgentKind, EngineKind, SessionSendOptions, SessionSendResult, UserMessage } from '@cindy/maker-core';
+import type { AgentKind, EngineKind, SessionSendOptions, SessionSendResult, UserMessage } from '@aibert/maker-core';
 
 import type {
   AgentInputCreateOpts,

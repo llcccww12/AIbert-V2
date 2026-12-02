@@ -38,7 +38,7 @@ function isolatedEnv(profile) {
   const env = { ...process.env, CINDY_HOST_DATA_DIR: profile, CINDY_HOST_PORT: '0',
     XDT_DEVICE_ID_OVERRIDE: 'cindy-release-region-isolated-test', HOME: path.join(profile, 'home') };
   env.USERPROFILE = env.HOME;
-  for (const key of ['CINDY_HOST_REGION', 'VITE_CINDY_AUTH_REGION', 'CINDY_HOST_OWNER', 'CINDY_HOST_OWNER_KEY', 'NODE_OPTIONS', 'NODE_PATH']) delete env[key];
+  for (const key of ['CINDY_HOST_REGION', 'VITE_AIBERT_AUTH_REGION', 'CINDY_HOST_OWNER', 'CINDY_HOST_OWNER_KEY', 'NODE_OPTIONS', 'NODE_PATH']) delete env[key];
   return env;
 }
 

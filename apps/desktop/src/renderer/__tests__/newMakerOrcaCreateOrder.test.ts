@@ -69,7 +69,7 @@ describe('NewMakerDraftRoute Orca worker create order', () => {
 
   it('hands the collab intent to the session view instead of awaiting it before navigation', () => {
     // #1170 三轮 review 的收敛结果:两条约束方向相反 ——
-    //  · 首轮必须排在协同之后(否则 Lead 首个 turn 没有 cindy_orca 工具);
+    //  · 首轮必须排在协同之后(否则 Lead 首个 turn 没有 aibert_orca 工具);
     //  · 提交点之后不得插入远程等待(隧道往返可能走到 invoke 默认 30s 超时,挡在 navigate
     //    前面既让新建页卡住半分钟,又把「对端会话已建好、用户输入还只在内存里」的窗口拉到
     //    同样长度,窗口内应用被关掉就永久丢消息)。

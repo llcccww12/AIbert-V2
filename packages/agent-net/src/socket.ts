@@ -1,5 +1,5 @@
-import { sealNotification, type AgentNetClient } from '@cindy/agent-net-relay/client';
-import { verifyCertificate, verifyDelegation } from '@cindy/agent-net-relay';
+import { sealNotification, type AgentNetClient } from '@aibert/agent-net-relay/client';
+import { verifyCertificate, verifyDelegation } from '@aibert/agent-net-relay';
 import { AgentNetSocket as PortableSocket } from './portableSocket.js';
 import type { PortableSocketOptions } from './socketPorts.js';
 import type { TransportOptions } from './types.js';

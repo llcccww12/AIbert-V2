@@ -1,4 +1,4 @@
-import { TEAMMATE_STATUS_ORDER, resolveTeammateStatus } from '@cindy/maker-shared/teammate-status';
+import { TEAMMATE_STATUS_ORDER, resolveTeammateStatus } from '@aibert/maker-shared/teammate-status';
 import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { getDbClient } from '../client/current.js';
 import { botSessionLinks } from '../schema.js';

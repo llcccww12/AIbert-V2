@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { app, protocol, session, type WebContents } from 'electron';
 import { runInNewContext } from 'node:vm';
-import { McpAppController } from '@cindy/maker-shared/mcp-app-controller';
+import { McpAppController } from '@aibert/maker-shared/mcp-app-controller';
 import { EventEmitter } from 'node:events';
 import { parse, type DefaultTreeAdapterTypes } from 'parse5';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { withHostAppSdk } from '@cindy/maker-shared/mcp-app-sdk';
+import { withHostAppSdk } from '@aibert/maker-shared/mcp-app-sdk';
 import { HOST_APP_SDK_PATH } from '../../../shared/mcpApps.js';
 import { hostAppSdkAsset } from '../hostSdk.js';
 import type { McpAppsHost } from '../host.js';
@@ -479,7 +479,7 @@ it('serves the executor SDK and importmap without widening CSP', async () => {
 
 // Lead R7: parse once at publication, never on each resource GET.
 it('prepares each supplied document once for repeated resource requests', async () => {
-  const sdk = await import('@cindy/maker-shared/mcp-app-sdk');
+  const sdk = await import('@aibert/maker-shared/mcp-app-sdk');
   const prepare = vi.spyOn(sdk, 'withHostAppSdk');
   let handler!: (request: Request) => Promise<Response> | Response;
   vi.spyOn(protocol, 'handle').mockImplementation((_scheme, callback) => { handler = callback; });
@@ -490,7 +490,7 @@ it('prepares each supplied document once for repeated resource requests', async 
 });
 
 it('reuses parsed preparation while applying each view URL and current theme at the parsed head end', async () => {
-  const sdk = await import('@cindy/maker-shared/mcp-app-sdk');
+  const sdk = await import('@aibert/maker-shared/mcp-app-sdk');
   const prepare = vi.spyOn(sdk, 'withHostAppSdk');
   let handler!: (request: Request) => Promise<Response> | Response;
   vi.spyOn(protocol, 'handle').mockImplementation((_scheme, callback) => { handler = callback; });

@@ -19,8 +19,8 @@ import {
   FileServiceRpcError,
   WorkdirWatchManager,
   type RemoteFileTreeEvent,
-} from '@cindy/remote-file-service';
-import { FILE_BROWSER_EVENT_CHANNEL } from '@cindy/device-link';
+} from '@aibert/remote-file-service';
+import { FILE_BROWSER_EVENT_CHANNEL } from '@aibert/device-link';
 import type { RemoteWorkingDirCheckResult } from '../../device-link/remote-workdir-guard.js';
 
 const pushSpy = vi.fn();

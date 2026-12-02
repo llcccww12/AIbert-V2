@@ -19,7 +19,7 @@
  * / supportedModels / mcpServerStatus are not exposed (not MVP).
  */
 
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import { createAsyncQueue } from './async-queue.js';
 import { NOTIFICATIONS, METHODS } from './protocol.js';
 import type {

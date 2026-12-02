@@ -22,9 +22,9 @@ import {
   verifyRelayPairProof,
   waitForRelayApproval,
   type RelayFetch,
-} from '@cindy/device-link';
-import { nodeRelayAuthCrypto as crypto } from '@cindy/device-link/node-relay-crypto';
-import { createDeviceCredential, initializeRelay, startRelayServer } from '@cindy/device-link-relay';
+} from '@aibert/device-link';
+import { nodeRelayAuthCrypto as crypto } from '@aibert/device-link/node-relay-crypto';
+import { createDeviceCredential, initializeRelay, startRelayServer } from '@aibert/device-link-relay';
 
 const OWNER_USER = 'transfer-baseline-account';
 

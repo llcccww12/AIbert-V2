@@ -99,7 +99,7 @@ export {parseRemoteAgentRequest} from ${JSON.stringify(path.join(repo, "packages
     platform: "node",
     format: "esm",
     logLevel: "silent",
-    alias: { "@cindy/maker-core": facade },
+    alias: { "@aibert/maker-core": facade },
     plugins: [
       {
         name: "frozen-upload-experiment",

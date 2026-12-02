@@ -36,7 +36,7 @@ function resolveExpoConfigForRegion(region: 'cn' | 'global' | 'dev') {
   }
 
   try {
-    process.env.EXPO_PUBLIC_CINDY_AUTH_REGION = region;
+    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = region;
     return buildExpoConfig();
   } finally {
     nodeFs.readFileSync = originalReadFileSync;

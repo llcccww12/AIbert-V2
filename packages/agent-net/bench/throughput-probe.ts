@@ -11,12 +11,12 @@
  * 核心的往返与带宽估计（portable 读完整统计，worker 只能读往返）。
  *
  * 运行（仓库根目录）：
- *   pnpm --filter @cindy/agent-net run prepare-core
+ *   pnpm --filter @aibert/agent-net run prepare-core
  *   ELECTRON_RUN_AS_NODE=1 pnpm exec electron --import tsx packages/agent-net/bench/throughput-probe.ts [--profiles unshaped,fast,slow] [--modes worker,portable] [--reps 2] [--out probe.json]
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
-import { PROTOCOL_VERSION } from '@cindy/device-link';
+import { PROTOCOL_VERSION } from '@aibert/device-link';
 import { PROFILES, BULK_BYTES, BULK_CHANNEL, TAP_CHANNEL, argument, setup, sleep, type Fixture, type SocketMode, type LinkProfile } from './harness.js';
 
 const TRANSFER_TIMEOUT_MS = 120_000;

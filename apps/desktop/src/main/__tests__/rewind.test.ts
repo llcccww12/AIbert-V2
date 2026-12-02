@@ -412,7 +412,7 @@ describe('commitRewindAtMessage', () => {
       getSession: () => getSessionMock() as typeof runtime | undefined,
       confirm: async () => true,
     });
-    const request = { sessionId: 'sess-1', server: 'cindy_helper' as const, tool: 'rewind_session',
+    const request = { sessionId: 'sess-1', server: 'aibert_helper' as const, tool: 'rewind_session',
       args: { session_id: 'sess-1', message_client_id: 'client-id', stop_if_running: true } };
     const retire = () => { closed = true; fakeSession = undefined; };
     closeSessionMock.mockImplementation(async () => { retire(); });
@@ -485,7 +485,7 @@ describe('commitRewindAtMessage', () => {
   it('keeps messages intact when caller approval expires during native rewind', async () => {
     selectQueue.push([makeUserMessageRow()], [], [makeAssistantMessageRow()]);
     let current = true;
-    const decision = await admitTaskAction({ server: 'cindy_helper', tool: 'rewind_session', sessionId: 'caller', args: {} },
+    const decision = await admitTaskAction({ server: 'aibert_helper', tool: 'rewind_session', sessionId: 'caller', args: {} },
       { key: 'approved', ownerInput: true, delegated: false, assertCurrent: async () => { if (!current) throw new Error('PERMISSION_DENIED'); } });
     if (!decision.ok || !decision.run) throw new Error('expected admission');
     commitRewindFilesMock.mockImplementationOnce(async () => { current = false; });

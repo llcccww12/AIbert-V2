@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
-import type { ToolCallAuthorizer } from '@cindy/mcps';
+import type { ToolCallAuthorizer } from '@aibert/mcps';
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
 
 type Call = Parameters<ToolCallAuthorizer>[0];
@@ -160,15 +160,15 @@ export function createTaskActionAuthorizer(deps: {
 }): ToolCallAuthorizer {
   return async (call) => {
     const protectedAction =
-      call.server === 'cindy_helper'
+      call.server === 'aibert_helper'
         ? TASK_ACTION_TOOLS.has(call.tool) ||
           isProjectAccessAction(call.tool, call.args) ||
           HELPER_AUTOMATION_ACTION_TOOLS.has(call.tool) ||
           (call.tool === 'teammate_workspace_migration' &&
             !['preview', 'status'].includes(String((call.args as Record<string, unknown>)?.action)))
-        : call.server === 'cindy_scheduler'
+        : call.server === 'aibert_scheduler'
           ? SCHEDULER_TASK_ACTION_TOOLS.has(call.tool)
-          : call.server === 'cindy_orca' && ORCA_TASK_ACTION_TOOLS.has(call.tool);
+          : call.server === 'aibert_orca' && ORCA_TASK_ACTION_TOOLS.has(call.tool);
     if (
       !protectedAction ||
       (call.tool === 'manage_session_prs' &&

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { RemoteAgentCaps } from '@cindy/device-link';
+import type { RemoteAgentCaps } from '@aibert/device-link';
 import type { ProviderGroupConfig, ProviderGroupMemberState, ProviderGroupView } from '../../../shared/providerGroup';
 import type { ProviderGroupOwnerScope } from '../runtime';
 import { createGuestSupportReader, readSharedGroupStatus, SHARED_GROUP_STATUS_TIMEOUT_MS, type SharedGroupStatusDeps } from '../sharedStatus';

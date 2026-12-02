@@ -24,7 +24,7 @@ vi.mock('@/components/sidebar/UpdateBanner', () => ({ UpdateBanner: () => null }
 vi.mock('@/components/sidebar/DatabaseSizeWarningBanner', () => ({ DatabaseSizeWarningBanner: () => null }));
 vi.mock('@/components/sidebar/NativeBuildBanner', () => ({ NativeBuildBanner: () => null }));
 vi.mock('@/components/sidebar/UserInfoSection', () => ({ UserInfoSection: () => null }));
-vi.mock('@/cindy-brain/PluginUiContributions', () => ({ PluginUiSidebarSections: () => null }));
+vi.mock('@/plugin-runtime/PluginUiContributions', () => ({ PluginUiSidebarSections: () => null }));
 
 const project = { projectKey: 'local:/project' } as ProjectNode;
 function SettingsOwner() {

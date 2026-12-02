@@ -3,17 +3,17 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 
-import { cindyHandheld, type HandheldVoiceKeyPhase } from '../../modules/cindy-handheld/src';
+import { aibertHandheld, type HandheldVoiceKeyPhase } from '../../modules/aibert-handheld/src';
 
 /*
  * 掌机模式(Android 游戏掌机 / 寨机):本机偏好 + 手柄语音键的页面分发。
  *
- * 偏好属于这台设备而不是账号,存一份 AsyncStorage;原生侧(cindy-handheld)负责按键拦截、
+ * 偏好属于这台设备而不是账号,存一份 AsyncStorage;原生侧(aibert-handheld)负责按键拦截、
  * 焦点框、滚动与换屏,这里只决定开关、语音键和是否放到副屏,并把语音键及任务页
  * Start 回执分发给当前聚焦的页面。
  */
 
-const STORAGE_KEY = 'cindy.mobile.handheld.v1';
+const STORAGE_KEY = 'aibert.mobile.handheld.v1';
 
 /** Android KeyEvent 键码(KEYCODE_BUTTON_*)。 */
 export const HANDHELD_KEY_CODES = {
@@ -91,7 +91,7 @@ export const DEFAULT_HANDHELD_SETTINGS: HandheldModeSettings = {
 };
 
 export function isHandheldModeSupported(): boolean {
-  return Platform.OS === 'android' && !!cindyHandheld?.available;
+  return Platform.OS === 'android' && !!aibertHandheld?.available;
 }
 
 function parseHandheldOverrides(raw: string | null): Partial<HandheldModeSettings> {
@@ -243,18 +243,18 @@ let sessionControlSequence = 0;
 let sessionControlOwner: string | null = null;
 
 export function registerHandheldSessionControls(sendTarget: string, onSend: () => void): () => void {
-  if (!cindyHandheld?.setSessionControls) return () => undefined;
+  if (!aibertHandheld?.setSessionControls) return () => undefined;
   let scope = `${sendTarget}:${++sessionControlSequence}`;
   let active = AppState.currentState === 'active';
   sessionControlOwner = scope;
-  const subscription = cindyHandheld.addListener('onSessionSend', (event) => {
+  const subscription = aibertHandheld.addListener('onSessionSend', (event) => {
     const { enabled, voiceKeyCode } = snapshot.settings;
     if (!active || sessionControlOwner !== scope || event.scope !== scope || !enabled
       || voiceKeyCode === HANDHELD_KEY_CODES.START || AppState.currentState !== 'active') return;
     onSend();
   });
   const syncNative = () => {
-    void cindyHandheld!.setSessionControls!(active ? { scope, sendTarget } : null).catch(() => undefined);
+    void aibertHandheld!.setSessionControls!(active ? { scope, sendTarget } : null).catch(() => undefined);
   };
   const setActive = (next: boolean) => {
     if (sessionControlOwner !== scope) return;
@@ -275,7 +275,7 @@ export function registerHandheldSessionControls(sendTarget: string, onSend: () =
     focusSubscription.remove();
     if (sessionControlOwner !== scope) return;
     sessionControlOwner = null;
-    void cindyHandheld?.setSessionControls?.(null).catch(() => undefined);
+    void aibertHandheld?.setSessionControls?.(null).catch(() => undefined);
   };
 }
 

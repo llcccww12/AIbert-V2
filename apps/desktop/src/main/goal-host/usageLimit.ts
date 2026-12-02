@@ -11,8 +11,8 @@
  *  - Codex:error 事件带 `codexErrorInfo: 'usageLimitExceeded'`,另有 `data.message` 文本兜底。
  */
 
-import { UPSTREAM_OVERLOAD_REASON } from '@cindy/maker-core';
-import { isProviderSafetyRefusalError } from '@cindy/maker-shared/error-redaction';
+import { UPSTREAM_OVERLOAD_REASON } from '@aibert/maker-core';
+import { isProviderSafetyRefusalError } from '@aibert/maker-shared/error-redaction';
 import {
   extractUsageLimitRecoveryHint,
   isBillingDepletionError,

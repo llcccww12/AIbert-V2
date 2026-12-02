@@ -13,7 +13,7 @@ import type {
   AudioGate,
   RefinementResult,
   RetainedFailedVoiceAudio,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 import type { StoredMobileVoiceCredential } from '@/session/mobileVoiceCredentialStore';
 import {
   createMobileVoiceControllerSession,

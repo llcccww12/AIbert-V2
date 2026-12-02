@@ -15,7 +15,7 @@ try {
   const fixtures = join(mobile, 'scripts/fixtures/selfhost-ota-android');
   const jar = join(directory, 'journal.jar');
   execFileSync(compiler, [
-    join(mobile, 'plugins/selfhost-ota/android/CindyOtaJournal.kt'),
+    join(mobile, 'plugins/selfhost-ota/android/AIbertOtaJournal.kt'),
     ...readdirSync(fixtures).filter((file) => file.endsWith('.kt')).map((file) => join(fixtures, file)),
     '-cp', json, '-include-runtime', '-d', jar,
   ], { env: { ...process.env, JAVA_HOME: jdk }, stdio: 'inherit' });

@@ -22,9 +22,9 @@
  */
 
 import { execFile, spawn } from 'node:child_process';
-import type { PreRunHookRunResult, ScheduleWebhookEvent } from '@cindy/maker-scheduler';
+import type { PreRunHookRunResult, ScheduleWebhookEvent } from '@aibert/maker-scheduler';
 import { capAppend as capAppendBase, killProcessTree } from './proc-util';
-import { readPrCheckDiagnosis } from '@cindy/maker-shared/schedule-model';
+import { readPrCheckDiagnosis } from '@aibert/maker-shared/schedule-model';
 import { deviceName } from '../device-link/deviceName.js';
 import os from 'node:os';
 import path from 'node:path';

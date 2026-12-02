@@ -23,16 +23,16 @@ vi.mock('../hostToolCaller.js', () => ({ getPluginHostToolCaller: () => host.plu
   caller: { kind: 'plugin', pluginId: 'installed-instance' }, assertCurrent() {},
 } : undefined }));
 vi.mock('../../utils/readBoundedFile.js', () => ({ readBoundedFileNoFollow: host.bytes }));
-vi.mock('../../cindy-media/attachmentGrantGate.js', () => ({ chatAttachmentOrigin: host.origin }));
-vi.mock('../../cindy-brain/handoffStore.desktop.js', () => ({ getGhostHandoffStore: () => ({ import: host.copy,
+vi.mock('../../local-media/attachmentGrantGate.js', () => ({ chatAttachmentOrigin: host.origin }));
+vi.mock('../../plugin-runtime/handoffStore.desktop.js', () => ({ getGhostHandoffStore: () => ({ import: host.copy,
   open: async () => ({ info: { name: 'notes.txt', mimeType: 'text/plain', size: 4, sha256: createHash('sha256').update('text').digest('hex') },
     file: { read: host.readChunk, stat: async () => ({ size: 4 }), close: host.close } }),
 }) }));
-vi.mock('../../cindy-media/ingest.js', () => ({ supportedMime: (mime: string) => mime.startsWith('image/'), ingestMedia: host.ingest }));
-vi.mock('../../cindy-media/refCompensationJournal.desktop.js', () => ({ captureMediaRefCompensationScope: () => ({ owner: 'owner' }) }));
-vi.mock('../../cindy-media/ledger.js', () => ({ ghostCanRead: host.canRead, getBlobInfo: host.blobInfo }));
-vi.mock('../../cindy-media/blobStore.desktop.js', async () => {
-  const { createBlobStore } = await import('../../cindy-media/blobStore.js');
+vi.mock('../../local-media/ingest.js', () => ({ supportedMime: (mime: string) => mime.startsWith('image/'), ingestMedia: host.ingest }));
+vi.mock('../../local-media/refCompensationJournal.desktop.js', () => ({ captureMediaRefCompensationScope: () => ({ owner: 'owner' }) }));
+vi.mock('../../local-media/ledger.js', () => ({ ghostCanRead: host.canRead, getBlobInfo: host.blobInfo }));
+vi.mock('../../local-media/blobStore.desktop.js', async () => {
+  const { createBlobStore } = await import('../../local-media/blobStore.js');
   return { ...createBlobStore({ getUserDataDir: () => '/fixture' }),
     openBlobFile: vi.fn(async () => ({ totalSize: 4, mimeType: 'image/png', file: { read: host.readChunk, close: host.close } })),
   };

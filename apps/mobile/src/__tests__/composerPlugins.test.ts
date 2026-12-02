@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { appendComposerPluginTrigger, detectComposerPluginTrigger, filterComposerPlugins, placeComposerPlugin } from '@/session/composerPlugins';
 import { textComposerDocument, composerDocumentProjectedText, serializeComposerDocument, type ComposerDocument } from '@/session/composerDocument';
-import { expandGhostCommand, parseGhostCommandWord } from '@cindy/maker-shared/ghost-command';
+import { expandGhostCommand, parseGhostCommandWord } from '@aibert/maker-shared/ghost-command';
 import { composerPluginListSchema } from '@/session/remoteComposerPlugins';
 
 const art = { manifest: { id: 'art', name: 'Art', command: 'art' }, enabled: true };
@@ -36,7 +36,7 @@ describe('mobile composer plugin selection', () => {
     const selected = composerDocumentProjectedText(placeComposerPlugin(textComposerDocument(text), art, roster));
     expect(selected).toBe('$art draw a cat ');
     expect(parseGhostCommandWord(selected)).toBe('art');
-    expect(expandGhostCommand(selected, roster)).toContain('mcp__cindy__ghost_call');
+    expect(expandGhostCommand(selected, roster)).toContain('mcp__aibert__ghost_call');
     expect(detectComposerPluginTrigger(selected)).toBeNull();
   });
   it.each(['$OLD', '＄old', '￥old', '¥old'])('replaces installed disabled command %s', (command) => {
@@ -69,7 +69,7 @@ describe('mobile composer plugin selection', () => {
     ]);
     const wire = serializeComposerDocument(selected).text;
     expect(parseGhostCommandWord(wire)).toBe('art');
-    expect(expandGhostCommand(wire, roster)).toContain('mcp__cindy__ghost_call');
+    expect(expandGhostCommand(wire, roster)).toContain('mcp__aibert__ghost_call');
   });
   it('preserves quotes around the replaced command and their order relative to the body', () => {
     const quotes: ComposerDocument['nodes'] = [

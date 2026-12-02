@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { formToProjectConfig, projectAutomationConfigPath, scheduleToProjectConfig } from '../projectAutomationConfig';
-import type { Schedule } from '@cindy/maker-scheduler';
+import type { Schedule } from '@aibert/maker-scheduler';
 import type { ScheduleFormState } from '../scheduleFormLogic';
 import { makeFormFromSchedule } from '../../hooks/useScheduleForm';
 

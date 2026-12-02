@@ -14,7 +14,7 @@ import type { Node as PMNode, Schema } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 
-import { slashCommandRuntimePrefixLength } from '@cindy/maker-shared/composer-palette';
+import { slashCommandRuntimePrefixLength } from '@aibert/maker-shared/composer-palette';
 
 import type { UnifiedCommand } from '@/lib/slashCommands';
 

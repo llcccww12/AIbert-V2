@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { MessageHistoryRead } from './sessionEmptyState';
-import type { RemoteSessionLiveActivity } from '@cindy/maker-shared/session-list';
+import type { RemoteSessionLiveActivity } from '@aibert/maker-shared/session-list';
 
 /**
  * 会话页订阅的活动签名。步骤文字只在 attention=true 时参与：运行中每一步都会推送新的

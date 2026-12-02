@@ -1,5 +1,5 @@
 /**
- * 手机读写同账号中转目录(格式与规则见 `@cindy/device-link` 的 relayAccountDirectory.ts,
+ * 手机读写同账号中转目录(格式与规则见 `@aibert/device-link` 的 relayAccountDirectory.ts,
  * 电脑端对应 apps/desktop/src/main/device-link/relayAccountPreferences.ts)。
  *
  * 记录在 Chat Server 账号私有的 preferences 里;请求不带 `X-Chat-Actor`,只读写本人账号。
@@ -21,7 +21,7 @@ import {
   type RelayAccountJoinBoard,
   type RelayAccountOffer,
   type RelayJoinLink,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { useAuth } from '@/auth/AuthContext';
 import { useChatClient } from '@/chat/useChatServer';

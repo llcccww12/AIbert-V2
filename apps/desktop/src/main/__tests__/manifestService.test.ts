@@ -12,8 +12,8 @@ const isBetaChannelEnabled = vi.hoisted(() => vi.fn(() => false));
 const getClientEndpoint = vi.hoisted(() => vi.fn(() => TEST_CDN_BASE_URL));
 const aibertIdentity = vi.hoisted(() => vi.fn(() => false));
 
-vi.mock('@cindy/maker-shared/brand-identity', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/maker-shared/brand-identity')>();
+vi.mock('@aibert/maker-shared/brand-identity', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/maker-shared/brand-identity')>();
   return { ...actual, get BRAND_IDENTITY() {
     return aibertIdentity() ? actual.AIBERT_BRAND_IDENTITY : actual.BRAND_IDENTITY;
   } };

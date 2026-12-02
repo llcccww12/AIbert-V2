@@ -4,7 +4,7 @@ import {
   PLUGIN_OAUTH_TTL_MS,
   parseDeviceAuthorizationUrl,
   parseAuthorizationUserCode,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type {
   PluginOauthDeviceCodeTarget,
   PluginOauthDeviceCodePrompt,

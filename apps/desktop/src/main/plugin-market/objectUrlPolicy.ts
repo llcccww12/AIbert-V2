@@ -1,5 +1,5 @@
 import { app } from 'electron';
-import { parsePluginObjectUrl, type PluginObjectUrlOptions } from '@cindy/plugin-protocol';
+import { parsePluginObjectUrl, type PluginObjectUrlOptions } from '@aibert/plugin-protocol';
 import { getPluginMarketBaseUrl, privatePluginMarket } from './endpoint.js';
 
 declare const __AIBERT_DESKTOP_ISOLATED_RELEASE__: boolean;

@@ -1,11 +1,11 @@
-import { richAnswerText } from '@cindy/maker-shared/rich-answer';
-import { normalizeMathDelimiters } from '@cindy/maker-shared/math-markdown';
-import { isCarouselFenceLanguage, splitCarouselSlides } from '@cindy/maker-shared/markdown-carousel';
+import { richAnswerText } from '@aibert/maker-shared/rich-answer';
+import { normalizeMathDelimiters } from '@aibert/maker-shared/math-markdown';
+import { isCarouselFenceLanguage, splitCarouselSlides } from '@aibert/maker-shared/markdown-carousel';
 import {
   BARE_HTTP_URL_RE_SOURCE,
   clipBareHttpAutolinkText,
   markdownWrapMarkerFromPrefix,
-} from '@cindy/maker-shared/url-text-boundary';
+} from '@aibert/maker-shared/url-text-boundary';
 import {
   classifyChatPathLinkTarget,
   findBareFilePathMatch,

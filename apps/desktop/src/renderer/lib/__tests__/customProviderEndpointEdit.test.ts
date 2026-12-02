@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ProviderRuntimeModelConfig } from '@cindy/model-providers';
+import type { ProviderRuntimeModelConfig } from '@aibert/model-providers';
 import { modelsAfterProviderEndpointEdit } from '../customProviderEndpointEdit';
 
 describe('editing a custom provider endpoint', () => {

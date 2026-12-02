@@ -195,7 +195,7 @@ describe.skipIf(!binaryPath || process.platform !== 'win32')('Windows Codex Revi
       // A missing transport is the production regression. The configured case
       // also exercises Review's existing transport-aware isolation path.
       ...(configuredMemory ? [
-        '[mcp_servers.cindy_memory]', 'command="unused-memory-server"', 'enabled=false',
+        '[mcp_servers.aibert_memory]', 'command="unused-memory-server"', 'enabled=false',
       ] : []),
       '[model_providers.fixture]', 'name="Fixture"',
       `base_url="${endpoint}"`, 'wire_api="responses"',
@@ -227,7 +227,7 @@ describe.skipIf(!binaryPath || process.platform !== 'win32')('Windows Codex Revi
         makerMemoryEnabled: false,
       });
       if (!compatible) {
-        await expect(started).rejects.toThrow('Windows Cindy Review requires Codex app-server 0.156.0');
+        await expect(started).rejects.toThrow('Windows AIbert Review requires Codex app-server 0.156.0');
         expect(requests).toHaveLength(0);
         return;
       }

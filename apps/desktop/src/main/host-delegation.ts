@@ -15,11 +15,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { IpcMainInvokeEvent } from 'electron';
-import { PROJECT_SETTINGS_SET_CHANNEL } from '@cindy/maker-shared/project-alias-sync';
-import { HOST_CONTRACT_CHANNELS, type HostChannelDef } from '@cindy/maker-shared/host-channel-contract';
+import { PROJECT_SETTINGS_SET_CHANNEL } from '@aibert/maker-shared/project-alias-sync';
+import { HOST_CONTRACT_CHANNELS, type HostChannelDef } from '@aibert/maker-shared/host-channel-contract';
 import { createIpcError } from '../shared/ipc-errors.js';
 import { guardIpcRegistration, type IpcChannelUsage } from './ipcChannelUsage';
-import { startHostEventStream, type HostConnectionState } from '@cindy/maker-shared/host-event-stream';
+import { startHostEventStream, type HostConnectionState } from '@aibert/maker-shared/host-event-stream';
 
 export interface HostDelegationConfig {
   readonly baseUrl: string;

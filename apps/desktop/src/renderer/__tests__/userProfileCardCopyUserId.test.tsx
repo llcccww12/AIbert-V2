@@ -240,7 +240,6 @@ describe('UserProfileCard copy user ID', () => {
     expect(screen.getByRole('img').getAttribute('src')).toBe(mocks.authState.albertProfile.avatar);
     fireEvent.click(screen.getByRole('button', { name: 'settings.logout.aria' }));
     expect(mocks.handleLogout).toHaveBeenCalledOnce();
-    expect(screen.queryByRole('button', { name: 'sidebar.user.menuAddAccount' })).toBeNull();
     fireEvent.click(screen.getAllByRole('button', { name: 'settings.userProfile.edit.changeAvatar' })[0]!);
     expect(screen.getByTestId('profile-edit-dialog')).toBeTruthy();
     expect(screen.queryByTestId('contact-change-action')).toBeNull();

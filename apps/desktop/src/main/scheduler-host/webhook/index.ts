@@ -21,7 +21,7 @@ import {
   type Schedule,
   type ScheduleWebhookQueueState,
   type Scheduler,
-} from '@cindy/maker-scheduler';
+} from '@aibert/maker-scheduler';
 import { ownerScopedUserDataPath } from '../../appSessionState.js';
 import { runTaskActionRequest } from '../../maker-ipc/taskActionAuthorization.js';
 import { oauthSecureStorageAvailable } from '../../plugin-oauth/identityStore.js';

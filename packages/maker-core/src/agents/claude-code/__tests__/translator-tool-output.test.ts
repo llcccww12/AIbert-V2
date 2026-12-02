@@ -175,7 +175,7 @@ describe('Claude Code translator tool output normalization', () => {
             {
               type: 'tool_use',
               id: 'toolu_manual',
-              name: 'mcp__cindy__ghost_manual',
+              name: 'mcp__aibert__ghost_manual',
               input: { ghost_id: 'manual-demo', path: 'ops' },
             },
           ],

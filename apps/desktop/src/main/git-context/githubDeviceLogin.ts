@@ -1,12 +1,12 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import fs from 'node:fs';
-import { PLUGIN_OAUTH_TTL_MS } from '@cindy/device-link';
+import { PLUGIN_OAUTH_TTL_MS } from '@aibert/device-link';
 import type {
   DeviceAuthorizationHandle,
   DeviceAuthorizationInput,
 } from '../plugin-oauth/deviceCard.js';
 
-const helper = '/usr/local/lib/cindy/github-device-login.py';
+const helper = '/usr/local/lib/aibert/github-device-login.py';
 const fail = () => new Error('GITHUB_AUTH_UNAVAILABLE');
 export interface GithubLoginChallenge {
   url: string;

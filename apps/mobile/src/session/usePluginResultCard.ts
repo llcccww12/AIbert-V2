@@ -1,9 +1,9 @@
-import { cardPrLinkKey } from '@cindy/maker-shared';
+import { cardPrLinkKey } from '@aibert/maker-shared';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { useIsFocused } from 'expo-router';
 import { AppState } from 'react-native';
-import type { RemoteResourceBlock } from '@cindy/device-link';
-import { parseMailCard } from '@cindy/maker-shared/ghost-card-form';
+import type { RemoteResourceBlock } from '@aibert/device-link';
+import { parseMailCard } from '@aibert/maker-shared/ghost-card-form';
 import { useAuth } from '@/auth/AuthContext';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { getRemoteResource } from '@/device-link/remoteResources';

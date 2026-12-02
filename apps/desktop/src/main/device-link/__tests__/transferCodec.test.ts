@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { encodeInvokeResultTransfer, InvokeResultCache } from '@cindy/device-link';
+import { encodeInvokeResultTransfer, InvokeResultCache } from '@aibert/device-link';
 import { createCompressionStatsLog, desktopTransferCodec } from '../transferCodec';
 import { decodeGzipBase64TextBounded } from '../../../../../mobile/src/utils/gzipBase64';
 

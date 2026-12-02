@@ -14,14 +14,14 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { safeStorage } from 'electron';
-import { isRelayPublicKey } from '@cindy/device-link';
+import { isRelayPublicKey } from '@aibert/device-link';
 import { activeOwnerScopeKey, getActiveAppSession, ownerScopedUserDataPath } from '../appSessionState.js';
 import { createLogger } from '../logger.js';
 import { oauthSecureStorageAvailable } from '../plugin-oauth/identityStore.js';
 import { DEFAULT_RELAY_PORT } from '../../shared/selfHostedRelay.js';
 import { setSelfHostedRelaySource, type ActiveSelfHostedRelay } from './selfHostedRelayRouting.js';
-import type { DeviceCertificate } from '@cindy/agent-net-protocol';
-import { readNotificationBridgeConfig } from '@cindy/agent-net-relay/notification-bridge';
+import type { DeviceCertificate } from '@aibert/agent-net-protocol';
+import { readNotificationBridgeConfig } from '@aibert/agent-net-relay/notification-bridge';
 
 export function readHostNotificationBridgeConfig() { return readNotificationBridgeConfig(process.env); }
 

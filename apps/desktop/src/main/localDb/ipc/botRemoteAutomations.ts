@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import type { Schedule } from '@cindy/maker-scheduler';
-import { resolveRemoteText, type RemoteActionInvokeResponse, type RemoteLocalizedText, type RemoteResource } from '@cindy/device-link';
+import type { Schedule } from '@aibert/maker-scheduler';
+import { resolveRemoteText, type RemoteActionInvokeResponse, type RemoteLocalizedText, type RemoteResource } from '@aibert/device-link';
 import { cronToHuman } from '../../../shared/scheduleCronLabel.js';
 import type { RemoteResourceHostContext } from '../../device-link/remoteResourceRegistry.js';
 import type { createBotRemoteSettingsResource } from './botRemoteSettingsResource.js';

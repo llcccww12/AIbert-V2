@@ -5,7 +5,7 @@ import {
   type PluginOauthAction,
   type PluginConnectionInput,
   type InputHandoffSubmission,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import type { InputHandoffService } from '../input-handoff/service.js';
 import { randomBytes } from 'node:crypto';
 import {
@@ -13,7 +13,7 @@ import {
   createPluginConnectionPresentation,
 } from '../../shared/pluginOauth.js';
 import { getRemoteOauthContext } from './context.js';
-import type { GhostSetupInteractionBridge } from '../cindy-brain/ghostSetupInteractionBridge.js';
+import type { GhostSetupInteractionBridge } from '../plugin-runtime/ghostSetupInteractionBridge.js';
 import type { BotAuthorizationService } from '../maker-ipc/botAuthorizationService.js';
 import { initializePluginOauthHost, type OauthKeyLoader } from './runtime.js';
 import type { OauthIdentityScope } from './identityStore.js';
@@ -39,7 +39,7 @@ export function initializePluginOauthCards(deps: {
     runAuthorization(action: PluginOauthAction): boolean;
     request(
       peer: string,
-      request: import('@cindy/device-link').PluginSettingsRequest,
+      request: import('@aibert/device-link').PluginSettingsRequest,
     ): Promise<unknown>;
   };
 }): void {

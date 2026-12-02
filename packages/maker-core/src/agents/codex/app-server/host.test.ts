@@ -757,13 +757,13 @@ describe('AppServerHost custom Provider subagent policy', () => {
   const routes = [
     {
       providerId: 'images-a',
-      modelProviderId: 'cindy_custom_aaaaaaaaaaaaaaaaaaaa',
+      modelProviderId: 'aibert_custom_aaaaaaaaaaaaaaaaaaaa',
       capabilities: { imageGeneration: true },
       responseModels: ['image-a', 'image-a-alt'],
     },
     {
       providerId: 'images-b',
-      modelProviderId: 'cindy_custom_bbbbbbbbbbbbbbbbbbbb',
+      modelProviderId: 'aibert_custom_bbbbbbbbbbbbbbbbbbbb',
       capabilities: { imageGeneration: true },
       responseModels: ['image-b'],
     },
@@ -832,21 +832,21 @@ describe('AppServerHost shutdown completion', () => {
     const host = new AppServerHost({ createTransport, supportsModelProviderSelection: true,
       logger, clientInfo: { name: 'test', version: '0' } });
     try {
-      await host.selectModelProvider('cindy_codex');
+      await host.selectModelProvider('aibert_codex');
       await host.ensureStarted();
-      expect(createTransport).toHaveBeenLastCalledWith('cindy_codex');
+      expect(createTransport).toHaveBeenLastCalledWith('aibert_codex');
       const subscription = host.subscribeThread('source', {});
-      await host.selectModelProvider('cindy_codex');
-      await expect(host.selectModelProvider('cindy_summary')).rejects.toThrow('threads are subscribed');
+      await host.selectModelProvider('aibert_codex');
+      await expect(host.selectModelProvider('aibert_summary')).rejects.toThrow('threads are subscribed');
       expect(createTransport).toHaveBeenCalledOnce();
       await subscription.release();
       const close = vi.spyOn(transport, 'close').mockRejectedValue(new Error('exit not confirmed'));
-      await expect(host.selectModelProvider('cindy_summary')).rejects.toThrow('exit not confirmed');
+      await expect(host.selectModelProvider('aibert_summary')).rejects.toThrow('exit not confirmed');
       expect(createTransport).toHaveBeenCalledOnce();
       close.mockResolvedValue(undefined);
-      await host.selectModelProvider('cindy_summary');
+      await host.selectModelProvider('aibert_summary');
       await host.ensureStarted();
-      expect(createTransport).toHaveBeenLastCalledWith('cindy_summary');
+      expect(createTransport).toHaveBeenLastCalledWith('aibert_summary');
       expect(createTransport).toHaveBeenCalledTimes(2);
     } finally { await host.shutdown(); }
   });
@@ -1409,7 +1409,7 @@ describe('AppServerHost descendant thread routing', () => {
 
   it('registerDescendantLineage routes child notifications without any thread/started (codex 0.145)', async () => {
     // 0.145 只对显式 thread/start / fork RPC 发 thread/started;spawn 出的子线程
-    // 只有 item / turn / tokenUsage 通知。血缘必须能由 Cindy 侧(从 spawn item)
+    // 只有 item / turn / tokenUsage 通知。血缘必须能由 AIbert 侧(从 spawn item)
     // 主动登记,否则这些通知全部在 TTL 缓冲里过期,子代理卡永久转圈。
     const transport = new NotificationTransport();
     const host = new AppServerHost({
@@ -2382,7 +2382,7 @@ describe('AppServerHost oversized notifications', () => {
       threadId: 'root-thread',
       turnId: 'turn-1',
       diff: '',
-      cindyOmitted: 'oversized',
+      aibertOmitted: 'oversized',
     });
     expect(handlers.turnCompleted).toHaveBeenCalledTimes(1);
     expect(handlers.hostForcedRetire).not.toHaveBeenCalled();

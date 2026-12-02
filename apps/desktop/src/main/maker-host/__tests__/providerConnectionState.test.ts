@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, type Provider } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type Provider } from '@aibert/model-providers';
 import { hasCustomProviderCredential } from '../provider-connection-state.js';
 
 function custom(): Provider {

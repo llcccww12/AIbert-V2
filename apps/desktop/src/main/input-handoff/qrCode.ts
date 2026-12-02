@@ -1,4 +1,4 @@
-import { inputHandoffQrContent, type InputHandoffQr } from '@cindy/device-link';
+import { inputHandoffQrContent, type InputHandoffQr } from '@aibert/device-link';
 
 /**
  * What a QR code on the target says, as shown to the owner (scan-to-sign-in).

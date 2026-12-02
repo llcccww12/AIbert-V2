@@ -15,13 +15,13 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { hlcNodeId, isCanonicalHlc } from '@cindy/voice-input-core';
+import { hlcNodeId, isCanonicalHlc } from '@aibert/voice-input-core';
 import { listMobileVoiceHistoryHosts } from '@/session/mobileVoiceHistoryStore';
 import { isFresherSameHostMobileVoiceDictionarySnapshot } from '@/session/mobileVoiceDictionaryView';
 import type {
   MobileVoiceCredentialSyncDictionaryEntry,
   MobileVoiceDictionarySnapshotResult,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 
 // v2 起键里带账号:登出清理是尽力而为的(AsyncStorage 不能按前缀枚举,索引也可能
 // 读不出来),只靠清理保证账号隔离等于把用户词条的去向押在一次可能失败的删除上。

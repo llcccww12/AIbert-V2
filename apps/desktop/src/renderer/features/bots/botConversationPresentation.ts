@@ -1,9 +1,9 @@
-import { collapseLegacyIdleGapCards, groupTeammateProcess, isSteerUserRow } from '@cindy/maker-shared/message-render';
-import { isContinuationMessage } from '@cindy/maker-shared/synthetic-trigger';
-import { hasRichAnswer } from '@cindy/maker-shared/rich-answer';
-import { botTaskResultKey, readBotCollaborationMeta } from '@cindy/maker-shared/botCollaboration';
+import { collapseLegacyIdleGapCards, groupTeammateProcess, isSteerUserRow } from '@aibert/maker-shared/message-render';
+import { isContinuationMessage } from '@aibert/maker-shared/synthetic-trigger';
+import { hasRichAnswer } from '@aibert/maker-shared/rich-answer';
+import { botTaskResultKey, readBotCollaborationMeta } from '@aibert/maker-shared/botCollaboration';
 import { HISTORY_GAP_SPLIT_MS } from '@/lib/historyGap';
-import { collectBotTurnContinuations } from '@cindy/maker-shared/botTimeline';
+import { collectBotTurnContinuations } from '@aibert/maker-shared/botTimeline';
 import type { ChatMessage } from '@/lib/makerChatStore';
 import {
   isCompletedAssistantMessage,
@@ -196,7 +196,7 @@ export function botProcessItems(
  * 读位不能数折叠里的内容。完成态时间线会把同轮的正文折进 `work_group`，而
  * `TeammateProcessBlock` 对已结束的组默认折叠，`Collapse` 不挂载关闭状态的子项
  * （`WorkGroupBlock.tsx`）—— 那些正文从未真正显示。按 #5185 / #4141 与
- * `docs/product-rules/cindy-bots-runtime.md` 的「读到尾部并完成内容同步后，读位才
+ * `docs/product-rules/bot-runtime.md` 的「读到尾部并完成内容同步后，读位才
  * 推进到实际显示的回复时间」，只能统计真正渲染在流里的顶层正文；对应地，主进程
  * 会算作回复的收尾正文由 `simplifyBotRenderItems` 提升为可见正文（#8629），不再
  * 需要向下挖折叠。

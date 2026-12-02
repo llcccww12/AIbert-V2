@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron';
-import { DL_HISTORY_QUERY_CHANNEL } from '@cindy/device-link';
+import { DL_HISTORY_QUERY_CHANNEL } from '@aibert/device-link';
 import {
   XdtHelperToolRegistry,
   registerListSessionsTool,
@@ -7,7 +7,7 @@ import {
   registerSearchChatHistoryTool,
   historyPayload,
   type XdtHelperHistoryDeps,
-} from '@cindy/mcps';
+} from '@aibert/mcps';
 import { listSessionsForHistory } from '../chatHistoryReader.js';
 import { readTeammateDirectory } from '../teammateDirectory.js';
 import { searchChatHistoryHybrid } from '../chatHistorySearch.js';

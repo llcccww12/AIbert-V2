@@ -12,7 +12,7 @@ async function makeProject(toc?: string): Promise<string> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-project-context-'));
   tempDirs.push(dir);
   if (toc !== undefined) {
-    const knowledgeDir = path.join(dir, '.cindy', 'project-knowledge');
+    const knowledgeDir = path.join(dir, '.aibert', 'project-knowledge');
     await fs.mkdir(knowledgeDir, { recursive: true });
     await fs.writeFile(path.join(knowledgeDir, 'TOC.md'), toc, 'utf8');
   }
@@ -31,7 +31,7 @@ describe('tryInjectProjectContext', () => {
     const result = await tryInjectProjectContext(workingDir);
 
     expect(result.injected).toBe(true);
-    expect(result.content).toContain('.cindy/project-knowledge/TOC.md');
+    expect(result.content).toContain('.aibert/project-knowledge/TOC.md');
     expect(result.content).toContain('read that file');
     expect(result.content).not.toContain(sentinel);
     expect(result.content?.length).toBeLessThan(300);
@@ -39,7 +39,7 @@ describe('tryInjectProjectContext', () => {
       injected: true,
       content: [
         '<project-context-toc>',
-        'Project Knowledge is available at .cindy/project-knowledge/TOC.md.',
+        'Project Knowledge is available at .aibert/project-knowledge/TOC.md.',
         'When project or module knowledge is relevant, read that file and follow its links on demand.',
         '</project-context-toc>',
       ].join('\n'),

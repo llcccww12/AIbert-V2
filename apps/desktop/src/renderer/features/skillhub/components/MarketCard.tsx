@@ -1,4 +1,4 @@
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Clock3, Download, Eye, Pencil, Trash2, type LucideIcon } from 'lucide-react';
@@ -142,6 +142,7 @@ export function MarketCard({
   // useTranslation: subscribe to language change so footer / visibility re-render.
   const { t, i18n: i18next } = useTranslation();
   const versionStr = `v${skill.latestVersion}`;
+  const publisher = skillPublisherLabel(skill);
   const status = effectivePublishedStatus(skill);
   const language = i18next.resolvedLanguage ?? i18next.language;
   const downloads = new Intl.NumberFormat(language).format(skill.downloads);
@@ -184,7 +185,7 @@ export function MarketCard({
       {/* Author · Version + Visibility tag */}
       <div className="flex w-full items-center" style={{ gap: 'var(--space-2)' }}>
         <span className="text-[var(--cmd-palette-item-meta)]" style={{ fontSize: 'var(--text-12)' }}>
-          {skillPublisherLabel(skill)} · {versionStr}
+          {publisher ? `${publisher} · ${versionStr}` : versionStr}
         </span>
         {status ? (
           <span
@@ -222,15 +223,15 @@ export function MarketCard({
           className="flex min-w-0 items-center text-[var(--cmd-palette-item-meta)]"
           style={{ gap: 'var(--space-3)', fontSize: 'var(--text-11)' }}
         >
-          <span
+          {skill.relativeTime && <span
             className="flex min-w-0 items-center"
             style={{ gap: 'var(--space-1)' }}
             title={t('skillhub.marketCard.timeLabel')}
             aria-label={t('skillhub.marketCard.timeLabel')}
           >
-            <Clock3 size={12} className="shrink-0" />
+            <Clock3 size={12} className="shrink-0" aria-hidden="true" />
             <span className="truncate">{skill.relativeTime}</span>
-          </span>
+          </span>}
           {!ALBERT_DESKTOP_BRAND && <span
             className="flex shrink-0 items-center"
             style={{ gap: 'var(--space-1)' }}

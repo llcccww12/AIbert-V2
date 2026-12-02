@@ -4,14 +4,14 @@
  * The launcher sets XDT_UI_MOCK=1 and main/index.ts keeps it only for an
  * unpackaged isolated sandbox. A fresh mock sandbox starts account-free and its
  * local owner database receives the shared demo tasks from
- * `@cindy/maker-shared/ui-mock`. Existing rows are never overwritten, so edits
+ * `@aibert/maker-shared/ui-mock`. Existing rows are never overwritten, so edits
  * made while testing survive restarts. See docs/dev-rules/ui-mock-data.md.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { inArray } from 'drizzle-orm';
 import type { BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
-import { buildUiMockRows, UI_MOCK_PROJECTS } from '@cindy/maker-shared/ui-mock';
+import { buildUiMockRows, UI_MOCK_PROJECTS } from '@aibert/maker-shared/ui-mock';
 
 import { messages, sessions } from './schema.js';
 import type * as schema from './schema.js';

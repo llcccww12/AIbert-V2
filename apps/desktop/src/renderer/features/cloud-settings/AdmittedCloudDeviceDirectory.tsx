@@ -54,7 +54,7 @@ import {
   type PowerNote,
   type PowerPending,
 } from './useCloudInstances';
-import { isCloudDeviceId } from '@cindy/device-link';
+import { isCloudDeviceId } from '@aibert/device-link';
 import { cloudInstancesApi } from './cloudBridge';
 import type { CloudSettingsRendererApi } from '../../../shared/cloudSettingsClient';
 import { RemotePiKernelCard } from './RemotePiKernelCard';

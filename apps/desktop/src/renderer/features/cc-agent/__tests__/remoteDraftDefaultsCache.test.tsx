@@ -2,7 +2,7 @@ import { nextRemoteDraftEngine, resetRemoteDraftEngineFollow } from '../remoteDr
 // @vitest-environment jsdom
 import { useRemoteDraftDefaults, useRemoteDraftSelection, useRemoteDraftPush } from '../useRemoteDraftDefaults';
 import type { AgentKind, AgentCapabilities } from '@/hooks/useAgentCapabilities';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';

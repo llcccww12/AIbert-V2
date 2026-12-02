@@ -6,8 +6,8 @@
  * usage again. It holds the overview only while the island is switched on.
  */
 
-import { CINDY_MARK_PATH, CINDY_MARK_TRANSFORM } from '@cindy/model-providers/branding';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { CINDY_MARK_PATH, CINDY_MARK_TRANSFORM } from '@aibert/model-providers/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import {
   getAgentIslandQuotaChipWidth,

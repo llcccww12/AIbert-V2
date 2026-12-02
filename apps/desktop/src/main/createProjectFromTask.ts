@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { eq } from 'drizzle-orm';
-import type { ControlResult } from '@cindy/mcps';
+import type { ControlResult } from '@aibert/mcps';
 import { isIpcErrorCode } from '../shared/ipc-errors.js';
 import { workingDirEquals } from '../shared/workingDir.js';
 import type { CreateProjectFromTaskResult, PreparedProjectFromTask, ProjectsRootState } from '../shared/projectsRoot.js';

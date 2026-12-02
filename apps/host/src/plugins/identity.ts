@@ -1,7 +1,7 @@
-import { GhostManager } from '../../../desktop/src/main/cindy-brain/GhostManager.js';
-import { loadGhostFirstPartyFactsLoader } from '../../../desktop/src/main/cindy-brain/ghostFirstPartyFacts.js';
-import { authorizeGhostTokenBroker, isTrustedPublicMarketPackage } from '../../../desktop/src/main/cindy-brain/ghostFirstPartyPrivilege.js';
-import { loadConnectionAudienceResolver } from '../../../desktop/src/main/cindy-brain/connectionAudienceResolver.js';
+import { GhostManager } from '../../../desktop/src/main/plugin-runtime/GhostManager.js';
+import { loadGhostFirstPartyFactsLoader } from '../../../desktop/src/main/plugin-runtime/ghostFirstPartyFacts.js';
+import { authorizeGhostTokenBroker, isTrustedPublicMarketPackage } from '../../../desktop/src/main/plugin-runtime/ghostFirstPartyPrivilege.js';
+import { loadConnectionAudienceResolver } from '../../../desktop/src/main/plugin-runtime/connectionAudienceResolver.js';
 import { PluginMarketLedger } from '../../../desktop/src/main/plugin-market/ledger.js';
 import { createOrganizationPrefixStore } from '../../../desktop/src/main/plugin-market/organizationPrefixStore.js';
 import { installedMarketManifestIdentity, verifyInstalledMarketManifest } from '../../../desktop/src/main/plugin-market/installedManifestIdentity.js';
@@ -9,14 +9,14 @@ import { readInstalledGhostManifestSnapshot } from '../../../desktop/src/main/in
 import { deliveryNamespaceFields, parsePluginInstanceId } from '../../../desktop/src/shared/pluginIdentity.js';
 import { GHOST_INSTALL_MANIFEST_MAX_BYTES, type InstalledGhost } from '../../../desktop/src/shared/ghost.js';
 import type { User as AuthUser } from '../../../desktop/src/shared/authUser.js';
-import type { GhostFirstPartyFactsPurpose } from '../../../desktop/src/main/cindy-brain/ghostFirstPartyFacts.js';
+import type { GhostFirstPartyFactsPurpose } from '../../../desktop/src/main/plugin-runtime/ghostFirstPartyFacts.js';
 
 /** The same receipt/market/organization evidence used by Desktop. Plugin names
  * and caller-provided namespaces cannot establish a privileged identity. */
 export function createHostPluginIdentity(options: {
   manager: GhostManager;
   root(...parts: string[]): string;
-  /** Desktop's findGhostForInstanceId (cindy-brain/ghostAvailability.ts): the
+  /** Desktop's findGhostForInstanceId (plugin-runtime/ghostAvailability.ts): the
    * lookup every identity reader uses, including the account-availability check.
    * The runtime's own getGhost (suspension overlay) is not used here. */
   findGhost(id: string): InstalledGhost | null;

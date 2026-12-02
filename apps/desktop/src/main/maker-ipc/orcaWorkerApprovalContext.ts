@@ -1,6 +1,6 @@
-import { isScopedPeer } from '@cindy/device-link';
-import { MAX_AUTO_REVIEW_ACTION_TEXT_CHARS, type AutoReviewDelegate, type AutoReviewRequest, type Session } from '@cindy/maker-core';
-import type { OrcaMcpDeps } from '@cindy/mcps';
+import { isScopedPeer } from '@aibert/device-link';
+import { MAX_AUTO_REVIEW_ACTION_TEXT_CHARS, type AutoReviewDelegate, type AutoReviewRequest, type Session } from '@aibert/maker-core';
+import type { OrcaMcpDeps } from '@aibert/mcps';
 import type { BindOrcaCatalogTarget } from '../device-link/orcaCatalogAuthority.js';
 
 type CatalogLookups = Pick<OrcaMcpDeps, 'getWorkspaceInfo' | 'listAvailableModels'>;
@@ -15,7 +15,7 @@ type IsCurrent = () => boolean;
 const AGENTS: readonly AgentKind[] = ['codex', 'claude-code', 'pi'];
 const MAX_CATALOGS_PER_INPUT = 32;
 const MAX_ROUTES_PER_CATALOG = 512;
-const CREATE_WORKER_ACTION_PREFIX = '{"toolName":"mcp__cindy_orca__create_worker",';
+const CREATE_WORKER_ACTION_PREFIX = '{"toolName":"mcp__aibert_orca__create_worker",';
 
 export interface OrcaWorkerApprovalInput {
   owner: object;
@@ -93,7 +93,7 @@ function readCreateWorkerRoute(action: AutoReviewRequest['action']) {
   let value: unknown;
   try { value = JSON.parse(action.description); } catch { return null; }
   if (!value || typeof value !== 'object' || !('toolName' in value) ||
-      value.toolName !== 'mcp__cindy_orca__create_worker' || !('input' in value)) return null;
+      value.toolName !== 'mcp__aibert_orca__create_worker' || !('input' in value)) return null;
   const args = value.input;
   if (!args || typeof args !== 'object' || Array.isArray(args)) return null;
   const { execution_device_id: target, agent_device_id: source, agent, model, provider_id: provider } = args as Record<string, unknown>;

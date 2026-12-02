@@ -2,7 +2,7 @@ import { app } from 'electron';
 import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { RemoteClipboardContent } from '@cindy/device-link';
+import type { RemoteClipboardContent } from '@aibert/device-link';
 import { isGnomeWaylandSession } from './gnomeDesktop';
 import { supportsLinuxLock } from './linuxDesktop';
 import { isLogindSessionUnlocked, resolveLinuxGraphicalSession } from './linuxSessionLock';

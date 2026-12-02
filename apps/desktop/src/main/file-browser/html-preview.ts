@@ -5,9 +5,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { randomBytes } from 'node:crypto';
-import { createFileReadQueue } from '@cindy/device-link';
-import { HTML_SNAPSHOT_CSP, withSnapshotHtmlCsp } from '@cindy/maker-shared/file-preview';
-import type { DirEntry } from '@cindy/file-browser-core';
+import { createFileReadQueue } from '@aibert/device-link';
+import { HTML_SNAPSHOT_CSP, withSnapshotHtmlCsp } from '@aibert/maker-shared/file-preview';
+import type { DirEntry } from '@aibert/file-browser-core';
 import { toWorkdirRel } from '../../shared/workdirPath.js';
 
 export interface HtmlPreviewArgs {
@@ -132,7 +132,7 @@ export function previewLocation(args: HtmlPreviewArgs): { root: string; entry: s
 /** Fetch only requested resources. A failed resource never invalidates another page. */
 export async function createHtmlPreview(args: HtmlPreviewArgs, source: PreviewSource) {
   const { root, entry } = previewLocation(args);
-  const staging = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-html-preview-'));
+  const staging = await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-html-preview-'));
   let server: Server | undefined;
   let closed = false;
   const controller = new AbortController();

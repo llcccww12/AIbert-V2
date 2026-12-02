@@ -1,4 +1,4 @@
-import { DeviceLinkError, parseFsWatchTopic } from '@cindy/device-link';
+import { DeviceLinkError, parseFsWatchTopic } from '@aibert/device-link';
 
 /** Recover before admitting a new request; never replay an already sent operation. */
 export async function ensureInvokeLinkReady(

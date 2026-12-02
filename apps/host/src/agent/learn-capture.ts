@@ -1,6 +1,6 @@
 import os from 'node:os';
 import path from 'node:path';
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { createCindyLearnInvocationCapture } from '../../../desktop/src/main/learn-host/captureInvocation.js';
 import { canGrantUnqualifiedClaudeLearnInvocation } from '../../../desktop/src/main/learn-host/invocationGrant.js';
 import { builtInSkillDescriptors } from '../../../desktop/src/main/maker-host/built-in-skills.js';

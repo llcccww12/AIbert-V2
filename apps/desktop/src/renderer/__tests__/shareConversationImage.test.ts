@@ -293,9 +293,9 @@ describe('inlineCloneImages', () => {
     isImageBytesReachable.mockReturnValue(false);
     const fetchAsset = vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(['avatar'], { type: 'image/png' }) });
     vi.stubGlobal('fetch', fetchAsset);
-    const el = root('<img src="./assets/cindy.png" loading="lazy" srcset="other.png 2x" />');
+    const el = root('<img src="./assets/aibert.png" loading="lazy" srcset="other.png 2x" />');
     await inlineCloneImages(el);
-    expect(fetchAsset).toHaveBeenCalledWith('./assets/cindy.png');
+    expect(fetchAsset).toHaveBeenCalledWith('./assets/aibert.png');
     expect(loadImageSourceBase64).not.toHaveBeenCalled();
     expect(el.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,YXZhdGFy');
     expect(el.querySelector('img')?.getAttribute('loading')).toBe('eager');

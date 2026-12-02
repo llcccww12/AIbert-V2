@@ -8,9 +8,9 @@ import {
   setBrowserControlRuntimeConfig,
   type BrowserProxyRoute,
   type BrowserControlRuntime,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 
-import type { BrowserMcpDeps } from '@cindy/mcps';
+import type { BrowserMcpDeps } from '@aibert/mcps';
 
 import { createLogger } from '../logger.js';
 import { createRecipeFileBroker } from './browser-backend/rsb-webview-upload-policy.js';
@@ -92,7 +92,7 @@ const managedPort = managedLaunch.cdpPort ?? MANAGED_CDP_PORT;
 const createRsbBackend = () => ports.createEmbeddedBackend(id => resolveSessionUploadRoots(id));
 
 
-const logger = createLogger('mcp/cindy_browser');
+const logger = createLogger('mcp/aibert_browser');
 
 /** 翻转前(≤2026-07-17)创建的受管 profile 目录名,仅用于就地改名自愈。 */
 const LEGACY_MANAGED_PROFILE = 'XDMaker';
@@ -322,7 +322,7 @@ const initialKind = readBrowserBackendSettings().kind;
  * serialized.
  *
  * The controller implements `BrowserControlRuntime` (its `.call` matches the
- * contract verbatim) so @cindy/mcps consumes it as the runtime with no adapter.
+ * contract verbatim) so @aibert/mcps consumes it as the runtime with no adapter.
  */
 /**
  * Page-control provider for the user's own browser: the browserExtension plugin
@@ -477,7 +477,7 @@ function setBrowserUseRealProfile(enabled: boolean): Promise<boolean> {
 }
 
 /**
- * Browser automation deps for cindy_browser MCP.
+ * Browser automation deps for aibert_browser MCP.
  *
  * The concrete runtime is intentionally hidden behind the neutral
  * BrowserControlRuntime contract so the desktop host does not depend on an
@@ -535,7 +535,7 @@ function getBrowserMcpDeps(): {
     saveUserRecipe: (input) => writeUserRecipe(input),
     // Controller implements `BrowserControlRuntime` — the MCP tool layer never sees
     // the backend split. Swapping the active backend (Phase 5) is invisible from
-    // @cindy/mcps' perspective.
+    // @aibert/mcps' perspective.
     getRuntime: () => backendController,
     resolveProfile: (profile) => resolveBackendProfile(backendController.kind, profile, () =>
       activeManagedProfileName(readBrowserBackendSettings().useRealProfile)),

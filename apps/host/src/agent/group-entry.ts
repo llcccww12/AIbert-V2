@@ -17,7 +17,7 @@ import { chatGroupFailure } from '../../../desktop/src/main/maker-ipc/chatServer
 import { throwIpcError } from '../../../desktop/src/main/utils/ipcValidate.js';
 import { isIpcError } from '../../../desktop/src/shared/ipc-errors.js';
 import type { RemoteResourceProvider } from '../../../desktop/src/main/device-link/remoteResourceRegistry.js';
-import { readBotGroupThreadShareCard, type BotGroupDetail } from '@cindy/maker-shared/botGroupChat';
+import { readBotGroupThreadShareCard, type BotGroupDetail } from '@aibert/maker-shared/botGroupChat';
 import { settleBounded } from '../../../desktop/src/main/maker-ipc/chatTaskAttachments.js';
 import type WebSocket from 'ws';
 import { createHostGroupChanges } from './group-changes.js';

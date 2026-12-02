@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { createIpcError } from '../../../shared/ipc-errors';
 import { checkDeviceRoute } from '../../remote-agent/controller/deviceRouteCheck';
 import { readDeviceProviderCatalog } from '../../remote-agent/controller/deviceCatalog';
@@ -13,7 +13,7 @@ import { projectSessionRuntimeControl } from '../sessionRuntimeControl';
 import { createSessionRuntimeProjection } from '../sessionRuntimeProjection';
 import { assertModelRouteUsableWith, type ModelRouteAdmissionPorts } from '../modelRouteAdmission';
 import type { ModelRouteVerdict } from '../../maker-host/model-route-guard';
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 
 vi.mock('../../maker-host/model-disable-store.js', () => ({
   readModelDisableOverrides: () => ({ disabledModels: {}, disabledProviders: {} }),

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseModelFavorites, providerShareParsers, type ProviderShareReceived } from '@cindy/device-link';
+import { parseModelFavorites, providerShareParsers, type ProviderShareReceived } from '@aibert/device-link';
 import type { ModelFavoritesHostApi } from '../../shared/modelFavoritesSync';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { modelConfigCopyIdentity } from '@/state/modelConfigCopy';

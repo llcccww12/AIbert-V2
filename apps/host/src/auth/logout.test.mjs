@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { serializeAuthSessionRecord } from '@cindy/auth-client';
+import { serializeAuthSessionRecord } from '@aibert/auth-client';
 
 import { AUTH_SESSION_KEY } from '../../../desktop/src/main/authCredentialKeys.ts';
 import { logoutHostSession } from './logout.mjs';

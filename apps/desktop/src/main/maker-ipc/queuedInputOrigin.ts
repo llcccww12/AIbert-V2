@@ -1,6 +1,6 @@
 /** Host-owned input provenance; shared by desktop and headless queue execution. */
 import type { AgentInputQueuedMessage } from '../../shared/agentInputQueue.js';
-import type { MessageSourceDevice } from '@cindy/maker-shared/message-source';
+import type { MessageSourceDevice } from '@aibert/maker-shared/message-source';
 import { extractPlainText } from './agentHandoff.js';
 import { currentAutoReviewResourceIntent, readAutoReviewUserText } from './autoReviewUserIntent.js';
 

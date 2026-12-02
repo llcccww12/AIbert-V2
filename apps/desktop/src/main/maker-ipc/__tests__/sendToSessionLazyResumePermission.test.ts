@@ -25,7 +25,7 @@ import {
  * 这项决定由宿主显式传入的策略参数承载;`sourcePlugin` 只是来源标签,不能当权限判据
  * (docs/product-rules/message-source.md)。
  *
- * 伙伴后台任务同理(docs/product-rules/cindy-bots-runtime.md:后台任务继承发起时实际生效的
+ * 伙伴后台任务同理(docs/product-rules/bot-runtime.md:后台任务继承发起时实际生效的
  * 权限档):它的会话按发起时的档位与 Plan 落库,冷启动同样不能退回 bypass。本文件属 guard
  * tier:派发逻辑在 register.ts 的单个闭包里,没有可单独调用的生产入口;权限回归的失效后果
  * 是后台任务被静默提权到 Full access。
@@ -35,9 +35,9 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 
 import { describe, expect, it, vi } from 'vitest';
-import { permissionModeOrAsk } from '@cindy/maker-shared/permission-mode';
-import { normalizeAutoTitle } from '@cindy/maker-shared/session-title';
-import { AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, AUTO_REVIEW_DELEGATED_CONTINUATION, TurnDispatchRejectedError, toSessionDispatchOutcome, type SendOptions, type SessionSendOptions } from '@cindy/maker-core';
+import { permissionModeOrAsk } from '@aibert/maker-shared/permission-mode';
+import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
+import { AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, AUTO_REVIEW_DELEGATED_CONTINUATION, TurnDispatchRejectedError, toSessionDispatchOutcome, type SendOptions, type SessionSendOptions } from '@aibert/maker-core';
 import { assertDesktopSendDispatched } from '../../maker-host/send-outcome.js';
 import { restoreAutoReviewUserIntent } from '../autoReviewUserIntent.js';
 import { verifiedOwnerRequestText } from '../../../shared/forwardedRequest.js';
@@ -46,7 +46,7 @@ import { resolveSendToSessionCreateRoute } from '../sendToSessionExecutionConfig
 import { checkWorktreeBaseRefArg } from '../../worktree/sourceRef.js';
 import { builtinAgentKindOrNull, hasBuiltinAgentKind, requireBuiltinAgentKind } from '../../maker-host/engineKind.js';
 import { createGhostAgentTurnRunner, type GhostAgentTurnRunnerDeps } from '../ghostAgentTurnRunner.js';
-import { sanitizeSourceName, buildMessageSourceNote, messageSourceSenderFromMeta } from '@cindy/maker-shared/message-source';
+import { sanitizeSourceName, buildMessageSourceNote, messageSourceSenderFromMeta } from '@aibert/maker-shared/message-source';
 import { buildSessionCreatedBy, serializeSessionCreatedBy } from '../../../shared/sessionOrigin.js';
 
 const registerSource = readFileSync(resolve(__dirname, '..', 'register.ts'), 'utf8').replace(
@@ -464,7 +464,7 @@ it.each([
       planModeEnabled: false,
       effort: storedEffort,
       fastMode: storedFastMode,
-      providerId: agentKind === 'acp' ? 'acp-plugin:_root__cindy-antigravity-acp:agy' : 'openai',
+      providerId: agentKind === 'acp' ? 'acp-plugin:_root__aibert-antigravity-acp:agy' : 'openai',
     },
   };
   const getSessionMeta = async (id: string) => ({

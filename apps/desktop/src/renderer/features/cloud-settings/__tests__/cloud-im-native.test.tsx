@@ -59,7 +59,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const target = (pickDirectory = vi.fn(async () => '/home/cindy/wechat')) =>
+const target = (pickDirectory = vi.fn(async () => '/home/aibert/wechat')) =>
   createCloudImTarget(DEVICE, {
     authorization: { start: vi.fn(), cancel: vi.fn(async () => false) },
     pickDirectory,
@@ -131,12 +131,12 @@ describe('cloud IM native sections', () => {
       }),
       [CLOUD_WECHAT_WORKING_DIR_SET]: set,
     });
-    const pick = vi.fn(async () => '/home/cindy/wechat');
+    const pick = vi.fn(async () => '/home/aibert/wechat');
     render(<CloudWechatWorkingDirectory target={target(pick)} disabled={false} />);
     fireEvent.click(await screen.findByRole('button', { name: /settings.wechatBot.workingDir.managed/ }));
-    await waitFor(() => expect(set).toHaveBeenCalledWith(['/home/cindy/wechat']));
+    await waitFor(() => expect(set).toHaveBeenCalledWith(['/home/aibert/wechat']));
     expect(pick).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText('/home/cindy/wechat')).toBeTruthy();
+    expect(await screen.findByText('/home/aibert/wechat')).toBeTruthy();
     expect(toasts.success).toHaveBeenCalledWith('settings.wechatBot.toasts.workingDirSaved');
   });
 

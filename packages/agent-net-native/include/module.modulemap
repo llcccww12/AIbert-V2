@@ -1,4 +1,4 @@
-module CindyAgentNetNative {
-  header "cindy_agent_net.h"
+module AIbertAgentNetNative {
+  header "aibert_agent_net.h"
   export *
 }

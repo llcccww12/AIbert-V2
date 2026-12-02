@@ -20,8 +20,8 @@ const h = vi.hoisted(() => ({
   matcherIgnores: vi.fn((_rel: string, _isDir: boolean) => false),
 }));
 
-vi.mock('@cindy/file-browser-core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/file-browser-core')>();
+vi.mock('@aibert/file-browser-core', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/file-browser-core')>();
   return {
     XDT_TMP_SUFFIX: actual.XDT_TMP_SUFFIX,
     // 预过滤名单的真名单(单源),loadIgnoreMatcher 太真(要读盘)才被替换。

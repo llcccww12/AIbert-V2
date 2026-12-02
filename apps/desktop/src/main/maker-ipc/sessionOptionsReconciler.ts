@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { permissionModeOrAsk } from '@cindy/maker-shared/permission-mode';
+import { permissionModeOrAsk } from '@aibert/maker-shared/permission-mode';
 import { dbToMakerEngineKind } from '../../shared/agentKindConversion.js';
 import { getDbClient } from '../localDb/client/current.js';
 import { sessions } from '../localDb/schema.js';

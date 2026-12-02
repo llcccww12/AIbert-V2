@@ -46,7 +46,7 @@ function toGitConfigPath(filePath: string): string {
 
 async function getEmptyHooksDir(): Promise<string> {
   if (!emptyHooksDir) {
-    emptyHooksDir = fs.mkdtemp(path.join(os.tmpdir(), 'cindy-snapshot-hooks-'));
+    emptyHooksDir = fs.mkdtemp(path.join(os.tmpdir(), 'aibert-snapshot-hooks-'));
   }
   return emptyHooksDir;
 }

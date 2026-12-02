@@ -10,7 +10,7 @@ type Perform = (operation: Operation) => Promise<string>;
 
 const loadNative = createRequire(__filename);
 const performNative: Perform = (operation) => new Promise((resolve) => {
-  const native = loadNative(path.join(process.resourcesPath, 'tools/login-item/cindy-login-item.node'));
+  const native = loadNative(path.join(process.resourcesPath, 'tools/login-item/login-item.node'));
   native.start({ read: -1, enable: 1, disable: 0 }[operation], resolve);
 });
 

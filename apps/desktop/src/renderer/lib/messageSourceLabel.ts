@@ -2,7 +2,7 @@ import {
   sanitizeSourceName,
   shouldShowSourceDevice,
   type MessageSourceDevice,
-} from '@cindy/maker-shared/message-source';
+} from '@aibert/maker-shared/message-source';
 
 /** 撞名消歧时附在设备名后的 id 前缀长度。 */
 const SHORT_DEVICE_ID_LENGTH = 6;

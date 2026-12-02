@@ -25,14 +25,14 @@ Cindy 是一个面向全球的产品。中国大陆版是它为当地法规、�
 - 产品定位如此。Cindy 从第一天就面向全球用户构建，不是先做国内、再做海外输出。
 - 相反的结构会主动触发"某中国公司的海外版"这一联想，与产品实际定位不符。
 - 工程侧的区域标识本来就是 `global` / `cn`（`config/endpoint.global.json`、
-  `CINDY_AUTH_REGION`、`--region=global`），产品口径与工程标识一致，减少歧义。
+  `AIBERT_AUTH_REGION`、`--region=global`），产品口径与工程标识一致，减少歧义。
 
 ### 1.1 两个发行版本与第三个构建身份
 
-`CindyRegion` 有三个值（`packages/maker-shared/src/brandIdentity.ts`）：
+`AppRegion` 有三个值（`packages/maker-shared/src/brandIdentity.ts`）：
 
 - `global` 与 `cn` 是**面向用户的两个发行版本**，本文的全部条款针对它们。
-- `dev` 是**内部开发构建身份**，不是发行版本：它有自己的标识符（`CindyDev`）与端点
+- `dev` 是**内部开发构建身份**，不是发行版本：它有自己的标识符（`AIbertDev`）与端点
   清单（`config/endpoint.dev.json`），行为语义归 cn 系。
 
 本文涉及对外表达的条款（§2.1 的无限定词归属、§2.3 的标注规则、§2.5 的对外口径）
@@ -163,8 +163,8 @@ Cindy 是一个面向全球的产品。中国大陆版是它为当地法规、�
 | 侧栏与移动端的区域标签 | 桌面侧栏 `apps/desktop/src/renderer/components/sidebar/UserInfoSection.tsx` 的 **§2.3 部分已收敛**：区域代号统一走 `apps/desktop/src/shared/regionCode.ts` 的 `CINDY_REGION_CODE`（cn → `CN`、dev → `Dev`、global 为 `null` 不标），Global 构建的版本行只剩版本号。**§2.5 部分未收敛**：cn 构建仍渲染代号 `CN`，不是本文规定的版本叫法（中国版 / `China`）。`apps/mobile/src/settings/mobileSettings.ts:124` 的 debug 项两条都未收敛，仍输出 `Global` / `CN` | §2.5（桌面）；§2.3、§2.5（移动端） | 属于调试 / 身份自查信息而非产品叙事表达，收敛优先级低于登录页。**`CN` → 版本叫法是待产品裁决项**，不是单纯落码：术语表把 `CN` / `Dev` 登记为 `proposed`（`i18n/GLOSSARY.md` region-code-cn / region-code-dev），且 `DESIGN.md` §16.3 现规定徽标值就是四语同文的区域代号——改判要同时动设计规范、术语表与三条消费链路（登录页徽标、侧栏版本行、issue 正文）。本行的删除条件是移动端补上 §2.3、且 `CN` 措辞冲突被裁决或重新归类 |
 | 版本叫法存量文案 | 2026-11-27 前落地的用户可见文案仍写「中国大陆版」/「Mainland China edition」：礼品卡 `wrongRegionCn`（桌面 `common.json`、手机 `giftCard.json`）、帮助知识 `apps/desktop/help-knowledge/mobile-app.md`、`shared-tasks.md` | §2.5 | 需同步各语言译文与帮助知识生成物，按功能逐处改；新增文案不得沿用 |
 | 端点清单文件名 | `config/endpoint.json` 是中国大陆版，`config/endpoint.global.json` 才是 Global | §2.1 | 改名牵动构建脚本与发布链路 |
-| Electron userData 目录名 | `cn` 为 `Cindy`、`global` 为 `CindyGlobal` | §2.1 | 已发布客户端的数据目录不能直接改名，需要迁移方案 |
-| Mobile 构建的 region 缺省 | `apps/mobile/app.config.js` 的 `resolveRegion()` 与 `scripts/shared/client-endpoint-build-env.cjs` 的 `resolveRegion()` 在未注入 `EXPO_PUBLIC_CINDY_AUTH_REGION` 时缺省为 `cn` | §2.2 | **有意保留的兼容基线**：这是 mobile 原生指纹基线，翻转默认值即触发一次全量冷更（`app.config.js` 顶部注释已写明）。日常开发脚本都显式注入 `global`，该缺省只在无 env 时兜底。收敛会触发冷更，须按 `docs/dev-rules/mobile-development.md` 的「冷更边界」在 PR 中简明说明影响平台、体验／能力变化与旧原生包兼容／降级表现 |
+| Electron userData 目录名 | `cn` 为 `Cindy`、`global` 为 `AIbertGlobal` | §2.1 | 已发布客户端的数据目录不能直接改名，需要迁移方案 |
+| Mobile 构建的 region 缺省 | `apps/mobile/app.config.js` 的 `resolveRegion()` 与 `scripts/shared/client-endpoint-build-env.cjs` 的 `resolveRegion()` 在未注入 `EXPO_PUBLIC_AIBERT_AUTH_REGION` 时缺省为 `cn` | §2.2 | **有意保留的兼容基线**：这是 mobile 原生指纹基线，翻转默认值即触发一次全量冷更（`app.config.js` 顶部注释已写明）。日常开发脚本都显式注入 `global`，该缺省只在无 env 时兜底。收敛会触发冷更，须按 `docs/dev-rules/mobile-development.md` 的「冷更边界」在 PR 中简明说明影响平台、体验／能力变化与旧原生包兼容／降级表现 |
 
 新增或收敛任一项时同步更新本表；涉及设计规范的项，必须与 `docs/design-rules/`
 对应条款同时修订，不允许两处并存互相矛盾的规定。当同一项的规范散落在多份设计文档

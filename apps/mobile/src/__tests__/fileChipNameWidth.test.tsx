@@ -2,7 +2,7 @@
 import { act, createElement, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { BotGroupAttachment } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupAttachment } from '@aibert/maker-shared/botGroupChat';
 import type { ResolveRemoteMediaFn } from '@/session/remoteMedia';
 
 // This suite exercises attachment layout; keep the unrelated native App surface out of Node.

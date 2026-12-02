@@ -148,9 +148,9 @@ Pi 通过带当前运行期标识的私有通知回传白名单用量，宿主�
 
 ### 4.3 层 C：pi 工具模式增强
 
-**入口**：`packages/maker-core/src/agents/pi/cindy-bridge-source.ts`——已有一套 `pi.registerTool`
+**入口**：`packages/maker-core/src/agents/pi/aibert-bridge-source.ts`——已有一套 `pi.registerTool`
 范式（`registerTool` 内置工具注册）、权限门、spawn 凭证剥离；本分支视觉工具 `vision` /
-`vision-locate` 注册在 `cindy-bridge-source.ts`（`vision`/`vision-locate` 两个 `registerTool`）。
+`vision-locate` 注册在 `aibert-bridge-source.ts`（`vision`/`vision-locate` 两个 `registerTool`）。
 
 **注意**：cindy-bridge 跑在 **pi 子进程**，不能 import cindy 模块，只依赖 pi ExtensionAPI、
 `fetch`、`node:fs`。所以层 C 的 vision 工具**在 bridge 内自包含 fetch 视觉 API**（复用与主机
@@ -162,7 +162,7 @@ Pi 通过带当前运行期标识的私有通知回传白名单用量，宿主�
 - `vision-crop` **未实现**（设计参考 agent-vision-toolkit，后续增强）：`<path> <x1,y1,x2,y2> -o out.png` 放大细节复用。
 
 **凭证**：视觉 API key 经 host 注入的 env（对齐 `CINDY_PI_API_KEY` 插值模式），进 spawn 边界的
-`SECRET_ENV_NAMES`（`cindy-bridge-source.ts` 的 `CINDY_PI_SECRET_ENV_NAMES` 解析）剥离，模型拿不到。
+`SECRET_ENV_NAMES`（`aibert-bridge-source.ts` 的 `CINDY_PI_SECRET_ENV_NAMES` 解析）剥离，模型拿不到。
 
 ### 4.4 层 D：ghost 工具结果图片描述
 
@@ -386,7 +386,7 @@ describeWithFallback(input, prompt, signal):
 | `packages/maker-core/src/maker.ts` | MakerDeps.visionBridge 全局默认 + CreateSessionOptions 透传 |
 | `packages/maker-core/src/agents/pi/index.ts` | 层 C env 注入（CINDY_PI_VISION_BRIDGE + piSecretEnvNames 剥离） |
 | `packages/maker-core/src/agents/base-agent.ts` | resolvePiVisionBridgeEnv deps |
-| `packages/maker-core/src/agents/pi/cindy-bridge-source.ts` | **层 C**：vision / vision-locate 工具（条件注册、魔数校验、异常泛化） |
+| `packages/maker-core/src/agents/pi/aibert-bridge-source.ts` | **层 C**：vision / vision-locate 工具（条件注册、魔数校验、异常泛化） |
 | `packages/anthropic-compat-proxy/src/types.ts` | RequestTransform 允许 Promise |
 | `packages/anthropic-compat-proxy/src/server.ts` | runTransforms async + isPromiseLike（顺序 await） |
 | `packages/anthropic-compat-proxy/src/vision-bridge-transform.ts` | **层 A**：双格式图片替换（同步短路 + async 命中） |
@@ -417,7 +417,7 @@ describeWithFallback(input, prompt, signal):
 | 文件 | 角色 |
 |---|---|
 | `packages/anthropic-compat-proxy/src/transform.ts` | #794 图片降级先例 `TOOL_RESULT_IMAGE_OMITTED_TEXT` / `stripGlm52`（参考） |
-| `apps/desktop/.../cindy-brain/imageChannelRegistry.ts` | 旧图片执行通道注册表模式（参考，非视觉桥实现） |
-| `apps/desktop/.../cindy-brain/geminiImageClient.ts` | 视觉后端候选基础（参考） |
+| `apps/desktop/.../plugin-runtime/imageChannelRegistry.ts` | 旧图片执行通道注册表模式（参考，非视觉桥实现） |
+| `apps/desktop/.../plugin-runtime/geminiImageClient.ts` | 视觉后端候选基础（参考） |
 | `packages/model-providers/src/types.ts:369` | `supportsImageInput`（识别策略参考，第一版未消费） |
 | `apps/desktop/.../catalog-to-descriptors.ts:89` | supportsImageInput 派生链（参考，第一版未填充） |

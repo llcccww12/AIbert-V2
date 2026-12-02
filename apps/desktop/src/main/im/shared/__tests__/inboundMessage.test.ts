@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { IMAttachment } from '@cindy/im';
+import type { IMAttachment } from '@aibert/im';
 
 import { buildImUserMessage } from '../inboundMessage';
 

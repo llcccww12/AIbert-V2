@@ -1,16 +1,16 @@
 import { BotChatReplyTarget } from '@/features/bots/BotChatQuoteViews';
 import { BotStartedTasksFooter, type BotStartedTask } from './BotStartedTasks';
 import { useBotChatQuote } from '@/features/bots/botChatQuoteContext';
-import { brandDefaultCompanionOpening } from '@cindy/maker-shared/bot-template-preset';
+import { brandDefaultCompanionOpening } from '@aibert/maker-shared/bot-template-preset';
 import { botReplyQuoteFor } from '@/features/bots/botDmQuote';
-import { hasRichAnswer, richAnswerText } from '@cindy/maker-shared/rich-answer';
+import { hasRichAnswer, richAnswerText } from '@aibert/maker-shared/rich-answer';
 import { BotLearningFooter } from '@/features/bots/BotLearningFooter';
 import { BotStarterOptions } from '@/features/bots/BotStarterOptions';
 import { stripStarterOptionList } from '../../../shared/botStarterOptions';
 import { BotSessionTaskResultCard } from '@/features/bots/BotSessionTaskResultCard';
 import { BotDmThreadPreview } from '@/features/bots/BotDmThreadPreview';
 import { useBotDmThreadForMessage } from '@/features/bots/botDmThreadsContext';
-import { botTaskResultKey, type BotCollaborationMeta } from '@cindy/maker-shared/botCollaboration';
+import { botTaskResultKey, type BotCollaborationMeta } from '@aibert/maker-shared/botCollaboration';
 /**
  * AssistantMessage
  * ---------------------------------------------------------------------------
@@ -57,8 +57,8 @@ import { cn } from '@/lib/utils';
 import { FailedSamplingNotice } from './FailedSamplingNotice';
 import { ModelMismatchNotice } from './ModelMismatchNotice';
 import type { ModelMismatchInfo } from '../../../shared/modelMismatch';
-import { stripGoalVerdictBlock } from '@cindy/maker-shared/goal-verdict';
-import { getGhostCardEntry, subscribeGhostCards } from '@/cindy-brain/ghostCardStore';
+import { stripGoalVerdictBlock } from '@aibert/maker-shared/goal-verdict';
+import { getGhostCardEntry, subscribeGhostCards } from '@/plugin-runtime/ghostCardStore';
 import { GhostToolCard } from './GhostToolCard';
 import type { KnownLocalFileRef } from '@/lib/localPathResolver';
 import type { AgentKind as RendererAgentKind } from '@/lib/ccAgent.types';
@@ -74,7 +74,7 @@ import { insertSessionLinkIntoComposer } from '@/lib/composerActionsBus';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { handleAssistantCopy } from '@/lib/assistantSelectionCopy';
 import { MessageActionBar } from './MessageActionBar';
-import { PluginUiSlot, renderPluginUiBody, type PluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { PluginUiSlot, renderPluginUiBody, type PluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import { shareSelectionStore } from './shareSelectionStore';
 import { useForkAtMessage } from './useForkAtMessage';
 import { useDeleteMessage } from './useDeleteMessage';
@@ -346,7 +346,7 @@ export const AssistantMessage = memo(function AssistantMessage({
         : undefined,
     [currentSessionId, messageClientId],
   );
-  // 伙伴私聊里「回复」是引用回复:引用块等在输入框上方(cindy-bots-runtime.md「私聊引用回复」)。
+  // 伙伴私聊里「回复」是引用回复:引用块等在输入框上方(bot-runtime.md「私聊引用回复」)。
   const botQuote = useBotChatQuote(simplifiedBotConversation ? currentSessionId : undefined);
   const brandedContent = brandDefaultCompanionOpening(botQuote?.companionId, messageClientId ?? '', 'assistant', content);
   const handleAddToChat = useCallback(() => {
@@ -370,7 +370,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   // Empty streaming starts stay chrome-free until there is something to read.
   const botBubble = simplifiedBotConversation
     && Boolean(content.trim() || failedSamplingAttempt || ghostRenderCard);
-  // 私聊话题：只有本机伙伴主对话里的消息能开话题（cindy-bots-runtime.md「私聊话题」）。
+  // 私聊话题：只有本机伙伴主对话里的消息能开话题（bot-runtime.md「私聊话题」）。
   const dmThread = useBotDmThreadForMessage(simplifiedBotConversation && !sharedGuest ? currentSessionId : undefined, messageClientId);
 
   const actionBar = !isStreaming && showActionBar ? (
@@ -522,4 +522,4 @@ export const AssistantMessage = memo(function AssistantMessage({
     </div>
   );
 });
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';

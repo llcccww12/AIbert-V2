@@ -9,7 +9,7 @@ import * as providerCache from '@/hooks/useDeviceProviders';
 import * as capabilities from '@/hooks/useAgentCapabilities';
 import { CONTROLLED_MODEL_CATALOG_CHANNEL, modelCatalogKey } from '../../shared/controlledModelCatalog';
 import { refreshRemoteCatalogSnapshot } from '@/lib/remoteCatalogSnapshot';
-import { REMOTE_CATALOG_FRESH_MS } from '@cindy/device-link';
+import { REMOTE_CATALOG_FRESH_MS } from '@aibert/device-link';
 import { invokeProviderMetadataContinuity, invalidateProviderMetadataContinuity, onProviderMetadataDenied } from '../../main/device-link/providerMetadataContinuity';
 vi.mock('../../main/appSessionState.js', () => ({ activeOwnerScopeKey: () => 'catalog-test-owner', isAppSessionBoundaryPending: () => false }));
 vi.mock('../../main/clientEndpointsService.js', () => ({ getClientEndpoint: () => 'https://catalog.invalid' }));
@@ -17,7 +17,7 @@ import {
   connectedProvidersForAgent,
   visibleModelUnion,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 beforeEach(() => {
   providerCache.evictAllDeviceProviders();
@@ -338,7 +338,7 @@ it('expires only the affected agent kind and keeps healthy in-flight kinds', asy
 // real renderer cache publisher. Previously a returned stale display survived its denial.
 it('clears a displayed fallback immediately on Main late denial, even while its fresh read is offline, without clearing a neighbour', async () => {
   vi.useFakeTimers({ toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout'] });
-  let phase = 'fresh', deny!: (value: import('@cindy/device-link').InvokeResultPayload) => void;
+  let phase = 'fresh', deny!: (value: import('@aibert/device-link').InvokeResultPayload) => void;
   const invoke = async (target: string, channel: string, args: unknown[]) => {
     if (channel !== 'maker:provider:list') return { availableModels: [], hasFastMode: false, effortLevels: [], permissionModes: [] };
     const reply = await invokeProviderMetadataContinuity(target, channel, args, async () => {

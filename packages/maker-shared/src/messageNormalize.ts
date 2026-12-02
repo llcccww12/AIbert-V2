@@ -68,6 +68,14 @@ export function messageNormalizeKey(message: MessageNormalizeSourceMessageLike):
     ?? `${message.role}:${message.createdAt ?? ''}`;
 }
 
+// Only identities reserved by the built-in gateway are translated while rendering history.
+function displayMcpServer(server: string): string {
+  if (server === 'cindy') return 'aibert';
+  return /^cindy_(?:browser|computer|contacts|docs|exec|feishu_bot|ghosts|helper|lsp|memory|orca|scheduler|ssh|wechat|workspace)$/.test(server)
+    ? 'aibert' + server.slice('cindy'.length)
+    : server;
+}
+
 export function parseMessageToolUse(message: MessageNormalizeSourceMessageLike): MessageNormalizeToolUse {
   const content = readRecord(message.content);
   const toolUseId = readNonEmptyString(message.toolUseId) ?? readNonEmptyString(content?.toolUseId);
@@ -75,20 +83,23 @@ export function parseMessageToolUse(message: MessageNormalizeSourceMessageLike):
   let input = content?.input ?? null;
   // Presentation only. Keep old cards and native branch-history projections
   // compatible without rewriting Pi transcripts or aliasing runtime dispatch.
-  if (toolName === PI_SUBAGENT_RUNTIME_TOOL_NAME) toolName = PI_SUBAGENT_TOOL_NAME;
+  if (toolName === PI_SUBAGENT_RUNTIME_TOOL_NAME || toolName === 'cindy_subagent') toolName = PI_SUBAGENT_TOOL_NAME;
   // Pi wraps all MCP calls. Normalize live events and persisted history through
   // the existing descriptor contract; this is not an authorization decision.
-  if (toolName === 'cindy_mcp_call_tool') {
+  if (toolName === 'aibert_mcp_call_tool' || toolName === 'cindy_mcp_call_tool') {
     const gateway = readRecord(input);
     const server = readNonEmptyString(gateway?.server);
     const tool = readNonEmptyString(gateway?.tool);
     const args = gateway?.args;
     if (server && tool && (args === undefined || readRecord(args))) {
       // Reuse the Codex display format: valid server IDs can contain "__".
-      toolName = `mcp:${server}:${tool}`;
+      toolName = `mcp:${displayMcpServer(server)}:${tool}`;
       input = args ?? {};
     }
   }
+  toolName = toolName
+    .replace(/^mcp:([^:]+):/, (_, server: string) => `mcp:${displayMcpServer(server)}:`)
+    .replace(/^mcp__(.+?)__/, (_, server: string) => `mcp__${displayMcpServer(server)}__`);
   return {
     toolUseId: toolUseId ?? undefined,
     toolName,

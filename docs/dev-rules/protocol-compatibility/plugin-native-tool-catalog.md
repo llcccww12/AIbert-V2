@@ -1,6 +1,6 @@
 # 原生工具目录宿主入口
 
-`cindy_helper` 增量提供 `get_session_tool_catalog` / `set_session_tool_catalog`，
+`aibert_helper` 增量提供 `get_session_tool_catalog` / `set_session_tool_catalog`，
 Agent 与插件复用同一 registry。插件沿现有 `control` 组、整体安装批准和真实调用身份进入，
 不新增 manifest、receipt、IPC channel、授权存储或补批。添加 MCP 另外复用原 `node` 安装声明。
 
@@ -17,4 +17,4 @@ bridge command 请求和回执，沿原超时／finally 清理，不新增通道
 不改变 device-link wire payload；没有新跨端能力，自建中转无需同步适配。
 旧宿主缺工具时插件按不支持处理，存量插件原批准和运行保持。
 
-作者接口与支持表见[随包手册](../../../apps/desktop/resources/system-skills/cindy-plugin-creator/references/plugin-native-tool-catalog.md)。
+作者接口与支持表见[随包手册](../../../apps/desktop/resources/system-skills/plugin-creator/references/plugin-native-tool-catalog.md)。

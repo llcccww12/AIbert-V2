@@ -5,7 +5,7 @@ import {
   digestStringAsync,
   randomUUID,
 } from "expo-crypto";
-import { FILE_INLINE_MAX_BYTES, validFileVersion, type DeviceFileResult } from "@cindy/device-link";
+import { FILE_INLINE_MAX_BYTES, validFileVersion, type DeviceFileResult } from "@aibert/device-link";
 import { createRemoteMediaDiskCache } from "@/session/remoteMediaDiskCache";
 import { createExpoRemoteMediaDiskCacheIO, downloadRemoteMediaShareTemp, withDownloadedRemoteMediaFile } from "@/session/remoteMediaDiskCacheExpo";
 import {

@@ -2,7 +2,7 @@ import type { AttentionKind } from '@/lib/sessionAttentionStore';
 import {
   hasPendingSessionInterruption,
   type SessionInterruptionState,
-} from '@cindy/maker-shared/session-activity';
+} from '@aibert/maker-shared/session-activity';
 import type { RemoteSessionActivityPhase } from '@/features/device-link/remoteSessionActivityStore';
 
 export type CollapsedAttentionTone = 'error' | 'done';
@@ -115,7 +115,7 @@ export function resolveCollapsedProjectAttentionTone(
  *     「仍在跑却看起来已完成」的错觉(sidebarRightStatus 里有同款告警)。
  * awaiting(蓝)刻意不升格,与项目折叠头口径一致。
  */
-export { resolveCollapsedGroupRightStatus } from '@cindy/maker-shared/session-activity';
+export { resolveCollapsedGroupRightStatus } from '@aibert/maker-shared/session-activity';
 
 /**
  * 组头点击打开哪一条。展开态仍打开最新一条;收起且整组是红时,

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { promises as fs, type Stats } from 'node:fs';
 import path from 'node:path';
 
-import { reviewFileLinkLayoutIsSafe } from '@cindy/maker-core';
+import { reviewFileLinkLayoutIsSafe } from '@aibert/maker-core';
 
 export interface ReviewArtifactAuthorizationAttachment {
   name: string;

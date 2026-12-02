@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG, buildUserProvider } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider } from '@aibert/model-providers';
 
 vi.mock('electron', () => ({ app: { getPath: () => '/tmp/cindy-credential-switch-test' } }));
 vi.mock('original-fs', async () => {
@@ -70,9 +70,9 @@ describe('shouldCloseSessionForCredentialSwitch codex mode', () => {
 
   // 导入的外部 Codex 线程记录的是 openai，Cindy 按路由身份恢复会被拒绝（会话导入 #新导入器）。
   it.each([
-    ['xd', 'openai/gpt-6.1-sol', 'cindy_gateway'],
-    ['xd', 'codex/gpt-5.5', 'cindy_codex'],
-    ['openai', 'gpt-5.4', 'cindy_openai'],
+    ['xd', 'openai/gpt-6.1-sol', 'aibert_gateway'],
+    ['xd', 'codex/gpt-5.5', 'aibert_codex'],
+    ['openai', 'gpt-5.4', 'aibert_openai'],
   ])('tags an imported thread with the identity Cindy resumes %s %s under', (providerId, model, expected) => {
     const identity = codexImportedThreadModelProviderId({ providerId, model });
     expect(identity).toBe(expected);
@@ -85,7 +85,7 @@ describe('shouldCloseSessionForCredentialSwitch codex mode', () => {
   it('keeps a task on its sticky native summary fallback', () => {
     expect(isCodexThreadModelProviderIdentityMismatch({ agentKind: 'codex',
       currentProviderId: 'xd', nextProviderId: 'xd', currentModel: 'codex/gpt-6-astra', nextModel: 'codex/gpt-6-astra',
-      currentCodexProxyActive: true, currentCodexThreadModelProviderId: 'cindy_summary',
+      currentCodexProxyActive: true, currentCodexThreadModelProviderId: 'aibert_summary',
     })).toBe(false);
   });
 
@@ -97,7 +97,7 @@ describe('shouldCloseSessionForCredentialSwitch codex mode', () => {
       currentModel: 'codex/gpt-5.5',
       nextModel: 'codex/gpt-5.6-sol',
       currentCodexProxyActive: true,
-      currentCodexThreadModelProviderId: 'cindy_codex',
+      currentCodexThreadModelProviderId: 'aibert_codex',
     } as const;
     expect(isCodexThreadModelProviderIdentityMismatch(input)).toBe(false);
     expect(shouldCloseSessionForCredentialSwitch(input)).toBe(false);
@@ -111,7 +111,7 @@ describe('shouldCloseSessionForCredentialSwitch codex mode', () => {
       currentModel: 'codex/gpt-5.5',
       nextModel: 'codex/gpt-5.6-sol',
       currentCodexProxyActive: true,
-      currentCodexThreadModelProviderId: 'cindy_gateway',
+      currentCodexThreadModelProviderId: 'aibert_gateway',
       currentCodexCindyRemoteCompactionCompatible: false,
     } as const;
     expect(isCodexThreadModelProviderIdentityMismatch(input)).toBe(false);
@@ -141,7 +141,7 @@ describe('shouldCloseSessionForCredentialSwitch codex mode', () => {
 
   it('closes when the live thread is still OpenAI even if the provider store already says DeepSeek', () => {
     // 现场回归:provider store 已被选择器提前写成新来源,仅比较 current/next 会误判为
-    // 同一家族；thread/start 的实际响应仍是 cindy_openai,必须以它为准重建。
+    // 同一家族；thread/start 的实际响应仍是 aibert_openai,必须以它为准重建。
     const input = {
       agentKind: 'codex',
       currentProviderId: 'deepseek',
@@ -149,7 +149,7 @@ describe('shouldCloseSessionForCredentialSwitch codex mode', () => {
       currentModel: 'deepseek/deepseek-v4-pro',
       nextModel: 'deepseek/deepseek-v4-pro',
       currentCodexProxyActive: true,
-      currentCodexThreadModelProviderId: 'cindy_openai',
+      currentCodexThreadModelProviderId: 'aibert_openai',
     } as const;
     expect(isCodexThreadModelProviderIdentityMismatch(input)).toBe(true);
     expect(shouldCloseSessionForCredentialSwitch(input)).toBe(true);
@@ -163,7 +163,7 @@ describe('shouldCloseSessionForCredentialSwitch codex mode', () => {
       currentModel: 'deepseek/deepseek-v4-pro',
       nextModel: 'deepseek/deepseek-v4-pro',
       currentCodexProxyActive: true,
-      currentCodexThreadModelProviderId: 'cindy_gateway',
+      currentCodexThreadModelProviderId: 'aibert_gateway',
     } as const;
     expect(isCodexThreadModelProviderIdentityMismatch(input)).toBe(false);
     expect(shouldCloseSessionForCredentialSwitch(input)).toBe(false);
@@ -225,7 +225,7 @@ describe('shouldCloseSessionForCredentialSwitch codex mode', () => {
   });
 
   // #11639: a split OpenAI subscription copies builtin oauth auth and adds
-  // subscriptionPool, without auth.native. Its live thread is still cindy_openai.
+  // subscriptionPool, without auth.native. Its live thread is still aibert_openai.
   it('keeps a split OpenAI subscription on the builtin OpenAI thread family', () => {
     const openai = BUNDLED_CATALOG.providers.find((provider) => provider.id === 'openai');
     expect(openai?.auth.native).toBeUndefined();
@@ -244,13 +244,13 @@ describe('shouldCloseSessionForCredentialSwitch codex mode', () => {
       currentModel: 'gpt-6.2-sol',
       nextModel: 'gpt-6.2-sol',
       currentCodexProxyActive: true,
-      currentCodexThreadModelProviderId: 'cindy_openai',
+      currentCodexThreadModelProviderId: 'aibert_openai',
     };
     expect(isCodexThreadModelProviderIdentityMismatch(input)).toBe(false);
     expect(shouldCloseSessionForCredentialSwitch(input)).toBe(false);
     expect(isCodexThreadModelProviderIdentityMismatch({
       ...input,
-      currentCodexThreadModelProviderId: 'cindy_gateway',
+      currentCodexThreadModelProviderId: 'aibert_gateway',
     })).toBe(true);
   });
 

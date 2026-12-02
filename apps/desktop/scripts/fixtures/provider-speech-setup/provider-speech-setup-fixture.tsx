@@ -6,7 +6,7 @@ import {
   buildUserProvider,
   type CustomProviderConfig,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   AddProviderWizard,
   type WizardEntry,

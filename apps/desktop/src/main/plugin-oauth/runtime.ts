@@ -81,7 +81,7 @@ export function initializePluginOauthHost(
     ...deps,
     identity: currentIdentity,
     request: (peer, raw) => {
-      const request = raw as import('@cindy/device-link').PluginOauthRequest;
+      const request = raw as import('@aibert/device-link').PluginOauthRequest;
       return request.op === 'settings' && deps.settingsRequest
         ? deps.settingsRequest(peer, request)
         : transactions.request(peer, raw);

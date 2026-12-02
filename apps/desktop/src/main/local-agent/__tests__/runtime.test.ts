@@ -5,10 +5,10 @@
  * tier: unit（纯事件、无 Electron）；单文件实测 2ms。与 server 分文件以隔离真实 socket tier。
  */
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('@cindy/maker-core', () => ({ LOCAL_AGENT_CLIENT: Symbol('local-agent-client') }));
+vi.mock('@aibert/maker-core', () => ({ LOCAL_AGENT_CLIENT: Symbol('local-agent-client') }));
 import { createEventProjection } from '../runtime.js';
 import { localAgentModels, LOCAL_AGENT_ROUTE } from '../catalog.js';
-import { buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse, type ProviderView } from '@cindy/model-providers';
+import { buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse, type ProviderView } from '@aibert/model-providers';
 
 describe('whole Cindy catalog projection', () => {
   const provider = (id: string, patch: Partial<ProviderView> = {}) =>

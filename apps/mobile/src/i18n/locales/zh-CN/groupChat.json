@@ -17,7 +17,7 @@
   "organizer": "负责人",
   "waitingConfirm": "{{name}}在等你确认",
   "assistantDevice": {
-    "title": "群里的 Cindy 在等你选电脑",
+    "title": "群里的 AIbert 在等你选电脑",
     "onlyYou": "只有你能看到",
     "request": "「{{request}}」选好电脑后就开始做。",
     "requestUnknown": "选好电脑后就开始做这条请求。",
@@ -125,8 +125,8 @@
     "runtimeFailureReason": {
       "unclaimed_timeout": {
         "summary": "{{name}}未能在等待期限内开始处理，本次请求已结束。",
-        "advice": "请伙伴的主人检查所属电脑上的 Cindy 是否正常运行、网络是否连接。",
-        "details": "确认 Cindy 和网络恢复正常后，请重新发送消息。"
+        "advice": "请伙伴的主人检查所属电脑上的 AIbert 是否正常运行、网络是否连接。",
+        "details": "确认 AIbert 和网络恢复正常后，请重新发送消息。"
       }
     },
     "runtimeFailure": {
@@ -194,7 +194,7 @@
       "ATTACHMENTS_DOWNLOAD_FAILED": "部分附件下载失败，未能交给 {{name}}。请重新发送需要的附件。",
       "ATTACHMENTS_LIMIT_REACHED": "本轮附件数量超过上限，部分附件未能交给 {{name}}。请分批发送需要的附件。",
       "ATTACHMENTS_DOWNLOAD_FAILED_AND_LIMIT_REACHED": "部分附件下载失败，另一些超出本轮数量上限，未能交给 {{name}}。请分批重新发送需要的附件。",
-      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}，连接你的 Cindy 后才能让 Cindy 替你干活（你的电脑上现在没有在线的 Cindy）。",
+      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}，连接你的 AIbert 后才能让 AIbert 替你干活（你的电脑上现在没有在线的 AIbert）。",
       "GROUP_ASSISTANT_DEVICE_REQUIRED": "{{name}}，请先选择本群的执行电脑，选好后会继续这条请求。",
       "GROUP_ASSISTANT_DEVICE_OFFLINE": "{{name}} 在本群选的执行电脑已离线。"
     }
@@ -343,7 +343,7 @@
     "mentionUnavailable": "点名的成员已不可用，请重新选择后发送",
     "mentionAmbiguous": "有多位成员叫「{{name}}」，请从 @ 列表里选择要找的那位",
     "notFound": "这个群聊已不存在",
-    "hostNotReady": "Cindy 还在准备中，请稍后重试",
+    "hostNotReady": "AIbert 还在准备中，请稍后重试",
     "planOpen": "正在分工，做完或停止后才能安排新的",
     "planClosed": "这个安排已经结束或更新了",
     "invalidAttachment": "附件无法读取，请重新选择后发送。",
@@ -603,7 +603,7 @@
     "accessTools": "可用工具与资料",
     "memberPermissions": "成员权限",
     "replies": "伙伴怎么接话",
-    "assistant": "群里的 Cindy",
+    "assistant": "群里的 AIbert",
     "assistantHint": "谁 @ 它，就在谁自己的电脑上做。",
     "replyModeMentionedNote": "不 @ 人时，伙伴不会接话。",
     "work": "分工",

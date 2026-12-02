@@ -647,7 +647,7 @@ test('while a desktop uses the profile, a custom provider OAuth sign-in is not r
 test('while a desktop uses the profile, the Xiaoyuzhou recipe reads no secret and sends nothing; Spotify is unaffected', { timeout: TEST_TIMEOUT_MS }, async t => {
   t = lifoCleanup(t);
   const f = await productionRuntime(t, 'held-recipe-owner');
-  const { withRecipeHost, readSecretJSON } = await import('../../../../packages/opencli-vendor/cindy/host.ts');
+  const { withRecipeHost, readSecretJSON } = await import('../../../../packages/opencli-vendor/aibert/host.ts');
   const { requestXiaoyuzhouJson } = await import('../../../../packages/opencli-vendor/clis/xiaoyuzhou/auth.js');
   const io = f.config.recipeSecretIo;
   // As browser.ts recipeSecrets: the recipe key under its store id.

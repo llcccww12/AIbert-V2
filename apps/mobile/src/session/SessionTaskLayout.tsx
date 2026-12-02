@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useAdaptiveWindow, useAdaptiveWindowDimensions } from '@/platform/AdaptiveWindowContext';
 import { useSessionHeaderHeight } from './useSessionHeaderHeight';
 import { PluginSessionPage } from './PluginSessionPage';
-import { CindyMakeSessionGate } from './CindyMakeSessionGate';
+import { AIbertMakeSessionGate } from './AIbertMakeSessionGate';
 import { SessionTaskDrawerProvider } from './SessionTaskDrawer';
 import { buildWideSessionNavLayout } from './wideSessionNav';
 import { sharedStatusRowTrailingReserve } from '@/platform/windowGeometry';
@@ -134,11 +134,11 @@ export function SessionTaskLayout({ children }: {
       }>
       <SideChatTaskBoundary key={JSON.stringify([deviceId, sessionId])} deviceId={deviceId}
         sessionId={sessionId} enabled={session?.source === 'side-chat'}>
-        <CindyMakeSessionGate sessionId={sessionId} deviceId={deviceId || undefined} ownsSessionSubscription
+        <AIbertMakeSessionGate sessionId={sessionId} deviceId={deviceId || undefined} ownsSessionSubscription
           renderPage={readRouteParam(params.focusClientId) ? undefined : (page, sourceDevice) =>
             <PluginSessionPage key={JSON.stringify([sourceDevice, page.id])} session={page} deviceId={sourceDevice} />}>
           {children({ beforeSessionSwitchRef, deferSendNavigationRef, newSessionActionRef })}
-        </CindyMakeSessionGate>
+        </AIbertMakeSessionGate>
       </SideChatTaskBoundary>
     </SessionTaskDrawerProvider>
   </View></SessionDrawerNavigationContext.Provider>;

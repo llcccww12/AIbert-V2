@@ -59,11 +59,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
-import { isSharedTaskPeer, providerSharePickerState } from '@cindy/device-link';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
+import { isSharedTaskPeer, providerSharePickerState } from '@aibert/device-link';
 
 import { BotAvatar } from '@/features/bots/BotAvatar';
-import { taskCreatorFilterKey } from '@/features/bots/cindyDeviceRoster';
+import { taskCreatorFilterKey } from '@/features/bots/aibertDeviceRoster';
 import { usePluginEngineIdentity } from '@/hooks/usePluginEngines';
 import { useOptionalAuthDeviceId } from '@/contexts/AuthContext';
 import { useProviderShareReceived } from '@/features/provider-share/providerShareStore';
@@ -91,7 +91,7 @@ import {
 import {
   projectOrderWriteLedger,
   resolveDisplayedProjectOrder,
-} from '@cindy/maker-shared/project-order-sync';
+} from '@aibert/maker-shared/project-order-sync';
 import { useEffectiveSelectedMachineId } from '@/features/device-link/useMachineSwitcher';
 import {
   controllerManualOrderForDevice,

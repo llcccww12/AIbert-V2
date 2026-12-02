@@ -92,7 +92,7 @@ describe("simulator native compatibility", () => {
     [current, 'native-matched'], [previous, 'native-mismatch'], ['', 'native-unknown'],
   ])('checks an Android APK fingerprint: %s', (hash, code) => {
     const compute = vi.fn(() => current);
-    const env = { EXPO_PUBLIC_CINDY_AUTH_REGION: 'global' };
+    const env = { EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global' };
     expect(inspectSimulatorNativeIdentity({
       appPath: '/data/app/pkg/base.apk', projectDir: '/repo/mobile', env, platform: 'android',
       readInstalledFingerprint: () => hash, compute,

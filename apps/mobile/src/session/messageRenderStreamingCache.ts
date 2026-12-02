@@ -1,11 +1,11 @@
 import {
   findAgentTaskUpdate,
   type AgentTaskUpdate,
-} from '@cindy/maker-shared/agent-task';
-import type { MessageRenderOptions } from '@cindy/maker-shared/message-render';
-import { isPlanUserBoundary } from '@cindy/maker-shared/message-render';
-import { parseMessageToolUse } from '@cindy/maker-shared/message-normalize';
-import { extractPayloadToolResultMedia } from '@cindy/maker-shared/payload-summary';
+} from '@aibert/maker-shared/agent-task';
+import type { MessageRenderOptions } from '@aibert/maker-shared/message-render';
+import { isPlanUserBoundary } from '@aibert/maker-shared/message-render';
+import { parseMessageToolUse } from '@aibert/maker-shared/message-normalize';
+import { extractPayloadToolResultMedia } from '@aibert/maker-shared/payload-summary';
 import {
   buildMobileMessageRenderItems,
   type MobileMessageRenderItem,

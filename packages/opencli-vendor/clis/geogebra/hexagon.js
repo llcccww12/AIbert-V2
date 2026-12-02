@@ -1,4 +1,4 @@
-import { resolveRecipePath } from '@jackwener/opencli/cindy/host';
+import { resolveRecipePath } from '@jackwener/opencli/aibert/host';
 import { cli, Strategy } from '@jackwener/opencli/registry';
 import { CommandExecutionError } from '@jackwener/opencli/errors';
 import os from 'node:os';

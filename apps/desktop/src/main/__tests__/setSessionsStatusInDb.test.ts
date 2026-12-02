@@ -61,7 +61,7 @@ vi.mock('../logger', () => ({
 vi.mock('../localDb/client/current', () => ({
   getDbClient: () => ({ tx: h.tx, drizzle: h.drizzle }),
 }));
-vi.mock('../cindy-media/ledger', () => ({
+vi.mock('../local-media/ledger', () => ({
   removeSessionRefsIfDeleted: h.removeSessionRefs,
 }));
 vi.mock('../localDb/dialogueWorkspace', () => ({ ensureDialogueWorkspaceDir: vi.fn() }));
@@ -231,7 +231,7 @@ describe('setSessionsStatusInDb', () => {
   ] as const)('rejects %s after authorization changes during %s', async (status, phase) => {
     let current = true;
     const decision = await admitTaskAction(
-      { server: 'cindy_helper', tool: status === 'active' ? 'unarchive_sessions' : 'archive_sessions', sessionId: 'caller', args: {} },
+      { server: 'aibert_helper', tool: status === 'active' ? 'unarchive_sessions' : 'archive_sessions', sessionId: 'caller', args: {} },
       { key: 'input', ownerInput: true, delegated: false, assertCurrent: async () => {
         if (!current) throw new Error('TASK_ACTION_AUTHORIZATION_EXPIRED');
       } },

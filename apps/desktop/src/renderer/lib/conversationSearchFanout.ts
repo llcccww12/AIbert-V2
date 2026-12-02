@@ -1,4 +1,4 @@
-import { matchesPluginSessionSource } from '@cindy/maker-shared/mcp-apps';
+import { matchesPluginSessionSource } from '@aibert/maker-shared/mcp-apps';
 /**
  * conversationSearchFanout —— 侧栏任务搜索的本机 / device-link fan-out。
  *
@@ -7,8 +7,8 @@ import { matchesPluginSessionSource } from '@cindy/maker-shared/mcp-apps';
  * 纯函数 + 注入依赖,方便单测,不直接碰 store / Electron。
  */
 
-import { sessionTaskProjectDirectory } from '@cindy/maker-shared/worktree-paths';
-import { matchExplicitConversationSearchText, parseConversationSearchQuery } from '@cindy/maker-shared/conversation-search';
+import { sessionTaskProjectDirectory } from '@aibert/maker-shared/worktree-paths';
+import { matchExplicitConversationSearchText, parseConversationSearchQuery } from '@aibert/maker-shared/conversation-search';
 import { isTeammateTaskSession } from '../../shared/sessionSource';
 import { conversationSearchTitle } from '../../shared/conversationSearch';
 import type {
@@ -34,7 +34,7 @@ import {
   projectKeyComparisonKey,
 } from '../../shared/projectKeys';
 import { normalizeWorkingDirForComparison, normalizeWorkingDirForGrouping } from '../../shared/workingDir';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 
 export interface ConversationSearchDevice {
   deviceId: string;
@@ -265,7 +265,7 @@ export function remoteResultsFromFanoutPages(
   const byKey = new Map<string, ConversationSearchResultItem>();
   for (const page of pages) {
     for (const item of page.results) {
-      if (!CINDY_MAKE_ENABLED && isCindyMakeSource(item.session.source)) continue;
+      if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(item.session.source)) continue;
       if (!item.session.deviceLinkDeviceId) continue;
       const key = conversationSearchResultKey(item);
       const existing = byKey.get(key);
@@ -285,7 +285,7 @@ export function mergeConversationSearchFanout(
   const byKey = new Map<string, ConversationSearchResultItem>();
   for (const page of pages) {
     for (const item of page.results) {
-      if (!CINDY_MAKE_ENABLED && isCindyMakeSource(item.session.source)) continue;
+      if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(item.session.source)) continue;
       const key = conversationSearchResultKey(item);
       const existing = byKey.get(key);
       if (!existing || item.rankScore > existing.rankScore) {
@@ -333,7 +333,7 @@ export function searchCachedSessionsByTitle(
 
   sessions.forEach((session, index) => {
     // The mirror includes companion chat metadata; ordinary search must not expose it.
-    if ((session.source === 'bot' && !isTeammateTaskSession(session)) || (!CINDY_MAKE_ENABLED && isCindyMakeSource(session.source)) || isOrcaWorkerSession(session)) return;
+    if ((session.source === 'bot' && !isTeammateTaskSession(session)) || (!CINDY_MAKE_ENABLED && isAIbertMakeSource(session.source)) || isOrcaWorkerSession(session)) return;
     if (projectTasksOnly && session.workspaceKind === 'dialogue' && !session.companion?.taskProjectDir) return;
     if (allowed && !allowed.has(session.id)) return;
     if (!matchesPluginSessionSource(session, filters.pluginSource)) return;
@@ -443,7 +443,7 @@ export function filterResultsByRequestFilters(
     results: response.results.filter((item) => {
       if (projectTasksOnly && item.session.workspaceKind === 'dialogue' && !item.session.taskProjectDir) return false;
       if (allowedIds && !allowedIds.has(item.session.id)) return false;
-      if (!CINDY_MAKE_ENABLED && isCindyMakeSource(item.session.source)) return false;
+      if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(item.session.source)) return false;
       if (!matchesPluginSessionSource(item.session, filters.pluginSource)) return false;
       if (!matchesWorkingDirSet(sessionTaskProjectDirectory(item.session), allowedDirs)) return false;
       if (isOrcaWorkerSession(item.session)) return false;

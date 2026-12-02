@@ -1,4 +1,4 @@
-import { normalizeCompanionModelRoute, modelRouteLocationKey, type CompanionModelRoute } from '@cindy/maker-shared/model-route';
+import { normalizeCompanionModelRoute, modelRouteLocationKey, type CompanionModelRoute } from '@aibert/maker-shared/model-route';
 
 /**
  * 伙伴只用一个模型(或一条智能路由)：2026-11-26 用户裁决取消备用模型，想要出问题时自动换来源就选一条智能路由，

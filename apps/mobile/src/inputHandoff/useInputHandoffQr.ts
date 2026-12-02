@@ -11,7 +11,7 @@ import {
   type InputHandoffQrLink,
   type InputHandoffSnapshot,
   type InputHandoffSubmission,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 
 export type InputHandoffQrState = "idle" | "loading" | "shown" | "sending" | "failed";
 

@@ -267,7 +267,7 @@ async function importOne(job: Job, key: string, source: SourceSession): Promise<
       item.step = 'copy';
       emit(job);
       materialized = await adapter.materialize(source, {
-        cindySessionId: sessionId,
+        aibertSessionId: sessionId,
         ownerId: job.ownerId,
         signal,
         route: { providerId: route.providerId, model: route.model },
@@ -290,7 +290,7 @@ async function importOne(job: Job, key: string, source: SourceSession): Promise<
         emit(job);
       },
     });
-    for await (const message of adapter.read(source, { cindySessionId: sessionId, nativeSessionId: materialized?.sdkSessionId, signal })) {
+    for await (const message of adapter.read(source, { aibertSessionId: sessionId, nativeSessionId: materialized?.sdkSessionId, signal })) {
       if (signal.aborted) throw new Error('cancelled');
       await sink.push(message);
     }
@@ -576,7 +576,7 @@ export async function relocateImportedSession(sessionId: string, workingDir: str
     }
     sdkPatch = {
       sdkSessionId: (await adapter.materialize({ ...source, cwd: dir }, {
-        cindySessionId: sessionId,
+        aibertSessionId: sessionId,
         ownerId: getCurrentDbClientSnapshot()?.userId,
       })).sdkSessionId,
     };

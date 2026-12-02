@@ -21,7 +21,7 @@ import { ActionInfoRow, InfoRow, SettingsGroup, useSettingsRowStyles } from '@/s
 import { useTheme, useThemedStyles, type ThemeColors } from '@/theme';
 import { iconSize, iconStroke, spacing } from '@/theme/tokens';
 import { goBackGuarded } from '@/utils/backGuard';
-import { cindyHandheld } from '../../modules/cindy-handheld/src';
+import { aibertHandheld } from '../../modules/aibert-handheld/src';
 
 const CAPTURE_TIMEOUT_MS = 10_000;
 
@@ -39,10 +39,10 @@ export default function HandheldSettingsScreen() {
   const captureTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const secondaryDisplay = useMemo(
-    () => (supported ? pickSecondaryDisplay(cindyHandheld!.getDisplays()) : null),
+    () => (supported ? pickSecondaryDisplay(aibertHandheld!.getDisplays()) : null),
     [supported],
   );
-  const gamepads = useMemo(() => (supported ? cindyHandheld!.getGamepads() : []), [supported]);
+  const gamepads = useMemo(() => (supported ? aibertHandheld!.getGamepads() : []), [supported]);
 
   const save = useCallback((patch: Partial<HandheldModeSettings>) => {
     void updateHandheldSettings(patch).catch(() => {
@@ -54,12 +54,12 @@ export default function HandheldSettingsScreen() {
     if (captureTimerRef.current) clearTimeout(captureTimerRef.current);
     captureTimerRef.current = null;
     setCapturing(false);
-    if (supported) void cindyHandheld!.setCapturing(false).catch(() => undefined);
+    if (supported) void aibertHandheld!.setCapturing(false).catch(() => undefined);
   }, [supported]);
 
   useEffect(() => {
     if (!supported) return undefined;
-    const subscription = cindyHandheld!.addListener('onKeyCaptured', (event) => {
+    const subscription = aibertHandheld!.addListener('onKeyCaptured', (event) => {
       stopCapture();
       save({ voiceKeyCode: event.keyCode, voiceKeyName: handheldKeyLabel(event.keyCode, event.name) });
     });
@@ -72,7 +72,7 @@ export default function HandheldSettingsScreen() {
   const startCapture = useCallback(() => {
     if (!supported || capturing) return;
     setCapturing(true);
-    void cindyHandheld!.setCapturing(true).catch(() => setCapturing(false));
+    void aibertHandheld!.setCapturing(true).catch(() => setCapturing(false));
     captureTimerRef.current = setTimeout(stopCapture, CAPTURE_TIMEOUT_MS);
   }, [capturing, stopCapture, supported]);
 

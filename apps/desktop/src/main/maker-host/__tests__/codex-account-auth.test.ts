@@ -155,14 +155,14 @@ describe('native Codex account credentials', () => {
     const managedSkills = roots.map((root, index) => ({
       kind: 'agent-skill' as const, source: 'skill' as const, name: index === 0 ? 'learn' : 'demo',
       path: path.join(root, 'skills', index === 0 ? 'learn' : 'example--demo', 'SKILL.md'),
-      claudeCommandName: index === 0 ? 'cindy:learn' : 'cindy-plugin-example:demo',
+      claudeCommandName: index === 0 ? 'aibert:learn' : 'aibert-plugin-example:demo',
     }));
     for (const provider of ['account-a', 'account-b']) {
       expect((await loginCodexAccount(provider, () => true)).ok).toBe(true);
       const home = await prepareCodexAccountHome(provider, [state.root], managedSkills);
       homes.push(home);
-      expect(fs.readFileSync(path.join(home, 'skills', real.codexManagedSkillLinkName('cindy:learn'), 'SKILL.md'), 'utf8')).toBe('skill-0');
-      expect(fs.readFileSync(path.join(home, 'skills', real.codexManagedSkillLinkName('cindy-plugin-example:demo'), 'SKILL.md'), 'utf8')).toBe('skill-1');
+      expect(fs.readFileSync(path.join(home, 'skills', real.codexManagedSkillLinkName('aibert:learn'), 'SKILL.md'), 'utf8')).toBe('skill-0');
+      expect(fs.readFileSync(path.join(home, 'skills', real.codexManagedSkillLinkName('aibert-plugin-example:demo'), 'SKILL.md'), 'utf8')).toBe('skill-1');
     }
     expect(homes[0]).not.toBe(homes[1]);
     expect(fs.existsSync(path.join(state.root, 'user-home'))).toBe(false);

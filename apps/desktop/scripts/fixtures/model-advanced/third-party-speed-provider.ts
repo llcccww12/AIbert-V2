@@ -1,4 +1,4 @@
-import { buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse } from '@cindy/model-providers';
+import { buildUserProvider, mergeDiscoveredRuntimeModels, parseModelsListResponse } from '@aibert/model-providers';
 
 export function thirdPartySpeedProvider() {
   const discovered = parseModelsListResponse({ data: [{ id: 'sub2api/gpt-6.2-sol',

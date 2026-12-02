@@ -1,4 +1,4 @@
-import type { HookProvider, TaskDispatchPayload } from '@cindy/slack-hook-protocol';
+import type { HookProvider, TaskDispatchPayload } from '@aibert/slack-hook-protocol';
 
 /** Shared lane classification for dispatch, archive and background results. */
 export function providerForExternalKey(externalKey: string): HookProvider | null {

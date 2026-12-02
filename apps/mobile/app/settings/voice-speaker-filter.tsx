@@ -12,7 +12,7 @@ import {
   SPEAKER_ENROLLMENT_MAX_CLIP_SEC,
   SPEAKER_GATE_STRICTNESS_VALUES,
   type SpeakerGateStrictness,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 
 import { Text } from '@/components/AppText';
 import { MainWindowActionButton, MainWindowOptionButton } from '@/components/MobilePrimitives';

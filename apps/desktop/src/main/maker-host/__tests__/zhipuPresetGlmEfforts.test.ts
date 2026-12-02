@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { BUNDLED_CATALOG, type CustomProviderConfig } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type CustomProviderConfig } from '@aibert/model-providers';
 import { getActiveCatalog, setActiveCatalog, setCustomProviderConfigs, setCustomProviders } from '../active-catalog.js';
 
 afterEach(() => {

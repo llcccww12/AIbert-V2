@@ -5,7 +5,7 @@
  * its absolute path inside `host.paths.feishuMediaDir`.
  *
  * The URL convention is fixed by the host's feishu media wiring
- * (see the host's mcp-integrations layer). @cindy/im replicates the
+ * (see the host's mcp-integrations layer). @aibert/im replicates the
  * resolution rather than depending on `imageCacheStore` so it stays a pure
  * package.
  *

@@ -7,7 +7,7 @@ import {
   richMarks, richMarkTools, richNextMarkId, richString,
   type RichData, type RichMark, type RichMarkType, type RichNode,
   richStageHeight,
-} from '@cindy/maker-shared/rich-answer';
+} from '@aibert/maker-shared/rich-answer';
 import { Button } from '@/components/ui/button';
 
 export type RichImageResolver = (raw: string, render: (src: string, remote: boolean) => ReactNode) => ReactNode;

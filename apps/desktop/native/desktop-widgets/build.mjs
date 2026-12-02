@@ -1,8 +1,8 @@
 // Builds Cindy's macOS desktop widgets (subscription quota and daily usage):
-//   - cindy-desktop-widgets.node: N-API addon the Electron main process loads to tell
+//   - aibert-desktop-widgets.node: N-API addon the Electron main process loads to tell
 //     WidgetKit that new data was written and to learn whether any widget is on the desktop.
 //     WidgetKit only takes reloads from the containing app, so this cannot be a helper.
-//   - CindyDesktopWidgets.appex: WidgetKit extension that renders them, installed into
+//   - AIbertDesktopWidgets.appex: WidgetKit extension that renders them, installed into
 //     <app>/Contents/PlugIns after packaging. Its views are the phone's widgets
 //     (apps/mobile/plugins/usage-widgets); MacWidgetSupport.swift holds the Mac parts.
 // The main process writes the data into a folder under Application Support named after the
@@ -22,12 +22,12 @@ const shared = path.resolve(desktop, '../mobile/plugins/usage-widgets');
 const require = createRequire(path.join(desktop, 'package.json'));
 const MIN_SDK = [14, 0];
 const MIN_SYSTEM = '14.0';
-const MODULE_NAME = 'CindyDesktopWidgets';
-const EXTENSION_NAME = 'CindyDesktopWidgets';
-export const DESKTOP_WIDGETS_ADDON_RELATIVE_PATH = 'tools/desktop-widgets/cindy-desktop-widgets.node';
+const MODULE_NAME = 'AIbertDesktopWidgets';
+const EXTENSION_NAME = 'AIbertDesktopWidgets';
+export const DESKTOP_WIDGETS_ADDON_RELATIVE_PATH = 'tools/desktop-widgets/aibert-desktop-widgets.node';
 /** The phone widget sources the Mac compiles; the phone's entry point and Live Activity stay out. */
 const SHARED_SOURCES = [
-  'CindyUsageWidgets.swift',
+  'AIbertUsageWidgets.swift',
   'UsageWidgetModel.swift',
   'WidgetPalette.swift',
   'QuotaWidgetViews.swift',
@@ -103,7 +103,7 @@ export function buildDesktopWidgetsAddon(output, arch = process.arch) {
       ],
       { stdio: 'inherit' },
     );
-    const built = path.join(work, 'cindy-desktop-widgets.node');
+    const built = path.join(work, 'aibert-desktop-widgets.node');
     swiftc(arch, [
       '-emit-library',
       path.join(source, 'DesktopWidgetsController.swift'),

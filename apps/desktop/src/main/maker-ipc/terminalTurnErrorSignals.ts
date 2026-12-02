@@ -4,8 +4,8 @@
  * prepareSessionEvent so the Node Host hands the coordinator the same message and signals (checkpoint 4).
  * Pure: provider-controlled data is parsed into bounded shapes here and never kept as live state.
  */
-import type { AgentEvent } from '@cindy/maker-core';
-import { parseOutputLimitDetails } from '@cindy/maker-shared';
+import type { AgentEvent } from '@aibert/maker-core';
+import { parseOutputLimitDetails } from '@aibert/maker-shared';
 import { parseAgentInputToolLoopDetails, type ReconnectHandoff } from '../../shared/agentInputQueue.js';
 
 /** prepareSessionEvent's reading of a terminal error: its data, the message and the signals for the coordinator. */

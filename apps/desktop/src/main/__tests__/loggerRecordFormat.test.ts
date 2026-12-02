@@ -29,7 +29,7 @@ import {
   RECORD_FORMAT_SENTINEL_MSG,
 } from '../../shared/mainLogRecordFormat';
 import { createLogger, initLogger, setLogLevel } from '../logger';
-import { diagnosticOperation, StallDiagnostics } from '@cindy/device-link';
+import { diagnosticOperation, StallDiagnostics } from '@aibert/device-link';
 import { collectLogs } from '../log-upload/collect';
 import { createSessionStartTimer, logSessionStartTiming } from '../maker-ipc/sessionStartTiming';
 

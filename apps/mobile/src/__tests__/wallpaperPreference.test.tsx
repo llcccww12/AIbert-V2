@@ -36,10 +36,10 @@ const mount = () => renderHook(useWallpaper, { wrapper: WallpaperProvider });
 // not cover wallpaper restoration or a late startup read overtaking a new choice.
 it('restores the chosen scene after remount and removes its override on None', async () => {
   const first = mount();
-  await act(() => first.result.current.select('cindy-whisper'));
+  await act(() => first.result.current.select('whisper'));
   first.unmount();
   const second = mount();
-  await waitFor(() => expect(second.result.current.selected).toBe('cindy-whisper'));
+  await waitFor(() => expect(second.result.current.selected).toBe('whisper'));
   await act(() => second.result.current.select('none'));
   expect(second.result.current.selected).toBe('none');
   expect(storage.size).toBe(0);
@@ -50,26 +50,26 @@ it('keeps the last tap when storage returns an older scene after selection', asy
   vi.mocked(AsyncStorage.getItem).mockImplementationOnce(() => new Promise(resolve => { finishRead = resolve; }));
   const { result } = mount();
   await act(async () => {
-    const pending = Promise.all([result.current.select('cindy-neon'), result.current.select('cindy-prism')]);
-    finishRead('cindy-whisper');
+    const pending = Promise.all([result.current.select('neon'), result.current.select('prism')]);
+    finishRead('whisper');
     await pending;
   });
-  expect(result.current.selected).toBe('cindy-prism');
-  expect([...storage.values()]).toEqual(['cindy-prism']);
+  expect(result.current.selected).toBe('prism');
+  expect([...storage.values()]).toEqual(['prism']);
 });
 
 it('remembers motion across scenes and restarts, then restores static mode on None', async () => {
   const first = mount();
-  await act(() => first.result.current.select('cindy-neon', true));
-  await act(() => first.result.current.select('cindy-prism'));
+  await act(() => first.result.current.select('neon', true));
+  await act(() => first.result.current.select('prism'));
   first.unmount();
   const restored = mount();
   await waitFor(() => expect(restored.result.current.dynamic).toBe(true));
-  expect(restored.result.current.selected).toBe('cindy-prism');
+  expect(restored.result.current.selected).toBe('prism');
   await act(() => restored.result.current.select('none'));
-  await act(() => restored.result.current.select('cindy-whisper'));
+  await act(() => restored.result.current.select('whisper'));
   expect(restored.result.current.dynamic).toBe(false);
-  expect([...storage.values()]).toEqual(['cindy-whisper']);
+  expect([...storage.values()]).toEqual(['whisper']);
 });
 
 const photo: ImagePickerAsset = { uri: 'file:///picker/photo.jpg', type: 'image', width: 1200, height: 800 };
@@ -90,11 +90,11 @@ it('keeps imported media across None and restart, and releases it on explicit re
   expect(restored.result.current.selected).toBe('none');
   await act(() => restored.result.current.select('custom'));
   expect(restored.result.current.dynamic).toBe(false);
-  await act(() => restored.result.current.select('cindy-neon'));
+  await act(() => restored.result.current.select('neon'));
   await act(() => restored.result.current.removeCustom());
   expect(discard).toHaveBeenCalledWith('video');
   expect(restored.result.current.custom).toBeNull();
-  expect([...storage.values()]).toEqual(['cindy-neon']);
+  expect([...storage.values()]).toEqual(['neon']);
 });
 
 // Unit: disk-full during a replacement must preserve the working wallpaper

@@ -11,7 +11,7 @@ import { MixedBalanceHeader, mixedBalanceSections, mixedBalanceSegments } from '
 import { TaskMixedBalanceScope } from '../../../src/renderer/features/model-groups/TaskMixedBalance';
 import { withSourceRouteProviders } from '../../../src/renderer/features/model-groups/sourceRouteProviders';
 import { useTranslation } from 'react-i18next';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ModelGroupDecision } from '../../../src/shared/modelGroupDecisions';
 import type { ModelGroupCandidate, ModelGroupsConfig, ModelGroupSelection } from '../../../src/shared/modelGroups';
 

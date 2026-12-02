@@ -30,7 +30,7 @@ import { pipeline } from 'node:stream/promises';
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
 
 import JSZip from 'jszip';
-import { findClaudeSessionJsonl } from '@cindy/maker-core';
+import { findClaudeSessionJsonl } from '@aibert/maker-core';
 
 import { activeOwnerScopeKey } from '../appSessionState.js';
 import { getDbClient } from '../localDb/client/current.js';
@@ -47,7 +47,7 @@ import { readBoundClaudeConfigDir } from '../subscription-accounts/store.js';
 import { resolveSafe as resolveImageUrl } from '../imageCacheStore.desktop.js';
 import { resolveSafe as resolveVideoUrl } from '../videoCacheStore.js';
 import { resolveSafe as resolveModelUrl } from '../modelCacheStore.js';
-import { resolveSafe as resolveCindyMediaUrl, getBlobsRoot as cindyMediaBlobsRoot } from '../cindy-media/blobStore.desktop.js';
+import { resolveSafe as resolveCindyMediaUrl, getBlobsRoot as cindyMediaBlobsRoot } from '../local-media/blobStore.desktop.js';
 import { app } from 'electron';
 
 import {

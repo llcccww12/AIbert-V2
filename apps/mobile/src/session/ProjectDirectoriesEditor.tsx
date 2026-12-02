@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Check, Copy, X } from "lucide-react-native";
-import type { ProjectDirectory } from "@cindy/maker-shared/project-alias-sync";
+import type { ProjectDirectory } from "@aibert/maker-shared/project-alias-sync";
 import { Text, TextInput } from "@/components/AppText";
 import { MainWindowActionButton } from "@/components/MobilePrimitives";
 import {

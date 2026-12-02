@@ -3,7 +3,7 @@
  * 这里的形状只在 main 内部流转，改动不影响 preload / renderer。
  */
 
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 import type { LogUploadReason } from '../../shared/logUpload';
 
@@ -80,7 +80,7 @@ export interface LogUploadMeta {
   userId: string;
   deviceId: string;
   appVersion: string;
-  region: CindyRegion;
+  region: AppRegion;
   platform: string;
   arch: string;
   osVersion: string;

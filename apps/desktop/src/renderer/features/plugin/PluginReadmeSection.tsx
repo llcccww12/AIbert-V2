@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { resolveGhostReadmeAssetPath, type GhostReadmeContent } from '@cindy/plugin-protocol';
+import { resolveGhostReadmeAssetPath, type GhostReadmeContent } from '@aibert/plugin-protocol';
 
 import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
 import { cn } from '@/lib/utils';

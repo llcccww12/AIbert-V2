@@ -1,4 +1,4 @@
-import type { TaskDispatchPayload } from '@cindy/slack-hook-protocol';
+import type { TaskDispatchPayload } from '@aibert/slack-hook-protocol';
 
 import { getGroupHistoryImages } from '../im/shared/groupHistorySearch.js';
 import type { GroupHistoryImageReadArgs } from '../im/shared/groupHistoryImages.js';
@@ -18,7 +18,7 @@ const OFFICIAL_GROUP_HISTORY_MAX_IMAGES = 2;
 /**
  * 官方 Telegram 群轮次在派发前补齐近期(≤2 分钟、最多 2 张)群历史图片。
  * 只补图片且仅随本轮模型消息发送不落库，覆盖「转发图 + 单独附言」场景，同时不放开
- * Codex 侧对 cindy_group_history 的工具限制。失败静默降级，绝不阻断派发。
+ * Codex 侧对 aibert_group_history 的工具限制。失败静默降级，绝不阻断派发。
  */
 export async function collectOfficialGroupHistoryImages(
   services: {

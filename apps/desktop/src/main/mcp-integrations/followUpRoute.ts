@@ -3,7 +3,7 @@
  *
  * 伙伴照建议用 set_session_runtime 代主人换模型，没有用户确认，也不会先交接重建上下文，
  * 所以只在换过去确实有用、且换过去装得下时给建议；其余情况不给，由伙伴提醒主人。
- * 规则见 docs/product-rules/cindy-bots-runtime.md §6.3。
+ * 规则见 docs/product-rules/bot-runtime.md §6.3。
  */
 import type { TaskDigestFailure } from './taskDigest.js';
 import { decideProviderGroupFailure } from '../provider-group/failurePolicy.js';

@@ -16,7 +16,7 @@
  * Display only: never feeds billing, cache or context accounting.
  */
 
-import type { TokenSpeedSnapshot } from '@cindy/maker-shared/usage-format';
+import type { TokenSpeedSnapshot } from '@aibert/maker-shared/usage-format';
 import type { UsageSnapshot } from '../../types/events.js';
 import {
   CalibratedTokenSpeedMeter,
@@ -26,7 +26,7 @@ import {
 } from '../shared/calibrated-token-speed.js';
 import { attachLiveGeneration } from '../shared/live-generation-snapshot.js';
 import type {
-  AcpCindyRequestUsage,
+  AcpAIbertRequestUsage,
   AcpToolCallStatus,
   AcpTurnTiming,
   AcpTurnUsage,
@@ -244,7 +244,7 @@ export class AcpGenerationTiming {
    * Settles one completed LLM request reported via `usage_update._meta.cindy.requestUsage`.
    * Returns true when a live `status` refresh should publish the settled reading.
    */
-  observeRequestUsage(requestUsage: AcpCindyRequestUsage, now = this.now()): boolean {
+  observeRequestUsage(requestUsage: AcpAIbertRequestUsage, now = this.now()): boolean {
     if (!this.active) return false;
     this.sampleClock(now);
     if (!this.reliable) return false;

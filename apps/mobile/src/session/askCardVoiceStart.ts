@@ -4,7 +4,7 @@
  */
 import { AppState } from 'react-native';
 
-import type { RetainedFailedVoiceAudio } from '@cindy/voice-input-core';
+import type { RetainedFailedVoiceAudio } from '@aibert/voice-input-core';
 
 import { i18n } from '@/i18n';
 import type { AskCardAuth } from '@/session/askCardAuth';
@@ -12,7 +12,7 @@ import {
   CINDY_MANAGED_REFINER_PROVIDER,
   createMobileCindyVoiceCredential,
   MobileCindyVoiceRunContext,
-} from '@/session/mobileCindyVoiceSession';
+} from '@/session/mobileAIbertVoiceSession';
 import {
   createMobileVoiceControllerSession,
   replayMobileVoiceAudio,

@@ -1,5 +1,5 @@
 import { Database, File, FileArchive, FileAudio, FileChartColumn, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo, type LucideProps } from 'lucide-react-native';
-import { FILE_VISUAL_GLYPHS, getFileVisualKind, type FileVisualInput } from '@cindy/maker-shared';
+import { FILE_VISUAL_GLYPHS, getFileVisualKind, type FileVisualInput } from '@aibert/maker-shared';
 import { iconSize, iconStroke, useTheme } from '@/theme';
 
 const glyphs = { Database, File, FileArchive, FileAudio, FileChartColumn, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo };

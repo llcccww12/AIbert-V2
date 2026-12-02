@@ -18,14 +18,14 @@ import { WebSocket, WebSocketServer } from 'ws';
 import {
   confirmRemoteSessionDeletion, DeviceLinkClient, DeviceLinkError, PROTOCOL_VERSION, SESSION_DELETE_STATUS_CHANNEL,
   unwrapSessionDeletionInvoke,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import util from 'node:util';
 import { eq } from 'drizzle-orm';
-import { INDEFINITE_SNOOZE_UNTIL } from '@cindy/maker-shared/live-task-priority';
+import { INDEFINITE_SNOOZE_UNTIL } from '@aibert/maker-shared/live-task-priority';
 import { randomUUID } from 'node:crypto';
 import { createContextOverflowRollover } from '../../../desktop/src/main/maker-ipc/contextOverflowRollover.ts';
 import { commitContextRebuildWithPorts } from '../../../desktop/src/main/localDb/contextRebuildPersistence.ts';
@@ -66,7 +66,7 @@ import { setSessionRouteLockImplementation } from '../../../desktop/src/main/loc
 import { withSendToSessionLock, withSessionRestartLock } from '../../../desktop/src/main/maker-ipc/sendToSessionLock.ts';
 import { botProfiles, botSessionLinks } from '../../../desktop/src/main/localDb/schema.ts';
 import { createHostRuntimeSelection } from './runtime-selection.ts';
-import { Maker } from '@cindy/maker-core';
+import { Maker } from '@aibert/maker-core';
 import { getSessionLastLiveUsage, _resetSessionLastLiveUsageForTests } from '../../../desktop/src/main/maker-ipc/sessionLastLiveUsage.ts';
 
 // Route windows of the fixture providers; a model they do not list has no verified window.

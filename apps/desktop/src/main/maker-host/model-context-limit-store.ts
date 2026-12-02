@@ -32,7 +32,7 @@ import path from 'node:path';
  * 上限只挡明显荒谬的量级(MAX_LIMIT_TOKENS),避免写进一个天文数字让比例判定失效。
  */
 
-import type { AgentKind, Catalog } from '@cindy/model-providers';
+import type { AgentKind, Catalog } from '@aibert/model-providers';
 import {
   DEFAULT_MODEL_COMPACTION_PCT,
   MAX_MODEL_COMPACTION_PCT,

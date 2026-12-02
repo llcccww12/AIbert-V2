@@ -17,7 +17,7 @@ import { TelegramIM, type TelegramBehaviorConfig, type TelegramGroupWindowEntry 
 import { PROCESSING_REACTION_POOL } from '../reactionPool.js';
 import { setTransportTextResolver } from '../../transportText.js';
 
-const BOT = { id: 999, is_bot: true, first_name: 'Cindy', username: 'my_cindy_bot' };
+const BOT = { id: 999, is_bot: true, first_name: 'Cindy', username: 'my_aibert_bot' };
 const OWNER_ID = '111';
 
 interface FakeApi extends TelegramApiClient {
@@ -558,7 +558,7 @@ describe('TelegramIM', () => {
     im.onMessage((e) => events.push(e));
     await connect();
     api.pushUpdates([
-      // 显示名 Cindy ≠ username my_cindy_bot: 手打 @Cindy 没有 mention entity
+      // 显示名 Cindy ≠ username my_aibert_bot: 手打 @Cindy 没有 mention entity
       groupMessage({ text: '@Cindy 你在?', fromId: 111, messageId: 30 }),
       groupMessage({ text: 'cindy 帮我看看这个', fromId: 222, messageId: 31 }),
       groupMessage({ text: '我问过 Cindy 了不用管', fromId: 111, messageId: 32 }),
@@ -1267,7 +1267,7 @@ describe('TelegramIM', () => {
     };
     expect(status.status.kind).toBe('offline');
     expect(status.status.appId).toBe('888');
-    // 关键: 不是 A 的 my_cindy_bot
+    // 关键: 不是 A 的 my_aibert_bot
     expect(status.botUsername).toBeNull();
   });
 

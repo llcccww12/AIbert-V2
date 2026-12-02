@@ -61,7 +61,7 @@ export function initializeCodexHistoryPromptState(db: Database.Database): void {
     log.info('codex history prompt state initialized', { updated });
   }
 
-  // cindy_memory rename: threads whose history contains the old product prompt still
+  // aibert_memory rename: threads whose history contains the old product prompt still
   // instruct the model to use lizi_memory. Mark them as needing the existing one-shot
   // non-proxy restore path; successful delivery writes the state back to true.
   if (readMeta(CINDY_MEMORY_PROMPT_RESET_META_KEY) !== 'done') {
@@ -76,7 +76,7 @@ export function initializeCodexHistoryPromptState(db: Database.Database): void {
       writeMeta(CINDY_MEMORY_PROMPT_RESET_META_KEY);
       return result.changes;
     })();
-    log.info('codex history prompt state reset for cindy_memory rename', { updated });
+    log.info('codex history prompt state reset for aibert_memory rename', { updated });
   }
 
   // The per-session delivery flag deliberately remains boolean: migration_meta owns

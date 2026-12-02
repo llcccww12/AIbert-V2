@@ -16,7 +16,7 @@
 
 import { useMemo } from 'react';
 
-import { chatEligibleSourcesForModel, connectedProvidersForAgent, type AgentKind } from '@cindy/model-providers';
+import { chatEligibleSourcesForModel, connectedProvidersForAgent, type AgentKind } from '@aibert/model-providers';
 
 import { useProviders } from './useProviders';
 

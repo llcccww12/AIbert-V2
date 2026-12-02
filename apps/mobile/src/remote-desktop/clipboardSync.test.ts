@@ -6,7 +6,7 @@ import {
   type ClipboardSyncBaseline,
   type LocalClipboardReadCache,
 } from "./clipboardSync";
-import type { RemoteDesktopRequest } from "@cindy/device-link";
+import type { RemoteDesktopRequest } from "@aibert/device-link";
 
 function harness() {
   let local = "1",

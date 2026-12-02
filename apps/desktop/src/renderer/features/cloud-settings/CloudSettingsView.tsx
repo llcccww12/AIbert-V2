@@ -16,7 +16,7 @@ import {
 } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Cloud, MoreHorizontal } from 'lucide-react';
-import { isCloudDeviceId } from '@cindy/device-link';
+import { isCloudDeviceId } from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import {
   CatalogManagementNotice,

@@ -7,7 +7,7 @@
  */
 
 import { getImMaker as getMaker, listImProviders, readImDefaults as readImDefaultSettings, readImRuntimePorts } from './shared/runtimePorts.js';
-import type { AgentKind, Effort, EngineKind, PermissionMode } from '@cindy/maker-core';
+import type { AgentKind, Effort, EngineKind, PermissionMode } from '@aibert/maker-core';
 import { resolveAutomaticImSettings, resolvedImDefaultFingerprint, usesAutomaticImModel } from '../../shared/imAutomaticModel.js';
 import {
   chatEligibleSourcesForModel,
@@ -16,9 +16,9 @@ import {
   getModel,
   isModelSelectableForNewRoute,
   isModelVisible,
-  movedCindyAutoSourceId,
+  movedAIbertAutoSourceId,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import {
   checkModelRoute,
@@ -477,7 +477,7 @@ function resolveProviderId(
   // 保存的 Auto 路由在使用时跟随服务端：Auto 被挪到另一家 Cindy 来源后改用新来源，
   // 与新建任务同一规则；渠道设置里存的值不改写。
   const movedAuto = providers
-    ? movedCindyAutoSourceId(providers, { agent: agentKind, model: modelId, providerId })
+    ? movedAIbertAutoSourceId(providers, { agent: agentKind, model: modelId, providerId })
     : null;
   if (movedAuto) return movedAuto;
   if (!providerId) {

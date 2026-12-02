@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { InteractionDecision } from '@cindy/maker-core';
-import type { InteractiveCardSpec } from '@cindy/im';
+import type { InteractionDecision } from '@aibert/maker-core';
+import type { InteractiveCardSpec } from '@aibert/im';
 import { setMainLocale } from '../../../i18n.desktop';
 afterEach(() => setMainLocale('en'));
 import { createQuestionCard, type QuestionRequest } from '../questionCard';

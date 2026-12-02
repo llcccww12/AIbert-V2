@@ -8,7 +8,7 @@
  * Cindy briefing on cold resume without busting KV cache on uncompacted sessions.
  */
 
-import type { AcpContextWatermarkState, AcpContextWatermarkStore } from '@cindy/maker-core';
+import type { AcpContextWatermarkState, AcpContextWatermarkStore } from '@aibert/maker-core';
 import { isOwnerBoundaryPending, ownerScopedPath } from '../ownerContext.js';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 

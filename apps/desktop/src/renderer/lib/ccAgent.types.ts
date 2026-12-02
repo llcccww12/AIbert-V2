@@ -1,4 +1,4 @@
-import { type OutputLimitDetails } from '@cindy/maker-shared';
+import { type OutputLimitDetails } from '@aibert/maker-shared';
 import type { AgentRequestReceipt } from '../../shared/forwardedRequest.js';
 import type { ImMessageSource } from '../../shared/imMessageSource';
 import type { Effort, PermissionMode } from '@/lib/userPreferences.types';
@@ -10,15 +10,15 @@ import type { AutoResumeInfo, RecoveryCheckpoint } from '../../shared/agentInput
 import type { ReviewRunMeta } from '../../shared/reviewRun';
 import type { OrcaRemoteLead } from '../../shared/orcaRemoteWorker';
 import type { SessionCreatedBy } from '../../shared/sessionOrigin';
-import type { AgentTaskTerminalStatus } from '@cindy/maker-shared/agent-task';
+import type { AgentTaskTerminalStatus } from '@aibert/maker-shared/agent-task';
 import type {
   MessageSourceDevice,
   MessageSourceGroup,
   MessageSourceGroupRequest,
   MessageSourceGroupThread,
   MessageSourcePlugin,
-} from '@cindy/maker-shared/message-source';
-import type { ToolLoopErrorDetails } from '@cindy/maker-core';
+} from '@aibert/maker-shared/message-source';
+import type { ToolLoopErrorDetails } from '@aibert/maker-core';
 
 export type SessionStatus = 'active' | 'archived' | 'deleted';
 export type WorkspaceKind = 'project' | 'dialogue';
@@ -137,7 +137,7 @@ export interface CcMeta {
   modelChange?: { fromModel: string; toModel: string; modelOnly: true };
   /** Host-authored official MCP App snapshot; not an assistant prose reply. */
   mcpApp?: boolean;
-  botLearning?: import('@cindy/maker-shared/bot-learning').BotLearningReceipt[];
+  botLearning?: import('@aibert/maker-shared/bot-learning').BotLearningReceipt[];
   /** Provider text phase, retained to exclude commentary from notification previews. */
   assistantPhase?: string;
   /** Set only on finished user-visible progress for a foreground plugin task input. */
@@ -238,7 +238,7 @@ export interface CcMeta {
    * readMessageSourceDevice（宽容解析）。
    */
   sourceDevice?: MessageSourceDevice;
-  dispatchRoute?: import('@cindy/maker-shared/message-source').MessageDispatchRoute;
+  dispatchRoute?: import('@aibert/maker-shared/message-source').MessageDispatchRoute;
   /** 插件任务派发的消息（readMessageSourcePlugin 读取）。 */
   sourcePlugin?: MessageSourcePlugin;
   /** Group source of an explicitly sent private assistant message. */
@@ -246,7 +246,7 @@ export interface CcMeta {
   /** Guest-safe independent assistant delivery; does not seal a model turn. */
   explicitDelivery?: boolean;
   /** UI-only call transcript. Never replay as model messages or memory. */
-  voiceCall?: import("@cindy/maker-core").VoiceCallRecord;
+  voiceCall?: import("@aibert/maker-core").VoiceCallRecord;
 
   /** 历史 per-turn USD；新数据以 turnCost 为区域金额事实。 */
   turnCostUsd?: number;
@@ -308,7 +308,7 @@ export interface CcMeta {
    * Host-side marker:个人版制作任务里 Agent 调用 cindy_make.report_complete 后落的
    * 完成记录(role:'assistant' + 空 content)。renderer 渲成完成卡片,不进 prompt。
    */
-  cindyMakeCompletion?: import('../../shared/cindyMakeSession').CindyMakeCompletionMeta;
+  cindyMakeCompletion?: import('../../shared/aibertMakeSession').CindyMakeCompletionMeta;
 
   /** /review 创建的独立只读审查任务及其来源卡状态。 */
   reviewRun?: ReviewRunMeta;
@@ -380,10 +380,10 @@ export interface CcMeta {
 export type AgentMeta = CcMeta;
 
 export interface Session {
-  pluginSession?: import('@cindy/maker-shared/mcp-apps').PluginSessionSource;
+  pluginSession?: import('@aibert/maker-shared/mcp-apps').PluginSessionSource;
   pluginPageHoverText?: string | null;
-  pluginPageActivityPhase?: import('@cindy/plugin-protocol').PluginPageActivityPhase;
-  tags?: import('@cindy/maker-shared').TaskTag[];
+  pluginPageActivityPhase?: import('@aibert/plugin-protocol').PluginPageActivityPhase;
+  tags?: import('@aibert/maker-shared').TaskTag[];
   id: string;
   userId: string;
   title: string;
@@ -498,7 +498,7 @@ export interface Session {
    */
   worktreePath?: string | null;
   /**
-   * project-context 实验功能：本 session 创建时是否注入了 .cindy/project-knowledge/ 内的项目知识。
+   * project-context 实验功能：本 session 创建时是否注入了 .aibert/project-knowledge/ 内的项目知识。
    * Render 端用此字段决定 sidebar stripe / chat header chip 显示。
    * 升级前已存在的 session 默认 false（不追溯）。
    */
@@ -511,7 +511,7 @@ export interface Session {
   /** 用户为本任务明确授予的附加可读写目录；旧版远程 payload 可能缺失。 */
   writableDirs?: string[];
   /**
-   * Remote codex (P2): 远端 SSH host alias (`@cindy/maker-remote-ssh`
+   * Remote codex (P2): 远端 SSH host alias (`@aibert/maker-remote-ssh`
    * ConnectionPool 里的 id)。设置后 codex agent 跑在远端机器, workingDir
    * 是远端路径。null/undefined = 本地。仅 Codex 支持。
    */
@@ -640,7 +640,7 @@ export interface ContextRebuildMeta {
 
 export interface Message {
   /** Local durable-push order, retained by the display cache. */
-  cacheReceipt?: import('@cindy/maker-shared/message-window').HistoryCacheReceipt;
+  cacheReceipt?: import('@aibert/maker-shared/message-window').HistoryCacheReceipt;
   id: string;
   /**
    * SQLite insertion order for DB-backed history rows. Remote controllers use it

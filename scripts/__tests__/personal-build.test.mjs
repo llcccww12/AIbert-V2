@@ -252,10 +252,10 @@ test('config paths with spaces resolve relative to config, without any personal 
 
 test('local plugins preserve source versions and compatibility instead of relabeling old code as newest', t => {
   const root = tmp(t), src = path.join(root, 'source'), dest = path.join(root, 'dest');
-  put(path.join(src, 'ghost.json'), { id: 'sample', version: '1.2.0', minCindyVersion: '0.9.0' });
+  put(path.join(src, 'ghost.json'), { id: 'sample', version: '1.2.0', minHostVersion: '0.9.0' });
   put(path.join(src, 'main.js'), 'test');
   const copied = copyPlugin('sample', src, dest, { version: '1.2.3' });
-  assert.equal(copied.version, '1.2.0'); assert.equal(copied.minCindyVersion, '0.9.0');
+  assert.equal(copied.version, '1.2.0'); assert.equal(copied.minHostVersion, '0.9.0');
   assert.equal(packageHash(src), packageHash(dest));
   assert.equal(JSON.parse(fs.readFileSync(path.join(src, 'ghost.json'))).version, '1.2.0');
   put(path.join(dest, 'main.js'), 'changed'); assert.notEqual(packageHash(dest), copied.sha256);

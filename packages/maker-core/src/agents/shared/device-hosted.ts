@@ -129,7 +129,7 @@ export function deviceHostedGhostRoster(
   snapshot: string | undefined,
   legacyLocal: () => string,
 ): string {
-  if (snapshot !== undefined) return snapshot && hosted.mcpServers.includes('cindy') ? snapshot : '';
+  if (snapshot !== undefined) return snapshot && hosted.mcpServers.includes('aibert') ? snapshot : '';
   return hosted.guest ? '' : legacyLocal();
 }
 
@@ -141,13 +141,13 @@ export function deviceHostedGhostRoster(
  */
 export const DEVICE_HOSTED_MCP_TIMEOUT_MS = 120_000;
 
-/** 设备托管时顶替 Claude Code 自带文件与命令工具的 Cindy MCP 服务名。 */
-export const DEVICE_HOSTED_EXEC_MCP_SERVER = 'cindy_exec';
+/** 设备托管时顶替 Claude Code 自带文件与命令工具的 AIbert MCP 服务名。 */
+export const DEVICE_HOSTED_EXEC_MCP_SERVER = 'aibert_exec';
 /** 顶替的工具名(与自带工具同名)。 */
 export const DEVICE_HOSTED_EXEC_TOOL_NAMES = ['Bash', 'BashOutput', 'KillShell', 'Read', 'Write', 'Edit', 'NotebookEdit'] as const;
 /**
  * 只在受邀者会话里由任务所在电脑提供的顶替工具：自带的 WebFetch 对受邀者关闭，改在受邀者电脑上
- * 抓取。受邀者电脑上的 Cindy 较旧时不提供，所以不写进给模型的说明，只用于权限按自带工具判定。
+ * 抓取。受邀者电脑上的 AIbert 较旧时不提供，所以不写进给模型的说明，只用于权限按自带工具判定。
  */
 export const DEVICE_HOSTED_GUEST_EXEC_TOOL_NAMES = ['WebFetch'] as const;
 /** 设备托管时关掉的 Claude Code 自带工具：它们只能操作本机，项目不在这里。 */
@@ -162,7 +162,7 @@ export const DEVICE_HOSTED_DISALLOWED_CLAUDE_TOOLS = [
  * 开放给受邀者。Agent 程序以本机用户的身份在本机运行，其余自带工具都直接作用于本机或本机
  * 用户：其他会话(ListAgents / SendMessage)、本机用户的 claude.ai 账号(Artifact、
  * RemoteTrigger、DesignSync 等)、本机文件与命令(Monitor、SendUserFile 等)、本机网络(WebFetch)。
- * 文件、命令与 WebFetch 由 cindy_exec 回到受邀者电脑执行(MCP 工具不受 `tools` 限制)。
+ * 文件、命令与 WebFetch 由 aibert_exec 回到受邀者电脑执行(MCP 工具不受 `tools` 限制)。
  */
 export const DEVICE_HOSTED_GUEST_CLAUDE_TOOLS = [
   // 子代理。隔离选项另由 deviceHostedGuestAgentDenial 拦下。
@@ -190,7 +190,7 @@ export function deviceHostedGuestAgentDenial(toolName: string, input: unknown): 
 
 const EXEC_PREFIX = `mcp__${DEVICE_HOSTED_EXEC_MCP_SERVER}__`;
 
-/** `mcp__cindy_exec__Bash` → `Bash`；不是顶替工具时返回 null。 */
+/** `mcp__aibert_exec__Bash` → `Bash`；不是顶替工具时返回 null。 */
 export function deviceHostedBuiltinToolName(toolName: string): string | null {
   if (!toolName.startsWith(EXEC_PREFIX)) return null;
   const name = toolName.slice(EXEC_PREFIX.length);
@@ -200,7 +200,7 @@ export function deviceHostedBuiltinToolName(toolName: string): string | null {
     : null;
 }
 
-/** `Bash` → `mcp__cindy_exec__Bash`。 */
+/** `Bash` → `mcp__aibert_exec__Bash`。 */
 export function deviceHostedExecToolName(builtin: string): string {
   return `${EXEC_PREFIX}${builtin}`;
 }
@@ -224,7 +224,7 @@ export function deviceHostedEnvironmentNote(hosted: DeviceHostedSession, _localW
   return lines.join('\n');
 }
 
-/** Claude Code 版：说明文件与命令工具由 Cindy 工具顶替。 */
+/** Claude Code 版：说明文件与命令工具由 AIbert 工具顶替。 */
 export function deviceHostedClaudeNote(hosted: DeviceHostedSession, localWorkingDir: string): string {
   const tools = DEVICE_HOSTED_EXEC_TOOL_NAMES.map((name) => deviceHostedExecToolName(name)).join(', ');
   return [
@@ -234,8 +234,8 @@ export function deviceHostedClaudeNote(hosted: DeviceHostedSession, localWorking
 }
 
 /**
- * 插件引擎(ACP Agent)版。它收不到 Cindy 的 system prompt，这段说明放在新会话第一条消息之前：
- * 引擎自带的文件与命令工具已由插件关掉(项目不在这台电脑上)，文件与命令只能经 cindy_exec。
+ * 插件引擎(ACP Agent)版。它收不到 AIbert 的 system prompt，这段说明放在新会话第一条消息之前：
+ * 引擎自带的文件与命令工具已由插件关掉(项目不在这台电脑上)，文件与命令只能经 aibert_exec。
  */
 export function deviceHostedPluginEngineNote(hosted: DeviceHostedSession, localWorkingDir: string): string {
   return [
@@ -244,13 +244,13 @@ export function deviceHostedPluginEngineNote(hosted: DeviceHostedSession, localW
   ].join('\n');
 }
 
-/** 插件引擎经隧道使用的 MCP 服务：任务所在电脑的 Cindy 工具，加上顶替文件与命令工具的 cindy_exec。 */
+/** 插件引擎经隧道使用的 MCP 服务：任务所在电脑的 AIbert 工具，加上顶替文件与命令工具的 aibert_exec。 */
 export function deviceHostedPluginEngineMcpServers(hosted: DeviceHostedSession): string[] {
   return [...new Set([DEVICE_HOSTED_EXEC_MCP_SERVER, ...hosted.mcpServers])];
 }
 
 /**
- * 子代理的工具限制(设备托管)。本机任务里 Claude Code 按子代理定义收窄自带工具；顶替成 Cindy
+ * 子代理的工具限制(设备托管)。本机任务里 Claude Code 按子代理定义收窄自带工具；顶替成 AIbert
  * 工具后 SDK 不再按名字收窄(MCP 工具一律放行)，这里按同样的定义判一次：
  *  - 自带的只读子代理(Explore / Plan)不能写文件；
  *  - 自定义子代理写了 tools 时只能用列出的工具，写了 disallowedTools 时不能用列出的工具；

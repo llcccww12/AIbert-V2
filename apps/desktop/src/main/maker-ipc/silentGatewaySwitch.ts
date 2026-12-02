@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import { isXdGatewaySilentSwitchTarget, type XdGatewayModelInfo } from '../maker-host/active-catalog.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 

@@ -18,14 +18,14 @@ import {
   providerShareHostPeer,
   type Envelope,
   type InvokeResultPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 const identity = vi.hoisted(() => ({ owner: 'owner-a:1', endpoint: 'https://a.invalid', pending: false }));
 vi.mock('../../appSessionState.js', () => ({ activeOwnerScopeKey: () => identity.owner, isAppSessionBoundaryPending: () => identity.pending }));
 vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: () => identity.endpoint }));
 // Load only the real SDK submodules this Main metadata chain uses. The SDK root
 // index also assembles client/routedClient/direct/remoteDesktop runtime that these
 // tests never execute; this facade keeps reader/error/constants real.
-vi.mock('@cindy/device-link', async () => {
+vi.mock('@aibert/device-link', async () => {
   const [metadata, group, remoteAgent, protocol, shareCatalog] = await Promise.all([
     import('../../../../../../packages/device-link/src/metadataContinuity.js'),
     import('../../../../../../packages/device-link/src/providerGroup.js'),

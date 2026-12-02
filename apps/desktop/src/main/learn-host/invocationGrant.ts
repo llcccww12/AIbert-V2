@@ -1,4 +1,5 @@
-import type { StartSkillLearningParams } from '@cindy/mcps';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import type { StartSkillLearningParams } from '@aibert/mcps';
 import { and, desc, eq, gt, isNull, or, sql } from 'drizzle-orm';
 
 import { visibleMessageTextForConversationSearch } from '../localDb/conversationSearch.pure.js';
@@ -42,7 +43,7 @@ type ConsumeUserInvocation = (
 const messageRowid = sql<number>`"messages"."rowid"`;
 
 /** Bot-owned plugins are absent from the global skill catalog, so their /learn
- * aliases cannot be attested there. Bot calls must use /cindy:learn explicitly. */
+ * aliases cannot be attested there. Bot calls must use /aibert:learn explicitly. */
 export async function canGrantUnqualifiedClaudeLearnInvocation(sessionId: string): Promise<boolean> {
   const db = tryGetDbClient();
   if (!db) return false;
@@ -61,7 +62,7 @@ export function parseDirectLearnInvocation(
   // Slash-skill dispatch resolves names case-insensitively. Keep the grant
   // parser on the same rule so an invocation accepted as the Learn Skill is
   // also accepted when that Skill calls the privileged host tool.
-  const command = /^\/(?:(?:skill|cindy):)?learn(?:\s+([\s\S]*))?$/i.exec(text.trim());
+  const command = /^\/(?:(?:skill|aibert|cindy):)?learn(?:\s+([\s\S]*))?$/i.exec(text.trim());
   if (!command) return null;
 
   const arg = (command[1] ?? '').trim();
@@ -108,7 +109,7 @@ export function createLearnInvocationGrantConsumer(
       return {
         ok: false,
         errorCode: isDbClientNotReadyError(error) ? 'HOST_NOT_READY' : 'INTERNAL',
-        message: 'Cindy could not verify the current /learn request.',
+        message: `${BRAND_NAME} could not verify the current /learn request.`,
       };
     }
     const invocation = latest ? parseDirectLearnInvocation(latest.text) : null;
@@ -138,7 +139,7 @@ export function createLearnInvocationGrantConsumer(
       return {
         ok: false,
         errorCode: isDbClientNotReadyError(error) ? 'HOST_NOT_READY' : 'INTERNAL',
-        message: 'Cindy could not record the current /learn request.',
+        message: `${BRAND_NAME} could not record the current /learn request.`,
       };
     }
     if (!consumed) {

@@ -1,4 +1,4 @@
-import { createViewState } from '@cindy/ext-apps';
+import { createViewState } from '@aibert/ext-apps';
 
 // app=null has no host or App identity yet; its edits stay local to this hook.
 function disconnected(initial) {
@@ -14,8 +14,8 @@ function disconnected(initial) {
   };
 }
 
-/// <reference path="../../../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/cindy-ext-apps.d.ts" />
-/** @type {typeof import('@cindy/ext-apps/react').createViewStateHooks} */
+/// <reference path="../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/ext-apps.d.ts" />
+/** @type {typeof import('@aibert/ext-apps/react').createViewStateHooks} */
 export function createViewStateHooks({ useState, useRef, useEffect, useCallback, useSyncExternalStore }) {
   // React 16.8/17 have no concurrent rendering. Subscribe and recheck after commit
   // to catch edits between render and subscription; React 18+ owns that guarantee.

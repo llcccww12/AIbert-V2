@@ -1,4 +1,4 @@
-import type { OrcaBridgeMcpDeps, OrcaWorkerLink } from '@cindy/orca-workflow';
+import type { OrcaBridgeMcpDeps, OrcaWorkerLink } from '@aibert/orca-workflow';
 
 import type { OrcaWorkerLinkRecord, OrcaWorkerStatus } from '../localDb/orcaTeamStore.js';
 
@@ -76,4 +76,4 @@ export function createOrcaTeamStoreAdapter(
   };
 }
 
-export { createOrcaWorkerBridgeMcpProvider } from '@cindy/orca-workflow';
+export { createOrcaWorkerBridgeMcpProvider } from '@aibert/orca-workflow';

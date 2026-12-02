@@ -1,5 +1,5 @@
-import type { GithubClient } from '@cindy/github-client';
-import type { PrChecksSummary } from '@cindy/maker-shared';
+import type { GithubClient } from '@aibert/github-client';
+import type { PrChecksSummary } from '@aibert/maker-shared';
 import type { PrRemoteState, PrStatusQuery } from './prStatusService';
 
 interface StateCount {

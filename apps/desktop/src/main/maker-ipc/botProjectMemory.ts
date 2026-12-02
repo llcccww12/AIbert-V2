@@ -8,8 +8,8 @@
 import { lstatSync, promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import { MemoryError, memoryScopeDirName, resolveMemoryScopeKey } from '@cindy/maker-core';
-import { teammateFolderOfProjectPath } from '@cindy/maker-shared/teammate-project';
+import { MemoryError, memoryScopeDirName, resolveMemoryScopeKey } from '@aibert/maker-core';
+import { teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
 
 import { botProfileDir, botProfileMemoryDir } from './botProfileFolder.js';
 import { TEAMMATE_PROJECT_MEMORY_SEGMENTS } from './botProjectGitignore.js';

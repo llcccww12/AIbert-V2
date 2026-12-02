@@ -55,6 +55,7 @@ test(
         react: {
           useEffect: noop,
           useId: () => ":id:",
+          useMemo: (fn) => fn(),
           useState: (x) => [x, noop],
         },
         "react/jsx-runtime": { jsx, jsxs: jsx },
@@ -69,6 +70,7 @@ test(
         "@/components/ui/confirm-dialog-provider": {
           useOptionalConfirmDialog: () => null,
         },
+        "@/hooks/useProductSignIn": { useProductSignIn: () => noop },
         "@/hooks/useLogout": { useLogout: () => ({ handleLogout: noop }) },
         "@/lib/utils": { cn: (...x) => x.join(" ") },
       };

@@ -312,7 +312,7 @@ try {
               throw new Error("bytes differ");
           written += bytes.length;
         };
-        const host = CindyFilePeerRuntime.createFilePeerRuntime({
+        const host = AIbertFilePeerRuntime.createFilePeerRuntime({
           read: async (_id, t, offset) => {
             if (t !== ticket) throw new Error("ticket differs");
             return offset === size ? "" : encoded;
@@ -322,7 +322,7 @@ try {
           },
           invoke: async (_id, payload) => payload,
         });
-        const client = CindyFilePeerRuntime.createFilePeerRuntime({
+        const client = AIbertFilePeerRuntime.createFilePeerRuntime({
           read: async () => {
             throw new Error("unexpected client read");
           },

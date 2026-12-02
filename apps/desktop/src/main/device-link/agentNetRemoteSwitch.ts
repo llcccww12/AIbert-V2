@@ -26,7 +26,7 @@ import {
   type AgentNetSwitchConfirmed,
   type AgentNetSwitchErrorCode,
   type AgentNetSwitchStatus,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 export interface AgentNetRemoteChange {
   deviceId: string;

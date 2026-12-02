@@ -4,7 +4,7 @@ import Foundation
 struct ActivityFreshnessTests {
   static func main() throws {
     let legacy = Data(#"{"status":"attention","title":"Example","detail":"Waiting","count":3,"runningCount":2,"attentionCount":1,"url":"cindy:///","staleDetail":"Old error wording"}"#.utf8)
-    var state = try JSONDecoder().decode(CindyAgentActivityAttributes.ContentState.self, from: legacy)
+    var state = try JSONDecoder().decode(AIbertAgentActivityAttributes.ContentState.self, from: legacy)
     precondition(state.confirmedAt == nil, "Old push content must decode without inventing a timestamp")
     precondition(state.noticeCount == 1)
     precondition(state.freshnessInterval == 15 * 60, "A waiting headline must not hide running-task freshness")
@@ -18,7 +18,7 @@ struct ActivityFreshnessTests {
     state.status = "future-status"
     precondition(state.freshnessInterval == 180, "Unknown states remain conservative")
     state.confirmedAt = 1_794_355_200
-    let roundtrip = try JSONDecoder().decode(CindyAgentActivityAttributes.ContentState.self, from: JSONEncoder().encode(state))
+    let roundtrip = try JSONDecoder().decode(AIbertAgentActivityAttributes.ContentState.self, from: JSONEncoder().encode(state))
     precondition(roundtrip == state, "Confirmation time survives ActivityKit Codable round trips")
     print("PASS: legacy decoding, mixed-task freshness, waiting/results policy, timestamp round trip")
   }

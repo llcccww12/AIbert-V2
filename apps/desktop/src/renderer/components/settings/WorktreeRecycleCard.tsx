@@ -15,7 +15,7 @@ import {
 import { deviceDisplayName } from '@/lib/deviceName';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DeviceNameSource } from '@cindy/maker-shared/device-list';
+import type { DeviceNameSource } from '@aibert/maker-shared/device-list';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/lib/toast';
 import type { WorktreeRecycleStatus } from '../../../shared/worktreeRecycle';

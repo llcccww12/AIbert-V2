@@ -1,5 +1,5 @@
-import type { Maker } from '@cindy/maker-core';
-import type { CodexAgent } from '@cindy/maker-core/agents/codex';
+import type { Maker } from '@aibert/maker-core';
+import type { CodexAgent } from '@aibert/maker-core/agents/codex';
 import { prepareLocalCodexCredentialModeSwitch, CodexCredentialModeSwitchBusyError } from './codex-credential-switch.js';
 
 /** Refresh exactly one idle gateway host; native subscription hosts remain intact. */

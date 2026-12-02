@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { normalizeAccountRateLimitSnapshot } from '@cindy/maker-core';
+import { normalizeAccountRateLimitSnapshot } from '@aibert/maker-core';
 import type {
   AccountRateLimitWindow,
   AccountRateLimitResetCredit,
@@ -8,13 +8,13 @@ import type {
   AccountRateLimitsResponse,
   ConsumeAccountRateLimitResetCreditParams,
   ConsumeAccountRateLimitResetCreditResponse,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import type {
   MobileCodexRateLimitAccount,
   MobileCodexRateLimitResetCredit,
   MobileCodexRateLimitResetResult,
   MobileCodexRateLimitsResult,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 
 const RESET_OFFER_TTL_MS = 10 * 60 * 1000;
 const MAX_RESET_OFFERS = 64;

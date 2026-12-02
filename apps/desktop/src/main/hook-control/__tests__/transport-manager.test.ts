@@ -54,7 +54,7 @@ import {
   type HookMessage,
   type GroupMessagePayload,
   type ProviderBindStatusPayload,
-} from '@cindy/slack-hook-protocol';
+} from '@aibert/slack-hook-protocol';
 
 import {
   createHookControlManager,
@@ -1220,7 +1220,7 @@ describe('hook-control transport + manager(真实 ws server)', () => {
   });
 
   it('reason 常量与 hook-protocol 对齐(shared 层不引协议包, 靠本测试拴住)', async () => {
-    const protocol = await import('@cindy/slack-hook-protocol');
+    const protocol = await import('@aibert/slack-hook-protocol');
     const shared = await import('../../../shared/hookControlIpc');
     expect(shared.HOOK_BIND_REASON_NOT_INSTALLED).toBe(protocol.BIND_FAIL_REASON_NOT_INSTALLED);
   });
@@ -1385,7 +1385,7 @@ describe('hook-control transport + manager(真实 ws server)', () => {
     expect(manager.snapshot().binding?.teamName).toBe('acme');
   });
 
-  it('cindy_slack provider gate 跟随绑定与 server capability，断线抖动不重复刷新', async () => {
+  it('aibert_slack provider gate 跟随绑定与 server capability，断线抖动不重复刷新', async () => {
     const { wss, url } = await startServer();
     const store = memoryStore({ url });
     const changes: boolean[] = [];
@@ -1455,7 +1455,7 @@ describe('hook-control transport + manager(真实 ws server)', () => {
     expect(changes).toEqual([true, false, true, false]);
   });
 
-  it('账号停用会立即关闭 cindy_slack provider gate', async () => {
+  it('账号停用会立即关闭 aibert_slack provider gate', async () => {
     const { wss, url } = await startServer();
     const store = memoryStore({ url });
     const changes: boolean[] = [];
@@ -1747,7 +1747,7 @@ const TELEGRAM_PENDING: ProviderBindStatusPayload = {
   principalId: null,
   principalName: null,
   scopeId: 'bot-1',
-  scopeName: 'cindy_example_bot',
+  scopeName: 'aibert_example_bot',
   connectUrl: 'https://t.me/cindy_example_bot?start=abcdefghijklmnopqrstuvwxyz_0123456789-ABCDE',
   expiresAt: Date.now() + 60_000,
   reason: null,
@@ -1764,7 +1764,7 @@ const TELEGRAM_CONFIRMED: ProviderBindStatusPayload = {
   principalId: 'telegram-user-1',
   principalName: 'Cindy User',
   scopeId: 'bot-1',
-  scopeName: 'cindy_example_bot',
+  scopeName: 'aibert_example_bot',
   connectUrl: null,
   expiresAt: null,
   reason: null,
@@ -1783,7 +1783,7 @@ describe('Telegram provider capability, binding and prefs', () => {
         principalId: 'telegram-user-1',
         principalName: 'Cindy User',
         scopeId: 'bot-1',
-        scopeName: 'cindy_example_bot',
+        scopeName: 'aibert_example_bot',
       },
     });
     const manager = makeManager(store);
@@ -1928,7 +1928,7 @@ describe('Telegram provider capability, binding and prefs', () => {
         principalId: 'stale-principal',
         principalName: 'Old User',
         scopeId: 'bot-1',
-        scopeName: 'cindy_example_bot',
+        scopeName: 'aibert_example_bot',
       },
     });
     const manager = makeManager(store);
@@ -2556,7 +2556,7 @@ describe('Telegram provider capability, binding and prefs', () => {
     expect(manager.snapshot().telegram.binding).toMatchObject({
       state: 'pending',
       attemptId: 'attempt-telegram-1',
-      scopeName: 'cindy_example_bot',
+      scopeName: 'aibert_example_bot',
     });
 
     // Reconnect/state replay has no replyTo and must never reopen a one-time link.

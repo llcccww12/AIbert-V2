@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 
@@ -16,7 +16,7 @@ const FORBIDDEN_TERMS = [
 // Agent 工具名会直接显示在工具调用卡片和模型上下文中，也属于产品身份。
 // 字符串拆开书写，避免 guard 把自己的规则定义误判成违规。
 const FORBIDDEN_AGENT_TOOL_IDENTIFIERS = [
-  { term: 'lizi_' + 'xdt_helper', replacement: 'cindy_helper' },
+  { term: 'lizi_' + 'xdt_helper', replacement: 'aibert_helper' },
   { term: 'xdt_' + 'maker', replacement: 'cindy' },
 ];
 
@@ -41,7 +41,7 @@ const ALLOWED_LEGACY_OCCURRENCES = new Set([
 
 // ---------------------------------------------------------------------------
 // Locale 品牌名占位符检查:
-// 品牌展示名已收敛到 @cindy/maker-shared/branding 的 BRAND_NAME,四语言 locale
+// 品牌展示名已收敛到 @aibert/maker-shared/branding 的 BRAND_NAME,四语言 locale
 // 文案统一用 {{appName}} 占位。这里拒绝在 locale JSON 里重新硬编码品牌名——
 // 硬编码在开发期无感知,未来改名时必漏。运行时插值的端到端断言在
 // apps/desktop/src/renderer/__tests__/i18nBrandPlaceholder.test.ts。
@@ -76,22 +76,39 @@ function fail(message) {
   process.exit(1);
 }
 
-const listed = spawnSync('git', ['ls-files', '-z'], {
-  encoding: 'buffer',
-  // The tracked path list exceeds spawnSync's default 1 MiB output limit.
-  maxBuffer: 64 * 1024 * 1024,
-});
+function listGitFiles(args = []) {
+  const listed = spawnSync('git', ['ls-files', '-z', ...args], {
+    encoding: 'buffer',
+    // The tracked path list exceeds spawnSync's default 1 MiB output limit.
+    maxBuffer: 64 * 1024 * 1024,
+  });
 
-// macOS can report status 0 alongside ENOBUFS; scanning that partial listing
-// would silently omit files at the end of the index.
-if (listed.error || listed.status !== 0) {
-  fail(`git ls-files failed with exit ${listed.status ?? 'null'}\n${listed.error ? `${listed.error.code ?? 'spawn error'}: ${listed.error.message}` : ''}\n${listed.stderr?.toString('utf8') ?? ''}`);
+  // macOS can report status 0 alongside ENOBUFS; scanning that partial listing
+  // would silently omit files at the end of the index.
+  if (listed.error || listed.status !== 0) {
+    fail(`git ls-files failed with exit ${listed.status ?? 'null'}\n${listed.error ? `${listed.error.code ?? 'spawn error'}: ${listed.error.message}` : ''}\n${listed.stderr?.toString('utf8') ?? ''}`);
+  }
+  return listed.stdout.toString('utf8').split('\0').filter(Boolean);
 }
 
-const files = listed.stdout
-  .toString('utf8')
-  .split('\0')
-  .filter(Boolean);
+function hasWorkingTreePath(file) {
+  try {
+    lstatSync(file);
+    return true;
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return false;
+    fail(`cannot inspect ${JSON.stringify(file)}: ${error.message}`);
+  }
+}
+
+const files = listGitFiles();
+const newSourceFiles = listGitFiles(['--others', '--exclude-standard', '--', 'apps', 'packages', 'deploy']);
+const retiredSourcePaths = [...new Set([...files, ...newSourceFiles])].filter(
+  (file) => /^(apps|packages|deploy)\//.test(file) && /cindy/i.test(file) && hasWorkingTreePath(file),
+);
+if (retiredSourcePaths.length > 0) {
+  fail(`retired brand found in source paths:\n${retiredSourcePaths.sort().map((file) => `  ${JSON.stringify(file)}`).join('\n')}`);
+}
 
 const violations = [];
 const agentToolIdentifierViolations = [];
@@ -119,7 +136,7 @@ for (const file of files) {
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
     // project-knowledge 是 pctx 自动生成快照，不手改；它可能暂时引用历史名称。
-    if (!file.startsWith('.cindy/project-knowledge/')) {
+    if (!file.startsWith('.aibert/project-knowledge/')) {
       for (const { term, replacement } of FORBIDDEN_AGENT_TOOL_IDENTIFIERS) {
         if (!line.includes(term)) continue;
         if (isAllowedLegacyAgentToolIdentifier(file, line, term)) continue;
@@ -193,4 +210,4 @@ if (localeViolations.length > 0) {
   process.exit(1);
 }
 
-console.log('✅ [brand-terminology-guard] PASS — no forbidden brand spellings, locales use {{appName}}');
+console.log('✅ [brand-terminology-guard] PASS — no forbidden brand paths or spellings, locales use {{appName}}');

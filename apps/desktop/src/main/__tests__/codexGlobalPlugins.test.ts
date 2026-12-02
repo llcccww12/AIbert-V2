@@ -4,7 +4,7 @@ import { promises as fs } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { parse as parseToml } from 'smol-toml';
 import yaml from 'js-yaml';
-import type { CapabilityRoutingPolicy } from '@cindy/maker-core';
+import type { CapabilityRoutingPolicy } from '@aibert/maker-core';
 
 import {
   codexGlobalPluginsPaths,

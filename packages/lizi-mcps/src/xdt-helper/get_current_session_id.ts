@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
 import { errorPayload, okPayload } from './_payload.js';
 
@@ -28,7 +28,7 @@ export function registerGetCurrentSessionIdTool(
 ): void {
   registry.register({
     name: 'get_current_session_id',
-    category: 'cindy',
+    category: 'aibert',
     description: DESCRIPTION,
     inputShape: {},
     handler: async () => {

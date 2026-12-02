@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { RemoteDesktopLease } from '@cindy/device-link';
+import type { RemoteDesktopLease } from '@aibert/device-link';
 import { RemoteDesktopController, type DesktopControllerDeps } from '../controller';
 
 function fixture() {

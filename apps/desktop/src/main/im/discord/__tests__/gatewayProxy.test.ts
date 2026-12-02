@@ -5,7 +5,7 @@ import type { Duplex } from 'node:stream';
 import tls from 'node:tls';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { WebSocketServer, type WebSocket } from 'ws';
-import type { DiscordHistoryMessage } from '@cindy/im';
+import type { DiscordHistoryMessage } from '@aibert/im';
 
 import {
   createLoopbackCertificate,
@@ -43,9 +43,9 @@ vi.mock('../../wechat/WechatIM', () => ({
   WECHAT_AUTH_BASE_URL: '',
 }));
 vi.mock('../../../imageCacheStore.desktop', () => ({ resolveSafe: vi.fn() }));
-vi.mock('../../../cindy-media/blobStore.desktop', () => ({ resolveSafe: vi.fn() }));
-vi.mock('../../../cindy-media/integrationCache', () => ({ integrationCacheGet: vi.fn(), integrationCachePut: vi.fn() }));
-vi.mock('../../../cindy-media/ledger', () => ({ pinBlob: vi.fn() }));
+vi.mock('../../../local-media/blobStore.desktop', () => ({ resolveSafe: vi.fn() }));
+vi.mock('../../../local-media/integrationCache', () => ({ integrationCacheGet: vi.fn(), integrationCachePut: vi.fn() }));
+vi.mock('../../../local-media/ledger', () => ({ pinBlob: vi.fn() }));
 
 vi.mock('../../ownerScopedStorage', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../ownerScopedStorage')>(),

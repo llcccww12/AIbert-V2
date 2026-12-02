@@ -11,7 +11,7 @@
  * An engine knows the reasoning levels of its selected model only and marks the others unknown, so
  * a model keeps the levels last seen for it until a report actually knows them again.
  */
-import { GHOST_HARNESS_MODEL_ID_MAX, GHOST_HARNESS_MODELS_MAX } from '@cindy/plugin-protocol';
+import { GHOST_HARNESS_MODEL_ID_MAX, GHOST_HARNESS_MODELS_MAX } from '@aibert/plugin-protocol';
 import { getDataOwnerLifetime, ownerScopedUserDataPath } from '../appSessionState.js';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 import { PLUGIN_ENGINE_EFFORTS, type PluginEngineEffort, type PluginEngineReportedModelDetails } from '../../shared/pluginEngines.js';

@@ -2,7 +2,7 @@ import { i18n } from '@/i18n';
 import {
   isCollaborationSession,
   type SessionCollaborationLike,
-} from '@cindy/maker-shared/session-identity';
+} from '@aibert/maker-shared/session-identity';
 
 export { isCollaborationSession };
 

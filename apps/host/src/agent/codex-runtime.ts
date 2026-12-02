@@ -3,7 +3,7 @@ import { hostBlobStore, hostMediaIngest, hostMediaJournal } from '../media-store
 import { MAKER_PUSH } from '../../../desktop/src/main/maker-ipc/channels.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { AgentDeps } from '@cindy/maker-core';
+import type { AgentDeps } from '@aibert/maker-core';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../../desktop/src/main/appSessionState.js';
 import { createCodexProxyHost } from '../../../desktop/src/main/maker-host/codex-proxy-host.js';
 import { createCodexSpawnConfig, createCodexRoutingSignature } from '../../../desktop/src/main/maker-host/codexSpawnConfigCore.js';

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 
-import type { AuthRegion } from '@cindy/auth-client';
+import type { AuthRegion } from '@aibert/auth-client';
 
 /** Local mode has no server membership, so it uses one stable synthetic owner. */
 export const LOCAL_PROFILE_DATA_OWNER_ID = 'local-v1';

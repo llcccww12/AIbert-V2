@@ -10,7 +10,7 @@ import {
   providerShareHostPeer,
   type ProviderShareOwned,
   type ProviderShareReceived,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 const state = vi.hoisted(() => ({
   authenticated: true,

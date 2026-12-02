@@ -5,7 +5,7 @@ import {
   REMOTE_INVOKE_ALLOWLIST,
   resolveRemoteInvokeTimeoutMs,
   type InvokeResultPayload,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { creationOperation } from '../../../shared/remoteSessionCreation.js';
 import { createRemoteSessionHandoff } from '../sessionHandoffRemote.js';
 import { releaseRemoteTaskActionReceipt, validateRemoteTaskActionReceipt } from '../../maker-ipc/remoteTaskActionReceipt.js';

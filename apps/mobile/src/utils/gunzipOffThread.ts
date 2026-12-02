@@ -35,7 +35,7 @@ function loadNativeGunzip(): NativeGunzip | null {
       require('expo-modules-core') as typeof import('expo-modules-core');
     const native = requireOptionalNativeModule<{
       gunzipBase64(base64: string, maxChars: number): Promise<string>;
-    }>('CindyCompression');
+    }>('AIbertCompression');
     if (typeof native?.gunzipBase64 !== 'function') return null;
     return (base64, maxChars) => native.gunzipBase64(base64, maxChars);
   } catch {

@@ -14,8 +14,8 @@ import { readRemoteDeviceFile } from '../device-link/fileAccess';
  *
  * 每个 handler 按 `remoteHostId` 双路由:空 = 本地 fs(scanner 直调,零变化);
  * 非空 = SSH remote 会话,经 RemoteFileBrowserManager 转发到远端 file-service
- * daemon(@cindy/remote-file-service),语义与本地逐字节一致(daemon 打包同一份
- * @cindy/file-browser-core)。Path traversal 两侧都在 scanner 层拦
+ * daemon(@aibert/remote-file-service),语义与本地逐字节一致(daemon 打包同一份
+ * @aibert/file-browser-core)。Path traversal 两侧都在 scanner 层拦
  * (`assertInsideWorkdir` + realpath symlink 检查)。本地 watcher 状态在
  * watcherManager;远程 watch 桥接见 remote-watch.ts。
  */
@@ -33,12 +33,12 @@ import {
   setFileBrowserCoreLoggerFactory,
   statEntry,
   writeFile,
-} from '@cindy/file-browser-core';
+} from '@aibert/file-browser-core';
 
 import { promises as fsPromises } from 'node:fs';
 import { PassThrough } from 'node:stream';
 
-import { FILE_BROWSER_REMOTE_OP_CHANNEL } from '@cindy/device-link';
+import { FILE_BROWSER_REMOTE_OP_CHANNEL } from '@aibert/device-link';
 
 import { createLogger } from '../logger.js';
 import { getRipgrepBinaryPath } from '../maker-host/runtime-configs.js';
@@ -77,7 +77,7 @@ import { statSshPreviewMetadata } from './html-preview-read.js';
 import { toWorkdirRel } from '../../shared/workdirPath.js';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { uploadChatFolder, type ChatFolderUploadArgs } from './chat-folder-transfer.js';
-import { parseSharedTaskPeer } from '@cindy/device-link';
+import { parseSharedTaskPeer } from '@aibert/device-link';
 
 const log = createLogger('file-browser/ipc');
 
@@ -430,7 +430,7 @@ export function registerFileBrowserIpc(): void {
     stat: async (args, root, relPath, signal) => {
       signal?.throwIfAborted();
       if (args.origin.kind === 'device') {
-        return deviceOpInvoke<import('@cindy/file-browser-core').FileStat>(args.origin.deviceId, {
+        return deviceOpInvoke<import('@aibert/file-browser-core').FileStat>(args.origin.deviceId, {
           op: 'stat', workdir: root, relPath,
         }, signal);
       }
@@ -1025,5 +1025,5 @@ export function registerFileBrowserIpc(): void {
   log.info('file-browser IPC registered');
 }
 
-export type { DirEntry, FileReadResult, FileStat } from '@cindy/file-browser-core';
+export type { DirEntry, FileReadResult, FileStat } from '@aibert/file-browser-core';
 export type { FileTreeEvent, FileTreeEventType } from './watcher.js';

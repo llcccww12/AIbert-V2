@@ -4,7 +4,7 @@ import { AssistantMessage } from '../../../src/renderer/components/chat/Assistan
 import { SelectionQuoteButton } from '../../../src/renderer/components/chat/SelectionQuoteButton';
 import { copyChatSelection } from '../../../src/renderer/components/chat/chatSelectionClipboard';
 import { getDraft, subscribeDraftContent } from '../../../src/renderer/lib/composerDraftStore';
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '../../../src/renderer/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '../../../src/renderer/plugin-runtime/PluginUiContributions';
 
 function Fixture({ content, multiple }: { content: string; multiple: boolean }) {
   const container = useRef<HTMLDivElement>(null);

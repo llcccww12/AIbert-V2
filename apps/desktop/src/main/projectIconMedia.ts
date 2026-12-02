@@ -1,9 +1,9 @@
 import { projectKeyComparisonKey } from '../shared/projectKeys.js';
 import sharp from 'sharp';
-import { createBlobStore } from './cindy-media/blobStore.js';
-import { createMediaIngest } from './cindy-media/ingestCore.js';
-import { createMediaRefCompensationJournal } from './cindy-media/refCompensationJournal.js';
-import { removeRefs, removeRefsExceptHash } from './cindy-media/ledger.js';
+import { createBlobStore } from './local-media/blobStore.js';
+import { createMediaIngest } from './local-media/ingestCore.js';
+import { createMediaRefCompensationJournal } from './local-media/refCompensationJournal.js';
+import { removeRefs, removeRefsExceptHash } from './local-media/ledger.js';
 import { getUserDataDir } from './userDataPath.js';
 import {
   activeOwnerScopeKey,
@@ -11,7 +11,7 @@ import {
   isAppSessionBoundaryPending,
 } from './appSessionState.js';
 import { getDbClient } from './localDb/client/current.js';
-import { isProjectImageDraft, isProjectImage } from '@cindy/maker-shared/project-alias-sync';
+import { isProjectImageDraft, isProjectImage } from '@aibert/maker-shared/project-alias-sync';
 import { throwIpcError } from './utils/ipcValidate.js';
 function mediaProjectKey(key: string): string {
   return key.startsWith('auto:')

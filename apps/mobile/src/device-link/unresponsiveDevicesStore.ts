@@ -3,19 +3,19 @@
  * ---------------------------------------------------------------------------
  * 结构照 revokedDevicesStore 模板:module 级 Set + subscribe/getSnapshot +
  * useSyncExternalStore hook,供 UI(首页设备行 failed 态、ConnectionBanner)订阅。
- * 状态机本体在 @cindy/maker-shared/device-responsiveness(纯逻辑,可单测,
+ * 状态机本体在 @aibert/maker-shared/device-responsiveness(纯逻辑,可单测,
  * desktop / mobile 控制端共享);本文件持有 module 级单例并暴露 DeviceLinkContext
  * 发送路径用的门禁 / 收尾 helper。
  */
 import { useSyncExternalStore } from 'react';
-import { DeviceLinkError, type DeviceLinkErrorCode } from '@cindy/device-link';
+import { DeviceLinkError, type DeviceLinkErrorCode } from '@aibert/device-link';
 import { revokedDevicesStore } from '@/device-link/revokedDevicesStore';
 import { localNetworkStore } from '@/device-link/localNetworkStatus';
 import {
   createDeviceResponsivenessBreaker,
   type BreakerSendSlot,
   type BreakerSettleOutcome,
-} from '@cindy/maker-shared/device-responsiveness';
+} from '@aibert/maker-shared/device-responsiveness';
 
 const unresponsive = new Set<string>();
 let snapshot: ReadonlySet<string> = new Set();
@@ -67,7 +67,7 @@ export function useUnresponsiveDevices(): ReadonlySet<string> {
 }
 
 /**
- * DEVICE_UNRESPONSIVE 尚未收编进 @cindy/device-link 的 DeviceLinkErrorCode 联合
+ * DEVICE_UNRESPONSIVE 尚未收编进 @aibert/device-link 的 DeviceLinkErrorCode 联合
  * (本改动零接触共享协议包,收编留 follow-up)。所有下游分类都按字符串匹配
  * (maker-shared 的 PERMANENT 标记 / describeRemoteError / isDeviceUnresponsiveRemoteError),
  * 不依赖联合类型,这里以 DeviceLinkError 形态抛出保持 code 字段惯例一致。

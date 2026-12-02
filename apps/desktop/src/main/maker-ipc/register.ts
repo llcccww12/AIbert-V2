@@ -1,6 +1,6 @@
 import { createSessionModelChoiceStore, finalizeAppliedSessionModelChoice, parseSessionModelChoice } from '../localDb/sessionModelChoice.js';
 import { companionMergeIds, companionSwitchOptions, registerCompanionCloudControl } from '../companion-cloud/control.js';
-import { getPluginModelPickerAgents, isPluginModelPickerRouteAvailable } from '../cindy-brain/ghostModelPicker.js';
+import { getPluginModelPickerAgents, isPluginModelPickerRouteAvailable } from '../plugin-runtime/ghostModelPicker.js';
 import { captureManualPiBillingRecovery, scheduledBillingHold } from '../scheduler-host/billingHolds.js';
 import { assertSessionTreeOwner, navigateAndRehydrateSessionTree } from './sessionTreeNavigation.js';
 import { selectMakerBroadcastTargets } from './broadcastTargets.js';
@@ -35,9 +35,9 @@ import { prepareRestoredOrcaReportAcceptance } from '../maker-host/index.js';
 import { createSessionControlRuntimeWriter } from './sessionControlRuntimeWriter.js';
 import { createLocalSessionRuntimeReader } from './localSessionRuntimeReader.js';
 import { createRuntimePluginTaskPrompt, createPrepareTaskRuntimePluginTurn, createRuntimePluginSettingsHandler, createRuntimePluginInputHooks } from './runtimePluginTaskBindings.js';
-import { RuntimePluginControlError } from '../cindy-brain/runtimeControl.js';
+import { RuntimePluginControlError } from '../plugin-runtime/runtimeControl.js';
 import { readRuntimePluginSettings, writeRuntimePluginSettings } from '../maker-host/runtime-plugin-settings.js';
-import { resolveGhostControlPointPlugin, getGhostRuntimePluginControl, composeGhostRuntimeContext, ghostTaskSystemPrompt, isPluginModelRouteAvailableNow } from '../cindy-brain/index.js';
+import { resolveGhostControlPointPlugin, getGhostRuntimePluginControl, composeGhostRuntimeContext, ghostTaskSystemPrompt, isPluginModelRouteAvailableNow } from '../plugin-runtime/index.js';
 import { registerPreferenceControlIpc } from '../app-settings/preferences.js';
 import { configureModelSettingsActions } from '../app-settings/models.js';
 import { McpSetupBridge } from './mcpSetupBridge.js';
@@ -48,8 +48,8 @@ import { assertSessionCreationCurrent, currentSessionCreationSignal, runSessionC
 import { pagePermissionGrants } from '../mcp-apps/pagePermissions.js';
 import { setPluginPageToolRunner, readPluginHostUi } from '../mcp-integrations/plugin-app-registry.js';
 import { callPluginAttachmentProvider, callPluginAttachmentTool } from '../mcp-apps/pluginAttachment.js';
-import { captureMediaRefCompensationScope } from '../cindy-media/refCompensationJournal.desktop.js';
-import { removeRefById } from '../cindy-media/ledger.js';
+import { captureMediaRefCompensationScope } from '../local-media/refCompensationJournal.desktop.js';
+import { removeRefById } from '../local-media/ledger.js';
 import { ghostToolDeclaresHandoff } from '../../shared/ghost.js';
 import { getCindyGhostsMcpDeps } from '../mcp-integrations/ghost.desktop.js';
 import { pluginAppResult } from '../mcp-apps/pluginCards.js';
@@ -57,7 +57,7 @@ import { restorePluginPageSession } from '../mcp-apps/pluginPageCall.js';
 import { getSchedulerIfInitialized, getScheduleStorageIfInitialized, resumeInterruptedScheduleRun } from '../scheduler-host/index.desktop.js';
 import { setVoiceTaskDispatch, setVoiceCallMemoryReader, setVoiceCallUserMemoryReader, setVoiceCallUserNameReader } from '../voice-conversation/taskBridge.js';
 import { getAuthState } from '../authManager.js';
-import { buildBotMemoryScopeKey, SessionCreationCleanupPendingError } from '@cindy/maker-core';
+import { buildBotMemoryScopeKey, SessionCreationCleanupPendingError } from '@aibert/maker-core';
 import { createOrcaWorkerProjectHandlers } from './orcaWorkerProjectHandlers';
 import { getTeamByWorkerSession } from '../localDb/orcaTeamStore';
 import { readWorkerProjectContext, createWorkerWorktree, rememberWorkerProject, probeWorkerProject, resolveWorkerWorktreeSourceSelection, getWorkerOwnedWorktree } from './orcaWorkerProject';
@@ -70,10 +70,10 @@ import { onBotReadStateChanged } from './botReadStateStore.js';
 import { assertBotTaskCoordination } from './botTaskCoordination.js';
 import type { BotTaskCoordination } from '../../shared/botTaskCoordination.js';
 import { openSession, setSessionOpeningModelAdmission } from '../localDb/sessionOpening.js';
-import type { OrcaMcpDeps } from '@cindy/mcps';
+import type { OrcaMcpDeps } from '@aibert/mcps';
 import { createPluginTaskReviewResolver } from './pluginTaskReviewContext.js';
 import { createOrcaWorkerApprovalContext, readOrcaWorkerApprovalInput, type OrcaWorkerApprovalContext } from './orcaWorkerApprovalContext.js';
-import { createPluginTargetReviewLoader } from '../cindy-brain/pluginTargetReview.js';
+import { createPluginTargetReviewLoader } from '../plugin-runtime/pluginTargetReview.js';
 import { isPluginTaskPermissionAllowed, assertPluginTaskResult, createPluginTaskService, PluginTaskError, type PluginTaskService } from './pluginTaskService.js';
 import {
   applyPluginTaskModelRoute,
@@ -118,14 +118,14 @@ import {
   pluginTaskAuthorizationRevision,
   preparePluginInvocation,
   acceptPluginInvocation,
-} from '../cindy-brain/index.js';
+} from '../plugin-runtime/index.js';
 import { listPluginTargetCandidates, resolvePluginSessionTarget, resolvePluginTargetSession } from './pluginTargetCandidates.js';
 import { assertPluginObservableTask, listPluginObserveTasks } from './pluginObserveTasks.js';
 import { openPluginSession } from './pluginSessionNavigation.js';
 import { selectSessionWithCount } from '../localDb/sessionQueries.js';
 import { createPluginCompanionHost } from './pluginCompanionHost.js';
 import { createPluginTargetStore } from './pluginTargetStore.js';
-import { collectPluginAttachmentPayloadTexts, withPluginMessageAttachments } from '../cindy-media/pluginMessageAttachments.js';
+import { collectPluginAttachmentPayloadTexts, withPluginMessageAttachments } from '../local-media/pluginMessageAttachments.js';
 import { isPluginTaskPermissionMode, type PluginTaskRoute, type PluginTaskRequest, type PluginTaskView } from '../../shared/pluginTasks.js';
 import { buildPluginMessage } from '../../shared/pluginMessage.js';
 import { createHash as pluginTaskConfigHash } from 'node:crypto';
@@ -150,7 +150,7 @@ import { configureLocalMachineActivity, readLocalMachineStatus } from '../machin
 import { getHostSourceDevice, getRemoteLinkCloseEpoch, getSelfDeviceId, onRemotePushChannel, remoteBackgroundInvoke, remoteInvoke as invokeBotPeer, setRemoteInputPeerReadyListener } from '../device-link/index.js';
 import { getAppCapabilities } from '../appCapabilities.js';
 import { readDeviceProviderCatalog, readDeviceProviderViews, readRemotePluginEngines, readRemoteProviderRoute, resolveDeviceHandoffWindow, type DeviceProviderCatalogRead } from '../remote-agent/controller/deviceCatalog.js';
-import { setPluginModelPickerPluginEnginesProvider } from '../cindy-brain/ghostModelPicker.js';
+import { setPluginModelPickerPluginEnginesProvider } from '../plugin-runtime/ghostModelPicker.js';
 import { checkDeviceRoute } from '../remote-agent/controller/deviceRouteCheck.js';
 import { cancelPendingRemoteStart, takeStoppedSharedReconnectOffer, withSharedReconnectHandoff, withSharedReconnectOfferCapture } from '../remote-agent/controller/startRemote.js';
 import { createNativeHistoryRelocator } from '../remote-agent/controller/relocateNativeHistory.js';
@@ -276,7 +276,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import {
   toSessionDispatchOutcome, verifyPiResponsesCompletion, PI_CACHE_RECOVERY_EXPECTATION, AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT,
   INHERITED_CAPABILITY_SELECTION, MAIN_OWNED_SEND_CONTEXT, ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS, TurnDispatchRejectedError,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { AUTO_REVIEW_DELEGATED_CONTINUATION, readAutoReviewUserText, restoreAutoReviewSteerIntent, restoreAutoReviewUserIntent } from './autoReviewUserIntent.js';
 import { redactEventForRenderer } from './rendererEventRedaction.js';
 import { getPluginEngineHandoffWindow } from '../maker-host/pluginEngineModelCache.js';
@@ -285,7 +285,7 @@ import { pluginEngineRemoteUse, setPluginEngineRemoteUse } from '../maker-host/p
 import { onPluginEnginePrefsChanged, readPluginEnginePrefs, updatePluginEnginePrefs } from '../maker-host/plugin-engine-prefs-store.js';
 import { admitDispatchedPluginEngineTarget, admitPluginEngineSession, admitPluginEngineSwitchTarget } from './pluginEngineSessionAdmission.js';
 import { configureForkTargetAdmission } from '../maker-orchestration/fork-request.js';
-import { getPluginHarnessRegistry } from '../cindy-brain/pluginHarnesses.js';
+import { getPluginHarnessRegistry } from '../plugin-runtime/pluginHarnesses.js';
 import {
   isPluginEngineKind,
   parseOfferedPluginEngines,
@@ -312,7 +312,7 @@ import type {
   SessionSendOptions,
   SessionSendResult,
   UserMessage,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import {
   effectiveSourceIdForModel,
   isModelSelectableForNewRoute,
@@ -324,20 +324,20 @@ import {
   storedCustomProviderId,
   isOrganizationManagedProvider,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import { createId } from '@paralleldrive/cuid2';
-import { normalizeOrcaWorkerLabel } from '@cindy/maker-shared/orca-team';
-import { ASYNC_QUESTION_ANSWERED_CLIENT_ID_PREFIX } from '@cindy/maker-shared/interaction';
-import { permissionModeOrAsk } from '@cindy/maker-shared/permission-mode';
+import { normalizeOrcaWorkerLabel } from '@aibert/maker-shared/orca-team';
+import { ASYNC_QUESTION_ANSWERED_CLIENT_ID_PREFIX } from '@aibert/maker-shared/interaction';
+import { permissionModeOrAsk } from '@aibert/maker-shared/permission-mode';
 import {
   isProductTurnCompletionTailEvent,
   isTurnContinuationBoundaryEvent,
-} from '@cindy/maker-shared/turn-continuation';
+} from '@aibert/maker-shared/turn-continuation';
 import {
   DL_SESSION_REFERENCE_CAPABILITY_CHANNEL,
   readInputDeliveryClientIds,
   readUnsentInputMutation,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { and, asc, desc, eq, gte, inArray, isNull, like, lt, ne, or, sql } from 'drizzle-orm';
 import {
   applyScheduledModelSelection,
@@ -434,7 +434,7 @@ import {
 import {
   initGhostGrantConfirmBridge,
   type GhostGrantConfirmInteractionSnapshot,
-} from '../cindy-brain/ghostGrantConfirmBridge.js';
+} from '../plugin-runtime/ghostGrantConfirmBridge.js';
 import { createFeishuDesktopConfirmNotifier } from '../im/desktopConfirmNoticeWiring.js';
 import { buildInputHandoffNoticeText, desktopConfirmSubject, ghostGrantConfirmSubject } from '../im/desktopConfirmNotice.js';
 import { sendInputHandoffChannelNotice, notifyInputHandoffOnce, forgetInputHandoffNotice } from '../im/shared/inputHandoffChannelNotice.js';
@@ -447,17 +447,17 @@ import {
   projectPendingInteractionsForRemote,
   type GhostSetupInteractionResponseTarget,
   type GhostSetupInteractionSnapshot,
-} from '../cindy-brain/ghostSetupInteractionBridge.js';
-import { getGhostSetupCoordinator, initGhostSetupCoordinator } from '../cindy-brain/ghostSetupCoordinator.js';
-import { classifyGhostVisibility } from '../cindy-brain/ghostVisibility.desktop.js';
-import { resolveSafe as resolveCindyMediaUrl, supportedMime as isCindyMediaMime } from '../cindy-media/blobStore.desktop.js';
+} from '../plugin-runtime/ghostSetupInteractionBridge.js';
+import { getGhostSetupCoordinator, initGhostSetupCoordinator } from '../plugin-runtime/ghostSetupCoordinator.js';
+import { classifyGhostVisibility } from '../plugin-runtime/ghostVisibility.desktop.js';
+import { resolveSafe as resolveCindyMediaUrl, supportedMime as isCindyMediaMime } from '../local-media/blobStore.desktop.js';
 import { companionAvatarCache } from '../companion-cloud/avatarCacheHost.js';
-import { ingestMedia } from '../cindy-media/ingest.js';
-import { removeRefs as removeMediaRefs } from '../cindy-media/ledger.js';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
-import { toolNotFoundMessage } from '../cindy-brain/pipeDispatcher.js';
-import { getGhostSetupChangeBus } from '../cindy-brain/ghostSetupChangeBus.js';
-import { isGhostDisabledForWorkdir } from '../cindy-brain/ghostWorkdirPrefs.js';
+import { ingestMedia } from '../local-media/ingest.js';
+import { removeRefs as removeMediaRefs } from '../local-media/ledger.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
+import { toolNotFoundMessage } from '../plugin-runtime/pipeDispatcher.js';
+import { getGhostSetupChangeBus } from '../plugin-runtime/ghostSetupChangeBus.js';
+import { isGhostDisabledForWorkdir } from '../plugin-runtime/ghostWorkdirPrefs.js';
 import {
   executeGhostSetupAction,
   executeGhostSetupInlineAction,
@@ -471,7 +471,7 @@ import {
   getGhostSetupAssessment,
   remotePluginSettings,
   isGhostAvailableForActiveSession,
-} from '../cindy-brain/index.js';
+} from '../plugin-runtime/index.js';
 import {
   hasDeliveryNamespace,
   installedGhostStoragePart,
@@ -565,14 +565,14 @@ import {
   supportsAtProjectAgentResources,
 } from './atAgentCatalog.js';
 import * as imageCacheStore from '../imageCacheStore.desktop.js';
-import * as cindyChatAttachments from '../cindy-media/chatAttachments.js';
+import * as cindyChatAttachments from '../local-media/chatAttachments.js';
 import { materializeSshRemoteMedia } from '../file-browser/ssh-media.js';
-import { readGeneratedImageFile, MAX_GENERATED_IMAGE_BYTES } from '../cindy-media/generatedMedia.js';
-import { createDesktopGeneratedImageDelivery } from '../cindy-media/generatedImageDelivery.desktop.js';
+import { readGeneratedImageFile, MAX_GENERATED_IMAGE_BYTES } from '../local-media/generatedMedia.js';
+import { createDesktopGeneratedImageDelivery } from '../local-media/generatedImageDelivery.desktop.js';
 import { authorizeSharedTaskHistory, liveSharedTaskTarget } from '../remote-agent/controller/providerShareTaskLocation.js';
 import { findReceivedShare, parseProviderShareAgentDeviceId, providerShareAccessEpoch, providerShareReceivedChangeSequence, resolveRemoteAgentTarget, resolveRemoteAgentTargetWhenReady } from '../device-link/providerShareGuest.js';
 import { readReceivedProviderShareQuota } from '../device-link/providerShareRuntime.js';
-import { setGeneratedImageRecovery } from '../cindy-media/generatedImageRecovery.js';
+import { setGeneratedImageRecovery } from '../local-media/generatedImageRecovery.js';
 import {
   getCurrentDbClientSnapshot,
   getDbClient,
@@ -762,7 +762,7 @@ import {
   cindyAutoRouteToFollow,
   followMovedCindyAutoRoutes,
   stagedCindyAutoSwitch,
-} from './cindyAutoRouteFollow.js';
+} from './aibertAutoRouteFollow.js';
 import { readEffectiveBotModelChain, readEffectiveBotModelSelection, setBotModelGroupPreview } from '../maker-host/bot-model-chain-settings-store.js';
 import {
   isOrcaWorkerPermissionMode,
@@ -811,7 +811,7 @@ import {
   type BotDirectMessageService,
 } from './botDirectMessageService.js';
 import { createBotGroupChatService, settleBotGroupLaneTerminal, type BotGroupChatService, type BotGroupChatServiceDeps, type BotGroupLaneTerminal } from './botGroupChatService.js';
-import { formatTaskTopicTitle, normalizeAutoTitle } from '@cindy/maker-shared/session-title';
+import { formatTaskTopicTitle, normalizeAutoTitle } from '@aibert/maker-shared/session-title';
 import { settleClosedBotGroupTurn, settleUndispatchedBotGroupTurn } from './botGroupRuntimeFailure.js';
 import { isRetiredGroupWelcomeInput, withChatServer } from './chatServer.js';
 import { withBotGroupUiMock } from './botGroupUiMock.js';
@@ -1072,19 +1072,19 @@ import {
 } from '../maker-host/pi-package-mutation-grant.js';
 import { onCodexAutoResetRestored, readXaiSubscriptionUsageSnapshotForDeviceLink, readClaudeSubscriptionUsageSnapshotForDeviceLink, readCodexAccountUsageSnapshotWithWebRefresh, readCodexRateLimitsForHost } from './usage.js';
 import { requireEnum, requireObject, throwIpcError } from '../utils/ipcValidate.js';
-import { applyPersistedCindyMakeMarker } from './cindyMakeSessionStart.js';
+import { applyPersistedCindyMakeMarker } from './aibertMakeSessionStart.js';
 import { createLocalRouteAdmission } from './localRouteAdmission.js';
-import { assertCindyMakeEnabled, assertCindyMakeSessionAvailable } from '../cindy-make/featureGate.js';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../shared/cindyMakeSession.js';
-import { cindyMakeManager } from '../cindy-make/manager.js';
-import { assertCindyMakeWorkspace, withCindyMakeProjectUse } from '../cindy-make/projectAccess.js';
-import { isCindyMakeWorktreePath, isCindyMakeManagedWorktreePath } from '../cindy-make/sourcePaths.js';
-import { assertCindyMakeTaskReady, configureCindyMakeTaskSender, CINDY_MAKE_TASK_DISPATCH } from '../cindy-make/taskRuntime.js';
+import { assertCindyMakeEnabled, assertCindyMakeSessionAvailable } from '../personal-build/featureGate.js';
+import { CINDY_MAKE_SESSION_SOURCE } from '../../shared/aibertMakeSession.js';
+import { cindyMakeManager } from '../personal-build/manager.js';
+import { assertCindyMakeWorkspace, withCindyMakeProjectUse } from '../personal-build/projectAccess.js';
+import { isCindyMakeWorktreePath, isCindyMakeManagedWorktreePath } from '../personal-build/sourcePaths.js';
+import { assertCindyMakeTaskReady, configureCindyMakeTaskSender, CINDY_MAKE_TASK_DISPATCH } from '../personal-build/taskRuntime.js';
 import {
   finishUpstreamMergeTurn,
   interruptUpstreamMergeTurn,
   prepareUpstreamMergeTurn,
-} from '../cindy-make/upstreamMergeRuntime.js';
+} from '../personal-build/upstreamMergeRuntime.js';
 import { isIpcError, type IpcErrorCode } from '../../shared/ipc-errors.js';
 import { piPackageCommandDiagnostic } from '../maker-host/pi-package-diagnostic.js';
 import {
@@ -1329,8 +1329,8 @@ import {
   companionCloudReceiveVersion,
   parseCompanionCloudRemoteActionResult,
   parseCompanionCloudRemoteTargets,
-} from '@cindy/device-link';
-import { INPUT_HANDOFF_LOCAL_CHANNEL, INPUT_HANDOFF_LOCAL_PICTURE_CHANNEL, INPUT_HANDOFF_LOCAL_RAISE_CHANNEL, type InputHandoffHolder, type InputHandoffSnapshot } from '@cindy/device-link';
+} from '@aibert/device-link';
+import { INPUT_HANDOFF_LOCAL_CHANNEL, INPUT_HANDOFF_LOCAL_PICTURE_CHANNEL, INPUT_HANDOFF_LOCAL_RAISE_CHANNEL, type InputHandoffHolder, type InputHandoffSnapshot } from '@aibert/device-link';
 import { getInputHandoffService, initInputHandoffService } from '../input-handoff/service.js';
 import { closeInputHandoffAskpass, initInputHandoffAskpass } from '../input-handoff/askpass/index.js';
 import { resolveGithubAuthRecovery } from '../input-handoff/askpass/githubRecoveryHost.js';
@@ -1374,7 +1374,7 @@ import {
   prependHandoffToUserMessage,
   type HandoffWireMessage,
 } from './agentHandoff.js';
-import { captureMessageDispatchRoute, messageSourceSenderFromMeta, readMessageSourcePluginRelay, sanitizeSourceName, type MessageSourcePluginReply } from '@cindy/maker-shared/message-source';
+import { captureMessageDispatchRoute, messageSourceSenderFromMeta, readMessageSourcePluginRelay, sanitizeSourceName, type MessageSourcePluginReply } from '@aibert/maker-shared/message-source';
 import { registerSessionHandoffIpc, type SessionHandoffControlDeps } from './sessionHandoffIpc.js';
 import { verifyTaskActionReceiptRemotely } from './remoteTaskActionReceipt.js';
 import {
@@ -1383,8 +1383,8 @@ import {
   takeOverLocalAgentVisibleSession,
 } from '../local-agent/visibleSessions.js';
 import { resolveLocalAgentClaudeSessionId } from '../local-agent/runtime.js';
-import { ingestChatImageFromPath } from '../cindy-media/chatAttachments.js';
-import { INPUT_HANDOFF_ENDED_PREFIX, UI_ACTION_TRIGGER_PREFIX, CONTINUE_AFTER_APP_EXIT_PROMPT } from '@cindy/maker-shared/synthetic-trigger';
+import { ingestChatImageFromPath } from '../local-media/chatAttachments.js';
+import { INPUT_HANDOFF_ENDED_PREFIX, UI_ACTION_TRIGGER_PREFIX, CONTINUE_AFTER_APP_EXIT_PROMPT } from '@aibert/maker-shared/synthetic-trigger';
 import {
   createContextOverflowRollover,
   canContinueContextRecovery,
@@ -1425,7 +1425,7 @@ import {
   subscriptionPoolAccountUsageLimit,
   type AccountUsageLimit,
 } from '../usage/accountUsageLimit.js';
-import { parseGeminiInputRateLimit } from '@cindy/maker-shared/error-redaction';
+import { parseGeminiInputRateLimit } from '@aibert/maker-shared/error-redaction';
 import { UsageLimitAutoResume } from './usageLimitAutoResume.js';
 import { createUsageLimitRecoveryStore, type SavedUsageLimitWait } from './usageLimitRecoveryStore.js';
 import { type MakerSessionCreateOpts, createSessionStderrOptions, isSessionRunningError } from './sessionRequest.js';
@@ -1515,7 +1515,7 @@ import {
 } from '../maker-host/provider-model-auto-refresh.js';
 import { setProviderUpstreamErrorBroadcaster, setProviderUpstreamHealthCapture, setProviderUpstreamSuccessObserver } from '../maker-host/provider-upstream-error-observer.js';
 import { captureOpenAiGroupApiResponse, captureOpenAiGroupDirectRecovery, isOpenAiGroupApiAccount } from '../provider-group/localOpenAiAccounts.js';
-import { readProviderBillingCode } from '@cindy/maker-shared/error-redaction';
+import { readProviderBillingCode } from '@aibert/maker-shared/error-redaction';
 import { isOpenAiApiEndpoint } from '../../shared/openAiAccountGroup.js';
 import { matchesCustomProviderBearer } from '../maker-host/provider-route.js';
 import {
@@ -1753,7 +1753,7 @@ import {
   type MainOwnedInputBoundaryStamp,
 } from './mobileClientPromptNote.js';
 import { buildWireMessageSourceNote, readWireSourceDevice } from './messageSourceNote.js';
-import { resolveAgentSendToSessionHint, type AgentSendToSessionHint } from '@cindy/maker-shared/agent-input-projection';
+import { resolveAgentSendToSessionHint, type AgentSendToSessionHint } from '@aibert/maker-shared/agent-input-projection';
 import { getMainClassicalStyle, getResolvedMainLocale } from '../i18n.desktop.js';
 import {
   buildUiLanguageErrorNote,
@@ -1820,15 +1820,15 @@ import {
   getFocusedGhostSessionId,
   notifyGhostSessionEvent,
   getInstalledGhostName,
-} from '../cindy-brain/index.js';
+} from '../plugin-runtime/index.js';
 import {
   clampPluginTaskPermissionMode,
   setPluginTaskConfigValidator,
   writePluginTaskConfig,
   readGhostErrandSessionId,
   writeGhostErrandSessionId,
-} from '../cindy-brain/pluginTaskPrefsStore.js';
-import { isGhostPickedDir } from '../cindy-brain/pickGrantsStore.js';
+} from '../plugin-runtime/pluginTaskPrefsStore.js';
+import { isGhostPickedDir } from '../plugin-runtime/pickGrantsStore.js';
 import { createSessionExecutionResolver, resolveSessionExecutionSelection, SessionModelUnavailableError } from './sessionExecutionSelection.js';
 import { createGhostAgentTurnRunner, createLocalGhostSessionAdmission } from './ghostAgentTurnRunner.js';
 import { createGhostErrandRunner } from './ghostErrandRunner.js';
@@ -2765,9 +2765,9 @@ function memorySettingsWire() {
  * runMemoryChangeWithCodexRestart。
  */
 /**
- * Maker Memory 开关翻转后的 codex bridge 失效 (review R1 P2)。cindy_memory
+ * Maker Memory 开关翻转后的 codex bridge 失效 (review R1 P2)。aibert_memory
  * provider 的 isEnabled 在 bridge 启动时冻结 (codexEnvironment doStart 快照
- * provider 集合), 不重建的话老 bridge 缺/多 cindy_memory server — 远端 CC
+ * provider 集合), 不重建的话老 bridge 缺/多 aibert_memory server — 远端 CC
  * 会出现 prompt 注入了 memory rules 但工具面没有 server 的失配, codex 远端
  * 漂移判定永不收敛。与 contacts / 全局插件开关同机制:best-effort shutdown,
  * 下一次使用 lazy 重建出与新开关一致的 bridge;远端失效与重注入由
@@ -2879,7 +2879,7 @@ function markTurnEndedAfterPersistDrain(
 }
 
 // ─── Orca collab service holder ───────────────────────────────────────────
-// 让其它 main 模块(典型: mcp-integrations/mcp-providers 的 cindy_helper
+// 让其它 main 模块(典型: mcp-integrations/mcp-providers 的 aibert_helper
 // control deps)能 deferred 拿到 Orca / handoff 业务函数引用。
 //
 // 时序: maker-host 在 app 启动早期就构造 mcp-providers (那时 holder 还是 null
@@ -3076,7 +3076,7 @@ interface OrcaCollabService {
       agentDeviceId?: string | null;
       model?: string;
       providerId?: string | null;
-      effort?: import('@cindy/maker-core').Effort;
+      effort?: import('@aibert/maker-core').Effort;
       fastMode?: boolean | 'ultrafast';
       permissionMode?: PermissionMode;
     };
@@ -3340,7 +3340,7 @@ interface OrcaCollabService {
       agentDeviceId?: string | null;
       model?: string;
       providerId?: string | null;
-      effort?: import('@cindy/maker-core').Effort;
+      effort?: import('@aibert/maker-core').Effort;
       fastMode?: boolean | 'ultrafast';
     };
   }) => Promise<
@@ -9007,7 +9007,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   // without caching so a later retry can recover.
   /**
    * project-knowledge inject 共用逻辑：CREATE_SESSION adapter + SEND lazy-create 都用。
-   * 自动开启——任何 session 创建都会尝试读 cwd 下 .cindy/project-knowledge/，存在就注入；
+   * 自动开启——任何 session 创建都会尝试读 cwd 下 .aibert/project-knowledge/，存在就注入；
    * 不再依赖 renderer 显式开关。tryInjectProjectContext silently fallback——目录缺失 / 文件
    * 读失败都走 injected:false 分支，不抛错也不阻塞 session 创建。
    * 副作用：mutate o.userPrompt（追加按需读取 TOC 的短 wrapper）；返回是否真的注入了入口。
@@ -9015,7 +9015,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   async function applyProjectContextInjection(o: CreateOpts): Promise<boolean> {
     if (!o.workingDir) return false;
     // remote session: workingDir 是远端主机上的路径。本机若恰好存在同路径且带
-    // .cindy/project-knowledge/,tryInjectProjectContext 会把**本机**的项目知识注入给
+    // .aibert/project-knowledge/,tryInjectProjectContext 会把**本机**的项目知识注入给
     // 远端 agent,污染远端仓库的回答。远端 project-context 需经远端 host 读取(后续特性),
     // 未落地前 remote session 一律跳过本地注入。注意:仅影响 remote,local 注入行为不变。
     if (o.remoteHostId) {
@@ -9733,8 +9733,8 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
         // native initialization handshake for every transferred copy, including
         // a copy chosen by the startup-failure loop. Fresh fallback removes it.
         const vendorOptions = { ...o.vendorOptions };
-        delete vendorOptions._cindyRequireNativeResume;
-        if (nativeHistoryResume || nativeRelocation?.nativeId) vendorOptions._cindyRequireNativeResume = true;
+        delete vendorOptions._aibertRequireNativeResume;
+        if (nativeHistoryResume || nativeRelocation?.nativeId) vendorOptions._aibertRequireNativeResume = true;
         o.vendorOptions = vendorOptions;
         const start = () => {
           // Provider-group fallback may have changed the route since the instructions were prepared.
@@ -10090,7 +10090,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
             });
             assertLocalAppOwner();
             // No sendToSessionHint: a local-application task mounts only the application's MCP
-            // endpoint (LOCAL_AGENT_CLIENT), never cindy_helper, so there is no route to advertise.
+            // endpoint (LOCAL_AGENT_CLIENT), never aibert_helper, so there is no route to advertise.
             wireSessionToIpc(session);
             if (opts.resumeSessionId) agentHandoffPending.consume(session.id);
             broadcastSessionCreated(session.id);
@@ -10642,7 +10642,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   /**
    * stale-bridge 谓词 (review R2 P2):bridge 的 provider 集合在启动时冻结;
    * Maker Memory 开关翻转而 codex busy 时, bridge 重建被
-   * DeferredCodexRestartService 推迟, 窗口内活跃 bridge 缺 cindy_memory。
+   * DeferredCodexRestartService 推迟, 窗口内活跃 bridge 缺 aibert_memory。
    * 远端链路 (per-session flag 钳制 / drift 判定) 必须以它为准 — 否则
    * prompt 注入与工具面失配、drift 追一个注不进去的 server 永不收敛。
    * 无活跃 bridge 时返回 false (接下来的 lazy 重建会产出与 manager 现值
@@ -10666,7 +10666,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     return {
       collabEnabled: getPluginRegistry().isEnabled('collab'),
       // desired 集合要跟 ensure 实际能注入的集合同源 (stale-bridge 钳制),
-      // 不能只看 manager 现值 — 否则旧 bridge 缺 cindy_memory 时 drift 永不
+      // 不能只看 manager 现值 — 否则旧 bridge 缺 aibert_memory 时 drift 永不
       // 收敛, 每次 live send 白跑完整 ensure。
       makerMemoryEnabled: remoteMakerMemoryEnabledForBridge(),
       botHelperAvailable: getActiveCodexBridgeServerNames()?.includes(REMOTE_BOT_HELPER_SERVER_NAME) ?? false,
@@ -10801,7 +10801,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
       }
     }
 
-    // codex 远端 daemon 的 MCP 注入 (cindy_orca / orca_worker_bridge 等经 SSH
+    // codex 远端 daemon 的 MCP 注入 (aibert_orca / orca_worker_bridge 等经 SSH
     // remote-forward 直连本机 HTTP bridge):转发 / config.toml / daemon env
     // 就绪必须先于 transport 创建 (daemon discover/bootstrap)。best-effort —
     // 失败时 session 按"远端无 MCP"放行,与历史行为一致;协同类工具此时不可用。
@@ -10827,7 +10827,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
           // collab 全局禁用 (Tier 4) 时按清理路径剥远端受管段 — bridge
           // 名单不反映开关 (codex-connector R20 P2)。
           isCollabEnabled: () => getPluginRegistry().isEnabled('collab'),
-          // Maker Memory 全局开着时把 cindy_memory 一并注入远端 daemon config。
+          // Maker Memory 全局开着时把 aibert_memory 一并注入远端 daemon config。
           isMakerMemoryEnabled: () => maker.makerMemory?.isEnabled() ?? false,
         });
         assertSessionCreationCurrent();
@@ -11027,7 +11027,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   registerMakerSessionCreateHandler<Session>(makerSessionRegistry, {
     // CREATE_SESSION 同样先走 remote ensure:remote draft (尤其 collab
     // lead) 的 SSH 重连 / agent 安装 / codex daemon MCP 注入必须先于
-    // bootstrap, 否则 lead 首个 turn 没有 cindy_orca, 与 orca 架构文档的
+    // bootstrap, 否则 lead 首个 turn 没有 aibert_orca, 与 orca 架构文档的
     // "session start/resume 前置" 契约不符。本地会话 ensure 内部直接返回。
     creationOwner: getDbClient,
     closeCancelledSession: async session => { await maker.closeSessionIfCurrent(session); },
@@ -14614,7 +14614,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     if (!result.ok) throw new Error(`Input handoff continuation not accepted: ${result.errorCode}`);
   };
 
-  // 远程执行器（cindy_exec）工作类后台命令自然退出时自动续跑：走统一排队通道（空闲时立刻拉起，
+  // 远程执行器（aibert_exec）工作类后台命令自然退出时自动续跑：走统一排队通道（空闲时立刻拉起，
   // 忙时排队并支持模型已用 BashOutput 读到完成态时撤回），保留目标会话原 planMode 与权限档。
   setRemoteExecBackgroundContinuation({
     dispatch: async ({ sessionId, clientId, message, assertDispatchCurrent }) => {
@@ -17584,7 +17584,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     };
   dispatchInterAgentMessageHolder = dispatchOrEnqueueOrcaInterAgentMessage;
 
-  // Agent 选择的排队行插话 / 排序(cindy_orca 与 cindy_helper 共用)。
+  // Agent 选择的排队行插话 / 排序(aibert_orca 与 aibert_helper 共用)。
   const { steerStoredControlMessage, moveStoredControlMessage } = createQueueReorderAdapter({
     getLiveSession: (sessionId) => maker.getSession(sessionId),
     hasSendToSessionLock: (sessionId) => sendToSessionLocks.has(sessionId),
@@ -19559,7 +19559,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   };
 
   // ─── 把 internal 业务函数发布到 module-level holder ────────────────────
-  // mcp-providers.ts 的 cindy_helper control deps 通过
+  // mcp-providers.ts 的 aibert_helper control deps 通过
   // tryGetOrcaCollabService() 拿到这些函数引用, 让 MCP tool
   // 走与 IPC handler 完全相同的业务路径。
   const orcaWorkerApproval = createOrcaWorkerApprovalContext({
@@ -21076,7 +21076,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
   }, async (sessionId, serverId, toolName, args, originDescription, toolDefinition) => {
     const session = maker.getSession(sessionId);
     if (!session) return { verdict: 'ask', unavailable: true };
-    const { toolAutoReviewAction } = await import('@cindy/maker-core');
+    const { toolAutoReviewAction } = await import('@aibert/maker-core');
     const result = await session.reviewHostPermissionAction(toolAutoReviewAction(
       `mcp__${serverId}__${toolName}`, args,
       originDescription ?? ('Request origin: an MCP App page tools/call, not an agent-generated tool call. '+
@@ -25189,7 +25189,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     // 主进程弹原生保存对话框选落盘位置(renderer 只发起,不碰文件系统)。
     const parent =
       BrowserWindow.fromWebContents(e.sender) ?? BrowserWindow.getFocusedWindow() ?? undefined;
-    const defaultPath = path.join(app.getPath('documents'), 'cindy-session.html');
+    const defaultPath = path.join(app.getPath('documents'), 'aibert-session.html');
     const picked = await dialog.showSaveDialog(parent!, {
       title: t('ccAgent.sidebar.sessionMenu.exportHtml'),
       defaultPath,

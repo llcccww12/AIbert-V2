@@ -6,7 +6,7 @@ import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer.js
 import { createByokRuntime } from './byokRuntime.js';
 import { broadcastReferenceModelPricing } from '../usage/referenceModelPricing.js';
 import { app, BrowserWindow, ipcMain } from 'electron';
-import { isProviderDisabled } from '@cindy/model-providers';
+import { isProviderDisabled } from '@aibert/model-providers';
 
 import { createLogger } from '../logger.js';
 import * as authManager from '../authManager.js';
@@ -59,7 +59,7 @@ import {
   withModelsSyncOverallDeadline,
   waitForModelsSyncRefresh,
 } from './modelsSyncRefresh.js';
-import { getGhostSetupChangeBus } from '../cindy-brain/ghostSetupChangeBus.js';
+import { getGhostSetupChangeBus } from '../plugin-runtime/ghostSetupChangeBus.js';
 import { hasAuthSessionIdentityChanged } from './authSessionIdentity.js';
 import {
   listExecutableMediaModels,

@@ -11,7 +11,6 @@ import { usePaneViewport } from '@/platform/AdaptiveWindowContext';
 import {
   Alert,
   AppState,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -33,7 +32,7 @@ import {
 } from '@/analytics/analyticsConsentStore';
 import { initMobileTapdb, setTapdbUser, stopMobileTapdbReporting } from '@/analytics/mobileTapdb';
 import { hasPrivacyConsent } from '@/update/updateConsentGate';
-import { CLASSICAL_REPLY_STYLES, isClassicalReplyStyle } from '@cindy/maker-shared/classical-reply';
+import { CLASSICAL_REPLY_STYLES, isClassicalReplyStyle } from '@aibert/maker-shared/classical-reply';
 import { SUPPORTED_LOCALES, type LocalePreference } from '@/i18n';
 import { isClassicalLocale, type ClassicalLocale } from '@/i18n/locale';
 import { useLocale } from '@/i18n/useLocale';
@@ -60,8 +59,7 @@ import {
   IS_TESTFLIGHT_BUILD,
   REVIEW_MODE,
 } from '@/config/env';
-import { LEGAL_LINKS } from '@/config/legalLinks';
-import { MOBILE_ALBERT_BRAND, MOBILE_BRAND_NAME } from '@/config/branding';
+import { MOBILE_SOURCE_PREVIEW, MOBILE_BRAND_NAME } from '@/config/branding';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { buildMobileDeviceName } from '@/device-link/mobileDeviceIdentity';
 import { formatRemoteError } from '@/device-link/remoteStatus';
@@ -132,6 +130,7 @@ type UpdatePhase = 'idle' | 'checking' | 'downloading' | 'uptodate' | 'error';
 // 显示语言选项:「跟随系统」在前,英语作为第一个显式语言,其余语言按支持列表顺序排列;
 // 文言等古典版本在菜单里合为一项放最后,选中后下方出现简繁与文风两行。
 // 简体中文 / 繁體中文界面不占额外选项,只在下方多出一行「AI 作答文风」。
+const LEGAL_DETAILS_PENDING = '待AIbert工程师填写';
 const CLASSICAL_OPTION = 'classical';
 type LanguageOption = LocalePreference | typeof CLASSICAL_OPTION;
 const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
@@ -371,14 +370,6 @@ export default function SettingsScreen() {
       cancelled = true;
     };
   }, [auth.getAccountDeletionAvailability, auth.isAuthenticated]);
-
-  const openPrivacyPolicy = useCallback(() => {
-    void Linking.openURL(LEGAL_LINKS.privacyPolicy).catch(() => undefined);
-  }, []);
-
-  const openUserAgreement = useCallback(() => {
-    void Linking.openURL(LEGAL_LINKS.termsOfService).catch(() => undefined);
-  }, []);
 
   const checkForUpdate = useCallback(async () => {
     // 审核模式:入口按钮已隐藏,这里再挡一层(状态由代码保证,不依赖 UI 层记得隐藏)。
@@ -680,7 +671,7 @@ export default function SettingsScreen() {
     push('/settings/voice-speaker-filter');
   }, [push]);
 
-  // 掌机模式:只有带 cindy-handheld 原生模块的 Android 包显示入口。
+  // 掌机模式:只有带 aibert-handheld 原生模块的 Android 包显示入口。
   const handheldSupported = isHandheldModeSupported();
   const handheld = useHandheldSettings();
   const openHandheldSettings = useCallback(() => {
@@ -993,9 +984,9 @@ export default function SettingsScreen() {
             testID="settings.wallpaper.open"
           />}
           <UserBubbleSettings />
-          {MOBILE_ALBERT_BRAND ? (
+          {!appIconChoice ? (
             <InfoRow label={t('settings.appearance.appIcon.label')} value={MOBILE_BRAND_NAME} />
-          ) : appIconChoice ? <AppIconSettings choice={appIconChoice} /> : null}
+          ) : <AppIconSettings choice={appIconChoice} />}
         </SettingsGroup>
 
         {/* 显示语言:默认跟随系统,手动选择即持久化 override(恢复跟随系统 = 清除 override) */}
@@ -1077,39 +1068,33 @@ export default function SettingsScreen() {
           </SettingsGroup>
         ) : null}
 
-        {/* 法律信息:正式客户端按地区显示隐私政策和用户协议;备案号仅国内版显示。
+        {/* 法律信息待填写，备案信息仅国内版显示。
             使用统计开关(合规要求关闭途径可被找到)单独成组,说明与保存失败紧接在开关下方的 footer;
             「恢复默认」再单独成组,避免 footer 被夹在开关和它之间。 */}
-        {!MOBILE_ALBERT_BRAND && <SettingsGroup title={t('settings.legal.sectionTitle')}>
-          <ActionInfoRow
-            accessibilityLabel={t('settings.legal.openPrivacyPolicy')}
-            accessibilityRole="link"
+        {!MOBILE_SOURCE_PREVIEW && <SettingsGroup title={t('settings.legal.sectionTitle')}>
+          <InfoRow
             key="privacy-policy"
             label={t('settings.legal.privacyPolicy')}
-            onPress={openPrivacyPolicy}
             testID="settings.privacyPolicy"
-            value={t('settings.legal.view')}
+            value={LEGAL_DETAILS_PENDING}
           />
-          <ActionInfoRow
-            accessibilityLabel={t('settings.legal.openUserAgreement')}
-            accessibilityRole="link"
+          <InfoRow
             key="user-agreement"
             label={t('settings.legal.userAgreement')}
-            onPress={openUserAgreement}
             testID="settings.userAgreement"
-            value={t('settings.legal.view')}
+            value={LEGAL_DETAILS_PENDING}
           />
           {AUTH_REGION === 'cn' ? (
             <InfoRow
               key="app-filing-number"
               label={t('settings.legal.appFilingNumber')}
               testID="settings.appFilingNumber"
-              value="沪ICP备11033765号-89A"
+              value={LEGAL_DETAILS_PENDING}
             />
           ) : null}
         </SettingsGroup>}
 
-        {!MOBILE_ALBERT_BRAND && <SettingsGroup
+        {!MOBILE_SOURCE_PREVIEW && <SettingsGroup
           footer={t('settings.legal.analyticsHint')}
           messages={[analyticsMessage ? { text: analyticsMessage, testID: 'settings.analyticsMessage' } : null]}
         >
@@ -1124,7 +1109,7 @@ export default function SettingsScreen() {
             value={analyticsEnabled}
           />
         </SettingsGroup>}
-        {!MOBILE_ALBERT_BRAND && analyticsCustomized ? (
+        {!MOBILE_SOURCE_PREVIEW && analyticsCustomized ? (
           <SettingsGroup>
             <ActionInfoRow
               accessibilityLabel={t('settings.legal.analyticsReset')}

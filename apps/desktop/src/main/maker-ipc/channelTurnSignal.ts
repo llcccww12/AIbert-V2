@@ -1,5 +1,5 @@
 import { hasTelegramQuestionRoute } from './telegramQuestionReply.js';
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import { createLogger } from '../logger';
 
 const log = createLogger('channel-turn');

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 
 import { readBoundedFileNoFollowSync } from '../utils/readBoundedFile.js';
 import { readModelVisibilityAdoption } from './modelVisibilityAdoption.js';

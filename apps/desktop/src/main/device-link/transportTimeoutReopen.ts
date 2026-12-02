@@ -12,7 +12,7 @@
  * relay 连接,也不会丢被控端保留的可靠 pending(它等到下一次 link-accept 续传)。
  */
 
-import { shortDeviceRef } from '@cindy/device-link';
+import { shortDeviceRef } from '@aibert/device-link';
 
 type Timer = ReturnType<typeof setTimeout>;
 

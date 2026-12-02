@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { BrowserExperienceSchema, type BrowserExperienceStore } from '@cindy/mcps';
+import { BrowserExperienceSchema, type BrowserExperienceStore } from '@aibert/mcps';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile.js';
 
 /** Bounded local observations, alongside recipes; resetSiteRecipe removes both. */

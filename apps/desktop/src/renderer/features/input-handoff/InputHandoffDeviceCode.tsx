@@ -1,7 +1,7 @@
 import { Copy, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { isInputHandoffDeviceCode, type InputHandoffSnapshot } from '@cindy/device-link';
+import { isInputHandoffDeviceCode, type InputHandoffSnapshot } from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/lib/toast';
 

@@ -27,7 +27,7 @@ Electron 内执行任务，使用原桌面装配；不自动启动 Host、不迁
 
 ## 自动验证与边界
 
-`pnpm --filter @cindy/host test` 覆盖后台身份核验、真实 loopback RPC、冻结、取消、断线、
+`pnpm --filter @aibert/host test` 覆盖后台身份核验、真实 loopback RPC、冻结、取消、断线、
 账号隔离以及未派发请求恢复。桌面相关 Vitest 验证原电脑控制、浏览器设置、权限引导和
 账号恢复行为；两端类型检查均须运行。
 

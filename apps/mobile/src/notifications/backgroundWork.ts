@@ -21,7 +21,7 @@ export function createBackgroundWorkAdapter(deps: {
   // promise settles on explicit release or the native deadline, including when
   // release wins the race with this JS task starting. Old Android builds omit it.
   if (deps.platform === 'android' && native?.waitUntilEnded) {
-    deps.registerHeadlessTask?.('CindyBackgroundWork', () => async ({ id }: { id: number }) => {
+    deps.registerHeadlessTask?.('AIbertBackgroundWork', () => async ({ id }: { id: number }) => {
       await native.waitUntilEnded!(id).catch(() => undefined);
     });
   }
@@ -50,7 +50,7 @@ export function createBackgroundWorkAdapter(deps: {
 const defaultAdapter = createBackgroundWorkAdapter({
   platform: Platform.OS,
   native: Platform.OS === 'ios' || Platform.OS === 'android'
-    ? requireOptionalNativeModule<NativeBackgroundWork>('CindyBackgroundWork')
+    ? requireOptionalNativeModule<NativeBackgroundWork>('AIbertBackgroundWork')
     : null,
   registerHeadlessTask: (taskKey, taskProvider) => AppRegistry.registerHeadlessTask(taskKey, taskProvider),
 });

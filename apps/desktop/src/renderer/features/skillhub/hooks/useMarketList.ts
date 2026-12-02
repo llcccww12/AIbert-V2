@@ -694,6 +694,7 @@ const EMPTY_CATEGORY_STATE: CategoryListState = { categories: [], totalCount: 0,
 interface ScopedCategoryListState {
   owner: DataOwnerGeneration;
   scope: SkillhubCatalogScope;
+  accountId?: string | null;
   value: CategoryListState;
 }
 
@@ -701,45 +702,46 @@ interface ScopedCategoryListState {
 // 发起新请求，避免新账号复用旧账号仍在飞行中的分类响应。
 const inflightCategories = new Map<
   DataOwnerGeneration,
-  Map<SkillhubCatalogScope, Promise<CategoryListState>>
+  Map<SkillhubCatalogScope, Promise<CategoryListState | null>>
 >();
 
-export function useCategoryList(scope: SkillhubCatalogScope = 'market', accountId?: string | null): CategoryListState {
+export function useCategoryList(scope: SkillhubCatalogScope = 'market', accountId?: string | null, enabled = true) {
   const target = useSkillhubTarget();
   const api = useSkillhubBrowseApi();
   const owner = getDataOwnerGeneration();
-  const [state, setState] = useState<ScopedCategoryListState>({
-    owner,
-    scope,
-    value: EMPTY_CATEGORY_STATE,
-  });
+  const [state, setState] = useState<ScopedCategoryListState | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+  const reload = useCallback(() => setReloadTick((tick) => tick + 1), []);
 
   useEffect(() => {
-    if (accountId === null || (target && !target.ready)) return;
+    if (!enabled || accountId === null || (target && !target.ready)) return;
     let cancelled = false;
     const ownerInflight =
       inflightCategories.get(owner) ??
-      new Map<SkillhubCatalogScope, Promise<CategoryListState>>();
+      new Map<SkillhubCatalogScope, Promise<CategoryListState | null>>();
     if (!inflightCategories.has(owner)) inflightCategories.set(owner, ownerInflight);
     const sharedRequest = !target && accountId === undefined;
     const existing = sharedRequest ? ownerInflight.get(scope) : undefined;
     const inflight = existing ?? api.listCategories({ scope, includeEmpty: false })
       .then((res) => (res.success
         ? { categories: res.categories ?? [], totalCount: res.totalCount ?? 0, myTotalCount: res.myTotalCount ?? 0 }
-        : EMPTY_CATEGORY_STATE))
-      .catch(() => EMPTY_CATEGORY_STATE);
+        : null))
+      .catch(() => null);
     if (!existing && sharedRequest) ownerInflight.set(scope, inflight);
     void inflight.then((next) => {
       if (ownerInflight.get(scope) === inflight) ownerInflight.delete(scope);
       if (ownerInflight.size === 0 && inflightCategories.get(owner) === ownerInflight) {
         inflightCategories.delete(owner);
       }
-      if (!cancelled && isDataOwnerGenerationCurrent(owner)) {
-        setState({ owner, scope, value: next });
+      if (next && !cancelled && isDataOwnerGenerationCurrent(owner)) {
+        setState({ owner, scope, accountId, value: next });
       }
     });
     return () => { cancelled = true; };
-  }, [owner, scope, api, target?.ready, accountId]);
+  }, [owner, scope, api, target?.ready, accountId, enabled, reloadTick]);
 
-  return accountId !== null && state.owner === owner && state.scope === scope ? state.value : EMPTY_CATEGORY_STATE;
+  const current = accountId !== null && state?.owner === owner && state.scope === scope && state.accountId === accountId
+    ? state.value
+    : null;
+  return { ...(current ?? EMPTY_CATEGORY_STATE), loaded: current !== null, reload };
 }

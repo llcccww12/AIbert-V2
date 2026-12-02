@@ -5,7 +5,7 @@ import {
   type PluginOauthAction,
   type PluginSecretPresentation,
   type PluginConnectionPresentation,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 export interface MobilePluginSetupAction {
   action: PluginOauthAction;
   ghostId: string;

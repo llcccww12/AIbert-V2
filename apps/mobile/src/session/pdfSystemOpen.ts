@@ -3,7 +3,7 @@
  * (Platform.OS),保持纯函数、可在 node 环境单测。
  */
 
-import { remoteFilePreviewKind } from '@cindy/maker-shared/file-preview';
+import { remoteFilePreviewKind } from '@aibert/maker-shared/file-preview';
 
 /** 此平台能否在应用内(WebView)预览 PDF。 */
 export function pdfPreviewsInline(platformOs: string): boolean {

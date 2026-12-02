@@ -108,7 +108,7 @@ const pkg = {
   exports,
   dependencies: {
     ...originalPackage.dependencies,
-    "@cindy/browser-control-runtime": "workspace:*",
+    "@aibert/browser-control-runtime": "workspace:*",
   },
   devDependencies: {
     "@types/turndown": originalPackage.devDependencies["@types/turndown"],

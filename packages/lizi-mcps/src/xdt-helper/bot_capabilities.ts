@@ -139,21 +139,21 @@ const FIND_BOT_CAPABILITIES_PLUGIN_SENTENCE =
   "插件用已安装插件网关的 ghost_list / ghost_info 发现并直接按现有授权调用。";
 
 /**
- * Local Cindy sessions keep the plugin/`ghost_*` sentence byte-identical.
- * SSH Claude/Codex mount `cindy_helper` but not the `cindy` gateway, so that
+ * Local AIbert sessions keep the plugin/`ghost_*` sentence byte-identical.
+ * SSH Claude/Codex mount `aibert_helper` but not the `cindy` gateway, so that
  * sentence must be omitted or the model is told to call unreachable tools.
  */
-export function buildFindBotCapabilitiesDescription(cindyAvailable = true): string {
-  return cindyAvailable
+export function buildFindBotCapabilitiesDescription(aibertAvailable = true): string {
+  return aibertAvailable
     ? `${FIND_BOT_CAPABILITIES_CORE}${FIND_BOT_CAPABILITIES_PLUGIN_SENTENCE}`
     : FIND_BOT_CAPABILITIES_CORE;
 }
 
-export function withCindyGatedBotToolDescriptions<T extends { name: string; description?: string }>(
+export function withAIbertGatedBotToolDescriptions<T extends { name: string; description?: string }>(
   tools: readonly T[],
-  cindyAvailable: boolean,
+  aibertAvailable: boolean,
 ): T[] {
-  if (cindyAvailable) return [...tools];
+  if (aibertAvailable) return [...tools];
   return tools.map((tool) =>
     tool.name === "find_teammate_capabilities"
       ? { ...tool, description: buildFindBotCapabilitiesDescription(false) }
@@ -167,7 +167,7 @@ export function registerBotCapabilityTools(
   deps: {
     getSessionContext: () => LiziMcpSessionContext;
     callbacks: BotCapabilityCallbacks;
-    cindyAvailable?: boolean;
+    aibertAvailable?: boolean;
   },
 ): void {
   registerAppDefaultModelTools(registry, deps);
@@ -252,7 +252,7 @@ export function registerBotCapabilityTools(
   registry.register({
     name: "find_teammate_capabilities",
     category: "bots",
-    description: buildFindBotCapabilitiesDescription(deps.cindyAvailable !== false),
+    description: buildFindBotCapabilitiesDescription(deps.aibertAvailable !== false),
     inputShape: { kind, query: z.string().max(200).optional() },
     handler: async (input) => {
       const callerSessionId = deps.getSessionContext().sessionId;

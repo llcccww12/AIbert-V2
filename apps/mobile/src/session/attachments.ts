@@ -1,8 +1,8 @@
-import { stripTrailingPathSeparators } from '@cindy/maker-shared/path-text';
+import { stripTrailingPathSeparators } from '@aibert/maker-shared/path-text';
 import { i18n } from '@/i18n';
 import type { RemoteFileRef, RemoteImageRef, RemoteSerializedAttachment } from '@/session/types';
 import { buildLegacyAttachmentOssRef } from '@/session/attachmentOssRef';
-import { OSS_ATTACHMENT_MAX_BYTES, parsePeerAttachmentRef } from '@cindy/device-link';
+import { OSS_ATTACHMENT_MAX_BYTES, parsePeerAttachmentRef } from '@aibert/device-link';
 
 export type MobileAttachmentCategory = RemoteSerializedAttachment['category'];
 

@@ -23,7 +23,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import type { IMAttachment, IMHostFileStaging } from '@cindy/im';
+import type { IMAttachment, IMHostFileStaging } from '@aibert/im';
 
 import { createLogger } from '../../logger';
 import { ownerScopedUserDataPath as ownerScopedImUserDataPath } from '../../appSessionState.js';

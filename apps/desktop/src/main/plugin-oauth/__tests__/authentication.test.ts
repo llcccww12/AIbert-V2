@@ -11,7 +11,7 @@ import {
   PLUGIN_OAUTH_TTL_MS,
   type PluginOauthAction,
   type PluginOauthPeerIdentity,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 const action: PluginOauthAction = {
   requestId: 'card-1',

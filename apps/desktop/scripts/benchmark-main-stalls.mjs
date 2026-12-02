@@ -20,11 +20,11 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-main-stalls-'));
 const oldHome = os.homedir;
 const oldEnv = { CODEX_HOME: process.env.CODEX_HOME, APPDATA: process.env.APPDATA };
 const files = ['src/main/maker-host/codex-local-sessions.ts', 'src/main/pathResolver.ts',
-  'src/main/cindy-brain/GhostManager.ts', 'src/main/cindy-brain/subscriptionGateway.ts',
+  'src/main/plugin-runtime/GhostManager.ts', 'src/main/plugin-runtime/subscriptionGateway.ts',
   'src/main/maker-host/built-in-skills.ts'];
 const hostStubs = {
   electron: 'export const app = { getPath: () => globalThis.__stallsUserData }; export const utilityProcess = undefined;',
-  '@cindy/maker-core': 'export class CodexResumePreparationBlockedError extends Error {} export function isOversizedLiveTailStats() { throw Error("unused"); } export function measureRolloutLiveTailStats() { throw Error("unused"); }',
+  '@aibert/maker-core': 'export class CodexResumePreparationBlockedError extends Error {} export function isOversizedLiveTailStats() { throw Error("unused"); } export function measureRolloutLiveTailStats() { throw Error("unused"); }',
   logger: 'export const createLogger = () => ({debug(){},info(){},warn(){},error(){}}); export const maskPath = x => x; export const getLogLevel = () => "error";',
   db: 'export function getDbClient() { throw Error("benchmark must not access the app database"); }',
   sqlite: 'export function createBetterSqliteDatabase() { throw Error("fixture has no state database"); }',
@@ -36,7 +36,7 @@ async function bundle(label) {
     stdin: { contents: files.map(file => `export * from './${file}';`).join('\n'), resolveDir: desktop, loader: 'ts' },
     outfile, bundle: true, platform: 'node', format: 'cjs', logLevel: 'silent',
     plugins: [{ name: 'fixture-host', setup(b) {
-      b.onResolve({ filter: /^(electron|@cindy\/maker-core)$/ }, a => ({ path: a.path, namespace: 'fixture' }));
+      b.onResolve({ filter: /^(electron|@aibert\/maker-core)$/ }, a => ({ path: a.path, namespace: 'fixture' }));
       b.onResolve({ filter: /(^|\/)logger(\.js)?$/ }, () => ({ path: 'logger', namespace: 'fixture' }));
       b.onResolve({ filter: /localDb\/client\/current\.js$/ }, () => ({ path: 'db', namespace: 'fixture' }));
       b.onResolve({ filter: /betterSqliteFactory\.js$/ }, () => ({ path: 'sqlite', namespace: 'fixture' }));
@@ -109,7 +109,7 @@ try {
   assert.equal(manager.list().length, 30);
   const bundledRoot = path.join(root, 'bundled-skills');
   fs.cpSync(path.join(desktop, 'resources/system-skills'), bundledRoot, { recursive: true });
-  const references = path.join(bundledRoot, 'cindy-skill-creator', 'benchmark-references');
+  const references = path.join(bundledRoot, 'skill-creator', 'benchmark-references');
   fs.mkdirSync(references);
   for (let n = 0; n < 600; n++) fs.writeFileSync(path.join(references, `${n}.md`), 'fixture '.repeat(512));
   const skillOptions = { bundledRoot, userDataDir: globalThis.__stallsUserData,

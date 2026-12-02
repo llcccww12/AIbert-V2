@@ -14,7 +14,7 @@
  * - agentInputCoordinatorHolder comes in by value: register.ts assigned it once, before this
  *   assembly (a guard test keeps that order).
  */
-import { effectiveSourceIdForModel, findCatalogModel } from '@cindy/model-providers';
+import { effectiveSourceIdForModel, findCatalogModel } from '@aibert/model-providers';
 import { and, eq } from 'drizzle-orm';
 import { dbToMakerAgentKind, makerToDbAgentKind, type DbEngineKind } from '../../shared/agentKindConversion.js';
 import { createDbTransportError, DB_TRANSPORT_OUTCOME_UNKNOWN } from '../localDb/client/DbTransport.js';

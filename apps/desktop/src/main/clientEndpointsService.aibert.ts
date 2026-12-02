@@ -4,7 +4,7 @@ import {
   type ClientEndpointKey,
   type ClientEndpointMap,
   type ClientEndpointRegion,
-} from '@cindy/maker-shared/client-endpoints';
+} from '@aibert/maker-shared/client-endpoints';
 
 // Private login reads the configured server directly. Shared callers see an
 // empty map for upstream cloud services.
@@ -29,7 +29,7 @@ export function getClientEndpointForRealm(_region: ClientEndpointRegion, key: Cl
 
 export function getClientEndpointRealmConfig(): ReturnType<typeof import('./clientEndpointsService').getClientEndpointRealmConfig> {
   return {
-    buildRegion: import.meta.env.VITE_CINDY_AUTH_REGION === 'global' ? 'global' : 'cn',
+    buildRegion: import.meta.env.VITE_AIBERT_AUTH_REGION === 'global' ? 'global' : 'cn',
     crossRealmOrgLoginEnabled: false,
     realmManifestBaseUrls: { cn: '', global: '' },
   };

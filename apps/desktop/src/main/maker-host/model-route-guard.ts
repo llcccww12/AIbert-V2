@@ -40,7 +40,7 @@ import {
   sourcesForModel,
   type AgentKind,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 export type ModelRouteVerdict =
   | { kind: 'pass' }

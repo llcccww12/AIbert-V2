@@ -5,14 +5,14 @@
  * 设备读取权威历史。整次用户请求共享 20 条 / 约 8k token 的硬预算。
  */
 import { and, asc, desc, eq, gt, inArray, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
-import { DL_HISTORY_MESSAGES_CHANNEL } from '@cindy/device-link';
+import { DL_HISTORY_MESSAGES_CHANNEL } from '@aibert/device-link';
 import type { getSelfDeviceId, remoteInvoke } from '../device-link/index.js';
 import { getDbClient } from '../localDb/client/current.js';
 import { messages, sessions } from '../localDb/schema.js';
 import { readLatestSessionTerminal } from '../localDb/sessionTerminal.js';
 import { messageToCamel } from '../localDb/mapper.js';
 import { isSyntheticTriggerText } from '../../shared/interruptedTurn.js';
-import { agentInputMessageReferenceKey } from '@cindy/maker-shared/agent-input-projection';
+import { agentInputMessageReferenceKey } from '@aibert/maker-shared/agent-input-projection';
 import {
   MAX_SESSION_REFERENCES,
   serializeSessionReferencePayload,

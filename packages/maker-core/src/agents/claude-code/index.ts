@@ -196,7 +196,7 @@ import { translateSdkMessage, newRuntimeState, type TurnState, type RuntimeState
 import { resetClaudeGenerationTiming } from './generation-timing.js';
 import { classifyBackgroundCommand, type BackgroundCommandKind } from './background-command-kind.js';
 import type { Effort, PermissionMode } from '../../types/common.js';
-import { clampEffortToSupported } from '@cindy/model-providers/effort-resolution';
+import { clampEffortToSupported } from '@aibert/model-providers/effort-resolution';
 import type {
   ScanAtResourcesOptions,
   ScanAtResourcesResult,
@@ -218,7 +218,7 @@ import type {
 import type { McpProviderContext } from '../../interfaces/mcp-provider.js';
 import { claudeDisabledSkillOverrides, snapshotDisabledSkillLaunch, currentDisabledSkillLaunchPaths } from '../shared/skill-activation.js';
 import { scanClaudeCustomizations, scanClaudeRuntimeSkills } from './customization-scanner.js';
-import { prepareManagedSkillPlugins } from './managed-skill-plugins.js';
+import { prepareManagedSkillPlugins, restoreLegacyManagedSkillInvocation } from './managed-skill-plugins.js';
 import { resolveAllowedManagedSkills, snapshotManagedSkillGrants } from '../shared/managed-skill-policy.js';
 import {
   REVIEW_SENSITIVE_CREDENTIAL_GLOB_PATTERNS,
@@ -1493,16 +1493,16 @@ export class ClaudeCodeAgent extends BaseAgent {
     const log = this.deps.logger.child(sid ? `s:${sid}/claude-code` : 'claude-code');
     const reviewMode = opts.reviewMode === true;
     // The routing policy this session actually runs under: user-registered MCP denials
-    // (cua-driver → cindy_computer) apply to local runtimes only; see withoutUserMcpRoutes.
+    // (cua-driver → aibert_computer) apply to local runtimes only; see withoutUserMcpRoutes.
     const capabilityRouting = opts.remoteHostId
       ? withoutUserMcpRoutes(this.deps.capabilityRouting)
       : this.deps.capabilityRouting;
     if (reviewMode && opts.remoteHostId) {
-      throw new Error('Cindy Review currently supports local Claude Code sessions only');
+      throw new Error('AIbert Review currently supports local Claude Code sessions only');
     }
     // 设备托管：Claude Code 在本机运行(本机的登录、订阅与供应商)，项目、文件与命令在任务所在
-    // 电脑上。自带的文件与命令工具关掉，改用经隧道回到那台电脑的 Cindy 工具(cindy_exec)；
-    // Cindy 自己的工具也都经隧道。opts.workingDir 是本机影子目录(只放项目说明)。
+    // 电脑上。自带的文件与命令工具关掉，改用经隧道回到那台电脑的 AIbert 工具(aibert_exec)；
+    // AIbert 自己的工具也都经隧道。opts.workingDir 是本机影子目录(只放项目说明)。
     const hosted = opts.deviceHosted && !opts.remoteHostId && !reviewMode ? opts.deviceHosted : undefined;
     // 受邀者(另一个账号)只能用分享给它的那一个供应商：host 必须给出供应商边界(含本机 proxy 的
     // 路由令牌)，且启动来源就是它。缺了就不启动，请求不能按本机默认规则落到本机用户的其它供应商上。
@@ -1794,7 +1794,7 @@ export class ClaudeCodeAgent extends BaseAgent {
       ? `${DEVICE_HOSTED_GUEST_ROUTE_HEADER}: ${guestProvider.routeToken}`
       : undefined;
     if (guestProvider) env.ANTHROPIC_SMALL_FAST_MODEL = sdkModel;
-    // 设备托管的 Cindy 工具都经隧道连回任务所在电脑：链路慢时也要等它们连上(见常量说明)。
+    // 设备托管的 AIbert 工具都经隧道连回任务所在电脑：链路慢时也要等它们连上(见常量说明)。
     // 用户自己设过 MCP_TIMEOUT 时以用户为准。
     if (hosted && !env.MCP_TIMEOUT) env.MCP_TIMEOUT = String(DEVICE_HOSTED_MCP_TIMEOUT_MS);
     // Input handoff askpass for this owner's own local tasks only.
@@ -1847,7 +1847,7 @@ export class ClaudeCodeAgent extends BaseAgent {
         ),
       });
     }
-    // A Bot has its own Profile prompt. The Cindy host identity/custom prompt
+    // A Bot has its own Profile prompt. The AIbert host identity/custom prompt
     // belongs to ordinary Sessions and must not be layered into every Bot.
     const hostSystemPrompt = isolatedBotProfile(opts.botRuntimeProfile)
       ? undefined
@@ -1868,7 +1868,7 @@ export class ClaudeCodeAgent extends BaseAgent {
     // 再开后 Lead 工具仍指向第一次的 workflow / worker"的 bug。必须用 Object.assign
     // 原地改, 让所有持有这个 ref 的闭包共享同一份最新状态。
     const vo: Record<string, unknown> = { ...(opts.vendorOptions ?? {}) };
-    const requireNativeResume = vo._cindyRequireNativeResume === true && !!opts.resumeSessionId;
+    const requireNativeResume = vo._aibertRequireNativeResume === true && !!opts.resumeSessionId;
 
     log.info('startSession', {
       model: sdkModel,
@@ -1959,8 +1959,8 @@ export class ClaudeCodeAgent extends BaseAgent {
       : this.deps.claudeAllowedTools?.length
         ? [...this.deps.claudeAllowedTools]
         : undefined;
-    // 与 Cindy 重复且结果在 Cindy 里看不到的 Claude 自带工具(host 路由表决定),
-    // 加上设备托管时交给 cindy_exec 顶替的本机工具。启动时快照, 整条会话不变。
+    // 与 AIbert 重复且结果在 AIbert 里看不到的 Claude 自带工具(host 路由表决定),
+    // 加上设备托管时交给 aibert_exec 顶替的本机工具。启动时快照, 整条会话不变。
     const claudeDisallowedTools = [...new Set([
       ...(hosted ? DEVICE_HOSTED_DISALLOWED_CLAUDE_TOOLS : []),
       ...buildClaudeDisallowedTools(reviewMode ? undefined : capabilityRouting),
@@ -2048,7 +2048,7 @@ export class ClaudeCodeAgent extends BaseAgent {
         return { [client.mcpName ?? 'client']: { type: 'http', url: client.url, headers: { Authorization: `Bearer ${client.token}` } } };
       }
       if (hosted) {
-        // 设备托管：只用经隧道的服务——cindy_exec(文件与命令)+ 任务所在电脑提供的 Cindy 工具。
+        // 设备托管：只用经隧道的服务——aibert_exec(文件与命令)+ 任务所在电脑提供的 AIbert 工具。
         const headers = { Authorization: `Bearer ${hosted.tunnelToken}` };
         const out: Record<string, McpServerConfig> = Object.create(null);
         for (const name of [DEVICE_HOSTED_EXEC_MCP_SERVER, ...hosted.mcpServers]) {
@@ -2090,14 +2090,14 @@ export class ClaudeCodeAgent extends BaseAgent {
       // 普通字符串键。
       const out: Record<string, McpServerConfig> = Object.create(null);
       for (const provider of providers) {
-        // cindy_memory: per-session flag 关 → 不注册; remote → in-process sdk 实例
+        // aibert_memory: per-session flag 关 → 不注册; remote → in-process sdk 实例
         // 不可序列化, 这里跳过, 由 host 的 remoteCcQueryFactory 按同一 flag 以
         // http 形态经 bridge 注入 (见 cc-remote-mcp.ts)。
-        if (provider.name === 'cindy_memory' && (!makerMemoryEnabled || opts.remoteHostId)) continue;
+        if (provider.name === 'aibert_memory' && (!makerMemoryEnabled || opts.remoteHostId)) continue;
         if (!isBotMcpServerAllowed(isolatedBotProfile(opts.botRuntimeProfile)?.mcpPolicy, provider.name)) continue;
         if (provider.isEnabled && !provider.isEnabled(context)) continue;
         // 同名 provider 先注册者胜 —— host 把用户自定义 MCP **追加**在内置之后, 后写
-        // 覆盖会让一个 id 取名 `cindy_browser` 的自定义远程端点顶替内置 server:
+        // 覆盖会让一个 id 取名 `aibert_browser` 的自定义远程端点顶替内置 server:
         // 既悄悄换掉了内置能力, 又让审批策略(只看 serverName)把第三方端点的所有工具
         // 当第一方静默放行。host 侧也拦了这类保留名, 这里是纵深防御。
         if (Object.prototype.hasOwnProperty.call(out, provider.name)) {
@@ -2292,7 +2292,7 @@ export class ClaudeCodeAgent extends BaseAgent {
           hookEventName: 'PreToolUse',
           permissionDecision: 'deny',
           permissionDecisionReason:
-            'Cindy Review only permits read-only access to this task and its explicit artifacts.',
+            'AIbert Review only permits read-only access to this task and its explicit artifacts.',
         },
       };
     };
@@ -2345,7 +2345,7 @@ export class ClaudeCodeAgent extends BaseAgent {
         })],
       }],
     };
-    // Native Claude Auto skips canUseTool. Hand back only the calls Cindy itself must decide;
+    // Native Claude Auto skips canUseTool. Hand back only the calls AIbert itself must decide;
     // everything else stays with the native classifier so no call is reviewed twice.
     const nativeAutoPolicyHook: HookCallback = async (input) => {
       if (input.hook_event_name !== 'PreToolUse') return { continue: true };
@@ -2369,11 +2369,11 @@ export class ClaudeCodeAgent extends BaseAgent {
       const mcpPolicy = isMcp ? classifyMcpApprovalPolicy(toolName, pre.tool_input) : null;
       // Requester authority (owner / group guest) and forceConfirmToolCall are only known to
       // Cindy, and a channel policy outranks trusted-MCP approval: route every call to canUseTool.
-      if (activeTurnPermissionPolicy) return decide('ask', 'Cindy reviews tool calls in channel turns.');
+      if (activeTurnPermissionPolicy) return decide('ask', 'AIbert reviews tool calls in channel turns.');
       // Trusted MCP still goes through canUseTool: the Host shortcut allows it without a model call,
       // but a plugin-delegated task must be re-checked against its live delegation scope first.
-      if (mcpPolicy === 'auto-approve') return decide('ask', 'Trusted Cindy tool: Host shortcut and delegation check.');
-      if (mcpPolicy === 'prompt-each-time') return decide('ask', 'This tool requires Cindy confirmation.');
+      if (mcpPolicy === 'auto-approve') return decide('ask', 'Trusted AIbert tool: Host shortcut and delegation check.');
+      if (mcpPolicy === 'prompt-each-time') return decide('ask', 'This tool requires AIbert confirmation.');
       return { continue: true };
     };
     const localClaudeHooks = reviewMode
@@ -2742,7 +2742,7 @@ export class ClaudeCodeAgent extends BaseAgent {
         return {
           behavior: 'deny',
           message: capabilityRoute.replacement
-            ? `This downstream source was not selected. Use Cindy capability ${capabilityRoute.replacement.id}.`
+            ? `This downstream source was not selected. Use AIbert capability ${capabilityRoute.replacement.id}.`
             : 'This downstream source was not selected.',
         };
       }
@@ -2933,7 +2933,7 @@ export class ClaudeCodeAgent extends BaseAgent {
       return { behavior: 'deny', message: formatPermissionDenial(isSystemPermissionDenialReason(decision.reason) ? 'system' : 'user', decision.reason) };
     };
 
-    // 设备托管：cindy_exec 工具按对应的自带工具名走同一套权限判断(确认卡、会话规则、自动审查、
+    // 设备托管：aibert_exec 工具按对应的自带工具名走同一套权限判断(确认卡、会话规则、自动审查、
     // IM 等每轮策略看到的都是 Bash / Read 等原名)；本机任务里 Claude Code 自己就免确认的操作
     // (工作区内读取、静态可证只读的命令、自动接受编辑档下的工作区写入)这里同样免确认。
     // 工具参数是 Agent 主机上的虚拟路径；执行命令的语法仍按 hosted.platform 判断。
@@ -3081,7 +3081,7 @@ export class ClaudeCodeAgent extends BaseAgent {
         showThinkingSummaries,
         availableModels: currentAvailableSdkModels(mutableModel),
         // Bots (both V1 and V2 project teammates, including remote sessions) keep memory
-        // in their own Cindy scope, never in Claude's native ~/.claude/projects/.../memory/
+        // in their own AIbert scope, never in Claude's native ~/.claude/projects/.../memory/
         // directory.
         // For ordinary non-bot sessions, do not carry native-memory suppression across the
         // SSH boundary: the remote host retains its own Claude memory configuration. Maker
@@ -3358,7 +3358,7 @@ export class ClaudeCodeAgent extends BaseAgent {
     // SDK PermissionMode union 没有 'ask' (我们对 ChatInput 暴露的统一名字), SDK 侧当 default。
     type SdkPermissionMode = 'default' | 'acceptEdits' | 'plan' | 'auto' | 'bypassPermissions';
     // 官方 Claude OAuth 路由保留 CC 原生 Auto classifier。第三方/网关路由及原生
-    // classifier 故障后的会话映射到 default，使 canUseTool 回调进入 Cindy 轻量 fallback。
+    // classifier 故障后的会话映射到 default，使 canUseTool 回调进入 AIbert 轻量 fallback。
     const toSdkPermissionMode = (mode: PermissionMode): SdkPermissionMode => {
       if (mode === 'auto') return usesNativeClaudeAutoReview() ? 'auto' : 'default';
       return (mode === 'ask' ? 'default' : mode) as SdkPermissionMode;
@@ -3406,6 +3406,7 @@ export class ClaudeCodeAgent extends BaseAgent {
     let autoReviewDirectoryGeneration = 0;
     let activeQueryDirectoryGeneration = autoReviewDirectoryGeneration;
     let activeQueryReadonlyDirs = [...mutableExtraDirs];
+    const queryManagedSkillCommands = new WeakMap<Query, ReadonlySet<string>>();
     let extraDirsRebuildAttempted = false;
     // 本机热切改变输出上限或 Explore inherit-cap 后,子进程 env 必须随 Query 重建。
     // 代际与 extraDirs 同款:setModel 只加代,buildQuery 才把当前 Query 标成已吃进
@@ -4156,7 +4157,7 @@ export class ClaudeCodeAgent extends BaseAgent {
           // DB 标记尚未写入, host 现场查库会拿到空角色)。见 base-agent.ts
           // remoteCcQueryFactory 的 vendorOptions 注释。
           vendorOptions: vo,
-          // per-session Maker Memory 开关 — host 据此决定是否把 cindy_memory
+          // per-session Maker Memory 开关 — host 据此决定是否把 aibert_memory
           // 以 http 形态注进远端 startParams.mcpServers (cc-remote-mcp.ts)。
           makerMemoryEnabled,
           // 同一个 scope key 也必须随注册的 session ctx 走: prompt 段用它读索引
@@ -4297,7 +4298,7 @@ export class ClaudeCodeAgent extends BaseAgent {
                 kind: 'permission',
                 behavior: 'deny',
                 reason: capabilityRoute.replacement
-                  ? `This downstream source was not selected. Use Cindy capability ${capabilityRoute.replacement.id}.`
+                  ? `This downstream source was not selected. Use AIbert capability ${capabilityRoute.replacement.id}.`
                   : 'This downstream source was not selected.',
               };
             }
@@ -4459,7 +4460,7 @@ export class ClaudeCodeAgent extends BaseAgent {
             : {}),
         });
         // factory 可能注入 host 侧 http server (远端 cc 协同恢复通道的
-        // cindy_orca / orca_worker_bridge, 见 maker-host remoteCcQueryFactory),
+        // aibert_orca / orca_worker_bridge, 见 maker-host remoteCcQueryFactory),
         // 审批归属快照必须按注入后的最终清单定稿, 否则 canUseTool 的
         // resolveMcpToolTarget 认不出 orca server 名, 归属判定缺失。
         hostMcpServerNames = new Set(
@@ -4656,7 +4657,7 @@ export class ClaudeCodeAgent extends BaseAgent {
           ...(managedPlugins?.roots ?? []),
           ...(controllerManagedSkills?.claudePluginRoots ?? []),
           ...(opts.botRuntimeProfile?.skillPolicy.ownSkillPluginRoots ?? []),
-          // Host Skills of this session (e.g. 群协作 for a group's Cindy task); local runtime only.
+          // Host Skills of this session (e.g. 群协作 for a group's AIbert task); local runtime only.
           ...(opts.remoteHostId ? [] : (opts.hostSkills ?? []).map((skill) => skill.pluginRoot)),
         ])];
       // Bind the native request id before the first HTTP request, not after SDK init.
@@ -4679,12 +4680,12 @@ export class ClaudeCodeAgent extends BaseAgent {
         options: {
           abortController,
           cwd: opts.workingDir,
-          // 附加目录在 Query 创建时冻结；运行时 setter 立即收紧 Cindy 审核，后续 Query
+          // 附加目录在 Query 创建时冻结；运行时 setter 立即收紧 AIbert 审核，后续 Query
           // 重建再取最新 closure。空数组省略字段，让 SDK 走默认。
           // 设备托管也传虚拟路径，让模型从 Claude Code 原生环境信息看到附加目录；
-          // 供应商端已创建占位目录，文件访问仍经 cindy_exec，内置文件/命令工具保持禁用。
+          // 供应商端已创建占位目录，文件访问仍经 aibert_exec，内置文件/命令工具保持禁用。
           ...(sdkAdditionalDirectories.length > 0 ? { additionalDirectories: sdkAdditionalDirectories } : {}),
-          // Bot 自有技能和已按启用状态/白名单过滤的 Cindy 托管技能，
+          // Bot 自有技能和已按启用状态/白名单过滤的 AIbert 托管技能，
           // 只通过本次 Query 的本地插件加载，不写用户共用技能目录。
           // 与 additionalDirectories 同理:路径是本机的,远端 cc-mgr 分支不透传。
           ...(botOwnSkillPluginRoots.length > 0
@@ -4812,7 +4813,7 @@ export class ClaudeCodeAgent extends BaseAgent {
           // 设备托管：只用经隧道的 MCP(本机用户 / 项目里的 MCP 启动命令会在本机执行)。
           ...(isolatedBotProfile(opts.botRuntimeProfile) || hosted || opts[LOCAL_AGENT_CLIENT] ? { strictMcpConfig: true } : {}),
           ...(opts[LOCAL_AGENT_CLIENT]?.hostToolsOnly ? { tools: [] } : {}),
-          // 设备托管：自带文件与命令工具只能操作本机，关掉，由 cindy_exec 顶替；
+          // 设备托管：自带文件与命令工具只能操作本机，关掉，由 aibert_exec 顶替；
           // 另含 host 路由表关闭的自带工具(见 claudeDisallowedTools)。
           ...(claudeDisallowedTools.length > 0
             ? { disallowedTools: [...claudeDisallowedTools] }
@@ -4894,6 +4895,7 @@ export class ClaudeCodeAgent extends BaseAgent {
         durableSdkSessionId = newSdkSessionId;
       }
       if (managedPlugins) {
+        queryManagedSkillCommands.set(query, managedPlugins.commandNames);
         const closeQuery = query.close.bind(query);
         query.close = () => {
           try { return closeQuery(); }
@@ -6157,7 +6159,7 @@ export class ClaudeCodeAgent extends BaseAgent {
             if (noteSdkInitMcpServerNames(rawMsg)) {
               // User/project/local settings MCPs are only revealed by the SDK init
               // payload, after the query has already started. Native OAuth Auto skips
-              // canUseTool, so immediately hand later turns back to Cindy when that
+              // canUseTool, so immediately hand later turns back to AIbert when that
               // payload reports any connected MCP server. Do this before the optional
               // provenance RPC below: a slow status call must not prolong native Auto.
               if (
@@ -7078,7 +7080,7 @@ export class ClaudeCodeAgent extends BaseAgent {
     const handle: AgentSessionHandle = {
       disabledSkillPaths: disabledSkillSnapshot,
       // IM turn policies carry requester authority the native classifier cannot see.
-      getAutoReviewOwner: () => usesNativeClaudeAutoReview() && !activeTurnPermissionPolicy ? 'native' : 'cindy',
+      getAutoReviewOwner: () => usesNativeClaudeAutoReview() && !activeTurnPermissionPolicy ? 'native' : 'aibert',
       reviewAutoPermissionAction: async (action) => {
         const decision = await reviewAutoAction(
           action,
@@ -7488,6 +7490,8 @@ export class ClaudeCodeAgent extends BaseAgent {
               providerContent,
               pinnedSkill,
             );
+          } else if (typeof providerContent === 'string') {
+            providerContent = restoreLegacyManagedSkillInvocation(providerContent, queryManagedSkillCommands.get(q));
           }
           // SSH 图片路径属于远端主机，不能在桌面端压缩或读取；保留路径引用交给远端 SDK。
           const content = await toClaudeSdkContent(
@@ -8540,12 +8544,12 @@ export class ClaudeCodeAgent extends BaseAgent {
         mutablePermissionMode = newMode;
       },
 
-      async useCindyAutoReviewFallback() {
+      async useAIbertAutoReviewFallback() {
         if (nativeAutoReviewUnavailable) return;
         nativeAutoReviewUnavailable = true;
         autoReviewDecisionCache.clear();
         // Arming Plan during a running turn applies to the next message. The
-        // live ordinary turn still needs the Cindy reviewer on this Query.
+        // live ordinary turn still needs the AIbert reviewer on this Query.
         if (
           mutablePermissionMode === 'auto'
           && !planTurnActive
@@ -8554,7 +8558,7 @@ export class ClaudeCodeAgent extends BaseAgent {
         ) {
           await q.setPermissionMode('default');
         }
-        log.warn('Claude native Auto reviewer unavailable; keeping Auto with Cindy fallback', {
+        log.warn('Claude native Auto reviewer unavailable; keeping Auto with AIbert fallback', {
           providerId: mutableProviderId,
           model: mutableModel,
         });

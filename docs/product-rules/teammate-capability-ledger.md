@@ -9,7 +9,7 @@
 
 > 新增或修改只对伙伴生效的工具、提示词、回执、例行任务或其它机制前先读本文。
 > 本文是开发引导和讨论底稿，**不是审批门**：新想法照常可以做，先按第 3 节想清楚放在哪一层。
-> 现行行为仍以 [伙伴运行时](cindy-bots-runtime.md) 等专题正文为准；与本方向冲突的条款见第 5 节，裁决前不改行为。
+> 现行行为仍以 [伙伴运行时](bot-runtime.md) 等专题正文为准；与本方向冲突的条款见第 5 节，裁决前不改行为。
 > 2026-11-08 起伙伴 V2 已按本方向落地：伙伴 = 一个普通项目 + 它的任务 + 身份，第 4 节各行标了结果。
 
 ## 1. 方向（2026-11-05，Dash 提出，Chris 同意，细节仍在讨论）
@@ -60,10 +60,10 @@
 
 | 类别 | 伙伴专属工具或机制 | 普通任务或项目的对应 | 方向 |
 | --- | --- | --- | --- |
-| 例行任务 | `routine_list/save/delete/run_now/history/sources/delivery_targets`；内置「跟进」「夜间学习」 | 定时任务 `schedule_*`（`cindy_scheduler`）；项目仓库里的 `.cindy/automations/schedules.json`（改动只是预览，主人确认快照才生效） | **并入定时任务**。两者已共用调度执行器，`Schedule.source` 已有 `'bot'`。例行任务多出的只有：事件触发（插件事件、`host:sessions`）、多条件并列、送达方式（伙伴 / IM / 静默）——先补给定时任务，普通项目也能用。插件前置检查（`preRunPlugin`）已由 `schedule_create` / `schedule_update` / `routine_save` 共用，不是缺口；限制只在跨电脑不能设置、项目自动化配置文件不支持（[Agent 与用户同权](agent-user-parity.md)）。**V2：已移除**例行任务引擎、`routine_*` 工具与 `routine` 系统 Skill；伙伴的定时工作是它项目的自动化（`.cindy/automations/schedules.json`，伙伴项目免导入确认），含每晚的 `teammate-memory-review`；升级时 V1 例行任务转成同节奏的项目自动化，搬不动的保留为暂停并记进 `CARRYOVER.md` |
-| 后台任务 | `start_session_task`、`check_session_task`、`message_session_task`、`stop_session_task`、路线检查与推进；完成回执与唤醒 | `send_to_session`、`get_task_digest`、插话、停止、队列工具（伙伴主任务已有，[伙伴运行时](cindy-bots-runtime.md) §6.4） | **已并入**（2026-11-08）：伙伴用 `send_to_session` 开普通任务，需要结果时请对方做完用 `send_to_session` 发回；委派工具与服务已移除，旧任务卡、产出与「由谁开的」只读保留（[伙伴运行时](cindy-bots-runtime.md) §6.1） |
+| 例行任务 | `routine_list/save/delete/run_now/history/sources/delivery_targets`；内置「跟进」「夜间学习」 | 定时任务 `schedule_*`（`aibert_scheduler`）；项目仓库里的 `.cindy/automations/schedules.json`（改动只是预览，主人确认快照才生效） | **并入定时任务**。两者已共用调度执行器，`Schedule.source` 已有 `'bot'`。例行任务多出的只有：事件触发（插件事件、`host:sessions`）、多条件并列、送达方式（伙伴 / IM / 静默）——先补给定时任务，普通项目也能用。插件前置检查（`preRunPlugin`）已由 `schedule_create` / `schedule_update` / `routine_save` 共用，不是缺口；限制只在跨电脑不能设置、项目自动化配置文件不支持（[Agent 与用户同权](agent-user-parity.md)）。**V2：已移除**例行任务引擎、`routine_*` 工具与 `routine` 系统 Skill；伙伴的定时工作是它项目的自动化（`.cindy/automations/schedules.json`，伙伴项目免导入确认），含每晚的 `teammate-memory-review`；升级时 V1 例行任务转成同节奏的项目自动化，搬不动的保留为暂停并记进 `CARRYOVER.md` |
+| 后台任务 | `start_session_task`、`check_session_task`、`message_session_task`、`stop_session_task`、路线检查与推进；完成回执与唤醒 | `send_to_session`、`get_task_digest`、插话、停止、队列工具（伙伴主任务已有，[伙伴运行时](bot-runtime.md) §6.4） | **已并入**（2026-11-08）：伙伴用 `send_to_session` 开普通任务，需要结果时请对方做完用 `send_to_session` 发回；委派工具与服务已移除，旧任务卡、产出与「由谁开的」只读保留（[伙伴运行时](bot-runtime.md) §6.1） |
 | 工作台 | `get_workbench`、`read_workbench_task`、`continue_workbench_task`、`set_workbench_task_responsibility` | `list_sessions`、`get_chat_history`、`get_task_digest`、`send_to_session`（跨电脑发消息已支持） | 读和继续并入通用工具；「谁负责」保留为通用的任务关系（也是「按项目跟进」的基础）。**V2：已移除**四个工作台工具、`follow` Skill、跟进观察与「自动跟进所有任务」设置；只保留「由这位伙伴开的」记录（`botTaskCreation.ts`），供行头像、伙伴筛选和归属小标使用 |
-| 记忆 | 伙伴记忆独立服务（`botMemoryService.ts`） | Cindy 记忆（`cindy_memory`），按工作目录隔离 | 伙伴即项目后合成一套；保留「全局记忆开关不影响伙伴记忆」。**V2：已合并**为项目记忆，放在 `<workspace>/.cindy/memory/` 随 Git 记版本，仍按伙伴自己的记忆开关（[伙伴运行时](cindy-bots-runtime.md) §4）；夜间学习、每轮学习复盘与工作记忆已移除 |
+| 记忆 | 伙伴记忆独立服务（`botMemoryService.ts`） | Cindy 记忆（`aibert_memory`），按工作目录隔离 | 伙伴即项目后合成一套；保留「全局记忆开关不影响伙伴记忆」。**V2：已合并**为项目记忆，放在 `<workspace>/.cindy/memory/` 随 Git 记版本，仍按伙伴自己的记忆开关（[伙伴运行时](bot-runtime.md) §4）；夜间学习、每轮学习复盘与工作记忆已移除 |
 | 技能 | `save/list/read_teammate_skill`；核心 / 系统 / 用户三层 | 引擎原生项目技能、SkillHub | 用户技能并入项目技能；核心与系统技能由宿主提供。**V2：**技能就是项目的 `.agents/skills`（`save/list_teammate_skill` 写这里）；系统 Skill 机制已整体移除，伙伴不再挂核心指南 |
 | 关联项目 | `list_teammate_projects`、`set_teammate_project` | `list_projects` | 变成通用的「项目关联其他项目」 |
 | 待办 | `list/update_teammate_todo`、`preflight/record_teammate_todo_event` | 无 | 可升级为项目级待办（通用能力），优先级低。**V2：已移除**待办工具、每天查待办和近况里的待办；未完成项在升级时写进项目的 `CARRYOVER.md` |
@@ -88,8 +88,8 @@ AGENTS.md、记忆和技能；关于被管项目的事实写进那个项目；�
 
 | 条款 | 位置 | 冲突点 |
 | --- | --- | --- |
-| 续接「保留稳定的原始目标」，上下文保留完整原目标与本轮补充 | [伙伴运行时](cindy-bots-runtime.md) §6.1 | 每轮重发原始目标，已推翻的要求无法退出上下文 |
-| 内置「跟进」例行任务不能删、不能改指令和触发条件，只能暂停 | [例行任务](bot-routines.md)「内置跟进例行任务」；[伙伴运行时](cindy-bots-runtime.md) §8 | 伙伴无法用自己的规则决定怎么跟进 |
+| 续接「保留稳定的原始目标」，上下文保留完整原目标与本轮补充 | [伙伴运行时](bot-runtime.md) §6.1 | 每轮重发原始目标，已推翻的要求无法退出上下文 |
+| 内置「跟进」例行任务不能删、不能改指令和触发条件，只能暂停 | [例行任务](bot-routines.md)「内置跟进例行任务」；[伙伴运行时](bot-runtime.md) §8 | 伙伴无法用自己的规则决定怎么跟进 |
 
 2026-11-05 已裁决并实现「跨任务请求由宿主拼成固定三行」：正文改为 Agent 原文；
 子任务向主任务汇报不再带用户授权（见[消息来源](message-source.md)「跨任务委派：代办轮的转交带授权，正文是原文」；2026-11-08 取消发送端审核）。

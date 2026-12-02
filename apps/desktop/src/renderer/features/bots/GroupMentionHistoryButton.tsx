@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, AtSign } from 'lucide-react';
-import type { ChatMaskOriginal } from '@cindy/maker-shared/botGroupChat';
+import type { ChatMaskOriginal } from '@aibert/maker-shared/botGroupChat';
 import { useTranslation } from 'react-i18next';
 import { ChromeIconButton } from '@/components/title-bar/ChromeIconButton';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';

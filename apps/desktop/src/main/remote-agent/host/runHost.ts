@@ -2,14 +2,14 @@ import { recordCompanyPiRoots } from '../../usage/companyPiReceipts.js';
 import { companyExecutionReporting, companyModelTokens, type CaptureCompanyUsage } from '../../usage/companyTokenFacts.js';
 import { bindHostedAttachmentPreservation } from '../../maker-host/attachmentPreservation.js';
 import { remoteAttachmentPreservation, ATTACHMENT_PRESERVATION_PATH } from '../attachmentPreservation.js';
-import type { GeneratedImageUpstream } from '../../cindy-media/generatedImageJournal';
-import { createSharedImageJobs } from '../../cindy-media/sharedImageJobs.js';
-import { generateSharedImage, type SharedImageStart } from '../../cindy-media/sharedImageClient.js';
+import type { GeneratedImageUpstream } from '../../local-media/generatedImageJournal';
+import { createSharedImageJobs } from '../../local-media/sharedImageJobs.js';
+import { generateSharedImage, type SharedImageStart } from '../../local-media/sharedImageClient.js';
 import { remoteAgentStartupTiming } from '../startupTiming';
 import { RemoteTurnTerminalOwnership, startsRemoteProductTurn } from '../turnLifecycle';
 import { NATIVE_HISTORY_CHECKPOINT, parseNativeHistoryCommand, type NativeHistoryCheckpointSnapshot } from '../nativeHistoryTransfer';
-import { isProductTurnDoneEvent, isTurnContinuationBoundaryEvent } from '@cindy/maker-shared/turn-continuation';
-import { parseProviderSharePeer, providerShareGuestPeer } from '@cindy/device-link';
+import { isProductTurnDoneEvent, isTurnContinuationBoundaryEvent } from '@aibert/maker-shared/turn-continuation';
+import { parseProviderSharePeer, providerShareGuestPeer } from '@aibert/device-link';
 import { PLUGIN_ENGINE_DEFAULT_MODEL } from '../../../shared/pluginEngines.js';
 import { DEFAULT_REMOTE_AGENT_LIMITS, type RemoteAgentLimits, type RemoteAgentLimitUsage } from '../../../shared/remoteAgentLimits.js';
 /**
@@ -65,8 +65,8 @@ import {
   type RemoteAgentReshareResult,
   type RemoteAgentReverseRequest,
   type RemoteAgentTeardownReason,
-} from '@cindy/device-link';
-import { AgentNotAuthenticatedError, AgentStartupStoppedError, TurnDispatchRejectedError, type AgentEvent, type AgentSessionHandle, type SendOptions, type DeviceHostedLinkActivity, type InteractionRequest, type ForkSdkSessionOptions, type ForkSdkSessionResult } from '@cindy/maker-core';
+} from '@aibert/device-link';
+import { AgentNotAuthenticatedError, AgentStartupStoppedError, TurnDispatchRejectedError, type AgentEvent, type AgentSessionHandle, type SendOptions, type DeviceHostedLinkActivity, type InteractionRequest, type ForkSdkSessionOptions, type ForkSdkSessionResult } from '@aibert/maker-core';
 
 import { EXEC_SERVER_WS_PATH } from '../controller/execServerRelay';
 import { RemoteAgentRemoteError, RemoteAgentRunClient, type RemoteAgentInvoke, type RemoteAgentPoller } from '../controller/runClient';
@@ -232,7 +232,7 @@ export interface RemoteAgentHostDeps {
   managedSkills?(): Promise<Array<{ command: string; dir: string }>>;
   nativeHistory?(scope: string, command: unknown, workingDir: string, assertCurrent: () => void,
     checkpoint?: NativeHistoryCheckpointSnapshot): Promise<unknown>;
-  fastPolicy?(controller: string, command: import('@cindy/device-link').RemoteAgentFastPolicy): Promise<unknown>;
+  fastPolicy?(controller: string, command: import('@aibert/device-link').RemoteAgentFastPolicy): Promise<unknown>;
   /** Prepare native bytes; retain recovery ownership only for receipted controllers. */
   prepareImageEvent?(hostSessionId: string, event: AgentEvent, upstream: GeneratedImageUpstream | undefined, retainForRecovery: boolean): Promise<AgentEvent>;
   imageArtifacts?(hostSessionId: string, request: Extract<RemoteAgentRequest, { op: 'images' }>): Promise<unknown>;
@@ -755,8 +755,8 @@ function describeHandle(handle: AgentSessionHandle, shadowDir: string, mirrorRoo
     ...(handle.requestSessionId ? { requestSessionId: handle.requestSessionId } : {}),
     ...(handle.codexProxyActive !== undefined ? { codexProxyActive: handle.codexProxyActive } : {}),
     ...(handle.codexHostKey ? { codexHostKey: handle.codexHostKey } : {}),
-    ...(handle.codexCindyRemoteCompactionCompatible !== undefined
-      ? { codexCindyRemoteCompactionCompatible: handle.codexCindyRemoteCompactionCompatible }
+    ...(handle.codexAIbertRemoteCompactionCompatible !== undefined
+      ? { codexAIbertRemoteCompactionCompatible: handle.codexAIbertRemoteCompactionCompatible }
       : {}),
     ...(handle.codexProductPromptDelivery ? { codexProductPromptDelivery: handle.codexProductPromptDelivery } : {}),
     state: snapshotHandleState(handle),

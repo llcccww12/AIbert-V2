@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUNDLED_CATALOG, type ModelRegistry } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, type ModelRegistry } from '@aibert/model-providers';
 
 import type { ModelAccessGatewayModel } from '../modelAccess.js';
 import {

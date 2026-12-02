@@ -91,7 +91,7 @@ export const ssoOrgDiscoverySchema = z.object({
   region: authRegionSchema,
   orgName: z.string(),
   // 不设 min(1)：服务端对「企业存在但未启用 SSO」可能返回 200 + connections:[]。
-  // 让空数组通过 schema 校验，由 CindyAuthClient.discoverSsoOrg 显式映射成精确的
+  // 让空数组通过 schema 校验，由 AIbertAuthClient.discoverSsoOrg 显式映射成精确的
   // ORG_SSO_NOT_FOUND，而不是被当成 INVALID_RESPONSE 落到通用错误文案。
   connections: z.array(ssoOrgConnectionSchema),
 });
@@ -219,7 +219,7 @@ const ssoVerificationRequiredOutcomeSchema = z.object({
 });
 /**
  * 登录请求声明了 `SIGNUP_CONFIRMATION_CAPABILITY` 且本区没有该身份的账号时，auth-server
- * 不再首登即注册，而是返回注册确认票据；用户确认后 `CindyAuthClient.signup()` 建号。
+ * 不再首登即注册，而是返回注册确认票据；用户确认后 `AIbertAuthClient.signup()` 建号。
  * `channel` 是本次用来证明身份的方式（email / phone / 社交 provider），只用于文案。
  */
 const signupRequiredOutcomeSchema = z.object({

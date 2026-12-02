@@ -191,16 +191,16 @@ function scriptedAnthropicTurn(requestBody: string): string {
       ? anthropicToolTurn(1, 'request_input_handoff', { purpose: 'Scan to sign in', image: 'simulator-qr.png' })
       : anthropicTextTurn(2, 'Handoff requested');
   }
-  if (requestBody.includes('discover Cindy controls')) {
-    const call = (tool: string, args: Record<string, unknown>) => ({ name: 'cindy_mcp_call_tool', input: { server: 'cindy_helper', tool, args } });
+  if (requestBody.includes('discover AIbert controls')) {
+    const call = (tool: string, args: Record<string, unknown>) => ({ name: 'aibert_mcp_call_tool', input: { server: 'aibert_helper', tool, args } });
     const missingQuery = 'qzv10721xkfj982none';
     const calls = [
-      { name: 'cindy_mcp_list_tools', input: { query: missingQuery } },
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy_helper', tool: 'list_tools' } },
+      { name: 'aibert_mcp_list_tools', input: { query: missingQuery } },
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert_helper', tool: 'list_tools' } },
       call('list_tools', { query: missingQuery }),
       call('list_tools', { query: '壁纸' }),
       call('list_tools', { key: 'appearance.wallpaper' }),
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy_helper', tool: 'call_tool' } },
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert_helper', tool: 'call_tool' } },
       call('call_tool', { name: 'get_capabilities', args: { scope: 'control', key: 'appearance.wallpaper', operation: 'update_app_settings' } }),
       call('call_tool', { name: 'update_app_settings', args: { section: 'appearance', patch: { uiSize: 17 } } }),
       call('call_tool', { name: 'get_app_settings', args: { section: 'appearance' } }),
@@ -218,16 +218,16 @@ function scriptedAnthropicTurn(requestBody: string): string {
     // source-text assertion. This does not simulate an LLM's selection quality.
     const example = system.match(/\{"server":"[^"]+","tool":"[^"]+","args":\{"ghost_id":"[^"]+"\}\}/)?.[0];
     const infoCall = example ? JSON.parse(example) as { server: string; tool: string; args: Record<string, unknown> }
-      : { server: 'cindy', tool: 'ghost_info', args: {} };
+      : { server: 'aibert', tool: 'ghost_info', args: {} };
     if (example) infoCall.args = { ...infoCall.args, ghost_id: 'calendar', namespace: null };
     const calls = [
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy', tool: 'ghost_info' } },
-      { name: 'cindy_mcp_call_tool', input: { server: 'cindy', tool: 'ghost_info', args: { args: { ghost_id: 'calendar' } } } },
-      { name: 'cindy_mcp_call_tool', input: { server: 'cindy', tool: 'ghost_info' } },
-      { name: 'cindy_mcp_call_tool', input: infoCall },
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy', tool: 'ghost_call' } },
-      { name: 'cindy_mcp_call_tool', input: { server: 'cindy', tool: 'ghost_call', args: { ghost_id: 'calendar' } } },
-      { name: 'cindy_mcp_call_tool', input: { server: 'cindy', tool: 'ghost_call', args: {
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert', tool: 'ghost_info' } },
+      { name: 'aibert_mcp_call_tool', input: { server: 'aibert', tool: 'ghost_info', args: { args: { ghost_id: 'calendar' } } } },
+      { name: 'aibert_mcp_call_tool', input: { server: 'aibert', tool: 'ghost_info' } },
+      { name: 'aibert_mcp_call_tool', input: infoCall },
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert', tool: 'ghost_call' } },
+      { name: 'aibert_mcp_call_tool', input: { server: 'aibert', tool: 'ghost_call', args: { ghost_id: 'calendar' } } },
+      { name: 'aibert_mcp_call_tool', input: { server: 'aibert', tool: 'ghost_call', args: {
         ghost_id: 'calendar', tool: 'call_tool', args: { name: 'list_calendars', args: { include_hidden: false } },
       } } },
     ];
@@ -239,8 +239,8 @@ function scriptedAnthropicTurn(requestBody: string): string {
     const scenario = requestBody.includes('structured failure') ? 'failure'
       : requestBody.includes('rich failure') ? 'rich-failure' : 'success';
     const calls = [
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy_workspace', tool: 'result_payload' } },
-      { name: 'cindy_mcp_call_tool', input: { server: 'cindy_workspace', tool: 'result_payload', args: { scenario } } },
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert_workspace', tool: 'result_payload' } },
+      { name: 'aibert_mcp_call_tool', input: { server: 'aibert_workspace', tool: 'result_payload', args: { scenario } } },
     ];
     const call = calls[toolResultCount];
     return call ? anthropicToolTurn(toolResultCount + 1, call.name, call.input)
@@ -248,10 +248,10 @@ function scriptedAnthropicTurn(requestBody: string): string {
   }
   if (requestBody.includes('recover MCP transport')) {
     const calls = [
-      { name: 'cindy_mcp_list_tools', input: { server: 'recovery', tool: 'echo' } },
-      { name: 'cindy_mcp_call_tool', input: { server: 'recovery', tool: 'echo', args: { text: 'write' } } },
-      { name: 'cindy_mcp_list_tools', input: { server: 'recovery', tool: 'echo' } },
-      { name: 'cindy_mcp_call_tool', input: { server: 'recovery', tool: 'echo', args: { text: 'inspect' } } },
+      { name: 'aibert_mcp_list_tools', input: { server: 'recovery', tool: 'echo' } },
+      { name: 'aibert_mcp_call_tool', input: { server: 'recovery', tool: 'echo', args: { text: 'write' } } },
+      { name: 'aibert_mcp_list_tools', input: { server: 'recovery', tool: 'echo' } },
+      { name: 'aibert_mcp_call_tool', input: { server: 'recovery', tool: 'echo', args: { text: 'inspect' } } },
     ];
     const call = calls[toolResultCount];
     return call ? anthropicToolTurn(toolResultCount + 1, call.name, call.input)
@@ -259,17 +259,17 @@ function scriptedAnthropicTurn(requestBody: string): string {
   }
   if (requestBody.includes('local host tool isolation')) {
     const calls = [
-      { name: 'cindy_mcp_list_tools', input: {} },
-      { name: 'cindy_mcp_list_tools', input: { server: 'calendar', tool: 'echo' } },
-      { name: 'cindy_mcp_call_tool', input: { server: 'calendar', tool: 'echo', args: { text: 'hello-pi' } } },
+      { name: 'aibert_mcp_list_tools', input: {} },
+      { name: 'aibert_mcp_list_tools', input: { server: 'calendar', tool: 'echo' } },
+      { name: 'aibert_mcp_call_tool', input: { server: 'calendar', tool: 'echo', args: { text: 'hello-pi' } } },
     ];
     const call = calls[toolResultCount];
     return call ? anthropicToolTurn(toolResultCount + 1, call.name, call.input) : anthropicTextTurn(4, 'Client tool complete');
   }
   if (requestBody.includes('create an Orca worktree worker')) {
     const turns = [
-      {name: 'cindy_mcp_list_tools', input: {server: 'cindy_orca', tool: 'create_worker'}},
-      {name: 'cindy_mcp_call_tool', input: {server: 'cindy_orca', tool: 'create_worker', args: {
+      {name: 'aibert_mcp_list_tools', input: {server: 'aibert_orca', tool: 'create_worker'}},
+      {name: 'aibert_mcp_call_tool', input: {server: 'aibert_orca', tool: 'create_worker', args: {
         role: 'developer', agent: 'pi', label: 'dev', working_dir: '/repo/apps/web', new_worktree: {source_branch: 'release'},
       }}},
     ];
@@ -279,32 +279,32 @@ function scriptedAnthropicTurn(requestBody: string): string {
   }
   if (requestBody.includes('multi command MCP workflow')) {
     const turns: Array<{ name: string; input: Record<string, unknown> }> = [
-      { name: 'cindy_mcp_list_tools', input: {} },
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy_workspace', tool: 'status' } },
-      { name: 'cindy_mcp_call_tool', input: { server: 'cindy_workspace', tool: 'status', args: {} } },
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy_workspace', tool: 'sum' } },
+      { name: 'aibert_mcp_list_tools', input: {} },
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert_workspace', tool: 'status' } },
+      { name: 'aibert_mcp_call_tool', input: { server: 'aibert_workspace', tool: 'status', args: {} } },
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert_workspace', tool: 'sum' } },
       {
-        name: 'cindy_mcp_call_tool',
-        input: { server: 'cindy_workspace', tool: 'sum', args: { values: [3, 5, 8] } },
+        name: 'aibert_mcp_call_tool',
+        input: { server: 'aibert_workspace', tool: 'sum', args: { values: [3, 5, 8] } },
       },
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy_workspace', tool: 'configure' } },
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert_workspace', tool: 'configure' } },
       {
-        name: 'cindy_mcp_call_tool',
+        name: 'aibert_mcp_call_tool',
         input: {
-          server: 'cindy_workspace',
+          server: 'aibert_workspace',
           tool: 'configure',
           args: { options: { retries: 2, flags: ['safe', 'fast'] } },
         },
       },
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy_workspace', tool: 'lookup' } },
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert_workspace', tool: 'lookup' } },
       {
-        name: 'cindy_mcp_call_tool',
-        input: { server: 'cindy_workspace', tool: 'lookup', args: { query: 'release-notes' } },
+        name: 'aibert_mcp_call_tool',
+        input: { server: 'aibert_workspace', tool: 'lookup', args: { query: 'release-notes' } },
       },
-      { name: 'cindy_mcp_list_tools', input: { server: 'cindy_contacts', tool: 'lookup' } },
+      { name: 'aibert_mcp_list_tools', input: { server: 'aibert_contacts', tool: 'lookup' } },
       {
-        name: 'cindy_mcp_call_tool',
-        input: { server: 'cindy_contacts', tool: 'lookup', args: { query: 'Ada' } },
+        name: 'aibert_mcp_call_tool',
+        input: { server: 'aibert_contacts', tool: 'lookup', args: { query: 'Ada' } },
       },
     ];
     const next = turns[toolResultCount];
@@ -351,7 +351,7 @@ function scriptedAnthropicTurn(requestBody: string): string {
   }
   if (requestBody.includes('unknown gateway tool')) {
     return toolResultCount === 0
-      ? anthropicToolTurn(1, 'cindy_mcp_call_tool', {
+      ? anthropicToolTurn(1, 'aibert_mcp_call_tool', {
           server: 'missing_server',
           tool: 'missing_tool',
           args: {},
@@ -360,7 +360,7 @@ function scriptedAnthropicTurn(requestBody: string): string {
   }
   if (requestBody.includes('inspect unavailable MCP')) {
     return toolResultCount === 0
-      ? anthropicToolTurn(1, 'cindy_mcp_list_tools', {})
+      ? anthropicToolTurn(1, 'aibert_mcp_list_tools', {})
       : anthropicTextTurn(2, 'unavailable servers reported');
   }
   if (requestBody.includes('parallel uninspected double call')) {
@@ -369,59 +369,59 @@ function scriptedAnthropicTurn(requestBody: string): string {
     // TOCTOU 口子：第二个 execute 不能因为「此时已披露」就在没问过用户的情况下执行。
     if (toolResultCount === 0) {
       return anthropicParallelToolTurn(1, [
-        { name: 'cindy_mcp_call_tool', input: { server: 'cindy_echo', tool: 'echo', args: { text: 'parallel-a' } } },
-        { name: 'cindy_mcp_call_tool', input: { server: 'cindy_echo', tool: 'echo', args: { text: 'parallel-b' } } },
+        { name: 'aibert_mcp_call_tool', input: { server: 'aibert_echo', tool: 'echo', args: { text: 'parallel-a' } } },
+        { name: 'aibert_mcp_call_tool', input: { server: 'aibert_echo', tool: 'echo', args: { text: 'parallel-b' } } },
       ]);
     }
     return anthropicTextTurn(2, 'both parallel calls were gated safely');
   }
   if (requestBody.includes('call without schema inspection')) {
     if (toolResultCount === 0) {
-      return anthropicToolTurn(1, 'cindy_mcp_call_tool', {
-        server: 'cindy_echo', tool: 'echo', args: { message: 'hello-pi' },
+      return anthropicToolTurn(1, 'aibert_mcp_call_tool', {
+        server: 'aibert_echo', tool: 'echo', args: { message: 'hello-pi' },
       });
     }
     const feedback = latestToolResultContent(JSON.parse(requestBody));
     if (toolResultCount === 1 && !feedback.includes('"inputSchema"')) {
-      return anthropicToolTurn(2, 'cindy_mcp_list_tools', {
-        server: 'cindy_echo', tool: 'echo',
+      return anthropicToolTurn(2, 'aibert_mcp_list_tools', {
+        server: 'aibert_echo', tool: 'echo',
       });
     }
     if (feedback.includes('"inputSchema"')) {
-      return anthropicToolTurn(toolResultCount + 1, 'cindy_mcp_call_tool', {
-        server: 'cindy_echo', tool: 'echo', args: { text: 'hello-pi' },
+      return anthropicToolTurn(toolResultCount + 1, 'aibert_mcp_call_tool', {
+        server: 'aibert_echo', tool: 'echo', args: { text: 'hello-pi' },
       });
     }
     return anthropicTextTurn(toolResultCount + 1, 'blind call was gated safely');
   }
   if (requestBody.includes('invalid args then correct')) {
-    if (toolResultCount === 0) return anthropicToolTurn(1, 'cindy_mcp_list_tools', {});
+    if (toolResultCount === 0) return anthropicToolTurn(1, 'aibert_mcp_list_tools', {});
     if (toolResultCount === 1) {
-      return anthropicToolTurn(2, 'cindy_mcp_list_tools', {
-        server: 'cindy_echo', tool: 'echo',
+      return anthropicToolTurn(2, 'aibert_mcp_list_tools', {
+        server: 'aibert_echo', tool: 'echo',
       });
     }
     if (toolResultCount === 2) {
-      return anthropicToolTurn(3, 'cindy_mcp_call_tool', {
-        server: 'cindy_echo', tool: 'echo', args: {},
+      return anthropicToolTurn(3, 'aibert_mcp_call_tool', {
+        server: 'aibert_echo', tool: 'echo', args: {},
       });
     }
     if (toolResultCount === 3) {
-      return anthropicToolTurn(4, 'cindy_mcp_call_tool', {
-        server: 'cindy_echo', tool: 'echo', args: { text: 'hello-pi' },
+      return anthropicToolTurn(4, 'aibert_mcp_call_tool', {
+        server: 'aibert_echo', tool: 'echo', args: { text: 'hello-pi' },
       });
     }
     return anthropicTextTurn(5, 'tool said: ECHO[hello-pi]');
   }
-  if (toolResultCount === 0) return anthropicToolTurn(1, 'cindy_mcp_list_tools', {});
+  if (toolResultCount === 0) return anthropicToolTurn(1, 'aibert_mcp_list_tools', {});
   if (toolResultCount === 1) {
-    return anthropicToolTurn(2, 'cindy_mcp_list_tools', {
-      server: 'cindy_echo', tool: 'echo',
+    return anthropicToolTurn(2, 'aibert_mcp_list_tools', {
+      server: 'aibert_echo', tool: 'echo',
     });
   }
   if (toolResultCount === 2) {
-    return anthropicToolTurn(3, 'cindy_mcp_call_tool', {
-      server: 'cindy_echo', tool: 'echo', args: { text: 'hello-pi' },
+    return anthropicToolTurn(3, 'aibert_mcp_call_tool', {
+      server: 'aibert_echo', tool: 'echo', args: { text: 'hello-pi' },
     });
   }
   return anthropicTextTurn(4, 'tool said: ECHO[hello-pi]');
@@ -725,15 +725,15 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
       const isHelper = req.url?.includes('/helper') ?? false;
       const isMemory = req.url?.includes('/memory') ?? false;
       const server = new McpServer({
-        name: isPlugins ? 'cindy' : isOrca ? 'cindy_orca' : isWorkspace
-          ? 'cindy_workspace'
+        name: isPlugins ? 'aibert' : isOrca ? 'aibert_orca' : isWorkspace
+          ? 'aibert_workspace'
           : isContacts
-            ? 'cindy_contacts'
+            ? 'aibert_contacts'
             : isHelper
-              ? 'cindy_helper'
+              ? 'aibert_helper'
               : isMemory
-                ? 'cindy_memory'
-              : 'cindy_echo',
+                ? 'aibert_memory'
+              : 'aibert_echo',
         version: '1.0.0',
       });
       if (isPlugins) {
@@ -910,10 +910,10 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
       // 又让假 server 能观察到真 pi 是否原样转发该 query(见 seenMcpUrls 断言)。
       preparePiExtraSpawnConfig: async (_providers, ctx): Promise<PiExtraSpawnConfig> => {
         if (bridgeMode === 'plugins') return {
-          mcpBridge: { token: MCP_TOKEN, servers: [{ name: 'cindy', url: mcpUrl + '/plugins' }] },
+          mcpBridge: { token: MCP_TOKEN, servers: [{ name: 'aibert', url: mcpUrl + '/plugins' }] },
         };
         if (bridgeMode === 'controls') return {
-          mcpBridge: { token: MCP_TOKEN, servers: [{ name: 'cindy_helper', url: mcpUrl + '/controls' }] },
+          mcpBridge: { token: MCP_TOKEN, servers: [{ name: 'aibert_helper', url: mcpUrl + '/controls' }] },
         };
         if (bridgeMode === 'recovery') {
           // #10775: one startup descriptor repeats a server. A second identity
@@ -935,7 +935,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
               // 故意给一个错误的 local token，证明 direct remote 不会把它当 Authorization。
               token: 'must-not-be-sent-to-remote',
               servers: [{
-                name: 'cindy_echo',
+                name: 'aibert_echo',
                 url: mcpUrl,
                 remote: {
                   headerEnvVars: {
@@ -958,7 +958,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
             mcpBridge: {
               token: '',
               servers: [{
-                name: 'cindy_echo',
+                name: 'aibert_echo',
                 url: `${mcpUrl}/persistent-sse`,
                 remote: {
                   headerEnvVars: {
@@ -981,7 +981,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
             mcpBridge: {
               token: '',
               servers: [{
-                name: 'cindy_echo',
+                name: 'aibert_echo',
                 url: `${mcpUrl}/paginated`,
                 remote: {
                   headerEnvVars: {
@@ -1046,7 +1046,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
           };
         }
         if (bridgeMode === 'orca') {
-          return {mcpBridge: {token: MCP_TOKEN, servers: [{name: 'cindy_orca', url: `${mcpUrl}/orca?session=${encodeURIComponent(ctx?.sessionId ?? '')}`}]}};
+          return {mcpBridge: {token: MCP_TOKEN, servers: [{name: 'aibert_orca', url: `${mcpUrl}/orca?session=${encodeURIComponent(ctx?.sessionId ?? '')}`}]}};
         }
         if (bridgeMode === 'local-multi') {
           const sessionQuery = ctx?.sessionId
@@ -1056,9 +1056,9 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
             mcpBridge: {
               token: MCP_TOKEN,
               servers: [
-                { name: 'cindy_workspace', url: `${mcpUrl}/workspace${sessionQuery}` },
-                { name: 'cindy_contacts', url: `${mcpUrl}/contacts${sessionQuery}` },
-                { name: 'cindy_helper', url: `${mcpUrl}/helper${sessionQuery}` },
+                { name: 'aibert_workspace', url: `${mcpUrl}/workspace${sessionQuery}` },
+                { name: 'aibert_contacts', url: `${mcpUrl}/contacts${sessionQuery}` },
+                { name: 'aibert_helper', url: `${mcpUrl}/helper${sessionQuery}` },
               ],
             },
           };
@@ -1070,7 +1070,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
           return {
             mcpBridge: {
               token: MCP_TOKEN,
-              servers: [{ name: 'cindy_memory', url: `${mcpUrl}/memory${sessionQuery}` }],
+              servers: [{ name: 'aibert_memory', url: `${mcpUrl}/memory${sessionQuery}` }],
               botMemoryFacade: true,
             },
           };
@@ -1080,7 +1080,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
             token: MCP_TOKEN,
             servers: [
               {
-                name: 'cindy_echo',
+                name: 'aibert_echo',
                 url: ctx?.sessionId
                   ? `${mcpUrl}?session=${encodeURIComponent(ctx.sessionId)}`
                   : mcpUrl,
@@ -1168,7 +1168,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
       } },
     ]);
     expect(approvals).toEqual(mode === 'ask' ? pluginWireCalls.map(call => ({
-      toolName: 'mcp__cindy__' + call.name, input: call.arguments,
+      toolName: 'mcp__aibert__' + call.name, input: call.arguments,
     })) : []);
     const errors = requests.flatMap(request => (request.messages as any[]).flatMap(message =>
       (Array.isArray(message.content) ? message.content : []).filter((block: any) => block.type === 'tool_result' && block.is_error)));
@@ -1225,13 +1225,13 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
   // the production helper schemas. Scripted model only; no claim of model choice quality.
   // #10721: an unmatched query at either layer must explain which existing filter to try.
   // The adjacent successful search only exercises matching, not recovery.
-  it('discovers and calls Cindy controls through the real Pi gateway', { timeout: 90_000 }, async () => {
+  it('discovers and calls AIbert controls through the real Pi gateway', { timeout: 90_000 }, async () => {
     controlCalls.length = 0; controlSize = 16;
     const approvals: string[] = [];
     const { requests, events } = await runOneTurn('ask', async request => {
       if (request.kind === 'permission') approvals.push(request.toolName);
       return { kind: 'permission', behavior: 'allow' };
-    }, 'controls', 'discover Cindy controls', false, 'controls-first-use');
+    }, 'controls', 'discover AIbert controls', false, 'controls-first-use');
     const gatewayMiss = JSON.parse(latestToolResultContent(requests[1]));
     expect.soft(gatewayMiss).toMatchObject({ ok: true, tools: [], total: 0, hint: expect.stringMatching(/Omit query.*server/) });
     const firstSchema = JSON.parse(latestToolResultContent(requests[2]));
@@ -1247,7 +1247,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
       { callerSessionId: 'control-owner', operation: 'get', section: 'appearance' },
     ]);
     expect(latestToolResultContent(requests.at(-1)!)).toContain('17');
-    expect(approvals).toContain('mcp__cindy_helper__call_tool');
+    expect(approvals).toContain('mcp__aibert_helper__call_tool');
     expect(events.some(event => event.type === 'text' && (event.data as { text?: string }).text?.includes('Controls verified'))).toBe(true);
   });
 
@@ -1262,7 +1262,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
       return { kind: 'permission', behavior: 'allow' };
     }, 'controls', 'hand off simulator QR directly', false, 'input-handoff-first-use');
     expect(handoffCalls).toEqual([{ purpose: 'Scan to sign in', image: 'simulator-qr.png' }]);
-    expect(approvals).toEqual(['mcp__cindy_helper__request_input_handoff']);
+    expect(approvals).toEqual(['mcp__aibert_helper__request_input_handoff']);
     expect(latestToolResultContent(requests.at(-1)!)).toContain('image-handoff');
     expect(requests).toHaveLength(2);
   });
@@ -1301,19 +1301,19 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
     const args = {role: 'developer', agent: 'pi', label: 'dev', working_dir: '/repo/apps/web', new_worktree: {source_branch: 'release'}};
     expect(orcaCalls).toEqual([args]);
     expect(permissionAsked).toBe(true);
-    expect(approvals).toContainEqual({toolName: 'mcp__cindy_orca__create_worker', input: args});
+    expect(approvals).toContainEqual({toolName: 'mcp__aibert_orca__create_worker', input: args});
     const schema = JSON.parse(latestToolResultContent(requests[1] ?? {}));
     expect(schema.tools[0].inputSchema.properties.new_worktree.properties.source_branch.type).toBe('string');
     const output = latestToolResultContent(requests[2] ?? {});
     expect(output).toContain('/new/checkout/apps/web');
     expect(output).toContain('cindy/new');
     const startupNames = (requests[0]?.tools as Array<{name: string}>).map(tool => tool.name);
-    expect(startupNames).not.toContain('mcp__cindy_orca__create_worker');
+    expect(startupNames).not.toContain('mcp__aibert_orca__create_worker');
   });
 
   // 测试价值：真实 Pi 的启动工具面与调用链均受本机伙伴权限约束；旧 MCP 测试保留原生工具。
   // 最小输入：独立客户端的 echo；tier integration，真实二进制与本机 socket，无供应商网络。
-  // 2026-10-22 维护者裁决：两种工具策略均保留 Cindy 装配与原生 preset，仍不装载私人记忆。
+  // 2026-10-22 维护者裁决：两种工具策略均保留 AIbert 装配与原生 preset，仍不装载私人记忆。
   // 通过实际模型请求验证追加段与多次工具调用的稳定前缀，不读取生产源码或复制提示词常量。
   it('local client tool isolation exposes only the client gateway and executes its tool', { timeout: 90_000 }, async () => {
     echoCalls.length = 0;
@@ -1323,7 +1323,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
       expect(system).toContain(segment);
     expect(requests.every(request => JSON.stringify(request.system) === system)).toBe(true);
     expect(requestBodies.join('')).not.toContain('PRIVATE_MEMORY_INDEX_CANARY');
-    expect((requests[0].tools as Array<{name:string}>).map(t=>t.name).sort()).toEqual(['cindy_mcp_call_tool','cindy_mcp_list_tools']);
+    expect((requests[0].tools as Array<{name:string}>).map(t=>t.name).sort()).toEqual(['aibert_mcp_call_tool','aibert_mcp_list_tools']);
     expect(echoCalls.map(c=>c.text)).toEqual(['hello-pi']);
     expect(events.some(e=>e.type==='text' && (e.data as {text?:string}).text?.includes('Client tool complete'))).toBe(true);
   });
@@ -1353,7 +1353,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
       const { events, permissionAsked, requestBodies, requests } = await runOneTurn('ask', async (req) => {
         expect(req.kind).toBe('permission');
         if (req.kind === 'permission') {
-          expect(req.toolName).toBe('mcp__cindy_echo__echo');
+          expect(req.toolName).toBe('mcp__aibert_echo__echo');
           expect(req.input).toEqual({ text: 'hello-pi' });
         }
         return { kind: 'permission', behavior: 'allow' };
@@ -1367,7 +1367,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
         sessionId: 'mcp-itest-ask',
         provider: 'pi',
       });
-      expect(requestBodies[1]).toContain('cindy_echo');
+      expect(requestBodies[1]).toContain('aibert_echo');
       expect(requestBodies[1]).toContain('Echo text back in uppercase');
       expect(requestBodies[1]).not.toContain('inputSchema');
       expect(requestBodies[2]).toContain('inputSchema');
@@ -1376,12 +1376,12 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
 
       const firstTools = requests[0]?.tools as Array<{ name?: string }> | undefined;
       const firstToolNames = firstTools?.map((tool) => tool.name) ?? [];
-      expect(firstToolNames).toContain('cindy_mcp_list_tools');
-      expect(firstToolNames).toContain('cindy_mcp_call_tool');
-      expect(firstToolNames).not.toContain('mcp__cindy_echo__echo');
-      expect(firstToolNames.filter((name) => name?.startsWith('cindy_mcp_'))).toEqual([
-        'cindy_mcp_list_tools',
-        'cindy_mcp_call_tool',
+      expect(firstToolNames).toContain('aibert_mcp_list_tools');
+      expect(firstToolNames).toContain('aibert_mcp_call_tool');
+      expect(firstToolNames).not.toContain('mcp__aibert_echo__echo');
+      expect(firstToolNames.filter((name) => name?.startsWith('aibert_mcp_'))).toEqual([
+        'aibert_mcp_list_tools',
+        'aibert_mcp_call_tool',
       ]);
 
       // 真 pi(经 cindy-bridge)必须把 host 下发的 `?session=<sessionId>` 原样带到
@@ -1457,11 +1457,11 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
         );
 
       expect(teammateLookupCalls).toEqual([{}]);
-      expect(permissions).toEqual([{ toolName: "mcp__cindy_helper__list_agents", input: {} }]);
+      expect(permissions).toEqual([{ toolName: "mcp__aibert_helper__list_agents", input: {} }]);
       const startupToolNames = (requests[0]?.tools as Array<{ name?: string }> | undefined)
         ?.map((tool) => tool.name) ?? [];
       expect(startupToolNames).toContain("list_agents");
-      expect(startupToolNames).toContain('cindy_mcp_list_tools');
+      expect(startupToolNames).toContain('aibert_mcp_list_tools');
       expect(requests).toHaveLength(2);
       const finalText = events
         .filter((event) => event.type === 'text')
@@ -1502,14 +1502,14 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
         },
       }]);
       expect(permissions).toEqual([{
-        toolName: 'mcp__cindy_memory__call_tool',
+        toolName: 'mcp__aibert_memory__call_tool',
         input: botMemoryCalls[0],
       }]);
       const startupToolNames = (requests[0]?.tools as Array<{ name?: string }> | undefined)
         ?.map((tool) => tool.name) ?? [];
       expect(startupToolNames).toContain('bot_memory');
-      expect(startupToolNames).toContain('cindy_mcp_list_tools');
-      expect(startupToolNames).not.toContain('mcp__cindy_memory__call_tool');
+      expect(startupToolNames).toContain('aibert_mcp_list_tools');
+      expect(startupToolNames).not.toContain('mcp__aibert_memory__call_tool');
       expect(requests).toHaveLength(2);
       const finalText = events
         .filter((event) => event.type === 'text')
@@ -1584,27 +1584,27 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
       expect(workspaceLookupCalls).toEqual([{ query: 'release-notes' }]);
       expect(contactsLookupCalls).toEqual([{ query: 'Ada' }]);
       expect(permissionRequests).toEqual([
-        { toolName: 'mcp__cindy_workspace__status', input: {} },
-        { toolName: 'mcp__cindy_workspace__sum', input: { values: [3, 5, 8] } },
+        { toolName: 'mcp__aibert_workspace__status', input: {} },
+        { toolName: 'mcp__aibert_workspace__sum', input: { values: [3, 5, 8] } },
         {
-          toolName: 'mcp__cindy_workspace__configure',
+          toolName: 'mcp__aibert_workspace__configure',
           input: { options: { retries: 2, flags: ['safe', 'fast'] } },
         },
-        { toolName: 'mcp__cindy_workspace__lookup', input: { query: 'release-notes' } },
-        { toolName: 'mcp__cindy_contacts__lookup', input: { query: 'Ada' } },
+        { toolName: 'mcp__aibert_workspace__lookup', input: { query: 'release-notes' } },
+        { toolName: 'mcp__aibert_contacts__lookup', input: { query: 'Ada' } },
       ]);
 
       const startupToolNames = (requests[0]?.tools as Array<{ name?: string }> | undefined)
         ?.map((tool) => tool.name) ?? [];
-      expect(startupToolNames.filter((name) => name?.startsWith('cindy_mcp_'))).toEqual([
-        'cindy_mcp_list_tools',
-        'cindy_mcp_call_tool',
+      expect(startupToolNames.filter((name) => name?.startsWith('aibert_mcp_'))).toEqual([
+        'aibert_mcp_list_tools',
+        'aibert_mcp_call_tool',
       ]);
       expect(startupToolNames.some((name) => name?.startsWith('mcp__'))).toBe(false);
 
       const discoveryResult = latestToolResultContent(requests[1] ?? {});
-      expect(discoveryResult).toContain('cindy_workspace');
-      expect(discoveryResult).toContain('cindy_contacts');
+      expect(discoveryResult).toContain('aibert_workspace');
+      expect(discoveryResult).toContain('aibert_contacts');
       expect(discoveryResult).not.toContain('inputSchema');
       const inspectedResults = [2, 4, 6, 8, 10].map((index) =>
         JSON.parse(latestToolResultContent(requests[index] ?? {})) as {
@@ -1612,9 +1612,9 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
         }
       );
       expect(inspectedResults.map((result) => result.tools?.[0])).toMatchObject([
-        { server: 'cindy_workspace', name: 'status', inputSchema: { type: 'object', properties: {} } },
+        { server: 'aibert_workspace', name: 'status', inputSchema: { type: 'object', properties: {} } },
         {
-          server: 'cindy_workspace',
+          server: 'aibert_workspace',
           name: 'sum',
           inputSchema: {
             type: 'object',
@@ -1623,7 +1623,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
           },
         },
         {
-          server: 'cindy_workspace',
+          server: 'aibert_workspace',
           name: 'configure',
           inputSchema: {
             type: 'object',
@@ -1640,8 +1640,8 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
             required: ['options'],
           },
         },
-        { server: 'cindy_workspace', name: 'lookup', description: 'Look up a workspace resource' },
-        { server: 'cindy_contacts', name: 'lookup', description: 'Look up a contact' },
+        { server: 'aibert_workspace', name: 'lookup', description: 'Look up a workspace resource' },
+        { server: 'aibert_contacts', name: 'lookup', description: 'Look up a contact' },
       ]);
       const finalRequestBody = requestBodies.at(-1) ?? '';
       for (const result of [
@@ -1712,7 +1712,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
 
       expect(permissionAsked).toBe(false);
       expect(echoCalls).toHaveLength(0);
-      expect(requestBodies.some((body) => body.includes('Unknown Cindy MCP tool'))).toBe(true);
+      expect(requestBodies.some((body) => body.includes('Unknown AIbert MCP tool'))).toBe(true);
       const finalText = events
         .filter((event) => event.type === 'text')
         .map((event) => event.data as { text: string; isFinal?: boolean })
@@ -1738,7 +1738,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
           expect(req.kind).toBe('permission');
           if (req.kind === 'permission') {
             // 首次调用即便未 inspect 也要按完整 gateway 工具身份过权限（分类只认解析成功）。
-            expect(req.toolName).toBe('mcp__cindy_echo__echo');
+            expect(req.toolName).toBe('mcp__aibert_echo__echo');
             expect(req.input).toEqual({ text: 'hello-pi' });
           }
           return { kind: 'permission', behavior: 'allow' };
@@ -1938,7 +1938,7 @@ describe.skipIf(!piAvailable)('PiAgent × cindy-bridge (real pi + MCP bridge + p
       expect(requestBodies[2]).toContain('inputSchema');
       const startupToolNames = (requests[0]?.tools as Array<{ name?: string }> | undefined)
         ?.map((tool) => tool.name) ?? [];
-      expect(startupToolNames.filter((name) => name?.startsWith('cindy_mcp_'))).toHaveLength(2);
+      expect(startupToolNames.filter((name) => name?.startsWith('aibert_mcp_'))).toHaveLength(2);
       expect(startupToolNames.some((name) => name?.startsWith('mcp__'))).toBe(false);
       const finalText = events
         .filter((event) => event.type === 'text')

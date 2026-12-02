@@ -5,7 +5,7 @@
  *   Agent 在那台运行，说明写在本机，选路记录提交给那台。
  * - 其余：本机。
  */
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import {
   type ModelGroupAgentKind,
   type ModelGroupResolveRequest,

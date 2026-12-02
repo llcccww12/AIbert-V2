@@ -1,14 +1,14 @@
 /**
- * cindy_scheduler 跨电脑路由:device 缺省仍是本机且形状不变;all / 指定电脑按电脑分组并写明
+ * aibert_scheduler 跨电脑路由:device 缺省仍是本机且形状不变;all / 指定电脑按电脑分组并写明
  * 不可用原因;写操作只作用于一台电脑;对方旧版本明确报不支持。
  */
 import { describe, expect, it, vi } from "vitest";
-import type { Scheduler } from "@cindy/maker-scheduler";
+import type { Scheduler } from "@aibert/maker-scheduler";
 
 import {
   SchedulerToolRegistry,
   type SchedulerToolResult,
-} from "../cindy_schedulerToolRegistry.js";
+} from "../aibert_schedulerToolRegistry.js";
 import {
   registerScheduleCreateTool,
   registerScheduleDeleteTool,
@@ -138,7 +138,7 @@ function parse(result: SchedulerToolResult): Record<string, any> {
   return JSON.parse(block.text);
 }
 
-describe("cindy_scheduler cross-device routing", () => {
+describe("aibert_scheduler cross-device routing", () => {
   it("keeps the local shape by default and states that the result is local only", async () => {
     const s = setup();
     const payload = parse(await s.registry.call("schedule_list", {}));

@@ -103,7 +103,7 @@ export async function runBotProjectsTool(params: {
       project_id: project.id, name: project.name, working_dir: project.path,
       device_id: project.deviceId ?? null, linked: project.linked, available_locally: project.available,
       // These are locations to check on demand, not promises that the files exist.
-      ...(!project.deviceId && project.available ? { context_locations: ['AGENTS.md', 'CLAUDE.md', 'README.md', '.cindy/project-knowledge/TOC.md'] } : {}),
+      ...(!project.deviceId && project.available ? { context_locations: ['AGENTS.md', 'CLAUDE.md', 'README.md', '.aibert/project-knowledge/TOC.md'] } : {}),
     })) };
   } catch {
     return { ok: false as const, errorCode: 'PROJECTS_UNAVAILABLE', message: 'Could not read or save project links. Re-read the saved state before retrying.' };

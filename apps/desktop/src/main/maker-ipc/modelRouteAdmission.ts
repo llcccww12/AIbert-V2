@@ -8,7 +8,7 @@
  * desktop binds to model-route-guard-live.ts and the Host to verdictForModelRouteWithProviders with
  * its own provider listing.
  */
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import { describeModelRouteRejection, type ModelRouteVerdict } from '../maker-host/model-route-guard.js';
 import { assertSshCodexModel, readSshCodexModelList } from '../remote-ssh/codex-model-list.js';
 import { throwIpcError } from '../utils/ipcValidate.js';

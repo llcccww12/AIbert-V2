@@ -1,8 +1,8 @@
 import { FORWARDED_REQUEST_RECEIPT, type AgentRequestReceipt } from '../../shared/forwardedRequest.js';
 import { MCP_APP_MESSAGE_GUARD, type McpAppMessageGuard } from '../mcp-apps/message.js';
-import { AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT, ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS, defusePluginEngineWireEnvelope } from '@cindy/maker-core';
+import { AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT, ASYNC_QUESTION_ANSWER, SUPERSEDE_ASYNC_QUESTIONS, defusePluginEngineWireEnvelope } from '@aibert/maker-core';
 import { AUTO_REVIEW_DELEGATED_CONTINUATION, restoreAutoReviewSteerIntent } from './autoReviewUserIntent.js';
-import { TurnDispatchRejectedError, type MainOwnedSendContext } from '@cindy/maker-core';
+import { TurnDispatchRejectedError, type MainOwnedSendContext } from '@aibert/maker-core';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import { noteInteractionRouteSteer } from './interactionRouter.js';
 import { isOwnerOwnMessage } from '../input-handoff/ownerMessage.js';
@@ -15,8 +15,8 @@ import { buildWireMessageSourceNote, readWireSourceDevice } from './messageSourc
 import { SIDE_CHAT_CONTEXT } from './sideChatContext.js';
 import { buildUiLanguageErrorNote, turnClassicalStyleFromSendOpts, turnUiLanguageFromSendOpts } from './uiLanguageErrorNote.js';
 
-import type { Session } from '@cindy/maker-core';
-import type { AgentSendToSessionHint } from '@cindy/maker-shared/agent-input-projection';
+import type { Session } from '@aibert/maker-core';
+import type { AgentSendToSessionHint } from '@aibert/maker-shared/agent-input-projection';
 import type { MakerSendTransactionDeps } from './makerSendTransaction.js';
 import type { createWireNoteMemory } from './wireNoteMemory.js';
 

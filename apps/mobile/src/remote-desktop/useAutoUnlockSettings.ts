@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 import { useTranslation } from "react-i18next";
-import { REMOTE_DESKTOP_CHANNEL } from "@cindy/device-link";
+import { REMOTE_DESKTOP_CHANNEL } from "@aibert/device-link";
 import { useAuth } from "@/auth/AuthContext";
 import { ensureDeviceId } from "@/auth/deviceId";
 import {
@@ -11,7 +11,7 @@ import {
 import { getActiveMobileSessionRealm } from "@/config/env";
 import { useTheme } from "@/theme";
 import { useDeviceLink } from "@/device-link/DeviceLinkContext";
-import { remoteCredentials as native } from "../../modules/cindy-remote-credentials/src";
+import { remoteCredentials as native } from "../../modules/aibert-remote-credentials/src";
 import { configureCredentialIdentity } from "./credentialIdentity";
 import { credentialStep } from "./credentialDiagnostics";
 import { supportsAutoUnlock } from "./autoUnlockSupport";

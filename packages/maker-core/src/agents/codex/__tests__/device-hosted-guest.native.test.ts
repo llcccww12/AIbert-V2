@@ -122,7 +122,7 @@ describe.skipIf(!binaryPath)('Codex device-hosted guest with a real app-server',
       logger,
       // #10533: the executor offers memory, but the guest host has no local
       // memory transport and the controller explicitly disables Maker Memory.
-      ...(guest ? { mcpProviders: [{ name: 'cindy_memory' }] } : {}),
+      ...(guest ? { mcpProviders: [{ name: 'aibert_memory' }] } : {}),
       runtimeConfig: {
         systemPrompt: 'CINDY_HOST_IDENTITY_CANARY',
         answerDeliveryPrompt: 'CINDY_ANSWER_DELIVERY_CANARY',
@@ -223,7 +223,7 @@ describe.skipIf(!binaryPath)('Codex device-hosted guest with a real app-server',
       // 两种会话里干活要用的功能都开着(命令、shell 快照、看图、子代理)。
       const enabled = new Set(threadFeatures.filter((feature) => feature.enabled).map((feature) => feature.name));
       if (localClient) {
-        // 2026-10-22 maintainer decision: the app calls Cindy with its existing
+        // 2026-10-22 maintainer decision: the app calls AIbert with its existing
         // prompt assembly. Metadata/instructions do not grant private MCP access.
         // This fixture does not run the Desktop proxy, so inspect the actual
         // production registration for that channel, not its uninjected fake upstream.

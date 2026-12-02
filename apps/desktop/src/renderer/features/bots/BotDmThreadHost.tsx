@@ -1,6 +1,6 @@
 /**
  * The private chat's topics around its timeline: provides the topic list to the message bubbles
- * and shows the open topic beside the chat (docs/product-rules/cindy-bots-runtime.md「私聊话题」).
+ * and shows the open topic beside the chat (docs/product-rules/bot-runtime.md「私聊话题」).
  * Only the companion's own main Chat on this computer has topics.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

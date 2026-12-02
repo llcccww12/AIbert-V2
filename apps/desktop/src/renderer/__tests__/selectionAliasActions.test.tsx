@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { UnifiedModelEntry } from '@cindy/model-providers';
+import type { UnifiedModelEntry } from '@aibert/model-providers';
 import { useUnifiedRowActions, type UnifiedRowActionsOptions } from '@/components/new-chat/useUnifiedRowActions';
 import { resolveUnifiedRowConfig } from '@/components/new-chat/unifiedModelSelection';
 import * as engines from '@/state/modelEnginePrefs';

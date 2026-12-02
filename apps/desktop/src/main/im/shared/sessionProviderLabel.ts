@@ -5,14 +5,14 @@
 import { listImProviders } from './runtimePorts.js';
 import { imText } from './imText';
 import { eq } from 'drizzle-orm';
-import { actualSourceIdForModel } from '@cindy/model-providers';
+import { actualSourceIdForModel } from '@aibert/model-providers';
 
 import { dbToMakerEngineKind } from '../../../shared/agentKindConversion.js';
 import { pluginEngineKeyFromProviderId } from '../../../shared/pluginEngines.js';
 import { getDbClient } from '../../localDb/client/current';
 import { sessions } from '../../localDb/schema';
 import { getSessionProvider, hasSessionProvider } from '../../maker-host/session-provider-store';
-import { getPluginHarnessRegistry } from '../../cindy-brain/pluginHarnesses';
+import { getPluginHarnessRegistry } from '../../plugin-runtime/pluginHarnesses';
 
 export async function resolveSessionErrorContext(sessionId: string): Promise<{
   providerLabel?: string;

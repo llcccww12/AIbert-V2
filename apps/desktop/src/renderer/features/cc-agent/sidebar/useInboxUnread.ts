@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { LIVE_TASK_PRIORITY, taskInboxSection, taskSnoozeUntil } from '@cindy/maker-shared/live-task-priority';
+import { LIVE_TASK_PRIORITY, taskInboxSection, taskSnoozeUntil } from '@aibert/maker-shared/live-task-priority';
 import type { Session } from '@/lib/ccAgent.types';
 import { getRemoteSessionActivity, useRemoteSessionActivityRevision } from '@/features/device-link/remoteSessionActivityStore';
 import { sessionNaturalPriorityRank, type MainListPriorityContext } from '../lib/mainListModel';

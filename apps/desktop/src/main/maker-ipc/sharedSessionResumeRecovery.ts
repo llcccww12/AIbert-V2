@@ -74,7 +74,7 @@ export async function withSharedSessionResumeRecovery<T>(
     deps.setPending(sessionId, handoff, generation!);
     options.resumeSessionId = undefined;
     const vendorOptions = { ...options.vendorOptions };
-    for (const key of ['resumeSessionAt', 'forkSession', 'threadId', 'tailTurnsToDrop', '_cindyRequireNativeResume']) {
+    for (const key of ['resumeSessionAt', 'forkSession', 'threadId', 'tailTurnsToDrop', '_aibertRequireNativeResume']) {
       delete vendorOptions[key];
     }
     options.vendorOptions = vendorOptions;

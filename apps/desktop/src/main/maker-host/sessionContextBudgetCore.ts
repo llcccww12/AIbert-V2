@@ -7,7 +7,7 @@
  * Bodies moved verbatim from model-context-settings.ts.
  */
 
-import type { AgentKind, Catalog } from '@cindy/model-providers';
+import type { AgentKind, Catalog } from '@aibert/model-providers';
 
 import { normalizeContextWindowBudget } from '../../shared/sessionContextWindowBudget.js';
 import { findContextWindowModels } from '../../shared/sessionContextWindow.js';

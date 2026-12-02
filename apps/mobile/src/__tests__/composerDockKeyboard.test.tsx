@@ -187,7 +187,7 @@ it("lifts the dock for an impossible iPhone keyboard frame instead of settling a
 // PR #8665 review：浮动输入框的 settled 高度也要在本机记录读完后重算。
 it("recomputes a settled impossible frame once the saved height finishes loading", async () => {
   native.viewport = { width: 380, height: 900 };
-  storage.set("cindy.mobile.keyboard-docked-height.v2", JSON.stringify({ 380: 400 }));
+  storage.set("aibert.mobile.keyboard-docked-height.v2", JSON.stringify({ 380: 400 }));
   mount();
   native.keyboard.state.value = 2;
   emit("keyboardDidShow", { screenX: 192, screenY: 500, width: 274, height: 178 });

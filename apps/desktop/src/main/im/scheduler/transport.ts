@@ -1,5 +1,5 @@
 import type { SchedulerDesktopDeviceSnapshot } from './deviceSnapshot';
-import type { ImSchedulerFrame } from '@cindy/device-link';
+import type { ImSchedulerFrame } from '@aibert/device-link';
 
 export type SchedulerRelayStatus = 'online' | 'offline';
 

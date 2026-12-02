@@ -12,7 +12,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { replay, type CaptureLine } from '../../../../../scripts/token-speed-replay.js';
-import { stripInternalWebCitations } from '@cindy/maker-shared/internal-citation';
+import { stripInternalWebCitations } from '@aibert/maker-shared/internal-citation';
 
 import {
   classifyCodexError,
@@ -451,7 +451,7 @@ describe('translateItemNotification ghost_manual boundary', () => {
         item: {
           type: 'mcpToolCall',
           id: 'manual-call',
-          server: 'cindy',
+          server: 'aibert',
           tool: 'ghost_manual',
           status: 'completed',
           result: { content: [{ type: 'text', text: wire }] },
@@ -1695,7 +1695,7 @@ describe('translateItemNotification commandExecution output normalization', () =
     const q = createAsyncQueue<AgentEvent>();
     const ctx = makeCtx(rt);
     const rawCommand =
-      '"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command \'pnpm --filter @cindy/maker-core build\'';
+      '"C:\\Program Files\\WindowsApps\\Microsoft.PowerShell_7.6.3.0_x64__8wekyb3d8bbwe\\pwsh.exe" -Command \'pnpm --filter @aibert/maker-core build\'';
 
     translateItemNotification(
       'started',
@@ -1723,7 +1723,7 @@ describe('translateItemNotification commandExecution output normalization', () =
         input: {
           command: rawCommand,
           cwd: 'E:\\xdt-maker',
-          displayCommand: 'pnpm --filter @cindy/maker-core build',
+          displayCommand: 'pnpm --filter @aibert/maker-core build',
         },
       },
     });
@@ -3290,7 +3290,7 @@ it.each([
   }
 });
 
-// A response's timing can reach Cindy after its usage (stderr and stdout are separate
+// A response's timing can reach AIbert after its usage (stderr and stdout are separate
 // pipes): it must still replace what the client measured. Unit tier, translator entry points.
 it('applies a provider generation time that arrives after the usage it belongs to', () => {
   vi.useFakeTimers();

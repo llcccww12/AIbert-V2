@@ -10,7 +10,7 @@ vi.mock('../../sidebarSettingsStore.js', () => ({ restoreLocalProjectVisibility:
 vi.mock('../../appSessionState.js', () => ({ getActiveDataOwnerPushStamp: () => ({}) }));
 vi.mock('../../worktree/WorktreeManager.js', async () => ({ detectCwd: (await import('../../worktree/detectCwd.js')).detectCwd }));
 // Keep the real memory helpers without loading the unrelated agent harness barrel.
-vi.mock('@cindy/maker-core', async () => {
+vi.mock('@aibert/maker-core', async () => {
   const [manager, storage, types, resolver] = await Promise.all([
     import('../../../../../../packages/maker-core/src/memory/manager.js'),
     import('../../../../../../packages/maker-core/src/memory/storage.js'),

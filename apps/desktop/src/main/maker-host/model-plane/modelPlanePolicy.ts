@@ -1,4 +1,4 @@
-import { expandedRegistryEntries, providerMediaField } from '@cindy/model-providers';
+import { expandedRegistryEntries, providerMediaField } from '@aibert/model-providers';
 /**
  * modelPlanePolicy —— 内置供应商模型平面的**表驱动 policy**(纯逻辑,零 IO)。
  *
@@ -35,7 +35,7 @@ import {
   type CatalogModel,
   type ModelRegistry,
   type ModelRegistryEntry,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { CHATGPT_MODEL_PREFIX } from '../../../shared/subscriptionModels.js';
 

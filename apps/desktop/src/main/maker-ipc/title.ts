@@ -18,8 +18,8 @@ import { activeOwnerScopeKey } from '../appSessionState.js';
 import { dbToMakerAgentKind } from '../../shared/agentKindConversion.js';
 import { eq } from 'drizzle-orm';
 
-import { connectedProvidersForAgent, type ProviderView } from '@cindy/model-providers';
-import type { AgentKind } from '@cindy/maker-core';
+import { connectedProvidersForAgent, type ProviderView } from '@aibert/model-providers';
+import type { AgentKind } from '@aibert/maker-core';
 
 import { getResolvedMainLocale } from '../i18n.desktop.js';
 import { getDbClient } from '../localDb/client/current.js';

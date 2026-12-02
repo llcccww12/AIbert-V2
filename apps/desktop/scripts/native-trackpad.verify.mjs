@@ -59,7 +59,7 @@ if (!process.versions.electron) {
       await app.whenReady();
       if (headless) console.log('DOM_CDP_ONLY: synthetic focus, pointer entry and AppKit samples');
       const { installNativeTrackpad } = require(path.join(temp, 'input.cjs'));
-      const addon = require(path.join(desktop, 'resources/tools/trackpad/cindy-trackpad.node'));
+      const addon = require(path.join(desktop, 'resources/tools/trackpad/trackpad.node'));
       assert.equal(typeof addon.start, 'function');
       assert.equal(typeof addon.position, 'function');
       assert.equal(typeof addon.stop, 'function');

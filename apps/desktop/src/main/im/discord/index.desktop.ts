@@ -1,4 +1,4 @@
-import type { DiscordIM } from '@cindy/im';
+import type { DiscordIM } from '@aibert/im';
 import type { ImOrchestratorConfig } from '../shared/types';
 import { desktopDiscordAdapterPorts } from './adapter.desktop';
 import { wireDiscordOrchestrator as wireSharedDiscordOrchestrator, type WireDiscordOrchestratorOptions } from './index';

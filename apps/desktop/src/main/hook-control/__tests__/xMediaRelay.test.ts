@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { X_MEDIA_SEGMENT_MAX_BYTES, type HookMessage } from '@cindy/slack-hook-protocol';
+import { X_MEDIA_SEGMENT_MAX_BYTES, type HookMessage } from '@aibert/slack-hook-protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createXMediaRelay } from '../xMediaRelay';

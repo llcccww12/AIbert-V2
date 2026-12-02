@@ -6,8 +6,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import type { DeviceView } from '@cindy/device-link';
-import { buildStateVersionVector, createEmptySyncState, createHlcClock, materializeDictionary, recordLearningEvent } from '@cindy/voice-input-core';
+import type { DeviceView } from '@aibert/device-link';
+import { buildStateVersionVector, createEmptySyncState, createHlcClock, materializeDictionary, recordLearningEvent } from '@aibert/voice-input-core';
 
 import {
   buildMobileVoiceDictionaryEntryViews,

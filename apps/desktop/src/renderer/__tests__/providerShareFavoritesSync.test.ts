@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderShareReceived } from '@aibert/device-link';
 import type { ProviderShareReceivedSnapshot } from '../../shared/providerShare';
 import type { ProviderShareCommand } from '../../shared/providerShare';
 import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';

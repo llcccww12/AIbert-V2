@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { youtubeVideo } from '@cindy/maker-shared/rich-answer';
+import { youtubeVideo } from '@aibert/maker-shared/rich-answer';
 import { BROWSER_PARTITION } from '@/../shared/webviewPartition';
 import { CURRENT_APP_ID } from '@/../shared/brandRegion';
 

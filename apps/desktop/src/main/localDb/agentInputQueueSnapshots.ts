@@ -13,7 +13,7 @@
 
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import type { InputDeliveryReceipt } from '@cindy/device-link';
+import type { InputDeliveryReceipt } from '@aibert/device-link';
 
 import { getDbClient, getCurrentDbClientSnapshot, type CurrentDbClientSnapshot } from './client/current';
 import { agentInputQueueSnapshots, messages, sessions } from './schema';

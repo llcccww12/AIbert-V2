@@ -3,11 +3,11 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { messages, sessions } from '../../schema';
-import * as taskImages from '../../../cindy-media/taskImageDelivery';
+import * as taskImages from '../../../local-media/taskImageDelivery';
 import * as currentDb from '../../client/current';
 import { runDeviceLinkInvokeContext } from '../../../device-link/invoke-context';
 import { MAX_HISTORY_SCAN_ROWS, type HistoryPageShape } from '../historyViewReader';
-import { historyViewLeaves, type HistoryViewPage, type HistoryDetailPage, type HistoryMessageSource } from '@cindy/maker-shared/message-window';
+import { historyViewLeaves, type HistoryViewPage, type HistoryDetailPage, type HistoryMessageSource } from '@aibert/maker-shared/message-window';
 import type { DbClient } from '../../client/DbClient';
 import { captureMediaUserTurn, refreshMediaUserTurnCost } from '../../../usage/mediaTurnCost';
 import { readSessionCostDetails } from '../../../usage/sessionCostDetails';
@@ -89,10 +89,10 @@ vi.mock('../../../git-context/prRefsStore', () => ({
   recomputePrRefsForSession: vi.fn(async () => undefined),
   recordPrRefsForMessage: vi.fn(async () => undefined),
 }));
-vi.mock('../../../cindy-media/ledger', () => ({
+vi.mock('../../../local-media/ledger', () => ({
   removeRefs: vi.fn(async () => undefined),
 }));
-vi.mock('../../../cindy-media/chatAttachments', () => ({
+vi.mock('../../../local-media/chatAttachments', () => ({
   commitMessageMediaRefs: vi.fn(async () => undefined),
 }));
 vi.mock('../../client/current', () => ({

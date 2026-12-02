@@ -1,5 +1,5 @@
 import type { VoiceExitDecision } from '../../shared/voiceConversation.js';
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 import type { UtilityTextResult } from '../../shared/utilityTextResult.js';
 import { getDbClient } from '../localDb/client/current.js';
 import { createLogger } from '../logger.js';

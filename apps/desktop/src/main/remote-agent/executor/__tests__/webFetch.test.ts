@@ -1,4 +1,4 @@
-import { SsrFBlockedError } from '@cindy/browser-control-runtime/ssrf-runtime';
+import { SsrFBlockedError } from '@aibert/browser-control-runtime/ssrf-runtime';
 import { describe, expect, it } from 'vitest';
 
 import { fetchWebPage, htmlToText, WEB_FETCH_PAGE_CHARS, type GuardedFetch } from '../webFetch';

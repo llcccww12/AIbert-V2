@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 import { runOnDevice, writeDeviceShape } from './_devices.js';
 import type { SchedulerMcpDeps } from '../types.js';
-import type { SchedulerToolRegistry } from '../cindy_schedulerToolRegistry.js';
+import type { SchedulerToolRegistry } from '../aibert_schedulerToolRegistry.js';
 
 export function registerScheduleRunNowTool(
   registry: SchedulerToolRegistry,

@@ -6,7 +6,7 @@ import {
   type RemoteCollectionItem,
   type PluginUsageSummary,
   type PluginConfigurationItem,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 export function pluginVisualDemosEnabled() {
   return (
     typeof __DEV__ !== "undefined" &&

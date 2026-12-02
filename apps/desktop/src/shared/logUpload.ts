@@ -9,7 +9,7 @@
  * `docs/client-log-upload-implementation-plan.md`。
  */
 
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 /** 一次上报的触发原因。后台按它区分手动报障与崩溃现场。 */
 export type LogUploadReason = 'manual' | 'crash-immediate' | 'crash-backfill';
@@ -54,7 +54,7 @@ export const UPLOAD_CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
 export const UPLOAD_CODE_LENGTH = 8;
 
 /** 区域前缀隔离跨区编号；随机部分仍分成 `XXXX-XXXX`，不缩减随机空间。 */
-export function formatUploadCode(raw: string, region: CindyRegion): string {
+export function formatUploadCode(raw: string, region: AppRegion): string {
   const grouped = raw.length <= 4 ? raw : `${raw.slice(0, 4)}-${raw.slice(4)}`;
   return `${region.toUpperCase()}-${grouped}`;
 }

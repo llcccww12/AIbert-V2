@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { TASK_TAG_PRESETS, type TaskTagRequest, type TaskTagResult } from '@cindy/maker-shared';
+import { TASK_TAG_PRESETS, type TaskTagRequest, type TaskTagResult } from '@aibert/maker-shared';
 import { getDbClient } from '../client/current.js';
 import { createLogger } from '../../logger.js';
 import type { broadcastSessionPatched } from '../ipc/sessions.js';

@@ -7,7 +7,7 @@ import {
   buildPeerAttachmentRef,
   parsePeerAttachmentRef,
   type PeerAttachment,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 // Durable inbox, not media ownership. Normalization ingests into the existing media/file stores.
 // Keep completed uploads retryable across host restarts, like the OSS staging bucket.
 const lifetime = 7 * 24 * 60 * 60_000;

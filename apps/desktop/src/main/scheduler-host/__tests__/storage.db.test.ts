@@ -7,7 +7,7 @@ import type { DbTransport, WorkerMessage } from '../../localDb/client/DbTranspor
  * 因此由 test-workspaces 的 db tier 运行，不放进 fast unit tier。
  */
 
-import { Scheduler, RUN_HEARTBEAT_INTERVAL_MS, type Schedule, type ScheduleRun } from '@cindy/maker-scheduler';
+import { Scheduler, RUN_HEARTBEAT_INTERVAL_MS, type Schedule, type ScheduleRun } from '@aibert/maker-scheduler';
 import { mkdtempSync, rmdirSync, rmSync } from 'node:fs';
 import { Worker } from 'node:worker_threads';
 import { tmpdir } from 'node:os';

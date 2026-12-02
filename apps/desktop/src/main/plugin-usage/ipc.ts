@@ -4,7 +4,7 @@ import { isIpcError } from '../../shared/ipc-errors.js';
 import type { PluginUsageIdentity } from '../../shared/pluginUsage.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 import type { PluginUsageService } from './service.js';
-import { withGhostInstallLock } from '../cindy-brain/ghostInstallLock.js';
+import { withGhostInstallLock } from '../plugin-runtime/ghostInstallLock.js';
 
 export function registerPluginUsageIpc(deps: {
   ipcMain: Pick<IpcMain, 'handle'>;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { DeviceView } from '@cindy/device-link';
+import type { DeviceView } from '@aibert/device-link';
 import type { ApiFetchOptions } from '@/api/client';
 import { DEVICE_LINK_API_BASE_URL } from '@/config/env';
 import { formatRemoteError } from '@/device-link/remoteStatus';

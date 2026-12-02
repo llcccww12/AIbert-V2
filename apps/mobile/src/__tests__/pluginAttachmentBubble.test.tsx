@@ -107,7 +107,7 @@ const msg = (id: string, role: RemoteMessage['role'], content: unknown, extra: P
 
 function render(companion = false, settled = false, withCall = true, kind: 'file' | 'image' = 'file') {
   const messages = [msg('u', 'user', JSON.stringify(kind === 'file' ? { text: '', files: [{ name: 'sample.txt', path: '/tmp/sample.txt' }] } : { text: '', images: [{ url: 'https://example.com/sample.png', originalName: 'sample.png', mimeType: 'image/png' }] }))];
-  if (withCall) messages.push(msg('c', 'tool_use', { toolName: 'mcp__cindy__ghost_call', toolUseId: 'c', input: { ghost_id: 'art', tool: 'generate' } }, { toolUseId: 'c' }));
+  if (withCall) messages.push(msg('c', 'tool_use', { toolName: 'mcp__aibert__ghost_call', toolUseId: 'c', input: { ghost_id: 'art', tool: 'generate' } }, { toolUseId: 'c' }));
   if (settled) messages.push(msg('r', 'tool_result', 'done', { toolUseId: 'c' }));
   const items = buildMobileMessageRenderItems(messages, { isSessionStreaming: true }).filter((item) => item.type === 'message');
   expect(items[0]).toMatchObject({ message: { body: '', attachments: [{ kind }] } });

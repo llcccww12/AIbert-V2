@@ -1,4 +1,4 @@
-import type { AgentKind } from '@cindy/maker-core';
+import type { AgentKind } from '@aibert/maker-core';
 
 /** Read-only context for evaluating a companion's next-turn toolset catalog. */
 export interface BotToolsetContext {

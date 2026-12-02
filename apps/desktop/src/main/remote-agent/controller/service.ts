@@ -27,7 +27,7 @@ import type {
   PiExtraSpawnConfig,
   PiExtraSpawnConfigContext,
   StartSessionOptions,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import {
   LOCAL_AGENT_CLIENT,
   AgentStartupStoppedError,
@@ -37,8 +37,8 @@ import {
   resolveAllowedManagedSkills,
   resolveMemoryScopeKey,
   snapshotManagedSkillGrants,
-} from '@cindy/maker-core';
-import { isProviderSharePeer, parseProviderSharePeer, providerShareHostPeer } from '@cindy/device-link';
+} from '@aibert/maker-core';
+import { isProviderSharePeer, parseProviderSharePeer, providerShareHostPeer } from '@aibert/device-link';
 import { createLogger } from '../../logger.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../../appSessionState.js';
 import { getClientEndpoint } from '../../clientEndpointsService.js';
@@ -127,7 +127,7 @@ export interface DeviceAgentServiceDeps {
   sharedProviderCredentialNotice?(): string;
   /** 远程执行器访问本机工作树前等待后台 worktree 完整检出就绪。 */
   ensureWorktreeReady?(sessionId: string, signal?: AbortSignal): Promise<void>;
-  /** 远程执行器（cindy_exec）工作类后台命令自然退出时的自动续跑通道（动态读取，兼容延迟注册）。 */
+  /** 远程执行器（aibert_exec）工作类后台命令自然退出时的自动续跑通道（动态读取，兼容延迟注册）。 */
   backgroundContinuation?(): RemoteExecBackgroundContinuation | null;
   logger: Logger;
 }

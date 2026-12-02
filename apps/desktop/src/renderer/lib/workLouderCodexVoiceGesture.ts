@@ -1,4 +1,4 @@
-import type { VoiceInputState } from '@cindy/voice-input-core';
+import type { VoiceInputState } from '@aibert/voice-input-core';
 
 export type WorkLouderPushToTalkAction = {
   phase: 'press' | 'release';

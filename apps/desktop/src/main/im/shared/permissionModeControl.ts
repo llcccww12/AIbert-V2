@@ -1,5 +1,5 @@
-import type { PermissionMode, PermissionModeDescriptor } from '@cindy/maker-core';
-import { requiresFullAccessConfirmation } from '@cindy/maker-shared/permission-mode';
+import type { PermissionMode, PermissionModeDescriptor } from '@aibert/maker-core';
+import { requiresFullAccessConfirmation } from '@aibert/maker-shared/permission-mode';
 import { getCurrentDbClientSnapshot } from '../../localDb/client/current.js';
 import { withSessionPermissionChange } from '../../maker-ipc/sessionPermissionChange.js';
 

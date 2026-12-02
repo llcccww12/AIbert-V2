@@ -5,7 +5,7 @@
  * 纯函数注入(规则 14), 无 Electron / maker。
  */
 
-import type { CatalogModel, ProviderSource, ProviderView } from '@cindy/model-providers';
+import type { CatalogModel, ProviderSource, ProviderView } from '@aibert/model-providers';
 import { describe, expect, it, vi } from 'vitest';
 
 import { hookModelProviderName } from '../modelProviderName';

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { MobileUsageWidgetSnapshot } from '@cindy/maker-shared/device-link-contract';
+import type { MobileUsageWidgetSnapshot } from '@aibert/maker-shared/device-link-contract';
 
 vi.mock('../../appSessionState.js', () => ({ onAppSessionInvalidated: vi.fn() }));
 vi.mock('electron', () => ({ app: { isPackaged: false, getAppPath: () => '/app' } }));

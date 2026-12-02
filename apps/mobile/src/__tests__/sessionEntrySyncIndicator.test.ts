@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { HistoryViewSnapshot } from '@cindy/maker-shared/message-window';
+import type { HistoryViewSnapshot } from '@aibert/maker-shared/message-window';
 import type { RemoteMessage } from '@/session/types';
 import { hasSessionEntryPreviewMismatch } from '@/session/sessionEntrySyncIndicator';
 

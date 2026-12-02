@@ -7,7 +7,7 @@ import path from 'node:path';
  * 形态:{ disabledModels: { "<providerId>:<modelId>": true }, disabledProviders: { "<providerId>": true },
  *        hiddenProviders: { "<providerId>": true } }
  * - hiddenProviders 是供应商级「在模型选择器中隐藏」:纯陈列,不是准入(语义见
- *   @cindy/model-providers 的 disableOverrides.ts 头注)。与停用同文件是因为它同样要在
+ *   @aibert/model-providers 的 disableOverrides.ts 头注)。与停用同文件是因为它同样要在
  *   main 可靠可读(IM `/model`、device-link 控制端都从 ProviderView.hidden 消费)。
  * - 只存「显式停用」的条目(值恒 true);缺席 = 启用 —— 系统默认全启用,规则 20:
  *   只记 override 不快照默认,新增模型 / 供应商天然跟随「默认启用」。
@@ -17,14 +17,14 @@ import path from 'node:path';
  *   renderer 窗口不存在时执行,准入真源必须 main 可靠可读。renderer 经
  *   PROVIDER_LIST 的 ProviderView 标志位(suspended / model.disabled)消费,不另存副本。
  * - 与「显示 / 隐藏」(modelVisibilityPrefs)是两根正交的轴,语义见
- *   @cindy/model-providers 的 disableOverrides.ts 头注。
+ *   @aibert/model-providers 的 disableOverrides.ts 头注。
  */
 
 import {
   isModelDisabled,
   modelDisableKey,
   type ModelDisableOverrides,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { desktopMakerLogger } from './logger-adapter.js';
 import { createOverrideSettingsFile, portableOverrideSettings } from './override-settings-file.js';

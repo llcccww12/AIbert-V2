@@ -2,7 +2,7 @@ import type { Nodes } from 'mdast';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
-import { richAnswerText } from '@cindy/maker-shared/rich-answer';
+import { richAnswerText } from '@aibert/maker-shared/rich-answer';
 
 import { htmlImgToImageNode } from './htmlImage';
 

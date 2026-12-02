@@ -5,7 +5,7 @@ import {
   prepareMobileAgentNetMedia,
   tryUploadEncryptedMobileMedia,
 } from '@/device-link/agentNetMediaRegistry';
-import { fromBase64Url } from '@cindy/agent-net/portable';
+import { fromBase64Url } from '@aibert/agent-net/portable';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent } from '@/auth/authOwnerGeneration';
 import { canMobilePeerUpload, tryMobilePeerUpload } from '@/device-link/peerFileRegistry';
 import { DEVICE_LINK_API_BASE_URL, getOfficialDeviceLinkApiBaseUrl } from '@/config/env';

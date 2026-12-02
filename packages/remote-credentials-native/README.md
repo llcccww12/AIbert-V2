@@ -1,4 +1,4 @@
-# Cindy remote credential native core
+# AIbert remote credential native core
 
 This library is wired into the Mac host and iOS controller in this worktree.
 The Android controller implements the same wire protocol in its native module.

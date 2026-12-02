@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import type { useSessionResourceCards } from './useSessionResourceCards';
@@ -16,10 +16,10 @@ export function SessionResourceCards({
   );
   if (!cards.length && !state.blocked && !state.failed) return null;
   const status = !state.connected
-    ? t('cindyMake.remote.offline')
+    ? t('aibertMake.remote.offline')
     : state.failed
-      ? t('cindyMake.remote.failed')
-      : t('cindyMake.remote.syncing');
+      ? t('aibertMake.remote.failed')
+      : t('aibertMake.remote.syncing');
   return (
     <div className="max-h-[40vh] w-full space-y-3 overflow-y-auto rounded-xl border border-[var(--chat-input-border)] bg-[var(--chat-input-bg)] p-4 text-14 text-[var(--text-primary)]">
       {cards.map((resource) => {
@@ -76,7 +76,7 @@ export function SessionResourceCards({
               disabled={!state.connected || !!state.pending}
               onClick={state.refresh}
             >
-              {t('cindyMake.remote.refresh')}
+              {t('aibertMake.remote.refresh')}
             </Button>
           ) : null}
         </div>

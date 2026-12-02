@@ -1,4 +1,4 @@
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { Menu } from 'lucide-react';
 import { openPerformanceTrace } from '@/components/performance-trace/PerformanceTrace';
 import { isSecondaryWindow } from '@/lib/secondaryWindow';

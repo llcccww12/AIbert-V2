@@ -34,7 +34,7 @@ import {
   type TaskTagColor,
   type TaskTagRequest,
   type TaskTagResult,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 import { Text, TextInput } from '@/components/AppText';
 import { ScreenBackButton } from '@/components/MobilePrimitives';
 import { mobileInteractionStyles } from '@/components/mobileInteractionStyles';
@@ -42,7 +42,7 @@ import { useDeviceLink, subscribeRemoteTaskTagsChanged } from '@/device-link/Dev
 import { useTheme, type ThemeColors } from '@/theme';
 import { radius, spacing, typeScale, iconSize, fontWeight, lineHeight, motionDuration, motionEasing } from '@/theme/tokens';
 import { remoteSessionStore, useRemoteSessions } from './remoteSessionStore';
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import { useAuth } from '@/auth/AuthContext';
 import {
   readTaskTagCatalog,

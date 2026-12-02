@@ -23,10 +23,10 @@ import {
   pickPluginEngineWeeklyQuota,
   selectPluginWindowsForModel,
   type PluginEngineQuotaPool,
-} from '@cindy/maker-shared/plugin-engine-quota';
-import { splitPluginUsageWindowLabel } from '@cindy/maker-shared/plugin-engine-usage';
-import { subscriptionQuotaOverview } from '@cindy/maker-shared/subscription-selection';
-import type { GhostHarnessUsage } from '@cindy/plugin-protocol';
+} from '@aibert/maker-shared/plugin-engine-quota';
+import { splitPluginUsageWindowLabel } from '@aibert/maker-shared/plugin-engine-usage';
+import { subscriptionQuotaOverview } from '@aibert/maker-shared/subscription-selection';
+import type { GhostHarnessUsage } from '@aibert/plugin-protocol';
 import { SlidersHorizontal, Star } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';

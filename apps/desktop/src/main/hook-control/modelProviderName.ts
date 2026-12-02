@@ -11,7 +11,7 @@
  * 只用于展示: 项目另行指定了来源时, 实际路由以那份设置为准。
  */
 
-import { effectiveSourceIdForModel, type AgentKind, type ProviderView } from '@cindy/model-providers';
+import { effectiveSourceIdForModel, type AgentKind, type ProviderView } from '@aibert/model-providers';
 
 import { displayProviderName } from '../utility-model/textOneshotPinOptions.js';
 

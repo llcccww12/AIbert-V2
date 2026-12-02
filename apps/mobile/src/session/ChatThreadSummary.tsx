@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { formatBotMessageGroupTime } from '@cindy/maker-shared/botTimeline';
+import { formatBotMessageGroupTime } from '@aibert/maker-shared/botTimeline';
 import { Text } from '@/components/AppText';
 import { fontWeight, lineHeight, radius, spacing, typeScale, useThemedStyles, type ThemeColors } from '@/theme';
 

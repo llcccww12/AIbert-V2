@@ -106,8 +106,8 @@ import type { MobileMessageGalleryImage } from '@/session/messageGallery';
 import type { MobileRemoteMediaPresignResult } from '@/session/remoteMedia';
 import { downloadRemoteMediaShareTemp, retainRemoteFilePreview } from '@/session/remoteMediaDiskCacheExpo';
 import { remoteSessionStore, useRemoteSessions } from '@/session/remoteSessionStore';
-import { CindyMakeSessionGate } from '@/session/CindyMakeSessionGate';
-import { CINDY_MAKE_ENABLED, isCindyMakeSource } from '@cindy/maker-shared/cindy-make-feature';
+import { AIbertMakeSessionGate } from '@/session/AIbertMakeSessionGate';
+import { CINDY_MAKE_ENABLED, isAIbertMakeSource } from '@aibert/maker-shared/aibert-make-feature';
 import type { RemoteSession } from '@/session/types';
 import { fontWeight, lineHeight, monoFont, useTheme, useThemedStyles, type ThemeColors } from '@/theme';
 import { iconSize, iconStroke, radius, spacing, typeScale } from '@/theme/tokens';
@@ -183,9 +183,9 @@ export default function RemoteFilePreviewScreen() {
   const { sessionId, deviceId } = useLocalSearchParams<{ sessionId: string; deviceId?: string;
   }>();
   return (
-    <CindyMakeSessionGate sessionId={String(sessionId ?? '')} deviceId={readRouteString(deviceId) ?? undefined}>
+    <AIbertMakeSessionGate sessionId={String(sessionId ?? '')} deviceId={readRouteString(deviceId) ?? undefined}>
       <RemoteFilePreviewContent />
-    </CindyMakeSessionGate>
+    </AIbertMakeSessionGate>
   );
 }
 
@@ -320,7 +320,7 @@ function RemoteFilePreviewContent() {
     })
       .then((loaded) => {
         if (cancelled) return;
-        if (!CINDY_MAKE_ENABLED && isCindyMakeSource(loaded?.source)) {
+        if (!CINDY_MAKE_ENABLED && isAIbertMakeSource(loaded?.source)) {
           router.replace('/');
           return;
         }

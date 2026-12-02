@@ -2,8 +2,6 @@
  * useHomeUsageDashboardPreference — 控制首页(新建对话界面)「用量与开销」仪表盘
  * (HomeUsageDashboard 整块: 统计条 + 热力图 + 每日柱状图) 是否显示。
  *
- * 与右下角 chip 的指标偏好 (useChipMetricPreferences) 是两套独立偏好, 互不影响。
- *
  * 持久化: localStorage key 'home.usageDashboard.enabled', JSON boolean。
  * 默认: true — 保持现状(此前为无条件渲染), 缺失 / 坏数据都回退为开启。
  *

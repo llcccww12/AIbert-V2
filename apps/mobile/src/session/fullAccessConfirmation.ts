@@ -1,6 +1,6 @@
 import { Alert, type AlertButton, type AlertOptions } from "react-native";
 import { getLocales } from "expo-localization";
-import { requiresFullAccessConfirmation } from "@cindy/maker-shared/permission-mode";
+import { requiresFullAccessConfirmation } from "@aibert/maker-shared/permission-mode";
 
 import { getManualLocaleOverride } from "@/i18n/appLanguage";
 import { resolveSystemLocale } from "@/i18n/locale";

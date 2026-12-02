@@ -3,7 +3,7 @@ import {
   type AgentKind,
   type CatalogModel,
   type ModelRegistry,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import type { ModelAccessGatewayModel } from './modelAccess.js';
 import {

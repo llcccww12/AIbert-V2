@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import { clearAllDeviceProviders, fetchDeviceProviders, fetchDeviceProvidersFresh, retainedProviderModelKey } from '@/device-link/deviceProvidersCache';
 import { clearAllProviderShareCatalogs, refreshProviderShareCatalogs } from '@/device-link/providerShareCatalogCache';
 import { blockedSessionModelAtSend } from '@/session/sessionModelAtSend';

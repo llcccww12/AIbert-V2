@@ -7,7 +7,7 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
-import { DeviceLinkRegistrationRemovedError, RoutedDeviceLinkClient, sharedTaskHostPeer } from '@cindy/device-link';
+import { DeviceLinkRegistrationRemovedError, RoutedDeviceLinkClient, sharedTaskHostPeer } from '@aibert/device-link';
 import { createPrivateNetwork, generateIdentity, verifyCertificate } from '../../../../packages/agent-net-relay/src/index.js';
 import { setMobileAuthOwner } from '@/auth/authOwnerGeneration';
 import { parseAttachmentOssRef } from '@/session/attachmentOssRef';
@@ -16,7 +16,7 @@ const fake = vi.hoisted(() => ({ target: vi.fn(), open: vi.fn(), identity: vi.fn
   onlyEncrypted: false, createTransport: vi.fn(), rawFetch: vi.fn(), verifyCertificate: vi.fn(), readDirectory: vi.fn(),
   setPreferences: vi.fn(async (_patch: unknown) => undefined),
   modeIdentity: null as null | { seed: string; context: string; deviceId: string } }));
-vi.mock('@cindy/agent-net/portable', async original => ({ ...await original<typeof import('@cindy/agent-net/portable')>(),
+vi.mock('@aibert/agent-net/portable', async original => ({ ...await original<typeof import('@aibert/agent-net/portable')>(),
   AgentNetSocket: { openWithBindings: fake.open }, NativeTransport: { create: fake.createTransport } }));
 vi.mock('@/api/client', async original => ({
   ...await original<typeof import('@/api/client')>(), apiFetchRaw: fake.rawFetch,
@@ -46,7 +46,7 @@ vi.mock('@/device-link/agentNetDirectoryCache', () => ({ readMobileAgentNetDirec
 vi.mock('@/device-link/agentNetMode', () => ({ verifyMobileAgentNetModeProof: vi.fn() }));
 vi.mock('@/device-link/agentNetSharing', () => ({ mobileAgentNetSharingMediaTarget: fake.target, setMobileAgentNetPrivateSharingSupport: vi.fn() }));
 
-import type { PortableSocketOptions } from '@cindy/agent-net/portable';
+import type { PortableSocketOptions } from '@aibert/agent-net/portable';
 import * as Network from 'expo-network';
 import { clearMobileAgentNetIdentityRefusal, openMobileAgentNetSocket, isMobileAgentNetActive, mobileAgentNetIdentityRefused,
   mobileAgentNetShouldUseLegacyPeer, mobileAgentNetShouldProbeLegacyPeer,
@@ -117,7 +117,7 @@ it.each([false, true])('handles an ordinary peer missing a certificate without d
 it('opens a legacy link with no cached directory while the V2 relay is offline, without admitting unknown V2 peers', async () => {
   fake.enabled = true;
   const identity = generateIdentity('phone'), { bootstrap } = createPrivateNetwork('Offline mobile', identity);
-  const { AgentNetSocket } = await vi.importActual<typeof import('@cindy/agent-net/portable')>('@cindy/agent-net/portable');
+  const { AgentNetSocket } = await vi.importActual<typeof import('@aibert/agent-net/portable')>('@aibert/agent-net/portable');
   fake.open.mockImplementation(AgentNetSocket.openWithBindings.bind(AgentNetSocket));
   fake.identity.mockResolvedValue({ api: { base: 'https://agent-net.example.test', rootPublicKey: bootstrap.rootPublicKey,
     identity, certificate: bootstrap.ownerCertificate, connect: async () => { throw new Error('offline'); } },
@@ -390,7 +390,7 @@ it.each([
   const identity = generateIdentity('phone'), desktop = generateIdentity('desktop-lan');
   const { bootstrap } = createPrivateNetwork('Revoked mobile', identity);
   const desktopCert = { ...bootstrap.ownerCertificate, deviceId: desktop.deviceId, signingKey: desktop.signingKey, transportKey: desktop.transportKey };
-  const { AgentNetSocket: RealSocket } = await vi.importActual<typeof import('@cindy/agent-net/portable')>('@cindy/agent-net/portable');
+  const { AgentNetSocket: RealSocket } = await vi.importActual<typeof import('@aibert/agent-net/portable')>('@aibert/agent-net/portable');
   fake.open.mockImplementation(RealSocket.openWithBindings.bind(RealSocket));
   fake.createTransport.mockResolvedValue({ id: 'phone', dial: {}, connect: vi.fn(async () => new Promise(() => {})), supports: () => false, close: async () => undefined });
   vi.mocked(Network.getIpAddressAsync).mockResolvedValue('192.168.1.50');

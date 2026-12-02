@@ -27,14 +27,14 @@ const visibilityMock = vi.hoisted(() => ({
 }));
 const SITES: MainViewMock = { ghostId: 'xd-sites', instanceId: 'xd-sites', title: '站点', icon: 'globe' };
 
-vi.mock('@/cindy-brain/ghostMainViews', () => ({
+vi.mock('@/plugin-runtime/ghostMainViews', () => ({
   useGhostMainViews: () => ({
     declared: mainViewsMock.routeCapable,
     routeCapable: mainViewsMock.routeCapable,
     sidebarVisible: mainViewsMock.sidebarVisible,
   }),
 }));
-vi.mock('@/cindy-brain/mainViewVisibilityStore', () => ({
+vi.mock('@/plugin-runtime/mainViewVisibilityStore', () => ({
   currentMainViewVisibilityOwner: () => ({ dataOwnerId: 'owner', generation: 1 }),
   writeMainViewSidebarVisible: visibilityMock.write,
 }));

@@ -1,4 +1,4 @@
-import { ANTIGRAVITY_MARK_PATH } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_PATH } from '@aibert/maker-shared/branding';
 // @vitest-environment jsdom
 
 /**
@@ -14,7 +14,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { buildUserProvider, BUNDLED_CATALOG, loadCatalogWithSource, parseCatalog, parseModelRegistry, parseModelsListResponse, modelProtocolComparison, unifiedModelEntries, type AgentKind, type CustomProviderConfig, type ProviderView } from '@cindy/model-providers';
+import { buildUserProvider, BUNDLED_CATALOG, loadCatalogWithSource, parseCatalog, parseModelRegistry, parseModelsListResponse, modelProtocolComparison, unifiedModelEntries, type AgentKind, type CustomProviderConfig, type ProviderView } from '@aibert/model-providers';
 
 
 const testI18n = vi.hoisted(() => ({ language: 'zh-CN' }));
@@ -787,7 +787,7 @@ it.each(['delayed', 'failed'] as const)('waits for a %s catalog before building 
 describe('AddProviderWizard — preset 直达', () => {
   // Unit: select the reviewed release after catalog recovery, both for a new install and an older install without ACP.
   it.each(['not-installed', 'update-available'] as const)('opens the reviewed official engine release for %s', async installState => {
-    const { __resetInstalledGhostsStoreForTest } = await import('../cindy-brain/useInstalledGhosts');
+    const { __resetInstalledGhostsStoreForTest } = await import('../plugin-runtime/useInstalledGhosts');
     __resetInstalledGhostsStoreForTest();
     const action = installState === 'not-installed' ? 'settings.providers.wizard.installAndConfigure' : 'settings.ghosts.market.update';
     const query = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ items: [], officialIds: ['tool'], totalOfficial: 2, nextCursor: 'next' }).mockResolvedValueOnce({

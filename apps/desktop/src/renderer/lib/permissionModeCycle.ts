@@ -1,4 +1,4 @@
-import { matchSupportedPermissionMode } from '@cindy/maker-shared/permission-mode';
+import { matchSupportedPermissionMode } from '@aibert/maker-shared/permission-mode';
 import type { PermissionModeDescriptor } from '../hooks/useAgentCapabilities';
 import type { PermissionMode } from './userPreferences.types';
 

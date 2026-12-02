@@ -2,7 +2,7 @@
  * 任务导入来源（其他 AI 编程工具）的显示名与单色图形路径，Desktop 与 Mobile 共用。
  *
  * Claude Code / Codex / Pi 由各端已有的 Agent mark 绘制，OpenCode、DeepSeek 复用供应商 Logo
- * 路径（@cindy/model-providers/branding）。Cursor / Qwen Code / Kimi Code / Gemini CLI / WorkBuddy
+ * 路径（@aibert/model-providers/branding）。Cursor / Qwen Code / Kimi Code / Gemini CLI / WorkBuddy
  * 来自 Lobe Icons（MIT），Factory 取官网 favicon 的前景图形。个别图形按视觉重量微调了 viewBox
  * （Gemini 偏大、Factory 偏小），与同一行的其它图标对齐。全部按 evenodd 单色填充。
  */

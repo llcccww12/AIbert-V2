@@ -77,11 +77,11 @@
       "options": {
         "none": "无",
         "custom": "自定义壁纸",
-        "cindy-whisper": "悄悄话",
-        "cindy-night-glance": "夜色回眸",
-        "cindy-scarlet-stroll": "赤夜漫步",
-        "cindy-neon": "霓光侧影",
-        "cindy-prism": "棱镜碎光"
+        "whisper": "悄悄话",
+        "night-glance": "夜色回眸",
+        "scarlet-stroll": "赤夜漫步",
+        "neon": "霓光侧影",
+        "prism": "棱镜碎光"
       }
     },
     "userBubble": {
@@ -114,8 +114,8 @@
       "options": {
         "default": "默认",
         "cat": "黑猫",
-        "wordmark": "Cindy 字标",
-        "mark": "Cindy 符号"
+        "wordmark": "AIbert 字标",
+        "mark": "AIbert 符号"
       }
     }
   },
@@ -197,13 +197,13 @@
     "sectionTitle": "通知",
     "taskDone": "消息与任务通知",
     "taskDoneHint": "收到新消息，或任务完成、出错、等你回复时通知你。",
-    "permissionDenied": "通知权限未开启，请在系统设置中允许 Cindy 发送通知。",
+    "permissionDenied": "通知权限未开启，请在系统设置中允许 AIbert 发送通知。",
     "unregisterQueued": "已关闭，联网后自动完成注销。",
     "preview": "显示消息内容预览",
     "background": "后台通知",
     "backgroundActive": "正在后台接收通知",
     "backgroundStop": "停止接收",
-    "backgroundHint": "Cindy 会在 Google 推送可能不可用时自动保持后台连接，连接期间会显示常驻通知。",
+    "backgroundHint": "AIbert 会在 Google 推送可能不可用时自动保持后台连接，连接期间会显示常驻通知。",
     "googleUnavailable": "Google 推送暂不可用，将按通知设置使用后台连接。",
     "backgroundModes": {
       "auto": "自动",
@@ -211,8 +211,8 @@
       "off": "关闭"
     },
     "actionReplyPlaceholder": "输入回复",
-    "actionNotDelivered": "没有送到电脑，请打开 Cindy 处理。",
-    "actionReplyNotDelivered": "回复没有发出，请打开 Cindy 重新发送：{{text}}",
+    "actionNotDelivered": "没有送到电脑，请打开 AIbert 处理。",
+    "actionReplyNotDelivered": "回复没有发出，请打开 AIbert 重新发送：{{text}}",
     "actionRequestEnded": "这条请求已被处理或已过期。"
   },
   "about": {
@@ -280,9 +280,6 @@
     "sectionTitle": "法律信息",
     "privacyPolicy": "隐私政策",
     "userAgreement": "用户协议",
-    "view": "查看",
-    "openPrivacyPolicy": "打开隐私政策",
-    "openUserAgreement": "打开用户协议",
     "appFilingNumber": "App 备案号",
     "analytics": "使用统计",
     "analyticsHint": "开启后，我们会用匿名代号代替你的账号 ID，结合设备标识了解启动和回访情况，帮助我们优化产品。充值使用单独的代号。你的对话、文件和提示词都不在统计范围内。\n旧版记录里有原始账号 ID。能查看旧记录的人可能通过同一设备标识，把新代号和原账号对上。",
@@ -339,7 +336,7 @@
     "deleteConfirmTitle": "删除词条？",
     "deleteConfirmMessage": "将从已同步的各设备词典中删除「{{term}}」。",
     "editableHint": "修改会通过在线电脑写入词典并同步至全部设备；离线时仍可浏览和搜索本地缓存。",
-    "upgradeDesktopHint": "请升级电脑端 Cindy 后在手机上编辑词条；当前仍可浏览和搜索已缓存词典。"
+    "upgradeDesktopHint": "请升级电脑端 AIbert 后在手机上编辑词条；当前仍可浏览和搜索已缓存词典。"
   },
   "voiceSpeakerFilter": {
     "actionFailed": "操作未能保存，请重试。",
@@ -451,7 +448,7 @@
   "handheld": {
     "sectionTitle": "掌机",
     "label": "掌机模式",
-    "entryHint": "在游戏掌机上用手柄操作 Cindy，长按语音键直接说话。",
+    "entryHint": "在游戏掌机上用手柄操作 AIbert，长按语音键直接说话。",
     "on": "已开启",
     "off": "未开启",
     "openAccessibility": "打开掌机模式设置",
@@ -468,8 +465,8 @@
     "display": {
       "title": "屏幕",
       "secondary": "显示在副屏",
-      "hint": "开启后 Cindy 会移到副屏（比如双屏掌机的下屏）；关闭掌机模式时回到主屏。",
-      "none": "这台设备只有一块屏幕，Cindy 会自动适配它的尺寸。",
+      "hint": "开启后 AIbert 会移到副屏（比如双屏掌机的下屏）；关闭掌机模式时回到主屏。",
+      "none": "这台设备只有一块屏幕，AIbert 会自动适配它的尺寸。",
       "current": "当前屏幕",
       "single": "主屏"
     },
@@ -570,15 +567,15 @@
     "changeMainDirectory": "更改"
   },
   "navigation": {
-    "unavailable": "无法打开目标电脑的设置。请确认电脑在线并已允许远程控制；旧版本请先更新 Cindy。"
+    "unavailable": "无法打开目标电脑的设置。请确认电脑在线并已允许远程控制；旧版本请先更新 AIbert。"
   },
   "qrLogin": {
     "scanTitle": "扫码登录",
-    "hintLogin": "扫描电脑上 Cindy 显示的二维码",
-    "hintLoginDetail": "电脑上：侧栏头像旁的手机图标 →「远程控制 Cindy」",
+    "hintLogin": "扫描电脑上 AIbert 显示的二维码",
+    "hintLoginDetail": "电脑上：侧栏头像旁的手机图标 →「远程控制 AIbert」",
     "cameraNeeded": "需要使用相机来扫码",
     "grantCamera": "允许使用相机",
     "openSettings": "打开系统设置",
-    "wrongCode": "这不是 Cindy 的登录二维码"
+    "wrongCode": "这不是 AIbert 的登录二维码"
   }
 }

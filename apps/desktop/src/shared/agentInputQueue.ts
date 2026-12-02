@@ -11,20 +11,20 @@ import { coordinationModelPrefix, type BotTaskCoordination } from './botTaskCoor
  * sides from quietly inventing different meanings for the same queued row.
  */
 
-import type { OutputLimitDetails } from '@cindy/maker-shared';
-import { isSharedTaskPeer, type InputDeliveryProjection, type UnsentInput } from '@cindy/device-link';
+import type { OutputLimitDetails } from '@aibert/maker-shared';
+import { isSharedTaskPeer, type InputDeliveryProjection, type UnsentInput } from '@aibert/device-link';
 
-import { stripChatQuoteMarkerLines } from '@cindy/maker-shared/chat-quotes';
-import type { SharedTaskAuthor } from '@cindy/maker-shared';
-import type { MessageSourceDevice, MessageSourceGroupRequest, MessageSourceGroupThread, MessageSourcePlugin, MessageSourcePluginReply } from '@cindy/maker-shared/message-source';
-import { UI_ACTION_TRIGGER_PREFIX } from '@cindy/maker-shared/synthetic-trigger';
-import { isAnsweredAsyncQuestionClientId } from '@cindy/maker-shared/interaction';
-import { MENTION_TOKEN_SPLIT, parseMentionToken } from '@cindy/maker-shared/mention-ref';
+import { stripChatQuoteMarkerLines } from '@aibert/maker-shared/chat-quotes';
+import type { SharedTaskAuthor } from '@aibert/maker-shared';
+import type { MessageSourceDevice, MessageSourceGroupRequest, MessageSourceGroupThread, MessageSourcePlugin, MessageSourcePluginReply } from '@aibert/maker-shared/message-source';
+import { UI_ACTION_TRIGGER_PREFIX } from '@aibert/maker-shared/synthetic-trigger';
+import { isAnsweredAsyncQuestionClientId } from '@aibert/maker-shared/interaction';
+import { MENTION_TOKEN_SPLIT, parseMentionToken } from '@aibert/maker-shared/mention-ref';
 import {
   formatAnnotationRegion,
   sanitizeAnnotationRegions,
   type AnnotationRegion,
-} from '@cindy/maker-shared/image-annotation';
+} from '@aibert/maker-shared/image-annotation';
 import {
   describeAgentInputReference,
   projectAgentFacingText,
@@ -32,9 +32,9 @@ import {
   readAgentInputReferences,
   type AgentInputReference,
   type AgentSendToSessionHint,
-} from '@cindy/maker-shared/agent-input-projection';
+} from '@aibert/maker-shared/agent-input-projection';
 
-export type { AgentInputReference } from '@cindy/maker-shared/agent-input-projection';
+export type { AgentInputReference } from '@aibert/maker-shared/agent-input-projection';
 
 export type AgentInputToolLoopKind = 'consecutive' | 'pingpong' | 'rotation' | 'contract';
 

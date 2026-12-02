@@ -3,7 +3,7 @@
  * auto-review-model-router.ts, which now binds the Desktop defaults. The candidate table and
  * the per-candidate request are required here; each launcher passes its own.
  */
-import type { AutoReviewDecision } from '@cindy/maker-core';
+import type { AutoReviewDecision } from '@aibert/maker-core';
 
 import type { UtilityTextAttempt, UtilityTextResult } from '../../shared/utilityTextResult.js';
 import {

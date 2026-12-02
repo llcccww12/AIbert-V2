@@ -49,7 +49,7 @@ follow-up. Cindy adds:
 
 > Name clash: Cindy's own multi-agent component is code-named **Orca** in this
 > repository (for example `docs/dev-rules/orca-team-architecture.md` and the
-> `cindy_orca` tools). It is part of Cindy and unrelated to Stably's Orca.
+> `aibert_orca` tools). It is part of Cindy and unrelated to Stably's Orca.
 
 ## Can several agents code in parallel and follow up on pull requests?
 

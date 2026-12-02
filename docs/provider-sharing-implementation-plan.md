@@ -46,7 +46,7 @@
   第 6 屏的置灰分组与说明条；发送时由主进程给出「已暂停 / 已不可用 / 暂时不可用」的具体原因，用户可换模型。
   受邀者草稿选中的分享不会因已收到列表暂时不完整而被自动改回本机。
 - **身份不外泄**：分享出去的模型目录与 `providerLabel` 去掉分享者的账号身份(订阅 / ChatGPT 登录名与名称里的邮箱)，
-  分享者电脑、受邀者电脑与手机各过一遍(`@cindy/device-link` 的 `scrubSharedProvider` / `scrubProviderShareLabel`)；
+  分享者电脑、受邀者电脑与手机各过一遍(`@aibert/device-link` 的 `scrubSharedProvider` / `scrubProviderShareLabel`)；
   自动命名截断后的半个登录名、大小写不同的写法与邮箱用户名也去掉，目录里地址带的用户名密码与查询参数一并去掉，
   本机的数据归属(`dataOwnerId` / `ownerGeneration`)不下发。
 - **只经分享的供应商(复审补，视觉桥已退役)**：以下是旧版隔离设计记录；新版本整体移除视觉桥，原生图片与分享授权保持原路径。旧版受邀者的请求不走视觉桥(视觉后端是 B 的其它供应商；Pi 的 vision 工具还会直接读本机

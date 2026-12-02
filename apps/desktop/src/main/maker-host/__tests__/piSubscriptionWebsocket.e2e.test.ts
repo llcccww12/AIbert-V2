@@ -10,9 +10,9 @@ import { zstdDecompressSync } from 'node:zlib';
 import { WebSocketServer } from 'ws';
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { createAnthropicCompatProxy } from '@cindy/anthropic-compat-proxy';
+import { createAnthropicCompatProxy } from '@aibert/anthropic-compat-proxy';
 import { PI_NATIVE_PROVIDER_ADAPTER_SOURCE } from '../../../../../../packages/maker-core/src/agents/pi/native-provider-adapter-source.js';
-import { CINDY_BRIDGE_EXTENSION_SOURCE } from '../../../../../../packages/maker-core/src/agents/pi/cindy-bridge-source.js';
+import { AIBERT_BRIDGE_EXTENSION_SOURCE } from '../../../../../../packages/maker-core/src/agents/pi/aibert-bridge-source.js';
 
 vi.mock('../../appSessionState.js', () => ({ activeOwnerScopeKey: () => 'fixture-owner', isAppSessionBoundaryPending: () => false }));
 vi.mock('../codex-account-auth.desktop.js', () => ({ isOpenAiSubscriptionProviderId: (id: string) => id === 'openai' || id === 'account-b' }));
@@ -24,10 +24,10 @@ import { createPiWebSocketRequestPreparer, resolvePiWebSocketUpstream, piWebSock
 import { registerPiProxySession } from '../pi-proxy-session-auth.js';
 
 const binary = process.env.CINDY_TEST_PI_BINARY ?? resolve('../../apps/pi-bin', `${process.platform}-${process.arch}`, process.platform === 'win32' ? 'pi.exe' : 'pi');
-const fastHookStart = CINDY_BRIDGE_EXTENSION_SOURCE.indexOf('async function nativeFastPayload(');
-const fastHookEnd = CINDY_BRIDGE_EXTENSION_SOURCE.indexOf('type CindyAdapterAlias', fastHookStart);
+const fastHookStart = AIBERT_BRIDGE_EXTENSION_SOURCE.indexOf('async function nativeFastPayload(');
+const fastHookEnd = AIBERT_BRIDGE_EXTENSION_SOURCE.indexOf('type AIbertAdapterAlias', fastHookStart);
 if (fastHookStart < 0 || fastHookEnd <= fastHookStart) throw new Error('Production Fast hook fixture is unavailable');
-const fastHookSource = CINDY_BRIDGE_EXTENSION_SOURCE.slice(fastHookStart, fastHookEnd);
+const fastHookSource = AIBERT_BRIDGE_EXTENSION_SOURCE.slice(fastHookStart, fastHookEnd);
 let image: string;
 
 function responseEvents(index: number, tool: boolean) {
@@ -142,7 +142,7 @@ describe.skipIf(!existsSync(binary))('actual Pi subscription incremental transpo
 import { Type } from '@earendil-works/pi-ai';
 import { readFileSync } from 'node:fs';
 export default async function(pi: any) {
-  await registerCindyNativeProviderAdapters(pi);
+  await registerAIbertNativeProviderAdapters(pi);
   if (!${Boolean(scenario.baseline)}) pi.on('before_provider_request', (event, ctx) => nativeFastPayload(event.payload, ctx.model, {
     ui: { input: async () => JSON.stringify(JSON.parse(readFileSync(process.env.CINDY_FIXTURE_OPTIONS_FILE, 'utf8'))) },
   }));

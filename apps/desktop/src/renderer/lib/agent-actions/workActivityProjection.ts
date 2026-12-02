@@ -9,7 +9,7 @@ import {
   type ProjectedToolActivity as SharedProjectedToolActivity,
   type ProjectedWorkActivity as SharedProjectedWorkActivity,
   type WorkActivityProjection as SharedWorkActivityProjection,
-} from '@cindy/maker-shared/work-activity-projection';
+} from '@aibert/maker-shared/work-activity-projection';
 
 import type { ChatMessage } from '@/lib/makerChatStore';
 import { createMessageProjectionCache } from '@/components/chat/messageProjectionCache';

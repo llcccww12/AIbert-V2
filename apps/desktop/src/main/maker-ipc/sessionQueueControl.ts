@@ -60,7 +60,7 @@ type BaseControlParams = {
 };
 
 /**
- * 排队消息控制的统一事务边界。Orca 与 cindy_helper 只提供身份策略和正文重建，
+ * 排队消息控制的统一事务边界。Orca 与 aibert_helper 只提供身份策略和正文重建，
  * 恢复后定位、consuming 拒绝、replace/remove 竞态复核都只在这里维护。
  */
 export function createSessionQueueControlService(deps: SessionQueueControlDeps) {
@@ -220,7 +220,7 @@ export interface QueueReorderCoordinator {
 }
 
 /**
- * Host adapter shared by cindy_orca and cindy_helper. Capability, remote-host and turn
+ * Host adapter shared by aibert_orca and aibert_helper. Capability, remote-host and turn
  * identity are decided here; queue guards, the pre-dispatch re-check and acceptance
  * bookkeeping stay in the coordinator.
  */

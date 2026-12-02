@@ -10,7 +10,7 @@
  * 模块保持 electron-free,全部依赖注入(规则 14),单测直接调 submitGithubIssueWithConfirm。
  */
 
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
 
 import { CINDY_REGION_CODE } from '../../shared/regionCode.js';
 import { normalizeIssuePublicName } from '../../shared/issuePublicName.js';
@@ -31,7 +31,7 @@ import type {
   IssueSubmissionIdentity,
 } from './issueConfirmBridge';
 
-/** 与 @cindy/mcps SubmitGithubIssueDeps['submit'] 的返回契约结构一致(注入点做结构化类型检查)。 */
+/** 与 @aibert/mcps SubmitGithubIssueDeps['submit'] 的返回契约结构一致(注入点做结构化类型检查)。 */
 export type GithubIssueSubmitResult =
   | {
       ok: true;
@@ -100,7 +100,7 @@ export interface GithubIssueSubmitServiceDeps {
   /** 返回 /issue 所在轮开始时冻结的 Cindy 模型 ID；读取失败不得阻断反馈提交。 */
   getTurnModelId: (sessionId: string) => Promise<string | undefined>;
   /** 本构建的区域身份(构建期烘焙);同版本号的 cn / global 是两个不同的包。 */
-  getRegion: () => CindyRegion;
+  getRegion: () => AppRegion;
   /** main 侧 OS locale,仅当 renderer 未回传 uiLanguage 时兜底。 */
   getFallbackLocale: () => string;
   /** 当前 Cindy membership 的展示名,仅用于 issue 正文标记提交人。 */

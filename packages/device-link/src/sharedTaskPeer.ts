@@ -1,4 +1,4 @@
-import { sharedTaskDeviceId, sharedTaskIdentifier, type SharedTaskEndpoint } from '@cindy/device-link-protocol';
+import { sharedTaskDeviceId, sharedTaskIdentifier, type SharedTaskEndpoint } from '@aibert/device-link-protocol';
 
 export type SharedTaskPeer = { sharedTaskId: string; deviceId: string } & SharedTaskEndpoint;
 // Local map/IPC handles only, NEVER relay addresses. Physical auth IDs are <=128

@@ -1,13 +1,13 @@
 /**
  * Whether a folder is the project of one of this account's teammates, and that teammate's state.
- * The path shape alone (@cindy/maker-shared/teammate-project) only labels a folder for display;
+ * The path shape alone (@aibert/maker-shared/teammate-project) only labels a folder for display;
  * trusting a folder (no import prompt, runs skipped) needs it to be a real teammate project here.
  */
 import path from 'node:path';
 import { and, eq } from 'drizzle-orm';
 import type { BotModelRoute } from '../../shared/botModelChain.js';
 
-import { teammateFolderOfProjectPath } from '@cindy/maker-shared/teammate-project';
+import { teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
 
 import { ownerScopedUserDataPath } from '../appSessionState.js';
 import { getDbClient } from '../localDb/client/current.js';

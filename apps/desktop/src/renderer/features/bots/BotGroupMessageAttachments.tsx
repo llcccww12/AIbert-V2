@@ -2,7 +2,7 @@ import {
   AttachmentCollectionContext,
   type AttachmentCollectionItem,
 } from '@/components/chat/AttachmentCollection';
-import { attachmentPreviewKind } from '@cindy/maker-shared/attachment-preview';
+import { attachmentPreviewKind } from '@aibert/maker-shared/attachment-preview';
 import { ImageGalleryContext } from '@/components/chat/ImageGalleryContext';
 /**
  * 群聊消息的附件（docs/product-rules/bot-group-chat.md §3.1），主群时间线与 Thread 共用。

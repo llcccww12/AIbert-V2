@@ -257,7 +257,7 @@
       "AUTH_NETWORK": "Não foi possível contactar o serviço de autorização. Verifique a rede e tente novamente.",
       "AUTH_SERVICE_UNAVAILABLE": "O serviço de autorização está temporariamente indisponível. Tente novamente mais tarde.",
       "INLINE_INVALID": "Esta configuração é inválida. Verifique-a e tente novamente.",
-      "INLINE_UNAVAILABLE": "Esta versão do Cindy não permite guardar esta configuração na conversa. Atualize o Cindy e tente novamente.",
+      "INLINE_UNAVAILABLE": "Esta versão do AIbert não permite guardar esta configuração na conversa. Atualize o AIbert e tente novamente.",
       "SAVE_FAILED": "Não foi possível guardar esta configuração. Tente novamente.",
       "WINDOW_CLOSED": "A janela que iniciou a configuração foi fechada. Volte à sessão e tente novamente.",
       "TARGET_UNAVAILABLE": "Este plugin está desativado, desinstalado ou indisponível. Verifique o plugin e tente novamente.",
@@ -284,7 +284,7 @@
       "embedded-frame": "Estes campos estão noutro site incorporado na página. Certifique-se de que a origem é fidedigna."
     },
     "agentControlled": "O Agent abriu este ecrã. Certifique-se de que é realmente onde pretende iniciar sessão antes de o preencher.",
-    "agentPicture": "Este código provém de uma captura de ecrã feita pelo Agent, pelo que o Cindy não consegue ver o ecrã original nem saber quando terminou. Verifique se conduz ao site onde pretende iniciar sessão e escolha Devolver ao Agent após a leitura do código.",
+    "agentPicture": "Este código provém de uma captura de ecrã feita pelo Agent, pelo que o AIbert não consegue ver o ecrã original nem saber quando terminou. Verifique se conduz ao site onde pretende iniciar sessão e escolha Devolver ao Agent após a leitura do código.",
     "error": {
       "decision": "A operação não foi concluída. Tente novamente.",
       "stale": "O ecrã mudou. Use a versão mais recente.",
@@ -297,14 +297,14 @@
       "expired": "Introdução manual terminada por tempo de espera excedido."
     },
     "failure": {
-      "permission": "O Cindy não consegue ler a interface deste Mac. Verifique a permissão de controlo da cópia do Cindy em execução. No macOS 27.3 ou posterior, a permissão de controlo encontra-se em «System & App Protection Override». Nas versões anteriores, abra Acessibilidade. Se o Cindy só puder controlar algumas aplicações, adicione também esta.",
+      "permission": "O AIbert não consegue ler a interface deste Mac. Verifique a permissão de controlo da cópia do AIbert em execução. No macOS 27.3 ou posterior, a permissão de controlo encontra-se em «System & App Protection Override». Nas versões anteriores, abra Acessibilidade. Se o AIbert só puder controlar algumas aplicações, adicione também esta.",
       "target_gone": "A janela de destino foi fechada.",
       "unreadable": "Não é possível ler este ecrã. Pode concluir este passo no computador anfitrião e depois devolver o controlo ao Agent.",
       "action_failed": "A ação não teve efeito. Verifique o ecrã e tente novamente.",
       "timeout": "Introdução manual terminada por tempo de espera excedido.",
       "unsupported": "Este computador ainda não suporta a introdução manual.",
-      "origin_changed": "A página mudou antes de Cindy a poder preencher, pelo que nada foi introduzido. Verifique a página atual e tente novamente.",
-      "picture_unavailable": "Não foi possível mostrar este passo como imagem. Permita que Cindy grave o ecrã nas Definições do Sistema e certifique-se de que a janela não está minimizada.",
+      "origin_changed": "A página mudou antes de AIbert a poder preencher, pelo que nada foi introduzido. Verifique a página atual e tente novamente.",
+      "picture_unavailable": "Não foi possível mostrar este passo como imagem. Permita que AIbert grave o ecrã nas Definições do Sistema e certifique-se de que a janela não está minimizada.",
       "screen_locked": "O ecrã deste computador está bloqueado (a suspensão do ecrã também o bloqueia). Ative-o e desbloqueie-o, depois peça ao Agent para tentar novamente.",
       "nothing_to_fill": "Não é necessário escrever nada neste ecrã, pelo que o Agent continua por si."
     },
@@ -367,7 +367,7 @@
     },
     "agentNote": "Nota do Agent: {{note}}",
     "picture": {
-      "hint": "Toque num ponto da imagem e Cindy toca no mesmo ponto no computador anfitrião.",
+      "hint": "Toque num ponto da imagem e AIbert toca no mesmo ponto no computador anfitrião.",
       "open": "Mostrar este passo",
       "openHint": "Este passo não pode ser mostrado como formulário. A imagem é enviada encriptada apenas para este dispositivo e não é guardada.",
       "alt": "Imagem da janela de destino",
@@ -399,12 +399,12 @@
       "copyFailed": "Não foi possível copiar. Tente novamente.",
       "openFailed": "Este dispositivo não consegue abrir a ligação. Guarde a imagem e selecione-a em Fotografias no leitor de códigos da aplicação.",
       "shareFailed": "Não foi possível abrir a partilha. Tente novamente.",
-      "hintLink": "Abrir aqui transfere o início de sessão para a aplicação que processa a ligação. Em alternativa, guarde a imagem e selecione-a em Fotografias no leitor de códigos da aplicação. Cindy continua depois de iniciar sessão.",
-      "hint": "Guarde a imagem e selecione-a em Fotografias no leitor de códigos da aplicação, ou leia este código com outro dispositivo. Cindy continua depois de iniciar sessão.",
+      "hintLink": "Abrir aqui transfere o início de sessão para a aplicação que processa a ligação. Em alternativa, guarde a imagem e selecione-a em Fotografias no leitor de códigos da aplicação. AIbert continua depois de iniciar sessão.",
+      "hint": "Guarde a imagem e selecione-a em Fotografias no leitor de códigos da aplicação, ou leia este código com outro dispositivo. AIbert continua depois de iniciar sessão.",
       "alt": "Código QR no computador. Ao tocar nele, toca no código no computador.",
       "loading": "A obter o código QR…",
       "failed": "Não foi possível obter o código QR. Toque para tentar novamente.",
-      "scanned": "Código lido. Confirme no telemóvel; Cindy continua após a confirmação."
+      "scanned": "Código lido. Confirme no telemóvel; AIbert continua após a confirmação."
     }
   },
   "presentation": {
@@ -481,7 +481,7 @@
     "submissionMethodLabel": "Identidade de envio",
     "identityGithubUser": "A minha conta GitHub @{{login}}",
     "identityGithubUserHint": "Será o autor no GitHub e poderá editar ou fechar esta Issue no GitHub",
-    "identityPlatform": "Bot oficial do Cindy @{{login}} (predefinição)",
+    "identityPlatform": "Bot oficial do AIbert @{{login}} (predefinição)",
     "identityPlatformHint": "Não é necessário configurar uma conta GitHub. A Issue é criada pelo bot oficial e pode adicionar uma atribuição pública no corpo",
     "publicNameLabel": "Atribuição pública",
     "publicNameHint": "Esta atribuição aparecerá publicamente no corpo da Issue",

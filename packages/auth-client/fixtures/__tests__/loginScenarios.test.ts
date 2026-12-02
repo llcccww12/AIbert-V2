@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CindyAuthClient, AuthApiError } from "../../src/client.js";
+import { AIbertAuthClient, AuthApiError } from "../../src/client.js";
 import {
   reduceAuthFlow,
   soleAutoStartSsoMethod,
@@ -19,11 +19,11 @@ import {
 
 /**
  * Package 级 adapter 测试(implementation-plan Step 0 WHAT4):
- * 真实 CindyAuthClient + scenario fetch 全 endpoint 走查 + 附录 A 场景表逐行断言
+ * 真实 AIbertAuthClient + scenario fetch 全 endpoint 走查 + 附录 A 场景表逐行断言
  * (断言目标 action/state,非仅 code)+ malformed → 真实 zod 校验抛 INVALID_RESPONSE。
  */
 function clientFor(scenario: string, region: "cn" | "global" = "cn") {
-  return new CindyAuthClient({
+  return new AIbertAuthClient({
     baseUrl: "https://auth.scenario.invalid",
     region,
     deviceId: "scenario-device",
@@ -129,7 +129,7 @@ describe("附录 A outcome:* 场景(目标 state 断言)", () => {
 });
 
 describe("附录 A error:<endpoint>:<CODE> 全 endpoint 走查(真实 AuthApiError 传播)", () => {
-  const cases: Array<{ endpoint: string; code: string; invoke: (c: CindyAuthClient) => Promise<unknown> }> = [
+  const cases: Array<{ endpoint: string; code: string; invoke: (c: AIbertAuthClient) => Promise<unknown> }> = [
     { endpoint: "providers", code: "AUTH_SERVICE_UNAVAILABLE", invoke: (c) => c.getProviders() },
     { endpoint: "discover", code: "NETWORK_ERROR", invoke: (c) => c.discover("a@b.com") },
     { endpoint: "sso-discovery", code: "ORG_SSO_NOT_FOUND", invoke: (c) => c.discoverSsoOrg("nope") },
@@ -167,7 +167,7 @@ describe("malformed payload → 真实 zod 校验抛 INVALID_RESPONSE", () => {
   it.each(["providers", "verify-code", "sso-discovery"] as const)(
     "%s 端点返回坏形状 → INVALID_RESPONSE",
     async (endpoint) => {
-      const client = new CindyAuthClient({
+      const client = new AIbertAuthClient({
         baseUrl: "https://auth.scenario.invalid",
         region: "cn",
         deviceId: "scenario-device",
@@ -235,6 +235,6 @@ describe("guard 与值域(生产双保险第 1 层)", () => {
     expect(() => parseLoginScenario("error:not-an-endpoint:INVALID_CODE")).toThrow();
   });
   it("sentinel 为冻结字面量(生产泄漏机器门的扫描目标)", () => {
-    expect(CINDY_LOGIN_FIXTURE_SENTINEL).toBe("__CINDY_LOGIN_FIXTURE_SENTINEL__");
+    expect(CINDY_LOGIN_FIXTURE_SENTINEL).toBe("__AIBERT_LOGIN_FIXTURE_SENTINEL__");
   });
 });

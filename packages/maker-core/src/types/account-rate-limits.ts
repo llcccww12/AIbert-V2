@@ -2,7 +2,7 @@
 export interface AccountRateLimitWindow {
   /** Percentage consumed, in the inclusive range 0-100. */
   usedPercent: number;
-  /** Normalized window duration used by Cindy presentation layers. */
+  /** Normalized window duration used by AIbert presentation layers. */
   windowMinutes?: number | null;
   /** Raw Codex app-server field (0.144.x wire shape). */
   windowDurationMins?: number | null;

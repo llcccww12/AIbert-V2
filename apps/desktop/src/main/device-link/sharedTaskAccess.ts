@@ -6,7 +6,7 @@ import {
   type SharedTaskIdentity,
   type SharedTaskQueueItem,
   type SharedTaskSnapshot,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 /**
  * Per-sharedTask authority mirror owned by the task host. It contains no network or

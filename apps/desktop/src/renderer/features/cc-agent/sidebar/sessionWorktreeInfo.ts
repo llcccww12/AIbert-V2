@@ -11,7 +11,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { groupingWorktreeBaseRepo } from '@cindy/maker-shared/worktree-paths';
+import { groupingWorktreeBaseRepo } from '@aibert/maker-shared/worktree-paths';
 
 import {
   useObservedWorktreeForSession,

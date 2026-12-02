@@ -10,7 +10,7 @@
  * 消费方只按属性/函数读取; 不要把这个包展开或缓存成常量, 否则语言会被冻结在那一刻。
  */
 
-import type { IMUnsupportedEntry } from '@cindy/im';
+import type { IMUnsupportedEntry } from '@aibert/im';
 
 import { imText, type ImTextVars } from '../shared/imText';
 import type { ImUiTextPack } from '../shared/types';

@@ -12,7 +12,7 @@
 是产品体验的一部分**——不是让每个选项都堆进设置页。产品边界见
 [`../product-rules/core-product-principles.md`](../product-rules/core-product-principles.md)；
 进入 Settings UI 的配置还必须遵守
-[`../design-rules/cindy-design-system.md`](../design-rules/cindy-design-system.md)（主题
+[`../design-rules/aibert-design-system.md`](../design-rules/aibert-design-system.md)（主题
 token）与 [`engineering-conventions.md`](engineering-conventions.md)（i18n）。
 
 > **增量适用原则**：约束新增和正在修改的配置项，不要求为统一形式专项重构存量配置。
@@ -189,7 +189,7 @@ override 仍然优先。供应商／模型停用、退役、付费准入和凭�
 
 设置 → 个性化 → 上下文压缩提供一个开关，按本机 data owner 保存到
 `codex-compaction-settings.json`。默认 `serverEnabled: null` 保留原生选择与失败后的
-摘要回退；显式 `false` 对现有 OpenAI/Cindy Codex 远程压缩身份选择 `cindy_summary`，
+摘要回退；显式 `false` 对现有 OpenAI/Cindy Codex 远程压缩身份选择 `aibert_summary`，
 显式 `true` 允许已保存的摘要任务恢复服务器压缩。恢复默认删除 override。
 设置在本机 Codex 启动/恢复时读取，不打断正在运行的轮，不切模型、不改写历史。
 第三方供应商、SSH 和受托访客任务保持原策略。设备互联执行由执行端读取自己的设置；

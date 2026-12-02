@@ -3,22 +3,22 @@
  *
  * 会话的 `title` 列身兼两职:既是用户可见标题,又是「尚未起名」的哨兵
  * (`DEFAULT_DRAFT_SESSION_TITLE`)。哨兵必须保持 locale-independent 的英文字面量
- * (跨设备 / 跨语言逐字比对 + 条件写的期望值,详见 `@cindy/maker-shared/session-title`),
+ * (跨设备 / 跨语言逐字比对 + 条件写的期望值,详见 `@aibert/maker-shared/session-title`),
  * 所以**本地化只能发生在显示层** —— 也就是这里。
  *
  * 显示层此前散落着三份 `session.title === 'New Maker' && messages === 0` 的硬编码
  * 判定(侧边栏行 / 卡片 / 会话头),既容易漏,也让英文哨兵直接漏到界面上。
  */
 
-import { isDefaultDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { isDefaultDraftSessionTitle } from '@aibert/maker-shared/session-title';
 
 import type { Session } from '@/lib/ccAgent.types';
-import { cindyMakeWorktreeName, formatCindyMakeTitle } from '@/lib/cindyMakeTitle';
+import { cindyMakeWorktreeName, formatCindyMakeTitle } from '@/lib/aibertMakeTitle';
 import {
   CINDY_MAKE_MERGE_SESSION_SOURCE,
   isCindyMakeFamilySource,
-} from '../../../../shared/cindyMakeMerge';
-import { formatCindyMakeMergeTitle } from '../../../../shared/cindyMakeMergeTitle';
+} from '../../../../shared/aibertMakeMerge';
+import { formatCindyMakeMergeTitle } from '../../../../shared/aibertMakeMergeTitle';
 import { SUPPORTED_LOCALES } from '../../../../shared/locale';
 import { getCrossLocaleString } from '@/i18n/crossLocale';
 
@@ -29,9 +29,9 @@ import {
 } from './scheduledSessionGrouping';
 
 const MAKE_MERGE_TITLE_KEYS = [
-  'cindyMake.merge.taskTitle',
-  'cindyMake.history.mergeTaskTitle',
-  'cindyMake.history.revertTaskTitle',
+  'aibertMake.merge.taskTitle',
+  'aibertMake.history.mergeTaskTitle',
+  'aibertMake.history.revertTaskTitle',
 ] as const;
 
 type TranslateSessionTitle = (key: string) => string;

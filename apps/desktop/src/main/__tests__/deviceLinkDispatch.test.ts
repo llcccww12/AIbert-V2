@@ -1,5 +1,5 @@
 // Media IO is a platform port; authorization tests use the real dispatcher and projections.
-vi.mock('../cindy-media/toolProcessMedia.js', () => ({ materializeToolProcessMedia: vi.fn(async value => value) }));
+vi.mock('../local-media/toolProcessMedia.js', () => ({ materializeToolProcessMedia: vi.fn(async value => value) }));
 vi.mock('../device-link/providerShareAvailability.js', () => ({ prepareShareAvailability: vi.fn() }));
 /**
  * device-link 被控端 dispatch 单测:runInvoke 的双层校验(被控开关 + allowlist)
@@ -68,8 +68,8 @@ import {
   isDeviceLinkInvoke,
 } from '../device-link/invoke-context';
 import * as subscriptions from '../device-link/subscriptions';
-import { createDesktopOnlyConfirmationRequestId } from '../cindy-brain/desktopOnlyConfirmationProjection';
-import { PLUGIN_OAUTH_CHANNEL } from '@cindy/device-link';
+import { createDesktopOnlyConfirmationRequestId } from '../plugin-runtime/desktopOnlyConfirmationProjection';
+import { PLUGIN_OAUTH_CHANNEL } from '@aibert/device-link';
 import { initializePluginOauthHost, invalidatePluginOauth, publishedPluginOauthIdentity } from '../plugin-oauth/runtime';
 import { OauthBox } from '../plugin-oauth/box';
 import { testOauthSigningKey } from '../plugin-oauth/__tests__/fixtures';
@@ -546,10 +546,10 @@ import {
   TASK_ACTIVITY_CAPABILITY, TASK_ACTIVITY_SNAPSHOT,
   SESSION_ACTIVITY_CHANNEL,
   type Envelope,
-} from '@cindy/device-link';
-import { DEVICE_LINK_RECONCILIATION_PROBE_MARKER } from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/device-link';
+import { DEVICE_LINK_RECONCILIATION_PROBE_MARKER } from '@aibert/maker-shared/device-link-contract';
 import { MAKER_PUSH } from '../maker-ipc/channels';
-import { SESSION_INVOKE_REPLAY } from '@cindy/agent-net';
+import { SESSION_INVOKE_REPLAY } from '@aibert/agent-net';
 import { createGroupContinuityExecutor } from '../provider-group/continuityExecutor';
 import { deviceAccessGeneration, isControllerAccessAllowed, remoteControlAccessGeneration,
   syncRemoteControlAccessGeneration } from '../device-link/remoteControlAccess';

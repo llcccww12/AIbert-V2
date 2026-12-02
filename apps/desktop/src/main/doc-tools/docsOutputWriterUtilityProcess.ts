@@ -221,7 +221,7 @@ async function writeWithinVerifiedParent(
   outputPath: (name: string) => string,
 ): Promise<void> {
   const target = outputPath(request.targetName);
-  const staging = outputPath(`.cindy-docs-staging-${randomUUID()}-${request.targetName}`);
+  const staging = outputPath(`.aibert-docs-staging-${randomUUID()}-${request.targetName}`);
   try {
     await writeExclusive(staging, request.data);
     await verifyParent(request, workingDir);

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
 import { prepareWallpaperImage } from '../custom-wallpaper.js';
 
 export interface LoadedAppearanceResource {

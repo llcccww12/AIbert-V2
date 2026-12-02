@@ -202,12 +202,12 @@ export function drawAnnotationStrokes(
 /**
  * {@link annotationStrokeWidth} 与 {@link drawAnnotationStrokes} 的 ES5 字符串版,
  * 供 mobile 烧录 WebView 内联。定义两个全局函数:
- * `cindyAnnotationStrokeWidth(width, height)` 与
- * `cindyDrawAnnotationStrokes(ctx, strokes, width, height)`。
+ * `aibertAnnotationStrokeWidth(width, height)` 与
+ * `aibertDrawAnnotationStrokes(ctx, strokes, width, height)`。
  * 修改任一实现必须同步另一份;`imageAnnotation.test.ts` 会逐调用比对。
  */
 export const ANNOTATION_CANVAS_SCRIPT = `
-function cindyAnnotationStrokeWidth(width, height) {
+function aibertAnnotationStrokeWidth(width, height) {
   var shortEdge = Math.min(width, height);
   var longEdge = Math.max(width, height);
   var primary = Math.min(24, Math.max(4, shortEdge * 0.005));
@@ -218,8 +218,8 @@ function cindyAnnotationStrokeWidth(width, height) {
   var floor = longEdgeFloor > shortEdge * 0.005 ? longEdgeFloor : 0;
   return Math.round(Math.max(primary, floor));
 }
-function cindyDrawAnnotationStrokes(ctx, strokes, width, height) {
-  var strokeWidth = cindyAnnotationStrokeWidth(width, height);
+function aibertDrawAnnotationStrokes(ctx, strokes, width, height) {
+  var strokeWidth = aibertAnnotationStrokeWidth(width, height);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   function drawPass(color, lineWidth) {

@@ -10,9 +10,9 @@ import { describe, expect, it } from 'vitest';
 const ROOT = resolve(__dirname, '..');
 
 const LOCAL_ONLY_ENTRIES: Record<string, string[]> = {
-  'cindy-brain/OneshotModelPinPicker.tsx': ['one-shot-local-request'],
+  'plugin-runtime/OneshotModelPinPicker.tsx': ['one-shot-local-request'],
   // 只有快问快答、不能建任务的插件仍只限本机；能建任务的插件与普通任务一样列远程来源。
-  'cindy-brain/PluginTaskPrefs.tsx': ['one-shot-local-request'],
+  'plugin-runtime/PluginTaskPrefs.tsx': ['one-shot-local-request'],
   'components/settings/SubagentModelSection.tsx': ['subagent-in-parent-task'],
 };
 
@@ -51,10 +51,10 @@ describe('模型选择器的来源声明', () => {
  * 这里把「哪个文件是哪种用途」锁成清单，改用途或新增入口必须同时改这里和规格里的入口表。
  */
 const ENTRY_PURPOSES: Record<string, string[]> = {
-  'cindy-brain/OneshotModelPinPicker.tsx': ['model-only'],
-  'cindy-brain/PluginModelPickerHost.tsx': ['one-shot'],
+  'plugin-runtime/OneshotModelPinPicker.tsx': ['model-only'],
+  'plugin-runtime/PluginModelPickerHost.tsx': ['one-shot'],
   // 能建任务的插件存完整配置；只有快问快答的插件只选模型。
-  'cindy-brain/PluginTaskPrefs.tsx': ['model-only', 'task-config'],
+  'plugin-runtime/PluginTaskPrefs.tsx': ['model-only', 'task-config'],
   'components/chat/ForkTargetPicker.tsx': ['task-config'],
   'components/chat/GhostCardModelSelect.tsx': ['one-shot'],
   'components/new-chat/ChatInput.tsx': ['chat'],

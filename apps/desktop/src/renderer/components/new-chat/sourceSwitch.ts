@@ -25,11 +25,11 @@ import {
   type DisplayModel,
   type ModelCategory,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 /**
  * 厂商分类 / 分组展示 / chat 准入判定的单点权威实现已收口到共享包
- * `@cindy/model-providers`(issue #882:mode 优先分类,id 正则只作兜底)。
+ * `@aibert/model-providers`(issue #882:mode 优先分类,id 正则只作兜底)。
  * 这里 re-export 保持 renderer 既有 import 路径(ModelSelector / ChatInput 等)不变,
  * 不再维护第二份 categorize/groupOf 拷贝——两份拷贝曾经各自修 bug、互相漂移。
  */
@@ -167,7 +167,7 @@ export function resolveSourceSwitch(args: {
 }
 
 // resolveEffort / resolveProviderSwitchEffort(切模型 / 同模型切来源的落档优先级)已下沉到共享包
-// `@cindy/model-providers`(手机版模型选择列表要用同一套口径)。这里 re-export 保持 renderer
+// `@aibert/model-providers`(手机版模型选择列表要用同一套口径)。这里 re-export 保持 renderer
 // 既有 import 路径不变,语义与历史版本逐字一致。
 export {
   resolveEffort,
@@ -176,7 +176,7 @@ export {
   composeAtomicModelSelection,
   resolveIntentReselectEffort,
   resolveProviderSwitchEffort,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 /**
  * 「显式选中的来源已断开」判定 —— 纯函数。会话把来源(providerId)持久化在 DB 里,
@@ -259,7 +259,7 @@ export function withFollowedAccountSource<T extends ProviderView>(
   return providers.map((p) => (p.id === view.id ? ({ ...p, ...view } as T) : p));
 }
 
-// 「按供应商分段」的列表派生 + 类型已下沉到共享包 `@cindy/model-providers`(让 main 侧 IM /model
+// 「按供应商分段」的列表派生 + 类型已下沉到共享包 `@aibert/model-providers`(让 main 侧 IM /model
 // 复用同一份逻辑,两端模型列表口径一致)。这里 re-export 保持 renderer 既有 import 路径不变。
-export { buildProviderSections } from '@cindy/model-providers';
-export type { SectionModel, ProviderSection } from '@cindy/model-providers';
+export { buildProviderSections } from '@aibert/model-providers';
+export type { SectionModel, ProviderSection } from '@aibert/model-providers';

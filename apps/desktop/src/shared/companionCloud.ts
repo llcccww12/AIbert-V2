@@ -1,4 +1,4 @@
-import type { CompanionOversizedSkill } from '@cindy/device-link';
+import type { CompanionOversizedSkill } from '@aibert/device-link';
 import type { BotProfileSourceFailure } from './botProfileSources.js';
 
 /** Cloud companions (docs/product-rules/cloud-companions.md): which computer runs each companion. */

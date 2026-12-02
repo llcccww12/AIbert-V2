@@ -1,5 +1,5 @@
 import { rehydrateCloseSuppression } from '../../maker-host/rehydrateCloseSuppression.js';
-import { BUNDLED_CATALOG } from '@cindy/model-providers';
+import { BUNDLED_CATALOG } from '@aibert/model-providers';
 import { setCustomProviders } from '../../maker-host/active-catalog.js';
 import { bindPoolExecutionRoute } from '../../subscription-accounts/session.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -282,7 +282,7 @@ describe('applyRuntimeSetModelChange', () => {
     },
     {
       name: 'ordinary to dynamic',
-      currentIdentity: 'cindy_gateway',
+      currentIdentity: 'aibert_gateway',
       currentProvider: 'ordinary-provider',
       targetProvider: 'provider-a',
       targetModel: 'shared-model',
@@ -312,7 +312,7 @@ describe('applyRuntimeSetModelChange', () => {
   it('does not rebuild an unrelated ordinary Codex route', async () => {
     const result = await applyImageGenerationRouteChange({
       testId: 'imagegen-ordinary-control',
-      currentThreadModelProviderId: 'cindy_gateway',
+      currentThreadModelProviderId: 'aibert_gateway',
       currentProviderId: 'ordinary-provider',
       currentModel: 'ordinary-model',
       nextProviderId: 'ordinary-provider',
@@ -343,7 +343,7 @@ describe('applyRuntimeSetModelChange', () => {
       const maker: RuntimeSetModelMaker = {
         getSession: () => ({ agentKind: 'codex', remoteHostId: null,
           model: 'gpt-6', codexProxyActive: true,
-          codexThreadModelProviderId: 'cindy_gateway', setModel }),
+          codexThreadModelProviderId: 'aibert_gateway', setModel }),
         listActiveSessions: () => [{ id: sessionId, agentKind: 'codex', isTurnRunning: () => false }],
         closeSession,
       };
@@ -668,8 +668,8 @@ describe('applyRuntimeSetModelChange', () => {
         agentKind: 'codex',
         remoteHostId: null,
         codexProxyActive: true,
-        codexThreadModelProviderId: 'cindy_gateway',
-        codexCindyRemoteCompactionCompatible: false,
+        codexThreadModelProviderId: 'aibert_gateway',
+        codexAIbertRemoteCompactionCompatible: false,
         model: 'codex/gpt-5.5',
         setModel,
       }),
@@ -849,7 +849,7 @@ describe('applyRuntimeSetModelChange', () => {
         agentKind: 'codex',
         remoteHostId: null,
         codexProxyActive: true,
-        codexThreadModelProviderId: 'cindy_openai',
+        codexThreadModelProviderId: 'aibert_openai',
         model: 'deepseek/deepseek-v4-pro',
         setModel,
       }),

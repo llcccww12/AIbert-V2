@@ -3,7 +3,7 @@ import {
   isAutoResumeFailureSupersededBySession,
   isScheduleModelOverloaded,
   type ScheduleSessionProgress,
-} from '@cindy/maker-shared/schedule-model';
+} from '@aibert/maker-shared/schedule-model';
 import type { ScheduleSidebarIndexRun } from '@/features/scheduler/lib/scheduleSidebarIndexRuns';
 import {
   AUXILIARY_MODEL_SETTINGS_PATH,

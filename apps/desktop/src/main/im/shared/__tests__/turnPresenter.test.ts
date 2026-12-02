@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { TELEGRAM_PERSONAL_CAPABILITIES } from '@cindy/im';
-import type { AgentEvent } from '@cindy/maker-core';
+import { TELEGRAM_PERSONAL_CAPABILITIES } from '@aibert/im';
+import type { AgentEvent } from '@aibert/maker-core';
 
 import {
   composeProgressView,
@@ -321,7 +321,7 @@ describe('PERSONAL_DRIVER_CAPABILITIES — 个人车道能力基线契约锚定'
     });
   });
 
-  it('是 @cindy/im 的 re-export(单一出处, 不是复制的字面量)', () => {
+  it('是 @aibert/im 的 re-export(单一出处, 不是复制的字面量)', () => {
     // 同一引用 → desktop 侧与 driver 侧读到的是同一份契约, 无第二真相源。
     expect(PERSONAL_DRIVER_CAPABILITIES).toBe(TELEGRAM_PERSONAL_CAPABILITIES);
   });

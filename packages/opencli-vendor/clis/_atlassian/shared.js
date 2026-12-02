@@ -1,4 +1,4 @@
-import { readRecipeFileSync, statRecipeFileSync } from '@jackwener/opencli/cindy/host';
+import { readRecipeFileSync, statRecipeFileSync } from '@jackwener/opencli/aibert/host';
 import { htmlToMarkdown as coreHtmlToMarkdown } from '@jackwener/opencli/utils';
 import {
     ArgumentError,

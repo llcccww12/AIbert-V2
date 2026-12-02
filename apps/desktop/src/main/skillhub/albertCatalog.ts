@@ -1,4 +1,4 @@
-import { BRAND_NAME, brandProductCopy } from '@cindy/maker-shared/branding';
+import { BRAND_NAME, brandProductCopy } from '@aibert/maker-shared/branding';
 import { getAlbertApiSession } from '../albertApiClient.js';
 import { ServerApiError, type ApiFetchOptions } from '../serverApiClient.desktop.js';
 import type { HubSkillInfoForDesktop } from './infoMapping.js';
@@ -21,6 +21,10 @@ interface CatalogSkill {
   tags?: Tag[];
 }
 
+function displayTag(tag: Tag) {
+  return { slug: tag.id, name: brandProductCopy(tag.name) };
+}
+
 const catalog = '/api/v1/skills';
 const legacy = '/api/skills-hub';
 const skillID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -41,7 +45,7 @@ function display(skill: CatalogSkill): HubSkillInfoForDesktop {
     publisher: skill.ownership_type === 'system' ? { name: BRAND_NAME } : undefined,
     visibility: skill.ownership_type === 'system' ? 'public' : 'shared',
     updatedAt: skill.updated_at ?? '',
-    categories: skill.tags?.map(tag => ({ slug: tag.id, name: tag.name })),
+    categories: skill.tags?.map(displayTag),
   };
 }
 
@@ -87,7 +91,7 @@ export async function fetchAlbertSkillCatalog<T>(apiPath: string, opts: Omit<Api
       (!read && path === '/skills/list' && opts.method === 'POST')) {
     const params = new URLSearchParams({
       page: query.get('page') ?? '1', page_size: query.get('pageSize') ?? '24',
-      owner: path === '/users/published' ? 'mine' : 'team', sort: 'updated_at',
+      owner: path === '/users/published' ? 'mine' : 'all', sort: 'updated_at',
     });
     const search = query.get('q');
     const category = query.get('category');
@@ -99,8 +103,8 @@ export async function fetchAlbertSkillCatalog<T>(apiPath: string, opts: Omit<Api
     return { items: response.skills.map(display), total: response.total_count } as T;
   }
   if (read && path === '/categories') {
-    const response = await session.json<{ tags: Tag[] }>(catalog + '/tags?owner=team', options);
-    return response.tags.map(tag => ({ slug: tag.id, name: tag.name })) as T;
+    const response = await session.json<{ tags: Tag[] }>(catalog + '/tags?owner=all', options);
+    return response.tags.map(displayTag) as T;
   }
   if (!read && path === '/skills/batch-detail' && opts.method === 'POST') {
     const body = opts.body as { slugs?: string[] } | undefined;

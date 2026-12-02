@@ -1,4 +1,4 @@
-import type { Provider } from '@cindy/model-providers';
+import type { Provider } from '@aibert/model-providers';
 
 import {
   AUXILIARY_MODEL_CHAIN_MAX,

@@ -83,8 +83,8 @@ describe('provider share wire scope', () => {
 describe('provider share links', () => {
   const server = 'https://device-link.cindy.app';
   it('builds and parses fragment links and scheme intents', () => {
-    const link = buildProviderShareLink(TOKEN, server, 'cindycn');
-    expect(link).toBe(`${server}/provider-share/join#${TOKEN}?app=cindycn`);
+    const link = buildProviderShareLink(TOKEN, server, 'aibertcn');
+    expect(link).toBe(`${server}/provider-share/join#${TOKEN}?app=aibertcn`);
     expect(parseProviderShareLink(`请打开 ${link} 。`)).toEqual({ invitation: TOKEN, server });
     expect(parseProviderShareInvitationIntent(`cindy://provider-share/join?invitation=${TOKEN}&server=${encodeURIComponent(server)}`))
       .toEqual({ invitation: TOKEN, server });

@@ -12,7 +12,7 @@ import path from 'node:path';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, expect, it, vi } from 'vitest';
-import { buildUserProvider } from '@cindy/model-providers';
+import { buildUserProvider } from '@aibert/model-providers';
 import { codexApiModelMetadata, needsOpenAiApiCodexFastDeclaration, needsOpenAiApiCodexUltrafastDeclaration } from '../codex-api-model-capabilities.js';
 import { prepareCodexCustomContextCatalog } from '../codex-custom-context-catalog.js';
 import { CodexAgent } from '../../../../../../packages/maker-core/src/agents/codex/index.js';
@@ -34,8 +34,8 @@ vi.mock('../../logger.js', () => ({
   createLogger: () => ({ trace() {}, debug() {}, info() {}, warn() {}, error() {} }),
   getLogLevel: () => 'info', getLogDir: () => fixture.root,
 }));
-vi.mock('@cindy/anthropic-compat-proxy', async importOriginal => {
-  const actual = await importOriginal<typeof import('@cindy/anthropic-compat-proxy')>();
+vi.mock('@aibert/anthropic-compat-proxy', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aibert/anthropic-compat-proxy')>();
   return { ...actual, createAnthropicCompatProxy: (options: Parameters<typeof actual.createAnthropicCompatProxy>[0]) =>
     actual.createAnthropicCompatProxy({ ...options, resolveOutboundProxy: () => null }) };
 });
@@ -127,10 +127,10 @@ describe.skipIf(!binary)('native Terra Ultra and Fast through the Cindy proxy', 
       await proxy.ensureCodexProxyReady();
       const endpoint = proxy.getCodexProxyEndpoint();
       fs.writeFileSync(path.join(codex, 'config.toml'), [
-        'model=' + JSON.stringify(model), 'model_provider="cindy_gateway"',
+        'model=' + JSON.stringify(model), 'model_provider="aibert_gateway"',
         'check_for_update_on_startup=false', 'chatgpt_base_url=' + JSON.stringify(fixture.gateway),
         '[analytics]', 'enabled=false', '[features]', 'plugins=false', 'remote_plugin=false',
-        '[mcp_servers.cindy_memory]', 'command="false"', 'enabled=false',
+        '[mcp_servers.aibert_memory]', 'command="false"', 'enabled=false',
       ].join('\n'));
       const env = { HOME: home, USERPROFILE: home, CODEX_HOME: codex, TMPDIR: fixture.root,
         OPENAI_API_KEY: '', CODEX_API_KEY: '', XDT_CODEX_API_KEY: 'synthetic-placeholder',

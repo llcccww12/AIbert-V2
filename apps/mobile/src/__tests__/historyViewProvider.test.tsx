@@ -18,8 +18,8 @@ import {
   type DeviceView,
   type LinkAcceptPayload,
   type PresenceSnapshot,
-} from '@cindy/device-link';
-import { HISTORY_VIEW_VERSION, isHistoryViewUnavailable, type HistoryViewPage } from '@cindy/maker-shared/message-window';
+} from '@aibert/device-link';
+import { HISTORY_VIEW_VERSION, isHistoryViewUnavailable, type HistoryViewPage } from '@aibert/maker-shared/message-window';
 import { DeviceLinkProvider, useDeviceLink, type DeviceLinkContextValue } from '../device-link/DeviceLinkContext';
 import { setMobileAgentNetPreferences, waitForMobileAgentNetPreferences } from '../device-link/agentNetPreferences';
 // Platform process lifecycle is covered in fileWebViewTermination.test.tsx.
@@ -45,7 +45,7 @@ vi.mock('../device-link/agentNetRuntime', async original => {
   };
 });
 // The existing V1 provider path has no Agent-Net binary or OS notification bridge.
-vi.mock('../../modules/cindy-agent-net/src', () => ({ agentNetNative: null }));
+vi.mock('../../modules/aibert-agent-net/src', () => ({ agentNetNative: null }));
 vi.mock('@/notifications/nativeNotifications', () => ({ default: {} }));
 vi.mock('@/notifications/nativePushEnvironment', () => ({ readIosPushEnvironment: async () => undefined }));
 import { useMobileMakerTransport } from '../device-link/useMobileMakerTransport';
@@ -105,8 +105,8 @@ vi.mock('@react-native-async-storage/async-storage', () => ({ default: {
 vi.mock('@/device-link/rnWebSocket', () => ({ createRnWebSocket: vi.fn() }));
 vi.mock('@/debug/mobileDebugLog', () => ({ mobileDebugLog: vi.fn() }));
 vi.mock('@/debug/visualMock', () => ({ prepareVisualMockDeviceLinkContext: vi.fn() }));
-vi.mock('@cindy/maker-shared/device-responsiveness', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/maker-shared/device-responsiveness')>();
+vi.mock('@aibert/maker-shared/device-responsiveness', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/maker-shared/device-responsiveness')>();
   return { ...actual, createDeviceResponsivenessBreaker: (options: Parameters<typeof actual.createDeviceResponsivenessBreaker>[0]) =>
     actual.createDeviceResponsivenessBreaker({ ...options, now: () => Date.now() }) };
 });
@@ -177,8 +177,8 @@ const transport = vi.hoisted(() => {
   }
   return { Client, clients: [] as Client[] };
 });
-vi.mock('@cindy/device-link', async (importOriginal) => ({
-  ...await importOriginal<typeof import('@cindy/device-link')>(),
+vi.mock('@aibert/device-link', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/device-link')>(),
   RoutedDeviceLinkClient: class extends transport.Client {
     constructor(options?: unknown) { super(); this.options = options; transport.clients.push(this); }
   },

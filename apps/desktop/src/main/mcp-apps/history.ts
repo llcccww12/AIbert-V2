@@ -1,4 +1,4 @@
-import { parseMcpAppHistory, projectMcpAppContent, isExceptionalPluginSource } from '@cindy/maker-shared/mcp-apps';
+import { parseMcpAppHistory, projectMcpAppContent, isExceptionalPluginSource } from '@aibert/maker-shared/mcp-apps';
 import { uiText } from '../uiText.js';
 
 /** Public provenance is a creation-time snapshot, never a new View grant. */

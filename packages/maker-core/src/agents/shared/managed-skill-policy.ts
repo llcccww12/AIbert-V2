@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { canonicalManagedSkillCommandName } from "@aibert/maker-shared";
 import type {
   AgentDeps,
   BotRuntimeSkillPolicy,
@@ -46,7 +47,12 @@ export function snapshotManagedSkillGrants(
   }
   const allowed = new Set<string>();
   for (const name of policy.configured) {
-    const item = catalog.get(name.trim());
+    const command = name.trim();
+    const canonical = canonicalManagedSkillCommandName(command);
+    const current = catalog.get(canonical);
+    // An old namespaced preference may follow that exact runtime command,
+    // never a same-named entry supplied only by the discovery label.
+    const item = catalog.get(command) ?? (current?.runtimeCommandName?.trim() === canonical ? current : undefined);
     if (
       item?.path &&
       item.enabled !== false &&

@@ -69,7 +69,7 @@ import {
   DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
 import { useDeviceLinkDeviceList } from '@/features/device-link/useDeviceLinkDeviceList';
-import { isMobilePlatform } from '@cindy/maker-shared/device-list';
+import { isMobilePlatform } from '@aibert/maker-shared/device-list';
 import {
   isMachineSelected,
   MACHINE_ALL,

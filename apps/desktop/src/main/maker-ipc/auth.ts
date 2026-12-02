@@ -10,7 +10,7 @@ import { cloudManagementProviderRegistry } from '../host-settings/managementCall
  */
 
 
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { BrowserWindow } from 'electron';
 import { createLogger } from '../logger.js';
 

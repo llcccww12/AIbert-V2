@@ -2,7 +2,7 @@ import {
   parseSyncedProjectOrderSnapshot,
   type SyncedProjectOrderMode,
   type SyncedProjectOrderSnapshot,
-} from '@cindy/maker-shared/project-order-sync';
+} from '@aibert/maker-shared/project-order-sync';
 
 export const SIDEBAR_GET_PROJECT_ORDER_CHANNEL = 'sidebar-settings:get-project-order';
 export const SIDEBAR_APPLY_PROJECT_ORDER_CHANNEL = 'sidebar-settings:apply-project-order';

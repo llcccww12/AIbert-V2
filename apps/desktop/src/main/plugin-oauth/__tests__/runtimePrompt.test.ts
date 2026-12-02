@@ -7,7 +7,7 @@ import precedence from '../../maker-host/skill-source-precedence-prompt.md?raw';
 import claudePrompt from '../../maker-host/claude-system-prompt.md?raw';
 import codexPrompt from '../../maker-host/codex-system-prompt.md?raw';
 
-// Guard tier: cindy-bots-runtime.md §6 and engineering-conventions.md §3.2.
+// Guard tier: bot-runtime.md §6 and engineering-conventions.md §3.2.
 // The exact cross-file prompt contract keeps host ownership and native engine
 // guidance intact without injecting remote-authorization policy into either.
 // Runtime model-choice behavior is separately exercised in the isolated Desktop.

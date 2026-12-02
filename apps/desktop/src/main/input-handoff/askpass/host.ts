@@ -149,7 +149,7 @@ export class AskpassHost {
       if (alive) return;
       await this.close();
     }
-    const dir = await mkdtemp(path.join(this.deps.tmpRoot ?? os.tmpdir(), 'cindy-ih-'));
+    const dir = await mkdtemp(path.join(this.deps.tmpRoot ?? os.tmpdir(), 'aibert-ih-'));
     await chmod(dir, 0o700);
     const socket = path.join(dir, 's');
     await writeFile(path.join(dir, 'askpass'), askpassHelperScript(socket), { mode: 0o700 });

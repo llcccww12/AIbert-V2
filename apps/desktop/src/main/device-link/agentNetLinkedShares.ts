@@ -18,13 +18,13 @@ import { safeStorage } from 'electron';
 import {
   DeviceLinkClient, parseProviderSharePeer, providerShareGuestPeer, providerShareHostPeer,
   type DeviceLinkClientOptions, type InvokeResultPayload, type ProviderShareReceived, type RoutedDeviceLinkClient,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { AgentNetSharingClient, AgentNetSharingError, AgentNetSharingTransport,
-  type AgentNetAppSocket, type SharingExecutorInput } from '@cindy/agent-net';
-import { identityFromSeed, signature, verifyCertificate, verifyDelegation, type Identity } from '@cindy/agent-net-relay';
-import { AgentNetClient } from '@cindy/agent-net-relay/client';
+  type AgentNetAppSocket, type SharingExecutorInput } from '@aibert/agent-net';
+import { identityFromSeed, signature, verifyCertificate, verifyDelegation, type Identity } from '@aibert/agent-net-relay';
+import { AgentNetClient } from '@aibert/agent-net-relay/client';
 import { MAX_GRANT_LIFETIME_MS, agentNetMediaBinding, agentNetSharingSubject, delegationPayload,
-  type Delegation, type DelegationRequest } from '@cindy/agent-net-protocol';
+  type Delegation, type DelegationRequest } from '@aibert/agent-net-protocol';
 import type { DeviceLinkPeerLinkView, DeviceLinkProviderShareRouteView } from '../../shared/deviceLinkIpc.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getActiveAuthRealm, getAuthState, getCurrentUserId, getDeviceId } from '../authManager.js';

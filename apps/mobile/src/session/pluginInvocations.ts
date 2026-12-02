@@ -1,4 +1,4 @@
-import { buildMessageToolResultPairing, parseMessageToolUse, type MessageToolResultPairing } from '@cindy/maker-shared/message-normalize';
+import { buildMessageToolResultPairing, parseMessageToolUse, type MessageToolResultPairing } from '@aibert/maker-shared/message-normalize';
 import type { RemoteMessage } from './types';
 
 export interface PluginInvocation {

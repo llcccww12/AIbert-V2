@@ -2,8 +2,8 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect, vi } from 'vitest';
-import { ANTIGRAVITY_MARK_PATH } from '@cindy/maker-shared/branding';
-import type { MobileUsageWidgetSnapshot as Snapshot, MobileUsageWidgetSource as Source } from '@cindy/maker-shared/device-link-contract';
+import { ANTIGRAVITY_MARK_PATH } from '@aibert/maker-shared/branding';
+import type { MobileUsageWidgetSnapshot as Snapshot, MobileUsageWidgetSource as Source } from '@aibert/maker-shared/device-link-contract';
 import { UsageQuotaColumns } from '@/widgets/UsageQuotaColumns';
 import { DrawerUsage, UsageDashboard } from '@/widgets/UsageDashboard';
 

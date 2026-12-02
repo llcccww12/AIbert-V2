@@ -12,7 +12,7 @@ import { setMainLocale } from '../../../i18n.desktop';
 import Database from 'better-sqlite3';
 import { createMessage } from '../messages';
 import { setSessionRestoreObserver } from '../../sessionRestoreRetention';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { createHash } from 'node:crypto';
 import { createCompanionCloudHost } from '../../../companion-cloud/host';
 import { materializeCompanion } from '../../../companion-cloud/materialize';
@@ -36,16 +36,16 @@ import { createBotSettingsAutosave, normalizeBotSettingsPayload, type BotAutosav
 import { createScheduledModelScope, writeScheduledModelBaselineIfProfileCurrent, ScheduledModelSelectionBusyError, type ScheduledModelSelection } from '../../../maker-ipc/scheduledModelSelection';
 import { acquireSendToSessionLock, withSendToSessionLock } from '../../../maker-ipc/sendToSessionLock';
 import type { BotModelRoute } from '../../../../shared/botModelChain';
-import type { AgentKind, EngineKind } from '@cindy/maker-core';
+import type { AgentKind, EngineKind } from '@aibert/maker-core';
 import { requireBuiltinAgentKind } from '../../../maker-host/engineKind';
 import { createBotCapabilityService, type BotCapabilityUpdate } from '../../../maker-ipc/botCapabilityService';
 import * as botProjectMode from '../../../maker-ipc/botProjectMode';
 import { GroupToolAuthorizationError, registerGroupToolAuthority } from '../../../maker-ipc/botGroupToolAuthorization';
 import { buildBotMcpCatalog } from '../../../maker-host/botMcpCatalog';
 import { CustomMcpProvider } from '../../../mcp-integrations/custom-mcp-provider';
-import type { McpProvider } from '@cindy/maker-core';
+import type { McpProvider } from '@aibert/maker-core';
 import type { CustomMcpConfig } from '../../../../shared/customMcp';
-import { Session } from '@cindy/maker-core';
+import { Session } from '@aibert/maker-core';
 import { withSessionPermissionChange } from '../../../maker-ipc/sessionPermissionChange';
 import { getMaker, getPluginRegistry, isBotToolsetAvailable } from '../../../maker-host/index';
 import { getBuiltinMcpServerNames, refreshCustomMcpProviders, registerCustomMcpArrays, resetCustomMcpRegistry } from '../../../mcp-integrations/custom-mcp-registry.desktop';
@@ -301,7 +301,7 @@ import { readRemoteBotSessionAccess } from '../botRemoteSessionAccess';
 import { assertRemoteBotInvocationAllowed, projectRemoteSessionResult, projectRemoteBotPush } from '../../../device-link/remoteBotSessionBoundary';
 import { listBotSkillsForSession, saveBotSkillForSession } from '../../../maker-ipc/botSkillService';
 import { provisionDefaultBot } from '../../../maker-ipc/botDefaultProvisioning';
-import { resolveSafe } from '../../../cindy-media/blobStore.desktop';
+import { resolveSafe } from '../../../local-media/blobStore.desktop';
 
 function testSha256(value: string): string {
   return createHash('sha256').update(value).digest('hex');
@@ -561,7 +561,7 @@ beforeEach(async () => {
   h.validateCapabilityAdditions.mockReset().mockResolvedValue(undefined);
   h.customMcpConfigs = [{ id: 'shared-docs', name: 'Shared Docs', transport: 'http', url: 'https://example.invalid/private', headers: { Authorization: 'FAKE_SECRET' } }];
   h.mcpProviders = [
-    { name: 'cindy_helper', toClaudeSdkConfig: () => ({ type: 'sdk' }) },
+    { name: 'aibert_helper', toClaudeSdkConfig: () => ({ type: 'sdk' }) },
     new CustomMcpProvider(h.customMcpConfigs[0]!, () => null),
   ];
   resetCustomMcpRegistry();
@@ -804,7 +804,7 @@ describe('Bot canonical Session lifecycle', () => {
     h.sqlite!.pragma('foreign_keys = ON');
   });
 
-  // cindy-bots-runtime.md §2: hidden/archive affects listing, not owner access to an original task.
+  // bot-runtime.md §2: hidden/archive affects listing, not owner access to an original task.
   it.each(['hidden', 'archived'])('keeps %s companion tasks accessible by ID and live pushes while omitting default lists and companion resources', async (state) => {
     const created = await invoke('local-db:bots:create-canonical-session', {
       botId: 'bot-1', expectedCanonicalSessionId: null, expectedProfileVersion: 1,
@@ -2161,7 +2161,7 @@ describe('Bot canonical Session lifecycle', () => {
       if (state === 'deleted') h.providers = [];
       if (state === 'empty') readDefault.mockResolvedValue([]);
       const sharp = (await import('sharp')).default;
-      const bytes = await sharp(resolve(__dirname, '../../../../renderer/assets/bot-presets/cindy.png')).resize(256, 256).jpeg({ quality: 80 }).toBuffer();
+      const bytes = await sharp(resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png')).resize(256, 256).jpeg({ quality: 80 }).toBuffer();
       await expect(botRemoteManagement.invoke(context, {
         collectionId: 'teammates', resourceRef: resource.ref, actionId: resource.actions![0].id,
         client: { protocolVersion: 1, primitives: ['form'], locale: 'en' },
@@ -2174,7 +2174,7 @@ describe('Bot canonical Session lifecycle', () => {
   it('reconciles mobile creation after a lost receipt without bypassing invitation preparation', async () => {
     const { botRemoteManagement } = await import('../botRemoteManagement');
     const sharp = (await import('sharp')).default;
-    const bytes = await sharp(resolve(__dirname, '../../../../renderer/assets/bot-presets/cindy.png')).resize(256, 256).jpeg({ quality: 80 }).toBuffer();
+    const bytes = await sharp(resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png')).resize(256, 256).jpeg({ quality: 80 }).toBuffer();
     const context = { controllerDeviceId: 'mobile-creation-test' };
     const client = { protocolVersion: 1, primitives: ['form'], locale: 'zh-CN' };
     const input = { name: '手机创建的伙伴', avatarImageBase64: bytes.toString('base64'), requestId: 'mobile-creation-intent-001' };
@@ -2223,7 +2223,7 @@ describe('Bot canonical Session lifecycle', () => {
     await invoke('local-db:bots:create', { id: 'removed-cindy', name: 'Cindy', templateId: 'cindy' });
     h.sqlite!.prepare("UPDATE bot_profiles SET status = 'archived' WHERE id = 'removed-cindy'").run();
     await h.tx!('bots.deleteProfile', { botId: 'removed-cindy', sessionIds: [], keepTaskHistory: true, at: Date.now() });
-    const bytes = readFileSync(resolve(__dirname, '../../../../renderer/assets/bot-presets/cindy.png'));
+    const bytes = readFileSync(resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png'));
     const created = await invoke('local-db:bots:create', {
       id: 'new-cindy', name: 'Cindy', avatarImageBase64: bytes.toString('base64'),
     });
@@ -2241,7 +2241,7 @@ describe('Bot canonical Session lifecycle', () => {
       botId: 'bot-1', expectedCanonicalSessionId: null, expectedProfileVersion: 1,
     });
     const before = await invoke('local-db:bots:get', 'bot-1');
-    const bytes = readFileSync(resolve(__dirname, '../../../../renderer/assets/bot-presets/cindy.png'));
+    const bytes = readFileSync(resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png'));
     const result = await invoke('local-db:bots:choose-avatar', {
       botId: 'bot-1', avatarImageBase64: bytes.toString('base64'),
     });
@@ -2269,7 +2269,7 @@ describe('Bot canonical Session lifecycle', () => {
   // avatars for an already-created Bot; source preparation must not mutate it.
   it('prepares a Bot avatar source in local mode without a profile write', async () => {
     h.ownerScopeKey = 'local:fixture:1';
-    const filePath = resolve(__dirname, '../../../../renderer/assets/bot-presets/cindy.png');
+    const filePath = resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png');
     h.showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: [filePath] });
     const before = await invoke('local-db:bots:get', 'bot-1');
     const source = await invoke('local-db:bots:choose-avatar-source', undefined);
@@ -2746,7 +2746,7 @@ describe('Bot canonical Session lifecycle', () => {
   // DB tier, review r4657940362. Verify the actual session chosen by the iMessage adapter and
   // turn runner for two groups sharing one transport, beyond the HTTP receiver's dedup receipt.
   it('routes only the delegated iMessage group to its new teammate session', async () => {
-    const { BlueBubblesIM } = await import('@cindy/im');
+    const { BlueBubblesIM } = await import('@aibert/im');
     // The real companion lane resolver depends on desktop IPC for callbacks
     // outside this routing test. Keep the iMessage adapter and its DB work real.
     vi.doMock('../../../maker-ipc/register', () => ({}));
@@ -2963,7 +2963,7 @@ describe('Bot canonical Session lifecycle', () => {
       .toMatchObject({ content: [expect.objectContaining({ type: 'text' }), image] });
     expect(prepare).not.toHaveBeenCalled();
     // A blob visible to this account needs a grant from the selected original session.
-    const { recordBlob } = await import('../../../cindy-media/ledger');
+    const { recordBlob } = await import('../../../local-media/ledger');
     const hash = 'f'.repeat(64);
     const managedUrl = `cindy-media://blobs/${hash}.png`;
     const context = { ...imageOnly!, imageUrls: [managedUrl] };
@@ -3807,7 +3807,7 @@ describe('Bot canonical Session lifecycle', () => {
     const serviceWith = (officialEnabled: boolean) => createBotCapabilityService({
       ...capabilityDeps,
       getMaker: () => ({ getSession: h.getSession, listAgentSkills: async () => ({ skills: [
-        { kind: 'agent-skill' as const, name: 'pr', source: 'skill' as const, cindyOfficial: true, enabled: officialEnabled },
+        { kind: 'agent-skill' as const, name: 'pr', source: 'skill' as const, aibertOfficial: true, enabled: officialEnabled },
         { kind: 'agent-skill' as const, name: 'pr', source: 'user' as const, enabled: true },
       ] }) }),
     });
@@ -4026,7 +4026,7 @@ describe('Bot canonical Session lifecycle', () => {
     expect(resolveBotAgentKind).not.toHaveBeenCalled();
   });
 
-  it.each(['cindy_helper', '__proto__', 'constructor', 'bad_header'])('rejects MCP %s quarantined by the actual registry while keeping its saved reference removable', async (id) => {
+  it.each(['aibert_helper', '__proto__', 'constructor', 'bad_header'])('rejects MCP %s quarantined by the actual registry while keeping its saved reference removable', async (id) => {
     h.customMcpConfigs.push({
       id, name: 'Legacy MCP', transport: 'http', url: 'https://example.invalid/legacy',
       headers: id === 'bad_header' ? { 'X-Name': '中文' } : {},
@@ -4311,7 +4311,7 @@ describe('Bot canonical Session lifecycle', () => {
     expect(apply).not.toHaveBeenCalled();
   });
 
-  it.each([['browser', 'cindy_browser'], ['scheduler', 'cindy_scheduler']])('mounts the selected %s toolset into the actual MCP policy', async (toolset, server) => {
+  it.each([['browser', 'aibert_browser'], ['scheduler', 'aibert_scheduler']])('mounts the selected %s toolset into the actual MCP policy', async (toolset, server) => {
     await invoke('local-db:bots:update', { id: 'bot-1', capabilities: { toolsets: [toolset], toolsetMode: 'allowlist' } });
     const created = await invoke('local-db:bots:create-canonical-session', { botId: 'bot-1', expectedCanonicalSessionId: null, expectedProfileVersion: 2 });
     const opts: MakerSessionCreateOpts = { id: created.session.id, agentKind: 'codex', workingDir: created.session.workingDir, workspaceKind: 'dialogue', model: 'test-model', permissionMode: 'auto' };
@@ -4326,10 +4326,10 @@ describe('Bot canonical Session lifecycle', () => {
     const created = await invoke('local-db:bots:create-canonical-session', { botId: 'bot-1', expectedCanonicalSessionId: null, expectedProfileVersion: 1 });
     const opts: MakerSessionCreateOpts = { id: created.session.id, agentKind: 'claude-code', workingDir: created.session.workingDir, workspaceKind: 'dialogue', model: 'test-model', permissionMode: 'auto' };
     await hydrateBotProfileRuntime(opts, {
-      listMcpServers: async () => [{ name: 'cindy_scheduler', source: 'builtin', available: true }],
+      listMcpServers: async () => [{ name: 'aibert_scheduler', source: 'builtin', available: true }],
       listToolsets: async () => [{ id: 'scheduler', name: 'Scheduler', essential: true, available: true }],
     });
-    expect(opts.botRuntimeProfile?.mcpPolicy.configured).toContain('cindy_scheduler');
+    expect(opts.botRuntimeProfile?.mcpPolicy.configured).toContain('aibert_scheduler');
     expect(opts.botProfileContextPrompt).toContain('你能建普通自动化');
     expect(opts.botProfileContextPrompt).toContain('你能看、能管用户的任务');
   });
@@ -4601,7 +4601,7 @@ describe('Bot canonical Session lifecycle', () => {
      * 测试价值
      * - 生产入口与可观察结果：`local-db:bots:update` 改名后，版本行、SOUL.md、
      *   `reconcileBotProfileFolder` 回写路径与运行时稳定层提示词都跟随当前名。
-     * - Bug／规则依据：F1 默认身份旧名残留；`docs/product-rules/cindy-bots-runtime.md` §1
+     * - Bug／规则依据：F1 默认身份旧名残留；`docs/product-rules/bot-runtime.md` §1
      *   要求伙伴名字以当前 Profile 为准，历史快照另属 F2。
      * - 现有覆盖缺口：相邻用例只验证显式清空 identity 时重建默认身份，未覆盖普通改名、
      *   文件夹回写、连续改名、用户手写 SOUL、旧版 Home 迁移、保存暂停期间的手改，

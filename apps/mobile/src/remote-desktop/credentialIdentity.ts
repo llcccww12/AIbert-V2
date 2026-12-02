@@ -5,7 +5,7 @@ import {
 } from "@/auth/authOwnerGeneration";
 import { ensureDeviceId } from "@/auth/deviceId";
 import { getActiveMobileSessionRealm } from "@/config/env";
-import { remoteCredentials } from "../../modules/cindy-remote-credentials/src";
+import { remoteCredentials } from "../../modules/aibert-remote-credentials/src";
 
 let resetBarrier: Promise<void> = Promise.resolve();
 subscribeMobileAuthOwner(() => {

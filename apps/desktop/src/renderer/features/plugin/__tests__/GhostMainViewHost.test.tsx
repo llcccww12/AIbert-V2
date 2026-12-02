@@ -26,13 +26,13 @@ vi.mock('react-router-dom', async (importOriginal) => ({
   useNavigate: () => mocks.navigate,
   useParams: () => ({ ghostId: mocks.ghostId }),
 }));
-vi.mock('@/cindy-brain/ghostMainViews', () => ({
+vi.mock('@/plugin-runtime/ghostMainViews', () => ({
   useGhostMainViews: () => ({ declared: [], routeCapable: mocks.routeCapable, sidebarVisible: [] }),
 }));
-vi.mock('@/cindy-brain/runtimeStates', () => ({
+vi.mock('@/plugin-runtime/runtimeStates', () => ({
   useGhostRuntimeState: () => mocks.runtimeState,
 }));
-vi.mock('@/cindy-brain/ghostPanelBody', () => ({
+vi.mock('@/plugin-runtime/ghostPanelBody', () => ({
   GhostWebviewBody: ({ html, ghost }: { html?: string; ghost: InstalledGhost }) => (
     <div data-testid="webview" data-dir={ghost.dir}>{html}</div>
   ),
@@ -56,7 +56,7 @@ const manifest = {
   kind: 'chip',
   entry: 'main.js',
   slots: ['main-view'],
-  minCindyVersion: '1.2.3',
+  minHostVersion: '1.2.3',
   mainView: { html: 'main-view.html' },
 };
 

@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import {
   HISTORY_VIEW_DELTA_SAME, HISTORY_VIEW_DELTA_VERSION,
   type HistoryViewDeltaInfo, type HistoryViewDeltaOptions,
-} from '@cindy/device-link';
-import type { HistoryMessageSource, HistoryViewPage } from '@cindy/maker-shared/message-window';
+} from '@aibert/device-link';
+import type { HistoryMessageSource, HistoryViewPage } from '@aibert/maker-shared/message-window';
 import type { HistoryPageShape } from '../localDb/ipc/historyViewReader';
 
 /**

@@ -1,5 +1,5 @@
-import type { InteractionDecision, InteractionRequest } from '@cindy/maker-core';
-import type { DingTalkIM } from '@cindy/im';
+import type { InteractionDecision, InteractionRequest } from '@aibert/maker-core';
+import type { DingTalkIM } from '@aibert/im';
 
 import { autoReviewUnavailablePromptLine, permissionOperationPreview, permissionPromptDescription } from '../shared/autoReviewUnavailablePrompt';
 import type { SharedPermission } from '../../maker-ipc/sharedPermission';

@@ -169,7 +169,7 @@ describe('classifyPiToolForAutoReview', () => {
 
   /**
    * 如实钉住只读工具在本 adapter 的**可达面**:bridge 对 read/grep/find/ls 在非凭证路径时
-   * 直接放行、不冒泡(`cindy-bridge-source.ts` 的 READONLY_BUILTINS 快路径),所以能走到这里的
+   * 直接放行、不冒泡(`aibert-bridge-source.ts` 的 READONLY_BUILTINS 快路径),所以能走到这里的
    * 只读调用只有命中凭证路径那一类 —— 由凭证分支收成 prompt-each-time。
    *
    * 反过来说:区外目录级递归读在 Pi 当前**不经** host 审阅(与 Claude 存在行为差异),但那不是
@@ -186,13 +186,13 @@ describe('classifyPiToolForAutoReview', () => {
   });
 
   it('fails closed for MCP and unknown tools', () => {
-    expect(verdict('mcp__cindy_orca__start_team', { anything: 1 })).toBe('prompt');
+    expect(verdict('mcp__aibert_orca__start_team', { anything: 1 })).toBe('prompt');
     expect(verdict('some_future_tool', {})).toBe('prompt');
     expect(verdict('subagent', { agent: 'worker', task: 'user extension' })).toBe('prompt');
   });
 
   it('auto-approves first-party durable Subagent spawn without opening unknown tools', () => {
-    expect(verdict('cindy_subagent', {
+    expect(verdict('aibert_subagent', {
       agent: 'worker',
       task: 'implement the fix',
     })).toBe('auto-approve');

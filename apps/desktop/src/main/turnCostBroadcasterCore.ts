@@ -22,7 +22,7 @@ import { mayRecordTurnUsage, turnUsageBroadcastScope } from './usage/turnUsageAd
  */
 
 import { BrowserWindow } from './usageBroadcastPorts.js';
-import type { SendOrigin } from '@cindy/maker-core';
+import type { SendOrigin } from '@aibert/maker-core';
 
 import type { MessageTurnCostPayload } from '../shared/turnCostPayload.js';
 import {

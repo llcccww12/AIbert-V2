@@ -2,7 +2,7 @@ import {
   REMOTE_RESOURCE_INVOKE_CHANNEL,
   REMOTE_RESOURCE_MANIFEST_CHANNEL,
   REMOTE_RESOURCE_PROTOCOL_VERSION,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { boundedPluginResponse } from '@/features/plugin/remotePluginManagementClient';
 import type { RemoteSkillItem, RemoteSkillsSnapshot } from '../../../shared/remoteSkills';
 import { isRemoteSkillMarketItem } from '../../../shared/remoteSkills';

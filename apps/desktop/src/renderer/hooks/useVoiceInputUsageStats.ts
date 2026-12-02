@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { VoiceInputTerminalOutcome as VoiceInputUsageOutcome } from '@cindy/voice-input-core';
+import type { VoiceInputTerminalOutcome as VoiceInputUsageOutcome } from '@aibert/voice-input-core';
 import {
   DEFAULT_VOICE_INPUT_PROVIDER_KIND,
   estimateVoiceInputAsrCostUsd,

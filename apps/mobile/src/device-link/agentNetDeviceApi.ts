@@ -1,4 +1,4 @@
-import { mergeAgentNetDeviceRow, normalizeAgentNetBackfillName, type DeviceView } from '@cindy/device-link';
+import { mergeAgentNetDeviceRow, normalizeAgentNetBackfillName, type DeviceView } from '@aibert/device-link';
 import type { ApiFetchOptions } from '@/api/client';
 import { ApiError } from '@/api/client';
 import { DEVICE_LINK_API_BASE_URL } from '@/config/env';

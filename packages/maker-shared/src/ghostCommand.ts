@@ -179,7 +179,7 @@ export interface GhostDirectiveSegment {
 }
 
 const PRE_ROOT_GHOST_TOOL_HINT =
-  '插件本身不会作为独立 MCP server/resource 出现;ghost_call 的完整工具名是 mcp__cindy__ghost_call。' +
+  '插件本身不会作为独立 MCP server/resource 出现;ghost_call 的完整工具名是 mcp__aibert__ghost_call。' +
   '不得查询 MCP resources、插件文件、ghost.json、宿主进程或本地 API,直接调用 cindy 总机工具。';
 const DIRECT_GHOST_TOOL_HINT = PRE_ROOT_GHOST_TOOL_HINT +
   '若指令带 /@root，ghost_call 必须显式传 namespace:null。';

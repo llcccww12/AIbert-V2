@@ -22,7 +22,7 @@
  */
 
 import { imText } from './imText';
-import type { TelegramCommandMenu } from '@cindy/slack-hook-protocol';
+import type { TelegramCommandMenu } from '@aibert/slack-hook-protocol';
 import type { SupportedLocale } from '../../../shared/locale';
 
 import type { ImChannelName } from './types';

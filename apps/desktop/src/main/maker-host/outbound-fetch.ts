@@ -8,7 +8,7 @@
  * 订阅直连上游连不上、provider 连通性探测误报不通。
  *
  * 本模块把仓库里已有的出站代理能力(`outbound-proxy-resolver` 的两层解析 +
- * `@cindy/anthropic-compat-proxy` 的 HTTP CONNECT 隧道与 SOCKS5 agent)接到这两个栈上:
+ * `@aibert/anthropic-compat-proxy` 的 HTTP CONNECT 隧道与 SOCKS5 agent)接到这两个栈上:
  *
  *   - `outboundFetch`:签名与 `globalThis.fetch` 对齐的替换品,per-request 现取代理。
  *     现存 `fetchImpl: typeof fetch` / `fetchFn: typeof fetch` 注入点可直接换默认值。
@@ -49,8 +49,8 @@ import {
   stripIpv6Brackets,
   TunnelingHttpsAgent,
   type OutboundProxyTarget,
-} from '@cindy/anthropic-compat-proxy';
-import { fetchSingleHopWithSsrFGuard } from '@cindy/browser-control-runtime/ssrf-runtime';
+} from '@aibert/anthropic-compat-proxy';
+import { fetchSingleHopWithSsrFGuard } from '@aibert/browser-control-runtime/ssrf-runtime';
 
 
 

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { app } from 'electron';
-import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@cindy/maker-shared/brand-identity';
+import { AIBERT_BRAND_IDENTITY, BRAND_IDENTITY } from '@aibert/maker-shared/brand-identity';
 import { createDownloader, type DownloadOptions, type DownloadResult } from '../downloader/index.js';
 import { withCrossProcessLock } from '../device-link/crossProcessLock.js';
 import { getAgentRuntimeBaseUrl, getPlatformKey } from '../manifestService.js';

@@ -74,13 +74,13 @@ describe('mobileHome', () => {
     expect(buildMobileHomePresentation({ ...options, projectAliases: new Map() }).projects.map((p) => p.title)).toEqual(['app', 'app']);
   });
 
-  it('hides Cindy Make creation and merge tasks from the home presentation', () => {
+  it('hides AIbert Make creation and merge tasks from the home presentation', () => {
     const sessions = [
       session('make-a', { source: 'cindy-make', workingDir: 'C:\\Cindy\\tasks\\random-a' }),
       session('make-b', { source: 'cindy-make', workingDir: '/data/cindy/tasks/random-b' }),
       session('merge', { source: 'cindy-make-merge', workingDir: '/data/cindy/merge/random-c' }),
       session('no-dir', { source: 'cindy-make', workspaceKind: 'dialogue', workingDir: null }),
-      session('ordinary', { title: 'Cindy Make', workingDir: '/data/cindy/tasks/random-b' }),
+      session('ordinary', { title: 'AIbert Make', workingDir: '/data/cindy/tasks/random-b' }),
     ].map((item) => ({ ...item, deviceLinkDeviceId: 'pc', deviceLinkDeviceName: 'My PC' }));
     const home = buildMobileHomePresentation({
       sessions,
@@ -92,7 +92,7 @@ describe('mobileHome', () => {
     expect(home.projects[0]?.sessions.map((item) => item.session.id)).toEqual(['ordinary']);
   });
 
-  it('hides Cindy Make projects regardless of device selection or task directory', () => {
+  it('hides AIbert Make projects regardless of device selection or task directory', () => {
     const sessions = ['pc-a', 'pc-b'].map((deviceLinkDeviceId) => session(deviceLinkDeviceId, {
       deviceLinkDeviceId,
       source: 'cindy-make',
@@ -110,7 +110,7 @@ describe('mobileHome', () => {
     expect(moved.projects).toEqual([]);
   });
 
-  it('hides Cindy Make tasks from pinned, archived and search views', () => {
+  it('hides AIbert Make tasks from pinned, archived and search views', () => {
     const sessions = [
       session('pinned', { source: 'cindy-make', pinnedAt: '2026-01-01T00:00:00.000Z' }),
       session('active', { source: 'cindy-make' }),
@@ -754,7 +754,7 @@ describe('mobileHome', () => {
 
   it('marks the no-device empty state as the remote-access onboarding kind', () => {
     // 无可用设备是「首次使用 / 产品模式说明」级空态:客户端按 emptyKind=noDevice
-    // 渲染连接引导,文案讲清手机版当前是电脑端 Cindy 的远程入口。
+    // 渲染连接引导,文案讲清手机版当前是电脑端 AIbert 的远程入口。
     const home = buildMobileHomePresentation({ devices: [], sessions: [] });
 
     expect(home.emptyKind).toBe('noDevice');

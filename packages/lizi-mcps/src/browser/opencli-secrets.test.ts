@@ -3,7 +3,7 @@ import {
   readSecretJSON,
   writeSecretJSON,
   withRecipeHost,
-} from "@jackwener/opencli/cindy/host";
+} from "@jackwener/opencli/aibert/host";
 
 describe("recipe credential host boundary", () => {
   it("keeps concurrent invocation credentials separate and writes through the host", async () => {

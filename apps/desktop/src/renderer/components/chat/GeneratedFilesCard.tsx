@@ -1079,7 +1079,7 @@ export const GeneratedFilesCard = memo(function GeneratedFilesCard({
   const installSessionId =
     fileCtx.localConfirmed && fileCtx.origin.kind === 'local' && writableSession ? fileCtx.sessionId : null;
   const candidates = installSessionId
-    ? existing.filter((file) => /\.cindy$/i.test(file.name) && !pendingPaths.has(file.path))
+    ? existing.filter((file) => /\.aibert$/i.test(file.name) && !pendingPaths.has(file.path))
     : [];
   const candidateSet = new Set(candidates);
   const filesForList = candidates.length ? existing.filter(file => !candidateSet.has(file)) : existing;

@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron';
-import { redactSensitiveText } from '@cindy/maker-shared/error-redaction';
+import { redactSensitiveText } from '@aibert/maker-shared/error-redaction';
 import type { CrashDiagnosisEvidence, CrashDiagnosisSummary } from '../shared/crashDiagnosis';
 import { getPreviousRunReports, type PreviousRunReport } from './startup-diagnostics';
 import { assertTrustedAppRendererEvent } from './security/trustedAppRenderer';

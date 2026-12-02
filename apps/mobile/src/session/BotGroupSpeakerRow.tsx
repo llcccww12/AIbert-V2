@@ -1,12 +1,12 @@
 import { BotGroupProcessEntries } from './BotGroupProcess';
 import { TeammateProcess, useTeammateElapsedTitle } from './TeammateProcess';
-import { BOT_GROUP_CLIENT_ID, readBotGroupProcessMessages, isBotGroupProcessMessageVisible, type BotGroupProcessMessage } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_CLIENT_ID, readBotGroupProcessMessages, isBotGroupProcessMessageVisible, type BotGroupProcessMessage } from '@aibert/maker-shared/botGroupChat';
 import { useRemoteSessionMessages } from './remoteSessionStore';
 import { useCallback, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import type { BotGroupSpeakerActivity, BotGroupSpeaker } from '@cindy/maker-shared/botGroupChat';
+import type { BotGroupSpeakerActivity, BotGroupSpeaker } from '@aibert/maker-shared/botGroupChat';
 import { Text } from '@/components/AppText';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { startFocusedTopicSubscription } from '@/device-link/focusedTopicSubscription';

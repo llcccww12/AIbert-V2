@@ -1,8 +1,8 @@
-import { conversationSearchPluginSource } from '@cindy/maker-shared/conversation-search';
-import type { PluginSessionFilter } from '@cindy/maker-shared/mcp-apps';
+import { conversationSearchPluginSource } from '@aibert/maker-shared/conversation-search';
+import type { PluginSessionFilter } from '@aibert/maker-shared/mcp-apps';
 import { PluginSessionIcon } from './PluginSessionIcon';
 import { TaskTagDots } from '@/features/task-tags/TaskTags';
-import { parseConversationSearchQuery, setConversationSearchAll } from '@cindy/maker-shared/conversation-search';
+import { parseConversationSearchQuery, setConversationSearchAll } from '@aibert/maker-shared/conversation-search';
 import {
   getSearchDraft,
   getSearchMatchAll,
@@ -40,8 +40,8 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { NavigateFunction } from 'react-router-dom';
-import { isSharedTaskPeer } from '@cindy/device-link';
-import { isTeammateProjectPath } from '@cindy/maker-shared/teammate-project';
+import { isSharedTaskPeer } from '@aibert/device-link';
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Spinner } from '@/components/ui/spinner';

@@ -7,7 +7,7 @@ import {
   mobileMarkdownImageUrlForWorkdir,
 } from "@/session/messageMarkdown";
 import { isDirectPreviewableMediaUrl } from "./remoteMedia";
-import { youtubeVideo } from "@cindy/maker-shared/rich-answer";
+import { youtubeVideo } from "@aibert/maker-shared/rich-answer";
 import type {
   ConversationShareImage,
   ConversationShareMessage,

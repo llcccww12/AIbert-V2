@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@cindy/maker-shared/agent-input-projection';
+import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@aibert/maker-shared/agent-input-projection';
 
 import {
   inputProjectionErrorI18nKey,

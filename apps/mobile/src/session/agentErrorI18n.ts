@@ -1,4 +1,4 @@
-import { parseOutputLimitDetails, isReasoningDominatedOutputLimit } from '@cindy/maker-shared';
+import { parseOutputLimitDetails, isReasoningDominatedOutputLimit } from '@aibert/maker-shared';
 import {
   isAcpAccountVerificationRequiredError,
   isAccountUsageLimitReachedText,
@@ -9,8 +9,8 @@ import {
   localizeSubscriptionAccountError,
   parseAgentErrorCode,
   isRemoteCompactEncryptedContentError,
-} from '@cindy/maker-shared/error-redaction';
-import { requiresAgentErrorConfigurationChange as requiresConfigurationChange } from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
+import { requiresAgentErrorConfigurationChange as requiresConfigurationChange } from '@aibert/maker-shared/error-redaction';
 import { i18n } from '@/i18n';
 import { describeAgentAuthError, isCodexSharedAuthLinkUnavailableError } from '@/device-link/remoteStatus';
 import {

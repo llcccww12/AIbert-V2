@@ -84,7 +84,7 @@ PNG 位于忽略的 `tmp/teammate-generation-evidence/`：`mobile-chat-before/af
 - 路由没有伙伴资源（普通任务链接、通知等入口）时，从账号隔离的名册缓存按对话链接找回伙伴 ID，只用于读取
   `working:<botId>/<phase>` 公开文案，不作为权限或可用性依据。连接恢复后对尚未拿到润色的同一轮次、同一阶段
   有界重读一次；已拿到的文案不重复请求。
-- 对话呈现对齐 Desktop：伙伴回复带头像、五分钟时间分组（纯函数移至 `@cindy/maker-shared/botTimeline`，
+- 对话呈现对齐 Desktop：伙伴回复带头像、五分钟时间分组（纯函数移至 `@aibert/maker-shared/botTimeline`，
   Desktop 原路径继续再导出）、持久“已自动继续”分隔卡在伙伴视图隐藏（运行中的重连卡保留）、消息菜单去掉分叉与用量、
   权限卡以“{名字} 想请你确认一下”和伙伴头像呈现；后台任务卡的状态文案、状态色点、首次读取前的“正在开始”、
   标题兜底、补充消息与过期提示图标与 Desktop 一致；执行结果展开后用对话的 Markdown 渲染，文件与图片按子任务

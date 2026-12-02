@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { classifyBackgroundCommand } from '@cindy/maker-core/background-command-kind';
+import { classifyBackgroundCommand } from '@aibert/maker-core/background-command-kind';
 import type { BackgroundJobExitEvent } from '../controller/backgroundJobWakeup';
 
 export const CC_BASH_DEFAULT_TIMEOUT_MS = 120_000;
@@ -181,7 +181,7 @@ async function writeScriptFile(
   cwd: string,
   body: string,
 ): Promise<ScriptFile> {
-  const dir = await fsp.mkdtemp(path.join(baseDir, 'cindy-run-'));
+  const dir = await fsp.mkdtemp(path.join(baseDir, 'aibert-run-'));
   const content = shell.dialect === 'cmd'
     ? `@echo off\r\ncd /d "${cwd.replace(/"/g, '')}" || exit /b 1\r\n${body}\r\n`
     : `cd -- ${shellQuote(cwd)} || exit 1\n${body}\n`;

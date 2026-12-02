@@ -7,7 +7,7 @@
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
-import { actualSourceIdForModel, isCodexGatewayWireModel, type ProviderView } from '@cindy/model-providers';
+import { actualSourceIdForModel, isCodexGatewayWireModel, type ProviderView } from '@aibert/model-providers';
 import { useOptionalDataOwnerGeneration } from '@/contexts/AuthContext';
 
 import {

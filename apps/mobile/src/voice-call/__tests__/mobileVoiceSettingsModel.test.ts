@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  REMOTE_CINDY_REALTIME_MODEL_ID,
-  REMOTE_CINDY_REALTIME_PRO_MODEL_ID,
+  REMOTE_AIBERT_REALTIME_MODEL_ID,
+  REMOTE_AIBERT_REALTIME_PRO_MODEL_ID,
   type RemoteVoiceCallModelOption,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   buildSelectionForModel,
   classifyRemoteVoiceSettingsError,
@@ -15,7 +15,7 @@ import {
 } from '../mobileVoiceSettingsModel';
 
 const cindyStandard: RemoteVoiceCallModelOption = {
-  id: REMOTE_CINDY_REALTIME_MODEL_ID,
+  id: REMOTE_AIBERT_REALTIME_MODEL_ID,
   name: 'Cindy Realtime',
   providerId: 'xd',
   providerName: 'Cindy AI',
@@ -29,7 +29,7 @@ const cindyStandard: RemoteVoiceCallModelOption = {
 };
 
 const cindyPro: RemoteVoiceCallModelOption = {
-  id: REMOTE_CINDY_REALTIME_PRO_MODEL_ID,
+  id: REMOTE_AIBERT_REALTIME_PRO_MODEL_ID,
   name: 'Cindy Realtime Pro',
   providerId: 'xd',
   providerName: 'Cindy AI',
@@ -59,8 +59,8 @@ const byokOpenAi: RemoteVoiceCallModelOption = {
 
 describe('mobileVoiceSettingsModel', () => {
   it('distinguishes Cindy AI standard and pro hidden aliases from BYOK models', () => {
-    expect(isCindyGatewayAlias('xd', REMOTE_CINDY_REALTIME_MODEL_ID)).toBe('standard');
-    expect(isCindyGatewayAlias('xd', REMOTE_CINDY_REALTIME_PRO_MODEL_ID)).toBe('pro');
+    expect(isCindyGatewayAlias('xd', REMOTE_AIBERT_REALTIME_MODEL_ID)).toBe('standard');
+    expect(isCindyGatewayAlias('xd', REMOTE_AIBERT_REALTIME_PRO_MODEL_ID)).toBe('pro');
     expect(isCindyGatewayAlias('openai-byok', 'gpt-realtime-2')).toBeNull();
   });
 
@@ -68,14 +68,14 @@ describe('mobileVoiceSettingsModel', () => {
     const proSelection = buildSelectionForModel(cindyPro, {
       mode: 'realtime',
       providerId: 'xd',
-      modelId: REMOTE_CINDY_REALTIME_PRO_MODEL_ID,
+      modelId: REMOTE_AIBERT_REALTIME_PRO_MODEL_ID,
       protocol: 'openai-realtime',
       voice: 'cedar',
     });
     expect(proSelection).toEqual({
       mode: 'realtime',
       providerId: 'xd',
-      modelId: REMOTE_CINDY_REALTIME_PRO_MODEL_ID,
+      modelId: REMOTE_AIBERT_REALTIME_PRO_MODEL_ID,
       protocol: 'openai-realtime',
       voice: 'cedar',
     });
@@ -98,13 +98,13 @@ describe('mobileVoiceSettingsModel', () => {
       pickerVisible: false,
     };
     expect(visibleRemoteVoiceModels([cindyStandard, cindyPro, hiddenModel], null, null).map((m) => m.id)).toEqual([
-      REMOTE_CINDY_REALTIME_MODEL_ID,
-      REMOTE_CINDY_REALTIME_PRO_MODEL_ID,
+      REMOTE_AIBERT_REALTIME_MODEL_ID,
+      REMOTE_AIBERT_REALTIME_PRO_MODEL_ID,
     ]);
     const savedHidden = buildSelectionForModel(hiddenModel, null);
     expect(visibleRemoteVoiceModels([cindyStandard, cindyPro, hiddenModel], savedHidden, null).map((m) => m.id)).toEqual([
-      REMOTE_CINDY_REALTIME_MODEL_ID,
-      REMOTE_CINDY_REALTIME_PRO_MODEL_ID,
+      REMOTE_AIBERT_REALTIME_MODEL_ID,
+      REMOTE_AIBERT_REALTIME_PRO_MODEL_ID,
       'gpt-realtime-mini',
     ]);
     expect(findRemoteVoiceModel([cindyStandard, cindyPro, byokOpenAi], buildSelectionForModel(byokOpenAi, null))?.id).toBe(

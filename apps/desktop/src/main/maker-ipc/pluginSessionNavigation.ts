@@ -1,4 +1,4 @@
-import type { InvokeResultPayload } from '@cindy/device-link';
+import type { InvokeResultPayload } from '@aibert/device-link';
 import { extractIpcError } from '../../shared/ipcError.js';
 
 interface NavigationPorts {

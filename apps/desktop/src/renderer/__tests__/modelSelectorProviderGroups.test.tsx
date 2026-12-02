@@ -14,7 +14,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ModelGroupsConfig } from '../../shared/modelGroups';
 import { followedAccountSourceProvider } from '../components/new-chat/sourceSwitch';
 

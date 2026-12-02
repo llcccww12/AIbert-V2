@@ -303,7 +303,7 @@ test("desktop resources include both open-source and restricted disclosures", ()
   }
   assert.ok(
     fs.existsSync(
-      path.join(repoRoot, "apps/desktop/cindy-updater/src-tauri/Cargo.lock"),
+      path.join(repoRoot, "apps/desktop/desktop-updater/src-tauri/Cargo.lock"),
     ),
   );
 });
@@ -329,7 +329,7 @@ test("all shipped desktop notices contain the complete pinned OpenCodex license"
 
 test("all shipped desktop notices inventory the bundled skill creator", () => {
   const license = read(
-    "apps/desktop/resources/system-skills/cindy-skill-creator/license.txt",
+    "apps/desktop/resources/system-skills/skill-creator/license.txt",
   ).replace(/\r\n/g, "\n").trim();
   for (const artifact of ["desktop-win", "desktop-macos", "desktop-linux"]) {
     const notice = read(`docs/legal/notices/${artifact}.txt`).replace(/\r\n/g, "\n");
@@ -349,7 +349,7 @@ test("all shipped desktop notices inventory the bundled skill creator", () => {
 
 test("all shipped desktop notices inventory the Skill creator's vendored PyYAML", () => {
   const license = read(
-    "apps/desktop/resources/system-skills/cindy-skill-creator/scripts/_vendor/PyYAML-LICENSE.txt",
+    "apps/desktop/resources/system-skills/skill-creator/scripts/_vendor/PyYAML-LICENSE.txt",
   ).replace(/\r\n/g, "\n").trim();
   for (const artifact of ["desktop-win", "desktop-macos", "desktop-linux"]) {
     const notice = read(`docs/legal/notices/${artifact}.txt`).replace(/\r\n/g, "\n");
@@ -389,7 +389,7 @@ test("the bundled Skill validator accepts standard multiline YAML without extern
   const skillDir = fs.mkdtempSync(path.join(os.tmpdir(), "cindy-skill-validator-"));
   const bundledScriptsDir = path.join(
     repoRoot,
-    "apps/desktop/resources/system-skills/cindy-skill-creator/scripts",
+    "apps/desktop/resources/system-skills/skill-creator/scripts",
   );
   const bytecodeArtifacts = () => {
     const artifacts = [];
@@ -434,7 +434,7 @@ metadata:
     const [command, prefix] = python;
     const validator = path.join(
       repoRoot,
-      "apps/desktop/resources/system-skills/cindy-skill-creator/scripts/quick_validate.py",
+      "apps/desktop/resources/system-skills/skill-creator/scripts/quick_validate.py",
     );
     const result = spawnSync(command, [...prefix, "-S", validator, skillDir], {
       encoding: "utf8",

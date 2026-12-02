@@ -1,7 +1,7 @@
 import type {
   BrowserControlResult,
   BrowserControlRuntime,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 
 import { RealProfileError } from './types.js';
 

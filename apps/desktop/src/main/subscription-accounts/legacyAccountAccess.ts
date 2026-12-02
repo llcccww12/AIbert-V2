@@ -1,4 +1,4 @@
-import { isModelDisabled, isProviderDisabled } from '@cindy/model-providers';
+import { isModelDisabled, isProviderDisabled } from '@aibert/model-providers';
 import { readModelDisableOverrides, setProviderDisabled } from '../maker-host/model-disable-store.js';
 import { isRemoteProviderInvocationAllowed } from '../maker-host/remote-provider-access-store.js';
 import { remoteModelAccess } from '../device-link/remoteModelAccess.js';

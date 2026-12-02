@@ -39,7 +39,7 @@ export interface SnapshotWindow {
 
 const binaryName =
   process.platform === 'darwin'
-    ? 'cindy-macos-screenshot-snapshot'
+    ? 'macos-screenshot-snapshot'
     : 'cindy-windows-screenshot-snapshot.exe';
 
 interface DevSourceTarget {

@@ -2,7 +2,7 @@
  * lightboxAnnotations — 图片 lightbox 标注模式的纯函数层(desktop 侧薄封装)。
  *
  * 笔迹坐标归一化、SVG path 构造、线宽计算与 canvas 两遍烧录的**唯一实现**在
- * 跨端共享模块 `@cindy/maker-shared/image-annotation`(desktop + mobile 共用,
+ * 跨端共享模块 `@aibert/maker-shared/image-annotation`(desktop + mobile 共用,
  * 保证两端所见即所得且不漂移)。本文件只保留 desktop 既有导出名,让调用点
  * (ImageLightbox / annotationBurnIn / 测试)不必随共享模块改名而改动。
  *
@@ -16,7 +16,7 @@
  * - 烧录:canvas 以自然尺寸绘制原图后按同一映射重放笔迹。
  */
 
-import { annotationStrokeToSvgPath as strokeToSvgPathImpl } from '@cindy/maker-shared/image-annotation';
+import { annotationStrokeToSvgPath as strokeToSvgPathImpl } from '@aibert/maker-shared/image-annotation';
 import type { ImageAnnotationStroke } from '@/lib/fileTypes';
 
 export {
@@ -30,7 +30,7 @@ export {
   shouldAppendAnnotationPoint as shouldAppendPoint,
   annotationStrokeToSvgPath as strokeToSvgPath,
   type AnnotationCanvasContext as StrokeCanvasContext,
-} from '@cindy/maker-shared/image-annotation';
+} from '@aibert/maker-shared/image-annotation';
 
 /** 一条手绘笔迹:归一化坐标点序列(0..1,相对图片自然尺寸)。 */
 export type AnnotationStroke = ImageAnnotationStroke;

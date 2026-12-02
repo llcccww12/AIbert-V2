@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { projectInteractionRequestForRemote } from '../../cindy-brain/ghostSetupInteractionBridge.js';
+import { projectInteractionRequestForRemote } from '../../plugin-runtime/ghostSetupInteractionBridge.js';
 import { MAKER_PUSH } from '../channels.js';
 import { OrcaWorkerPermissionConfirmBridge } from '../orcaWorkerPermissionConfirmBridge.js';
 

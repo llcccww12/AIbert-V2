@@ -21,7 +21,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 const alert = vi.hoisted(() => vi.fn());
 vi.mock('react-native', () => ({ Alert: { alert } }));
 
-import { DeviceLinkClient } from '@cindy/device-link';
+import { DeviceLinkClient } from '@aibert/device-link';
 import { ApiError } from '@/api/client';
 import { setMobileDebugSink } from '@/debug/mobileDebugLog';
 import { setActiveSelfHostedRelay } from '@/device-link/selfHostedRelayRouting';

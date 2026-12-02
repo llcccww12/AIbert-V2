@@ -24,14 +24,14 @@ import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/p
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import type { Node as PMNode } from '@tiptap/pm/model';
 
-import { isLooseBase64Chars, parseBase64DataUrl } from '@cindy/maker-shared';
-import { brandProductCopy, brandedPluginCommandLabel } from '@cindy/maker-shared/branding';
+import { isLooseBase64Chars, parseBase64DataUrl } from '@aibert/maker-shared';
+import { brandProductCopy, brandedPluginCommandLabel } from '@aibert/maker-shared/branding';
 import {
   findGhostByCommand,
   findGhostByCommandIncludingDisabled,
   ghostCommandTokenLength,
   parseGhostCommandToken,
-} from '@/cindy-brain/ghostCommand';
+} from '@/plugin-runtime/ghostCommand';
 import type { GhostCommandSource } from '../../../shared/ghostComposer';
 import { listGhostsByCommand } from '../../../shared/pluginIdentity';
 

@@ -4,8 +4,8 @@ import {
   preservedLegacyCustomName,
   PROVIDER_METADATA_TRUST_MS,
   type DeviceView,
-} from '@cindy/device-link';
-import type { DeviceView as AgentNetDeviceView } from '@cindy/agent-net-protocol';
+} from '@aibert/device-link';
+import type { DeviceView as AgentNetDeviceView } from '@aibert/agent-net-protocol';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { isTemporaryProviderMetadataFailure, providerDirectoryGeneration } from './providerMetadataContinuity.js';
 import {

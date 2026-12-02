@@ -48,7 +48,7 @@ function parseSourceInfo(value: unknown): PiRuntimeCommandSourceInfo | undefined
   const source = boundedString(raw.source, MAX_SOURCE_INFO_VALUE_LENGTH);
   const origin = boundedString(raw.origin, MAX_SOURCE_INFO_VALUE_LENGTH);
   // Pi 1.5 adds changelogPath to package command provenance. It is accepted
-  // and validated above, but intentionally not retained: Cindy authorizes
+  // and validated above, but intentionally not retained: AIbert authorizes
   // commands only through the stable path/scope/source/origin fields below.
   // A sourceInfo object with no recognized provenance is not trustworthy enough
   // to mark the command catalog loaded.
@@ -145,7 +145,7 @@ export function identifyManagedPiPackageCommandNames(
   }
   // Pi may legitimately expose an Extension command and a Prompt with the
   // same name. Authorize that name only when every colliding catalog entry is
-  // from a managed package; mixed provenance could dispatch a Cindy internal
+  // from a managed package; mixed provenance could dispatch a AIbert internal
   // or user command instead of the package command shown in the menu.
   return [...provenanceByName.entries()].flatMap(([name, provenance]) => (
     provenance.length > 0 && provenance.every(Boolean) ? [name] : []
@@ -205,7 +205,7 @@ export function preparePinnedPiSkillInvocation(
   pinnedSkill: { readonly name: string; readonly path: string },
   manifest: PiRuntimeCapabilityManifest | undefined,
 ): string {
-  const invocation = /^\/(?:(?:skill|cindy):)?([^\s/]+)([\s\S]*)$/i.exec(text.trim());
+  const invocation = /^\/(?:(?:skill|aibert|cindy):)?([^\s/]+)([\s\S]*)$/i.exec(text.trim());
   if (!invocation?.[1] || invocation[1].toLowerCase() !== pinnedSkill.name.toLowerCase()) {
     throw new Error('The pinned Skill does not match the Pi command');
   }

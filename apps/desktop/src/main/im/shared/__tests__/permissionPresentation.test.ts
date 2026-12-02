@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { InteractiveCardSpec } from '@cindy/im';
+import type { InteractiveCardSpec } from '@aibert/im';
 import { createSharedPermission } from '../../../maker-ipc/sharedPermission';
 import { presentSharedPermissionCard } from '../permissionPresentation';
 import {

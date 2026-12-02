@@ -12,7 +12,7 @@
  */
 import { randomUUID } from 'node:crypto';
 
-import { REMOTE_AGENT_MAX_POLL_RUNS, REMOTE_AGENT_READ_MAX_BYTES, REMOTE_AGENT_READ_WAIT_MS, type RemoteAgentErrorInfo } from '@cindy/device-link';
+import { REMOTE_AGENT_MAX_POLL_RUNS, REMOTE_AGENT_READ_MAX_BYTES, REMOTE_AGENT_READ_WAIT_MS, type RemoteAgentErrorInfo } from '@aibert/device-link';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {

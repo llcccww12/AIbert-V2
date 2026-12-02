@@ -1,5 +1,5 @@
 // Run under the exact, checksum-locked Electron used to package the application.
-// The shipped Cindy fuse stays unchanged; no debug entry is added to the product.
+// The shipped AIbert fuse stays unchanged; no debug entry is added to the product.
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -20,13 +20,13 @@ db.exec('CREATE VIRTUAL TABLE vec_probe USING vec0(embedding float[2])');
 db.prepare('INSERT INTO vec_probe(rowid,embedding) VALUES (?,?)').run(1n,'[1,2]');
 if(db.prepare('SELECT rowid FROM vec_probe WHERE embedding MATCH ? AND k=1').get('[1,2]').rowid!==1)throw Error('SQLITE_VEC_QUERY_FAILED');
 db.close();
-const pty=require(root+'node-pty').spawn('/bin/sh',['-c','printf CINDY_PTY_OK'],{cwd:'/tmp',env:{TERM:'xterm',PATH:'/usr/bin:/bin'}});
+const pty=require(root+'node-pty').spawn('/bin/sh',['-c','printf AIBERT_PTY_OK'],{cwd:'/tmp',env:{TERM:'xterm',PATH:'/usr/bin:/bin'}});
 let data='', exitCode=null;
 const timer=setTimeout(()=>{pty.kill();process.exit(2)},5000);
 function complete(){
   if(exitCode===null)return;
   if(exitCode!==0){clearTimeout(timer);process.exit(3)}
-  if(!data.includes('CINDY_PTY_OK'))return;
+  if(!data.includes('AIBERT_PTY_OK'))return;
   clearTimeout(timer);
   console.log(JSON.stringify({passed:true,sqlite:true,sqliteVec:true,pty:true,electronVersion:process.versions.electron,abi:process.versions.modules}));
 }

@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { z } from 'zod';
-import { resolveBotGroupMentions, type BotGroupMentionMember } from '@cindy/maker-shared/botGroupMentions';
-import { botGroupExecutionFailureBatches, chatGroupOwnerName } from '@cindy/maker-shared/botGroupPresentation';
+import { resolveBotGroupMentions, type BotGroupMentionMember } from '@aibert/maker-shared/botGroupMentions';
+import { botGroupExecutionFailureBatches, chatGroupOwnerName } from '@aibert/maker-shared/botGroupPresentation';
 import {
   BOT_GROUP_ASSISTANT_NAME, BOT_GROUP_ATTACHMENTS_MAX, BOT_GROUP_CLIENT_ID, botGroupAssistantClientId, botGroupCardTaskClientId,
   botGroupMessageSummaryText, botGroupQuoteAttachmentName, botGroupQuoteExcerpt, botGroupQuoteFromMessage,

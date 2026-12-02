@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, expect, it, vi } from 'vitest';
-import type { BlueBubblesState } from '@cindy/im';
+import type { BlueBubblesState } from '@aibert/im';
 import { blueBubblesStateStorage } from '../storage';
 
 const h = vi.hoisted(() => ({ directory: '' }));

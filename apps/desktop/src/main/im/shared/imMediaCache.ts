@@ -1,5 +1,5 @@
-import type { IMHost } from '@cindy/im';
-import { integrationCacheKey, type createIntegrationCache } from '../../cindy-media/integrationCacheCore.js';
+import type { IMHost } from '@aibert/im';
+import { integrationCacheKey, type createIntegrationCache } from '../../local-media/integrationCacheCore.js';
 import { createLogger } from '../../logger.js';
 import { verifiedInboundMediaMime } from './inboundMediaVerify.js';
 

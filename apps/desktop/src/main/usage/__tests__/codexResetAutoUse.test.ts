@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 import { CodexRateLimitResetRejectedError } from '../codexRateLimitReset';
 import {
   CodexResetAutoUse,

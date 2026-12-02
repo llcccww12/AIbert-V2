@@ -259,7 +259,7 @@ describe('dynamic lizi MCP session context', () => {
   });
 
   // 2026-11-17: a Lead could not move Workers off an exhausted subscription without the
-  // cindy_helper session tools. The Orca tool is the Lead's own entry: it must stay scoped to
+  // aibert_helper session tools. The Orca tool is the Lead's own entry: it must stay scoped to
   // the caller Lead, map its fields to the shared runtime patch, and report the send boundary.
   it('routes set_worker_runtime through the caller lead and reports when the route lands', async () => {
     const deps = createOrcaDeps();
@@ -882,14 +882,14 @@ describe('dynamic lizi MCP session context', () => {
 
   // github_lizi / gitlab_lizi 的同款用例已分别随 lizi_github / lizi_gitlab 退役
   // 删除(2026-07-14,能力迁入内置意识 cindy-github / cindy-gitlab)。原覆盖的
-  // 两条路径由 cindy_memory 版承接:Claude 绑定语境路径见下面第一个用例,Codex
+  // 两条路径由 aibert_memory 版承接:Claude 绑定语境路径见下面第一个用例,Codex
   // call-time 动态语境路径见既有的 dynamic 用例。
 
   it('keeps Bot Home Memory available when global Maker Memory is disabled', () => {
     const getManager = () => ({ isEnabled: () => false }) as never;
     const provider = createLiziMcpProviders({ memory: { getManager } })
-      .find((item) => item.name === 'cindy_memory');
-    if (!provider) throw new Error('cindy_memory provider missing');
+      .find((item) => item.name === 'aibert_memory');
+    if (!provider) throw new Error('aibert_memory provider missing');
     expect(provider.isEnabled?.({
       agentKind: 'pi',
       workingDir: '/bot/workspace',
@@ -903,7 +903,7 @@ describe('dynamic lizi MCP session context', () => {
     })).toBe(false);
   });
 
-  it('lets cindy_memory resolve the workingDir from the bound Claude session', async () => {
+  it('lets aibert_memory resolve the workingDir from the bound Claude session', async () => {
     // Claude 绑定语境:toClaudeSdkConfig 传入的 workingDir 即会话绑定值,tool
     // 调用时应原样传给 deps 回调(getStore),不经 AsyncLocalStorage。
     const getStore = vi.fn(async (_workdir: string) => ({
@@ -914,8 +914,8 @@ describe('dynamic lizi MCP session context', () => {
       getStore,
     }) as never;
     const provider = createLiziMcpProviders({ memory: { getManager } })
-      .find((p) => p.name === 'cindy_memory');
-    if (!provider) throw new Error('cindy_memory provider missing');
+      .find((p) => p.name === 'aibert_memory');
+    if (!provider) throw new Error('aibert_memory provider missing');
 
     const cfg = provider.toClaudeSdkConfig({
       agentKind: 'claude-code',
@@ -932,7 +932,7 @@ describe('dynamic lizi MCP session context', () => {
     expect(getStore).toHaveBeenLastCalledWith('/claude-repo');
   });
 
-  it('lets cindy_memory resolve the current Codex workingDir dynamically', async () => {
+  it('lets aibert_memory resolve the current Codex workingDir dynamically', async () => {
     const getStore = vi.fn(async (workdir: string) => {
       if (!workdir) throw new Error('MakerMemoryManager.getStore: absWorkdir required');
       return {
@@ -955,8 +955,8 @@ describe('dynamic lizi MCP session context', () => {
       getStore,
     }) as never;
     const provider = createLiziMcpProviders({ memory: { getManager } })
-      .find((p) => p.name === 'cindy_memory');
-    if (!provider) throw new Error('cindy_memory provider missing');
+      .find((p) => p.name === 'aibert_memory');
+    if (!provider) throw new Error('aibert_memory provider missing');
 
     const cfg = provider.toClaudeSdkConfig({
       agentKind: 'codex',
@@ -1005,7 +1005,7 @@ describe('dynamic lizi MCP session context', () => {
     expect(getStore).toHaveBeenLastCalledWith('/repo');
   });
 
-  it('scopes cindy_memory stores by remoteHostId for SSH remote session contexts', async () => {
+  it('scopes aibert_memory stores by remoteHostId for SSH remote session contexts', async () => {
     // SSH remote ctx 带 remoteHostId:workingDir 是远端机器上的路径, 直接当
     // store key 会与本地同名路径互串 — withStore 必须经 buildMemoryScopeKey
     // 定位到 ssh:<hostId>:<path> 的独立 store。
@@ -1017,8 +1017,8 @@ describe('dynamic lizi MCP session context', () => {
       getStore,
     }) as never;
     const provider = createLiziMcpProviders({ memory: { getManager } })
-      .find((p) => p.name === 'cindy_memory');
-    if (!provider) throw new Error('cindy_memory provider missing');
+      .find((p) => p.name === 'aibert_memory');
+    if (!provider) throw new Error('aibert_memory provider missing');
 
     const cfg = provider.toClaudeSdkConfig({
       agentKind: 'codex',
@@ -1063,8 +1063,8 @@ describe('dynamic lizi MCP session context', () => {
       getStore,
     }) as never;
     const provider = createLiziMcpProviders({ memory: { getManager } })
-      .find((p) => p.name === 'cindy_memory');
-    if (!provider) throw new Error('cindy_memory provider missing');
+      .find((p) => p.name === 'aibert_memory');
+    if (!provider) throw new Error('aibert_memory provider missing');
 
     const cfg = provider.toClaudeSdkConfig({
       agentKind: 'claude-code',
@@ -1094,8 +1094,8 @@ describe('dynamic lizi MCP session context', () => {
       getStore: vi.fn(),
     }) as never;
     const provider = createLiziMcpProviders({ memory: { getManager, searchSessions } })
-      .find((p) => p.name === 'cindy_memory');
-    if (!provider) throw new Error('cindy_memory provider missing');
+      .find((p) => p.name === 'aibert_memory');
+    if (!provider) throw new Error('aibert_memory provider missing');
 
     const cfg = provider.toClaudeSdkConfig({
       agentKind: 'claude-code',
@@ -1117,7 +1117,7 @@ describe('dynamic lizi MCP session context', () => {
     });
   });
 
-  it('advertises Cindy as the helper self-inspection category', async () => {
+  it('advertises AIbert as the helper self-inspection category', async () => {
     const server = createXdtHelperMcpServer(
       {},
       { agentKind: 'codex', workingDir: '', vendorOptions: {} },
@@ -1125,11 +1125,11 @@ describe('dynamic lizi MCP session context', () => {
 
     const listed = await tools(server).list_tools.handler({});
     expect(parse(listed as never).categories).toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: 'cindy' })]),
+      expect.arrayContaining([expect.objectContaining({ name: 'aibert' })]),
     );
   });
 
-  it('lets cindy_helper resolve the current Codex session id dynamically', async () => {
+  it('lets aibert_helper resolve the current Codex session id dynamically', async () => {
     const server = createXdtHelperMcpServer(
       {},
       {
@@ -1208,9 +1208,9 @@ describe('dynamic lizi MCP session context', () => {
 
   it('fails closed when the authoritative accessor cannot resolve a session', async () => {
     const provider = createLiziMcpProviders({ xdtHelper: {} }).find(
-      (candidate) => candidate.name === 'cindy_helper',
+      (candidate) => candidate.name === 'aibert_helper',
     );
-    if (!provider) throw new Error('cindy_helper provider missing');
+    if (!provider) throw new Error('aibert_helper provider missing');
 
     const cfg = provider.toClaudeSdkConfig({
       agentKind: 'codex',
@@ -1258,9 +1258,9 @@ describe('dynamic lizi MCP session context', () => {
 
   it('keeps concurrent Claude Code and Codex helper calls on their own session ids', async () => {
     const provider = createLiziMcpProviders({ xdtHelper: {} }).find(
-      (candidate) => candidate.name === 'cindy_helper',
+      (candidate) => candidate.name === 'aibert_helper',
     );
-    if (!provider) throw new Error('cindy_helper provider missing');
+    if (!provider) throw new Error('aibert_helper provider missing');
 
     const claudeContext: LiziMcpSessionContext = {
       agentKind: 'claude-code' as const,
@@ -1331,8 +1331,8 @@ describe('dynamic lizi MCP session context', () => {
         getScheduler: () =>
           ({ resolveInflightRunForSession, silenceRun }) as never,
       },
-    }).find((candidate) => candidate.name === 'cindy_scheduler');
-    if (!provider) throw new Error('cindy_scheduler provider missing');
+    }).find((candidate) => candidate.name === 'aibert_scheduler');
+    if (!provider) throw new Error('aibert_scheduler provider missing');
 
     const cfg = provider.toClaudeSdkConfig({
       agentKind: 'codex',
@@ -1354,7 +1354,7 @@ describe('dynamic lizi MCP session context', () => {
     expect(silenceRun).toHaveBeenCalledWith('explicit-run');
   });
 
-  it('lets cindy_helper update the current session title dynamically', async () => {
+  it('lets aibert_helper update the current session title dynamically', async () => {
     const setCurrentSessionTitle: SetCurrentSessionTitleDeps['setCurrentSessionTitle'] = vi.fn(
       async ({ sessionId, title }) => ({
         ok: true as const,
@@ -1796,7 +1796,7 @@ describe('dynamic lizi MCP session context', () => {
     });
   });
 
-  it('lets cindy_orca resolve a Codex session id from AsyncLocalStorage', async () => {
+  it('lets aibert_orca resolve a Codex session id from AsyncLocalStorage', async () => {
     const startTeam = vi.fn(async () => ({
       ok: true as const,
       teamId: 'team-1',
@@ -1836,7 +1836,7 @@ describe('dynamic lizi MCP session context', () => {
     });
   });
 
-  it('requires cindy_orca external worker controls to resolve caller session context', async () => {
+  it('requires aibert_orca external worker controls to resolve caller session context', async () => {
     const deps: OrcaMcpDeps = createOrcaDeps();
     const server = createOrcaMcpServer(deps, {
       agentKind: 'codex',
@@ -1942,7 +1942,7 @@ describe('dynamic lizi MCP session context', () => {
     });
   });
 
-  it('routes cindy_orca diagnostic tools through the current lead session context', async () => {
+  it('routes aibert_orca diagnostic tools through the current lead session context', async () => {
     const deps = createOrcaDeps({
       getWorkspaceInfo: vi.fn(async () => ({
         ok: true as const,

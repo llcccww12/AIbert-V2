@@ -1,6 +1,6 @@
 import { dialog } from 'electron';
-import type { Schedule } from '@cindy/maker-scheduler';
-import { normalizeOrcaDeviceId, parseOrcaTeamWorkers } from '@cindy/maker-shared/orca-team';
+import type { Schedule } from '@aibert/maker-scheduler';
+import { normalizeOrcaDeviceId, parseOrcaTeamWorkers } from '@aibert/maker-shared/orca-team';
 import { t } from '../i18n.desktop.js';
 import { getSelfDeviceId, remoteInvoke } from '../device-link/index.js';
 import { listWorkersByLead } from '../localDb/orcaTeamStore.js';

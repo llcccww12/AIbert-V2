@@ -7,7 +7,7 @@ import { ImageGalleryContext } from '@/components/chat/ImageGalleryContext';
 import { createRenderItemMetadataProjection } from '@/components/chat/streamingMessageProjection';
 import { usePrevUserMessageInView } from '@/components/chat/usePrevUserMessageInView';
 import type { RenderItem } from '@/components/chat/messageWorkGroups';
-import type { GhostCardSnapshot } from '@/cindy-brain/ghostCardStore';
+import type { GhostCardSnapshot } from '@/plugin-runtime/ghostCardStore';
 import type { RemoteMediaOrigin } from '../../shared/remoteMediaUrl';
 
 afterEach(() => {

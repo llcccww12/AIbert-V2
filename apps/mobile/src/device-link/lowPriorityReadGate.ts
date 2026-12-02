@@ -1,4 +1,4 @@
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 
 /**
  * Returning to the foreground makes every mounted roster, card and home row refresh at once.

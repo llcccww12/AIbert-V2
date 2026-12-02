@@ -7,7 +7,7 @@
  * - 规则依据：设计稿「引擎进程」约定（原样 stdio 子进程，stdin 为 base64 分块）；Maker 启动失败清理
  *   契约（close 成功即退出证明，见 docs/dev-rules/maker-core-and-agent-behavior.md「启动失败与工作目录占用」）。
  * - 现有覆盖缺口：新模块；原样 stdio 子进程的 stdin 按帧收 base64，单帧超过 2 MiB 会被
- *   插件进程整段丢弃（apps/desktop/src/main/cindy-brain/nodeRuntimeWorkerProcess.ts）。
+ *   插件进程整段丢弃（apps/desktop/src/main/plugin-runtime/nodeRuntimeWorkerProcess.ts）。
  * - 最小失败输入：被切开的多字节字符；进程不响应 stdin 关闭；1.33 MB 图片所在的一条 ACP 消息
  *   （两次 base64 后约 2.48 MB，修前只写一帧，接收端丢弃）。
  * - tier：unit（内存假进程，fake timers，无真实子进程）。
@@ -15,8 +15,8 @@
 
 import { EventEmitter } from 'node:events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createConsoleLogger } from '@cindy/maker-core';
-import type { NodeWorkerProcess } from '../../cindy-brain/nodeRuntimeBroker.js';
+import { createConsoleLogger } from '@aibert/maker-core';
+import type { NodeWorkerProcess } from '../../plugin-runtime/nodeRuntimeBroker.js';
 import { createAcpProcessTransport } from '../acp-transport.js';
 
 function fakeProcess(options: { exitOnStdinEnd?: boolean; exitOnKill?: 'SIGTERM' | 'SIGKILL' | 'never' } = {}) {

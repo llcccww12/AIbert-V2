@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT } from '@cindy/maker-core';
+import { AUTO_REVIEW_SOURCE_CONTENT, AUTO_REVIEW_USER_INTENT, MAIN_OWNED_SEND_CONTEXT } from '@aibert/maker-core';
 import {
   AUTO_REVIEW_DELEGATED_CONTINUATION,
   restoreAutoReviewUserIntent,
@@ -8,9 +8,9 @@ import {
   currentAutoReviewResourceIntent,
   type AutoReviewHistoryMessage,
 } from '../autoReviewUserIntent';
-import { projectPersistedAgentFacingUserText } from '@cindy/maker-shared/agent-input-projection';
-import { formatQuoteForSend, formatQuotesForSend } from '@cindy/maker-shared/chat-quotes';
-import { createAutoReviewIntentProjection } from '@cindy/maker-shared/auto-review-intent';
+import { projectPersistedAgentFacingUserText } from '@aibert/maker-shared/agent-input-projection';
+import { formatQuoteForSend, formatQuotesForSend } from '@aibert/maker-shared/chat-quotes';
+import { createAutoReviewIntentProjection } from '@aibert/maker-shared/auto-review-intent';
 
 // 2026-10-27 handoff regression: live intent existed, but history restore discarded
 // its host receipt. Unit: actual shared projection also used by the DB worker.

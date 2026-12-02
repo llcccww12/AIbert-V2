@@ -1,4 +1,4 @@
-import type { InputHandoffOriginWarning } from '@cindy/device-link';
+import type { InputHandoffOriginWarning } from '@aibert/device-link';
 
 /** Browsers whose page origin is the meaningful identity of what the owner types into. */
 const BROWSER_BUNDLES = [

@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createGhostBackgroundRefresh } from '../../cindy-brain/ghostBackgroundRefresh.js';
-import { emptyPluginInstanceRegistry } from '../../cindy-brain/pluginInstanceRegistry.js';
+import { createGhostBackgroundRefresh } from '../../plugin-runtime/ghostBackgroundRefresh.js';
+import { emptyPluginInstanceRegistry } from '../../plugin-runtime/pluginInstanceRegistry.js';
 import type { InstalledGhost } from '../../../shared/ghost.js';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -77,7 +77,7 @@ vi.mock('../../clientEndpointsService.js', () => ({
 vi.mock('../../logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }),
 }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   refreshPluginUsageBindings: vi.fn(async () => undefined),
   confirmLegacyLibraryReattach: async () => false,
   getGhostManager: () => ({
@@ -150,7 +150,7 @@ vi.mock('../download.js', () => ({
 }));
 
 import { downloadVerifiedPlugin } from '../download.js';
-import type { VisiblePluginDetail, VisiblePluginSummary } from '@cindy/plugin-protocol';
+import type { VisiblePluginDetail, VisiblePluginSummary } from '@aibert/plugin-protocol';
 
 import {
   GHOST_ICON_MAX_BYTES,
@@ -207,7 +207,7 @@ afterEach(() => {
 function ghostManifest(id: string, version = '1.0.0', overrides: Record<string, unknown> = {}) {
   return {
     schemaVersion: 3 as const,
-    minCindyVersion: '0.1.61',
+    minHostVersion: '0.1.61',
     id,
     name: `Plugin ${id}`,
     description: 'Custom market plugin',
@@ -259,7 +259,7 @@ function writeLocalMarket(
     rel: string;
     id: string;
     version?: string;
-    minCindyVersion?: string;
+    minHostVersion?: string;
     icon?: string;
     iconBytes?: string | Buffer;
   }>,
@@ -276,7 +276,7 @@ function writeLocalMarket(
           plugin.version ?? '1.0.0',
           plugin.icon ? { icon: plugin.icon } : {},
         ),
-        ...(plugin.minCindyVersion ? { minCindyVersion: plugin.minCindyVersion } : {}),
+        ...(plugin.minHostVersion ? { minHostVersion: plugin.minHostVersion } : {}),
       }),
     );
     fs.writeFileSync(path.join(pluginDir, 'main.js'), '// entry');
@@ -616,7 +616,7 @@ describe('PluginMarketService 自定义市场聚合', () => {
       {
         rel: 'plugins/requires-newer',
         id: 'requires-newer',
-        minCindyVersion: '2.0.0',
+        minHostVersion: '2.0.0',
       },
     ]);
     const h = harness([], [{ name: 'team-lib', dir }]);
@@ -1440,7 +1440,7 @@ describe('PluginMarketService 自定义市场 detail/install', () => {
       {
         rel: 'plugins/requires-newer',
         id: 'requires-newer',
-        minCindyVersion: '2.0.0',
+        minHostVersion: '2.0.0',
       },
     ]);
     const h = harness([], [{ name: 'team-lib', dir }]);
@@ -1449,7 +1449,7 @@ describe('PluginMarketService 自定义市场 detail/install', () => {
     const selected = await h.service.detail(pluginId);
     expect(selected).toMatchObject({
       pluginId,
-      manifest: { id: 'requires-newer', minCindyVersion: '2.0.0' },
+      manifest: { id: 'requires-newer', minHostVersion: '2.0.0' },
     });
     const releaseId = customMarketReleaseId('team-lib', 'requires-newer', '1.0.0');
     runtime.install.mockResolvedValue(installedGhost(root, 'requires-newer'));
@@ -1471,7 +1471,7 @@ describe('PluginMarketService 自定义市场 detail/install', () => {
     const h = harness([], [{ name: 'team-lib', dir }]);
     const pluginId = customMarketPluginId('team-lib', 'alpha');
     const selected = await h.service.detail(pluginId);
-    const actualManifest = ghostManifest('alpha', '1.0.0', { minCindyVersion: '2.0.0' });
+    const actualManifest = ghostManifest('alpha', '1.0.0', { minHostVersion: '2.0.0' });
     runtime.inspect.mockResolvedValueOnce({
       manifest: actualManifest,
       canonicalManifest: actualManifest,
@@ -1534,7 +1534,7 @@ describe('PluginMarketService 自定义市场 detail/install', () => {
     expect(runtime.install).toHaveBeenCalledTimes(1);
     expect(runtime.install.mock.calls[0]?.[1]).not.toHaveProperty('pendingMarketRecord');
     // 打包产物是临时文件，装完即删
-    expect(runtime.install.mock.calls[0]?.[0]).toMatch(/cindy-custom-market-alpha-.*\.cindy$/);
+    expect(runtime.install.mock.calls[0]?.[0]).toMatch(/cindy-custom-market-alpha-.*\.aibert$/);
     expect(fs.existsSync(runtime.install.mock.calls[0]?.[0] as string)).toBe(false);
 
     const record = h.ledger.installationForGhost('alpha');

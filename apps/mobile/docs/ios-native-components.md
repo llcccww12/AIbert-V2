@@ -11,7 +11,7 @@
 | 设备范围、任务显示等下拉菜单 | UIMenu | 菜单是系统的；触发按钮可由调用方提供。旧包缺原生模块时有自绘回退。[入口](../src/platform/chrome/NativePullDownMenu.tsx) |
 | 普通确认弹窗 | UIAlertController，经 React Native Alert 调用 | 自定义多步骤编辑不能一概算系统弹窗。[入口](../src/platform/chrome/showActionMenu.ts) |
 | 设置里的开关 | SwiftUI 系统开关，经 @expo/ui 使用 | 设置分组和说明布局仍是 RN，不代表整页 Settings 原生化。[实现](../src/platform/chrome/NativeSwitch.tsx) |
-| 顶栏圆形按钮、浮动新建按钮 | SwiftUI Button，原生玻璃/禁用反馈 | 保留 Cindy 业务图标，图标可以放在 RNHostView 里。首页浮动新建按钮外包一层原生形变视图：触摸由它接管（不播放按钮自身按压），按下即拉长成输入框药丸。[按钮](../src/platform/chrome/NativeChromeButton.ios.tsx)、[形变](../modules/cindy-composer-morph/ios/CindyComposerMorphModule.swift) |
+| 顶栏圆形按钮、浮动新建按钮 | SwiftUI Button，原生玻璃/禁用反馈 | 保留 Cindy 业务图标，图标可以放在 RNHostView 里。首页浮动新建按钮外包一层原生形变视图：触摸由它接管（不播放按钮自身按压），按下即拉长成输入框药丸。[按钮](../src/platform/chrome/NativeChromeButton.ios.tsx)、[形变](../modules/aibert-composer-morph/ios/AIbertComposerMorphModule.swift) |
 | 登录页继续、Apple / SSO 等按钮 | SwiftUI Button + Cindy 的标签、品牌图案和布局 | 登录整页、手机号框、协议勾选与法律文字链接仍有自定义实现。[实现](../src/components/LoginNativeButton.ios.tsx) |
 | SSO 登录窗口 | ASWebAuthenticationSession | 登录网页由认证服务提供。[调用](../src/auth/AuthContext.tsx) |
 | 插件的已有任务选择器 | SwiftUI plain List、TextField、Button 与系统 BottomSheet | 无分组卡片，搜索常驻，系统填充背景与键盘；真实活跃任务按标题过滤，选择等待原生关闭完成后导航。此处搜索为 SwiftUI 输入框，不是目录页的 UIKit UISearchBar。[实现](../src/plugins/PluginTaskPickerView.ios.tsx) |

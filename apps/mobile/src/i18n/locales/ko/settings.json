@@ -77,11 +77,11 @@
       "options": {
         "none": "없음",
         "custom": "사용자 지정 배경화면",
-        "cindy-whisper": "속삭임",
-        "cindy-night-glance": "밤의 눈길",
-        "cindy-scarlet-stroll": "붉은 밤 산책",
-        "cindy-neon": "네온 옆모습",
-        "cindy-prism": "프리즘 조각"
+        "whisper": "속삭임",
+        "night-glance": "밤의 눈길",
+        "scarlet-stroll": "붉은 밤 산책",
+        "neon": "네온 옆모습",
+        "prism": "프리즘 조각"
       }
     },
     "userBubble": {
@@ -114,8 +114,8 @@
       "options": {
         "default": "기본",
         "cat": "검은 고양이",
-        "wordmark": "Cindy 워드마크",
-        "mark": "Cindy 심볼"
+        "wordmark": "AIbert 워드마크",
+        "mark": "AIbert 심볼"
       }
     }
   },
@@ -197,13 +197,13 @@
     "sectionTitle": "알림",
     "taskDone": "메시지 및 작업 알림",
     "taskDoneHint": "새 채팅 메시지와 작업 완료, 오류, 답변 대기를 알려줍니다.",
-    "permissionDenied": "시스템 설정에서 Cindy 알림을 허용해 주세요.",
+    "permissionDenied": "시스템 설정에서 AIbert 알림을 허용해 주세요.",
     "unregisterQueued": "껐습니다. 다시 온라인이 되면 등록 해제가 완료됩니다.",
     "preview": "채팅 내용 미리 보기",
     "background": "백그라운드 알림",
     "backgroundActive": "백그라운드에서 알림 수신 중",
     "backgroundStop": "수신 중지",
-    "backgroundHint": "Google 푸시를 사용하기 어려운 경우 Cindy가 자동으로 백그라운드 연결을 유지합니다. 연결 중에는 상시 알림이 표시됩니다.",
+    "backgroundHint": "Google 푸시를 사용하기 어려운 경우 AIbert가 자동으로 백그라운드 연결을 유지합니다. 연결 중에는 상시 알림이 표시됩니다.",
     "googleUnavailable": "Google 푸시를 사용할 수 없습니다. 알림 설정에 따라 백그라운드 연결을 사용합니다.",
     "backgroundModes": {
       "auto": "자동",
@@ -211,8 +211,8 @@
       "off": "끄기"
     },
     "actionReplyPlaceholder": "답장 입력",
-    "actionNotDelivered": "컴퓨터에 전달되지 않았습니다. Cindy를 열어 처리해 주세요.",
-    "actionReplyNotDelivered": "답장이 전송되지 않았습니다. Cindy를 열어 다시 보내 주세요: {{text}}",
+    "actionNotDelivered": "컴퓨터에 전달되지 않았습니다. AIbert를 열어 처리해 주세요.",
+    "actionReplyNotDelivered": "답장이 전송되지 않았습니다. AIbert를 열어 다시 보내 주세요: {{text}}",
     "actionRequestEnded": "이 요청은 이미 처리되었거나 만료되었습니다."
   },
   "about": {
@@ -280,9 +280,6 @@
     "sectionTitle": "법적 정보",
     "privacyPolicy": "개인정보 처리방침",
     "userAgreement": "이용약관",
-    "view": "보기",
-    "openPrivacyPolicy": "개인정보 처리방침 열기",
-    "openUserAgreement": "이용약관 열기",
     "appFilingNumber": "앱 등록 번호",
     "analytics": "사용 통계",
     "analyticsHint": "이 설정을 켜면 계정 ID 대신 가명을 사용하고, 기기 식별자와 함께 앱 실행과 재방문 현황을 파악해 제품을 개선하는 데 활용합니다. 결제에는 별도의 가명을 사용합니다. 대화, 파일, 프롬프트는 이 통계에 포함되지 않습니다.\n이전 버전의 기록에는 원래 계정 ID가 있습니다. 이 기록을 볼 수 있는 사람은 같은 기기 식별자를 통해 새 가명을 원래 계정과 연결할 수도 있습니다.",
@@ -339,7 +336,7 @@
     "deleteConfirmTitle": "용어를 삭제할까요?",
     "deleteConfirmMessage": "동기화된 모든 기기의 사전에서 “{{term}}”을(를) 삭제합니다.",
     "editableHint": "변경 사항은 온라인 컴퓨터를 통해 모든 기기에 동기화됩니다. 캐시된 용어는 오프라인에서도 볼 수 있습니다.",
-    "upgradeDesktopHint": "휴대폰에서 용어를 편집하려면 컴퓨터의 Cindy를 업데이트하세요. 캐시된 항목은 계속 볼 수 있습니다."
+    "upgradeDesktopHint": "휴대폰에서 용어를 편집하려면 컴퓨터의 AIbert를 업데이트하세요. 캐시된 항목은 계속 볼 수 있습니다."
   },
   "voiceSpeakerFilter": {
     "actionFailed": "변경 사항을 저장하지 못했습니다. 다시 시도해 주세요.",
@@ -451,13 +448,13 @@
   "handheld": {
     "sectionTitle": "휴대용 게임기",
     "label": "핸드헬드 모드",
-    "entryHint": "휴대용 게임기의 컨트롤러로 Cindy를 조작하고, 음성 키를 길게 눌러 말할 수 있습니다.",
+    "entryHint": "휴대용 게임기의 컨트롤러로 AIbert를 조작하고, 음성 키를 길게 눌러 말할 수 있습니다.",
     "on": "켜짐",
     "off": "꺼짐",
     "openAccessibility": "핸드헬드 모드 설정 열기",
     "title": "핸드헬드 모드",
     "hint": "컨트롤러만으로 조작할 수 있습니다. 십자 키나 왼쪽 스틱으로 포커스를 옮기고, A로 선택, B로 뒤로 갑니다.",
-    "saveFailed": "설정을 저장하지 못했습니다. Cindy를 닫기 전까지는 적용됩니다.",
+    "saveFailed": "설정을 저장하지 못했습니다. AIbert를 닫기 전까지는 적용됩니다.",
     "reset": "기본값으로 복원",
     "voiceKey": {
       "title": "음성 키",
@@ -468,8 +465,8 @@
     "display": {
       "title": "화면",
       "secondary": "보조 화면에 표시",
-      "hint": "Cindy가 보조 화면(듀얼 스크린 게임기의 아래 화면 등)으로 이동합니다. 핸드헬드 모드를 끄면 메인 화면으로 돌아갑니다.",
-      "none": "이 기기는 화면이 하나입니다. Cindy가 화면 크기에 맞춰 표시됩니다.",
+      "hint": "AIbert가 보조 화면(듀얼 스크린 게임기의 아래 화면 등)으로 이동합니다. 핸드헬드 모드를 끄면 메인 화면으로 돌아갑니다.",
+      "none": "이 기기는 화면이 하나입니다. AIbert가 화면 크기에 맞춰 표시됩니다.",
       "current": "현재 화면",
       "single": "메인 화면"
     },
@@ -570,15 +567,15 @@
     "changeMainDirectory": "변경"
   },
   "navigation": {
-    "unavailable": "대상 컴퓨터의 설정을 열 수 없습니다. 온라인 상태이고 원격 제어가 허용되어 있는지 확인하세요. 이전 버전이라면 Cindy를 업데이트하세요."
+    "unavailable": "대상 컴퓨터의 설정을 열 수 없습니다. 온라인 상태이고 원격 제어가 허용되어 있는지 확인하세요. 이전 버전이라면 AIbert를 업데이트하세요."
   },
   "qrLogin": {
     "scanTitle": "스캔해 로그인",
-    "hintLogin": "컴퓨터의 Cindy에 표시된 코드를 스캔하세요",
-    "hintLoginDetail": "컴퓨터: 사이드바 아바타 옆 휴대폰 아이콘 → Cindy 원격 제어",
+    "hintLogin": "컴퓨터의 AIbert에 표시된 코드를 스캔하세요",
+    "hintLoginDetail": "컴퓨터: 사이드바 아바타 옆 휴대폰 아이콘 → AIbert 원격 제어",
     "cameraNeeded": "스캔하려면 카메라가 필요합니다",
     "grantCamera": "카메라 허용",
     "openSettings": "설정 열기",
-    "wrongCode": "Cindy 로그인 코드가 아닙니다"
+    "wrongCode": "AIbert 로그인 코드가 아닙니다"
   }
 }

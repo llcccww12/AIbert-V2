@@ -5,7 +5,7 @@
 ## 范围
 
 这里讨论父 Pi 模型调用 `subagent` 后启动的独立 Pi 子会话。实现入口是
-`cindy-subagent-source.ts`、`cindy-subagent-runner-source.ts`、
+`aibert-subagent-source.ts`、`aibert-subagent-runner-source.ts`、
 `pi-subagent-runs.ts` 和 `PiAgent`。Orca 的跨 Agent 协作、伙伴委派及其 UI
 不构成本工具能力的证据。
 

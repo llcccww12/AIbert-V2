@@ -4,7 +4,7 @@
  * 笔迹一律存**归一化坐标**(0..1,相对图片自然尺寸),显示(SVG overlay)与
  * 烧录(WebView canvas)共用同一映射,所见即所得。视觉参数、线宽公式、归一化与
  * 采点过滤、SVG path 与 canvas 重放算法全部来自跨端共享核心
- * `@cindy/maker-shared/image-annotation`(与桌面同一份实现)。
+ * `@aibert/maker-shared/image-annotation`(与桌面同一份实现)。
  *
  * 手机版特有的部分:
  *   - contain 布局计算(RN 没有 getBoundingClientRect,显示矩形要从容器尺寸、
@@ -25,17 +25,17 @@ import {
   normalizeAnnotationPoint as normalizeSharedAnnotationPoint,
   shouldAppendAnnotationPoint,
   type AnnotationStroke,
-} from '@cindy/maker-shared/image-annotation';
+} from '@aibert/maker-shared/image-annotation';
 import { MOBILE_IMAGE_UPLOAD_MAX_LONG_EDGE } from '@/session/mobileImagePreprocess';
 
-// 视觉参数与纯函数的唯一真相源是跨端共享核心(@cindy/maker-shared/image-annotation);
+// 视觉参数与纯函数的唯一真相源是跨端共享核心(@aibert/maker-shared/image-annotation);
 // 这里只做薄 re-export,既有调用点与测试不必改导入路径。
 export {
   ANNOTATION_OUTLINE_COLOR,
   ANNOTATION_OUTLINE_WIDTH_RATIO,
   ANNOTATION_STROKE_COLOR,
   MIN_POINT_DISTANCE_RATIO,
-} from '@cindy/maker-shared/image-annotation';
+} from '@aibert/maker-shared/image-annotation';
 export {
   annotationOutlineWidth,
   annotationStrokeToSvgPath,
@@ -245,7 +245,7 @@ export function buildAnnotationBurnInInvocation(request: AnnotationBurnInRequest
 
 /**
  * 烧录 WebView 的宿主 HTML。笔迹重放直接内联共享核心的
- * ANNOTATION_CANVAS_SCRIPT(cindyDrawAnnotationStrokes:round cap/join、先全部
+ * ANNOTATION_CANVAS_SCRIPT(aibertDrawAnnotationStrokes:round cap/join、先全部
  * 白描边再全部红线、单点画极短线段呈圆点),与 SVG 预览 / 桌面烧录同一实现。
  * JPEG 源保持 JPEG(照片转 PNG 体积爆炸),其余输出 PNG。
  */
@@ -270,10 +270,10 @@ ${ANNOTATION_CANVAS_SCRIPT}
       // 源图已预缩:在未预缩的逻辑空间内重放(线宽按逻辑尺寸计算),再等比缩到实际 canvas。
       ctx.save();
       ctx.scale(width / space.width, height / space.height);
-      cindyDrawAnnotationStrokes(ctx, request.strokes, space.width, space.height);
+      aibertDrawAnnotationStrokes(ctx, request.strokes, space.width, space.height);
       ctx.restore();
     } else {
-      cindyDrawAnnotationStrokes(ctx, request.strokes, width, height);
+      aibertDrawAnnotationStrokes(ctx, request.strokes, width, height);
     }
   }
 

@@ -2,7 +2,7 @@ import { Fragment, useEffect } from 'react';
 import { Button, HStack, Image, ProgressView, Spacer, Text, TextField, VStack, useNativeState } from '@expo/ui/swift-ui';
 import { accessibilityLabel, autocorrectionDisabled, buttonStyle, contentShape, disabled, font, foregroundStyle, frame, lineLimit, listRowInsets, shapes, textInputAutocapitalization, textSelection } from '@expo/ui/swift-ui/modifiers';
 import { useTranslation } from 'react-i18next';
-import { resolveRemoteText } from '@cindy/device-link';
+import { resolveRemoteText } from '@aibert/device-link';
 import { iconSize, spacing, useTheme } from '@/theme';
 import { ComposerNativeSection as Section } from './ComposerNativeSection';
 import type { CompanionMemoryPageProps } from './CompanionMemoryPage';

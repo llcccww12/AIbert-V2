@@ -8,7 +8,7 @@ import { nativeHistoryDigest, type NativeHistoryManifest } from '../nativeHistor
 const mocks = vi.hoisted(() => ({ root: '', find: vi.fn(), dump: vi.fn(), importThread: vi.fn(), removeThread: vi.fn() }));
 const boundDir = vi.hoisted(() => vi.fn<(_nativeId: string) => string | undefined>());
 vi.mock('../../subscription-accounts/store.js', () => ({ readBoundClaudeConfigDir: boundDir }));
-vi.mock('@cindy/maker-core', () => ({ findClaudeSessionJsonl: mocks.find, sanitizeClaudeProjectKey: () => '-target-project' }));
+vi.mock('@aibert/maker-core', () => ({ findClaudeSessionJsonl: mocks.find, sanitizeClaudeProjectKey: () => '-target-project' }));
 vi.mock('../../maker-orchestration/claudeTranscriptAnchors', () => ({ defaultClaudeConfigDirCandidates: () => [mocks.root] }));
 vi.mock('../controller/projectFiles', () => ({ claudeConfigDir: () => mocks.root }));
 vi.mock('../../maker-host/codex-thread-storage', () => ({ readCodexThreadStorageReadOnly: async () => undefined }));

@@ -10,7 +10,7 @@
  * `instanceKey` 与 `companionBotId`, 且不注册设置卡的 session-auth IPC。
  */
 
-import type { TelegramIM } from '@cindy/im';
+import type { TelegramIM } from '@aibert/im';
 import { IM_DEFAULT_EFFORT_OVERRIDES, IM_DEFAULT_SETTINGS } from '../../../shared/imDefaultSettings.js';
 
 import { createLogger } from '../../logger';

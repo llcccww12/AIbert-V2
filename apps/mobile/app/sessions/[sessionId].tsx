@@ -1,17 +1,16 @@
-import { MOBILE_ALBERT_BRAND } from '@/config/branding';
 import { useNavigationState, useRoute } from 'expo-router/react-navigation';
 import { WallpaperBackdrop } from '@/theme/WallpaperBackdrop';
 import { useWallpaper } from '@/theme/wallpaper';
 import { ProjectSettingsSheet } from '@/session/ProjectSettingsSheet';
 import { useRemoteProjectAliases } from '@/session/remoteProjectAliases';
-import { projectAliasComparisonKey, projectDirectoryName } from '@cindy/maker-shared/project-alias-sync';
+import { projectAliasComparisonKey, projectDirectoryName } from '@aibert/maker-shared/project-alias-sync';
 import { captureMobileRemoteControlScope } from '@/device-link/accessRevoked';
-import { isRemoteSessionDeletionUnknown } from '@cindy/device-link';
-import { patchSessionWithDeleteTarget } from '@cindy/maker-shared/device-link-contract';
+import { isRemoteSessionDeletionUnknown } from '@aibert/device-link';
+import { patchSessionWithDeleteTarget } from '@aibert/maker-shared/device-link-contract';
 import { ProjectPickerIcon } from '@/session/ProjectPickerIcon';
-import { sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import { playHaptic } from '@/platform/haptics';
-import { parseSourceSessionTarget } from '@cindy/maker-shared/message-source';
+import { parseSourceSessionTarget } from '@aibert/maker-shared/message-source';
 import { TaskArchiveUndoSlot } from '@/session/TaskArchiveUndoNotice';
 import { MobileVoiceCallBar } from '@/voice-call/MobileVoiceCallBar';
 import { mobileVoiceCallStore, useMobileVoiceCallState } from '@/voice-call/mobileVoiceCallStore';
@@ -28,7 +27,7 @@ import { deviceDisplayName } from '@/device-link/deviceName';
 import { SessionQuickSendProvider } from '@/session/SessionQuickSendContext';
 import { SessionPluginCallProvider } from '@/session/SessionPluginCallContext';
 import { SessionGestureLockProvider } from '@/session/SessionGestureLockContext';
-import { RICH_ANSWER_CALL_CHANNEL, type RichPluginCaller, type RichPluginCallResult } from '@cindy/maker-shared/rich-answer';
+import { RICH_ANSWER_CALL_CHANNEL, type RichPluginCaller, type RichPluginCallResult } from '@aibert/maker-shared/rich-answer';
 import { incomingShareSlotOrder } from '@/session/mobileLocalAttachmentUpload';
 import { useIncomingShareComposer } from '@/session/useIncomingShareComposer';
 import { incomingShareDestination } from '@/session/incomingShare';
@@ -56,8 +55,8 @@ import { useSessionPaneLayout, useSessionSidebarWidthPreference } from '@/sessio
 import { nativeComposerAvailable } from '@/session/ComposerNativeInput';
 import { getActiveMobileSessionRealm } from '@/config/env';
 import { FailedScheduleNotice } from '@/session/FailedScheduleNotice';
-import { shouldShowFailedScheduleNotice, type FailedScheduleRunSnapshot } from '@cindy/maker-shared/schedule-model';
-import type { TokenSpeedSnapshot } from '@cindy/maker-shared/usage-format';
+import { shouldShowFailedScheduleNotice, type FailedScheduleRunSnapshot } from '@aibert/maker-shared/schedule-model';
+import type { TokenSpeedSnapshot } from '@aibert/maker-shared/usage-format';
 import { CompanionThreadRoot } from '@/session/CompanionThreads';
 import { SessionMessageHistory } from '@/session/SessionMessageHistory';
 import { CompanionHeader } from '@/session/CompanionHeader';
@@ -77,9 +76,9 @@ import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner 
 import { mobileDurableOutbox, durableOutboxDisplayItem, getCurrentMobileOutboxRecords, reconcileMobileOutboxDrafts } from '@/session/mobileDurableOutbox';
 import { retainOutboxFile, durableOutboxUploadUri, removeOutboxFiles, outboxAttachmentNeedsLocalBytes } from '@/session/durableOutboxFiles';
 import { hasUncreatedHostSession, isDurableOutboxHandedOff, isDurableOutboxSettled, isPendingHostDialogueCreation, observeDurableOutboxSending, type DurableOutboxRecord } from '@/session/durableOutbox';
-import { isInFlightDeviceLinkError, isSharedTaskPeer, isScopedPeer, resolveRemoteText } from '@cindy/device-link';
-import type { UnsentInputMutation } from '@cindy/device-link';
-import { takeRefinementContextTail, truncateRefinementReply } from '@cindy/voice-input-core';
+import { isInFlightDeviceLinkError, isSharedTaskPeer, isScopedPeer, resolveRemoteText } from '@aibert/device-link';
+import type { UnsentInputMutation } from '@aibert/device-link';
+import { takeRefinementContextTail, truncateRefinementReply } from '@aibert/voice-input-core';
 import {
   ArrowDown,
   AudioLines,
@@ -207,7 +206,7 @@ import { shouldClearOperationErrorAfterSync, type SessionOperationError } from '
 import { createTransientTopicSubscriptionCoordinator } from '@/device-link/transientTopicSubscription';
 import { useMobileMakerTransport } from '@/device-link/useMobileMakerTransport';
 import { findRemoteHistoryView, useRemoteHistoryView } from '@/session/remoteHistoryView';
-import { HistoryViewHandoff, historyAfter, isHistoryViewUnavailable } from '@cindy/maker-shared/message-window';
+import { HistoryViewHandoff, historyAfter, isHistoryViewUnavailable } from '@aibert/maker-shared/message-window';
 import { ErrorNotice, ErrorNoticeAction } from '@/components/ErrorNotice';
 import { readPendingSideChats, runSideChatCreation, sideChatErrorKey, startSideChatCreation } from '@/session/sideChatCreation';
 import { SideChatsSheet } from '@/session/SideChatsSheet';
@@ -321,7 +320,7 @@ import { useDeviceApiKeyStatus, useDeviceModelPricing } from '@/device-link/useD
 import type { DeviceApiKeyStatus } from '@/device-link/deviceModelMetaCache';
 import type { MobileModelMemoryAccessors } from '@/session/draftModelMemory';
 import type { MobileModelConfiguration } from '@/session/unifiedMobileModels';
-import { resolveAgentCapability } from '@cindy/model-providers';
+import { resolveAgentCapability } from '@aibert/model-providers';
 import { ModelPickerSheet } from '@/session/ModelPickerSheet';
 import {
   applyHostModelGroupResult,
@@ -333,8 +332,8 @@ import {
   type HostModelGroupSwitchOffer,
 } from '@/session/hostModelGroups';
 import { MobileModelIconMark } from '@/session/MobileProviderMark';
-import { getModel, type ProviderView } from '@cindy/model-providers/registry';
-import { shouldBlockLegacyRemoteModelWindowSwitch } from '@cindy/maker-shared/agent-capabilities';
+import { getModel, type ProviderView } from '@aibert/model-providers/registry';
+import { shouldBlockLegacyRemoteModelWindowSwitch } from '@aibert/maker-shared/agent-capabilities';
 import { clearSessionMirror, makeSessionMirrorAccessors } from '@/session/sessionModelMirror';
 import { composerModelLabel, effortLabelFromRuntime, rowFastEditable } from '@/session/modelPickerRows';
 import {
@@ -443,7 +442,7 @@ import {
   type ComposerSlashRuntimeAlias,
   type ComposerVoiceDraftUpdate,
 } from '@/session/composerDocument';
-import { boundAgentReferenceText } from '@cindy/maker-shared/agent-input-projection';
+import { boundAgentReferenceText } from '@aibert/maker-shared/agent-input-projection';
 import {
   appendQuote,
   clearQuotes,
@@ -454,9 +453,9 @@ import {
   useSessionQuotes,
 } from '@/session/chatQuoteStore';
 import { QuoteCapsule } from '@/session/QuoteCapsule';
-import { formatQuotesForSend, stripChatQuoteMarkerLines } from '@cindy/maker-shared/chat-quotes';
-import { permissionModeOrAsk } from '@cindy/maker-shared/permission-mode';
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { formatQuotesForSend, stripChatQuoteMarkerLines } from '@aibert/maker-shared/chat-quotes';
+import { permissionModeOrAsk } from '@aibert/maker-shared/permission-mode';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import {
   effectiveAgentDeviceId,
   resolveAgentLocationPick,
@@ -553,12 +552,12 @@ import { buildErrorDiagnosisPrompt, type ErrorDiagnosisSource } from '@/session/
 import { useHistoryRecoveryNavigation } from '@/session/useHistoryRecoveryNavigation';
 import { sessionActivitySignature, useSessionActivityInvalidation } from '@/session/useSessionActivityInvalidation';
 import { useSessionMessageHistoryRead } from '@/session/useSessionMessageHistoryRead';
-import { canOfferCodexHistoryRecovery } from '@cindy/maker-shared/error-redaction';
+import { canOfferCodexHistoryRecovery } from '@aibert/maker-shared/error-redaction';
 import {
   CONTINUE_AFTER_APP_EXIT_PROMPT,
   CONTINUE_AFTER_ERROR_PROMPT,
   canContinueFailedTurn,
-} from '@cindy/maker-shared/synthetic-trigger';
+} from '@aibert/maker-shared/synthetic-trigger';
 import {
   ComposerToolbarLeftGroup,
   ComposerToolbarSpacer,
@@ -657,7 +656,7 @@ import {
   CINDY_MANAGED_REFINER_PROVIDER,
   createMobileCindyVoiceCredential,
   MobileCindyVoiceRunContext,
-} from '@/session/mobileCindyVoiceSession';
+} from '@/session/mobileAIbertVoiceSession';
 import {
   currentMobileVoiceUiLanguage,
   resolveMobileVoiceRefinementSourceLanguage,
@@ -792,7 +791,7 @@ import type {
   MobileGoalLimitsInput,
   MobileGoalStatusPayload,
   MobileSessionAgentSwitchIntent,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 import {
   type MobileRemoteMediaPresignResult,
   type MobileResolvedRemoteMedia,
@@ -873,7 +872,7 @@ import type {
   MobileSlashCommand,
   RemoteDirectoryEntry,
 } from '@/device-link/mobileMakerTransport';
-import type { MobileCodexRateLimitsResult } from '@cindy/maker-shared/device-link-contract';
+import type { MobileCodexRateLimitsResult } from '@aibert/maker-shared/device-link-contract';
 import { useTranslation } from 'react-i18next';
 import { i18n } from '@/i18n';
 import { useTheme, useThemedStyles, type ThemeColors } from '@/theme';
@@ -915,11 +914,11 @@ const nativeConversationShareAvailable = Platform.OS === 'ios';
 
 // 原生 WKWebView 只能稳定读取 data URI；SVG 兜底直接使用同一组 bundle asset。
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const shareCharacterAsset = MOBILE_ALBERT_BRAND ? require('../../assets/share/albert-character.jpg') : require('../../assets/share/cindy-share-character.jpg');
+const shareCharacterAsset = require('../../assets/share/albert-character.jpg');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const shareLogoLightAsset = MOBILE_ALBERT_BRAND ? require('../../assets/albert-icon.png') : require('../../assets/login/login-wordmark.png');
+const shareLogoLightAsset = require('../../assets/albert-icon.png');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const shareLogoDarkAsset = MOBILE_ALBERT_BRAND ? require('../../assets/albert-icon.png') : require('../../assets/login/login-wordmark-dark.png');
+const shareLogoDarkAsset = require('../../assets/albert-icon.png');
 
 /** 编辑最后一条用户消息:composer 暂时承载这条消息,stash 保存用户原本的草稿与附件。 */
 interface MessageEditingState {

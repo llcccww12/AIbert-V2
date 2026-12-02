@@ -1,6 +1,6 @@
 /**
- * A message that starts with `/<skill>` asks for a Cindy Skill (docs/plans/acp-plugin-bridge.md
- * 「斜杠调用 Skill」). Plugin engines have no Cindy Skill loading, so `/name` would reach them as
+ * A message that starts with `/<skill>` asks for a AIbert Skill (docs/plans/acp-plugin-bridge.md
+ * 「斜杠调用 Skill」). Plugin engines have no AIbert Skill loading, so `/name` would reach them as
  * plain text. Expand it the way the built-in Pi engine expands `/skill:name`: the Skill's
  * instructions inline, then the rest of the user's text. Deciding which Skill applies stays in code;
  * the agent does not have to find and read the file itself.
@@ -8,7 +8,7 @@
 
 import { open } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { leadingSlashInvocation } from '@cindy/maker-shared';
+import { canonicalManagedSkillCommandName, leadingSlashInvocation } from '@aibert/maker-shared';
 import type { PluginEngineBriefingSkill } from './briefing.js';
 
 /** Same ceiling as the pinned Claude Skill read; a larger SKILL.md is left to the agent. */
@@ -16,9 +16,9 @@ const MAX_SKILL_FILE_BYTES = 512 * 1024;
 
 /**
  * Hidden runtime prefixes another engine's palette may have written in front of the name
- * (`/skill:git` for Pi, `/cindy:learn` and `/cindy-plugin-<id>:pr` for Claude Code).
+ * (`/skill:git` for Pi, `/aibert:learn` and `/aibert-plugin-<id>:pr` for Claude Code).
  */
-const RUNTIME_PREFIX_RE = /^(?:skill|cindy|cindy-plugin-[^\s:/]+):(?=\S+$)/i;
+const RUNTIME_PREFIX_RE = /^(?:skill|(?:aibert|cindy)(?:-plugin-[^\s:/]+)?):(?=\S+$)/i;
 
 const FRONTMATTER_RE = /^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
 
@@ -30,6 +30,8 @@ export function findInvokedSkill(
   const leading = leadingSlashInvocation(text);
   if (!leading) return undefined;
   const candidates = [leading.name];
+  const current = canonicalManagedSkillCommandName(leading.name);
+  if (current !== leading.name) candidates.push(current);
   const prefix = RUNTIME_PREFIX_RE.exec(leading.name)?.[0];
   if (prefix) candidates.push(leading.name.slice(prefix.length));
   for (const name of candidates) {

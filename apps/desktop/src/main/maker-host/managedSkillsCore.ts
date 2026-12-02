@@ -6,16 +6,16 @@ import {
   activeOwnerScopeKey,
   isAppSessionBoundaryPending,
 } from '../appSessionState.js';
-import type { AgentDeps } from '@cindy/maker-core';
+import type { AgentDeps } from '@aibert/maker-core';
 import { builtInSkillDescriptorsAsync, sharedBuiltInSkillsRoot } from './built-in-skills.js';
-import { hasTrustedFirstPartySource, isTrustedPublicCindyResource } from '../cindy-brain/ghostFirstPartyPrivilege.js';
-import type { GhostFirstPartyFactsLoad, GhostFirstPartyFactsPurpose } from '../cindy-brain/ghostFirstPartyFacts.js';
+import { hasTrustedFirstPartySource, isTrustedPublicCindyResource } from '../plugin-runtime/ghostFirstPartyPrivilege.js';
+import type { GhostFirstPartyFactsLoad, GhostFirstPartyFactsPurpose } from '../plugin-runtime/ghostFirstPartyFacts.js';
 import { installedGhostStoragePart } from '../../shared/pluginIdentity.js';
 import type { InstalledGhost } from '../../shared/ghost.js';
 import { getAppDataDir, getUserDataDir } from '../userDataPath.js';
 
 /**
- * Cindy-managed Skills (built-in and approved plugin Skills), shared by Desktop
+ * AIbert-managed Skills (built-in and approved plugin Skills), shared by Desktop
  * and the Node Host. Moved verbatim from managed-skills.ts; the plugin registry
  * reads arrive as ports and the two roots come from the injected directories.
  */
@@ -28,7 +28,7 @@ export interface ManagedSkillsPorts {
   loadGhostFirstPartyFactsForGhost(ghostId: string, purpose: GhostFirstPartyFactsPurpose): GhostFirstPartyFactsLoad;
 }
 
-export type ManagedSkill = Awaited<ReturnType<NonNullable<AgentDeps['getManagedSkills']>>>[number] & { cindyOfficial: boolean };
+export type ManagedSkill = Awaited<ReturnType<NonNullable<AgentDeps['getManagedSkills']>>>[number] & { aibertOfficial: boolean };
 
 export function createManagedSkills(ports: ManagedSkillsPorts) {
   /** Ownership roots for retiring private Codex links, never directories to scan. */
@@ -41,14 +41,14 @@ export function createManagedSkills(ports: ManagedSkillsPorts) {
     if (isAppSessionBoundaryPending()) throw new Error('Skill owner is changing');
     const builtIns = await builtInSkillDescriptorsAsync(getUserDataDir(), getAppDataDir());
     const skills: ManagedSkill[] = [];
-    const addSkill = (directory: string, name: string, namespace: string, cindyOfficial: boolean, description?: string) => {
+    const addSkill = (directory: string, name: string, namespace: string, aibertOfficial: boolean, description?: string) => {
       try {
         // Bind the verified source itself, not a mutable discovery projection.
         const file = fs.realpathSync.native(path.join(directory, 'SKILL.md'));
         const { data } = matter(fs.readFileSync(file, 'utf8'));
         skills.push({
           kind: 'agent-skill',
-          cindyOfficial,
+          aibertOfficial,
           name,
           description:
             description ??
@@ -63,7 +63,7 @@ export function createManagedSkills(ports: ManagedSkillsPorts) {
         if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
       }
     };
-    for (const skill of builtIns) addSkill(skill.absolutePath, skill.name, 'cindy', true);
+    for (const skill of builtIns) addSkill(skill.absolutePath, skill.name, 'aibert', true);
     // Reuse receipt verification. Occupants preserved in the projection directory
     // (real directories, foreign links, stale slots) are not an approval catalog.
     const manager = ports.getGhostManager();
@@ -75,7 +75,7 @@ export function createManagedSkills(ports: ManagedSkillsPorts) {
       )
         continue;
       const loaded = ports.loadGhostFirstPartyFactsForGhost(installedGhostStoragePart(ghost), 'runtime');
-      const cindyOfficial = loaded.kind === 'ready' && loaded.facts.installOrigin === 'manual' &&
+      const aibertOfficial = loaded.kind === 'ready' && loaded.facts.installOrigin === 'manual' &&
         loaded.facts.namespace === null && (isTrustedPublicCindyResource(loaded.facts) ||
           (loaded.facts.builtin && loaded.facts.trustedSource?.kind === 'builtin-official' &&
             hasTrustedFirstPartySource(loaded.facts)));
@@ -83,8 +83,8 @@ export function createManagedSkills(ports: ManagedSkillsPorts) {
         addSkill(
           path.join(ghost.approvedSkillRoot, item.dir),
           item.name,
-          `cindy-plugin-${installedGhostStoragePart(ghost)}`,
-          cindyOfficial,
+          `aibert-plugin-${installedGhostStoragePart(ghost)}`,
+          aibertOfficial,
           item.description,
         );
       }
@@ -97,7 +97,7 @@ export function createManagedSkills(ports: ManagedSkillsPorts) {
   /** Attest from the actual installed source, never from a name or skill frontmatter. */
   async function markCindyOfficialSkills<T extends { path?: string }>(
     skills: readonly T[], remoteHostId?: string,
-  ): Promise<Array<T & { cindyOfficial: boolean; enabled?: boolean }>> {
+  ): Promise<Array<T & { aibertOfficial: boolean; enabled?: boolean }>> {
     // SSH paths belong to that machine; local installations cannot attest them.
     return attestCindyOfficialSkills(skills, remoteHostId ? [] : await listCindyManagedSkills(), remoteHostId);
   }
@@ -106,20 +106,20 @@ export function createManagedSkills(ports: ManagedSkillsPorts) {
 }
 
 export function attestCindyOfficialSkills<T extends { path?: string }>(skills: readonly T[],
-  managed: readonly { cindyOfficial?: boolean; path?: string }[], remoteHostId?: string) {
+  managed: readonly { aibertOfficial?: boolean; path?: string }[], remoteHostId?: string) {
   const officialPaths = new Set(remoteHostId ? [] :
-    managed.filter(skill => skill.cindyOfficial).map(skill => skill.path));
+    managed.filter(skill => skill.aibertOfficial).map(skill => skill.path));
   const disabled = new Set(remoteHostId ? [] : readDisabledSkillPathsForListing());
   return skills.map(skill => {
-    let cindyOfficial = false;
+    let aibertOfficial = false;
     // Attest by the resolved file, but keep the discovered path as the Skill's identity:
     // a task frozen with the lexical (symlink) path must still match it on resume.
     if (!remoteHostId && skill.path) {
       try {
-        cindyOfficial = officialPaths.has(fs.realpathSync.native(skill.path));
+        aibertOfficial = officialPaths.has(fs.realpathSync.native(skill.path));
       } catch { /* Missing source. */ }
     }
-    return { ...skill, cindyOfficial,
+    return { ...skill, aibertOfficial,
       ...(!remoteHostId && skill.path && disabled.has(skillActivationKey(skill.path)) ? { enabled: false } : {}),
     };
   });

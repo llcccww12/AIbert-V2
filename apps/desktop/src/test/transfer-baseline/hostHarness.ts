@@ -30,7 +30,7 @@ import {
   PROVIDER_SHARE_RELAY_CAPABILITY,
   SHARED_TASK_CAPABILITY,
   type DeviceLinkTiming,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import * as schema from '../../main/localDb/schema';
 import { messages, sessions, sessionTaskTags, taskTags } from '../../main/localDb/schema';
 import { createBetterSqliteDatabase } from '../../main/localDb/betterSqliteFactory';

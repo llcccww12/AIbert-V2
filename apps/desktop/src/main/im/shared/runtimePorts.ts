@@ -1,5 +1,5 @@
-import type { Maker } from '@cindy/maker-core';
-import type { ProviderView } from '@cindy/model-providers';
+import type { Maker } from '@aibert/maker-core';
+import type { ProviderView } from '@aibert/model-providers';
 import type * as sessionControl from '../../maker-ipc/register.js';
 import type * as durableWrites from '../../messagePersistBroadcaster.desktop.js';
 import type * as persistence from '../messagePersistence.js';
@@ -8,7 +8,7 @@ import type { resolveLenientSessionRoute, resolveNewTaskDefaultModelRoute } from
 import type { listPluginEngineViews } from '../../maker-ipc/pluginEnginesIpc.js';
 import type { readDeviceProviderViews } from '../../remote-agent/controller/deviceCatalog.js';
 import type { readImRemoteProviderRoute } from '../remoteProviderRoute.js';
-import type { materializeTaskImageText } from '../../cindy-media/taskImageDelivery.js';
+import type { materializeTaskImageText } from '../../local-media/taskImageDelivery.js';
 import type { getModelVisibilityOverride } from '../../maker-host/model-visibility-mirror.js';
 import type { agentHandoffPending } from '../../maker-ipc/agentHandoffPendingSingleton.js';
 import type { ImDefaultSettings, ImDefaultSettingsChannel } from '../../../shared/imDefaultSettings.js';

@@ -1,6 +1,6 @@
 import { t } from '../../i18n.desktop.js';
 import { resolveSafe as resolveImage } from '../../imageCacheStore.desktop.js';
-import { resolveSafe as resolveMedia } from '../../cindy-media/blobStore.desktop.js';
+import { resolveSafe as resolveMedia } from '../../local-media/blobStore.desktop.js';
 import { getMaker } from '../../maker-host/index.js';
 import { getDesktopProviderService } from '../../maker-host/createDesktopProviderService.js';
 import * as sessionControl from '../../maker-ipc/register.js';
@@ -20,7 +20,7 @@ import { broadcastSessionCreated, broadcastSessionPatched } from './sessionBroad
 import { bindImRuntimePorts } from './runtimePorts.js';
 import { PLUGIN_ENGINES_INVOKE, parseOfferedPluginEngines } from '../../../shared/pluginEngines.js';
 import { readImRemoteProviderRoute } from '../remoteProviderRoute.js';
-import { materializeTaskImageText } from '../../cindy-media/taskImageDelivery.js';
+import { materializeTaskImageText } from '../../local-media/taskImageDelivery.js';
 import { getModelVisibilityOverride, waitForModelVisibilityMirror } from '../../maker-host/model-visibility-mirror.js';
 
 export function bindDesktopImRuntime(): void {

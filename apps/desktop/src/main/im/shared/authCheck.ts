@@ -5,8 +5,8 @@ import {
   isCodexGatewayWireModel,
   nativeDefaultSourceId,
   type ProviderView,
-} from '@cindy/model-providers';
-import type { AgentKind } from '@cindy/maker-core';
+} from '@aibert/model-providers';
+import type { AgentKind } from '@aibert/maker-core';
 
 import { pluginEngineKeyFromProviderId } from '../../../shared/pluginEngines.js';
 import type { ImSessionRow } from './sessionRepo';

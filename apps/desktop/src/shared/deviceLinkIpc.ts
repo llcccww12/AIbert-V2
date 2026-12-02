@@ -144,10 +144,10 @@ export interface ControlledByDevice {
   name: string;
 }
 
-/** 本机 relay 连接状态(同 @cindy/device-link 的 DeviceLinkStatus) */
+/** 本机 relay 连接状态(同 @aibert/device-link 的 DeviceLinkStatus) */
 export type DeviceLinkStatus = 'stopped' | 'connecting' | 'online';
 
-/** 连接问题分类(同 @cindy/device-link 的 DeviceLinkConnectionIssueKind) */
+/** 连接问题分类(同 @aibert/device-link 的 DeviceLinkConnectionIssueKind) */
 export type DeviceLinkConnectionIssueKind =
   | 'auth-failed'
   | 'device-removed'
@@ -159,7 +159,7 @@ export type DeviceLinkConnectionIssueKind =
   /** 主连接是 Agent-Net、它和中转的连接断开超过 10 秒：直连的电脑照常，其他设备与手机推送暂时不通（只在开着 Agent-Net 时出现）。 */
   | 'agent-net-relay-down';
 
-/** 连接问题(同 @cindy/device-link 的 DeviceLinkConnectionIssue) */
+/** 连接问题(同 @aibert/device-link 的 DeviceLinkConnectionIssue) */
 export interface DeviceLinkConnectionIssue {
   kind: DeviceLinkConnectionIssueKind;
   closeCode?: number;
@@ -241,7 +241,7 @@ export interface DeviceLinkDeviceView {
   isSelf: boolean;
 }
 
-/** 远程连接拓扑:一条已协商可靠链路的本机视角(镜像 @cindy/device-link 的 DeviceLinkPeerLinkSnapshot) */
+/** 远程连接拓扑:一条已协商可靠链路的本机视角(镜像 @aibert/device-link 的 DeviceLinkPeerLinkSnapshot) */
 export type DeviceLinkPeerPath = 'direct' | 'relay';
 export interface DeviceLinkPeerLinkView {
   deviceId: string;

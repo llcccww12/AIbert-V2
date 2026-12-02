@@ -9,7 +9,7 @@
  */
 import { ServerApiError, serverApiFetch, type ApiFetchOptions } from '../serverApiClient.desktop';
 import { getClientEndpoint } from '../clientEndpointsService';
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 
 function requireSkillhubApiBaseUrl(): string {
   const baseUrl = getClientEndpoint('cindySkillHubApiBaseUrl');

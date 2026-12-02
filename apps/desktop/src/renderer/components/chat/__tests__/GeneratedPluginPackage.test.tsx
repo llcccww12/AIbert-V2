@@ -4,12 +4,12 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { GeneratedPluginPackage } from '../GeneratedPluginPackage';
-import { __resetInstalledGhostsStoreForTest } from '@/cindy-brain/useInstalledGhosts';
+import { __resetInstalledGhostsStoreForTest } from '@/plugin-runtime/useInstalledGhosts';
 import * as placement from '@/features/right-sidebar/pluginPlacement';
-import { installInspectedGhostFromFile } from '@/cindy-brain/installFlow';
+import { installInspectedGhostFromFile } from '@/plugin-runtime/installFlow';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/cindy-brain/installFlow', () => ({ installInspectedGhostFromFile: vi.fn() }));
+vi.mock('@/plugin-runtime/installFlow', () => ({ installInspectedGhostFromFile: vi.fn() }));
 beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true));
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { parseAuthorizationCallbackUrl } from '@cindy/device-link';
+import { parseAuthorizationCallbackUrl } from '@aibert/device-link';
 import type { ManagementPrompt } from '../../shared/settingsManagement';
 import { listenForOauthCallback } from '../plugin-oauth/loopbackListener';
 import { CloudClientError } from './transport';

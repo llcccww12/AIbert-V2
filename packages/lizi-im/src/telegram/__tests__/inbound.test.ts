@@ -11,7 +11,7 @@ import {
 } from '../inbound.js';
 
 const BOT_ID = 999;
-const BOT_USERNAME = 'my_cindy_bot';
+const BOT_USERNAME = 'my_aibert_bot';
 
 function msg(overrides: Partial<TgMessage> = {}): TgMessage {
   return {
@@ -39,7 +39,7 @@ describe('detectGroupTrigger', () => {
     ).toBeNull();
   });
 
-  it.each(['@CindyOther', '@Cindy_bot', '@Cindy2'])(
+  it.each(['@AIbertOther', '@AIbert_bot', '@AIbert2'])(
     '提及以显示名开头的其它账号不触发：%s',
     (text) => {
       expect(detectGroupTrigger(msg({ text }), BOT_ID, BOT_USERNAME, 'Cindy')).toBeNull();

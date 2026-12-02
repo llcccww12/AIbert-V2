@@ -467,7 +467,7 @@ test("client CI runs Linux checks and complete unit shards in parallel behind st
 	assert.match(packagesUnit, /^    needs: changes$/m);
 	assert.match(packagesUnit, /^    if: needs\.changes\.outputs\.client == 'true'$/m);
 	assert.match(packagesUnit, /^        run: pnpm run test:workspaces --tier unit --exclude-workspace desktop,mobile$/m);
-	assert.equal([...packagesUnit.matchAll(/--tier integration --workspace @cindy\/maker-pi-manager/g)].length, 1);
+	assert.equal([...packagesUnit.matchAll(/--tier integration --workspace @aibert\/maker-pi-manager/g)].length, 1);
 
 	const gate = workflowJob(workflow, "verify");
 	assert.ok(gate, "client CI must preserve the stable verify check");
@@ -527,7 +527,7 @@ test("changed paths resolve to the rules that govern them", () => {
 	const filesFor = (...files) => rulesForFiles(rules, files).map((hit) => hit.rule.file);
 	// #10938: the update path must surface the owner-confirmation rule, not rely on memory.
 	const update = filesFor("apps/desktop/src/main/updateService.ts");
-	assert.ok(update.includes("docs/dev-rules/cindy-updater.md"), update.join(", "));
+	assert.ok(update.includes("docs/dev-rules/desktop-updater.md"), update.join(", "));
 	assert.ok(update.includes("docs/dev-rules/verified-downloads.md"), update.join(", "));
 	// Red lines stay reachable by path even after their root entries were shortened.
 	for (const [file, rule] of [
@@ -535,8 +535,8 @@ test("changed paths resolve to the rules that govern them", () => {
 		["packages/maker-core/src/agents/pi/index.ts", "docs/dev-rules/pi-harness.md"],
 		["packages/maker-core/src/agents/acp/session.ts", "docs/dev-rules/acp-plugin-harness.md"],
 		["packages/maker-core/src/agents/acp/session.ts", "docs/dev-rules/maker-core-and-agent-behavior.md"],
-		["apps/desktop/src/main/cindy-brain/pluginHarnesses.ts", "docs/dev-rules/acp-plugin-harness.md"],
-		["apps/desktop/src/main/cindy-brain/pluginHarnesses.ts", "docs/dev-rules/plugin-security-and-authoring.md"],
+		["apps/desktop/src/main/plugin-runtime/pluginHarnesses.ts", "docs/dev-rules/acp-plugin-harness.md"],
+		["apps/desktop/src/main/plugin-runtime/pluginHarnesses.ts", "docs/dev-rules/plugin-security-and-authoring.md"],
 		["apps/desktop/src/main/plugin-engine-accounts/runtime.ts", "docs/dev-rules/acp-plugin-harness.md"],
 		["apps/desktop/src/renderer/components/new-chat/PluginEnginesSection.tsx", "docs/product-rules/plugin-engines-and-models.md"],
 		["apps/desktop/src/renderer/components/new-chat/PluginEnginesSection.tsx", "docs/product-rules/model-selector-unified.md"],
@@ -544,7 +544,7 @@ test("changed paths resolve to the rules that govern them", () => {
 		["apps/desktop/src/renderer/components/new-chat/PluginModelsSection.tsx", "docs/product-rules/model-selector-unified.md"],
 		["apps/mobile/src/session/pluginEngines.ts", "docs/product-rules/plugin-engines-and-models.md"],
 		["apps/mobile/src/session/pluginEngines.ts", "docs/product-rules/model-selector-unified.md"],
-		["apps/desktop/src/main/cindy-brain/index.ts", "docs/dev-rules/plugin-security-and-authoring.md"],
+		["apps/desktop/src/main/plugin-runtime/index.ts", "docs/dev-rules/plugin-security-and-authoring.md"],
 	]) {
 		assert.ok(filesFor(file).includes(rule), `${file} should surface ${rule}`);
 	}

@@ -1,5 +1,5 @@
 /**
- * 同账号电脑间插件同步（`cindy-brain/deviceSyncSlot.ts`）的纯加密原语。
+ * 同账号电脑间插件同步（`plugin-runtime/deviceSyncSlot.ts`）的纯加密原语。
  *
  * - 每台设备持久化一对 X25519 密钥；
  * - 两台设备用 ECDH 得到共享秘密，再经 HKDF 派生 AES-256-GCM 密钥；

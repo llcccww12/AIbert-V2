@@ -3,10 +3,10 @@ import {
   buildMessageRenderItems,
   type MessageRenderItem,
   type MessageRenderNormalizedMessage,
-} from '@cindy/maker-shared/message-render';
+} from '@aibert/maker-shared/message-render';
 import { groupWorkRuns, type RenderItem } from '../components/chat/messageWorkGroups';
-import { HISTORY_GAP_SPLIT_MS } from '@cindy/maker-shared/history-gap';
-import { CONTINUE_AFTER_APP_EXIT_PROMPT, CONTINUE_AFTER_ERROR_PROMPT, syntheticTriggerKind } from '@cindy/maker-shared/synthetic-trigger';
+import { HISTORY_GAP_SPLIT_MS } from '@aibert/maker-shared/history-gap';
+import { CONTINUE_AFTER_APP_EXIT_PROMPT, CONTINUE_AFTER_ERROR_PROMPT, syntheticTriggerKind } from '@aibert/maker-shared/synthetic-trigger';
 
 /** One event fixture feeds both projections; only platform item representations differ. */
 interface Event {

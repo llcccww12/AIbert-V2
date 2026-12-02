@@ -7,7 +7,7 @@ import {
   parseSharedTaskPeer, sharedTaskHostPeer, sharedTaskAccountName, SHARED_TASK_HOST_CHANNEL,
   type SharedTaskDetail, type SharedTaskHostCommand,
   type SharedTaskHostState, type SharedTaskListItem, type SharedTaskOwnedItem,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/form-field';
 import { Textarea } from '@/components/ui/input';

@@ -23,8 +23,8 @@ import path from 'node:path';
 import { pluginSkillProjectionRoot, matchSkillProjection, shellQuotePath } from './hookCommandCore.js';
 export { stabilizeManagedSkillLinks, stabilizeHookCommand } from './hookCommandCore.js';
 
-import type { AgentKind, Maker } from '@cindy/maker-core';
-import type { PreRunHookRunResult } from '@cindy/maker-scheduler';
+import type { AgentKind, Maker } from '@aibert/maker-core';
+import type { PreRunHookRunResult } from '@aibert/maker-scheduler';
 import type { UtilityTextFailure, UtilityTextResult } from '../../shared/utilityTextResult.js';
 
 /** 生成请求的输入(IPC 层已完成参数校验)。 */

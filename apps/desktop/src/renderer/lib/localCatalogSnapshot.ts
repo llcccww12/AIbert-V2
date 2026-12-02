@@ -6,7 +6,7 @@
  * 或乱序结果一律保留上一份有效快照。
  * device-link 的远端 capabilities 不经过这里，继续按 deviceId 独立缓存。
  */
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import { createLogger } from '@/lib/logger';
 import { createCoalescedRefresh } from '@/lib/coalescedRefresh';
 import {

@@ -9,5 +9,5 @@ export { createPrivateNetwork } from './bootstrap.js';
 export { DatagramSendQueue, MAX_DATAGRAM_QUEUE_DELAY_MS, type DatagramQueueReport } from './datagramQueue.js';
 export * from './udpRelay.js';
 export type { AgentNetSharingOptions, SharingActor } from './sharing.js';
-export * from '@cindy/agent-net-protocol';
+export * from '@aibert/agent-net-protocol';
 export { startAccountRelay, accountRelayOrigin, ACCOUNT_MEMBER_PATH, ACCOUNT_RELAY_RENEW_MS } from './accountRelay.js';

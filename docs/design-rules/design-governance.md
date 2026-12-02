@@ -44,11 +44,11 @@ Cindy 的新界面大量由非设计师贡献。本合同要达成的状态：
 这些**保护值**不适用上表的通用改值路径，按各自条款执行：
 
 - CINDY 皮肤族（`DESIGN.md §15`）：值经用户 2026-07-18 终签，**实现期零裁量**——
-  仓内数值编辑源为 `packages/design-tokens`（DTCG，主题文件是生成产物），`cindyDecisionData.ts`
+  仓内数值编辑源为 `packages/design-tokens`（DTCG，主题文件是生成产物），`aibertDecisionData.ts`
   与冻结测试锁定预期，改值须回到用户裁决；
 - CINDY 文字墨水阶梯（`DESIGN.md §15.16`；2026-10-22 用户裁决以它取代已退役的 U2 二级信息色
   例外 §15.5，原「never darken unilaterally」保护随之延续到整条阶梯）：任一档透明度改值须新的
-  用户裁决，冻结测试 `cindyThemes.test.ts` 组⑦ 会在缺裁决或退回实色灰时拦下基线变更；
+  用户裁决，冻结测试 `aibertThemes.test.ts` 组⑦ 会在缺裁决或退回实色灰时拦下基线变更；
 - `annotation-accent`（[exceptions/color.md](./exceptions/color.md#154-cross-theme-exemptions-not-covered-by-cindy-overrides) §15.4）：图片标注烧录墨色，exempt, do not change
   ——与烧进位图的笔迹恒一致，改它就是改已发布图片的外观合同。
 

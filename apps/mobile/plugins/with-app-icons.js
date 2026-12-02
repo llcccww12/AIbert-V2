@@ -26,7 +26,7 @@ function readAlternateIcons(sourceDir = SOURCE_DIR) {
   return manifest.icons
     .filter((icon) => icon.artwork)
     .map((icon) => ({
-      // Must match appIconAlternateName() in @cindy/maker-shared.
+      // Must match appIconAlternateName() in @aibert/maker-shared.
       name: `AppIcon-${icon.id}`,
       light: path.join(sourceDir, icon.artwork.light),
       dark: icon.artwork.dark ? path.join(sourceDir, icon.artwork.dark) : null,

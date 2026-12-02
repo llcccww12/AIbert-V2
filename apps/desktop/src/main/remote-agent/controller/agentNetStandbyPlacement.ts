@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { parseProviderSharePeer } from '@cindy/device-link';
+import { parseProviderSharePeer } from '@aibert/device-link';
 
 import { ownerScopedUserDataPath } from '../../appSessionState.js';
 import { withCrossProcessLock } from '../../device-link/crossProcessLock.js';

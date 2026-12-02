@@ -19,7 +19,7 @@ import { messageToCamel } from '../localDb/mapper';
 import { isSyntheticTriggerText } from '../../shared/interruptedTurn';
 import { createLogger } from '../logger.js';
 import { extractPrRefs, messageContentToText, type PrRef } from './prRefExtractor.js';
-import { prStatusKey, type SessionPrRefAction } from '@cindy/maker-shared';
+import { prStatusKey, type SessionPrRefAction } from '@aibert/maker-shared';
 import { throwIpcError } from '../utils/ipcValidate';
 
 const log = createLogger('git-context/pr-refs');

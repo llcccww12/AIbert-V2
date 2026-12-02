@@ -3,8 +3,8 @@
 import { createElement, type ReactNode } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Schedule, ScheduleTemplate } from '@cindy/maker-scheduler';
-import type { ProviderView } from '@cindy/model-providers';
+import type { Schedule, ScheduleTemplate } from '@aibert/maker-scheduler';
+import type { ProviderView } from '@aibert/model-providers';
 import type { SessionReference } from '../../shared/sessionReference';
 
 import { SchedulerPage } from '@/features/scheduler/SchedulerPage';

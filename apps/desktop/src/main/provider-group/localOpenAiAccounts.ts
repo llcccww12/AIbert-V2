@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { safeStorage } from 'electron';
-import { findCatalogModel, getModel, isModelSelectableForNewRoute, providerModelRecord, type AgentKind, type CatalogModel, type Provider } from '@cindy/model-providers';
-import { readProviderBillingCode, type ProviderBillingCode } from '@cindy/maker-shared/error-redaction';
+import { findCatalogModel, getModel, isModelSelectableForNewRoute, providerModelRecord, type AgentKind, type CatalogModel, type Provider } from '@aibert/model-providers';
+import { readProviderBillingCode, type ProviderBillingCode } from '@aibert/maker-shared/error-redaction';
 import { isOpenAiApiEndpoint, openAiAccountGroupKind, type OpenAiGroupAccount, type OpenAiGroupApiAgent, type OpenAiGroupProbeResult } from '../../shared/openAiAccountGroup.js';
 import { isProviderGroupProviderId } from '../../shared/providerGroup.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending, ownerScopedUserDataPath } from '../appSessionState.js';

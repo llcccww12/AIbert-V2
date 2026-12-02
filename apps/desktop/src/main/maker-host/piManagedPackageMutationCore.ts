@@ -3,7 +3,7 @@ import {
   PiManagedPackageMutationFailedError,
   PiManagedPackageMutationCancelledError,
   type PiManagedPackageMutationRequest,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import type {
   PiPackageMutationRequest,

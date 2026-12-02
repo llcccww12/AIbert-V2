@@ -13,7 +13,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * 渲染品牌内容**(结构上杜绝「先透传系统暗色、判定后切亮」的错误主题帧),
  * 判定完成后 'light'(真首启强制亮)/'passthrough'(老用户透传,零扰动)。
  */
-const LOGIN_FIRST_LAUNCH_KEY = 'cindy.login.firstLaunchLightShown';
+const LOGIN_FIRST_LAUNCH_KEY = 'aibert.login.firstLaunchLightShown';
 
 let cached: boolean | null = null;
 let pending: Promise<boolean> | null = null;

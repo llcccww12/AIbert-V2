@@ -3,10 +3,10 @@
 > **状态**：权威开发规则（authoritative）
 > **读取时机**：新增或修改图片、视频、音频、3D 模型的生成、导入、附件、缓存、
 > 持久化、协议解析、远程传递或回收逻辑之前
-> **适用路径**：`apps/desktop/src/main/cindy-media/**`、
-> `apps/desktop/src/main/cindy-proxy-media/**`、
+> **适用路径**：`apps/desktop/src/main/local-media/**`、
+> `apps/desktop/src/main/proxy-media/**`、
 > `apps/desktop/src/main/{image,video,model,audioFile,localFile}Protocol.ts`、
-> `apps/desktop/src/main/cindy-brain/ghostMedia*.ts`、
+> `apps/desktop/src/main/plugin-runtime/ghostMedia*.ts`、
 > `apps/desktop/src/main/device-link/*{M,m}edia*.ts`、
 > `apps/desktop/src/main/im/**/*{M,m}edia*.ts`、
 > `apps/desktop/src/main/maker-ipc/chatServerMedia.ts`、
@@ -29,24 +29,24 @@
 
 | 内容 | 权威来源 |
 |---|---|
-| 统一入库流程 | `apps/desktop/src/main/cindy-media/ingest.ts` |
-| 内容寻址字节仓与安全解析 | `apps/desktop/src/main/cindy-media/blobStore.ts` |
-| blob、引用和归属账本 | `apps/desktop/src/main/cindy-media/ledger.ts` |
-| `cindy-media://` 读取协议 | `apps/desktop/src/main/cindy-media/cindyMediaProtocol.ts` |
-| 引用归零与缓存回收 | `apps/desktop/src/main/cindy-media/recycler.ts` |
-| 行为与安全不变量 | `apps/desktop/src/main/cindy-media/__tests__/` |
+| 统一入库流程 | `apps/desktop/src/main/local-media/ingest.ts` |
+| 内容寻址字节仓与安全解析 | `apps/desktop/src/main/local-media/blobStore.ts` |
+| blob、引用和归属账本 | `apps/desktop/src/main/local-media/ledger.ts` |
+| `cindy-media://` 读取协议 | `apps/desktop/src/main/local-media/aibertMediaProtocol.ts` |
+| 引用归零与缓存回收 | `apps/desktop/src/main/local-media/recycler.ts` |
+| 行为与安全不变量 | `apps/desktop/src/main/local-media/__tests__/` |
 
 文档与实现冲突时先停下核对，不另建媒体存储或协议绕过现有契约。
 
 ## 哪些内容进入媒体总仓
 
 - Cindy 需要拥有、缓存或持久化副本的图片、视频、音频和 3D 模型，统一进入
-  `apps/desktop/src/main/cindy-media/` 管理的内容寻址仓。
+  `apps/desktop/src/main/local-media/` 管理的内容寻址仓。
 - 用户磁盘上的原始文件如果只需就地读取，可以继续走已有受控本地文件通道；不要仅为
   预览就复制一份。远程设备或 SSH 文件必须保留真实来源，不能把远程绝对路径当成本机路径。
 - docx、PDF、zip 等非媒体文件不进入媒体字节仓，继续使用已有 `xdt-file` 等受控文件
   通道。交给插件的非媒体文件同样不入仓，由插件交接副本（`ghost-handoff`，7 天未使用即删除）承接。`xdt-audio` 只保留播放用户本地散文件的直读职责，不作为新的托管媒体写入口。
-- 飞书、Discord、Telegram、企业微信四个个人 IM 渠道的入站附件，去处只由 `@cindy/im` 的
+- 飞书、Discord、Telegram、企业微信四个个人 IM 渠道的入站附件，去处只由 `@aibert/im` 的
   `classifyInboundAttachment` 判定（MIME 或扩展名任一命中即可）：
   - 图片与音视频经 `IMHost.media` 进总仓（`cacheImage` 一律带 `staging: true`，另有
     `cacheMedia`），以可回收暂存写入。host 入仓前按真实字节核验类型（`im/shared/inboundMediaVerify.ts`），
@@ -63,7 +63,7 @@
   - 任务删除时，两者与上述四个渠道统一由 `removeImSessionAttachmentDirs` 清理。迁移这两个渠道前，
     先对齐本条规则。
 - 插件经 `cindy.tasks.send` / `cindy.targets.send` 转进任务的附件（例如微信群插件转发的照片、视频、文件）
-  按同一判据分流（`cindy-media/pluginMessageAttachments.ts`）：Host 按真实字节识别，总仓白名单内的图片与音视频
+  按同一判据分流（`local-media/pluginMessageAttachments.ts`）：Host 按真实字节识别，总仓白名单内的图片与音视频
   进总仓，其余按非媒体文件放进同一棵 `im-attachments/plugin/`（消息本身的文件领养进 `sessions/<任务ID>/`，
   只给模型的参考文件留在 `staging/` 按龄回收）。细则见
   [插件任务接口实现](plugin-task-api-implementation.md#消息附件)。
@@ -183,7 +183,7 @@
   `build-info.json` 的 `node scripts/publish-page-manual.mjs --build-info=<路径> --check-cdn` 都通过，即本版本的手册已在
   两个区域线上；只读校验的 CDN 地址取法同壁纸。同一 key 只有一种内容，远端已有相同内容时
   不再上传，上传仍带 `x-oss-forbid-overwrite`；该检查不进 CI，避免 CI 依赖外网。客户端开始在 `cindy.fetch` 中自动
-  带手册地址（`Cindy-MCP-Apps-Manual` / `-Sha256` 请求头，`apps/desktop/src/main/cindy-brain/mcpAppsManualHeaders.ts`）
+  带手册地址（`Cindy-MCP-Apps-Manual` / `-Sha256` 请求头，`apps/desktop/src/main/plugin-runtime/mcpAppsManualHeaders.ts`）
   后，**每个发版版本、每个区域都必须发布手册**，否则该版本带出去的地址会 404；因此带地址的客户端上线前，必须先把
   这一步接进发版流程。
 - 伙伴头像的本机副本（2026-10-17 用户裁决：读过的头像在本机缓存一份，显示前先读缓存）：另一台电脑上
@@ -237,7 +237,7 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
   不引入 ffmpeg 依赖、隐藏解码窗或并发调度机制；只查看视频帧不代表声音、对白或
   音画同步已经验收。实现与回归见 `mcp-integrations/ghost.ts`、
   `mcp-integrations/__tests__/ghostWorkdirGate.test.ts` 与
-  `packages/cindy-tools/src/__tests__/ghostMcp.test.ts`。
+  `packages/aibert-tools/src/__tests__/ghostMcp.test.ts`。
 - Agent 为完成当前任务而查看、抽帧或分析已有媒体，或回答用户的存储位置查询时，可主动
   调用 `media(action: "resolve_local_path", url)`；不要求用户先问本地路径或另行口头同意检查。
   Host 用安全解析器核验为现存普通文件，沿用已有路径揭示权限，不因分析用途绕过审批。
@@ -325,9 +325,9 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
   `callCindyMedia` 的 `prepare/request/poll`，不另起 Agent 或媒体执行链，也不按 Guide ID 筛选。
   Core 统一生成并入仓，兼容入口只给同一媒体挂插件引用；旧 `jobId/query_job` 只投影调用结果。
 
-实现与回归证据见 [`invocationService.ts`](../../apps/desktop/src/main/cindy-media/invocationService.ts)、
+实现与回归证据见 [`invocationService.ts`](../../apps/desktop/src/main/local-media/invocationService.ts)、
 [`mediaInvocation.ts`](../../apps/desktop/src/shared/mediaInvocation.ts) 和
-[`mediaInvocationStore.test.ts`](../../apps/desktop/src/main/cindy-media/__tests__/mediaInvocationStore.test.ts)。
+[`mediaInvocationStore.test.ts`](../../apps/desktop/src/main/local-media/__tests__/mediaInvocationStore.test.ts)。
 
 ## 已授权生成任务的结果下载
 
@@ -453,7 +453,7 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
 ## 图像参数与最终结果
 
 - Art 返回的画幅、成品尺寸、分辨率和质量意图不得在客户端适配层静默丢弃。
-  第三方图像通道声明自己的协议，`cindy-media/imageParameters.ts` 同时生成调用指南和
+  第三方图像通道声明自己的协议，`local-media/imageParameters.ts` 同时生成调用指南和
   验证实际请求；账号 ID 不参与协议推断。旧调用省略新增参数仍然可用。
 - 图片参数是开放的：`prepare.input_schema` 中的命名字段是便捷参数，不是上游参数白名单。
   已声明协议的通道允许在 `body` 直接传入该协议的其他原生字段，并按官方文档保留字段名、

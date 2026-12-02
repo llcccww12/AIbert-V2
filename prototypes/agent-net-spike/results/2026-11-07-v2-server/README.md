@@ -32,8 +32,8 @@ V2 两种原型方式阻断非回环 fetch，不启动 V1 fixture。主人签发
 客户端仓根：
 
 ```sh
-node scripts/test-workspaces.mjs --tier unit --workspace @cindy/agent-net-protocol,@cindy/agent-net-relay
-node scripts/test-workspaces.mjs --tier integration --workspace @cindy/agent-net-relay
+node scripts/test-workspaces.mjs --tier unit --workspace @aibert/agent-net-protocol,@aibert/agent-net-relay
+node scripts/test-workspaces.mjs --tier integration --workspace @aibert/agent-net-relay
 pnpm --dir prototypes/agent-net-spike exec tsc --noEmit
 pnpm --dir prototypes/agent-net-spike exec tsx --tsconfig tsconfig.json poc-edgehub.ts v2
 pnpm --dir prototypes/agent-net-spike exec tsx --tsconfig tsconfig.json poc-edgehub.ts v2-punch

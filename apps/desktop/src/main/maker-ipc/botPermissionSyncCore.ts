@@ -6,7 +6,7 @@
  * are the two ports (the Node Host cannot load maker-host/index.ts); botPermissionSync.ts binds them and
  * keeps its exports.
  */
-import type { Maker, PermissionMode } from '@cindy/maker-core';
+import type { Maker, PermissionMode } from '@aibert/maker-core';
 import { getCurrentDbClientSnapshot } from '../localDb/client/current.js';
 import { forgetCredentialGrants } from '../remote-agent/executor/credentialGrants.js';
 import { withSessionPermissionChange } from './sessionPermissionChange.js';

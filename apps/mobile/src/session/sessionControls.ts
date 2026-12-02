@@ -1,18 +1,18 @@
-import { isOpenAiSubscriptionProvider } from '@cindy/model-providers/provider-identity';
-import { isCodexGatewayWireModel } from '@cindy/model-providers/classification';
-import type { Provider } from '@cindy/model-providers/types';
+import { isOpenAiSubscriptionProvider } from '@aibert/model-providers/provider-identity';
+import { isCodexGatewayWireModel } from '@aibert/model-providers/classification';
+import type { Provider } from '@aibert/model-providers/types';
 export type OpenAiAccountProvider = Pick<Provider, 'id' | 'auth'>;
 export function isSessionOpenAiAccount(providerId: string | null | undefined, provider?: OpenAiAccountProvider): boolean {
   return providerId === 'openai' || (!!provider && provider.id === providerId && isOpenAiSubscriptionProvider(provider));
 }
 import type { RemoteSession } from '@/session/types';
-import { isPreconditionFailedRemoteError } from '@cindy/maker-shared/device-link-contract';
+import { isPreconditionFailedRemoteError } from '@aibert/maker-shared/device-link-contract';
 export {
   summarizeAccountRateLimits,
   summarizeCodexRateLimitReset,
   summarizeContextUsage,
   summarizeSessionSpend,
-} from '@cindy/maker-shared/session-controls';
+} from '@aibert/maker-shared/session-controls';
 
 /** Local ChatGPT quota controls are only relevant to local Codex subscription sessions. */
 export function canUseLocalCodexRateLimitControl(

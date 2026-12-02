@@ -41,7 +41,7 @@ import {
 import {
   __ingestGhostBadgeForTest,
   __resetGhostUnreadForTest,
-} from '@/cindy-brain/ghostUnreadStore';
+} from '@/plugin-runtime/ghostUnreadStore';
 import type { GhostPluginListItem } from '../lib/ghostPluginViewModel';
 import {
   __resetPluginInstallProgressForTest,

@@ -50,7 +50,7 @@ function fixture(legacy = false) {
       files.delete(name);
     },
   };
-  const api = runInNewContext(PI_CACHE_RECOVERY_SOURCE + '\ninstallCindyCacheRecovery(pi)', {
+  const api = runInNewContext(PI_CACHE_RECOVERY_SOURCE + '\ninstallAIbertCacheRecovery(pi)', {
     pi: { on: (name: string, fn: (...args: any[]) => void) => handlers.set(name, fn) },
     process: { pid: 123, uptime: () => 1, kill(pid: number) {
       if (deadPids.has(pid)) throw Object.assign(new Error('dead'), { code: 'ESRCH' });
@@ -223,7 +223,7 @@ describe('Pi native cache recovery', () => {
 
   it('stops after two 400s without learning; a new input carries cache again', async () => {
     const h = fixture(); h.fresh();
-    expect(await h.request([failure(), failure()])).toEqual([expect.objectContaining({ error: expect.objectContaining({ cindyCacheRecoveryHandled: true }) })]);
+    expect(await h.request([failure(), failure()])).toEqual([expect.objectContaining({ error: expect.objectContaining({ aibertCacheRecoveryHandled: true }) })]);
     expect(h.sent).toHaveLength(2); expect(h.record()).toBeUndefined();
     await h.request([failure()]); // Native retry in the same input cannot refresh the budget.
     expect(h.sent).toHaveLength(3);

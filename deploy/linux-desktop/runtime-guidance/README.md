@@ -1,7 +1,7 @@
 # Settings guidance overlay
 
 Appends `settings.md` to the system prompt of every agent engine on a cloud instance. It
-tells the model how to use and explain the `cindy_helper` settings tools; it grants
+tells the model how to use and explain the `aibert_helper` settings tools; it grants
 nothing and changes no tool.
 
 Claude, Codex and Pi read their prompt through `withCloudPluginOauthPrompt` in
@@ -11,7 +11,7 @@ places that build engine configs are checked but not changed, so losing one engi
 the build.
 
 ```sh
-CINDY_TEST_CLIENT_SOURCE="$PWD" node --test deploy/linux-desktop/runtime-guidance/*.test.mjs
+AIBERT_TEST_CLIENT_SOURCE="$PWD" node --test deploy/linux-desktop/runtime-guidance/*.test.mjs
 ```
 
 The tests run the transformed getter. They do not show how a model follows the text.

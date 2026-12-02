@@ -15,6 +15,6 @@ describe('mobile splash preview route', () => {
     state.enabled = enabled;
     const element = SplashPreviewScreen();
     expect(element.type).toBe(enabled ? 'CenteredScreen' : 'Redirect');
-    expect(element.props).toEqual(enabled ? { title: 'Cindy', variant: 'splash' } : { href: '/' });
+    expect(element.props).toEqual(enabled ? { title: 'AIbert', variant: 'splash' } : { href: '/' });
   });
 });

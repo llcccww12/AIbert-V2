@@ -1,4 +1,4 @@
-import { managedWorktreeBaseRepo } from '@cindy/maker-shared/worktree-paths';
+import { managedWorktreeBaseRepo } from '@aibert/maker-shared/worktree-paths';
 import type { DurableOutboxRecord } from './durableOutbox';
 
 /** Called only after the host has fenced this session ID and acknowledged cleanup. */

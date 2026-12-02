@@ -1,4 +1,4 @@
-import type { GithubDetailKind } from '@cindy/maker-shared';
+import type { GithubDetailKind } from '@aibert/maker-shared';
 import type { PrStatusQuery } from './prStatusService';
 import type { GithubReadTransport } from './githubReadTransport';
 

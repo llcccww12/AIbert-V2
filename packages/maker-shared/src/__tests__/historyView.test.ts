@@ -10,7 +10,7 @@ function row(id: number, role: string, content: unknown): HistoryMessageSource {
 
 describe('history reading projection', () => {
   it.each(['pending', 'card', 'media', 'app'] as const)('keeps a plugin %s available outside deferred work', (kind) => {
-    const call = row(1, 'tool_use', { toolName: 'mcp__cindy__ghost_call', toolUseId: 'plugin', input: {} });
+    const call = row(1, 'tool_use', { toolName: 'mcp__aibert__ghost_call', toolUseId: 'plugin', input: {} });
     if (kind === 'app') call.agentMeta = { mcpApp: true };
     const rows = [row(0, 'user', 'Work'), call];
     if (kind !== 'pending') rows.push({ ...row(2, 'tool_result', kind === 'card'
@@ -80,7 +80,7 @@ describe('history reading projection', () => {
   // deferred work they never reached the chat (2026-11-10).
   it('keeps a send_to_session receipt available outside deferred work', () => {
     const rows = [row(0, 'user', 'Start a task'), row(1, 'thinking', 'plan'),
-      row(2, 'tool_use', { toolName: 'mcp__cindy_helper__call_tool', toolUseId: 'send', input: { name: 'send_to_session', args: {} } }),
+      row(2, 'tool_use', { toolName: 'mcp__aibert_helper__call_tool', toolUseId: 'send', input: { name: 'send_to_session', args: {} } }),
       { ...row(3, 'tool_result', JSON.stringify({ ok: true, target_session_id: 's-1', wake_kind: 'created', target_title: 'Fix it' })), toolUseId: 'send' },
       { ...row(4, 'assistant', 'Started it.'), agentMeta: { turnCompleted: true } }];
     const visible = projectHistoryView(rows, false, true).flatMap(item => item.type === 'messages' ? item.messages : []).map(message => message.id);

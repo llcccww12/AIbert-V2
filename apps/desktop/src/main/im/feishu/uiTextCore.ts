@@ -15,7 +15,7 @@
  * (上号、存档、副本、AFK 之类), 让用户感觉跟队友对话, 而不是跟 dialog box。
  */
 
-import type { IMUnsupportedEntry } from '@cindy/im';
+import type { IMUnsupportedEntry } from '@aibert/im';
 
 import type { ImTextVars } from '../shared/imTextCore';
 import type { ImUiTextPack } from '../shared/types';
@@ -92,7 +92,7 @@ export function createFeishuUiText(feishuText: FeishuText, t: (key: string) => s
       t('settings.imBot.defaults.permissionModeUnsupportedOnChannelHint'),
   },
 
-  // ── card text (sent via @cindy/im InteractiveCardSpec) ──────────────────────
+  // ── card text (sent via @aibert/im InteractiveCardSpec) ──────────────────────
   cards: {
     permission: {
       title: (toolName: string) => f('cards.permission.title', { tool: toolName }),
@@ -236,7 +236,7 @@ export function createFeishuUiText(feishuText: FeishuText, t: (key: string) => s
   },
 
   // NOTE: streaming card placeholder texts (thinking / preparingImage /
-  // preparingFile / fileSentDone / emptyReply) live in @cindy/im's feishu
+  // preparingFile / fileSentDone / emptyReply) live in @aibert/im's feishu
   // transport layer — see packages/lizi-im/src/feishu/messages.ts. They're
   // owned by the streaming-card subsystem there, not duplicated in host.
 } satisfies ImUiTextPack;

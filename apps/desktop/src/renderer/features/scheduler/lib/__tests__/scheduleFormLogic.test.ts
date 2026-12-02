@@ -17,8 +17,8 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-import type { Schedule, ScheduleTemplate } from '@cindy/maker-scheduler';
-import type { ProviderView } from '@cindy/model-providers';
+import type { Schedule, ScheduleTemplate } from '@aibert/maker-scheduler';
+import type { ProviderView } from '@aibert/model-providers';
 
 import {
   PENDING_SESSION_ID,

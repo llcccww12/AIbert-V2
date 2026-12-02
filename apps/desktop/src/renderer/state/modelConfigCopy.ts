@@ -17,7 +17,7 @@
  * 最近存的却是显示文案之类)。
  */
 
-import { EFFORT_VALUES } from '@cindy/model-providers';
+import { EFFORT_VALUES } from '@aibert/model-providers';
 
 import { isSelectableVendor } from '@/lib/agentVendors';
 import type { Effort } from '@/lib/userPreferences.types';

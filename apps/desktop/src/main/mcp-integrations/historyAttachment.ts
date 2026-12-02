@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import type { ReadSessionAttachmentArgs } from '@cindy/mcps';
+import type { ReadSessionAttachmentArgs } from '@aibert/mcps';
 
 export interface HistoryAttachmentSource { url: string; name: string; originKind: 'user' | 'tool' }
 

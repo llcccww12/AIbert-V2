@@ -1,4 +1,4 @@
-import { SHARED_TASK_HOST_CHANNEL, type SharedTaskCloseResult } from '@cindy/device-link';
+import { SHARED_TASK_HOST_CHANNEL, type SharedTaskCloseResult } from '@aibert/device-link';
 
 /** Remote hosts must revoke local guest access before cancellation completes. */
 export async function closeOwnedSharedTask(

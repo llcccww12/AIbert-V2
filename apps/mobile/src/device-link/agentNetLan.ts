@@ -1,6 +1,6 @@
-import type { DiscoveryOptions, SocketDiscovery } from '@cindy/agent-net/portable';
-import { fromBase64Url, toBase64Url, utf8, decodeUtf8 } from '@cindy/agent-net/portable';
-import { agentNetNative } from '../../modules/cindy-agent-net/src';
+import type { DiscoveryOptions, SocketDiscovery } from '@aibert/agent-net/portable';
+import { fromBase64Url, toBase64Url, utf8, decodeUtf8 } from '@aibert/agent-net/portable';
+import { agentNetNative } from '../../modules/aibert-agent-net/src';
 import type { MobileAgentNetEngine } from './agentNetNative';
 import { mobileRelayAuthCrypto } from './relayAuthCrypto';
 

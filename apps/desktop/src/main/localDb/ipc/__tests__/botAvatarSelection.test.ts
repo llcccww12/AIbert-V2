@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 
-const state = vi.hoisted(() => ({ packaged: false }));
+const state = vi.hoisted(() => ({ packaged: false, albert: false }));
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  get ALBERT_DESKTOP_BRAND() { return state.albert; },
+}));
 vi.mock('electron', () => ({ app: {
   getAppPath: () => path.resolve(__dirname, '../../../../..'),
   get isPackaged() { return state.packaged; },
@@ -72,6 +76,18 @@ describe('bundled teammate portrait fallback', () => {
     }
     expect(hashes.size).toBe(25);
     expect(await readDefaultTeammatePortrait(25)).toEqual(await readDefaultTeammatePortrait(0));
+  });
+
+  it('uses the packaged AIbert artwork for the default portraits', async () => {
+    state.albert = true;
+    try {
+      const portraits = await Promise.all([0, 1, 2, 3].map(readDefaultTeammatePortrait));
+      const hashes = portraits.map(({ buffer }) => createHash('sha256').update(buffer).digest('hex'));
+      expect(new Set(hashes).size).toBe(3);
+      expect(hashes[3]).toBe(hashes[0]);
+    } finally {
+      state.albert = false;
+    }
   });
 
   it('uses the packaged gallery with exactly the same pixels as development', async () => {

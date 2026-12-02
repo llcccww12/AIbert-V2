@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   RemoteResource,
   RemoteResourceChangedPayload,
-} from '@cindy/device-link';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+} from '@aibert/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 
 const h = vi.hoisted(() => ({
   get: vi.fn(),

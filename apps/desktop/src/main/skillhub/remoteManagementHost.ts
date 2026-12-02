@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { isSharedTaskPeer, isProviderSharePeer } from '@cindy/device-link';
+import { isSharedTaskPeer, isProviderSharePeer } from '@aibert/device-link';
 import {
   captureDataOwnerBroadcastScope,
   isDataOwnerBroadcastScopeCurrent,

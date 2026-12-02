@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { answerKey, askAnswerError } from '@cindy/maker-shared';
-import type { InteractionRequest } from '@cindy/maker-core';
-import type { InteractiveCardSpec } from '@cindy/im';
+import { answerKey, askAnswerError } from '@aibert/maker-shared';
+import type { InteractionRequest } from '@aibert/maker-core';
+import type { InteractiveCardSpec } from '@aibert/im';
 import type { QuestionControls } from '../../maker-ipc/interactionRouter';
 import { imText } from './imText';
 import {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SharedTaskApi, SharedTaskListItem } from '@cindy/device-link';
+import type { SharedTaskApi, SharedTaskListItem } from '@aibert/device-link';
 import { executeSharedTaskAccountCommand } from '../sharedTaskCommands.js';
 
 function listItem(sharedTaskId: string, overrides: Partial<SharedTaskListItem> = {}): SharedTaskListItem {

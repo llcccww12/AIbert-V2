@@ -1,10 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Puzzle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { PluginSessionSource } from '@cindy/maker-shared/mcp-apps';
-import { isSharedTaskPeer } from '@cindy/device-link';
-import { useInstalledGhostByInstance } from '@/cindy-brain/useInstalledGhosts';
-import { useRemoteComposerGhosts } from '@/cindy-brain/useRemoteComposerGhosts';
+import type { PluginSessionSource } from '@aibert/maker-shared/mcp-apps';
+import { isSharedTaskPeer } from '@aibert/device-link';
+import { useInstalledGhostByInstance } from '@/plugin-runtime/useInstalledGhosts';
+import { useRemoteComposerGhosts } from '@/plugin-runtime/useRemoteComposerGhosts';
 import { getDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import type { GhostComposerEntry } from '../../../../shared/ghostComposer';
 

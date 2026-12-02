@@ -3,8 +3,8 @@
  * message. Stored in messages.agent_meta so old DB schema stays unchanged.
  */
 
-import { groupUsageCostRows, normalizeUsageBillingSource, type UsageBillingSource } from '@cindy/maker-shared/usage-cost-details';
-import { normalizeGenerationTrace, type GenerationTrace } from '@cindy/maker-shared/usage-format';
+import { groupUsageCostRows, normalizeUsageBillingSource, type UsageBillingSource } from '@aibert/maker-shared/usage-cost-details';
+import { normalizeGenerationTrace, type GenerationTrace } from '@aibert/maker-shared/usage-format';
 import {
   legacyUsdMoney,
   normalizeRegionalMoney,

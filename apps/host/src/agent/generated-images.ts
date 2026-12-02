@@ -1,11 +1,11 @@
-import type { AgentEvent } from '@cindy/maker-core';
-import { createGeneratedImageStorage } from '../../../desktop/src/main/cindy-media/generatedImageStorageCore.js';
+import type { AgentEvent } from '@aibert/maker-core';
+import { createGeneratedImageStorage } from '../../../desktop/src/main/local-media/generatedImageStorageCore.js';
 import {
   createGeneratedImageDelivery,
   type GeneratedImageDeliveryPlatform,
-} from '../../../desktop/src/main/cindy-media/generatedImageDelivery.js';
-import { setGeneratedImageRecovery } from '../../../desktop/src/main/cindy-media/generatedImageRecovery.js';
-import { readGeneratedImageFile } from '../../../desktop/src/main/cindy-media/generatedImageBytes.js';
+} from '../../../desktop/src/main/local-media/generatedImageDelivery.js';
+import { setGeneratedImageRecovery } from '../../../desktop/src/main/local-media/generatedImageRecovery.js';
+import { readGeneratedImageFile } from '../../../desktop/src/main/local-media/generatedImageBytes.js';
 import { uiText } from '../../../desktop/src/main/uiText.js';
 import { createLogger } from '../../../desktop/src/main/logger.js';
 import { getCurrentDbClientSnapshot } from '../../../desktop/src/main/localDb/client/current.js';

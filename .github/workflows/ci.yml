@@ -513,7 +513,7 @@ jobs:
 
       # 真实进程与 Unix socket 覆盖独立执行一次，不混入日常 unit 或其他分片。
       - name: Run Pi manager integration tests
-        run: pnpm run test:workspaces --tier integration --workspace @cindy/maker-pi-manager
+        run: pnpm run test:workspaces --tier integration --workspace @aibert/maker-pi-manager
 
   # Host's Node tests are outside the Vitest workspace tiers. Exercise its
   # actual loaders, HTTP authorization and worker processes on every desktop OS.
@@ -546,9 +546,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Run Host regressions
-        run: pnpm --filter @cindy/host test
+        run: pnpm --filter @aibert/host test
       - name: Run Host companion integration
-        run: pnpm --filter @cindy/host test:companion-integration
+        run: pnpm --filter @aibert/host test:companion-integration
       # Most acceptance scripts in apps/host/scripts need native engines or a browser and
       # are not run here. Load each one's imports without running it, so a shared desktop
       # module that starts importing Electron fails here rather than on the next manual run.
@@ -563,20 +563,20 @@ jobs:
         working-directory: apps/host
         run: node --import tsx --import ./src/loaders/register-raw.mjs scripts/provider-config.e2e.mjs
       - name: Host acceptance - scheduler runtime
-        run: pnpm --filter @cindy/host test:scheduler
+        run: pnpm --filter @aibert/host test:scheduler
       - name: Host acceptance - IPC route
-        run: pnpm --filter @cindy/host test:ipc-route
+        run: pnpm --filter @aibert/host test:ipc-route
       # Not on Windows: stopping the background Host is refused there (ECONNREFUSED in the
       # final stop), a recorded baseline gap (docs/host/personal-migration-release-table.md).
       - name: Host acceptance - lifecycle
         if: matrix.os != 'windows-latest'
-        run: pnpm --filter @cindy/host test:lifecycle
+        run: pnpm --filter @aibert/host test:lifecycle
       # Types are platform independent: once is enough. A shared desktop body that
       # gains a port wired only in the desktop assembly passes the desktop checks
       # and fails here instead of at runtime in the Host.
       - name: Typecheck Host
         if: matrix.os == 'ubuntu-latest'
-        run: pnpm --filter @cindy/host typecheck
+        run: pnpm --filter @aibert/host typecheck
 
   # 保留原 required check 名 verify；各分组仅允许明确无关时跳过，分类失败或任一必需组失败均阻断。
   verify:

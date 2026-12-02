@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { HostConnectionState } from '@cindy/maker-shared/host-event-stream';
+import type { HostConnectionState } from '@aibert/maker-shared/host-event-stream';
 import { observeHostRecovery } from '@/lib/hostConnectionRecovery';
 
 // Unit: real recovery observer, controllable read completion and fake clocks.

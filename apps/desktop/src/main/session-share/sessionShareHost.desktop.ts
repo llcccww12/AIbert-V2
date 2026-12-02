@@ -1,9 +1,9 @@
 import { BrowserWindow, dialog } from 'electron';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { clearSessionAttention } from '../appBadgeService.js';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending } from '../appSessionState.js';
-import { notifyGhostSessionEvent } from '../cindy-brain/index.js';
-import { captureMediaRefCompensationScope } from '../cindy-media/refCompensationJournal.desktop.js';
+import { notifyGhostSessionEvent } from '../plugin-runtime/index.js';
+import { captureMediaRefCompensationScope } from '../local-media/refCompensationJournal.desktop.js';
 import { getDbClient, tryGetDbClient } from '../localDb/client/current.js';
 import { compactSessionToolResultsBestEffort } from '../localDb/toolResultCompaction.js';
 import { broadcastSessionPatched, captureSessionRecycleScope, requestSessionWorktreeRecycle,

@@ -43,7 +43,7 @@ export async function pickDeferredLibraryPhotos(
   limit: number,
 ): Promise<MobileLocalAttachmentUploadCandidate[] | null> {
   const { requireOptionalNativeModule } = await import('expo-modules-core');
-  const native = requireOptionalNativeModule<DeferredPhotoPicker>('CindyPhotoPicker');
+  const native = requireOptionalNativeModule<DeferredPhotoPicker>('AIbertPhotoPicker');
   // Older native binaries cannot mix videos. Use the existing Expo picker there
   // instead of silently showing a photos-only picker under the combined label.
   if (!native?.pickMedia) return null;

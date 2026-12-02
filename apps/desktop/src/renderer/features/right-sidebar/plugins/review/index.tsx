@@ -13,7 +13,7 @@
  */
 
 import { lazy } from 'react';
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';
 import { FileDiff } from 'lucide-react';
 import type { TFunction } from 'i18next';
 

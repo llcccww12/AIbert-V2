@@ -5,7 +5,7 @@ import { useOptionalConfirmDialog } from '@/components/ui/confirm-dialog-provide
 import {
   answerRemoteCardConfirm, answerRemoteCardModel, claimRemoteCardPrompt,
   getRemoteCardPrompt, routeForPicker, subscribeRemoteCardPrompts, type RemoteCardPrompt,
-} from '@/cindy-brain/ghostCardActions';
+} from '@/plugin-runtime/ghostCardActions';
 import { GhostCardModelSelect } from './GhostCardModelSelect';
 
 /**

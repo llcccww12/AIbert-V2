@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/AppText';
 import { formatShortDateTime } from '@/i18n/dateFormatters';
-import type { VoiceCallRecord } from '@cindy/maker-shared/voice-call-record';
+import type { VoiceCallRecord } from '@aibert/maker-shared/voice-call-record';
 import { fontWeight, iconSize, radius, spacing, textStyles, useThemedStyles, type ThemeColors } from '@/theme';
 import { useFoldableExpandedState } from './expandedBlockMemory';
 import { formatLocalizedSeconds, formatVoiceRecordingTime } from './sessionDurationFormat';

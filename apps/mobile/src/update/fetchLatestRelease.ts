@@ -1,7 +1,7 @@
 // 拉 mobile-update-server 的 `/latest`(整包版本记录)。薄 IO 封装,判定逻辑在 bundleUpdate.ts。
 import { i18n } from '@/i18n';
 import { OTA_SERVER_BASE_URL } from '@/config/env';
-import type { UpdateChannel } from '@cindy/maker-shared/update-channel';
+import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 
 const DEFAULT_TIMEOUT_MS = 8000;
 

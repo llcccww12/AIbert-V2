@@ -19,7 +19,7 @@ vi.mock('@react-native-async-storage/async-storage', () => ({ default: {
   removeItem: async (key: string) => { disk.delete(key); },
 } }));
 import { createMobileChatHistoryStore, clearMobileChatHistoryStore } from '@/chat/chatHistoryStore';
-import type { ChatHistoryState } from '@cindy/maker-shared/chat-history';
+import type { ChatHistoryState } from '@aibert/maker-shared/chat-history';
 const state: ChatHistoryState = { generation: 'a', cursor: '12', metadataDirty: false,
   snapshot: { room: { id: 'room' }, cursor: '12', messages: [] }, pages: { 'limit=100': ['m'] }, messages: { m: { id: 'm', seq: '1', revision: 2, deleted: true } } };
 const store = (owner = 'owner', realm = 'global', endpoint = 'https://chat.example', human = 'human', current = () => true) =>

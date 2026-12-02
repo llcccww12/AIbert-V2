@@ -3,7 +3,7 @@ import {
   prStatusQuery,
   redactSensitiveText,
   type PrIdentity,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 /**
  * PrRefsContext — sidebar 会话列表的 PR 引用 / 状态共享缓存(session-git-pr-context)。
  *

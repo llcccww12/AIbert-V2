@@ -10,7 +10,7 @@
  * must not promise that the new task will use that particular account.
  */
 
-import { isAntigravityProviderId } from '@cindy/maker-shared/branding';
+import { isAntigravityProviderId } from '@aibert/maker-shared/branding';
 import { ANTIGRAVITY_LOGO } from './logos.js';
 import {
   QUOTA_CRIT_REMAINING_PERCENT,
@@ -19,7 +19,7 @@ import {
   resetTimeLevel,
   willLeaveQuotaUnused,
   type QuotaLevel,
-} from '@cindy/maker-shared/quota-level';
+} from '@aibert/maker-shared/quota-level';
 import {
   type MenubarColor,
   type MenubarDetail,
@@ -319,7 +319,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/** The shared quota rule (`@cindy/maker-shared/quota-level`) in the panel's level names. */
+/** The shared quota rule (`@aibert/maker-shared/quota-level`) in the panel's level names. */
 function levelOf(remaining: number): MenubarLevel {
   const level = quotaLevelFromRemaining(remaining);
   return level === 'crit' ? 'error' : level;

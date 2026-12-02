@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { app } from 'electron';
-import type { RemoteHost } from '@cindy/maker-remote-ssh';
+import type { RemoteHost } from '@aibert/maker-remote-ssh';
 
 import {
   renderManagedMcpBlock,
@@ -34,7 +34,7 @@ import { getRemoteMcpBridgeToken } from '../../mcp-integrations/remoteMcpBridgeT
 import { registerAppServer, clearAppServerConfigs } from '../../mcp-apps/runtime.js';
 import { CODEX_ALLOWED_BUILTIN_PLUGIN_IDS_KEY } from '../../mcp-integrations/codexBuiltinToolPolicy.js';
 
-const SERVERS = ['cindy_orca', 'orca_worker_bridge'];
+const SERVERS = ['aibert_orca', 'orca_worker_bridge'];
 
 // Keep this file's real prefs writes out of the shared Electron stub directory.
 // The mock registry survives the app-restart test's resetModules, so both module
@@ -105,7 +105,7 @@ function prefsOf(hostId: string): { remotePort?: number; appliedFingerprint?: st
 describe('renderManagedMcpBlock', () => {
   it('renders one mcp_servers table per server with bridge url and bearer env var', () => {
     const block = renderManagedMcpBlock({ remotePort: 47921, serverNames: SERVERS, tokenFingerprint: 'fp-test' });
-    expect(block).toContain('[mcp_servers.cindy_orca]');
+    expect(block).toContain('[mcp_servers.aibert_orca]');
     expect(block).toContain('url = "http://127.0.0.1:47921/mcp/cindy_orca"');
     expect(block).toContain('[mcp_servers.orca_worker_bridge]');
     expect(block).toContain('url = "http://127.0.0.1:47921/mcp/orca_worker_bridge"');
@@ -178,10 +178,10 @@ describe('mergeManagedMcpBlock', () => {
   it('drops a server removed from the bridge list on next merge', () => {
     const twoServers = renderManagedMcpBlock({ remotePort: 47921, serverNames: SERVERS, tokenFingerprint: 'fp-test' });
     const existing = mergeManagedMcpBlock('', twoServers).next;
-    const oneServer = renderManagedMcpBlock({ remotePort: 47921, serverNames: ['cindy_orca'], tokenFingerprint: 'fp-test' });
+    const oneServer = renderManagedMcpBlock({ remotePort: 47921, serverNames: ['aibert_orca'], tokenFingerprint: 'fp-test' });
     const { next, changed } = mergeManagedMcpBlock(existing, oneServer);
     expect(changed).toBe(true);
-    expect(next).toContain('[mcp_servers.cindy_orca]');
+    expect(next).toContain('[mcp_servers.aibert_orca]');
     expect(next).not.toContain('orca_worker_bridge');
   });
 
@@ -204,11 +204,11 @@ describe('mergeManagedMcpBlock', () => {
     const existing = [
       'model = "gpt-5.5"',
       '',
-      '[mcp_servers.cindy_orca]',
+      '[mcp_servers.aibert_orca]',
       'url = "http://127.0.0.1:11111/mcp/cindy_orca"',
       'startup_timeout_sec = 30',
       '',
-      '[mcp_servers.cindy_orca.advanced]',
+      '[mcp_servers.aibert_orca.advanced]',
       'flag = true',
       '',
       '[history]',
@@ -219,15 +219,15 @@ describe('mergeManagedMcpBlock', () => {
       serverNames: SERVERS,
     });
     expect(changed).toBe(true);
-    expect(strippedUserServers).toEqual(['cindy_orca']);
+    expect(strippedUserServers).toEqual(['aibert_orca']);
     expect(next).not.toContain('11111');
     // 用户段与其子表都被剥掉, 其他 table 保留。
-    expect(next).not.toContain('[mcp_servers.cindy_orca.advanced]');
+    expect(next).not.toContain('[mcp_servers.aibert_orca.advanced]');
     expect(next).not.toContain('flag = true');
     expect(next).toContain('[history]');
     expect(next).toContain('model = "gpt-5.5"');
     // managed 段恰好一次。
-    expect(next.match(/\[mcp_servers\.cindy_orca\]/g)).toHaveLength(1);
+    expect(next.match(/\[mcp_servers\.aibert_orca\]/g)).toHaveLength(1);
   });
 
   it('keeps user-defined blocks for unmanaged servers untouched', () => {
@@ -245,23 +245,23 @@ describe('mergeManagedMcpBlock', () => {
   });
 
   it('strips TOML-variant user headers (trailing comment / quoted key / array-of-tables)', () => {
-    // P1 回归:`[mcp_servers.cindy_orca] # note`、`[mcp_servers."cindy_orca"]`、
-    // `[[mcp_servers.cindy_orca]]` 都是 TOML 合法形态, 漏剥会跟 managed 段
+    // P1 回归:`[mcp_servers.aibert_orca] # note`、`[mcp_servers."aibert_orca"]`、
+    // `[[mcp_servers.aibert_orca]]` 都是 TOML 合法形态, 漏剥会跟 managed 段
     // 形成重复定义, codex config 解析失败。
     const variants = [
-      '[mcp_servers.cindy_orca] # trailing note',
-      '[mcp_servers."cindy_orca"]',
-      "[[mcp_servers.cindy_orca]]",
+      '[mcp_servers.aibert_orca] # trailing note',
+      '[mcp_servers."aibert_orca"]',
+      "[[mcp_servers.aibert_orca]]",
     ];
     for (const header of variants) {
       const existing = `${header}\nurl = "http://127.0.0.1:11111/mcp/x"\n`;
       const { next, strippedUserServers } = mergeManagedMcpBlock(existing, block, {
         serverNames: SERVERS,
       });
-      expect(strippedUserServers).toEqual(['cindy_orca']);
+      expect(strippedUserServers).toEqual(['aibert_orca']);
       expect(next).not.toContain('11111');
       // managed 段的 table 恰好出现一次。
-      expect(next.match(/\[mcp_servers\.cindy_orca\]/g)).toHaveLength(1);
+      expect(next.match(/\[mcp_servers\.aibert_orca\]/g)).toHaveLength(1);
     }
   });
 
@@ -269,7 +269,7 @@ describe('mergeManagedMcpBlock', () => {
     // P1 回归:边界判定必须按 header 形态, 用户 table 的多行字符串内容里
     // 以 `[` 开头但形态不符的行不得提前结束剥离。
     const existing = [
-      '[mcp_servers.cindy_orca]',
+      '[mcp_servers.aibert_orca]',
       'instructions = """',
       '[not a header, no closing bracket',
       'still inside the string"',
@@ -282,7 +282,7 @@ describe('mergeManagedMcpBlock', () => {
     const { next, strippedUserServers } = mergeManagedMcpBlock(existing, block, {
       serverNames: SERVERS,
     });
-    expect(strippedUserServers).toEqual(['cindy_orca']);
+    expect(strippedUserServers).toEqual(['aibert_orca']);
     // 字符串内容行与用户 key 都随 table 剥掉; [history] 保留。
     expect(next).not.toContain('not a header');
     expect(next).not.toContain('11111');
@@ -295,7 +295,7 @@ describe('mergeManagedMcpBlock', () => {
     // 残留形态行, 遇到用户内容即停。
     const existing = [
       '# >>> cindy-remote-mcp (managed, do not edit) >>>',
-      '[mcp_servers.cindy_orca]',
+      '[mcp_servers.aibert_orca]',
       'url = "http://127.0.0.1:47921/mcp/cindy_orca"',
       '',
       '[history]',
@@ -322,7 +322,7 @@ describe('mergeManagedMcpBlock', () => {
 });
 
 describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
-  const HELPER_SERVERS = ['cindy_orca', 'cindy_helper'];
+  const HELPER_SERVERS = ['aibert_orca', 'aibert_helper'];
   const block = renderManagedMcpBlock({ remotePort: 47921, serverNames: HELPER_SERVERS, tokenFingerprint: 'fp-new' });
   const BEGIN = '# >>> cindy-remote-mcp (managed, do not edit) >>>';
   const END = '# <<< cindy-remote-mcp <<<';
@@ -351,11 +351,11 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
   const legacyManaged = (orphanCopies: number): string[] => [
     BEGIN,
     '# cindy-token-fingerprint: fp-old',
-    '[mcp_servers.cindy_orca]',
+    '[mcp_servers.aibert_orca]',
     'url = "http://127.0.0.1:47000/mcp/cindy_orca"',
     'bearer_token_env_var = "LIZI_MCP_TOKEN"',
     '',
-    '[mcp_servers.cindy_helper]',
+    '[mcp_servers.aibert_helper]',
     'url = "http://127.0.0.1:47000/mcp/cindy_helper"',
     'bearer_token_env_var = "LIZI_MCP_TOKEN"',
     END,
@@ -372,9 +372,9 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
     expect(parsed.projects['/home/u/repo'].trust_level).toBe('trusted');
     expect(parsed.mcp_servers.my_custom.url).toBe('http://127.0.0.1:22222/mcp/my_custom');
     expect(parsed.history.persistence).toBe('save-all');
-    expect(parsed.mcp_servers.cindy_helper.enabled).toBe(false);
-    expect(parsed.mcp_servers.cindy_helper.startup_timeout_sec).toBe(600);
-    expect(parsed.mcp_servers.cindy_orca.url).toBe('http://127.0.0.1:47921/mcp/cindy_orca');
+    expect(parsed.mcp_servers.aibert_helper.enabled).toBe(false);
+    expect(parsed.mcp_servers.aibert_helper.startup_timeout_sec).toBe(600);
+    expect(parsed.mcp_servers.aibert_orca.url).toBe('http://127.0.0.1:47921/mcp/cindy_orca');
     return parsed;
   };
 
@@ -398,11 +398,11 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
     ]).flat(),
     BEGIN,
     '# cindy-token-fingerprint: fp-old',
-    '[mcp_servers.cindy_orca]',
+    '[mcp_servers.aibert_orca]',
     'url = "http://127.0.0.1:47000/mcp/cindy_orca"',
     'bearer_token_env_var = "LIZI_MCP_TOKEN"',
     '',
-    '[mcp_servers.cindy_helper]',
+    '[mcp_servers.aibert_helper]',
     'url = "http://127.0.0.1:47000/mcp/cindy_helper"',
     'bearer_token_env_var = "LIZI_MCP_TOKEN"',
     'enabled = false',
@@ -427,7 +427,7 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
       // The orphan groups never belonged to the project table; none of them may survive there.
       expect(parsed.projects['/home/u/repo'].enabled, `refresh ${refresh}`).toBeUndefined();
       expect(parsed.projects['/home/u/repo'].startup_timeout_sec, `refresh ${refresh}`).toBeUndefined();
-      expect(parsed.mcp_servers.cindy_helper.enabled).toBe(false);
+      expect(parsed.mcp_servers.aibert_helper.enabled).toBe(false);
       expect(next.match(/# >>> cindy-remote-mcp/g), `refresh ${refresh}`).toHaveLength(1);
       config = next;
     }
@@ -446,7 +446,7 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
       '',
       BEGIN,
       '# cindy-token-fingerprint: fp-old',
-      '[mcp_servers.cindy_orca]',
+      '[mcp_servers.aibert_orca]',
       'url = "http://127.0.0.1:47000/mcp/cindy_orca"',
       'bearer_token_env_var = "LIZI_MCP_TOKEN"',
       END,
@@ -464,7 +464,7 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
     for (let refresh = 0; refresh < 5; refresh += 1) {
       const { next } = mergeManagedMcpBlock(config, block, { serverNames: HELPER_SERVERS });
       expect(() => parseToml(next), `refresh ${refresh}`).not.toThrow();
-      expect(next.match(/\[mcp_servers\.cindy_helper\]/g), `refresh ${refresh}`).toHaveLength(1);
+      expect(next.match(/\[mcp_servers\.aibert_helper\]/g), `refresh ${refresh}`).toHaveLength(1);
       expect(next.match(/# >>> cindy-remote-mcp/g), `refresh ${refresh}`).toHaveLength(1);
       expect(outsideManaged(next), `refresh ${refresh}`).not.toMatch(helperScalar);
       expectUserConfigKept(next);
@@ -482,7 +482,7 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
     expect(changed).toBe(true);
     expect(strippedUserServers).toEqual([]);
     expect(() => parseToml(next)).not.toThrow();
-    expect(next.match(/\[mcp_servers\.cindy_helper\]/g)).toHaveLength(1);
+    expect(next.match(/\[mcp_servers\.aibert_helper\]/g)).toHaveLength(1);
     expect(outsideManaged(next)).not.toMatch(helperScalar);
     expectUserConfigKept(next);
   });
@@ -494,7 +494,7 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
       ...USER_LINES,
       BEGIN,
       '# cindy-token-fingerprint: fp-old',
-      '[mcp_servers.cindy_helper]',
+      '[mcp_servers.aibert_helper]',
       'url = "http://127.0.0.1:47000/mcp/cindy_helper"',
       'bearer_token_env_var = "LIZI_MCP_TOKEN"',
       'enabled = false',
@@ -505,7 +505,7 @@ describe('mergeManagedMcpBlock helper-scalar residue (#4776)', () => {
     const { next } = mergeManagedMcpBlock(interrupted, block, { serverNames: HELPER_SERVERS });
     expect(() => parseToml(next)).not.toThrow();
     expect(outsideManaged(next)).not.toMatch(helperScalar);
-    expect(next.match(/\[mcp_servers\.cindy_helper\]/g)).toHaveLength(1);
+    expect(next.match(/\[mcp_servers\.aibert_helper\]/g)).toHaveLength(1);
     expectUserConfigKept(next);
   });
 
@@ -682,7 +682,7 @@ describe('ensureRemoteCodexMcpBridge live-turn defer', () => {
     expect(writeCmd!.match(/[A-Za-z0-9+/=]{40,}/g)).toBeNull();
     // payload 确实经 stdin 送达且内容正确。
     const written = decodeWrittenConfig(inputs);
-    expect(written).toContain('[mcp_servers.cindy_orca]');
+    expect(written).toContain('[mcp_servers.aibert_orca]');
   });
 });
 
@@ -745,14 +745,14 @@ describe('ensureRemoteCodexMcpBridge bootstrap retry', () => {
 
 describe('ensureRemoteCodexMcpBridge server whitelist', () => {
   it('writes only collab whitelist servers into the remote managed block', async () => {
-    // review P1 回归:bridge 上还挂着 cindy_memory / cindy_ssh 等 in-process
+    // review P1 回归:bridge 上还挂着 aibert_memory / aibert_ssh 等 in-process
     // provider — 全量写进远端 daemon config 会让远端 session 获得本机 MCP
-    // 能力, 越出协同边界。远端只注入 cindy_orca / orca_worker_bridge。
+    // 能力, 越出协同边界。远端只注入 aibert_orca / orca_worker_bridge。
     const { host, execCmds, inputs } = fakeHost('host-whitelist', '');
     const result = await ensureRemoteCodexMcpBridge(host, {
       ensureBridgeStarted: async () => ({
         port: 38080,
-        serverNames: ['cindy_orca', 'cindy_memory', 'orca_worker_bridge', 'cindy_ssh'],
+        serverNames: ['aibert_orca', 'aibert_memory', 'orca_worker_bridge', 'aibert_ssh'],
         bridgeInstanceId: 'bridge-1',
       }),
       hasLiveTurnOnHost: () => false,
@@ -760,20 +760,20 @@ describe('ensureRemoteCodexMcpBridge server whitelist', () => {
     expect(result.ok).toBe(true);
     const written = decodeWrittenConfig(inputs);
     expect(written).not.toBeNull();
-    expect(written).toContain('[mcp_servers.cindy_orca]');
+    expect(written).toContain('[mcp_servers.aibert_orca]');
     expect(written).toContain('[mcp_servers.orca_worker_bridge]');
-    expect(written).not.toContain('cindy_memory');
-    expect(written).not.toContain('cindy_ssh');
+    expect(written).not.toContain('aibert_memory');
+    expect(written).not.toContain('aibert_ssh');
   });
 
-  it('adds cindy_memory to the managed block when Maker Memory is globally enabled', async () => {
-    // Maker Memory 开启时远端 daemon config 一并注入 cindy_memory (记忆读写
-    // 经 bridge 回本机 store);cindy_ssh 等其余 in-process server 仍不放行。
+  it('adds aibert_memory to the managed block when Maker Memory is globally enabled', async () => {
+    // Maker Memory 开启时远端 daemon config 一并注入 aibert_memory (记忆读写
+    // 经 bridge 回本机 store);aibert_ssh 等其余 in-process server 仍不放行。
     const { host, inputs } = fakeHost('host-memory-on', '');
     const result = await ensureRemoteCodexMcpBridge(host, {
       ensureBridgeStarted: async () => ({
         port: 38080,
-        serverNames: ['cindy_orca', 'cindy_memory', 'orca_worker_bridge', 'cindy_ssh'],
+        serverNames: ['aibert_orca', 'aibert_memory', 'orca_worker_bridge', 'aibert_ssh'],
         bridgeInstanceId: 'bridge-1',
       }),
       hasLiveTurnOnHost: () => false,
@@ -782,17 +782,17 @@ describe('ensureRemoteCodexMcpBridge server whitelist', () => {
     expect(result.ok).toBe(true);
     const written = decodeWrittenConfig(inputs);
     expect(written).not.toBeNull();
-    expect(written).toContain('[mcp_servers.cindy_orca]');
-    expect(written).toContain('[mcp_servers.cindy_memory]');
-    expect(written).not.toContain('cindy_ssh');
+    expect(written).toContain('[mcp_servers.aibert_orca]');
+    expect(written).toContain('[mcp_servers.aibert_memory]');
+    expect(written).not.toContain('aibert_ssh');
   });
 
-  it('keeps cindy_memory injected when collab is disabled but Maker Memory stays on', async () => {
+  it('keeps aibert_memory injected when collab is disabled but Maker Memory stays on', async () => {
     const { host, inputs } = fakeHost('host-memory-only', '');
     const result = await ensureRemoteCodexMcpBridge(host, {
       ensureBridgeStarted: async () => ({
         port: 38080,
-        serverNames: ['cindy_orca', 'cindy_memory', 'orca_worker_bridge'],
+        serverNames: ['aibert_orca', 'aibert_memory', 'orca_worker_bridge'],
         bridgeInstanceId: 'bridge-1',
       }),
       hasLiveTurnOnHost: () => false,
@@ -802,17 +802,17 @@ describe('ensureRemoteCodexMcpBridge server whitelist', () => {
     expect(result.ok).toBe(true);
     const written = decodeWrittenConfig(inputs);
     expect(written).not.toBeNull();
-    expect(written).toContain('[mcp_servers.cindy_memory]');
-    expect(written).not.toContain('[mcp_servers.cindy_orca]');
+    expect(written).toContain('[mcp_servers.aibert_memory]');
+    expect(written).not.toContain('[mcp_servers.aibert_orca]');
     expect(written).not.toContain('[mcp_servers.orca_worker_bridge]');
   });
 
   it('is a no-op success when the bridge exposes no whitelist server and nothing was ever injected', async () => {
-    // collab plugin 禁用 → bridge 上没有 cindy_orca;远端 config 本来就没
+    // collab plugin 禁用 → bridge 上没有 aibert_orca;远端 config 本来就没
     // 注入过 → merge('') 无漂移:不写 config, 不重启 daemon。
     const { host, execCmds } = fakeHost('host-no-whitelist', '');
     const result = await ensureRemoteCodexMcpBridge(host, {
-      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['cindy_memory'], bridgeInstanceId: 'bridge-1' }),
+      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['aibert_memory'], bridgeInstanceId: 'bridge-1' }),
       hasLiveTurnOnHost: () => false,
     });
     expect(result.ok).toBe(true);
@@ -829,7 +829,7 @@ describe('ensureRemoteCodexMcpBridge server whitelist', () => {
     const existing = `model = "gpt-5.5"\n\n${stale}\n`;
     const { host, execCmds, inputs } = fakeHost('host-cleanup', existing);
     const result = await ensureRemoteCodexMcpBridge(host, {
-      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['cindy_memory'], bridgeInstanceId: 'bridge-1' }),
+      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['aibert_memory'], bridgeInstanceId: 'bridge-1' }),
       hasLiveTurnOnHost: () => false,
     });
     expect(result.ok).toBe(true);
@@ -994,7 +994,7 @@ describe('ensureRemoteCodexMcpBridge drift self-heal (appliedFingerprint)', () =
     const stale = renderManagedMcpBlock({ remotePort: 47925, serverNames: SERVERS, tokenFingerprint: 'fp-old' });
     const { host, execCmds } = fakeHost('host-cleanup-quiet', `model = "gpt-5.5"\n\n${stale}\n`);
     const result = await ensureRemoteCodexMcpBridge(host, {
-      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['cindy_memory'], bridgeInstanceId: 'bridge-1' }),
+      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['aibert_memory'], bridgeInstanceId: 'bridge-1' }),
       hasLiveTurnOnHost: () => false,
     });
     expect(result.ok).toBe(true);
@@ -1015,7 +1015,7 @@ describe('ensureRemoteCodexMcpBridge drift self-heal (appliedFingerprint)', () =
       }),
     } as unknown as RemoteHost;
     const second = await ensureRemoteCodexMcpBridge(host2, {
-      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['cindy_memory'], bridgeInstanceId: 'bridge-1' }),
+      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['aibert_memory'], bridgeInstanceId: 'bridge-1' }),
       hasLiveTurnOnHost: () => false,
     });
     expect(second.ok).toBe(true);
@@ -1027,7 +1027,7 @@ describe('daemon restarted outside MCP bootstrap', () => {
   // Remote auth sync / agent-proxy reconcile stop the daemon via
   // killRemoteCodexDaemon; the transport restarts it without LIZI_MCP_TOKEN.
   // The next ensure must re-bootstrap with the token instead of trusting the
-  // applied fingerprint of the killed daemon (cindy_helper "token is not set").
+  // applied fingerprint of the killed daemon (aibert_helper "token is not set").
   it('re-bootstraps with the MCP token after killRemoteCodexDaemon', async () => {
     let configContent = '';
     const execCmds: string[] = [];
@@ -1487,7 +1487,7 @@ describe('codex-connector R20 regressions', () => {
       },
     } as unknown as RemoteHost;
     const deps = {
-      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['cindy_memory'], bridgeInstanceId: 'bridge-1' }),
+      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['aibert_memory'], bridgeInstanceId: 'bridge-1' }),
       hasLiveTurnOnHost: () => false,
     };
 
@@ -1537,7 +1537,7 @@ describe('codex-connector R20 regressions', () => {
   });
 
   it('strips the managed block and rebootstraps when collab is globally disabled (R20 P2)', async () => {
-    // provider 层为工具面稳定在 collab 禁用时仍注册 cindy_orca — bridge
+    // provider 层为工具面稳定在 collab 禁用时仍注册 aibert_orca — bridge
     // 名单不反映开关, 远端注入必须以全局闸门为准: 禁用即清理。
     const stale = renderManagedMcpBlock({ remotePort: 47921, serverNames: SERVERS, tokenFingerprint: 'fp-old' });
     let configContent = `model = "gpt-5.5"\n\n${stale}\n`;
@@ -1603,7 +1603,7 @@ describe('codex-connector R21 regressions', () => {
       },
     } as unknown as RemoteHost;
     const deps = (live: boolean) => ({
-      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['cindy_memory'], bridgeInstanceId: 'bridge-1' }),
+      ensureBridgeStarted: async () => ({ port: 38080, serverNames: ['aibert_memory'], bridgeInstanceId: 'bridge-1' }),
       hasLiveTurnOnHost: () => live,
     });
 
@@ -1754,7 +1754,7 @@ describe('hasPendingRemoteMcpDrift (R23 P1 lightweight live-send gate)', () => {
       bridgeInstanceId: 'bridge-1',
     };
     expect(hasPendingRemoteMcpDrift('host-drift-memory', { ...opts, makerMemoryEnabled: false })).toBe(false);
-    // 用户打开 Maker Memory → desired 集合多出 cindy_memory → 判 drift。
+    // 用户打开 Maker Memory → desired 集合多出 aibert_memory → 判 drift。
     expect(hasPendingRemoteMcpDrift('host-drift-memory', { ...opts, makerMemoryEnabled: true })).toBe(true);
   });
 });
@@ -1849,7 +1849,7 @@ describe('codex-connector R27 regressions', () => {
 
 describe('remote helper transport', () => {
   const helperConfigOpts = {
-    bridgeInstanceId: 'helper-bridge', serverNames: ['cindy_helper'],
+    bridgeInstanceId: 'helper-bridge', serverNames: ['aibert_helper'],
     collabEnabled: false, makerMemoryEnabled: false,
   };
 
@@ -1857,22 +1857,22 @@ describe('remote helper transport', () => {
   it('keeps the shared helper disabled and enables a bound ordinary thread with collab and memory off', async () => {
     const { host, inputs } = fakeHost('host-helper-only', '');
     const ensured = await ensureRemoteCodexMcpBridge(host, {
-      ensureBridgeStarted: async () => ({ port: 38991, serverNames: ['cindy_helper'], bridgeInstanceId: 'helper-bridge' }),
+      ensureBridgeStarted: async () => ({ port: 38991, serverNames: ['aibert_helper'], bridgeInstanceId: 'helper-bridge' }),
       isCollabEnabled: () => false, isMakerMemoryEnabled: () => false,
     });
     expect(ensured.ok).toBe(true);
-    expect(decodeWrittenConfig(inputs)).toContain('[mcp_servers.cindy_helper]');
+    expect(decodeWrittenConfig(inputs)).toContain('[mcp_servers.aibert_helper]');
     expect(decodeWrittenConfig(inputs)).toContain('enabled = false');
     const config = buildRemoteCodexSessionMcpConfig(host.id, 'bot-instance', helperConfigOpts);
     expect(config).toMatchObject({
-      'mcp_servers.cindy_helper.url': 'http://127.0.0.1:47921/mcp/cindy_helper?instance=bot-instance',
-      'mcp_servers.cindy_helper.bearer_token_env_var': 'LIZI_MCP_TOKEN',
-      'mcp_servers.cindy_helper.enabled': true,
+      'mcp_servers.aibert_helper.url': 'http://127.0.0.1:47921/mcp/cindy_helper?instance=bot-instance',
+      'mcp_servers.aibert_helper.bearer_token_env_var': 'LIZI_MCP_TOKEN',
+      'mcp_servers.aibert_helper.enabled': true,
     });
     expect(buildRemoteCodexSessionMcpConfig(host.id, '', helperConfigOpts)).toEqual({});
     expect(buildRemoteCodexSessionMcpConfig(host.id, 'bot-instance', {
-      ...helperConfigOpts, vendorOptions: { __cindyDisabledBuiltinPluginIds: ['xdt_helper'] },
-    })['mcp_servers.cindy_helper.enabled']).toBe(false);
+      ...helperConfigOpts, vendorOptions: { __aibertDisabledBuiltinPluginIds: ['xdt_helper'] },
+    })['mcp_servers.aibert_helper.enabled']).toBe(false);
     expect(buildRemoteCodexSessionMcpConfig('missing-host', 'bot-instance', helperConfigOpts)).toEqual({});
     expect(buildRemoteCodexSessionMcpConfig(host.id, 'bot-instance', { ...helperConfigOpts, serverNames: [] })).toEqual({});
     expect(hasPendingRemoteMcpDrift(host.id, {
@@ -1884,7 +1884,7 @@ describe('remote helper transport', () => {
   it.each(['first-injection', 'helper-added', 'token', 'bridge'] as const)(
     'withholds the helper during deferred %s and exposes it after bootstrap', async (drift) => {
       const { host, execCmds } = fakeHost(`host-helper-deferred-${drift}`, '');
-      const bridge = { port: 38991, serverNames: [...SERVERS, 'cindy_helper'], bridgeInstanceId: 'helper-bridge' };
+      const bridge = { port: 38991, serverNames: [...SERVERS, 'aibert_helper'], bridgeInstanceId: 'helper-bridge' };
       const opts = () => ({ ...bridge, collabEnabled: true, makerMemoryEnabled: false });
       const deps = (live: boolean) => ({
         ensureBridgeStarted: async () => bridge,
@@ -1895,7 +1895,7 @@ describe('remote helper transport', () => {
           if (drift === 'helper-added') bridge.serverNames = [...SERVERS];
           expect((await ensureRemoteCodexMcpBridge(host, deps(false))).ok).toBe(true);
         }
-        bridge.serverNames = [...SERVERS, 'cindy_helper'];
+        bridge.serverNames = [...SERVERS, 'aibert_helper'];
         if (drift === 'token') vi.mocked(getRemoteMcpBridgeToken).mockReturnValue('test-rotated-token');
         if (drift === 'bridge') bridge.bridgeInstanceId = 'helper-bridge-next';
         // Check both before and after ensure: a stale persisted fingerprint must
@@ -1910,7 +1910,7 @@ describe('remote helper transport', () => {
         expect(await ensureRemoteCodexMcpBridge(host, deps(false)))
           .toMatchObject({ ok: true, daemonRebootstrapped: true });
         expect(buildRemoteCodexSessionMcpConfig(host.id, 'bot-instance', opts()))
-          .toHaveProperty('mcp_servers.cindy_helper.url', 'http://127.0.0.1:47921/mcp/cindy_helper?instance=bot-instance');
+          .toHaveProperty('mcp_servers.aibert_helper.url', 'http://127.0.0.1:47921/mcp/cindy_helper?instance=bot-instance');
       } finally {
         vi.mocked(getRemoteMcpBridgeToken).mockReturnValue('test-persistent-token');
       }
@@ -1929,7 +1929,7 @@ describe('remote App transports', () => {
     registerAppServer('example', () => ({ id: 'example', url: 'https://example.invalid/mcp', transport: 'http' }));
     try {
       const { host, inputs } = fakeHost(`host-app-${helper}`, '');
-      const serverNames = ['example', ...(helper ? ['cindy_helper'] : [])];
+      const serverNames = ['example', ...(helper ? ['aibert_helper'] : [])];
       expect(await ensureRemoteCodexMcpBridge(host, {
         ensureBridgeStarted: async () => ({ port: 38991, serverNames, bridgeInstanceId: 'app-bridge' }),
         isCollabEnabled: () => false, isMakerMemoryEnabled: () => false,
@@ -1949,7 +1949,7 @@ describe('remote App transports', () => {
       vendorOptions.cindyRuntimeMcpServerNames = ['example'];
       expect(buildRemoteCodexSessionMcpConfig(host.id, 'bot-instance', { ...opts, vendorOptions }))
         .toHaveProperty('mcp_servers.example.enabled', true);
-      if (helper) expect(ordinary['mcp_servers.cindy_helper.enabled']).toBe(true);
+      if (helper) expect(ordinary['mcp_servers.aibert_helper.enabled']).toBe(true);
     } finally { clearAppServerConfigs(); }
   });
 });

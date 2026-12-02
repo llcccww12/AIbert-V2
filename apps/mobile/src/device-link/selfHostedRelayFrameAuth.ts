@@ -3,7 +3,7 @@
  * 发出和收到的对端消息都核对设备身份。未经认证的审批文案不能分发给 UI，
  * 否则用户可能在被替换的文案上批准真实的危险请求。
  */
-import { fetchRelayCertificates, RelayFrameAuthenticator, type DeviceLinkFrameAuth } from '@cindy/device-link';
+import { fetchRelayCertificates, RelayFrameAuthenticator, type DeviceLinkFrameAuth } from '@aibert/device-link';
 
 import { mobileDebugLog } from '@/debug/mobileDebugLog';
 

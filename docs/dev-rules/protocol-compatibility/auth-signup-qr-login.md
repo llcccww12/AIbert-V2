@@ -24,7 +24,7 @@
 - **跨版本**：二维码里带电脑的 `region`。与手机安装的版本不同时，手机先询问是否切换，同意后直接向
   电脑所在区域 `claim` / `poll`，登录态区域随之切换；两区之间只传随机 id、摘要与区域标识，不传
   邮箱、手机号或令牌。用户同意切换前不向另一区域发请求。
-- **二维码内容**：`<官网下载页>?cindy_login=<base64url(JSON)>`（`v/k/r/i/t/n/p` 短字段，`k` 固定为
+- **二维码内容**：`<官网下载页>?aibert_login=<base64url(JSON)>`（`v/k/r/i/t/n/p` 短字段，`k` 固定为
   `"h"`，见 `qrLoginPayload.ts`）。系统相机扫码直接打开下载页；Cindy App 内扫码只认带该参数的链接。
   新增字段只能追加且可选，解码端对未知字段忽略、对缺失必填字段或未知 `k` 返回 `null`。
 - **发布顺序**：服务端（[xindong/cindy-server#1690](https://github.com/xindong/cindy-server/pull/1690)）

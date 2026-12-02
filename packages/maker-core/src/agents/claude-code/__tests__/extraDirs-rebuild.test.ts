@@ -254,7 +254,7 @@ describe('Claude extraDirs mid-session rebuild', () => {
       await fs.writeFile(path.join(managedDir, 'SKILL.md'), '---\nname: demo\ndescription: Fixture\n---\nBody');
       deps.getManagedSkills = vi.fn(async () => await fs.stat(managedDir).then(() => [{
         kind: 'agent-skill' as const, name: 'demo', source: 'skill' as const,
-        path: path.join(managedDir, 'SKILL.md'), claudeCommandName: 'cindy-plugin-example:demo',
+        path: path.join(managedDir, 'SKILL.md'), claudeCommandName: 'aibert-plugin-example:demo',
       }]).catch(() => []));
     }
     const agent = new ClaudeCodeAgent(deps);

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { DeviceLinkError, type InvokeResultPayload } from '@cindy/device-link';
+import { DeviceLinkError, type InvokeResultPayload } from '@aibert/device-link';
 import { captureTaskActionDeliveryGuard } from './taskActionAuthorization.js';
 
 export class RemoteTaskActionSourceControlDisabled extends Error {}

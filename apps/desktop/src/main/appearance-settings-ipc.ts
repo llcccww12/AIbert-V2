@@ -37,7 +37,7 @@ import {
 import { parseThemeSelection } from '../shared/appearanceDefinition.js';
 import { APPEARANCE_RESET_FIELDS, appearanceResetPatch } from './appearance/definition.js';
 import { applyDockIcon } from './app-icon.js';
-import { pluginAppearanceRevision } from './cindy-brain/pluginAppearanceRevision.js';
+import { pluginAppearanceRevision } from './plugin-runtime/pluginAppearanceRevision.js';
 import { LOCAL_THEME_SUFFIX } from '../shared/local-themes.js';
 
 export { writeAppearanceSettingsPatch } from './appearance-settings-store.js';

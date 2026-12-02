@@ -11,8 +11,8 @@ import { SafeAreaProvider, SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { openBrowserAsync } from 'expo-web-browser';
-import type { BotGroupAttachment } from '@cindy/maker-shared/botGroupChat';
-import { extractRemoteFileExt, isHtmlFilePreviewCandidate, remoteFilePreviewKind } from '@cindy/maker-shared/file-preview';
+import type { BotGroupAttachment } from '@aibert/maker-shared/botGroupChat';
+import { extractRemoteFileExt, isHtmlFilePreviewCandidate, remoteFilePreviewKind } from '@aibert/maker-shared/file-preview';
 import { Text } from '@/components/AppText';
 import * as Sharing from "expo-sharing";
 import { File } from "expo-file-system";

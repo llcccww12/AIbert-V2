@@ -1,11 +1,11 @@
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import {
   CINDY_LEARN_NAME,
   CINDY_SKILL_CREATOR_NAME,
   CINDY_PLUGIN_CREATOR_NAME,
   CINDY_THEME_CREATOR_NAME,
   isCindyBuiltInSkillMetadata,
-} from '../../../../shared/cindyBuiltInSkills';
+} from '../../../../shared/builtInSkillIdentity';
 
 export const SKILL_CREATOR_DESCRIPTION_KEY = 'skillhub.builtIn.skillCreator.description' as const;
 export const LEARN_DESCRIPTION_KEY = 'skillhub.builtIn.learn.description' as const;

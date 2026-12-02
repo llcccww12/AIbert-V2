@@ -13,7 +13,7 @@
 import fs from 'node:fs/promises';
 import crypto from 'node:crypto';
 import path from 'node:path';
-import type { Recipe, SiteGuide } from '@cindy/mcps';
+import type { Recipe, SiteGuide } from '@aibert/mcps';
 
 import { createLogger } from '../logger.js';
 import { atomicWriteFileSync } from '../utils/atomicWriteFile.js';

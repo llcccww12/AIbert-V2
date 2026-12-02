@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { MOBILE_ALBERT_BRAND } from '@/config/branding';
+import { MOBILE_SOURCE_PREVIEW } from '@/config/branding';
 import {
   clearTapdbUser as clearNativeTapdbUser,
   initializeTapdb,
@@ -28,10 +28,10 @@ interface SelfHostTapdbConfig {
 }
 
 function selfHostTapdbConfig(): SelfHostTapdbConfig {
-  const cindy = Constants.expoConfig?.extra?.cindy as
+  const appConfig = Constants.expoConfig?.extra?.aibert as
     | { tapdb?: SelfHostTapdbConfig }
     | undefined;
-  return cindy?.tapdb ?? {};
+  return appConfig?.tapdb ?? {};
 }
 
 /**
@@ -43,7 +43,7 @@ function selfHostTapdbConfig(): SelfHostTapdbConfig {
  * 这个结果——用户在登录页同意后会再调一次,那一次才真正 init。
  */
 export function initMobileTapdb(): Promise<MobileTapdbInitStatus> {
-  if (MOBILE_ALBERT_BRAND) return Promise.resolve({ ok: false, reason: 'missing_config' });
+  if (MOBILE_SOURCE_PREVIEW) return Promise.resolve({ ok: false, reason: 'missing_config' });
   if (initPromise) return initPromise;
 
   return hydrateAnalyticsConsent().then(() => {

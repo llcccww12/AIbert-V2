@@ -268,10 +268,10 @@ describe('group window storage guardrails', () => {
     });
 
     await expect(assemble(false)).resolves.toMatchObject({
-      prefix: expect.not.stringContaining('cindy_group_history'),
+      prefix: expect.not.stringContaining('aibert_group_history'),
     });
     await expect(assemble(true)).resolves.toMatchObject({
-      prefix: expect.stringContaining('cindy_group_history'),
+      prefix: expect.stringContaining('aibert_group_history'),
     });
   });
 

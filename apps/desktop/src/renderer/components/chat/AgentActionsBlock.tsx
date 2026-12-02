@@ -30,7 +30,7 @@
 import { useCallback, useMemo } from 'react';
 import { Bot, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { getCollapsibleCollabWaitKey } from '@cindy/maker-shared';
+import { getCollapsibleCollabWaitKey } from '@aibert/maker-shared';
 
 import { cn } from '@/lib/utils';
 import { Collapse } from '@/components/ui/collapse';
@@ -43,7 +43,7 @@ import {
 import { useExpandedBlockMemory } from '@/hooks/useExpandedBlockMemory';
 
 import { AgentActionRow } from './AgentActionRow';
-import type { PluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import type { PluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 
 export interface AgentActionsBlockProps {
   pluginUi: PluginUiMessageCandidates;

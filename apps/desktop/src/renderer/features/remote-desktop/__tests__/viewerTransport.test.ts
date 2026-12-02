@@ -17,7 +17,7 @@ vi.mock('@/lib/logger', () => ({
     fatal: vi.fn(),
   }),
 }));
-vi.mock('@cindy/maker-shared/remote-desktop-viewer', () => ({
+vi.mock('@aibert/maker-shared/remote-desktop-viewer', () => ({
   mountRemoteDesktopViewer: (_root: HTMLElement, post: typeof runtime.post) => {
     runtime.post = post;
     return { receive: vi.fn(), dispose: vi.fn() };

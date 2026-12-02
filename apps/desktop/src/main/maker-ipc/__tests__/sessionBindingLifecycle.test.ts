@@ -3,7 +3,7 @@ import {
   type AgentEvent,
   type AgentSessionHandle,
   type SessionStatusListener,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import {

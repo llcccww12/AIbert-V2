@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { BUNDLED_CATALOG, buildUserProvider, type Catalog } from '@cindy/model-providers';
+import { BUNDLED_CATALOG, buildUserProvider, type Catalog } from '@aibert/model-providers';
 import { expect, it, onTestFinished, vi } from 'vitest';
 
 const fixture = vi.hoisted(() => ({ upstream: '', catalog: undefined as Catalog | undefined }));

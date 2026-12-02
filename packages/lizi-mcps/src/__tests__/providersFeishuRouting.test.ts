@@ -8,7 +8,7 @@ function setup(getOwnerOpenId: FeishuBotMcpHostDeps['getOwnerOpenId'] = async ()
   const sendFile = vi.fn(async () => ({ ok: true, messageId: 'om_file' }));
   const provider = createLiziMcpProviders({
     feishuBot: { getOwnerOpenId, sendFile, sendMessage },
-  }).find((candidate) => candidate.name === 'cindy_feishu_bot')!;
+  }).find((candidate) => candidate.name === 'aibert_feishu_bot')!;
   const config = provider.toClaudeSdkConfig({ agentKind: 'codex', workingDir: '' }) as {
     instance: { _registeredTools: Record<string, { handler: (args: unknown) => Promise<unknown> }> };
   };

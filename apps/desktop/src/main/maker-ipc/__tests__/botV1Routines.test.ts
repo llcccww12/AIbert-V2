@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { RoutineState } from '@cindy/maker-scheduler';
+import type { RoutineState } from '@aibert/maker-scheduler';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({ schedules: new Set<string>(), remove: vi.fn() }));

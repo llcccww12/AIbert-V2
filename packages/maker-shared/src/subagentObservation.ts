@@ -12,7 +12,7 @@ export type SubagentObservationKind = 'spawn' | 'progress' | 'terminal';
 export interface SubagentObservation {
   /** Only spawn observations may create a durable run or add provider ids. */
   kind: SubagentObservationKind;
-  /** Stable Cindy identity for one delegated unit of work. */
+  /** Stable AIbert identity for one delegated unit of work. */
   logicalSubagentId: string;
   /** Parent task tool call that launched this delegated work, when known. */
   parentToolUseId?: string;

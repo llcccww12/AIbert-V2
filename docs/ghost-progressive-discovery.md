@@ -3,8 +3,8 @@
 > **读取时机**：修改插件发现链（花名册注入、`ghost_list` / `ghost_info` / `ghost_call`）、
 > 插件运行期可见性门禁、FORGE_GUIDE 作者契约之前
 > **适用路径**：`apps/desktop/src/main/mcp-integrations/**/ghost*`、
-> `apps/desktop/src/main/cindy-brain/**/{ghostVisibility,ghostManual,forgeGuide}*`、
-> `apps/desktop/src/main/plugin-market/**/agentTools*`、`packages/cindy-tools/src/ghost/**`
+> `apps/desktop/src/main/plugin-runtime/**/{ghostVisibility,ghostManual,forgeGuide}*`、
+> `apps/desktop/src/main/plugin-market/**/agentTools*`、`packages/aibert-tools/src/ghost/**`
 > **关系**：插件基座红线、沙箱与权限规则的正本仍是
 > `docs/dev-rules/plugin-security-and-authoring.md`，本文不替代它。
 
@@ -33,7 +33,7 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
   │ ghost_info(ghost_id) │  或   │ ghost_list()         │
   │ 已知 id 精准查单条    │       │ 全量实时回查          │
   └──────────────────────┘       └──────────────────────┘
-           │ 两者数据完整度相同，均返回 CindyGhostInfo
+           │ 两者数据完整度相同，均返回 AIbertGhostInfo
            ▼
   ┌────────────────────────────────────────────────────┐
   │ 取得完整 info 后，在两条披露路径之间按任务反复交叉 │
@@ -63,7 +63,7 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
   插件、缺工作目录）只能靠插件网关常驻注册的这两处工具说明。（2026-10-31：Agent 已命中设备模拟器插件，仍用 SDK
   `emulator` 起了插件外的安卓模拟器，窗口弹在桌面而不在任务侧栏。）
 - **`ghost_info` 与 `ghost_list` 是并列查询方式。** 已知 id 时用 `ghost_info` 精准现查
-  单条；未命中或需要全量实时回查时用 `ghost_list`。两者都返回完整 `CindyGhostInfo`
+  单条；未命中或需要全量实时回查时用 `ghost_list`。两者都返回完整 `AIbertGhostInfo`
   （id/name/command/recall/setup/tools/manual），不存在 `ghost_list → ghost_info` 的
   固定补查链。
 - **Manual-only 插件也可被发现。** 非空 `manual.items` 不依赖 `tools`；这类插件的
@@ -158,7 +158,7 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
   把同一份花名册文本放进新会话首条消息前的说明（只在 Agent 接收了 `cindy` 网关时），
   会话边界与 §3.4 相同（另一台电脑托管用快照、隔离伙伴不附、恢复会话不重复），见
   `docs/plans/acp-plugin-bridge.md`「插件与 Skill 告知」。
-- 纯格式化函数下沉在 `packages/cindy-tools`，主进程与 MCP server 共用，避免两处
+- 纯格式化函数下沉在 `packages/aibert-tools`，主进程与 MCP server 共用，避免两处
   实现漂移。
 
 伙伴仅保留插件发现网关，不默认注入全量花名册；按需调用 `ghost_list` / `ghost_info`
@@ -197,7 +197,7 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
 - 新会话才能看到插件变动；会话中途的变动靠 `ghost_list` 现查 + 运行期门禁兜底。
 - 普通本机任务的既有 `cindy` MCP 只为显式声明 `tools[].exposure: "startup"` 且已批准的
   可用插件工具生成有界的具名快照。工具仍由同一 `ghost_call` 处理器执行并核对任务、账号、
-  工作目录和安装版本。作者契约见 [工具声明](../apps/desktop/resources/system-skills/cindy-plugin-creator/references/plugin-tools.md#33-任务启动时的具名工具)。
+  工作目录和安装版本。作者契约见 [工具声明](../apps/desktop/resources/system-skills/plugin-creator/references/plugin-tools.md#33-任务启动时的具名工具)。
 
 ### 3.4 fail-closed
 
@@ -246,7 +246,7 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
    `plugin-security-and-authoring.md` §5），防线全部做在注入边界的序列化层，
    不改变身份卡校验的接受范围。
 6. **运行期实时校验不变**：`classifyGhostVisibility`
-   （`apps/desktop/src/main/cindy-brain/ghostVisibility.ts`）是可见性唯一真源，
+   （`apps/desktop/src/main/plugin-runtime/ghostVisibility.ts`）是可见性唯一真源，
    判序固定为：不存在 → 未登录 → 当前工作目录停用 → 未启用；`ghost_info`、
    `ghost_call` 与 Setup Coordinator 共用。`ghost_call` 在 setup 等待、附件
    持久化授权、会话上下文异步恢复和最终派发前都会复查，插件中途被停用不会继续
@@ -310,12 +310,12 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
 ## 8. 关键代码坐标
 
 - 花名册 formatter 与 Ghost 固定工具：
-  `packages/cindy-tools/src/ghost/mcpServer.ts`
+  `packages/aibert-tools/src/ghost/mcpServer.ts`
 - 花名册取数与过滤（`visibleChipGhosts` / `getRosterItems`）：
   `apps/desktop/src/main/mcp-integrations/ghost.ts`
-- 可见性唯一真源：`apps/desktop/src/main/cindy-brain/ghostVisibility.ts`
-- 作者契约：`apps/desktop/resources/system-skills/cindy-plugin-creator/references/`；
-  `apps/desktop/src/main/cindy-brain/forgeGuide.ts` 组合为兼容的 `FORGE_GUIDE`
+- 可见性唯一真源：`apps/desktop/src/main/plugin-runtime/ghostVisibility.ts`
+- 作者契约：`apps/desktop/resources/system-skills/plugin-creator/references/`；
+  `apps/desktop/src/main/plugin-runtime/forgeGuide.ts` 组合为兼容的 `FORGE_GUIDE`
 - 摘要与 manual 契约：本仓 `packages/plugin-protocol/src/manifest.ts`，desktop
   在 `apps/desktop/src/shared/ghost.ts` 维护完整镜像
 - 三 harness 注入落点：`packages/maker-core/src/agents/claude-code/index.ts`

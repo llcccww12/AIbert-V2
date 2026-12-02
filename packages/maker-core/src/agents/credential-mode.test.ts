@@ -3,18 +3,18 @@ import { describe, expect, it } from 'vitest';
 import {
   canReuseCodexHostForCredentialMode,
   canReuseHostForCredentialMode,
-  isCindyProviderCodexRemoteCompactionRoute,
+  isAIbertProviderCodexRemoteCompactionRoute,
   resolveAgentCredentialMode,
   resolveEffectiveCredentialModeFromAuthSource,
 } from './credential-mode.js';
 
-describe('isCindyProviderCodexRemoteCompactionRoute', () => {
-  it.each([null, undefined, 'xd'])('accepts Cindy codex models for provider %s', (providerId) => {
-    expect(isCindyProviderCodexRemoteCompactionRoute({
+describe('isAIbertProviderCodexRemoteCompactionRoute', () => {
+  it.each([null, undefined, 'xd'])('accepts AIbert codex models for provider %s', (providerId) => {
+    expect(isAIbertProviderCodexRemoteCompactionRoute({
       providerId,
       model: 'codex/gpt-5.6-sol',
     })).toBe(true);
-    expect(isCindyProviderCodexRemoteCompactionRoute({
+    expect(isAIbertProviderCodexRemoteCompactionRoute({
       providerId,
       model: 'openai-codex/gpt-6.1-sol',
     })).toBe(true);
@@ -28,7 +28,7 @@ describe('isCindyProviderCodexRemoteCompactionRoute', () => {
     { providerId: 'xd', model: 'codex/' },
     { providerId: 'xd', model: 'openai-codex/' },
   ])('rejects non-Cindy-Codex route $providerId/$model', (input) => {
-    expect(isCindyProviderCodexRemoteCompactionRoute(input)).toBe(false);
+    expect(isAIbertProviderCodexRemoteCompactionRoute(input)).toBe(false);
   });
 });
 

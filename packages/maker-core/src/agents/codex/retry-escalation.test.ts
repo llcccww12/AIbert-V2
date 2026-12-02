@@ -200,7 +200,7 @@ describe('describeOutboundPath', () => {
   });
 
   it('renders an unsupported system proxy as configured-but-unusable, not as absent', () => {
-    // 企业 PAC 只给 HTTPS(TLS-to-proxy)出口时,行为上是直连,但原因是「Cindy 用
+    // 企业 PAC 只给 HTTPS(TLS-to-proxy)出口时,行为上是直连,但原因是「AIbert 用
     // 不了那个形态」。报成「没有代理」会让用户以为配置正常,而正确动作是换出口类型。
     const text = describeOutboundPath(fact({ source: 'system', kind: 'unsupported' }));
     expect(text).toContain('do list a proxy');

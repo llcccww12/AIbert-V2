@@ -3,13 +3,13 @@ import path from 'node:path';
 import { app } from 'electron';
 import { and, eq, inArray } from 'drizzle-orm';
 import sharp from 'sharp';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
-import { ALBERT_COMPANION_AVATAR } from '@cindy/maker-shared/bot-template-preset';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { ALBERT_COMPANION_AVATAR } from '@aibert/maker-shared/bot-template-preset';
 import type { AgentIslandCompanionSnapshot } from '../../shared/agentIsland.js';
 import { parseBotGroupIdFromRouteKey } from '../../shared/botGroupChat.js';
 import { botAvatarInitial, normalizeBotAvatarHue } from '../../shared/botAvatarHue.js';
 import { BOT_AVATAR_MAX_BYTES, isManagedBotAvatarUrl, isSingleBotAvatarGrapheme } from '../../shared/botAvatarValue.js';
-import { resolveSafe } from '../cindy-media/blobStore.desktop.js';
+import { resolveSafe } from '../local-media/blobStore.desktop.js';
 import { getDbClient } from '../localDb/client/current.js';
 import { botGroups, botProfiles, botSessionLinks } from '../localDb/schema.js';
 import { encodeNotificationAvatar } from '../notificationAvatar.js';
@@ -26,12 +26,12 @@ const COMPANION_SPEAKING_ROLES = ['canonical', 'history', 'thread', 'group', 'ch
 
 /**
  * Bundled preset artwork, relative to the packaged resources directory. The Cindy portrait is a
- * byte copy of `src/renderer/assets/bot-presets/cindy.png`: that path is also read by the mobile
+ * byte copy of `src/renderer/assets/bot-presets/aibert.png`: that path is also read by the mobile
  * notification plugin and its fingerprint config, so it must not move, while main can only read
  * files shipped as resources (the renderer bundle inlines its asset).
  */
 const PRESET_AVATAR_FILES: Readonly<Record<string, string>> = {
-  'cindy://avatar/preset/cindy': ALBERT_DESKTOP_BRAND ? 'albert-companions/albert.webp' : 'companion-preset-avatars/cindy.png',
+  'cindy://avatar/preset/cindy': ALBERT_DESKTOP_BRAND ? 'albert-companions/albert.webp' : 'companion-preset-avatars/aibert.png',
   [ALBERT_COMPANION_AVATAR]: 'albert-companions/albert.webp',
   'cindy://avatar/preset/dash': ALBERT_DESKTOP_BRAND ? 'albert-companions/dash.webp' : 'legacy-teammate-avatars/dash.png',
   'cindy://avatar/preset/lizi': ALBERT_DESKTOP_BRAND ? 'albert-companions/lizi.webp' : 'legacy-teammate-avatars/lizi.png',

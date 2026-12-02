@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AgentKind } from '@cindy/maker-core';
-import type { CatalogModel, ProviderView } from '@cindy/model-providers';
+import type { AgentKind } from '@aibert/maker-core';
+import type { CatalogModel, ProviderView } from '@aibert/model-providers';
 
 import { ui as discordUi } from '../../discord/uiText';
 import { ui as feishuUi } from '../../feishu/uiText';

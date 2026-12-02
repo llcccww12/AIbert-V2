@@ -2,7 +2,7 @@
 //   - cindy-agent-activity.node: N-API addon the Electron main process loads to
 //     start/update/end the activity. ActivityKit only accepts the app process itself,
 //     while it has a visible window, so this cannot live in the island helper.
-//   - CindyAgentActivity.appex: WidgetKit extension that renders it, installed into
+//   - AIbertAgentActivity.appex: WidgetKit extension that renders it, installed into
 //     <app>/Contents/PlugIns after packaging.
 // Both need the macOS 27.3 SDK and Apple silicon; otherwise every step is skipped
 // and the app ships without the feature. Set CINDY_LIVE_ACTIVITY=0 to skip on purpose.
@@ -17,12 +17,12 @@ const source = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(path.join(source, '../../../package.json'));
 const MIN_SDK = [27, 3];
 const DEPLOYMENT_TARGET = 'arm64-apple-macos27.3';
-const MODULE_NAME = 'CindyAgentActivity';
-const EXTENSION_NAME = 'CindyAgentActivity';
+const MODULE_NAME = 'AIbertAgentActivity';
+const EXTENSION_NAME = 'AIbertAgentActivity';
 export const AGENT_ACTIVITY_ADDON_RELATIVE_PATH = 'tools/agent-island/cindy-agent-activity.node';
 /** Built by `buildMacAgentIslandHelper` in forge.config.ts, next to its `mascots/`. */
 const ISLAND_HELPER_RELATIVE_PATH = 'tools/agent-island/xdt-macos-agent-island-helper';
-/** Matches `silentAlertSoundName` in CindyAgentActivityController.swift. */
+/** Matches `silentAlertSoundName` in AIbertAgentActivityController.swift. */
 const SILENT_ALERT_SOUND = 'cindy-live-activity-silent.caf';
 
 function log(message) {
@@ -83,8 +83,8 @@ export function buildAgentActivityAddon(output, arch = process.arch) {
     const built = path.join(work, 'cindy-agent-activity.node');
     swiftc([
       '-emit-library',
-      path.join(source, 'CindyAgentActivityAttributes.swift'),
-      path.join(source, 'CindyAgentActivityController.swift'),
+      path.join(source, 'AIbertAgentActivityAttributes.swift'),
+      path.join(source, 'AIbertAgentActivityController.swift'),
       shim,
       '-Xlinker', '-undefined', '-Xlinker', 'dynamic_lookup',
       '-o', built,
@@ -213,8 +213,8 @@ export function installAgentActivityExtension(appPath, arch = process.arch) {
   swiftc([
     '-parse-as-library',
     '-application-extension',
-    path.join(source, 'CindyAgentActivityAttributes.swift'),
-    path.join(source, 'CindyAgentActivityWidget.swift'),
+    path.join(source, 'AIbertAgentActivityAttributes.swift'),
+    path.join(source, 'AIbertAgentActivityWidget.swift'),
     // Same entry point Xcode links app extensions with. Booting from Swift's `main`
     // skips ExtensionFoundation's process-identity setup and the extension traps
     // as soon as chronod launches it.

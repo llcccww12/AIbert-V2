@@ -3,7 +3,7 @@
  */
 import { createCoalescedRefresh } from '@/lib/coalescedRefresh';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
-import { readProviderMetadataContinuity } from '@cindy/device-link';
+import { readProviderMetadataContinuity } from '@aibert/device-link';
 import {
   evictAllRemoteCapabilities,
   evictControlledDeviceCapabilities,

@@ -1,5 +1,5 @@
 import { createContext, useContext, type ComponentProps } from 'react';
-import type { PreviewItem } from '@cindy/maker-shared/attachment-preview';
+import type { PreviewItem } from '@aibert/maker-shared/attachment-preview';
 import type { ImageLightbox } from './ImageLightbox';
 
 export type AttachmentCollectionItem = PreviewItem & {

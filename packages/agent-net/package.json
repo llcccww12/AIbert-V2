@@ -1,5 +1,5 @@
 {
-  "name": "@cindy/agent-net",
+  "name": "@aibert/agent-net",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,16 +16,16 @@
     "test": "pnpm prepare-core && vitest run"
   },
   "dependencies": {
-    "@cindy/agent-net-core": "workspace:*",
-    "@cindy/agent-net-protocol": "workspace:*",
-    "@cindy/agent-net-relay": "workspace:*",
-    "@cindy/device-link": "workspace:*",
-    "@cindy/device-link-protocol": "workspace:*",
+    "@aibert/agent-net-core": "workspace:*",
+    "@aibert/agent-net-protocol": "workspace:*",
+    "@aibert/agent-net-relay": "workspace:*",
+    "@aibert/device-link": "workspace:*",
+    "@aibert/device-link-protocol": "workspace:*",
     "bonjour-service": "^1.4.4"
   },
   "devDependencies": {
     "jose": "^6.2.2",
-    "@cindy/device-link-relay": "workspace:*",
+    "@aibert/device-link-relay": "workspace:*",
     "@types/node": "^22.0.0",
     "@types/ws": "^8.18.1",
     "esbuild": "^0.28.1",

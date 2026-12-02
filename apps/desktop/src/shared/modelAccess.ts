@@ -1,4 +1,4 @@
-import type { ModelDisplayPricing } from '@cindy/model-providers';
+import type { ModelDisplayPricing } from '@aibert/model-providers';
 /**
  * modelAccess.ts — 网关凭据自动下发(model-access-server)的 main / renderer 共享类型。
  *
@@ -195,7 +195,7 @@ export interface ModelAccessGatewayModel extends ModelGroupPricing {
    * 缺省(旧缓存 / 服务端尚未覆盖到的模型)——**不代表**本条目已被服务端判定
    * 为聊天模型,是否可进 Agent availableModels 仍由客户端 isChatEligible 判定
    * (mode==='chat' 才算;缺省时回退 classification.ts 的 id 正则兜底),见
-   * @cindy/model-providers classifyModel / isChatEligible。
+   * @aibert/model-providers classifyModel / isChatEligible。
    */
   mode?: string;
   /**
@@ -227,7 +227,7 @@ export interface ModelAccessGatewayModel extends ModelGroupPricing {
    */
   newSessionDefault?: ('claude-code' | 'codex' | 'pi')[];
   /**
-   * 展示图标 id(AI Gateway 侧登记,见 @cindy/model-providers CatalogModel.icon /
+   * 展示图标 id(AI Gateway 侧登记,见 @aibert/model-providers CatalogModel.icon /
    * resolveModelIconKind);缺省或未知值客户端回落来源供应商标。
    */
   icon?: string;

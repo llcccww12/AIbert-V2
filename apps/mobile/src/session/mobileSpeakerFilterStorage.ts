@@ -9,10 +9,10 @@ import { deleteSecureItem } from '@/auth/secureStorage';
  * can clear them without loading the file system or the native module.
  */
 
-const PREFS_PREFIX = 'cindy.mobile.voice-speaker-filter.v1.';
+const PREFS_PREFIX = 'aibert.mobile.voice-speaker-filter.v1.';
 // SecureStore keys only allow [A-Za-z0-9._-]; the account key is hashed.
 const PROFILE_PREFIX = 'xdt.voiceSpeakerProfile.v1.';
-const CLEANUP_PREFIX = 'cindy.mobile.voice-speaker-filter.cleanup.v1.';
+const CLEANUP_PREFIX = 'aibert.mobile.voice-speaker-filter.cleanup.v1.';
 const pending = new Map<string, Promise<unknown>>();
 // Also retain failures in memory if AsyncStorage cannot write the retry marker.
 const pendingCleanup = new Set<string>();

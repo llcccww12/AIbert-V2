@@ -20,7 +20,7 @@ import { createRequire } from 'node:module';
 import { URL } from 'node:url';
 
 import { ImageResizer } from '../../../../packages/maker-core/src/agents/shared/image-resizer.ts';
-import { toClaudeSdkContent } from '@cindy/maker-core/agents/claude-code';
+import { toClaudeSdkContent } from '@aibert/maker-core/agents/claude-code';
 
 // Resolve the optional peer from its owning package, just as the Host does.
 const sharp = createRequire(new URL('../../../../packages/maker-core/package.json', import.meta.url))('sharp');

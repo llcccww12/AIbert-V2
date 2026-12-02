@@ -1,4 +1,4 @@
-import type { AgentDeps } from '@cindy/maker-core';
+import type { AgentDeps } from '@aibert/maker-core';
 import { getActiveAppSession } from '../appSessionState.js';
 import { mapCodexAppServerModelsToCatalog } from './codexModelMapping.js';
 import { getCustomProvider, updateCustomProviderIfUnchanged } from './custom-provider-store.js';

@@ -8,7 +8,7 @@ import { AUTH_SESSION_KEY } from '../../desktop/src/main/authCredentialKeys.ts';
 import { resolveRuntimeDeviceId } from '../../desktop/src/main/deviceId.ts';
 import { accessTokenRefreshDelayMs, decodeAccessTokenOrgSlug } from '../../desktop/src/main/authTokenClaims.ts';
 import { createServer } from 'node:http';
-import { AuthApiError, CindyAuthClient as RealAuthClient, parseAuthSessionRecord, serializeAuthSessionRecord } from '@cindy/auth-client';
+import { AuthApiError, AIbertAuthClient as RealAuthClient, parseAuthSessionRecord, serializeAuthSessionRecord } from '@aibert/auth-client';
 import { assertHostSessionRegion } from './auth/region-policy.ts';
 import { HostRefreshDeferredError, HostSessionMissingError, refreshHostSession as realRefreshHostSession } from './auth/refresh.mjs';
 import { AuthRefreshBackoff } from '../../desktop/src/main/authRefreshBackoff.ts';
@@ -95,7 +95,7 @@ function setup(overrides = {}) {
     path: { join: (...parts) => parts.join('/') }, layout: { packaged: false, drizzleDir: 'desktop/drizzle', sqliteVecPath: 'desktop/vec0' }, process,
     resolveHostRegion: () => 'global', readAuthEndpoints: () => ({ authApiBaseUrl: 'https://example.invalid' }),
     createCredentialStore: async () => ({ read: () => null }), createRequire: () => () => ({ machineIdSync: () => 'test-device' }),
-    CindyAuthClient: class { async getMe() { return { membership: { id: 'account-b' } }; } },
+    AIbertAuthClient: class { async getMe() { return { membership: { id: 'account-b' } }; } },
     refreshHostSession: async () => ({ sessionToken: 'synthetic-test-value' }),
     // The account-vault lock of the profile (auth/refresh.mjs); the cases here hold no other process.
     hostAccountVaultLock: () => task => task(),
@@ -137,7 +137,7 @@ test('an explicit owner cannot open private data without a verified login', asyn
  * H-2 (release table; user decision 2026-11-17 “和桌面版一致”): adopting a stored session (a
  * Desktop profile's `AUTH_SESSION_KEY` record) applies the Desktop's cold-start and runtime-refresh
  * rule. Production entry: main.ts's ensureRuntime and resolveAccountUser, with the real
- * CindyAuthClient, refreshHostSession and session projection against two fake auth servers.
+ * AIbertAuthClient, refreshHostSession and session projection against two fake auth servers.
  * Gap: the cases above stub the auth client and never carry an account kind or a realm.
  * Minimal failure: global package, stored cn personal session → must stay signed out, no database.
  * Tier: unit (loopback HTTP only).
@@ -166,7 +166,7 @@ async function adoptStoredSession(packageRegion, sessionRealm, kind) {
     createCredentialStore: async () => store,
     readAdoptedSessionState: async () => projectAdoptedSession(store),
     readAuthEndpoints: (realm) => ({ authApiBaseUrl: servers[realm].url }),
-    CindyAuthClient: RealAuthClient, refreshHostSession: realRefreshHostSession, hostAuthFetch: (input, init) => fetch(input, init),
+    AIbertAuthClient: RealAuthClient, refreshHostSession: realRefreshHostSession, hostAuthFetch: (input, init) => fetch(input, init),
     hostPackageRegion: () => packageRegion,
   });
   const close = () => Promise.all(Object.values(servers).map(({ server }) => new Promise((resolve) => server.close(resolve))));
@@ -437,7 +437,7 @@ function renewalHarness(t, server) {
     resolveHostDataDir: () => 'isolated-test-profile', resolveHostRegion: () => 'global', hostPackageRegion: () => 'global',
     readAuthEndpoints: () => ({ authApiBaseUrl: 'https://example.invalid' }), assertHostSessionRegion, hostAuthFetch: () => assert.fail('no network'),
     createCredentialStore: async () => store, createRequire: () => () => ({ machineIdSync: () => 'test-device' }),
-    CindyAuthClient: class { refresh(token) { return server.refresh(token); } async getMe() { return { membership: server.membership, passportId: 'passport-a' }; } },
+    AIbertAuthClient: class { refresh(token) { return server.refresh(token); } async getMe() { return { membership: server.membership, passportId: 'passport-a' }; } },
     refreshHostSession: realRefreshHostSession, hostAccountVaultLock: () => task => task(),
     AuthRefreshBackoff, accessTokenRefreshDelayMs, isDefinitiveRefreshError, HostSessionMissingError, HostRefreshDeferredError,
     HostCrossRegionPersonalAccountError,
@@ -588,7 +588,7 @@ for (const [reason, start] of [
     throw new HostRefreshDeferredError(`the renewal failed for now: ${SENTINEL}`, { networkFailure: true });
   } })],
   ['HOST_SIGN_IN_SERVICE_UNREACHABLE', () => failedStart({
-    CindyAuthClient: class { async getMe() { throw new AuthApiError('NETWORK_ERROR', 0, SENTINEL); } },
+    AIbertAuthClient: class { async getMe() { throw new AuthApiError('NETWORK_ERROR', 0, SENTINEL); } },
   })],
   // A renewal deferred for another reason is not "unreachable", whatever its text says.
   ['HOST_START_FAILED', () => failedStart({ refreshHostSession: async () => {
@@ -614,7 +614,7 @@ for (const [name, start] of [
     throw new AuthApiError('INVALID_REFRESH_TOKEN', 401, SENTINEL);
   } })],
   ['a personal account of another region', () => failedStart({ hostPackageRegion: () => 'cn',
-    CindyAuthClient: class { async getMe() { return { membership: { id: 'account-b', kind: 'personal' } }; } } })],
+    AIbertAuthClient: class { async getMe() { return { membership: { id: 'account-b', kind: 'personal' } }; } } })],
 ]) {
   test(`an ordinary signed-out start (${name}) carries no start-failure reason`, async t => {
     const error = await start();

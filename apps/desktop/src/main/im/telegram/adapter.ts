@@ -3,7 +3,7 @@ import { captureImContext } from '../../../shared/imMessageSource';
  * main/im/telegram/adapter.ts
  * ---------------------------------------------------------------------------
  * 个人 Telegram bot 的 ImChannelAdapter — DM + 群 lane 双形态, 不启用
- * threadScoped(群路由靠 lane 合成 userId, 见 @cindy/im telegram/codec.ts):
+ * threadScoped(群路由靠 lane 合成 userId, 见 @aibert/im telegram/codec.ts):
  *   - DM: userId = Telegram 数字 user id, 每 (bot, owner) 一个长期会话;
  *   - 群/topic: userId = `g/{chatId}[/{threadId}]`, 每 lane 一个长期会话,
  *     与官方 bot 的 telegram:group/topic externalKey 语义对齐。
@@ -16,8 +16,8 @@ import { captureImContext } from '../../../shared/imMessageSource';
  */
 
 import fs from 'node:fs';
-import type { TelegramIM } from '@cindy/im';
-import { decodeTelegramLaneUserId, decodeTelegramMessageId } from '@cindy/im';
+import type { TelegramIM } from '@aibert/im';
+import { decodeTelegramLaneUserId, decodeTelegramMessageId } from '@aibert/im';
 
 import type { ImChannelAdapter, ImOrchestratorConfig } from '../shared/types';
 import { ownerScopedUserDataPath as ownerScopedImUserDataPath } from '../../appSessionState.js';
@@ -77,7 +77,7 @@ function sanitizeSpeakerText(value: string): string {
  * 不用摸瞎试(工具描述只在工具清单里, 模型常常不去翻)。
  */
 export const TELEGRAM_TOOLS_HINT =
-  '本轮可直接用 cindy_telegram_bot 工具操作 Telegram Bot API(发文字 / 媒体 / 投票、表情、置顶、下载对方发来的文件、群信息、call_api 任意方法), 默认目标就是本条所在对话。';
+  '本轮可直接用 aibert_telegram_bot 工具操作 Telegram Bot API(发文字 / 媒体 / 投票、表情、置顶、下载对方发来的文件、群信息、call_api 任意方法), 默认目标就是本条所在对话。';
 
 export interface TelegramAdapterOptions {
   /** Host runs without the Desktop-only Telegram and group-history tools. */
@@ -259,7 +259,7 @@ export function buildTelegramAdapter(
       ...(options.supportsChannelTools === false ? {} : { toolsHint: TELEGRAM_TOOLS_HINT }),
     }),
     replyMediaScopeFor: (laneUserId) => ({ im: telegramIm, laneUserId }),
-    // cindy_telegram_bot 的逐轮作用域: 目标 chat 就是触发消息所在的 chat; 触发者是不是主人
+    // aibert_telegram_bot 的逐轮作用域: 目标 chat 就是触发消息所在的 chat; 触发者是不是主人
     // 由 Main 校验过的 speaker / owner id 决定(不来自模型参数)。transport 就是这条连接自己。
     channelToolScopeFor: (event): TelegramToolScope | undefined => {
       if (options.supportsChannelTools === false) return undefined;

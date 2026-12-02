@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import WebSocket, { WebSocketServer } from 'ws';
-import { PROTOCOL_VERSION } from '@cindy/device-link';
+import { PROTOCOL_VERSION } from '@aibert/device-link';
 
 /** The Host's classic test relay: synthetic Bearer identity, with src stamped by transport. */
 export async function startClassicDeviceLinkRelay({ devices, onHello = () => {}, duplicateInvoke = () => false, dropFrame = () => false, notifyDisconnect = () => false } = {}) {

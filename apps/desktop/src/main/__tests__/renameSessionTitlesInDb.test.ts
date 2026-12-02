@@ -120,7 +120,7 @@ describe('renameSessionTitlesInDb', () => {
     h.selectRows.push({ id: 'target', title: 'Old', workingDir: null, updatedAt: 1_700_000_000_000 });
     let current = true;
     const decision = await admitTaskAction(
-      { server: 'cindy_helper', tool: 'rename_sessions', sessionId: 'caller', args: {} },
+      { server: 'aibert_helper', tool: 'rename_sessions', sessionId: 'caller', args: {} },
       { key: 'input', ownerInput: true, delegated: false, assertCurrent: async () => {
         if (!current) throw new Error('TASK_ACTION_AUTHORIZATION_EXPIRED');
       } },

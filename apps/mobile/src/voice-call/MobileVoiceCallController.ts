@@ -6,11 +6,11 @@ import {
   type RemoteVoiceCallRecord,
   type RemoteVoiceCallSetMutedResult,
   type RemoteVoiceCallStartResult,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import {
   SPEAKER_FILTER_NOTICE_MS,
   type AudioGate,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 import type {
   MobileRealtimeAudioChunk,
   MobileVoiceCallAudioHandle,

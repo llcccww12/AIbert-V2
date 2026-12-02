@@ -1,6 +1,6 @@
 /**
  * Host handlers for the registered desktop IPC channels
- * (`@cindy/maker-shared/host-ipc-registry`), one file per registry family.
+ * (`@aibert/maker-shared/host-ipc-registry`), one file per registry family.
  *
  * Family keys match HOST_IPC_FAMILIES and stay sorted; the route test checks
  * that each family binds exactly its own channels. main.ts only passes deps.

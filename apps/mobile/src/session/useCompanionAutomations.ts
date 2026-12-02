@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import { resolveRemoteText, type RemoteResourceRef, type RemoteText } from '@cindy/device-link';
+import { resolveRemoteText, type RemoteResourceRef, type RemoteText } from '@aibert/device-link';
 import { invokeRemoteResourceAction } from '@/device-link/remoteResources';
 import type { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { loadCompanionProfile, type CompanionProfileData } from './companionProfileData';

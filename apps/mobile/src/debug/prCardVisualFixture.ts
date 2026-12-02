@@ -1,5 +1,5 @@
-import { REMOTE_RESOURCE_GET_CHANNEL } from "@cindy/device-link";
-import { UI_MOCK_PR_CARD_IDS } from "@cindy/maker-shared/ui-mock";
+import { REMOTE_RESOURCE_GET_CHANNEL } from "@aibert/device-link";
+import { UI_MOCK_PR_CARD_IDS } from "@aibert/maker-shared/ui-mock";
 
 /**
  * Card resources for the shared "PR 卡片各状态" mock task. The blocks are what a rich desktop host

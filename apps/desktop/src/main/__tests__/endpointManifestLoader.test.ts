@@ -3,7 +3,7 @@ import {
   getBundledEndpointManifest,
   type EndpointManifestCacheEntry,
   type ClientEndpointRegion,
-} from '@cindy/maker-shared/client-endpoints';
+} from '@aibert/maker-shared/client-endpoints';
 import { resolveDesktopEndpointManifest } from '../endpointManifestLoader';
 
 const cache = vi.hoisted(() => new Map<string, EndpointManifestCacheEntry>());

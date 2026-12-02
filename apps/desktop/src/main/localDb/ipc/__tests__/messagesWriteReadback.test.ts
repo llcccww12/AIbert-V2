@@ -49,14 +49,14 @@ vi.mock('../../../git-context/prRefsStore', () => ({
   recomputePrRefsForSession: vi.fn(async () => undefined),
   recordPrRefsForMessage: vi.fn(async () => undefined),
 }));
-vi.mock('../../../cindy-media/chatAttachments', () => ({
+vi.mock('../../../local-media/chatAttachments', () => ({
   commitMessageMediaRefs: vi.fn(async (params: { sessionId: string; role: string; content: unknown }) => {
     h.mediaRefCalls.push(params);
     return null;
   }),
   collectCindyMediaHashes: vi.fn(() => []),
 }));
-vi.mock('../../../cindy-media/ledger', () => ({
+vi.mock('../../../local-media/ledger', () => ({
   removeRefs: vi.fn(async () => undefined),
   removeSessionAttachmentRefIfUnreferencedByLiveMessage: vi.fn(async () => undefined),
 }));
@@ -77,11 +77,11 @@ import { broadcastMessageRow, createMessage, updateMessageContent } from '../mes
 import { messageToCamel } from '../../mapper';
 import { getMessagesForHistory } from '../../chatHistoryReader';
 import { setTaskChangeListener } from '../../taskEvents';
-import { GhostTaskEventIndex } from '../../../cindy-brain/taskEventIndex';
-import type { GhostSubscriptionGateway } from '../../../cindy-brain/subscriptionGateway';
+import { GhostTaskEventIndex } from '../../../plugin-runtime/taskEventIndex';
+import type { GhostSubscriptionGateway } from '../../../plugin-runtime/subscriptionGateway';
 import type { InstalledGhost } from '../../../../shared/ghost';
 import { getSafeDataOwnerPushStamp } from '../../../device-link/broadcast-tap';
-import { decodeCursor } from '@cindy/mcps/history-cursor';
+import { decodeCursor } from '@aibert/mcps/history-cursor';
 
 function setupDb(): void {
   const sqlite = new Database(':memory:', { verbose: (sql) => h.queries.push(String(sql)) });

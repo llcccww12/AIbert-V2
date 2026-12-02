@@ -21,9 +21,9 @@ export const CROSS_LOCALE_OUTPUT = path.join(i18nDir, 'crossLocaleStrings.genera
 
 /** 精确 key 或子树前缀（子树内全部字符串叶子都会收录）。 */
 export const CROSS_LOCALE_KEYS = [
-  'cindyMake.merge.taskTitle',
-  'cindyMake.history.mergeTaskTitle',
-  'cindyMake.history.revertTaskTitle',
+  'aibertMake.merge.taskTitle',
+  'aibertMake.history.mergeTaskTitle',
+  'aibertMake.history.revertTaskTitle',
   'modelNames',
 ];
 

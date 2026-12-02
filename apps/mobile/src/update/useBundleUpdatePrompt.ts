@@ -27,7 +27,7 @@ import {
 import type { BundleUpdateCheckOutcome } from './manualUpdateCheck';
 import { enterForcedUpdate } from './forcedUpdateStore';
 import { resolveUpdateChannelForDevice } from './canaryChannelStore';
-import type { UpdateChannel } from '@cindy/maker-shared/update-channel';
+import type { UpdateChannel } from '@aibert/maker-shared/update-channel';
 
 type CheckState = 'idle' | 'checking' | 'up-to-date' | 'update-available' | 'error';
 

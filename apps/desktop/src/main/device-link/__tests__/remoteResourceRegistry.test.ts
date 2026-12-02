@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type {
   RemoteActionInvokeResponse,
   RemoteCollectionListResponse,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import {
   RemoteResourceRegistry,

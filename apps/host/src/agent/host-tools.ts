@@ -1,10 +1,10 @@
 import { holdError, holdRefusal, type ProfileHold } from './profile-hold.js';
 import type { createHostSessionControl } from './session-control.js';
-import { createLiziMcpProviders, type OrcaMcpDeps, type SchedulerMcpDeps, type ToolCallAuthorizer } from '@cindy/mcps';
-import type { Session } from '@cindy/maker-core';
+import { createLiziMcpProviders, type OrcaMcpDeps, type SchedulerMcpDeps, type ToolCallAuthorizer } from '@aibert/mcps';
+import type { Session } from '@aibert/maker-core';
 import type { DataOwnerPushStamp } from '../../../desktop/src/shared/dataOwnerPush.js';
 import type { InstalledGhost } from '../../../desktop/src/shared/ghost.js';
-import { handlePluginHostToolRequest } from '../../../desktop/src/main/cindy-brain/hostToolSlot.js';
+import { handlePluginHostToolRequest } from '../../../desktop/src/main/plugin-runtime/hostToolSlot.js';
 import { createProviderHostToolRuntime, authorizePluginHostToolCall, getPluginHostToolCaller } from '../../../desktop/src/main/mcp-integrations/hostToolCaller.js';
 import { createTaskToolCallAuthorizer } from '../../../desktop/src/main/maker-ipc/taskToolCallAuthorizer.js';
 import { createDesktopTaskActionAuthorizer } from '../../../desktop/src/main/maker-ipc/taskActionHost.js';
@@ -16,16 +16,16 @@ import { readCurrentSessionProject, renameProject, removeProject } from '../../.
 import { scheduleRefusalLabel } from '../../../desktop/src/main/mcp-integrations/scheduleRefusalLabelsCore.js';
 import { updateProjectInfo } from '../../../desktop/src/main/projectInfoCore.js';
 import { resolveHelperSurface } from '../../../desktop/src/main/mcp-integrations/helperSurface.js';
-import { DeviceLinkError } from '@cindy/device-link';
+import { DeviceLinkError } from '@aibert/device-link';
 import type { ChatHistoryReaderDeps } from '../../../desktop/src/main/mcp-integrations/remoteChatHistory.js';
 import { getCurrentDbClientSnapshot, tryGetDbClient } from '../../../desktop/src/main/localDb/client/current.js';
 import { HostTerminalService } from '../../../desktop/src/main/terminal/hostTerminalService.js';
 import { createTerminalToolExecutor } from '../../../desktop/src/main/terminal/terminalToolAccess.js';
-import { createFileToolExecutor } from '../../../desktop/src/main/cindy-brain/fileToolAccess.js';
-import type { GhostFsSlot } from '../../../desktop/src/main/cindy-brain/fsSlot.js';
-import type { HostStorageService } from '../../../desktop/src/main/cindy-brain/storageService.js';
-import { createStorageToolExecutor } from '../../../desktop/src/main/cindy-brain/storageToolAccess.js';
-import { HostServiceCatalog, createHostServiceToolExecutor } from '../../../desktop/src/main/cindy-brain/hostServiceCatalog.js';
+import { createFileToolExecutor } from '../../../desktop/src/main/plugin-runtime/fileToolAccess.js';
+import type { GhostFsSlot } from '../../../desktop/src/main/plugin-runtime/fsSlot.js';
+import type { HostStorageService } from '../../../desktop/src/main/plugin-runtime/storageService.js';
+import { createStorageToolExecutor } from '../../../desktop/src/main/plugin-runtime/storageToolAccess.js';
+import { HostServiceCatalog, createHostServiceToolExecutor } from '../../../desktop/src/main/plugin-runtime/hostServiceCatalog.js';
 import { ownerScopedPath } from '../../../desktop/src/main/dataOwnerPath.js';
 import { HELP_KNOWLEDGE } from '../../../desktop/src/main/maker-ipc/helpKnowledge.generated.js';
 import type { createHostConfirmations } from '../host-confirmations.js';
@@ -71,8 +71,8 @@ export function createHostToolService(options: Options) {
     }) : async () => ({ ok: false, errorCode: 'HOST_NOT_READY', message: 'Task input authority is unavailable.' }),
   });
   const authorizeCall: ToolCallAuthorizer = async call => {
-    const writesProfile = call.server === 'cindy_scheduler' ||
-      (call.server === 'cindy_helper' && PROJECT_WRITE_TOOLS.has(call.tool));
+    const writesProfile = call.server === 'aibert_scheduler' ||
+      (call.server === 'aibert_helper' && PROJECT_WRITE_TOOLS.has(call.tool));
     const profileHold = () => writesProfile ? options.profileHold?.() : null;
     let held = profileHold();
     if (held) {
@@ -174,7 +174,7 @@ export function createHostToolService(options: Options) {
   };
   // Node plugin installation and connection lifecycles are not connected yet.
   // Agent providers remain unchanged; plugins fail before setup.
-  const supportsPluginServer = (server: string) => server !== 'cindy_computer';
+  const supportsPluginServer = (server: string) => server !== 'aibert_computer';
   const providers = createLiziMcpProviders({
     ...(options.scheduler ? { scheduler: {
       ...options.scheduler,
@@ -219,20 +219,20 @@ export function createHostToolService(options: Options) {
   return {
     providers, terminal, services,
     /**
-     * Whether a task's history reads may cover every task: the cindy_helper history decision
+     * Whether a task's history reads may cover every task: the aibert_helper history decision
      * (historyToolCallbacks.ts resolveSessionScope, through the same authorizer), which the desktop's
      * session_search shares (mcp-providers.ts botReadsAccountHistory).
      */
     async readsAccountHistory(sessionId: string | undefined): Promise<boolean> {
       if (!sessionId && getPluginHostToolCaller()) return true;
-      return (await authorizeCall({ sessionId, server: 'cindy_helper', tool: 'history', args: {} })).ok;
+      return (await authorizeCall({ sessionId, server: 'aibert_helper', tool: 'history', args: {} })).ok;
     },
     request(id: string, payload: unknown, pageCurrent: () => boolean) {
       return handlePluginHostToolRequest(id, payload, () => current() && pageCurrent(), {
         owner: options.owner, getGhost: options.getGhost,
         createRuntime: (server, caller) => supportsPluginServer(server) ? createProviderHostToolRuntime(providers, server, caller) : null,
         unavailableRuntimeError: { errorCode: 'UNSUPPORTED_CAPABILITY',
-          message: payload && typeof payload === 'object' && 'server' in payload && payload.server === 'cindy_computer'
+          message: payload && typeof payload === 'object' && 'server' in payload && payload.server === 'aibert_computer'
             ? 'Computer control is not connected to this Node plugin runtime.'
             : 'This execution environment does not support the requested Host service.' },
       });

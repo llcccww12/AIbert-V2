@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
-import type { AgentKind, DiscoveredModel, DiscoveredModelSource, Provider } from '@cindy/model-providers';
+import type { AgentKind, DiscoveredModel, DiscoveredModelSource, Provider } from '@aibert/model-providers';
 
 const key = randomBytes(32);
 const sourceEpoch = randomUUID();

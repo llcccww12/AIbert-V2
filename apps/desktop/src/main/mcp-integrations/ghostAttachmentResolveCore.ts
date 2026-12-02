@@ -21,9 +21,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { getDefaultImageResizer } from '@cindy/maker-core';
+import { getDefaultImageResizer } from '@aibert/maker-core';
 
-import type * as BlobStore from '../cindy-media/blobStore.desktop.js';
+import type * as BlobStore from '../local-media/blobStore.desktop.js';
 import type { createImageCacheStore } from '../imageCacheStore.js';
 
 export function createGhostAttachmentResolver(

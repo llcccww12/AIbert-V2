@@ -57,7 +57,7 @@ import {
   type CatalogModel,
   type ProviderView,
   type UnifiedModelEntry,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import type { AgentKind } from '@/hooks/useAgentCapabilities';
 import { cn } from '@/lib/utils';

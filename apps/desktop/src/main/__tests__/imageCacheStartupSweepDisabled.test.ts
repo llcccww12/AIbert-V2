@@ -23,7 +23,7 @@ describe('fixed cache directory settings', () => {
 
   it('does not expose automatic scan or cleanup handlers', () => {
     const storageIpc = fs.readFileSync(
-      new URL('../cindy-media/storageIpc.ts', import.meta.url),
+      new URL('../local-media/storageIpc.ts', import.meta.url),
       'utf8',
     );
 

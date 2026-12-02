@@ -5,7 +5,7 @@
  * Desktop's Electron-backed Pi MCP bridge environment (`getPiExtraSpawnConfig`).
  */
 
-import type { AcpAgent, AcpAgentDeps } from '@cindy/maker-core';
+import type { AcpAgent, AcpAgentDeps } from '@aibert/maker-core';
 import { getPiExtraSpawnConfig } from '../mcp-integrations/piEnvironment.desktop.js';
 import {
   buildAcpAgentCore,
@@ -24,7 +24,7 @@ export {
 } from './pluginEngineModelCache.js';
 
 const desktopVerificationForTask: NonNullable<AcpAgentDeps['verificationForTask']> = (key, sessionId) =>
-  key === '_root__cindy-antigravity-acp:agy'
+  key === '_root__aibert-antigravity-acp:agy'
     ? async (probe, signal) => (await import('./antigravityVerification.desktop.js')).verifyAntigravityAccount(sessionId, probe, signal)
     : undefined;
 

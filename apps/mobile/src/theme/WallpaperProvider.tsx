@@ -3,7 +3,7 @@ import type { ImagePickerAsset } from 'expo-image-picker';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { availableWallpaperScenes, defaultWallpaper, WallpaperContext, type SceneId, type WallpaperChoice, type WallpaperId } from './wallpaper';
 
-const key = 'cindy.mobile.wallpaper.v1';
+const key = 'aibert.mobile.wallpaper.v1';
 const motionPrefix = 'dynamic:';
 
 function selection(id: unknown, dynamic: boolean, custom: WallpaperChoice['custom']): WallpaperChoice {

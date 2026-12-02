@@ -5,7 +5,7 @@ import type { Session } from '@/lib/ccAgent.types';
 import { countAppAttention } from '../appAttentionCount';
 import type { SessionStatusInfo } from '@/lib/makerChatStore';
 import type { WorkersSnapshot } from '../../hooks/workerProjectionStore';
-import { taskInboxSection, taskInboxSignalsFromRank } from '@cindy/maker-shared/live-task-priority';
+import { taskInboxSection, taskInboxSignalsFromRank } from '@aibert/maker-shared/live-task-priority';
 import { sessionNaturalPriorityRank } from '../mainListModel';
 import { sidebarPriorityContext } from '../sidebarPriorityContext';
 

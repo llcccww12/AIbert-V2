@@ -1,4 +1,4 @@
-import { getSessionListActivityAt } from '@cindy/maker-shared/session-activity';
+import { getSessionListActivityAt } from '@aibert/maker-shared/session-activity';
 import type { Session } from '@/lib/ccAgent.types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

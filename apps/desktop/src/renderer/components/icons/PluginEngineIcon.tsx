@@ -1,4 +1,4 @@
-import { ANTIGRAVITY_MARK_DATA_URL, ANTIGRAVITY_MARK_PATH } from '@cindy/maker-shared/branding';
+import { ANTIGRAVITY_MARK_DATA_URL, ANTIGRAVITY_MARK_PATH } from '@aibert/maker-shared/branding';
 import { Puzzle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 

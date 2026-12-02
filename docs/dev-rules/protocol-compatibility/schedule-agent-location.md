@@ -6,7 +6,7 @@
 分享来的供应商上运行，相对定时任务所在电脑；省略 = 本机），旧端忽略该字段。新 host 收到的写入改了
 `agentKind` / `modelAgentKind` / `model` / `providerId` 却没带 `agentDeviceId` 时，把运行位置归回本机：
 旧版手机端与旧版桌面远程编辑选的是任务所在电脑的目录，沿用旧位置会把那份来源派到另一台电脑。
-`null` 同样表示回到本机。`cindy_scheduler` 跨电脑修改定时任务时拒绝设置 `agentDeviceId`，因为位置 id
+`null` 同样表示回到本机。`aibert_scheduler` 跨电脑修改定时任务时拒绝设置 `agentDeviceId`，因为位置 id
 只对定时任务所在电脑有意义。
 
 项目自动化的 `.cindy/automations/schedules.json`（version 1）与既有 upsert 参数也保留可选

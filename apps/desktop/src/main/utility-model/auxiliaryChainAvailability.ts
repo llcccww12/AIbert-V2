@@ -7,7 +7,7 @@
  * probed, never read or returned.
  */
 
-import { isModelDisabled, isProviderDisabled, type Catalog, type ModelDisableOverrides } from '@cindy/model-providers';
+import { isModelDisabled, isProviderDisabled, type Catalog, type ModelDisableOverrides } from '@aibert/model-providers';
 
 import { parseAuxiliaryModelRef } from '../../shared/auxiliaryModelChain.js';
 import type { AuxiliaryModelHealthCandidate, AuxiliaryModelIssue } from '../../shared/auxiliaryModelHealth.js';

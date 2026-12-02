@@ -22,10 +22,10 @@ import { registerSessionTagTools, type SessionTagsCallback } from './xdt-helper/
  * In-process MCP server exposing xdt-maker 的基础设施自省 + session handoff 能力。
  *
  * 设计:
- *  - server name = `cindy_helper`,essential(常开,不可被用户关闭)
+ *  - server name = `aibert_helper`,essential(常开,不可被用户关闭)
  *  - 通用工具走 `list_tools` / `call_tool` 两个入口,渐进式发现:
  *    提问与代输入使用各自独立入口，以便 harness 验证根代理身份。
- *    - 'cindy'   : 只读自省 (get_capabilities / get_current_session_id)
+ *    - 'aibert'   : 只读自省 (get_capabilities / get_current_session_id)
  *    - 'auth'    : 独立代输入 request_input_handoff、MCP 设置表单与 Grok 设备码登录、状态及取消
  *    - 'history' : 只读查询本地数据库聊天历史与输入队列 (list_workdirs /
  *                  list_sessions / list_session_queue / get_chat_history /
@@ -34,10 +34,10 @@ import { registerSessionTagTools, type SessionTagsCallback } from './xdt-helper/
  *                  archive_sessions / unarchive_sessions / snooze_sessions)
  *    - 'feedback': 官方反馈提交 (submit_github_issue)
  *    - 'handoff' : session 间 handoff 原语 (send_to_session),供 skill 跨会话路由
- *    - 'skills'  : Cindy 宿主管理的 Skill 工作流
+ *    - 'skills'  : AIbert 宿主管理的 Skill 工作流
  *  - send_to_session 曾经直接顶层注册;现归入 handoff 类目走 call_tool,与改名工具
  *    隔离(不同 category),避免 LLM 在"改 session 名"意图下误选它(见 issue #287)。
- *  - 协同 team 工具(start_team / create_worker / …)已拆到独立的 `cindy_orca` server
+ *  - 协同 team 工具(start_team / create_worker / …)已拆到独立的 `aibert_orca` server
  *    (对应"协同模式"可关插件),本 server 不再承载。
  *
  * 为什么只读类工具走 list_tools/call_tool 入口而不直接注册:
@@ -46,7 +46,7 @@ import { registerSessionTagTools, type SessionTagsCallback } from './xdt-helper/
  *    才被拉取,前置成本低(只两条入口工具进系统提示)
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import type { HostToolMcpServer, HostToolRuntime } from './host-tool-runtime.js';
 import { registerListTeammatesTool } from './xdt-helper/list_teammates.js';
 import { registerReadSessionAttachmentTool } from './xdt-helper/read_session_attachment.js';
@@ -133,7 +133,7 @@ import { registerWorkspaceMigrationTool, type WorkspaceMigrationCallbacks } from
 import {
   registerBotCapabilityTools,
   registerAppDefaultModelTools,
-  withCindyGatedBotToolDescriptions,
+  withAIbertGatedBotToolDescriptions,
   type BotCapabilityCallbacks,
 } from './xdt-helper/bot_capabilities.js';
 import { registerTeammateSkillReader } from './xdt-helper/teammate_skills.js';
@@ -164,15 +164,15 @@ export type {
 // ── Entry-tool descriptions ─────────────────────────────────────────────────
 
 const D_LIST_TOOLS =
-  'Cindy 设置/控制入口：query 搜索壁纸、模型、伙伴、自动化、设备等；key 读单项说明；name 读已发现工具的参数。例：list_tools({query:"伙伴模型"})。' +
-  `探索当前任务获准的 ${BRAND_NAME} 能力。登录、保密输入或扫码用 request_input_handoff；提问用各自的提问工具；连接 Grok 在 auth 类目，插件账号用 cindy 的 connect_account；` +
+  'AIbert 设置/控制入口：query 搜索壁纸、模型、伙伴、自动化、设备等；key 读单项说明；name 读已发现工具的参数。例：list_tools({query:"伙伴模型"})。' +
+  `探索当前任务获准的 ${BRAND_NAME} 能力。登录、保密输入或扫码用 request_input_handoff；提问用各自的提问工具；连接 Grok 在 auth 类目，插件账号用 aibert 的 connect_account；` +
   'github 类目用于定时追踪 PR/CI/评审变化与管理任务 PR 关联，不替代 gh 等命令行；查询不会建立任务关联。其它先不传 category 查看用途与本机/跨电脑范围，再按类目发现工具，用 call_tool 执行。';
 
 const D_CALL_TOOL =
   '调用 list_tools 或 get_capabilities 为当前任务返回的具体工具；args 为 JSON 对象。查设置可先 list_tools({query:需求})；不执行任意命令。';
 
 const LIST_TOOLS_INPUT = {
-  query: z.string().trim().min(1).max(200).optional().describe('自然语言查 Cindy 控制能力，直接返回下一步调用。'),
+  query: z.string().trim().min(1).max(200).optional().describe('自然语言查 AIbert 控制能力，直接返回下一步调用。'),
   key: z.string().min(1).max(160).optional().describe('搜索返回的能力 key，读取具体说明。'),
   name: z.string().min(1).max(160).optional().describe('已发现工具名，只读返回完整参数 schema。'),
   category: z.string().optional().describe('要查看的类目；不传则取当前任务的可用类目概览。'),
@@ -183,8 +183,8 @@ const CALL_TOOL_INPUT = {
 };
 
 // list_tools 入口类目: cindy(自省) / control(会话控制面) / history(聊天历史) / feedback(官方反馈提交) / handoff(session 间 handoff)。
-// 协同 team 工具已拆到独立 cindy_orca server(插件开关 gate)。
-const CATEGORY_ENUM = ['cindy', 'auth', 'control', 'history', 'feedback', 'handoff', 'skills', 'app_update', 'bots', 'github', 'settings', 'terminal', 'files', 'storage', 'discovery', 'usage'] as const;
+// 协同 team 工具已拆到独立 aibert_orca server(插件开关 gate)。
+const CATEGORY_ENUM = ['aibert', 'auth', 'control', 'history', 'feedback', 'handoff', 'skills', 'app_update', 'bots', 'github', 'settings', 'terminal', 'files', 'storage', 'discovery', 'usage'] as const;
 
 /**
  * 类目概览里每个类目的一句话用途 + 作用范围(本机 / 可跨电脑)。只陈述事实:模型在概览
@@ -195,18 +195,18 @@ const CATEGORY_ENUM = ['cindy', 'auth', 'control', 'history', 'feedback', 'hando
  * PR 都会冲突。新增内容单独起一行,放在语义相关的句子旁边,不要接在已有句子后面。
  */
 export const HELPER_CATEGORY_DESCRIPTIONS: Record<(typeof CATEGORY_ENUM)[number], string> = {
-  cindy: [
+  aibert: [
     `${BRAND_NAME} 能力说明、界面操作帮助（get_capabilities scope=help）与当前任务信息；`,
     `get_capabilities({key:"self-management"}) 是管理自己的任务、定时任务、项目、伙伴的工具索引；`,
     `get_capabilities({key:"computer-use"}) 说明如何核实任务的桌面工具状态并定位自动操作电脑设置。`,
     `本机。`,
   ].join(''),
   settings: [
-    '管理 Cindy 的全局设置、默认模型与 API 供应商连接（添加、安全填写密钥、发现型号、测试连接），普通任务和伙伴共用。',
+    '管理 AIbert 的全局设置、默认模型与 API 供应商连接（添加、安全填写密钥、发现型号、测试连接），普通任务和伙伴共用。',
     '供应商分享成员管理可用 device 指定同账号已授权电脑；其它操作按工具说明作用于运行任务的本机。',
     '先查询当前值和可选项，再修改或恢复默认。',
     '密钥通过电脑或手机的加密代输入卡交给宿主。',
-    'SSH 主机编辑使用 cindy_ssh。',
+    'SSH 主机编辑使用 aibert_ssh。',
   ].join(''),
   auth: [
     '本机窗口登录、保密输入与截图扫码（request_input_handoff）；',
@@ -246,7 +246,7 @@ export const HELPER_CATEGORY_DESCRIPTIONS: Record<(typeof CATEGORY_ENUM)[number]
   usage: '只读查询订阅额度、任务额度、已记录供应商用量与供应组状态。get_subscription_usage、供应商历史与组状态均可用 device 指定同账号已授权电脑，缺省本机；get_session_quota 按任务读取实际执行来源的额度，包含已授权的同账号电脑和供应商分享。插件需声明 usage 组。',
   feedback: `向 ${BRAND_NAME} 官方提交反馈。`,
   handoff: [
-    '用于跨任务发消息，或为独立业务工作流新建用户侧边栏可见的普通任务（只服务当前任务的临时检查、复核或子步骤优先用引擎原生 subagent，多 worker 协同用 cindy_orca）。',
+    '用于跨任务发消息，或为独立业务工作流新建用户侧边栏可见的普通任务（只服务当前任务的临时检查、复核或子步骤优先用引擎原生 subagent，多 worker 协同用 aibert_orca）。',
     '新建普通任务默认在本机；宿主支持跨电脑新建时，可用 device 指定任务和文件所在电脑。',
     '新建可指定 title；',
     '本机省略 project_path 继承来源归属（来源不绑项目时按执行目录所在的已登记可见项目归属），传已有项目路径切换项目，传 null 创建不绑项目的任务。',
@@ -281,7 +281,7 @@ interface BotMessagingCallbacks {
 
 // ── Entry tool registration ──────────────────────────────────────────────────
 
-function cindyAvailableForSession(sessionCtx: XdtHelperMcpSessionCtx): boolean {
+function aibertAvailableForSession(sessionCtx: XdtHelperMcpSessionCtx): boolean {
   const ctx = resolveLiziMcpSessionContext(sessionCtx);
   // Match helper / remoteBotOnly: cindy is missing only for remote Claude/Codex.
   // Remote Pi tunnels the in-process cindy gateway over the MCP bridge.
@@ -330,11 +330,11 @@ function registerListToolsEntry(
         } }) }] };
       }
       if (category) {
-        const tools = withCindyGatedBotToolDescriptions(
+        const tools = withAIbertGatedBotToolDescriptions(
           registry
             .list(category as (typeof CATEGORY_ENUM)[number])
             .filter((tool) => toolAllowed(allowed, tool)),
-          cindyAvailableForSession(sessionCtx),
+          aibertAvailableForSession(sessionCtx),
         );
         if (tools.length === 0 && allowed.categories && !allowed.categories.has(category)) {
           return errorPayload('CAPABILITY_NOT_AVAILABLE', '这个类目不属于当前任务的能力面。');
@@ -407,7 +407,7 @@ function registerCallToolEntry(
     const result = definition
       ? await withToolCallAuthority(
         telemetry.authorizeCall,
-        { sessionId: telemetry.getSessionId(), server: 'cindy_helper', tool: name, args,
+        { sessionId: telemetry.getSessionId(), server: 'aibert_helper', tool: name, args,
           ...(telemetry.getHostCaller() ? { caller: telemetry.getHostCaller() } : {}) },
         () => registry.call(name, args, signal),
       )
@@ -418,7 +418,7 @@ function registerCallToolEntry(
     // 之前在这里落一条日志,否则 agent 犯错→自纠 的事件在日志里完全不存在。
     logToolResultErrorCode({
       logger: telemetry.logger,
-      server: 'cindy_helper',
+      server: 'aibert_helper',
       tool: name,
       result,
       sessionId: telemetry.getSessionId(),
@@ -454,7 +454,7 @@ function registerBotMessagingEntries(
     inputShape: {},
     handler: async () => {
       const callerSessionId = resolveLiziMcpSessionContext(sessionCtx).sessionId;
-      if (!callerSessionId) return errorPayload('NOT_A_BOT_SESSION', 'An active Cindy task is required');
+      if (!callerSessionId) return errorPayload('NOT_A_BOT_SESSION', 'An active AIbert task is required');
       const result = await deps.botMessaging!.listAgents!({ callerSessionId });
       return result.ok ? okPayload(result) : errorPayload(result.errorCode, result.message);
     },
@@ -535,7 +535,7 @@ export interface XdtHelperMcpDeps {
   /**
    * Session handoff 回调。host 注入后, send_to_session 工具注册到 handoff 类目(走
    * call_tool);不注入则工具不出现。此工具是 skill(如 maker-github-issue)做跨会话
-   * 路由的原语, 放在 essential 的 cindy_helper 下常开保证 skill 永不断。
+   * 路由的原语, 放在 essential 的 aibert_helper 下常开保证 skill 永不断。
    */
   sendToSession?: SendToSessionCallback;
   /** Host-built task link; accepts local ids or deviceId::sessionId. Falls back to history.sessionUrl. */
@@ -551,19 +551,19 @@ export interface XdtHelperMcpDeps {
   skillhub?: SkillhubAgentCallback;
   /** Host-owned, one-shot authorization for the current direct Learn invocation. */
   authorizeSkillLearning?: AuthorizeSkillLearningCallback;
-  /** Register an existing local directory as a Cindy project without starting a task. */
+  /** Register an existing local directory as a AIbert project without starting a task. */
   createProject?: CreateProjectCallback;
   moveSession?: MoveSessionCallback;
   /** Create a Cindy-managed worktree for the calling task and bind it, without moving the task. */
   createTaskWorktree?: CreateTaskWorktreeCallback;
   sessionTags?: SessionTagsCallback;
   projectManagement?: ProjectManagementCallbacks;
-  /** Direct Bot-to-Bot messages over each partner's canonical Cindy Session. */
+  /** Direct Bot-to-Bot messages over each partner's canonical AIbert Session. */
   botMessaging?: BotMessagingCallbacks;
   /** Direct lightweight Bot creation for a Bot-bound session. */
   botProfiles?: CreateTeammateCallbacks;
   /**
-   * Cindy Bot-only skill shelf: the Bot turns a finished way of working into a
+   * AIbert Bot-only skill shelf: the Bot turns a finished way of working into a
    * real Skill file that the next task mounts. Host resolves Bot ownership from
    * the caller Session.
    */
@@ -644,7 +644,7 @@ export function createXdtHelperMcpServer(
   sessionCtx: XdtHelperMcpSessionCtx,
 ): HostToolMcpServer {
   const server = new McpServer({
-    name: 'cindy_helper',
+    name: 'aibert_helper',
     version: '1.0.0',
   });
 
@@ -667,15 +667,15 @@ export function createXdtHelperMcpServer(
       ...(sessionId && !remoteBotOnly ? { tools: new Set(['list_agents', ...(!context.remoteHostId ? ['teammate_workspace_migration'] : [])]) } : {}),
     });
     if (!sessionId) return allow(remoteBotOnly ? new Set() : defaultCategories);
-    if (!deps.resolveSurface) return allow(remoteBotOnly ? new Set(['auth', 'cindy']) : defaultCategories);
+    if (!deps.resolveSurface) return allow(remoteBotOnly ? new Set(['auth', 'aibert']) : defaultCategories);
     const surface = await deps.resolveSurface({ sessionId }).catch(() => 'restricted' as const);
     if (surface === 'bot' || surface === 'bot-main') {
       // Companion identity adds self-management, not a narrower ordinary tool surface.
-      const categories = remoteBotOnly ? new Set(['auth', 'cindy']) : defaultCategories;
+      const categories = remoteBotOnly ? new Set(['auth', 'aibert']) : defaultCategories;
       return allow(new Set([...categories, 'bots']));
     }
     if (surface === 'restricted') return none;
-    return allow(remoteBotOnly ? new Set(['auth', 'cindy']) : defaultCategories);
+    return allow(remoteBotOnly ? new Set(['auth', 'aibert']) : defaultCategories);
   };
 
   if (deps.terminal) registerTerminalTools(registry, deps.terminal, () => resolveLiziMcpSessionContext(sessionCtx));
@@ -685,7 +685,7 @@ export function createXdtHelperMcpServer(
   if (deps.subscriptionUsage) registerSubscriptionUsageTools(registry, deps.subscriptionUsage, () => resolveLiziMcpSessionContext(sessionCtx));
   if (deps.github) registerGithubTools(registry, deps.github, () => resolveLiziMcpSessionContext(sessionCtx).sessionId);
 
-  // 'cindy' 类: 自省 (无 host 依赖, 始终注册)。
+  // 'aibert' 类: 自省 (无 host 依赖, 始终注册)。
   registerGetCapabilitiesTool(registry, deps.runtimeCapabilities
     ? (query) => deps.runtimeCapabilities!(resolveLiziMcpSessionContext(sessionCtx), query)
     : undefined, deps.productHelpDocs, createControlReader({
@@ -947,7 +947,7 @@ export function createXdtHelperMcpServer(
         return errorPayload('CAPABILITY_NOT_AVAILABLE', 'Input handoff is not available in this task.');
       return withToolCallAuthority(deps.authorizeCall, {
         sessionId: resolveLiziMcpSessionContext(sessionCtx).sessionId,
-        server: 'cindy_helper', tool: handoffDefinition.name, args,
+        server: 'aibert_helper', tool: handoffDefinition.name, args,
       }, () => registry.call(handoffDefinition.name, args));
     });
   }
@@ -978,7 +978,7 @@ export function createXdtHelperMcpServer(
   const asyncQuestionListing = async (): Promise<Tool[]> => {
     const allowed = await allowedSurface();
     const context = resolveLiziMcpSessionContext(sessionCtx);
-    if (allowed.categories && !allowed.categories.has('cindy')) return [];
+    if (allowed.categories && !allowed.categories.has('aibert')) return [];
     return ['ask_user_question_async', 'manage_user_questions'].flatMap((name) => {
       const definition = questions.get(name);
       if (!definition || (name === 'ask_user_question_async' ? !supportsAsyncQuestionTool(context)
@@ -1002,26 +1002,26 @@ export function createXdtHelperMcpServer(
     registerRemoteControlRequestTool(registry, {
       getSessionContext: () => resolveLiziMcpSessionContext(sessionCtx), callbacks: deps.machines,
     });
-    for (const summary of machineTools.list('cindy')) {
+    for (const summary of machineTools.list('aibert')) {
       const definition = machineTools.get(summary.name)!;
       server.registerTool(definition.name, {
         description: definition.description, inputSchema: z.strictObject(definition.inputShape),
       }, async (args) => {
         const allowed = await allowedSurface();
-        if (!allowed.categories?.has('cindy')) {
+        if (!allowed.categories?.has('aibert')) {
           return errorPayload('CAPABILITY_NOT_AVAILABLE', '这个工具不属于当前任务的能力面。');
         }
         return withToolCallAuthority(
           deps.authorizeCall,
-          { sessionId: resolveLiziMcpSessionContext(sessionCtx).sessionId, server: 'cindy_helper', tool: definition.name, args },
+          { sessionId: resolveLiziMcpSessionContext(sessionCtx).sessionId, server: 'aibert_helper', tool: definition.name, args },
           () => machineTools.call(definition.name, args),
         );
       });
     }
   }
   const machineListing = async (): Promise<Tool[]> => {
-    if (!(await allowedSurface()).categories?.has('cindy')) return [];
-    return machineTools.list('cindy').map(summary => {
+    if (!(await allowedSurface()).categories?.has('aibert')) return [];
+    return machineTools.list('aibert').map(summary => {
       const definition = machineTools.get(summary.name)!;
       return { name: definition.name, description: definition.description, inputSchema: z.toJSONSchema(z.strictObject(definition.inputShape)) as Tool['inputSchema'] };
     });
@@ -1047,11 +1047,11 @@ export function createXdtHelperMcpServer(
         const sessionId = resolveLiziMcpSessionContext(sessionCtx).sessionId;
         const result = await withToolCallAuthority(
           deps.authorizeCall,
-          { sessionId, server: 'cindy_helper', tool: definition.name, args },
+          { sessionId, server: 'aibert_helper', tool: definition.name, args },
           () => registry.call(definition.name, args),
         );
         logToolResultErrorCode({
-          logger: deps.logger, server: 'cindy_helper', tool: definition.name, result,
+          logger: deps.logger, server: 'aibert_helper', tool: definition.name, result,
           sessionId: resolveLiziMcpSessionContext(sessionCtx).sessionId,
         });
         return result;
@@ -1079,7 +1079,7 @@ export function createXdtHelperMcpServer(
         ...(await handoffListing()),
         ...(await machineListing()),
         ...(allowed.categories?.has('bots')
-          ? withCindyGatedBotToolDescriptions(botTools, cindyAvailableForSession(sessionCtx)) : []),
+          ? withAIbertGatedBotToolDescriptions(botTools, aibertAvailableForSession(sessionCtx)) : []),
       ] };
     });
   }

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { accountVaultKey } from '@cindy/auth-client';
-import { buildSpeakerEnrollment, SPEAKER_MODEL_ASSETS, SpeakerGate, speakerModelAsset, speakerModelLocalName } from '@cindy/voice-input-core';
+import { accountVaultKey } from '@aibert/auth-client';
+import { buildSpeakerEnrollment, SPEAKER_MODEL_ASSETS, SpeakerGate, speakerModelAsset, speakerModelLocalName } from '@aibert/voice-input-core';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import { deleteSecureItem, getSecureItem, setSecureItem } from '@/auth/secureStorage';
-import { loadSpeakerModels, nativeSpeakerOnnxRunner } from '../../modules/cindy-speaker-onnx/src';
+import { loadSpeakerModels, nativeSpeakerOnnxRunner } from '../../modules/aibert-speaker-onnx/src';
 
-vi.mock('@cindy/voice-input-core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/voice-input-core')>();
+vi.mock('@aibert/voice-input-core', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/voice-input-core')>();
   return { ...actual, buildSpeakerEnrollment: vi.fn(actual.buildSpeakerEnrollment) };
 });
 
@@ -60,7 +60,7 @@ vi.mock('expo-file-system/legacy', () => ({
     cancelAsync: async () => undefined,
   })),
 }));
-vi.mock('../../modules/cindy-speaker-onnx/src', () => ({
+vi.mock('../../modules/aibert-speaker-onnx/src', () => ({
   isSpeakerOnnxAvailable: () => true,
   loadSpeakerModels: vi.fn(async () => undefined),
   sha256File: vi.fn(async (path: string) => {

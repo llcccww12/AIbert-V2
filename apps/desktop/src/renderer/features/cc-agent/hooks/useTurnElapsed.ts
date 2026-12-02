@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isRemoteDisabledError } from '@cindy/device-link';
+import { isRemoteDisabledError } from '@aibert/device-link';
 import { useDocumentVisible } from '@/hooks/useWindowVisible';
 
 interface ClockInput {

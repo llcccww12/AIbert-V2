@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { getRemoteResource, invokeRemoteResourceAction, listRemoteCollection, loadRemoteResourceManifest, MOBILE_REMOTE_RESOURCE_PRIMITIVES } from '../device-link/remoteResources';
-import { BOT_GROUP_READ_ONLY_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID } from '@cindy/maker-shared/botGroupChat';
+import { BOT_GROUP_READ_ONLY_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID } from '@aibert/maker-shared/botGroupChat';
 import { normalizeRemoteActions, normalizeRemoteBlocks } from '../device-link/remoteResourceContent';
 import type { RemoteInvoke } from '../device-link/mobileMakerTransport';
 const ref = { collectionId: 'teammates', kind: 'bot', id: 'settings:b/r' };

@@ -15,18 +15,18 @@ describe('telegram guest turn permission policy(一群一会话的成员轮次�
     expect(policy.forceConfirmToolCall('Bash', { command: 'rm -rf build' })).toBe(true);
     expect(policy.forceConfirmToolCall('bash', { command: 'rm -rf build' })).toBe(true);
     expect(
-      policy.forceConfirmToolCall('mcp__cindy_contacts__call_tool', {
+      policy.forceConfirmToolCall('mcp__aibert_contacts__call_tool', {
         name: 'contacts_delete',
         args: { id: 'contact-1' },
       }),
     ).toBe(true);
     expect(
-      policy.forceConfirmToolCall('mcp:cindy_contacts', {
+      policy.forceConfirmToolCall('mcp:aibert_contacts', {
         toolParams: { name: 'contacts_merge', args: { sourceId: 'a', targetId: 'b' } },
       }),
     ).toBe(true);
     expect(
-      policy.forceConfirmToolCall('mcp__cindy__ghost_call', {
+      policy.forceConfirmToolCall('mcp__aibert__ghost_call', {
         ghost_id: 'files',
         tool: 'delete_workspace',
         args: { id: 'workspace-1' },
@@ -42,7 +42,7 @@ describe('telegram guest turn permission policy(一群一会话的成员轮次�
     expect(policy.forceConfirmToolCall('write', { path: 'notes.md', content: 'safe' })).toBe(false);
     expect(policy.forceConfirmToolCall('edit', { path: 'notes.md', oldText: 'a', newText: 'b' })).toBe(false);
     expect(
-      policy.forceConfirmToolCall('mcp:cindy_contacts', {
+      policy.forceConfirmToolCall('mcp:aibert_contacts', {
         toolParams: { name: 'contacts_search', args: { query: 'Carol' } },
       }),
     ).toBe(false);

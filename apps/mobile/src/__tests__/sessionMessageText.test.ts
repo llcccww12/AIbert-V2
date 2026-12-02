@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatQuoteForSend } from '@cindy/maker-shared/chat-quotes';
+import { formatQuoteForSend } from '@aibert/maker-shared/chat-quotes';
 import {
   compactSessionMessageLabel,
   mobileSessionMessageDisplayText,

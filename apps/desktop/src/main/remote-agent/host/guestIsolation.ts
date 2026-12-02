@@ -16,8 +16,8 @@
 import os from 'node:os';
 import path from 'node:path';
 
-import type { RemoteAgentKind } from '@cindy/device-link';
-import { SCHEDULER_RUN_ID_VENDOR_OPTION } from '@cindy/maker-scheduler';
+import type { RemoteAgentKind } from '@aibert/device-link';
+import { SCHEDULER_RUN_ID_VENDOR_OPTION } from '@aibert/maker-scheduler';
 
 import {
   PROJECT_INSTRUCTION_DIRECTORIES,

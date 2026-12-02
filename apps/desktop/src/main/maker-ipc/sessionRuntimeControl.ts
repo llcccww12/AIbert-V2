@@ -1,4 +1,4 @@
-import type { AgentKind, Effort, EngineKind } from '@cindy/maker-core';
+import type { AgentKind, Effort, EngineKind } from '@aibert/maker-core';
 import type { Session as RendererSession } from '../../renderer/lib/ccAgent.types';
 import { makerToDbAgentKind } from '../../shared/agentKindConversion.js';
 import { modelGroupCandidateKey } from '../../shared/modelGroups.js';
@@ -10,7 +10,7 @@ import {
   resolveCodexCompatibilityWireProtocol,
   type CatalogModel,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 export type SessionRuntimeMutationSource = 'agent' | 'fallback';
 

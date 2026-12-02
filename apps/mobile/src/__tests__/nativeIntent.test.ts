@@ -14,7 +14,7 @@ import {
 } from '@/device-link/providerShareLinkIntent';
 import { clearRelayJoinIntent, getPendingRelayJoinIntent } from '@/device-link/relayJoinIntent';
 import { redirectSystemPath } from '../../app/+native-intent';
-import { sharedTaskGuestPeer, sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskGuestPeer, sharedTaskHostPeer } from '@aibert/device-link';
 import { buildMobileSessionDeepLink } from '@/session/sessionLinks';
 import { closeChatInvite, getChatInviteIntent, openManualChatInvite, setManualChatInviteLink } from '@/chat/chatInviteIntent';
 import { closeGiftCard, getGiftCardIntent } from '@/gift-card/giftCardIntent';
@@ -62,7 +62,7 @@ describe('mobile native deep-link redirects', () => {
       const chat = await import('@/chat/chatInviteIntent');
       expect(redirect({ path: `aibert://chat-invite/${invitation}`, initial: true })).toBe('/');
       const pendingInvite = chat.getChatInviteIntent();
-      expect(pendingInvite?.link).toBe(`cindy://chat-invite/${invitation}`);
+      expect(pendingInvite?.link).toBe(`aibert://chat-invite/${invitation}`);
       if (pendingInvite) chat.closeChatInvite(pendingInvite.id);
 
       const gift = await import('@/gift-card/giftCardIntent');
@@ -109,7 +109,7 @@ describe('mobile native deep-link redirects', () => {
     ]) {
       const route = redirectSystemPath({ path, initial });
       expect(route).toBe(initial ? '/' : null);
-      expect(getChatInviteIntent()).toMatchObject({ link: `cindy://chat-invite/${invitation}`, hasOtherInvitation: false });
+      expect(getChatInviteIntent()).toMatchObject({ link: `aibert://chat-invite/${invitation}`, hasOtherInvitation: false });
       expect(getPendingSharedTaskInvitationIntent()).toBeNull();
       clearChatInvite();
     }
@@ -157,7 +157,7 @@ describe('mobile native deep-link redirects', () => {
       `/chat-invite/join?token=${invitation}`,
     ]) {
       expect(redirectSystemPath({ path, initial: false })).toBeNull();
-      expect(getChatInviteIntent()).toMatchObject({ link: 'cindy://chat-invite/' });
+      expect(getChatInviteIntent()).toMatchObject({ link: 'aibert://chat-invite/' });
       clearChatInvite();
     }
   });
@@ -196,7 +196,7 @@ describe('mobile native deep-link redirects', () => {
     closeChatInvite(manual.id);
     redirectSystemPath({ path: `cindy://chat-invite/${invitation}`, initial: false });
     closeChatInvite(manual.id);
-    expect(getChatInviteIntent()?.link).toBe(`cindy://chat-invite/${invitation}`);
+    expect(getChatInviteIntent()?.link) .toBe(`aibert://chat-invite/${invitation}`);
   });
 
   it('keeps the invitation out of router state, survives login, and clears on an account change', () => {
@@ -296,11 +296,11 @@ describe('mobile native deep-link redirects', () => {
 
   it.each([true, false])('sends provider-share links to the computer-only notice without the token (initial=%s)', initial => {
     for (const [path, link] of [
-      [shareIncoming, shareWebLink],
-      [shareIncoming.replace('cindy://', 'cindycn://'), shareWebLink + '?app=cindycn'],
-      [shareIncoming.replace('cindy://', 'cindydev://'), shareWebLink + '?app=cindydev'],
-      [shareIncoming.replace('cindy://', 'xdt-maker://'), shareWebLink],
-      [shareIncoming.replace('cindy:/', ''), shareWebLink],
+      [shareIncoming, shareWebLink + '?app=aibert'],
+      [shareIncoming.replace('cindy://', 'cindycn://'), shareWebLink + '?app=aibertcn'],
+      [shareIncoming.replace('cindy://', 'cindydev://'), shareWebLink + '?app=aibertdev'],
+      [shareIncoming.replace('cindy://', 'xdt-maker://'), shareWebLink + '?app=aibert'],
+      [shareIncoming.replace('cindy:/', ''), shareWebLink + '?app=aibert'],
     ]) {
       const route = redirectSystemPath({ path, initial });
       expect(route).toBe('/provider-share');
@@ -334,7 +334,7 @@ describe('mobile native deep-link redirects', () => {
 
     setMobileAuthOwner('first');
     redirectSystemPath({ path: shareIncoming, initial: false });
-    expect(peekProviderShareLinkIntentForTest()).toEqual({ link: shareWebLink });
+    expect(peekProviderShareLinkIntentForTest()).toEqual({ link: shareWebLink + '?app=aibert' });
     invalidateMobileAuthOwnerForSwitch();
     expect(peekProviderShareLinkIntentForTest()).toBeNull();
   });

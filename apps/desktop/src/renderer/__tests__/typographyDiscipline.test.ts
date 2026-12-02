@@ -307,9 +307,9 @@ const fixedLeadingDebt = (file: string, counts: Record<string, number>): Exempti
 });
 
 const FIXED_LEADING_DEBT: Exemption[] = [
-  fixedLeadingDebt('src/renderer/cindy-brain/GhostInstallConsentHost.tsx', { 'leading-5': 6 }),
-  fixedLeadingDebt('src/renderer/cindy-brain/GhostSettingsWebview.tsx', { 'leading-5': 1 }),
-  fixedLeadingDebt('src/renderer/cindy-brain/PluginTaskPrefs.tsx', { 'leading-4': 2, 'leading-5': 2 }),
+  fixedLeadingDebt('src/renderer/plugin-runtime/GhostInstallConsentHost.tsx', { 'leading-5': 6 }),
+  fixedLeadingDebt('src/renderer/plugin-runtime/GhostSettingsWebview.tsx', { 'leading-5': 1 }),
+  fixedLeadingDebt('src/renderer/plugin-runtime/PluginTaskPrefs.tsx', { 'leading-4': 2, 'leading-5': 2 }),
   fixedLeadingDebt('src/renderer/components/chat/AgentTaskCard.tsx', { 'leading-4': 3, 'leading-5': 1 }),
   fixedLeadingDebt('src/renderer/components/chat/AgentTaskLiveDetails.tsx', { 'leading-4': 4 }),
   fixedLeadingDebt('src/renderer/components/chat/BotStartedTasks.tsx', { 'leading-5': 1 }),
@@ -370,7 +370,7 @@ const FIXED_LEADING_DEBT: Exemption[] = [
   fixedLeadingDebt('src/renderer/features/bots/BotSettingsBlock.tsx', { 'leading-5': 2 }),
   fixedLeadingDebt('src/renderer/features/bots/BotSettingsDrawer.tsx', { 'leading-5': 1 }),
   fixedLeadingDebt('src/renderer/features/bots/ChatGroupNotificationSettings.tsx', { 'leading-5': 1 }),
-  fixedLeadingDebt('src/renderer/features/bots/CindyDeviceRow.tsx', { 'leading-4': 1, 'leading-5': 1 }),
+  fixedLeadingDebt('src/renderer/features/bots/AIbertDeviceRow.tsx', { 'leading-4': 1, 'leading-5': 1 }),
   fixedLeadingDebt('src/renderer/features/bots/RemoteBotSettings.tsx', { 'leading-5': 1 }),
   fixedLeadingDebt('src/renderer/features/bots/RemoteTeammateSettings.tsx', { 'leading-5': 1 }),
   fixedLeadingDebt('src/renderer/features/bots/TeammatesSection.tsx', { 'leading-4': 2, 'leading-5': 3 }),

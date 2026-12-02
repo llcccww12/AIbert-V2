@@ -5,7 +5,7 @@
  * push payload 归一化。
  */
 
-import type { AgentKind, AgentLoginMode, AuthState, Maker } from '@cindy/maker-core';
+import type { AgentKind, AgentLoginMode, AuthState, Maker } from '@aibert/maker-core';
 
 import { optionalEnum, requireEnum, requireObject, throwIpcError } from '../utils/ipcValidate.js';
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from '../appSessionState.js';

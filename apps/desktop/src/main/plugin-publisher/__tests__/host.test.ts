@@ -18,11 +18,11 @@ vi.mock('../../appSessionState.js', () => ({ getActiveDataOwnerPushStamp: mocks.
 vi.mock('../../authManager.js', () => ({
   getAuthState: mocks.auth, refresh: mocks.refresh, onAuthStateChange: mocks.authListener,
 }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   getConnectionTokenProvider: () => ({ getToken: mocks.getToken, invalidate: mocks.invalidate }),
   getGhostManager: () => ({ inspect: mocks.inspect }), sendToTrustedAppWindows: () => 1,
 }));
-vi.mock('../../cindy-brain/connectionAudienceResolver.js', () => ({
+vi.mock('../../plugin-runtime/connectionAudienceResolver.js', () => ({
   isReservedConnectionPluginSlug: () => false,
 }));
 vi.mock('../../logger.js', () => ({ createLogger: () => ({ info: vi.fn(), warn: vi.fn() }) }));

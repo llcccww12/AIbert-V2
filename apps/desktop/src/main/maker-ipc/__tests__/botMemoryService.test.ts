@@ -15,7 +15,7 @@ import {
   MemoryStorage,
   type MakerMemoryStore,
   type SearchHit,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import { BOT_MEMORY_CHANGED } from '../../../shared/botMemory';
 import { importFailureCode } from '../../bot-import/types.js';

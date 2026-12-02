@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { AuthApiError, type AuthTokenPair } from "@cindy/auth-client";
+import { AuthApiError, type AuthTokenPair } from "@aibert/auth-client";
 import {
   InstanceSession,
   validateInstancePair,
@@ -289,15 +289,15 @@ describe("independent CIS session", () => {
 
 describe("CIS startup and health contract", () => {
   const env = {
-    CINDY_POD_DEVICE_ID: deviceId,
-    CINDY_POD_MEMBERSHIP_ID: config.membershipId,
-    CINDY_POD_DEVICE_NAME: "__cindy_cloud_device_name__:1",
-    XDT_USER_DATA_DIR: "/var/lib/cindy/user-data",
-    CINDY_POD_RESOURCE_REFRESH_TOKEN_FILE:
+    AIBERT_POD_DEVICE_ID: deviceId,
+    AIBERT_POD_MEMBERSHIP_ID: config.membershipId,
+    AIBERT_POD_DEVICE_NAME: "__cindy_cloud_device_name__:1",
+    XDT_USER_DATA_DIR: "/var/lib/aibert/user-data",
+    AIBERT_POD_RESOURCE_REFRESH_TOKEN_FILE:
       "/run/secrets/resource-refresh-token",
-    CINDY_POD_KEYRING_PASSWORD_FILE: "/run/secrets/credential-store-key",
+    AIBERT_POD_KEYRING_PASSWORD_FILE: "/run/secrets/credential-store-key",
     XDT_ENDPOINT_MANIFEST_FILE: "/run/config/endpoint.json",
-    CINDY_CLOUD_STATUS_FILE: "/var/lib/cindy/status/status.json",
+    AIBERT_CLOUD_STATUS_FILE: "/var/lib/aibert/status/status.json",
   };
   it("keeps an ordinary desktop unchanged without an explicit entry flag", () => {
     expect(resolveInstanceConfig([], env, "linux")).toBeNull();
@@ -324,7 +324,7 @@ describe("CIS startup and health contract", () => {
     expect(
       resolveInstanceConfig(
         ["--cloud-instance"],
-        { ...env, CINDY_POD_AUTH_PROTOCOL: "resource-v1" },
+        { ...env, AIBERT_POD_AUTH_PROTOCOL: "resource-v1" },
         "linux",
       )?.authProtocol,
     ).toBe("resource-v1");
@@ -332,7 +332,7 @@ describe("CIS startup and health contract", () => {
       expect(() =>
         resolveInstanceConfig(
           ["--cloud-instance"],
-          { ...env, CINDY_POD_AUTH_PROTOCOL: value },
+          { ...env, AIBERT_POD_AUTH_PROTOCOL: value },
           "linux",
         ),
       ).toThrow("INSTANCE_AUTH_PROTOCOL_INVALID");
@@ -356,20 +356,20 @@ describe("CIS startup and health contract", () => {
   it("allows explicitly migrated resource profiles without a bootstrap mount", () => {
     const migrated = {
       ...env,
-      CINDY_POD_AUTH_PROTOCOL: "resource-v1",
-      CINDY_POD_CREDENTIAL_SOURCE: "canonical",
-      CINDY_POD_RESOURCE_REFRESH_TOKEN_FILE: undefined,
+      AIBERT_POD_AUTH_PROTOCOL: "resource-v1",
+      AIBERT_POD_CREDENTIAL_SOURCE: "canonical",
+      AIBERT_POD_RESOURCE_REFRESH_TOKEN_FILE: undefined,
     };
     expect(
       resolveInstanceConfig(["--cloud-instance"], migrated, "linux"),
     ).toMatchObject({ credentialSource: "canonical", bootstrapFile: null });
     for (const override of [
-      { CINDY_POD_CREDENTIAL_SOURCE: "" },
-      { CINDY_POD_CREDENTIAL_SOURCE: "auto" },
-      { CINDY_POD_AUTH_PROTOCOL: "instance-v1" },
-      { CINDY_POD_RESOURCE_REFRESH_TOKEN_FILE: "" },
+      { AIBERT_POD_CREDENTIAL_SOURCE: "" },
+      { AIBERT_POD_CREDENTIAL_SOURCE: "auto" },
+      { AIBERT_POD_AUTH_PROTOCOL: "instance-v1" },
+      { AIBERT_POD_RESOURCE_REFRESH_TOKEN_FILE: "" },
       {
-        CINDY_POD_RESOURCE_REFRESH_TOKEN_FILE:
+        AIBERT_POD_RESOURCE_REFRESH_TOKEN_FILE:
           "/run/secrets/resource-refresh-token",
       },
     ]) {

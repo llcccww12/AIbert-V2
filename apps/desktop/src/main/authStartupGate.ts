@@ -1,4 +1,4 @@
-import { AuthApiError } from '@cindy/auth-client';
+import { AuthApiError } from '@aibert/auth-client';
 
 import { LOGIN_PREPARING_UNLOCK_TIMEOUT_MS, loginPreparingErrorState } from '../shared/authIpc';
 
@@ -182,7 +182,7 @@ export function commitColdStartRefreshIfCurrent<T>(input: {
 
 /**
  * 登录准备态(「正在连接登录服务」)最多阻塞 UI 的时长。getProviders 走
- * CindyAuthClient 默认 15s AbortController,但黑洞 / captive-portal 下 Electron
+ * AIbertAuthClient 默认 15s AbortController,但黑洞 / captive-portal 下 Electron
  * `net.fetch` 可能无视 abort,请求永不 settle → renderer 的 preparing 转圈永不
  * 结束。冷启动 splash 的 `awaitWithStartupTimeout` 闸只包 initialize();登录页是
  * initialize 完成、GuestRoute 放行之后才出现的。这里复用同一把闸,时限更保守

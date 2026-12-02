@@ -1,6 +1,6 @@
-import type { BotGroupMemberView, BotGroupMention } from '@cindy/maker-shared/botGroupChat';
-import { chatGroupHumanDisplayName, chatGroupMentionRoster } from '@cindy/maker-shared/botGroupPresentation';
-import { botGroupMentionRanges, resolveBotGroupMentions, splitBotGroupMentionSegments, type BotGroupTextSegment } from '@cindy/maker-shared/botGroupMentions';
+import type { BotGroupMemberView, BotGroupMention } from '@aibert/maker-shared/botGroupChat';
+import { chatGroupHumanDisplayName, chatGroupMentionRoster } from '@aibert/maker-shared/botGroupPresentation';
+import { botGroupMentionRanges, resolveBotGroupMentions, splitBotGroupMentionSegments, type BotGroupTextSegment } from '@aibert/maker-shared/botGroupMentions';
 
 // Sent text keeps its original locale and wording across product renames.
 // Share historical labels with segmentation so a shorter member name cannot split them.

@@ -5,8 +5,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 
 // Tiny models with real content hashes exercise the same cache validation as production.
-vi.mock('@cindy/voice-input-core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@cindy/voice-input-core')>();
+vi.mock('@aibert/voice-input-core', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@aibert/voice-input-core')>();
   const assets = [
     { role: 'vad', fileName: 'vad.onnx', sha256: createHash('sha256').update(Buffer.alloc(8)).digest('hex'), bytes: 8 },
     { role: 'embedding', fileName: 'embed.onnx', sha256: createHash('sha256').update(Buffer.alloc(16)).digest('hex'), bytes: 16 },
@@ -21,7 +21,7 @@ vi.mock('@cindy/voice-input-core', async (importOriginal) => {
 
 const { SpeakerModelStore } = await import('../speakerModelStore');
 const { DownloadError, createDownloader } = await import('../../../downloader');
-const { SPEAKER_MODEL_ASSETS, speakerModelLocalName, speakerModelCdnPath } = await import('@cindy/voice-input-core');
+const { SPEAKER_MODEL_ASSETS, speakerModelLocalName, speakerModelCdnPath } = await import('@aibert/voice-input-core');
 
 let dir = '';
 

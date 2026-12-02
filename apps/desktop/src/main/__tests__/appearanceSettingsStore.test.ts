@@ -25,11 +25,11 @@ import {
   updateAppearanceSettingsAtomic,
   readSelectedThemeFont,
 } from '../appearance-settings-store';
-import { inspectCindyFile } from '../cindy-files/reader';
+import { inspectCindyFile } from '../managed-files/reader';
 import { installThemePackage } from '../local-themes/packages';
 import { getLocalThemesDir, loadLocalThemesSync } from '../local-themes/loader';
 import { appearanceDefinitionToOverrides, appearanceResetPatch } from '../appearance/definition';
-import { readClientWallpaperFile } from '../cindy-media/blobStore.desktop';
+import { readClientWallpaperFile } from '../local-media/blobStore.desktop';
 import { readReferencedClientWallpaperUrls } from '../custom-wallpaper-settings';
 import { createOverrideSettingsFile } from '../maker-host/override-settings-file';
 import { AppearanceService } from '../appearance/service';
@@ -150,9 +150,9 @@ describe('terminal appearance overrides', () => {
     const zip = new JSZip();
     zip.file('cindy.json', JSON.stringify({ formatVersion: 2, type: 'theme', themes: ['light.json', 'dark.json'],
       resources: [{ id: 'body', kind: 'font', path: 'body.ttf' }, { id: 'bg', kind: 'image', path: 'bg.png' }, { id: 'video', kind: 'video', path: 'bg.mp4' }] }));
-    const font = fs.readFileSync(new URL('../../../resources/system-skills/cindy-plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-Regular.ttf', import.meta.url));
+    const font = fs.readFileSync(new URL('../../../resources/system-skills/plugin-creator/references/examples/interactive-pages/host-ui/assets/JetBrainsMono-Regular.ttf', import.meta.url));
     const background = await sharp({ create: { width: 1, height: 1, channels: 4, background: '#808080' } }).png().toBuffer();
-    const video = fs.readFileSync(new URL('../../renderer/assets/wallpapers/cindy-studio.mp4', import.meta.url));
+    const video = fs.readFileSync(new URL('../../renderer/assets/wallpapers/aibert-studio.mp4', import.meta.url));
     zip.file('body.ttf', font);
     zip.file('bg.png', background); zip.file('bg.mp4', video);
     for (const mode of ['light', 'dark'] as const) zip.file(`${mode}.json`, JSON.stringify({

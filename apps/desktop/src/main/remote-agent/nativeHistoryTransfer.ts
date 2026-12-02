@@ -5,8 +5,8 @@ import { createReadStream, createWriteStream, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { pipeline } from 'node:stream/promises';
-import { isStrictBase64Chars } from '@cindy/maker-shared';
-import { stripInternalWebCitations } from '@cindy/maker-shared/internal-citation';
+import { isStrictBase64Chars } from '@aibert/maker-shared';
+import { stripInternalWebCitations } from '@aibert/maker-shared/internal-citation';
 
 export const NATIVE_HISTORY_CHUNK_BYTES = 512 * 1024;
 export const NATIVE_HISTORY_BACKUP_BYTES = 16 * 1024 * 1024;

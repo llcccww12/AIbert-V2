@@ -20,7 +20,7 @@ import {
   type RemoteAgentReshareBatch,
   type RemoteAgentReshareEntry,
   type RemoteAgentReshareState,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import type { ProviderGroupConfig, ProviderGroupReshareGuest, ProviderGroupReshareSummary } from '../../shared/providerGroup.js';
 import { reshareKeyFor } from '../remote-agent/host/groupRelay.js';

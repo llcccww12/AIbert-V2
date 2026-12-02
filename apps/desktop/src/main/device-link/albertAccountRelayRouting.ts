@@ -1,4 +1,4 @@
-import type { AgentNetClient } from '@cindy/agent-net-relay/client';
+import type { AgentNetClient } from '@aibert/agent-net-relay/client';
 import type { AlbertRelayRoute } from '../../shared/albertAccountRelay.js';
 
 type Connector = (official: AgentNetClient, route: AlbertRelayRoute, assertCurrent: () => void) => Promise<AgentNetClient>;

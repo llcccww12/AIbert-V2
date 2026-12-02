@@ -8,7 +8,7 @@
  */
 
 import { useIsDarkMode } from '@/components/markdown/useIsDarkMode';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 import logoLight from '@/assets/logo-light.png';
 import logoDark from '@/assets/logo-dark.png';

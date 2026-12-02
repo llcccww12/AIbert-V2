@@ -2,7 +2,7 @@ import type { Logger } from '../../interfaces/logger.js';
 
 export type WindowsGitPathLogger = Pick<Logger, 'warn'>;
 
-const DIAGNOSTIC_PREFIX = '__CINDY_WINDOWS_GIT_PATH_DIAGNOSTIC__';
+const DIAGNOSTIC_PREFIX = '__AIBERT_WINDOWS_GIT_PATH_DIAGNOSTIC__';
 type WindowsPowerShellProbe = 'registry' | 'network-drives' | 'path-kinds';
 
 export function buildWindowsRegistryProbeScript(registryPaths: readonly string[]): string {
@@ -46,7 +46,7 @@ const WINDOWS_PROBE_JOB_SOURCE = `
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-public static class CindyWindowsPathProbeJob {
+public static class AIbertWindowsPathProbeJob {
   [StructLayout(LayoutKind.Sequential)]
   struct BasicLimits {
     public long ProcessTime, JobTime;
@@ -155,7 +155,7 @@ export function buildWindowsPathKindProbeScript(
     "  Add-Type -TypeDefinition @'",
     WINDOWS_PROBE_JOB_SOURCE,
     "'@ -ErrorAction Stop",
-    '  [CindyWindowsPathProbeJob]::Attach()',
+    '  [AIbertWindowsPathProbeJob]::Attach()',
     '} catch {',
     `  [Console]::Out.WriteLine("${DIAGNOSTIC_PREFIX}\`tpath-process-job")`,
     '  exit 1',

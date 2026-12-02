@@ -1,7 +1,7 @@
 import { isCompactingWorkingStatus, publicToolPhase, publicToolResultPhase, WORKING_PHASE_KEYS, type PlainAgentPhase } from '../../../../shared/workingStatus';
 import type { TFunction } from 'i18next';
 import type { ChatMessage as Message } from '@/lib/makerChatStore';
-import { isSubagentParentToolUseId } from '@cindy/maker-shared/message-render';
+import { isSubagentParentToolUseId } from '@aibert/maker-shared/message-render';
 
 const STATUS_KEYS = new Map<string, string>([
   ['waiting for remote response', 'ccAgent.agentStatus.waitingRemoteResponse'],

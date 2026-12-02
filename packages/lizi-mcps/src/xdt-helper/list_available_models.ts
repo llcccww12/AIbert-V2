@@ -3,7 +3,7 @@
  * 用于 send_to_session 新建普通任务或 create_worker 前确认 model 名拼写, Codex 和 Claude Code 模型不可跨用。
  */
 
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { z } from 'zod';
 
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
@@ -35,7 +35,7 @@ interface TaggedModel {
  * 给每个 model 打 tier 标记。
  *
  * tier='budget'(gateway 折扣路由) 的判定依据是 model id 的 `openai-codex/` 或 `codex/` 前缀 ——
- * 与 `@cindy/model-providers` 的 `CODEX_GATEWAY_WIRE_PREFIXES` 保持一致,
+ * 与 `@aibert/model-providers` 的 `CODEX_GATEWAY_WIRE_PREFIXES` 保持一致,
  * 也与 host CODEX_BUDGET_MODELS 的 id 命名约定一致。据此打 tier 后, agent 不必再从
  * label / description 里语义推断, 直接按 tier 精准匹配用户指定的档位。
  * label (= host displayName, 同时是 UI 下拉展示名) 不受影响, 保持干净。

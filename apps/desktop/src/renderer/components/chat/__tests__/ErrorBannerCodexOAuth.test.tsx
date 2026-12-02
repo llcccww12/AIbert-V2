@@ -4,8 +4,8 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-li
 import { useState } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@cindy/maker-shared/agent-input-projection';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { CODEX_RESUME_NOT_READY_WIRE_MESSAGE } from '@aibert/maker-shared/agent-input-projection';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 
 import { ErrorBanner } from '../ErrorBanner';
 import { ErrorTailErrorBanner } from '../InterruptedTurnBanner';

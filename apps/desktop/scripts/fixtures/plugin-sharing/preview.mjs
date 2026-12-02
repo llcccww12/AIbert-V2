@@ -19,8 +19,8 @@ const invisible = {
   '@/contexts/AuthContext': `export const useAuth=()=>({isAuthenticated:new URLSearchParams(location.search).get('account')!=='anonymous',dataOwnerGeneration:1,dataOwnerId:'preview-owner'});`,
   '@/features/cc-agent/GithubAccountCard': 'export const GithubAccountCard=()=>null;',
   '@/cindy-brain/CindyCapabilityPrefs': 'export const CindyCapabilityPrefs=()=>null;',
-  '@/cindy-brain/PluginTaskPrefs': 'export const PluginTaskPrefs=()=>null;',
-  '@/cindy-brain/GhostSettingsWebview': 'export const GhostSettingsWebview=()=>null;',
+  '@/plugin-runtime/PluginTaskPrefs': 'export const PluginTaskPrefs=()=>null;',
+  '@/plugin-runtime/GhostSettingsWebview': 'export const GhostSettingsWebview=()=>null;',
   './GhostLibrarySection': 'export const GhostLibrarySection=()=>null;',
 };
 const result = await build({ entryPoints: [path.join(here, 'app.tsx')], outdir: out, entryNames: 'client', bundle: true, write: false, format: 'esm', platform: 'browser', jsx: 'automatic', tsconfig: path.join(desktop, 'tsconfig.json'), loader: { '.svg': 'dataurl', '.png': 'dataurl', '.jpg': 'dataurl', '.webp': 'dataurl', '.woff2': 'file', '.woff': 'file' }, define: { 'import.meta.env.PROD': 'true', 'import.meta.env.DEV': 'false' }, plugins: [{ name: 'host-only-fixtures', setup(b) { b.onResolve({ filter: /.*/ }, (a) => invisible[a.path] ? { path: a.path, namespace: 'fixture' } : undefined); b.onLoad({ filter: /.*/, namespace: 'fixture' }, (a) => ({ contents: invisible[a.path], loader: 'tsx' })); } }] });

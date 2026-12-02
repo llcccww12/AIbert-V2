@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { storedCustomProviderId, type CustomProviderConfig } from '@cindy/model-providers';
+import { storedCustomProviderId, type CustomProviderConfig } from '@aibert/model-providers';
 
 import { Button } from '@/components/ui/button';
 import { OAuthBrowserLink, OAuthDeviceCodeCard } from '@/components/settings/OAuthDeviceCodeCard';

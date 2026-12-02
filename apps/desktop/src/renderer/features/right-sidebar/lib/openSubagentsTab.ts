@@ -1,6 +1,6 @@
 /** Programmatic entry for the per-task durable Subagent workspace. */
 
-import type { SubagentProvider } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentProvider } from '@aibert/maker-shared/subagent-workspace';
 
 import { requestRevealSessionTab } from '../globalTabs';
 import { ensureSingletonTab, getBucket, patchTabState, setActiveTab } from '../store';

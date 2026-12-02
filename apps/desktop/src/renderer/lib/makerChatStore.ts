@@ -1,37 +1,37 @@
 import { recordGithubStarPromptSend, recordGithubStarPromptCompletion } from './githubStarPrompt';
-import { parseOutputLimitDetails, type OutputLimitDetails } from '@cindy/maker-shared';
-import { pendingGhostCardFormDelivery } from '@cindy/maker-shared/ghost-card-form';
+import { parseOutputLimitDetails, type OutputLimitDetails } from '@aibert/maker-shared';
+import { pendingGhostCardFormDelivery } from '@aibert/maker-shared/ghost-card-form';
 import { applySessionRebalancePreferencePatch } from '@/features/provider-group/sessionRebalanceCache';
 import { hasUnpausedQueuedInput } from '@/features/cc-agent/lib/queuedInputStatus';
 import { isVoiceCallTaskMessage } from '../../shared/voiceConversation';
 import { remoteAgentLimitErrorKey } from '../../shared/remoteAgentLimits';
 import { chatRemoteErrorGuidanceKey } from './autoReviewUnavailableGuidance';
 import { sharedTaskRecoveryReason } from '../../shared/sharedTaskRecovery';
-import { readBotTaskResults } from '@cindy/maker-shared/botCollaboration';
+import { readBotTaskResults } from '@aibert/maker-shared/botCollaboration';
 import {
   asyncQuestionNeedsSupplement, asyncQuestionReplyDisplayText, formatAsyncQuestionReplyDisplay,
   formatAsyncQuestionSupplement, isAnsweredAsyncQuestionClientId, isAsyncQuestionReplyClientId,
   remoteInteractionHandling,
-} from '@cindy/maker-shared/interaction';
+} from '@aibert/maker-shared/interaction';
 import { isComposerTypingRecently } from './composerTypingActivity';
 import { findErrorTailMessage } from './errorTailMessage';
-import { receiveTokenSpeedSnapshot, type TokenSpeedSnapshot } from '@cindy/maker-shared/usage-format';
+import { receiveTokenSpeedSnapshot, type TokenSpeedSnapshot } from '@aibert/maker-shared/usage-format';
 import { remotePluginSetupErrorCode, type PluginSetupCommandError } from './pluginSetupCommandError';
 export type { PluginSetupCommandError } from './pluginSetupCommandError';
 import { emitTaskTagCatalog } from '@/features/task-tags/taskTagEvents';
-import { normalizeTaskTags } from '@cindy/maker-shared';
+import { normalizeTaskTags } from '@aibert/maker-shared';
 import { createPluginRelayImSource, type ImMessageSource } from '../../shared/imMessageSource';
 import { splitPluginMessage } from '../../shared/pluginMessage';
-import { sharedTaskAuthorMemberId, sharedTaskAuthorName } from '@cindy/maker-shared';
+import { sharedTaskAuthorMemberId, sharedTaskAuthorName } from '@aibert/maker-shared';
 import { readBotAuthorizationCard } from '../../shared/botAuthorization';
 import { readBotStarterOptions } from '../../shared/botStarterOptions';
-import { applyCindyMakeCardAttention } from './cindyMakeAttention';
+import { applyCindyMakeCardAttention } from './aibertMakeAttention';
 import { confirmRemoteUsers, reserveRemoteUser } from './remoteUserHandoff';
 import { readRemoteHistoryCache, remoteHistoryCacheWriter } from './remoteHistoryCache';
 import { encodeRemoteHistory, fitsRemoteHistoryCache } from '../../shared/remoteHistoryCache';
 import { createPluginSecretPresentation, createPluginConnectionPresentation } from '../../shared/pluginOauth';
 import { TOOL_RESULT_PERSIST_CONTENT_LIMIT } from '../../shared/toolResultPersistCap';
-import { parsePluginConnectionInput, type InputHandoffSnapshot } from '@cindy/device-link';
+import { parsePluginConnectionInput, type InputHandoffSnapshot } from '@aibert/device-link';
 /**
  * makerChatStore — Module-level store for Maker chat (Claude / Codex), sharded by sessionId.
  * ---------------------------------------------------------------------------
@@ -55,13 +55,13 @@ import { parsePluginConnectionInput, type InputHandoffSnapshot } from '@cindy/de
  * - User-initiated stopSession (NOT called on session switch anymore)
  */
 
-import { HISTORY_VIEW_VERSION, HISTORY_WORK_PATCH_CHANNEL, HistoryViewController, isHistoryViewUnavailable, mapHistoryViewMessages, historyViewLeaves, historyWorkSummaries, historyPrefetchVersion, historySnapshotCovers, historySnapshotForCache, selectHistoryPrefetchSessions, type HistoryViewPage, type HistoryDetailPage, type HistoryWorkPatch } from '@cindy/maker-shared/message-window';
-import type { CindyRegion } from '@cindy/maker-shared/brand-identity';
-import { nextHistoryCacheReceipt, isHistoryCacheReceipt, historyCacheReceiptFollows, mergeHistoryPrefetchRequest, readContinuousHistoryPage, type HistoryCacheReceipt, type HistoryPrefetchRequest } from '@cindy/maker-shared/message-window';
-import { isHistoryDetailTool, hasVisibleHistoryResult, historyViewEndMs } from '@cindy/maker-shared/message-window';
-import { SESSION_SYNC_CHANNEL, projectionContainsInput, remoteInputRefusal, type UnsentInputMutation } from '@cindy/device-link';
-import { isRemoteTextDelta, readRemoteTextSnapshot, reconcileRemoteText, consumeRemoteSessionSync } from '@cindy/maker-shared/message-window';
-import { parseMessageToolUse } from '@cindy/maker-shared/message-normalize';
+import { HISTORY_VIEW_VERSION, HISTORY_WORK_PATCH_CHANNEL, HistoryViewController, isHistoryViewUnavailable, mapHistoryViewMessages, historyViewLeaves, historyWorkSummaries, historyPrefetchVersion, historySnapshotCovers, historySnapshotForCache, selectHistoryPrefetchSessions, type HistoryViewPage, type HistoryDetailPage, type HistoryWorkPatch } from '@aibert/maker-shared/message-window';
+import type { AppRegion } from '@aibert/maker-shared/brand-identity';
+import { nextHistoryCacheReceipt, isHistoryCacheReceipt, historyCacheReceiptFollows, mergeHistoryPrefetchRequest, readContinuousHistoryPage, type HistoryCacheReceipt, type HistoryPrefetchRequest } from '@aibert/maker-shared/message-window';
+import { isHistoryDetailTool, hasVisibleHistoryResult, historyViewEndMs } from '@aibert/maker-shared/message-window';
+import { SESSION_SYNC_CHANNEL, projectionContainsInput, remoteInputRefusal, type UnsentInputMutation } from '@aibert/device-link';
+import { isRemoteTextDelta, readRemoteTextSnapshot, reconcileRemoteText, consumeRemoteSessionSync } from '@aibert/maker-shared/message-window';
+import { parseMessageToolUse } from '@aibert/maker-shared/message-normalize';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,
@@ -74,26 +74,26 @@ import { dbToMakerAgentKind } from '../../shared/agentKindConversion';
 import { isPluginEngineKind, pluginEngineKeyFromProviderId } from '../../shared/pluginEngines';
 import {
   GATEWAY_PROXY_TOKEN_INVALID_REASON,
-  isCindyGatewayProviderId,
+  isAIbertGatewayProviderId,
   isGatewayProxyTokenInvalidError,
   isProviderSafetyRefusalError,
   PROVIDER_SAFETY_REFUSAL_REASON,
   redactSensitiveText,
   parseAgentErrorCode,
   localizeSubscriptionAccountError,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import {
   formatRemoteError,
   isDeviceUnresponsiveRemoteError,
   isTransientRemoteError,
-} from '@cindy/maker-shared/device-link-contract';
+} from '@aibert/maker-shared/device-link-contract';
 import {
   applyCodexPlanSnapshotOnDone,
   getLatestMessageTodoState,
   isAgentPlanToolName,
   isSubagentParentToolUseId,
   markCodexPlanTurnFailed,
-} from '@cindy/maker-shared/message-render';
+} from '@aibert/maker-shared/message-render';
 import {
   normalizeAgentTaskTerminalStatus,
   normalizeSubagentLastToolSummary,
@@ -102,17 +102,17 @@ import {
   type AgentTaskTerminalStatus,
   type SubagentRecentActivity,
   type WorkflowProgressEntry,
-} from '@cindy/maker-shared/agent-task';
+} from '@aibert/maker-shared/agent-task';
 import {
   isProductTurnDoneEvent,
   isTurnContinuationBoundaryEvent,
-} from '@cindy/maker-shared/turn-continuation';
-import { normalizeAutoTitle } from '@cindy/maker-shared/session-title';
-import { parseToolLoopErrorDetails } from '@cindy/maker-shared/tool-loop-error';
-import type { ToolLoopErrorDetails } from '@cindy/maker-core';
+} from '@aibert/maker-shared/turn-continuation';
+import { normalizeAutoTitle } from '@aibert/maker-shared/session-title';
+import { parseToolLoopErrorDetails } from '@aibert/maker-shared/tool-loop-error';
+import type { ToolLoopErrorDetails } from '@aibert/maker-core';
 import type { AgentMeta, MessageRole, Message, MessageAutomationOrigin } from '@/lib/ccAgent.types';
 import { toMessageAutomationOrigin } from '@/lib/messageAutomationOrigin';
-import { cancelPendingGhostCardTaskAutoArchive } from '@/cindy-brain/ghostCardTaskArchive';
+import { cancelPendingGhostCardTaskAutoArchive } from '@/plugin-runtime/ghostCardTaskArchive';
 import {
   readMessageSourceDevice,
   readMessageDispatchRoute,
@@ -121,7 +121,7 @@ import {
   type MessageSourceDevice,
   type MessageSourceGroup,
   type MessageSourcePlugin,
-} from '@cindy/maker-shared/message-source';
+} from '@aibert/maker-shared/message-source';
 import {
   type AttachedFile,
   type MentionedResource,
@@ -161,7 +161,7 @@ import type {
   GhostSetupStepPhase,
 } from '../../shared/ghost';
 import * as messageService from '@/lib/messageService';
-import { parseMcpAppHistory } from '@cindy/maker-shared/mcp-apps';
+import { parseMcpAppHistory } from '@aibert/maker-shared/mcp-apps';
 import * as sessionService from '@/lib/sessionService';
 // device-link 透明传输:远程(被控设备)会话的操作/读取走隧道,本地会话零变化。
 import {
@@ -499,7 +499,7 @@ export interface AskUserQuestionItem {
   header?: string;
   options?: Array<{ label: string; description?: string; preview?: string }>;
   multiSelect?: boolean;
-  answerConstraints?: import('@cindy/maker-shared').AskAnswerConstraints;
+  answerConstraints?: import('@aibert/maker-shared').AskAnswerConstraints;
 }
 
 function parseReconnectHandoff(reason: unknown, value: unknown): ReconnectHandoff | undefined {
@@ -518,8 +518,8 @@ export interface ChatMessage {
   replyToClientId?: string;
   /** Companion-chat quote reply carried by this user message. */
   replyQuote?: import('../../shared/chatReplyQuote').ChatReplyQuote;
-  botLearning?: import('@cindy/maker-shared/bot-learning').BotLearningReceipt[];
-  botTaskResults?: import('@cindy/maker-shared/botCollaboration').BotCollaborationMeta[];
+  botLearning?: import('@aibert/maker-shared/bot-learning').BotLearningReceipt[];
+  botTaskResults?: import('@aibert/maker-shared/botCollaboration').BotCollaborationMeta[];
   /** Teammate chat, display only: the tasks this reply's turn started or handed work to (BotStartedTasks). */
   botStartedTasks?: { sessionId: string; title: string | null; created: boolean }[];
   clientId: string;
@@ -625,7 +625,7 @@ export interface ChatMessage {
   sharedAuthorMemberId?: string;
   /** 手机 / 另一台电脑远程发来时的发送设备(读自 agentMeta.sourceDevice)。 */
   sourceDevice?: MessageSourceDevice;
-  dispatchRoute?: import('@cindy/maker-shared/message-source').MessageDispatchRoute;
+  dispatchRoute?: import('@aibert/maker-shared/message-source').MessageDispatchRoute;
   /** 插件任务派发的消息来源(读自 agentMeta.sourcePlugin)。 */
   sourcePlugin?: MessageSourcePlugin;
   /** Group source of an explicitly sent private assistant message. */
@@ -865,7 +865,7 @@ export interface AgentTaskUpdate {
   /**
    * workflow 逐 agent 进度树(taskType=local_workflow 时由 task_progress 事件携带)。
    * CLI 对纯心跳帧节流省略本字段,merge 必须沿用上一帧,绝不能清空。
-   * 与 `@cindy/maker-shared/agent-task` 的 AgentTaskUpdate 保持 lockstep。
+   * 与 `@aibert/maker-shared/agent-task` 的 AgentTaskUpdate 保持 lockstep。
    */
   workflowProgress?: WorkflowProgressEntry[];
   createdAt?: string;
@@ -1062,7 +1062,7 @@ export interface PendingIssueConfirm {
     osVersion: string;
     harness?: IssueHarness;
     modelId?: string;
-    region?: CindyRegion;
+    region?: AppRegion;
   };
   /**
    * Main 提供的默认身份。新版 Main 始终传平台 Bot；旧版 Main 可能已经固定为
@@ -2731,7 +2731,7 @@ export interface SessionChatState {
    */
   agentSwitchIntentRev: number;
   /**
-   * Remote codex target (P2): SSH host alias from `@cindy/maker-remote-ssh`
+   * Remote codex target (P2): SSH host alias from `@aibert/maker-remote-ssh`
    * pool。null/undefined = 本地 session。ensureInitialMessages 从 DB
    * sessions.remote_host_id 灌进, lazy-create 时透传给 maker.send.createOpts,
    * agent 据此选 transport (stdio vs SSH-bridged daemon)。
@@ -9319,7 +9319,7 @@ function initGlobalListeners(options: GlobalListenerOptions = {}): void {
       const translatorClassifiedGateway =
         errData.reason === GATEWAY_PROXY_TOKEN_INVALID_REASON;
       const explicitCustomGatewayProvider =
-        recoveryProviderId !== undefined && !isCindyGatewayProviderId(recoveryProviderId);
+        recoveryProviderId !== undefined && !isAIbertGatewayProviderId(recoveryProviderId);
       const gatewayRecovery =
         isGatewayProxyTokenInvalid &&
         preSnap.inputRecovery?.kind === 'active-turn' &&
@@ -9388,7 +9388,7 @@ function initGlobalListeners(options: GlobalListenerOptions = {}): void {
                 ) {
                   const row = await sessionService.get(sessionId);
                   if (!isDataOwnerGenerationCurrent(dataOwnerAtIngress)) return;
-                  if (!isCindyGatewayProviderId(row.providerId ?? null)) {
+                  if (!isAIbertGatewayProviderId(row.providerId ?? null)) {
                     throw new Error('custom provider owns this LiteLLM token error');
                   }
                 }
@@ -9863,7 +9863,7 @@ function initGlobalListeners(options: GlobalListenerOptions = {}): void {
       // 不走 handleStreamEvent —— 它不属于 agent 事件流。
       const draft = request.draft as PendingIssueConfirm['draft'] | undefined;
       // 公开 runtime metadata 必须先 Omit 掉再重建成 unknown:交叉类型做不到这件事
-      // (`CindyRegion & unknown` 仍是 `CindyRegion`),那样写会让 TS 以为 IPC 传来的
+      // (`AppRegion & unknown` 仍是 `AppRegion`),那样写会让 TS 以为 IPC 传来的
       // region 已经是合法值,下面的白名单校验看着像在校验、实际没有类型层面的约束。
       const rawEnv = request.env as
         | (Omit<PendingIssueConfirm['env'], 'region' | 'harness' | 'modelId'> & {
@@ -13469,7 +13469,7 @@ function createRemoteHistoryView(sessionId: string) {
       : channel === 'local-db:messages:view'
         ? await window.electronAPI.localDb.messages.historyView(sessionId, args[1] as { before?: string; lazyDetails?: boolean })
         : channel === 'local-db:messages:work-details'
-          ? await window.electronAPI.localDb.messages.workDetails(sessionId, args[1] as import('@cindy/maker-shared/message-window').HistoryWorkReference, args[2] as { after?: string })
+          ? await window.electronAPI.localDb.messages.workDetails(sessionId, args[1] as import('@aibert/maker-shared/message-window').HistoryWorkReference, args[2] as { after?: string })
           : undefined;
     if (!isCurrent()) throw new Error('History source changed');
     return value as T;
@@ -19220,7 +19220,7 @@ function respondToPluginSetup(
     if (isRemoteSession(sessionId) && (!pending.remoteOauth || selectedAction.kind !== 'oauth_connect')) return;
   } else if (action === 'submit_form') {
     if (selectedAction?.kind === 'manage_connection' && isRemoteSession(sessionId) && pending.remoteConnection) {
-      let value: import('@cindy/device-link').PluginConnectionInput;
+      let value: import('@aibert/device-link').PluginConnectionInput;
       try { value = parsePluginConnectionInput({ host: values?.host, token: values?.value }); }
       catch { return; }
       const step = pending.steps.find(s => s.action?.id === selectedAction.id)!;
@@ -19907,7 +19907,7 @@ import {
   syntheticTriggerKind,
   UI_ACTION_TRIGGER_PREFIX,
 } from '../../shared/interruptedTurn.js';
-import { isContinuationMessage, parseInputHandoffEndRecord } from '@cindy/maker-shared/synthetic-trigger';
+import { isContinuationMessage, parseInputHandoffEndRecord } from '@aibert/maker-shared/synthetic-trigger';
 export { UI_ACTION_TRIGGER_PREFIX };
 
 /**

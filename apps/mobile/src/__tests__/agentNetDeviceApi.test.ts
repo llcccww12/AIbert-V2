@@ -7,7 +7,7 @@
  * Unit tier: in-memory signed-directory/auth/cache boundaries, no real account or I/O.
  */
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { DeviceView } from '@cindy/device-link';
+import type { DeviceView } from '@aibert/device-link';
 
 const fake = vi.hoisted(() => ({ owner: 'owner-a', encryptedOnly: false, relayMode: 'official' as 'official' | 'mixed' | 'v2-only',
   directory: vi.fn(), mutation: vi.fn(), legacy: vi.fn(), cache: vi.fn(), noteList: vi.fn() }));

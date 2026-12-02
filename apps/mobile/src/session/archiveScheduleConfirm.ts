@@ -7,7 +7,7 @@ import {
   parseOrcaTeamWorkers,
   type OrcaBoundSessionRef,
   type OrcaLeadWorkerSessionLike,
-} from '@cindy/maker-shared/orca-team';
+} from '@aibert/maker-shared/orca-team';
 import { normalizeScheduleList } from '@/scheduler/scheduleModel';
 import type { RemoteSchedule } from '@/scheduler/types';
 import type { RemoteInvoke } from '@/device-link/mobileMakerTransport';

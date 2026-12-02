@@ -1,13 +1,13 @@
-import { LIVE_TASK_PRIORITY } from '@cindy/maker-shared/live-task-priority';
+import { LIVE_TASK_PRIORITY } from '@aibert/maker-shared/live-task-priority';
 import { ResolvedProjectIcon } from './ResolvedProjectIcon';
-import { sessionProjectDirectory, sessionTaskProjectIconDirectory } from '@cindy/maker-shared/worktree-paths';
+import { sessionProjectDirectory, sessionTaskProjectIconDirectory } from '@aibert/maker-shared/worktree-paths';
 import { SessionSnoozeAction, useSessionSnooze } from './SessionSnoozeAction';
 import { SessionTaskMenu } from './SessionTaskMenu';
 import {
   getSessionArchivedActivityAt,
   getSessionListActivityAt,
-} from '@cindy/maker-shared/session-activity';
-import { resolvePluginPageListActivity } from '@cindy/maker-shared/session-list';
+} from '@aibert/maker-shared/session-activity';
+import { resolvePluginPageListActivity } from '@aibert/maker-shared/session-list';
 import { TaskTagMenuSection, TaskTagEditor, TaskTagDots } from '@/features/task-tags/TaskTags';
 import { Button } from '@/components/ui/button';
 /**
@@ -120,8 +120,8 @@ import {
   startSessionDrag,
 } from '../splitGroupDnd';
 import { shouldPrefetchSessionOnPointerDown } from './sessionSwitchPrefetch';
-import { useCindyMakeActivity } from './useCindyMakeActivity';
-import { CINDY_MAKE_SESSION_SOURCE } from '../../../../shared/cindyMakeSession';
+import { useAIbertMakeActivity } from './useAIbertMakeActivity';
+import { CINDY_MAKE_SESSION_SOURCE } from '../../../../shared/aibertMakeSession';
 
 // Module-level dedup cache for loadScheduleSidebarIndexRuns.
 // When many ungrouped automation rows mount simultaneously they all need the
@@ -372,7 +372,7 @@ export const SessionItem = withSidebarNavigation<SessionItemProps>(function Sess
   const { t } = useTranslation();
   const [snoozeOpen, setSnoozeOpen] = useState(false);
   const followers = useSessionFollowers(session);
-  const cindyMakeActivity = useCindyMakeActivity(session);
+  const cindyMakeActivity = useAIbertMakeActivity(session);
   const cindyMakePreparing = cindyMakeActivity === 'building' ? undefined : cindyMakeActivity;
   const prRefs = usePrRefsForSession(session.id);
   // 任务信息复选(C 期):行右侧信息槽内容,与整理菜单同源共享状态。
@@ -563,7 +563,7 @@ export const SessionItem = withSidebarNavigation<SessionItemProps>(function Sess
     session,
     t(
       session.source === CINDY_MAKE_SESSION_SOURCE
-        ? 'cindyMake.code.taskName'
+        ? 'aibertMake.code.taskName'
         : 'ccAgent.common.unnamedSession',
     ),
     t,
@@ -1276,7 +1276,7 @@ export const SessionItem = withSidebarNavigation<SessionItemProps>(function Sess
                       : 'text-[var(--cmd-palette-item-meta)]',
                   )}
                 >
-                  {t('cindyMake.code.phases.' + cindyMakePreparing)}
+                  {t('aibertMake.code.phases.' + cindyMakePreparing)}
                 </span>
               ) : showRightStatus ? (
                 <SidebarRightStatusIndicator kind={rightStatusKind} isActive={isActive} />
@@ -1499,4 +1499,4 @@ export function SessionAction({
     </Tip>
   );
 }
-import { isSharedTaskPeer } from '@cindy/device-link';
+import { isSharedTaskPeer } from '@aibert/device-link';

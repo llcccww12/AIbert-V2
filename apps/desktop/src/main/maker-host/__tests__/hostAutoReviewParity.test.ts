@@ -13,7 +13,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { AutoReviewDelegate, AutoReviewRequest, Maker, ToolLoopReviewer } from '@cindy/maker-core';
+import type { AutoReviewDelegate, AutoReviewRequest, Maker, ToolLoopReviewer } from '@aibert/maker-core';
 
 const h = vi.hoisted(() => ({ root: '', key: 'fake-gateway-key', url: '' }));
 vi.mock('electron', () => ({ app: { getPath: () => h.root, isPackaged: true }, safeStorage: { isEncryptionAvailable: () => false } }));

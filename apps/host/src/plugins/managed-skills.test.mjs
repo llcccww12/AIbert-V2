@@ -2,12 +2,12 @@
  * 测试价值（放行表第 2b 行，3c 第一段的 Host 接线）
  * - 可观察结果：Host 的正式插件运行时（createHostPluginRuntime）列出的托管 Skill：
  *   用夹具先按桌面的发布流程（prepareBuiltInSkills）发布仓库里的内置 Skill 后，它们以
- *   cindy:<名字> 出现并标为官方；没发布过时没有内置 Skill、不报错，插件 Skill 照常列出；
- *   插件 Skill 以 cindy-plugin-<实例>:<名字> 出现，只有市场公开、包指纹对得上的 cindy- 插件标为官方。
+ *   aibert:<名字> 出现并标为官方；没发布过时没有内置 Skill、不报错，插件 Skill 照常列出；
+ *   插件 Skill 以 aibert-plugin-<实例>:<名字> 出现，只有市场公开、包指纹对得上的 cindy- 插件标为官方。
  *   身份读取改用桌面的 findGhostForInstanceId 之后：账号服务可用时，四类插件的首方事实、
  *   isVerifiedPublicMarket、brokerAuthorized 与改之前（运行时自己的 getGhost）完全相同；
  *   账号服务不可用时，需要账号的插件不进托管 Skill 清单，它的连接受众读不到安装清单。
- * - 规则依据：桌面 managed-skills.ts（经 managedSkillsCore.ts）与 cindy-brain/index.ts 的
+ * - 规则依据：桌面 managed-skills.ts（经 managedSkillsCore.ts）与 plugin-runtime/index.ts 的
  *   findGhostForInstanceId、listAvailableGhostsAsync（经 ghostAvailability.ts）；内置 Skill 只读
  *   桌面最后一次发布的快照（放行表第 25 行）。
  * - 最小失败输入：运行时不接托管 Skill；未发布时抛错；身份读取绕过账号可用性；
@@ -32,8 +32,8 @@ import { createHostPluginRuntime } from './runtime.ts';
 import { createHostRemotePluginManagement } from './remote-management.ts';
 import { runLegacyPluginMigrationPreflight } from './legacy-approvals.ts';
 import { createHostPluginIdentity } from './identity.ts';
-import { GhostInstallReceiptStore } from '../../../desktop/src/main/cindy-brain/ghostInstallReceipt.ts';
-import { configureGhostSnapshotProcess } from '../../../desktop/src/main/cindy-brain/ghostSnapshotCapability.ts';
+import { GhostInstallReceiptStore } from '../../../desktop/src/main/plugin-runtime/ghostInstallReceipt.ts';
+import { configureGhostSnapshotProcess } from '../../../desktop/src/main/plugin-runtime/ghostSnapshotCapability.ts';
 import { prepareBuiltInSkills } from '../../../desktop/src/main/maker-host/built-in-skills.ts';
 import { getDesktopMcpToolApprovalPolicy, setGhostToolApprovalResolver } from '../../../desktop/src/main/maker-host/mcp-tool-approval-policy.ts';
 import { writeRuntimePluginSettings } from '../../../desktop/src/main/maker-host/runtime-plugin-settings.ts';
@@ -82,7 +82,7 @@ async function profileFor(t, mode, ownerId) {
 
 async function install(manager, profile, { id, namespace, account, manifest = {} }) {
   const zip = new JSZip();
-  zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minCindyVersion: '0.1.61', id,
+  zip.file('ghost.json', JSON.stringify({ schemaVersion: 3, minHostVersion: '0.1.61', id,
     name: `Fixture ${id}`, kind: 'chip', version: '1.0.0', entry: 'main.js',
     tools: [{ name: 'noop', description: 'fixture tool', parameters: { type: 'object' } }],
     ...(account ? { network: { hosts: ['api.example.com'], secrets: [{ key: 'email', label: 'Email', source: 'login-email', inject: { header: 'X-User', format: '{value}' } }] } } : {}),
@@ -236,7 +236,7 @@ test('startup retries an interrupted explicit uninstall without deleting library
 });
 
 async function writeLegacyPlugin(dir, id, overrides = {}) {
-  const manifest = JSON.stringify({ id, schemaVersion: 3, minCindyVersion: '0.1.61', kind: 'chip',
+  const manifest = JSON.stringify({ id, schemaVersion: 3, minHostVersion: '0.1.61', kind: 'chip',
     name: 'Legacy fixture', version: '1.0.0', entry: 'main.js', ...overrides });
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(path.join(dir, 'ghost.json'), manifest);
@@ -254,7 +254,7 @@ test('an approved legacy plugin and its Skill survive the Host upgrade and resta
   const env = await profileFor(t, 'cloud', 'legacy-approved-fixture');
   const { profile, owner, manager } = env;
   const id = 'legacy-approved';
-  const dir = ownerScopedPath(profile, owner, 'cindy-brain', id);
+  const dir = ownerScopedPath(profile, owner, 'plugin-runtime', id);
   const manifest = await writeLegacyPlugin(dir, id, {
     schemaVersion: 2, slots: ['tool', 'skill'], tools: [{ name: 'noop', description: 'Legacy tool' }],
     skill: { items: [{ dir: 'skills/demo', name: 'demo', description: 'Approved legacy Skill' }] },
@@ -296,7 +296,7 @@ test('an approved legacy plugin and its Skill survive the Host upgrade and resta
     assert.deepEqual(ghost.approval, { state: 'approved', revision });
     assert.equal(installedGhostPhysicalRelId(ghost), id);
     const skills = await runtime.listManagedSkills();
-    const skill = skills.find(item => item.claudeCommandName === `cindy-plugin-${id}:demo`);
+    const skill = skills.find(item => item.claudeCommandName === `aibert-plugin-${id}:demo`);
     assert.equal(skill?.enabled, true);
     assert.equal(await fs.readFile(skill.path, 'utf8'), skillBody);
     return ghost;
@@ -309,7 +309,7 @@ test('an approved legacy plugin and its Skill survive the Host upgrade and resta
       id: installedGhostStoragePart(ghost), enabled, expectedInstalledApproval: ghostInstallApprovalToken(ghost.approval),
     });
     assert.deepEqual(reply, { status: 200, body: { ok: true } });
-    assert.equal((await first.runtime.listManagedSkills()).some(item => item.claudeCommandName === `cindy-plugin-${id}:demo`), enabled);
+    assert.equal((await first.runtime.listManagedSkills()).some(item => item.claudeCommandName === `aibert-plugin-${id}:demo`), enabled);
   }
   await first.runtime.close();
 
@@ -346,7 +346,7 @@ test('an approved legacy plugin and its Skill survive the Host upgrade and resta
   assert.equal(replacement.approval.state, 'approved');
   assert.notEqual(replacement.approval.revision, revision);
   const replacementSkill = (await restarted.runtime.listManagedSkills())
-    .find(item => item.claudeCommandName === `cindy-plugin-${id}:demo`);
+    .find(item => item.claudeCommandName === `aibert-plugin-${id}:demo`);
   assert.equal(replacementSkill?.enabled, true);
   assert.match(await fs.readFile(replacementSkill.path, 'utf8'), /Approved body/);
 
@@ -364,7 +364,7 @@ test('an approved legacy plugin and its Skill survive the Host upgrade and resta
   assert.deepEqual(receipts.readPendingMutationSync(id), { state: 'missing' });
   await assert.rejects(fs.stat(legacyKv), { code: 'ENOENT' });
   assert.equal((await recovered.runtime.listManagedSkills())
-    .some(item => item.claudeCommandName === `cindy-plugin-${id}:demo`), false);
+    .some(item => item.claudeCommandName === `aibert-plugin-${id}:demo`), false);
 });
 
 async function preflight(profile) {
@@ -382,7 +382,7 @@ test('legacy plugin startup reports missing approvals and preflight only passes 
   const env = await profileFor(t, 'local', null);
   const { profile, owner, manager } = env;
   const id = 'legacy-fixture';
-  const dir = ownerScopedPath(profile, owner, 'cindy-brain', id);
+  const dir = ownerScopedPath(profile, owner, 'plugin-runtime', id);
   const receipt = ownerScopedPath(profile, owner, 'ghost-install-state', `${id}.json`);
   const manifest = await writeLegacyPlugin(dir, id);
   const report = { count: 1, installIds: [id] };
@@ -414,7 +414,7 @@ test('legacy plugin startup reports missing approvals and preflight only passes 
   assert.equal((await runtime.list()).find(ghost => ghost.manifest.id === id)?.enabled, true);
 });
 
-// §3.2 integration: an active-owner-only or cindy-brain-only scan can incorrectly
+// §3.2 integration: an active-owner-only or plugin-runtime-only scan can incorrectly
 // clear the profile gate. Include the older flat and inactive owner layouts.
 test('legacy plugin preflight includes unclaimed and dormant owner roots and rejects an incomplete census', async t => {
   const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-host-legacy-preflight-'));
@@ -438,7 +438,7 @@ function previousIdentity({ profile, owner, manager }, user = null) {
     getUser: () => user, assertCurrent() {} });
 }
 
-const byCommand = skills => Object.fromEntries(skills.map(skill => [skill.claudeCommandName, skill.cindyOfficial]));
+const byCommand = skills => Object.fromEntries(skills.map(skill => [skill.claudeCommandName, skill.aibertOfficial]));
 
 test('the Host plugin runtime lists the published built-in Skills and approved plugin Skills, marking official ones like the desktop', { timeout: TEST_TIMEOUT_MS }, async t => {
   t = lifoCleanup(t);
@@ -451,12 +451,12 @@ test('the Host plugin runtime lists the published built-in Skills and approved p
   const parts = await installAll(fixture.manager, fixture.profile, fixture.owner);
   const runtime = await hostRuntime(t, fixture);
   const listed = byCommand(await runtime.listManagedSkills());
-  for (const descriptor of published.descriptors) assert.equal(listed[`cindy:${descriptor.name}`], true, descriptor.name);
-  assert.ok('cindy:learn' in listed, 'the /learn Skill row 18 depends on');
-  assert.equal(listed[`cindy-plugin-${parts.thirdParty}:demo`], false);
-  assert.equal(listed[`cindy-plugin-${parts.marketOfficial}:demo`], true);
-  assert.equal(listed[`cindy-plugin-${parts.accountOfficial}:demo`], true);
-  assert.equal(listed[`cindy-plugin-${parts.organization}:demo`], false);
+  for (const descriptor of published.descriptors) assert.equal(listed[`aibert:${descriptor.name}`], true, descriptor.name);
+  assert.ok('aibert:learn' in listed, 'the /learn Skill row 18 depends on');
+  assert.equal(listed[`aibert-plugin-${parts.thirdParty}:demo`], false);
+  assert.equal(listed[`aibert-plugin-${parts.marketOfficial}:demo`], true);
+  assert.equal(listed[`aibert-plugin-${parts.accountOfficial}:demo`], true);
+  assert.equal(listed[`aibert-plugin-${parts.organization}:demo`], false);
   assert.equal(Object.keys(listed).length, published.descriptors.length + 4);
 });
 
@@ -466,7 +466,7 @@ test('a profile the desktop never published lists no built-in Skill and does not
   const parts = await installAll(fixture.manager, fixture.profile, fixture.owner, { thirdParty: PLUGINS.thirdParty });
   const runtime = await hostRuntime(t, fixture);
   const listed = byCommand(await runtime.listManagedSkills());
-  assert.deepEqual(listed, { [`cindy-plugin-${parts.thirdParty}:demo`]: false });
+  assert.deepEqual(listed, { [`aibert-plugin-${parts.thirdParty}:demo`]: false });
 });
 
 test('with account services available, plugin identity reads are the same as before the lookup change', { timeout: TEST_TIMEOUT_MS }, async t => {
@@ -497,7 +497,7 @@ test('with account services unavailable, a plugin that needs an account is left 
   const parts = await installAll(fixture.manager, fixture.profile, fixture.owner,
     { thirdParty: PLUGINS.thirdParty, accountOfficial: PLUGINS.accountOfficial });
   const runtime = await hostRuntime(t, fixture);
-  assert.deepEqual(byCommand(await runtime.listManagedSkills()), { [`cindy-plugin-${parts.thirdParty}:demo`]: false });
+  assert.deepEqual(byCommand(await runtime.listManagedSkills()), { [`aibert-plugin-${parts.thirdParty}:demo`]: false });
   // The lookup now drops the account-requiring instance (desktop findGhostForInstanceId),
   // but a market install is still found in the ledger through its instance id, exactly
   // as desktop pluginMarketAuthorizationTargetFor falls back. Its facts do not change.
@@ -521,12 +521,12 @@ for (const layout of ['receipt', 'desktop backfill']) {
     const env = await profileFor(t, 'local', null);
     const id = 'approved-hook';
     const installed = () => env.manager.list().find(ghost => ghost.manifest.id === id);
-    const manifest = { id, schemaVersion: 3, minCindyVersion: '0.1.61', kind: 'chip',
+    const manifest = { id, schemaVersion: 3, minHostVersion: '0.1.61', kind: 'chip',
       name: 'Approved hook', version: '1.0.0', entry: 'main.js',
       subscribe: { hooks: ['will-compose-context', 'will-tool-call', 'did-tool-result'] },
       tools: [{ name: 'noop', description: 'fixture tool', parameters: { type: 'object' }, approval: 'each-call' }] };
     if (layout === 'desktop backfill') {
-      const dir = ownerScopedPath(env.profile, env.owner, 'cindy-brain', id);
+      const dir = ownerScopedPath(env.profile, env.owner, 'plugin-runtime', id);
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(path.join(dir, 'ghost.json'), JSON.stringify(manifest));
       await fs.writeFile(path.join(dir, 'main.js'), '// fixture');
@@ -585,7 +585,7 @@ for (const layout of ['receipt', 'desktop backfill']) {
     assert.deepEqual(installed()?.approval, ghost.approval);
     setGhostToolApprovalResolver(runtime.taskPlugins.resolveToolApproval);
     try {
-      const invocation = { serverName: 'cindy', toolName: 'ghost_call', toolParams: { ghost_id: id, tool: 'noop' } };
+      const invocation = { serverName: 'aibert', toolName: 'ghost_call', toolParams: { ghost_id: id, tool: 'noop' } };
       assert.deepEqual([getDesktopMcpToolApprovalPolicy(invocation), getDesktopMcpToolApprovalPolicy(invocation)],
         ['prompt-each-time', 'prompt-each-time']);
     } finally {

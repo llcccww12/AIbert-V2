@@ -8,12 +8,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 import { readImRuntimePorts } from './runtimePorts.js';
-import { sniffMediaMime } from '../../cindy-media/sniffMediaMime';
+import { sniffMediaMime } from '../../local-media/sniffMediaMime';
 import {
   localTaskImagePath,
   taskImageReferences,
   rewriteTaskImageReferences,
-} from '../../cindy-media/taskImageMarkdown';
+} from '../../local-media/taskImageMarkdown';
 
 type TaskImageReferenceLike = ReturnType<typeof taskImageReferences>[number];
 

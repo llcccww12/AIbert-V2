@@ -9,7 +9,7 @@ const directory = mkdtempSync(join(tmpdir(), "cindy-presentation-crop-test-"));
 try {
   const source = fileURLToPath(
     new URL(
-      "../modules/cindy-remote-presentation/ios/RemoteDesktopPresentationCrop.swift",
+      "../modules/aibert-remote-presentation/ios/RemoteDesktopPresentationCrop.swift",
       import.meta.url,
     ),
   );

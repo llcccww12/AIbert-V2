@@ -1,5 +1,5 @@
 import { createHash, type Hash } from 'node:crypto';
-import { normalizeDisplayCommand } from '@cindy/maker-shared/command-display';
+import { normalizeDisplayCommand } from '@aibert/maker-shared/command-display';
 
 /**
  * 第 1 层(快路径):连续多少次 name+input+output 完全一字不差,判疑似循环。

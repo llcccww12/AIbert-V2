@@ -1,28 +1,28 @@
 import { isDeepStrictEqual } from 'node:util';
-import { GhostOauthAccountManager } from '../../../desktop/src/main/cindy-brain/ghostOauthAccounts.js';
-import { GhostConnectionManager } from '../../../desktop/src/main/cindy-brain/ghostConnections.js';
-import { GhostSavedCredentialManager } from '../../../desktop/src/main/cindy-brain/ghostSavedCredentials.js';
-import { GhostSetupChangeBus } from '../../../desktop/src/main/cindy-brain/ghostSetupChangeBus.js';
-import { GhostSetupCoordinator } from '../../../desktop/src/main/cindy-brain/ghostSetupCoordinator.js';
-import { GhostSetupInteractionBridge } from '../../../desktop/src/main/cindy-brain/ghostSetupInteractionBridge.js';
-import { withGhostOauthMutationLock } from '../../../desktop/src/main/cindy-brain/ghostOauthMutationLock.js';
-import { cancelActiveGhostOauthFlow } from '../../../desktop/src/main/cindy-brain/ghostOauthFlow.js';
-import { createGhostOauthBrokerClient } from '../../../desktop/src/main/cindy-brain/ghostOauthBroker.js';
-import { parseOauthConnectSecretKey } from '../../../desktop/src/main/cindy-brain/ghostSetupStatus.js';
-import { mapGhostOauthConnectError } from '../../../desktop/src/main/cindy-brain/ghostOauthSetupError.js';
-import { executeGhostSetupInlineSubmission } from '../../../desktop/src/main/cindy-brain/ghostSetupInlineExecutorCore.js';
-import { executeGhostSetupConnectionSubmission } from '../../../desktop/src/main/cindy-brain/ghostSetupConnectionExecutor.js';
-import { assessPluginSetup, pluginSetupProbes, pluginOauthReauthSuggestion } from '../../../desktop/src/main/cindy-brain/pluginSetupService.js';
-import { createGhostVisibility } from '../../../desktop/src/main/cindy-brain/ghostVisibility.js';
-import { isGhostDisabledForWorkdir } from '../../../desktop/src/main/cindy-brain/ghostWorkdirPrefs.js';
-import { toolNotFoundMessage } from '../../../desktop/src/main/cindy-brain/pipeDispatcher.js';
+import { GhostOauthAccountManager } from '../../../desktop/src/main/plugin-runtime/ghostOauthAccounts.js';
+import { GhostConnectionManager } from '../../../desktop/src/main/plugin-runtime/ghostConnections.js';
+import { GhostSavedCredentialManager } from '../../../desktop/src/main/plugin-runtime/ghostSavedCredentials.js';
+import { GhostSetupChangeBus } from '../../../desktop/src/main/plugin-runtime/ghostSetupChangeBus.js';
+import { GhostSetupCoordinator } from '../../../desktop/src/main/plugin-runtime/ghostSetupCoordinator.js';
+import { GhostSetupInteractionBridge } from '../../../desktop/src/main/plugin-runtime/ghostSetupInteractionBridge.js';
+import { withGhostOauthMutationLock } from '../../../desktop/src/main/plugin-runtime/ghostOauthMutationLock.js';
+import { cancelActiveGhostOauthFlow } from '../../../desktop/src/main/plugin-runtime/ghostOauthFlow.js';
+import { createGhostOauthBrokerClient } from '../../../desktop/src/main/plugin-runtime/ghostOauthBroker.js';
+import { parseOauthConnectSecretKey } from '../../../desktop/src/main/plugin-runtime/ghostSetupStatus.js';
+import { mapGhostOauthConnectError } from '../../../desktop/src/main/plugin-runtime/ghostOauthSetupError.js';
+import { executeGhostSetupInlineSubmission } from '../../../desktop/src/main/plugin-runtime/ghostSetupInlineExecutorCore.js';
+import { executeGhostSetupConnectionSubmission } from '../../../desktop/src/main/plugin-runtime/ghostSetupConnectionExecutor.js';
+import { assessPluginSetup, pluginSetupProbes, pluginOauthReauthSuggestion } from '../../../desktop/src/main/plugin-runtime/pluginSetupService.js';
+import { createGhostVisibility } from '../../../desktop/src/main/plugin-runtime/ghostVisibility.js';
+import { isGhostDisabledForWorkdir } from '../../../desktop/src/main/plugin-runtime/ghostWorkdirPrefs.js';
+import { toolNotFoundMessage } from '../../../desktop/src/main/plugin-runtime/pipeDispatcher.js';
 import { installedGhostMutationTargetToken, installedGhostStoragePart } from '../../../desktop/src/shared/pluginIdentity.js';
 import type { InstalledGhost } from '../../../desktop/src/shared/ghost.js';
-import type { GhostKvStore } from '../../../desktop/src/main/cindy-brain/ghostKvStore.js';
+import type { GhostKvStore } from '../../../desktop/src/main/plugin-runtime/ghostKvStore.js';
 import type { createHostPluginSecrets } from './secrets.js';
 import type { createHostPluginIdentity } from './identity.js';
 import { getRemoteOauthContext } from '../../../desktop/src/main/plugin-oauth/context.js';
-import { ConnectionTokenProvider, type IssuedConnectionToken } from '../../../desktop/src/main/cindy-brain/connectionTokenProvider.js';
+import { ConnectionTokenProvider, type IssuedConnectionToken } from '../../../desktop/src/main/plugin-runtime/connectionTokenProvider.js';
 import { createMainI18n } from '../../../desktop/src/main/i18n.js';
 import { createLogger } from '../../../desktop/src/main/logger.js';
 import { hostOutbound } from '../outbound.mjs';
@@ -212,7 +212,7 @@ export function createHostPluginAuthorization(options: {
       const ghost = getGhost(args.ghostId); if (!ghost) return null;
       const id = installedGhostStoragePart(ghost);
       const expectedTarget = target(id); const expectedManifest = JSON.stringify(ghost.manifest);
-      return (value: import('@cindy/device-link').PluginConnectionInput) => {
+      return (value: import('@aibert/device-link').PluginConnectionInput) => {
         if (!current() || !expectedTarget || target(id) !== expectedTarget) return false;
         return executeGhostSetupConnectionSubmission({ getAssessment: assess,
           getManifest: key => getGhost(key)?.manifest ?? null, manager: connections,

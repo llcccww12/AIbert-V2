@@ -10,7 +10,7 @@
   "confirmAction": "Redeem",
   "close": "Close",
   "from": "From {{sender}}",
-  "cardLabel": "Cindy gift card, {{amount}}",
+  "cardLabel": "AIbert gift card, {{amount}}",
   "fields": {
     "validity": "Valid for",
     "validityValue_one": "{{count}} day after redeeming",
@@ -30,8 +30,8 @@
   "done": "Done",
   "errors": {
     "notFound": "This code is not valid. Check it and try again.",
-    "wrongRegionCn": "This gift card is for the China mainland edition of Cindy and cannot be redeemed with this account.",
-    "wrongRegionGlobal": "This gift card is for the international edition of Cindy and cannot be redeemed with this account.",
+    "wrongRegionCn": "This gift card is for the China mainland edition of AIbert and cannot be redeemed with this account.",
+    "wrongRegionGlobal": "This gift card is for the international edition of AIbert and cannot be redeemed with this account.",
     "alreadyClaimed": "This gift card has already been redeemed.",
     "expired": "This gift card can no longer be redeemed. Its deadline has passed.",
     "voided": "This gift card has been voided.",

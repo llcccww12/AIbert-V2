@@ -29,7 +29,7 @@ registerChatServerNativeImageCacheClearer(() => {
   void ExpoImage.clearDiskCache?.()?.catch?.(() => undefined);
 });
 // Room ids only (no media or account data); see chatServerMediaCache purgedRooms.
-const PURGED_ROOMS_KEY = "cindy.chat-media.purged-rooms.v1";
+const PURGED_ROOMS_KEY = "aibert.chat-media.purged-rooms.v1";
 registerChatServerPurgedRoomStore({
   load: async () => {
     const parsed: unknown = JSON.parse((await AsyncStorage.getItem(PURGED_ROOMS_KEY)) ?? "[]");

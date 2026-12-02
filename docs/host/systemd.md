@@ -3,7 +3,7 @@
 `cindy-host` 是长期运行的 Agent runtime。它不依赖任何客户端连接：关闭浏览器与
 `cindy-desktop` 后，host 仍持有会话、存储与 Agent 生命周期。
 
-单元文件：[`apps/host/cindy-host.service`](../../apps/host/cindy-host.service)。
+单元文件：[`apps/host/aibert-host.service`](../../apps/host/aibert-host.service)。
 
 ## 前置条件
 
@@ -16,7 +16,7 @@
 
 ```bash
 mkdir -p ~/.config/systemd/user
-cp apps/host/cindy-host.service ~/.config/systemd/user/
+cp apps/host/aibert-host.service ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable cindy-host
 systemctl --user start cindy-host
@@ -35,7 +35,7 @@ curl -s http://127.0.0.1:3456/health
 ```bash
 systemctl --user stop cindy-host
 systemctl --user disable cindy-host
-rm ~/.config/systemd/user/cindy-host.service
+rm ~/.config/systemd/user/aibert-host.service
 systemctl --user daemon-reload
 ```
 
@@ -54,7 +54,7 @@ systemctl --user daemon-reload
 `EnvironmentFile=-/etc/cindy-cloud-host/device-name.env`：交付引导在启用 Host 前将用户开通时起的
 名字安全写入该文件，作为 `CINDY_HOST_DEVICE_NAME` 传给 Host。文件缺失时，仍可按原方式在
 单元里设置 `CINDY_HOST_DEVICE_NAME`；两者都没有时保持主机名回退。该配置只改变 Host 上报的
-默认名，不覆盖用户已经手动设置的设备名。见[云端 Cindy 的设备名缺口](cloud-cindy-status.md#剩余缺口)。
+默认名，不覆盖用户已经手动设置的设备名。见[云端 Cindy 的设备名缺口](cloud-instance-status.md#剩余缺口)。
 
 `Restart=always` + `RestartSec=3` 保证崩溃后自动恢复；`KillSignal=SIGTERM` 让 host
 先释放 runtime 锁并关闭数据库。`StartLimitIntervalSec=0` 关闭启动频率限制，避免
@@ -63,6 +63,6 @@ systemctl --user daemon-reload
 ## 当前边界（未完成项）
 
 - 尚未登录的空资料目录也可启动，`/health` 可用，但账号运行时和存储尚未就绪。无图形 Linux 的
-  实机验收进度见[云端 Cindy 验收结果](cloud-cindy-status.md)。
+  实机验收进度见[云端 Cindy 验收结果](cloud-instance-status.md)。
 - 本单元用于 Linux 用户服务。macOS 用 [LaunchAgent](launchd.md)，Windows 的服务或启动项仍在设计。
   后台作为独立进程运行，`cindy-desktop` 不托管这个进程，也不自动拉起第二个实例。

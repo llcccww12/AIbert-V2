@@ -6,7 +6,7 @@
  * 双 tab 切换 UI 已按该拍板整体移除,服务端误下发两种方式也不再并列呈现,
  * providers 仅作缺失兜底(区域首选方式未下发时落到另一侧的单形态)。
  */
-import type { CindyAuthRegion } from '@/config/env';
+import type { MobileAuthRegion } from '@/config/env';
 
 /** providers 中与 identifier 形态相关的开关位(auth-client LoginProviders 子集)。 */
 export interface IdentifierProviderFlags {
@@ -18,7 +18,7 @@ export type IdentifierMethod = 'email' | 'phone';
 
 /** 区域 → identifier 形态;providers 仅兜底缺失,永不产生双形态。 */
 export function resolveIdentifierMethod(
-  region: CindyAuthRegion,
+  region: MobileAuthRegion,
   providers: IdentifierProviderFlags,
 ): IdentifierMethod {
   const preferred: IdentifierMethod = region === 'global' ? 'email' : 'phone';

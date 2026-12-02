@@ -6,7 +6,7 @@ import {
   type AsrProvider,
   type AsrRecognitionHints,
   type AudioTrace,
-} from '@cindy/voice-input-core';
+} from '@aibert/voice-input-core';
 import { SCRIBE_REALTIME_MODEL } from '../../shared/voiceInputAsrProfiles.js';
 import { createLogger } from '../logger.js';
 import { createOutboundHttpAgent } from '../maker-host/outbound-fetch.desktop.js';
@@ -91,9 +91,9 @@ export class ElevenLabsScribeProvider implements AsrProvider {
   // without timing/reason evidence still uses the controller's quiet fallback.
   readonly endpointing = 'acoustic' as const;
 
-  private segmentCallback?: (segment: import('@cindy/voice-input-core').AsrSegment) => void;
+  private segmentCallback?: (segment: import('@aibert/voice-input-core').AsrSegment) => void;
 
-  onSegment(callback: (segment: import('@cindy/voice-input-core').AsrSegment) => void): void {
+  onSegment(callback: (segment: import('@aibert/voice-input-core').AsrSegment) => void): void {
     this.segmentCallback = callback;
   }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PluginOauthRequest } from "@cindy/device-link";
+import type { PluginOauthRequest } from "@aibert/device-link";
 import {
   openPluginSettingsClient,
   isPluginSettingsFetch,

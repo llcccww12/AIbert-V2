@@ -69,7 +69,7 @@ before / after 交替执行，每版 3 轮；准备、构建和预热不计入�
 收尾定向验证命令：
 
 ```powershell
-pnpm --filter desktop exec vitest run src/main/cindy-brain/__tests__/subscriptionGateway.test.ts src/main/maker-host/__tests__/claudeNativeCli.test.ts src/main/maker-host/__tests__/managed-skills.test.ts src/main/__tests__/codexLocalSessions.test.ts src/main/__tests__/pathResolver.test.ts src/renderer/cindy-brain/__tests__/useInstalledGhosts.test.tsx src/preload/__tests__/microphonePermissionSnapshot.test.ts --maxWorkers=2
+pnpm --filter desktop exec vitest run src/main/plugin-runtime/__tests__/subscriptionGateway.test.ts src/main/maker-host/__tests__/claudeNativeCli.test.ts src/main/maker-host/__tests__/managed-skills.test.ts src/main/__tests__/codexLocalSessions.test.ts src/main/__tests__/pathResolver.test.ts src/renderer/plugin-runtime/__tests__/useInstalledGhosts.test.tsx src/preload/__tests__/microphonePermissionSnapshot.test.ts --maxWorkers=2
 pnpm --filter desktop run --if-present typecheck
 pnpm check:test-hygiene
 pnpm check:dev-docs

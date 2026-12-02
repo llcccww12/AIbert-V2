@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry';
 import { registerSessionTagTools } from '../xdt-helper/session_tags';
-import type { TaskTagResult } from '@cindy/maker-shared';
+import type { TaskTagResult } from '@aibert/maker-shared';
 const parse = (r: any) => JSON.parse(r.content[0].text);
 describe('task label tools', () => {
   function setup() {

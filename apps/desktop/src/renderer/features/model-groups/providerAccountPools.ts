@@ -18,9 +18,9 @@ import { buildSubscriptionAccountUsageCard, quotaWindowLabel, type UsageCardAcco
 import { formatClaudeSubscriptionPlanLabel, formatCodexPlanLabel } from '@/lib/subscriptionPlanLabel';
 import { createLogger } from '@/lib/logger';
 import { tightestRemainingPercent } from '@/lib/quotaHeadline';
-import { matchCodexBucketForModel } from '@cindy/maker-shared/codex-usage-buckets';
-import { effectivePluginWindowMinutes, selectPluginWindowsForModel, type PluginQuotaModelRef } from '@cindy/maker-shared/plugin-engine-quota';
-import { resetTimeLevel, strongerQuotaLevel, willLeaveQuotaUnused, type QuotaLevel } from '@cindy/maker-shared/quota-level';
+import { matchCodexBucketForModel } from '@aibert/maker-shared/codex-usage-buckets';
+import { effectivePluginWindowMinutes, selectPluginWindowsForModel, type PluginQuotaModelRef } from '@aibert/maker-shared/plugin-engine-quota';
+import { resetTimeLevel, strongerQuotaLevel, willLeaveQuotaUnused, type QuotaLevel } from '@aibert/maker-shared/quota-level';
 
 import type { ProviderShareQuotaAccount } from '../../../shared/providerShareInsights';
 import {

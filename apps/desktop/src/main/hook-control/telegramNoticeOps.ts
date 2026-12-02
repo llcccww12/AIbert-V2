@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { layoutTelegramCard } from '@cindy/im';
-import { makeMessageOp } from '@cindy/slack-hook-protocol';
+import { layoutTelegramCard } from '@aibert/im';
+import { makeMessageOp } from '@aibert/slack-hook-protocol';
 import { TELEGRAM_OP_MARKER, MSG_OP_UNKNOWN_REPLAYS, isMsgOpOutcomeUnknown,
   type MsgOpResultRouter, type MsgOpSendFn } from './telegramMsgOp';
 import { createQuestionCard, type QuestionRequest } from '../im/shared/questionCard';

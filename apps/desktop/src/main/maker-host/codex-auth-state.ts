@@ -1,6 +1,6 @@
 import type { ChildProcess } from 'node:child_process';
 
-import type { AuthState } from '@cindy/maker-core';
+import type { AuthState } from '@aibert/maker-core';
 
 export type CodexLoginMode = 'browser' | 'device-code';
 

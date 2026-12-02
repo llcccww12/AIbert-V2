@@ -1,4 +1,4 @@
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 import type { AgentInputCoordinator } from './agent-input-coordinator.js';
 import { resolveGhostFsSessionSnapshot } from './ghostFsSessionSnapshot.js';
 

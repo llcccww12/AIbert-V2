@@ -2,7 +2,7 @@
  * hook-control/telegramCardOps.ts
  * ---------------------------------------------------------------------------
  * 官方 Telegram 一轮里的**执行中交互卡**(ask / plan / 权限): 双方协商
- * `telegram-card-ops-v1` 后由本端用与个人 bot 同一份卡片渲染(@cindy/im
+ * `telegram-card-ops-v1` 后由本端用与个人 bot 同一份卡片渲染(@aibert/im
  * `layoutTelegramCard`: 粗体标题 + markdown 正文 → HTML、正文上限、短按钮成对排布)
  * 经 msg.op(`purpose: 'interaction-card'`)发布与收口。
  *
@@ -20,8 +20,8 @@ import {
   makeMessageOp,
   type InteractionButton,
   type MessageOpAction,
-} from '@cindy/slack-hook-protocol';
-import { callWithTelegramRateLimitRetry, layoutTelegramCard } from '@cindy/im';
+} from '@aibert/slack-hook-protocol';
+import { callWithTelegramRateLimitRetry, layoutTelegramCard } from '@aibert/im';
 
 import {
   abortableSleep,

@@ -1,4 +1,4 @@
-import { isHostCanvasImageBacked } from '@/cindy-brain/ghostPanelTheme';
+import { isHostCanvasImageBacked } from '@/plugin-runtime/ghostPanelTheme';
 
 /** Alpha of a computed background color: 0 for transparent, 1 for fully opaque. */
 function backgroundAlpha(color: string): number {

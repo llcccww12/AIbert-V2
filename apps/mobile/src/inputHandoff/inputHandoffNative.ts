@@ -3,8 +3,8 @@ import type {
   InputHandoffControl,
   InputHandoffSnapshot,
   InputHandoffValues,
-} from "@cindy/device-link";
-import { isInputHandoffDeviceCode } from "@cindy/device-link";
+} from "@aibert/device-link";
+import { isInputHandoffDeviceCode } from "@aibert/device-link";
 import { Platform, type TextInputProps } from "react-native";
 
 /**

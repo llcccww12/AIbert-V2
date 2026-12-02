@@ -130,7 +130,7 @@ print("authenticated")
       const contents = path.join(bundle, 'Contents');
       const tools = path.join(contents, 'Resources/tools/remote-desktop');
       const executable = path.join(contents, 'MacOS/Fixture');
-      const helper = path.join(tools, 'cindy-macos-desktop-input');
+      const helper = path.join(tools, 'aibert-macos-desktop-input');
       await mkdir(tools, { recursive: true });
       await mkdir(path.dirname(executable), { recursive: true });
       await copyFile(probe, executable);

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { SubagentChildRun, SubagentRunDetail } from '@cindy/maker-shared/subagent-workspace';
-import { isRemoteSubagentControlUpdateRequired, remoteSubagentStopFailureKind } from '@cindy/maker-shared/agent-task';
+import type { SubagentChildRun, SubagentRunDetail } from '@aibert/maker-shared/subagent-workspace';
+import { isRemoteSubagentControlUpdateRequired, remoteSubagentStopFailureKind } from '@aibert/maker-shared/agent-task';
 import { Text, TextInput } from '@/components/AppText';
 import { ErrorNotice } from '@/components/ErrorNotice';
 import { MainWindowActionButton, MainWindowOptionButton } from '@/components/MobilePrimitives';

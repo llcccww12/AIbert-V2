@@ -1,4 +1,4 @@
-import { collectNativeToolMedia, type NativeToolMedia } from '@cindy/maker-shared/tool-process-media';
+import { collectNativeToolMedia, type NativeToolMedia } from '@aibert/maker-shared/tool-process-media';
 /**
  * Claude Code SDKMessage → maker-core 语义 AgentEvent 翻译器。
  *
@@ -17,20 +17,20 @@ import { collectNativeToolMedia, type NativeToolMedia } from '@cindy/maker-share
  */
 
 import type { AgentEvent, AgentTaskStatus, AgentTaskUsage, AgentTaskUpdateEventData } from '../../types/events.js';
-import { normalizeWorkflowProgressEntries } from '@cindy/maker-shared/agent-task';
+import { normalizeWorkflowProgressEntries } from '@aibert/maker-shared/agent-task';
 import {
   extractNonSecretErrorSignals,
   GATEWAY_PROXY_TOKEN_INVALID_REASON,
-  isCindyGatewayProxyTokenInvalidError,
+  isAIbertGatewayProxyTokenInvalidError,
   isProviderSafetyRefusalError,
   PROVIDER_SAFETY_REFUSAL_REASON,
   redactSensitiveText,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import {
   holdStandaloneStopTokenDelta,
   stripInternalWebCitations,
   type StandaloneStopTokenHold,
-} from '@cindy/maker-shared/internal-citation';
+} from '@aibert/maker-shared/internal-citation';
 import type { createAsyncQueue } from '../shared/async-queue.js';
 import { stripTerminalControlSequences } from '../shared/terminal-output.js';
 import { formatOverloadRetryMessage, parseOverloadError } from '../shared/overload-error.js';
@@ -2649,7 +2649,7 @@ function handleResult(
       ? { reason: PROVIDER_SAFETY_REFUSAL_REASON }
       : isContextOverflowTurn
         ? { reason: CONTEXT_OVERFLOW_REASON }
-        : isCindyGatewayProxyTokenInvalidError({
+        : isAIbertGatewayProxyTokenInvalidError({
               providerId: ctx.getProviderId?.() ?? null,
               message: [errorMessage, errDetail, pendingApiError?.message].filter(Boolean).join('\n'),
             })

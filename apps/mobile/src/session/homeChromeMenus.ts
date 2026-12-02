@@ -1,4 +1,4 @@
-import { parsePluginSessionSource, type PluginSessionFilter, type PluginSessionSource } from "@cindy/maker-shared/mcp-apps";
+import { parsePluginSessionSource, type PluginSessionFilter, type PluginSessionSource } from "@aibert/maker-shared/mcp-apps";
 import { ListChecks } from "lucide-react-native";
 import type {
   ChromeActionMenuItem,

@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
-import { AuthApiError, type AccountContact } from '@cindy/auth-client';
+import { AuthApiError, type AccountContact } from '@aibert/auth-client';
 
 import {
   createAccountContactChangeHandlers,

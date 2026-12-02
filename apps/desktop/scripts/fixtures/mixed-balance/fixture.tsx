@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 
 import { mountPage } from '../../ui-page/harness';
 import { MixedBalanceLookupProvider, MixedBalanceSummary } from '../../../src/renderer/components/new-chat/MixedBalance';

@@ -1,12 +1,12 @@
 import { ipcMain } from 'electron';
 import { createDirectRuntimeBridge, type DirectRuntime, type DirectRuntimeSession,
-  type DirectRuntimeEvents, DIRECT_LINK_DESKTOP_MAX_PEERS, DIRECT_LINK_DESKTOP_RESERVED_PEERS } from '@cindy/device-link';
+  type DirectRuntimeEvents, DIRECT_LINK_DESKTOP_MAX_PEERS, DIRECT_LINK_DESKTOP_RESERVED_PEERS } from '@aibert/device-link';
 import {
   createAgentNetRtcBridge,
   type AgentNetRtcRuntime,
   type AgentNetRtcSession,
   type AgentNetRtcSessionEvents,
-} from '@cindy/agent-net/portable';
+} from '@aibert/agent-net/portable';
 import { DIRECT_LINK_LOCAL, AGENT_NET_RTC_LOCAL } from '../../shared/directLink';
 import { DesktopCaptureWindow } from '../remote-desktop/captureWindow';
 import { createLogger } from '../logger';

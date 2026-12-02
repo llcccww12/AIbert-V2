@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { zstdDecompressSync } from 'node:zlib';
 import { expect, it, vi } from 'vitest';
-import { createAnthropicCompatProxy } from '@cindy/anthropic-compat-proxy';
-import { buildUserProvider } from '@cindy/model-providers';
+import { createAnthropicCompatProxy } from '@aibert/anthropic-compat-proxy';
+import { buildUserProvider } from '@aibert/model-providers';
 
 const fixture = vi.hoisted(() => ({ fetch: vi.fn(), onReadAuth: undefined as (() => void) | undefined }));
 vi.mock('../../appSessionState.js', () => ({

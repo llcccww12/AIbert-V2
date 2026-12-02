@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 import { buildSessionDeepLink } from '@/lib/deepLink';
 import { toast } from '@/lib/toast';
 import { useSessionLinkTarget } from './SessionLinkChip';
-import { parseSourceSessionTarget } from '@cindy/maker-shared/message-source';
+import { parseSourceSessionTarget } from '@aibert/maker-shared/message-source';
 import { canonicalBotSessionId, useBotProfiles } from '@/features/bots/botStore';
 
 import { CHAT_COLOR_TRANSITION_CLASS, CHAT_FOCUS_CLASS } from './chatChrome';

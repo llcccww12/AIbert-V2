@@ -16,7 +16,7 @@ import { spawn } from 'node:child_process';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 
-import type { GitRead } from '@cindy/maker-core';
+import type { GitRead } from '@aibert/maker-core';
 
 import { isShareCredentialPath, textSpellsOutSecret } from '../credentials';
 import { resolveExecutorShell } from './shell';

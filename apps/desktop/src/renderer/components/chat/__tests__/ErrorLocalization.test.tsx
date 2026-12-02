@@ -27,7 +27,7 @@ import { ErrorBanner } from '../ErrorBanner';
 import { ErrorMessageCard } from '../ErrorMessageCard';
 import { UserMessage } from '../UserMessage';
 import { ErrorTailErrorBanner } from '../InterruptedTurnBanner';
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { Tooltip } from '@/components/ui/tooltip';
 import { remoteErrorMessageForBanner, handleStreamEvent, EMPTY_SESSION_STATE } from '@/lib/makerChatStore';
 import { buildErrorDiagnosisPrompt, prefillErrorDiagnosisDraft } from '@/lib/errorDiagnosisPrompt';
@@ -107,7 +107,7 @@ it('hides non-mismatch dispatchRoute on UserMessage and shows readable plugin na
   await i18n.init({ lng: 'zh-CN', resources: { 'zh-CN': { translation: zhCN } } });
   const normal = render(<I18nextProvider i18n={i18n}><MemoryRouter><Tooltip.Provider>
     <UserMessage pluginUi={EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES} workingDir="" content="普通消息"
-      dispatchRoute={{ agentKind: 'acp', model: 'gemini-4-neon', providerId: 'acp-plugin:_root__cindy-antigravity-acp:agy', agentDeviceId: null }} />
+      dispatchRoute={{ agentKind: 'acp', model: 'gemini-4-neon', providerId: 'acp-plugin:_root__aibert-antigravity-acp:agy', agentDeviceId: null }} />
   </Tooltip.Provider></MemoryRouter></I18nextProvider>);
   expect(normal.container.textContent).toBe('普通消息');
   expect(normal.container.textContent).not.toContain('插件引擎');
@@ -117,7 +117,7 @@ it('hides non-mismatch dispatchRoute on UserMessage and shows readable plugin na
   const fallback = render(<I18nextProvider i18n={i18n}><MemoryRouter><Tooltip.Provider>
     <UserMessage pluginUi={EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES} workingDir="" content="回退消息"
       dispatchRoute={{
-        agentKind: 'acp', model: 'gemini-4-neon', providerId: 'acp-plugin:_root__cindy-antigravity-acp:agy',
+        agentKind: 'acp', model: 'gemini-4-neon', providerId: 'acp-plugin:_root__aibert-antigravity-acp:agy',
         agentDeviceId: null, engineName: 'Antigravity',
         selected: { agentKind: 'codex', model: 'gpt-6-astra', providerId: 'openai', agentDeviceId: null },
         switchError: '[DEVICE_LINK_TIMEOUT] Target preparation timed out',

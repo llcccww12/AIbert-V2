@@ -1,6 +1,6 @@
 import { findImQuestionReply } from '../shared/questionPresentation';
-import type { InteractionDecision, InteractionRequest } from '@cindy/maker-core';
-import { escapeWecomMarkdown, type IMMessageEvent, type WecomIM } from '@cindy/im';
+import type { InteractionDecision, InteractionRequest } from '@aibert/maker-core';
+import { escapeWecomMarkdown, type IMMessageEvent, type WecomIM } from '@aibert/im';
 
 import { autoReviewUnavailablePromptLine, permissionOperationPreview, permissionPromptDescription } from '../shared/autoReviewUnavailablePrompt';
 import { isStopCommand } from '../shared/controlCommands';

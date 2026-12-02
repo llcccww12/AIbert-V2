@@ -1,4 +1,4 @@
-import { parseOutputLimitDetails, isReasoningDominatedOutputLimit } from '@cindy/maker-shared';
+import { parseOutputLimitDetails, isReasoningDominatedOutputLimit } from '@aibert/maker-shared';
 /**
  * main/im/shared/turnRetryNoticeCore.ts
  * ---------------------------------------------------------------------------
@@ -31,7 +31,7 @@ import {
   hasExplicitPaymentRequiredText,
   isAccountUsageLimitReachedText,
   redactSensitiveText,
-} from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-shared/error-redaction';
 import {
   isAutoReviewConfirmUndeliveredNotice,
   isAutoReviewUnavailableNotice,
@@ -41,7 +41,7 @@ import {
   parseOverloadRetryProgress,
   parseTerminalRateLimitRetryProgress,
   parseToolLoopErrorDetails,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import { isQuotaExhaustedErrorMessage } from '../../../shared/providerErrors.js';
 import type { createImText } from './imTextCore.js';

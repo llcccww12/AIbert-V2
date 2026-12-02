@@ -7,7 +7,7 @@ export type HapticKind = 'selection' | 'commit';
  */
 export function playHaptic(kind: HapticKind): void {
   try {
-    const native = requireOptionalNativeModule<{ play(kind: HapticKind): Promise<boolean> }>('CindyHaptics');
+    const native = requireOptionalNativeModule<{ play(kind: HapticKind): Promise<boolean> }>('AIbertHaptics');
     void native?.play(kind).catch(() => {});
   } catch {
     // An unavailable native bridge is equivalent to unsupported hardware.

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { CompanionImportApi } from '@cindy/maker-shared/companion-import';
+import type { CompanionImportApi } from '@aibert/maker-shared/companion-import';
 import { BotImportForm } from '../BotImportForm';
 
 const portraits = vi.hoisted(() => ({ load: vi.fn(async (index: number) => `data:image/png;base64,portrait-${index}`) }));

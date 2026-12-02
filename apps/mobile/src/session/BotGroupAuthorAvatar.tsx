@@ -1,7 +1,7 @@
 import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { BotGroupMemberView } from '@cindy/maker-shared/botGroupChat';
-import { isActiveBotGroupMember } from '@cindy/maker-shared/botGroupPresentation';
+import type { BotGroupMemberView } from '@aibert/maker-shared/botGroupChat';
+import { isActiveBotGroupMember } from '@aibert/maker-shared/botGroupPresentation';
 import { useScreenReaderEnabled } from '@/hooks/useScreenReaderEnabled';
 import { BOT_GROUP_MESSAGE_AVATAR_SIZE, BotGroupAvatar, type BotGroupIdentity } from './BotGroupAvatars';
 

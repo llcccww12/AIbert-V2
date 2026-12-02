@@ -1,4 +1,4 @@
-import type { AskUserQuestionImageAttachment } from '@cindy/maker-core';
+import type { AskUserQuestionImageAttachment } from '@aibert/maker-core';
 import { throwIpcError } from '../utils/ipcValidate.js';
 
 export const MAX_ASK_USER_QUESTION_ATTACHMENTS = 20;

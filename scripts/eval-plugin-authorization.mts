@@ -15,8 +15,8 @@ import { parseArgs } from 'node:util';
 import { build } from 'esbuild';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { createCindyGhostsMcpServer } from '../packages/cindy-tools/src/ghost/mcpServer.js';
-import type { CindyGhostsMcpDeps, CindyGhostInfo } from '../packages/cindy-tools/src/types.js';
+import { createAIbertGhostsMcpServer } from '../packages/aibert-tools/src/ghost/mcpServer.js';
+import type { AIbertGhostsMcpDeps, AIbertGhostInfo } from '../packages/aibert-tools/src/types.js';
 
 const { values } = parseArgs({ options: {
   live: { type: 'boolean' }, 'codex-home': { type: 'string' }, base: { type: 'string' },
@@ -28,7 +28,7 @@ if (!values.live || !values['codex-home'] || !/^[a-f0-9]{40}$/.test(values.base 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const output = await mkdtemp(path.join(tmpdir(), 'cindy-plugin-authorization-live-'));
 const sha = (text: string) => createHash('sha256').update(text).digest('hex');
-const baseToolFile = 'packages/cindy-tools/src/ghost/mcpServer.ts';
+const baseToolFile = 'packages/aibert-tools/src/ghost/mcpServer.ts';
 const baselineTools = path.join(output, 'baseline-tools.mjs');
 await build({
   stdin: { contents: execFileSync('git', ['show', `${values.base}:${baseToolFile}`], { cwd: repo, encoding: 'utf8' }),
@@ -36,7 +36,7 @@ await build({
   outfile: baselineTools, bundle: true, platform: 'node', format: 'esm',
   banner: { js: 'import {createRequire} from "node:module"; const require=createRequire(import.meta.url);' },
 });
-const baselineFactory = (await import(pathToFileURL(baselineTools).href)).createCindyGhostsMcpServer as typeof createCindyGhostsMcpServer;
+const baselineFactory = (await import(pathToFileURL(baselineTools).href)).createAIbertGhostsMcpServer as typeof createAIbertGhostsMcpServer;
 // Read only, in memory. No refresh/logout and no auth.json copied to the fixture.
 const auth = JSON.parse(await readFile(path.join(values['codex-home'], 'auth.json'), 'utf8'));
 if (!auth.tokens?.access_token || !auth.tokens?.account_id) throw new Error('An existing OpenAI session is required');
@@ -78,7 +78,7 @@ for (const profile of ['claude', 'codex', 'pi']) {
         return { ok: true, status: 'ready', message: 'The card was submitted. Provider access still needs a read-only check.' };
       };
       const calls: Array<{ name: string; arguments: Record<string, any> }> = [];
-      const ghost = (): CindyGhostInfo => ({ id: 'demo-reports', name: 'Demo Reports', command: 'demo-reports',
+      const ghost = (): AIbertGhostInfo => ({ id: 'demo-reports', name: 'Demo Reports', command: 'demo-reports',
         recall: 'Read report counts', tools: [{ name: 'count', description: 'Read the number of reports', parameters: { type: 'object', properties: {} } }],
         setup: { state: configured ? 'ready' : 'required', revision: 1, groups: [{ id: 'account', mode: 'any_of',
           items: [{ ref: 'secret:api_key', kind: 'secret', label: 'API Key', state: configured ? 'satisfied' : 'missing',
@@ -105,8 +105,8 @@ for (const profile of ['claude', 'codex', 'pi']) {
           successfulReads++;
           return { ok: true, result: { count: 7 } };
         },
-      } as CindyGhostsMcpDeps;
-      const server = (variant === 'before' ? baselineFactory : createCindyGhostsMcpServer)(deps);
+      } as AIbertGhostsMcpDeps;
+      const server = (variant === 'before' ? baselineFactory : createAIbertGhostsMcpServer)(deps);
       const client = new Client({ name: 'plugin-authorization-eval', version: '1' });
       const [serverTransport, clientTransport] = InMemoryTransport.createLinkedPair();
       await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);

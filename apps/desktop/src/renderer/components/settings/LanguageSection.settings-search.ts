@@ -1,4 +1,4 @@
-import { CLASSICAL_REPLY_STYLES } from '@cindy/maker-shared/classical-reply';
+import { CLASSICAL_REPLY_STYLES } from '@aibert/maker-shared/classical-reply';
 import { SUPPORTED_LOCALES, isClassicalLocale } from '../../../shared/locale';
 import { defineSettings, type SettingsSearchModule } from './settingsSearchTypes';
 

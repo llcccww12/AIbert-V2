@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRightLeft, GitMerge } from 'lucide-react';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { SubscriptionProvider } from '../../../shared/subscriptionAccounts';
 import type { OpenAiGroupAccount } from '../../../shared/openAiAccountGroup';
 import { openAiGroupFailureKey } from './OpenAiAccountGroupSection';

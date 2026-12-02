@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DingTalkIM } from '@cindy/im';
+import type { DingTalkIM } from '@aibert/im';
 
 import { __testing, handleDingTalkTextInteraction } from '../interaction';
 import { createSharedPermission } from '../../../maker-ipc/sharedPermission';

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { ProviderShareMemberBudget } from '../../../shared/providerShareBudget.js';
 // Unit: real admission/status entry. The old account estimator cannot verify personal token
 // shares, draft bypass, exact-boundary admission or recovery after other-model usage.

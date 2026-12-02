@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { InputHandoffSnapshot } from '@cindy/device-link';
+import type { InputHandoffSnapshot } from '@aibert/device-link';
 import { InputHandoffService } from '../service.js';
 import { buildTerminalPromptStep } from '../terminalPrompt.js';
 

@@ -1,5 +1,5 @@
 /** 七分钟内的审批弹窗归属；只存电脑、供应商、非秘密链接标识与截止时刻，不存口令、申请或身份。 */
-import { PROVIDER_SHARE_LINK_TTL_MS } from '@cindy/device-link';
+import { PROVIDER_SHARE_LINK_TTL_MS } from '@aibert/device-link';
 
 import { createLogger } from '../logger.js';
 import { createOverrideSettingsFile } from '../maker-host/override-settings-file.js';

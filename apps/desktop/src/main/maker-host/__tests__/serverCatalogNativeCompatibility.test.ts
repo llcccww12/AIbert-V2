@@ -5,7 +5,7 @@ import {
   modelProtocolComparison,
   parseCatalog,
   type Catalog,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import {
   getActiveCatalog,
   setActiveCatalog,

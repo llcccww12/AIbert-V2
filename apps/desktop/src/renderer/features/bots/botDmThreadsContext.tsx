@@ -1,5 +1,5 @@
 /**
- * 私聊话题在消息气泡这一侧的上下文（docs/product-rules/cindy-bots-runtime.md「私聊话题」）：
+ * 私聊话题在消息气泡这一侧的上下文（docs/product-rules/bot-runtime.md「私聊话题」）：
  * 气泡据此显示「话题」按钮与根消息下的入口行。只依赖 React，气泡引用它不会顺带引入聊天 store；
  * 话题列表的读取见 botDmThreads.tsx，面板见 BotDmThreadViews。
  */

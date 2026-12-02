@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { CompanionCindyConflictAction, useCompanionCindyConflictAction } from './CompanionCindyConflictAction';
+import { CompanionAIbertConflictAction, useCompanionCindyConflictAction } from './CompanionAIbertConflictAction';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
@@ -86,7 +86,7 @@ export function CompanionShadowBanner({ botId, name }: { botId: string; name: st
           {busy ? t('bots.cloud.takingOver', { name }) : error ?? t(actor?.needsModelSetup ? 'bots.cloud.modelSetupHint' : 'bots.cloud.shadowHint')}
         </p>
       </div>
-      <CompanionCindyConflictAction action={conflict.action} />
+      <CompanionAIbertConflictAction action={conflict.action} />
       {home ? (
         <Button variant="secondary" size="md" type="button" disabled={busy}
           onClick={() => navigate(`/bots/remote/${encodeURIComponent(home)}/${encodeURIComponent(botId)}`)}>

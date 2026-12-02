@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { addImports } from '../overlay-imports.mjs';
 
-const virtualId = 'virtual:cindy-cloud-main-window-controls';
+const virtualId = 'virtual:aibert-cloud-main-window-controls';
 const resolvedId = '\0' + virtualId;
 const policy = fs.readFileSync(new URL('./policy.mjs', import.meta.url), 'utf8');
 const bootstrap = 'apps/desktop/src/main/bootstrap-electron.ts';
@@ -59,7 +59,7 @@ const cloudMainWindowControls = createCloudMainWindowControls({
 export function cloudMainWindowControlsPlugin({ sourceRoot, onTransform = () => {} }) {
   assert.ok(path.isAbsolute(sourceRoot));
   return {
-    name: 'cindy-cloud-main-window-controls',
+    name: 'aibert-cloud-main-window-controls',
     enforce: 'pre',
     resolveId(id) { return id === virtualId ? resolvedId : null; },
     load(id) { return id === resolvedId ? policy : null; },

@@ -17,7 +17,7 @@ import {
   SHARED_TASK_CAPABILITY,
   type DeviceLinkClientOptions,
   type DeviceLinkTiming,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 export type ProfileId = 'phone' | 'desktop';
 

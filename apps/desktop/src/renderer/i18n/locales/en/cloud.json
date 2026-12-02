@@ -1,10 +1,10 @@
 {
   "settings": {
     "wechatBot": {
-      "introOnHost": "After connecting, private messages sent to this WeChat connection go to Cindy on {{name}}. Tencent provides the authorization page, which may display OpenClaw."
+      "introOnHost": "After connecting, private messages sent to this WeChat connection go to AIbert on {{name}}. Tencent provides the authorization page, which may display OpenClaw."
     },
     "devices": {
-      "deleteCloudMessage": "This is a cloud Cindy. Removing it disconnects it from the account and it can’t be used remotely until its owner signs in to this cloud Cindy again in Cindy. Its tasks and files are kept."
+      "deleteCloudMessage": "This is a cloud AIbert. Removing it disconnects it from the account and it can’t be used remotely until its owner signs in to this cloud AIbert again in AIbert. Its tasks and files are kept."
     }
   },
   "login": {
@@ -30,7 +30,7 @@
     "reset": "Restore defaults",
     "loadFailed": "Settings could not be read. Reopen Settings to try again.",
     "changed": "Settings changed elsewhere. Keep a copy of your draft and reopen Settings before editing again.",
-    "savedApplyFailed": "Settings were saved, but could not be applied to every window of the Cindy background service.",
+    "savedApplyFailed": "Settings were saved, but could not be applied to every window of the AIbert background service.",
     "card": {
       "automatic": "Automatic"
     }
@@ -43,15 +43,15 @@
     "storageDiskLabel": "Disk space",
     "storageDiskUnknown": "Couldn’t read the disk size. Try again.",
     "storageTitle": "Storage on {{name}}",
-    "storageDescription": "The database and media cache are stored in the cloud, on a disk of fixed size. Cindy never deletes history automatically.",
+    "storageDescription": "The database and media cache are stored in the cloud, on a disk of fixed size. AIbert never deletes history automatically.",
     "storageDisk": "{{used}} used of {{total}}, {{free}} free",
-    "storageDiskLow": "Less than 10% of the disk is free. Cloud Cindy stops working once it's full.",
+    "storageDiskLow": "Less than 10% of the disk is free. Cloud AIbert stops working once it's full.",
     "storageCleanupTitle": "Cleanup and maintenance",
     "wecomGroupHint": "Used for automation completion notifications. Paste a WeCom group bot Webhook URL; it is encrypted on {{name}}.",
     "imReadFailed": "Couldn’t read the new conversation settings. Check the connection and try again.",
     "imReadTooLarge": "The settings are too large to read.",
-    "title": "Cloud Cindy settings",
-    "choose": "Choose the cloud Cindy to configure",
+    "title": "Cloud AIbert settings",
+    "choose": "Choose the cloud AIbert to configure",
     "open": "Open Settings",
     "offline": "Cloud disconnected. Check status or wake it from its device card.",
     "unsupported": "The cloud service does not yet support settings access from the client. Web settings remain available.",
@@ -91,10 +91,10 @@
     "authConnected": "Connected",
     "authDisconnected": "Not connected",
     "cliDetect": {
-      "groupLabel": "CLIs on Cloud Cindy",
+      "groupLabel": "CLIs on Cloud AIbert",
       "action": "Use its account",
-      "hintLoggedIn": "{{cli}} is signed in on Cloud Cindy. You can connect with that account",
-      "hintInstalled": "{{cli}} is installed on Cloud Cindy"
+      "hintLoggedIn": "{{cli}} is signed in on Cloud AIbert. You can connect with that account",
+      "hintInstalled": "{{cli}} is installed on Cloud AIbert"
     },
     "mcpCredentials": "Authentication",
     "mcpCredentialsAfterSave": "After saving, add credentials under Authentication.",
@@ -107,18 +107,18 @@
     "instance": {
       "upgradeNow": "Update now",
       "upgradeConfirmTitle": "Update “{{name}}”?",
-      "upgradeConfirm": "Update Cloud Cindy",
-      "upgradeDescription": "Starts when no task is running. Cloud Cindy can’t be used during the update.",
+      "upgradeConfirm": "Update Cloud AIbert",
+      "upgradeDescription": "Starts when no task is running. Cloud AIbert can’t be used during the update.",
       "upgradeQueued": "Update scheduled. It starts when no task is running.",
-      "title": "Cloud Cindy",
+      "title": "Cloud AIbert",
       "refresh": "Refresh status",
       "wake": "Wake",
       "sleep": "Sleep",
       "sleepTitle": "Put “{{name}}” to sleep?",
       "sleepBody": "Remote connections, IM bots and scheduled tasks stop while it sleeps. They continue after it wakes.",
-      "sleepConfirm": "Sleep Cloud Cindy",
+      "sleepConfirm": "Sleep Cloud AIbert",
       "currentVersion": "Current version",
-      "versionSource": "Updates separately from Cindy on this computer",
+      "versionSource": "Updates separately from AIbert on this computer",
       "availableVersion": "Available update",
       "unknown": "Unknown",
       "revisionAvailable": "Update available",
@@ -225,21 +225,21 @@
       "wakeAfterUpdate": "Can wake after the update"
     },
     "onboarding": {
-      "subtitle": "Claim and manage your cloud Cindy",
-      "preview": "Interactive preview · Simulated data; no cloud Cindy is actually created",
-      "loading": "Reading your cloud Cindy…",
-      "emptyTitle": "No cloud Cindy yet",
+      "subtitle": "Claim and manage your cloud AIbert",
+      "preview": "Interactive preview · Simulated data; no cloud AIbert is actually created",
+      "loading": "Reading your cloud AIbert…",
+      "emptyTitle": "No cloud AIbert yet",
       "emptyDescription": "Once claimed, it appears in My devices and can be controlled remotely like your other devices.",
-      "claim": "Claim cloud Cindy",
-      "defaultNameSole": "Cloud Cindy",
-      "readFailed": "Couldn’t read your cloud Cindy. Try again.",
+      "claim": "Claim cloud AIbert",
+      "defaultNameSole": "Cloud AIbert",
+      "readFailed": "Couldn’t read your cloud AIbert. Try again.",
       "loginFailed": "Couldn’t open the sign-in page. Check your system browser settings",
       "needsLogin": "Sign-in required",
       "wakeAndLogin": "Wake and sign in again",
       "asleepNeedsLogin": "Asleep · Sign-in required",
       "ready": "Ready",
-      "starting": "Starting cloud Cindy…",
-      "initialize": "Sign in to cloud Cindy",
+      "starting": "Starting cloud AIbert…",
+      "initialize": "Sign in to cloud AIbert",
       "reopenLogin": "Reopen sign-in",
       "openSettings": "Settings",
       "loginDescription": "Sign in with your current account in the browser",
@@ -252,24 +252,24 @@
       "claimNotDone": "Couldn’t claim",
       "claimUnreadable": "The result is not confirmed. Query the original operation to check it.",
       "capacity": "Using {{used}} of {{limit}}",
-      "capacityRemaining": "You can claim {{n}} more. A new cloud Cindy needs its own sign-in; your current ones are not affected.",
+      "capacityRemaining": "You can claim {{n}} more. A new cloud AIbert needs its own sign-in; your current ones are not affected.",
       "capacityFull": "Limit reached. Ask an administrator if you need more.",
       "claimAnother": "Claim another",
-      "claimAnotherTitle": "Claim another cloud Cindy",
-      "claimAnotherBody": "A new cloud Cindy will be created for you, separate from your current ones. Sign in to it before using it."
+      "claimAnotherTitle": "Claim another cloud AIbert",
+      "claimAnotherBody": "A new cloud AIbert will be created for you, separate from your current ones. Sign in to it before using it."
     },
     "authNotDone": "Authorization failed",
     "authChecking": "Authorizing…",
     "authProgressUnreadable": "Couldn’t read the authorization progress. Try again.",
     "mcpRemoveBody": "Removing it deletes the token and headers saved on {{name}}.",
     "refusal": {
-      "CLOUD_SETTINGS_ACCESS_DENIED": "This account is not yet authorized to use cloud Cindy. Ask an administrator to enable it.",
-      "CLOUD_SETTINGS_MEMBER_SUSPENDED": "Cloud Cindy is suspended for your account, or its authorization has expired. Your data is kept. Ask an administrator.",
-      "CLOUD_SETTINGS_ADMISSION_CLOSED": "Your organization is not giving out cloud Cindy right now. Ask an administrator.",
-      "CLOUD_SETTINGS_ADMISSION_NOT_LISTED": "Your account has not been admitted to cloud Cindy yet. Ask an administrator to add you.",
-      "CLOUD_SETTINGS_ADMISSION_FULL": "Your organization has reached its cloud Cindy limit. Ask an administrator.",
-      "CLOUD_SETTINGS_QUOTA_EXCEEDED": "You have reached your cloud Cindy limit. Ask an administrator to raise it.",
-      "CLOUD_SETTINGS_INSTANCE_TRANSFERRED": "This cloud Cindy has been transferred to someone else and can no longer be woken. Ask an administrator if you still need it.",
+      "CLOUD_SETTINGS_ACCESS_DENIED": "This account is not yet authorized to use cloud AIbert. Ask an administrator to enable it.",
+      "CLOUD_SETTINGS_MEMBER_SUSPENDED": "Cloud AIbert is suspended for your account, or its authorization has expired. Your data is kept. Ask an administrator.",
+      "CLOUD_SETTINGS_ADMISSION_CLOSED": "Your organization is not giving out cloud AIbert right now. Ask an administrator.",
+      "CLOUD_SETTINGS_ADMISSION_NOT_LISTED": "Your account has not been admitted to cloud AIbert yet. Ask an administrator to add you.",
+      "CLOUD_SETTINGS_ADMISSION_FULL": "Your organization has reached its cloud AIbert limit. Ask an administrator.",
+      "CLOUD_SETTINGS_QUOTA_EXCEEDED": "You have reached your cloud AIbert limit. Ask an administrator to raise it.",
+      "CLOUD_SETTINGS_INSTANCE_TRANSFERRED": "This cloud AIbert has been transferred to someone else and can no longer be woken. Ask an administrator if you still need it.",
       "CLOUD_SETTINGS_TRANSFER_IN_PROGRESS": "Transferred files are being copied. It is available again in a few minutes."
     },
     "piKernel": {
@@ -277,7 +277,7 @@
       "selectionInvalid": "The selected version is unavailable. Install a version to recover.",
       "current": "Current version: {{version}}",
       "notInstalled": "No Pi version is installed",
-      "restartRequired": "Restart the Cindy background service after installation.",
+      "restartRequired": "Restart the AIbert background service after installation.",
       "refresh": "Refresh",
       "source": "Source",
       "official": "Official",

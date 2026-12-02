@@ -9,8 +9,8 @@ import {
   type RemoteResource,
   type RemoteText,
   type RemoteActionInvokeResponse,
-} from '@cindy/device-link';
-import { isPluginRecommendationSource } from '@cindy/plugin-protocol';
+} from '@aibert/device-link';
+import { isPluginRecommendationSource } from '@aibert/plugin-protocol';
 import { validateNormalizedGhostManifest } from '../../../shared/ghost';
 import { createIpcError, isIpcErrorCode } from '../../../shared/ipc-errors';
 import { contributionPreflight } from '../../../shared/pluginContributionContract';

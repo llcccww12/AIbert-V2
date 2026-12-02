@@ -13,7 +13,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { cindyMakeState } from '@/lib/cindyMakeState';
+import { aibertMakeState } from '@/lib/aibertMakeState';
 import en from '@/i18n/locales/en/common.json';
 import zhCN from '@/i18n/locales/zh-CN/common.json';
 import zhTW from '@/i18n/locales/zh-TW/common.json';
@@ -31,7 +31,7 @@ import type { Session } from '@/lib/ccAgent.types';
 import { SessionItem } from '../SessionItem';
 import { sessionCardVisualCases } from '../__fixtures__/sessionCardVisualCases';
 import { SPLIT_GROUP_SESSION_MIME } from '../../splitGroupDnd';
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -515,9 +515,9 @@ describe('SessionCard visual cases', () => {
       const visualCase = sessionCardVisualCases.find((item) => item.id === 'short-idle-cc')!;
       for (const variant of ['card', 'list'] as const) {
         for (const [key, expected] of [
-          ['cindyMake.merge.taskTitle', resource.cindyMake.merge.taskTitle],
-          ['cindyMake.history.mergeTaskTitle', resource.cindyMake.history.mergeTaskTitle],
-          ['cindyMake.history.revertTaskTitle', resource.cindyMake.history.revertTaskTitle],
+          ['aibertMake.merge.taskTitle', resource.aibertMake.merge.taskTitle],
+          ['aibertMake.history.mergeTaskTitle', resource.aibertMake.history.mergeTaskTitle],
+          ['aibertMake.history.revertTaskTitle', resource.aibertMake.history.revertTaskTitle],
         ]) {
           for (const title of [key, expected, `[fe0a] ${expected}`]) {
             const view = renderCase(visualCase.id, {
@@ -535,7 +535,7 @@ describe('SessionCard visual cases', () => {
                 selector: ':not([aria-hidden="true"])',
               }),
             ).toBeTruthy();
-            expect(view.container.textContent).not.toMatch(/cindyMake[.]|[{][{]|[?]{2,}|�/);
+            expect(view.container.textContent).not.toMatch(/aibertMake[.]|[{][{]|[?]{2,}|�/);
             view.unmount();
           }
         }
@@ -546,7 +546,7 @@ describe('SessionCard visual cases', () => {
         session: {
           ...visualCase.session,
           source: 'cindy-make-merge',
-          title: resource.cindyMake.merge.taskTitle,
+          title: resource.aibertMake.merge.taskTitle,
           createdAt: new Date(2026, 8, 20, 14, 7).toISOString(),
           workingDir: '/managed/merge-worktrees/fe0a1234',
         },
@@ -563,8 +563,8 @@ describe('SessionCard visual cases', () => {
     'keeps %s active during preparation before the Agent starts',
     (variant) => {
       const visualCase = sessionCardVisualCases.find((item) => item.id === 'short-idle-cc')!;
-      vi.spyOn(cindyMakeState, 'subscribe').mockReturnValue(() => {});
-      vi.spyOn(cindyMakeState, 'taskForSession').mockReturnValue({
+      vi.spyOn(aibertMakeState, 'subscribe').mockReturnValue(() => {});
+      vi.spyOn(aibertMakeState, 'taskForSession').mockReturnValue({
         runId: 'make-run',
         platform: 'win32',
         arch: 'x64',
@@ -578,7 +578,7 @@ describe('SessionCard visual cases', () => {
         session: { ...visualCase.session, source: 'cindy-make' },
       });
       expect(sessionRowEl().querySelector('.session-status-breathing')).not.toBeNull();
-      expect(screen.getByText('cindyMake.code.phases.dependencies')).toBeTruthy();
+      expect(screen.getByText('aibertMake.code.phases.dependencies')).toBeTruthy();
       if (variant === 'list') {
         expect(
           sessionRowEl().querySelector('[data-sidebar-right-status="running"]'),
@@ -593,7 +593,7 @@ describe('SessionCard visual cases', () => {
         session: { ...visualCase.session, source: 'cindy-make' },
       });
       expect(screen.getByText('等待插件设置')).toBeTruthy();
-      expect(screen.queryByText('cindyMake.code.phases.dependencies')).toBeNull();
+      expect(screen.queryByText('aibertMake.code.phases.dependencies')).toBeNull();
     },
   );
 

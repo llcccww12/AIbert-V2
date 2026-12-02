@@ -1,4 +1,4 @@
-import type { AgentEvent, InteractionDecision, InteractionRequest, Session } from '@cindy/maker-core';
+import type { AgentEvent, InteractionDecision, InteractionRequest, Session } from '@aibert/maker-core';
 import type { AgentMeta } from '../../renderer/lib/ccAgent.types';
 import { isQuietScheduledOutput } from '../scheduler-host/silent-output.js';
 import { consumeClaudeOpusPlanMismatch } from '../maker-host/claude-gateway-error-observer.js';

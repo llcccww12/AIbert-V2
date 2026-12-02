@@ -7,7 +7,7 @@
 import { createContext } from 'react';
 import type { AnnotationStroke } from './lightboxAnnotations';
 import type { AttachmentCollectionItem } from './AttachmentCollectionContext';
-import { previewSourceName } from '@cindy/maker-shared/attachment-preview';
+import { previewSourceName } from '@aibert/maker-shared/attachment-preview';
 
 /** 会话画廊里的一张图:src 为渲染所用 URL(标注图 = 烧录图)。 */
 export interface GalleryImage {

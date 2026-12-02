@@ -195,12 +195,12 @@ export interface ReplayContextRecoveryPorts {
   bindingStore: { findByTarget(sessionId: string): unknown };
   sendToAgentAcceptedUnlocked: ReturnType<typeof import('./makerSendTransaction.js').createMakerSendTransaction>['sendToAgentAccepted'];
   persistedUserContentToWireMessage: typeof import('./contextOverflowRollover.js').persistedUserContentToWireMessage;
-  PI_CACHE_RECOVERY_EXPECTATION: typeof import('@cindy/maker-core').PI_CACHE_RECOVERY_EXPECTATION;
-  INHERITED_CAPABILITY_SELECTION: typeof import('@cindy/maker-core').INHERITED_CAPABILITY_SELECTION;
-  AUTO_REVIEW_SOURCE_CONTENT: typeof import('@cindy/maker-core').AUTO_REVIEW_SOURCE_CONTENT;
+  PI_CACHE_RECOVERY_EXPECTATION: typeof import('@aibert/maker-core').PI_CACHE_RECOVERY_EXPECTATION;
+  INHERITED_CAPABILITY_SELECTION: typeof import('@aibert/maker-core').INHERITED_CAPABILITY_SELECTION;
+  AUTO_REVIEW_SOURCE_CONTENT: typeof import('@aibert/maker-core').AUTO_REVIEW_SOURCE_CONTENT;
   readAutoReviewUserText: typeof import('./autoReviewUserIntent.js').readAutoReviewUserText;
-  AUTO_REVIEW_USER_INTENT: typeof import('@cindy/maker-core').AUTO_REVIEW_USER_INTENT;
-  withCindyMakeProjectUse: typeof import('../cindy-make/projectAccess.js').withCindyMakeProjectUse;
+  AUTO_REVIEW_USER_INTENT: typeof import('@aibert/maker-core').AUTO_REVIEW_USER_INTENT;
+  withCindyMakeProjectUse: typeof import('../personal-build/projectAccess.js').withCindyMakeProjectUse;
   app: { getPath(name: 'userData'): string };
 }
 

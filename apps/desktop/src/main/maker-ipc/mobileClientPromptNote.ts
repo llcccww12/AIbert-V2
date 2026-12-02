@@ -2,7 +2,7 @@ import {
   buildClientDeviceNote,
   type MessageSourceDevice,
   type MessageSourceHostDevice,
-} from '@cindy/maker-shared/message-source';
+} from '@aibert/maker-shared/message-source';
 
 /**
  * 远程设备来源 —— 盖章、透传、以及逐轮追加到**发给 agent 的 wire 消息**上的 `[客户端说明]`。
@@ -140,7 +140,7 @@ export function shouldPrependMobileClientPromptNote(
   // Learn's exact-path pin is expanded at the provider boundary, where the
   // command must still lead the input. Keep its aliases free of wire notes.
   return !/^\/compact(?:\s|$)/.test(text)
-    && !/^\/(?:(?:skill|cindy):)?learn(?:\s|$)/i.test(text.trimStart());
+    && !/^\/(?:(?:skill|aibert|cindy):)?learn(?:\s|$)/i.test(text.trimStart());
 }
 
 /**

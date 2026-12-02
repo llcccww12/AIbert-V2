@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractPayloadToolResultMedia, extractPayloadToolResultFiles } from '@cindy/maker-shared/payload-summary';
+import { extractPayloadToolResultMedia, extractPayloadToolResultFiles } from '@aibert/maker-shared/payload-summary';
 import {
   MOBILE_HISTORY_PAGE_BYTES, MOBILE_TOOL_RESULT_BYTES,
   projectMobileMessagePage, projectMobileToolMessage, projectMobileToolPush, projectMobileToolResult,
@@ -61,7 +61,7 @@ describe('mobile tool projection', () => {
     expect(new TextEncoder().encode(projected).byteLength).toBeLessThanOrEqual(MOBILE_TOOL_RESULT_BYTES);
   });
   it('retains bounded plugin call identity while compacting large arguments', () => {
-    const projected = projectMobileToolMessage(tool('mcp__cindy__ghost_call', { ghost_id: 'art', tool: 'generate', grant_only: false, args: { data: 'x'.repeat(40_000) } })) as ReturnType<typeof tool>;
+    const projected = projectMobileToolMessage(tool('mcp__aibert__ghost_call', { ghost_id: 'art', tool: 'generate', grant_only: false, args: { data: 'x'.repeat(40_000) } })) as ReturnType<typeof tool>;
     expect(projected.content.input).toEqual({ ghost_id: 'art', tool: 'generate', grant_only: false });
     expect(bytes(projected)).toBeLessThan(2000);
   });

@@ -1,4 +1,4 @@
-import { type OutputLimitDetails } from '@cindy/maker-shared';
+import { type OutputLimitDetails } from '@aibert/maker-shared';
 /**
  * interrupted-turn 自动续跑 —— 「上游把一个已经干到一半的 turn 打断了」这类
  * terminal error 的识别与重连决策。
@@ -33,8 +33,8 @@ import {
   isNetworkishErrorMessage,
   isOverloadErrorMessage,
   UPSTREAM_OVERLOAD_REASON,
-} from '@cindy/maker-core';
-import { isProviderSafetyRefusalError } from '@cindy/maker-shared/error-redaction';
+} from '@aibert/maker-core';
+import { isProviderSafetyRefusalError } from '@aibert/maker-shared/error-redaction';
 
 /** 判定输入。字段全部可选：不同 agent / 不同失败路径能提供的信号不一样。 */
 export interface InterruptedTurnErrorSignals {

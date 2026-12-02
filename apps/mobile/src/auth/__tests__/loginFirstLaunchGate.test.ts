@@ -41,6 +41,6 @@ describe('loginFirstLaunchGate boot and stage rendering', () => {
     expect(rendered.props.children.props.testID).toBe('fixture');
     expect(getItem).toHaveBeenCalledOnce();
     expect(setItem).toHaveBeenCalledTimes(value === null ? 1 : 0);
-    if (value === null) expect(setItem).toHaveBeenCalledWith('cindy.login.firstLaunchLightShown', expect.any(String));
+    if (value === null) expect(setItem).toHaveBeenCalledWith('aibert.login.firstLaunchLightShown', expect.any(String));
   });
 });

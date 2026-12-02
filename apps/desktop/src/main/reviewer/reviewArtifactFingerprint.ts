@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { constants, promises as fs, type Stats } from 'node:fs';
 import path from 'node:path';
 
-import { isReviewSensitiveCredentialPath, reviewFileLinkLayoutIsSafe } from '@cindy/maker-core';
+import { isReviewSensitiveCredentialPath, reviewFileLinkLayoutIsSafe } from '@aibert/maker-core';
 
 import { reviewArtifactPathIdentityMatches } from './reviewArtifactAuthorization.js';
 

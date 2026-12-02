@@ -22,7 +22,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { WebSocket, WebSocketServer } from 'ws';
 
-import { DeviceLinkClient, PROTOCOL_VERSION, REMOTE_AGENT_CHANNEL } from '@cindy/device-link';
+import { DeviceLinkClient, PROTOCOL_VERSION, REMOTE_AGENT_CHANNEL } from '@aibert/device-link';
 import { configureHostOwner } from '../agent/claude-auth.mjs';
 import { createHostAgentGraph } from '../agent/runtime.ts';
 import { createHostMcpRuntime } from '../agent/mcp-runtime.ts';
@@ -34,14 +34,14 @@ import { createHostPluginRuntime } from './runtime.ts';
 import { lifoCleanup } from '../test-support/cleanup.mjs';
 
 import { commitVolatileAppSession } from '../../../desktop/src/main/appSessionState.ts';
-import { createGhostKvStore } from '../../../desktop/src/main/cindy-brain/ghostKvStore.ts';
-import { createGhostPageHandler } from '../../../desktop/src/main/cindy-brain/runtime/ghostPageHandler.ts';
-import { handleGhostHarnessesRequest } from '../../../desktop/src/main/cindy-brain/runtime/ghostHarnessesEndpoint.ts';
+import { createGhostKvStore } from '../../../desktop/src/main/plugin-runtime/ghostKvStore.ts';
+import { createGhostPageHandler } from '../../../desktop/src/main/plugin-runtime/runtime/ghostPageHandler.ts';
+import { handleGhostHarnessesRequest } from '../../../desktop/src/main/plugin-runtime/runtime/ghostHarnessesEndpoint.ts';
 import {
   configurePluginHarnessRegistry,
   getPluginHarnessRegistry,
   reconcilePluginHarnesses,
-} from '../../../desktop/src/main/cindy-brain/pluginHarnesses.ts';
+} from '../../../desktop/src/main/plugin-runtime/pluginHarnesses.ts';
 import { createAvailabilityPolicy } from '../../../desktop/src/main/device-link/providerShareAvailabilityPolicyCore.ts';
 import { setRemoteBotSessionLookup } from '../../../desktop/src/main/device-link/remoteBotSessionBoundary.ts';
 import { createAcpProcessTransport } from '../../../desktop/src/main/maker-host/acp-transport.ts';
@@ -66,7 +66,7 @@ function fixtureHarnessRoot(profile) {
 function makeHarnessGhost(dir, extra = {}) {
   const parsed = validateGhostManifest({
     schemaVersion: 3,
-    minCindyVersion: '0.1.61',
+    minHostVersion: '0.1.61',
     id: 'demo-acp',
     name: 'Demo ACP Plugin',
     version: '1.0.0',

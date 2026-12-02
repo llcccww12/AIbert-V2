@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { AuthApiError, type AuthTokenPair } from "@cindy/auth-client";
+import { AuthApiError, type AuthTokenPair } from "@aibert/auth-client";
 import type { InstanceAuthProtocol, InstanceConfig } from "./config.js";
 import { isResourceRefreshToken } from "./store.js";
 

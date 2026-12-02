@@ -15,7 +15,7 @@ import {
   type BaseAgent,
   type NativeSubscriptionAccount,
   type StartSessionOptions,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import { parsePluginEngineProviderId } from './ids.js';
 import { readPluginEngineBinding, writePluginEngineBindings } from './store.js';

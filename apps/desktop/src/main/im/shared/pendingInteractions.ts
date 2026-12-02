@@ -10,7 +10,7 @@
  * tool call), but each is uniquely keyed.
  */
 
-import type { AskUserQuestionItem, InteractionDecision } from '@cindy/maker-core';
+import type { AskUserQuestionItem, InteractionDecision } from '@aibert/maker-core';
 import type { SharedPermission } from '../../maker-ipc/sharedPermission';
 
 import {

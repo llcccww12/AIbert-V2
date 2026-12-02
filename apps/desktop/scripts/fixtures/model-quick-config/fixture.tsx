@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { mountPage, subscription } from '../../ui-page/harness';
 import { ModelSelector } from '../../../src/renderer/components/new-chat/ModelSelector';
-import type { Effort, ProviderView } from '@cindy/model-providers';
+import type { Effort, ProviderView } from '@aibert/model-providers';
 
 type Engine = 'cc' | 'codex' | 'pi';
 const model = (id: string, name: string, efforts: Effort[], defaultEffort: Effort, extra: Record<string, unknown> = {}) => ({

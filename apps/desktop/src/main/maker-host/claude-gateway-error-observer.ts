@@ -6,7 +6,7 @@
  * terminal event 到达时还要求它仍是该会话最新请求；后续 retry / tool 请求会使旧证据失效。
  */
 
-import type { ResponseObserver, ResponseObserverCtx } from '@cindy/anthropic-compat-proxy';
+import type { ResponseObserver, ResponseObserverCtx } from '@aibert/anthropic-compat-proxy';
 
 import {
   classifyClaudeGatewayError,

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import type { RemoteDesktopRequest } from '@cindy/device-link';
+import type { RemoteDesktopRequest } from '@aibert/device-link';
 import type { RemoteDesktopViewerApi } from '../../../../shared/remoteDesktopViewer';
 import { DesktopViewerController } from '../viewerController';
 
@@ -7,7 +7,7 @@ const runtime = vi.hoisted(() => ({
   post: null as ((message: Record<string, unknown>) => void) | null,
   receive: null as ReturnType<typeof vi.fn> | null,
 }));
-vi.mock('@cindy/maker-shared/remote-desktop-viewer', () => ({
+vi.mock('@aibert/maker-shared/remote-desktop-viewer', () => ({
   mountRemoteDesktopViewer: (_root: HTMLElement, post: typeof runtime.post) => {
     runtime.post = post;
     runtime.receive = vi.fn();

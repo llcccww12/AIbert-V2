@@ -8,8 +8,8 @@
  * 不带这些 flag 即可)。
  *
  * 等价的 config.toml:
- *   model_provider = "cindy_gateway"
- *   [model_providers.cindy_gateway]
+ *   model_provider = "aibert_gateway"
+ *   [model_providers.aibert_gateway]
  *   name     = "Cindy Gateway"
  *   base_url = "<网关 endpoint>/v1"   # 登录随凭据下发,非硬编码
  *   wire_api = "responses"
@@ -22,7 +22,7 @@
 
 
 /** 内部 provider id(codex config 里的 key)。仅 codex 子进程配置的本地标签,不外发。 */
-export const CODEX_GATEWAY_PROVIDER_ID = 'cindy_gateway';
+export const CODEX_GATEWAY_PROVIDER_ID = 'aibert_gateway';
 
 /**
  * OpenAI 身份 provider id(全部 spawn 都声明,仅 oauth-bearer 会选中)。base_url 同样
@@ -38,16 +38,16 @@ export const CODEX_GATEWAY_PROVIDER_ID = 'cindy_gateway';
  * else 分支,#8670):老 thread 元数据引用它时让原生校验通过,交给
  * modelProviderMismatch 分叉(#8171)保留历史。
  */
-export const CODEX_OPENAI_COMPACT_PROVIDER_ID = 'cindy_openai';
+export const CODEX_OPENAI_COMPACT_PROVIDER_ID = 'aibert_openai';
 
 /**
  * Cindy Provider codex/* 的内部 transport identity。产品 Provider 和上游不变；
  * name="OpenAI" 只用于让 Codex 启用远程压缩，HTTP 与订阅 WS identity 分开冻结。
  */
-export const CODEX_CINDY_COMPACT_PROVIDER_ID = 'cindy_codex';
+export const CODEX_CINDY_COMPACT_PROVIDER_ID = 'aibert_codex';
 
 /** Sticky per-thread native summary fallback; model and credential routing are unchanged. */
-export const CODEX_SUMMARY_COMPACT_PROVIDER_ID = 'cindy_summary';
+export const CODEX_SUMMARY_COMPACT_PROVIDER_ID = 'aibert_summary';
 
 /**
  * 注入 codex 子进程的环境变量名 —— codex 通过 config 的 `env_key` 来这里读 API key。
@@ -83,8 +83,8 @@ export function buildCodexGatewayBaseUrl(upstream: string): string {
  *     proxy 直转 gateway(不破坏现有纯 key 用户)。
  *   - provider-oauth (如 xAI): env_key=XDT_CODEX_API_KEY → codex 带占位 key,
  *     proxy 按会话用供应商 OAuth token 覆盖 Authorization。
- * cindy_gateway 显式冻成 false；oauth-bearer 定义的 cindy_openai 始终打开 WS,
- * 非 oauth spawn 的 cindy_openai 占位(#8670)不发 upgrade。
+ * aibert_gateway 显式冻成 false；oauth-bearer 定义的 aibert_openai 始终打开 WS,
+ * 非 oauth spawn 的 aibert_openai 占位(#8670)不发 upgrade。
  * 独立子代理 Provider 路由由 loopback proxy 根据 upgrade 携带的 thread / subagent 血缘
  * 单独回 426，使对应子 thread 降到 HTTP；父 thread 继续保留原生 WS。
  */
@@ -108,10 +108,10 @@ export function buildCodexProxySpawnArgs(
     '-c', `model_providers.${p}.base_url="${baseUrl}"`,
     '-c', `model_providers.${p}.wire_api="responses"`,
     '-c', authArg,
-    // cindy_gateway 必须留在 HTTP:proxy 要整段 JSON.parse 请求体做 instructions 注入、
+    // aibert_gateway 必须留在 HTTP:proxy 要整段 JSON.parse 请求体做 instructions 注入、
     // 按 model 分流改写与 recoveryRules,这些能力在 WS 帧上不存在(proxy 的 WS 通道只做
     // socket 级透传)。网关 / xAI / 自定义供应商都走这个 provider,因此一律不发 upgrade。
-    // 只有不依赖请求体改写的订阅直连 provider(下面的 cindy_openai)才放开 WS。
+    // 只有不依赖请求体改写的订阅直连 provider(下面的 aibert_openai)才放开 WS。
     '-c', `model_providers.${p}.supports_websockets=false`,
   ];
   // Same HTTP endpoint and authentication as the normal proxy identity. Its
@@ -137,7 +137,7 @@ export function buildCodexProxySpawnArgs(
   );
   if (authMode === 'oauth-bearer') {
     // OpenAI 身份 provider(见 CODEX_OPENAI_COMPACT_PROVIDER_ID):默认 model_provider
-    // 仍是 cindy_gateway(本地压缩,安全缺省),订阅直连 thread 由 maker-core 在
+    // 仍是 aibert_gateway(本地压缩,安全缺省),订阅直连 thread 由 maker-core 在
     // thread/start|resume 用 modelProvider 显式选它。
     const o = CODEX_OPENAI_COMPACT_PROVIDER_ID;
     args.push(
@@ -176,14 +176,14 @@ export function buildCodexProxySpawnArgs(
       // 改写请求体,无法解 zstd,必须显式关掉(仅少传输优化,无功能损失)。
     );
   } else {
-    // #8670: 订阅期创建的老 thread 元数据保存的 modelProvider 就是 cindy_openai;
+    // #8670: 订阅期创建的老 thread 元数据保存的 modelProvider 就是 aibert_openai;
     // 供应商切走后重建的 app-server 若完全不声明它,原生 Codex 在 thread/resume 的
     // 配置校验阶段直接拒绝(裸 -32600 "no longer configured",无结构化 data),
     // maker-core 的 modelProviderMismatch 历史分叉(#8171)永远等不到触发。
     // 占位让校验通过、拿到结构化 mismatch,由既有分叉保留历史开出新 thread。
     //
-    // 占位不会被选中:非 oauth 路线的默认/远端压缩选择只落在 cindy_gateway /
-    // cindy_codex(maker-core threadModelProvider),误选仍是显式报错而非静默降级;
+    // 占位不会被选中:非 oauth 路线的默认/远端压缩选择只落在 aibert_gateway /
+    // aibert_codex(maker-core threadModelProvider),误选仍是显式报错而非静默降级;
     // env_key 指向网关变量(env-key 带真 key,provider-oauth 由 auth-adapters 落
     // 占位 key),代理按会话覆盖 Authorization,不会把订阅身份带给其他上游。
     // supports_websockets=false:订阅 WS 语义只属于 oauth spawn,这里连 upgrade 都

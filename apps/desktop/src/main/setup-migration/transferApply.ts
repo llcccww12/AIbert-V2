@@ -13,7 +13,7 @@ import type {
   SetupSnapshotSshHost,
   SetupTransferSecretsRequest,
   SetupTransferSshResult,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import type { SetupMcpCreateReceipt } from '../maker-ipc/mcpHandlers.js';
 import type { CustomMcpConfig } from '../../shared/customMcp.js';

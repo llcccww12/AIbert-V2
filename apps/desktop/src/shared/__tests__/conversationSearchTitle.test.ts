@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_DRAFT_SESSION_TITLE } from '@cindy/maker-shared/session-title';
+import { DEFAULT_DRAFT_SESSION_TITLE } from '@aibert/maker-shared/session-title';
 
 import { conversationSearchTitle } from '../conversationSearch';
 

@@ -1,4 +1,4 @@
-import type { ProviderWireProtocol } from '@cindy/model-providers';
+import type { ProviderWireProtocol } from '@aibert/model-providers';
 
 export type CustomProviderCodexWireProtocol = Extract<
   ProviderWireProtocol,

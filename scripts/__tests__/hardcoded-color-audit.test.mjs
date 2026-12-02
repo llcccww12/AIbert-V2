@@ -521,7 +521,7 @@ test('CI design commands feed the existing verify job and preserve Windows aggre
   assert.equal(host.if, "needs.changes.outputs.host == 'true'");
   assert.deepEqual(host.strategy.matrix.os, ['ubuntu-latest', 'windows-latest', 'macos-latest']);
   assert.equal(host['continue-on-error'], undefined);
-  assert.ok(host.steps.some(s => s.run === 'pnpm --filter @cindy/host test'));
+  assert.ok(host.steps.some(s => s.run === 'pnpm --filter @aibert/host test'));
   const windows=workflow.jobs['windows-unit'];
   assert.equal(windows.name,'Windows unit tests');
   assert.deepEqual(windows.needs,['changes','windows-unit-shards','windows-mobile-unit','windows-packages-unit','windows-runner-checks']);

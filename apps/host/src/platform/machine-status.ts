@@ -3,7 +3,7 @@ import os from 'node:os';
 import { promisify } from 'node:util';
 import { buildDeviceInfo } from '../../../desktop/src/main/device-link/deviceInfoCore.js';
 import { readLocalMachineStatusCore } from '../../../desktop/src/main/machines/localStatusCore.js';
-import { normalizeAgentNetReportedName } from '@cindy/device-link';
+import { normalizeAgentNetReportedName } from '@aibert/device-link';
 
 const run = promisify(execFile);
 const probe = { timeout: 2_000, maxBuffer: 256 * 1024, env: { LC_ALL: 'C' } };

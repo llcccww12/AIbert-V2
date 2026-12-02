@@ -6,7 +6,7 @@ import {
   shouldReseedDeviceLinkDraftDefaults,
 } from '../deviceLinkDraftDefaults';
 import type { AgentCapabilities } from '@/hooks/useAgentCapabilities';
-import type { AgentKind as ModelAgent, CatalogModel, ProviderView } from '@cindy/model-providers';
+import type { AgentKind as ModelAgent, CatalogModel, ProviderView } from '@aibert/model-providers';
 
 function providerModel(
   id: string,

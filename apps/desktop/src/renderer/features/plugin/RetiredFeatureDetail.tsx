@@ -1,7 +1,7 @@
 /** Universal host retirement page. No former plugin code, settings, or webview is mounted. */
 import { Info, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { InstalledGhost } from '../../../shared/ghost';

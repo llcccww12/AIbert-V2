@@ -1,6 +1,6 @@
 # cindy-host：macOS 登录自启与运维
 
-使用 [LaunchAgent 模板](../../apps/host/app.cindy.host.plist) 让 `cindy-host` 在 macOS
+使用 [LaunchAgent 模板](../../apps/host/app.aibert.host.plist) 让 `cindy-host` 在 macOS
 用户登录后启动。关闭客户端或终端，后台仍继续运行。macOS 用户退出登录后，服务随登录会话结束。
 
 ## 准备
@@ -8,7 +8,7 @@
 - 在运行后台的 macOS 用户已登录图形桌面时安装。使用该用户的 `gui/<uid>` 域，以便后台的
   Electron 凭据辅助进程访问登录钥匙串。无需 `sudo`。钥匙串仍须可用，已有的访问授权照常生效。
 - 模板从源码运行，使用与 `pnpm start-host` 相同的入口。先完成
-  [依赖和源码验收准备](cloud-cindy-status.md#从源码验收时的准备)。使用重启后仍保留的源码、资料和
+  [依赖和源码验收准备](cloud-instance-status.md#从源码验收时的准备)。使用重启后仍保留的源码、资料和
   日志目录，例如用户主目录下的专用目录；避开 `/private/tmp`。
 - 新实例使用单独的资料和配置目录。同一份资料只运行一个后台实例。使用
   [现有登录流程](README.md#快速开始)时，给 CLI 和服务配置相同的 `CINDY_HOST_DATA_DIR`、
@@ -22,11 +22,11 @@
 state="$HOME/Library/Application Support/CindyHostService"
 domain="gui/$(id -u)"
 service="$domain/app.cindy.host"
-plist="$HOME/Library/LaunchAgents/app.cindy.host.plist"
+plist="$HOME/Library/LaunchAgents/app.aibert.host.plist"
 
 mkdir -p "$HOME/Library/LaunchAgents"
 install -d -m 700 "$state" "$state/profile" "$state/app-data" "$state/logs"
-cp -n apps/host/app.cindy.host.plist "$plist"
+cp -n apps/host/app.aibert.host.plist "$plist"
 ```
 
 编辑上面的 `plist`，替换模板中的绝对路径占位符。LaunchAgent 不会读取日常 shell 的启动文件，

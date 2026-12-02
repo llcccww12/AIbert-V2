@@ -25,7 +25,7 @@ export function parsePiManagementArgs(args: readonly string[]): PiManagementPars
   if (rest.length === 1 && ['--help', '-h'].includes(rest[0])) return { action: 'command', command: { kind: 'help', topic: verb } };
   if (rest.some(arg => ['-l', '--local', '-a', '--approve'].includes(arg))) return bad('Project-local Pi management is not supported by this entry. Existing project trust is unchanged.');
   rest = rest.filter(arg => !['--no-approve', '-na'].includes(arg));
-  if (verb === 'config') return bad('pi config requires an interactive terminal. Use Cindy Settings → Pi packages to manage installed resources.');
+  if (verb === 'config') return bad('pi config requires an interactive terminal. Use AIbert Settings → Pi packages to manage installed resources.');
   if (verb === 'list') return rest.length ? bad('pi list does not accept these arguments.') : { action: 'command', command: { kind: 'list' } };
   if (verb === 'install' || verb === 'remove') return rest.length === 1 && !rest[0].startsWith('-')
     ? { action: verb, source: rest[0] } : bad('Pi install/remove requires exactly one package source.');

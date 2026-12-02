@@ -1,5 +1,5 @@
-import type { NativeEnginePort } from '@cindy/agent-net/portable';
-import { agentNetNative } from '../../modules/cindy-agent-net/src';
+import type { NativeEnginePort } from '@aibert/agent-net/portable';
+import { agentNetNative } from '../../modules/aibert-agent-net/src';
 import { getMobileAuthOwner, isMobileAuthOwnerCurrent, subscribeMobileAuthOwner } from '@/auth/authOwnerGeneration';
 
 export interface NativeAgentNetIdentity {

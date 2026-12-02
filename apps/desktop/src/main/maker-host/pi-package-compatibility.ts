@@ -7,7 +7,7 @@
  * that arbitrary third-party code is fully compatible or safe.
  */
 
-import { PI_EXTENSION_UI_CAPABILITIES } from '@cindy/maker-core/pi-extension-ui';
+import { PI_EXTENSION_UI_CAPABILITIES } from '@aibert/maker-core/pi-extension-ui';
 import { parse } from '@babel/parser';
 import { createRequire } from 'node:module';
 import path from 'node:path';

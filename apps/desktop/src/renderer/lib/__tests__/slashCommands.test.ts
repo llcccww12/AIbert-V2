@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CINDY_LEARN_SOURCE_DESCRIPTION } from '../../../shared/cindyBuiltInSkills';
+import { CINDY_LEARN_SOURCE_DESCRIPTION } from '../../../shared/builtInSkillIdentity';
 import { DesktopCommandRegistry } from '../../../main/commands/registry';
 
 import {
@@ -772,8 +772,8 @@ describe('Pi project skill availability', () => {
 
 describe('Claude managed skill dispatch', () => {
   it('rewrites the short Cindy command to its native plugin command, preserving arguments', () => {
-    const command = skill({ name: 'learn', runtimeCommandName: 'cindy:learn', builtIn: true });
-    expect(rewriteAgentSkillInvocationForDispatch('/learn keep this workflow', command)).toBe('/cindy:learn keep this workflow');
+    const command = skill({ name: 'learn', runtimeCommandName: 'aibert:learn', builtIn: true });
+    expect(rewriteAgentSkillInvocationForDispatch('/learn keep this workflow', command)).toBe('/aibert:learn keep this workflow');
   });
 });
 

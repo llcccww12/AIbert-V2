@@ -263,7 +263,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 export async function viewStateHelperHtml(kind) {
   const react = kind === 'react';
   const bundle = await build({ bundle: true, write: false, format: 'esm', minify: true,
-    external: ['@modelcontextprotocol/ext-apps', '@cindy/ext-apps', '@cindy/ext-apps/react'],
+    external: ['@modelcontextprotocol/ext-apps', '@aibert/ext-apps', '@aibert/ext-apps/react'],
     stdin: { resolveDir: path.dirname(fileURLToPath(import.meta.url)), contents: `
       import { App } from '@modelcontextprotocol/ext-apps';
       ${react ? "import * as React from 'react'; import {createRoot} from 'react-dom/client';" : ''}
@@ -274,9 +274,9 @@ export async function viewStateHelperHtml(kind) {
       const probe=window.stateProbe={renders};
       probe.ready=(async()=>{
         await app.connect();
-        const core=await import('@cindy/ext-apps').catch(()=>null);
+        const core=await import('@aibert/ext-apps').catch(()=>null);
         ${react ? `
-          const module=await import('@cindy/ext-apps/react').catch(()=>null);
+          const module=await import('@aibert/ext-apps/react').catch(()=>null);
           const useViewState=module ? module.createViewStateHooks(React).useViewState : (_app,initial)=>React.useState(initial);
           let mounted;
           const mountReady=new Promise(resolve=>{mounted=resolve;});

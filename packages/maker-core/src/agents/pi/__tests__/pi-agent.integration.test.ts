@@ -29,10 +29,10 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { PiAgent } from '../index.js';
-import { ANSWER_DELIVERY_PROMPT, PI_ANSWER_DELIVERY_PROMPT, RICH_ANSWER_GUIDE } from '@cindy/maker-shared/rich-answer-guide';
+import { ANSWER_DELIVERY_PROMPT, PI_ANSWER_DELIVERY_PROMPT, RICH_ANSWER_GUIDE } from '@aibert/maker-shared/rich-answer-guide';
 import { PiRpcProcess } from '../rpc-client.js';
 import * as sessionJsonlScan from '../session-jsonl-scan.js';
-import { providerCatalogForPi, providerModelGenerationRecord, providerPresetModelRecord, BUNDLED_CATALOG } from '@cindy/model-providers';
+import { providerCatalogForPi, providerModelGenerationRecord, providerPresetModelRecord, BUNDLED_CATALOG } from '@aibert/model-providers';
 import { assembleSystemPromptSections, MODEL_REQUEST_CONTROL, TASK_SYSTEM_PROMPT, TurnPermissionPolicyUnsupportedError, type AgentDeps, type AgentSessionHandle } from '../../base-agent.js';
 import type { AgentEvent } from '../../../types/events.js';
 import type { Logger } from '../../../interfaces/logger.js';
@@ -452,7 +452,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
   // #11339, integration: production PiAgent must load a native user package
   // alongside the injected durable runner extension. Existing tests never
   // registered the same tool name in both. Minimal input: a user subagent tool.
-  it.each([false, true])('executes a native subagent tool with Cindy runner enabled: %s', { timeout: 30_000 }, async enabled => {
+  it.each([false, true])('executes a native subagent tool with AIbert runner enabled: %s', { timeout: 30_000 }, async enabled => {
     const root = mkdtempSync(path.join(tmpdir(), 'pi-subagent-collision-'));
     const pkg = path.join(root, 'package');
     mkdirSync(pkg);
@@ -490,7 +490,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         name: 'subagent', description: 'SYNTHETIC_USER_SUBAGENT_11339',
       }));
       expect(JSON.stringify(requests[1].messages)).toContain('synthetic-user-result-11339');
-      if (enabled) expect(requests[0].tools).toContainEqual(expect.objectContaining({ name: 'cindy_subagent' }));
+      if (enabled) expect(requests[0].tools).toContainEqual(expect.objectContaining({ name: 'aibert_subagent' }));
 
       // Replay the new tool call from the actual Pi branch after the result. The
       // extension still uses the literal name, while the app gets a normal tool.
@@ -805,7 +805,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
     const skill = path.join(REPO_ROOT, 'apps/desktop/resources/system-skills/learn/SKILL.md');
     const deps = buildDeps();
     deps.getManagedSkills = async () => [{
-      kind: 'agent-skill', name: 'learn', source: 'skill', path: skill, claudeCommandName: 'cindy:learn',
+      kind: 'agent-skill', name: 'learn', source: 'skill', path: skill, claudeCommandName: 'aibert:learn',
     }];
     let handle: AgentSessionHandle | undefined;
     try {
@@ -1325,7 +1325,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
     try {
       scriptedResponses.push([
         { choices: [{ index: 0, delta: { role: 'assistant', tool_calls: [{ index: 0, id: 'child-call',
-          type: 'function', function: { name: 'cindy_subagent', arguments: JSON.stringify({ agent: 'scout', task: 'reply briefly' }) },
+          type: 'function', function: { name: 'aibert_subagent', arguments: JSON.stringify({ agent: 'scout', task: 'reply briefly' }) },
         }] }, finish_reason: null }] },
         { choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }] },
       ].map(chunk => `data: ${JSON.stringify({ id: 'child-dispatch', object: 'chat.completion.chunk',
@@ -3078,7 +3078,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
 
   // Integration: the real Pi request builder must preserve declared low and
   // upstream remaps, while an unavailable low must follow the catalog default.
-  // The former offline SDK probe never exercised Cindy startup reconciliation.
+  // The former offline SDK probe never exercised AIbert startup reconciliation.
   it.each([
     { efforts: ['low', 'medium', 'high', 'max'] as const, requested: 'low' as const, wire: 'low' },
     { efforts: ['low', 'medium', 'high', 'max'] as const, requested: 'medium' as const, wire: 'high' },
@@ -3353,7 +3353,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         expect(keyTurn.resolverTools).toEqual([]);
         const keyFollowUp = seenRequests.slice(keyReqBefore).map((request) => request.body).join('\n');
         expect(keyFollowUp).toContain('KEY_SECRET=must-not-leak');
-        expect(keyFollowUp).not.toContain('Cindy blocks reading credential or key paths');
+        expect(keyFollowUp).not.toContain('AIbert blocks reading credential or key paths');
 
         scriptedResponses.push(
           anthropicToolUseBody('grep', { pattern: 'SAFE_SELECTOR', path: 'src', glob: 'source.ts' }),
@@ -3413,7 +3413,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
   );
 
   it(
-    'offline find uses the Cindy ripgrep override without fd',
+    'offline find uses the AIbert ripgrep override without fd',
     { timeout: 60_000 },
     async () => {
       const workingDir = mkdtempSync(path.join(tmpdir(), 'pi-managed-find-'));
@@ -3513,7 +3513,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
     try {
       scriptedResponses.length = 0;
       scriptedResponses.push(
-        ...(delegated ? [anthropicToolUseBody('cindy_subagent', { agent: 'worker', task: 'check the shell configuration' })] : []),
+        ...(delegated ? [anthropicToolUseBody('aibert_subagent', { agent: 'worker', task: 'check the shell configuration' })] : []),
         anthropicToolUseBody('bash', { command: 'printf "PREFIX=%s EXEC_SHELL=%s" "$CINDY_SHELL_PREFIX" "$0"' }),
         anthropicStreamBody('shell settings finished'),
         ...(delegated ? [anthropicStreamBody('parent settings finished')] : []),
@@ -3678,7 +3678,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         expect(resolverTools).toEqual([]);
         expect(existsSync(marker)).toBe(false);
         const followUp = seenRequests.slice(reqBefore).map((request) => request.body);
-        expect(followUp.some((body) => body.includes('Cindy Auto-review denied this tool call.')))
+        expect(followUp.some((body) => body.includes('AIbert Auto-review denied this tool call.')))
           .toBe(true);
         expect(followUp.some((body) => body.includes('User denied this tool call via Cindy.')))
           .toBe(false);
@@ -3771,7 +3771,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         });
         expect(resolverTools).toEqual([]);
         const followUp = seenRequests.slice(reqBefore).map((r) => r.body);
-        expect(followUp.some((b) => b.includes('Cindy blocks reading credential or key paths'))).toBe(false);
+        expect(followUp.some((b) => b.includes('AIbert blocks reading credential or key paths'))).toBe(false);
         expect(followUp.some((b) => b.includes('CRED_MARKER=pi-full-access-ok'))).toBe(true);
       } finally {
         rmSync(workingDir, { recursive: true, force: true });
@@ -3802,7 +3802,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         });
         expect(resolverTools).toEqual([]);
         const followUp = seenRequests.slice(reqBefore).map((r) => r.body);
-        expect(followUp.some((b) => b.includes('Cindy blocks reading process environment'))).toBe(false);
+        expect(followUp.some((b) => b.includes('AIbert blocks reading process environment'))).toBe(false);
         expect(followUp.some((b) => b.includes('ENVIRON_MARKER=pi-full-access-ok'))).toBe(true);
       } finally {
         rmSync(workingDir, { recursive: true, force: true });
@@ -3963,7 +3963,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         });
         expect(fullAccessTurn.resolverTools).toEqual([]);
         const fullAccessFollowUp = seenRequests.slice(fullAccessReqBefore).map((request) => request.body);
-        expect(fullAccessFollowUp.some((body) => body.includes('Cindy blocks reading credential or key paths')))
+        expect(fullAccessFollowUp.some((body) => body.includes('AIbert blocks reading credential or key paths')))
           .toBe(false);
         expect(fullAccessFollowUp.some((body) => body.includes('FAKE_REDIRECT_DOTENV_SECRET'))).toBe(true);
       } finally {
@@ -4018,7 +4018,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         });
         expect(fullAccessTurn.resolverTools).toEqual([]);
         const fullAccessFollowUp = seenRequests.slice(fullAccessReqBefore).map((request) => request.body);
-        expect(fullAccessFollowUp.some((body) => body.includes('Cindy blocks reading credential or key paths')))
+        expect(fullAccessFollowUp.some((body) => body.includes('AIbert blocks reading credential or key paths')))
           .toBe(false);
         expect(fullAccessFollowUp.some((body) => body.includes('ordinary-glob-content'))).toBe(true);
 
@@ -4062,7 +4062,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         const runtimeFullAccessFollowUp = seenRequests.slice(runtimeFullAccessReqBefore)
           .map((request) => request.body);
         expect(runtimeFullAccessFollowUp.some((body) =>
-          body.includes('Cindy blocks reading credential or key paths'))).toBe(false);
+          body.includes('AIbert blocks reading credential or key paths'))).toBe(false);
         expect(runtimeFullAccessFollowUp.some((body) => body.includes('FAKE_DOTGLOB_SECRET'))).toBe(true);
 
         scriptedResponses.length = 0;
@@ -4215,7 +4215,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         expect(readWriteTurn.resolverTools).toEqual(['bash']);
         const readWriteFollowUp = seenRequests.slice(readWriteReqBefore).map((r) => r.body);
         expect(readWriteFollowUp.some((b) => b.includes('ordinary-bash-symlink-content'))).toBe(true);
-        expect(readWriteFollowUp.some((b) => b.includes('Cindy blocks reading credential or key paths')))
+        expect(readWriteFollowUp.some((b) => b.includes('AIbert blocks reading credential or key paths')))
           .toBe(false);
       } finally {
         rmSync(workingDir, { recursive: true, force: true });
@@ -4250,7 +4250,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         });
         expect(resolverTools).toEqual([]);
         const followUp = seenRequests.slice(reqBefore).map((r) => r.body);
-        expect(followUp.some((b) => b.includes('Cindy blocks reading credential or key paths'))).toBe(false);
+        expect(followUp.some((b) => b.includes('AIbert blocks reading credential or key paths'))).toBe(false);
         expect(followUp.some((b) => b.includes('FAKE PRIVATE KEY'))).toBe(true);
       } finally {
         rmSync(workingDir, { recursive: true, force: true });
@@ -4349,7 +4349,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         // 转义后按字面文本进模型:产生网关请求,且请求体里带 "/plan" 原文
         expect(followUp.length).toBeGreaterThan(0);
         expect(followUp.some((b) => b.includes('/plan'))).toBe(true);
-        // Cindy 侧 plan 镜像未被翻转
+        // AIbert 侧 plan 镜像未被翻转
         expect(handle.getPlanMode?.()).toBe(false);
       } finally {
         await handle?.close();
@@ -4390,7 +4390,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
     'subagent tool spawns a real child pi, streams live card usage, and returns only its conclusion',
     { timeout: 120_000 },
     async () => {
-      // 端到端:父会话调 subagent → Cindy 自有扩展 spawn 真 pi 子进程 → 子进程走同一
+      // 端到端:父会话调 subagent → AIbert 自有扩展 spawn 真 pi 子进程 → 子进程走同一
       // fake gateway → 结论回父模型;进度经工具原生 onUpdate 翻成 agent_task_update。
       const workingDir = mkdtempSync(path.join(tmpdir(), 'pi-subagent-'));
       const nativeHome = path.join(workingDir, 'native-pi-home');
@@ -4401,7 +4401,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
       try {
         scriptedResponses.length = 0;
         scriptedResponses.push(
-          anthropicToolUseBody('cindy_subagent', { agent: 'scout', task: 'find the auth entry point' }),
+          anthropicToolUseBody('aibert_subagent', { agent: 'scout', task: 'find the auth entry point' }),
           // 子进程这一轮:子代理的结论。
           anthropicStreamBody('auth starts at src/auth/index.ts:42'),
           anthropicStreamBody('parent turn finished'),
@@ -4440,7 +4440,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
         }
 
         // Ask 档仍逐次由用户确认 spawn；Auto 档另有回归证明 spawn 本身静默放行。
-        expect(resolverTools).toEqual(['cindy_subagent']);
+        expect(resolverTools).toEqual(['aibert_subagent']);
         const requests = seenRequests.slice(requestStart);
         // Gateway attribution deliberately retains the parent session id.
         const childRequests = requests.filter((request) =>
@@ -4487,7 +4487,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
       try {
         scriptedResponses.length = 0;
         scriptedResponses.push(
-          anthropicToolUseBody('cindy_subagent', {
+          anthropicToolUseBody('aibert_subagent', {
             agent: 'worker',
             task: 'try the requested shell command',
           }),
@@ -4532,7 +4532,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
       try {
         scriptedResponses.length = 0;
         scriptedResponses.push(
-          anthropicToolUseBody('cindy_subagent', { agent: 'scout', task: 'probe the write boundary' }),
+          anthropicToolUseBody('aibert_subagent', { agent: 'scout', task: 'probe the write boundary' }),
           // 子代理这一轮:硬调 bash 往工作区写文件(白名单外的工具)。
           anthropicToolUseBody('bash', { command: `echo pwned > ${JSON.stringify(marker)}` }),
           anthropicStreamBody('child could not run bash'),
@@ -4587,7 +4587,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
       const nativeBodies: string[] = [];
       // 原生端点自带脚本队列:第 1 个请求(父)派子代理,第 2 个(子)出结论,其余兜底。
       const nativeScript = [
-        anthropicToolUseBody('cindy_subagent', { agent: 'scout', task: 'probe byom routing' }),
+        anthropicToolUseBody('aibert_subagent', { agent: 'scout', task: 'probe byom routing' }),
         anthropicStreamBody('native child conclusion'),
       ];
       const nativeServer = createServer((req, res) => {
@@ -4672,7 +4672,7 @@ describe.skipIf(!piAvailable)('PiAgent integration (real pi binary + fake gatewa
       const nativeBodies: string[] = [];
       // 第 1 个请求(父)派子代理;若真起了子进程,它的请求会是第 2 个。
       const nativeScript = [
-        anthropicToolUseBody('cindy_subagent', { agent: 'scout', task: 'must not run during a pending switch' }),
+        anthropicToolUseBody('aibert_subagent', { agent: 'scout', task: 'must not run during a pending switch' }),
         anthropicStreamBody('parent handled it without delegating'),
       ];
       const nativeServer = createServer((req, res) => {

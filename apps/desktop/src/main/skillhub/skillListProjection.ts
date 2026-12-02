@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import type { AgentCustomization, ListCustomizationsResult } from '@cindy/maker-core';
+import type { AgentCustomization, ListCustomizationsResult } from '@aibert/maker-core';
 import type { BuiltInSkillDescriptor } from '../maker-host/built-in-skills';
 import { canonicalBuiltInSkillActivationPath } from '../maker-host/built-in-skill-activation';
 import type { StoredInstall } from './registry/types';

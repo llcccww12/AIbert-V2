@@ -3,7 +3,7 @@ import { app, BrowserWindow, ipcMain } from 'electron';
 import {
   SUBAGENT_RUNS_CHANGED_CHANNEL,
   type SubagentRunsChangedPayload,
-} from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-workspace';
 import { activeOwnerScopeKey, isAppSessionBoundaryPending, getActiveDataOwnerPushStamp } from '../../appSessionState.js';
 import { isDeviceLinkInvoke } from '../../device-link/invoke-context.js';
 import {

@@ -35,7 +35,7 @@ const brain = vi.hoisted(() => ({
     },
   ),
 }));
-vi.mock('../../cindy-brain/index.js', () => ({
+vi.mock('../../plugin-runtime/index.js', () => ({
   refreshPluginUsageBindings: vi.fn(async () => undefined),
   confirmLegacyLibraryReattach: async () => false,
   getGhostManager: () => ({ inspect: brain.inspect }),
@@ -62,7 +62,7 @@ vi.mock('../../cindy-brain/index.js', () => ({
   },
   rejectReservedGhostIdForCustomMarket: brain.rejectReservedGhostIdForCustomMarket,
 }));
-vi.mock('../../cindy-brain/forge.js', () => ({
+vi.mock('../../plugin-runtime/forge.js', () => ({
   packGhostDirToFile: brain.packGhostDirToFile,
 }));
 const logger = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));
@@ -73,7 +73,7 @@ import { installCustomMarketPlugin } from '../install';
 
 const GOOD_MANIFEST: GhostManifest = {
   schemaVersion: 3,
-  minCindyVersion: '0.1.61',
+  minHostVersion: '0.1.61',
   id: 'demo',
   name: '演示插件',
   version: '1.0.0',

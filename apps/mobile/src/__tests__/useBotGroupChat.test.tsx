@@ -37,11 +37,11 @@ vi.mock('@/session/remoteHistoryDiskCache', () => ({
   writeConversationDisk: async (authority: { key: string }, value: unknown) => { h.disk.set(authority.key, value); return true; },
   clearHistoryDisk: async () => { h.disk.clear(); },
 }));
-vi.mock('@/device-link/remoteStatus', async () => ({ formatRemoteError: (await import('@cindy/maker-shared/device-link-contract')).formatRemoteError }));
+vi.mock('@/device-link/remoteStatus', async () => ({ formatRemoteError: (await import('@aibert/maker-shared/device-link-contract')).formatRemoteError }));
 
 import { useBotGroupChat } from '@/session/useBotGroupChat';
 import { readConversationDisk } from '@/session/remoteHistoryDiskCache';
-import { botGroupViewTopic } from '@cindy/device-link';
+import { botGroupViewTopic } from '@aibert/device-link';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const host = { deviceId: 'mac', deviceName: 'Mac' };

@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { SubagentRunsListResponse } from '@cindy/maker-shared/subagent-workspace';
+import type { SubagentRunsListResponse } from '@aibert/maker-shared/subagent-workspace';
 
 import {
   REMOTE_SUBAGENT_DISCOVERY_POLL_MS,

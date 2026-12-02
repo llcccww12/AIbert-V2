@@ -5,7 +5,7 @@
  * MakerMemoryManager 回退 review agent 默认路由; 链有产出 → 原文返回。
  */
 
-import type { Maker } from '@cindy/maker-core';
+import type { Maker } from '@aibert/maker-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { UtilityTextResult } from '../../../shared/utilityTextResult.js';

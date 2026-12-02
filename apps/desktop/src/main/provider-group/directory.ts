@@ -6,8 +6,8 @@
  * 分享来的读收到的分享 + `share:<id>` 的目录(新版分享者带上本账号在那台正在运行的任务数 `guestRunning`)。
  * 目录短时缓存，避免设置页刷新与连续分配时反复读远端。
  */
-import type { ProviderView } from '@cindy/model-providers';
-import { readProviderRunningTurns, readProviderShareGuestRunning, type ProviderMetadataContinuity, type ProviderShareReceived } from '@cindy/device-link';
+import type { ProviderView } from '@aibert/model-providers';
+import { readProviderRunningTurns, readProviderShareGuestRunning, type ProviderMetadataContinuity, type ProviderShareReceived } from '@aibert/device-link';
 
 import {
   PROVIDER_SHARE_AGENT_DEVICE_PREFIX,

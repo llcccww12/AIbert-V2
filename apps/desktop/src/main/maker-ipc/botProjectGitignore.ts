@@ -49,7 +49,7 @@ async function writeIfMissing(filePath: string, content: string): Promise<boolea
 /** The memory folder, relative to the teammate's project (botProjectMemory.ts re-exports it). */
 export const TEAMMATE_PROJECT_MEMORY_SEGMENTS = ['.cindy', 'memory'] as const;
 /**
- * The memory store's copy receipt, `MEMORY_STORAGE_MIGRATION_RECEIPT` in @cindy/maker-core, spelled
+ * The memory store's copy receipt, `MEMORY_STORAGE_MIGRATION_RECEIPT` in @aibert/maker-core, spelled
  * out so this module needs no package that the snapshot kernel's tests replace (botProjectMode.test.ts
  * checks they match).
  */

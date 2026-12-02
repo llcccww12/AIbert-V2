@@ -1,4 +1,4 @@
-import type { InteractionDecision } from '@cindy/maker-core';
+import type { InteractionDecision } from '@aibert/maker-core';
 
 /** One execution decision, with any number of channel/Desktop presentations. */
 export interface SharedPermission {

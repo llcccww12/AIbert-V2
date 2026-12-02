@@ -19,7 +19,7 @@
     "version": "Versão {{version}}",
     "notesLabel": "Novidades",
     "updateNow": "Atualizar agora",
-    "permissionTitle": "Permitir que o Cindy instale aplicações",
+    "permissionTitle": "Permitir que o AIbert instale aplicações",
     "permissionBody": "Ative esta opção nas definições do sistema e volte. A atualização continua automaticamente.",
     "grantAndUpdate": "Permitir e atualizar",
     "deniedTitle": "A instalação ainda não é permitida",

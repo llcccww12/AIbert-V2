@@ -15,7 +15,7 @@ vi.mock('../../appearance-settings-store.js', () => ({
   },
 }));
 vi.mock('../../appearance-settings-ipc.js', () => ({ publishAppearanceFromOwner: h.publish }));
-vi.mock('../../cindy-brain/pluginAppearanceResources.js', () => ({ loadPluginAppearanceResource: h.readResource }));
+vi.mock('../../plugin-runtime/pluginAppearanceResources.js', () => ({ loadPluginAppearanceResource: h.readResource }));
 vi.mock('../../custom-wallpaper.js', () => ({ savePluginWallpaper: vi.fn(), revokePluginWallpaper: async () => false }));
 import { configurePluginAppearanceFiles, reconcilePluginAppearanceSources } from '../appearance.js';
 

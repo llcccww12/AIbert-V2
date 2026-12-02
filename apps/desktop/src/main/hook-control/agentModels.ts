@@ -1,4 +1,4 @@
-import { isModelVisible, visibleModelUnion } from '@cindy/model-providers';
+import { isModelVisible, visibleModelUnion } from '@aibert/model-providers';
 import { readImRuntimePorts } from '../im/shared/runtimePorts.js';
 import { hookModelProviderName } from './modelProviderName.js';
 

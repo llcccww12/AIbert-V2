@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { taskSnoozeUntil } from '@cindy/maker-shared/live-task-priority';
+import { taskSnoozeUntil } from '@aibert/maker-shared/live-task-priority';
 import {
   AGENT_ISLAND_REMOTE_SESSIONS_MAX,
   AGENT_ISLAND_SIDEBAR_VISIBILITY_MAX_SESSIONS,

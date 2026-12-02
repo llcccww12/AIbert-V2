@@ -61,7 +61,7 @@ import {
   type ReadSshConfigResult,
   type RemoteAgentKind,
   type AgentUnavailableReason,
-} from '@cindy/maker-remote-ssh';
+} from '@aibert/maker-remote-ssh';
 
 import { createLogger } from '../logger.js';
 import { throwIpcError, requireString, requireObject, requireEnum } from '../utils/ipcValidate.js';
@@ -77,8 +77,8 @@ import { readClaudeApiKey } from '../maker-host/auth-adapters.js';
 import { getCodexCliAuthPath } from '../maker-host/codex-shared-auth.js';
 import { claudeUpstreamEndpoint } from '../maker-host/runtime-configs.js';
 import { piManagerKill, piManagerList, runPiManagerUpgrade } from '../maker-host/pi-manager-client.js';
-import { ensurePiManagerDaemon } from '@cindy/maker-remote-ssh';
-import { PROTOCOL_VERSION as PI_MANAGER_PROTOCOL_VERSION } from '@cindy/maker-pi-manager';
+import { ensurePiManagerDaemon } from '@aibert/maker-remote-ssh';
+import { PROTOCOL_VERSION as PI_MANAGER_PROTOCOL_VERSION } from '@aibert/maker-pi-manager';
 import { invalidateRemotePiPathCaches, redactCredentialText } from '../maker-host/pi-remote-transport.js';
 import { serializeEnvBlock } from './env-block.js';
 import { confirmHostKeyChange } from './host-key-recovery.js';
@@ -375,7 +375,7 @@ export function buildRemotePiQuickTestModelsJson(endpoint: string): string {
 /**
  * Like getRemoteSshPool() but guarantees the pool has been hydrated from
  * ~/.ssh/config first. Required by callers that read `pool.list()` before any
- * connect happens (e.g. cindy_ssh MCP tools resolving an alias on cold start) —
+ * connect happens (e.g. aibert_ssh MCP tools resolving an alias on cold start) —
  * plain getRemoteSshPool() returns an empty pool until Settings → Remote or a
  * connect path triggers hydration.
  */
@@ -892,7 +892,7 @@ async function ensureHydrated(): Promise<void> {
 
 /**
  * Snapshot wrapper used in IPC payloads. `HostSnapshot` lives in the
- * transport-only package (@cindy/maker-remote-ssh) and stays free of
+ * transport-only package (@aibert/maker-remote-ssh) and stays free of
  * desktop-side prefs; we wrap it here so renderer gets autoConnect +
  * agentProxy (+ tunnel 实时状态) in a single round-trip instead of having
  * to call a second IPC per row.
@@ -1221,7 +1221,7 @@ function patchSshHostPrefOrThrow(
 
 /**
  * Add a Cindy-managed SSH host. Shared by Settings → 远程连接 and the Agent's
- * `cindy_ssh` `ssh_add_host` tool so both write the same managed config and
+ * `aibert_ssh` `ssh_add_host` tool so both write the same managed config and
  * refresh the same pool.
  */
 export async function addRemoteSshHost(rawHost: unknown): Promise<{ host: HostSnapshotWithPrefs }> {
@@ -3020,4 +3020,4 @@ export async function cleanupRemotePiDaemonsOnHost(host: RemoteHost): Promise<vo
   }
 }
 
-export type { HostSnapshot, HostConfig } from '@cindy/maker-remote-ssh';
+export type { HostSnapshot, HostConfig } from '@aibert/maker-remote-ssh';

@@ -1,9 +1,9 @@
 /**
  * context-mode's Pi doctor still claims hooks live at
- * ~/.pi/extensions/context-mode/. Cindy never installs there — packages are
+ * ~/.pi/extensions/context-mode/. AIbert never installs there — packages are
  * snapshotted into the session managed-packages tree and passed as explicit
  * --extension/--skill args. Rewrite that stale path in user-visible doctor
- * output so Cindy users are not sent looking at a directory that does not exist.
+ * output so AIbert users are not sent looking at a directory that does not exist.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -95,7 +95,7 @@ export function findContextModePackageRoot(packageRoots: readonly string[]): str
 
 /**
  * Replace context-mode's hardcoded ~/.pi/extensions/context-mode path with the
- * Cindy-managed package root. No-op when the stale path is absent or Cindy
+ * Cindy-managed package root. No-op when the stale path is absent or AIbert
  * did not load context-mode — never invent a path.
  */
 export function rewriteContextModeDoctorPath(

@@ -10,7 +10,7 @@
 import crypto from 'node:crypto';
 import { createServer } from 'node:http';
 
-import { serializeAuthSessionRecord } from '@cindy/auth-client';
+import { serializeAuthSessionRecord } from '@aibert/auth-client';
 import { serializeHostSession } from './device-identity.mjs';
 
 import { AUTH_SESSION_KEY } from '../../../desktop/src/main/authCredentialKeys.ts';
@@ -113,7 +113,7 @@ function listenOnLoopback(server) {
  *   method?: string,
  *   choosePersonalMethod?: (methods: string[]) => Promise<string>,
  *   organization?: string,
- *   organizationDiscovery?: import('@cindy/auth-client').SsoOrgDiscovery,
+ *   organizationDiscovery?: import('@aibert/auth-client').SsoOrgDiscovery,
  *   onAuthorizeUrl?: (url: string) => void,
  *   onSignedIn?: (accessToken: string) => Promise<void>,
  *   signal?: AbortSignal,

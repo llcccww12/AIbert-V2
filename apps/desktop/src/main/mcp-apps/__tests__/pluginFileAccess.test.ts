@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { mkdtemp, writeFile, rm, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-vi.mock('../../cindy-media/ledger.js', () => ({ ghostCanRead: vi.fn(async () => false) }));
+vi.mock('../../local-media/ledger.js', () => ({ ghostCanRead: vi.fn(async () => false) }));
 import { createPluginFileAccess } from '../pluginFileAccess.js';
 
 // A2 production file reader: Range bytes and rejecting changed paths cannot be

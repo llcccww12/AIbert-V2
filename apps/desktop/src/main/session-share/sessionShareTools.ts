@@ -3,7 +3,7 @@ import type { FileHandle } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
-import type { LiziMcpSessionContext, SessionShareCallbacks } from '@cindy/mcps';
+import type { LiziMcpSessionContext, SessionShareCallbacks } from '@aibert/mcps';
 import { GHOST_HANDOFF_MAX_BYTES_PER_FILE, type GhostHandoffFile } from '../../shared/ghost.js';
 import { readBoundedFileNoFollow, readToLength } from '../utils/readBoundedFile.js';
 import type { SessionShareExportOptions, SessionShareExportOutcome } from './sessionShareExport.js';
@@ -179,7 +179,7 @@ export function createSessionShareToolCallbacks(ports: {
           throw new Error('EXPORT_DIRECTORY_UNAVAILABLE');
         }
         if (scope.pluginId || preset) {
-          temporary = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'cindy-task-export-')));
+          temporary = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'aibert-task-export-')));
           targetPath = path.join(temporary, 'task.cshare');
         } else targetPath = await ports.chooseExportPath(params.sessionId);
         scope.assertCurrent();

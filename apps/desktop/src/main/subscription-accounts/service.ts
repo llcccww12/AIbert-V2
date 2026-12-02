@@ -1,4 +1,4 @@
-import { isProviderDisabled } from '@cindy/model-providers';
+import { isProviderDisabled } from '@aibert/model-providers';
 import { isPluginEngineProviderIdShape, type SubscriptionAccountCommand, type SubscriptionProvider } from '../../shared/subscriptionAccounts.js';
 import { runPluginEngineAccountCommand } from '../plugin-engine-accounts/runtime.js';
 import { readSubscriptionPool, runSubscriptionAccountCommand } from './runtime.js';

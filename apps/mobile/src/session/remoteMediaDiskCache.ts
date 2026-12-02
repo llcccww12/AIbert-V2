@@ -15,7 +15,7 @@
  * remoteMediaDiskCacheExpo.ts。
  */
 
-import { validFileVersion } from '@cindy/device-link';
+import { validFileVersion } from '@aibert/device-link';
 
 export interface RemoteMediaDiskCacheIO {
   /** 确保缓存目录存在(幂等)。 */

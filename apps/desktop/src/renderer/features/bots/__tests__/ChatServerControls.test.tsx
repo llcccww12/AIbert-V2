@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import * as groupChatContract from '@cindy/maker-shared/botGroupChat';
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from "@/cindy-brain/PluginUiContributions";
+import * as groupChatContract from '@aibert/maker-shared/botGroupChat';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from "@/plugin-runtime/PluginUiContributions";
 import { StrictMode, useState, type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { act, cleanup, createEvent, fireEvent, render as renderUI, screen, waitFor, within } from '@testing-library/react';

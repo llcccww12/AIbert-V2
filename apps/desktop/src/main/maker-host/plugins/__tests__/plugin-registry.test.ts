@@ -13,7 +13,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { createLiziMcpProviders } from '@cindy/mcps';
+import { createLiziMcpProviders } from '@aibert/mcps';
 import { SettingsReader } from '../settings-reader.js';
 import { PluginRegistry } from '../plugin-registry.js';
 import {
@@ -382,7 +382,7 @@ describe('PluginRegistry — scoped priority', () => {
     }
   });
 
-  // 文档工坊(cindy_docs)的归置裁决:不是基础设施(不做文档的用户应该能关掉,
+  // 文档工坊(aibert_docs)的归置裁决:不是基础设施(不做文档的用户应该能关掉,
   // 省下两个入口工具的上下文),也没有专属设置页,所以它必须出现在通用「内置工具」
   // 列表里、默认开启、可由用户在项目或用户默认作用域里关掉。
   it('exposes the document toolkit as a user-toggleable builtin, enabled by default', async () => {
@@ -505,32 +505,32 @@ describe('isEnabled wrap integration (provider → registry gate)', () => {
     return registry.isEnabled(pluginId, workingDir);
   }
 
-  it('provider cindy_ssh disabled via project override → isEnabled false', () => {
+  it('provider aibert_ssh disabled via project override → isEnabled false', () => {
     writeProjectSettings(workingDir, { ssh: false });
     registry = createRegistry();
 
-    expect(wrapIsEnabled('cindy_ssh', workingDir)).toBe(false);
+    expect(wrapIsEnabled('aibert_ssh', workingDir)).toBe(false);
   });
 
   it('does not map a custom MCP id that matches a built-in plugin id', () => {
     expect(pluginIdForKnownProviderName('ssh')).toBeNull();
-    expect(pluginIdForKnownProviderName('cindy_ssh')).toBe('ssh');
+    expect(pluginIdForKnownProviderName('aibert_ssh')).toBe('ssh');
   });
 
-  it('provider cindy_feishu_bot → feishu_bot mapping works', () => {
+  it('provider aibert_feishu_bot → feishu_bot mapping works', () => {
     writeProjectSettings(workingDir, { feishu_bot: false });
     registry = createRegistry();
 
-    expect(wrapIsEnabled('cindy_feishu_bot', workingDir)).toBe(false);
+    expect(wrapIsEnabled('aibert_feishu_bot', workingDir)).toBe(false);
   });
 
   it('essential providers stay enabled even when project says false', () => {
     writeProjectSettings(workingDir, { memory: false, scheduler: false, xdt_helper: false });
     registry = createRegistry();
 
-    expect(wrapIsEnabled('cindy_memory', workingDir)).toBe(true);
-    expect(wrapIsEnabled('cindy_scheduler', workingDir)).toBe(true);
-    expect(wrapIsEnabled('cindy_helper', workingDir)).toBe(true);
+    expect(wrapIsEnabled('aibert_memory', workingDir)).toBe(true);
+    expect(wrapIsEnabled('aibert_scheduler', workingDir)).toBe(true);
+    expect(wrapIsEnabled('aibert_helper', workingDir)).toBe(true);
   });
 
   it('all real builtin provider names resolve to known plugin ids (no fail-open)', () => {

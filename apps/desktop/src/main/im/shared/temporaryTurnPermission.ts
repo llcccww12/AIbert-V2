@@ -1,4 +1,4 @@
-import type { Session } from '@cindy/maker-core';
+import type { Session } from '@aibert/maker-core';
 
 /** Called only after reservation, with cleanup owned by the product turn. */
 export async function beginTemporaryImPermission(

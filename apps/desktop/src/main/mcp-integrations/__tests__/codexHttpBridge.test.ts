@@ -11,9 +11,9 @@ vi.mock('../../bot-import/runtime.js', () => ({ readCompanionSessionDiscovery: v
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { createXdtHelperMcpServer, getLiziMcpSessionContext } from '@cindy/mcps';
+import { createXdtHelperMcpServer, getLiziMcpSessionContext } from '@aibert/mcps';
 
-import type { Logger } from '@cindy/maker-core';
+import type { Logger } from '@aibert/maker-core';
 import { withToolCallAuthority } from '../../../../../../packages/lizi-mcps/src/tool-call-authority.js';
 import { admitTaskAction, assertTaskActionCurrent, createTaskActionAuthorizer, hasTaskActionAuthorization } from '../../maker-ipc/taskActionAuthorization.js';
 import {
@@ -43,7 +43,7 @@ function noopLogger(): Logger {
 }
 
 function createTestServer(): McpServer {
-  const server = new McpServer({ name: 'cindy_test', version: '1.0.0' });
+  const server = new McpServer({ name: 'aibert_test', version: '1.0.0' });
   server.tool(
     'current_session',
     'Return the active lizi MCP session context session id.',
@@ -101,52 +101,52 @@ async function readAllRpcResponses(resp: Response): Promise<unknown[]> {
 describe('remote injection shared pure functions (R4 P3)', () => {
   // 这两个函数是 CC 注入 / Codex ensure / Codex drift 三条路径的唯一真源,
   // 间接测试出错时定位困难 — 这里直接锁 gate 组合与指纹敏感性。
-  const AVAILABLE = ['cindy_orca', 'orca_worker_bridge', 'cindy_memory', 'cindy_ssh'];
+  const AVAILABLE = ['aibert_orca', 'orca_worker_bridge', 'aibert_memory', 'aibert_ssh'];
 
   it('selectRemoteInjectableServerNames: gate 组合与白名单过滤', () => {
     expect(selectRemoteInjectableServerNames(AVAILABLE, { collabEnabled: true, memoryEnabled: true }))
-      .toEqual(['cindy_orca', 'orca_worker_bridge', 'cindy_memory']);
+      .toEqual(['aibert_orca', 'orca_worker_bridge', 'aibert_memory']);
     expect(selectRemoteInjectableServerNames(AVAILABLE, { collabEnabled: true, memoryEnabled: false }))
-      .toEqual(['cindy_orca', 'orca_worker_bridge']);
-    // collab 关 + memory 开 → 只出 cindy_memory。
+      .toEqual(['aibert_orca', 'orca_worker_bridge']);
+    // collab 关 + memory 开 → 只出 aibert_memory。
     expect(selectRemoteInjectableServerNames(AVAILABLE, { collabEnabled: false, memoryEnabled: true }))
-      .toEqual(['cindy_memory']);
+      .toEqual(['aibert_memory']);
     expect(selectRemoteInjectableServerNames(AVAILABLE, { collabEnabled: false, memoryEnabled: false }))
       .toEqual([]);
-    // cindy_ssh 等非白名单 server 任何 gate 组合下都不可选(上面四例已隐含,
+    // aibert_ssh 等非白名单 server 任何 gate 组合下都不可选(上面四例已隐含,
     // 这里显式断言防未来放宽)。
     for (const collabEnabled of [true, false]) {
       for (const memoryEnabled of [true, false]) {
         expect(
           selectRemoteInjectableServerNames(AVAILABLE, { collabEnabled, memoryEnabled }),
-        ).not.toContain('cindy_ssh');
+        ).not.toContain('aibert_ssh');
       }
     }
-    // memory 开但 bridge 没挂 cindy_memory → 不凭空注入。
+    // memory 开但 bridge 没挂 aibert_memory → 不凭空注入。
     expect(
-      selectRemoteInjectableServerNames(['cindy_orca'], { collabEnabled: true, memoryEnabled: true }),
-    ).toEqual(['cindy_orca']);
+      selectRemoteInjectableServerNames(['aibert_orca'], { collabEnabled: true, memoryEnabled: true }),
+    ).toEqual(['aibert_orca']);
   });
 
   it('computeRemoteMcpFingerprint: 对 serverNames 顺序不敏感, 对集合/成分敏感', () => {
     const base = { token: 'tok', bridgeInstanceId: 'b1', remotePort: 47921 };
-    const fp = computeRemoteMcpFingerprint({ ...base, serverNames: ['cindy_orca', 'cindy_memory'] });
+    const fp = computeRemoteMcpFingerprint({ ...base, serverNames: ['aibert_orca', 'aibert_memory'] });
     expect(fp).toMatch(/^[0-9a-f]{12}$/);
     // 顺序不敏感 — 调用方无需预排序。
-    expect(computeRemoteMcpFingerprint({ ...base, serverNames: ['cindy_memory', 'cindy_orca'] })).toBe(fp);
+    expect(computeRemoteMcpFingerprint({ ...base, serverNames: ['aibert_memory', 'aibert_orca'] })).toBe(fp);
     // 集合敏感 — memory 开关翻转必须构成新代际。
-    expect(computeRemoteMcpFingerprint({ ...base, serverNames: ['cindy_orca'] })).not.toBe(fp);
+    expect(computeRemoteMcpFingerprint({ ...base, serverNames: ['aibert_orca'] })).not.toBe(fp);
     // 其余成分敏感 — token 轮换 / bridge 换代 / 端口重绑都构成新代际。
-    expect(computeRemoteMcpFingerprint({ ...base, token: 'tok2', serverNames: ['cindy_orca', 'cindy_memory'] })).not.toBe(fp);
-    expect(computeRemoteMcpFingerprint({ ...base, bridgeInstanceId: 'b2', serverNames: ['cindy_orca', 'cindy_memory'] })).not.toBe(fp);
-    expect(computeRemoteMcpFingerprint({ ...base, remotePort: 47922, serverNames: ['cindy_orca', 'cindy_memory'] })).not.toBe(fp);
+    expect(computeRemoteMcpFingerprint({ ...base, token: 'tok2', serverNames: ['aibert_orca', 'aibert_memory'] })).not.toBe(fp);
+    expect(computeRemoteMcpFingerprint({ ...base, bridgeInstanceId: 'b2', serverNames: ['aibert_orca', 'aibert_memory'] })).not.toBe(fp);
+    expect(computeRemoteMcpFingerprint({ ...base, remotePort: 47922, serverNames: ['aibert_orca', 'aibert_memory'] })).not.toBe(fp);
     expect(computeRemoteMcpFingerprint({
       ...base,
-      serverNames: ['cindy_orca', 'cindy_memory'],
+      serverNames: ['aibert_orca', 'aibert_memory'],
       sessionInstanceId: 'instance-1',
     })).not.toBe(computeRemoteMcpFingerprint({
       ...base,
-      serverNames: ['cindy_orca', 'cindy_memory'],
+      serverNames: ['aibert_orca', 'aibert_memory'],
       sessionInstanceId: 'instance-2',
     }));
   });
@@ -156,7 +156,7 @@ describe('remote injection shared pure functions (R4 P3)', () => {
       sessionId: 'session / 1',
       sessionInstanceId: 'instance?1',
     }));
-    expect(result.pathname).toBe('/mcp/cindy_orca');
+    expect(result.pathname).toBe('/mcp/aibert_orca');
     expect(result.searchParams.get('session')).toBe('session / 1');
     expect(result.searchParams.get('instance')).toBe('instance?1');
   });
@@ -188,7 +188,7 @@ describe('codexHttpBridge', () => {
       confirm: async () => false,
     });
     const creator = await admitTaskAction({
-      sessionId: 'bridge-creator', server: 'cindy_helper', tool: 'send_to_session', args: {},
+      sessionId: 'bridge-creator', server: 'aibert_helper', tool: 'send_to_session', args: {},
     }, {
       key: 'creator-input', ownerInput: true, delegated: false,
       assertCurrent: async () => {
@@ -197,11 +197,11 @@ describe('codexHttpBridge', () => {
     });
     if (!creator.ok || !creator.run) throw new Error('missing creator admission');
     bridge = await creator.run(() => startCodexHttpBridge({
-      serverFactories: { cindy_helper: () => {
+      serverFactories: { aibert_helper: () => {
         const server = createTestServer();
         server.tool('send_to_session', {}, async () => withToolCallAuthority(authorize, {
           sessionId: getLiziMcpSessionContext()?.sessionId,
-          server: 'cindy_helper', tool: 'send_to_session', args: {},
+          server: 'aibert_helper', tool: 'send_to_session', args: {},
         }, async () => {
           await assertTaskActionCurrent();
           return { content: [{ type: 'text' as const, text: hasTaskActionAuthorization()
@@ -220,7 +220,7 @@ describe('codexHttpBridge', () => {
       'content-type': 'application/json',
     };
     let id = 0;
-    const request = (method: string, params: unknown) => fetch(current.url('cindy_helper'), {
+    const request = (method: string, params: unknown) => fetch(current.url('aibert_helper'), {
       method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
     });
     const initialized = await request('initialize', {
@@ -245,7 +245,7 @@ describe('codexHttpBridge', () => {
   // - 生产入口与可观察结果：startCodexHttpBridge 的真实 HTTP/MCP 入口；agy（clientInfo 为
   //   antigravity-client）看到的 tools/list 总量与直接声明的入口，以及 describe_tool / run_tool 的回包。
   // - Bug／规则依据：agy 把 ACP 传入的所有 MCP 工具放进约 16 KB 的共享预算，超出时整个删掉最大的工具
-  //   （google-antigravity/antigravity-cli#1530），ghost_call、cindy_scheduler.call_tool 因此不可调用。
+  //   （google-antigravity/antigravity-cli#1530），ghost_call、aibert_scheduler.call_tool 因此不可调用。
   // - 现有覆盖缺口：其他用例只验证普通客户端的完整目录。
   // - 最小失败输入：16 个服务、每个都有几 KB 声明的目录；旧实现原样下发，总量远超预算。
   //   自己安装 tools/list / tools/call 处理器的服务（companion_connections 的生产 provider、
@@ -254,7 +254,7 @@ describe('codexHttpBridge', () => {
   it('keeps every agy catalog within the shared budget while full help and normal calls still work', async () => {
     const run = vi.fn(async (args: Record<string, unknown>) => ({ content: [{ type: 'text' as const, text: `ran ${String(args.plugin)}` }] }));
     const long = (topic: string) => `${topic}. ${'Detailed guidance for this tool. '.repeat(40)}`;
-    const serverNames = ['cindy', 'cindy_orca', 'cindy_helper', 'cindy_scheduler', 'app_proxy', COMPANION_CONNECTIONS_MCP_NAME,
+    const serverNames = ['cindy', 'aibert_orca', 'aibert_helper', 'aibert_scheduler', 'app_proxy', COMPANION_CONNECTIONS_MCP_NAME,
       ...Array.from({ length: 10 }, (_, i) => `extra_${i}`)];
     const proxied = Array.from({ length: 8 }, (_, i) => ({
       name: `upstream_${i}`, description: long(`Upstream ${i}`),
@@ -280,7 +280,7 @@ describe('codexHttpBridge', () => {
         server.registerTool('ghost_call', { description: long('Call a plugin tool'), inputSchema: { plugin: z.string().min(1) } }, run);
         server.registerTool('ghost_info', { description: long('Inspect a plugin'), inputSchema: plain }, run);
       }
-      if (name === 'cindy_scheduler') {
+      if (name === 'aibert_scheduler') {
         server.registerTool('list_tools', { description: long('List scheduler tools'), inputSchema: plain }, run);
         server.registerTool('call_tool', { description: long('Call a scheduler tool'), inputSchema: plain }, run);
         return server;
@@ -348,7 +348,7 @@ describe('codexHttpBridge', () => {
 
   it('scopes startup tools/list before thread registration without authorizing execution', async () => {
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_helper: () => {
+      serverFactories: { aibert_helper: () => {
         const server = createTestServer();
         server.server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: [{
           name: getLiziMcpSessionContext()?.sessionId ?? 'unbound',
@@ -356,11 +356,11 @@ describe('codexHttpBridge', () => {
         }] }));
         return server;
       } },
-      pluginIdByServerName: { cindy_helper: 'cindy_helper' },
+      pluginIdByServerName: { aibert_helper: 'aibert_helper' },
       logger: noopLogger(),
     });
     const current = bridge;
-    const url = withMcpRouteIdentity(current.url('cindy_helper'), { sessionInstanceId: 'starting-instance' });
+    const url = withMcpRouteIdentity(current.url('aibert_helper'), { sessionInstanceId: 'starting-instance' });
     const headers: Record<string, string> = {
       authorization: `Bearer ${current.token}`, accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
@@ -400,7 +400,7 @@ describe('codexHttpBridge', () => {
   // into a server factory. The first cindy initialize must capture the same
   // workdir that its subsequent registered task uses.
   it('builds the cindy server from the bound startup task before Codex registers its thread', async () => {
-    const create = vi.fn((ctx?: import('@cindy/mcps').LiziMcpSessionContext) => {
+    const create = vi.fn((ctx?: import('@aibert/mcps').LiziMcpSessionContext) => {
       const server = createTestServer();
       if (ctx) server.tool('task_catalog', {}, async () => ({
         content: [{ type: 'text' as const, text: ctx.workingDir }],
@@ -439,12 +439,12 @@ describe('codexHttpBridge', () => {
     const machines = { computers: [{ name: 'Desktop', availability: 'online' }], ssh: [] };
     const listMachines = vi.fn(async () => ({ ok: true as const, machines }));
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_helper: () => createXdtHelperMcpServer({
+      serverFactories: { aibert_helper: () => createXdtHelperMcpServer({
         resolveSurface: async () => surface,
         machines: { list: listMachines },
         botMessaging: { listAgents: start },
       }, { agentKind, workingDir: '', getSessionContext: getLiziMcpSessionContext }) },
-      pluginIdByServerName: { cindy_helper: 'xdt_helper' },
+      pluginIdByServerName: { aibert_helper: 'xdt_helper' },
       additionalBearerTokens: () => ['remote-test-token'],
       logger: noopLogger(),
     });
@@ -458,7 +458,7 @@ describe('codexHttpBridge', () => {
       vendorOptions: { [CODEX_ALLOWED_BUILTIN_PLUGIN_IDS_KEY]: allowed },
     };
     if (agentKind === 'claude-code') current.registerSessionCtx(ctx.sessionId, ctx);
-    const url = withMcpRouteIdentity(current.url('cindy_helper'), {
+    const url = withMcpRouteIdentity(current.url('aibert_helper'), {
       sessionInstanceId: ctx.sessionInstanceId,
       ...(agentKind === 'claude-code' ? { sessionId: ctx.sessionId } : {}),
     });
@@ -509,7 +509,7 @@ describe('codexHttpBridge', () => {
     const categories = await readRpcResponse(await request('tools/call', { name: 'list_tools', arguments: {} })) as {
       result: { content: Array<{ text: string }> };
     };
-    expect(JSON.parse(categories.result.content[0]!.text).categories).toEqual([{ name: 'cindy', tool_count: 2, description: expect.any(String) }]);
+    expect(JSON.parse(categories.result.content[0]!.text).categories).toEqual([{ name: 'aibert', tool_count: 2, description: expect.any(String) }]);
     const introspection = await readRpcResponse(await request('tools/call', {
       name: 'call_tool', arguments: { name: 'get_current_session_id', args: {} },
     }));
@@ -535,8 +535,8 @@ describe('codexHttpBridge', () => {
   it('reclaims stale and excess ownerless sessions in the same sweep', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
     try {
-      bridge = await startCodexHttpBridge({ serverFactories: { cindy_test: createTestServer }, logger: noopLogger() });
-      const url = bridge.url('cindy_test');
+      bridge = await startCodexHttpBridge({ serverFactories: { aibert_test: createTestServer }, logger: noopLogger() });
+      const url = bridge.url('aibert_test');
       const headers = { authorization: 'Bearer ' + bridge.token, accept: 'application/json, text/event-stream', 'content-type': 'application/json' };
       const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {
         protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test-client', version: '1' },
@@ -562,9 +562,9 @@ describe('codexHttpBridge', () => {
   it('accepts an additional bearer token (remote daemon) and rejects unknown tokens', async () => {
     bridge = await startCodexHttpBridge({
       serverFactories: {
-        cindy_orca: createTestServer,
-        cindy_test: createTestServer,
-        cindy_memory: createTestServer,
+        aibert_orca: createTestServer,
+        aibert_test: createTestServer,
+        aibert_memory: createTestServer,
       },
       additionalBearerTokens: () => ['remote-persistent-token'],
       logger: noopLogger(),
@@ -592,37 +592,37 @@ describe('codexHttpBridge', () => {
       });
 
     // 主 token (per-run, 本地 codex 子进程) 全通 — 白名单与非白名单都可用。
-    const mainResp = await postInit('cindy_orca', bridge.token);
+    const mainResp = await postInit('aibert_orca', bridge.token);
     expect(mainResp.status).toBe(200);
     await mainResp.text();
-    const mainNonCollab = await postInit('cindy_test', bridge.token);
+    const mainNonCollab = await postInit('aibert_test', bridge.token);
     expect(mainNonCollab.status).toBe(200);
     await mainNonCollab.text();
 
     // additional token (远端常驻 daemon 的 persistent token) 仅限协同白名单:
     // 同一 remote-forward 能摸到完整 /mcp/<name> 路由, 拿到 token 的远端
     // 进程不得初始化本机非协同 server (codex-connector P1 回归)。
-    const remoteResp = await postInit('cindy_orca', 'remote-persistent-token');
+    const remoteResp = await postInit('aibert_orca', 'remote-persistent-token');
     expect(remoteResp.status).toBe(200);
     await remoteResp.text();
-    // cindy_memory 属远端白名单 (Maker Memory 经 bridge 回本机 store) — scoped
-    // token 放行;其余 in-process server (cindy_test 代表) 仍 403。
-    const remoteMemory = await postInit('cindy_memory', 'remote-persistent-token');
+    // aibert_memory 属远端白名单 (Maker Memory 经 bridge 回本机 store) — scoped
+    // token 放行;其余 in-process server (aibert_test 代表) 仍 403。
+    const remoteMemory = await postInit('aibert_memory', 'remote-persistent-token');
     expect(remoteMemory.status).toBe(200);
     await remoteMemory.text();
-    const remoteNonCollab = await postInit('cindy_test', 'remote-persistent-token');
+    const remoteNonCollab = await postInit('aibert_test', 'remote-persistent-token');
     expect(remoteNonCollab.status).toBe(403);
     await remoteNonCollab.text();
 
     // 未知 token 一律 401 (防呆过滤)。
-    const badResp = await postInit('cindy_orca', 'not-a-real-token');
+    const badResp = await postInit('aibert_orca', 'not-a-real-token');
     expect(badResp.status).toBe(401);
     await badResp.text();
   });
 
   it('routes tool calls by JSON-RPC params._meta.threadId', async () => {
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_test: createTestServer },
+      serverFactories: { aibert_test: createTestServer },
       logger: noopLogger(),
     });
     bridge.registerThreadContext('thread-a', {
@@ -637,7 +637,7 @@ describe('codexHttpBridge', () => {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
     };
-    const initResp = await fetch(bridge.url('cindy_test'), {
+    const initResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: baseHeaders,
       body: JSON.stringify({
@@ -656,7 +656,7 @@ describe('codexHttpBridge', () => {
     expect(mcpSessionId).toBeTruthy();
     await initResp.text();
 
-    const callResp = await fetch(bridge.url('cindy_test'), {
+    const callResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: {
         ...baseHeaders,
@@ -684,7 +684,7 @@ describe('codexHttpBridge', () => {
 
   it('binds local Codex tool calls to the registered Session instance', async () => {
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_test: createTestServer },
+      serverFactories: { aibert_test: createTestServer },
       logger: noopLogger(),
     });
     bridge.registerThreadContext('thread-instance', {
@@ -700,7 +700,7 @@ describe('codexHttpBridge', () => {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
     };
-    const activeUrl = withMcpRouteIdentity(bridge.url('cindy_test'), {
+    const activeUrl = withMcpRouteIdentity(bridge.url('aibert_test'), {
       sessionInstanceId: 'instance-current',
     });
     const initResp = await fetch(activeUrl, {
@@ -760,7 +760,7 @@ describe('codexHttpBridge', () => {
     });
 
     const stale = await call(
-      withMcpRouteIdentity(bridge.url('cindy_test'), {
+      withMcpRouteIdentity(bridge.url('aibert_test'), {
         sessionInstanceId: 'instance-stale',
       }),
       3,
@@ -770,7 +770,7 @@ describe('codexHttpBridge', () => {
     await stale.text();
 
     const staleWithoutThreadId = await fetch(
-      withMcpRouteIdentity(bridge.url('cindy_test'), {
+      withMcpRouteIdentity(bridge.url('aibert_test'), {
         sessionInstanceId: 'instance-stale',
       }),
       {
@@ -789,12 +789,12 @@ describe('codexHttpBridge', () => {
 
     // An old unbound URL keeps ordinary session-aware tools compatible, but
     // deliberately removes the capability needed for Full Access auto-grants.
-    const legacySession = await call(bridge.url('cindy_test'), 4, 'current_session');
+    const legacySession = await call(bridge.url('aibert_test'), 4, 'current_session');
     expect(legacySession.status).toBe(200);
     expect(await readRpcResponse(legacySession)).toMatchObject({
       result: { content: [{ type: 'text', text: 'session-instance' }] },
     });
-    const legacyInstance = await call(bridge.url('cindy_test'), 5, 'current_instance');
+    const legacyInstance = await call(bridge.url('aibert_test'), 5, 'current_instance');
     expect(legacyInstance.status).toBe(200);
     expect(await readRpcResponse(legacyInstance)).toMatchObject({
       result: { content: [{ type: 'text', text: 'no-instance' }] },
@@ -806,10 +806,10 @@ describe('codexHttpBridge', () => {
     // params._meta.threadId) alongside a well-attributed tools/call used to
     // collapse extractCodexThreadId() to undefined for the WHOLE batch, so the
     // transport ran without runWithLiziMcpSessionContext. Providers reading the
-    // context (cindy_browser's __mcpSessionId) then fell back to host-side
+    // context (aibert_browser's __mcpSessionId) then fell back to host-side
     // UI-focus inference — the cross-session routing bug, via batches.
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_test: createTestServer },
+      serverFactories: { aibert_test: createTestServer },
       logger: noopLogger(),
     });
     bridge.registerThreadContext('thread-batch', {
@@ -824,7 +824,7 @@ describe('codexHttpBridge', () => {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
     };
-    const initResp = await fetch(bridge.url('cindy_test'), {
+    const initResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: baseHeaders,
       body: JSON.stringify({
@@ -842,7 +842,7 @@ describe('codexHttpBridge', () => {
     expect(mcpSessionId).toBeTruthy();
     await initResp.text();
 
-    const callResp = await fetch(bridge.url('cindy_test'), {
+    const callResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: { ...baseHeaders, 'mcp-session-id': mcpSessionId ?? '' },
       body: JSON.stringify([
@@ -875,7 +875,7 @@ describe('codexHttpBridge', () => {
     // this shape only for servers with a pluginId, so this server (no pluginId)
     // proves the guard also lives in extractCodexThreadId.
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_test: createTestServer },
+      serverFactories: { aibert_test: createTestServer },
       logger: noopLogger(),
     });
     bridge.registerThreadContext('thread-batch', {
@@ -890,7 +890,7 @@ describe('codexHttpBridge', () => {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
     };
-    const initResp = await fetch(bridge.url('cindy_test'), {
+    const initResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: baseHeaders,
       body: JSON.stringify({
@@ -908,7 +908,7 @@ describe('codexHttpBridge', () => {
     expect(mcpSessionId).toBeTruthy();
     await initResp.text();
 
-    const callResp = await fetch(bridge.url('cindy_test'), {
+    const callResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: { ...baseHeaders, 'mcp-session-id': mcpSessionId ?? '' },
       body: JSON.stringify([
@@ -953,7 +953,7 @@ describe('codexHttpBridge', () => {
     // stray notification carrying some other threadId would strip the ALS
     // context and re-open the UI-focus fallback.
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_test: createTestServer },
+      serverFactories: { aibert_test: createTestServer },
       logger: noopLogger(),
     });
     for (const [threadId, sessionId] of [
@@ -973,7 +973,7 @@ describe('codexHttpBridge', () => {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
     };
-    const initResp = await fetch(bridge.url('cindy_test'), {
+    const initResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: baseHeaders,
       body: JSON.stringify({
@@ -990,7 +990,7 @@ describe('codexHttpBridge', () => {
     const mcpSessionId = initResp.headers.get('mcp-session-id');
     await initResp.text();
 
-    const callResp = await fetch(bridge.url('cindy_test'), {
+    const callResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: { ...baseHeaders, 'mcp-session-id': mcpSessionId ?? '' },
       body: JSON.stringify([
@@ -1026,7 +1026,7 @@ describe('codexHttpBridge', () => {
     // hasAmbiguousThreadContext ignores non-tool messages, so nothing rejected
     // it either: it just ran contextless, back to UI focus.
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_test: createTestServer },
+      serverFactories: { aibert_test: createTestServer },
       logger: noopLogger(),
     });
     for (const [threadId, sessionId] of [
@@ -1047,7 +1047,7 @@ describe('codexHttpBridge', () => {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
     };
-    const initResp = await fetch(bridge.url('cindy_test'), {
+    const initResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: baseHeaders,
       body: JSON.stringify({
@@ -1064,7 +1064,7 @@ describe('codexHttpBridge', () => {
     const mcpSessionId = initResp.headers.get('mcp-session-id');
     await initResp.text();
 
-    const callResp = await fetch(bridge.url('cindy_test'), {
+    const callResp = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: { ...baseHeaders, 'mcp-session-id': mcpSessionId ?? '' },
       body: JSON.stringify([
@@ -1324,8 +1324,8 @@ describe('codexHttpBridge', () => {
   it('keeps legacy ?session= routing compatible without exposing the Session instance', async () => {
     bridge = await startCodexHttpBridge({
       // remote cc 走 persistent token, 仅限协同白名单 — 用白名单内的
-      // cindy_orca 模拟真实 cc 流量 (scope 收窄后 cindy_test 会被 403)。
-      serverFactories: { cindy_orca: createTestServer },
+      // aibert_orca 模拟真实 cc 流量 (scope 收窄后 aibert_test 会被 403)。
+      serverFactories: { aibert_orca: createTestServer },
       additionalBearerTokens: () => ['remote-persistent-token'],
       logger: noopLogger(),
     });
@@ -1342,7 +1342,7 @@ describe('codexHttpBridge', () => {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
     };
-    const sessionUrl = `${bridge.url('cindy_orca')}?session=cc-session-1`;
+    const sessionUrl = `${bridge.url('aibert_orca')}?session=cc-session-1`;
     const initBody = (id: number) =>
       JSON.stringify({
         jsonrpc: '2.0',
@@ -1408,7 +1408,7 @@ describe('codexHttpBridge', () => {
 
   it('requires remote Claude and Pi routes to match both session and instance', async () => {
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_orca: createTestServer },
+      serverFactories: { aibert_orca: createTestServer },
       additionalBearerTokens: () => ['remote-persistent-token'],
       logger: noopLogger(),
     });
@@ -1435,7 +1435,7 @@ describe('codexHttpBridge', () => {
         clientInfo: { name: 'test-client', version: '1.0.0' },
       },
     });
-    const activeUrl = withMcpRouteIdentity(bridge.url('cindy_orca'), {
+    const activeUrl = withMcpRouteIdentity(bridge.url('aibert_orca'), {
       sessionId: 'remote-session',
       sessionInstanceId: 'remote-instance-current',
     });
@@ -1459,7 +1459,7 @@ describe('codexHttpBridge', () => {
       result: { content: [{ type: 'text', text: 'remote-instance-current' }] },
     });
 
-    const staleUrl = withMcpRouteIdentity(bridge.url('cindy_orca'), {
+    const staleUrl = withMcpRouteIdentity(bridge.url('aibert_orca'), {
       sessionId: 'remote-session',
       sessionInstanceId: 'remote-instance-stale',
     });
@@ -1474,7 +1474,7 @@ describe('codexHttpBridge', () => {
   // same Session must not, and local Codex sessions (no ?session=) are never owned.
   it('closes MCP sessions owned by a Session once its registration really ends', async () => {
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_orca: createTestServer },
+      serverFactories: { aibert_orca: createTestServer },
       logger: noopLogger(),
     });
     const initBody = JSON.stringify({
@@ -1485,7 +1485,7 @@ describe('codexHttpBridge', () => {
     });
     const accept = { accept: 'application/json, text/event-stream', 'content-type': 'application/json' };
 
-    const codexInit = await fetch(bridge.url('cindy_orca'), {
+    const codexInit = await fetch(bridge.url('aibert_orca'), {
       method: 'POST',
       headers: { ...accept, authorization: `Bearer ${bridge.token}` },
       body: initBody,
@@ -1496,7 +1496,7 @@ describe('codexHttpBridge', () => {
     const ctx = { agentKind: 'pi' as const, sessionId: 'pi-session', sessionInstanceId: 'pi-instance', workingDir: '/repo', vendorOptions: {} };
     bridge.registerSessionCtx('pi-session', ctx);
     bridge.registerSessionToken('pi-session', 'pi-token');
-    const piUrl = withMcpRouteIdentity(bridge.url('cindy_orca'), { sessionId: 'pi-session', sessionInstanceId: 'pi-instance' });
+    const piUrl = withMcpRouteIdentity(bridge.url('aibert_orca'), { sessionId: 'pi-session', sessionInstanceId: 'pi-instance' });
     const piHeaders = { ...accept, authorization: 'Bearer pi-token' };
     const piInit = await fetch(piUrl, { method: 'POST', headers: piHeaders, body: initBody });
     expect(piInit.status).toBe(200);
@@ -1528,7 +1528,7 @@ describe('codexHttpBridge', () => {
     const ctx = { agentKind: 'pi' as const, sessionId: 'pi-session', sessionInstanceId: 'pi-instance', workingDir: '/repo', vendorOptions: {} };
     bridge = await startCodexHttpBridge({
       serverFactories: {
-        cindy_orca: () => {
+        aibert_orca: () => {
           if (closeDuringInitialize) {
             closeDuringInitialize = false;
             if (scope === 'task') bridge?.unregisterSessionCtx('pi-session', ctx);
@@ -1541,7 +1541,7 @@ describe('codexHttpBridge', () => {
     });
     bridge.registerSessionCtx('pi-session', ctx);
     bridge.registerSessionToken('pi-session', 'pi-token');
-    const url = withMcpRouteIdentity(bridge.url('cindy_orca'), { sessionId: 'pi-session', sessionInstanceId: 'pi-instance' });
+    const url = withMcpRouteIdentity(bridge.url('aibert_orca'), { sessionId: 'pi-session', sessionInstanceId: 'pi-instance' });
     const initialize = () => fetch(
       url,
       {
@@ -1570,7 +1570,7 @@ describe('codexHttpBridge', () => {
 
   it('rejects an unregistered ?session= query while leaving token-only requests untouched', async () => {
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_test: createTestServer },
+      serverFactories: { aibert_test: createTestServer },
       additionalBearerTokens: () => ['remote-persistent-token'],
       logger: noopLogger(),
     });
@@ -1590,7 +1590,7 @@ describe('codexHttpBridge', () => {
     };
 
     // 声称了 session 但未注册 → 401 fail-closed (sessionId 是明文路由参数)。
-    const forged = await fetch(`${bridge.url('cindy_test')}?session=nobody`, {
+    const forged = await fetch(`${bridge.url('aibert_test')}?session=nobody`, {
       method: 'POST',
       headers: { ...headers, authorization: 'Bearer remote-persistent-token' },
       body: initBody,
@@ -1599,7 +1599,7 @@ describe('codexHttpBridge', () => {
     await forged.text();
 
     // 不带 ?session= 的请求不受影响 (本地 codex 子进程的主 token 路径)。
-    const plain = await fetch(bridge.url('cindy_test'), {
+    const plain = await fetch(bridge.url('aibert_test'), {
       method: 'POST',
       headers: { ...headers, authorization: `Bearer ${bridge.token}` },
       body: initBody,
@@ -1610,10 +1610,10 @@ describe('codexHttpBridge', () => {
 
   it('applies the frozen plugin policy to ?session= ctx tool calls (remote cc)', async () => {
     bridge = await startCodexHttpBridge({
-      // server 名用白名单内的 cindy_orca 模拟真实 remote cc 流量
+      // server 名用白名单内的 aibert_orca 模拟真实 remote cc 流量
       // (persistent token scope 收窄后非白名单 server 会被 403)。
-      serverFactories: { cindy_orca: createTestServer },
-      pluginIdByServerName: { cindy_orca: 'ssh' },
+      serverFactories: { aibert_orca: createTestServer },
+      pluginIdByServerName: { aibert_orca: 'ssh' },
       additionalBearerTokens: () => ['remote-persistent-token'],
       logger: noopLogger(),
     });
@@ -1633,7 +1633,7 @@ describe('codexHttpBridge', () => {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
     };
-    const sessionUrl = `${bridge.url('cindy_orca')}?session=cc-disabled`;
+    const sessionUrl = `${bridge.url('aibert_orca')}?session=cc-disabled`;
     const initResp = await fetch(sessionUrl, {
       method: 'POST',
       headers,
@@ -1673,10 +1673,10 @@ describe('codexHttpBridge', () => {
     // threadId 时, policy 判定不得按那个 thread ctx 放行 —— 执行态身份与
     // policy ctx 都必须是 ?session= 强优先。
     bridge = await startCodexHttpBridge({
-      // server 名用白名单内的 cindy_orca 模拟真实 remote cc 流量
+      // server 名用白名单内的 aibert_orca 模拟真实 remote cc 流量
       // (persistent token scope 收窄后非白名单 server 会被 403)。
-      serverFactories: { cindy_orca: createTestServer },
-      pluginIdByServerName: { cindy_orca: 'ssh' },
+      serverFactories: { aibert_orca: createTestServer },
+      pluginIdByServerName: { aibert_orca: 'ssh' },
       additionalBearerTokens: () => ['remote-persistent-token'],
       logger: noopLogger(),
     });
@@ -1701,7 +1701,7 @@ describe('codexHttpBridge', () => {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
     };
-    const sessionUrl = `${bridge.url('cindy_orca')}?session=cc-disabled`;
+    const sessionUrl = `${bridge.url('aibert_orca')}?session=cc-disabled`;
     const initResp = await fetch(sessionUrl, {
       method: 'POST',
       headers,
@@ -2042,18 +2042,18 @@ describe('codexHttpBridge', () => {
       });
       // Session B must not observe Session A's receipt.
       expect(recorderB.take({
-        serverName: 'cindy',
+        serverName: 'aibert',
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' } },
       })).toBeNull();
       expect(recorderA.take({
-        serverName: 'cindy',
+        serverName: 'aibert',
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' } },
       })).toEqual({ fullText: cardPayload, isError: false });
       // Consumed once.
       expect(recorderA.take({
-        serverName: 'cindy',
+        serverName: 'aibert',
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12880' } },
       })).toBeNull();
@@ -2064,7 +2064,7 @@ describe('codexHttpBridge', () => {
         arguments: { name: 'cindy_hidden_0', arguments: { value: 'hello' } },
       });
       expect(recorderA.take({
-        serverName: 'cindy',
+        serverName: 'aibert',
         toolName: 'run_tool',
         input: { name: 'cindy_hidden_0', arguments: { value: 'hello' } },
       })).toEqual({ fullText: 'hidden:hello', isError: false });
@@ -2075,7 +2075,7 @@ describe('codexHttpBridge', () => {
         arguments: { ghost_id: 'cindy-github', tool: 'fail_card', args: {} },
       });
       expect(recorderA.take({
-        serverName: 'cindy',
+        serverName: 'aibert',
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'fail_card', args: {} },
       })).toEqual({ fullText: '{"ok":false,"errorCode":"DENIED"}', isError: true });
@@ -2087,7 +2087,7 @@ describe('codexHttpBridge', () => {
       });
       recorderA.clear();
       expect(recorderA.take({
-        serverName: 'cindy',
+        serverName: 'aibert',
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12881' } },
       })).toBeNull();
@@ -2096,7 +2096,7 @@ describe('codexHttpBridge', () => {
         arguments: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12882' } },
       });
       expect(recorderA.take({
-        serverName: 'cindy',
+        serverName: 'aibert',
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12882' } },
       })).toEqual({ fullText: cardPayload, isError: false });
@@ -2108,7 +2108,7 @@ describe('codexHttpBridge', () => {
         arguments: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12883' } },
       });
       expect(recorderA.take({
-        serverName: 'cindy',
+        serverName: 'aibert',
         toolName: 'ghost_call',
         input: { ghost_id: 'cindy-github', tool: 'pr_card', args: { pr: '12883' } },
       })).toBeNull();
@@ -2124,7 +2124,7 @@ describe('codexHttpBridge', () => {
   // Production entries: HTTP initialize + POST JSON-RPC on startCodexHttpBridge (unit tier).
   it('caps duplicate transports per (server, ownerSessionInstanceId) and evicts idle superseded ones without dropping the latest active transport', async () => {
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_orca: createTestServer },
+      serverFactories: { aibert_orca: createTestServer },
       maxTransportsPerOwner: 3,
       ownedDuplicateIdleTimeoutMs: 40,
       sweepIntervalMs: 30,
@@ -2139,7 +2139,7 @@ describe('codexHttpBridge', () => {
     };
     bridge.registerSessionCtx('pi-long-session', ctx);
     bridge.registerSessionToken('pi-long-session', 'pi-long-token');
-    const url = withMcpRouteIdentity(bridge.url('cindy_orca'), {
+    const url = withMcpRouteIdentity(bridge.url('aibert_orca'), {
       sessionId: 'pi-long-session',
       sessionInstanceId: 'pi-long-instance',
     });
@@ -2197,11 +2197,11 @@ describe('codexHttpBridge', () => {
 
   it('rejects oversized post-init JSON-RPC bodies with HTTP 413', async () => {
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_orca: createTestServer },
+      serverFactories: { aibert_orca: createTestServer },
       maxRequestBodyBytes: 1024,
       logger: noopLogger(),
     });
-    const url = bridge.url('cindy_orca');
+    const url = bridge.url('aibert_orca');
     const headers = {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
@@ -2272,7 +2272,7 @@ describe('codexHttpBridge', () => {
     };
 
     bridge = await startCodexHttpBridge({
-      serverFactories: { cindy_orca: createSlowServer },
+      serverFactories: { aibert_orca: createSlowServer },
       maxTransportsPerOwner: 2,
       ownedDuplicateIdleTimeoutMs: 40,
       sweepIntervalMs: 30,
@@ -2287,7 +2287,7 @@ describe('codexHttpBridge', () => {
     };
     bridge.registerSessionCtx('pi-busy-session', ctx);
     bridge.registerSessionToken('pi-busy-session', 'pi-busy-token');
-    const url = withMcpRouteIdentity(bridge.url('cindy_orca'), {
+    const url = withMcpRouteIdentity(bridge.url('aibert_orca'), {
       sessionId: 'pi-busy-session',
       sessionInstanceId: 'pi-busy-instance',
     });

@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { AuthAdapterOptions, AuthState } from '@cindy/maker-core';
+import type { AuthAdapterOptions, AuthState } from '@aibert/maker-core';
 import { DesktopCodexAuthAdapter } from '../auth-adapters.js';
 import { writeInvalidatedSystemCodexAuthMarker } from '../codex-auth-invalidation.js';
 import { relinkSharedCodexAuth } from '../codex-auth-link.js';
@@ -28,7 +28,7 @@ import { bindNativeProviderAuth, unbindNativeProviderAuth } from '../nativeProvi
 import { buildCodexCustomProviderArgs } from '../codex-custom-provider-route.js';
 import { buildCodexEnv } from '../../../../../../packages/maker-core/src/agents/codex/env-builder.js';
 import { CODEX_AUTH_ADAPTER_ENTRY_INPUTS } from '../../../../../../packages/maker-core/src/agents/codex/__tests__/authAdapterEntryInputs.js';
-import type { AuthAdapter } from '@cindy/maker-core';
+import type { AuthAdapter } from '@aibert/maker-core';
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 

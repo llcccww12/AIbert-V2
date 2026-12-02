@@ -63,7 +63,7 @@ import { broadcast } from '../../device-link/index';
 import { setBroadcastTapListener } from '../../device-link/broadcast-tap';
 import { createProviderGroupDirectory } from '../directory';
 import { connectTestMaintenanceGate, disconnectTestMaintenanceGate } from '../../instance-runtime/__tests__/maintenanceGateFixture';
-import type { ProviderView } from '@cindy/model-providers';
+import type { ProviderView } from '@aibert/model-providers';
 import type { OpenAiGroupProbeResult } from '../../../shared/openAiAccountGroup';
 import { beginProviderRouteMutation } from '../../maker-host/provider-route.js';
 

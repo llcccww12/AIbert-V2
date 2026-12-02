@@ -29,10 +29,10 @@ describe('mobile session header desktop-first surface', () => {
   it('releases the new-session handoff heavy topic when the session screen unmounts', () => {
     const source = readTextLf(resolve(process.cwd(), 'app/sessions/[sessionId].tsx'), 'utf8');
     const layout = readTextLf(resolve(process.cwd(), 'src/session/SessionTaskLayout.tsx'), 'utf8');
-    const gate = readTextLf(resolve(process.cwd(), 'src/session/CindyMakeSessionGate.tsx'), 'utf8');
+    const gate = readTextLf(resolve(process.cwd(), 'src/session/AIbertMakeSessionGate.tsx'), 'utf8');
 
     expect(source).toContain('<SessionTaskLayout>');
-    expect(layout).toMatch(/<CindyMakeSessionGate\b[^>]*\bownsSessionSubscription[\s>]/);
+    expect(layout).toMatch(/<AIbertMakeSessionGate\b[^>]*\bownsSessionSubscription[\s>]/);
     expect(gate).toContain('useEffect(() => () => {');
     expect(gate).toContain('if (!ownsSessionSubscription || !deviceId || !sessionId) return;');
     expect(gate).toMatch(

@@ -1,10 +1,10 @@
-import { taskSnoozeUntil } from '@cindy/maker-shared/live-task-priority';
-import { isRemoteSessionDeletionUnknown } from '@cindy/device-link';
-import { patchSessionWithDeleteTarget } from '@cindy/maker-shared/device-link-contract';
+import { taskSnoozeUntil } from '@aibert/maker-shared/live-task-priority';
+import { isRemoteSessionDeletionUnknown } from '@aibert/device-link';
+import { patchSessionWithDeleteTarget } from '@aibert/maker-shared/device-link-contract';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { projectDraftSessionTitle } from '@cindy/maker-shared/session-title';
+import { projectDraftSessionTitle } from '@aibert/maker-shared/session-title';
 import { useDeviceLink } from '@/device-link/DeviceLinkContext';
 import { captureMobileRemoteControlScope } from '@/device-link/accessRevoked';
 import { humanizeRemoteError } from '@/device-link/remoteStatus';

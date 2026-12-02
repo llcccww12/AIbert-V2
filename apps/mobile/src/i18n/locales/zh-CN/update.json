@@ -19,7 +19,7 @@
     "version": "版本 {{version}}",
     "notesLabel": "更新内容",
     "updateNow": "立即更新",
-    "permissionTitle": "需要允许 Cindy 安装应用",
+    "permissionTitle": "需要允许 AIbert 安装应用",
     "permissionBody": "在系统设置中开启后返回，更新会自动继续。",
     "grantAndUpdate": "允许并更新",
     "deniedTitle": "尚未开启安装权限",

@@ -4,13 +4,13 @@ import { ATTACHMENT_PRESERVATION_PATH, type createAttachmentPreservationReceiver
  *
  * 对方电脑上的 Agent 经它本机隧道发来的 HTTP 请求在这里落地：
  *  - `/exec/<op>`：执行器原始操作(Pi 的工具后端)，JSON 进 JSON 出；
- *  - `/mcp/cindy_exec`：Claude Code 风格文件与命令工具(MCP)；
+ *  - `/mcp/aibert_exec`：Claude Code 风格文件与命令工具(MCP)；
  *  - `/mcp/<name>`：本机 Cindy 工具(MCP)，转发到本机 MCP 桥，身份固定为本任务(对方给的
  *    查询参数一律丢弃，不能借它冒用别的任务)。
  * 其余路径一律 404。
  */
 import { fileURLToPath } from 'node:url';
-import type { RemoteAgentReply } from '@cindy/device-link';
+import type { RemoteAgentReply } from '@aibert/device-link';
 
 import { CINDY_EXEC_MCP_SERVER, handleExecMcpRequest } from '../executor/ccMcp';
 import { ExecutorRequestError, type RemoteExecutor } from '../executor/executor';
@@ -75,9 +75,9 @@ function hasNonTextContent(value: unknown): boolean {
  * 插件正文另走 TEXT_ARGUMENTS 的文本保真与编码判据。
  */
 const HANDOFF_TEXT_ARGUMENTS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
-  ['cindy_orca', new Set(['message', 'initial_task'])],
+  ['aibert_orca', new Set(['message', 'initial_task'])],
   ['orca_worker_bridge', new Set(['message'])],
-  ['cindy_helper', new Set(['message'])],
+  ['aibert_helper', new Set(['message'])],
 ]);
 
 function json(status: number, value: unknown): Extract<RemoteAgentReply, { type: 'http' }> {

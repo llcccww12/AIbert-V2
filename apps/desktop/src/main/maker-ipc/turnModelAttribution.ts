@@ -5,7 +5,7 @@ import { messages, sessions } from '../localDb/schema.js';
 import { makerToDbEngineKind } from '../../shared/agentKindConversion.js';
 import { isAutoResumeUserMessage } from './interruptedTurnAutoResume.js';
 import { recordTurnModelChange, type TurnModelIdentity } from './turnModelChange.js';
-import type { EngineKind } from '@cindy/maker-core';
+import type { EngineKind } from '@aibert/maker-core';
 
 /** What the turn-model attribution reads and writes through (the desktop: register.ts send transaction). */
 export interface TurnModelAttributionPorts<Owner> {

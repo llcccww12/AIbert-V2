@@ -12,7 +12,7 @@ import {
   resolveProviderSwitchEffort,
   type Effort,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { resolveProviderModelEfforts } from '@/lib/providerModels';
 

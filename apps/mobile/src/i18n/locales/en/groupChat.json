@@ -17,7 +17,7 @@
   "organizer": "Organizer",
   "waitingConfirm": "{{name}} is waiting for your go-ahead",
   "assistantDevice": {
-    "title": "Group Cindy is waiting for you to choose a computer",
+    "title": "Group AIbert is waiting for you to choose a computer",
     "onlyYou": "Only you can see this",
     "request": "“{{request}}” starts once you choose a computer.",
     "requestUnknown": "Your request starts once you choose a computer.",
@@ -125,8 +125,8 @@
     "runtimeFailureReason": {
       "unclaimed_timeout": {
         "summary": "{{name}} did not start processing within the waiting period. This request has ended.",
-        "advice": "Ask the buddy’s owner to check that Cindy is running and the network is connected on its computer.",
-        "details": "Once Cindy and the network are working again, send the message again."
+        "advice": "Ask the buddy’s owner to check that AIbert is running and the network is connected on its computer.",
+        "details": "Once AIbert and the network are working again, send the message again."
       }
     },
     "runtimeFailure": {
@@ -194,7 +194,7 @@
       "ATTACHMENTS_DOWNLOAD_FAILED": "Some attachments were not delivered to {{name}} because of a download failure. Resend the attachments needed for this request.",
       "ATTACHMENTS_LIMIT_REACHED": "Some attachments were not delivered to {{name}} because of the attachment limit. Resend the attachments needed for this request.",
       "ATTACHMENTS_DOWNLOAD_FAILED_AND_LIMIT_REACHED": "Some attachments were not delivered to {{name}} because of a download failure and the attachment limit. Resend the attachments needed for this request.",
-      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, connect your Cindy so Cindy can work for you (none of your computers has Cindy online right now).",
+      "GROUP_ASSISTANT_UNAVAILABLE": "{{name}}, connect your AIbert so AIbert can work for you (none of your computers has AIbert online right now).",
       "GROUP_ASSISTANT_DEVICE_REQUIRED": "Choose the computer that should handle this request for {{name}}.",
       "GROUP_ASSISTANT_DEVICE_OFFLINE": "The computer {{name}} selected for this group is offline."
     }
@@ -343,7 +343,7 @@
     "mentionUnavailable": "A mentioned member is no longer available. Choose who to mention before sending again.",
     "mentionAmbiguous": "More than one member is named “{{name}}”. Pick who you mean from the @ list.",
     "notFound": "This group chat no longer exists",
-    "hostNotReady": "Cindy is still getting ready. Try again in a moment.",
+    "hostNotReady": "AIbert is still getting ready. Try again in a moment.",
     "planOpen": "A work split is underway. Finish or stop it before starting another.",
     "planClosed": "This plan has already ended or been updated.",
     "invalidAttachment": "This attachment cannot be read. Select it again and send.",
@@ -603,7 +603,7 @@
     "accessTools": "Can use tools and info",
     "memberPermissions": "Member permissions",
     "replies": "How buddies reply",
-    "assistant": "Group Cindy",
+    "assistant": "Group AIbert",
     "assistantHint": "Works on the computer of whoever @mentions it.",
     "replyModeMentionedNote": "Buddies stay quiet unless someone @mentions them.",
     "work": "Work splits",

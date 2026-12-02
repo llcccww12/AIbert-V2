@@ -11,7 +11,7 @@
  * when the real package yields exactly those facts; anything else (a release changed, a
  * custom market read during apply) falls back to the ordinary per-plugin confirmation.
  */
-import type { SetupSnapshot, SetupSnapshotMarketSource } from '@cindy/device-link';
+import type { SetupSnapshot, SetupSnapshotMarketSource } from '@aibert/device-link';
 
 import type { GhostManifest } from '../../shared/ghost.js';
 import {
@@ -24,7 +24,7 @@ import type {
   SetupMigrationProgress,
   SetupMigrationResult,
 } from '../../shared/setupMigration.js';
-import type { GhostInstallConsentPrompt } from '../cindy-brain/ghostInstallConsent.js';
+import type { GhostInstallConsentPrompt } from '../plugin-runtime/ghostInstallConsent.js';
 import type { PortableOverrideSettings } from '../maker-host/override-settings-file.js';
 import { splitSettingsValues } from './plan.js';
 import { applySetupTransferStep, setupTransferKeys, type SetupTransferApplyDeps } from './transferApply.js';

@@ -109,7 +109,7 @@ describe('moveSession host', () => {
   it.each(['lock', 'commit'])('does not move after input revocation at %s', async (phase) => {
     let current = true;
     const decision = await admitTaskAction(
-      { server: 'cindy_helper', tool: 'move_session', sessionId: 'caller', args: {} },
+      { server: 'aibert_helper', tool: 'move_session', sessionId: 'caller', args: {} },
       { key: 'input', ownerInput: true, delegated: false, assertCurrent: async () => {
         if (!current) throw new Error('TASK_ACTION_AUTHORIZATION_EXPIRED');
       } },

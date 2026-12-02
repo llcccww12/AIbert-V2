@@ -5,14 +5,14 @@ import { authRegionSchema, type AuthRegion } from "./types.js";
  * 扫码登录二维码内容（桌面端出码、手机端解码共用）。只有一个方向：已登录的电脑出码，
  * 未登录的手机扫码认领，电脑允许后手机登录同一个账号。
  *
- * 二维码是一条普通 https 链接：`<官网下载页>?cindy_login=<base64url(JSON)>`。
+ * 二维码是一条普通 https 链接：`<官网下载页>?aibert_login=<base64url(JSON)>`。
  * - 没装 Cindy 的人用系统相机扫，直接打开电脑所属版本的下载页；
- * - Cindy App 内扫码只认带 `cindy_login` 参数的链接，从中取出电脑的版本与一次性扫码凭据。
+ * - Cindy App 内扫码只认带 `aibert_login` 参数的链接，从中取出电脑的版本与一次性扫码凭据。
  *
  * 内容只有随机 id、扫码凭据和设备展示名，不含账号信息；手机认领时自己生成轮询凭据，
  * 原像只留在手机进程内。
  */
-export const QR_LOGIN_QUERY_PARAM = "cindy_login";
+export const QR_LOGIN_QUERY_PARAM = "aibert_login";
 
 export interface QrLoginPayload {
   /** 已登录的电脑出码，手机扫码认领后由电脑允许。 */

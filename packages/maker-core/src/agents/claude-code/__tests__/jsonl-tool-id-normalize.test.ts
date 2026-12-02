@@ -292,14 +292,14 @@ describe('normalizeClaudeJsonlToolIdsText', () => {
 
   it('MCP 下划线工具名的铸造 id 同样处理(P1-E)', () => {
     const text = [
-      assistantEntry('a1', [toolUse('mcp__cindy_memory__call_tool_5', 'mcp__cindy_memory__call_tool')]),
-      userEntry('u1', [toolResult('mcp__cindy_memory__call_tool_5')]),
+      assistantEntry('a1', [toolUse('mcp__aibert_memory__call_tool_5', 'mcp__aibert_memory__call_tool')]),
+      userEntry('u1', [toolResult('mcp__aibert_memory__call_tool_5')]),
     ].join('\n') + '\n';
     const result = normalizeClaudeJsonlToolIdsText(text);
     expect(result.changed).toBe(true);
     const entries = parseEntries(result.text);
-    expect(contentOf(entries[0])[0].id).toBe('mcp__cindy_memory__call_tool_x5');
-    expect(contentOf(entries[1])[0].tool_use_id).toBe('mcp__cindy_memory__call_tool_x5');
+    expect(contentOf(entries[0])[0].id).toBe('mcp__aibert_memory__call_tool_x5');
+    expect(contentOf(entries[1])[0].tool_use_id).toBe('mcp__aibert_memory__call_tool_x5');
   });
 
   it('带连字符的 MCP 工具名(id 含 -)同样处理(codex-connector P1)', () => {

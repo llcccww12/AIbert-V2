@@ -10,7 +10,7 @@ import {
   createProviderShareApi,
   type SharedTaskInvitationApp,
   type ProviderShareApi,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 
 import { activeOwnerScopeKey, getActiveAppSession, isAppSessionBoundaryPending } from '../appSessionState.js';
 import { getAuthState, getDeviceId } from '../authManager.js';
@@ -395,8 +395,8 @@ export async function fetchIdentityCard(purpose: IdentityCardPurpose, nonce: str
 
 /** 链接里给手机网页选用的 App scheme 与本机构建身份一致。 */
 export function providerShareLinkApp(): SharedTaskInvitationApp {
-  const region = import.meta.env.VITE_CINDY_AUTH_REGION;
-  return region === 'cn' ? 'cindycn' : region === 'dev' ? 'cindydev' : 'cindy';
+  const region = import.meta.env.VITE_AIBERT_AUTH_REGION;
+  return region === 'cn' ? 'aibertcn' : region === 'dev' ? 'aibertdev' : 'aibert';
 }
 
 export function providerShareLinkFor(invitation: string): string {

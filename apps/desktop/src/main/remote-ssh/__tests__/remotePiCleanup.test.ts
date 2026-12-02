@@ -30,7 +30,7 @@ vi.mock('../../maker-host/index.js', () => ({
 }));
 
 import { buildRemotePiQuickTestModelsJson, cleanupRemotePiDaemonsOnHost } from '../index.js';
-import type { RemoteHost } from '@cindy/maker-remote-ssh';
+import type { RemoteHost } from '@aibert/maker-remote-ssh';
 
 function makeHost(id: string): RemoteHost {
   return { id } as unknown as RemoteHost;

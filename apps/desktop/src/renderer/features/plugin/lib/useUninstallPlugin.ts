@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ghostInstallErrorKey } from '@/cindy-brain/installErrorKey';
+import { ghostInstallErrorKey } from '@/plugin-runtime/installErrorKey';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { toast } from '@/lib/toast';

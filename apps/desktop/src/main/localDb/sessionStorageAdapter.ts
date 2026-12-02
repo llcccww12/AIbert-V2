@@ -5,7 +5,7 @@
 
 import { and, eq, inArray } from 'drizzle-orm';
 
-import type { EngineKind, SessionMeta, SessionStorage, WorkspaceKind } from '@cindy/maker-core';
+import type { EngineKind, SessionMeta, SessionStorage, WorkspaceKind } from '@aibert/maker-core';
 
 import { dbToMakerEngineKind, makerToDbEngineKind, type DbEngineKind } from '../../shared/agentKindConversion.js';
 import { DESKTOP_VISIBLE_SESSION_SOURCES } from '../../shared/sessionSource.js';

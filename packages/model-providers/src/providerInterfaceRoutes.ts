@@ -1,5 +1,5 @@
 import bundled from '../catalog/model-registry.json';
-import { compatibilityProtocol } from '@cindy/model-compat/protocol';
+import { compatibilityProtocol } from '@aibert/model-compat/protocol';
 import { PI_MODEL_APIS } from './types.js';
 import { applyModelMetadata, mergeModelMetadata } from './modelMetadataLayers.js';
 import type { ModelRegistry, ModelInterfaceProfile, ModelInterfaceBinding } from './modelAccessBean.js';

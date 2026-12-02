@@ -34,7 +34,7 @@ jobs:
           output=$(mktemp -d)
           trap 'rm -rf "$output"' EXIT
           node "$source/build.mjs" "$output"
-          python3 "$source/x11-test.py" "$output/cindy-linux-desktop-input"
+          python3 "$source/x11-test.py" "$output/aibert-linux-desktop-input"
       - name: Compare delayed-consumption regression against PR base
         if: github.event_name == 'pull_request'
         env:
@@ -51,7 +51,12 @@ jobs:
           # Run the same receiving client against the base helper. Keep this
           # diagnostic after the required fixed-helper pass: future bases may
           # already contain the fix, so baseline success is not a CI failure.
-          if python3 "$source/x11-test.py" "$baseline/bin/cindy-linux-desktop-input"; then
+          baseline_helper="$baseline/bin/aibert-linux-desktop-input"
+          if [[ ! -x "$baseline_helper" ]]; then
+            baseline_helper="$baseline/bin/cindy-linux-desktop-input"
+          fi
+          test -x "$baseline_helper"
+          if python3 "$source/x11-test.py" "$baseline_helper"; then
             echo 'PR base also passes the delayed-consumption regression'
           else
             echo 'PR base fails the regression; fixed helper passed above'

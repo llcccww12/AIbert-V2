@@ -18,9 +18,9 @@ import {
   type DesktopInput,
   type RemoteDesktopLeaseScreen,
   type RemoteLiveScreen,
-} from '@cindy/device-link';
+} from '@aibert/device-link';
 import { createLogger } from '../logger';
-import type { LiveScreenEvent, LiveScreenOpened } from '../cindy-brain/liveScreenHost';
+import type { LiveScreenEvent, LiveScreenOpened } from '../plugin-runtime/liveScreenHost';
 
 const log = createLogger('remote-desktop:live-screen');
 

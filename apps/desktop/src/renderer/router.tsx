@@ -1,6 +1,6 @@
 import { SettingsView } from '@/components/settings/SettingsView';
 import { createHashRouter, Navigate } from 'react-router-dom';
-import { ALBERT_DESKTOP_BRAND } from '@cindy/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 
 import { MainLayout } from '@/components/layout/MainLayout';
 import { MainEntryRedirect } from '@/components/layout/MainEntryRedirect';

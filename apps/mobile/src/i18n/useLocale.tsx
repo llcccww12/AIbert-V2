@@ -22,7 +22,7 @@ import {
   type ReactNode,
 } from 'react';
 import { AppState } from 'react-native';
-import { clearSessionListCollator } from '@cindy/maker-shared/session-list';
+import { clearSessionListCollator } from '@aibert/maker-shared/session-list';
 
 import { setManualLocaleOverride } from './appLanguage';
 import { clearPresentationDateFormatters } from './dateFormatters';
@@ -32,7 +32,7 @@ import {
   defaultClassicalReplyStyleFor,
   type ClassicalReplyStyleContext,
   type ClassicalReplyStyleId,
-} from '@cindy/maker-shared/classical-reply';
+} from '@aibert/maker-shared/classical-reply';
 import {
   readLanguagePreference,
   saveLanguagePreference,

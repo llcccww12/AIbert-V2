@@ -1,8 +1,8 @@
 import { i18n } from '@/i18n';
-import { retryAfterDeadline } from '@cindy/auth-client';
+import { retryAfterDeadline } from '@aibert/auth-client';
 import { mobileDebugLog } from '@/debug/mobileDebugLog';
 import { selfHostedRelayAuthorizationFor } from '@/device-link/selfHostedRelayRouting';
-import { isAgentNetMediaReference } from '@cindy/agent-net-protocol';
+import { isAgentNetMediaReference } from '@aibert/agent-net-protocol';
 import { isExpoAndroidDnsFailure } from './expoAndroidDnsFailure';
 
 /** 自建中转的 401 统一成这个码:只表示中转凭证失效,不可刷新账号 token,也不触发账号退出。 */

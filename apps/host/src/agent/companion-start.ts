@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { and, eq, isNull } from 'drizzle-orm';
-import type { AgentKind, CreateSessionOptions, Maker, McpProvider } from '@cindy/maker-core';
+import type { AgentKind, CreateSessionOptions, Maker, McpProvider } from '@aibert/maker-core';
 import type { MakerSessionCreateOpts } from '../../../desktop/src/main/maker-ipc/sessionRequest.js';
 import type { BotProfileRuntimeDeps, BotProfileRuntimeSnapshot } from '../../../desktop/src/main/maker-ipc/botProfileRuntime.js';
 import { hydrateBotProfileRuntime, markBotProfileRuntimeApplied, markBotProfileRuntimeFailed } from '../../../desktop/src/main/maker-ipc/botProfileRuntime.js';
@@ -29,7 +29,7 @@ export function createHostCompanionStart(ports: {
   getUserName: NonNullable<BotProfileRuntimeDeps['getUserName']>;
   prepareSharedSkills?: BotProfileRuntimeDeps['prepareSharedSkills'];
   providers(agent: AgentKind): readonly McpProvider[];
-  managedSkills(): Promise<Array<{ cindyOfficial?: boolean; path?: string }>>;
+  managedSkills(): Promise<Array<{ aibertOfficial?: boolean; path?: string }>>;
   builtinNames(): CatalogPorts['builtinNames'];
   customServers(): Promise<CatalogPorts['customServers']>;
   authority(botId: string): boolean;

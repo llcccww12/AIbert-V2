@@ -1,8 +1,8 @@
 import { readRemotePluginEngines } from '../remote-agent/controller/deviceCatalog.js';
 import { randomUUID } from 'node:crypto';
-import { effectiveSourceIdForModel, isModelVisible, isModelSelectableForNewRoute, type ProviderView } from '@cindy/model-providers';
+import { effectiveSourceIdForModel, isModelVisible, isModelSelectableForNewRoute, type ProviderView } from '@aibert/model-providers';
 import type { resolveNewMakerDefaultTuple } from '../../shared/newMakerDefaultTuple.js';
-import type { ModelRoute } from '@cindy/maker-shared/model-route';
+import type { ModelRoute } from '@aibert/maker-shared/model-route';
 import { listPluginEngineViews } from './pluginEnginesIpc.js';
 import { PLUGIN_ENGINE_DEFAULT_MODEL, isPluginEngineEffort } from '../../shared/pluginEngines.js';
 import type { BotModelRoute } from '../../shared/botModelChain.js';

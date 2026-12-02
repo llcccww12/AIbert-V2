@@ -75,14 +75,14 @@ async function loadCatalog(
     const skillsByName = new Map<string, (typeof discovered)[number]>();
     for (const item of discovered) {
       const kept = skillsByName.get(item.name);
-      if (kept?.cindyOfficial && kept.enabled !== false && kept.runtimeStatus !== 'failed' && !item.cindyOfficial) continue;
+      if (kept?.aibertOfficial && kept.enabled !== false && kept.runtimeStatus !== 'failed' && !item.aibertOfficial) continue;
       skillsByName.set(item.name, item);
     }
     next.skill = [...skillsByName.values()].map((item) => ({
       id: item.name,
       name: item.name,
       description: item.description,
-      cindyOfficial: item.cindyOfficial,
+      aibertOfficial: item.aibertOfficial,
       available: item.enabled !== false && item.runtimeStatus !== 'failed',
     }));
   }

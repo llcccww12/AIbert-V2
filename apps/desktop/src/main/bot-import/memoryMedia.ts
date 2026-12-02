@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { getDbClient } from '../localDb/client/current.js';
-import { ingestMedia } from '../cindy-media/ingest.js';
-import { hasRef, removeRefs } from '../cindy-media/ledger.js';
-import { captureMediaRefCompensationScope } from '../cindy-media/refCompensationJournal.desktop.js';
-import { sniffMediaMime } from '../cindy-media/sniffMediaMime.js';
+import { ingestMedia } from '../local-media/ingest.js';
+import { hasRef, removeRefs } from '../local-media/ledger.js';
+import { captureMediaRefCompensationScope } from '../local-media/refCompensationJournal.desktop.js';
+import { sniffMediaMime } from '../local-media/sniffMediaMime.js';
 import { CompanionImportError } from './types.js';
 
 const reference = (botId: string) => ({ refKind: 'import' as const, refId: `companion-memory:${botId}` });

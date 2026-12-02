@@ -39,7 +39,7 @@ vi.mock('@/hooks/useConnectedSource', () => ({
 }));
 
 vi.mock('@/lib/toast', () => ({ toast: toastMocks }));
-vi.mock('@/cindy-brain/GhostSettingsWebview', () => ({
+vi.mock('@/plugin-runtime/GhostSettingsWebview', () => ({
   GhostSettingsWebview: ({ account, reloadKey }: { account?: ReactNode; reloadKey?: number }) => (
     <>
       {account}
@@ -795,7 +795,7 @@ describe('Ghost plugin detail sections', () => {
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
     const ghost: InstalledGhost = {
       manifest: {
-        schemaVersion: 3, minCindyVersion: '0.1.0', kind: 'chip',
+        schemaVersion: 3, minHostVersion: '0.1.0', kind: 'chip',
         id: 'github-helper', name: detail.name, version: detail.version, entry: 'main.js',
         network: { hosts: ['api.github.com'], secrets: [{ key: 'github_pat', label: 'GitHub', source: 'gh-cli',
           inject: { header: 'Authorization', format: 'Bearer {value}', hosts: ['api.github.com'] } }] },
@@ -835,7 +835,7 @@ describe('Ghost plugin detail sections', () => {
         },
       });
       const ghost: InstalledGhost = {
-        manifest: { schemaVersion: 3, minCindyVersion: '0.1.0', kind: 'chip',
+        manifest: { schemaVersion: 3, minHostVersion: '0.1.0', kind: 'chip',
           id: layout === 'local' ? 'github-helper' : 'cindy-github', name: 'GitHub', version: '1.0.0', entry: 'main.js', settingsHtml: 'settings.html',
           network: { hosts: ['api.github.com'], secrets: [{ key: 'github_pat', label: 'GitHub', source: 'gh-cli',
             inject: { header: 'Authorization', format: 'Bearer {value}', hosts: ['api.github.com'] } }] } },
@@ -1069,7 +1069,7 @@ describe('Ghost plugin detail sections', () => {
             version: detail.version,
             kind: 'chip',
             entry: 'main.js',
-            minCindyVersion: '1.2.3',
+            minHostVersion: '1.2.3',
             slots: ['main-view'],
             settingsHtml: 'settings.html',
             mainView: { html: 'main-view.html', title: 'Workspace' },
@@ -1631,7 +1631,7 @@ describe('Ghost plugin detail sections', () => {
     });
     const ghost: InstalledGhost = {
       manifest: {
-        schemaVersion: 3, minCindyVersion: '0.1.0', kind: 'chip', id: 'model-plugin',
+        schemaVersion: 3, minHostVersion: '0.1.0', kind: 'chip', id: 'model-plugin',
         name: 'Model plugin', version: '1.0.0', entry: 'main.js',
         ...(manifest as Partial<InstalledGhost['manifest']>),
       },
@@ -1676,7 +1676,7 @@ describe('Ghost plugin detail sections', () => {
   it('does not show the model card for media-only plugins (media always follows the system default)', () => {
     const ghost: InstalledGhost = {
       manifest: {
-        schemaVersion: 3, minCindyVersion: '0.1.0', kind: 'chip', id: 'art', name: 'Art',
+        schemaVersion: 3, minHostVersion: '0.1.0', kind: 'chip', id: 'art', name: 'Art',
         version: '1.0.0', entry: 'main.js', cindy: { image: ['generate', 'edit'], embed: ['text'] },
         showTaskPreferences: true,
       },

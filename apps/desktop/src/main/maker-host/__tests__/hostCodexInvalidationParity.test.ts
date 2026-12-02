@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { AuthState } from '@cindy/maker-core';
+import type { AuthState } from '@aibert/maker-core';
 // Load the adapter graph (and the real session module it wraps) before this file installs
 // its owner context below, as codexAuthInvalidation.test.ts does.
 import { DesktopCodexAuthAdapter } from '../auth-adapters.js';

@@ -1,5 +1,5 @@
-import { prNumberLabel } from '@cindy/maker-shared';
-import { remotePrStatuses, prStatusQuery } from '@cindy/maker-shared';
+import { prNumberLabel } from '@aibert/maker-shared';
+import { remotePrStatuses, prStatusQuery } from '@aibert/maker-shared';
 import { useEffect, useRef, useState, type RefObject, type SyntheticEvent } from 'react';
 import { GitPullRequest, Menu, Pin, PinOff, RotateCcw, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import {
   type PrStatusResult,
   type SessionPrRef,
   type SessionPrRefAction,
-} from '@cindy/maker-shared';
+} from '@aibert/maker-shared';
 import { SortableList } from '@/components/sidebar/SortableList';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { PR_STATUS_ICON, prStatusColor } from './gitContextPrVisuals';

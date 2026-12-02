@@ -1,12 +1,12 @@
-import type { CreateScheduleInput, ListFilter, Schedule, Scheduler, SchedulerEvent, UpdateScheduleInput } from '@cindy/maker-scheduler';
-import { stabilizePreRunHookForCreate, stabilizePreRunHookForUpdate } from '@cindy/maker-scheduler';
+import type { CreateScheduleInput, ListFilter, Schedule, Scheduler, SchedulerEvent, UpdateScheduleInput } from '@aibert/maker-scheduler';
+import { stabilizePreRunHookForCreate, stabilizePreRunHookForUpdate } from '@aibert/maker-scheduler';
 import type { DrizzleScheduleStorage } from '../scheduler-host/storage.js';
 import { requireObject, requireString, throwIpcError } from '../utils/ipcValidate.js';
 import { MAKER_INVOKE } from './channels.js';
 import { remoteCreateWorkingDirError } from './remoteScheduleWorkingDir.js';
 import { captureScheduledOwnerGuard } from './scheduledSessionBootstrap.js';
 import { readOwnTeammateProject } from '../scheduler-host/ownTeammateProject.js';
-import { teammateFolderOfProjectPath } from '@cindy/maker-shared/teammate-project';
+import { teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
 
 /**
  * 把 scheduler 抛的业务 Error 翻成带 code 的 IPC error。

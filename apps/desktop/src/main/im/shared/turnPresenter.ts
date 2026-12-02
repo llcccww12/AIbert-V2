@@ -32,12 +32,12 @@ import {
   TELEGRAM_PERSONAL_CAPABILITIES,
   TELEGRAM_PROGRESS_FRAME_MAX_CHARS,
   type TelegramDriverCapabilities,
-} from '@cindy/im';
-import type { AgentEvent } from '@cindy/maker-core';
+} from '@aibert/im';
+import type { AgentEvent } from '@aibert/maker-core';
 import {
   buildMessageRenderItems,
   type MessageRenderNormalizedMessage,
-} from '@cindy/maker-shared/message-render';
+} from '@aibert/maker-shared/message-render';
 
 import {
   applyStatusTokenRate,
@@ -61,7 +61,7 @@ export const PROGRESS_THROTTLE_MS = 1500;
 /** 无新事件时的低频刷新(过程区耗时行"第 N 步 · 42s"不冻结)。 */
 export const PROGRESS_TICK_MS = 5000;
 /** 单帧快照长度上限: 头部截断 —— 中间帧开头(过程区 + 正文起始)信息量最大,
- *  收口后 turn.end 会带完整文本。数值取自 @cindy/im 的 Telegram 过程帧上限,
+ *  收口后 turn.end 会带完整文本。数值取自 @aibert/im 的 Telegram 过程帧上限,
  *  个人 driver 停止编辑的阈值是同一个常量(两侧唯一出处); Slack / X 沿用同值。 */
 export const PROGRESS_SNAPSHOT_MAX_CHARS = TELEGRAM_PROGRESS_FRAME_MAX_CHARS;
 
@@ -102,19 +102,19 @@ export const DEFAULT_PRESENTER_POLICY: PresenterPolicy = {
 /**
  * 需要真正出站 / 渠道能力才能兑现的呈现能力契约(#1855 L1 §B/§D/§E)。
  *
- * **单一真相源在 @cindy/im**(`telegram/presentationCapabilities.ts`),这里只做
+ * **单一真相源在 @aibert/im**(`telegram/presentationCapabilities.ts`),这里只做
  * **re-export**:契约值由同包 driver(index.ts)真正消费(typing 续命间隔/上限、
  * link preview 关闭都直接引用它,不再各写字面量 —— 注意 link preview 的覆盖面是
  * **答案那条路**, 不是全档出站: 卡片、rich 主路径、提示类消息都不带, 详见契约字段
  * 注释);desktop 侧沿用旧名
  * `DriverPresentationCapabilities` / `PERSONAL_DRIVER_CAPABILITIES` 作为 L1 呈现层的
- * 能力声明锚,依赖方向 desktop → @cindy/im 不成环。presenter 本体不做任何 IO。
+ * 能力声明锚,依赖方向 desktop → @aibert/im 不成环。presenter 本体不做任何 IO。
  *
  * **不含 replyQuote**: 见 PresenterPolicy 注释与契约模块头。
  */
 export type DriverPresentationCapabilities = TelegramDriverCapabilities;
 
-/** 个人 IM 车道能力基线(re-export 自 @cindy/im 单一出处)。**不是官方默认**。 */
+/** 个人 IM 车道能力基线(re-export 自 @aibert/im 单一出处)。**不是官方默认**。 */
 export const PERSONAL_DRIVER_CAPABILITIES: DriverPresentationCapabilities =
   TELEGRAM_PERSONAL_CAPABILITIES;
 

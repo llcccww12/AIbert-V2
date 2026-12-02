@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BUNDLED_CATALOG } from '@cindy/model-providers';
+import { BUNDLED_CATALOG } from '@aibert/model-providers';
 import { deriveAvailableModels } from '../catalog-to-descriptors.js';
 
 const build = vi.hoisted(() => ({ region: 'global' as 'global' | 'cn' | 'dev' }));

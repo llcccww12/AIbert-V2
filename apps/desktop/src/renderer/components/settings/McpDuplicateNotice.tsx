@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BRAND_NAME } from '@cindy/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import { groupMcpDuplicateConnections, type McpDuplicateChoice, type McpDuplicateConnection, type McpDuplicateReport } from '@/../shared/customMcp';

@@ -3,7 +3,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import { completedPiResponsesMessage } from '../responses-completion.js';
-import { CINDY_BRIDGE_EXTENSION_SOURCE, CINDY_PI_RESPONSES_COMPLETION_PREFIX } from '../cindy-bridge-source.js';
+import { AIBERT_BRIDGE_EXTENSION_SOURCE, CINDY_PI_RESPONSES_COMPLETION_PREFIX } from '../aibert-bridge-source.js';
 import { nativeProviderAdapterAliases, PI_NATIVE_PROVIDER_ADAPTER_SOURCE } from '../native-provider-adapter-source.js';
 
 type RegisteredProvider = { id: string; auth: { apiKey?: unknown; oauth?: unknown }; getModels: () => unknown[]; filterModels?: () => unknown;
@@ -53,7 +53,7 @@ function loadAdapter(initialAliases: Alias[] = [], network?: { fetch: unknown; s
     },
   };
   const source = PI_NATIVE_PROVIDER_ADAPTER_SOURCE.replaceAll('import(', '__loadPiAi(');
-  const compiled = ts.transpileModule(source + '\n(globalThis as any).adapter = { parseCindyProviderRefreshSnapshot, registerCindyNativeProviderAdapters };', {
+  const compiled = ts.transpileModule(source + '\n(globalThis as any).adapter = { parseAIbertProviderRefreshSnapshot, registerAIbertNativeProviderAdapters };', {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
   const sandbox: Record<string, unknown> = {
@@ -68,17 +68,17 @@ function loadAdapter(initialAliases: Alias[] = [], network?: { fetch: unknown; s
   };
   runInNewContext(compiled, sandbox);
   const adapter = sandbox.adapter as {
-    parseCindyProviderRefreshSnapshot: (raw: unknown, nonce: string) => {
+    parseAIbertProviderRefreshSnapshot: (raw: unknown, nonce: string) => {
       nonce: string; env: Record<string, string>; aliases: Alias[];
     } | undefined;
-    registerCindyNativeProviderAdapters: (pi: unknown, cacheRecovery?: unknown) => Promise<{
+    registerAIbertNativeProviderAdapters: (pi: unknown, cacheRecovery?: unknown) => Promise<{
       refresh: (snapshot: { nonce: string; env: Record<string, string>; aliases: Alias[] }, ctx: unknown, secrets: Set<string>) => Promise<void>;
     }>;
   };
   return { adapter, env, pi, ctx, handlers, providers, actions, setModels: (value: typeof models) => { nextModels = value; } };
 }
 
-describe('Cindy native provider refresh bridge', () => {
+describe('AIbert native provider refresh bridge', () => {
   // Unit: original prepared transport -> private completion receipt. The cache refresh
   // tests don't cover direct key recovery; mere text with no completed Responses status failed open.
   it('attests the native Responses request credential and only a real completed generation', async () => {
@@ -99,7 +99,7 @@ describe('Cindy native provider refresh bridge', () => {
     h.env.CINDY_PI_TURN_TOOL_POLICY = 'instance';
     h.setModels([model]);
     await h.ctx.modelRegistry.refresh({ allowNetwork: false });
-    await h.adapter.registerCindyNativeProviderAdapters(h.pi, {
+    await h.adapter.registerAIbertNativeProviderAdapters(h.pi, {
       accepts: () => false,
       ownRegistry: vi.fn(),
     });
@@ -138,7 +138,7 @@ describe('Cindy native provider refresh bridge', () => {
     h.setModels([{ provider: 'managed', id: 'wire' }, { provider: 'extension-owned', id: 'other' }]);
     await h.ctx.modelRegistry.refresh({ allowNetwork: false });
     const wrap = vi.fn((model, options, invoke) => invoke(options));
-    await h.adapter.registerCindyNativeProviderAdapters(h.pi, { accepts: (model: any) => model.provider === 'managed', wrap, ownRegistry: vi.fn() });
+    await h.adapter.registerAIbertNativeProviderAdapters(h.pi, { accepts: (model: any) => model.provider === 'managed', wrap, ownRegistry: vi.fn() });
     await h.handlers.get('session_start')!({}, h.ctx);
     expect([...h.providers.keys()]).toEqual([]);
     const model = { provider: 'managed', id: 'wire', api: 'openai-responses' };
@@ -161,7 +161,7 @@ describe('Cindy native provider refresh bridge', () => {
     const original = provider('original-extension');
     const replacement = provider('newer-extension');
     h.pi.registerProvider(original);
-    const adapter = await h.adapter.registerCindyNativeProviderAdapters(h.pi, { accepts: () => true, ownRegistry: vi.fn(),
+    const adapter = await h.adapter.registerAIbertNativeProviderAdapters(h.pi, { accepts: () => true, ownRegistry: vi.fn(),
       wrap: (_model: unknown, options: unknown, invoke: any) => invoke(options) });
     await h.handlers.get('session_start')!({}, h.ctx);
     if (owner === 'newer') h.pi.registerProvider(replacement);
@@ -186,7 +186,7 @@ describe('Cindy native provider refresh bridge', () => {
     h.setModels([{ provider: 'managed', id: 'wire' }]);
     await h.ctx.modelRegistry.refresh({ allowNetwork: false });
     (h.ctx.modelRegistry as any)[missing] = undefined;
-    await h.adapter.registerCindyNativeProviderAdapters(h.pi, { accepts: () => true, ownRegistry: vi.fn() });
+    await h.adapter.registerAIbertNativeProviderAdapters(h.pi, { accepts: () => true, ownRegistry: vi.fn() });
     await h.handlers.get('session_start')!({}, h.ctx);
     expect(h.providers.size).toBe(0);
   });
@@ -201,7 +201,7 @@ describe('Cindy native provider refresh bridge', () => {
     const fetchGrant = vi.fn(async () => ({ ok: true, json: async () => ({ allowed }) }));
     const stream = vi.fn(async function* () {});
     const h = loadAdapter(aliases, { fetch: fetchGrant, stream, guest: false });
-    const adapter = await h.adapter.registerCindyNativeProviderAdapters(h.pi);
+    const adapter = await h.adapter.registerAIbertNativeProviderAdapters(h.pi);
     h.handlers.get('session_start')!({}, h.ctx);
     expect(h.providers.has('runtime')).toBe(true);
     const request = () => h.providers.get('runtime')!.streamSimple({ provider: 'runtime', id: 'old', api: 'openai-responses' }, { messages: [] }, {});
@@ -210,7 +210,7 @@ describe('Cindy native provider refresh bridge', () => {
       body: JSON.stringify({ model: 'old', providerId: 'catalog-provider' }),
     }));
     expect(stream).toHaveBeenCalledTimes(1);
-    const snapshot = h.adapter.parseCindyProviderRefreshSnapshot(JSON.stringify({ nonce: 'abcdefghijklmnop', env: {}, aliases }), 'abcdefghijklmnop')!;
+    const snapshot = h.adapter.parseAIbertProviderRefreshSnapshot(JSON.stringify({ nonce: 'abcdefghijklmnop', env: {}, aliases }), 'abcdefghijklmnop')!;
     await adapter.refresh(snapshot, h.ctx, new Set());
     allowed = false;
     await expect(request()).rejects.toThrow('not authorized');
@@ -229,7 +229,7 @@ describe('Cindy native provider refresh bridge', () => {
     const stream = vi.fn(async function* () {});
     const h = loadAdapter([{ id: 'byok', name: 'BYOK', provider: 'native', models: [{ id: 'allowed', grant: 'catalog-a' }] }],
       { fetch: fetchGrant, stream });
-    const adapter = await h.adapter.registerCindyNativeProviderAdapters(h.pi);
+    const adapter = await h.adapter.registerAIbertNativeProviderAdapters(h.pi);
     h.handlers.get('session_start')!({}, h.ctx);
     const provider = h.providers.get('byok')!;
     expect(provider.getModels()).toEqual([{ provider: 'byok', id: 'allowed' }]);
@@ -255,13 +255,13 @@ describe('Cindy native provider refresh bridge', () => {
     const valid = { nonce, env: { CINDY_PI_KEY_NEW: 'secret', CINDY_PI_SESSION_TOKEN: 'token' }, aliases: [
       { id: 'custom:xai', name: 'xAI', provider: 'xai', keyEnv: 'CINDY_PI_KEY_NEW' },
     ] };
-    expect(adapter.parseCindyProviderRefreshSnapshot(JSON.stringify(valid), nonce)?.aliases).toEqual(valid.aliases);
-    expect(adapter.parseCindyProviderRefreshSnapshot(JSON.stringify({ ...valid, nonce: 'other' }), nonce)).toBeUndefined();
-    expect(adapter.parseCindyProviderRefreshSnapshot(JSON.stringify({ ...valid, env: { OPENAI_API_KEY: 'secret' } }), nonce)).toBeUndefined();
-    expect(adapter.parseCindyProviderRefreshSnapshot(JSON.stringify({ ...valid, aliases: [
+    expect(adapter.parseAIbertProviderRefreshSnapshot(JSON.stringify(valid), nonce)?.aliases).toEqual(valid.aliases);
+    expect(adapter.parseAIbertProviderRefreshSnapshot(JSON.stringify({ ...valid, nonce: 'other' }), nonce)).toBeUndefined();
+    expect(adapter.parseAIbertProviderRefreshSnapshot(JSON.stringify({ ...valid, env: { OPENAI_API_KEY: 'secret' } }), nonce)).toBeUndefined();
+    expect(adapter.parseAIbertProviderRefreshSnapshot(JSON.stringify({ ...valid, aliases: [
       { ...valid.aliases[0], keyEnv: 'OPENAI_API_KEY' },
     ] }), nonce)).toBeUndefined();
-    expect(adapter.parseCindyProviderRefreshSnapshot(JSON.stringify({ ...valid, aliases: [
+    expect(adapter.parseAIbertProviderRefreshSnapshot(JSON.stringify({ ...valid, aliases: [
       { ...valid.aliases[0], keyEnv: 'CINDY_PI_OPENAI_PROXY_KEY' },
     ] }), nonce)).toBeUndefined();
   });
@@ -270,7 +270,7 @@ describe('Cindy native provider refresh bridge', () => {
     const old = { id: 'old', name: 'Old', provider: 'anthropic', keyEnv: 'CINDY_PI_KEY_OLD' };
     const next = { id: 'next', name: 'Next', provider: 'openai', keyEnv: 'CINDY_PI_KEY_NEXT' };
     const h = loadAdapter([old]);
-    const controller = await h.adapter.registerCindyNativeProviderAdapters(h.pi);
+    const controller = await h.adapter.registerAIbertNativeProviderAdapters(h.pi);
     h.handlers.get('session_start')?.({}, h.ctx);
     h.providers.set('package-owned', { id: 'package-owned', auth: {}, getModels: () => [], streamSimple: async () => undefined });
     h.setModels([{ provider: 'next', id: 'new-model' }]);
@@ -291,7 +291,7 @@ describe('Cindy native provider refresh bridge', () => {
     const proxy = { id: 'minimax-oauth', name: 'MiniMax', provider: 'minimax-cn' };
     const keyed = { id: 'minimax-key', name: 'MiniMax key', provider: 'minimax-cn', keyEnv: 'CINDY_PI_KEY_NEXT' };
     const h = loadAdapter([proxy]);
-    const controller = await h.adapter.registerCindyNativeProviderAdapters(h.pi);
+    const controller = await h.adapter.registerAIbertNativeProviderAdapters(h.pi);
     h.handlers.get('session_start')!({}, h.ctx);
     expect(h.providers.get(proxy.id)?.auth).toEqual({});
     expect(h.providers.get(proxy.id)?.getModels()).toEqual([{ provider: proxy.id, id: 'old' }]);
@@ -315,9 +315,9 @@ describe('Cindy native provider refresh bridge', () => {
     ['missing', () => { throw Object.assign(new Error('missing'), { code: 'ENOENT' }); }, {}],
     ['configured', () => JSON.stringify({ compaction: { reserveTokens: 1234 } }), { compaction: { reserveTokens: 1234 } }],
   ])('loads legacy runtime settings when the file is %s', (_label, read, expected) => {
-    const source = CINDY_BRIDGE_EXTENSION_SOURCE;
+    const source = AIBERT_BRIDGE_EXTENSION_SOURCE;
     const start = source.indexOf('const initialNativeSettings =');
-    const end = source.indexOf("pi.registerCommand('cindy-native-provider-refresh'", start);
+    const end = source.indexOf("pi.registerCommand('aibert-native-provider-refresh'", start);
     const code = source.slice(start, end) + ';globalThis.settings = initialNativeSettings;';
     const sandbox: Record<string, unknown> = {
       pi: { getSettings: () => { throw new Error('Action methods cannot be called during extension loading'); } },
@@ -329,9 +329,9 @@ describe('Cindy native provider refresh bridge', () => {
   });
 
   it.each(['EACCES', 'invalid-json'])('does not hide %s while loading legacy settings', (kind) => {
-    const source = CINDY_BRIDGE_EXTENSION_SOURCE;
+    const source = AIBERT_BRIDGE_EXTENSION_SOURCE;
     const start = source.indexOf('const initialNativeSettings =');
-    const end = source.indexOf("pi.registerCommand('cindy-native-provider-refresh'", start);
+    const end = source.indexOf("pi.registerCommand('aibert-native-provider-refresh'", start);
     expect(() => runInNewContext(source.slice(start, end), {
       pi: {}, process: { env: { PI_CODING_AGENT_DIR: '/fixture' } },
       path: { join: () => '/fixture/settings.json' },
@@ -343,13 +343,13 @@ describe('Cindy native provider refresh bridge', () => {
   });
 
   it('acknowledges success only after applying a valid staged snapshot', async () => {
-    const source = CINDY_BRIDGE_EXTENSION_SOURCE;
+    const source = AIBERT_BRIDGE_EXTENSION_SOURCE;
     const start = source.indexOf('const initialNativeSettings =');
     const end = source.indexOf('if (!currentPermissionState().reviewOnly)', start);
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
     const code = ts.transpileModule(
-      `async function setup(pi: any, nativeProviderAdapters: any, parseCindyProviderRefreshSnapshot: any) {\nconst SECRET_ENV_NAMES = new Set<string>();\n${source.slice(start, end)}\n}\n(globalThis as any).setup = setup;`,
+      `async function setup(pi: any, nativeProviderAdapters: any, parseAIbertProviderRefreshSnapshot: any) {\nconst SECRET_ENV_NAMES = new Set<string>();\n${source.slice(start, end)}\n}\n(globalThis as any).setup = setup;`,
       { compilerOptions: { target: ts.ScriptTarget.ES2022 } },
     ).outputText;
     const sandbox: Record<string, unknown> = { piCodingAgent: { VERSION: '1.0.0' },

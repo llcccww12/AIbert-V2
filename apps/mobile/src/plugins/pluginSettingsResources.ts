@@ -1,6 +1,6 @@
 import { Directory, File, Paths } from "expo-file-system";
 import { getRandomBytes } from "expo-crypto";
-import native from "../../modules/cindy-html-preview/src/CindyHtmlPreviewModule";
+import native from "../../modules/aibert-html-preview/src/AIbertHtmlPreviewModule";
 import type { PluginSettingsClient } from "./pluginSettingsClient";
 import type { SettingsBootstrapConfig } from "./pluginSettingsBootstrap";
 import {

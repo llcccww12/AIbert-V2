@@ -1,10 +1,10 @@
-import { createLiziMcpProviders } from '@cindy/mcps';
+import { createLiziMcpProviders } from '@aibert/mcps';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
-import type { Logger, McpProvider, McpProviderContext } from '@cindy/maker-core';
+import type { Logger, McpProvider, McpProviderContext } from '@aibert/maker-core';
 import type { AppServerConfig } from '../../mcp-apps/connection.js';
 import {
   getActiveCodexBridgeServerNames,
@@ -17,7 +17,7 @@ import {
 } from '../codexEnvironment.desktop.js';
 import { CODEX_ALLOWED_BUILTIN_PLUGIN_IDS_KEY, CODEX_DISABLED_BUILTIN_PLUGIN_IDS_KEY } from '../codexBuiltinToolPolicy.js';
 import { registerAppServer, clearAppServerConfigs } from '../../mcp-apps/runtime.js';
-import { CINDY_MAKE_VENDOR_OPTION_KEY } from '../../../shared/cindyMakeSession.js';
+import { CINDY_MAKE_VENDOR_OPTION_KEY } from '../../../shared/aibertMakeSession.js';
 import { BOT_IM_CHANNELS_VENDOR_KEY } from '../../../shared/botImConnection.js';
 import { CustomMcpProvider } from '../custom-mcp-provider.js';
 
@@ -38,11 +38,11 @@ function noopLogger(): Logger {
 
 function testProvider(): McpProvider {
   return {
-    name: 'cindy_test',
+    name: 'aibert_test',
     toClaudeSdkConfig: () => ({
       type: 'sdk',
-      name: 'cindy_test',
-      instance: new McpServer({ name: 'cindy_test', version: '1.0.0' }),
+      name: 'aibert_test',
+      instance: new McpServer({ name: 'aibert_test', version: '1.0.0' }),
     }),
   };
 }
@@ -69,9 +69,9 @@ function remoteHttpProvider(): McpProvider {
 }
 
 function extractUrl(args: string[]): URL {
-  const value = args.find((arg) => arg.startsWith('mcp_servers.cindy_test.url='));
-  if (!value) throw new Error('missing cindy_test URL arg');
-  const raw = value.slice('mcp_servers.cindy_test.url='.length);
+  const value = args.find((arg) => arg.startsWith('mcp_servers.aibert_test.url='));
+  if (!value) throw new Error('missing aibert_test URL arg');
+  const raw = value.slice('mcp_servers.aibert_test.url='.length);
   return new URL(raw.replace(/^"|"$/g, ''));
 }
 
@@ -89,7 +89,7 @@ describe('codexEnvironment', () => {
     const config = await getCodexExtraSpawnConfig({ mcpProviders: [testProvider()], logger: noopLogger() });
     const bridge = config.bridge!;
     const initialize = async (instance: string) => {
-      const url = new URL(bridge.url('cindy_test'));
+      const url = new URL(bridge.url('aibert_test'));
       url.searchParams.set('instance', instance);
       const response = await fetch(url, {
         method: 'POST',
@@ -139,19 +139,19 @@ describe('codexEnvironment', () => {
     expect(first.bridge).toBe(second.bridge);
     expect(first.extraEnv).toEqual(second.extraEnv);
     expect(firstUrl.origin).toBe(secondUrl.origin);
-    expect(firstUrl.pathname).toBe('/mcp/cindy_test');
-    expect(secondUrl.pathname).toBe('/mcp/cindy_test');
+    expect(firstUrl.pathname).toBe('/mcp/aibert_test');
+    expect(secondUrl.pathname).toBe('/mcp/aibert_test');
 
     expect(first.buildSessionMcpConfig).toBeTypeOf('function');
     const boundConfig = first.buildSessionMcpConfig!('instance-1');
-    const boundUrl = new URL(boundConfig['mcp_servers.cindy_test.url'] as string);
+    const boundUrl = new URL(boundConfig['mcp_servers.aibert_test.url'] as string);
     expect(boundUrl.origin).toBe(firstUrl.origin);
-    expect(boundUrl.pathname).toBe('/mcp/cindy_test');
+    expect(boundUrl.pathname).toBe('/mcp/aibert_test');
     expect(boundUrl.searchParams.get('instance')).toBe('instance-1');
     expect(boundUrl.searchParams.has('session')).toBe(false);
 
     const replacementUrl = new URL(
-      first.buildSessionMcpConfig!('instance-2')['mcp_servers.cindy_test.url'] as string,
+      first.buildSessionMcpConfig!('instance-2')['mcp_servers.aibert_test.url'] as string,
     );
     expect(replacementUrl.searchParams.get('instance')).toBe('instance-2');
     expect(replacementUrl.toString()).not.toBe(boundUrl.toString());
@@ -218,7 +218,7 @@ describe('codexEnvironment', () => {
   });
 
   it('disables cindy_make per thread unless the Session carries the Cindy Make marker', async () => {
-    const cindyMake: McpProvider = {
+    const aibertMake: McpProvider = {
       name: 'cindy_make',
       toClaudeSdkConfig: () => ({
         type: 'sdk',
@@ -227,14 +227,14 @@ describe('codexEnvironment', () => {
       }),
     };
     const config = await getCodexExtraSpawnConfig({
-      mcpProviders: [testProvider(), cindyMake],
+      mcpProviders: [testProvider(), aibertMake],
       logger: noopLogger(),
     });
     expect(config.extraArgs.some((arg) => arg.startsWith('mcp_servers.cindy_make.url='))).toBe(true);
 
     const ordinary = config.buildSessionMcpConfig!('instance-plain', { vendorOptions: {} });
     expect(ordinary['mcp_servers.cindy_make.enabled']).toBe(false);
-    expect(ordinary['mcp_servers.cindy_test.enabled']).toBeUndefined();
+    expect(ordinary['mcp_servers.aibert_test.enabled']).toBeUndefined();
     expect(config.buildSessionMcpConfig!('instance-legacy')['mcp_servers.cindy_make.enabled']).toBe(false);
 
     const make = config.buildSessionMcpConfig!('instance-make', {
@@ -244,44 +244,44 @@ describe('codexEnvironment', () => {
     expect(make['mcp_servers.cindy_make.url']).toEqual(expect.stringContaining('/mcp/cindy_make'));
   });
 
-  it('disables cindy_telegram_bot per thread unless the Session carries a Telegram channel marker', async () => {
+  it('disables aibert_telegram_bot per thread unless the Session carries a Telegram channel marker', async () => {
     const telegramBot: McpProvider = {
-      name: 'cindy_telegram_bot',
+      name: 'aibert_telegram_bot',
       // Mirrors mcp-providers: the shared app-server builds its server list with an empty ctx.
       isEnabled: (ctx) => typeof ctx.vendorOptions?.telegramChatId === 'string'
         || ((ctx.agentKind === 'codex' || ctx.agentKind === 'pi') && !ctx.workingDir),
       toClaudeSdkConfig: () => ({
         type: 'sdk',
-        name: 'cindy_telegram_bot',
-        instance: new McpServer({ name: 'cindy_telegram_bot', version: '1.0.0' }),
+        name: 'aibert_telegram_bot',
+        instance: new McpServer({ name: 'aibert_telegram_bot', version: '1.0.0' }),
       }),
     };
     const config = await getCodexExtraSpawnConfig({
       mcpProviders: [testProvider(), telegramBot],
       logger: noopLogger(),
     });
-    expect(config.extraArgs.some((arg) => arg.startsWith('mcp_servers.cindy_telegram_bot.url='))).toBe(true);
+    expect(config.extraArgs.some((arg) => arg.startsWith('mcp_servers.aibert_telegram_bot.url='))).toBe(true);
 
     const desktop = config.buildSessionMcpConfig!('instance-desktop', { vendorOptions: {} });
-    expect(desktop['mcp_servers.cindy_telegram_bot.enabled']).toBe(false);
-    expect(desktop['mcp_servers.cindy_test.enabled']).toBeUndefined();
-    expect(config.buildSessionMcpConfig!('instance-legacy')['mcp_servers.cindy_telegram_bot.enabled']).toBe(false);
+    expect(desktop['mcp_servers.aibert_telegram_bot.enabled']).toBe(false);
+    expect(desktop['mcp_servers.aibert_test.enabled']).toBeUndefined();
+    expect(config.buildSessionMcpConfig!('instance-legacy')['mcp_servers.aibert_telegram_bot.enabled']).toBe(false);
 
     // Group / topic lane and personal bot session: chat-based vendor options.
     const lane = config.buildSessionMcpConfig!('instance-lane', {
       vendorOptions: { telegramChatId: 'g/-100123', source: 'telegram' },
     });
-    expect(lane['mcp_servers.cindy_telegram_bot.enabled']).toBeUndefined();
+    expect(lane['mcp_servers.aibert_telegram_bot.enabled']).toBeUndefined();
     // Bot canonical chat: bound-channel marker written by botProfileRuntime.
     const canonical = config.buildSessionMcpConfig!('instance-main', {
       vendorOptions: { [BOT_IM_CHANNELS_VENDOR_KEY]: ['telegram'] },
     });
-    expect(canonical['mcp_servers.cindy_telegram_bot.enabled']).toBeUndefined();
+    expect(canonical['mcp_servers.aibert_telegram_bot.enabled']).toBeUndefined();
     // A Bot that only bound Feishu does not see the Telegram tool.
     const feishuOnly = config.buildSessionMcpConfig!('instance-feishu', {
       vendorOptions: { [BOT_IM_CHANNELS_VENDOR_KEY]: ['feishu'] },
     });
-    expect(feishuOnly['mcp_servers.cindy_telegram_bot.enabled']).toBe(false);
+    expect(feishuOnly['mcp_servers.aibert_telegram_bot.enabled']).toBe(false);
   });
 
   it('freezes policy within one session instance but replaces it on thread rebinding', async () => {
@@ -475,7 +475,7 @@ describe('codexEnvironment', () => {
     registerCodexMcpThreadContext('slack-thread', {
       agentKind: 'codex', workingDir: '/workspace', sessionId: 'slack-session', sessionInstanceId: 'slack-instance',
     });
-    const url = new URL(config.buildSessionMcpConfig!('slack-instance')['mcp_servers.cindy_slack.url'] as string);
+    const url = new URL(config.buildSessionMcpConfig!('slack-instance')['mcp_servers.aibert_slack.url'] as string);
     const client = new Client({ name: 'slack-recovery', version: '1' });
     await client.connect(new StreamableHTTPClientTransport(url, {
       requestInit: { headers: { Authorization: `Bearer ${config.bridge!.token}` } },
@@ -518,10 +518,10 @@ describe('codexEnvironment', () => {
       logger: noopLogger(),
     });
 
-    expect(cfg.extraArgs.some((arg) => arg.startsWith('mcp_servers.cindy_test.'))).toBe(true);
+    expect(cfg.extraArgs.some((arg) => arg.startsWith('mcp_servers.aibert_test.'))).toBe(true);
     expect(cfg.extraArgs.some((arg) => arg.startsWith('mcp_servers.themis.'))).toBe(true);
-    expect(cfg.extraArgs.join('\n')).not.toContain('cindy_mcp_list_tools');
-    expect(cfg.extraArgs.join('\n')).not.toContain('cindy_mcp_call_tool');
+    expect(cfg.extraArgs.join('\n')).not.toContain('aibert_mcp_list_tools');
+    expect(cfg.extraArgs.join('\n')).not.toContain('aibert_mcp_call_tool');
   });
 
   // server 名可能来自用户可控来源（自定义 MCP id、插件身份卡）。普通 `{}` 上
@@ -541,12 +541,12 @@ describe('codexEnvironment', () => {
 
   it('exposes the active bridge server-name snapshot and clears it on shutdown (R2 P2)', async () => {
     // stale-bridge 钳制的数据源:活跃 bridge 的 server 集合 (启动时冻结),
-    // 远端 flag 钳制 / drift 判定用它区分「bridge 缺 cindy_memory 的窗口」
+    // 远端 flag 钳制 / drift 判定用它区分「bridge 缺 aibert_memory 的窗口」
     // 与「无 bridge (lazy 重建在即)」。
     expect(getActiveCodexBridgeServerNames()).toBeNull(); // 未启动
 
     await getCodexExtraSpawnConfig({ mcpProviders: [testProvider()], logger: noopLogger() });
-    expect(getActiveCodexBridgeServerNames()).toEqual(['cindy_test']);
+    expect(getActiveCodexBridgeServerNames()).toEqual(['aibert_test']);
 
     await shutdownCodexEnvironment();
     expect(getActiveCodexBridgeServerNames()).toBeNull(); // shutdown 后清空

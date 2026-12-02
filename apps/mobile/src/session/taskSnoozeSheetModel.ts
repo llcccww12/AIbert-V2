@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { INDEFINITE_SNOOZE_UNTIL } from '@cindy/maker-shared/live-task-priority';
-import { taskSnoozeOptions, formatTaskSnoozeTime } from '@cindy/maker-shared/task-snooze-options';
+import { INDEFINITE_SNOOZE_UNTIL } from '@aibert/maker-shared/live-task-priority';
+import { taskSnoozeOptions, formatTaskSnoozeTime } from '@aibert/maker-shared/task-snooze-options';
 
 export interface TaskSnoozeSheetProps {
   visible: boolean;

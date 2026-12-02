@@ -104,14 +104,14 @@ pnpm --filter desktop preview:island-mascots
 
 - **只能由 Cindy 主进程发起**：ActivityKit 按发起进程的应用身份找 `NSSupportsLiveActivities` 与扩展；
   本 helper 是父进程直接拉起的子进程，即使放进 `Contents/MacOS` 也会被拒（`unsupportedTarget`）。
-  所以 main 通过 N-API 扩展 `cindy-agent-activity.node`（`addon.mm` + `CindyAgentActivityController.swift`）
+  所以 main 通过 N-API 扩展 `cindy-agent-activity.node`（`addon.mm` + `AIbertAgentActivityController.swift`）
   调用，状态投影与节流在 `src/main/agent-island/liveActivity.ts`。
 - **发起时必须有可见窗口**：没有窗口会被拒（`visibility`），发起后转入后台照常更新。被拒后等下一次
   窗口获得焦点或 15 秒后重试；全程只保持一个活动，启动时先结束上次运行残留的活动。
-- **Widget 扩展** `CindyAgentActivity.appex` 在 postPackage 装进 `Contents/PlugIns`，bundle id 为
+- **Widget 扩展** `AIbertAgentActivity.appex` 在 postPackage 装进 `Contents/PlugIns`，bundle id 为
   `<应用 id>.agent-activity`。必须按 Xcode 的方式用 `-e _NSExtensionMain` 链接：从 Swift `main`
   启动会跳过 ExtensionFoundation 的进程身份初始化，被 chronod 拉起即崩溃。共享的
-  `CindyAgentActivityAttributes` 在扩展与原生扩展里都以 `-module-name CindyAgentActivity` 编译。
+  `AIbertAgentActivityAttributes` 在扩展与原生扩展里都以 `-module-name AIbertAgentActivity` 编译。
 - **扩展里的界面**：图片只认编译进 Asset Catalog 的，从文件读的 `NSImage` 会渲染成灰块。`mascots/`
   里的素材没有眼睛（眼睛由本 helper 绘制），所以 `build.mjs` 先运行打包好的 helper
   `--export-mascots <dir>`，导出每个角色在运行中／等你处理／已完成三种姿态的静帧

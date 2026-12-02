@@ -15,7 +15,7 @@ import {
   type SessionMenuSheetProps,
 } from "@/session/SessionMenuSheet";
 import { i18n } from "@/i18n";
-import { sharedTaskHostPeer } from '@cindy/device-link';
+import { sharedTaskHostPeer } from '@aibert/device-link';
 import { SessionMenuPrLinks } from '@/session/SessionMenuPrLinks';
 import type { HomeSessionPrInfo } from '@/session/homeSessionPrStore';
 import { __testing as prStoreTesting } from '@/session/homeSessionPrStore';

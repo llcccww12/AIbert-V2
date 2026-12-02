@@ -1,11 +1,11 @@
 /**
  * 来自对方电脑的 Agent 事件在本机的改写。
  *
- * Claude Code 的自带文件与命令工具在对方电脑上由 Cindy 工具(`mcp__cindy_exec__Bash` 等)顶替，
+ * Claude Code 的自带文件与命令工具在对方电脑上由 Cindy 工具(`mcp__aibert_exec__Bash` 等)顶替，
  * 本机界面、记录与统计看到的仍是自带工具名(Bash / Read / Edit …)，和本机任务一样渲染。
  * 供应商分享的受邀者任务里 WebFetch 也由本机提供，同样改回自带工具名。
  */
-import type { AgentEvent, AgentKind } from '@cindy/maker-core';
+import type { AgentEvent, AgentKind } from '@aibert/maker-core';
 
 const EXEC_PREFIX = 'mcp__cindy_exec__';
 const EXEC_TOOLS = new Set(['Bash', 'BashOutput', 'KillShell', 'Read', 'Write', 'Edit', 'NotebookEdit', 'WebFetch']);

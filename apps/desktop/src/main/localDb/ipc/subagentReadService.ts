@@ -9,7 +9,7 @@ import {
   listPiSubagentRuns,
   piSubagentRunRoot,
   readPiSubagentTranscriptPage,
-} from '@cindy/maker-core/pi-subagent-runs';
+} from '@aibert/maker-core/pi-subagent-runs';
 import {
   type SubagentCapabilities,
   type SubagentProvider,
@@ -17,7 +17,7 @@ import {
   type SubagentRunStatus,
   type SubagentTranscriptPageResponse,
   type SubagentRunsListResponse,
-} from '@cindy/maker-shared/subagent-workspace';
+} from '@aibert/maker-shared/subagent-workspace';
 
 import {
   getDeviceLinkInvokeContext,

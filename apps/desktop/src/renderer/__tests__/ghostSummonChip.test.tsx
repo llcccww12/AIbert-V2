@@ -24,22 +24,22 @@ import {
   commandDirectiveSegments,
   mentionDirectiveSegments,
   type GhostDirectiveDisplay,
-} from '@/cindy-brain/ghostCommand';
-import type { HostCapabilityDirectiveDisplay } from '@/cindy-brain/hostCapabilityInvocation';
+} from '@/plugin-runtime/ghostCommand';
+import type { HostCapabilityDirectiveDisplay } from '@/plugin-runtime/hostCapabilityInvocation';
 import type { InstalledGhost } from '../../shared/ghost';
 import { collectGhostCallsByUserTurn } from '@/components/chat/MessageStream';
 import type { ChatMessage } from '@/lib/makerChatStore';
 import { UserMessage } from '@/components/chat/UserMessage';
 import { ConfirmDialogProvider } from '@/components/ui/confirm-dialog-provider';
 import { Tooltip } from '@/components/ui/tooltip';
-import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/cindy-brain/PluginUiContributions';
+import { EMPTY_PLUGIN_UI_MESSAGE_CANDIDATES } from '@/plugin-runtime/PluginUiContributions';
 import { AppearanceMotionContext } from '@/appearance/AppearanceMotionContext';
 
 const { installedGhostsMock } = vi.hoisted(() => ({
   installedGhostsMock: vi.fn(() => [] as InstalledGhost[]),
 }));
 
-vi.mock('@/cindy-brain/useInstalledGhosts', () => ({
+vi.mock('@/plugin-runtime/useInstalledGhosts', () => ({
   useInstalledGhosts: () => installedGhostsMock(),
 }));
 
@@ -121,8 +121,8 @@ describe('GhostSummonCard(chip 形态)', () => {
     const messages: ChatMessage[] = [
       { clientId: 'm1', role: 'user', content },
       ...(callSelected ? [{ clientId: 'a', role: 'tool_use', content: '', toolUseId: 'a',
-        toolName: 'mcp__cindy__ghost_call', toolInput: { ghost_id: 'xd-feishu', tool: 'run' } } as ChatMessage] : []),
-      { clientId: 'b', role: 'tool_use', content: '', toolUseId: 'b', toolName: 'mcp__cindy__ghost_call',
+        toolName: 'mcp__aibert__ghost_call', toolInput: { ghost_id: 'xd-feishu', tool: 'run' } } as ChatMessage] : []),
+      { clientId: 'b', role: 'tool_use', content: '', toolUseId: 'b', toolName: 'mcp__aibert__ghost_call',
         toolInput: { ghost_id: 'github', namespace: null, tool: 'run' } },
     ];
     const bubble = (history: ChatMessage[]) => (
@@ -391,7 +391,7 @@ describe('GhostSummonCard(chip 形态)', () => {
           ...calls.map((input, index) => ({
             clientId: 'call-' + index,
             role: 'tool_use',
-            toolName: 'mcp__cindy__ghost_call',
+            toolName: 'mcp__aibert__ghost_call',
             toolInput: { ...input, tool: 'run' },
           })),
         ] as ChatMessage[];
@@ -488,7 +488,7 @@ describe('GhostSummonCard(chip 形态)', () => {
           clientId: 'call',
           role: 'tool_use',
           toolUseId: 'call-1',
-          toolName: 'mcp__cindy__ghost_call',
+          toolName: 'mcp__aibert__ghost_call',
           toolInput: { ...input, tool: 'run' },
         },
       ] as ChatMessage[];
@@ -577,7 +577,7 @@ describe('GhostSummonCard(chip 形态)', () => {
         {
           clientId: 'call',
           role: 'tool_use',
-          toolName: 'mcp__cindy__ghost_call',
+          toolName: 'mcp__aibert__ghost_call',
           toolInput: { ghost_id: 'helper', namespace: null, tool: 'run' },
         },
       ] as ChatMessage[];
@@ -603,7 +603,7 @@ describe('GhostSummonCard(chip 形态)', () => {
     ] as InstalledGhost[]);
     const messages = [
       { clientId: 'm1', role: 'user', content: 'help' },
-      { clientId: 'call', role: 'tool_use', toolName: 'mcp__cindy__ghost_call',
+      { clientId: 'call', role: 'tool_use', toolName: 'mcp__aibert__ghost_call',
         toolInput: { ghost_id: 'cindy-github', tool: 'list_tools' } },
     ] as ChatMessage[];
     const calls = collectGhostCallsByUserTurn(messages);
@@ -623,7 +623,7 @@ describe('GhostSummonCard(chip 形态)', () => {
     ] as InstalledGhost[]);
     const messages = [
       { clientId: 'm1', role: 'user', content: 'help' },
-      { clientId: 'call', role: 'tool_use', toolName: 'mcp__cindy__ghost_call', toolInput: { ghost_id: 'helper', namespace: 'acme', tool: 'run' } },
+      { clientId: 'call', role: 'tool_use', toolName: 'mcp__aibert__ghost_call', toolInput: { ghost_id: 'helper', namespace: 'acme', tool: 'run' } },
     ] as ChatMessage[];
     const fulfilled = collectGhostCallsByUserTurn(messages);
     render(

@@ -17,8 +17,8 @@ import {
 import type { MobileHomePresentation, MobileHomeProjectGroup } from '@/session/mobileHome';
 import type { RemoteSessionListItem } from '@/session/sessionList';
 import { collectHomePriorityContext, collectInboxHomePriorityContext } from '@/session/homeListPriority';
-import { groupAutomationListItems } from '@cindy/maker-shared/session-list';
-import { orcaLeadSessionKey } from '@cindy/maker-shared/orca-team';
+import { groupAutomationListItems } from '@aibert/maker-shared/session-list';
+import { orcaLeadSessionKey } from '@aibert/maker-shared/orca-team';
 
 // 文案已 i18n 化;固定 zh-CN 让字面量断言与语言环境解耦(全局 mock 默认 en-US)。
 beforeAll(async () => {

@@ -77,14 +77,14 @@ import {
   isOrganizationManagedProvider,
   modelProtocolComparison,
   pickRecommendedAgent,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type {
   AgentKind,
   CatalogModel,
   Effort,
   PiModelApi,
   ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 
 import { isLocalRuntimeBetaProviderId, isManagedSidecarProviderId, MANAGED_OLLAMA_PROVIDER_ID } from '../../../shared/localModelRuntime';
 import { MANAGED_LLAMACPP_PROVIDER_ID, supportsLlamaCppMillionContext, llamaCppMaxContextSize } from '../../../shared/llamaCpp';

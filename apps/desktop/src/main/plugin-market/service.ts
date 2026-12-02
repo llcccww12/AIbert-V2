@@ -1,13 +1,13 @@
-import { assertConfirmedGhostUninstallOwner } from '../cindy-brain/confirmedGhostUninstall.js';
+import { assertConfirmedGhostUninstallOwner } from '../plugin-runtime/confirmedGhostUninstall.js';
 import type { ConfirmedGhostUninstall } from '../../shared/ghost.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
-import { brandProductCopy } from '@cindy/maker-shared/branding';
+import { brandProductCopy } from '@aibert/maker-shared/branding';
 
 import {
-  compareCindyVersions,
+  compareAIbertVersions,
   isPluginRecommendationSource,
   pluginCatalogPublisherGroup,
   pluginHasToolUi,
@@ -23,10 +23,10 @@ import {
   type VisiblePluginDetail,
   type VisiblePluginSummary,
   type PluginResolveTarget,
-} from '@cindy/plugin-protocol';
+} from '@aibert/plugin-protocol';
 import { getResolvedMainLocale } from '../i18n.desktop.js';
-import { readGhostReadmeFromDir } from '../cindy-brain/ghostReadme.js';
-import { isRetainedSeedMarketTarget } from '../cindy-brain/builtinSeedStoreInstall.js';
+import { readGhostReadmeFromDir } from '../plugin-runtime/ghostReadme.js';
+import { isRetainedSeedMarketTarget } from '../plugin-runtime/builtinSeedStoreInstall.js';
 import { app, dialog } from 'electron';
 
 import {
@@ -87,7 +87,7 @@ import {
   refreshPluginUsageBindings,
   republishGhostRoster,
   uninstallGhostAndCleanup,
-} from '../cindy-brain/index.js';
+} from '../plugin-runtime/index.js';
 import {
   isStatefulPluginForIdleUpdate,
   PluginIdleUpgradeCoordinator,
@@ -95,11 +95,11 @@ import {
   type PluginIdleUpgradeTarget,
   type PluginIdleUpgradeTrigger,
 } from './idleUpgradePolicy.js';
-import { hasRunningPluginEngineTurn } from '../cindy-brain/pluginHarnesses.js';
+import { hasRunningPluginEngineTurn } from '../plugin-runtime/pluginHarnesses.js';
 import {
   hasCindyOfficialTrustMetadata,
   isCindyOfficialTrustInfo,
-} from '../cindy-brain/GhostManager.js';
+} from '../plugin-runtime/GhostManager.js';
 import {
   getActiveAppSession,
   isAppSessionBoundaryPending,
@@ -117,11 +117,11 @@ import {
   readInstalledGhostManifestSnapshot,
   readInstalledGhostManifestSnapshotAsync,
 } from '../installedGhostManifest.js';
-import type { GhostBackgroundRefresh } from '../cindy-brain/ghostBackgroundRefresh.js';
+import type { GhostBackgroundRefresh } from '../plugin-runtime/ghostBackgroundRefresh.js';
 import {
   withGhostInstallLock,
   withPluginDeliveryInstallLock,
-} from '../cindy-brain/ghostInstallLock.js';
+} from '../plugin-runtime/ghostInstallLock.js';
 import {
   createPluginLogicalIdentity,
   deliveryNamespaceFields,
@@ -137,14 +137,14 @@ import {
   pluginLedgerRecordKey,
   sameDeliveryNamespaceState,
 } from '../../shared/pluginIdentity.js';
-import { ghostBrokerRedirectPortInstallError } from '../cindy-brain/ghostBrokerRedirectPort.js';
+import { ghostBrokerRedirectPortInstallError } from '../plugin-runtime/ghostBrokerRedirectPort.js';
 import {
   isGhostInstallConsentRequiredError,
   obtainGhostInstallConsent,
   type GhostInstallConsentDecision,
   type GhostInstallConsentPolicy,
   type GhostInstallConsentPrompt,
-} from '../cindy-brain/ghostInstallConsent.js';
+} from '../plugin-runtime/ghostInstallConsent.js';
 import type { GhostInstallConsentInitiator } from '../../shared/ghostInstallConsent.js';
 import { isPluginMarketPassthroughErrorCode, PluginMarketApi, PluginMarketEndpointUnsupportedError } from './api.js';
 import { createOrganizationPrefixStore } from './organizationPrefixStore.js';
@@ -855,7 +855,7 @@ function isDeterministicLocalIconReadFailure(error: unknown): boolean {
  * newer installed bytes during background maintenance; explicit installs retain
  * their existing behavior, as do same-version repairs and non-SemVer releases. */
 function isPluginDowngrade(version: string, installed: InstalledGhost | null | undefined): boolean {
-  return Boolean(installed && compareCindyVersions(version, installed.manifest.version) === -1);
+  return Boolean(installed && compareAIbertVersions(version, installed.manifest.version) === -1);
 }
 
 /** 官方市场记录是否仍匹配当前落地包，可作为自动更新路由。 */

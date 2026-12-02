@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { DeviceProvidersPayload } from "@/device-link/deviceProvidersCache";
-import { isCindyAutoModelId } from "@cindy/model-providers/provider-identity";
+import { isAIbertAutoModelId } from "@aibert/model-providers/provider-identity";
 import { modelNeedsReselection } from "./modelReselection";
 import {
   assertSubmitModelResolved,
@@ -28,7 +28,7 @@ export function reconcileNewSessionCatalogDraft(
 ): NewSessionDraft {
   if (
     !current.providerId &&
-    !(current.agentKind === "pi" && isCindyAutoModelId(current.model))
+    !(current.agentKind === "pi" && isAIbertAutoModelId(current.model))
   )
     return current;
   const resolved = resolveRecentModelAndProvider(

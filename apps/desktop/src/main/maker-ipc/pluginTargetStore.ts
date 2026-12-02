@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import type { DbClient } from '../localDb/client/DbClient.js';
 import { pluginTaskRequests } from '../localDb/schema.js';
-import type { PluginTargetReceipt, PluginTargetStore, PluginTargetTerminal } from '../cindy-brain/pluginTargetSlot.js';
+import type { PluginTargetReceipt, PluginTargetStore, PluginTargetTerminal } from '../plugin-runtime/pluginTargetSlot.js';
 
 /** Reuse the receipt table and unique request index; target rows confer no task ownership. */
 export function createPluginTargetStore(db: DbClient, assertCurrent: () => void): PluginTargetStore & { settle(id: string, taskId: string, terminal: PluginTargetTerminal): Promise<void> } {

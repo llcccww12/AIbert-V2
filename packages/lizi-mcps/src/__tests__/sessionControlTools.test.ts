@@ -95,7 +95,7 @@ function setup(opts?: { sessionId?: string | undefined }) {
   return { deps, registry };
 }
 
-describe('cindy_helper session control tools', () => {
+describe('aibert_helper session control tools', () => {
   it('exposes shared execution actions only when the Host provides them', async () => {
     const { deps, registry } = setup();
     expect(parse(await registry.call('control_session', { session_id: 'target', action: 'pause' }))).toMatchObject({ ok: false });

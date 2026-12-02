@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
-import { teammateFolderOfProjectPath } from '@cindy/maker-shared/teammate-project';
-import { sessionProjectDirectory } from '@cindy/maker-shared/worktree-paths';
+import { teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
+import { sessionProjectDirectory } from '@aibert/maker-shared/worktree-paths';
 import type { AgentIslandSidebarVisibilityFallbackRules } from '../../shared/agentIsland.js';
 import { isTeammateTaskSession } from '../../shared/sessionSource.js';
 import { getDbClient } from '../localDb/client/current.js';

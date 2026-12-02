@@ -1,4 +1,4 @@
-import { brandProductCopy } from '@cindy/maker-shared/branding';
+import { brandProductCopy } from '@aibert/maker-shared/branding';
 import type { AlbertMcpConnector } from '../shared/customMcp.js';
 import { getAlbertApiSession } from './albertApiClient.js';
 

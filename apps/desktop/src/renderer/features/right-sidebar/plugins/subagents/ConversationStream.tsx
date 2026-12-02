@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AssistantMessage } from '@/components/chat/AssistantMessage';
 import { UserMessage } from '@/components/chat/UserMessage';
-import { usePluginUiMessageCandidates } from '@/cindy-brain/PluginUiContributions';
+import { usePluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
 import type { SubagentConversationItem } from './subagentConversation';
 import { SubagentToolCard } from './SubagentToolCard';
 import { Badge } from '@/components/ui/badge';

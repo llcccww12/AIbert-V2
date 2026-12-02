@@ -1,5 +1,5 @@
 import { TAB_LABEL_KEY } from '@/lib/tabLabels';
-import { SPEAKER_GATE_STRICTNESS_VALUES } from '@cindy/voice-input-core';
+import { SPEAKER_GATE_STRICTNESS_VALUES } from '@aibert/voice-input-core';
 import { VOICE_INPUT_EXTRA_LANGUAGES } from '../../../shared/voiceInputData';
 import { defineSettings, type SettingsSearchContext, type SettingsSearchModule } from './settingsSearchTypes';
 

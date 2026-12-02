@@ -3,7 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { CountBadge } from '@/components/ui/badge';
-import { TEAMMATE_AVATAR, type TeammateStatus } from '@cindy/maker-shared/teammate-status';
+import { TEAMMATE_AVATAR, type TeammateStatus } from '@aibert/maker-shared/teammate-status';
 
 const COLOR: Record<Exclude<TeammateStatus, 'idle'>, string> = {
   awaiting: 'var(--card-status-awaiting)',

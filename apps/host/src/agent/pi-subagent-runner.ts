@@ -4,12 +4,12 @@ import { EventEmitter } from 'node:events';
 import type {
   PiSubagentRunnerLaunchRequest,
   PiSubagentRunnerProcess,
-} from '@cindy/maker-core';
+} from '@aibert/maker-core';
 
 import {
   killPiSubagentRunnerPid,
   resolvePiSubagentRunnerLaunchPaths,
-} from '../../../desktop/src/main/cindy-brain/piSubagentRunnerLaunchCore.js';
+} from '../../../desktop/src/main/plugin-runtime/piSubagentRunnerLaunchCore.js';
 import { hostRuntimeLayout } from '../runtime-layout.mjs';
 
 /**

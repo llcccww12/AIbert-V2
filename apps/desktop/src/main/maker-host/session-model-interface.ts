@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { MODEL_INTERFACE_CAPABILITIES } from '@cindy/model-providers';
-import type { AgentKind, CatalogModel, ModelInterfaceSnapshot, ModelRegistry } from '@cindy/model-providers';
+import { MODEL_INTERFACE_CAPABILITIES } from '@aibert/model-providers';
+import type { AgentKind, CatalogModel, ModelInterfaceSnapshot, ModelRegistry } from '@aibert/model-providers';
 import { getLocalCatalogOverridesSnapshot } from './active-catalog.js';
 
 // Only non-secret interface metadata is pinned. Credentials and provider membership

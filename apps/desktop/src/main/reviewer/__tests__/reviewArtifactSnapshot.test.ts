@@ -136,7 +136,7 @@ describe('materializeReviewArtifactSnapshots', () => {
     );
     await fs.mkdir(path.dirname(sourcePath), { recursive: true });
     await fs.mkdir(path.dirname(mirrorPath), { recursive: true });
-    await fs.writeFile(path.join(packageRoot, 'package.json'), '{"name":"@cindy/maker-core"}');
+    await fs.writeFile(path.join(packageRoot, 'package.json'), '{"name":"@aibert/maker-core"}');
     await fs.writeFile(sourcePath, 'export const value = 1;');
     await fs.link(sourcePath, mirrorPath);
     const artifactPath = await fs.realpath(sourcePath);
@@ -170,7 +170,7 @@ describe('materializeReviewArtifactSnapshots', () => {
     );
     await fs.mkdir(path.dirname(sourcePath), { recursive: true });
     await fs.mkdir(path.dirname(mirrorPath), { recursive: true });
-    await fs.writeFile(path.join(packageRoot, 'package.json'), '{"name":"@cindy/maker-core"}');
+    await fs.writeFile(path.join(packageRoot, 'package.json'), '{"name":"@aibert/maker-core"}');
     await fs.writeFile(sourcePath, 'export const value = 1;');
     await fs.link(sourcePath, mirrorPath);
     const artifactPath = await fs.realpath(packageRoot);
@@ -201,7 +201,7 @@ describe('materializeReviewArtifactSnapshots', () => {
     );
     await fs.mkdir(path.dirname(sourcePath), { recursive: true });
     await fs.mkdir(path.dirname(mirrorPath), { recursive: true });
-    await fs.writeFile(path.join(packageRoot, 'package.json'), '{"name":"@cindy/maker-core"}');
+    await fs.writeFile(path.join(packageRoot, 'package.json'), '{"name":"@aibert/maker-core"}');
     await fs.writeFile(sourcePath, 'export const value = 1;');
     await fs.link(sourcePath, mirrorPath);
     const artifactPath = await fs.realpath(sourcePath);

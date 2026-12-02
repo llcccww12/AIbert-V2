@@ -6,7 +6,7 @@ import {
   PLUGIN_OAUTH_CHANNEL,
   type PluginDirectoryRequest,
   type PluginOauthAction,
-} from "@cindy/device-link";
+} from "@aibert/device-link";
 import { useAuth } from "@/auth/AuthContext";
 import {
   getMobileAuthOwner,

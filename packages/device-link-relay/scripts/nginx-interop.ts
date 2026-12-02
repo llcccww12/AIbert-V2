@@ -1,4 +1,4 @@
-/** 手动集成验证：pnpm --filter @cindy/device-link-relay run interop:nginx。
+/** 手动集成验证：pnpm --filter @aibert/device-link-relay run interop:nginx。
  * Docker 内运行真实 Nginx、CLI、中转、TLS/WS/媒体；不连接用户服务器，不读取本机凭证。
  * 容器与构建目录仅属于本次验证，结束时精确清理。证书只在容器的临时文件系统生成。
  */
@@ -11,8 +11,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
-import { createRelaySigningKey, issueRelayDeviceCert } from '@cindy/device-link';
-import { nodeRelayAuthCrypto } from '@cindy/device-link/node-relay-crypto';
+import { createRelaySigningKey, issueRelayDeviceCert } from '@aibert/device-link';
+import { nodeRelayAuthCrypto } from '@aibert/device-link/node-relay-crypto';
 import { createDeviceCredential, initializeRelay, startRelayServer } from '../src/index';
 import { startChallengeServer } from '../src/certificates';
 

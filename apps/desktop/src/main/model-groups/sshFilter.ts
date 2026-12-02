@@ -10,7 +10,7 @@ import {
   isSubscriptionDirectModel,
   type AgentKind,
   type ProviderView,
-} from '@cindy/model-providers';
+} from '@aibert/model-providers';
 import type { ModelGroupCandidate } from '../../shared/modelGroups.js';
 
 const SSH_CODEX_CACHE_TTL_MS = 15_000;

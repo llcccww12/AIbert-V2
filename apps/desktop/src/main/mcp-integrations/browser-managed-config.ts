@@ -3,7 +3,7 @@ import nodePath from 'node:path';
 import {
   parseBrowserProxyServer,
   type BrowserRuntimeConfig,
-} from '@cindy/browser-control-runtime';
+} from '@aibert/browser-control-runtime';
 
 /**
  * Managed profile identity. The profile key is the on-disk folder
@@ -15,7 +15,7 @@ import {
  * (Same Chrome binary as the user's, so the dock/taskbar icon is unchanged.)
  *
  * ⚠️ 磁盘标识符:这是 2026-07 品牌翻转时钉死的目录名,之后【不要】再跟随
- * @cindy/maker-shared/branding 的 BRAND_NAME 变化——改了会指向新的空 profile
+ * @aibert/maker-shared/branding 的 BRAND_NAME 变化——改了会指向新的空 profile
  * 目录,丢失既有登录态/Cookie。老 profile 的接续路径:
  *  - 老 userData(xdt-maker)里的 `browser-runtime/browser/XDMaker` 由 mToc 首登
  *    迁移(legacyUserDataMigration.ts)复制为新 userData 的 `browser/Cindy`;

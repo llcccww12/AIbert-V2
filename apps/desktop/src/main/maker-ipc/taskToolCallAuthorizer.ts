@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import type { ToolCallAuthorizer } from '@cindy/mcps';
+import type { ToolCallAuthorizer } from '@aibert/mcps';
 import type { DbClient } from '../localDb/client/DbClient.js';
 import { sessions } from '../localDb/schema.js';
 

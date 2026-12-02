@@ -1,4 +1,4 @@
-import type { AnnotationRegion } from "@cindy/maker-shared/image-annotation";
+import type { AnnotationRegion } from "@aibert/maker-shared/image-annotation";
 import type { NewSessionDraft } from "./newSession";
 import type { ComposerDocument } from './composerDocument';
 import type { MobileOutboxItem } from "./sessionOutbox";
@@ -36,13 +36,13 @@ export interface DurableOutboxRecord {
       messageId?: string | null;
       error?: 'THREAD_SHARE_FAILED' | 'SHARE_UNAVAILABLE';
     };
-    quote?: import('@cindy/maker-shared/botGroupChat').BotGroupQuoteView;
+    quote?: import('@aibert/maker-shared/botGroupChat').BotGroupQuoteView;
     after: number;
     /** Server cursor; `after` above is only the local displayed row position. */
     afterServerSequence?: string;
   };
   /** Permanent resource identity for sends queued from a companion, including after page exit/restart. */
-  resourceRef?: import('@cindy/device-link').RemoteResourceRef;
+  resourceRef?: import('@aibert/device-link').RemoteResourceRef;
   /** Stable disk/file identity when a cancelled creation is retried with a fresh session ID. */
   storageSessionId?: string;
   item: MobileOutboxItem;
@@ -152,7 +152,7 @@ export function needsHostCreation(record: DurableOutboxRecord): boolean {
     && !isDurableOutboxSettled(record) && isDurableOutboxUnsent(record);
 }
 
-export const DURABLE_OUTBOX_PREFIX = "cindy.mobile.outbox.v1.";
+export const DURABLE_OUTBOX_PREFIX = "aibert.mobile.outbox.v1.";
 const PREFIX = DURABLE_OUTBOX_PREFIX;
 const EMPTY: readonly DurableOutboxRecord[] = Object.freeze([]);
 const keyFor = (

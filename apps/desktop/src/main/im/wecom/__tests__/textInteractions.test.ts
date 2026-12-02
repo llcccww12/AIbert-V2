@@ -1,5 +1,5 @@
-import type { InteractionRequest } from '@cindy/maker-core';
-import type { IMMessageEvent, IMStatus, WecomIM } from '@cindy/im';
+import type { InteractionRequest } from '@aibert/maker-core';
+import type { IMMessageEvent, IMStatus, WecomIM } from '@aibert/im';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formatWecomInteractionPrompt, WecomTextInteractions } from '../textInteractions';

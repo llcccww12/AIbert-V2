@@ -49,11 +49,11 @@ vi.mock('../../git-context/prRefsStore.js', () => ({
   recomputePrRefsForSession: vi.fn(async () => undefined),
   recordPrRefsForMessage: vi.fn(async () => undefined),
 }));
-vi.mock('../../cindy-media/chatAttachments.js', () => ({
+vi.mock('../../local-media/chatAttachments.js', () => ({
   commitMessageMediaRefs: vi.fn(async () => undefined),
   collectCindyMediaHashes: vi.fn(() => []),
 }));
-vi.mock('../../cindy-media/ledger.js', () => ({
+vi.mock('../../local-media/ledger.js', () => ({
   removeRefs: vi.fn(async () => undefined),
   removeSessionAttachmentRefIfUnreferencedByLiveMessage: vi.fn(async () => undefined),
 }));
@@ -577,7 +577,7 @@ it('emits throttled taskProgress milestones for long handoffs and retries if voi
     clientId: 'tu-1',
     role: 'tool_use',
     content: JSON.stringify({
-      toolName: 'mcp__cindy_helper__call_tool',
+      toolName: 'mcp__aibert_helper__call_tool',
       input: { name: 'search_chat_history', args: { device: 'all', query: '心动小镇' } },
     }),
     agentMeta: { replyToClientId: taskId },
@@ -604,7 +604,7 @@ it('emits throttled taskProgress milestones for long handoffs and retries if voi
     clientId: 'tu-2',
     role: 'tool_use',
     content: JSON.stringify({
-      toolName: 'mcp__cindy_helper__call_tool',
+      toolName: 'mcp__aibert_helper__call_tool',
       input: { name: 'get_task_digest', args: { session_id: 'dev::1' } },
     }),
     agentMeta: { replyToClientId: taskId },
@@ -794,7 +794,7 @@ it('suppresses taskProgress for pure send_to_session forwarding milestones', asy
     clientId: 'tu-forward',
     role: 'tool_use',
     content: JSON.stringify({
-      toolName: 'mcp__cindy_helper__call_tool',
+      toolName: 'mcp__aibert_helper__call_tool',
       input: { name: 'send_to_session', args: { session_id: 'target', message: 'check' } },
     }),
     agentMeta: { replyToClientId: taskId },

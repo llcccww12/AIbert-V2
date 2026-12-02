@@ -5,7 +5,7 @@
  * Type-only imports and no top-level side effects, so the Host can load it.
  */
 
-import type { BackgroundTaskSnapshot } from '@cindy/maker-core';
+import type { BackgroundTaskSnapshot } from '@aibert/maker-core';
 
 export interface SessionBackgroundTasksSource {
   listBackgroundTasks(): BackgroundTaskSnapshot[];

@@ -1,4 +1,4 @@
-import type { ModelFavoriteMutation, RemoteModelFavorite } from '@cindy/device-link';
+import type { ModelFavoriteMutation, RemoteModelFavorite } from '@aibert/device-link';
 import type { DataOwnerPushStamp } from './dataOwnerPush';
 export const FAVORITE_HOST_READY = 'model-favorites:host-ready';
 export const FAVORITE_HOST_REQUEST = 'model-favorites:host-request';

@@ -662,7 +662,7 @@ setInterval(() => {}, 1000);
     .get(worktreeRun.sessionId)?.dir;
   assert.ok(worktreeDir && worktreeDir !== baseRepo && (await fs.stat(worktreeDir)).isDirectory());
   assert.equal(execFileSync('git', ['-C', worktreeDir, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim()
-    .startsWith('cindy/sched-'), true);
+    .startsWith('aibert/sched-'), true);
   await invoke('delete', worktreePlan.id);
   const groupPlan = await invoke('create', { ...input, name: 'Host model group plan', modelGroup: 'fixture-group' });
   const groupFire = await invoke('run-now', groupPlan.id);

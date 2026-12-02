@@ -19,7 +19,7 @@ import { isLegacySimulatorListing, isSimulatorMigrationTarget, LEGACY_SIMULATOR_
 
 export type PluginPresentationOrigin = 'public' | 'organization' | 'local' | 'custom';
 export type PublicPublisherFilter = 'official' | 'community';
-export type PluginCatalogFilter = 'all' | PublicPublisherFilter | 'organization' | 'custom';
+export type PluginCatalogFilter = 'all' | 'public' | PublicPublisherFilter | 'organization' | 'custom';
 
 export function publicPublisherFilter(item: Pick<PluginMarketItem, 'scope' | 'sourceType' | 'publisherKind'>): PublicPublisherFilter | null {
   return item.sourceType === 'server' ? pluginCatalogPublisherGroup(item.scope, item.publisherKind) : null;
@@ -29,6 +29,7 @@ export function publicPublisherFilter(item: Pick<PluginMarketItem, 'scope' | 'so
 export function pluginPresentationAuthor(
   item: Pick<PluginMarketItem, 'scope' | 'sourceType' | 'publisherKind' | 'author'>,
 ): string | null {
+  if (ALBERT_DESKTOP_BRAND && item.sourceType === 'server') return null;
   return item.sourceType === 'server' && item.scope === 'public' && item.publisherKind !== 'official'
     ? null : item.author;
 }
@@ -37,6 +38,8 @@ export function pluginPresentationDescription({ description, ghostId }: Pick<Plu
   if (!description) return ghostId;
   if (!ALBERT_DESKTOP_BRAND) return description;
   return brandProductCopy(description
+    .replace(/支持\s*\$cindy-art\s*直接召唤/gi, '支持通过插件快捷指令调用')
+    .replace(/(?<!\S)\.cindy folder\b/gi, 'configuration folder')
     .replace(/^Cindy\s*内置的\s*|^Cindy(?:'s)?\s+built-in\s+/i, '')
     .replace(/在\s*Cindy\s*(?:中|里)/gi, `在 ${BRAND_NAME} 中`)
     .replace(/\bin Cindy\b/gi, `in ${BRAND_NAME}`));

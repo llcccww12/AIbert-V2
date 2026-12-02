@@ -7428,12 +7428,6 @@ const registerIpcHandlers = () => {
     if (!origin) throwIpcError('PRECONDITION_FAILED', `${BRAND_NAME} sign-in is unavailable`);
     await shell.openExternal(new URL('/console/resources/plugin-market', origin).href);
   });
-  ipcMain.handle('albert:mcp-catalog', async (event) => {
-    assertTrustedAppRendererEvent(event);
-    if (!canUseAlbertLogin() || !hasAlbertAuthorization()) return [];
-    const { listAlbertMcpConnectors } = await import('./albertMcpCatalog.js');
-    return listAlbertMcpConnectors();
-  });
   ipcMain.handle('albert-feedback:availability', (event) => {
     assertTrustedAppRendererEvent(event);
     return canUseAlbertLogin() && hasAlbertAuthorization() ? 'ready' : 'sign-in';

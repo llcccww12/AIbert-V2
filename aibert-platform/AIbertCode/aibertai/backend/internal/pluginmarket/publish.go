@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -84,14 +85,21 @@ func (m *market) adminPackage(w http.ResponseWriter, r *http.Request, publish bo
 		return
 	}
 	var existingID *string
+	departmentOnly := false
 	if index := slices.IndexFunc(plugins, func(p plugin) bool { return p.GhostID == pkg.ID }); index != -1 {
 		existingID = &plugins[index].ID
+		departmentOnly = len(plugins[index].AuthorizedGroups) > 0
 	}
-	web.JSON(r.Context(), w, http.StatusOK, map[string]any{
+	preview := map[string]any{
 		"ghostId": pkg.ID, "name": adminProductCopy(pkg.Name), "version": pkg.Version, "description": adminDescription(pkg.Description),
 		"author": pkg.Author, "releaseNotes": pkg.ReleaseNotes, "sha256": pkg.sha256, "sizeBytes": pkg.size,
-		"permissions": pkg.permissions, "existingPluginId": existingID,
-	})
+		"permissions": pkg.permissions, "existingPluginId": existingID, "departmentOnly": departmentOnly,
+	}
+	if pkg.icon != nil {
+		preview["iconDataUrl"] = "data:" + pkg.icon.MIMEType + ";base64," + base64.StdEncoding.EncodeToString(pkg.iconBytes)
+		preview["iconSha256"] = pkg.icon.SHA256
+	}
+	web.JSON(r.Context(), w, http.StatusOK, preview)
 }
 
 func sameMarketOrigin(origin, publicURL string) bool {
@@ -123,17 +131,12 @@ func (m *market) savePackage(w http.ResponseWriter, r *http.Request, pkg inspect
 	}
 	defer root.Close()
 	// Serialize the read-modify-publish transaction with the existing CLI publisher.
-	const lockName = ".publish-lock"
-	lock, err := root.OpenFile(lockName, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	unlock, err := lockCatalog(root)
 	if err != nil {
 		marketError(w, r, http.StatusServiceUnavailable, "PLUGIN_CATALOG_UNAVAILABLE")
 		return
 	}
-	defer root.Remove(lockName)
-	if err := lock.Close(); err != nil {
-		marketError(w, r, http.StatusServiceUnavailable, "PLUGIN_CATALOG_UNAVAILABLE")
-		return
-	}
+	defer unlock()
 	plugins, _, err := m.catalog()
 	if err != nil {
 		marketError(w, r, http.StatusServiceUnavailable, "PLUGIN_CATALOG_UNAVAILABLE")
@@ -150,6 +153,19 @@ func (m *market) savePackage(w http.ResponseWriter, r *http.Request, pkg inspect
 		CurrentRelease: release{ID: pkg.sha256, SHA256: pkg.sha256, SizeBytes: pkg.size, Version: pkg.Version,
 			PublishedAt: time.Now().UTC().Format(timestamp), Manifest: pkg.manifest, Icon: pkg.icon},
 	}
+	scope := r.FormValue("authorization")
+	if scope != "" {
+		var input authorizationInput
+		if err := json.Unmarshal([]byte(scope), &input); err != nil {
+			marketError(w, r, http.StatusBadRequest, "INVALID_PLUGIN_AUTHORIZATION")
+			return
+		}
+		groups, ok := m.authorization(w, r, input)
+		if !ok {
+			return
+		}
+		item.AuthorizedGroups = groups
+	}
 	index := slices.IndexFunc(plugins, func(p plugin) bool { return p.GhostID == pkg.ID })
 	if index != -1 {
 		if slices.ContainsFunc(plugins[index+1:], func(p plugin) bool { return p.GhostID == pkg.ID }) {
@@ -157,7 +173,12 @@ func (m *market) savePackage(w http.ResponseWriter, r *http.Request, pkg inspect
 			return
 		}
 		previous := plugins[index]
+		if scope != "" && !slices.Equal(item.AuthorizedGroups, previous.AuthorizedGroups) {
+			marketError(w, r, http.StatusConflict, "PLUGIN_AUTHORIZATION_CHANGED")
+			return
+		}
 		item.ID, item.Enabled = previous.ID, previous.Enabled
+		item.AuthorizedGroups = previous.AuthorizedGroups
 		item.PublisherKind, item.DisplayAuthor, item.RecommendationRank = previous.PublisherKind, previous.DisplayAuthor, previous.RecommendationRank
 		old := previous.CurrentRelease
 		if old.SHA256 == pkg.sha256 {
@@ -186,7 +207,20 @@ func (m *market) savePackage(w http.ResponseWriter, r *http.Request, pkg inspect
 	})
 }
 
-func publishPackage(root *os.Root, stage string, pkg inspectedPackage, file io.ReadSeeker, plugins []plugin) error {
+func lockCatalog(root *os.Root) (func(), error) {
+	const name = ".publish-lock"
+	lock, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return nil, err
+	}
+	if err := lock.Close(); err != nil {
+		root.Remove(name)
+		return nil, err
+	}
+	return func() { root.Remove(name) }, nil
+}
+
+func writeCatalog(root *os.Root, stage string, plugins []plugin) error {
 	catalog, err := json.Marshal(plugins)
 	if err != nil {
 		return err
@@ -194,6 +228,13 @@ func publishPackage(root *os.Root, stage string, pkg inspectedPackage, file io.R
 	if len(catalog) > maxCatalogBytes {
 		return errors.New("plugin catalog exceeds storage limit")
 	}
+	if err := root.WriteFile(stage, catalog, 0600); err != nil {
+		return err
+	}
+	return root.Rename(stage, "catalog.json")
+}
+
+func publishPackage(root *os.Root, stage string, pkg inspectedPackage, file io.ReadSeeker, plugins []plugin) error {
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
 		return err
 	}
@@ -206,10 +247,7 @@ func publishPackage(root *os.Root, stage string, pkg inspectedPackage, file io.R
 			return err
 		}
 	}
-	if err := root.WriteFile(stage, catalog, 0600); err != nil {
-		return err
-	}
-	return root.Rename(stage, "catalog.json")
+	return writeCatalog(root, stage, plugins)
 }
 
 func storeObject(root *os.Root, stage, name, digest string, size int64, contents io.Reader) error {

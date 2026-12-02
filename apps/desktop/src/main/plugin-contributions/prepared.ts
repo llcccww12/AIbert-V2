@@ -20,6 +20,7 @@ import { getAuthState, getActiveAuthRealm } from '../authManager.js';
 import { getGhostManager } from '../plugin-runtime/index.js';
 import { snapshotInstalledGhostPackage } from '../plugin-runtime/exportGhostPackage.js';
 import { PluginMarketLedger } from '../plugin-market/ledger.js';
+import { privatePluginMarket } from '../plugin-market/endpoint.js';
 import { onQuit } from '../lifecycle.js';
 import { throwIpcError } from '../utils/ipcValidate.js';
 
@@ -30,6 +31,9 @@ export function contributionAccountKey(): string {
 }
 
 export function contributionOwnerKey(): string {
+  if (privatePluginMarket) {
+    throwIpcError('PERMISSION_DENIED', 'Publish enterprise plugins in the authenticated administrator console');
+  }
   const state = getAuthState();
   if (
     isAppSessionBoundaryPending() ||

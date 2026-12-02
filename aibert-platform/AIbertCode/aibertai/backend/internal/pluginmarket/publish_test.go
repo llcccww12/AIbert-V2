@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"mime/multipart"
@@ -32,7 +33,7 @@ func TestPublishReviewedArchive(t *testing.T) {
 			next.ServeHTTP(w, r)
 		})
 	})
-	if err := Register(router, admin, dir, origin, func(next http.Handler) http.Handler { return next }); err != nil {
+	if err := Register(router, admin, dir, origin, func(next http.Handler) http.Handler { return next }, nil); err != nil {
 		t.Fatal(err)
 	}
 	router.Mount("/api/admin/v1", admin)
@@ -64,15 +65,24 @@ func TestPublishReviewedArchive(t *testing.T) {
 		}
 		return w
 	}
-	archive := func(version, source string) ([]byte, string) {
+	archive := func(version, source string, includeIcon ...bool) ([]byte, string) {
 		t.Helper()
 		var buf bytes.Buffer
 		zipWriter := zip.NewWriter(&buf)
-		for name, text := range map[string]string{
+		entries := map[string]string{
 			"main.js": source,
 			"ghost.json": `{"schemaVersion":3,"minCindyVersion":"0.1.64","id":"example-tool","name":"Example Tool","version":"` + version +
 				`","description":"Cindy 内置的 Example Tool for Cindy (cindy-github, Cindy.begin, https://cindy.app/Cindy)","author":"Original Vendor","entry":"main.js","releaseNotes":"Latest improvements"}`,
-		} {
+		}
+		if len(includeIcon) != 0 && includeIcon[0] {
+			picture, err := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3uQAAAAASUVORK5CYII=")
+			if err != nil {
+				t.Fatal(err)
+			}
+			entries["icon.png"] = string(picture)
+			entries["ghost.json"] = strings.TrimSuffix(entries["ghost.json"], "}") + `,"icon":"icon.png"}`
+		}
+		for name, text := range entries {
 			file, err := zipWriter.Create(name)
 			if err != nil {
 				t.Fatal(err)
@@ -94,6 +104,7 @@ func TestPublishReviewedArchive(t *testing.T) {
 	preview := request(content, "", "/preview", "admin", origin, http.StatusOK)
 	var reviewed struct {
 		GhostID, Name, Author, Description, Version, ReleaseNotes, SHA256 string
+		IconDataURL, IconSHA256                                           string
 		SizeBytes                                                         int
 	}
 	if err := json.Unmarshal(preview.Body.Bytes(), &reviewed); err != nil || reviewed.GhostID != "example-tool" ||
@@ -102,6 +113,22 @@ func TestPublishReviewedArchive(t *testing.T) {
 		reviewed.SHA256 != digest || reviewed.SizeBytes != len(content) {
 		t.Fatalf("preview must be derived from the submitted package: %s", preview.Body)
 	}
+	if reviewed.IconDataURL != "" || reviewed.IconSHA256 != "" {
+		t.Fatal("preview must leave the icon empty when the package has no image")
+	}
+	withIcon, _ := archive("1.0.0", "export default {}", true)
+	iconPreview := request(withIcon, "", "/preview", "admin", origin, http.StatusOK)
+	var reviewedIcon struct{ IconDataURL, IconSHA256 string }
+	if err := json.Unmarshal(iconPreview.Body.Bytes(), &reviewedIcon); err != nil {
+		t.Fatal(err)
+	}
+	mime, encoded, ok := strings.Cut(reviewedIcon.IconDataURL, ";base64,")
+	image, err := base64.StdEncoding.DecodeString(encoded)
+	imageHash := sha256.Sum256(image)
+	if !ok || mime != "data:image/png" || err != nil || len(image) == 0 || reviewedIcon.IconSHA256 != hex.EncodeToString(imageHash[:]) {
+		t.Fatalf("preview must return the validated icon from the submitted archive")
+	}
+
 	request(content, "other-digest", "", "admin", origin, http.StatusBadRequest)
 	if _, err := os.Stat(filepath.Join(dir, "catalog.json")); !os.IsNotExist(err) {
 		t.Fatal("preview or a mismatched digest must not publish anything")

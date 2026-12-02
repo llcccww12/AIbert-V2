@@ -8,11 +8,14 @@ import path from 'node:path';
 import { canonicalManagedSkillCommandName } from '@aibert/maker-shared';
 import type { AgentSkillCommand } from '@aibert/maker-core';
 import {
+  AIBERT_DOC_SKILL_NAME,
   CINDY_LEARN_NAME,
   CINDY_SKILL_CREATOR_NAME,
   CINDY_BUILT_IN_SKILL_NAMES,
   CINDY_PLUGIN_CREATOR_NAME,
   CINDY_THEME_CREATOR_NAME,
+  canonicalBuiltInSkillName,
+  legacyBuiltInSkillName,
 } from '../../shared/builtInSkillIdentity';
 import { withSkillMutation } from '../skillhub/sharedMutationLease';
 import { atomicWriteFileSync, readAtomicFileSync } from '../utils/atomicWriteFile';
@@ -36,6 +39,7 @@ export const BUILT_IN_SKILLS_BUNDLE_VERSION_BASE = 108;
 export const BUILT_IN_SKILLS_VERSION_RECORDS_DIRECTORY = '_versions';
 const PLUGIN_CREATOR_FIRST_BUNDLE_VERSION = 13;
 const THEME_CREATOR_FIRST_BUNDLE_VERSION = 113;
+const AIBERT_DOC_FIRST_BUNDLE_VERSION = 265;
 
 export interface BuiltInSkillDescriptor {
   name: string;
@@ -109,16 +113,33 @@ interface PublishedMaterializationManifest extends MaterializationManifest {
   activeBundle: string;
 }
 
-/** Releases before each creator legitimately omit that Skill. */
+function legacySkillDescriptor(descriptor: BuiltInSkillDescriptor): BuiltInSkillDescriptor {
+  const name = legacyBuiltInSkillName(descriptor.name);
+  if (name === descriptor.name) return descriptor;
+  return {
+    name,
+    absolutePath: path.join(path.dirname(descriptor.absolutePath), name),
+    nativeClaudePath: path.join(path.dirname(descriptor.nativeClaudePath), name),
+  };
+}
+
+/** Earlier releases can use legacy names or omit Skills they had not shipped. */
 function committedSkillDescriptors(
   descriptors: BuiltInSkillDescriptor[],
   manifest: MaterializationManifest,
 ): BuiltInSkillDescriptor[] {
-  return descriptors.filter((descriptor) => !(
-    (descriptor.name === CINDY_PLUGIN_CREATOR_NAME
+  return descriptors.map((descriptor) => {
+    const { name } = descriptor;
+    const legacy = legacySkillDescriptor(descriptor);
+    return !Object.hasOwn(manifest.fingerprints, name) && Object.hasOwn(manifest.fingerprints, legacy.name)
+      ? legacy : descriptor;
+  }).filter((descriptor) => !(
+    (canonicalBuiltInSkillName(descriptor.name) === CINDY_PLUGIN_CREATOR_NAME
       && manifest.bundleVersion < PLUGIN_CREATOR_FIRST_BUNDLE_VERSION
-      || descriptor.name === CINDY_THEME_CREATOR_NAME
-      && manifest.bundleVersion < THEME_CREATOR_FIRST_BUNDLE_VERSION)
+      || canonicalBuiltInSkillName(descriptor.name) === CINDY_THEME_CREATOR_NAME
+      && manifest.bundleVersion < THEME_CREATOR_FIRST_BUNDLE_VERSION
+      || canonicalBuiltInSkillName(descriptor.name) === AIBERT_DOC_SKILL_NAME
+      && manifest.bundleVersion < AIBERT_DOC_FIRST_BUNDLE_VERSION)
     && !Object.prototype.hasOwnProperty.call(manifest.fingerprints, descriptor.name)
   ));
 }
@@ -588,8 +609,10 @@ async function isCindyManagedSystemSkillTarget(
       ...(appDataDir ? [sharedBuiltInSkillsRoot(appDataDir)] : []),
     ];
     for (const root of managedRoots) {
-      if (samePath(target, path.join(root, descriptor.name))) return true;
-      if (samePath(target, path.join(root, ACTIVE_BUNDLE_LINK, descriptor.name))) return true;
+      const name = path.basename(target);
+      const sameSkill = canonicalBuiltInSkillName(name) === canonicalBuiltInSkillName(descriptor.name);
+      if (sameSkill && samePath(target, path.join(root, name))) return true;
+      if (sameSkill && samePath(target, path.join(root, ACTIVE_BUNDLE_LINK, name))) return true;
       const relative = path.relative(
         realPathOrNormalized(path.join(root, VERSIONS_DIRECTORY)),
         realPathOrNormalized(target),
@@ -598,27 +621,27 @@ async function isCindyManagedSystemSkillTarget(
       if (
         segments.length === 2 &&
         validActiveBundle(segments[0]) &&
-        segments[1] === descriptor.name
+        canonicalBuiltInSkillName(segments[1]) === canonicalBuiltInSkillName(descriptor.name)
       ) return true;
     }
 
     const targetRoot = path.dirname(target);
     if (
-      path.basename(target) !== descriptor.name ||
+      canonicalBuiltInSkillName(path.basename(target)) !== canonicalBuiltInSkillName(descriptor.name) ||
       path.basename(targetRoot) !== 'system-skills'
     ) {
       return false;
     }
 
     // Migrate links created by the first implementation even after their old
-    // profile directory was deleted. The exact appData child + Cindy profile
+    // profile directory was deleted. The exact appData child + product profile
     // shape is deliberately narrower than an arbitrary `system-skills` link.
     if (appDataDir) {
       const profileDir = path.dirname(targetRoot);
       const profileName = path.basename(profileDir);
       if (
         samePath(path.dirname(profileDir), appDataDir) &&
-        /^Cindy(?:Global|Dev)?(?:[-.][A-Za-z0-9._-]+)?$/.test(profileName)
+        /^(?:AIbert|Cindy)(?:Global|Dev)?(?:[-.][A-Za-z0-9._-]+)?$/.test(profileName)
       ) return true;
     }
 
@@ -897,7 +920,10 @@ export async function migrateBuiltInGlobalSkillLinks(options: {
   const home = options.homeDir ?? os.homedir();
   // Descriptors here identify legacy targets, not official identity.
   const root = options.appDataDir ? sharedBuiltInSkillsRoot(options.appDataDir) : builtInSkillsRoot(options.userDataDir);
-  for (const descriptor of stableBuiltInSkillDescriptors(root, options.userDataDir)) {
+  const descriptors = stableBuiltInSkillDescriptors(root, options.userDataDir);
+  for (const descriptor of [...descriptors, ...descriptors.map(legacySkillDescriptor).filter(
+    (legacy, index) => legacy !== descriptors[index],
+  )]) {
     const shared = path.join(home, '.agents', 'skills', descriptor.name);
     const sharedManaged = await isCindyManagedSystemSkillTarget(shared, descriptor, options.userDataDir, options.appDataDir);
     for (const entry of [path.join(home, '.claude', 'skills', descriptor.name),
@@ -1039,7 +1065,7 @@ async function removeInactiveBuiltInProjections(
       });
       if (
         (!resolvedTarget && sharedPaths.has(lexicalTarget))
-        || (allowedRoots.length === 0 && lexicallyPointsIntoActive)
+        || (lexicallyPointsIntoActive && !pointsIntoAllowedBundle)
         || (
           relative !== ''
           && relative !== '..'
@@ -1124,7 +1150,8 @@ export async function prepareBuiltInSkills(
     throw new Error(`invalid built-in Skill bundle version: ${bundleVersion}`);
   }
   const mutate = options.withSharedMutation ?? withSkillMutation;
-  const locked = await mutate(BUILT_IN_SKILL_NAMES, async () => {
+  const skillLocks = [...new Set([...BUILT_IN_SKILL_NAMES, ...BUILT_IN_SKILL_NAMES.map(legacyBuiltInSkillName)])];
+  const locked = await mutate(skillLocks, async () => {
     await fsp.mkdir(root, { recursive: true });
     const homeDir = options.homeDir ?? os.homedir();
     const stableDescriptors = stableBuiltInSkillDescriptors(root, options.userDataDir);
@@ -1193,8 +1220,8 @@ export async function prepareBuiltInSkills(
     }
     // Re-read after pointer recovery: committed bytes and the active projection
     // are separate facts, even when they normally resolve to the same directory.
-    const installedFingerprints = await readSkillFingerprints(descriptors);
     const existingDescriptors = committedSkillDescriptors(descriptors, manifest);
+    const installedFingerprints = await readSkillFingerprints(existingDescriptors);
     projectionSafe = !isEmptyManifest(manifest) && committedBundleVerified && existingDescriptors.every((descriptor) => (
       typeof manifest.fingerprints[descriptor.name] === 'string'
       && installedFingerprints.get(descriptor.name) === manifest.fingerprints[descriptor.name]
@@ -1250,7 +1277,7 @@ export async function prepareBuiltInSkills(
       const outcomes = await Promise.all(descriptors.slice(offset, offset + 4).map(async (descriptor): Promise<
         { plan: (typeof plans)[number] } | { warning: string }
       > => {
-        const directoryName = descriptor.name.replace(/^cindy-/, '');
+        const directoryName = descriptor.name.replace(/^aibert-/, '');
         const source = path.join(options.bundledRoot, bundledDirectories.has(directoryName) ? directoryName : descriptor.name);
         try {
           if (!(await fsp.stat(path.join(source, 'SKILL.md')).catch(() => null))?.isFile()) {
@@ -1335,6 +1362,9 @@ export async function prepareBuiltInSkills(
       await switchActiveBundle(root, activeBundle, options.replaceDirectoryEntryAtomically);
       changed = true;
       projectionSafe = true;
+      const legacy = existingDescriptors.filter(item => item.name !== canonicalBuiltInSkillName(item.name));
+      const retired = await removeInactiveBuiltInProjections(root, legacy, homeDir, stableDescriptors);
+      warnings.push(...retired.warnings);
     } catch (error) {
       await fsp.rm(pending, { recursive: true, force: true }).catch(() => undefined);
       let manifestRestored = true;

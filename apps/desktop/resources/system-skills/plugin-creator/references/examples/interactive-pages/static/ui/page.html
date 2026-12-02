@@ -47,6 +47,6 @@ form.onsubmit = async event => {
   finally { button.disabled = false; }
 };
 try { await app.connect(); theme(app.getHostContext() ?? {}); button.disabled = false; }
-catch { status.textContent = '无法连接，请检查 Cindy 版本。'; }
+catch { status.textContent = '无法连接，请检查 AIbert 版本。'; }
 </script>
 </html>

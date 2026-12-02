@@ -3,11 +3,14 @@ package skill
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"aibertai.local/backend/internal/resource"
 )
@@ -60,6 +63,43 @@ func TestServePackageWithoutStore(t *testing.T) {
 	}
 }
 
+func TestPreviewBoundsTextAndKeepsVerbatimContent(t *testing.T) {
+	body := strings.Repeat("x", maxPreviewText-1) + "文末"
+	p, err := Parse(archive(map[string]string{
+		"review/SKILL.md":               manifest,
+		"review/references/content.txt": body,
+		"review/example.bin":            "a\x00b",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := NewService(nil, memoryStorage{"review.zip": p.Bytes})
+	object := resource.Object{"id": "review", "revision": float64(2), "package_s3_key": "review.zip", "package_sha256": p.SHA, "package_size_bytes": float64(len(p.Bytes))}
+	for _, tc := range []struct {
+		name string
+		code int
+	}{
+		{"references/content.txt", http.StatusOK},
+		{"example.bin", http.StatusBadRequest},
+		{"../references/content.txt", http.StatusNotFound},
+	} {
+		w := httptest.NewRecorder()
+		s.ServePreview(w, httptest.NewRequest(http.MethodGet, "/preview?version=2&path="+tc.name, nil), object)
+		if w.Code != tc.code {
+			t.Fatalf("%s: %d %s", tc.name, w.Code, w.Body.String())
+		}
+		if w.Code != http.StatusOK {
+			continue
+		}
+		var got previewFile
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
+		if got.Content == nil || !utf8.ValidString(*got.Content) || *got.Content != body[:maxPreviewText-1] || !got.Truncated {
+			t.Fatal("长文本预览应在 UTF-8 边界截断")
+		}
+	}
+}
 func TestEditDescription(t *testing.T) {
 	p, err := Parse(archive(map[string]string{"SKILL.md": manifest, "scripts/check.sh": "echo ok"}))
 	if err != nil {

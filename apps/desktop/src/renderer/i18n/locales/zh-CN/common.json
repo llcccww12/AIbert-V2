@@ -8729,11 +8729,15 @@
       },
       "market": {
         "publisherKind": {
+          "enterprise": "企业",
+          "personal": "个人",
           "official": "官方",
           "community": "社区"
         },
         "communityDisclaimer": "此插件由社区作者开发和维护，AIbert 已审核该版本，但无法保证插件在所有使用场景下都安全。",
         "publisherDescription": {
+          "enterprise": "由本公司分发。安装和使用仍须满足相应权限。",
+          "personal": "由当前账号自行安装或创建。",
           "official": "由 AIbert 官方发布和维护",
           "community": "由社区开发者发布和维护",
           "team": "由当前组织共享给有权限的成员",
@@ -8896,6 +8900,7 @@
         "backToGlobal": "返回全局"
       },
       "scopePicker": {
+        "allProjects": "所有项目",
         "global": "全局(默认)",
         "ariaLabel": "选择插件启用范围",
         "browse": "选择其它目录…",
@@ -10010,13 +10015,6 @@
     "mcp": {
       "title": "外部工具",
       "subtitle": "接入你自己的远程 MCP 服务器。HTTP / Streamable HTTP 服务器 Claude 和 Codex 均可调用；SSE 仅支持 Claude。",
-      "enterprise": {
-        "title": "企业 MCP",
-        "description": "从当前登录的服务器获取可用工具。添加时使用有 MCP 调用权限的 API 密钥。",
-        "authorizationRequired": "请先在服务器授权",
-        "empty": "当前账号没有可用的企业 MCP 工具。",
-        "unavailable": "暂时无法读取企业 MCP 工具。"
-      },
       "cancel": "取消",
       "save": "保存",
       "editAria": "编辑",
@@ -11753,6 +11751,7 @@
     "linuxInstallation": {
       "title": "当前安装无法自行更新",
       "description": "请使用对应的包管理器，或参考 Linux 用户目录安装指南。受管理的安装可能需要补齐工具或恢复写入权限。AIbert 和已下载的更新均已保留。",
+      "privateDescription": "请使用此安装对应的软件包管理器更新 AIbert。已下载的更新会保留。",
       "guide": "打开 Linux 指南",
       "retry": "重新检查",
       "later": "稍后"
@@ -20514,8 +20513,10 @@
         "organization": "组织",
         "mine": "我管理的"
       },
+      "enterpriseBrowse": "查看全部企业技能",
       "enterpriseRefresh": "刷新目录",
       "enterpriseTab": "企业技能",
+      "personalTab": "个人技能",
       "enterpriseDescription": "浏览企业授权的技能，或管理本机已安装的技能。",
       "enterpriseSignIn": "登录企业服务器后即可查看分配给你的技能。",
       "enterpriseEmpty": "当前账号还没有获授权的技能，请联系管理员。",
@@ -20548,6 +20549,9 @@
       },
       "pluginCreator": {
         "description": "创建、修改、调试和打包 AIbert 插件，也可按需发布。"
+      },
+      "aibertDoc": {
+        "description": "查找和学习技能，了解技能包与插件包的格式、校验及企业后台上传流程。"
       },
       "themeCreator": {
         "description": "制作并验证 AIbert 的配色、素材和外观设置。"

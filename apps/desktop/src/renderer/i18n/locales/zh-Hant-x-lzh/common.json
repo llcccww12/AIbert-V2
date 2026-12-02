@@ -8712,11 +8712,15 @@
       },
       "market": {
         "publisherKind": {
+          "enterprise": "企業",
+          "personal": "個人",
           "official": "官設",
           "community": "社群"
         },
         "communityDisclaimer": "此法器由社群作者開發與維護，AIbert 已審核此版本，但無法保證其在所有使用情境下皆安全。",
         "publisherDescription": {
+          "enterprise": "由公司分發。安裝與使用須具相應權限。",
+          "personal": "由目前帳號自行安裝或創製。",
           "official": "AIbert 官方所製，發布維護",
           "community": "社群開發者所製，發布維護",
           "team": "本組織共享於獲准成員",
@@ -8878,6 +8882,7 @@
         "backToGlobal": "歸全域"
       },
       "scopePicker": {
+        "allProjects": "所有專案",
         "global": "全域(常例)",
         "ariaLabel": "擇法器生效之範圍",
         "browse": "另擇目錄…",
@@ -11728,6 +11733,7 @@
     "linuxInstallation": {
       "title": "此安裝不能自更",
       "description": "請用對應之套件管理器，或參 Linux 使用者目錄安裝指南。受管之安裝或須補齊工具、復其寫入權柄。AIbert 與已下載之更新皆存。",
+      "privateDescription": "請用此安裝所用之套件管理器更新 AIbert。已下載之更新仍存。",
       "guide": "啟 Linux 指南",
       "retry": "再察",
       "later": "少待"

@@ -640,6 +640,7 @@ export const jaJP = {
       type: "種類",
       systemSkill: "システムスキル",
       userSkill: "ユーザースキル",
+      personalBadge: "個人",
       add: "スキルを追加",
       dialogTitle: "スキルを追加",
       editDialogTitle: "スキルを編集",
@@ -656,6 +657,7 @@ export const jaJP = {
       packageOptionalHint:
         "スキル内容を更新する場合は、新しい ZIP パッケージをアップロードしてください。",
       packageParsing: "スキルパッケージを検査しています…",
+      packageFiles: "パッケージファイル（{{count}}）",
       packageSummary: "{{count}} ファイル · 展開後 {{size}}",
       packageErrors: {
         fileTooLarge: "スキルパッケージは 500 MiB 以下にしてください。",
@@ -685,7 +687,7 @@ export const jaJP = {
         configureStep: "一括設定",
         archives: "ZIPファイルを選択",
         archivesHint:
-          "1つ以上のZIPを選択できます。各アーカイブからSKILL.mdを再帰検索します。",
+          "ZIP パッケージまたは単独の SKILL.md を選択できます。ZIP 内のスキルのエントリを検索します。",
         directory: "フォルダーを選択",
         directoryHint:
           "ディレクトリを選択すると、ブラウザー内でSKILL.mdを再帰検索します。",
@@ -718,14 +720,6 @@ export const jaJP = {
       deleteDialogTitle: "スキルを削除しますか？",
       deleteDialogDescription:
         "「{{skill}}」を削除しますか？この操作は元に戻せません。",
-    },
-    tools: {
-      ...enUS.pages.tools,
-      saveToolSettings: "保存",
-      enableAllTools: "すべて有効化",
-      disableAllTools: "すべて無効化",
-      title: "コネクタ",
-      description: "クライアントが接続して利用する MCP サーバーを設定します。",
     },
     membersAndGroups: {
       creationResult: {

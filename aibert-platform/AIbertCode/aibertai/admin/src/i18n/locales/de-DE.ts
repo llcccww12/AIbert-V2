@@ -659,6 +659,7 @@ export const deDE = {
       type: "Typ",
       systemSkill: "Systemfähigkeiten",
       userSkill: "Benutzerfähigkeiten",
+      personalBadge: "Persönlich",
       add: "Fähigkeit hinzufügen",
       dialogTitle: "Fähigkeit hinzufügen",
       editDialogTitle: "Fähigkeit bearbeiten",
@@ -674,6 +675,7 @@ export const deDE = {
       packageOptionalHint:
         "Laden Sie nur zum Ersetzen des Inhalts ein neues ZIP-Paket hoch.",
       packageParsing: "Fähigkeitspaket wird geprüft…",
+      packageFiles: "Paketdateien ({{count}})",
       packageSummary: "{{count}} Dateien · entpackt {{size}}",
       packageErrors: {
         fileTooLarge: "Das Fähigkeitspaket darf höchstens 500 MiB groß sein.",
@@ -703,7 +705,7 @@ export const deDE = {
         configureStep: "Konfigurieren",
         archives: "ZIP-Dateien auswählen",
         archivesHint:
-          "Wählen Sie eine oder mehrere ZIP-Dateien. Jedes Archiv wird rekursiv nach SKILL.md durchsucht.",
+          "ZIP-Pakete oder einzelne SKILL.md-Dateien auswählen. ZIP-Pakete werden nach Skill-Einstiegsdateien durchsucht.",
         directory: "Ordner auswählen",
         directoryHint:
           "Wählen Sie ein Verzeichnis, das im Browser rekursiv nach SKILL.md durchsucht wird.",
@@ -736,15 +738,6 @@ export const deDE = {
       deleteDialogTitle: "Fähigkeit löschen?",
       deleteDialogDescription:
         "„{{skill}}“ löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
-    },
-    tools: {
-      ...enUS.pages.tools,
-      saveToolSettings: "Speichern",
-      enableAllTools: "Alle aktivieren",
-      disableAllTools: "Alle deaktivieren",
-      title: "Konnektoren",
-      description:
-        "Konfigurieren Sie MCP-Server, die Clients verbinden und verwenden können.",
     },
     membersAndGroups: {
       creationResult: {

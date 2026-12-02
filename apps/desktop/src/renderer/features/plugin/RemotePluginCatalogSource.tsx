@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { pluginSourceWarningKey } from '@aibert/maker-shared/mcp-apps';
 import { getPluginToolUi } from '@aibert/plugin-protocol';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -768,7 +769,7 @@ export function RemotePluginCatalogSource({
     return !consumedToday.has(item.pluginId) && latest.installState !== 'installed' && latest.installState !== 'update-available';
   });
   const todayItems = selectPluginRecommendationBatch(todayCandidates, recommendationBatch);
-  const publicationSupported = snapshot?.communityPublication === true;
+  const publicationSupported = !ALBERT_DESKTOP_BRAND && snapshot?.communityPublication === true;
   const publishableGhosts = (snapshot?.ghosts ?? []).filter(installed =>
     installed.publishingSource?.kind === 'local' && !localPublishingUnavailableKey(
       installed, snapshot?.market.items.find(item => marketItemMatchesInstalledGhost(item, installed)),

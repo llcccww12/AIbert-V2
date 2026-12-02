@@ -173,7 +173,7 @@ describe('UpdateBanner relaunch entry', () => {
     expect(relaunchToUpdate).not.toHaveBeenCalled();
   });
 
-  it.each(['light', 'dark'])('offers the Linux guide without restarting in %s mode', async (theme) => {
+  it.each(['light', 'dark'])('keeps Linux update guidance within AIbert in %s mode', async (theme) => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     updateStatus.current.errorCode = 'linux_installation_unsupported';
     render(<UpdateBanner isCollapsed={false} />);
@@ -182,8 +182,9 @@ describe('UpdateBanner relaunch entry', () => {
     await waitFor(() => expect(screen.queryByText('update.linuxInstallation.title')).toBeNull());
     fireEvent.click(screen.getByRole('button', { name: 'update.banner.ariaExpanded' }));
     await screen.findByText('update.linuxInstallation.title');
-    fireEvent.click(screen.getByRole('button', { name: 'update.linuxInstallation.guide' }));
-    expect(openExternal).toHaveBeenCalledWith('https://github.com/makecindy/cindy/blob/main/docs/linux.md');
+    expect(screen.queryByRole('button', { name: 'update.linuxInstallation.guide' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'update.linuxInstallation.retry' })).toBeTruthy();
+    expect(openExternal).not.toHaveBeenCalled();
     expect(anyActivityBlockingRelaunch).not.toHaveBeenCalled();
     expect(relaunchToUpdate).not.toHaveBeenCalled();
     document.documentElement.classList.remove('dark');

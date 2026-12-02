@@ -76,7 +76,7 @@ test("model UI has translations in all supported locales", () => {
 })
 
 test("resource editors retain and save tags", async () => {
-  for (const page of ["models", "tools"]) {
+  for (const page of ["models", "skills"]) {
     const source = await readFile(
       new URL(`../src/pages/${page}-page.tsx`, import.meta.url),
       "utf8"
@@ -85,7 +85,7 @@ test("resource editors retain and save tags", async () => {
     assert.match(source, /tag_ids:/, `${page} does not save tags`)
     assert.match(
       source,
-      /\(.*\.tags \?\? \[\]\)\.map\(\(tag\) => tag\.id\)/,
+      /\(.*\.tags \?\? \[\]\)\.map\(\((\w+)\) => \1\.id\)/,
       `${page} does not restore tags`
     )
   }
@@ -100,7 +100,7 @@ test("resource cards show configured tag names", async () => {
   assert.match(summary, /pages\.skills\.noTags/)
 
   for (const [page, item] of [
-    ["tools", "server"],
+    ["skills", "skill"],
   ]) {
     const source = await readFile(
       new URL(`../src/pages/${page}-page.tsx`, import.meta.url),

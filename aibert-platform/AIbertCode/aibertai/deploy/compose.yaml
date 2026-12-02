@@ -97,8 +97,8 @@ services:
 
   admin:
     build:
-      context: ..
-      dockerfile: deploy/admin.Dockerfile
+      context: ../../../..
+      dockerfile: aibert-platform/AIbertCode/aibertai/deploy/admin.Dockerfile
     environment:
       AIBERTAI_DEV_BACKEND_URL: http://backend:8080
       ADMIN_LISTEN_HOST: 0.0.0.0

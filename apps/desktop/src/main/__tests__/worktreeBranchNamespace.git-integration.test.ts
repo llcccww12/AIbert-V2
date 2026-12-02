@@ -47,20 +47,20 @@ afterEach(() => {
 describe('managed Worktree branch namespace', () => {
   it('turns a real descendant ref collision into a reserved name', () => {
     const repo = makeRepo();
-    git(repo, 'branch', 'cindy/foo/bar');
+    git(repo, 'branch', 'aibert/foo/bar');
 
-    expect(() => git(repo, 'branch', 'cindy/foo')).toThrow();
+    expect(() => git(repo, 'branch', 'aibert/foo')).toThrow();
     const branches = git(repo, 'branch', '--format=%(refname:short)').split(/\r?\n/);
     expect(branches.map(getManagedWorktreeReservedName).filter(Boolean)).toContain('foo');
-    expect(() => git(repo, 'branch', 'cindy/foo-2')).not.toThrow();
+    expect(() => git(repo, 'branch', 'aibert/foo-2')).not.toThrow();
   });
 
-  it('detects a real namespace-root ref that blocks every cindy/* branch', () => {
+  it('detects a real namespace-root ref that blocks every aibert/* branch', () => {
     const repo = makeRepo();
-    git(repo, 'branch', 'cindy');
+    git(repo, 'branch', 'aibert');
 
-    expect(() => git(repo, 'branch', 'cindy/foo')).toThrow();
-    expect(blocksManagedWorktreeBranchNamespace('cindy')).toBe(true);
+    expect(() => git(repo, 'branch', 'aibert/foo')).toThrow();
+    expect(blocksManagedWorktreeBranchNamespace('aibert')).toBe(true);
   });
 
   it('keeps local origin/* branches distinct from origin tracking refs', () => {

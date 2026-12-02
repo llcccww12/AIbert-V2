@@ -35,7 +35,6 @@ import (
 	"aibertai.local/backend/internal/imagegen/xai"
 	"aibertai.local/backend/internal/imageproxy"
 	"aibertai.local/backend/internal/kb"
-	"aibertai.local/backend/internal/mcp"
 	"aibertai.local/backend/internal/model"
 	"aibertai.local/backend/internal/pluginmarket"
 	"aibertai.local/backend/internal/proxy"
@@ -72,7 +71,6 @@ type App struct {
 	relay           *relay.Service
 	endpoints       *endpoint.Service
 	feedback        *feedback.Service
-	connectors      *mcp.Service
 	knowledgeBases  *kb.Service
 	resourceImports *resourceimport.Service
 
@@ -160,7 +158,6 @@ func newApp(ctx context.Context, cfg config.Config, logger *slog.Logger, factory
 		relay:           handler.(*applicationHandler).relay,
 		endpoints:       handler.(*applicationHandler).endpoints,
 		feedback:        handler.(*applicationHandler).feedback,
-		connectors:      handler.(*applicationHandler).connectors,
 		knowledgeBases:  handler.(*applicationHandler).knowledgeBases,
 		resourceImports: handler.(*applicationHandler).resourceImports,
 
@@ -260,13 +257,12 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	videoService := videogen.NewService(pool, storage, charges, modelRepo).WithProxyResolver(settings).WithPublicURL(cfg.PublicURL)
 	store := resource.NewStore(pool)
 	skills := skill.NewService(store, storage)
-	connectors := mcp.NewService(store, cfg.PublicURL).WithStorage(storage).WithProxyResolver(settings).WithNetworkSettings(settings)
 	knowledgeBases := kb.NewService(store, models).WithStorage(storage).
 		WithDocumentVision(settings.DocumentVision).WithReranker(settings.Reranker)
 	settings.WithEmbeddingDefaultCheck(knowledgeBases.ValidateEmbeddingDefault)
 
 	models.WithEmbeddingChangeHook(knowledgeBases.SyncEmbeddingModels)
-	resources := agentconfig.NewResources(store, connectors, skills)
+	resources := agentconfig.NewResources(store, cfg.PublicURL, skills)
 
 	admin := chi.NewRouter()
 	admin.Use(identities.RequireAdmin)
@@ -292,11 +288,10 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	keys.RegisterAdmin(admin)
 	models.RegisterAdmin(admin)
 	store.RegisterAdmin(admin)
-	store.RegisterGrants(admin, map[string]*resource.CRUD{"skill": skills.CRUD, "connector": connectors.Connectors, "kb": knowledgeBases.CRUD})
+	store.RegisterGrants(admin, map[string]*resource.CRUD{"skill": skills.CRUD, "kb": knowledgeBases.CRUD})
 	resourceImports := resourceimport.NewService(pool, storage)
 	resourceImports.RegisterAdmin(admin)
 	skills.RegisterAdmin(admin)
-	connectors.RegisterAdmin(admin)
 	knowledgeBases.RegisterAdmin(admin)
 	feedbacks.RegisterAdmin(admin)
 	sessions.RegisterAdmin(admin)
@@ -326,9 +321,8 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	models.RegisterAgent(agent)
 	skills.RegisterAgent(agent)
 	knowledgeBases.RegisterAgent(agent)
-	store.RegisterSharing(agent, map[string]resource.Shareable{"model": modelRepo, "skill": skills.CRUD, "connector": connectors.Connectors, "kb": knowledgeBases.CRUD})
+	store.RegisterSharing(agent, map[string]resource.Shareable{"model": modelRepo, "skill": skills.CRUD, "kb": knowledgeBases.CRUD})
 	settings.RegisterAgent(agent)
-	connectors.RegisterAgent(agent)
 	resources.RegisterAgent(agent)
 	charges.RegisterAgent(agent)
 	feedbacks.RegisterAgent(agent)
@@ -350,7 +344,7 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 	router.NotFound(web.NotFound)
 	router.MethodNotAllowed(web.MethodNotAllowed)
 	desktoprelease.Register(router, cfg.DesktopReleaseDir)
-	if err := pluginmarket.Register(router, admin, cfg.PluginMarketDir, cfg.PublicURL, identities.RequireAgent); err != nil {
+	if err := pluginmarket.Register(router, admin, cfg.PluginMarketDir, cfg.PublicURL, identities.RequireAgent, pool); err != nil {
 		return nil, fmt.Errorf("初始化插件市场: %w", err)
 	}
 	designs.RegisterCatalog(router, identities.RequireAgent)
@@ -364,7 +358,6 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 		WithSessionResolver(sessionResolver).
 		WithInputs(imageUploader{inputs: imageInputs}).WithOutputs(imageOutputs).Register(router)
 	videoproxy.New(modelResolver{service: models}, keys, sessionResolver, videoService).Register(router)
-	connectors.WithSessionResolver(sessionResolver).RegisterGateway(router, keys, toolBilling{service: charges})
 	knowledgeBases.RegisterMCP(router, keys)
 	var runtimeRelay *relay.Service
 	if cfg.RuntimeRelay {
@@ -397,7 +390,6 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 		})
 	}
 	router.Get("/.well-known/oauth-authorization-server", identities.OAuthMetadata)
-	router.Get("/oauth/connectors/{id}/callback", connectors.Callback)
 	router.Mount("/oauth", identities.OAuthRouter())
 	auth := audits.Middleware(func(r *http.Request) audit.Actor {
 		switch r.URL.Path {
@@ -413,7 +405,7 @@ func newApplicationHandlerWithMembers(ctx context.Context, logger *slog.Logger, 
 		}
 	})(identities.AuthRouter())
 	router.Mount("/", httpapi.New(logger, readiness{pool: pool, storage: storage, endpoints: endpoints}, admin, agent, auth))
-	return &applicationHandler{Handler: router, sessions: sessions, billing: charges, proxy: modelProxy, images: imageService, videos: videoService, inputs: imageInputs, endpoints: endpoints, relay: runtimeRelay, runtimeKeys: keys, feedback: feedbacks, connectors: connectors, knowledgeBases: knowledgeBases, resourceImports: resourceImports, audits: audits}, nil
+	return &applicationHandler{Handler: router, sessions: sessions, billing: charges, proxy: modelProxy, images: imageService, videos: videoService, inputs: imageInputs, endpoints: endpoints, relay: runtimeRelay, runtimeKeys: keys, feedback: feedbacks, knowledgeBases: knowledgeBases, resourceImports: resourceImports, audits: audits}, nil
 }
 
 type sessionAdapter struct{ service *sessionreporting.Service }
@@ -486,13 +478,6 @@ func (a *App) Run(ctx context.Context) error {
 			}
 		}
 	}()
-	connectorsDone := make(chan struct{})
-	go func() {
-		defer close(connectorsDone)
-		if a.connectors != nil {
-			a.connectors.Run(workerCtx)
-		}
-	}()
 	knowledgeDone := make(chan struct{})
 	go func() {
 		defer close(knowledgeDone)
@@ -534,7 +519,6 @@ func (a *App) Run(ctx context.Context) error {
 		<-workerDone
 		<-sessionsDone
 		<-relayDone
-		<-connectorsDone
 		<-knowledgeDone
 		<-observeDone
 		<-imageDone

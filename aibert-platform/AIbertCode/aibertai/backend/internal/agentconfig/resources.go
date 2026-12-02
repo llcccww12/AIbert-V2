@@ -23,15 +23,16 @@ import (
 )
 
 type Resources struct {
-	store  *resource.Store
-	mcp    *mcp.Service
-	skills *skill.Service
+	store     *resource.Store
+	publicURL string
+	mcp       *mcp.Service
+	skills    *skill.Service
 }
 
 const knowledgeBaseConnectorID = "c7b5d0e2-4a1f-4f3e-9b2a-0d6e8c5f1a73"
 
-func NewResources(store *resource.Store, m *mcp.Service, s *skill.Service) *Resources {
-	return &Resources{store: store, mcp: m, skills: s}
+func NewResources(store *resource.Store, publicURL string, skills *skill.Service) *Resources {
+	return &Resources{store: store, publicURL: publicURL, skills: skills}
 }
 
 type catalog struct {
@@ -61,6 +62,9 @@ func (r *Resources) loadSelected(ctx context.Context, q resource.Queryer, user, 
 			return queries.CatalogSkills(ctx, sqlc.CatalogSkillsParams{AllResources: all, ResourceIds: ids})
 		}},
 		{"connectors", &c.connectors, func(ctx context.Context) ([][]byte, error) {
+			if r.mcp == nil {
+				return nil, nil
+			}
 			return queries.CatalogConnectors(ctx, sqlc.CatalogConnectorsParams{AllResources: all, ResourceIds: ids})
 		}},
 	}
@@ -190,7 +194,7 @@ func (r *Resources) knowledgeBaseConnectorDTO(o resource.Object) resource.Object
 		"tools":                tools,
 		"tools_version":        resource.Hash(tools),
 		"mcp_gateway": resource.Object{
-			"url":            r.mcp.PublicURL + "/mcp/kb",
+			"url":            r.publicURL + "/mcp/kb",
 			"transport":      "streamable_http",
 			"authentication": "api_key",
 			"required_scope": "mcp:invoke",
@@ -394,14 +398,15 @@ func (r *Resources) transaction(ctx context.Context) (pgx.Tx, error) {
 	return r.store.Pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
 }
 func (r *Resources) RegisterAgent(router chi.Router) {
-	for _, kind := range []string{"skills", "connectors"} {
-		router.Get("/"+kind, func(w http.ResponseWriter, req *http.Request) { r.getList(w, req, kind) })
-		router.Get("/"+kind+"/tags", func(w http.ResponseWriter, req *http.Request) { r.getTags(w, req, kind) })
-	}
+	router.Get("/skills", func(w http.ResponseWriter, req *http.Request) { r.getList(w, req, "skills") })
+	router.Get("/skills/tags", func(w http.ResponseWriter, req *http.Request) { r.getTags(w, req, "skills") })
 	router.Post("/resources/resolve", r.resolve)
 	router.Post("/skills/catalog-entries", r.skillEntries)
 	router.Get("/skills/{id}/content", func(w http.ResponseWriter, req *http.Request) {
 		r.serveSkill(w, req, r.skills.ServeManifest)
+	})
+	router.Get("/skills/{id}/preview", func(w http.ResponseWriter, req *http.Request) {
+		r.serveSkill(w, req, r.skills.ServePreview)
 	})
 	router.Get("/skills/{id}/package", func(w http.ResponseWriter, req *http.Request) { r.serveSkill(w, req, r.skills.ServePackage) })
 }

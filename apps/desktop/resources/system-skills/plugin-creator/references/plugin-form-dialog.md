@@ -1,9 +1,9 @@
 ## 4.19 表单弹窗(form 能力)
 
 要用户填一组设置(几项文字、下拉、开关,或一张可增删的条目清单)时,声明 `"form": true`,
-经管子请主机弹一个**主机画的**表单弹窗:和 Cindy 自己的表单同一套组件、遮罩盖住整个窗口,
+经管子请主机弹一个**主机画的**表单弹窗:和 AIbert 自己的表单同一套组件、遮罩盖住整个窗口,
 用户点「保存」后把填好的值交回插件。只问「是/否」用确认弹窗(§4.18);在设置页或面板里自己画
-一个假弹窗,遮罩只能压暗自己那一块,盖不住 Cindy 窗口。
+一个假弹窗,遮罩只能压暗自己那一块,盖不住 AIbert 窗口。
 
 ```js
 const r = await cindy.form({
@@ -18,7 +18,7 @@ const r = await cindy.form({
         { type: 'text', key: 'what', label: '什么样的消息', required: true, maxLength: 60 },
         { type: 'select', key: 'project', label: '交给哪个项目', placeholder: '选择项目', required: true,
           options: [{ value: 'chat', label: '对话' }, { value: '/work/event', label: '活动' }] },
-        { type: 'textarea', key: 'how', label: '让 Cindy 做什么', maxLength: 120 },
+        { type: 'textarea', key: 'how', label: '让 AIbert 做什么', maxLength: 120 },
       ] },
   ],
   values: { enabled: true, scope: 'mention', topics: [{ id: 't1', what: '活动场地', project: '/work/event', how: '' }] },
@@ -34,7 +34,7 @@ if (r.ok && r.outcome === 'submit') {
   // outcome === 'cancel':取消 / Esc / 超时 / 窗口关了 —— 什么都别做
 } else {
   // r.errorCode: PERMISSION_DENIED / INVALID_REQUEST / RATE_LIMITED / BUSY / UNAVAILABLE / INTERNAL
-  // UNAVAILABLE 也包括「Cindy 窗口不在前台」;按需退回自己的页面
+  // UNAVAILABLE 也包括「AIbert 窗口不在前台」;按需退回自己的页面
 }
 ```
 
@@ -65,7 +65,7 @@ if (r.ok && r.outcome === 'submit') {
   自己的记录;新加的条目没有 id,由你分配;
 - 弹窗的壳、身份头(你的图标+名字)、按钮与必填校验都**由主机画**,你只供文案,且会被净化(控制字符
   剥除)+ 卡长度;超长直接 INVALID_REQUEST,不静默截断。点击链路主机独占,你点不了自己的按钮;
-- **只在用户正看着 Cindy 时弹**:没有获得焦点的 Cindy 窗口时回 UNAVAILABLE。表单应由用户的点击
+- **只在用户正看着 AIbert 时弹**:没有获得焦点的 AIbert 窗口时回 UNAVAILABLE。表单应由用户的点击
   触发,不要在后台自己弹;远程查看设置页时点的按钮也会拿到 UNAVAILABLE,这时退回自己的页面;
 - 同一插件两次请求最小间隔 1 秒,从上一次请求或上一个表单关掉算起(RATE_LIMITED);**全局同时只有一个
   表单**(BUSY,不排队);
@@ -75,5 +75,5 @@ if (r.ok && r.outcome === 'submit') {
   的操作;`icon: 'trash'` 时画成垃圾桶图标按钮,`text` 作为悬停提示与读屏名字;带 `confirm` 时主机先用
   同款确认框再问一次,用户确认后才回 `outcome: 'action'`。删除这类操作请同时给 `danger` 与 `confirm`;
 - 手机插件页(带 `mobilePageId`)与 Node Host 暂不支持,分别回 UNAVAILABLE 与不支持;
-- **检测接口再用**:旧版 Cindy 没有 `cindy.form`(`typeof cindy.form !== 'function'`),新增的
+- **检测接口再用**:旧版 AIbert 没有 `cindy.form`(`typeof cindy.form !== 'function'`),新增的
   `form` 声明在旧客户端只是保留数据、不生效;插件要能退回自己的页面,`minHostVersion` 不能替代这一步。

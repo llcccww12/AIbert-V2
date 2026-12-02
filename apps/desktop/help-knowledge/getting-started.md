@@ -1,13 +1,13 @@
 ---
 id: getting-started
-title: Getting started with Cindy
+title: Getting started with AIbert
 summary: Start a new session with New (⌘N / Ctrl+N), choose a project and a model (the engine — Claude Code, Codex, or Pi — follows the model), send your first prompt, and iterate.
 ---
-Cindy is a desktop app that runs AI agents (Claude Code, Codex, and Pi) for you.
+AIbert is a desktop app that runs AI agents (Claude Code, Codex, and Pi) for you.
 
 **Before your first message:**
 
-- You need at least one model. If none is available, Cindy prompts you to sign in to Cindy (Cindy AI, the official service) or connect a provider with your own API key. You can do this later in **Settings > Providers**.
+- You need at least one model. If none is available, AIbert prompts you to sign in to AIbert (AIbert AI, the official service) or connect a provider with your own API key. You can do this later in **Settings > Providers**.
 
 **Your first session:**
 

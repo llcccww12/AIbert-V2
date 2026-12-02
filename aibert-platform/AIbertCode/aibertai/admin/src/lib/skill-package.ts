@@ -1,6 +1,15 @@
 import type JSZipType from "jszip"
 import type { JSZipObject } from "jszip"
 
+import {
+  classifyImportSourcePath,
+  fitsUncompressedBudget,
+  getDeclaredUncompressedSize,
+  isSkillMdFileName,
+  readZipEntryLimited,
+  relativizeZipEntry,
+} from "../../../../../../packages/maker-shared/src/skillImportArchive.ts"
+
 type ParseDocument = (typeof import("yaml"))["parseDocument"]
 
 const MAX_PACKAGE_SIZE = 500 * 1024 * 1024
@@ -38,13 +47,8 @@ export type SkillPackageAnalysis = {
   entryPath: string
   rootPath: string
   fileCount: number
+  files: string[]
   unpackedSize: number
-}
-
-type SizedZipObject = JSZipObject & {
-  _data?: {
-    uncompressedSize?: number
-  }
 }
 
 type SkillSourceEntry = {
@@ -144,24 +148,31 @@ function isMeaningfulPath(path: string) {
 }
 
 function getRootPath(entryPath: string) {
-  return entryPath.slice(0, -"SKILL.md".length).replace(/\/$/, "")
+  const separator = entryPath.lastIndexOf("/")
+  return separator === -1 ? "" : entryPath.slice(0, separator)
 }
 
 function isInsideRoot(path: string, rootPath: string) {
-  return rootPath ? path.startsWith(`${rootPath}/`) : true
+  return relativizeZipEntry(path, rootPath ? rootPath + "/" : "") !== null
 }
 
 function getManifestEntries(entries: SkillSourceEntry[]) {
   const manifests = entries.filter(
-    (entry) => entry.path.split("/").at(-1) === "SKILL.md"
+    (entry) => isSkillMdFileName(entry.path.split("/").at(-1) ?? "")
   )
-  return manifests.filter(
-    (entry) =>
-      !manifests.some(
-        (other) =>
-          other !== entry && isInsideRoot(entry.path, getRootPath(other.path))
-      )
-  )
+  const roots = new Set(manifests.map((entry) => getRootPath(entry.path)))
+  const outer = manifests.filter((entry) => {
+    const root = getRootPath(entry.path)
+    for (let parent = root; parent;) {
+      parent = getRootPath(parent)
+      if (roots.has(parent)) return false
+    }
+    return true
+  })
+  if (new Set(outer.map((entry) => getRootPath(entry.path))).size !== outer.length) {
+    throw new SkillPackageError("multipleManifests")
+  }
+  return outer
 }
 
 async function analyzeSkillEntries(
@@ -180,7 +191,7 @@ async function analyzeSkillEntries(
         (total, entry) => total + entry.size,
         0
       )
-      if (unpackedSize > MAX_UNPACKED_SIZE) {
+      if (!fitsUncompressedBudget(skillEntries.map((entry) => entry.size), MAX_UNPACKED_SIZE)) {
         throw new SkillPackageError("unpackedTooLarge")
       }
 
@@ -194,13 +205,16 @@ async function analyzeSkillEntries(
         entryPath: manifestEntry.path,
         rootPath,
         fileCount: skillEntries.length,
+        files: skillEntries.map((entry) => entry.path === manifestEntry.path
+          ? "SKILL.md"
+          : relativizeZipEntry(entry.path, rootPath ? rootPath + "/" : "")!),
         unpackedSize,
       } satisfies SkillPackageAnalysis
     })
   )
 }
 
-async function readArchiveEntries(file: File) {
+async function loadSkillArchive(file: File) {
   if (file.size > MAX_PACKAGE_SIZE) {
     throw new SkillPackageError("fileTooLarge")
   }
@@ -227,13 +241,70 @@ async function readArchiveEntries(file: File) {
     }
   }
 
-  return zipEntries
-    .filter((entry) => !entry.dir && isMeaningfulPath(entry.name))
-    .map((entry): SkillSourceEntry => ({
+  return zipEntries.filter((entry) => !entry.dir && isMeaningfulPath(entry.name))
+}
+
+async function readSkillZipEntry(entry: JSZipObject, maxBytes: number) {
+  try {
+    return await readZipEntryLimited(entry, maxBytes)
+  } catch (error) {
+    throw new SkillPackageError(error instanceof RangeError ? "unpackedTooLarge" : "invalidZip")
+  }
+}
+
+async function readArchiveEntries(file: File): Promise<SkillSourceEntry[]> {
+  const entries = await loadSkillArchive(file)
+  return entries.map((entry) => {
+    const size = getDeclaredUncompressedSize(entry)
+    return {
       path: entry.name,
-      size: (entry as SizedZipObject)._data?.uncompressedSize ?? 0,
-      text: () => entry.async("string"),
-    }))
+      size: size ?? 0,
+      text: async () => new TextDecoder("utf-8", { ignoreBOM: true }).decode(
+        await readSkillZipEntry(entry, size ?? MAX_UNPACKED_SIZE)
+      ),
+    }
+  })
+}
+
+export async function inspectSkillUpload(file: File): Promise<SkillPackageAnalysis[]> {
+  const source = classifyImportSourcePath(file.name)
+  if ("error" in source) throw new SkillPackageError("invalidZip")
+  if (source.kind === "zip") return inspectSkillArchive(file)
+  if (file.size > MAX_PACKAGE_SIZE) throw new SkillPackageError("fileTooLarge")
+
+  const manifest: SkillSourceEntry = {
+    path: "SKILL.md",
+    size: file.size,
+    text: async () => new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()),
+  }
+  const { parseDocument } = await import("yaml")
+  return analyzeSkillEntries([manifest], [manifest], parseDocument)
+}
+
+export async function packageSkillUpload(file: File, analysis: SkillPackageAnalysis) {
+  const { default: JSZip } = await import("jszip")
+  const zip = new JSZip()
+  const source = classifyImportSourcePath(file.name)
+  if ("error" in source) throw new SkillPackageError("invalidZip")
+
+  if (source.kind === "md") {
+    zip.file("SKILL.md", analysis.content)
+  } else {
+    const root = analysis.rootPath ? analysis.rootPath + "/" : ""
+    const entries = await loadSkillArchive(file)
+    let remaining = MAX_UNPACKED_SIZE
+    for (const entry of entries) {
+      const relativePath = relativizeZipEntry(entry.name, root)
+      if (!relativePath) continue
+      const size = getDeclaredUncompressedSize(entry) ?? remaining
+      const bytes = await readSkillZipEntry(entry, Math.min(size, remaining))
+      remaining -= bytes.byteLength
+      zip.file(entry.name === analysis.entryPath ? "SKILL.md" : relativePath, bytes)
+    }
+  }
+
+  const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" })
+  return new File([blob], analysis.name + ".zip", { type: "application/zip" })
 }
 
 export async function inspectSkillArchive(file: File) {

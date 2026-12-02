@@ -76,7 +76,7 @@
 仅由此入口打开的页面会收到 `app.getHostContext().cindy.composerAction`，其中 `version:1`
 表示单次动作契约，`dynamicItems:true`、`draftDocument:true`、`queuedActions:true` 分别表示动态项目、结构化草稿写入和动作排队可用。
 这些标记仅用于接口探测，不授予未声明的草稿、文件或模型权限。
-依赖此能力的插件应将已验证支持此接口的 Cindy 版本登记为 `minHostVersion`。
+依赖此能力的插件应将已验证支持此接口的 AIbert 版本登记为 `minHostVersion`。
 页面缺少此标记时应等待用户从支持版本的输入框打开。兼容旧式弹层的 manifest 可保留
 `presentation:"popover"`，旧宿主的弹层不会提供内联动作标记。
 
@@ -199,7 +199,7 @@ await app.callServerTool({ name: 'cindy.ui.draft', arguments: {
 | `tool.body` | 工具详情的可选展示 |
 | `sidebar.navigation` | 全局导航行，收窄侧栏时显示图标 |
 | `session.menu` | 任务列表右键菜单及任务标题的同一操作菜单 |
-| `settings.section` | Cindy 设置页中的插件配置页面 |
+| `settings.section` | AIbert 设置页中的插件配置页面 |
 | `composer.completion` | 输入 `/` 或 `@` 后的文本补全提供者 |
 | `composer.attachment` | 用户新添加附件的处理提供者 |
 | `sidebar.section` | 侧栏中的折叠 MCP App 分区 |
@@ -224,7 +224,7 @@ await app.callServerTool({ name: 'cindy.ui.draft', arguments: {
 正文位置只引用页面；`match.roles/tools/plugins` 限定候选。原文默认可读，用户选择后才打开页面，
 不可用时回原文。需要正文内容时声明任务页面及 `context`；内容来自已有展示投影，不另查消息数据库。
 `commands` 声明 `{id,title,view|tool,arguments?,shortcut?}`，共用同一执行路径。
-快捷键采用 `Mod/Meta/Ctrl/Alt/Shift+键`，服从 Cindy 原快捷键和编辑按键，冲突时不抢占。
+快捷键采用 `Mod/Meta/Ctrl/Alt/Shift+键`，服从 AIbert 原快捷键和编辑按键，冲突时不抢占。
 
 新增导航和菜单只支持按钮形态。导航适合全局工作台；任务菜单带真实任务身份，工具参数中的
 `cindy_ui.sessionId` 由 Host 填写，插件不能用静态 arguments 改写。菜单只在打开时订阅小状态。
@@ -310,7 +310,7 @@ Host 填入 `attachment:{name,size,mimeType}` 元数据；媒体复用原媒体�
 只登记普通偏好，凭证继续走 secrets / OAuth。简单字段不要求声明 MCP 页面或 UI 权限。
 复杂配置用 `settings.section` 全局 view；同一 view 可被多个带不同 arguments 的配置入口复用。
 
-Cindy 设置页展示原生字段，搜索可按插件名、字段及选项定位。Agent 使用原 app-settings 的
+AIbert 设置页展示原生字段，搜索可按插件名、字段及选项定位。Agent 使用原 app-settings 的
 `plugins.<物理实例>` section 进行 list/get/update/reset。同名 root/local/企业实例分开，不能用裸插件 id 合并。
 MCP App 页面可调用 `cindy.ui.settings({operation:"get"|"update"|"reset",patch?})`，Host 固定到该页面的实例。
 读取返回 `state:{value,defaults,customizedKeys}`；只保存用户覆盖，恢复默认删除已登记键。

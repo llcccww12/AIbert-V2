@@ -47,20 +47,21 @@ type release struct {
 }
 
 type plugin struct {
-	Enabled            bool    `json:"enabled"`
-	ID                 string  `json:"id"`
-	GhostID            string  `json:"ghostId"`
-	Name               string  `json:"name"`
-	Description        *string `json:"description"`
-	Author             *string `json:"author"`
-	DisplayAuthor      *string `json:"displayAuthor,omitempty"`
-	PublisherKind      string  `json:"publisherKind"`
-	RecommendationRank int     `json:"recommendationRank,omitempty"`
-	Scope              string  `json:"scope"`
-	Namespace          *string `json:"namespace"`
-	OrganizationID     *string `json:"organizationId"`
-	DefaultInstall     bool    `json:"defaultInstall"`
-	CurrentRelease     release `json:"currentRelease"`
+	Enabled            bool     `json:"enabled"`
+	ID                 string   `json:"id"`
+	GhostID            string   `json:"ghostId"`
+	Name               string   `json:"name"`
+	Description        *string  `json:"description"`
+	Author             *string  `json:"author"`
+	DisplayAuthor      *string  `json:"displayAuthor,omitempty"`
+	PublisherKind      string   `json:"publisherKind"`
+	RecommendationRank int      `json:"recommendationRank,omitempty"`
+	Scope              string   `json:"scope"`
+	Namespace          *string  `json:"namespace"`
+	OrganizationID     *string  `json:"organizationId"`
+	DefaultInstall     bool     `json:"defaultInstall"`
+	AuthorizedGroups   []string `json:"authorizedGroupIds,omitempty"`
+	CurrentRelease     release  `json:"currentRelease"`
 }
 
 type market struct {
@@ -68,13 +69,14 @@ type market struct {
 	origin  string
 	key     [32]byte
 	uploads chan struct{}
+	groups  groupQuery
 }
 
-func Register(router, admin chi.Router, dir, origin string, authorize func(http.Handler) http.Handler) error {
+func Register(router, admin chi.Router, dir, origin string, authorize func(http.Handler) http.Handler, groups groupQuery) error {
 	if dir == "" {
 		return nil
 	}
-	m := &market{dir: dir, origin: origin, uploads: make(chan struct{}, 2)}
+	m := &market{dir: dir, origin: origin, uploads: make(chan struct{}, 2), groups: groups}
 	if _, err := rand.Read(m.key[:]); err != nil {
 		return err
 	}
@@ -83,11 +85,19 @@ func Register(router, admin chi.Router, dir, origin string, authorize func(http.
 	router.With(authorize).Get("/api/plugins/recommendations", m.recommendations)
 	router.With(authorize).Get("/api/plugins/{id}", m.detail)
 	router.With(authorize).Get("/api/plugins/{id}/releases/{release}/download", m.download)
-	router.Get(objectPath, m.object)
+	memberObject := authorize(http.HandlerFunc(m.object))
+	router.Get(objectPath, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("kind") == "department" {
+			memberObject.ServeHTTP(w, r)
+			return
+		}
+		m.object(w, r)
+	})
 	admin.Get("/plugin-market", m.adminList)
 	admin.Post("/plugin-market/preview", m.adminPreview)
 	admin.Post("/plugin-market", m.adminPublish)
 	admin.Patch("/plugin-market/{id}/enabled", m.adminEnabled)
+	admin.Patch("/plugin-market/{id}/authorization", m.adminAuthorization)
 	return nil
 }
 
@@ -152,6 +162,11 @@ func (m *market) catalog() ([]plugin, string, error) {
 			p.PublisherKind = "official"
 		}
 		p.Namespace, p.OrganizationID, p.DefaultInstall = nil, nil, false
+		for _, id := range p.AuthorizedGroups {
+			if !groupID.MatchString(id) {
+				return nil, "", errors.New("invalid plugin authorization")
+			}
+		}
 		if p.CurrentRelease.Icon != nil && !p.CurrentRelease.Icon.valid() {
 			p.CurrentRelease.Icon = nil
 		}
@@ -174,7 +189,7 @@ func (m *market) catalogPage(w http.ResponseWriter, r *http.Request) {
 
 func (m *market) writeCatalogPage(w http.ResponseWriter, r *http.Request, paged bool) {
 	w.Header().Set("Cache-Control", "no-store")
-	plugins, revision, err := m.catalog()
+	plugins, revision, err := m.visibleCatalog(r)
 	if err != nil {
 		marketError(w, r, http.StatusServiceUnavailable, "PLUGIN_CATALOG_UNAVAILABLE")
 		return
@@ -286,7 +301,7 @@ func (m *market) recommendations(w http.ResponseWriter, r *http.Request) {
 		marketError(w, r, http.StatusBadRequest, "INVALID_PARAMS")
 		return
 	}
-	plugins, _, err := m.catalog()
+	plugins, _, err := m.visibleCatalog(r)
 	if err != nil {
 		marketError(w, r, http.StatusServiceUnavailable, "PLUGIN_CATALOG_UNAVAILABLE")
 		return
@@ -329,7 +344,7 @@ func (m *market) recommendations(w http.ResponseWriter, r *http.Request) {
 
 func (m *market) find(w http.ResponseWriter, r *http.Request) (plugin, bool) {
 	w.Header().Set("Cache-Control", "no-store")
-	plugins, _, err := m.catalog()
+	plugins, _, err := m.visibleCatalog(r)
 	if err != nil {
 		marketError(w, r, http.StatusServiceUnavailable, "PLUGIN_CATALOG_UNAVAILABLE")
 		return plugin{}, false
@@ -381,6 +396,10 @@ func (m *market) download(w http.ResponseWriter, r *http.Request) {
 	deadline := time.Now().UTC().Add(ticketLifetime).Truncate(time.Second)
 	exp := strconv.FormatInt(deadline.Unix(), 10)
 	q := url.Values{"plugin": {p.ID}, "sha256": {asset.SHA256}, "exp": {exp}, "sig": {m.signature(p.ID, asset.SHA256, exp)}}
+	if len(p.AuthorizedGroups) > 0 {
+		q.Set("kind", "department")
+		q.Set("sig", m.signature("department", p.ID, asset.SHA256, exp))
+	}
 	web.JSON(r.Context(), w, http.StatusOK, map[string]any{
 		"pluginId": p.ID, "ghostId": p.GhostID, "namespace": nil, "releaseId": asset.ID,
 		"sha256": asset.SHA256, "sizeBytes": asset.SizeBytes, "expiresAt": deadline.Format(timestamp),
@@ -407,13 +426,22 @@ func (m *market) object(w http.ResponseWriter, r *http.Request) {
 		m.serveIcon(w, r, id, digest, mimeType)
 		return
 	}
-	if q.Get("kind") != "" || !hmac.Equal([]byte(m.signature(id, digest, exp)), []byte(q.Get("sig"))) {
+	scoped := q.Get("kind") == "department"
+	signature := m.signature(id, digest, exp)
+	if scoped {
+		signature = m.signature("department", id, digest, exp)
+	}
+	if (!scoped && q.Get("kind") != "") || !hmac.Equal([]byte(signature), []byte(q.Get("sig"))) {
 		web.NotFound(w, r)
 		return
 	}
-	plugins, _, err := m.catalog()
+	load := func() ([]plugin, string, error) { return m.catalog() }
+	if scoped {
+		load = func() ([]plugin, string, error) { return m.visibleCatalog(r) }
+	}
+	plugins, _, err := load()
 	if err != nil || !slices.ContainsFunc(plugins, func(p plugin) bool {
-		return p.ID == id && p.Enabled && p.CurrentRelease.SHA256 == digest
+		return p.ID == id && p.Enabled && (len(p.AuthorizedGroups) > 0) == scoped && p.CurrentRelease.SHA256 == digest
 	}) {
 		web.NotFound(w, r)
 		return

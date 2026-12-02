@@ -1,7 +1,7 @@
 ---
 id: memory
 title: Memory across conversations
-summary: Settings > Personalization > Memory — the "Cindy" switch (on by default) turns on shared memory per working directory; when it's off, Claude Code and Codex use their own native memory. Buddies such as Cindy keep their own memory, viewable in the buddy's settings.
+summary: Settings > Personalization > Memory — the "AIbert" switch (on by default) turns on shared memory per working directory; when it's off, Claude Code and Codex use their own native memory. Buddies such as AIbert keep their own memory, viewable in the buddy's settings.
 tab: personalization
 ---
 Memory lets the agents carry context across your conversations — facts about you, your projects, and how you like to work. There are two kinds, and one master switch chooses between them.
@@ -10,25 +10,25 @@ Memory lets the agents carry context across your conversations — facts about y
 
 - Settings > Personalization > **Memory**.
 
-**The "Cindy" master switch (default ON):**
+**The "AIbert" master switch (default ON):**
 
-- Turning **Cindy** on enables a **shared memory** scoped to each working directory — Claude Code, Codex, and Pi tasks in the same working directory draw on the same memory.
+- Turning **AIbert** on enables a **shared memory** scoped to each working directory — Claude Code, Codex, and Pi tasks in the same working directory draw on the same memory.
 - While it's on, the **Claude Code** and **Codex** native-memory rows below are **disabled / grayed out**, because the shared memory replaces them.
-- The **Pi** row is the opposite: it's only available while Cindy is on. It controls whether Pi saves its long-session compression summaries to Cindy memory for future Pi tasks.
+- The **Pi** row is the opposite: it's only available while AIbert is on. It controls whether Pi saves its long-session compression summaries to AIbert memory for future Pi tasks.
 
 **Per-agent native memory (used when the master switch is OFF):**
 
-- When Cindy is off, Claude Code and Codex each fall back to **their own native memory** — so turning the master off doesn't mean "no memory"; it means each agent remembers things its own way.
-- The **Claude Code** and **Codex** rows each have their own switch (only usable while Cindy is off).
+- When AIbert is off, Claude Code and Codex each fall back to **their own native memory** — so turning the master off doesn't mean "no memory"; it means each agent remembers things its own way.
+- The **Claude Code** and **Codex** rows each have their own switch (only usable while AIbert is off).
 
 **Resetting:**
 
-- The reset button on the **Cindy** row deletes all Cindy memories for every project.
+- The reset button on the **AIbert** row deletes all AIbert memories for every project.
 - The reset button on an agent row deletes all memories that agent has accumulated across every project.
 - When you've changed the switches, a **Custom** badge and a **Restore default** button appear next to the Memory title; it restores the switches (not the memories).
 - Resets ask for confirmation and can't be undone.
 
-**Buddies (such as Cindy) have their own memory:**
+**Buddies (such as AIbert) have their own memory:**
 
 - A buddy keeps its own memory, separate from the task memory above. To see or edit it, open the buddy's chat, click its name / avatar at the top to open its settings, and choose **Memory**. There you can search memories, open one to read or edit it, delete it, or turn **Use memory** off.
 

@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
+	"slices"
 	"strconv"
 
 	"aibertai.local/backend/logging"
@@ -48,7 +50,7 @@ func NewService(store *resource.Store, storage resource.Storage) *Service {
 	s := &Service{store: store, storage: storage,
 		uploads: make(chan struct{}, maxConcurrentSkillUploads),
 		reads:   make(chan struct{}, maxConcurrentSkillReads)}
-	s.CRUD = resource.NewCRUD(store, resource.Definition{Kind: "skill", Repository: func(q resource.Queryer) resource.Repository { return sqlc.New(q) }, Path: "/skills", Fields: []string{"name", "description", "package_file_name", "package_s3_key", "package_size_bytes", "package_sha256", "file_count", "enabled"}, UserFields: []string{"name", "description", "content", "tag_ids", "package_bytes"}, OverrideFields: []string{"name", "description"}, AllowImportedEnabled: true, Hidden: []string{"package_s3_key"}, Validate: s.validate, Decorate: s.decorate, Persist: s.tags})
+	s.CRUD = resource.NewCRUD(store, resource.Definition{Kind: "skill", Repository: func(q resource.Queryer) resource.Repository { return sqlc.New(q) }, Path: "/skills", Fields: []string{"name", "description", "name_i18n", "description_i18n", "package_file_name", "package_s3_key", "package_size_bytes", "package_sha256", "file_count", "enabled"}, UserFields: []string{"name", "description", "content", "tag_ids", "package_bytes"}, OverrideFields: []string{"name", "description"}, AllowImportedEnabled: true, Hidden: []string{"package_s3_key"}, Validate: s.validate, Decorate: s.decorate, Persist: s.tags})
 	return s
 }
 func (s *Service) read(ctx context.Context, object resource.Object) (Package, error) {
@@ -57,16 +59,7 @@ func (s *Service) read(ctx context.Context, object resource.Object) (Package, er
 		return Package{}, ctx.Err()
 	}
 	defer release()
-	r, err := s.storage.Get(ctx, object.String("package_s3_key"))
-	if err != nil {
-		return Package{}, err
-	}
-	defer func() {
-		if err := r.Close(); err != nil {
-			logging.Event(ctx, slog.Default(), slog.LevelError, "skill.operation.error", "关闭技能包读取流失败", "module", "skill", "operation", "read", "skill_id", object.String("id"), "error", err)
-		}
-	}()
-	b, err := io.ReadAll(io.LimitReader(r, MaxPackage+1))
+	b, err := s.readArchive(ctx, object)
 	if err != nil {
 		return Package{}, err
 	}
@@ -79,7 +72,40 @@ func (s *Service) read(ctx context.Context, object resource.Object) (Package, er
 	}
 	return p, nil
 }
+
+// The caller holds a read slot while loading or processing the archive.
+func (s *Service) readArchive(ctx context.Context, object resource.Object) ([]byte, error) {
+	r, err := s.storage.Get(ctx, object.String("package_s3_key"))
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err := r.Close(); err != nil {
+			logging.Event(ctx, slog.Default(), slog.LevelError, "skill.operation.error", "关闭技能包读取流失败", "module", "skill", "operation", "read", "skill_id", object.String("id"), "error", err)
+		}
+	}()
+	b, err := io.ReadAll(io.LimitReader(r, MaxPackage+1))
+	if err != nil {
+		return nil, err
+	}
+	return b, nil
+}
 func (s *Service) validate(ctx context.Context, tx pgx.Tx, in, old resource.Object) error {
+	for field, limit := range map[string]int{"name_i18n": 200, "description_i18n": 4000} {
+		if in[field] == nil {
+			continue
+		}
+		translations, ok := in[field].(map[string]any)
+		if !ok || len(translations) > 32 {
+			return resource.Invalid("技能目录译文必须是语言到文本的对象")
+		}
+		for locale, raw := range translations {
+			value, ok := raw.(string)
+			if !ok || len(locale) == 0 || len(locale) > 35 || len(value) > limit {
+				return resource.Invalid("技能目录译文格式无效或超过长度限制")
+			}
+		}
+	}
 	var p Package
 	var err error
 	data, uploaded := in["package_bytes"].([]byte)
@@ -186,7 +212,11 @@ func (s *Service) ServeManifest(w http.ResponseWriter, r *http.Request, o resour
 		return
 	}
 	resource.ETag(w, o)
-	resource.JSON(r.Context(), w, 200, resource.Object{"name": p.Name, "description": p.Description, "content": p.Content, "revision": o["revision"], "package_sha256": p.SHA, "file_count": len(p.Files)})
+	manifest := resource.Object{"name": p.Name, "description": p.Description, "content": p.Content, "revision": o["revision"], "package_sha256": p.SHA, "file_count": len(p.Files)}
+	if r.URL.Query().Get("files") == "1" {
+		manifest["files"] = slices.Sorted(maps.Keys(p.Files))
+	}
+	resource.JSON(r.Context(), w, 200, manifest)
 }
 func (s *Service) upload(w http.ResponseWriter, r *http.Request, personal bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, MaxPackage+(1<<20))

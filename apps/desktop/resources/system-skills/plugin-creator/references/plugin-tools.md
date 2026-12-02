@@ -3,7 +3,7 @@
 ```json
 "tools": [{
   "name": "prepare_image", // 小写字母开头,1–64 位小写/数字/下划线/连字符;禁用宿主保留键(见 §2.1)
-  "description": "整理图片生成参数，返回提示词与插件保存的模型偏好，供当前 Agent 调用 Cindy Core media 工具。",
+  "description": "整理图片生成参数，返回提示词与插件保存的模型偏好，供当前 Agent 调用 AIbert Core media 工具。",
   "parameters": {
     "type": "object",
     "properties": {

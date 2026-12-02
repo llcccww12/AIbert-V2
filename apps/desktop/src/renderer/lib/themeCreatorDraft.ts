@@ -1,5 +1,5 @@
 import { dbToMakerAgentKind, normalizeDbAgentKind } from '../../shared/agentKindConversion';
-import { CINDY_THEME_CREATOR_NAME } from '../../shared/builtInSkillIdentity';
+import { canonicalBuiltInSkillName, CINDY_THEME_CREATOR_NAME } from '../../shared/builtInSkillIdentity';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { NEW_MAKER_DRAFT_KEY } from '@/features/cc-agent/newMakerDraftKeys';
 import { getDraft as getWorkspaceDraft, resetDraftWorkspaceTargets } from '@/state/newMakerDraft';
@@ -19,13 +19,12 @@ export async function prefillThemeCreatorDraft(
     && command.builtIn === true
     && command.enabled !== false
     && !isSlashCommandUnavailable(command)
-    && (command.name === CINDY_THEME_CREATOR_NAME
-      || command.name === `cindy:${CINDY_THEME_CREATOR_NAME}` || command.name === `aibert:${CINDY_THEME_CREATOR_NAME}`)
+    && canonicalBuiltInSkillName(command.name) === CINDY_THEME_CREATOR_NAME
   ));
   if (!creator) return 'unavailable';
 
   const existing = getDraft(NEW_MAKER_DRAFT_KEY);
-  if (existing?.builtInSkillIntent?.name === CINDY_THEME_CREATOR_NAME) {
+  if (existing && canonicalBuiltInSkillName(existing.builtInSkillIntent?.name ?? '') === CINDY_THEME_CREATOR_NAME) {
     saveDraft(NEW_MAKER_DRAFT_KEY, { ...existing, focusAtEnd: true });
   } else {
     const text = plainTextToTiptapDoc(`/${creator.name} ${prompt}`);

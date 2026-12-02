@@ -1,4 +1,4 @@
-## 4.6.2 控制节点:在 Cindy 的流程关键点先问你(subscribe.hooks)
+## 4.6.2 控制节点:在 AIbert 的流程关键点先问你(subscribe.hooks)
 
 ### 无模型增量检查（开发中，尚未发布）
 
@@ -47,11 +47,11 @@ Agent 增量读取。`unknown` 不能推进进度。检查与进度提交之间�
 原生创建表单，用户仍须保存且可关闭。不改模型、执行电脑或既有任务，不按名称认领旧任务。
 已有自动化由用户在原任务的前置检查中选择插件，不另建重复任务。
 
-控制节点是 Cindy 预先埋在流程关键点的 `will-` 拦截点。用户在某个自动化的
+控制节点是 AIbert 预先埋在流程关键点的 `will-` 拦截点。用户在某个自动化的
 「前置检查」里选了你的插件,或在新任务的模型选择器里选了你发布的模型(§4.6.3),到了节点主机就停下来
 问你,**不经过 Agent、不花模型回合**。插件不会自动管所有任务:只问选了它的那些任务。你可以在插件里调自己的规则、外部决策
-接口(例如 OpenAI Decisions、Jev)或任何服务,再回一个裁决。节点由 Cindy 统一维护,
-新写插件不需要 Cindy 发新版。
+接口(例如 OpenAI Decisions、Jev)或任何服务,再回一个裁决。节点由 AIbert 统一维护,
+新写插件不需要 AIbert 发新版。
 
 ### 当前节点
 
@@ -63,19 +63,19 @@ Agent 增量读取。`unknown` 不能推进进度。检查与进度提交之间�
 | `will-start-turn` | App 内正常发起的新一轮开始前；只问任务设置中选中的插件 | allow / route / skip / block | 1 秒 |
 | `will-model-request` | App 正常发起的本机 Pi 轮次内，每次模型请求，包含工具结果后的继续请求 | allow / route（select 阶段）/ transform（payload 阶段）/ skip / block | 每次请求的 select＋payload 合计 1 秒 |
 | `will-compose-context` | App 内正常发起的新一轮装配消息时，为选了该插件的任务补参考资料 | allow / context / skip / block | 2 秒 |
-| `will-search-memory` | 所选任务调用已有 `aibert_memory.memory_search` 时 | allow / memories | 1.5 秒，失败保留 Cindy 结果 |
+| `will-search-memory` | 所选任务调用已有 `aibert_memory.memory_search` 时 | allow / memories | 1.5 秒，失败保留 AIbert 结果 |
 | `will-tool-call` | 所选本机任务的原生工具调用前 | allow / block / tool | 每次调用独立 1 秒，所选插件共享 |
 | `did-tool-result` | 原生工具结果进入后续处理前；这是同步控制节点，不是 topic | allow / block / tool | 每个结果独立 1 秒，所选插件共享 |
 | `system-prompt` | 装配所选任务的系统提示词；由清单 `systemPrompt` 静态提供，不发送询问 | 无运行期裁决 | 不启动插件 |
 
-运行时用 `host-request` 查当前 Cindy 实际提供哪些节点,别靠版本号猜:
+运行时用 `host-request` 查当前 AIbert 实际提供哪些节点,别靠版本号猜:
 
 ```js
 const r = await cindy.request({ kind: 'control-points' });
 // r.points = [{ id, actions, timeoutMs, declared, active }]
 // 任务运行时节点：active 表示整包安装批准有效、已启用且 manifest 已声明。
 // 旧的自动化／例行任务／新任务节点仍沿用原节点批准记录。
-// 旧版 Cindy 不认识该请求会报错 —— 当作"没有控制节点",保留其它功能。
+// 旧版 AIbert 不认识该请求会报错 —— 当作"没有控制节点",保留其它功能。
 ```
 
 ### 声明
@@ -90,7 +90,7 @@ const r = await cindy.request({ kind: 'control-points' });
 - 每个节点在安装／更新确认里单列展示能力；接受即安装／更新整包，拒绝就不安装／更新。
   任务运行时节点不另存分项批准、不在首次或逐次调用时请求确认；任务里的勾选只是选择提供者。
   `will-schedule-run`、`will-routine-run`、`will-start-task` 保留原节点批准规则。
-- 当前 Cindy 不认识的节点名可以保留，但不执行；旧三个节点继续沿用原有升级批准语义。
+- 当前 AIbert 不认识的节点名可以保留，但不执行；旧三个节点继续沿用原有升级批准语义。
 
 ### 收到询问、回裁决
 
@@ -255,7 +255,7 @@ system prompt，不改变显示／落库的主人原话，也不进入自动审�
 （如 `/compact`）不追加资料。`sessionContext: true` 仍只是工具参数里的任务／目录元数据，
 不是模型上下文注入通道。
 
-`will-search-memory` 数据为 `{ sessionId, query, type?, limit }`，只发送当前查询，不发送 Cindy
+`will-search-memory` 数据为 `{ sessionId, query, type?, limit }`，只发送当前查询，不发送 AIbert
 已搜到的记忆。返回：
 
 ```js
@@ -270,11 +270,11 @@ cindy.send({ type: 'event-verdict', hookId: msg.hookId, action: 'memories',
 文件名，也不要求 Agent 再调用其它工具。多插件结果按用户选择顺序填充，所有提供者合计最多 **50 条**、`content` 正文合计最多
 **32768 字符**；超出时截断，`memory_search` 返回的 `data.truncated` 为 `true`，被截短的
 内联条目也带 `truncated: true`。标题、ID 和宿主来源仍受各自字段上限约束。
-Cindy 原有结果与插件结果各保留自身排序，交替合并
+AIbert 原有结果与插件结果各保留自身排序，交替合并
 并遵守调用者的总 `limit`；不同索引的分数不混排。
 
 沿用现有 `aibert_memory` 的启用与账号／任务边界，不另建记忆库或额外工具。需已有记忆检索
-可用；不开启记忆时保持原行为。提供者超时、停用、出错或给了非法数据时忽略其结果，Cindy
+可用；不开启记忆时保持原行为。提供者超时、停用、出错或给了非法数据时忽略其结果，AIbert
 原有检索仍正常返回；这个节点只有“照常检索”的出错策略。源任务／账号失效后丢弃迟到结果。
 Claude Code、Codex、Pi 都复用同一个检索入口；多插件仅调用任务实际选择的提供者。
 
@@ -318,7 +318,7 @@ if (msg.type === 'event' && msg.name === 'will-tool-call') {
 Claude 的结果替换必须符合该工具的原生输出结构。Bash 使用含 `stdout`、`stderr`、`interrupted`、
 `isImage` 的对象；用纯字符串替换会被原生忽略并保留原结果。可保留原结构，只修改需要的字段：
 `tool: { result: { ...msg.data.result, stdout: "替换后的输出" } }`。
-MCP 输出按原生语义透传；Cindy 不把字符串自动转成 Bash 结果，也不校正工具的输出 schema。
+MCP 输出按原生语义透传；AIbert 不把字符串自动转成 Bash 结果，也不校正工具的输出 schema。
 参见 [Claude PostToolUse 原生结果契约](https://code.claude.com/docs/en/hooks#posttooluse-decision-control)。
 
 不支持的动作按任务所选 `onFailure: allow / block` 处理。单次事件／裁决 JSON 最多 1 MiB，

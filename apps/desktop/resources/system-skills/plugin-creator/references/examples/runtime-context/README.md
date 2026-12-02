@@ -4,7 +4,7 @@ This minimal plugin uses only local synthetic data. It declares four runtime hoo
 system prompt fragment. It needs no API key, network access, tools or Agent of its own.
 
 `minHostVersion: "0.0.0"` matches the development build used by this fixture.
-Use a Cindy build containing the runtime context controls.
+Use a AIbert build containing the runtime context controls.
 
 Pack the folder using `ghost_forge_pack`, inspect the five independent permission rows and
 install the resulting `.cindy` package in a test profile. In a test task, open **Task plugins**
@@ -19,7 +19,7 @@ regardless of which entry started the message; changing entries does not erase e
   without the selection must have its original prompt bytes.
 - The context marker is ordinary user-role reference material, separate from system instructions.
 - With existing memory search enabled, `aibert_memory.memory_search` returns the inline memory
-  marker with the Host's `sourcePlugin` attribution. Disabling the plugin keeps Cindy's results.
+  marker with the Host's `sourcePlugin` attribution. Disabling the plugin keeps AIbert's results.
 - Before-turn routing keeps the current available route, across Claude Code, Codex and Pi.
 - On local Pi, every real model request keeps the current route and sets `max_tokens` to 256.
   Claude Code, Codex and remote Pi do not expose per-request interception.

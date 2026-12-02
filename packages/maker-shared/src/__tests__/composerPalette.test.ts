@@ -212,6 +212,17 @@ describe('shared composer palette model', () => {
     ).toBe(0);
   });
 
+  it('shows the public built-in creator name and restores its exact invocation when edited', () => {
+    for (const command of ['/cindy-plugin-creator', '/aibert:cindy-plugin-creator', '/skill:cindy-plugin-creator']) {
+      const original = `${command} Make a plugin`;
+      const ranges = [{ start: 0, end: command.length }];
+      expect(projectSlashCommandsInText(original)).toBe(original);
+      expect(projectSlashCommandsInText(original, ranges)).toBe('/plugin-creator Make a plugin');
+      expect(restoreSlashCommandRuntimeAlias(original, '/plugin-creator Add an icon', ranges)).toBe(`${command} Add an icon`);
+    }
+    expect(slashCommandDisplayLabel('/cindy-custom-skill')).toBe('/cindy-custom-skill');
+  });
+
   it('projects Claude Code managed Skill namespaces to the human slash label', () => {
     const wire = '/cindy-plugin-cindy-github:pr 跟进';
     const range = [{ start: 0, end: '/cindy-plugin-cindy-github:pr'.length }];

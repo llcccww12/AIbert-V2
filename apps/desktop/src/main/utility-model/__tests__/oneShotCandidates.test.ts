@@ -1857,8 +1857,8 @@ describe('utility one-shot candidates', () => {
       model: 'custom-mini',
     });
     const headers = new Headers(fetchMock.mock.calls[0][1]?.headers as HeadersInit);
-    expect(headers.get('http-referer')).toBe(upstream.includes('openrouter.ai') ? 'https://cindy.app' : null);
-    expect(headers.get('x-openrouter-title')).toBe(upstream.includes('openrouter.ai') ? 'Cindy' : null);
+    expect(headers.get('http-referer')).toBeNull();
+    expect(headers.get('x-openrouter-title')).toBe(upstream.includes('openrouter.ai') ? 'AIbert' : null);
   });
 
   it('dispatches a saved Pi-only Go Flash auxiliary selection without launching an agent', async () => {

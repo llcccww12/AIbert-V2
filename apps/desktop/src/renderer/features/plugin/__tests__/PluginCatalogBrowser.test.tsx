@@ -8,6 +8,12 @@ import { emptyPluginBrowserCache, PluginCatalogBrowser } from '../PluginCatalogB
 import { GhostPluginIcon } from '../GhostPluginIcon';
 import type { PluginCatalogFilter } from '../lib/pluginMarketPresentation';
 
+const edition = vi.hoisted(() => ({ private: false }));
+vi.mock('@aibert/maker-shared/branding', async importOriginal => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  get ALBERT_DESKTOP_BRAND() { return edition.private; },
+}));
+
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 let readVisibleRange: ((first: number, last: number) => void) | undefined;
 let renderedGrid: Parameters<typeof import('../PluginVirtualGrid').PluginVirtualGrid>[0] | undefined;
@@ -69,6 +75,25 @@ function fixture(loadPage: (query: PluginMarketQuery) => Promise<PluginMarketPag
 function openSourceMenu() {
   fireEvent.keyDown(screen.getByRole('combobox', { name: /^settings\.ghosts\.page\.filtersAria/ }), { key: 'ArrowDown' });
 }
+
+// Unit: test the actual market selector before a mixed publisher directory can
+// leave the enterprise filter split into two legacy provenance labels.
+it('offers one company catalog filter with the full catalog count in AIbert', async () => {
+  edition.private = true;
+  try {
+    const loadPage = vi.fn(async (_input: PluginMarketQuery) => ({ ...page(0, 2), counts: {
+      all: 2, public: 2, official: 1, community: 1, organization: 0, personal: 0, custom: 0,
+    } }));
+    const { view } = fixture(loadPage);
+    render(view('', true, 'public'));
+    await screen.findByText('Tool 0');
+    expect(screen.getByRole('combobox', { name: /filtersAria.*publisherKind\.enterprise 2$/ })).toBeTruthy();
+    openSourceMenu();
+    expect(await screen.findByRole('option', { name: 'settings.ghosts.market.publisherKind.enterprise' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: /publisherKind.(official|community)/ })).toBeNull();
+    expect(loadPage.mock.calls.some(([input]) => input.scope === 'public')).toBe(true);
+  } finally { edition.private = false; }
+});
 
 // Unit / reported bottom-gap regression: all-source browsing requested only
 // ten summaries despite the public catalog's existing 100-item contract. Use

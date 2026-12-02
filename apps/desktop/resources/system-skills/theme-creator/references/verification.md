@@ -58,6 +58,6 @@ boundaries.
 - Same-ID content rollback requires the prior package; switching selection alone
   cannot undo a package update. Do not promise cross-device synchronization.
 
-Deliver the `.cindy`, editable sources/assets, preview and screenshot paths,
+Deliver the `.aibert`, editable sources/assets, preview and screenshot paths,
 selection/restore instructions, and passed/failed/unverified checks. Never claim
 that the user's real app changed when only a preview was produced.

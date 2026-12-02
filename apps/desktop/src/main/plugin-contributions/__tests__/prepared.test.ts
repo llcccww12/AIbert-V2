@@ -9,6 +9,7 @@ import { ghostInstallApprovalToken } from '../../../shared/ghost';
 const harness = vi.hoisted(() => ({
   root: '',
   generation: 1,
+  privateMarket: false,
   membershipKind: 'personal' as 'personal' | 'org',
   ghosts: [] as InstalledGhost[],
   ledger: null as { scope: string; organizationId: string | null; source?: string; installed?: boolean } | null,
@@ -46,12 +47,16 @@ vi.mock('../../plugin-market/ledger', () => ({
     }
   },
 }));
+vi.mock('../../plugin-market/endpoint', () => ({
+  get privatePluginMarket() { return harness.privateMarket; },
+}));
 const bytes = Buffer.from('fixed-package-bytes');
 import * as prepared from '../prepared';
 let testGeneration = 0;
 beforeEach(async () => {
   vi.resetAllMocks();
   harness.generation = ++testGeneration * 1000;
+  harness.privateMarket = false;
   harness.membershipKind = 'personal';
   harness.ledger = null;
   harness.root = await fsp.mkdtemp(path.join(os.tmpdir(), 'cindy-contribution-prepare-test-'));
@@ -83,6 +88,14 @@ afterEach(async () => {
   await fsp.rm(harness.root, { recursive: true, force: true });
 });
 describe('current installation contribution preparation', () => {
+  // Unit: a signed-in company member calling the desktop contribution entry
+  // directly must be refused before their personal package can be read.
+  it('blocks community contribution on a private deployment before packaging', async () => {
+    harness.privateMarket = true;
+    harness.membershipKind = 'org';
+    await expect(prepared.prepareInstalledContribution('hello')).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+    expect(harness.snapshot).not.toHaveBeenCalled();
+  });
   it.each(['manual', 'ai'] as const)('rejects trusted official public plugins before packaging (%s)', async source => {
     harness.ghosts[0].publishingSource = { kind: 'public-market', pluginId: 'official-plugin' };
     harness.ghosts[0].trust = { level: 'cindy-official', publisherSigned: true, publisherVerified: true, reviewed: true };

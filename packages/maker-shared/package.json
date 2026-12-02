@@ -30,6 +30,8 @@
     "./aibert-make-feature": "./src/aibertMakeFeature.ts",
     "./companion-import": "./src/companionImport.ts",
     "./import-source-marks": "./src/importSourceMarks.ts",
+    "./plugin-icon-presentation": "./src/pluginIconPresentation.ts",
+    "./skill-import-archive": "./src/skillImportArchive.ts",
     "./composer-palette": "./src/composerPalette.ts",
     "./conversation-search": "./src/conversationSearch.ts",
     "./device-list": "./src/deviceList.ts",

@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/button';
 /**
  * McpServersSection —— 设置 → 工具 页里的「外部」分组(用户自定义的远程 MCP)。
  *
@@ -23,11 +22,10 @@ import { SettingsCard, SettingsSection } from '@/components/ui/settings-rows';
 import { McpServerDialog } from './McpServerDialog';
 import { McpDuplicateNotice } from './McpDuplicateNotice';
 
-import type { AlbertMcpConnector, CustomMcpConfig } from '@/../shared/customMcp';
-import type { McpSetupProposal } from '@/../shared/mcpSetup';
+import type { CustomMcpConfig } from '@/../shared/customMcp';
 
 type DialogState =
-  | { mode: 'create'; proposal?: McpSetupProposal; account?: string }
+  | { mode: 'create' }
   | { mode: 'edit'; config: CustomMcpConfig }
   | null;
 
@@ -143,25 +141,12 @@ export function McpAddRow({ onClick }: { onClick: () => void }) {
   );
 }
 
-export function McpServersSection({ account }: { account?: string | null }) {
+export function McpServersSection() {
   const { t } = useTranslation();
   const { confirm } = useConfirmDialog();
   const [servers, setServers] = useState<CustomMcpConfig[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState<DialogState>(null);
-  const [catalog, setCatalog] = useState<{ account: string; items: AlbertMcpConnector[] | null } | null>(null);
-
-  const [catalogRevision, setCatalogRevision] = useState(0);
-  useEffect(() => {
-    if (!account) return;
-    let current = true;
-    void window.electronAPI.listAlbertMcpConnectors().then(
-      items => { if (current) setCatalog({ account, items }); },
-      () => { if (current) setCatalog({ account, items: null }); },
-    );
-    return () => { current = false; };
-  }, [account, catalogRevision]);
-
   const refetch = useCallback(async () => {
     try {
       const list = await listCustomMcpServers();
@@ -221,39 +206,9 @@ export function McpServersSection({ account }: { account?: string | null }) {
         </SettingsCard>
       )}
 
-      {account && catalog?.account === account && (
-        <SettingsSection title={t('settings.mcp.enterprise.title')} description={t('settings.mcp.enterprise.description')}>
-          <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setCatalogRevision(value => value + 1)}>
-            {t('skillhub.home.enterpriseRefresh')}
-          </Button>
-          {catalog.items?.length ? (
-            <SettingsCard className="flex flex-col">
-              {catalog.items.map(({ id, name, url }, index) => (
-                <Fragment key={id}>
-                  {index > 0 && <Divider />}
-                  <McpRow
-                    config={{ id, name, url: url ?? '', transport: 'http', headers: {} }}
-                    secondaryText={url ?? t('settings.mcp.enterprise.authorizationRequired')}
-                    actions={url && !servers.some(server => server.url === url) && (
-                      <RowIconButton icon={<Plus size={16} />} label={t('settings.mcp.addCustom.title')}
-                        onClick={() => setDialog({ mode: 'create', account, proposal: { name, url, transport: 'http' } })} />
-                    )}
-                  />
-                </Fragment>
-              ))}
-            </SettingsCard>
-          ) : (
-            <p className="text-13 text-[var(--text-secondary)]">
-              {t(catalog.items ? 'settings.mcp.enterprise.empty' : 'settings.mcp.enterprise.unavailable')}
-            </p>
-          )}
-        </SettingsSection>
-      )}
-
-      {dialog && (dialog.mode === 'edit' || !dialog.account || dialog.account === account) && (
+      {dialog && (
         <McpServerDialog
           initial={dialog.mode === 'edit' ? dialog.config : undefined}
-          proposal={dialog.mode === 'create' ? dialog.proposal : undefined}
           existingIds={servers.map((s) => s.id)}
           onClose={() => setDialog(null)}
           onSaved={() => {

@@ -14,6 +14,12 @@ const mocks = vi.hoisted(() => ({
   t: (key: string) => key,
   user: { id: 'owner', membershipKind: 'org' },
 }));
+// These cases exercise the original catalog and its organization filters.
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  ALBERT_DESKTOP_BRAND: false,
+}));
+
 vi.mock('react-i18next', async (original) => ({
   ...(await original<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: mocks.t, i18n: { language: 'en' } }),

@@ -1,4 +1,5 @@
 import { stripTrailingPathSeparators } from './pathText.js';
+import { ALBERT_DESKTOP_BRAND } from './branding.js';
 
 export type ComposerTrigger =
   | { kind: 'none' }
@@ -129,16 +130,23 @@ function skillRuntimePrefixLength(name: string): number {
   return SKILL_RUNTIME_PREFIX_RE.exec(name)?.[0].length ?? 0;
 }
 
+function skillDisplayPrefixLength(name: string): number {
+  const runtimeLength = skillRuntimePrefixLength(name);
+  const creator = name.slice(runtimeLength);
+  const brandedPrefix = ALBERT_DESKTOP_BRAND && /^(?:aibert|cindy)-(?=(?:skill|plugin|theme)-creator$)/i.exec(creator);
+  return runtimeLength + (brandedPrefix ? brandedPrefix[0].length : 0);
+}
+
 /** Project a stored slash token (`/skill:git`, `/aibert-plugin-github:pr` or `/git`) to the human label. */
 export function slashCommandDisplayLabel(commandText: string): string {
   if (!commandText.startsWith('/')) return commandText;
-  const prefixLength = skillRuntimePrefixLength(commandText.slice(1));
+  const prefixLength = skillDisplayPrefixLength(commandText.slice(1));
   return prefixLength > 0 ? `/${commandText.slice(1 + prefixLength)}` : commandText;
 }
 
 /** True when a slash token carries a runtime prefix that the display layer hides. */
 export function isSlashCommandRuntimeAlias(commandText: string): boolean {
-  return commandText.startsWith('/') && skillRuntimePrefixLength(commandText.slice(1)) > 0;
+  return slashCommandDisplayLabel(commandText) !== commandText;
 }
 
 /**
@@ -194,7 +202,7 @@ export function restoreSlashCommandRuntimeAlias(
   const edited = findSlashCommandToken(editedText);
   if (!original || !edited) return editedText;
   if (!slashCommandRangeCoversToken(confirmedRanges, original)) return editedText;
-  const prefixLength = skillRuntimePrefixLength(original.name);
+  const prefixLength = skillDisplayPrefixLength(original.name);
   if (prefixLength === 0) return editedText;
   const humanName = original.name.slice(prefixLength);
   if (!humanName || edited.name.toLowerCase() !== humanName.toLowerCase()) return editedText;
@@ -232,11 +240,15 @@ export function leadingSlashInvocation(
  */
 export function slashCommandRuntimePrefixLength(
   commandText: string,
-  command: { name?: string; runtimeCommandName?: string },
+  command: { name?: string; runtimeCommandName?: string; builtIn?: boolean },
 ): number {
+  const body = commandText.startsWith('/') ? commandText.slice(1) : commandText;
+  if (command.builtIn) {
+    const displayLength = skillDisplayPrefixLength(body);
+    if (displayLength > skillRuntimePrefixLength(body)) return displayLength;
+  }
   const runtime = command.runtimeCommandName?.trim();
   if (!runtime || runtime.toLowerCase() === command.name?.trim().toLowerCase()) return 0;
-  const body = commandText.startsWith('/') ? commandText.slice(1) : commandText;
   if (body.toLowerCase() !== runtime.toLowerCase()) return 0;
   return skillRuntimePrefixLength(runtime);
 }

@@ -229,7 +229,7 @@ export function WebhookSourceFields({
               ? t('scheduler.editor.webhook.repositoriesInvalid') : undefined}
           >
             {(control) => <Textarea {...control} value={repositories} onChange={value => onRepositoriesChange?.(value)}
-              rows={3} spellCheck={false} placeholder="makecindy/cindy" />}
+              rows={3} spellCheck={false} placeholder="owner/repository" />}
           </FormField>
           {footerAction}
         </>

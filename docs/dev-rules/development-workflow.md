@@ -59,8 +59,8 @@ Goal 仍在目标弹窗内显示创建进度，超过 3 秒显示已等待时长
 `apps/desktop/src/main/__tests__/worktreeManagerCreate.test.ts`、`worktreeManagerRemove.test.ts`、`worktreeRestore.test.ts` 与
 `worktreeRecovery.git-integration.test.ts` 的 Multibox 用例。
 
-如果你是 Cindy 内嵌的 agent，且 cwd 位于 `<baseRepo>/.cindy-worktrees/<name>`（或迁移前的
-`.xdt-worktrees/<name>`）下（会话级 git worktree），遵守以下契约：
+如果你是在 AIbert 创建的会话级 Git worktree 中工作的 Agent，当前目录会位于
+`<baseRepo>/.aibert-worktrees/<name>` 或旧版的 `.cindy-worktrees`、`.xdt-worktrees` 下。遵守以下契约：
 
 - **先等 checkout 完成再确认依赖**：worktree 创建返回时后台完整 checkout 可能仍在进行；
   跑任何 `pnpm` 命令前先确认 `package.json` 存在且 `git status` 干净。worktree 与 baseRepo
@@ -80,7 +80,7 @@ Goal 仍在目标弹窗内显示创建进度，超过 3 秒显示已等待时长
   手动归档单条任务时可明确选择丢弃，回收完成后会释放匹配的恢复快照。
   被 `.gitignore` 忽略的文件（依赖、构建产物）和 worktree 内克隆／初始化的嵌套仓库不保留。**PR
   merged／closed 不等于 Cindy 会话已结束**：只要 owning session 仍 active，任何外部 Git
-  cleanup 都必须跳过该 `.cindy-worktrees` / `.xdt-worktrees` 目录与本地 `cindy/*` / `xdt/*` 分支，交给
+  cleanup 都必须跳过这些目录与本地 `aibert/*`、`cindy/*`、`xdt/*` 托管分支，交给
   用户显式归档／删除会话时回收；禁止手动 `git worktree remove` 造成 active session 的 cwd
   悬空。手动干活时可放 `.worktree-keep` 哨兵文件豁免自动回收。
 - **stale prebundle 白屏**：给带依赖的内部包新增 export 后，运行中实例可能因 stale Vite

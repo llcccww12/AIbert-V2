@@ -57,6 +57,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Tip } from '@/components/ui/tooltip';
 import { fetchReleaseNotes } from '@/release-notes';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import {
   formatRelaunchActivityHint,
   normalizeRelaunchActivitySummary,
@@ -390,14 +391,18 @@ export function UpdateBanner({
           open={showLinuxInstallationDialog}
           onOpenChange={handleLinuxDialogOpenChange}
           title={t('update.linuxInstallation.title')}
-          description={t('update.linuxInstallation.description')}
-          confirmText={t('update.linuxInstallation.guide')}
-          tertiaryText={t('update.linuxInstallation.retry')}
+          description={t(ALBERT_DESKTOP_BRAND ? 'update.linuxInstallation.privateDescription' : 'update.linuxInstallation.description')}
+          confirmText={t(ALBERT_DESKTOP_BRAND ? 'update.linuxInstallation.retry' : 'update.linuxInstallation.guide')}
+          tertiaryText={ALBERT_DESKTOP_BRAND ? undefined : t('update.linuxInstallation.retry')}
           cancelText={t('update.linuxInstallation.later')}
+          closeOnConfirm={!ALBERT_DESKTOP_BRAND}
           autoFocusConfirm
           onConfirm={() => {
-            handleLinuxDialogOpenChange(false);
-            void window.electronAPI.openExternal('https://github.com/makecindy/cindy/blob/main/docs/linux.md');
+            if (ALBERT_DESKTOP_BRAND) void probeBeforeRelaunch();
+            else {
+              handleLinuxDialogOpenChange(false);
+              void window.electronAPI.openExternal('https://github.com/makecindy/cindy/blob/main/docs/linux.md');
+            }
           }}
           onCancel={() => handleLinuxDialogOpenChange(false)}
           onTertiary={() => {

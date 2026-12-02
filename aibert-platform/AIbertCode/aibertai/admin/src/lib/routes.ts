@@ -15,7 +15,7 @@ export const CONSOLE_ROUTES = {
   kb: "/console/resources/kb",
   pluginMarket: "/console/resources/plugin-market",
   skills: "/console/resources/skills",
-  tools: "/console/resources/tools",
+  resourceDocs: "/console/resources/docs",
   resourceImports: "/console/resources/imports",
   billingDetails: "/console/billing/details",
   billingSettings: "/console/billing/settings",
@@ -99,13 +99,6 @@ export const CONSOLE_PAGES = [
     descriptionKey: "pages.skills.description",
   },
   {
-    path: CONSOLE_ROUTES.tools,
-    sectionKey: "sections.aiResources",
-    sectionPath: CONSOLE_ROUTES.models,
-    titleKey: "pages.tools.title",
-    descriptionKey: "pages.tools.description",
-  },
-  {
     path: CONSOLE_ROUTES.resourceImports,
     sectionKey: "sections.advancedResources",
     sectionPath: CONSOLE_ROUTES.resourceImports,
@@ -159,6 +152,15 @@ export const CONSOLE_PAGES = [
 export function getConsolePage(pathname: string) {
   return (
     CONSOLE_PAGES.find((page) => page.path === pathname) ??
+    (pathname === CONSOLE_ROUTES.resourceDocs || pathname.startsWith(`${CONSOLE_ROUTES.resourceDocs}/`)
+      ? {
+          path: pathname,
+          sectionKey: "sections.aiResources",
+          sectionPath: CONSOLE_ROUTES.models,
+          titleKey: "pages.resourceDocs.title",
+          descriptionKey: "pages.resourceDocs.ask",
+        }
+      : undefined) ??
     (pathname.startsWith(`${CONSOLE_ROUTES.kb}/`)
       ? {
           path: pathname,

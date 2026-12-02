@@ -141,7 +141,7 @@ describe('createWorktree naming authority', () => {
     await expect(create('first')).resolves.toMatchObject({ ok: true });
     await expect(create('second', 'session-2')).resolves.toMatchObject({ ok: true });
 
-    expect(fs.readFileSync(exclude, 'utf8')).toBe('# user rules\r\nlocal-cache/\r\n/.cindy-worktrees/\r\n');
+    expect(fs.readFileSync(exclude, 'utf8')).toBe('# user rules\r\nlocal-cache/\r\n/.aibert-worktrees/\r\n');
     expect(fs.readFileSync(path.join(baseRepo, '.gitignore'), 'utf8')).toBe('build/\n');
   });
 
@@ -227,7 +227,7 @@ describe('createWorktree naming authority', () => {
     const firstCheckout = new Promise<{ stdout: string; stderr: string }>((resolve) => {
       finishFirstCheckout = () => resolve({ stdout: '', stderr: '' });
     });
-    const firstPath = path.join(baseRepo, '.cindy-worktrees', 'shared');
+    const firstPath = path.join(baseRepo, '.aibert-worktrees', 'shared');
     let fullCheckoutEnv: Record<string, string> | undefined;
     let selectiveCheckoutEnv: Record<string, string> | undefined;
     let backgroundCheckoutEnv: Record<string, string> | undefined;
@@ -279,8 +279,8 @@ describe('createWorktree naming authority', () => {
         ok: true,
         meta: {
           name: 'shared-2',
-          branch: 'cindy/shared-2',
-          path: path.join(baseRepo, '.cindy-worktrees', 'shared-2'),
+          branch: 'aibert/shared-2',
+          path: path.join(baseRepo, '.aibert-worktrees', 'shared-2'),
         },
       });
       expect(fullCheckoutEnv).toMatchObject({ LC_ALL: 'C', GIT_TERMINAL_PROMPT: '0' });
@@ -293,7 +293,7 @@ describe('createWorktree naming authority', () => {
 
     await expect(first).resolves.toMatchObject({
       ok: true,
-      meta: { name: 'shared', branch: 'cindy/shared', path: firstPath },
+      meta: { name: 'shared', branch: 'aibert/shared', path: firstPath },
     });
   });
 
@@ -379,7 +379,7 @@ describe('createWorktree naming authority', () => {
 
     // Even if background checkout rejects before the caller awaits readiness, the failure is retained.
     const failSession = 'deferred-ready-fail';
-    const failBranch = 'cindy/deferred-fail';
+    const failBranch = 'aibert/deferred-fail';
     gitExecMock.mockImplementation(async (args: string[], cwd?: string, ...rest: unknown[]) => {
       if (args[0] === 'checkout' && args.includes(':(exclude).sivi')) {
         throw new Error('smudge filter failed');
@@ -544,8 +544,8 @@ describe('createWorktree naming authority', () => {
       ok: true,
       meta: {
         name: 'pensive-lederberg',
-        path: path.join(baseRepo, '.cindy-worktrees', 'pensive-lederberg'),
-        branch: 'cindy/pensive-lederberg',
+        path: path.join(baseRepo, '.aibert-worktrees', 'pensive-lederberg'),
+        branch: 'aibert/pensive-lederberg',
       },
     });
   });
@@ -557,8 +557,8 @@ describe('createWorktree naming authority', () => {
       ok: true,
       meta: {
         name: 'auto-abc123',
-        path: path.join(baseRepo, '.cindy-worktrees', 'auto-abc123'),
-        branch: 'cindy/auto-abc123',
+        path: path.join(baseRepo, '.aibert-worktrees', 'auto-abc123'),
+        branch: 'aibert/auto-abc123',
       },
     });
     expect(storeMap.get('session-1')).toEqual(result.ok ? result.meta : undefined);
@@ -569,8 +569,8 @@ describe('createWorktree naming authority', () => {
       ok: true,
       meta: {
         name: 'fix-login',
-        path: path.join(baseRepo, '.cindy-worktrees', 'fix-login'),
-        branch: 'cindy/fix-login',
+        path: path.join(baseRepo, '.aibert-worktrees', 'fix-login'),
+        branch: 'aibert/fix-login',
       },
     });
 
@@ -600,8 +600,8 @@ describe('createWorktree naming authority', () => {
       ok: true,
       meta: {
         name: 'pensive-lederberg-2',
-        path: path.join(baseRepo, '.cindy-worktrees', 'pensive-lederberg-2'),
-        branch: 'cindy/pensive-lederberg-2',
+        path: path.join(baseRepo, '.aibert-worktrees', 'pensive-lederberg-2'),
+        branch: 'aibert/pensive-lederberg-2',
       },
     });
   });
@@ -673,7 +673,7 @@ describe('createWorktree naming authority', () => {
         creating.then(() => 'completed'),
         new Promise<string>((resolve) => setTimeout(() => resolve('waiting'), 100)),
       ])).toBe('waiting');
-      expect(gitExecMock).not.toHaveBeenCalledWith(['worktree', 'remove', path.join(baseRepo, '.cindy-worktrees', 'cancelled')], baseRepo);
+      expect(gitExecMock).not.toHaveBeenCalledWith(['worktree', 'remove', path.join(baseRepo, '.aibert-worktrees', 'cancelled')], baseRepo);
     } finally {
       finishCheckout();
       await creating;
@@ -681,7 +681,7 @@ describe('createWorktree naming authority', () => {
     expect(await creating).toMatchObject({ ok: false });
     expect(storeSetMock).not.toHaveBeenCalled();
     expect(storeMap.has('cancel-during-setup')).toBe(false);
-    expect(gitExecMock).toHaveBeenCalledWith(['worktree', 'remove', path.join(baseRepo, '.cindy-worktrees', 'cancelled')], baseRepo);
+    expect(gitExecMock).toHaveBeenCalledWith(['worktree', 'remove', path.join(baseRepo, '.aibert-worktrees', 'cancelled')], baseRepo);
   });
 
   // Multibox backend (worktree/multibox.ts). Rule: use `git multibox add` only when the repo
@@ -715,13 +715,13 @@ describe('createWorktree naming authority', () => {
     ])('config=$config installed=$installed creates with git $expected', async ({ config, installed, expected }) => {
       useMultiboxRepo({ config, installed });
 
-      await expect(create('mb')).resolves.toMatchObject({ ok: true, meta: { branch: 'cindy/mb' } });
+      await expect(create('mb')).resolves.toMatchObject({ ok: true, meta: { branch: 'aibert/mb' } });
 
       const calls = gitExecMock.mock.calls.map(([args]) => args as string[]);
-      const worktreePath = path.join(baseRepo, '.cindy-worktrees', 'mb');
+      const worktreePath = path.join(baseRepo, '.aibert-worktrees', 'mb');
       if (expected === 'multibox') {
         expect(calls.filter(isMultiboxAdd)).toEqual([[
-          '-c', 'core.longpaths=true', 'multibox', 'add', '--json', '--no-track', '-b', 'cindy/mb', worktreePath, 'main',
+          '-c', 'core.longpaths=true', 'multibox', 'add', '--json', '--no-track', '-b', 'aibert/mb', worktreePath, 'main',
         ]]);
         expect(calls.some(isWorktreeAdd)).toBe(false);
         // Multibox returns a complete tree: no staged or background checkout afterwards.
@@ -766,7 +766,7 @@ describe('createWorktree naming authority', () => {
 
       await expect(create('mb-rollback')).resolves.toMatchObject({ ok: false });
       expect(gitExecMock).toHaveBeenCalledWith(
-        ['-c', 'core.longpaths=true', 'multibox', 'remove', '--wait', path.join(baseRepo, '.cindy-worktrees', 'mb-rollback')],
+        ['-c', 'core.longpaths=true', 'multibox', 'remove', '--wait', path.join(baseRepo, '.aibert-worktrees', 'mb-rollback')],
         baseRepo,
       );
     });
@@ -838,7 +838,7 @@ describe('createWorktree naming authority', () => {
     expect(checkoutLease.release).toHaveBeenCalledTimes(1);
     expect(storeMap.has('bg-session')).toBe(false);
     expect(gitExecMock).toHaveBeenCalledWith(
-      ['worktree', 'remove', '--force', path.join(baseRepo, '.cindy-worktrees', 'bg-stuck')],
+      ['worktree', 'remove', '--force', path.join(baseRepo, '.aibert-worktrees', 'bg-stuck')],
       baseRepo,
     );
   });
@@ -882,7 +882,7 @@ describe('createWorktree naming authority', () => {
 
   it('quarantines an incomplete-checkout rollback before force removal and restores if files appear', async () => {
     const { GitExecError } = await import('../worktree/gitExec');
-    const wp = path.join(baseRepo, '.cindy-worktrees', 'rb-race');
+    const wp = path.join(baseRepo, '.aibert-worktrees', 'rb-race');
     const previousGit = gitExecMock.getMockImplementation()!;
     let statusCalls = 0;
 
@@ -928,9 +928,9 @@ describe('createWorktree naming authority', () => {
       sessionId: 'archived-clean',
       generation: 'archived-clean:1',
       name: 'pensive-lederberg',
-      path: path.join(baseRepo, '.cindy-worktrees', 'pensive-lederberg'),
+      path: path.join(baseRepo, '.aibert-worktrees', 'pensive-lederberg'),
       baseRepo,
-      branch: 'cindy/pensive-lederberg',
+      branch: 'aibert/pensive-lederberg',
       sourceBranch: 'main',
       createdAt: '2026-11-30T00:00:00Z',
     };
@@ -938,7 +938,7 @@ describe('createWorktree naming authority', () => {
     record.phase = 'removed';
     record.snapshot = {
       head: 'a'.repeat(40),
-      headRef: 'refs/heads/cindy/pensive-lederberg',
+      headRef: 'refs/heads/aibert/pensive-lederberg',
       tree: 'b'.repeat(40),
       indexTree: 'b'.repeat(40),
       commit: 'a'.repeat(40),

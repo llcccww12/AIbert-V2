@@ -20,6 +20,8 @@ import { CATEGORY_ALL } from '../../../shared/skillhubCategory';
 import {
   Bot,
   ChevronRight,
+  Ellipsis,
+  Monitor,
   Package,
   RefreshCw,
   SquareTerminal,
@@ -29,7 +31,12 @@ import {
 
 import { cn } from '@/lib/utils';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { Tip } from '@/components/ui/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import { toast } from '@/lib/toast';
 import { useAuth } from '@/contexts/AuthContext';
@@ -371,7 +378,12 @@ export function SkillhubHomeContent({
                     {t(ALBERT_DESKTOP_BRAND ? 'skillhub.home.enterpriseDescription' : 'skillhub.home.description')}
                   </p>
                 </div>
-                {deviceControl && <CatalogTargetControls computer={deviceControl} />}
+                {deviceControl ? <CatalogTargetControls computer={deviceControl} /> : ALBERT_DESKTOP_BRAND && (
+                  <span className="inline-flex min-h-9 shrink-0 items-center gap-2 px-3 text-13 text-[var(--text-secondary)]">
+                    <Monitor size={16} aria-hidden="true" />
+                    {t('settings.ghosts.remote.thisComputer')}
+                  </span>
+                )}
               </div>
               {notice}
             </header>
@@ -395,27 +407,36 @@ export function SkillhubHomeContent({
                     value: tab,
                     label:
                       tab === 'local'
-                        ? t('skillhub.home.local')
+                        ? t(ALBERT_DESKTOP_BRAND ? 'skillhub.home.personalTab' : 'skillhub.home.local')
                         : t(ALBERT_DESKTOP_BRAND ? 'skillhub.home.enterpriseTab' : `skillhub.home.catalogFilter.${tab}`),
                   }))}
                 />
                 {(!marketNeedsAccount && isMarketTab) && (
-                  <div className="flex shrink-0 items-center gap-1">
-                    {ALBERT_DESKTOP_BRAND && (
-                      <Tip text={t('skillhub.home.enterpriseRefresh')}>
+                  ALBERT_DESKTOP_BRAND ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
                         <Button
                           type="button"
                           size="sm"
                           tone="quiet"
-                          aria-label={t('skillhub.home.enterpriseRefresh')}
-                          className="size-7 p-0"
-                          onClick={reloadCatalog}
-                          disabled={marketLoading}
+                          aria-label={t('skillhub.home.catalogMore')}
+                          className="size-7 shrink-0 p-0"
                         >
-                          <RefreshCw size={14} aria-hidden="true" />
+                          <Ellipsis size={16} aria-hidden="true" />
                         </Button>
-                      </Tip>
-                    )}
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={openMarket}>
+                          <Package size={14} aria-hidden="true" />
+                          {t('skillhub.home.enterpriseBrowse')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={reloadCatalog} disabled={marketLoading}>
+                          <RefreshCw size={14} aria-hidden="true" />
+                          {t('skillhub.home.enterpriseRefresh')}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : (
                     <button
                       type="button"
                       onClick={openMarket}
@@ -428,7 +449,7 @@ export function SkillhubHomeContent({
                       {t('skillhub.home.catalogMore')}
                       <ChevronRight size={13} strokeWidth={1.8} aria-hidden="true" />
                     </button>
-                  </div>
+                  )
                 )}
               </div>
               {isMarketTab && categories.length > 0 ? (
@@ -664,9 +685,13 @@ function LocalGroup({
                     <OfficialSkillBadge />
                   ) : (
                     <span className="shrink-0 text-10 text-[var(--text-tertiary)]">
-                      {source === 'skillhub'
-                        ? t('skillhub.home.sourceSkillhub')
-                        : t('skillhub.home.sourceLocal')}
+                      {ALBERT_DESKTOP_BRAND
+                        ? (source === 'local' || (sync?.exists && sync.ownerType === 'user')
+                          ? t('settings.ghosts.market.publisherKind.personal')
+                          : sync?.exists && sync.ownerType === 'system'
+                            ? t('settings.ghosts.market.publisherKind.enterprise')
+                            : t('settings.ghosts.market.installed'))
+                        : t(source === 'skillhub' ? 'skillhub.home.sourceSkillhub' : 'skillhub.home.sourceLocal')}
                     </span>
                   )}
                 </span>

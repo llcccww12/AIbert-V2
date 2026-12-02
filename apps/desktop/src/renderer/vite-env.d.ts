@@ -2441,7 +2441,6 @@ interface ElectronAPI {
   authEnterLocal: () => Promise<AuthStateChangePayload>;
   getAlbertAccountProfile: () => Promise<import('../shared/albertAccountProfile').AlbertAccountProfile | null>;
   openAlbertPluginMarketAdmin: () => Promise<void>;
-  listAlbertMcpConnectors: () => Promise<import('../shared/customMcp').AlbertMcpConnector[]>;
   signInToAlbert: () => Promise<{
     state: AuthStateChangePayload;
     profile: import('../shared/albertAccountProfile').AlbertAccountProfile;
@@ -8283,6 +8282,7 @@ type SkillhubSyncResult =
       latestVersion: string;
       folderHash?: string;
       visibility: 'PUBLIC' | 'DEPARTMENT_SCOPED';
+      ownerType?: string;
       marketVersion?: string;
       pendingVersion?: {
         version: string;

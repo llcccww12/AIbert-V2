@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Check, ChevronDown, Monitor } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -86,7 +87,7 @@ export function PluginDevicePicker({
   const computerName = selected
     ? (target?.name ?? selected.name)
     : t('settings.ghosts.remote.thisComputer');
-  const scopeLabel = projectLabel ?? t('settings.ghosts.scopePicker.globalScope');
+  const scopeLabel = projectLabel ?? t(ALBERT_DESKTOP_BRAND ? 'settings.ghosts.scopePicker.allProjects' : 'settings.ghosts.scopePicker.globalScope');
   // A fixed page already names its computer; the button then only says which scope is shown.
   const label = projectMenu ? (fixed ? scopeLabel : `${computerName} / ${scopeLabel}`) : computerName;
   const offlineLabel = selected && !online ? t('settings.ghosts.remote.offline') : undefined;

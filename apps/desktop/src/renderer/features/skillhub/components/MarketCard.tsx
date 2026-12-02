@@ -199,7 +199,9 @@ export function MarketCard({
           className="ml-auto inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--chat-input-chip-bg)] text-[var(--settings-section-desc)]"
           style={{ height: '20px', padding: '0 var(--space-2)', fontSize: 'var(--text-11)' }}
         >
-          {ALBERT_DESKTOP_BRAND ? t('skillhub.home.enterpriseTab') : visibilityLabel(skill, allowPrivateVisibilityLabel)}
+          {ALBERT_DESKTOP_BRAND
+            ? t(skill.ownerType === 'system' ? 'settings.ghosts.market.publisherKind.enterprise' : 'settings.ghosts.market.publisherKind.personal')
+            : visibilityLabel(skill, allowPrivateVisibilityLabel)}
         </span>
       </div>
 

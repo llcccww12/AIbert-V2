@@ -6,6 +6,9 @@ import { createHashRouter, MemoryRouter, Outlet, Route, RouterProvider, Routes, 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  enterprise: false,
+  albertProfile: null as { id: string } | null,
+  reloadCategories: vi.fn(),
   router: null as ReturnType<typeof createHashRouter> | null,
   user: null as { membershipKind: 'org' } | null,
   dataOwnerId: 'owner-a',
@@ -25,17 +28,22 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
+vi.mock('@aibert/maker-shared/branding', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  get ALBERT_DESKTOP_BRAND() { return mocks.enterprise; },
+}));
+
 // Use a real hash router without loading unrelated application routes.
 vi.mock('@/router', () => ({ get router() { return mocks.router; } }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: mocks.t }) }));
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ user: mocks.user, dataOwnerId: mocks.dataOwnerId, mode: 'cloud' }),
+  useAuth: () => ({ user: mocks.user, albertProfile: mocks.albertProfile, dataOwnerId: mocks.dataOwnerId, mode: 'cloud' }),
 }));
 vi.mock('../hooks/useSkillhub', () => ({ useSkillhub: () => mocks.store, refresh: vi.fn() }));
 vi.mock('../hooks/useMarketList', () => ({
   MARKET_PAGE_SIZE: 24,
   useMarketList: () => mocks.market,
-  useCategoryList: () => ({ categories: [] }),
+  useCategoryList: () => ({ categories: [], reload: mocks.reloadCategories }),
 }));
 vi.mock('../hooks/useMarketManagement', () => ({
   useMarketManagement: () => ({}), MarketManagementDialogs: () => null,
@@ -138,6 +146,10 @@ function selectLocalAndSearch() {
 }
 
 beforeEach(() => {
+  mocks.enterprise = false;
+  mocks.albertProfile = null;
+  mocks.market.reload.mockClear();
+  mocks.reloadCategories.mockClear();
   mocks.user = null;
   mocks.dataOwnerId = 'owner-a';
   mocks.store.skills = ['calendar-tools', 'design-tools'].map((name) => ({
@@ -148,6 +160,21 @@ beforeEach(() => {
   }));
 });
 afterEach(cleanup);
+
+// Unit UI regression: enterprise refresh stays in the overflow menu and
+// refreshes both the listed skills and the available categories.
+it('refreshes the enterprise catalog from the right-hand menu', async () => {
+  mocks.enterprise = true;
+  mocks.albertProfile = { id: 'enterprise-test' };
+  renderCatalog();
+
+  expect(screen.queryByRole('button', { name: 'skillhub.home.enterpriseRefresh' })).toBeNull();
+  fireEvent.keyDown(screen.getByRole('button', { name: 'skillhub.home.catalogMore' }), { key: 'ArrowDown' });
+  expect(await screen.findByRole('menuitem', { name: 'skillhub.home.enterpriseBrowse' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'skillhub.home.enterpriseRefresh' }));
+  expect(mocks.market.reload).toHaveBeenCalledTimes(1);
+  expect(mocks.reloadCategories).toHaveBeenCalledTimes(1);
+});
 
 describe('Skill home navigation', () => {
   it('still opens a fresh catalog on Public', () => {

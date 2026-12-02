@@ -6,6 +6,14 @@
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
+import { ghostPluginIconSource } from '@aibert/maker-shared/plugin-icon-presentation';
+
+export {
+  ghostFallbackIconKind,
+  ghostPluginIconSource,
+  type GhostFallbackIconKind,
+} from '@aibert/maker-shared/plugin-icon-presentation';
+
 import {
   ghostContentKeys,
   ghostFallbackDisplayAuthor,
@@ -16,10 +24,10 @@ import {
   type GhostToolDecl,
   type InstalledGhost,
 } from '../../../../shared/ghost';
-import { brandProductCopy } from '@aibert/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, brandProductCopy } from '@aibert/maker-shared/branding';
 import { installedGhostStoragePart } from '../../../../shared/pluginIdentity';
 import type { PluginMarketItem } from '../../../../shared/pluginMarket';
-import { marketItemMatchesInstalledGhost, type PluginPresentationOrigin } from './pluginMarketPresentation';
+import { marketItemMatchesInstalledGhost, pluginPresentationDescription, type PluginPresentationOrigin } from './pluginMarketPresentation';
 
 export interface GhostPluginListItem {
   /** Instance key (storage part). Use this for enable/uninstall/panel IPC. */
@@ -139,12 +147,12 @@ export function marketPresentationForInstalledGhost(
   ) return null;
   const publisherKind = marketItem.sourceType === 'server' && marketItem.scope === 'public'
     ? marketItem.publisherKind : undefined;
-  const publicAnonymous = marketItem.sourceType === 'server' && marketItem.scope === 'public'
-    && publisherKind !== 'official';
+  const hideCatalogAuthor = marketItem.sourceType === 'server' &&
+    (ALBERT_DESKTOP_BRAND || (marketItem.scope === 'public' && publisherKind !== 'official'));
   if (marketItem.sourceType === 'server' && marketItem.installState === 'update-available'
     && marketItem.installedAuthor !== undefined) {
     return { name: ghost.manifest.name, description: ghost.manifest.description ?? '',
-      iconDataUrl: ghost.iconDataUrl, author: publicAnonymous ? null : marketItem.installedAuthor, publisherKind };
+      iconDataUrl: ghost.iconDataUrl, author: hideCatalogAuthor ? null : marketItem.installedAuthor, publisherKind };
   }
   if (
     marketItem.installState !== 'installed' ||
@@ -154,8 +162,8 @@ export function marketPresentationForInstalledGhost(
   }
   return {
     name: marketItem.name,
-    description: marketItem.description ?? '',
-    author: publicAnonymous ? null : marketItem.author,
+    description: marketItem.description ? pluginPresentationDescription(marketItem) : '',
+    author: hideCatalogAuthor ? null : marketItem.author,
     publisherKind,
     iconDataUrl:
       (marketItem.sourceType === 'git-market' || marketItem.sourceType === 'local-market') && !marketItem.icon
@@ -165,37 +173,6 @@ export function marketPresentationForInstalledGhost(
 }
 
 // Exact asset shipped by the old scaffold. Other solid-color author assets remain valid.
-const LEGACY_SCAFFOLD_ICON_DATA_URL =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAABEElEQVR42u3SMREAIAwAsfpFAAsKOETgtCyYgGZ4A3+J1leqbmECAEYAIABuY259HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJgEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQADodQCqFQAAmACAynYAQtWXyojiIUQAAAAASUVORK5CYII=';
-const LEGACY_SCAFFOLD_ICON_SHA256 =
-  'd4b6d2997b1472f9bdfd48a034aec12d341b5a0d541a9d19122dcb79015bf3ee';
-
-/** Treat the historical placeholder as missing without modifying the Plugin package. */
-export function ghostPluginIconSource(source?: string, sha256?: string): string | undefined {
-  if (source === LEGACY_SCAFFOLD_ICON_DATA_URL || sha256 === LEGACY_SCAFFOLD_ICON_SHA256) {
-    return undefined;
-  }
-  return source;
-}
-
-export type GhostFallbackIconKind =
-  'diagram' | 'media' | 'search' | 'communication' | 'code' | 'calendar' | 'generic';
-
-/**
- * Chooses a restrained local symbol when a Plugin package has no icon asset.
- * This is presentation-only: a real package-provided icon always wins.
- */
-export function ghostFallbackIconKind(name: string, id: string): GhostFallbackIconKind {
-  const identity = `${id} ${name}`.toLocaleLowerCase();
-  if (/mermaid|diagram|flow|chart|draw|绘图|流程|图表/u.test(identity)) return 'diagram';
-  if (/mivo|art|image|video|media|photo|图片|图像|视频/u.test(identity)) return 'media';
-  if (/search|browser|web|网页|搜索/u.test(identity)) return 'search';
-  if (/feishu|lark|slack|chat|message|mail|飞书|消息/u.test(identity)) return 'communication';
-  if (/github|gitlab|git|code|dev|代码/u.test(identity)) return 'code';
-  if (/calendar|schedule|日历|日程/u.test(identity)) return 'calendar';
-  return 'generic';
-}
-
 /**
  * Applies the Plugin list's search semantics in one place so the result list
  * and every count use the same matching set.
@@ -306,6 +283,16 @@ export function toGhostPluginListItem(
     description: manifest.description ?? '',
     iconDataUrl: ghost.iconDataUrl,
   };
+  const source = ghost.installationSource?.kind;
+  let origin: PluginPresentationOrigin | undefined;
+  if (ALBERT_DESKTOP_BRAND && source === 'market') origin = 'public';
+  else if (ALBERT_DESKTOP_BRAND && source === 'organization') origin = 'organization';
+  else if (ALBERT_DESKTOP_BRAND && source === 'third-party') origin = 'custom';
+  else if (ALBERT_DESKTOP_BRAND && source === 'local') origin = 'local';
+  else if (ghost.publishingSource?.kind === 'public-market') origin = 'public';
+  else if (ghost.publishingSource?.kind === 'local' ||
+    (ghost.namespaceState === 'confirmed' && ghost.namespace === 'local')) origin = 'local';
+  else if (!ALBERT_DESKTOP_BRAND && ghost.namespaceState === 'confirmed' && ghost.namespace) origin = 'organization';
   return {
     id: installedGhostStoragePart(ghost),
     ghostId: manifest.id,
@@ -319,10 +306,7 @@ export function toGhostPluginListItem(
     name: brandProductCopy(display.name),
     description: brandProductCopy(display.description),
     publisherKind: presentation?.publisherKind,
-    origin: ghost.publishingSource?.kind === 'public-market' ? 'public'
-      : ghost.publishingSource?.kind === 'local' || (ghost.namespaceState === 'confirmed' && ghost.namespace === 'local') ? 'local'
-        : ghost.namespaceState === 'confirmed' && ghost.namespace && ghost.namespace !== 'local'
-          ? 'organization' : undefined,
+    origin,
     version: manifest.version,
     enabled: ghost.enabled,
     canUse: Boolean(manifest.command),

@@ -181,6 +181,7 @@ config/log-upload.json
 # 视觉基线截图是开发者本地对照数据(可能截到真实会话内容),不入仓;
 # 本地跑 visual-baseline-check 时会自动生成。
 apps/mobile/e2e/visual-baselines/
+.aibert-worktrees/
 .cindy-worktrees/
 # 品牌迁移前已创建的 worktree 仍需保持 ignored。
 .xdt-worktrees/

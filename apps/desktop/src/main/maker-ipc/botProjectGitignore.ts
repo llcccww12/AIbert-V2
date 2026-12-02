@@ -9,6 +9,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
 import { createLogger } from '../logger.js';
+import { MANAGED_WORKTREE_DIR_NAMES } from '../../shared/managedWorktreePaths.js';
 
 const log = createLogger('maker-ipc:bot-project-gitignore');
 
@@ -70,7 +71,7 @@ export const BOT_PROJECT_MEMORY_GITIGNORE = [
 export const BOT_PROJECT_LOCAL_GITIGNORE = [
   '.env', '.env.*', '!.env.example', '!.env.sample', '!.env.template',
   'token.json', 'credentials.json', 'client_secret*.json', '*.pem', '*.p12', '*.pfx',
-  '.venv/', 'venv/', '__pycache__/', '.cindy-worktrees/', '.xdt-worktrees/',
+  '.venv/', 'venv/', '__pycache__/', ...MANAGED_WORKTREE_DIR_NAMES.map(name => `${name}/`),
 ];
 
 export const BOT_PROJECT_GITIGNORE = [

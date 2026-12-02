@@ -7,6 +7,8 @@ import {
   inspectSkillArchive,
   inspectSkillDirectory,
   inspectSkillPackage,
+  inspectSkillUpload,
+  packageSkillUpload,
   SkillPackageError,
 } from "../src/lib/skill-package.ts"
 
@@ -272,4 +274,34 @@ test("rejects symbolic links", async () => {
     inspectSkillPackage(file),
     (error) => error instanceof SkillPackageError && error.code === "symlink"
   )
+})
+
+
+test("prepares a standalone SKILL.md as an enterprise upload", async () => {
+  const file = new File([VALID_MANIFEST], "SKILL.md")
+  const [analysis] = await inspectSkillUpload(file)
+  const prepared = await packageSkillUpload(file, analysis)
+
+  assert.equal(prepared.name, "code-review.zip")
+  assert.deepEqual(await inspectSkillPackage(prepared), analysis)
+})
+
+test("packages the selected skill with a canonical entry and its references", async () => {
+  const file = await createArchive({
+    "one/skill.md": VALID_MANIFEST,
+    "one/references/check.md": "Reference text",
+    "two/SKILL.md": VALID_MANIFEST.replace("code-review", "other-skill"),
+  })
+  const [analysis, other] = await inspectSkillUpload(file)
+  assert.equal(other.name, "other-skill")
+  assert.deepEqual(analysis.files, ["SKILL.md", "references/check.md"])
+
+  const prepared = await packageSkillUpload(file, analysis)
+  const archive = await JSZip.loadAsync(await prepared.arrayBuffer())
+  assert.deepEqual(Object.keys(archive.files).filter((name) => !archive.files[name].dir), [
+    "SKILL.md",
+    "references/check.md",
+  ])
+  assert.equal(await archive.file("references/check.md").async("string"), "Reference text")
+  assert.equal((await inspectSkillPackage(prepared)).name, "code-review")
 })

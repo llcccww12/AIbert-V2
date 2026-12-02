@@ -8772,11 +8772,15 @@
       },
       "market": {
         "publisherKind": {
+          "enterprise": "Enterprise",
+          "personal": "Personal",
           "official": "Official",
           "community": "Community"
         },
         "communityDisclaimer": "Community developers build and maintain this plugin. AIbert has reviewed this version but can’t guarantee it’s safe in every situation.",
         "publisherDescription": {
+          "enterprise": "Distributed by your company. Installation and execution require the applicable permissions.",
+          "personal": "Available to the current account.",
           "official": "Published and maintained by AIbert",
           "community": "Published and maintained by community developers",
           "team": "Shared by your organization with authorized members",
@@ -8939,6 +8943,7 @@
         "backToGlobal": "Back to global"
       },
       "scopePicker": {
+        "allProjects": "All projects",
         "global": "Global (default)",
         "ariaLabel": "Choose where plugins take effect",
         "browse": "Choose another folder…",
@@ -10054,13 +10059,6 @@
     "mcp": {
       "title": "External tools",
       "subtitle": "Connect your own remote MCP servers. HTTP/Streamable HTTP servers work with both Claude and Codex; SSE is Claude-only.",
-      "enterprise": {
-        "title": "Enterprise MCP",
-        "description": "Browse tools from your signed-in server. Use an API key with MCP invocation permission when adding a tool.",
-        "authorizationRequired": "Authorize this tool on the server first",
-        "empty": "No enterprise MCP tools are available for your account.",
-        "unavailable": "Couldn't load enterprise MCP tools."
-      },
       "cancel": "Cancel",
       "save": "Save",
       "editAria": "Edit",
@@ -11801,6 +11799,7 @@
     "linuxInstallation": {
       "title": "This installation cannot update itself",
       "description": "Use your package manager, or follow the Linux user-install guide. A managed install may need missing tools or write access restored. AIbert and the downloaded update have been kept.",
+      "privateDescription": "Use the package manager for this installation to update AIbert. The downloaded update is kept.",
       "guide": "Open Linux guide",
       "retry": "Check again",
       "later": "Later"
@@ -20603,8 +20602,10 @@
         "organization": "Organization",
         "mine": "Managed"
       },
+      "enterpriseBrowse": "Browse enterprise skills",
       "enterpriseRefresh": "Refresh",
       "enterpriseTab": "Enterprise skills",
+      "personalTab": "Personal skills",
       "enterpriseDescription": "Find skills approved by your organization or manage the ones already on this device.",
       "enterpriseSignIn": "Sign in to your enterprise server to browse assigned skills.",
       "enterpriseEmpty": "No skills have been assigned to this account. Contact your administrator.",
@@ -20637,6 +20638,9 @@
       },
       "pluginCreator": {
         "description": "Create, edit, debug, and package AIbert plugins, or publish them when requested."
+      },
+      "aibertDoc": {
+        "description": "Find and learn skills, verify skill and plugin packages, and publish them through the enterprise admin console."
       },
       "themeCreator": {
         "description": "Create and verify AIbert colors, visual assets, and appearance settings."

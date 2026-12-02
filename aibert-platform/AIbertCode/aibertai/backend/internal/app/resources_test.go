@@ -5,17 +5,14 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
-	"image"
-	"image/png"
+	"fmt"
 	"io"
 	"log/slog"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -24,7 +21,6 @@ import (
 
 	"aibertai.local/backend/internal/config"
 	"aibertai.local/backend/internal/resource"
-	"aibertai.local/backend/internal/rootgroup"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -134,14 +130,40 @@ func TestResourceIntegration(t *testing.T) {
 		}
 		users = append(users, id)
 	}
-	invokeKeys := map[string]string{}
-	for _, name := range []string{"a", "b"} {
-		invokeKeys[name] = must("POST", "/api/v1/api-keys", resource.Object{"name": "MCP 测试", "scopes": []string{"mcp:invoke"}}, name, "").String("api_key")
-	}
+	t.Run("平台托管连接器下线", func(t *testing.T) {
+		id := resource.ID()
+		key := must("POST", "/api/v1/api-keys", resource.Object{"name": "知识库 MCP 测试", "scopes": []string{"mcp:invoke"}}, "a", "").String("api_key")
+		for _, route := range []struct{ method, path, token string }{
+			{"GET", "/api/admin/v1/connectors", ""},
+			{"POST", "/api/admin/v1/connectors", ""},
+			{"GET", "/api/admin/v1/connector-authorizations/" + id, ""},
+			{"GET", "/api/admin/v1/resources/connector/" + id + "/grants", ""},
+			{"GET", "/api/v1/connectors", "a"},
+			{"POST", "/api/v1/connectors", "a"},
+			{"GET", "/api/v1/connectors/tags", "a"},
+			{"GET", "/api/v1/connector-authorizations/" + id, "a"},
+			{"GET", "/oauth/connectors/" + id + "/callback", ""},
+			{"POST", "/mcp/connectors/" + id, ""},
+			{"POST", "/mcp/connectors/" + id + "/credentials/" + resource.ID(), key},
+		} {
+			if code, _, _ := call(route.method, route.path, nil, route.token, ""); code != 404 {
+				t.Errorf("%s %s: %d, want 404", route.method, route.path, code)
+			}
+		}
+		init := resource.Object{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": resource.Object{"protocolVersion": "2025-11-25"}}
+		if out := must("POST", "/mcp/kb", init, key, ""); out["result"] == nil {
+			t.Fatalf("知识库 MCP 初始化失败: %v", out)
+		}
+		kbID := "c7b5d0e2-4a1f-4f3e-9b2a-0d6e8c5f1a73"
+		resolved := must("POST", "/api/v1/resources/resolve", resource.Object{"connector_ids": []string{kbID}}, "a", "")
+		if connectors := resolved["connectors"].([]any); len(connectors) != 1 {
+			t.Fatalf("知识库 MCP 配置缺失: %v", resolved)
+		}
+	})
 	t.Run("端点桥接路由", func(t *testing.T) { testEndpointBridge(t, handler) })
 	t.Run("用户模型与批量分享", func(t *testing.T) { testModelSharing(t, pool, handler, users) })
 	t.Run("独立资源目录", func(t *testing.T) {
-		for _, kind := range []string{"settings", "models", "skills", "connectors"} {
+		for _, kind := range []string{"settings", "models", "skills"} {
 			path := "/api/v1/" + kind
 			if code, _, _ := call("GET", path, nil, "", ""); code != 401 {
 				t.Fatalf("%s 未校验 Agent 身份: %d", path, code)
@@ -161,12 +183,7 @@ func TestResourceIntegration(t *testing.T) {
 			if code != 200 || len(out) != fields || out[kind] == nil || out.String("version") == "" {
 				t.Fatalf("%s 包含无关资源或缺少目录: %d %v", path, code, out)
 			}
-			if kind == "connectors" {
-				rows := out[kind].([]any)
-				if len(rows) != 1 || resource.Object(rows[0].(map[string]any)).String("id") != "c7b5d0e2-4a1f-4f3e-9b2a-0d6e8c5f1a73" {
-					t.Fatalf("初始目录应只有内置知识库连接器: %v", rows)
-				}
-			} else if kind != "settings" && len(out[kind].([]any)) != 0 {
+			if kind != "settings" && len(out[kind].([]any)) != 0 {
 				t.Fatalf("初始目录应为空数组: %v", out)
 			}
 			req := httptest.NewRequest("GET", path, nil)
@@ -191,57 +208,11 @@ func TestResourceIntegration(t *testing.T) {
 				t.Fatal(err)
 			}
 		}()
-		for _, kind := range []string{"settings", "models", "skills", "connectors"} {
-			want := 200
-			if kind == "connectors" {
-				want = 500
-			}
+		for _, kind := range []string{"settings", "models", "skills"} {
+			const want = http.StatusOK
 			if code, _, _ := call("GET", "/api/v1/"+kind, nil, "a", ""); code != want {
 				t.Fatalf("%s 读取状态 = %d，预期 %d", kind, code, want)
 			}
-		}
-	})
-	for _, body := range []string{"null", "{} {}", "[]"} {
-		request := httptest.NewRequest("POST", "/api/admin/v1/connectors", strings.NewReader(body))
-		request.AddCookie(cookie)
-		response := httptest.NewRecorder()
-		handler.ServeHTTP(response, request)
-		if response.Code != 400 {
-			t.Fatalf("无效 JSON 应返回 400: %s: %d", body, response.Code)
-		}
-	}
-	t.Run("固定查询保留缺省字段与显式空值", func(t *testing.T) {
-		input := resource.Object{"name": "字段更新测试", "url": "https://example.com/mcp", "authorization_mode": "none", "description": "保留描述", "enabled": false}
-		provider := must("POST", "/api/admin/v1/connectors", input, "", "")
-		path := "/api/admin/v1/connectors/" + provider.String("id")
-		if _, ok := provider["identifier"]; ok {
-			t.Fatal("连接模板响应不应暴露内部标识")
-		}
-		if provider.Bool("enabled") || provider["authorization_method"] != nil {
-			t.Fatalf("创建字段错误: %v", provider)
-		}
-		input["description"] = nil
-		input["name"] = "不应保存"
-		if code, _, _ := call("PUT", path, input, "", `"1"`); code < 400 {
-			t.Fatalf("显式 null 应触发非空约束: %d", code)
-		}
-		current := must("GET", path, nil, "", "")
-		if current.String("name") != "字段更新测试" || current.Int("revision") != 1 {
-			t.Fatalf("失败更新未回滚: %v", current)
-		}
-		delete(input, "description")
-		delete(input, "enabled")
-		input["name"] = "有效更新"
-		input["identifier"] = "client-supplied"
-		current = must("PUT", path, input, "", `"1"`)
-		if _, ok := current["identifier"]; ok {
-			t.Fatal("更新响应不应暴露内部标识")
-		}
-		if current.String("description") != "保留描述" || current.Bool("enabled") || current.Int("revision") != 2 {
-			t.Fatalf("未传字段不应被覆盖: %v", current)
-		}
-		if code, _, _ := call("DELETE", path, nil, "", `"2"`); code != 204 {
-			t.Fatalf("清理测试 Provider 失败: %d", code)
 		}
 	})
 	t.Run("提交失败不得返回成功", func(t *testing.T) {
@@ -334,6 +305,34 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 	if content.String("content") != "更新正文" || content.String("package_sha256") != skill.String("package_sha256") || content.Int("file_count") != 2 {
 		t.Fatal("技能正文与同版本安装包元数据未下发")
 	}
+	adminManifest := must("GET", "/api/admin/v1/skills/"+skill.String("id")+"/manifest?files=1", nil, "", "")
+	if got := resource.Strings(adminManifest["files"]); !slices.Equal(got, []string{"SKILL.md", "scripts/check.sh"}) {
+		t.Fatalf("后台文件清单不完整: %v", got)
+	}
+	preview := "/api/v1/skills/" + skill.String("id") + "/preview"
+	index := must("GET", preview, nil, "a", "")
+	files := map[string]string{}
+	for _, item := range index["files"].([]any) {
+		file := item.(map[string]any)
+		files[file["path"].(string)] = file["language"].(string)
+	}
+	if len(files) != 2 || files["SKILL.md"] != "markdown" || files["scripts/check.sh"] != "bash" {
+		t.Fatalf("客户端文件清单不完整: %v", files)
+	}
+	scriptPath := preview + "?path=scripts%2Fcheck.sh"
+	script := must("GET", scriptPath+"&version="+index.String("version"), nil, "a", "")
+	if script.String("content") != "echo check" {
+		t.Fatalf("技能包附带脚本丢失: %v", script)
+	}
+	if code, _, _ := call("GET", scriptPath+"&version=0", nil, "a", ""); code != http.StatusPreconditionFailed {
+		t.Fatalf("技能包版本不匹配时仍返回内容: %d", code)
+	}
+	for _, path := range []string{preview, scriptPath} {
+		if code, _, _ := call("GET", path, nil, "b", ""); code != 404 {
+			t.Fatalf("未授权用户可访问技能包预览: %d", code)
+		}
+	}
+
 	if code, _, _ := call("GET", contentPath, nil, "b", ""); code != 404 {
 		t.Fatalf("未授权用户读取技能正文: %d", code)
 	}
@@ -342,51 +341,30 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		t.Fatalf("已撤权用户仍能读取技能正文: %d", code)
 	}
 
+	if code, _, _ := call("GET", scriptPath, nil, "a", ""); code != 404 {
+		t.Fatalf("撤权后用户仍能读取脚本: %d", code)
+	}
+
 	if revoked := must("GET", "/api/v1/skills", nil, "a", ""); len(revoked["skills"].([]any)) != 0 || revoked.String("version") == skills.String("version") {
 		t.Fatal("技能撤权后目录及版本未更新")
 	}
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var in struct {
-			ID     int    `json:"id"`
-			Method string `json:"method"`
+	t.Run("技能目录译文不改安装包", func(t *testing.T) {
+		path := "/api/admin/v1/skills/" + skill.String("id")
+		before := must("GET", path, nil, "", "")
+		updated := must("PUT", path, resource.Object{
+			"name": before["name"], "description": before["description"],
+			"name_i18n":        resource.Object{"zh-CN": "代码审查"},
+			"description_i18n": resource.Object{"zh-CN": "检查代码的正确性与质量。"},
+		}, "", fmt.Sprintf(`"%d"`, before.Int("revision")))
+		if updated.String("package_sha256") != before.String("package_sha256") || updated.String("name") != "review" {
+			t.Fatalf("目录译文改变了原技能包: %v", updated)
 		}
-		_ = json.NewDecoder(r.Body).Decode(&in)
-		w.Header().Set("Content-Type", "application/json")
-		switch in.Method {
-		case "initialize":
-			_ = json.NewEncoder(w).Encode(resource.Object{"jsonrpc": "2.0", "id": in.ID, "result": resource.Object{"protocolVersion": "2025-03-26", "capabilities": resource.Object{}, "serverInfo": resource.Object{"name": "test", "version": "1"}}})
-		case "notifications/initialized":
-			w.WriteHeader(202)
-		case "tools/list":
-			_ = json.NewEncoder(w).Encode(resource.Object{"jsonrpc": "2.0", "id": in.ID, "result": resource.Object{"tools": []resource.Object{{"name": "ExactTool", "description": "A tool", "inputSchema": resource.Object{"type": "object"}}}}})
+		if labels, ok := updated["name_i18n"].(map[string]any); !ok || labels["zh-CN"] != "代码审查" {
+			t.Fatalf("缺少目录译文: %v", updated)
 		}
-	}))
-	defer upstream.Close()
-	conn := must("POST", "/api/admin/v1/connectors", resource.Object{"name": "测试 MCP", "description": "测试", "url": upstream.URL, "authorization_mode": "none", "grants": grantA}, "", "")
-	var iconBytes bytes.Buffer
-	if err := png.Encode(&iconBytes, image.NewRGBA(image.Rect(0, 0, 2, 2))); err != nil {
-		t.Fatal(err)
-	}
-	var iconForm bytes.Buffer
-	iconWriter := multipart.NewWriter(&iconForm)
-	iconPart, _ := iconWriter.CreateFormFile("icon", "icon.png")
-	_, _ = iconPart.Write(iconBytes.Bytes())
-	_ = iconWriter.Close()
-	iconRequest := httptest.NewRequest("PUT", "/api/admin/v1/connectors/"+conn.String("id")+"/icon", &iconForm)
-	iconRequest.Header.Set("Content-Type", iconWriter.FormDataContentType())
-	iconRequest.Header.Set("If-Match", `"1"`)
-	iconRequest.AddCookie(cookie)
-	iconResponse := httptest.NewRecorder()
-	handler.ServeHTTP(iconResponse, iconRequest)
-	if iconResponse.Code != 200 {
-		t.Fatalf("图标上传失败: %d %s", iconResponse.Code, iconResponse.Body.String())
-	}
-	if strings.Contains(iconResponse.Body.String(), "icon_s3_key") {
-		t.Fatal("图标响应不应包含内部存储 key")
-	}
-
+	})
 	t.Run("资源授权返回用户信息", func(t *testing.T) {
-		for kind, item := range map[string]resource.Object{"skill": skill, "connector": conn} {
+		for kind, item := range map[string]resource.Object{"skill": skill} {
 			t.Run(kind, func(t *testing.T) {
 				id := resource.ID()
 				if _, err := pool.Exec(ctx, `INSERT INTO resource_access_grants(id,resource_type,resource_id,user_id,access_level,granted_by_user_id) VALUES($1,$2,$3,$4,'read_only',$4)`, id, kind, item.String("id"), users[1]); err != nil {
@@ -413,607 +391,11 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 			})
 		}
 	})
-	must("GET", "/api/v1/connectors/"+conn.String("id")+"/icon", nil, "a", "")
-	if status, _, _ := call("GET", "/api/v1/connectors/"+conn.String("id")+"/icon", nil, "b", ""); status != 404 {
-		t.Fatal("图标接口越权")
-	}
-
-	must("POST", "/api/admin/v1/connectors/"+conn.String("id")+"/test", nil, "", "")
-	tools := must("GET", "/api/admin/v1/connectors/"+conn.String("id")+"/tools", nil, "", "")
-	list := tools["items"].([]any)
-	if len(list) != 1 {
-		t.Fatalf("工具发现失败: %v", tools)
-	}
-	tool := resource.Object(list[0].(map[string]any))
-	if !tool.Bool("enabled") {
-		t.Fatal("新工具必须默认启用")
-	}
-	must("PATCH", "/api/admin/v1/connectors/"+conn.String("id")+"/tools/"+tool.String("id"), resource.Object{"name": tool["name"], "enabled": true, "credits_per_call": "0"}, "", "")
-	agentTools := must("GET", "/api/v1/connectors/"+conn.String("id")+"/tools", nil, "a", "")
-	if len(agentTools["items"].([]any)) != 1 {
-		t.Fatal("启用工具下发失败")
-	}
-	if code, _, _ := call("GET", "/api/v1/connectors/"+conn.String("id")+"/tools", nil, "b", ""); code != 404 {
-		t.Fatalf("工具目录越权: %d", code)
-	}
-	t.Run("MCP 协议与资源授权", func(t *testing.T) {
-		gateway := "/mcp/connectors/" + conn.String("id")
-		for _, version := range []string{"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2099-01-01"} {
-			out := must("POST", gateway, resource.Object{"jsonrpc": "2.0", "id": "init", "method": "initialize", "params": resource.Object{"protocolVersion": version}}, invokeKeys["a"], "")
-			want := version
-			if version == "2099-01-01" {
-				want = "2025-11-25"
-			}
-			if out.String("id") != "init" || out["result"].(map[string]any)["protocolVersion"] != want {
-				t.Fatalf("版本协商错误: %v", out)
-			}
-		}
-		for _, method := range []string{"notifications/initialized", "notifications/cancelled", "tools/call"} {
-			code, out, h := call("POST", gateway, resource.Object{"jsonrpc": "2.0", "method": method}, invokeKeys["a"], "")
-			if code != 202 || len(out) != 0 || h.Get("X-Billing-Transaction-ID") != "" {
-				t.Fatalf("通知不应执行或返回响应: %d %v", code, out)
-			}
-		}
-		in := resource.Object{"jsonrpc": "2.0", "id": "list", "method": "tools/list"}
-		for _, test := range []struct {
-			token  string
-			status int
-		}{{"a", 401}, {invokeKeys["b"], 404}, {"", 401}} {
-			if code, _, _ := call("POST", gateway, in, test.token, ""); code != test.status {
-				t.Fatalf("身份或资源授权失效: %d", code)
-			}
-		}
-		modelKey := must("POST", "/api/v1/api-keys", resource.Object{"name": "模型专用", "scopes": []string{"model:invoke"}}, "a", "").String("api_key")
-		if code, _, _ := call("POST", gateway, in, modelKey, ""); code != 401 {
-			t.Fatal("模型密钥越权调用 MCP")
-		}
-		out := must("POST", gateway, in, invokeKeys["a"], "")
-		if len(out["result"].(map[string]any)["tools"].([]any)) != 1 {
-			t.Fatalf("代理目录缺失: %v", out)
-		}
-		must("PATCH", "/api/admin/v1/connectors/"+conn.String("id")+"/tools/"+tool.String("id"), resource.Object{"name": tool["name"], "enabled": false, "credits_per_call": "0"}, "", "")
-		must("POST", "/api/admin/v1/connectors/"+conn.String("id")+"/test", nil, "", "")
-		out = must("POST", gateway, in, invokeKeys["a"], "")
-		if len(out["result"].(map[string]any)["tools"].([]any)) != 0 {
-			t.Fatal("禁用工具仍被暴露")
-		}
-		out = must("POST", gateway, resource.Object{"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": resource.Object{"name": "ExactTool"}}, invokeKeys["a"], "")
-		if out["error"].(map[string]any)["code"] != float64(-32602) {
-			t.Fatal("禁用工具仍可执行")
-		}
-		must("PATCH", "/api/admin/v1/connectors/"+conn.String("id")+"/tools/"+tool.String("id"), resource.Object{"name": tool["name"], "enabled": true, "credits_per_call": "0"}, "", "")
-		must("POST", "/api/admin/v1/connectors/"+conn.String("id")+"/test", nil, "", "")
-		out = must("POST", gateway, resource.Object{"jsonrpc": "2.0", "id": "unknown", "method": "resources/list"}, invokeKeys["a"], "")
-		if out["error"].(map[string]any)["code"] != float64(-32601) {
-			t.Fatal("未支持的方法应返回协议错误")
-		}
-		catalog := must("GET", "/api/v1/connectors", nil, "a", "")
-		var entry resource.Object
-		for _, raw := range catalog["connectors"].([]any) {
-			item := resource.Object(raw.(map[string]any))
-			if item.String("id") == conn.String("id") {
-				entry = item
-				break
-			}
-		}
-		proxy, _ := entry["mcp_gateway"].(map[string]any)
-		if proxy["url"] != "http://localhost:8080"+gateway || proxy["transport"] != "streamable_http" || proxy["required_scope"] != "mcp:invoke" || len(entry["capabilities"].([]any)) != 2 {
-			t.Fatalf("未下发可执行代理: %v", entry)
-		}
-		if _, err := pool.Exec(ctx, `UPDATE connectors SET enabled=false WHERE id=$1`, conn.String("id")); err != nil {
-			t.Fatal(err)
-		}
-		if code, _, _ := call("POST", gateway, in, invokeKeys["a"], ""); code != 404 {
-			t.Fatal("禁用模板仍可代理")
-		}
-		if _, err := pool.Exec(ctx, `UPDATE connectors SET enabled=true WHERE id=$1`, conn.String("id")); err != nil {
-			t.Fatal(err)
-		}
-	})
-	allGroup := must("POST", "/api/admin/v1/groups", resource.Object{"name": "资源测试组", "parent_id": nil}, "", "")
-	must("PUT", "/api/admin/v1/groups/"+allGroup.String("id")+"/members", resource.Object{"member_ids": users}, "", "")
-	t.Run("个人 MCP 工具下发与重新发现", func(t *testing.T) {
-		provider := resource.Object{"name": "自定义 MCP", "url": upstream.URL, "authorization_mode": "none"}
-		connector := must("POST", "/api/v1/connectors", resource.Object{"name": "自定义连接", "url": provider["url"], "authorization_mode": provider["authorization_mode"], "authorization_method": provider["authorization_method"], "oauth_config": provider["oauth_config"], "oauth_client_secret": provider["oauth_client_secret"]}, "a", "")
-		path := "/api/v1/connectors/" + connector.String("id")
-		gateway := "/mcp/connectors/" + connector.String("id")
-		ownerPath := path
-		must("POST", ownerPath+"/test", nil, "a", "")
-		verify := func() {
-			t.Helper()
-			items := must("GET", ownerPath+"/tools", nil, "a", "")["items"].([]any)
-			if len(items) != 1 || items[0].(map[string]any)["enabled"] != true {
-				t.Fatalf("个人工具未自动启用并下发：%v", items)
-			}
-			catalog := must("GET", "/api/v1/connectors", nil, "a", "")
-			found := false
-			for _, raw := range catalog["connectors"].([]any) {
-				entry := resource.Object(raw.(map[string]any))
-				if entry.String("id") == connector.String("id") {
-					found = len(entry["tools"].([]any)) == 0 && entry.String("tools_version") != "" && entry["mcp_gateway"] != nil
-				}
-			}
-			if !found {
-				t.Fatal("个人工具未进入 Agent 资源目录")
-			}
-			out := must("POST", gateway, resource.Object{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, invokeKeys["a"], "")
-			if out["result"] == nil || len(out["result"].(map[string]any)["tools"].([]any)) != 1 {
-				t.Fatalf("个人工具未进入 MCP 代理目录：%v", out)
-			}
-		}
-		verify()
-		if code, _, _ := call("POST", gateway, resource.Object{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, invokeKeys["b"], ""); code != 404 {
-			t.Fatalf("其他用户可读取个人 MCP 目录：%d", code)
-		}
-		if _, err := pool.Exec(ctx, `UPDATE mcp_tools SET enabled=false WHERE connector_id IN ($1,$2)`, connector.String("id"), conn.String("id")); err != nil {
-			t.Fatal(err)
-		}
-		if _, err := pool.Exec(ctx, `INSERT INTO mcp_tools(connector_id,name,config_revision,deleted_at) VALUES($1,'removed',1,now()),($1,'stale',0,NULL)`, connector.String("id")); err != nil {
-			t.Fatal(err)
-		}
-		before := must("GET", "/api/v1/connectors", nil, "a", "")
-		must("POST", ownerPath+"/test", nil, "a", "")
-		verify()
-		var enabled bool
-		if err := pool.QueryRow(ctx, `SELECT bool_or(enabled) FROM mcp_tools WHERE connector_id=$1 OR (connector_id=$2 AND name IN ('removed','stale'))`, conn.String("id"), connector.String("id")).Scan(&enabled); err != nil || enabled {
-			t.Fatalf("重新发现启用了系统工具或失效个人工具：%v", err)
-		}
-		if after := must("GET", "/api/v1/connectors", nil, "a", ""); after.String("version") != before.String("version") {
-			t.Fatal("工具内容未变时目录版本不应改变")
-		}
-		must("PATCH", "/api/admin/v1/connectors/"+conn.String("id")+"/tools/"+tool.String("id"), resource.Object{"name": tool["name"], "enabled": true, "credits_per_call": "0"}, "", "")
-	})
-	// 同一个独立认证实例的用户目录相互隔离；凭证更新后旧目录不可下发。
-	independent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var in struct {
-			ID     int    `json:"id"`
-			Method string `json:"method"`
-		}
-		_ = json.NewDecoder(r.Body).Decode(&in)
-		w.Header().Set("Content-Type", "application/json")
-		switch in.Method {
-		case "initialize":
-			_ = json.NewEncoder(w).Encode(resource.Object{"jsonrpc": "2.0", "id": in.ID, "result": resource.Object{"protocolVersion": "2025-03-26"}})
-		case "notifications/initialized":
-			w.WriteHeader(202)
-		case "tools/list":
-			_ = json.NewEncoder(w).Encode(resource.Object{"jsonrpc": "2.0", "id": in.ID, "result": resource.Object{"tools": []resource.Object{{"name": r.Header.Get("X-Account"), "description": "Account tool", "inputSchema": resource.Object{"type": "object"}}}}})
-		}
-	}))
-	defer independent.Close()
-	p2 := resource.Object{"name": "独立 MCP", "url": independent.URL, "authorization_mode": "independent", "authorization_method": "http_header"}
-	c2 := must("POST", "/api/admin/v1/connectors", resource.Object{"name": "独立连接", "description": "按用户隔离", "url": p2["url"], "authorization_mode": p2["authorization_mode"], "authorization_method": p2["authorization_method"], "oauth_config": p2["oauth_config"], "oauth_client_secret": p2["oauth_client_secret"], "grants": []resource.Object{{"group_id": allGroup.String("id"), "usage_requirement": "optional"}}}, "", "")
-	credentialIDs := map[string]string{}
-	for i, name := range []string{"a", "b"} {
-		credential := must("POST", "/api/v1/connectors/"+c2.String("id")+"/credentials", resource.Object{"name": "凭证-" + name, "http_headers": resource.Object{"X-Account": "Tool-" + name}}, name, "")
-		assertShareUser(t, credential["user"], users[i], name, name+"@example.com")
-		credentialIDs[name] = credential.String("id")
-		path := "/connectors/" + c2.String("id") + "/credentials/" + credential.String("id")
-		must("POST", "/api/v1"+path+"/test", nil, name, "")
-		items := must("GET", "/api/admin/v1"+path+"/tools", nil, "", "")["items"].([]any)
-		if len(items) != 1 || items[0].(map[string]any)["name"] != "Tool-"+name {
-			t.Fatal("凭证目录未隔离")
-		}
-		out := must("POST", "/mcp"+path, resource.Object{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, invokeKeys[name], "")
-		if out["result"].(map[string]any)["tools"].([]any)[0].(map[string]any)["name"] != "Tool-"+name {
-			t.Fatal("网关跨凭证混用")
-		}
-	}
-	t.Run("凭证返回所属平台用户", func(t *testing.T) {
-		path := "/api/v1/connectors/" + c2.String("id") + "/credentials/" + credentialIDs["b"]
-		credential := must("GET", path, nil, "b", "")
-		assertShareUser(t, credential["user"], users[1], "b", "b@example.com")
-		credential = must("PATCH", path, resource.Object{"name": "改名后的凭证"}, "b", `"1"`)
-		assertShareUser(t, credential["user"], users[1], "b", "b@example.com")
-		before := must("GET", "/api/v1/connectors", nil, "b", "")
-		if _, err := pool.Exec(ctx, `UPDATE users SET name='凭证用户',email='credential@example.com' WHERE id=$1`, users[1]); err != nil {
-			t.Fatal(err)
-		}
-		t.Cleanup(func() { _, _ = pool.Exec(ctx, `UPDATE users SET name='b',email='b@example.com' WHERE id=$1`, users[1]) })
-		items := must("GET", "/api/v1/connectors/"+c2.String("id")+"/credentials", nil, "b", "")["items"].([]any)
-		assertShareUser(t, items[0].(map[string]any)["user"], users[1], "凭证用户", "credential@example.com")
-		catalog := must("GET", "/api/v1/connectors", nil, "b", "")
-		if catalog.String("version") == before.String("version") {
-			t.Fatal("凭证用户资料变化未更新目录版本")
-		}
-		for _, raw := range catalog["connectors"].([]any) {
-			connector := raw.(map[string]any)
-			if connector["id"] == c2.String("id") {
-				credentials := connector["credentials"].([]any)
-				assertShareUser(t, credentials[0].(map[string]any)["user"], users[1], "凭证用户", "credential@example.com")
-			}
-		}
-		contexts := must("GET", "/api/admin/v1/connectors/"+c2.String("id")+"/tool-contexts", nil, "", "")["items"].([]any)
-		if len(contexts) != 2 {
-			t.Fatalf("管理端缺少用户凭证上下文: %v", contexts)
-		}
-		for _, raw := range contexts {
-			credential := resource.Object(raw.(map[string]any))
-			if credential.String("id") == credentialIDs["a"] {
-				assertShareUser(t, credential["user"], users[0], "a", "a@example.com")
-			} else {
-				assertShareUser(t, credential["user"], users[1], "凭证用户", "credential@example.com")
-			}
-		}
-	})
-	t.Run("会话明确绑定凭证", func(t *testing.T) {
-		id := c2.String("id")
-		second := must("POST", "/api/v1/connectors/"+id+"/credentials", resource.Object{"name": "第二份凭证", "http_headers": resource.Object{"X-Account": "Tool-second"}}, "a", "")
-		selected := resource.Object{"connector_ids": []string{id}}
-		out := must("POST", "/api/v1/resources/resolve", selected, "a", "")
-		if out.Bool("available") || out["issues"].([]any)[0].(map[string]any)["code"] != "credential_selection_required" {
-			t.Fatalf("多份凭证未要求选择: %v", out)
-		}
-		selected["connector_bindings"] = resource.Object{id: credentialIDs["a"]}
-		out = must("POST", "/api/v1/resources/resolve", selected, "a", "")
-		binding := out["connectors"].([]any)[0].(map[string]any)
-		if !out.Bool("available") || binding["credential_id"] != credentialIDs["a"] || !strings.HasSuffix(binding["mcp_gateway"].(map[string]any)["url"].(string), "/credentials/"+credentialIDs["a"]) {
-			t.Fatalf("解析未固定凭证: %v", out)
-		}
-		selected["connector_bindings"] = resource.Object{id: credentialIDs["b"]}
-		if code, _, _ := call("POST", "/api/v1/resources/resolve", selected, "a", ""); code != 404 {
-			t.Fatalf("可绑定他人凭证: %d", code)
-		}
-		if code, _, _ := call("POST", "/api/v1/resources/resolve", resource.Object{"connector_bindings": resource.Object{id: second["id"]}}, "a", ""); code != 400 {
-			t.Fatal("凭证绑定隐式添加了连接")
-		}
-		must("DELETE", "/api/v1/connectors/"+id+"/credentials/"+second.String("id"), nil, "a", `"1"`)
-		out = must("POST", "/api/v1/resources/resolve", resource.Object{"connector_ids": []string{id}}, "a", "")
-		if out["connectors"].([]any)[0].(map[string]any)["credential_id"] != credentialIDs["a"] {
-			t.Fatal("唯一可用凭证未自动固定")
-		}
-	})
-	credentialPath := "/connectors/" + c2.String("id") + "/credentials/" + credentialIDs["a"]
-	must("DELETE", "/api/v1"+credentialPath, nil, "a", `"1"`)
-	if code, _, _ := call("POST", "/mcp"+credentialPath, resource.Object{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, invokeKeys["a"], ""); code != 404 {
-		t.Fatal("撤销后网关仍可用")
-	}
-	if code, _, _ := call("GET", "/api/v1"+credentialPath+"/tools", nil, "a", ""); code != 404 {
-		t.Fatal("撤销后目录仍可访问")
-	}
-	// OAuth 回调绑定 MCP id、state 和 PKCE，只能消费一次，Token 只存服务端。
-	var redirect, challenge string
-	oauthServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_ = r.ParseForm()
-		if r.Form.Get("grant_type") == "authorization_code" {
-			digest := sha256.Sum256([]byte(r.Form.Get("code_verifier")))
-			if r.Form.Get("redirect_uri") != redirect || base64.RawURLEncoding.EncodeToString(digest[:]) != challenge || r.Form.Get("client_secret") != "private-client-secret" {
-				http.Error(w, "回调地址、PKCE 或客户端凭据不匹配", 400)
-				return
-			}
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = io.WriteString(w, `{"access_token":"private-oauth-token","refresh_token":"private-refresh-token","token_type":"Bearer","expires_in":3600}`)
-	}))
-	defer oauthServer.Close()
-	p3 := resource.Object{"name": "OAuth MCP", "url": upstream.URL, "authorization_mode": "centralized", "authorization_method": "oauth", "oauth_config": resource.Object{"authorization_url": oauthServer.URL + "/authorize", "token_url": oauthServer.URL + "/token", "client_id": "test-client"}, "oauth_client_secret": "private-client-secret"}
-	c3 := must("POST", "/api/admin/v1/connectors", resource.Object{"name": "OAuth 连接", "url": p3["url"], "authorization_mode": p3["authorization_mode"], "authorization_method": p3["authorization_method"], "oauth_config": p3["oauth_config"], "oauth_client_secret": p3["oauth_client_secret"], "grants": grantA}, "", "")
-	redirect = "http://localhost:8080/oauth/connectors/" + c3.String("id") + "/callback"
-	if c3.String("callback_url") != redirect {
-		t.Fatalf("创建 MCP 未返回专属回调地址：%v", c3)
-	}
-	detail := must("GET", "/api/admin/v1/connectors/"+c3.String("id"), nil, "", "")
-	if detail.String("callback_url") != redirect {
-		t.Fatal("MCP 详情回调地址与创建响应不一致")
-	}
-	other := must("POST", "/api/admin/v1/connectors", resource.Object{"name": "另一个 OAuth 连接", "url": p3["url"], "authorization_mode": p3["authorization_mode"], "authorization_method": p3["authorization_method"], "oauth_config": p3["oauth_config"], "oauth_client_secret": p3["oauth_client_secret"]}, "", "")
-	if other.String("callback_url") == redirect || other.String("callback_url") == "" {
-		t.Fatal("同一模板下的 MCP 未区分回调地址")
-	}
-	auth := must("POST", "/api/admin/v1/connectors/"+c3.String("id")+"/oauth/authorizations", resource.Object{"name": "测试凭证"}, "", "")
-	target, err := url.Parse(auth.String("authorization_url"))
-	if err != nil || target.Query().Get("code_challenge") == "" || target.Query().Get("redirect_uri") != redirect {
-		t.Fatal("授权 URL 未绑定回调地址或 PKCE")
-	}
-	challenge = target.Query().Get("code_challenge")
-	query := "?state=" + url.QueryEscape(target.Query().Get("state")) + "&code=test-code"
-	for _, path := range []string{other.String("callback_url") + query, redirect + "?code=test-code", redirect + "?state=invalid&code=test-code"} {
-		if code, _, _ := call("GET", path, nil, "", ""); code != 400 {
-			t.Fatalf("无效回调未被拒绝：%s = %d", path, code)
-		}
-	}
-	if status := must("GET", "/api/admin/v1/connector-authorizations/"+auth.String("id"), nil, "", ""); status.String("status") != "pending" {
-		t.Fatal("错误 MCP id 消费了其他 MCP 的授权事务")
-	}
-	callback := redirect + query
-	adminCookie := cookie
-	cookie = nil
-	code, _, headers := call("GET", callback, nil, "", "")
-	cookie = adminCookie
-	if code != 200 || headers.Get("Cache-Control") != "no-store" || !strings.HasPrefix(headers.Get("Content-Type"), "text/html") {
-		t.Fatalf("公开回调未成功返回授权页面：%d %v", code, headers)
-	}
-	if code, _, _ := call("GET", callback, nil, "", ""); code != 400 {
-		t.Fatalf("OAuth callback 可重放: %d", code)
-	}
-	status := must("GET", "/api/admin/v1/connector-authorizations/"+auth.String("id"), nil, "", "")
-	if status.String("status") != "succeeded" {
-		t.Fatal("OAuth 状态未落库")
-	}
-	for _, scenario := range []string{"取消", "过期", "配置变更", "交换失败"} {
-		t.Run("OAuth 回调"+scenario, func(t *testing.T) {
-			auth := must("POST", "/api/admin/v1/connectors/"+other.String("id")+"/oauth/authorizations", resource.Object{"name": "测试凭证"}, "", "")
-			target, err := url.Parse(auth.String("authorization_url"))
-			if err != nil {
-				t.Fatal(err)
-			}
-			path := other.String("callback_url") + "?state=" + url.QueryEscape(target.Query().Get("state")) + "&code=test-code"
-			wantCode, wantStatus := 400, "failed"
-			switch scenario {
-			case "取消":
-				path += "&error=access_denied"
-			case "过期":
-				_, err = pool.Exec(ctx, "UPDATE connector_oauth_requests SET expires_at=now()-interval '1 minute' WHERE id=$1", auth.String("id"))
-				wantStatus = "expired"
-			case "配置变更":
-				wantCode = 412
-				_, err = pool.Exec(ctx, "UPDATE connectors SET config_revision=config_revision+1 WHERE id=$1", other.String("id"))
-			case "交换失败":
-				wantCode = 502
-			}
-			if err != nil {
-				t.Fatal(err)
-			}
-			if code, _, _ := call("GET", path, nil, "", ""); code != wantCode {
-				t.Fatalf("回调状态码 = %d，预期 %d", code, wantCode)
-			}
-			status := must("GET", "/api/admin/v1/connector-authorizations/"+auth.String("id"), nil, "", "")
-			if status.String("status") != wantStatus {
-				t.Fatalf("授权状态 = %v，预期 %s", status, wantStatus)
-			}
-			var count int
-			if err := pool.QueryRow(ctx, "SELECT count(*) FROM connector_credentials WHERE connector_id=$1", other.String("id")).Scan(&count); err != nil || count != 0 {
-				t.Fatalf("失败回调保存了凭证：%d %v", count, err)
-			}
-		})
-	}
-	t.Run("个人 MCP OAuth 回调", func(t *testing.T) {
-		provider := resource.Object{"name": "个人 OAuth MCP", "url": upstream.URL, "authorization_mode": "independent", "authorization_method": "oauth", "oauth_config": p3["oauth_config"], "oauth_client_secret": "private-client-secret"}
-		connector := must("POST", "/api/v1/connectors", resource.Object{"name": "个人 OAuth 连接", "url": provider["url"], "authorization_mode": provider["authorization_mode"], "authorization_method": provider["authorization_method"], "oauth_config": provider["oauth_config"], "oauth_client_secret": provider["oauth_client_secret"]}, "a", "")
-		redirect = "http://localhost:8080/oauth/connectors/" + connector.String("id") + "/callback"
-		if connector.String("callback_url") != redirect {
-			t.Fatal("个人 MCP 创建未返回专属回调地址")
-		}
-		detail := must("GET", "/api/v1/connectors/"+connector.String("id"), nil, "a", "")
-		if detail.String("callback_url") != redirect {
-			t.Fatal("个人 MCP 详情回调地址错误")
-		}
-		auth := must("POST", "/api/v1/connectors/"+connector.String("id")+"/oauth/authorizations", resource.Object{"name": "测试凭证"}, "a", "")
-		target, err := url.Parse(auth.String("authorization_url"))
-		if err != nil || target.Query().Get("redirect_uri") != redirect {
-			t.Fatal("个人 MCP 授权 URL 未绑定回调地址")
-		}
-		challenge = target.Query().Get("code_challenge")
-		adminCookie := cookie
-		cookie = nil
-		code, _, _ := call("GET", redirect+"?state="+url.QueryEscape(target.Query().Get("state"))+"&code=test-code", nil, "", "")
-		cookie = adminCookie
-		if code != 200 {
-			t.Fatalf("个人 MCP 公开回调失败：%d", code)
-		}
-		status := must("GET", "/api/v1/connector-authorizations/"+auth.String("id"), nil, "a", "")
-		if status.String("status") != "succeeded" {
-			t.Fatal("个人 MCP OAuth 状态未落库")
-		}
-		var owner string
-		if err := pool.QueryRow(ctx, "SELECT user_id::text FROM connector_credentials WHERE connector_id=$1 AND revoked_at IS NULL", connector.String("id")).Scan(&owner); err != nil || owner != users[0] {
-			t.Fatalf("独立 OAuth 凭证未保存到发起用户：%s %v", owner, err)
-		}
-		must("POST", "/api/v1/connectors/"+connector.String("id")+"/credentials/"+status.String("credential_id")+"/test", nil, "a", "")
-		out := must("POST", "/mcp/connectors/"+connector.String("id")+"/credentials/"+status.String("credential_id"), resource.Object{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, invokeKeys["a"], "")
-		if out["result"] == nil || len(out["result"].(map[string]any)["tools"].([]any)) != 1 {
-			t.Fatalf("个人 OAuth 工具未自动启用并下发：%v", out)
-		}
-	})
-	must("POST", "/api/admin/v1/connectors/"+c3.String("id")+"/test", nil, "", "")
-	oauthTools := must("GET", "/api/admin/v1/connectors/"+c3.String("id")+"/tools", nil, "", "")["items"].([]any)
-	oauthTool := resource.Object(oauthTools[0].(map[string]any))
-	must("PATCH", "/api/admin/v1/connectors/"+c3.String("id")+"/tools/"+oauthTool.String("id"), resource.Object{"name": oauthTool["name"], "enabled": true, "credits_per_call": "0"}, "", "")
-	if _, err := pool.Exec(ctx, `UPDATE connector_credentials SET oauth_access_token='expired-token',oauth_expires_at=now()-interval '1 minute' WHERE connector_id=$1`, c3.String("id")); err != nil {
-		t.Fatal(err)
-	}
-	refreshable := must("GET", "/api/v1/connectors", nil, "a", "")
-	for _, raw := range refreshable["connectors"].([]any) {
-		entry := resource.Object(raw.(map[string]any))
-		if entry.String("id") == c3.String("id") && (entry.String("authorization_status") != "authorized" || entry["mcp_gateway"] == nil) {
-			t.Fatal("可自动刷新的 OAuth 凭证不应要求手工重新授权")
-		}
-	}
-	refreshed := must("POST", "/mcp/connectors/"+c3.String("id")+"/credentials/"+status.String("credential_id"), resource.Object{"jsonrpc": "2.0", "id": "oauth", "method": "tools/list"}, invokeKeys["a"], "")
-	if refreshed["result"] == nil {
-		t.Fatalf("OAuth 自动刷新失败: %v", refreshed)
-	}
-	var fresh bool
-	if err := pool.QueryRow(ctx, `SELECT oauth_access_token='private-oauth-token' AND oauth_expires_at>now() FROM connector_credentials WHERE connector_id=$1`, c3.String("id")).Scan(&fresh); err != nil || !fresh {
-		t.Fatalf("刷新凭证未持久化: %v", err)
-	}
-	snap := must("GET", "/api/v1/connectors", nil, "a", "")
-	encoded, _ := json.Marshal(snap)
-	if strings.Contains(string(encoded), "private-") {
-		t.Fatal("下发泄露凭据")
-	}
-
-	page := must("GET", "/api/admin/v1/connectors?limit=1", nil, "", "")
-	if len(page["items"].([]any)) != 1 || page.String("next_cursor") == "" {
-		t.Fatal("列表分页无效")
-	}
-	next := must("GET", "/api/admin/v1/connectors?limit=1&cursor="+page.String("next_cursor"), nil, "", "")
-	if len(next["items"].([]any)) != 1 {
-		t.Fatal("下一页缺失")
-	}
-
-	// 父分组授权覆盖后代成员，删除父分组后不再继承失效授权。
-	adminUser := must("GET", "/api/admin/v1/me", nil, "", "")
-	parentID, childID := resource.ID(), resource.ID()
-	if _, err = pool.Exec(ctx, `INSERT INTO groups(id,parent_id,name) VALUES($1,NULL,'测试父分组'),($2,$1,'测试子分组')`, parentID, childID); err != nil {
-		t.Fatal(err)
-	}
-	if _, err = pool.Exec(ctx, `INSERT INTO group_users(group_id,user_id,assigned_by_user_id) VALUES($1,$2,$3)`, childID, users[0], adminUser.String("id")); err != nil {
-		t.Fatal(err)
-	}
-	inherited := must("POST", "/api/admin/v1/connectors", resource.Object{"name": "继承连接器", "url": upstream.URL, "authorization_mode": "none", "grants": []resource.Object{{"group_id": parentID, "usage_requirement": "optional"}}}, "", "")
-	hasConnector := func(token, id string) bool {
-		snap := must("GET", "/api/v1/connectors", nil, token, "")
-		for _, raw := range snap["connectors"].([]any) {
-			if raw.(map[string]any)["id"] == id {
-				return true
-			}
-		}
-		return false
-	}
-	if !hasConnector("a", inherited.String("id")) || hasConnector("b", inherited.String("id")) {
-		t.Fatal("父子分组授权解析错误")
-	}
-	if _, err = pool.Exec(ctx, `UPDATE groups SET deleted_at=now() WHERE id=$1`, parentID); err != nil {
-		t.Fatal(err)
-	}
-	if hasConnector("a", inherited.String("id")) {
-		t.Fatal("仍继承已删除分组的授权")
-	}
-
-	t.Run("全员授权保存回显下发与撤销", func(t *testing.T) {
-		all := []resource.Object{{"group_id": rootgroup.ID, "usage_requirement": "optional"}}
-		item := must("POST", "/api/admin/v1/connectors", resource.Object{"name": "全员连接器", "url": upstream.URL, "authorization_mode": "none", "grants": all}, "", "")
-		id := item.String("id")
-		path := "/api/admin/v1/resources/connector/" + id + "/grants"
-		stored := must("GET", path, nil, "", "")
-		storedGrants := stored["grants"].([]any)
-		if len(storedGrants) != 1 {
-			t.Fatalf("全员授权记录数量错误: %v", stored)
-		}
-		grant := resource.Object(storedGrants[0].(map[string]any))
-		if grant.Bool("all_users") || grant["user_id"] != nil || grant.String("group_id") != rootgroup.ID {
-			t.Fatalf("全员授权回包应使用根分组 ID: %v", grant)
-		}
-		var storedAllUsers bool
-		var storedGroup *string
-		if err := pool.QueryRow(ctx, `SELECT all_users, group_id::text FROM resource_access_grants WHERE resource_type='connector' AND resource_id=$1`, id).Scan(&storedAllUsers, &storedGroup); err != nil || !storedAllUsers || storedGroup != nil {
-			t.Fatalf("全员授权入库仍应使用 all_users: %v %v %v", storedAllUsers, storedGroup, err)
-		}
-		for _, token := range []string{"a", "b"} {
-			if !hasConnector(token, id) {
-				t.Fatal("已有用户未获得全员连接器")
-			}
-		}
-		newUser := resource.ID()
-		if _, err := pool.Exec(ctx, `INSERT INTO users(id,name,email) VALUES($1,'新成员','all-users-new@example.com')`, newUser); err != nil {
-			t.Fatal(err)
-		}
-		hash := sha256.Sum256([]byte("all-users-new"))
-		if _, err := pool.Exec(ctx, `INSERT INTO oauth_tokens(user_id,client_id,access_token_hash,refresh_token_hash,access_expires_at,refresh_expires_at) VALUES($1,'test',$2,'all-users-new',now()+interval '1 hour',now()+interval '2 hours')`, newUser, hex.EncodeToString(hash[:])); err != nil {
-			t.Fatal(err)
-		}
-		if !hasConnector("all-users-new", id) {
-			t.Fatal("新增且未分组的用户未获得全员连接器")
-		}
-		allowed, err := resource.Allowed(ctx, pool, "connector", id, newUser)
-		if err != nil || !allowed {
-			t.Fatalf("直接资源访问未识别全员授权: %v", err)
-		}
-		allowed, err = resource.Allowed(ctx, pool, "connector", id, resource.ID())
-		if err != nil || allowed {
-			t.Fatalf("全员授权不应覆盖不存在的用户: %v", err)
-		}
-		for _, invalid := range []resource.Object{
-			{"all_users": true, "user_id": users[0]},
-			{"all_users": true, "group_id": childID},
-			{"all_users": false},
-		} {
-			code, _, _ := call("PUT", path, resource.Object{"grants": []resource.Object{invalid}}, "", `"1"`)
-			if code != 400 || !hasConnector("all-users-new", id) {
-				t.Fatalf("无效授权未拒绝或破坏了原授权: %d", code)
-			}
-		}
-		must("PUT", path, resource.Object{"grants": []resource.Object{
-			{"all_users": true, "usage_requirement": "optional"},
-			{"user_id": users[0], "usage_requirement": "optional"},
-		}}, "", `"1"`)
-		must("PUT", path, resource.Object{"grants": []any{}}, "", `"2"`)
-		if hasConnector("a", id) || hasConnector("all-users-new", id) {
-			t.Fatal("撤销全员授权后仍下发连接器")
-		}
-		allowed, err = resource.Allowed(ctx, pool, "connector", id, newUser)
-		if err != nil || allowed {
-			t.Fatalf("直接资源访问未撤销: %v", err)
-		}
-		must("DELETE", "/api/admin/v1/connectors/"+id, nil, "", `"3"`)
-	})
-
-	t.Run("共享个人 MCP 认证与网关", func(t *testing.T) {
-		remote := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			var in resource.Object
-			if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-				t.Error(err)
-				w.WriteHeader(400)
-				return
-			}
-			var result any
-			switch in.String("method") {
-			case "notifications/initialized":
-				w.WriteHeader(202)
-				return
-			case "initialize":
-				result = resource.Object{"protocolVersion": "2025-11-25", "capabilities": resource.Object{"tools": resource.Object{}}}
-			case "tools/list":
-				result = resource.Object{"tools": []resource.Object{{"name": "shared_tool-" + r.Header.Get("X-Test-User"), "inputSchema": resource.Object{"type": "object"}}}}
-			}
-			resource.JSON(r.Context(), w, 200, resource.Object{"jsonrpc": "2.0", "id": in["id"], "result": result})
-		}))
-		defer remote.Close()
-		for _, mode := range []string{"none", "independent"} {
-			provider := resource.Object{"name": "共享认证-" + mode, "url": remote.URL, "authorization_mode": mode, "authorization_method": "http_header"}
-			connector := must("POST", "/api/v1/connectors", resource.Object{"name": "共享认证-" + mode, "url": provider["url"], "authorization_mode": provider["authorization_mode"], "authorization_method": provider["authorization_method"], "oauth_config": provider["oauth_config"], "oauth_client_secret": provider["oauth_client_secret"]}, "a", "")
-			path := "/api/v1/connectors/" + connector.String("id")
-			gateway := "/mcp/connectors/" + connector.String("id")
-			ownerPath := path
-			var recipient resource.Object
-			if mode == "independent" {
-				owner := must("POST", path+"/credentials", resource.Object{"name": "所有者", "http_headers": resource.Object{"X-Test-User": "owner"}}, "a", "")
-				ownerPath += "/credentials/" + owner.String("id")
-			}
-			must("POST", ownerPath+"/test", nil, "a", "")
-			share := resource.ShareInput{Resources: []resource.ShareResource{{Type: "connector", ID: connector.String("id")}}, UserIDs: []string{users[1]}}
-			must("POST", "/api/v1/resources/shares", share, "a", "")
-			list := resource.Object{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
-			want := ""
-			if mode == "independent" {
-				if code, _, _ := call("POST", gateway, list, invokeKeys["b"], ""); code != 400 {
-					t.Fatalf("接收方使用了所有者认证: %d", code)
-				}
-				if code, _, _ := call("GET", path+"/tools", nil, "b", ""); code != 400 {
-					t.Fatal("独立连接允许隐式目录")
-				}
-				recipient = must("POST", path+"/credentials", resource.Object{"name": "接收方", "http_headers": resource.Object{"X-Test-User": "recipient"}}, "b", "")
-				must("POST", path+"/credentials/"+recipient.String("id")+"/test", nil, "b", "")
-				gateway += "/credentials/" + recipient.String("id")
-				want = "recipient"
-			}
-			out := must("POST", gateway, list, invokeKeys["b"], "")
-			if len(out["result"].(map[string]any)["tools"].([]any)) != 1 {
-				t.Fatalf("共享工具未进入网关目录: %v", out)
-			}
-			if tool := out["result"].(map[string]any)["tools"].([]any)[0].(map[string]any); tool["name"] != "shared_tool-"+want {
-				t.Fatalf("网关未返回当前用户的认证上下文: %v", tool)
-			}
-			if mode == "independent" {
-				must("DELETE", path+"/credentials/"+recipient.String("id"), nil, "b", `"1"`)
-				if len(must("GET", ownerPath+"/tools", nil, "a", "")["items"].([]any)) != 1 {
-					t.Fatal("接收方撤销凭证影响所有者")
-				}
-			}
-			must("DELETE", "/api/v1/resources/shares", share, "a", "")
-			if code, _, _ := call("POST", gateway, list, invokeKeys["b"], ""); code != 404 {
-				t.Fatalf("撤销共享后网关仍可调用: %d", code)
-			}
-		}
-	})
-
 	t.Run("个人资源创作与分享", func(t *testing.T) { testPersonalResources(t, pool, handler, users) })
-	t.Run("凭证地址与全局调用密钥", func(t *testing.T) { testMCPAddresses(t, pool, handler, users, cookie) })
 
 	t.Run("模型配置接口", func(t *testing.T) { testModelConfiguration(t, pool, handler, cookie) })
 
-	t.Run("直接计费下的模型和连接器权限", func(t *testing.T) {
+	t.Run("直接计费下的模型权限", func(t *testing.T) {
 		must := func(method, path string, body any, token, revision string) resource.Object {
 			t.Helper()
 			code, out, _ := call(method, path, body, token, revision)
@@ -1037,7 +419,7 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 			exec(`UPDATE users SET role='user' WHERE id=$1`, users[0])
 		})
 		exec(`UPDATE settings SET value=value || '{"charging_mode":"local","enabled":true}' WHERE key='billing'`)
-		input := resource.Object{"model_id": "local-billing-access-test", "display_name": "本地计费访问测试", "protocol": "openai_chat_completions", "base_url": upstream.URL, "api_key": "test", "advanced_config": resource.Object{"context_window_tokens": 1000, "max_output_tokens": 100}, "credit_multiplier": 1, "authorization": resource.Object{"all_users": true}}
+		input := resource.Object{"model_id": "local-billing-access-test", "display_name": "本地计费访问测试", "protocol": "openai_chat_completions", "base_url": "https://example.com/v1", "api_key": "test", "advanced_config": resource.Object{"context_window_tokens": 1000, "max_output_tokens": 100}, "credit_multiplier": 1, "authorization": resource.Object{"all_users": true}}
 		systemModel := must("POST", "/api/admin/v1/models", input, "", "")
 		t.Cleanup(func() {
 			exec(`DELETE FROM resource_access_grants WHERE resource_type='model' AND resource_id=$1`, systemModel.String("id"))
@@ -1049,7 +431,6 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reject_test_tag();`)
 		must("GET", "/api/v1/models/"+personalModel.String("id"), nil, "a", "")
 		must("GET", "/api/admin/v1/billing/settings", nil, "", "")
 
-		must("GET", "/api/v1/connectors/"+conn.String("id")+"/tools", nil, "a", "")
 		found := false
 		for _, raw := range must("GET", "/api/v1/models", nil, "a", "")["models"].([]any) {
 			found = found || raw.(map[string]any)["id"] == systemModel.String("id")

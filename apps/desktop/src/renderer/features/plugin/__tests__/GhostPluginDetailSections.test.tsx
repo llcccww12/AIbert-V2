@@ -15,6 +15,11 @@ import type { PluginMarketItem } from '../../../../shared/pluginMarket';
 const toastMocks = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
 // This section fixture has no auth/device-link host. Source discovery has dedicated hook coverage.
+vi.mock('@aibert/maker-shared/branding', async importOriginal => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  ALBERT_DESKTOP_BRAND: false,
+}));
+
 vi.mock('@/hooks/useModelRouteDevices', () => ({
   useModelRouteDevices: () => ({ leadAgentDeviceId: null, devices: undefined }),
 }));

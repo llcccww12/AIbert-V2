@@ -1,15 +1,15 @@
 ---
 id: feishu-bot
 title: Setting up the Feishu / Lark bot
-summary: Connect your own Feishu or Lark bot (App ID / App Secret) under Settings > IM bots > Feishu / Lark to chat with Cindy or a buddy, get session DMs, and use it in group chats.
+summary: Connect your own Feishu or Lark bot (App ID / App Secret) under Settings > IM bots > Feishu / Lark to chat with AIbert or a buddy, get session DMs, and use it in group chats.
 tab: im-bot
 ---
-Cindy can take requests and send you DMs through a Feishu or Lark bot that you create yourself. (This is unrelated to signing into Cindy — Feishu is not a sign-in method.)
+AIbert can take requests and send you DMs through a Feishu or Lark bot that you create yourself. (This is unrelated to signing into AIbert — Feishu is not a sign-in method.)
 
 **Setting up the bot:**
 
 - Open **Settings > IM bots** and click **Feishu / Lark**. Each chat app has its own page; **Back** returns to the list.
-- If the page offers both the Cindy official bot and your own bot, find **Your own bot** and click **Set up**.
+- If the page offers both the AIbert official bot and your own bot, find **Your own bot** and click **Set up**.
 - Under **Service**, choose **Feishu** or **Lark**.
 - Don't have a bot yet? Click **Create on Feishu Open Platform ↗** (or **Lark Open Platform**) to create one, then come back with its credentials.
 - Paste the bot's **App ID** and **App Secret**, then click **Bind**.
@@ -23,7 +23,7 @@ Cindy can take requests and send you DMs through a Feishu or Lark bot that you c
 
 **Who replies, project and model:**
 
-- **Who replies** picks **Cindy** or one of your buddies. When a buddy replies, its own model, permissions and memory apply, and the **Project** and **Model** rows are hidden; open **{buddy}’s settings** to change them. Switch once the bot has no queued messages or running task.
+- **Who replies** picks **AIbert** or one of your buddies. When a buddy replies, its own model, permissions and memory apply, and the **Project** and **Model** rows are hidden; open **{buddy}’s settings** to change them. Switch once the bot has no queued messages or running task.
 - **Project** puts new tasks into one of your sidebar projects. They then use that project's model and permissions from **Projects and models** (on the IM bots list). Choose **Chat (no project)** to use the bot's own model instead. Groups can still have their own project under **Group settings**.
 - **Model** (shown when no project is chosen) picks the Agent and model for new Feishu conversations (or **Automatic**, which uses an available recommended model). Existing chats switch on their next message unless their model was changed manually.
 - **Permission mode for new group tasks** sets the permission mode for every session created in a group chat (@-ing the bot, `/new`, `/ctr`). It defaults to **Auto-review**. Group messages can come from other members, so choose **Full access** only for groups you trust. Use `/permission` in the group to change an existing one.
@@ -31,7 +31,7 @@ Cindy can take requests and send you DMs through a Feishu or Lark bot that you c
 **Notifications (shown after the bot is bound):**
 
 - **Online/offline announcement → Message notification** — the bot posts a message when this computer connects or disconnects.
-- **Session notifications → Send a Feishu / Lark DM when a session finishes or needs a reply** — DMs you only while the Cindy window is unfocused. You can turn it on only after the owner is bound.
+- **Session notifications → Send a Feishu / Lark DM when a session finishes or needs a reply** — DMs you only while the AIbert window is unfocused. You can turn it on only after the owner is bound.
 - **System Notifications** (desktop pop-ups) is a separate toggle in **Settings > General > Notifications** — see the language and notifications topic.
 
 **Chat commands:**
@@ -41,7 +41,7 @@ Cindy can take requests and send you DMs through a Feishu or Lark bot that you c
 
 **Reading replies:**
 
-- While Cindy works, the reply card shows its latest steps above the answer so far. When the reply is done, the answer stays clean and the steps fold into one line above it (**过程记录 · N 项 · time**). Click that line to review everything Cindy did in this reply; quick answers with no steps don't have it.
+- While AIbert works, the reply card shows its latest steps above the answer so far. When the reply is done, the answer stays clean and the steps fold into one line above it (**过程记录 · N 项 · time**). Click that line to review everything AIbert did in this reply; quick answers with no steps don't have it.
 - A long reply is never cut off. When it doesn't fit in one Feishu card, it arrives as several cards in order, each marked with its position (for example `2/3`). Code blocks and tables stay intact across cards.
 - While a long reply is still being written, the card shows the beginning and a note that the rest will follow; the complete reply arrives when it finishes.
 
@@ -71,6 +71,6 @@ Without these permissions the bot still answers when @-ed, but without chat cont
 
 **Notes:**
 
-- **Used by another device** means this App ID is already connected on another device or Cindy instance (for example, running two Cindy builds at once). Unbind it on one side to clear the conflict.
+- **Used by another device** means this App ID is already connected on another device or AIbert instance (for example, running two AIbert builds at once). Unbind it on one side to clear the conflict.
 - A bot can live in only one place. To let a buddy answer through it, set **Who replies** to that buddy; the bot stays in Settings > IM bots and the buddy's **Messaging platforms** page lists it. A buddy can also bring a separate bot of its own from that page.
-- Feishu / Lark also has the **Cindy official bot** (no credentials needed), and its **Who replies** can be a buddy too. Settings > IM bots also lists WeChat, WeCom, DingTalk, Telegram, Slack, Discord and X. See the integrations topic.
+- Feishu / Lark also has the **AIbert official bot** (no credentials needed), and its **Who replies** can be a buddy too. Settings > IM bots also lists WeChat, WeCom, DingTalk, Telegram, Slack, Discord and X. See the integrations topic.

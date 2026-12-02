@@ -3,11 +3,13 @@ package pluginmarket
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -39,6 +41,11 @@ func allowedIconType(mimeType string) bool {
 }
 
 func (m *market) withIcon(p plugin, deadline time.Time) plugin {
+	if len(p.AuthorizedGroups) > 0 {
+		p.AuthorizedGroups = nil
+		p.CurrentRelease.Icon = nil
+		return p
+	}
 	if p.CurrentRelease.Icon == nil {
 		return p
 	}
@@ -59,9 +66,9 @@ func (m *market) serveIcon(w http.ResponseWriter, r *http.Request, id, digest, m
 		return
 	}
 	defer root.Close()
-	// The signed ticket identifies the asset. Check revocation without reading the
-	// full catalog for every image fetched by the client.
-	if _, err := root.Lstat(id + ".disabled"); !errors.Is(err, os.ErrNotExist) {
+	// A previously issued icon ticket must stop working if its plugin becomes
+	// department-only. Read only the policy fields without scanning other assets.
+	if _, err := root.Lstat(id + ".disabled"); !errors.Is(err, os.ErrNotExist) || !publicIcon(root, id, digest) {
 		web.NotFound(w, r)
 		return
 	}
@@ -90,4 +97,31 @@ func (m *market) serveIcon(w http.ResponseWriter, r *http.Request, id, digest, m
 	w.Header().Set("Content-Type", mimeType)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Write(data)
+}
+
+func publicIcon(root *os.Root, id, digest string) bool {
+	file, err := root.Open("catalog.json")
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil || info.Size() > maxCatalogBytes {
+		return false
+	}
+	type entry struct {
+		ID               string   `json:"id"`
+		AuthorizedGroups []string `json:"authorizedGroupIds"`
+		CurrentRelease   struct {
+			Icon *icon `json:"icon"`
+		} `json:"currentRelease"`
+	}
+	var rows []entry
+	if json.NewDecoder(io.LimitReader(file, maxCatalogBytes)).Decode(&rows) != nil {
+		return false
+	}
+	return slices.ContainsFunc(rows, func(row entry) bool {
+		return row.ID == id && len(row.AuthorizedGroups) == 0 &&
+			row.CurrentRelease.Icon != nil && row.CurrentRelease.Icon.SHA256 == digest
+	})
 }

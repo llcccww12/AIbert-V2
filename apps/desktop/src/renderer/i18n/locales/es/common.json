@@ -8827,11 +8827,15 @@
       },
       "market": {
         "publisherKind": {
+          "enterprise": "Empresa",
+          "personal": "Personal",
           "official": "Oficial",
           "community": "Comunidad"
         },
         "communityDisclaimer": "Este complemento lo desarrollan y mantienen miembros de la comunidad. AIbert ha revisado esta versión, pero no puede garantizar que sea seguro en todas las situaciones de uso.",
         "publisherDescription": {
+          "enterprise": "Distribuido por tu empresa. La instalación y el uso requieren los permisos correspondientes.",
+          "personal": "Disponible para la cuenta actual.",
           "official": "Publicado y mantenido por AIbert",
           "community": "Publicado y mantenido por desarrolladores de la comunidad",
           "team": "Compartido por tu organización con los miembros autorizados",
@@ -8998,6 +9002,7 @@
         "backToGlobal": "Volver a global"
       },
       "scopePicker": {
+        "allProjects": "Todos los proyectos",
         "global": "Global (predeterminado)",
         "ariaLabel": "Elige dónde se aplican los complementos",
         "browse": "Elegir otra carpeta…",
@@ -11868,6 +11873,7 @@
     "linuxInstallation": {
       "title": "Esta instalación no puede actualizarse por sí sola",
       "description": "Usa tu gestor de paquetes o sigue la guía de instalación de usuario para Linux. En una instalación administrada, puede ser necesario restaurar herramientas faltantes o el acceso de escritura. Se han conservado AIbert y la actualización descargada.",
+      "privateDescription": "Usa el gestor de paquetes de esta instalación para actualizar AIbert. Se conserva la actualización descargada.",
       "guide": "Abrir la guía de Linux",
       "retry": "Comprobar de nuevo",
       "later": "Más tarde"

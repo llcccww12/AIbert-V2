@@ -15,7 +15,7 @@
  */
 
 /** AIbert 新建托管 worktree 使用的目录名。 */
-export const MANAGED_WORKTREE_DIR_NAME = '.cindy-worktrees';
+export const MANAGED_WORKTREE_DIR_NAME = '.aibert-worktrees';
 
 /** 品牌迁移前使用的目录名;只用于识别和恢复既有 worktree。 */
 export const LEGACY_MANAGED_WORKTREE_DIR_NAME = '.xdt-worktrees';
@@ -23,6 +23,7 @@ export const LEGACY_MANAGED_WORKTREE_DIR_NAME = '.xdt-worktrees';
 /** 所有受 AIbert 生命周期管理的 worktree 目录名,新目录必须排在第一位。 */
 export const MANAGED_WORKTREE_DIR_NAMES = [
   MANAGED_WORKTREE_DIR_NAME,
+  '.cindy-worktrees',
   LEGACY_MANAGED_WORKTREE_DIR_NAME,
 ] as const;
 
@@ -143,7 +144,7 @@ function resolveWorktreeBase(
 }
 
 /**
- * 解析 AIbert 托管 worktree 的 base repo(只认 `.cindy-worktrees` / `.xdt-worktrees`)。
+ * 解析 AIbert 托管 worktree 的 base repo，兼容此前创建的托管目录。
  * 容器名始终精确匹配;不是托管 worktree 路径时返回 null。
  */
 export function managedWorktreeBaseRepo(value: string): string | null {

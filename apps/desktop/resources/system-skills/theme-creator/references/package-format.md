@@ -87,7 +87,7 @@ From the Skill directory (Windows: `py -3`):
 
 ```bash
 python3 scripts/validate_theme.py --package-root /task/mist /task/mist/themes/light.json /task/mist/themes/dark.json
-python3 scripts/package_theme.py /task/mist /task/mist.cindy
+python3 scripts/package_theme.py /task/mist /task/mist.aibert
 ```
 
 The checker validates the manifest, theme schema, references, resource kinds,
@@ -112,7 +112,7 @@ When the Agent is asked to install, discover the **running host** through
 Supporting clients expose:
 
 ```json
-{"name":"import_theme_package","args":{"filePath":"/task/mist.cindy"}}
+{"name":"import_theme_package","args":{"filePath":"/task/mist.aibert"}}
 ```
 
 Relative paths use this task's working directory; outside paths use existing file

@@ -1,18 +1,19 @@
 /**
- * Cindy 托管 worktree 的分支命名事实源。
+ * AIbert 托管 worktree 的分支命名事实源。
  *
- * 新建分支统一写入 `cindy/<name>`；升级前创建的 `xdt/<name>` 永久保留读取兼容，
+ * 新建分支统一写入 `aibert/<name>`；升级前创建的托管分支永久保留读取兼容，
  * 现有分支不要求改名。这里仅管理 worktree 分支，不涉及 `refs/xdt/*` 快照引用。
  */
-export const MANAGED_WORKTREE_BRANCH_PREFIX = 'cindy';
+export const MANAGED_WORKTREE_BRANCH_PREFIX = 'aibert';
 export const LEGACY_MANAGED_WORKTREE_BRANCH_PREFIX = 'xdt';
 
 export const MANAGED_WORKTREE_BRANCH_PREFIXES = [
   MANAGED_WORKTREE_BRANCH_PREFIX,
+  'cindy',
   LEGACY_MANAGED_WORKTREE_BRANCH_PREFIX,
 ] as const;
 
-/** 当前写入前缀本身若已是分支，Git 无法再创建其下任何 `cindy/*` ref。 */
+/** 当前写入前缀本身若已是分支，Git 无法再创建其下的 ref。 */
 export function blocksManagedWorktreeBranchNamespace(branch: string): boolean {
   return branch === MANAGED_WORKTREE_BRANCH_PREFIX;
 }
@@ -30,12 +31,7 @@ export function getManagedWorktreeReservedName(branch: string): string | null {
     return branch.slice(currentMarker.length).split('/')[0] || null;
   }
 
-  const legacyMarker = `${LEGACY_MANAGED_WORKTREE_BRANCH_PREFIX}/`;
-  if (branch.startsWith(legacyMarker)) {
-    const name = branch.slice(legacyMarker.length);
-    return name && !name.includes('/') ? name : null;
-  }
-  return null;
+  return getManagedWorktreeNameFromBranch(branch);
 }
 
 /** 新建 Cindy 托管 worktree 使用的分支名。 */

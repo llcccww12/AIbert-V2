@@ -1569,7 +1569,24 @@ export const enUS = {
         "Delete the {{count}} selected items? Folders are deleted with their contents. This action cannot be undone.",
       batchPartial: "Some items were not completed: {{reason}}",
     },
+    resourceDocs: {
+      title: "AIbert Docs",
+      skills: "Skill packages",
+      plugins: "Plugin packages",
+      guideLink: "Package and upload guide",
+      ask: "In a new desktop task, type /aibert-doc to ask AI.",
+    },
     pluginMarket: {
+      departmentIconHint: "The department catalog shows the default icon. Installed copies can use the icon from the package.",
+      defaultIcon: "Default plugin icon",
+      packageIcon: "Icon from plugin package",
+      enterprise: "Enterprise",
+      allEmployees: "Entire company",
+      departmentUnavailable: "Department unavailable",
+      authorizationHint: "Choose the entire company or specific departments. Department access includes subdepartments.",
+      authorizationInvalid: "Select a valid access scope.",
+      authorizationError: "Failed to save plugin access.",
+      saveAuthorization: "Save access",
       title: "Plugin marketplace",
       description: "Manage the enterprise plugins available to desktop clients.",
       empty: "No enterprise plugins have been published. Add a reviewed plugin package to get started.",
@@ -1592,12 +1609,12 @@ export const enUS = {
       package: "Plugin package",
       choosePackage: "Choose package",
       packageHint: "Choose a plugin package up to 128 MiB.",
-      publishHint: "Upload a plugin package and review its details before publishing to the enterprise marketplace.",
+      publishHint: "Upload a package and review its permissions. Once published, company members can install it in the desktop app.",
       updateHint: "Upload a new version of {{name}}. Its listing status will stay the same.",
       checking: "Checking the plugin package…",
       preview: "Package preview",
       pluginId: "Plugin ID",
-      author: "Author",
+      author: "Original author",
       size: "Package size",
       releaseNotes: "Release notes",
       permissions: "Declared permissions",
@@ -1620,7 +1637,8 @@ export const enUS = {
       title: "Enterprise skills",
       description: "Upload skill packages, assign categories, and grant member access. Disabled skills are unavailable for new installs.",
       type: "Type",
-      systemSkill: "System skills",
+      systemSkill: "Enterprise skills",
+      personalBadge: "Personal",
       userSkill: "User skills",
       add: "Add skill",
       dialogTitle: "Add skill",
@@ -1637,6 +1655,7 @@ export const enUS = {
       packageOptionalHint:
         "Upload a new ZIP skill package only when replacing its contents.",
       packageParsing: "Inspecting skill package…",
+      packageFiles: "Package files ({{count}})",
       packageSummary: "{{count}} files · {{size}} unpacked",
       packageErrors: {
         fileTooLarge: "The skill package must not exceed 500 MiB.",
@@ -1665,7 +1684,7 @@ export const enUS = {
         configureStep: "Configure",
         archives: "Choose ZIP files",
         archivesHint:
-          "Select one or more ZIP files. Each archive is searched recursively for SKILL.md.",
+          "Select ZIP packages or standalone SKILL.md files. ZIP packages are scanned for skill entry files.",
         directory: "Choose folder",
         directoryHint:
           "Select a directory to scan it recursively for SKILL.md in your browser.",
@@ -1698,101 +1717,6 @@ export const enUS = {
       deleteDialogTitle: "Delete skill?",
       deleteDialogDescription:
         'Delete "{{skill}}"? This action cannot be undone.',
-    },
-    tools: {
-      title: "MCP connectors",
-      description: "Configure enterprise connections, credentials, and tool permissions. The MCP gateway rejects calls to disabled connectors.",
-      type: "MCP type",
-      systemTool: "System connectors",
-      userTool: "User connectors",
-      add: "Add connector",
-      dialogTitle: "Add connector",
-      editDialogTitle: "Edit connector",
-      dialogDescription:
-        "Configure the remote MCP server, authorization, and authorization scope.",
-      name: "Name",
-      namePlaceholder: "Enter an MCP server name",
-      toolDescription: "Description",
-      descriptionPlaceholder: "Describe the capabilities this MCP provides",
-      url: "Server URL",
-      urlPlaceholder: "https://mcp.example.com/mcp",
-      skipTLSVerify: "Skip TLS verification",
-      skipTLSVerifyDescription:
-        "Off by default. Disables server certificate verification for this connector's MCP and OAuth requests. This risks man-in-the-middle attacks; use only for trusted services with self-signed certificates.",
-      authorization: "Authentication",
-      authorizationMode: "Authentication mode",
-      authorizationModes: {
-        none: "No authentication",
-        independent: "Independent authentication",
-        centralized: "Centralized authentication",
-      },
-      independentAuthorizationDescription:
-        "Each user configures their own authentication information.",
-      centralizedAuthorizationDescription:
-        "An administrator configures authentication information centrally.",
-      authorizationMethod: "Authentication method",
-      authenticationProtocol: "Authentication protocol",
-      authenticationProtocolDescriptions: {
-        httpHeader: "Send authentication information in HTTP request headers.",
-        oauth: "Authenticate through the MCP OAuth flow.",
-      },
-      authorizationMethods: {
-        oauth: "MCP OAuth",
-        httpHeader: "HTTP Header",
-      },
-      noAuthorizationDescription:
-        "No authentication configuration is needed; access is available directly.",
-      independentMethodDescriptions: {
-        oauth:
-          "Each client completes MCP OAuth the first time it uses the server.",
-        httpHeader:
-          'Each client enters its own HTTP Header JSON, for example {"Authorization":"Bearer xxx"}.',
-      },
-      oauthAuthorization: "Centralized OAuth authorization",
-      oauthAuthorizationDescription:
-        "The resulting permissions are shared by all available clients.",
-      authorized: "Authorized",
-      notAuthorized: "Authorization required",
-      connectAndAuthorize: "Connect and authorize",
-      reauthorize: "Reauthorize",
-      httpHeaders: "HTTP Header",
-      httpHeadersDefaultValue: '{\n  "Authorization": "Bearer xxx"\n}',
-      httpHeadersUpdatePlaceholder: "Leave blank to keep the saved HTTP Header",
-      httpHeadersDescription:
-        "Enter a JSON object containing request header names and values. Sensitive values are encrypted at rest.",
-      httpHeadersInvalid:
-        "Enter a valid JSON object whose values are all strings.",
-      authorizationPlaceholder: "Select groups or users",
-      availabilityScope: "Authorization scope",
-      availabilityScopeDescription:
-        "This configuration is synced to clients in the selected groups or users.",
-      cancel: "Cancel",
-      create: "Add MCP",
-      save: "Save changes",
-      viewTools: "Tools",
-      toolListTitle: "Tools in {{server}}",
-      toolName: "Tool",
-      toolEnabled: "Enabled",
-      toggleTool: "Enable or disable {{tool}}",
-      pointsPerCall: "Points per call",
-      pointsFor: "Points charged for each call to {{tool}}",
-      saveToolSettings: "Save",
-      enableAllTools: "Enable all",
-      disableAllTools: "Disable all",
-      edit: "Edit",
-      delete: "Delete",
-      testConnection: "Test connection",
-      testing: "Testing…",
-      statuses: {
-        connected: "Connected",
-        error: "Connection failed",
-        unknown: "Not tested",
-      },
-      toolCount: "{{count}} tools",
-      toolCountSummary: "{{enabled}}/{{total}} tools",
-      deleteDialogTitle: "Delete MCP server?",
-      deleteDialogDescription:
-        "Delete “{{tool}}”? Clients will no longer be able to use this MCP.",
     },
     membersAndGroups: {
       creationResult: {

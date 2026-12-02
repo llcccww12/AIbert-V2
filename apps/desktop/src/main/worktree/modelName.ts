@@ -51,7 +51,7 @@ export function buildModelWorktreeNamePrompt(taskText: string): string {
  */
 export function normalizeModelWorktreeName(raw: string): string | null {
   const line = raw.split(/\r?\n/u).map((part) => part.trim()).find(Boolean) ?? '';
-  const withoutPrefix = line.replace(/^[`'"*\s]*(?:cindy|xdt)\//iu, '');
+  const withoutPrefix = line.replace(/^[`'"*\s]*(?:aibert|cindy|xdt)\//iu, '');
   const words = withoutPrefix.toLowerCase().split(/[^a-z0-9]+/u).filter(Boolean);
   if (words.length === 0 || words.length > MAX_NAME_WORDS) return null;
   let name = '';

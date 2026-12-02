@@ -1,9 +1,9 @@
 ## 4.0.4 媒体模型配置与调用边界
 
-媒体上层能力由插件定义，Cindy Core 只提供两项低级能力：
+媒体上层能力由插件定义，AIbert Core 只提供两项低级能力：
 
 1. 插件设置页 / panel 按类型读取当前可用模型，用来保存插件自己的模型选择；
-2. 当前 Agent 执行插件能力时，使用永久注册的 Cindy Core `media` 工具发起调用。
+2. 当前 Agent 执行插件能力时，使用永久注册的 AIbert Core `media` 工具发起调用。
 
 设置页 / panel 没有 preload 桥，直接走同源只读端点。插件必须声明 `cindy` 顶层字段，
 并在 `cindy.image` 或 `cindy.video` 中声明至少一个动作：
@@ -38,7 +38,7 @@ const result = await (await fetch('/media-models?type=image')).json();
 
 1. Agent 用 `ghost_call` 调用插件的业务工具；
 2. 插件通过普通 `tool-result` JSON 返回业务参数、面板里保存的模型选择或其它上下文；
-3. 同一个 Agent 读取结果后，自行调用 Cindy Core `media` 工具；
+3. 同一个 Agent 读取结果后，自行调用 AIbert Core `media` 工具；
 4. 如果插件需要最终媒体，Agent 再调用插件的普通接收工具，并通过顶层
    `ghost_call.attachments` 显式交接；Host 复用通用 attachments 授权链，把授权后的
    指纹注入 `args.attachments`，避免把本地绝对路径暴露给插件。插件自行保存业务状态
@@ -65,7 +65,7 @@ await cindy.send({
 Guide 组装请求。Core 负责鉴权、任务状态与结果入库。插件可以提供业务参数、模型偏好和 UI。
 
 插件也可在 `cindy.models` 声明 `media_request`，经安装或更新审批后，走
-[Cindy AI 媒体直调](#cindy-ai-媒体直调)自行提交和查询。两条路径的网关地址、
+[AIbert AI 媒体直调](#cindy-ai-媒体直调)自行提交和查询。两条路径的网关地址、
 凭证和路由都由 Host 管理。直调由插件管理业务状态和查询时机，使用同一模型和返回的 `jobRef`
 查询或下载视频。旧客户端不支持时，提示用户更新，或在插件已实现 Agent 流程时使用该流程。
 
@@ -85,10 +85,10 @@ ghost_call({
 
 Host 不理解“画廊”或其它插件业务，也不会因为一次 `media` 成功自动唤醒、回调任意插件。
 
-### Cindy AI 媒体直调
+### AIbert AI 媒体直调
 
 在 `cindy.models` 声明 `media_request` 并完成安装或更新审批后，插件可以用当前账号的
-Cindy AI 模型额度。Host 校验模型与操作。插件传入模型 ID 和业务参数，无需 Agent 会话。
+AIbert AI 模型额度。Host 校验模型与操作。插件传入模型 ID 和业务参数，无需 Agent 会话。
 
 ```js
 const result = await cindy.send({

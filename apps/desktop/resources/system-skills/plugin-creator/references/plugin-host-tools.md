@@ -148,7 +148,7 @@ Node Host 的插件 computer 调用与未装配的 scheduler、SSH 和文档服�
 不声明不存在的 `media` 工具组。
 
 提供浏览器实现请沿用 [`browserExtension.pageControl`](plugin-browser-extension.md)。普通插件可随包提供
-扩展并实现既有页面控制契约，用户在详情页选择它作为「我的浏览器」执行端；Agent、Cindy 与其他
+扩展并实现既有页面控制契约，用户在详情页选择它作为「我的浏览器」执行端；Agent、AIbert 与其他
 获准 browser 组的插件都消费相同后端。无需注册新的服务中心，不能从插件代码替用户激活自己。
 停用、卸载、换版和来源变化撤销旧桥接，已有配对和用户选择按原实例保存，多个实现不静默混用。
 
@@ -193,7 +193,7 @@ memberId/displayName/avatarUrl 和批准状态。分享来的电脑仍沿原匿�
 ### 读取任务额度
 
 声明 `agent.hostTools: ["usage"]` 后可调用 `cindy.host.call('aibert_helper', 'get_session_quota', { sessionId })`。
-宿主仅在当前 Cindy 账号的任务库中定位该 ID，根据实际执行路线查找额度。调用无需 `history`。
+宿主仅在当前 AIbert 账号的任务库中定位该 ID，根据实际执行路线查找额度。调用无需 `history`。
 本机和同账号电脑返回可确认归属的订阅账号额度；分享来源沿用「允许查看剩余额度」。
 现有分享数据无法确认多账号或供应商组具体归属时，返回 `{ok:true,status:'unavailable'}`。
 任务不存在、无可用额度或读不到执行端时也返回该状态，插件应清除上一次读数。
@@ -241,7 +241,7 @@ const claude = await cindy.host.call('aibert_helper', 'get_subscription_usage', 
 ```
 
 结果沿用 MCP `content` / `isError`；成功文本 JSON 为 `{ok:true, scope:'local', accounts:[...]}`。
-`local` 始终指**执行插件的电脑**。只包括当前 Cindy 账号授权使用的本机 Claude/Codex
+`local` 始终指**执行插件的电脑**。只包括当前 AIbert 账号授权使用的本机 Claude/Codex
 订阅账号，不查询其他电脑、供应商组或别人分享的供应商；已移除、已断开、未授权的系统 CLI 登录不返回。
 普通本机 Agent 也能使用同一工具；Node Host 尚未接入该读取服务时目录标为不支持。
 
@@ -258,7 +258,7 @@ const claude = await cindy.host.call('aibert_helper', 'get_subscription_usage', 
 ```
 
 - `provider` 为 `anthropic` / `openai`；`providerId` 是账号所在的供应商，包含用户单独创建的供应商。
-  `accountId` 是 Cindy 本机账号标识，和 `provider` 一起定位账号；不是邮箱、上游账号 ID 或登录凭证。
+  `accountId` 是 AIbert 本机账号标识，和 `provider` 一起定位账号；不是邮箱、上游账号 ID 或登录凭证。
   移动账号不改变 `accountId`。接口不返回账号目录、邮箱、内部指纹、任务内容或凭证。
 - `status` 为 `connected` / `signed-out` / `unavailable`；`plan.type`、`plan.tier` 保留上游已知套餐，未知为 `null`。
 - Claude 窗口 ID 为 `five_hour`、`seven_day`、`weekly:<modelId 或名称>`；Codex 为 `<额度桶>:primary/secondary`。
@@ -270,7 +270,7 @@ const claude = await cindy.host.call('aibert_helper', 'get_subscription_usage', 
 - `usageStatus` 为 `available` / `stale` / `unavailable`。任一窗口更新时间未知、超过既有 180 秒缓存窗口
   或重置时刻已过则为 `stale`；没有用量为 `unavailable`。过期数据不能当成当前剩余额度。
 - 与设置页共用逐账号身份校验、缓存和并发合并，不接收强制刷新、owner、目录或设备参数。
-  失败只返回脱敏错误，不能回退读宿主数据库。插件停用、批准版本或 Cindy 账号变化后，旧调用不交付数据。
+  失败只返回脱敏错误，不能回退读宿主数据库。插件停用、批准版本或 AIbert 账号变化后，旧调用不交付数据。
 
 `usage` 与 `settings` 权限独立：只读用量不授予改账号、登录、文件读取或设置权限。
 旧版宿主没有本工具时按不支持处理；旧插件不新增声明则权限与行为保持不变。
@@ -410,7 +410,7 @@ Node Host 插件的 `computer` 在创建观察 runtime 或驱动执行之前返�
 
 `get_chat_history`、`search_chat_history` 与 `get_task_digest` 沿用原工具。需要原生可导入任务包时使用 `export_session`，不必自行组装历史。
 
-`read_session_attachment` 只覆盖已有宿主授权的本机媒体和交接引用：Cindy 管理的聊天媒体、已授予当前插件的 grant / deposit，以及已有的 handoff 回执。历史消息 JSON 的 `files.path`、绝对路径或旧文件直读 URL 不构成授权，返回 `UNSUPPORTED_CAPABILITY`；跨电脑任务也返回此错误，不发起远程查询或传输。
+`read_session_attachment` 只覆盖已有宿主授权的本机媒体和交接引用：AIbert 管理的聊天媒体、已授予当前插件的 grant / deposit，以及已有的 handoff 回执。历史消息 JSON 的 `files.path`、绝对路径或旧文件直读 URL 不构成授权，返回 `UNSUPPORTED_CAPABILITY`；跨电脑任务也返回此错误，不发起远程查询或传输。
 `attachment_index` 从 0 开始，沿用先图片、后普通文件的历史位置；普通文件位置不能直接取源，须使用已有 `attachment_ref`：
 
 ```js

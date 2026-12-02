@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { parsePluginInstallationSource } from '@aibert/maker-shared/mcp-apps';
 import { getPluginToolUi, type GhostReadmeContent } from '@aibert/plugin-protocol';
 import { pluginHasToolUi } from '@aibert/plugin-protocol';
@@ -362,7 +363,7 @@ export function GhostPluginDetailView({
             toolCount: detail.tools.length,
             source: presentationOrigin ? t(`settings.ghosts.page.origin.${presentationOrigin}`) : undefined,
           }}
-          author={detail.author}
+          author={ALBERT_DESKTOP_BRAND && (presentationOrigin === 'public' || presentationOrigin === 'organization') ? null : detail.author}
           version={detail.version}
           marketItem={marketItem}
           origin={presentationOrigin}

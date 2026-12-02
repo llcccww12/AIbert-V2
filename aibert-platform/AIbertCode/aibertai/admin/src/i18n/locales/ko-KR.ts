@@ -629,6 +629,7 @@ export const koKR = {
       type: "유형",
       systemSkill: "시스템 스킬",
       userSkill: "사용자 스킬",
+      personalBadge: "개인",
       add: "스킬 추가",
       dialogTitle: "스킬 추가",
       editDialogTitle: "스킬 수정",
@@ -645,6 +646,7 @@ export const koKR = {
       packageOptionalHint:
         "스킬 내용을 교체할 때만 새 ZIP 스킬 패키지를 업로드하세요.",
       packageParsing: "스킬 패키지를 검사하는 중…",
+      packageFiles: "패키지 파일 ({{count}})",
       packageSummary: "파일 {{count}}개 · 압축 해제 후 {{size}}",
       packageErrors: {
         fileTooLarge: "스킬 패키지는 500 MiB를 초과할 수 없습니다.",
@@ -673,7 +675,7 @@ export const koKR = {
         configureStep: "일괄 설정",
         archives: "ZIP 파일 선택",
         archivesHint:
-          "하나 이상의 ZIP을 선택하면 각 압축 파일에서 SKILL.md를 재귀 검색합니다.",
+          "ZIP 패키지 또는 단독 SKILL.md 파일을 선택하세요. ZIP 안에서 스킬 진입 파일을 찾습니다.",
         directory: "폴더 선택",
         directoryHint:
           "디렉터리를 선택하면 브라우저에서 SKILL.md를 재귀 검색합니다.",
@@ -705,14 +707,6 @@ export const koKR = {
       deleteDialogTitle: "스킬을 삭제할까요?",
       deleteDialogDescription:
         '"{{skill}}"을(를) 삭제할까요? 이 작업은 취소할 수 없습니다.',
-    },
-    tools: {
-      ...enUS.pages.tools,
-      saveToolSettings: "저장",
-      enableAllTools: "모두 활성화",
-      disableAllTools: "모두 비활성화",
-      title: "커넥터",
-      description: "클라이언트가 연결하여 사용할 MCP 서버를 설정합니다.",
     },
     membersAndGroups: {
       creationResult: {

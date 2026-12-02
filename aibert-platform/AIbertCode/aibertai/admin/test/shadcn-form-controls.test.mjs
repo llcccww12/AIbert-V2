@@ -22,35 +22,28 @@ test("admin forms use shared shadcn controls instead of native form elements", a
 
 test("specialized admin forms use the matching shadcn control", async () => {
   const [
-    tools,
     imageTest,
     billing,
     models,
     imageCapabilities,
-    credentials,
   ] = await Promise.all(
     [
-      "pages/tools-page.tsx",
       "components/image-generation-test.tsx",
       "pages/billing-details-page.tsx",
       "pages/models-page.tsx",
       "components/image-capability-selector.tsx",
-      "components/connector-credentials.tsx",
     ].map(async (path) => [
       path,
       await readFile(new URL(path, sourceRoot), "utf8"),
     ])
   )
   const sources = Object.fromEntries([
-    tools,
     imageTest,
     billing,
     models,
     imageCapabilities,
-    credentials,
   ])
 
-  assert.match(sources["pages/tools-page.tsx"], /<Select/)
   assert.match(sources["components/image-generation-test.tsx"], /<Textarea/)
   assert.match(sources["components/image-generation-test.tsx"], /<Select/)
   assert.match(
@@ -62,5 +55,4 @@ test("specialized admin forms use the matching shadcn control", async () => {
     sources["components/image-capability-selector.tsx"],
     /<ToggleGroup/
   )
-  assert.match(sources["components/connector-credentials.tsx"], /<Input/)
 })

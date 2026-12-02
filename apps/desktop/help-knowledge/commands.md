@@ -7,7 +7,7 @@ Type `/` at the start of a line (or after a space) in the composer to open the c
 
 **What's in the palette (priority order on collisions):**
 
-1. **Your installed skills and Cindy's built-in Skills** (highest priority) — anything in your global or project skills directory, including the built-in `/cindy-skill-creator` (see the Skills topic).
+1. **Your installed skills and AIbert's built-in Skills** (highest priority) — anything in your global or project skills directory, including the built-in `/skill-creator` (see the Skills topic).
 2. **Built-in app commands:**
    - `/help` — show a help card listing every available command with usage examples.
    - `/clear` — clear the current session context in place (wipes its messages and state without creating a new session; the session stays in the sidebar).
@@ -28,7 +28,7 @@ Type `/` at the start of a line (or after a space) in the composer to open the c
 
 **Using the palette:**
 
-- Start typing to filter. Matching is substring-based (case-insensitive) on the command name — exact matches rank first, then prefix matches, then other matches; Cindy's official commands rank ahead on ties. It is not fuzzy.
+- Start typing to filter. Matching is substring-based (case-insensitive) on the command name — exact matches rank first, then prefix matches, then other matches; AIbert's official commands rank ahead on ties. It is not fuzzy.
 - Up to 25 matches are shown at a time.
 - **↑ / ↓** move focus, **Enter** or **Tab** inserts the focused command into the composer (add any arguments, then send), **Esc** closes the palette.
 
@@ -36,11 +36,6 @@ Type `/` at the start of a line (or after a space) in the composer to open the c
 
 **AIbert:** Open **Feedback** from the app menu, or send `/issue [description]` in the composer to open the same form. Any description you enter with the command is prefilled for review. The form sends your feedback to your organization's configured AIbert server after you submit it.
 
-**Cindy:**
-
-- `/issue` doesn't require a GitHub plugin or GitHub account. Before submitting, the agent helps clarify missing details so the issue is actionable; for bugs it can collect reproduction steps and user-approved, redacted diagnostic summaries.
-- The confirmation card always shows the final public **Title** and **Body**, lets you choose the **Submission Identity** — **Cindy official bot (default)**, or **My GitHub account** if a working account is connected on the **GitHub** plugin's detail page under **Plugins** — and set a **Public Attribution** (or **Anonymous**). You must confirm the content contains nothing private before **Submit Feedback**.
-- After creation, Cindy returns the issue link and can help you reproduce or fix the problem from source, because Cindy is open source. To see issues you've submitted, open **Issues** from the app menu (top-left **Menu**, or **Help > Issues** in the macOS menu bar).
 
 **Notes:**
 

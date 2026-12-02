@@ -55,7 +55,7 @@ function insertPath(nodes: PreviewTreeNode[], parts: string[], fullPath: string)
       node.type === 'folder' && node.name === head,
   );
   if (!folder) {
-    const folderPath = fullPath.split('/').slice(0, parts.length - rest.length).join('/');
+    const folderPath = fullPath.split('/').slice(0, -rest.length).join('/');
     folder = { type: 'folder', name: head, path: folderPath, children: [] };
     nodes.push(folder);
   }
@@ -101,7 +101,12 @@ export function previewBodyForFile(file: Pick<HubPreviewFile, 'path' | 'language
   const suffix = file.truncated ? '\n\n<!-- 文件内容已截断 -->' : '';
   if (isMarkdown(file.path, file.language)) return `${stripYamlFrontmatter(file.content)}${suffix}`;
   const lang = file.language && file.language !== 'text' ? file.language : '';
-  return `\`\`\`${lang}\n${file.content}\n\`\`\`${suffix}`;
+  const longestBackticks = (file.content.match(/`+/g) ?? []).reduce(
+    (length, run) => Math.max(length, run.length),
+    2,
+  );
+  const fence = '`'.repeat(longestBackticks + 1);
+  return `${fence}${lang}\n${file.content}\n${fence}${suffix}`;
 }
 
 export function marketCardPrimaryAction(input: {

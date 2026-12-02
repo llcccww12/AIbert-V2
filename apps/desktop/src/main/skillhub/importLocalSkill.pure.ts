@@ -6,8 +6,16 @@
 import path from 'node:path';
 
 import matter from 'gray-matter';
+import { findZipSkillManifestPaths } from '@aibert/maker-shared/skill-import-archive';
 
 import { parseAndValidateFrontmatter } from './frontmatterValidation.js';
+
+export {
+  classifyImportSourcePath,
+  fitsUncompressedBudget,
+  isSkillMdFileName,
+  relativizeZipEntry,
+} from '@aibert/maker-shared/skill-import-archive';
 
 export type ImportLocalErrorCode =
   | 'INVALID_FILE'
@@ -27,7 +35,6 @@ export interface SkillImportMetadata {
 }
 
 const DEFAULT_VERSION = '0.1.0';
-const SKILL_MD_NAMES = new Set(['SKILL.md', 'skill.md']);
 
 /** Registry / folder name rule (same as sanitizeSkillName). */
 export function isValidImportSkillName(name: string): boolean {
@@ -41,16 +48,7 @@ export function isValidImportSkillName(name: string): boolean {
 export function findZipSkillPackageRoot(
   entryNames: ReadonlyArray<string>,
 ): { packageRoot: string } | { error: string } {
-  const skillMdPaths: string[] = [];
-  for (const raw of entryNames) {
-    const name = raw.replace(/\\/g, '/').replace(/^\/+/, '');
-    if (!name || name.endsWith('/')) continue;
-    if (name.startsWith('__MACOSX/')) continue;
-    const base = name.includes('/') ? name.slice(name.lastIndexOf('/') + 1) : name;
-    if (SKILL_MD_NAMES.has(base)) {
-      skillMdPaths.push(name);
-    }
-  }
+  const skillMdPaths = findZipSkillManifestPaths(entryNames);
 
   if (skillMdPaths.length === 0) {
     return { error: '压缩包中未找到 SKILL.md' };
@@ -79,15 +77,6 @@ export function findZipSkillPackageRoot(
     return { error: `压缩包 ${top}/ 下未找到唯一的 SKILL.md` };
   }
   return { packageRoot: `${top}/` };
-}
-
-/** Strip packageRoot prefix from a zip entry path; null if outside package. */
-export function relativizeZipEntry(entryName: string, packageRoot: string): string | null {
-  const name = entryName.replace(/\\/g, '/').replace(/^\/+/, '');
-  if (name.startsWith('__MACOSX/')) return null;
-  if (!packageRoot) return name;
-  if (!name.startsWith(packageRoot)) return null;
-  return name.slice(packageRoot.length);
 }
 
 export function extractSkillMetadataFromMd(
@@ -140,27 +129,6 @@ export function extractSkillMetadataFromMd(
   }
 
   return { ok: true, metadata: { name, description, version } };
-}
-
-export function isSkillMdFileName(fileName: string): boolean {
-  return SKILL_MD_NAMES.has(fileName);
-}
-
-export function classifyImportSourcePath(
-  filePath: string,
-): { kind: 'md' | 'zip' } | { error: string } {
-  const base = filePath.replace(/\\/g, '/').split('/').pop() ?? '';
-  const lower = base.toLowerCase();
-  if (lower.endsWith('.zip')) {
-    return { kind: 'zip' };
-  }
-  if (lower === 'skill.md') {
-    return { kind: 'md' };
-  }
-  if (lower.endsWith('.md')) {
-    return { error: '单独导入时文件名须为 SKILL.md' };
-  }
-  return { error: '仅支持 .zip 压缩包或 SKILL.md 文件' };
 }
 
 function pathNameEquals(actual: string, expected: string): boolean {
@@ -220,21 +188,4 @@ export function resolveImportInstallPath(
   }
 
   return { finalDir };
-}
-
-/**
- * Running total of declared uncompressed sizes. Returns false as soon as the
- * budget is exceeded (used to reject zip bombs before inflate).
- */
-export function fitsUncompressedBudget(
-  sizes: ReadonlyArray<number>,
-  maxTotal: number,
-): boolean {
-  let total = 0;
-  for (const size of sizes) {
-    if (!Number.isFinite(size) || size < 0) return false;
-    total += size;
-    if (total > maxTotal) return false;
-  }
-  return true;
 }

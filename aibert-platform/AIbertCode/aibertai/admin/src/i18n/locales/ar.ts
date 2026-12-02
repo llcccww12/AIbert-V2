@@ -623,6 +623,7 @@ export const ar = {
       type: "النوع",
       systemSkill: "مهارات النظام",
       userSkill: "مهارات المستخدم",
+      personalBadge: "شخصية",
       add: "إضافة مهارة",
       dialogTitle: "إضافة مهارة",
       editDialogTitle: "تعديل المهارة",
@@ -637,6 +638,7 @@ export const ar = {
       packageHint: "ارفع مجلد المهارة كملف ZIP بحجم أقصى 500 MiB.",
       packageOptionalHint: "ارفع حزمة ZIP جديدة فقط عند استبدال محتوى المهارة.",
       packageParsing: "جارٍ فحص حزمة المهارة…",
+      packageFiles: "ملفات الحزمة ({{count}})",
       packageSummary: "{{count}} ملفات · {{size}} بعد فك الضغط",
       packageErrors: {
         fileTooLarge: "يجب ألا يتجاوز حجم حزمة المهارة 500 MiB.",
@@ -663,7 +665,7 @@ export const ar = {
         configureStep: "الإعداد",
         archives: "اختيار ملفات ZIP",
         archivesHint:
-          "اختر ملف ZIP واحدًا أو أكثر. يُبحث في كل أرشيف بشكل متكرر عن SKILL.md.",
+          "اختر حزماً بتنسيق ZIP أو ملفات SKILL.md مستقلة. يتم البحث عن ملفات المهارات داخل كل حزمة ZIP.",
         directory: "اختيار مجلد",
         directoryHint:
           "اختر دليلاً للبحث فيه بشكل متكرر عن SKILL.md داخل المتصفح.",
@@ -696,15 +698,6 @@ export const ar = {
       deleteDialogTitle: "حذف المهارة؟",
       deleteDialogDescription:
         "هل تريد حذف «{{skill}}»؟ لا يمكن التراجع عن هذا الإجراء.",
-    },
-    tools: {
-      ...enUS.pages.tools,
-      saveToolSettings: "حفظ",
-      enableAllTools: "تمكين الكل",
-      disableAllTools: "تعطيل الكل",
-      title: "الموصلات",
-      description:
-        "قم بإعداد خوادم MCP التي يمكن للعملاء الاتصال بها واستخدامها.",
     },
     membersAndGroups: {
       creationResult: {

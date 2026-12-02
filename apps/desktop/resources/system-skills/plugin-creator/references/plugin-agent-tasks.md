@@ -2,7 +2,7 @@
 
 新建与管理普通任务见独立章节 §4.11.3，可调用 `ghost_forge_guide({section:"4.11.3"})` 读取。
 
-`main.js` 可把文字作为**普通用户消息**交给 Cindy Agent，支持用户点卡片后让 Agent 继续。
+`main.js` 可把文字作为**普通用户消息**交给 AIbert Agent，支持用户点卡片后让 Agent 继续。
 消息不进入系统提示词，也不修改该会话里其它插件或 Agent 的长期规则。
 
 最安全、也是默认的用法，是消费 `card-action` 事件里的真实用户点击票：
@@ -126,14 +126,14 @@ const q = await cindy.agent.queryErrand({ jobId: r.jobId });
 被唤起时活着,也没有定时器。要做出「每小时帮我看一眼,有事就点亮插件入口」这种效果,
 正确的分工是:
 
-    插件不是执行者,而是**定时任务的目标**。执行者是 Cindy 的 AI。
+    插件不是执行者,而是**定时任务的目标**。执行者是 AIbert 的 AI。
 
 完整回路(以「Codex 重置提醒」为例):
 
 1. 用户在你的面板上点一个选项,比如「重置时间快到了提醒我」;
 2. 你调 `cindy.agent.requestSchedule(...)`,请主机**打开预填好的新建自动化面板**;
 3. 用户在面板上选个模型(或就用默认)→ **亲手点保存**。任务这才存在;
-4. 到点了,Cindy 起一轮 AI 去干活:查本机重置时间、看 X 上的相关发帖、**判断**要不要
+4. 到点了,AIbert 起一轮 AI 去干活:查本机重置时间、看 X 上的相关发帖、**判断**要不要
    提醒——这些判断是 AI 做的,不是你做的;
 5. 那一轮 AI **调用你申报的 tool**(§3)把结果交给你,你在 tool 里更新自己的数据;
 6. 你顺手发一个未读角标(§4.9.1),用户的插件入口和图标上就亮起点;
@@ -253,15 +253,15 @@ await cindy.tasks.updatePage({ taskId, phase: 'completed', preview: '已检查 3
 插件需要向项目、已有任务或伙伴投递内容时，使用独立的 `cindy.targets`（仅本机 Desktop 逻辑页，需要同时声明并获批 `agent.tasks: true` 与独立的 `agent.targets: true`）。先检查 `typeof cindy.targets?.list === 'function'`；旧客户端没有此入口，不调用私有 IPC 或自动改投别处。Host 只提供查询、解析和投递；选择 UI、临时选择及固定目标配置由插件自己维护。独立权限 `agent:targets` 会在既有安装/更新确认中展示；旧 tasks 批准和历史未知字段不授予目标访问。缺新批准只阻止新接口，首次调用复用既有宿主确认，不影响旧插件能力。
 
 - `list({targetKind:'project'|'task'|'bot'})`：返回 `{targets:[{kind,id,label,detail}]}`，只含本机可用目标的名称和目录/说明，不含消息历史。插件可自行搜索和展示列表，最近活动只用于排序。
-- `resolve({target:{kind,id}})`：复核已保存或本次选择的目标，返回最新 `{kind,id,label,detail}`。只查询，不创建任务、不打开 UI、不保存绑定；固定目标失效返回 TARGET_UNAVAILABLE，不自动替换。插件可将 `{kind,id}` 存入自己的配置。project 的 id 是 Cindy 已有项目目录，task/bot 的 id 是任务/伙伴标识。
+- `resolve({target:{kind,id}})`：复核已保存或本次选择的目标，返回最新 `{kind,id,label,detail}`。只查询，不创建任务、不打开 UI、不保存绑定；固定目标失效返回 TARGET_UNAVAILABLE，不自动替换。插件可将 `{kind,id}` 存入自己的配置。project 的 id 是 AIbert 已有项目目录，task/bot 的 id 是任务/伙伴标识。
 - `resolve({session:sessionId})`：按会话查询同样的目标元数据。普通可用任务返回 `kind:'task'`，伙伴主对话返回 `kind:'bot'` 且 `id` 为伙伴 ID；伙伴的其他会话、失效或不可用会话返回 `TARGET_UNAVAILABLE`。`session` 与 `target` 必须二选一，同时传入返回 `INVALID_PARAMS`；只查询，不创建或切换会话。
 - `send({target:{kind,id},requestKey,text,context?,title?,autoTitle?,route?,permissionMode?,delivery?,attachments?})`：直接指定目标，Host 当次复核。project 在目录中新建普通任务，可传统一模型目录的 route 和已授权范围内的 permissionMode；task/bot 沿用接收方模型、权限、目录，不接受 route 或 permissionMode。`delivery` 为 `queue | steer`，缺省 queue；project 不接受 steer。steer 尝试同轮注入，不停止当前轮，空闲或插话暂不可用时入队。返回 `{taskId,accepted:true,delivery:"queue"|"steer"}` 表示实际接受路径，不表示执行完成。筛查拒绝返回 DELIVERY_REJECTED，不入队重试；ACK 未知返回 DELIVERY_UNCERTAIN，不得换键重发。不开放读取任意任务历史或改模。
-- 同一次 send 重试沿用相同 requestKey、target、内容和 delivery（缺省与 queue 等价）；同键参数变化返回 REQUEST_KEY_CONFLICT。Host 在执行前持久保留投递回执，重启后已接受的请求返回原结果，未确定结果的请求返回 DELIVERY_UNCERTAIN，不再次创建或投递。普通投递回执不保存正文或附件字节；显式委派另保存下述有界执行范围。不要通过更换 requestKey 绕过未知结果，应先让用户在 Cindy 检查。
+- 同一次 send 重试沿用相同 requestKey、target、内容和 delivery（缺省与 queue 等价）；同键参数变化返回 REQUEST_KEY_CONFLICT。Host 在执行前持久保留投递回执，重启后已接受的请求返回原结果，未确定结果的请求返回 DELIVERY_UNCERTAIN，不再次创建或投递。普通投递回执不保存正文或附件字节；显式委派另保存下述有界执行范围。不要通过更换 requestKey 绕过未知结果，应先让用户在 AIbert 检查。
 - `cancel({requestKey})`：使本次请求及迟到的发送失效，仅撤回本插件该请求尚未执行的输入；不会停止接收方其他输入，也不保证撤销已经开始的工作。新操作使用新的 requestKey。
-- `tasks.send` 和 `targets.send` 均支持可选 `attachments:[{base64,name?}]`：只接收插件提供的字节，不接受本机路径、URL、媒体 URI 或自报 MIME。去处由 Host 按真实字节判定，与 Cindy 自己的 IM 渠道一致：图片（PNG/JPEG/GIF/WebP）和音视频（MP4/MOV/WebM、MP3/WAV/M4A/OGG）进既有 cindy-media；其余字节（PDF、文档、压缩包、Host 不认识的音视频格式等）按普通文件放进该任务自己的附件目录，`name` 决定显示名和扩展名，请务必传。都作为消息附件展示并交给 Agent；不需要额外声明 media.deposit。附件内容及名称参与幂等签名，更换附件不能复用同键。
+- `tasks.send` 和 `targets.send` 均支持可选 `attachments:[{base64,name?}]`：只接收插件提供的字节，不接受本机路径、URL、媒体 URI 或自报 MIME。去处由 Host 按真实字节判定，与 AIbert 自己的 IM 渠道一致：图片（PNG/JPEG/GIF/WebP）和音视频（MP4/MOV/WebM、MP3/WAV/M4A/OGG）进既有 cindy-media；其余字节（PDF、文档、压缩包、Host 不认识的音视频格式等）按普通文件放进该任务自己的附件目录，`name` 决定显示名和扩展名，请务必传。都作为消息附件展示并交给 Agent；不需要额外声明 media.deposit。附件内容及名称参与幂等签名，更换附件不能复用同键。
 - 能力与上限看 `tasks.capabilities().messageAttachments`：`kinds` 列出可收的种类（旧客户端只有 `['image']`，只收 PNG/JPEG/WebP、最多 4 张、合计 20 MiB；此时只发图片，其余如实告诉用户未转交，不静默丢弃或改投临时路径），`maxCount` 条、单个不超过 `maxItemBytes`、一次发送合计不超过 `maxBytes`（当前 10 个、单个 30 MiB、合计 50 MiB）。
 - `attachmentOnly === true` 时，`tasks.send` 的 `text` 可传空字符串 `''`，前提是带了 `attachments`（例如转发一张没有配文的照片）；不带附件时仍需非空 text。
-- `contextMaxCount` 存在时，`tasks.send` 另可传 `contextAttachments:[{base64,name?}]`（最多 `contextMaxCount` 个，与 attachments 共用 `maxBytes`）：只给 Agent 参考、不显示也不随消息保存的附件，用于转发群聊记录或被引用消息里的图片和文件，相当于 Cindy 频道机器人的「群历史附件」。媒体以可回收缓存保存、文件留在会按时清理的暂存区，任务长时间排队后可能已被回收。它参与幂等签名；不传时签名与旧版相同。`targets.send` 不接受该字段。
+- `contextMaxCount` 存在时，`tasks.send` 另可传 `contextAttachments:[{base64,name?}]`（最多 `contextMaxCount` 个，与 attachments 共用 `maxBytes`）：只给 Agent 参考、不显示也不随消息保存的附件，用于转发群聊记录或被引用消息里的图片和文件，相当于 AIbert 频道机器人的「群历史附件」。媒体以可回收缓存保存、文件留在会按时清理的暂存区，任务长时间排队后可能已被回收。它参与幂等签名；不传时签名与旧版相同。`targets.send` 不接受该字段。
 - 所有插件的两种发送入口共用 100 MiB 在途附件额度；超额在解码和写回执前返回可重试的 `TASK_BUSY`。等待已有请求结束后沿用原 requestKey 重试，不自动改投或丢图。
 - 目标只包含本机可见、可用的项目、普通任务或有唯一 canonical 对话的活跃伙伴；不提供 Mobile/device-link 透传。投递仍受当前插件启用、批准、账号和目标权限约束；插件内容不构成新真人授权。
 
@@ -303,7 +303,7 @@ autoTitle 与 title 互斥，task/bot
 ### 转发 IM 消息的出处（可选）
 
 插件把它代管的 IM 消息（如微信群里的提问）转进任务时，先检查 `tasks.capabilities().messageRelay === true`，
-再给 `tasks.send` 另传 `relay`，Cindy 会把这条消息显示成与自带 IM 渠道相同的卡片：
+再给 `tasks.send` 另传 `relay`，AIbert 会把这条消息显示成与自带 IM 渠道相同的卡片：
 
 ```js
 await cindy.tasks.send({ taskId, requestKey, expectedRevision, text, context, relay: {
@@ -315,15 +315,15 @@ await cindy.tasks.send({ taskId, requestKey, expectedRevision, text, context, re
 ```
 
 - 各层只接受上面这些键，多一个、类型或长度不对都返回 `INVALID_REQUEST`。`targets.send` 不接受 `relay`。
-- `text` 只放发言人的原话，卡片正文只显示它。群聊背景放进 `context`：Cindy 只把其中第一个
+- `text` 只放发言人的原话，卡片正文只显示它。群聊背景放进 `context`：AIbert 只把其中第一个
   `<group_chat_context>\n[群里最近的消息]（或 [自你上次请求后群里新增的消息]）\n…\n</group_chat_context>` 块显示为
   「群聊背景」，块外的说明（例如给 Agent 的回复方式说明）照常交给 Agent，但不显示。
-- 平台 id 用 Cindy 已知的写法（`wechat`、`wecom`、`dingtalk`、`feishu`、`lark`、`slack`、`telegram`、`discord`、
+- 平台 id 用 AIbert 已知的写法（`wechat`、`wecom`、`dingtalk`、`feishu`、`lark`、`slack`、`telegram`、`discord`、
   `imessage`、`x`）才显示平台名和手机端卡片；其它值在电脑端原样显示、手机端保持普通插件消息。
-- `isOwner: true` 时卡头为「Cindy · 来自 微信」，否则写出发言人与群名。手机端对所有 IM 都只显示「Cindy · 来自 X」。
+- `isOwner: true` 时卡头为「AIbert · 来自 微信」，否则写出发言人与群名。手机端对所有 IM 都只显示「AIbert · 来自 X」。
 - **来源标签不变**：卡片上方仍显示「由插件「你的插件名」发送」，Agent 收到的 `[消息来源]` 写明是本插件转发、
   发言人是谁、是否由插件标明为主人本人。`relay` 只是展示上下文：不改变权限、Auto 审阅或任务归属，也不让消息变成
-  用户本人在 Cindy 里的输入。共享任务的访客看不到 `relay`。
+  用户本人在 AIbert 里的输入。共享任务的访客看不到 `relay`。
 - 宿主会清洗这些字符串（去换行、限长、替换书名号）后保存；`relay` 参与幂等摘要，同键重试必须带相同的 `relay`。
   不带 `relay` 的请求与旧版完全一样，已有 requestKey 照常重放。
 - 旧 Host 没有 `messageRelay` 时不要传 `relay`（会被当作未知字段拒绝）；照旧只发 `text` 和 `context`，消息显示为普通插件消息。
@@ -331,13 +331,13 @@ await cindy.tasks.send({ taskId, requestKey, expectedRevision, text, context, re
 ### 后续轮次：它开出的任务发回结果（可选）
 
 IM 里的一个提问，Agent 常常用 `send_to_session` 开一件任务去做，自己先简短回一句；那件任务做完把结果发回来时，
-任务里会再起一轮，但这一轮不是插件发的，插件原本读不到它，结果就停在 Cindy 里。
+任务里会再起一轮，但这一轮不是插件发的，插件原本读不到它，结果就停在 AIbert 里。
 `tasks.capabilities().followUps === true` 时，`tasks.send` 可以另传 `followUps: true`（只接受 `true`）：
 
 - 这一轮里用 `send_to_session` **新开**的任务会被记下。它之后发回本任务的每条消息，宿主都排成单独的一轮，
   并为本插件记一条**后续轮次**：`getRun` / `listRuns` 照常能读到，带 `followUpOf`（开出那件任务的 runId），
   进展（`progressForRun`）和最终回答（`outputMessageId`）的读法与普通 run 相同。
-- 只认那件任务的来信：用户在 Cindy 里对本任务说的话、别的任务发来的消息、这一轮之外开的任务都不会变成后续轮次。
+- 只认那件任务的来信：用户在 AIbert 里对本任务说的话、别的任务发来的消息、这一轮之外开的任务都不会变成后续轮次。
   记录 7 天有效（从开出那件任务算起）；插件卸载、停用或不再拥有本任务时不再产生。
 - 开出了任务的 run 在 `getRun` 里带 `followUps: { tasks, until }`：`tasks` 是这一轮开出的任务数，`until` 之后不会再有
   新的后续轮次。插件据此用 `listRuns({taskId, after})` 低频查看新的 run（例如 10 秒一次），`followUpOf` 有值的才是后续轮次；
@@ -348,7 +348,7 @@ IM 里的一个提问，Agent 常常用 `send_to_session` 开一件任务去做�
   （权限上限、配置变化）也不会拦下这条消息。它跑在任务当时的设置下，插件要不要为某类提问开启，按提问者的权限自己判断
   （例如只为主人本人的提问开启）。
 - `followUps` 只在为 `true` 时参与幂等摘要，不带它的请求与旧版一样。旧 Host 没有该能力时不要传（会被当作未知字段拒绝），
-  这时结果仍只留在 Cindy。
+  这时结果仍只留在 AIbert。
 
 ### 新建任务的权限选择（可选）
 
@@ -386,7 +386,7 @@ route、permissionMode、callId、isolatedWorkspace。共用配置的插件可�
 返回的 revision 发送新输入。只适用于插件自己空闲的任务，TASK_BUSY 时等待，STALE_REVISION 时重新读取；
 PROJECT_MISMATCH 表示换了项目、任务被移动，或归档任务的工作目录已不可用，应新建任务并保留旧任务。
 `capabilities().imProjectRestore === true` 时，`followImProject` 会对仍属于所选项目且工作目录仍在的
-已归档任务先恢复为活跃状态再接续，与 Cindy 自带 IM 机器人一致；任务被删除（`TASK_NOT_FOUND`）或目录
+已归档任务先恢复为活跃状态再接续，与 AIbert 自带 IM 机器人一致；任务被删除（`TASK_NOT_FOUND`）或目录
 已被回收（`PROJECT_MISMATCH`）时保持原归档状态不变，由插件新建任务。旧 Host 缺少该标记时，归档后仍由插件新建。
 发送已受理或结果不确定时，先按原请求键查回执，不重新选项目或改写原输入。旧 Host 缺能力时提示升级，
 不能改投插件默认模型。权限收紧与项目移除会在派发时再检查，插件不能绕过。项目属于插件宿主电脑，
@@ -401,7 +401,7 @@ IM 入口插件在 ghost.json 顶层声明 `imEntrance: true`，「设置 → IM
 `imOverride: {route?, permissionMode?, permissionGrant?}`，省略的字段跟随项目；route 用统一选择器
 （`cindy.pickModel`）返回的整份 route，原样保存与回传。权限与项目一样或更严时直接生效；比项目更宽时
 先在用户点选后调用 `confirmImPermission({imProject, permissionMode, conversation:{label, kind:'group'|'direct'}})`，
-Host 弹出 Cindy 自己的确认框（页面画不出、点不到）；允许后返回 `{granted:true, grant}`，把 `grant`
+Host 弹出 AIbert 自己的确认框（页面画不出、点不到）；允许后返回 `{granted:true, grant}`，把 `grant`
 与该群聊/私聊的覆盖一起保存并放进 `imOverride.permissionGrant`；拒绝返回 `{granted:false}`。不更宽时直接
 返回 `{granted:true}`。授权只对本插件、本项目有效，卸载后失效，更新插件保留；没有有效授权时
 `create` / `followImProject` 返回 `CONFIRMATION_REQUIRED`，提示用户在插件页重新确认，不要自动改用别的权限。
@@ -566,12 +566,12 @@ instanceId、generation、outcome（completed/failed/cancelled/interrupted）及
 旧 tasks/targets 批准和历史未知字段不授予查看权限；拒绝或确认界面不可用时返回 `PERMISSION_DENIED`，不得自动循环重试。
 先检查 `typeof cindy.observe?.projectTasks === 'function'`；旧客户端没有此入口时隐藏相关界面，不调用私有 IPC。Mobile 插件页面返回 `UNSUPPORTED_CAPABILITY`。
 
-- `projectTasks({project})`：project 为 Cindy 已登记、目录仍存在的本机项目路径（可用 `cindy.targets.list({targetKind:'project'})` 或用户选择获得）。
+- `projectTasks({project})`：project 为 AIbert 已登记、目录仍存在的本机项目路径（可用 `cindy.targets.list({targetKind:'project'})` 或用户选择获得）。
   返回 `{tasks:[{id,title,agentKind,archived,status,lastActivityAt}]}`，按最近活动倒序，最多 200 条；包含已归档任务和该项目 worktree 下的任务。
   `status` 为 `running | awaiting | error | done | idle`，与侧边栏右侧状态同源（团队主任务同样带上本机 Worker 的出错/待处理）；`lastActivityAt` 为毫秒时间戳。
   用户拒绝首次确认后，可在插件详情页点「确认任务查看权限」重新允许；插件不要反复调用来触发确认。
   不含消息、计划、文件或费用；不含对话、伙伴、Worker、隐藏、SSH 远程及记录在其他电脑上的任务。只把 Agent 执行来源换到其他电脑或供应商分享的本机任务照常列出。未登记或已删除的项目返回 `TARGET_UNAVAILABLE`。
-- `openTask({taskId})`：在主窗口打开该任务；Cindy 未在前台时不抢焦点。只接受 `projectTasks` 能列出的任务，否则返回 `TARGET_UNAVAILABLE`。返回 `{opened:true}`。
+- `openTask({taskId})`：在主窗口打开该任务；AIbert 未在前台时不抢焦点。只接受 `projectTasks` 能列出的任务，否则返回 `TARGET_UNAVAILABLE`。返回 `{opened:true}`。
 - 只读，不能发送消息、修改、归档或停止任务；需要这些操作请改用 `cindy.tasks` / `cindy.targets` 并声明对应权限。状态变化不推送，插件自行按需刷新。
 
 `openSession({sessionId, deviceId?})` 可在桌面主窗口打开本机或同账号其他电脑上的可见普通会话，包括独立对话。除 `agent.observe` 外，还需声明并获批 `agent.hostTools: ['history']`。先检测 `typeof cindy.observe?.openSession === 'function'`。远程目标传设备 ID 和原始会话 ID 两个字段。如 `list_sessions` 返回 `deviceId::sessionId`，取该设备组的 ID 并移除会话 ID 的设备前缀。省略设备或传 `local` 表示本机。宿主按指定设备核验目标，返回 `{opened:true}` 表示已交给原生导航；不可见或不存在返回 `TARGET_UNAVAILABLE`，远程连接不可用返回 `REMOTE_UNAVAILABLE`。本方法只导航，不返回会话数据。
@@ -580,37 +580,37 @@ instanceId、generation、outcome（completed/failed/cancelled/interrupted）及
 
 插件要把伙伴画成角色、头像墙或状态面板时，声明 `"agent": { "companions": true }`，在本机 Desktop 逻辑页使用 `cindy.companions`。
 它是一项独立权限（`agent:companions`），覆盖伙伴名单、实时状态、待处理请求（内容与对话卡片上看到的一致）、最新一条回复与最近对话；安装/更新时已确认的不重复询问，否则首次调用复用既有宿主确认。
-同时声明并获准 `agent.targets`（及其依赖的 `agent.tasks`）时，还可以用 `answer` 把主人在插件页面里给的回答交给伙伴；允许伙伴执行仍由 Cindy 自己的确认框确认。
+同时声明并获准 `agent.targets`（及其依赖的 `agent.tasks`）时，还可以用 `answer` 把主人在插件页面里给的回答交给伙伴；允许伙伴执行仍由 AIbert 自己的确认框确认。
 它不依赖、也不授予 `agent.tasks` / `targets` / `delegation` / `observe`；旧批准和历史未知字段不授予查看伙伴。拒绝或确认界面不可用时返回 `PERMISSION_DENIED`，不得自动循环重试；用户可在插件详情页点「确认伙伴查看权限」重新允许。
 先检查 `typeof cindy.companions?.list === 'function'`；旧客户端没有此入口时隐藏相关界面，不调用私有 IPC。Mobile 插件页面和没有逻辑页的 mainView 页面拿不到 `cindy.companions`（mainView 经 BroadcastChannel 向本插件逻辑页要数据）。
 
 - `capabilities()`：返回 `{version:1}`。
 - `list()`：返回 `{companions:[...], observedAt}`，包含账号下的全部伙伴，也包括在主人其他电脑上运行的伙伴。每位伙伴 `{id, name, description, home:{isSelf, online, deviceName}, status, activity, interactions, lastReplyAt}`：
   - `status` 为 `awaiting | error | running | done | unread | idle`，与侧边栏和手机同源。在其他电脑运行的伙伴（`home.isSelf=false`，`deviceName` 为那台电脑）从它的主力电脑读取，内容与在那台电脑上看到的一致；那台电脑离线、关闭远程控制或在本机被禁用时 `home.online=false`、`status='offline'`，只有名字。
-  - 主力电脑是旧版 Cindy 时仍有状态与工作阶段，但没有当前步骤说明、待处理请求与回复。
+  - 主力电脑是旧版 AIbert 时仍有状态与工作阶段，但没有当前步骤说明、待处理请求与回复。
   - `activity` 为 `{phase, workingPhase, summary, startedAt, lastActivityAt}`。`phase` 为 `running | needs-interaction | completed | error | idle`（其他电脑连不上时为 `unknown`）。
     `workingPhase` 只在工作中出现，是公开类别：`thinking` 思考、`replying` 写回复、`reading-file` / `saving-file` / `searching` / `searching-files` / `reading-web` / `testing` / `checking` 等执行工具，`compacting` 整理上下文，`processing` 其他；不含命令、参数、网址或思考原文。`summary` 是宿主写的粗粒度说明。
-  - `interactions` 是伙伴正在等主人处理的请求 `[{ref, kind, title}]`。`kind` 为 `question`（提问）、`permission`（工具确认）、`plan`（计划审阅）或 `other`（Cindy 自己的确认，如安装插件、更新、任务操作、代输入，只能用 `open` 去 Cindy 里处理）。`title` 为问题或待确认的工具名，其他为 null；名单里不含工具输入、计划正文，主人在宿主步骤里输入的值任何时候都不给插件。`ref` 不透明，只能传回 `interaction` / `answer` / `open`。伙伴的主对话和它委派的任务同时等主人时，两边的请求都在这里。
+  - `interactions` 是伙伴正在等主人处理的请求 `[{ref, kind, title}]`。`kind` 为 `question`（提问）、`permission`（工具确认）、`plan`（计划审阅）或 `other`（AIbert 自己的确认，如安装插件、更新、任务操作、代输入，只能用 `open` 去 AIbert 里处理）。`title` 为问题或待确认的工具名，其他为 null；名单里不含工具输入、计划正文，主人在宿主步骤里输入的值任何时候都不给插件。`ref` 不透明，只能传回 `interaction` / `answer` / `open`。伙伴的主对话和它委派的任务同时等主人时，两边的请求都在这里。
   - `lastReplyAt` 是最新一条完成回复的持久化时间。一轮工作结束（`phase` 由 `running` 变为 `completed` 或 `lastReplyAt` 变化）时读一次 `reply`，即可拿到这一轮的最后一条消息。
   - 可选的 `unread` 是当前桌面侧栏的伙伴未读标记。读取快照只返回布尔值。旧客户端或状态不可用时该字段缺省。状态灯可优先显示运行状态，闲时用 `unread === true` 点亮绿灯。
 - `avatar({companionId})`：返回 `{src, fallback}`。`src` 为 `data:image/jpeg` 头像或 null（伙伴用表情做头像时）；`fallback` 是可直接画的单个字形。
 - `reply({companionId})`：返回 `{reply:null | {text, createdAt, truncated}}`：伙伴主对话里最新一条可见回复的文字（其他电脑上的伙伴从它的主力电脑读取），最多 8000 字，超出时 `truncated=true`；不含更早的消息、附件、私密内容或子 Agent 输出。回复可能含个人或工作信息，插件不得外传或长期保存。
 - `history({companionId, limit?})`：返回 `{history:null | {messages, more}}`：伙伴主对话里最近的 `limit` 条消息（默认 20，最多 50），从旧到新，每条 `{role:'user'|'assistant', text, createdAt, truncated}`，单条最多 2000 字。
-  只含对话里看得到的主人消息与伙伴回复（附件写成 `[附件: 名称]`），与其他电脑上看到的同一份；不含工具过程、进度说明、思考、子 Agent 输出和隐藏的系统输入，清空对话前的消息不返回。`more=true` 表示还有更早的消息，请用 `open` 让主人去 Cindy 里看完整历史。
+  只含对话里看得到的主人消息与伙伴回复（附件写成 `[附件: 名称]`），与其他电脑上看到的同一份；不含工具过程、进度说明、思考、子 Agent 输出和隐藏的系统输入，清空对话前的消息不返回。`more=true` 表示还有更早的消息，请用 `open` 让主人去 AIbert 里看完整历史。
   其他电脑上的伙伴从它的主力电脑读取；那台电脑是旧版、读不到对话时 `history:null`。对话可能含个人或工作信息，插件不得外传或长期保存。
-- `open({companionId, interactionRef?})`：在主窗口打开伙伴的对话；带 `interactionRef` 时打开该请求所在的任务；其他电脑上的伙伴打开为远程对话。Cindy 未在前台时不抢焦点。返回 `{opened:true}`。
+- `open({companionId, interactionRef?})`：在主窗口打开伙伴的对话；带 `interactionRef` 时打开该请求所在的任务；其他电脑上的伙伴打开为远程对话。AIbert 未在前台时不抢焦点。返回 `{opened:true}`。
 - `interaction({companionId, interactionRef})`：返回 `{interaction}`，即这条请求在对话卡片上显示的内容（工具输入与手机上一样已脱敏）：
   - `{kind:'question', questions:[{question, header, options:[{label, description}], multiSelect}]}`；
   - `{kind:'permission', action, tool, subject, preview, allowHere}`：`action` 为 `command | file-read | file-write | browser | plugin | tool`，`preview` 是要确认的命令、路径或参数（≤4000 字）；
   - `{kind:'plan', plan, truncated, allowHere}`：计划正文最多 20000 字；
-  - `allowHere`：插件能否代主人「允许」。Cindy 自己的确认框能完整显示它时为 true：整条命令（含工作目录）、读取的路径或 ≤1200 字的计划，且不超过 1200 字；浏览器步骤、插件或工具调用要参数短到不被摘要截断。写文件（框里只有位置、没有内容）和更长的请求为 false，界面上请改成「去 Cindy 里允许」（`open`）。拒绝不受影响；
+  - `allowHere`：插件能否代主人「允许」。AIbert 自己的确认框能完整显示它时为 true：整条命令（含工作目录）、读取的路径或 ≤1200 字的计划，且不超过 1200 字；浏览器步骤、插件或工具调用要参数短到不被摘要截断。写文件（框里只有位置、没有内容）和更长的请求为 false，界面上请改成「去 AIbert 里允许」（`open`）。拒绝不受影响；
   - `{kind:'other', title}`：只能 `open`。
 - `answer({companionId, interactionRef, answer})`（另需 `agent.targets`）：把主人在插件页面里给的回答交给伙伴，返回 `{answered}`。
   - 提问：`{kind:'question', answers:[{choices:[...], text?}]}`，按问题顺序一一对应；`choices` 只能取该问题的选项 `label`（单选最多一个），`text` 是主人自己写的回答；每题至少答一项。
   - 拒绝工具：`{kind:'permission', decision:'deny'}`；对计划提意见或拒绝：`{kind:'plan', decision:'deny', feedback?}`（有 `feedback` 时伙伴按意见修改计划）。这些直接生效。
-  - 允许：`{kind:'permission', decision:'allow'}` / `{kind:'plan', decision:'allow'}` 只用于 `allowHere` 为 true 的请求，会弹出 Cindy 自己的确认框，完整显示真实请求；主人在框里点允许才生效，取消时返回 `{answered:false}`。`allowHere` 为 false 时返回 `ALLOW_IN_CINDY`，请用 `open` 让主人在 Cindy 里允许。插件页面画不出、也点不到这个框，不要自己再做一层「确认允许」。同一时间只开一个框，再请求返回 `TASK_BUSY`；框打开期间请求变了或已在别处处理，返回 `TARGET_UNAVAILABLE`。
+  - 允许：`{kind:'permission', decision:'allow'}` / `{kind:'plan', decision:'allow'}` 只用于 `allowHere` 为 true 的请求，会弹出 AIbert 自己的确认框，完整显示真实请求；主人在框里点允许才生效，取消时返回 `{answered:false}`。`allowHere` 为 false 时返回 `ALLOW_IN_CINDY`，请用 `open` 让主人在 AIbert 里允许。插件页面画不出、也点不到这个框，不要自己再做一层「确认允许」。同一时间只开一个框，再请求返回 `TASK_BUSY`；框打开期间请求变了或已在别处处理，返回 `TARGET_UNAVAILABLE`。
   - 只能回答 `interaction` 给出的内容，不能改写工具输入，也不能「本会话一直允许」。其他电脑上的伙伴经它的主力电脑作答（需那台电脑在线并开启远程控制）。
-  - 回答后请求会从 `interactions` 里消失；主人在 Cindy、手机或其他插件里先处理了，同样消失，插件据此关掉自己的界面。
+  - 回答后请求会从 `interactions` 里消失；主人在 AIbert、手机或其他插件里先处理了，同样消失，插件据此关掉自己的界面。
 - `watch()` / `unwatch({subscriptionId})`：每插件一个订阅，再次 `watch` 会替换旧订阅。伙伴活动、新回复和用户阅读后提交的已读变化沿用 `cindy.onHostMessage` 的 `{type:'companions-changed', subscriptionId, seq}` 通知。插件收到后重新 `list` 即可读取 `unread`。其他电脑上伙伴的变化也会通知。每插件最快 1 秒一次，订阅期间另有约 5 秒一次的心跳。逻辑页关闭、撤权或卸载后订阅自动结束。
 - 不存在、已归档、不可见、请求已不在等待，或主力电脑当前连不上的伙伴返回 `TARGET_UNAVAILABLE`；参数或回答不对返回 `INVALID_PARAMS`；要允许确认框显示不全的请求返回 `ALLOW_IN_CINDY`；宿主未就绪返回 `HOST_NOT_READY`。不能发消息、改伙伴设置或停止伙伴；派活请改用 `cindy.targets` 并声明对应权限。
 
@@ -641,7 +641,7 @@ async function answerFirst(c) {
   const { interaction } = await cindy.companions.interaction({ companionId: c.id, interactionRef: request.ref });
   const answer = interaction.kind === 'question'
     ? { kind: 'question', answers: await askOwner(interaction.questions) }   // your own UI
-    : { kind: interaction.kind, decision: await ownerAllows(interaction) ? 'allow' : 'deny' }; // allow opens Cindy's dialog
+    : { kind: interaction.kind, decision: await ownerAllows(interaction) ? 'allow' : 'deny' }; // allow opens AIbert's dialog
   const { answered } = await cindy.companions.answer({ companionId: c.id, interactionRef: request.ref, answer });
   return answered;
 }

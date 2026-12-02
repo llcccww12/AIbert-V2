@@ -1,16 +1,16 @@
 ---
 id: buddies
-title: Buddies (Cindy and custom companions)
-summary: Buddies are long-lived AI companions (the built-in Cindy plus ones you create) listed at the top of the left sidebar. Chat with them, set their profile, model, memory, capabilities, projects, voice, and messaging platforms; give them automations; let them open tasks, follow up on your sessions, and keep todos; put several in a group chat; choose which computer runs them.
+title: Buddies (AIbert and custom companions)
+summary: Buddies are long-lived AI companions (the built-in AIbert plus ones you create) listed at the top of the left sidebar. Chat with them, set their profile, model, memory, capabilities, projects, voice, and messaging platforms; give them automations; let them open tasks, follow up on your sessions, and keep todos; put several in a group chat; choose which computer runs them.
 ---
-A **buddy** is a long-lived AI companion with its own name, avatar, personality, memory, skills, and one continuous conversation. **Cindy** is built in and is added automatically the first time you use buddies; you can create more. A buddy belongs to your account, not to one computer: you see the same buddy on every computer and on your phone, but it runs on one **main computer**.
+A **buddy** is a long-lived AI companion with its own name, avatar, personality, memory, skills, and one continuous conversation. **AIbert** is built in and is added automatically the first time you use buddies; you can create more. A buddy belongs to your account, not to one computer: you see the same buddy on every computer and on your phone, but it runs on one **main computer**.
 
 **Where buddies are:**
 
 - The **Buddies** section sits at the top of the left sidebar, above **Pinned** and your task list. It mixes private chats and group chats, newest activity first; pinned ones stay on top. The first 5 show, then **Show all N**.
 - Click **Buddies** (the section title) or its arrow to collapse the section into one row of avatars (overflow goes into **+N**). An unread dot marks new replies.
 - Hover the section header for the **+** menu: **Discover Buddies**, **New buddy**, **New Group Chat**, and **Enter Invite Link…**. If you have hidden buddies, an eye button there shows or collapses them.
-- Right-click a buddy row: **Pin to top** / **Unpin**, **Hide**, **Duplicate buddy** (not for Cindy), **Delete permanently**. Hidden buddies move to **Hidden (N)** at the bottom of the section; click the eye on a row to unhide it.
+- Right-click a buddy row: **Pin to top** / **Unpin**, **Hide**, **Duplicate buddy** (not for AIbert), **Delete permanently**. Hidden buddies move to **Hidden (N)** at the bottom of the section; click the eye on a row to unhide it.
 - The sidebar **Search** also finds buddies (name, introduction, skills) and group chats (group name, member names); they're listed before session results.
 - Buddies running on your other computers also show up here, under their main computer.
 - When the sidebar is collapsed to icons, the buddies icon (with an unread count) opens the buddy you last viewed.
@@ -26,10 +26,10 @@ A **buddy** is a long-lived AI companion with its own name, avatar, personality,
 **Creating a buddy:**
 
 - **+ → New buddy** opens **Create a buddy**. Pick a portrait (or **Upload image**), enter a **Name** (names must be distinct), and check the **Model**. It follows the default buddy model unless you change it ("This selection applies only to this buddy"). If no model is connected, connect a provider first. Click **Create buddy**.
-- Cindy then prepares the buddy ("Getting ready to meet"), and it sends a first hello. You can start typing right away. If preparation pauses, everything done so far is saved; use **Change Model** or retry.
+- AIbert then prepares the buddy ("Getting ready to meet"), and it sends a first hello. You can start typing right away. If preparation pauses, everything done so far is saved; use **Change Model** or retry.
 - **Import an Agent** (in the same dialog) brings in a buddy from Hermes or OpenClaw on this computer. You can bring its personality, memories, skills, environment and connections, automations, and messaging bots.
 - **Discover Buddies** lists ready-made buddies with their skills; click **Invite** to add one.
-- You can also ask Cindy to create a buddy for you.
+- You can also ask AIbert to create a buddy for you.
 
 **Buddy settings** (click the name/avatar or gear in the chat header; changes save automatically):
 
@@ -39,7 +39,7 @@ A **buddy** is a long-lived AI companion with its own name, avatar, personality,
 - **Linked Projects** — projects the buddy may read for background when needed (**Choose a project**, **Add**). Linking doesn't assign the project's sessions or start background work.
 - **Model** — **Primary Model** with up to 5 candidates (**Add fallback model**; **Backup models (N)**). If one is unavailable, it automatically continues with the next. **Restore default model** goes back to the shared default. When a buddy starts a new task, it picks that task's model itself (you can tell it which one you prefer).
 - **Voice** — speech model, voice, speech speed, and **Read by sentence** for voice conversations (see below).
-- **Capabilities** — choose which **Built-in tools**, **MCP** servers, and **Skills** this buddy may use (items unavailable on this computer are marked). By default it follows the tools enabled on this computer; turning one off switches to an explicit list. Cindy built-in Skills and verified official plugin Skills are inherited automatically and follow their enabled state on this computer. Personal, third-party, and engine-provided Skills remain opt-in. **Input Handoff** lets it ask you to type a password or code on any of your devices; it never sees the value.
+- **Capabilities** — choose which **Built-in tools**, **MCP** servers, and **Skills** this buddy may use (items unavailable on this computer are marked). By default it follows the tools enabled on this computer; turning one off switches to an explicit list. AIbert built-in Skills and verified official plugin Skills are inherited automatically and follow their enabled state on this computer. Personal, third-party, and engine-provided Skills remain opt-in. **Input Handoff** lets it ask you to type a password or code on any of your devices; it never sees the value.
 - **Messaging platforms** — give the buddy its own bot (see below).
 - **Search buddy history** — search past messages, tasks it opened, and archived records.
 - **Advanced configuration** — **Open folder** opens the buddy's own folder (SOUL.md, USER.md, system_prompt.md, skills/, memories/). Use it only to fix something by hand.
@@ -47,7 +47,7 @@ A **buddy** is a long-lived AI companion with its own name, avatar, personality,
 
 **What a buddy can do for you:**
 
-- **Tasks:** for bigger work, a buddy opens an ordinary Cindy task. It shows in your task list with the buddy's avatar, and when the buddy asks for the result, its final reply comes back to the buddy's chat once. **Background task** cards from earlier versions stay in the chat history and still open their task; they no longer offer **Stop task** or adding a note.
+- **Tasks:** for bigger work, a buddy opens an ordinary AIbert task. It shows in your task list with the buddy's avatar, and when the buddy asks for the result, its final reply comes back to the buddy's chat once. **Background task** cards from earlier versions stay in the chat history and still open their task; they no longer offer **Stop task** or adding a note.
 - **At a glance** (grid button in the chat header) has up to three blocks:
   - **Computers**: where it runs and other computers it can move to.
   - **Todos**: open todos, due ones first. Click one to quote it in the message box and tell the buddy what to change. Right-click → **Delete**. **Check for me** asks it to look through your connected mail and chats for new todos; **Check every day** does that on weekdays at 9:00 and stays quiet when nothing is new.
@@ -63,9 +63,9 @@ A **buddy** is a long-lived AI companion with its own name, avatar, personality,
 
 **Messaging platforms (the buddy's own bot):**
 
-- On **Messaging platforms**, click **Add platform** and paste the credentials of a bot you created on **Telegram**, **Feishu** / **Lark**, **WeCom**, **DingTalk**, or **Discord**. Credentials stay on this computer. If the same bot is already set up in Settings > IM bots, choose **Use the bot already set up in Cindy** to move it over; Settings > IM bots is then left empty. A bot can be connected in only one place.
-- To keep a bot in Settings > IM bots but let a buddy answer through it, open that app's page and set **Who replies** to the buddy. This works for your own bots and for the Cindy official bots. The buddy's **Messaging platforms** page then lists it under bots handed over from Settings, with a link back.
-- You can also link this computer's **Personal WeChat** to one buddy at a time. Where available, you can assign the official X bot (@askmycindy) to it; X replies are public.
+- On **Messaging platforms**, click **Add platform** and paste the credentials of a bot you created on **Telegram**, **Feishu** / **Lark**, **WeCom**, **DingTalk**, or **Discord**. Credentials stay on this computer. If the same bot is already set up in Settings > IM bots, choose **Use the bot already set up in AIbert** to move it over; Settings > IM bots is then left empty. A bot can be connected in only one place.
+- To keep a bot in Settings > IM bots but let a buddy answer through it, open that app's page and set **Who replies** to the buddy. This works for your own bots and for the AIbert official bots. The buddy's **Messaging platforms** page then lists it under bots handed over from Settings, with a link back.
+- You can also link this computer's **Personal WeChat** to one buddy at a time.
 - After owner binding, **Telegram**, **Feishu** / **Lark**, **WeCom**, **DingTalk**, and **Discord** bots accept private messages only from their bound owner. Telegram sends other people a fixed rejection at most once per minute; Feishu / Lark ignores their private messages. Your own messages go into the buddy's main conversation. Groups and topics follow each connection's participation settings and get separate hidden tasks. These separate conversations do not isolate access to the buddy's files or memory. Group tools follow its permission mode; **Full access** can let admitted members use tools without asking you. Prefer **Auto-review** or **Default permissions** when other people can reach the bot.
 - Each connection lists its **… tasks**; **Start over** gives one a clean context while keeping history. For Telegram groups, choose **@ only** or **Always** (reads every message and decides whether to chime in; each one costs tokens). **Remove** stops the bot and deletes its credentials. Memory is shared across all of a buddy's channels.
 
@@ -87,7 +87,7 @@ A **buddy** is a long-lived AI companion with its own name, avatar, personality,
 - The computer where you created a buddy is its **Main Computer**. Its working folder, logins, model connections, and automations live there. Other computers and your phone see the same buddy and can chat with it through remote control. This needs "Allow same-account devices to control this machine" on in Settings → Remote Connection on the main computer.
 - To move it, use **Main Computer** in its settings or **Computers** in **at a glance**, then **Move to "…"**. Chat history, memory, skills, and todos come along. Working directories, connections, and local files stay where they are. On the new computer it uses that computer's default permissions, and if its model isn't available there, it follows that computer's default model.
 - If the main computer is offline, other computers show the cloud copy of the conversation (read only) and offer **Continue on This Computer**. Only visible messages and final replies are saved in the cloud; tool details stay on the main computer.
-- If you had a separate Cindy on several computers, Cindy's settings show **Merge Duplicate Cindys**. It merges them into one and keeps everyone's history, memories, skills, and todos.
+- If you had a separate AIbert on several computers, AIbert's settings show **Merge Duplicate AIberts**. It merges them into one and keeps everyone's history, memories, skills, and todos.
 
 **On your phone:**
 

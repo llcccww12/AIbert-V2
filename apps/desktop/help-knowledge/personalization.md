@@ -10,7 +10,7 @@ Personalization is where you give the agents standing instructions that apply to
 
 - Open **Settings > Personalization**. The first section (**Personalization · Custom Prompts**) has a text box for your instructions.
 - Write your instructions, then click **Save**. The limit is 8,000 characters; a counter shows how much you've used.
-- They're appended to the end of the agent's system prompt in Cindy's own tasks.
+- They're appended to the end of the agent's system prompt in AIbert's own tasks.
 - Useful examples: "respond in Chinese", "default to TypeScript", "prefer pnpm over npm", "always check tests before reporting done".
 
 **Other sections on this page:**
@@ -20,13 +20,13 @@ Personalization is where you give the agents standing instructions that apply to
 - **Auxiliary models** — the small models used for background chores such as automatic task naming, composer input suggestions, the Help assistant, pinned-task summaries, and IM titles. Keep **Automatic recommendation**, or choose **Custom** to set a **Preferred** model and up to two fallbacks.
 - **Context compaction** — the context-usage percentage at which Claude Code and Pi automatically compact a long conversation (Codex sets its own threshold).
 - **Default terminal shell** — the shell used for new terminal tabs in the right sidebar (existing tabs aren't affected).
-- **Open Links** — whether links in messages open in Cindy's **Built-In Browser** or your **System Default Browser**, set separately for web pages and local pages. Right-click a link to pick another option just for that link.
+- **Open Links** — whether links in messages open in AIbert's **Built-In Browser** or your **System Default Browser**, set separately for web pages and local pages. Right-click a link to pick another option just for that link.
 - **Tips** — a few functional toggles: **Input Suggestions** (suggests your next message after a reply; press Tab to insert it), **Silently drop protocol-encrypted content and retry** (helps when switching providers mid-task; on by default), **Enable chat semantic indexing** (not available in local mode), and **Show question navigation rail** (tick marks beside the chat to jump between your questions).
 
 **Notes:**
 
 - Custom instructions apply to **new tasks**; tasks that are already running keep the instructions they started with and don't rewrite earlier messages.
-- They apply only to Cindy's built-in tasks, not to Claude Code, Codex, or Pi you run yourself in a terminal or another IDE.
+- They apply only to AIbert's built-in tasks, not to Claude Code, Codex, or Pi you run yourself in a terminal or another IDE.
 - Custom instructions are saved on this computer for your signed-in account; they don't sync to other devices.
 - For a stricter rule in one specific task, put it in that task's first message instead.
 - Don't put secrets here — the instructions are sent to the model with every task.

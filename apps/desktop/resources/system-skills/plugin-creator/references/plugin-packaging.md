@@ -13,7 +13,7 @@
   展示名与一句话用途填入下面模板后原样注入，不要临场追加文字、品牌或复杂场景：
 
   ```text
-  Create a polished square app icon for a Cindy plugin named "{{name}}". Purpose: {{one-sentence purpose}}. Show one clear, original visual metaphor for that purpose. Use a clean geometric composition, a restrained natural color palette, high contrast, and a centered subject with generous safe padding so it remains readable at 32–48 px. Use one symbol only on a simple solid or transparent background. No text, letters, numbers, UI mockups, scenes, baked-in rounded corners, trademarks, copied brand shapes, watermarks, heavy gradients, inner shadows, or photorealism. Output a 1024×1024 PNG.
+  Create a polished square app icon for a AIbert plugin named "{{name}}". Purpose: {{one-sentence purpose}}. Show one clear, original visual metaphor for that purpose. Use a clean geometric composition, a restrained natural color palette, high contrast, and a centered subject with generous safe padding so it remains readable at 32–48 px. Use one symbol only on a simple solid or transparent background. No text, letters, numbers, UI mockups, scenes, baked-in rounded corners, trademarks, copied brand shapes, watermarks, heavy gradients, inner shadows, or photorealism. Output a 1024×1024 PNG.
   ```
 
   只尝试一次。图片能力不可用、超时或失败时不要重试，告知用户尚未取得图标；
@@ -38,7 +38,10 @@
 项改为“使用官方品牌图标”，只从品牌官网、官方开发者文档或官方媒体资源中查询并设置；
 来源不可靠或获取失败时同样回退上传/默认，不延长创建流程。
 
-### 7.2 打包、安装与验证
+## 7.2 打包、安装与验证
+
+在 AIbert 私有部署内，默认打包用于个人安装。要在全公司分发，将验证过的包交给管理员，
+按 [管理员发布流程（§8.1）](plugin-publishing.md#81-发布到-aibert-私有插件市场)上架。
 
 依赖宿主服务的插件沿用 `agent.hostTools` 的声明和批准；动态更新、启停与换版的资源退出规则见
 [宿主服务依赖与生命周期](plugin-host-tools.md#服务依赖与生命周期)。开发迭代继续安装明确选择的本地实例，不新增插件管理写入口。
@@ -52,8 +55,8 @@
    已安装插件目录以及 Host 管理的状态目录都不是源码区，禁止直接修改、打包或用路径别名绕过；
    若要继续开发已有插件，先把源码复制/迁出到独立作者目录，再从该副本制作;
 2. 调 `ghost_forge_pack({ dir: '<绝对路径>' })`——只做校验和打包，不安装或更新插件；
-   本机桌面任务会为成功打包的插件显示安装栏。交付时直接说明插件已就绪，省略重复的「安装到 Cindy」快捷回复按钮。
-   产物落在源码目录里(`<id>-<version>.cindy`,同版本覆盖,下次打包自动跳过);
+   本机桌面任务会为成功打包的插件显示安装栏。交付时直接说明插件已就绪，省略重复的「安装到 AIbert」快捷回复按钮。
+   产物落在源码目录里（`<id>-<version>.aibert`，同版本覆盖，下次打包自动跳过）；
    macOS / Linux 源文件的普通 Unix 权限会原样进入包(特殊位会剥除)，所以随包本机
    可执行程序必须在打包前就设好执行位(例如 `chmod 755 path/to/program`)，不要靠
    文件扩展名或 `bin/` 目录让宿主猜测;
@@ -66,7 +69,7 @@
    首次安装会启用，同 id 已安装时原位更新并保留启用状态、配置、
    数据与面板位置，同版本也可覆盖。同来源更新延续旧数据；从市场等不同来源切换到 Forge
    时旧账号、密钥及数据隔离保留，新来源需要重新连接。不要因为 scaffold 或 pack 成功就自动调用本工具。
-   重装同一实例时，如果旧包已移除但卸载未收尾，Cindy 会先尝试完成卸载。若仍提示卸载未完成，
+   重装同一实例时，如果旧包已移除但卸载未收尾，AIbert 会先尝试完成卸载。若仍提示卸载未完成，
    可在旧数据可以清理后重试安装。
    新装默认本地开发副本（`namespace:"local"`），仅原位更新同名 local，不覆盖市场或企业实例。
    显式更新已有实例传 `target_instance_id`；明确新副本传 `install_copy:true`，两者互斥，
@@ -83,7 +86,8 @@
    本地安装另有一条临时例外，只对 root 实例生效，见 §4.7：仅 `ghostId` 精确等于 `mivo-canvas`、namespace 为 null 或尚未确认，且精确 oidc-token host 仅为 `mivo-canvas.dsworks.cn` 的组织成员本地安装可解析 audience；
 4. 安装后再让用户 `$<command> <内容>` 试一单，看聊天图卡/面板是否符合预期。
 
-发布前先确定目标：沿用用户在当前请求与上下文中已明确的发布目标；仍无法确定是公开市场还是当前组织时，
+以下组织发布和 §7.3 公开市场投稿只适用于明确提供相应服务的宿主。发布前先确定目标：
+沿用用户在当前请求与上下文中已明确的发布目标；仍无法确定是公开市场还是当前组织时，
 先询问“发布到公开市场，还是当前组织？”，确认后再选择对应提审工具。不得仅根据登录身份推断发布目标；
 目标已明确时不重复确认。
 
@@ -154,7 +158,7 @@ plugin_id、release_id、sha256 和 revision；取消保留版本与记录，当
 昵称按相应版本提审时的账号信息保存，改名不改写旧快照。当前个人发布按单作者流程使用，不提供多人协作入口。
 隐藏平台展示署名不会清除作者写进源码、README 或包内的个人信息。
 历史内容和更新说明按对应版本的提审快照展示，不用当前本地包补写历史。
-可信官方来源固定署名 Cindy；组织插件沿用原有发布与署名规则。
+可信官方来源固定署名 AIbert；组织插件沿用原有发布与署名规则。
 不把本地安装或提交资格当作作者身份。
 
 本地开发实例与发布目标独立：选择确切 local 实例后，投稿仍由真实市场的 ACL 决定；同名或相同作者显示名不证明发布权限。官方公共插件继续通过 GitHub 投稿。

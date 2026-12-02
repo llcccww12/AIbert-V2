@@ -37,7 +37,7 @@
   "cindy": { "image": ["generate", "edit"] },   // 直接声明能力及详单,见下
   // 类目按需申请:image / video 的动作是 "generate" | "edit";media 只有
   // "deposit"(把你手里的媒体字节寄存进总仓换指纹,见 §4.0.1);
-  // text 只有 "oneshot";search 只有 "web"(Cindy 托管公网搜索)。每条都会
+  // text 只有 "oneshot";search 只有 "web"(AIbert 托管公网搜索)。每条都会
   // 在插件详情的能力清单里单独列给用户看。
   "panel": { "title": "面板标题", "html": "panel.html", "position": "left",
              "minWidth": 240, "defaultFraction": 0.24,
@@ -66,8 +66,8 @@
 }
 ```
 
-`schemaVersion: 3` 必须填写 `minHostVersion`。用到新能力时，填开发测试所用的 Cindy 版本；
-Manifest schema 本身没有统一的 Cindy 版本下限。不要为了使用某项既有能力随意抬高版本。
+`schemaVersion: 3` 必须填写 `minHostVersion`。用到新能力时，填开发测试所用的 AIbert 版本；
+Manifest schema 本身没有统一的 AIbert 版本下限。不要为了使用某项既有能力随意抬高版本。
 官方市场会优先向旧客户端投影最近的兼容历史版本，没有兼容版本时不展示该插件。
 Desktop 信任来源已经完成的版本选择，不再按 `minHostVersion` 追加筛选或确认弹窗；
 用户主动导入的本地包、以及用户添加的自定义市场也遵循同一安装策略。这个字段仍必须
@@ -138,7 +138,7 @@ Desktop 信任来源已经完成的版本选择，不再按 `minHostVersion` 追
 
 ## 2.1 本地化资源(locales)
 
-插件语言**只跟随 Cindy 宿主当前语言**。不要读取 `navigator.language`、操作系统语言或
+插件语言**只跟随 AIbert 宿主当前语言**。不要读取 `navigator.language`、操作系统语言或
 浏览器偏好，也不要在插件内保存另一份语言选择。宿主当前支持
 `zh-CN / zh-TW / en / ja / ko / es / fr / de / pt-PT / pt-BR`；插件没提供宿主当前语言时固定使用英文，因此只要声明
 `locales` 就必须提供 `en`。
@@ -210,7 +210,7 @@ v3 直接用顶层字段声明插件贡献项与自主 Host 能力，不再有 `
 [§4.6.4](plugin-harnesses.md)。
 `fileOpener` 声明插件接管打开的文件类型(须同时声明 `node`),见 [§4.25](plugin-file-opener.md)。
 `deviceSync` 的声明与调用约定见 [§4.10.2 资料同步](plugin-files-and-library.md#4102-同账号电脑间的插件资料同步)。
-邮件插件声明 `mail: true`，调用 Cindy 内置 `cindyMail.register(adapter)`
+邮件插件声明 `mail: true`，调用 AIbert 内置 `cindyMail.register(adapter)`
 （version 1），不生成卡片 HTML、不打包公共流程；纯邮件插件不需要 `card`。
 阅读邮件可声明 `mailReader:{tool,hosts}`，工具接收 `{url}` 并返回 MailMessage，默认只读。
 可选 `participantPhotos:[{email,url}]` 最多 64 项，按小写邮箱精确匹配；照片 URL 仅 HTTPS，
@@ -223,7 +223,7 @@ v3 直接用顶层字段声明插件贡献项与自主 Host 能力，不再有 `
 仅用户主动打开时传入，AI 读取和邻近预加载不传。成功读取后只标记当前邮件，不标记整个会话或草稿。
 Host 派发器会移除普通工具参数中的此标记，仅可信阅读器打开请求可注入；其它明确授权的已读操作工具不受影响。
 用户主动打开链接时，Host 还可注入 `openDraft:true`（普通工具参数不能自行设置）。识别为草稿后，插件解析服务商稳定的草稿 ID，复用已有公共草稿读取/展示流程，并在邮件结果中返回 `draftId`。Host 仅在核实当前任务、插件、邮箱账号与草稿一致后，给客户端返回 `draftCallId`，打开现有编辑器。插件不能自报卡片 ID；后台读取保持只读。旧 Host 不注入此标记，旧插件忽略它，继续支持只读展示。
-标记失败仍返回正文和 `markReadFailed:true`，由 Cindy 显示提示；新增 OAuth scope 不阻断已有授权的操作。
+标记失败仍返回正文和 `markReadFailed:true`，由 AIbert 显示提示；新增 OAuth scope 不阻断已有授权的操作。
 适配器提供 providerName、draftStorage（server/local）、selectAccount、readDraft、writeDraft。
 通过 present 展示读回草稿，beforeTool 统一 get/send/update/delete，resolveDraft 获取最新位置。
 Host 负责样式、编辑同步、发送和任务续接；同一任务同一封邮件只显示最新卡片，旧快照保留但不重复展示。插件保留凭据、MIME 和服务商请求。
@@ -232,13 +232,13 @@ Host 负责样式、编辑同步、发送和任务续接；同一任务同一封
 工具说明应要求默认展示草稿卡等用户确认；只有用户已明确确认该邮件，或有效的用户/任务指令明确授权该范围内直接发送，才不再询问。写信/回复请求、编辑及自动审批本身不代表确认。
 UI 和 Agent 发送都先进入 10 秒倒计时，卡片可撤销或立即发送；beforeTool(send) 等待最终回执。
 撤销后保留草稿且不得自动重试。所有发送先创建并展示草稿，再走 beforeTool(send)，不得保留直发旁路。
-缺少 SDK 时只读可用，编辑/发送需更新 Cindy；不要绕开公共流程直接发送已展示草稿。
+缺少 SDK 时只读可用，编辑/发送需更新 AIbert；不要绕开公共流程直接发送已展示草稿。
 
 不能写 `false`。`card: {}` 与 `agent: {}` 分别表示基础聊天卡片能力和用户点击后
 发起 Agent 回合；其它对象型能力必须包含该能力真正需要的详单。
 
-v3 未识别的顶层字段会原样保留，但旧版 Cindy 不展示、不给这个未知 Host 能力、也不因此阻止安装。
-当未来 Cindy 识别该字段后，它才会进入正常的能力展示与运行时守门。插件若依赖新能力，
+v3 未识别的顶层字段会原样保留，但旧版 AIbert 不展示、不给这个未知 Host 能力、也不因此阻止安装。
+当未来 AIbert 识别该字段后，它才会进入正常的能力展示与运行时守门。插件若依赖新能力，
 应同时按本章规则更新 `minHostVersion`；仅由插件包自己完成的逻辑不要发明
 Host 能力字段。v2 的 `slots` 只用于存量包兼容，新插件不得再写。
 当前 Agent tool-call 内，插件工具是否执行由外层 `ghost_call` 的 Agent 授权决定；
@@ -261,7 +261,7 @@ Host 能力字段。v2 的 `slots` 只用于存量包兼容，新插件不得再
 向项目、已有任务或伙伴投递内容时另声明 `"agent": { "tasks": true, "targets": true }`（§4.11.3）。
 `targets` 是独立权限，安装/更新确认单列，需 Host 显式批准；旧 tasks 批准不授予目标访问。
 新包的 targets 必须是布尔值，targets:true 缺 tasks:true 时拒装。
-要读取并修改用户的**模型收藏**、读取**最近使用的模型**（例如在自己的页面里画一份与 Cindy
+要读取并修改用户的**模型收藏**、读取**最近使用的模型**（例如在自己的页面里画一份与 AIbert
 一致的模型选择器），另写 `"agent": { "modelPreferences": true }`（§4.0.3c）。它不依赖 tasks，
 安装/更新确认与详情页单列一行权限，更新新增即「权限变多」；必须是布尔值，否则拒装。
 
@@ -288,7 +288,7 @@ Host 能力字段。v2 的 `slots` 只用于存量包兼容，新插件不得再
 ```
 
 node 详单**不接受** `command` / `args` / `shell` / `env` 或其它自造字段；
-入口固定使用 Cindy 随包运行时启动，用户不需要另装 Node、CLI 或 MCP。
+入口固定使用 AIbert 随包运行时启动，用户不需要另装 Node、CLI 或 MCP。
 **不要在 worker 里用 `process.execPath` / `child_process.fork` 再生 Node 子进程**
 ——正式包关闭了 RunAsNode,那样生出来的不是 Node;要多进程就把入口申报进
 `entries`,由主机代开。
@@ -325,14 +325,14 @@ node 详单**不接受** `command` / `args` / `shell` / `env` 或其它自造字
 }
 ```
 
-**cindy 能力详单**:声明插件要基于哪些 Cindy Core 能力提供上层能力--只有类目和
+**cindy 能力详单**:声明插件要基于哪些 AIbert Core 能力提供上层能力--只有类目和
 动作,**没有任何具体模型/供应商信息**。image / video 声明同时决定该插件能否在
 自己的设置页或面板读取对应类型的模型目录；生成请求仍由当前 Agent 发起。
 类目与动作:`image`(`generate`=出图 / `edit`=改图)、`video`(`generate`=
 文生视频 / `edit`=图生视频,参考图怎么用由 `refMode` 决定:首尾帧 1–2 张,
 或多张参考图,详见 §4 的 cindy-request 视频段)、`media`(`deposit`=把手里的
 媒体字节存进媒体库,§4.0.1)、`text`(`oneshot`=快问快答,§4.0.2)、
-`embed`(`text`=文本转向量,§4.0.3)、`search`(`web`=Cindy 托管
+`embed`(`text`=文本转向量,§4.0.3)、`search`(`web`=AIbert 托管
 公网搜索,见 §4 的 `search_web` 段)。
 详单里没申请的动作,运行时点单直接被拒。`search.web` 只能由真实 tool-call
 触发,还必须同时声明至少一个 `tools` 条目。旧 v2 包的 model slot/字段仍兼容，
@@ -364,7 +364,7 @@ node 详单**不接受** `command` / `args` / `shell` / `env` 或其它自造字
     "oauth": {                                      // source:"oauth" 时必填(其它来源禁写):主机托管 OAuth 授权详单(见 §4.7)
       "authorizeUrl": "https://accounts.example.com/authorize",  // 授权页(https;域名必须命中 hosts 白名单)
       "tokenUrl": "https://accounts.example.com/token",          // code/refresh 交换端点(https;域名必须命中 hosts)。注:个别服务商(如 xAI)的新版 consent 页不再 302 回 loopback,而是页面 JS 跨源投递授权 code——主机允许的投递来源 = authorizeUrl/tokenUrl 的 origin + hosts 白名单命中的 https 域;consent 页与授权端点不同域时,把 consent 域(如 accounts.x.ai)也声明进 hosts 即可
-      "deviceAuthorizationUrl": "https://accounts.example.com/device",  // 可选:设备码登录端点(RFC 8628;https,域名须命中 hosts)。声明后主机改走「申请验证码 → 用户在确认页确认 → 轮询 tokenUrl」,不起 loopback、服务商后台不用登记重定向 URL;与 tokenBroker / brokerBounce 互斥。authorizeUrl 仍必填(旧版 Cindy 忽略本字段、退回授权码流程),详见 §4.7.3
+      "deviceAuthorizationUrl": "https://accounts.example.com/device",  // 可选:设备码登录端点(RFC 8628;https,域名须命中 hosts)。声明后主机改走「申请验证码 → 用户在确认页确认 → 轮询 tokenUrl」,不起 loopback、服务商后台不用登记重定向 URL;与 tokenBroker / brokerBounce 互斥。authorizeUrl 仍必填(旧版 AIbert 忽略本字段、退回授权码流程),详见 §4.7.3
       "clientId": "xxx.apps.example.com",           // 可选:内置 OAuth 客户端 ID(用户零配置开箱即用;用户在设置页自填的覆盖内置,清除自填即回落)
       "clientIdAlternatives": ["xxx-global.apps.example.com"],  // 可选 ≤8 条:仅 tokenBroker 模式;插件按 app-context 选 App 时,connect 只接受默认值或这里声明的公开 ID
       "clientSecret": "xxx",                        // 可选(须与 clientId 成对):内置 client 的 secret;桌面应用的 client 凭证本非机密,纯 PKCE 服务商可省略
@@ -374,7 +374,7 @@ node 详单**不接受** `command` / `args` / `shell` / `env` 或其它自造字
       "extraAuthorizeParams": { "access_type": "offline", "prompt": "consent" },  // 可选 ≤8 条:服务商特有授权参数(协议保留参数禁写)
       "identity": { "url": "https://api.example.com/userinfo", "labelPath": "email", "displayTemplate": "{team} · {user}", "avatarPath": "data.avatar_thumb" },  // 可选:授权后拉一次身份端点给账号打标签(设置页"已连接为 xxx";url 域名须命中 hosts)。labelPath 应指向**唯一且稳定**字段(如邮箱 / user_id)——它是重复授权时的同身份合并判定键,选 name 这类可重名可改名字段会误合并。displayTemplate 可选:人类可读展示名模板,`{点分路径}` 占位符从同一份身份响应取值(至少一个占位符,≤200 字符),任一占位符取不到值整体降级为空、回落显示 labelPath 的值——labelPath 的稳定字段不可读(如 Slack 的 user_id)时声明它,设置页与账号工具展示的就是渲染后的名字(邮箱这类本身可读的服务商不需要)。avatarPath 可选:头像 URL 在身份响应里的点分路径(如飞书的 "data.avatar_thumb")——主机取 https 地址后**不带凭证**下载小图(仅 png/jpeg/webp/gif、≤256KB)转 data URL 存库,`/oauth` 回查里以 account.avatarDataUrl 给你的 settingsHtml 展示(<img> 直接用)。所有插件统一经过安全下载防护，拦截内网、回环和不安全跳转；下载失败降级 null，页面应能回落姓名首字圆片
       "redirectPort": 53682,                        // 可选:loopback 回调固定端口(1024–65535);声明 tokenBroker 时必填。服务商要求回调 URI 与注册值精确匹配(如 Atlassian)时声明,回调恒为 http://127.0.0.1:<端口>/callback;非 broker 模式缺省 = 随机端口(Google 等允许任意 loopback 端口的服务商不用声明)
-      "tokenBroker": "jira",                        // 可选:企业绑定两路资格:当前组织的服务端 organization market 包满足来源/组织/namespace/整包 sha256 绑定;或企业作者用 ghost_forge_install 明确安装到当前组织 namespace。旧企业兼容分支保留;官方公共来源、随包来源和 local 副本不构成资格;手动导入与个人身份不放行。声明时必须同时声明 redirectPort;code/refresh 交换经 Cindy 服务端 broker 完成(client secret 在服务端,不随包分发),与 clientSecret 互斥;设置页不再支持自填 client
+      "tokenBroker": "jira",                        // 可选:企业绑定两路资格:当前组织的服务端 organization market 包满足来源/组织/namespace/整包 sha256 绑定;或企业作者用 ghost_forge_install 明确安装到当前组织 namespace。旧企业兼容分支保留;官方公共来源、随包来源和 local 副本不构成资格;手动导入与个人身份不放行。声明时必须同时声明 redirectPort;code/refresh 交换经 AIbert 服务端 broker 完成(client secret 在服务端,不随包分发),与 clientSecret 互斥;设置页不再支持自填 client
       "brokerBounce": { "path": "/example/bounce", "callbackPath": "/example/callback" }  // 可选:双地址弹跳回调(服务商后台只收 https redirect、不收 http loopback 时用)。必须与 tokenBroker、redirectPort 同时声明;报给服务商的 redirect_uri = broker 服务基地址 + path(主机运行时拼,清单不落域名),浏览器授权后由弹跳路由 302 回 http://127.0.0.1:<redirectPort><callbackPath>
     }
   }],

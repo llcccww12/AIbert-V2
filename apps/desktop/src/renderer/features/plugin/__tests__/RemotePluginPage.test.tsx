@@ -16,6 +16,11 @@ const { invoke, confirm, localGhosts, notices, directoryMode } = vi.hoisted(() =
   confirm: vi.fn(async () => true),
   localGhosts: vi.fn(),
 }));
+vi.mock('@aibert/maker-shared/branding', async importOriginal => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  ALBERT_DESKTOP_BRAND: false,
+}));
+
 vi.mock('@/features/device-link/useDeviceLinkDeviceList', () => ({
   useDeviceLinkDeviceList: () => [{ deviceId: 'computer-a', name: 'Execution computer',
     online: true, controlEnabled: true, remoteControlEnabled: true, isSelf: false, platform: 'darwin' }],

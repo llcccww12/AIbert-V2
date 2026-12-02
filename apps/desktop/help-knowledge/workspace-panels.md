@@ -29,7 +29,7 @@ The **right sidebar** sits next to an open task. It holds tabs ("panels") that h
 
 - A file tree of the working folder next to a preview of the selected file. Drag the divider to resize the tree.
 - **Filter files…** narrows the tree by file name; the search button switches to **Search file contents** (with **Match case**). The tree also has **Collapse all**, **Refresh**, and **Show ignored directories**.
-- **Edit** a text file right in the panel, then **Save** (Cmd/Ctrl+S). If you switch files with unsaved changes, Cindy asks first.
+- **Edit** a text file right in the panel, then **Save** (Cmd/Ctrl+S). If you switch files with unsaved changes, AIbert asks first.
 - Right-click a file for **Open in file browser** (opens it in another File browser tab), **Copy File Path**, and **Show In Folder** (these two for local tasks); web pages also offer **Open in sidebar** (the built-in Browser) and **Open in browser**. Click an image to preview it. Creating, renaming, or deleting files isn't done from this panel.
 - Drop a file onto the panel to preview it (one file at a time).
 - Also works for tasks on another computer or an SSH host (file-name filtering and search there need ripgrep on the remote machine). Tasks without a working folder can't use it.
@@ -46,7 +46,7 @@ The **right sidebar** sits next to an open task. It holds tabs ("panels") that h
 
 - Opens a shell in the task's working folder. Choose the shell in **Settings > Personalization > Default terminal shell** (new tabs only).
 - Shortcut: **Ctrl+`** (**Open terminal**) focuses the existing terminal tab or creates one.
-- If the shell exits, click **Restart**. Terminals don't survive quitting Cindy.
+- If the shell exits, click **Restart**. Quitting AIbert also closes its terminals.
 - Available only for tasks running on this computer — not for tasks on another computer or an SSH host.
 
 **Side chat:**
@@ -65,7 +65,7 @@ The **right sidebar** sits next to an open task. It holds tabs ("panels") that h
 
 - Drag tabs to reorder them. Right-click a tab for **Close**, **Close others**, **Close all**, **Move to …**, and **Open in a new window**.
 - **Move to left side / top / bottom / right sidebar** places the tab on another edge of the chat area. You can also drag a tab out of the tab strip to an edge, or onto another tab strip.
-- **Pop out:** **Open in a new window** (or drag a tab outside the Cindy window) opens just that tab in its own window. Use **Move to window:** to add a tab to a window you already popped out, or **Merge back into the sidebar** to return it.
+- **Pop out:** **Open in a new window** (or drag a tab outside the AIbert window) opens just that tab in its own window. Use **Move to window:** to add a tab to a window you already popped out, or **Merge back into the sidebar** to return it.
 - Shortcuts: **Previous / Next right sidebar tab** — Cmd+Shift+[ / ] on macOS, Ctrl+PageUp / PageDown on Windows, or Ctrl+Shift+Tab / Ctrl+Tab. On macOS, Cmd+W closes the active tab while the sidebar has focus. Tab-switching and **Open terminal** shortcuts can be changed in **Settings > Keyboard Shortcuts**.
 - Panel positions and widths are saved; **Settings > Appearance > Restore default layout** resets them.
 

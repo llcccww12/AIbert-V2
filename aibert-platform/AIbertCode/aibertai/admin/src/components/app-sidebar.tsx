@@ -102,8 +102,8 @@ export function AppSidebar({
           url: CONSOLE_ROUTES.skills,
         },
         {
-          title: t("pages.tools.title"),
-          url: CONSOLE_ROUTES.tools,
+          title: t("pages.resourceDocs.title"),
+          url: CONSOLE_ROUTES.resourceDocs,
         },
       ],
     },

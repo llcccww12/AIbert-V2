@@ -8755,11 +8755,15 @@
       },
       "market": {
         "publisherKind": {
+          "enterprise": "Unternehmen",
+          "personal": "Persönlich",
           "official": "Offiziell",
           "community": "Community"
         },
         "communityDisclaimer": "Dieses Plugin wird von Mitgliedern der Community entwickelt und gepflegt. AIbert hat diese Version geprüft, kann die Sicherheit des Plugins aber nicht in jeder Nutzungssituation garantieren.",
         "publisherDescription": {
+          "enterprise": "Von Ihrem Unternehmen bereitgestellt. Installation und Nutzung erfordern die jeweiligen Berechtigungen.",
+          "personal": "Für das aktuelle Konto verfügbar.",
           "official": "Von AIbert veröffentlicht und gepflegt",
           "community": "Von Community-Entwicklern veröffentlicht und gepflegt",
           "team": "Von deiner Organisation mit berechtigten Mitgliedern geteilt",
@@ -8921,6 +8925,7 @@
         "backToGlobal": "Zurück zur globalen Ansicht"
       },
       "scopePicker": {
+        "allProjects": "Alle Projekte",
         "global": "Global (Standard)",
         "ariaLabel": "Geltungsbereich für Plugins auswählen",
         "browse": "Anderen Ordner auswählen…",
@@ -11776,6 +11781,7 @@
     "linuxInstallation": {
       "title": "Diese Installation kann sich nicht selbst aktualisieren",
       "description": "Nutze deinen Paketmanager oder folge der Anleitung zur Linux-Benutzerinstallation. Bei einer verwalteten Installation müssen eventuell fehlende Tools oder Schreibrechte wiederhergestellt werden. AIbert und das heruntergeladene Update wurden beibehalten.",
+      "privateDescription": "Aktualisiere AIbert mit dem Paketmanager dieser Installation. Die heruntergeladene Aktualisierung bleibt erhalten.",
       "guide": "Linux-Anleitung öffnen",
       "retry": "Erneut prüfen",
       "later": "Später"

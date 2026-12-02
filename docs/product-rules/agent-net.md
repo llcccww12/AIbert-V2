@@ -6,7 +6,7 @@
 > **读取时机**：新增或修改 agent-net 的传输核心、节点模型、能力清单、加密、中继选择、网络分享或拓扑界面之前。
 > **适用路径**：`packages/agent-net*/**`、`packages/device-link-relay/src/agentNet.ts`、
 > `packages/device-link/src/agentNetSwitch.ts`、`apps/desktop/src/main/device-link/**/agentNet*`、
-> `apps/desktop/src/renderer/features/remote-connection-v2/**`、`apps/mobile/modules/cindy-agent-net/**`、
+> `apps/desktop/src/renderer/features/remote-connection-v2/**`、`apps/mobile/modules/aibert-agent-net/**`、
 > `apps/mobile/src/**/{agentNet,AgentNet}*`、`prototypes/agent-net-spike/**`、
 > `scripts/check-agent-net-native.mjs`、`.github/workflows/agent-net-native.yml`
 

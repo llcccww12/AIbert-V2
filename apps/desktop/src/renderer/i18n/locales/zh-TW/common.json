@@ -8712,11 +8712,15 @@
       },
       "market": {
         "publisherKind": {
+          "enterprise": "企業",
+          "personal": "個人",
           "official": "官方",
           "community": "社群"
         },
         "communityDisclaimer": "此插件由社群作者開發與維護，AIbert 已審核這個版本，但無法保證插件在所有使用情境下都安全。",
         "publisherDescription": {
+          "enterprise": "由公司分發。安裝與使用仍須具備相應權限。",
+          "personal": "由目前帳號自行安裝或建立。",
           "official": "由 AIbert 官方發布及維護",
           "community": "由社群開發者發布及維護",
           "team": "由目前組織分享給有權限的成員",
@@ -8878,6 +8882,7 @@
         "backToGlobal": "返回全域"
       },
       "scopePicker": {
+        "allProjects": "所有專案",
         "global": "全域（預設）",
         "ariaLabel": "選擇插件生效範圍",
         "browse": "選擇其它目錄…",
@@ -11728,6 +11733,7 @@
     "linuxInstallation": {
       "title": "目前的安裝無法自行更新",
       "description": "請使用對應的套件管理器，或參考 Linux 使用者目錄安裝指南。受管理的安裝可能需要補齊工具或恢復寫入權限。AIbert 和已下載的更新均已保留。",
+      "privateDescription": "請使用此安裝所用的套件管理員更新 AIbert。已下載的更新會保留。",
       "guide": "開啟 Linux 指南",
       "retry": "重新檢查",
       "later": "稍後"

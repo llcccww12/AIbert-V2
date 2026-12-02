@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 /**
  * useMarketList — SkillHub Market 浏览列表的 view-model hook。
  *
@@ -431,6 +432,7 @@ export function useMarketList(
   const translateRef = useRef(t);
   translateRef.current = t;
   const languageKey = i18next.resolvedLanguage ?? i18next.language;
+  const catalogLanguage = ALBERT_DESKTOP_BRAND ? languageKey : undefined;
 
   // Stale-guard:防止快速切换 sort/q 时旧响应覆盖新结果。
   const requestIdRef = useRef(0);
@@ -590,7 +592,7 @@ export function useMarketList(
       category: categoryFilter !== CATEGORY_ALL ? categoryFilter : undefined,
     });
     return () => { requestIdRef.current++; };
-  }, [enabled, sortBy, searchQuery, catalogScope, visibility, categoryFilter, fetchPage, reloadTick]);
+  }, [enabled, sortBy, searchQuery, catalogScope, visibility, categoryFilter, fetchPage, reloadTick, catalogLanguage]);
 
   // 当本地扫描结果或 installing 集合变化时,只重新派生 cardState/installedVersion,不重发请求。
   // Include catalog scope so a same-slug install moving between catalogs remaps immediately.

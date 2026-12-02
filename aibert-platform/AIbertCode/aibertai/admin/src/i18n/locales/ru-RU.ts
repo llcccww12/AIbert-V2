@@ -655,6 +655,7 @@ export const ruRU = {
       type: "Тип",
       systemSkill: "Системные навыки",
       userSkill: "Пользовательские навыки",
+      personalBadge: "Личный",
       add: "Добавить навык",
       dialogTitle: "Добавить навык",
       editDialogTitle: "Изменить навык",
@@ -670,6 +671,7 @@ export const ruRU = {
       packageOptionalHint:
         "Загрузите новый ZIP-пакет только для замены содержимого навыка.",
       packageParsing: "Проверка пакета навыка…",
+      packageFiles: "Файлы пакета ({{count}})",
       packageSummary: "Файлов: {{count}} · после распаковки {{size}}",
       packageErrors: {
         fileTooLarge: "Размер пакета навыка не должен превышать 500 MiB.",
@@ -697,7 +699,7 @@ export const ruRU = {
         configureStep: "Настройка",
         archives: "Выбрать ZIP-файлы",
         archivesHint:
-          "Выберите один или несколько ZIP. В каждом архиве выполняется рекурсивный поиск SKILL.md.",
+          "Выберите ZIP-пакеты или отдельные файлы SKILL.md. В ZIP-пакетах выполняется поиск файлов навыков.",
         directory: "Выбрать папку",
         directoryHint:
           "Выберите каталог для рекурсивного поиска SKILL.md в браузере.",
@@ -730,15 +732,6 @@ export const ruRU = {
       deleteDialogTitle: "Удалить навык?",
       deleteDialogDescription:
         "Удалить «{{skill}}»? Это действие нельзя отменить.",
-    },
-    tools: {
-      ...enUS.pages.tools,
-      saveToolSettings: "Сохранить",
-      enableAllTools: "Включить все",
-      disableAllTools: "Отключить все",
-      title: "Коннекторы",
-      description:
-        "Настройте серверы MCP, к которым могут подключаться клиенты.",
     },
     membersAndGroups: {
       creationResult: {

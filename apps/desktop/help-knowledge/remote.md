@@ -8,24 +8,24 @@ tab: remote-control
 
 **SSH remote hosts:**
 
-- **Add** opens "Add a remote machine": alias, optional display name, hostname (IP or domain), user, port (default 22), and authentication — **SSH agent (recommended)**, optionally pinned to one key, or an **Identity file** (encrypted keys aren't supported; use ssh-agent for those). Optionally turn on **Route agent traffic via proxy** (a Cindy-managed tunnel back to your local proxy, or your own proxy URL reachable from the remote).
-- Hosts from your `~/.ssh/config` show up automatically (their connection details are read-only in Cindy); the refresh icon (**Reload ~/.ssh/config**) re-reads the file. **Manage keys** lets you browse, generate, or unlock SSH keys; **Setup key** helps install a key on a host.
-- Imported hosts use the **local SSH key agent (`ssh-agent`)** by default. Terminal `ssh` may read an `IdentityFile` directly, so a successful terminal connection does not guarantee the agent is ready for Cindy. Start the agent on the computer running Cindy, load the required key with `ssh-add`, and check it appears in `ssh-add -l`. This is a local key service, separate from Claude Code, Codex, or Pi on the remote host.
-- If your SSH config sets `IdentityAgent`, Cindy uses that configured endpoint. An unset environment variable, an empty endpoint, or an unavailable endpoint needs to be corrected there; checking the default agent alone may not diagnose that connection.
-- Each host has **Connect** / **Disconnect**, **Auto-connect** (connect when Cindy starts), **Edit**, and **Remove**. Status reads Disconnected / Connecting… / Authenticating… / **Ready**.
+- **Add** opens "Add a remote machine": alias, optional display name, hostname (IP or domain), user, port (default 22), and authentication — **SSH agent (recommended)**, optionally pinned to one key, or an **Identity file** (encrypted keys aren't supported; use ssh-agent for those). Optionally turn on **Route agent traffic via proxy** (a AIbert-managed tunnel back to your local proxy, or your own proxy URL reachable from the remote).
+- Hosts from your `~/.ssh/config` show up automatically (their connection details are read-only in AIbert); the refresh icon (**Reload ~/.ssh/config**) re-reads the file. **Manage keys** lets you browse, generate, or unlock SSH keys; **Setup key** helps install a key on a host.
+- Imported hosts use the **local SSH key agent (`ssh-agent`)** by default. Terminal `ssh` may read an `IdentityFile` directly, so a successful terminal connection does not guarantee the agent is ready for AIbert. Start the agent on the computer running AIbert, load the required key with `ssh-add`, and check it appears in `ssh-add -l`. This is a local key service, separate from Claude Code, Codex, or Pi on the remote host.
+- If your SSH config sets `IdentityAgent`, AIbert uses that configured endpoint. An unset environment variable, an empty endpoint, or an unavailable endpoint needs to be corrected there; checking the default agent alone may not diagnose that connection.
+- Each host has **Connect** / **Disconnect**, **Auto-connect** (connect when AIbert starts), **Edit**, and **Remove**. Status reads Disconnected / Connecting… / Authenticating… / **Ready**.
 - Once a host is Ready, **Show agent setup** lets you **Install** / **Reinstall** / **Uninstall** Claude Code, Codex, and Pi on it, **Sync auth** (copy your local Codex sign-in to the remote), and run a **Quick test** prompt.
-- To work on the remote: on the new-session page, open the project picker and choose **Add remote project**, pick the host under **Remote hosts (SSH)**, then choose (or create) a folder. Claude Code, Codex, and Pi can all run over SSH; if the agent isn't installed on the host yet, Cindy installs it automatically when you send the first message. Agent setup also has **Start a remote Codex session** (working directory defaults to `~`; you're asked before a missing directory is created). The session appears in your sidebar like any other, but its agent runs **on the remote machine**.
-- Models that only work locally (e.g. Ollama) or subscription-direct models may not be available in SSH sessions; Cindy AI works.
+- To work on the remote: on the new-session page, open the project picker and choose **Add remote project**, pick the host under **Remote hosts (SSH)**, then choose (or create) a folder. Claude Code, Codex, and Pi can all run over SSH; if the agent isn't installed on the host yet, AIbert installs it automatically when you send the first message. Agent setup also has **Start a remote Codex session** (working directory defaults to `~`; you're asked before a missing directory is created). The session appears in your sidebar like any other, but its agent runs **on the remote machine**.
+- Models that only work locally (e.g. Ollama) or subscription-direct models may not be available in SSH sessions; AIbert AI works.
 - The agent's built-in **SSH commands** tool (Settings > Tools) reuses these **same** hosts — if it reports a host isn't found, add it here first.
 
 **My devices (shown when you're signed in):**
 
-- **No manual pairing** — every device signed into the **same Cindy account** appears automatically (this is how the phone app connects to your computer). If none appear, sign in with the same account on the other device.
+- **No manual pairing** — every device signed into the **same AIbert account** appears automatically (this is how the phone app connects to your computer). If none appear, sign in with the same account on the other device.
 - The **top card is this device**: rename it, see its connection status, and the master switch **"Allow same-account devices to control this machine"** (no per-connection approval; a visible indicator shows while it's being controlled, and you can disconnect at any time).
 - Below it, **Allow remote desktop** lets your signed-in devices view and operate all apps on this computer (device control must also be on). On macOS this needs Screen Recording and Accessibility permission; on Windows, **Lock screen control** additionally needs administrator authorization.
-  On macOS 27.3 and later, the Accessibility link opens **System & App Protection Override**. Select the running copy of Cindy, review its scope with ⓘ, or use + to add that exact app. Remote keyboard and mouse need **Control Your Entire Mac and All Apps** (when adding with +, **Override System Protections**): if Cindy may control only chosen apps, macOS blocks all remote keyboard and mouse input, and Settings says so. Full control allows access to all apps and data. Cindy checks the input helper again when you return.
+  On macOS 27.3 and later, the Accessibility link opens **System & App Protection Override**. Select the running copy of AIbert, review its scope with ⓘ, or use + to add that exact app. Remote keyboard and mouse need **Control Your Entire Mac and All Apps** (when adding with +, **Override System Protections**): if AIbert may control only chosen apps, macOS blocks all remote keyboard and mouse input, and Settings says so. Full control allows access to all apps and data. AIbert checks the input helper again when you return.
 - Each **other device** shows what each side may do as two rows of toggle buttons: **I can — Control it** (you control that device) and **It can — Control this device** (it controls this computer). Each is independent; tap to turn it on or off. Rename and delete are on the card too. Desktops also have a **Remote desktop** button to open their screen. Phones can control this computer but can't be controlled.
-- While another device is connected, a "<device> is connected to Cindy" notice appears on this computer with a **Revoke** button (with several devices, **View** opens this page). A revoked device can't reconnect until you restore its access here.
+- While another device is connected, a "<device> is connected to AIbert" notice appears on this computer with a **Revoke** button (with several devices, **View** opens this page). A revoked device can't reconnect until you restore its access here.
 
 **Using another computer:**
 
@@ -38,7 +38,7 @@ tab: remote-control
 
 **Local App Connections:**
 
-- Lists other local apps you've allowed to use Cindy's models and agent capabilities (Cindy keeps the provider credentials). Revoke a single connection, or all of them, here.
+- Lists other local apps you've allowed to use AIbert's models and agent capabilities (AIbert keeps the provider credentials). Revoke a single connection, or all of them, here.
 
 **Notes:**
 

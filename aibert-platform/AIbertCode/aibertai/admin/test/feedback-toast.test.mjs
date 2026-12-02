@@ -33,17 +33,15 @@ test("shared resource mutations use toast instead of stored inline errors", asyn
 })
 
 test("page-level operation failures no longer render global destructive banners", async () => {
-  const [members, models, billing, credentials] = await Promise.all([
+  const [members, models, billing] = await Promise.all([
     source("pages/members-and-groups-page.tsx"),
     source("pages/models-page.tsx"),
     source("pages/billing-settings-page.tsx"),
-    source("components/connector-credentials.tsx"),
   ])
 
   assert.doesNotMatch(members, /const \[error, setError\]/)
   assert.doesNotMatch(models, /const \[error, setError\]/)
   assert.doesNotMatch(billing, /setNotice|const \[notice/)
-  assert.doesNotMatch(credentials, /setNotice|const \[notice/)
   assert.match(models, /resources\.operationCompleted/)
   assert.match(billing, /showToast\(\{ status: "error"/)
 })

@@ -20,7 +20,8 @@ import type { UnifiedCommand, AgentKind } from '@aibert/maker-core';
 import { leadingSlashInvocation } from '@aibert/maker-shared';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import type { PiPackageCommandRuntimeStatus } from '@/../shared/piPackages';
-import { isCindyBuiltInSkillMetadata } from '@/../shared/builtInSkillIdentity';
+import { canonicalBuiltInSkillName, isCindyBuiltInSkillMetadata } from '@/../shared/builtInSkillIdentity';
+import { builtInSkillDisplayName } from '@/features/skillhub/lib/builtInSkillPresentation';
 import type { BuiltInSkillDraftIntent } from './composerDraftStore';
 
 export { leadingSlashInvocation };
@@ -158,7 +159,7 @@ export async function rewriteBuiltInSkillDraftForSend(params: {
     && command.builtIn === true
     && command.enabled !== false
     && !isSlashCommandUnavailable(command)
-    && (command.name === params.intent.name || command.name === `cindy:${params.intent.name}` || command.name === `aibert:${params.intent.name}`)
+    && canonicalBuiltInSkillName(command.name) === canonicalBuiltInSkillName(params.intent.name)
   ));
   if (!skill) return null;
   return `${params.message.slice(0, leading.start)}/${slashCommandInvocationName(skill)}${params.message.slice(leading.end)}`;
@@ -399,6 +400,9 @@ export function filterSlashCommands(
       const ranks = [rankOf(command.name)];
       if (command.kind === 'agent-skill' && command.runtimeCommandName) {
         ranks.push(rankOf(command.runtimeCommandName));
+      }
+      if (command.kind === 'agent-skill' && command.builtIn) {
+        ranks.push(rankOf(builtInSkillDisplayName(command)));
       }
       if (command.kind === 'desktop' && command.label) ranks.push(rankOf(command.label));
       const matched = ranks.filter((r) => r >= 0);

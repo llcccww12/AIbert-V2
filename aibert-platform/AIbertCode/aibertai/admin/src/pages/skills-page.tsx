@@ -1,4 +1,5 @@
 import { EnterpriseResourceNav } from "@/components/enterprise-resource-nav"
+import { PackageGuideLink } from "@/components/package-guide-link"
 import { api } from "@/lib/api"
 import { useAppToast } from "@/components/animated-toast-provider"
 import {
@@ -37,6 +38,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { useTranslation } from "react-i18next"
 
 import { AuthorizationSelect } from "@/components/authorization-select"
+import { SkillPackageFiles } from "@/components/skill-package-files"
 import { SkillImportWizard } from "@/components/skill-import-wizard"
 import { SkillBatchActions } from "@/components/skill-batch-actions"
 import { ResourceEditorFooter } from "@/components/resource-editor-footer"
@@ -98,6 +100,7 @@ import { useSkillTags } from "@/hooks/use-skill-tags"
 import type { AuthorizationSelection } from "@/lib/authorization-groups"
 import {
   inspectSkillPackage,
+  packageSkillUpload,
   SkillPackageError,
   type SkillPackageAnalysis,
 } from "@/lib/skill-package"
@@ -205,6 +208,7 @@ export function SkillsPage() {
     memberIds: [],
   })
   const [draft, setDraft] = useState<SkillDraft>(EMPTY_SKILL_DRAFT)
+  const [storedPackageFiles, setStoredPackageFiles] = useState<string[]>([])
   const [packageAnalysis, setPackageAnalysis] =
     useState<SkillPackageAnalysis | null>(null)
   const [packageFile, setPackageFile] = useState<File | null>(null)
@@ -278,6 +282,7 @@ export function SkillsPage() {
     setTagsOpen(false)
     setAuthorization({ groupIds: [], memberIds: [] })
     setDraft(EMPTY_SKILL_DRAFT)
+    setStoredPackageFiles([])
     setPackageAnalysis(null)
     setPackageFile(null)
     setPackageError("")
@@ -296,10 +301,11 @@ export function SkillsPage() {
   const handleEditSkill = async (skill: AgentSkill) => {
     if (skill.type !== "system") return
     const ok = await remote.run(async () => {
-      const manifest = await api<{ content: string }>(
-        base + `/skills/${skill.id}/manifest`
+      const manifest = await api<{ content: string; files?: string[] }>(
+        base + `/skills/${skill.id}/manifest?files=1`
       )
       skill = { ...skill, content: manifest.content }
+      setStoredPackageFiles(manifest.files ?? [])
     })
     if (!ok) return
     if (skill.type !== "system") {
@@ -344,11 +350,14 @@ export function SkillsPage() {
     setPackageParsing(true)
     try {
       const analysis = await inspectSkillPackage(file)
+      const upload = analysis.entryPath.split("/").at(-1) === "SKILL.md"
+        ? file
+        : await packageSkillUpload(file, analysis)
       if (requestId !== packageRequestId.current) {
         return
       }
       setPackageAnalysis(analysis)
-      setPackageFile(file)
+      setPackageFile(upload)
       setDraft({
         name: analysis.name,
         description: analysis.description,
@@ -669,7 +678,11 @@ export function SkillsPage() {
                         className="hidden"
                         onChange={handlePackageChange}
                       />
+                      <div className="text-sm">
+                        <PackageGuideLink topic="skills" />
+                      </div>
                       <FieldError>{packageError}</FieldError>
+                      <SkillPackageFiles files={packageAnalysis?.files ?? storedPackageFiles} />
                       {packageAnalysis && packageFile && (
                         <Item size="sm" variant="outline">
                           <ItemMedia variant="icon">
@@ -856,6 +869,9 @@ export function SkillsPage() {
                         {skill.creator}
                       </CardDescription>
                     </div>
+                    <Badge variant="outline">
+                      {t(skill.type === "system" ? "pages.pluginMarket.enterprise" : "pages.skills.personalBadge")}
+                    </Badge>
                     {selectable ? (
                       <Checkbox
                         checked={selected}

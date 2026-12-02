@@ -1,9 +1,12 @@
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { slashCommandDisplayLabel } from '@aibert/maker-shared/composer-palette';
 import {
+  AIBERT_DOC_SKILL_NAME,
   CINDY_LEARN_NAME,
   CINDY_SKILL_CREATOR_NAME,
   CINDY_PLUGIN_CREATOR_NAME,
   CINDY_THEME_CREATOR_NAME,
+  canonicalBuiltInSkillName,
   isCindyBuiltInSkillMetadata,
 } from '../../../../shared/builtInSkillIdentity';
 
@@ -11,12 +14,14 @@ export const SKILL_CREATOR_DESCRIPTION_KEY = 'skillhub.builtIn.skillCreator.desc
 export const LEARN_DESCRIPTION_KEY = 'skillhub.builtIn.learn.description' as const;
 export const PLUGIN_CREATOR_DESCRIPTION_KEY = 'skillhub.builtIn.pluginCreator.description' as const;
 export const THEME_CREATOR_DESCRIPTION_KEY = 'skillhub.builtIn.themeCreator.description' as const;
+const AIBERT_DOC_DESCRIPTION_KEY = 'skillhub.builtIn.aibertDoc.description' as const;
 
 const BUILT_IN_SKILL_ORDER = new Map([
   [CINDY_SKILL_CREATOR_NAME, 0],
   [CINDY_LEARN_NAME, 1],
   [CINDY_PLUGIN_CREATOR_NAME, 2],
   [CINDY_THEME_CREATOR_NAME, 3],
+  [AIBERT_DOC_SKILL_NAME, 4],
 ]);
 
 /**
@@ -30,13 +35,14 @@ export function builtInSkillDescriptionKey(
     description?: string;
     scope?: string;
   },
-): typeof SKILL_CREATOR_DESCRIPTION_KEY | typeof LEARN_DESCRIPTION_KEY | typeof PLUGIN_CREATOR_DESCRIPTION_KEY | typeof THEME_CREATOR_DESCRIPTION_KEY | undefined {
-  const name = skill.name.replace(/^cindy:/, '');
+): typeof SKILL_CREATOR_DESCRIPTION_KEY | typeof LEARN_DESCRIPTION_KEY | typeof PLUGIN_CREATOR_DESCRIPTION_KEY | typeof THEME_CREATOR_DESCRIPTION_KEY | typeof AIBERT_DOC_DESCRIPTION_KEY | undefined {
+  const name = canonicalBuiltInSkillName(skill.name);
   if (!isCindyBuiltInSkillMetadata({ builtIn: skill.builtIn, name })) return undefined;
   if (name === CINDY_SKILL_CREATOR_NAME) return SKILL_CREATOR_DESCRIPTION_KEY;
   if (name === CINDY_LEARN_NAME) return LEARN_DESCRIPTION_KEY;
   if (name === CINDY_PLUGIN_CREATOR_NAME) return PLUGIN_CREATOR_DESCRIPTION_KEY;
   if (name === CINDY_THEME_CREATOR_NAME) return THEME_CREATOR_DESCRIPTION_KEY;
+  if (name === AIBERT_DOC_SKILL_NAME) return AIBERT_DOC_DESCRIPTION_KEY;
   return undefined;
 }
 
@@ -45,7 +51,7 @@ export function builtInSkillDisplayName(
   fallback = skill.name,
 ): string {
   if (!ALBERT_DESKTOP_BRAND || !builtInSkillDescriptionKey(skill)) return fallback;
-  const name = skill.name.replace(/^cindy:/, '').replace(/^cindy-/, '');
+  const name = slashCommandDisplayLabel(`/${skill.name}`).slice(1);
   return name === skill.name ? fallback : name;
 }
 
@@ -60,10 +66,10 @@ export function prioritizeCindyBuiltInSkills<Skill extends {
     .map((skill, index) => ({ skill, index }))
     .sort((left, right) => {
       const leftPriority = isCindyBuiltInSkillMetadata(left.skill)
-        ? BUILT_IN_SKILL_ORDER.get(left.skill.name) ?? BUILT_IN_SKILL_ORDER.size
+        ? BUILT_IN_SKILL_ORDER.get(canonicalBuiltInSkillName(left.skill.name)) ?? BUILT_IN_SKILL_ORDER.size
         : Number.POSITIVE_INFINITY;
       const rightPriority = isCindyBuiltInSkillMetadata(right.skill)
-        ? BUILT_IN_SKILL_ORDER.get(right.skill.name) ?? BUILT_IN_SKILL_ORDER.size
+        ? BUILT_IN_SKILL_ORDER.get(canonicalBuiltInSkillName(right.skill.name)) ?? BUILT_IN_SKILL_ORDER.size
         : Number.POSITIVE_INFINITY;
       if (leftPriority !== rightPriority) return leftPriority < rightPriority ? -1 : 1;
       return left.index - right.index;

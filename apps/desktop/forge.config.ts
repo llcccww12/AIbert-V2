@@ -1959,7 +1959,9 @@ const makers: ForgeConfig['makers'] = [
         categories: ['Development'],
         icon: path.join(__dirname, `${PACKAGED_ICON}.png`),
         mimeType: allDeepLinkSchemes(PACKAGED_IDENTITY).map((s) => `x-scheme-handler/${s}`),
-        maintainer: 'Lizi <feedback@cindy.app>',
+        maintainer: ALBERT_PACKAGE
+          ? process.env.AIBERT_DEB_MAINTAINER?.trim() || PACKAGED_DISPLAY_NAME
+          : 'Lizi <feedback@cindy.app>',
         // deb 包名规范要求小写;跟随区域 exe 名(cn/global cindy / dev cindydev)。
         name: CINDY_EXE.toLowerCase(),
         bin: CINDY_EXE,
@@ -2094,7 +2096,7 @@ const config: ForgeConfig = {
     // 与 NSIS maker 的 extraMetadata.description 同一表达式——安装器/卸载器
     // 与主 exe 的「说明」字段必须同值,否则 dev 包会安装前后显示两个名字。
     win32metadata: {
-      CompanyName: 'XD',
+      CompanyName: ALBERT_PACKAGE ? PACKAGED_DISPLAY_NAME : 'XD',
       ProductName: PACKAGED_DISPLAY_NAME,
       FileDescription: PACKAGED_DISPLAY_NAME,
     },

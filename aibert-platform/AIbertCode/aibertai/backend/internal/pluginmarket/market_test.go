@@ -55,7 +55,7 @@ func TestCatalogAndScopedDownload(t *testing.T) {
 			}
 			next.ServeHTTP(w, r)
 		})
-	}); err != nil {
+	}, nil); err != nil {
 		t.Fatal(err)
 	}
 	request := func(path string, authenticated bool, want int) *httptest.ResponseRecorder {

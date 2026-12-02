@@ -4,8 +4,7 @@
   "description": "AIbert desktop, mobile, and shared packages",
   "license": "Apache-2.0",
   "author": {
-    "name": "XD Inc.",
-    "email": "feedback@cindy.app"
+    "name": "AIbert"
   },
   "homepage": "https://github.com/llcccww12/AIbert-V2",
   "repository": {

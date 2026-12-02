@@ -32,7 +32,7 @@ const svg = (body: string): string =>
 const filled = (d: string, evenOdd = false): string =>
   svg(`<path fill="#000"${evenOdd ? ' fill-rule="evenodd"' : ''} d="${d}"/>`);
 
-// Silhouette of makecindy/cindy-antigravity-plugin's icon.png (blob 99877890).
+// Use the same terminal glyph as the model picker.
 export const ANTIGRAVITY_LOGO = filled(ANTIGRAVITY_MARK_PATH);
 
 const BRAND_SVG: Partial<Record<ProviderLogoKind, string>> = {

@@ -44,6 +44,11 @@ const { auth, translation, pickAndUpdateGhost, catalog, detailRenders, readmeRen
   },
 }));
 
+vi.mock('@aibert/maker-shared/branding', async importOriginal => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  ALBERT_DESKTOP_BRAND: false,
+}));
+
 vi.mock('../MarketPluginDetailView', async importOriginal => {
   const original = await importOriginal<typeof import('../MarketPluginDetailView')>();
   return { ...original, MarketPluginDetailView: (props: Parameters<typeof original.MarketPluginDetailView>[0]) => {
@@ -706,6 +711,8 @@ it.each([
   ['cc', 'claude-code', 'cindy-plugin-creator', 'cindy:cindy-plugin-creator'],
   ['cc', 'claude-code', 'cindy:cindy-plugin-creator', 'cindy:cindy-plugin-creator'],
   ['pi', 'pi', 'cindy-plugin-creator', 'skill:cindy-plugin-creator'],
+  ['cc', 'claude-code', 'aibert:aibert-plugin-creator', 'aibert:aibert-plugin-creator'],
+  ['pi', 'pi', 'aibert-plugin-creator', 'skill:aibert-plugin-creator'],
 ] as const)('starts plugin creation through the built-in %s command %s / %s', async (vendor, agentKind, name, runtimeCommandName) => {
   const official = { kind: 'agent-skill', source: 'skill', name, runtimeCommandName, builtIn: true };
   listAgentSkills.mockResolvedValue({ success: true, skills: [
@@ -723,7 +730,7 @@ it.each([
   const commands = await loadAllCommands(agentKind, null);
   const selected = commands.find((command) => command.name === leadingSlashInvocation(text)?.name);
   expect(selected).toEqual(official);
-  expect(draft.builtInSkillIntent).toEqual({ name: 'cindy-plugin-creator', commandName: name });
+  expect(draft.builtInSkillIntent).toEqual({ name: 'aibert-plugin-creator', commandName: name });
   expect(rewriteAgentSkillInvocationForDispatch(text, selected)).toBe(`/${runtimeCommandName} settings.ghosts.page.createPrompt`);
   expect(listAgentSkills).toHaveBeenCalledWith(agentKind, expect.not.objectContaining({ workingDir: '/remote/project' }));
   expect(draft.attachments).toEqual([]);

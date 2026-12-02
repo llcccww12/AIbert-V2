@@ -21,8 +21,8 @@ Use Node.js 22.13 or later, the pnpm 11 version specified in the repository, and
 
 [Local development guide](scripts/aibert-dev/README.md)
 
-## License and upstream
+## License
 
-AIbert builds on the open-source Cindy project. See the accompanying license and notice for upstream copyright and third-party attribution.
+See the accompanying license and notice for copyright and third-party attribution.
 
-[LICENSE](LICENSE) · [NOTICE](NOTICE) · [Upstream Cindy](https://github.com/makecindy/cindy)
+[LICENSE](LICENSE) · [NOTICE](NOTICE)

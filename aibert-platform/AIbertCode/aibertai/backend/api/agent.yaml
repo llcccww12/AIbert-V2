@@ -66,16 +66,20 @@ paths:
   /api/public/v1/plugin-object:
     get:
       summary: 下载已授权的桌面插件制品
-      security: []
+      description: 部门插件需要当前 AIbert Bearer 令牌，并重新校验部门成员资格。全公司插件使用短期签名链接。
+      security:
+        - {}
+        - OAuthAccessToken: []
       parameters:
         - {name: plugin, in: query, required: true, schema: {type: string}}
         - {name: sha256, in: query, required: true, schema: {type: string}}
         - {name: exp, in: query, required: true, schema: {type: integer}}
         - {name: sig, in: query, required: true, schema: {type: string}}
-        - {name: kind, in: query, schema: {type: string, enum: [icon]}, description: 省略时下载插件包。}
+        - {name: kind, in: query, schema: {type: string, enum: [icon, department]}, description: 省略时下载全公司插件包。}
         - {name: mime, in: query, schema: {type: string}, description: 图标下载凭证里的图片类型。}
       responses:
         '200': {description: 制品字节。}
+        '401': {description: 下载部门插件时缺少有效的 AIbert 访问令牌。}
         '404': {description: 凭证失效或制品不可用。}
   /api/v1/design-resources/config:
     get:
@@ -1299,48 +1303,6 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/ResourceError404'}
         '503': {$ref: '#/components/responses/EndpointUnavailable'}
-  /oauth/connectors/{id}/callback:
-    get:
-      summary: 处理指定 MCP 的 OAuth 回调
-      description: 校验 MCP id 与 state 绑定、有效期及配置版本，单次消费授权事务并在服务端交换和保存 Token。无需浏览器会话或 Agent Token。
-      security: []
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: state
-        in: query
-        required: true
-        schema:
-          type: string
-      - name: code
-        in: query
-        description: 授权成功时返回的授权码。
-        schema:
-          type: string
-      - name: error
-        in: query
-        description: 授权拒绝或取消时返回的错误码。
-        schema:
-          type: string
-      responses:
-        '200':
-          description: 凭证已保存，浏览器显示授权成功页面。
-          content:
-            text/html:
-              schema:
-                type: string
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
   /api/auth/v1/methods:
     get:
       summary: 读取公开登录方式开关
@@ -1909,312 +1871,6 @@ paths:
           description: 缺少、无效或已过期的 access token
         '500':
           $ref: '#/components/responses/ResourceError500'
-  /mcp/connectors/{id}:
-    parameters:
-    - in: path
-      name: id
-      schema:
-        type: string
-        format: uuid
-      required: true
-    - in: header
-      name: MCP-Protocol-Version
-      description: 后续请求应携带握手协商的版本；未知版本返回 400。
-      schema:
-        type: string
-        enum:
-        - '2024-11-05'
-        - '2025-03-26'
-        - '2025-06-18'
-        - '2025-11-25'
-    post:
-      summary: 调用免认证连接的 MCP 网关
-      description: 仅用于免认证连接，使用全局 mcp:invoke API Key 认证用户并校验连接使用权。集中和独立认证必须改用具体凭证地址，省略凭证返回 400 credential_selection_required。
-        tools/list 和 tools/call 实时发现上游工具，使用上游原始工具名称，并叠加本地工具开关；没有开关记录时默认启用。
-      security:
-      - InvocationKey: []
-      parameters:
-      - in: header
-        name: Idempotency-Key
-        schema:
-          type: string
-          maxLength: 128
-      - in: header
-        name: X-Session-ID
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                jsonrpc:
-                  const: '2.0'
-                id:
-                  type:
-                  - string
-                  - number
-                  description: 请求必须携带，通知省略；原值随响应返回。
-                method:
-                  type: string
-                  examples:
-                  - initialize
-                  - notifications/initialized
-                  - ping
-                  - tools/list
-                  - tools/call
-                params:
-                  type: object
-                  description: tools/call 使用精确工具名称 name 和对象 arguments，保留 _meta 等扩展字段；tools/list 返回完整目录，不接受非空 cursor。
-              required:
-              - jsonrpc
-              - method
-      responses:
-        '200':
-          description: JSON-RPC 结果或协议错误
-          headers:
-            X-Billing-Transaction-ID:
-              schema:
-                type: string
-                format: uuid
-            X-Billing-Status:
-              schema:
-                type: string
-                enum:
-                - pending
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  jsonrpc:
-                    const: '2.0'
-                  id:
-                    type:
-                    - string
-                    - number
-                    - 'null'
-                  result: {}
-                  error:
-                    type: object
-                    properties:
-                      code:
-                        type: integer
-                      message:
-                        type: string
-                      data: {}
-                    required:
-                    - code
-                    - message
-                required:
-                - jsonrpc
-                - id
-        '202':
-          description: 已接收通知，响应体为空
-        '400':
-          description: 请求格式、参数或协议版本不合法
-        '401':
-          description: 调用密钥缺失、失效或没有 mcp:invoke 作用域
-        '402':
-          description: 积分不足
-        '403':
-          description: 请求来源、用户、会话或连接认证不允许调用
-        '404':
-          description: 连接不存在、已禁用或未获授权
-        '409':
-          description: 幂等键或交易状态冲突，不重复执行工具
-          headers:
-            X-Billing-Transaction-ID:
-              schema:
-                type: string
-                format: uuid
-        '413':
-          description: 请求体超过 1 MiB
-        '415':
-          description: 请求类型必须为 application/json
-        '502':
-          description: 上游连接或握手失败
-    get:
-      summary: 此无状态入口不提供 SSE 订阅
-      security:
-      - InvocationKey: []
-      responses:
-        '405':
-          description: 不支持此方法，Allow 为 POST
-        '401':
-          description: 调用密钥无效
-        '403':
-          description: 请求来源不允许
-    delete:
-      summary: 此无状态入口不维护下游 MCP 会话
-      security:
-      - InvocationKey: []
-      responses:
-        '405':
-          description: 不支持此方法，Allow 为 POST
-        '401':
-          description: 调用密钥无效
-        '403':
-          description: 请求来源不允许
-  /mcp/connectors/{id}/credentials/{credential_id}:
-    parameters:
-    - in: path
-      name: id
-      schema:
-        type: string
-        format: uuid
-      required: true
-    - in: header
-      name: MCP-Protocol-Version
-      description: 后续请求应携带握手协商的版本；未知版本返回 400。
-      schema:
-        type: string
-        enum:
-        - '2024-11-05'
-        - '2025-03-26'
-        - '2025-06-18'
-        - '2025-11-25'
-    - name: credential_id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    post:
-      summary: 调用指定凭证的 MCP 网关
-      description: 使用全局 mcp:invoke API Key 认证用户；地址明确指定集中或独立凭证。每次请求校验用户的连接使用权、凭证与连接关系及当前状态，独立凭证必须属于调用用户。撤销的凭证地址不自动切换到新凭证。 tools/list
-        和 tools/call 实时发现上游工具，不读取目录缓存；保留各认证模式的历史工具 ID 和禁用配置，独立认证不新增工具配置，无认证／集中认证叠加本地单价，未配置默认启用。
-      security:
-      - InvocationKey: []
-      parameters:
-      - in: header
-        name: Idempotency-Key
-        schema:
-          type: string
-          maxLength: 128
-      - in: header
-        name: X-Session-ID
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                jsonrpc:
-                  const: '2.0'
-                id:
-                  type:
-                  - string
-                  - number
-                  description: 请求必须携带，通知省略；原值随响应返回。
-                method:
-                  type: string
-                  examples:
-                  - initialize
-                  - notifications/initialized
-                  - ping
-                  - tools/list
-                  - tools/call
-                params:
-                  type: object
-                  description: tools/call 使用精确工具名称 name 和对象 arguments，保留 _meta 等扩展字段；tools/list 返回完整目录，不接受非空 cursor。
-              required:
-              - jsonrpc
-              - method
-      responses:
-        '200':
-          description: JSON-RPC 结果或协议错误
-          headers:
-            X-Billing-Transaction-ID:
-              schema:
-                type: string
-                format: uuid
-            X-Billing-Status:
-              schema:
-                type: string
-                enum:
-                - pending
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  jsonrpc:
-                    const: '2.0'
-                  id:
-                    type:
-                    - string
-                    - number
-                    - 'null'
-                  result: {}
-                  error:
-                    type: object
-                    properties:
-                      code:
-                        type: integer
-                      message:
-                        type: string
-                      data: {}
-                    required:
-                    - code
-                    - message
-                required:
-                - jsonrpc
-                - id
-        '202':
-          description: 已接收通知，响应体为空
-        '400':
-          description: 请求格式、参数或协议版本不合法
-        '401':
-          description: 调用密钥缺失、失效或没有 mcp:invoke 作用域
-        '402':
-          description: 积分不足
-        '403':
-          description: 请求来源、用户、会话或连接认证不允许调用
-        '404':
-          description: 连接不存在、已禁用或未获授权
-        '409':
-          description: 幂等键或交易状态冲突，不重复执行工具
-          headers:
-            X-Billing-Transaction-ID:
-              schema:
-                type: string
-                format: uuid
-        '413':
-          description: 请求体超过 1 MiB
-        '415':
-          description: 请求类型必须为 application/json
-        '502':
-          description: 上游连接或握手失败
-    get:
-      summary: 此无状态入口不提供 SSE 订阅
-      security:
-      - InvocationKey: []
-      responses:
-        '405':
-          description: 不支持此方法，Allow 为 POST
-        '401':
-          description: 调用密钥无效
-        '403':
-          description: 请求来源不允许
-    delete:
-      summary: 此无状态入口不维护下游 MCP 会话
-      security:
-      - InvocationKey: []
-      responses:
-        '405':
-          description: 不支持此方法，Allow 为 POST
-        '401':
-          description: 调用密钥无效
-        '403':
-          description: 请求来源不允许
   /api/v1/groups:
     get:
       summary: 列出或搜索可分享的分组
@@ -2578,82 +2234,6 @@ paths:
           $ref: '#/components/responses/ResourceError400'
         '401':
           $ref: '#/components/responses/ResourceError401'
-  /api/v1/connectors/tags:
-    get:
-      summary: 列出当前用户可用连接器配置的标签
-      responses:
-        '200':
-          description: 去重后的标签列表。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentTagsResponse'
-  /api/v1/connectors:
-    get:
-      summary: 读取 Agent 连接器
-      description: 只返回连接及凭证元数据，保留空 tools 数组及对应 tools_version（独立认证在内嵌凭证下返回），不发起远端工具查询（含内置知识库）；ETag 不随远端工具变化。每次请求重新检查当前用户身份和资源权限。
-      parameters:
-      - $ref: '#/components/parameters/IfNoneMatch'
-      - $ref: '#/components/parameters/AgentSearch'
-      - $ref: '#/components/parameters/AgentOwner'
-      - $ref: '#/components/parameters/AgentTagID'
-      - $ref: '#/components/parameters/AgentTagIDs'
-      - $ref: '#/components/parameters/AgentPage'
-      - $ref: '#/components/parameters/AgentPageSize'
-      responses:
-        '200':
-          description: 连接器数据，不包含服务端密钥。
-          headers:
-            ETag:
-              $ref: '#/components/headers/ETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AgentConnectorsResponse'
-        '304':
-          $ref: '#/components/responses/NotModified'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '500':
-          $ref: '#/components/responses/InternalError'
-    post:
-      summary: 创建当前用户的个人 Connector
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              allOf:
-              - $ref: '#/components/schemas/UserConnectorInput'
-              required:
-              - name
-              - url
-              - authorization_mode
-      responses:
-        '201':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConnectorResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-      description: 直接配置 Connector 地址、认证方式和 OAuth 应用，不使用 Provider。个人连接仅支持 none / independent，凭证通过独立接口管理。
   /api/v1/api-keys:
     get:
       summary: 查询当前用户的调用密钥
@@ -2720,108 +2300,13 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
-  /api/v1/connectors/{id}/icon:
-    get:
-      summary: 按用户权限读取连接图标
-      responses:
-        '200':
-          description: 按用户权限读取连接图标
-          content:
-            image/png:
-              schema:
-                type: string
-                format: binary
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-    put:
-      summary: 上传连接图标
-      responses:
-        '200':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConnectorResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters:
-      - name: If-Match
-        in: header
-        required: true
-        description: 上次读取返回的 ETag，例如 "1"。
-        schema:
-          type: string
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                icon:
-                  type: string
-                  format: binary
-                  description: PNG/JPEG，最多 1 MiB，最多 4096×4096。
-              required:
-              - icon
-      description: 系统连接由管理员维护，个人连接由所有者维护；携带连接 If-Match。
   /api/v1/resources/resolve:
     post:
-      summary: 解析专家、规则、技能与连接绑定
-      description: 返回兼容旧客户端的 tools 和 tools_version，工具定义实时获取；沿用 REST 工具接口的权限、历史开关和单价规则。服务端应用专家工具允许／拒绝规则，拒绝规则优先。远端工具查询故障记录日志，对应连接标记 connection_status=error 并返回空 tools，不阻断资源解析，也不回退旧目录；权限、数据库错误及请求取消仍返回错误。
+      summary: 解析已授权技能和内置知识库工具
+      description: 返回请求中可访问的技能与内置知识库工具定义。平台托管连接器不再参与资源解析。
       responses:
         '200':
-          description: 解析专家、规则、技能与连接绑定
+          description: 当前用户可访问的技能和内置知识库工具
           content:
             application/json:
               schema:
@@ -2850,165 +2335,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ResolveResources'
-  /api/v1/connectors/{id}/test:
-    post:
-      summary: 执行真实 MCP 握手与全量工具发现
-      description: 独立认证必须使用包含 credential_id 的接口，否则返回 400 credential_selection_required。连接级工具适用于 none / centralized；集中测试仅限管理员。
-      responses:
-        '200':
-          description: 执行真实 MCP 握手与全量工具发现
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  connection_status:
-                    type: string
-                  tool_count:
-                    type: integer
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-  /api/v1/connectors/{id}/tools:
-    get:
-      summary: 实时读取认证上下文的工具目录
-      description: 每次请求远端 MCP 获取完整工具定义，失败直接返回错误，不回退数据库目录。无认证／集中认证叠加本地开关和单价，未配置时默认启用、单价为零；独立认证保留历史工具 ID 和启停配置，但不新增配置且单价固定为零。响应为 private, no-store。独立认证必须使用明确指定 credential_id 的接口，否则返回 400 credential_selection_required；始终校验连接和凭证的访问权限。
-      responses:
-        '200':
-          description: 读取认证上下文的工具目录
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/MCPTool'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-  /api/v1/connectors/{id}/oauth/authorizations:
-    parameters:
-    - name: id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    post:
-      summary: 添加命名 OAuth 凭证，每次成功新建
-      responses:
-        '200':
-          description: 成功；不返回凭证秘密。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OAuthAuthorization'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AuthorizationName'
-  /api/v1/connector-authorizations/{id}:
-    get:
-      summary: 查询本人发起的授权事务状态
-      description: 保存凭证后自动测试连接并发现工具，测试尝试完成后返回 succeeded 和 credential_id；测试失败不影响授权成功，结果记录在凭证测试状态中。
-      responses:
-        '200':
-          description: 查询本人发起的授权事务状态
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthorizationStatus'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
   /api/v1/skills/{id}/package:
     get:
       summary: 按当前权限下载技能包
@@ -3184,127 +2510,6 @@ paths:
           $ref: '#/components/responses/ResourceError428'
         '500':
           $ref: '#/components/responses/ResourceError500'
-  /api/v1/connectors/desktop-import/{key}:
-    put:
-      summary: 一次性导入当前用户的旧本机连接器
-      description: 同一用户重复提交相同导入标识时返回已有记录，保留后续对该记录的编辑。
-      parameters:
-        - name: key
-          in: path
-          required: true
-          schema:
-            type: string
-            pattern: '^[0-9a-f]{64}$'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              allOf:
-              - $ref: '#/components/schemas/UserConnectorInput'
-              - type: object
-                properties:
-                  http_headers:
-                    type: object
-                    additionalProperties:
-                      type: string
-                    description: 导入当前账号的 Header 凭证。响应仅返回凭证元数据。
-      responses:
-        '200':
-          description: 导入后的个人资源详情。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConnectorResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-  /api/v1/connectors/{id}:
-    get:
-      summary: 读取自己的个人 Connector
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      responses:
-        '200':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConnectorResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-    put:
-      summary: 编辑自己的个人 Connector
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      - $ref: '#/components/parameters/IfMatch'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserConnectorInput'
-      responses:
-        '200':
-          description: 资源详情；仅资源所有者可编辑。
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-            Cache-Control:
-              $ref: '#/components/headers/CacheControl'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConnectorResource'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-      description: 直接编辑连接，携带连接 If-Match。关键配置变更递增 config_revision 并使旧凭证、目录和授权事务失效；Client Secret 轮换不使既有 Token 失效。
-    delete:
-      summary: 删除自己的个人 Connector
-      parameters:
-      - $ref: '#/components/parameters/ResourceID'
-      - $ref: '#/components/parameters/IfMatch'
-      responses:
-        '204':
-          description: 资源已软删除，相关分享同步清理。
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
   /api/v1/skills/{id}/manifest:
     get:
       summary: 读取自己的个人技能正文
@@ -3328,6 +2533,57 @@ paths:
           $ref: '#/components/responses/ResourceError401'
         '404':
           $ref: '#/components/responses/ResourceError404'
+        '500':
+          $ref: '#/components/responses/ResourceError500'
+        '502':
+          $ref: '#/components/responses/ResourceError502'
+  /api/v1/skills/{id}/preview:
+    get:
+      summary: 浏览当前用户获授权的技能包
+      description: 不传 path 时列出包内文件及相对路径。传入 path 时读取单个 UTF-8 文本文件，最多 256 KiB。返回内容仅用于预览。
+      parameters:
+      - $ref: '#/components/parameters/ResourceID'
+      - name: version
+        in: query
+        schema: {type: string}
+        description: 当前打开的技能修订号。
+      - name: path
+        in: query
+        schema: {type: string}
+        description: 相对于技能包根目录的文件路径。
+      responses:
+        '200':
+          description: 当前修订的包内文件清单或单个文本文件。
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - type: object
+                  required: [slug, version, files]
+                  properties:
+                    slug: {type: string, format: uuid}
+                    version: {type: string}
+                    files:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/SkillPreviewFile'
+                - allOf:
+                  - $ref: '#/components/schemas/SkillPreviewFile'
+                  - type: object
+                    required: [content]
+                    properties:
+                      content: {type: string}
+        '400':
+          $ref: '#/components/responses/ResourceError400'
+        '401':
+          $ref: '#/components/responses/ResourceError401'
+        '404':
+          $ref: '#/components/responses/ResourceError404'
+        '412':
+          $ref: '#/components/responses/ResourceError412'
         '500':
           $ref: '#/components/responses/ResourceError500'
         '502':
@@ -3359,347 +2615,6 @@ paths:
           $ref: '#/components/responses/ResourceError500'
         '502':
           $ref: '#/components/responses/ResourceError502'
-  /api/v1/connectors/{id}/credentials:
-    parameters:
-    - name: id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    get:
-      summary: 列出当前用户的独立凭证
-      responses:
-        '200':
-          description: 成功；不返回凭证秘密。
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/ConnectorCredential'
-                required:
-                - items
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-    post:
-      summary: 新增 HTTP Header 凭证并自动测试连接
-      description: 保存后由服务端自动发现工具并返回最新测试状态；测试失败仍保留凭证，可通过测试接口重试。
-      responses:
-        '201':
-          description: 成功；不返回凭证秘密。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConnectorCredential'
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CredentialInput'
-  /api/v1/connectors/{id}/credentials/{credential_id}:
-    parameters:
-    - name: id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    - name: credential_id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    get:
-      summary: 读取指定凭证元数据及 ETag
-      responses:
-        '200':
-          description: 成功；不返回凭证秘密。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConnectorCredential'
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-    patch:
-      summary: 改名或整组替换 Header
-      description: 替换 Header 后自动测试连接与工具发现，不保存工具目录；仅改名不触发测试。
-      responses:
-        '200':
-          description: 成功；不返回凭证秘密。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConnectorCredential'
-          headers:
-            ETag:
-              $ref: '#/components/headers/RevisionETag'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CredentialPatch'
-      parameters:
-      - name: If-Match
-        in: header
-        required: true
-        schema:
-          type: string
-        description: 当前凭证 revision 的带双引号 ETag；冲突返回 412 revision_conflict。
-    delete:
-      summary: 本地撤销指定凭证并失效其工具目录
-      responses:
-        '204':
-          description: 操作成功。
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters:
-      - name: If-Match
-        in: header
-        required: true
-        schema:
-          type: string
-        description: 当前凭证 revision 的带双引号 ETag；冲突返回 412 revision_conflict。
-  /api/v1/connectors/{id}/credentials/{credential_id}/oauth/authorizations:
-    parameters:
-    - name: id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    - name: credential_id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    post:
-      summary: 重新授权指定凭证，成功后保持 ID 并失效原目录
-      responses:
-        '200':
-          description: 成功；不返回凭证秘密。
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OAuthAuthorization'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters:
-      - name: If-Match
-        in: header
-        required: true
-        schema:
-          type: string
-        description: 当前凭证 revision 的带双引号 ETag；冲突返回 412 revision_conflict。
-  /api/v1/connectors/{id}/credentials/{credential_id}/test:
-    post:
-      summary: 执行真实 MCP 握手与全量工具发现
-      description: 操作明确指定的凭证上下文；校验连接、凭证、当前用户和配置版本。管理端工具只读上下文允许查看系统连接用户工具，不能代用户测试。
-      responses:
-        '200':
-          description: 执行真实 MCP 握手与全量工具发现
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  connection_status:
-                    type: string
-                  tool_count:
-                    type: integer
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters: []
-    parameters:
-    - name: id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    - name: credential_id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-  /api/v1/connectors/{id}/credentials/{credential_id}/tools:
-    get:
-      summary: 实时读取认证上下文的工具目录
-      description: 每次请求远端 MCP 获取完整工具定义，失败直接返回错误，不回退数据库目录。无认证／集中认证叠加本地开关和单价，未配置时默认启用、单价为零；独立认证保留历史工具 ID 和启停配置，但不新增配置且单价固定为零。响应为 private, no-store。独立认证必须使用明确指定 credential_id 的接口，否则返回 400 credential_selection_required；始终校验连接和凭证的访问权限。
-      responses:
-        '200':
-          description: 读取认证上下文的工具目录
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/MCPTool'
-        '400':
-          $ref: '#/components/responses/ResourceError400'
-        '401':
-          $ref: '#/components/responses/ResourceError401'
-        '403':
-          $ref: '#/components/responses/ResourceError403'
-        '404':
-          $ref: '#/components/responses/ResourceError404'
-        '409':
-          $ref: '#/components/responses/ResourceError409'
-        '412':
-          $ref: '#/components/responses/ResourceError412'
-        '428':
-          $ref: '#/components/responses/ResourceError428'
-        '500':
-          $ref: '#/components/responses/ResourceError500'
-        '502':
-          $ref: '#/components/responses/ResourceError502'
-      parameters: []
-    parameters:
-    - name: id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    - name: credential_id
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
   /v1/images/inputs:
     post:
       summary: 上传当前用户的生图参考图片
@@ -4883,6 +3798,14 @@ components:
       required:
       - name
       description: 仅声明的字段可由当前用户写入；归属、启用状态、授权和其他服务端字段忽略。
+    SkillPreviewFile:
+      type: object
+      required: [path, size, language, truncated]
+      properties:
+        path: {type: string}
+        size: {type: integer, format: int64}
+        language: {type: string}
+        truncated: {type: boolean}
     UserSkillManifest:
       type: object
       required:
@@ -6368,13 +5291,8 @@ components:
           items:
             type: string
             format: uuid
-        connector_bindings:
-          type: object
-          additionalProperties:
-            type: string
-            format: uuid
-          description: 本次已选择的独立 Connector ID 到凭证 ID；不会隐式选择连接。无绑定时恰好一个有效凭证才自动选择，多份返回 credential_selection_required。
         connector_ids:
+          description: 可选的内置知识库标识。
           type: array
           items:
             type: string

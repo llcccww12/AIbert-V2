@@ -7,9 +7,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES } from '@aibert/plugin-protocol';
 
 const fetchMock = vi.hoisted(() => vi.fn());
-const host = vi.hoisted(() => ({ packaged: false, endpoint: 'http://127.0.0.1:43340' }));
+const host = vi.hoisted(() => ({ packaged: false, privateMarket: false, endpoint: 'http://127.0.0.1:43340' }));
 vi.mock('electron', () => ({ app: { get isPackaged() { return host.packaged; } } }));
 vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: () => host.endpoint }));
+vi.mock('../endpoint.js', () => ({
+  get privatePluginMarket() { return host.privateMarket; },
+  getPluginMarketBaseUrl: () => host.endpoint,
+}));
+vi.mock('../../albertApiClient.js', () => ({
+  getAlbertApiSession: async () => ({
+    origin: host.endpoint,
+    authorize(headers: HeadersInit) {
+      const result = new Headers(headers);
+      result.set('Authorization', 'Bearer private-test-grant');
+      return result;
+    },
+  }),
+}));
 vi.mock('../../downloader/http', () => ({ requestResponse: fetchMock }));
 // Exercise the real retry controller and attempt limits without waiting for network backoff.
 vi.mock('../../downloader/retry', async (importOriginal) => {
@@ -43,7 +57,7 @@ async function settle(result: Promise<unknown>): Promise<void> {
 
 const files: string[] = [];
 beforeEach(() => {
-  host.packaged = false; host.endpoint = 'http://127.0.0.1:43340';
+  host.packaged = false; host.privateMarket = false; host.endpoint = 'http://127.0.0.1:43340';
   // Keep the real scheduler, transport and disk writes; own cancellation at the test boundary.
   vi.spyOn(downloader, 'download').mockImplementation(options => {
     const controller = new AbortController(); controllers.push(controller);
@@ -83,6 +97,45 @@ function expected(bytes: Buffer) {
 }
 
 describe('downloadVerifiedPlugin', () => {
+  // Unit: department object bytes need a grant on the exact signed-in origin.
+  // The real downloader must refuse a different origin before sending headers.
+  it('authenticates department downloads on the signed-in origin only', async () => {
+    host.privateMarket = true;
+    host.endpoint = 'https://private.example.test';
+    const bytes = Buffer.from('department package');
+    const path = '/api/public/v1/plugin-object?kind=department';
+    const file = target();
+    fetchMock.mockResolvedValue(new Response(bytes));
+    await downloadVerifiedPlugin(host.endpoint + path, expected(bytes), file);
+    expect(new Headers(fetchMock.mock.calls[0]?.[1].headers).get('Authorization')).toBe('Bearer private-test-grant');
+    expect(fs.readFileSync(file)).toEqual(bytes);
+    fetchMock.mockClear();
+    await expect(downloadVerifiedPlugin('https://elsewhere.example.test' + path, expected(bytes), target()))
+      .rejects.toMatchObject({ code: 'GHOST_DOWNLOAD_FAILED' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  // Unit: the isolated desktop package must support the same loopback
+  // authorization flow as development, without opening HTTP on release builds.
+  it('uses the signed-in loopback origin in a packaged isolated preview', async () => {
+    host.privateMarket = true;
+    host.packaged = true;
+    host.endpoint = 'http://aibert.localhost:15183';
+    const url = host.endpoint + '/api/public/v1/plugin-object?kind=department';
+    const bytes = Buffer.from('isolated department package');
+    await expect(downloadVerifiedPlugin(url, expected(bytes), target()))
+      .rejects.toMatchObject({ code: 'GHOST_DOWNLOAD_FAILED' });
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.stubGlobal('__AIBERT_DESKTOP_ISOLATED_RELEASE__', true);
+    try {
+      fetchMock.mockResolvedValue(new Response(bytes));
+      const file = target();
+      await downloadVerifiedPlugin(url, expected(bytes), file);
+      expect(fs.readFileSync(file)).toEqual(bytes);
+      expect(new Headers(fetchMock.mock.calls[0]?.[1].headers).get('Authorization')).toBe('Bearer private-test-grant');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it('downloads the exact local development object and still verifies its bytes', async () => {
     const bytes = Buffer.from('local fixture');
     fetchMock.mockResolvedValue(new Response(bytes));

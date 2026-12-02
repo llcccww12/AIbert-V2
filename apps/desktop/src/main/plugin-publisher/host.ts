@@ -17,6 +17,7 @@ import { isReservedConnectionPluginSlug } from '../plugin-runtime/connectionAudi
 import { createLogger } from '../logger.js';
 import { onQuit } from '../lifecycle.js';
 import { PluginMarketApi } from '../plugin-market/api.js';
+import { privatePluginMarket } from '../plugin-market/endpoint.js';
 import { PluginPublisherApi } from './api.js';
 import { PluginPublisherConfirmBridge } from './confirmBridge.js';
 import {
@@ -51,6 +52,7 @@ function publisherIdentityContextKey(): string | null {
 }
 
 export function currentPublisherIdentity(): PluginPublisherIdentity | null {
+  if (privatePluginMarket) return null;
   const state = getAuthState();
   const user = state.isAuthenticated ? state.user : null;
   if (!user || user.membershipKind !== 'org') return null;

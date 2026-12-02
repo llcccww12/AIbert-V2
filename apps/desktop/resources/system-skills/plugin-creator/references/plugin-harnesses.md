@@ -1,10 +1,10 @@
 ## 4.6.4 提供任务执行引擎(harnesses)
 
 插件可以把一个支持 [Agent Client Protocol](https://agentclientprotocol.com)(ACP)的外部 Agent
-(如本机安装的某个 CLI)提供给 Cindy,作为任务的「执行引擎」。Cindy 用统一的 ACP 引擎驱动它:
+(如本机安装的某个 CLI)提供给 AIbert,作为任务的「执行引擎」。AIbert 用统一的 ACP 引擎驱动它:
 发送、停止、工具确认、模型切换都走 ACP,不为某个具体 CLI 写特例。
 
-Cindy **只启动你包里声明过的 JS 入口**,不执行你提供的命令;入口自己找到并启动外部 Agent,
+AIbert **只启动你包里声明过的 JS 入口**,不执行你提供的命令;入口自己找到并启动外部 Agent,
 把字节原样转发。
 
 ### 声明
@@ -37,13 +37,13 @@ Cindy **只启动你包里声明过的 JS 入口**,不执行你提供的命令;�
 | `entry` | `node.entries` 里的一项 |
 | `locales` | 可选,按语言给 `name` / `description`;找不到时用同语言其它地区,再回到默认文案 |
 
-最多 4 项。旧版 Cindy 把整个字段当未知字段保留,不拒装也不生效。
+最多 4 项。旧版 AIbert 把整个字段当未知字段保留,不拒装也不生效。
 
 ### 安装确认
 
 安装确认单列一项「提供执行引擎:<名称>」,说明引擎可以在用户的任务里读写工作目录、执行命令,并使用与
-内置 Pi 相同范围的 Cindy 工具。更新时新增引擎、改名或换 `id` 都算权限变多,需要用户再次确认。
-在 Cindy 认识此字段之前就已安装的版本不会自动生效,下一次更新时作为新增权限确认。
+内置 Pi 相同范围的 AIbert 工具。更新时新增引擎、改名或换 `id` 都算权限变多,需要用户再次确认。
+在 AIbert 认识此字段之前就已安装的版本不会自动生效,下一次更新时作为新增权限确认。
 
 ### 发布可用状态
 
@@ -71,64 +71,64 @@ await fetch('/harnesses', {
 | `reason` | 可选,小写字母、数字、`-` 的短标识,如 `not-installed` |
 | `message` | 可选,最长 200 的纯文本,不可用时作为提示原样显示 |
 | `version` | 可选,最长 64,检测到的外部 Agent 版本 |
-| `modes` | 可选,Agent 自己的工作模式,用 Cindy 权限档 id:`default` / `acceptEdits` / `auto` / `plan`,按 Agent 的顺序;`defaultMode` 是 Agent 启动时所在的模式。对 ACP 引擎,取它 `mode` 配置项里能对上这些 id 的取值(`accept-edits` 对应 `acceptEdits`) |
-| `models` | 可选,这个引擎的模型列表,最多 200 个:`[{ id, name, description?, group?, efforts?, defaultEffort? }]`。`id` 最长 256、必须是引擎自己在任务里切换模型时接受的取值(ACP 的 `model` 配置项取值);`name` / `description` / `group` 最长 200 的纯文本;`id` 不能重复。`efforts` 是这个模型可选的思考深度,用 Cindy 的档位 id(`minimal` / `low` / `medium` / `high` / `xhigh` / `max`),`defaultEffort` 是引擎不指定时用的那一档 |
+| `modes` | 可选,Agent 自己的工作模式,用 AIbert 权限档 id:`default` / `acceptEdits` / `auto` / `plan`,按 Agent 的顺序;`defaultMode` 是 Agent 启动时所在的模式。对 ACP 引擎,取它 `mode` 配置项里能对上这些 id 的取值(`accept-edits` 对应 `acceptEdits`) |
+| `models` | 可选,这个引擎的模型列表,最多 200 个:`[{ id, name, description?, group?, efforts?, defaultEffort? }]`。`id` 最长 256、必须是引擎自己在任务里切换模型时接受的取值(ACP 的 `model` 配置项取值);`name` / `description` / `group` 最长 200 的纯文本;`id` 不能重复。`efforts` 是这个模型可选的思考深度,用 AIbert 的档位 id(`minimal` / `low` / `medium` / `high` / `xhigh` / `max`),`defaultEffort` 是引擎不指定时用的那一档 |
 
 只接受这些元数据,其它字段丢弃,不能借它传命令。`GET /harnesses` 读回当前状态。格式错误或写了
 未声明的 `id` 返回 400,`error` 说明原因,原状态不变;清单没声明 `harnesses` 时返回 403。
 从没发布过的引擎按「未知」处理:允许尝试启动,失败时显示入口进程的报错。
 
-Cindy 存下最新状态,显示引擎列表时只读这份记录,**不调用插件**。卸载时一起删除;停用时保留但不显示。
-旧版 Cindy 没有这个端点(404),插件应按「不支持」处理。
+AIbert 存下最新状态,显示引擎列表时只读这份记录,**不调用插件**。卸载时一起删除;停用时保留但不显示。
+旧版 AIbert 没有这个端点(404),插件应按「不支持」处理。
 
 **模型列表**:和普通供应商一样,模型由来源自己提供。发布了 `models` 时,模型选择器按它列出这个引擎的
 模型;没发布时,列出引擎上一次跑任务时自己报告的模型(之前只有「默认模型」)。怎么拿到模型由插件决定,
-例如向外部 Agent 读取它的模型配置。**刷新**也和普通供应商同一时机:用户打开模型选择器时,Cindy 给提供
+例如向外部 Agent 读取它的模型配置。**刷新**也和普通供应商同一时机:用户打开模型选择器时,AIbert 给提供
 引擎的插件的逻辑页发一条 `{ type: 'harnesses-refresh-requested' }`(经 `cindy.onHostMessage`),同一个
 插件 10 分钟内最多一次;插件收到后重新检测并 `PUT /harnesses` 即可,不需要回复。
 
 **思考深度**:模型带上 `efforts` 后,模型选择器在这一行末尾显示档位,配置浮层里用和内置模型一样的滑杆
 选择;新建任务和任务里切换都会把选中的档位交给引擎。对 ACP 引擎,档位就是它 `thought_level` 配置项里
-与 Cindy 档位 id 相同的取值(例如 `low` / `high` / `max`),Cindy 用这个值去切换,其它取值(例如 `off`)
+与 AIbert 档位 id 相同的取值(例如 `low` / `high` / `max`),AIbert 用这个值去切换,其它取值(例如 `off`)
 没有对应档位、不要上报。ACP 只公布当前模型的 `thought_level`,要列出每个模型的档位,可以在插件自己的
 探测会话里逐个切换模型读取(不发提示,不会调用模型)。不认识的档位 id 会被跳过;不发 `efforts` 的模型
 没有可选档位。
 
-**工作模式**:发布了 `modes` 时,输入框的权限菜单列出这些模式,末尾固定是 Cindy 的「全部允许」;没发布时是
-「逐项确认 / 全部允许」。用户切换模式时 Cindy 让 Agent 切到对应模式(ACP 的 `mode` 配置项)。在 `auto` 档
-（非计划模式）,Agent 的 `session/request_permission` 与 Cindy 宿主侧权限复核会走 Cindy 统一自动审批:可放行的操作
+**工作模式**:发布了 `modes` 时,输入框的权限菜单列出这些模式,末尾固定是 AIbert 的「全部允许」;没发布时是
+「逐项确认 / 全部允许」。用户切换模式时 AIbert 让 Agent 切到对应模式(ACP 的 `mode` 配置项)。在 `auto` 档
+（非计划模式）,Agent 的 `session/request_permission` 与 AIbert 宿主侧权限复核会走 AIbert 统一自动审批:可放行的操作
 自动同意,需要用户决定或自动审批不可用时再请用户确认。其他非「全部允许」档位的普通权限请求由用户逐个确认;
-普通会话中已挂载的第一方 MCP 工具在这些档位仍遵循 Cindy 的工具审批策略,其中允许自动批准的调用可直接同意。
+普通会话中已挂载的第一方 MCP 工具在这些档位仍遵循 AIbert 的工具审批策略,其中允许自动批准的调用可直接同意。
 
 **插话**:ACP v1 每个会话同一时间只跑一个 prompt,没有「往正在跑的这一轮里补一句」的方法。Agent 支持生态里通行的
 `_session/steering` 扩展(claude-agent-acp、codex-acp 等已实现)时,在 `initialize` 结果的**顶层** `_meta` 里声明
-`{ "steering": { "supported": true } }`,用户就能在任务运行中插话:Cindy 发请求
+`{ "steering": { "supported": true } }`,用户就能在任务运行中插话:AIbert 发请求
 `_session/steering`,参数 `{ sessionId, prompt: ContentBlock[], _meta: { steering: { idleBehavior: "promptRequired" } } }`,
 Agent 可返回以下结局:
 
 - `{ "outcome": "injected" }`:已注入当前这一轮,插话之后的回复继续走这一轮的 `session/update`,这一轮的 `session/prompt` 等插话工作做完再返回;
-- `{ "outcome": "queued" }`:当前轮无法中段注入、已由引擎内部排队受理,Cindy 按已受理处理且不提前截断当前回复段;
-- `{ "outcome": "promptRequired", "reason": "noRunningTurn" }`:当前轮已经结束,请不要自己开新一轮,Cindy 会把这条消息作为下一轮发送;
-- `{ "outcome": "startedNewTurn" }`:不认识 `idleBehavior` 的旧适配器自己开了一轮,Cindy 按受理处理并按回合外工作显示。
+- `{ "outcome": "queued" }`:当前轮无法中段注入、已由引擎内部排队受理,AIbert 按已受理处理且不提前截断当前回复段;
+- `{ "outcome": "promptRequired", "reason": "noRunningTurn" }`:当前轮已经结束,请不要自己开新一轮,AIbert 会把这条消息作为下一轮发送;
+- `{ "outcome": "startedNewTurn" }`:不认识 `idleBehavior` 的旧适配器自己开了一轮,AIbert 按受理处理并按回合外工作显示。
 
-如果 Agent 声明了支持却实际返回 JSON-RPC `method not found` (`-32601`),Cindy 会立即在本会话撤回插话能力并同步给控制端与手机端,后续输入改为排队。没有声明支持时,桌面与手机界面会自动隐藏插话入口,将输入改为「这一轮结束后发送」排队。
+如果 Agent 声明了支持却实际返回 JSON-RPC `method not found` (`-32601`),AIbert 会立即在本会话撤回插话能力并同步给控制端与手机端,后续输入改为排队。没有声明支持时,桌面与手机界面会自动隐藏插话入口,将输入改为「这一轮结束后发送」排队。
 
 入口原样转发字节时什么都不用做,外部 Agent 自己声明、自己处理。入口会改写 `initialize` 回包时要保留 `_meta.steering`;
-外部 Agent 本身不支持时,不要替它声明,否则 Cindy 会把插话发给它而收不到有效结局。
+外部 Agent 本身不支持时,不要替它声明,否则 AIbert 会把插话发给它而收不到有效结局。
 
 **提问卡片、计划更新、分叉／回退／压缩与协同**:
 
-- **提问卡片（`elicitation/create`）**:外部 Agent 支持 ACP Form Elicitation 时,发起 `elicitation/create` 请求(JSON Schema 表单),Cindy 会渲染为原生提问卡并把用户回答编码回 `{ action: "accept" | "decline" | "cancel", content? }`。当某个选择字段 `k` 同时附带一个可选纯文本字段 `${k}_other` 时,Cindy 会自动把两者折叠为「单选／多选 + 内置自填框」,不会拆成两步表单。
-- **计划更新**:通过 ACP `plan` 更新通知上报的步骤清单会自动渲染在 Cindy 的任务计划视图里。
-- **分叉、回退、压缩与 Orca 协同**:本机插件引擎任务支持分叉、编辑／回退、手动压缩、侧聊、Worktree、定时任务(含本机与同账号远程/分享、以及绑定任务临时切换),以及作为 Orca Lead 或本机 Orca Worker 运行。外部 Agent 无需额外实现分叉或回退原语时,由 Cindy 通过交接与文件恢复点模拟。
+- **提问卡片（`elicitation/create`）**:外部 Agent 支持 ACP Form Elicitation 时,发起 `elicitation/create` 请求(JSON Schema 表单),AIbert 会渲染为原生提问卡并把用户回答编码回 `{ action: "accept" | "decline" | "cancel", content? }`。当某个选择字段 `k` 同时附带一个可选纯文本字段 `${k}_other` 时,AIbert 会自动把两者折叠为「单选／多选 + 内置自填框」,不会拆成两步表单。
+- **计划更新**:通过 ACP `plan` 更新通知上报的步骤清单会自动渲染在 AIbert 的任务计划视图里。
+- **分叉、回退、压缩与 Orca 协同**:本机插件引擎任务支持分叉、编辑／回退、手动压缩、侧聊、Worktree、定时任务(含本机与同账号远程/分享、以及绑定任务临时切换),以及作为 Orca Lead 或本机 Orca Worker 运行。外部 Agent 无需额外实现分叉或回退原语时,由 AIbert 通过交接与文件恢复点模拟。
 
 **聊天里的每轮权限闸**:用户把任务接到飞书、微信等聊天后,群聊、访客和个人微信发来的消息带一条「这一轮哪些操作必须先让
-用户确认」的规则,内置引擎在执行每个工具前检查它。插件引擎要让 Cindy 看到这一轮的每一次工具调用,才能执行这条规则。
+用户确认」的规则,内置引擎在执行每个工具前检查它。插件引擎要让 AIbert 看到这一轮的每一次工具调用,才能执行这条规则。
 Agent(或入口)能做到时,在 `initialize` 结果的**顶层** `_meta` 里声明 `{ "permissionGate": { "supported": true } }`。
 声明支持后，每条 `session/prompt` 的 `_meta.permissionGate` 都带 `turnId`。受限轮次另外带
 `scope: "all-tool-calls"`，Agent 在这轮及其后台工作中执行任何工具前都发 `session/request_permission`。
 所有审批请求都要在顶层 `_meta.permissionGate.turnId` 原样回传发起这项工作的轮次 ID。新一轮开始后，
-旧轮次的审批请求会拒绝。Agent 自己原本无需询问的调用可同时带 `routine: true`。Cindy 能识别操作和输入且
+旧轮次的审批请求会拒绝。Agent 自己原本无需询问的调用可同时带 `routine: true`。AIbert 能识别操作和输入且
 渠道规则允许时会直接同意读取和搜索，其余请求走审批。只允许文字回复的轮次拒绝全部工具请求。
 
 `toolCall.kind` 照 ACP 填写(`read`、`edit`、`delete`、`execute` 等),执行命令时把命令放在 `rawInput.command`:聊天的安全
@@ -137,17 +137,17 @@ Agent(或入口)能做到时,在 `initialize` 结果的**顶层** `_meta` 里声
 
 ### 入口进程
 
-用户在任务里选了你的引擎后,Cindy 以插件 Node 运行时的「原样 stdio」模式启动 `entry`(与
-[§4.12.4 childSpawn](plugin-node-worker.md#4124-宿主代启子进程childspawn) 同一通道,但由 Cindy 发起,
+用户在任务里选了你的引擎后,AIbert 以插件 Node 运行时的「原样 stdio」模式启动 `entry`(与
+[§4.12.4 childSpawn](plugin-node-worker.md#4124-宿主代启子进程childspawn) 同一通道,但由 AIbert 发起,
 不需要声明 `childSpawn`)。一个任务一个进程:
 
 - 工作目录是系统临时目录,环境与插件 Node 进程相同：默认保留原有基础环境；声明
   `node.inheritEnv: true` 时全量继承执行宿主已有环境，可能包含密钥，见
   [§4.12 继承宿主环境](plugin-node-worker.md#继承宿主环境);
 - `process.stdin` / `process.stdout` 只承载 ACP JSON-RPC,每条消息一行;日志写 `process.stderr`,
-  Cindy 截断后写入插件日志；开启 `node.inheritEnv` 时只记录 `[REDACTED]`，不落原始 stderr;
+  AIbert 截断后写入插件日志；开启 `node.inheritEnv` 时只记录 `[REDACTED]`，不落原始 stderr;
 - 入口退出就是 Agent 退出;外部 Agent 退出时入口也要退出;
-- 插件停用、更新、卸载前,Cindy 先结束这些进程。
+- 插件停用、更新、卸载前,AIbert 先结束这些进程。
 
 一个最小的转发入口(参数是常量,不拼接用户输入):
 
@@ -169,8 +169,8 @@ npm 的 `.cmd` 启动器，从可信的安装目录定位该包声明的 JavaScr
 
 ### 接收用户的自定义提示词
 
-Cindy 不把自己的系统提示词交给插件引擎，但会按 ACP 标准字段 `systemPrompt` 交出用户在「个性化 → 自定义提示词」
-里写的指令。入口在 `initialize` 回包里声明 `agentCapabilities.sessionCapabilities.systemPrompt: {}` 后，Cindy 在
+AIbert 不把自己的系统提示词交给插件引擎，但会按 ACP 标准字段 `systemPrompt` 交出用户在「个性化 → 自定义提示词」
+里写的指令。入口在 `initialize` 回包里声明 `agentCapabilities.sessionCapabilities.systemPrompt: {}` 后，AIbert 在
 `session/new`、`session/load`、`session/resume` 里带上 `systemPrompt: { mode: "append", content: [{ type: "text", text }] }`；
 没有声明就不发。
 
@@ -185,11 +185,11 @@ Cindy 不把自己的系统提示词交给插件引擎，但会按 ACP 标准字
 
 用户可以在自己账号的另一台电脑上新建任务，也可以把引擎分享给好友——对方无需安装插件或 CLI，就能让
 Agent 在装了插件的这台电脑上运行：用这台的程序、登录和额度，项目文件与命令仍在任务所在的那台电脑。这类任务里，
-Agent 自带的读写文件、执行命令的工具只能碰到 Agent 所在的电脑，而项目不在这里，所以必须关掉，改用 Cindy 经 MCP 提供的工具。
+Agent 自带的读写文件、执行命令的工具只能碰到 Agent 所在的电脑，而项目不在这里，所以必须关掉，改用 AIbert 经 MCP 提供的工具。
 
 支持同账号远程调用的引擎，在 `PUT /harnesses` 对应条目设置 `remoteWorkspace: true`(只在 `available: true` 时有效)。
 不设置时，这个引擎只能运行本机任务。用户还要在插件设置里为该引擎打开「允许被远程调用」，默认关闭；
-开关由 Cindy 提供，插件不能替用户打开。
+开关由 AIbert 提供，插件不能替用户打开。
 
 若引擎同时支持跨账号分享给好友，还需在 `PUT /harnesses` 对应条目设置 `guestWorkspace: true`(与 `remoteWorkspace: true` 一起发布)。
 声明 `guestWorkspace: true` 后，插件详情页会显示「远程与分享」入口，允许用户生成一次性分享链接并管理授权成员。
@@ -213,17 +213,17 @@ Agent 自带的读写文件、执行命令的工具只能碰到 Agent 所在的�
 - **隔离分享者本机的个人配置、技能、自定义命令、记忆与会话列表**，避免受邀者的会话读取分享者的个人提示词、
   本地插件/MCP 配置或列举历史会话（但保留 CLI 登录凭据使其可正常访问模型服务）；
 - **关掉 Agent 在分享者本机直接发起网页抓取的工具**（如 `WebFetch` / `tool-web`），防止受邀者借分享者网络访问内网地址；
-  Cindy 会在受邀者自己的电脑上通过 `aibert_exec` 提供 `WebFetch`。
+  AIbert 会在受邀者自己的电脑上通过 `aibert_exec` 提供 `WebFetch`。
 
-Cindy 在 `session/new` 的 `mcpServers` 里交给 Agent 的全部是任务所在电脑的工具(HTTP 传输，
+AIbert 在 `session/new` 的 `mcpServers` 里交给 Agent 的全部是任务所在电脑的工具(HTTP 传输，
 带 `Authorization` 头)。其中 `aibert_exec` 提供 `Bash`、`BashOutput`、`KillShell`、`Read`、`Write`、`Edit`、
 `NotebookEdit`(受邀者任务还包含在受邀者本机执行的 `WebFetch`)，在任务所在电脑上执行。Agent 握手时没有声明 `mcpCapabilities.http` 的，这类任务会被拒绝；
 Agent 实际能连 HTTP 的 MCP 服务却没有声明时，由入口在转发 `initialize` 的回包时补上。
 `session/new` 的 `cwd` 是一个只含项目说明文件的目录，路径仅用于对话，不代表项目在这台电脑上。
-Agent 收不到 Cindy 自己的系统提示词，Cindy 会在新会话的第一条消息前附一段说明，告诉它项目在哪、该用哪些工具；
+Agent 收不到 AIbert 自己的系统提示词，AIbert 会在新会话的第一条消息前附一段说明，告诉它项目在哪、该用哪些工具；
 声明了 `systemPrompt` 的入口另外会收到用户的自定义提示词，见[接收用户的自定义提示词](#接收用户的自定义提示词)。
 
-Cindy 按工具调用里的名称和参数显示卡片，并在用户同意后核对随后执行的操作。Agent 把这些工具报告成别的样子时
+AIbert 按工具调用里的名称和参数显示卡片，并在用户同意后核对随后执行的操作。Agent 把这些工具报告成别的样子时
 (例如套一层通用的 MCP 调用器，真正的参数嵌在里面)，入口在转发 `session/request_permission` 与
 `tool_call` / `tool_call_update` 时把 `title` 和 `rawInput` 还原成被调用的工具和它的参数：`aibert_exec` 的工具
 用原名(`Bash`、`Read`、`Write` 等)，`command`、`file_path` 等保持在 `rawInput` 顶层。不还原时，用户确认过的
@@ -234,7 +234,7 @@ Cindy 按工具调用里的名称和参数显示卡片，并在用户同意后�
 ### 显示账号用量
 
 当引擎可用，并且主 Node worker 使用 `json-rpc-stdio` 时，可以在 `PUT /harnesses` 对应条目设置
-`reportsUsage: true`。用户查看任务时，Cindy 向该插件主 worker 调用 JSON-RPC 方法 `usage`，
+`reportsUsage: true`。用户查看任务时，AIbert 向该插件主 worker 调用 JSON-RPC 方法 `usage`，
 参数为 `{ "harnessId": "dsh" }`。插件设置页也可以复用这个方法。无数据时返回 `null`。
 worker 只返回账号可显示的快照，例如：
 
@@ -252,7 +252,7 @@ worker 只返回账号可显示的快照，例如：
 
 ### 上报单次模型请求输出（生成速度更准确，可选）
 
-Cindy 默认会根据 `agent_message_chunk`、`agent_thought_chunk`、工具暂停区间与 `session/prompt` 返回的 `usage`（含可选 `thoughtTokens`）计算插件引擎的实时 `tok/s` 与轮次速度曲线，普通插件无需额外改动。
+AIbert 默认会根据 `agent_message_chunk`、`agent_thought_chunk`、工具暂停区间与 `session/prompt` 返回的 `usage`（含可选 `thoughtTokens`）计算插件引擎的实时 `tok/s` 与轮次速度曲线，普通插件无需额外改动。
 
 如果你的入口能在多步工具回合中途拿到单次模型请求的真实输出 token，可以在每次请求结束时的 `usage_update` 通知里附带 `_meta.cindy.requestUsage`（也可省略 `used`/`size` 单独发送一条 `usage_update`）：
 
@@ -267,12 +267,12 @@ Cindy 默认会根据 `agent_message_chunk`、`agent_thought_chunk`、工具暂�
 }
 ```
 
-`outputTokens` 为该次模型请求的输出 token（正整数，含思考），`thoughtTokens` 与 `durationMs` 可选。该扩展仅用于展示生成速度与请求刻度，不参与费用或账本统计；旧版 Cindy 会忽略 `_meta`。
+`outputTokens` 为该次模型请求的输出 token（正整数，含思考），`thoughtTokens` 与 `durationMs` 可选。该扩展仅用于展示生成速度与请求刻度，不参与费用或账本统计；旧版 AIbert 会忽略 `_meta`。
 
 ### 多个账号
 
-外部 Agent 能把登录与会话历史放进指定目录时（类似 Claude 的 `CLAUDE_CONFIG_DIR`、Codex 的 `CODEX_HOME`），可以让用户在 Cindy 里
-给这个引擎添加多个账号：Cindy 像内置供应商一样在账号之间分配任务、设置并发上限和权重、额度用完时换号，并显示每个账号的身份。
+外部 Agent 能把登录与会话历史放进指定目录时（类似 Claude 的 `CLAUDE_CONFIG_DIR`、Codex 的 `CODEX_HOME`），可以让用户在 AIbert 里
+给这个引擎添加多个账号：AIbert 像内置供应商一样在账号之间分配任务、设置并发上限和权重、额度用完时换号，并显示每个账号的身份。
 做不到按目录隔离登录的 Agent（例如登录固定存在系统钥匙串里）不要声明登录方式，只报告原有登录的身份即可。
 
 1. 在 `PUT /harnesses` 对应条目加 `accounts`(只在 `available: true` 时有效，主 worker 须为 `json-rpc-stdio`)：
@@ -282,9 +282,9 @@ Cindy 默认会根据 `agent_message_chunk`、`agent_thought_chunk`、工具暂�
      "accounts": { "methods": [{ "id": "api-key", "label": "DeepSeek API Key", "kind": "secret", "secretLabel": "DeepSeek API Key" }] } }
    ```
 
-   `kind` 为 `browser`(你的 worker 打开浏览器完成登录)或 `secret`(Cindy 弹窗收一个 Key 交给你)，最多 4 种。`methods: []` 表示只报告原有登录
+   `kind` 为 `browser`(你的 worker 打开浏览器完成登录)或 `secret`(AIbert 弹窗收一个 Key 交给你)，最多 4 种。`methods: []` 表示只报告原有登录
    的身份、不能添加账号。
-2. Cindy 加的账号运行任务时，入口的 `process.argv` 末尾多两项 `--cindy-account-dir <绝对路径>`。只对这一次启动让 Agent 的登录、写入的设置和会话
+2. AIbert 加的账号运行任务时，入口的 `process.argv` 末尾多两项 `--cindy-account-dir <绝对路径>`。只对这一次启动让 Agent 的登录、写入的设置和会话
    历史都用这个目录(例如设置 `DSH_HOME`)，**不要回落到原有登录**；目录用不了就向 stderr 写明原因并以非零状态退出。没有这个参数时就是原有登录，
    行为不变。与 `--cindy-remote-workspace` / `--cindy-guest-workspace` 同时出现时，分享模式的隔离以这个目录为来源。
 3. 主 worker 处理下面的方法(不带 `accountDir` 都指原有登录)：
@@ -296,17 +296,17 @@ Cindy 默认会根据 `agent_message_chunk`、`agent_thought_chunk`、工具暂�
      这个账号目录里 Agent 自己的凭据存储，不要写日志、不要回传。
    - `accountLoginCancel({ harnessId, accountDir? })` → `{ ok: true }`，结束正在等待的登录。
    - `usage` 多一个可选参数 `accountDir`，返回那个账号的用量。窗口可以加 `windowMinutes`(窗口长度，例如 5 小时为 300)和 `models`(这个窗口只限这些模型)，
-     Cindy 据此优先用快要作废的额度。
-4. 让 Cindy 能换号：Agent 在 `session/new`、`session/load`、`session/resume`、`session/prompt` 因账号原因失败时，入口在 JSON-RPC 错误里加
+     AIbert 据此优先用快要作废的额度。
+4. 让 AIbert 能换号：Agent 在 `session/new`、`session/load`、`session/resume`、`session/prompt` 因账号原因失败时，入口在 JSON-RPC 错误里加
    `error.data._meta.cindy = { kind: "usage-limit" | "auth-required" | "overloaded", resetsAt?: <毫秒>, model? }`：额度用完(有周期重置的给 `resetsAt`，
-   余额不足这类没有重置时刻的不给)、需要重新登录、服务繁忙或限流。其余消息原样转发。没有分类时 Cindy 只能识别启动失败和 `-32000` 登录失效。
+   余额不足这类没有重置时刻的不给)、需要重新登录、服务繁忙或限流。其余消息原样转发。没有分类时 AIbert 只能识别启动失败和 `-32000` 登录失效。
 
-旧版 Cindy 不会传这个参数，也不会调用这些方法，插件照旧按原有登录运行。
+旧版 AIbert 不会传这个参数，也不会调用这些方法，插件照旧按原有登录运行。
 
 ### 让用户到模型供应商里管理引擎
 
-引擎的账号、用量、模型开关和显示名都在 Cindy 的「设置 → 模型供应商」里管理，设置页不必自己再做一套。
-放一个按钮，在点击时请 Cindy 打开那一页并选中这个引擎：
+引擎的账号、用量、模型开关和显示名都在 AIbert 的「设置 → 模型供应商」里管理，设置页不必自己再做一套。
+放一个按钮，在点击时请 AIbert 打开那一页并选中这个引擎：
 
 ```js
 button.addEventListener('click', async () => {
@@ -318,13 +318,13 @@ button.addEventListener('click', async () => {
 });
 ```
 
-- `id` 只能是本插件 `harnesses` 里声明的引擎。Cindy 在主窗口打开「设置 → 模型供应商」并选中它，成功时回
+- `id` 只能是本插件 `harnesses` 里声明的引擎。AIbert 在主窗口打开「设置 → 模型供应商」并选中它，成功时回
   `{ "ok": true }`。这只是导航：不改任何设置，也不返回引擎或账号的任何信息。
-- 必须紧跟用户在这个页面里的一次点击或按键：Cindy 只认它自己看到的那一次操作，约 3 秒内有效，用过即失效。
+- 必须紧跟用户在这个页面里的一次点击或按键：AIbert 只认它自己看到的那一次操作，约 3 秒内有效，用过即失效。
   页面加载时、定时器里或没有用户操作时调用得到 403；同一次操作不能既打开设置页、又用于派活或打开任务页。
-- 始终保留一句文字引导。不支持这个接口的 Cindy、手机和远程查看的设置页返回 404，没有可显示设置的窗口时
+- 始终保留一句文字引导。不支持这个接口的 AIbert、手机和远程查看的设置页返回 404，没有可显示设置的窗口时
   返回 503；请求不成功时让用户按文字自己过去。
-- 想只在能用的地方显示按钮，页面加载时 `GET` 同一路径：支持的 Cindy 回 405（它只收 POST），其余回 404。
+- 想只在能用的地方显示按钮，页面加载时 `GET` 同一路径：支持的 AIbert 回 405（它只收 POST），其余回 404。
   这次探测不需要用户操作，也不会打开任何界面。
 
 ### 联调与生产实践常见坑
@@ -335,5 +335,5 @@ button.addEventListener('click', async () => {
 2. **远程工作区的 MCP 预热与断流清理**：部分外部 CLI 对 `mcpServers` 的启动预载有短超时（例如 5 秒），在跨电脑／高延迟网络下容易来不及完成首次握手。若入口自行代理或预热 MCP HTTP 握手，失败时必须立即关闭半开流、限制保留的失败连接数，并将断流状态传播给对端，避免悬空连接泄漏。
 3. **用量探测节流与并发失效防护**：主 worker 的 `usage` 方法可能被桌面、菜单栏、小组件与手机高频触发。插件内部应对上游 `/usage` 探测做「活跃短 TTL（如 5 分钟）+ 空闲长冷却（如 60 分钟）」的持久化节流，并合并在途探测、在长回合运行中刷新活跃时间戳，避免打爆上游限流或因并发失效返回错乱快照。
 4. **配置／模型探测必须响应取消并回收子进程**：用临时会话探测模型列表与 `efforts` 时，必须给探测加硬超时与并发上限，桥接取消或插件停用时立即中止探测子进程，并在升级 CLI 后回收旧安装目录。
-5. **外部 CLI 的工具数量上限**：部分外部 CLI 对所有 MCP 暴露的总工具数有共享上限，超限时可能丢弃后续工具；确保你的入口不额外膨胀冗余工具，并让 Cindy 的插件网关与 Orca 发现入口保持可用。
+5. **外部 CLI 的工具数量上限**：部分外部 CLI 对所有 MCP 暴露的总工具数有共享上限，超限时可能丢弃后续工具；确保你的入口不额外膨胀冗余工具，并让 AIbert 的插件网关与 Orca 发现入口保持可用。
 6. **环境变量**：插件入口默认沿用基础环境和已有代理兼容；需要完整的 Proxy、证书或 CLI 环境时，声明 `node.inheritEnv: true`，按 [§4.12](plugin-node-worker.md#继承宿主环境) 全量继承执行宿主已有的环境。它不额外加载用户终端 shell 配置。CLI 专有路径或配置仍可通过插件设置提供，不假定宿主已持有所需变量。

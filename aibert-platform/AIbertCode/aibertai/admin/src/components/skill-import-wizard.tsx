@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next"
 
 import { useAppToast } from "@/components/animated-toast-provider"
 import { AuthorizationSelect } from "@/components/authorization-select"
+import { PackageGuideLink } from "@/components/package-guide-link"
+import { SkillPackageFiles } from "@/components/skill-package-files"
 import { SkillTagSelect } from "@/components/skill-tag-select"
 import type { SkillTag } from "@/lib/skill-tags"
 import { Button } from "@/components/ui/button"
@@ -34,20 +36,17 @@ import {
 } from "@/components/ui/item"
 import type { AuthorizationSelection } from "@/lib/authorization-groups"
 import {
-  inspectSkillArchive,
+  inspectSkillUpload,
+  packageSkillUpload,
   SkillPackageError,
   type SkillPackageAnalysis,
 } from "@/lib/skill-package"
 
 type WizardStep = "source" | "select"
 
-type ImportSource = {
-  files: File[]
-}
-
 type ImportCandidate = {
   id: string
-  sourceName: string
+  file: File
   analysis: SkillPackageAnalysis
 }
 
@@ -73,7 +72,7 @@ export function SkillImportWizard({
   const subjects = useSubjects()
   const [importing, setImporting] = useState(false)
   const [step, setStep] = useState<WizardStep>("source")
-  const [source, setSource] = useState<ImportSource | null>(null)
+  const [sourceFiles, setSourceFiles] = useState<File[]>([])
   const [candidates, setCandidates] = useState<ImportCandidate[]>([])
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [sourceError, setSourceError] = useState("")
@@ -97,12 +96,12 @@ export function SkillImportWizard({
   }
 
   const applyScanResults = (
-    analyses: Array<{ sourceName: string; analysis: SkillPackageAnalysis }>,
+    analyses: Array<{ file: File; analysis: SkillPackageAnalysis }>,
     warnings: string[]
   ) => {
-    const nextCandidates = analyses.map(({ sourceName, analysis }, index) => ({
-      id: `${sourceName}-${analysis.entryPath}-${index}`,
-      sourceName,
+    const nextCandidates = analyses.map(({ file, analysis }, index) => ({
+      id: `${file.name}-${analysis.entryPath}-${index}`,
+      file,
       analysis,
     }))
 
@@ -129,18 +128,12 @@ export function SkillImportWizard({
 
   const handleArchiveChange = (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.currentTarget.files ?? [])
-    if (files.length === 0) {
-      resetScanResults()
-      setSource(null)
-      return
-    }
-
     resetScanResults()
-    setSource({ files })
+    setSourceFiles(files)
   }
 
   const handleNext = async () => {
-    if (!source) {
+    if (sourceFiles.length === 0) {
       return
     }
 
@@ -149,18 +142,11 @@ export function SkillImportWizard({
     setScanning(true)
     setSourceError("")
 
-    const validFiles = source.files.filter((file) =>
-      file.name.toLocaleLowerCase().endsWith(".zip")
-    )
-    const warnings = source.files
-      .filter((file) => !validFiles.includes(file))
-      .map(
-        (file) => `${file.name}: ${t("pages.skills.packageErrors.invalidZip")}`
-      )
+    const warnings: string[] = []
     const settledResults = await Promise.allSettled(
-      validFiles.map(async (file) => ({
+      sourceFiles.map(async (file) => ({
         file,
-        analyses: await inspectSkillArchive(file),
+        analyses: await inspectSkillUpload(file),
       }))
     )
 
@@ -168,21 +154,18 @@ export function SkillImportWizard({
       return
     }
 
-    const analyses: Array<{
-      sourceName: string
-      analysis: SkillPackageAnalysis
-    }> = []
+    const analyses: Array<{ file: File; analysis: SkillPackageAnalysis }> = []
     settledResults.forEach((result, index) => {
       if (result.status === "fulfilled") {
         analyses.push(
           ...result.value.analyses.map((analysis) => ({
-            sourceName: result.value.file.name,
+            file: result.value.file,
             analysis,
           }))
         )
       } else {
         warnings.push(
-          `${validFiles[index].name}: ${getErrorMessage(result.reason)}`
+          `${sourceFiles[index].name}: ${getErrorMessage(result.reason)}`
         )
       }
     })
@@ -196,7 +179,7 @@ export function SkillImportWizard({
   const selectedCandidates = candidates.filter((candidate) =>
     selectedIds.includes(candidate.id)
   )
-  const sourceName = source?.files.map((file) => file.name).join(", ") ?? ""
+  const sourceName = sourceFiles.map((file) => file.name).join(", ")
 
   const setCandidateChecked = (candidateId: string, checked: boolean) => {
     setSelectedIds((currentIds) =>
@@ -207,46 +190,18 @@ export function SkillImportWizard({
   }
 
   const handleImport = async () => {
-    if (!source || importing || selectedCandidates.length === 0) return
+    if (importing || selectedCandidates.length === 0) return
     setImporting(true)
     setSourceError("")
     try {
-      const { default: JSZip } = await import("jszip")
       for (const candidate of selectedCandidates) {
-        const zip = new JSZip()
-        const prefix = candidate.analysis.rootPath
-          ? candidate.analysis.rootPath + "/"
-          : ""
-        const otherRoots = candidates
-          .filter(
-            (c) =>
-              c.id !== candidate.id && c.sourceName === candidate.sourceName
-          )
-          .map((c) => c.analysis.rootPath + "/")
-          .filter((root) => root.startsWith(prefix))
-        const inside = (path: string) =>
-          path.startsWith(prefix) &&
-          !otherRoots.some((root) => path.startsWith(root))
-        const file = source.files.find((f) => f.name === candidate.sourceName)
-        if (!file) throw new Error("源文件不存在")
-        const archive = await JSZip.loadAsync(await file.arrayBuffer())
-        for (const [path, entry] of Object.entries(archive.files)) {
-          if (!entry.dir && inside(path))
-            zip.file(path.slice(prefix.length), await entry.async("uint8array"))
-        }
-        const blob = await zip.generateAsync({
-          type: "blob",
-          compression: "DEFLATE",
-        })
         await onImport([
           {
             analysis: candidate.analysis,
-            sourceName: candidate.sourceName,
+            sourceName: candidate.file.name,
             tagIds: selectedTagIds,
             authorization,
-            packageFile: new File([blob], candidate.analysis.name + ".zip", {
-              type: "application/zip",
-            }),
+            packageFile: await packageSkillUpload(candidate.file, candidate.analysis),
           },
         ])
         setCandidates((current) => current.filter((c) => c.id !== candidate.id))
@@ -285,7 +240,7 @@ export function SkillImportWizard({
           <FieldGroup className="gap-4">
             <Field data-invalid={Boolean(sourceError)}>
               <Input
-                accept=".zip,application/zip"
+                accept=".zip,application/zip,.md,text/markdown"
                 aria-invalid={Boolean(sourceError)}
                 className="hidden"
                 disabled={scanning}
@@ -301,7 +256,7 @@ export function SkillImportWizard({
                     {t("pages.skills.batchImport.choosePackage")}
                   </ItemTitle>
                   <ItemDescription>
-                    {t("pages.skills.batchImport.archivesHint")}
+                    {t("pages.skills.batchImport.archivesHint")} <PackageGuideLink topic="skills" />
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
@@ -331,7 +286,7 @@ export function SkillImportWizard({
               {t("pages.skills.cancel")}
             </DialogClose>
             <Button
-              disabled={!source || scanning}
+              disabled={!sourceFiles.length || scanning}
               loading={scanning}
               type="button"
               onClick={handleNext}
@@ -371,9 +326,10 @@ export function SkillImportWizard({
                           {candidate.analysis.description}
                         </ItemDescription>
                         <ItemDescription title={candidate.analysis.entryPath}>
-                          {candidate.sourceName} ·{" "}
+                          {candidate.file.name} ·{" "}
                           {candidate.analysis.entryPath}
                         </ItemDescription>
+                        <SkillPackageFiles files={candidate.analysis.files} />
                       </ItemContent>
                     </Item>
                   )

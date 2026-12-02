@@ -924,7 +924,7 @@ process.stdin.on('end', () => process.exit(0));
       expect(await acquireWorktree(req)).toEqual(fallback);
       expect(managerMocks.copy).toHaveBeenCalledWith(repo, meta.path);
       expect(managerMocks.create).toHaveBeenCalledWith(req);
-      expect(await git(meta.path, 'symbolic-ref', 'HEAD')).toBe('refs/heads/cindy/copy-next');
+      expect(await git(meta.path, 'symbolic-ref', 'HEAD')).toBe('refs/heads/aibert/copy-next');
       expect(await git(repo, 'rev-parse', meta.branch)).toBe(oldHead);
       expect(state.registry.get(meta.sessionId)).toEqual(meta);
       expect(state.registry.has(req.sessionId)).toBe(false);

@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Check, ChevronRight, FolderOpen, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -59,7 +60,7 @@ export function PluginProjectMenu({
   }, [activeSessionWorkingDir, recentWorkdirs, scopeDir]);
   const triggerLabel = scopeDir
     ? (projectOptions?.find((project) => project.id === scopeDir)?.name ?? basename(scopeDir))
-    : t('settings.ghosts.scopePicker.globalScope');
+    : t(ALBERT_DESKTOP_BRAND ? 'settings.ghosts.scopePicker.allProjects' : 'settings.ghosts.scopePicker.globalScope');
   const projectsLabel = t('settings.ghosts.scopePicker.projectsForComputer', {
     device: computerName ?? t('settings.ghosts.remote.thisComputer'),
   });
@@ -102,7 +103,7 @@ export function PluginProjectMenu({
           />
           <div className="flex min-w-0 items-center gap-1.5">
             <Globe size={13} className="shrink-0 text-[var(--text-secondary)]" />
-            <span className="truncate">{t('settings.ghosts.scopePicker.global')}</span>
+            <span className="truncate">{t(ALBERT_DESKTOP_BRAND ? 'settings.ghosts.scopePicker.allProjects' : 'settings.ghosts.scopePicker.global')}</span>
           </div>
         </DropdownMenuItem>
         {projects.length > 0 || projectOptions !== undefined ? <DropdownMenuSeparator /> : null}

@@ -15,7 +15,6 @@ import (
 	"aibertai.local/backend/internal/feedback"
 	"aibertai.local/backend/internal/imagegen"
 	"aibertai.local/backend/internal/kb"
-	"aibertai.local/backend/internal/mcp"
 	"aibertai.local/backend/internal/model"
 	"aibertai.local/backend/internal/proxy"
 	"aibertai.local/backend/internal/relay"
@@ -38,7 +37,6 @@ type applicationHandler struct {
 	runtimeKeys     *apikey.Service
 	relay           *relay.Service
 	feedback        *feedback.Service
-	connectors      *mcp.Service
 	knowledgeBases  *kb.Service
 	resourceImports *resourceimport.Service
 	audits          *audit.Service
@@ -170,15 +168,4 @@ func (b modelBilling) Finish(ctx context.Context, id string, c proxy.Call) error
 		InputSource: c.InputSource, OutputSource: c.OutputSource,
 		FirstTokenDurationMs: c.FirstTokenDurationMs,
 	})
-}
-
-type toolBilling struct{ service *billing.Service }
-
-func (b toolBilling) Begin(ctx context.Context, r mcp.Invocation) (string, error) {
-	v, err := b.service.Begin(ctx, billing.Request{UserID: r.UserID, ResourceID: r.ToolID, ConnectorID: r.ConnectorID, CredentialID: r.CredentialID, ToolName: r.ToolName, SessionID: r.SessionID, Category: "tool", IdempotencyKey: r.IdempotencyKey, RequestHash: r.RequestHash})
-	return v.ID, err
-}
-func (b toolBilling) Start(ctx context.Context, id string) error { return b.service.Start(ctx, id) }
-func (b toolBilling) Finish(ctx context.Context, id string, r mcp.InvocationResult) error {
-	return b.service.Finish(ctx, id, billing.Usage{Known: r.Known, Result: r.Result, ErrorCode: r.ErrorCode})
 }

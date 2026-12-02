@@ -7,8 +7,10 @@ const mocks = vi.hoisted(() => ({
   owner: vi.fn(() => ({ dataOwnerId: 'member-1', ownerGeneration: 1 })),
   create: vi.fn(), start: vi.fn(() => ({ transferId: 'transfer-1', uploadId: null })),
   abort: vi.fn(), getToken: vi.fn(async () => 'connection-token'), invalidate: vi.fn(),
-  inspect: vi.fn(), catalog: vi.fn(),
+  inspect: vi.fn(), catalog: vi.fn(), privateMarket: false,
 }));
+
+vi.mock('../../plugin-market/endpoint.js', () => ({ get privatePluginMarket() { return mocks.privateMarket; } }));
 
 vi.mock('electron', () => ({ app: { getVersion: () => '1.0.0' } }));
 vi.mock('../../plugin-market/api.js', () => ({
@@ -47,6 +49,7 @@ function member(orgSlug: string | null | undefined = undefined) {
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
+  mocks.privateMarket = false;
   mocks.auth.mockReturnValue(member());
   mocks.owner.mockReturnValue({ dataOwnerId: 'member-1', ownerGeneration: 1 });
   mocks.refresh.mockResolvedValue(false);
@@ -61,6 +64,18 @@ async function host() {
 function dependencies(): PluginPublisherOrchestratorDeps {
   return mocks.create.mock.calls[0][0] as PluginPublisherOrchestratorDeps;
 }
+
+// Unit: the AIbert edition can have a valid member claim, but its public/legacy
+// publisher must have no start path. Backend admin admission is separate.
+it('rejects member publication in the private edition before creating an upload', async () => {
+  mocks.privateMarket = true;
+  mocks.auth.mockReturnValue(member('acme'));
+  const publisher = await host();
+  expect(publisher.currentPublisherIdentity()).toBeNull();
+  expect(() => publisher.startPluginPublish('/tmp/helper.aibert')).toThrow();
+  expect(mocks.create).not.toHaveBeenCalled();
+  expect(mocks.getToken).not.toHaveBeenCalled();
+});
 
 describe('publisher old-token organization compatibility', () => {
   it('uses the validated S1 market namespace for the exact Auth organization when refresh keeps the claim absent', async () => {

@@ -1,9 +1,26 @@
 import { useEffect, useRef, useState } from "react"
+import {
+  PackageIcon,
+  FileAddIcon,
+  PauseIcon,
+  PlayIcon,
+  PlusSignIcon,
+  UserGroupIcon,
+} from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { CalendarDays, Code2, Image, MessageCircle, Puzzle, Search, Workflow } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { EnterpriseResourceNav } from "@/components/enterprise-resource-nav"
+import { PackageGuideLink } from "@/components/package-guide-link"
+import { AuthorizationSelect } from "@/components/authorization-select"
+import { ResourceAuthorizationBadge } from "@/components/resource-authorization-badge"
+import { ResourceCard } from "@/components/resource-card"
+import { ResourceCardMenuTrigger } from "@/components/resource-card-menu-trigger"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Dialog,
   DialogContent,
@@ -12,9 +29,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { api, ApiError } from "@/lib/api"
+import { ROOT_GROUP_ID } from "@/lib/member-groups"
+import { useSubjects } from "@/lib/resources"
+import { ANTIGRAVITY_MARK_PATH, isAntigravityPluginId } from "../../../../../../packages/maker-shared/src/branding.ts"
+import {
+  ghostFallbackIconKind,
+  ghostPluginIconSource,
+} from "../../../../../../packages/maker-shared/src/pluginIconPresentation.ts"
 
 interface MarketPlugin {
   id: string
@@ -22,6 +53,7 @@ interface MarketPlugin {
   description: string | null
   author: string | null
   enabled: boolean
+  authorizedGroupIds?: string[]
   currentRelease: { version: string; publishedAt: string }
 }
 
@@ -35,6 +67,9 @@ interface PackagePreview {
   sizeBytes: number
   sha256: string
   permissions: string[]
+  iconDataUrl?: string
+  iconSha256?: string
+  departmentOnly?: boolean
   existingPluginId: string | null
 }
 
@@ -56,8 +91,72 @@ function packageErrorKey(error: unknown, fallback: string) {
   return fallback
 }
 
-function PluginPublishDialog({ plugin, onClose, onPublished }: {
+function ScopeField({ value, onChange, subjects, disabled }: {
+  value: string[]
+  onChange: (ids: string[]) => void
+  subjects: ReturnType<typeof useSubjects>
+  disabled: boolean
+}) {
+  const { t } = useTranslation()
+  const groups = subjects.groups.map(group => group.value === ROOT_GROUP_ID
+    ? { ...group, labelKey: t("pages.pluginMarket.allEmployees") } : group)
+  return (
+    <Field>
+      <FieldLabel htmlFor="plugin-group-selection">{t("pages.models.authorizedScope")}</FieldLabel>
+      <AuthorizationSelect
+        id="plugin-group-selection"
+        groups={groups}
+        members={[]}
+        selectionMode="groups"
+        cascadeGroups={false}
+        disabled={disabled}
+        value={{ groupIds: value, memberIds: [] }}
+        onValueChange={({ groupIds }) => onChange(groupIds.includes(ROOT_GROUP_ID) && !value.includes(ROOT_GROUP_ID)
+          ? [ROOT_GROUP_ID] : groupIds.filter(id => id !== ROOT_GROUP_ID))}
+      />
+      <FieldDescription>{t("pages.pluginMarket.authorizationHint")}</FieldDescription>
+    </Field>
+  )
+}
+
+const previewFallbackIcons = {
+  diagram: Workflow,
+  media: Image,
+  search: Search,
+  communication: MessageCircle,
+  code: Code2,
+  calendar: CalendarDays,
+  generic: Puzzle,
+}
+
+function PluginIconPreview({ preview, departmentOnly }: { preview: PackagePreview; departmentOnly: boolean }) {
+  const { t } = useTranslation()
+  const [failed, setFailed] = useState(false)
+  const standardMark = isAntigravityPluginId(preview.ghostId)
+  const source = !standardMark && !departmentOnly && !failed
+    ? ghostPluginIconSource(preview.iconDataUrl, preview.iconSha256)
+    : undefined
+  const Fallback = previewFallbackIcons[ghostFallbackIconKind(preview.name, preview.ghostId)]
+  const label = t(source ? "pages.pluginMarket.packageIcon" : "pages.pluginMarket.defaultIcon")
+
+  return (
+    <span className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-background text-muted-foreground" role="img" aria-label={label} title={label}>
+      {standardMark ? (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="size-6" aria-hidden="true">
+          <path d={ANTIGRAVITY_MARK_PATH} />
+        </svg>
+      ) : source ? (
+        <img src={source} alt="" className="size-full object-cover" onError={() => setFailed(true)} />
+      ) : (
+        <Fallback className="size-5" strokeWidth={1.7} aria-hidden="true" />
+      )}
+    </span>
+  )
+}
+
+function PluginPublishDialog({ plugin, subjects, onClose, onPublished }: {
   plugin: MarketPlugin | null
+  subjects: ReturnType<typeof useSubjects>
   onClose: () => void
   onPublished: (publication: Publication) => void
 }) {
@@ -69,7 +168,11 @@ function PluginPublishDialog({ plugin, onClose, onPublished }: {
   const [checking, setChecking] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
+  const [groupIds, setGroupIds] = useState([ROOT_GROUP_ID])
   const targetMismatch = Boolean(plugin && preview && preview.existingPluginId !== plugin.id)
+  const departmentOnly = preview?.existingPluginId
+    ? Boolean(plugin?.authorizedGroupIds?.length ?? preview.departmentOnly)
+    : !groupIds.includes(ROOT_GROUP_ID)
 
   useEffect(() => {
     if (!file) return
@@ -89,12 +192,13 @@ function PluginPublishDialog({ plugin, onClose, onPublished }: {
   }, [file])
 
   async function publish() {
-    if (!file || !preview || targetMismatch || saving) return
+    if (!file || !preview || targetMismatch || saving || (!preview.existingPluginId && !groupIds.length)) return
     setSaving(true)
     setError("")
     const body = new FormData()
     body.set("package", file)
     body.set("sha256", preview.sha256)
+    if (!preview.existingPluginId) body.set("authorization", JSON.stringify({ groupIds }))
     try {
       const result = await api<Publication>(endpoint, { method: "POST", body })
       onPublished(result)
@@ -147,18 +251,27 @@ function PluginPublishDialog({ plugin, onClose, onPublished }: {
               >{labels("choosePackage")}</Button>
               {file && <span className="min-w-0 truncate" title={file.name}>{file.name}</span>}
             </div>
-            <FieldDescription id="market-plugin-package-hint">{labels("packageHint")}</FieldDescription>
+            <FieldDescription id="market-plugin-package-hint">{labels("packageHint")} <PackageGuideLink topic="plugins" /></FieldDescription>
           </Field>
           {checking && <p className="text-muted-foreground" role="status">{labels("checking")}</p>}
           {(targetMismatch || error) && (
             <p className="text-destructive" role="alert">{labels(targetMismatch ? "targetMismatch" : error)}</p>
           )}
+          {preview && !preview.existingPluginId && (
+            <ScopeField value={groupIds} onChange={setGroupIds} subjects={subjects} disabled={saving} />
+          )}
           {preview && (
             <section className="grid min-w-0 gap-4 rounded-lg border bg-muted/30 p-4" aria-label={labels("preview")}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="min-w-0 break-words font-medium">{preview.name} · {preview.version}</h3>
+                <div className="flex min-w-0 items-center gap-3">
+                  <PluginIconPreview key={preview.sha256} preview={preview} departmentOnly={departmentOnly} />
+                  <h3 className="min-w-0 break-words font-medium">{preview.name} · {preview.version}</h3>
+                </div>
                 <Badge variant="outline">{labels(preview.existingPluginId ? "newVersion" : "newPlugin")}</Badge>
               </div>
+              {departmentOnly && preview.iconDataUrl && (
+                <p className="text-sm text-muted-foreground">{labels("departmentIconHint")}</p>
+              )}
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
                 <dt className="text-muted-foreground">{labels("pluginId")}</dt>
                 <dd className="break-all font-mono">{preview.ghostId}</dd>
@@ -188,7 +301,7 @@ function PluginPublishDialog({ plugin, onClose, onPublished }: {
           )}
           <DialogFooter>
             <Button type="button" variant="outline" disabled={saving} onClick={onClose}>{labels("cancel")}</Button>
-            <Button type="submit" loading={saving} disabled={!preview || targetMismatch || checking}>
+            <Button type="submit" loading={saving} disabled={!preview || targetMismatch || checking || (!preview.existingPluginId && !groupIds.length)}>
               {labels(preview?.existingPluginId ? "publishVersion" : "publish")}
             </Button>
           </DialogFooter>
@@ -207,6 +320,10 @@ export function PluginMarketPage() {
   const [reload, setReload] = useState(0)
   const [publishTarget, setPublishTarget] = useState<MarketPlugin | null | undefined>(undefined)
   const [publication, setPublication] = useState<Publication | null>(null)
+  const subjects = useSubjects()
+  const [authorizationTarget, setAuthorizationTarget] = useState<MarketPlugin | null>(null)
+  const [groupIds, setGroupIds] = useState<string[]>([])
+  const [authorizationError, setAuthorizationError] = useState("")
   const labels = (key: string) => t(`pages.pluginMarket.${key}`)
 
   useEffect(() => {
@@ -217,6 +334,25 @@ export function PluginMarketPage() {
     )
     return () => controller.abort()
   }, [reload])
+
+  async function saveAuthorization() {
+    if (!authorizationTarget || !groupIds.length || pending) return
+    const { id } = authorizationTarget
+    setPending(id)
+    setAuthorizationError("")
+    try {
+      await api(endpoint + "/" + id + "/authorization", {
+        method: "PATCH", body: JSON.stringify({ groupIds }),
+      })
+      setPlugins(items => items?.map(item => item.id === id
+        ? { ...item, authorizedGroupIds: groupIds.includes(ROOT_GROUP_ID) ? undefined : groupIds } : item) ?? null)
+      setAuthorizationTarget(null)
+    } catch (error) {
+      setAuthorizationError(error instanceof ApiError && error.status === 400 ? "authorizationInvalid" : "authorizationError")
+    } finally {
+      setPending(null)
+    }
+  }
 
   async function toggle(plugin: MarketPlugin) {
     setPending(plugin.id)
@@ -240,20 +376,25 @@ export function PluginMarketPage() {
     name.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())
   )
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" })
+  const groupNames = new Map(subjects.flatGroups.map(group => [group.value, group.labelKey]))
+  groupNames.set(ROOT_GROUP_ID, labels("allEmployees"))
 
   return (
     <section className="resource-page-layout">
       <EnterpriseResourceNav />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex shrink-0 flex-wrap items-center gap-3">
         <Input
-          className="max-w-sm"
+          className="order-2 basis-full sm:order-none sm:max-w-44 sm:basis-auto"
           type="search"
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           aria-label={labels("search")}
           placeholder={labels("search")}
         />
-        <Button onClick={() => setPublishTarget(null)}>{labels("addPlugin")}</Button>
+        <Button className="ms-auto shrink-0" onClick={() => setPublishTarget(null)}>
+          <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
+          {labels("addPlugin")}
+        </Button>
       </div>
       {publication && (
         <p className="rounded-lg border bg-muted/30 p-3 text-sm" role="status">
@@ -272,34 +413,79 @@ export function PluginMarketPage() {
         </div>
       )}
       {results?.length ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {results.map((plugin) => (
-            <article key={plugin.id} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4">
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="break-words text-base font-semibold">{plugin.name}</h2>
-                <Badge variant={plugin.enabled ? "secondary" : "outline"}>
-                  {labels(plugin.enabled ? "published" : "unpublished")}
-                </Badge>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {[plugin.author, `v${plugin.currentRelease.version}`, date.format(new Date(plugin.currentRelease.publishedAt))].filter(Boolean).join(" · ")}
-              </p>
-              {plugin.description && <p className="line-clamp-3 text-sm">{plugin.description}</p>}
-              <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
-                <Button variant="outline" disabled={pending !== null} onClick={() => setPublishTarget(plugin)}>
-                  {labels("newVersion")}
-                </Button>
-                <Button
-                  variant={plugin.enabled ? "outline" : "default"}
-                  disabled={pending !== null}
-                  onClick={() => void toggle(plugin)}
-                >
-                  {labels(plugin.enabled ? "unpublish" : "publish")}
-                </Button>
-              </div>
-            </article>
-          ))}
-        </div>
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="grid gap-4 p-px sm:grid-cols-2 xl:grid-cols-3">
+            {results.map((plugin) => {
+              const scope = plugin.authorizedGroupIds?.length ? plugin.authorizedGroupIds : [ROOT_GROUP_ID]
+              const release = plugin.currentRelease
+              const details = `v${release.version} · ${date.format(new Date(release.publishedAt))}`
+              const description = plugin.description
+                ?.replace(/支持\s*\$cindy-art\s*直接召唤/gi, "支持通过插件快捷指令调用")
+                .replace(/(?<!\S)\.cindy folder\b/gi, "configuration folder")
+
+              return (
+                <ResourceCard key={plugin.id} disabled={!plugin.enabled}>
+                  <CardHeader>
+                    <div className="flex min-w-0 items-start gap-3">
+                      <Avatar size="lg">
+                        <AvatarFallback>
+                          <HugeiconsIcon className="size-6" icon={PackageIcon} strokeWidth={2} />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <CardTitle>
+                          <h2 className="truncate" title={plugin.name}>{plugin.name}</h2>
+                        </CardTitle>
+                        <CardDescription className="truncate" title={details}>
+                          {details}
+                        </CardDescription>
+                      </div>
+                      <Badge variant="outline">{labels("enterprise")}</Badge>
+                      <DropdownMenu>
+                        <ResourceCardMenuTrigger label={t("common.more")} strokeWidth={2} />
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuGroup>
+                            <DropdownMenuItem disabled={pending !== null} onClick={() => setPublishTarget(plugin)}>
+                              <HugeiconsIcon icon={FileAddIcon} strokeWidth={2} />
+                              {labels("newVersion")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem disabled={pending !== null} onClick={() => {
+                              setGroupIds(scope)
+                              setAuthorizationError("")
+                              setAuthorizationTarget(plugin)
+                            }}>
+                              <HugeiconsIcon icon={UserGroupIcon} strokeWidth={2} />
+                              {t("pages.models.authorizedScope")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem disabled={pending !== null} onClick={() => void toggle(plugin)}>
+                              <HugeiconsIcon icon={plugin.enabled ? PauseIcon : PlayIcon} strokeWidth={2} />
+                              {labels(plugin.enabled ? "unpublish" : "publish")}
+                            </DropdownMenuItem>
+                          </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="truncate text-muted-foreground" title={description}>
+                      {description?.trim() || t("resources.noDescription")}
+                    </p>
+                  </CardContent>
+                  <CardFooter className="min-w-0 flex-wrap gap-2 border-t">
+                    <ResourceAuthorizationBadge
+                      authorization={{ groupIds: scope, memberIds: [] }}
+                      groupNames={new Map(scope.map(id => [id, groupNames.get(id) ?? labels("departmentUnavailable")]))}
+                      memberNames={new Map()}
+                    />
+                    <Badge variant={plugin.enabled ? "secondary" : "outline"}>
+                      {labels(plugin.enabled ? "published" : "unpublished")}
+                    </Badge>
+                  </CardFooter>
+                </ResourceCard>
+              )
+            })}
+          </div>
+        </ScrollArea>
       ) : !error && (
         <p className="rounded-xl border p-4 text-sm text-muted-foreground" role="status">
           {labels(plugins === null ? "loading" : plugins.length ? "noResults" : "empty")}
@@ -308,6 +494,7 @@ export function PluginMarketPage() {
       {publishTarget !== undefined && (
         <PluginPublishDialog
           plugin={publishTarget}
+          subjects={subjects}
           onClose={() => setPublishTarget(undefined)}
           onPublished={(result) => {
             setPublishTarget(undefined)
@@ -316,6 +503,26 @@ export function PluginMarketPage() {
             setReload((value) => value + 1)
           }}
         />
+      )}
+      {authorizationTarget && (
+        <Dialog open onOpenChange={open => { if (!open && !pending) setAuthorizationTarget(null) }}>
+          <DialogContent closeLabel={labels("cancel")} showCloseButton={!pending}>
+            <DialogHeader>
+              <DialogTitle>{t("pages.models.authorizedScope")}</DialogTitle>
+              <DialogDescription>{authorizationTarget.name}</DialogDescription>
+            </DialogHeader>
+            <form className="grid gap-4" onSubmit={event => { event.preventDefault(); void saveAuthorization() }}>
+              <ScopeField value={groupIds} onChange={setGroupIds} subjects={subjects} disabled={Boolean(pending)} />
+              {authorizationError && <p role="alert" className="text-destructive">{labels(authorizationError)}</p>}
+              <DialogFooter>
+                <Button variant="outline" type="button" disabled={Boolean(pending)} onClick={() => setAuthorizationTarget(null)}>
+                  {labels("cancel")}
+                </Button>
+                <Button type="submit" loading={Boolean(pending)} disabled={!groupIds.length}>{labels("saveAuthorization")}</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       )}
     </section>
   )

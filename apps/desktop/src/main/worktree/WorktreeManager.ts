@@ -78,6 +78,7 @@ import {
   MANAGED_WORKTREE_DIR_NAME,
 } from '../../shared/managedWorktreePaths';
 import type { PrecreatedWorktreePreserveReason } from '../../shared/remotePrecreatedWorktreeLedger.js';
+import { MANAGED_WORKTREE_BRANCH_PREFIX } from '../../shared/managedWorktreeBranches';
 
 const log = createLogger('WorktreeManager');
 
@@ -554,7 +555,7 @@ async function getTakenNames(baseRepo: string): Promise<string[]> {
     const displayBranch = isLocal ? branch : `origin/${branch}`;
     if (isLocal && blocksManagedWorktreeBranchNamespace(branch)) {
       throw new Error(
-        `无法创建 Cindy Worktree：分支 "${displayBranch}" 占用了 "cindy/*" 命名空间。请先重命名或删除该分支。`,
+        `无法创建 AIbert Worktree：分支 "${displayBranch}" 占用了 "${MANAGED_WORKTREE_BRANCH_PREFIX}/*" 命名空间。请先重命名或删除该分支。`,
       );
     }
     // 本地 current-prefix 后代 ref 会在 refs/heads 下真实阻塞父级，需预留首段；

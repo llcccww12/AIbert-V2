@@ -54,7 +54,7 @@ cindy.onHostMessage(async function (msg) {
   旧版客户端会照常显示它;
 - **模型下拉框**(如「用哪个模型跟进」):按钮上再加 `data-ghost-model-select="当前模型 JSON"`
   (`{agentKind,providerId,model,effort,fastMode}`,与 `cindy.pickModel` 返回的 route 同形,经 HTML
-  属性转义;没有当前值写空串)。新版电脑端点击时在按钮正下方弹出 Cindy 的模型列表,也列出同账号
+  属性转义;没有当前值写空串)。新版电脑端点击时在按钮正下方弹出 AIbert 的模型列表,也列出同账号
   其他电脑和分享来的供应商;选中后 card-action 多带 `modelSelection`(主机已核对它当前可用)。
   可选配对 `data-ghost-model-clear-action="<动作id>"` 与 `data-ghost-model-clear-label="跟随当前任务"`(≤64 字),
   新版电脑端会在下拉框顶部加一项恢复默认选项,点选后派发 `clearAction`(不带 `modelSelection`),新版手机端也同步透出;旧版忽略这两条属性。
@@ -82,7 +82,7 @@ cindy.onHostMessage(async function (msg) {
   表单动作活动归原 callId，完成后原地更新；不用额外画空的 spawnCallId 卡片。
 - **卡片内打开已有任务**：声明 `card.externalLinks` 后可写
   `<a href="cindy://session/<任务ID>">打开原任务</a>`。仅接受 1–128 位字母、数字、
-  下划线或连字符组成的任务 ID，不接受 query、hash、路径穿越或其它 Cindy 命令。
+  下划线或连字符组成的任务 ID，不接受 query、hash、路径穿越或其它 AIbert 命令。
   宿主将它变成任务导航，鼠标点击、Enter 和空格均可打开；不会交给插件或 Agent，
   也不会用系统浏览器打开。手机版沿当前任务的原有任务链接导航入口处理。
   旧版本会保留文字但不能点击。需要兼容旧客户端时，使用带降级动作的按钮：

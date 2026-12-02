@@ -1,5 +1,5 @@
 ---
-name: cindy-skill-creator
+name: aibert-skill-creator
 description: Create or edit a Skill, search the SkillHub public marketplace or your organization's Skills, upload your own Skill, or publish a new version of a Skill you authored.
 metadata:
   short-description: Create or update a skill

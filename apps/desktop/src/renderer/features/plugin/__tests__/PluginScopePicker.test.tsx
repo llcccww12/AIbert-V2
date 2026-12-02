@@ -61,7 +61,7 @@ async function openProjects(
     { key: 'ArrowRight' },
   );
   const global = await screen.findByRole('menuitem', {
-    name: 'settings.ghosts.scopePicker.global',
+    name: 'settings.ghosts.scopePicker.allProjects',
   });
   return { menu: within(global.closest('[role=menu]') as HTMLElement), onPick };
 }

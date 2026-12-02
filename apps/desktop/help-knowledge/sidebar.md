@@ -19,12 +19,12 @@ The left sidebar lists your sessions. It's the main way to navigate and organize
 **Archiving and deleting:**
 
 - Hover over a session row and click the archive button; it turns into a red **Archived** button — click that to confirm (it reverts after about 4 seconds otherwise). You can also choose **Archived** from the right-click menu. A running session can't be archived until you stop it; a session being remote-controlled must be taken back first.
-- Cindy asks for confirmation when the session's worktree has uncommitted changes (they're saved as a git snapshot first) or when a linked automation will keep running and restore the session.
+- AIbert asks for confirmation when the session's worktree has uncommitted changes (they're saved as a git snapshot first) or when a linked automation will keep running and restore the session.
 - Archiving removes the session's pin.
 - **Delete** asks for confirmation and can't be undone from the UI.
 - A project's **⋮** menu has **Archive all** (pinned and running sessions are skipped); the Chat group's menu has the same action.
 - **Multi-select:** Cmd-click (macOS) / Ctrl-click (Windows) toggles rows; Shift-click selects a range. A bar above the list then offers **Archive selected sessions**, **Delete selected sessions**, and **Clear selection**.
-- Sessions are **active**, **archived**, or **deleted**. **Settings > Storage > Database cleanup** can permanently clear the history of old archived (and optionally unarchived) sessions; scan first, and Cindy asks before cleaning.
+- Sessions are **active**, **archived**, or **deleted**. **Settings > Storage > Database cleanup** can permanently clear the history of old archived (and optionally unarchived) sessions; scan first, and AIbert asks before cleaning.
 
 **Device scope (the list header title):**
 
@@ -70,7 +70,7 @@ The left sidebar lists your sessions. It's the main way to navigate and organize
 
 **Right-click / ⋮ menu on a session:**
 
-- Regular session: **Pin / Unpin**, **Rename**, **Tags**, **Copy session link** (a `cindy://session/<id>` link), **Share Task**, **Move task** (to another project, to Chat, or copy to another computer), **Export session…**, **Open in new window**, **Archived**, **Delete**. Some items are hidden for remote sessions.
+- Regular session: **Pin / Unpin**, **Rename**, **Tags**, **Copy session link**, **Share Task**, **Move task** (to another project, to Chat, or copy to another computer), **Export session…**, **Open in new window**, **Archived**, **Delete**. Some items are hidden for remote sessions.
 - Archived session: **Rename**, **Tags**, **Copy session link**, **Export session…**, **Unarchive**, **Delete**.
 - **Tags:** pick up to seven favorite colored tags directly in the menu, or choose **More tags** to create, edit, or reorder tags. Tags show as colored dots after the session title.
 - Double-click a session title to rename it.
@@ -81,10 +81,10 @@ The left sidebar lists your sessions. It's the main way to navigate and organize
 
 **Removing a project from the sidebar:**
 
-- Choose **Remove Project from Sidebar** on a local project. Cindy asks for confirmation, then moves its sessions to the **Chat** section. They aren't archived or stopped, pinned sessions stay in **Pinned**, and no files are deleted.
-- To bring the project back, start a new session and pick the same folder in the project picker (**Choose another project folder** if it's not listed). Cindy restores the existing sessions under that project.
+- Choose **Remove Project from Sidebar** on a local project. AIbert asks for confirmation, then moves its sessions to the **Chat** section. They aren't archived or stopped, pinned sessions stay in **Pinned**, and no files are deleted.
+- To bring the project back, start a new session and pick the same folder in the project picker (**Choose another project folder** if it's not listed). AIbert restores the existing sessions under that project.
 
 **Notes:**
 
 - Click the sidebar collapse arrow to shrink it to an icon-only strip; nothing is lost.
-- Pins, pin order, hidden projects, project filters, and collapse state are kept separately for each Cindy account. Display preferences (list style, grouping, sorting, session info) are local to each installation.
+- Pins, pin order, hidden projects, project filters, and collapse state are kept separately for each AIbert account. Display preferences (list style, grouping, sorting, session info) are local to each installation.

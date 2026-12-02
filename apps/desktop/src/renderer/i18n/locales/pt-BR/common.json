@@ -8827,11 +8827,15 @@
       },
       "market": {
         "publisherKind": {
+          "enterprise": "Empresa",
+          "personal": "Pessoal",
           "official": "Oficial",
           "community": "Comunidade"
         },
         "communityDisclaimer": "Este plugin é desenvolvido e mantido por membros da comunidade. A AIbert revisou esta versão, mas não pode garantir a segurança do plugin em todas as situações de uso.",
         "publisherDescription": {
+          "enterprise": "Distribuído pela sua empresa. A instalação e o uso exigem as permissões correspondentes.",
+          "personal": "Disponível para a conta atual.",
           "official": "Publicado e mantido pela AIbert",
           "community": "Publicado e mantido por desenvolvedores da comunidade",
           "team": "Compartilhado pela sua organização com membros autorizados",
@@ -8998,6 +9002,7 @@
         "backToGlobal": "Voltar à visualização global"
       },
       "scopePicker": {
+        "allProjects": "Todos os projetos",
         "global": "Global (padrão)",
         "ariaLabel": "Escolha onde os plugins têm efeito",
         "browse": "Escolher outra pasta…",
@@ -11868,6 +11873,7 @@
     "linuxInstallation": {
       "title": "Esta instalação não pode se atualizar",
       "description": "Use seu gerenciador de pacotes ou siga o guia de instalação de usuário do Linux. Uma instalação gerenciada pode precisar de ferramentas ausentes ou da restauração do acesso de gravação. AIbert e a atualização baixada foram mantidos.",
+      "privateDescription": "Use o gerenciador de pacotes desta instalação para atualizar o AIbert. A atualização baixada será mantida.",
       "guide": "Abrir guia do Linux",
       "retry": "Verificar novamente",
       "later": "Mais tarde"

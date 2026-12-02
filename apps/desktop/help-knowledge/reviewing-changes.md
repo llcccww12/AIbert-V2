@@ -9,7 +9,7 @@ There are two places to see what the agent changed: the **changes card** under e
 
 - When a reply edits files, a **"Changed N files"** card appears under it, listing the files.
 - **Review** opens those exact changes ("Changes from this message") in the Review tab.
-- **Undo** reverts that message's file changes; **Reapply** puts them back. These are blocked while the agent is still replying, and if the files have changed since then, Cindy asks you to review the current changes first. Undo needs Git installed.
+- **Undo** reverts that message's file changes; **Reapply** puts them back. These are blocked while the agent is still replying, and if the files have changed since then, AIbert asks you to review the current changes first. Undo needs Git installed.
 - If some writes (e.g. from shell commands) couldn't be captured exactly, the card says so and only the captured part can be reviewed or undone. Exact per-message changes aren't available for remote sessions yet.
 
 **Opening the Review tab:**
@@ -28,7 +28,7 @@ There are two places to see what the agent changed: the **changes card** under e
 **Acting on changes:**
 
 - **Stage** / **Unstage** / **Revert** whole files or single hunks, or use **Stage all** / **Unstage all** / **Revert all**. Revert asks for confirmation (untracked files are deleted).
-- **Commit or push** (top of the tab): write a commit message, then **Commit** or **Commit and push** (optionally **Include unstaged changes**), or **Push** local commits. Cindy asks before a force push.
+- **Commit or push** (top of the tab): write a commit message, then **Commit** or **Commit and push** (optionally **Include unstaged changes**), or **Push** local commits. AIbert asks before a force push.
 - Writes are paused while the agent is running, and during detached HEAD, merge conflicts, or an in-progress git operation. Sessions on SSH hosts or another computer are view-only.
 
 **Independent review (`/review`):**

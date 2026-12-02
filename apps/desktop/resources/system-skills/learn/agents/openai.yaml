@@ -1,5 +1,5 @@
 interface:
   display_name: "Learn"
-  short_description: "Distill a reusable Skill with Cindy"
+  short_description: "Distill a reusable Skill with AIbert"
 policy:
   allow_implicit_invocation: false

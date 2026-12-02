@@ -75,7 +75,7 @@ cindy.send({ type: 'tool-result', callId: msg.callId, ok: true,
 //   时附,自动附带的观察结果给路径即可。
 // - 图片只交给模型和本次工具步骤展示,不入媒体库、不进产物账本、不会自动发到
 //   IM;要交付给用户的产物仍走上面的 xdt_image_urls 等媒体字段。
-// - 旧版 Cindy 不认这个字段,会直接忽略:result 里仍要给出够用的文字或路径。
+// - 旧版 AIbert 不认这个字段,会直接忽略:result 里仍要给出够用的文字或路径。
 
 // 长任务续命(超时窗口默认 330s,从派发起算绝对上限 30 分钟):
 // - 经 cindy-request 请主机代办且带 callId 的署名单(出图/视频)在途时,
@@ -90,8 +90,8 @@ cindy.send({ type: 'tool-result', callId: msg.callId, ok: true,
 
 // 以下 gen_image / edit_image / gen_video / edit_video 是存量插件兼容接口。
 // 新插件不要从沙箱或面板直接发媒体生成请求；按 §4.0.4 让当前 Agent 使用
-// Cindy Core media 工具。非媒体的 cindy-request 能力继续按各自章节使用。
-// 存量 Cindy 代办(需声明 cindy 顶层字段 + 能力详单;主机出图、落仓、记账):
+// AIbert Core media 工具。非媒体的 cindy-request 能力继续按各自章节使用。
+// 存量 AIbert 代办(需声明 cindy 顶层字段 + 能力详单;主机出图、落仓、记账):
 // 由 tool-call 触发的代办**务必带上收到的 callId**(归因号:让用户在日志/账单里
 // 对上"哪次调用花的钱");面板交互等自发代办可不带。
 const r = await cindy.send({ type: 'cindy-request', kind: 'gen_image', prompt: '一只猫', callId: msg.callId });
@@ -109,13 +109,13 @@ const r = await cindy.send({ type: 'cindy-request', kind: 'gen_image', prompt: '
 //   改图不传 = 跟随源图画幅);视频画幅是另一个参数 ratio,值域不同,带错会被拒。
 //   用户没提横竖要求时别自作主张,不传让后端自定。
 //
-// Cindy 托管 Web Search(需声明 cindy.search:["web"]):
+// AIbert 托管 Web Search(需声明 cindy.search:["web"]):
 // provider 固定为 cindy,主机固定 Anthropic Messages 搜索模型与上游凭证;
 // 不接受 api_base/header/key/model/tool。
 const search = await cindy.send({
   type: 'cindy-request',
   kind: 'search_web',
-  query: 'Cindy 最新版本',
+  query: 'AIbert 最新版本',
   limit: 5,                       // 可选,1–10,缺省 5
   provider: 'cindy',
   callId: msg.callId,             // 搜索只由 tool-call 触发,必须透传
@@ -205,9 +205,9 @@ const search = await cindy.send({
 // 主机模型目录暂时不可用时(返回 ok:false 且 message 含"模型目录暂时取不到"):
 //   这是主机侧临时状态,不代表本插件缺这项能力——**不要频繁重试**,
 //   如实告诉用户"当前模型不可用,稍后再试或重启应用",然后结束本次操作。
-// 返回 ok:false 且 errorCode === 'NO_CANDIDATE' 时:Cindy 模型服务未登录,
+// 返回 ok:false 且 errorCode === 'NO_CANDIDATE' 时:AIbert 模型服务未登录,
 //   其他已连接的供应商也没有这类模型。这不是临时状态,重试和重启都没用——
-//   **不要重试**,如实告诉用户去登录 Cindy,或在设置里连接、启用支持这项能力
+//   **不要重试**,如实告诉用户去登录 AIbert,或在设置里连接、启用支持这项能力
 //   的模型,然后结束本次操作。判断请用 errorCode,不要匹配 message 文案。
 ```
 
@@ -260,7 +260,7 @@ await cindy.send({ type: 'cindy-request', kind: 'release_media', hash: r.hash })
 媒体库」并写明上限——这是唯一一条"不花钱就能写用户媒体库"的能力,所以要用户
 单独点头。别为了省事把它当默认能力申请:不做面板素材加工的插件不要声明。
 
-### 4.0.2 快问快答:向 Cindy 的快速通道要一段文字(oneshot_text)
+### 4.0.2 快问快答:向 AIbert 的快速通道要一段文字(oneshot_text)
 
 需要"问一句、拿一段文字答案"(总结、分类、改写、抽取)而不需要 Agent 动用
 任何工具时,不要发起 Agent 回合——用快问快答,几秒到几十秒出结果,便宜得多:
@@ -297,13 +297,13 @@ const r = await cindy.send({
 - `errorCode:'NO_CANDIDATE'` = 用户当前没有可用的快速通道(未配置或凭证
   不可用)。**这是正常失败面**:如实提示用户,不要重试轰炸。账号切换、刚登录
   凭证还在下发或同步暂时失败时主机回 `'INTERNAL'` 而不是它,稍后可以再试。
-  例外:用户在详情页把这个插件钉在非 Cindy 的供应商上时,Cindy 凭证下发救不回
+  例外:用户在详情页把这个插件钉在非 AIbert 的供应商上时,AIbert 凭证下发救不回
   那条路由,这段窗口里无候选照样回 `'NO_CANDIDATE'`(账号切换期间仍回 `'INTERNAL'`);
 - `expectJson: true` 时主机会剥掉代码围栏并校验 JSON.parse,解析失败返回
   `errorCode:'BAD_MODEL_OUTPUT'`(message 带原始输出开头供排查)。字段结构
   在 prompt 里自己描述,主机不做逐字段 schema 校验;
 - prompt ≤32768 字符;同步返回,没有异步单;每插件在途上限与媒体代办共用
-  (用户可配);详情页会单列一行「可向 Cindy 的快速通道提问」。
+  (用户可配);详情页会单列一行「可向 AIbert 的快速通道提问」。
 - 工具透传在途 `callId` 以联动取消（`CANCELLED`）；自主请求可省略，详见[取消](plugin-host-ui.md#动作调度与取消)。
 
 ### 4.0.3 文本转向量:把文字算成向量做语义检索(embed_text)
@@ -422,7 +422,7 @@ const r = await cindy.send({
 
 在 `cindy.models` 声明 `decisions` 或 `rerank`，并在安装或更新时确认相应权限后，可通过 `cindy.send` 同步调用。
 旧版本中作为未知字段保存的声明不会随宿主升级自动获得权限，插件原有能力照常可用。
-这些接口使用主人的 Cindy AI 模型额度，不经过媒体生成 Guide，也不创建媒体任务。
+这些接口使用主人的 AIbert AI 模型额度，不经过媒体生成 Guide，也不创建媒体任务。
 请用 `minHostVersion` 声明完成验收的最低客户端版本，并处理旧客户端不支持的响应。
 
 ```js

@@ -12,6 +12,7 @@ import { lstat, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 import { BOT_GROUP_STEP_FILES_MAX } from '../../shared/botGroupChat.js';
+import { MANAGED_WORKTREE_DIR_NAMES } from '../../shared/managedWorktreePaths.js';
 
 export type PreparedWorkDir =
   | { ok: true; workDir: string; branch: string | null; ownerSessionId: string | null }
@@ -73,7 +74,7 @@ const HEAD_KEY = '\0HEAD';
 
 const SNAPSHOT_MAX_FILES = 5_000;
 const SNAPSHOT_MAX_DEPTH = 8;
-const SKIPPED_DIRS = new Set(['node_modules', '.git', '.cindy-worktrees', '.xdt-worktrees']);
+const SKIPPED_DIRS = new Set(['node_modules', '.git', ...MANAGED_WORKTREE_DIR_NAMES]);
 
 function toPosix(relative: string): string {
   return relative.split(path.sep).join('/');

@@ -650,6 +650,7 @@ export const es419 = {
       type: "Tipo",
       systemSkill: "Habilidades del sistema",
       userSkill: "Habilidades de usuario",
+      personalBadge: "Personal",
       add: "Agregar habilidad",
       dialogTitle: "Agregar habilidad",
       editDialogTitle: "Editar habilidad",
@@ -667,6 +668,7 @@ export const es419 = {
       packageOptionalHint:
         "Sube un nuevo paquete ZIP solo para reemplazar su contenido.",
       packageParsing: "Inspeccionando el paquete de habilidad…",
+      packageFiles: "Archivos del paquete ({{count}})",
       packageSummary: "{{count}} archivos · {{size}} descomprimidos",
       packageErrors: {
         fileTooLarge: "El paquete de habilidad no puede superar los 500 MiB.",
@@ -694,7 +696,7 @@ export const es419 = {
         configureStep: "Configurar",
         archives: "Seleccionar archivos ZIP",
         archivesHint:
-          "Selecciona uno o más ZIP. Cada archivo se examina recursivamente en busca de SKILL.md.",
+          "Selecciona paquetes ZIP o archivos SKILL.md independientes. Se buscan los archivos de entrada en cada ZIP.",
         directory: "Seleccionar carpeta",
         directoryHint:
           "Selecciona un directorio para buscar SKILL.md recursivamente en el navegador.",
@@ -727,15 +729,6 @@ export const es419 = {
       deleteDialogTitle: "¿Eliminar habilidad?",
       deleteDialogDescription:
         '¿Eliminar "{{skill}}"? Esta acción no se puede deshacer.',
-    },
-    tools: {
-      ...enUS.pages.tools,
-      saveToolSettings: "Guardar",
-      enableAllTools: "Activar todo",
-      disableAllTools: "Desactivar todo",
-      title: "Conectores",
-      description:
-        "Configura servidores MCP que los clientes pueden conectar y usar.",
     },
     membersAndGroups: {
       creationResult: {

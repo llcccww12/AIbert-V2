@@ -14,7 +14,9 @@ vi.mock('react-i18next', async (importOriginal) => {
   return { ...actual, useTranslation: () => ({ t }) };
 });
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
-vi.mock('@/components/chat/MarkdownRenderer', () => ({ MarkdownRenderer: () => null }));
+vi.mock('@/components/chat/MarkdownRenderer', () => ({
+  MarkdownRenderer: ({ content }: { content: string }) => <pre>{content}</pre>,
+}));
 vi.mock('@/features/cc-agent/NewMakerDraftRoute', () => ({ NEW_MAKER_DRAFT_KEY: 'draft' }));
 vi.mock('@/lib/composerDraftStore', () => ({ plainTextToTiptapDoc: vi.fn(), saveDraft: vi.fn() }));
 vi.mock('@/state/newMakerDraft', () => ({ resetDraftWorkspaceTargets: vi.fn() }));
@@ -52,6 +54,35 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+// Component tier: exercise the detail's real tree and file selection against the
+// IPC interface. Listing a package must expose nested sibling files pre-install.
+it('previews a script inside a nested directory of an uninstalled enterprise skill', async () => {
+  const manifest = { path: 'SKILL.md', size: 32, language: 'markdown', truncated: false };
+  const script = { path: 'examples/workflows/check.py', size: 18, language: 'python', truncated: false };
+  const readPublishedFile = vi.fn(async ({ path }: { path: string }) => ({
+    success: true,
+    file: path === 'SKILL.md'
+      ? { ...manifest, content: 'Package introduction' }
+      : { ...script, content: 'print("ready")' },
+  }));
+  vi.stubGlobal('electronAPI', { skillhub: {
+    getPublishedFiles: vi.fn().mockResolvedValue({ success: true, files: [manifest, script] }),
+    readPublishedFile,
+    getScanStatus,
+  } });
+  render(<SkillhubMarketDetailView skill={skill} open onClose={vi.fn()} />);
+  expect(await screen.findByText('Package introduction')).toBeTruthy();
+  expect(readPublishedFile).toHaveBeenCalledTimes(1);
+  const folder = screen.getByRole('button', { name: 'workflows/' });
+  expect(folder.title).toBe('examples/workflows');
+  fireEvent.click(folder);
+  fireEvent.click(screen.getByRole('button', { name: 'check.py' }));
+  expect(await screen.findByText(/print\("ready"\)/)).toBeTruthy();
+  expect(readPublishedFile).toHaveBeenLastCalledWith({
+    name: skill.name, path: script.path, version: skill.latestVersion, catalogScope: undefined,
+  });
 });
 
 describe('published Skill rejection feedback', () => {

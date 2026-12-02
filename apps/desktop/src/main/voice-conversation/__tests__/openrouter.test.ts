@@ -113,7 +113,7 @@ describe('OpenRouter speech integration', () => {
       expect(bound.baseUrl).toBe(connection.baseUrl);
       expect(bound.protocol).toBe('openai');
       expect(bound.headers).toEqual({ ...connection.headers,
-        'http-referer': 'https://cindy.app', 'x-openrouter-title': 'Cindy',
+        'x-openrouter-title': 'AIbert',
       });
       if (auth === 'oauth') {
         expect(deps.readOAuthToken).toHaveBeenCalledWith('router', oauth);

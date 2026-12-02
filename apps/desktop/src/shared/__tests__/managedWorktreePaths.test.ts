@@ -7,12 +7,13 @@ import {
 } from '../managedWorktreePaths';
 
 describe('managed worktree paths', () => {
-  it('uses the Cindy-branded directory for newly created worktrees', () => {
-    expect(MANAGED_WORKTREE_DIR_NAME).toBe('.cindy-worktrees');
+  it('uses the AIbert directory for newly created worktrees', () => {
+    expect(MANAGED_WORKTREE_DIR_NAME).toBe('.aibert-worktrees');
   });
 
   it('resolves current and legacy managed worktrees to the base repo', () => {
-    expect(getManagedWorktreeBasePath('/repo/.cindy-worktrees/new-one/src')).toBe('/repo');
+    expect(getManagedWorktreeBasePath('/repo/.aibert-worktrees/new-one/src')).toBe('/repo');
+    expect(getManagedWorktreeBasePath('/repo/.cindy-worktrees/old-one/src')).toBe('/repo');
     expect(getManagedWorktreeBasePath('/repo/.xdt-worktrees/old-one/src')).toBe('/repo');
     expect(getManagedWorktreeBasePath('D:/.cindy-worktrees/new-one')).toBe('D:/');
   });

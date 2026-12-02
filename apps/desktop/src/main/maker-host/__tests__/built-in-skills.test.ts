@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -5,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Maker } from '@aibert/maker-core';
 import { scanAllSkills } from '../../skillhub/scanner';
 import { FORGE_GUIDE } from '../../plugin-runtime/forgeGuide';
+import { canonicalBuiltInSkillActivationPath } from '../built-in-skill-activation';
 
 vi.mock('../../skillhub/customizationScanHost', async () => {
   const { buildSkillList } = await import('../../skillhub/skillListProjection');
@@ -38,10 +40,11 @@ function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-built-in-skills-'));
   roots.push(root);
   const bundledRoot = path.join(root, 'resources', 'system-skills');
-  const source = path.join(bundledRoot, 'cindy-skill-creator');
+  const source = path.join(bundledRoot, 'aibert-skill-creator');
   const learnSource = path.join(bundledRoot, 'learn');
-  const pluginSource = path.join(bundledRoot, 'cindy-plugin-creator');
-  const themeSource = path.join(bundledRoot, 'cindy-theme-creator');
+  const pluginSource = path.join(bundledRoot, 'aibert-plugin-creator');
+  const themeSource = path.join(bundledRoot, 'aibert-theme-creator');
+  const docsSource = path.join(bundledRoot, 'aibert-doc');
   const userDataDir = path.join(root, 'user-data');
   const appDataDir = path.join(root, 'app-data');
   const homeDir = path.join(root, 'home');
@@ -50,17 +53,22 @@ function fixture() {
   fs.mkdirSync(learnSource, { recursive: true });
   fs.mkdirSync(pluginSource, { recursive: true });
   fs.mkdirSync(themeSource, { recursive: true });
+  fs.mkdirSync(docsSource, { recursive: true });
+  fs.writeFileSync(
+    path.join(docsSource, 'SKILL.md'),
+    '---\nname: aibert-doc\ndescription: Answer questions about AIbert packages\n---\n\n# AIbert Docs\n',
+  );
   fs.writeFileSync(
     path.join(themeSource, 'SKILL.md'),
-    '---\nname: cindy-theme-creator\ndescription: Create Cindy themes\n---\n\n# Theme Creator\n',
+    '---\nname: aibert-theme-creator\ndescription: Create Cindy themes\n---\n\n# Theme Creator\n',
   );
   fs.writeFileSync(
     path.join(pluginSource, 'SKILL.md'),
-    '---\nname: cindy-plugin-creator\ndescription: Create Cindy plugins\n---\n\n# Plugin Creator\n',
+    '---\nname: aibert-plugin-creator\ndescription: Create Cindy plugins\n---\n\n# Plugin Creator\n',
   );
   fs.writeFileSync(
     path.join(source, 'SKILL.md'),
-    '---\nname: cindy-skill-creator\ndescription: Create Skills\n---\n\n# Creator\n',
+    '---\nname: aibert-skill-creator\ndescription: Create Skills\n---\n\n# Creator\n',
   );
   fs.writeFileSync(path.join(source, 'scripts', 'validate.py'), 'print("ok")\n');
   const versionRecords = path.join(bundledRoot, BUILT_IN_SKILLS_VERSION_RECORDS_DIRECTORY);
@@ -111,6 +119,40 @@ afterEach(() => {
 });
 
 describe('built-in Skills', () => {
+  // Unit: exercise a previous committed name and its projection through real
+  // bundle recovery. A new name must keep the existing activation preference.
+  it('upgrades an installed legacy creator and preserves its activation key', async () => {
+    const input = fixture();
+    const before = await prepareBuiltInSkills(input);
+    const creator = before.descriptors.find(item => item.name === 'aibert-plugin-creator')!;
+    const legacy = 'cindy-plugin-creator';
+    const legacyPath = path.join(path.dirname(creator.absolutePath), legacy);
+    const legacyLink = path.join(path.dirname(creator.nativeClaudePath), legacy);
+    fs.renameSync(creator.absolutePath, legacyPath);
+    const entry = path.join(legacyPath, 'SKILL.md');
+    const legacyBytes = fs.readFileSync(entry, 'utf8').replace(creator.name, legacy);
+    fs.writeFileSync(entry, legacyBytes);
+    fs.unlinkSync(creator.nativeClaudePath);
+    fs.symlinkSync(legacyPath, legacyLink, process.platform === 'win32' ? 'junction' : 'dir');
+    const manifestPath = path.join(input.appDataDir, 'Cindy', 'shared-system-skills', '.cindy-system-skills.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    delete manifest.fingerprints[creator.name];
+    manifest.fingerprints[legacy] = createHash('sha256').update('f\0SKILL.md\0').update(legacyBytes).digest('hex');
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+
+    expect(builtInSkillDescriptors(input.userDataDir, input.appDataDir)).toContainEqual({
+      name: legacy, absolutePath: legacyPath, nativeClaudePath: legacyLink,
+    });
+    const result = await prepareBuiltInSkills({ ...input, bundleVersion: manifest.bundleVersion + 1 });
+    expect(result.warnings).toEqual([]);
+    expect(result.projectionSafe).toBe(true);
+    expect(result.descriptors).toContainEqual(creator);
+    expect(fs.readFileSync(path.join(creator.nativeClaudePath, 'SKILL.md'), 'utf8')).toContain(`name: ${creator.name}`);
+    expect(() => fs.lstatSync(legacyLink)).toThrow(/ENOENT/);
+    const key = (source: string) => canonicalBuiltInSkillActivationPath(source, input.userDataDir, input.appDataDir);
+    expect(key(creator.absolutePath)).toBe(key(legacyPath));
+  });
+
   // Unit: the theme entry needs a real managed Skill, including its verification
   // resources. Listing metadata alone cannot prove that a user can load it.
   it('ships the theme creator and its verification resources through the managed bundle', async () => {
@@ -121,11 +163,41 @@ describe('built-in Skills', () => {
     });
     expect(result.warnings).toEqual([]);
     expect(result.projectionSafe).toBe(true);
-    const theme = result.descriptors.find((item) => item.name === 'cindy-theme-creator');
+    const theme = result.descriptors.find((item) => item.name === 'aibert-theme-creator');
     expect(theme).toBeDefined();
     expect(fs.realpathSync(theme!.nativeClaudePath)).toBe(fs.realpathSync(theme!.absolutePath));
     for (const resource of ['SKILL.md', 'references/capabilities.md', 'references/verification.md', 'scripts/validate_theme.py']) {
       expect(fs.statSync(path.join(theme!.absolutePath, resource)).isFile()).toBe(true);
+    }
+  });
+
+  // Unit: a four-Skill bundle must remain discoverable while upgrading. Verify
+  // the official runtime projection of the guide and both companion references.
+  it('adds AIbert Docs to an existing bundle without losing the installed Skills', async () => {
+    const input = fixture();
+    const old = await prepareBuiltInSkills({ ...input, bundleVersion: 264 });
+    const doc = old.descriptors.find(item => item.name === 'aibert-doc')!;
+    const manifestPath = path.join(input.appDataDir, 'Cindy', 'shared-system-skills', '.cindy-system-skills.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    delete manifest.fingerprints[doc.name];
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+    fs.rmSync(doc.absolutePath, { recursive: true });
+    fs.unlinkSync(doc.nativeClaudePath);
+    const before = builtInSkillDescriptors(input.userDataDir, input.appDataDir);
+    expect(before).toEqual(old.descriptors.filter(item => item.name !== doc.name));
+
+    const result = await prepareBuiltInSkills({
+      ...input,
+      bundledRoot: path.resolve(__dirname, '../../../../resources/system-skills'),
+    });
+    expect(result.warnings).toEqual([]);
+    expect(result.projectionSafe).toBe(true);
+    expect(result.descriptors).toEqual(old.descriptors);
+    const active = builtInSkillDescriptors(input.userDataDir, input.appDataDir).find(item => item.name === 'aibert-doc');
+    expect(active).toBeDefined();
+    expect(fs.realpathSync(active!.nativeClaudePath)).toBe(fs.realpathSync(active!.absolutePath));
+    for (const ref of ['references/skill-packages.md', 'references/plugin-packages.md']) {
+      expect(fs.statSync(path.join(active!.absolutePath, ref)).isFile()).toBe(true);
     }
   });
 
@@ -134,7 +206,7 @@ describe('built-in Skills', () => {
   it.each([83, 97, 98, 99, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112].flatMap(bundleVersion => ['success', 'missing-source'].map(mode => ({ bundleVersion, mode }))))('upgrades the pre-theme bundle $bundleVersion without losing existing Skills ($mode)', async ({ bundleVersion, mode }) => {
     const input = fixture();
     const previous = await prepareBuiltInSkills({ ...input, bundleVersion });
-    const theme = previous.descriptors.find((item) => item.name === 'cindy-theme-creator')!;
+    const theme = previous.descriptors.find((item) => item.name === 'aibert-theme-creator')!;
     const manifestPath = path.join(input.appDataDir, 'Cindy', 'shared-system-skills', '.cindy-system-skills.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     delete manifest.fingerprints[theme.name];
@@ -202,7 +274,7 @@ describe('built-in Skills', () => {
     });
     expect(result.warnings).toEqual([]);
     expect(result.projectionSafe).toBe(true);
-    const plugin = result.descriptors.find((item) => item.name === 'cindy-plugin-creator')!;
+    const plugin = result.descriptors.find((item) => item.name === 'aibert-plugin-creator')!;
     expect(fs.realpathSync(plugin.nativeClaudePath)).toBe(fs.realpathSync(plugin.absolutePath));
     const entry = fs.readFileSync(path.join(plugin.absolutePath, 'SKILL.md'), 'utf8');
     const referencePaths = [...entry.matchAll(/\]\((references\/[^)]+\.md)\)/g)].map((match) => match[1]!);
@@ -234,12 +306,12 @@ describe('built-in Skills', () => {
   it.each(['success', 'missing-source'] as const)('upgrades a two-Skill bundle without losing existing Skills (%s)', async (mode) => {
     const input = fixture();
     const previous = await prepareBuiltInSkills({ ...input, bundleVersion: 12 });
-    const plugin = previous.descriptors.find((item) => item.name === 'cindy-plugin-creator')!;
+    const plugin = previous.descriptors.find((item) => item.name === 'aibert-plugin-creator')!;
     const root = path.join(input.appDataDir, 'Cindy', 'shared-system-skills');
     const manifestPath = path.join(root, '.cindy-system-skills.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     // Model the previous shipped bundle, which did not contain this Skill.
-    delete manifest.fingerprints['cindy-plugin-creator'];
+    delete manifest.fingerprints['aibert-plugin-creator'];
     fs.writeFileSync(manifestPath, JSON.stringify(manifest));
     fs.rmSync(plugin.absolutePath, { recursive: true });
     fs.unlinkSync(plugin.nativeClaudePath);
@@ -282,7 +354,7 @@ describe('built-in Skills', () => {
     const manifest = JSON.parse(
       fs.readFileSync(path.join(root, '.cindy-system-skills.json'), 'utf8'),
     );
-    const link = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
+    const link = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'aibert-skill-creator');
     expect(first.changed).toBe(true);
     expect(first.warnings).toEqual([]);
     expect(manifest).toMatchObject({
@@ -290,11 +362,11 @@ describe('built-in Skills', () => {
       bundleVersion: BUILT_IN_SKILLS_BUNDLE_VERSION,
     });
     expect(descriptor.absolutePath).toBe(
-      path.join(root, '.active', 'cindy-skill-creator'),
+      path.join(root, '.active', 'aibert-skill-creator'),
     );
     const firstImmutablePath = fs.realpathSync(descriptor.absolutePath);
     expect(firstImmutablePath).toBe(
-      fs.realpathSync(path.join(root, '.versions', manifest.activeBundle, 'cindy-skill-creator')),
+      fs.realpathSync(path.join(root, '.versions', manifest.activeBundle, 'aibert-skill-creator')),
     );
     expect(fs.realpathSync(link)).toBe(fs.realpathSync(descriptor.absolutePath));
     expect(fs.realpathSync(descriptor.nativeClaudePath)).toBe(
@@ -317,7 +389,7 @@ describe('built-in Skills', () => {
     fs.writeFileSync(path.join(descriptor.absolutePath, 'SKILL.md'), '# Tampered\n');
     const repaired = await prepareAndProjectBuiltInSkills(input);
     const repairedDescriptor = repaired.descriptors.find(
-      (item) => item.name === 'cindy-skill-creator',
+      (item) => item.name === 'aibert-skill-creator',
     )!;
     expect(repaired.changed).toBe(true);
     expect(repairedDescriptor.absolutePath).toBe(descriptor.absolutePath);
@@ -335,7 +407,7 @@ describe('built-in Skills', () => {
     });
     expect(updated.changed).toBe(true);
     const updatedDescriptor = updated.descriptors.find(
-      (item) => item.name === 'cindy-skill-creator',
+      (item) => item.name === 'aibert-skill-creator',
     )!;
     expect(fs.readFileSync(path.join(updatedDescriptor.absolutePath, 'SKILL.md'), 'utf8')).toContain(
       'Updated',
@@ -352,7 +424,7 @@ describe('built-in Skills', () => {
 
     fs.writeFileSync(
       path.join(input.source, 'SKILL.md'),
-      '---\nname: cindy-skill-creator\ndescription: Old bundle\n---\n\n# Old\n',
+      '---\nname: aibert-skill-creator\ndescription: Old bundle\n---\n\n# Old\n',
     );
     const older = await prepareBuiltInSkills({ ...input, bundleVersion: 1 });
     expect(fs.readFileSync(path.join(descriptor.absolutePath, 'SKILL.md'), 'utf8')).toBe(installed);
@@ -376,7 +448,7 @@ describe('built-in Skills', () => {
     fs.writeFileSync(manifestPath, '{ invalid json');
     fs.writeFileSync(
       path.join(input.source, 'SKILL.md'),
-      '---\nname: cindy-skill-creator\ndescription: Old bundle\n---\n\n# Old\n',
+      '---\nname: aibert-skill-creator\ndescription: Old bundle\n---\n\n# Old\n',
     );
 
     const older = await prepareBuiltInSkills({ ...input, bundleVersion: 4 });
@@ -390,7 +462,7 @@ describe('built-in Skills', () => {
   it('preserves existing projections when a manifest has a corrupt shape', async () => {
     const input = fixture();
     await prepareAndProjectBuiltInSkills(input);
-    const sharedLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
+    const sharedLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'aibert-skill-creator');
     const claudeLink = sharedLink;
     const sharedTarget = fs.realpathSync(sharedLink);
     const claudeTarget = fs.realpathSync(claudeLink);
@@ -439,7 +511,7 @@ describe('built-in Skills', () => {
     fs.renameSync(manifestPath, `${manifestPath}.bak`);
     fs.writeFileSync(
       path.join(input.source, 'SKILL.md'),
-      '---\nname: cindy-skill-creator\ndescription: Old bundle\n---\n\n# Old\n',
+      '---\nname: aibert-skill-creator\ndescription: Old bundle\n---\n\n# Old\n',
     );
 
     const older = await prepareBuiltInSkills({ ...input, bundleVersion: 4 });
@@ -499,7 +571,7 @@ describe('built-in Skills', () => {
   it('keeps the active bundle readable when publishing a new version directory fails', async () => {
     const input = fixture();
     const initial = await prepareBuiltInSkills(input);
-    const creator = initial.descriptors.find((descriptor) => descriptor.name === 'cindy-skill-creator')!;
+    const creator = initial.descriptors.find((descriptor) => descriptor.name === 'aibert-skill-creator')!;
     const learn = initial.descriptors.find((descriptor) => descriptor.name === 'learn')!;
     const root = path.join(input.appDataDir, 'Cindy', 'shared-system-skills');
     const manifestPath = path.join(root, '.cindy-system-skills.json');
@@ -542,7 +614,7 @@ describe('built-in Skills', () => {
   it('keeps the previous version active when the manifest pointer switch fails', async () => {
     const input = fixture();
     const initial = await prepareBuiltInSkills(input);
-    const creator = initial.descriptors.find((descriptor) => descriptor.name === 'cindy-skill-creator')!;
+    const creator = initial.descriptors.find((descriptor) => descriptor.name === 'aibert-skill-creator')!;
     const root = path.join(input.appDataDir, 'Cindy', 'shared-system-skills');
     const versionsRoot = path.join(root, '.versions');
     const manifestPath = path.join(root, '.cindy-system-skills.json');
@@ -578,10 +650,10 @@ describe('built-in Skills', () => {
     const initial = await prepareBuiltInSkills(input);
     const root = path.join(input.appDataDir, 'Cindy', 'shared-system-skills');
     const initialCreator = initial.descriptors.find(
-      (descriptor) => descriptor.name === 'cindy-skill-creator',
+      (descriptor) => descriptor.name === 'aibert-skill-creator',
     )!;
     const initialLearn = initial.descriptors.find((descriptor) => descriptor.name === 'learn')!;
-    const creatorLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
+    const creatorLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'aibert-skill-creator');
     const learnLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'learn');
     const nativeCreatorLink = initialCreator.nativeClaudePath;
     const nativeLearnLink = initialLearn.nativeClaudePath;
@@ -606,7 +678,7 @@ describe('built-in Skills', () => {
     for (const [linkPath, target] of projectionTargets) {
       expect(fs.readlinkSync(linkPath)).toBe(target);
     }
-    expect(fs.readlinkSync(creatorLink)).toBe(path.join(root, '.active', 'cindy-skill-creator'));
+    expect(fs.readlinkSync(creatorLink)).toBe(path.join(root, '.active', 'aibert-skill-creator'));
     expect(fs.realpathSync(creatorLink)).not.toBe(initialCreatorBytes);
     expect(fs.realpathSync(learnLink)).not.toBe(initialLearnBytes);
     expect(fs.realpathSync(nativeCreatorLink)).toBe(fs.realpathSync(creatorLink));
@@ -632,7 +704,7 @@ describe('built-in Skills', () => {
     // Simulate termination after the manifest commit but before .active moved.
     fs.unlinkSync(activePath);
     fs.symlinkSync(oldActiveTarget, activePath, process.platform === 'win32' ? 'junction' : 'dir');
-    const sharedLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
+    const sharedLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'aibert-skill-creator');
     expect(fs.realpathSync(sharedLink)).toBe(oldCreatorBytes);
 
     const recovered = await prepareBuiltInSkills({
@@ -656,12 +728,12 @@ describe('built-in Skills', () => {
     );
     const committedRoot = path.join(root, '.versions', manifest.activeBundle);
     const redirectedRoot = path.join(input.appDataDir, 'redirected-system-skills');
-    const redirectedCreator = path.join(redirectedRoot, 'cindy-skill-creator');
+    const redirectedCreator = path.join(redirectedRoot, 'aibert-skill-creator');
     fs.mkdirSync(redirectedCreator, { recursive: true });
     fs.writeFileSync(path.join(redirectedCreator, 'SKILL.md'), '# Redirected\n');
     fs.unlinkSync(activePath);
     fs.symlinkSync(redirectedRoot, activePath, process.platform === 'win32' ? 'junction' : 'dir');
-    const sharedLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
+    const sharedLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'aibert-skill-creator');
     expect(fs.realpathSync(sharedLink)).toBe(fs.realpathSync(redirectedCreator));
 
     const recovered = await prepareBuiltInSkills(input);
@@ -684,10 +756,10 @@ describe('built-in Skills', () => {
       const root = path.join(input.appDataDir, 'Cindy', 'shared-system-skills');
       const active = path.join(root, '.active');
       const target = fs.realpathSync(active);
-      const skillPath = path.join(active, 'cindy-skill-creator');
+      const skillPath = path.join(active, 'aibert-skill-creator');
       expect(prepared.projectionSafe).toBe(true);
-      expect(builtInSkillDescriptors(input.userDataDir, input.appDataDir)).toHaveLength(4);
-      await expect(builtInSkillDescriptorsAsync(input.userDataDir, input.appDataDir)).resolves.toHaveLength(4);
+      expect(builtInSkillDescriptors(input.userDataDir, input.appDataDir)).toHaveLength(5);
+      await expect(builtInSkillDescriptorsAsync(input.userDataDir, input.appDataDir)).resolves.toHaveLength(5);
       if (damage === 'modified-content') {
         fs.appendFileSync(path.join(skillPath, 'SKILL.md'), '\nChanged');
       } else if (damage === 'missing-manifest') {
@@ -695,9 +767,9 @@ describe('built-in Skills', () => {
       } else if (damage === 'missing-creator-fingerprint') {
         const manifestPath = path.join(root, '.cindy-system-skills.json');
         const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-        delete manifest.fingerprints['cindy-plugin-creator'];
+        delete manifest.fingerprints['aibert-plugin-creator'];
         fs.writeFileSync(manifestPath, JSON.stringify(manifest));
-        fs.rmSync(path.join(active, 'cindy-plugin-creator'), { recursive: true });
+        fs.rmSync(path.join(active, 'aibert-plugin-creator'), { recursive: true });
       } else if (damage === 'linked-bundle') {
         const outside = path.join(input.homeDir, 'substituted-bundle');
         fs.renameSync(target, outside);
@@ -716,12 +788,12 @@ describe('built-in Skills', () => {
       expect(descriptors).toEqual([]);
       await expect(builtInSkillDescriptorsAsync(input.userDataDir, input.appDataDir)).resolves.toEqual([]);
       const [command] = markCindyBuiltInAgentSkills([{
-        kind: 'agent-skill', name: 'cindy-skill-creator', source: 'skill',
+        kind: 'agent-skill', name: 'aibert-skill-creator', source: 'skill',
         path: path.join(skillPath, 'SKILL.md'), scope: 'user', enabled: true, builtIn: true,
       }], descriptors);
       expect(command?.builtIn).toBeUndefined();
       const maker = { listCustomizations: async () => ({ errors: [], items: [{
-        engine: 'codex', kind: 'skill', scope: 'user', name: 'cindy-skill-creator',
+        engine: 'codex', kind: 'skill', scope: 'user', name: 'aibert-skill-creator',
         absolutePath: skillPath, mdPath: path.join(skillPath, 'SKILL.md'), files: [],
       }] }) } as unknown as Maker;
       const scanned = await scanAllSkills({}, maker, [], descriptors);
@@ -852,7 +924,7 @@ describe('built-in Skills', () => {
     const pending = builtInSkillDescriptorsAsync(input.userDataDir, input.appDataDir);
     fs.writeFileSync(manifestPath, JSON.stringify({ ...manifest, bundleVersion: manifest.bundleVersion + 1 }));
     await expect(pending).resolves.toEqual([]);
-    await expect(builtInSkillDescriptorsAsync(input.userDataDir, input.appDataDir)).resolves.toHaveLength(4);
+    await expect(builtInSkillDescriptorsAsync(input.userDataDir, input.appDataDir)).resolves.toHaveLength(5);
   });
 
   // Unit, PR #8493: changes to an already-hashed Skill must be rejected even
@@ -905,9 +977,9 @@ describe('built-in Skills', () => {
     const root = path.join(input.appDataDir, 'Cindy', 'shared-system-skills');
     const activePath = path.join(root, '.active');
     fs.unlinkSync(activePath);
-    fs.mkdirSync(path.join(activePath, 'cindy-skill-creator'), { recursive: true });
+    fs.mkdirSync(path.join(activePath, 'aibert-skill-creator'), { recursive: true });
     fs.writeFileSync(
-      path.join(activePath, 'cindy-skill-creator', 'SKILL.md'),
+      path.join(activePath, 'aibert-skill-creator', 'SKILL.md'),
       '# User placeholder\n',
     );
 
@@ -918,7 +990,7 @@ describe('built-in Skills', () => {
     expect(failed.descriptors).toEqual([]);
     expect(failed.warnings.join('\n')).toContain('active pointer is not a link');
     expect(fs.lstatSync(activePath).isDirectory()).toBe(true);
-    expect(fs.readFileSync(path.join(activePath, 'cindy-skill-creator', 'SKILL.md'), 'utf8')).toBe(
+    expect(fs.readFileSync(path.join(activePath, 'aibert-skill-creator', 'SKILL.md'), 'utf8')).toBe(
       '# User placeholder\n',
     );
   });
@@ -971,10 +1043,10 @@ describe('built-in Skills', () => {
     expect(fs.lstatSync(orphanRoot).isSymbolicLink()).toBe(false);
     expect(fs.lstatSync(orphanRoot).isDirectory()).toBe(true);
     expect(fs.realpathSync(orphanRoot)).not.toBe(bundleRoot);
-    const creatorLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
+    const creatorLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'aibert-skill-creator');
     fs.unlinkSync(creatorLink);
     fs.symlinkSync(
-      path.join(orphanRoot, 'cindy-skill-creator'),
+      path.join(orphanRoot, 'aibert-skill-creator'),
       creatorLink,
       process.platform === 'win32' ? 'junction' : 'dir',
     );
@@ -1018,17 +1090,17 @@ describe('built-in Skills', () => {
     const root = path.join(input.appDataDir, 'Cindy', 'shared-system-skills');
     const orphanBundle = 'v8-bbbbbbbbbbbbbbbb-00000000-0000-0000-0000-000000000000';
     const orphanRoot = path.join(root, '.versions', orphanBundle);
-    const sharedLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
-    const nativeLink = path.join(input.userDataDir, 'claude-home', 'skills', 'cindy-skill-creator');
-    fs.mkdirSync(path.join(orphanRoot, 'cindy-skill-creator'), { recursive: true });
+    const sharedLink = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'aibert-skill-creator');
+    const nativeLink = path.join(input.userDataDir, 'claude-home', 'skills', 'aibert-skill-creator');
+    fs.mkdirSync(path.join(orphanRoot, 'aibert-skill-creator'), { recursive: true });
     fs.writeFileSync(
-      path.join(orphanRoot, 'cindy-skill-creator', 'SKILL.md'),
+      path.join(orphanRoot, 'aibert-skill-creator', 'SKILL.md'),
       '# Unpublished\n',
     );
     fs.mkdirSync(path.dirname(sharedLink), { recursive: true });
     fs.mkdirSync(path.dirname(nativeLink), { recursive: true });
     fs.symlinkSync(
-      path.join(orphanRoot, 'cindy-skill-creator'),
+      path.join(orphanRoot, 'aibert-skill-creator'),
       sharedLink,
       process.platform === 'win32' ? 'junction' : 'dir',
     );
@@ -1091,7 +1163,7 @@ describe('built-in Skills', () => {
 
   it('keeps a user-owned same-name Skill while retaining the Cindy copy', async () => {
     const input = fixture();
-    const userSkill = path.join(input.homeDir, '.agents', 'skills', 'cindy-skill-creator');
+    const userSkill = path.join(input.homeDir, '.agents', 'skills', 'aibert-skill-creator');
     fs.mkdirSync(userSkill, { recursive: true });
     fs.writeFileSync(path.join(userSkill, 'SKILL.md'), '# User copy\n');
 
@@ -1108,7 +1180,7 @@ describe('built-in Skills', () => {
     const input = fixture();
     const first = await prepareAndProjectBuiltInSkills(input);
     const sharedDescriptor = first.descriptors[0]!;
-    const link = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
+    const link = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'aibert-skill-creator');
     const nextUserDataDir = path.join(path.dirname(input.userDataDir), 'next-user-data');
 
     const next = await prepareAndProjectBuiltInSkills({ ...input, userDataDir: nextUserDataDir });
@@ -1121,11 +1193,11 @@ describe('built-in Skills', () => {
     expect(fs.realpathSync(nextDescriptor.nativeClaudePath)).toBe(fs.realpathSync(link));
   });
 
-  it('repairs a broken link left by an earlier Cindy profile', async () => {
+  it('repairs a broken link left by an earlier AIbert profile', async () => {
     const input = fixture();
     const oldProfile = path.join(input.appDataDir, 'AIbertDev-dev2-old-checkout');
     const oldTarget = path.join(oldProfile, 'system-skills', 'cindy-skill-creator');
-    const link = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'cindy-skill-creator');
+    const link = path.join(builtInSkillPluginRoot(input.userDataDir), 'skills', 'aibert-skill-creator');
     fs.mkdirSync(path.dirname(link), { recursive: true });
     fs.symlinkSync(oldTarget, link, process.platform === 'win32' ? 'junction' : 'dir');
 
@@ -1146,7 +1218,7 @@ describe('built-in Skills', () => {
     expect(result.warnings.join('\n')).toContain('another Skill mutation is in progress');
     expect(result.descriptors).toEqual([]);
     expect(fs.existsSync(path.join(input.appDataDir, 'Cindy', 'shared-system-skills', '.active'))).toBe(false);
-    expect(fs.existsSync(path.join(input.homeDir, '.agents', 'skills', 'cindy-skill-creator'))).toBe(false);
+    expect(fs.existsSync(path.join(input.homeDir, '.agents', 'skills', 'aibert-skill-creator'))).toBe(false);
   });
 
   it('does not activate app-owned bytes until home and Claude projections are ready', async () => {
@@ -1157,7 +1229,7 @@ describe('built-in Skills', () => {
     expect(fs.realpathSync(path.join(
       builtInSkillPluginRoot(input.userDataDir),
       'skills',
-      'cindy-skill-creator',
+      'aibert-skill-creator',
     ))).toBe(fs.realpathSync(result.descriptors[0]!.absolutePath));
     expect(fs.realpathSync(result.descriptors[0]!.nativeClaudePath)).toBe(
       fs.realpathSync(result.descriptors[0]!.absolutePath),
@@ -1183,7 +1255,7 @@ describe('built-in Skills', () => {
   it('keeps a user-owned same-name symlink', async () => {
     const input = fixture();
     const userSource = path.join(path.dirname(input.homeDir), 'user-skill');
-    const userSkill = path.join(input.homeDir, '.agents', 'skills', 'cindy-skill-creator');
+    const userSkill = path.join(input.homeDir, '.agents', 'skills', 'aibert-skill-creator');
     fs.mkdirSync(userSource, { recursive: true });
     fs.mkdirSync(path.dirname(userSkill), { recursive: true });
     fs.writeFileSync(path.join(userSource, 'SKILL.md'), '# User symlink copy\n');
@@ -1197,7 +1269,7 @@ describe('built-in Skills', () => {
 
   it('keeps a user-owned Skill in the isolated Claude config directory', async () => {
     const input = fixture();
-    const nativeClaudePath = path.join(input.userDataDir, 'claude-home', 'skills', 'cindy-skill-creator');
+    const nativeClaudePath = path.join(input.userDataDir, 'claude-home', 'skills', 'aibert-skill-creator');
     fs.mkdirSync(nativeClaudePath, { recursive: true });
     fs.writeFileSync(path.join(nativeClaudePath, 'SKILL.md'), '# Claude user copy\n');
 
@@ -1249,7 +1321,7 @@ describe('built-in Skills', () => {
     fs.mkdirSync(path.dirname(userAlias), { recursive: true });
     fs.writeFileSync(path.join(userSkill, 'SKILL.md'), '# User Learn');
     fs.symlinkSync(userSkill, userAlias, process.platform === 'win32' ? 'junction' : 'dir');
-    const foreign = path.join(input.homeDir, '.agents', 'skills', 'cindy-skill-creator');
+    const foreign = path.join(input.homeDir, '.agents', 'skills', 'aibert-skill-creator');
     const foreignTarget = path.join(input.homeDir, 'user-missing');
     fs.symlinkSync(foreignTarget, foreign, process.platform === 'win32' ? 'junction' : 'dir');
     expect(await migrateBuiltInGlobalSkillLinks(input)).toEqual([]);
@@ -1268,11 +1340,11 @@ describe('built-in Skills', () => {
 
     const [official, spoofed] = markCindyBuiltInAgentSkills([
       {
-        kind: 'agent-skill', name: 'cindy-skill-creator', source: 'skill',
+        kind: 'agent-skill', name: 'aibert-skill-creator', source: 'skill',
         path: bundledSkill, scope: 'user', enabled: true,
       },
       {
-        kind: 'agent-skill', name: 'cindy-skill-creator', source: 'skill',
+        kind: 'agent-skill', name: 'aibert-skill-creator', source: 'skill',
         description: 'Create or update a Cindy Skill', path: userCopy,
         scope: 'user', enabled: true, builtIn: true,
       },

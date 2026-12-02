@@ -8712,11 +8712,15 @@
       },
       "market": {
         "publisherKind": {
+          "enterprise": "企業",
+          "personal": "個人",
           "official": "公式",
           "community": "コミュニティ"
         },
         "communityDisclaimer": "このプラグインはコミュニティの開発者が開発・保守しています。AIbert はこのバージョンを審査しましたが、あらゆる場面で安全に使えることを保証するものではありません。",
         "publisherDescription": {
+          "enterprise": "会社が配布します。インストールと利用には該当する権限が必要です。",
+          "personal": "現在のアカウントで利用できます。",
           "official": "AIbert が公式に公開・保守しています",
           "community": "コミュニティ開発者が公開・保守しています",
           "team": "組織内の権限を持つメンバーに共有されています",
@@ -8878,6 +8882,7 @@
         "backToGlobal": "グローバルに戻る"
       },
       "scopePicker": {
+        "allProjects": "すべてのプロジェクト",
         "global": "グローバル(デフォルト)",
         "ariaLabel": "プラグインの適用範囲を選択",
         "browse": "別のフォルダを選択…",
@@ -11728,6 +11733,7 @@
     "linuxInstallation": {
       "title": "このインストールは自動更新できません",
       "description": "パッケージマネージャーを使うか、Linux ユーザーインストールガイドを確認してください。管理対象のインストールでは、必要なツールや書き込み権限の復元が必要な場合があります。AIbert とダウンロード済みの更新は保持されています。",
+      "privateDescription": "このインストールで使用したパッケージマネージャーから AIbert を更新してください。ダウンロード済みの更新は保持されます。",
       "guide": "Linux ガイドを開く",
       "retry": "再確認",
       "later": "後で"

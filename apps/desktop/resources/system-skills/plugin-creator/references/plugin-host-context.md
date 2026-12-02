@@ -70,7 +70,7 @@ interface GhostResourceUsageResult {
   一次。CPU 使用 Electron 进程百分比直接加总。进程缺少某指标时，该指标的合计为
   `null`；进程归属无法完整读取或与其他实例共用时，插件合计为 `null`。不返回进程号
   或其他插件、账号、会话的进程详情。
-- `gpu.memoryBytes` 是 Cindy 所有页面共用的 GPU **进程工作集内存**，不是显存，也不
+- `gpu.memoryBytes` 是 AIbert 所有页面共用的 GPU **进程工作集内存**，不是显存，也不
   计入 `plugin.memoryBytes`。
 
 宿主在一秒内及采样进行中共用一次底层采样，但各插件的合计分别计算。宿主不主动

@@ -57,8 +57,8 @@ export function brandLocaleBundle(
   ]));
 }
 
-/** Monochrome silhouette of the Antigravity plugin icon (source blob 99877890). */
-export const ANTIGRAVITY_MARK_PATH = 'M12 3.2c2.8 0 4 3.1 5 6.1 1.4 4.2 2.5 7.6 5.4 10.4h-1.5c-2.9 0-4.6-3.1-6.2-5.8-.9-1.4-1.7-2.1-2.7-2.1s-1.8.7-2.7 2.1c-1.6 2.7-3.3 5.8-6.2 5.8H1.6C4.5 16.9 5.6 13.5 7 9.3c1-3 2.2-6.1 5-6.1Z';
+/** Terminal glyph for the local CLI engine. */
+export const ANTIGRAVITY_MARK_PATH = 'M5.4 5.6 12 12l-6.6 6.4L4 17l5.2-5L4 7zM13 16h7v2h-7z';
 
 export function isAntigravityPluginId(id: string | null | undefined): boolean {
   return /^(?:_root__|_ns__[a-z0-9-]+__)?(?:agy|agy-acp|agy-plugin|(?:aibert|cindy)-antigravity-(?:acp|plugin)|antigravity)$/i.test(id ?? '');

@@ -1,5 +1,5 @@
 ---
-name: cindy-theme-creator
+name: aibert-theme-creator
 description: Create or edit a shareable theme package, including colors, light/dark variants, brand images, UI/code/body/terminal fonts, wallpaper, reading and message styles, density and motion. Use for personalizing the app with previews, validation, installation and restoration guidance.
 metadata:
   short-description: Create and verify a complete theme
@@ -16,7 +16,7 @@ that would materially change the result.
 
 Read [capabilities](references/capabilities.md) before authoring and
 [package format](references/package-format.md) for the portable schema.
-Deliver **one data-only `.cindy` theme package**: v2 includes colors, brand
+Deliver **one data-only `.aibert` theme package**: v2 includes colors, brand
 images, fonts, wallpaper, reading/message styles, density and motion. Do not
 split fonts or wallpaper into an appearance plugin. Plugins expose fixed
 operations; they do not provide or register themes. A theme package contains no
@@ -64,7 +64,7 @@ Read [verification](references/verification.md). From this Skill directory:
 
 ```bash
 python3 scripts/validate_theme.py --package-root /task/mist /task/mist/themes/light.json /task/mist/themes/dark.json
-python3 scripts/package_theme.py /task/mist /task/mist.cindy
+python3 scripts/package_theme.py /task/mist /task/mist.aibert
 ```
 
 On Windows, use `py -3` or a verified Python 3 `python`. The checker reports
@@ -103,6 +103,6 @@ back changes inherited theme defaults; explicit settings remain. Reimport the ol
 package to undo a same-ID content update. Verify changed values and actual visuals;
 do not overwrite choices made after the preview.
 
-Deliver the `.cindy` file, editable sources and assets, preview/screenshot locations,
+Deliver the `.aibert` file, editable sources and assets, preview/screenshot locations,
 selection and restore instructions, and a short passed/failed/not-verified record.
 Do not present a mockup, import receipt or saved preference as observed application.

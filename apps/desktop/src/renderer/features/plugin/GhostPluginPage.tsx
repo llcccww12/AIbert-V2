@@ -72,7 +72,7 @@ import {
 } from '@/features/cc-agent/pendingPluginSuggestion';
 import { readPluginRecommendationSnapshot } from '@/features/cc-agent/pluginHomeSuggestions';
 import { NEW_MAKER_DRAFT_KEY } from '@/features/cc-agent/newMakerDraftKeys';
-import { CINDY_PLUGIN_CREATOR_NAME } from '../../../shared/builtInSkillIdentity';
+import { canonicalBuiltInSkillName, CINDY_PLUGIN_CREATOR_NAME } from '../../../shared/builtInSkillIdentity';
 import { dbToMakerAgentKind, normalizeDbAgentKind } from '../../../shared/agentKindConversion';
 import { isSlashCommandUnavailable, loadAllCommands } from '@/lib/slashCommands';
 import {
@@ -646,7 +646,7 @@ function LocalPluginCatalogSource({
     </div>
   ) : null;
   const showEnterprise = user?.membershipKind === 'org';
-  const contributor = mode === 'cloud' && (user?.membershipKind === 'personal' || user?.membershipKind === 'org');
+  const contributor = !ALBERT_DESKTOP_BRAND && mode === 'cloud' && (user?.membershipKind === 'personal' || user?.membershipKind === 'org');
   const ghosts = useInstalledGhosts();
   useMainViewVisibilityRevision();
   const installedGhostMarketKey = useMemo(
@@ -1524,9 +1524,7 @@ function LocalPluginCatalogSource({
       && command.builtIn === true
       && command.enabled !== false
       && !isSlashCommandUnavailable(command)
-      && (command.name === CINDY_PLUGIN_CREATOR_NAME
-        || command.name === `aibert:${CINDY_PLUGIN_CREATOR_NAME}`
-        || command.name === `cindy:${CINDY_PLUGIN_CREATOR_NAME}`)
+      && canonicalBuiltInSkillName(command.name) === CINDY_PLUGIN_CREATOR_NAME
     ));
     if (!creator) {
       toast.error(t('settings.ghosts.page.creatorUnavailable'));
@@ -2061,14 +2059,14 @@ function LocalPluginCatalogSource({
     await handleInstallMarketItem(target.marketId);
   };
 
-  const showMyPlugins = searchParams.has('myPlugins');
+  const showMyPlugins = !ALBERT_DESKTOP_BRAND && searchParams.has('myPlugins');
   useEffect(() => {
     if (!searchParams.has('contributionChild') && !searchParams.has('contributionTransfer')) return;
     const next = new URLSearchParams(searchParams); next.delete('contributionChild'); next.delete('contributionTransfer');
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
-  const contributionUnavailableKey = localPublishingUnavailableKey(selectedGhost, selectedMarketInstall);
-  const showLocalPublishing = selectedGhost?.publishingSource?.kind === 'local' && !contributionUnavailableKey;
+  const contributionUnavailableKey = ALBERT_DESKTOP_BRAND ? null : localPublishingUnavailableKey(selectedGhost, selectedMarketInstall);
+  const showLocalPublishing = !ALBERT_DESKTOP_BRAND && selectedGhost?.publishingSource?.kind === 'local' && !contributionUnavailableKey;
   useEffect(() => {
     if (showMyPlugins) { setSelectedId(null); setMarketDetail(null); }
   }, [showMyPlugins]);
@@ -2397,13 +2395,7 @@ function LocalPluginCatalogSource({
         },
         notice: recommendationNotice,
         publication: ALBERT_DESKTOP_BRAND
-          ? albertProfile ? { onClick: () => {
-              lastMarketRefreshAtRef.current = 0;
-              catalogMemory.recommendationsAt = 0;
-              browserCache.current.refreshedAt = 0;
-              void window.electronAPI.openAlbertPluginMarketAdmin()
-                .catch(() => toast.error(t('settings.ghosts.contribution.loadFailed')));
-            } } : undefined
+          ? undefined
           : { onClick: () => openMyPlugins(), unreadTone: unreadReviewTone },
         headerActions: <GhostPluginActions
           onInstall={() => void handleInstall()}
@@ -3038,7 +3030,7 @@ export function GhostPluginCard({
   const origin = marketItem ? pluginPresentationOrigin(marketItem) : item.origin;
   const publisherKind = item.publisherKind ?? (marketItem?.sourceType === 'server' && marketItem.scope === 'public'
     ? marketItem.publisherKind : undefined);
-  const hasPublicBadge = origin === 'public' && (publisherKind === 'official' || publisherKind === 'personal');
+  const hasPublicBadge = origin === 'public' && (ALBERT_DESKTOP_BRAND || publisherKind === 'official' || publisherKind === 'personal');
   let installationLabel = sourceLabel;
   if (origin === 'public') {
     installationLabel = hasPublicBadge ? undefined : t('mcpApps.source.market');
@@ -3048,7 +3040,10 @@ export function GhostPluginCard({
     const source = item.installationSource;
     installationLabel = t(`mcpApps.source.${source?.kind ?? 'unknown'}`, { namespace: source?.namespace });
   }
-  const visibleAuthor = origin === 'public' && publisherKind !== 'official' ? null : author;
+  const hideCatalogAuthor = ALBERT_DESKTOP_BRAND
+    ? origin === 'public' || origin === 'organization'
+    : origin === 'public' && publisherKind !== 'official';
+  const visibleAuthor = hideCatalogAuthor ? null : author;
   const sourceMarkLabel = !origin || (origin === 'public' && !hasPublicBadge) ? installationLabel : undefined;
   const installationMetadata = sourceMarkLabel ? undefined : installationLabel;
   const enabled = effectiveEnabled ?? item.enabled;

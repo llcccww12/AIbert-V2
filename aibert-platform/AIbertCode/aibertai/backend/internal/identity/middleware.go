@@ -153,7 +153,7 @@ func runtimeRoute(p Principal, method, path string) bool {
 		return true
 	}
 	if method == "GET" {
-		for _, prefix := range []string{"/models", "/skills", "/connectors"} {
+		for _, prefix := range []string{"/models", "/skills"} {
 			if path == prefix || strings.HasPrefix(path, prefix+"/") {
 				return true
 			}

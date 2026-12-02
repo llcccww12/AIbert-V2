@@ -1,15 +1,15 @@
 ## 0a 先按宿主版本定位开源源码（tag / commit）
 
-编写、修改或回答插件宿主 API 问题时，先确定插件实际运行的 Cindy 版本，再核对该版本的
+编写、修改或回答插件宿主 API 问题时，先确定插件实际运行的 AIbert 版本，再核对该版本的
 公开接口和实现。随包手册用于发现能力与理解契约；源码用于核实具体行为和手册疑点。
-官方客户端仓库是 https://github.com/makecindy/cindy，包含 desktop、mobile 和共享 packages；
-服务端不在此仓库中，客户端代码不能证明服务端已经部署某项能力。
+客户端源码使用部署方提供的 AIbert 仓库或对应构建的源码副本。客户端代码只能证明客户端行为，
+服务端是否已部署相应能力以实际部署和运行结果为准。
 
 ### 先确定宿主和不可变的源码版本
 
-1. 确认插件会在哪台 Cindy 电脑运行。手机或远程设置页只是控制端时，应核对插件执行电脑，
+1. 确认插件会在哪台 AIbert 电脑运行。手机或远程设置页只是控制端时，应核对插件执行电脑，
    不能拿手机应用、控制端电脑或底层 Claude Code / Codex / Pi 的版本代替宿主版本。
-2. 从已发现的只读宿主能力取得版本。当前 Cindy 可先发现
+2. 从已发现的只读宿主能力取得版本。当前 AIbert 可先发现
    `aibert_helper.list_tools({category: 'app_update'})`，再通过 `call_tool` 调用
    `check_app_update`，读取 `currentVersion`。这一步不安装或重启应用；更新状态不受支持
    也可能仍有版本字段。该工具只查询其所在电脑，不要为它编造跨电脑参数。目标电脑的版本
@@ -19,26 +19,26 @@
    附带源码。`0.0.0`、开发版或个人构建需要核实实际构建来源；本地源码有未提交修改时，
    commit 只代表已提交的基础源码。插件的 `/app-context` 当前不提供版本或 commit，
    不能捏造字段或 API。
-4. 对正式发布的构建，在官方仓库核实对应的实际 tag。通常是 `v<currentVersion>`，必须保留
+4. 对正式发布的构建，在部署方提供的仓库核实对应的实际 tag。通常是 `v<currentVersion>`，必须保留
    `-beta` 等后缀并验证 tag 存在；不要只靠拼接名字就宣称匹配。将 tag 解析为完整 commit，
    annotated tag 要继续解析其指向的 commit。若 tag 与可信构建 commit 不一致，以实际构建
    为依据并说明差异。tag、commit 均无法确认时，不选最近版本、latest 或 main 代替。
 
 ### 按所锁定的 commit 只读查源码
 
-优先使用当前可用的 GitHub 插件、gh 或网页读取指定 ref；无需为一次查询克隆整个仓库。
-本地已有官方仓库时，可以用 `git show` 读取历史文件，无需切换或重置用户的工作分支。
+使用获准访问的源码渠道读取指定 ref。本地已有客户端仓库时，可以用 `git show` 读取历史文件，
+无需切换用户的工作分支。
 以下占位符需替换为已核实的值：
 
 ```sh
-git ls-remote --tags https://github.com/makecindy/cindy.git 'refs/tags/<verified-tag>' 'refs/tags/<verified-tag>^{}'
+git ls-remote --tags '<deployment-client-repository>' 'refs/tags/<verified-tag>' 'refs/tags/<verified-tag>^{}'
 git -C <source-repo> rev-parse 'refs/tags/<verified-tag>^{commit}'
 git -C <source-repo> show '<full-commit>:apps/desktop/src/preload/ghostPreload.ts'
 ```
 
-证据链接使用 `https://github.com/makecindy/cindy/blob/<full-commit>/<repo-relative-path>#L<line>`。
+证据指向部署方仓库中固定 commit 的文件与行号，或已核验的本地源码位置。
 对结论有影响的手册、类型、实现和测试使用同一个 commit；从 main 看到的能力只能作为
-未来版本线索。当前工作目录的 HEAD 也需要与宿主构建核对，不能因为目录叫 Cindy 就认定匹配。
+未来版本线索。当前工作目录的 HEAD 也需要与宿主构建核对。
 
 ### 顺着公开入口核对实际行为
 

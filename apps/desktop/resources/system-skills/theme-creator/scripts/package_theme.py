@@ -75,11 +75,11 @@ def build_package(root: Path) -> bytes:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="Folder containing cindy.json and the theme sources.")
-    parser.add_argument("output", type=Path, help="New .cindy output file; existing files are never overwritten.")
+    parser.add_argument("output", type=Path, help="New .aibert output file; existing files are never overwritten.")
     args = parser.parse_args()
     try:
-        if args.output.suffix.lower() != ".cindy":
-            raise ValueError("Output must have the .cindy suffix.")
+        if args.output.suffix.lower() not in {".aibert", ".cindy"}:
+            raise ValueError("Output must have the .aibert suffix.")
         content = build_package(args.root)
         with args.output.open("xb") as target:
             target.write(content)

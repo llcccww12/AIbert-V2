@@ -1,5 +1,6 @@
 import { BRAND_NAME, brandProductCopy } from '@aibert/maker-shared/branding';
 import { getAlbertApiSession } from '../albertApiClient.js';
+import { getResolvedMainLocale } from '../i18n.desktop.js';
 import { ServerApiError, type ApiFetchOptions } from '../serverApiClient.desktop.js';
 import type { HubSkillInfoForDesktop } from './infoMapping.js';
 
@@ -12,6 +13,8 @@ interface CatalogSkill {
   id: string;
   name: string;
   description: string;
+  name_i18n?: Record<string, string>;
+  description_i18n?: Record<string, string>;
   revision: number;
   updated_at?: string;
   ownership_type: string;
@@ -25,6 +28,19 @@ function displayTag(tag: Tag) {
   return { slug: tag.id, name: brandProductCopy(tag.name) };
 }
 
+const categoryOrder = ['集成', '自动化', '研究', '开发', '效率', '沟通', '创意', '知识', '智能体', '运维', '安全', '金融', '生活方式'];
+const categoryPositions = new Map(categoryOrder.map((name, index) => [name, index]));
+
+function localizedCopy(translations: Record<string, string> | undefined, locale: string, fallback: string): string {
+  return brandProductCopy(
+    translations?.[locale]?.trim() ||
+    (locale === 'zh-TW' ? translations?.['zh-CN']?.trim() : undefined) ||
+    translations?.[locale.split('-')[0]]?.trim() ||
+    translations?.en?.trim() ||
+    fallback,
+  );
+}
+
 const catalog = '/api/v1/skills';
 const legacy = '/api/skills-hub';
 const skillID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -35,13 +51,14 @@ export function isAlbertSkillId(id: unknown): id is string {
 }
 
 function display(skill: CatalogSkill): HubSkillInfoForDesktop {
+  const locale = getResolvedMainLocale();
   return {
     slug: skill.id,
-    displayName: brandProductCopy(skill.name),
-    description: brandProductCopy(skill.description ?? ''),
+    displayName: localizedCopy(skill.name_i18n, locale, skill.name),
+    description: localizedCopy(skill.description_i18n, locale, skill.description ?? ''),
     version: String(skill.revision),
     fileHash: skill.package_sha256,
-    owner: { slug: skill.user?.id ?? '', name: skill.user?.name ?? '' },
+    owner: { type: skill.ownership_type, slug: skill.user?.id ?? '', name: skill.user?.name ?? '' },
     publisher: skill.ownership_type === 'system' ? { name: BRAND_NAME } : undefined,
     visibility: skill.ownership_type === 'system' ? 'public' : 'shared',
     updatedAt: skill.updated_at ?? '',
@@ -104,7 +121,9 @@ export async function fetchAlbertSkillCatalog<T>(apiPath: string, opts: Omit<Api
   }
   if (read && path === '/categories') {
     const response = await session.json<{ tags: Tag[] }>(catalog + '/tags?owner=all', options);
-    return response.tags.map(displayTag) as T;
+    return response.tags.map(displayTag).sort((left, right) =>
+      (categoryPositions.get(left.name) ?? categoryOrder.length) - (categoryPositions.get(right.name) ?? categoryOrder.length),
+    ) as T;
   }
   if (!read && path === '/skills/batch-detail' && opts.method === 'POST') {
     const body = opts.body as { slugs?: string[] } | undefined;
@@ -113,14 +132,15 @@ export async function fetchAlbertSkillCatalog<T>(apiPath: string, opts: Omit<Api
   const [, , id, action] = path.split('/');
   if (read && path.startsWith('/skills/') && isAlbertSkillId(id)) {
     if (action === 'files' || action === 'file') {
-      if (action === 'file' && query.get('path') !== 'SKILL.md') throw missing();
-      const item = await session.json<{ content: string; revision: number }>(catalog + '/' + id + '/content', options);
-      const requested = query.get('version');
-      if (requested && requested !== String(item.revision)) throw missing();
-      const file = { path: 'SKILL.md', size: Buffer.byteLength(item.content), language: 'markdown', truncated: false };
-      return (action === 'file'
-        ? { ...file, content: item.content }
-        : { slug: id, version: String(item.revision), files: [file] }) as T;
+      const params = new URLSearchParams();
+      const version = query.get('version');
+      const filePath = query.get('path');
+      if (version) params.set('version', version);
+      if (action === 'file') {
+        if (!filePath) throw missing();
+        params.set('path', filePath);
+      }
+      return session.json<T>(catalog + '/' + id + '/preview?' + params, options);
     }
     if (!action || action === 'versions') {
       const [skill] = await entries(session, [id]);

@@ -95,6 +95,7 @@ try {
   putObject(stage, join(dir, `${sha256}.cindy`), bytes, sha256);
   if (icon) putObject(stage, join(dir, `${icon.sha256}.icon`), iconBytes, icon.sha256);
   const record = current?.currentRelease?.sha256 === sha256 ? current : plugin;
+  if (current?.authorizedGroupIds !== undefined) record.authorizedGroupIds = current.authorizedGroupIds;
   record.currentRelease.manifest = { ...rawManifest, namespace: null };
   record.currentRelease.icon = icon;
   const next = [...catalog.filter(item => item.id !== id), record];

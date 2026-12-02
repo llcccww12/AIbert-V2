@@ -29,9 +29,9 @@ Collaboration ("Collab") lets one session — the **lead** — bring in one or m
 
 **Turning it off:**
 
-- Choose **Collaboration** again in the **+** menu, or close the **Team** tab. Cindy **asks you to confirm first** — running workers stop immediately and in-progress results are lost — then ends the team and archives **all** of its workers. The conversation history stays searchable.
+- Choose **Collaboration** again in the **+** menu, or close the **Team** tab. AIbert **asks you to confirm first** — running workers stop immediately and in-progress results are lost — then ends the team and archives **all** of its workers. The conversation history stays searchable.
 
 **Notes:**
 
 - With an SSH lead, workers are created on the **same remote host**. A worker can't start its own collaboration (no nesting).
-- A lead can have only **one active collaboration** at a time. If you have two Cindy clients open on the same account and start collaboration on the same session in both, the second fails with "Failed to start collaboration" because one is already active — close one client or stop the existing collaboration.
+- A lead can have only **one active collaboration** at a time. If you have two AIbert clients open on the same account and start collaboration on the same session in both, the second fails with "Failed to start collaboration" because one is already active — close one client or stop the existing collaboration.

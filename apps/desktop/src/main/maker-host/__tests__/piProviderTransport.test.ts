@@ -200,8 +200,8 @@ describe('Pi-owned transport for Cindy harnesses', () => {
       body: JSON.stringify({ model: row.id, input: 'Hello', stream: true }),
     })).text();
     expect(output).toContain('response.completed');
-    expect(sent.get('http-referer')).toBe(headers?.['http-referer'] ?? 'https://cindy.app');
-    expect(sent.get('x-openrouter-title') ?? sent.get('x-title')).toBe(headers?.['x-title'] ?? 'Cindy');
+    expect(sent.get('http-referer')).toBe(headers?.['http-referer'] ?? null);
+    expect(sent.get('x-openrouter-title') ?? sent.get('x-title')).toBe(headers?.['x-title'] ?? 'AIbert');
     expect(sent.get('x-title')).not.toBe('pi');
     expect(sent.get('authorization')).toBe('Bearer fixture-key');
   });

@@ -165,7 +165,7 @@ const D_RERANK = [
 ].join("\n");
 
 const D_GHOST_FORGE_GUIDE = [
-  "读取内置 cindy-plugin-creator Skill 中的插件编写参考资料，随当前主机版本发布。",
+  "读取内置 aibert-plugin-creator Skill 中的插件编写参考资料，随当前主机版本发布。",
   "创建、修改、调试、打包或发布 AIbert 插件时使用该 Skill；本工具保留按章读取同一份资料的兼容入口。",
   '不传参数返回目录，传 section（章号如 "4.7" 或标题关键词如 "network"）返回单章正文。',
   'section "pages" 返回 MCP Apps 页面生成手册。',

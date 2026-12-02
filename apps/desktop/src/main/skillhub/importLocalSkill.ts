@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { app } from 'electron';
 import JSZip from 'jszip';
+import { getDeclaredUncompressedSize, readZipEntryLimited } from '@aibert/maker-shared/skill-import-archive';
 
 import { getCurrentDataOwnerId, getCurrentUserId } from '../authManager';
 import {
@@ -107,56 +108,6 @@ function busyMessage(skillName: string): string {
   if (owner === 'learn-apply') return `${skillName} 正在应用学习产物，请稍后再导入`;
   if (owner === 'local-import') return `${skillName} 正在导入中`;
   return `${skillName} 正在被其它安装任务占用`;
-}
-
-function getDeclaredUncompressedSize(entry: JSZip.JSZipObject): number | null {
-  const raw = (entry as { _data?: { uncompressedSize?: unknown } })._data?.uncompressedSize;
-  return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? raw : null;
-}
-
-/**
- * Inflate a zip entry with a hard byte ceiling so a zip bomb cannot fully
- * materialize into memory before the budget check runs.
- */
-async function readZipEntryLimited(
-  entry: JSZip.JSZipObject,
-  maxBytes: number,
-): Promise<Buffer> {
-  const declared = getDeclaredUncompressedSize(entry);
-  if (declared != null && declared > maxBytes) {
-    throw new Error(`zip entry 解压后大小超过上限：${maxBytes} bytes`);
-  }
-
-  // JSZip typings expose a DOM ReadableStream; runtime returns a Node stream.
-  const stream = entry.nodeStream('nodebuffer') as unknown as NodeJS.ReadableStream & {
-    destroy?: (error?: Error) => void;
-  };
-  return await new Promise<Buffer>((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    let total = 0;
-    let settled = false;
-    const fail = (err: Error) => {
-      if (settled) return;
-      settled = true;
-      stream.destroy?.(err);
-      reject(err);
-    };
-    stream.on('data', (chunk: Buffer | string) => {
-      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-      total += buf.byteLength;
-      if (total > maxBytes) {
-        fail(new Error(`zip entry 解压后大小超过上限：${maxBytes} bytes`));
-        return;
-      }
-      chunks.push(buf);
-    });
-    stream.on('error', (err: Error) => fail(err));
-    stream.on('end', () => {
-      if (settled) return;
-      settled = true;
-      resolve(Buffer.concat(chunks));
-    });
-  });
 }
 
 async function moveDir(src: string, dst: string): Promise<void> {
@@ -329,7 +280,7 @@ async function loadPackageFromPath(filePath: string): Promise<
   let skillMdContent: string;
   try {
     const skillMdBuf = await readZipEntryLimited(skillEntry, MAX_SKILL_MD);
-    skillMdContent = skillMdBuf.toString('utf8');
+    skillMdContent = new TextDecoder('utf-8', { ignoreBOM: true }).decode(skillMdBuf);
   } catch (err) {
     return {
       ok: false,

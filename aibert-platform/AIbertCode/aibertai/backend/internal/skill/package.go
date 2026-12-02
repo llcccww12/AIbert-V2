@@ -39,8 +39,6 @@ func Parse(b []byte) (Package, error) {
 		slog.Warn("操作失败", "module", "skill", "operation", "Parse", "error", err)
 		return p, fmt.Errorf("无效 ZIP")
 	}
-	root := ""
-	found := false
 	seen := map[string]bool{}
 	total := 0
 	for _, f := range r.File {
@@ -74,11 +72,8 @@ func Parse(b []byte) (Package, error) {
 			return p, fmt.Errorf("技能包损坏或解包大小超限")
 		}
 		p.Files[name] = data
-		if path.Base(name) == "SKILL.md" && (!found || len(name) < len(root)+len("SKILL.md")) {
-			found = true
-			root = strings.TrimSuffix(name, "SKILL.md")
-		}
 	}
+	root, found := archiveRoot(r.File)
 	if !found {
 		return p, fmt.Errorf("缺少 SKILL.md")
 	}
@@ -116,6 +111,19 @@ func Parse(b []byte) (Package, error) {
 	p.SHA = hex.EncodeToString(sum[:])
 	return p, nil
 }
+
+// The shortest manifest path identifies the package directory. Nested
+// manifests can be ordinary reference files belonging to that package.
+func archiveRoot(files []*zip.File) (root string, found bool) {
+	for _, f := range files {
+		if !f.FileInfo().IsDir() && path.Base(f.Name) == "SKILL.md" &&
+			(!found || len(f.Name) < len(root)+len("SKILL.md")) {
+			root, found = strings.TrimSuffix(f.Name, "SKILL.md"), true
+		}
+	}
+	return
+}
+
 func (p Package) Rewrite(name, description, content string) (Package, error) {
 	if !namePattern.MatchString(name) || strings.TrimSpace(description) == "" {
 		return Package{}, fmt.Errorf("技能名称或描述无效")

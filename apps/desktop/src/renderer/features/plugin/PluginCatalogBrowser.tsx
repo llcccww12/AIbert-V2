@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
@@ -69,7 +70,7 @@ const CatalogCard = memo(function CatalogCard({ item, installState, renderItem, 
   previous.renderRevision === next.renderRevision && samePluginValue(previous.metric, next.metric));
 
 /** Cursor metadata survives detail navigation. Keep more pages in the visible catalog for return scrolling. */
-export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey = '', installedItems, installedGhosts, query, scope: filter, onScope, showOrganization, prewarm = false,
+export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey = '', installedItems, installedGhosts, query, scope: selectedFilter, onScope, showOrganization, prewarm = false,
   visible, scrollRef, loadPage, renderItem, renderRevision, onCounts, filterHost, iconCache, renderPublicPreview, online = true }: {
   cacheRef: RefObject<PluginBrowserCache>;
   ownerKey: string;
@@ -96,6 +97,8 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
 }) {
   const { t } = useTranslation();
   const [, rerender] = useReducer(n => n + 1, 0);
+  const filter = ALBERT_DESKTOP_BRAND && (selectedFilter === 'official' || selectedFilter === 'community')
+    ? 'public' : selectedFilter;
   const publisher = filter === 'official' || filter === 'community' ? filter : undefined;
   const scope = filter === 'official' || filter === 'community' ? 'public' : filter;
   const pageLimit = pluginCatalogPageLimit(scope, query);
@@ -758,8 +761,8 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
     }
     return low;
   };
-  const filters: PluginCatalogFilter[] = ['all', 'official', 'community'];
-  if (showOrganization || filter === 'organization') filters.push('organization');
+  const filters: PluginCatalogFilter[] = ALBERT_DESKTOP_BRAND ? ['all', 'public'] : ['all', 'official', 'community'];
+  if ((!ALBERT_DESKTOP_BRAND && showOrganization) || filter === 'organization') filters.push('organization');
   if (filter === 'custom' || (cache.metadata ?? display.metadata)?.customSourceNames.length) filters.push('custom');
   // A complete cached catalog can also supply exact totals for older servers.
   const complete = ['public', 'all'].map(source => variants.get(keyFor(source, sort)))
@@ -771,8 +774,9 @@ export function PluginCatalogBrowser({ cacheRef, ownerKey, revision, catalogKey 
     return Array.from(complete.sizes.values()).reduce((total, size) => total + size[value], 0);
   }
   const filterLabel = (value: PluginCatalogFilter) => value === 'all'
-    ? t('settings.ghosts.page.filterAll') : value === 'official' || value === 'community'
-      ? t(`settings.ghosts.market.publisherKind.${value}`) : t(`settings.ghosts.page.origin.${value}`);
+    ? t('settings.ghosts.page.filterAll') : value === 'public'
+      ? t('settings.ghosts.market.publisherKind.enterprise') : value === 'official' || value === 'community'
+        ? t(`settings.ghosts.market.publisherKind.${value}`) : t(`settings.ghosts.page.origin.${value}`);
   const activeSort = sort && !cache.metadata?.unavailableReason ? activeCatalogSort(display.metadata, online) : undefined;
   const sortOptions = activeSort ? display.metadata?.sorts : undefined;
   // Undefined keeps the legacy row. Null means the active sort supplies no metric.

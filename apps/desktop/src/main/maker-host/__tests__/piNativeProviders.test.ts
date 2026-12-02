@@ -100,7 +100,7 @@ it('attributes native Pi per model endpoint without lending identity to another 
   const result = buildPiNativeProvidersFromConfigs([cfg], () => 'fixture-key');
   expect(result.providers[0].headers).toBeUndefined();
   expect(result.providers[0].models[0].headers).toMatchObject({
-    'HTTP-Referer': 'https://cindy.app', 'X-OpenRouter-Title': 'Cindy',
+    'X-OpenRouter-Title': 'AIbert',
   });
   expect(result.providers[0].models[1].headers).toBeUndefined();
   cfg.runtimes.pi!.headers = { 'http-referer': 'https://custom.example', 'x-title': 'Custom app' };

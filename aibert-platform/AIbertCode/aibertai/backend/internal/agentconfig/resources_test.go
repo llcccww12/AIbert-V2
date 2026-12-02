@@ -4,7 +4,6 @@ import (
 	"context"
 	"testing"
 
-	"aibertai.local/backend/internal/mcp"
 	"aibertai.local/backend/internal/resource"
 )
 
@@ -21,7 +20,7 @@ func TestUniqueIDsPreservesSameNameResources(t *testing.T) {
 }
 
 func TestKnowledgeBaseConnectorCatalog(t *testing.T) {
-	r := &Resources{mcp: &mcp.Service{PublicURL: "https://example.com"}}
+	r := &Resources{publicURL: "https://example.com"}
 	connector := knowledgeBaseConnector("user-1")
 	c := catalog{connectors: map[string]resource.Object{connector.String("id"): connector}, grants: map[string]bool{}}
 	if !c.allowed("connector", connector, "user-1") {

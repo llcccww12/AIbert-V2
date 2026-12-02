@@ -10,6 +10,12 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const edition = vi.hoisted(() => ({ private: false }));
+vi.mock('@aibert/maker-shared/branding', async importOriginal => ({
+  ...await importOriginal<typeof import('@aibert/maker-shared/branding')>(),
+  get ALBERT_DESKTOP_BRAND() { return edition.private; },
+}));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, options?: { name?: string; value?: string }) =>
@@ -695,6 +701,20 @@ describe('GhostPluginCard', () => {
 });
 
 describe('MarketPluginCard', () => {
+  // Unit: an old publisher label carried by a package may not override its actual origin.
+  it('uses enterprise and personal badges from trusted source in the private edition', () => {
+    edition.private = true;
+    try {
+      render(<>
+        <PluginPublisherBadge origin="public" kind="personal" />
+        <PluginPublisherBadge origin="local" kind="official" />
+        <PluginPublisherBadge origin="custom" kind="official" />
+      </>);
+      expect(screen.getAllByText('settings.ghosts.market.publisherKind.enterprise')).toHaveLength(1);
+      expect(screen.getAllByText('settings.ghosts.market.publisherKind.personal')).toHaveLength(2);
+    } finally { edition.private = false; }
+  });
+
   it.each([
     ['public', 'official', 'settings.ghosts.market.publisherKind.official'],
     ['public', 'personal', 'settings.ghosts.market.publisherKind.community'],

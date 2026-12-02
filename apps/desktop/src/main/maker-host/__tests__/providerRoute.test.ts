@@ -77,16 +77,17 @@ describe('provider application attribution', () => {
     ['https://ai-gateway.vercel.sh/v1', 'X-Title'],
     ['https://router.requesty.ai/v1', 'X-Title'],
     ['https://router.eu.requesty.ai/v1', 'X-Title'],
-  ])('attributes all harness routes to Cindy at %s', (upstream, title) => {
+  ])('attributes all harness routes to AIbert at %s', (upstream, title) => {
     for (const agent of ['claude-code', 'codex', 'pi'] as const) {
       const routing: RoutingDescriptor = { upstream, authStrategy: 'api-key-header' };
       expect(buildRouteDecision(routing, null, agent, 'fixture-key')?.headerOverride).toMatchObject({
-        'HTTP-Referer': 'https://cindy.app', [title]: 'Cindy',
+        [title]: 'AIbert',
         authorization: 'Bearer fixture-key',
       });
+      expect(buildRouteDecision(routing, null, agent, 'fixture-key')?.headerOverride).not.toHaveProperty('HTTP-Referer');
       expect(routing.headerOverride).toBeUndefined();
       expect(buildLocalHandlerHeaders({ providerId: 'fixture', providerSource: 'user', routing,
-        apiKey: 'fixture-key', oauthToken: null }, agent).headers).toMatchObject({ 'HTTP-Referer': 'https://cindy.app', [title]: 'Cindy' });
+        apiKey: 'fixture-key', oauthToken: null }, agent).headers).toMatchObject({ [title]: 'AIbert' });
     }
   });
 
@@ -1009,7 +1010,7 @@ describe('resolveSessionRouteDecision — 自定义供应商(resolve 时注入 k
     expect(isUserProviderSession('s-user')).toBe(true);
     expect(resolveSessionRouteDecision('s-user', 'codex', KEY)).toEqual({
       headerOverride: { authorization: 'Bearer sk-or-123',
-        'HTTP-Referer': 'https://cindy.app', 'X-OpenRouter-Title': 'Cindy',
+        'X-OpenRouter-Title': 'AIbert',
       },
       upstreamOverride: 'https://openrouter.ai/api/v1',
       headerDelete: CODEX_ACCOUNT_HEADER_DELETE,

@@ -46,6 +46,26 @@ function decorationRanges(plugin: ReturnType<typeof createSlashCommandPlugin>, s
 }
 
 describe('SlashCommandDecoration', () => {
+  // Regression: the plugin creation draft exposed the brand in a verified built-in command.
+  it.each([
+    'cindy-plugin-creator', 'aibert:cindy-plugin-creator', 'skill:cindy-plugin-creator',
+    'aibert-plugin-creator', 'aibert:aibert-plugin-creator', 'skill:aibert-plugin-creator',
+  ])(
+    'shows the short label for /%s without changing the draft text',
+    (name) => {
+      const plugin = createSlashCommandPlugin();
+      const source = `/${name} Make a plugin`;
+      const state = EditorState.create({ schema, doc: doc(p(txt(source))), plugins: [plugin] });
+      const updated = state.apply(state.tr.setMeta('slashCommandDecoration', [
+        { name: 'cindy-plugin-creator', runtimeCommandName: name, builtIn: true },
+      ]));
+      const prefix = plugin.getState(updated)?.decorations.find().find(item => item.from === 2);
+
+      expect(prefix && updated.doc.textBetween(prefix.from, prefix.to)).toBe(name.slice(0, -'plugin-creator'.length));
+      expect(updated.doc.textContent).toBe(source);
+    },
+  );
+
   it('只装饰边界合法且完整命中的纯文本指令', () => {
     const commands = [command('skill'), command('help')];
     const source = doc(p(txt('/skill 参数 /unknown /helpful /HELP')), p(txt('正文/help /help')));

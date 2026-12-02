@@ -2,6 +2,27 @@ import { PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES } from '@aibert/plugin-protocol'
 import { download, DownloadError, type DownloadOptions } from '../downloader/index.js';
 import { createIpcError } from '../../shared/ipc-errors.js';
 import { pluginObjectUrlAllowed, pluginObjectUrlOptions } from './objectUrlPolicy.js';
+import { privatePluginMarket } from './endpoint.js';
+
+async function departmentRequest(url: string): Promise<DownloadOptions['request']> {
+  const target = new URL(url);
+  const [{ getAlbertApiSession }, { requestResponse }] = await Promise.all([
+    import('../albertApiClient.js'),
+    import('../downloader/http.js'),
+  ]);
+  const session = await getAlbertApiSession();
+  if (target.origin !== session.origin) {
+    throw createIpcError('GHOST_DOWNLOAD_FAILED', 'Department plugin must be downloaded from the signed-in server');
+  }
+  return async (candidate, init) => {
+    if (new URL(candidate).href !== target.href) {
+      throw createIpcError('GHOST_DOWNLOAD_FAILED', 'Department plugin download address changed');
+    }
+    return { response: await requestResponse(candidate, {
+      ...init, headers: session.authorize(init.headers), redirect: 'error',
+    }) };
+  };
+}
 
 /** Plugin policy only; transport, timeouts, byte limits and hashing are shared. */
 export async function downloadVerifiedPlugin(
@@ -21,6 +42,13 @@ export async function downloadVerifiedPlugin(
   }
   try {
     const urlOptions = pluginObjectUrlOptions();
+    let request: DownloadOptions['request'];
+    if (privatePluginMarket && pluginObjectUrlAllowed(url, urlOptions)) {
+      const object = new URL(url);
+      if (object.pathname === '/api/public/v1/plugin-object' && object.searchParams.get('kind') === 'department') {
+        request = await departmentRequest(url);
+      }
+    }
     await download({
       url,
       isUrlAllowed: (candidate) => pluginObjectUrlAllowed(candidate, urlOptions),
@@ -29,6 +57,7 @@ export async function downloadVerifiedPlugin(
       expectedSize: expected.sizeBytes,
       maxBytes: PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES,
       redirect: 'error',
+      request,
       resume: false,
       existingTarget: 'error',
       // Up to 3 tries within the same total budget (user decision 2026-11-17).

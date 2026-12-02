@@ -15,6 +15,7 @@ import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/p
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 
 import { slashCommandRuntimePrefixLength } from '@aibert/maker-shared/composer-palette';
+import { brandProductCopy } from '@aibert/maker-shared/branding';
 
 import type { UnifiedCommand } from '@/lib/slashCommands';
 
@@ -23,6 +24,7 @@ const META_KEY = 'slashCommandDecoration';
 
 export type SlashCommandRosterItem = Pick<UnifiedCommand, 'name' | 'description'> & {
   runtimeCommandName?: string;
+  builtIn?: boolean;
 };
 export type SlashCommandRoster = ReadonlyArray<SlashCommandRosterItem>;
 
@@ -95,7 +97,7 @@ function slashPillAttrs(command: SlashCommandRosterItem): Record<string, string>
   return {
     class: 'slash-cmd-pill',
     'data-slash-command': command.name,
-    ...(command.description ? { title: command.description } : {}),
+    ...(command.description ? { title: command.builtIn ? brandProductCopy(command.description) : command.description } : {}),
   };
 }
 

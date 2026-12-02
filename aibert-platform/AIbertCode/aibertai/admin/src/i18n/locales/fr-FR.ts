@@ -660,6 +660,7 @@ export const frFR = {
       type: "Type",
       systemSkill: "Compétences système",
       userSkill: "Compétences utilisateur",
+      personalBadge: "Personnel",
       add: "Ajouter une compétence",
       dialogTitle: "Ajouter une compétence",
       editDialogTitle: "Modifier la compétence",
@@ -676,6 +677,7 @@ export const frFR = {
       packageOptionalHint:
         "Chargez un nouveau paquet ZIP uniquement pour remplacer son contenu.",
       packageParsing: "Analyse du paquet de compétence…",
+      packageFiles: "Fichiers du paquet ({{count}})",
       packageSummary: "{{count}} fichiers · {{size}} décompressés",
       packageErrors: {
         fileTooLarge: "Le paquet de compétence ne doit pas dépasser 500 MiB.",
@@ -705,7 +707,7 @@ export const frFR = {
         configureStep: "Configurer",
         archives: "Sélectionner des fichiers ZIP",
         archivesHint:
-          "Sélectionnez un ou plusieurs ZIP. Chaque archive est parcourue récursivement pour trouver SKILL.md.",
+          "Sélectionnez des archives ZIP ou des fichiers SKILL.md individuels. Les archives sont parcourues pour trouver les fichiers de compétences.",
         directory: "Sélectionner un dossier",
         directoryHint:
           "Sélectionnez un répertoire pour rechercher SKILL.md récursivement dans le navigateur.",
@@ -738,15 +740,6 @@ export const frFR = {
       deleteDialogTitle: "Supprimer la compétence ?",
       deleteDialogDescription:
         "Supprimer « {{skill}} » ? Cette action est irréversible.",
-    },
-    tools: {
-      ...enUS.pages.tools,
-      saveToolSettings: "Enregistrer",
-      enableAllTools: "Tout activer",
-      disableAllTools: "Tout désactiver",
-      title: "Connecteurs",
-      description:
-        "Configurez les serveurs MCP auxquels les clients peuvent se connecter.",
     },
     membersAndGroups: {
       creationResult: {

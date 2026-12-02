@@ -69,7 +69,9 @@ func catalogDatabase(t testing.TB) (*Resources, string, string) {
 		}
 	}
 	store := resource.NewStore(pool)
-	return NewResources(store, mcp.NewService(store, "http://localhost:8080"), nil), user, other
+	resources := NewResources(store, "http://localhost:8080", nil)
+	resources.mcp = mcp.NewService(store, resources.publicURL)
+	return resources, user, other
 }
 
 func catalogExec(t testing.TB, r *Resources, query string, args ...any) {

@@ -63,7 +63,7 @@ import {
 } from './activityRowChrome';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { PLUGIN_ENGINE_DEFAULT_MODEL } from '@/../shared/pluginEngines';
-import { builtInSkillDescriptionKey } from '@/features/skillhub/lib/builtInSkillPresentation';
+import { builtInSkillDescriptionKey, builtInSkillDisplayName } from '@/features/skillhub/lib/builtInSkillPresentation';
 import { getSessionDeviceId } from '@/features/device-link/remoteProjectsStore';
 
 interface SystemCardProps {
@@ -157,7 +157,7 @@ function HelpCard({ data }: { data?: Record<string, unknown> }) {
         const descriptionKey = builtInSkillDescriptionKey(c);
         return (
           <div key={c.name} className={rowClass}>
-            <span className={codeClass}>/{c.name}</span>
+            <span className={codeClass}>/{builtInSkillDisplayName(c)}</span>
             <span className={descClass}>
               {descriptionKey ? t(descriptionKey) : c.description ?? ''}
             </span>

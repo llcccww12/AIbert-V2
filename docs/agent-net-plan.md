@@ -8,7 +8,7 @@
 > 与产品规则 `product-rules/agent-net.md` 一起读。
 > **适用路径**：`packages/agent-net*/**`、`packages/device-link-relay/src/agentNet.ts`、
 > `packages/device-link/src/agentNetSwitch.ts`、`apps/desktop/src/main/device-link/**/agentNet*`、
-> `apps/desktop/src/renderer/features/remote-connection-v2/**`、`apps/mobile/modules/cindy-agent-net/**`、
+> `apps/desktop/src/renderer/features/remote-connection-v2/**`、`apps/mobile/modules/aibert-agent-net/**`、
 > `apps/mobile/src/**/{agentNet,AgentNet}*`、`prototypes/agent-net-spike/**`、
 > `scripts/check-agent-net-native.mjs`、`.github/workflows/agent-net-native.yml`
 

@@ -1,5 +1,7 @@
 import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { Download } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { MarketSkill } from '../hooks/useMarketList';
 import { skillPublisherLabel } from '../lib/publisherLabel';
@@ -10,7 +12,10 @@ import { MarketInstallStatus, type MarketInstallStatusProps } from './MarketInst
 export function HomeMarketCard({ skill: s, onClick, onUpdate, updating }: MarketInstallStatusProps & {
   onClick: (skill: MarketSkill) => void;
 }) {
-  const publisher = skillPublisherLabel(s);
+  const { t } = useTranslation();
+  const publisher = ALBERT_DESKTOP_BRAND && s.ownerType === 'system'
+    ? s.publisherName?.trim() ?? ''
+    : skillPublisherLabel(s);
   return (
     <div
       onClick={() => onClick(s)}
@@ -39,8 +44,11 @@ export function HomeMarketCard({ skill: s, onClick, onUpdate, updating }: Market
           {s.description}
         </p>
       )}
-      {(publisher || !ALBERT_DESKTOP_BRAND) && (
+      {(publisher || s.ownerType || !ALBERT_DESKTOP_BRAND) && (
         <div className="mt-auto flex flex-wrap items-center gap-2 text-11 text-[var(--cmd-palette-item-meta)]">
+          {ALBERT_DESKTOP_BRAND && s.ownerType && (
+            <Badge>{t(s.ownerType === 'system' ? 'settings.ghosts.market.publisherKind.enterprise' : 'settings.ghosts.market.publisherKind.personal')}</Badge>
+          )}
           {publisher && <span className="min-w-0 truncate" title={publisher}>{publisher}</span>}
           {!ALBERT_DESKTOP_BRAND && <span className="inline-flex shrink-0 items-center gap-0.5">
             <Download size={11} aria-hidden="true" />

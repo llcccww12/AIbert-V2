@@ -74,13 +74,12 @@ Agent 使用 OAuth access token 按资源类型读取，整体 `GET /api/v1/conf
 | `GET /api/v1/settings` | `version`、脱敏 `settings` |
 | `GET /api/v1/models` | `version`、`models`、`model_gateway` |
 | `GET /api/v1/skills` | `version`、`skills` |
-| `GET /api/v1/connectors` | `version`、`connectors` |
 
 各接口返回独立的 `ETag` 和 `Cache-Control: private, no-cache`；携带该接口上次的 `If-None-Match`，可见内容未变时返回 `304`。`version` 是实际下发内容的 SHA-256 摘要，空资源列表为 `[]`。客户端按服务端、用户和接口隔离缓存，收到 `200` 后替换该类资源，不能继续使用响应中已移除的授权项。旧的全局 `schema_version`、`updated_at` 不再下发。
 
-设置与模型由各自业务服务读取。技能和连接器各加载自身目录及相应授权。某类资源读取失败只影响依赖它的请求。
+设置与模型由各自业务服务读取。技能目录根据当前用户授权返回可用技能和标签，支持目录标题与简介的多语言字段。
 
-模型列表中的 `model_gateway.base_url` 为代理 `/v1` 地址，`authentication` 固定为 `api_key`。资源解析、技能包下载以及连接器工具和认证接口沿用原路径与权限规则。
+模型列表中的 `model_gateway.base_url` 为代理 `/v1` 地址，`authentication` 固定为 `api_key`。资源解析和技能包下载保持各自的权限规则。
 
 模型列表每项的 `id` 为平台内部模型 UUID，`model` 为 `model_id@id` 格式，由数据库 `models.model_id` 中配置的上游模型名称与内部 UUID 拼接。调用模型代理时，请求体的 `model` 参数使用列表项的 `model`，由代理精确定位配置、检查权限并转换为上游模型名称；代理仍支持直接使用内部 UUID 或原始模型名称。
 
@@ -180,128 +179,11 @@ Agent 模型列表包含 `ownership_type`（固定为 `system` / `user`）及 `u
 
 ## 资源所有者
 
-模型、技能和 Connector的公开回包统一使用 `user: {id, name, email}`，移除 `owner_user_id` 和 `owner_name`。系统资源的 user 表示创建者，个人资源表示所有者。客户端使用 `ownership_type` 和 `user.id` 判断归属；姓名或邮箱变化会更新资源目录版本。数据库归属外键继续用于服务端权限校验。
+模型和技能的公开回包使用 `user: {id, name, email}`。系统资源的 user 表示创建者，个人资源表示所有者。客户端使用 `ownership_type` 和 `user.id` 判断归属，服务端按数据库归属与授权检查访问。
 
-凭证响应（含 `credentials` 和管理端工具上下文）也使用 `user: {id, name, email}`，不再返回 `user_id`。这里是凭证所属的平台用户，不是 Connector 所有者或上游 OAuth 账户；集中凭证返回 `user: null`。连接列表保留空 `tools` 数组及对应 `tools_version`，但不查询远端；独立认证的工具字段位于每份凭证下。资源解析继续返回 `tools` 与 `tools_version`，不返回 `tools_path`。资源解析选定独立认证凭证后，将其工具与版本返回在连接对象上；未认证凭证的工具为 `[]`。工具结构与 REST 工具接口一致（包含 `input_schema`），版本为工具内容的哈希；内置知识库直接返回本地定义，工具 ID 沿用工具名称。普通 MCP 保留既有工具 ID，未配置工具使用稳定 ID。工具也可通过下述实时 REST 接口或 MCP `tools/list` 获取。
+## MCP
 
-## MCP 代理
-
-API Key 通过全局 `POST /api/v1/api-keys` 创建，负责认证调用用户及 `mcp:invoke` scope；代理地址指定连接和凭证，服务端据此校验用户的实际访问权限。所有 MCP 代理地址以 `/mcp` 为前缀：
-
-| 认证模式 | 代理地址 |
-| --- | --- |
-| 免认证 | `/mcp/connectors/{id}` |
-| 集中认证 | `/mcp/connectors/{id}/credentials/{credential_id}` |
-| 独立认证 | `/mcp/connectors/{id}/credentials/{credential_id}` |
-
-集中和独立认证的每份凭证都有独立地址；认证连接省略凭证 ID 时返回 `400 credential_selection_required`。集中凭证仅供有该连接使用权的用户调用，独立凭证还必须属于调用用户。免认证仍需平台 API Key 和连接使用权。请求 `/mcp` 返回 404。
-
-`GET /api/v1/connectors` 仅返回连接及凭证元数据（含内置知识库），保留 `tools: []` 与空数组对应的 `tools_version`，不发起远端工具查询；其 ETag 不随远端工具变化。资源解析 和管理员专家预览保留实时 `tools` 与 `tools_version`，无工具时为 `[]`。目录版本及 ETag 随返回内容变化；兼容工具查询遇到 MCP 上游故障时记录 WARN 日志（事件 `mcp.catalog.tools.failed`，含 `connector_id`、凭证 ID `resource_id` 及 `upstream_error_code`），对应连接或凭证标记 `connection_status=error` 并返回 `tools: []` 及其哈希，不回退旧目录缓存，也不阻断其他连接、专家清单或资源解析。权限校验、数据库错误及请求取消仍正常返回；显式 REST 工具查询、连接测试和 MCP 调用仍报告实际错误。独立连接的每份 `credentials` 各自提供网关，resolve 选定后返回到连接对象，并按所选凭证获取工具；集中连接返回当前集中凭证的 ID 和地址。需要重新认证的凭证不下发可调用网关。示例：
-
-```json
-{
-  "url": "https://office.example.com/mcp/connectors/<connector_id>/credentials/<credential_id>",
-  "transport": "streamable_http",
-  "authentication": "api_key",
-  "required_scope": "mcp:invoke"
-}
-```
-
-创建调用密钥使用登录后的 AIbertAI OAuth access token，无需传入连接、凭证或工具绑定：
-
-```http
-POST /api/v1/api-keys
-Authorization: Bearer <AIbertAI access_token>
-Content-Type: application/json
-
-{
-  "name": "Agent 调用",
-  "scopes": ["mcp:invoke"],
-  "expires_in_days": 90
-}
-```
-
-返回 201，`api_key` 原文仅本次返回。同一个 Key 可以访问当前用户有权使用的多个凭证地址，更换凭证只需切换地址。`GET /api/v1/api-keys` 返回元数据；`POST /api/v1/api-keys/{keyID}/rotate` 返回同名、同 scope 的新密钥并撤销旧密钥。需要同时调用模型时，scopes 增加 `model:invoke`。
-
-每次请求校验密钥、用户状态、连接使用权、地址对应凭证的归属及有效性。撤销资源分享、凭证或密钥会阻止后续请求。凭证撤销后，即使同一连接创建了新凭证，旧地址仍失效；不会自动切换凭证。更新或重新授权保留同一个凭证 ID，更新后需同步工具目录。上游地址、Header 和 OAuth Token 留在服务端，进入 AIbertAI 的 API Key 不转发给上游。
-
-客户端按返回的网关地址注册 Streamable HTTP MCP Server，可为多个地址复用同一个 Key。握手示例：
-
-```http
-POST /mcp/connectors/<connector_id>/credentials/<credential_id>
-Authorization: Bearer <调用密钥>
-Content-Type: application/json
-Accept: application/json, text/event-stream
-
-{"jsonrpc":"2.0","id":"init-1","method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"agent","version":"1"}}}
-```
-
-随后发送无 ID 的 `notifications/initialized`，再使用 `tools/list` 和 `tools/call`。后续请求携带协商得到的 `MCP-Protocol-Version`。`tools/list` 仅返回地址对应凭证下当前启用的工具，`tools/call.params.name` 使用该列表返回的上游原始工具名。不同凭证可拥有同名工具，由 URL 区分；客户端自行管理多个 MCP Server 的命名空间。列表不接受非空分页游标；调用参数和有效结果保留原始数值精度、`_meta` 和 `structuredContent`。
-
-专家 manifest、资源 resolve 和管理员预览在服务端应用工具允许／排除规则，拒绝规则优先，`tools_version` 基于过滤后的工具计算；同时保留规则字段供客户端展示。代理校验用户的连接和凭证访问权及实时工具启停状态；请求中没有专家身份上下文，专家清单的过滤不构成代理授权边界。
-
-资源解析、REST 工具接口及所有认证模式的 MCP `tools/list` 均实时发现远端工具，不回退旧目录。各认证模式保留历史工具 ID 和启停配置，独立认证的单价固定为零；无认证／集中认证叠加本地单价，没有配置记录时默认开启、单价为零。查询和连接测试均不创建工具记录。`PATCH /api/admin/v1/connectors/{id}/tools/{toolID}` 兼容省略 `name` 的旧请求：已有配置按 ID 更新，无认证／集中认证的新工具实时反查名称后创建配置；独立认证仅允许修改已有配置的开关，不新增配置。数据库历史目录记录不清理，但描述和 Schema 不再用于回包。连接器详情不再返回基于旧目录计算的 `tool_count`、`enabled_tool_count`。
-
-入口为无状态 Streamable HTTP：POST 返回 JSON，通知返回空的 202，GET/DELETE 返回 405；不产生下游 `Mcp-Session-Id`，不提供主动推送、resources、prompts 或 sampling/elicitation。上游支持 HTTP POST 的 JSON/SSE 响应，每次调用独立握手并在结束后发送 DELETE 清理上游会话；不支持旧版 GET SSE 传输、跨调用上游会话状态或本地 stdio 进程。非空 Origin 必须与 `AIBERTAI_PUBLIC_URL` 同源。
-
-工具调用可携带 `X-Session-ID` 关联本人工作会话，或 `Idempotency-Key` 避免重复执行；重复请求返回 409 和原 `X-Billing-Transaction-ID`。集中认证仅成功调用收费，独立认证和免认证只记录调用。JSON-RPC 错误或 `isError=true` 释放预留；超时、断流、无效结果保持未知状态供核查，不自动重放。上游 JSON/SSE 响应限制为 4 MiB，请求体限制为 1 MiB。
-
-协议错误使用 JSON-RPC 数字错误码；权限、额度等业务错误保留 HTTP 状态，并在 `error.data.code` 中提供业务错误码。上游内部错误详情不直接返回，使用 `X-Billing-Transaction-ID` 查询交易。生产 Nginx 和本地 Vite 已将 `/mcp` 前缀的全部请求转发到后端。
-
-## MCP OAuth 回调
-
-OAuth MCP 创建、详情和管理列表响应提供 `callback_url`，格式为 `{AIBERTAI_PUBLIC_URL}/oauth/connectors/{id}/callback`，其中 `id` 为 Connector 实例 ID。非 OAuth 连接返回空字符串。创建后将此完整地址登记到第三方 OAuth 应用；每个 Connector 使用自己的地址。
-
-`POST /api/admin/v1/connectors/{id}/oauth/authorizations`（集中认证）或 `POST /api/v1/connectors/{id}/oauth/authorizations`（独立认证）请求体为 `{"name":"凭证名称"}`，生成带 state 和 PKCE 的授权 URL，`redirect_uri` 与 `callback_url` 一致。浏览器回调无需登录凭据，服务端核验路径 id、state、事务有效期、发起人权限和配置版本，单次消费后交换 Token，并按集中或独立认证上下文保存。保存凭证后服务端自动测试 MCP 连接与工具发现，不保存工具目录，完成测试尝试后授权状态才变为 `succeeded`。成功页面提示返回 AIbertAI，发起端通过授权事务状态接口查询结果；连接测试失败不撤销已保存的认证，凭证的 `connection_status` 和 `last_error` 记录测试结果。
-
-原有 OAuth 应用需将统一的 `/oauth/connectors/callback` 更新为各 MCP 的专属地址，再重新发起授权。
-
-## Connector 多凭证
-
-独立认证连接目录返回当前用户的 `credentials`，每份包含名称、认证状态、最近测试状态和以 `/mcp` 开头的专属凭证网关。连接本身不合并目录，也不返回隐式网关。凭证不包含上游账户身份，名称由用户填写，不获取 `sub` 或 UserInfo。
-
-- 添加 Header：`POST /api/v1/connectors/{id}/credentials`，提交 `name` 和 `http_headers`，返回 `201` 和凭证 ETag。服务端在保存后自动测试连接并发现工具，响应包含最新测试状态；失败保留已保存凭证，可通过 `POST .../credentials/{credential_id}/test` 重试。
-- 改名/替换：`PATCH .../credentials/{credential_id}`，携带凭证 `If-Match`。未提交 Header 时保留原值，提交时整组替换，并自动重新测试和发现工具，不保存目录。仅改名不触发测试。Header 值只写不读。
-- 重新授权：`POST .../credentials/{credential_id}/oauth/authorizations`，携带凭证 `If-Match`；只替换此 ID。添加 OAuth 每次成功产生新 ID，不按用户或 Token 去重。
-- 查询授权：`GET /api/v1/connector-authorizations/{id}`，状态为 `pending/processing/succeeded/failed/expired`；成功返回 `credential_id`，此时服务端已完成自动连接测试尝试，可直接读取凭证测试状态和工具目录。只有发起人可以查询。
-- 撤销：`DELETE .../credentials/{credential_id}`，携带凭证 `If-Match`；后续调用及旧回调不能恢复该凭证。OAuth 后台在启动时和每 15 秒检查一次，提前 30 秒使用 Refresh Token 自动续期；调用前仍检查有效期。并发刷新复用同一结果，刷新令牌轮换会保存新值，未返回新值时保留原值，自动刷新不改变人工 revision 或工具目录。上游明确返回 `invalid_grant` 时要求重新授权，临时故障保留凭证并在后续扫描重试。
-
-集中凭证使用同样的管理端路径 `/api/admin/v1`，每个连接最多一份未撤销凭证。管理员从 `/connectors/{id}/tool-contexts` 选择系统连接的具体工具上下文，不能代用户编辑独立凭证或发起测试。
-
-专家使用 `connectors: [{connector_id, required, tool_allowlist, tool_denylist}]` 直接声明依赖。解析请求示例：
-
-```json
-{
-  "expert_id": "专家 UUID",
-  "connector_ids": ["额外连接 UUID"],
-  "connector_bindings": {"独立连接 UUID": "凭证 UUID"}
-}
-```
-
-`connector_bindings` 只为已选连接指定凭证。未绑定时恰好一份可用凭证才自动选择；零份返回认证问题，多份返回 `credential_selection_required`。显式绑定失效时拒绝，不替换其他凭证。调用端为会话保存返回的 `credential_id`，使用响应中的 `mcp_gateway.url` 和全局调用密钥注册 MCP Server；重新授权后同步目录。一次会话对同一 Connector 绑定一份凭证。
-
-旧单数 `/credential` 和 Provider 路由已删除。独立认证使用无凭证的连接级工具/测试接口返回 `400 credential_selection_required`。版本竞争沿用 `412 revision_conflict`，缺少 If-Match 返回 `428`。幂等摘要包含实际凭证 ID，同键用于其他凭证返回冲突。部署顺序见 [迁移说明](../../design/connector-migration.md)。
-
-## 单个连接的测试与工具查看
-
-资源卡片菜单使用登录 access token，不需要创建代理调用密钥。这些 REST 路径保留连接和凭证 ID：
-
-| 操作 | 独立认证 | 免认证 | 集中认证 |
-| --- | --- | --- | --- |
-| 测试连接 | `POST /api/v1/connectors/{id}/credentials/{credential_id}/test` | `POST /api/v1/connectors/{id}/test` | 管理员 `POST /api/admin/v1/connectors/{id}/test` |
-| 查看工具 | `GET /api/v1/connectors/{id}/credentials/{credential_id}/tools` | `GET /api/v1/connectors/{id}/tools` | `GET /api/v1/connectors/{id}/tools` |
-
-独立认证有多份凭证时，界面先明确选中一份。团队/个人分区表示资源归属，路径根据 `authorization_mode` 选择。集中认证不向普通用户开放测试操作，界面应隐藏或禁用该菜单。
-
-测试执行上游握手及工具发现，成功返回：
-
-```json
-{"credential_id":"选中凭证 UUID","connection_status":"connected","tool_count":2}
-```
-
-免认证的 `credential_id` 为空字符串。上游测试失败返回 502 和脱敏错误，凭证仍保留，最近测试状态记录为 error。查看工具每次实时发现上游目录，失败直接返回错误；成功返回 `{"items":[...]}`；每项包含 `id`、上游 `name`、`description`、`input_schema`、`enabled` 和 `credits_per_call`。
-
-MCP Inspector 等标准 MCP 客户端单独调试时，复用全局创建的 `mcp:invoke` API Key，选择 Streamable HTTP，地址填写选中凭证的 `mcp_gateway.url`，Header 配置为 `Authorization: Bearer <api_key>`。更换凭证时切换地址，Key 可以继续使用。按上面的握手流程连接后，`tools/list` 仅返回该地址下可用的工具，`tools/call` 使用列表返回的工具名称。`ping` 仅检查网关是否响应，`tools/list` 每次实时发现工具；REST `/test` 用于显式检查并保存最近连接测试状态，不再维护目录缓存。
+平台托管连接器目录、管理接口、OAuth 回调和连接器网关已下线。知识库提供独立的 `POST /mcp/kb`，接受具有 `mcp:invoke` scope 的密钥，并按调用用户的知识库权限执行。桌面用户可在「设置 → 工具」直接配置自己的 MCP 服务。
 
 ### 知识库读写权限
 

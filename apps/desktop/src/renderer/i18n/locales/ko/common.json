@@ -8712,11 +8712,15 @@
       },
       "market": {
         "publisherKind": {
+          "enterprise": "기업",
+          "personal": "개인",
           "official": "공식",
           "community": "커뮤니티"
         },
         "communityDisclaimer": "이 플러그인은 커뮤니티 개발자가 개발하고 유지 관리합니다. AIbert는 이 버전을 검토했지만 모든 사용 상황에서 안전하다고 보장할 수는 없습니다.",
         "publisherDescription": {
+          "enterprise": "회사에서 배포합니다. 설치 및 사용에는 해당 권한이 필요합니다.",
+          "personal": "현재 계정에서 사용할 수 있습니다.",
           "official": "AIbert 공식 배포 및 유지 관리",
           "community": "커뮤니티 개발자가 배포 및 유지 관리",
           "team": "조직에서 권한이 있는 구성원에게 공유",
@@ -8878,6 +8882,7 @@
         "backToGlobal": "전역으로 돌아가기"
       },
       "scopePicker": {
+        "allProjects": "모든 프로젝트",
         "global": "전역(기본값)",
         "ariaLabel": "플러그인 적용 범위 선택",
         "browse": "다른 폴더 선택…",
@@ -11728,6 +11733,7 @@
     "linuxInstallation": {
       "title": "이 설치는 자체 업데이트할 수 없습니다",
       "description": "패키지 관리자를 사용하거나 Linux 사용자 설치 안내를 확인하세요. 관리되는 설치에는 누락된 도구를 설치하거나 쓰기 권한을 복원해야 할 수 있습니다. AIbert와 다운로드한 업데이트는 유지됩니다.",
+      "privateDescription": "이 설치에 사용한 패키지 관리자로 AIbert를 업데이트하세요. 다운로드한 업데이트는 유지됩니다.",
       "guide": "Linux 안내 열기",
       "retry": "다시 확인",
       "later": "나중에"

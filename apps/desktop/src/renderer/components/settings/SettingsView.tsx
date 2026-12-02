@@ -767,7 +767,7 @@ function SettingsViewContent() {
                     <BuiltinToolsSection workingDir={workingDir ?? undefined} />
                   </section>
                   <section aria-label={t(builtinToolsSettings.builtinTools.sectionKey)}>
-                    <McpServersSection account={albertProfile?.id} />
+                    <McpServersSection />
                   </section>
                 </SettingsSection>
               </div>

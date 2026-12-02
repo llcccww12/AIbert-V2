@@ -49,13 +49,14 @@ describe('nameGenerator', () => {
     expect(avoidCollision('Jolly-Turing', ['JOLLY-TURING'])).toBe('Jolly-Turing-2');
   });
 
-  it('getBranchName prefixes new branches with cindy/', () => {
-    expect(getBranchName('jolly-turing')).toBe('cindy/jolly-turing');
-    expect(getBranchName('foo-bar-3')).toBe('cindy/foo-bar-3');
+  it('getBranchName prefixes new branches with aibert/', () => {
+    expect(getBranchName('jolly-turing')).toBe('aibert/jolly-turing');
+    expect(getBranchName('foo-bar-3')).toBe('aibert/foo-bar-3');
   });
 
-  it('keeps recognizing legacy xdt/ branches without writing new ones', () => {
+  it('keeps recognizing both legacy branch prefixes', () => {
     expect(getManagedWorktreeBranchCandidates('jolly-turing')).toEqual([
+      'aibert/jolly-turing',
       'cindy/jolly-turing',
       'xdt/jolly-turing',
     ]);
@@ -69,11 +70,13 @@ describe('nameGenerator', () => {
     expect(isManagedWorktreeBranchForName('main', 'jolly-turing')).toBe(false);
   });
 
-  it('reserves ref ancestors and descendants that would block cindy/<name>', () => {
-    expect(blocksManagedWorktreeBranchNamespace('cindy')).toBe(true);
+  it('reserves ref ancestors and descendants that would block aibert/<name>', () => {
+    expect(blocksManagedWorktreeBranchNamespace('aibert')).toBe(true);
+    expect(blocksManagedWorktreeBranchNamespace('cindy')).toBe(false);
     expect(blocksManagedWorktreeBranchNamespace('xdt')).toBe(false);
     expect(getManagedWorktreeReservedName('cindy/foo')).toBe('foo');
-    expect(getManagedWorktreeReservedName('cindy/foo/bar')).toBe('foo');
+    expect(getManagedWorktreeReservedName('cindy/foo/bar')).toBeNull();
+    expect(getManagedWorktreeReservedName('aibert/foo/bar')).toBe('foo');
     expect(getManagedWorktreeReservedName('xdt/foo')).toBe('foo');
     expect(getManagedWorktreeReservedName('xdt/foo/bar')).toBeNull();
   });

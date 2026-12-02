@@ -1,9 +1,9 @@
 ---
 id: shared-tasks
 title: Sharing a task with other people
-summary: Share a task with other Cindy accounts through an invitation link (Share Task in the task menu); guests see the full history and message the same Agent. Manage sharing in Settings > Share Task; to send a copy instead, export a .cshare file.
+summary: Share a task with other AIbert accounts through an invitation link (Share Task in the task menu); guests see the full history and message the same Agent. Manage sharing in Settings > Share Task; to send a copy instead, export a .cshare file.
 ---
-**Share Task** lets people on **other Cindy accounts** join one of your tasks. They see its full history, tool results, and attachments, and can message the same Agent. The task keeps running on your computer (the "host"), using your models and connections. To use your own phone or other computers on the **same account**, you don't need sharing; see the Remote topic.
+**Share Task** lets people on **other AIbert accounts** join one of your tasks. They see its full history, tool results, and attachments, and can message the same Agent. The task keeps running on your computer (the "host"), using your models and connections. To use your own phone or other computers on the **same account**, you don't need sharing; see the Remote topic.
 
 **Starting to share (host):**
 
@@ -20,12 +20,12 @@ summary: Share a task with other Cindy accounts through an invitation link (Shar
 
 **Joining (guest):**
 
-- Open the invitation link: it opens Cindy and joins you right away, then you **Enter Task**. If Cindy doesn't open, choose **Join Shared Task** and paste the link (an older invitation code also works).
+- Open the invitation link: it opens AIbert and joins you right away, then you **Enter Task**. If AIbert doesn't open, choose **Join Shared Task** and paste the link (an older invitation code also works).
 - Where to find **Join Shared Task**: the **+** next to the **Share Task** group in the left sidebar (the group appears once you host or join something), or **Settings > Share Task**.
 - As a guest you can send messages, add attachments, use voice input, stop the Agent, and answer the Agent's permission prompts, questions, and plan reviews. The task's Agent, model, and reasoning settings can only be changed by the host. Side chats and forking aren't available to guests.
-- In the task menu, choose **Copy task link** and paste it into a task of your own. Ask Cindy to summarize the latest work, or specify how often to check for progress. Each check uses your current access to the shared task.
+- In the task menu, choose **Copy task link** and paste it into a task of your own. Ask AIbert to summarize the latest work, or specify how often to check for progress. Each check uses your current access to the shared task.
 - Choose **Leave** to leave the task. To rejoin later, you need a new invitation link from the host.
-- An invitation only works in a Cindy app that uses the same service — for example, an invitation from the Mainland China edition can't be used in the other edition.
+- An invitation only works in a AIbert app that uses the same service — for example, an invitation from the Mainland China edition can't be used in the other edition.
 
 **Settings > Share Task:**
 

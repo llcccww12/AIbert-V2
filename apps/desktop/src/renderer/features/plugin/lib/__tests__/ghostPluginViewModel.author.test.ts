@@ -38,12 +38,12 @@ describe('workflow-owned author presentation', () => {
     expect(toGhostPluginDetail(installed, { ...presentation, author: null }).author).toBeNull();
     expect(installed.manifest.author).toBe('Package claim');
   });
-  it('uses Main-verified attribution for an older version while retaining its local content', () => {
+  it('retains the installed version’s local content without showing a legacy catalog author', () => {
     const newer = { ghostId: installed.manifest.id, namespace: null, installState: 'update-available',
       sourceType: 'server', version: '2.0.0', name: 'New version name', description: 'New version description',
       author: 'Current name', installedAuthor: 'Current name', icon: null } as PluginMarketItem;
     expect(marketPresentationForInstalledGhost(installed, newer)).toMatchObject({
-      name: installed.manifest.name, description: '', author: 'Current name',
+      name: installed.manifest.name, description: '', author: null,
     });
     const unverified = { ...newer, installedAuthor: undefined };
     expect(marketPresentationForInstalledGhost(installed, unverified)).toBeNull();
@@ -58,4 +58,8 @@ it('labels the installed identity without granting source or author rights from 
   expect(toGhostPluginDetail({ ...installed, namespace: 'local' }).installationLabelKey).toBe('localDevelopment');
   expect(toGhostPluginDetail({ ...installed, namespace: 'xd' })).toMatchObject({ installationLabelKey: 'organizationInstall', installationNamespace: 'xd' });
   expect(toGhostPluginDetail({ ...installed, publishingSource: { kind: 'public-market', pluginId: 'public-1' } }).installationLabelKey).toBe('publicInstall');
+  expect(toGhostPluginDetail({ ...installed, namespace: 'xd' }).origin).toBeUndefined();
+  expect(toGhostPluginDetail({ ...installed, installationSource: { kind: 'market' } }).origin).toBe('public');
+  expect(toGhostPluginDetail({ ...installed, installationSource: { kind: 'local' } }).origin).toBe('local');
+  expect(toGhostPluginDetail({ ...installed, installationSource: { kind: 'third-party' } }).origin).toBe('custom');
 });

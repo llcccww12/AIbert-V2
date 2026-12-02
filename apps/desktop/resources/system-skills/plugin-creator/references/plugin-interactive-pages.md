@@ -11,7 +11,7 @@
 [示例目录](examples/interactive-pages/README.md)，字段、文件和 SDK 方法查
 [按需参考](examples/interactive-pages/REFERENCE.md)。
 
-**版本提示**：本章标准 SDK 导入和加载器整页替换要求 Cindy **0.1.122-beta 或更新版本**，
+**版本提示**：本章标准 SDK 导入和加载器整页替换要求 AIbert **0.1.122-beta 或更新版本**，
 插件声明 `minHostVersion: "0.1.122-beta"`，执行端、手机和远程查看端都需升级。
 
 ### 1. 先选界面，再选首屏来源
@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | 后端生成完整 HTML | 界面随意图变化，希望修改后端就能更新界面 | loader 的 open_view |
 | 包内静态 HTML | 小表单、固定图表，或模型只传 JSON、由页面统一渲染；界面和插件一起发布 | [static](examples/interactive-pages/static/) |
-| Cindy 对话中的 AI 生成完整 HTML | 用户临时需要组合界面，数据由既有工具提供 | loader 的 show_page |
+| AIbert 对话中的 AI 生成完整 HTML | 用户临时需要组合界面，数据由既有工具提供 | loader 的 show_page |
 
 后端可选：插件也可以只用自己的存储（[library §4.10.1](plugin-files-and-library.md)）
 自闭环，页面写法不变。无论首屏由谁生成，之后页面脚本都查询 JSON、更新局部，遵守同样的
@@ -53,7 +53,7 @@ static 原例使用 `structuredContent`，那部分数据也会进入模型。
 ghost_forge_pack({ dir: '<插件源码目录的绝对路径>' });
 // 用户明确要求安装后，使用同一个源码目录。
 ghost_forge_install({ dir: '<插件源码目录的绝对路径>' });
-// 然后在 Cindy 中说：“打开记录页面”。
+// 然后在 AIbert 中说：“打开记录页面”。
 ```
 
 默认示例不上传真实文件。操作顺序和接后端的方法见[示例说明](examples/interactive-pages/README.md)。
@@ -144,7 +144,7 @@ app.ontoolresult = async result => {
 await app.connect();
 ```
 
-生成的页面用同一个标准 import，创建自己的 App 并 connect。SDK 由 Cindy 为所有页面
+生成的页面用同一个标准 import，创建自己的 App 并 connect。SDK 由 AIbert 为所有页面
 提供并随宿主升级，不用 CDN，不写死 SDK 地址；自带 SDK 的页面仍可用自己的副本。
 
 生成的页面不要等初始 `ontoolresult` 再渲染：加载器已接收它，重新连接不会
@@ -232,12 +232,12 @@ innerHTML 只接转义过动态值的可信模板，不接普通数据。片段�
 校验：只允许相对路径、固定前缀，不接受完整网址、父目录或编码绕过。后端继续
 验证当前用户对记录的权限，路径白名单不能代替后端鉴权。
 
-凭证只由 main.js 发起的 cindy.fetch 使用，值由 Cindy 注入；页面和 main.js 都不要
+凭证只由 main.js 发起的 cindy.fetch 使用，值由 AIbert 注入；页面和 main.js 都不要
 尝试读回。声明方式见[网络 §4.7](plugin-network.md)。
 
 页面选文件：pick_files 写入 Library，再 upload_files 上传。接收用户在对话里发的表格，
 必须用声明了 `aibert_handoff_files` 的工具（0.1.122-beta 起，规则见
-[§4.10.3](plugin-files-and-library.md)）：AI 用 ghost_call 的 attachments 交给它 → Cindy
+[§4.10.3](plugin-files-and-library.md)）：AI 用 ghost_call 的 attachments 交给它 → AIbert
 存副本，插件只收到 `handoff:` 引用 → 首屏只显示名称和大小，按钮带上引用 → 用户点击时
 插件用 `upload.handoff` 上传，或页面在本机读取。工具说明写明「用户在对话里发的文件，
 用 ghost_call 的 attachments 交给本工具」。没声明就只能走 `ghost_call.dir`：一次性票据
@@ -298,7 +298,7 @@ parent.postMessage({jsonrpc:'2.0', id:'save-draft-1',
 
 ### 9.2 内置页面状态辅助模块
 
-`@aibert/ext-apps` 和 `@aibert/ext-apps/react` 是 Cindy 为页面提供的内置模块，随客户端升级，
+`@aibert/ext-apps` 和 `@aibert/ext-apps/react` 是 AIbert 为页面提供的内置模块，随客户端升级，
 **不要 npm 安装**。使用打包器时将这两个名字标成 external，保留浏览器运行期 import。
 作者已有的精确、前缀、null 和 scopes 映射保持优先；React 由页面传入正在使用的实例，宿主不再加载一份。
 远程预算不足时先省略这两个附加模块，不能挤掉原来能带上的官方 SDK。
@@ -424,7 +424,7 @@ if (app.getHostCapabilities()?.experimental?.['cindy/composer-attachment']) {
 | 必须做到 | 原因和写法 |
 | --- | --- |
 | 每个页面只创建一个 App | 所有交互共用该实例；替换文档前关闭旧实例 |
-| 直接导入 Cindy 提供的 SDK | 写 `import { App } from '@modelcontextprotocol/ext-apps'`；不写 importmap，不从 CDN 或其他地址加载 SDK |
+| 直接导入 AIbert 提供的 SDK | 写 `import { App } from '@modelcontextprotocol/ext-apps'`；不写 importmap，不从 CDN 或其他地址加载 SDK |
 | 页面不接触凭证 | 经 main.js 的 cindy.fetch 代发，不将 token 放进 HTML、日志或结果 |
 | 表单走桥接 | submit 中先 preventDefault()，再调用工具；不用原生 action |
 | 数据用 textContent | 生成页面的一方（插件、后端或 AI）转义动态值，不把用户数据拼进脚本或事件属性 |

@@ -12,7 +12,7 @@
 ```
 
 - 页签存在**每个任务自己**的右侧栏里(与文件、终端同一组),切换任务时随任务切换;
-  页签头由 Cindy 绘制,标题取 `taskView.title`(缺省插件 `name`),图标取插件图标,
+  页签头由 AIbert 绘制,标题取 `taskView.title`(缺省插件 `name`),图标取插件图标,
   **没有地址栏**。用户可以拖到别的边、最大化、弹成独立窗口或关闭,与其它任务页签一致;
 - 与之相对:`mainView` 与非 `tab` 的 `panel` 是**不跟对话**的全局页面(§4.20、§5)。
   两类可以同时声明——例如任务页显示本任务的内容,主视图做跨任务的总览与管理;
@@ -57,7 +57,7 @@
 ### 4.22.1 在手机上查看与操作设备画面(liveScreen 能力)
 
 提供设备画面的插件(模拟器、真机镜像)可以让用户在手机上全屏查看并直接触控。声明
-`"liveScreen": true` 且同时声明 `node` 后,用户从手机打开时,Cindy 主进程经远程桌面
+`"liveScreen": true` 且同时声明 `node` 后,用户从手机打开时,AIbert 主进程经远程桌面
 直接调用 Node 工作进程的以下固定方法(不经过 main.js,也不出现在 Agent 工具里)。
 同账号的另一台电脑查看这台电脑上的任务时,提供端走的也是这同一组方法;但电脑上的画面和操作
 由插件自己的任务页完成(见下文 §4.22.2),宿主不替插件画设备:
@@ -67,7 +67,7 @@
 | `liveScreen.list` | `{}` | `{ok, screens:[{id, name, platform, state, taskIds}]}` |
 | `liveScreen.open` | `{id}` | `{ok, url, screen:{platform, width, height, cornerRadius, maxTouches, keyboard, buttons}}` |
 | `liveScreen.input` | `{id, events}` | `{ok}` |
-| `liveScreen.control` | `{id, fps?, keyframe?}` | `{ok}`,Cindy 约每 20 秒调用一次作保活 |
+| `liveScreen.control` | `{id, fps?, keyframe?}` | `{ok}`,AIbert 约每 20 秒调用一次作保活 |
 | `liveScreen.close` | `{id}` | `{ok}` |
 
 所有方法都带 `params._locale`(`zh-CN` 或 `en`);失败返回 `{ok:false, errorCode, message}`,
@@ -94,7 +94,7 @@
 - 有打开的帧流即算有人在看;插件自己的运行开关关闭时应拒绝 `open` 并结束已有的流。
 - 一台电脑同一时间只有一路远程连接:打开设备画面会替换当前的整屏远程桌面。手机上的
   配对、授权与「仅查看」沿用远程桌面;插件不需要、也拿不到手机或远程桌面的任何凭证。
-- 旧版 Cindy 把 `liveScreen` 当作未知字段保留且不赋予能力,不需要提高 `minHostVersion`;
+- 旧版 AIbert 把 `liveScreen` 当作未知字段保留且不赋予能力,不需要提高 `minHostVersion`;
   在支持的版本上,插件详情会把它列为一项能力。
 
 ### 4.22.2 在另一台电脑上显示设备(taskView.remote)
@@ -104,7 +104,7 @@
 本机没装这个插件(或没开启、版本太旧)时,宿主提示用户去安装 / 开启 / 更新,不替插件画设备。
 
 - **声明**:`"taskView": { "html": "task.html", "remote": true }`,只接受字面量 `true`,且必须
-  同时声明 `liveScreen: true`。不声明时,另一台电脑上的任务不显示这个任务页。旧版 Cindy 把
+  同时声明 `liveScreen: true`。不声明时,另一台电脑上的任务不显示这个任务页。旧版 AIbert 把
   `remote` 当作未知字段保留,不需要提高 `minHostVersion`。
 - **页面**:地址除 `session=<任务 ID>` 外多带 `device=<那台电脑的设备 ID>` 与
   `deviceName=<那台电脑的名字>`(仅供显示;请在页面上标明这是哪台电脑上的设备,让用户看得出
@@ -113,7 +113,7 @@
   必须明确标识设备所在电脑,并将管理操作路由到该电脑;本机设备由用户操作。设备出现时宿主
   自动打开页签一次;逻辑页此时调 `cindy.taskView()` 不会打开远程任务的页面。
 - **通道**:逻辑页调 `cindy.liveScreenView(req)`(等价于
-  `cindy.send({type:'live-screen-view-request', ...req})`,旧版 Cindy 没有这个方法),
+  `cindy.send({type:'live-screen-view-request', ...req})`,旧版 AIbert 没有这个方法),
   结果都是 `{ok, ...}`,失败带 `errorCode`:
 
 | `req` | 结果 |

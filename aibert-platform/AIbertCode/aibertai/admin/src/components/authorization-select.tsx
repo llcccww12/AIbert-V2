@@ -20,6 +20,7 @@ type Props = {
   disabled?: boolean
   renderSelection?: GroupSelectProps["renderSelection"]
   cascadeGroups?: boolean
+  selectionMode?: GroupSelectProps["selectionMode"]
   value: AuthorizationSelection
   onValueChange: (value: AuthorizationSelection) => void
   groups?: AuthorizationGroupNode[]
@@ -42,6 +43,7 @@ export function AuthorizationSelect({
   placeholder,
   disabled = false,
   cascadeGroups = true,
+  selectionMode = "both",
   renderSelection,
   value,
   onValueChange,
@@ -83,7 +85,7 @@ export function AuthorizationSelect({
       emptyText={t("pages.models.noMatchingAuthorization")}
       locale={i18n.resolvedLanguage ?? i18n.language}
       multiple
-      selectionMode="both"
+      selectionMode={selectionMode}
       cascadeGroups={cascadeGroups}
       renderSelection={renderSelection}
       searchable

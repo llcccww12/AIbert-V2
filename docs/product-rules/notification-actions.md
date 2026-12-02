@@ -5,7 +5,7 @@
 > **适用路径**：`apps/mobile/src/notifications/**`、
 > `apps/mobile/src/__tests__/{notificationActions,lockedLaunchGate,secureStorage}*`、
 > `apps/mobile/plugins/notification-content/**`、`apps/mobile/plugins/with-notification-content.js`、
-> `apps/mobile/modules/cindy-background-work/**`、`apps/mobile/src/device-link/backgroundConnection.ts`、
+> `apps/mobile/modules/aibert-background-work/**`、`apps/mobile/src/device-link/backgroundConnection.ts`、
 > `apps/mobile/src/auth/secureStorage.ts`、`apps/desktop/src/main/device-link/**/mobileNotify*`
 
 2026-11-12，用户裁决：任务通知在 iPhone 锁屏与 Apple Watch 上可以直接作答——Agent 提问时可以点选项或
@@ -115,5 +115,5 @@ Cindy 在后台执行。Android 的通知由 App 自己的接收器绘制，本�
 `maker-ipc/register.ts`（`pendingRequestForAlert`）；手机端 `apps/mobile/src/notifications/`
 （`notificationActions.ts`、`notificationActionRunner.ts`、`lockedLaunchGate.ts`）、
 `plugins/notification-content/`（提问卡片）、
-`src/device-link/backgroundConnection.ts`（`hold`）、`modules/cindy-background-work`。
+`src/device-link/backgroundConnection.ts`（`hold`）、`modules/aibert-background-work`。
 协议见[通知按钮](../dev-rules/protocol-compatibility/notify-action-buttons.md)。

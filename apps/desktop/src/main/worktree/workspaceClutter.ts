@@ -6,6 +6,8 @@ import {
   type WorkspaceClutterSummary,
 } from '../../shared/worktreeWorkspaceClutter';
 import { getDbClient } from '../localDb/client/current';
+import { getManagedWorktreeNameFromBranch } from '../../shared/managedWorktreeBranches';
+import { MANAGED_WORKTREE_DIR_NAMES } from '../../shared/managedWorktreePaths';
 import { gitExec } from './gitExec';
 import { listRecycleRecords } from './recycleJournal';
 
@@ -16,7 +18,6 @@ export interface WorkspaceClutterDeps {
   realpath?: (p: string) => Promise<string>;
 }
 
-const CINDY_BRANCH_PATTERN = /^(?:cindy|xdt)\//;
 const MAX_PROTECTED_PATHS_IN_SUMMARY = 100;
 const REALPATH_CONCURRENCY = 16;
 
@@ -125,7 +126,7 @@ export async function readWorkspaceClutterSummary(
     .map((line) => line.trim())
     .filter(Boolean);
   const localBranchCount = branchNames.length;
-  const cindyBranchCount = branchNames.filter((name) => CINDY_BRANCH_PATTERN.test(name)).length;
+  const cindyBranchCount = branchNames.filter((name) => getManagedWorktreeNameFromBranch(name) !== null).length;
 
   const rawLinkedPaths = parseLinkedWorktreePaths(worktreesRes.stdout, repoRootKey);
   const linkedEntries = await mapBounded(
@@ -167,9 +168,7 @@ export async function readWorkspaceClutterSummary(
   const worktreeCount = linkedWorktrees.length;
   const idleWorktreeCount = Math.max(0, worktreeCount - activeWorktreeCount);
 
-  const cindyManagedPrefix =
-    normalizePathKey(path.join(physicalRepo, '.cindy-worktrees')) + path.sep;
-  const xdtManagedPrefix = normalizePathKey(path.join(physicalRepo, '.xdt-worktrees')) + path.sep;
+  const managedPrefixes = MANAGED_WORKTREE_DIR_NAMES.map(name => normalizePathKey(path.join(physicalRepo, name)) + path.sep);
   const linkedKeySet = new Set(linkedWorktrees.map((w) => w.key));
   const failedKeys = new Set<string>();
   for (const rawFailed of failedRecyclePathsRaw) {
@@ -177,8 +176,7 @@ export async function readWorkspaceClutterSummary(
     const key = normalizePathKey(physical);
     if (
       linkedKeySet.has(key) ||
-      key.startsWith(cindyManagedPrefix) ||
-      key.startsWith(xdtManagedPrefix)
+      managedPrefixes.some(prefix => key.startsWith(prefix))
     ) {
       failedKeys.add(key);
     }

@@ -4,7 +4,7 @@
   (所有插件页面共有的 HTTPS 图片请求是唯一例外)——
   即使另声明 node，Node 也在独立进程里，只能经 §4.12 的 stdio 与 main.js 交换数据，
   不会把 require/process 等能力注入 main.js。新插件的图片/视频生成由当前 Agent
-  调用 Cindy Core `media`，插件只提供业务参数与模型偏好并接收结果，见 §4.0.4；
+  调用 AIbert Core `media`，插件只提供业务参数与模型偏好并接收结果，见 §4.0.4；
   非媒体的 `cindy-request` 能力按各自章节使用，§4 的旧媒体生成接口仅供存量兼容。
   随包代码与 CLI 走 §4.12 的 Node 工作进程，网络走 `cindy.fetch`，落盘走 `cindy.fs`；
   普通网络与 workdir 文件操作的声明按 §4.2、§4.7 和 §4.10 区分 Agent 在途

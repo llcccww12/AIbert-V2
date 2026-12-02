@@ -29,8 +29,8 @@ export type CreateTaskWorktreeCallback = (params: {
 
 const DESCRIPTION =
   `Create a ${BRAND_NAME}-managed git worktree for the current task and bind it to this task, ` +
-  'without restarting or moving the task. It is created at <repo>/.cindy-worktrees/<name> on a new ' +
-  'cindy/<name> branch from the freshly fetched remote default branch (when that fetch fails it uses ' +
+  'without restarting or moving the task. The new worktree and its branch start from the freshly fetched ' +
+  'remote default branch (when that fetch fails it uses ' +
   "the newest local copy and returns base_fetched=false with a warning), shows as the task's worktree " +
   `in ${BRAND_NAME}, and is removed when the task is archived ` +
   "or deleted. The task's working directory does not change: run commands and edit files inside the " +

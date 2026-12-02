@@ -21,8 +21,8 @@ AIbert 是可接入自有后台的 AI 工作台。你可以在桌面端运行 Cl
 
 [本地联调说明](scripts/aibert-dev/README.md)
 
-## 许可和上游
+## 许可
 
-AIbert 基于 Cindy 开源项目开发。上游许可证、版权和第三方署名见仓库随附文件。
+许可证、版权和第三方署名见随附文件。
 
-[LICENSE](LICENSE) · [NOTICE](NOTICE) · [上游 Cindy](https://github.com/makecindy/cindy)
+[LICENSE](LICENSE) · [NOTICE](NOTICE)

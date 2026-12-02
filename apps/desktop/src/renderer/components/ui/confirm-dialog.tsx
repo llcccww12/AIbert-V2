@@ -114,6 +114,8 @@ export interface ConfirmDialogProps {
    * 否则按钮 disabled 也无法阻止状态被外部改成 closed。
    */
   loading?: boolean;
+  /** Keep the dialog open while a reversible check runs. */
+  closeOnConfirm?: boolean;
   onConfirm?: (opts?: { dontShowAgain?: boolean; checkedIds?: string[] }) => void;
   onCancel?: () => void;
   onTertiary?: () => void;
@@ -147,6 +149,7 @@ export function ConfirmDialog({
   confirmIcon,
   describeContent = false,
   loading = false,
+  closeOnConfirm = true,
   onConfirm,
   onCancel,
   onTertiary,
@@ -455,7 +458,10 @@ export function ConfirmDialog({
                   disabled={confirmBlocked}
                   loading={loading}
                   aria-label={resolvedConfirmText}
-                  onClick={() => onConfirm?.(buildConfirmOpts())}
+                  onClick={(event) => {
+                    if (!closeOnConfirm) event.preventDefault();
+                    onConfirm?.(buildConfirmOpts());
+                  }}
                   palette="confirmation"
                   tone={confirmVariant === 'destructive' ? 'danger-solid' : 'default'}
                   className={CONFIRM_ACTION_CLASS}

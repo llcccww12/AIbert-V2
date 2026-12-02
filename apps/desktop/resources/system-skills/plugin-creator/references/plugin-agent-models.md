@@ -2,8 +2,8 @@
 
 设置页、panel、mainView 和电子脑均可 GET 同源 `/agent-models`。无参时返回本机已连接且可用于新任务的模型，并追加 `locations:[{agentDeviceId,name}]`（同账号其他电脑与生效中的供应商分享，不含本机；读不到位置时省略该字段）。可选查询参数只有 `agent_device_id`：带上后只投影那台位置允许远程调用的来源，响应回显 `agentDeviceId`。同一模型在不同来源下是多项。
 返回 `{ok:true,models:[{id,name,agent,providerId,providerName,efforts,defaultEffort,visible,...展示字段}],agentDeviceId?,locations?,supportsRemoteRoutes?}`。
-新版 Host 还在每项附带与 Cindy 模型选择器同源的**可选展示字段**（不需要权限，旧 Host 缺这些字段时照原样显示）：
-`description`（选择器里的模型说明，跟随 Cindy 界面语言；没有说明时省略）、`icon`（目录图标 id，已知值
+新版 Host 还在每项附带与 AIbert 模型选择器同源的**可选展示字段**（不需要权限，旧 Host 缺这些字段时照原样显示）：
+`description`（选择器里的模型说明，跟随 AIbert 界面语言；没有说明时省略）、`icon`（目录图标 id，已知值
 `claude`/`anthropic`、`codex`/`openai`/`gpt`、`cindy`/`xd`，大小写不敏感；缺省或未知时改用供应商标）、
 `group`（厂商分组 id）、`contextWindow`（tokens）、`supportsFastMode`（布尔，新版恒有）、
 `supportsUltrafastMode:true`（仅可用 Ultrafast 时出现）、`effortDisplayNames`（模型专属档位显示名，多数模型没有）、
@@ -51,7 +51,7 @@ button.addEventListener('click', async () => {
 示例源码见 `scripts/examples/plugin-model-picker/`。
 
 不想自行绘制选模界面时，电子脑调用 `cindy.pickModel(options?)`。
-Host 打开与 Cindy 共用的模型选择器，用户确认后返回完整配置；取消、关闭页面或超时不返回配置。
+Host 打开与 AIbert 共用的模型选择器，用户确认后返回完整配置；取消、关闭页面或超时不返回配置。
 不需要新增 manifest 权限，不改应用默认、插件默认或现有任务，不调用模型。
 
 ```js
@@ -113,7 +113,7 @@ const selected = await response.json();
 
 ## 4.0.3c 模型收藏与最近使用（新增接口，尚未发布）
 
-想在自己的页面里画一份与 Cindy 一致的模型选择器（搜索、收藏、最近使用）时使用；能嵌入 Host 选择器的
+想在自己的页面里画一份与 AIbert 一致的模型选择器（搜索、收藏、最近使用）时使用；能嵌入 Host 选择器的
 桌面页面优先用 §4.0.3b，不需要本权限。身份卡需声明：
 
 ```json
@@ -126,18 +126,18 @@ const selected = await response.json();
 
 - `GET /model-preferences` → `{ok:true,favorites:[{uid,providerId,modelId,agent,effort?,fast?}],recents:[{providerId,modelId,agent,effort?,fast?}]}`。
   `agent` 为 `cc | codex | pi`（与 `/agent-models` 的 `claude-code` 对应 `cc`），`effort` 是档位 key，`fast` 为
-  `true` 或 `"ultrafast"`，缺省表示跟随推荐档、Fast 关闭。顺序即 Cindy 的展示顺序（最近使用为最新在前）。
+  `true` 或 `"ultrafast"`，缺省表示跟随推荐档、Fast 关闭。顺序即 AIbert 的展示顺序（最近使用为最新在前）。
   只含**这台电脑**的条目：其他电脑上的模型与别人分享给你的模型不返回。收藏里可能有当前目录已经没有的模型，
   用 `/agent-models` 按 `providerId`+`modelId`+引擎对上后再显示。
 - `POST /model-preferences/favorites`，正文是一个收藏操作：`{kind:'add',item}`、
   `{kind:'update',expected,item}`（只能改 `agent`/`effort`/`fast`，不能换模型）或 `{kind:'remove',expected}`；
   `item` 不带 `uid`，`expected` 必须是刚读到的完整收藏（含 `uid`）。成功返回写入后的
-  `{ok:true,favorites:[...]}`，Cindy 的模型选择器同步显示同一份收藏。重复添加同一配置不会多出一条。
+  `{ok:true,favorites:[...]}`，AIbert 的模型选择器同步显示同一份收藏。重复添加同一配置不会多出一条。
 
-收藏双向同步：Cindy 里点星，插件下次读取即可看到（没有推送，打开选择器时重新读取）。最近使用只读，
-插件里选择模型**不会**记入 Cindy 的最近使用。两个端点都不收查询参数（400），方法不对返回 405，响应 no-store。
+收藏双向同步：AIbert 里点星，插件下次读取即可看到（没有推送，打开选择器时重新读取）。最近使用只读，
+插件里选择模型**不会**记入 AIbert 的最近使用。两个端点都不收查询参数（400），方法不对返回 405，响应 no-store。
 `400 INVALID_REQUEST`：正文不是合法收藏操作，或想写其他电脑／分享来的来源；`409 CONFLICT`：收藏已在别处变化
-或 Cindy 拒绝了这次修改，什么都没写，重新读取后再试；`503 NOT_AVAILABLE`：Cindy 主窗口暂时答不上（启动中、
+或 AIbert 拒绝了这次修改，什么都没写，重新读取后再试；`503 NOT_AVAILABLE`：AIbert 主窗口暂时答不上（启动中、
 切换账号、窗口未就绪），稍后重试。旧版 Host 返回 404：此时退回只用 `/agent-models` 展示目录、不显示收藏与最近使用，
-不要自己存一份「收藏」冒充 Cindy 的收藏。不返回凭证、endpoint 或账号信息；手机与远程控制页面暂不提供此端点。
+不要自己存一份「收藏」冒充 AIbert 的收藏。不返回凭证、endpoint 或账号信息；手机与远程控制页面暂不提供此端点。
 依赖此接口的插件应在接口正式发布后填入实际的首个 `minHostVersion`，并保留 404 降级。

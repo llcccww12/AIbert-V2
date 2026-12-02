@@ -30,7 +30,7 @@ import { MEDIA_TRANSFER_DIRECT, MEDIA_TRANSFER_HEADER } from '@cindy/agent-net-p
 import { DIRECT_GRANT_MAX_MS, RelayMediaStorageError, type RelayMediaStorage } from '../mediaStorage.js';
 import WebSocket from 'ws';
 import { API, encodeDatagrams, sharingOriginsPayload, delegationPayload, MAX_CONTROL_BYTES } from '@cindy/agent-net-protocol';
-import { ACCOUNT_MEMBER_PATH, startAccountRelay } from '../accountRelay.js';
+import { ACCOUNT_MEMBER_PATH, accountRelayOrigin, startAccountRelay } from '../accountRelay.js';
 import { startAgentNetRelay, type Bootstrap, type RelayHandle, type RelayOptions } from '../server.js';
 import { generateIdentity, issueCertificate, publicBytes, createJoinRequest, approveJoin, createDelegation, createRequestProof, signature, type Identity,
   createTenantJoinRequest, verifyTenantPairingProof, tenantVerifyCode } from '../identity.js';
@@ -1363,6 +1363,16 @@ describe('independent V2 relay', () => {
     );
     expect(await badClosed).toEqual([1008, expect.any(String), undefined]);
   });
+});
+
+it('limits HTTP relay addresses to loopback and explicitly allowed private IPs', () => {
+  expect(accountRelayOrigin('http://10.private.example.test', true)).toBeNull();
+  expect(accountRelayOrigin('http://192.168.example.test', true)).toBeNull();
+  expect(accountRelayOrigin('http://172.16.example.test', true)).toBeNull();
+  expect(accountRelayOrigin('http://10.0.0.8:47821', true)).toBe('http://10.0.0.8:47821');
+  expect(accountRelayOrigin('http://10.0.0.8:47821')).toBeNull();
+  expect(accountRelayOrigin('http://127.0.0.1:15183')).toBe('http://127.0.0.1:15183');
+  expect(accountRelayOrigin('https://relay.example.test')).toBe('https://relay.example.test');
 });
 
 // Integration. A separate listening relay can carry account devices without the

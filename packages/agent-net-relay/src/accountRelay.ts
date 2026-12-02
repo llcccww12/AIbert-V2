@@ -1,3 +1,4 @@
+import { isIPv4 } from 'node:net';
 import { KEY_PATTERN, type DeviceCertificate } from '@cindy/agent-net-protocol';
 import { verifyCertificate } from './identity.js';
 import { AgentNetError, startAgentNetRelay, type RelayOptions } from './server.js';
@@ -16,7 +17,7 @@ export function accountRelayOrigin(input: unknown, allowLan = false): string | n
     if (url.protocol !== 'http:') return null;
     if (['127.0.0.1', 'localhost', '[::1]', 'aibert.localhost'].includes(url.hostname)) return url.origin;
     const octets = url.hostname.split('.');
-    if (allowLan && octets.length === 4 && (
+    if (allowLan && isIPv4(url.hostname) && (
       octets[0] === '10' || octets[0] === '192' && octets[1] === '168'
       || octets[0] === '172' && Number(octets[1]) >= 16 && Number(octets[1]) <= 31
     )) return url.origin;

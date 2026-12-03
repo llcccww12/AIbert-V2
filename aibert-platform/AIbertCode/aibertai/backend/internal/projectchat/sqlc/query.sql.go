@@ -480,19 +480,21 @@ WHERE u.status = 'active' AND u.deleted_at IS NULL
   AND NOT EXISTS (
     SELECT 1 FROM project_chat_members m WHERE m.group_id = $1::uuid AND m.user_id = u.id
   )
-  AND strpos(lower(u.name), lower($2::text)) > 0
-  AND ($3::uuid IS NULL OR (u.name, u.id) > (
-    SELECT c.name, c.id FROM users c WHERE c.id = $3::uuid
+  AND CASE WHEN $2::uuid IS NOT NULL THEN u.id = $2::uuid
+    ELSE strpos(lower(u.name), lower($3::text)) > 0 END
+  AND ($4::uuid IS NULL OR (u.name, u.id) > (
+    SELECT c.name, c.id FROM users c WHERE c.id = $4::uuid
   ))
 ORDER BY u.name, u.id
-LIMIT $4
+LIMIT $5
 `
 
 type ListInviteCandidatesParams struct {
-	GroupID  string
-	Search   string
-	AfterID  *string
-	PageSize int32
+	GroupID    string
+	EmployeeID *string
+	Search     string
+	AfterID    *string
+	PageSize   int32
 }
 
 type ListInviteCandidatesRow struct {
@@ -503,6 +505,7 @@ type ListInviteCandidatesRow struct {
 func (q *Queries) ListInviteCandidates(ctx context.Context, arg ListInviteCandidatesParams) ([]ListInviteCandidatesRow, error) {
 	rows, err := q.db.Query(ctx, listInviteCandidates,
 		arg.GroupID,
+		arg.EmployeeID,
 		arg.Search,
 		arg.AfterID,
 		arg.PageSize,

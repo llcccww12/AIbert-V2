@@ -672,7 +672,10 @@ it('gives every member the same invite menu: a friends link only with permission
 // Unit: an owner of a private text-only project group needs a real directory
 // action alongside the existing link. The public group test cannot cover that capability.
 it('shows the employee directory, AI partners and link invitation for a private project', async () => {
-  mocks.projectInviteCandidates.mockResolvedValue({ ok: true, employees: [{ id: 'employee', name: 'Ada' }], nextCursor: '' });
+  mocks.projectInviteCandidates.mockResolvedValue({ ok: true, employees: [
+    { id: 'employee-12345678', name: 'Ada' },
+    { id: 'employee-87654321', name: 'Ada' },
+  ], nextCursor: '' });
   const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
     return this.dataset.testid === 'chat-group-invite-bots' ? 296 : 0;
   });
@@ -682,9 +685,20 @@ it('shows the employee directory, AI partners and link invitation for a private 
     expect(await screen.findByRole('menuitem', { name: name => name.startsWith(key('inviteAIPartners')) })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: name => name.startsWith(key('inviteByLink')) })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: name => name.startsWith(key('inviteEmployees')) }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Ada' }));
+    // Same names must expose distinct account IDs before selecting someone to share history with.
+    expect(await screen.findByText('ID …12345678')).toBeTruthy();
+    const search = screen.getByLabelText(key('searchEmployees'));
+    const maxQuery = 'x'.repeat(120);
+    fireEvent.change(search, { target: { value: maxQuery } });
+    await waitFor(() => expect(mocks.projectInviteCandidates).toHaveBeenCalledWith({
+      groupId: 'room', query: maxQuery, cursor: undefined,
+    }));
+    await screen.findByText('ID …87654321');
+    fireEvent.change(search, { target: { value: maxQuery + 'x' } });
+    expect(screen.queryByRole('status')).toBeNull();
+    fireEvent.click(screen.getByText('ID …87654321'));
     await waitFor(() => expect(mocks.manage).toHaveBeenCalledWith({
-      groupId: 'room', action: { type: 'member', actorId: 'employee', action: 'addEmployee' },
+      groupId: 'room', action: { type: 'member', actorId: 'employee-87654321', action: 'addEmployee' },
     }));
   } finally { height.mockRestore(); }
 });

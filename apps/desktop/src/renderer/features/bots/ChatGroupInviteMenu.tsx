@@ -230,13 +230,14 @@ function InviteEmployeePage({ groupId, listRef, searchKeys, onAdd }: {
   return <>
     <div {...menuSkipAttrs} className="mx-0.5 mb-1.5 mt-0.5">
       <SearchInput surface="panel" autoFocus value={query}
-        onChange={value => { setQuery(value.slice(0, 120)); setCursors([]); setState({ status: 'loading' }); }}
+        maxLength={120}
+        onChange={value => { setQuery(value.slice(0, 120)); setCursors([]); }}
         placeholder={t(key('searchEmployees'))} aria-label={t(key('searchEmployees'))} onKeyDown={searchKeys} />
     </div>
     {state.status === 'loading' && <div className="flex justify-center py-3" role="status"><Spinner size={16} /></div>}
     {state.status === 'failed' && <p role="alert" className="px-2 py-2 text-13 text-[var(--text-secondary)]">{t(chatErrorKey('REQUEST_FAILED'))}</p>}
     {state.status === 'ready' && (state.bots.length
-      ? <InviteBotList listRef={listRef} bots={state.bots} onAdd={onAdd} />
+      ? <InviteBotList listRef={listRef} bots={state.bots} onAdd={onAdd} showAccountId />
       : <p className="px-2 py-2 text-13 text-[var(--text-secondary)]">{t(key('inviteEmployeesEmpty'))}</p>)}
     {cursor && <DropdownMenuItem onSelect={event => {
       event.preventDefault(); setState({ status: 'loading' }); setCursors(previous => previous.slice(0, -1));
@@ -251,10 +252,11 @@ function InviteEmployeePage({ groupId, listRef, searchKeys, onAdd }: {
 }
 
 /** Only the rows in view are mounted, so ten thousand teammates scroll like ten. */
-function InviteBotList({ bots, avatarFor, onAdd, listRef }: {
+function InviteBotList({ bots, avatarFor, onAdd, listRef, showAccountId = false }: {
   bots: readonly OwnedBot[];
   avatarFor?: (bot: OwnedBot) => { name: string; avatar?: string | null; avatarColor?: string | null; avatarUrl?: string | null } | undefined;
   onAdd: (bot: OwnedBot) => void;
+  showAccountId?: boolean;
   listRef: RefObject<HTMLDivElement | null>;
 }) {
   const virtualizer = useVirtualizer({
@@ -271,9 +273,10 @@ function InviteBotList({ bots, avatarFor, onAdd, listRef }: {
         const bot = bots[item.index];
         const profile = avatarFor?.(bot);
         return <DropdownMenuItem key={item.key} className="absolute left-0 top-0 w-full gap-2.5" style={{ transform: `translateY(${item.start}px)` }}
-          onSelect={() => onAdd(bot)}>
+          title={showAccountId ? bot.actorId : undefined} onSelect={() => onAdd(bot)}>
           <BotAvatar bot={{ name: bot.name, avatar: profile?.avatar, avatarColor: profile?.avatarColor, avatarUrl: profile?.avatarUrl }} size="xs" />
           <span className="min-w-0 flex-1 truncate">{bot.name}</span>
+          {showAccountId && <span className="shrink-0 text-12 tabular-nums text-[var(--text-secondary)]">ID …{bot.actorId.slice(-8)}</span>}
         </DropdownMenuItem>;
       })}
     </div>

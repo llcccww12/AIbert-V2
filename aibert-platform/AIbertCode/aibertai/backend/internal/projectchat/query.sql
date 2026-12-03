@@ -63,7 +63,8 @@ WHERE u.status = 'active' AND u.deleted_at IS NULL
   AND NOT EXISTS (
     SELECT 1 FROM project_chat_members m WHERE m.group_id = sqlc.arg(group_id)::uuid AND m.user_id = u.id
   )
-  AND strpos(lower(u.name), lower(sqlc.arg(search)::text)) > 0
+  AND CASE WHEN sqlc.narg(employee_id)::uuid IS NOT NULL THEN u.id = sqlc.narg(employee_id)::uuid
+    ELSE strpos(lower(u.name), lower(sqlc.arg(search)::text)) > 0 END
   AND (sqlc.narg(after_id)::uuid IS NULL OR (u.name, u.id) > (
     SELECT c.name, c.id FROM users c WHERE c.id = sqlc.narg(after_id)::uuid
   ))

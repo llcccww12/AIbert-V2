@@ -50,8 +50,12 @@ func (s *service) inviteCandidates(r *http.Request, user identity.User) (any, er
 		return nil, archived
 	}
 
+	var employeeID *string
+	if uuidPattern.MatchString(search) {
+		employeeID = &search
+	}
 	rows, err := s.queries.ListInviteCandidates(ctx, sqlc.ListInviteCandidatesParams{
-		GroupID: room.ID, Search: search, AfterID: afterID, PageSize: inviteCandidatePageSize + 1,
+		GroupID: room.ID, Search: search, EmployeeID: employeeID, AfterID: afterID, PageSize: inviteCandidatePageSize + 1,
 	})
 	if err != nil {
 		return nil, err

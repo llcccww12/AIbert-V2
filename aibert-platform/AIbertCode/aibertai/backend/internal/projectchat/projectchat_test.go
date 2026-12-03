@@ -243,17 +243,20 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 	// The production directory is group-scoped, and only the group owner may add
 	// an employee who has not joined. Link tests cannot cover direct admission.
 	var candidates struct{ Employees []actor }
-	readCandidates := func() []actor {
+	readCandidates := func(query string) []actor {
 		t.Helper()
 		candidates.Employees = nil
-		if err := json.Unmarshal(call("owner", "GET", path+"/invite-candidates?q=OUTSIDER", nil, 200), &candidates); err != nil {
+		if err := json.Unmarshal(call("owner", "GET", path+"/invite-candidates?q="+query, nil, 200), &candidates); err != nil {
 			t.Fatal(err)
 		}
 		return candidates.Employees
 	}
-	list := readCandidates()
+	list := readCandidates("OUTSIDER")
 	if len(list) != 1 || list[0].Name != "outsider" {
 		t.Fatal("owner could not find an employee outside the group by name")
+	}
+	if matched := readCandidates(list[0].ID); len(matched) != 1 || matched[0].ID != list[0].ID {
+		t.Fatal("exact account ID could not identify the employee")
 	}
 	call("colleague", "GET", path+"/invite-candidates", nil, 403)
 	call("outsider", "GET", path+"/invite-candidates", nil, 404)
@@ -262,7 +265,7 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 	call("outsider", "GET", path+"/snapshot", nil, 404)
 	call("owner", "POST", path+"/members", addEmployee, 200)
 	call("owner", "POST", path+"/members", addEmployee, 200)
-	if len(readCandidates()) != 0 {
+	if len(readCandidates("OUTSIDER")) != 0 {
 		t.Fatal("the directory still offers an existing member")
 	}
 	if !bytes.Contains(call("outsider", "GET", path+"/messages?limit=100", nil, 200), []byte("Decision log")) {

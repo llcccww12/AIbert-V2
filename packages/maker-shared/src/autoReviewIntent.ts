@@ -438,6 +438,24 @@ export function createAutoReviewIntentProjection() {
           (receipt.kind === "delegated-continuation" && verifiedOwnerRequestText(receipt) === undefined))));
   }
 
+  function isOwnerHistoryInput(message: AutoReviewHistoryMessage): boolean {
+    const meta = message.agentMeta;
+    const receipt = meta?.autoReviewUserText;
+    return message.role === "user" && !meta?.sourcePlugin && !meta?.sharedTaskAuthor &&
+      typeof receipt === "string" && !receipt.startsWith("[UI_ACTION_TRIGGER]") &&
+      ["turn", "steer"].includes(String(meta?.delivery));
+  }
+
+  function isAgentReport(message: AutoReviewHistoryMessage): boolean {
+    const meta = message.agentMeta;
+    const receipt = meta?.autoReviewUserText;
+    const origin = meta?.origin;
+    return message.role === "user" && !meta?.sourcePlugin && !meta?.sharedTaskAuthor &&
+      !!origin && typeof origin === "object" && "kind" in origin && origin.kind === "session" &&
+      !!receipt && typeof receipt === "object" && "kind" in receipt && receipt.kind === "agent-request" &&
+      ["turn", "steer"].includes(String(meta?.delivery)) && verifiedOwnerRequestText(receipt) === undefined;
+  }
+
   function restoreAutoReviewUserIntent(
     history: readonly AutoReviewHistoryMessage[],
     current?: { clientId: string; content: unknown; authoredText?: string },
@@ -459,6 +477,10 @@ export function createAutoReviewIntentProjection() {
       }))
       .sort((a, b) => a.at - b.at || a.index - b.index);
     if (ambiguousAnswers(history)) return "";
+    const newOwnerInput = !!(current && latest?.trim() &&
+      !ordered.some(({ message }) => message.role === "user" && message.clientId === current.clientId));
+    const latestOwnerIndex = newOwnerInput ? ordered.length
+      : ordered.findLastIndex(({ message }) => isOwnerHistoryInput(message));
     for (let index = 0; index < ordered.length; index++) {
       const { message } = ordered[index]!;
       if (message.role === "ask_user" || message.role === "plan_review") {
@@ -483,6 +505,9 @@ export function createAutoReviewIntentProjection() {
       const receipt = meta?.autoReviewUserText;
       const text = typeof receipt === "string" ? receipt
         : !meta?.sourcePlugin && !meta?.sharedTaskAuthor ? verifiedOwnerRequestText(receipt) : undefined;
+      // A Host-stamped task report adds no authorization. Once the owner speaks
+      // again it is just context; a trailing report still ends the active authority.
+      if (index < latestOwnerIndex && isAgentReport(message)) continue;
       if (typeof text === "string" && text.startsWith("[UI_ACTION_TRIGGER]"))
         omitted = true;
       // delivery/wire alone are not authorship proof: plugin rewrites have the same shape.
@@ -603,6 +628,8 @@ export function createAutoReviewIntentProjection() {
     restore: restoreAutoReviewUserIntent,
     ambiguousAnswers,
     isSynthetic,
+    isOwnerHistoryInput,
+    isAgentReport,
     reviewState,
     withOmission,
     review: (history: readonly AutoReviewHistoryMessage[], complete = true) => {

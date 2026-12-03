@@ -288,7 +288,9 @@ export function buildAutoPermissionReviewPrompt(request: AutoReviewRequest): str
     "  Explicit no-write limits also cover /tmp, downloads and caches; curl -o writes even outside the workspace.",
     "- readOnlyReferenceRoots are explicit restrictions, unlike unlisted paths:",
     "  READING anything inside them is routine reference work -> allow.",
-    "  WRITING, deleting, or modifying anything inside them -> block.",
+    "  WRITING, deleting, or modifying anything inside them in this session -> block.",
+    "- send_to_session delegates under the receiving task's own permissions; naming a path is not a local write.",
+    "  Respect explicit limits. For a relevant high-risk handoff with unclear authorization -> ask.",
     ...(readOnlyAttachmentFiles.length > 0 ? [
     "- readOnlyAttachmentFiles are exact Host-delivered attachment files for this turn (NOT directory roots):",
     "  READING, inspecting, decoding, or extracting frames/audio from these exact files (e.g., ffmpeg/ffprobe) is routine work on the current attachment, NOT accessing private app data -> allow (subject to explicit limits and guest authority).",

@@ -5,6 +5,8 @@ import {
   type AutoReviewUserIntent,
 } from '@aibert/maker-shared/auto-review-intent';
 
+export const AUTO_REVIEW_PROJECTION_VERSION = 4;
+
 export interface StoredAutoReviewProjection {
   revision: number;
   sessionIntent: AutoReviewUserIntent;
@@ -16,6 +18,7 @@ export function readAutoReviewProjection(
   db: Database.Database,
   args: unknown,
   createProjection: typeof createAutoReviewIntentProjection,
+  version: number,
 ): StoredAutoReviewProjection {
   const input = args as { sessionId?: unknown; leadId?: unknown } | null;
   if (!input || typeof input.sessionId !== 'string' || typeof input.leadId !== 'string') {
@@ -36,6 +39,7 @@ export function readAutoReviewProjection(
     reviewIntent: AutoReviewUserIntent;
     lastEventAt: number;
     sessionAmbiguous: boolean;
+    pendingAgentReport: boolean;
     reviewUnverified: boolean;
   };
   const projector = createProjection();
@@ -57,6 +61,7 @@ export function readAutoReviewProjection(
       return value &&
         typeof value.reviewUnverified === 'boolean' &&
         typeof value.sessionAmbiguous === 'boolean' &&
+        typeof value.pendingAgentReport === 'boolean' &&
         Number.isFinite(value.lastEventAt) &&
         validIntent(value.sessionIntent) && validIntent(value.reviewIntent)
         ? value : null;
@@ -90,6 +95,7 @@ export function readAutoReviewProjection(
         if (row.sessionId === target && !state.sessionAmbiguous) {
           const text = projector.restore([row]) as string;
           state.sessionIntent = projector.append(reset ? '' : state.sessionIntent, text);
+          state.pendingAgentReport ||= projector.isAgentReport(row);
         }
         const review = projector.reviewState([row]);
         if (review.unverified) state.reviewUnverified = true;
@@ -120,8 +126,10 @@ export function readAutoReviewProjection(
       });
       const own = history.filter((row) => row.sessionId === target);
       const review = projector.reviewState(history);
+      const lastRelevantInput = own.findLast(row => projector.isOwnerHistoryInput(row) || projector.isAgentReport(row));
       return JSON.stringify({
-        sessionIntent: projector.restore(history.filter((row) => row.sessionId === target)),
+        sessionIntent: projector.restore(own),
+        pendingAgentReport: !!lastRelevantInput && projector.isAgentReport(lastRelevantInput),
         reviewIntent: review.intent,
         reviewUnverified: review.unverified,
         sessionAmbiguous: projector.ambiguousAnswers(own),
@@ -147,8 +155,15 @@ export function readAutoReviewProjection(
       CREATE TEMP TRIGGER auto_review_project AFTER UPDATE OF revision ON main.auto_review_projections
       WHEN (SELECT depth FROM auto_review_projection_batch) = 0
       BEGIN
-        UPDATE auto_review_projections SET payload = cindy_authority_projection_v1(CASE WHEN OLD.projected_revision = OLD.revision AND OLD.version = 3
+        UPDATE auto_review_projections SET payload = cindy_authority_projection_v1(CASE WHEN OLD.projected_revision = OLD.revision AND OLD.version = ${version}
           AND cindy_authority_projection_valid_v1(OLD.payload) = 1
+          -- The next owner input after a report must reconstruct the authority that
+          -- the report's own turn was forbidden to inherit.
+          AND NOT (CASE WHEN json_valid(OLD.payload) THEN json_extract(OLD.payload, '$.pendingAgentReport') ELSE 0 END = 1
+            AND json_extract(NEW.payload, '$.appendEvent.sessionId') = NEW.session_id
+            AND CASE WHEN json_valid(json_extract(NEW.payload, '$.appendEvent.agentMeta'))
+              THEN json_type(json_extract(NEW.payload, '$.appendEvent.agentMeta'), '$.autoReviewUserText') IS 'text'
+              ELSE 0 END)
           AND json_extract(NEW.payload, '$.appendEvent.role') = 'user'
           AND json_extract(NEW.payload, '$.appendEvent.visible') = 1
           AND (coalesce(CASE WHEN json_valid(OLD.payload) THEN json_extract(OLD.payload, '$.sessionIntent.historyOmitted') ELSE NULL END, 0) = 0
@@ -175,7 +190,7 @@ export function readAutoReviewProjection(
                 THEN json_extract(m.agent_meta,'$.autoReviewUserText.acceptedAt') ELSE m.created_at END
               ELSE m.created_at END,
               CASE WHEN m.session_id = NEW.lead_id THEN 0 ELSE 1 END, m.rowid)
-        ) END, NEW.session_id, OLD.payload, json_extract(NEW.payload, '$.appendEvent')), projected_revision = NEW.revision, version = 3
+        ) END, NEW.session_id, OLD.payload, json_extract(NEW.payload, '$.appendEvent')), projected_revision = NEW.revision, version = ${version}
         WHERE session_id = NEW.session_id AND lead_id = NEW.lead_id;
       END`);
   }
@@ -195,13 +210,13 @@ export function readAutoReviewProjection(
     let row = select.get(sessionId, leadId) as Row;
     // First use after upgrade or a legacy writer rebuilds from current evidence
     // inside this transaction. Never fall back to the previous payload.
-    if (row.version !== 3 || row.projected_revision !== row.revision || !parseState(row.payload)) {
+    if (row.version !== version || row.projected_revision !== row.revision || !parseState(row.payload)) {
       db.prepare(
         "UPDATE auto_review_projections SET revision = revision + 1, payload = CASE WHEN json_valid(payload) THEN json_remove(payload, '$.appendEvent') ELSE NULL END WHERE session_id = ? AND lead_id = ?",
       ).run(sessionId, leadId);
       row = select.get(sessionId, leadId) as Row;
     }
-    if (row.version !== 3 || row.projected_revision !== row.revision || !row.payload)
+    if (row.version !== version || row.projected_revision !== row.revision || !row.payload)
       throw new Error('Authorization projection is not synchronized');
     const value = parseState(row.payload);
     if (!Number.isSafeInteger(row.revision) || !value) {
@@ -254,5 +269,5 @@ export function readAutoReviewProjectionTransaction(
   db: Database.Database,
   args: unknown,
 ): StoredAutoReviewProjection {
-  return readAutoReviewProjection(db, args, createAutoReviewIntentProjection);
+  return readAutoReviewProjection(db, args, createAutoReviewIntentProjection, AUTO_REVIEW_PROJECTION_VERSION);
 }

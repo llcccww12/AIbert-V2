@@ -12,7 +12,7 @@ import { recordMediaSpend } from '../worker/opHandlers/mediaSpendTx.js';
 import { writeModelUsage } from '../worker/opHandlers/modelUsageTx.js';
 import { recordPiUsage } from '../worker/opHandlers/piUsageTx.js';
 import { createAutoReviewIntentProjection } from '@aibert/maker-shared/auto-review-intent';
-import { batchAutoReviewProjection, readAutoReviewProjection } from '../autoReviewProjection.js';
+import { AUTO_REVIEW_PROJECTION_VERSION, batchAutoReviewProjection, readAutoReviewProjection } from '../autoReviewProjection.js';
 import { registerPluginPage, updatePluginPage } from '../worker/opHandlers/pluginPageRegistration.js';
 import { CLOSE_SHARED_TASKS_FOR_SESSION_SQL } from '../sharedTaskClosureSql.js';
 import { IDLE_ARCHIVE_GUARD_SQL } from '../../task-management/eligibility.js';
@@ -57,6 +57,7 @@ const sanitizeToolResultDiagnostics = ${sanitizeToolResultDiagnostics.toString()
 const extractToolResultDiagnostics = ${extractToolResultDiagnostics.toString()};
 const compactToolCardResult = ${compactToolCardResult.toString()};
 const createAutoReviewIntentProjection = ${createAutoReviewIntentProjection.toString()};
+const AUTO_REVIEW_PROJECTION_VERSION = ${AUTO_REVIEW_PROJECTION_VERSION};
 const readAutoReviewProjection = ${readAutoReviewProjection.toString()};
 const batchAutoReviewProjection = ${batchAutoReviewProjection.toString()};
 const CLOSE_SHARED_TASKS_FOR_SESSION_SQL = ${JSON.stringify(CLOSE_SHARED_TASKS_FOR_SESSION_SQL)};
@@ -475,7 +476,7 @@ function dispatchTransaction(readyDb, payload) {
     case 'usage.recordPiUsage':
       return recordPiUsage(readyDb, request.args, writeModelUsage);
     case 'authorization.readProjection':
-      return readAutoReviewProjection(readyDb, request.args, createAutoReviewIntentProjection);
+      return readAutoReviewProjection(readyDb, request.args, createAutoReviewIntentProjection, AUTO_REVIEW_PROJECTION_VERSION);
     case 'rewind.commit':
       return rewindCommit(readyDb, request.args);
     case 'session.treeRehydrate':

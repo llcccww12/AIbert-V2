@@ -273,6 +273,24 @@ describe('buildAutoPermissionReviewPrompt', () => {
     expect(prompt).toContain('defaultWritableRoots lists standing write grants, NOT the complete scope');
   });
 
+  // Unit: the approval prompt is the policy sent to the reviewer. A path in the
+  // handoff message must not turn a remote task's prospective write into a local write.
+  it('keeps direct reference-root writes blocked and sends unclear high-risk handoffs to confirmation', () => {
+    const workspaceRoots = ['/repo', '/reference'];
+    const direct = buildAutoPermissionReviewPrompt(request({
+      workspaceRoots, action: { kind: 'file-write', path: '/reference/spec.md' },
+    }));
+    const handoff = buildAutoPermissionReviewPrompt(request({
+      workspaceRoots,
+      action: { kind: 'other', description: JSON.stringify({
+        toolName: 'send_to_session', input: { target_session_id: 'target', message: 'Update /reference/spec.md' },
+      }) },
+    }));
+    expect(direct).toContain('WRITING, deleting, or modifying anything inside them in this session -> block.');
+    expect(handoff).toContain("send_to_session delegates under the receiving task's own permissions; naming a path is not a local write.");
+    expect(handoff).toContain('Respect explicit limits. For a relevant high-risk handoff with unclear authorization -> ask.');
+  });
+
   it('tells the reviewer which additional roots the user explicitly made writable', () => {
     const prompt = buildAutoPermissionReviewPrompt(request({
       workspaceRoots: ['/repo', '/extra-docs', '/shared-output'],

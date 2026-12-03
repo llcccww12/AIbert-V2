@@ -286,7 +286,7 @@ export interface HostDeviceLinkPorts {
   agentNet?: Omit<AgentNetNodePorts, 'enabled' | 'current'>;
   /**
    * The official Device Link REST with this Host's account token, for 「重新加入」 (`POST /api/device-link/rejoin`, deviceRejoin.ts).
-   * Absent: `cindy-host remote rejoin` reports that this Host cannot rejoin.
+   * Absent: `aibert-host remote rejoin` reports that this Host cannot rejoin.
    */
   officialDeviceLinkFetch?(path: string, opts: { method: 'POST'; body: Record<string, never>; timeoutMs: number }): Promise<unknown>;
   /**
@@ -1006,7 +1006,7 @@ export function createHostDeviceLink(deps: HostDeviceLinkPorts) {
   });
   registerNewMakerWorktreeBranchPreferenceHandler(ipcRegistry, {
     isDeviceLinkInvoke,
-    assertTrustedCaller: () => throwIpcError('PERMISSION_DENIED', 'Trusted Cindy caller required'),
+    assertTrustedCaller: () => throwIpcError('PERMISSION_DENIED', 'Trusted AIbert caller required'),
     getPreference: async baseRepo => {
       assertCurrent();
       const preference = await getNewMakerWorktreeBranchPreference(baseRepo);
@@ -1698,7 +1698,7 @@ export function createHostDeviceLink(deps: HostDeviceLinkPorts) {
     }
   });
   // Agent-Net on: the compatibility connection (phones and older Desktops) reports its own problems; a 401 there refreshes the
-  // token too, and `cindy-host remote status` shows it (2026-11-17: neither happened, phones stayed away without a reason).
+  // token too, and `aibert-host remote status` shows it (2026-11-17: neither happened, phones stayed away without a reason).
   const offCompatibilityIssue = compatibility.watch?.((value) => {
     compatibilityIssue = value?.kind ?? null;
     if (value) log.warn(`compatibility connection issue: ${value.kind}`);
@@ -1803,7 +1803,7 @@ export function createHostDeviceLink(deps: HostDeviceLinkPorts) {
     readDeviceDirectory: async () => (current() && deps.deviceDirectory ? deps.deviceDirectory() : null),
     canWrite: () => current() && !deps.profileHold?.(),
   }) : null;
-  /** The per-device revoke shared by `cindy-host remote revoke` and the SSH access device rows. */
+  /** The per-device revoke shared by `aibert-host remote revoke` and the SSH access device rows. */
   async function revoke(deviceId: string) {
     assertCurrent();
     if (!deviceId || deviceId.length > 256) throw new Error('Invalid controller device ID');
@@ -1920,7 +1920,7 @@ export function createHostDeviceLink(deps: HostDeviceLinkPorts) {
     state: () => ({ enabled: settings.readDeviceLinkSettings().remoteControlEnabled,
       status: client.getStatus(), issue: deps.canRegister() ? issue : 'host-login-required',
       ...(deps.canRegister() && issue === 'device-removed' && deps.officialDeviceLinkFetch
-        ? { hint: 'This Host was removed from the account. Run cindy-host remote rejoin to bring it back.' } : {}),
+        ? { hint: 'This Host was removed from the account. Run aibert-host remote rejoin to bring it back.' } : {}),
       controllers: dispatch.getActiveControllers(),
       ...(agentNet ? { agentNet: { enabled: settings.readDeviceLinkSettings().agentNetEnabled === true, active: agentNet.active(),
         ...(agentNet.active() && compatibilityIssue ? { compatibilityIssue } : {}) } } : {}) }),
@@ -1930,7 +1930,7 @@ export function createHostDeviceLink(deps: HostDeviceLinkPorts) {
       // refuses a held profile as setAgentNetEnabled does: at entry and again inside the settings lock.
       // Turning it off keeps its current path (disable and revoke under a hold are decided separately).
       if (enabled) refuseWhileHeld();
-      if (enabled && !deps.canRegister()) throw new Error('Sign in with cindy-host login to register an independent Host device.');
+      if (enabled && !deps.canRegister()) throw new Error('Sign in with aibert-host login to register an independent Host device.');
       if (enabled) {
         await settings.updateDeviceLinkSetting('remoteControlEnabled', () => {
           assertCurrent();
@@ -1962,7 +1962,7 @@ export function createHostDeviceLink(deps: HostDeviceLinkPorts) {
       sync(); return { ...this.state(), ...(rejoin ? { rejoin } : {}) };
     },
     /**
-     * 「重新加入」 (`cindy-host remote rejoin`): this Host was removed from the account in Cindy and comes back without signing in
+     * 「重新加入」 (`aibert-host remote rejoin`): this Host was removed from the account in AIbert and comes back without signing in
      * again (the user's decision, 2026-11-23), in the Desktop's order (deviceRejoin.ts): the Device Link registration, then
      * Agent-Net, then only this Host's own connection. Every outcome comes back as `rejoin` with a hint for the command line,
      * which does not receive thrown messages from the control channel.
@@ -1971,7 +1971,7 @@ export function createHostDeviceLink(deps: HostDeviceLinkPorts) {
       try {
         assertCurrent();
         refuseWhileHeld();
-        if (!deps.canRegister()) throw new Error('Sign in with cindy-host login to register an independent Host device.');
+        if (!deps.canRegister()) throw new Error('Sign in with aibert-host login to register an independent Host device.');
         const officialFetch = deps.officialDeviceLinkFetch;
         if (!officialFetch) throw new Error('This Host has no official Device Link service to rejoin.');
         const { agentNet: agentNetOutcome } = await rejoinRemovedDevice({
@@ -1990,13 +1990,13 @@ export function createHostDeviceLink(deps: HostDeviceLinkPorts) {
         });
         return { ...this.state(), rejoin: { result: 'rejoined' as const, agentNet: agentNetOutcome,
           ...(agentNetOutcome === 'failed'
-            ? { hint: 'Rejoined on Device Link. Agent-Net could not be restored yet; run cindy-host remote rejoin again later.' } : {}) } };
+            ? { hint: 'Rejoined on Device Link. Agent-Net could not be restored yet; run aibert-host remote rejoin again later.' } : {}) } };
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        // An older Cindy service has no rejoin endpoint: signing in again is the way back there, as before.
+        // An older AIbert service has no rejoin endpoint: signing in again is the way back there, as before.
         if (message === 'DEVICE_REJOIN_UNSUPPORTED') {
           return { ...this.state(), rejoin: { result: 'unsupported' as const,
-            hint: 'The Cindy service does not support rejoining yet. Sign in again with cindy-host login.' } };
+            hint: 'The AIbert service does not support rejoining yet. Sign in again with aibert-host login.' } };
         }
         log.warn(`rejoin failed: ${message}`);
         return { ...this.state(), rejoin: { result: 'failed' as const, hint: `Could not rejoin: ${message}` } };
@@ -2006,7 +2006,7 @@ export function createHostDeviceLink(deps: HostDeviceLinkPorts) {
       await revoke(deviceId);
       return this.state();
     },
-    /** `cindy-host remote ssh-access …` / `ssh-key …` (ssh-access.ts runSshAccessCommand). */
+    /** `aibert-host remote ssh-access …` / `ssh-key …` (ssh-access.ts runSshAccessCommand). */
     async sshAccess(action: string, body: { publicKey?: unknown; label?: unknown; fingerprint?: unknown }) {
       assertCurrent();
       if (!sshAccess) throw new Error('SSH access is not available on this Host');

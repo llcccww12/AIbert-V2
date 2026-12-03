@@ -22,7 +22,7 @@ export const VISUAL_TEAMMATE_THREAD_ROOT_ID = 'visual-teammate-topic-root';
 export const visualTeammateThreads = new Map([[VISUAL_TEAMMATE_THREAD_ROOT_ID, { sessionId: 'visual-teammate-topic', replyCount: 2 }]]);
 const MINUTE = 60_000;
 const teammates: ReadonlyArray<{ id: string; name: string; preview: string; minutesAgo: number; avatar: RemoteCollectionItem['display']['avatar']; working?: boolean; phase?: string; following?: string[] }> = [
-  { id: 'cindy-default', name: 'Cindy', preview: '登录页窄窗口的错位已经修好，截图放在任务里了。', minutesAgo: 2,
+  { id: 'cindy-default', name: 'AIbert', preview: '登录页窄窗口的错位已经修好，截图放在任务里了。', minutesAgo: 2,
     avatar: { kind: 'asset', value: 'cindy://avatar/preset/cindy', fallbackText: 'C' }, working: true,
     // Task rows show the follow mark (`ui-mock` tasks): one shared with LiZi, so the mark picks by name.
     following: ['visual-running', `${UI_MOCK_ID_PREFIX}rich-answer`] },
@@ -94,13 +94,13 @@ function visualSkillsPage(id: string, section: string | undefined) {
   ], [{ id: 'capability', label: '使用这个技能', fields: [{ id: 'enabled', label: '使用这个技能', kind: 'toggle' }] }]);
   if (!section) return page('技能', [
     { id: 'core', primitive: 'list', fallbackMarkdown: '', data: { entries: [
-      { id: 'core', title: '核心技能', subtitle: '所有伙伴共用 · 始终开启 · 随 Cindy 更新', resourceId: `${id}/_core` }] } },
+      { id: 'core', title: '核心技能', subtitle: '所有伙伴共用 · 始终开启 · 随 AIbert 更新', resourceId: `${id}/_core` }] } },
     { id: 'skills', title: '学会的技能', primitive: 'list', fallbackMarkdown: '', data: { entries: [
       { id: 'release-notes', title: '发布说明写法', ...(learnedSkillOn ? {} : { subtitle: '已关闭' }), resourceId: `${id}/release-notes` }] } },
   ]);
   if (section === '_core') return page('核心技能', [
-    { id: 'core', primitive: 'markdown', fallbackMarkdown: '所有伙伴共用 · 始终开启 · 随 Cindy 更新\n\n每位伙伴都以这项技能为基础，内容包括：\n· 任务：在对话里完成工作，需要时开启后台任务。\n· 伙伴：给其他伙伴发消息，一起协作。\n· 模型与工具：按你的要求更换模型，查找工作需要的工具和插件。\n· 记忆：记住你的偏好和纠正，按你的要求保存技能。\n· 了解自己：知道自己能做什么，按你的要求开关自己的能力。' },
-    { id: 'core-original', title: '原文', primitive: 'markdown', fallbackMarkdown: '# Cindy buddy guide\n\nYou are a buddy inside Cindy…' },
+    { id: 'core', primitive: 'markdown', fallbackMarkdown: '所有伙伴共用 · 始终开启 · 随 AIbert 更新\n\n每位伙伴都以这项技能为基础，内容包括：\n· 任务：在对话里完成工作，需要时开启后台任务。\n· 伙伴：给其他伙伴发消息，一起协作。\n· 模型与工具：按你的要求更换模型，查找工作需要的工具和插件。\n· 记忆：记住你的偏好和纠正，按你的要求保存技能。\n· 了解自己：知道自己能做什么，按你的要求开关自己的能力。' },
+    { id: 'core-original', title: '原文', primitive: 'markdown', fallbackMarkdown: '# AIbert buddy guide\n\nYou are a buddy inside AIbert…' },
   ]);
   return toggle('发布说明写法', '按团队格式整理每次发布的说明。', learnedSkillOn);
 }
@@ -113,17 +113,17 @@ export function teammateVisualFixture(channel: string, args: unknown[], now = FI
   if (channel === REMOTE_RESOURCE_GET_CHANNEL
     && (args[0] as { ref?: { id?: string } })?.ref?.id === 'visual-bot-b2b') return {
     ref: { collectionId: TEAMMATES, kind: 'bot', id: 'visual-bot-b2b' }, revision: 'b2b-1',
-    display: { title: 'Cindy · 内部通讯', avatar: teammates[0]!.avatar }, actions: [], blocks: [],
+    display: { title: 'AIbert · 内部通讯', avatar: teammates[0]!.avatar }, actions: [], blocks: [],
     links: [{ rel: 'conversation', target: { kind: 'session', sessionId: 'visual-teammate-b2b' } }],
   };
   if (channel === 'maker:bot-direct-message-thread:get' && args[0] === 'visual-b2b-thread') return {
     ok: true, thread: {
-      id: 'visual-b2b-thread', botAId: 'visual-bot-b2b', botAName: 'Cindy', botBId: 'visual-bot-lizi', botBName: 'LiZi',
+      id: 'visual-b2b-thread', botAId: 'visual-bot-b2b', botAName: 'AIbert', botBId: 'visual-bot-lizi', botBName: 'LiZi',
       status: 'active', closeReason: null, messageCount: 2, maxMessages: 12,
       createdAt: now - 90000, updatedAt: now - 70000, closedAt: null,
       messages: [
-        { id: 'b2b-in', sequence: 1, senderBotId: 'visual-bot-lizi', senderBotName: 'LiZi', recipientBotId: 'visual-bot-b2b', recipientBotName: 'Cindy', content: '请核对版式。', createdAt: now - 90000 },
-        { id: 'b2b-out', sequence: 2, senderBotId: 'visual-bot-b2b', senderBotName: 'Cindy', recipientBotId: 'visual-bot-lizi', recipientBotName: 'LiZi', content: '已核对，入口左对齐。', createdAt: now - 70000 },
+        { id: 'b2b-in', sequence: 1, senderBotId: 'visual-bot-lizi', senderBotName: 'LiZi', recipientBotId: 'visual-bot-b2b', recipientBotName: 'AIbert', content: '请核对版式。', createdAt: now - 90000 },
+        { id: 'b2b-out', sequence: 2, senderBotId: 'visual-bot-b2b', senderBotName: 'AIbert', recipientBotId: 'visual-bot-lizi', recipientBotName: 'LiZi', content: '已核对，入口左对齐。', createdAt: now - 70000 },
       ],
     },
   };
@@ -162,7 +162,7 @@ export function teammateVisualFixture(channel: string, args: unknown[], now = FI
   const groupSwitch = groupSwitchVisualFixture(channel, args[0]);
   if (groupSwitch !== undefined) return groupSwitch;
   const request = args[0] as { collectionId?: string; ref?: { collectionId?: string; id?: string }; resourceRef?: { id?: string }; actionId?: string; query?: string; input?: { enabled?: boolean; operation?: string; op?: string; args?: { id?: string } } } | undefined;
-  // Skill layers (cindy-bots-runtime.md §6「伙伴技能分层」): Cindy's Skills page as the host draws it.
+  // Skill layers (cindy-bots-runtime.md §6「伙伴技能分层」): AIbert's Skills page as the host draws it.
   // Open the teammate's settings → Skills in --mock.
   const skillsPage = /^settings:cindy-default\/skills(?:\/(.+))?$/.exec(request?.ref?.id ?? request?.resourceRef?.id ?? '');
   if (skillsPage && channel === REMOTE_RESOURCE_INVOKE_CHANNEL) {
@@ -179,15 +179,15 @@ export function teammateVisualFixture(channel: string, args: unknown[], now = FI
     revision: 'visual-1', display: { title: '文字选择 · 模拟数据' }, actions: [], links: [],
     blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: '文字选择 · 模拟数据', data: {
       id: request.ref.id, name: '文字选择 · 模拟数据',
-      members: [{ botId: 'cindy-default', name: 'Cindy', status: 'active' }, { botId: 'visual-bot-dash', name: 'Dash', status: 'active' }],
+      members: [{ botId: 'cindy-default', name: 'AIbert', status: 'active' }, { botId: 'visual-bot-dash', name: 'Dash', status: 'active' }],
       messages: [
         { id: 'selection-user', sequence: 1, kind: 'message', authorKind: 'user', authorName: '演示用户',
           content: '@Cindy @Dash 请看这段示例，只选中需要的几个字再复制。', createdAt: now - MINUTE },
-        { id: 'selection-reply', sequence: 2, kind: 'message', authorKind: 'bot', authorBotId: 'cindy-default', authorName: 'Cindy',
+        { id: 'selection-reply', sequence: 2, kind: 'message', authorKind: 'bot', authorBotId: 'cindy-default', authorName: 'AIbert',
           content: [
             '这是一段用于局部文字选择的长回复。长按正文，拖动两端手柄，只选中需要的几个字，再复制到输入框。其余文字应继续保留原来的排版。',
             '', '下面是代码块，可以选择其中的一小段：', '',
-            '~~~typescript', 'const greeting = "Hello Cindy";', 'console.log(greeting);', '~~~', '',
+            '~~~typescript', 'const greeting = "Hello AIbert";', 'console.log(greeting);', '~~~', '',
             '| 项目 | 说明 |', '| --- | --- |', '| 文字选择 | 只复制需要的几个字 |', '| 表格单元格 | 拖动手柄调整选区 |',
           ].join('\n'), createdAt: now },
       ], plans: [], createdAt: now, updatedAt: now,
@@ -199,8 +199,8 @@ export function teammateVisualFixture(channel: string, args: unknown[], now = FI
     ref: { collectionId: BOT_GROUP_REMOTE_COLLECTION_ID, kind: BOT_GROUP_REMOTE_RESOURCE_KIND, id: request.ref.id },
     revision: 'process-1', display: { title: 'Design review' }, actions: [], links: [],
     blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: 'Design review', data: {
-      id: request.ref.id, name: 'Design review', members: [{ botId: 'cindy-default', name: 'Cindy', status: 'active', isOwned: true, homeDeviceId: 'cindy-visual-mock-mac' }],
-      messages: [...Array.from({ length: 12 }, (_, index) => ({ id: `fixture-history-${index}`, sequence: index + 1, kind: 'message', authorKind: 'user', authorName: '演示用户', content: `第 ${index + 1} 项进展已核对。`, createdAt: now - (13 - index) * MINUTE })), { id: 'fixture-group-answer', sequence: 13, kind: 'message', authorKind: 'bot', authorBotId: 'cindy-default', authorName: 'Cindy',
+      id: request.ref.id, name: 'Design review', members: [{ botId: 'cindy-default', name: 'AIbert', status: 'active', isOwned: true, homeDeviceId: 'cindy-visual-mock-mac' }],
+      messages: [...Array.from({ length: 12 }, (_, index) => ({ id: `fixture-history-${index}`, sequence: index + 1, kind: 'message', authorKind: 'user', authorName: '演示用户', content: `第 ${index + 1} 项进展已核对。`, createdAt: now - (13 - index) * MINUTE })), { id: 'fixture-group-answer', sequence: 13, kind: 'message', authorKind: 'bot', authorBotId: 'cindy-default', authorName: 'AIbert',
         content: '任务与 PR 的进展已整理，需要跟进的两项工作已列出。', createdAt: now,
         process: { groupId: request.ref.id, executionId: 'fixture-process-execution', sessionId: 'visual-teammate-process', clientId: 'fixture-process-source', durationMs: 60000 } }],
       plans: [], createdAt: now, updatedAt: now, round: { status: 'idle', canContinue: false, speakers: [] },
@@ -227,8 +227,8 @@ export function teammateVisualFixture(channel: string, args: unknown[], now = FI
     return {
       ref: { collectionId: BOT_GROUP_REMOTE_COLLECTION_ID, kind: BOT_GROUP_REMOTE_RESOURCE_KIND, id: request.ref.id },
       revision: `visual-${snapshot}`, display: { title: '任务入口演示群' }, actions: [], links: [],
-      blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: 'Cindy 正在工作', data: {
-        id: request.ref.id, name: '任务入口演示群', members: [{ botId: 'cindy-default', name: 'Cindy', status: 'active' },
+      blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: 'AIbert 正在工作', data: {
+        id: request.ref.id, name: '任务入口演示群', members: [{ botId: 'cindy-default', name: 'AIbert', status: 'active' },
           ...(request.ref.id === 'visual-session-process-rollover' ? [{ botId: 'abu', name: 'Abu', status: 'active' }] : [])],
         messages: scrollScene ? Array.from({ length: 12 }, (_, index) => ({ id: `process-scroll-history-${index}`, sequence: index + 1,
           kind: 'message', authorKind: 'user', authorName: '演示用户', content: `第 ${index + 1} 项进展已核对。`, createdAt: now - (13 - index) * MINUTE })) : [],

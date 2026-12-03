@@ -2,11 +2,11 @@
  * 测试价值
  * - 生产入口与可观察结果：createDesktopMakerMemoryManager（Agent 记忆注入、aibert_memory MCP、伙伴记忆页、
  *   远程设置与夜间整理共用的唯一 store 解析点）按记忆范围打开 store 后，记录实际落盘的文件夹。
- * - 规则依据：bot-runtime.md「V2 伙伴记忆」：伙伴项目的记忆在项目里的 `.cindy/memory/`，随项目 Git
+ * - 规则依据：bot-runtime.md「V2 伙伴记忆」：伙伴项目的记忆在项目里的 `.aibert/memory/`，随项目 Git
  *   记版本，按伙伴自己的记忆开关；普通项目的记忆仍在项目外 `<owner>/maker-memory/`，不进用户仓库。
  * - 现有覆盖缺口：此前没有任何用例经桌面装配覆盖记忆文件夹的选择；伙伴项目记忆与普通项目同处项目外。
  * - 最小失败输入：同一 owner 下一个伙伴项目与一个普通项目各写一条记忆；全局记忆关闭时再打开两者；
- *   `.cindy/memory` 被换成指向别处的链接。
+ *   `.aibert/memory` 被换成指向别处的链接。
  * - tier：unit（真 better-sqlite3 + 临时目录；Electron、登录态与设置只替换为固定值）。
  */
 import { existsSync } from 'node:fs';
@@ -59,11 +59,11 @@ it('keeps a teammate project\'s memory inside the project, an ordinary project\'
 
   await (await manager.getStore(teammate)).write(record);
   await (await manager.getStore(ordinary)).write(record);
-  expect(await readdir(path.join(teammate, '.cindy', 'memory'))).toContain('user_tea.md');
+  expect(await readdir(path.join(teammate, '.aibert', 'memory'))).toContain('user_tea.md');
   const external = await readdir(path.join(ownerRoot, 'maker-memory'));
   expect(external).toHaveLength(1);
   expect(await readdir(path.join(ownerRoot, 'maker-memory', external[0]!))).toContain('user_tea.md');
-  expect(existsSync(path.join(ordinary, '.cindy'))).toBe(false);
+  expect(existsSync(path.join(ordinary, '.aibert'))).toBe(false);
 
   // Cindy's global memory switch off: the teammate's project memory stays usable, ordinary ones do not.
   manager.dispose();
@@ -77,10 +77,10 @@ it('refuses a teammate memory folder that is a link', async () => {
   const ownerRoot = path.join(h.userData, 'owners', 'owner-a');
   const teammate = teammateWorkspaceDir(ownerRoot, 'bot_mia');
   const elsewhere = path.join(h.userData, 'elsewhere');
-  await mkdir(path.join(teammate, '.cindy'), { recursive: true });
+  await mkdir(path.join(teammate, '.aibert'), { recursive: true });
   await mkdir(elsewhere, { recursive: true });
   // A junction needs no privilege on Windows; elsewhere it is an ordinary directory link.
-  await symlink(elsewhere, path.join(teammate, '.cindy', 'memory'), 'junction');
+  await symlink(elsewhere, path.join(teammate, '.aibert', 'memory'), 'junction');
   manager = createDesktopMakerMemoryManager();
 
   await expect(manager.getStore(teammate)).rejects.toThrow(/link/);

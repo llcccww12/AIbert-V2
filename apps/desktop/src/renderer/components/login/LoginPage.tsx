@@ -387,12 +387,8 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
     }
   }, [consentDialogOpen, currentConsentStamp.step, credentialStoreFailed]);
   const openLegalLink = (kind: 'terms' | 'privacy') => {
-    // 链接经系统默认浏览器打开(shell:open-external 只放行 http(s),未登录可用);
-    // URL 按构建区域分流(国内 cindy.cn / 国际 cindy.app)。
-    // 吞掉 IPC 失败(与移动端 Linking.openURL(...).catch 同口径),避免未处理 rejection
-    void window.electronAPI
-      ?.openExternal?.(kind === 'terms' ? LEGAL_LINKS.termsOfService : LEGAL_LINKS.privacyPolicy)
-      .catch(() => undefined);
+    const url = kind === 'terms' ? LEGAL_LINKS.termsOfService : LEGAL_LINKS.privacyPolicy;
+    if (url) void window.electronAPI?.openExternal?.(url).catch(() => undefined);
   };
 
   // handoff「面板已挂载」信号(未登录分支进 panel 步的前置锚,Step 3b WHAT2);
@@ -831,8 +827,8 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
           compact={compactIdentifier}
           onToggle={() => setConsentAccepted((prev) => !prev)}
           statement={t('login.consentStatement')}
-          onOpenTerms={() => openLegalLink('terms')}
-          onOpenPrivacy={() => openLegalLink('privacy')}
+          onOpenTerms={LEGAL_LINKS.termsOfService ? () => openLegalLink('terms') : undefined}
+          onOpenPrivacy={LEGAL_LINKS.privacyPolicy ? () => openLegalLink('privacy') : undefined}
         />
       </>
     );
@@ -1721,8 +1717,8 @@ export function LoginPageView({ intent = 'sign-in', onClose, login, targetLabel,
           disagreeLabel={t('login.consentDialog.disagree')}
           onAgree={agreeConsent}
           onDisagree={dismissConsent}
-          onOpenTerms={() => openLegalLink('terms')}
-          onOpenPrivacy={() => openLegalLink('privacy')}
+          onOpenTerms={LEGAL_LINKS.termsOfService ? () => openLegalLink('terms') : undefined}
+          onOpenPrivacy={LEGAL_LINKS.privacyPolicy ? () => openLegalLink('privacy') : undefined}
         />
       )}
       {realmConfirmation && (

@@ -313,7 +313,7 @@ export function AIbertMakeSection() {
         {createOpen && <AIbertMakeCreateDialog onOpenChange={setCreateOpen} />}
         {/* 胶囊式标签就是分段控件（DESIGN.md §4 Tabs）；键盘和 tab 语义由 SegmentedControl 提供。 */}
         <SegmentedControl
-          data-settings-search-action="Switch between the Cindy Make versions and environment pages"
+          data-settings-search-action="Switch between the AIbert Make versions and environment pages"
           role="tablist"
           aria-label={t('settings.aibertMake.title')}
           className="self-start"
@@ -703,7 +703,7 @@ function CindyMakeSourceStatusCard({
                             The shared danger tone has no outline; keep the secondary outline
                             here so it pairs with the folder button beside it. */}
                         <Button
-                          data-settings-search-action="Deletes the managed Cindy Make source checkout after confirmation"
+                          data-settings-search-action="Deletes the managed AIbert Make source checkout after confirmation"
                           variant="secondary"
                           tone="danger"
                           onClick={() => void onClear()}

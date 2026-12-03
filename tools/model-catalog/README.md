@@ -1,16 +1,16 @@
 # xAI API catalog sync
 
 This entry joins **two real provider APIs**, rather than inferring capabilities from model names
-or copying a Pi SDK model list. It emits an account-scoped catalog using Cindy's existing V5
+or copying a Pi SDK model list. It emits an account-scoped catalog using AIbert's existing V5
 schema and exercises the production active-catalog, picker descriptor and reference-price paths.
 The runtime refresh and this script share the same account-response parser.
 
 ```sh
 node --import tsx tools/model-catalog/sync-xai.mts \
-  --grok-auth "$HOME/.grok/auth.json" --output /tmp/xai-sync-run
+  --catalog /path/to/baseline.json --grok-auth "$HOME/.grok/auth.json" --output /tmp/xai-sync-run
 ```
 
-An explicit `CINDY_XAI_ACCESS_TOKEN` environment variable can replace `--grok-auth`. Credentials
+An explicit `AIBERT_XAI_ACCESS_TOKEN` environment variable can replace `--grok-auth`. Credentials
 stay in memory; the script neither refreshes nor writes the login, follows redirects, nor sends
 generation requests. The two authenticated destinations are fixed official hosts. Each output
 run must use a new directory; an error never replaces a previous successful result.
@@ -38,8 +38,8 @@ that this model exists. A new transport still needs a real client adapter.
 - `https://api.x.ai/v1/language-models` supplies modalities and manufacturer reference prices.
   Join exact IDs or a **unique explicitly returned alias**, never version/suffix similarity.
   Extra models from this endpoint do not become account members.
-- The current public Cindy V5 catalog supplies curated defaults and existing routing. Use
-  `--catalog FILE` for a fixed baseline. Sparse metadata does not clear curated facts. Explicit
+- The AIbert V5 catalog supplied with `--catalog FILE` provides curated defaults and existing
+  routing. Use a trusted JSON export from your deployment as the baseline. Sparse metadata does not clear curated facts. Explicit
   native-only defaults are generated per harness; existing opt-outs remain. Local user overrides
   are still applied by the app, not written by this tool.
 

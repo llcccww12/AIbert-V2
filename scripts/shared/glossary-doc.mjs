@@ -68,7 +68,7 @@ export function renderGlossaryDoc(glossary) {
   lines.push('<!-- 本文件由 scripts/generate-glossary-doc.mjs 自动生成，请勿手改。 -->');
   lines.push('<!-- 修改术语请编辑 i18n/glossary.json，然后运行 pnpm i18n:glossary-doc。 -->');
   lines.push('');
-  lines.push('# Cindy 术语表');
+  lines.push('# AIbert 术语表');
   lines.push('');
   lines.push(
     '产品术语的唯一事实源。**新增或修改任何 UI 文案前先查这里**——同一个概念在不同界面译法不一致，' +

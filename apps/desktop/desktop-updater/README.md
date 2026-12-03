@@ -1,8 +1,8 @@
 # Windows updater
 
-> Cindy 构建提供 `cindy-updater.exe`。AIbert 构建提供 `aibert-updater.exe`，使用独立的窗口身份、更新临时目录和主程序校验。此次切换由维护者确认，见 [更新器开发规则](../../../docs/dev-rules/desktop-updater.md)。
+> AIbert 构建提供 `aibert-updater.exe`，使用独立的窗口身份、更新临时目录和主程序校验。`cindy-updater.exe` 是旧构建使用的入口。更新链路的改动遵循[更新器开发规则](../../../docs/dev-rules/desktop-updater.md)。
 
-Tauri-based Windows updater for Cindy and AIbert. Replaces the inline `.cmd` script
+Tauri-based Windows updater for AIbert. Replaces the inline `.cmd` script
 that the Electron main process previously generated in `executeUpdateWindows`
 (see `apps/desktop/src/main/updateService.ts`).
 
@@ -32,9 +32,6 @@ that the Electron main process previously generated in `executeUpdateWindows`
 - To produce one locally (Windows, needs the prerequisites at the bottom):
 
   ```bash
-  cargo build --release --manifest-path apps/desktop/desktop-updater/src-tauri/Cargo.toml --bin cindy-updater
-  # output: apps/desktop/desktop-updater/src-tauri/target/release/cindy-updater.exe
-
   cargo build --release --manifest-path apps/desktop/desktop-updater/src-tauri/Cargo.toml --bin aibert-updater --features aibert
   # output: apps/desktop/desktop-updater/src-tauri/target/release/aibert-updater.exe
   ```
@@ -42,20 +39,20 @@ that the Electron main process previously generated in `executeUpdateWindows`
 ## CLI contract
 
 ```
-cindy-updater.exe \
+aibert-updater.exe \
   --zip       <path-to-downloaded-patch.zip> \
   --app-dir   <electron-install-dir> \
-  --exe-name  Cindy.exe \
+  --exe-name  AIbert.exe \
   --pid       <main-process-pid> \
-  --log       <userData>/logs/cindy-update.log \
+  --log       <userData>/logs/aibert-update.log \
   --lock      <userData>/updates/.updating \
   --theme     light|dark|auto      # default: auto
 ```
 
-`--theme` mirrors the user's current Cindy theme preference into the
+`--theme` mirrors the user's current AIbert theme preference into the
 updater's WebView. `auto` falls back to the OS color scheme. Without this
 the in-app theme override would be lost during the relaunch — e.g. a user
-on a light OS who has selected dark mode in Cindy would briefly see a
+on a light OS who has selected dark mode in AIbert would briefly see a
 light updater window.
 
 The Electron main process owns argument construction; see
@@ -68,7 +65,7 @@ ZIP before files are replaced.
 ### Logging
 
 - Path is whatever `--log` points at; convention is
-  `<userData>/logs/cindy-update.log` so the file lives next to the main
+  `<userData>/logs/aibert-update.log` so the file lives next to the main
   process's existing log directory.
 - Full verbose logging — every phase, every retry, every error is appended.
 - Size-capped at **5 MiB**. On startup the logger checks the existing file
@@ -90,7 +87,7 @@ ZIP before files are replaced.
 
 The failure window offers Retry when the install was not modified or rollback
 succeeded, and the package is still readable. The failed package moves to
-`<workdir>/retry.zip` so Cindy cannot automatically apply it again. A cross-volume
+`<workdir>/retry.zip` so AIbert cannot automatically apply it again. A cross-volume
 move falls back to copying before removing the source. A malformed or unsupported
 ZIP is discarded; a failed rollback disables Retry and preserves the backup.
 
@@ -103,9 +100,9 @@ An existing update lock or another updater for the same product blocks Retry, in
 updaters still waiting in TEMP. Close does not relaunch during another update,
 and a rejected retry leaves the other updater's lock untouched.
 
-After failure Cindy stays closed until the user chooses Retry or Close. Close
+After failure AIbert stays closed until the user chooses Retry or Close. Close
 (including the native window close action) removes the retained retry package
-and restarts the unmodified or restored Cindy once. Closing is blocked during an
+and restarts the unmodified or restored AIbert once. Closing is blocked during an
 active install. A failed rollback never starts the partially restored app.
 
 The original permission probe, UAC handoff, temporary staging location and
@@ -124,14 +121,10 @@ during packaging.
 
 ## Dev loop
 
-```
-pnpm tauri dev
-```
-
 For testing the updater UI without running an actual update, pass dummy args:
 
 ```
-cargo run -- \
+cargo run --manifest-path src-tauri/Cargo.toml --bin aibert-updater --features aibert -- \
   --zip path/to/anything.zip \
   --app-dir C:\Temp\fake-app \
   --exe-name notepad.exe \

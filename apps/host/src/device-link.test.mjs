@@ -3589,7 +3589,7 @@ test('cindy-host remote rejoin reports why it could not rejoin, and asks the off
   // An older service without the endpoint: signing in again is still the way back there.
   answer = async () => { throw new ServerApiError('NOT_FOUND', 404, 'Not Found'); };
   assert.deepEqual(await rejoin(), { result: 'unsupported',
-    hint: 'The Cindy service does not support rejoining yet. Sign in again with cindy-host login.' });
+    hint: 'The AIbert service does not support rejoining yet. Sign in again with aibert-host login.' });
   answer = async () => ({ deviceId: 'host', rejoined: true });
   assert.deepEqual(await rejoin(), { result: 'rejoined', agentNet: 'skipped' });
   assert.deepEqual(requests.map(([route, opts]) => [route, opts.method, opts.body]),

@@ -21,6 +21,8 @@ AIbert 是可接入自有后台的 AI 工作台。你可以在桌面端运行 Cl
 
 [本地联调说明](scripts/aibert-dev/README.md)
 
+[源码交付品牌清单](docs/source-delivery-brand-audit.md)
+
 ## 许可
 
 许可证、版权和第三方署名见随附文件。

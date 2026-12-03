@@ -203,10 +203,8 @@ it('builds the capability lists from the host catalog without the fixed baseline
     },
   }));
   const catalog = await target.capabilities.load({ id: 'bot-1' } as never, [], () => true);
-  expect(catalog.skill).toEqual([
-    { id: 'personal:brief', name: 'Brief', available: false, personal: true },
-    { id: 'review', name: 'review', description: 'Review', available: true },
-  ]);
+  expect(catalog.learned).toEqual([{ id: 'personal:brief', name: 'Brief', available: false }]);
+  expect(catalog.skill).toEqual([{ id: 'review', name: 'review', description: 'Review', available: true }]);
   expect(catalog.mcp).toEqual([{ id: 'm1', name: 'Docs', description: 'http', available: false }]);
   expect(catalog.toolset?.map((item) => item.id)).toEqual(['browser']);
 });

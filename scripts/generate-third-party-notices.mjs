@@ -1285,7 +1285,7 @@ function mergeComponents(...groups) {
 
 function buildRestrictedOutput(
   components,
-  productName = "Cindy project distributions",
+  productName = "AIbert project distributions",
 ) {
   const lines = [
     "=".repeat(78),
@@ -1409,8 +1409,8 @@ function buildSpdxDocument(artifact, components) {
     spdxVersion: "SPDX-2.3",
     dataLicense: "CC0-1.0",
     SPDXID: "SPDXRef-DOCUMENT",
-    name: `cindy-${artifact}`,
-    documentNamespace: `https://cindy.app/spdx/${artifact}/${digest}`,
+    name: `aibert-${artifact}`,
+    documentNamespace: `https://github.com/llcccww12/AIbert-V2/spdx/${artifact}/${digest}`,
     creationInfo: {
       created: stableCreationTime(),
       creators: ["Tool: scripts/generate-third-party-notices.mjs"],
@@ -1661,7 +1661,7 @@ const artifactDefinitions = {
       ...buildDesktopCommonEntries(apacheText, "@img/sharp-win32-x64"),
       ...buildWindowsEntries(),
     ],
-    productName: "Cindy desktop application — Windows x64",
+    productName: "AIbert desktop application — Windows x64",
     description: ["Windows x64 桌面安装包的第三方开源组件声明。"],
     notes: [
       "包含 Rust/Tauri updater、Windows 功能键监听器的运行时 crate 闭包和随包 Android Platform-Tools。",
@@ -1676,7 +1676,7 @@ const artifactDefinitions = {
       ]),
       ...buildMacEntries(),
     ],
-    productName: "Cindy desktop application — macOS x64/arm64",
+    productName: "AIbert desktop application — macOS x64/arm64",
     description: [
       "macOS Intel 与 Apple Silicon 桌面安装包的第三方开源组件声明。",
     ],
@@ -1690,7 +1690,7 @@ const artifactDefinitions = {
       "@img/sharp-libvips-linux-x64",
       "@img/sharp-libvips-linux-arm64",
     ]),
-    productName: "Cindy desktop application — Linux x64/arm64 glibc",
+    productName: "AIbert desktop application — Linux x64/arm64 glibc",
     description: ["Linux x64 与 arm64 glibc 桌面安装包的第三方开源组件声明。"],
     notes: [
       "合并 x64 与 arm64 原生可选包;不包含运行时按需下载的 Android Platform-Tools。",
@@ -1699,7 +1699,7 @@ const artifactDefinitions = {
   "mobile-ios": {
     closure: mobileIosNpm,
     manual: buildMobileEntries(apacheText, "ios"),
-    productName: "Cindy mobile application — iOS",
+    productName: "AIbert mobile application — iOS",
     description: ["iOS JS 生产依赖及仓库显式声明的原生 SDK/字体组件。"],
     notes: [
       "Expo managed 工程的完整 Pod 闭包在构建时生成;本文件不声称替代具体构建产物的 Podfile.lock 审计。",
@@ -1709,7 +1709,7 @@ const artifactDefinitions = {
   "mobile-android": {
     closure: mobileAndroidNpm,
     manual: buildMobileEntries(apacheText, "android"),
-    productName: "Cindy mobile application — Android",
+    productName: "AIbert mobile application — Android",
     description: ["Android JS 生产依赖及仓库显式声明的原生 SDK/字体组件。"],
     notes: [
       "Expo managed 工程的完整 Gradle 闭包在构建时生成;本文件不声称替代具体 APK/AAB 的依赖报告。",
@@ -1853,7 +1853,7 @@ outputs.push(
     buildOutput({
       packages: projectClosure.packages,
       manualEntries: projectManual,
-      productName: "Cindy project aggregate",
+      productName: "AIbert project aggregate",
       description: ["全工程各已定义分发产物的第三方开源组件聚合声明。"],
       coverageNotes: [
         "各产物精确范围见 docs/legal/notices/*.txt;受限组件见独立清单。",
@@ -1865,7 +1865,7 @@ outputs.push(
     buildOutput({
       packages: desktopCombined.packages,
       manualEntries: desktopManual,
-      productName: "Cindy desktop application — all supported platforms",
+      productName: "AIbert desktop application — all supported platforms",
       description: ["Windows、macOS 与 Linux 桌面产物的保守合并声明。"],
       coverageNotes: [
         "发布包可按 docs/legal/notices/desktop-<platform>.txt 使用平台精确版本。",
@@ -1880,7 +1880,7 @@ outputs.push(
     path.join(DESKTOP_DIR, "resources", "THIRD-PARTY-RESTRICTED.txt"),
     buildRestrictedOutput(
       desktopRestricted,
-      "Cindy desktop application — all supported platforms",
+      "AIbert desktop application — all supported platforms",
     ),
   ],
 );

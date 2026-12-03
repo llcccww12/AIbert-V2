@@ -183,7 +183,7 @@ function pageClient() {
   app.onteardown = async () => { lifetime.abort(); return {}; };
   // 首屏已写在 HTML 内；加载器消费过第一次结果，这里不等待它再次发送。
   app.connect().then(() => { theme(app.getHostContext() || {}); bind(); showAttachments(); connection.textContent = '已连接'; })
-    .catch(() => { connection.textContent = '无法连接，请检查 Cindy 版本后重新打开。'; });
+    .catch(() => { connection.textContent = '无法连接，请检查 AIbert 版本后重新打开。'; });
 }
 async function mockBackend(path, method, data, query) {
   if (path === '/view') {

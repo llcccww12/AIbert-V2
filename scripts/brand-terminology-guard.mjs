@@ -48,7 +48,7 @@ const ALLOWED_LEGACY_OCCURRENCES = new Set([
 // ---------------------------------------------------------------------------
 
 const LOCALE_FILE_RE = /^apps\/desktop\/src\/renderer\/i18n\/locales\/[^/]+\/common\.json$/;
-const LOCALE_BRAND_RE = /XDMaker|XD Maker|xdt-maker/;
+const LOCALE_BRAND_RE = /XDMaker|XD Maker|xdt-maker|@Cindy\b|feedback@cindy\.app|\.cindy\/(?:settings|memory|automations|template)(?:\/|\b)/;
 /**
  * key 级豁免:当前为空。历史豁免均已随 2026-07 品牌翻转清退:
  *  - openForLoginHint(Chrome 受管 profile 显示名)→ profile 已翻 Cindy,文案同步;
@@ -131,6 +131,9 @@ for (const file of files) {
     } catch {
       fail(`${file} is not valid JSON`);
     }
+  }
+  if (file.startsWith('apps/desktop/resources/system-skills/aibert-doc/') && /\bcindy\b/i.test(text)) {
+    fail(`retired brand found in AIbert product documentation: ${file}`);
   }
   const lines = text.split(/\r?\n/);
   for (let index = 0; index < lines.length; index += 1) {

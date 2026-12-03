@@ -1,7 +1,7 @@
 /**
  * A V2 teammate's project setup in the cloud (cloud-companions.md §2.1). The teammate is a project
  * on its main computer; of that project only its rules (`AGENTS.md`) and its automations
- * (`.cindy/automations/schedules.json`, with each one's paused state) travel. Its other files and
+ * (`.aibert/automations/schedules.json`, with each one's paused state) travel. Its other files and
  * its Git history stay on each computer. Memories and skills travel under their existing keys.
  *
  * The file and scheduler side is injected (host.ts) so the rules here stay testable.

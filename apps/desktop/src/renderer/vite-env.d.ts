@@ -2,6 +2,9 @@
 
 interface ImportMetaEnv {
   readonly VITE_AIBERT_AUTH_REGION: 'cn' | 'global' | 'dev';
+  readonly VITE_AIBERT_TERMS_OF_SERVICE_URL?: string;
+  readonly VITE_AIBERT_PRIVACY_POLICY_URL?: string;
+  readonly VITE_AIBERT_GIFT_CARD_TERMS_URL?: string;
   /** 当前构建区域的端点清单自举基址；业务端点走 electronAPI.clientEndpoints。 */
   readonly VITE_ENDPOINT_MANIFEST_BASE_URL: string;
   /** 另一物理区域的受信任端点清单自举基址。 */
@@ -1868,6 +1871,7 @@ interface ElectronAPI {
     localShareDetail: (snapshotId: string) => Promise<import('@aibert/plugin-protocol').LocalPluginShareSnapshot>;
     installLocalShare: (snapshotId: string, expected: import('@aibert/plugin-protocol').LocalPluginShareSnapshot) => Promise<{ ghost: import('../shared/ghost').InstalledGhost }>;
     releaseLocalShare: (operationId: string) => Promise<void>;
+    departmentIcon: (url: string) => Promise<string | undefined>;
     localIcons: (
       requests: import('../shared/pluginMarket').PluginMarketLocalIconRequest[],
     ) => Promise<import('../shared/pluginMarket').PluginMarketLocalIconResult[]>;

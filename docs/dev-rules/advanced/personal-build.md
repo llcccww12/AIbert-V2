@@ -1,6 +1,6 @@
-# Developer-only personal builds / 开发者自用 Cindy
+# Developer-only personal builds / 开发者自用 AIbert
 
-> Audience: contributors maintaining their own Cindy from source. This is optional developer
+> Audience: contributors maintaining their own AIbert from source. This is optional developer
 > tooling, not an end-user edition, installation prerequisite, or the official app updater.
 > 普通用户继续使用官方应用及其更新流程；无需源码、GitHub PR、Xcode 或开发者证书。
 
@@ -11,12 +11,12 @@ Node.js, Git 2.38+, Git LFS, pnpm and authenticated GitHub CLI are required.
 Use the versions in the root package manifest. No token belongs in the configuration.
 
 这是开发脚本，不是正式应用更新器。默认使用仓库现有的隔离数据启动入口；不会替换已安装的
-Cindy。只有显式配置的 macOS 托管模式支持沿用共享数据和排队更新；不会自动放行未合并 PR 的数据库迁移。
+AIbert。只有显式配置的 macOS 托管模式支持沿用共享数据和排队更新；不会自动放行未合并 PR 的数据库迁移。
 Mac、Windows 和 Linux 共用 Node 入口；运行应用仍取决于各平台的现有开发工具链。
 
 ## Scope and Push prerequisites
 
-“个人版”在本文中特指开发者组合自己的源码与 PR、自行构建和维护的 Cindy，不代表另一款
+“个人版”在本文中特指开发者组合自己的源码与 PR、自行构建和维护的 AIbert，不代表另一款
 面向普通用户的产品。入口只保留在开发文档的高级工具区；根 README、普通安装说明、应用
 帮助和设置无需引导用户配置它。桌面源码预览与 iPhone 交付可分别使用：仅维护桌面版时，
 可继续搭配官方手机版，无需准备自己的 iOS 签名。本脚本不改变官方发布或默认更新路径。
@@ -37,7 +37,7 @@ APNs 提供方凭证留在发送服务，手机构建只使用本机授权的签
 
 一次开发签名包的 Apple Console 直达测试可以成功，而同包经应用服务发送仍可能失败。
 这只能把排查范围缩小到注册、环境路由或发送服务，不能据此断言 sandbox 不支持 Push。
-已验证的替代路径是 Ad Hoc production 包通过 Cindy 正常链路送达；此结果不等于 sandbox
+已验证的替代路径是 Ad Hoc production 包通过 AIbert 正常链路送达；此结果不等于 sandbox
 服务端根因已查明，也不保证其他团队无需配置就能复现。
 
 依据：[Apple APS environment](https://developer.apple.com/documentation/bundleresources/entitlements/aps-environment)、
@@ -51,16 +51,16 @@ APNs 提供方凭证留在发送服务，手机构建只使用本机授权的签
 | --- | --- |
 | Compose and check source | Your own GitHub login, repository checkout and the repository's Node/pnpm toolchain. App-only is supported; neither a plugin repository nor a phone is required. |
 | Isolated Desktop preview | The platform's existing Desktop development prerequisites. Uses separate app data; it does not adopt a running official installation. |
-| Stable signed Cindy identity | Currently Apple-silicon macOS 27.3+ with a compatible SDK and your own usable developer signing certificate. Older/other platforms record native capabilities as unsupported; they do not receive this fixed signed app path. |
+| Stable signed AIbert identity | Currently Apple-silicon macOS 27.3+ with a compatible SDK and your own usable developer signing certificate. Older/other platforms record native capabilities as unsupported; they do not receive this fixed signed app path. |
 | Shared-profile supervised upgrades | Explicit macOS runtime configuration, an independently installed Node toolchain and a live Terminal. Uses the existing regional profile only after an observed first setup; automatic switching stays disabled by default. |
 | Personal iPhone delivery | Optional macOS/Xcode/CocoaPods setup, an authorized physical device and an Apple team able to provision the app and its required capabilities. Signing or entitlement failures must be resolved with that team's provisioning; the builder does not remove capabilities. |
 
 Start with the app-only isolated preview below. Add plugins, a shared profile and a phone independently
-after that works. The script can be operated by a Cindy task, but machine permissions, Apple sign-in
+after that works. The script can be operated by an AIbert task, but machine permissions, Apple sign-in
 and signing authorization still belong to the user. This does not require another contributor's local
 launcher, account, certificate, receipt, database or private endpoint file.
 
-Run from the Cindy source checkout. Put config and generated builds outside tracked source files.
+Run from the AIbert source checkout. Put config and generated builds outside tracked source files.
 Paths below are examples; paths containing spaces are supported.
 
 ```sh
@@ -179,7 +179,7 @@ because the app is signed. Building and isolated probing must not restart the ac
 
 Each `prepare` uses a **new output directory**, preserving existing builds and dirty source worktrees.
 
-When a Cindy Chrome seed declares a native host, the composed plugin repository's
+When an AIbert Chrome seed declares a native host, the composed plugin repository's
 `scripts/build-browser-native.mjs` builds the connectors before the seed hash is
 recorded. Install the Go version pinned by that script on the build machine
 (`go` on PATH or `CINDY_BUILD_GO`). A directory override must supply its own
@@ -353,7 +353,7 @@ and use a tool bundle that understands `distribution` and validates the final ex
 
 Acceptance has separate receipts: signed artifact, installed build identity, registration outcome,
 normal server-path delivery, and task completion/deep-link behavior. For the last step, lock the
-phone without force-quitting Cindy, finish a real desktop task while the desktop window is not
+phone without force-quitting AIbert, finish a real desktop task while the desktop window is not
 focused, then confirm both notification receipt and navigation to that same task after tapping.
 A synthetic notification or Apple Console delivery does not cover the completion trigger or routing.
 
@@ -397,7 +397,7 @@ signature check alone can miss a provisioning file replaced by incremental Xcode
 checks profile expiry, certificate, team, App ID, device authorization, App Groups, embedded JavaScript,
 version agreement and disabled OTA. No Apple capability is deleted to get past a signing failure.
 
-### Cindy task continuation (installation stays in the device plugin)
+### AIbert task continuation (installation stays in the device plugin)
 
 1. Inspect `mobile-status --report BUILD_REPORT`; after a build, run `mobile-next --report BUILD_REPORT`.
 2. Execute its `next` object through `ghost_call` for `cindy-simulator`. Only `devices`, `app info` and
@@ -414,7 +414,7 @@ version agreement and disabled OTA. No Apple capability is deleted to get past a
    every installed byte matches, login works, remote service works, or notifications work. Do not launch,
    screenshot or test phone UI as part of this flow. Never uninstall either identity or clear its data.
 
-The native builder and Desktop supervisor do not call the plugin themselves. **A Cindy update task owns
+The native builder and Desktop supervisor do not call the plugin themselves. **An AIbert update task owns
 the installation continuation**; when no task is running, the package simply remains pending. There is
 no newly enabled daily schedule, always-on device watcher, silent phone rollback or implicit Desktop
 restart. Keep Desktop and mobile results separate in the final report.
@@ -453,7 +453,7 @@ host handler; merely updating the launcher cannot add the handler to an old app.
 `auto-status` includes `localPluginUpdates` from `automatic/launches/<generation>/plugins-result.json`
 (or pending/expired requests). `completed` means the handler returned: inspect `report.state` and each
 plugin's result before claiming success. An `applying` result left by a crash is unknown, not success.
-There is no blind retry in the same launch. Inspect/recover through Cindy before launching again.
+There is no blind retry in the same launch. Inspect/recover through AIbert before launching again.
 
 Inspect installed identities with:
 
@@ -586,7 +586,7 @@ call that recovery.
 
 `automatic.mjs` implements the macOS supervisor and candidate preparation; `recovery.mjs` owns the
 fsynced promotion journal. `personalBuildMonitor.ts` supplies a dev-only host heartbeat and normal-quit
-handoff, explicitly requested by a launch generation. This does not enable the dormant Cindy Make
+handoff, explicitly requested by a launch generation. This does not enable the dormant AIbert Make
 product or change the packaged updater. The configuration must contain:
 
 ```json
@@ -795,7 +795,7 @@ checkout as the first known-good version, tries the candidate through the same s
 path, and retains the stable journal for subsequent launches. The desktop entry then follows the journal;
 `doctor` reports the selected checkout rather than confusing the retained original with the active choice.
 A failed first candidate restores the original directory. This path does not migrate a database, install
-an official release, or enable the old Cindy Make product. A one-use external Terminal handover can wait
+an official release, or enable the old AIbert Make product. A one-use external Terminal handover can wait
 for current turns to finish and quit the explicitly selected source instance after the user has selected
 that developer-launcher method; it must not install a persistent restart job or force-kill an unknown PID.
 
@@ -945,7 +945,7 @@ unknown observations, and executable-path ownership).
 
 ### Personal app open events and push diagnostics
 
-The signed personal runtime declares the current and legacy Cindy URL schemes, folders and
+The signed personal runtime declares the current and legacy AIbert URL schemes, folders and
 `.cindy` cartridges before signing. File types use Alternate rank: do not take over the official
 app's defaults. This repairs Finder eligibility for an already running personal client, not
 standalone cold startup: keep using the personal launcher when the runtime is stopped.

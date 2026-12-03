@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only authoring checks for Cindy theme definitions and packaged resources."""
+"""Read-only authoring checks for AIbert theme definitions and packaged resources."""
 
 from __future__ import annotations
 

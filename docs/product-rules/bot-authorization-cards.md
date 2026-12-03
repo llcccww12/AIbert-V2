@@ -33,9 +33,9 @@
 ## Grok 源码对应
 
 参照用户仓库 `zqchris/grok-bot-0.18-reconstructed`，核对版本
-`a9f633e09d49a85829b8236331b9e21f7e612634`。这是行为适配，不替换 Cindy 的 OAuth 实现。
+`a9f633e09d49a85829b8236331b9e21f7e612634`。这是行为适配，不替换 AIbert 的 OAuth 实现。
 
-| Grok 源码 | Cindy 对应行为 |
+| Grok 源码 | AIbert 对应行为 |
 | --- | --- |
 | `source/host/runner/tools/sand-mcp-management-tools.ts` | 发卡后返回、结束当前轮，等待授权完成通知 |
 | `frontend/src/recovered/features/conversation/cards/transcript-card/connector-actions.ts` | 卡片可再次操作；reopen 仅打开内存中的当前链接，retry 重新检查并发起授权 |
@@ -44,7 +44,7 @@
 | `source/host/mcp-auth/host-mcp-auth-completion.ts` | 完成事件与轮询汇聚到同一个就绪检查，取消不续接 |
 | `source/host/extensions/transcript/box-handoff-resume.ts` | 经既有输入队列唤醒原伙伴，不伪造用户消息，不重放旧工具副作用 |
 
-OAuth 回调端口、state/PKCE 校验、凭证存储、服务端有效期和网络重试继续由 Cindy 原有
+OAuth 回调端口、state/PKCE 校验、凭证存储、服务端有效期和网络重试继续由 AIbert 原有
 `grok-oauth-login` / `ghostOauthAccounts` / `ghostOauthFlow` 负责。
 Grok 的 MCP 后端 state TTL 不能直接套给 Grok 订阅登录或所有插件。
 

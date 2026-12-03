@@ -17,6 +17,7 @@ import { clientMigrationContract } from '../src/client-migration-contract.mjs';
 import { selectReleaseHarnesses } from '../src/release-harnesses.mjs';
 import { assertWebRegion, selectReleaseRegion, validateDevelopmentEndpoints } from '../src/release-region.mjs';
 import { redundantCopies } from '../src/release-dependency-copies.mjs';
+import { readHostEnv } from '../src/operator-env.mjs';
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url));
 const host = path.join(repo, 'apps/host');
@@ -35,7 +36,7 @@ for (const warning of harnessSelection.warnings) console.warn(`Warning: ${warnin
 const output = path.resolve(values.output);
 if (syncFs.existsSync(output)) throw new Error(`Output already exists; choose a new directory: ${output}`);
 await fs.mkdir(path.dirname(output), { recursive: true });
-const staging = await fs.mkdtemp(path.join(path.dirname(output), '.cindy-host-build-'));
+const staging = await fs.mkdtemp(path.join(path.dirname(output), '.aibert-host-build-'));
 const hostRequire = createRequire(path.join(host, 'package.json'));
 const desktopRequire = createRequire(path.join(desktop, 'package.json'));
 const platformKey = `${process.platform}-${process.arch}`;
@@ -142,7 +143,7 @@ function createNodePlugins(dependencies) { return [
         throw new Error(`Node runtime imports Electron: ${path.relative(repo, args.importer)}`);
       }
       const name = packageName(args.path);
-      if ((args.path.startsWith('@cindy/') && !separateWorkspaces.has(name)) || args.path.startsWith('#')) return;
+      if ((args.path.startsWith('@aibert/') && !separateWorkspaces.has(name)) || args.path.startsWith('#')) return;
       // Source-only development path; installed servers read the bundled shim.
       if (name === 'esbuild') return { path: args.path, external: true };
       const source = packageRoot(name, createRequire(args.importer || path.join(host, 'package.json')), args.path);
@@ -191,13 +192,14 @@ try {
   // Migration companion scripts remain byte-for-byte identical CommonJS, even
   // with .ts extensions. This must not change their frozen runtime hashes.
   await fs.mkdir(path.join(resources, 'config'));
+  const endpointDir = readHostEnv('ENDPOINT_DIR')?.trim() || path.join(repo, 'config');
   for (const file of ['endpoint.json', 'endpoint.global.json']) {
     const source = devEndpoints && file === 'endpoint.json' ? 'endpoint.dev.json' : file;
-    const manifest = path.join(repo, 'config', source);
+    const manifest = path.join(endpointDir, source);
     if (source === 'endpoint.dev.json') {
       const dev = await readJson(manifest);
       const production = await Promise.all(['endpoint.json', 'endpoint.global.json']
-        .map(name => readJson(path.join(repo, 'config', name))));
+        .map(name => readJson(path.join(endpointDir, name))));
       validateDevelopmentEndpoints(dev, production);
     }
     await fs.copyFile(manifest, path.join(resources, 'config', file));
@@ -246,7 +248,7 @@ try {
   }
   const common = { absWorkingDir: repo, bundle: true, platform: 'node', target: 'node22',
     plugins: nodePlugins, logLevel: 'warning', define: {
-      __CINDY_HOST_RELEASE__: JSON.stringify(metadata),
+      __AIBERT_HOST_RELEASE__: JSON.stringify(metadata),
       // The desktop modules' build region (shared/brandRegion.ts), as vite.main.config.ts bakes it.
       'import.meta.env.VITE_AIBERT_AUTH_REGION': JSON.stringify(region),
     } };
@@ -293,12 +295,20 @@ try {
     if (!syncFs.existsSync(path.join(staging, relative))) dependencyRecords.delete(relative);
   }
   await fs.copyFile(process.execPath, path.join(bin, process.platform === 'win32' ? 'node.exe' : 'node'));
-  await fs.copyFile(path.join(repo, 'LICENSE'), path.join(staging, 'LICENSE'));
-  await fs.writeFile(path.join(staging, 'package.json'), JSON.stringify({ name: '@cindy/host-release', version: metadata.version, private: true, type: 'commonjs' }, null, 2) + '\n');
+  for (const notice of ['LICENSE', 'NOTICE']) {
+    await fs.copyFile(path.join(repo, notice), path.join(staging, notice));
+  }
+  await fs.writeFile(path.join(staging, 'package.json'), JSON.stringify({ name: '@aibert/host-release', version: metadata.version, private: true, type: 'commonjs' }, null, 2) + '\n');
   const launcher = process.platform === 'win32'
     ? '@echo off\r\n"%~dp0bin\\node.exe" "%~dp0bin\\host.mjs" %*\r\n'
     : '#!/bin/sh\nset -eu\nHOST_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$HOST_ROOT/bin/node" "$HOST_ROOT/bin/host.mjs" "$@"\n';
-  await fs.writeFile(path.join(staging, process.platform === 'win32' ? 'cindy-host.cmd' : 'cindy-host'), launcher, { mode: 0o755 });
+  for (const name of ['aibert-host', 'cindy-host']) {
+    const windows = process.platform === 'win32';
+    const suffix = windows ? '.cmd' : '';
+    await fs.writeFile(path.join(staging, name + suffix), launcher, { mode: 0o755 });
+    const loginLauncher = windows ? launcher.replace(' %*', ' login %*') : launcher.replace(' "$@"', ' login "$@"');
+    await fs.writeFile(path.join(staging, name + '-login' + suffix), loginLauncher, { mode: 0o755 });
+  }
   await fs.writeFile(path.join(staging, 'runtime-dependencies.json'), JSON.stringify(Object.fromEntries(dependencyRecords), null, 2) + '\n');
   await fs.writeFile(path.join(staging, 'client-migration.json'), JSON.stringify(clientMigrationContract) + '\n');
   await fs.writeFile(path.join(staging, 'release.json'), JSON.stringify(metadata, null, 2) + '\n');
@@ -316,7 +326,7 @@ try {
   await inventory(staging);
   await fs.writeFile(path.join(staging, 'SHA256SUMS.json'), JSON.stringify(checksums, null, 2) + '\n');
   await fs.rename(staging, output);
-  console.log(`Built Cindy Host ${metadata.version} for ${platformKey}: ${output}`);
+  console.log(`Built AIbert Host ${metadata.version} for ${platformKey}: ${output}`);
 } catch (error) {
   // Only this invocation's unpublished staging directory is removed.
   await fs.rm(staging, { recursive: true, force: true });

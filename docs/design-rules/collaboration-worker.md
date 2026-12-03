@@ -77,7 +77,7 @@ adds an agent switch between the role row and the first-task box (see Fallbacks 
   field — More Settings appears only when other execution devices are available — and the role's
   built-in starter task is omitted (task text remembered from a previous submission for that role
   still pre-fills).
-- **Fallbacks on another computer.** When the task's computer runs an older Cindy that does not
+- **Fallbacks on another computer.** When the task's computer runs an older AIbert that does not
   share its provider list, a Claude / Codex / Pi segmented switch appears between the role row and
   the first-task box, and the Fast toggle moves onto the toolbar. When that computer does not
   support Worker permission modes, the toolbar has no permission button; in Start Collaboration, a

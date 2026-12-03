@@ -8,7 +8,7 @@
 完成回复走原有自动回报。旧端不声明能力时停止创建，不切换引擎或工作电脑。
 不新增 channel 或中转帧，自建中转无需升级。回归见 `orcaRemoteWorkers.test.ts`、`orcaRemoteWorkerHost.test.ts` 和 `orcaRemoteWorkerRuntime.test.ts`。
 
-## 云端 Cindy 作为运行设备
+## 云端 AIbert 作为运行设备
 
 桌面 Lead 使用现有版本 1 的 `caps`、`models`、`open`、`archive` 和 `release`。
 云端沿用同账号 Device Link 授权，来源电脑取传输层盖章的设备号。任务与来源标记同一次写入。
@@ -68,7 +68,7 @@ Worker 的权限沿用 Lead 创建时给出的档位，云端的本机 Worker �
 覆盖 `dispatchWeakNetwork.test.ts`、Host `device-link.test.mjs`、`orca.test.mjs` 与
 `hostReviewContextParity.test.ts`。
 
-## 云端 Cindy 作为 Lead
+## 云端 AIbert 作为 Lead
 
 云端 Lead 选择另一台同账号电脑作为 Worker 运行设备时，复用桌面的
 `orcaRemoteWorkers` 创建、派活、历史核对、回报与释放流程。控制端仍向 Lead 所在的云端

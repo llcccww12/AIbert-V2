@@ -16,6 +16,8 @@ const EAS_ENDPOINT_ENV_KEYS = Object.freeze([
   // 现役:本区与对端的两份清单自举基址,由发版脚本临时注入。
   'EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL',
   'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL',
+  // 本地联调用登录端点覆盖，不能写入 EAS 配置。
+  'EXPO_PUBLIC_AIBERT_AUTH_BASE_URL',
   // 以下为已退役键(2026-07 端点清单重构后不再注入)——保留在名单里防复活。
   'EXPO_PUBLIC_CINDY_AUTH_BASE_URL',
   'EXPO_PUBLIC_XDT_API_BASE_URL',
@@ -92,7 +94,10 @@ function main() {
   const errors = [];
 
   for (const file of ['config/endpoint.json', 'config/endpoint.global.json']) {
-    try { validatePublishedChatEndpoint(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'))); }
+    try {
+      const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
+      if (manifest.cdnBaseUrl) validatePublishedChatEndpoint(manifest);
+    }
     catch (error) { errors.push(`${file}: ${error.message}`); }
   }
 

@@ -8,6 +8,98 @@ servers:
 security:
   - OAuthAccessToken: []
 paths:
+  /api/v1/project-chat/v1/me:
+    get:
+      summary: 获取项目群身份和能力
+      responses:
+        '200': {description: 当前登录成员的群聊身份和能力。}
+        '401': {description: 登录令牌失效。}
+  /api/v1/project-chat/v1/conversations:
+    get:
+      summary: 列出当前成员已加入的项目群
+      responses:
+        '200': {description: 项目群列表。}
+    post:
+      summary: 建立项目群并将当前成员设为群主
+      responses:
+        '200': {description: 返回创建的项目群。}
+  /api/v1/project-chat/v1/conversations/{groupId}/snapshot:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 获取已加入的项目群及其成员和实时游标
+      responses:
+        '200': {description: 当前群聊快照。}
+        '404': {description: 群聊不存在或当前成员无权访问。}
+  /api/v1/project-chat/v1/conversations/{groupId}/messages:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 分页读取项目群历史
+      responses:
+        '200': {description: 当前成员有权查看的消息。}
+        '404': {description: 群聊不存在或当前成员无权访问。}
+    post:
+      summary: 在已加入的群聊发送文本消息
+      responses:
+        '200': {description: 返回持久化的消息。}
+        '404': {description: 群聊不存在或当前成员无权访问。}
+  /api/v1/project-chat/v1/conversations/{groupId}/invite-links:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: 生成项目群邀请
+      responses:
+        '200': {description: 带有效期和复用状态的群邀请。}
+        '403': {description: 当前成员没有邀请权限。}
+  /api/v1/project-chat/v1/invite-links/preview:
+    post:
+      summary: 已登录同事通过邀请预览群名和邀请者
+      responses:
+        '200': {description: 邀请摘要。}
+        '404': {description: 邀请失效。}
+  /api/v1/project-chat/v1/invite-links/accept:
+    post:
+      summary: 使用当前登录账号接受群邀请
+      responses:
+        '200': {description: 返回加入的项目群标识。}
+        '404': {description: 邀请失效。}
+  /api/v1/project-chat/v1/conversations/{groupId}/materials:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 分页列出项目材料和当前成员的管理权限
+      parameters:
+        - {name: before, in: query, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: 材料标题、版本、更新时间、可选游标和 canManage。}
+        '404': {description: 群聊不存在或当前成员无权访问。}
+    post:
+      summary: 群主保存一条项目材料
+      responses:
+        '201': {description: 新建的材料。}
+        '403': {description: 需要群主权限。}
+  /api/v1/project-chat/v1/conversations/{groupId}/materials/{materialId}:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: materialId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 读取项目材料正文
+      responses:
+        '200': {description: 指定的项目材料。}
+        '404': {description: 材料不存在或当前成员无权访问。}
+    patch:
+      summary: 群主按材料版本修改正文或标题
+      responses:
+        '200': {description: 修改后的项目材料。}
+        '403': {description: 需要群主权限。}
+        '409': {description: 版本已变化。}
+    delete:
+      summary: 群主按版本删除项目材料
+      responses:
+        '200': {description: 删除已完成。}
+        '403': {description: 需要群主权限。}
+        '409': {description: 版本已变化。}
   /api/plugins:
     get:
       summary: 读取部署的桌面插件目录
@@ -66,7 +158,7 @@ paths:
   /api/public/v1/plugin-object:
     get:
       summary: 下载已授权的桌面插件制品
-      description: 部门插件需要当前 AIbert Bearer 令牌，并重新校验部门成员资格。全公司插件使用短期签名链接。
+      description: 部门插件的安装包和图标都需要当前 AIbert Bearer 令牌，并在每次读取时重新校验部门成员资格。全公司插件使用短期签名链接。
       security:
         - {}
         - OAuthAccessToken: []
@@ -75,7 +167,7 @@ paths:
         - {name: sha256, in: query, required: true, schema: {type: string}}
         - {name: exp, in: query, required: true, schema: {type: integer}}
         - {name: sig, in: query, required: true, schema: {type: string}}
-        - {name: kind, in: query, schema: {type: string, enum: [icon, department]}, description: 省略时下载全公司插件包。}
+        - {name: kind, in: query, schema: {type: string, enum: [icon, department, department-icon]}, description: 省略时下载全公司插件包。}
         - {name: mime, in: query, schema: {type: string}, description: 图标下载凭证里的图片类型。}
       responses:
         '200': {description: 制品字节。}

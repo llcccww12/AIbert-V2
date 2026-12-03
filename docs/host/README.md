@@ -1,10 +1,10 @@
-# Cindy Host
+# AIbert Host
 
 当前先基于 PR #9246 提供主动启用的实验性基础网页版，让用户从浏览器操作 Host 上的基础任务。
 普通桌面启动保持原状；不以完整迁移桌面功能为第一版前提。
 当前范围与未完成验收见 [基础网页版](basic-web.md)，实际修复记录见 [本地完善与验收](pr-9246-completion.md)。
 下一阶段目标已扩展为支持桌面、手机、网页及无图形 Linux 的共用后台，见
-[完整无界面 Cindy 计划](headless-runtime-plan.md)；该目标尚未全部实现。
+[完整无界面 AIbert 计划](headless-runtime-plan.md)；该目标尚未全部实现。
 
 ## 目标
 
@@ -22,13 +22,13 @@
 已通过 macOS 自用实例验收；2026-11-29（UTC 11-28 23:40）完成无图形 Linux 自用实例的阶段 1 验收。
 企业云主机试点由正式交付云主机验收中。阶段 2 首批已合入，
 覆盖普通任务派发、设备状态、企业 CLI 登录和远控降级。详见
-[云端 Cindy 验收结果与剩余缺口](cloud-instance-status.md)。各阶段的完成条件见
+[云端 AIbert 验收结果与剩余缺口](cloud-instance-status.md)。各阶段的完成条件见
 [分阶段路线](headless-runtime-plan.md#分阶段路线2026-11-25-起)，现有用户迁移排在最后。
 [个人版迁移放行表](personal-migration-release-table.md)暂停更新，作为阶段 5 的素材保留。
 
 代码中的两个入口：
 
-- **`cindy-host`**：按需启动的后台服务，提供任务、消息与模型调用等已接通的接口。
+- **`aibert-host`**：按需启动的后台服务，提供任务、消息与模型调用等已接通的接口。
 - **客户端**：浏览器复用现有 renderer，通过 HTTP/SSE API 使用 Host；Electron 连接 Host 是显式可选模式。
 
 ## 文档
@@ -37,7 +37,7 @@
 |---|---|
 | [自有电脑验证 Host](owned-machine-verification.md) | 三个平台的任务内工具链、Host 门禁，以及发布前的 macOS 文件监听和桌面测试 |
 | [headless-runtime-plan.md](headless-runtime-plan.md) | 当前架构目标、分阶段路线、能力缺口、分批交付与完整无界面验收 |
-| [cloud-instance-status.md](cloud-instance-status.md) | 云端 Cindy 的自用实例验收、已合入能力、剩余缺口与源码验收准备 |
+| [cloud-instance-status.md](cloud-instance-status.md) | 云端 AIbert 的自用实例验收、已合入能力、剩余缺口与源码验收准备 |
 | [im-cloud-acceptance-guide.md](im-cloud-acceptance-guide.md) | 个人与官方 Telegram、飞书／Lark、Discord 的同事实测准备、步骤、时长和问题反馈 |
 | [phase0-sealed-work.md](phase0-sealed-work.md) | 阶段 0 封存清单：2026-11 封存的工作线、已证实的发现、已进入主线的独立修复与重启前提 |
 | [architecture-and-status.md](architecture-and-status.md) | 原 PR 阶段的模块分析与实验记录；现状以基础网页版和当前计划为准 |
@@ -59,7 +59,7 @@
 
 ```bash
 # 1) 启动 Host（首次可用 login 子命令复用现有 OAuth）
-CINDY_HOST_DATA_DIR=<profile> CINDY_HOST_OWNER=<owner> pnpm start-host
+AIBERT_HOST_DATA_DIR=<profile> AIBERT_HOST_OWNER=<owner> pnpm start-host
 #   单独登录：
 node --import tsx --import ./apps/host/src/loaders/register-raw.mjs apps/host/src/main.ts login --method=google
 
@@ -81,26 +81,25 @@ CINDY_HOST_API=http://127.0.0.1:3456 pnpm --filter desktop dev
 
 企业内测使用中国区账号体系。用开发环境的桌面渲染产物构建 Host 时，在 `--region cn` 后加 `--dev-endpoints`，并通过 `--web-dir` 指定 dev 渲染目录。构建器将发布仓提供的 `config/endpoint.dev.json` 装入中国区配置，同时核对渲染环境以及认证、设备、模型和 CDN 的独立 HTTPS 地址。
 
-用企业账号登录时，执行 `cindy-host login --org=<企业标识>`，会同时在国内区和国际区查找 SSO。一侧请求失败或超时、另一侧找到企业时，命令会说明本次使用的区域。两区都找到企业时，命令会提示加 `--region=cn` 或 `--region=global` 重试。已知企业区域时，可以直接指定，只查该区。用源码启动时，把相同参数加在上方 `login` 后，换掉个人账号示例里的 `--method=google`。详见[登录流程](architecture-and-status.md#登录流程阶段-2)。
+用企业账号登录时，执行 `aibert-host login --org=<企业标识>`，会同时在国内区和国际区查找 SSO。一侧请求失败或超时、另一侧找到企业时，命令会说明本次使用的区域。两区都找到企业时，命令会提示加 `--region=cn` 或 `--region=global` 重试。已知企业区域时，可以直接指定，只查该区。用源码启动时，把相同参数加在上方 `login` 后，换掉个人账号示例里的 `--method=google`。详见[登录流程](architecture-and-status.md#登录流程阶段-2)。
 
 ## Linux 发布包
 
-无图形 Linux 用的 Host 发布包由有发布权限的仓库运行 `host-release.yml` 构建。此私有桌面仓未启用该工作流。在 Actions 页手动运行，「Use workflow from」选要构建的发布标签，或用 `gh workflow run host-release.yml --ref v<版本>`。工作流构建它所在的那个提交，版本号取自标签，所以只能构建已经包含这条工作流的标签。从分支运行得到不带版本号的包。
+当前私有仓从源码部署。系统自启见 [systemd 用户服务](systemd.md)。以下是历史 Linux Host 构建的校验信息，供维护已有安装时参考。
 
-- 每次运行在 Ubuntu 24.04 x64 上从同一个提交构建国内版和国际版，各自装入对应区域的网页客户端，内含 Node、Agent 运行时和 Chromium。两份都要先通过打包验收（`apps/host/scripts/release-region.e2e.mjs`）才会归档。
-- 产物是 `cindy-host-<版本>-linux-x64-<cn|global>.tar.gz`，作为该次运行的 artifact 保留 90 天，用 `gh run download <运行编号>` 取回。工作流只读仓库，不写 GitHub Release 和 CDN；对外发布是另一步。
-- 运行摘要列出提交、每个压缩包的 SHA-256，以及包内清单 `SHA256SUMS.json` 的 SHA-256。安装方按清单逐个文件校验，并固定清单本身的摘要；云主机的 Host 镜像用的就是这个摘要。
-- 修改构建脚本或这个工作流的 PR 会自动构建一份不带版本号的包（文件名里是 `unversioned`，保留 7 天），用来在评审时发现构建问题。
+- 上游工作流从同一个提交构建 Ubuntu 24.04 x64 的区域发布包，内含 Node、Agent 运行时、Chromium 和对应的网页客户端。归档前运行 `apps/host/scripts/release-region.e2e.mjs`。
+- 历史归档使用 `cindy-host-<版本>-linux-x64-<cn|global>.tar.gz` 文件名。旧 CLI 命令由兼容别名继续提供。
+- 归档摘要包含提交、压缩包 SHA-256 和包内 `SHA256SUMS.json` 的 SHA-256。安装方按清单逐个校验文件，并固定清单本身的摘要。
 
 ## 当前边界
 
 - Host 只监听 `127.0.0.1`，所有数据接口要求 profile bearer 或本机 cookie。
 - Device Link 的项目目录浏览复用桌面 `fsBrowse` 的纯 Node 实现，支持 `fs:list-dir`、`fs:stat-path` 和 `fs:mkdir-p`；目录始终按执行端文件系统解析。`maker:send` 复用完整 turn executor，运行设置复用 Host 现有 sessions 路由。`maker:get-new-maker-defaults` 复用桌面默认值镜像，首次读取时从当前账号目录恢复草稿与 worktree 偏好，文件名为 `host-new-maker-defaults.json`，分支偏好复用桌面持久化。`maker:git-safety:get` 读取同一份 Git safety 设置，`maker:set-extra-dirs` 复用桌面授权校验、冲突排除和失败回滚。wire channel、payload 与 relay 不变，写操作在桌面占用 profile 时拒绝。回归入口：`apps/host/src/device-link.test.mjs`、`apps/host/src/agent/remote-draft-preferences.test.mjs`。
 - Device Link 的远端新建 Worktree 流程支持 `worktree:detect-cwd`、`list-branches`、`suggest-name`、`create`、`discard-precreated` 和 `cancel-precreated`。Git 编排、分支冲突避让、后台 checkout 租约、脏改动/保留标记/活动引用保护、取消 tombstone 和分支删除 expected-tip 检查复用 Desktop 同一份 `WorktreeManager`；registry 使用同一 profile 的 `worktrees.json` 与跨进程锁。正式会话创建后回写 `sessions.worktree_path`，已落库或已有 live runtime 的会话拒绝补偿回收。这里不开放通用删除、主 checkout 切换或 archive/recovery，`supportsCheckout` 返回 false。回归入口：`apps/host/scripts/worktree-lifecycle.git-integration.mjs`（`pnpm --filter @aibert/host test:git-integration`）与 Desktop WorktreeManager/Store 测试。
-- 桌面和手机可在云端 Cindy 的任务里开启 Orca 协同，创建在云端执行的 Worker。云端保存成员、权限偏好、任务和回报。Lead 请求提升 Worker 权限时，由正在查看该任务的同账号控制端确认。运行边界和重启行为见 [Orca 协同架构](../dev-rules/orca-team-architecture.md#云端-cindy-上的本机协同)。
+- 桌面和手机可在云端 AIbert 的任务里开启 Orca 协同，创建在云端执行的 Worker。云端保存成员、权限偏好、任务和回报。Lead 请求提升 Worker 权限时，由正在查看该任务的同账号控制端确认。运行边界和重启行为见 [Orca 协同架构](../dev-rules/orca-team-architecture.md#云端-aibert-上的本机协同)。
 - 基础网页版的 macOS 文本任务、刷新、停止、允许一次、重启续接与受控断线恢复见
   [本地人工验收](basic-web.md#本地人工验收2026-11-10)。手机通过 Device Link 连接云端并运行
-  任务已单独验收，见[云端 Cindy 验收结果与剩余缺口](cloud-instance-status.md)。三平台实机和真实
+  任务已单独验收，见[云端 AIbert 验收结果与剩余缺口](cloud-instance-status.md)。三平台实机和真实
   网络切换仍待验收。
 - Electron 客户端模式覆盖任务、消息、供应商、能力、Agent 命令/技能、输入队列、交互与告警；
   插件执行、MCP、scheduler、device-link、记忆/文件工具仍由 Desktop Runtime 承担（见上表 TODO）。

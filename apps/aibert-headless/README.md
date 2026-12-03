@@ -203,7 +203,7 @@ the normalized analysis stream: when a provider emits incremental `text` or
 `thinking` deltas followed by an `isFinal` snapshot, the earlier deltas are
 removed from the normalized stream so downstream analysis does not count the
 same content twice. Headless itself does not emit Harbor's `trajectory.json`;
-the current AIbert Harbor adapter preserves it as a AIbert-native artifact and
+the current AIbert Harbor adapter preserves it as an AIbert-native artifact and
 declares `SUPPORTS_ATIF = False` rather than claiming an unimplemented
 conversion.
 

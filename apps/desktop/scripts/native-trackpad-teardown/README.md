@@ -14,7 +14,7 @@ Electron debugger、子页面生命周期、宿主清理代码均是真实实现
 它覆盖宿主的原生销毁时序，不代表物理双指手势实测。
 
 可传一个旧版 `nativeTrackpad.ts` 文件路径作为唯一参数，对照相同输入；该文件的
-相对依赖仍从当前 checkout 的 `src/main` 解析。不要在正在使用的 Cindy 实例里复现。
+相对依赖仍从当前 checkout 的 `src/main` 解析。不要在正在使用的 AIbert 实例里复现。
 
 ## 2026-11-08 崩溃定位
 

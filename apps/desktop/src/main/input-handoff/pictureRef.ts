@@ -28,7 +28,7 @@ export type HandoffPictureRead =
 const notFound = (): HandoffPictureRead => ({
   ok: false,
   errorCode: 'IMAGE_NOT_FOUND',
-  message: 'Cindy cannot read that picture. Pass the path of a PNG, JPEG or WebP screenshot (absolute, or relative to the task folder), or a cindy-media:// URL.',
+  message: 'AIbert cannot read that picture. Pass the path of a PNG, JPEG or WebP screenshot (absolute, or relative to the task folder), or a cindy-media:// URL.',
 });
 
 // The agent may run on another computer than Cindy (a remote agent): its own files are not here.

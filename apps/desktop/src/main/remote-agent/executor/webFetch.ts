@@ -3,7 +3,7 @@
  *
  * 供应商分享的受邀者任务里，Claude Code 自带的 WebFetch 会从分享者的网络发出请求、能访问分享者
  * 的内网，已对受邀者关闭；这里改在本机(受邀者电脑)用本机网络抓取：
- *  - 经 Desktop 的出站通道(系统代理)，不带 Cindy 的 Cookie 与登录态；按 DNS 解析结果拦下内网
+ *  - 经 Desktop 的出站通道(系统代理)，不带 AIbert 的 Cookie 与登录态；按 DNS 解析结果拦下内网
  *    地址，只有本机用户批准过(或任务是全权)时才放行；
  *  - 只发一跳：同一网站内的跳转最多跟 5 次，跳到其它网站时把新地址交还给 Agent，由它重新调用
  *    (重新过权限上限与本机确认)；
@@ -261,7 +261,7 @@ export async function fetchWebPage(fetchImpl: GuardedFetch, request: WebFetchReq
           signal,
           headers: {
             accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,application/json;q=0.8,*/*;q=0.5',
-            'user-agent': 'Mozilla/5.0 (compatible; Cindy WebFetch)',
+            'user-agent': 'Mozilla/5.0 (compatible; AIbert WebFetch)',
           },
         },
         () => signal.throwIfAborted(),

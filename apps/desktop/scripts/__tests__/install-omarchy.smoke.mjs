@@ -21,7 +21,7 @@ test('Arch / Omarchy bootstrap with verified native packages', { skip: process.p
   for (const tool of ['bash', 'curl', 'jq', 'bsdtar', 'ar', 'desktop-file-validate', 'update-desktop-database', 'xdg-mime']) {
     execFileSync('sh', ['-c', 'command -v "$1"', 'probe', tool]);
   }
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-bootstrap-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-bootstrap-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const bin = path.join(root, 'bin');
   fs.mkdirSync(bin);
@@ -62,7 +62,7 @@ esac`);
     fs.mkdirSync(path.join(app, 'resources/linux'), { recursive: true });
     fs.writeFileSync(path.join(app, 'Cindy'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     fs.writeFileSync(path.join(app, 'resources/app.asar'), 'synthetic app');
-    fs.writeFileSync(path.join(app, 'resources/linux-build-info'), `cindy-linux-v1\n${version}\n${arch}\n${region}\nAIbert\n`);
+    fs.writeFileSync(path.join(app, 'resources/linux-build-info'), `cindy-linux-v1\n${version}\n${arch}\n${region}\nCindy\n`);
     if (!legacy) for (const name of ['install-user.sh', 'register-desktop.sh']) {
       fs.copyFileSync(path.join(resources, name), path.join(app, 'resources/linux', name));
     }
@@ -86,7 +86,10 @@ esac`);
     fs.writeFileSync(path.join(home, 'os-release'), 'ID=arch\n');
     return home;
   }
+  const envReleaseBase = 'https://release-global.example.invalid/packages';
+  const configuredCnReleaseBase = 'https://release-cn.example.invalid/packages';
   const environment = (home, pkg, env = {}) => ({
+    AIBERT_LINUX_RELEASE_BASE_URL: pkg.region === 'cn' ? configuredCnReleaseBase : envReleaseBase,
     PATH: `${bin}:${process.env.PATH}`, HOME: home, TMPDIR: path.join(home, 'temp'),
     XDG_DATA_HOME: path.join(home, '.local/share'), XDG_CONFIG_HOME: path.join(home, '.config'),
     BASH_ENV: bashEnv, TEST_HOME: home, TEST_PACKAGE: pkg.file, ...env,
@@ -107,6 +110,14 @@ esac`);
   const ok = (result) => assert.equal(result.status, 0, result.output);
   const fails = (result, reason) => { assert.notEqual(result.status, 0, result.output); assert.match(result.output, reason); };
 
+  await t.test('requires a configured HTTPS release feed before downloading', () => {
+    const home = fixture('no-release-feed');
+    fails(run(home, v1, { env: { AIBERT_LINUX_RELEASE_BASE_URL: '' } }), /trusted regional HTTPS release base URL/);
+    fails(run(home, v1, { args: ['--release-base-url', 'http://release.example.invalid'] }), /trusted regional HTTPS release base URL/);
+    assert.equal(fs.existsSync(path.join(home, 'downloads')), false);
+    ok(run(home, v1, { args: ['--release-base-url', 'https://private-release.example.invalid/packages'] }));
+    assert.ok(fs.readFileSync(path.join(home, 'downloads'), 'utf8').split('\n')[0].startsWith('https://private-release.example.invalid/'));
+  });
   await t.test('curl pipe, newest manifest on each invocation, two upgrades and idempotent repair', () => {
     const home = fixture('upgrade');
     const prefix = prefixFor(home);
@@ -129,7 +140,7 @@ esac`);
     assert.equal(fs.readFileSync(data, 'utf8'), 'keep existing data');
     const downloads = fs.readFileSync(path.join(home, 'downloads'), 'utf8').trim().split('\n');
     assert.equal(downloads.filter((url) => url.includes('/manifest-linux-x64.json?t=')).length, 4);
-    assert.ok(downloads.every((url) => url.startsWith('https://hotfix.cindy.app/cindy/')));
+    assert.ok(downloads.every((url) => url.startsWith(envReleaseBase + '/')));
     assert.equal(fs.readdirSync(path.join(home, '.local/share/applications')).filter((f) => f.endsWith('.desktop')).length, 1);
     assert.ok(fs.readFileSync(path.join(home, 'mime.log'), 'utf8').includes('x-scheme-handler/cindy'));
     const active = pointer(prefix);
@@ -142,7 +153,7 @@ esac`);
     ok(run(home, cn, { args: ['--region', 'cn'] }));
     const prefix = `${prefixFor(home)}-cn`;
     assert.equal(fs.readFileSync(path.join(prefix, '.cindy-user-install'), 'utf8').trim(), 'cindy-user-install-v1:cn');
-    assert.ok(fs.readFileSync(path.join(home, 'downloads'), 'utf8').trim().split('\n').every((url) => url.startsWith('https://hotfix.cindy.com.cn/cindy/')));
+    assert.ok(fs.readFileSync(path.join(home, 'downloads'), 'utf8').trim().split('\n').every((url) => url.startsWith(configuredCnReleaseBase + '/')));
     fs.renameSync(prefix, prefixFor(home));
     ok(run(home, cn, { args: ['--region', 'cn'] }));
     assert.ok(!fs.existsSync(prefix));
@@ -227,12 +238,12 @@ esac`);
       assert.ok(!fs.existsSync(prefixFor(home)));
     }
   });
-  await t.test('system installs, running Cindy, missing libraries and invalid inputs exit before download', () => {
+  await t.test('system installs, running application, missing libraries and invalid inputs exit before download', () => {
     const home = fixture('preflight');
     for (const [env, reason] of [
       [{ TEST_PACMAN_STATUS: '0' }, /pacman.AUR/],
       [{ TEST_DPKG_STATUS: '0' }, /system package/],
-      [{ TEST_RUNNING_STATUS: '0' }, /Quit Cindy/],
+      [{ TEST_RUNNING_STATUS: '0' }, /Quit the running application/],
       [{ TEST_RUNTIME_STATUS: '127' }, /Missing runtime libraries/],
       [{ TEST_MACHINE: 'riscv64' }, /architecture/],
       [{ TEST_KERNEL: 'Darwin' }, /requires Arch/],
@@ -244,7 +255,7 @@ esac`);
   });
   await t.test('a truncated curl pipe never starts downloading or installing', () => {
     const home = fixture('truncated');
-    const input = fs.readFileSync(bootstrap, 'utf8').replace('cindy_bootstrap "$@"\n', 'cindy_bootstrap "');
+    const input = fs.readFileSync(bootstrap, 'utf8').replace('bootstrap_legacy_linux "$@"\n', 'bootstrap_legacy_linux "');
     fails(run(home, v1, { input }), /unexpected EOF/);
     assert.ok(!fs.existsSync(path.join(home, 'downloads')));
   });
@@ -274,7 +285,7 @@ esac`);
         }
         assert.ok(fs.existsSync(`${gate}.ready`), `older download is paused: ${output}`);
         const downloads = fs.readFileSync(path.join(home, 'downloads'), 'utf8');
-        fails(run(home, v3), /Another Cindy bootstrap is in progress/);
+        fails(run(home, v3), /Another bootstrap is in progress/);
         assert.equal(fs.readFileSync(path.join(home, 'downloads'), 'utf8'), downloads);
       } finally {
         fs.rmSync(gate, { force: true });

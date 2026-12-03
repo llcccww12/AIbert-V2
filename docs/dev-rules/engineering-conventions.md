@@ -321,7 +321,7 @@ PR 门禁必须在 Windows 上用多个并行分片（当前为 8 个）完整�
 - **IM 控制文案同样走 locale**（2026-11-12 起）：个人 bot（飞书、Telegram、Discord、微信、企业微信、
   钉钉、iMessage）、官方 hook（Slack／Telegram／X）和 `packages/lizi-im` 传输层发给 IM 用户的命令回执、
   状态、卡片按钮与错误说明，放在 `imBot.text.<渠道>.*`，经 `src/main/im/shared/imText.ts` 按主人的
-  Cindy 界面语言现取；lizi-im 经 `setTransportTextResolver` 注入，缺 key 时回退包内中文。Agent 正文
+  AIbert 界面语言现取；lizi-im 经 `setTransportTextResolver` 注入，缺 key 时回退包内中文。Agent 正文
   仍随来信语言，发给模型的上下文不走这里。新增 IM 文案时 12 种语言一起补，测试里断言中文的用
   `setMainLocale('zh-CN')` 固定语言。Slack 权限卡片按钮与应用内 `permissions.alwaysAllowForSession`
   是同一个动作，改产品术语时这类「同一动作、两处文案」要一起改，否则用户在 Slack 和 App 里看到

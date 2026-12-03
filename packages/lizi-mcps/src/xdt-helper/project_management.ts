@@ -267,7 +267,7 @@ export function registerProjectManagementTools(
     name: "remove_project",
     category: "control",
     description:
-      "Remove a registered local project from Cindy’s sidebar. Existing tasks remain available as projectless chats; files, tasks and aliases are preserved. Does not archive or stop tasks. Find the exact working_dir with list_projects first. Repeating removal is safe. To restore the project, call create_project with the same working_dir.",
+      "Remove a registered local project from AIbert’s sidebar. Existing tasks remain available as projectless chats; files, tasks and aliases are preserved. Does not archive or stop tasks. Find the exact working_dir with list_projects first. Repeating removal is safe. To restore the project, call create_project with the same working_dir.",
     inputShape: {
       working_dir: workingDir,
     },

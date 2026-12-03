@@ -5,7 +5,7 @@ import { parseVitestCliExclude } from './src/test/vitest/cliExclude';
 import FileTimingReporter, { FILE_TIMINGS_ENV } from './src/test/vitest/fileTimingReporter';
 import { createTimingSequencer } from './src/test/vitest/timingSequencer';
 
-const clientBuildEnv = desktopClientBuildEnv({ allowEnvOverride: false });
+const clientBuildEnv = desktopClientBuildEnv({ allowEnvOverride: false, privateDeployment: true });
 const cliTestExclude = parseVitestCliExclude(process.argv.slice(2));
 // CI 设置 XDT_VITEST_FILE_TIMINGS 时额外写出每个测试文件的耗时，供之后按耗时分片。
 // 一旦显式配置 reporters,Vitest 不再自动追加 github-actions,所以这里照原样补回；

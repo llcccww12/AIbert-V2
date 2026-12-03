@@ -243,7 +243,6 @@ function withStandardDriverProgress(
   };
 }
 export interface ComputerRuntimePorts {
-  downloadEdition: 'cn' | 'global' | 'dev';
   /** Host monitor liveness check; never treat unavailable OS facts as idle. */
   assertAvailable?(): void;
   /** Cross-process input coordinator readiness, checked before every write. */
@@ -294,16 +293,12 @@ const PERMISSIONS_GRANT_REUSE_MAX_AGE_MS = 15_000;
 const MAX_STDOUT_BYTES = 5 * 1024 * 1024;
 const MAX_STDERR_BYTES = 512 * 1024;
 const DOCS_URL = 'https://cua.ai/docs/cua-driver';
-// These origins serve executable scripts. Bind them to the installed edition rather
-// than accepting an account-, project- or environment-controlled URL in a shell.
-const mirrorBase = ports.downloadEdition === 'dev' ? null : ports.downloadEdition === 'cn'
-  ? 'https://hotfix.cindy.com.cn/cindy/dependencies/cua-driver'
-  : 'https://hotfix.cindy.app/cindy/dependencies/cua-driver';
+// Use only the driver's official distribution endpoints.
 const upstreamScripts = 'https://raw.githubusercontent.com/trycua/cua/main/libs/cua-driver/scripts';
 const upstreamVersion = 'https://raw.githubusercontent.com/trycua/cua/main/.github/release-state/cua-driver-rs-published-version';
 const upstreamReleases = 'https://github.com/trycua/cua/releases/download';
-const unixInstallUrl = `${mirrorBase ?? upstreamScripts}/install.sh`;
-const windowsInstallUrl = `${mirrorBase ?? upstreamScripts}/install.ps1`;
+const unixInstallUrl = `${upstreamScripts}/install.sh`;
+const windowsInstallUrl = `${upstreamScripts}/install.ps1`;
 // SWR 后台刷新节流:打开面板即触发刷新,频繁开合面板会放大上游请求量。
 const UPDATE_CHECK_REFRESH_MIN_INTERVAL_MS = 10 * 60_000;
 const CUA_DRIVER_RELEASE_TAG_PREFIX = 'cua-driver-rs-v';
@@ -645,23 +640,11 @@ const cuaDriverSessionNames = new Map<string, string>();
 let cuaDriverNamedRunSequence = 0;
 const cuaMcpSessionCloseVersions = new Map<string, number>();
 
-const INSTALL_SCRIPT_FETCH_FAILED = 75;
-
-function getInstallCommand(useUpstream = false): string {
+function getInstallCommand(): string {
   if (process.platform === 'win32') {
-    const url = useUpstream ? `${upstreamScripts}/install.ps1` : windowsInstallUrl;
-    const download = `Invoke-RestMethod -ErrorAction Stop -Uri '${url}'`;
-    const fallback = mirrorBase && !useUpstream
-      ? `try { $cuaScript = ${download} } catch { $cuaScript = Invoke-RestMethod -ErrorAction Stop -Uri '${upstreamScripts}/install.ps1' }`
-      : `$cuaScript = ${download}`;
-    return `${fallback}; & ([ScriptBlock]::Create($cuaScript))`;
+    return `$cuaScript = Invoke-RestMethod -ErrorAction Stop -Uri '${windowsInstallUrl}'; & ([ScriptBlock]::Create($cuaScript))`;
   }
-  const url = useUpstream ? `${upstreamScripts}/install.sh` : unixInstallUrl;
-  const download = `curl -fsSL '${url}'`;
-  const fallback = mirrorBase && !useUpstream ? ` || cua_script="$(curl -fsSL '${upstreamScripts}/install.sh')"` : '';
-  // Capture each fetch separately: partial bytes from a failed mirror transfer
-  // must never be concatenated with a successful upstream script.
-  return `cua_script="$(${download})"${fallback}; [ $? -eq 0 ] && /bin/bash -c "$cua_script"`;
+  return `cua_script="$(curl -fsSL '${unixInstallUrl}')" && /bin/bash -c "$cua_script"`;
 }
 
 function getPermissionPlatform(): ComputerDriverPermissionPlatform {
@@ -1077,7 +1060,6 @@ async function runInstallCommand(
   targetVersion?: string,
 ): Promise<ExecResult> {
   clearStaleCuaInstallLock();
-  const useUpstream = Boolean(targetVersion && targetVersion === upstreamFallbackVersion);
   const versionEnv: Record<string, string> = targetVersion ? { CUA_DRIVER_RS_VERSION: targetVersion } : {};
   const activityOptions: ActivityTimeoutOptions = {
     idleTimeoutMs: installIdleTimeoutForPlatform(),
@@ -1097,35 +1079,16 @@ async function runInstallCommand(
         '-ExecutionPolicy',
         'Bypass',
         '-Command',
-        getInstallCommand(useUpstream),
+        getInstallCommand(),
       ],
       activityOptions,
     );
   }
-  // A PAC can choose a different proxy for each origin. Keep the bootstrap
-  // fetch and its installer in the same environment, scoped to this attempt.
-  const deadline = Date.now() + INSTALL_HARD_TIMEOUT_MS;
-  const runFrom = async (url: string) => {
-    const proxyEnv = await resolveCuaInstallerProxyEnv(url);
-    // Reserve one status for bootstrap fetch failure. Once an installer starts,
-    // even a signature failure or an identical exit code must never retry it.
-    const command = `cua_script="$(curl -fsSL '${url}')" || exit ${INSTALL_SCRIPT_FETCH_FAILED}
-      /bin/bash -c "$cua_script"
-      status=$?
-      [ "$status" -ne ${INSTALL_SCRIPT_FETCH_FAILED} ] || exit 1
-      exit "$status"`;
-    const remaining = deadline - Date.now();
-    if (remaining <= 0) throw new ComputerDriverError('CuaDriver installer timed out');
-    return runProcessWithActivityTimeout('/bin/bash', ['-c', command], {
-      ...activityOptions,
-      hardTimeoutMs: remaining,
-      extraEnv: { ...proxyEnv, ...versionEnv },
-    });
-  };
-  const upstreamUrl = `${upstreamScripts}/install.sh`;
-  if (useUpstream || !mirrorBase) return runFrom(upstreamUrl);
-  const regional = await runFrom(unixInstallUrl);
-  return regional.exitCode === INSTALL_SCRIPT_FETCH_FAILED ? runFrom(upstreamUrl) : regional;
+  const proxyEnv = await resolveCuaInstallerProxyEnv(unixInstallUrl);
+  return runProcessWithActivityTimeout('/bin/bash', ['-c', getInstallCommand()], {
+    ...activityOptions,
+    extraEnv: { ...proxyEnv, ...versionEnv },
+  });
 }
 
 function sleep(ms: number): Promise<void> {
@@ -3143,20 +3106,11 @@ function toGitHubRateLimitError(res: {
 }
 
 /** 读上游「已发布安装版本」清单。格式不对就报错,不让一次上游改动静默变成「无更新」。 */
-async function fetchPublishedCuaDriverVersion(fetchImpl: typeof fetch): Promise<{ version: string; upstream: boolean }> {
-  const request = (url: string) => fetchImpl(url, {
-    headers: { 'User-Agent': 'xdt-maker' },
+async function fetchPublishedCuaDriverVersion(fetchImpl: typeof fetch): Promise<string> {
+  const res = await fetchImpl(upstreamVersion, {
+    headers: { 'User-Agent': 'AIbert' },
     signal: AbortSignal.timeout(UPDATE_CHECK_TIMEOUT_MS),
   });
-  let res: Response;
-  let fromMirror = false;
-  if (mirrorBase) {
-    const mirrored = await request(`${mirrorBase}/published-version`).catch(() => null);
-    fromMirror = Boolean(mirrored?.ok);
-    res = mirrored?.ok ? mirrored : await request(upstreamVersion);
-  } else {
-    res = await request(upstreamVersion);
-  }
   if (!res.ok) {
     const rateLimited = toGitHubRateLimitError(res);
     if (rateLimited) throw rateLimited;
@@ -3166,7 +3120,7 @@ async function fetchPublishedCuaDriverVersion(fetchImpl: typeof fetch): Promise<
   if (!isStableCuaDriverVersion(version)) {
     throw new Error(`unexpected cua-driver published version payload: ${version.slice(0, 32)}`);
   }
-  return { version, upstream: !fromMirror };
+  return version;
 }
 
 /**
@@ -3176,20 +3130,17 @@ async function fetchPublishedCuaDriverVersion(fetchImpl: typeof fetch): Promise<
 async function probeCuaDriverReleaseAsset(
   version: string,
   fetchImpl: typeof fetch,
-  useUpstream = version === upstreamFallbackVersion,
 ): Promise<CuaDriverReleaseAsset | null> {
   const name = getCuaDriverReleaseAssetName(version);
   if (!name) return null;
-  const request = (base: string) => fetchImpl(
-    `${base}/${CUA_DRIVER_RELEASE_TAG_PREFIX}${version}/${name}`,
+  const res = await fetchImpl(
+    `${upstreamReleases}/${CUA_DRIVER_RELEASE_TAG_PREFIX}${version}/${name}`,
     {
       method: 'HEAD',
-      headers: { 'User-Agent': 'xdt-maker' },
+      headers: { 'User-Agent': 'AIbert' },
       signal: AbortSignal.timeout(UPDATE_CHECK_TIMEOUT_MS),
     },
   );
-  const releaseBase = mirrorBase && !useUpstream ? `${mirrorBase}/releases/download` : upstreamReleases;
-  const res = await request(releaseBase);
   // 204 与 404 同义:这个版本没有可下载的平台包。
   if (res.status === 404 || res.status === 204) {
     logger.debug('skipping cua-driver release without a downloadable platform asset', { version, name });
@@ -3215,14 +3166,12 @@ let cachedDriverUpdateCheck: Omit<ComputerDriverUpdateCheck, 'updating'> | null 
 let driverUpdateCheckInFlight: Promise<Omit<ComputerDriverUpdateCheck, 'updating'>> | null = null;
 let driverUpdateInstallInFlight: Promise<ComputerDriverInstallResult> | null = null;
 // 当前更新目标的 asset(name + size),供更新进度采样换算总字节数。
-let upstreamFallbackVersion: string | null = null;
 let cachedDriverReleaseAssets: CuaDriverReleaseAsset[] = [];
 // 上次检查(成功或失败)完成时刻,自动检查节流用。
 let driverUpdateCheckLastFetchAt = 0;
 
 /** 测试隔离用:清空更新检查缓存与 in-flight 状态。 */
 function resetComputerDriverUpdateStateForTests(): void {
-  upstreamFallbackVersion = null;
   cachedDriverUpdateCheck = null;
   driverUpdateCheckInFlight = null;
   driverUpdateInstallInFlight = null;
@@ -3261,7 +3210,7 @@ async function fetchDriverUpdateCheck(
   }
 
   try {
-    const { version: latestVersion, upstream } = await fetchPublishedCuaDriverVersion(fetchImpl);
+    const latestVersion = await fetchPublishedCuaDriverVersion(fetchImpl);
     if (compareSemver(currentVersion, latestVersion) >= 0) {
       cachedDriverReleaseAssets = [];
       return done({ currentVersion, latestVersion, updateAvailable: false });
@@ -3273,7 +3222,7 @@ async function fetchDriverUpdateCheck(
       return done({ currentVersion, latestVersion: null, updateAvailable: false });
     }
 
-    const asset = await probeCuaDriverReleaseAsset(latestVersion, fetchImpl, upstream);
+    const asset = await probeCuaDriverReleaseAsset(latestVersion, fetchImpl);
     // 上游已推进版本号但安装包还没传全(或当前平台没有包):本次不给入口,
     // 下一次检查会重试。latestVersion 保持 null,由 commit 决定旧入口留不留。
     if (!asset) {
@@ -3288,7 +3237,6 @@ async function fetchDriverUpdateCheck(
       return done({ currentVersion, latestVersion: null, updateAvailable: false });
     }
 
-    upstreamFallbackVersion = upstream ? latestVersion : null;
     cachedDriverReleaseAssets = asset.size > 0 ? [asset] : [];
     return done({ currentVersion, latestVersion, updateAvailable: true });
   } catch (err) {

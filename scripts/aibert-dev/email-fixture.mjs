@@ -1,10 +1,10 @@
+import { aibertDevStateDir } from './state-dir.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-const inbox = join(tmpdir(), 'cindy-aibert-platform-dev', 'email-capture');
+const inbox = join(aibertDevStateDir(), 'email-capture');
 const fixtureAddress = /^RCPT TO:<([a-z0-9][a-z0-9_.+-]{0,63}@aibert\.test)>$/i;
 mkdirSync(inbox, { recursive: true, mode: 0o700 });
 

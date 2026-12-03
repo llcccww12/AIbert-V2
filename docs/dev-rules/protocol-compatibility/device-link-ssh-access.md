@@ -2,9 +2,9 @@
 
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件只记录这一项能力的协议约定。
 
-Cindy 云电脑（腾讯云轻量实例）加入主人的设备列表后，主人的其它 Cindy 电脑无需手动操作就能 SSH 进去；
+AIbert 云电脑（腾讯云轻量实例）加入主人的设备列表后，主人的其它 AIbert 电脑无需手动操作就能 SSH 进去；
 其它 macOS / Linux 电脑可在「这台电脑」卡片里打开同一能力。被控端（TARGET）只接受同账号、通过现有远程控制准入
-的电脑各自登记的一把 Cindy 专用 ed25519 公钥。协议定义与双端共用的有效／无效样例在
+的电脑各自登记的一把 AIbert 专用 ed25519 公钥。协议定义与双端共用的有效／无效样例在
 `packages/device-link/src/sshAccess.ts`（`SSH_ACCESS_EXAMPLES`）。
 
 ## invoke `device-link:ssh-access:v1`（控制端 → 被控端）
@@ -57,7 +57,7 @@ announce 仍以签名 push 送达，`device-link:ssh-access:v1` 的请求与回�
   以标记行开头的 `~/.ssh/cindy-owner-authorized-keys.held`。手动公钥不受设备列表约束。
 - 其它电脑：`~/.ssh/authorized_keys` 顶部的标记段，用户自己的字节（含缺失的末尾换行）原样保留；冲突检查的原子写、0600，
   `~/.ssh` 缺失时以 0700 创建；符号链接、非普通文件或损坏的标记段不改写，回 `AUTHORIZED_KEYS_UNSUPPORTED`。
-- 每个 Cindy profile 各写自己的标记段（`# >>> Cindy SSH access <profileKey> >>>`），同机的正式版与开发版、桌面与 Host 互不覆盖。
+- 每个 AIbert profile 各写自己的标记段（`# >>> Cindy SSH access <profileKey> >>>`），同机的正式版与开发版、桌面与 Host 互不覆盖。
 - 共享的 `authorized_keys` 与 `aibert_known_hosts` 写入使用现有跨进程锁保护比较和原子替换；锁忙时不绕过冲突检查。
 - SSH 服务暂时未启动时，被控端每 30 秒仅在本机重探；可用后广播变化。控制端从回包的多个地址并行探测 SSH banner，
   按回包顺序选首个可达地址，仍按固定主机密钥验证真正连接；暂时都不可达时按现有有界重试处理。
@@ -68,8 +68,8 @@ announce 仍以签名 push 送达，`device-link:ssh-access:v1` 的请求与回�
 
 ## 控制端的主机与别名（决定 6、8 与 2026-11-28 补充）
 
-- 每台被控设备在 `~/.ssh/cindy.conf` 里有一个 Cindy 管理的 Host 块，它的别名同时是终端里的 `ssh <别名>` 和「SSH 远程主机」
-  的 hostId。主机密钥固定在 `HostKeyAlias cindy-device-<设备 id>` 下（`~/.ssh/aibert_known_hosts` 与 Cindy 自己的
+- 每台被控设备在 `~/.ssh/cindy.conf` 里有一个 AIbert 管理的 Host 块，它的别名同时是终端里的 `ssh <别名>` 和「SSH 远程主机」
+  的 hostId。主机密钥固定在 `HostKeyAlias cindy-device-<设备 id>` 下（`~/.ssh/aibert_known_hosts` 与 AIbert 自己的
   host-key store），与别名无关。
 - 别名跟着设备名走：按 `deviceAliasSlug` 生成 `cindy-<名字>`；名字没有 ASCII 字母数字，或这个别名已被其它主机占用时，
   按 `chooseDeviceAlias` 改用设备 id 前缀（仍被占用再加长、再加编号）。设备在设备列表里改名后（目录、presence 或启动时的

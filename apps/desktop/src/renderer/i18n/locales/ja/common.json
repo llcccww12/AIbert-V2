@@ -1992,7 +1992,7 @@
         "unlockSubmit": "アンロック",
         "generateTitle": "新しい SSH 鍵を生成",
         "nameLabel": "名前(省略可)",
-        "nameHint": "~/.ssh/<name> に保存。デフォルトは \"cindy\"、衝突時は -1 / -2 … を付与。",
+        "nameHint": "~/.ssh/<name> に保存。デフォルトは \"aibert\"、衝突時は -1 / -2 … を付与。",
         "encryptLabel": "passphrase で暗号化する(推奨)",
         "encryptHint": "passphrase は今一度だけ入力し、ssh-add が復号した鍵をシステム ssh-agent にキャッシュします。macOS では Keychain にも保存されるため再起動後も自動復帰します。",
         "passLabel": "Passphrase",
@@ -2786,7 +2786,7 @@
       "linuxUpdates": {
         "title": "Linux のインストールと更新",
         "description": "Ubuntu はシステムの .deb パッケージを使用します。Arch Linux と Omarchy は、同じ検証済み .deb の内容をユーザーディレクトリにインストールします。Debian のパッケージマネージャーは不要です。",
-        "item1": "Ubuntu：sudo apt install ./cindy-<version>-<arch>.deb を実行します。Arch/Omarchy：docs/linux.md のユーザーインストール手順に従ってください。",
+        "item1": "Ubuntu：sudo apt install ./aibert-<version>-<arch>.deb を実行します。Arch/Omarchy：docs/linux.md のユーザーインストール手順に従ってください。",
         "item2": "更新時、システムの .deb インストールは認証を要求します。ユーザーインストールはシステムパスワードなしでバージョンを切り替えます。それ以外は対応するパッケージマネージャーで更新してください。",
         "item3": "Linux x64 と arm64 は Beta チャネルに対応しています。ユーザーインストールはアイドル時に更新を自動でインストールできます。パスワードなしの認証を設定したシステム .deb インストールもアイドル時に更新を自動でインストールできます。それ以外のシステム .deb インストールでは、再起動を選択したときのみ更新が適用されます。"
       },
@@ -8849,13 +8849,13 @@
         "action": "再インストール",
         "actionAria": "プラグイン「{{name}}」を再インストール",
         "noticeTitle": "インストールの復旧が必要",
-        "bodyLegacy": "このプラグインの完全なインストール記録を AIbert が検証できないため、実行を停止しています。元のマーケット版を再インストールするか、対応する .cindy パッケージをもう一度選択してください。",
-        "bodyInvalid": "このプラグインのインストール検証記録が破損しているため、実行を停止しています。元のマーケット版を再インストールするか、対応する .cindy パッケージをもう一度選択してください。",
+        "bodyLegacy": "このプラグインの完全なインストール記録を AIbert が検証できないため、実行を停止しています。元のマーケット版を再インストールするか、対応する .aibert パッケージをもう一度選択してください。",
+        "bodyInvalid": "このプラグインのインストール検証記録が破損しているため、実行を停止しています。元のマーケット版を再インストールするか、対応する .aibert パッケージをもう一度選択してください。",
         "bodyBuiltinRestart": "この内蔵プラグインのインストール検証記録に問題が発生しました。AIbert を再起動すると自動的に復旧します。他の操作は不要です。"
       },
       "install": "ファイルからインストール…",
       "empty": "まだプラグインがインストールされていません",
-      "emptyHint": "マーケットからインストールするか、上のメニューから .cindy ファイルを読み込めます",
+      "emptyHint": "マーケットからインストールするか、上のメニューから .aibert ファイルを読み込めます",
       "legacyRecovery": {
         "title": "旧バージョンのプラグインを復元できます",
         "deferred": "{{count}} 個の旧プラグインディレクトリを検出しました。他のインスタンスが使用中の可能性があるため、復元を保留しました。",
@@ -8913,7 +8913,7 @@
         "uninstalled": "「{{name}}」をアンインストールしました",
         "updated": "「{{name}}」を v{{version}} に更新しました",
         "reapproved": "「{{name}}」を復元しました",
-        "exported": "「{{name}}」の .cindy ファイルを書き出しました",
+        "exported": "「{{name}}」の .aibert ファイルを書き出しました",
         "exportFailed": "「{{name}}」を書き出せませんでした。もう一度お試しください",
         "projectDisabled": "「{{name}}」をこのプロジェクトで無効にしました",
         "projectEnabled": "「{{name}}」はこのプロジェクトでグローバル設定に従います"
@@ -8961,7 +8961,7 @@
         "originMarket": "{{appName}} プラグインマーケットから",
         "originCustomMarket": "カスタムマーケット「{{name}}」から",
         "originCustomMarketUnnamed": "カスタムマーケットから",
-        "originLocalFile": "ローカルの .cindy ファイルから",
+        "originLocalFile": "ローカルの .aibert ファイルから",
         "originForge": "ローカルで開発したプラグイン",
         "initiatedByAgent": "Agent からのリクエスト · {{origin}}",
         "confirmInstall": "インストール",
@@ -9313,14 +9313,14 @@
         "confirmCancel": "キャンセル"
       },
       "errors": {
-        "fileInvalid": "有効な .cindy プラグインファイルではありません",
+        "fileInvalid": "有効な .aibert プラグインファイルではありません",
         "hostUnsupported": "この AIbert バージョンでは、プラグインのマニフェスト形式を読み取れません。",
         "reinstallCleanupPending": "前回のプラグインのアンインストールが完了していません。しばらくしてから再度インストールしてください。",
         "reinstallStartupCleanupPending": "前回のプラグインのアンインストールが完了していません。次回の起動時に AIbert がクリーンアップを再開します。完了後にプラグインを再インストールできます。",
         "alreadyInstalled": "このプラグインは既にインストールされています",
         "commandConflict": "コマンドがインストール済みのプラグインと重複しています。先に相手をアンインストールするか、コマンド名を変更してください。",
         "idReserved": "{{reservedGhostIdPrefixes}} は公式プラグイン用の予約済みプレフィックスです。ドラッグ、ファイル選択、カスタムプラグインマーケットからはインストールできません。対応する公式プラグインは AIbert プラグインマーケットからインストールしてください",
-        "brokerManualInstallNotAuthorized": "ローカルでインストールした .cindy は認可 broker を使用できません。組織のプラグインマーケットからインストールしてください。",
+        "brokerManualInstallNotAuthorized": "ローカルでインストールした .aibert は認可 broker を使用できません。組織のプラグインマーケットからインストールしてください。",
         "brokerRedirectPortRequired": "このプラグインは認可 broker を宣言していますが、同じ OAuth 設定に redirectPort がありません。認可の最後の転送先をローカルの待受ポートに戻せるよう、作者にこのフィールドの追加を依頼してください。",
         "sourceMissing": "選択したファイルが見つかりません",
         "generic": "操作に失敗しました。もう一度お試しください",
@@ -9382,7 +9382,7 @@
         "infoPackageSize": "パッケージサイズ",
         "infoPackageSizeWithVersion": "{{size}}（{{version}}）",
         "updateTitle": "バージョン更新",
-        "updateDesc": "新しい .cindy ファイルを選んでその場で置き換えます。有効状態とパネル位置は保持されます。",
+        "updateDesc": "新しい .aibert ファイルを選んでその場で置き換えます。有効状態とパネル位置は保持されます。",
         "errandPrefs": {
           "title": "モデルとタスク",
           "desc": "このプラグインのクイック回答と、プラグインが作成するタスクに使うモデルです。既定ではシステムの補助モデルに従い、新規タスクは呼び出し元タスクのモデルを使います。",
@@ -9428,8 +9428,8 @@
         "disabledLabel": "無効",
         "useDisabled": "使用する前にプラグインを有効にしてください",
         "moreActions": "その他のプラグイン操作",
-        "updateFromFile": ".cindy ファイルから更新…",
-        "exportPackage": ".cindy ファイルを書き出す…",
+        "updateFromFile": ".aibert ファイルから更新…",
+        "exportPackage": ".aibert ファイルを書き出す…",
         "exportFileType": "AIbert プラグイン",
         "settingsTitle": "{{name}} の設定",
         "settingsUnavailableUntilRestore": "この設定を再び使用するには、プラグインを復元してください。",
@@ -10347,10 +10347,10 @@
       "stepLinuxKeyring": "デスクトップのキーリングのロックを解除し、シークレットストレージサービスが動作していることを確認してください。",
       "stepRestartMac": "AIbert のメニューから終了（⌘Q）し、開き直してください。ウィンドウを閉じるだけでは終了しません。",
       "stepRestart": "AIbert のメニューまたはシステムトレイから終了し、開き直してください。ウィンドウを閉じるだけではバックグラウンドで動作し続ける場合があります。",
-      "stepSupport": "完全に終了しても回復しない場合は、OS、AIbert のバージョン、下のエラーコードを feedback@cindy.app にお知らせください。ログは公開せず、サポート担当者にのみ共有してください。",
+      "stepSupport": "請求や技術サポートについては、AIbert 管理者にお問い合わせください。",
       "preserveData": "保存済みの認証情報やキーチェーン項目は削除しないでください。他の接続済みアカウントも利用できなくなる場合があります。",
       "openLogs": "ログフォルダーを開く",
-      "logsFailed": "ログフォルダーを開けませんでした。再試行するか、エラーコードを feedback@cindy.app に送ってください。",
+      "logsFailed": "請求や技術サポートについては、AIbert 管理者にお問い合わせください。",
       "confirm": "ヘルプを閉じる"
     },
     "recheck": "ログインを再試行"
@@ -10445,7 +10445,7 @@
       "reasons": {
         "HOST_ACCOUNT_MISMATCH": {
           "body": "このデータは、AIbert バックグラウンドサービスに保存されているログインとは別のアカウントのものです。",
-          "action": "元のアカウントで cindy-host login を実行し、AIbert バックグラウンドサービスを再起動してから、AIbert を開き直してください。"
+          "action": "元のアカウントで aibert-host login を実行し、AIbert バックグラウンドサービスを再起動してから、AIbert を開き直してください。"
         },
         "HOST_DATABASE_LOCKED": {
           "body": "別の AIbert アプリがこのデータを使用しています。",
@@ -10453,7 +10453,7 @@
         },
         "HOST_DATABASE_UNAVAILABLE": {
           "body": "このアカウントのデータを開けません。",
-          "action": "最近より新しいバージョンの AIbert を使った場合は、まずこのコンピュータの AIbert を最新バージョンに更新し、AIbert バックグラウンドサービスを再起動してから、AIbert を開き直してください。そうでない場合は、cindy-host status を実行して原因を確認してください。"
+          "action": "最近より新しいバージョンの AIbert を使った場合は、まずこのコンピュータの AIbert を最新バージョンに更新し、AIbert バックグラウンドサービスを再起動してから、AIbert を開き直してください。そうでない場合は、aibert-host status を実行して原因を確認してください。"
         },
         "HOST_SIGN_IN_SERVICE_UNREACHABLE": {
           "body": "AIbert バックグラウンドサービスの起動時にログインサービスに接続できませんでした。",
@@ -10461,7 +10461,7 @@
         },
         "HOST_START_FAILED": {
           "body": "AIbert バックグラウンドサービスの起動中にエラーが発生しました。",
-          "action": "AIbert バックグラウンドサービスを再起動してから、AIbert を開き直してください。それでもエラーになる場合は、cindy-host status を実行して原因を確認してください。"
+          "action": "AIbert バックグラウンドサービスを再起動してから、AIbert を開き直してください。それでもエラーになる場合は、aibert-host status を実行して原因を確認してください。"
         }
       }
     },
@@ -10523,7 +10523,7 @@
       "unknownWait": "サーバーから待機時間が指定されていません。認証コードを続けて取得せず、しばらくお待ちください。",
       "intro": "ログインサービスがリクエストを一時的に制限しています。パソコンの認証情報ストレージの問題とは異なります。",
       "guidance": "しばらく待ってから認証コードを取得してください。再起動、再インストール、ネットワークの変更で制限が解除されるとは限りません。",
-      "support": "待ってもログインできない場合は、OS、AIbert のバージョン、発生時刻、下のエラーコードとログを feedback@cindy.app に非公開で送ってください。ログを公開しないでください。"
+      "support": "請求や技術サポートについては、AIbert 管理者にお問い合わせください。"
     },
     "signup": {
       "title": "AIbert アカウントがありません",
@@ -12517,7 +12517,7 @@
         "loadEarlierFailed": "以前のメッセージを読み込めませんでした。もう一度お試しください",
         "emptyTitle": "このグループにはまだメッセージがありません",
         "emptyDescription": "話しかけると仲間たちが会話を続けます。@ で仲間を指名すると、その仲間だけが返信します。",
-        "emptyDescriptionWithAssistant": "@Cindy に話しかけたり、右上の招待メニューから友だちを招待したり、仲間を追加したりできます。",
+        "emptyDescriptionWithAssistant": "@AIbert に話しかけたり、右上の招待メニューから友だちを招待したり、仲間を追加したりできます。",
         "emptyDescriptionInvite": "右上の招待メニューから友だちを招待したり、仲間を追加したりできます。",
         "roundEnded": "仲間たちの発言が終わりました",
         "stepTag": "ステップ {{count}}",
@@ -12660,6 +12660,28 @@
         "allHumansMentionForbidden": "@全員 を使用できるのはグループ所有者と管理者のみです。",
         "turnAlreadyStarted": "この仲間はすでに実行を開始しているため、スキップできません"
       },
+      "materials": {
+        "title": "プロジェクト資料",
+        "hint": "グループで共有する記録と決定事項",
+        "emptyOwner": "資料を追加するか、グループチャットから下書きを作成できます。",
+        "empty": "このグループにはまだ資料がありません。",
+        "more": "資料をさらに読み込む",
+        "back": "資料一覧に戻る",
+        "add": "資料を追加",
+        "draft": "チャットから下書きを作成",
+        "edit": "資料を編集",
+        "remove": "資料を削除",
+        "save": "資料を保存",
+        "removeTitle": "この資料を削除しますか？",
+        "removeHint": "この資料はグループのプロジェクト資料から削除されます。",
+        "loading": "資料を読み込んでいます…",
+        "listError": "プロジェクト資料を読み込めませんでした。",
+        "getError": "この資料を開けませんでした。",
+        "saveError": "資料を保存できませんでした。",
+        "deleteError": "資料を削除できませんでした。",
+        "draftError": "チャットから資料の下書きを作成できませんでした。",
+        "conflict": "この資料は更新されました。開き直してからもう一度お試しください。"
+      },
       "organizer": "まとめ役",
       "plan": {
         "intro_one": "この件は {{count}} ステップに分けて、次のように分担します:",
@@ -12739,11 +12761,11 @@
         "actingFor": "{{name}} · {{person}} の代わり",
         "checkout": {
           "preparing": "（AIbert）このグループのプロジェクト {{repo}} をこのコンピュータの現在のフォルダにダウンロードしています。数分で完了します。完了までフォルダは空の場合があります。会話だけならすぐに答え、コードが必要な作業はプロジェクトのファイルが揃ってから行ってください。",
-          "gitMissing": "（AIbert）このグループのプロジェクト {{repo}} はまだこのコンピュータにありません：git がインストールされていません。{{guide}}インストール後にもう一度 @Cindy すると、AIbert がプロジェクトをダウンロードしてその中で作業します。",
-          "signInOpened": "（AIbert）このグループのプロジェクト {{repo}} はまだこのコンピュータにありません：先に GitHub アカウントを接続してください。AIbert がこのコンピュータで GitHub のサインインを開きました。サインイン後にもう一度 @Cindy すると、プロジェクトを自動でダウンロードします。",
-          "signIn": "（AIbert）このグループのプロジェクト {{repo}} はまだこのコンピュータにありません：先に GitHub アカウントを接続してください。このコンピュータの AIbert で GitHub にサインインしてから、もう一度 @Cindy してください。",
-          "unavailable": "（AIbert）このグループのプロジェクト {{repo}} をこのコンピュータにダウンロードできませんでした：GitHub アカウントにこのリポジトリの権限がないか、ネットワークに接続できません。GitHub でリポジトリを開けることを確認してから、もう一度 @Cindy してください。",
-          "accessRequired": "（AIbert）このグループのプロジェクト {{repo}} をこのコンピュータにダウンロードできませんでした：このコンピュータの git はまだ {{host}} にアクセスできません。このコンピュータで一度 git でこのリポジトリをクローンする（またはアクセストークンを設定する）と、もう一度 @Cindy してください。",
+          "gitMissing": "（AIbert）このグループのプロジェクト {{repo}} はまだこのコンピュータにありません：git がインストールされていません。{{guide}}インストール後にもう一度 @AIbert すると、AIbert がプロジェクトをダウンロードしてその中で作業します。",
+          "signInOpened": "（AIbert）このグループのプロジェクト {{repo}} はまだこのコンピュータにありません：先に GitHub アカウントを接続してください。AIbert がこのコンピュータで GitHub のサインインを開きました。サインイン後にもう一度 @AIbert すると、プロジェクトを自動でダウンロードします。",
+          "signIn": "（AIbert）このグループのプロジェクト {{repo}} はまだこのコンピュータにありません：先に GitHub アカウントを接続してください。このコンピュータの AIbert で GitHub にサインインしてから、もう一度 @AIbert してください。",
+          "unavailable": "（AIbert）このグループのプロジェクト {{repo}} をこのコンピュータにダウンロードできませんでした：GitHub アカウントにこのリポジトリの権限がないか、ネットワークに接続できません。GitHub でリポジトリを開けることを確認してから、もう一度 @AIbert してください。",
+          "accessRequired": "（AIbert）このグループのプロジェクト {{repo}} をこのコンピュータにダウンロードできませんでした：このコンピュータの git はまだ {{host}} にアクセスできません。このコンピュータで一度 git でこのリポジトリをクローンする（またはアクセストークンを設定する）と、もう一度 @AIbert してください。",
           "installGit": {
             "darwin": "「ターミナル」で xcode-select --install を実行し、案内に従ってインストールしてください。",
             "win32": "https://git-scm.com/download/win から Git をダウンロードし、既定の設定でインストールしてください。",
@@ -13130,6 +13152,7 @@
         "description": "サインイン情報、パスワード、確認コードなど本人の入力が必要なとき、この仲間がいずれかのデバイスでの入力を依頼できます。入力した内容が仲間に渡ることはありません。"
       },
       "intro": "この仲間が使えるスキル、ツール、MCP を選びます。次のメッセージから反映されます。",
+      "projectIntro": "この仲間が学んだスキルと、現在の実行環境で提供されるスキル、ツール、MCP サーバーを確認できます。",
       "alwaysOn": "常にオン",
       "core": {
         "group": "コアスキル",
@@ -16026,7 +16049,7 @@
       "statBranchesLabel": "ローカルブランチ",
       "statWorktreesLabel": "隔離コピー (worktree)",
       "statCount": "{{count}} 件",
-      "statCindyBranches": "cindy/* 履歴 {{count}} 件を含む",
+      "statCindyBranches": "履歴 {{count}} 件を含む",
       "statActiveProtected": "アクティブ {{count}} 件（自動保護）",
       "statIdleOnly": "未使用 {{count}} 件を確認可能",
       "statIdleAndFailed": "未使用 {{idle}} 件・保留 {{failed}} 件",
@@ -16040,7 +16063,7 @@
       "snoozedToast": "赤ドット通知を 7 日間オフにしました（メニューからいつでも整理できます）",
       "agentPromptFilled": "読み取り専用の棚卸し指示を入力欄にセットしました（自動削除はしません）。Enter で開始できます。",
       "promptIntro": "まず【読み取り専用】でこのリポジトリのローカルブランチと git worktree を棚卸ししてください（第 1 段階では削除・reset・checkout・fetch/prune・全ブランチ diff/cherry を実行しないでください）：",
-      "promptFocusMerged": "マージ済みのローカルおよび cindy/* ブランチ（Squash Merge を含む：GitHub プラグインの GraphQL バッチ照会を優先し、同名一致ではなくローカル HEAD SHA がマージ済み PR の headRefOid と一致または祖先であることを必ず検証）",
+      "promptFocusMerged": "マージ済みのローカルおよび ブランチ（Squash Merge を含む：GitHub プラグインの GraphQL バッチ照会を優先し、同名一致ではなくローカル HEAD SHA がマージ済み PR の headRefOid と一致または祖先であることを必ず検証）",
       "promptFocusWorktrees": "未使用の worktree（整理候補のみ軽量に容量見積もりし、メインリポジトリへの再帰 du は禁止。macOS APFS の node_modules 共有ブロックと実ビルド成果物を区別）",
       "promptFocusUnpushed": "未プッシュコミット・未コミット変更・git stash が残っている確認対象",
       "promptStepFocus": "1. 重点確認：{{focus}}。",
@@ -19121,7 +19144,7 @@
       },
       "cell": {
         "tag": "プロジェクト",
-        "tooltip": ".cindy/automations/schedules.json によって管理されているため、UI では編集できません"
+        "tooltip": ".aibert/automations/schedules.json によって管理されているため、UI では編集できません"
       }
     },
     "button": {
@@ -19169,7 +19192,7 @@
       "removeProject": {
         "menu": "プロジェクトから削除",
         "confirmTitle": "プロジェクト自動化から削除しますか？",
-        "confirmDescription": ".cindy/automations/schedules.json から \"{{name}}\" を削除します。commit 後はすべての共同作業者に影響します。",
+        "confirmDescription": ".aibert/automations/schedules.json から \"{{name}}\" を削除します。commit 後はすべての共同作業者に影響します。",
         "confirm": "削除",
         "demote": "削除して個人用コピーを保持",
         "demoteSuccess": "プロジェクトから削除し、個人用として保持しました"
@@ -20298,9 +20321,9 @@
       "descriptionRevealPath": "このパスは許可後にのみ現在の Agent へ返され、会話履歴に入ります。ペアリング済みデバイスにも同期される場合があります。この操作によってプラグインへファイルの読み取り権限が付与されることはありません。",
       "descriptionFsWrite": "このプラグインは現在のセッションの作業ディレクトリに以下のファイルを書き込もうとしています。許可すると、このセッション中は同じディレクトリへの書き込みは再確認されません。",
       "descriptionWorkspace": "このフォルダは現在のセッションの作業ディレクトリの外にあります。許可すると、AIbert がこのフォルダを作業ディレクトリとする空のセッションをサイドバーに作成します(既にセッションがある場合は再利用)。中のファイルは読み取りません。",
-      "descriptionForgeSource": "以下のディレクトリは現在のセッションの作業ディレクトリの外にあります。許可すると、Forge がそこでプラグインをパックまたは雛形生成します（.cindy 成果物または雛形ファイルを書き込みます）。",
+      "descriptionForgeSource": "以下のディレクトリは現在のセッションの作業ディレクトリの外にあります。許可すると、Forge がそこでプラグインをパックまたは雛形生成します（.aibert 成果物または雛形ファイルを書き込みます）。",
       "descriptionForgeScaffold": "以下のディレクトリは現在のセッションの作業ディレクトリの外にあります。許可すると、Forge がそこにプラグインの雛形を生成します。",
-      "descriptionForgePack": "以下のディレクトリは現在のセッションの作業ディレクトリの外にあります。許可すると、Forge がそこでプラグインをパックし、.cindy 成果物を書き込みます。",
+      "descriptionForgePack": "以下のディレクトリは現在のセッションの作業ディレクトリの外にあります。許可すると、Forge がそこでプラグインをパックし、.aibert 成果物を書き込みます。",
       "descriptionForgeInstall": "以下のディレクトリは現在のセッションの作業ディレクトリの外にあります。許可すると、Forge がこのプラグインをパックし、このコンピュータにインストールして有効化します。",
       "descriptionOutsideWorkdir": "以下のパスは現在のセッションの作業ディレクトリの外にあります。許可すると、現在のツールがそこを読み書きできます。",
       "descriptionOutsideRead": "以下のパスは現在のセッションの作業ディレクトリの外にあります。許可すると、現在のツールがそこを読み取れます。",
@@ -21760,6 +21783,7 @@
     "sidebar": "残高とプラン",
     "settings": {
       "title": "使用量と請求",
+      "privateSupportHint": "請求や技術サポートについては、AIbert 管理者にお問い合わせください。",
       "supportHint": "お困りの際は、{{email}} までお問い合わせください。",
       "subscriptionCard": {
         "title": "現在のプラン",

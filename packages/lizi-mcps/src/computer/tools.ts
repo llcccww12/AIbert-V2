@@ -312,7 +312,7 @@ const COMPUTER_TOOL_DEFINITIONS: readonly ComputerToolDef[] = [
   {
     name: 'set_value',
     description:
-      'Set a text field value through accessibility, without focus or keystrokes. Preferred for Electron/browser/web-content text fields (verified on Cindy\'s own composer: the field updates and its send button enables) and for minimized/background fields. Requires element_token from the latest get_window_state (query:"AXTextArea" or "AXTextField" finds it). Replaces the whole value; confirm with observe:{}.',
+      'Set a text field value through accessibility, without focus or keystrokes. Preferred for Electron/browser/web-content text fields (verified on AIbert\'s own composer: the field updates and its send button enables) and for minimized/background fields. Requires element_token from the latest get_window_state (query:"AXTextArea" or "AXTextField" finds it). Replaces the whole value; confirm with observe:{}.',
     inputShape: {
       pid: z.number().int().positive(),
       window_id: z.number().int().nonnegative(),

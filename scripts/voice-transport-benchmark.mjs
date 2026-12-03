@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Direct-network, unauthenticated probe. No ASR allocation, audio, or app launch.
-// Usage: node scripts/voice-transport-benchmark.mjs wss://voice.cindy.app/api/voice/asr
+// Usage: node scripts/voice-transport-benchmark.mjs "$AIBERT_VOICE_ASR_URL"
 import https from "node:https";
 import WebSocket from "ws";
 

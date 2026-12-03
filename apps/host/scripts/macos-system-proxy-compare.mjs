@@ -52,7 +52,7 @@ function formatReport(report) {
 }
 
 if (process.platform !== 'darwin' || process.env.GITHUB_ACTIONS !== 'true'
-  || process.env.RUNNER_ENVIRONMENT !== 'github-hosted' || process.env.CINDY_SYSTEM_PROXY_COMPARE !== '1') {
+  || process.env.RUNNER_ENVIRONMENT !== 'github-hosted' || process.env.AIBERT_SYSTEM_PROXY_COMPARE !== '1') {
   console.error('Refusing to run: this script changes the system proxy settings and runs only in the macOS '
     + 'system proxy comparison workflow on a GitHub-hosted runner.');
   process.exit(2);

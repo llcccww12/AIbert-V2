@@ -98,7 +98,7 @@ async function main() {
             signal: AbortSignal.timeout(15_000),
             headers: {
               accept: "application/json",
-              "user-agent": "cindy-pi-catalog-sync",
+              "user-agent": "aibert-pi-catalog-sync",
             },
           },
         );

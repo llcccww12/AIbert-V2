@@ -55,7 +55,7 @@ Agent 新建普通独立任务（`send_to_session` create；伙伴专用的 `sta
 
 ## 仓库自动任务导入（2026-11-01）
 
-从 `.cindy/automations/schedules.json` 发现的新配置或变更先展示，用户确认当前文件内容后才应用。
+从 `.aibert/automations/schedules.json` 发现的新配置或变更先展示，用户确认当前文件内容后才应用。
 启动扫描、手动重新加载均遵守这个边界；文件缺失或损坏不自动删除已保存的自动任务。
 界面主动保存只应用正在编辑的一条，不顺带导入其他配置；Agent 通过定时任务工具创建、修改
 仍沿用现有权限流程，不因这项导入确认增加限制。已保存的自动任务继续按保存内容运行，
@@ -83,7 +83,7 @@ Agent 新建普通独立任务（`send_to_session` create；伙伴专用的 `sta
 
 ## 现状台账
 
-设置导航：需要用户操作 Cindy 内部设置时，使用 `get_settings_link` 返回的入口，
+设置导航：需要用户操作 AIbert 内部设置时，使用 `get_settings_link` 返回的入口，
 不只给菜单路径；链接绑定任务电脑，当前工具只生成本机任务电脑的目标。
 页面取自真实设置页目录，具体项目可通过 `query` 搜索；不为未安装的服务编造入口。
 手机及异机走已授权的远程画面，旧版本及无桌面 Host 明确不可用。
@@ -92,9 +92,9 @@ Agent 新建普通独立任务（`send_to_session` create；伙伴专用的 `sta
 协议与兼容边界见 [设置入口](../dev-rules/protocol-compatibility/settings-navigation.md)。
 
 
-Cindy 应用更新（2026-11-11）：`list_tools({query:"更新 Cindy"})`（含中英文更新／升级说法）
+AIbert 应用更新（2026-11-11）：`list_tools({query:"更新 Cindy"})`（含中英文更新／升级说法）
 可发现 `application.update`，详情列出当前任务实际可用的检查与安装操作。安装仍由本机宿主
-确认并执行；没有安装工具时明确列为缺失，并提示在运行 Cindy 的电脑上使用设置中的
+确认并执行；没有安装工具时明确列为缺失，并提示在运行 AIbert 的电脑上使用设置中的
 “检查更新”。步骤与不可用时的处理写在工具说明及回执，不再占用所有任务的 system prompt。
 
 工具搜索按词匹配（2026-11-28）：`list_tools({query})` 把请求拆成词再比对能力的名称、别名、
@@ -122,7 +122,7 @@ Cindy 应用更新（2026-11-11）：`list_tools({query:"更新 Cindy"})`（含�
 | 任务     | 列出、搜索、读聊天记录、发现电脑；技术消息通过 `get_chat_history.roles` 显式选择，插件 `history` 组共用分页与存储结果限制（作者示例见随包 `plugin-history-and-http.md`） | 有 | 有 |
 | 工具执行过程 | 插件 `subscribe.topics:['tool-execution']` 异步旁听实际 AgentEvent 的工具输入、结果、错误与子任务更新；无订阅不投影，原 message/activity 主题保持 | 有（整体安装授予，原有有界缓冲与 seq/dropped；未进入共享流的引擎原生中间帧不承诺） | 仅执行 Host 实际收到的事件，不主动订阅另一台电脑 |
 | 任务与伙伴 | `list_sessions` 返回隐藏状态；`list_teammates` 分页枚举含隐藏、暂停、归档的伙伴，传 `teammate_id` 分页读取已保存的任务关系（默认100、最多1000） | 有（history 组，普通任务与插件共用） | 有（同账号历史查询；旧端不支持时明确返回未覆盖） |
-| 任务附件 | `read_session_attachment` 只读已有宿主授权的 Cindy 媒体与 grant / deposit / handoff 引用，分块字节与 SHA-256；历史 JSON 文件路径不构成授权，返回 `UNSUPPORTED_CAPABILITY`，不返回宿主路径 | 有（history 组，受上述限制） | 暂不支持，返回 `UNSUPPORTED_CAPABILITY` |
+| 任务附件 | `read_session_attachment` 只读已有宿主授权的 AIbert 媒体与 grant / deposit / handoff 引用，分块字节与 SHA-256；历史 JSON 文件路径不构成授权，返回 `UNSUPPORTED_CAPABILITY`，不返回宿主路径 | 有（history 组，受上述限制） | 暂不支持，返回 `UNSUPPORTED_CAPABILITY` |
 | 任务包 | `export_session` 原生 `.cshare` 导出、`import_session` 原生任务包导入；插件按安装授权调用，Agent 运行时遵循自身权限流程；Agent 导出存到用户在「设置 → 存储空间」用原生选择器设定的导出位置（宿主命名、不覆盖同名文件、导出到私有临时目录后再落盘；位置失效返回 `EXPORT_DIRECTORY_UNAVAILABLE`，不改弹窗），未设定时由用户在原生保存对话框中选择位置，再返回最终路径，不接受 `output_path`。导入用本机路径，插件用本实例 handoff；加密或需要目录时交原生向导，`awaiting_user` 不算导入完成 | 有（history / control 组；复用原生服务，默认不覆盖） | 暂不支持；沿用已有跨电脑迁移链 |
 | 任务     | 获取可直接引用的任务链接（列表、搜索、聊天记录、摘要与 `send_to_session` 回执返回 `sessionUrl`） | 有 | 有（链接携带所属电脑；旧远端查询结果由调用端补齐） |
 | 任务     | 读摘要（状态、最后的要求与回答、模型路线与供应电脑 `provider_device_id`/脱敏设备名、最近路由切换归因 `last_route_change`、`runtime_generation`、PR、排队数与队列暂停态）     | 有   | 有（2026-10-17；2026-11-28 补充 `provider_device_id`、`source_kind`、`provider_device_name`（分享来源固定 `null`）、`last_route_change`、`runtime_generation`（均复用既有 `local-db:sessions:get`）与 `queued_count`／`queue_paused`（复用既有 `maker:input:get-projection` 的轻量摘要响应；旧端可返回完整投影）；共享任务不暴露宿主来源、切换历史与队列暂停态） |
@@ -144,7 +144,7 @@ Cindy 应用更新（2026-11-11）：`list_tools({query:"更新 Cindy"})`（含�
 | 跟进收到的共享任务 | 在自己的任务里用复制的链接读取运行状态，查看最近或更早的记录（`get_shared_task_progress`） | 有（使用当前账号的单任务访客权限） | 从手机或另一台电脑发起时，由运行该任务的 Desktop 使用其已有共享连接读取。退出或撤权后，后续查询显示访问失败。 |
 | 给收到的共享任务发消息 | `send_to_session` 的 `target_session_id` 传完整复制任务链接或共享引用；仅发送显式 `message`，保留原任务执行配置 | 有（当前账号已加入的访客权限；需原 Host 支持可靠输入回执） | 复用官方共享任务连接，不转成房主设备的同账号远控。返回 `delivery_id`；带原 ID 再调用只对账，结果不明不重发。 |
 | 任务     | 改名、移动、标签                                            | 有   | 无               |
-| 任务     | 给当前任务新建 Cindy 托管 worktree（默认最新远端默认分支，拉取失败时返回 `base_fetched: false` 与提示；可指定基线分支 `base_ref`，点名远端分支时先拉取这一条分支；绑定当前任务，随归档回收；不搬任务、不重启） | 有（`create_task_worktree`，2026-10-31；基线分支 2026-11-10；拉取失败提示 2026-11-21；远端基线先拉取 2026-11-28） | 无 |
+| 任务     | 给当前任务新建 AIbert 托管 worktree（默认最新远端默认分支，拉取失败时返回 `base_fetched: false` 与提示；可指定基线分支 `base_ref`，点名远端分支时先拉取这一条分支；绑定当前任务，随归档回收；不搬任务、不重启） | 有（`create_task_worktree`，2026-10-31；基线分支 2026-11-10；拉取失败提示 2026-11-21；远端基线先拉取 2026-11-28） | 无 |
 | 任务     | 新建任务时为它建独立 worktree 并指定基线（`send_to_session` create 的 `use_worktree` + `base_ref`，写法与 `create_task_worktree` 相同；省略时跟随来源任务所在 worktree 的分支，否则为远端默认分支）。回执返回实际基线 `worktree_base_ref`，远端基线没能拉取时带 `worktree_base_fetched: false` 与提示 | 有（2026-11-28；基线解析不了返回 `WORKTREE_UNAVAILABLE`，没开 `use_worktree` 返回 `INVALID_ARGS`，都不创建任务、不回退默认分支） | 有（2026-11-28，基线在任务所在电脑解析与拉取；经 `ordinaryCreateBaseRef: 1` 协商，目标电脑版本不支持时返回 `REMOTE_UNSUPPORTED`、不创建任务） |
 | 任务     | 新建任务后核对模型由哪台电脑提供（`send_to_session` create 回执的 `provider_device_id`，`local` 为任务所在电脑自己；是另一台电脑时 `provider_note` 说明是继承来源任务还是调用方点名） | 有（2026-11-28；SSH 任务不适用，不返回） | 有（2026-11-28；目标电脑版本较旧不回报时不返回该字段，`provider_note` 说明位置未知，不当作目标电脑自己的供应商） |
 | 任务     | 看输入队列；编辑 / 撤回 / 调序 / 插话待发消息；任务调用方沿原消息归属，声明 control 的插件可查看、撤回、调序、插话所有来源，编辑范围与任务界面一致，消费中与已消费项不可撤回 | 有（共用唯一队列；插件编辑标明实际插件来源，不沿用原文授权） | 有（2026-11-28：`deviceId::sessionId`，经 `maker:session:handoff` 的 `sessionControlVersion: 1`；按服务端认证的 `deviceId::callerSessionId` 或插件身份核验归属，`update` 重新签发并绑定跨电脑行动回执，结果不明报 `REMOTE_RESULT_UNKNOWN` 不重发） |
@@ -177,7 +177,7 @@ Cindy 应用更新（2026-11-11）：`list_tools({query:"更新 Cindy"})`（含�
 | 伙伴     | 发现伙伴（普通任务与伙伴任务均可用 `list_agents`，返回各伙伴主对话 `session_id`，另一台电脑上为 `deviceId::sessionId`），用 `send_to_session` 给它发消息；V1 的 `send_to_agent` / `check_agent_message` 已于 2026-11-08 移除 | 有   | 有               |
 | 伙伴     | 自身关联项目：列出、添加与移除（原有文件工具按需读资料） | 有 | 无（远程设置界面可管理） |
 | 伙伴     | 资料、能力（待办与 V1 后台任务已于 2026-11-08 移除；开任务见上面的 `send_to_session`） | 有 | 无 |
-| 伙伴     | 项目规则、技能与自动化：伙伴项目的 `AGENTS.md`、`.agents/skills`、`.cindy/automations/schedules.json`（原有文件工具与 `schedule_*`；伙伴项目的自动化免导入确认） | 有（2026-11-08） | 无（随云端伙伴迁到新主力电脑） |
+| 伙伴     | 项目规则、技能与自动化：伙伴项目的 `AGENTS.md`、`.agents/skills`、`.aibert/automations/schedules.json`（原有文件工具与 `schedule_*`；伙伴项目的自动化免导入确认） | 有（2026-11-08） | 无（随云端伙伴迁到新主力电脑） |
 | 伙伴     | [工作区迁移](../teammate-workspace-migration.md)（`teammate_workspace_migration`）；新建伙伴的默认工作区目录在桌面「设置 → 存储 → 伙伴工作区」配置 | 有（2026-11-25；`preview` / `status` 只读，`request` / `cancel` 沿当前任务权限档和写操作门禁，仅在执行电脑上登记或取消） | 无（SSH／远程工作区调用方不可用，不新增跨设备迁移协议） |
 | 伙伴     | 显式重新接受已保存模型，恢复旧版遗留的自动模型记录 | 有（`update_teammate_profile` 显式提交完整 `modelChain`，即使值未变） | 无（远程设置 IPC 可按版本接受，不等于跨电脑 Agent 工具） |
 | 伙伴     | 发现与选择 Codex Apps 连接器（继承默认保留，显式 MCP 白名单可收窄） | 有（能力工具） | 无（SSH Codex 不提供） |
@@ -340,7 +340,7 @@ Bearer、PUT 票据或受管文件路径。公开写入遵循当前任务 Full A
 `ghost_cancel_plugin_review` 使用本人版本的精确 revision，区分停止上传与取消审核，沿现有 Full Access/Auto/Ask 授权。
 旧版本包仍可安装，成功提审后的同版本不再支持改包重提。
 
-自动化任务的 Webhook 触发（2026-11-04 更新）：桌面任务表单与 `schedule_create` / `schedule_update` 共用 `webhookTrigger`（含事件筛选和发送方 `source`），`schedule_get` 返回接收地址和状态。设置密钥（生成或粘贴）和更换地址只由用户在任务所在电脑的详情操作，这是凭证规则带来的有意差异：明文不能进入任务记录，工具参数夹带密钥会被拒绝。账号管理与用户能力一致：`schedule_webhook_list` 查看本账号所有电脑的地址及用量，`schedule_webhook_release` 释放离线旧电脑的名额；`schedule_webhook_restore` 明确重新连接，支持 `device` 选择在线目标电脑，恢复后仍须用户配置密钥。第一步 scheduler 类目索引说明账号范围与离线释放。写操作经过现有权限。规则见 [schedule-webhook-trigger.md](schedule-webhook-trigger.md)。使用 Webhook 需要 Cindy 账号：未登录或没有接收服务时 Agent 开启报错，表单隐藏入口；可用性由任务所在电脑的 `webhook-receiver` 决定。
+自动化任务的 Webhook 触发（2026-11-04 更新）：桌面任务表单与 `schedule_create` / `schedule_update` 共用 `webhookTrigger`（含事件筛选和发送方 `source`），`schedule_get` 返回接收地址和状态。设置密钥（生成或粘贴）和更换地址只由用户在任务所在电脑的详情操作，这是凭证规则带来的有意差异：明文不能进入任务记录，工具参数夹带密钥会被拒绝。账号管理与用户能力一致：`schedule_webhook_list` 查看本账号所有电脑的地址及用量，`schedule_webhook_release` 释放离线旧电脑的名额；`schedule_webhook_restore` 明确重新连接，支持 `device` 选择在线目标电脑，恢复后仍须用户配置密钥。第一步 scheduler 类目索引说明账号范围与离线释放。写操作经过现有权限。规则见 [schedule-webhook-trigger.md](schedule-webhook-trigger.md)。使用 Webhook 需要 AIbert 账号：未登录或没有接收服务时 Agent 开启报错，表单隐藏入口；可用性由任务所在电脑的 `webhook-receiver` 决定。
 
 Webhook 跨电脑配置（2026-11-06）：`schedule_create` / `schedule_update` 的 `device` 可设置或清空目标电脑的 `webhookTrigger`。第一步 scheduler 类目索引即说明触发配置可指定电脑，并区分密钥和普通地址轮换仍由用户在目标电脑详情操作。沿用同账号远程控制权限，写前检查目标的 `supportsScheduleWebhookTrigger`，开启时再检查其 `webhook-receiver`；旧版本或不可用目标明确报错，清空不要求接收服务可用。`schedule_get` 指定电脑或 `all` 查询也返回目标电脑的 `webhookStatus`：通过现有只读状态通道补取，失败时明确报告该电脑查询失败，两次读取之间及返回前复核账号。未增加密钥工具或跨账号权限。
 

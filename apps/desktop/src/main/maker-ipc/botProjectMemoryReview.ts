@@ -131,7 +131,7 @@ let visited = 0;
 let truncated = false;
 // Memory records are Markdown. The supplied guide, the generated index (MEMORY.md is rewritten
 // whenever memory storage starts, even unchanged), the search index and receipts are not.
-const derived = ['.cindy/memory/README.md', '.cindy/memory/MEMORY.md'];
+const derived = ['.aibert/memory/README.md', '.aibert/memory/MEMORY.md'];
 const skipped = ['node_modules', '__pycache__', 'venv'];
 function collect(root, rootName, memory) {
   const queue = [[root, rootName]];
@@ -157,7 +157,7 @@ function collect(root, rootName, memory) {
     }
   }
 }
-collect(path.join(source.workspace, '.cindy', 'memory'), '.cindy/memory', true);
+collect(path.join(source.workspace, '.aibert', 'memory'), '.aibert/memory', true);
 collect(path.join(source.workspace, '.agents', 'skills'), '.agents/skills', false);
 const week = 7 * 24 * 60 * 60 * 1000;
 const run = !previousRunning && (humanMessages >= minimumHumanMessages

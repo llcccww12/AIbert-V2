@@ -7,7 +7,7 @@
 > **适用路径**：`apps/desktop/src/main/im/**`、`apps/desktop/src/main/hook-control/**`
 
 个人 IM 渠道（Telegram / 飞书 / 微信 / 钉钉 / Discord / 企业微信）与官方 hook（官方
-Telegram / Slack / X / 飞书 / Lark / Discord）是同一件事的两套实现：把渠道里的一条消息变成 Cindy 任务里的一轮，
+Telegram / Slack / X / 飞书 / Lark / Discord）是同一件事的两套实现：把渠道里的一条消息变成 AIbert 任务里的一轮，
 再把结果送回渠道。本文登记两套实现**今天各自在哪一步做了什么**、**持有哪些状态**、
 **合并后归谁**，以及迁移中必须守住的不变量。用户可见的两侧差异另见
 [`../product-rules/telegram-bot-parity.md`](../product-rules/telegram-bot-parity.md)；
@@ -56,7 +56,7 @@ Telegram、Discord、钉钉和官方 hook 共用调度器，Telegram 长轮询�
 
 插件 IM 入口可经批准的 `tasks.imProjects/create/followImProject` 使用同一份项目与配置，
 不读私有文件、不另存模型默认值；微信包装插件按群/私聊保存项目选择。插件还可按群/私聊覆盖自己任务的
-模型与权限（`imOverride`，只改该任务、不写共用配置；比项目更宽的权限需用户在 Cindy 确认框里允许），
+模型与权限（`imOverride`，只改该任务、不写共用配置；比项目更宽的权限需用户在 AIbert 确认框里允许），
 声明 `imEntrance` 的插件会让设置页在没开官方机器人时也显示「项目与模型」。具体合同见
 [插件 IM 共用项目与模型](protocol-compatibility/plugin-im-projects.md)。官方渠道原有命令和镜像协议不变。
 
@@ -114,7 +114,7 @@ Telegram、Discord、钉钉和官方 hook 共用调度器，Telegram 长轮询�
   「项目与模型」。
 - **个人机器人的平台项目与回复对象**（2026-11-24）：设置子页给每个个人渠道（Telegram、飞书、企业微信、钉钉、Discord、
   微信）存一个项目与一个回复对象（`owners/<账号>/` 下的原子 JSON，`im/shared/personalChannelStore.ts`）。
-  编排器只在 Cindy 自己回复时（`companionBotId` 不是固定字符串）用 `withPersonalChannelProject` 包一层命名空间：
+  编排器只在 AIbert 自己回复时（`companionBotId` 不是固定字符串）用 `withPersonalChannelProject` 包一层命名空间：
   新任务目录与默认配置的顺序是 lane 自己的覆盖 > lane 项目（飞书群）> 平台项目 > 渠道「新对话配置」，
   `channelDefaultRouteSync.followOf` 按同一顺序判断跟随哪一份。平台项目经 `im/shared/imProjectPorts.ts`
   取「项目与模型」那一行（权限未填按完全访问，同插件），项目已从侧栏移除时回到渠道默认。
@@ -141,7 +141,7 @@ Telegram、Discord、钉钉和官方 hook 共用调度器，Telegram 长轮询�
 | 用户消息落库 | 部分渠道提前落库（`persistInboundUserMessageEarly`），`onAccepted` 补 `imSource` | 只在 `onAccepted` 落库，`agentMeta.hookSource` | 共用流程（`onAccepted` 落库；提前落库保留为渠道能力） |
 | 发送 | 发送前应用任务待切换选择，再 `makerSession.send`，`MAIN_OWNED_SEND_CONTEXT.origin.kind='im'` | 复用任务先经 `acquirePendingAgentSwitchForImSend` 跟随默认并应用任务选择，再读 meta、建会话、挂观察器和 `session.send`；发送后释放锁，origin `hook`（Telegram / X / 飞书）或 `im`（Slack） | 待切换选择共用既有直发流程；Pi 管理命令授权来源按渠道各自声明（hook 不得伪装成本机命令） |
 | 观察事件 | `turnPresenter`（buffer-replace）+ 流式 handle | `turnObserver`（finalized-segments）+ 进度发射器 | 共用流程（presenter 已同源；两个正文累积引擎有意不同） |
-| 后台轮次回传（非 IM 入站） | `orchestrator` 的 `onChannelTurn` → `turnRunner` 转播（Agent 自己唤醒的轮次只同步标记已接线的会话） | `backgroundResults` → `turn.end(background: true)` | 已同源判据：`maker-ipc/channelTurnSignal.ts` 的开始信号与 `isRelayedChannelTurnSource`（其它任务来信；后台唤醒继承当前 Session 最近实际派发的来源，Cindy 输入及内部协调不回传；scheduler 按 `turnOrigin`）；仍属原 IM 轮次的不另发 |
+| 后台轮次回传（非 IM 入站） | `orchestrator` 的 `onChannelTurn` → `turnRunner` 转播（Agent 自己唤醒的轮次只同步标记已接线的会话） | `backgroundResults` → `turn.end(background: true)` | 已同源判据：`maker-ipc/channelTurnSignal.ts` 的开始信号与 `isRelayedChannelTurnSource`（其它任务来信；后台唤醒继承当前 Session 最近实际派发的来源，AIbert 输入及内部协调不回传；scheduler 按 `turnOrigin`）；仍属原 IM 轮次的不另发 |
 | 表情 | `TurnState` 的 ack 句柄 | `ackReactions`（msg.op react） | 渠道适配（出站载体不同，档位语义同源） |
 | 交互 | `beginInteractionRoute` + `pendingInteractions` + 渠道卡片 | `beginInteractionRoute` + `interactions.ts`（30 分钟超时）+ 卡片发布器 | 共用流程（路由与语义层已同源；超时差异见台账缺口 2g） |
 | 收尾 | `handleTurnDoneAsync` / `handleTurnErrorAsync` → 流式 handle finalize | `execute` 收口 → `turnCarrier.publishFinal` → `turn.end`（持久出箱） | 共用流程的收口骨架 + 渠道出站载体 |
@@ -208,7 +208,7 @@ Telegram、Discord、钉钉和官方 hook 共用调度器，Telegram 长轮询�
    开始这一轮前登记、终态释放；`sessionInstanceId` 挡住旧实例借用新权限。轮次内原生 API 的目标 chat 与
    触发者身份只来自租约，不来自模型参数，无租约时 fail closed；飞书 `send_*_to_user` 的主人通知
    例外见上节，不扩大原生 API 的作用域。iMessage 伙伴渠道专线另有一条无租约路径（2026-11-22）：
-   当前输入是主人在 Cindy 里的输入、或本轮是 scheduler 时，`im/imessage/laneScope.ts` 由宿主把作用域
+   当前输入是主人在 AIbert 里的输入、或本轮是 scheduler 时，`im/imessage/laneScope.ts` 由宿主把作用域
    解析为这条专线自己的聊天（主人输入保留主人身份，scheduler 不带主人身份），会话实例或输入边界变化即作废；
    入站租约存在时始终以租约为准。伙伴渠道专线上的 scheduler 轮次不因「静默运行」压下渠道终稿。每个可绑定渠道的 `channelNoteSourceFor` 都要在 `[渠道说明]`
    末尾给 `toolsHint` 点名本轮可用的渠道工具（Telegram：`TELEGRAM_TOOLS_HINT`；飞书：`feishuToolsHint`），
@@ -365,17 +365,17 @@ iMessage 伙伴连接可通过当前账号目录的 `imessage/steering.json` 为
 只有该连接、伙伴、聊天、发言权限和仍有效的 iMessage 轮次都匹配，且引擎支持同轮插话，才向其追加输入。
 主人私聊复用伙伴主任务时，来自桌面或定时执行的轮次继续排队。投递结果不明时保留原收件回执供核查。
 
-### 同一 Cindy 电脑上的多个飞书机器人（2026-11-10，未发布）
+### 同一 AIbert 电脑上的多个飞书机器人（2026-11-10，未发布）
 
 协商 `feishu-multi-app-v1` 后组织 bot 和官方商店 bot 同时可用，关联状态按应用分组。
-机器人卡片显示机器人名称、应用类型及飞书企业名称；自建应用在卡片显示应用所属企业，商店应用在每条已绑定账号旁显示其安装企业。名称来自服务端可选的 `appInfo.tenantName`，不是 Cindy 组织名称；旧服务器或权限不足时省略名称，不展示内部组织标识或 tenant key。客户端沿用绑定状态推送，不增加查询或轮询。
-目录和模型设置由服务器按 Cindy 身份与电脑共享，端侧继续维护同一套本机目录映射和偏好镜像。
+机器人卡片显示机器人名称、应用类型及飞书企业名称；自建应用在卡片显示应用所属企业，商店应用在每条已绑定账号旁显示其安装企业。名称来自服务端可选的 `appInfo.tenantName`，不是 AIbert 组织名称；旧服务器或权限不足时省略名称，不展示内部组织标识或 tenant key。客户端沿用绑定状态推送，不增加查询或轮询。
+目录和模型设置由服务器按 AIbert 身份与电脑共享，端侧继续维护同一套本机目录映射和偏好镜像。
 执行授权来自该连接最新应用/绑定权威快照；每个派发仍精确匹配 scopeId + principalId。
 任务与确认卡、`/new`、`/stop`、工作电脑独立，不合并 session，不对双 @ 增加防重或专用调度。
 
 ### 官方飞书 / Lark（第一里程碑，2026-11-04）
 
-官方飞书与 Lark 是同一个 provider `feishu`（品牌跟随组织配置的应用，不随 Cindy 版本区域切换），
+官方飞书与 Lark 是同一个 provider `feishu`（品牌跟随组织配置的应用，不随 AIbert 版本区域切换），
 由独立部署的 feishu-hook-server 经 provider-neutral 状态机接入（`manager.ts` 的 `feishuConfig`）：
 
 - lane：私聊 `feishu:dm:…`，群消息一律在话题里回复 `feishu:topic:…`；`deriveLaneKind` 把话题 lane 视为群轮次，
@@ -448,7 +448,7 @@ Dispatcher 只接受宿主解析的专线 ID 和精确工作目录，忽略入�
   已知取舍：个人 bot 对非主人轮次仍没有硬性的读 / 检索 / MCP 边界（Auto 审阅对 guest 的口径是「可做范围内读取」，
   `forceConfirmToolCall` 只管破坏性与不透明写），群成员可能让它读到频道所在项目里的文件；主人知情后选择不另加读取
   边界。护栏见下一条。
-- **「群成员也能提问」的护栏**（各平台个人 bot 同一份，`im/shared/guestGate.ts`）：只在 Cindy 自己回复时生效；
+- **「群成员也能提问」的护栏**（各平台个人 bot 同一份，`im/shared/guestGate.ts`）：只在 AIbert 自己回复时生效；
   传输层放行（飞书 `guests` 函数、企业微信 / Discord `admitMember`；Telegram 已批准的群与钉钉群本来就放行）后，
   `messageHandler` 先过门：没勾的群不回答；主人不在群里说话时成员连续问满 10 次（第 10 次仍回答）就暂停并在群里
   说一次，主人在群里 @ 机器人或在设置里点「恢复」清零（暂停写在设置里，重启不丢）。`turnRunner` 的
@@ -457,7 +457,7 @@ Dispatcher 只接受宿主解析的专线 ID 和精确工作目录，忽略入�
   写「不是主人」。Telegram 的「群成员也能提问」就是传输层的群准入（主人邀请自动批准、别人拉的群在私聊卡里批准；
   设置页勾选 = 批准、取消 = 拒绝，`TelegramIM.setGroupApproval`），不另存一份，免得批准后成员仍被挡住（2026-11-24
   用户实测）。钉钉升级前就回答群成员：第一次见到机器人时把它在本机用过的群记为勾选（`seeded`），之后新群默认不勾；
-  飞书 / Discord / 企业微信默认不勾。准入记录、批准卡令牌与邀请人都存在各自那份 Cindy 里：两份 Cindy 同时接收
+  飞书 / Discord / 企业微信默认不勾。准入记录、批准卡令牌与邀请人都存在各自那份 AIbert 里：两份 AIbert 同时接收
   同一个机器人时，各自只收到一部分更新，会出现「无法确认原邀请人」、重复的批准卡、点了提示「已失效」。
 - **隔离**：每个 lane 独立托管目录 `discord-{appId}-g-{guild}-{channel}[-{thread}]`（`ensureWorkingDir(botContextId, userId?)`），
   与私聊目录并列；目录隔离不等于文件权限隔离。群历史检索只给本 lane（`access: 'lane'`），不跨 lane / 私聊。

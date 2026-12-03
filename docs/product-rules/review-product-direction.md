@@ -1,7 +1,7 @@
-# Cindy Review 产品方向
+# AIbert Review 产品方向
 
 > **状态**：已裁决的产品方向（authoritative）；“待确认事项”除外
-> **适用范围**：Cindy 管理的成果复核能力，包括代码、文档和视觉交付物
+> **适用范围**：AIbert 管理的成果复核能力，包括代码、文档和视觉交付物
 > **读取时机**：新增或修改 `/review`、Reviewer 任务、成果快照、Finding 协议、
 > 复核入口、结果呈现或复核生命周期之前
 > **适用路径**：`apps/desktop/src/main/reviewer/**`、`apps/desktop/src/main/maker-ipc/**/review*`、
@@ -10,26 +10,26 @@
 > `packages/maker-core/src/agents/codex/review-*`、`packages/maker-core/src/agents/shared/review-read-scope*`、
 > `apps/host/src/agent/review-context.ts`、`apps/desktop/vite.review-pdf-process.config.ts`
 
-本文记录 Cindy Review 的长期产品方向与当前阶段边界。它约束“用户应得到什么”和
+本文记录 AIbert Review 的长期产品方向与当前阶段边界。它约束“用户应得到什么”和
 “哪些边界不能被破坏”，不把 #2269 的阶段性实现写成永久技术方案。
 
 ## 1. 已裁决的北极星、产品定义与运行原则
 
 ### 1.1 北极星与评价指标
 
-Cindy Review 的北极星是减少用户在交付或提交后，才被外部 review 反复打回的次数。
+AIbert Review 的北极星是减少用户在交付或提交后，才被外部 review 反复打回的次数。
 
 评价质量不看 Finding 数量，而看两个结果：
 
-- 外部后续提出的必改意见中，有多少已被 Cindy 提前发现；
-- Cindy 产生了多少无效意见和噪音。
+- 外部后续提出的必改意见中，有多少已被 AIbert 提前发现；
+- AIbert 产生了多少无效意见和噪音。
 
 ### 1.2 产品定义
 
-`/review` 是 Cindy 客户端内置、由用户按需触发的常规成果复核功能，不是只服务 GitHub
+`/review` 是 AIbert 客户端内置、由用户按需触发的常规成果复核功能，不是只服务 GitHub
 的 Git Code Review。Code Review 是一种复核场景，不是另一个产品。
 
-这里的“内置”只表示功能随客户端提供，不表示 Review 是 Cindy Core 的常驻基础设施。
+这里的“内置”只表示功能随客户端提供，不表示 Review 是 AIbert Core 的常驻基础设施。
 用户没有触发 Review 时，它不得进入普通任务的生命周期，不得拖慢 Desktop 启动，也不得
 为恢复 Review 状态执行全库消息扫描。Review 所需的准备、对账与恢复只在用户再次对相关
 任务触发 Review 时按需执行；仅打开任务不启动 Review 对账。
@@ -117,7 +117,7 @@ Review 必须同时验证代码路径和真实交付结果，不能用“格式�
 
 ## 2. #2269 当前边界
 
-#2269 的目标是提供一套由 Cindy 管理的本地 `/review`：使用来源任务的 harness/model，
+#2269 的目标是提供一套由 AIbert 管理的本地 `/review`：使用来源任务的 harness/model，
 在隔离任务中审查代码或文档、PDF、图片交付物。
 
 首版至少覆盖：
@@ -140,7 +140,7 @@ Review 必须同时验证代码路径和真实交付结果，不能用“格式�
 以下是已讨论的功能分工方向，不代表 #2269 的实现范围，也不把尚未裁决的细节变成承诺。
 
 - **客户端内置 Review 模块**：只在用户触发后负责成果快照、独立 Reviewer 任务、硬只读、
-  Finding 协议、结果 UI 与失效生命周期；它不是 Cindy Core 的常驻控制面。
+  Finding 协议、结果 UI 与失效生命周期；它不是 AIbert Core 的常驻控制面。
 - **人类入口**：`/review` 或“复核成果”按钮。
 - **Agent 主动入口**：未来可提供 `review_start` 工具。
 - **高频或强制复核**：必须由宿主生命周期 gate 执行，不能只靠 Skill 文案；模型可能跳过
@@ -163,9 +163,9 @@ Review 必须同时验证代码路径和真实交付结果，不能用“格式�
 
 ## 5. 决策来源与维护
 
-本文从 Chris 关于 Cindy Review 的原始产品讨论中恢复。正文中的“已裁决”只包含 Chris
+本文从 Chris 关于 AIbert Review 的原始产品讨论中恢复。正文中的“已裁决”只包含 Chris
 原话明确表达的方向，或 Chris 明确同意后让实现开始的内容；讨论过但未批准实施的内容只
 能保留在“待确认事项”。原始旧 owner 会话继续作为本地决策证据保留，不归档、不删除；
 本文用于日常工程引用，不替代原始记录。
 
-修改已裁决部分意味着改变 Cindy Review 的产品方向，必须先获得 Chris 的明确产品决策。
+修改已裁决部分意味着改变 AIbert Review 的产品方向，必须先获得 Chris 的明确产品决策。

@@ -352,10 +352,8 @@ export function createRemoteBotSettingsTarget(input: RemoteBotSettingsInput) {
         const entries = (kind: BotCapabilityKind): BotCapabilityEntry[] =>
           (result.entries[kind] ?? []).map(({ id, name, description, available, aibertOfficial }) => ({ id, name, description, available, aibertOfficial }));
         return {
-          skill: [
-            ...result.personal.map((item) => ({ id: `personal:${item.slug}`, name: item.name, description: item.description || undefined, available: item.enabled !== false, personal: true })),
-            ...entries('skill'),
-          ],
+          learned: result.personal.map((item) => ({ id: `personal:${item.slug}`, name: item.name, description: item.description || undefined, available: item.enabled !== false })),
+          skill: entries('skill'),
           mcp: entries('mcp'),
           toolset: entries('toolset').filter((item) => !BASELINE_TOOLSETS.includes(item.id)),
         };

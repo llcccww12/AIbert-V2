@@ -5,7 +5,7 @@
 随包浏览器扩展的本机桥接从插件自带的 Node 接线进程迁入宿主（`main/browser-extension/bridge.ts`）。
 线协议 `cindy-browser-extension/3`（协议号 3、签名线合同 0.4.13、回环端口 18810–18819、
 `/health` `/poll` `/ack` `/authorize` `/result` `/learning/*` `/native/bind`）逐字不变：已装的
-扩展 0.3.x / 0.4.x 不用更新即可连到宿主；`/health` 的 `plugin` 字段改为声明插件的 id（Cindy
+扩展 0.3.x / 0.4.x 不用更新即可连到宿主；`/health` 的 `plugin` 字段改为声明插件的 id（AIbert
 Chrome 仍是 `my-browser`）。Native Messaging 的注册文件布局（`<App Support>/Cindy/browser-native/`
 与各浏览器 profile 的 `NativeMessagingHosts/<name>.json`）与插件时期相同，已配对用户升级后无需
 重新配对。
@@ -41,7 +41,7 @@ Native Messaging 临时注册失败由宿主按 5 秒、15 秒、30 秒、1 分�
 `conversation` 在 `scenario: 'webpage-chat'` 时可带 `route`（只限本机，不含 `agentDeviceId`），
 宿主按插件 learning-core 的同一判据校验后原样转交，插件与执行前的路由核验仍各自再查一次。
 旧宿主对这两类请求返回 400 `INVALID_OPERATION`，并丢弃 `route` 字段：扩展侧须把前者显示为
-「需要更新 Cindy」，不得当作空名单；旧宿主上网页问答回到插件默认模型，扩展线协议版本不变。
+「需要更新 AIbert」，不得当作空名单；旧宿主上网页问答回到插件默认模型，扩展线协议版本不变。
 实现见 `main/browser-extension/relay-protocol.ts`，回归见 `bridge.test.ts`。
 
 侧边栏流式回答（2026-11-17，未发布）：插件经管子 `relayProgress` 上报的进度在阶段属于白名单时

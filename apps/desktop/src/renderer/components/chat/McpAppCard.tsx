@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { mcpAppInitialHeight } from '@aibert/maker-shared/mcp-apps';
 import { Maximize2 } from 'lucide-react';
 import { parseMcpAppSource, parseMcpAppCustomMcp, isExceptionalPluginSource } from '@aibert/maker-shared/mcp-apps';
@@ -125,7 +126,7 @@ function hostContext(locale: string, element: HTMLElement, fixed = false): Recor
     locale,
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     platform: 'desktop',
-    userAgent: 'Cindy',
+    userAgent: BRAND_NAME,
     deviceCapabilities: {
       touch: navigator.maxTouchPoints > 0,
       hover: matchMedia('(hover: hover)').matches,

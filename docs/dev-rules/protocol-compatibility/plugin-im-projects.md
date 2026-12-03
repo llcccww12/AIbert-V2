@@ -31,7 +31,7 @@
   不可用返回 `ROUTE_UNAVAILABLE`，不换来源。覆盖只改插件自己这个任务，不写共用配置。
 - 权限与项目相同或更严时直接生效。比项目更宽时必须带 `permissionGrant`，由
   `tasks.confirmImPermission({imProject, permissionMode, conversation:{label, kind}})` 换取：Host 弹出
-  Cindy 自己的确认框（`mobilePageId` 来的显示在手机上），写明插件、群聊或私聊名、项目、目标权限和项目
+  AIbert 自己的确认框（`mobilePageId` 来的显示在手机上），写明插件、群聊或私聊名、项目、目标权限和项目
   当前权限，群聊附成员可控内容提醒；插件页面画不出、点不到。允许返回 `{granted:true, grant}`，拒绝
   返回 `{granted:false}`，同一时间只开一个框（`TASK_BUSY`）。不比项目宽时直接返回 `{granted:true}`，
   不弹框。插件自己的 Host 任务卡启用时，其上限照旧生效（超出返回 `PERMISSION_DENIED`，不弹框）。

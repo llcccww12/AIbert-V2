@@ -186,12 +186,12 @@ export function createSetupMigrationService(deps: SetupMigrationServiceDeps) {
     } catch (error) {
       const code = (error as { code?: unknown } | null)?.code;
       if (code === 'CHANNEL_NOT_ALLOWED' || code === 'UNSUPPORTED_CAPABILITY') {
-        setupError('SETUP_SOURCE_OUTDATED', 'Update Cindy on the other computer');
+        setupError('SETUP_SOURCE_OUTDATED', 'Update AIbert on the other computer');
       }
       setupError('SETUP_SOURCE_UNAVAILABLE', 'The other computer did not answer');
     }
     if (setupSnapshotCapsVersion(caps) < SETUP_SNAPSHOT_VERSION) {
-      setupError('SETUP_SOURCE_OUTDATED', 'Update Cindy on the other computer');
+      setupError('SETUP_SOURCE_OUTDATED', 'Update AIbert on the other computer');
     }
     let raw: unknown;
     try {

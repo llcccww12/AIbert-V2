@@ -16,14 +16,14 @@
   统一为单核 100% 口径。Electron 的 `percentCPUUsage` 除过 CPU 数，汇总时乘回 36，
   同时检查累计 CPU 秒数的量级。参见 [Electron 实现](https://github.com/electron/electron/blob/main/shell/browser/api/electron_api_app.cc)。
 - GPU 来自 IORegistry 的整机 `Device Utilization %`；WindowServer 也属于整机，其他应用照常运行。
-  两者不能直接归因为 Cindy。采样得到的 0 值保留，没有挑选或剔除。
+  两者不能直接归因为 AIbert。采样得到的 0 值保留，没有挑选或剔除。
 - rAF 间隔衡量 renderer 调度，**不是 GPU presentation FPS**。工作集是进程驻留内存，
   不是独占物理内存或显存；进程复用带来的缓存预热会影响差值。
 - 这是合成负载下的渲染路径检查，不是完整客户端、真实长任务、视频解码、电池续航或低配设备结论。
 
-首轮 fixture 的主题参数误用了主题 ID，实际回落到系统主题；后续记录确认是 Cindy Dark，
+首轮 fixture 的主题参数误用了主题 ID，实际回落到系统主题；后续记录确认是 AIbert Dark，
 原生 HUD 外观固定为 Light。因此首轮只用于同一主题内的渲染负载比较，不用于明暗外观比较。
-已修正为合法的 `light` 参数，并在明确的 Cindy Light + Light HUD 下复测动态背景。
+已修正为合法的 `light` 参数，并在明确的 AIbert Light + Light HUD 下复测动态背景。
 
 ## 结果
 

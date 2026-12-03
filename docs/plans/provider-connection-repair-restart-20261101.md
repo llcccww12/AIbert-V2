@@ -292,7 +292,7 @@ Codex/Pi 做本次归属及保存不退化回归；不把修好三引擎所有�
 
 ### 11.4 工作流资料可用性
 
-已读取本机 `pr-myself`、`git-workflow` 和共用审查协议。它们引用的 `cindy-development` 与 `cindy-git-workflow` 本机文件缺失，已检查现有个人 Skill 和 Cindy 托管目录，未找到。当前按仓库规则及用户已保存的 Cindy 约定推进本地实现与验证；未拿 Filo 命令、审批人或 snapshot 适配替代 Cindy。正式交付前需要补齐 Cindy 专用入口；不伪造缺失的交付回执。
+已读取本机 `pr-myself`、`git-workflow` 和共用审查协议。它们引用的 `cindy-development` 与 `cindy-git-workflow` 本机文件缺失，已检查现有个人 Skill 和 AIbert 托管目录，未找到。当前按仓库规则及用户已保存的 AIbert 约定推进本地实现与验证；未拿 Filo 命令、审批人或 snapshot 适配替代 AIbert。正式交付前需要补齐 AIbert 专用入口；不伪造缺失的交付回执。
 
 ## 12. 实施前规则入口
 

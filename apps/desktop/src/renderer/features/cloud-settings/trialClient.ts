@@ -114,7 +114,7 @@ export function createTrialCloudSettingsClient(): CloudSettingsClient &
           if (domain === 'desktopGeneral')
             choices.themeFamilyId = [
               { value: 'default', label: 'Classic' },
-              { value: 'cindy', label: 'Cindy' },
+              { value: 'cindy', label: 'AIbert' },
             ];
           if (domain === 'terminal')
             choices.defaultShellPref = [

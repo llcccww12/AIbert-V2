@@ -13,7 +13,7 @@
 
 Desktop 下载已知大小／SHA-256 的发行资产，统一调用
 `apps/desktop/src/main/downloader/index.ts` 的 `download()`。
-Agent runtime、Cindy Make 工具、GitHub CLI、Ollama runtime、llama.cpp runtime 与 GGUF 模型、
+Agent runtime、AIbert Make 工具、GitHub CLI、Ollama runtime、llama.cpp runtime 与 GGUF 模型、
 插件包、Skill 包、语音模型、壁纸及更新包共用该入口。
 业务模块保留来源选择、包格式、授权、安装和 UI 错误映射；不再复制 HTTP、写盘、哈希、
 进度、超时、重试或断点续传实现。
@@ -67,12 +67,12 @@ Agent runtime、Cindy Make 工具、GitHub CLI、Ollama runtime、llama.cpp runt
   传输（如 Ollama 自有的 pull 协议、外部安装脚本）用 `setBytes()` 喂入字节，仍输出同一形状。
 - 新的下载界面直接把 `reporter.callbacks` 展开进 `download()`，在推送给界面的已有状态里加一个
   `download?: DownloadProgress` 字段。已有字段保留；持久化过的结构（如写进聊天消息的
-  Cindy Make 报告）只增不改，旧记录缺少 `download` 时界面回退旧显示。
+  AIbert Make 报告）只增不改，旧记录缺少 `download` 时界面回退旧显示。
 - 这些都是本机 IPC，不经 device-link，也不是插件协议；插件侧仍按 `GhostPipeDownloadProgress`。
 - 新增或修改下载、安装进度时：传输走 `download()`，显示走 `DownloadMeter`，不再复制字节／速度
   格式化、进度条或「卡住」时的提示文案；需要新状态时扩充 `DownloadProgress` 与 `downloadProgress.*`
   文案，而不是在业务界面单独处理。
-- 现状（2026-11-17）：GitHub CLI、Cindy Make、Ollama 安装与模型拉取、llama.cpp、语音模型、SkillHub
+- 现状（2026-11-17）：GitHub CLI、AIbert Make、Ollama 安装与模型拉取、llama.cpp、语音模型、SkillHub
   安装目标选择、电脑控制驱动更新、Pi 内核与本地数据库异常页的更新准备使用 `DownloadMeter`。
   启动页（§16 品牌画布）与壁纸缩略图（`wallpaper.md` 2026-10-19 裁决：不显示百分比、不另起一行）
   保留自有进度条，但状态文字、重试原因与读屏文本取自同一份 `DownloadProgress`。
@@ -88,7 +88,7 @@ Agent runtime、Cindy Make 工具、GitHub CLI、Ollama runtime、llama.cpp runt
   组件但不读本机进度。后台更新、默认安装、电脑控制等其它入口发起的安装不显示。
   尚未覆盖：远程设备与手机端的插件管理回执只有「进行中」，加进度属跨端协议改动，另行设计；SkillHub 详情页
   的「更新到新版本」仍只显示按钮运行态。
-- 重试次数：插件市场与 SkillHub 的包从 Cindy 服务器下载，2026-11-17 起 `maxAttempts` 由 1 改为 3
+- 重试次数：插件市场与 SkillHub 的包从 AIbert 服务器下载，2026-11-17 起 `maxAttempts` 由 1 改为 3
   （退避约 1 秒、2 秒，4xx 含签名过期不重试，无扇出；插件仍受原 `totalMs` 总时限约束）。SkillHub
   使用 `resume: false`，每次重试从头下载，龟速换连接不适用。
 
@@ -99,7 +99,7 @@ Agent runtime、Cindy Make 工具、GitHub CLI、Ollama runtime、llama.cpp runt
 成功取得绝对执行路径，直接用它启动工具，不依赖系统 PATH 或 Homebrew。
 下载与解压共用 160 MiB 归档上限；下载时在写盘前截停超限内容。
 
-Cindy Make 保留旧导出和安装目录，旧 `current.json` 不需迁移。GitHub CLI 使用
+AIbert Make 保留旧导出和安装目录，旧 `current.json` 不需迁移。GitHub CLI 使用
 `git-context/ghArtifact.ts` 中固定版本的官方发行包和摘要，安装到
 `userData/managed-tools`。新工具应复用这里；发行版选择、登录和产品入口不进入下载器。
 Ollama 本次共用下载层，仍保留其现有 runtime 解压和启动布局。
@@ -113,7 +113,7 @@ Codex 即使只执行 `--version` 也会写入辅助程序，因此版本探测�
 
 装配 Maker 时只协调已有 Codex 登录，不提前准备 Skills、规则和插件。运行资源由
 显式登录或 `getAuthEnv()` 按需准备，保留原有权限检查；已有本机登录的凭证协调仍可
-建立 Cindy 私有的登录目录。这不改变二进制安装策略，也不删除已有用户目录。
+建立 AIbert 私有的登录目录。这不改变二进制安装策略，也不删除已有用户目录。
 回归见 `binary-version-probe.test.ts`、`linuxRuntimeMigration.test.ts`、
 `binaryVersionIpc.test.ts` 和 `authAssetPreparation.test.ts`。
 
@@ -123,7 +123,7 @@ Codex 即使只执行 `--version` 也会写入辅助程序，因此版本探测�
 受管安装、系统安装和 `~/.local/bin`，使用绝对路径调用 gh，不要求刷新 PATH 或重启。
 GitHub 插件详情与「我的 Issues」通过 `GithubConnectButton` 复用同一窗口。
 连接成功后分别重新加载插件配置区与强制刷新 Issues；列表已有请求时排队刷新，避免漏掉新登录态。
-Issues 连接入口是可选增强，不作为原有 Cindy Issue 列表和提交能力的前置条件。
+Issues 连接入口是可选增强，不作为原有 AIbert Issue 列表和提交能力的前置条件。
 已解析到 GitHub 身份时，搜索失败保留账号并使用刷新入口，不再次显示连接按钮。
 GitHub 插件由宿主显示单一账号区，通过固定 GitHub `/user` 请求验证用户名与当前来源；
 优先 gh，取不到凭证时才使用备用 PAT，不把网络或单项操作权限错误当作退出登录。
@@ -166,4 +166,4 @@ Promise 结束后 `cleanup()`；续传时的磁盘错误暂停而不删除已下
 
 回归入口：`main/downloader/__tests__`、`main/managed-tools/__tests__`，以及
 `main/downloader/__tests__/progressReporter.test.ts`、`renderer/components/ui/__tests__/downloadMeter.test.tsx`，
-以及 Ollama、llama.cpp、plugin-market、SkillHub、Cindy Make、语音模型、壁纸、更新和 agent-binaries 的相关测试。
+以及 Ollama、llama.cpp、plugin-market、SkillHub、AIbert Make、语音模型、壁纸、更新和 agent-binaries 的相关测试。

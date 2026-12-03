@@ -149,7 +149,8 @@ const FTS_DB_FILENAME = 'fts.db';
  * Written in a host-resolved store once the shards of its historical `<owner>/maker-memory/<scope>`
  * folder were copied in; a host that moves them itself writes it too, so they are copied once.
  */
-export const MEMORY_STORAGE_MIGRATION_RECEIPT = '.cindy-memory-migration-v1.json';
+export const MEMORY_STORAGE_MIGRATION_RECEIPT = '.aibert-memory-migration-v1.json';
+const LEGACY_STORAGE_MIGRATION_RECEIPT = '.cindy-memory-migration-v1.json';
 const STORAGE_MIGRATION_RECEIPT = MEMORY_STORAGE_MIGRATION_RECEIPT;
 // This shape is only a candidate: sanitized project paths can match it too.
 const LEGACY_BOT_MEMORY_DIR = /^bot-.{0,24}-[a-f0-9]{16}$/;
@@ -630,6 +631,7 @@ export class MakerMemoryManager {
       storageDir !== legacyStorageDir
       && fs.existsSync(legacyStorageDir)
       && !fs.existsSync(path.join(storageDir, STORAGE_MIGRATION_RECEIPT))
+      && !fs.existsSync(path.join(storageDir, LEGACY_STORAGE_MIGRATION_RECEIPT))
     ) {
       try {
         fs.mkdirSync(storageDir, { recursive: true });

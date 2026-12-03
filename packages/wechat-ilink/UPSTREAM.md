@@ -16,6 +16,6 @@ Derived or behaviorally adapted areas:
 - `src/mediaCrypto.ts`: `src/cdn/aes-ecb.ts`
 - `src/markdown.ts`: `src/messaging/markdown-filter.ts`
 
-Cindy does not copy the OpenClaw plugin runtime, filesystem persistence, account store,
+AIbert does not copy the OpenClaw plugin runtime, filesystem persistence, account store,
 logging, or host integration. Storage, cancellation, credentials, and network execution
 remain explicit host concerns.

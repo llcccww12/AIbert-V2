@@ -1950,6 +1950,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.invoke('plugin-market:local-share-detail', snapshotId),
     installLocalShare: (snapshotId: string, expected: import('@aibert/plugin-protocol').LocalPluginShareSnapshot): Promise<{ ghost: import('../shared/ghost').InstalledGhost }> =>
       ipcRenderer.invoke('plugin-market:install-local-share', snapshotId, expected),
+    departmentIcon: (url: string): Promise<string | undefined> =>
+      ipcRenderer.invoke('plugin-market:department-icon', url),
     localIcons: (
       requests: import('../shared/pluginMarket').PluginMarketLocalIconRequest[],
     ): Promise<import('../shared/pluginMarket').PluginMarketLocalIconResult[]> =>
@@ -7235,6 +7237,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
         ipcRenderer.invoke('maker:chat-server:mentions', input),
       manage: (input: Parameters<import('../shared/botGroupChat').ChatServerApi['manage']>[0]): ReturnType<import('../shared/botGroupChat').ChatServerApi['manage']> =>
         ipcRenderer.invoke('maker:chat-server:manage', input),
+      projectMaterials: (input: Parameters<NonNullable<import('../shared/botGroupChat').ChatServerApi['projectMaterials']>>[0]): ReturnType<NonNullable<import('../shared/botGroupChat').ChatServerApi['projectMaterials']>> =>
+        ipcRenderer.invoke('maker:chat-server:project-materials', input),
       ownedBots: (): ReturnType<import('../shared/botGroupChat').ChatServerApi['ownedBots']> =>
         ipcRenderer.invoke('maker:chat-server:ownedBots'),
       refreshProfile: (): ReturnType<import('../shared/botGroupChat').ChatServerApi['refreshProfile']> =>

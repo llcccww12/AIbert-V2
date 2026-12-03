@@ -4,6 +4,7 @@
  * settings read arrives as a port (Desktop: auxiliary-model-settings-store.ts).
  */
 
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   AUTO_AUXILIARY_MODEL_CHAIN,
   auxiliaryRouteRefId,
@@ -164,7 +165,7 @@ function formatAuxiliaryModelRefLabel(ref: string): string {
     return `${profile.model} · ${utilityTransportLabel(profile.transport)}`;
   }
   if (parsed.route.providerId === 'xd') {
-    return `${parsed.route.model} · Cindy AI`;
+    return `${parsed.route.model} · ${BRAND_NAME} AI`;
   }
   const agent = parsed.route.agentKind === 'claude-code'
     ? 'Claude'

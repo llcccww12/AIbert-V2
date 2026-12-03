@@ -1,4 +1,4 @@
-# Cindy Host 功能保留清单（历史阶段记录）
+# AIbert Host 功能保留清单（历史阶段记录）
 
 > 2026-11-07 复核：以下保留原分支的历史验证描述，不代表当前完整功能或三平台验收通过。当前缺口与交付条件见 [PR #9246 本地完善与验收](pr-9246-completion.md)。桌面自动接管已取消，改为显式选择 Host。
 
@@ -41,7 +41,7 @@
 
 | 能力 | 状态 | 证据 / 缺口 |
 |---|---|---|
-| 本地模式（无账号） | 部分 | 登录页可进入本地模式（`authGetLoginState`/`authEnterLocal` 已实现），但随后停在 “Waking Cindy…” 启动门；Host 侧尚无本地 owner 命名空间 |
+| 本地模式（无账号） | 部分 | 登录页可进入本地模式（`authGetLoginState`/`authEnterLocal` 已实现），但随后停在 “Waking AIbert…” 启动门；Host 侧尚无本地 owner 命名空间 |
 | 复用现有登录 | 已验证（单写者） | 登录态稳定：Host 按 access token 的 exp 减 300 秒续期（与桌面同一个函数），暴露 `/api/auth/refresh`；Desktop 客户端模式重定向所有刷新至 Host，杜绝并发 refresh token 轮转失效 |
 | 复用现有存储 | 已验证 | 打开同一 owner 生产库（192 条存量任务与全部历史），无平行数据库，`fuser -v` 确认单写者 |
 | 单 Runtime 锁 | 已验证 | 第二个 Host 报 `runtime.state=blocked`、`storage=unopened` |

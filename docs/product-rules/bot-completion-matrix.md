@@ -1,11 +1,11 @@
-# Cindy Bots 工程完成矩阵
+# AIbert Bots 工程完成矩阵
 
-> 工程验收正本：把《Cindy 伙伴运行时》契约映射到实现、自动验证和真实结果。
+> 工程验收正本：把《AIbert 伙伴运行时》契约映射到实现、自动验证和真实结果。
 > 2026-09-05，Chris 已明确授权 agent 自行启动隔离沙盒调试；该授权适用于本次验收。
 > 发布判断依据实际证据，未连接的远程设备和未覆盖的长期运行场景必须明确列出。
 
 北极星用例：创建一个伙伴，日常对话中它用自己的记忆与技能直接帮忙；遇到大活时它用
-`send_to_session` 新建一条普通 Cindy 任务（V1 专用后台任务已于 2026-11-08 移除，见
+`send_to_session` 新建一条普通 AIbert 任务（V1 专用后台任务已于 2026-11-08 移除，见
 [伙伴运行时](bot-runtime.md) §6.1）；需要与其他伙伴交流时用 `list_agents` 拿到对方主对话的
 `session_id`，再用 `send_to_session` 发消息（`send_to_agent` 已于 2026-11-08 移除）。
 需要结果时在消息里请对方做完用 `send_to_session` 发回，回来的是带来源标签的普通消息（2026-11-09 起宿主不再代为回传）。
@@ -16,7 +16,7 @@
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Profile、SOUL、USER context    | `botProfileVersioning.ts`、`botProfileRuntime.ts`、`botProfileFolder.ts`                                     | `botProfileVersioning.test.ts`、`botProfileRuntime.test.ts`、`botProfileFolder.test.ts`   | Profile 版本化；身份源和用户上下文分槽；运行任务固定使用已选版本；档案摊成 Home 文件并对账派生新版本。     |
 | 三 Harness runtime 注入        | Claude、Codex、Pi 的 Bot runtime 接线                                                                        | `bot-profile-prompt.test.ts`、`capability-routing.test.ts`、`bot-skill-policy.test.ts`    | 三种 Harness 消费同一份 Bot runtime snapshot，不由 UI 拼 prompt。                                          |
-| 上下文隔离                     | pi `--no-context-files` + subagent 扩展对 Bot 关闭；codex `project_doc_max_bytes=0`；cc `settingSources: []` | `pi-auto-review-dispatch.test.ts` 的 Bot 隔离用例、`bot-runtime-policy.test.ts`           | Bot 会话没有项目/全局 AGENTS.md、没有 harness 原生 subagent 面、没有 Cindy 产品提示词。V2（2026-11-08）：主人在伙伴项目里的对话按普通项目任务加载该项目的说明文件、技能、MCP 与宿主提示词，只多一层伙伴身份；IM 与群专线保持原隔离。 |
+| 上下文隔离                     | pi `--no-context-files` + subagent 扩展对 Bot 关闭；codex `project_doc_max_bytes=0`；cc `settingSources: []` | `pi-auto-review-dispatch.test.ts` 的 Bot 隔离用例、`bot-runtime-policy.test.ts`           | Bot 会话没有项目/全局 AGENTS.md、没有 harness 原生 subagent 面、没有 AIbert 产品提示词。V2（2026-11-08）：主人在伙伴项目里的对话按普通项目任务加载该项目的说明文件、技能、MCP 与宿主提示词，只多一层伙伴身份；IM 与群专线保持原隔离。 |
 | Skills、MCP、Toolset、Memory   | `botProfileRuntime.ts` 与 maker-core 原生能力策略                                                            | `botCanonicalSession.test.ts` 资源冻结用例、`bot-runtime-policy.test.ts`                  | 能力必须来自真实 catalog；显式挂载 docs 工具集时 `aibert_docs` 进入 allowlist，提示词与工具面同进同退。     |
 | canonical、历史与异常恢复    | `localDb/ipc/bots.ts`、`botCanonicalSessionRegistry.ts`、`botLifecycleService.ts`                                  | `botCanonicalSession.test.ts`、`botLifecycleService.test.ts`                         | 一个伙伴长期沿用同一条主任务；模型上下文原地压缩；只在记录丢失或被删除时恢复替代任务。                       |
 | 模型候选链                     | `bot-model-chain-settings-store.ts`、register.ts 的 fallback 路由                                            | `botModelChainSettingsStore.test.ts`、`botModelChain.test.ts`                             | 1–5 项有序候选；只有候选不可用错误才推进；不暗改 Profile。                                                 |

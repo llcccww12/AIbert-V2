@@ -70,7 +70,7 @@ export function validateDevelopmentEndpoints(dev, productionManifests) {
   for (const key of ['authApiBaseUrl', 'deviceLinkApiBaseUrl', 'modelAccessApiBaseUrl', 'cdnBaseUrl']) {
     const url = new URL(dev[key]);
     if (url.protocol !== 'https:' || url.username || url.password ||
-        productionManifests.some(manifest => url.origin === new URL(manifest[key]).origin)) {
+        productionManifests.some(manifest => manifest[key] && url.origin === new URL(manifest[key]).origin)) {
       throw new Error(`Expected a separate HTTPS development endpoint for ${key}`);
     }
   }

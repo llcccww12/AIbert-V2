@@ -6,15 +6,15 @@ import type { ScheduleFormState } from '../scheduleFormLogic';
 import { makeFormFromSchedule } from '../../hooks/useScheduleForm';
 
 describe('projectAutomationConfigPath', () => {
-  it('posix workingDir 拼出 .cindy/automations/schedules.json', () => {
+  it('posix workingDir 拼出 .aibert/automations/schedules.json', () => {
     expect(projectAutomationConfigPath('/home/user/repo')).toBe(
-      '/home/user/repo/.cindy/automations/schedules.json',
+      '/home/user/repo/.aibert/automations/schedules.json',
     );
   });
 
   it('windows workingDir 用反斜杠拼接', () => {
     expect(projectAutomationConfigPath('C:\\Users\\admin\\repo\\')).toBe(
-      'C:\\Users\\admin\\repo\\.cindy\\automations\\schedules.json',
+      'C:\\Users\\admin\\repo\\.aibert\\automations\\schedules.json',
     );
   });
 });

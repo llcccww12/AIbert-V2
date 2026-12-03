@@ -25,7 +25,7 @@ summary: Share a task with other AIbert accounts through an invitation link (Sha
 - As a guest you can send messages, add attachments, use voice input, stop the Agent, and answer the Agent's permission prompts, questions, and plan reviews. The task's Agent, model, and reasoning settings can only be changed by the host. Side chats and forking aren't available to guests.
 - In the task menu, choose **Copy task link** and paste it into a task of your own. Ask AIbert to summarize the latest work, or specify how often to check for progress. Each check uses your current access to the shared task.
 - Choose **Leave** to leave the task. To rejoin later, you need a new invitation link from the host.
-- An invitation only works in a AIbert app that uses the same service — for example, an invitation from the Mainland China edition can't be used in the other edition.
+- An invitation only works in an AIbert app that uses the same service — for example, an invitation from the Mainland China edition can't be used in the other edition.
 
 **Settings > Share Task:**
 

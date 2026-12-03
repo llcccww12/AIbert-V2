@@ -7,10 +7,10 @@
 > **适用路径**：`packages/maker-core/**`、`apps/desktop/src/main/maker-host/*prompt*.md`、
 > `apps/desktop/src/main/maker-ipc/botSystemPrompt.ts`、`apps/aibert-headless/profiles/**`
 
-本文治理 Cindy 连接 Claude／Codex／Pi／ACP（插件执行引擎）等 Agent 的编排核心
+本文治理 AIbert 连接 Claude／Codex／Pi／ACP（插件执行引擎）等 Agent 的编排核心
 `packages/maker-core`。它是所有 Agent 会话的事件流与 prompt 组装中枢，这里的改动会在用户
 无感知的情况下影响线上行为与质量。启动失败清理、事件流暂停、上下文溢出续接、后台命令与
-usage 计量须同时兼顾内置三引擎与第四种引擎 `acp`（ACP 不接入 Cindy system prompt，只经 ACP
+usage 计量须同时兼顾内置三引擎与第四种引擎 `acp`（ACP 不接入 AIbert system prompt，只经 ACP
 `systemPrompt` 协商交出启动时冻结的用户自定义提示词，专用
 协议扩展与不变量见 [`acp-plugin-harness.md`](acp-plugin-harness.md)）。进程边界与 IPC 另见
 [`electron-security-and-process-boundaries.md`](electron-security-and-process-boundaries.md)，
@@ -204,7 +204,7 @@ Claude Code 在同一模型上达到设置页自动压缩阈值且尚未满窗�
 Desktop 的压缩比例按供应商与模型统一（默认 90%），所有 Harness 共用，旧全局偏好不再生效。
 Pi 在启动或恢复时将模型比例写成原生 `compaction.reserveTokens` / `modelOverrides`，由 Pi 按
 `contextWindow - reserveTokens` 处理 threshold 压缩，并在 provider 报 context overflow 时按原生
-`Agent.continue()` 语义压缩续接。Cindy 只消费 Pi 的 `compaction_start`／`compaction_end` 事件做
+`Agent.continue()` 语义压缩续接。AIbert 只消费 Pi 的 `compaction_start`／`compaction_end` 事件做
 UI、usage 与 digest 投影，不再向 Pi 注入 host 自动 compact RPC。
 
 ### 重放预算
@@ -299,7 +299,7 @@ Codex 手动压缩使用原生 `thread/compact/start`，ACK 只表示受理；�
 成功边界标记 `manual`，无压缩边界的成功终态为 noop；失败不重放旧请求、不触发自动恢复。
 能力通过现有 `maker:compact-session` 本机/设备互联入口暴露；SSH 未提供此调用路由时不展示入口。
 
-Cindy 保底压缩是**一套**交接重建流程。装得进当前约束就不动；字节预算破了
+AIbert 保底压缩是**一套**交接重建流程。装得进当前约束就不动；字节预算破了
 （可剥的超大内联图）或 token 预算破了，都直接交接重建。Codex 索引历史归原生运行时
 所有，不再先尝试改写历史／剥图。决定函数见 `aibertContextCompression.ts`。
 字节预算目前只有 Codex 能测量。图片恢复的交接保留带调用关联的可读结果，省略图片数据。普通跨引擎交接及同引擎重建按
@@ -344,8 +344,8 @@ Codex 同引擎切模（包括自动任务、Orca、设备互联与 SSH）保留
 压缩；本地同供应商冷恢复时可先用旧的大窗口模型压缩，再执行目标模型。跨供应商不假定目标凭证
 能调用旧模型；旧模型预算不可用时，原生仍按目标预算在采样前压缩。SSH 的逐 thread 预算也保留
 这条目标模型原生压缩路径，不能因无法使用旧模型而提前拒绝切模。不得仅因目标窗口较小、占用到
-90%／100% 或伙伴账本新鲜而抢先生成 Cindy 交接。窗口预算与用户 override 保持不变；重载模型
-目录或凭证执行句柄不等于重建历史。Cindy 只在明确的上下文超限、原生压缩失败或历史字节超限后
+90%／100% 或伙伴账本新鲜而抢先生成 AIbert 交接。窗口预算与用户 override 保持不变；重载模型
+目录或凭证执行句柄不等于重建历史。AIbert 只在明确的上下文超限、原生压缩失败或历史字节超限后
 沿用既有兜底及副作用保护。跨引擎交接和显式重启仍按各自生命周期规则处理；伙伴不再执行空闲间隔刷新。
 本地代理观察到当前根线程、当前轮在采样前为缩窗自动压缩，且上游明确拒绝了这次请求中的旧型号时，
 沿用上述有界交接。按请求关联原生元数据与 HTTP 拒绝，下一次采样使旧证据失效。目标模型被拒、
@@ -376,22 +376,22 @@ Codex 跨凭证优先保留同一个原生线程；仅当目标需要另一个 h
 在交接指针前将来源根与子历史首条元数据原子保存到私有副本旁的 `.source.json`，中断重试仍使用该来源。
 来源记录不覆盖，且不能绕过子历史匹配和祖先校验；无记录的旧导入仍走候选目录发现。来源不明确、
 祖先缺失／越界／循环或已有副本的引用范围冲突时明确失败。已有子历史和祖先的后续
-追加不被替换；已有祖先仍使用 Cindy 旧文件名时，通过同 inode 规范名称复用，不能另拷贝
+追加不被替换；已有祖先仍使用 AIbert 旧文件名时，通过同 inode 规范名称复用，不能另拷贝
 导致父任务恢复冲突。整链先校验，再从最早祖先开始不覆盖发布，中断可重试。补齐后外部 HOME
 不可用也能恢复。异步复制后重查 SQLite 指针和位置索引，不能覆盖并发归档或切换。
 只读归档／导出查询不触发修复。Windows 扩展盘符与 UNC 路径在相对路径计算前统一表示。
 实现见 `maker-host/codex-local-sessions.ts`、`codex-thread-locations.ts`；默认回归在
 `main/__tests__/codexLocalSessions.test.ts`，真实恢复与下一轮发送在同目录的
 `codexLocalSessions.native.test.ts`（显式指定 `CINDY_CODEX_TEST_BINARY`，隔离目录与本机模型服务）。
-归档状态以 Cindy 的 `sessions.status` 为准。Codex 经原生 `thread/archive` /
+归档状态以 AIbert 的 `sessions.status` 为准。Codex 经原生 `thread/archive` /
 `thread/unarchive` 同步历史位置与索引，成功后更新线程位置记录；禁止直接改原生 SQLite
 或搬动 rollout，也不能为归档触发历史复制／重建。启动时补齐存量状态，忙碌任务、离线
 SSH 或暂时失败按组退避重试；只有状态变化的组才调用原生接口，未变化的组每小时批量复核
-一次（兜底 Cindy 外的原生操作）；本地归档用的 app-server 只做存储 RPC，不挂 MCP bridge；共享原生 ID 的活动任务优先，不关闭其他任务的进程。同步必须
+一次（兜底 AIbert 外的原生操作）；本地归档用的 app-server 只做存储 RPC，不挂 MCP bridge；共享原生 ID 的活动任务优先，不关闭其他任务的进程。同步必须
 持有任务路由锁并验证当前 owner，使用原历史根与数据库根。Claude Code 与 Pi 当前没有
-原生归档接口，保持 Cindy 状态；历史扫描及重新导入不得覆盖 Cindy 的归档与归档任务的
+原生归档接口，保持 AIbert 状态；历史扫描及重新导入不得覆盖 AIbert 的归档与归档任务的
 项目目录、额外目录及可写目录范围。手机远控复用宿主同一状态写入路径。
-普通已归档任务再次发送时，宿主在恢复运行时前先恢复 Cindy 状态，沿用任务路由锁和状态广播。
+普通已归档任务再次发送时，宿主在恢复运行时前先恢复 AIbert 状态，沿用任务路由锁和状态广播。
 若 Codex 的后台投影尚未取消归档，只对该线程明确的原生已归档错误调用 `thread/unarchive`，
 记录移动后的历史位置并重试一次恢复；不新建线程、不重放用户消息，其他错误照常失败。
 已删除任务、伙伴托管任务及协同 Worker 不经普通发送自动恢复。
@@ -474,7 +474,7 @@ Codex 已选远端压缩的本地任务，在原生 `contextCompaction` 生命�
 只有明确的 HTTP 400/404/405/422/500/501/502/503 拒绝或失败响应，才自动改用同一模型的
 原生摘要压缩；包括远端压缩耗尽内部重试后的短时 429，使用同一账号
 仅接替一次。明确的账号／任务额度耗尽、鉴权与已有密文硬失败交接分类保持原处理。
-这不是换窗交接：native fork 保留完整历史，Cindy 业务任务不变，不改模型或全局压缩设置。
+这不是换窗交接：native fork 保留完整历史，AIbert 业务任务不变，不改模型或全局压缩设置。
 Codex 0.153 的 unsubscribe 会延迟卸载 30 分钟，不能靠立即 resume 假称 provider 已更新。
 接替身份保存在原生任务的 modelProvider 中，重新打开继续沿用，无 UI 开关、无自动切回。
 已有本轮模型/工具输出时以空输入续接，不重放用户请求；尚未进入生成的 pre-turn 失败才重投
@@ -568,7 +568,7 @@ sessionRunningRetry 就停。每次因 replacement 关闭而重新入队都计�
   重新实现 Agent Loop。Main 通过 maker 调用和访问 Agent 能力与信息。
 - 共用逻辑尽量下沉到 `BaseAgent` 抽象方法，子类只实现各自差异部分，避免多 Agent 实现
   各写一套编排。
-- 这与产品原则一致：Cindy 负责**连接**而非重造智能，连接层应忠实传递底层能力、工具、
+- 这与产品原则一致：AIbert 负责**连接**而非重造智能，连接层应忠实传递底层能力、工具、
   事件、上下文和结果，不在中间造成无意损失（见
   [`../product-rules/core-product-principles.md`](../product-rules/core-product-principles.md)）。
 
@@ -585,7 +585,7 @@ sessionRunningRetry 就停。每次因 replacement 关闭而重新入队都计�
   旧 `call_tool` 路径继续兼容，Grok 的 `start_grok_device_login` 恢复在 auth 类目列出。
   普通问题使用各 Harness 原生同步提问及独立异步入口；保密输入不会进入普通问答。
   使用时机只写在工具说明里，**不改 system prompt**；代输入拒绝子 Agent 与远程工作区。
-  目标窗口不可用（Cindy 自身、找不到）在调用当下返回 `TARGET_IS_AIBERT`／`TARGET_NOT_FOUND` 并说明
+  目标窗口不可用（AIbert 自身、找不到）在调用当下返回 `TARGET_IS_AIBERT`／`TARGET_NOT_FOUND` 并说明
   下一步，不再先回 pending。浏览器登录墙与保密输入字段提示指向 `request_input_handoff`。
 - 续接是隐藏的 `[Input handoff ended]` 合成消息，只有事实；产品规则见
   [`../product-rules/input-handoff.md`](../product-rules/input-handoff.md)。
@@ -600,7 +600,7 @@ sessionRunningRetry 就停。每次因 replacement 关闭而重新入队都计�
 - 打算用 prompt 解决某个问题前先自问：这件事用代码能不能做？能就用代码。
 - 把本应由代码保证的确定性逻辑（格式校验、字段抽取、流程跳转、是否调用某个工具等）
   交给模型自由发挥，会引入不可复现的行为漂移，属于本规则明确禁止的做法。
-- 下游 harness 自带的能力与 Cindy 重叠、或结果只在厂商自家界面可见（如 Claude Code 的
+- 下游 harness 自带的能力与 AIbert 重叠、或结果只在厂商自家界面可见（如 Claude Code 的
   `SendUserFile`／`Artifact`、claude.ai 连接器、Codex 的 `visualize` 插件）时，不靠 prompt
   劝模型别用，而是在 host 能力路由表
   （`apps/desktop/src/main/maker-host/capability-routing.ts`）加一条 `disabled` 路由，由各
@@ -612,19 +612,19 @@ sessionRunningRetry 就停。每次因 replacement 关闭而重新入队都计�
   harness）会被测试拦下，不会静默失效。Claude 的 `skillOverrides` 与 `deniedMcpServers` 都只按名字
   匹配，分不清来源，同名的用户／项目 Skill 或 MCP 会被一起关掉；路由表只写 harness 专属名字（如
   `artifact-*`、带命名空间的插件 Skill、`claude.ai ` 前缀的账号连接器），`design` 这类通用名不关。
-  唯一例外是 `user-mcp` 来源：用户在 harness 自己的配置里注册的、与 Cindy 能力同一引擎的服务器
+  唯一例外是 `user-mcp` 来源：用户在 harness 自己的配置里注册的、与 AIbert 能力同一引擎的服务器
   （`~/.claude.json` 里的 `cua-driver`／`cua` 对应 `aibert_computer`），无条件按名 `disabled` 并指向
-  替代能力——Cindy 的 Computer Use 开关是 Agent 能否操作这台电脑的唯一总闸，原始驱动服务器恰恰在它
+  替代能力——AIbert 的 Computer Use 开关是 Agent 能否操作这台电脑的唯一总闸，原始驱动服务器恰恰在它
   关着时绕过它；不得用它关掉无关的用户服务器。桌面键鼠的另一条绕行路径（shell 模拟
   按键：osascript keystroke／cliclick／CGEvent／cua-driver CLI）由
   `packages/maker-core/src/agents/shared/desktop-input-shell.ts` 一份判定覆盖：Claude PreToolUse
   守卫直接拒绝（完全访问档同样生效，仅本地运行时：SSH 远端的本地钩子不会跨 RPC 生效，远端桌面
-  工具不受影响）；Ask／Auto 档由共用审阅策略（`continuation-policy.ts`，写明只针对运行 Cindy 的这台
-  电脑）让 reviewer 拦下。对于直接调用 `cua-driver` 的路径，本地 Codex 普通任务在 Cindy 专用的实际
+  工具不受影响）；Ask／Auto 档由共用审阅策略（`continuation-policy.ts`，写明只针对运行 AIbert 的这台
+  电脑）让 reviewer 拦下。对于直接调用 `cua-driver` 的路径，本地 Codex 普通任务在 AIbert 专用的实际
   运行目录加载原生执行规则，包括恢复旧账号会话和完全访问档。规则在进程启动前拒绝匹配的驱动
   子命令，版本和状态查询仍可执行。共用用户原生配置目录、远程执行及其他脚本输入未由这条规则覆盖。
   Pi 完全访问档沿用原有策略。
-- Cindy 的目标模式由 `goal-host` 统一管理续跑、预算与暂停／恢复。Codex 创建和恢复线程时
+- AIbert 的目标模式由 `goal-host` 统一管理续跑、预算与暂停／恢复。Codex 创建和恢复线程时
   使用会话级 `features.goals=false`，避免模型另建原生目标，形成绕过宿主调度与来源标记的
   第二套循环；不写用户的全局 Codex 配置。不能仅把无来源事件改判为目标事件，否则用户
   插话和停止边界仍会失真。实现与回归见 `agents/codex/index.ts`、`index.test.ts`；
@@ -821,11 +821,11 @@ sessionRunningRetry 就停。每次因 replacement 关闭而重新入队都计�
 ### Desktop Auto 审核的模型回退
 
 2026-10-24 用户确认的分工：模型订阅自带自动审核时优先用它（Claude 订阅用 Claude 原生 Auto，
-ChatGPT 订阅用 Codex Guardian），Cindy 审核只在原生不可用、故障或必须由 Cindy 判断时保底，
+ChatGPT 订阅用 Codex Guardian），AIbert 审核只在原生不可用、故障或必须由 AIbert 判断时保底，
 同一次调用不审两次；安全上接受适当放宽换取效率。
 
 Auto 优先效率，定位是防止严重后果，不是第二次任务规划或逐步骤索要授权。
-Cindy 审核向 Codex／Claude 原生审核看齐：先判动作本身的风险（low／medium／high／critical），
+AIbert 审核向 Codex／Claude 原生审核看齐：先判动作本身的风险（low／medium／high／critical），
 低、中风险直接放行（只受明确限制、访客身份与无关的不可信指令约束），低风险只回
 `{"verdict":"allow"}` 以缩短耗时；只有高风险才看授权，未授权但与任务相关才 `ask`，
 越界或有更安全做法则 `block`；critical 一律 `block`。没有任何用户原话也没有委派时只放行读取。
@@ -864,7 +864,7 @@ Lead 通过既有 Device Link 的 `onFrame` 接收供应商、Agent 名册、受
 证据里不做截断：参数一字不删，审阅模型看到的内容与之前完全一致，变的只是同一份内容不再被计两次。
 另有一个数不要混用：`MAX_AUTO_REVIEW_STATIC_TEXT_CHARS` = 4,096 是同步静态解析自己的上限，
 超过只是转完整模型审阅，不是拦截；完整证据超预算时裁决是 `ask`（交用户确认），不是静默拦截。
-拦截原因分两类：**Cindy 自己的确定性文案**（动作文本超限、证据不足、审阅器故障、授权范围变化、
+拦截原因分两类：**AIbert 自己的确定性文案**（动作文本超限、证据不足、审阅器故障、授权范围变化、
 宿主固定的授权失效原因、delegate 根本没调用模型时给出的宿主固定判定）在决定里标 `policyReason`，
 可原样进 UI／日志／诊断通道；**模型自由文本**
 不带该标记，可能含参数、路径、片段，一律不得外泄。delegate 若判定出的是宿主自己的文案
@@ -872,19 +872,19 @@ Lead 通过既有 Device Link 的 `onFrame` 接收供应商、Agent 名册、受
 输出时必须**新建对象**（不展开模型给的 JSON），模型才无法自己带上这个标记。Codex 的 MCP
 拦截通知只带 policy 原因。
 模型看到的拒绝文案由 codex app-server 决定（`user rejected MCP tool call`，客户端改不动），
-所以真实原因必须先在 Cindy 侧保住，别再让界面只显示一句通用文案。
+所以真实原因必须先在 AIbert 侧保住，别再让界面只显示一句通用文案。
 
-原生审批已接管的本地工具调用不叠加 Cindy 模型复审，以 Handle 的实时
-`getAutoReviewOwner()` 为准；Codex Guardian 故障切换后恢复 Cindy 负责。
-路径解析暴露不同目标时，由 Cindy 审核 canonical 路径；只有 canonical 路径、
+原生审批已接管的本地工具调用不叠加 AIbert 模型复审，以 Handle 的实时
+`getAutoReviewOwner()` 为准；Codex Guardian 故障切换后恢复 AIbert 负责。
+路径解析暴露不同目标时，由 AIbert 审核 canonical 路径；只有 canonical 路径、
 无法核对原始参数的 Host 回调不享受免复审。
 Claude 订阅的本地会话即使挂了 Host MCP 也保持原生 Auto：原生会跳过 `canUseTool`，由
-`nativeAutoPolicyHook`（PreToolUse，排在其他守卫之后）只把 Cindy 必须判断的调用交回
+`nativeAutoPolicyHook`（PreToolUse，排在其他守卫之后）只把 AIbert 必须判断的调用交回
 `canUseTool`——可信 MCP（由 Host 快捷放行、不调用模型，但插件委派任务仍先复核实时委派范围）、逐次确认的 MCP 与 IM 轮次（原生看不到发起者身份，
 此时 `getAutoReviewOwner()` 返回 `cindy`）一律返回 `ask`，其余只由原生 classifier 判断。
-远程 SSH 与设备托管会话无法在本机执行该 hook，挂 MCP 时仍回落 Cindy；额外目录授权仍回落 Cindy。
-插件委派任务与 Codex 现状一致交给原生审核，不再额外套用 Cindy 的委派范围。
-Codex 的 IM 轮次继续由 Cindy 审核（策略轮次需要 Host 观察每次执行）。
+远程 SSH 与设备托管会话无法在本机执行该 hook，挂 MCP 时仍回落 AIbert；额外目录授权仍回落 AIbert。
+插件委派任务与 Codex 现状一致交给原生审核，不再额外套用 AIbert 的委派范围。
+Codex 的 IM 轮次继续由 AIbert 审核（策略轮次需要 Host 观察每次执行）。
 原生明确拒绝不触发第二次模型判断。独立 Host 操作继续使用自身审批入口。
 
 Browser 的 `action=recipe` 调用复用现有逐次会话审批，不继承整个第一方 server 的静默放行；
@@ -893,7 +893,7 @@ Full Access、Auto、Ask 的含义保持不变。不以配方自报的 read/writ
 `maker-host/mcp-tool-approval-policy.ts`，发现和普通浏览器操作沿用原策略；
 不新增配方确认 token 或独立授权状态。回归见 `mcpToolApprovalPolicy.test.ts`。
 
-由 Cindy 负责的 Auto 审核先按固定顺序尝试 `cindy/auto-review`、内置 OpenAI 订阅的
+由 AIbert 负责的 Auto 审核先按固定顺序尝试 `cindy/auto-review`、内置 OpenAI 订阅的
 `codex-auto-review`（Codex 原生审核模型，ChatGPT 账号可调用但不是可选目录模型，候选标
 `catalogExempt`；原 `gpt-5.4-nano` 已不支持 ChatGPT 账号）、`gpt-6-luna`。只有这些候选全部不可用、请求失败或输出无效时，才使用
 系统设置中用户明确自定义的辅助模型链，按已选顺序尝试最多 3 个模型；自动辅助链和
@@ -901,7 +901,7 @@ Full Access、Auto、Ask 的含义保持不变。不以配方自报的 read/writ
 不能为了争取放行而继续换模型。全部失败继续交回人工确认。
 
 自定义兜底复用辅助模型的精确目录路由、停用状态和凭证处理，以无工具的 HTTP 文本请求
-执行，不创建开发 Agent 或调用 CLI `oneShot`；Claude 订阅仍不可供 Cindy 直连借用。
+执行，不创建开发 Agent 或调用 CLI `oneShot`；Claude 订阅仍不可供 AIbert 直连借用。
 宿主规则走供应商原生 system／instructions 字段，审核上下文仅放在证据段，并复用同一
 严格判定解析器。设置说明须披露发往所选供应商的上下文范围：用户原话、引用内容、
 Agent 的公开说明、委派任务、此前被阻止的操作、发起者身份与权限、待审操作参数、工作区及可写／参考
@@ -919,12 +919,12 @@ xAI 登录代次，派发前与响应完成后均复查，订阅退出或换号�
 自定义阶段另有最多 40 秒，共用取消信号。宿主守卫为 81 秒，必须小于 Core 的 delegate 硬上限。
 恢复辅助模型默认设置会移除自定义兜底，不扩展自动链，也不改写已有配置。
 
-Cindy 代审的完整动作预算与静态解析预算分离：同步 shell/path 分类仍限 4096 字符，
+AIbert 代审的完整动作预算与静态解析预算分离：同步 shell/path 分类仍限 4096 字符，
 更长动作跳过静态分类，最多 131072 字符的完整证据交给模型，不截去命令中段或文件正文。
 超过完整预算走现有人工确认，不把审核容量限制当成风险拒绝。此前被拒动作的历史预算仍为 4096。
 
 Codex 原生 exec/patch 审批回复只有决定枚举，`decline` 会被原生归为用户拒绝。
-Cindy 在返回拒绝前，通过已有 `turn/steer` 向对应 thread 和 expectedTurnId 送入有界的
+AIbert 在返回拒绝前，通过已有 `turn/steer` 向对应 thread 和 expectedTurnId 送入有界的
 宿主结果（工具 item id、拒绝来源与原因），不修改二进制、审批协议或全局 system prompt。
 该反馈不经过用户发送入口，不更新用户授权或能力选择；不包含整条命令。原生工具结果的通用
 拒绝文本仍可能保留，以宿主反馈为具体原因。反馈失败／回执超时只报告未确认，不重发、
@@ -938,7 +938,7 @@ Cindy 在返回拒绝前，通过已有 `turn/steer` 向对应 thread 和 expect
 `*_timeout`，判据 `isPermissionConfirmationTimeoutReason`），模型收到的拒绝说明写明：没人在时限内确认、
 不是用户拒绝；不要自动重试同一个调用，改用不需要确认的方式，或告诉用户这一步需要用户确认。
 此前 Claude 只看到 `could not approve this tool call: timeout`，伙伴会把超时当成主人不同意。Codex exec/patch
-的原生结果可能仍显示用户拒绝；Cindy 已在同一轮向模型补充具体原因（上文的宿主反馈），本次改的是其中的超时说明。
+的原生结果可能仍显示用户拒绝；AIbert 已在同一轮向模型补充具体原因（上文的宿主反馈），本次改的是其中的超时说明。
 三个引擎共用 `PERMISSION_CONFIRMATION_TIMEOUT_GUIDANCE`：Claude 的工具结果与 Codex
 exec/patch 的同轮宿主反馈走 `formatPermissionDenial`，Pi 由桥接扩展按 `system-deny:<原因>` 解出同一句。
 只改文字，不改超时时长、判定和重试。**已知缺口**：Codex MCP 工具审批没有这条同轮反馈，超时时模型仍只看到
@@ -994,7 +994,7 @@ IM 与官方 Hook 消息另带「用户本条明确指向的内容」：被回�
 不按旧模式派发。不得把原任务的 Auto／Ask
 落盘改为完全访问。无法恢复权限时不能套用独立调度的完全访问默认值。
 
-Cindy reviewer 与 Codex native reviewer 使用同一份范围语义，但接入不同。Codex 的主
+AIbert reviewer 与 Codex native reviewer 使用同一份范围语义，但接入不同。Codex 的主
 Agent developer 指令不会进入原生审批摘要，因此通过线程级 `auto_review.policy` 内联
 Markdown 接入；在创建或恢复线程时预装，不依赖初始权限模式，后续切到 Auto 即可使用。
 不修改用户配置文件，不改 sandbox／审批者，不覆盖用户或项目自定义策略，
@@ -1004,7 +1004,7 @@ Markdown 接入；在创建或恢复线程时预装，不依赖初始权限模�
 `native-auto-review-policy.test.ts` 同时检查打包 pin 在已核验版本表内，升级运行时不能只改 pin。原生行为验证见
 `agents/codex/native-auto-review-policy.native.test.ts`（`packages/maker-core/src/` 下），
 需显式指定 `CINDY_CODEX_TEST_BINARY`；它使用假模型与假 MCP 验证配置传递和默认策略
-完整性，不代表真实模型判定已通过。Cindy 审批模型案例见 `scripts/eval-auto-approval.mts`。
+完整性，不代表真实模型判定已通过。AIbert 审批模型案例见 `scripts/eval-auto-approval.mts`。
 
 ## 3. 守住四项核心数据指标
 
@@ -1063,8 +1063,7 @@ AIbert 构建使用产品品牌配置生成宿主身份、回答指南、插件�
 这些内容均追加到引擎原生提示词，不替换原生规则。回归入口为 `runtimeConfigs.test.ts`、
 `piRosterAssembly.test.ts` 与 Headless 的 `prompt-parity.test.ts`。
 
-提交与 PR 的 Cindy 署名约定由 GitHub 插件的 PR Skill 按需提供，不再作为所有任务的常驻
-规则；未加载该 Skill 的独立提交不保证带 Cindy 署名。Cindy 更新步骤由 `aibert_helper`
+提交和 PR 的署名遵循仓库约定。GitHub 插件的 PR 技能提供该工作流所需的说明。AIbert 更新步骤由 `aibert_helper`
 工具目录、`app_update` 工具说明与回执提供，普通任务通过共用的工具发现入口查找。
 不要为了特定工作流的操作细节重新扩大 system prompt。
 
@@ -1072,14 +1071,14 @@ AIbert 构建使用产品品牌配置生成宿主身份、回答指南、插件�
 可点选的选项，等用户做完一件事时一个选项（如「Done, continue」）也够，只有开放式答案才不带选项。
 依据是 2026-11-10 至 11-12 本机 38 条提问：带选项的 32 条里 26 条一点即答，6 条改走自填；不带选项
 的 6 条全部来自 Codex 原生 `request_user_input_async`，其中 4 条被空着关掉。Codex 原生工具说明由上游
-提供，Cindy 无法修改，且这是三种引擎一致的产品规则，所以放在共用正文而不是工具说明或引擎补充里；
+提供，AIbert 无法修改，且这是三种引擎一致的产品规则，所以放在共用正文而不是工具说明或引擎补充里；
 各工具允许的选项个数仍以各自 schema 为准（Codex 0.166 的异步提问允许单个选项）。手机端对应的卡片
 行为见 `apps/mobile/src/session/usePendingQuestionScroll.ts`：纯填空题不自动弹出键盘，输入时停在
 回答框而不是卡片末尾，题目保持可见。
 
 ### 修改确认与验证
 
-**任何人都不得擅自修改 Cindy 的 system prompt；需要改动必须先与仓库维护者讨论
+**任何人都不得擅自修改 AIbert 的 system prompt；需要改动必须先与仓库维护者讨论
 确认后才能动手。** 未经确认的 system prompt 改动一律不许提 PR 或直推。
 
 - **范围**：随每个 Agent 会话下发给模型、决定其全局行为的那部分文本，包括

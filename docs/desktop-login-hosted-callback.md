@@ -21,7 +21,7 @@ Desktop 今天走 RFC 8252 loopback 登录：本机起随机端口 HTTP server�
 
 1. 浏览器地址栏 `127.0.0.1:52871/auth/callback?code=...`——**授权码同时暴露在地址栏
    和浏览历史里**；
-2. 点「回到 Cindy」唤起 `cindy://focus/desktop-login` 时，系统弹框写着
+2. 点「回到 AIbert」唤起 `cindy://focus/desktop-login` 时，系统弹框写着
    「http://127.0.0.1:52871 想打开此应用」——这里的来源就是回调页自己的 origin。
 
 托管回调把 `redirect_uri` 换成 auth-server 自有域名下的固定地址，浏览器全程停在
@@ -195,7 +195,7 @@ pnpm --filter desktop run export:login-callback-template
   时连同它所在的 `<p class="detail">` 一并删除；
 - 成功页不显示返回按钮，使用 560×500 的紧凑内容流布局，正文告知登录已成功并可关闭当前页面；页面底部显示
   `3秒后自动关闭` 并倒计时到 0，随后先移除倒计时文字再调用 `window.close()`；浏览器不允许时不
-  留任何关闭提示或残留文案，失败页仍保留回到 Cindy 的按钮；
+  留任何关闭提示或残留文案，失败页仍保留回到 AIbert 的按钮；
 - 页面自包含（立绘是构建期内嵌的 webp data URI），无外链依赖；
 - 客户端改文案后需重新导出同步，**不要在服务端侧手改 HTML**。
 

@@ -1,12 +1,12 @@
 # AIbert 本地联调
 
-AIbertAI 源码快照来自 `AI平台桌面端-20261122` 的 `d9d4445`，放在本工作区的 `aibert-platform/` 下。后台启动使用新建的本地数据库和对象存储。数据、生成的管理员密码和日志保存在 `${TMPDIR:-/tmp}/cindy-aibert-platform-dev/`。
+AIbertAI 源码快照来自 `AI平台桌面端-20261122` 的 `d9d4445`，放在本工作区的 `aibert-platform/` 下。后台启动使用本地数据库和对象存储。可用 `AIBERT_DEV_STATE_DIR` 指定状态目录。升级会接续现有独立开发目录中的数据。数据、生成的管理员密码和日志保存在 `${TMPDIR:-/tmp}/aibert-platform-dev/`。可用 `AIBERT_DEV_STATE_DIR` 指定其他隔离状态目录。未设置时，找不到新目录但已经存在旧联调状态的部署会继续复用旧目录。
 
 ## 启动
 
 开发机需要 Go、PostgreSQL（带 pgvector）、RustFS 和 migrate。启动脚本优先用 PATH 上的 RustFS 和 migrate，也可用环境变量 `AIBERT_DEV_RUSTFS`、`AIBERT_DEV_MIGRATE` 指定路径。在本机已把这两个可执行文件放进测试状态目录的 `bin/`。
 
-首次拉取后，在 `aibert-platform/AIbertCode/aibertai/admin` 执行 `pnpm install --frozen-lockfile`。Cindy 的依赖按仓库开发文档安装。
+首次拉取后，在 `aibert-platform/AIbertCode/aibertai/admin` 执行 `pnpm install --frozen-lockfile`。AIbert 的依赖按仓库开发文档安装。
 
 在仓库根目录分别打开终端，运行以下命令：
 
@@ -35,7 +35,7 @@ bash scripts/aibert-dev/start-desktop.sh
 node scripts/aibert-dev/admin-fixture.mjs --email-login desktop-otp@aibert.test
 ```
 
-从桌面端打开浏览器登录，用该测试邮箱请求验证码。测试 SMTP 只监听本机，收件域名为 `aibert.test`。验证码文件保存在 `${TMPDIR:-/tmp}/cindy-aibert-platform-dev/email-capture/desktop-otp@aibert.test`，只允许当前用户读取。验证码一次有效，请在隔离后台的登录页输入。
+从桌面端打开浏览器登录，用该测试邮箱请求验证码。测试 SMTP 只监听本机，收件域名为 `aibert.test`。验证码文件保存在 `${TMPDIR:-/tmp}/aibert-platform-dev/email-capture/desktop-otp@aibert.test`，只允许当前用户读取。验证码一次有效，请在隔离后台的登录页输入。
 
 使用实际邮箱时，在该环境的管理后台打开「其他设置」，在「邮件设置」填写发件地址和 SMTP 参数，再在「登录方式」启用邮箱验证码。是否允许新用户通过验证码自动注册可在同一栏配置。
 
@@ -53,6 +53,18 @@ AIbert 私有化客户端使用后台启用的登录方式。构建排除上游�
 
 桌面端「更多 → 问题反馈」和聊天栏的 `/issue` 都打开同一份表单。提交后可在隔离后台「其他设置 → 用户反馈」核对分类、内容、评分和用户主动选取的截图。表单使用已绑定的服务器地址，登录授权保存在平台安全存储中。旧版登录未保留该授权，升级后首次使用反馈时需重新登录。
 
+## 企业共享群聊
+
+部署新版后台并应用数据库迁移 57、58 后，更新桌面端。使用 Compose 的部署由 [stack.sh](../../aibert-platform/AIbertCode/aibertai/deploy/stack.sh) 的 `up` 命令执行迁移。成员在各自的 AIbert 桌面端使用自己的账号登录同一个企业服务器。企业部署使用同事电脑均能访问的 HTTPS 地址，后台的 `PUBLIC_URL` 与桌面登录地址一致。反向代理将 `/api/v1/project-chat/v1` 转发到后台，并允许 `/api/v1/project-chat/v1/ws` 建立 WebSocket 连接。本机联调仍使用 `http://aibert.localhost:15183`。
+
+1. 从桌面侧栏「伙伴」旁的加号新建群聊。群主在群设置中生成邀请链接并交给同事。
+2. 同事用自己的账号打开邀请并加入。入群后可以发送文字消息、查看历史和浏览群材料。
+3. 在群设置打开「项目材料」。群主可以新建、修改和删除 Markdown 材料，也可以点击「从群聊整理草稿」，用配置的模型将近期聊天整理成草稿，编辑后保存。群成员可以查看已保存的材料。
+
+共享群聊天记录和项目材料保存在企业后台的 PostgreSQL 中。已有本机群继续在创建它的电脑上访问。企业共享群目前提供文字聊天和 Markdown 材料。
+
+联调已在隔离 PostgreSQL 中用不同账号验证邀请、实时消息、历史读取和移除成员后的访问拒绝。材料验证覆盖群主写入、成员只读、跨群隔离和并发编辑冲突。桌面验收覆盖群主和成员的中英文、浅色与深色界面。
+
 ## 桌面安装包与更新
 
 在 Windows 构建机上，使用以下命令生成 AIbert 本地测试安装包。
@@ -68,6 +80,8 @@ pnpm --filter desktop release:package -- --platform win32 --region global
 
 桌面交付可以独立于 iOS 和 Android 发布。macOS 用量小组件会编译 `apps/mobile/plugins/usage-widgets`
 中的共享 Swift 源码。若要拆分手机源码，先迁移这部分共享文件并更新两个构建入口。
+小组件需要完整 Xcode 提供 App Intents 和资源编译工具。只有 Command Line Tools 的本机，可在打包时设置
+`CINDY_DESKTOP_WIDGETS=0`，生成不含小组件的本地联调包。
 
 无版本包用于手动安装测试。有版本的 Windows 和 macOS AIbert 包通过构建时的 `AIBERT_UPDATE_BASE_URL` 使用自己的 HTTPS 更新源，更新清单和 `aibert-*-hotfix.zip` 应放在该地址下。更新源未配置的安装包需要手动替换一次才能启用应用内更新。发布前在目标系统验证新装、深链唤起、旧 AIbert 版本升级及失败回滚。回滚包使用上一版 AIbert 构建。安装目录、深链和更新流程的约束见 [更新器规则](../../docs/dev-rules/desktop-updater.md)。
 
@@ -89,6 +103,10 @@ node scripts/aibert-dev/publish-desktop-release.mjs <build-info.json> [更新说
 
 升级账号服务器的 Agent-Net 进程以启用 `GET /api/agent-net/account-member`。独立节点用绑定该接口的一次性设备签名向账号服务器核对成员资格。它保存公开的账号与证书资料，定期续租并转发加密的设备通信。登录令牌和账号签发密钥仍由账号服务器管理。共享任务继续使用账号服务自己的线路。
 
+私有桌面包可以在构建时用 `VITE_AIBERT_TERMS_OF_SERVICE_URL`、
+`VITE_AIBERT_PRIVACY_POLICY_URL` 和 `VITE_AIBERT_GIFT_CARD_TERMS_URL` 配置组织提供的协议、
+隐私政策和礼品卡条款地址。未配置的链接不展示。
+
 ### Agent 运行时和插件市场
 
 隔离包在同一发布地址的 `runtimes/` 下读取 Claude Code、Codex 和 Pi 的清单。「关于」页使用桌面端现有的校验与安装流程。运行时版本取各 Agent 的 `tools/*/latest.json`，Codex 使用 `codex-package` 的完整制品。发布时沿用上游校验记录，并在所有制品就绪后替换清单。旧制品仍保留，Pi 的恢复操作优先选择上一版已发布制品。
@@ -102,14 +120,14 @@ AIbert 后台按桌面客户端已有的插件协议实现目录、详情和下�
 已审批的制品也可以通过命令行发布，更新时提供原资源 ID。
 
 ```bash
-node --import tsx scripts/aibert-dev/publish-plugin.mjs <plugin.cindy> <plugin-id>
+node --import tsx scripts/aibert-dev/publish-plugin.mjs <plugin.aibert> <plugin-id>
 ```
 
 资源 ID 由 `c` 加 24 位小写字母或数字组成。隔离外发布时，命令与后台使用同一个 `AIBERTAI_PLUGIN_MARKET_DIR`。目录向登录成员展示已上架且获授权的企业插件，桌面端从同一批插件读取推荐。发布时从插件包提取清单声明的图标，同源下载地址五分钟内有效。安装沿用客户端现有的包哈希校验和权限确认。
 
 管理员在插件市场卡片的「授权范围」可选择全公司或现有部门。上级部门的授权覆盖当前下级部门成员。已有条目默认为全公司，新版本沿用现有授权。目录、推荐、详情、凭证及部门插件下载请求均按当前目录与成员关系判断。授权改动影响后续获取，已经交付到设备的副本继续按原安装审批运行。安装部门插件的客户端需要支持带登录凭据的同源下载。
 
-早期发布的插件可以用目录中现有的 `<sha256>.cindy` 制品与原资源 ID 重新执行发布命令，补齐图标。重复发布相同制品保留版本、发布时间、包字节和上架状态。
+历史发布的插件可以用目录中原有的 `<sha256>.cindy` 兼容制品与原资源 ID 重新执行发布命令，补齐图标。重复发布相同制品保留版本、发布时间、包字节和上架状态。
 
 从原版市场导入时，按原版客户端版本读取完整目录和已发布的归档，核对文件大小及 SHA-256 后再上架。私有目录统一显示「企业」，原有来源分类、作者、发布时间和推荐顺序保存在导入记录中。成员自己创建或导入的插件显示「个人」。发布范围由后台管理员权限控制，运行权限由客户端在安装时确认。插件包随部署目录保管。
 

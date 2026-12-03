@@ -16,9 +16,16 @@ import {
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type Ref } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 
+import {
+  getDataOwnerGeneration,
+  isDataOwnerGenerationCurrent,
+  subscribeDataOwnerGeneration,
+  type DataOwnerGeneration,
+} from '@/contexts/dataOwnerGeneration';
 import { cn } from '@/lib/utils';
+import { isDepartmentPluginIconUrl } from '../../../shared/pluginMarket';
 import {
   ghostFallbackIconKind,
   ghostPluginIconSource,
@@ -66,6 +73,35 @@ function isSvgIconSrc(src: string): boolean {
   return src.startsWith('data:image/svg+xml') || /\.svg(?:[?#]|$)/i.test(src);
 }
 
+function departmentIconSource(source?: string): string | undefined {
+  if (!source || !/^https?:\/\//i.test(source)) return undefined;
+  try {
+    return isDepartmentPluginIconUrl(new URL(source)) ? source : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function useDepartmentIcon(source?: string, onError?: () => void): string | undefined {
+  const owner = useSyncExternalStore(subscribeDataOwnerGeneration, getDataOwnerGeneration);
+  const [loaded, setLoaded] = useState<{ source: string; owner: DataOwnerGeneration; image: string }>();
+  const errorHandler = useRef(onError);
+  errorHandler.current = onError;
+  useEffect(() => {
+    if (!source || !owner.dataOwnerId) return;
+    let current = true;
+    const request = window.electronAPI?.pluginMarket?.departmentIcon?.(source);
+    const receive = (image?: string) => {
+      if (!current || !isDataOwnerGenerationCurrent(owner)) return;
+      if (image) setLoaded({ source, owner, image });
+      else errorHandler.current?.();
+    };
+    void request?.then(receive, () => receive());
+    return () => { current = false; };
+  }, [source, owner]);
+  return loaded?.source === source && loaded?.owner === owner ? loaded.image : undefined;
+}
+
 export function GhostPluginIcon({
   iconDataUrl,
   iconId,
@@ -87,15 +123,18 @@ export function GhostPluginIcon({
   onIconLoadError?: () => void;
   size?: GhostPluginIconSize;
 }) {
-  const [imageState, setImageState] = useState({ source: iconDataUrl, failed: false });
+  const departmentSource = departmentIconSource(iconDataUrl);
+  const departmentIcon = useDepartmentIcon(departmentSource, onIconLoadError);
+  const source = ghostPluginIconSource(departmentSource ? departmentIcon : iconDataUrl);
+  const [imageState, setImageState] = useState({ source, failed: false });
   // Reset with the source, before committing the image. A passive reset can
   // otherwise erase an error delivered before the first effect runs.
-  if (imageState.source !== iconDataUrl) {
-    setImageState({ source: iconDataUrl, failed: false });
+  if (imageState.source !== source) {
+    setImageState({ source, failed: false });
   }
-  const failed = imageState.source === iconDataUrl && imageState.failed;
+  const failed = imageState.source === source && imageState.failed;
   const antigravity = isAntigravityPluginId(iconId) || (officialCatalog && isAntigravityPluginName(iconName));
-  const resolvedIconDataUrl = !antigravity && !failed ? ghostPluginIconSource(iconDataUrl) : undefined;
+  const resolvedIconDataUrl = failed ? undefined : source;
   const svg = resolvedIconDataUrl ? isSvgIconSrc(resolvedIconDataUrl) : false;
   const FallbackIcon = FALLBACK_ICONS[fallbackKind ?? ghostFallbackIconKind(iconName, iconId)];
 
@@ -110,11 +149,7 @@ export function GhostPluginIcon({
         CONTAINER_CLASSES[size],
       )}
     >
-      {antigravity ? (
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={SVG_ICON_CLASSES[size]}>
-          <path d={ANTIGRAVITY_MARK_PATH} />
-        </svg>
-      ) : resolvedIconDataUrl ? (
+      {resolvedIconDataUrl ? (
         <img
           src={resolvedIconDataUrl}
           alt=""
@@ -122,7 +157,7 @@ export function GhostPluginIcon({
           referrerPolicy="no-referrer"
           onLoad={onIconLoad}
           onError={() => {
-            setImageState({ source: iconDataUrl, failed: true });
+            setImageState({ source, failed: true });
             onIconLoadError?.();
           }}
           className={cn(
@@ -130,6 +165,10 @@ export function GhostPluginIcon({
             iconId === 'cindy-github' && 'plugin-icon--github',
           )}
         />
+      ) : antigravity ? (
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={SVG_ICON_CLASSES[size]}>
+          <path d={ANTIGRAVITY_MARK_PATH} />
+        </svg>
       ) : (
         <FallbackIcon
           aria-hidden="true"

@@ -57,7 +57,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Tip } from '@/components/ui/tooltip';
 import { fetchReleaseNotes } from '@/release-notes';
-import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { AIBERT_SOURCE_URL, ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import {
   formatRelaunchActivityHint,
   normalizeRelaunchActivitySummary,
@@ -401,7 +401,7 @@ export function UpdateBanner({
             if (ALBERT_DESKTOP_BRAND) void probeBeforeRelaunch();
             else {
               handleLinuxDialogOpenChange(false);
-              void window.electronAPI.openExternal('https://github.com/makecindy/cindy/blob/main/docs/linux.md');
+              void window.electronAPI.openExternal(`${AIBERT_SOURCE_URL}/blob/main/docs/linux.md`);
             }
           }}
           onCancel={() => handleLinuxDialogOpenChange(false)}

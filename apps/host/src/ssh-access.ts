@@ -2,7 +2,7 @@
  * Node Host assembly of the SSH access target (apps/desktop/src/main/ssh-access/sshAccessTargetCore.ts): the same body
  * as the desktop, bound to this Host's profile, owner and device-link settings. The Host device link
  * (device-link.ts) provides peers, pushes, revocation and the device list, and drives the lifecycle. There is no UI;
- * `cindy-host remote ssh-access …` and `cindy-host remote ssh-key …` reach it through `runSshAccessCommand`.
+ * `aibert-host remote ssh-access …` and `aibert-host remote ssh-key …` reach it through `runSshAccessCommand`.
  */
 import { createHash } from 'node:crypto';
 import os from 'node:os';
@@ -68,7 +68,7 @@ export function createHostSshAccessTarget(ports: HostSshAccessPorts): SshAccessT
 }
 
 /**
- * `cindy-host remote ssh-access status|on|off|default` and `ssh-key add|remove`. The key text is read by the command
+ * `aibert-host remote ssh-access status|on|off|default` and `ssh-key add|remove`. The key text is read by the command
  * line from the file the person named; only the text reaches the running Host.
  */
 export async function runSshAccessCommand(target: SshAccessTarget, action: string, body: { publicKey?: unknown; label?: unknown; fingerprint?: unknown }) {

@@ -4294,6 +4294,29 @@ describe('BotGroupChatView', () => {
       expect(mocks.toastWarning).toHaveBeenCalledWith('bots.groupChat.composer.folderNotSupported');
     });
 
+    // Unit: the project server accepts plain text. Existing attachment tests only cover
+    // ordinary groups, so an identical file in a text-only group must remain unstaged.
+    it('keeps text-only project chat usable without offering unsupported attachments', async () => {
+      mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({ serverBacked: true, projectChatTextOnly: true }) });
+      const view = renderView();
+      const input = await screen.findByRole('textbox');
+      const file = diskFile('data.csv', 'text/csv');
+      const dataTransfer = {
+        types: ['Files'], files: [file], items: [clipboardFileItem(file)], getData: () => '', dropEffect: 'none',
+      };
+      const main = view.container.querySelector('main')!;
+      fireEvent.dragEnter(main, { dataTransfer });
+      fireEvent.drop(main, { dataTransfer });
+      fireEvent.paste(input, { clipboardData: dataTransfer });
+      expect(view.container.querySelector('input[type=file]')).toBeNull();
+      expect(screen.queryByTestId('bot-group-drop-hint')).toBeNull();
+      expect(screen.queryByText('data.csv')).toBeNull();
+      fireEvent.change(input, { target: { value: 'Project update' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      await waitFor(() => expect(mocks.sendBotGroupMessage).toHaveBeenCalledOnce());
+      expect(lastSend()).toMatchObject({ text: 'Project update' });
+    });
+
     it('keeps a sent message’s text, image and file in one bubble', async () => {
       mocks.getBotGroup.mockResolvedValue({
         ok: true,

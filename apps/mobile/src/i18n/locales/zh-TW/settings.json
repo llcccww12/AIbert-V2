@@ -246,7 +246,7 @@
   },
   "devServerEnvironment": {
     "title": "伺服器環境",
-    "description": "僅影響 CindyDev 連線的業務伺服器",
+    "description": "僅影響 AIbert Dev 連線的業務伺服器",
     "accessibility": "切換伺服器環境",
     "options": {
       "dev": "Dev",

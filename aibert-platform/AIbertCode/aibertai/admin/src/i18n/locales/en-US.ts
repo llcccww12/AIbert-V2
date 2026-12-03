@@ -1577,7 +1577,6 @@ export const enUS = {
       ask: "In a new desktop task, type /aibert-doc to ask AI.",
     },
     pluginMarket: {
-      departmentIconHint: "The department catalog shows the default icon. Installed copies can use the icon from the package.",
       defaultIcon: "Default plugin icon",
       packageIcon: "Icon from plugin package",
       enterprise: "Enterprise",

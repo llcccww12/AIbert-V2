@@ -85,7 +85,7 @@ export async function requestHostStop(profile) {
 
 export async function requestHostRemote(profile, action, deviceId, extra = {}) {
   const endpoint = readHostEndpoint(profile);
-  if (!endpoint?.instanceId) throw new Error('Start Cindy Host first using the same data directory');
+  if (!endpoint?.instanceId) throw new Error('Start AIbert Host first using the same data directory');
   // 「重新加入」 waits on two service requests (Device Link, then Agent-Net enrollment, up to 10 s each); `agent-net-on` asks the
   // service once more (up to 3 s) and may rejoin first when this Host was removed from the account.
   // SSH access commands rewrite the authorized keys file and may end SSH sessions (a 2 s grace period).
@@ -95,18 +95,18 @@ export async function requestHostRemote(profile, action, deviceId, extra = {}) {
 
 export async function requestHostTelegram(profile, action, input) {
   const endpoint = readHostEndpoint(profile);
-  if (!endpoint?.instanceId) throw new Error('Start Cindy Host first using the same data directory');
+  if (!endpoint?.instanceId) throw new Error('Start AIbert Host first using the same data directory');
   return controlRequest(profile, endpoint, '/control/telegram', { action, ...input }, 45_000);
 }
 
 export async function requestHostFeishu(profile, action, input) {
   const endpoint = readHostEndpoint(profile);
-  if (!endpoint?.instanceId) throw new Error('Start Cindy Host first using the same data directory');
+  if (!endpoint?.instanceId) throw new Error('Start AIbert Host first using the same data directory');
   return controlRequest(profile, endpoint, '/control/feishu', { action, ...input }, 45_000);
 }
 
 export async function requestHostDiscord(profile, action, input) {
   const endpoint = readHostEndpoint(profile);
-  if (!endpoint?.instanceId) throw new Error('Start Cindy Host first using the same data directory');
+  if (!endpoint?.instanceId) throw new Error('Start AIbert Host first using the same data directory');
   return controlRequest(profile, endpoint, '/control/discord', { action, ...input }, 45_000);
 }

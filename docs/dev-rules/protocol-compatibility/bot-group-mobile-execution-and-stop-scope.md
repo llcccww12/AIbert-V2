@@ -3,14 +3,14 @@
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件只记录这一项能力的协议约定。
 
 2026-11-16：以下新规则取代本文历史上的 requester-only / admin-all 停止语义。个人伙伴仅主人可停止，
-公共 Cindy 仅本轮 requester 可停止，群主／管理员不扩大权限。`canStopAll` 保留字段但新端固定为 false；
+公共 AIbert 仅本轮 requester 可停止，群主／管理员不扩大权限。`canStopAll` 保留字段但新端固定为 false；
 `supportsScopedStop` 保留兼容，新端不再据此提供 all。新宿主／手机直连投影声明 `supportsOwnedStop: true`，
 表示自己的执行入口已按归属筛选，并拒绝收到的旧 `{scope:"all"}`；新手机不向缺少此能力的旧宿主提供服务器群执行停止入口。
 `round.canStop` 按新规则投影，speaker 的 `isSelfRequested` 仍只表示发起人，不复用于个人伙伴归属。
 安排与步骤追加可选 `canStop`；整张安排仅创建者且所有未完成步骤均可控时可停，单步跳过另查该步归属。
 旧手机忽略新增字段，旧 all 被新宿主明确拒绝；新版只读旧宿主的队列状态，不显示不明归属的跳过／结束控件。
 `isOwned`、`assistant` 和 `requester_id` 均来自既有已鉴权成员／执行数据，不根据消息内容或群角色猜测。
-手机远程成员解析须保留布尔 `assistant: true`，否则公共 Cindy 会误判为外属个人伙伴；字符串或缺失值不提升权限。
+手机远程成员解析须保留布尔 `assistant: true`，否则公共 AIbert 会误判为外属个人伙伴；字符串或缺失值不提升权限。
 `activity: planning` 且没有 `executionId` 的本人安排决策按 `isSelfRequested` 保留取消入口，仍要求宿主声明 `supportsOwnedStop`。
 
 客户端到 Chat Server 沿用现有 executions control、plans stop／skip 路径及版本号，无新增必填字段或数据库迁移，
@@ -55,6 +55,6 @@ invoke／result，无需调整中转内核或部署。原生 fingerprint、数�
 不再以 bot 归属代替 requester；管理员仍需显式 all。没有新增 channel、relay 帧或服务端字段，
 官方与自建中转透传已有资源；不涉及原生指纹、数据库或凭证。
 
-群 Cindy 的 speaker 同时可选提供 `requesterName`，从既有 execution 的 requester 与成员名称投影，
-进行态用「Cindy · 替 某人」标注请求归属，群成员的 Cindy 身份不变。旧端忽略字段，旧 Host 缺失时保留原名称；
+群 AIbert 的 speaker 同时可选提供 `requesterName`，从既有 execution 的 requester 与成员名称投影，
+进行态用「AIbert · 替 某人」标注请求归属，群成员的 AIbert 身份不变。旧端忽略字段，旧 Host 缺失时保留原名称；
 不以伙伴主人、当前阅读者或最近一条消息猜测请求者。不新增服务端字段或网络读取。

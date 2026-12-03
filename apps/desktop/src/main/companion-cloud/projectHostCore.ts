@@ -13,7 +13,6 @@ import { botProfileMemoryDir } from '../maker-ipc/botProfileFolder.js';
 import {
   hasTeammateMemoryMoved,
   legacyTeammateProjectMemoryDir,
-  teammateProjectMemoryDir,
   unlinkedTeammateProjectMemoryDir,
   teammateWorkspaceDir as teammateWorkspace,
 } from '../maker-ipc/botProjectMemory.js';
@@ -46,7 +45,7 @@ export async function backupTeammateProject(ownerRoot: string, botId: string, ta
   if (!await readTeammateProjectMode(botId)) return;
   const workspace = teammateWorkspace(ownerRoot, botId);
   const copies: Array<[string, string]> = [
-    [teammateProjectMemoryDir(workspace), 'project-memories'],
+    [unlinkedTeammateProjectMemoryDir(workspace), 'project-memories'],
     [path.join(workspace, '.agents', 'skills'), 'project-skills'],
     [path.join(workspace, RULES_FILE), `project-${RULES_FILE}`],
   ];

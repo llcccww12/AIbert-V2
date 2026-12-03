@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { acceptSharedTurnValue } from '../../remote-agent/sharedTurnValue.js';
 import { createGuestProviderRouteBinder } from '../../remote-agent/host/providerAccess.js';
 import { bindPoolExecutionRoute, registerSessionSubscriptionAccount } from '../../subscription-accounts/session.js';
@@ -1180,11 +1181,11 @@ describe('production Session event pipeline', () => {
     },
   );
   it.each([
-    ['zh-CN', 'Pi 扩展未能完成刷新。请重启 Cindy 后再使用 Pi。'],
-    ['zh-TW', 'Pi 擴充功能未能完成重新整理。請重新啟動 Cindy 後再使用 Pi。'],
-    ['en', 'Pi extensions could not be refreshed. Restart Cindy before using Pi again.'],
-    ['ja', 'Pi 拡張機能を更新できませんでした。Pi を再び使用する前に Cindy を再起動してください。'],
-    ['ko', 'Pi 확장을 새로 고치지 못했습니다. Pi를 다시 사용하기 전에 Cindy를 다시 시작하세요.'],
+    ['zh-CN', `Pi 扩展未能完成刷新。请重启 ${BRAND_NAME} 后再使用 Pi。`],
+    ['zh-TW', `Pi 擴充功能未能完成重新整理。請重新啟動 ${BRAND_NAME} 後再使用 Pi。`],
+    ['en', `Pi extensions could not be refreshed. Restart ${BRAND_NAME} before using Pi again.`],
+    ['ja', `Pi 拡張機能を更新できませんでした。Pi を再び使用する前に ${BRAND_NAME} を再起動してください。`],
+    ['ko', `Pi 확장을 새로 고치지 못했습니다. Pi를 다시 사용하기 전에 ${BRAND_NAME}를 다시 시작하세요.`],
   ] as const)('persists and broadcasts localized post-terminal recovery in %s', async (locale, text) => {
     setMainLocale(locale);
     const h = harness();
@@ -4544,12 +4545,12 @@ describe('native memory receipt event wiring', () => {
     try {
       h.emit({ type: 'tool_use', source: 'codex', ...extra,
         data: { toolUseId: 'write-memory', toolName: 'file_change',
-          input: { changes: [{ path: '.cindy/memory/user_tea.md', kind: { type: 'add' } }] } } });
+          input: { changes: [{ path: '.aibert/memory/user_tea.md', kind: { type: 'add' } }] } } });
       h.emit({ type: 'tool_result_full', source: 'codex', ...extra,
         data: { toolUseId: 'write-memory', fullText: 'add memory', isError: mode === 'failed' } });
       botLearningTracker.seal(h.session.id, identity, 'reply');
       await read.mock.results[0].value;
-      expect(read).toHaveBeenCalledWith(mode === 'foreground' ? ['.cindy/memory/user_tea.md'] : []);
+      expect(read).toHaveBeenCalledWith(mode === 'foreground' ? ['.aibert/memory/user_tea.md'] : []);
       if (mode === 'foreground') expect(publish).toHaveBeenCalledWith('reply', [receipt]);
       else expect(publish).not.toHaveBeenCalled();
     } finally {

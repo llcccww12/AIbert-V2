@@ -12,7 +12,7 @@
 > `apps/desktop/forge.config.ts`、`apps/desktop/src/renderer/index.html`
 
 本规则以 [Electron 官方安全指南](https://www.electronjs.org/docs/latest/tutorial/security)
-为基线，并结合 Cindy 当前 Electron 41 的实际架构补充项目约束。安全优先级高于为了
+为基线，并结合 AIbert 当前 Electron 41 的实际架构补充项目约束。安全优先级高于为了
 调用方便而缩短代码路径。
 
 > **增量适用原则**：本规则约束新代码和新能力，不要求为了统一形式而专项改造存量代码。
@@ -75,7 +75,7 @@ Renderer 可以负责组件渲染、交互状态、表单状态、展示数据�
 
 ### 3.1 独立辅助窗口统一生命周期基线
 
-本节适用于从 Cindy 界面打开、拥有独立 `BrowserWindow`、用户可能反复打开的工具窗口、
+本节适用于从 AIbert 界面打开、拥有独立 `BrowserWindow`、用户可能反复打开的工具窗口、
 面板窗口与非模态辅助窗口。页面内的 Dialog／Popover／Tooltip、系统原生对话框，以及确有
 透明、置顶、不可聚焦等平台特殊约束的一次性浮层不在本节的强制复用范围内。
 
@@ -143,7 +143,7 @@ Renderer 可以负责组件渲染、交互状态、表单状态、展示数据�
 释放鼠标穿透状态；Windows 显隐都临时禁用 Aura 动画，每次仅在当前 token 的首帧绘制确认后
 恢复不透明与焦点，旧 token 不得揭示旧画面。绘制失败、崩溃或显示器配置变化时丢弃失效窗口，
 下次按需重建；应用退出销毁全部窗口。
-macOS 浮层是不激活应用的面板（`type: 'panel'`）：拿键盘焦点但不激活 Cindy，截图前的
+macOS 浮层是不激活应用的面板（`type: 'panel'`）：拿键盘焦点但不激活 AIbert，截图前的
 应用保持前台，菜单栏不切换，滚动截图时触控板滚动与惯性照常交给它；不得改回
 `app.focus({ steal: true })`。
 
@@ -282,7 +282,7 @@ auth-server）+ origin 命中 `setLoginCaptchaOriginResolver` 注入的 auth 端
 ## 5．IPC 是授权边界
 
 - 新增 `ipcMain.handle/on`，或给旧 handler 扩展新的特权能力时，默认验证
-  `event.senderFrame` 来自 Cindy 自有顶层 frame；Ghost、WebView、全局浮层等特殊来源
+  `event.senderFrame` 来自 AIbert 自有顶层 frame；Ghost、WebView、全局浮层等特殊来源
   必须使用各自的身份注册表和能力白名单。
 - Main 不信任 Renderer 传入的 userId、ghostId、窗口 ID、文件归属或权限结论；身份从
   `event.sender`／`senderFrame` 与 Main 持有的注册关系反查。
@@ -297,7 +297,7 @@ auth-server）+ origin 命中 `setLoginCaptchaOriginResolver` 注入的 auth 端
 
 ## 6．远程内容、导航与外链
 
-- Cindy 自有 Renderer 不加载远程应用代码。远程网页进入隔离 WebView，普通链接交给系统
+- AIbert 自有 Renderer 不加载远程应用代码。远程网页进入隔离 WebView，普通链接交给系统
   浏览器。
 - 所有导航和新窗口请求由 Main 的 `will-navigate` 与 `setWindowOpenHandler` 限制；禁止
   Renderer 自行放宽。
@@ -311,7 +311,7 @@ auth-server）+ origin 命中 `setLoginCaptchaOriginResolver` 注入的 auth 端
 ### 正文视频网站播放器
 
 YouTube 视频组件复用内置浏览器的 `BROWSER_PARTITION` 持久会话、标准 WebView
-加固与原生弹窗路由。用户从播放器登录时，在 Cindy 浏览器完成授权，登录状态保留在同一
+加固与原生弹窗路由。用户从播放器登录时，在 AIbert 浏览器完成授权，登录状态保留在同一
 会话中；不得另造无痕视频分区、阻断登录跳转或复制外部浏览器 Cookie。
 共享解析器从核验的视频 ID 生成 `https://www.youtube.com/embed/<video-id>`，
 不执行模型提供的任意 iframe/HTML。点击封面后装载，卸载时销毁 guest；切换焦点或打开
@@ -344,10 +344,10 @@ MCP 请求钩子。此身份要求来自 YouTube 官方文档，不伪装成第�
   位于当前用户目录下的 Windows 安装开启：这类安装的程序文件本来就能被同一用户改写，缓存不扩大
   攻击面。判断用解析 junction／符号链接后的真实路径，经用户目录下的 junction 启动受保护目录的
   安装不算在内；路径无法解析时不开启。
-  macOS、Linux 正式版以及装在受保护目录的 Windows 不由 Cindy 开启；在 macOS 上，注入的代码还会
+  macOS、Linux 正式版以及装在受保护目录的 Windows 不由 AIbert 开启；在 macOS 上，注入的代码还会
   继承应用已获得的录屏、辅助功能等系统权限。要让这些平台受益，应在打包时生成缓存并放进受签名
   保护的安装包，不能改成运行时写入用户目录。
-  这道开关只决定 Cindy 自己是否开启。启动环境里的 `NODE_COMPILE_CACHE` 会让 Node 在任何应用代码
+  这道开关只决定 AIbert 自己是否开启。启动环境里的 `NODE_COMPILE_CACHE` 会让 Node 在任何应用代码
   运行前直接启用缓存（Electron 42 主进程实测，2026-11-22）。Node options fuse 不覆盖这个变量，
   这一入口在引入编译缓存之前就存在。等应用代码能检查时入口块已经加载，应用内无法关闭：在不允许
   开启的安装上只记录 `enabled-by-environment` 警告供排查，不沿用、不清理该目录。真正关闭需要

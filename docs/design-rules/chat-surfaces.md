@@ -52,7 +52,7 @@ execution, made of the member avatar and the shared `WorkGroupBlock` journal. It
 capsule or other outer frame; its content and states follow the product rule. Keep semantic
 surface/border/text colors in both Light and Dark. It does not authorize pill-shaped toolbars or other status panels.
 
-### Group Cindy waiting-for-a-computer card
+### Group AIbert waiting-for-a-computer card
 
 `BotGroupAssistantDeviceCard` (Desktop, passed to `BotGroupComposer` as `aboveCard`; Mobile, above the
 group composer) is the requester's own prompt for group-Cindy requests held until they choose a computer

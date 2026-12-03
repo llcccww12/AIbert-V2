@@ -13,7 +13,7 @@ export const CINDY_BUILT_IN_SKILL_NAMES = [
 ] as const;
 
 export const CINDY_LEARN_SOURCE_DESCRIPTION =
-  'Only when the user explicitly invokes Cindy Learn, distill a reusable Skill from the current task, a described workflow, or a SkillHub skill for review.';
+  'Only when the user explicitly invokes AIbert Learn, distill a reusable Skill from the current task, a described workflow, or a SkillHub skill for review.';
 
 const CINDY_BUILT_IN_NAMES = new Set<string>(CINDY_BUILT_IN_SKILL_NAMES);
 
@@ -31,7 +31,7 @@ export function legacyBuiltInSkillName(name: string): string {
   return current === AIBERT_DOC_SKILL_NAME ? current : current.replace(/^aibert-/, 'cindy-');
 }
 
-/** Identify Cindy-owned metadata without treating another vendor's Skill Creator as official. */
+/** Identify AIbert-owned metadata without treating another vendor's Skill Creator as official. */
 export function isCindyBuiltInSkillMetadata(skill: {
   builtIn?: boolean;
   name: string;

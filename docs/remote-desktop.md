@@ -62,7 +62,7 @@ older sections below differ, this section wins.
   (`rearmInput`) so the next touch retries the lock. Only fixed words leave the helper.
   The macOS helper links `native/remote-desktop/macos-input-Info.plist` into
   `__TEXT,__info_plist` (packaging, dev build and personal build) so the prompt reads
-  "Cindy is trying to remove the privacy screen" instead of the executable name; its
+  "AIbert is trying to remove the privacy screen" instead of the executable name; its
   `CFBundleIdentifier` equals the existing signing identifier so the Accessibility grant is
   unchanged. Verified on macOS 27.3 with an ad-hoc dev build (2026-11-14).
 - **Platforms.** `supportsAwayGuard()` covers macOS 14+, and Windows 10 build 19041+ only
@@ -125,7 +125,7 @@ preview timeout; an existing preview is adopted as persistent protection. Only
 local deliberate input (click, key press or meaningful scroll) triggers the system
 lock, while pointer drift is swallowed. Reconnecting does not remove the cover.
 
-Explicit local exit from the in-session privacy screen and quitting Cindy still
+Explicit local exit from the in-session privacy screen and quitting AIbert still
 lock immediately. If that local-exit lock is not confirmed, the host takes the same
 persistent cover with the lock-failed note instead of uncovering an unlocked desktop
 (user decision 2026-11-14), and drops it once the OS locks; the in-session local exit
@@ -178,14 +178,14 @@ scroll ticks are swallowed without locking, because idle mice, wireless receiver
 some keypads emit them on their own (`AwayInputGate`). The owner unlocks with
 Touch ID or password through macOS itself, and the tap is disabled as soon as the lock
 is up. Covering every Space briefly makes Electron a background app, so Main brings the
-Cindy window that was focused back to the front after unlock. Away masks are
-non-activating panels that skip Electron's Dock-hiding process transform (it left Cindy
+AIbert window that was focused back to the front after unlock. Away masks are
+non-activating panels that skip Electron's Dock-hiding process transform (it left AIbert
 a background-only app), and they are 99% opaque: a fully opaque full-screen window makes
 macOS mark the windows behind as occluded and Electron apps stop painting, so an Agent
 read stale screenshots even though its clicks landed. Settings → "Try it" covers the
 displays three seconds after the click; touching locks as usual, and an untouched
 preview uncovers after two minutes without locking (the owner was just using the Mac). It also locks on
-stdin EOF, a missed heartbeat or a dead parent, so a crashed Cindy leaves a locked
+stdin EOF, a missed heartbeat or a dead parent, so a crashed AIbert leaves a locked
 screen rather than an uncovered desktop. Main locks before removing masks when the
 setting is turned off, a display is added (including while the masks are still going
 up), or a mask window fails, and removes them only once the lock is confirmed. If it
@@ -194,13 +194,13 @@ Control-Command-Q" note, the display assertion is released and the masks go when
 locks. Agent input skips the person-at-the-Mac check only after every mask is up and
 the helper is consuming physical input. Remote desktop sessions do not end the cover:
 the remote viewer captures through it, and a session alone (view-only, plugin screens)
-does not prove anyone protects this screen. An already-locked screen just drops the masks. A Cindy started on a locked screen reads
+does not prove anyone protects this screen. An already-locked screen just drops the masks. An AIbert started on a locked screen reads
 the lock from the console session (`ioreg`), because Electron's idle-state probe never
 reports `locked` on macOS and the guard would otherwise keep the display on behind it.
 
 Fail-safe direction: missing Accessibility for the input helper, masks that cannot
 start, or an unreadable idle time release the display assertion, so macOS sleeps and
-locks exactly as it would without Cindy; mask setup is not retried for 60 seconds.
+locks exactly as it would without AIbert; mask setup is not retried for 60 seconds.
 After the owner unlocks, absence is measured from the unlock, so the screen is never
 covered again immediately after an unlock (Codex Locked use regression). Nothing
 in this path unlocks the screen, edits authorization rules or stores a password; a
@@ -664,20 +664,20 @@ reconnect behavior after control or input failure.
 ## Authority and lifetime
 
 On macOS, enabling remote desktop automatically checks screen recording in the
-capturing Cindy process and both accessibility and event-posting access in the actual input helper. It opens
+capturing AIbert process and both accessibility and event-posting access in the actual input helper. It opens
 an in-app guide if either permission is missing or unconfirmed. The guide reuses
 Computer Use's interactive permission rows and fixed System Settings targets;
 it never treats CuaDriver's permissions as remote desktop permissions. The
 settings page and guide recheck automatically, including when focus returns.
 On an explicit grant, the guide opens the corresponding settings pane if the
 native request still needs approval. A second local action can open the pane in
-a separate Settings window when a sheet blocks the existing one. Finder can reveal the running copy of Cindy
+a separate Settings window when a sheet blocks the existing one. Finder can reveal the running copy of AIbert
 when more than one is installed. On macOS 27.3 the system can ask which apps
-Cindy may control. The local bundle path stays on the host. See the
+AIbert may control. The local bundle path stays on the host. See the
 [Mac permission guide](dev-rules/macos-system-permissions.md).
 Closing the guide cancels any pending follow-up that would open System Settings.
 
-The phone shows separate permission states and can request this Cindy guide on
+The phone shows separate permission states and can request this AIbert guide on
 the computer. This is a documented, narrow exception to the no-UI invoke rule:
 only the remote-desktop business handler accepts `permissions/check|guide`,
 after both local opt-ins and controller revocation checks. It accepts no URL,
@@ -698,7 +698,7 @@ cannot resurrect a stopped lease. Input sequence numbers prevent replay.
 
 While a viewer is connected, the controlled computer shows "Desktop is being
 remotely controlled/viewed" with Disconnect only as the on-screen overlay
-(`controlledOverlay.ts`), never inside Cindy's main window: the main window is
+(`controlledOverlay.ts`), never inside AIbert's main window: the main window is
 part of what the viewer receives, and the notice is for the person at the
 computer (product decision 2026-11-26). The overlay is shown only where capture
 keeps it, and its disconnect confirmation, out of the viewer's picture:
@@ -718,7 +718,7 @@ keeps it, and its disconnect confirmation, out of the viewer's picture:
   older viewer (Chromium capture), mixed monitor scaling or a relay screenshot
   fallback keeps the overlay off; the screenshot fallback removes a visible
   overlay and skips that frame first.
-- Elsewhere there is no Cindy notice: GNOME and portal desktops show the
+- Elsewhere there is no AIbert notice: GNOME and portal desktops show the
   system's own screen-sharing/remote-control indicators; Hyprland, older macOS
   and Windows, privacy masks, plugin screens and an overlay that failed to open
   show none.
@@ -731,7 +731,7 @@ while connected, and a phone/Mac viewer remain for manual validation.
 ### Local UI authority versus compromised application code
 
 Local control switches, controller restoration and revocation require a
-registered Cindy application top-level frame. Account capability alone does not
+registered AIbert application top-level frame. Account capability alone does not
 authorize these IPC calls. None of the local remote-desktop or control-grant
 channels is available through the remote invoke allowlist. This source check
 does not add another confirmation to ordinary settings changes.
@@ -765,7 +765,7 @@ reads revoke prior permission, and older concurrent reads cannot restore it.
 Empty connection
 heartbeats do not claim input ownership.
 
-Agent inputs in the same Cindy process share FIFO admission with a cancellable
+Agent inputs in the same AIbert process share FIFO admission with a cancellable
 five-second wait (`DESKTOP_INPUT_BUSY` on expiry). A logical text input keeps its
 place across chunks; human input still preempts at a chunk boundary. The host
 rechecks cancellation, session lifetime and observation freshness after waiting,
@@ -781,8 +781,8 @@ and the [Computer Use regression tests](../apps/desktop/src/main/mcp-integration
 The native macOS/Windows helper acknowledges a batch only after posting all its
 events; the Windows service forwards that acknowledgement. Main retains ownership
 through native shutdown when stopping held input. The guard coordinates only
-remote input and CUA calls in this Cindy process: physical keyboard/mouse input,
-other applications, and separate Cindy processes are outside it. Native event
+remote input and CUA calls in this AIbert process: physical keyboard/mouse input,
+other applications, and separate AIbert processes are outside it. Native event
 posting is not proof that an application has finished handling those events.
 
 On macOS, a drag without `delivery_mode` uses `background` when the driver
@@ -790,7 +790,7 @@ advertises that parameter. A background refusal is returned without an automatic
 foreground retry. Explicit `foreground` remains available, but agents must
 coordinate desktop use with the person before requesting it. Legacy drivers
 without the parameter retain their native behavior. Before each foreground
-primitive (including each text chunk), Cindy requires at least three seconds of
+primitive (including each text chunk), AIbert requires at least three seconds of
 system input inactivity, or its existing active away-cover input shield. It does
 not subtract Agent input from that clock: a person moving the mouse during or
 just after a CUA action is indistinguishable from synthetic input. A failed or
@@ -802,7 +802,7 @@ This is a dispatch-boundary guard, not native cancellation: an action already
 inside CUA may finish, and physical input during that action cannot yet stop it.
 Background delivery itself
 does not guarantee focus isolation: the driver may temporarily change application
-or window focus. Cindy does not currently verify restoration of the original
+or window focus. AIbert does not currently verify restoration of the original
 focused window or text field, and does not force focus back after an action.
 
 ## X11 keyboard and mouse control
@@ -895,7 +895,7 @@ this path.
 
 ## Wayland capture lifetime
 
-On Hyprland with the system `/usr/bin/grim` executable, Cindy uses native screencopy
+On Hyprland with the system `/usr/bin/grim` executable, AIbert uses native screencopy
 for unattended viewing. Existing remote-control and remote-desktop opt-ins, peer
 revocation checks and expiring leases authorize each connection. No portal picker,
 restore token, system permission override or persistent image is involved. The
@@ -964,7 +964,7 @@ existing viewer fallback supplies its localized display name.
 
 That path needs Electron itself on Wayland. Electron picks Ozone Wayland only when
 `XDG_SESSION_TYPE=wayland`, and `--ozone-platform` overrides that choice. Started
-from a shell without that variable inside a Wayland compositor, Cindy runs on XWayland.
+from a shell without that variable inside a Wayland compositor, AIbert runs on XWayland.
 Capture then reads XWayland's root window, which holds no desktop pixels: viewers
 see a black screen with only the pointer and no portal request is made (#9712).
 Hyprland's native capture does not depend on Electron's backend. Otherwise, on the
@@ -1117,7 +1117,7 @@ Clipboard reads recheck after each subprocess result. Window lists and actions
 use the same compositor probe, including after asynchronous dispatch preparation
 and before returning titles. These checks also apply to Quickshell, independently
 of whether its locker supports automatic password unlock.
-Hyprland reads use bounded `wl-paste` calls, so an unfocused Cindy window can
+Hyprland reads use bounded `wl-paste` calls, so an unfocused AIbert window can
 read the actual system clipboard. A bundled data-control writer offers text,
 HTML, RTF and PNG together, without subprocess arguments or temporary files
 containing clipboard data. It owns only the explicitly copied value until
@@ -1152,7 +1152,7 @@ eight transforms with both buffer row directions under ASan/UBSan.
 
 ### macOS / Linux host parity audit (2026-09-18)
 
-The comparison is against Cindy's implemented macOS host, not generic OS features.
+The comparison is against AIbert's implemented macOS host, not generic OS features.
 Linux entries below refer to the Hyprland adapter; the generic portal fallback
 remains view-only. An advertised capability and passing unit tests are not evidence
 of physical phone end-to-end parity.
@@ -1234,7 +1234,7 @@ starts disposable nested compositors and compares cursor-region pixels at 100%
 and 160% scale, for both separated and legacy embedded cursor modes. It never
 loads the test plugin into the user's compositor. Additional nested checks
 verified the local cursor remains visible, including the phone-fit mirror, and
-privacy still shows Cindy locally while preserving the remote desktop image.
+privacy still shows AIbert locally while preserving the remote desktop image.
 
 The first authorized connection prepares the optional compositor plugin through
 `hyprctl` before allocating a lease or temporary output. Hyprland reloads its
@@ -1251,7 +1251,7 @@ capture through partial redraw. Text textures explicitly declare their sRGB
 color space. No extra frame is scheduled by this redraw rule;
 direct scanout is inhibited while owned. All enabled physical outputs, including
 mirrors used by phone-fit mode, are covered; headless capture outputs stay unmasked.
-The Linux mask embeds the same Cindy illustration and light/dark wordmarks as
+The Linux mask embeds the same AIbert illustration and light/dark wordmarks as
 `privacyScreenHtml` at build time, with horizontal/vertical layouts. Artwork is
 part of the native cache identity; the compositor does not read image paths or
 fetch resources. Both themes were visually checked in an isolated compositor,
@@ -1315,7 +1315,7 @@ session types and it has a separate root daemon. This demonstrates that capture
 and session lifecycle are separate concerns; imports do not prove which backend
 UU selects while locked.
 
-Cindy now has a macOS native compatibility capture child for a logged-in user.
+AIbert now has a macOS native compatibility capture child for a logged-in user.
 If Chromium capture fails, times out, ends or mutes, its bounded JPEG frames feed
 a canvas video track on the existing WebRTC connection. Lock/unlock notifications
 discard cached pixels and release held input. Main validates the exact renderer,
@@ -1345,7 +1345,7 @@ wake emitted that notification and ended a valid lease. Only bounds, scale or
 rotation changes on the selected monitor now end the lease; work-area changes
 and changes to other monitors do not invalidate whole-display input coordinates.
 
-End-to-end checks through two authenticated Cindy clients on this machine passed:
+End-to-end checks through two authenticated AIbert clients on this machine passed:
 JPEG capture followed by WebRTC decoded 160 frames in six seconds. A separate
 display-sleep → direct WebRTC connection (without a preliminary JPEG request)
 decoded 74 frames in six seconds; its received-video snapshot showed the actual
@@ -1371,7 +1371,7 @@ Remaining platform adapters are explicitly separate:
 The macOS pre-login and Linux service adapters remain unimplemented. The remote business protocol and shared relay are unchanged. Recovery
 affects only this desktop lease/video track, not other connected peers.
 
-### macOS zero frames: check `replayd` before blaming Cindy
+### macOS zero frames: check `replayd` before blaming AIbert
 
 Every macOS capture path runs through the system `replayd` service. When the host
 offer fails after about 4 seconds, the push-frame window reports
@@ -1397,7 +1397,7 @@ service is healthy.
 Windows builds include a native SCM service, a Main-only Node-API pipe
 transport, a session-scoped SYSTEM GDI capture worker and the SendInput helper.
 The settings page installs/removes the service through Windows administrator
-consent. Any packaged installation is eligible, including Cindy's default
+consent. Any packaged installation is eligible, including AIbert's default
 per-user one. Source-mode development runs build the same two host helpers in
 the per-user userData cache for the running Electron architecture, then use the
 same protected staging path; their
@@ -1420,14 +1420,14 @@ installation through a handle opened without write or delete sharing, so the
 bytes that are checked are the bytes that land.
 
 The installation id is a hash of the installation directory, so two
-installations — Cindy and AIbertDev, or two copies of one edition — never share a
+installations — AIbert and AIbertDev, or two copies of one edition — never share a
 service, a pipe or a staged executable. Every participant derives that id from
 the installation directory rather than from its own path, because they run from
 different places: `naming.rs` holds the single derivation, and
 `naming::tests::staged_copy_and_installation_agree_on_one_service_name` pins the
 two sides together.
 
-Setup always stops the service, restages and restarts, so an upgraded Cindy does
+Setup always stops the service, restages and restarts, so an upgraded AIbert does
 not keep running the previous version's copy. Removal deletes the service, the
 staged directory, and a service registered under the pre-staging name.
 
@@ -1443,11 +1443,11 @@ bytes during the transition or inject an adjacent `VCRUNTIME140.dll`.
 What staging removes is the standing risk: the executable the service starts
 afterwards is out of reach of ordinary processes.
 
-Because Cindy's own uninstaller runs per user without administrator rights, it
+Because AIbert's own uninstaller runs per user without administrator rights, it
 cannot delete the staged directory or the service registration. Removing them is
 the settings page's "remove service" action, which asks for administrator
 consent. A leftover registration is inert — the service is demand-start and
-exits with the Cindy process it was authorized for.
+exits with the AIbert process it was authorized for.
 
 Both Windows helpers and the Main-only Node-API transport statically link the
 MSVC C runtime through `native/remote-desktop/.cargo/config.toml`. Packaging and
@@ -1465,10 +1465,10 @@ direct uninstall, both with and without a registered remote desktop service.
 
 #### Authorization and validation
 
-Authorization records a live process handle for the Cindy process explicitly
+Authorization records a live process handle for the AIbert process explicitly
 approved through the elevated setup helper. Executable path alone is insufficient:
 plugin utility processes share Cindy.exe. The service starts on demand and exits when its approved Cindy process exits.
-Restarting Cindy or the service requires fresh administrator approval. This is a current limitation, not unattended
+Restarting AIbert or the service requires fresh administrator approval. This is a current limitation, not unattended
 post-reboot support. No authorization secrets or screenshots are persisted.
 
 Registration is accepted only from an elevated process whose image has the same
@@ -1485,7 +1485,7 @@ actually gates the service is the approved process handle and the active console
 session.
 
 Packaged setup checks that the host and input helpers have a valid Authenticode
-signature from the same signer as the running Cindy executable. Source-mode
+signature from the same signer as the running AIbert executable. Source-mode
 development setup uses an explicit unsigned development trust boundary; it is
 intended for a developer-controlled checkout and does not claim publisher
 provenance. In both modes the broker validates file/directory ownership, writable
@@ -1519,7 +1519,7 @@ connection that merely landed in one of those gaps.
 Desktop transitions terminate the old input helper, including pending batches
 and long text input; Main then recovers only the remote desktop lease. Ctrl+Alt+Del
 is routed through service-side SendSAS impersonating the approved user's session.
-Windows policy decides whether software SAS is allowed; Cindy never changes it.
+Windows policy decides whether software SAS is allowed; AIbert never changes it.
 Capture follows the input desktop and validates the selected monitor's geometry.
 The GDI compatibility stream is capped at a 1280-pixel long edge and 180 KB JPEG.
 
@@ -1709,7 +1709,7 @@ restart the helper. The same helper keeps the controlled-desktop overlay out
 of the picture (see [Controlled-desktop notice](#controlled-desktop-notice-2026-11-26)).
 
 **GNOME Wayland** (Ubuntu's default session). When `XDG_CURRENT_DESKTOP` names
-GNOME and `cindy-linux-gnome-capture --check` succeeds, Cindy uses Mutter's own
+GNOME and `cindy-linux-gnome-capture --check` succeeds, AIbert uses Mutter's own
 D-Bus APIs instead of the portal picker, so unattended connections do not wait
 for a local dialog. Monitors come from `org.gnome.Mutter.DisplayConfig`
 (`gnome:<connector>` IDs, logical sizes). Video records one monitor through
@@ -1770,7 +1770,7 @@ another session owns the clipboard, and checks that clipboard after the paste
 and after the helper exits. `linux-capture/test.mjs` checks shape names and both JPEG
 backends under ASan/UBSan. Checked on Ubuntu 24.04 (GNOME 46): both tests pass
 with gdk-pixbuf and libturbojpeg. Frame-rate cost on real desktops, a real
-monitor, a running Cindy build and a phone/Mac viewer remain for manual
+monitor, a running AIbert build and a phone/Mac viewer remain for manual
 validation.
 
 ## Linux remote clipboard: X11 and GNOME Wayland (2026-11-27)

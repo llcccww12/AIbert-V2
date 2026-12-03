@@ -1,7 +1,7 @@
 # AIbert model compatibility
 
-This package owns provider protocol corrections shared by Cindy's existing transports. It combines
-pinned OpenCodex source with Cindy's established fixes. It does not own accounts, model catalogs,
+This package owns provider protocol corrections shared by AIbert's existing transports. It combines
+pinned OpenCodex source with AIbert's established fixes. It does not own accounts, model catalogs,
 pricing, routing, SDK installation, configuration export, or credential discovery.
 
 Upstream: [lidge-jun/opencodex](https://github.com/lidge-jun/opencodex), commit
@@ -27,8 +27,8 @@ new user setting. Merely setting `harness: 'pi'` in a pure helper test does not 
 calls that helper. Pi's existing native forwarding tests exercise its actual entry points.
 
 Namespace support and custom-tool support are independent. Codex conversion is selected using
-Cindy's existing `supportsResponsesCustomTools` route capability. Namespace lowering additionally
-requires a known target endpoint or Cindy's explicit XD model dialect. A model named `xai/...`
+AIbert's existing `supportsResponsesCustomTools` route capability. Namespace lowering additionally
+requires a known target endpoint or AIbert's explicit XD model dialect. A model named `xai/...`
 on an unrelated custom gateway does not opt that gateway into xAI normalization.
 
 ## Consolidated implementation
@@ -50,7 +50,7 @@ sync invalidates its cached bundle. Its single-file artifact embeds the OpenCode
 
 Old module paths are explicit re-export facades for existing consumers and tests, not independent
 implementations. Protocol bridges remain bridges; they are not replaced with OpenCodex's server,
-configuration files, or account manager. Cindy's collision-safe `exec` conversion is retained ahead
+configuration files, or account manager. AIbert's collision-safe `exec` conversion is retained ahead
 of upstream's generic conversion, with reverse transforms applied in reverse order.
 
 ## xAI tool-result attachments
@@ -88,7 +88,7 @@ wrong-tool-type or upstream multi-turn 502 failures. Existing null-array repairs
 92 entries in the pinned upstream registry. No upstream registry code or credential code is
 executed. Matching requires exact URL origin and path boundaries. Equal endpoint profiles are narrowed by the declared auth mode when available; profiles with
 identical transport policies share compatibility rules. Conflicting policies remain unresolved.
-Unclassified gateways retain Cindy's existing route-specific rules; they do not inherit every
+Unclassified gateways retain AIbert's existing route-specific rules; they do not inherit every
 patch for models with a familiar name.
 
 The AIbert supplement in `src/profiles.ts` maps MiMo V2.6 Pro / Flash / Pro UltraSpeed
@@ -112,9 +112,9 @@ payloads and tool call IDs are preserved. This does not add bare `k3` to the gat
 The imported declarations also retain upstream transport metadata (`modelWireDefaults`,
 `responsesPath`, `googleMode`, `authKind`) and policies owned by OpenCodex's transport
 (`modelResponsesTerminalRepair`, `openaiChatEofTolerance`, `promptCacheKey`,
-`escapeBuiltinToolNames`). They are **not automatically activated** in Cindy. In particular:
+`escapeBuiltinToolNames`). They are **not automatically activated** in AIbert. In particular:
 
-- `modelWireDefaults` does not change Cindy's selected wire protocol or model catalog.
+- `modelWireDefaults` does not change AIbert's selected wire protocol or model catalog.
 - Native Pi Gemini/Anthropic SDKs are not replaced with another serializer.
 - The upstream Gemini sanitizer, snapshot repair, field-backfill and undeclared-tool guard are
   available source modules; importing them alone does not enable them for every transport.
@@ -130,12 +130,12 @@ not mean 92 live providers or all OpenCodex execution backends were tested or ne
 
 xAI `external_web_access: true` is removed while retaining a valid search declaration. An explicit
 non-true value fails closed: remove that search declaration and reconcile dependent selectors and
-empty-tool controls. Cindy's existing server-search injection checks the original prohibition
+empty-tool controls. AIbert's existing server-search injection checks the original prohibition
 before normalization; moving normalization ahead of that check would silently re-enable search.
 Top-level tools and `input[].additional_tools` are both covered. `tool_search` is client tool
 discovery and is handled independently of hosted `web_search`.
 
-The local vendor patch also keeps Cindy's `index_gated_web_access` cleanup and restricts upstream
+The local vendor patch also keeps AIbert's `index_gated_web_access` cleanup and restricts upstream
 custom-tool traversal to protocol containers. Schemas, defaults, metadata and tool-result payloads
 may contain objects shaped like tool declarations; those literal values must remain unchanged.
 Other deltas remove unused runtime/configuration imports from the vendored dependency closure.

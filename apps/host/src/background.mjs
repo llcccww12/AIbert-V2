@@ -38,7 +38,7 @@ export async function ensureBackgroundHost({ profile, command, args, cwd, env = 
   fs.mkdirSync(profile, { recursive: true, mode: 0o700 });
   const log = path.join(profile, 'host-background.log');
   const output = fs.openSync(log, 'a', 0o600);
-  const childEnv = { ...env, CINDY_HOST_DATA_DIR: profile };
+  const childEnv = { ...env, AIBERT_HOST_DATA_DIR: profile, CINDY_HOST_DATA_DIR: profile };
   // Never become another writer of the launching Desktop's health heartbeat.
   for (const key of ['CINDY_PERSONAL_MONITOR_DIR', 'CINDY_PERSONAL_GENERATION', 'CINDY_HOST_API',
     'CINDY_HOST_INSTANCE', 'ELECTRON_RUN_AS_NODE', 'NODE_CHANNEL_FD', 'NODE_CHANNEL_SERIALIZATION_MODE']) delete childEnv[key];

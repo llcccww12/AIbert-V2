@@ -3759,7 +3759,7 @@ describe('computer mcp integration', () => {
     await installComputerDriver();
 
     expect(resolveDesktopOutboundProxyMock).toHaveBeenCalledWith(
-      'https://hotfix.cindy.com.cn/cindy/dependencies/cua-driver/install.sh',
+      'https://raw.githubusercontent.com/trycua/cua/main/libs/cua-driver/scripts/install.sh',
     );
     expect(spawnMock.mock.calls[0]?.[2]?.env).toMatchObject({
       HTTPS_PROXY: 'http://127.0.0.1:7897',
@@ -3769,20 +3769,17 @@ describe('computer mcp integration', () => {
     });
   });
 
-  // Tier: unit. A mirror bootstrap miss must re-evaluate PAC for GitHub.
-  it('uses the upstream proxy after the direct regional bootstrap fails to download', async () => {
+  // Tier: unit. An installer failure must not retry against another origin.
+  it('does not fall back to another installer when the official bootstrap fails', async () => {
     setPlatform('linux');
-    resolveDesktopOutboundProxyMock.mockResolvedValueOnce(null).mockResolvedValueOnce('http://127.0.0.1:7897');
+    resolveDesktopOutboundProxyMock.mockResolvedValueOnce(null);
     mockDriverSpawn({ exitCode: 75 });
-    mockDriverSpawn({ stdout: 'installed\n' });
-    mockDriverSpawn({ stdout: 'cua-driver 0.5.8\n' });
-    mockDriverSpawn({ stdout: 'Cua Driver daemon is running\n' });
+    mockDriverSpawn({ error: Object.assign(new Error('missing driver'), { code: 'ENOENT' }) });
 
-    await expect(installComputerDriver()).resolves.toMatchObject({ ok: true });
-    expect(spawnMock.mock.calls[0]?.[2]?.env).not.toHaveProperty('HTTPS_PROXY');
-    expect(resolveDesktopOutboundProxyMock).toHaveBeenNthCalledWith(2,
-      'https://raw.githubusercontent.com/trycua/cua/main/libs/cua-driver/scripts/install.sh');
-    expect(spawnMock.mock.calls[1]?.[2]?.env?.HTTPS_PROXY).toBe('http://127.0.0.1:7897');
+    await expect(installComputerDriver()).rejects.toThrow('installer exited 75');
+    expect(resolveDesktopOutboundProxyMock).toHaveBeenCalledExactlyOnceWith(
+      'https://raw.githubusercontent.com/trycua/cua/main/libs/cua-driver/scripts/install.sh',
+    );
   });
 
   it('continues the POSIX install when system proxy resolution fails', async () => {
@@ -4891,29 +4888,14 @@ describe('computer driver update check', () => {
     });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     expect(String(fetchImpl.mock.calls[0][0])).toBe(
-      'https://hotfix.cindy.com.cn/cindy/dependencies/cua-driver/published-version',
+      'https://raw.githubusercontent.com/trycua/cua/main/.github/release-state/cua-driver-rs-published-version',
     );
     const [assetUrl, assetInit] = fetchImpl.mock.calls[1];
-    expect(String(assetUrl)).toContain('releases/download/cua-driver-rs-v0.7.0/');
+    expect(String(assetUrl)).toContain('https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.7.0/');
     expect(assetInit).toMatchObject({ method: 'HEAD' });
     expect(
       fetchImpl.mock.calls.filter(([url]) => String(url).includes('api.github.com')),
     ).toEqual([]);
-  });
-
-  // Mirror rollout regression: before the regional pointer exists, discovery
-  // and the platform HEAD must use the same upstream release. Tier: unit.
-  it('probes the official release after a regional pointer miss', async () => {
-    mockDriverSpawn({ stdout: 'cua-driver 0.5.8\n' });
-    const fetchImpl = vi.fn()
-      .mockResolvedValueOnce({ ok: false, status: 404 })
-      .mockResolvedValueOnce(publishedVersionResponse('0.7.0'))
-      .mockResolvedValueOnce(assetHeadResponse());
-    await expect(checkComputerDriverUpdate(fetchImpl as unknown as typeof fetch))
-      .resolves.toMatchObject({ updateAvailable: true, latestVersion: '0.7.0' });
-    expect(fetchImpl.mock.calls.map(([url]) => new URL(url).hostname)).toEqual([
-      'hotfix.cindy.com.cn', 'raw.githubusercontent.com', 'github.com',
-    ]);
   });
 
   it('reports no update when the installed version already matches the published one (single request)', async () => {
@@ -5185,7 +5167,7 @@ describe('computer driver update check', () => {
         latestVersion: '0.7.0', updateAvailable: true, checkStatus: 'error', checkedAt: Date.now(),
       });
       // 节流窗口外确实触发了后台刷新
-      expect(failingFetch).toHaveBeenCalledTimes(2);
+      expect(failingFetch).toHaveBeenCalledOnce();
 
       mockDriverSpawn({ stdout: 'cua-driver 0.5.8\n' });
       const hangingFetch = vi.fn().mockReturnValue(new Promise(() => {}));

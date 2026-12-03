@@ -21,6 +21,10 @@ const hash = createHash('sha256').update(request.system).digest('hex');
 
 for (const file of ['config/endpoint.global.json', 'config/endpoint.json']) {
   const { voiceApiBaseUrl } = JSON.parse(readFileSync(file, 'utf8'));
+  if (!voiceApiBaseUrl) {
+    console.log(file, 'voice endpoint unconfigured');
+    continue;
+  }
   const url = new URL('/api/voice/compatibility/dictation-refinement/' + hash, voiceApiBaseUrl);
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(10000) });

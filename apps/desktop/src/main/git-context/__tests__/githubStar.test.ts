@@ -3,7 +3,7 @@ import { createGithubStar } from '../githubStar';
 
 // Unit: fixed-repository read/write and account fence. No previous Star endpoint existed.
 // Minimum inputs: 204/404, missing credentials, rejected request, owner switch during token read.
-describe('Cindy GitHub Star', () => {
+describe('AIbert GitHub Star', () => {
   function setup(status = 204) {
     const fetch = vi.fn<typeof globalThis.fetch>(async (url) => url === 'https://api.github.com/user'
       ? new Response(JSON.stringify({ login: 'test-user' }))
@@ -16,12 +16,12 @@ describe('Cindy GitHub Star', () => {
     const h = setup();
     expect(await h.service.check()).toBe(true);
     expect(h.fetch.mock.calls[1]).toEqual([
-      'https://api.github.com/user/starred/makecindy/cindy',
+      'https://api.github.com/user/starred/llcccww12/AIbert-V2',
       expect.objectContaining({ method: 'GET', redirect: 'error' }),
     ]);
     expect(await h.service.star()).toBe(true);
     expect(h.fetch.mock.calls[2]).toEqual([
-      'https://api.github.com/user/starred/makecindy/cindy', expect.objectContaining({ method: 'PUT' }),
+      'https://api.github.com/user/starred/llcccww12/AIbert-V2', expect.objectContaining({ method: 'PUT' }),
     ]);
   });
   it.each([401, 403, 404, 500])('distinguishes unavailable checks from an unstarred account (%s)', async status => {

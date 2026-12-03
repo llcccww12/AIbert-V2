@@ -2,13 +2,13 @@
 
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件只记录这一项能力的协议约定。
 
-Manifest v3 adds optional `mail: true`. Cindy serves the versioned `cindyMail` SDK
+Manifest v3 adds optional `mail: true`. AIbert serves the versioned `cindyMail` SDK
 inside the provider sandbox before its entry point. Providers register mailbox
 adapters; they do not need `card` or generate HTML. The local pipe accepts validated
 `mail-draft-update` only from enabled mail providers with a live task-owned call.
-Cindy renders and persists the existing `ghost_cards` row; no database migration
+AIbert renders and persists the existing `ghost_cards` row; no database migration
 or relay version change. Old hosts lack the SDK: providers retain read-only tools
-and require a Cindy update before draft editing/sending, without a direct-send fallback.
+and require an AIbert update before draft editing/sending, without a direct-send fallback.
 
 The host-only `data-cindy-mail` marker records account/draft identity, state and
 `supersededBy`. Ordinary plugin HTML cannot retain it. Autosave replaces one view;
@@ -50,7 +50,7 @@ plain-text contract. Host fields add `mail-html`, `mail-attachments` and `hidden
 kinds, with `bodyHtml` / `quoteHtml` (64k characters) and `attachmentItems` (bounded
 JSON metadata). Ordinary text remains 16k. Only Host mail gets the 1 MiB card
 budget; arbitrary plugin HTML remains limited to 32 KiB. HTML previews are inert,
-sandboxed documents, not markup mounted in Cindy's privileged renderer DOM.
+sandboxed documents, not markup mounted in AIbert's privileged renderer DOM.
 Both clients block remote image sources and CSS fetches in mail previews; CSP
 permits only data and managed CID substitutions. Original outgoing HTML remains
 unchanged by this preview policy; remote images can be viewed in the mailbox.
@@ -147,7 +147,7 @@ Install/detail permission projection includes `mail`, the reader tool, individua
 reader hosts and optional read-state writes; adding any of them requires the existing
 update consent even when the tool was already registered. Reordering/deduplicating
 hosts or removing capabilities does not expand permissions.
-The tool must be declared and read-only by default. Cindy matches exact HTTPS hosts
+The tool must be declared and read-only by default. AIbert matches exact HTTPS hosts
 and calls it with `{ url }`; the provider resolves the account and message without
 marking read or mutating drafts. Providers may opt in with `mailReader.markRead: true`
 and accept optional `markRead:true` on that same tool. The declaration permits only
@@ -181,7 +181,7 @@ their underline visible despite sender CSS. Unsupported targets, including mailt
 stay inert without an href or explicit link role in the reader, so they are not
 keyboard/screen-reader links. Reader paint and authored link attributes are restored
 before editing or serializing a draft; the system shell protocol allowlist is unchanged.
-Credentials and MIME parsing remain with the provider. Cindy validates the data
+Credentials and MIME parsing remain with the provider. AIbert validates the data
 and reuses its inert HTML/CID/recipient renderers for delivered mail. Multiple
 matching providers/accounts cannot silently select the first. Host setup metadata
 selects a sole ready instance without probing mailboxes; several ready instances

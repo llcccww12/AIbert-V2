@@ -49,6 +49,8 @@ export class OwnerDatabaseError extends Error {
 export interface OpenOwnerDatabaseOptions {
   userDataDir: string;
   ownerId: string;
+  /** Host's shared profile selection can resolve an existing database with its previous filename. */
+  dbFilePath?: string;
   isPackaged: boolean;
   /** Absolute directory holding `NNNN_*.sql` migrations. */
   drizzleDir: string;
@@ -83,7 +85,7 @@ export async function openOwnerDatabase(
   configureMigrationRuntime({ drizzleDir, isPackaged });
   if (sqliteVecExtPath) configureSqliteVecExtPath(sqliteVecExtPath);
 
-  const dbPath = ownerDatabasePath(userDataDir, ownerId);
+  const dbPath = options.dbFilePath ?? ownerDatabasePath(userDataDir, ownerId);
   const lease = await acquireSchemaStartupLease({
     dbFilePath: dbPath,
     packaged: isPackaged,

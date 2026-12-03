@@ -197,5 +197,5 @@ export function QuotaTray() {
     const timer = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(timer);
   }, [!!view]);
-  return view ? <Card key={generation} view={view} now={now} hidden={hidden}/> : <header aria-busy="true"><strong>CINDY.</strong><progress/></header>;
+  return view ? <Card key={generation} view={view} now={now} hidden={hidden}/> : <header aria-busy="true"><strong>{BRAND_NAME}</strong><progress/></header>;
 }

@@ -1,4 +1,4 @@
-# 云端 Cindy 个人 Discord 机器人验收
+# 云端 AIbert 个人 Discord 机器人验收
 
 代码级审查已完成，未实测，待同事实测。用独立云端资料和开发版桌面复验。平时可以关掉控制端，机器人在运行它的那台电脑上继续收发。完整步骤见[IM 云上实测指南](im-cloud-acceptance-guide.md#个人-discord)。
 这笔覆盖普通任务的自动回复。Host 上的 Agent 暂不能直接使用桌面的 `aibert_discord` 工具，伙伴消息路由尚未对齐。
@@ -26,8 +26,8 @@ CONNECT 观测确认实际路径，不上传代理地址中的用户名或口令
 
 1. 确认原接收端。桌面在「设置 → IM 机器人 → Discord」卡片选择「解绑」并确认，确保本地连接已断开。
    同时使用多个接收端会执行多次并可能重复回复。关闭设置页并不能断开机器人。
-2. 在云端主机运行 `cindy-host discord list`，核对尚未配置。将隐藏输入直接接到
-   `read -rs T; printf %s "$T" | cindy-host discord connect <Discord 用户 ID>` 的 stdin。命令退出码应为 0，状态为 `connected`，
+2. 在云端主机运行 `aibert-host discord list`，核对尚未配置。将隐藏输入直接接到
+   `read -rs T; printf %s "$T" | aibert-host discord connect <Discord 用户 ID>` 的 stdin。命令退出码应为 0，状态为 `connected`，
    显示应用 ID 与单接收端提示。向机器人发一条带唯一测试标记的私信，核对只有云端出现一条 `source=discord`
    的任务，且 SQLite 中该测试标记对应一条用户输入，Discord 收到一条终稿。未配置用户发私信时不应创建任务。
 3. 通过已授权的同账号 Device Link 的 `teammates` 集合动作 `management:settings` 查当前连接和频道目录。
@@ -38,7 +38,7 @@ CONNECT 观测确认实际路径，不上传代理地址中的用户名或口令
 4. 关闭独立桌面与模拟器的控制连接，再发一条消息，确认云端继续收发。由验收负责人重启云端服务。
    `discord list` 应继续显示已配置，下一条私信回到原对话。对输出、设置文件和日志用只返回命中数的凭据审计，
    合格值为 0。CLI、参数、状态与远程结果中均不回显 Token。
-5. 换回桌面时，先在云端执行 `cindy-host discord remove`，确认 `discord list` 显示未配置。由验收负责人重启
+5. 换回桌面时，先在云端执行 `aibert-host discord remove`，确认 `discord list` 显示未配置。由验收负责人重启
    服务，确认仍未配置。然后在独立桌面的 Discord 设置中连接，发一条新的测试消息，对账应只有桌面收到一轮。
    清理时只解绑这次的测试机器人。用户已有连接不参与测试。
 

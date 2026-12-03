@@ -1,13 +1,13 @@
-# 云端 Cindy：验收结果与剩余缺口
+# 云端 AIbert：验收结果与剩余缺口
 
-截至 2026-12-01。云端 Cindy 使用全新资料、单独登录。桌面和手机通过 Device Link 把它当作
+截至 2026-12-01。云端 AIbert 使用全新资料、单独登录。桌面和手机通过 Device Link 把它当作
 另一台电脑连接。推进顺序和各阶段的完成条件见[分阶段路线](headless-runtime-plan.md#分阶段路线2026-11-25-起)。
 
 ## 阶段 1：自用实例验收
 
 2026-11-25 在一台 macOS 测试机上完成了自用实例验收。企业账号在终端发起登录，经浏览器确认后，
-后台加载了该账号的资料。准备好 Claude Code、Codex 和 Pi 后，手机连上云端 Cindy，以 Codex 和
-`auto` 模型新建任务，经 Cindy AI 网关实际收到回复。一次正常停止并重启，从停止到设备重新上线约
+后台加载了该账号的资料。准备好 Claude Code、Codex 和 Pi 后，手机连上云端 AIbert，以 Codex 和
+`auto` 模型新建任务，经 AIbert AI 网关实际收到回复。一次正常停止并重启，从停止到设备重新上线约
 26 秒，任务和消息均保留。
 
 测试机后来加了一个临时的 `launchd` 用户登录自启项。2026-11-26 强制终止服务进程后，设备约
@@ -26,7 +26,7 @@
 | PR | 现在可用的能力 |
 | --- | --- |
 | [#12690](https://github.com/makecindy/cindy/pull/12690) | 常规远程调用通过授权检查，但后台尚未挂对应处理器时，返回旧被控端已有的 `CHANNEL_NOT_ALLOWED` 回执。桌面和手机可沿用各自原有的降级逻辑。真实桌面和手机上的「不支持」提示尚未实机验收。 |
-| [#12830](https://github.com/makecindy/cindy/pull/12830) | 同账号的桌面可以向云端 Cindy 派普通任务、追加消息、查目标机的项目和模型，并按完整任务 ID 读历史。macOS 实机验证了 Codex 任务创建、追加和历史读取。 |
+| [#12830](https://github.com/makecindy/cindy/pull/12830) | 同账号的桌面可以向云端 AIbert 派普通任务、追加消息、查目标机的项目和模型，并按完整任务 ID 读历史。macOS 实机验证了 Codex 任务创建、追加和历史读取。 |
 | [#12829](https://github.com/makecindy/cindy/pull/12829) | 云端设备补齐资源状态与 CPU、系统版本信息。后台缺引擎时明确记日志，并在写入前拒绝新建任务。企业 CLI 登录在未指定区域时同时查国内区、国际区，需消歧或只有一区可确认时给出提示。 |
 | [#13805](https://github.com/makecindy/cindy/pull/13805)、[#13847](https://github.com/makecindy/cindy/pull/13847) | 同账号的桌面和手机可以继续、追问、恢复、精确停止云端 Pi 子代理，手机控制入口由 #13847 补齐。四项操作经真实 Device Link 回环验证；桌面在云主机候选包上实机已验；手机（模拟器加载分支 JS）在含 #13805 的云主机候选包上实机验证了四项操作，原生构建上的交付验收待做；旧通道与能力拒绝的手机提示以回环用例覆盖。 |
 | [#13810](https://github.com/makecindy/cindy/pull/13810) | 云端本机 Orca 协同可创建 Worker、派活、查看回报和归档，云主机候选包已通过独立桌面与 iPhone 模拟器双端验收；Orca Worker 显式权限偏好仍缺清除入口，列为后续项。 |
@@ -38,7 +38,7 @@
 | [#13960](https://github.com/makecindy/cindy/pull/13960) | 云端可通过本机 CLI 接入个人飞书或 Lark 应用，常驻接收消息、运行普通任务并自动回复。生产入口回环已覆盖，代码级审查已完成，未实测，待同事实测。详见[实测指南](im-cloud-acceptance-guide.md#个人飞书lark)。同一个应用只在一处启用，切换前先停掉原接收端。Agent 直接调用飞书机器人专用工具（主动发文字或文件、加表情、读消息或调用平台 API）留待后续，渠道说明只列 Host 已提供的能力。云端沿用默认群设置，远程和 CLI 的单群成员与权限管理列为后续。 |
 | [官方飞书／Lark](feishu-official-acceptance.md) | 云端可在本机绑定、选择工作电脑、解绑，并常驻收发普通任务。生产入口回环覆盖了组织与商店应用隔离及单应用解绑后的续用，代码级审查已完成，未实测，待同事实测。详见[实测指南](im-cloud-acceptance-guide.md#官方飞书lark)。 |
 | [个人 Discord](discord-personal-acceptance.md) | 云端可在本机接入个人机器人，常驻响应指定用户私聊和白名单频道。生产入口回环覆盖了切换、单次执行、重启和移除，代码级审查已完成，未实测，待同事实测。详见[实测指南](im-cloud-acceptance-guide.md#个人-discord)。同一个机器人只在一处启用。换到云端前，先在原桌面的 Discord 机器人设置中解绑。换回桌面前，先在云端执行 `cindy-host discord remove`。 |
-| [Cindy 官方 Discord](discord-official-acceptance.md) | 云端可从本机交互终端发起或取消关联，按确切绑定 ID 解绑。生产入口回环覆盖授权、应用和用户核对、任务收发、重启及解绑，代码级审查已完成，未实测，待同事实测。详见[实测指南](im-cloud-acceptance-guide.md#官方-discord)。 |
+| [AIbert 官方 Discord](discord-official-acceptance.md) | 云端可从本机交互终端发起或取消关联，按确切绑定 ID 解绑。生产入口回环覆盖授权、应用和用户核对、任务收发、重启及解绑，代码级审查已完成，未实测，待同事实测。详见[实测指南](im-cloud-acceptance-guide.md#官方-discord)。 |
 
 以上后台改动沿用已有协议，现有桌面和手机可继续连接，无需随后台升级。较早的客户端仍会使用
 各自版本的错误提示。
@@ -213,7 +213,7 @@ Host、Desktop、Mobile 以及自建中转的入网和跨区分享路径现在�
    这些伙伴在 G2 前不会在群里回复。见[群入口兼容记录](../dev-rules/protocol-compatibility/cloud-group-host-entry.md)。
    见[伙伴执行与互通记录](../dev-rules/protocol-compatibility/cloud-companion-host-entry.md#主任务执行b2)。
 3. **模型可用性（复验未再现）。** 2026-11-25 10:54 UTC，使用 Claude Code 和
-   `anthropic/claude-haiku-5-5` 建任务成功，执行时 Cindy AI 网关返回 HTTP 400，
+   `anthropic/claude-haiku-5-5` 建任务成功，执行时 AIbert AI 网关返回 HTTP 400，
    原因是网关判定该账号没有 Anthropic 模型权限。
    2026-11-27 06:03 UTC，同一国内区企业账号通过同一网关复验，`anthropic/claude-haiku-5-5`
    和 `claude-haiku-4-5` 均正常回复。云端与桌面共用同一份模型目录，也使用同一套筛选规则。
@@ -241,7 +241,7 @@ Host、Desktop、Mobile 以及自建中转的入网和跨区分享路径现在�
 7. **设备名（手动改名已验收，新开通实例待验收）。** 2026-11-29 在正式服务端手动改名后，
    重启云端服务名字仍保留。开通方应在启用云端 Host 前，把用户开通时起的名字写入
    镜像的设备名配置文件；用户在设备设置里手动改过的名字始终优先。没有开通名时，Host 沿用
-   `CINDY_HOST_DEVICE_NAME`，再回退到「主机名 · Cindy Host」。写入器在
+   `CINDY_HOST_DEVICE_NAME`，再回退到「主机名 · AIbert Host」。写入器在
    [云主机镜像仓](https://github.com/makecindy/cindy-cloud-images)；现有实例不因更新镜像自动改名，
    仍待交付流程接入和新实例验收。云厂商元数据可能只给机器生成名，暂不读取；后续若能证明
    元数据保存了用户起的名字，再评估作为补充来源。见[设备信息采集](../../apps/host/src/platform/machine-status.ts)。

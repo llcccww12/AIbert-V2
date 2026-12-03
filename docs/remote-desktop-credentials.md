@@ -27,7 +27,7 @@ Mac confirmation dialog. Successful native password verification stores the secr
 and exact Mac public key together. Later connections require the stored key before
 any saved-secret read. A changed key fails closed; no silent replacement is allowed.
 
-This follows the existing Cindy device-sync trust pattern in
+This follows the existing AIbert device-sync trust pattern in
 `apps/desktop/src/main/device-sync-keys/keyStore.ts` (used by plugin device sync): first keys arrive
 only over the authenticated account route, with persistent key continuity afterward.
 It deliberately trusts the account service and relay at first setup. It does not
@@ -370,7 +370,7 @@ Hyprland and Hyprlock with `/etc/pam.d/hyprlock`. The default Secret Service
 collection must be available. Runtime code never downloads packages or changes
 system configuration. Distribution builds/users must provide these optional
 dependencies; otherwise the feature reports unavailable. This is not a claim
-that every Linux installation gains automatic unlock after updating Cindy.
+that every Linux installation gains automatic unlock after updating AIbert.
 
 ### Validation and release boundary
 

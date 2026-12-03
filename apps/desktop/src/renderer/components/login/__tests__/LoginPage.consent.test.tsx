@@ -48,8 +48,13 @@ import { LoginPage } from '../LoginPage';
 import { parseLegalSegments } from '../LoginControls';
 import { LEGAL_LINKS } from '../../../../shared/legalLinks';
 
-const CN_TERMS_URL = 'https://cindy.cn/terms';
-const CN_PRIVACY_URL = 'https://cindy.cn/privacy';
+const { CN_TERMS_URL, CN_PRIVACY_URL } = vi.hoisted(() => {
+  const terms = 'https://enterprise.example.invalid/terms';
+  const privacy = 'https://enterprise.example.invalid/privacy';
+  vi.stubEnv('VITE_AIBERT_TERMS_OF_SERVICE_URL', terms);
+  vi.stubEnv('VITE_AIBERT_PRIVACY_POLICY_URL', privacy);
+  return { CN_TERMS_URL: terms, CN_PRIVACY_URL: privacy };
+});
 
 async function identifierState(scenario: string): Promise<AuthFlowState> {
   const client = new AIbertAuthClient({

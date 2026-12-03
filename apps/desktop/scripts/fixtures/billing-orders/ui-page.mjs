@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 
+const billingSupportEmail = 'xd-billing@xd.com';
+
 export default {
   name: 'billing-orders',
   entry: './preview.tsx',
@@ -27,8 +29,8 @@ export default {
     if (ui.case.startsWith('support-footer')) {
       const next = page.getByRole('button', { name: await ui.t('billing.orders.history.next'), exact: true });
       await next.waitFor();
-      const email = page.getByRole('link', { name: 'feedback@cindy.app', exact: true });
-      assert.equal(await email.getAttribute('href'), 'mailto:feedback@cindy.app');
+      const email = page.getByRole('link', { name: billingSupportEmail, exact: true });
+      assert.equal(await email.getAttribute('href'), `mailto:${billingSupportEmail}`);
       await email.scrollIntoViewIfNeeded();
       const emailBox = await email.boundingBox();
       const paginationBox = await next.boundingBox();
@@ -40,7 +42,7 @@ export default {
       const index = ui.case === 'refund-stripe' ? 1 : 0;
       await page.getByRole('button', { name: await ui.t('billing.orders.refund.action'), exact: true }).nth(index).click();
       const dialog = page.getByRole('alertdialog');
-      assert.equal(await dialog.getByRole('button', { name: 'feedback@cindy.app', exact: true }).count(), 1);
+      assert.equal(await dialog.getByRole('button', { name: billingSupportEmail, exact: true }).count(), 1);
       assert.equal(await dialog.getByText(ui.case === 'refund-stripe' ? 'pi_topup_fixture' : '2026110522001400000000123456', { exact: true }).count(), 1);
       assert.equal(await dialog.getByText(await ui.t('billing.orders.refund.fields.amount'), { exact: true }).count(), 1);
       assert.equal(await dialog.getByText(await ui.t('billing.orders.invoice.personalInvoicePolicy'), { exact: true }).count(), 0);

@@ -55,7 +55,7 @@
 能力台账按 [Agent 网络](product-rules/agent-net.md)「V2 自建与本机中转的完整能力」逐项列出入口、实现与验证结果，
 没迁完的明确标记，不能声明「已全部迁移」。
 
-Device Link 只为两类对端保留：还是旧版本的 Cindy，以及没打开 Agent-Net 的设备。这是产品规则
+Device Link 只为两类对端保留：还是旧版本的 AIbert，以及没打开 Agent-Net 的设备。这是产品规则
 「只更新一端不能让任何功能失效」「关闭即回到原路径」的要求；旧版本退出后是否下线 Device Link，另行裁决。
 
 **不做**
@@ -221,7 +221,7 @@ Device Link 只为两类对端保留：还是旧版本的 Cindy，以及没打�
 
 ## 7. Agent-Net 核心要补的通用能力
 
-都是通用的多路流能力，不写入 Cindy 概念，符合 [Agent 网络](product-rules/agent-net.md)「传输核心的边界」。
+都是通用的多路流能力，不写入 AIbert 概念，符合 [Agent 网络](product-rules/agent-net.md)「传输核心的边界」。
 
 1. **更多优先级档位。** 现在只有交互、普通、后台三档（`stream.rs` 的 `Priority`）。改成调用方可用的多档
    （例如 0–7），会话层用其中五档；防饿死规则按档位推广。

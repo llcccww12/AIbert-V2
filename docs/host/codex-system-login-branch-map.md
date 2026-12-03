@@ -12,7 +12,7 @@ Host 不留进程内状态。每次对账都读标记（`restoreInvalidationStat
 | 第 3 步 1187 | 系统文件不存在 → 返回 | 同 | 无系统登录 |
 | 第 4 步 1200–1203 | 已是同一条目 → 返回 | 同 | — |
 | 第 5 步 1205–1232 | 健康的硬链接：标记为共享，换成符号链接；健康的符号链接：返回（开发版共享 Release 时拷快照） | 同；快照分支不实现（只属于未打包桌面） | 硬链接换符号链接 |
-| 第 6 步 1234–1251 | 普通文件且有显式的隔离归属 → 保留 | 同 | 在 Cindy 里登录的保留 |
+| 第 6 步 1234–1251 | 普通文件且有显式的隔离归属 → 保留 | 同 | 在 AIbert 里登录的保留 |
 | 第 7 步 1253–1269 | 系统登录没有账号且不是硬链接 → 返回；旧版显式归属且账号不同 → 迁成实例隔离并保留 | 同 | 账号不同的旧版显式归属 |
 | 第 8 步 1271–1281 | Windows 上的普通文件保留（条件后半句：不需要给开发版拷 Release 快照，`shouldSnapshotReleaseCodexAuth`，打包版恒为假） | 同；后半句不实现：只在未打包桌面为真，安装版 Host 对应打包版，源码运行的 Host 不对账 | 同账号本地文件：Windows 上两边都保留普通文件，其余平台两边都重链（CI 的 Windows 作业） |
 | 第 9 步 1283–1353 | 再查一次登录进行中；`relinkSharedCodexAuth`；记结果日志 | 同；快照分支不实现 | 同账号本地文件重链；link-unsupported；swap-failed-intact |
@@ -25,5 +25,5 @@ Host 不留进程内状态。每次对账都读标记（`restoreInvalidationStat
 | `invalidate` 中与共享登录有关的部分 | 范围按检测结果；共享系统登录且已绑定时记恢复 owner；标记按系统路径记 | `codex-invalidation.ts`，详见 `codex-invalidation-branch-map.md` | 8 种组合 |
 | 开发版只读（`devOAuthWritesBlocked`、`devReadOnlyDetached`、只读快照） | 未打包桌面共享 Release profile | 不实现：Host 源码运行不对账 | — |
 | Windows 旧别名 `removeLegacyCodexAuthAlias` | 只在 Windows 上走 | 未验证（M1 不在 Windows 发布） | — |
-| `verifyRecoveryWithAccountRpc` 1718 | 账号接口调用成功后清掉“需要恢复” | 未接：调用方是用量读取，随 2e（放行表第 13 行）。在那之前标注一直保留，在 Cindy 里重新登录也不清除（桌面登录后同样保留，由随后的账号接口调用清除） | — |
+| `verifyRecoveryWithAccountRpc` 1718 | 账号接口调用成功后清掉“需要恢复” | 未接：调用方是用量读取，随 2e（放行表第 13 行）。在那之前标注一直保留，在 AIbert 里重新登录也不清除（桌面登录后同样保留，由随后的账号接口调用清除） | — |
 | 进程内兜底 `memoryOnlyInvalidatedSystemCredential` | 标记写不进时在进程内继续压住 | 不实现：Host 无状态，标记写不进时走撤销授权兜底，与桌面重启之后相同（放行表第二节写了具体后果） | — |

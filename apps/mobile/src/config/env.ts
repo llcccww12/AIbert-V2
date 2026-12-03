@@ -37,6 +37,7 @@ const configuredRegionGoogle = configuredExpoExtra.aibert?.google;
 // Expo only inlines static property reads; Hermes has no runtime shell env.
 const configuredPublicEnv = {
   EXPO_PUBLIC_AIBERT_AUTH_REGION: process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION,
+  EXPO_PUBLIC_AIBERT_AUTH_BASE_URL: process.env.EXPO_PUBLIC_AIBERT_AUTH_BASE_URL,
   EXPO_PUBLIC_CINDY_AUTH_BASE_URL: process.env.EXPO_PUBLIC_CINDY_AUTH_BASE_URL,
   EXPO_PUBLIC_XDT_DEVICE_LINK_API_BASE_URL:
     process.env.EXPO_PUBLIC_XDT_DEVICE_LINK_API_BASE_URL,
@@ -117,7 +118,7 @@ export const DEFAULT_DEVICE_LINK_API_BASE_URL =
   DEV_MANIFEST.deviceLinkApiBaseUrl ||
   '';
 // 语音网关(litellm)地址仅剩本地 e2e / dev 显式覆写与测试 fixture 用途:手机
-// 语音输入已只保留 Cindy 官方托管路径(VOICE_API_BASE_URL + 一次性票据),桌面
+// 语音输入走 AIbert 托管路径(VOICE_API_BASE_URL + 一次性票据),桌面
 // device-link 凭据同步与 BYOK 直连均已删除,生产不再消费本值。
 export const DEFAULT_MOBILE_VOICE_LITELLM_BASE_URL =
   configuredValue('EXPO_PUBLIC_XDT_MOBILE_VOICE_LITELLM_BASE_URL') || '';
@@ -164,15 +165,20 @@ export const MOBILE_VISUAL_MOCK_REALDATA_URL = __DEV__ && !MOBILE_SOURCE_PREVIEW
 
 export function getMobileConfigIssues(
   env: Record<string, string | undefined> = {
+    EXPO_PUBLIC_AIBERT_AUTH_BASE_URL:
+      process.env.EXPO_PUBLIC_AIBERT_AUTH_BASE_URL,
     EXPO_PUBLIC_CINDY_AUTH_BASE_URL:
       process.env.EXPO_PUBLIC_CINDY_AUTH_BASE_URL,
   },
 ): MobileConfigIssue[] {
   const issues: MobileConfigIssue[] = [];
-  const explicitBaseUrl = env.EXPO_PUBLIC_CINDY_AUTH_BASE_URL?.trim();
+  const key = env.EXPO_PUBLIC_AIBERT_AUTH_BASE_URL?.trim()
+    ? 'EXPO_PUBLIC_AIBERT_AUTH_BASE_URL'
+    : 'EXPO_PUBLIC_CINDY_AUTH_BASE_URL';
+  const explicitBaseUrl = env[key]?.trim();
   if (explicitBaseUrl && !isHttpUrl(explicitBaseUrl)) {
     issues.push({
-      key: 'EXPO_PUBLIC_CINDY_AUTH_BASE_URL',
+      key,
       messageKey: 'configIssueAuthBaseUrl',
     });
   }
@@ -200,7 +206,7 @@ function isHttpUrl(value: string): boolean {
 // 默认 auth 来自构建区域清单；组织 SSO 登录时会把 token 消费端点整体切到
 // session realm。显式 env 覆写仍只影响 dev/构建区域初值。
 export let AUTH_API_BASE_URL = normalizeBaseUrlWithDefault(
-  configuredValue('EXPO_PUBLIC_CINDY_AUTH_BASE_URL'),
+  configuredValue('EXPO_PUBLIC_AIBERT_AUTH_BASE_URL') || configuredValue('EXPO_PUBLIC_CINDY_AUTH_BASE_URL'),
   DEV_MANIFEST.authApiBaseUrl ?? '',
 );
 
@@ -224,9 +230,9 @@ export function resolveMobileGoogleConfig(
     };
   }
   return {
-    webClientId: env.EXPO_PUBLIC_CINDY_GOOGLE_WEB_CLIENT_ID?.trim() || '',
-    iosClientId: env.EXPO_PUBLIC_CINDY_GOOGLE_IOS_CLIENT_ID?.trim() || '',
-    iosUrlScheme: env.EXPO_PUBLIC_CINDY_GOOGLE_IOS_URL_SCHEME?.trim() || '',
+    webClientId: env.EXPO_PUBLIC_AIBERT_GOOGLE_WEB_CLIENT_ID?.trim() || env.EXPO_PUBLIC_CINDY_GOOGLE_WEB_CLIENT_ID?.trim() || '',
+    iosClientId: env.EXPO_PUBLIC_AIBERT_GOOGLE_IOS_CLIENT_ID?.trim() || env.EXPO_PUBLIC_CINDY_GOOGLE_IOS_CLIENT_ID?.trim() || '',
+    iosUrlScheme: env.EXPO_PUBLIC_AIBERT_GOOGLE_IOS_URL_SCHEME?.trim() || env.EXPO_PUBLIC_CINDY_GOOGLE_IOS_URL_SCHEME?.trim() || '',
   };
 }
 
@@ -234,6 +240,12 @@ const GOOGLE_CONFIG = resolveMobileGoogleConfig(
   configuredExpoExtra.aibert?.regionConfigSource === 'self-host-regions',
   configuredRegionGoogle,
   {
+    EXPO_PUBLIC_AIBERT_GOOGLE_WEB_CLIENT_ID:
+      process.env.EXPO_PUBLIC_AIBERT_GOOGLE_WEB_CLIENT_ID,
+    EXPO_PUBLIC_AIBERT_GOOGLE_IOS_CLIENT_ID:
+      process.env.EXPO_PUBLIC_AIBERT_GOOGLE_IOS_CLIENT_ID,
+    EXPO_PUBLIC_AIBERT_GOOGLE_IOS_URL_SCHEME:
+      process.env.EXPO_PUBLIC_AIBERT_GOOGLE_IOS_URL_SCHEME,
     EXPO_PUBLIC_CINDY_GOOGLE_WEB_CLIENT_ID:
       process.env.EXPO_PUBLIC_CINDY_GOOGLE_WEB_CLIENT_ID,
     EXPO_PUBLIC_CINDY_GOOGLE_IOS_CLIENT_ID:
@@ -249,19 +261,24 @@ export const GOOGLE_IOS_URL_SCHEME = GOOGLE_CONFIG.iosUrlScheme;
 export function resolveMobileWechatConfig(
   region: MobileAuthRegion,
   env: {
+    EXPO_PUBLIC_AIBERT_WECHAT_APP_ID?: string;
+    EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK?: string;
     EXPO_PUBLIC_CINDY_WECHAT_APP_ID?: string;
     EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK?: string;
   },
 ): { appId: string; universalLink: string } {
   if (region === 'global') return { appId: '', universalLink: '' };
   return {
-    appId: env.EXPO_PUBLIC_CINDY_WECHAT_APP_ID?.trim() || '',
-    universalLink: env.EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK?.trim() || '',
+    appId: env.EXPO_PUBLIC_AIBERT_WECHAT_APP_ID?.trim() || env.EXPO_PUBLIC_CINDY_WECHAT_APP_ID?.trim() || '',
+    universalLink: env.EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK?.trim() || env.EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK?.trim() || '',
   };
 }
 
 const WECHAT_CONFIG = resolveMobileWechatConfig(AUTH_REGION, {
   // Metro 只内联静态 process.env.KEY，不能改为动态键或直接传 process.env。
+  EXPO_PUBLIC_AIBERT_WECHAT_APP_ID: process.env.EXPO_PUBLIC_AIBERT_WECHAT_APP_ID,
+  EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK:
+    process.env.EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK,
   EXPO_PUBLIC_CINDY_WECHAT_APP_ID: process.env.EXPO_PUBLIC_CINDY_WECHAT_APP_ID,
   EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK:
     process.env.EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK,
@@ -435,7 +452,7 @@ export const ENDPOINT_MANIFEST_PEER_BASE_URL = MOBILE_SOURCE_PREVIEW ? '' : (
 ).replace(/\/+$/, '');
 
 /**
- * CindyDev 内部包切换到 CN Release 时使用的第二个可信自举地址。
+ * AIbertDev 内部包切换到 CN Release 时使用的第二个可信自举地址。
  * 只经 Metro 环境变量进入 JS，不属于 ExpoConfig / 原生包身份；正式包恒为空串。
  */
 export const DEV_RELEASE_ENDPOINT_MANIFEST_BASE_URL =

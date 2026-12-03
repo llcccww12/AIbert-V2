@@ -7,7 +7,7 @@ Ubuntu x64、Windows x64、macOS arm64 分别验证同一份待发布源码。�
 ## 准备同一份源码
 
 1. 在集成分支工作区记录 `git rev-parse HEAD`、`git status --short`、`git lfs ls-files`。核对需要的 LFS 文件已经展开。将改动中的文件与新文件一并计入快照，记录排除项。
-2. 在自有电脑列表里选择 Ubuntu、Windows 和一台空闲的 Mac。用各自 alias 生成 `preflight-command`，通过 Cindy SSH 执行并用 `record-preflight` 保存原始回执。检查可用磁盘、CPU、内存、活动 runner，实测 Git、Python、编译器和归档工具。Windows 用 `py -3 --version` 和 Visual Studio Installer 的 `vswhere` 核对 C++ 工具；macOS 检查 `xcode-select -p`。本流程无需系统级安装。
+2. 在自有电脑列表里选择 Ubuntu、Windows 和一台空闲的 Mac。用各自 alias 生成 `preflight-command`，通过 AIbert SSH 执行并用 `record-preflight` 保存原始回执。检查可用磁盘、CPU、内存、活动 runner，实测 Git、Python、编译器和归档工具。Windows 用 `py -3 --version` 和 Visual Studio Installer 的 `vswhere` 核对 C++ 工具；macOS 检查 `xcode-select -p`。本流程无需系统级安装。
 3. 用 `sync` 建立独立任务，核对 manifest。仓库文件多时，可先在仓库外把**已审核的传输清单**做成 tar.gz，分成小于 50 MiB 的分片再同步。归档前逐文件检查敏感文件排除项、符号链接、LFS 指针与总容量；随包附上原提交、逐文件 SHA256、排除清单及检查脚本。远端按片名顺序二进制拼接，解压到任务的 `src`，逐文件核对。三台机器应具有相同的源码摘要。源码有变化就新建任务。
 4. 各步骤通过 `prepare-run TASK SCRIPT` 后执行回执里的 SSH 命令。长步骤按实际耗时拆分，超过原生时限的单项可用 `run-long`。下面的命令都从远端任务的 `src` 执行，环境变量要在每次运行时重新加载。
 

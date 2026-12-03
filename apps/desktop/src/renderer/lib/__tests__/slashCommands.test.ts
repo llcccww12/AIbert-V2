@@ -93,7 +93,7 @@ describe('loadAllCommands Learn fallback', () => {
 // loadAllCommands; existing merge tests used anonymous desktop fixtures and missed this boundary.
 // Minimal failure input: one registered /goal beside one engine command and one user Skill.
 describe('Desktop registry source labels', () => {
-  it('carries Cindy metadata through loadAllCommands without relabeling other sources', async () => {
+  it('carries AIbert metadata through loadAllCommands without relabeling other sources', async () => {
     const registry = new DesktopCommandRegistry();
     registry.register({ name: 'goal', description: 'Set a goal', execute: () => undefined });
     const userSkill = skill({ name: 'custom', source: 'user' });
@@ -107,7 +107,7 @@ describe('Desktop registry source labels', () => {
 
     await expect(loadAllCommands('claude-code', null)).resolves.toEqual([
       userSkill,
-      { kind: 'desktop', name: 'goal', description: 'Set a goal', meta: 'Cindy' },
+      { kind: 'desktop', name: 'goal', description: 'Set a goal', meta: 'AIbert' },
       agentCommand,
     ]);
   });

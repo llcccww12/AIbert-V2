@@ -13,7 +13,7 @@
 > `apps/desktop/src/renderer/features/right-sidebar/plugins/web-browser/**`
 
 Browser Use 有三种执行端，由用户在 Browser Use 设置里选：专用浏览器（独立实例，`external`）、
-侧边栏（`rsb-webview`）和「我的浏览器」（经官方 Cindy Chrome 扩展控制用户自己的 Chrome，
+侧边栏（`rsb-webview`）和「我的浏览器」（经官方 AIbert Chrome 扩展控制用户自己的 Chrome，
 `user-browser`，契约见[插件安全与编写](plugin-security-and-authoring.md)）。本文只放三端共同
 遵守的决定；工具层代码在 `packages/lizi-mcps/src/browser/`，配方加载在
 `apps/desktop/src/main/browser-recipes/`。
@@ -44,7 +44,7 @@ A 读取基线 Git 版本，B 使用当前工具发现和配方但保留基线�
 输入／输出／缓存 token 与耗时到独立临时目录，不择优报告。八类场景覆盖抓取失败、短链接、
 误导 alt、登录墙、图片删除、静态文章及 X 公开图片／正文；可用 `--only` 和 `--variants` 缩小范围。
 
-这是缩小工具目录后的行为实验，**不是完整 Cindy/Codex 会话或真实浏览器 E2E**，不证明
+这是缩小工具目录后的行为实验，**不是完整客户端或 Codex 会话或真实浏览器 E2E**，不证明
 真实 X 登录、网络、扩展或三种后端均可用。真实网页和后端验证另记，不与夹具成功率混算。
 凭证只在内存中使用，不写入报告；手动评测须有用户授权，默认单测不得读取账号。
 
@@ -123,8 +123,8 @@ A 是基线提交的工具层，C 是当前工作区；两组都经生产 MCP �
   它们需要联网，取决于网站当天的内容，也可能被网站拦截：这一组失败是去查原因的信号，不单独当作回归。
   改规则措辞、读取或等待逻辑后跑这一组；与 BrowserMCP 的横向对比用 `--variants B,C`，见下文。
 
-Cindy 一侧只覆盖专用浏览器运行时；默认使用夹具页面，加 `--real-sites` 后才包含上述真实网站题。
-**不证明侧边栏或「我的浏览器」的表现**，也不是完整的 Cindy 会话。结论只用于同一批题上的工具层
+AIbert 一侧只覆盖专用浏览器运行时；默认使用夹具页面，加 `--real-sites` 后才包含上述真实网站题。
+**不证明侧边栏或「我的浏览器」的表现**，也不是完整的 AIbert 会话。结论只用于同一批题上的工具层
 改动前后对比，或用 `--variants B,C` 与 BrowserMCP 对比，不外推到其它真实网站，不当作通用成功率。
 
 `--check` 不调用模型、不产生用量：在同一套真实浏览器与夹具上经 MCP 入口直接驱动 `batch` 与
@@ -175,10 +175,10 @@ Cindy 一侧只覆盖专用浏览器运行时；默认使用夹具页面，加 `
 `scripts/benchmarks/browsermcp-env.mjs`）。2026-11-14 的结果、它在 Chrome 158 上的问题，以及对比中发现的
 「一个标签页让所有查找卡住」缺陷见 [BrowserMCP 对比实测](../benchmarks/browsermcp-2026-11-14/README.md)。
 
-### 在运行中的 Cindy 里实测三种后端
+### 在运行中的 AIbert 里实测三种后端
 
 `--serve` 只起夹具网站并打印地址、一个 run id 与答案（`/__state?run=<id>` 可看页面实际收到的
-提交），供在运行中的 Cindy 里逐个后端手工驱动。2026-11-10 用含本改动的个人版实测：
+提交），供在运行中的 AIbert 里逐个后端手工驱动。2026-11-10 用含本改动的个人版实测：
 
 - **「我的浏览器」**（扩展 0.4.68）：8 步表单一次提交、多页读取、失败即停均符合预期；`cdp` 在
   调用前被拒绝，含 `cdp` 步骤的 batch 整批不执行；规则按模式返回，切换后 `status` /
@@ -338,30 +338,30 @@ node --import tsx scripts/eval-browser-tasks.mjs --live --baseline-ref origin/ma
 Agent 自行调用 `setBackend` 切换任意浏览器后端的动作一律
 走任务的权限审批（询问档确认、自动审核档复审、完全访问档放行，见
 `maker-host/mcp-tool-approval-policy.ts`）；用户在设置里选择浏览器后端不经过工具调用，也就
-不需要审批。Cindy 打开的标签页不设固定数量上限，闲置 10 分钟自动关闭。
+不需要审批。AIbert 打开的标签页不设固定数量上限，闲置 10 分钟自动关闭。
 
 ## 「我的浏览器」不占用用户的页签（2026-11-06）
 
-用户自己的页签可能正在用。Agent 默认用 `open` 在 Cindy 窗口里开自己的页面：同一个浏览器
+用户自己的页签可能正在用。Agent 默认用 `open` 在 AIbert 窗口里开自己的页面：同一个浏览器
 profile，登录态与用户共用，不需要借用户的页签。`tabs` 用 `owner:"user"` / `owner:"cindy"` 标出
 归属（由扩展的 `cindyWindow` 得出；旧版扩展不标就不猜），同网站提醒遇到用户页签时只让 Agent
 沿用它的地址（多账号网站的 `/u/<n>/` 等），不在上面点击、输入或跳转；用户明确让看「这一页」时
-才读取，改动先问。专用浏览器与侧边栏的页面都是 Cindy 自己的，照旧复用。这推翻了 2026-10-29
+才读取，改动先问。专用浏览器与侧边栏的页面都是 AIbert 自己的，照旧复用。这推翻了 2026-10-29
 「先复用已打开的页面（用户开的也算）」中针对用户页签的部分：当时为了避免 Play Console 进错
 Google 账号，但结果是 Agent 在用户自己的 ChatGPT 页签上点击并跳转。
 
 ## 专用浏览器不吞外部链接（2026-10-30）
 
 专用浏览器复用系统默认的 Chromium 浏览器 App、只换 user-data-dir；macOS LaunchServices 按
-bundle id 投递打开链接事件，外部链接会落到 Cindy 的实例。采用的方案：在 Agent 浏览器里识别由
+bundle id 投递打开链接事件，外部链接会落到 AIbert 的实例。采用的方案：在 Agent 浏览器里识别由
 外部链接打开的标签，在请求发出前拦下并转回用户自己的浏览器（默认 profile；仅 macOS，
-`ExternalLinkHandoff`）。没有选改用 Cindy 自带的 Chrome for Testing（要多下载约 150 MB，且
+`ExternalLinkHandoff`）。没有选改用 AIbert 自带的 Chrome for Testing（要多下载约 150 MB，且
 影响「使用我的浏览器登录态」）或避开默认浏览器；后续讨论不要再默认推这两条。
 
 ## 配方目录（2026-10-23）
 
 默认内置清单与可追溯的上游全量来源分开维护：默认清单按实际用途筛选——移除不合适或过期的
-站点，补充 Cindy 自己需要的能力（应用商店、游戏平台评价、文献与图书查询等）——而不是为了
+站点，补充 AIbert 自己需要的能力（应用商店、游戏平台评价、文献与图书查询等）——而不是为了
 差异改名或堆数量。排除项清单与筛选在 `packages/opencli-vendor/aibert/catalog.ts`
 （`excludedSites` / `excludedCommands`），`scripts/check-opencli-recipes.mjs` 校验被排除的条目没有
 泄漏进产品目录；后续同步上游时不能自动恢复已排除的条目。保留上游署名与许可证，不把引入的

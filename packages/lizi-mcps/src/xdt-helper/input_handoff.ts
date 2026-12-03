@@ -55,7 +55,7 @@ const DESCRIPTION =
   + 'It follows the flow across windows and browsers while fields keep appearing. '
   + 'A sign-in QR code on screen is handed to the owner to scan, and the task continues once they are signed in. '
   + 'Pass `target` for a window on this computer, or `image` for a fresh screenshot containing a sign-in QR code '
-  + '(for example a simulator inside Cindy). Never target the AIbert window itself. '
+  + '(for example a simulator inside AIbert). Never target the AIbert window itself. '
   + 'Buttons, options and consent pages are yours to handle: a screen with neither a field to type nor a sign-in QR code ends at once with failure nothing_to_fill. '
   + 'A passkey, Touch ID, security key or approve-on-phone prompt has nothing to type: do not hand it off; ask the owner in the conversation to finish it on this computer. '
   + 'Do not type, click or read secrets in that window yourself while it is pending. '

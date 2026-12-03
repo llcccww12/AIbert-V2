@@ -68,7 +68,7 @@ const PLATFORMS = [
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 function ghHeaders() {
-  const headers = { 'User-Agent': 'cindy-pi-update' };
+  const headers = { 'User-Agent': 'aibert-pi-update' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   return headers;
 }

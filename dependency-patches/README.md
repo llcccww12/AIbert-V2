@@ -1,9 +1,9 @@
 # 第三方依赖补丁
 
-本目录保存 Cindy 对第三方 npm 依赖的本地补丁。根目录 `package.json` 中的
+本目录保存 AIbert 使用的第三方 npm 依赖补丁。根目录 `package.json` 中的
 `pnpm.patchedDependencies` 会在 `pnpm install` 时让 pnpm 自动把这些改动应用到对应依赖。
 
-这些补丁既可能是尚未进入上游版本的通用问题修复，也可能是 Cindy 所需的行为适配；
+这些补丁既可能是尚未进入上游版本的通用问题修复，也可能是 AIbert 所需的行为适配；
 它们不是可以随意删除的临时文件，也不要通过直接编辑 `node_modules` 替代。
 
 ## 当前补丁
@@ -16,12 +16,12 @@
 | `expo-paste-input@0.2.2` | 优化移动端粘贴图片的处理时序，将耗时的解码、压缩和写盘移出 UI 线程，并补充加载中与失败事件。另规避 Android 系统文本拖拽的闪退（`IllegalStateException: Drag shadow dimensions must be positive`，栈在 `Editor.startDragAndDrop`，无 App 帧）：长按落在选区上会开始拖拽，拖拽缩略图按选区前 20 个字符生成，这些字符没有宽度（例如只选中了换行）时系统直接抛异常。异常在 `TextView.performLongClick` 内部，外层拦不住，所以包装层在这种选区下让本次触摸不触发长按，点按、光标与选择手柄不受影响。只覆盖被 `TextInputWrapper` 包住的输入框（任务输入框 `MobileComposerInputRow`），其它原生多行输入框不在保护范围内。改变 runtime fingerprint，须随冷更发布。 |
 | `@expo/ui@58.0.27` | 为 SwiftUI Form 补充可选 `initialScrollTargetId`，用 ScrollViewReader 在每次呈现时定位一次；支持模型数据晚到，后续刷新及配置页返回不抢滚动位置。未传目标的表单保持原行为。iOS 原生源码改变，需要新版安装包；随下一次计划内原生发版交付，旧安装包不能靠 OTA 获得此能力。升级 Expo UI 时检查上游是否已有等价接口。 |
 | `expo-router@58.0.30` | `Stack.Toolbar.Menu` 子菜单透传 `subtitle`，让 iOS 顶栏菜单的一级行在标题下显示当前值（如「任务信息」下显示已选项）。配合下方 `react-native-screens` 补丁生效。 |
-| `harmonyos-sans-sc-webfont-splitted` | 移除依赖按语言全局覆盖 `font-family` 的规则，由 Cindy 自己决定界面字体。 |
+| `harmonyos-sans-sc-webfont-splitted` | 移除依赖按语言全局覆盖 `font-family` 的规则，由 AIbert 决定界面字体。 |
 | `react-native@0.85.3` | 回移 Yoga 对 `display: none` 与 `display: contents` 测量过程的布局状态修复，避免 Fabric 布局阶段因错误的 owner 关系触发断言崩溃（上游 `6fa330693fba313a2fe1121545c1efd558b60983`、`2546ce4d8219050fcd1bf432c7c830c9fd70c9af`）。移动端 iOS 通过 `expo-build-properties` 的 `buildReactNativeFromSource` 编译该补丁，不能改回预编译 RN Core。 |
 | `react-native-gesture-handler@3.3.0` | 修复 Android 手势桥接管滚动时文字子视图收不到 `ACTION_CANCEL`、抬手后仍触发长按误选的问题（[#6219](https://github.com/makecindy/cindy/issues/6219)）。`ScrollViewHook` 经 `dispatchTouchEvent` 保留系统对子视图的取消分发，保留文字选择及滚动。修改原生依赖会改变 runtime fingerprint，须重新构建并随冷更发布；升级 RNGH 时核查上游是否已有等价修复。 |
 | `react-native-screens@4.30.1` | iOS 顶栏菜单支持「保持展开」的复选：原实现每次顶栏更新都先清空再重建全部 bar button，展开中的菜单必然被关掉。补丁改为只在按钮列表真正变化时才赋值，顶栏里的普通按钮与菜单按钮在配置（菜单除外）不变时都复用原对象；菜单结构不变时原地写入勾选／副标题／禁用（整份替换会让打开的子菜单退回根层），并通过系统 `updateVisibleMenu` 把这些值同步到正在显示的菜单副本；复选项点击时立即翻转勾选；子菜单支持 `subtitle`。改变 iOS 原生指纹，需随冷更发版。 |
 | `react-native-uitextview@2.2.0` | 修复 iOS 长文本渲染闪烁、布局性能、文本选择与选择手柄滚动等问题，并支持自定义选择菜单操作。 |
-| `react-native-webview@14.0.1` | 将 Cindy 的文本引用操作并入 iOS 系统选择菜单，同时保留复制、翻译等系统操作。 |
+| `react-native-webview@14.0.1` | 将 AIbert 的文本引用操作并入 iOS 系统选择菜单，同时保留复制、翻译等系统操作。 |
 
 SDK 58 升级已移除 `expo-image-manipulator` 的 HDR 方向补丁：58.0.16 已使用上游的渲染器路径。`react-native-screens` 的子菜单副标题已由上游实现，补丁保留菜单对象复用与实时勾选；Router 仍需透传 `subtitle`。WebView 补丁另将默认泛型从 `undefined` 改为 `unknown`，避免严格类型下 props 变成 `never`。
 

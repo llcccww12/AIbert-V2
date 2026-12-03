@@ -63,13 +63,15 @@ mountPage({
           { name: 'pr', description: 'Follow a pull request through review and merge', enabled: true, aibertOfficial: true },
           { name: 'cindy-skill-creator', description: 'Create a Cindy Skill', enabled: false, aibertOfficial: true },
           { name: 'personal-notes', description: 'Organize my personal notes', enabled: true },
+        ] : ctx.case === 'project' ? [
+          { name: 'code-review', description: 'Review code changes for correctness and maintainability.', enabled: true },
         ] : LOCAL }),
         plugins: { list: async () => ctx.case === 'official' ? [] : TOOLS },
       },
     };
   },
-  render: () => <Page initial={{
+  render: (ctx) => <Page initial={{
     modelChain: [], modelChainOverride: null, skillMode: 'allowlist', skillsExcluded: [], mcpMode: 'inherit', mcpServers: [],
-    toolsetMode: 'inherit', toolsets: [], memory: true, permissions: 'ask',
+    toolsetMode: 'inherit', toolsets: [], memory: true, permissions: 'ask', projectMode: ctx.case === 'project',
   } as unknown as BotCapabilities} />,
 });

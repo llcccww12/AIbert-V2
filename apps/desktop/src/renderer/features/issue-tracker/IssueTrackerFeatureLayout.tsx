@@ -1,3 +1,4 @@
+import { AIBERT_SOURCE_URL } from '@aibert/maker-shared/branding';
 import { Button } from '@/components/ui/button';
 import { GithubConnectButton } from '@/features/cc-agent/GithubConnectButton';
 /**
@@ -39,7 +40,7 @@ import { useMyIssues } from './hooks/useMyIssues';
 import { canTrustEmptyList, selectMyIssuesNotices } from './lib/myIssuesNotices';
 import { prefillIssueCommandDraft } from './lib/startIssueChat';
 
-const GITHUB_ISSUES_URL = 'https://github.com/makecindy/cindy/issues';
+const GITHUB_ISSUES_URL = `${AIBERT_SOURCE_URL}/issues`;
 
 export function IssueTrackerFeatureLayout() {
   const { t } = useTranslation();

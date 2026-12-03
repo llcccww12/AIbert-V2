@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const folder = '.github/feedback-credits';
-const repo = 'makecindy/cindy';
-const ghBase = 'https://github.com/' + repo;
+export const FEEDBACK_REPOSITORY = 'llcccww12/AIbert-V2';
+const ghBase = 'https://github.com/' + FEEDBACK_REPOSITORY;
 const versionTag = /^v\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/;
 
 export function git(...args) {
@@ -17,13 +17,14 @@ function line(value, max) {
 }
 
 export function replyDestination(url) {
-  let match = /^https:\/\/github\.com\/makecindy\/cindy\/issues\/([1-9]\d*)$/.exec(url);
+  const issuePrefix = ghBase + '/issues/';
+  let match = url.startsWith(issuePrefix) ? /^([1-9]\d*)$/.exec(url.slice(issuePrefix.length)) : null;
   if (match) return { service: 'github', issue: match[1] };
   match = /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/(\d{1,20})$/.exec(url);
   if (match) return { service: 'x', post: match[1] };
   match = /^https:\/\/discord\.com\/channels\/(\d{1,20})\/(\d{1,20})\/(\d{1,20})$/.exec(url);
   if (match) return { service: 'discord', guild: match[1], channel: match[2], message: match[3] };
-  throw new Error('replyTo must be a public Cindy issue, X post or Discord message permalink');
+  throw new Error('replyTo must be a public AIbert issue, X post or Discord message permalink');
 }
 
 function readRecord(ref, file) {

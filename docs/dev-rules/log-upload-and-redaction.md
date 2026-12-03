@@ -293,7 +293,7 @@ main/log-upload/logUploadTarget.ts         ← 解析 + 区域交叉校验;不�
 ## 6. Mobile 手动诊断日志
 
 Mobile 的设置 → 调试 / 开发者提供 Debug 开关、导出与手动上传；清空收在日志选项菜单，不提供恢复默认记录设置。普通构建默认不记录；
-个人排障构建可用 `EXPO_PUBLIC_CINDY_DIAGNOSTICS=1` 设置默认值，用户保存的开关优先。
+个人排障构建可用 `EXPO_PUBLIC_AIBERT_DIAGNOSTICS=1` 设置默认值，用户保存的开关优先。
 
 - 本地详细 Debug 与上传摘要分别保存。`mobileDebugLog.ts` 只接手机自身的显式记录点：连接与网络变化、
   恢复阶段、生命周期、JS 停摆、渲染计数与解析耗时、滚动几何和键盘状态，以及远程文件预览与播放的

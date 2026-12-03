@@ -794,7 +794,7 @@ async function applyMacUniqueExecutableUuid(buildPath: string, platform: string)
       // stay launchable on Apple silicon; external release signing seals it again.
       const args = ['--force', '--sign', '-'];
       const tempDir = entitlements
-        ? fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-mac-entitlements-'))
+        ? fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-mac-entitlements-'))
         : undefined;
       try {
         if (tempDir && entitlements) {
@@ -933,7 +933,7 @@ function extraResourcesForTarget(targetPlatform: string): string[] {
     // Input bytes for upgrading retired preset avatars to ordinary managed images.
     'resources/legacy-teammate-avatars',
     // Bundled preset artwork main draws outside the renderer (Agent Island companion avatars).
-    'resources/companion-preset-avatars',
+    'resources/albert-companions',
     // Cindy-owned Agent Skills are materialized under userData on startup.
     'resources/system-skills',
     // Bundled Bot Market teammate packages; packaged builds read them from process.resourcesPath (bot-import/host.ts).
@@ -957,7 +957,7 @@ function extraResourcesForTarget(targetPlatform: string): string[] {
     // 非开源 / source-available / 商业条款组件单列,避免与开源包数量混淆。
     'resources/THIRD-PARTY-RESTRICTED.txt',
   ];
-  if (ALBERT_PACKAGE) base.push('resources/icon-albert.png', 'resources/albert-companions');
+  if (ALBERT_PACKAGE) base.push('resources/icon-albert.png');
   else base.push('resources/icon.png', 'resources/teammate-portrait-gallery.png');
 
   const windowsUpdaterRuntimeResource = windowsUpdaterRuntimeExtraResourceForTarget(targetPlatform);
@@ -1157,7 +1157,7 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
   if (process.platform === 'linux' && platform === 'linux') {
     if (arch !== process.arch)
       throw new Error('Linux desktop input requires a native architecture build');
-    const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-linux-input-'));
+    const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-linux-input-'));
     try {
       const result = spawnSync(
         process.execPath,
@@ -1253,7 +1253,7 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
     }
   } else if (process.platform === 'darwin' && isMacForgePlatform(platform)) {
     const dest = path.join(destDir, 'aibert-macos-desktop-input');
-    const inputBuild = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-input-build-'));
+    const inputBuild = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-input-build-'));
     try {
       const main = path.join(inputBuild, 'main.swift');
       const caller = fs.readFileSync(
@@ -1288,7 +1288,7 @@ function buildRemoteDesktopInput(platform: ForgePlatform, arch: ForgeArch): void
       fs.rmSync(inputBuild, { recursive: true, force: true });
     }
     fs.chmodSync(dest, 0o755);
-    const credentialBuild = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-credential-build-'));
+    const credentialBuild = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-credential-build-'));
     try {
       const root = path.resolve(__dirname, '../../packages/remote-credentials-native');
       const outputs: string[] = [];
@@ -1440,7 +1440,7 @@ function buildWindowsTaskbarAddon(platform: ForgePlatform, arch: ForgeArch): voi
     arch === 'arm64' ? 'aarch64-pc-windows-msvc' : arch === 'x64' ? 'x86_64-pc-windows-msvc' : null;
   if (!target) throw new Error(`[forge] Unsupported Windows taskbar architecture: ${arch}`);
   const source = path.join(__dirname, 'native', 'windows-taskbar');
-  const build = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-taskbar-build-'));
+  const build = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-taskbar-build-'));
   try {
     const userCargo = path.join(os.homedir(), '.cargo', 'bin', 'cargo.exe');
     const result = spawnSync(
@@ -1519,7 +1519,7 @@ function buildWindowsAtomicRenameHelper(platform: ForgePlatform, arch: ForgeArch
     arch === 'arm64' ? 'aarch64-pc-windows-msvc' : arch === 'x64' ? 'x86_64-pc-windows-msvc' : null;
   if (!target) throw new Error(`[forge] Unsupported Windows atomic rename architecture: ${arch}`);
   const source = path.join(__dirname, 'native', 'windows-atomic-rename', 'main.rs');
-  const build = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-atomic-rename-build-'));
+  const build = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-atomic-rename-build-'));
   const output = path.join(build, 'cindy-windows-atomic-rename.exe');
   try {
     const userRustc = path.join(os.homedir(), '.cargo', 'bin', 'rustc.exe');
@@ -1959,9 +1959,7 @@ const makers: ForgeConfig['makers'] = [
         categories: ['Development'],
         icon: path.join(__dirname, `${PACKAGED_ICON}.png`),
         mimeType: allDeepLinkSchemes(PACKAGED_IDENTITY).map((s) => `x-scheme-handler/${s}`),
-        maintainer: ALBERT_PACKAGE
-          ? process.env.AIBERT_DEB_MAINTAINER?.trim() || PACKAGED_DISPLAY_NAME
-          : 'Lizi <feedback@cindy.app>',
+        maintainer: process.env.AIBERT_DEB_MAINTAINER?.trim() || PACKAGED_DISPLAY_NAME,
         // deb 包名规范要求小写;跟随区域 exe 名(cn/global cindy / dev cindydev)。
         name: CINDY_EXE.toLowerCase(),
         bin: CINDY_EXE,

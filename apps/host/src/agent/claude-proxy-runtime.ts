@@ -22,7 +22,7 @@ function refuseSubscriptionRoute(res: HttpResponse): void {
   if (res.headersSent) return;
   res.writeHead(403, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
   res.end(JSON.stringify({ type: 'error', error: { type: 'permission_error', code: 'subscription_route_unavailable',
-    message: 'Subscription routes are not available without the Codex runtime in this Cindy Host.' } }));
+    message: 'Subscription routes are not available without the Codex runtime in this AIbert Host.' } }));
 }
 
 const sameSecret = (candidate: string, expected: string): boolean => {
@@ -53,7 +53,7 @@ export function createHostClaudeProxyRuntime(options: {
     bridge: ReturnType<typeof createAnthropicResponsesBridgeHost>;
     piWebSocket: ReturnType<typeof createPiSubscriptionWebSocket>;
   } | null;
-  /** Claude Code session id (x-claude-code-session-id) → Cindy task id, from the live Maker. */
+  /** Claude Code session id (x-claude-code-session-id) → AIbert task id, from the live Maker. */
   resolveTaskId(sdkSessionId: string): string | null;
 }) {
   const owner = activeOwnerScopeKey();
@@ -71,7 +71,7 @@ export function createHostClaudeProxyRuntime(options: {
   const piRegistrations = new Set<() => void>();
 
   const rejection: InboundRejection = { status: 401, code: 'inbound_credentials_required',
-    message: 'This local proxy only accepts requests from the agents Cindy started.' };
+    message: 'This local proxy only accepts requests from the agents AIbert started.' };
   // Shared-provider guests (remote tasks, M3) also carry a valid route token; the Host does not
   // run remote tasks yet, so it is not admitted here. Add it before remote tasks are enabled.
   const authorizeInbound = (ctx: InboundAdmissionCtx): InboundRejection | null => {

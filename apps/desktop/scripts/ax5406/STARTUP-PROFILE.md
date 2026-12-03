@@ -1,7 +1,7 @@
 # #5406 首屏耗时分析
 
 2026-10-03。仅分析隔离的真实 MessageStream 组件 fixture；没有连接后端、使用用户数据，
-也没有修改正在运行的 Cindy。生产修复仍为停用行级 content-visibility:auto。
+也没有修改正在运行的 AIbert。生产修复仍为停用行级 content-visibility:auto。
 
 ## 1004ms 的口径
 

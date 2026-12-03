@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { isAllowedBillingMailto, isAllowedBillingMailtoRequest } from '../billing.js';
 
-describe.each(['xd-billing@xd.com', 'feedback@cindy.app'])('billing mailto policy for %s', (recipient) => {
+describe('billing mailto policy', () => {
+  const recipient = 'xd-billing@xd.com';
   it('allows localized subject and body for the fixed support inbox', () => {
     expect(
       isAllowedBillingMailto(
@@ -39,6 +40,7 @@ describe.each(['xd-billing@xd.com', 'feedback@cindy.app'])('billing mailto polic
 
   it('rejects alternate recipients and malformed mailto URLs', () => {
     expect(isAllowedBillingMailto('mailto:other@example.com?subject=x')).toBe(false);
+    expect(isAllowedBillingMailto('mailto:feedback@cindy.app?subject=x')).toBe(false);
     expect(isAllowedBillingMailto(`mailto://${recipient}?subject=x`)).toBe(false);
     expect(isAllowedBillingMailto(`mailto:${encodeURIComponent(recipient)}%FF?subject=x`)).toBe(false);
   });

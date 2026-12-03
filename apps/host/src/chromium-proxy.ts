@@ -244,7 +244,7 @@ export function createChromiumProxyHelper(options: ChromiumProxyHelperOptions): 
       request(message, timeoutMs) {
         const id = ++sequence;
         return new Promise<string>((resolve, reject) => {
-          // Referenced: a short command (cindy-host login) waiting for this answer must not exit meanwhile.
+          // Referenced: a short command (aibert-host login) waiting for this answer must not exit meanwhile.
           const timer = setTimeout(() => { pending.delete(id); reject(new ChromiumProxyUnavailableError('no answer in time')); }, timeoutMs);
           pending.set(id, {
             resolve: (value) => { clearTimeout(timer); resolve(value); },

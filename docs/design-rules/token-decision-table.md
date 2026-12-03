@@ -1,4 +1,4 @@
-# Cindy 登录新设计 token 决策表
+# AIbert 登录新设计 token 决策表
 
 > 范围：仅为登录 / 浏览器跳转 / 回调页设计稿（逐屏规格见设计阶段工作文件 `DESIGN-login`，不入仓库）中出现的色值与关键尺寸做 token 决策。本文不改源码。本表自 2026-07-24 起随 `docs/design-rules/` 入仓维护（原 `docs/login-redesign/` 路径已随开源清理移除）。
 >
@@ -8,7 +8,7 @@
 >
 > **⚠ wave4 改判（2026-07-20,PR0-docs 回写）**：登录流程全端从品牌红全屏底改为白底体系。本表内 `#DF0C27` 及同族红底背景 token 的语义**改判为 accent 专用**（Global pill、字标红元素等品牌点缀）,**禁止表达页面/画板背景**——token 命名与注释不得含 background/背景 语义（此判仍现行,落码 token 名为 `login-brand-accent`,原案名 `login-brand-bg` 已弃用）。
 >
-> 〔wave4 段历史部分作废（2026-07-24 目录整编标注）〕：本段原钉死的画布落码方案——页面底消费 `var(--surface)`、两层 `#F70121` 渐变代码复现、`--login-window-border-outer/-inner` token——已被后续实现与实机走查推翻。**现行结论**：画布底走 `--login-bg-base` 双态（亮 `#F2F2ED` / 暗 `#181818`，2026-10-01 起与 CINDY 皮肤页底同值；此前为 `#EDEDED` / `#1F1F1E`）,两模式**纯平**,`--login-bg-gradient-radial/-linear` 仅保留 override 锚、值恒 `none`,window-border token 已删除。现行权威 = `login-flow.md §16.1 / §16.5` 与 `apps/desktop/src/renderer/themes/colors.ts`;本段与本表任何段落均**不再**对冲突拥有优先级,冲突一律以 `login-flow.md §16` 为准。
+> 〔wave4 段历史部分作废（2026-07-24 目录整编标注）〕：本段原钉死的画布落码方案——页面底消费 `var(--surface)`、两层 `#F70121` 渐变代码复现、`--login-window-border-outer/-inner` token——已被后续实现与实机走查推翻。**现行结论**：画布底走 `--login-bg-base` 双态（亮 `#F2F2ED` / 暗 `#181818`，2026-10-01 起与 AIbert 皮肤页底同值；此前为 `#EDEDED` / `#1F1F1E`）,两模式**纯平**,`--login-bg-gradient-radial/-linear` 仅保留 override 锚、值恒 `none`,window-border token 已删除。现行权威 = `login-flow.md §16.1 / §16.5` 与 `apps/desktop/src/renderer/themes/colors.ts`;本段与本表任何段落均**不再**对冲突拥有优先级,冲突一律以 `login-flow.md §16` 为准。
 >
 > 〔2026-10-27 取代标注〕：下面 wave5 增补中的 hover「叠白变亮」口径、pressed 叠黑分档及其状态矩阵，已被用户 2026-10-27 裁决的登录叠层二态（`--login-overlay-*`，见 `login-flow.md §16.5`）取代；本文 §3 表中对应的叠层行也只是历史记录。
 >
@@ -29,21 +29,21 @@
 - **颜色 23 个**：`login-brand-bg`、`login-brand-bg-pressed`、`login-panel-bg`、`login-panel-border`、`login-control-bg`、`login-control-border`、`login-control-border-active`、`login-control-border-disabled`、`login-control-text`、`login-control-placeholder`、`login-title-text`、`login-secondary-text`、`login-primary-button-bg`、`login-primary-button-border`、`login-primary-button-text`、`login-inverted-button-bg`、`login-inverted-button-border`、`login-inverted-button-text`、`login-disabled-button-overlay`、`login-result-page-bg`、`login-global-badge-bg`、`login-link-text`、`login-link-hover`。
 - **尺寸 25 个**：`login-stage-width`、`login-stage-height`、`login-desktop-hero-size`、`login-wordmark-frame-width`、`login-wordmark-frame-height`、`login-slogan-width`、`login-slogan-height`、`login-panel-width`、`login-panel-height`、`login-flow-height`、`login-panel-radius`、`login-control-width`、`login-control-height`、`login-control-radius`、`login-social-size`、`login-social-gap`、`login-back-size`、`login-code-link-height`、`login-method-row-height`、`login-method-row-radius`、`login-result-card-size`、`login-result-visual-size`、`login-mobile-width`、`login-mobile-tall-height`、`login-mobile-short-height`。
 
-不建议新增通用 semantic slot。原因：这些值服务 Cindy 品牌登录入口和浏览器回调页，不应把 `#df0c27`、`#fbfbfb`、`36px` 圆角提升成全应用通用语言。颜色走 component alias；尺寸走 login component singleton constants。
+不建议新增通用 semantic slot。原因：这些值服务 AIbert 品牌登录入口和浏览器回调页，不应把 `#df0c27`、`#fbfbfb`、`36px` 圆角提升成全应用通用语言。颜色走 component alias；尺寸走 login component singleton constants。
 
 ## 3. 色值决策表
 
 | Figma 值 | 出现场景 | 决策 | token / 类型 | 默认值建议 | 非默认主题 override 评估 |
 |---|---|---|---|---|---|
-| `#df0c27` | ~~移动背景~~〔已作废(wave4)：禁止表达页面背景〕、Global pill、字标红元素等品牌 accent | 新增(语义改判为 accent 专用) | `login-brand-bg` / component alias〔wave4 改判：命名/注释禁止 background 语义,PR0a 注册时按 accent 语义定名〕 | light/dark 均 `#df0c27`；HSL `352.3 89.8% 46.1%` 仅在需要 `hsl()` 时注册 companion | 全主题保持；这是 Cindy 品牌登录，不随代码编辑器主题变化 |
+| `#df0c27` | ~~移动背景~~〔已作废(wave4)：禁止表达页面背景〕、Global pill、字标红元素等品牌 accent | 新增(语义改判为 accent 专用) | `login-brand-bg` / component alias〔wave4 改判：命名/注释禁止 background 语义,PR0a 注册时按 accent 语义定名〕 | light/dark 均 `#df0c27`；HSL `352.3 89.8% 46.1%` 仅在需要 `hsl()` 时注册 companion | 全主题保持；这是 AIbert 品牌登录，不随代码编辑器主题变化 |
 | `#a61629` | Color System 品牌深红；可作为 pressed/hover | 新增 | `login-brand-bg-pressed` / component alias | light/dark 均 `#a61629`；HSL `352.1 76.6% 36.9%` | 全主题保持；若当前稿没有 hover 节点，可先注册但只在 press/hover 需要时使用 |
 | `#fbfbfb` | 登录白面板、回调 White 卡片 | 新增 | `login-panel-bg` / component alias | light `#fbfbfb`；dark 回调语义用 `#312f2f`，不要用此 token 的 dark 值承载两套模式时可拆 mode | 非默认主题不 override；100% 还原设计稿 |
 | `#312f2f` | 回调 Dark 卡片 | 新增到同一 token dark 值或单独 mode map | `login-panel-bg` dark / component alias | dark `#312f2f`；HSL `0 2.1% 18.8%` | 只在回调 dark / dark preview 生效；非默认主题保持 |
 | `#d4d4d4` | 输入边框、placeholder、主按钮文字、回调 White 边框、Dark 标题 | 新增别名分语义，不共用一个 token | `login-control-border`、`login-control-placeholder`、`login-primary-button-text`、`login-panel-border` | 均可解析到 `#d4d4d4`，HSL `0 0% 83.1%` | 不建议复用 `text-primary` dark 或旧 `border`，避免 light 主题被换成 `#d7d7d4` |
-| `#eeeeee` | 输入背景、返回按钮背景、Dark 回调 CTA、移动 White 页面内容底 | 新增别名分语义 | `login-control-bg`、`login-inverted-button-bg`、`login-result-page-bg` light | `#eeeeee`，HSL `0 0% 93.3%` | 全主题保持；不是通用 `surface-chip`，CINDY light 主题的 chip 是 `#f4f4f4` |
-| `#2a2828` | 主按钮 / 社交按钮背景、active 边框、Dark 回调页面底、Dark CTA 文本 | 新增别名分语义 | `login-primary-button-bg`、`login-control-border-active`、`login-inverted-button-text`、`login-result-page-bg` dark、`login-link-text` | `#2a2828`，HSL `0 2.4% 16.1%` | 全主题保持；CINDY dark `surface` 同值但语义不同 |
-| `#434343` | 主按钮 / 社交按钮边框、Dark 回调卡片边框 | 新增 | `login-primary-button-border`、`login-panel-border` dark | `#434343`，HSL `0 0% 26.3%` | 全主题保持；可由 CINDY dark `border-default` 提供但 login alias 更稳 |
-| `#252222` | 标题、输入已填文本 | 新增 | `login-title-text`、`login-control-text` | `#252222`，HSL `0 4.2% 13.9%` | 全主题保持；不复用 `text-primary`，因为 default light 是 `#262626`、CINDY light 是 `#3c3f43` |
+| `#eeeeee` | 输入背景、返回按钮背景、Dark 回调 CTA、移动 White 页面内容底 | 新增别名分语义 | `login-control-bg`、`login-inverted-button-bg`、`login-result-page-bg` light | `#eeeeee`，HSL `0 0% 93.3%` | 全主题保持；不是通用 `surface-chip`，AIbert light 主题的 chip 是 `#f4f4f4` |
+| `#2a2828` | 主按钮 / 社交按钮背景、active 边框、Dark 回调页面底、Dark CTA 文本 | 新增别名分语义 | `login-primary-button-bg`、`login-control-border-active`、`login-inverted-button-text`、`login-result-page-bg` dark、`login-link-text` | `#2a2828`，HSL `0 2.4% 16.1%` | 全主题保持；AIbert dark `surface` 同值但语义不同 |
+| `#434343` | 主按钮 / 社交按钮边框、Dark 回调卡片边框 | 新增 | `login-primary-button-border`、`login-panel-border` dark | `#434343`，HSL `0 0% 26.3%` | 全主题保持；可由 AIbert dark `border-default` 提供但 login alias 更稳 |
+| `#252222` | 标题、输入已填文本 | 新增 | `login-title-text`、`login-control-text` | `#252222`，HSL `0 4.2% 13.9%` | 全主题保持；不复用 `text-primary`，因为 default light 是 `#262626`、AIbert light 是 `#3c3f43` |
 | `#6f6f6f`〔2026-10-23 已取代：Desktop 为墨水次要档 56% / 55%；Mobile 仍 `#6f6f6f`〕 | 副标题、回调正文、**「跳过登录」文字按钮**（2026-07-27 新增消费点） | 新增 | `login-secondary-text` | `#6f6f6f`，HSL `0 0% 43.5%`；light / dark **同值** | 〔2026-10-23 改判：Desktop 改为墨水次要档 黑 56% / 白 55%，与主界面 `text-secondary` 同值，见 `login-flow.md §16.1`；Mobile 暂保留 `#6f6f6f`〕。**「跳过登录」文字按钮走本 token、不走 `login-link-*` 族**（文字按钮 ≠ 文字链接：不做 hover / pressed 变色），故本次改版**零新增颜色 token** |
 | `#ffffff` | Global 文字、返回按钮边框、Dark 回调按钮边框、状态栏变量 | 语义豁免或 alias | `login-inverted-button-border`；Global text 可用 `login-inverted-button-border` 或 dedicated constant | `#ffffff`，HSL `0 0% 100%` | 白色在这些场景是设计稿固定高对比值；不走 `surface-elevated`，避免主题污染 |
 | `#d91f37` | 错误原因文字 | 复用现有名并改默认 / override | `login-error-text` / existing component alias | 建议把旧 `login-error-text` 从 `error-flat(#ef4444)` 调整为 `#d91f37`，HSL `352.3 75% 48.6%` | 全主题保持；错误色是登录设计稿专用，不应和通用 destructive 混同 |
@@ -52,7 +52,7 @@
 | `rgba(255,255,255,0.7)` | disabled 按钮叠层（2026-10-27 随禁用态改写退役，ID 保留、组件不再消费） | 新增 | `login-disabled-button-overlay` / component alias singleton | light/dark 均 `rgba(255,255,255,0.7)` | 全主题保持；不要硬写在组件里 |
 | `#c5c5c5` | Figma canvas / 工作区灰底 | 语义豁免，不进产品 UI | 无 | 无 | 不进实现 |
 | `#fefefe` / `#f1f2f3` | 浏览器 shell 顶部模拟控件 | 语义豁免或资源内色 | 无或 `login-browser-chrome-*` 后续再加 | 当前仅浏览器 mock shell，生产系统浏览器不可控 | 不需要 app token |
-| `#ededed`, `#f8f8f8`, `#dcdfe3`, `#3c3f43`, `#9a9da3`, `#bfc1c4`, `#d8d9db`, `#504f4f`, `#3b3a3a` | CINDY Light / Dark 主题基础色，不是登录帧直接结构色 | 复用现有 Cindy theme overrides | semantic slots：`surface`、`surface-elevated`、`border-default`、`text-primary`、`text-secondary`、`text-tertiary`、`text-disabled` | 已在 `aibert-light.ts` / `aibert-dark.ts` 作为主题色出现 | 非登录组件继续按主题体系消费；登录不要直接拿这些替代设计稿登录 alias |
+| `#ededed`, `#f8f8f8`, `#dcdfe3`, `#3c3f43`, `#9a9da3`, `#bfc1c4`, `#d8d9db`, `#504f4f`, `#3b3a3a` | AIbert Light / Dark 主题基础色，不是登录帧直接结构色 | 复用现有 AIbert theme overrides | semantic slots：`surface`、`surface-elevated`、`border-default`、`text-primary`、`text-secondary`、`text-tertiary`、`text-disabled` | 已在 `aibert-light.ts` / `aibert-dark.ts` 作为主题色出现 | 非登录组件继续按主题体系消费；登录不要直接拿这些替代设计稿登录 alias |
 | `#f1f0f1` | radiobutton 浅色圈底 / 暗模式选中底（wave5,`600:626`/`602:1093`）;亦为 wave4 帧底色 | 新增（随协议 UI 实现 PR 注册） | 建议 `login-radio-bg` / component alias（light `#f1f0f1`,dark 槽按 §16.1 口径核验后填） | `#f1f0f1` | 全主题保持；帧底色语义已由 `--login-bg-base` 承载,不复用本 token |
 | `#434141` | 暗色模式普通小按钮底（wave5,`602:1294`） | 新增（随协议弹窗 / 小按钮 PR 注册） | 建议 `login-dialog-secondary-bg` dark 槽 / component alias | dark `#434141`（light 槽 `#eeeeee` 对应 `light_button_Normal`） | 全主题保持 |
 | `#565454` | 暗色模式普通小按钮描边（wave5,`602:1294`） | 新增（随协议弹窗 / 小按钮 PR 注册） | 建议 `login-dialog-secondary-border` dark 槽 / component alias | dark `#565454`（light 槽 `#ffffff`） | 全主题保持 |
@@ -71,7 +71,7 @@
 |---:|---|---|---|---|
 | `1819` | 桌面设计画布宽 | 新增 | `login-stage-width` / singleton constant | 仅设计坐标基准，不必直接等于窗口宽 |
 | `2098` | 桌面设计画布高 | 新增 | `login-stage-height` / singleton constant | 与 `login-stage-width` 成组，用于 scale / transform 计算 |
-| `934` | 桌面 Cindy 立绘尺寸 | 新增 | `login-desktop-hero-size` | `CINDY_Client` 正方形 |
+| `934` | 桌面 AIbert 立绘尺寸 | 新增 | `login-desktop-hero-size` | `CINDY_Client` 正方形 |
 | `680` | 桌面登录组宽、WORD_MARK 宽、失败 / Warning 回调卡片尺寸 | 新增 | `login-panel-width`、`login-wordmark-frame-width`、`login-result-card-size` | 语义不同，不建议只留一个 magic number；成功回调当前使用独立紧凑尺寸 |
 | `560 x 500` | Desktop 登录成功回调紧凑卡片 | 新增 | `login-result-success-card-size`（browser callback serialized layout constant） | 2026-09-02 产品 UX 覆盖旧成功态 680 x 680 + CTA；仅成功态使用，失败 / Warning 不变 |
 | `180` | 桌面 / 移动 WORD_MARK frame 高 | 新增 | `login-wordmark-frame-height` | 字标外框高度，不等于内部实际图片高度 |
@@ -121,7 +121,7 @@ registerColor('login-control-bg', { light: '#eeeeee', dark: '#eeeeee' }, 'Cindy 
 | 主题类别 | 建议 |
 |---|---|
 | Default Light / Default Dark | 新 login alias 直接解析为 Figma 值；不继承默认主题的旧黑白 login token |
-| Cindy Light / Cindy Dark | 对已有 Cindy 主题基础色无冲突；login alias 保持 Figma 帧值 |
+| AIbert Light / AIbert Dark | 对已有 AIbert 主题基础色无冲突；login alias 保持 Figma 帧值 |
 | Atom One Light / Solarized Light / Eclipse / One Dark Pro / GitHub Dark / Monokai Pro / Material Ocean HC | 不 override login alias。登录是品牌场景，主题只影响登录后工作区 |
 
 如后续产品要求「登录页也跟随编辑器主题」，应重新设计所有主题下的品牌页视觉，而不是让现有 semantic slots 自动染色。
@@ -152,7 +152,7 @@ export const loginColors = {
 
 | 类型 | 数量 | 内容 |
 |---|---:|---|
-| 复用现有 token | 1 | `login-error-text` 复用名称，但建议调整到 Figma 错误红 `#d91f37`；CINDY theme 基础 slot 继续服务非登录 UI |
+| 复用现有 token | 1 | `login-error-text` 复用名称，但建议调整到 Figma 错误红 `#d91f37`；AIbert theme 基础 slot 继续服务非登录 UI |
 | 新增颜色 token | 22 | 见 §2 |
 | 新增尺寸 constants | 25 | 见 §2 / §4 |
 | 语义豁免 | 4 类 | Figma canvas 灰 `#c5c5c5`、浏览器 chrome mock 色、真实 iOS status bar mock 尺寸、回调图像资源内部裁切百分比 |
@@ -164,7 +164,7 @@ export const loginColors = {
 - disabled 按钮的 `rgba(255,255,255,0.7)` 需要 token 化，否则会违反「不硬编码 rgba」规则。
 - ~~如果后续新增 hover / pressed Figma 状态，应优先复用 `login-brand-bg-pressed` / `login-primary-button-bg`，不要把 hover 写成临时 hex。~~〔已关闭(wave5 2026-07-24)：hover / pressed 状态已全量补齐并统一为「hover 叠白变亮 / pressed 叠黑」，叠层走 `--login-overlay-*` 二态 token 组，见 §3 表尾与 `login-flow.md §16.5` 状态矩阵；`login-brand-bg-pressed` 仅保留品牌红 accent 按压语义，不作 hover 兜底。〕
 
-## 9. 2026-08 Cindy 皮肤色阶改版(暖象牙 + 中性近黑)
+## 9. 2026-08 AIbert 皮肤色阶改版(暖象牙 + 中性近黑)
 
 > 用户在 2026-08-11 ~ 2026-08-14 的交互式调参会话中逐项批准;本节是该轮色值改动的决策记录,
 > 取代 §3 中被覆盖的条目(§3 其余条目继续有效);数值以 DTCG(`packages/design-tokens`)与
@@ -207,7 +207,7 @@ export const loginColors = {
 | 边框 / 分割线 | `border-default` 及各组件边框、分割线 |
 
 浅色关闭态开关轨道随悬停加深由 `#888888` 改为 `#808080`,压在悬停行上保住 3:1。Fast/思考小开关的关闭轨道
-(`fast-toggle-track`)原本借用禁用文字色,在 Cindy 改为跟随 `switch-track-off`,两类开关关闭态一致且滑块对比保持 ≥3:1。
+(`fast-toggle-track`)原本借用禁用文字色,在 AIbert 改为跟随 `switch-track-off`,两类开关关闭态一致且滑块对比保持 ≥3:1。
 
 ### 9.3 Dark 面阶梯(中性近黑,自 2026-07 值整体平移)
 
@@ -236,11 +236,11 @@ export const loginColors = {
   `#737373` → 次要、`#A3A3A3` → 三级、`#C4C4C4`/`#D4D4D4` → 占位/禁用)。
 - 反相面上的文字(选中胶囊、tooltip、CTA)用各自专用前景色,不用半透明墨水档。
 - 组件里不再借用其他档做占位文字,也不在文字色上叠 `opacity-*` 凑中间档;由 `textTierDiscipline.test.ts` 守卫。
-- 思考过程正文 `thinking-body-text` 在 Cindy 指向次要档(2026-10-23 用户裁决;三级下浅 3.2、深 3.8 过淡)。
+- 思考过程正文 `thinking-body-text` 在 AIbert 指向次要档(2026-10-23 用户裁决;三级下浅 3.2、深 3.8 过淡)。
 - 反相中性 CTA: dark 深字 `#252222` → `#151515`(对比度 13.60 → 15.74)。
 - 控件轮廓保留原值、不随文字档派生:`chat-input-border-focus`(light `rgba(107,107,103,.30)` /
   dark `rgba(193,193,193,.30)`)、侧栏用户卡 hover/border(`rgba(26,26,26,.06/.10)`)。
-- 范围:Desktop 的 Cindy 皮肤;其他内置皮肤与用户主题不变;Mobile 另行阶段。
+- 范围:Desktop 的 AIbert 皮肤;其他内置皮肤与用户主题不变;Mobile 另行阶段。
 
 ### 9.5 预览与杂项
 

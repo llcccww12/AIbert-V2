@@ -255,7 +255,7 @@ O 的未完成回执按账号、任务、执行电脑和授权代次记录下次
   误写成网络层匿名。信令、许可与任务正文不写入诊断日志。
 - 组里来自**另一账号**的 M 仍按既有逐人转分享同意和 O 中转工作。本轮不把 O 的许可扩展成替
   第三方主人授权的能力。跨区域分享沿用所在区域的服务端认证与 device-link 连接。
-- G 或 M 的 Cindy 退出会关闭直连。O 退出时，已建立的 G↔M 路径保留。新任务的后备准入见下文「Agent Net 备用执行」。
+- G 或 M 的 AIbert 退出会关闭直连。O 退出时，已建立的 G↔M 路径保留。新任务的后备准入见下文「Agent Net 备用执行」。
 
 ## 验收与上线门槛
 
@@ -278,7 +278,7 @@ host 候选；显式设置 `default` 仍生成 `.local`，`default_public_interf
   设备和许可检查不变；同账号设备使用同一数据窗口，也受此策略影响。不增加 STUN/TURN、
   全局 Chromium 开关、摄像头／麦克风权限或防火墙规则；文件与桌面音视频窗口保持原策略。
 - 对端能够看到默认路由接口的真实地址，即使两端原先只交换 `.local`；这可能是 VPN、虚拟网卡，
-  或直接配置在接口上的公网地址。Cindy 不额外公开其它网卡，但默认路由不一定是能到达对端的
+  或直接配置在接口上的公网地址。AIbert 不额外公开其它网卡，但默认路由不一定是能到达对端的
   那块网卡。多网卡／VPN 下其它接口可达而默认接口不可达时，直连可能退回 relay；本轮没有
   用遍历所有网卡的方式扩大地址暴露。SDP 和 IP 不写入应用诊断日志。
 - Mobile 继续使用原有 WebView runtime，没有此 Electron API；桌面一侧更新后，ICE 可能通过
@@ -291,7 +291,7 @@ host 候选；显式设置 `default` 仍生成 `.local`，`default_public_interf
 
 可复现命令：`node scripts/provider-share-direct-smoke.mjs --electron-mdns`。脚本在唯一 TEMP
 目录构建最小应用与两套独立 profile，直接运行生产 `desktopDirectRuntime` → `DesktopCaptureWindow`
-→ preload → `startDirectLinkHost` → `createDirectRtcRuntime`；不启动或读取正在运行的 Cindy。
+→ preload → `startDirectLinkHost` → `createDirectRtcRuntime`；不启动或读取正在运行的 AIbert。
 它只在实验信令中把 `.local` 名称换为随机不可解析名称，禁止借助同机 mDNS 解析把基线测绿。
 脚本仅记录候选数量／类型、ICE 状态和测试字节摘要，不打印 SDP、网卡名或地址。
 

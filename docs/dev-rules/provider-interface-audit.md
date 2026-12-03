@@ -28,14 +28,14 @@ OpenCode 官方文档表本次取得 Zen 69 条、Go 28 条声明，与实时模
 
 ## 维护规则
 
-- 模型原生协议、渠道提供的接口、Harness 请求协议分开记录。**兼容模式只指 Cindy 在本地转换
-  请求格式**（Chris 2026-10-30）：上游（厂商、Cindy AI、OpenRouter 等）提供几种接口，就按它
+- 模型原生协议、渠道提供的接口、Harness 请求协议分开记录。**兼容模式只指 AIbert 在本地转换
+  请求格式**（Chris 2026-10-30）：上游（厂商、AIbert AI、OpenRouter 等）提供几种接口，就按它
   提供的接口直接使用，引擎协议与所用接口一致即不是兼容模式、默认开启；界面不解释上游内部如何
   实现，也不出现“直连”“渠道转换”等概念。原生声明仍只记录厂商事实，不从渠道入口反推；
   Pi 使用现有 adapter 直接请求渠道声明的 API，不因此给 OpenRouter / Hermes 虚构 Google 端点。
-- 内置订阅（ChatGPT、SuperGrok、Claude）里跨家的引擎经 Cindy 本地桥接到厂商自家接口，
+- 内置订阅（ChatGPT、SuperGrok、Claude）里跨家的引擎经 AIbert 本地桥接到厂商自家接口，
   路由未声明协议时以厂商接口为实际出站，按兼容模式显示并默认关闭。
-- 自定义渠道与 Gateway 共用 Cindy 的原生声明。服务器缺项时用本地声明补齐；明确修正、
+- 自定义渠道与 Gateway 共用 AIbert 的原生声明。服务器缺项时用本地声明补齐；明确修正、
   未知和退役优先。原生声明不携带其他渠道的价格、窗口、账号权限或请求地址。
 - Pi 导入的 API 只说明 Pi 当前选用的 adapter，不代表供应商全部能力。
 - `providerInterfaceRoutes.ts` 维护已确认的渠道入口；原有产品/区域的不同地址保持独立。
@@ -49,7 +49,7 @@ OpenCode 官方文档表本次取得 Zen 69 条、Go 28 条声明，与实时模
   Plan 的账号只能用 Chat 调标准 API。
 - Pi 选用接口按社区共识，其次按 Pi 最新内置定义（DeepSeek、Kimi 为 Chat）。切换须先有对应
   Chat 兼容资料（`deepseek-flash`、`kimi-k3.1-pro*` 等），资料到位前保持现有接口。
-- 目录预设与 Cindy AI 由 Cindy 自动选接口，模型设置不提供协议下拉；只有用户自己填地址的
+- 目录预设与 AIbert AI 由 AIbert 自动选接口，模型设置不提供协议下拉；只有用户自己填地址的
   自定义供应商保留协议选择。
 - 底层 Bedrock/Vertex/Mistral SDK、认证和路由不作为新增 UI 语言；模型管理保持四种公开语言。
 - 供应商升级文档/接口时应更新此记录和精确契约测试。Pi catalog 同步不会覆盖官方逐模型纠正层。
@@ -159,7 +159,7 @@ Server 正本。回归见 `providerDetection.test.ts` 与真实添加表单的
 ### 原生默认判定纠正（2026-09-13）
 
 前述默认开关测试错误地将渠道出口 API 当成模型原生协议，不能作为原生默认正确的证据。
-已移除自定义供应商的比较豁免，并补齐已验证目录型号的 Cindy 原生声明；导入、刷新、
+已移除自定义供应商的比较豁免，并补齐已验证目录型号的 AIbert 原生声明；导入、刷新、
 管理页总开关和详细页使用同一结果。未知声明不再自动打开固定协议 Harness。
 
 - OpenRouter / Vercel 的 Gemini、Claude、GPT，以及 OpenCode Zen / Go 的逐模型例子明确

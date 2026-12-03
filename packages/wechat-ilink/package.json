@@ -15,8 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "author": {
-    "name": "X.D. Network Inc.",
-    "email": "feedback@cindy.app"
+    "name": "X.D. Network Inc."
   },
   "license": "Apache-2.0",
   "devDependencies": {

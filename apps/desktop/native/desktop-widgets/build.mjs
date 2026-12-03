@@ -83,6 +83,26 @@ function swiftc(arch, args) {
   });
 }
 
+/** Check the tools that only the packaged WidgetKit extension needs. */
+export function desktopWidgetsExtensionToolchain(arch) {
+  if (desktopWidgetsBuildSkipReason(arch)) return null;
+  const xcrun = (args) => execFileSync('xcrun', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  try {
+    const metadataProcessor = xcrun(['--find', 'appintentsmetadataprocessor']);
+    xcrun(['--find', 'actool']);
+    const xcodeVersion = /^Build version (\S+)$/m.exec(xcrun(['xcodebuild', '-version']))?.[1];
+    if (!xcodeVersion) throw new Error('Xcode build version is missing');
+    return {
+      metadataProcessor,
+      xcodeVersion,
+      toolchain: path.resolve(xcrun(['--find', 'swiftc']), '../../..'),
+      sdkRoot: xcrun(['--sdk', 'macosx', '--show-sdk-path']),
+    };
+  } catch (cause) {
+    throw new Error('Desktop widgets require full Xcode with App Intents and asset tools. For a local build, set CINDY_DESKTOP_WIDGETS=0.', { cause });
+  }
+}
+
 /** Builds the addon to `output`, or removes a stale one when the build is skipped. */
 export function buildDesktopWidgetsAddon(output, arch = process.arch) {
   const skip = desktopWidgetsBuildSkipReason(arch);
@@ -177,6 +197,7 @@ export function installDesktopWidgetsExtension(appPath, arch = process.arch) {
     log('extension skipped: addon was not packaged');
     return false;
   }
+  const tools = desktopWidgetsExtensionToolchain(arch);
   const appPlist = path.join(appPath, 'Contents/Info.plist');
   const appId = plistBuddy(appPlist, 'Print :CFBundleIdentifier');
   const shortVersion = plistBuddy(appPlist, 'Print :CFBundleShortVersionString');
@@ -189,7 +210,6 @@ export function installDesktopWidgetsExtension(appPath, arch = process.arch) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-widget-intents-'));
   try {
     const sources = [...SHARED_SOURCES.map((file) => path.join(shared, file)), path.join(source, 'MacWidgetSupport.swift')];
-    const toolchain = path.resolve(execFileSync('xcrun', ['--find', 'swiftc'], { encoding: 'utf8' }).trim(), '../../..');
     const constValues = path.join(work, 'widgets.swiftconstvalues');
     const protocols = path.join(work, 'protocols.json');
     // Protocol conformances used by ComputerIntent.swift, including WidgetConfigurationIntent's AppIntent.
@@ -197,7 +217,7 @@ export function installDesktopWidgetsExtension(appPath, arch = process.arch) {
     swiftc(arch, [
       '-parse-as-library', '-application-extension', '-whole-module-optimization',
       '-emit-const-values-path', constValues,
-      '-const-gather-protocols-list', protocols,
+      '-Xfrontend', '-const-gather-protocols-file', '-Xfrontend', protocols,
       ...sources,
       '-Xlinker', '-e', '-Xlinker', '_NSExtensionMain',
       '-o', path.join(appex, 'Contents/MacOS', EXTENSION_NAME),
@@ -207,11 +227,11 @@ export function installDesktopWidgetsExtension(appPath, arch = process.arch) {
     fs.writeFileSync(sourceList, sources.join('\n') + '\n');
     fs.writeFileSync(valuesList, constValues + '\n');
     fs.mkdirSync(resources, { recursive: true });
-    execFileSync('xcrun', [
-      'appintentsmetadataprocessor', '--module-name', MODULE_NAME,
-      '--output', resources, '--toolchain-dir', toolchain,
-      '--sdk-root', execFileSync('xcrun', ['--sdk', 'macosx', '--show-sdk-path'], { encoding: 'utf8' }).trim(),
-      '--xcode-version', execFileSync('xcodebuild', ['-version'], { encoding: 'utf8' }).trim().split('Build version ')[1],
+    execFileSync(tools.metadataProcessor, [
+      '--module-name', MODULE_NAME,
+      '--output', resources, '--toolchain-dir', tools.toolchain,
+      '--sdk-root', tools.sdkRoot,
+      '--xcode-version', tools.xcodeVersion,
       '--platform-family', 'macOS', '--deployment-target', MIN_SYSTEM, '--target-triple', triple(arch),
       '--source-file-list', sourceList, '--swift-const-vals-list', valuesList,
     ], { stdio: 'inherit' });
@@ -236,7 +256,7 @@ export function installDesktopWidgetsExtension(appPath, arch = process.arch) {
 <dict>
   <key>ATSApplicationFontsPath</key><string>.</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleDisplayName</key><string>Cindy</string>
+  <key>CFBundleDisplayName</key><string>AIbert</string>
   <key>CFBundleExecutable</key><string>${EXTENSION_NAME}</string>
   <key>CFBundleIdentifier</key><string>${xmlEscape(appId)}.desktop-widgets</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>

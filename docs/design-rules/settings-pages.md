@@ -33,11 +33,15 @@ the design archive for Cindy-伙伴能力页重设计-2026-11-01. Product rules:
 「伙伴技能分层」. (2026-11-08: the System skills group — todo, routine, follow — was removed with
 V2 teammates; the page no longer shows it.)
 
+Project teammates can search learned Skills and inherited Skills, tools, and MCPs in one list.
+Inherited rows reflect the current runtime and link to their device-level settings when available.
+Learned Skills retain their own switch and detail page.
+
 ### About: harness versions
 
 Each harness occupies one compact row. Pi shows the executable's actual version and a short
 check/update status in that row. Its pill trigger opens a menu containing upstream update,
-restore Cindy release, check again, and release notes; source versions never become permanently
+restore AIbert release, check again, and release notes; source versions never become permanently
 expanded rows. Upstream compatibility risk appears only in the install confirmation. Installation
 progress remains inside the row. Menus use the existing container and inner-row geometry, and
 all states use semantic colors in both Light and Dark.

@@ -14978,6 +14978,12 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     syncLanePermission: async (laneSessionId) => syncBotLanePermission(laneSessionId),
     hasPendingInteraction: (sessionId) => hasPendingAgentInteractionForSession(sessionId),
     decidePlan: createBotGroupPlanDecider((prompt, opts) => requestUtilityText(maker, prompt, { ...opts, source: 'group-planning' })),
+    draftProjectMaterial: async (prompt, signal) => {
+      const result = await requestUtilityText(maker, prompt, {
+        source: 'project-material-draft', signal, timeoutMs: 20_000, maxTokens: 2_000, disableReasoning: true,
+      });
+      return result.ok ? result.text : null;
+    },
     workDir: botGroupWorkDir,
     validateProjectDir: validateGroupProjectDir,
     // The group's Cindy (bot-group-chat.md §9): one ordinary visible task per group, opened
@@ -15355,6 +15361,11 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
     assertTrustedAppRendererEvent(event);
     const chat = botGroupChatServiceHolder?.chatServer;
     return chat ? chat.manage(input) : { ok: false, errorCode: 'HOST_NOT_READY' };
+  });
+  ipcMain.handle(MAKER_INVOKE.CHAT_SERVER_PROJECT_MATERIALS, async (event, input) => {
+    assertTrustedAppRendererEvent(event);
+    return botGroupChatServiceHolder?.chatServer?.projectMaterials?.(input)
+      ?? { ok: false, errorCode: 'UNSUPPORTED_CAPABILITY' };
   });
   ipcMain.handle(MAKER_INVOKE.CHAT_SERVER_OWNEDBOTS, async (event, input) => {
     assertTrustedAppRendererEvent(event);

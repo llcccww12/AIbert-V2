@@ -390,7 +390,7 @@ test('legacy plugin startup reports missing approvals and preflight only passes 
   const refused = await preflight(profile);
   assert.equal(refused.exitCode, 1);
   assert.deepEqual(refused.report, preflightReport);
-  assert.match(refused.stderr.join('\n'), /Cindy Desktop v0\.1\.48 or later/);
+  assert.match(refused.stderr.join('\n'), /a desktop version that can save plugin approvals/);
 
   const logs = [];
   const runtime = await hostRuntime(t, env, null, { info: (...args) => logs.push(args), trace() {}, debug() {}, warn() {}, error() {}, fatal() {} });

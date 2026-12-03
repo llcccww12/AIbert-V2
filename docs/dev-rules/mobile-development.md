@@ -38,7 +38,7 @@ pnpm mobile:sim:whoami
 与 Desktop 共用的模拟任务；`whoami`、`rebuild` 也要带同一个开关，见
 [UI 模拟数据](ui-mock-data.md)。
 
-iOS 模拟器不在仓库里固定：`whoami`、`rebuild`、`open` 默认用 Cindy 模拟器（官方 Baguette
+iOS 模拟器不在仓库里固定：`whoami`、`rebuild`、`open` 默认用 AIbert 模拟器（官方 Baguette
 插件的独立设备目录），只有插件未安装或关闭运行时才用系统（Xcode）模拟器；个人选择用
 仓库外的 `CINDY_MOBILE_SIMULATOR=auto|cindy|system|<设备目录绝对路径>`，细节见
 [`simulator-debugging.md`](../../apps/mobile/docs/simulator-debugging.md#which-ios-simulator)。
@@ -106,7 +106,7 @@ pnpm mobile:sim:rebuild -- --region=cn
 pnpm mobile:sim:start -- --region=cn
 ```
 
-不传 `--region` 的日常入口默认运行 Cindy（Global）；中国大陆版必须显式传
+不传 `--region` 的日常入口默认运行 AIbert（Global）；中国大陆版必须显式传
 `--region=cn`，或使用名称已明确限定区域的 `mobile:sim:start:cn`。发布构建继续要求显式
 指定 region。
 
@@ -184,17 +184,17 @@ iOS 18 起同一活动另外声明 `.small` 尺寸，配对的 Apple Watch（wat
 打开，不能直接操作任务。`.small` 的声明是 iOS 18 才有的配置修饰符，而组件包的 `body` 不能按系统版本
 分支，所以扩展入口 `CindyUsageWidgetsEntry` 按版本选择组件包：iOS 18+ 注册带小尺寸的
 `CindyAgentActivityGlanceWidget`，iOS 17 注册原 `CindyAgentActivityWidget`，两者共用同一份呈现代码。
-美术直接复用桌面角色目录中的 Cindy（手机版选定角色）：`node apps/mobile/scripts/export-agent-activity-artwork.mjs`
+美术直接复用桌面角色目录中的 AIbert（手机版选定角色）：`node apps/mobile/scripts/export-agent-activity-artwork.mjs`
 调用桌面 helper 的 `--export-mascots`，导出含眼睛和姿态的三张静帧，并从桌面实时活动导出
 运行中橙／待处理青／完成绿的颜色目录；手机计数使用「待关注 · 运行中」，待关注包含等待操作和
 未读完成／错误结果。有等待操作时左侧为青色，否则为完成绿；例如一个未读结果和五个运行中
 显示绿色 `1` 与橙色 `5`，只有未读结果时也显示数量。左侧数量由既有总数减运行数得到，兼容旧活动数据。
 生成物随原生 Asset Catalog 编译，不另画手机角色。桌面角色或颜色更新后重跑导出并提交生成物；加 `--check`
-可在任意平台核验角色选择、源文件与生成物的哈希。手机固定使用 Cindy，不同步电脑的个性化皮肤选择。
+可在任意平台核验角色选择、源文件与生成物的哈希。手机固定使用 AIbert，不同步电脑的个性化皮肤选择。
 前台摘要带有伙伴身份时（所选任务属于伙伴且等你处理或有新回复，见
 [任务汇总与 ActivityKit Push](protocol-compatibility/task-activity-summary-activitykit-push.md)），收起、最小、展开、
 锁屏与手表视图把角色换成伙伴头像（图片或底色加 emoji／首字，色板与 macOS 实时活动一致），并始终带状态色圆点；
-运行中、缺少伙伴身份或 APNs 更新的内容仍显示 Cindy；系统按锁屏隐私遮盖敏感内容（`redactionReasons` 含 `.privacy`）时同样回退 Cindy，与标题的 `privacySensitive()` 同一边界。
+运行中、缺少伙伴身份或 APNs 更新的内容仍显示 AIbert；系统按锁屏隐私遮盖敏感内容（`redactionReasons` 含 `.privacy`）时同样回退 AIbert，与标题的 `privacySensitive()` 同一边界。
 Android 与没有此模块的旧安装包不调用 ActivityKit。
 
 推送权限与实时活动权限分开：ActivityKit 读取系统 `areActivitiesEnabled`，不读取普通通知
@@ -345,7 +345,7 @@ pnpm --filter mobile test:smoke
 - TypeScript 改动至少运行 typecheck 和相关定向测试。
 - 修改跨端协议、Device Link、导航主流程或原生边界时，追加 scope、smoke 或相应 E2E。
 - 用模拟器验证后运行 `pnpm mobile:sim:logcheck` 并汇报结果：`ERROR` 要修复或说明与本次改动无关，新 `WARN` 要写进汇报，无法判定不算通过。详见[模拟器调试手册](../../apps/mobile/docs/simulator-debugging.md#logs)。
-- 视觉改动同时遵守 [Cindy 设计规范](../design-rules/aibert-design-system.md) 与
+- 视觉改动同时遵守 [AIbert 设计规范](../design-rules/aibert-design-system.md) 与
   [Mobile 设计规范](../../apps/mobile/docs/mobile-design-guide.md)。
 - 记录实际执行和结果；未执行的高相关检查必须说明原因。
 
@@ -611,7 +611,7 @@ PR 按冷更边界说明影响平台与旧包兼容。Android 使用现有 Expo 
   原生能力保留，但本轮不显示入口。PC 使用同一服务端的网站应用扫码入口。登录结果
   统一进入手机号补绑或身份选择流程。
 - 在 Mobile `.env`（本地）或打包机环境中成对填写
-  `EXPO_PUBLIC_CINDY_WECHAT_APP_ID` 与 `EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK`，
+  `EXPO_PUBLIC_AIBERT_WECHAT_APP_ID` 与 `EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK`，
   说明与空值占位见 `apps/mobile/.env.example`。AppID 必须匹配服务端
   `WECHAT_MOBILE_APPID`；服务端两组 Secret 不进入客户端。自建构建继续继承这两个
   公开环境变量，不从服务端环境文件读取密钥。
@@ -628,7 +628,7 @@ PR 按冷更边界说明影响平台与旧包兼容。Android 使用现有 Expo 
 
 - 微信 OpenSDK 的 `oauth` / `refreshToken` 回调会同时到达原生 delegate 与 Expo Router；
   Universal Link 校验还会回跳配置路径下的 `<AppID>/?_wechat_sdk_biz_data=…`，Router 可能
-  将 HTTPS 链接转成 Cindy scheme 或路径形式，这些形式也必须识别；仅按路径与参数名分类，
+  将 HTTPS 链接转成 AIbert scheme 或路径形式，这些形式也必须识别；仅按路径与参数名分类，
   不解析 SDK 的不透明 payload。
   `app/+native-intent.ts` 只负责将这些非页面链接送回首页，避免 404 展示授权参数。
   微信 code/state 仍只由原生 SDK 校验，不得复用 auth-server `/auth` 的 PKCE 交换。
@@ -845,7 +845,7 @@ Android 原生接收器修改需要新安装包，旧包不能靠 OTA 获得后�
 App Group 里存每台电脑最近一次的快照和「自动」所选电脑（优先上次回应的那台）。电脑只要还在账号里，
 它的快照和「自动」选择就保留：手机重连时设备列表会短暂把电脑显示为离线或不可控制，这时不清空，
 只有电脑离开账号才丢弃。每次刷新在手机调试日志写一条 `usage-widget-refresh`（问了哪些电脑、各自结果、
-「自动」电脑及其状态）。抽屉与用量页没有快照时显示中性空态：连上电脑后会自动显示；电脑版本过旧时提示更新电脑上的 Cindy。组件「编辑小组件」里的
+「自动」电脑及其状态）。抽屉与用量页没有快照时显示中性空态：连上电脑后会自动显示；电脑版本过旧时提示更新电脑上的 AIbert。组件「编辑小组件」里的
 「数据来源电脑」可选自动或某台电脑；组件绘制时把所选电脑记进 App Group，App 每次刷新也会读取这些电脑。
 「订阅余量」另有两项，与 Mac 菜单栏设置同一思路：「排在前面的账号」（小 / 中 / 大最多 4 / 6 / 7 个，可拖动调整、删除）
 和「隐藏的账号」。可选项是所选电脑快照里的账号（电脑上隐藏的不在快照里）。显示时先排所选账号，其余账号（含以后新加的）
@@ -855,7 +855,7 @@ App Group 里存每台电脑最近一次的快照和「自动」所选电脑（�
 切换或退出账号时清空。组件只读快照，回满倒计时按 `resetsAtMs` 在本机推进。Swift 源码、图标资源与数字字体
 显式进入 fingerprint；旧包没有该原生模块时 JS 侧静默跳过。真机测试包若签名缺少 App Group，组件只会显示空状态。
 
-App 不在前台时，组件靠 iOS 的后台刷新（Background App Refresh）更新：App 退到后台时，只要主屏或锁屏上放了 Cindy 组件，
+App 不在前台时，组件靠 iOS 的后台刷新（Background App Refresh）更新：App 退到后台时，只要主屏或锁屏上放了 AIbert 组件，
 就向系统申请一次 `BGAppRefreshTask`（最早 15 分钟后，实际时机和频率由 iOS 按使用习惯决定，用户关掉「后台 App 刷新」就不会运行；
 没放组件时撤回申请）。系统给出时间后，`UsageWidgetBridge` 像通知按钮一样临时保持与电脑的连接（`holdBackgroundConnection`），
 按上面的同一规则取快照、写 App Group，25 秒内做完并告诉系统结果，然后申请下一次。锁屏状态下被拉起时登录树不挂载

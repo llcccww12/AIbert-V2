@@ -110,7 +110,7 @@ UI 单页夹具使用真实组件和模拟 Host，覆盖官方匹配、Sub2API �
 | vLLM | commit `a608b6e6e05f4b309f77981f010e93c2caa1c677`，macOS CPU | 嵌入/生成实例、原生 key、模型列表和最小生成；不是 GPU/Windows 认证 |
 
 本 PR 用这些结构建立正反例测试；诊断权限不足时必须能够继续自定义，不能要求用户换管理员 key。
-LM Studio、llama.cpp、vLLM 的研究使用独立探测脚本，不等同于 Cindy 的三个 Harness 已调用成功。
+LM Studio、llama.cpp、vLLM 的研究使用独立探测脚本，不等同于 AIbert 的三个 Harness 已调用成功。
 版本参考：[LM Studio headless](https://lmstudio.ai/docs/developer/core/headless)、
 [llama.cpp b11723](https://github.com/ggml-org/llama.cpp/releases/tag/b11723)、
 [vLLM 研究源码](https://github.com/vllm-project/vllm/tree/a608b6e6e05f4b309f77981f010e93c2caa1c677)。

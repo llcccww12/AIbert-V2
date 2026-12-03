@@ -1,6 +1,6 @@
 /**
  * Where a teammate's durable memories are. A V2 teammate (a project, botProjectMode.ts) keeps its
- * memory inside its own project, `workspace/.cindy/memory/`, versioned by the project's Git; its
+ * memory inside its own project, `workspace/.aibert/memory/`, versioned by the project's Git; its
  * old `memories/` folder stays as the V1 archive. Only teammate projects do this: an ordinary
  * project's memory stays outside its folder (`<owner>/maker-memory/<scope>`), never in a user's
  * repository. Shared by the memory store (maker-memory-host.ts), the V2 upgrade and cloud companions.
@@ -10,6 +10,8 @@ import path from 'node:path';
 
 import { MemoryError, memoryScopeDirName, resolveMemoryScopeKey } from '@aibert/maker-core';
 import { teammateFolderOfProjectPath } from '@aibert/maker-shared/teammate-project';
+
+import { LEGACY_PROJECT_METADATA_DIR } from '../utils/legacyXdmakerMigration.js';
 
 import { botProfileDir, botProfileMemoryDir } from './botProfileFolder.js';
 import { TEAMMATE_PROJECT_MEMORY_SEGMENTS } from './botProjectGitignore.js';
@@ -60,8 +62,20 @@ export function teammateProjectMemoryStorageDir(scopeKey: string, ownerRoot: str
   return workspace ? unlinkedTeammateProjectMemoryDir(workspace) : null;
 }
 
-/** The project's memory folder; throws when it (or `.cindy`) is a link instead of a folder. */
+/** The project's memory folder; throws when it (or `.aibert`) is a link instead of a folder. */
 export function unlinkedTeammateProjectMemoryDir(workspace: string): string {
+  const legacy = path.join(workspace, LEGACY_PROJECT_METADATA_DIR);
+  for (const old of [legacy, path.join(legacy, 'memory')]) {
+    const info = (() => {
+      try { return lstatSync(old); } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT' && (error as NodeJS.ErrnoException).code !== 'ENOTDIR') throw error;
+        return null;
+      }
+    })();
+    if (info && (old !== legacy || info.isSymbolicLink())) {
+      throw new MemoryError('not-ready', 'the buddy memory folder is waiting for its metadata upgrade');
+    }
+  }
   const memory = teammateProjectMemoryDir(workspace);
   for (const dir of [path.dirname(memory), memory]) {
     let linked = false;
@@ -96,7 +110,7 @@ export async function hasTeammateMemoryMoved(ownerRoot: string, botId: string): 
  * The folders a teammate's memories are read from, first one wins. A V2 teammate: its project's
  * memory folder; until the one-time move finished also the project memory's earlier place outside
  * the folder, and until its upgrade finished also its old folder (a memory not copied yet must not
- * look deleted). A V1 teammate: its old folder. The project's memory folder (or `.cindy`) being a
+ * look deleted). A V1 teammate: its old folder. The project's memory folder (or `.aibert`) being a
  * link throws, as for the memory store: the cloud upload must not read whatever it points to, and
  * a failed read keeps the uploaded memories as they are.
  */

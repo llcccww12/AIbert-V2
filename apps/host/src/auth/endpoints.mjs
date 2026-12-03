@@ -6,6 +6,7 @@
  * the host talks to the same auth server and never invents its own endpoints.
  */
 
+import { readHostEnv } from '../operator-env.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hostRuntimeLayout } from '../runtime-layout.mjs';
@@ -15,12 +16,12 @@ import { hostRuntimeLayout } from '../runtime-layout.mjs';
  * @param {string} [overrideDir]
  * @returns {{ authApiBaseUrl: string, authDesktopCallbackUrl?: string, deviceLinkApiBaseUrl?: string, oauthBrokerApiBaseUrl?: string, modelAccessApiBaseUrl?: string, agentNetApiBaseUrl?: string, chatApiBaseUrl?: string, ossApiBaseUrl?: string, cdnBaseUrl?: string, telegramHookWsUrl?: string, feishuHookWsUrl?: string, discordHookWsUrl?: string }}
  */
-export function readAuthEndpoints(region, overrideDir = process.env.CINDY_HOST_ENDPOINT_DIR) {
+export function readAuthEndpoints(region, overrideDir = readHostEnv('ENDPOINT_DIR')) {
   const dir = overrideDir?.trim() || hostRuntimeLayout().configDir;
   const file = path.join(dir, region === 'cn' ? 'endpoint.json' : 'endpoint.global.json');
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const base = manifest.authApiBaseUrl;
-  if (typeof base !== 'string' || !/^https:\/\//.test(base)) {
+  const base = manifest.authApiBaseUrl ?? '';
+  if (typeof base !== 'string' || (base !== '' && !/^https:\/\//.test(base))) {
     throw new Error(`endpoint manifest has no usable authApiBaseUrl: ${file}`);
   }
   const callback = manifest.authDesktopCallbackUrl;

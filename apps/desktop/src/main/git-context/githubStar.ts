@@ -1,6 +1,7 @@
+import { AIBERT_SOURCE_REPOSITORY } from '@aibert/maker-shared/branding';
 import { githubConnection } from './githubConnection.js';
 
-/** Fixed Cindy repository operations; credentials and response bodies never leave Main. */
+/** Fixed AIbert repository operations; credentials and response bodies never leave Main. */
 export function createGithubStar(deps: {
   readToken(): Promise<string | null>;
   owner(): string | null;
@@ -23,7 +24,7 @@ export function createGithubStar(deps: {
         });
         if (owner !== deps.owner() || connection.status !== 'connected') return null;
       }
-      const response = await deps.fetch('https://api.github.com/user/starred/makecindy/cindy', {
+      const response = await deps.fetch(`https://api.github.com/user/starred/${AIBERT_SOURCE_REPOSITORY}`, {
         method,
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
         redirect: 'error',

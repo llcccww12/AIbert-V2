@@ -1,7 +1,7 @@
 # Portable theme packages
 
-Use a ZIP archive with the `.cindy` suffix. Contents determine its type. A theme
-package is data and assets, with no `ghost.json`, JavaScript or plugin declarations.
+Use a ZIP archive with the `.aibert` suffix. Contents determine its type. A theme
+package is data and assets, with no `ghost.json`, JavaScript or plugin declarations. The compatibility manifest is still named `cindy.json`.
 
 ```text
 cindy.json
@@ -103,7 +103,7 @@ and declared resources, and creates a new file without overwriting one. Limits:
 
 ## Share, install and select
 
-Send the `.cindy` file. Recipients double-click, drag it into the app, or use the
+Send the `.aibert` file. Recipients double-click, drag it into the app, or use the
 existing file picker. Import adds it to Appearance's normal theme list and does
 not silently select it. Resource paths resolve on the receiving computer.
 

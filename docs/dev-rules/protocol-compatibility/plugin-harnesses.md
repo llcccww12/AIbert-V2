@@ -22,13 +22,13 @@ Host receipt 追加可选 `approvedHarnesses?: string[]`：只来自安装／更
 整体覆盖，内容不变不写盘不通知，成功返回规范化后的列表；`GET /harnesses` 读回（按当前清单过滤）。未声明 `harnesses` 403，未安装 404，
 格式错误、未声明的 id 或模型 id 重复 400 且不改原状态，其它方法 405；额外字段丢弃。旧 Host 返回 404，插件按不支持处理（Node Host 同步支持 `/harnesses`）；
 不认识 `models` 的旧 Host 丢弃该字段，新 Host 读到没有 `models` 的旧记录按「插件不列模型」处理。
-`efforts` / `defaultEffort`（2026-11-19）是 Cindy 思考深度 id（`minimal`、`low`、`medium`、`high`、`xhigh`、`max`，与 maker-core 从
+`efforts` / `defaultEffort`（2026-11-19）是 AIbert 思考深度 id（`minimal`、`low`、`medium`、`high`、`xhigh`、`max`，与 maker-core 从
 ACP `thought_level` 取值映射的集合相同）：非数组、非字符串或有 `defaultEffort` 无 `efforts` 400；本版不认识的 id 跳过、不拒整份
 （新插件在旧 Host 上不丢模型），按低→高重排并去重，`defaultEffort` 不在 `efforts` 里则丢弃。旧 Host 丢弃这两个字段；旧插件不发，模型没有可选档位。
-`modes` / `defaultMode`（2026-11-19）是 Agent 自己的工作模式，用 Cindy 权限档 id（`default`、`acceptEdits`、`auto`、`plan`；
+`modes` / `defaultMode`（2026-11-19）是 Agent 自己的工作模式，用 AIbert 权限档 id（`default`、`acceptEdits`、`auto`、`plan`；
 ACP `mode` 配置项取值忽略大小写与 `-` / `_` 后与之相同才算，与 maker-core `mapModeValues` 同一规则）：校验方式同 `efforts`，保持 Agent 的顺序。
-Host 把它们列进权限菜单，末尾固定加 Cindy 的 `bypassPermissions`；切换时引擎层用 `session/set_config_option` 切 Agent 的模式。
-在 `auto` 档（非计划模式）下，`session/request_permission` 与宿主侧权限复核（`reviewHostPermissionAction`）均接入 Cindy 统一自动审批，必要时再由用户确认。其余非 `bypassPermissions` 档位的普通权限请求仍逐个由用户确认；普通会话中已挂载的第一方 MCP 工具在各非 `bypassPermissions` 档位遵循审批策略（`getMcpToolApprovalPolicy` / `getMcpToolApprovalEvidence`），其中 `auto-approve` 可直接放行。旧 Host 丢弃这两个字段；不发的插件提供与内置引擎统一的「默认权限 / 完全访问」，`ask` 与 `default` 跨引擎等价识别。任务行的 `permission_mode` 仍只存 Cindy 已有的取值。
+Host 把它们列进权限菜单，末尾固定加 AIbert 的 `bypassPermissions`；切换时引擎层用 `session/set_config_option` 切 Agent 的模式。
+在 `auto` 档（非计划模式）下，`session/request_permission` 与宿主侧权限复核（`reviewHostPermissionAction`）均接入 AIbert 统一自动审批，必要时再由用户确认。其余非 `bypassPermissions` 档位的普通权限请求仍逐个由用户确认；普通会话中已挂载的第一方 MCP 工具在各非 `bypassPermissions` 档位遵循审批策略（`getMcpToolApprovalPolicy` / `getMcpToolApprovalEvidence`），其中 `auto-approve` 可直接放行。旧 Host 丢弃这两个字段；不发的插件提供与内置引擎统一的「默认权限 / 完全访问」，`ask` 与 `default` 跨引擎等价识别。任务行的 `permission_mode` 仍只存 AIbert 已有的取值。
 
 刷新（Host → 插件逻辑页，经既有 `ghost-pipe:message` / `cindy.onHostMessage`）：打开模型选择器时 Host 发
 `{ type: 'harnesses-refresh-requested' }`，同一插件 10 分钟内最多一次，逻辑页不在线不发；插件不回复，重新 `PUT /harnesses`。
@@ -99,7 +99,7 @@ Lead 的工具可显式选择同账号工作电脑和模型来源电脑，按[�
   控制端记为不支持、只列 B 自己的引擎(与此前相同)；B 没有来源名单(更早的版本)时同样只列 B 自己的引擎。手机端同样复用同一条
   `maker:model-catalog:read` 路径读取同账号其他电脑与已收到插件引擎分享，支持在模型选择器来源页筛选、收藏（沿用 `PLUGIN_ENGINE_FAVORITE_WIRE_AGENT = 'cc'` 既有槽位）、新建任务、会话内切换、伙伴模型链与插件自动化草稿中选择，并在不支持的旧被控端上静默降级为只列 B 本机引擎。
   来源名单或链接状态变化时丢弃该任务电脑的引擎目录与在途读取。重新发现来源后，只为已打开任务回读仍可用的来源。
-- **暂未开放**：插件引擎加入供应商组（电脑组）或备用机委托、转分享(`relayKey`)。这些入口保持明确拒绝。（注：本机插件引擎任务的分叉与回退已于 2026-11-27 #13001 支持；Agent 在另一台电脑上运行时的冷恢复回退仍受 `session-regressions.md` 同口径约束。） 跨电脑或直连分享插件引擎的分叉与侧边追问于 2026-11-27 开放：沿用从 Cindy 记录交接的新会话路径(`sdk_session_id = null`)，子任务首轮启动时仍由执行端完整复核准入。
+- **暂未开放**：插件引擎加入供应商组（电脑组）或备用机委托、转分享(`relayKey`)。这些入口保持明确拒绝。（注：本机插件引擎任务的分叉与回退已于 2026-11-27 #13001 支持；Agent 在另一台电脑上运行时的冷恢复回退仍受 `session-regressions.md` 同口径约束。） 跨电脑或直连分享插件引擎的分叉与侧边追问于 2026-11-27 开放：沿用从 AIbert 记录交接的新会话路径(`sdk_session_id = null`)，子任务首轮启动时仍由执行端完整复核准入。
 
 
 实现见 `maker-host/pluginEngineRemoteUse.ts`、`device-link/providerShareHost.ts`、`device-link/providerShareRuntime.ts`、`device-link/dispatch.ts`、`remote-agent/host/service.ts`、`remote-agent/host/runHost.ts`、`remote-agent/controller/service.ts`、maker-core `agents/acp/acp-agent.ts`；远程控制下的来源与代读见 `maker-ipc/controlledModelCatalog.ts`、renderer `lib/pluginEngineSelection.ts`(`controlledPluginEngineSources`)与 `hooks/usePluginEngines.ts`；回归见 `roundtrip.test.ts`、`providerShareDispatch.test.ts`、`pluginHarnesses.test.ts`、`nodeRuntimeBroker.test.ts`、`pluginEngineSessionAdmission.test.ts`、`PluginEnginesSection.test.tsx`、`PluginEngineRemoteUse.test.tsx`、`controlledModelCatalog.test.ts` 与 `newMakerDraftSubmission.test.ts`。
@@ -183,7 +183,7 @@ Lead 的工具可显式选择同账号工作电脑和模型来源电脑，按[�
    只在 `available: true` 时保留，且主 worker 为 `json-rpc-stdio` 时注册表才投影。`methods` 为空数组表示只报告原有登录的身份、不能添加账号；
    至少一项表示支持多账号。形状错误、重复 id 按整份 400；本版不认识的 `kind` 跳过（新插件在旧 Host 上不丢其它方式），`secretLabel` 只随 `secret` 保留。
    旧 Host 丢弃该字段，插件照旧单账号。
-2. **启动参数**：任务分到 Cindy 添加的账号时，`spawnHarness` 在既有参数后追加两项 `--cindy-account-dir <绝对路径>`。目录由 Host 建在
+2. **启动参数**：任务分到 AIbert 添加的账号时，`spawnHarness` 在既有参数后追加两项 `--cindy-account-dir <绝对路径>`。目录由 Host 建在
    `owners/<账号>/plugin-engine-accounts/<插件实例>/<引擎 id>/<账号 id>/`，注册表核对它是这个引擎根目录下的一级子目录、引擎声明了登录方式，
    否则拒绝启动；插件没有参数面。入口必须让外部 Agent 的登录、写入的设置与会话历史只用这个目录，做不到就写 stderr 并以非零状态退出，
    不得回落到原有登录。与 `--cindy-remote-workspace` / `--cindy-guest-workspace` 可同时出现，分享模式的隔离以这个目录为来源。原有登录不带此参数。
@@ -198,16 +198,16 @@ Lead 的工具可显式选择同账号工作电脑和模型来源电脑，按[�
      再读一次状态；状态里这一项消失时立即强制重读用量。旧插件不发这一项，旧 Host 丢弃它，行为不变。
    - `accountLogin({ harnessId, accountDir?, methodId, secret? })` → `{ ok: true }` 或 `{ ok: false, error: 'cancelled' | 'timeout' | 'busy' | 'unsupported' | 'invalid-secret' | 'failed', message?: ≤200 }`；
      不带 `accountDir` 是重新登录原有登录。以 broker 的「有动静就续期」调用：沉默窗口 60 秒、最长 11 分钟，浏览器登录等待期间 worker 要定期发进度或写 stderr。
-     `secret` 只在 `kind: 'secret'` 时出现（1–4096 字符）；只来自本机窗口的 Cindy 弹窗，经 Main 直接交给 worker，Cindy 不落盘、不进日志与模型；
+     `secret` 只在 `kind: 'secret'` 时出现（1–4096 字符）；只来自本机窗口的 AIbert 弹窗，经 Main 直接交给 worker，AIbert 不落盘、不进日志与模型；
      device-link 带 `secret` 的命令一律 `PERMISSION_DENIED`，Helper 的工具参数没有这个字段。Host 在登录返回后再用 `accountStatus` 确认。
    - `accountLoginCancel({ harnessId, accountDir? })` → `{ ok: true }`，结束对应的登录等待。
    - 既有 `usage` 追加可选参数 `accountDir`（只发给声明了登录方式的引擎；旧插件收不到，避免把原有登录的用量当成每个账号的用量）；
      窗口追加可选 `windowMinutes`（1–527040，窗口长度，用于按急迫度排序）与 `models`（该窗口只约束这些模型，缺省约束全部模型）。
 4. **错误类型**：入口在 `session/new`、`session/load`、`session/resume`、`session/prompt` 的 JSON-RPC 错误里可带
    `error.data._meta.cindy = { kind: 'usage-limit' | 'auth-required' | 'overloaded', resetsAt?: 毫秒, model?: string }`。maker-core 把会话打开时的分类映射为
-   `AcpAccountError`（消息用 Cindy 稳定码 `[SUBSCRIPTION_ACCOUNT_LIMITED]` / `[SUBSCRIPTION_ACCOUNT_LOGIN_REQUIRED]`，并立即结束这个入口进程，让账号池能换下一个账号），
+   `AcpAccountError`（消息用 AIbert 稳定码 `[SUBSCRIPTION_ACCOUNT_LIMITED]` / `[SUBSCRIPTION_ACCOUNT_LOGIN_REQUIRED]`，并立即结束这个入口进程，让账号池能换下一个账号），
    运行中的分类映射为终态错误字段 `usageLimit` + `usageResetAt` / reason `acp-auth-required` / `errorStatus: 529`。既有 `-32000` 仍按需要重新登录处理；
-   不认识的 `kind` 按普通错误处理；旧 Cindy 忽略 `data`。插件给的 `resetsAt` 是普通任务等重置后自动继续的唯一时间来源，不解析插件错误原文。
+   不认识的 `kind` 按普通错误处理；旧 AIbert 忽略 `data`。插件给的 `resetsAt` 是普通任务等重置后自动继续的唯一时间来源，不解析插件错误原文。
 5. **拿出的单独供应商**：`providerId` 为 `acp-plugin:<插件实例>:<引擎 id>~<8 位小写字母数字>`。引擎 id 不含 `~`，maker-core
    `acpHarnessKeyFromProviderId` 与新版注册表据此拆出引擎；旧端按引擎键查不到而判为不可用，不会落到其他引擎或账号。
    `maker:list-plugin-engines` 把它列为一项：`key` 为 `<引擎键>~<后缀>`，追加可选 `accountProviderOf`（所属引擎键），沿用引擎的模型与模式，
@@ -220,7 +220,7 @@ Lead 的工具可显式选择同账号工作电脑和模型来源电脑，按[�
    读该任务所绑账号的用量（本机窗口：未分配时为空）；device-link 调用（手机、同账号远控）带上时，执行电脑认识这个任务就读它所绑账号，
    同账号控制端借用本机引擎时另带可选的 `hosted: true`，执行端用经验证的调用设备和原任务 ID 查托管任务绑定。未找到绑定时沿用引擎原有登录；旧 Host 忽略多余参数。
    均为既有 invoke 帧与 channel 的可选字段或新取值，没有新 channel、relay 帧或 allowlist 变化，官方与自建中转原样转发，无需修改。
-7. **存储**（均按 Cindy 账号隔离）：`owners/<账号>/plugin-engine-accounts.json`（各引擎的账号设置、拿出的供应商与归属、任务与原生会话绑定）、
+7. **存储**（均按 AIbert 账号隔离）：`owners/<账号>/plugin-engine-accounts.json`（各引擎的账号设置、拿出的供应商与归属、任务与原生会话绑定）、
    `owners/<账号>/plugin-engine-account-cooling.json`（与 `subscription-account-cooling.json` 同格式，单独存放：旧版写内置账号冷却会丢掉它不认识的键），
    以及上面的账号目录。卸载插件时删除它引擎的账号设置、绑定与目录；停用保留。
 
@@ -232,7 +232,7 @@ maker-core `agents/acp/{protocol,session,acp-agent}.ts`、`main/plugin-engine-ac
 
 ## 插话（2026-11-22）
 
-Cindy 与引擎入口之间的 ACP wire 追加一个可选扩展，沿用生态已有约定（claude-agent-acp 0.109、codex-acp、oh-my-pi），不自创方法：
+AIbert 与引擎入口之间的 ACP wire 追加一个可选扩展，沿用生态已有约定（claude-agent-acp 0.109、codex-acp、oh-my-pi），不自创方法：
 Agent 在 `initialize` 结果**顶层** `_meta.steering.supported === true` 时，`sameTurnSteer` 为支持，运行中的插话发请求
 `_session/steering`，参数 `{ sessionId, prompt: ContentBlock[], _meta: { steering: { idleBehavior: 'promptRequired' } } }`。
 结果 `injected` 为受理；`queued`（如 `zcode-acp` 在当前轮无法中段注入时由引擎内部排队受理）按已受理处理且不提前截断当前回复段；
@@ -242,7 +242,7 @@ Agent 在 `initialize` 结果**顶层** `_meta.steering.supported === true` 时�
 method-not-found 时本会话撤回插话能力，之后的插话排队，并通过 `AgentSessionHandle.onCapabilitiesChange` 立即同步到
 远程 Agent 状态帧与输入投影。
 
-兼容：没有声明的 Agent（含全部存量插件引擎）`sameTurnSteer` 仍不支持。旧版 Cindy 从不发送该请求。
+兼容：没有声明的 Agent（含全部存量插件引擎）`sameTurnSteer` 仍不支持。旧版 AIbert 从不发送该请求。
 远程与分享任务的能力沿用既有 `negotiatedCapabilities` 状态带回控制端，`steer` 沿用既有 remote-agent 方法与受邀者实时复核，
 运行中能力变化经 `onCapabilitiesChange` 即时推送给控制端与输入协调器；新旧控制端与被控端任意组合都按被控端握手结果决定是否插话；
 不新增 manifest 字段、权限、批准、channel 或中转帧。
@@ -321,9 +321,9 @@ main `sessionsUpdate.test.ts`「plugin engine runs on another computer」、`orc
 ## 每轮权限闸（2026-11-25）
 
 IM 群聊、访客与个人微信的轮次带宿主的 `turnPermissionPolicy`（哪些工具调用必须由人确认）。内置引擎在执行前的审批点执行它；
-ACP Agent 不问就执行的调用 Cindy 看不到，所以 ACP wire 追加一个 Cindy 扩展（ACP v1 没有对应约定）：
+ACP Agent 不问就执行的调用 AIbert 看不到，所以 ACP wire 追加一个 AIbert 扩展（ACP v1 没有对应约定）：
 Agent 在 `initialize` 结果**顶层** `_meta.permissionGate.supported === true` 时，会话能力 `turnPermissionPolicy` 为支持，
-`unsupportedPermissionModes` 为 `['bypassPermissions']`（Cindy 的「全部允许」会自动同意请求）。带策略或只许文字回复
+`unsupportedPermissionModes` 为 `['bypassPermissions']`（AIbert 的「全部允许」会自动同意请求）。带策略或只许文字回复
 （`toolsDisabled`）的轮次，`session/prompt` 参数的 `_meta.permissionGate` 带 `scope: 'all-tool-calls'`，Agent 在这一轮
 及其答完后继续的工作里执行任何工具前都发 `session/request_permission`。声明支持后，所有轮次（包括普通轮次）的
 请求参数都带 `_meta.permissionGate.turnId`，Agent 在每个审批请求的同名字段回传发起该工作的轮次 ID。宿主仅处理当前
@@ -436,10 +436,10 @@ droid 在 `tool_call.name` 中以 `server___tool` 报 MCP 机器名。新版仅�
 
 ## 用户自定义提示词（ACP `systemPrompt`，2026-11-28）
 
-Cindy 自己的系统提示词仍不交给插件引擎；「个性化 → 自定义提示词」按 ACP v1 标准字段交出（#13098、#13515）：
+AIbert 自己的系统提示词仍不交给插件引擎；「个性化 → 自定义提示词」按 ACP v1 标准字段交出（#13098、#13515）：
 
 - **协商**：只在对端 `initialize` 声明 `agentCapabilities.sessionCapabilities.systemPrompt` 时，在 `session/new`、`session/load`、
-  `session/resume` 带 `systemPrompt: { mode: 'append', content: [{ type: 'text', text }] }`；只用 `append`，未声明的引擎与旧版 Cindy 一律不发，
+  `session/resume` 带 `systemPrompt: { mode: 'append', content: [{ type: 'text', text }] }`；只用 `append`，未声明的引擎与旧版 AIbert 一律不发，
   存量插件零迁移。对端收到却无法应用时按 ACP 要求以 `-32602` 拒绝建会话。
 - **取值**：`Maker.createSession` 对插件引擎一律只取发起时冻结的个性化正文（`hostStartupPreferences.userPrompt`），丢弃之后拼进
   `userPrompt` 的项目知识与协同角色说明（后者也会经 `prepareStartOptions` 拼入，包括目标模式恢复这类不经 bootstrap 的入口）；

@@ -9,13 +9,13 @@
 An explicitly selected Desktop wallpaper replaces the flat page canvas across
 the whole host application: title bar, navigation, messages, tool-pane chrome,
 settings and other host pages share continuous viewport-aligned artwork. This
-opt-in setting supersedes the CINDY sidebar-only backdrop treatment while active;
+opt-in setting supersedes the AIbert sidebar-only backdrop treatment while active;
 selecting None switches to the native desktop backdrop described below, without modifying theme files or tokens.
 Blend wallpaper with the theme surface, never a fixed black overlay in Light mode. Image opacity
 must not affect text or icons. In-page raised surfaces — composer, message bubbles,
 tool and table-header cards, page cards, inputs and the selected sidebar row —
 tint the wallpaper with their own token at 72% (Light) / 64% (Dark) instead of covering
-it (user request, 2026-11-03), in the CINDY themes only: their translucent-ink text keeps its
+it (user request, 2026-11-03), in the AIbert themes only: their translucent-ink text keeps its
 contrast on any wallpaper, while other built-in themes use fixed text colors calibrated
 against solid surfaces and keep them opaque. Higher visibility raises that opacity so the artwork
 contributes at most 16% under the surface, keeping the tertiary text tier at the 3:1
@@ -47,10 +47,10 @@ glass styles are introduced. The shared renderer canvas lives in
 `renderer/appearance/WallpaperPresenter.ts`; the original hook is a thin export.
 Theme motion 0 also reduces transitions/playback, and OS Reduce motion always wins.
 
-The built-in picker lists 13 artworks (user curation, 2026-10-17): the Cindy group —
+The built-in picker lists 13 artworks (user curation, 2026-10-17): the AIbert group —
 Whisper, Night Glance, Scarlet Stroll, Neon Silhouette, Prism Shards — followed by
 Night Launch, Silent Orbits, Dune Dawn, Planet Dawn, Indigo Folds, Dune Sphere,
-Ocean Clouds and Rose Quartz. All five Cindy wallpapers offer Static / Dynamic; their
+Ocean Clouds and Rose Quartz. All five AIbert wallpapers offer Static / Dynamic; their
 1920×1080, 24fps, 10-second loops keep the source composition as first and last frame.
 The other eight are stills. All official originals are metadata-free WebP/MP4 delivered
 on demand from the CDN (user decision, 2026-10-17); only lightweight thumbnails and the
@@ -116,7 +116,7 @@ macOS a non-interactive native effect view covers only the sidebar's visible wid
 cleared when hidden or covered by artwork) and adds a fixed frost over the adjustable
 window radius. It keeps only the material's blur: its tint, blend and desktop-tinting
 layers and saturation boost are removed, and it stays active in an inactive window,
-because the system tint read as a cooler, different hue than Cindy's surfaces. An
+because the system tint read as a cooler, different hue than AIbert's surfaces. An
 unrecognized private layer layout is left untouched (system material fallback), and
 leaving desktop mode restores the untouched material. Windows has no regional
 material: its sidebar shares the whole-window Acrylic and only the tint rule applies.
@@ -141,7 +141,7 @@ clear NSWindow background needs a visually negligible alpha (0.001), restored
 when blur is cleared without overwriting the next theme's background.
 The private API is resolved at runtime; a missing addon or failed call falls back
 to the system material. Windows 11 continues to use Acrylic for nonzero values;
-its tint follows each window's own light/dark mode, which Cindy sets from its resolved
+its tint follows each window's own light/dark mode, which AIbert sets from its resolved
 theme rather than the Windows setting (2026-11-11: a dark theme on light Windows had
 shown a white-tinted backdrop) and re-asserts after Windows theme changes. Acrylic's
 own tint strength is system-defined, so 100% desktop transparency with blur remains a
@@ -260,7 +260,7 @@ chat readability, including collapsed sidebars and resized windows.
 
 Window Companion, Future Atelier and Dream Wander left the picker on 2026-10-17 (see
 above); these rules only matter while a saved selection still uses one of them. They
-place the Cindy character and black cat in a sunny window, a futuristic atelier and a
+place the AIbert character and black cat in a sunny window, a futuristic atelier and a
 floating garden, each as one viewport-sized, cover-fitted canvas behind navigation, chat
 and tools that is never confined to chat, edge-faded or moved when sidebars open; only
 window resizing changes the crop (user correction, 2026-10-01). They use a lighter

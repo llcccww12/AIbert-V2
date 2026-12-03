@@ -63,7 +63,7 @@ export async function submitGithubIssueForSession(
     return {
       ok: false,
       errorCode: 'AUTH_NOT_READY',
-      message: '提交官方反馈需要登录 Cindy 账号。',
+      message: '提交官方反馈需要登录 AIbert 账号。',
     };
   }
   const bridge = bridgeHolder;
@@ -73,7 +73,7 @@ export async function submitGithubIssueForSession(
     return {
       ok: false,
       errorCode: 'HOST_NOT_READY',
-      message: 'Cindy 主进程 issue 提交服务尚未就绪,请告知用户稍等几秒后重试。',
+      message: 'AIbert 主进程 issue 提交服务尚未就绪,请告知用户稍等几秒后重试。',
     };
   }
   // Keep the installation/revision that supplies the card identity until this submission ends.

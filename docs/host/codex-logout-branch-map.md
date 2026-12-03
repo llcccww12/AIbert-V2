@@ -29,6 +29,6 @@
 - 登录如果在登出开始之前已在进行，会被取消；它若已经提交，由登出收口兜住。
 - Host 也一样：登出期间开始的登录等登出结束；登出期间完成的登录不绑定，返回 `login_cancelled`，它写下的文件由登出结束前那次标记盖住。
 
-登出之后在 Cindy 里重新登录：新文件替换 profile 里的那一项（共享登录时不动链接指向的系统文件），持久断开标记留作抑制哨兵（`settleInvalidationMarkerAfterLogin`）。新文件的指纹与标记不同，所以可用。两边相同（隔离对照“then a new login in Cindy”；Host 经自己的账号服务和一个只写暂存目录的假 Codex CLI 登录）。
+登出之后在 AIbert 里重新登录：新文件替换 profile 里的那一项（共享登录时不动链接指向的系统文件），持久断开标记留作抑制哨兵（`settleInvalidationMarkerAfterLogin`）。新文件的指纹与标记不同，所以可用。两边相同（隔离对照“then a new login in AIbert”；Host 经自己的账号服务和一个只写暂存目录的假 Codex CLI 登录）。
 
 Host 不再经账号服务的 `logoutCodexAccount`，也不再写账号服务自己的 `disconnected` 文件。原生连接只在登录成功之后读那个文件（`codexAccountState('openai')`），而这时登录已经把它删了。

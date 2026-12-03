@@ -92,7 +92,7 @@ export function ProviderImportFileButton({ onImported }: { onImported: (id: stri
                     <div className="flex flex-wrap items-center gap-x-4">
                     <a
                       href={`data:application/json;charset=utf-8,${encodeURIComponent(PROVIDER_IMPORT_EXAMPLE_JSON)}`}
-                      download="cindy-provider-example.json"
+                      download="aibert-provider-example.json"
                       className="inline-flex min-h-9 items-center gap-1.5 text-13 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                     >
                       <Download size={15} aria-hidden="true" />

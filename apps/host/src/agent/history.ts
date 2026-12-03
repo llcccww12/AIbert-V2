@@ -1,5 +1,5 @@
 /**
- * History reads for cindy-host.
+ * History reads for AIbert Host.
  *
  * The history view and work details are the desktop's reader (createHostHistoryReader below binds
  * its ports). readMessagesList and readMessagesAroundClientId are the Host's own reads for

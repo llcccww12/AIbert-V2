@@ -5,7 +5,7 @@
 
 ## 1. 目标
 
-Cindy 的智能体核心（Host）在后台常驻，网页端与 Electron 桌面端都只是连接它的客户端：
+AIbert 的智能体核心（Host）在后台常驻，网页端与 Electron 桌面端都只是连接它的客户端：
 
 - **Host 是唯一的 Runtime 与唯一的写者**：Agent 进程、会话、消息、数据库、设置文件、登录态
   与凭据的读写权只在 Host。
@@ -208,7 +208,7 @@ flowchart TB
 1. 停 `cindy-desktop.service`，并确认没有其他进程占用数据库。
 2. 重新备份真实 profile 的数据库与 `safe-storage`（沿用既有备份命名，不覆盖旧备份）。
 3. 在 Host 和桌面都已退出时运行 `cindy-host migration-preflight "$PROFILE"`，传入本步骤使用的
-   真实 profile 绝对路径。仅在退出码为 0 且 `count` 为 0 时继续。非零时先用 Cindy Desktop
+   真实 profile 绝对路径。仅在退出码为 0 且 `count` 为 0 时继续。非零时先用 AIbert Desktop
    v0.1.48 或更新的版本以内嵌模式打开这个 profile，完成已有的一次性插件批准迁移，退出后复查。
    仍有缺口或清点失败时停止切换。[插件预检边界](../host/client-handoff-foundation.md#迁移前的插件批准预检)
 4. 用 feat 分支构建的桌面产物替换 `cindy-desktop.service` 里的二进制，并让它以客户端模式启动
@@ -342,7 +342,7 @@ S8 里重新做的备份用其自己的文件名；回滚时以**最近一次**�
 
 **注意**：
 
-- 必须通过 `cindy-desktop.service` 启动 Cindy（或先手动跑一次 guard），否则应用可能先于
+- 必须通过 `cindy-desktop.service` 启动 AIbert（或先手动跑一次 guard），否则应用可能先于
   guard 生成新密钥。
 - 不要执行 `inua keyring replace/import`；若确实要重建 keyring，重建后立刻跑
   `~/.local/bin/cindy-safestorage-guard` 恢复主密钥。

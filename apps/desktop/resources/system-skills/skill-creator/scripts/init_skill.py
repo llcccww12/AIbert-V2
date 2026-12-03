@@ -19,7 +19,7 @@ import shutil
 import sys
 from pathlib import Path
 
-# This script runs inside Cindy's content-addressed built-in Skill bundle.
+# This script runs inside AIbert's content-addressed built-in Skill bundle.
 sys.dont_write_bytecode = True
 
 from generate_openai_yaml import render_openai_yaml

@@ -11,11 +11,11 @@ const { values } = parseArgs({ options: {
   'observed-at': { type: 'string' }, 'require-complete': { type: 'boolean' },
 } });
 if (values.help) {
-  console.log(`Sync xAI API metadata into an account-scoped Cindy catalog and verify three harness projections.
+  console.log(`Sync xAI API metadata into an account-scoped AIbert catalog and verify three harness projections.
 
-node --import tsx tools/model-catalog/sync-xai.mts --grok-auth /path/to/.grok/auth.json --output /tmp/xai-sync-run
-  Alternatively set CINDY_XAI_ACCESS_TOKEN (never pass tokens as command arguments).
-  --catalog FILE       Existing V5 catalog; otherwise GET the Cindy public catalog.
+node --import tsx tools/model-catalog/sync-xai.mts --catalog /path/to/catalog.json --grok-auth /path/to/.grok/auth.json --output /tmp/xai-sync-run
+  Alternatively set AIBERT_XAI_ACCESS_TOKEN (never pass tokens as command arguments).
+  --catalog FILE       Required local copy of the deployment's compatible model catalog.
   --account-input FILE --details-input FILE  Offline replay; both are required together.
   --observed-at ISO     Observation time for offline replay only.
   --require-complete    Exit 2 if the report has unknown capability/price fields.
@@ -28,6 +28,7 @@ Only metadata GETs; no inference requests. Verified catalog mappings supplement 
   process.exit(0);
 }
 if (!values.output) throw new Error('--output is required');
+if (!values.catalog) throw new Error('--catalog is required; supply a catalog from your AIbert deployment');
 const offline = !!values['account-input'];
 if (offline !== !!values['details-input']) throw new Error('Offline replay requires both input files');
 if (values['observed-at'] && !offline) throw new Error('--observed-at is only allowed for offline replay');
@@ -51,27 +52,23 @@ async function getJson(url: string, headers: Record<string, string> = {}) {
   catch { throw new Error(`Invalid JSON: ${url}`); }
 }
 try {
-  const catalogUrl = 'https://model-access.cindy.app/api/model-catalog/catalog?registrySchemaVersion=6&registryMedia=1';
-  let baseline = parseCatalog(values.catalog ? await readJson(values.catalog) : await getJson(catalogUrl));
-  if (!values.catalog && (baseline.modelRegistry?.schemaVersion ?? 0) < 5) {
-    baseline = parseCatalog(await getJson(catalogUrl.replace('Version=6', 'Version=5')));
-  }
+  const baseline = parseCatalog(await readJson(values.catalog));
   let account: unknown;
   let details: unknown;
   if (offline) {
     account = await readJson(values['account-input']!);
     details = await readJson(values['details-input']!);
   } else {
-    let token = process.env.CINDY_XAI_ACCESS_TOKEN;
+    let token = process.env.AIBERT_XAI_ACCESS_TOKEN ?? process.env.CINDY_XAI_ACCESS_TOKEN;
     if (values['grok-auth']) {
       const auth = await readJson(values['grok-auth']);
       // The native CLI keys its store by authorization-server URL + client ID.
       const rows = auth && typeof auth === 'object' ? Object.values(auth) : [];
       const candidates = rows.filter(row => row && typeof row === 'object' && typeof row.key === 'string');
-      if (candidates.length !== 1) throw new Error('Expected exactly one Grok login; use CINDY_XAI_ACCESS_TOKEN to select explicitly');
+      if (candidates.length !== 1) throw new Error('Expected exactly one Grok login; use AIBERT_XAI_ACCESS_TOKEN to select explicitly');
       token = candidates[0].key;
     }
-    if (!token) throw new Error('Supply --grok-auth or CINDY_XAI_ACCESS_TOKEN');
+    if (!token) throw new Error('Supply --grok-auth or AIBERT_XAI_ACCESS_TOKEN');
     const headers = { Authorization: `Bearer ${token}`, 'X-XAI-Token-Auth': 'xai-grok-cli',
       'x-grok-client-version': '1.0.3', 'x-grok-client-mode': 'interactive' };
     // Fixed official hosts only; credentials never follow redirects or a user-controlled URL.
@@ -80,7 +77,7 @@ try {
   const observedAt = values['observed-at'] ?? new Date().toISOString();
   const candidate = buildXaiSyncCandidate(baseline, account, details, observedAt);
   const report = { observedAt, scope: 'xai-subscription-account',
-    sources: { membership: XAI_MODELS_URL, details: XAI_DETAILS_URL, catalog: values.catalog ? 'local' : catalogUrl },
+    sources: { membership: XAI_MODELS_URL, details: XAI_DETAILS_URL, catalog: 'local' },
     ...inspectXaiImport(candidate) };
   const destination = path.resolve(values.output);
   await mkdir(path.dirname(destination), { recursive: true });

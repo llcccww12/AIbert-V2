@@ -73,10 +73,10 @@ async function checkLegacyPluginMigration(profile: string) {
 }
 
 export async function runLegacyPluginMigrationPreflight(args: readonly string[], output: Pick<Console, 'log' | 'error'> = console): Promise<number> {
-  if (args.length !== 1) throw new Error('Usage: cindy-host migration-preflight <profile-directory>');
+  if (args.length !== 1) throw new Error('Usage: aibert-host migration-preflight <profile-directory>');
   const report = await checkLegacyPluginMigration(args[0]);
   output.log(JSON.stringify(report));
   if (report.allowed) return 0;
-  output.error('Open this profile in Cindy Desktop v0.1.48 or later, then close Desktop and rerun the preflight.');
+  output.error('Open this profile in a desktop version that can save plugin approvals, then close the app and rerun the preflight.');
   return 1;
 }

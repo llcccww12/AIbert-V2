@@ -35,7 +35,7 @@ fixture 只操作这些声明；不含秘密初值，也不把 Secret 写到 `/k
 | `{kind:'probe', requestId}` | `{kind:'probe-result', requestId, targetLabel:'QA target B'}` |
 | `{kind:'choose-directory', requestId}` | `{kind:'directory-result', requestId, name:'QA directory'}` 或 `{kind:'directory-result', requestId, cancelled:true}` |
 
-目录请求是这个 QA 插件自己的频道消息，不是 Cindy 公共 API。测试可以让执行端调用现有
+目录请求是这个 QA 插件自己的频道消息，不是 AIbert 公共 API。测试可以让执行端调用现有
 `MobilePluginPages.chooseDirectory` 来触发目标目录选择与回传；不要为了 fixture 新增
 `/__bridge__/pick-directory` 一类生产路由。真实插件使用既有目录选择能力时仍按其原声明和
 执行路径运行。迟到的旧 requestId 回复必须忽略。

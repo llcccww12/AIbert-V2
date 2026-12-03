@@ -31,7 +31,7 @@ const hostDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const electron = createRequire(path.join(hostDir, '../desktop/package.json'))('electron');
 const script = path.join(hostDir, 'src/chromium-proxy-worker.cjs');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-proxy-helper-e2e-'));
-const diagnostics = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'cindy-proxy-helper-logs-'));
+const diagnostics = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'aibert-proxy-helper-logs-'));
 console.log(`Chromium proxy helper diagnostics: ${diagnostics}`);
 const TEST_ARGS = ['--use-mock-keychain', '--no-proxy-server'];
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));

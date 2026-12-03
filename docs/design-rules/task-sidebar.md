@@ -46,7 +46,7 @@ search text. The expanded sidebar and the icon rail share the same search and sc
 
 The teammate display-style menu adds a separated “Show avatars when collapsed” checkbox. It defaults off on Desktop, preserving the existing attention-only collapse behavior, and stores explicit choices per account on this computer. Enabling it shows all visible chats as a single avatar strip while collapsed, regardless of the expanded icon/list preference; overflow uses the existing +N entry, which expands the section into the full list. Disabling it restores the existing attention exception without changing the fold or expanded display style. Mobile keeps its own existing default-on choice. Implementation and regressions: `TeammatesSection.tsx`, `teammatesSectionPrefs.ts`, their existing unit tests and the `collapse-attention` UI fixture.
 
-The expanded teammate section previews five chats (local teammates, remote teammates, groups and the merged Cindy device row share this limit). Keep the current chat visible within those five rows. Use the task list’s “Show all N” footer style, with “Show less” after expansion. The teammate section has its own icon/list preference, independent of the pinned section and of collapse state. The icon strip’s +N button switches to the full list. With collapsed avatars disabled, collapsing resets the preview and hides ordinary entries entirely; unread chats and pending interaction/error rows remain visible in the chosen mode, without a preview cap. The currently open teammate chat also stays visible after it becomes read, until navigation leaves that chat; pending attention still keeps it visible after leaving. Explicitly collapsing the teammate section hides a read selection immediately; new unread or pending attention restores its visibility and read-until-leaving protection. This applies to both icon and list modes. The pinned section follows the same attention exception, including tasks inside pinned projects. This limit applies to the Desktop sidebar; the Mobile task home section below previews three.
+The expanded teammate section previews five chats (local teammates, remote teammates, groups and the merged AIbert device row share this limit). Keep the current chat visible within those five rows. Use the task list’s “Show all N” footer style, with “Show less” after expansion. The teammate section has its own icon/list preference, independent of the pinned section and of collapse state. The icon strip’s +N button switches to the full list. With collapsed avatars disabled, collapsing resets the preview and hides ordinary entries entirely; unread chats and pending interaction/error rows remain visible in the chosen mode, without a preview cap. The currently open teammate chat also stays visible after it becomes read, until navigation leaves that chat; pending attention still keeps it visible after leaving. Explicitly collapsing the teammate section hides a read selection immediately; new unread or pending attention restores its visibility and read-until-leaving protection. This applies to both icon and list modes. The pinned section follows the same attention exception, including tasks inside pinned projects. This limit applies to the Desktop sidebar; the Mobile task home section below previews three.
 
 ### Desktop and Mobile task creator filters
 
@@ -62,10 +62,10 @@ Selecting a teammate from Hide all switches to that teammate; removing the last 
 grouping and sorting. Pinned entries retain their existing exemption from content filters.
 Use the existing menu rows, avatar component and check marks; keep the menu open for multiple choices.
 Show a remote computer name only for device-scoped identities, to distinguish same-name teammates.
-Cindy and cloud companions use a single name row without a computer subtitle: their filters span computers. Persist selections
-per viewer account. Built-in Cindy is one choice across computers; choosing it includes every copy’s
+AIbert and cloud companions use a single name row without a computer subtitle: their filters span computers. Persist selections
+per viewer account. Built-in AIbert is one choice across computers; choosing it includes every copy’s
 created tasks, including archived history. Identify it from preset/cloud identity, never its name; custom
-namesakes remain separate. Existing per-computer Cindy selections migrate to the unified choice.
+namesakes remain separate. Existing per-computer AIbert selections migrate to the unified choice.
 Cloud companions use their account identity across old and current computers; retired copies stay out
 of the choices, as in the teammate roster. Unlinked teammates remain keyed by computer and teammate ID.
 Creation attribution is distinct from following. Existing teammate routine and IM channel tasks also
@@ -82,4 +82,4 @@ The home (including the task drawer) and device task lists retain creation/owner
 archiving and cold start. Read the existing teammate delegation and history APIs on older hosts;
 keep main chats and internal lanes out of these lists. Cache only portable ownership/avatar metadata
 in the account-scoped home snapshot. Late cloud/preset discovery canonicalizes existing selections
-without clearing the list or splitting Cindy by computer.
+without clearing the list or splitting AIbert by computer.

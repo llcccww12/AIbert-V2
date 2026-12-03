@@ -11,7 +11,7 @@ thread-scoped MCP 读取，可选透传 `inputSchema`，旧消费方可忽略该
 
 没有调用时不查询目录、不发 RPC／IPC、不装逐工具监听。Pi 复用原有受 nonce 绑定的
 bridge command 请求和回执，沿原超时／finally 清理，不新增通道、缓存、监听、队列或持久化。
-配置效果由原生引擎持有，不在 Cindy 构造多插件合并、自动回滚或重放。
+配置效果由原生引擎持有，不在 AIbert 构造多插件合并、自动回滚或重放。
 
 只在 Desktop 本机装配；Node Host、SSH 和跨电脑调用没有实现时明确不支持。
 不改变 device-link wire payload；没有新跨端能力，自建中转无需同步适配。

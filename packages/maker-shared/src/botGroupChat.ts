@@ -753,6 +753,8 @@ export function chatGroupNotificationPreference(
 }
 
 export interface BotGroupSummary {
+  supportsProjectMaterials?: boolean;
+  projectChatTextOnly?: boolean;
   supportsPersonalMentionHistory?: boolean;
   /** Execution snapshot already included by server-backed group summaries; absent on older hosts. */
   round?: BotGroupRoundView;
@@ -1371,7 +1373,36 @@ export type ChatGroupAction =
   | { type: 'hide' }
   | { type: 'archive'; archived: boolean; expectedRevision: number }
   | { type: 'retryAttachment'; mediaId: string; name?: string };
+export const PROJECT_MATERIAL_TITLE_MAX = 120;
+export const PROJECT_MATERIAL_BODY_MAX_BYTES = 24_000;
+
+export interface ProjectMaterial {
+  id: string;
+  title: string;
+  body: string;
+  revision: number;
+  updatedAt: string;
+}
+
+export type ProjectMaterialsAction =
+  | { type: 'list'; before?: string }
+  | { type: 'get'; id: string }
+  | { type: 'create'; title: string; body: string }
+  | { type: 'update'; id: string; title: string; body: string; expectedRevision: number }
+  | { type: 'delete'; id: string; expectedRevision: number }
+  | { type: 'draft' };
+
+export type ProjectMaterialsResult = ChatServerResult<{
+  materials?: Array<Omit<ProjectMaterial, 'body'>>;
+  nextCursor?: string;
+  canManage?: boolean;
+  material?: ProjectMaterial;
+  draft?: Pick<ProjectMaterial, 'title' | 'body'>;
+  deleted?: boolean;
+}>;
+
 export interface ChatServerApi {
+  projectMaterials?(input: { groupId: string; action: ProjectMaterialsAction }): Promise<ProjectMaterialsResult>;
   mask?(input: { groupId: string; action?: ChatMaskAction; operationId?: string }): Promise<ChatServerResult<{ state: ChatMaskState }>>;
   mentions?(input: { groupId: string; history?: boolean; before?: string; readIds?: string[]; operationId?: string; originalId?: string }): Promise<ChatServerResult<{ mentions: ChatMaskMention[]; hasMore: boolean; original?: ChatMaskOriginal }>>;
   manage(input: { groupId: string; action: ChatGroupAction }): Promise<ChatServerResult<{ listState?: { conversationId: string; hidden: boolean; revision: number } }>>;

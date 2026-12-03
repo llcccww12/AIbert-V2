@@ -33,7 +33,7 @@ Turning off Usage statistics prevents reporting from being enabled by this migra
 - Desktop stops subsequent analytics reporting immediately when disabled. Local
   mode (Skip sign-in) does not report to TapDB.
 - Mobile immediately unlinks the account and stops reports explicitly triggered
-  by Cindy. An already initialized native SDK cannot be uninitialized; fully quit
+  by AIbert. An already initialized native SDK cannot be uninitialized; fully quit
   and relaunch the app to keep the SDK uninitialized.
 
 Implementation: [Desktop consent and settings](../apps/desktop/src/main/analyticsSettingsService.ts),
@@ -42,7 +42,7 @@ Implementation: [Desktop consent and settings](../apps/desktop/src/main/analytic
 [Mobile SDK](../apps/mobile/src/analytics/mobileTapdb.ts).
 
 Online heartbeats and diagnostic logs are separate mechanisms, unaffected by the
-usage statistics switch. Desktop sends heartbeats to Cindy services only during a
+usage statistics switch. Desktop sends heartbeats to AIbert services only during a
 verified cloud sign-in (account ID, platform, and version); local mode sends none.
 Desktop native crash dumps stay local and are never uploaded automatically.
 Diagnostic logs can be uploaded manually; a separate, default-off automatic crash

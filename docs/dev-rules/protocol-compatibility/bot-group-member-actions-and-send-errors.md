@@ -22,7 +22,7 @@ Desktop 与手机直连把本人拥有的个人伙伴移出映射到既有的成
 `POST /conversations/:id/members` 的 `actorId` 与 `X-Chat-Actor` 均为该伙伴，
 `action: "leave"`。Desktop 在最新群快照检查 joined bot 的 `ownerActorId`，手机在已核实的
 群快照检查 `isOwned`；服务端仍以登录账号独立校验 actor 归属与成员身份，邀请记录不授予权限。
-公共 Cindy 使用既有群开关；他人成员的移出保持原管理权限与 `remove`，不扩大管理范围。
+公共 AIbert 使用既有群开关；他人成员的移出保持原管理权限与 `remove`，不扩大管理范围。
 
 新版 Host 的现有群投影追加可选 `supportsOwnBotRemoval: true`；新版手机只有看到该标志才在
 经电脑路径展示自己伙伴的设置页和移出入口，旧 Host 缺失时隐藏新增入口，原管理员移出不变。

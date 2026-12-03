@@ -1,6 +1,6 @@
 /**
- * Coexistence plan A (reviewer, 2026-11-17): while a Cindy desktop app running on its own uses this
- * profile, the Host writes no credential the desktop shares. The Cindy account session renewal is
+ * Coexistence plan A (reviewer, 2026-11-17): while an AIbert desktop app running on its own uses this
+ * profile, the Host writes no credential the desktop shares. The AIbert account session renewal is
  * the one exception (the Host would sign itself out otherwise; release table, coexistence row).
  *
  * One place for the decision and the words, for the credentials whose renewal goes out through a
@@ -11,9 +11,9 @@
  */
 import { HOST_PROFILE_IN_USE_BY_DESKTOP } from './profile-coexistence.js';
 
-/** `HOST_PROFILE_IN_USE_BY_DESKTOP: <what> while a Cindy desktop app … Quit that app, then try again.` */
+/** `HOST_PROFILE_IN_USE_BY_DESKTOP: <what> while an AIbert desktop app … Quit that app, then try again.` */
 export function heldCredentialMessage(what: string): string {
-  return `${HOST_PROFILE_IN_USE_BY_DESKTOP}: ${what} while a Cindy desktop app running on its own uses this data `
+  return `${HOST_PROFILE_IN_USE_BY_DESKTOP}: ${what} while an AIbert desktop app running on its own uses this data `
     + '(both would renew the same sign-in). Quit that app, then try again.';
 }
 

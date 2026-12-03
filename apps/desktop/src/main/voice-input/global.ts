@@ -202,7 +202,7 @@ type VoiceInputGlobalErrorCode =
   | 'unavailable'
   | 'unconfirmed'
   | 'permission'
-  /** macOS 27.3+: Cindy may control only chosen apps, and the target is not one of them. */
+  /** macOS 27.3+: AIbert may control only chosen apps, and the target is not one of them. */
   | 'appNotAllowed'
   | 'failed'
   /**
@@ -756,7 +756,7 @@ export type GlobalVoiceInputIpcDeps = {
  *
  * 三层判据，每层挡的是不同的东西：
  *
- * 1. `assertTrustedAppRendererEvent` —— senderFrame 必须是顶层 frame 且 URL 属于 Cindy
+ * 1. `assertTrustedAppRendererEvent` —— senderFrame 必须是顶层 frame 且 URL 属于 AIbert
  *    自有 renderer，挡掉子 frame / WebView / 导航到别处的页面。
  * 2. 必须是**承载应用外壳（router / MainLayout）的窗口**：主窗口，或 secondary-windows
  *    登记的会话副窗口。不能只用 appContentWindows —— 那个注册表还含右侧栏与 Ghost 面板，
@@ -826,7 +826,7 @@ function assertVoiceSettingsWindowSender(
   event: IpcMainInvokeEvent,
   deps: GlobalVoiceInputIpcDeps,
 ): void {
-  // 先过通用闸：它额外校验 senderFrame 是顶层 frame 且 URL 属于 Cindy 自有 renderer，
+  // 先过通用闸：它额外校验 senderFrame 是顶层 frame 且 URL 属于 AIbert 自有 renderer，
   // 挡掉子 frame / WebView / 导航到别处的页面。下面再收窄到承载应用外壳的窗口。
   assertTrustedAppRendererEvent(event);
   const senderWindow = appShellTopLevelSenderWindow(event, deps);
@@ -869,7 +869,7 @@ function queueShortcutMutation<T>(task: () => Promise<T>): Promise<T> {
  *
  * 为什么必须放在 main：原来这条恢复挂在设置页的权限 effect 上，而设置页是条件渲染的 ——
  * 用户切走 tab（甚至关掉设置页）再去系统设置里打开开关，那个 effect 压根不会跑，快捷键就
- * 一直不生效，直到他再进一次语音输入 tab 或重启 Cindy。而我们给用户的说法是「授权后自动
+ * 一直不生效，直到他再进一次语音输入 tab 或重启 AIbert。而我们给用户的说法是「授权后自动
  * 生效」，所以这条恢复不能依赖某个界面还开着。
  *
  * 用 preflight（只查不弹窗）判断，且只在明确 granted 时才起 helper —— 不会给用户凭空多出
@@ -950,7 +950,7 @@ const shortcutRecoveryFailureConsumers = new Set<number>();
  *
  * 除了「恢复成功」，**用户自己改了快捷键**同样要清：他把快捷键换成 F16 或干脆清空之后，兜底
  * 恢复再也不会跑（没有需要监听权限的快捷键了），这条失败就永远挂着 —— 此后每开一个应用外壳
- * 窗口都会取到它，弹一条「重启 Cindy 再试」，而当前快捷键其实工作正常或已被关掉。
+ * 窗口都会取到它，弹一条「重启 AIbert 再试」，而当前快捷键其实工作正常或已被关掉。
  *
  * 连消费账本一起清：清完之后若又失败，那是一件新事，每个窗口都值得再被提示一次。
  */
@@ -1021,7 +1021,7 @@ async function recoverPendingNativeShortcutRegistration(): Promise<void> {
     if (!snapshot.ok && snapshot.status !== 'denied') {
       // 发这条通知之前必须重新看一眼该恢复什么：preflight 那次 await 期间用户完全可能把快捷键
       // 换成 F16 或干脆清掉（那次成功的 update-shortcut 已经清掉过期失败态了）。无条件发就会
-      // 凭一个已经不存在的目标重新造出一条「重启 Cindy 再试」，而当前快捷键其实工作正常。
+      // 凭一个已经不存在的目标重新造出一条「重启 AIbert 再试」，而当前快捷键其实工作正常。
       const revalidated = pendingNativeShortcutRecoveryTarget();
       if (revalidated.kind === 'wait-for-pending-start') {
         // 有一次启动正在飞：它可能成功（那就什么都不用报），也可能超时/起来就退（它的调用方
@@ -1060,7 +1060,7 @@ async function recoverPendingNativeShortcutRegistration(): Promise<void> {
     }
     if (result.errorCode === 'superseded') return;
     // 'permission' = 授权在 preflight 之后、注册完成之前又被撤了。那仍然是「等授权」这个正常
-    // 状态：此刻能修好它的只有重新授权，而 listenerUnavailable 让用户去重启 Cindy —— 指错了
+    // 状态：此刻能修好它的只有重新授权，而 listenerUnavailable 让用户去重启 AIbert —— 指错了
     // 方向，而且这条通知一旦记下来，之后新开的窗口还会重复这个错误建议。与 preflight 读到
     // denied 那条路一视同仁：静默等授权，待授权说明与徽章会把状态和入口摆在那。
     if (result.errorCode === 'permission') {
@@ -1115,7 +1115,7 @@ export function registerGlobalVoiceInputIpc(deps: GlobalVoiceInputIpcDeps): void
 
   onVoiceInputReady(prewarmGlobalVoiceInputOverlayAfterReady);
 
-  // 从系统设置切回 Cindy 就会走到这里 —— 这正是用户刚打开开关的那一刻，且与设置页开着
+  // 从系统设置切回 AIbert 就会走到这里 —— 这正是用户刚打开开关的那一刻，且与设置页开着
   // 没关系。设置页自己那条权限 effect 保留：它还负责录制期只补 Fn capture 那条路。
   app.on('browser-window-focus', () => {
     void recoverPendingNativeShortcutRegistration();
@@ -1184,7 +1184,7 @@ export function registerGlobalVoiceInputIpc(deps: GlobalVoiceInputIpcDeps): void
         // 恢复失败」就过期了。挂起不算：那是录制期的临时状态，失败态还得留着。
         //
         // 少了这步：早期一次瞬时 helper 故障之后，即便后来注册成功了，此后每开一个应用外壳
-        // 窗口都会取到那条陈旧失败、弹一次「重启 Cindy 再试」。
+        // 窗口都会取到那条陈旧失败、弹一次「重启 AIbert 再试」。
         if (!suspending && result.ok) clearPendingShortcutRecoveryFailure();
         return result;
       });
@@ -1764,7 +1764,7 @@ async function setVoiceInputGlobalShortcut(
         );
         // 回滚目标与本次请求是**同一个**快捷键时（对得上存盘的同步就是这种：previousShortcut
         // 正是用户当前那个），这次「回滚」其实是同键重试。它成功了就意味着请求的快捷键此刻真的
-        // 在监听，再报失败会让调用方不去清持久失败态、界面还弹一句「重启 Cindy 再试」——而快捷键
+        // 在监听，再报失败会让调用方不去清持久失败态、界面还弹一句「重启 AIbert 再试」——而快捷键
         // 本身是好的。
         //
         // 只在 key 相同时这样收：真回滚到**另一个**快捷键时，用户请求的那个确实没注册上，必须
@@ -2182,7 +2182,7 @@ async function hideOverlayWindow(options?: HideOverlayWindowOptions): Promise<vo
   // Skip on the paste path (preservePasteTarget=true): the Swift helper owns
   // focus during paste, and waiting on osascript here would just add ~150-300ms
   // of dead time before the overlay disappears. Settings navigation also opts
-  // out explicitly: Cindy is the new target, so restoring the old app after
+  // out explicitly: AIbert is the new target, so restoring the old app after
   // opening Settings would immediately put the requested page in background.
   const shouldRestorePasteTarget = shouldRestoreOverlayPasteTarget(options);
   const targetForFocusRestore = shouldRestorePasteTarget
@@ -2480,7 +2480,7 @@ function showDictionaryToastWindow(payload: DictionaryToastPayload): void {
 /**
  * `anchor` 只应由全局浮窗那条听写链路传（用 `takeOverlayDictionaryToastAnchor()`
  * 在请求到达时取得）。应用内听写不传：它的 toast 不能借用浮窗位置，用户可能在另一
- * 块屏的 Cindy 窗口里操作，甚至浮窗那块屏早已拔掉。
+ * 块屏的 AIbert 窗口里操作，甚至浮窗那块屏早已拔掉。
  */
 export function showVoiceInputDictionaryToast(
   entries: DictionaryToastEntryPayload[],
@@ -3025,11 +3025,11 @@ async function pasteTextToMacTarget(text: string, pasteTarget: MacPasteTarget | 
       'permission',
     );
   }
-  // macOS 27.3+: Cindy may control only the apps the person chose, and this
+  // macOS 27.3+: AIbert may control only the apps the person chose, and this
   // target is not one of them. The helper refuses before touching the clipboard.
   if (isMacAppControlNotAllowedError(result.reason) || isMacAppControlNotAllowedError(result.error)) {
     throw new PasteCommandError(
-      'This app is not one of the apps Cindy may control.',
+      'This app is not one of the apps AIbert may control.',
       result.reason || result.error || 'App control is limited to chosen apps.',
       'appNotAllowed',
     );

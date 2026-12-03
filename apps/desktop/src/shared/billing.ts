@@ -16,10 +16,9 @@ import type {
 import type { ModelAccessBalance, ModelAccessCreditUsage } from './modelAccess';
 
 export const BILLING_SUPPORT_EMAIL = 'xd-billing@xd.com';
-export const BILLING_FEEDBACK_EMAIL = 'feedback@cindy.app';
 
 /**
- * Validates mailto URLs for the fixed billing and feedback inboxes.
+ * Validates mailto URLs for the fixed billing support inbox.
  * Subject/body are display data from the renderer; recipient-affecting headers
  * must stay outside this capability boundary.
  */
@@ -35,7 +34,7 @@ export function isAllowedBillingMailto(value: unknown): value is string {
       subject !== null && /[\u0000-\u001f\u007f-\u009f]/u.test(subject);
     return (
       parsed.protocol === 'mailto:' &&
-      (recipient === BILLING_SUPPORT_EMAIL || recipient === BILLING_FEEDBACK_EMAIL) &&
+      recipient === BILLING_SUPPORT_EMAIL &&
       !parsed.username &&
       !parsed.password &&
       !parsed.host &&

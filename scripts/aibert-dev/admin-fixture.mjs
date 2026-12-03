@@ -1,10 +1,10 @@
+import { aibertDevStateDir } from './state-dir.mjs';
 import { readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const origin = 'http://127.0.0.1:15183';
 const browserOrigin = 'http://aibert.localhost:15183';
-const secrets = await readFile(join(tmpdir(), 'cindy-aibert-platform-dev', 'secrets'), 'utf8');
+const secrets = await readFile(join(aibertDevStateDir(), 'secrets'), 'utf8');
 const password = /^admin_password=(.+)$/m.exec(secrets)?.[1];
 if (!password) throw new Error('Run start-backend.sh first');
 const login = await fetch(origin + '/api/auth/v1/admin/login', {
@@ -75,10 +75,10 @@ if (process.argv.includes('--usage')) {
     proxy = result.value.proxies.find((item) => item.name === proxyName);
   }
   const models = await admin('/models');
-  const existing = models.models?.find((item) => item.model_id === 'cindy-local-fixture');
+  const existing = models.models?.find((item) => ['aibert-local-fixture', 'cindy-local-fixture'].includes(item.model_id));
   const model = existing ?? await admin('/models', 'POST', {
-    model_id: 'cindy-local-fixture', display_name: 'AIbert local fixture', kind: 'text',
-    protocol: 'openai_chat_completions', base_url: 'http://cindy-model-fixture.invalid/v1',
+    model_id: 'aibert-local-fixture', display_name: 'AIbert local fixture', kind: 'text',
+    protocol: 'openai_chat_completions', base_url: 'http://aibert-model-fixture.invalid/v1',
     proxy_id: proxy.id, api_key: 'fixture-only', credit_multiplier: 1,
     authorization: { all_users: true },
     advanced_config: { context_window_tokens: 65536, max_output_tokens: 1024 },

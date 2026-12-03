@@ -2,8 +2,8 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "cindy-desktop-win",
-  "documentNamespace": "https://cindy.app/spdx/desktop-win/6f4dd403d67cfc14826ea28ea5013d34584983c1d2ca47afe21588d695b0277c",
+  "name": "aibert-desktop-win",
+  "documentNamespace": "https://github.com/llcccww12/AIbert-V2/spdx/desktop-win/6f4dd403d67cfc14826ea28ea5013d34584983c1d2ca47afe21588d695b0277c",
   "creationInfo": {
     "created": "2026-12-01T03:18:04Z",
     "creators": [

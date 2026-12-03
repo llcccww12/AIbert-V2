@@ -10,7 +10,7 @@
 
 2026-10-19 22:11:57–22:12:07（Asia/Shanghai）的复现运行使用 Pi 与 MiniMax-M3。agent 日志先记录 `session_start` 中的 `provider.auth.oauth` 错误，随后记录 `provider.auth.apiKey`。`rpc-ready` / `first-model-request` 阶段的成功标记不能证明上游 HTTP 已发出。原运行的临时模型目录已不可读，不能声称核验过该次实际 models.json 或进程环境。
 
-调用链为：Desktop `pi-host.ts` 准备 nativeProviders → maker-core 生成 models.json 和别名 → `native-provider-adapter-source.ts` 的 `registerAliases` → Pi 对象形式的 `registerProvider`。OAuth 由 Cindy 现有 loopback 代理及订阅 header 承担，因此别名没有 `keyEnv`；注册代码却只在有 `keyEnv` 时提供 `auth`。Pi Native Provider 契约要求 auth 对象，即使没有 API key/OAuth 方法也必须提供空对象。
+调用链为：Desktop `pi-host.ts` 准备 nativeProviders → maker-core 生成 models.json 和别名 → `native-provider-adapter-source.ts` 的 `registerAliases` → Pi 对象形式的 `registerProvider`。OAuth 由 AIbert 现有 loopback 代理及订阅 header 承担，因此别名没有 `keyEnv`；注册代码却只在有 `keyEnv` 时提供 `auth`。Pi Native Provider 契约要求 auth 对象，即使没有 API key/OAuth 方法也必须提供空对象。
 
 Pi 1.1.0 的 `registerNativeProvider` 在读取 `provider.auth.oauth` 前已更新供应商状态，异常不会自动撤销已注册对象；后续凭证解析再访问 `provider.auth.apiKey`，形成用户看到的第二个错误。客户端不应依赖这种部分失败状态。
 
@@ -54,7 +54,7 @@ Pi 1.1.0 的 `registerNativeProvider` 在读取 `provider.auth.oauth` 前已更�
 | Desktop macOS 本机 Pi、自动化 | 共享注册/刷新行为单测；真实 Pi loopback 进程，既有 native adapter、refresh 与 host 相关测试 | 本机执行；真实 MiniMax 账号待当前修复构建验收 |
 | Desktop Windows/Linux、SSH Pi | 同一生成扩展与别名代码；跨平台路径由现有测试构造 | 非本机 OS 未实跑；SSH 不改配置/传输，目标环境仍待验证 |
 | iOS/Android 远控任务 | Pi 在所属 Desktop/远程主机执行，复用同一修复 | 无手机内置 Pi 子进程；移动 UI、wire 不变；未做设备端到端验收 |
-| Cindy headless 消费者 | 复用 maker-core Pi 注册代码；共享行为回归与类型检查 | 无 headless 专属分支，不声称实际部署已更新 |
+| AIbert headless 消费者 | 复用 maker-core Pi 注册代码；共享行为回归与类型检查 | 无 headless 专属分支，不声称实际部署已更新 |
 
 ### 风险与恢复
 

@@ -21,7 +21,7 @@ Desktop 已接管设计数值的 DTCG 编辑源。Terrazzo **2.7.1** 在构建�
 | --- | --- | --- |
 | reference/color + semantic/color + component/color | `themes/colors.ts` 的 GENERATED defaults 区 | 原注册 API/顺序/描述，主题解析，Button/Input、Diff、图表等全部旧 ID 消费者；同源生成额度条 CSS 首帧别名，不留手写副本 |
 | reference/themes + themes/builtin | 11 个 `builtin/*.ts` 的 GENERATED theme 区 | 原主题身份、声明模式与加载 API；logo 等资源仍在适配层 |
-| reference/shared + semantic/shared | `shared/windowBackdrop.ts` 的 GENERATED 区 | 主题与窗口共用的 CINDY 背板，原模块依赖不变 |
+| reference/shared + semantic/shared | `shared/windowBackdrop.ts` 的 GENERATED 区 | 主题与窗口共用的 AIbert 背板，原模块依赖不变 |
 | reference/foundations + semantic/foundations | `styles/generated/tokens.css`、`token-mappings.ts`、`tailwind.config.ts` GENERATED 区 | globals 实际导入；通用字号/行高/字体/字重、spacing 尺度、圆角、标准 Input 尺寸、motion 与默认 transition |
 | 同上默认字号 | `shared/generated/appearance-tokens.ts` | main/preload/renderer 共用 appearanceSettings；不改偏好限值、归一化与存储 |
 
@@ -34,12 +34,12 @@ Effort/price 静态表也由 colors.ts 生成并导出，`effortTierColors.ts` i
 - 标准类型：color、dimension（px/rem）、number、duration、cubicBezier、fontFamily、fontWeight、shadow。null 在模式绑定中显式保留，dark:null 继续走原 light 回退。
 - 数值层单向：component→semantic→reference；内置主题覆盖只引用 reference/semantic。遗留 CSS alias 的直接目标及 var/hsl 包装由扩展元数据保留；Terrazzo 的终值用于校验，输出继续是符号引用。守卫核验符号目标与 DTCG 目标连接，不能把它们全部固化成 hex。
 - `com.cindy.desktop` 格式元数据只记录大小写、精度、透明度/阴影语法，不存第二份值；`com.cindy.governance` 保留保护与语义豁免标签。保护标签限制改值，不放宽主题导入或颜色门禁。
-- **HSL 写法与 hex 同色**：DS-8 迁移时曾原样保留 Classic 三处历史 triplet（Light `text-primary-hsl` `0 0% 9%`、Dark `surface-hover-hsl` `60 2% 17%`、Dark `text-tertiary-hsl` `0 0% 45%`）。2026-11-11 维护者裁决（A-05）改为与对应颜色同色：`0 0% 15%`（= #262626）、`60 2% 23%`（= #3c3c3a）、`0 0% 64%`（= 次要档 #a3a3a3；`text-tertiary-hsl` 跟随次要档，与 CINDY 一致）。新导入仍遵守 DESIGN §10 的精确换算，CINDY twin/格式冻结照旧。
+- **HSL 写法与 hex 同色**：DS-8 迁移时曾原样保留 Classic 三处历史 triplet（Light `text-primary-hsl` `0 0% 9%`、Dark `surface-hover-hsl` `60 2% 17%`、Dark `text-tertiary-hsl` `0 0% 45%`）。2026-11-11 维护者裁决（A-05）改为与对应颜色同色：`0 0% 15%`（= #262626）、`60 2% 23%`（= #3c3c3a）、`0 0% 64%`（= 次要档 #a3a3a3；`text-tertiary-hsl` 跟随次要档，与 AIbert 一致）。新导入仍遵守 DESIGN §10 的精确换算，AIbert twin/格式冻结照旧。
 - 用户 `colors.radius`、局部/全局覆盖、未知 ID、导入、重复加载、磁盘字节与原主题顺序均保留。生成不读写用户主题目录。
 
 ## 已接管与保留
 
-基线为 **541 ID / 11 内置主题**。DS-11 新增独立 `form-field-hint` 角色（默认保留 secondary-mid alias，One Dark Pro / Solarized 单独补可读性），Switch 新增独立 `switch-thumb-on` 角色（默认保留 background alias，CINDY Dark 使用近白滑块），Slider 与 Segmented 的独立组件角色已接管，当前（2026-11-11）554 注册项接管，29 项原位保留：10 个运行期相对色、7 个 Markdown `inherit`、5 个 color-mix 运行期表达式、2 个登录背景 `none`、`chat-input-placeholder-subtle` 跟随 `var(--chat-input-placeholder)` 的运行期别名、一个默认 alias `update-btn-hover` 的按钮状态，以及 annotation-accent / login-brand-accent / login-brand-accent-pressed 三个 register-only 保护 singleton；逐项以 `desktop-bindings.json` 的 `retained` 为准。静态阴影、透明度、radius 和 splash 动效已建模，不能统称动态值漏掉。
+基线为 **541 ID / 11 内置主题**。DS-11 新增独立 `form-field-hint` 角色（默认保留 secondary-mid alias，One Dark Pro / Solarized 单独补可读性），Switch 新增独立 `switch-thumb-on` 角色（默认保留 background alias，AIbert Dark 使用近白滑块），Slider 与 Segmented 的独立组件角色已接管，当前（2026-11-11）554 注册项接管，29 项原位保留：10 个运行期相对色、7 个 Markdown `inherit`、5 个 color-mix 运行期表达式、2 个登录背景 `none`、`chat-input-placeholder-subtle` 跟随 `var(--chat-input-placeholder)` 的运行期别名、一个默认 alias `update-btn-hover` 的按钮状态，以及 annotation-accent / login-brand-accent / login-brand-accent-pressed 三个 register-only 保护 singleton；逐项以 `desktop-bindings.json` 的 `retained` 为准。静态阴影、透明度、radius 和 splash 动效已建模，不能统称动态值漏掉。
 
 动态模型 OKLCH 配色、effort 插值、字体选择/缩放/compact、reduced-motion、Diff 测量/Worker/缓存、数据几何及业务计时继续留在原代码。通用 Tailwind 尺度已接源，不代表所有局部任意值、第三方编辑器/终端/登录画布几何或各业务组件已完成设计迁移；这些保持现有登记与后续批次边界，不新增标准档位。
 
@@ -72,7 +72,7 @@ SC-01—12、实机证据、未测平台和人工审核状态持续登记在桌�
 | 占位 `composer.placeholder` | globals:397 / ChatInput:8451 → `chat-input-placeholder-subtle`；colors:835 从 `chat-input-placeholder`（默认 `text-placeholder`）color-mix 派生 | 会话页:10489 → `textPlaceholder`(2026-09-27 起占位字专用档) → HTML:68/95；原生 fallback 才用 `placeholderTextColor` | 共享用途 + D 运行期透明度派生；只将基础静态角色入源，混合逻辑留代码，DS-8/10 |
 | 输入背景 `composer.surface` | ChatInput:8116/8163 → `chat-input-bg`，默认 `surface-elevated` | InputRow:542 → `chatCodeSurface`；WebView 背景透明 | 共享用途 + 平台覆盖；M `theme.background` 虽传入但 HTML 未消费，不能当生产证据；DS-8/10 保留现状 |
 | 输入外边框 `composer.border` | ChatInput:8117/8164 → `chat-input-border`，默认 `border-default` | InputRow:543—545 → `sheetActionBorder` + 原生 hairline | 共享用途 + 静态平台色 / 运行期像素适配；HTML `theme.border=colors.border` 只画 chip 边框；DS-8/10 不混淆作用域 |
-| 焦点描边 `composer.focusBorder` / 光标 `composer.caret` | ChatInput:8119/8166 → `chat-input-border-focus`（默认 `text-tertiary`，CINDY 有透明度覆盖）；globals:127/414 → `caret-accent` | 会话页:10488 → `inputCaret` → HTML:59/98 caret-color；outline:none；原生 fallback 用 cursorColor/selectionColor | 光标用途共享，焦点边框保留平台差异；M 字段名 focus 不代表 focus ring。聊天描边也不是通用 Input 环；DS-8/10 等值保留，新增焦点观感须裁决 |
+| 焦点描边 `composer.focusBorder` / 光标 `composer.caret` | ChatInput:8119/8166 → `chat-input-border-focus`（默认 `text-tertiary`，AIbert 有透明度覆盖）；globals:127/414 → `caret-accent` | 会话页:10488 → `inputCaret` → HTML:59/98 caret-color；outline:none；原生 fallback 用 cursorColor/selectionColor | 光标用途共享，焦点边框保留平台差异；M 字段名 focus 不代表 focus ring。聊天描边也不是通用 Input 环；DS-8/10 等值保留，新增焦点观感须裁决 |
 | 输入排版 `typography.composer` | ChatInput:2144 → `text-15 leading-[1.467]`；globals `--text-15` 与 compact 派生 | HTML:59—66 → [composerTextMetrics](../../apps/mobile/src/session/composerTextMetrics.ts):21—26 的 `typeScale.bodySmall`(原 `typeScale.code`,2026-09-27 更名) / `lineHeight.body` | 共享用途，平台排版/缩放保留；输入并非 M 正文 bodyLarge。DS-8/10 将静态基础纳源，缩放/compact 留代码 |
 | 输入尺寸/间距 `composer.geometry` | ChatInput:8115 卡片圆角与 padding、输入高度在组件内 | InputRow:544 单行 pill、:558—559 multiline 专用圆角、:566—569 card `radius.control`；composerTextMetrics:45—55 的平台上下 padding | 平台静态覆盖 + 展开/屏幕/光学运行期计算；D/M 不强制同几何。DS-8/10 纳入被选静态值；动态规则保留，新增外观待裁决 |
 | 发送可用 `composer.send.surface` / `.text` / `.hover` / `.pressed` | SendButton:55—57 → `send-btn-bg/icon/hover-bg/pressed-bg`；colors:1011 起 | 会话页:11646/6838 → `cta/ctaText`；:6826/11663 `sendButtonPressed` 由 RouteActionButton:10850—10852 在按下时叠 opacity 0.86；发送中 indicator 独立读 `textSecondary` | 共享动作用途，M 无对应 hover，pressed 通过透明度表达；保留旧局部覆盖，DS-8/10 |

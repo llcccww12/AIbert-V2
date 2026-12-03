@@ -3,7 +3,7 @@
  * decision (a)).
  *
  * Under option A the window commits the owner and the Host joins it. A Host on its own profile has
- * no window, so `cindy-host login` commits there, as the desktop's sign-in does, and the resident
+ * no window, so `aibert-host login` commits there, as the desktop's sign-in does, and the resident
  * process (serve) never does: serve injects a refusal before it loads anything that reads the
  * boundary (guarded, so the injection cannot go missing), login injects the allowance.
  *
@@ -32,7 +32,7 @@ export function refuseSkillProjectionOwnerCommit(): void {
   configureProjectionBoundaryOwnerCommit(() => false);
 }
 
-/** `cindy-host login`: the one party that publishes the owner of a Host's own profile. */
+/** `aibert-host login`: the one party that publishes the owner of a Host's own profile. */
 export function allowSkillProjectionOwnerCommit(): void {
   configureProjectionBoundaryOwnerCommit(() => true);
 }
@@ -66,7 +66,7 @@ export type LogoutSkillSweep = 'revoked' | 'skipped-profile-held' | 'skipped-not
 /**
  * serve's logout (reviewer decision (ii)): the desktop clears an outgoing owner's projections when it
  * signs out; serve cannot commit, so it runs the same disk sweep inside a stable-owner mutation
- * instead, and the boundary stays stable(owner) until the next `cindy-host login` transitions it.
+ * instead, and the boundary stays stable(owner) until the next `aibert-host login` transitions it.
  *
  * - A desktop that opens this profile's database is running (the input queue's hold): the shared
  *   projections are that desktop's; nothing is swept and the logout itself still succeeds.
@@ -100,7 +100,7 @@ export async function sweepOwnerSkillProjectionsAtLogout(input: {
 }
 
 /**
- * `cindy-host login`'s session save and owner commit, in the desktop's order (authManager
+ * `aibert-host login`'s session save and owner commit, in the desktop's order (authManager
  * completeLogin → commitDesktopLoginSessions): under the account vault's cross-process lock, save the
  * session, then publish the owner through the boundary's transition; if the commit fails, put the
  * previous session record back (or remove the new one) before the lock is released.

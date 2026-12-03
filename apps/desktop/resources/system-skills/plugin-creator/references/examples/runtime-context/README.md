@@ -4,7 +4,7 @@ This minimal plugin uses only local synthetic data. It declares four runtime hoo
 system prompt fragment. It needs no API key, network access, tools or Agent of its own.
 
 `minHostVersion: "0.0.0"` matches the development build used by this fixture.
-Use a AIbert build containing the runtime context controls.
+Use an AIbert build containing the runtime context controls.
 
 Pack the folder using `ghost_forge_pack`, inspect the five independent permission rows and
 install the resulting `.cindy` package in a test profile. In a test task, open **Task plugins**

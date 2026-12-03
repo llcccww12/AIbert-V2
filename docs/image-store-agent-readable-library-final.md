@@ -1,4 +1,4 @@
-# Final：让 Mivo library 成为 Agent 能读的媒体库（Cindy 宿主侧决策）
+# Final：让 Mivo library 成为 Agent 能读的媒体库（AIbert 宿主侧决策）
 
 > 状态：PR0 契约正本（与 `docs/dev-rules/plugin-library-storage.md` 不变量 11–12 对齐）。**行号锚点以 main@6e114a35（2026-08-31 与远端同步后）为准。**
 > 输入：Sol 预检清单 + 三份 code-explorer + 源码逐行核对 + kirozeng 在 mivo-canvas-plugin#398 的评论（2026-08-31T14:01:17Z）+ 同步远端后全锚点复核。
@@ -62,7 +62,7 @@ library 根作为会话级只读引用目录（extraDirs / readOnlyRoots）授�
 ### D8 范围排除（本次不做）
 远程/SSH extraDirs 透传；容量治理 UI；Mivo 插件侧接线（握手消费 / 回执形态 / 文档改口径由 kiro 在 PR3 字段定稿后做）；H2 代读通道；全局（跨会话）library 可读。
 
-## 2. PR 拆分（Cindy 宿主仓，均未开工）
+## 2. PR 拆分（AIbert 宿主仓，均未开工）
 
 | PR | 内容 | 痛点 | 关键约束 |
 |---|---|---|---|

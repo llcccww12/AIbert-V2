@@ -8,23 +8,23 @@
 
 > 本节是登录全链路的设计系统规范，也是登录域唯一的现行规则来源：色值以 §16.1 色板表（由 `packages/design-tokens` 生成）为准，几何以 §16.2 常量表与 `loginDesignTokens.ts` / `loginSkinLayout.ts` 为准。[`token-decision-table.md`](./token-decision-table.md) 保留为 token / 尺寸的决策记录。原 `figma-component-spec.md`（Figma 组件逐态读取记录）已于 2026-10-23 移除：其现行值均已并入本节与代码常量，后续改版未再回写；代码注释里的 `figma §N` 指它的章节，可在 git 历史（移除前的提交 `70b32d7578`）查阅，Figma nodeId 仍直接写在注释里。`DESIGN-login`（逐屏规格）、`flow-map`（状态机）、`fidelity-matrix`（保真度验收矩阵）仍为设计阶段工作文件，不入仓库。
 >
-> **交付状态**：亮色与深色均已落地，深色字标 / slogan 资产随模式切换，组件经 `--login-overlay-*` 消费 hover / pressed 叠层。2026-10-27 起面板、控件、描边、主按钮与叠层并入 CINDY 主界面墨水口径（§16.1 / §16.5），原「部分叠层仍为 2026-07-24 改判前旧值」的缺口随之关闭。两模式均受 §10「Light / Dark 双模式交付门槛」约束。
+> **交付状态**：亮色与深色均已落地，深色字标 / slogan 资产随模式切换，组件经 `--login-overlay-*` 消费 hover / pressed 叠层。2026-10-27 起面板、控件、描边、主按钮与叠层并入 AIbert 主界面墨水口径（§16.1 / §16.5），原「部分叠层仍为 2026-07-24 改判前旧值」的缺口随之关闭。两模式均受 §10「Light / Dark 双模式交付门槛」约束。
 >
-> 本节独立于 §1–§15 默认皮肤与 CINDY 皮肤族——登录页是独立白底 / 深底反色体系，**不消费编辑器主题的 `--surface` / `--text-*` 等 slot**，只走本节定义的 `--login-*` token（文字、面板、控件、描边与主按钮的**值**与 CINDY 皮肤主界面相同，见 §16.1，但仍是独立 token，扩展主题改主界面颜色不会影响登录页）（light / dark 二态已注册于 `apps/desktop/src/renderer/themes/colors.ts`；见 §10）。`--login-*` 随基础 light / dark **二态**切换，但**不跟随具体扩展主题**（登录页只认 light / dark 模式；首次亮、后续跟随见 §16.5）。
+> 本节独立于 §1–§15 默认皮肤与 AIbert 皮肤族——登录页是独立白底 / 深底反色体系，**不消费编辑器主题的 `--surface` / `--text-*` 等 slot**，只走本节定义的 `--login-*` token（文字、面板、控件、描边与主按钮的**值**与 AIbert 皮肤主界面相同，见 §16.1，但仍是独立 token，扩展主题改主界面颜色不会影响登录页）（light / dark 二态已注册于 `apps/desktop/src/renderer/themes/colors.ts`；见 §10）。`--login-*` 随基础 light / dark **二态**切换，但**不跟随具体扩展主题**（登录页只认 light / dark 模式；首次亮、后续跟随见 §16.5）。
 
 ### 16.1 视觉风格
 
-登录页的颜色与 CINDY 皮肤主界面同一口径（亮色黑墨水 / 深色白墨水），但仍是独立 token 族，不跟随扩展主题：
+登录页的颜色与 AIbert 皮肤主界面同一口径（亮色黑墨水 / 深色白墨水），但仍是独立 token 族，不跟随扩展主题：
 
 - **面板、控件、描边与主按钮走主界面墨水口径（2026-10-27 用户裁决）**：面板 = 主界面卡片面 `surface-elevated`（亮 `#FDFDF8` / 暗 `#1F1F1F`，深色取卡片档 = 方案 A）；输入框、方式行、返回钮、协议弹窗「不同意」钮与协议单选底 = 墨水填充 `surface-chip`（黑 5% / 白 6%，叠在面板上）；所有描边 = 墨水线 `border-default`（黑 8% / 白 10%），协议单选未选态除外（次要档描边，见 §16.3）；聚焦 / 已填描边 = 正文档；主按钮、第三方圆钮、「同意」钮与单选选中 = 主界面反相 CTA（`#3C3F43` 底 `#FCFCFC` 字 / `#EEEEEE` 底 `#151515` 字，不另描边）；重发链接 = 正文档，hover 说明档、pressed 强调档；禁用主按钮 = 墨水填充 + 占位档文字（不叠白、不另描边）。原「墨黑–米白反色」实色（`#FBFBFB` / `#312F2F` 面板、`#EEEEEE` / `#2C2A2A` 控件、`#2A2828` 主按钮等）退役。对应关系由 `loginInkLadder.test.ts` 逐项守护，改主界面对应角色时登录页必须同步。
 - **文字走墨水阶梯（2026-10-23 用户裁决）**：标题、输入已填字、副标题 / 倒计时 / 「跳过登录」、空态占位，以及回调页标题与正文，与主界面同用 §15.16 的墨水档——亮色黑、深色白加透明度：标题与已填字 = 正文档 88% / 82%，副标题与回调正文 = 次要档 56% / 55%，占位 = 占位档 32% / 30%。不再为登录页单独挑灰（原双模同值 `#6F6F6F` 在深色面板上只有约 2.6:1，已退役）。改主界面墨水档时登录页同步改，由 `loginInkLadder.test.ts` 守护。主按钮字随主界面反相 CTA 前景取实色。Mobile 登录皮暂保留原实色，另行收拢。
-- **品牌红 `#DF0C27` 在登录画布内只用于区域徽标（旧称 Global pill，见 §16.3）与字标红元素等品牌 accent，跨模式不变**；画布外的红色范围以 §15.10 为准。**禁止作页面背景**（wave4 改判，见 `token-decision-table §3` 对 `#df0c27` 的语义判定），不渗入面板内部（呼应 §15.10 红色边界）。画布底走 `--login-bg-base`（亮 `#F2F2ED` / 深 `#181818`，与 CINDY 皮肤页底同值，固定不随扩展主题），红只经 `--login-brand-accent` 消费。错误红 `#D91F37` 同样跨模式不变（语义豁免，呼应 §10 豁免族）。
+- **品牌红 `#DF0C27` 在登录画布内只用于区域徽标（旧称 Global pill，见 §16.3）与字标红元素等品牌 accent，跨模式不变**；画布外的红色范围以 §15.10 为准。**禁止作页面背景**（wave4 改判，见 `token-decision-table §3` 对 `#df0c27` 的语义判定），不渗入面板内部（呼应 §15.10 红色边界）。画布底走 `--login-bg-base`（亮 `#F2F2ED` / 深 `#181818`，与 AIbert 皮肤页底同值，固定不随扩展主题），红只经 `--login-brand-accent` 消费。错误红 `#D91F37` 同样跨模式不变（语义豁免，呼应 §10 豁免族）。
 - **`--login-*` 调色板双态值** —— 注册于 `apps/desktop/src/renderer/themes/colors.ts`，下表由 `packages/design-tokens` 生成：
 
 <!-- BEGIN GENERATED DS-8: login-colors -->
 | token | light | dark | 核验源 |
 | --- | --- | --- | --- |
-| `--login-panel-bg` | `#FDFDF8` | `#1F1F1F` | 同 CINDY 主界面卡片 `surface-elevated`（2026-10-27 并入墨水口径；暗色取卡片档 = 方案 A） |
+| `--login-panel-bg` | `#FDFDF8` | `#1F1F1F` | 同 AIbert 主界面卡片 `surface-elevated`（2026-10-27 并入墨水口径；暗色取卡片档 = 方案 A） |
 | `--login-panel-border` | `rgba(0, 0, 0, 0.08)` | `rgba(255, 255, 255, 0.10)` | 墨水线 黑 8% / 白 10%（同主界面 `border-default`） |
 | `--login-control-bg`（输入框底） | `rgba(0, 0, 0, 0.05)` | `rgba(255, 255, 255, 0.06)` | 墨水填充 黑 5% / 白 6%（同主界面 `surface-chip`，叠在面板上） |
 | `--login-action-control-bg`（方式行 / 返回钮底） | `rgba(0, 0, 0, 0.05)` | `rgba(255, 255, 255, 0.06)` | 与输入框同档（2026-10-27 起不再分化） |
@@ -45,7 +45,7 @@
 | `--login-splash-progress-track` / `--login-splash-progress-fill` | `rgba(0, 0, 0, 0.10)` / `rgba(0, 0, 0, 0.88)` | `rgba(255, 255, 255, 0.13)` / `rgba(255, 255, 255, 0.82)` | 轨 = 墨水弱档 黑 10% / 白 13%；填充 = 墨水正文档 |
 | `--login-loading-ring-track`（loading 环轨道） | `rgba(0, 0, 0, 0.10)` | `rgba(255, 255, 255, 0.13)` | 墨水弱档 黑 10% / 白 13%；登录页 LoginLoadingRing 与 Splash 转圈环共用（Splash 侧自暗色实现 PR 起由字面 rgba 收敛至本 token） |
 | `--login-error-fg` | `#D91F37` | `#D91F37` | 语义豁免不变 |
-| `--login-bg-base`（画布底） | `#F2F2ED` | `#181818` | 2026-10-01 对齐 CINDY 皮肤页底（cindy-light / cindy-dark 的 `surface`，#2571 色阶改版值），登录前后背景同色；仍为固定值、不随扩展主题。两模式纯平定稿——暗色帧的双红晕层（532:588/589）曾按 1:1 几何落地，2026-07-24 实机走查拍板去除（亮色撤渐变=PR#104 拍板，两条决策相互独立） |
+| `--login-bg-base`（画布底） | `#F2F2ED` | `#181818` | 2026-10-01 对齐 AIbert 皮肤页底（cindy-light / cindy-dark 的 `surface`，#2571 色阶改版值），登录前后背景同色；仍为固定值、不随扩展主题。两模式纯平定稿——暗色帧的双红晕层（532:588/589）曾按 1:1 几何落地，2026-07-24 实机走查拍板去除（亮色撤渐变=PR#104 拍板，两条决策相互独立） |
 <!-- END GENERATED DS-8: login-colors -->
 
 品牌保护项 `--login-brand-accent` / `--login-brand-accent-pressed` 仍按原决定保留 `#DF0C27` / `#A61629`，两模式相同；尚未接管，不由本表生成。上表已接管行从 DTCG 自动生成，核验源说明保留原批准依据。
@@ -56,9 +56,9 @@
 
 ### 16.2 设计规则
 
-**Desktop 登录成功回调页当前覆盖（2026-09-02）**：成功态移除「回到 Cindy」按钮，卡片收紧为 **560×500** 的内容流布局，并在底部显示本地化 3 秒倒计时；倒计时结束先移除倒计时文字，再调用 `window.close()`。失败 / Warning 保留原 **680×680** 卡片与返回操作。该条是当前产品 UX 对旧 Figma 成功态回调帧（680×680 + CTA）的明确覆盖，现行客户端实现以本条与代码测试为准。
+**Desktop 登录成功回调页当前覆盖（2026-09-02）**：成功态移除「回到 AIbert」按钮，卡片收紧为 **560×500** 的内容流布局，并在底部显示本地化 3 秒倒计时；倒计时结束先移除倒计时文字，再调用 `window.close()`。失败 / Warning 保留原 **680×680** 卡片与返回操作。该条是当前产品 UX 对旧 Figma 成功态回调帧（680×680 + CTA）的明确覆盖，现行客户端实现以本条与代码测试为准。
 
-**Token 体系**：`--login-*` 注册于 `apps/desktop/src/renderer/themes/colors.ts`（值由 `packages/design-tokens` 生成，见 §16.1）。组件经 `LOGIN_COLORS`（桌面 `loginDesignTokens.ts`）/ `loginColors`（手机 `theme/tokens.ts`）单点消费。**禁止硬编码 hex pair**（呼应 §10）——Desktop renderer 里新增的字面颜色由 `hardcoded-color-audit` 在 CI 阻断；Mobile 侧该脚本只报告，由 Mobile 自身的 token 守卫测试阻断（范围见 `design-governance.md` §8）。`--login-*` 随基础 **light / dark 二态**切换（对齐 `callback-*` 族与 §15 CINDY 皮肤族的双态做法），但**不跟随具体扩展主题**——登录页只认 light / dark 模式，扩展主题不 override `--login-*`（首次亮、后续跟随上次模式见 §16.5）。
+**Token 体系**：`--login-*` 注册于 `apps/desktop/src/renderer/themes/colors.ts`（值由 `packages/design-tokens` 生成，见 §16.1）。组件经 `LOGIN_COLORS`（桌面 `loginDesignTokens.ts`）/ `loginColors`（手机 `theme/tokens.ts`）单点消费。**禁止硬编码 hex pair**（呼应 §10）——Desktop renderer 里新增的字面颜色由 `hardcoded-color-audit` 在 CI 阻断；Mobile 侧该脚本只报告，由 Mobile 自身的 token 守卫测试阻断（范围见 `design-governance.md` §8）。`--login-*` 随基础 **light / dark 二态**切换（对齐 `callback-*` 族与 §15 AIbert 皮肤族的双态做法），但**不跟随具体扩展主题**——登录页只认 light / dark 模式，扩展主题不 override `--login-*`（首次亮、后续跟随上次模式见 §16.5）。
 
 **几何 / 布局常量**：固化在两个常量文件，数值权威 = 下表与常量文件本身（决策理由见 `token-decision-table §4`），不按截图目测补值。
 
@@ -177,7 +177,7 @@
 
 **区域徽标（`LoginTitleBlock` 的 `regionPill`，桌面；figma §4.10 胶囊 h30 r40，2026-07-27 改判）**：标题右侧品牌红胶囊，`--login-brand-accent` 底 + `--login-inverted-button-border` 白字 16 Bold，inline 组内 gap 2、垂直居中于 38 行框。
 
-- **挂哪些区域**：`cn` → `CN`；`dev` → `Dev`；**`global` 不挂**。这是产品叙事的硬规则而非视觉遗漏——Cindy 是「天生全球」的产品，默认版本不给自己贴标签自证是全球版，只有为特定法规单独构建的版本才被标注（不对称命名）。旧实现给 global 挂 `Global` 徽标，读出来反而是「存在一个本土主场版、这是它的出口型号」，与叙事相反。**给 global 恢复徽标即回退该决策，不得回退。**
+- **挂哪些区域**：`cn` → `CN`；`dev` → `Dev`；**`global` 不挂**。这是产品叙事的硬规则而非视觉遗漏——AIbert 是「天生全球」的产品，默认版本不给自己贴标签自证是全球版，只有为特定法规单独构建的版本才被标注（不对称命名）。旧实现给 global 挂 `Global` 徽标，读出来反而是「存在一个本土主场版、这是它的出口型号」，与叙事相反。**给 global 恢复徽标即回退该决策，不得回退。**
 - **为什么 cn / dev 仍标**：两者连的都不是 global 端点（cn 走国内端点、dev 走独立 dev 端点），登录页是用户确认自己连向哪个后端的位置；dev 另有并存场景——`AIbertDev` 保持独立可执行名，可与正式包同机共存。⚠️ **不要把 cn 的理由写成「区分同机双装的 cn / global」**：2026-07-26 起两者可执行名同为 `Cindy`、安装目录与快捷方式同名互抢，该双装场景已**明确放弃支持**（见 `packages/maker-shared/src/brandIdentity.ts` 的 `executableNameByRegion` doc）。
 - **宽度自适应**：由 `REGION_PILL.paddingX`（11）撑开，不再固定 70px——70 是为 `Global` 一词量身定的，`CN` / `Dev` 在固定宽里会留大片空白。11 由原几何反推（(70 − `Global` 6 拉丁字符 @16 Bold ≈ 48) / 2），保住 figma 的左右留白密度。
 - **文案不翻译**：各语言同文的区域代号（承袭旧 `login.globalRegion` 的做法），但仍走 i18n（`login.regionPill.*`），以便日后改判为「中国大陆版」这类可译文案时不必回改组件。
@@ -204,14 +204,14 @@
 | `sso-org`（`identifier` 局部子视图，非共享 step） | 输入企业 ID / 组织 slug / 已验证域名跳转 SSO（`ssoOrgMode`）                                                                                                                                                         | `LoginInput` + `LoginPrimaryButton` + `LoginTextLinkSlot`（ssoOrgHint）                                                                                                                                                                                                                                                                                                     |
 | `account-selection`                               | 服务端返回 ≥2 membership，用户选一个                                                                                                                                                                                 | account row + `LoginTitleBlock`（`chooseAccount`）                                                                                                                                                                                                                                                                                                                          |
 | `binding`                                         | 身份未绑 membership，补绑 phone / email（`codeRequested` 两子态；**无重发钮**，桌面 harness 锁定）                                                                                                                   | `LoginInput` / `LoginSkinPhoneInput` → `LoginInput`(center) + `LoginPrimaryButton`                                                                                                                                                                                                                                                                                          |
-| `signup-confirmation`                             | 验证通过但账号不存在（邮箱 / 手机 / 三方均适用）：先确认再注册。桌面只有一行「创建新账号」；手机另有一行「扫码登录」（打开 App 内扫码页，扫已登录电脑「远程控制 Cindy」弹窗里的二维码，老原生包无相机模块时不显示）。返回 = 重新选择登录方式 | `LoginMethodRow`（top 158，图标 person-add；手机第二行 top 278，图标 scan）+ `LoginTitleBlock`（`signup.title`） |
+| `signup-confirmation`                             | 验证通过但账号不存在（邮箱 / 手机 / 三方均适用）：先确认再注册。桌面只有一行「创建新账号」；手机另有一行「扫码登录」（打开 App 内扫码页，扫已登录电脑「远程控制 AIbert」弹窗里的二维码，老原生包无相机模块时不显示）。返回 = 重新选择登录方式 | `LoginMethodRow`（top 158，图标 person-add；手机第二行 top 278，图标 scan）+ `LoginTitleBlock`（`signup.title`） |
 | `qr-region-switch`（仅手机）                      | 手机扫到的电脑是另一版本：说明两版账号与数据不互通，「切换并登录」/「不切换」；同意前不向另一版本发请求（[区域规则 §2.4](../product-rules/region-and-editions.md#24-区域是构建期维度不是用户可选项)） | `LoginMethodRow`×2（switch / back）+ `LoginTitleBlock`（`qrRegionTitle`） |
 | `qr-waiting`（仅手机）                            | 手机认领电脑上的码后，等电脑点「允许」；被拒 / 过期回首屏并提示 | `LoginLoadingRing` + 取消 `LoginPrimaryButton` + `LoginTitleBlock` |
 | `account-deletion`（状态浮层）                    | 账号删除**状态展示**（发起流程在 Settings 的 `AccountDeletionSection`；登录页仅在存在删除回执时以**根层浮层气泡**展示 status，非主状态机 step；详见下方「注销状态浮层气泡」）                                        | `AccountDeletionStatusPanel`（**登录皮容器外**的根层浮层，非面板内）                                                                                                                                                                                                                                                                                                        |
 | `browser-redirect`                                | 社交 / SSO 跳浏览器验证，等待回调                                                                                                                                                                                    | `LoginLoadingRing` + Desktop `LoginBackButton`（`cancel-browser`；Mobile 保留原取消入口）+ `LoginTitleBlock`                                                                                                                                                                                                                                                                      |
 | `completed` / `error`                             | 登录成功 / 失败（含 browser 回调终态页）；`error` 步桌面另有面板下方 footer 的「跳过登录」**逃生入口**（登录服务不可用时仍能进未登录状态，与面板内入口同口径**过协议门**——2026-07-29 拍板；重试连接登录服务期间不禁用，只在切换到未登录状态的过程中禁用）                          | 成功无面板（进主界面）；error = `LoginBackButton`（仅桌面：普通登录网络错误取消当前等待，使用已取得的配置返回入口；配置尚未取得时显示「继续登录／跳过登录」的离线入口，不自动联网；添加账号则关闭流程）+ `LoginTitleBlock` + `LoginPrimaryButton`（重试）+ `LoginErrorText` + footer「跳过登录」按钮（桌面）；browser 回调页 `oauthResultPage`（系统浏览器独立 HTML，main 侧内联常量,色值与 `--login-callback-*` token 同源——renderer CSS var 不可达,改值需两处同步） |
 
-**注册前确认与扫码登录（2026-11-26；2026-11-27 收为单向）**：验证码屏主按钮文案为「继续」（不是「登录」）——账号不存在时下一屏是注册确认，不直接登录。扫码登录只有一个方向：电脑已登录，在侧栏「远程控制 Cindy」弹窗显示二维码（同一张码也是下载页链接）；手机在「还没有 Cindy 账号」里点「扫码登录」扫这张码认领，弹窗内出现「允许 / 拒绝」，电脑允许后手机登录同一个账号。电脑登录页不出码，也没有扫码入口；手机设置里没有「扫码登录电脑」。手机扫码页（`app/qr-scan.tsx`）一进入就请求相机权限、授权后直接取景，不先放「授权相机」按钮让用户点；只有被拒绝后才显示按钮（还能再问时为「授权相机」，系统不再询问时为「打开设置」，从设置回到 App 自动刷新）。轮询节奏：弹窗只在打开时每 2 秒一次、到期即停；手机 `qr-waiting` 同口径，均不自动续期。协议与状态机见 [`auth-signup-qr-login.md`](../dev-rules/protocol-compatibility/auth-signup-qr-login.md)。
+**注册前确认与扫码登录（2026-11-26；2026-11-27 收为单向）**：验证码屏主按钮文案为「继续」（不是「登录」）——账号不存在时下一屏是注册确认，不直接登录。扫码登录只有一个方向：电脑已登录，在侧栏「远程控制 AIbert」弹窗显示二维码（同一张码也是下载页链接）；手机在「还没有 AIbert 账号」里点「扫码登录」扫这张码认领，弹窗内出现「允许 / 拒绝」，电脑允许后手机登录同一个账号。电脑登录页不出码，也没有扫码入口；手机设置里没有「扫码登录电脑」。手机扫码页（`app/qr-scan.tsx`）一进入就请求相机权限、授权后直接取景，不先放「授权相机」按钮让用户点；只有被拒绝后才显示按钮（还能再问时为「授权相机」，系统不再询问时为「打开设置」，从设置回到 App 自动刷新）。轮询节奏：弹窗只在打开时每 2 秒一次、到期即停；手机 `qr-waiting` 同口径，均不自动续期。协议与状态机见 [`auth-signup-qr-login.md`](../dev-rules/protocol-compatibility/auth-signup-qr-login.md)。
 
 **~~配置错误屏同样承载「跳过登录」逃生入口（移动端）~~〔已作废 2026-07-28：手机端整体剥离，配置错误屏无该入口〕**：`getMobileConfigIssues()` 命中（如 auth base URL 非法）时面板切到 config 提示态，该面板内仍渲染同一个 `LoginSkipLoginLink`（同槽 @(0,430)、同 handler、同 in-flight 门）——跳过登录不发任何网络请求，配置坏掉时恰恰最需要这个入口。
 
@@ -222,7 +222,7 @@
 | **过门**（个人链路一律先同意） | 手机号提交、邮箱提交（含仅查方式的 discover）、`method-choice` 个人行发码、社交圆钮（Apple / Google / 未来微信）、**「跳过登录」**（面板内常驻入口 + 桌面 `error` 步 footer 逃生口）——2026-07-29 拍板 |
 | **豁免**                       | 显式企业 SSO 入口（SSO 圆钮、组织标识提交、`method-choice` sso 行）                                                                                                                                   |
 
-「跳过登录」过门的口径（2026-07-29 拍板，**推翻 07-27 的免门结论**）：不登录账号也是在使用 Cindy 客户端，因此与个人账号登录同口径——未勾选时先弹协议弹窗，同意后才进未登录状态，并写入统计采集同意（是否真的上报另由 main 侧闸决定：`analyticsSettingsService` 对本地会话一律 `!isLocalMode()` 不放行）。协议 UI（radio 四态、弹窗小按钮）与企业 SSO 豁免均不变。
+「跳过登录」过门的口径（2026-07-29 拍板，**推翻 07-27 的免门结论**）：不登录账号也是在使用 AIbert 客户端，因此与个人账号登录同口径——未勾选时先弹协议弹窗，同意后才进未登录状态，并写入统计采集同意（是否真的上报另由 main 侧闸决定：`analyticsSettingsService` 对本地会话一律 `!isLocalMode()` 不放行）。协议 UI（radio 四态、弹窗小按钮）与企业 SSO 豁免均不变。
 
 > **实现约束（合规，勿改顺序）**：这条链路上「同意记录」必须落在 `auth:enter-local` **之后**，与其它过门点（放行时刻即落）不同。原因是 `acceptPrivacyConsent` 的 IPC handler 会同步广播 `allowed = isAnalyticsAllowed() && !isLocalMode()`——提前落同意时 `isLocalMode()` 尚为 false，广播出的 `allowed:true` 会让 renderer 的 TapDB 当场 `initSdk()` 并发出 `device_login`，等 `enter-local` 完成再广播 `allowed:false` 已经晚了，「未登录态不上报」在正式包上就被破了一个窗口。落码为 `requireConsent(action, { deferConsentPersist: true })` + `openLocalMode` 自己在会话切换后落同意；顺序由 `LoginPage.consent.test.tsx` 的 `invocationCallOrder` 断言锁住（面板内入口与 `error` 步逃生口、勾选与弹窗两条路径都覆盖）。
 >
@@ -249,7 +249,7 @@
 
 ### 16.5 深色模式与主题跟随
 
-> 深色受 §10「Light / Dark 双模式交付门槛」约束，是**必须交付**的另一模式，非可选愿景。已落地：token dark 槽位、overlay token、深色资产切换及主题跟随均已实现；2026-10-27 起两模式色值取 CINDY 主界面墨水口径（§16.1）。机制如下。
+> 深色受 §10「Light / Dark 双模式交付门槛」约束，是**必须交付**的另一模式，非可选愿景。已落地：token dark 槽位、overlay token、深色资产切换及主题跟随均已实现；2026-10-27 起两模式色值取 AIbert 主界面墨水口径（§16.1）。机制如下。
 
 **深色 = 主界面深色墨水口径**：面板取主界面深色卡片面，控件、描边与文字为白墨水，主按钮与社交圆钮反相白；几何 / 布局 / props / 状态机 / i18n **零改动**——只换色值。
 
@@ -264,14 +264,14 @@
    - **disabled**：主按钮禁用 = 墨水填充 + 占位档文字，描边透明、不叠层；原「深底叠白 70%」退役；`--login-disabled-button-overlay` 保留 ID 与透明默认值（治理合同 §4：旧 Token ID 不删除），组件不再消费。
    - **旧本地主题**：旧版「导出当前主题」会把当时所有 `login-*` 值写进本地副本，加载时优先于新默认值，升级后这些副本的登录页仍是旧样子（旧面板 / 画布 / 文字色与新色混在一起，禁用主按钮与可用态几乎相同）。`local-themes-normalize` 在**加载期**把「等于该主题模式历史默认值」的 `login-*` override 丢掉（对照表 `themes/loginLegacyDefaults.json`，取自冻结快照 `desktop-color-defaults.json` 自 2026-09-02 建档起的全部 git 历史，每个 token 出现过的旧值都在内，不逐代手补）。只比对本模式的槽位（深色主题里有意用的亮色历史值不丢），只处理确认是旧快照的主题（其中至少 10 个 `login-*` 值同时等于该模式的历史值；手写稀疏主题、或新建副本里零星几个被有意设成历史值的 override 保留），只改内存、不改写磁盘、幂等。建档之前的更早版本不在表内。
    - **回调页**（`oauthResultPage`，系统浏览器打开，拿不到 renderer token，用内联常量）：页面底、卡片、描边与 CTA 同上取值，CTA 叠层改挂 `background-image`，不压文字。
-2. **`--login-bg-base` 前提变更**：画布底原为「跨主题恒定白 `#EDEDED`」，深色为 `#1F1F1E`（figma 532:585 帧实测）——即 `--login-*` 从「跨主题恒定」改为「随 light / dark 二态」（见 §16.2）。〔2026-10-01〕两态改为与 CINDY 皮肤页底同值 `#F2F2ED` / `#181818`，登录前后背景不再变色；仍为固定值，不随扩展主题。
+2. **`--login-bg-base` 前提变更**：画布底原为「跨主题恒定白 `#EDEDED`」，深色为 `#1F1F1E`（figma 532:585 帧实测）——即 `--login-*` 从「跨主题恒定」改为「随 light / dark 二态」（见 §16.2）。〔2026-10-01〕两态改为与 AIbert 皮肤页底同值 `#F2F2ED` / `#181818`，登录前后背景不再变色；仍为固定值，不随扩展主题。
 3. **`LoginBrandStage` 资产按模式切**：深色画布用**登录专用**白字版字标 / slogan 资产（`assets/login/wordmark-dark*.png` / `slogan-dark*.png`，源自 figma 532:585 `CINDY_Standard_White` 与 SLOGAN `#FBFBFB`，已随暗色实现 PR 新增；**不是** §15.7 的新页横版 `aibert-logo-dark.png`——落位与尺寸不同）；立绘两模式同资产。
 
 **disabled 态**：主按钮 disabled = 墨水填充（`--login-disabled-button-bg`，黑 5% / 白 6%）+ 占位档文字（`--login-disabled-button-text`，黑 32% / 白 30%），描边透明（`--login-control-border-disabled`）、不叠层；与可用态的反相实底拉开明显差距，一眼可辨不可点（2026-10-27 用户裁决；不沿用主界面 Button 的整体 60% 透明度，因为登录页首屏主按钮默认即为禁用态）。
 
-**双模式门槛覆盖**：深色须覆盖亮色全部态——控件 default / hover(桌) / focus / filled / active / pressed / disabled / loading / error，全部 11 屏，桌面 Win / Mac + 手机 iOS / Android（phone / pad）。色值以 §16.1 为准（桌面取 CINDY 主界面墨水口径）。桌面组件的亮 / 深与 hover / pressed 用 `pnpm ui:check --page login-skin --case all --theme all` 截图核对（改动时加 `--compare` 出改前 / 改后）；它覆盖真实组件，不覆盖登录画布缩放与品牌层。
+**双模式门槛覆盖**：深色须覆盖亮色全部态——控件 default / hover(桌) / focus / filled / active / pressed / disabled / loading / error，全部 11 屏，桌面 Win / Mac + 手机 iOS / Android（phone / pad）。色值以 §16.1 为准（桌面取 AIbert 主界面墨水口径）。桌面组件的亮 / 深与 hover / pressed 用 `pnpm ui:check --page login-skin --case all --theme all` 截图核对（改动时加 `--compare` 出改前 / 改后）；它覆盖真实组件，不覆盖登录画布缩放与品牌层。
 
-**主题跟随（产品逻辑）**：用户**首次**打开 Cindy → **亮色**登录界面（默认）；**第二次起** → 登录界面跟随用户上一次使用的 **light / dark 模式**（登录页只认 light / dark，不随具体扩展主题，见 §16.2）。这需要持久化「上次登录模式」+ 首次默认逻辑，超出纯 token 补范围，是一段状态逻辑。**已落地**：`apps/desktop/src/renderer/hooks/useTheme.ts` 持久化首启标记（`login.firstLaunchLightShown`），bootstrap 阶段由 `initLoginFirstLaunchLightGate` 对真首启整个登录前会话按亮色解析，登录页卸载时经 `endLoginFirstLaunchLightGate` 结束并恢复存储主题，不改用户的 theme 偏好。
+**主题跟随（产品逻辑）**：用户**首次**打开 AIbert → **亮色**登录界面（默认）；**第二次起** → 登录界面跟随用户上一次使用的 **light / dark 模式**（登录页只认 light / dark，不随具体扩展主题，见 §16.2）。这需要持久化「上次登录模式」+ 首次默认逻辑，超出纯 token 补范围，是一段状态逻辑。**已落地**：`apps/desktop/src/renderer/hooks/useTheme.ts` 持久化首启标记（`login.firstLaunchLightShown`），bootstrap 阶段由 `initLoginFirstLaunchLightGate` 对真首启整个登录前会话按亮色解析，登录页卸载时经 `endLoginFirstLaunchLightGate` 结束并恢复存储主题，不改用户的 theme 偏好。
 
 **决策记录（2026-07-23 已定）**：(1) `--login-*`「跨主题恒定 → light / dark 二态」前提变更 + 新增 `--login-overlay-*` 二态 token——**已采纳**；(2) 深色落点 = **跟随编辑器 light / dark mode** + 上述主题跟随逻辑——**已采纳**；(3) 立绘 / 社交图标深色版——已核验（立绘两模式同资产，社交深色白圆 + 品牌色图标，见 §16.1）；本节原 ※推导值（splash 进度条 / 链接 hover / pressed）已经 Figma 组件库核验确认，§16.1 表已回填目标值。**（2026-07-24 增补）画布渐变定稿**：暗色帧红晕层（532:588/589）按 1:1 几何落地后，经实机走查拍板去除——两模式画布纯平（亮色撤渐变 = PR#104 拍板，两条决策相互独立、结论一致）；`--login-bg-gradient-*` token 保留 override 锚、值恒 `none`，红晕如需恢复须以该走查结论为基线重新与设计确认。**（2026-07-24 增补）组件库状态扩充**：hover 统一「叠白变亮」改判（本节 (1) 已按新口径改写，旧「白底钮 hover 叠黑 5%」作废）；新增协议勾选 radio 与服务条款弹窗小按钮目标规格（见 §16.3 尾注）；`SSO 登录_企业` / `back` Dark 三态、`white_button` loading 五态入库（逐态值见 §16.5 状态矩阵）。~~游客登录（跳过登录）样式为独立实现任务，不在本节展开~~〔**已回收（2026-07-27）**：该规格缺口已由本次改版关闭——入口定形为面板内「跳过登录」**文字按钮**（新组件类别，规格见 §16.3「登录文字按钮」；几何见 §16.2 表），游客圆钮方案与其图标资产一并退役〕。**（2026-07-24 增补·二）多语言长文本口径**：登录链路禁止以截断 / 省略号作为可见结果，文案侧按槽位长度预算约束（含 agent 翻译硬约束），说明类文本折行 ≤2 行 + 顶对齐 + 只向下伸展——规则全文见 §16.2「多语言长文本与翻译长度预算」。同日二次拍板：**副标题改判入说明类**（禁省略号、完整展示 ≤2 行，几何 540@70 对齐控件列，原 figma 单行 599@41 作废），双端已落码（桌面 `LoginTitleBlock` + 手机 `LOGIN_SUBTITLE`）。
 

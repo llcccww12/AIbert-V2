@@ -1,4 +1,4 @@
-# Cindy UI 设计系统治理合同
+# AIbert UI 设计系统治理合同
 
 > 状态：治理正本（2026-08-29 起生效）
 > 角色：本文件规定设计系统的**治理流程**——真相源边界、兼容红线、证据要求、PR 风险分类与
@@ -21,7 +21,7 @@
 
 ## 1. 目的与范围
 
-Cindy 的新界面大量由非设计师贡献。本合同要达成的状态：
+AIbert 的新界面大量由非设计师贡献。本合同要达成的状态：
 
 - 精确设计数值只维护一份真相，其余消费点由机器生成或直接引用；
 - 旧主题与用户自定义主题永不因治理工作损坏；
@@ -43,10 +43,10 @@ Cindy 的新界面大量由非设计师贡献。本合同要达成的状态：
 **记账值不等于无主值**。DESIGN.md 为部分值登记了比「设计师批准」更严的裁决门槛，
 这些**保护值**不适用上表的通用改值路径，按各自条款执行：
 
-- CINDY 皮肤族（`DESIGN.md §15`）：值经用户 2026-07-18 终签，**实现期零裁量**——
+- AIbert 皮肤族（`DESIGN.md §15`）：值经用户 2026-07-18 终签，**实现期零裁量**——
   仓内数值编辑源为 `packages/design-tokens`（DTCG，主题文件是生成产物），`aibertDecisionData.ts`
   与冻结测试锁定预期，改值须回到用户裁决；
-- CINDY 文字墨水阶梯（`DESIGN.md §15.16`；2026-10-22 用户裁决以它取代已退役的 U2 二级信息色
+- AIbert 文字墨水阶梯（`DESIGN.md §15.16`；2026-10-22 用户裁决以它取代已退役的 U2 二级信息色
   例外 §15.5，原「never darken unilaterally」保护随之延续到整条阶梯）：任一档透明度改值须新的
   用户裁决，冻结测试 `aibertThemes.test.ts` 组⑦ 会在缺裁决或退回实色灰时拦下基线变更；
 - `annotation-accent`（[exceptions/color.md](./exceptions/color.md#154-cross-theme-exemptions-not-covered-by-cindy-overrides) §15.4）：图片标注烧录墨色，exempt, do not change
@@ -108,7 +108,7 @@ protected 标签、目标道路、下一动作
   报告孤儿行；
 - `protected` 是与迁移阶段**正交**的独立标签（一个 surface 可以同时 `legacy + protected`，
   也可以 `migrated + protected`），表示其视觉或交互合同被有意保护——例如 `DESIGN.md §10`
-  的语义豁免色族、`§15` CINDY 皮肤族、外部主题导入保护 Token；
+  的语义豁免色族、`§15` AIbert 皮肤族、外部主题导入保护 Token；
 - 后台或宿主入口只登记用户可见出口（通知、系统卡片、菜单、错误反馈），不展开无视觉
   意义的业务逻辑；不可达残留、开发工具与测试样张不进入必做迁移清单。
 
@@ -168,7 +168,7 @@ Primitive 与 Pattern 默认只绑定 semantic 角色。只有品牌表达、兼
 | Terrazzo（锁 2.7.1） | **采用**，DS-8 已锁定 CLI/parser 同一版本作为构建依赖 | 没有真实消费者不引工具；校验与生成必须共用同一 DTCG 解析器 |
 | Style Dictionary | **不采用** | 与 Terrazzo 并存即两个 DTCG 解析器，会制造最难发现的双份真相 |
 | Storybook | **不建** | 未来若引入，必须复用同一份真实 scenario 数据，不得另造假组件样例 |
-| Impeccable 等通用 UI audit | 仅人工触发 | 不进 CI、不自动改码、不得用通用规则推翻 Cindy 已确认的 Inter 与 pill-first 裁决 |
+| Impeccable 等通用 UI audit | 仅人工触发 | 不进 CI、不自动改码、不得用通用规则推翻 AIbert 已确认的 Inter 与 pill-first 裁决 |
 
 在 Terrazzo 安装之前，Token 源保持标准 DTCG JSON；结构、alias 方向与 Light/Dark 完整性
 用自写守卫测试保证。全仓任何时点最多存在一个 Token 工具依赖。若 Terrazzo 停止维护，
@@ -181,7 +181,7 @@ Primitive 与 Pattern 默认只绑定 semantic 角色。只有品牌表达、兼
 - 从生产源码/样式解析出规则台账，锁 Token 表达式、Light/Dark 双模式覆盖与关键对比度；
 - 声明「零视觉变化」的 PR：迁移前后 computed 值逐值一致，或场景截图逐像素一致。
 
-### Level 2：真实 Cindy 截图（每张可见 PR 必须，按受影响平台采集）
+### Level 2：真实 AIbert 截图（每张可见 PR 必须，按受影响平台采集）
 
 - Desktop 改动：真实 Desktop 构建运行采集 Light/Dark 各一份（可复用
   `scripts/desktop-dev-runner.mjs` 与 `scripts/cdp-eval.mjs` 基础）；使用独立临时
@@ -349,7 +349,7 @@ ls apps/desktop/src/renderer/themes/builtin/*.ts | wc -l
 | --- | --- | --- |
 | **用户 `colors.radius` 效果**：[theme-service.ts](../../apps/desktop/src/renderer/themes/theme-service.ts):11 优先主题显式值；[Tailwind](../../apps/desktop/tailwind.config.ts) 的 `TAILWIND_RADIUS` 生成块（源在 `packages/design-tokens`）用 `--radius` 与偏移变量派生 rounded-lg/md/sm；实际 computed 可偏离默认档 | A：保留用户覆盖，并区分默认基线与合法自定义；B：以后让标准控件固定几何，仅在明确兼容方案与用户裁决下讨论。**建议 A**，保留现有用户能力。B 不能通过删字段/白名单绕过旧主题红线，当前未授权 | 自定义圆角主题。pending 保留字段与实际效果；DS-7 棘轮不能把合法覆盖报违规，可按类名与默认主题建基线；DS-8 必须等值保留，不能保留就先关闭该部分决定，不得先切换 |
 | **跨 surface 旧 alias**：DS-4b 仅设置输入；`msg-user-text/msg-assistant-text` 默认同指 `text-primary` 仍允许独立用户覆盖，设置同理。来源：`colors.ts`、theme-service 与 Token README 真实消费者 | A：以语义源供默认值，保留旧局部 ID 及覆盖优先级；B：强制局部跟随全局会改旧用户主题效果，不能在现兼容合同下执行。**建议 A**，按族核对，不能靠默认同值猜意图 | 设置、消息、确认/授权及其它主题用户。pending 原 ID、作用域、加载幂等和磁盘不变；DS-6/8/9 分别在相关消费者切换前核对，历史“49 文件”不当实时清单 |
-| **Permission 允许/拒绝主次（Desktop 已裁决，Mobile 后续）**：[PermissionPrompt](../../apps/desktop/src/renderer/components/new-chat/PermissionPrompt.tsx):209/241 为拒绝/整任务允许轮廓，:267 允许一次实底，CINDY 内置覆盖为反相中性；Mobile [InteractionPanel](../../apps/mobile/src/session/InteractionPanel.tsx):635—672 拒绝/始终允许 secondary、允许一次 primary（cta） | A：保留允许一次为视觉主动作、其它次级；B：降低允许强调或突出拒绝以增强审慎感。先比较真实普通请求、长规则与主题；Desktop 无高风险字段，不虚造样本；不以 Desktop 默认白底推断所有主题。选项仅指视觉，不改含义/顺序/默认/审批生命周期 | 所有授权用户，两端与主题。pending 原样保留；**Desktop 已按上述 09-11 决定关闭；Mobile 后续单独裁决**，责任为用户/设计师决定，DS-9 执行者准备/落实 |
+| **Permission 允许/拒绝主次（Desktop 已裁决，Mobile 后续）**：[PermissionPrompt](../../apps/desktop/src/renderer/components/new-chat/PermissionPrompt.tsx):209/241 为拒绝/整任务允许轮廓，:267 允许一次实底，AIbert 内置覆盖为反相中性；Mobile [InteractionPanel](../../apps/mobile/src/session/InteractionPanel.tsx):635—672 拒绝/始终允许 secondary、允许一次 primary（cta） | A：保留允许一次为视觉主动作、其它次级；B：降低允许强调或突出拒绝以增强审慎感。先比较真实普通请求、长规则与主题；Desktop 无高风险字段，不虚造样本；不以 Desktop 默认白底推断所有主题。选项仅指视觉，不改含义/顺序/默认/审批生命周期 | 所有授权用户，两端与主题。pending 原样保留；**Desktop 已按上述 09-11 决定关闭；Mobile 后续单独裁决**，责任为用户/设计师决定，DS-9 执行者准备/落实 |
 | **Permission 危险样式**：09-11 main 的 Desktop PendingPermission 无风险等级字段，PermissionPrompt 没有危险视觉 variant；autoReviewUnavailable 仅表示审查不可用；Mobile [interactionModel](../../apps/mobile/src/session/interactionModel.ts):64—82 判高风险，[InteractionPanel](../../apps/mobile/src/session/InteractionPanel.tsx):611—620 高风险允许要二次点击且不提供始终允许；风险提示为中性色，无 destructive 红 | A：保留中性风险信息与已有确认行为；B：危险授权加清晰的危险色/层级，普通授权保持中性。建议比较风险提示的辨识度再决定 B 的范围，不能因普通 ConfirmDialog 已有 destructive 就认为授权已裁决 | 高风险授权及信息色；pending 保留现有行为与配色，尤其不移除 Mobile 二次点击、不恢复高风险始终允许。**Desktop 已按上述 09-11 决定关闭；Mobile 后续单独裁决**；若要求权限业务变化则退出设计迁移范围另议 |
 | **Permission 外层与布局（Desktop 已裁决，Mobile 后续）**：Desktop 原基线外卡 12px、按钮 8px；DS-9 本地候选保持外卡与密度、按钮已接标准胶囊；Mobile InteractionPanel:1769 `radius.container` 卡片、pill 按钮/minHeight 44，另由 [interactionTouchLayout](../../apps/mobile/src/session/interactionTouchLayout.ts):35—58 按屏宽与动作数计算触控布局 | A：共享层级与角色，保留原生触控/窄屏自适应；B：使卡片密度/排列更接近 Desktop，仍保留必要触控区。**建议 A**，避免以像素统一损害触控；已定胶囊与键帽不重投票 | Desktop/Mobile 窄屏、长内容、键盘用户。pending 保留几何，**Desktop 已按上述 09-11 决定关闭；Mobile 后续单独裁决**；按钮已批准的结果随 DS-9 实施 |
 | **Mobile 用途差异**：两条真实链与来源见 Token README；输入/正文排版不同，`radius.micro/control` 不等于 Desktop 档位；M 行内代码有意无底色（[MessageRenderer](../../apps/mobile/src/session/MessageRenderer.tsx):7964—7974），输入 focus 字段只作 caret，触控和光学 padding 留平台适配 | A：共享用途与唯一数值上游，保留平台覆盖和已有原生差异；B：另设计更接近 Desktop 的可见效果。**建议 A**，先保证真实消费者等值，B 须真实双端对照并明确独立风险 | iOS/Android 可读性、输入与触控。pending 保留当前平台值/行为；Mobile 后续独立阶段可按 A 的等值合同接管，新增外观在实施前须裁决，不能混进零视觉 PR |
@@ -404,7 +404,7 @@ DS-4/4b 尚有公开附件交接与完整设置页/部分状态证据缺口，DS
 | DS-8 | Desktop 颜色、排版、间距、圆角/尺寸与动效的 DTCG → 生成 → 生产链；旧主题兼容，结束影子阶段 | 零视觉接管 | 已合并 [#4268](https://github.com/makecindy/cindy/pull/4268)，merge `2e74488d21`；人工及平台证据缺口继续登记 |
 | DS-9 | 统一桌面聊天、代码与附件；核跨入口继承；按正式决定整理桌面授权呈现 | 有意可见 | [#4300](https://github.com/makecindy/cindy/pull/4300) 已于 09-12 合并，最终 head `023bde86ac` / merge `f1955f9354`；09-11 用户视觉验收通过，后续媒体 FocusScope 修复有测试与 CI 证据，实机复验另记；[实现与验收记录](../design-evidence/2026-09-11/ds9-desktop-core.md) |
 | DS-10 | 完善报告准确性、维护交接与 Desktop G1—G4 验收 | CI 门禁 | [#4427](https://github.com/makecindy/cindy/pull/4427) 已合入，main 提交 `2afecd89e5`（本轮核对）；复用已有接线与阻断，不新增 required；[本地结果与未验收项](../design-evidence/2026-09-13/ds10-desktop-guards.md)分别记录，不额外拆批 |
-| DS-11 | 收尾复核确认的字体、焦点、表单、通知、日期入口与规范冲突；Cindy 两模式逐项前后对照；N7 Mobile Sheet 减弱动效于 2026-09-16 按用户决定撤出，留待后续独立处理 | 有意可见 / 交互修复 | 已合并 [#4455](https://github.com/makecindy/cindy/pull/4455)，merge `5a5ad0eff2`（2026-09-16）；历史实现已完成自审与单测；结合最新 main 的增量验证另记；[方案、结果与证据边界](../design-evidence/2026-09-15/ds11-review-fixes.md)；接续 DS-10，独立审查与用户最终视觉验收分别跟进 |
+| DS-11 | 收尾复核确认的字体、焦点、表单、通知、日期入口与规范冲突；AIbert 两模式逐项前后对照；N7 Mobile Sheet 减弱动效于 2026-09-16 按用户决定撤出，留待后续独立处理 | 有意可见 / 交互修复 | 已合并 [#4455](https://github.com/makecindy/cindy/pull/4455)，merge `5a5ad0eff2`（2026-09-16）；历史实现已完成自审与单测；结合最新 main 的增量验证另记；[方案、结果与证据边界](../design-evidence/2026-09-15/ds11-review-fixes.md)；接续 DS-10，独立审查与用户最终视觉验收分别跟进 |
 | Mobile 后续（未编号） | 接同一数值源，保留平台适配；独立裁决授权呈现，验证 iOS/Android | 按实际变化分类 | 新重构方案就绪后另行启动；沿用 fingerprint 冷更规则与既有兼容检查 |
 
 ### 完成条件：分别验收 G1—G4

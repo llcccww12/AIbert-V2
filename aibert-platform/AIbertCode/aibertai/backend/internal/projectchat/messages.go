@@ -1,0 +1,328 @@
+package projectchat
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"aibertai.local/backend/internal/identity"
+	"aibertai.local/backend/internal/projectchat/sqlc"
+	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
+)
+
+type contentBlock struct {
+	Type           string         `json:"type"`
+	Text           string         `json:"text,omitempty"`
+	Namespace      string         `json:"namespace,omitempty"`
+	SchemaRevision int            `json:"schemaRevision,omitempty"`
+	Fallback       string         `json:"fallback,omitempty"`
+	Data           map[string]any `json:"data,omitempty"`
+}
+type message struct {
+	ID           string         `json:"id"`
+	Sequence     string         `json:"seq"`
+	AuthorID     string         `json:"authorId"`
+	Author       messageAuthor  `json:"author"`
+	Content      []contentBlock `json:"content"`
+	Mentions     []string       `json:"mentions"`
+	Origin       string         `json:"origin"`
+	CreatedAt    time.Time      `json:"createdAt"`
+	Deleted      bool           `json:"deleted"`
+	ThreadRootID *string        `json:"threadRootId"`
+	ReplyCount   int            `json:"replyCount"`
+}
+type messageAuthor struct {
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+}
+
+var messageNotFound = apiError{http.StatusNotFound, "MESSAGE_NOT_FOUND"}
+
+func messageFromRow(row sqlc.ProjectChatMessage, replyCount int64) (message, error) {
+	value := message{
+		ID: row.ID, Sequence: strconv.FormatInt(row.Seq, 10), AuthorID: row.AuthorID,
+		Author: messageAuthor{Kind: "human", Name: row.AuthorName}, Mentions: row.Mentions,
+		Origin: "user", CreatedAt: row.CreatedAt, ThreadRootID: row.ThreadRootID, ReplyCount: int(replyCount),
+	}
+	err := json.Unmarshal(row.Content, &value.Content)
+	return value, err
+}
+
+func messageByID(ctx context.Context, q *sqlc.Queries, groupID, id string) (message, error) {
+	if !uuidPattern.MatchString(id) {
+		return message{}, messageNotFound
+	}
+	row, err := q.GetMessage(ctx, sqlc.GetMessageParams{GroupID: groupID, ID: id})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return message{}, messageNotFound
+	}
+	if err != nil {
+		return message{}, err
+	}
+	return messageFromRow(row.ProjectChatMessage, row.ReplyCount)
+}
+
+func pageMessages(ctx context.Context, q *sqlc.Queries, groupID string, n int, root *string, all bool, after, before *int64) ([]message, error) {
+	rows, err := q.ListMessages(ctx, sqlc.ListMessagesParams{
+		GroupID: groupID, IncludeAll: all, RootID: root, AfterSeq: after, BeforeSeq: before, PageSize: int32(n),
+	})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]message, 0, len(rows))
+	for _, row := range rows {
+		value, err := messageFromRow(row.ProjectChatMessage, row.ReplyCount)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, value)
+	}
+	return out, nil
+}
+
+func seqValue(raw string) (*int64, error) {
+	if raw == "" {
+		return nil, nil
+	}
+	n, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil || n < 0 {
+		return nil, invalid
+	}
+	return &n, nil
+}
+
+func (s *service) snapshot(r *http.Request, user identity.User) (any, error) {
+	ctx := r.Context()
+	tx, err := s.readTx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback(ctx)
+	q := s.queries.WithTx(tx)
+	g, err := roomFor(ctx, q, roomID(r), user.ID, false)
+	if err != nil {
+		return nil, err
+	}
+	members, err := readMembers(ctx, q, g.ID)
+	if err != nil {
+		return nil, err
+	}
+	messages, err := pageMessages(ctx, q, g.ID, 100, nil, false, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	read, err := q.GetRead(ctx, sqlc.GetReadParams{GroupID: g.ID, UserID: user.ID})
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"room": g, "members": members, "messages": messages, "cursor": g.Head,
+		"reads": []map[string]any{{"thread_key": "main", "read_seq": strconv.FormatInt(read, 10), "following": false, "muted": false}}}, nil
+}
+
+func (s *service) messages(r *http.Request, user identity.User) (any, error) {
+	n, err := limit(r)
+	if err != nil {
+		return nil, err
+	}
+	var root *string
+	query := r.URL.Query()
+	if raw := query.Get("threadRootId"); raw != "" {
+		if !uuidPattern.MatchString(raw) {
+			return nil, invalid
+		}
+		root = &raw
+	}
+	after, err := seqValue(query.Get("after"))
+	if err != nil {
+		return nil, err
+	}
+	before, err := seqValue(query.Get("before"))
+	if err != nil {
+		return nil, err
+	}
+	ctx := r.Context()
+	tx, err := s.readTx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback(ctx)
+	q := s.queries.WithTx(tx)
+	if _, err := roomFor(ctx, q, roomID(r), user.ID, false); err != nil {
+		return nil, err
+	}
+	return pageMessages(ctx, q, roomID(r), n, root, query.Get("all") == "true", after, before)
+}
+
+func (s *service) message(r *http.Request, user identity.User) (any, error) {
+	ctx := r.Context()
+	tx, err := s.readTx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback(ctx)
+	q := s.queries.WithTx(tx)
+	if _, err := roomFor(ctx, q, roomID(r), user.ID, false); err != nil {
+		return nil, err
+	}
+	return messageByID(ctx, q, roomID(r), chi.URLParam(r, "message"))
+}
+
+func quoteBlock(ctx context.Context, q *sqlc.Queries, groupID string, b contentBlock) (contentBlock, error) {
+	id, ok := b.Data["messageId"].(string)
+	if !ok || b.SchemaRevision != 1 {
+		return contentBlock{}, invalid
+	}
+	original, err := messageByID(ctx, q, groupID, id)
+	if err != nil {
+		return contentBlock{}, err
+	}
+	var words []string
+	for _, part := range original.Content {
+		if part.Type == "text" {
+			words = append(words, strings.Fields(part.Text)...)
+		}
+	}
+	excerpt := []rune(strings.Join(words, " "))
+	if len(excerpt) > 280 {
+		excerpt = append(excerpt[:279], '…')
+	}
+	name := []rune(strings.TrimSpace(original.Author.Name))
+	if len(name) > 200 {
+		name = append(name[:199], '…')
+	}
+	return contentBlock{Type: "card", Namespace: "cindy.quote", SchemaRevision: 1, Fallback: "> " + string(name) + ": " + string(excerpt),
+		Data: map[string]any{"messageId": original.ID, "authorName": string(name), "authorKind": "user", "excerpt": string(excerpt),
+			"attachmentCount": 0, "attachmentName": nil, "seq": original.Sequence}}, nil
+}
+
+func (s *service) sendMessage(r *http.Request, user identity.User) (any, error) {
+	if err := requestActor(r, user); err != nil {
+		return nil, err
+	}
+	var body struct {
+		OperationId  string
+		Content      []contentBlock
+		Mentions     []string
+		ThreadRootId *string
+	}
+	if err := decode(r, &body); err != nil {
+		return nil, err
+	}
+	if !operationPattern.MatchString(body.OperationId) || len(body.Content) == 0 || len(body.Content) > 16 || len(body.Mentions) > 100 {
+		return nil, invalid
+	}
+	n := 0
+	for _, b := range body.Content {
+		switch {
+		case b.Type == "text":
+			n += utf8.RuneCountInString(b.Text)
+		case b.Type == "card" && b.Namespace == "cindy.quote":
+		default:
+			return nil, invalid
+		}
+	}
+	if n < 1 || n > 8000 {
+		return nil, invalid
+	}
+	for _, mention := range body.Mentions {
+		if !uuidPattern.MatchString(mention) {
+			return nil, invalid
+		}
+	}
+	if body.Mentions == nil {
+		body.Mentions = []string{}
+	}
+	ctx := r.Context()
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback(ctx)
+	q := s.queries.WithTx(tx)
+	g, err := roomFor(ctx, q, roomID(r), user.ID, true)
+	if err != nil {
+		return nil, err
+	}
+	id, err := q.FindMessageByOperation(ctx, sqlc.FindMessageByOperationParams{GroupID: g.ID, AuthorID: user.ID, OperationID: body.OperationId})
+	if err == nil {
+		return map[string]string{"id": id}, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return nil, err
+	}
+	if g.Archived {
+		return nil, archived
+	}
+	if body.ThreadRootId != nil {
+		root, err := messageByID(ctx, q, g.ID, *body.ThreadRootId)
+		if err != nil {
+			return nil, err
+		}
+		if root.ThreadRootID != nil {
+			return nil, invalid
+		}
+	}
+	for i, b := range body.Content {
+		if b.Type == "text" {
+			body.Content[i] = contentBlock{Type: "text", Text: b.Text}
+			continue
+		}
+		value, err := quoteBlock(ctx, q, g.ID, b)
+		if err != nil {
+			return nil, err
+		}
+		body.Content[i] = value
+	}
+	raw, err := json.Marshal(body.Content)
+	if err != nil {
+		return nil, err
+	}
+	g.Sequence++
+	id, err = q.CreateMessage(ctx, sqlc.CreateMessageParams{
+		GroupID: g.ID, AuthorID: user.ID, AuthorName: user.Name, OperationID: body.OperationId,
+		Seq: g.Sequence, Content: raw, Mentions: body.Mentions, ThreadRootID: body.ThreadRootId,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if err = q.SetGroupHead(ctx, sqlc.SetGroupHeadParams{ID: g.ID, Head: g.Sequence}); err != nil {
+		return nil, err
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	s.signals.wake("conversation:" + g.ID)
+	return map[string]string{"id": id}, nil
+}
+
+func (s *service) markRead(r *http.Request, user identity.User) (any, error) {
+	if err := requestActor(r, user); err != nil {
+		return nil, err
+	}
+	var body struct {
+		ReadSeq      string
+		ThreadRootId *string
+	}
+	if err := decode(r, &body); err != nil {
+		return nil, err
+	}
+	n, err := seqValue(body.ReadSeq)
+	if err != nil || n == nil || body.ThreadRootId != nil {
+		return nil, invalid
+	}
+	id := roomID(r)
+	if !uuidPattern.MatchString(id) {
+		return nil, notFound
+	}
+	actual, err := s.queries.MarkRead(r.Context(), sqlc.MarkReadParams{GroupID: id, UserID: user.ID, ReadSeq: *n})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, notFound
+	}
+	return map[string]any{"readSeq": strconv.FormatInt(actual, 10), "threadRootId": nil, "following": false, "muted": false}, err
+}

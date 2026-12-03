@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   forwardRef,
   useCallback,
@@ -440,7 +441,7 @@ export function AdmittedCloudDeviceDirectory({
                       <span className="flex flex-wrap items-center gap-x-1">
                         <span className="break-words text-11 text-[var(--text-tertiary)]">
                           {[
-                            view.version && `Linux · Cindy ${view.version}`,
+                            view.version && `Linux · ${BRAND_NAME} ${view.version}`,
                             unreadableFor(view)
                               ? t('cloudSettings.instance.statusUnreadable')
                               : instanceStatusText(view, true, t, shownPending(view.deviceId)),

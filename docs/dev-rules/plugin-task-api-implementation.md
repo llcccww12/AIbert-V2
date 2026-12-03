@@ -51,7 +51,7 @@ getRun/listRuns/readMessages 复用本机回执和历史、按原插件/账号�
 
 ## 新建任务、继续任务与读取结果
 
-插件调用的是 Cindy 普通任务（Session）能力。界面、工具说明和文档统一使用「新建任务」「打开任务」「继续任务」，不另设 AI 代办或插件专属任务概念。
+插件调用的是 AIbert 普通任务（Session）能力。界面、工具说明和文档统一使用「新建任务」「打开任务」「继续任务」，不另设 AI 代办或插件专属任务概念。
 
 | 作者要实现的事情 | 使用方式 | 是否创建新任务／自动回叫 |
 | --- | --- | --- |
@@ -379,7 +379,7 @@ DB 中下一条输入的 armed 值为 false 不代表原生执行已退出 Plan�
 保留 `cindy.tasks` 自有任务边界，不放宽它的 get/list/send，也不改变默认设置卡。
 
 - `list({targetKind})` 返回 `{targets:[{kind,id,label,detail}]}`，仅返回本机可用目标元数据，不返回消息历史。
-  项目使用 Cindy 已有目录分组（id 为目录路径），普通任务和伙伴使用其 ID。最近活动只排序，插件自行展示和选择。
+  项目使用 AIbert 已有目录分组（id 为目录路径），普通任务和伙伴使用其 ID。最近活动只排序，插件自行展示和选择。
 - `resolve({target:{kind,id}})` 返回最新目标元数据，供插件校验保存的固定目标；无写入、弹窗或隐式选中。
   `send` 同样重新校验目标，不要求先 list/resolve，也不接受任意不可用路径或目标；失效返回 TARGET_UNAVAILABLE，不降级改投。
 - `resolve({session:sessionId})` 与 `target` 二选一，返回相同 `{kind,id,label,detail}`。普通任务沿用候选筛选并返回 task；伙伴只接受唯一、未归档的 canonical 注册，返回 bot 与伙伴 ID。其他伙伴会话、冲突或不可用目标返回 TARGET_UNAVAILABLE；不使用兼容镜像，不回退到其他会话，查询继续复核账号与批准。
@@ -451,10 +451,10 @@ DB 中下一条输入的 armed 值为 false 不代表原生执行已退出 Plan�
 ### 消息附件
 
 `tasks.send` 与 `targets.send` 支持 `attachments?: Array<{base64:string,name?:string}>`；`tasks.send` 另支持只给模型的
-`contextAttachments`（同形）。2026-11-17 起从只收截图扩展为图片、音视频与文件，对齐 Cindy 自己的 IM 渠道入站附件。
+`contextAttachments`（同形）。2026-11-17 起从只收截图扩展为图片、音视频与文件，对齐 AIbert 自己的 IM 渠道入站附件。
 
 账号范围历史与附件读取使用独立声明的 `agent.hostTools:['history']` 和共用的 `cindy.host.call`。
-`list_teammates` 返回伙伴及保存的任务关系，`read_session_attachment` 按明确的本机任务、消息和附件序号读取已有宿主授权的 Cindy 媒体，或取用既有 grant / deposit / handoff 引用。
+`list_teammates` 返回伙伴及保存的任务关系，`read_session_attachment` 按明确的本机任务、消息和附件序号读取已有宿主授权的 AIbert 媒体，或取用既有 grant / deposit / handoff 引用。
 历史 JSON 的 `files.path`、绝对路径、旧文件直读 URL 及跨电脑附件返回 `UNSUPPORTED_CAPABILITY`；不从历史路径创建新授权或交接副本，返回分块字节与摘要，不暴露宿主路径。
 媒体后续请求带回 `mediaHash`，复核当前插件的既有 grant 后，从总仓安全文件句柄只读取指定范围，不重复读取来源、计算整图摘要或入仓；未获 grant 的指纹不提供字节。
 完整历史导出由插件基于 `get_chat_history` 游标页组装。作者说明见[宿主工具调用](../../apps/desktop/resources/system-skills/plugin-creator/references/plugin-host-tools.md)。

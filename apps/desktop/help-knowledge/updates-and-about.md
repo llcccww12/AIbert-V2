@@ -11,7 +11,7 @@ AIbert checks for updates automatically and downloads them in the background. Wh
 - Click **Relaunch** to install. If a task or other background work is still running, AIbert warns you first (**A task is still running**) and offers **Restart App Anyway** or **Cancel**.
 - Click **Later** to hide the banner. The flame button on your account card at the bottom-left of the sidebar then shows **Update ready — click to review** and brings the banner back. Otherwise, the update is applied the next time you start AIbert.
 - When no update is pending, the same flame button opens **View release notes**.
-- You can also ask a AIbert agent to update AIbert or to turn idle installation on or off; AIbert always shows a confirmation card first.
+- You can also ask an AIbert agent to update AIbert or to turn idle installation on or off; AIbert always shows a confirmation card first.
 
 **Settings > About:**
 

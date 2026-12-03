@@ -60,7 +60,7 @@ export async function manageAppModels(input: AppModelsRequest, assertCurrent: ()
     const { change } = input;
     if (input.target.providerId === 'xd') {
       if (change.action !== 'get') return { ok: false, errorCode: 'GUIDE_OVERRIDE_NOT_SUPPORTED',
-        message: 'Cindy AI 只使用官方 Guide，不支持自定义覆盖；无需配置其他模型连接。' };
+        message: 'AIbert AI 只使用官方 Guide，不支持自定义覆盖；无需配置其他模型连接。' };
       const result = await fetchMediaInvocationGuide(input.target.modelId);
       await guard();
       return { scope: 'local', target: input.target, status: 'available', source: 'official', guide: result.guide, customRevision: null };

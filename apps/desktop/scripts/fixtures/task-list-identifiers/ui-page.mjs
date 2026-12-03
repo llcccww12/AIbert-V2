@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const avatar =
   'data:image/png;base64,' +
   readFileSync(
-    new URL('../../../../mobile/assets/bot-presets/aibert.png', import.meta.url),
+    new URL('../../../resources/albert-companions/island-albert.png', import.meta.url),
   ).toString('base64');
 const storage = {
   'sidebar.mainListMode': 'list',

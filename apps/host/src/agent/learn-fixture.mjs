@@ -1,5 +1,5 @@
 // Test fixture for the /learn capture: a temporary profile with the bundled built-in Skills
-// published, Cindy's Skill settings, the Host agents for Skill listing, and session objects.
+// published, AIbert Skill settings, the Host agents for Skill listing, and session objects.
 // HOME and CLAUDE_CONFIG_DIR point into the fixture. Claude and Pi are never spawned. Codex lists
 // Skills through an engine of its own when there is no Codex login (maker-core, since main
 // 3b6a7dd883); on POSIX the fixture's `codex` is a fake app-server for that (fakeCodexScript).
@@ -52,7 +52,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
 }
 
 export async function learnFixture(t, { publish = true } = {}) {
-  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-host-learn-capture-')));
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-host-learn-capture-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE, CLAUDE_CONFIG_DIR: process.env.CLAUDE_CONFIG_DIR };
   t.after(() => { for (const [key, value] of Object.entries(saved)) if (value === undefined) delete process.env[key]; else process.env[key] = value; });

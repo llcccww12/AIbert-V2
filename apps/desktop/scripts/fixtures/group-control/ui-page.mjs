@@ -161,6 +161,14 @@ export default {
       about: 'Group settings retain reply mode and project folder',
       data: { ...base, arrangement: 'running', settings: true },
     },
+    'project-materials-owner': {
+      about: 'The human group owner sees shared materials and can review an editable chat draft',
+      data: { ...base, arrangement: 'running', settings: true, materialRole: 'owner' },
+    },
+    'project-materials-member': {
+      about: 'A group member can read project materials and has no management actions',
+      data: { ...base, arrangement: 'running', settings: true, materialRole: 'member' },
+    },
     division: {
       about: 'The composer offers attachments without a division mode',
       data: { ...base, arrangement: 'done' },
@@ -218,6 +226,23 @@ export default {
   },
   async check(page, ui) {
     const definition = this.cases[ui.case];
+    if (definition.data?.materialRole) {
+      const dialog = page.getByRole('dialog');
+      const title = await ui.t('bots.groupChat.materials.title');
+      await dialog.getByRole('button', { name: title }).click();
+      await dialog.getByRole('button', { name: 'Review notes' }).waitFor();
+      await ui.capture('materials');
+      if (definition.data.materialRole === 'owner') {
+        await dialog.getByRole('button', { name: await ui.t('bots.groupChat.materials.draft') }).click();
+        await dialog.getByRole('textbox', { name: await ui.t('bots.memory.titleLabel') }).waitFor();
+      } else {
+        assert.equal(await dialog.getByRole('button', { name: await ui.t('bots.groupChat.materials.add') }).count(), 0);
+        await dialog.getByRole('button', { name: 'Review notes' }).click();
+        await dialog.getByRole('heading', { name: 'Review notes' }).waitFor();
+        assert.equal(await dialog.getByRole('button', { name: await ui.t('bots.groupChat.materials.edit') }).count(), 0);
+      }
+      return;
+    }
     if (ui.case === 'topic-preview') {
       const row = page.locator('[data-bot-group-id="fixture-group"]');
       const group = row.getByRole('button', { name: 'Cindy 讨论', exact: true });

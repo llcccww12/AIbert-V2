@@ -51,7 +51,7 @@ test('background launcher detaches stdio and preserves the Host on timeout, erro
   const child = Object.assign(new EventEmitter(), { pid: 42, exitCode: null, signalCode: null,
     unref() { unrefs++; }, kill() { signals++; } });
   const options = { profile, command: '/fixture/node', args: ['host'], cwd: profile, timeoutMs: 10,
-    env: { CINDY_PERSONAL_MONITOR_DIR: '/live-monitor', CINDY_PERSONAL_GENERATION: 'live', CINDY_HOST_API: 'old' } };
+    env: { AIBERT_HOST_DATA_DIR: '/wrong-profile', CINDY_PERSONAL_MONITOR_DIR: '/live-monitor', CINDY_PERSONAL_GENERATION: 'live', CINDY_HOST_API: 'old' } };
   const ready = { running: true, pid: 42, baseUrl: 'http://127.0.0.1:3456', instanceId: 'fixture' };
   const deps = { existingHost: async () => ++reads > 1 ? ready : null,
     spawn: (_command, _args, value) => { launched = value; return child; }, now: () => tick,
@@ -63,6 +63,7 @@ test('background launcher detaches stdio and preserves the Host on timeout, erro
   assert.equal(launched.env.CINDY_PERSONAL_MONITOR_DIR, undefined);
   assert.equal(launched.env.CINDY_PERSONAL_GENERATION, undefined);
   assert.equal(launched.env.CINDY_HOST_API, undefined);
+  assert.equal(launched.env.AIBERT_HOST_DATA_DIR, profile);
   assert.equal(launched.env.CINDY_HOST_DATA_DIR, profile);
   assert.equal((await ensureBackgroundHost(options, { ...deps, existingHost: async () => ready,
     spawn() { assert.fail('must reuse'); } })).started, false);

@@ -24,14 +24,9 @@ export interface AgentIslandCompanionIdentity {
 /** Links that speak as the companion; delegated executions stay ordinary tasks. */
 const COMPANION_SPEAKING_ROLES = ['canonical', 'history', 'thread', 'group', 'channel'] as const;
 
-/**
- * Bundled preset artwork, relative to the packaged resources directory. The Cindy portrait is a
- * byte copy of `src/renderer/assets/bot-presets/aibert.png`: that path is also read by the mobile
- * notification plugin and its fingerprint config, so it must not move, while main can only read
- * files shipped as resources (the renderer bundle inlines its asset).
- */
+/** Map historical avatar values to the current companion artwork. */
 const PRESET_AVATAR_FILES: Readonly<Record<string, string>> = {
-  'cindy://avatar/preset/cindy': ALBERT_DESKTOP_BRAND ? 'albert-companions/albert.webp' : 'companion-preset-avatars/aibert.png',
+  'cindy://avatar/preset/cindy': 'albert-companions/albert.webp',
   [ALBERT_COMPANION_AVATAR]: 'albert-companions/albert.webp',
   'cindy://avatar/preset/dash': ALBERT_DESKTOP_BRAND ? 'albert-companions/dash.webp' : 'legacy-teammate-avatars/dash.png',
   'cindy://avatar/preset/lizi': ALBERT_DESKTOP_BRAND ? 'albert-companions/lizi.webp' : 'legacy-teammate-avatars/lizi.png',

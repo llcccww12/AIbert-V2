@@ -5,7 +5,7 @@ import { makerChatStore } from '../../../src/renderer/lib/makerChatStore';
 import { useEffect, useRef } from 'react';
 import { Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { AppFrame, ctx, forbid, mountPage, subscription } from '../../ui-page/harness';
-import type { BotGroupSummary } from '../../../src/shared/botGroupChat';
+import type { BotGroupSummary, ProjectMaterialsAction } from '../../../src/shared/botGroupChat';
 import { BotGroupSidebarRow } from '../../../src/renderer/features/bots/BotGroupSidebarRow';
 import { BotGroupChatView } from '../../../src/renderer/features/bots/BotGroupChatView';
 import { BotGroupComposer } from '../../../src/renderer/features/bots/BotGroupComposer';
@@ -65,6 +65,7 @@ interface GroupData {
   division?: Division;
   /** Open the group settings drawer as its owner. */
   settings?: boolean;
+  materialRole?: 'owner' | 'member';
   /** Server read state: unread thread entries and the in-chat 话题 hint. */
   threadUnread?: boolean;
   /** The Thread panel answers reads and keeps the reader's follow switch. */
@@ -331,7 +332,7 @@ function groupFrom(data: GroupData) {
     name: data.name,
     replyMode: data.workMentioned ? 'mentioned' : 'all',
     speakingMode: 'auto',
-    members: [...(data.settings ? [{ botId: '', actorId: 'me', actorKind: 'user', name: 'You', isSelf: true, isOwned: true, role: 'owner', avatar: '', avatarColor: 'gray', status: 'active' }] : []),
+    members: [...(data.settings ? [{ botId: '', actorId: 'me', actorKind: 'user', name: 'You', isSelf: true, isOwned: true, role: data.materialRole ?? 'owner', avatar: '', avatarColor: 'gray', status: 'active' }] : []),
       ...data.members.map((member) => ({
       isOwned: !data.planningForeign && !(data.workReadonly && member.botId === 'b'), ...member,
       ...(data.settings ? { actorId: `bot-${member.botId}`, actorKind: 'bot', isOwned: true, role: 'member' } : {}),
@@ -340,6 +341,7 @@ function groupFrom(data: GroupData) {
       status: 'active',
     }))],
     ...(data.settings ? { revision: 1 } : {}),
+    ...(data.materialRole ? { supportsProjectMaterials: true } : {}),
     organizerBotId: data.members[0]?.botId ?? null,
     projectDir: null,
     lastMessage: data.topicPreview ? { messageId: '40000000-0000-4000-8000-000000000002',
@@ -499,6 +501,14 @@ void mountPage({
           return { ok: true };
         } : forbid('maker.stopBotGroupRound'),
         chatServer: {
+          ...(data.materialRole ? { projectMaterials: async ({ action }: { action: ProjectMaterialsAction }) => {
+            const material = { id: 'plan', title: 'Review notes', body: '## Decision\n\nKeep the current layout.\n\n- Review the narrow layout on Friday.\n- Record any remaining issues in this material.',
+              revision: 1, updatedAt: '2026-12-03T00:00:00Z' };
+            if (action.type === 'list') return { ok: true, materials: [material], canManage: data.materialRole === 'owner' };
+            if (action.type === 'get') return { ok: true, material };
+            if (action.type === 'draft') return { ok: true, draft: { title: 'Next review', body: '## Follow-up\n\nCheck the updated layout at the next review.' } };
+            return { ok: false, errorCode: 'REQUEST_FAILED' };
+          } } : {}),
           reactors: async () => ({ ok: true, reactors: [{ actorId: 'me', isSelf: true, name: 'You', formerMember: false }] }),
           readers: async (input: { messageId: string }) => {
             // A very large group: the server gives only the counts.
@@ -529,6 +539,7 @@ void mountPage({
         onStatusChanged: subscription('deviceLinkStatus'),
         onPresenceChanged: subscription('deviceLinkPresence'),
         onResponsivenessChanged: subscription('deviceLinkResponsiveness'),
+        onControlTargetChanged: subscription('deviceLinkControlTarget'),
         invoke: async (_device: string, _channel: string, args: Array<{ ref?: { collectionId?: string } }>) => _channel === 'local-db:messages:around-client-id' ? data.processUnavailable ? Promise.reject(new Error('Process unavailable')) : (data.processEmpty || data.processVariant ? [
           { clientId: 'fixture-source', role: 'user', content: 'Request' },
           { clientId: 'fixture-end', role: 'assistant', content: 'Result', agentMeta: { assistantPhase: 'final_answer', turnCompleted: true } },

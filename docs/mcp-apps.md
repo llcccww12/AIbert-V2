@@ -1,8 +1,8 @@
 # MCP Apps 接入与验证
 
-Cindy 实现通用 MCP Apps Host。业务服务器按官方协议提供工具与 HTML 资源，
-可以使用官方 MCP Apps SDK，也可以自行实现标准消息；无需修改 Cindy 前端，
-也无需把页面做成 Cindy `.cindy` 插件。
+AIbert 实现通用 MCP Apps Host。业务服务器按官方协议提供工具与 HTML 资源，
+可以使用官方 MCP Apps SDK，也可以自行实现标准消息；无需修改 AIbert 前端，
+也无需把页面做成 AIbert `.cindy` 插件。
 基准为 [官方 `2026-01-26` 规范](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx)，
 Host 与 View 互操作使用 `@modelcontextprotocol/ext-apps@1.7.5`，MCP SDK 保持现有 1.x。
 模型 facade 在首次 MCP 请求（包括 `initialize`）时登记连接，未使用的桥接工厂不占 Host 连接额度。
@@ -13,7 +13,7 @@ Host 与 View 互操作使用 `@modelcontextprotocol/ext-apps@1.7.5`，MCP SDK �
 ## 任务停止与服务端取消
 
 Claude / Pi 的取消通知以及收到的标准 MCP `notifications/cancelled` 会转给上游服务。
-Cindy 会在用户停止 Codex 任务时尽力通知自定义 MCP 服务，但不保证服务端操作会被撤销。
+AIbert 会在用户停止 Codex 任务时尽力通知自定义 MCP 服务，但不保证服务端操作会被撤销。
 收到 `turn/interrupt` 确认后，宿主只取消发出停止时该任务实例、该线程仍在进行的 App 外壳
 `tools/call`，通过现有 AbortSignal 和上游 `notifications/cancelled` 传递，不等待工具结果、
 不重放或重试；内置服务、其它线程和发现请求不受影响。没有可靠线程归属或停止未获确认时不猜测取消。
@@ -21,7 +21,7 @@ Codex 原生未必自行发送 MCP 取消；服务仍须限制长操作，并区
 
 ## 插件的交互页面
 
-具名页面与 Cindy 原生位置的增量见随包作者手册
+具名页面与 AIbert 原生位置的增量见随包作者手册
 [插件界面扩展](../apps/desktop/resources/system-skills/plugin-creator/references/plugin-host-ui.md)。
 `mcpApps.host` 引用同一个 MCP Apps 资源，复用原 Host/SDK/隔离/工具审批；
 支持真实全局/任务来源、原生入口、可选正文展示和按批准开放的宿主操作。
@@ -45,7 +45,7 @@ v3 顶层 `mcpApps.ui.resources[]` 声明作者指定的 `ui://` URI、包内静
 
 Main 为已批准页面能力的插件建立进程内 MCP 服务：`tools/list` 投影标准 `_meta.ui`，
 `resources/read` 返回 `text/html;profile=mcp-app` 和资源 `_meta.ui.csp`；AppConnection
-通过官方 SDK InMemoryTransport 连接。页面使用官方 App SDK 或标准 JSON-RPC，无需 Cindy API。
+通过官方 SDK InMemoryTransport 连接。页面使用官方 App SDK 或标准 JSON-RPC，无需 AIbert API。
 不读取 `mcp.json`，不启动额外 Node MCP 进程，也没有插件 MCP 专用的远程连接或认证。
 
 `ghost_call` 完成后，宿主将同一份输入和结果写入标准 App 卡片，模型结果剥掉根 `_meta`。
@@ -55,7 +55,7 @@ Main 为已批准页面能力的插件建立进程内 MCP 服务：`tools/list` 
 附件或 `save_dir` 过户凭据。页面工具结果不会再生成第二张 App 卡片。
 
 普通安装确认列出交互页面；新增资源、页面域名或工具的 app 访问权限需要确认。只改 HTML 内容不扩权；同一文件的 URI 改名不扩权，改名同时新增域名或 app 工具权限仍需确认。
-`mcpApps` 是 Cindy 的清单扩展，并非 MCP Apps 标准包格式。资源的 `file` 不透传到 `_meta.ui`；`domain` / `permissions` 校验并保留，但一期不授予相应浏览器能力或指定源。未知 `mcpApps` 扩展保留为数据。
+`mcpApps` 是 AIbert 的清单扩展，并非 MCP Apps 标准包格式。资源的 `file` 不透传到 `_meta.ui`；`domain` / `permissions` 校验并保留，但一期不授予相应浏览器能力或指定源。未知 `mcpApps` 扩展保留为数据。
 服务端 `defaultInstall` 下发的插件，交互页面能力随下发方静默授予：首次默认安装、组织默认接管、
 同源静默更新以及仍具默认资格的恢复都随真实包批准写入 `uiCapabilityApproved`，不另询问、不出待确认提示条。
 旧 Host 安装缺该事实时，Main 依据当前默认资格、来源账本、owner、实例与 revision，复用市场更新事务
@@ -67,7 +67,7 @@ CSP 域名不得超出 `network.hosts`。旧 Host 保留 v3 顶层未知 `mcpApp
 依赖旧 Host 隐藏工具。停用、卸载、更新、账号切换与睡眠撤销页面；晚到的调用结果不再交付。
 
 卡片由宿主显示插件名；仅第三方来源、本地安装、来源未知追加提醒色标签。来源来自宿主的安装记录，
-不是插件自报名称或签名等级；Cindy 官方、组织市场与公开插件市场不追加标签。旧卡片缺来源时只显示插件名。
+不是插件自报名称或签名等级；AIbert 官方、组织市场与公开插件市场不追加标签。旧卡片缺来源时只显示插件名。
 非插件 MCP 卡片显示用户在设置中起的服务名与「自定义 MCP」，名称来自 Host 配置快照，
 不使用工具名、服务自报名称或 ID；改名不追改旧卡片。没有名称记录的旧卡片保留工具标题/工具名与该标签。
 公开历史只保留这项展示名，组织插件的来源只保留 kind、不发送 namespace；不改变详情和安装确认中的来源信息。
@@ -126,7 +126,7 @@ CSP 域名不得超出 `network.hosts`。旧 Host 保留 v3 顶层未知 `mcpApp
 
 卡片中的完整工具结果以 1 MiB 持久化预算为界；超限处理见下文「接入」。
 
-| 官方协议项                | Cindy 行为                                                                                                                                         | 验证                             |
+| 官方协议项                | AIbert 行为                                                                                                                                         | 验证                             |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Client extension / MIME   | 声明 `io.modelcontextprotocol/ui` 与 `text/html;profile=mcp-app`                                                                                   | HTTP、SSE 官方 SDK 互操作        |
 | 工具发现                  | 解析 `_meta.ui.resourceUri`，兼容 `ui/resourceUri`；读取 `ui://` 资源                                                                              | metadata / URI 单测              |
@@ -206,31 +206,31 @@ iOS 另保留显式顶层请求拦截；可信 proxy 同时检查实际 `event.o
 
 ### 配置自定义 MCP 服务器
 
-在 Cindy 桌面端打开「设置 → 工具 → 外部工具」，选择「添加 MCP 服务器」。填写显示名称、
+在 AIbert 桌面端打开「设置 → 工具 → 外部工具」，选择「添加 MCP 服务器」。填写显示名称、
 传输类型（Streamable HTTP 或 SSE）和端点 URL，例如 `https://mcp.example.org/mcp`。
 需要认证时，在表单中填写 Bearer token 或服务要求的请求头。只有本地命令和参数的
-stdio 服务无法在这里启动，需要服务方先提供 Cindy 桌面端能访问的 HTTP 或 SSE 端点。
+stdio 服务无法在这里启动，需要服务方先提供 AIbert 桌面端能访问的 HTTP 或 SSE 端点。
 
-也可以在本机桌面任务里请 Cindy 添加服务。助手用 `request_mcp_setup` 打开同一张表单，
+也可以在本机桌面任务里请 AIbert 添加服务。助手用 `request_mcp_setup` 打开同一张表单，
 可预填名称、公开 URL 和传输类型。用户在表单内输入凭证并保存；取消会结束此次添加。
 远程任务或手机上无法打开此表单时，请在运行任务的桌面端设置中添加。
 
 ### 外部配置管理工具能写到哪里？
 
-Cindy 当前没有供 magpie 等外部工具管理自定义 MCP 列表的全局 `mcp.json`、CLI 或公开本地 API。
-写入 Claude Code、Codex 或 Pi 的原生配置文件也不会更新 Cindy 设置中的列表。例如，本机 Claude Code
-任务可使用原生连接；Cindy 读取这些配置来识别重复连接，用户可在设置中选择保留的来源。
+AIbert 当前没有供 magpie 等外部工具管理自定义 MCP 列表的全局 `mcp.json`、CLI 或公开本地 API。
+写入 Claude Code、Codex 或 Pi 的原生配置文件也不会更新 AIbert 设置中的列表。例如，本机 Claude Code
+任务可使用原生连接；AIbert 读取这些配置来识别重复连接，用户可在设置中选择保留的来源。
 
 外部工具可向用户
 展示服务名称、公开端点和传输类型，引导用户在上述表单中保存。请勿把凭证放进示例 URL 或聊天消息。
 
 桌面端将服务列表保存在当前账号的本地数据库中。Bearer token 单独保存在安全存储中，
 非空自定义请求头经 Electron `safeStorage` 加密后随配置入库。数据库属于应用内部存储，
-直接修改数据库或复制凭证文件均不属于受支持的配置方式。换电脑时可使用 Cindy 的
+直接修改数据库或复制凭证文件均不属于受支持的配置方式。换电脑时可使用 AIbert 的
 [新设备配置迁移](product-rules/new-device-setup-migration.md)。请求头的保存方式详见[自定义 MCP 请求头](dev-rules/credentials-and-local-storage.md#自定义-mcp-请求头)。
 
 保存后，桌面端刷新 Claude Code、Codex 和 Pi 的工具列表；新建或重启的普通 Agent 会话使用更新后的配置。
-伙伴在本对话的配置表单中添加工具后，下一条消息就可以使用。三个引擎通过 Cindy 的 MCP Apps Host
+伙伴在本对话的配置表单中添加工具后，下一条消息就可以使用。三个引擎通过 AIbert 的 MCP Apps Host
 调用服务，凭证不会传给页面。普通 MCP 可直接提供文本工具；支持 Apps 的工具还可生成独立卡片，历史卡片可重新连接。
 
 App 发起的 `tools/call` 在 Host 到 MCP server 这一段有 30 分钟总时限；服务端进度不会
@@ -350,7 +350,7 @@ pnpm.cmd --filter desktop mcp-apps:mock --raw
 ```
 
 同样输出随机 loopback HTTP/SSE 地址；添加为普通自定义 MCP 后调用 `open_metrics`。
-看板的 View 只使用标准 JSON-RPC/postMessage，不依赖 Cindy API 或官方 View SDK；
+看板的 View 只使用标准 JSON-RPC/postMessage，不依赖 AIbert API 或官方 View SDK；
 服务器使用普通 MCP SDK 的低层 handler，不使用 MCP Apps 注册 helper。
 它与申请表复用同一生产 Host，覆盖分页发现、blob HTML、resources/list metadata、
 App-only 刷新、完整工具结果、模型上下文、消息、显示模式和尺寸通知。
@@ -384,8 +384,8 @@ pnpm.cmd check:i18n-glossary
 Electron 检查启动独立隐藏测试窗口与唯一临时 profile，加载生产 Host/proxy 和两个 App，
 验证预填、修改、创建/刷新、Light/Dark、跨 origin、无 preload、声明的 connect/resource/frame/baseUri
 域可用、未声明域无网络请求、导航阻断、销毁和 owner 切换。测试结束关闭自身进程并清理
-唯一临时目录，不启动、重启或修改当前 Cindy。
-这是独立页面沙箱集成证据，不等同于完整 Cindy 卡片的 Light/Dark 实机目检；Mobile 真机
+唯一临时目录，不启动、重启或修改当前 AIbert。
+这是独立页面沙箱集成证据，不等同于完整 AIbert 卡片的 Light/Dark 实机目检；Mobile 真机
 与真实 SSH 主机仍需验收。
 
 

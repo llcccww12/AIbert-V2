@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { GLM_API_BASE, GLM_REALTIME_FLASH, hasGlmFlashDiscovery, isGlmPresetRoute } from '../../shared/glmRealtimeDiscovery.js';
 import { realtimeSocketUrl, realtimeHeaders } from './realtimeProtocol.js';
 import {
@@ -95,10 +96,10 @@ function bindings(deps: SpeechCatalogDeps, selection?: RealtimeRoute) {
       // tiers directly whenever Gateway access is active and neither Cindy AI nor
       // the alias is disabled.
       if (!deps.disabled('xd', CINDY_REALTIME_MODEL_ID)) {
-        addGatewayBinding(CINDY_REALTIME_MODEL_ID, 'Cindy Realtime', true);
+        addGatewayBinding(CINDY_REALTIME_MODEL_ID, `${BRAND_NAME} Realtime`, true);
       }
       if (!deps.disabled('xd', CINDY_REALTIME_PRO_MODEL_ID)) {
-        addGatewayBinding(CINDY_REALTIME_PRO_MODEL_ID, 'Cindy Realtime Pro', true);
+        addGatewayBinding(CINDY_REALTIME_PRO_MODEL_ID, `${BRAND_NAME} Realtime Pro`, true);
       }
       for (const media of provider.audioModels ?? []) {
         if (

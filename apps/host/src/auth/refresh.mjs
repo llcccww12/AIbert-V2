@@ -1,9 +1,9 @@
 /**
- * Renew the adopted Cindy account session from the Host.
+ * Renew the adopted AIbert account session from the Host.
  *
  * The one renewal of the account session the Host has; every caller in main.ts (the renewal timer,
  * the server API's 401 retry, Device Link's auth failure, the first startup, /api/auth/refresh)
- * goes through it. It is the one shared credential the Host writes while a Cindy desktop app
+ * goes through it. It is the one shared credential the Host writes while an AIbert desktop app
  * running on its own uses the profile (coexistence row, C): the Host would sign itself out
  * otherwise. So it renews as the desktop's runtime refresh does (authManager.ts refresh() and
  * commitDesktopRefreshCredentials), and the two processes can renew one login in turn:
@@ -13,7 +13,7 @@
  * 2. After the request, before judging a failure, the v1 record is read again; when it no longer
  *    holds a token this renewal had rejected, the failure is another session's and is dropped.
  *    Host difference: the desktop compares only the last token tried. A Host login leaves an older
- *    token of the same account in the vault (`cindy-host login` writes only the v1 record); when
+ *    token of the same account in the vault (`aibert-host login` writes only the v1 record); when
  *    the v1 token is rejected and that older one is tried last, the v1 record still holds a
  *    rejected token, and the failure is definitive instead of being retried for ever.
  * 3. Only a definitive failure while the record still holds that token signs out (the caller does,
@@ -24,7 +24,7 @@
  *    (with this login's Host device binding) and the legacy bare token when it exists. A renewal
  *    that no longer holds its token writes no v1 record.
  *    Host difference: the v1 record is also kept when it still held the token although the vault
- *    names no or another active account (`cindy-host login` writes only the v1 record).
+ *    names no or another active account (`aibert-host login` writes only the v1 record).
  * 5. A record that exists but cannot be read now is a transient failure; only a missing one
  *    ends the session.
  * The access token stays in memory only.
@@ -56,7 +56,7 @@ export const HOST_REFRESH_REPLACEMENT_RECHECK_DELAYS_MS = Object.freeze([250, 10
 /** The stored session is gone: the session ends (step 5). */
 export class HostSessionMissingError extends Error {
   constructor() {
-    super('no stored Cindy session to refresh');
+    super('no stored AIbert session to refresh');
     this.name = 'HostSessionMissingError';
   }
 }
@@ -231,10 +231,10 @@ function mirrorLegacyResourceRefreshToken(store, refreshToken, realm, buildRegio
 export async function refreshHostSession(deps) {
   let raw;
   try { raw = deps.store.read(AUTH_SESSION_KEY); }
-  catch { throw new HostRefreshDeferredError('the stored Cindy session cannot be read now'); }
+  catch { throw new HostRefreshDeferredError('the stored AIbert session cannot be read now'); }
   if (raw === null) throw new HostSessionMissingError();
   const record = parseAuthSessionRecord(raw);
-  if (!record) throw new HostRefreshDeferredError('the stored Cindy session cannot be read now');
+  if (!record) throw new HostRefreshDeferredError('the stored AIbert session cannot be read now');
   const deviceId = readSessionDeviceId(raw);
   const { realm } = record;
 

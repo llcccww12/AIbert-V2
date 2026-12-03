@@ -9,5 +9,5 @@ import { stripAnthropicEnvPreservingImportDirectory } from '../../desktop/src/ma
 // gone before any engine, MCP bridge or plugin worker can copy process.env.
 const stripped = stripAnthropicEnvPreservingImportDirectory(stripSensitiveAnthropicEnv);
 if (stripped.length > 0) {
-  stderr.write(`[cindy] stripped user-level Anthropic env: ${stripped.join(', ')}\n`);
+  stderr.write(`[aibert] stripped user-level Anthropic env: ${stripped.join(', ')}\n`);
 }

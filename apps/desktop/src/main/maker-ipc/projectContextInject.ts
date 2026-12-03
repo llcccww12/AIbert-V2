@@ -19,11 +19,10 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 
 import { createLogger } from '../logger.js';
-import { migrateLegacyXdmakerDir } from '../utils/legacyXdmakerMigration.js';
+import { migrateProjectMetadata } from '../utils/legacyXdmakerMigration.js';
 
 const log = createLogger('project-context-inject');
 
-const LEGACY_TOC_PROMPT_PATH = '.cindy/project-knowledge/TOC.md';
 const TOC_PROMPT_PATH = '.aibert/project-knowledge/TOC.md';
 
 const CACHE_TTL_MS = 5_000;
@@ -62,22 +61,17 @@ export async function tryInjectProjectContext(workingDir: string): Promise<Injec
 }
 
 async function readToc(workingDir: string): Promise<InjectResult> {
-  const migration = await migrateLegacyXdmakerDir(workingDir);
+  const migration = await migrateProjectMetadata(workingDir);
   if (!migration.complete) return { injected: false, reason: 'migration-incomplete' };
-  let promptPath = TOC_PROMPT_PATH;
-  let raw = await fs.readFile(path.join(workingDir, promptPath), 'utf8').catch(() => undefined);
-  if (raw === undefined) {
-    promptPath = LEGACY_TOC_PROMPT_PATH;
-    raw = await fs.readFile(path.join(workingDir, promptPath), 'utf8').catch(() => undefined);
-    if (raw === undefined) return { injected: false, reason: 'no-toc-file' };
-  }
+  const raw = await fs.readFile(path.join(workingDir, TOC_PROMPT_PATH), 'utf8').catch(() => undefined);
+  if (raw === undefined) return { injected: false, reason: 'no-toc-file' };
   if (!raw.trim()) {
     return { injected: false, reason: 'empty-toc-file' };
   }
 
   const content = [
     '<project-context-toc>',
-    `Project Knowledge is available at ${promptPath}.`,
+    `Project Knowledge is available at ${TOC_PROMPT_PATH}.`,
     'When project or module knowledge is relevant, read that file and follow its links on demand.',
     '</project-context-toc>',
   ].join('\n');

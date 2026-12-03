@@ -92,7 +92,7 @@ export async function stopHostSystemProxySettings(): Promise<void> {
   await chromiumHelper?.close();
 }
 
-/** How this Host finds its outbound proxy, for `cindy-host status` (never a proxy address or a setting). */
+/** How this Host finds its outbound proxy, for `aibert-host status` (never a proxy address or a setting). */
 export function describeHostOutboundProxy(): {
   environmentVariables: boolean;
   systemSettings: 'static-and-chromium-helper' | 'chromium-helper' | 'not-read';
@@ -106,7 +106,7 @@ export function describeHostOutboundProxy(): {
   };
 }
 
-/** The `cindy-host status` line for a running Host's describeHostOutboundProxy(). */
+/** The `aibert-host status` line for a running Host's describeHostOutboundProxy(). */
 export function describeOutboundProxyLine(value: unknown): string {
   const state = value as Partial<ReturnType<typeof describeHostOutboundProxy>> | null;
   const environment = state?.environmentVariables ? 'proxy environment variables (used first)' : 'no proxy environment variables';

@@ -1,6 +1,6 @@
 # 客户端端点清单
 
-Desktop 与 Mobile 共用端点清单。源码、随包文件和线上 CDN 是不同层，更新源码不等于线上已经生效。
+Desktop 与 Mobile 共用端点清单格式。仓内 CN 和 Global 模板只声明 schema 版本，默认关闭未配置的服务。AIbert 私有 Desktop 在登录时使用用户选择的私有服务器，由服务端提供账号、企业目录与插件。独立 Host 通过 `AIBERT_HOST_ENDPOINT_DIR` 选择包含 `endpoint.json` 和 `endpoint.global.json` 的目录，构建和运行均支持该设置。真实服务 URL 由部署方提供。
 
 | 环境 | 源文件 | 默认开发启动 | 线上清单 |
 | --- | --- | --- | --- |
@@ -8,7 +8,9 @@ Desktop 与 Mobile 共用端点清单。源码、随包文件和线上 CDN 是�
 | cn | `config/endpoint.json` | `pnpm restart:desktop:remote --region=cn` | 该文件中 `cdnBaseUrl` 下的 `endpoint.json` |
 | global | `config/endpoint.global.json` | `pnpm restart:desktop:remote --region=global` | 该文件中 `cdnBaseUrl` 下的 `endpoint.json` |
 
-普通开发启动读取所选环境的本地文件；正式安装包在启动时优先读取线上清单。开发启动添加 `--endpoints-cdn` 可验证线上链路。线上清单是完整快照，不会逐字段与包内文件合并；漏掉可选字段时对应能力会关闭。
+使用共享端点清单的开发构建读取所选环境的本地文件，支持通过 `--endpoints-file` 指定。启用 CDN 分发时应提供 HTTPS `cdnBaseUrl`，开发启动可添加 `--endpoints-cdn` 验证线上链路。线上清单是完整快照。漏掉可选字段时对应能力会关闭。
+
+Mobile 的本地构建可使用空端点模板。需要配置服务或发布时，通过 `AIBERT_MOBILE_ENDPOINT_DIR` 选择部署清单目录，目录内沿用上表中的区域文件名。需要构建时强制验证主区域的 HTTPS CDN 地址，可以设置 `AIBERT_MOBILE_REQUIRE_ENDPOINT_CDN=1`。未配置对端区域时只使用当前区域。
 
 ## dev 的两种用途
 
@@ -25,7 +27,7 @@ Desktop 与 Mobile 共用端点清单。源码、随包文件和线上 CDN 是�
 
 ## 官方 Discord
 
-`discordHookWsUrl` 开放官方 Discord 入口（与个人 Discord bot 无关）。服务寄宿在 telegram-hook-server 的 `/discord` 路径，只在海外部署一套，cn 与 global 两个正式清单都填 `wss://telegram-hook.cindy.app/discord`。地址缺省或为空时不显示入口；已开启的用户保留卡片并显示地址未配置，以便关闭。服务端开关 `DISCORD_ENABLED` 关闭时 `/discord` 返回 404，客户端只显示连接失败，不影响其它渠道。dev 默认留空（Discord 在中国大陆不可达，联调在可访问 Discord 的本地环境进行）。按服务端文档的顺序，确认服务端 `/healthz` 的 `discordGateway` 为 `ready` 后再发布填好该字段的线上清单。
+`discordHookWsUrl` 开放官方 Discord 入口（与个人 Discord bot 无关）。服务寄宿在 telegram-hook-server 的 `/discord` 路径，只在海外部署一套，按各环境实际部署填写 `wss:` 地址。地址缺省或为空时不显示入口；已开启的用户保留卡片并显示地址未配置，以便关闭。服务端开关 `DISCORD_ENABLED` 关闭时 `/discord` 返回 404，客户端只显示连接失败，不影响其它渠道。dev 默认留空（Discord 在中国大陆不可达，联调在可访问 Discord 的本地环境进行）。按服务端文档的顺序，确认服务端 `/healthz` 的 `discordGateway` 为 `ready` 后再发布填好该字段的线上清单。
 
 ## 云实例
 

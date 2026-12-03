@@ -525,7 +525,7 @@ test('enterprise login uses the discovered realm once and respects an explicit r
   });
 });
 
-test('25b: cindy-host login publishes the owner that serve then reads as stable, and sweeps the previous account', async (t) => {
+test('25b: aibert-host login publishes the owner that serve then reads as stable, and sweeps the previous account', async (t) => {
   const { root, home, profile, observer, boundary } = await skillBoundaryProfile(t);
   const auth = await fakeLoginAuth();
   try {
@@ -573,9 +573,9 @@ test('25b: login refuses while a desktop uses the profile, or the scan cannot te
   const auth = await fakeLoginAuth();
   try {
     const { login, records } = await loginEnvironment(t, root, profile, auth.port);
-    await assert.rejects(login({ scanDesktops: async () => [4242] }), /Quit the Cindy desktop app that is using this profile/);
+    await assert.rejects(login({ scanDesktops: async () => [4242] }), /Quit the AIbert desktop app that is using this profile/);
     await assert.rejects(login({ scanDesktops: async () => { throw Object.assign(new Error('EACCES: registry'), { code: 'EACCES' }); } }),
-      /Cannot tell whether the Cindy desktop app is using this profile \(EACCES: registry\)/);
+      /Cannot tell whether the AIbert desktop app is using this profile \(EACCES: registry\)/);
     assert.equal(records.size, 0);
     assert.deepEqual(auth.hits, []);
     assert.equal(fs.existsSync(boundary.__testing.filePath()), false);
@@ -594,8 +594,8 @@ test('25b: a running serve admits a first login and the same account, and refuse
     await login({ readStatus: async () => ({ running: true, runtime: { state: 'uninitialized', owner: null } }) }, (line) => printed.push(line));
     assert.equal(observer.readSkillProjectionBoundaryStatus('member-a'), 'stable');
     // serve does not adopt the new session while running: the output says a restart is needed, and how.
-    assert.ok(printed.some((line) => line.includes('takes effect after Cindy Host restarts')
-      && line.includes('systemctl --user restart cindy-host') && line.includes('cindy-host stop')), printed.join('\n'));
+    assert.ok(printed.some((line) => line.includes('takes effect after AIbert Host restarts')
+      && line.includes('systemctl --user restart aibert-host') && line.includes('aibert-host stop')), printed.join('\n'));
     const quiet = [];
     await login({}, (line) => quiet.push(line));
     assert.equal(quiet.some((line) => line.includes('restarts')), false, 'no restart hint when serve is not running');
@@ -605,12 +605,12 @@ test('25b: a running serve admits a first login and the same account, and refuse
     auth.setMember('member-b');
     const before = records.get([...records.keys()][0]);
     await assert.rejects(login({ readStatus: async () => ({ running: true, runtime: { state: 'ready', owner: 'member-a' } }) }),
-      /Cindy Host is running another account/);
+      /AIbert Host is running another account/);
     assert.equal(records.get([...records.keys()][0]), before);
     assert.equal(auth.hits.filter((hit) => hit === '/api/auth/logout').length, 1);
     assert.equal(observer.readSkillProjectionBoundaryStatus('member-a'), 'stable');
     // An unresponsive serve is refused before anything else.
-    await assert.rejects(login({ readStatus: async () => ({ running: null }) }), /Cindy Host is not responding/);
+    await assert.rejects(login({ readStatus: async () => ({ running: null }) }), /AIbert Host is not responding/);
   } finally {
     await auth.close();
   }
@@ -735,14 +735,14 @@ test('25b: login re-checks right before committing, protects a running serve, an
     const { login, records } = await loginEnvironment(t, root, profile, auth.port);
     // A desktop appears while the browser step runs (the second scan sees it).
     let scans = 0;
-    await assert.rejects(login({ scanDesktops: async () => (scans++ === 0 ? [] : [4242]) }), /Quit the Cindy desktop app/);
+    await assert.rejects(login({ scanDesktops: async () => (scans++ === 0 ? [] : [4242]) }), /Quit the AIbert desktop app/);
     assert.equal(records.size, 0);
     assert.equal(fs.existsSync(boundary.__testing.filePath()), false);
     assert.equal(auth.hits.filter((hit) => hit === '/api/auth/logout').length, 1, 'the unsaved session is ended');
     // serve runs A, the boundary is not set yet: A signing in again is refused, A's links stay.
     const links = await plantOwnerSkillLinks(profile, home, 'member-a');
     await assert.rejects(login({ readStatus: async () => ({ running: true, runtime: { state: 'ready', owner: 'member-a' } }) }),
-      /Stop Cindy Host \(cindy-host stop\), run cindy-host login again/);
+      /Stop AIbert Host \(aibert-host stop\), run aibert-host login again/);
     assert.equal(linkExists(links.shared), true);
     assert.equal(records.size, 0);
     assert.equal(auth.hits.filter((hit) => hit === '/api/auth/logout').length, 2);

@@ -66,7 +66,7 @@ jobs:
       - name: Compare (changes this runner's system proxy settings, then restores them)
         working-directory: apps/host
         env:
-          CINDY_SYSTEM_PROXY_COMPARE: '1'
+          AIBERT_SYSTEM_PROXY_COMPARE: '1'
         run: node --import tsx --import ./src/loaders/register-raw.mjs scripts/macos-system-proxy-compare.mjs "$RUNNER_TEMP/system-proxy-compare"
       - name: Upload scutil samples and the report
         if: ${{ !cancelled() }}
@@ -104,7 +104,7 @@ jobs:
       - name: Compare (changes this runner's proxy settings, then restores them)
         working-directory: apps/host
         env:
-          CINDY_SYSTEM_PROXY_COMPARE: '1'
+          AIBERT_SYSTEM_PROXY_COMPARE: '1'
         run: node --import tsx --import ./src/loaders/register-raw.mjs scripts/windows-system-proxy-compare.mjs "$env:RUNNER_TEMP/system-proxy-compare"
       - name: Upload the report
         if: ${{ !cancelled() }}
@@ -118,5 +118,5 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-chromium-proxy-helper-diagnostics
-          path: ${{ runner.temp }}/cindy-proxy-helper-logs-*/
+          path: ${{ runner.temp }}/aibert-proxy-helper-logs-*/
           if-no-files-found: warn

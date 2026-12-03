@@ -487,7 +487,7 @@ export async function refreshXdGatewayModels(): Promise<void> {
   const minimumAttempt = modelsSyncAttempt + 1;
   const status = await ensureCredentialsReadyForModelsRefresh(getSync());
   if (status.state !== 'ok') {
-    throwIpcError('MODEL_ACCESS_FAILED', 'Cindy AI credentials are not ready.');
+    throwIpcError('MODEL_ACCESS_FAILED', 'AIbert AI credentials are not ready.');
   }
   const gen = authGeneration;
   // onStatusChange(ok) 已经 schedule；重复调用会复用同世代在途请求。若此时仍有

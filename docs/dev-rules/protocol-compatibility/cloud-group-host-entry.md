@@ -1,6 +1,6 @@
 # 云端群数据与控制入口（G1）
 
-云端 Cindy 在已验证的同账号 Device Link 上提供现有 `bot-groups` 远程资源集合的
+云端 AIbert 在已验证的同账号 Device Link 上提供现有 `bot-groups` 远程资源集合的
 manifest、list、get 和群管理动作。Chat Server 仍是群、成员和消息的真源；Host 从
 `/v1/me`、`/v1/actors`、群列表、快照及时间线读取。桌面与 Host 都使用
 `chatServerGroupCore.ts` 的身份刷新缓存、读取模型和群管理请求。两端分别注入 Chat Server 传输、本机身份和资料读取，由适配层提供已读回执、
@@ -12,7 +12,7 @@ manifest、list、get 和群管理动作。Chat Server 仍是群、成员和消�
 - 新控制端与 G1 Host：新的只读块 `bot-group-chat-read-only` 带
   `supportsGroupExecution: false`，时间线和群管理仍可用；发送框、快捷回复、
   分工和运行控件不出现。Host 拒绝发送、继续、停止，也拒绝个人列表移除和修改群里的
-  Cindy 开关。手机验证只读群详情后，用自己的 Chat Server 登录态按需读取可见附件。
+  AIbert 开关。手机验证只读群详情后，用自己的 Chat Server 登录态按需读取可见附件。
   话题分享从该群的授权消息读取原回复。回包只有附件引用，不含电脑路径或签名取件 URL。
 - 旧控制端与 G1 Host：没有声明只读块的控制端在 manifest 看不到该集合，
   list 返回空集合，get 和 invoke 返回 `UNSUPPORTED_CAPABILITY`。这样旧手机
@@ -54,7 +54,7 @@ Chat Server WebSocket，最多四个房间 scope。列表和各房间各有两�
 `Retry-After`；身份不匹配停止重连，待鉴权变化后再建立。
 只有列表中或正在看的群会因账号的已读变化刷新；相关通知在 150 毫秒内合并，至多 32 个
 群的定向变更，超过时合并成一次集合变更。手机再按原有 150 毫秒合并刷新打开的群。
-群 Cindy 发给特定请求人的电脑可用性提示在时间线和列表预览共用入口按请求人过滤。
+群 AIbert 发给特定请求人的电脑可用性提示在时间线和列表预览共用入口按请求人过滤。
 最坏一次冷列表为 10 次列表请求、200 次
 快照请求及一次 `/me`、一次 `/actors`；通常一页 N 个群为 1 + N + 2 次读，
 15 秒内重复列表为 0 次服务端读；单个群变化后列表刷新只重新读该群快照。

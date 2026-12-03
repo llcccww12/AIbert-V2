@@ -1,9 +1,9 @@
+import { aibertDevStateDir } from './state-dir.mjs';
 import { execFileSync } from 'node:child_process';
 import { createReadStream, createWriteStream } from 'node:fs';
 import {
   linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
@@ -83,7 +83,7 @@ const platformKey = process.argv[2] ?? currentPlatformKey();
 if (process.argv.length > 3 || !/^(darwin|win32)-(arm64|x64)$/.test(platformKey)) {
   throw new Error('用法 node scripts/aibert-dev/publish-agent-runtimes.mjs [darwin-arm64|darwin-x64|win32-x64|win32-arm64]');
 }
-const releases = resolve(tmpdir(), 'cindy-aibert-platform-dev', 'desktop-releases');
+const releases = resolve(aibertDevStateDir(), 'desktop-releases');
 const feed = join(releases, 'runtimes');
 const platformDir = join(feed, platformKey);
 for (const directory of [join(releases, '..'), releases, feed, platformDir]) {

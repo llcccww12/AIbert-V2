@@ -5,7 +5,7 @@ import { GhostCardForm } from '../../../src/renderer/components/chat/GhostCardFo
 import { MailHtmlPreview } from '../../../src/renderer/components/chat/MailHtmlPreview';
 import { MailConversationView } from '../../../src/renderer/features/right-sidebar/plugins/mail-preview/MailConversationView';
 import { useState } from 'react';
-import previewImage from '../../../resources/icon.png';
+import previewImage from '../../../resources/icon-albert.png';
 
 function MailAvatarsFixture() {
   const [opened, setOpened] = useState(false);

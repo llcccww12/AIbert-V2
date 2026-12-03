@@ -46,7 +46,7 @@ export async function createCredentialStore(options) {
     if (platform === 'linux') {
       const key = await (options.keyPromise
         ?? readLinuxKeyringSecret(options.keyringApplication).then(deriveLinuxOsCryptKey)
-      ).catch(() => { throw new SafeStorageUnavailableError('Unlock the system keyring before connecting Cindy Host.'); });
+      ).catch(() => { throw new SafeStorageUnavailableError('Unlock the system keyring before connecting AIbert Host.'); });
       codec = { encrypt: value => encryptOsCryptPayload(value, key), decrypt: value => decryptOsCryptPayload(value, key) };
     } else if (platform === 'darwin' || platform === 'win32') {
       codec = createNativeCredentialCodec(options);

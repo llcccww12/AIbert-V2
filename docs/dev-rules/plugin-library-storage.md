@@ -34,7 +34,7 @@
 | 管子协议类型（`library-request`） | `apps/desktop/src/shared/ghost.ts`（`GhostPipeLibraryRequest/Result`） |
 | 面板 `/library/` 投影 | `plugin-runtime/runtime/electronSandboxAdapter.ts`（`serveGhostLibraryFile`） |
 | 装配 / 生命周期挂点 / 设置面 IPC | `plugin-runtime/index.ts`（`getGhostLibrarySlot`、`relocateGhostLibraryTo`、`getGhostLibraryOverview`） |
-| 作者手册章节 | 内置 `cindy-plugin-creator/references/plugin-files-and-library.md` §4.10.1（兼容导出为 `FORGE_GUIDE`） |
+| 作者手册章节 | 内置 `plugin-creator/references/plugin-files-and-library.md` §4.10.1（兼容导出为 `FORGE_GUIDE`） |
 
 ## 落盘布局（owner-scoped，全部经 `ownerScopedUserDataPath`）
 
@@ -87,7 +87,7 @@ backups）对插件不可达——路径语法段首不许点，协议层天然�
    所以 Main 还会关掉该实例分区里仍开着的页面并等它们销毁。换完再关一次旧页、清掉
    该实例的 Electron 分区存储（内存分区，面板与后台共用，不清会把旧库的缓存写进新库），
    再重启运行时、让面板从磁盘重新挂上。清分区重试后仍失败，插件保持停止、作品库保持
-   拦截，提示用户重启 Cindy；Main 记下该实例，面板挂载、插件运行时与 Node 运行时启动
+   拦截，提示用户重启 AIbert；Main 记下该实例，面板挂载、插件运行时与 Node 运行时启动
    （含 /wake、重载、常驻拉起）都拒绝，直到应用重启。未完成的接回只在真正打开作品库的请求里续完（能力查询与
    资格不符的请求不触发）；报给界面的失败只用通用文案，原始错误留在 Main 日志。
    属于其他组织或仍在启用的记录不让出裸 id；裸 id 被启用中的安装（如本地版）占用时，

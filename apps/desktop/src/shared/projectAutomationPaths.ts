@@ -4,4 +4,5 @@
  * 以路径段数组表达，由消费方自行选择分隔符（main 用 path.join，renderer 按
  * workingDir 里出现的分隔符拼接）。
  */
-export const PROJECT_AUTOMATION_REL_SEGMENTS = ['.cindy', 'automations', 'schedules.json'] as const;
+export const PROJECT_METADATA_DIR = '.aibert';
+export const PROJECT_AUTOMATION_REL_SEGMENTS = [PROJECT_METADATA_DIR, 'automations', 'schedules.json'] as const;

@@ -18,7 +18,7 @@
 > `apps/desktop/src/main/maker-host/{attachmentPreservation,oversized-attachment-recovery,oversizedAttachmentRecoveryCore}.ts`、
 > `apps/desktop/src/main/remote-agent/attachmentPreservation.ts`
 
-本文治理 Desktop 中由 Cindy 管理副本的媒体字节。Electron 协议与进程安全另见
+本文治理 Desktop 中由 AIbert 管理副本的媒体字节。Electron 协议与进程安全另见
 [`electron-security-and-process-boundaries.md`](electron-security-and-process-boundaries.md)，
 数据库变更另见 [`database-and-migrations.md`](database-and-migrations.md)。
 
@@ -40,7 +40,7 @@
 
 ## 哪些内容进入媒体总仓
 
-- Cindy 需要拥有、缓存或持久化副本的图片、视频、音频和 3D 模型，统一进入
+- AIbert 需要拥有、缓存或持久化副本的图片、视频、音频和 3D 模型，统一进入
   `apps/desktop/src/main/local-media/` 管理的内容寻址仓。
 - 用户磁盘上的原始文件如果只需就地读取，可以继续走已有受控本地文件通道；不要仅为
   预览就复制一份。远程设备或 SSH 文件必须保留真实来源，不能把远程绝对路径当成本机路径。
@@ -138,7 +138,7 @@
   `renderer/assets/wallpapers/previews/` 中的三款 640×400 WebP 与 `thumbnails/` 中的静态缩略图；
   原始高清图和 MP4 保留为发布输入，不进入 Renderer 资源依赖图。
   清单中静态条目只有 `delivery` 与 `image`，顶层视频元数据仅用于带动态版的场景；
-  2026-10-17 起五张 Cindy 壁纸（悄悄话、夜色回眸、赤夜漫步、霓光侧影、棱镜碎光）增加 1920×1080 动态版，
+  2026-10-17 起五张 AIbert 壁纸（悄悄话、夜色回眸、赤夜漫步、霓光侧影、棱镜碎光）增加 1920×1080 动态版，
   窗边陪伴、未来工作室、梦境漫游从选择器下架（`RETIRED_WALLPAPER_IDS`），清单条目与 CDN 对象保留，
   已选用户的静态与动态照常可用，并在其设置中临时显示为选中项；
   静态条目不暴露动态选项、不下载视频。默认无壁纸和浏览设置列表不下载，
@@ -165,7 +165,7 @@
   `node scripts/prepare-wallpaper-previews.mjs` 从原始图片重建，该组三张图的总预算为 300 KiB。
   静态缩略图复用现有 `thumbnails/`，当前随包预览资源合计约 0.55 MiB。
   清单见 Desktop 的 `src/shared/wallpaper-video-manifest.json`。
-- 《Cindy MCP Apps 页面生成手册》（内置 Skill 的 `cindy-plugin-creator/references/examples/interactive-pages/PAGE-GENERATION.md`）
+- 《AIbert MCP Apps 页面生成手册》（内置 Skill 的 `plugin-creator/references/examples/interactive-pages/PAGE-GENERATION.md`）
   按「版本号 + 内容」寻址发布：对象名为 `mcp-apps/manual/<版本号>/<sha256>.md`，客户端用 `app.getVersion()`
   与内置手册的 sha256 拼 `{cdnBaseUrl}/mcp-apps/manual/<版本号>/<sha256>.md` 交给业务后端。版本号便于排查
   对应哪个客户端；sha256 保证同一版本号打出不同手册（重新出包、各区域从不同提交出包）时不会悄悄对错文件。
@@ -243,16 +243,16 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
   Host 用安全解析器核验为现存普通文件，沿用已有路径揭示权限，不因分析用途绕过审批。
   Auto 档沿用实时审批负责人：原生审批已审核受管 URL
   及“向 Agent 返回该媒体的本机绝对路径并写入任务记录”这一效果时，不因安全解析而再调
-  Cindy 复审；这里仍是同一受管资源，不是符号链接暴露出的新文件目标。由 Cindy 负责时，
+  AIbert 复审；这里仍是同一受管资源，不是符号链接暴露出的新文件目标。由 AIbert 负责时，
   对精确单文件路径和用户请求进行 AI 审阅。工具说明必须写明真实效果和当前权限流程，
-  不得以“之后一定弹确认卡”误导审批。Cindy 审阅 allow 可返回当前 Agent，block 返回原因，
+  不得以“之后一定弹确认卡”误导审批。AIbert 审阅 allow 可返回当前 Agent，block 返回原因，
   ask 或服务故障才使用 Host-owned 确认卡。本地活跃 Full Access 自动允许，
   其它档位仍须用户点击允许；远程任务不能借此自动取得控制端文件路径。
-  确认卡目前只在运行 Cindy 的电脑上可点，手机只显示「只能在电脑上处理」，飞书只收到文字提醒。
+  确认卡目前只在运行 AIbert 的电脑上可点，手机只显示「只能在电脑上处理」，飞书只收到文字提醒。
   无人确认的超时返回 `LOCAL_PATH_REVEAL_TIMEOUT`，与用户拒绝的 `LOCAL_PATH_REVEAL_DENIED`
   区分。超时后旧卡已撤下，所以提示要求 Agent 不要自动重试，而是等用户表示已在那台电脑旁后
   再重新调用、确认新弹出的卡，或换用不需要本机路径的办法。
-  路径进入会话记录，因此也可能同步到用户的配对设备。返回的是 Cindy Host 所在电脑的
+  路径进入会话记录，因此也可能同步到用户的配对设备。返回的是 AIbert Host 所在电脑的
   路径，不保证在 SSH 工作区可用；不新增跨主机复制或文件读取授权。手机与桌面远控仍
   通过任务所在电脑执行。向用户展示或交给插件时继续使用受管地址，不以本机路径替代。
   Agent 自报“用户已同意”不是授权证据，也不能借路径揭示给插件或远端开放文件读取。
@@ -263,7 +263,7 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
 
 ## 媒体调用说明与执行绑定
 
-- 图片、视频的公开调用说明从 Server 读取；除 Cindy AI（`xd`）只使用官方说明外，用户自带连接和
+- 图片、视频的公开调用说明从 Server 读取；除 AIbert AI（`xd`）只使用官方说明外，用户自带连接和
   内置媒体来源均可保存账号隔离的自定义 Guide。内置来源沿用原执行器和托管登录，覆盖调用说明与输入参数，
   不把图片适配器的输入说明当作可直发的 HTTP 协议，也不要求重新配置连接。原生媒体按 provider/model 保存，
   复用现有存储的规范化 target（`agent=pi`），与调用任务使用的 Harness 无关；自带 HTTP 连接仍按实际 runtime 隔离。
@@ -339,7 +339,7 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
   绑定中转站的域名及其子域名视作已确认结果来源（排除 IP、无点域名和 `.local`）。
   名单内的正常结果 URL 自动通过隔离下载读取，仅允许 GET，不携带生成接口凭证；
   名单外来源、HTTP、特殊端口、地址内登录信息、受限网络等权限要求通过
-  Cindy 普通 `permission` 交互确认。卡片只说明实际地址、原因和本次范围，不出现
+  AIbert 普通 `permission` 交互确认。卡片只说明实际地址、原因和本次范围，不出现
   Guide、“模型说明”等内部概念，不使用仅限本机的 `ghost_grant_confirm`。
 - 用户拒绝后结束本次下载，不自动重试或再次审批。网络失败由客户端最多自动尝试
   三次，同一次操作及其只读地址刷新复用已经批准的来源和权限；只有目标或所需权限
@@ -550,7 +550,7 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
   官方渠道的每张导入失败都要把原因（目录外、格式不支持、超限等）写入 main 日志；正文末尾的
   未送达提示按界面语言点名未发出的附件。渠道出站与桌面聊天展示一致，接受本机任意路径的普通
   图片，不限于工作目录与 scratchpad（2026-10-27 裁决：渠道发图与导入后再发本质相同，
-  不为此多走一步）；原则是 Cindy 聊天里能显示的图片就能发到 IM，群聊中由非主人触发的轮次同样适用，
+  不为此多走一步）；原则是 AIbert 聊天里能显示的图片就能发到 IM，群聊中由非主人触发的轮次同样适用，
   个人微信 `send_file_to_user` 的图片同此规则（按内容识别），普通文件仍限工作目录。
   网络／设备路径、非普通文件、超限与非图片仍拒绝，SVG 需 Agent 先转 PNG。
   当前会话所在渠道一律用回复里的图片引用发图：文本渠道收集为附件，飞书、Telegram、Discord
@@ -592,7 +592,7 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
   视频。只在会话视图已确认任务在本机执行时搜索（`ChatSessionFileContext` 的
   `localConfirmed`）：远程任务仍按拼接结果经远程媒体通道取件；设备归属可能晚于首次渲染
   才注入，归属未确认前同样不搜索。伙伴协作卡展开的子任务结果按子任务自己的归属判定（父任务
-  是本机不代表子任务是本机）；右栏 Cindy Make 页签按宿主给出的归属判定。没有命中 / 命中多个
+  是本机不代表子任务是本机）；右栏 AIbert Make 页签按宿主给出的归属判定。没有命中 / 命中多个
   不是最终结论（回复可能先引用产物、文件后写出）：新挂载、流式结束、窗口重新聚焦时重查，
   主进程同时跳过它对否定结论的 30 秒缓存；流式结束 / 聚焦时若有更早发出的查找还没回来，
   它回来仍未命中就再补查一次；流式结束随渲染方式切换而重挂载时，由新实例接上这一时机；
@@ -621,7 +621,7 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
 
 以下缺口在触及相关链路时必须一并修复，或在 PR 中保留明确的正式跟踪，不得静默丢弃：
 
-- 插件持久引用的 per-插件 字节配额只覆盖 **寄存**（`ghost-deposit`，cindy 槽
+- 插件持久引用的 per-插件 字节配额只覆盖 **寄存**（`ghost-deposit`，插件 SDK 槽
   `deposit_media`）：上限 `GHOST_CINDY_DEPOSIT_QUOTA_BYTES`，插件详情逐项展示该上限，
   释放口是 `release_media`，卸载插件时按 refKind 清理。**画廊（`ghost-gallery`：模型
   代办产物与 network `as:'media'` 下载）仍无字节配额、仍不随卸载回收** —— 这两条是
@@ -632,7 +632,7 @@ Windows 使用 CF_HDROP，macOS 使用文件 URL 剪贴板，视频／GIF 均按
 
 ## Review 清单
 
-1. Cindy 是否真的需要拥有该媒体副本？非媒体或就地读取是否误进总仓？
+1. AIbert 是否真的需要拥有该媒体副本？非媒体或就地读取是否误进总仓？
 2. 新字节是否通过统一入库，且类型、指纹和路径均由主机验证？
 3. blob、引用、缓存属性和业务删除是否表达同一生命周期？
 4. 是否直接删除共享文件，或新增了专用目录、store、协议和旧仓写入？

@@ -78,7 +78,7 @@ Ollama NVFP4；小规模功能套件得分不能冒充通用能力评测。仅�
 | 模型 / 来源 | 本轮处理与理由 |
 | --- | --- |
 | [DeepSeek V4.1 Flash / V4 Flash、GLM 5.3 / Flash、Kimi K3、MiniMax M3：Ollama 目录](https://ollama.com/library?sort=newest) | 对应官方条目标 cloud，不能当作可下载本地模型加入。此判断只限该通道，不意味着没有开放权重或社区运行时 |
-| [DeepSeek V4.1 Flash 社区 MLX](https://github.com/PipeNetwork/deepseek-v41-mlx) | 有独立实现，但需专用运行时/量化；没有验证其与 Cindy 托管 Ollama 的兼容性。本轮不引入新执行协议 |
+| [DeepSeek V4.1 Flash 社区 MLX](https://github.com/PipeNetwork/deepseek-v41-mlx) | 有独立实现，但需专用运行时/量化；没有验证其与 AIbert 托管 Ollama 的兼容性。本轮不引入新执行协议 |
 | [Inkling-Small MLX](https://huggingface.co/mlx-community/Inkling-Small-mlx-4bit) | 有 4-bit 转换及专用 loader，但模型卡峰值仍待测；没有核实官方 Ollama 本地标签。不把 Hugging Face MLX URL 填进 Ollama 下载目录 |
 | [Laguna XS 2.1](https://ollama.com/library/laguna-xs-2.1) | 官方仍提示 macOS/Metal 聊天可能空输出，保留在研究记录而不加入候选。不能把 raw generate 绕过当作正常工具调用已可用；该警告不自动推断到 S 2.1 |
 | [Ornith 1.5](https://ollama.com/library/ornith-1.5) | 包装存在，但没有补齐同机取代现有档位的优势；不恢复之前移出的推荐位 |

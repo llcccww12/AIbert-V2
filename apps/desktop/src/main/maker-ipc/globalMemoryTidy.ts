@@ -316,7 +316,7 @@ export async function evaluateGlobalMemoryTidyPlan(
       ? await input.countHumanMessages(bot.botId, messagesSince, input.now).catch(() => 0)
       : 0;
     const changedMemoryFiles = bot.memoryEnabled
-      ? await collectChangedFiles(memoryDir, '.cindy/memory', baseline, true).catch(() => [])
+      ? await collectChangedFiles(memoryDir, '.aibert/memory', baseline, true).catch(() => [])
       : [];
     const changedSkillFiles = await collectChangedFiles(
       path.join(bot.workspace, '.agents', 'skills'),
@@ -407,8 +407,8 @@ export function buildGlobalMemoryTidyPrompt(plan: GlobalMemoryTidyPlan): string 
     '- Only touch teammates listed under "Candidates" below. Never touch teammates whose memory switch is off (for them, only inspect skills if listed).',
     '- For each teammate with memory enabled:',
     '  1. Review recent conversations since its timestamp (only if new human messages > 0) and changed memory files; save only high-confidence, durable preferences, hard corrections, or active long-term decisions. Never save transcripts or one-off task logs.',
-    '  2. Merge obvious duplicates and remove clearly expired temporary facts in `.cindy/memory/`.',
-    '  3. Keep `.cindy/memory/MEMORY.md` concise (strictly under ~2 KB): core preferences, hard corrections/do-nots, and brief pointers to topic `.md` files. Leave detailed notes in separate `.md` files beside it.',
+    '  2. Merge obvious duplicates and remove clearly expired temporary facts in `.aibert/memory/`.',
+    '  3. Keep `.aibert/memory/MEMORY.md` concise (strictly under ~2 KB): core preferences, hard corrections/do-nots, and brief pointers to topic `.md` files. Leave detailed notes in separate `.md` files beside it.',
     '- For skills (`.agents/skills/` and global skills):',
     '  - Remove or trim only obvious duplicates of Cindy built-in capabilities or already-installed global skills.',
     '  - **Do NOT invent new skills** just because this pass ran.',

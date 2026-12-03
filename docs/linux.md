@@ -1,6 +1,28 @@
-# Linux installation and updates
+# AIbert Linux installation and updates
 
-## Supported installation routes
+## Install the private desktop release
+
+On Debian or Ubuntu, obtain the AIbert `.deb` and its SHA-256 from your
+organization’s download channel. Use the package for your processor architecture.
+Verify the SHA-256 using the digest from that channel, then install with apt.
+
+```sh
+sha256sum ./aibert-VERSION-amd64.deb
+sudo apt install ./aibert-VERSION-amd64.deb
+```
+
+Use `arm64` in the file name for the corresponding release. Open **AIbert** from
+the application menu. In-app updates require a build pointing to the organization’s
+update channel and a matching release manifest. See [desktop packaging and updates](../scripts/aibert-dev/README.md#桌面安装包与更新).
+
+## Legacy Linux managed installations
+
+The following notes describe the upstream managed installation layout, installer
+and legacy identifiers so that existing installations can be maintained. The
+private Linux download above uses the AIbert system package. For Arch, contact
+the administrator for a package and instructions supported by that deployment.
+
+### Supported legacy installation routes
 
 | Environment | Installation | How updates are applied |
 | --- | --- | --- |
@@ -34,7 +56,7 @@ sudo pacman -Syu --needed curl jq libarchive coreutils util-linux findutils proc
   gnome-keyring libsecret desktop-file-utils xdg-utils
 ```
 
-Cindy bundles its own Electron; installing Arch's `electron` package is not
+The legacy client bundles its own Electron; installing Arch's `electron` package is not
 required. Run from a normal logged-in desktop session with a working session
 D-Bus and an unlocked Secret Service keyring. Installing `gnome-keyring` does
 not itself unlock it: use your desktop's supported login/PAM integration.
@@ -47,51 +69,40 @@ backend and PipeWire installed and working. Omarchy normally configures these;
 this installer deliberately does not rewrite Hyprland, PAM or portal settings.
 See the [Electron safeStorage documentation](https://www.electronjs.org/docs/latest/api/safe-storage)
 for the backend model. KDE, GNOME, XFCE and other recognized desktops retain
-Electron's existing selection. Before app readiness, Cindy selects
+Electron's existing selection. Before app readiness, the legacy client selects
 `gnome-libsecret` for Hyprland, labwc, and a session with no desktop identity.
 Named desktops Chromium does not recognize, including sway and niri, keep
 Electron's selection. An empty identity otherwise falls back to `basic_text`,
 which a packaged build cannot use to save a login. Selecting libsecret does not
 install or unlock a keyring; if libsecret is missing, Chromium still falls back
-and Cindy refuses plaintext. Desktop identity uses the first non-empty value from
+and the legacy client refuses plaintext. Desktop identity uses the first non-empty value from
 `XDG_CURRENT_DESKTOP`, `XDG_SESSION_DESKTOP`, and `DESKTOP_SESSION`.
 An explicit `--password-store` always wins and survives an in-app update restart.
 
 ## Install on Arch / Omarchy
 
-After the website operator publishes the bootstrap at the addresses below, quit
-Cindy fully and run the command shown on your download page as your desktop user,
-**without sudo**. The command downloads the latest stable `.deb` automatically;
-you do not need to download a package or a second script yourself.
-
-For [cindy.app](https://cindy.app/download/):
+For an existing upstream managed install, use the [bootstrap source](../apps/desktop/resources/linux/install-omarchy.sh)
+from the trusted release that services that installation. Run the reviewed script
+as the desktop user after exiting the application.
 
 ```sh
-curl -fsSL https://hotfix.cindy.app/cindy/install-omarchy.sh | bash
+bash ./install-omarchy.sh --release-base-url "$AIBERT_LINUX_RELEASE_BASE_URL"
+bash ./install-omarchy.sh --region cn --release-base-url "$AIBERT_LINUX_RELEASE_BASE_URL"
 ```
 
-For the Mainland China download page:
-
-```sh
-curl -fsSL https://hotfix.cindy.com.cn/cindy/install-omarchy.sh | bash -s -- --region cn
-```
-
-Both websites serve the **same** [bootstrap source](../apps/desktop/resources/linux/install-omarchy.sh).
-The download page supplies its build's region; the script does not infer it from
-IP address or locale. No region argument means `global`. Despite its name,
-`install-omarchy.sh` also supports ordinary Arch. Ubuntu, Debian and Mint exit
-before downloading or changing anything: keep using the website's `.deb` with
-apt. pacman/AUR-owned Cindy installations must use their package manager.
+Set `AIBERT_LINUX_RELEASE_BASE_URL` to the trusted HTTPS release feed for the installed region, or pass the URL directly. The region defaults to `global`. The script also supports ordinary Arch. Ubuntu, Debian and Mint exit
+before downloading or changing anything. Use the system `.deb` there.
+A third-party package installed through pacman or AUR updates through that package manager.
 
 The bootstrap reads `manifest-linux-x64.json` or `manifest-linux-arm64.json` from
-the selected region's existing CDN on **every invocation**. It pins the version,
+the explicitly configured regional feed on **every invocation**. It pins the version,
 file, size and SHA-256 from that one response for the entire installation, checks
 the downloaded bytes, then checks the packaged build identity. It executes
 `install-user.sh` and `register-desktop.sh` taken from that verified `.deb`, never
 from Git HEAD. A newer release appearing during a download is picked up on the
-next run or by Cindy's normal in-app update. Beta/canary channels are not used.
+next run or by the legacy client’s normal in-app update. Beta/canary channels are not used.
 
-The menu entry and `cindy://` login links are registered automatically. Cindy is
+The menu entry and `cindy://` login links are registered automatically. The client is
 not launched automatically; open it from the menu or use the printed launcher.
 Missing dependencies produce a `pacman` command for you to run; the bootstrap
 does not install system packages or run sudo itself. A working, unlocked keyring
@@ -99,7 +110,7 @@ and desktop session remain prerequisites.
 
 Repeating the command upgrades the managed installation or repairs its launcher
 and desktop registration if that exact package is already active. It rejects
-a release older than the installed stable version. Keep Cindy closed until the
+a release older than the installed stable version. Keep the client closed until the
 command finishes. Only one bootstrap per prefix can run at a time; a concurrent
 command exits with a busy message and can be retried after the first finishes.
 The persistent sibling `PREFIX.bootstrap.lock` serializes the bootstrap from
@@ -122,10 +133,9 @@ region-specific userData directory; see the migration notes below.
 For other compatible glibc distributions, or to review and run the installer
 offline, the existing manual route remains available:
 
-1. Download the matching official Linux package from
-   [Cindy downloads](https://cindy.app/download/). Obtain its **trusted SHA-256**
-   from the release's metadata/update manifest; computing a new digest from an
-   untrusted download is not verification.
+1. Obtain the matching legacy Linux package and its **trusted SHA-256** from
+   the maintainer of that release. Check the digest against the trusted release
+   manifest before installing.
 2. Get [install-user.sh](../apps/desktop/resources/linux/install-user.sh) from the
    source revision associated with that release. Review it, then run it as your
    desktop user, **not with sudo**:
@@ -141,7 +151,7 @@ Replace the package name and digest. An optional fourth argument to
 refuses to overwrite an unmarked existing directory. Desktop integration needs
 a prefix without control characters, `=` or `%` (Desktop Entry restrictions).
 It creates a prefix-specific menu entry and **explicitly makes this installation
-the handler for Cindy login/share links**; other application files are untouched.
+the handler for legacy login/share links**; other application files are untouched.
 Both release regions share these schemes, so the last registered handler wins.
 Concurrent use of two release regions is not supported.
 The packaged app sets the same stable reverse-DNS desktop identity before
@@ -156,7 +166,7 @@ command belonging to a different installation.
 
 On Ubuntu / Debian, the official system `.deb` remains the recommended route.
 Using the manual user-directory layout on Ubuntu 24.04+ requires one-time
-administrator setup before Cindy can start or update cleanly:
+administrator setup before the client can start or update cleanly:
 
 1. **Allow Electron's user-namespace sandbox via AppArmor.** Ubuntu 24.04+ sets
    `kernel.apparmor_restrict_unprivileged_userns = 1` by default. System `.deb`
@@ -189,7 +199,7 @@ profile cindy-user "/home/<user>/.local/opt/cindy/releases/*/Cindy" flags=(uncon
 sudo apt install libarchive-tools desktop-file-utils xdg-utils
 ```
 
-3. **Uninstall any existing system `.deb` before migrating.** Quit Cindy fully
+3. **Uninstall any existing system `.deb` before migrating.** Quit the client fully
    and run `sudo apt remove cindy` before installing and registering the user
    layout. Keeping both installed causes dual-installation conflicts:
    - The application menu shows two launchers (`Cindy` from
@@ -213,11 +223,11 @@ update is also applied at the next launch. System `.deb` installs request
 pkexec authorization, so they only install when you choose to restart and the
 switch is not shown. An administrator can make a system `.deb` install
 unattended as well by letting polkit grant `org.freedesktop.policykit.exec`
-to the desktop user without a prompt (Cindy checks this with `pkcheck`); the
+to the desktop user without a prompt (the client checks this with `pkcheck`); the
 switch then appears and idle/startup installs proceed. Only do this where that
 user already has equivalent passwordless root, such as a single-user cloud
 desktop. Unknown/package-manager-owned layouts, and system `.deb`
-installs on a computer without `pkexec`, are rejected **before Cindy quits or
+installs on a computer without `pkexec`, are rejected **before the client quits or
 stops active work** with a guide prompt. The downloaded package remains
 available; switching to a managed user install (above; on Ubuntu 24.04+,
 complete the prerequisites above first) enables unattended updates.
@@ -238,7 +248,7 @@ cleared, re-encrypted or moved by the installer.
 
 For a previously hand-extracted or locally patched installation:
 
-1. Quit Cindy fully and back up its existing data using your normal backup
+1. Quit the client fully and back up its existing data using your normal backup
    procedure. Do not delete the old installation, profile, keyring or launchers.
 2. Install a compatible official release into a **new** prefix, for example
    `$HOME/.local/opt/cindy-managed`.
@@ -268,7 +278,7 @@ fixed forward release, or restore a matching data backup with maintainer help.
 Do not automatically launch `previous` after a successfully activated app has
 already opened its database.
 
-To uninstall, quit Cindy and remove only the chosen managed prefix and its
+To uninstall, quit the client and remove only the chosen managed prefix and its
 prefix-specific `com.xd.cindy.user.h*.desktop` entry (the registration command prints
 the exact filename). Remove any CLI symlink you added and re-register another
 installation if required. User data and the keyring live outside the prefix
@@ -311,11 +321,10 @@ their disk usage and retain a suitable backup before cleaning them.
   Debian system updates and native GNOME/KDE login checks. Synthetic packages
   are not a substitute for these release acceptance checks.
 
-## Website / OSS publication
+## Legacy updater publication reference
 
 1. Upload `apps/desktop/resources/linux/install-omarchy.sh`, with LF line endings
-   and no HTML wrapper, to `install-omarchy.sh` under **each** CDN's `/cindy`
-   directory. It must be publicly readable over HTTPS without authentication.
+   and no HTML wrapper, to `install-omarchy.sh` under each configured regional release base directory. It must be publicly readable over HTTPS without authentication.
    A private bucket is fine when the CDN provides public access. Serve it as
    plain text with revalidation or a short cache lifetime. Uploading this entry
    point does not require rebuilding the app; its prerequisite is a published
@@ -340,7 +349,6 @@ their disk usage and retain a suitable backup before cleaning them.
    Re-upload the bootstrap when the bootstrap itself changes. The installed
    app continues using the existing in-app update service and manifest format.
 
-The URLs above are publication targets, not a claim that the script is already
-online. Validate both commands on Arch / Omarchy after upload, including an
-existing installation. Publishing or changing website/OSS content is separate
-from checking this source into the client repository.
+Validate both commands on Arch / Omarchy after publishing, including on an
+existing legacy managed installation. Private system-package releases use the
+organization’s update distribution described in the AIbert packaging guide above.

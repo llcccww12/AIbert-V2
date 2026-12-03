@@ -94,7 +94,7 @@ describe('ProviderImportFileButton', () => {
     render(<ProviderImportFileButton onImported={vi.fn()} />);
     openGuide();
     const download = screen.getByRole('link', { name: 'settings.providers.import.downloadExample' }) as HTMLAnchorElement;
-    expect(download.download).toBe('cindy-provider-example.json');
+    expect(download.download).toBe('aibert-provider-example.json');
     const sample = JSON.parse(decodeURIComponent(download.href.split(',')[1]));
     expect(sample.kind).toBe('custom');
     expect(sample.endpoints[0].models[0]).toMatchObject({ group: 'custom:example', maxOutputTokens: 32000 });

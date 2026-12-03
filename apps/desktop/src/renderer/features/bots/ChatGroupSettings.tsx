@@ -5,8 +5,8 @@
  * 资料、本群资料、伙伴在本群的权限都是抽屉里的下一页（`groupSettingsPage`），返回仍落在
  * 原来的标签上。群身份与伙伴授权以服务端为准，项目文件夹和自动交接只存在这台电脑上。
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowUpRight, Camera, ChevronDown, Folder, Reply, SlidersHorizontal } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { ArrowUpRight, Camera, ChevronDown, Folder, FolderOpen, Reply, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -16,6 +16,7 @@ import { FormField } from '@/components/ui/form-field';
 import { Input, Textarea } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { ProfileEditDialog } from '@/components/settings/ProfileEditDialog';
@@ -42,6 +43,8 @@ import { chatGroupMembership, groupAssistantComputerOptions } from '@aibert/make
 import { BOT_GROUP_SETTINGS_PAGE_PARAM, BOT_GROUP_SETTINGS_PARAM, botGroupPathBasename } from './botGroupPresentation';
 
 const key = (name: string) => `bots.groupChat.server.settings.${name}`;
+const materialKey = (name: string) => `bots.groupChat.materials.${name}`;
+const ChatGroupMaterials = lazy(() => import('./ChatGroupMaterials').then(module => ({ default: module.ChatGroupMaterials })));
 /** Labels shared with the local group settings, so both read the same. */
 const shared = (name: string) => `bots.groupChat.settings.${name}`;
 const REPLY_MODE_LABELS = { all: shared('replyModeAll'), mentioned: shared('replyModeMentioned') } as const;
@@ -52,7 +55,7 @@ const COMPANION_PAGE = 'companion:';
 type GroupSwitch = 'allowMemberInvites' | 'allowMemberMentionAll' | 'assistantEnabled' | 'allowMentionAllBots';
 
 export type ChatGroupSettingsPage =
-  | { kind: 'manage' | 'edit' | 'profile' }
+  | { kind: 'manage' | 'edit' | 'profile' | 'materials' }
   | { kind: 'companion'; member: BotGroupMemberView };
 
 /**
@@ -64,6 +67,7 @@ export function resolveChatGroupSettingsPage(group: BotGroupSummary, value: stri
   const { self, manager } = chatGroupMembership(group);
   if (value === 'manage' || value === 'edit') return manager ? { kind: value } : null;
   if (value === 'profile') return self?.actorId ? { kind: 'profile' } : null;
+  if (value === 'materials') return self?.actorId && group.supportsProjectMaterials ? { kind: 'materials' } : null;
   if (!value.startsWith(COMPANION_PAGE)) return null;
   const actorId = value.slice(COMPANION_PAGE.length);
   const member = group.members.find(candidate => candidate.actorId === actorId && candidate.actorKind === 'bot' && candidate.isOwned === true && candidate.assistant !== true);
@@ -72,6 +76,7 @@ export function resolveChatGroupSettingsPage(group: BotGroupSummary, value: stri
 
 export function chatGroupSettingsPageTitle(page: ChatGroupSettingsPage, t: TFunction): string {
   if (page.kind === 'companion') return t(key('companionTitle'), { name: page.member.name });
+  if (page.kind === 'materials') return t(materialKey('title'));
   return t(key(page.kind === 'manage' ? 'manage' : page.kind === 'edit' ? 'editTitle' : 'myProfile'));
 }
 
@@ -318,7 +323,7 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
         </SettingsCard>
       </SettingsSection>}
       {/* Whether unaddressed messages wake anyone; independent of the order teammates answer in. */}
-      <SettingsSection title={t(key('replies'))}>
+      {group.projectChatTextOnly !== true && <SettingsSection title={t(key('replies'))}>
         <SettingsCard>
           {group.supportsGroupAssistant && <SettingsRow wrap title={t(key('assistant'))} hint={t(key('assistantHint'))}
             trailing={<Switch data-testid="bot-group-assistant" aria-label={t(key('assistant'))} checked={switchOn('assistantEnabled')}
@@ -339,9 +344,9 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
               options={(['auto', 'sequential'] as const).map(value => ({ value, label: t(SPEAKING_MODE_LABELS[value]) }))}
               onValueChange={value => void saveRules({ speakingMode: value as typeof speakingMode })} />} />}
         </SettingsCard>
-      </SettingsSection>
+      </SettingsSection>}
       {/* The group's project: a shared repository and this computer's folder. Replies and 分工 work in it (§7.5). */}
-      <SettingsSection title={t(key('project'))} caption={t(key('projectCaption'))}>
+      {group.projectChatTextOnly !== true && <SettingsSection title={t(key('project'))} caption={t(key('projectCaption'))}>
         <SettingsCard>
           {group.supportsGroupProject && <SettingsRow wrap title={t(key(group.supportsGroupProjectGit ? 'repository' : 'githubRepo'))} hint={t(key(group.supportsGroupProjectGit ? 'repositoryHint' : 'githubRepoHint'))}
             trailing={<RepositoryField repo={group.project ? groupRepositoryLabel(group.project) : ''} anyHost={group.supportsGroupProjectGit === true} busy={busy}
@@ -350,7 +355,7 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
             trailing={<ProjectFolder dir={group.projectDir} auto={group.projectDirAuto === true} busy={busy} onChoose={() => void chooseProjectDir()} onClear={() => void updateWorkSettings({ projectDir: null })} />} />
         </SettingsCard>
         {projectNotice && <div className="mt-2"><SettingsNotice>{projectNotice}</SettingsNotice></div>}
-      </SettingsSection>
+      </SettingsSection>}
       <SettingsSection caption={owner && group.supportsDissolve !== true ? t('bots.groupChat.lifecycle.unavailable') : undefined}>
         <SettingsCard>
           <SettingsRow title={t(key(group.archived ? 'unarchive' : 'archive'))} hint={t(key(group.archived ? 'unarchiveRowHint' : 'archiveRowHint'))} disabled={busy}
@@ -377,6 +382,10 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
       <Button variant="secondary" size="md" onClick={() => go(null)}>{t('bots.cancel')}</Button>
       <Button variant="cta" size="md" type="submit" form="chat-group-edit" disabled={busy || !editing.name.trim()}>{t(key('save'))}</Button>
     </>;
+  } else if (page?.kind === 'materials') {
+    body = <Suspense fallback={<Spinner size={16} />}>
+      <ChatGroupMaterials groupId={group.id} owner={me?.role === 'owner' && !group.archived} />
+    </Suspense>;
   } else if (page?.kind === 'profile' && me) {
     body = <>
       <div className="flex flex-col items-center pt-1 text-center">
@@ -434,6 +443,10 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
             {group.archived && !dissolved && <SettingsNotice>{t(key('archived'))}</SettingsNotice>}
             {soleOwner && !group.archived && !dissolved && <SettingsNotice>{t(key('soleOwnerHint'))}</SettingsNotice>}
             <About topic={shown.topic} description={shown.description} canEdit={manager} onEdit={() => go('edit')} />
+            {!dissolved && me?.actorId && group.supportsProjectMaterials && <SettingsCard>
+              <SettingsRow media lead={<SettingsRowIcon><FolderOpen size={16} aria-hidden /></SettingsRowIcon>}
+                title={t(materialKey('title'))} hint={t(materialKey('hint'))} chevron onClick={() => go('materials')} />
+            </SettingsCard>}
             {!dissolved && me?.actorId && <SettingsSection title={t(key('me'))}>
               <SettingsCard>
                 <SettingsRow media lead={<BotAvatar bot={me} size="sm" className="h-8 w-8" />} title={me.name} hint={t(key('profileHint'))} chevron onClick={() => go('profile')} />

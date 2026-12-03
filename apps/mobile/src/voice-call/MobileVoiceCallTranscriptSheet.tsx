@@ -81,9 +81,9 @@ export function MobileVoiceCallTranscriptSheet() {
     (snapshot.phase === 'error' && snapshot.error !== 'unsupported_native');
 
   const modelLabel =
-    snapshot.modelName === 'Cindy Realtime'
+    /^(?:AIbert|Cindy) Realtime$/.test(snapshot.modelName ?? '')
       ? t('message.voiceCall.settings.cindyStandard')
-      : snapshot.modelName === 'Cindy Realtime Pro'
+      : /^(?:AIbert|Cindy) Realtime Pro$/.test(snapshot.modelName ?? '')
         ? t('message.voiceCall.settings.cindyPro')
         : snapshot.modelName;
 

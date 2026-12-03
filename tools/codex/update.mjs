@@ -77,7 +77,7 @@ const PLATFORMS = [
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 function ghHeaders() {
-  const headers = { 'User-Agent': 'cindy-codex-update' };
+  const headers = { 'User-Agent': 'aibert-codex-update' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   return headers;
 }

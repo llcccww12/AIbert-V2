@@ -43,7 +43,7 @@ export function isAppControlDenied(value: unknown): boolean {
 }
 
 export const APP_CONTROL_DENIED_HINT =
-  "macOS refused CuaDriver accessibility access to this app (kAXErrorAPIDisabled). Call check_permissions once. If accessibility is missing, ask the person to turn it on in Cindy's Computer Use settings. If it is granted, the person has probably allowed CuaDriver to control only selected apps (macOS 27.3 and later: System Settings > Privacy & Security > System & App Protection Override > CuaDriver). If this app is set to Ask First, macOS has just shown its own prompt on this Mac; once the person allows it, the same read works. Otherwise tell them which app needs to be allowed, or continue in an app that is already allowed. Do not retry the same call in a loop, and do not work around it with shell input or by silently switching to another app.";
+  "macOS refused CuaDriver accessibility access to this app (kAXErrorAPIDisabled). Call check_permissions once. If accessibility is missing, ask the person to turn it on in AIbert's Computer Use settings. If it is granted, the person has probably allowed CuaDriver to control only selected apps (macOS 27.3 and later: System Settings > Privacy & Security > System & App Protection Override > CuaDriver). If this app is set to Ask First, macOS has just shown its own prompt on this Mac; once the person allows it, the same read works. Otherwise tell them which app needs to be allowed, or continue in an app that is already allowed. Do not retry the same call in a loop, and do not work around it with shell input or by silently switching to another app.";
 
 /** A single best-effort read with its own deadline; failures never replace the primary result. */
 export async function readForRecovery(

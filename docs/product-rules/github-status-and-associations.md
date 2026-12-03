@@ -32,7 +32,7 @@ PR 选择器只能是完整 GitHub PR URL，或 `{repo:"owner/repo",number:123}`
 ## 缓存与完整性
 
 - `PrStatusService` 是界面、摘要、工具和脚本共用的汇总缓存；通常有效期 60 秒，同一 PR 的并发请求合并。已订阅 GitHub App、完成补查且通知通道健康的 PR 可复用成功汇总 5 分钟；事件与显式刷新立即复核。主进程在写入缓存和广播前重新校验账号范围，且仅在非账号切换边界内通过 `git-context:pr-status-changed` 附带 `DataOwnerPushStamp` 广播去除 `metadata` 的可见状态变化（按内容摘要去重）；渲染层 `PrRefsContext` 核对当前账号代次后原地更新本机会话，不跨 device-link 污染远程会话，不新增渲染层 IPC 拉取，且通过推送序号防止在途多批查询的旧结果回写覆盖更新推送；UI 保留原前台 90 秒刷新作为兜底，工具不注册后台计时器。
-- GitHub transport 按当前 Cindy 账号、数据库代次和 GitHub token 身份隔离；共享在途请求、条件请求和身份级限流退避。显式刷新可以加入已发出的同一请求。
+- GitHub transport 按当前 AIbert 账号、数据库代次和 GitHub token 身份隔离；共享在途请求、条件请求和身份级限流退避。显式刷新可以加入已发出的同一请求。
 - 详情正常缓存 60 秒，分支规则按仓库和目标分支缓存 5 分钟。REST 支持 ETag/304；普通变化观察把线程、评论、评审、检查首批合为一条 GraphQL，继续读取所有外层与线程评论分页。达到分页预算时返回 partial。
 - 显式刷新变化观察时，四类详情复用本次刚刷新的合并首批，后续分页仍强制刷新；独立详情刷新不能复用此前观察的旧首批。
 - CI 的 GraphQL head 必须与 REST head 一致，否则 checks 为 null。未知不能当作零或通过；无检查、全跳过和通过分别保留。CI 全绿不表示审核、冲突、保护规则都允许合并。
@@ -90,7 +90,7 @@ PR 选择器只能是完整 GitHub PR URL，或 `{repo:"owner/repo",number:123}`
   且任务没在运行、确认没绑定活跃自动化、手机输入框没有草稿、worktree 确认干净、用户没回到这个任务，才静默归档，并在底部提示可撤销；
   任一项查不到都保留任务。协议细节见 `protocol-compatibility.md`。
 - **从对话里引导登录**：任务对声明 `gh-cli` 凭证的插件调用 `connect_account` 时，本机 GitHub 登录可用（gh 或插件保存的
-  备用 Token）就回报 ready；不可用或明确要求重新连接时，在用户正看着的窗口（否则主窗口）打开 Cindy 自己的 GitHub
+  备用 Token）就回报 ready；不可用或明确要求重新连接时，在用户正看着的窗口（否则主窗口）打开 AIbert 自己的 GitHub
   登录框，返回 `GITHUB_SIGN_IN_REQUIRED`，不在对话里索要凭证，不夺焦点。
 
 ## 远程和兼容性
@@ -135,7 +135,7 @@ stdout 不写日志，不返回客户端。
 未解决数为 resolvableDiscussionsCount 减 resolvedDiscussionsCount。缺少 diffHeadSha、
 headPipeline 字段缺失、作业未完整返回或出现未知状态时 checks 不可用，不能算通过。
 headPipeline 由 GitLab 按当前 diff head 匹配，包含合并结果流水线和合并队列：这些流水线
-的 SHA 是临时合并提交，GitLab 使用 source_sha 关联当前 diff head，Cindy 不再自行比对 SHA。
+的 SHA 是临时合并提交，GitLab 使用 source_sha 关联当前 diff head，AIbert 不再自行比对 SHA。
 已知 diff head 但 headPipeline 为 null 时记为 0 项检查，与 GitHub 无检查一致。推送后、
 新流水线创建前也可能短暂显示 0 项，后续刷新拿到流水线后再显示进行中等实际状态。
 作业使用 `jobs(retried: false)` 只读取最新尝试，不计已被重试替换的旧作业。
@@ -201,7 +201,7 @@ CI 通知优先按 PR 编号匹配；缺编号时按本账号已有 PR 汇总中
 
 降频只在本条 PR 已补查、仓库可用、连接存在、最近 70 秒收到服务器帧或原有 30 秒心跳、额度不影响 GitHub 通知且无批次失败时生效。任一条件失效，下次读取立即按原 60 秒缓存期限判断；重连后先补查再恢复降频。成功结果最多复用 5 分钟，不无限续期；未跟进 PR、GitLab、手动刷新、事件读取和原定时跟进不受降频影响。连接健康不证明 GitHub 上游绝不漏投，定期复核仍必要。日志记录 App 刷新原因（事件／补查／重连）、PR 数和强制检查数，不记录凭据或评论正文。
 
-连接使用本区 Cindy 身份，服务器另行验证 GitHub numeric user ID 与当前仓库权限。安装 App 不代表获得任意仓库访问权。GitHub App 注册申请 Metadata、Pull requests、Issues、Checks、Commit statuses、Actions、Deployments、Contents 的只读权限；后三项为后续日志、部署和代码读取预留，本版没有实现这些新增能力。Issues read 是普通 PR 评论 Webhook 的订阅要求，也允许读取所选仓库的 Issues；适配器会忽略普通 Issue 评论。写操作继续走原用户 GitHub 登录与现有授权。
+连接使用本区 AIbert 身份，服务器另行验证 GitHub numeric user ID 与当前仓库权限。安装 App 不代表获得任意仓库访问权。GitHub App 注册申请 Metadata、Pull requests、Issues、Checks、Commit statuses、Actions、Deployments、Contents 的只读权限；后三项为后续日志、部署和代码读取预留，本版没有实现这些新增能力。Issues read 是普通 PR 评论 Webhook 的订阅要求，也允许读取所选仓库的 Issues；适配器会忽略普通 Issue 评论。写操作继续走原用户 GitHub 登录与现有授权。
 
 原定时检查保留作事件丢失兜底，不能因启用 App 自动删掉。每个有跟进的设备占一个受控 Webhook 地址；释放后需在事件连接卡断开再连接，不能自动重建。用户断开事件账号时清除该账号所有设备的事件订阅；不影响本机 gh 登录。
 

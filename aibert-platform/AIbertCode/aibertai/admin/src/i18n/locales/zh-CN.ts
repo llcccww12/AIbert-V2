@@ -1494,7 +1494,6 @@ export const zhCN = {
       ask: "在桌面新任务输入 /aibert-doc 向 AI 提问。",
     },
     pluginMarket: {
-      departmentIconHint: "部门市场显示系统图标，安装后可显示插件包内的图标。",
       defaultIcon: "系统默认图标",
       packageIcon: "插件包图标",
       enterprise: "企业",

@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const managedEnvKeys = [
+  'AIBERT_MOBILE_ENDPOINT_DIR',
+  'AIBERT_MOBILE_REQUIRE_ENDPOINT_CDN',
   'CINDY_CN_APP_STORE_ID',
   'CINDY_GLOBAL_APP_STORE_ID',
   'EAS_BUILD_PROFILE',
@@ -20,6 +22,11 @@ const managedEnvKeys = [
   'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL',
   'EXPO_PUBLIC_XDT_OTA_SELFHOST',
   'EXPO_PUBLIC_XDT_OTA_URL',
+  'EXPO_PUBLIC_AIBERT_GOOGLE_WEB_CLIENT_ID',
+  'EXPO_PUBLIC_AIBERT_GOOGLE_IOS_CLIENT_ID',
+  'EXPO_PUBLIC_AIBERT_GOOGLE_IOS_URL_SCHEME',
+  'EXPO_PUBLIC_AIBERT_WECHAT_APP_ID',
+  'EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK',
   'EXPO_PUBLIC_CINDY_GOOGLE_WEB_CLIENT_ID',
   'EXPO_PUBLIC_CINDY_GOOGLE_IOS_CLIENT_ID',
   'EXPO_PUBLIC_CINDY_GOOGLE_IOS_URL_SCHEME',
@@ -38,6 +45,19 @@ beforeEach(() => {
     managedEnvKeys.map((key) => [key, process.env[key]]),
   );
   for (const key of managedEnvKeys) delete process.env[key];
+  const endpointDir = mkdtempSync(join(tmpdir(), 'aibert-mobile-endpoints-'));
+  temporaryDirs.push(endpointDir);
+  for (const [file, region] of [
+    ['endpoint.json', 'cn'],
+    ['endpoint.global.json', 'global'],
+    ['endpoint.dev.json', 'dev'],
+  ]) {
+    writeFileSync(join(endpointDir, file), JSON.stringify({
+      schemaVersion: 1,
+      cdnBaseUrl: `https://${region}.assets.example.invalid/aibert`,
+    }));
+  }
+  process.env.AIBERT_MOBILE_ENDPOINT_DIR = endpointDir;
 });
 
 afterEach(() => {
@@ -121,19 +141,21 @@ describe('mobile native app config', () => {
     process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'cn';
     process.env.EXPO_PUBLIC_CINDY_WECHAT_APP_ID = appId;
     process.env.EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK = link;
-    expect(() => buildConfig()).toThrow(/EXPO_PUBLIC_CINDY_WECHAT/);
+    expect(() => buildConfig()).toThrow(/EXPO_PUBLIC_AIBERT_WECHAT/);
   });
   it('defaults to the CN app identity and requires an explicit Global build', () => {
     const appJson = JSON.parse(
       readFileSync(resolve(process.cwd(), 'app.json'), 'utf8'),
     );
     const buildConfig = require(resolve(process.cwd(), 'app.config.js'));
+    delete process.env.AIBERT_MOBILE_ENDPOINT_DIR;
 
     const cn = buildConfig({ config: appJson.expo });
     expect(cn.scheme).toBe('aibertcn');
     expect(cn.ios.bundleIdentifier).toBe('com.aibert.mobile.cn');
     expect(cn.android.package).toBe('com.aibert.mobile.cn');
     expect(cn.extra.aibert.authRegion).toBe('cn');
+    expect(process.env.EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL).toBeFalsy();
 
     process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = 'global';
     const global = buildConfig({ config: appJson.expo });
@@ -175,18 +197,18 @@ describe('mobile native app config', () => {
     const cn = buildConfig({ config: appJson.expo });
     expect(
       process.env.EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL,
-    ).toBe('https://hotfix.cindy.app/cindy');
+    ).toBe('https://global.assets.example.invalid/aibert');
     expect(cn.extra.xdtProductionEnv).toEqual({
       EXPO_PUBLIC_AIBERT_AUTH_REGION: 'cn',
       EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL:
-        'https://hotfix.cindy.com.cn/cindy',
+        'https://cn.assets.example.invalid/aibert',
     });
     expect(cn.extra.xdtProductionEnv).not.toHaveProperty(
       'EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL',
     );
   });
 
-  it('keeps the CN Release manifest injection CindyDev-only and outside Expo config', () => {
+  it('keeps the CN Release manifest injection AIbertDev-only and outside Expo config', () => {
     const appJson = JSON.parse(
       readFileSync(resolve(process.cwd(), 'app.json'), 'utf8'),
     );

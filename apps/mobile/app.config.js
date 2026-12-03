@@ -115,18 +115,11 @@ function resolveMobileBuildEnv() {
 }
 
 function resolveManifestBaseUrl(region) {
-  const previousRegion = process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION;
-  try {
-    process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = region;
-    const peerBuildEnv = loadMobileClientBuildEnv();
-    return peerBuildEnv.EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL;
-  } finally {
-    if (previousRegion === undefined) {
-      delete process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION;
-    } else {
-      process.env.EXPO_PUBLIC_AIBERT_AUTH_REGION = previousRegion;
-    }
-  }
+  return loadMobileClientBuildEnv({
+    authRegion: region,
+    requireCdn: false,
+    allowMissing: true,
+  }).EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL;
 }
 
 function resolvePeerManifestBaseUrl(region) {
@@ -188,7 +181,7 @@ function withNativeAuthPlugins(plugins, env, region) {
   const universalLink = wechatEnabled ? env.wechatUniversalLink?.trim() || '' : '';
   if (!!appId !== !!universalLink) {
     throw new Error(
-      'EXPO_PUBLIC_CINDY_WECHAT_APP_ID and EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK must both be set or both be empty',
+      'EXPO_PUBLIC_AIBERT_WECHAT_APP_ID and EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK must both be set or both be empty',
     );
   }
   if (appId && universalLink) {
@@ -196,7 +189,7 @@ function withNativeAuthPlugins(plugins, env, region) {
     try {
       parsed = new URL(universalLink);
     } catch {
-      throw new Error('EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK must be an https URL');
+      throw new Error('EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK must be an https URL');
     }
     if (
       parsed.protocol !== 'https:' ||
@@ -207,7 +200,7 @@ function withNativeAuthPlugins(plugins, env, region) {
       parsed.hash
     ) {
       throw new Error(
-        'EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK must be an https URL without credentials, query, or fragment',
+        'EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK must be an https URL without credentials, query, or fragment',
       );
     }
     next.push([
@@ -370,10 +363,12 @@ module.exports = (context = {}) => {
     plugins: withNativeAuthPlugins(baseConfig.plugins || [], {
       googleIosUrlScheme: usesRegionConfig
         ? regionGoogle?.iosUrlScheme
-        : process.env.EXPO_PUBLIC_CINDY_GOOGLE_IOS_URL_SCHEME?.trim(),
-      wechatAppId: process.env.EXPO_PUBLIC_CINDY_WECHAT_APP_ID?.trim(),
-      wechatUniversalLink:
-        process.env.EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK?.trim(),
+        : process.env.EXPO_PUBLIC_AIBERT_GOOGLE_IOS_URL_SCHEME?.trim()
+          || process.env.EXPO_PUBLIC_CINDY_GOOGLE_IOS_URL_SCHEME?.trim(),
+      wechatAppId: process.env.EXPO_PUBLIC_AIBERT_WECHAT_APP_ID?.trim()
+        || process.env.EXPO_PUBLIC_CINDY_WECHAT_APP_ID?.trim(),
+      wechatUniversalLink: process.env.EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK?.trim()
+        || process.env.EXPO_PUBLIC_CINDY_WECHAT_UNIVERSAL_LINK?.trim(),
     }, region),
     extra: {
       ...baseConfig.extra,

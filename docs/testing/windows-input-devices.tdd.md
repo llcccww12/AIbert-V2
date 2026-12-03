@@ -39,7 +39,7 @@ A pre-migration stash was retained as a recovery copy.
   Micro-compatible JSON report format. It does not import, copy, or redistribute
   the proprietary SDK or the external bridge's implementation.
 - A locally available SDK / ordinary app installation keeps its existing precedence.
-  Without one, Windows uses Cindy's bundled native helper, before Store SDK lookup.
+  Without one, Windows uses AIbert's bundled native helper, before Store SDK lookup.
 - Native bridge RED: all 5 initial framing/filter/input/lighting tests failed before
   implementation. GREEN: 7 native tests pass, including buffer bounds and release lighting.
 - Desktop backend RED: native fallback returned null. GREEN: SDK resolver and native
@@ -93,7 +93,7 @@ A pre-migration stash was retained as a recovery copy.
 
 - The actual Store inventory query found the installed `OpenAI.Codex` package.
   The SDK exists below `app/resources/app.asar/node_modules/@worklouder/device-kit-oai`.
-- Loading that SDK from both Cindy's Electron runtime and Node failed with
+- Loading that SDK from both AIbert's Electron runtime and Node failed with
   `ERR_DLOPEN_FAILED: Access is denied` on its bundled serialport native addon.
   The native fallback now avoids that failure for the confirmed bridge.
   No ACL changes, SDK copying, or native-loader substitutions were attempted.

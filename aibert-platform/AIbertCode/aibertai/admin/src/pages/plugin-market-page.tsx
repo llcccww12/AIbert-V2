@@ -69,7 +69,6 @@ interface PackagePreview {
   permissions: string[]
   iconDataUrl?: string
   iconSha256?: string
-  departmentOnly?: boolean
   existingPluginId: string | null
 }
 
@@ -129,11 +128,11 @@ const previewFallbackIcons = {
   generic: Puzzle,
 }
 
-function PluginIconPreview({ preview, departmentOnly }: { preview: PackagePreview; departmentOnly: boolean }) {
+function PluginIconPreview({ preview }: { preview: PackagePreview }) {
   const { t } = useTranslation()
   const [failed, setFailed] = useState(false)
   const standardMark = isAntigravityPluginId(preview.ghostId)
-  const source = !standardMark && !departmentOnly && !failed
+  const source = !failed
     ? ghostPluginIconSource(preview.iconDataUrl, preview.iconSha256)
     : undefined
   const Fallback = previewFallbackIcons[ghostFallbackIconKind(preview.name, preview.ghostId)]
@@ -141,12 +140,12 @@ function PluginIconPreview({ preview, departmentOnly }: { preview: PackagePrevie
 
   return (
     <span className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-background text-muted-foreground" role="img" aria-label={label} title={label}>
-      {standardMark ? (
+      {source ? (
+        <img src={source} alt="" className="size-full object-cover" onError={() => setFailed(true)} />
+      ) : standardMark ? (
         <svg viewBox="0 0 24 24" fill="currentColor" className="size-6" aria-hidden="true">
           <path d={ANTIGRAVITY_MARK_PATH} />
         </svg>
-      ) : source ? (
-        <img src={source} alt="" className="size-full object-cover" onError={() => setFailed(true)} />
       ) : (
         <Fallback className="size-5" strokeWidth={1.7} aria-hidden="true" />
       )}
@@ -170,9 +169,6 @@ function PluginPublishDialog({ plugin, subjects, onClose, onPublished }: {
   const [error, setError] = useState("")
   const [groupIds, setGroupIds] = useState([ROOT_GROUP_ID])
   const targetMismatch = Boolean(plugin && preview && preview.existingPluginId !== plugin.id)
-  const departmentOnly = preview?.existingPluginId
-    ? Boolean(plugin?.authorizedGroupIds?.length ?? preview.departmentOnly)
-    : !groupIds.includes(ROOT_GROUP_ID)
 
   useEffect(() => {
     if (!file) return
@@ -264,14 +260,11 @@ function PluginPublishDialog({ plugin, subjects, onClose, onPublished }: {
             <section className="grid min-w-0 gap-4 rounded-lg border bg-muted/30 p-4" aria-label={labels("preview")}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
-                  <PluginIconPreview key={preview.sha256} preview={preview} departmentOnly={departmentOnly} />
+                  <PluginIconPreview key={preview.sha256} preview={preview} />
                   <h3 className="min-w-0 break-words font-medium">{preview.name} · {preview.version}</h3>
                 </div>
                 <Badge variant="outline">{labels(preview.existingPluginId ? "newVersion" : "newPlugin")}</Badge>
               </div>
-              {departmentOnly && preview.iconDataUrl && (
-                <p className="text-sm text-muted-foreground">{labels("departmentIconHint")}</p>
-              )}
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
                 <dt className="text-muted-foreground">{labels("pluginId")}</dt>
                 <dd className="break-all font-mono">{preview.ghostId}</dd>

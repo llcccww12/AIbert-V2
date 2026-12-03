@@ -6,7 +6,7 @@ Reference: https://x.com/snsnotecom/status/2113540405891625291 (physical cream m
 
 Prompt direction:
 
-- display.webp: orthographic front view of a 1984 Macintosh-inspired aged ivory molded-plastic display fascia, fine grain, thick recessed black CRT opening, lower chin, floppy slot on the right, subtle Cindy 84 mark on the left. Upper-left studio lighting; no Apple logo, app UI or outside background.
+- display.webp: orthographic front view of a 1984 Macintosh-inspired aged ivory molded-plastic display fascia, fine grain, thick recessed black CRT opening, lower chin, floppy slot on the right, subtle AIbert 84 mark on the left. Upper-left studio lighting; no Apple logo, app UI or outside background.
 - deck.webp: matching orthographic top view of an ivory keyboard deck, recessed empty keyboard well and lower central trackpad; same plastic grain and studio lighting, no keys or UI.
 - keycap.webp: one unlettered ivory vintage mechanical keycap, sculpted bevels and soft shadow, orthographic top view, transparent background.
 
@@ -18,7 +18,7 @@ Built-in OpenAI image_gen; reference inputs were display.webp and deck.webp. Ori
 
 Final prompt set:
 
-- display-compact.webp: exact orthographic 1536×1024 ivory molded ABS fascia, keep realistic plastic grain, chamfers and antique Macintosh character; enlarge the empty black opening to nearly the whole frame, narrow sides/top and a small lower chin with Cindy 84 and floppy slot. No perspective or app UI.
+- display-compact.webp: exact orthographic 1536×1024 ivory molded ABS fascia, keep realistic plastic grain, chamfers and antique Macintosh character; enlarge the empty black opening to nearly the whole frame, narrow sides/top and a small lower chin with AIbert 84 and floppy slot. No perspective or app UI.
 - display-edge.webp: matching physical ivory fascia, maximize black display with only a narrow sculpted rim and dark recessed gasket; remove chin, slot and lettering. Fine plastic grain and upper-left studio light; no UI or external scene.
 - deck-rail.webp / deck-keys.webp / deck-pad.webp: one matching orthographic 1536×1024 ivory deck, near-full-width empty keyboard recess and broad lower trackpad, minimal borders and palm rest, blank top appearance strip; no keys, labels, logos or speakers. Exported into three horizontal bands (0–110, 110–680, 680–1024) so the real keyboard and touchpad can adapt independently to the available height without shrinking touch targets.
 

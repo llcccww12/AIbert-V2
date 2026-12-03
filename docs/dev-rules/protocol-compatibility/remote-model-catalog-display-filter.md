@@ -17,7 +17,7 @@ Mobile 据此区分已关闭与已删除的旧选择：保留任务或草稿原�
 
 同账号手机在每次 `maker:provider:list` 的 `capabilities` 中声明 `provider-picker-v1`。
 桌面端在构建视图、检查凭证之前排除整家停用的供应商，并以 `deferredProviderIds` 返回其标识。
-Cindy AI 和组织来源保留用于识别 Auto 迁移的来源身份与 Auto 归属，不读其连接状态。
+AIbert AI 和组织来源保留用于识别 Auto 迁移的来源身份与 Auto 归属，不读其连接状态。
 若已有任务绑定其中一家，手机可用同一通道附带 `retainedModel: {agent, providerId, modelId}`，
 只读取该任务的停用来源及匹配的聊天模型。已登记跨引擎切换时，当前和待切换的模型各在自己的执行电脑补读。
 两者相同只读一次。历史记录的 `providerId: null` 按原有默认来源和主机顺序解析。

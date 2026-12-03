@@ -33,4 +33,4 @@ Every task you start outside a group reports back to you by default, so finished
 
 ## Your own rules
 
-Rules the owner asked for, or that you settled with the owner, go in this section. They take precedence over the standard text above. Cindy replaces everything above this section when it updates the standard and keeps this section as it is.
+Rules the owner asked for, or that you settled with the owner, go in this section. They take precedence over the standard text above. AIbert replaces everything above this section when it updates the standard and keeps this section as it is.

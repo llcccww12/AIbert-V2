@@ -24,13 +24,15 @@ export const ALBERT_DESKTOP_BRAND =
 
 /** 产品对用户 / LLM 展示的品牌名（唯一规范写法，不要再派生其它变体）。 */
 export const ALBERT_BRAND_NAME = 'AIbert';
-export const BRAND_NAME = ALBERT_DESKTOP_BRAND ? ALBERT_BRAND_NAME : 'Cindy';
+export const BRAND_NAME: string = ALBERT_BRAND_NAME;
+export const AIBERT_SOURCE_REPOSITORY = 'llcccww12/AIbert-V2';
+export const AIBERT_SOURCE_URL = `https://github.com/${AIBERT_SOURCE_REPOSITORY}`;
 
 // Resource strings can contain URLs, email addresses and command examples. Rebrand
 // the display words while keeping the addresses and compatibility identifiers intact.
 const PRODUCT_COPY_WORD = /[A-Z][A-Z0-9+.-]*:\/\/[^\s<>"'）)\]}]+|`[^`]*`|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|(?<![A-Z0-9_@./\\])(?:Cindy|AIbertAI)(?=s\b|[^A-Z0-9_]|$)(?!\.[A-Z0-9])/gi;
 
-export function brandProductCopy(text: string, appName = BRAND_NAME): string {
+export function brandProductCopy(text: string, appName: string = BRAND_NAME): string {
   return appName === ALBERT_BRAND_NAME
     ? text.replace(PRODUCT_COPY_WORD, word => /^(?:Cindy|CINDY|AIbertAI)$/.test(word) ? appName : word)
     : text;
@@ -45,7 +47,7 @@ export function brandedPluginCommandLabel(command: string | undefined, name: str
 /** Apply to bundled UI copy before user-supplied interpolation values are inserted. */
 export function brandLocaleBundle(
   bundle: Record<string, unknown>,
-  appName = BRAND_NAME,
+  appName: string = BRAND_NAME,
 ): Record<string, unknown> {
   if (appName !== ALBERT_BRAND_NAME) return bundle;
   return Object.fromEntries(Object.entries(bundle).map(([key, value]) => [

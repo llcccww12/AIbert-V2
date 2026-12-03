@@ -34,7 +34,7 @@ function withCopilotCarbon(models) {
   }];
 }
 
-/** Pi is an import source. Persist Cindy's public field names, with transport-specific data
+/** Pi is an import source. Persist the catalog's public field names, with transport-specific data
  * confined to execution.pi. Never copy credentials or arbitrary headers into a public catalog. */
 export function toAIbertProviderModel(row) {
   row = correctCopilotAstraApi(row);
@@ -130,7 +130,7 @@ export function toAIbertProviderModel(row) {
       .filter(key => typeof row[key] === "boolean").map(key => [key, row[key]])),
     ...(['anthropic-messages', 'openai-responses', 'openai-completions', 'google-generative-ai'].includes(row.nativeApi)
       ? { nativeApi: row.nativeApi } : {}),
-    // Preserve a supported explicit default; otherwise use Cindy's generic preference.
+    // Preserve a supported explicit default; otherwise use the catalog's generic preference.
     ...(typeof row.reasoning === "boolean" ? { defaultEffort: row.defaultEffort === null ? null : efforts.includes(row.defaultEffort)
       ? row.defaultEffort
       : (["medium", "high", "low", "xhigh", "max", "minimal", "ultra"].find(

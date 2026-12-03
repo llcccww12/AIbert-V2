@@ -1,8 +1,9 @@
+import { readHostEnv } from './operator-env.mjs';
 import {initializeCloudHostAccess,readCloudGuest,cloudGuestAuthorization,cloudGuestSaved,markCloudGuestSaved} from '@aibert/auth-client/linux-cloud';
 import { readHostProcessStatus } from './control.mjs';
 import { getOrCreateHostDeviceId, readSessionDeviceId } from './auth/device-identity.mjs';
 /**
- * `cindy-host login` — complete the existing Cindy browser login from the host.
+ * `aibert-host login` — complete the existing AIbert browser login from the host.
  *
  * Prints the authorize URL the user must open, exchanges the callback for the
  * same session record the Desktop stores, and never prints a token.
@@ -40,10 +41,10 @@ export async function assertNoDesktopOnProfile(scan) {
   let pids;
   try { pids = await scan(); }
   catch (error) {
-    throw new Error(`Cannot tell whether the Cindy desktop app is using this profile (${error instanceof Error ? error.message : String(error)}); `
+    throw new Error(`Cannot tell whether the AIbert desktop app is using this profile (${error instanceof Error ? error.message : String(error)}); `
       + 'sign-in is refused until it can be checked.');
   }
-  if (pids.length > 0) throw new Error('Quit the Cindy desktop app that is using this profile, then run cindy-host login again.');
+  if (pids.length > 0) throw new Error('Quit the AIbert desktop app that is using this profile, then run aibert-host login again.');
 }
 
 /**
@@ -54,12 +55,12 @@ export async function assertNoDesktopOnProfile(scan) {
  */
 export function serveLoginAdmission(status) {
   if (status.running === false) return () => {};
-  if (status.running !== true) throw new Error('Cindy Host is not responding. Stop it before changing its sign-in, then start it again.');
+  if (status.running !== true) throw new Error('AIbert Host is not responding. Stop it before changing its sign-in, then start it again.');
   const owner = status.runtime?.owner ?? null;
   if (!owner) return () => {};
   return (membership) => {
     if (membership?.id !== owner) {
-      throw new Error('Cindy Host is running another account. Stop it (cindy-host stop), sign in, then start it again.');
+      throw new Error('AIbert Host is running another account. Stop it (aibert-host stop), sign in, then start it again.');
     }
   };
 }
@@ -101,7 +102,7 @@ async function choosePersonalLoginMethod(methods, io, out) {
   const input = io.stdin ?? process.stdin;
   const output = io.stdoutStream ?? process.stdout;
   if (!input.isTTY || !output.isTTY) {
-    throw new LoginMethodRequiredError('Choose a method with cindy-host login --method=<id>.');
+    throw new LoginMethodRequiredError('Choose a method with aibert-host login --method=<id>.');
   }
   const terminal = createInterface({ input, output });
   try {
@@ -123,7 +124,7 @@ async function choosePersonalLoginMethod(methods, io, out) {
 /** Keep all other login errors and their exit status unchanged. */
 export function reportLoginCommandFailure(error, write = (line) => console.error(line)) {
   const needsMethod = error instanceof LoginMethodRequiredError;
-  write(`cindy-host login failed: ${needsMethod ? `[${error.code}] ` : ''}${error instanceof Error ? error.message : String(error)}`);
+  write(`aibert-host login failed: ${needsMethod ? `[${error.code}] ` : ''}${error instanceof Error ? error.message : String(error)}`);
   return needsMethod ? error.exitCode : 1;
 }
 
@@ -163,12 +164,13 @@ export async function runLoginCommand(argv, io = {}) {
   allowSkillProjectionOwnerCommit();
   const store = deps.store ?? await createCredentialStore({
     userDataDir,
-    keyringApplication: process.env.CINDY_HOST_KEYRING_APPLICATION?.trim() || undefined,
+    keyringApplication: readHostEnv('KEYRING_APPLICATION')?.trim() || undefined,
   });
 
   const deviceId = getOrCreateHostDeviceId(userDataDir);
   const createRealm = (region) => {
     const endpoints = readAuthEndpoints(region);
+    if (!endpoints.authApiBaseUrl) throw new Error('Configure authApiBaseUrl in the endpoint manifest before signing in. Set AIBERT_HOST_ENDPOINT_DIR to select your deployment manifests.');
     const options = {
       baseUrl: endpoints.authApiBaseUrl,
       region,
@@ -213,7 +215,7 @@ export async function runLoginCommand(argv, io = {}) {
     remove: key => store.remove(key),
     withLock: task => withCrossProcessLock(path.join(userDataDir, AUTH_ACCOUNT_VAULT_LOCK_FILE),
       { label: 'cloud-guest-pkce', waitMs: 5_000 }, async (lock) => {
-        if (!lock.held) throw new Error('Saved account credentials are busy; retry cindy-host login');
+        if (!lock.held) throw new Error('Saved account credentials are busy; retry aibert-host login');
         return task();
       }),
   };
@@ -225,13 +227,13 @@ export async function runLoginCommand(argv, io = {}) {
     if (session) {
       if (parseAuthSessionRecord(session)?.realm !== region || readSessionDeviceId(session) !== deviceId ||
         !isGhostSkillProjectionBoundaryStableForOwner(guest.membershipId))
-        throw new Error('Guest profile has a different account or device. Run cindy-host login to sign in.');
+        throw new Error('Guest profile has a different account or device. Run aibert-host login to sign in.');
       // Recover a crash between committing the session and recording first boot.
       await markCloudGuestSaved(guest, guestStore);
       return;
     }
     if (await cloudGuestSaved(guest))
-      throw new Error('Cloud guest enrollment has already been used. Run cindy-host login to sign in to this profile.');
+      throw new Error('Cloud guest enrollment has already been used. Run aibert-host login to sign in to this profile.');
     cloudGuest = { guest, grant: await cloudGuestAuthorization(guest, deviceId, endpoints.authApiBaseUrl, guestStore, hostAuthFetch) };
   }
   const result = await runHostLogin({
@@ -255,7 +257,7 @@ export async function runLoginCommand(argv, io = {}) {
       // it, and serve cannot project them again. Only a boundary already stable for this account may
       // be committed while serve runs; otherwise serve must stop first.
       if (now.running === true && now.runtime?.owner && !isGhostSkillProjectionBoundaryStableForOwner(membership.id)) {
-        throw new Error('Stop Cindy Host (cindy-host stop), run cindy-host login again, then start it: this sign-in needs to set up the account\'s Skills.');
+        throw new Error('Stop AIbert Host (aibert-host stop), run aibert-host login again, then start it: this sign-in needs to set up the account\'s Skills.');
       }
       const stable = readGhostSkillProjectionBoundaryState();
       const previousOwnerId = stable?.phase === 'stable' ? stable.ownerId : discoverHostOwner(userDataDir).ownerId;
@@ -263,7 +265,7 @@ export async function runLoginCommand(argv, io = {}) {
         userDataDir, record, nextOwnerId: membership.id, store, sessionKey: AUTH_SESSION_KEY, previousOwnerId,
         withVaultLock: (task) => withCrossProcessLock(path.join(userDataDir, AUTH_ACCOUNT_VAULT_LOCK_FILE),
           { label: 'auth-account-vault', waitMs: 5000 }, async (lock) => {
-            if (!lock.held) throw new Error('Saved account credentials are busy; retry cindy-host login');
+            if (!lock.held) throw new Error('Saved account credentials are busy; retry aibert-host login');
             return task();
           }),
         commitOwner: (options) => withGhostSkillProjectionOwnerCommit(options),
@@ -273,11 +275,11 @@ export async function runLoginCommand(argv, io = {}) {
     openBrowser: async (url) => {
       out(organization
         ? noOpen
-          ? 'Open the following Cindy login page on a device with a browser.'
-          : 'Opening the Cindy login page in your browser…'
+          ? 'Open the following AIbert login page on a device with a browser.'
+          : 'Opening the AIbert login page in your browser…'
         : noOpen
-          ? 'Complete verification in your browser. Open the Cindy sign-in link below on a device with a browser.'
-          : 'Complete verification in your browser. Opening the Cindy sign-in page…');
+          ? 'Complete verification in your browser. Open the AIbert sign-in link below on a device with a browser.'
+          : 'Complete verification in your browser. Opening the AIbert sign-in page…');
       out(`If it does not open, visit:\n${url}`);
       if (!noOpen) {
         try { await openInSystemBrowser(url); }
@@ -299,17 +301,17 @@ export async function runLoginCommand(argv, io = {}) {
         registration = await restoreDeviceLinkRegistration({ apiBaseUrl: endpoints.deviceLinkApiBaseUrl, token,
           version: hostRuntimeLayout().version });
       } catch { /* The sign-in is saved either way. */ }
-      if (registration !== 'registered') err('This computer could not register with remote connections now; start Cindy Host and try signing in again if it stays unavailable.');
+      if (registration !== 'registered') err('This computer could not register with remote connections now; start AIbert Host and try signing in again if it stays unavailable.');
     },
   });
   if (cloudGuest) await markCloudGuestSaved(cloudGuest.guest, guestStore);
-  out(`Signed in (${result.realm}). Cindy host will reuse this login on restart.`);
+  out(`Signed in (${result.realm}). AIbert Host will reuse this login on restart.`);
   // serve keeps its current session until it restarts (it does not adopt a new one while running).
   if (running.running === true) {
-    out('This sign-in takes effect after Cindy Host restarts. As a systemd user service (docs/host/systemd.md): '
-      + 'systemctl --user restart cindy-host. Otherwise: cindy-host stop, then start cindy-host again.');
+    out('This sign-in takes effect after AIbert Host restarts. As a systemd user service (docs/host/systemd.md): '
+      + 'systemctl --user restart aibert-host. Otherwise: aibert-host stop, then start aibert-host again.');
   }
-  if (process.env.CINDY_HOST_DATA_DIR?.trim()) {
+  if (readHostEnv('DATA_DIR')?.trim()) {
     err(`Profile: ${userDataDir}`);
   }
   return result;

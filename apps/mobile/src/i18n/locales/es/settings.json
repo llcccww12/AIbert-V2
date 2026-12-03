@@ -246,7 +246,7 @@
   },
   "devServerEnvironment": {
     "title": "Entorno del servidor",
-    "description": "Solo afecta el backend al que se conecta CindyDev",
+    "description": "Solo afecta el backend al que se conecta AIbert Dev",
     "accessibility": "Cambiar entorno de servidor",
     "options": {
       "dev": "Dev",

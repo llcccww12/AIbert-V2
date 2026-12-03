@@ -20,7 +20,7 @@ export function groupMentionVisualFixture(channel: string, raw: unknown): unknow
     blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: '', data: {
       id: 'mention-qa', name: '点名验收 · 模拟数据', serverBacked: true, replyMode: 'mentioned', speakingMode: 'auto',
       members: [
-        { botId: 'cindy', actorId: 'cindy', actorKind: 'bot', name: '小满', nickname: '小满', displayName: 'Cindy',
+        { botId: 'cindy', actorId: 'cindy', actorKind: 'bot', name: '小满', nickname: '小满', displayName: 'AIbert',
           ownerName: '王悦', isOwned: false, avatar: 'cindy://avatar/preset/cindy', status: 'paused' },
         person('wang', '王悦', 'admin'), person('same-1', '同名'), person('same-2', '同名'),
       ], messages, plans: [], createdAt: now, updatedAt: now,

@@ -1,7 +1,7 @@
 # 开发工作流：worktree、提 PR 与 Review
 
 > **状态**：权威开发规则（authoritative）
-> **读取时机**：在 Cindy 内嵌的 worktree 会话里工作、准备提交或直推、做 code review，
+> **读取时机**：在 AIbert 内嵌的 worktree 会话里工作、准备提交或直推、做 code review，
 > 或决定开发中得到的知识该写到哪里、新增规则文档、整理与迁移规则文档之前
 > **适用路径**：`AGENTS.md`、`{apps,packages}/**/AGENTS.md`、`REVIEW.md`、`CONTRIBUTING*.md`、
 > `docs/dev-rules/**`、`docs/product-rules/**`、`docs/design-rules/**`、`scripts/rule-index.mjs`、
@@ -20,7 +20,7 @@
 （`create_task_worktree` 与 `send_to_session` 新建任务同名同义）：`origin/<分支>` 会先拉取这一条
 远端分支，本地分支和提交按本机现状使用；解析不了直接失败，不回退默认分支。
 
-Cindy 创建或重建托管 worktree 时，会尽力向 Git 本地 `info/exclude` 追加所用托管目录的
+AIbert 创建或重建托管 worktree 时，会尽力向 Git 本地 `info/exclude` 追加所用托管目录的
 根级排除规则，避免基础仓库的未跟踪扫描进入这些目录。保留已有规则，不修改项目
 `.gitignore`，不影响已跟踪文件；写入失败不阻止创建或恢复。不扫描、排除任意第三方目录。
 实现见 `apps/desktop/src/main/worktree/managedWorktreeExclude.ts`。
@@ -79,7 +79,7 @@ Goal 仍在目标弹窗内显示创建进度，超过 3 秒显示已等待时长
   强制提交。会话被删除或归档时脏 worktree 会先把改动和新文件存进 Git 快照再删目录；
   手动归档单条任务时可明确选择丢弃，回收完成后会释放匹配的恢复快照。
   被 `.gitignore` 忽略的文件（依赖、构建产物）和 worktree 内克隆／初始化的嵌套仓库不保留。**PR
-  merged／closed 不等于 Cindy 会话已结束**：只要 owning session 仍 active，任何外部 Git
+  merged／closed 不等于 AIbert 会话已结束**：只要 owning session 仍 active，任何外部 Git
   cleanup 都必须跳过这些目录与本地 `aibert/*`、`cindy/*`、`xdt/*` 托管分支，交给
   用户显式归档／删除会话时回收；禁止手动 `git worktree remove` 造成 active session 的 cwd
   悬空。手动干活时可放 `.worktree-keep` 哨兵文件豁免自动回收。
@@ -237,7 +237,7 @@ squash 后分支里的提交不会出现在 `main` 的历史中，对日常开�
 
 另一位贡献者，或另一台机器上的 Agent，接手时需要知道的信息，默认属于仓库。仓库是这些信息
 的维护入口；个人记忆、全局 Skill 和聊天可以指向它，不能是唯一存放处。本节只针对开发过程中
-的工作知识，与 Cindy 产品自身的记忆功能无关。
+的工作知识，与 AIbert 产品自身的记忆功能无关。
 
 | 信息 | 维护位置 |
 | --- | --- |
@@ -283,7 +283,7 @@ squash 后分支里的提交不会出现在 `main` 的历史中，对日常开�
 
 ## 5. 文档的信息与组织
 
-文档只保留 Cindy 特有、无法从通用知识得知的信息：选择及其原因、实现约定、具体行为与参数、
+文档只保留 AIbert 特有、无法从通用知识得知的信息：选择及其原因、实现约定、具体行为与参数、
 边界、例外、历史裁决和现状差距。精确契约必须写出，不能只写成哲学。
 
 整理只改排列、索引和位置，不丢失、不弱化信息：原则解释取舍，专题保存细则，索引写清场景；

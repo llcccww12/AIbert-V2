@@ -1,10 +1,11 @@
 /**
- * Central capability boundary for services owned by the Cindy account plane.
+ * Central capability boundary for services owned by the AIbert account plane.
  *
  * Public CDN/endpoint manifests, updates and anonymous TapDB deliberately do
  * not use this gate. Account services must check it at their main-process
  * boundary even when the renderer also hides their entry point.
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import {
   getActiveAppSession,
   isAppSessionBoundaryPending,
@@ -43,7 +44,7 @@ export function getAppCapabilities(): AppCapabilities {
 
 export function requireAppCapability(
   capability: keyof AppCapabilities,
-  message = 'This feature requires a Cindy account.',
+  message = `This feature requires an ${BRAND_NAME} account.`,
 ): void {
   const session = getActiveAppSession();
   const boundaryPending = isAppSessionBoundaryPending();

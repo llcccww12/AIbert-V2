@@ -16,7 +16,7 @@
 > `apps/desktop/src/shared/{agentKindConversion,pluginEngines,pluginModelPicker}.ts`
 > **要点**：`EngineKind = AgentKind | 'acp'` 已有 4 种引擎。凡分发引擎的分支必须显式处理 `'acp'`（优先用 `matchEngineKind` 穷举或 `isPluginEngineKind` 显式分流），禁止隐式 `else → 'claude-code'`；`agentKind === 'acp'` 永远与 `providerId = 'acp-plugin:...'` 配对；不支持的入口必须显式 fail-closed。
 
-本文是 Cindy 插件执行引擎（ACP）与插件路由模型的工程规则正本，与
+本文是 AIbert 插件执行引擎（ACP）与插件路由模型的工程规则正本，与
 [PI harness 规则](pi-harness.md) 并列。产品定位与全场景能力台账见
 [插件引擎与插件模型](../product-rules/plugin-engines-and-models.md)，跨端兼容、wire 字段与旧端降级见
 [插件任务执行引擎协议记录](protocol-compatibility/plugin-harnesses.md) 与
@@ -99,11 +99,11 @@ maker-core（packages/maker-core/src/agents/acp/：protocol / connection / capab
 1. **首轮 Briefing 与防斜杠误触发（#12683）**：
    - 用户自定义提示词只经 ACP 标准 `systemPrompt` 协商交出（本机与托管任务的取值见
      [协议记录](protocol-compatibility/plugin-harnesses.md) 的「用户自定义提示词」一节）。
-   - 插件引擎不接入 Cindy 的 system prompt（保持内置引擎前缀与缓存稳定）。新会话首条用户消息前按固定顺序附适用段落：`远程工作区说明 → 伙伴说明 → 记忆说明 → 已装插件花名册（仅 cindy MCP 实际挂载时）→ Skill 清单（内置 Pi 范围，隔离进程扫描）→ 协同说明`。
+   - 插件引擎不接入 AIbert 的 system prompt（保持内置引擎前缀与缓存稳定）。新会话首条用户消息前按固定顺序附适用段落：`远程工作区说明 → 伙伴说明 → 记忆说明 → 已装插件花名册（仅 cindy MCP 实际挂载时）→ Skill 清单（内置 Pi 范围，隔离进程扫描）→ 协同说明`。
    - 2026-11-27 用户决定：在 2026-11-24 已批准的花名册和 Skill 清单之外，本机普通插件引擎新会话（含 Antigravity、DeepSeek Harness）也复用内置引擎的协同发现原文。仅当全局协同启用、项目未禁用，且对端 `initialize` 声明支持对应传输、`session/new` 请求带了 `aibert_orca`、会话建立成功时才准备说明。这不证明逐个 MCP 服务已连通或工具已可调用，不新增探活。
    - 说明写入首条普通提示前，宿主可在同一任务恢复原生会话时交接待发说明，并重新检查全局／项目开关、MCP 传输和请求及建立结果、协同角色。首条普通提示写出，或任务成为 Lead／Worker，均清除待发状态；已有角色只附角色说明。伙伴、Review、没有待发状态的普通恢复均不附发现说明。和 Lead 说明一样，交接只存在宿主内存，宿主进程重启后不补发。
    - 同账号另一台电脑上运行的插件引擎普通任务暂不附协同发现说明；内置引擎在同场景仍会附（`apps/desktop/src/main/maker-host/index.ts` 的启动钩子，原 2693–2702 行）。待远程路径单独评审后再对齐。
-   - 宿主拼入的非用户文本必须清洗独立 `/命令` 的前导 `/`（不动路径、URL 与用户原话），防止 `agy acp` 等对端自动激活非预期工作流。只有原样交给 CLI 的斜杠命令才把首轮说明顺延到下一条普通消息；由 Cindy 展开为文本的 `/Skill` 按普通消息处理，首轮说明随该条发出。
+   - 宿主拼入的非用户文本必须清洗独立 `/命令` 的前导 `/`（不动路径、URL 与用户原话），防止 `agy acp` 等对端自动激活非预期工作流。只有原样交给 CLI 的斜杠命令才把首轮说明顺延到下一条普通消息；由 AIbert 展开为文本的 `/Skill` 按普通消息处理，首轮说明随该条发出。
    - 桌面 `/` 菜单读取插件引擎 Skill 清单必须按 `agentKind: 'acp'` 走 `AcpAgent.listAgentSkills`，不得借用内置 Pi 的清单。
    - **长会话压缩后持久 Briefing 自动恢复与跨恢复水位持久化**：ACP 对端上下文压缩会裁剪早期轨迹中的首轮持久说明（Maker Memory、已装插件花名册、Skill 清单、伙伴说明、远程工作区说明、授权目录清单与仍活跃的 Orca 角色说明）。`AcpSession` 监听三类压缩信号：① 显式 `sessionUpdate: 'context_compacted'`；② `usage_update._meta.cindy.compacted === true`；③ 首轮说明送达且窗口选型稳定后的断崖下跌（`used > 0`、`peak >= min(40_000, floor(window * 0.25))`、`used <= peak * 0.55` 且 `peak - used >= 25_000`）。命中后按懒加载重新拉取最新持久内容，在下一条普通用户消息前一次性补注（原样斜杠命令顺延不消费，一次性切换交接稿不重注，只读 `reviewMode` 永不补注），避免未压缩轮次破坏提示缓存。宿主通过 `apps/desktop/src/main/maker-host/pluginEngineBriefingState.ts` 在 `owners/<账号>/plugin-engine-briefing-watermarks.json` 按 `nativeSessionId` 仅持久化非敏感数值水位（峰值 token、窗口大小与 `briefingRefreshPending`，达里程碑或状态翻转才落盘，不存任何用户消息或路径，跨账号分享访客会话跳过），确保进程重启或冷恢复也能识别已压缩会话而不干扰未压缩会话。
 2. **协议扩展与运行期能力同步**：
@@ -119,7 +119,7 @@ maker-core（packages/maker-core/src/agents/acp/：protocol / connection / capab
    - 另一台电脑执行和分享执行的目录不提供这个运行期窗口，继续使用 16,000 字符。不新增远程请求，也不把本机同名模型的窗口当作远端窗口。
 
 5. **手动压缩（2026-11-30）**：
-   - `manualCompact` 只在对端最近一次 `available_commands_update` 含 `compact` 时为支持，随上报变化；同名的 Cindy Skill 不算。
+   - `manualCompact` 只在对端最近一次 `available_commands_update` 含 `compact` 时为支持，随上报变化；同名的 AIbert Skill 不算。
    - 支持时 `AcpSession.compactSession` 在同一原生会话里发裸 `/compact` 作为宿主回合，不关会话、不写交接；这一轮的回复、思考与工具输出不展示也不保存，事件只有 `turnScope: 'background'` 的压缩状态、`trigger: 'manual'` 的 `compact_boundary` 与收尾状态（与 Pi 空闲手动压缩同形），不发 `done`。聚焦指令一律拒绝（`UNSUPPORTED_CAPABILITY`），不拼到命令后面。
    - 对端未上报时保持 Desktop 原有交接重建；远程、SSH 与正在运行的任务保持原有拒绝。行为与实测依据见 [ACP 插件桥接「插件引擎原生压缩」](../plans/acp-plugin-bridge.md#插件引擎原生压缩2026-11-30)。
 
@@ -132,7 +132,7 @@ maker-core（packages/maker-core/src/agents/acp/：protocol / connection / capab
 3. 若该功能暂不支持插件引擎，是否在入口与执行端双向 fail-closed（返回明确错误／隐藏入口），而不是静默降级？
 4. 若触及新任务草稿或模型选择器，是否同时验证了插件执行引擎（`PluginEnginesSection`）与插件路由模型（`PluginModelsSection`）的遮罩、收藏与远控边界？
 5. 若触及远程控制或手机端，是否核对旧被控端 `CHANNEL_NOT_ALLOWED` 降级、图标大小预算与 `steerUnsupported` / `onCapabilitiesChange` 同步？
-6. 若修改了 ACP 协议扩展或插件可见字段，是否同步更新了 `docs/dev-rules/protocol-compatibility/plugin-harnesses.md` 与 `cindy-plugin-creator/references/plugin-harnesses.md`（并新增 `apps/desktop/resources/system-skills/_versions/` 记录文件）？
+6. 若修改了 ACP 协议扩展或插件可见字段，是否同步更新了 `docs/dev-rules/protocol-compatibility/plugin-harnesses.md` 与 `plugin-creator/references/plugin-harnesses.md`（并新增 `apps/desktop/resources/system-skills/_versions/` 记录文件）？
 
 最小回归入口（按改动范围挑选）：
 

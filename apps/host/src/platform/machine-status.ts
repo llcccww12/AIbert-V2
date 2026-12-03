@@ -1,3 +1,4 @@
+import { readHostEnv } from '../operator-env.mjs';
 import { execFile } from 'node:child_process';
 import os from 'node:os';
 import { promisify } from 'node:util';
@@ -9,9 +10,9 @@ const run = promisify(execFile);
 const probe = { timeout: 2_000, maxBuffer: 256 * 1024, env: { LC_ALL: 'C' } };
 
 export function readHostDeviceName(): string {
-  const suffix = ' · Cindy Host';
-  const provisioned = process.env.CINDY_HOST_DEVICE_NAME?.trim();
-  if (provisioned) return normalizeAgentNetReportedName(provisioned, 'Cindy Host');
+  const suffix = ' · AIbert Host';
+  const provisioned = readHostEnv('DEVICE_NAME')?.trim();
+  if (provisioned) return normalizeAgentNetReportedName(provisioned, 'AIbert Host');
   const host = os.hostname().trim() || 'Unknown Device';
   return `${normalizeAgentNetReportedName(host, 'Unknown Device', 64 - suffix.length)}${suffix}`;
 }

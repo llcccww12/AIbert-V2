@@ -5,8 +5,8 @@ Pod::Spec.new do |s|
   s.description = 'Bridges opaque credential sessions without JavaScript password access.'
   s.license = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
   s.author = 'Cindy'
-  s.homepage = 'https://github.com/makecindy/cindy'
-  s.source = { :git => 'https://github.com/makecindy/cindy.git' }
+  s.homepage = 'https://github.com/llcccww12/AIbert-V2'
+  s.source = { :git => 'https://github.com/llcccww12/AIbert-V2.git' }
   s.platforms = { :ios => '16.4' }
   s.swift_version = '5.9'
   s.static_framework = true

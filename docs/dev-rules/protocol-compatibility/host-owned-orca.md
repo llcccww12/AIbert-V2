@@ -1,8 +1,8 @@
-# 云端 Cindy 的本机 Orca 协同
+# 云端 AIbert 的本机 Orca 协同
 
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件记录云端本机协同的协议约定。
 
-Desktop 和手机用同一套 Device Link 调用控制任务所属的那台电脑。云端 Cindy 首次挂上桌面已有的
+Desktop 和手机用同一套 Device Link 调用控制任务所属的那台电脑。云端 AIbert 首次挂上桌面已有的
 `maker:worker:*`、`maker:team:end`、`maker:session:enable-orca`、`maker:session:disable-orca`、
 `maker:mark-orca-role`、`maker:collaboration-settings:get` 和 `local-db:orca-workflows:*`。
 任务 ID、成员 ID、输入回执和历史沿用原载荷，派发后失联按现有 `DELIVERY_UNKNOWN` 处理，控制端核对历史和队列。

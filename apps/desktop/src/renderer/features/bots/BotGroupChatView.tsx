@@ -733,6 +733,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
   }, [staleSharesKey]);
 
   const group = state.kind === 'ready' ? state.group : null;
+  const textOnly = group?.projectChatTextOnly === true;
   // Until the timeline arrives, the header comes from the group's sidebar row (same account).
   const listed = useBotGroupSummary(state.kind === 'loading' || state.kind === 'error' ? groupId : null);
   const headerGroup = group ?? listed;
@@ -1017,7 +1018,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
   }, []);
   const threadListHydratedGroupRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!threadListOpen || !group?.serverBacked || direct) {
+    if (!threadListOpen || !group?.serverBacked || direct || textOnly) {
       threadListHydratedGroupRef.current = null;
       return;
     }
@@ -1031,7 +1032,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
     if (threadListHydratedGroupRef.current === group.id) return;
     threadListHydratedGroupRef.current = group.id;
     loadRef.current();
-  }, [direct, group?.id, group?.serverBacked, group?.threadsReady, group?.threadsSyncing, threadListOpen]);
+  }, [direct, group?.id, group?.serverBacked, group?.threadsReady, group?.threadsSyncing, textOnly, threadListOpen]);
   useLayoutEffect(() => () => {
     threadCloseAnimationRef.current?.cancel();
     threadCloseAnimationRef.current = null;
@@ -1060,7 +1061,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [focused, group?.serverBacked, threadPanelKey, threadRootId, threadOpenedFromList, backToThreadList, closeThread, shareScope]);
   useEffect(() => {
-    if (!focused || !group?.serverBacked || direct) return;
+    if (!focused || !group?.serverBacked || direct || textOnly) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
       const mod = /Mac/i.test(navigator.platform) ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
@@ -1072,7 +1073,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [focused, group?.serverBacked, direct, toggleThreadList]);
+  }, [focused, group?.serverBacked, direct, textOnly, toggleThreadList]);
 
   const settingsLabel = t('bots.groupChat.settings.open');
   const mainHeaderSpeakers = headerGroup?.round?.speakers.filter(speaker => speaker.threadRootId === null || (!speaker.sourceMessageId && !speaker.threadRootId));
@@ -1146,12 +1147,12 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           {/* One 邀请 entry for every member; what each can use inside follows the server. */}
           {showInviteMenu &&
-            <ChatGroupInviteMenu key={headerGroup.id} group={{ id: headerGroup.id, members, canInvite: headerGroup.canInvite }}
+            <ChatGroupInviteMenu key={headerGroup.id} group={{ id: headerGroup.id, members, canInvite: headerGroup.canInvite, projectChatTextOnly: headerGroup.projectChatTextOnly }}
               variant="icon" consumeAutoOpen={canAutoOpenInviteMenu ? consumeInviteMenuRequest : undefined} />}
           {headerGroup.supportsPersonalMentionHistory && !direct && (
             <GroupMentionHistoryButton key={`mentions-${headerGroup.id}`} groupId={headerGroup.id} onLocate={locateLoadedHistoryMention} />
           )}
-          {headerGroup.serverBacked && !direct && (
+          {headerGroup.serverBacked && !direct && headerGroup.projectChatTextOnly !== true && (
             <Tip text={threadsLabel}>
               <button
                 type="button"
@@ -1192,7 +1193,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         </div>
       </div>
     );
-  }, [direct, headerGroup?.name, headerGroup?.external, headerGroup?.id, headerGroup?.serverBacked, headerGroup?.canInvite, headerGroup?.supportsPersonalMentionHistory, showInviteMenu, canAutoOpenInviteMenu, consumeInviteMenuRequest, members, headerStatus, openSettings, separator, settingsLabel, threadsLabel, toggleThreadList, locateLoadedHistoryMention, threadPanelKey, hasUnreadThreads, threadListOpen, t]);
+  }, [direct, headerGroup?.name, headerGroup?.external, headerGroup?.id, headerGroup?.serverBacked, headerGroup?.canInvite, headerGroup?.projectChatTextOnly, headerGroup?.supportsPersonalMentionHistory, showInviteMenu, canAutoOpenInviteMenu, consumeInviteMenuRequest, members, headerStatus, openSettings, separator, settingsLabel, threadsLabel, toggleThreadList, locateLoadedHistoryMention, threadPanelKey, hasUnreadThreads, threadListOpen, t]);
   useRegisterContentHeader(header);
 
   // Group-level stopping remains available even when all visible work belongs to topics.
@@ -1689,7 +1690,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
     <BotGroupChatMain
       className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-[var(--surface)]"
       onDragEnter={(event) => {
-        if (!isAttachmentDrag(event)) return;
+        if (textOnly || !isAttachmentDrag(event)) return;
         event.preventDefault();
         dragCounterRef.current += 1;
         if (dragCounterRef.current === 1) setDragOver(true);
@@ -1697,7 +1698,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
       onDragOver={(event) => {
         if (!isAttachmentDrag(event)) return;
         event.preventDefault();
-        event.dataTransfer.dropEffect = 'copy';
+        event.dataTransfer.dropEffect = textOnly ? 'none' : 'copy';
       }}
       onDragLeave={(event) => {
         if (!isAttachmentDrag(event)) return;
@@ -1709,7 +1710,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         if (!isAttachmentDrag(event)) return;
         event.preventDefault();
         resetDrag();
-        dropAttachments(event);
+        if (!textOnly) dropAttachments(event);
       }}
     >
       <div
@@ -1769,9 +1770,9 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
               <p className="text-13 font-medium text-[var(--text-secondary)]">
                 {t('bots.groupChat.timeline.emptyTitle')}
               </p>
-              <p className="mt-1 text-12 text-[var(--text-tertiary)]">
+              {!textOnly && <p className="mt-1 text-12 text-[var(--text-tertiary)]">
                 {t(emptyGroupHintKey)}
-              </p>
+              </p>}
             </div>
           ) : null}
           {liveEntries.map((entry, timelineIndex, timeline) => {
@@ -1824,7 +1825,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
                   locale={locale}
                   shareScope={shareScope}
                   sharing={sharing}
-                  reactionGroupId={group.serverBacked && !direct ? group.id : undefined}
+                  reactionGroupId={group.serverBacked && !direct && !textOnly ? group.id : undefined}
                   attachmentGroupId={group.serverBacked ? group.id : undefined}
                   readersEnabled={group.serverBacked && !direct && group.supportsMessageReaders === true}
                   reactionReads={reactionReads}
@@ -1834,7 +1835,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
                   quoteDisplay={quoteDisplays.get(message.id)?.display}
                   onLocateQuote={onLocateQuote}
                   onQuote={quotable ? onQuote : undefined}
-                  onOpenThread={group.serverBacked && !direct ? onOpenThread : undefined}
+                  onOpenThread={group.serverBacked && !direct && !textOnly ? onOpenThread : undefined}
                   onChanged={onChanged}
                   highlighted={highlightId === message.id}
                   focusable={jumpTarget === message.id || highlightId === message.id}
@@ -1879,7 +1880,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         {/* Keep the shared bubbles mounted and their space reserved while navigation takes the slot. */}
         <div data-group-bottom-bubbles inert={messageNavigationVisible}
           className={cn('shrink-0', messageNavigationVisible && 'invisible')}>
-          {(group.threads?.length || mentionHistory) && !sharing && !group.archived ? (
+          {!textOnly && (group.threads?.length || mentionHistory) && !sharing && !group.archived ? (
             // Floats over the bottom of the timeline, at the column's right edge (bot-group-chat.md §10).
             <div className="relative h-0 shrink-0">
               <div className="pointer-events-none relative mx-auto h-0 w-full max-w-[var(--cindy-message-width)] px-2">
@@ -1919,9 +1920,10 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
             draftKey={attachmentScope}
             members={group.members}
             running={running} canStop={group.round.canStop !== false && (!group.serverBacked || allSpeakers.some(speaker => canStopBotGroupSpeaker(group, { ...speaker, botId: speaker.member.botId })))}
-            planState={group.independentReplies ? null : botGroupComposerPlanState(openPlan, group.replyMode)}
-            divisionSteps={!!group.singleSpeaker}
-            attachments={attachmentState}
+            planState={textOnly || group.independentReplies ? null : botGroupComposerPlanState(openPlan, group.replyMode)}
+            divisionSteps={!textOnly && !!group.singleSpeaker}
+            textOnly={textOnly}
+            attachments={textOnly ? undefined : attachmentState}
             attachmentScope={attachmentScope}
             dragOver={dragOver}
             quote={quoteDraft ? { view: quoteDraft, display: resolveBotGroupQuote(quoteDraft, quoteSources) } : null}
@@ -1945,11 +1947,11 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         />
       ) : null}
     </BotGroupChatMain>
-    {group.serverBacked && !direct && threadRootId ? (
+    {group.serverBacked && !direct && !textOnly && threadRootId ? (
       <ChatThreadPanel key={`${group.id}:${threadRootId}`} group={group} rootId={threadRootId} speakers={allSpeakers.filter(speaker => speaker.threadRootId === threadRootId)} onStop={scope => void stopRound(scope)} stopping={stopping} quoteSources={quoteSources}
         focus={threadFocus} sharedReplies={sharedReplies} onPostPending={beginPendingShare} onRevealShare={revealMainMessage}
         onBack={threadOpenedFromList ? backToThreadList : undefined} onClose={closeThread} resize={threadResize} />
-    ) : group.serverBacked && !direct && threadListOpen ? (
+    ) : group.serverBacked && !direct && !textOnly && threadListOpen ? (
       <ChatThreadListPanel key={`${group.id}:list`} groupId={group.id} threads={group.threads ?? []} members={members}
         filter={threadListFilter} onFilterChange={setThreadListFilter}
         syncing={group.threadsSyncing === true}

@@ -243,7 +243,7 @@ export function createHostIpcProxy(deps: HostIpcProxyDeps): HostIpcProxy {
         // own uses this data) adds a reason and a sentence; older Hosts send only `error`.
         const why = reply.body as { reason?: unknown; message?: unknown } | null;
         if (why?.reason === 'HOST_PROFILE_IN_USE_BY_DESKTOP') {
-          const detail = typeof why.message === 'string' && why.message.trim() ? why.message.trim() : 'a Cindy desktop app uses this data';
+          const detail = typeof why.message === 'string' && why.message.trim() ? why.message.trim() : 'an AIbert desktop app uses this data';
           throw createIpcError('PRECONDITION_FAILED', `HOST_PROFILE_IN_USE_BY_DESKTOP_AT_START: ${detail}`);
         }
         throw createIpcError('PRECONDITION_FAILED', 'The Host account is not ready');

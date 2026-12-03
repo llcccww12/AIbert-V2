@@ -69,7 +69,7 @@ IM 机器人是对话入口：有人找机器人，就开或续一个对话。�
   显示在自动化详情。插件停止后，旧的“正在监听”不再显示。
 - 建议插件提供的字段：`senderId`、`senderName`、`fromSelf`、`fromBot`、`chatId` / `threadId`，知道时提供
   `originScheduleId`。这些只是信息，宿主不据此丢弃事件。插件开发说明见 Skill 参考
-  `cindy-plugin-creator/references/plugin-routine-events.md`。
+  `plugin-creator/references/plugin-routine-events.md`。
 
 ### 自动化侧：作为事件来源接入现有触发
 
@@ -79,7 +79,7 @@ IM 机器人是对话入口：有人找机器人，就开或续一个对话。�
   不命中，`not-equals` 命中。顶层 `events` 必须为空，否则引擎拒绝（来源自己选事件）。
 - 兼容：旧执行端拒绝未知来源，不会静默改成普通 Webhook；旧控制端编辑时省略来源会原样保留。
   跨电脑写入插件来源前检查目标的 `supportsSchedulePluginEventTrigger`，不检查目标的 Webhook 接收服务。
-- 插件来源不需要接收地址、密钥、Cindy 账号或服务端；不占普通 Webhook 的地址名额和每天的接收次数。
+- 插件来源不需要接收地址、密钥、AIbert 账号或服务端；不占普通 Webhook 的地址名额和每天的接收次数。
   宿主运行时（`ScheduleWebhookHost`）在未登录时也接收插件事件；插件来源不参与服务器同步，设置密钥、
   更换地址、重新连接返回 `PLUGIN_EVENT_SOURCE`。
 - 事件只投给**插件所在电脑**上的自动化，不跨电脑转发。项目文件自动化不支持（插件安装身份因电脑而异）。

@@ -4,7 +4,7 @@
 
 本机 Agent API v1 的 `session/open` 响应可选追加 `aibertSessionId`。应用授权记录可选
 保存 `createVisibleSessions: true`，缺省与旧授权均为关闭；旧客户端忽略新增响应字段，
-不改变既有令牌、恢复句柄与工具策略。每次 open 创建新任务，调用方不能指定已有 Cindy 任务。
+不改变既有令牌、恢复句柄与工具策略。每次 open 创建新任务，调用方不能指定已有 AIbert 任务。
 设置操作 `local-agent:set-create-visible-sessions` 只接受本机受信 Renderer，不进入
 device-link 的 invoke 白名单。普通任务及消息沿用现有多端同步路径；本机应用来源使用
 已有 `sourcePlugin` 元数据的 `local-app:` 前缀。旧查看端可能按插件显示来源，

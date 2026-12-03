@@ -1,8 +1,8 @@
-# Cindy 设置的 Agent 控制覆盖
+# AIbert 设置的 Agent 控制覆盖
 
 状态：本分支实现与核查结果，2026-11-04；不代表已发布或所有设置已开放。
 
-用户要求配置 Cindy 时，Agent 应先发现原生能力，不能因接口没有暴露而直接假定需要桌面操作。
+用户要求配置 AIbert 时，Agent 应先发现原生能力，不能因接口没有暴露而直接假定需要桌面操作。
 权限档决定一次操作是否获准；提高权限不会生成尚未实现的接口。本变更不增加“AI 全开”开关。
 
 ## 入口与当前作用范围
@@ -37,14 +37,14 @@ Pi 先 `aibert_mcp_list_tools({server:"aibert_helper",tool:"list_tools"})`，再
 | `git-safety` | `mode`：关闭/已有 Git 项目/所有项目 | 下一轮；reset 跟随原默认 |
 | `goal-defaults` | 轮数、token 预算、无进展轮数 | 以后启动的目标；null 不限；reset 删除覆盖 |
 | `agent-resources` | 命令并发、进程优先级、工具链限线程 | 使用原资源设置；恢复 normal 对新进程生效；reset 删除覆盖 |
-| `memory` | Cindy、Claude Code、Codex、Pi 记忆开关 | 复用忙碌时延迟生效；reset 只恢复开关，不删除记忆；Cindy 记忆接管时沿用原生开关互斥规则 |
+| `memory` | AIbert、Claude Code、Codex、Pi 记忆开关 | 复用忙碌时延迟生效；reset 只恢复开关，不删除记忆；AIbert 记忆接管时沿用原生开关互斥规则 |
 | `subagent-models` | Claude 子代理模型与来源、Codex 智能调配 | 保留原生软重启/空闲应用逻辑；reset 删除覆盖 |
 | `auxiliary-models` | 辅助模型优先与两级备用 | 使用原候选校验；空数组/reset 跟随自动选择 |
 | `get_app_default_model` / `set_app_default_model` | 默认模型、思考深度、Fast/Ultrafast | 可用目录校验并等待真实选择器保存回执；用于新任务，不替换当前运行任务 |
 | `list_model_providers` | 供应商摘要、顺序与停用状态；传 `providerId` 分页读取该供应商的型号与显示状态 | 包含已关闭型号；不返回凭证；单次结果有体积上限 |
 | `get_model_configuration` / `set_model_configuration` | 单模型选择器显示、上下文上限、压缩比例、图片输入、价格估算 | 与设置页同一服务；null 删除对应覆盖；价格只影响本地估算 |
 | `configure_model_provider` | 改名、排序、停用/启用来源或型号、恢复默认开关、重新发现 | 组织管理与连接状态校验不变；remove/restore 仅管理已断开内置来源展示，不删除自定义连接或凭证 |
-| `get_pi_runtime` / `update_pi_runtime` | 托管 Pi 版本/检查/准确版本安装 | 与设置页共用 PiKernelManager；不修改 PATH Pi，不重启 Cindy；在途进程不变，失败重新读状态 |
+| `get_pi_runtime` / `update_pi_runtime` | 托管 Pi 版本/检查/准确版本安装 | 与设置页共用 PiKernelManager；不修改 PATH Pi，不重启 AIbert；在途进程不变，失败重新读状态 |
 | `ssh_update_host` / `ssh_remove_host` | SSH 显示名、连接字段、移除托管连接 | 显示名不改 alias/连接/关联任务；只传变化字段；私钥保持在宿主；连接字段/删除沿用配置归属与任务引用检查；列表即时同步 |
 
 ## 设置页完整模块盘点
@@ -121,7 +121,7 @@ Desktop/MCP/maker-core 类型检查、相关 ESLint、文档与测试卫生检�
 Pi 管理入口读得托管版本 1.4.0，未实际安装升级。临时任务已关闭归档，测试实例正常退出。
 
 伙伴核心说明同步（2026-11-04）：能力面板保持五项，任务摘要说明控制范围与跨电脑前查询，
-「了解与设置 Cindy」概括设置控制，不逐项列字段或增加开关。Desktop 12 语种及远程资源摘要同步。
+「了解与设置 AIbert」概括设置控制，不逐项列字段或增加开关。Desktop 12 语种及远程资源摘要同步。
 核心把设置操作导向 helper query，界面帮助保留 help；任务细节不再把全部控制误写成仅限自己开启的任务。
 核心正文默认 4537→4533 字符，共享原文 4618→4614；无 helper 的变体不变。
 没有新增预加载、设备扫描、轮询、网络调用或模型调用逻辑，拼接本地微基准前后约 0.0012 ms/次。

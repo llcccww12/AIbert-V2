@@ -2060,7 +2060,7 @@
         "unlockSubmit": "Desbloquear",
         "generateTitle": "Generar una nueva clave SSH",
         "nameLabel": "Nombre (opcional)",
-        "nameHint": "Se guarda como ~/.ssh/<name>. El valor predeterminado es “cindy”; si el nombre ya existe, se añade -1, -2…",
+        "nameHint": "Se guarda como ~/.ssh/<name>. El valor predeterminado es “aibert”; si el nombre ya existe, se añade -1, -2…",
         "encryptLabel": "Cifrar con una frase de contraseña (recomendado)",
         "encryptHint": "Ingresa la frase de contraseña una vez. Después, ssh-add guarda la clave descifrada en la caché de ssh-agent del sistema. macOS también guarda la frase en el Llavero para conservarla tras reiniciar.",
         "passLabel": "Frase de contraseña",
@@ -2854,7 +2854,7 @@
       "linuxUpdates": {
         "title": "Instalación y actualizaciones de Linux",
         "description": "Ubuntu utiliza paquetes .deb del sistema. Arch Linux y Omarchy utilizan el instalador de usuario administrado con la misma carga útil .deb verificada, sin un administrador de paquetes Debian.",
-        "item1": "Ubuntu: usa sudo apt install ./cindy-<version>-<arch>.deb. Arch/Omarchy: sigue en docs/linux.md la guía de instalación en el directorio de usuario.",
+        "item1": "Ubuntu: usa sudo apt install ./aibert-<version>-<arch>.deb. Arch/Omarchy: sigue en docs/linux.md la guía de instalación en el directorio de usuario.",
         "item2": "Después de elegir Actualizar, las instalaciones .deb del sistema solicitan autorización; las instalaciones gestionadas en el directorio de usuario cambian de versión sin contraseña del sistema. Otras instalaciones gestionadas por paquetes usan su propio gestor de paquetes.",
         "item3": "Linux x64 y arm64 admiten el canal Beta. Las instalaciones gestionadas en el directorio de usuario pueden instalar actualizaciones automáticamente en reposo; las instalaciones .deb del sistema autorizadas sin contraseña también pueden hacerlo en reposo, mientras que las demás solo las aplican cuando eliges reiniciar."
       },
@@ -8965,13 +8965,13 @@
         "action": "Reinstalar",
         "actionAria": "Reinstalar el complemento {{name}}",
         "noticeTitle": "Se necesita recuperar la instalación",
-        "bodyLegacy": "AIbert no puede verificar el registro completo de instalación de este complemento, por lo que está en pausa. Reinstala la versión del mercado o selecciona de nuevo el paquete .cindy correspondiente.",
-        "bodyInvalid": "El registro de verificación de instalación de este complemento está dañado, por lo que está en pausa. Reinstala la versión del mercado o selecciona de nuevo el paquete .cindy correspondiente.",
+        "bodyLegacy": "AIbert no puede verificar el registro completo de instalación de este complemento, por lo que está en pausa. Reinstala la versión del mercado o selecciona de nuevo el paquete .aibert correspondiente.",
+        "bodyInvalid": "El registro de verificación de instalación de este complemento está dañado, por lo que está en pausa. Reinstala la versión del mercado o selecciona de nuevo el paquete .aibert correspondiente.",
         "bodyBuiltinRestart": "Hubo un problema con el registro de verificación de instalación de este complemento integrado. Reinicia AIbert para recuperarlo automáticamente; no necesitas hacer nada más."
       },
       "install": "Instalar desde archivo…",
       "empty": "Aún no hay complementos instalados",
-      "emptyHint": "Instala desde el mercado o importa un archivo .cindy desde el menú de arriba",
+      "emptyHint": "Instala desde el mercado o importa un archivo .aibert desde el menú de arriba",
       "legacyRecovery": {
         "title": "Hay complementos de una versión anterior pendientes de restauración",
         "deferred": "Se encontró {{count}} directorio de complementos anterior. AIbert pospuso la restauración para evitar mover datos mientras otra instancia pueda seguir usándolos.",
@@ -9033,7 +9033,7 @@
         "uninstalled": "Se desinstaló “{{name}}”",
         "updated": "“{{name}}” se actualizó a v{{version}}",
         "reapproved": "Se restauró “{{name}}”",
-        "exported": "Se exportó el archivo .cindy de “{{name}}”",
+        "exported": "Se exportó el archivo .aibert de “{{name}}”",
         "exportFailed": "No se pudo exportar “{{name}}”; inténtalo de nuevo",
         "projectDisabled": "Se deshabilitó “{{name}}” para este proyecto",
         "projectEnabled": "“{{name}}” ahora sigue la configuración global en este proyecto"
@@ -9081,7 +9081,7 @@
         "originMarket": "Del mercado de complementos de {{appName}}",
         "originCustomMarket": "Del mercado personalizado “{{name}}”",
         "originCustomMarketUnnamed": "De un mercado personalizado",
-        "originLocalFile": "De un archivo .cindy local",
+        "originLocalFile": "De un archivo .aibert local",
         "originForge": "Complemento desarrollado localmente",
         "initiatedByAgent": "Solicitado por Agent · {{origin}}",
         "confirmInstall": "Instalar",
@@ -9433,14 +9433,14 @@
         "confirmCancel": "Cancelar"
       },
       "errors": {
-        "fileInvalid": "No es un archivo de complemento .cindy válido",
+        "fileInvalid": "No es un archivo de complemento .aibert válido",
         "hostUnsupported": "Esta versión de AIbert no puede leer el formato del manifiesto de este complemento.",
         "reinstallCleanupPending": "La desinstalación anterior del complemento no se completó. Vuelve a intentar instalarlo más tarde.",
         "reinstallStartupCleanupPending": "La desinstalación anterior del complemento no se completó. AIbert reanudará la limpieza la próxima vez que se inicie. Podrás reinstalar el complemento cuando termine.",
         "alreadyInstalled": "Este complemento ya está instalado",
         "commandConflict": "Su comando entra en conflicto con un complemento instalado. Desinstala el otro o cambia el nombre del comando.",
         "idReserved": "{{reservedGhostIdPrefixes}} están reservados para complementos oficiales y no se pueden instalar arrastrando un paquete, eligiendo un archivo ni usando un mercado de complementos personalizado. Instala el complemento oficial correspondiente desde el mercado de complementos de AIbert",
-        "brokerManualInstallNotAuthorized": "Un paquete .cindy instalado localmente no tiene autorización para usar el intermediario de autorización. Instálalo desde el mercado de complementos de tu organización.",
+        "brokerManualInstallNotAuthorized": "Un paquete .aibert instalado localmente no tiene autorización para usar el intermediario de autorización. Instálalo desde el mercado de complementos de tu organización.",
         "brokerRedirectPortRequired": "Este complemento declara un intermediario de autorización, pero no declara redirectPort en la misma configuración de OAuth. Pídele al autor que agregue el campo para que el último paso de autorización pueda volver al puerto de escucha local.",
         "sourceMissing": "No se encontró el archivo seleccionado",
         "generic": "La operación falló. Inténtalo de nuevo.",
@@ -9502,7 +9502,7 @@
         "infoPackageSize": "Tamaño del paquete",
         "infoPackageSizeWithVersion": "{{size}} ({{version}})",
         "updateTitle": "Actualizar versión",
-        "updateDesc": "Elige un nuevo archivo .cindy para reemplazar la versión instalada; se conservan el estado de activación y la posición del panel.",
+        "updateDesc": "Elige un nuevo archivo .aibert para reemplazar la versión instalada; se conservan el estado de activación y la posición del panel.",
         "errandPrefs": {
           "title": "Modelo y tareas",
           "desc": "Se usa para las respuestas rápidas de este complemento y las tareas que crea; usa de forma predeterminada el modelo auxiliar del sistema, y las nuevas tareas usan de forma predeterminada el modelo de la tarea de origen.",
@@ -9550,8 +9550,8 @@
         "disabledLabel": "Desactivado",
         "useDisabled": "Activa este complemento antes de usarlo",
         "moreActions": "Más acciones del complemento",
-        "updateFromFile": "Actualizar desde un archivo .cindy…",
-        "exportPackage": "Exportar archivo .cindy…",
+        "updateFromFile": "Actualizar desde un archivo .aibert…",
+        "exportPackage": "Exportar archivo .aibert…",
         "exportFileType": "Complemento de AIbert",
         "settingsTitle": "Configuración de {{name}}",
         "settingsUnavailableUntilRestore": "Restaura el complemento para volver a usar esta configuración.",
@@ -10469,10 +10469,10 @@
       "stepLinuxKeyring": "Desbloquea el depósito de claves de tu escritorio y comprueba que su servicio de almacenamiento de secretos esté en ejecución.",
       "stepRestartMac": "Sal de AIbert desde su menú (⌘Q) y vuelve a abrirlo. Cerrar solo la ventana no cierra la aplicación.",
       "stepRestart": "Sal de AIbert desde su menú o la bandeja del sistema y vuelve a abrirlo. Si solo cierras la ventana, la aplicación podría seguir ejecutándose.",
-      "stepSupport": "Si el problema persiste después de un reinicio completo, escribe a feedback@cindy.app e incluye tu sistema operativo, la versión de AIbert y el código de error que aparece abajo. Comparte los registros únicamente en privado con soporte.",
+      "stepSupport": "Para consultas de facturación o asistencia técnica, contacta con el administrador de AIbert.",
       "preserveData": "Conserva las credenciales guardadas y las entradas del llavero. Eliminarlas puede dejar inutilizables otras cuentas conectadas.",
       "openLogs": "Abrir carpeta de registros",
-      "logsFailed": "No se pudo abrir la carpeta de registros. Inténtalo de nuevo o envía el código de error a feedback@cindy.app.",
+      "logsFailed": "Para consultas de facturación o asistencia técnica, contacta con el administrador de AIbert.",
       "confirm": "Cerrar ayuda"
     },
     "recheck": "Reintentar inicio de sesión"
@@ -10567,7 +10567,7 @@
       "reasons": {
         "HOST_ACCOUNT_MISMATCH": {
           "body": "Estos datos pertenecen a una cuenta distinta del inicio de sesión guardado por el servicio en segundo plano de AIbert.",
-          "action": "Ejecuta cindy-host login con la cuenta original, reinicia el servicio en segundo plano de AIbert y vuelve a abrir AIbert."
+          "action": "Ejecuta aibert-host login con la cuenta original, reinicia el servicio en segundo plano de AIbert y vuelve a abrir AIbert."
         },
         "HOST_DATABASE_LOCKED": {
           "body": "Otra aplicación de AIbert está usando estos datos.",
@@ -10575,7 +10575,7 @@
         },
         "HOST_DATABASE_UNAVAILABLE": {
           "body": "No se pueden abrir los datos de esta cuenta.",
-          "action": "Si has usado hace poco una versión más reciente de AIbert, actualiza primero AIbert en este ordenador a la última versión, reinicia el servicio en segundo plano de AIbert y vuelve a abrir AIbert. Si no, ejecuta cindy-host status para ver el motivo."
+          "action": "Si has usado hace poco una versión más reciente de AIbert, actualiza primero AIbert en este ordenador a la última versión, reinicia el servicio en segundo plano de AIbert y vuelve a abrir AIbert. Si no, ejecuta aibert-host status para ver el motivo."
         },
         "HOST_SIGN_IN_SERVICE_UNREACHABLE": {
           "body": "El servicio en segundo plano de AIbert no pudo conectar con el servicio de inicio de sesión al iniciarse.",
@@ -10583,7 +10583,7 @@
         },
         "HOST_START_FAILED": {
           "body": "El servicio en segundo plano de AIbert encontró un error al iniciarse.",
-          "action": "Reinicia el servicio en segundo plano de AIbert y vuelve a abrir AIbert. Si vuelve a ocurrir, ejecuta cindy-host status para ver el motivo."
+          "action": "Reinicia el servicio en segundo plano de AIbert y vuelve a abrir AIbert. Si vuelve a ocurrir, ejecuta aibert-host status para ver el motivo."
         }
       }
     },
@@ -10645,7 +10645,7 @@
       "unknownWait": "El servidor no proporcionó un tiempo de espera. Espera antes de volver a intentarlo.",
       "intro": "El servicio de inicio de sesión está limitando temporalmente las solicitudes. Esto es independiente de un error local de almacenamiento de credenciales.",
       "guidance": "Espera antes de solicitar otro código. Reiniciar, reinstalar o cambiar de red no garantiza que se elimine el límite.",
-      "support": "Si esto continúa después de esperar, envía los registros de forma privada a feedback@cindy.app e incluye tu sistema operativo, la versión de AIbert, la hora del error y el código que aparece abajo. No publiques los registros."
+      "support": "Para consultas de facturación o asistencia técnica, contacta con el administrador de AIbert."
     },
     "signup": {
       "title": "Aún no tienes cuenta de AIbert",
@@ -12666,7 +12666,7 @@
         "loadEarlierFailed": "No se pudieron cargar los mensajes anteriores. Inténtalo de nuevo.",
         "emptyTitle": "Aún no hay mensajes en este grupo",
         "emptyDescription": "Di algo para comenzar y tus amigos se unirán. @ un amigo para que solo ellos respondan.",
-        "emptyDescriptionWithAssistant": "Menciona a @Cindy o usa el menú de invitación de la esquina superior derecha para invitar a personas o agregar amigos.",
+        "emptyDescriptionWithAssistant": "Menciona a @AIbert o usa el menú de invitación de la esquina superior derecha para invitar a personas o agregar amigos.",
         "emptyDescriptionInvite": "Desde el menú de invitación de la esquina superior derecha puedes invitar a personas o agregar amigos.",
         "roundEnded": "Los amigos terminaron",
         "stepTag": "Paso {{count}}",
@@ -12810,6 +12810,28 @@
         "allHumansMentionForbidden": "Solo el dueño del grupo y los administradores pueden usar @todos.",
         "turnAlreadyStarted": "Este amigo ya ha empezado y no se puede omitir"
       },
+      "materials": {
+        "title": "Materiales del proyecto",
+        "hint": "Notas y decisiones compartidas con el grupo",
+        "emptyOwner": "Añade material o prepara un borrador a partir del chat.",
+        "empty": "Este grupo aún no tiene materiales del proyecto.",
+        "more": "Cargar más materiales",
+        "back": "Volver a los materiales",
+        "add": "Añadir material",
+        "draft": "Crear borrador desde el chat",
+        "edit": "Editar material",
+        "remove": "Eliminar material",
+        "save": "Guardar material",
+        "removeTitle": "¿Eliminar este material?",
+        "removeHint": "Dejará de aparecer en los materiales del proyecto del grupo.",
+        "loading": "Cargando materiales…",
+        "listError": "No se pudieron cargar los materiales del proyecto.",
+        "getError": "No se pudo abrir este material.",
+        "saveError": "No se pudo guardar el material.",
+        "deleteError": "No se pudo eliminar el material.",
+        "draftError": "No se pudo crear un borrador a partir del chat.",
+        "conflict": "El material ha cambiado. Vuelve a abrirlo e inténtalo de nuevo."
+      },
       "organizer": "Organizador",
       "plan": {
         "intro_one": "Esto lleva {{count}} paso. Así se reparte:",
@@ -12891,11 +12913,11 @@
         "actingFor": "{{name}} · por {{person}}",
         "checkout": {
           "preparing": "(AIbert) El proyecto {{repo}} de este grupo se está descargando en esta carpeta de este ordenador y estará listo en unos minutos. Hasta entonces la carpeta puede estar vacía: responde enseguida si solo es una conversación; para trabajo que necesite el código, espera a que estén los archivos del proyecto.",
-          "gitMissing": "(AIbert) El proyecto {{repo}} del grupo todavía no está en este ordenador: git no está instalado. {{guide}} Cuando esté instalado, vuelve a mencionar a @Cindy y AIbert descargará el proyecto y trabajará en él.",
-          "signInOpened": "(AIbert) El proyecto {{repo}} del grupo todavía no está en este ordenador: primero conecta tu cuenta de GitHub. AIbert abrió el inicio de sesión de GitHub en este ordenador; cuando hayas iniciado sesión, vuelve a mencionar a @Cindy y descargará el proyecto.",
-          "signIn": "(AIbert) El proyecto {{repo}} del grupo todavía no está en este ordenador: primero conecta tu cuenta de GitHub. Inicia sesión en GitHub desde AIbert en este ordenador y vuelve a mencionar a @Cindy.",
-          "unavailable": "(AIbert) No se pudo descargar el proyecto {{repo}} del grupo en este ordenador: puede que tu cuenta de GitHub no tenga acceso o que no haya conexión. Comprueba que puedes abrir el repositorio en GitHub y vuelve a mencionar a @Cindy.",
-          "accessRequired": "(AIbert) No se pudo descargar el proyecto del grupo {{repo}} a este ordenador: git en este ordenador aún no puede acceder a {{host}}. Clona el repositorio una vez con git en este ordenador (o configura un token de acceso) y vuelve a @Cindy.",
+          "gitMissing": "(AIbert) El proyecto {{repo}} del grupo todavía no está en este ordenador: git no está instalado. {{guide}} Cuando esté instalado, vuelve a mencionar a @AIbert y AIbert descargará el proyecto y trabajará en él.",
+          "signInOpened": "(AIbert) El proyecto {{repo}} del grupo todavía no está en este ordenador: primero conecta tu cuenta de GitHub. AIbert abrió el inicio de sesión de GitHub en este ordenador; cuando hayas iniciado sesión, vuelve a mencionar a @AIbert y descargará el proyecto.",
+          "signIn": "(AIbert) El proyecto {{repo}} del grupo todavía no está en este ordenador: primero conecta tu cuenta de GitHub. Inicia sesión en GitHub desde AIbert en este ordenador y vuelve a mencionar a @AIbert.",
+          "unavailable": "(AIbert) No se pudo descargar el proyecto {{repo}} del grupo en este ordenador: puede que tu cuenta de GitHub no tenga acceso o que no haya conexión. Comprueba que puedes abrir el repositorio en GitHub y vuelve a mencionar a @AIbert.",
+          "accessRequired": "(AIbert) No se pudo descargar el proyecto del grupo {{repo}} a este ordenador: git en este ordenador aún no puede acceder a {{host}}. Clona el repositorio una vez con git en este ordenador (o configura un token de acceso) y vuelve a @AIbert.",
           "installGit": {
             "darwin": "En Terminal, ejecuta xcode-select --install y sigue las indicaciones.",
             "win32": "Descarga Git desde https://git-scm.com/download/win e instálalo con las opciones predeterminadas.",
@@ -13290,6 +13312,7 @@
         "description": "Cuando este amigo llegue a un inicio de sesión, una contraseña o un código que no pueda ingresar por sí mismo, puede pedirte que lo ingreses en cualquiera de tus dispositivos. Los datos que ingreses nunca se comparten con él."
       },
       "intro": "Elige qué habilidades, herramientas y servidores MCP puede usar este amigo. Los cambios se aplican desde el siguiente mensaje.",
+      "projectIntro": "Consulta las habilidades que ha aprendido este Buddy y las habilidades, herramientas y servidores MCP de su entorno de ejecución.",
       "alwaysOn": "Siempre activa",
       "core": {
         "group": "Habilidad principal",
@@ -16230,7 +16253,7 @@
       "statBranchesLabel": "Ramas locales",
       "statWorktreesLabel": "Copias aisladas (worktree)",
       "statCount": "{{count}}",
-      "statCindyBranches": "incluye {{count}} ramas cindy/*",
+      "statCindyBranches": "incluye {{count}} ramas",
       "statActiveProtected": "{{count}} tarea(s) activa(s) protegidas",
       "statIdleOnly": "{{count}} inactivas para revisar",
       "statIdleAndFailed": "{{idle}} inactivas · {{failed}} pendientes",
@@ -16244,7 +16267,7 @@
       "snoozedToast": "Punto rojo silenciado 7 días; puedes ordenar cuando quieras desde el menú de ramas",
       "agentPromptFilled": "Instrucción de auditoría de solo lectura lista en el directorio principal. Pulsa Enter para empezar.",
       "promptIntro": "Realiza primero una auditoría ESTRICTAMENTE DE SOLO LECTURA de las ramas locales y git worktrees de este repositorio (la fase 1 NO debe borrar, hacer reset, checkout, fetch/prune ni diff/cherry masivo):",
-      "promptFocusMerged": "ramas locales y cindy/* fusionadas (incluidos Squash Merge: usa GraphQL en lote del complemento de GitHub y verifica que el HEAD SHA local coincida o sea ancestro del headRefOid del PR fusionado, nunca solo por nombre)",
+      "promptFocusMerged": "ramas locales y fusionadas (incluidos Squash Merge: usa GraphQL en lote del complemento de GitHub y verifica que el HEAD SHA local coincida o sea ancestro del headRefOid del PR fusionado, nunca solo por nombre)",
       "promptFocusWorktrees": "worktrees inactivos (estima espacio solo en candidatos limpiables sin du recursivo en el repo principal; en macOS APFS distingue bloques compartidos de node_modules del espacio real de compilación)",
       "promptFocusUnpushed": "ramas o worktrees con commits sin subir, cambios sin commitear o git stash",
       "promptStepFocus": "1. Alcance: {{focus}}.",
@@ -19404,7 +19427,7 @@
       },
       "cell": {
         "tag": "Proyecto",
-        "tooltip": "Administrada mediante .cindy/automations/schedules.json; no se puede editar en la interfaz"
+        "tooltip": "Administrada mediante .aibert/automations/schedules.json; no se puede editar en la interfaz"
       }
     },
     "button": {
@@ -19452,7 +19475,7 @@
       "removeProject": {
         "menu": "Quitar del proyecto",
         "confirmTitle": "¿Quitar de la automatización del proyecto?",
-        "confirmDescription": "Quita “{{name}}” de .cindy/automations/schedules.json. Después del commit, esto afecta a todos los colaboradores.",
+        "confirmDescription": "Quita “{{name}}” de .aibert/automations/schedules.json. Después del commit, esto afecta a todos los colaboradores.",
         "confirm": "Quitar",
         "demote": "Quitar y conservar una copia personal",
         "demoteSuccess": "Se quitó del proyecto y se conservó como personal"
@@ -20583,7 +20606,7 @@
       "descriptionRevealPath": "La ruta se devuelve al Agent actual solo después de que lo permitas y se incluirá en el historial de la conversación; los dispositivos vinculados podrían sincronizar ese historial. Esto no otorga a ningún complemento acceso al archivo.",
       "descriptionFsWrite": "Este complemento solicita escribir los siguientes archivos en el directorio de trabajo de la sesión actual. Si lo permites, no se volverá a pedir autorización para escribir en el mismo directorio durante esta sesión.",
       "descriptionWorkspace": "Esta carpeta está fuera del directorio de trabajo de esta sesión. Si lo permites, AIbert creará una sesión vacía para ella en la barra lateral (se reutilizará una sesión existente) sin leer ningún archivo de su interior.",
-      "descriptionForgeSource": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará el complemento o generará su estructura inicial allí (escribe un artefacto .cindy o archivos de estructura inicial).",
+      "descriptionForgeSource": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará el complemento o generará su estructura inicial allí (escribe un artefacto .aibert o archivos de estructura inicial).",
       "descriptionForgeScaffold": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge creará allí los archivos fuente del complemento.",
       "descriptionForgePack": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará el complemento allí y escribirá un artefacto .cindy.",
       "descriptionForgeInstall": "El siguiente directorio está fuera del directorio de trabajo de esta sesión. Si lo permites, Forge empaquetará este complemento y lo instalará y habilitará en esta computadora.",
@@ -22063,6 +22086,7 @@
     "sidebar": "Saldo y planes",
     "settings": {
       "title": "Uso y facturación",
+      "privateSupportHint": "Para consultas de facturación o asistencia técnica, contacta con el administrador de AIbert.",
       "supportHint": "¿Tienes algún problema? Escribe a {{email}} para obtener ayuda.",
       "subscriptionCard": {
         "title": "Plan actual",

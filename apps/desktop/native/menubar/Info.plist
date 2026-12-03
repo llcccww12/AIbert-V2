@@ -5,7 +5,7 @@
   <key>CFBundleIdentifier</key>
   <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
   <key>CFBundleName</key>
-  <string>Cindy Menu Bar</string>
+  <string>AIbert Menu Bar</string>
   <key>CFBundleVersion</key>
   <string>1</string>
   <key>LSUIElement</key>

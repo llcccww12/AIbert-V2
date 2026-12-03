@@ -148,7 +148,7 @@ it.each(['https://avatars.example.invalid/bot.png', 'cindy://avatar/preset/cindy
   })));
   if (avatar.startsWith('https:')) expect(host.querySelector('img')?.getAttribute('src')).toBe(avatar);
   // The Vitest native-asset transform exposes the bundled file path instead of Metro's numeric asset ID.
-  else if (avatar.startsWith('cindy:')) expect(host.querySelector('img')?.getAttribute('data-asset')).toMatch(/[\\/]bot-presets[\\/]cindy\.png$/);
+  else if (avatar.startsWith('cindy:')) expect(host.querySelector('img')?.getAttribute('data-asset')).toMatch(/[\\/]bot-presets[\\/]albert-albert\.webp$/);
   else { expect(host.querySelector('img')).toBeNull(); expect(host.textContent).toBe(avatar); }
   expect(h.remoteMedia).not.toHaveBeenCalled(); expect(h.invoke).not.toHaveBeenCalled();
   expect(host.querySelectorAll('img').length).toBe(avatar === '🦊' ? 0 : 1);

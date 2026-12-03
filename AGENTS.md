@@ -1,6 +1,6 @@
-# Cindy 客户端仓：Agent 工作入口
+# AIbert 客户端仓：Agent 工作入口
 
-Cindy 是面向大众用户的开源 AI 助手，连接模型、工具与设备，帮助用户在自己的文件和
+AIbert 是面向企业用户的 AI 助手，连接模型、工具与设备，帮助用户在自己的文件和
 应用中完成工作。
 
 ## 仓库边界与安全底线
@@ -18,7 +18,7 @@ Cindy 是面向大众用户的开源 AI 助手，连接模型、工具与设备�
 
 ## 产品方向
 
-Cindy 面向大众用户，让人以简单高效的方式用 AI 完成工作。我们追求极致的体验：
+AIbert 面向企业用户，让人以简单高效的方式用 AI 完成工作。我们追求极致的体验：
 用户面前的每一分简单，都是产品在背后承担的复杂和匠心。产品、UI 与架构的取舍，以
 [产品原则](docs/product-rules/core-product-principles.md)、[设计规范](docs/design-rules/DESIGN.md)
 与[架构原则](docs/dev-rules/architecture-invariants.md)为准。
@@ -88,20 +88,20 @@ Cindy 面向大众用户，让人以简单高效的方式用 AI 完成工作。�
   或修改 device-link 的重试／超时／断链恢复逻辑前，必须先读
   `docs/dev-rules/remote-and-mobile-adaptation.md`；其中恢复路径改动必须回答该文件的
   「故障半径三问」。
-- 在 Cindy 内嵌 worktree 会话里工作、准备提交或直推、或做 code review 前，必须先读
+- 在 AIbert 内嵌 worktree 会话里工作、准备提交或直推、或做 code review 前，必须先读
   `docs/dev-rules/development-workflow.md`。
 
 ### 红线
 
 漏读会造成难以挽回的后果。改到对应路径时规则索引同样会列出它们。
 
-- **存量插件兼容**：修改插件（`.cindy`）运行时、沙箱、权限、能力 slot、批准状态、manifest、
+- **存量插件兼容**：修改插件（`.aibert`，旧包后缀 `.cindy`）运行时、沙箱、权限、能力 slot、批准状态、manifest、
   安装布局、包格式或插件市场前，必须先读 `docs/dev-rules/plugin-security-and-authoring.md`。
   用户升级后什么都不做，已装、已批准、已启用的插件必须照旧可用，不得要求重新安装、重新确认
   权限或重新配置；漏迁移 = P0。改到插件基座的 PR 需放行人明确 Approve 才能合并。
 - **Pi 原生能力非退化**：修改 PI harness 集成、PI 会话权限／配置／system prompt／桥接或上线
   判断前，必须先读 `docs/dev-rules/pi-harness.md`。Pi 原生允许的安装、更新、扩展加载与 Agent
-  自助修复，Cindy 不得拒绝、停用或变成不可逆流程，不能让 Cindy Pi 比同版本原生 Pi 更难用。
+  自助修复，AIbert 不得拒绝、停用或变成不可逆流程，不能让 AIbert Pi 比同版本原生 Pi 更难用。
 - **自动更新链路**：修改 `cindy-updater` 或 Electron 侧更新服务前，必须先读
   `docs/dev-rules/desktop-updater.md`，并先取得仓库维护者确认。
 - **日志脱敏**：修改客户端日志采集／脱敏／上报链路、main 日志行格式、崩溃判定或待补传标记
@@ -128,5 +128,5 @@ DCO 是否通过以 PR 上的 DCO App check 和真实提交范围（`origin/main
 仍由 CI 保障。DCO 核验、按风险追加验证及直推门禁见[开发工作流](docs/dev-rules/development-workflow.md)。
 
 可复用的项目知识写进仓库；个人路径、设备标识、账号偏好、凭据和私聊原文留在本地。
-整理文档只改组织与索引，Cindy 特有的信息不得丢失或弱化；细则见
+整理文档只改组织与索引，AIbert 特有的信息不得丢失或弱化；细则见
 [开发工作流](docs/dev-rules/development-workflow.md) §4、§5。

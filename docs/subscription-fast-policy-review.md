@@ -179,7 +179,7 @@ pnpm --filter desktop run typecheck
 - `check:test-hygiene` 通过（363 个文件在原基线内），未放宽基线；i18n key、术语表和开发文档合同检查通过。新增策略及缓存/分享关键路径 ESLint 通过。
 - 订阅开关 UI 最终矩阵 **40/40** 通过：明暗主题、五种语言、允许/禁止/待确认/320px 窄屏；截图为真实组件与模拟数据，用户已确认可发布到 fork。最终证据目录 `artifacts/ui-check/subscription-fast-VbITJI/`。
 - 受影响页面双主题默认场景 **54/54** 通过，已查看总览；`ProvidersSection.tsx` 被工具列为 `UNCOVERED`，不将该设置页入口记为本轮截图覆盖。复用的订阅开关组件另有上述矩阵。
-- 首次 Electron 全矩阵扫描未产出图片，终止的仅是该扫描进程树；改用 Chromium 完成以上检查，没有重启正在供给的 Cindy。
+- 首次 Electron 全矩阵扫描未产出图片，终止的仅是该扫描进程树；改用 Chromium 完成以上检查，没有重启正在供给的 AIbert。
 - 24 个改动测试文件分别运行通过，独立计时在 `artifacts/fast-rebase/standalone-timings.json`。桥接回归保留真实路由和 handler，直接加载实际速度钳制函数，减少无关 Agent 初始化；优化后单文件 8.15 秒、测试体 66 毫秒，尚高于 5 秒目标，如实登记。
 
 机器报告与日志在忽略目录 `artifacts/fast-rebase/`。macOS、Claude 原生真实付费请求和不同物理机仍未补测；之前隔离 dev 的真实分享记录不代替最终 rebase 后的实机证据。

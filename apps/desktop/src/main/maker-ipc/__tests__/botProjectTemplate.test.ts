@@ -15,6 +15,44 @@ describe('applyTeammateTemplate', () => {
   let dir = '';
   afterEach(async () => { if (dir) await fs.rm(dir, { recursive: true, force: true }); });
 
+  // Unit regression: the production template upgrade used to leave the old brand in edited
+  // project instructions and never move the old project metadata. The owner must keep both.
+  it('upgrades generated routes in an edited project and preserves its metadata', async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'teammate-brand-'));
+    const rules = path.join(dir, 'AGENTS.md');
+    await fs.writeFile(rules, 'An owner rule mentions Cindy.\n\nCindy replaces the rest of the skill when it updates its standard, and keeps that section.\n\nFor your own configuration, read `.cindy/settings/README.md`.\n'
+      + '<!-- project-memory -->\nDurable memory lives in `.cindy/memory/` as plain Markdown files (use your native file tools).\n<!-- /project-memory -->\n');
+    for (const [relative, content] of Object.entries({
+      'memory/note.md': 'owner memory',
+      'settings/profile.json': '{"description":"owner profile"}',
+      'automations/schedules.json': '{"version":1,"schedules":[]}',
+    })) {
+      const legacy = path.join(dir, '.cindy', relative);
+      await fs.mkdir(path.dirname(legacy), { recursive: true });
+      await fs.writeFile(legacy, content);
+    }
+    const pending = path.join(dir, '.cindy/template/.cindy/memory');
+    await fs.mkdir(pending, { recursive: true });
+    await fs.writeFile(path.join(pending, 'draft.md'), 'pending copy');
+    expect(await applyTeammateTemplate(dir, 'Mimi')).toBe(true);
+    const updated = await fs.readFile(rules, 'utf8');
+    expect(updated).toContain('An owner rule mentions Cindy.');
+    expect(updated).toContain('AIbert replaces the rest of the skill');
+    expect(updated).toContain('`.aibert/settings/README.md`');
+    expect(updated).toContain('`.aibert/memory/`');
+    expect(updated).not.toContain('.cindy/');
+    for (const [relative, content] of Object.entries({
+      'memory/note.md': 'owner memory',
+      'settings/profile.json': '{"description":"owner profile"}',
+      'automations/schedules.json': '{"version":1,"schedules":[]}',
+    })) {
+      await expect(fs.readFile(path.join(dir, '.aibert', relative), 'utf8')).resolves.toBe(content);
+    }
+    await expect(fs.readFile(path.join(dir, '.aibert/template/.aibert/memory/draft.md'), 'utf8')).resolves.toBe('pending copy');
+    await expect(fs.lstat(path.join(dir, '.cindy'))).rejects.toMatchObject({ code: 'ENOENT' });
+    expect(await applyTeammateTemplate(dir, 'Mimi')).toBe(false);
+  });
+
   it('starts a project from the template, keeps its own files, and leaves changed files for merging', async () => {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), 'teammate-template-'));
     const read = (relative: string) => fs.readFile(path.join(dir, relative), 'utf8');
@@ -26,21 +64,22 @@ describe('applyTeammateTemplate', () => {
     const routed = await read('AGENTS.md');
     expect(routed).toMatch(/^my own rules\n/);
     expect(routed).toContain('<!-- project-memory -->');
+    expect(routed).not.toMatch(/\bcindy\b/i);
     expect(await read('AGENTS.override.md')).toMatch(/^my override rules\n/);
     expect(await read('CLAUDE.md')).toMatch(/^my Claude rules\n/);
     expect(await read('CLAUDE.md')).toContain('<!-- project-memory -->');
-    expect((await read('.cindy/memory/README.md')).length).toBeGreaterThan(0);
+    expect((await read('.aibert/memory/README.md')).length).toBeGreaterThan(0);
     await expect(read('.agents/skills/hand-off/SKILL.md')).resolves.toContain('name: hand-off');
     await expect(applyTeammateTemplate(dir, 'Mimi')).resolves.toBe(false);
     await expect(read('AGENTS.md')).resolves.toBe(routed);
 
     // The owner reshapes a plain template file; a later version updates nothing it changed.
-    const guide = '.cindy/memory/README.md';
+    const guide = '.aibert/memory/README.md';
     await fs.writeFile(path.join(dir, guide), 'reshaped\n');
     const v2 = { ...teammateTemplateFiles('Mimi'), [guide]: 'v2 guide\n', 'NEW.md': 'new\n' };
     await expect(applyTeammateTemplate(dir, 'Mimi', TEAMMATE_TEMPLATE_VERSION + 1, v2)).resolves.toBe(true);
     await expect(read(guide)).resolves.toBe('reshaped\n');
-    await expect(read(`.cindy/template/${guide}`)).resolves.toBe('v2 guide\n');
+    await expect(read(`.aibert/template/${guide}`)).resolves.toBe('v2 guide\n');
     await expect(read('NEW.md')).resolves.toBe('new\n');
     expect(JSON.parse(await read(TEAMMATE_TEMPLATE_RECORD))).toMatchObject({
       version: TEAMMATE_TEMPLATE_VERSION + 1, pending: [guide],
@@ -49,7 +88,7 @@ describe('applyTeammateTemplate', () => {
     // A later version still offers its newer copy for the file the owner changed.
     await expect(applyTeammateTemplate(dir, 'Mimi', TEAMMATE_TEMPLATE_VERSION + 2, { ...v2, [guide]: 'v3 guide\n' })).resolves.toBe(true);
     await expect(read(guide)).resolves.toBe('reshaped\n');
-    await expect(read(`.cindy/template/${guide}`)).resolves.toBe('v3 guide\n');
+    await expect(read(`.aibert/template/${guide}`)).resolves.toBe('v3 guide\n');
     expect(JSON.parse(await read(TEAMMATE_TEMPLATE_RECORD))).toMatchObject({
       version: TEAMMATE_TEMPLATE_VERSION + 2, pending: [guide],
     });
@@ -64,7 +103,7 @@ describe('applyTeammateTemplate', () => {
     setBotProjectSkillsDir(dir, 'Test', true);
     const relative = '.agents/skills/hand-off/SKILL.md';
     const active = path.join(workspace, relative);
-    const guide = path.join(workspace, '.cindy/settings/README.md');
+    const guide = path.join(workspace, '.aibert/settings/README.md');
     await applyTeammateTemplate(workspace, 'Test');
     await fs.rm(active);
     await fs.rm(guide);
@@ -113,7 +152,7 @@ describe('applyTeammateTemplate', () => {
     const setUp = async (current: string, tracked: boolean) => {
       dir = await fs.mkdtemp(path.join(os.tmpdir(), 'teammate-layered-'));
       await fs.mkdir(path.join(dir, '.agents/skills/hand-off'), { recursive: true });
-      await fs.mkdir(path.join(dir, '.cindy'), { recursive: true });
+      await fs.mkdir(path.join(dir, '.aibert'), { recursive: true });
       await fs.writeFile(path.join(dir, skill), current);
       await fs.writeFile(path.join(dir, TEAMMATE_TEMPLATE_RECORD), JSON.stringify({ version: 1, files: tracked ? { [skill]: sha(oldStandard) } : {} }));
     };
@@ -212,7 +251,7 @@ describe('applyTeammateTemplate', () => {
       await setUp(mine, true);
       await upgrade(2, newStandard());
       expect(await read()).toBe(mine);
-      await expect(fs.readFile(path.join(dir, '.cindy/template', skill), 'utf8')).resolves.toBe(newStandard());
+      await expect(fs.readFile(path.join(dir, '.aibert/template', skill), 'utf8')).resolves.toBe(newStandard());
       expect(JSON.parse(await fs.readFile(path.join(dir, TEAMMATE_TEMPLATE_RECORD), 'utf8'))).toMatchObject({
         files: { [skill]: sha(oldStandard) }, pending: [skill],
       });
@@ -238,7 +277,7 @@ describe('applyTeammateTemplate', () => {
       await setUp(mine, true);
       await upgrade(2, newStandard());
       expect(await read()).toBe(mine);
-      await expect(fs.readFile(path.join(dir, '.cindy/template', skill), 'utf8')).resolves.toBe(newStandard());
+      await expect(fs.readFile(path.join(dir, '.aibert/template', skill), 'utf8')).resolves.toBe(newStandard());
     });
 
     it('keeps an own skill that predates the template whole, for the teammate to tidy', async () => {
@@ -257,7 +296,7 @@ describe('applyTeammateTemplate', () => {
       const installed = `${v9}- Always copy Bob on summaries.\n`;
       dir = await fs.mkdtemp(path.join(os.tmpdir(), 'teammate-layered-'));
       await fs.mkdir(path.join(dir, '.agents/skills/hand-off'), { recursive: true });
-      await fs.mkdir(path.join(dir, '.cindy'), { recursive: true });
+      await fs.mkdir(path.join(dir, '.aibert'), { recursive: true });
       await fs.writeFile(path.join(dir, skill), installed);
       await fs.writeFile(path.join(dir, TEAMMATE_TEMPLATE_RECORD), JSON.stringify({ version: 9, files: { [skill]: sha(v9) } }));
       await expect(applyTeammateTemplate(dir, 'Mimi', TEAMMATE_TEMPLATE_VERSION,

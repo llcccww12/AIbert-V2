@@ -25,7 +25,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** 用于识别「这个 hook 是本仓装的」，据此判断可否安全覆盖。与 hook 源文件里的注释一致。 */
-export const HOOK_MARKER = 'cindy-dco-signoff-hook';
+export const HOOK_MARKER = 'aibert-dco-signoff-hook';
+const PREVIOUS_HOOK_MARKER = 'cindy-dco-signoff-hook';
 export const HOOK_NAME = 'prepare-commit-msg';
 export const HOOK_SOURCE_PATH = join('.githooks', HOOK_NAME);
 
@@ -77,7 +78,8 @@ export function classifyHook(existingContent, expectedContent) {
   if (existingContent === null) return 'missing';
   const expected = expectedContent ?? readHookSource();
   if (existingContent === expected) return 'installed';
-  return existingContent.includes(HOOK_MARKER) ? 'modified' : 'foreign';
+  return [HOOK_MARKER, PREVIOUS_HOOK_MARKER].some((marker) => existingContent.includes(marker))
+    ? 'modified' : 'foreign';
 }
 
 export function readHook(hookPath) {

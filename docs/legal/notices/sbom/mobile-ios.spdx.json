@@ -2,8 +2,8 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "cindy-mobile-ios",
-  "documentNamespace": "https://cindy.app/spdx/mobile-ios/bda8d5731ebfc8c56807dc36e7b2d71d82f51799933ecb8f7a5054dfb32b6c18",
+  "name": "aibert-mobile-ios",
+  "documentNamespace": "https://github.com/llcccww12/AIbert-V2/spdx/mobile-ios/bda8d5731ebfc8c56807dc36e7b2d71d82f51799933ecb8f7a5054dfb32b6c18",
   "creationInfo": {
     "created": "2026-11-26T11:54:25Z",
     "creators": [

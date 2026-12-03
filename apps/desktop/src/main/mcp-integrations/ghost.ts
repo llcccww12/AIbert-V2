@@ -101,14 +101,14 @@ import {
 import {
   deriveGhostSessionContext,
   isValidGhostId,
-  GHOST_HANDOFF_FILES_ARG,
+  declaredGhostHandoffArgs,
+  type GhostHandoffFilesArgName,
   GHOST_HANDOFF_MAX_BATCH_BYTES,
   GHOST_HANDOFF_MAX_BYTES_PER_FILE,
   GHOST_HANDOFF_MAX_FILES,
   GHOST_HANDOFF_QUOTA_BYTES,
   GHOST_HANDOFF_QUOTA_FILES,
   ghostInstallApprovalToken,
-  ghostToolDeclaresHandoff,
   type GhostHandoffFile,
   type GhostSessionContextInjected,
   type GhostToolCallResult,
@@ -1209,19 +1209,12 @@ async function prepareLocalPathAttachments(params: {
 }
 
 
-/** 只有参数表显式声明保留参数的工具才接收交接副本。 */
-function toolDeclaresHandoff(ghost: InstalledGhost, tool: string): boolean {
-  return ghostToolDeclaresHandoff(ghost.manifest.tools?.find((candidate) => candidate.name === tool));
-}
-
-
-function withoutHandoffArg(args: Record<string, unknown>): Record<string, unknown> {
-  if (!(GHOST_HANDOFF_FILES_ARG in args)) return args;
-  const { [GHOST_HANDOFF_FILES_ARG]: _forged, ...rest } = args;
-  void _forged;
+function withoutHandoffArgs(args: Record<string, unknown>, names: readonly GhostHandoffFilesArgName[]): Record<string, unknown> {
+  if (!names.some(name => Object.hasOwn(args, name))) return args;
+  const rest = { ...args };
+  for (const name of names) delete rest[name];
   return rest;
 }
-
 
 /**
  * Read the file the classifier resolved, not whatever the path points to now:
@@ -2042,7 +2035,7 @@ function getCindyGhostsMcpDeps(
     ['cindy-computer', 'Built-in MCP server `aibert_computer` is a Cindy host toolset, not an installed plugin. Call `aibert_computer` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
     ['cindy-ssh', 'Built-in MCP server `aibert_ssh` is a Cindy host toolset, not an installed plugin. Call `aibert_ssh` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
     ['cindy-orca', 'Built-in MCP server `aibert_orca` is a Cindy host toolset, not an installed plugin. Call `aibert_orca` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
-    ['aibert-docs', 'Built-in MCP server `aibert_docs` is a Cindy host toolset, not an installed plugin. Call `aibert_docs` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
+    ['cindy-docs', 'Built-in MCP server `aibert_docs` is a Cindy host toolset, not an installed plugin. Call `aibert_docs` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
     ['cindy-wechat', 'Built-in MCP server `aibert_wechat` is a Cindy host toolset, not an installed plugin. Call `aibert_wechat` `list_tools` / `call_tool` directly instead of ghost_info / ghost_call / ghost_market_search.'],
     ['cindy-slack', 'Built-in MCP server `aibert_slack` is a Cindy host toolset, not an installed plugin. Call `aibert_slack` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
     ['cindy-discord', 'Built-in MCP server `aibert_discord` is a Cindy host toolset, not an installed plugin. Call `aibert_discord` tools directly instead of ghost_info / ghost_call / ghost_market_search.'],
@@ -2059,7 +2052,8 @@ function getCindyGhostsMcpDeps(
     // Plugin pages and stale grants must never discover marketplace identities.
     if (pageCall || failure.errorCode !== 'GHOST_NOT_FOUND' ||
         installed.some(ghost => ghost.manifest.id === ghostId)) return failure;
-    const builtinHint = BUILTIN_MCP_SERVER_HINTS.get(ghostId.trim().toLowerCase().replace(/_/g, '-'));
+    const builtinName = ghostId.trim().toLowerCase().replace(/_/g, '-').replace(/^aibert-/, 'cindy-');
+    const builtinHint = BUILTIN_MCP_SERVER_HINTS.get(builtinName);
     if (builtinHint) return { ...failure, message: failure.message + ' ' + builtinHint };
     if (!isValidGhostId(ghostId)) return failure;
     const identity = JSON.stringify({ ghost_id: ghostId, ...(namespace !== undefined ? { namespace } : {}) });
@@ -2680,9 +2674,9 @@ function getCindyGhostsMcpDeps(
       let attachmentUrls = [...new Set(attachments ?? [])];
       // 对话文件交接:目标工具参数表声明保留参数才启用;未声明时一个字节都不变
       // (非媒体照旧报「请改用 dir」)。保留参数的值只能由宿主注入。
-      const handoffDeclared = toolDeclaresHandoff(target, tool);
+      const handoffArgs = declaredGhostHandoffArgs(target.manifest.tools?.find(candidate => candidate.name === tool));
       let handoffPrepared: Extract<Awaited<ReturnType<typeof prepareHandoffAttachments>>, { ok: true }> | null = null;
-      const handoffUrls = handoffDeclared ? attachmentUrls.filter((url) => isHandoffCandidate(url, sessionWorkdir)) : [];
+      const handoffUrls = handoffArgs.length > 0 ? attachmentUrls.filter((url) => isHandoffCandidate(url, sessionWorkdir)) : [];
       if (handoffUrls.length > 0) {
         if (attachmentUrls.length > GHOST_HANDOFF_MAX_FILES) {
           return { ok: false, errorCode: 'ATTACHMENT_INVALID', message: `附件过多(单次上限 ${GHOST_HANDOFF_MAX_FILES} 项)` };
@@ -2723,11 +2717,8 @@ function getCindyGhostsMcpDeps(
       }
       // The reserved value is host-minted; the copies themselves are stored just before dispatch.
       let handoffFiles: GhostHandoffFile[] = [];
-      let publishArgs = args;
-      if (handoffDeclared) {
-        mergedArgs = withoutHandoffArg(mergedArgs);
-        publishArgs = withoutHandoffArg(args);
-      }
+      mergedArgs = withoutHandoffArgs(mergedArgs, handoffArgs);
+      let publishArgs = withoutHandoffArgs(args, handoffArgs);
       // 目录过户(xd-service 意识化二期):dir 收集文件发一次性票据,元数据
       // 注入 args.dir_deposit——意识拿到的只有票据与相对路径清单;上传时
       // networkSlot 凭票读盘代组 multipart。钳制两层策略:workdir 内直通,
@@ -2880,6 +2871,12 @@ function getCindyGhostsMcpDeps(
         };
       }
       if (handoffExpired()) return handoffDenied;
+      const postCtxHandoffArgs = declaredGhostHandoffArgs(postCtx.manifest.tools?.find(candidate => candidate.name === tool));
+      mergedArgs = withoutHandoffArgs(mergedArgs, postCtxHandoffArgs);
+      publishArgs = withoutHandoffArgs(publishArgs, postCtxHandoffArgs);
+      if (handoffPrepared && postCtxHandoffArgs.length === 0) {
+        return { ok: false, errorCode: 'ATTACHMENT_INVALID', message: '插件不再支持此文件交接' };
+      }
       // 交接副本最后落盘:前面任何一道闸失败都不留副本、不占配额。
       // Cleanup uses the owner root the copies were written under, not the current account.
       const handoffRoot = handoffPrepared ? getGhostHandoffStore().currentRoot() : '';
@@ -2908,7 +2905,8 @@ function getCindyGhostsMcpDeps(
           releaseHandoff();
           return handoffDenied;
         }
-        mergedArgs = { ...mergedArgs, [GHOST_HANDOFF_FILES_ARG]: handoffFiles };
+        mergedArgs = { ...mergedArgs };
+        for (const name of postCtxHandoffArgs) mergedArgs[name] = handoffFiles;
       }
       // ── 卡槽③:callId 在这里预铸并登记给卡片服务 ────────────────────
       // 时序契约:register(供片窗开)→ dispatch(意识拿到同一 callId,执行

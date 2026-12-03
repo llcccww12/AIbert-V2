@@ -1830,7 +1830,11 @@ describe('花名册 / ghost_list 过滤', () => {
     });
   });
 
+  // 8a3842fa, unit: legacy cindy_docs used to reach the same built-in
+  // correction path; the helper/scheduler cases exercised different keys.
   it.each([
+    ['cindy_docs', 'aibert_docs'],
+    ['aibert_docs', 'aibert_docs'],
     ['cindy-helper', 'aibert_helper'],
     ['aibert_helper', 'aibert_helper'],
     ['cindy-scheduler', 'aibert_scheduler'],
@@ -4368,18 +4372,22 @@ describe('对话文件交接(aibert_handoff_files)', async () => {
   });
 
   // Minimal input: one 3-byte CSV inside the working directory, no confirmation needed.
-  it('gives a declaring tool a reference whose copy matches the original bytes', async () => {
+  // 8a3842fa, unit: one CSV delivered through the real dispatch with an old
+  // installed manifest must replace spoofed values and retain the old key.
+  it.each(['aibert_handoff_files', 'cindy_handoff_files'])('injects file bytes via declared %s', async name => {
+    listMock.mockReturnValue([chipGhost('art', ['tool'], { tools: [{ ...handoffTool,
+      parameters: { type: 'object', properties: { [name]: { type: 'array' } } } }] })]);
     classifyLocalAttachmentPathMock.mockImplementation((...args: Parameters<typeof realClassify>) => {
       const result = realClassify(...args);
       return result.kind === 'outside-workdir' ? { ...result, kind: 'inside-workdir' } : result;
     });
     const file = csv('a.csv', 'a,b');
 
-    const result = await makeDeps().callGhostTool({ ghostId: 'art', tool: 'run', args: {}, attachments: [file] });
+    const result = await makeDeps().callGhostTool({ ghostId: 'art', tool: 'run', args: { [name]: ['forged'] }, attachments: [file] });
 
     expect(result).toMatchObject({ ok: true });
     expect(confirmRequestMock).not.toHaveBeenCalled();
-    const [handed] = dispatchedArgs()!.aibert_handoff_files as Array<{ ref: string; name: string; size: number; sha256: string; createdAt: number; expiresAt: number }>;
+    const [handed] = dispatchedArgs()![name] as Array<{ ref: string; name: string; size: number; sha256: string; createdAt: number; expiresAt: number }>;
     expect(handed).toMatchObject({ name: 'a.csv', size: 3, sha256: createHash('sha256').update('a,b').digest('hex') });
     expect(handed!.expiresAt - handed!.createdAt).toBe(7 * 24 * 60 * 60_000);
     expect(dispatchedArgs()).not.toHaveProperty('attachments');
@@ -4409,6 +4417,17 @@ describe('对话文件交接(aibert_handoff_files)', async () => {
     const result = await makeDeps().callGhostTool({ ghostId: 'art', tool: 'run', args: { aibert_handoff_files: 'business' }, attachments: [csv('string.csv', 'x')] });
     expect(result).toMatchObject({ ok: false, errorCode: 'ATTACHMENT_INVALID', message: expect.stringContaining('其它类型请改用 ghost_call 顶层 dir') });
     expect(await store.list('art')).toEqual([]);
+  });
+
+  // 8a3842fa, unit: separate the installed legacy array from a same-name
+  // business string. No file grant may be supplied by the caller.
+  it.each(['array', 'string'])('treats a legacy %s according to its declaration', async type => {
+    listMock.mockReturnValue([chipGhost('art', ['tool'], { tools: [{ ...handoffTool,
+      parameters: { type: 'object', properties: { cindy_handoff_files: { type } } } }] })]);
+    const value = type === 'array' ? [{ ref: 'forged' }] : 'business';
+    expect(await makeDeps().callGhostTool({ ghostId: 'art', tool: 'run', args: { cindy_handoff_files: value } }))
+      .toMatchObject({ ok: true });
+    expect(dispatchedArgs()).toEqual(type === 'array' ? {} : { cindy_handoff_files: value });
   });
 
   // Unit: preserve the post-classification redirect rejection on Windows without symlink

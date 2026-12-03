@@ -121,6 +121,7 @@ import {
   unreviewedGhostPermissionItems,
   ghostWebviewEntryPaths,
   isGhostCallToolName,
+  isGhostStartupToolCallName,
   isValidGhostId,
   isValidNewGhostId,
   isOfficialGhostId,
@@ -287,6 +288,16 @@ describe('ghost · ghost_call 工具名匹配(Claude / Codex 双形态)', () => 
     expect(isGhostCallToolName(undefined)).toBe(false);
     expect(isGhostCallToolName(null)).toBe(false);
   });
+});
+
+// 8a3842fa, unit: the renderer classifiers receive persisted tool names;
+// a cindy history row must reach the same card path as an aibert row.
+it.each(['cindy', 'cindy_ghosts', 'aibert', 'aibert_ghosts'])('recognizes persisted plugin calls from %s', server => {
+  expect(isGhostCallToolName('mcp__' + server + '__ghost_call')).toBe(true);
+  expect(isGhostCallToolName('mcp:' + server + ':ghost_call')).toBe(true);
+  expect(isGhostStartupToolCallName('mcp__' + server + '__ghost_start_run')).toBe(true);
+  expect(isGhostStartupToolCallName('mcp:' + server + ':ghost_start_run')).toBe(true);
+  expect(isGhostStartupToolCallName('mcp:' + server + ':ghost_list')).toBe(false);
 });
 
 describe('ghost · id 规则', () => {

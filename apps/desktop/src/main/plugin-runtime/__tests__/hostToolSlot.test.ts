@@ -237,7 +237,9 @@ describe('plugin Host tool entry', () => {
     expect(create).not.toHaveBeenCalled();
     expect(f.invoke).not.toHaveBeenCalled();
   });
-  it('creates a private output directory only for an approved Desktop service execution', async () => {
+  // 8a3842fa, unit: the old docs request through the actual Desktop entry must still
+  // create scoped output only after approval, a branch missed by new-name fixtures.
+  it.each(['aibert_docs', 'cindy_docs'])('creates a private output directory only for approved %s', async server => {
     const f = fixture(), mkdirSync = vi.fn(), mkdir = vi.fn(async () => {});
     f.ghost.manifest.agent!.hostTools = ['docs'];
     f.ghost.approval = { state: 'legacy-unapproved' };
@@ -247,7 +249,7 @@ describe('plugin Host tool entry', () => {
       createHostToolRuntime: () => ({ describe: () => ({ name: 'read_sheet', category: 'read' }), call: f.invoke, close: async () => {} }),
       withPluginSchedulerApproval, log: { info: vi.fn() },
     });
-    const request = () => api.requestPluginHostToolCall('dashboard', { type: 'host-tool-request', server: 'aibert_docs', tool: 'read_sheet', args: {} }, () => true);
+    const request = () => api.requestPluginHostToolCall('dashboard', { type: 'host-tool-request', server, tool: 'read_sheet', args: {} }, () => true);
     await request();
     expect(mkdirSync).not.toHaveBeenCalled();
     expect(mkdir).not.toHaveBeenCalled();
@@ -383,6 +385,36 @@ describe('plugin Host tool entry', () => {
     expect(code(await call())).toBe('PERMISSION_DENIED');
   });
 
+  // 8a3842fa, unit: installed clients send legacy server names. Assert real
+  // dispatch and normalized audit identity; the previous matrix only sent new names.
+  it.each([
+    ['helper', 'history'], ['scheduler', 'scheduler'], ['browser', 'browser'],
+    ['computer', 'computer'], ['ssh', 'ssh'], ['docs', 'docs'],
+  ] as const)('dispatches installed cindy_%s clients using the approved group', async (suffix, group) => {
+    const f = fixture();
+    f.ghost.manifest.agent!.hostTools = [group];
+    const recordCall = vi.fn();
+    const createRuntime = vi.fn(() => ({ describe: () => ({ name: 'read_status', category: group }),
+      call: async () => f.result, close: async () => {} }));
+    const result = await handlePluginHostToolRequest('dashboard', {
+      type: 'host-tool-request', server: 'cindy_' + suffix, tool: 'read_status', args: {},
+    }, () => true, { ...f.ports, recordCall, createRuntime });
+    expect(result).toEqual(f.result);
+    expect(createRuntime).toHaveBeenCalledWith('aibert_' + suffix, expect.anything());
+    expect(recordCall).toHaveBeenCalledWith('dashboard', 'aibert_' + suffix, 'read_status');
+  });
+
+  it.each(['cindy', 'aibert', 'cindy_ghosts', 'aibert_ghosts', 'cindy_unknown'])(
+    'refuses %s at the installed-plugin Host boundary', async server => {
+      const f = fixture();
+      const createRuntime = vi.spyOn(f.ports, 'createRuntime');
+      const result = await handlePluginHostToolRequest('dashboard', {
+        type: 'host-tool-request', server, tool: 'ghost_call', args: {},
+      }, () => true, f.ports);
+      expect(code(result)).toBe('PERMISSION_DENIED');
+      expect(createRuntime).not.toHaveBeenCalled();
+    });
+
   it('routes the public UI API through the real IPC dispatcher using the sender identity', async () => {
     const f = fixture();
     const sender = { id: 7, isDestroyed: () => false };
@@ -514,7 +546,7 @@ describe('plugin Host tool entry', () => {
 // registry. Earlier tests covered group approval but never shell-bearing inputs.
 describe('plugin scheduler command boundary', () => {
   const command = "printf 'complete command'";
-  function schedulerFixture(node = false, allow = true, script = true) {
+  function schedulerFixture(node = false, allow = true, script = true, server = 'aibert_scheduler') {
     const f = fixture();
     if (node) f.ghost.manifest.node = { entry: 'node.cjs', protocol: 'json-rpc-stdio' };
     let schedule = { id: 'automation', name: 'Automation', workingDir: '/fixture/project',
@@ -549,7 +581,7 @@ describe('plugin scheduler command boundary', () => {
       getPluginHostToolCaller,
     });
     const call = (tool: string, args: Record<string, unknown>) => entry.requestPluginHostToolCall('dashboard',
-      { type: 'host-tool-request', server: 'aibert_scheduler', tool, args }, () => true);
+      { type: 'host-tool-request', server, tool, args }, () => true);
     return { ...f, call, dialog, create, update, runNow, resume, get, installed,
       useScheduler: (scheduler: Scheduler) => { actualScheduler = scheduler; },
       useRemote: (value: NonNullable<SchedulerMcpDeps['remote']>) => { remote = value; },
@@ -564,6 +596,14 @@ describe('plugin scheduler command boundary', () => {
     f.ghost.manifest.agent!.hostTools = [];
     expect(code(await f.call('schedule_run_now', { id: 'automation' }) as never)).toBe('PERMISSION_DENIED');
     expect(f.runNow).toHaveBeenCalledOnce();
+  });
+
+  // 8a3842fa, unit: a one-call legacy scheduler request must reach the shell
+  // guard, which only saw canonical input in the preceding browser tests.
+  it('rejects a browser script schedule through cindy_scheduler', async () => {
+    const f = schedulerFixture(false, true, true, 'cindy_scheduler');
+    expect(code(await f.call('schedule_run_now', { id: 'automation' }) as never)).toBe('UNSUPPORTED_CAPABILITY');
+    expect(f.runNow).not.toHaveBeenCalled();
   });
 
   it.each(['schedule_create', 'schedule_update', 'schedule_run_now', 'schedule_resume'] as const)('rejects browser plugin %s of a script without executing or prompting', async tool => {

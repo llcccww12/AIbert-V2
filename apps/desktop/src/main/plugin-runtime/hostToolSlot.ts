@@ -20,6 +20,13 @@ const SERVICE_GROUPS: Readonly<Record<string, GhostHostToolGroup>> = {
   aibert_browser: 'browser', aibert_computer: 'computer', aibert_ssh: 'ssh', aibert_docs: 'docs',
 };
 
+/** Legacy names from installed plugins share the current service's authorization. */
+export function canonicalPluginHostToolServer(server: string): string | null {
+  const canonical = server.startsWith('cindy_') ? 'aibert_' + server.slice('cindy_'.length) : server;
+  return canonical === 'aibert_helper' || canonical === 'aibert_scheduler' ||
+    Object.hasOwn(SERVICE_GROUPS, canonical) ? canonical : null;
+}
+
 /** Both logic pages and Node workers enter here with a Host-verified installation identity. */
 export async function handlePluginHostToolRequest(id: string, payload: unknown, pageCurrent: () => boolean, ports: PluginHostToolPorts) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return fail('INVALID_PARAMS');
@@ -27,8 +34,9 @@ export async function handlePluginHostToolRequest(id: string, payload: unknown, 
   if (raw.type !== 'host-tool-request' || typeof raw.server !== 'string' || typeof raw.tool !== 'string' || !/^[a-z][a-z0-9_:-]{0,127}$/.test(raw.tool) ||
     !raw.args || typeof raw.args !== 'object' || Array.isArray(raw.args)) return fail('INVALID_PARAMS');
   // Plugin management, owner input, app updates and feedback are outside this entry.
-  if (raw.server !== 'aibert_helper' && raw.server !== 'aibert_scheduler' && !Object.hasOwn(SERVICE_GROUPS, raw.server ?? '')) return fail('PERMISSION_DENIED');
-  const server = raw.server, tool = raw.tool;
+  const server = canonicalPluginHostToolServer(raw.server);
+  if (!server) return fail('PERMISSION_DENIED');
+  const tool = raw.tool;
   let args: Record<string, unknown>;
   try { args = JSON.parse(JSON.stringify(raw.args)); } catch { return fail('INVALID_PARAMS'); }
   const argsJson = JSON.stringify(args);

@@ -31,7 +31,8 @@ Codex 0.166.0 会在输入前复核进程配置并拒绝这种组合，0.159.2 �
 不按版本号猜续接能力：先调用原生 resume，只有结构化 `modelProviderMismatch`
 证明当前进程已是目标供应商、旧历史属于另一 identity 时，才用原生 fork 保留完整历史。
 旧线程里的 `cindy_gateway`、`cindy_openai`、`cindy_codex` 和 `cindy_summary` 在本地代理进程中
-保留为校验用的 HTTP provider，复用当前路由的地址与认证。新任务仍选择当前 provider。
+保留为校验用的 HTTP provider，复用当前路由地址。旧 OpenAI 身份沿用当前 OpenAI 认证，
+另外三个占位从网关环境变量取 key。新任务仍选择当前 provider。
 原生回归见 `codexResponsesLifecycle.integration.test.ts` 中的旧 provider 历史恢复用例。
 不改写旧 rollout，不忽略权限或认证错误。摘要压缩回退同样对齐进程；退出未确认时不启动
 第二个 writer，仍有原生子代理运行时不为自动回退重启进程。SSH daemon 保持其原生配置。

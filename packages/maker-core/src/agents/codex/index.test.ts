@@ -6160,6 +6160,7 @@ describe('CodexAgent.startSession developerInstructions', () => {
   // wording, authentication failures and a wrong process route stay errors.
   it.each([
     { code: -32600, data: undefined },
+    { code: -32600, data: { type: 'modelProviderNotConfigured', modelProvider: 'removed-custom-provider' } },
     ...[
       'thread/resume error -32600: failed to load configuration: missing provider declaration',
       "thread/start error -32600: failed to load configuration: Cannot change this thread's model provider from `aibert_gateway` to `aibert_openai` on resume.",

@@ -6,6 +6,8 @@ import type { AddressInfo } from 'node:net';
 import { expect, it, vi } from 'vitest';
 import { buildUserProvider } from '@aibert/model-providers';
 import { CodexAgent } from '../../../../../../packages/maker-core/src/agents/codex/index.js';
+import { Maker } from '../../../../../../packages/maker-core/src/maker.js';
+import type { SessionMeta, SessionStorage } from '../../../../../../packages/maker-core/src/interfaces/session-storage.js';
 import { AppServerHost } from '../../../../../../packages/maker-core/src/agents/codex/app-server/host.js';
 import { createStdioTransport } from '../../../../../../packages/maker-core/src/agents/codex/app-server/stdioTransport.js';
 import type { ThreadResumeResponse } from '../../../../../../packages/maker-core/src/agents/codex/app-server/protocol.js';
@@ -202,34 +204,38 @@ it.skipIf(!binary).each([
   }
 }, 60_000);
 
-// 8a3842fa, integration: save a native turn with each legacy provider ID,
+// 8a3842fa, integration: save two native turns with each legacy provider ID,
 // then reopen the same isolated store with today's production spawn config.
 // Mocked config and RPC tests cannot prove that Codex reaches the history
-// fork or that the resulting thread still exposes the original turn.
+// fork, hand its ID back to the task, or reopen with the full original history.
 it.skipIf(!binary)('forks saved legacy-provider turns into current Codex routes with their history', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-provider-history-'));
   const providerIds = ['gateway', 'openai', 'codex', 'summary'] as const;
-  const marker = 'Saved before the brand migration';
+  const prompts = ['First message before migration', 'Last message before migration'];
+  let answer = 0;
   const server = createServer(async (req, res) => {
     for await (const _ of req) { /* drain synthetic request */ }
-    const response = { id: 'fixture', usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 } };
+    const response = { id: `fixture-${++answer}`, usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 } };
     const events = [
       { type: 'response.created', response },
-      { type: 'response.output_item.done', item: { id: 'fixture-message', type: 'message', role: 'assistant',
-        content: [{ type: 'output_text', text: 'Saved response' }] } },
+      { type: 'response.output_item.done', item: { id: `fixture-message-${answer}`, type: 'message', role: 'assistant',
+        content: [{ type: 'output_text', text: `Saved response ${answer}` }] } },
       { type: 'response.completed', response },
     ];
     res.writeHead(200, { 'content-type': 'text/event-stream' })
       .end(events.map(event => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(''));
   });
   const hosts: AppServerHost[] = [];
+  const makers: Maker[] = [];
+  const codexEnv = { PATH: process.env.PATH ?? '', HOME: root, USERPROFILE: root, CODEX_HOME: root,
+    XDT_CODEX_API_KEY: 'synthetic-key', NO_PROXY: '127.0.0.1,localhost',
+    ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) };
+  const nativeConfig = ['-c', 'check_for_update_on_startup=false', '-c', 'analytics.enabled=false'];
+  const rpc = vi.spyOn(AppServerHost.prototype, 'request');
   const createHost = (extraArgs: string[]) => {
     const host = new AppServerHost({ logger, clientInfo: { name: 'provider-history-fixture', version: '1' },
       createTransport: () => createStdioTransport({ binaryPath: binary!, cwd: root,
-        env: { PATH: process.env.PATH ?? '', HOME: root, USERPROFILE: root, CODEX_HOME: root,
-          XDT_CODEX_API_KEY: 'synthetic-key', NO_PROXY: '127.0.0.1,localhost',
-          ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) },
-        extraArgs: ['-c', 'check_for_update_on_startup=false', '-c', 'analytics.enabled=false', ...extraArgs],
+        env: codexEnv, extraArgs: [...nativeConfig, ...extraArgs],
       }),
     });
     hosts.push(host);
@@ -238,7 +244,7 @@ it.skipIf(!binary)('forks saved legacy-provider turns into current Codex routes 
   try {
     await new Promise<void>((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
     const endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
-    const stored = new Map<string, string>();
+    const stored = new Map<string, { threadId: string; turns: unknown }>();
     for (const id of providerIds) {
       const provider = 'cindy_' + id;
       const olderHost = createHost([
@@ -252,39 +258,96 @@ it.skipIf(!binary)('forks saved legacy-provider turns into current Codex routes 
         cwd: root, model: 'gpt-5.1-codex', modelProvider: provider,
       });
       expect(saved.modelProvider).toBe(provider);
+      let completed = 0;
       let status: string | undefined;
-      olderHost.subscribeThread(saved.thread.id, { turnCompleted: event => { status = event.turn.status; } });
-      await olderHost.request('turn/start', {
-        threadId: saved.thread.id, input: [{ type: 'text', text: marker, text_elements: [] }],
-      });
-      await vi.waitFor(() => expect(status).toBe('completed'), { timeout: 10000 });
-      stored.set(id, saved.thread.id);
+      olderHost.subscribeThread(saved.thread.id, { turnCompleted: event => { completed++; status = event.turn.status; } });
+      for (const [index, text] of prompts.entries()) {
+        await olderHost.request('turn/start', {
+          threadId: saved.thread.id, input: [{ type: 'text', text, text_elements: [] }],
+        });
+        await vi.waitFor(() => expect(completed).toBe(index + 1), { timeout: 10000 });
+        expect(status).toBe('completed');
+      }
+      const { thread } = await olderHost.request<ThreadResumeResponse>('thread/read', { threadId: saved.thread.id, includeTurns: true });
+      expect(thread.turns).toHaveLength(prompts.length);
+      stored.set(id, { threadId: saved.thread.id, turns: thread.turns });
       await olderHost.shutdown();
     }
 
     const args = buildCodexProxySpawnArgs(endpoint, 'env-key');
-    const forks: string[] = [];
-    for (const [id, threadId] of stored) {
-      const params = { threadId, cwd: root, modelProvider: 'aibert_' + id };
-      const currentHost = createHost(args.map(arg => arg.startsWith('model_provider=')
-        ? `model_provider="${params.modelProvider}"` : arg));
-      await expect(currentHost.request('thread/resume', params)).rejects.toMatchObject({
-        code: -32600, data: { type: 'modelProviderMismatch', modelProvider: 'cindy_' + id },
-      });
-      const fork = await currentHost.request<ThreadResumeResponse>('thread/fork', params);
-      expect(fork.thread.id).not.toBe(threadId);
-      expect(fork.modelProvider).toBe(params.modelProvider);
-      forks.push(fork.thread.id);
-      await currentHost.shutdown();
-    }
+    for (const [id, { threadId, turns }] of stored) {
+      const taskId = `legacy-task-${id}`;
+      const modelProvider = 'aibert_' + id;
+      const model = 'gpt-5.1-codex';
+      const taskFile = path.join(root, taskId + '.json');
+      const writeTask = (meta: SessionMeta) => {
+        fs.writeFileSync(taskFile, JSON.stringify(meta));
+        return meta;
+      };
+      const readTask = (): SessionMeta => JSON.parse(fs.readFileSync(taskFile, 'utf8'));
+      writeTask({ id: taskId, sdkSessionId: threadId, agentKind: 'codex', workDir: root,
+        model, title: 'Legacy task', createdAt: 0, updatedAt: 0 });
+      const storage: SessionStorage = {
+        get: async () => readTask(),
+        list: async () => [readTask()],
+        update: async (_id, patch) => writeTask({ ...readTask(), ...patch }),
+        create: vi.fn(async () => { throw new Error('Expected an existing task'); }),
+        delete: vi.fn(async () => { throw new Error('Expected task preservation'); }),
+        compareAndClearSdkSessionId: vi.fn(async () => false),
+      };
+      const createMaker = () => {
+        const agent = new CodexAgent({
+          binaryPath: binary!, logger, runtimeConfig: {},
+          auth: {
+            getState: async () => ({ authenticated: true }),
+            triggerLogin: async () => ({ authenticated: true }),
+            logout: async () => {},
+            getAuthEnv: async () => codexEnv,
+          },
+          prepareCodexExtraSpawnConfig: async () => ({
+            extraArgs: [...nativeConfig, ...args], extraEnv: {},
+            codexProxyActive: true, codexDefaultModelProviderId: modelProvider,
+          }),
+        });
+        const maker = new Maker({ agents: { codex: agent }, storage, logger });
+        makers.push(maker);
+        return maker;
+      };
+      const open = (maker: Maker) => maker.createSession({ agentKind: 'codex', id: taskId,
+        workingDir: root, model, resumeSessionId: readTask().sdkSessionId, makerMemoryEnabled: false });
+      const openCalls = () => rpc.mock.calls.flatMap(([method, params]) =>
+        method === 'thread/resume' || method === 'thread/fork'
+          ? [[method, (params as { threadId: string }).threadId]] : []);
 
-    const restartedHost = createHost(args);
-    for (const threadId of forks) {
-      const { thread } = await restartedHost.request<ThreadResumeResponse>('thread/read', { threadId, includeTurns: true });
-      expect(JSON.stringify(thread.turns)).toContain(marker);
-      expect(JSON.stringify(thread.turns)).toContain('Saved response');
+      rpc.mockClear();
+      const first = createMaker();
+      await open(first);
+      const forkId = readTask().sdkSessionId;
+      expect(forkId).toBeTruthy();
+      expect(forkId).not.toBe(threadId);
+      expect(openCalls()).toEqual([['thread/resume', threadId], ['thread/fork', threadId]]);
+      await first.closeSession(taskId);
+      expect(await first.shutdown()).toEqual({ sessionFailures: [] });
+
+      rpc.mockClear();
+      const second = createMaker();
+      await open(second);
+      expect(readTask().sdkSessionId).toBe(forkId);
+      expect(openCalls()).toEqual([['thread/resume', forkId]]);
+      await second.closeSession(taskId);
+      expect(await second.shutdown()).toEqual({ sessionFailures: [] });
+
+      const reader = createHost(args);
+      const { thread } = await reader.request<ThreadResumeResponse>('thread/read', { threadId: forkId, includeTurns: true });
+      expect(thread.modelProvider).toBe(modelProvider);
+      expect(thread.turns).toEqual(turns);
+      expect(JSON.stringify(thread.turns)).toContain(prompts[0]);
+      expect(JSON.stringify(thread.turns)).toContain(prompts[1]);
+      await reader.shutdown();
     }
   } finally {
+    rpc.mockRestore();
+    await Promise.all(makers.map(maker => maker.shutdown()));
     await Promise.all(hosts.map(host => host.shutdown()));
     await new Promise<void>(resolve => { server.closeAllConnections(); server.close(() => resolve()); });
     fs.rmSync(root, { recursive: true, force: true });

@@ -505,8 +505,14 @@ describe('codex gateway config', () => {
     const provider = (id: string) => args.filter(arg => arg.startsWith(`model_providers.${id}.`))
       .map(arg => arg.slice(`model_providers.${id}.`.length));
     for (const name of ['gateway', 'openai', 'codex', 'summary']) {
-      expect(provider('cindy_' + name)).toEqual(provider('aibert_' + name)
-        .map(arg => arg === 'supports_websockets=true' ? 'supports_websockets=false' : arg));
+      const options = provider('cindy_' + name);
+      expect(options).toContain('base_url="http://127.0.0.1:12345"');
+      expect(options).toContain('wire_api="responses"');
+      expect(options).toContain('supports_websockets=false');
+      expect(options).not.toContain('supports_websockets=true');
+      const auth = options.filter(arg => /^(env_key|requires_openai_auth)=/.test(arg));
+      expect(auth).toEqual([mode === 'oauth-bearer' && name === 'openai'
+        ? 'requires_openai_auth=true' : 'env_key="XDT_CODEX_API_KEY"']);
     }
   });
 

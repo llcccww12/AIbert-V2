@@ -28,6 +28,10 @@ pnpm --filter desktop preview:island-mascots
 （见 `AgentIslandDebugHarness`），用来在真实刘海面板里看整块 UI，与角色预览互补。
 日志开关是 `XDT_AGENT_ISLAND_DEBUG_LOGS=1`。
 
+每个原生面板在 macOS 桌面空间切换后重新显示。唤醒、显示器参数变化或前台应用切换时，helper
+也会检查并恢复应当可见却被隐藏的面板。恢复复用当前显示状态和位置，不抢占键盘焦点。
+`node apps/desktop/scripts/test-island-reminder-drag.mjs` 验证拖动和面板恢复，需在已登录的 macOS 桌面运行。
+
 ## 新增一个角色
 
 角色 = 一张身体 PNG + 一组眼睛几何参数 + 一套配色，**动画时间线是所有角色共享的**

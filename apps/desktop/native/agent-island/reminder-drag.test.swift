@@ -11,7 +11,7 @@ extension AgentIslandController {
       displayId: AgentIslandScreenMetricsProvider.displayId(for: screen),
       frame: AgentIslandRect(x: Double(screen.frame.minX), y: Double(screen.frame.minY),
         width: Double(screen.frame.width), height: Double(screen.frame.height)),
-      hasNotch: true, notchWidth: savedWidth, topBarHeight: 32, menuBarHeight: 32,
+      hasNotch: true, hasSystemIsland: false, notchWidth: savedWidth, topBarHeight: 32, menuBarHeight: 32,
       safeAreaTop: 32, isMain: true, signature: "regression-notch"
     )
     let carrier = AgentIslandCarrierFrame(
@@ -107,6 +107,49 @@ extension AgentIslandController {
     print("Native reminder regression: \(cases) scenarios passed")
   }
 }
+
+// Native integration: the display is unchanged across a Space switch. Simulate
+// AppKit ordering out the visible panel and deliver the real workspace notification.
+// A new state update from the settings page would mask this failure.
+extension AgentIslandController {
+  static func checkPanelRecoveryAfterSpaceChange() {
+    guard let screen = NSScreen.main else { fatalError("需要已登录的 macOS 桌面") }
+    let frame = AgentIslandCarrierFrame(
+      x: Double(screen.frame.midX - 340), y: 0, width: 680, height: 80,
+      displayId: AgentIslandScreenMetricsProvider.displayId(for: screen),
+      displayBounds: AgentIslandRect(x: Double(screen.frame.minX), y: 0,
+        width: Double(screen.frame.width), height: Double(screen.frame.height)),
+      contentWidth: nil
+    )
+    var receivedScreenMetrics = false
+    let controller = AgentIslandController(eventSink: { event in
+      if event["type"] as? String == "screen-metrics" { receivedScreenMetrics = true }
+    })
+    defer { controller.close() }
+    controller.apply(state: .empty, frame: frame)
+    precondition(controller.panel.isVisible, "The island starts visible")
+    let originalFrame = controller.panel.frame
+    controller.panel.orderOut(nil)
+    precondition(!controller.panel.isVisible, "AppKit ordered out the island")
+
+    NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+    let deadline = Date(timeIntervalSinceNow: 1)
+    while !receivedScreenMetrics && Date() < deadline {
+      _ = RunLoop.main.run(mode: .default, before: deadline)
+    }
+
+    precondition(receivedScreenMetrics, "The workspace notification reached the controller")
+    guard controller.panel.isVisible else {
+      print("FAIL: Switching Spaces did not restore the island without a new update")
+      exit(1)
+    }
+    precondition(controller.panel.frame == originalFrame && !controller.panel.isKeyWindow,
+      "Recovery preserves the panel position and keyboard focus")
+    print("Native island panel recovery passed")
+  }
+}
+
 let testApp = NSApplication.shared
 testApp.setActivationPolicy(.accessory)
 AgentIslandController.checkReminderDrag()
+AgentIslandController.checkPanelRecoveryAfterSpaceChange()

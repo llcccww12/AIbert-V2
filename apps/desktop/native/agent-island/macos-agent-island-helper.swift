@@ -5306,6 +5306,7 @@ final class AgentIslandController {
   private var activeApplicationObserver: NSObjectProtocol?
   private var screenMetricsTimer: Timer?
   private var pendingScreenMetricsForceRefresh = false
+  private var pendingPanelReorder = false
   private var dragInteraction: PanelDragInteraction?
   private var didApplyDragLayout = false
   private var pendingMoveInteraction: PanelDragInteraction?
@@ -5483,15 +5484,19 @@ final class AgentIslandController {
       lastCocoaFrame = cocoaFrame
     }
     if state.visible {
-      panel.orderFrontRegardless()
-      handleMouseMoved(screenPoint: NSEvent.mouseLocation, force: true)
-      refreshInteractionPoller()
+      showPanel()
     } else {
       stopInteractionPoller()
       stopGlobalMoveMonitor()
       emitHover(menuBar: false, panel: false)
       panel.orderOut(nil)
     }
+  }
+
+  private func showPanel() {
+    panel.orderFrontRegardless()
+    handleMouseMoved(screenPoint: NSEvent.mouseLocation, force: true)
+    refreshInteractionPoller()
   }
 
   private func installEventMonitors() {
@@ -5552,7 +5557,7 @@ final class AgentIslandController {
       object: nil,
       queue: .main
     ) { [weak self] _ in
-      self?.scheduleScreenMetricsPublish()
+      self?.scheduleScreenMetricsPublish(reorderPanel: true)
     }
     activeApplicationObserver = NSWorkspace.shared.notificationCenter.addObserver(
       forName: NSWorkspace.didActivateApplicationNotification,
@@ -5653,14 +5658,21 @@ final class AgentIslandController {
     eventSink(payload)
   }
 
-  private func scheduleScreenMetricsPublish(forceRefresh: Bool = false) {
+  private func scheduleScreenMetricsPublish(forceRefresh: Bool = false, reorderPanel: Bool = false) {
     pendingScreenMetricsForceRefresh = pendingScreenMetricsForceRefresh || forceRefresh
+    pendingPanelReorder = pendingPanelReorder || reorderPanel
     screenMetricsTimer?.invalidate()
     screenMetricsTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: false) { [weak self] _ in
       guard let self else { return }
       self.screenMetricsTimer = nil
       let forceRefresh = self.pendingScreenMetricsForceRefresh
       self.pendingScreenMetricsForceRefresh = false
+      let reorderPanel = self.pendingPanelReorder
+      self.pendingPanelReorder = false
+      // A Space switch can leave the panel out of view with unchanged display metrics.
+      if self.lastCarrierFrame != nil, self.model.state.visible, reorderPanel || !self.panel.isVisible {
+        self.showPanel()
+      }
       self.publishScreenMetrics(forceRefresh: forceRefresh)
     }
     RunLoop.main.add(screenMetricsTimer!, forMode: .common)

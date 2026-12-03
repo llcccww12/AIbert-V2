@@ -986,12 +986,8 @@ export class AcpSession {
       ...(init.options.takeMcpToolResult ? { takeMcpToolResult: init.options.takeMcpToolResult } : {}),
       mcpServerNames: init.acceptedMcpServers,
     });
-    const emitAutoReviewRuntimeNotice = (message: string): void => {
-      if (this.ended) return;
-      this.queue.push({ type: 'error', data: { message, isTerminal: false } });
-    };
-    this.autoReviewUnavailableNotice = createAutoReviewUnavailableNotice(emitAutoReviewRuntimeNotice);
-    this.autoReviewConfirmUndeliveredNotice = createAutoReviewConfirmUndeliveredNotice(emitAutoReviewRuntimeNotice);
+    this.autoReviewUnavailableNotice = createAutoReviewUnavailableNotice(this.emitAutoReviewRuntimeNotice);
+    this.autoReviewConfirmUndeliveredNotice = createAutoReviewConfirmUndeliveredNotice(this.emitAutoReviewRuntimeNotice);
     if (this.reviewMode) this.applyPermissionMode('ask');
     else if (init.options.permissionMode) this.applyPermissionMode(init.options.permissionMode);
     this.connection.onClose((info) => this.handleConnectionClosed(info));
@@ -2193,6 +2189,11 @@ export class AcpSession {
     return { error: error instanceof Error ? error.message : String(error), reason: 'acp-request-failed' };
   }
 
+  private readonly emitAutoReviewRuntimeNotice = (message: string): void => {
+    if (this.ended) return;
+    this.queue.push({ type: 'error', data: { message, isTerminal: false } });
+  };
+
   private emit(events: readonly AgentEvent[]): void {
     if (events.length === 0) return;
     const background = this.turn === null;
@@ -2707,10 +2708,11 @@ export class AcpSession {
           return allowDecision();
         }
         if (inAutoReview && decision.verdict === 'block') {
-          this.logger?.debug('acp: auto-review blocked tool call', {
-            toolName,
-            ...(decision.policyReason ? { reason: decision.reason } : {}),
-          });
+          const reason = decision.policyReason === true ? decision.reason : undefined;
+          this.logger?.debug('acp: auto-review blocked tool call', { toolName, ...(reason ? { reason } : {}) });
+          // ACP can select a rejection, but cannot carry the reason in that response.
+          const notice = '[MCP_APPROVAL_AUTO_BLOCKED] Automatic approval review blocked this tool call. No user rejection was received.';
+          this.emitAutoReviewRuntimeNotice(reason ? notice + ' ' + reason : notice);
           return rejectDecision();
         }
         if (inAutoReview) {

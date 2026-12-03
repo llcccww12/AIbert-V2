@@ -2309,10 +2309,11 @@ describe('BotGroupChatView', () => {
       { ...buddy!, actorKind: 'bot' as const },
       { ...buddy!, botId: 'coworker', actorId: 'coworker', actorKind: 'human' as const, name: 'Colleague' },
     ];
-    mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({ serverBacked: true, projectChatTextOnly: true, members }) });
+    mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({ serverBacked: true, projectChatTextOnly: true, members, messages: [] }) });
     renderView();
     const input = (await screen.findByRole('textbox')) as HTMLTextAreaElement;
     expect(input.placeholder).toBe('bots.groupChat.composer.projectPlaceholder');
+    expect(screen.getByText('bots.groupChat.timeline.emptyDescriptionTextOnly')).toBeTruthy();
     act(() => input.focus());
     fireEvent.change(input, { target: { value: '@', selectionStart: 1 } });
     expect(await screen.findByRole('option', { name: 'Colleague' })).toBeTruthy();

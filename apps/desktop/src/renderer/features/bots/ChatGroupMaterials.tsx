@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
-import { Plus } from 'lucide-react';
+import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore, type FormEvent, type Ref } from 'react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
 import { Button } from '@/components/ui/button';
+import { Collapse } from '@/components/ui/collapse';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { FormField } from '@/components/ui/form-field';
 import { Input, Textarea } from '@/components/ui/input';
@@ -18,6 +19,7 @@ import {
   type ProjectMaterialsResult,
 } from '../../../shared/botGroupChat';
 import { chatErrorKey } from './chatError';
+import { ProjectSpaceRefresh, type ProjectSpaceNavigation } from './projectSpaceControls';
 
 const groupMaterialsKey = (name: string) => `bots.groupChat.materials.${name}`;
 
@@ -30,15 +32,26 @@ const AUTHORIZATION_ERRORS = new Set(['PERMISSION_DENIED', 'FORBIDDEN', 'ROLE_RE
 // Material text comes from other members and can contain tracking image URLs.
 const noExternalImage = () => null;
 
-function failureKey({ code, operation }: Failure) {
-  if (code === 'REVISION_CONFLICT') return groupMaterialsKey('conflict');
-  if (code === 'DRAFT_RANGE_TOO_LARGE') return groupMaterialsKey('rangeTooLarge');
+function failureKey({ code, operation }: Failure, copyKey: (name: string) => string) {
+  if (code === 'REVISION_CONFLICT') return copyKey('conflict');
+  if (code === 'DRAFT_RANGE_TOO_LARGE') return copyKey('rangeTooLarge');
   if (code === 'NO_MESSAGES') return 'bots.groupChat.timeline.emptyTitle';
   if (code && AUTHORIZATION_ERRORS.has(code)) return chatErrorKey(code === 'PERMISSION_DENIED' ? 'FORBIDDEN' : code);
-  return groupMaterialsKey(operation === 'create' || operation === 'update' ? 'saveError' : `${operation}Error`);
+  return copyKey(operation === 'create' || operation === 'update' ? 'saveError' : `${operation}Error`);
 }
 
-type MaterialsProps = { groupId: string; owner: boolean; allowRange?: boolean };
+type MaterialsProps = {
+  groupId: string;
+  owner: boolean;
+  allowRange?: boolean;
+  context?: 'notes';
+  navigationRef?: Ref<ProjectSpaceNavigation>;
+};
+
+const contextualCopy = new Set([
+  'emptyOwner', 'empty', 'more', 'back', 'add', 'edit', 'remove', 'save', 'removeTitle', 'removeHint',
+  'loading', 'listError', 'getError', 'saveError', 'deleteError', 'draftError', 'conflict',
+]);
 
 function localDateTime(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
@@ -64,7 +77,7 @@ export function ChatGroupMaterials(props: MaterialsProps) {
   return <GroupMaterialsPanel key={`${scope.dataOwnerId}:${scope.generation}:${props.groupId}`} {...props} />;
 }
 
-function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
+function GroupMaterialsPanel({ groupId, owner, allowRange, context, navigationRef }: MaterialsProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n?.resolvedLanguage ?? i18n?.language;
   const { confirm } = useConfirmDialog();
@@ -75,6 +88,11 @@ function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
   const [pending, setPending] = useState<Action['type'] | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [times, setTimes] = useState(initialRange);
+  const [rangeOpen, setRangeOpen] = useState(false);
+  const rangeId = useId();
+  const notes = context === 'notes';
+  const copyKey = (name: string) => notes && contextualCopy.has(name)
+    ? `bots.groupChat.meetingNotes.${name}` : groupMaterialsKey(name);
   const range = allowRange ? draftRange(times.start, times.end) : undefined;
   const requesting = useRef(false);
   const mounted = useRef(false);
@@ -158,8 +176,8 @@ function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
   async function remove(material: ProjectMaterial) {
     if (!canManage || requesting.current) return;
     const account = getDataOwnerGeneration();
-    if (!await confirm({ title: t(groupMaterialsKey('removeTitle')), description: t(groupMaterialsKey('removeHint')),
-      confirmText: t(groupMaterialsKey('remove')), cancelText: t('bots.cancel'), confirmVariant: 'destructive' })
+    if (!await confirm({ title: t(copyKey('removeTitle')), description: t(copyKey('removeHint')),
+      confirmText: t(copyKey('remove')), cancelText: t('bots.cancel'), confirmVariant: 'destructive' })
       || !mounted.current || !isDataOwnerGenerationCurrent(account)) return;
     await run({ type: 'delete', id: material.id, expectedRevision: material.revision }, result => {
       if (!result.deleted) return false;
@@ -170,6 +188,11 @@ function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
   }
 
   const showList = () => { setFailure(null); setView({ kind: 'list' }); };
+  useImperativeHandle(navigationRef, () => ({
+    back: view.kind !== 'list' ? showList : rangeOpen ? () => setRangeOpen(false) : undefined,
+    dirty: view.kind === 'edit' && (view.title !== (view.original?.title ?? '') || view.body !== (view.original?.body ?? '')),
+    busy: (view.kind !== 'list' || rangeOpen) && pending !== null,
+  }));
   const edit = ({ title, body }: { title: string; body: string }, original?: ProjectMaterial) => {
     setFailure(null);
     setView({ kind: 'edit', title, body, original });
@@ -178,6 +201,7 @@ function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
     if (allowRange && !range) return;
     void run({ type: 'draft', range }, result => {
       if (!result.draft) return false;
+      setRangeOpen(false);
       const coverage = result.coverage;
       if (!coverage) {
         edit(result.draft);
@@ -193,8 +217,8 @@ function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
   };
 
   const notice = failure && <SettingsNotice tone="error"
-    action={failure.operation === 'list' ? <Button size="sm" variant="secondary" onClick={() => void load()}>{t('commonUi.retry')}</Button> : undefined}>
-    {t(failureKey(failure))}
+    action={failure.operation === 'list' ? <Button size="sm" variant="secondary" disabled={pending !== null} onClick={() => void load()}>{t('commonUi.retry')}</Button> : undefined}>
+    {t(failureKey(failure, copyKey))}
   </SettingsNotice>;
 
   if (view.kind === 'edit' && canManage) {
@@ -212,7 +236,7 @@ function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
           if (view.original) setView({ kind: 'read', material: view.original }); else showList();
         }}>{t('bots.cancel')}</Button>
         <Button type="submit" variant="cta" size="md" disabled={titleTooLong || tooLong || !view.title.trim() || !view.body.trim()}
-          loading={pending !== null}>{t(groupMaterialsKey('save'))}</Button>
+          loading={pending !== null}>{t(copyKey('save'))}</Button>
       </div>
     </form>;
   }
@@ -222,11 +246,13 @@ function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
     return <article className="flex min-w-0 flex-col gap-4">
       {notice}
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="secondary" size="sm" disabled={pending !== null} onClick={showList}>{t(groupMaterialsKey('back'))}</Button>
-        {canManage && <>
-          <Button variant="secondary" size="sm" disabled={pending !== null} onClick={() => edit(material, material)}>{t(groupMaterialsKey('edit'))}</Button>
-          <Button variant="secondary" tone="danger" size="sm" loading={pending === 'delete'} onClick={() => void remove(material)}>{t(groupMaterialsKey('remove'))}</Button>
-        </>}
+        <Button autoFocus variant="secondary" tone="quiet" size="md" className="-ml-2" disabled={pending !== null} onClick={showList}>
+          <ArrowLeft size={14} aria-hidden />{t(copyKey('back'))}
+        </Button>
+        {canManage && <div className="ml-auto flex flex-wrap gap-2">
+          <Button variant="secondary" size="md" disabled={pending !== null} onClick={() => edit(material, material)}>{t(copyKey('edit'))}</Button>
+          <Button variant="secondary" tone="danger" size="md" loading={pending === 'delete'} onClick={() => void remove(material)}>{t(copyKey('remove'))}</Button>
+        </div>}
       </div>
       <h3 className="text-16 font-medium text-[var(--text-primary)] [overflow-wrap:anywhere]">{material.title}</h3>
       <div className="min-w-0 text-14 text-[var(--text-primary)] [overflow-wrap:anywhere]">
@@ -237,32 +263,45 @@ function GroupMaterialsPanel({ groupId, owner, allowRange }: MaterialsProps) {
 
   return <div className="flex min-w-0 flex-col gap-3">
     {notice}
-    {canManage && <div className="flex flex-col gap-2">
-      {allowRange && <div className="grid gap-2 sm:grid-cols-2">
-        <FormField label={t(groupMaterialsKey('rangeStart'))}>{props => <Input {...props} type="datetime-local" lang={locale} value={times.start}
-          disabled={pending !== null} onChange={start => setTimes(previous => ({ ...previous, start }))} />}</FormField>
-        <FormField label={t(groupMaterialsKey('rangeEnd'))} error={!range ? t(groupMaterialsKey('invalidRange')) : undefined}>{props =>
-          <Input {...props} type="datetime-local" lang={locale} value={times.end}
-            disabled={pending !== null} onChange={end => setTimes(previous => ({ ...previous, end }))} />}</FormField>
-      </div>}
-      <div className="flex flex-wrap gap-2">
-        <Button variant="cta" size="sm" disabled={pending !== null} onClick={() => edit({ title: '', body: '' })}>
-          <Plus size={14} aria-hidden />{t(groupMaterialsKey('add'))}
+    {(notes || canManage) && <div className="flex flex-wrap justify-end gap-2">
+      {notes && <ProjectSpaceRefresh disabled={pending !== null} loading={materials !== null && pending === 'list'}
+        onClick={() => void load()} />}
+      {canManage && <>
+        <Button variant="secondary" size="md" disabled={pending !== null}
+          aria-expanded={allowRange ? rangeOpen : undefined} aria-controls={allowRange ? rangeId : undefined}
+          loading={!allowRange && pending === 'draft'}
+          onClick={allowRange ? () => setRangeOpen(open => !open) : draft}>{t(groupMaterialsKey('draft'))}</Button>
+        <Button variant="cta" size="md" disabled={pending !== null} onClick={() => edit({ title: '', body: '' })}>
+          <Plus size={14} aria-hidden />{t(copyKey('add'))}
         </Button>
-        <Button variant="secondary" size="sm" disabled={pending !== null || (allowRange && !range)} loading={pending === 'draft'}
-          onClick={draft}>{t(groupMaterialsKey('draft'))}</Button>
-      </div>
+      </>}
     </div>}
-    {pending === 'list' || pending === 'get' ? <div className="flex justify-center py-4" role="status">
-      <Spinner size={16} /><span className="sr-only">{t(groupMaterialsKey('loading'))}</span>
+    {canManage && allowRange && <Collapse open={rangeOpen}>
+      <form id={rangeId} className="flex flex-col gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] p-3"
+        onSubmit={event => { event.preventDefault(); draft(); }}>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <FormField label={t(groupMaterialsKey('rangeStart'))}>{props => <Input {...props} type="datetime-local" lang={locale} value={times.start}
+            disabled={pending !== null} onChange={start => setTimes(previous => ({ ...previous, start }))} />}</FormField>
+          <FormField label={t(groupMaterialsKey('rangeEnd'))} error={!range ? t(groupMaterialsKey('invalidRange')) : undefined}>{props =>
+            <Input {...props} type="datetime-local" lang={locale} value={times.end}
+              disabled={pending !== null} onChange={end => setTimes(previous => ({ ...previous, end }))} />}</FormField>
+        </div>
+        <div className="flex justify-end">
+          <Button type="submit" variant="secondary" size="md" disabled={pending !== null || !range}
+            loading={pending === 'draft'}>{t(groupMaterialsKey('generateDraft'))}</Button>
+        </div>
+      </form>
+    </Collapse>}
+    {((materials === null && pending === 'list') || (!notes && pending === 'get')) ? <div className="flex justify-center py-4" role="status">
+      <Spinner size={16} /><span className="sr-only">{t(copyKey('loading'))}</span>
     </div> : null}
     {materials && (materials.length ? <SettingsCard>
       {materials.map(material => <SettingsRow key={material.id} title={material.title} chevron disabled={pending !== null}
         onClick={() => void read(material.id)} />)}
-    </SettingsCard> : <SettingsNotice>{t(groupMaterialsKey(canManage ? 'emptyOwner' : 'empty'))}</SettingsNotice>)}
+    </SettingsCard> : <SettingsNotice>{t(copyKey(canManage ? 'emptyOwner' : 'empty'))}</SettingsNotice>)}
     {materials && nextCursor && <div>
       <Button variant="secondary" size="sm" loading={pending === 'list'} disabled={pending !== null}
-        onClick={() => void load(nextCursor)}>{t(groupMaterialsKey('more'))}</Button>
+        onClick={() => void load(nextCursor)}>{t(copyKey('more'))}</Button>
     </div>}
   </div>;
 }

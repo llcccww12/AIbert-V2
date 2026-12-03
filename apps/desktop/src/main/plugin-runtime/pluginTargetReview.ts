@@ -1,4 +1,5 @@
 import { fastModeFromStorage } from '@aibert/maker-shared';
+import { AUTO_REVIEW_PROJECTION_VERSION } from '../localDb/autoReviewProjection.js';
 import type { CurrentDbClientSnapshot } from '../localDb/client/current.js';
 import type { PluginReviewSnapshot } from '../maker-ipc/pluginTaskReviewContext.js';
 import { isPluginTaskPermissionAllowed } from '../maker-ipc/pluginTaskService.js';
@@ -81,8 +82,8 @@ export function createPluginTargetReviewLoader(deps: TargetReviewDeps) {
         AND json_extract(r.payload,'$.taskId') = s.id
         AND json_extract(r.payload,'$.target.kind') = 'bot'
         AND json_extract(r.payload,'$.target.id') = bot.id
-        AND p.revision = ? AND p.projected_revision = p.revision AND p.version = 3
-      LIMIT 1`, [input.clientId, sessionId, projection.revision]);
+        AND p.revision = ? AND p.projected_revision = p.revision AND p.version = ?
+      LIMIT 1`, [input.clientId, sessionId, projection.revision, AUTO_REVIEW_PROJECTION_VERSION]);
     current();
     if (!row) throw new Error('Delegated task evidence is not current');
     const receipt = JSON.parse(row.payload) as PluginTargetReceipt;

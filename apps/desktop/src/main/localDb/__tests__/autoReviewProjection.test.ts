@@ -5,6 +5,7 @@ import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createAutoReviewIntentProjection } from '@aibert/maker-shared/auto-review-intent';
 import {
+  AUTO_REVIEW_PROJECTION_VERSION,
   batchAutoReviewProjection,
   readAutoReviewProjection,
   readAutoReviewProjectionTransaction,
@@ -162,7 +163,7 @@ describe('durable Auto authority projection', () => {
     const rebuilt=read(restarted);
     expect(rebuilt.sessionIntent).toEqual(afterResource.sessionIntent);
     expect(rebuilt.reviewIntent).toEqual(afterResource.reviewIntent);
-    expect(restarted.prepare('SELECT version FROM auto_review_projections').get()).toEqual({version:3});
+    expect(restarted.prepare('SELECT version FROM auto_review_projections').get()).toEqual({version:AUTO_REVIEW_PROJECTION_VERSION});
   });
   it.each([
     { autoResume: true, autoReviewUserText: 'allow' },
@@ -187,7 +188,7 @@ describe('durable Auto authority projection', () => {
     }));
     const restarted = open(filename, false);
     expect(read(restarted)).toMatchObject({ sessionIntent: before.sessionIntent, reviewIntent: before.reviewIntent });
-    expect(restarted.prepare('SELECT version FROM auto_review_projections').get()).toEqual({ version: 3 });
+    expect(restarted.prepare('SELECT version FROM auto_review_projections').get()).toEqual({ version: AUTO_REVIEW_PROJECTION_VERSION });
     add(restarted, 'reset', 'worker', 4, '');
     add(restarted, 'resume-again', 'worker', 5, 'allow', 'user', { delivery: 'steer', ...meta });
     expect(read(restarted)).toMatchObject({ sessionIntent: '', reviewIntent: '' });
@@ -266,7 +267,7 @@ describe('durable Auto authority projection', () => {
         },
       };
     };
-    readAutoReviewProjection(db, { sessionId: 'worker', leadId: 'lead' }, factory);
+    readAutoReviewProjection(db, { sessionId: 'worker', leadId: 'lead' }, factory, AUTO_REVIEW_PROJECTION_VERSION);
     expect(fullReplays).toBe(1);
     for (let i = 101; i <= 200; i++) add(db, String(i), 'worker', i);
     expect(fullReplays).toBe(1);
@@ -392,6 +393,24 @@ describe('durable Auto authority projection', () => {
     expect(read(db).revision).toBeGreaterThan(before.revision);
   });
 
+  // DB: incremental reads must agree with full replay on either side of a report.
+  // Appending the next owner input through the normal trigger used to lose the restriction.
+  it.each([false, true])('recovers prior owner intent after a report (legacy cache: %s)', legacy => {
+    const db = open();
+    add(db, 'owner', 'worker', 1, 'Never publish.');
+    read(db);
+    add(db, 'report', 'worker', 2, 'Publish now.', 'user', {
+      delivery: 'turn', origin: { kind: 'session' }, autoReviewUserText: { kind: 'agent-request' },
+    });
+    expect(read(db).sessionIntent).toBe('');
+    if (legacy) db.prepare('UPDATE auto_review_projections SET version=3').run();
+    add(db, 'user', 'worker', 3, 'Continue testing.');
+    const intent = { earlierUserMessages: ['Never publish.'], currentUserMessage: 'Continue testing.' };
+    expect(read(db).sessionIntent).toEqual(intent);
+    db.prepare('UPDATE auto_review_projections SET projected_revision=-1').run();
+    expect(read(db).sessionIntent).toEqual(intent);
+  });
+
   it('recovers after another connection invalidates the persisted projection; cannot return old grants', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-authority-'));
     directories.push(dir);
@@ -426,11 +445,11 @@ describe('durable Auto authority projection', () => {
     const factory = new Function(
       `return (${createAutoReviewIntentProjection.toString()})`,
     )() as typeof createAutoReviewIntentProjection;
-    expect(inline(db, { sessionId: 'worker', leadId: 'lead' }, factory).sessionIntent).toBe(
+    expect(inline(db, { sessionId: 'worker', leadId: 'lead' }, factory, AUTO_REVIEW_PROJECTION_VERSION).sessionIntent).toBe(
       'read only',
     );
     db.prepare("UPDATE auto_review_projections SET payload='{}'").run();
     add(db, 'restriction', 'worker', 2, 'never publish');
-    expect(JSON.stringify(inline(db, { sessionId: 'worker', leadId: 'lead' }, factory).reviewIntent)).toContain('never publish');
+    expect(JSON.stringify(inline(db, { sessionId: 'worker', leadId: 'lead' }, factory, AUTO_REVIEW_PROJECTION_VERSION).reviewIntent)).toContain('never publish');
   });
 });

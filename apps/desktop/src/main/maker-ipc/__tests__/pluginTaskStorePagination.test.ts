@@ -165,6 +165,7 @@ it('rejects a target-store write against a stale account snapshot before mutatio
 // Unit, real in-memory receipt SQL + production Auto resolver. Prior tests only
 // covered created plugin tasks; a bot target had no scoped review intent.
 // Minimal input: one currently accepted plugin-target receipt and canonical bot.
+import { AUTO_REVIEW_PROJECTION_VERSION } from '../../localDb/autoReviewProjection.js';
 import { createPluginTargetReviewLoader } from '../../plugin-runtime/pluginTargetReview.js';
 import { createPluginTaskReviewResolver } from '../pluginTaskReviewContext.js';
 import type { CurrentDbClientSnapshot } from '../../localDb/client/current.js';
@@ -182,7 +183,7 @@ it.each(['valid','legacy','cancelled','reinstalled','other plugin','shared guest
         INSERT INTO sessions VALUES ('s','/answer','auto',0,'active','pi','p','m','low',0,NULL,NULL,NULL);
         INSERT INTO bot_session_links VALUES ('s','canonical',NULL,'bot');
         INSERT INTO bot_profiles VALUES ('bot','active',NULL);
-        INSERT INTO auto_review_projections VALUES ('s','s',1,1,3);`);
+        INSERT INTO auto_review_projections VALUES ('s','s',1,1,${AUTO_REVIEW_PROJECTION_VERSION});`);
       const receipt = {id:'plugin-target:r',pluginId:'p',requestKey:'k',hash:'h',taskId:'s',
         target:{kind:'bot',id:'bot'},status:state==='cancelled'?'cancelled':'accepted',approvalRevision:'install',
         ...(state==='legacy'?{}:{delegation:{version:1,task:'Write the requested report and return its file.'}})};

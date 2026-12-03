@@ -48,7 +48,6 @@ import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import { Button } from '@/components/ui/button';
 import { ChromeIconButton } from '@/components/title-bar/ChromeIconButton';
 import { Spinner } from '@/components/ui/spinner';
-import { Tip } from '@/components/ui/tooltip';
 import {
   getDataOwnerGeneration,
   isDataOwnerGenerationCurrent,
@@ -1163,43 +1162,27 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
             <GroupMentionHistoryButton key={`mentions-${headerGroup.id}`} groupId={headerGroup.id} onLocate={locateLoadedHistoryMention} />
           )}
           {headerGroup.serverBacked && !direct && headerGroup.projectChatTextOnly !== true && (
-            <Tip text={threadsLabel}>
-              <button
-                type="button"
-                data-testid="bot-group-threads-button"
-                onClick={toggleThreadList}
-                aria-label={threadsLabel}
-                aria-pressed={!!threadPanelKey}
-                className={cn(
-                  'relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors',
-                  threadPanelKey
-                    ? 'bg-[var(--surface-chip)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-tertiary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]',
-                )}
-                style={WINDOW_NO_DRAG_STYLE}
-              >
-                <MessagesSquare size={15} aria-hidden />
-                {hasUnreadThreads && !threadListOpen ? (
-                  <span
-                    data-testid="bot-group-threads-unread-dot"
-                    aria-hidden
-                    className="absolute right-1 top-1 size-1.5 rounded-full bg-[var(--bot-unread-bg)]"
-                  />
-                ) : null}
-              </button>
-            </Tip>
-          )}
-          {!direct && <Tip text={settingsLabel}>
-            <button
-              type="button"
-              onClick={openSettings}
-              aria-label={settingsLabel}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--text-tertiary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+            <ChromeIconButton
+              data-testid="bot-group-threads-button"
+              onClick={toggleThreadList}
+              aria-label={threadsLabel}
+              aria-pressed={!!threadPanelKey}
+              className={cn('relative shrink-0', threadPanelKey && '[--button-face-bg:var(--surface-chip)] text-[var(--text-primary)]')}
               style={WINDOW_NO_DRAG_STYLE}
             >
-              <Settings2 size={15} />
-            </button>
-          </Tip>}
+              <MessagesSquare size={15} aria-hidden />
+              {hasUnreadThreads && !threadListOpen ? (
+                <span
+                  data-testid="bot-group-threads-unread-dot"
+                  aria-hidden
+                  className="absolute right-1 top-1 size-1.5 rounded-full bg-[var(--bot-unread-bg)]"
+                />
+              ) : null}
+            </ChromeIconButton>
+          )}
+          {!direct && <ChromeIconButton onClick={openSettings} aria-label={settingsLabel} style={WINDOW_NO_DRAG_STYLE}>
+            <Settings2 size={15} aria-hidden />
+          </ChromeIconButton>}
         </div>
       </div>
     );
@@ -1684,7 +1667,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
   const followUp = botGroupPlanFollowUp(openPlan);
   const onlySelfAndAssistant = showInviteMenu && members.some(member => member.isSelf)
     && members.every(member => member.isSelf || member.assistant === true);
-  const emptyGroupHintKey = onlySelfAndAssistant
+  const emptyGroupHintKey = textOnly ? 'bots.groupChat.timeline.emptyDescriptionTextOnly' : onlySelfAndAssistant
     ? group.assistantEnabled !== false && members.some(member => member.assistant === true)
       ? 'bots.groupChat.timeline.emptyDescriptionWithAssistant'
       : 'bots.groupChat.timeline.emptyDescriptionInvite'
@@ -1780,9 +1763,9 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
               <p className="text-13 font-medium text-[var(--text-secondary)]">
                 {t('bots.groupChat.timeline.emptyTitle')}
               </p>
-              {!textOnly && <p className="mt-1 text-12 text-[var(--text-tertiary)]">
-                {t(emptyGroupHintKey)}
-              </p>}
+              {(!textOnly || (!group.archived && !group.dissolvedAt)) && (
+                <p className="mt-1 text-12 text-[var(--text-tertiary)]">{t(emptyGroupHintKey)}</p>
+              )}
             </div>
           ) : null}
           {liveEntries.map((entry, timelineIndex, timeline) => {

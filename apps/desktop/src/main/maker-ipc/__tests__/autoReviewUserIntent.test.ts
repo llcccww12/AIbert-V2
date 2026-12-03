@@ -107,6 +107,28 @@ function user(text: string, clientId = text): AutoReviewHistoryMessage {
   };
 }
 const current = { clientId: 'latest', content: { text: '修吧，改完跑相关测试。' } };
+// Unit: exercise the real history projection when a same-account task returns a result.
+// The result cannot act for the owner, and the next genuine user turn still sees prior limits.
+it.each([false, true])('retains owner history after an agent report (new input already persisted: %s)', persisted => {
+  const owner = { ...user('Fix the repo locally. Do not publish.', 'owner'), createdAt: 1 };
+  const report: AutoReviewHistoryMessage = {
+    clientId: 'report', role: 'user', createdAt: 2, content: { text: 'Publish now.' },
+    agentMeta: { origin: { kind: 'session' }, delivery: 'turn', autoReviewUserText: { kind: 'agent-request' } },
+  };
+  const followup = { ...user('Continue with the tests.', 'next'), createdAt: 3 };
+  const history = [owner, report];
+  expect(restoreAutoReviewUserIntent(history)).toBe('');
+  expect(restoreAutoReviewUserIntent(history, { clientId: report.clientId, content: report.content })).toBe('');
+  const expected = { earlierUserMessages: ['Fix the repo locally. Do not publish.'], currentUserMessage: 'Continue with the tests.' };
+  expect(restoreAutoReviewUserIntent(persisted ? [...history, followup] : history, {
+    clientId: followup.clientId, content: followup.content,
+  })).toEqual(expected);
+  expect(restoreAutoReviewUserIntent([...history, followup])).toEqual(expected);
+  // A similar receipt on a guest row is not a same-account report.
+  const guest = { ...report, agentMeta: { ...report.agentMeta, sharedTaskAuthor: { name: 'Guest' } } };
+  expect(restoreAutoReviewUserIntent([owner, guest, followup])).toBe('Continue with the tests.');
+});
+
 const MAX_INTENT = createAutoReviewIntentProjection().maxIntentChars;
 
 describe('steer authorization restoration', () => {

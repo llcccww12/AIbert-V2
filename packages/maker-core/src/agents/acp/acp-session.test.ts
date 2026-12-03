@@ -4724,6 +4724,39 @@ describe('AcpSession auto-review and MCP approval policy', () => {
     }
   });
 
+  // Unit: a peer-declined MCP call needs a Host notice to distinguish automatic
+  // review from a manual denial. A model reason containing tool data must stay private.
+  it.each([false, true])('emits a non-terminal Auto block notice (fixed policy reason: %s)', async fixedPolicyReason => {
+    const agent = createFakeAgent({ configOptions: modeConfigOptions });
+    const reason = fixedPolicyReason ? 'User instructions changed; retry against the current request.' : 'Private reviewer text';
+    const { session, events } = await open(agent, {
+      permissionMode: 'auto',
+      reviewAutoPermissionAction: async () => fixedPolicyReason
+        ? { verdict: 'block', reason, hostReason: true }
+        : { verdict: 'block', reason },
+    });
+    const resolver = vi.fn(async (): Promise<InteractionDecision> => ({ kind: 'permission', behavior: 'deny' }));
+    session.setInteractionResolver(resolver);
+    try {
+      await session.send({ type: 'user', content: 'Review the delivery plan' });
+      await vi.waitFor(() => expect(agent.prompts).toHaveLength(1));
+      const blocked = await agent.requestPermission({
+        toolCall: { toolCallId: 'handoff-block', kind: 'other', title: 'send_to_session', rawInput: { message: 'Private tool input' } },
+        options: PERMISSION_OPTIONS,
+      });
+      expect(blocked).toEqual({ outcome: { outcome: 'selected', optionId: 'no' } });
+      expect(resolver).not.toHaveBeenCalled();
+      const message = '[MCP_APPROVAL_AUTO_BLOCKED] Automatic approval review blocked this tool call. No user rejection was received.'
+        + (fixedPolicyReason ? ' ' + reason : '');
+      expect(events.filter(event => event.type === 'error')).toEqual([
+        expect.objectContaining({ data: { message, isTerminal: false } }),
+      ]);
+      agent.prompts[0]!.settle.resolve({ stopReason: 'end_turn' });
+    } finally {
+      await session.close();
+    }
+  });
+
   it('routes session/request_permission through AIbert Auto-Review in auto mode (allow, block, ask, unavailable, hot-switch, plan)', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'acp-auto-perm-'));
     try {
@@ -4784,7 +4817,7 @@ describe('AcpSession auto-review and MCP approval policy', () => {
       expect(seenRequests).toHaveLength(1);
       expect(asked).toHaveLength(0);
 
-      // 3. Risky command -> AI reviewer returns block -> rejected silently without prompting; recorded for next turn.
+      // 3. Risky command -> AI reviewer returns block -> rejected without asking the user; recorded for next turn.
       nextDecision = { verdict: 'block', reason: 'Destructive push is not authorized.' };
       const blockedCmd = await agent.requestPermission({
         toolCall: { toolCallId: 'x2', kind: 'execute', title: 'Force push', rawInput: { command: 'git push --force origin main' } },

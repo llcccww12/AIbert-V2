@@ -7,7 +7,7 @@
  */
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Bot, ChevronDown, ChevronLeft, ChevronRight, Link2, Plus, UserPlus, Users } from 'lucide-react';
+import { Bot, Check, ChevronDown, ChevronLeft, ChevronRight, Link2, Plus, UserPlus, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import { SearchInput } from '@/components/ui/search-input';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { menuSkipAttrs } from '@/components/ui/menu-row';
 import { Spinner } from '@/components/ui/spinner';
-import { Tip } from '@/components/ui/tooltip';
+import { ChromeIconButton } from '@/components/title-bar/ChromeIconButton';
 import { WINDOW_NO_DRAG_STYLE } from '@/components/layout/windowDrag';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 import { toast } from '@/lib/toast';
@@ -53,6 +53,7 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
   const [owned, setOwned] = useState<OwnedBots>({ status: 'loading' });
   const [dialog, setDialog] = useState<'link' | 'create' | null>(null);
   const adding = useRef(false);
+  const [addedIds, setAddedIds] = useState<ReadonlySet<string>>(() => new Set());
   const canListEmployees = group.supportsProjectInvitations === true && group.canInvite === true;
   const showBots = group.projectChatTextOnly !== true || group.supportsProjectInvitations === true;
   const botsLabel = t(key(group.supportsProjectInvitations ? 'inviteAIPartners' : 'inviteBotsItem'));
@@ -78,14 +79,14 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
   }, [open, view, group.id, showBots]);
 
   const addable = useMemo(() => owned.status === 'ready'
-    ? owned.bots.filter(bot => !group.members.some(member => member.actorId === bot.actorId)) : [], [owned, group.members]);
+    ? owned.bots.filter(bot => addedIds.has(bot.actorId) || !group.members.some(member => member.actorId === bot.actorId)) : [], [owned, group.members, addedIds]);
   const needle = query.trim().toLocaleLowerCase();
   const shown = useMemo(() => needle ? addable.filter(bot => bot.name.toLocaleLowerCase().includes(needle)) : addable, [addable, needle]);
   const profileById = useMemo(() => new Map(profiles.map(profile => [profile.id, profile])), [profiles]);
 
   const reset = () => { setView('root'); setQuery(''); };
   async function add(invitee: OwnedBot, kind: 'employee' | 'bot') {
-    if (adding.current) return;
+    if (adding.current || addedIds.has(invitee.actorId)) return;
     adding.current = true;
     const generation = getDataOwnerGeneration();
     try {
@@ -95,6 +96,7 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
       });
       if (!isDataOwnerGenerationCurrent(generation)) return;
       if (!result.ok) { toast.error(t(chatErrorKey(result.errorCode))); return; }
+      setAddedIds(previous => new Set([...previous, invitee.actorId]));
       refreshBotGroups();
       toast.success(t(key(kind === 'employee' ? 'inviteEmployeeAdded' : 'inviteBotsAdded'), { name: invitee.name }));
     } catch {
@@ -106,7 +108,7 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
     if (event.key === 'Escape') return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      list.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+      list.current?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus();
     }
     event.stopPropagation();
   }
@@ -116,17 +118,25 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
     ? <Button ref={trigger} variant="secondary" size="sm" compact data-testid="chat-group-invite" className="ml-auto gap-1.5 pl-2.5 pr-2 data-[state=open]:[--button-face-border:var(--focus-ring-soft)]">
       <UserPlus size={14} aria-hidden />{label}<ChevronDown size={14} aria-hidden className="text-[var(--text-tertiary)]" />
     </Button>
-    : <button ref={trigger} type="button" aria-label={label} data-testid="chat-group-invite" style={WINDOW_NO_DRAG_STYLE}
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-tertiary)] outline-none hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] data-[state=open]:bg-[var(--surface-hover)] data-[state=open]:text-[var(--text-primary)]">
-      <UserPlus size={16} />
-    </button>;
+    : <ChromeIconButton ref={trigger} aria-label={label} data-testid="chat-group-invite" style={WINDOW_NO_DRAG_STYLE}
+      className="shrink-0 data-[state=open]:[--button-face-bg:var(--surface-hover)] data-[state=open]:text-[var(--text-primary)]">
+      <UserPlus size={15} aria-hidden />
+    </ChromeIconButton>;
 
   return <>
-    <DropdownMenu open={open} onOpenChange={next => { setOpen(next); if (!next) reset(); }}>
-      {variant === 'icon' ? <Tip text={label}><DropdownMenuTrigger asChild>{triggerButton}</DropdownMenuTrigger></Tip>
-        : <DropdownMenuTrigger asChild>{triggerButton}</DropdownMenuTrigger>}
+    <DropdownMenu open={open} onOpenChange={next => {
+      setOpen(next);
+      if (!next) {
+        reset();
+        setAddedIds(new Set());
+      }
+    }}>
+      <DropdownMenuTrigger asChild>{triggerButton}</DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={6} className="w-72 p-1.5" data-testid="chat-group-invite-menu"
-        onEscapeKeyDown={event => { if (view !== 'root') { event.preventDefault(); reset(); } }}
+        onEscapeKeyDown={event => {
+          if (event.isComposing || event.keyCode === 229) event.preventDefault();
+          else if (view !== 'root') { event.preventDefault(); reset(); }
+        }}
         onCloseAutoFocus={event => { if (dialog) event.preventDefault(); }}>
         <div key={view} className="animate-fade-in">
           {view === 'root' ? <>
@@ -163,7 +173,7 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {view === 'employees' && canListEmployees ? (
-              <InviteEmployeePage groupId={group.id} listRef={list} searchKeys={searchKeys} onAdd={employee => void add(employee, 'employee')} />
+              <InviteEmployeePage groupId={group.id} listRef={list} searchKeys={searchKeys} addedIds={addedIds} onAdd={employee => void add(employee, 'employee')} />
             ) : view === 'bots' && <>
               {owned.status === 'loading' && <div className="flex justify-center py-3 text-[var(--text-tertiary)]" role="status"><Spinner size={16} /></div>}
               {owned.status === 'failed' && <p role="alert" className="px-2 py-2 text-13 leading-[1.54] text-[var(--text-secondary)]">{t(chatErrorKey('REQUEST_FAILED'))}</p>}
@@ -181,7 +191,7 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
                   </div>}
                   {shown.length === 0
                     ? <p className="px-2 py-2 text-13 leading-[1.54] text-[var(--text-secondary)] [overflow-wrap:anywhere]">{t(key('inviteBotsNoMatch'), { query: query.trim() })}</p>
-                    : <InviteBotList listRef={list} bots={shown} avatarFor={bot => profileById.get(bot.botId ?? '')} onAdd={bot => void add(bot, 'bot')} />}
+                    : <InviteBotList listRef={list} bots={shown} addedIds={addedIds} avatarFor={bot => profileById.get(bot.botId ?? '')} onAdd={bot => void add(bot, 'bot')} />}
                   {addable.length >= SEARCH_FROM && !needle && <div className="mt-1 border-t border-[var(--cmd-palette-border)] px-2 pb-0.5 pt-1.5 text-12 leading-[1.33] tabular-nums text-[var(--text-tertiary)]">
                     {t(key('inviteBotsCount'), { count: addable.length })}</div>}
                 </>)}
@@ -195,16 +205,18 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
   </>;
 }
 
-function InviteEmployeePage({ groupId, listRef, searchKeys, onAdd }: {
+function InviteEmployeePage({ groupId, listRef, searchKeys, addedIds, onAdd }: {
   groupId: string;
   listRef: RefObject<HTMLDivElement | null>;
   searchKeys: (event: KeyboardEvent<HTMLInputElement>) => void;
+  addedIds: ReadonlySet<string>;
   onAdd: (employee: OwnedBot) => void;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [cursors, setCursors] = useState<string[]>([]);
   const [state, setState] = useState<OwnedBots & { nextCursor?: string }>({ status: 'loading' });
+  const [retry, setRetry] = useState(0);
   const cursor = cursors.at(-1);
   useEffect(() => {
     const owner = getDataOwnerGeneration();
@@ -225,7 +237,7 @@ function InviteEmployeePage({ groupId, listRef, searchKeys, onAdd }: {
       }
     }, query ? 220 : 0);
     return () => { active = false; clearTimeout(timer); };
-  }, [groupId, query, cursor]);
+  }, [groupId, query, cursor, retry]);
 
   return <>
     <div {...menuSkipAttrs} className="mx-0.5 mb-1.5 mt-0.5">
@@ -235,30 +247,47 @@ function InviteEmployeePage({ groupId, listRef, searchKeys, onAdd }: {
         placeholder={t(key('searchEmployees'))} aria-label={t(key('searchEmployees'))} onKeyDown={searchKeys} />
     </div>
     {state.status === 'loading' && <div className="flex justify-center py-3" role="status"><Spinner size={16} /></div>}
-    {state.status === 'failed' && <p role="alert" className="px-2 py-2 text-13 text-[var(--text-secondary)]">{t(chatErrorKey('REQUEST_FAILED'))}</p>}
+    {state.status === 'failed' && <>
+      <p role="alert" className="px-2 py-2 text-13 text-[var(--text-secondary)]">{t(chatErrorKey('REQUEST_FAILED'))}</p>
+      <DropdownMenuItem onSelect={event => {
+        event.preventDefault();
+        setState({ status: 'loading' });
+        setRetry(value => value + 1);
+      }}>{t('commonUi.retry')}</DropdownMenuItem>
+    </>}
     {state.status === 'ready' && (state.bots.length
-      ? <InviteBotList listRef={listRef} bots={state.bots} onAdd={onAdd} showAccountId />
+      ? <InviteBotList listRef={listRef} bots={state.bots} onAdd={onAdd} addedIds={addedIds} showAccountId />
       : <p className="px-2 py-2 text-13 text-[var(--text-secondary)]">{t(key('inviteEmployeesEmpty'))}</p>)}
-    {cursor && <DropdownMenuItem onSelect={event => {
-      event.preventDefault(); setState({ status: 'loading' }); setCursors(previous => previous.slice(0, -1));
-    }}>{t(key('invitePreviousPage'))}</DropdownMenuItem>}
-    {state.nextCursor && <DropdownMenuItem onSelect={event => {
-      event.preventDefault();
-      const next = state.nextCursor;
-      if (!next) return;
-      setState({ status: 'loading' }); setCursors(previous => [...previous, next]);
-    }}>{t(key('inviteNextPage'))}</DropdownMenuItem>}
+    {(cursor || state.nextCursor) && <>
+      <DropdownMenuSeparator />
+      <div className="grid grid-cols-2 gap-1">
+        <DropdownMenuItem className="justify-center text-12" disabled={!cursor || state.status === 'loading'} onSelect={event => {
+          event.preventDefault();
+          setState({ status: 'loading' });
+          setCursors(previous => previous.slice(0, -1));
+        }}>{t(key('invitePreviousPage'))}</DropdownMenuItem>
+        <DropdownMenuItem className="justify-center text-12" disabled={!state.nextCursor} onSelect={event => {
+          event.preventDefault();
+          const next = state.nextCursor;
+          if (!next) return;
+          setState({ status: 'loading' });
+          setCursors(previous => [...previous, next]);
+        }}>{t(key('inviteNextPage'))}</DropdownMenuItem>
+      </div>
+    </>}
   </>;
 }
 
 /** Only the rows in view are mounted, so ten thousand teammates scroll like ten. */
-function InviteBotList({ bots, avatarFor, onAdd, listRef, showAccountId = false }: {
+function InviteBotList({ bots, avatarFor, onAdd, listRef, addedIds, showAccountId = false }: {
   bots: readonly OwnedBot[];
   avatarFor?: (bot: OwnedBot) => { name: string; avatar?: string | null; avatarColor?: string | null; avatarUrl?: string | null } | undefined;
   onAdd: (bot: OwnedBot) => void;
+  addedIds: ReadonlySet<string>;
   showAccountId?: boolean;
   listRef: RefObject<HTMLDivElement | null>;
 }) {
+  const { t } = useTranslation();
   const virtualizer = useVirtualizer({
     count: bots.length,
     getScrollElement: () => listRef.current,
@@ -272,11 +301,14 @@ function InviteBotList({ bots, avatarFor, onAdd, listRef, showAccountId = false 
       {virtualizer.getVirtualItems().map(item => {
         const bot = bots[item.index];
         const profile = avatarFor?.(bot);
+        const added = addedIds.has(bot.actorId);
         return <DropdownMenuItem key={item.key} className="absolute left-0 top-0 w-full gap-2.5" style={{ transform: `translateY(${item.start}px)` }}
-          title={showAccountId ? bot.actorId : undefined} onSelect={() => onAdd(bot)}>
+          title={showAccountId ? bot.actorId : undefined} disabled={added}
+          onSelect={event => { event.preventDefault(); onAdd(bot); }}>
           <BotAvatar bot={{ name: bot.name, avatar: profile?.avatar, avatarColor: profile?.avatarColor, avatarUrl: profile?.avatarUrl }} size="xs" />
           <span className="min-w-0 flex-1 truncate">{bot.name}</span>
-          {showAccountId && <span className="shrink-0 text-12 tabular-nums text-[var(--text-secondary)]">ID …{bot.actorId.slice(-8)}</span>}
+          {showAccountId && <span className="shrink-0 font-mono text-11 text-[var(--text-tertiary)]">…{bot.actorId.slice(-8)}</span>}
+          {added && <><Check size={14} aria-hidden /><span className="sr-only">{t(key('inviteAdded'))}</span></>}
         </DropdownMenuItem>;
       })}
     </div>

@@ -66,6 +66,8 @@ interface GroupData {
   division?: Division;
   /** Open the group settings drawer as its owner. */
   settings?: boolean;
+  projectChatTextOnly?: boolean;
+  projectCompanionReplies?: boolean;
   materialRole?: 'owner' | 'member';
   projectWorkspace?: boolean;
   /** Server read state: unread thread entries and the in-chat 话题 hint. */
@@ -343,6 +345,8 @@ function groupFrom(data: GroupData) {
       status: 'active',
     }))],
     ...(data.settings ? { revision: 1 } : {}),
+    ...(data.projectChatTextOnly ? { serverBacked: true, projectChatTextOnly: true } : {}),
+    ...(data.projectCompanionReplies ? { supportsProjectCompanionReplies: true } : {}),
     ...(data.materialRole ? { supportsProjectMaterials: true } : {}),
     ...(data.projectWorkspace ? { supportsProjectWorkspace: true } : {}),
     organizerBotId: data.members[0]?.botId ?? null,

@@ -142,7 +142,7 @@ Webhook 配置和详情提供「接收地址 已用 / 上限 · 管理」，管�
 - Webhook 属于自动运行，共用调度器的并发上限；满载时事件留在队列，30 秒后重试。用户点击“立即运行”仍沿用手动运行规则。
 - 两轮之间至少间隔 5 分钟。这是固定值，第一版不开放设置，也是控制模型费用的主要手段。
 - 单批最多带 20 条事件详情，其余只计数。
-- 服务器也按 15 秒合并、5 分钟间隔推送，并有地址数和接收次数限制，见 cindy-server 的 `docs/webhook-server.md`。客户端的合并仍然保留：离线后补推的事件和本机入口都走它。
+- 服务器也按 15 秒合并、5 分钟间隔推送，并有地址数和接收次数限制，见独立服务端的 `docs/webhook-server.md`。客户端的合并仍然保留：离线后补推的事件和本机入口都走它。
 
 ## 接收次数
 
@@ -249,7 +249,7 @@ GitHub 插件连接账号并通过仓库权限复核。不为每个任务另建�
 
 ## 回归重点
 
-`packages/maker-scheduler/src/__tests__/webhook-queue.test.ts` 覆盖合并、顺延、重启和忽略；`apps/desktop/src/main/scheduler-host/webhook/__tests__/` 覆盖验签、字段提取、本机 HTTP 生命周期和落盘内容，`remote.test.ts` 用与合同相同的假服务器覆盖未登录、确认时机、重连、封停、发送方同步、粘贴和生成密钥、关闭签名、更换地址，以及认不出的发送方不覆盖服务器；`scheduler.test.ts` 覆盖路由保持、省略发送方时沿用原值和 resume 不启动手动任务的占位 cron；`scheduleFormLogic.test.ts` 覆盖表单保存发送方。各预设的实际验签由 cindy-server 的 `webhook.test.ts` 和真实服务器联调覆盖。
+`packages/maker-scheduler/src/__tests__/webhook-queue.test.ts` 覆盖合并、顺延、重启和忽略；`apps/desktop/src/main/scheduler-host/webhook/__tests__/` 覆盖验签、字段提取、本机 HTTP 生命周期和落盘内容，`remote.test.ts` 用与合同相同的假服务器覆盖未登录、确认时机、重连、封停、发送方同步、粘贴和生成密钥、关闭签名、更换地址，以及认不出的发送方不覆盖服务器；`scheduler.test.ts` 覆盖路由保持、省略发送方时沿用原值和 resume 不启动手动任务的占位 cron；`scheduleFormLogic.test.ts` 覆盖表单保存发送方。各预设的实际验签由独立服务端的 `webhook.test.ts` 和真实服务器联调覆盖。
 
 ## 单条 GitHub PR
 

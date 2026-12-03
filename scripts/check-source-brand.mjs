@@ -10,6 +10,7 @@ const oldName = /cindy/i;
 const oldWord = /(?<![\w.@/-])cindy(?![\w-]|\.[\w-])/i;
 const oldService = /(?:https?|wss?):\/\/[^\s"'<>]*\bcindy\.(?:app|cn|com\.cn)\b/i;
 const oldRepository = /https?:\/\/(?:github\.com|api\.github\.com\/repos|raw\.githubusercontent\.com)\/makecindy\/cindy(?=[\s./?'"<#]|$)/i;
+const oldServerSetup = /(?<![\w-])cindy-server(?![\w-])|--cindy-auth\b|\.cindy\/chat-server-dev\b|["']auth["']\s*:\s*["']cindy["']/i;
 const oldCommand = /(?:^\s*(?:\$\s+)?|\b(?:usage|command)[:\s`]+)cindy-(?:host|headless)(?:-login)?(?=[\s`]|$)/i;
 const oldProductHelp = /(?:反馈|登录|安装|启动|使用|下载)\s*Cindy(?![\w.-])|Cindy\s*(?:官网|官方网站|安装包|管理后台|下载页|客户端下载)|(?:download|install|launch|sign in to)\s+Cindy\b/i;
 // The retired stock portrait also survived as a byte-identical, re-named
@@ -29,6 +30,7 @@ const upstreamReference = /makecindy\/cindy|(?:https?|wss?):\/\/[^\s"'<>]*\bcind
 const compatibility = /(?:LEGACY|legacy|compatib|migrat|fallback|旧版|兼容|迁移|历史|原始)|(?:^|[^\w])(?:\.cindy\b|cindy[-\w]*:\/\/|x-cindy-|com\.cindy\.|application\/x-xd-cindy)/i;
 const currentGuide = /^(?:README(?:\.[\w-]+)?\.md$|AGENTS\.md$|docs\/(?:README\.md$|dev-rules\/|design-rules\/|product-rules\/|faq\.|feishu-store-guide\.|offline-buddy-setup\.))/i;
 const localeFile = /\/(?:i18n\/)?locales\/[^/]+\/(?:common|translation)\.json$/i;
+const markdownFile = /\.(?:md|mdx|markdown)$/i;
 
 function git(cwd, args) {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -54,6 +56,7 @@ function rulesForLine(file, line, visibleMarkdown, role) {
   if (role === 'brand-audit' || role === 'licence-and-attribution' || role === 'archived-or-vendored'
     || role === 'test-or-fixture' || role === 'schema-or-lockfile') return [];
   const rules = [];
+  if (markdownFile.test(file) && oldServerSetup.test(line)) rules.push('old-server-reference-in-guide');
   if (visibleMarkdown !== null && oldProductHelp.test(visibleMarkdown)) rules.push('old-product-instructions');
   if (visibleMarkdown !== null && currentGuide.test(file) && oldWord.test(visibleMarkdown)
     && role === 'other-source-reference') rules.push('old-brand-in-current-guide');
@@ -115,7 +118,7 @@ function inspectFile(root, file, report) {
   report.textFiles++;
   const text = data.toString('utf8');
   if (!oldName.test(text)) return;
-  const markdown = /\.(?:md|mdx|markdown)$/i.test(file);
+  const markdown = markdownFile.test(file);
   const references = {};
   let fence = '';
   for (const [index, line] of text.split(/\r?\n/).entries()) {

@@ -56,7 +56,10 @@ type member struct {
 func (s *service) me(r *http.Request, user identity.User) (any, error) {
 	principal, _ := identity.PrincipalFromContext(r.Context())
 	return map[string]any{"actor": actor{user.ID, "human", user.ID, user.Name},
-		"deviceId": principal.MachineID, "capabilities": map[string]int{"projectMaterials": 1, "projectWorkspace": 1, "projectInvitations": 1, "independentReplies": 1}}, nil
+		"deviceId": principal.MachineID, "capabilities": map[string]int{
+			"projectMaterials": 1, "projectWorkspace": 1, "projectInvitations": 1, "independentReplies": 1,
+			"projectCompanionReplies": 1, "workAvailabilityVersion": 1,
+		}}, nil
 }
 
 func (s *service) actors(r *http.Request, user identity.User) (any, error) {
@@ -228,7 +231,7 @@ func readMembers(ctx context.Context, q *sqlc.Queries, id string) ([]member, err
 	for _, row := range rows {
 		out = append(out, member{
 			ID: row.ID, Kind: row.Kind, Name: row.Name, DisplayName: row.Name, State: "joined", Role: row.Role,
-			OwnerActorID: row.OwnerActorID, OwnerName: row.OwnerName, GuestAccess: "none", AccessRevision: 1,
+			OwnerActorID: row.OwnerActorID, OwnerName: row.OwnerName, GuestAccess: row.GuestAccess, AccessRevision: int(row.AccessRevision),
 		})
 	}
 	return out, nil
@@ -272,7 +275,7 @@ func (s *service) updateGroup(r *http.Request, user identity.User) (any, error) 
 		}
 		body.Name = &name
 	}
-	if body.Topic != nil && utf8.RuneCountInString(*body.Topic) > 200 || body.Description != nil && utf8.RuneCountInString(*body.Description) > 2000 {
+	if body.Topic != nil && utf8.RuneCountInString(*body.Topic) > 250 || body.Description != nil && utf8.RuneCountInString(*body.Description) > 2000 {
 		return nil, invalid
 	}
 	if body.ResponseMode != nil && *body.ResponseMode != "all" && *body.ResponseMode != "mentioned" || body.SpeakingMode != nil && *body.SpeakingMode != "auto" && *body.SpeakingMode != "sequential" {
@@ -300,6 +303,11 @@ func (s *service) updateGroup(r *http.Request, user identity.User) (any, error) 
 		ResponseMode: body.ResponseMode, SpeakingMode: body.SpeakingMode, Archived: body.Archived,
 	}); err != nil {
 		return nil, err
+	}
+	if body.Archived != nil && *body.Archived {
+		if err := q.CancelGroupExecutions(ctx, sqlc.CancelGroupExecutionsParams{GroupID: g.ID}); err != nil {
+			return nil, err
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err

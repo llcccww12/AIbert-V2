@@ -2301,6 +2301,57 @@ describe('BotGroupChatView', () => {
     }
   });
 
+  // Unit: private rooms accept text and human mentions, but cannot run a buddy.
+  // Sending through the real composer also verifies that a pasted bot name stays as text.
+  it('offers only coworkers in a private group and sends a named buddy as plain text', async () => {
+    const [buddy] = detail().members;
+    const members = [
+      { ...buddy!, actorKind: 'bot' as const },
+      { ...buddy!, botId: 'coworker', actorId: 'coworker', actorKind: 'human' as const, name: 'Colleague' },
+    ];
+    mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({ serverBacked: true, projectChatTextOnly: true, members }) });
+    renderView();
+    const input = (await screen.findByRole('textbox')) as HTMLTextAreaElement;
+    expect(input.placeholder).toBe('bots.groupChat.composer.projectPlaceholder');
+    act(() => input.focus());
+    fireEvent.change(input, { target: { value: '@', selectionStart: 1 } });
+    expect(await screen.findByRole('option', { name: 'Colleague' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: buddy!.name })).toBeNull();
+    const text = `@${buddy!.name} @bots @Colleague 请看群消息`;
+    act(() => input.blur());
+    fireEvent.change(input, { target: { value: text, selectionStart: text.length } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(mocks.sendBotGroupMessage).toHaveBeenCalledWith(expect.objectContaining({
+      text, mentions: { all: false, botIds: ['coworker'] },
+    })));
+  });
+
+  // Unit: shared companions must participate in the existing composer once the
+  // private service supports replies. A restricted companion is never routed.
+  it('sends authorized private companion mentions through the group composer', async () => {
+    const [buddy] = detail().members;
+    const members = [
+      { ...buddy!, actorKind: 'bot' as const, name: 'Shared', guestAccess: 'chat' as const, isOwned: false },
+      { ...buddy!, botId: 'restricted', actorId: 'restricted', actorKind: 'bot' as const, name: 'Restricted', guestAccess: 'none' as const, isOwned: false },
+    ];
+    mocks.getBotGroup.mockResolvedValue({ ok: true, group: detail({
+      serverBacked: true, projectChatTextOnly: true, supportsProjectCompanionReplies: true, members,
+    }) });
+    renderView();
+    const input = (await screen.findByRole('textbox')) as HTMLTextAreaElement;
+    act(() => input.focus());
+    fireEvent.change(input, { target: { value: '@', selectionStart: 1 } });
+    expect(await screen.findByRole('option', { name: 'Shared' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: 'Restricted' })).toBeNull();
+    const text = '@Shared @Restricted 请看群消息';
+    act(() => input.blur());
+    fireEvent.change(input, { target: { value: text, selectionStart: text.length } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(mocks.sendBotGroupMessage).toHaveBeenCalledWith(expect.objectContaining({
+      text, mentions: { all: false, botIds: [buddy!.botId] },
+    })));
+  });
+
   it('opens the @ picker with Everyone first and inserts the chosen teammate', async () => {
     renderView();
     const input = (await screen.findByRole('textbox')) as HTMLTextAreaElement;

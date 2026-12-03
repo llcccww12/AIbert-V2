@@ -63,7 +63,7 @@ func chatDatabase(t *testing.T) *pgxpool.Pool {
 	}
 	for _, path := range migrations {
 		name := filepath.Base(path)
-		if name >= "000039_" && name != "000057_project_chat.up.sql" {
+		if name >= "000039_" && name != "000057_project_chat.up.sql" && name != "000060_project_chat_replies.up.sql" {
 			continue
 		}
 		sql, err := os.ReadFile(path)
@@ -115,6 +115,10 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 		request, err := http.NewRequestWithContext(t.Context(), method, server.URL+prefix+path, body)
 		if err != nil {
 			t.Fatal(err)
+		}
+		user, asActor, _ := strings.Cut(user, ":")
+		if asActor != "" {
+			request.Header.Set("X-Chat-Actor", asActor)
 		}
 		if user != "" {
 			request.Header.Set("Authorization", "Bearer fake-"+user)
@@ -201,30 +205,41 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 	call("outsider", "GET", datePage, nil, 404)
 	call("outsider", "GET", "/changes?scope=conversation:"+group+"&after=0&limit=100", nil, 404)
 	call("colleague", "POST", path+"/invite-links", map[string]any{"operationId": "colleague-invite-1"}, 403)
-	update := map[string]any{"expectedRevision": 2, "name": "New title"}
-	call("colleague", "PATCH", path, update, 403)
+	// The desktop editor accepts 250 characters for the group topic.
+	topic := strings.Repeat("题", 250)
+	update := map[string]any{"expectedRevision": 2, "name": "New title", "topic": topic}
+	call("colleague", "PATCH", path, map[string]any{"expectedRevision": 2, "name": "New title"}, 403)
+	call("owner", "PATCH", path, map[string]any{"expectedRevision": 2, "topic": topic + "外"}, 400)
 	call("owner", "PATCH", path, update, 200)
 	snapshot := call("owner", "GET", path+"/snapshot", nil, 200)
+	if !bytes.Contains(snapshot, []byte(topic)) {
+		t.Fatal("the group topic accepted for editing was not saved")
+	}
 	cursor := get(snapshot, "cursor")
 
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	socketURL := "ws" + strings.TrimPrefix(server.URL, "http") + prefix + "/ws"
-	socket, _, err := websocket.Dial(ctx, socketURL, &websocket.DialOptions{HTTPHeader: http.Header{"Authorization": {"Bearer fake-owner"}}})
-	if err != nil {
-		t.Fatal(err)
+	subscribe := func(account, after string) *websocket.Conn {
+		t.Helper()
+		socket, _, err := websocket.Dial(ctx, socketURL, &websocket.DialOptions{HTTPHeader: http.Header{"Authorization": {"Bearer fake-" + account}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = socket.CloseNow() })
+		if err := wsjson.Write(ctx, socket, map[string]string{"type": "auth", "token": "fake-" + account}); err != nil {
+			t.Fatal(err)
+		}
+		var ready clientFrame
+		if err := wsjson.Read(ctx, socket, &ready); err != nil || ready.Type != "ready" {
+			t.Fatalf("expected ready, got %+v %v", ready, err)
+		}
+		if err := wsjson.Write(ctx, socket, clientFrame{Type: "subscribe", Scope: "conversation:" + group, After: after}); err != nil {
+			t.Fatal(err)
+		}
+		return socket
 	}
-	defer socket.CloseNow()
-	if err := wsjson.Write(ctx, socket, map[string]string{"type": "auth", "token": "fake-owner"}); err != nil {
-		t.Fatal(err)
-	}
-	var ready clientFrame
-	if err := wsjson.Read(ctx, socket, &ready); err != nil || ready.Type != "ready" {
-		t.Fatalf("expected ready, got %+v %v", ready, err)
-	}
-	if err := wsjson.Write(ctx, socket, clientFrame{Type: "subscribe", Scope: "conversation:" + group, After: cursor}); err != nil {
-		t.Fatal(err)
-	}
+	socket := subscribe("owner", cursor)
 	id := post("colleague", "message-0002", "Review ready")
 	var pushed changeBatch
 	if err := wsjson.Read(ctx, socket, &pushed); err != nil || pushed.Type != "changes" || len(pushed.Changes) != 1 || pushed.Changes[0].EntityID != id {
@@ -281,6 +296,118 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 	if !bytes.Contains(call("owner", "GET", path+"/members", nil, 200), []byte("Project partner")) {
 		t.Fatal("the added AI partner was missing from the member list")
 	}
+	// The private service must implement the desktop's existing reply protocol.
+	// A mention appearing in history alone would pass the earlier group test.
+	claimBody := map[string]any{"operationId": "claim-partner-1", "executorId": "desktop-executor-1", "accessPolicyVersion": 1, "planVersion": 1}
+	if data := call("owner:"+bot, "POST", "/executions/claim", claimBody, 200); !bytes.Equal(bytes.TrimSpace(data), []byte(`{"execution":null}`)) {
+		t.Fatalf("an idle companion received execution work: %s", data)
+	}
+	mention := func(operation string) string {
+		return get(call("colleague", "POST", path+"/messages", map[string]any{
+			"operationId": operation, "mentions": []string{bot},
+			"content": []contentBlock{{Type: "text", Text: "@Project partner What is the next milestone?"}},
+		}, 200), "id")
+	}
+	available := func(user string, pending, enabled bool) {
+		t.Helper()
+		var probe struct {
+			Items []struct{ Pending, Enabled bool }
+		}
+		data := call(user, "POST", "/executions/availability", map[string]any{"botIds": []string{bot}}, 200)
+		if err := json.Unmarshal(data, &probe); err != nil || len(probe.Items) != 1 || probe.Items[0].Pending != pending || probe.Items[0].Enabled != enabled {
+			t.Fatalf("unexpected availability for %s: %s (%v)", user, data, err)
+		}
+	}
+	mention("before-chat-grant")
+	available("owner", false, true)
+	grantChat := map[string]any{"operationId": "grant-chat-1", "actorId": bot, "access": "chat", "expectedRevision": 1}
+	call("colleague", "POST", path+"/bot-access", grantChat, 403)
+	call("owner", "POST", path+"/bot-access", grantChat, 200)
+	call("owner", "POST", path+"/bot-access", map[string]any{"operationId": "grant-tools-1", "actorId": bot, "access": "tools", "expectedRevision": 2}, 400)
+	source := mention("shared-reply-source")
+	if again := mention("shared-reply-source"); again != source {
+		t.Fatal("replaying the source message created another request")
+	}
+	available("owner", true, true)
+	available("colleague", false, false)
+	call("colleague:"+bot, "POST", "/executions/claim", claimBody, 403)
+	claim := func(op string) *executionView {
+		t.Helper()
+		claimBody["operationId"] = op
+		var lease struct{ Execution *executionView }
+		if err := json.Unmarshal(call("owner:"+bot, "POST", "/executions/claim", claimBody, 200), &lease); err != nil {
+			t.Fatal(err)
+		}
+		return lease.Execution
+	}
+	lease := claim("claim-partner-2")
+	if lease == nil || lease.SourceID != source || lease.RequesterID != self.Actor.ID || lease.AccessMode != "chat" || lease.Epoch != 1 || lease.AccessRevision != 2 {
+		t.Fatalf("incorrect desktop execution lease: %+v", lease)
+	}
+	if replay := claim("claim-partner-2"); replay == nil || replay.ID != lease.ID || claim("claim-while-running") != nil {
+		t.Fatal("a retried claim did not recover its lease, or a new claim repeated the same work")
+	}
+	execute := path + "/executions/" + lease.ID
+	wrong := map[string]any{"operationId": "heartbeat-1", "action": "heartbeat", "executorId": "different-computer", "epoch": 1}
+	call("owner:"+bot, "POST", execute, wrong, 409)
+	wrong["executorId"] = claimBody["executorId"]
+	call("owner:"+bot, "POST", execute, wrong, 200)
+	cursor = get(call("colleague", "GET", path+"/snapshot", nil, 200), "cursor")
+	colleagueSocket := subscribe("colleague", cursor)
+	complete := map[string]any{"operationId": "complete-partner-1", "action": "complete", "executorId": claimBody["executorId"], "epoch": 1,
+		"content": []contentBlock{
+			{Type: "card", Namespace: "cindy.quote", SchemaRevision: 1, Data: map[string]any{"messageId": source, "excerpt": "Untrusted quote"}},
+			{Type: "text", Text: "Validate the delivery checklist."},
+			{Type: "card", Namespace: "cindy.work-record", Data: map[string]any{"sessionId": "private-session-identifier"}},
+		}}
+	call("colleague:"+bot, "POST", execute, complete, 403)
+	call("owner", "POST", execute, complete, 403)
+	call("owner:"+bot, "POST", execute, complete, 200)
+	call("owner:"+bot, "POST", execute, complete, 200)
+	available("owner", false, true)
+	var live json.RawMessage
+	if err := wsjson.Read(ctx, colleagueSocket, &live); err != nil || !bytes.Contains(live, []byte("Validate the delivery checklist.")) {
+		t.Fatalf("the colleague did not receive the shared reply over WebSocket: %s %v", live, err)
+	}
+	for _, account := range []string{"owner", "colleague"} {
+		page := call(account, "GET", path+"/messages", nil, 200)
+		if bytes.Count(page, []byte("Validate the delivery checklist.")) != 1 || bytes.Contains(page, []byte("private-session-identifier")) || bytes.Contains(page, []byte("Untrusted quote")) {
+			t.Fatalf("%s did not see exactly one sanitized reply: %s", account, page)
+		}
+		var messages []message
+		if err := json.Unmarshal(page, &messages); err != nil || messages[0].AuthorID != bot || messages[0].Author.Kind != "bot" || messages[0].Content[0].Data["messageId"] != source {
+			t.Fatalf("%s did not see the reply from the mentioned companion: %s", account, page)
+		}
+	}
+	replayed := call("colleague", "GET", "/changes?scope=conversation:"+group+"&after="+cursor, nil, 200)
+	if !bytes.Contains(replayed, []byte("Validate the delivery checklist.")) {
+		t.Fatalf("the colleague's live change feed did not include the reply: %s", replayed)
+	}
+	mention("revoke-while-executing")
+	revoked := claim("claim-before-revoke")
+	if revoked == nil {
+		t.Fatal("expected a lease before changing permissions")
+	}
+	call("owner", "POST", path+"/bot-access", map[string]any{"operationId": "revoke-chat-1", "actorId": bot, "access": "none", "expectedRevision": 2}, 200)
+	call("owner:"+bot, "POST", path+"/executions/"+revoked.ID, complete, 409)
+	ownerSource := get(call("owner", "POST", path+"/messages", map[string]any{
+		"operationId": "owner-mention-1", "mentions": []string{bot},
+		"content": []contentBlock{{Type: "text", Text: "@Project partner Please check the next milestone."}},
+	}, 200), "id")
+	ownerLease := claim("claim-owner-mention")
+	if ownerLease == nil || ownerLease.SourceID != ownerSource || ownerLease.AccessMode != "chat" {
+		t.Fatalf("owner's private option should still reply using the isolated lane: %+v", ownerLease)
+	}
+	if _, err := pool.Exec(t.Context(), "UPDATE project_chat_executions SET deadline=now()-interval '1 second' WHERE id=$1", ownerLease.ID); err != nil {
+		t.Fatal(err)
+	}
+	expired := call("owner", "GET", path+"/execution-failures?sourceIds="+ownerSource, nil, 200)
+	if !bytes.Contains(expired, []byte(`"failure_code":"RUNTIME_TIMEOUT"`)) || claim("claim-expired-turn") != nil {
+		t.Fatalf("an expired reply should show a failure and never auto-run again: %s", expired)
+	}
+	call("owner", "POST", path+"/bot-access", map[string]any{"operationId": "grant-chat-again", "actorId": bot, "access": "chat", "expectedRevision": 3}, 200)
+	call("owner:"+bot, "POST", path+"/executions/"+revoked.ID, complete, 409)
+	available("owner", false, true)
 
 	call("owner", "POST", path+"/members", map[string]any{"actorId": self.Actor.ID, "action": "remove"}, 200)
 	call("colleague", "GET", path+"/snapshot", nil, 404)

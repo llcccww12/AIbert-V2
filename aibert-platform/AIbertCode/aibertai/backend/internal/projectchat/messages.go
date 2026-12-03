@@ -50,6 +50,9 @@ func messageFromRow(row sqlc.ProjectChatMessage, replyCount int64) (message, err
 		Author: messageAuthor{Kind: "human", Name: row.AuthorName}, Mentions: row.Mentions,
 		Origin: "user", CreatedAt: row.CreatedAt, ThreadRootID: row.ThreadRootID, ReplyCount: int(replyCount),
 	}
+	if row.BotAuthorID != nil {
+		value.AuthorID, value.Author.Kind, value.Origin = *row.BotAuthorID, "bot", "bot"
+	}
 	err := json.Unmarshal(row.Content, &value.Content)
 	return value, err
 }
@@ -205,8 +208,12 @@ func quoteBlock(ctx context.Context, q *sqlc.Queries, groupID string, b contentB
 	if len(name) > 200 {
 		name = append(name[:199], '…')
 	}
+	kind := "user"
+	if original.Author.Kind == "bot" {
+		kind = "bot"
+	}
 	return contentBlock{Type: "card", Namespace: "cindy.quote", SchemaRevision: 1, Fallback: "> " + string(name) + ": " + string(excerpt),
-		Data: map[string]any{"messageId": original.ID, "authorName": string(name), "authorKind": "user", "excerpt": string(excerpt),
+		Data: map[string]any{"messageId": original.ID, "authorName": string(name), "authorKind": kind, "excerpt": string(excerpt),
 			"attachmentCount": 0, "attachmentName": nil, "seq": original.Sequence}}, nil
 }
 
@@ -300,14 +307,30 @@ func (s *service) sendMessage(r *http.Request, user identity.User) (any, error) 
 	if err != nil {
 		return nil, err
 	}
-	if err = q.SetGroupHead(ctx, sqlc.SetGroupHeadParams{ID: g.ID, Head: g.Sequence}); err != nil {
+	if len(body.Mentions) > 0 {
+		if err := q.QueueMentionedExecutions(ctx, sqlc.QueueMentionedExecutionsParams{
+			GroupID: g.ID, MessageID: id, RequesterID: user.ID, ContextSeq: g.Sequence, Mentions: body.Mentions,
+		}); err != nil {
+			return nil, err
+		}
+	}
+	if err := s.commitRoomChange(ctx, tx, q, g.ID, g.Sequence); err != nil {
 		return nil, err
 	}
-	if err = tx.Commit(ctx); err != nil {
-		return nil, err
-	}
-	s.signals.wake("conversation:" + g.ID)
 	return map[string]string{"id": id}, nil
+}
+
+// Publish only committed changes. A sequence without a message is an existing
+// conversation.updated event used for metadata such as execution status.
+func (s *service) commitRoomChange(ctx context.Context, tx pgx.Tx, q *sqlc.Queries, id string, sequence int64) error {
+	if err := q.SetGroupHead(ctx, sqlc.SetGroupHeadParams{ID: id, Head: sequence}); err != nil {
+		return err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	s.signals.wake("conversation:" + id)
+	return nil
 }
 
 func (s *service) markRead(r *http.Request, user identity.User) (any, error) {

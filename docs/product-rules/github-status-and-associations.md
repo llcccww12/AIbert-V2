@@ -205,7 +205,7 @@ CI 通知优先按 PR 编号匹配；缺编号时按本账号已有 PR 汇总中
 
 原定时检查保留作事件丢失兜底，不能因启用 App 自动删掉。每个有跟进的设备占一个受控 Webhook 地址；释放后需在事件连接卡断开再连接，不能自动重建。用户断开事件账号时清除该账号所有设备的事件订阅；不影响本机 gh 登录。
 
-服务器部署、签名、安装生命周期、数据库与接口契约的正本在 cindy-server 仓 `docs/github-app-events.md`。客户端回归覆盖 `remote.test.ts`、`gitContextPrStatusService.test.ts`、`githubSetupIpc.test.ts`、`githubAppCard.test.tsx`；真实 OAuth/安装仍需测试 App 验收。
+服务器部署、签名、安装生命周期、数据库与接口契约的正本在独立服务端的 `docs/github-app-events.md`。客户端回归覆盖 `remote.test.ts`、`gitContextPrStatusService.test.ts`、`githubSetupIpc.test.ts`、`githubAppCard.test.tsx`；真实 OAuth/安装仍需测试 App 验收。
 
 ### GitHub App 自动任务与恢复补充（2026-11-11）
 

@@ -2,7 +2,7 @@
 
 本次是服务与协议接缝验证，不是 App 上线。实际端到端业务、混合版本、原生后台及系统推送尚未验收。
 实现位于两仓的 `packages/agent-net-protocol` / `packages/agent-net-relay`，
-独立服务在 `cindy-server/agent-net-server`；产品验收正本见
+服务端位于独立仓库的 `agent-net-server`。产品验收正本见
 [`agent-net.md`](../../../../docs/product-rules/agent-net.md)。
 
 ## 已跑结果

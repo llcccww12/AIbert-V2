@@ -1,6 +1,6 @@
 # 供应商分享：跨仓协议契约
 
-> 状态：实现契约（2026-10-07）。客户端（本仓）与服务端（`cindy-server` 的 `device-link-server`、
+> 状态：实现契约（2026-10-07）。客户端（本仓）与独立服务端（`device-link-server`、
 > `auth-server`、`packages/device-link-protocol`）按本文同步实现；任何一侧要改字段语义，先改本文。
 > 产品规则见 [`product-rules/provider-sharing.md`](product-rules/provider-sharing.md)，
 > 工作拆分见 [`provider-sharing-implementation-plan.md`](provider-sharing-implementation-plan.md)。

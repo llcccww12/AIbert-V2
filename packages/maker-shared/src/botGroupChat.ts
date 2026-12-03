@@ -756,6 +756,7 @@ export interface BotGroupSummary {
   supportsProjectMaterials?: boolean;
   supportsProjectWorkspace?: boolean;
   supportsProjectInvitations?: boolean;
+  supportsProjectCompanionReplies?: boolean;
   projectChatTextOnly?: boolean;
   supportsPersonalMentionHistory?: boolean;
   /** Execution snapshot already included by server-backed group summaries; absent on older hosts. */

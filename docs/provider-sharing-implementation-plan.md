@@ -5,8 +5,8 @@
 > 产品规则正本：[`docs/product-rules/provider-sharing.md`](product-rules/provider-sharing.md)；
 > 交互设计稿（已确认）：[`docs/design-previews/provider-sharing/index.html`](design-previews/provider-sharing/index.html)。
 > 本文按仓库拆分工作项：**客户端** = 本仓 `cindy`（Desktop、Mobile、共享 packages）；
-> **服务端** = `cindy-server`（`device-link-server`、`auth-server` 及其 `packages/*-protocol`）。
-> 代码位置基于本仓 `main` 与 `cindy-server` 的 `origin/main`（2026-09-30）调研，实施前以当时代码为准。
+> **服务端**指独立部署的 `device-link-server`、`auth-server` 及其 `packages/*-protocol`。
+> 代码位置基于 2026-09-30 调研时本仓的 `main` 和独立服务仓的 `origin/main`，实施前以当时代码为准。
 
 ## 0. 实施记录（与下文计划的差异，以此为准）
 
@@ -144,7 +144,7 @@ P0 拆成两部分。受邀者身份由 `RemoteAgentHostDeps.controllerTrust` �
 
 ## 4. P1 同区域 MVP
 
-### 4.1 服务端（cindy-server）
+### 4.1 独立服务端
 
 | ID | 工作项 | 位置 | 说明 |
 |---|---|---|---|

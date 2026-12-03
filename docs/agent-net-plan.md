@@ -36,7 +36,7 @@ EdgeHub 接缝、局域网发现和按进展判断卡死的结论继续有效，
 
 **服务端构建与部署约束（2026-11-07 用户要求，独立服务已实现、环境未部署）**
 
-- Agent-Net 独立服务在 `cindy-server` 现有 workspace 中建设，构建、部署、环境变量与 Docker 的组织方式参照已有服务。
+- Agent-Net 在独立服务端的 workspace 中建设，构建、部署、环境变量与 Docker 的组织方式参照已有服务。
   主要参考 `device-link-server` 的网络服务配置与镜像，以及 `heartbeat-server` 的精简镜像；具体版本跟随服务端仓当前锁定值。
 - 构建沿用根锁文件、`pnpm --filter <service>` 的 build/test/typecheck/start 脚本与 frozen-lockfile 安装。
   Docker 使用仓库根构建上下文、builder/runtime 多阶段构建和 prod-only 部署产物；真实 `.env`、密钥和日志不进入构建上下文或镜像。

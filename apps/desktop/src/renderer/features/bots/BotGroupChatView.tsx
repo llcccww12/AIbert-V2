@@ -1933,6 +1933,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
             planState={textOnly || group.independentReplies ? null : botGroupComposerPlanState(openPlan, group.replyMode)}
             divisionSteps={!textOnly && !!group.singleSpeaker}
             textOnly={textOnly}
+            projectCompanionReplies={group.supportsProjectCompanionReplies}
             attachments={textOnly ? undefined : attachmentState}
             attachmentScope={attachmentScope}
             dragOver={dragOver}

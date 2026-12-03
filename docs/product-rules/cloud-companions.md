@@ -437,7 +437,7 @@ Desktop `runtime.transcript()` 经注入的 Chat History 读取，首次按现�
 
 ## 7. 实现位置
 
-- 服务器：`cindy-server/chat-server`（actor 的 `home_device_id`、按主力电脑过滤领取、私聊房间确定 ID、
+- 服务器：独立服务的 `chat-server`（actor 的 `home_device_id`、按主力电脑过滤领取、私聊房间确定 ID、
   `/me` 的设备标识与能力开关）。
 - Desktop：`apps/desktop/src/main/companion-cloud/`（登记主力电脑、资料上传、对话导入、接管、降级、
   删除时停用；`capabilities.ts` 能力配置随行，`replyArtifacts.ts` 回复产物，`project.ts` / `projectHost.ts` 伙伴 V2 的规则与自动化随行、

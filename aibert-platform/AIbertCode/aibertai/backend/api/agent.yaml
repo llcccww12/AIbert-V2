@@ -45,9 +45,69 @@ paths:
         '404': {description: 群聊不存在或当前成员无权访问。}
     post:
       summary: 在已加入的群聊发送文本消息
+      description: mentions 中有权使用的在群伙伴会收到回复任务。
       responses:
         '200': {description: 返回持久化的消息。}
         '404': {description: 群聊不存在或当前成员无权访问。}
+  /api/v1/project-chat/v1/executions/availability:
+    post:
+      summary: 批量检查本人伙伴是否有待领取的群聊回复
+      responses:
+        '200': {description: 返回 items，每项包含 botId、enabled 和 pending。}
+  /api/v1/project-chat/v1/executions/claim:
+    post:
+      summary: 为 X-Chat-Actor 指定的本人伙伴领取群聊回复租约
+      responses:
+        '200': {description: 返回 execution。无可执行任务时为 null。}
+        '403': {description: 当前账号无权使用指定伙伴身份。}
+  /api/v1/project-chat/v1/conversations/{groupId}/bot-access:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: 伙伴所有者按权限版本更新群内使用范围
+      description: access 接受 none（仅所有者）和 chat（群内成员可交流）。
+      responses:
+        '200': {description: 授权已更新。}
+        '403': {description: 需要伙伴所有者权限。}
+        '409': {description: 权限版本已变更或群已归档。}
+  /api/v1/project-chat/v1/conversations/{groupId}/executions:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 查询已加入群聊的伙伴执行状态
+      responses:
+        '200': {description: 群内执行状态列表。}
+        '404': {description: 群聊不存在或当前成员无权访问。}
+  /api/v1/project-chat/v1/conversations/{groupId}/execution-failures:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      summary: 查询已加入群聊的伙伴执行失败状态
+      parameters:
+        - {name: sourceIds, in: query, schema: {type: string}, description: 逗号分隔的源消息 ID。}
+      responses:
+        '200': {description: 群内执行失败状态列表。}
+        '404': {description: 群聊不存在或当前成员无权访问。}
+  /api/v1/project-chat/v1/conversations/{groupId}/executions/{executionId}:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: executionId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: 续租或结束当前伙伴执行
+      description: action 接受 heartbeat、complete、fail 和 cancel。回传以伙伴身份写入群聊的文本回复。
+      responses:
+        '200': {description: 续租或结算已确认。}
+        '403': {description: 当前账号无权使用指定伙伴身份。}
+        '409': {description: 执行租约或授权已失效。}
+  /api/v1/project-chat/v1/conversations/{groupId}/executions/{executionId}/control:
+    parameters:
+      - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}
+      - {name: executionId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      summary: 由伙伴所有者停止任务
+      responses:
+        '200': {description: 确认停止。}
+        '403': {description: 需要伙伴所有者权限。}
   /api/v1/project-chat/v1/conversations/{groupId}/invite-links:
     parameters:
       - {name: groupId, in: path, required: true, schema: {type: string, format: uuid}}

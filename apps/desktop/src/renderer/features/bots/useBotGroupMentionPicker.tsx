@@ -11,6 +11,7 @@ import { botGroupInputElement, type BotGroupTextInput } from './botGroupTextInpu
  * `onKeyDown`，返回 true 表示候选已经处理了这个键（例如候选打开时的 Enter 是选中而不是发送）。
  */
 import {
+  useCallback,
   useId,
   useLayoutEffect,
   useMemo,
@@ -62,6 +63,8 @@ export function useBotGroupMentionPicker({
   disabled = false,
   allowMentionAll = true,
   allowMentionAllBots = false,
+  humanMentionsOnly = false,
+  projectCompanionReplies = false,
 }: {
   text: string;
   initialTracked?: BotGroupTrackedMention[];
@@ -76,6 +79,8 @@ export function useBotGroupMentionPicker({
   allLabels?: readonly string[];
   allowMentionAll?: boolean;
   allowMentionAllBots?: boolean;
+  humanMentionsOnly?: boolean;
+  projectCompanionReplies?: boolean;
 }) {
   const { t } = useTranslation();
   const listboxId = useId();
@@ -103,9 +108,14 @@ export function useBotGroupMentionPicker({
 
   const allLabel = t('bots.groupChat.mention.all');
   const allBotsLabel = t('bots.groupChat.mention.allBots');
-  const allBotLabels = useMemo(() => [allBotsLabel, 'bots'], [allBotsLabel]);
+  const allBotLabels = useMemo(() => humanMentionsOnly || projectCompanionReplies ? [] : [allBotsLabel, 'bots'], [allBotsLabel, humanMentionsOnly, projectCompanionReplies]);
   const resolveLabels = useMemo(() => allLabels ?? [allLabel], [allLabels, allLabel]);
-  const mentionMembers = useMemo(() => chatGroupMentionRoster(members, conversationKind), [members, conversationKind]);
+  const mentionRoster = useCallback((roster: readonly BotGroupMemberView[]) => chatGroupMentionRoster(
+    humanMentionsOnly ? roster.filter(member => member.actorKind === 'human' && !member.isSelf)
+      : projectCompanionReplies ? roster.filter(member => member.actorKind === 'human' || member.isOwned || member.guestAccess === 'chat') : roster,
+    conversationKind,
+  ), [humanMentionsOnly, projectCompanionReplies, conversationKind]);
+  const mentionMembers = useMemo(() => mentionRoster(members), [mentionRoster, members]);
   const activeMembers = useMemo(() => mentionMembers.filter(isActiveBotGroupMember), [mentionMembers]);
   const searchMembers = useMemo(() => createBotGroupMemberSearch(activeMembers), [activeMembers]);
   const query = focused && !disabled ? findBotGroupMentionQuery(text, caret, activeMembers) : null;
@@ -119,10 +129,10 @@ export function useBotGroupMentionPicker({
     const people = searchMembers(queryText).map(
       (member): MentionOption => ({ kind: 'member', label: member.name, member }),
     );
-    const allBots: MentionOption[] = allowMentionAllBots && filterBotGroupMentionCandidates(queryText, [{ name: allBotsLabel }]).length
+    const allBots: MentionOption[] = !humanMentionsOnly && allowMentionAllBots && filterBotGroupMentionCandidates(queryText, [{ name: allBotsLabel }]).length
       ? [{ kind: 'allBots', label: allBotsLabel }] : [];
     return [...everyone, ...allBots, ...people];
-  }, [activeMembers.length, allLabel, allBotsLabel, allowMentionAll, allowMentionAllBots, queryText, searchMembers]);
+  }, [activeMembers.length, allLabel, allBotsLabel, allowMentionAll, allowMentionAllBots, humanMentionsOnly, queryText, searchMembers]);
   const open = query !== null && options.length > 0 && dismissedStart !== query.start;
   const activeIndex = Math.min(highlight, Math.max(0, options.length - 1));
 
@@ -345,9 +355,9 @@ export function useBotGroupMentionPicker({
     reset,
     /** Resolve who the text addresses, using the picks; `roster` defaults to the current members. */
     resolve: (value: string, roster: readonly BotGroupMemberView[] = members) =>
-      resolveBotGroupMentions(value, { members: chatGroupMentionRoster(roster, conversationKind), allLabels: resolveLabels, allBotLabels, tracked }),
+      resolveBotGroupMentions(value, { members: mentionRoster(roster), allLabels: resolveLabels, allBotLabels, tracked }),
     /** Typed names several members share: they name nobody, so sending asks to pick from the list. */
     ambiguous: (value: string, roster: readonly BotGroupMemberView[] = members) =>
-      ambiguousBotGroupMentionLabels(value, { members: chatGroupMentionRoster(roster, conversationKind), allLabels: resolveLabels, allBotLabels, tracked }),
+      ambiguousBotGroupMentionLabels(value, { members: mentionRoster(roster), allLabels: resolveLabels, allBotLabels, tracked }),
   };
 }

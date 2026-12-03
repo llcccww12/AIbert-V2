@@ -1814,6 +1814,49 @@ describe('Chat Server result delivery and refresh', () => {
     expect(deps.dispatch).toHaveBeenCalledOnce();
   }
 
+  // Unit: the installed private client previously skipped all group execution.
+  // Drive the real polling, isolated dispatch and settlement with the private reply contract.
+  it.each([false, true])('negotiates private companion replies (supported=%s)', async supported => {
+    service.dispose();
+    fixture.packaged = true;
+    vi.stubEnv('XDT_ISOLATED', '0');
+    privateChat.origin = 'http://aibert.localhost:15183';
+    privateChat.authorizationOrigin = privateChat.origin;
+    onTestFinished(() => { privateChat.origin = ''; privateChat.authorizationOrigin = ''; });
+    fixture.profiles = [{ id: 'local-bot', displayName: 'Bot', avatar: null, status: 'active' }];
+    const coworker = '30000000-0000-4000-8000-000000000002';
+    const source = { id: execution.source_message_id, seq: '1', authorId: coworker,
+      author: { kind: 'human', name: 'Colleague' }, content: [{ type: 'text', text: '@Bot Review the checklist' }],
+      mentions: [botId], origin: 'user', createdAt: '2026-10-03T00:00:00Z', deleted: false, threadRootId: null };
+    fixture.handle.mockImplementation((route) => {
+      if (route === '/me') return { body: { actor: { id: selfId, kind: 'human', name: 'Owner' }, capabilities: {
+        independentReplies: 1, workAvailabilityVersion: 1, ...(supported ? { projectCompanionReplies: 1 } : {}),
+      } } };
+      if (route === '/executions/availability') return { body: { items: [{ botId, enabled: true, pending: !claimed }] } };
+      if (route === '/executions/claim') {
+        claimed = true;
+        return { body: { execution: { ...execution, requester_id: coworker } } };
+      }
+      if (route.includes('/messages?')) return { body: [source] };
+      if (route.endsWith(`/messages/${source.id}`)) return { body: source };
+      return response(route);
+    });
+    service = withChatServer({ dispose: vi.fn(), settleLaneTurn: vi.fn(async () => false) } as unknown as BotGroupChatService, deps);
+    await vi.advanceTimersByTimeAsync(3000);
+    if (!supported) {
+      expect(deps.dispatch).not.toHaveBeenCalled();
+      expect(fixture.handle.mock.calls.some(([route]) => route.startsWith('/executions/'))).toBe(false);
+      return;
+    }
+    expect(deps.dispatch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      toolsDisabled: true, autoReviewUserText: '', message: expect.stringContaining('Review the checklist'),
+    }));
+    await service.settleLaneTurn({ ...terminal, activeInputClientId: vi.mocked(deps.dispatch).mock.calls[0]![0].clientId });
+    expect(fixture.handle).toHaveBeenCalledWith(`/conversations/${roomId}/executions/${execution.id}`, 'POST', expect.objectContaining({
+      action: 'complete', epoch: 1, content: expect.arrayContaining([{ type: 'text', text: terminal.resultText }]),
+    }));
+  });
+
   it('records the execution trace through the production Chat Server entry', async () => {
     const trace: string[] = [];
     fixture.handle.mockImplementation((route, method, body) => {

@@ -15,7 +15,7 @@ Desktop `chatServer.ownedBots` 返回账号所有可加入的伙伴；`botId` �
 
 `GET /me` 明确声明 `groupLifecycleVersion: 1` / `conversationListStateVersion: 1` 才启用对应动作。
 缺能力或旧副本拒绝时显示不可用，不回退为 archive 或兼容 delete。服务端合同及迁移由
-`xindong/cindy-server#921` 提供；该 PR 的实际启动迁移核验与部署仍为独立上线条件。
+原服务端 PR #921 提供；该 PR 的实际启动迁移核验与部署仍为独立上线条件。
 
 `POST /conversations/:id/dissolve` 带 operationId 与正整数 expectedRevision，只允许 joined owner
 （包括合法伙伴主人代演），且 kind 必须是 group。`dissolved_at` 是不可撤销的终态，归档只是其

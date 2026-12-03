@@ -164,6 +164,22 @@ export default {
       about: 'Group settings retain reply mode and project folder',
       data: { ...base, arrangement: 'running', settings: true },
     },
+    'project-companion-settings': {
+      about: 'Private company groups explain the limits on buddy replies without showing unsupported grants.',
+      data: { ...base, settings: true, projectChatTextOnly: true },
+    },
+    'project-companion-access': {
+      about: 'The private group companion has conversation controls in the existing settings drawer.',
+      data: { ...base, settings: true, projectChatTextOnly: true, projectCompanionReplies: true,
+        members: base.members.map(member => ({ ...member, guestAccess: 'none', accessRevision: 1 })) },
+    },
+    'project-chat-input': {
+      about: 'Private group text composer mentions people without offering buddies as reply targets.',
+      data: { ...base, projectChatTextOnly: true, members: [
+        { botId: 'a', actorId: 'a', actorKind: 'bot', name: 'Aster' },
+        { botId: 'g', actorId: 'g', actorKind: 'human', name: 'Ada' },
+      ] },
+    },
     'project-space-owner': {
       about: 'The owner can manage tasks, upload project files, and choose a date range for meeting notes.',
       data: { ...base, projectWorkspace: true, materialRole: 'owner' },
@@ -238,6 +254,32 @@ export default {
   },
   async check(page, ui) {
     const definition = this.cases[ui.case];
+    if (ui.case === 'project-chat-input') {
+      const composer = page.locator('textarea');
+      assert.equal(await composer.getAttribute('placeholder'), await ui.t('bots.groupChat.composer.projectPlaceholder'));
+      await composer.fill('@');
+      const choices = page.getByRole('listbox', { name: await ui.t('bots.groupChat.mention.label') });
+      await choices.getByRole('option', { name: 'Ada' }).waitFor();
+      assert.equal(await choices.getByRole('option', { name: 'Aster' }).count(), 0);
+      await ui.capture('human-mentions');
+      return;
+    }
+    if (ui.case === 'project-companion-settings' || ui.case === 'project-companion-access') {
+      const drawer = page.getByRole('dialog');
+      const label = key => ui.t(`bots.groupChat.server.settings.${key}`);
+      await drawer.getByRole('button', { name: /^Aster(?:\s|$)/ }).click();
+      if (definition.data.projectCompanionReplies) {
+        await drawer.getByRole('radio', { name: await label('accessChatTitle'), exact: false }).waitFor();
+        assert.equal(await drawer.getByRole('radio').count(), 2);
+        assert.equal(await drawer.getByRole('radio', { checked: true }).count(), 1);
+      } else {
+        await drawer.getByText(await label('projectCompanionAccessUnavailable'), { exact: true }).waitFor();
+        assert.equal(await drawer.getByRole('radio').count(), 0);
+      }
+      await drawer.getByRole('button', { name: await label('removeOwn') }).waitFor();
+      await ui.capture('private-companion');
+      return;
+    }
     if (definition.data?.projectWorkspace) {
       const label = key => ui.t(`bots.groupChat.workspace.${key}`);
       const sample = projectSpaceSample(ui.locale);

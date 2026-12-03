@@ -10,7 +10,7 @@
 本文是客户端仓与 auth-server 仓之间的接口契约，描述**已实现**的形态。
 
 - 客户端：本仓，默认走旧的 loopback 链路（端点清单 `authDesktopCallbackUrl` 为空）
-- 服务端：`xindong/cindy-server` 的 `auth-server`
+- 服务端：独立身份服务的 `auth-server`
 
 两端合入后行为不变，填上端点清单字段才切换。
 

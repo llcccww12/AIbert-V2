@@ -446,6 +446,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   let supportsProjectMaterials = false;
   let supportsProjectWorkspace = false;
   let supportsProjectInvitations = false;
+  let supportsProjectCompanionReplies = false;
   /** The group's repository may be on another git host (GitLab, CNB, ...), not only GitHub. */
   let supportsGroupProjectGit = false;
   /** A reply's @ wakes the teammates it names (capability groupTeammateMentions). */
@@ -1140,6 +1141,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       supportsProjectMaterials = me.capabilities?.projectMaterials === 1;
       supportsProjectWorkspace = Boolean(config.privateOrigin && me.capabilities?.projectWorkspace === 1);
       supportsProjectInvitations = Boolean(config.privateOrigin && me.capabilities?.projectInvitations === 1);
+      supportsProjectCompanionReplies = Boolean(config.privateOrigin && me.capabilities?.projectCompanionReplies === 1);
       supportsGroupProjectGit = supportsGroupProject && (me.capabilities as { groupProjectGit?: number } | undefined)?.groupProjectGit === 1;
       supportsTeammateMentions = (me.capabilities as { groupTeammateMentions?: number } | undefined)?.groupTeammateMentions === 1;
       assistantActorId = groupAssistantId(me);
@@ -2512,6 +2514,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       ...(!direct && supportsProjectMaterials ? { supportsProjectMaterials: true } : {}),
       ...(!direct && supportsProjectWorkspace ? { supportsProjectWorkspace: true } : {}),
       ...(!direct && supportsProjectInvitations ? { supportsProjectInvitations: true } : {}),
+      ...(!direct && supportsProjectCompanionReplies ? { supportsProjectCompanionReplies: true } : {}),
       ...(!direct && config.privateOrigin ? { projectChatTextOnly: true } : {}),
       ...(!direct && supportsGroupProject ? { supportsGroupProject: true, project: readGroupRepository(s.room.project), ...(supportsGroupProjectGit ? { supportsGroupProjectGit: true } : {}) } : {}),
       // Only servers that tell a 分工 from a queue (kind) can hand one on by itself.
@@ -2704,12 +2707,12 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   const availabilityResponse = z.object({ items: z.array(z.object({ botId: id, pending: z.boolean(), enabled: z.boolean() })).max(128) });
   const workPolling = createChatWorkPolling<Execution>({
     current, gate: workGate, errorInfo: workError,
-    actors: () => [
+    actors: () => canRunGroupWork() ? [
       ...(localProfilesRead === localProfilesRevision ? actors.filter(actor => claimable(actor) && !disabledUntilRead.has(actor.id)).map(actor => actor.id) : []),
       // The group's Cindy: the server hands this computer only its own account's requests to it, and
       // naming it in the availability probe is how this computer says it can take them.
       ...(boundAssistantDevice && assistantActorId && selfId ? [assistantActorId] : []),
-    ].map(executionCore.workStatus),
+    ].map(executionCore.workStatus) : [],
     canProbe: () => workAvailability,
     longIdle: () => workNotifications && connected,
     probe: async ids => {
@@ -2736,8 +2739,9 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       deps.log?.warn('Chat work polling failed', { phase, ...chatErrorDiagnostic(error) });
     },
   });
+  function canRunGroupWork() { return !config.privateOrigin || supportsProjectCompanionReplies; }
   function triggerClaim(botIds?: string[], reason?: string) {
-    if (config.privateOrigin) return;
+    if (!canRunGroupWork()) return;
     if (reason === 'reconnect') workPolling.reset();
     else workPolling.wake(botIds);
   }
@@ -2745,7 +2749,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     if (!current()) return;
     // Metadata refresh, discovery, and actor actions have separate lifetimes.
     // A long room scan or an unavailable /me cannot hold another actor's reply.
-    if (!config.privateOrigin) {
+    if (canRunGroupWork()) {
       workPolling.tick();
       executionCore.retrySettlements();
     }
@@ -2754,7 +2758,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     void register('background').then(() => {
       beginUpgrade();
       if (!socket) connect();
-      if (!config.privateOrigin) workPolling.tick();
+      if (canRunGroupWork()) workPolling.tick();
     }).catch(() => undefined).finally(() => { polling = false; });
   }, 2000);
   const heartbeat = setInterval(executionCore.heartbeat, 15000);

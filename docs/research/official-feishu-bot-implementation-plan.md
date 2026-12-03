@@ -1,7 +1,7 @@
 # 官方飞书 / Lark 机器人：实现计划
 
 > 状态：计划稿，待评审（2026-11-04 已确认：新建独立服务、只在海外部署一套、机器人单独配置应用）。产品体验以 [`official-feishu-bot-experience.html`](official-feishu-bot-experience.html)
-> 第三版为准。基线：客户端 `makecindy/cindy` main `06d8d7d6c7`，服务端 `xindong/cindy-server` main `85dafefb8`。
+> 第三版为准。原客户端主干基线为 `06d8d7d6c7`，独立服务端主干基线为 `85dafefb8`。
 
 ## 1. 背景与目标
 
@@ -14,7 +14,7 @@
 ## 2. 总体架构
 
 ```text
-飞书 / Lark ──(每个已启用应用一条长连接)──▶ feishu-hook-server（新，cindy-server 仓）
+飞书 / Lark ──(每个已启用应用一条长连接)──▶ feishu-hook-server（新，独立服务端仓库）
                                            │  多应用注册表：组织应用（库）+ 全局应用（后续，env）
                                            │  绑定 / 话题与私聊 lane / 任务队列 / 卡片渲染 / 管理 API
                                            ▼
@@ -86,7 +86,7 @@
 
 依赖顺序：**协议 → 服务端与客户端并行（都默认关闭）→ 组织后台 → 部署与开放**。每个 PR 都能单独上线和回滚。
 
-### 4.1 服务端（cindy-server）
+### 4.1 独立服务端
 
 | PR | 内容 | 主要文件 |
 |---|---|---|

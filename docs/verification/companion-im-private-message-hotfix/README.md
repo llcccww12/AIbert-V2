@@ -94,13 +94,13 @@ Telegram 现有大文件超过单文件建议预算；新用例没有新增真�
 ## 补充：公用飞书应用的两个已授权用户
 
 2026-11-11 按 review 中提出的 A / B 场景补测。客户端产品实现仍为 `92d2ce114f`，
-仅新增回归测试与本文说明；服务端测试冻结在 `xindong/cindy-server` 的
+仅新增回归测试与本文说明。服务端测试基线为独立服务端提交
 `b6539e62acd1b021a90c6eb4e06fe5a6e0fee4e9`，未修改或发布服务端代码。
 
 这里区分两条实际入口：
 
 - 官方公用应用：服务端按 `appId + senderOpenId` 查各自关联，再经官方 hook 派发。
-  [服务端入口](https://github.com/xindong/cindy-server/blob/b6539e62acd1b021a90c6eb4e06fe5a6e0fee4e9/feishu-hook-server/src/feishu/controller.ts#L2069)
+  `feishu-hook-server/src/feishu/controller.ts:2069`
   与本 PR 修改的自建 bot `wsClient` 私聊门禁不同。
 - 自建机器人接入伙伴：同一连接只认绑定的主人。B 仅获准使用飞书应用，仍不等于获得
   A 伙伴的私聊访问权；原先多人可私聊同一伙伴的用法会被本热修关闭，群 @ 准入保留。

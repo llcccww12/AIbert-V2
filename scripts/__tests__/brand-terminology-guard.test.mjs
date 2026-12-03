@@ -112,6 +112,7 @@ test('source audit reports retained references and rejects private deployment fi
   git('init', '-q');
   write('NOTICE', 'Cindy\n');
   write('apps/host/package.json', JSON.stringify({ bin: { 'aibert-host': 'index.js', 'cindy-host': 'index.js' } }));
+  write('docs/dev-rules/group-wire-format.md', '兼容旧历史中的 `cindy.membership` 卡片。\n');
   git('add', '--', 'NOTICE', 'apps/host/package.json');
   const clean = audit();
   assert.equal(clean.status, 0, clean.stderr);
@@ -121,6 +122,16 @@ test('source audit reports retained references and rejects private deployment fi
 
   write('config/endpoint.private.json.example', '{"service":"https://old.cindy.app"}\n');
   write('docs/guide.md', 'Usage: `cindy-host serve`\n');
+  // The old check stripped Markdown links and skipped their fenced setup commands.
+  write('docs/dev-rules/chat-server-local-test.md', [
+    '旧服务见 [仓库](https://github.com/xindong/cindy-server)。',
+    '```sh',
+    'pnpm dev:local --cindy-auth',
+    '```',
+    '```json',
+    '{"baseUrl":"http://127.0.0.1:3018","auth":"cindy"}',
+    '```',
+  ].join('\n'));
   write('apps/desktop/src/main/updateService.ts', 'const state = { reason: "Restart Cindy." };\n');
   write('aibert-platform/deploy/relay.Dockerfile', 'RUN pnpm --filter @cindy/relay build\n');
   const blocked = audit();
@@ -129,6 +140,9 @@ test('source audit reports retained references and rejects private deployment fi
     { file: 'aibert-platform/deploy/relay.Dockerfile', line: 1, rule: 'old-workspace-filter-in-deployment' },
     { file: 'apps/desktop/src/main/updateService.ts', line: 1, rule: 'old-brand-in-desktop-update-copy' },
     { file: 'config/endpoint.private.json.example', line: 1, rule: 'old-service-in-private-deployment' },
+    { file: 'docs/dev-rules/chat-server-local-test.md', line: 1, rule: 'old-server-reference-in-guide' },
+    { file: 'docs/dev-rules/chat-server-local-test.md', line: 3, rule: 'old-server-reference-in-guide' },
+    { file: 'docs/dev-rules/chat-server-local-test.md', line: 6, rule: 'old-server-reference-in-guide' },
     { file: 'docs/guide.md', line: 1, rule: 'old-command-in-usage' },
   ]);
   assert.doesNotMatch(blocked.stdout, /https:\/\//);

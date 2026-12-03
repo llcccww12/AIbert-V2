@@ -1,7 +1,7 @@
 # 群聊轮流发言：客户端跳过入口验收
 
 日期：2026-11-04。基于 `main@2c380c9ac88514fda46139bdae2b3c66aeac9818`。
-服务端配套：[xindong/cindy-server#1239](https://github.com/xindong/cindy-server/pull/1239)。
+配套变更见原服务端 PR #1239。
 
 ## 范围与行为
 

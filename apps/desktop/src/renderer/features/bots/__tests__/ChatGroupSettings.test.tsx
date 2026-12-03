@@ -471,6 +471,31 @@ it('lets an ordinary member withdraw their own companion, keeping failed removal
   expect(mocks.manage).toHaveBeenLastCalledWith({ groupId: 'room', action: { type: 'member', actorId: 'bot', action: 'remove' } });
 });
 
+// Unit: the private server has no grant endpoint. Its companion page should offer
+// removal and explain the limit without rendering radios that submit a grant.
+it('shows the private group limitation on the owned companion page', () => {
+  renderAt({ ...group(true), projectChatTextOnly: true }, 'companion:bot');
+  expect(screen.getByText(key('projectCompanionAccessUnavailable'))).toBeTruthy();
+  expect(screen.queryByRole('radiogroup')).toBeNull();
+  expect(row(key('removeOwn'))).toBeTruthy();
+  expect(mocks.manage).not.toHaveBeenCalled();
+});
+
+// Unit: the real settings page uses the shared grant controls for a private
+// companion, without advertising the separate tool and personal-data grant.
+it('lets a private companion owner enable group conversation', async () => {
+  const data = { ...group(true), projectChatTextOnly: true, supportsProjectCompanionReplies: true };
+  data.members[1]!.guestAccess = 'none';
+  renderAt(data, 'companion:bot');
+  const radios = screen.getAllByRole('radio');
+  expect(radios).toHaveLength(2);
+  expect(radios[0]!.getAttribute('aria-checked')).toBe('true');
+  fireEvent.click(radios[1]!);
+  await waitFor(() => expect(mocks.manage).toHaveBeenCalledWith({
+    groupId: 'room', action: { type: 'botAccess', actorId: 'bot', access: 'chat', expectedRevision: 1 },
+  }));
+});
+
 it('lets a companion owner manage a group owned by their companion', async () => {
   const view = renderAt(group(true), 'companion:bot');
   const radios = screen.getAllByRole('radio') as HTMLButtonElement[];
@@ -487,6 +512,23 @@ it('lets a companion owner manage a group owned by their companion', async () =>
 // Unit: the real settings UI previously offered every non-owner as a recipient.
 // Human-owner rule (2026-10-28): a bot member must have no transfer action;
 // a human member must still be transferable through the confirmation and IPC.
+// Unit: the private server permits removal but exposes no nickname, role, or
+// transfer mutation. The real drawer should leave removal available to the owner.
+it('offers member removal without unsupported profile, role, or transfer controls in a private group', async () => {
+  const value = { ...group(true), projectChatTextOnly: true };
+  value.members[0]!.role = 'owner';
+  value.members[1]!.role = 'member';
+  value.members.push({ ...value.members[0]!, actorId: 'peer', botId: 'peer', name: 'Peer', isSelf: false, isOwned: false, role: 'member' });
+  renderAt(value, 'profile');
+  expect(screen.queryByRole('textbox', { name: key('nickname') })).toBeNull();
+  fireEvent.click(screen.getByRole('tab', { name: /bots\.groupChat\.settings\.members/ }));
+  openMenu(screen.getByRole('button', { name: 'Peer' }));
+  const menu = await screen.findByRole('menu');
+  expect(within(menu).queryByRole('menuitem', { name: key('makeAdmin') })).toBeNull();
+  expect(within(menu).queryByRole('menuitem', { name: key('transfer') })).toBeNull();
+  expect(within(menu).getByRole('menuitem', { name: 'bots.groupChat.settings.remove' })).toBeTruthy();
+});
+
 it('offers ownership transfer only to human members', async () => {
   const value = group(true);
   value.members[0]!.role = 'owner';

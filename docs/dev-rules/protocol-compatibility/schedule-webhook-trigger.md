@@ -32,7 +32,7 @@ REST 的地址保存请求新增必填 `format`，密钥改为客户端生成或
 
 接收改走 webhook-server 后，端点清单纯增可选字段 `webhookApiBaseUrl`，不 bump schemaVersion：老客户端忽略，
 缺失或留空时隐藏入口，也是灰度开关；该字段按区域锁定，不进 `CROSS_REGION_ENDPOINT_KEYS`。REST、长连接帧和
-关闭码的合同正本是 cindy-server 的 `docs/webhook-server.md`，双方忽略不认识的帧 `type`。同账号 invoke 新增只读的
+关闭码以独立服务端的 `docs/webhook-server.md` 为准。双方忽略不认识的帧 `type`。同账号 invoke 新增只读的
 `maker:schedule:webhook-receiver`；`webhook-status` 的返回增加 `receiver`、`connected`、`problem`、`quotaLimit`、
 `quotaResetAt`。长连接新增 `quota` 帧，只在接收次数用完时出现，没有恢复帧，客户端按 `resetAt` 自行解除。功能尚未发布，
 没有存量客户端。服务端先部署并验证，再把清单字段填上。

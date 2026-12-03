@@ -20,7 +20,7 @@ mkdir -p artifacts
 node scripts/check-source-brand.mjs --json > artifacts/source-brand-audit.json
 ```
 
-JSON 报告列出旧名命中的文件与行号。文件范围和引用类型用于定位，保留依据以本清单为准。扫描范围是工作树中的源码，Git 历史和已忽略的本地环境或构建产物有各自的交付范围。
+JSON 报告列出旧名命中的文件与行号。扫描会检查维护中的 Markdown 文档，包括链接地址、行内代码和围栏代码块中的旧服务端仓库及启动配置。企业群的操作入口为[本仓的私有部署联调](dev-rules/chat-server-local-test.md#两个隔离账号联调)。保留依据以本清单为准。扫描范围是工作树中的源码，Git 历史和已忽略的本地环境或构建产物有各自的交付范围。
 
 ## 兼容标识
 
@@ -37,6 +37,8 @@ JSON 报告列出旧名命中的文件与行号。文件范围和引用类型用
 | `EXPO_PUBLIC_CINDY_*` 已有的登录、诊断配置别名，及移动发布自动化使用的旧环境变量 | 兼容存量打包机的输入和发布流程。登录、Google、微信及诊断配置可以使用 `EXPO_PUBLIC_AIBERT_*`。 | [移动配置示例](../apps/mobile/.env.example) · [配置读取](../apps/mobile/src/config/env.ts) |
 | `CINDY_XAI_ACCESS_TOKEN` | 旧部署的环境变量别名。模型目录工具优先读取 `AIBERT_XAI_ACCESS_TOKEN`，目录基准通过 `--catalog FILE` 显式提供。 | [模型目录工具](../tools/model-catalog/sync-xai.mts) |
 | `x-cindy-*` 请求头、`cindy-host` 状态响应值、`cindySkillHubApiBaseUrl` 等既有字段 | 客户端、运行网关和 Host 使用的接口约定。私有地址由部署方填写。 | [跨端兼容规则](dev-rules/protocol-compatibility.md) · [端点格式](../packages/maker-shared/src/clientEndpointSchema.ts) |
+| 群聊消息卡片 `cindy.membership`、`cindy.quote`、`cindy.work-record` | 协议中的卡片命名空间用于读取服务器历史和既有客户端回写。保留标识可以继续渲染入群提示、引用、任务定位。 | [桌面群聊投影](../apps/desktop/src/main/maker-ipc/chatServerGroupCore.ts) · [协议类型](../packages/maker-shared/src/botGroupChat.ts) · [任务定位卡](../packages/maker-shared/src/botGroupProcess.ts) |
+| `chat-server-dev.json` 中 `auth` 字段的 `cindy` 枚举值 | 旧的独立群聊联调配置。桌面仅在未打包、启用隔离配置且地址为指定回环地址时读取。企业私有群聊使用账号绑定的后台地址。 | [桌面群聊端点选择](../apps/desktop/src/main/maker-ipc/chatServer.ts) |
 | 浏览器调试协议的 `Cindy.begin` 等消息、`cindy.remote.identity.*` 钥匙串标识、`cindy.remote-desktop.offer.v1` | 已发布浏览器运行时的消息名、既有远程设备密钥和经过签名的协议标识固定。 | [浏览器运行时](../packages/browser-control-runtime/) · [远程凭据](../packages/remote-credentials-native/) · [跨端兼容规则](dev-rules/protocol-compatibility.md) |
 | `com.xd.cindy*` 应用 ID、旧资料目录及更新器名称 | 保持已发布构建的安装身份、旧进程识别和存量更新链路。私有构建以 AIbert 身份分发。 | [身份配置](../packages/maker-shared/src/brandIdentity.ts) · [桌面更新器](dev-rules/desktop-updater.md) |
 | `cindy-linux-v1`、`.cindy-user-install`、旧可执行文件与 DEB 路径 | 旧 Linux 托管安装脚本用这些值校验已安装的产品和升级包。私有版 `.deb` 沿用各自的发行流程。 | [旧 Linux 安装兼容](linux.md) |

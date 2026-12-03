@@ -206,6 +206,7 @@ export function BotGroupComposer({
   allowMentionAll = true,
   allowMentionAllBots = false,
   textOnly = false,
+  projectCompanionReplies = false,
   attachments: attachmentState = NO_ATTACHMENTS,
   attachmentScope = '',
   dragOver = false,
@@ -239,6 +240,7 @@ export function BotGroupComposer({
   allowMentionAll?: boolean;
   allowMentionAllBots?: boolean;
   textOnly?: boolean;
+  projectCompanionReplies?: boolean;
   attachments?: BotGroupComposerAttachments;
   /** Scope for writing annotated images before send (see botGroupAttachmentScope). */
   attachmentScope?: string;
@@ -332,6 +334,8 @@ export function BotGroupComposer({
     conversationKind,
     textareaRef,
     allLabels: thread ? threadAllLabels : undefined,
+    humanMentionsOnly: textOnly && !projectCompanionReplies,
+    projectCompanionReplies,
     allowMentionAll,
     allowMentionAllBots,
   });
@@ -730,7 +734,7 @@ export function BotGroupComposer({
           ? t(planState.talk ? 'bots.groupChat.composer.placeholderQueueRunning' : 'bots.groupChat.composer.placeholderPlanRunning', { name: planState.botName })
           : planState?.kind === 'waiting' && planState.stepDone && planState.botName
             ? t('bots.groupChat.composer.placeholderPlanWaiting', { name: planState.botName })
-            : t('bots.groupChat.composer.placeholder');
+            : t(textOnly && !projectCompanionReplies ? 'bots.groupChat.composer.projectPlaceholder' : 'bots.groupChat.composer.placeholder');
 
   const noop = () => undefined;
 

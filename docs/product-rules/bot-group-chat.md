@@ -931,7 +931,7 @@ Android 保留现有键盘避让和接受期间禁止关闭的面板，无原生
   声明 `supportsAssistantManagement` 的电脑可改，旧电脑只读。手机上「来自群」的消息标签暂按既有的任务来源显示。手机不能运行它：只有手机在线
   的人问它，会得到上面那句提示。
 
-**协议**（服务端正本见 cindy-server `docs/chat-server.md`「群助手」）：`GET /me` 的 `capabilities.groupAssistant: 1` 与
+**协议**（独立服务端 `docs/chat-server.md` 的群助手合同）：`GET /me` 的 `capabilities.groupAssistant: 1` 与
 `groupAssistantActorId`；`room.assistant`（缺省为开），`PATCH /conversations/:roomId` 可选 `assistant`（manage 权限）；成员列表里它是
 `kind: 'bot'`、`assistant: true`。执行的 `bot_id = groupAssistantActorId`、`requester_id` 是真人，只有 requester 自己账号的执行器能
 领取、续租和结算。Desktop 带 `X-Chat-Actor: groupAssistantActorId` 领取与结算，并以它的身份发、改任务卡与卡片话题里的消息、上传
@@ -1274,7 +1274,7 @@ Desktop 群聊与话题之间的分隔线支持左右拖拽和方向键调宽；
   - **关注开关**：话题面板右上角「关注」，默认关；打开后显示「已关注」，这个话题的新回复会进群聊右下角的提示。
     点下即切换显示（Desktop 与手机），保存在后台按顺序进行、以最后一次为准，失败退回已保存的状态。
     在话题里回复、被 @ 都不会自动关注（Chris：「以免回了一个就关注了，一直通知」），服务端同时去掉了自动关注并清空历史自动关注
-    （cindy-server#1003）。关注状态存在服务器（`POST /conversations/:id/read` 的 `following`，重述原已读位置，不改变已读），
+    （原服务端 PR #1003）。关注状态存在服务器（`POST /conversations/:id/read` 的 `following`，重述原已读位置，不改变已读），
     多台电脑一致；服务器不保存已读状态时不显示开关。系统通知沿用关注与静音状态，见下节。
   - **话题未读分割线**：打开时记下原来的已读位置，在它之后第一条别人的回复前显示蓝色 `NEW`，标签左对齐，右侧接一条细线；
     新回复就是从第一条开始时不画。分隔线在面板开着期间不随已读移动。
@@ -1392,7 +1392,7 @@ Desktop 群聊与话题之间的分隔线支持左右拖拽和方向键调宽；
 ## 11. 聊天本地数据与同步优化（2026-10-26）
 
 > 状态：首批降耗与消息投影已合并主干；本节描述实现边界，部署版本需单独核验。后续 inbox、显式私聊镜像修订仍是设计目标，不能将整节视为全部上线。
-> SGP 观测、服务器实际表结构与降耗计划维护在服务端仓现有 [Chat Server 合同](https://github.com/xindong/cindy-server/blob/main/docs/chat-server.md)，不在客户端重复维护完整运维记录。
+> SGP 观测、服务器实际表结构与降耗计划由独立服务端的 `docs/chat-server.md` 合同维护，不在客户端重复维护完整运维记录。
 
 实现核对入口：[chatServer.ts](../../apps/desktop/src/main/maker-ipc/chatServer.ts)、[BotGroupChatView.tsx](../../apps/desktop/src/renderer/features/bots/BotGroupChatView.tsx)、[手机 Chat 客户端](../../apps/mobile/src/chat/chatServerClient.ts)。原有文档中的本地群分期不能替代当前代码事实。
 

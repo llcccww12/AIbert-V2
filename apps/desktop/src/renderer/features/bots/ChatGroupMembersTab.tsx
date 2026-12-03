@@ -60,13 +60,17 @@ function MemberRow({ member, group, owner, manager, busy, actions }: {
   // Owners manage everyone but themselves; admins manage everyone but the owner.
   const manageable = manager && !assistant && !member.isSelf && !!member.actorId && (owner || member.role !== 'owner');
   // Ownership goes to a person, including yourself when your teammate holds it.
-  const transferable = owner && !!member.actorId && member.actorKind === 'human' && member.role !== 'owner';
-  const menuable = !group.dissolvedAt && (manageable || transferable || (mine && !!member.actorId));
+  const roleEditable = manageable && !group.projectChatTextOnly;
+  const transferable = owner && !group.projectChatTextOnly && !!member.actorId && member.actorKind === 'human' && member.role !== 'owner';
+  const removable = manageable || (mine && !!member.actorId);
+  const menuable = !group.dissolvedAt && (removable || transferable);
   const orgInfo = !bot
     ? (member.departmentPath || member.department || (member.nickname && member.orgName ? member.orgName : null))
     : null;
+  const supportsAccess = !group.projectChatTextOnly || group.supportsProjectCompanionReplies;
+  const accessLabel = paused ? key('paused') : supportsAccess ? ACCESS_LABELS[member.guestAccess ?? 'chat'] : undefined;
   const hint = assistant ? t(key('assistantHint')) : bot
-    ? `${t(key('teammateTag'))} · ${t(paused ? key('paused') : ACCESS_LABELS[member.guestAccess ?? 'chat'])}`
+    ? [t(key('teammateTag')), accessLabel && t(accessLabel)].filter(Boolean).join(' · ')
     : [t(key(member.role ?? 'member')), orgInfo].filter(Boolean).join(' · ');
   // The wrapper carries the card divider: the row inside is always its first child.
   return <div className={SETTINGS_DIVIDER} onContextMenu={menuable ? event => { event.preventDefault(); setOpen(true); } : undefined}>
@@ -81,11 +85,11 @@ function MemberRow({ member, group, owner, manager, busy, actions }: {
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
-          {mine && <DropdownMenuItem onSelect={() => actions.access(member)}>{t(key('accessMenu'))}</DropdownMenuItem>}
-          {manageable && <DropdownMenuItem onSelect={() => actions.role(member)}>{t(key(member.role === 'admin' ? 'removeAdmin' : 'makeAdmin'))}</DropdownMenuItem>}
+          {mine && <DropdownMenuItem onSelect={() => actions.access(member)}>{supportsAccess ? t(key('accessMenu')) : t(key('companionTitle'), { name })}</DropdownMenuItem>}
+          {roleEditable && <DropdownMenuItem onSelect={() => actions.role(member)}>{t(key(member.role === 'admin' ? 'removeAdmin' : 'makeAdmin'))}</DropdownMenuItem>}
           {transferable && <DropdownMenuItem onSelect={() => actions.transfer(member)}>{t(key('transfer'))}</DropdownMenuItem>}
-          {(manageable || (mine && !!member.actorId)) && <>
-            <DropdownMenuSeparator />
+          {removable && <>
+            {(mine || roleEditable || transferable) && <DropdownMenuSeparator />}
             <DropdownMenuItem variant="danger" onSelect={() => actions.remove(member)}>{t(shared('remove'))}</DropdownMenuItem>
           </>}
         </DropdownMenuContent>

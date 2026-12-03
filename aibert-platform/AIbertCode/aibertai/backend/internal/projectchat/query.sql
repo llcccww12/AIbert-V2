@@ -44,11 +44,12 @@ SELECT sqlc.arg(group_id)::uuid, id FROM project_chat_actors
 WHERE id = sqlc.arg(actor_id)::uuid AND owner_id = sqlc.arg(owner_id)::uuid;
 
 -- name: ListGroupMembers :many
-SELECT u.id, 'human'::text AS kind, u.name, m.role, u.id::text AS owner_actor_id, ''::text AS owner_name
+SELECT u.id, 'human'::text AS kind, u.name, m.role, u.id::text AS owner_actor_id, ''::text AS owner_name,
+       'none'::text AS guest_access, 1::integer AS access_revision
 FROM project_chat_members m JOIN users u ON u.id = m.user_id
 WHERE m.group_id = $1 AND u.status = 'active' AND u.deleted_at IS NULL
 UNION ALL
-SELECT a.id, 'bot'::text, a.name, 'member'::text, u.id::text, u.name
+SELECT a.id, 'bot'::text, a.name, 'member'::text, u.id::text, u.name, ga.guest_access, ga.access_revision
 FROM project_chat_group_actors ga
 JOIN project_chat_actors a ON a.id = ga.actor_id
 JOIN users u ON u.id = a.owner_id
@@ -143,8 +144,8 @@ SELECT read_seq FROM project_chat_members WHERE group_id = $1 AND user_id = $2;
 SELECT id FROM project_chat_messages WHERE group_id = $1 AND author_id = $2 AND operation_id = $3;
 
 -- name: CreateMessage :one
-INSERT INTO project_chat_messages (group_id, author_id, author_name, operation_id, seq, content, mentions, thread_root_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id;
+INSERT INTO project_chat_messages (group_id, author_id, author_name, operation_id, seq, content, mentions, thread_root_id, bot_author_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id;
 
 -- name: SetGroupHead :exec
 UPDATE project_chat_groups SET head = $2, updated_at = now() WHERE id = $1;
@@ -188,3 +189,69 @@ WHERE m.user_id = sqlc.arg(user_id) AND m.group_id::text = ANY(sqlc.arg(group_id
 -- name: ActorMembershipDigest :one
 SELECT md5(coalesce(string_agg(group_id::text, ',' ORDER BY group_id), ''))::text
 FROM project_chat_members WHERE user_id = $1;
+
+-- name: SetBotAccess :execrows
+UPDATE project_chat_group_actors
+SET guest_access = sqlc.arg(access), access_revision = access_revision + 1
+WHERE group_id = sqlc.arg(group_id) AND actor_id = sqlc.arg(bot_id) AND access_revision = sqlc.arg(revision);
+
+-- name: CancelGroupExecutions :exec
+UPDATE project_chat_executions SET status = 'cancelled', updated_at = now()
+WHERE group_id = sqlc.arg(group_id) AND status IN ('queued', 'running')
+AND (sqlc.narg(bot_id)::uuid IS NULL OR bot_id = sqlc.narg(bot_id)::uuid);
+
+-- name: QueueMentionedExecutions :exec
+INSERT INTO project_chat_executions (group_id, source_message_id, bot_id, requester_id, context_seq, access_revision)
+SELECT ga.group_id, sqlc.arg(message_id)::uuid, ga.actor_id, sqlc.arg(requester_id)::uuid, sqlc.arg(context_seq)::bigint, ga.access_revision
+FROM project_chat_group_actors ga
+JOIN project_chat_actors a ON a.id = ga.actor_id
+JOIN project_chat_members owner ON owner.group_id = ga.group_id AND owner.user_id = a.owner_id
+JOIN users u ON u.id = a.owner_id AND u.status = 'active' AND u.deleted_at IS NULL
+WHERE ga.group_id = sqlc.arg(group_id)::uuid AND ga.actor_id = ANY(sqlc.arg(mentions)::uuid[])
+AND (a.owner_id = sqlc.arg(requester_id)::uuid OR ga.guest_access = 'chat');
+
+-- name: ExecutionAvailability :many
+SELECT a.id, EXISTS (
+    SELECT FROM project_chat_executions e JOIN project_chat_execution_authority auth ON auth.id = e.id
+    WHERE e.bot_id = a.id AND e.status = 'queued' AND e.deadline > now()
+) AS pending
+FROM project_chat_actors a WHERE a.owner_id = sqlc.arg(owner_id) AND a.id = ANY(sqlc.arg(bot_ids)::uuid[]);
+
+-- name: FindExecutionToClaim :one
+SELECT sqlc.embed(e) FROM project_chat_executions e
+WHERE e.bot_id = sqlc.arg(bot_id)
+AND (e.claim_operation = sqlc.arg(operation_id)::text OR (
+    e.status = 'queued' AND e.deadline > now()
+    AND (sqlc.narg(execution_id)::uuid IS NULL OR e.id = sqlc.narg(execution_id)::uuid)
+    AND EXISTS (SELECT FROM project_chat_execution_authority auth WHERE auth.id = e.id AND auth.owner_id = sqlc.arg(owner_id))
+))
+ORDER BY (e.claim_operation IS NOT DISTINCT FROM sqlc.arg(operation_id)::text) DESC, e.deadline, e.id LIMIT 1;
+
+-- name: ClaimExecution :one
+UPDATE project_chat_executions e
+SET status = 'running', claim_operation = sqlc.arg(operation_id), executor_id = sqlc.arg(executor_id),
+    executor_grant_id = sqlc.arg(grant_id), deadline = statement_timestamp() + interval '60 seconds', updated_at = now()
+WHERE e.id = sqlc.arg(id) AND e.status = 'queued' AND e.deadline > statement_timestamp()
+AND EXISTS (SELECT FROM project_chat_execution_authority auth WHERE auth.id = e.id AND auth.owner_id = sqlc.arg(owner_id))
+RETURNING e.*;
+
+-- name: GetExecution :one
+SELECT sqlc.embed(e), a.owner_id, a.name AS bot_name,
+       EXISTS (SELECT FROM project_chat_execution_authority auth WHERE auth.id = e.id) AS authorized,
+       (e.deadline <= statement_timestamp()) AS expired
+FROM project_chat_executions e JOIN project_chat_actors a ON a.id = e.bot_id
+WHERE e.group_id = $1 AND e.id = $2;
+
+-- name: RenewExecution :execrows
+UPDATE project_chat_executions SET deadline = statement_timestamp() + interval '60 seconds'
+WHERE id = $1 AND deadline > statement_timestamp();
+
+-- name: SettleExecution :exec
+UPDATE project_chat_executions SET status = $2, terminal_operation = $3, updated_at = now() WHERE id = $1;
+
+-- name: ListExecutions :many
+SELECT sqlc.embed(e), (e.deadline <= now()) AS expired
+FROM project_chat_executions e WHERE e.group_id = sqlc.arg(group_id)
+AND (NOT sqlc.arg(failures_only)::boolean OR e.status = 'failed' OR (e.status IN ('queued', 'running') AND e.deadline <= now()))
+AND (cardinality(sqlc.arg(source_ids)::uuid[]) = 0 OR e.source_message_id = ANY(sqlc.arg(source_ids)::uuid[]))
+ORDER BY e.context_seq DESC, e.id LIMIT 500;

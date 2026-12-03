@@ -8,6 +8,24 @@ import (
 	"time"
 )
 
+type ProjectChatExecution struct {
+	ID                string
+	GroupID           string
+	SourceMessageID   string
+	BotID             string
+	RequesterID       string
+	ContextSeq        int64
+	AccessRevision    int32
+	Status            string
+	ClaimOperation    *string
+	ExecutorID        *string
+	ExecutorGrantID   *string
+	TerminalOperation *string
+	Deadline          time.Time
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+}
+
 type ProjectChatGroup struct {
 	ID           string
 	OwnerID      string
@@ -35,4 +53,5 @@ type ProjectChatMessage struct {
 	Mentions     []string
 	ThreadRootID *string
 	CreatedAt    time.Time
+	BotAuthorID  *string
 }

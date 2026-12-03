@@ -109,6 +109,68 @@ func (q *Queries) BumpGroupRevision(ctx context.Context, id string) error {
 	return err
 }
 
+const cancelGroupExecutions = `-- name: CancelGroupExecutions :exec
+UPDATE project_chat_executions SET status = 'cancelled', updated_at = now()
+WHERE group_id = $1 AND status IN ('queued', 'running')
+AND ($2::uuid IS NULL OR bot_id = $2::uuid)
+`
+
+type CancelGroupExecutionsParams struct {
+	GroupID string
+	BotID   *string
+}
+
+func (q *Queries) CancelGroupExecutions(ctx context.Context, arg CancelGroupExecutionsParams) error {
+	_, err := q.db.Exec(ctx, cancelGroupExecutions, arg.GroupID, arg.BotID)
+	return err
+}
+
+const claimExecution = `-- name: ClaimExecution :one
+UPDATE project_chat_executions e
+SET status = 'running', claim_operation = $1, executor_id = $2,
+    executor_grant_id = $3, deadline = statement_timestamp() + interval '60 seconds', updated_at = now()
+WHERE e.id = $4 AND e.status = 'queued' AND e.deadline > statement_timestamp()
+AND EXISTS (SELECT FROM project_chat_execution_authority auth WHERE auth.id = e.id AND auth.owner_id = $5)
+RETURNING e.id, e.group_id, e.source_message_id, e.bot_id, e.requester_id, e.context_seq, e.access_revision, e.status, e.claim_operation, e.executor_id, e.executor_grant_id, e.terminal_operation, e.deadline, e.created_at, e.updated_at
+`
+
+type ClaimExecutionParams struct {
+	OperationID *string
+	ExecutorID  *string
+	GrantID     *string
+	ID          string
+	OwnerID     string
+}
+
+func (q *Queries) ClaimExecution(ctx context.Context, arg ClaimExecutionParams) (ProjectChatExecution, error) {
+	row := q.db.QueryRow(ctx, claimExecution,
+		arg.OperationID,
+		arg.ExecutorID,
+		arg.GrantID,
+		arg.ID,
+		arg.OwnerID,
+	)
+	var i ProjectChatExecution
+	err := row.Scan(
+		&i.ID,
+		&i.GroupID,
+		&i.SourceMessageID,
+		&i.BotID,
+		&i.RequesterID,
+		&i.ContextSeq,
+		&i.AccessRevision,
+		&i.Status,
+		&i.ClaimOperation,
+		&i.ExecutorID,
+		&i.ExecutorGrantID,
+		&i.TerminalOperation,
+		&i.Deadline,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const createGroup = `-- name: CreateGroup :one
 INSERT INTO project_chat_groups (owner_id, operation_id, name) VALUES ($1, $2, $3)
 ON CONFLICT (owner_id, operation_id) DO NOTHING
@@ -160,8 +222,8 @@ func (q *Queries) CreateInvite(ctx context.Context, arg CreateInviteParams) (Cre
 }
 
 const createMessage = `-- name: CreateMessage :one
-INSERT INTO project_chat_messages (group_id, author_id, author_name, operation_id, seq, content, mentions, thread_root_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id
+INSERT INTO project_chat_messages (group_id, author_id, author_name, operation_id, seq, content, mentions, thread_root_id, bot_author_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id
 `
 
 type CreateMessageParams struct {
@@ -173,6 +235,7 @@ type CreateMessageParams struct {
 	Content      []byte
 	Mentions     []string
 	ThreadRootID *string
+	BotAuthorID  *string
 }
 
 func (q *Queries) CreateMessage(ctx context.Context, arg CreateMessageParams) (string, error) {
@@ -185,10 +248,99 @@ func (q *Queries) CreateMessage(ctx context.Context, arg CreateMessageParams) (s
 		arg.Content,
 		arg.Mentions,
 		arg.ThreadRootID,
+		arg.BotAuthorID,
 	)
 	var id string
 	err := row.Scan(&id)
 	return id, err
+}
+
+const executionAvailability = `-- name: ExecutionAvailability :many
+SELECT a.id, EXISTS (
+    SELECT FROM project_chat_executions e JOIN project_chat_execution_authority auth ON auth.id = e.id
+    WHERE e.bot_id = a.id AND e.status = 'queued' AND e.deadline > now()
+) AS pending
+FROM project_chat_actors a WHERE a.owner_id = $1 AND a.id = ANY($2::uuid[])
+`
+
+type ExecutionAvailabilityParams struct {
+	OwnerID string
+	BotIds  []string
+}
+
+type ExecutionAvailabilityRow struct {
+	ID      string
+	Pending bool
+}
+
+func (q *Queries) ExecutionAvailability(ctx context.Context, arg ExecutionAvailabilityParams) ([]ExecutionAvailabilityRow, error) {
+	rows, err := q.db.Query(ctx, executionAvailability, arg.OwnerID, arg.BotIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ExecutionAvailabilityRow{}
+	for rows.Next() {
+		var i ExecutionAvailabilityRow
+		if err := rows.Scan(&i.ID, &i.Pending); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const findExecutionToClaim = `-- name: FindExecutionToClaim :one
+SELECT e.id, e.group_id, e.source_message_id, e.bot_id, e.requester_id, e.context_seq, e.access_revision, e.status, e.claim_operation, e.executor_id, e.executor_grant_id, e.terminal_operation, e.deadline, e.created_at, e.updated_at FROM project_chat_executions e
+WHERE e.bot_id = $1
+AND (e.claim_operation = $2::text OR (
+    e.status = 'queued' AND e.deadline > now()
+    AND ($3::uuid IS NULL OR e.id = $3::uuid)
+    AND EXISTS (SELECT FROM project_chat_execution_authority auth WHERE auth.id = e.id AND auth.owner_id = $4)
+))
+ORDER BY (e.claim_operation IS NOT DISTINCT FROM $2::text) DESC, e.deadline, e.id LIMIT 1
+`
+
+type FindExecutionToClaimParams struct {
+	BotID       string
+	OperationID string
+	ExecutionID *string
+	OwnerID     string
+}
+
+type FindExecutionToClaimRow struct {
+	ProjectChatExecution ProjectChatExecution
+}
+
+func (q *Queries) FindExecutionToClaim(ctx context.Context, arg FindExecutionToClaimParams) (FindExecutionToClaimRow, error) {
+	row := q.db.QueryRow(ctx, findExecutionToClaim,
+		arg.BotID,
+		arg.OperationID,
+		arg.ExecutionID,
+		arg.OwnerID,
+	)
+	var i FindExecutionToClaimRow
+	err := row.Scan(
+		&i.ProjectChatExecution.ID,
+		&i.ProjectChatExecution.GroupID,
+		&i.ProjectChatExecution.SourceMessageID,
+		&i.ProjectChatExecution.BotID,
+		&i.ProjectChatExecution.RequesterID,
+		&i.ProjectChatExecution.ContextSeq,
+		&i.ProjectChatExecution.AccessRevision,
+		&i.ProjectChatExecution.Status,
+		&i.ProjectChatExecution.ClaimOperation,
+		&i.ProjectChatExecution.ExecutorID,
+		&i.ProjectChatExecution.ExecutorGrantID,
+		&i.ProjectChatExecution.TerminalOperation,
+		&i.ProjectChatExecution.Deadline,
+		&i.ProjectChatExecution.CreatedAt,
+		&i.ProjectChatExecution.UpdatedAt,
+	)
+	return i, err
 }
 
 const findGroupByOperation = `-- name: FindGroupByOperation :one
@@ -256,8 +408,56 @@ func (q *Queries) FindMessageByOperation(ctx context.Context, arg FindMessageByO
 	return id, err
 }
 
+const getExecution = `-- name: GetExecution :one
+SELECT e.id, e.group_id, e.source_message_id, e.bot_id, e.requester_id, e.context_seq, e.access_revision, e.status, e.claim_operation, e.executor_id, e.executor_grant_id, e.terminal_operation, e.deadline, e.created_at, e.updated_at, a.owner_id, a.name AS bot_name,
+       EXISTS (SELECT FROM project_chat_execution_authority auth WHERE auth.id = e.id) AS authorized,
+       (e.deadline <= statement_timestamp()) AS expired
+FROM project_chat_executions e JOIN project_chat_actors a ON a.id = e.bot_id
+WHERE e.group_id = $1 AND e.id = $2
+`
+
+type GetExecutionParams struct {
+	GroupID string
+	ID      string
+}
+
+type GetExecutionRow struct {
+	ProjectChatExecution ProjectChatExecution
+	OwnerID              string
+	BotName              string
+	Authorized           bool
+	Expired              bool
+}
+
+func (q *Queries) GetExecution(ctx context.Context, arg GetExecutionParams) (GetExecutionRow, error) {
+	row := q.db.QueryRow(ctx, getExecution, arg.GroupID, arg.ID)
+	var i GetExecutionRow
+	err := row.Scan(
+		&i.ProjectChatExecution.ID,
+		&i.ProjectChatExecution.GroupID,
+		&i.ProjectChatExecution.SourceMessageID,
+		&i.ProjectChatExecution.BotID,
+		&i.ProjectChatExecution.RequesterID,
+		&i.ProjectChatExecution.ContextSeq,
+		&i.ProjectChatExecution.AccessRevision,
+		&i.ProjectChatExecution.Status,
+		&i.ProjectChatExecution.ClaimOperation,
+		&i.ProjectChatExecution.ExecutorID,
+		&i.ProjectChatExecution.ExecutorGrantID,
+		&i.ProjectChatExecution.TerminalOperation,
+		&i.ProjectChatExecution.Deadline,
+		&i.ProjectChatExecution.CreatedAt,
+		&i.ProjectChatExecution.UpdatedAt,
+		&i.OwnerID,
+		&i.BotName,
+		&i.Authorized,
+		&i.Expired,
+	)
+	return i, err
+}
+
 const getMessage = `-- name: GetMessage :one
-SELECT m.id, m.group_id, m.author_id, m.author_name, m.operation_id, m.seq, m.content, m.mentions, m.thread_root_id, m.created_at, (SELECT count(*) FROM project_chat_messages replies
+SELECT m.id, m.group_id, m.author_id, m.author_name, m.operation_id, m.seq, m.content, m.mentions, m.thread_root_id, m.created_at, m.bot_author_id, (SELECT count(*) FROM project_chat_messages replies
                      WHERE replies.group_id = m.group_id AND replies.thread_root_id = m.id)::bigint AS reply_count
 FROM project_chat_messages m WHERE m.group_id = $1 AND m.id = $2
 `
@@ -286,6 +486,7 @@ func (q *Queries) GetMessage(ctx context.Context, arg GetMessageParams) (GetMess
 		&i.ProjectChatMessage.Mentions,
 		&i.ProjectChatMessage.ThreadRootID,
 		&i.ProjectChatMessage.CreatedAt,
+		&i.ProjectChatMessage.BotAuthorID,
 		&i.ReplyCount,
 	)
 	return i, err
@@ -387,6 +588,62 @@ func (q *Queries) ListActors(ctx context.Context, ownerID string) ([]ListActorsR
 	return items, nil
 }
 
+const listExecutions = `-- name: ListExecutions :many
+SELECT e.id, e.group_id, e.source_message_id, e.bot_id, e.requester_id, e.context_seq, e.access_revision, e.status, e.claim_operation, e.executor_id, e.executor_grant_id, e.terminal_operation, e.deadline, e.created_at, e.updated_at, (e.deadline <= now()) AS expired
+FROM project_chat_executions e WHERE e.group_id = $1
+AND (NOT $2::boolean OR e.status = 'failed' OR (e.status IN ('queued', 'running') AND e.deadline <= now()))
+AND (cardinality($3::uuid[]) = 0 OR e.source_message_id = ANY($3::uuid[]))
+ORDER BY e.context_seq DESC, e.id LIMIT 500
+`
+
+type ListExecutionsParams struct {
+	GroupID      string
+	FailuresOnly bool
+	SourceIds    []string
+}
+
+type ListExecutionsRow struct {
+	ProjectChatExecution ProjectChatExecution
+	Expired              bool
+}
+
+func (q *Queries) ListExecutions(ctx context.Context, arg ListExecutionsParams) ([]ListExecutionsRow, error) {
+	rows, err := q.db.Query(ctx, listExecutions, arg.GroupID, arg.FailuresOnly, arg.SourceIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListExecutionsRow{}
+	for rows.Next() {
+		var i ListExecutionsRow
+		if err := rows.Scan(
+			&i.ProjectChatExecution.ID,
+			&i.ProjectChatExecution.GroupID,
+			&i.ProjectChatExecution.SourceMessageID,
+			&i.ProjectChatExecution.BotID,
+			&i.ProjectChatExecution.RequesterID,
+			&i.ProjectChatExecution.ContextSeq,
+			&i.ProjectChatExecution.AccessRevision,
+			&i.ProjectChatExecution.Status,
+			&i.ProjectChatExecution.ClaimOperation,
+			&i.ProjectChatExecution.ExecutorID,
+			&i.ProjectChatExecution.ExecutorGrantID,
+			&i.ProjectChatExecution.TerminalOperation,
+			&i.ProjectChatExecution.Deadline,
+			&i.ProjectChatExecution.CreatedAt,
+			&i.ProjectChatExecution.UpdatedAt,
+			&i.Expired,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listGroupHeads = `-- name: ListGroupHeads :many
 SELECT m.group_id, g.head
 FROM project_chat_members m JOIN project_chat_groups g ON g.id = m.group_id
@@ -424,11 +681,12 @@ func (q *Queries) ListGroupHeads(ctx context.Context, arg ListGroupHeadsParams) 
 }
 
 const listGroupMembers = `-- name: ListGroupMembers :many
-SELECT u.id, 'human'::text AS kind, u.name, m.role, u.id::text AS owner_actor_id, ''::text AS owner_name
+SELECT u.id, 'human'::text AS kind, u.name, m.role, u.id::text AS owner_actor_id, ''::text AS owner_name,
+       'none'::text AS guest_access, 1::integer AS access_revision
 FROM project_chat_members m JOIN users u ON u.id = m.user_id
 WHERE m.group_id = $1 AND u.status = 'active' AND u.deleted_at IS NULL
 UNION ALL
-SELECT a.id, 'bot'::text, a.name, 'member'::text, u.id::text, u.name
+SELECT a.id, 'bot'::text, a.name, 'member'::text, u.id::text, u.name, ga.guest_access, ga.access_revision
 FROM project_chat_group_actors ga
 JOIN project_chat_actors a ON a.id = ga.actor_id
 JOIN users u ON u.id = a.owner_id
@@ -438,12 +696,14 @@ ORDER BY 2 DESC, 3, 1
 `
 
 type ListGroupMembersRow struct {
-	ID           string
-	Kind         string
-	Name         string
-	Role         string
-	OwnerActorID string
-	OwnerName    string
+	ID             string
+	Kind           string
+	Name           string
+	Role           string
+	OwnerActorID   string
+	OwnerName      string
+	GuestAccess    string
+	AccessRevision int32
 }
 
 func (q *Queries) ListGroupMembers(ctx context.Context, groupID string) ([]ListGroupMembersRow, error) {
@@ -462,6 +722,8 @@ func (q *Queries) ListGroupMembers(ctx context.Context, groupID string) ([]ListG
 			&i.Role,
 			&i.OwnerActorID,
 			&i.OwnerName,
+			&i.GuestAccess,
+			&i.AccessRevision,
 		); err != nil {
 			return nil, err
 		}
@@ -576,7 +838,7 @@ func (q *Queries) ListJoinedGroups(ctx context.Context, arg ListJoinedGroupsPara
 }
 
 const listMessageChanges = `-- name: ListMessageChanges :many
-SELECT m.id, m.group_id, m.author_id, m.author_name, m.operation_id, m.seq, m.content, m.mentions, m.thread_root_id, m.created_at, (SELECT count(*) FROM project_chat_messages replies
+SELECT m.id, m.group_id, m.author_id, m.author_name, m.operation_id, m.seq, m.content, m.mentions, m.thread_root_id, m.created_at, m.bot_author_id, (SELECT count(*) FROM project_chat_messages replies
                      WHERE replies.group_id = m.group_id AND replies.thread_root_id = m.id)::bigint AS reply_count
 FROM project_chat_messages m
 WHERE m.group_id = $1 AND m.seq > $2
@@ -614,6 +876,7 @@ func (q *Queries) ListMessageChanges(ctx context.Context, arg ListMessageChanges
 			&i.ProjectChatMessage.Mentions,
 			&i.ProjectChatMessage.ThreadRootID,
 			&i.ProjectChatMessage.CreatedAt,
+			&i.ProjectChatMessage.BotAuthorID,
 			&i.ReplyCount,
 		); err != nil {
 			return nil, err
@@ -627,7 +890,7 @@ func (q *Queries) ListMessageChanges(ctx context.Context, arg ListMessageChanges
 }
 
 const listMessages = `-- name: ListMessages :many
-SELECT m.id, m.group_id, m.author_id, m.author_name, m.operation_id, m.seq, m.content, m.mentions, m.thread_root_id, m.created_at, (SELECT count(*) FROM project_chat_messages replies
+SELECT m.id, m.group_id, m.author_id, m.author_name, m.operation_id, m.seq, m.content, m.mentions, m.thread_root_id, m.created_at, m.bot_author_id, (SELECT count(*) FROM project_chat_messages replies
                      WHERE replies.group_id = m.group_id AND replies.thread_root_id = m.id)::bigint AS reply_count
 FROM project_chat_messages m
 WHERE m.group_id = $1
@@ -684,6 +947,7 @@ func (q *Queries) ListMessages(ctx context.Context, arg ListMessagesParams) ([]L
 			&i.ProjectChatMessage.Mentions,
 			&i.ProjectChatMessage.ThreadRootID,
 			&i.ProjectChatMessage.CreatedAt,
+			&i.ProjectChatMessage.BotAuthorID,
 			&i.ReplyCount,
 		); err != nil {
 			return nil, err
@@ -742,6 +1006,36 @@ func (q *Queries) MarkRead(ctx context.Context, arg MarkReadParams) (int64, erro
 	var read_seq int64
 	err := row.Scan(&read_seq)
 	return read_seq, err
+}
+
+const queueMentionedExecutions = `-- name: QueueMentionedExecutions :exec
+INSERT INTO project_chat_executions (group_id, source_message_id, bot_id, requester_id, context_seq, access_revision)
+SELECT ga.group_id, $1::uuid, ga.actor_id, $2::uuid, $3::bigint, ga.access_revision
+FROM project_chat_group_actors ga
+JOIN project_chat_actors a ON a.id = ga.actor_id
+JOIN project_chat_members owner ON owner.group_id = ga.group_id AND owner.user_id = a.owner_id
+JOIN users u ON u.id = a.owner_id AND u.status = 'active' AND u.deleted_at IS NULL
+WHERE ga.group_id = $4::uuid AND ga.actor_id = ANY($5::uuid[])
+AND (a.owner_id = $2::uuid OR ga.guest_access = 'chat')
+`
+
+type QueueMentionedExecutionsParams struct {
+	MessageID   string
+	RequesterID string
+	ContextSeq  int64
+	GroupID     string
+	Mentions    []string
+}
+
+func (q *Queries) QueueMentionedExecutions(ctx context.Context, arg QueueMentionedExecutionsParams) error {
+	_, err := q.db.Exec(ctx, queueMentionedExecutions,
+		arg.MessageID,
+		arg.RequesterID,
+		arg.ContextSeq,
+		arg.GroupID,
+		arg.Mentions,
+	)
+	return err
 }
 
 const readInvite = `-- name: ReadInvite :one
@@ -836,6 +1130,19 @@ func (q *Queries) RenameActor(ctx context.Context, arg RenameActorParams) (int64
 	return result.RowsAffected(), nil
 }
 
+const renewExecution = `-- name: RenewExecution :execrows
+UPDATE project_chat_executions SET deadline = statement_timestamp() + interval '60 seconds'
+WHERE id = $1 AND deadline > statement_timestamp()
+`
+
+func (q *Queries) RenewExecution(ctx context.Context, id string) (int64, error) {
+	result, err := q.db.Exec(ctx, renewExecution, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const revokeInvite = `-- name: RevokeInvite :execrows
 UPDATE project_chat_invites SET revoked_at = coalesce(revoked_at, now()) WHERE token = $1 AND group_id = $2
 `
@@ -872,6 +1179,32 @@ func (q *Queries) SaveActor(ctx context.Context, arg SaveActorParams) (string, e
 	return id, err
 }
 
+const setBotAccess = `-- name: SetBotAccess :execrows
+UPDATE project_chat_group_actors
+SET guest_access = $1, access_revision = access_revision + 1
+WHERE group_id = $2 AND actor_id = $3 AND access_revision = $4
+`
+
+type SetBotAccessParams struct {
+	Access   string
+	GroupID  string
+	BotID    string
+	Revision int32
+}
+
+func (q *Queries) SetBotAccess(ctx context.Context, arg SetBotAccessParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setBotAccess,
+		arg.Access,
+		arg.GroupID,
+		arg.BotID,
+		arg.Revision,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const setGroupHead = `-- name: SetGroupHead :exec
 UPDATE project_chat_groups SET head = $2, updated_at = now() WHERE id = $1
 `
@@ -883,6 +1216,21 @@ type SetGroupHeadParams struct {
 
 func (q *Queries) SetGroupHead(ctx context.Context, arg SetGroupHeadParams) error {
 	_, err := q.db.Exec(ctx, setGroupHead, arg.ID, arg.Head)
+	return err
+}
+
+const settleExecution = `-- name: SettleExecution :exec
+UPDATE project_chat_executions SET status = $2, terminal_operation = $3, updated_at = now() WHERE id = $1
+`
+
+type SettleExecutionParams struct {
+	ID                string
+	Status            string
+	TerminalOperation *string
+}
+
+func (q *Queries) SettleExecution(ctx context.Context, arg SettleExecutionParams) error {
+	_, err := q.db.Exec(ctx, settleExecution, arg.ID, arg.Status, arg.TerminalOperation)
 	return err
 }
 

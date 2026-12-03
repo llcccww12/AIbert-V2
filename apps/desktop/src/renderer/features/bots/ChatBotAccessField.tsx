@@ -20,10 +20,11 @@ const OPTIONS: ReadonlyArray<{ value: Access; title: string; hint: string }> = [
  * How other members may use your teammate here: three choices, each saying what it allows.
  * Only the teammate's owner changes it; opening tools and private info asks first.
  */
-export function ChatBotAccessField({ groupId, member, disabled = false }: {
+export function ChatBotAccessField({ groupId, member, disabled = false, allowTools = true }: {
   groupId: string;
   member: BotGroupSummary['members'][number];
   disabled?: boolean;
+  allowTools?: boolean;
 }) {
   const { t } = useTranslation();
   const { confirm } = useConfirmDialog();
@@ -67,7 +68,7 @@ export function ChatBotAccessField({ groupId, member, disabled = false }: {
   const question = t(key('accessQuestion'), { name: member.name });
   return <SettingsSection title={question} caption={!member.isOwned ? t(key('ownerOnly')) : undefined}>
     <SettingsCard role="radiogroup" aria-label={question}>
-      {OPTIONS.map(option => {
+      {OPTIONS.filter(option => allowTools || option.value !== 'tools').map(option => {
         const selected = current === option.value;
         // Radio rows top-align with a long hint; a locked choice still reads as the current one.
         return <SettingsRow key={option.value} role="radio" aria-checked={selected} disabled={locked}
@@ -76,7 +77,7 @@ export function ChatBotAccessField({ groupId, member, disabled = false }: {
           lead={<span aria-hidden className={cn('relative mt-px h-[18px] w-[18px] shrink-0 rounded-full border-[1.5px] transition-colors duration-[var(--motion-fast)]',
             selected ? 'border-[var(--switch-track-on)] after:absolute after:inset-[3px] after:rounded-full after:bg-[var(--switch-track-on)]' : 'border-[var(--text-tertiary)]')} />}
           title={t(key(option.title))}
-          tag={option.value === 'chat' ? t(key('defaultTag')) : undefined}
+          tag={allowTools && option.value === 'chat' ? t(key('defaultTag')) : undefined}
           hint={t(key(option.hint), { name: member.name })} />;
       })}
     </SettingsCard>

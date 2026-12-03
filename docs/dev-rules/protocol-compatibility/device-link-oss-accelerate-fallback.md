@@ -21,7 +21,7 @@ Device Link 媒体走 OSS 保底中转时，海外设备到 bucket 所在区域�
 
 - 只增加可选响应字段，不改请求、device-link 帧、channel 或持久化 schema。旧客户端忽略该字段；
   新客户端遇到不返回它的服务端，行为与原来逐次一致。服务端与客户端可独立发布。
-- 服务端（cindy-server `device-link-server`）通过 `OSS_ACCELERATE_ENDPOINT` 配置加速 endpoint（不含
+- 独立服务 `device-link-server` 通过 `OSS_ACCELERATE_ENDPOINT` 配置加速 endpoint（不含
   bucket 名），未配置时不返回该字段；两区各自配置。bucket 需先开启
   传输加速（开启后约 30 分钟全网生效），未开启时不得配置，否则兜底请求只会多一次失败。
 - 自建中转（`packages/device-link-relay`）的媒体地址指向中转自身，不返回 `accelerateUrl`，无需修改；

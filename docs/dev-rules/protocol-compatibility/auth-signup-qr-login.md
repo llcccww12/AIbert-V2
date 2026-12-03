@@ -27,7 +27,7 @@
 - **二维码内容**：`<官网下载页>?aibert_login=<base64url(JSON)>`（`v/k/r/i/t/n/p` 短字段，`k` 固定为
   `"h"`，见 `qrLoginPayload.ts`）。系统相机扫码直接打开下载页；AIbert App 内扫码只认带该参数的链接。
   新增字段只能追加且可选，解码端对未知字段忽略、对缺失必填字段或未知 `k` 返回 `null`。
-- **发布顺序**：服务端（[xindong/cindy-server#1690](https://github.com/xindong/cindy-server/pull/1690)）
+- **发布顺序**：原服务端 PR #1690
   先上线。服务端还不支持时客户端声明的 `capabilities` 被忽略，行为回到「验证即注册」，不报错；
   没有 `/api/auth/qr-login` 时「远程控制 AIbert」弹窗回落为普通下载二维码，其他登录方式不受影响。
 - **轮询预算**：电脑弹窗只在打开时每 2 秒 `state` 一次，手机 `qr-waiting` 每 2 秒 `poll` 一次，均到期即停、

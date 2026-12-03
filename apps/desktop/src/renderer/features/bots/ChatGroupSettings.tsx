@@ -66,7 +66,7 @@ export function resolveChatGroupSettingsPage(group: BotGroupSummary, value: stri
   if (!value || !group.serverBacked || group.dissolvedAt) return null;
   const { self, manager } = chatGroupMembership(group);
   if (value === 'manage' || value === 'edit') return manager ? { kind: value } : null;
-  if (value === 'profile') return self?.actorId ? { kind: 'profile' } : null;
+  if (value === 'profile') return self?.actorId && !group.projectChatTextOnly ? { kind: 'profile' } : null;
   if (value === 'materials') return self?.actorId && group.supportsProjectMaterials ? { kind: 'materials' } : null;
   if (!value.startsWith(COMPANION_PAGE)) return null;
   const actorId = value.slice(COMPANION_PAGE.length);
@@ -416,7 +416,9 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
           <p className="mt-0.5 text-13 leading-[1.38] text-[var(--text-secondary)]">{t(key('yourTeammate'))}</p>
         </div>
       </div>
-      <ChatBotAccessField groupId={group.id} member={member} disabled={busy} />
+      {group.projectChatTextOnly && !group.supportsProjectCompanionReplies
+        ? <SettingsNotice>{t(key('projectCompanionAccessUnavailable'))}</SettingsNotice>
+        : <ChatBotAccessField groupId={group.id} member={member} disabled={busy} allowTools={!group.projectChatTextOnly} />}
       <SettingsSection caption={t(key('removeOwnScope'))}><SettingsCard>
         <SettingsRow danger title={t(key('removeOwn'))} disabled={busy} onClick={() => void removeMember(member)} />
       </SettingsCard></SettingsSection>
@@ -449,7 +451,9 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
             </SettingsCard>}
             {!dissolved && me?.actorId && <SettingsSection title={t(key('me'))}>
               <SettingsCard>
-                <SettingsRow media lead={<BotAvatar bot={me} size="sm" className="h-8 w-8" />} title={me.name} hint={t(key('profileHint'))} chevron onClick={() => go('profile')} />
+                <SettingsRow media lead={<BotAvatar bot={me} size="sm" className="h-8 w-8" />} title={me.name}
+                  hint={group.projectChatTextOnly ? undefined : t(key('profileHint'))} chevron={!group.projectChatTextOnly}
+                  onClick={group.projectChatTextOnly ? undefined : () => go('profile')} />
                 {mask && !group.archived && <SettingsRow media data-testid="group-mask-settings-entry"
                   lead={mask.settings.companionId
                     ? <GroupMaskAvatar self={mask.self} companion={mask.companions.find(companion => companion.id === mask.settings.companionId)} />
@@ -466,15 +470,15 @@ export function ChatGroupSettings({ group }: { group: BotGroupSummary }) {
                   groupId={group.id} mode={group.notificationMode} inherited={group.notificationModeInherited} disabled={busy || !!group.archived} />}
               </SettingsCard>
             </SettingsSection>}
-            {!dissolved && !group.archived && ownBots.length > 0 && <SettingsSection title={t(key('myTeammates'))} caption={t(key('myTeammatesCaption'))}>
+            {!dissolved && !group.archived && ownBots.length > 0 && <SettingsSection title={t(key('myTeammates'))} caption={group.projectChatTextOnly ? undefined : t(key('myTeammatesCaption'))}>
               <SettingsCard>
                 {ownBots.map(member => <SettingsRow key={member.actorId} lead={<BotAvatar bot={member} size="sm" className={member.status === 'paused' ? 'opacity-60' : undefined} />}
-                  title={member.name} value={t(ACCESS_LABELS[member.guestAccess ?? 'chat'])} chevron onClick={() => go(`${COMPANION_PAGE}${member.actorId}`)} />)}
+                  title={member.name} value={!group.projectChatTextOnly || group.supportsProjectCompanionReplies ? t(ACCESS_LABELS[member.guestAccess ?? 'chat']) : undefined} chevron onClick={() => go(`${COMPANION_PAGE}${member.actorId}`)} />)}
               </SettingsCard>
             </SettingsSection>}
             {manager && <SettingsCard>
               <SettingsRow media lead={<SettingsRowIcon><SlidersHorizontal size={16} aria-hidden /></SettingsRowIcon>} title={t(key('manage'))}
-                hint={t(key(owner ? 'manageHintOwner' : 'manageHintAdmin'))} chevron onClick={() => go('manage')} />
+                hint={group.projectChatTextOnly ? undefined : t(key(owner ? 'manageHintOwner' : 'manageHintAdmin'))} chevron onClick={() => go('manage')} />
             </SettingsCard>}
             <SettingsSection caption={group.supportsListRemoval !== true ? t('bots.groupChat.lifecycle.unavailable') : undefined}>
               <SettingsCard>

@@ -197,6 +197,26 @@ export function buildCodexProxySpawnArgs(
       '-c', `model_providers.${o}.supports_websockets=false`,
     );
   }
+  // Saved pre-branding threads reference these IDs. Register them so native
+  // resume reaches the provider-mismatch history fork instead of rejecting the
+  // saved provider as unconfigured. Only current IDs are selected for new work.
+  // The three HTTP placeholders use env-key auth even on an OAuth spawn.
+  for (const [legacy, current] of [
+    ['cindy_gateway', p],
+    ['cindy_openai', CODEX_OPENAI_COMPACT_PROVIDER_ID],
+    ['cindy_codex', c],
+    ['cindy_summary', summary],
+  ]) {
+    const prefix = `model_providers.${current}.`;
+    for (const option of args.filter(arg => arg.startsWith(prefix))) {
+      let setting = option.slice(prefix.length);
+      if (setting === 'supports_websockets=true') setting = 'supports_websockets=false';
+      if (legacy !== 'cindy_openai' && setting === 'requires_openai_auth=true') {
+        setting = `env_key="${CODEX_GATEWAY_ENV_KEY}"`;
+      }
+      args.push('-c', `model_providers.${legacy}.${setting}`);
+    }
+  }
   // OpenAI identity 可能启用 zstd；loopback proxy 需要解析 JSON 做路由和 prompt 注入。
   args.push('-c', 'features.enable_request_compression=false');
   return args;

@@ -68,10 +68,11 @@ export function messageNormalizeKey(message: MessageNormalizeSourceMessageLike):
     ?? `${message.role}:${message.createdAt ?? ''}`;
 }
 
-// Only identities reserved by the built-in gateway are translated while rendering history.
+// Built-in MCP providers and the remote executor, plus the historical ghosts gateway.
+// This list only affects the labels of persisted calls.
 function displayMcpServer(server: string): string {
   if (server === 'cindy') return 'aibert';
-  return /^cindy_(?:browser|computer|contacts|docs|exec|feishu_bot|ghosts|helper|lsp|memory|orca|scheduler|ssh|wechat|workspace)$/.test(server)
+  return /^cindy_(?:android|browser|computer|discord|docs|exec|feishu_bot|ghosts|group_history|helper|imessage|lsp|memory|orca|scheduler|slack|ssh|telegram_bot|wechat)$/.test(server)
     ? 'aibert' + server.slice('cindy'.length)
     : server;
 }

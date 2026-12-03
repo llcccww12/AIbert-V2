@@ -298,7 +298,7 @@ function canonicalizeWindowsShape(abs: string): string {
 
 
 function isForgePackagePath(path: string, workingDir: string): boolean {
-  if (!/\.aibert$/i.test(path)) return false;
+  if (!/\.(?:aibert|cindy)$/i.test(path)) return false;
   const normalized = path.replace(/\\/g, '/');
   if (normalized.startsWith('//')) {
     // Restoring history must not initiate reads from a different network share.
@@ -396,9 +396,9 @@ export function collectGeneratedFiles(
     }
     // A successful local Forge pack writes a concrete artifact. Publish tickets
     // only expose a filename hint and must never become install actions.
-    if (/^(?:mcp(?:__|:)(?:cindy|aibert_ghosts)(?:__|:))?ghost_forge_pack$/.test(toolName)) {
+    if (/^(?:mcp(?:__|:)(?:aibert|aibert_ghosts|cindy|cindy_ghosts)(?:__|:))?ghost_forge_pack$/.test(toolName)) {
       const result = parseToolResult(resultContent);
-      const path = stringField(result, 'aibertPath');
+      const path = stringField(result, 'aibertPath') ?? stringField(result, 'cindyPath');
       if (result?.ok === true && !result.publishToken && asRecord(msg.toolInput)?.intent !== 'publish' &&
           path && isForgePackagePath(path, workingDir)) {
         addPath(path, 'tool');

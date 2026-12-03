@@ -140,6 +140,14 @@ describe('SQLite history outline', () => {
     expect(outline('tool_result', `"target_session_id" "wake_kind" ${'x'.repeat(17_000)}`, null, true)).toBe('');
   });
 
+  // 8a3842fa, unit: evaluate the production SQLite projection for one old Pi
+  // wrapper. Existing file-delivery coverage bypasses this ordinary header path.
+  it.each(['cindy_mcp_call_tool', 'aibert_mcp_call_tool'])('keeps MCP identity in the %s outline', toolName => {
+    const content = outline('tool_use', { toolName, toolUseId: 'tool-1',
+      input: { server: 'documents', tool: 'list', args: { payload: 'x'.repeat(30000) } } });
+    expect(content).toEqual({ toolName, toolUseId: 'tool-1', input: { server: 'documents', tool: 'list' } });
+  });
+
   it('keeps document delivery metadata and file suppression without edit bodies', () => {
     const delivery = { toolName: 'aibert_mcp_call_tool', input: { server: 'documents', tool: 'render_pdf', args: { outPath: '/work/report.pdf', htmlPath: '/work/source.html' } } };
     expect(outline('tool_use', delivery)).toEqual(delivery);

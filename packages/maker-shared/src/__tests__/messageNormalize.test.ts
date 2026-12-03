@@ -57,6 +57,20 @@ describe('message normalize shared model', () => {
     } })).toMatchObject({ toolName: 'mcp:custom:status', input: {} });
   });
 
+  // 8a3842fa, unit: parse a persisted call to each built-in that the original
+  // history fixture missed, while preserving arbitrary user-chosen namespaces.
+  it.each(['android', 'slack', 'discord', 'group_history', 'imessage', 'telegram_bot', 'exec'])(
+    'displays the saved cindy_%s tool with its current built-in namespace', suffix => {
+      const content = { toolName: 'cindy_mcp_call_tool', input: { server: 'cindy_' + suffix, tool: 'status' } };
+      expect(parseMessageToolUse({ role: 'tool_use', content }).toolName).toBe(`mcp:aibert_${suffix}:status`);
+    },
+  );
+
+  it.each(['cindy_contacts', 'cindy_workspace'])('keeps the unreserved %s namespace', server => {
+    const content = { toolName: `mcp:${server}:status` };
+    expect(parseMessageToolUse({ role: 'tool_use', content }).toolName).toBe(content.toolName);
+  });
+
   it('displays reserved MCP identities under AIbert when reading stored calls', () => {
     const history = [
       { toolName: 'cindy_mcp_call_tool', input: { server: 'cindy', tool: 'ghost_info' } },

@@ -1,4 +1,5 @@
 import { hasVisibleHistoryResult, isHistoryDetailTool } from '@aibert/maker-shared/message-window';
+import { hasToolProcessMediaMarker } from '@aibert/maker-shared/tool-process-media';
 import { extractToolResultDiagnostics } from '@aibert/maker-shared/tool-result-compaction';
 import { CONTROLLER_CAPABILITY_TOOL_RESULT_LIVE_LIMIT_V1 } from '@aibert/device-link';
 
@@ -60,7 +61,7 @@ export function createToolResultLiveLimiter(channel: string, payload: unknown,
     eligible = typeof sessionId === 'string' && ids.length > 0
       && ids.every((id) => isHistoryDetailTool(toolName(sessionId, id)))
       && !record(event.agentMeta)?.mcpApp
-      && !distinct.some((body) => body.includes('aibert_process_media') || hasVisibleHistoryResult(body));
+      && !distinct.some((body) => hasToolProcessMediaMarker(body) || hasVisibleHistoryResult(body));
     return eligible;
   };
   const texts = new Map<string, string>();

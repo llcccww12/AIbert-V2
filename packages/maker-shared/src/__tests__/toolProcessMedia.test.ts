@@ -116,6 +116,16 @@ it("budgets whole references and exposes the original multiline tool text", () =
   expect(readToolProcessText(json)).toBe(json);
 });
 
+// 8a3842fa, unit: the shared readers see old saved or inbound output directly.
+// A single old image reference and its omission count expose the decode gap.
+it('reads a legacy process-media envelope and emits only current keys when wrapping it', () => {
+  const refs = [{ kind: 'image', url: 'https://example.com/preview.png' }] as const;
+  const legacy = JSON.stringify({ text: 'Preview', cindy_process_media: refs, cindy_process_media_omitted: 1 });
+  expect(readToolProcessMedia(legacy)).toEqual(refs);
+  expect(readToolProcessText(legacy)).toBe('Preview');
+  expect(JSON.parse(withToolProcessMedia(legacy, [...refs]))).toEqual({ text: 'Preview', aibert_process_media: refs });
+});
+
 it('only offers image delivery retry for a failed Host artifact record', () => {
   const value = { kind: 'generation', native_image_delivery: { id: 'a'.repeat(64), state: 'failed' } };
   expect(readFailedImageDelivery(JSON.stringify(value))).toBe('a'.repeat(64));

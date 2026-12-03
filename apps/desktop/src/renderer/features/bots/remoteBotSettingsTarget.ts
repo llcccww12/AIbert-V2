@@ -347,10 +347,12 @@ export function createRemoteBotSettingsTarget(input: RemoteBotSettingsInput) {
       async load(bot) {
         const result = await invokeBotSettings<{
           personal: BotSkillSummary[];
-          entries: Partial<Record<BotCapabilityKind, Array<{ id: string; name: string; description?: string; available: boolean; aibertOfficial?: boolean }>>>;
+          entries: Partial<Record<BotCapabilityKind, Array<{ id: string; name: string; description?: string; available: boolean; aibertOfficial?: boolean; cindyOfficial?: boolean }>>>;
         }>(deviceId, 'capabilities.catalog', bot.id);
         const entries = (kind: BotCapabilityKind): BotCapabilityEntry[] =>
-          (result.entries[kind] ?? []).map(({ id, name, description, available, aibertOfficial }) => ({ id, name, description, available, aibertOfficial }));
+          (result.entries[kind] ?? []).map(({ id, name, description, available, aibertOfficial, cindyOfficial }) => ({
+            id, name, description, available, aibertOfficial: cindyOfficial === true || aibertOfficial,
+          }));
         return {
           learned: result.personal.map((item) => ({ id: `personal:${item.slug}`, name: item.name, description: item.description || undefined, available: item.enabled !== false })),
           skill: entries('skill'),

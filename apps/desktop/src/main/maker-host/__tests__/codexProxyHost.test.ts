@@ -496,6 +496,26 @@ describe('codex gateway config', () => {
     expect(provider('aibert_codex').name).toBe('"OpenAI"');
   });
 
+  // 8a3842fa, unit: run the production spawn builder for each credential
+  // mode. Native resume requires the exact provider key from a saved thread.
+  it.each(['oauth-bearer', 'env-key', 'provider-oauth'] as const)('keeps legacy saved provider IDs available with %s', async mode => {
+    const { buildCodexProxySpawnArgs } = await import('../codex-gateway-config.desktop.js');
+    const args = buildCodexProxySpawnArgs('http://127.0.0.1:12345', mode);
+    expect(args.filter(arg => arg.startsWith('model_provider='))).toEqual(['model_provider="aibert_gateway"']);
+    const provider = (id: string) => args.filter(arg => arg.startsWith(`model_providers.${id}.`))
+      .map(arg => arg.slice(`model_providers.${id}.`.length));
+    for (const name of ['gateway', 'openai', 'codex', 'summary']) {
+      const options = provider('cindy_' + name);
+      expect(options).toContain('base_url="http://127.0.0.1:12345"');
+      expect(options).toContain('wire_api="responses"');
+      expect(options).toContain('supports_websockets=false');
+      expect(options).not.toContain('supports_websockets=true');
+      const auth = options.filter(arg => /^(env_key|requires_openai_auth)=/.test(arg));
+      expect(auth).toEqual([mode === 'oauth-bearer' && name === 'openai'
+        ? 'requires_openai_auth=true' : 'env_key="XDT_CODEX_API_KEY"']);
+    }
+  });
+
   it('所有认证模式都让缺少 model metadata 的 Codex 模型使用 CodeModeOnly', async () => {
     const { buildCodexProxySpawnArgs } = await import('../codex-gateway-config.desktop.js');
 

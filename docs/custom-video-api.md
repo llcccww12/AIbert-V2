@@ -25,7 +25,7 @@
 | 查询原任务 | `GET /videos/{request_id}` | `status`，完成为 `done`，失败为 `failed`/`expired` |
 | 成品 | `video.url` | 公开 URL 走隔离下载；固定任务内容引用走原 API，分块读取 MP4、识别 MIME 并入仓 |
 
-必填 `prompt`；图生视频再提供一张 `image: {url}`，支持 Cindy 受管图片引用。
+必填 `prompt`；图生视频再提供一张 `image: {url}`，支持 AIbert 受管图片引用。
 当前适配保守开放 1–15 秒、480p/720p/1080p 和协议支持的画幅。
 可选参数不传则跟随上游默认；图生视频不默认写入 16:9，避免改变原图画幅。
 显式 fps、音轨开关、尾帧、多参考图和其他字段会在付费提交前拒绝，不静默丢弃。
@@ -54,7 +54,7 @@ MiniMax V2 视频接口的中转。
   是 `https://relay.example/proxy`。中转若改写了 MiniMax 的路径，本协议无法调用。
 - body 使用 MiniMax 原生格式：`content` 里必须且只能有一条非空 `text`（最多 7000 字符）；
   图生视频再放 1–2 条 `image_url`，`role` 为 `first_frame`/`last_frame`（省略视为首帧），
-  支持 Cindy 受管图片引用。`resolution`（480P/768P/2K）与 `duration`（4–15 秒整数）必填；
+  支持 AIbert 受管图片引用。`resolution`（480P/768P/2K）与 `duration`（4–15 秒整数）必填；
   文生视频必须给 `ratio` 且不能用 `adaptive`，图生视频可省略或用 `adaptive` 跟随原图。
 - 参考图／参考视频／参考音频生成、H3-Context-IR、视频再生成和其他字段在付费提交前拒绝。
   各型号的分辨率差异（如 Max/Highspeed/Lite 不支持 2K）交给上游校验，不在客户端穷举。
@@ -80,7 +80,7 @@ MiniMax V2 视频接口的中转。
 - 请求体按 tu-zi 文档的 MiniMax-H3 写法：必填 `prompt`；OpenAI 风格字段 `seconds`（字符串）、`size`，
   与模型自身字段 `content`、`duration`、`ratio`、`resolution` 可以并存，另有可选 `watermark`。
   `content` 沿用上文 MiniMax 的规则：一条 text，图生视频再放 1–2 张首帧／尾帧。
-  标准图生视频格式使用 `input_reference`，值为一条 Cindy 图片引用或 1–2 条图片引用的数组；
+  标准图生视频格式使用 `input_reference`，值为一条 AIbert 图片引用或 1–2 条图片引用的数组；
   与 MiniMax-H3 的 `content` 二选一。文生视频不能用 `adaptive` 画幅。各字段的取值范围由中转站和模型决定，客户端只
   做类型与格式检查。
 - 视频／音频参考素材、remix 等其他字段在付费提交前拒绝。各家中转站对字段的映射不同，
@@ -105,7 +105,7 @@ MiniMax V2 视频接口的中转。
   写入按实际累计字节受可用磁盘预算限制，预留 256 MiB 和入库副本空间；写入前复查剩余空间。
   超预算或无法探测空间时取消读取、清理临时文件，不自动重试下载，原任务结果保留。
 - 新调用从 Server 读取客观协议说明，客户端只绑定已有连接并执行；读取公开资料不要求
-  Cindy 登录或网关额度，也不向 Server 发送该连接的地址、Key 或摘要。说明不可用时不提交。
+  AIbert 登录或网关额度，也不向 Server 发送该连接的地址、Key 或摘要。说明不可用时不提交。
 - 调用快照分别保存 Server 协议版本和 `binding.connectionRevision` 连接摘要，不保存 Key/请求头；跨客户端重启保持绑定。
   地址、Key、来源引擎或业务请求头变化时停止旧任务请求，恢复原连接后可查询原任务。
   旧任务只做兼容读取，不改写原记录；恢复原任务不依赖重新获取 Server Guide。

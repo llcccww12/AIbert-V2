@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and package a data-only Cindy theme; never install or change settings."""
+"""Validate and package a data-only AIbert theme; never install or change settings."""
 
 import argparse
 import io

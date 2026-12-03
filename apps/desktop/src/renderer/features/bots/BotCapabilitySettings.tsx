@@ -4,17 +4,18 @@ import { Collapse } from '@/components/ui/collapse';
 import { useConfirmDialog } from '@/components/ui/confirm-dialog-provider';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
+import { createCoalescedRefresh } from '@/lib/coalescedRefresh';
 import { cn } from '@/lib/utils';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { useBotTranslation } from './botPronounContext';
 import type { BotCapabilities, BotProfile } from './botStore';
-import type { BotCapabilityEntry as Entry, BotCapabilityKind as Kind } from './botSettingsTarget';
+import type { BotCapabilityCatalog, BotCapabilityEntry as Entry, BotCapabilityKind as Kind } from './botSettingsTarget';
 import { BotSkillPage, type BotSkillPageView } from './BotSkillPage';
 import { useBotSettingsTarget } from './useBotSettingsTarget';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent } from '@/contexts/dataOwnerGeneration';
 
-const kinds: Kind[] = ['toolset', 'mcp', 'skill'];
+const sharedKinds = ['skill', 'toolset', 'mcp'] as const;
 /** Rows shown per group before "Show N more"; enabled rows come first. */
 const FOLD = 4;
 
@@ -29,9 +30,8 @@ function folded(rows: Row[], open: boolean, searching: boolean) {
 }
 
 /**
- * The capability page (bot-runtime.md §6「伙伴技能分层」): the shared core, its learned
- * Skills, then shared references (Skills on this computer, built-in tools, MCP) and permissions. References are edited per companion; installations and connections stay
- * host-owned.
+ * Learned Skills are managed here. Project teammates can also see their inherited
+ * runtime catalog. Legacy teammates can still manage their per-teammate selections.
  */
 export function BotCapabilitySettings({
   bot,
@@ -59,7 +59,7 @@ export function BotCapabilitySettings({
   const { t } = useBotTranslation();
   const { confirm } = useConfirmDialog();
   const editorDirtyRef = useRef<(() => boolean) | null>(null);
-  const [catalog, setCatalog] = useState<{ key: string; entries: Partial<Record<Kind, Entry[]>> }>({
+  const [catalog, setCatalog] = useState<{ key: string; entries: BotCapabilityCatalog }>({
     key: '',
     entries: {},
   });
@@ -67,12 +67,14 @@ export function BotCapabilitySettings({
   const open = expanded ?? localOpen;
   const [revision, setRevision] = useState(0);
   const requestRef = useRef(0);
+  const scheduleLoad = useMemo(() => createCoalescedRefresh<void>(), []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [query, setQuery] = useState('');
   const [unfolded, setUnfolded] = useState<Record<string, boolean>>({});
   const [view, setView] = useState<BotSkillPageView | null>(null);
   const [pendingSkill, setPendingSkill] = useState<string | null>(null);
+  const projectMode = capabilities.projectMode === true;
   const selected = { skill: skills, mcp: capabilities.mcpServers, toolset: capabilities.toolsets };
   const target = useBotSettingsTarget();
   // Followed defaults can change when providers / available harnesses change, even
@@ -135,22 +137,24 @@ export function BotCapabilitySettings({
     setBusy(true);
     setError(false);
     const load = async () => {
+      if (!isCurrent()) return;
       try {
         const next = await target.capabilities.load(bot, JSON.parse(modelChainKey), isCurrent);
         if (!isCurrent()) return;
         setCatalog({ key: catalogKey, entries: next });
-        setError(kinds.some((kind) => !next[kind]));
+        setError(!next.learned || sharedKinds.some((kind) => !next[kind]));
       } catch {
         if (isCurrent()) setError(true);
       } finally {
         if (isCurrent()) setBusy(false);
       }
     };
-    void load();
+    // Coalesce same-tick notifications and retain one trailing read while a catalog load is active.
+    void scheduleLoad(load);
     return () => {
       requestRef.current += 1;
     };
-  }, [open, catalogKey, bot.id, bot.canonicalSessionId, modelChainKey, target]);
+  }, [open, catalogKey, bot.id, bot.canonicalSessionId, modelChainKey, target, scheduleLoad]);
 
   const setLearnedEnabled = async (slug: string, enabled: boolean) => {
     if (!target.skills || pendingSkill) return;
@@ -180,15 +184,14 @@ export function BotCapabilitySettings({
   const needle = query.trim().toLocaleLowerCase();
   const matches = (...parts: (string | undefined)[]) => !needle || parts.join(' ').toLocaleLowerCase().includes(needle);
   const rowsOf = (kind: Kind, personal: boolean) => {
-    const rows: Entry[] = (entries[kind] ?? [])
-      .filter((item) => Boolean(item.personal) === personal)
+    const rows: Entry[] = (entries[personal ? 'learned' : kind] ?? [])
       .map((item) => kind === 'toolset' ? {
         ...item,
         name: t(`settings.builtinTools.plugins.${item.id}.name`, { defaultValue: item.name }),
         description: t(`settings.builtinTools.plugins.${item.id}.description`, { defaultValue: item.description ?? '' }),
       } : item);
-    // A kept reference this computer does not have: its name (not its internal id), flagged as not here.
-    if (!personal) for (const id of selected[kind])
+    // Legacy explicit references can be kept even when no longer installed.
+    if (!personal && !projectMode) for (const id of selected[kind])
       if (!rows.some((item) => item.id === id)) rows.push({
         id,
         name: kind === 'mcp' ? capabilities.mcpServerNames?.[id] || id
@@ -196,17 +199,18 @@ export function BotCapabilitySettings({
         available: false,
         missing: true,
       });
-    const mode = kind === 'mcp' ? capabilities.mcpMode : kind === 'toolset' ? capabilities.toolsetMode : 'allowlist';
+    const mode = projectMode ? 'inherit'
+      : kind === 'mcp' ? capabilities.mcpMode : kind === 'toolset' ? capabilities.toolsetMode : 'allowlist';
     // Inheritance can only become an explicit selection from a complete
     // catalog of this kind. Missing/refreshing entries must not drop tools.
-    const canEdit = mode !== 'inherit' || entries[kind] !== undefined;
-    const selectedIds = mode === 'inherit'
+    const canEdit = !projectMode && (mode !== 'inherit' || entries[kind] !== undefined);
+    const selectedIds = projectMode ? [] : mode === 'inherit'
       ? [...new Set([...selected[kind], ...rows.filter((item) => item.available).map((item) => item.id)])]
       : selected[kind];
     const shown: Row[] = rows
       .filter((item) => matches(item.id, item.name, item.description))
       .map((item) => {
-        const checked = personal || item.aibertOfficial ? item.available : selectedIds.includes(item.id);
+        const checked = personal || projectMode || item.aibertOfficial ? item.available : selectedIds.includes(item.id);
         return {
           ...item,
           checked,
@@ -222,9 +226,6 @@ export function BotCapabilitySettings({
 
   const groups: ReactNode[] = [];
 
-  // V2: every session of the teammate has the tools, MCP and Skills an ordinary task here has,
-  // and its own Skills live in its project, so there is no core Skill and nothing to select.
-  const projectMode = capabilities.projectMode === true;
   // Core: always on, opens a read-only explanation.
   if (!projectMode && matches(t('bots.capabilities.core.name'), t('bots.capabilities.core.hint'), 'teammate-guide')) {
     groups.push(
@@ -242,7 +243,7 @@ export function BotCapabilitySettings({
   // Learned Skills: switch, then view / edit / delete on their own page.
   const learned = rowsOf('skill', true);
   // Groups wait for their catalog: an empty card while loading reads as "nothing here".
-  if (entries.skill && (learned.rows.length || !needle)) {
+  if (entries.learned && (learned.rows.length || !needle)) {
     const fold = folded(learned.rows, Boolean(unfolded.learned), Boolean(needle));
     const row = (item: Row) => {
       const slug = item.id.replace(/^personal:/, '');
@@ -266,7 +267,7 @@ export function BotCapabilitySettings({
   }
 
   // Shared references: Skills on this computer, built-in tools, MCP.
-  for (const kind of projectMode ? [] : ['skill', 'toolset', 'mcp'] as const) {
+  for (const kind of sharedKinds) {
     const data = rowsOf(kind, false);
     if (!data.rows.length && (needle || !entries[kind])) continue;
     const key = `shared-${kind}`;
@@ -290,7 +291,7 @@ export function BotCapabilitySettings({
             ) : null}
           </>
         )}
-        control={<Switch aria-label={item.name} checked={item.checked} disabled={item.disabled}
+        control={projectMode ? undefined : <Switch aria-label={item.name} checked={item.checked} disabled={item.disabled}
           onCheckedChange={(value) => toggleShared(kind, item.id, value === true)} />} />
     );
     groups.push(
@@ -342,7 +343,9 @@ export function BotCapabilitySettings({
       </summary>
       <div className={cn('flex flex-col gap-5', expanded === undefined ? 'px-3 pt-4' : 'pt-1')}>
         <div className="flex flex-col gap-3">
-          <p className="text-12 leading-5 text-[var(--text-secondary)]">{t('bots.capabilities.intro')}</p>
+          <p className="text-12 leading-5 text-[var(--text-secondary)]">
+            {t(projectMode ? 'bots.capabilities.projectIntro' : 'bots.capabilities.intro')}
+          </p>
           <SearchInput
             ariaLabel={t('bots.capabilities.search')}
             placeholder={t('bots.capabilities.search')}
@@ -357,7 +360,7 @@ export function BotCapabilitySettings({
           ) : null}
         </div>
         {groups}
-        {needle && groups.length === 0 ? (
+        {!busy && !error && needle && groups.length === 0 ? (
           <p className="py-12 text-center text-13 text-[var(--text-secondary)]">{t('bots.capabilities.empty')}</p>
         ) : null}
       </div>

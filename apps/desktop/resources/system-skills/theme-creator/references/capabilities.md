@@ -51,7 +51,7 @@ Brand paths and manifest resources follow the package reference.
 
 ## Existing boundaries
 
-The current Desktop loader reads loose `~/.cindy/themes/*.json` and installed
+The current Desktop loader reads loose `~/.aibert/themes/*.json` and installed
 packages. Loose files are left unchanged and ignore unknown `appearance` fields;
 use a v2 package for the extended appearance. A shareable result should include its
 resources in a package rather than depend on absolute paths on one computer.

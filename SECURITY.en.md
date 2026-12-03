@@ -10,15 +10,11 @@ chat.
 
 ## Reporting a vulnerability
 
-The preferred channel is GitHub's private vulnerability reporting form:
-
-<https://github.com/makecindy/cindy/security/advisories/new>
-
-If that form is unavailable, email **feedback@cindy.app**. We recommend using
-`[Cindy Security]` in the subject. If reproduction materials contain sensitive
-information, tell us in the email and wait for the maintainers to provide an
-appropriate secure transfer method. Do not send sensitive materials through a
-public channel.
+Use the private security reporting channel provided by your deployment administrator.
+If you have repository access and private vulnerability reporting is enabled, you can
+also use the [AIbert private reporting form](https://github.com/llcccww12/AIbert-V2/security/advisories/new).
+You can include `[AIbert Security]` in the subject. Describe any sensitive materials
+first and wait for the maintainers to provide a secure transfer method.
 
 ## What to include
 
@@ -42,7 +38,7 @@ report when a fix or mitigation can be disclosed. Our target cadence:
 **acknowledgement with an initial assessment within 5 business days**, and a
 **90-day coordinated disclosure window** for confirmed vulnerabilities
 (adjustable in coordination with the reporter). If you hear nothing for more
-than 7 days, please ping us through the other channel (email or GitHub).
+than 7 days, please ping us through your deployment’s alternate private channel.
 
 ## Contributor notes
 

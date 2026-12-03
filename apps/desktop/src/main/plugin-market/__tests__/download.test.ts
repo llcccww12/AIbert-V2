@@ -17,6 +17,7 @@ vi.mock('../endpoint.js', () => ({
 vi.mock('../../albertApiClient.js', () => ({
   getAlbertApiSession: async () => ({
     origin: host.endpoint,
+    assertCurrent() {},
     authorize(headers: HeadersInit) {
       const result = new Headers(headers);
       result.set('Authorization', 'Bearer private-test-grant');
@@ -34,6 +35,7 @@ vi.mock('../../downloader/retry', async (importOriginal) => {
 });
 
 import { downloadVerifiedPlugin } from '../download';
+import { readDepartmentPluginIcon } from '../departmentIcon';
 import * as downloader from '../../downloader/index';
 
 const realSetTimeout = globalThis.setTimeout;
@@ -95,6 +97,24 @@ function expected(bytes: Buffer) {
     sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
   };
 }
+
+// Unit: an image goes through the account's authenticated origin and must match
+// its signed digest before the renderer receives it. Download tests only cover archives.
+it('delivers department icon bytes only for the signed-in origin and matching digest', async () => {
+  host.privateMarket = true;
+  host.endpoint = 'https://private.example.test';
+  const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3uQAAAAASUVORK5CYII=', 'base64');
+  const path = '/api/public/v1/plugin-object?kind=department-icon&mime=image%2Fpng&sha256=' + expected(bytes).sha256;
+  await expect(readDepartmentPluginIcon('https://other.example.test' + path)).resolves.toBeUndefined();
+  expect(fetchMock).not.toHaveBeenCalled();
+
+  fetchMock
+    .mockResolvedValueOnce(new Response(bytes, { headers: { 'Content-Type': 'image/png' } }))
+    .mockResolvedValueOnce(new Response('wrong bytes', { headers: { 'Content-Type': 'image/png' } }));
+  await expect(readDepartmentPluginIcon(host.endpoint + path)).resolves.toBe('data:image/png;base64,' + bytes.toString('base64'));
+  expect(new Headers(fetchMock.mock.calls[0]?.[1].headers).get('Authorization')).toBe('Bearer private-test-grant');
+  await expect(readDepartmentPluginIcon(host.endpoint + path)).resolves.toBeUndefined();
+});
 
 describe('downloadVerifiedPlugin', () => {
   // Unit: department object bytes need a grant on the exact signed-in origin.

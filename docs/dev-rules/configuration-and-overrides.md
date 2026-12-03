@@ -8,7 +8,7 @@
 > `apps/desktop/src/main/**/*{settings-store,SettingsStore,settingsStore}*`、
 > `apps/mobile/src/settings/**`、`apps/mobile/app/settings/**`、`apps/mobile/app/settings.tsx`
 
-本规则适用于所有用户可配置项。Cindy 允许用户高度定制，但**默认配置承载创作者品味，
+本规则适用于所有用户可配置项。AIbert 允许用户高度定制，但**默认配置承载创作者品味，
 是产品体验的一部分**——不是让每个选项都堆进设置页。产品边界见
 [`../product-rules/core-product-principles.md`](../product-rules/core-product-principles.md)；
 进入 Settings UI 的配置还必须遵守
@@ -28,14 +28,14 @@ token）与 [`engineering-conventions.md`](engineering-conventions.md)（i18n）
   自然语言修改。
 - 涉及产品语义、安全边界、数据契约或核心体验的不变量保留为内部常量。
 - 设置页只直接展示推荐用户了解的项（2026-10-02 裁决）：每个设置项分四档——直接展示 →
-  所在分类页底部默认折叠的「高级」→ 不做 GUI、跟 Cindy 说 → 内部常量。「高级」是每个分类
+  所在分类页底部默认折叠的「高级」→ 不做 GUI、跟 AIbert 说 → 内部常量。「高级」是每个分类
   页里的折叠区，不做把整类设置堆进去的独立页面；分类沿用现有结构与名字，只合并明显重复的，
-  不为精简大幅压缩分类数；「只能跟 Cindy 说」的项保持少量；新增设置项不默认加可见开关。
+  不为精简大幅压缩分类数；「只能跟 AIbert 说」的项保持少量；新增设置项不默认加可见开关。
 
 ## 2. 默认值与用户 override 分离
 
 截图翻译目标默认跟随当前界面语言，目标语言列表独立于界面支持的语言。
-用户在截图或长截图编辑器的 Cindy 菜单中改选语言后，按本机客户端保存显式覆盖；
+用户在截图或长截图编辑器的 AIbert 菜单中改选语言后，按本机客户端保存显式覆盖；
 选择「跟随界面语言」删除覆盖。菜单展示本次目标，截图交接携带该目标快照，避免
 进入任务时被后续偏好变化改写。实现见 Desktop 的 `shared/screenshotTranslation.ts`
 与 `main/region-screenshot/translationPreferences.ts`。
@@ -73,10 +73,10 @@ Host 启动时没有主题包投影；renderer 按当前选择先同步应用配
 
 全量恢复仅清外观覆盖，不重置主题模式或家族。字号恢复不清字体家族，壁纸恢复不清字体。
 密度／动效默认 1，不添加可见设置项；动效服从系统减少动效。主题格式与素材限制见内置
-`cindy-theme-creator` 的 package-format.md；回归入口为 `useTheme.test.tsx`、
+`aibert-theme-creator` 的 package-format.md；回归入口为 `useTheme.test.tsx`、
 `appearanceSettingsStore.test.ts` 和 `packages.test.ts`。
 
-已知限制：没有选用主题包时，用户或插件显式设置为与 Cindy 默认值相同的外观项
+已知限制：没有选用主题包时，用户或插件显式设置为与 AIbert 默认值相同的外观项
 （例如 `uiSize=14`、`wallpaperMotion=static`）不会记为覆盖；之后选择主题包时，
 这些项目会采用主题包的默认值。此行为保留现有覆盖设置与“恢复默认”的语义。
 主题包目前没有原生卸载入口，可以通过“打开目录”手动移除。
@@ -180,7 +180,7 @@ override 仍然优先。供应商／模型停用、退役、付费准入和凭�
 原样读取，不迁移或重排。候选和执行共用逐模型 HTTP 协议解析，未支持的 SDK 协议不列出。
 插件自行钉选继续沿用既有候选规则（含主干已支持的 Pi 路由）；上述直接调用的默认准入
 只用于辅助模型。插件跟随辅助模型链时使用用户已经保存的选择。
-语音润色继续遵循现有的 OpenAI / Cindy AI 白名单，不因辅助模型候选扩大而新增通道。
+语音润色继续遵循现有的 OpenAI / AIbert AI 白名单，不因辅助模型候选扩大而新增通道。
 
 实现与回归：`apps/desktop/src/main/utility-model/directTextRoute.ts`、
 `__tests__/auxiliaryDirectRoutes.test.ts`、`__tests__/oneShotCandidates.test.ts`。
@@ -243,7 +243,7 @@ Pi 使用逐模型 reserveTokens，Claude Code 同步原生环境与 host 判断
 单个事件是否选为「无」（`builtin/none`）无关**；仅开系统实时活动时，出错因无实时活动样式仍发
 系统通知。renderer 只校验全局系统通知总开关与远程任务口径，不凭本地保存的胶囊开关提前吞掉
 `channels.desktop`，确保选定外接屏断开期间本机任务也能正常回退系统通知。关闭事件音效或把某
-事件设为「无」只表示不播放 Cindy 的 8-bit 音效，不重新放行系统通知弹窗。
+事件设为「无」只表示不播放 AIbert 的 8-bit 音效，不重新放行系统通知弹窗。
 
 当某条任务系统通知确实需要弹出时（例如仅开系统实时活动时的出错通知、选定外接屏断开期间的
 回退通知，或主进程直接发出的提醒），主进程在系统通知创建出口按事件决定 `silent`：该事件已
@@ -287,7 +287,7 @@ Pi 使用逐模型 reserveTokens，Claude Code 同步原生环境与 host 判断
 未配置的连接和型号保持原行为，不按 TrueFoundry 名称或 Gemini ID 推断兼容性。
 
 手改文件后，先刷新模型目录，再重启该任务的 Pi 运行实例；也可等待在途请求结束后重启
-执行端 Cindy。仅重启 Pi 不会重新读取覆盖文件，仍会使用内存中的旧目录。
+执行端 AIbert。仅重启 Pi 不会重新读取覆盖文件，仍会使用内存中的旧目录。
 恢复默认删除这一个字段，并按上述步骤重新加载；它随连接/型号 ID 保存，更改该连接的
 上游后应重新核对或删除。
 这不是服务端目录字段，不自动下发或修改用户的故障连接；旧客户端隔离不认识的条目，

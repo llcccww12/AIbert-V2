@@ -54,7 +54,7 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
 - **命中后不绕开插件。** 实时详情确认插件能完成当前步骤时，Agent 用插件完成，不为省事改用
   本机命令行或其他直连方式另起一套设备、浏览器会话或账号；只有插件不支持的步骤另行处理，
   且仍作用于插件管理的同一对象。用户明确指定做法（如点名用 `adb`／某台 AVD）时以用户为准，
-  不能让 Cindy 比原生 harness 更难用。判断依据是 `ghost_info` 的实时工具，不是作者 `recall`。
+  不能让 AIbert 比原生 harness 更难用。判断依据是 `ghost_info` 的实时工具，不是作者 `recall`。
   同一句宿主规则（`GHOST_NO_BYPASS_RULE`）放在插件发现的各条入口：花名册前导、`ghost_info`
   工具说明，以及没有花名册时的 `ghost_list` 说明（有花名册时前导已在 `ghost_list` 描述里，
   不重复）。`ghost_info` 与 `ghost_list` 是并列入口、没有固定补查链，缺一条入口，从那条入口
@@ -154,7 +154,7 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
     （Desktop 侧 `composePiSystemPrompt` 预构建的产品段保持不变）。
 - **`ghost_list` 工具描述（副通道）**：同一 formatter 输出，与 system 段字节
   一致。副通道保证只看工具面的路径（以及历史行为）不回退。
-- **插件引擎（ACP）首轮说明**：插件引擎收不到 Cindy system 段，`AcpAgent.startSession`
+- **插件引擎（ACP）首轮说明**：插件引擎收不到 AIbert system 段，`AcpAgent.startSession`
   把同一份花名册文本放进新会话首条消息前的说明（只在 Agent 接收了 `cindy` 网关时），
   会话边界与 §3.4 相同（另一台电脑托管用快照、隔离伙伴不附、恢复会话不重复），见
   `docs/plans/acp-plugin-bridge.md`「插件与 Skill 告知」。
@@ -165,7 +165,7 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
 复用同账号已有插件。伙伴内置工具集的冻结名单不适用于插件 ID，插件仍由 §4 的实时可见性与
 调用授权守门。
 
-已安装插件无法满足请求时，伙伴经 `ghost_market_search` 查询 Cindy 服务端市场与用户配置的
+已安装插件无法满足请求时，伙伴经 `ghost_market_search` 查询 AIbert 服务端市场与用户配置的
 自定义市场；不以 Skill/MCP 搜索或模型供应商 Apps 市场代替。搜索只发现目录，不触发默认
 安装、更新、移除或账本修复。结果区分已装状态、实时可用性和来源不可用，失败不能解释为
 能力不存在。选定缺失插件后，`ghost_market_install` 绑定真实 plugin/release，复用现有
@@ -299,9 +299,9 @@ frontmatter `name + description` 的召回作用；`manual.items` 只是插件�
 ## 7. 明确不做的事
 
 - 不新增使用插件的全局路由 Skill；不把插件业务手册铺成全局 Skill。内置
-  `cindy-plugin-creator` 仅负责编写插件，不替代插件业务的渐进发现。插件工具的深入用法
+  `aibert-plugin-creator` 仅负责编写插件，不替代插件业务的渐进发现。插件工具的深入用法
   使用按需读取的 `manual`；需要斜杠命令或本地脚本的完整工作流可用插件 Skill 槽，它装在
-  Cindy 私有目录，随插件启停（见插件编写手册 §4.16）。
+  AIbert 私有目录，随插件启停（见插件编写手册 §4.16）。
 - 不维护排他的 active plugin / active context；插件切换不做上下文替换，规则
   适用范围由 `ghost_id + category` 边界保证。
 - 不引入宿主级 rules_revision / receipt 回执协议。

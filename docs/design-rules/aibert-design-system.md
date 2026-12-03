@@ -1,4 +1,4 @@
-# Cindy 设计系统索引
+# AIbert 设计系统索引
 
 > 本文件是 `docs/design-rules/` 全部设计文档的索引与版本台账（2026-07-24 起启用，此前为跳转 stub）。
 > 设计类 `.md` 一律放本目录，并在下表登记；规范正文不要写进本文件。
@@ -12,13 +12,13 @@ DS-7 已合并 [#4215](https://github.com/makecindy/cindy/pull/4215)。入口：
 
 DS-10 的报告分类、历史回放、真实运行和未验收项见 [结果索引](../design-evidence/2026-09-13/ds10-desktop-guards.md)。维护操作复用下面入口，独立贡献者试用与工程检查分别记录。
 
-DS-11 按2026-09-15用户复核意见修订，Cindy亮暗逐项对照与未验收项见 [DS-11 结果索引](../design-evidence/2026-09-15/ds11-review-fixes.md)。原生目检与用户最终视觉批准另记。
+DS-11 按2026-09-15用户复核意见修订，AIbert亮暗逐项对照与未验收项见 [DS-11 结果索引](../design-evidence/2026-09-15/ds11-review-fixes.md)。原生目检与用户最终视觉批准另记。
 
 ## 文档索引
 
 | 文档 | 内容 | 角色 |
 |---|---|---|
-| [`DESIGN.md`](./DESIGN.md) | 权威视觉规范入口：阅读路由、视觉语言（§1）、颜色（§2）、排版（§3）、组件（§4）、布局（§5）、交互约定与 Motion token（§14）、主题系统与 Token 参考（§10）、CINDY 皮肤族（§15）；已拆出的章节保留标题和跳转 | **权威正本**（原仓库根文件，根目录 `DESIGN.md` 保留为跳转入口） |
+| [`DESIGN.md`](./DESIGN.md) | 权威视觉规范入口：阅读路由、视觉语言（§1）、颜色（§2）、排版（§3）、组件（§4）、布局（§5）、交互约定与 Motion token（§14）、主题系统与 Token 参考（§10）、AIbert 皮肤族（§15）；已拆出的章节保留标题和跳转 | **权威正本**（原仓库根文件，根目录 `DESIGN.md` 保留为跳转入口） |
 | [`login-flow.md`](./login-flow.md) | 登录链路（§16，编号不变），含生成的登录色表 | `DESIGN.md` 专题，规范效力相同 |
 | [`message-link-clickability.md`](./message-link-clickability.md) | 聊天正文的链接操作与可点性信号（§14.5） | `DESIGN.md` 专题，规范效力相同 |
 | [`container-transform.md`](./container-transform.md) | 输入框工具栏的容器形变与工具栏分档（§14.4） | `DESIGN.md` 专题，规范效力相同 |
@@ -42,7 +42,7 @@ DS-11 按2026-09-15用户复核意见修订，Cindy亮暗逐项对照与未验�
 | [`exceptions/motion.md`](./exceptions/motion.md) | 动效例外：认可的动效类别与循环动效（原 §14.4 登记段） | 例外登记，规范效力相同 |
 | [`exceptions/brand-surfaces.md`](./exceptions/brand-surfaces.md) | 品牌界面：品牌图像、字标与吉祥物能出现在哪里（原 §15.7） | 例外登记，规范效力相同 |
 | [`design-governance.md`](./design-governance.md) | 设计系统治理合同：管道与记账（§1.1）、四种真相边界、Token 层级与现行 §10 三档的映射、兼容红线、工具单选、两级证据合同、PR 风险分类、治理接线纪律、待裁决登记、存量门禁处置表、实施路线图、已知边界（§13） | **治理正本**（管流程；视觉规则以 `DESIGN.md` 及其专题文件、例外登记为准，关系见 [design-governance §2](./design-governance.md#2-四种真相与职责边界)） |
-| [`design-inventory.md`](./design-inventory.md) | Cindy Desktop / Mobile 生产可达 UI 台账：GENERATED 登记事实（稳定 ID / 平台 / 标题 / 入口 / 路由覆盖）+ 人工迁移状态；组件、样式来源与 Token / 裸值统计不入库 | **台账正本**（schema 见 [`design-governance.md`](./design-governance.md) §2.1；生成 `pnpm design:inventory`，校验 `pnpm check:design-inventory`，统计报告 `pnpm design:inventory:report`） |
+| [`design-inventory.md`](./design-inventory.md) | AIbert Desktop / Mobile 生产可达 UI 台账：GENERATED 登记事实（稳定 ID / 平台 / 标题 / 入口 / 路由覆盖）+ 人工迁移状态；组件、样式来源与 Token / 裸值统计不入库 | **台账正本**（schema 见 [`design-governance.md`](./design-governance.md) §2.1；生成 `pnpm design:inventory`，校验 `pnpm check:design-inventory`，统计报告 `pnpm design:inventory:report`） |
 | [`desktop-bot-list-status.md`](./desktop-bot-list-status.md) | Desktop 伙伴与群列表状态、未读提示、时间保留和收起头像选中态 | 平台补充（由 DESIGN §2 Thinking Orange / Bot Unread Badge 与 §5 伙伴列表指针授权） |
 | [`ios-native-design.md`](./ios-native-design.md) | iOS 导航、原生面板与分组、玻璃材质、任务详情、紧凑搜索及触控验收；附当前迁移审查 | 平台补充（由 DESIGN Mobile 节授权） |
 | [Token README](../../packages/design-tokens/README.md) | Desktop DTCG 生产生成、维护/回退、实际接管与保留项，Mobile 待新方案共同确认 | **Token 合同入口**（构建期接管 Desktop，运行时只读生成子集） |
@@ -79,14 +79,14 @@ DS-11 按2026-09-15用户复核意见修订，Cindy亮暗逐项对照与未验�
 
 - **2026-11-29（`DESIGN.md` 瘦身 4b/4c：单功能规格与窄例外迁出，纯文档）**：24 节单功能界面规格、Worker 创建弹窗，以及夹在例外登记里的 8 段功能规格，迁到 9 份新专题文件（新建任务页、任务侧栏、供应商设置页、设置里的单页、Worker 创建弹窗、开始引导、聊天界面、远程连接 V2、输入框发送按钮），另向 `usage-history-charts.md`、`macos-menu-bar-quota.md` 追加迁入段；颜色、排版、间距与内容形状、动效、品牌界面五个领域的窄例外迁到 `exceptions/` 下的登记文件；§15.1 色板表并入 §15.16。正文逐字搬动（Worker 创建弹窗按 2026-11-29 截图补齐，见 `design-decision-log.md`），原位置保留标题和「正文已移至」指针，章节编号不变；正文里的日期与来源括号移到 `design-decision-log.md`；「阅读路由」、本索引和 `README.md` 同步登记，`README.md` 新增「往哪里写」写入规则。不改任何界面数值。
 
-- **2026-11-04（规范矛盾第二轮清理，纯文档）**：统一 CINDY 色值的决策记录与数值源指向；§9 示例改用 Token；红色白名单收敛到 §15.10；登录禁用态按两端分写；焦点写法明确为 box-shadow；语言范围改为全部支持语言；退役已不存在的群聊进度胶囊登记。不改任何界面数值，详见 `design-decision-log.md` 11-04。
+- **2026-11-04（规范矛盾第二轮清理，纯文档）**：统一 AIbert 色值的决策记录与数值源指向；§9 示例改用 Token；红色白名单收敛到 §15.10；登录禁用态按两端分写；焦点写法明确为 box-shadow；语言范围改为全部支持语言；退役已不存在的群聊进度胶囊登记。不改任何界面数值，详见 `design-decision-log.md` 11-04。
 
 - **2026-11-04（`DESIGN.md` 拆分专题，纯文档）**：§16 登录链路、§14.5 可点性、§14.4 容器形变、§2 壁纸与 §4 macOS 菜单栏面板移到同目录专题文件；iOS 导航并入 `ios-native-design.md` §8，手机气泡色、任务首页伙伴区和新建按钮形变并入手机设计指南 §9。正文逐字搬动，原位置保留标题和跳转，章节编号不变；`DESIGN.md` 开头新增「阅读路由」，改 UI 时按路由读取。登录色表的生成目标改为 `login-flow.md`。不改任何规则和界面数值。
 
 - **2026-11-02（台账只保留登记与人工区）**：`design-inventory.md` 的 GENERATED 区块移除可达组件、样式来源与 Token / 裸颜色 / 裸圆角统计，只留 surface ID、平台、标题、生产入口与路由覆盖；统计改由 `pnpm design:inventory:report` 按需输出到 `tmp/`。原因：统计随任意样式改动变化，每个 surface 只占一行，改到同一 surface 的 PR 合并时必然冲突，且只能重跑生成器解决；这项检查也不拦欠账增加。登记检查与人工区不变，拦新增裸色仍由 `check:design-colors` 负责。落点：治理 §2.1 / §9。
 
 - **2026-10-29（规范内部矛盾与过时说法清理，纯文档）**：`DESIGN.md` 主文字色改为 `--text-primary`（纯黑不再是普通文字层级，只留给已登记的 CTA 底与反相前景）；§7 / §9 的「零阴影 / 零渐变」改为指向 §6 与 §2 已登记例外；§9 设置页、Tabs、代码块示例对齐 §4 现行规则；Focus Blue 写明文本输入框例外；品牌红不再列「运行中」（§15.10 / §15.14）；Button 规格块补齐 28 / 24 / 22px；颜色审计、Toast 警告色、ConfirmDialog 危险色、motion token 位置、半透明 token、数值权威与 §13 待决指向按现状改写；§10 生成表 `--text-tertiary` 用途改源重生成。手机指南的圆角、颜色与交叉引用自相矛盾处一并修正；token 决策表与治理合同补取代 / 合并状态。不改任何界面数值。
-- **2026-10-27（登录页面板、控件与主按钮并入墨水口径）**：`DESIGN.md §16.1 / §16.5` 改写——登录面板、控件、描边、主按钮与 hover / pressed 取 CINDY 主界面对应角色（`loginInkLadder.test.ts` 逐项守护），2026-07-24 Figma 按钮状态矩阵与禁用叠层退役（ID 保留）；新增 `pnpm ui:check --page login-skin` 截图场景。详见 `design-decision-log.md` 10-27。
+- **2026-10-27（登录页面板、控件与主按钮并入墨水口径）**：`DESIGN.md §16.1 / §16.5` 改写——登录面板、控件、描边、主按钮与 hover / pressed 取 AIbert 主界面对应角色（`loginInkLadder.test.ts` 逐项守护），2026-07-24 Figma 按钮状态矩阵与禁用叠层退役（ID 保留）；新增 `pnpm ui:check --page login-skin` 截图场景。详见 `design-decision-log.md` 10-27。
 - **2026-10-23（登录页文字并入墨水阶梯；移除 Figma 组件读取记录）**：`DESIGN.md §16` 改为登录域唯一现行规则来源，登录文字 token 与主界面墨水档同值（`loginInkLadder.test.ts` 守护）；`figma-component-spec.md` 移除，按钮族状态矩阵迁入 §16.5。详见 `design-decision-log.md` 10-23。
 
 - **2026-09-27（Mobile 文字规范：字色 / 字号 / 字重 / 行高按角色收拢）**：`apps/mobile/docs/mobile-design-guide.md §3` 新增「文字规范速查」一张表作为 Mobile 文字规则正本（角色 → 字号 / 行高 / 字重 / 字色 + 四条硬规则 + 登记例外 + 机器拦截边界）；根 `AGENTS.md`、`DESIGN.md` Mobile 节与本索引「新贡献者」第 9 步指向该表；`typographyTokenDiscipline.test.ts` 新增「必须配行高」「浅色字不配粗字重」两条守护。裁决过程见 [`design-decision-log.md`](./design-decision-log.md) 09-26 / 09-27 各条。
@@ -103,15 +103,15 @@ DS-11 按2026-09-15用户复核意见修订，Cindy亮暗逐项对照与未验�
 
 - **2026-09-04（DS-4 Button 与 Input 标准组件）**：`components/ui/button.tsx` / `input.tsx` 落地；§4 回写高度 / hover 换色 / pressed / 字号字重 / secondary 绑 Tier-1 / ivory 登记债（拍板人 = 用户/设计师，2026-09-03）。影子包新建 component 层。路线图 DS-3 已是 #3798；DS-4 号待本张合入后回填。 同日 self-review 收口三处：hover / pressed 改为从本变体 rest 底色朝前景 color-mix 派生（初版 alias 到 `--surface-hover` 在四个暗色主题里状态不可区分，违反 §10 双模式门槛；字面量 pressed 不跟主题），新增守卫 `themes/__tests__/buttonStateContrast.test.ts` 锁 11 主题每档 ΔRGB ≥ 8；按钮 hover / active 加 `enabled:` 前缀，修禁用态仍会 hover 换色的行为回归；§4 单行输入 focus 环还原为 `--focus-ring-soft`，spec 与实现的偏差改为登记进 [`design-governance.md`](./design-governance.md) §10 待裁决表，不擅自统一。
 
-- **2026-09-02（Desktop 登录成功回调页 UX 覆盖）**：成功态移除返回 Cindy 按钮，改为 560×500 紧凑内容流卡片，底部显示本地化 3 秒倒计时并在结束时先移除文字再调用 `window.close()`；失败 / Warning 继续使用 680×680 卡片与返回操作。同步更新 `DESIGN.md §16`、`figma-component-spec.md §6`、`token-decision-table.md §4` 与客户端模板测试。
+- **2026-09-02（Desktop 登录成功回调页 UX 覆盖）**：成功态移除返回 AIbert 按钮，改为 560×500 紧凑内容流卡片，底部显示本地化 3 秒倒计时并在结束时先移除文字再调用 `window.close()`；失败 / Warning 继续使用 680×680 卡片与返回操作。同步更新 `DESIGN.md §16`、`figma-component-spec.md §6`、`token-decision-table.md §4` 与客户端模板测试。
 
 - **2026-09-02（DS-3 最小语义 Token 影子层）**：新建 `packages/design-tokens`（标准 DTCG JSON，reference → semantic 两层）。数据源为 DS-2b 冻结快照，零运行时接线；弃坑复查日期 2026-11-01。不改台账、不改产品代码。路线图 DS-2b 回填为 #3700。
 - **2026-08-31（Switch / 通用手柄交稿包入仓）**：登记 `gamepads/nintendo-switch-pro/`、`gamepads/switch-joy-con/`、`gamepads/ultimate-c1/` 三组同事线稿，设置页 Nintendo 默认 Switch Pro、接上 Joy-Con 时换 Joy-Con 图，通用手柄用 Ultimate C1。零视觉规范改写。
-- **2026-08-30（治理合同修订：管道/记账、已知边界、路线图勘误；同日按 review 收口）**：[`design-governance.md`](./design-governance.md) 新增 §1.1「管道与记账」（守卫红灯不是禁令——管道规则不许绕、记账值走「同 PR 更新快照/台账 + 设计师批」的合法路径改，消灭的是「没人决定过的变化」；**保护值例外**：CINDY 皮肤族 / U2 二级信息色 / `annotation-accent` 不适用通用路径，须按 `DESIGN.md` 各自的用户裁决或冻结条款；正式豁免登记是合法路径，只禁未经裁决为消红灯加豁免）与 §13「已知边界」（正则扫描边界——内联样式字面量会被 `hardcoded-color-audit` 发现、真正扫不到的是动态值与 canvas/xterm 自绘；复用道路唯一靠 review 不靠机器；**新代码默认走语义层**、保留 §3.3/§3.4 既有准入、仅存量渐进），两节自
+- **2026-08-30（治理合同修订：管道/记账、已知边界、路线图勘误；同日按 review 收口）**：[`design-governance.md`](./design-governance.md) 新增 §1.1「管道与记账」（守卫红灯不是禁令——管道规则不许绕、记账值走「同 PR 更新快照/台账 + 设计师批」的合法路径改，消灭的是「没人决定过的变化」；**保护值例外**：AIbert 皮肤族 / U2 二级信息色 / `annotation-accent` 不适用通用路径，须按 `DESIGN.md` 各自的用户裁决或冻结条款；正式豁免登记是合法路径，只禁未经裁决为消红灯加豁免）与 §13「已知边界」（正则扫描边界——内联样式字面量会被 `hardcoded-color-audit` 发现、真正扫不到的是动态值与 canvas/xterm 自绘；复用道路唯一靠 review 不靠机器；**新代码默认走语义层**、保留 §3.3/§3.4 既有准入、仅存量渐进），两节自
   mivo-canvas-plugin 仓 4/7 张 PR 实战沉淀移植。勘误三处：§2 旧编号「PR-8」→「DS-8」；§12 依赖行 DS-6 前置由已关闭的圆角裁决改为「Permission 迁移余项」并补 DS-7 受 `radius` 覆盖裁决约束；§12 路线图回填 DS-1 = #3609（合入日期修正为 2026-08-30）。零视觉，非 DS 序号。
 - **2026-08-30（生产 UI 台账）**：新建 [`design-inventory.md`](./design-inventory.md)，登记 Desktop 生产可达 surface（生成器 `pnpm design:inventory` / 校验 `pnpm check:design-inventory`）。首轮全部 `legacy`；Mobile 待 DS-9 增量。本条目仅登记台账与生成器；产品代码零改动。
 - **2026-08-29（圆角三档写死）**：`DESIGN.md §5` Border Radius Scale 措辞加硬（拍板人 = 用户）：按钮一律胶囊（含权限允许/拒绝，删除「cannot wear the pill」主观逃生口）、8px 档判据改为「盒内非按钮」、4px 不入档（30 处生产存量登记为债、新代码禁止、机器拦截随设计系统棘轮 PR 落地）、「看起来小」不是改档理由、不加档。2px status micro-cells 窄豁免不变。**同轮补充裁决（随 #3619 review 落定）**：textarea 一律 8px（不设嵌套前提，§4/§7/§9 摘要句逐一对齐，§5 为唯一裁决源）；已登记的裸文字按钮（向导「← 上一步」、§16.3 登录文字按钮）是胶囊**唯一豁免**、不带圆角，新增用法须在组件条目登记——透明填充 / 仅描边控件不属豁免（fill 样式从不改变档位）。裁决全文与未决余项（允许/拒绝主次、双端几何）见 [`design-decision-log.md`](./design-decision-log.md)「08-29」两条。**［09-07 更新：圆角分配入口改为 §5 两步判定树（登记形状优先），「按钮一律胶囊／唯一豁免」绝对化措辞改为「未命中 Step 1 的普通控件框」，2px status micro-cells 例外改按 data mark 登记成员归类；三档数值不变，见 09-07 条。］**
-- **2026-08-29（设计系统治理合同）**：新建 [`design-governance.md`](./design-governance.md)，启动设计系统治理（九张主线 PR 的第一张，纯文档）。定案：四种真相边界（规则 = `DESIGN.md`、数值现阶段 = `colors.ts` / 目标 = `packages/design-tokens` DTCG、台账 = 未来的 `design-inventory.md`、视觉 = 真实运行截图）；Token 工具单选 Terrazzo（锁 2.7.1，推迟到生成切换才安装）、不采用 Style Dictionary；可见 PR 两级证据合同（静态守卫测试 + 真实 Cindy Light/Dark 截图）；PR 三类风险不混张；旧 Token ID 不删不改名、用户主题不改写磁盘两条兼容红线；PermissionPrompt 圆角混用（8px×4 / 4px×4 / 12px×1，2026-08-29 实测，生成命令见 [`design-decision-log.md`](./design-decision-log.md)「08-29」条计数口径块）登记为待裁决项，裁决未关闭前相关文件不进迁移 diff。存量门禁与文档逐项登记处置去向（含 `DESIGN.md §10` Tier-1 表与 `§16.1` 表「生成切换后由机器摘要替代、此前维持人工维护」）。本条目仅登记治理文件；`DESIGN.md` 正文零改动。
+- **2026-08-29（设计系统治理合同）**：新建 [`design-governance.md`](./design-governance.md)，启动设计系统治理（九张主线 PR 的第一张，纯文档）。定案：四种真相边界（规则 = `DESIGN.md`、数值现阶段 = `colors.ts` / 目标 = `packages/design-tokens` DTCG、台账 = 未来的 `design-inventory.md`、视觉 = 真实运行截图）；Token 工具单选 Terrazzo（锁 2.7.1，推迟到生成切换才安装）、不采用 Style Dictionary；可见 PR 两级证据合同（静态守卫测试 + 真实 AIbert Light/Dark 截图）；PR 三类风险不混张；旧 Token ID 不删不改名、用户主题不改写磁盘两条兼容红线；PermissionPrompt 圆角混用（8px×4 / 4px×4 / 12px×1，2026-08-29 实测，生成命令见 [`design-decision-log.md`](./design-decision-log.md)「08-29」条计数口径块）登记为待裁决项，裁决未关闭前相关文件不进迁移 diff。存量门禁与文档逐项登记处置去向（含 `DESIGN.md §10` Tier-1 表与 `§16.1` 表「生成切换后由机器摘要替代、此前维持人工维护」）。本条目仅登记治理文件；`DESIGN.md` 正文零改动。
 - **2026-08-24（手柄线稿交稿）**：新增 [`gamepad-silhouette-authoring.md`](./gamepad-silhouette-authoring.md)，把设置页 Xbox 手柄图的画法收成同事交稿约定（同网格、长弧、键壳分家、热区与填充）。
 - **2026-08-06（资源用量进程类别色）**：按用户对资源用量面板“icon 改为彩色”的走查要求，`DESIGN.md §2 / §10` 登记仅限 14px 进程类型 glyph 的六色 Light / Dark 调色板；颜色只编码任务 Agent、控制面服务、主进程、Renderer、GPU、Utility 类别，不表达健康或运行状态，行背景、文字、指标与操作继续保持中性。对应 token 加入外部主题导入保护，防类别色随导入主题漂移；该例外不得扩散到其它表格或进程 UI。
 - **2026-08-03（排版立法：字重四档 + 桌面字号白名单，issue #1505 PR1）**：`DESIGN.md §3` 字重梯由「仅 400/500」修订为 400/500/600/700 四档（600 = 限量强调收编存量 72 处 semibold（生产代码口径）；700 仅限豁免域；800 及中间值全禁；与手机端 `fontWeight` token 对齐），§3 Principles / §7 Don'ts / §9 Iteration Guide 三处「never bold」表述同步改写；§3 新增四个小节——「字重阶梯」（含 CJK 伪粗体注记：中文层级不得依赖 600 vs 700）、「桌面 UI 字号白名单」（UI 段 {10–16} + 标题段 {18,20,24,28}，禁任意值 `text-[Npx]` 与小数；语义别名只收编 `xs/sm/base/lg`，源码侧禁止 `xl` 及以上，配置侧遗留项不在本轮删除范围；**四个权威来源的镜像关系已由 PR #1553 建立，另有 tailwind-merge 字号去重消费端单独校验**）、「排版豁免登记表」（登录品牌画布 / markdown `<strong>` / hljs 移植 / 外部页注入 / 手机 WebView 生成器 / 紧凑模式派生值）、「排版 non-goals」（line-height 混轨等本轮明确不治理）。走查数据、三项拍板与后续施工计划见 [`design-decision-log.md`](./design-decision-log.md)「2026-08-03」条与 issue #1505。

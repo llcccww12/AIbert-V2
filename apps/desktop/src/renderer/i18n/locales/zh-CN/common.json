@@ -1993,7 +1993,7 @@
         "unlockSubmit": "解锁",
         "generateTitle": "生成新的 SSH 密钥",
         "nameLabel": "名字（可选）",
-        "nameHint": "保存为 ~/.ssh/<名字>。默认为「cindy」，重名时自动加 -1、-2…",
+        "nameHint": "保存为 ~/.ssh/<名字>。默认为「aibert」，重名时自动加 -1、-2…",
         "encryptLabel": "用 passphrase 加密（推荐）",
         "encryptHint": "passphrase 现在输入一次，然后 ssh-add 会把解密后的密钥缓存在系统 ssh-agent 里。macOS 还会把 passphrase 存到 Keychain，重启后自动恢复。",
         "passLabel": "Passphrase",
@@ -2787,7 +2787,7 @@
       "linuxUpdates": {
         "title": "Linux 安装与更新",
         "description": "Ubuntu 使用系统 .deb 安装包。Arch Linux 和 Omarchy 使用受管理的用户目录安装器，复用同一份经过校验的 .deb 内容，无需 Debian 包管理器。",
-        "item1": "Ubuntu：使用 sudo apt install ./cindy-<version>-<arch>.deb。Arch/Omarchy：请按 docs/linux.md 中的用户目录安装指南操作。",
+        "item1": "Ubuntu：使用 sudo apt install ./aibert-<version>-<arch>.deb。Arch/Omarchy：请按 docs/linux.md 中的用户目录安装指南操作。",
         "item2": "点击更新后，系统 .deb 安装需要授权；用户目录安装无需系统密码即可切换版本。其他包管理器安装的版本请通过对应包管理器更新。",
         "item3": "Linux x64 和 arm64 支持 Beta 渠道。用户目录安装可在空闲时自动安装更新；已配置免密授权的系统 .deb 安装也可在空闲时自动安装更新，其他系统 .deb 安装仅在你选择重启时应用更新。"
       },
@@ -6765,7 +6765,7 @@
       },
       "hook": {
         "description": "把 Slack、Telegram、飞书 / Lark 等渠道接入同一个 AIbert：消息都会派发到这台设备，共用这里的项目清单和任务；每个项目的模型和权限所有渠道共用一份，账号绑定按渠道分开保存。",
-        "slackDescription": "绑定 Slack workspace，在 Slack 里 @Cindy 派发任务。",
+        "slackDescription": "绑定 Slack workspace，在 Slack 里 @AIbert 派发任务。",
         "slackDisabledHint": "打开开关即发起 Slack 授权，绑定完成后即可在 Slack 里派发任务。",
         "slackBoundHint": "已完成绑定。关闭开关将解除绑定，重新打开需再次授权。",
         "lifecycleAnnouncement": {
@@ -8866,14 +8866,14 @@
         "action": "重新安装",
         "actionAria": "重新安装插件「{{name}}」",
         "noticeTitle": "需要恢复安装",
-        "bodyLegacy": "AIbert 无法验证这个插件的完整安装记录，因此已暂停运行。请重新安装原市场版本，或重新选择对应的 .cindy 包。",
-        "bodyInvalid": "这个插件的安装验证记录已损坏，因此已暂停运行。请重新安装原市场版本，或重新选择对应的 .cindy 包。",
+        "bodyLegacy": "AIbert 无法验证这个插件的完整安装记录，因此已暂停运行。请重新安装原市场版本，或重新选择对应的 .aibert 包。",
+        "bodyInvalid": "这个插件的安装验证记录已损坏，因此已暂停运行。请重新安装原市场版本，或重新选择对应的 .aibert 包。",
         "bodyBuiltinRestart": "这个内置插件的安装验证记录出了问题。重启 AIbert 即可自动恢复，无需其他操作。"
       },
       "install": "从文件安装…",
       "empty": "还没有安装任何插件",
       "enterpriseEmptyHint": "可以从企业插件市场安装，也可以导入插件包。",
-      "emptyHint": "可从插件市场安装，或点击右上角导入 .cindy 文件",
+      "emptyHint": "可从插件市场安装，或点击右上角导入 .aibert 文件",
       "legacyRecovery": {
         "title": "旧版本插件正在等待恢复",
         "deferred": "检测到 {{count}} 个旧插件目录。为避免其它实例仍在使用这些数据，AIbert 暂缓了自动恢复。",
@@ -8931,7 +8931,7 @@
         "uninstalled": "已卸载「{{name}}」",
         "updated": "「{{name}}」已更新到 v{{version}}",
         "reapproved": "已恢复「{{name}}」",
-        "exported": "已导出「{{name}}」的 .cindy 文件",
+        "exported": "已导出「{{name}}」的 .aibert 文件",
         "exportFailed": "导出「{{name}}」失败，请重试",
         "projectDisabled": "已在此项目停用「{{name}}」",
         "projectEnabled": "「{{name}}」在此项目恢复跟随全局"
@@ -8979,7 +8979,7 @@
         "originMarket": "来自 {{appName}} 插件市场",
         "originCustomMarket": "来自自定义市场「{{name}}」",
         "originCustomMarketUnnamed": "来自自定义市场",
-        "originLocalFile": "来自本地 .cindy 文件",
+        "originLocalFile": "来自本地 .aibert 文件",
         "originForge": "本地开发的插件",
         "initiatedByAgent": "由 Agent 发起 · {{origin}}",
         "confirmInstall": "安装",
@@ -9331,14 +9331,14 @@
         "confirmCancel": "取消"
       },
       "errors": {
-        "fileInvalid": "不是合法的 .cindy 插件文件",
+        "fileInvalid": "不是合法的 .aibert 插件文件",
         "hostUnsupported": "当前 AIbert 无法识别此插件的清单格式。",
         "reinstallCleanupPending": "上次插件卸载未完成，请稍后重试安装",
         "reinstallStartupCleanupPending": "上次卸载尚未完成。AIbert 会在下次启动时继续清理，清理完成后可重新安装",
         "alreadyInstalled": "这个插件已经安装",
         "commandConflict": "它的指令与已安装的插件冲突。请先卸载另一个插件，或让作者重命名该指令",
         "idReserved": "{{reservedGhostIdPrefixes}} 是官方插件保留前缀，不能通过拖入、选择文件或自定义插件市场装入；请从 AIbert 插件市场安装对应的官方插件",
-        "brokerManualInstallNotAuthorized": "本地装入的 .cindy 不能使用授权 broker；请改从组织插件市场安装",
+        "brokerManualInstallNotAuthorized": "本地装入的 .aibert 不能使用授权 broker；请改从组织插件市场安装",
         "brokerRedirectPortRequired": "这个插件声明了授权 broker，但没有在同一项 OAuth 配置中声明 redirectPort。请让作者补上该字段，确保授权最后一跳能回到本机监听端口。",
         "sourceMissing": "找不到所选文件",
         "generic": "操作失败，请稍后重试",
@@ -9400,7 +9400,7 @@
         "infoPackageSize": "包大小",
         "infoPackageSizeWithVersion": "{{size}}（{{version}}）",
         "updateTitle": "更新版本",
-        "updateDesc": "选择新的 .cindy 文件原位替换；启用状态与面板位置保持不变。",
+        "updateDesc": "选择新的 .aibert 文件原位替换；启用状态与面板位置保持不变。",
         "errandPrefs": {
           "title": "模型与任务",
           "desc": "模型用于这个插件的快问快答和它新建的任务，默认跟随系统辅助模型；新建任务默认沿用发起任务的模型。",
@@ -9446,8 +9446,8 @@
         "disabledLabel": "已停用",
         "useDisabled": "请先启用插件",
         "moreActions": "更多插件操作",
-        "updateFromFile": "从 .cindy 文件更新…",
-        "exportPackage": "导出 .cindy 文件…",
+        "updateFromFile": "从 .aibert 文件更新…",
+        "exportPackage": "导出 .aibert 文件…",
         "exportFileType": "AIbert 插件",
         "settingsTitle": "{{name}} 设置",
         "settingsUnavailableUntilRestore": "恢复插件后可继续使用这项配置。",
@@ -10365,10 +10365,10 @@
       "stepLinuxKeyring": "解锁桌面的密钥环，并确认系统的密钥存储服务正在运行。",
       "stepRestartMac": "从 AIbert 菜单选择退出（⌘Q），再重新打开。仅关闭窗口不会退出应用。",
       "stepRestart": "从 AIbert 菜单或系统托盘选择退出，再重新打开。仅关闭窗口可能仍会在后台运行。",
-      "stepSupport": "完整退出后仍未恢复，请联系 feedback@cindy.app，提供操作系统、AIbert 版本和下方错误码。日志仅私下提供给支持人员。",
+      "stepSupport": "账单或使用问题请联系 AIbert 管理员。",
       "preserveData": "请保留已保存的凭证和钥匙串条目，删除它们可能导致其他已连接账号无法使用。",
       "openLogs": "打开日志文件夹",
-      "logsFailed": "无法打开日志文件夹，请重试，或将错误码发给 feedback@cindy.app",
+      "logsFailed": "账单或使用问题请联系 AIbert 管理员。",
       "confirm": "关闭帮助"
     },
     "recheck": "重新尝试登录"
@@ -10467,7 +10467,7 @@
       "reasons": {
         "HOST_ACCOUNT_MISMATCH": {
           "body": "这份数据属于另一个账号，和 AIbert 后台服务保存的登录不一致。",
-          "action": "请用原来的账号运行 cindy-host login，再重新启动 AIbert 后台服务，然后重新打开 AIbert。"
+          "action": "请用原来的账号运行 aibert-host login，再重新启动 AIbert 后台服务，然后重新打开 AIbert。"
         },
         "HOST_DATABASE_LOCKED": {
           "body": "另一个 AIbert 程序正在使用这份数据。",
@@ -10475,7 +10475,7 @@
         },
         "HOST_DATABASE_UNAVAILABLE": {
           "body": "这个账号的数据打不开。",
-          "action": "如果最近用过更新版本的 AIbert，请先把这台电脑上的 AIbert 更新到最新版本，再重新启动 AIbert 后台服务，然后重新打开 AIbert；否则运行 cindy-host status 查看原因。"
+          "action": "如果最近用过更新版本的 AIbert，请先把这台电脑上的 AIbert 更新到最新版本，再重新启动 AIbert 后台服务，然后重新打开 AIbert；否则运行 aibert-host status 查看原因。"
         },
         "HOST_SIGN_IN_SERVICE_UNREACHABLE": {
           "body": "AIbert 后台服务启动时连不上登录服务。",
@@ -10483,7 +10483,7 @@
         },
         "HOST_START_FAILED": {
           "body": "AIbert 后台服务启动时出错。",
-          "action": "请重新启动 AIbert 后台服务，然后重新打开 AIbert。如果还是出错，运行 cindy-host status 查看原因。"
+          "action": "请重新启动 AIbert 后台服务，然后重新打开 AIbert。如果还是出错，运行 aibert-host status 查看原因。"
         }
       }
     },
@@ -10545,7 +10545,7 @@
       "unknownWait": "服务端未提供等待时间，请稍后再试，避免连续获取验证码。",
       "intro": "登录服务暂时限制了请求次数。这与本机凭证存储异常是不同的问题。",
       "guidance": "请等待后再获取验证码。重启、重装或切换网络不保证解除限流。",
-      "support": "等待后仍无法登录，请将日志私下发给 feedback@cindy.app，并提供操作系统、AIbert 版本、出错时间和下方错误码。请勿公开发布日志。"
+      "support": "账单或使用问题请联系 AIbert 管理员。"
     },
     "signup": {
       "title": "还没有 AIbert 账号",
@@ -12535,7 +12535,7 @@
         "loadEarlierFailed": "更早的消息没能加载，请再试一次",
         "emptyTitle": "群里还没有消息",
         "emptyDescription": "说一句话开始，伙伴们会接着聊。@ 某位伙伴就只让它回答。",
-        "emptyDescriptionWithAssistant": "可以 @Cindy，或从右上角邀请朋友和伙伴。",
+        "emptyDescriptionWithAssistant": "可以 @AIbert，或从右上角邀请朋友和伙伴。",
         "emptyDescriptionInvite": "可以从右上角邀请朋友和伙伴。",
         "roundEnded": "伙伴们说完了",
         "stepTag": "第 {{count}} 步",
@@ -12825,11 +12825,11 @@
         "actingFor": "{{name}} · 替 {{person}}",
         "checkout": {
           "preparing": "（AIbert）这个群的项目 {{repo}} 正在下载到这台电脑的当前目录，几分钟内会好。下载完成前目录可能是空的：只是闲谈、提问就直接回答；要用到代码时，等目录里出现项目文件再做。",
-          "gitMissing": "（AIbert）这个群的项目 {{repo}} 还没下载到这台电脑：这台电脑还没有安装 git。{{guide}}装好后再 @Cindy，AIbert 会自动下载项目并在里面干活。",
-          "signInOpened": "（AIbert）这个群的项目 {{repo}} 还没下载到这台电脑：需要先连接你的 GitHub 账号。AIbert 已在这台电脑上打开 GitHub 登录，登录好后再 @Cindy，AIbert 会自动下载项目。",
-          "signIn": "（AIbert）这个群的项目 {{repo}} 还没下载到这台电脑：需要先连接你的 GitHub 账号。请在这台电脑的 AIbert 里登录 GitHub，然后再 @Cindy。",
-          "unavailable": "（AIbert）这个群的项目 {{repo}} 没能下载到这台电脑：你的 GitHub 账号可能没有这个仓库的权限，或者网络不通。确认能在 GitHub 上打开这个仓库后再 @Cindy。",
-          "accessRequired": "（AIbert）这个群的项目 {{repo}} 没能下载到这台电脑：这台电脑的 git 还不能访问 {{host}}。先在这台电脑上用 git 克隆过一次这个仓库（或配置好访问令牌），再 @Cindy。",
+          "gitMissing": "（AIbert）这个群的项目 {{repo}} 还没下载到这台电脑：这台电脑还没有安装 git。{{guide}}装好后再 @AIbert，AIbert 会自动下载项目并在里面干活。",
+          "signInOpened": "（AIbert）这个群的项目 {{repo}} 还没下载到这台电脑：需要先连接你的 GitHub 账号。AIbert 已在这台电脑上打开 GitHub 登录，登录好后再 @AIbert，AIbert 会自动下载项目。",
+          "signIn": "（AIbert）这个群的项目 {{repo}} 还没下载到这台电脑：需要先连接你的 GitHub 账号。请在这台电脑的 AIbert 里登录 GitHub，然后再 @AIbert。",
+          "unavailable": "（AIbert）这个群的项目 {{repo}} 没能下载到这台电脑：你的 GitHub 账号可能没有这个仓库的权限，或者网络不通。确认能在 GitHub 上打开这个仓库后再 @AIbert。",
+          "accessRequired": "（AIbert）这个群的项目 {{repo}} 没能下载到这台电脑：这台电脑的 git 还不能访问 {{host}}。先在这台电脑上用 git 克隆过一次这个仓库（或配置好访问令牌），再 @AIbert。",
           "installGit": {
             "darwin": "在「终端」里运行 xcode-select --install，按提示装好即可。",
             "win32": "从 https://git-scm.com/download/win 下载 Git 安装，一路默认即可。",
@@ -13225,6 +13225,7 @@
         "description": "遇到需要你本人输入的登录信息、密码或验证码时，允许这位伙伴请你在任意设备上填写。你填写的内容不会交给它。"
       },
       "intro": "选择这位伙伴能用的技能、工具和 MCP，从下一条消息开始生效。",
+      "projectIntro": "查看这位伙伴学会的技能，以及当前运行环境提供的技能、工具和 MCP。",
       "alwaysOn": "始终开启",
       "core": {
         "group": "核心技能",
@@ -16121,7 +16122,7 @@
       "statBranchesLabel": "本机分支",
       "statWorktreesLabel": "隔离副本 (worktree)",
       "statCount": "{{count}} 个",
-      "statCindyBranches": "含 {{count}} 个 cindy/* 历史分支",
+      "statCindyBranches": "含 {{count}} 个 历史分支",
       "statActiveProtected": "{{count}} 个活跃任务（自动保护）",
       "statIdleOnly": "{{count}} 个闲置可检查",
       "statIdleAndFailed": "{{idle}} 个闲置 · {{failed}} 处回收残留",
@@ -16135,7 +16136,7 @@
       "snoozedToast": "已关闭红点提醒 7 天，随时仍可在分支弹层内发起整理",
       "agentPromptFilled": "已填入只读盘点指令（不会自动删除，且已在主目录就绪），按回车开始",
       "promptIntro": "请先以【只读盘点】方式帮我整理当前项目的本地分支和 worktree 隔离副本（第一阶段严格只读：不执行删除、reset、checkout、fetch/prune，大仓也不要对全量分支跑 diff/cherry）：",
-      "promptFocusMerged": "已合并的历史本地分支与 cindy/* 分支（含 Squash Merge：优先用 GitHub 插件 GraphQL 批量核对 PR，必须校验本地 HEAD SHA 与已合并 PR 的 headRefOid 一致或为其祖先，严禁仅凭同名分支判定）",
+      "promptFocusMerged": "已合并的历史本地分支与 分支（含 Squash Merge：优先用 GitHub 插件 GraphQL 批量核对 PR，必须校验本地 HEAD SHA 与已合并 PR 的 headRefOid 一致或为其祖先，严禁仅凭同名分支判定）",
       "promptFocusWorktrees": "闲置的 worktree 副本（仅对候选清理目录快速估算空间，不对主仓递归 du；在 macOS APFS 下区分 node_modules 共享块与构建产物等真实可释放空间）",
       "promptFocusUnpushed": "仍含未推送提交、未保存本地改动或 git stash、需要我确认去留的分支与副本",
       "promptStepFocus": "1. 重点盘点：{{focus}}。",
@@ -19216,7 +19217,7 @@
       },
       "cell": {
         "tag": "项目",
-        "tooltip": "由 .cindy/automations/schedules.json 管理，不能在 UI 中编辑"
+        "tooltip": "由 .aibert/automations/schedules.json 管理，不能在 UI 中编辑"
       }
     },
     "button": {
@@ -19264,7 +19265,7 @@
       "removeProject": {
         "menu": "从项目移除",
         "confirmTitle": "从项目移除自动化？",
-        "confirmDescription": "将从 .cindy/automations/schedules.json 中删除「{{name}}」。commit 后会影响所有协作者。",
+        "confirmDescription": "将从 .aibert/automations/schedules.json 中删除「{{name}}」。commit 后会影响所有协作者。",
         "confirm": "移除",
         "demote": "移除并保留个人副本",
         "demoteSuccess": "已从项目移除，并保留为个人自动化"
@@ -20393,9 +20394,9 @@
       "descriptionRevealPath": "该路径只会在你允许后返回给当前 Agent，并进入对话记录；配对设备可能会同步这条记录。此操作不授予插件读取文件的权限。",
       "descriptionFsWrite": "该插件请求在当前任务的工作目录写入以下文件。允许后，本任务内它再写入同一目录时不再询问。",
       "descriptionWorkspace": "该文件夹在当前任务的工作目录之外。允许后，AIbert 会以它为工作目录在侧边栏创建一个空任务（已有任务时直接复用），不会读取其中的文件。",
-      "descriptionForgeSource": "以下目录在当前任务的工作目录之外。允许后，Forge 会在该目录打包或生成插件源码（会写入 .cindy 产物或骨架文件）。",
+      "descriptionForgeSource": "以下目录在当前任务的工作目录之外。允许后，Forge 会在该目录打包或生成插件源码（会写入 .aibert 产物或骨架文件）。",
       "descriptionForgeScaffold": "以下目录在当前任务的工作目录之外。允许后，Forge 会在该目录生成插件源码骨架。",
-      "descriptionForgePack": "以下目录在当前任务的工作目录之外。允许后，Forge 会在该目录打包插件并写入 .cindy 产物。",
+      "descriptionForgePack": "以下目录在当前任务的工作目录之外。允许后，Forge 会在该目录打包插件并写入 .aibert 产物。",
       "descriptionForgeInstall": "以下目录在当前任务的工作目录之外。允许后，Forge 会打包该目录的插件，并安装、启用到本机。",
       "descriptionOutsideWorkdir": "以下路径在当前任务的工作目录之外。允许后，当前工具可以读取或写入该位置。",
       "descriptionOutsideRead": "以下路径在当前任务的工作目录之外。允许后，当前工具可以读取该位置。",
@@ -21865,6 +21866,7 @@
     "sidebar": "余额与订阅",
     "settings": {
       "title": "用量和计费",
+      "privateSupportHint": "账单或使用问题请联系 AIbert 管理员。",
       "supportHint": "遇到问题？可通过 {{email}} 寻求帮助。",
       "subscriptionCard": {
         "title": "当前套餐",

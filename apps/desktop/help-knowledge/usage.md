@@ -24,7 +24,7 @@ AIbert has several places that answer "how much have I used?". Pick the one that
 
 **Menu bar (macOS):**
 
-- **Show remaining usage in the menu bar** (on by default) is in **Settings > General > App Behavior**. It adds a AIbert icon to the macOS menu bar; click it to see what's left on your subscriptions, your AIbert balance, and today's usage.
+- **Show remaining usage in the menu bar** (on by default) is in **Settings > General > App Behavior**. It adds an AIbert icon to the macOS menu bar; click it to see what's left on your subscriptions, your AIbert balance, and today's usage.
 
 **Activity Monitor — what's using CPU and memory:**
 

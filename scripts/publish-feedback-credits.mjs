@@ -1,7 +1,7 @@
 // Runs on the trusted main checkout. Release trees supply data only.
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { collect, git, replyDestination, wall } from './feedback-credits.mjs';
+import { collect, FEEDBACK_REPOSITORY, git, replyDestination, wall } from './feedback-credits.mjs';
 
 const branch = 'refs/heads/community-credits';
 const bot = 'github-actions[bot]';
@@ -35,10 +35,10 @@ export function publisher() {
 
 function requestFor(row, env) {
   const target = replyDestination(row.replyTo);
-  const release = 'https://github.com/makecindy/cindy/releases/tag/' + row.version;
-  const text = 'Thanks for your feedback! The change in Cindy PR #' + row.pr + ' shipped in ' + row.version + '. ' + release;
+  const release = 'https://github.com/' + FEEDBACK_REPOSITORY + '/releases/tag/' + row.version;
+  const text = 'Thanks for your feedback! The change in AIbert PR #' + row.pr + ' shipped in ' + row.version + '. ' + release;
   if (target.service === 'github') return {
-    url: 'https://api.github.com/repos/makecindy/cindy/issues/' + target.issue + '/comments',
+    url: 'https://api.github.com/repos/' + FEEDBACK_REPOSITORY + '/issues/' + target.issue + '/comments',
     token: env.GH_TOKEN, scheme: 'Bearer', body: { body: text },
   };
   if (target.service === 'discord') return {
@@ -97,7 +97,7 @@ export async function publish(rows, { receipts, save }, env, send = fetch) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const summaries = execFileSync('gh', ['api', '--paginate', 'repos/makecindy/cindy/releases?per_page=100',
+  const summaries = execFileSync('gh', ['api', '--paginate', 'repos/' + FEEDBACK_REPOSITORY + '/releases?per_page=100',
     '--jq', '.[] | {tag_name, published_at, draft} | @json'], { encoding: 'utf8' }).trim();
   const releases = summaries ? summaries.split('\n').map(s => JSON.parse(s)) : [];
   await publish(collect(releases), publisher(), process.env);

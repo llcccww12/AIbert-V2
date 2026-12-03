@@ -4,7 +4,7 @@
 `checksCapabilityApproved` 控制；旧记录缺字段仍保持原功能，不自动获权。
 沙箱新增 `cindy.checks.list/probe`，只交换 changed / unchanged / unknown，宿主按
 发送者实例、owner 代次及安装批准 revision 校验；来源自己的网络授权不扩大。
-内置本机 Cindy 历史也只返回有无新对话，不暴露正文或会话身份。具体边界见随包作者手册
+内置本机 AIbert 历史也只返回有无新对话，不暴露正文或会话身份。具体边界见随包作者手册
 `plugin-control-points.md`。新插件在旧宿主无 API 时回到原来的有预算增量整理。
 已批准的 root Gmail / Google Calendar 通过宿主固定的 accounts/run 只读适配复用现有工具，
 无需修改来源插件；只读一条索引或日程，不取正文，分页、账号变化或预算不足返回 unknown。

@@ -25,7 +25,7 @@ export async function withLocalProjectContext<T extends object>(
 ): Promise<ControlResult<T, string>> {
   const client = tryGetDbClient();
   if (!client || isAppSessionBoundaryPending())
-    return fail('HOST_NOT_READY', 'Cindy project storage is not ready.');
+    return fail('HOST_NOT_READY', 'AIbert project storage is not ready.');
   const owner = getActiveDataOwnerPushStamp();
   const assertActionCurrent = captureTaskActionSyncGuard();
   const isCurrent = () => {
@@ -39,7 +39,7 @@ export async function withLocalProjectContext<T extends object>(
   };
   const assertCurrent = () => {
     assertActionCurrent?.();
-    if (!isCurrent()) throwIpcError('PRECONDITION_FAILED', 'The active Cindy account changed.');
+    if (!isCurrent()) throwIpcError('PRECONDITION_FAILED', 'The active AIbert account changed.');
   };
   try {
     await assertTaskActionCurrent();
@@ -50,13 +50,13 @@ export async function withLocalProjectContext<T extends object>(
         .from(sessions)
         .where(eq(sessions.id, callerSessionId))
         .limit(1);
-      if (!isCurrent()) return fail('PRECONDITION_FAILED', 'The active Cindy account changed.');
+      if (!isCurrent()) return fail('PRECONDITION_FAILED', 'The active AIbert account changed.');
       if (!caller)
         return fail('NO_SESSION_CONTEXT', 'The calling task is not available in this account.');
       if (caller.remoteHostId)
         return fail(
           'UNSUPPORTED_CAPABILITY',
-          'Project registration only supports local Cindy tasks.',
+          'Project registration only supports local AIbert tasks.',
         );
       // Account-generation checkpoint. Bot callers may manage projects; the
       // helper surface names the five project tools and keeps the rest of

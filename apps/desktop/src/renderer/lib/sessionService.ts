@@ -372,7 +372,7 @@ export async function requestFork(request: ForkRequest): Promise<ForkClientRecei
   return recoverForkRequest(request, async value => {
     const result = await wrap(makerApiFor(value.sourceSessionId).fork(value)) as ForkReceipt<Session>;
     if (!result || !['not-sent', 'pending', 'unknown', 'failed', 'complete'].includes(result.state)) {
-      throw new ApiError('UNSUPPORTED_CAPABILITY', 0, 'Update Cindy on the task computer to recover this fork');
+      throw new ApiError('UNSUPPORTED_CAPABILITY', 0, 'Update AIbert on the task computer to recover this fork');
     }
     return result;
   });

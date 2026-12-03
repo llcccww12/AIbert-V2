@@ -53,7 +53,7 @@ export function throwHostEngineUnavailable(piSelectionInvalid: boolean): never {
   if (piSelectionInvalid) {
     throwIpcError('PRECONDITION_FAILED', 'pi_selection_invalid: Could not create the task.');
   }
-  throwIpcError('PRECONDITION_FAILED', 'binary_not_ready: No Agent engine is available on this computer. Install an engine and restart Cindy.');
+  throwIpcError('PRECONDITION_FAILED', 'binary_not_ready: No Agent engine is available on this computer. Install an engine and restart AIbert.');
 }
 
 export async function createHostRuntimeSession(ports: HostRuntimeSessionCreatePorts, input: unknown) {

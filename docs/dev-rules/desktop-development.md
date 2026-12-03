@@ -21,12 +21,12 @@ Desktop 在工作过程分组后追加待发项（`pendingQueueItems.ts`），�
 
 只为检查界面改动（样式、布局、文案、深浅色、多语言）时不必启动 Desktop，先用下文
 「单页 UI 快速验证」；需要真实 IPC、登录、数据库或跨设备行为时再按本节启动。
-需要完整主界面但不想登录 Cindy 账号或碰正式数据时，加 `--mock` 用免登录的模拟数据启动，见
+需要完整主界面但不想登录 AIbert 账号或碰正式数据时，加 `--mock` 用免登录的模拟数据启动，见
 [UI 模拟数据](ui-mock-data.md)。它不阻止真实模型调用：下面说的命令行登录沿用同样适用于模拟沙箱。
 
 Agent 启动 Desktop 只使用仓库根的安全包装命令，并显式选择目标区域。restart
 命令默认使用固定的 `dev` 命名隔离沙箱（等价于自动附加 `--isolated=dev`），
-不再默认共享 Cindy 账号登录态与业务数据。OpenAI 模型登录态是刻意保留的例外：
+不再默认共享 AIbert 账号登录态与业务数据。OpenAI 模型登录态是刻意保留的例外：
 普通 Dev 可只读复用同区域 Release／本机 Codex 已有登录态，能够调用模型，但不能在
 Dev 内发起 OpenAI 登录或断开共享登录态。同 owner 的 Release 授权通常优先；若其 access
 token 已过期，且本机 Codex 有同账号／workspace、有效期明确且尚未过期的授权，则改用
@@ -80,7 +80,7 @@ Forge 开发进程默认使用 8 GiB 的 Node 堆上限，为主进程／Worker 
 TTY 匹配标签页；Terminal 未运行时直接跳过，不能因清理 iTerm 等终端的 TTY 而将它启动。
 实现与回归见 `scripts/restart-desktop-remote.mjs` 和 `scripts/__tests__/restart-desktop-remote.test.mjs`。
 
-Desktop 连接的是你自己的 Cindy 云端账号（remote）。这与登录页中免 Cindy 账号的
+Desktop 连接的是你自己的 AIbert 云端账号（remote）。这与登录页中免 AIbert 账号的
 「跳过登录」（应用内显示为「未登录」，无需账号即可使用本机 agent；代码内部标识仍为
 `local` mode）不是同一个概念。Agent 不得自行改用
 `pnpm dev:desktop` 或 `pnpm dev:desktop:remote` 绕过包装脚本。
@@ -125,8 +125,8 @@ checkout 占用而中止，不要换命令绕过，应把 verdict 交给用户�
 - `--shared`：显式选择共享 userData（旧默认行为）：dev 与正式版共用当前区域的正式
   profile，数据库、登录态、会话完全共享。仅当用户明确要求「共享登录 / 复用现有数据」
   时使用；禁止与 `--isolated` 或环境里的 `XDT_ISOLATED=1` 组合。
-- `--isolated` / `--isolated=<名字>` / `--isolated=@worktree`：使用独立 userData 沙箱，数据库、Cindy 账号登录态、会话、定时
-  任务与设备身份都与正式版彻底隔离（首次需重新登录 Cindy 账号）；OpenAI 模型登录态按
+- `--isolated` / `--isolated=<名字>` / `--isolated=@worktree`：使用独立 userData 沙箱，数据库、AIbert 账号登录态、会话、定时
+  任务与设备身份都与正式版彻底隔离（首次需重新登录 AIbert 账号）；OpenAI 模型登录态按
   上述只读例外复用，Claude Code 按上述约定使用默认 `~/.claude`。命名沙箱每个名字一条独立沙箱，
   名字限 `A-Za-z0-9_-`、≤32 字符。`@worktree` 是保留名，按当前 checkout 目录派生沙箱名。
   用户说「独立数据库／隔离数据／沙箱启动／不要动正式版
@@ -262,7 +262,7 @@ Windows 提权实例的深链交接使用 `windowsDeepLinkHandoff.ts` 和同包 
 共享邀请、OAuth 返回，以及最小化/托盘状态下前台唤起的验收。
 
 已被旧开发版覆盖关联时，先正常关闭那份旧 dev。保存正式版中的工作后，从安装位置
-（macOS 通常为 `/Applications/Cindy.app`，按实际区域/版本选择）正常退出并重新启动
+（私有桌面包在 macOS 通常为 `/Applications/AIbert.app`，按实际安装位置选择）正常退出并重新启动
 对应的打包版，再重试链接；打包版启动会重新注册其协议。仅切换到已经运行的窗口不会
 重新执行注册。Windows 若仍未恢复，在系统“默认应用”中检查这两个协议的目标应用。
 不要批量注销所有 Electron 应用、删除用户 profile 或重置整个 LaunchServices 数据库。
@@ -360,7 +360,7 @@ AX token 或 zoom；操作后重新截图核实。窗口失败不会自动转成
 
 桌面输入沿用 Computer Use 总开关、任务归属、输入队列和用户操作保护；旧驱动未声明
 桌面目标时明确返回不兼容，不降级为窗口输入。CUA 0.47 的 drag 不接收 capture_id，
-由 Cindy 在输入队列内验证最新、未使用的截图后，转换为同一驱动任务的桌面拖动；click 保留驱动凭据。新任务、用户输入、其他任务的
+由 AIbert 在输入队列内验证最新、未使用的截图后，转换为同一驱动任务的桌面拖动；click 保留驱动凭据。新任务、用户输入、其他任务的
 操作或失败的桌面读取之后，都需要新的桌面观察。新字段只用于本机 CUA 调用，无新增
 device-link 帧、IPC 或服务端接口。
 
@@ -375,7 +375,7 @@ device-link 帧、IPC 或服务端接口。
 共享临时目录，也不承诺进程被强杀后的回收；需要长期留存的截图应显式保存或导入附件。
 
 原生接入回归可用 `CINDY_CUA_SMOKE=desktop-pointer pnpm restart:desktop:remote -- --mock --region=global --isolated=cua-desktop-test`。
-它通过真实 Cindy MCP → host → CUA 在自己的临时窗口点击计数按钮，验证旧截图拒绝和
+它通过真实 AIbert MCP → host → CUA 在自己的临时窗口点击计数按钮，验证旧截图拒绝和
 新截图精确点击、桌面滑块拖动、临时截图替换和任务结束清理，并确认显式导出保留；
 结果写入该隔离沙箱的 `computer-use-smoke.json`，测试窗口、截图及驱动
 任务会自动收尾。开发客户端仍需按本任务的进程归属关闭。这是接入测试，不替代实际产品场景验收。
@@ -410,13 +410,13 @@ pnpm test:unit
 
 菜单栏状态按钮的原生回归在 macOS 上运行
 `node apps/desktop/native/menubar/test.mjs`。它编译完整 Swift helper，并在离屏 AppKit
-按钮上检查重复更新、标题、提示文字、远控标识和 Light/Dark 切换；不启动 Cindy 或创建
+按钮上检查重复更新、标题、提示文字、远控标识和 Light/Dark 切换；不启动 AIbert 或创建
 菜单栏项。该检查属于原生集成层，独立于默认单测池，需在 macOS 上手动执行，未接入 CI。
 脚本分别输出编译与测试耗时；Windows/Linux 不支持运行，不能将其计为通过。
 
 ## 单页 UI 快速验证
 
-`pnpm ui:check` 只编译被改的真实 renderer 组件，在一个隔离的 Electron 窗口（与 Cindy 同一
+`pnpm ui:check` 只编译被改的真实 renderer 组件，在一个隔离的 Electron 窗口（与 AIbert 同一
 Chromium）里按「场景 × 主题 × 语言 × 窗口尺寸」逐个截图、做通用检查后退出，不加载 main、
 登录、数据库或 Agent。一个场景约 0.5 秒，整页全矩阵通常在 20 秒内，可以在每次改 UI 后自检，
 不必为此启动完整 Desktop。
@@ -481,7 +481,7 @@ PR 截图给评审看改了什么，不是自检总览的搬运：
   `pnpm ui:check:publish --case <场景>` 选出最能说明改动的那个。
 - 场景里只为测试存在的按钮、说明栏标 `data-ui-page-control`，截图时自动隐藏。
 
-登录、发送、跨设备等单页验证覆盖不到的变化，仍按原方式附完整 Cindy 截图，同样只放能说明
+登录、发送、跨设备等单页验证覆盖不到的变化，仍按原方式附完整 AIbert 截图，同样只放能说明
 改动的画面，裁掉无关区域。
 
 公开截图（PR 正文、评论、发到 fork 的图）的原则：
@@ -498,7 +498,7 @@ PR 截图给评审看改了什么，不是自检总览的搬运：
 
 ## Linux 系统托盘
 
-Linux 主窗口创建时注册 Electron Tray，提供显示主窗口、打开日志目录、退出 Cindy。
+Linux 主窗口创建时注册 Electron Tray，提供显示主窗口、打开日志目录、退出 AIbert。
 与 Windows 共用菜单动作和活动任务退出确认，但 Linux 使用 `setContextMenu` 发布原生
 菜单，切换语言后重新发布；不依赖仅 Windows/macOS 提供的 `right-click` 事件。创建图标后
 同时设置悬停提示（`BRAND_NAME`）：不设置时 StatusNotifierItem 的 Title 为空，桌面面板会
@@ -511,7 +511,7 @@ Hyprland（包括 Omarchy）没有原生最小化能力，因此主窗口的「�
 「最小化」选择统一隐藏到 Linux 托盘；其他桌面与副窗口仍使用原生最小化。
 策略与回归见 `main/mainWindowCloseBehavior.ts`、`main/__tests__/mainWindowCloseBehavior.test.ts`。
 托盘初始化失败时提示并保留窗口。图标创建成功不代表桌面面板一定显示它；自定义 Hyprland
-配置未启用托盘宿主时，可再次打开同一安装、同一配置的 Cindy，经已有 single-instance
+配置未启用托盘宿主时，可再次打开同一安装、同一配置的 AIbert，经已有 single-instance
 入口恢复窗口。托盘实际显示、激活、菜单与退出须在 Linux 桌面验证；macOS 上的
 单测不能替代 Omarchy/Hyprland、GNOME 或 KDE 的实机验收。
 
@@ -519,7 +519,7 @@ Hyprland（包括 Omarchy）没有原生最小化能力，因此主窗口的「�
 
 Windows 偶发黑屏/灰屏的后台节流对照实验见
 [窗口恢复对照](../../apps/desktop/scripts/render-recovery/README.md)。它按需使用 GitHub
-Windows runner，独立于默认单测；短流程通过和完整 Cindy 故障已修复必须分开判断。
+Windows runner，独立于默认单测；短流程通过和完整 AIbert 故障已修复必须分开判断。
 
 ## Windows 安装目录与授权
 
@@ -530,13 +530,13 @@ NSIS 安装器保留当前用户／所有用户两种范围。普通用户可写
 
 同账号提权保留原目录和安装范围。当前用户安装若通过另一个管理员账号授权，则停止该次
 提权安装，提示选择当前账号可写的目录，或返回选择为所有用户安装；不得把当前用户安装
-悄悄登记到管理员账号名下。此改动不调整 Cindy 运行时的权限、用户数据目录或更新器。
+悄悄登记到管理员账号名下。此改动不调整 AIbert 运行时的权限、用户数据目录或更新器。
 
 实现使用 `resources/installer-directory.nsh` 的目录页和预检查，
 `forge.config.ts` 因此关闭上游自带目录页，由 `customPageAfterChangeDir` 插入同款原生页。
 不要单独打开上游 `allowToChangeInstallationDirectory`，否则会重复插入页面。
 
-在 Windows 显式运行原生验证（临时目录内编译，不安装 Cindy）：
+在 Windows 显式运行原生验证（临时目录内编译，不安装 AIbert）：
 
 ```bash
 node apps/desktop/scripts/check-windows-installer.mjs
@@ -558,7 +558,7 @@ node apps/desktop/scripts/check-windows-remote-desktop-runtime.mjs
 这是显式 Windows x64 原生集成验收：编译两个 EXE 与 `.node`，检查 PE 依赖，对照
 动态／静态链接在临时目录中遇到不可用 VC++ DLL 时的结果，并以随机测试产品身份实跑
 生产 NSIS 钩子的当前用户安装、覆盖安装和卸载。它不改系统 DLL、不安装服务、不操作
-正式 Cindy 的安装。该故障注入不能代替干净 Windows 虚拟机、「所有用户」安装或已注册
+正式 AIbert 的安装。该故障注入不能代替干净 Windows 虚拟机、「所有用户」安装或已注册
 远程桌面服务的真实验收；编译与安装器子进程不进入默认单测。
 
 
@@ -601,7 +601,7 @@ node apps/desktop/scripts/check-windows-remote-desktop-runtime.mjs
 放置记忆里，「恢复默认位置」和卸载一并清掉；内置页签不参与。实现见
 `apps/desktop/src/renderer/components/layout/useRememberedPluginMaximize.ts`。
 
-新增 IPC 只允许 Cindy 自有顶层应用窗口操作自身，不进入 device-link 白名单；SSH 或
+新增 IPC 只允许 AIbert 自有顶层应用窗口操作自身，不进入 device-link 白名单；SSH 或
 远程任务仍调整当前查看端窗口，手机没有对应的原生窗口行为。
 
 回归入口：`sidebarWindowExpansion.test.ts`、`sidebarWindowExpansionIpc.test.ts`、
@@ -665,7 +665,7 @@ Windows 的贴边／贴满判断仍读真实窗口（程序自己的展开不算
 ## Codex Micro Guard 遗留全局环境恢复
 
 旧版保护通过当前用户的 `launchctl NODE_OPTIONS` 预加载钩子，可能影响企业微信等
-沙盒 Node 应用（#5985）。功能已暂停；恢复仅剥离 Cindy 已知目录格式的预加载参数，
+沙盒 Node 应用（#5985）。功能已暂停；恢复仅剥离 AIbert 已知目录格式的预加载参数，
 保留其他 Node 参数，不重新启用保护。
 
 正常恢复沿用跨实例文件锁并清理旧标记。若创建锁之前遇到 `ENOSPC`、`EDQUOT` 或
@@ -674,7 +674,7 @@ Windows 的贴边／贴满判断仍读真实窗口（程序自己的展开不算
 设置中的「恢复环境」完成普通清理。只有旧钩子的值会被 unset；没有磁盘快照时无法恢复
 原先显式设置的空字符串。权限错误、不安全路径和锁竞争不走应急分支。
 
-清理全局环境不能改变已运行应用的环境：须完全退出旧版 Cindy，并重新打开受影响应用。
+清理全局环境不能改变已运行应用的环境：须完全退出旧版 AIbert，并重新打开受影响应用。
 不会强制终止应用、删除诊断报告或更改沙盒权限。不要在故障机器上先删除 hook 文件，
 已继承预加载的进程仍可能引用它。现场应记录客户端版本与清理是否成功；本地故障注入
 测试不能替代企业微信现场验证，也不能据此断言每次报告风暴都是磁盘满导致的清理失败。

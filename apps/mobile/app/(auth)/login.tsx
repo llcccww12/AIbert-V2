@@ -279,10 +279,8 @@ export function LoginScreen({
     auth.loginState?.step,
   ]);
   const openLegalLink = (kind: 'terms' | 'privacy') => {
-    // 系统默认浏览器打开(settings.tsx 同款 Linking 模式);URL 按构建区域分流
-    void Linking.openURL(
-      kind === 'terms' ? LEGAL_LINKS.termsOfService : LEGAL_LINKS.privacyPolicy,
-    ).catch(() => undefined);
+    const url = kind === 'terms' ? LEGAL_LINKS.termsOfService : LEGAL_LINKS.privacyPolicy;
+    if (url) void Linking.openURL(url).catch(() => undefined);
   };
   const [verificationCode, setVerificationCode] = useState('');
   const [ssoVerificationCode, setSsoVerificationCode] = useState('');
@@ -787,8 +785,8 @@ export function LoginScreen({
           checked={consentAccepted}
           onToggle={() => setConsentAccepted((prev) => !prev)}
           statement={loginText('consentStatement')}
-          onOpenTerms={() => openLegalLink('terms')}
-          onOpenPrivacy={() => openLegalLink('privacy')}
+          onOpenTerms={LEGAL_LINKS.termsOfService ? () => openLegalLink('terms') : undefined}
+          onOpenPrivacy={LEGAL_LINKS.privacyPolicy ? () => openLegalLink('privacy') : undefined}
         />
       </>
     );
@@ -1610,8 +1608,8 @@ export function LoginScreen({
           disagreeLabel={loginText('consentDisagree')}
           onAgree={agreeConsent}
           onDisagree={dismissConsent}
-          onOpenTerms={() => openLegalLink('terms')}
-          onOpenPrivacy={() => openLegalLink('privacy')}
+          onOpenTerms={LEGAL_LINKS.termsOfService ? () => openLegalLink('terms') : undefined}
+          onOpenPrivacy={LEGAL_LINKS.privacyPolicy ? () => openLegalLink('privacy') : undefined}
         />
       ) : null}
       {realmConfirmation ? (

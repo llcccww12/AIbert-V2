@@ -17,9 +17,9 @@ export function openSystemBrowser(target, { platform = process.platform, spawnPr
     // Starting xdg-open is not evidence of opening a browser. In particular an
     // SSH/service session may have no browser. Never leak the pairing URL from
     // a child's command/error output into logs or the conversation.
-    const timer = setTimeout(() => finish(new Error('System browser did not confirm opening. Open Cindy Host from a connected client.')), timeoutMs);
-    child.once('error', () => finish(new Error('System browser is unavailable. Open Cindy Host from a connected client.')));
-    child.once('close', code => finish(code === 0 ? undefined : new Error('System browser could not open the page. Open Cindy Host from a connected client.')));
+    const timer = setTimeout(() => finish(new Error('System browser did not confirm opening. Open AIbert Host from a connected client.')), timeoutMs);
+    child.once('error', () => finish(new Error('System browser is unavailable. Open AIbert Host from a connected client.')));
+    child.once('close', code => finish(code === 0 ? undefined : new Error('System browser could not open the page. Open AIbert Host from a connected client.')));
   });
 }
 
@@ -27,9 +27,9 @@ export function openSystemBrowser(target, { platform = process.platform, spawnPr
  * out of stdout, disk, query parameters and the referrer header. */
 export async function openHostBrowser(profile, open = openSystemBrowser) {
   const state = await readHostProcessStatus(profile);
-  if (state.running !== true) throw new Error('Start Cindy Host first using the same data directory');
+  if (state.running !== true) throw new Error('Start AIbert Host first using the same data directory');
   const endpoint = readHostEndpoint(profile);
-  if (!endpoint || endpoint.instanceId !== state.instanceId) throw new Error('Cindy Host restarted; retry opening the browser');
+  if (!endpoint || endpoint.instanceId !== state.instanceId) throw new Error('AIbert Host restarted; retry opening the browser');
   const token = fs.readFileSync(path.join(profile, 'host-api-token'), 'utf8').trim();
   const response = await fetch(`${endpoint.baseUrl}/web/pair`, {
     method: 'POST', headers: { authorization: `Bearer ${token}` },

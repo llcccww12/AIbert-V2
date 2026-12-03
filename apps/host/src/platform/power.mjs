@@ -12,7 +12,7 @@ export async function createHostPowerMonitor({ profileDir, binary, script, spawn
   const root = path.join(profileDir, 'platform-power');
   mkdirSync(root, { recursive: true, mode: 0o700 });
   const env = { ...process.env, CINDY_PLATFORM_PROFILE: root };
-  for (const name of Object.keys(env)) if (/^(ELECTRON_RUN_AS_NODE|NODE_OPTIONS|CINDY_PERSONAL_|XDT_PERSONAL_|CINDY_HOST_)/.test(name)) delete env[name];
+  for (const name of Object.keys(env)) if (/^(ELECTRON_RUN_AS_NODE|NODE_OPTIONS|CINDY_PERSONAL_|XDT_PERSONAL_|(?:AIBERT|CINDY)_HOST_)/.test(name)) delete env[name];
   const assets = binary && script ? { binary, script, close: async () => {} } : await preparePowerWorker();
   let child;
   try { child = spawnImpl(assets.binary, [assets.script], {

@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import { extractIpcError } from '@/utils/ipcError';
 import {
-  BILLING_FEEDBACK_EMAIL,
   BILLING_SUPPORT_EMAIL,
   BILLING_SUBSCRIPTION_PURCHASE_BLOCKING_STATUSES,
   type BillingCatalog,
@@ -1185,17 +1184,17 @@ export function BillingSettingsSection({
   const contactSupport = async () => {
     let opened = false;
     try {
-      opened = (await window.electronAPI.openExternal(`mailto:${BILLING_FEEDBACK_EMAIL}`)).success;
+      opened = (await window.electronAPI.openExternal(`mailto:${BILLING_SUPPORT_EMAIL}`)).success;
     } catch {
       // IPC rejection and a missing mail application use the same visible error below.
     }
     if (!opened) {
-      toast.error(t('billing.orders.invoice.sendFailed', { email: BILLING_FEEDBACK_EMAIL }));
+      toast.error(t('billing.orders.invoice.sendFailed', { email: BILLING_SUPPORT_EMAIL }));
     }
   };
   const [supportHintBeforeEmail, supportHintAfterEmail] = t('billing.settings.supportHint', {
-    email: BILLING_FEEDBACK_EMAIL,
-  }).split(BILLING_FEEDBACK_EMAIL);
+    email: BILLING_SUPPORT_EMAIL,
+  }).split(BILLING_SUPPORT_EMAIL);
 
   return (
     <>
@@ -1353,18 +1352,20 @@ export function BillingSettingsSection({
         </div>
 
         <p className="mt-6 text-12 leading-5 text-[var(--text-secondary)]">
+          {ALBERT_DESKTOP_BRAND ? t('billing.settings.privateSupportHint') : <>
           {supportHintBeforeEmail}
           <a
-            href={`mailto:${BILLING_FEEDBACK_EMAIL}`}
+            href={`mailto:${BILLING_SUPPORT_EMAIL}`}
             onClick={(event) => {
               event.preventDefault();
               void contactSupport();
             }}
             className="break-all underline underline-offset-2 transition-colors hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            {BILLING_FEEDBACK_EMAIL}
+            {BILLING_SUPPORT_EMAIL}
           </a>
           {supportHintAfterEmail}
+          </>}
         </p>
       </div>
 
@@ -2332,7 +2333,7 @@ function BillingRequestDialog({
   const order = request?.order;
   const isRefund = request?.kind === 'refund';
   const translationPrefix = isRefund ? 'billing.orders.refund' : 'billing.orders.invoice';
-  const recipient = isRefund ? BILLING_FEEDBACK_EMAIL : BILLING_SUPPORT_EMAIL;
+  const recipient = BILLING_SUPPORT_EMAIL;
   const paymentMethod = isSupportedBillingProvider(order?.provider ?? undefined)
     ? t(`billing.providers.${order?.provider}`) : t('billing.orders.invoice.notAvailable');
   const providerTransactionId = order?.providerTransactionId ?? t('billing.orders.invoice.notAvailable');
@@ -2430,6 +2431,7 @@ function BillingRequestDialog({
   const requestContent = order ? (
     <div>
       <p className="text-12 leading-5 text-[var(--confirm-desc)]">
+        {ALBERT_DESKTOP_BRAND ? t('billing.settings.privateSupportHint') : <>
         {descriptionBeforeEmail}
         <button
           type="button"
@@ -2439,6 +2441,7 @@ function BillingRequestDialog({
           {recipient}
         </button>
         {descriptionAfterEmail}
+        </>}
       </p>
 
       {!isRefund && <p className="mt-3 text-12 leading-5 text-[var(--confirm-desc)]">
@@ -2499,11 +2502,12 @@ function BillingRequestDialog({
       title={t(`${translationPrefix}.title`)}
       content={requestContent}
       maxWidth={460}
-      confirmText={t(`${translationPrefix}.sendAction`)}
+      confirmText={t(ALBERT_DESKTOP_BRAND ? 'billing.actions.close' : `${translationPrefix}.sendAction`)}
+      showCancel={!ALBERT_DESKTOP_BRAND}
       cancelText={t('billing.actions.close')}
       autoFocusConfirm
-      confirmIcon={<Mail className="h-3.5 w-3.5" strokeWidth={1.8} />}
-      onConfirm={sendRequest}
+      confirmIcon={ALBERT_DESKTOP_BRAND ? undefined : <Mail className="h-3.5 w-3.5" strokeWidth={1.8} />}
+      onConfirm={ALBERT_DESKTOP_BRAND ? onClose : sendRequest}
     />
   );
 }

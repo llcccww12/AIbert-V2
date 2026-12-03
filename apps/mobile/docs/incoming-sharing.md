@@ -1,10 +1,10 @@
 # Mobile incoming sharing (iOS & Android)
 
-Cindy accepts system shares on both **iOS** (Share Extension via `NSItemProvider`) and **Android** (`ACTION_SEND` / `ACTION_SEND_MULTIPLE` via `IncomingShareActivity`).
+AIbert accepts system shares on both **iOS** (Share Extension via `NSItemProvider`) and **Android** (`ACTION_SEND` / `ACTION_SEND_MULTIPLE` via `IncomingShareActivity`).
 Sharing opens a destination picker: a new task, an existing active task on an online computer, or an online companion with a writable conversation.
 The picker shows a compact content preview (including a local image thumbnail), companion avatars and recent tasks. Search matches titles and computer names, with explicit empty results and a clear action. Selection populates the ordinary composer, preserving its existing draft (and preserving an already-open `/sessions/new` route's working directory and draft params). The user can add instructions, review uploads, and send normally.
 The new-task route carries the same eligible-computer list as Home and passes `selectedDeviceId` into local attachment uploads (waiting for default-device preferences to settle before claiming the share), so V2 Agent-Net encrypted media, peer direct upload, and OSS fallback work reliably. Without a controllable online computer, the share stays unclaimed and the picker explains why. Offline companions and cached tasks from offline computers are not offered as clickable share targets.
-Back cancels the unclaimed share and releases only its owned copies. It never dispatches a message just because an external app opened Cindy.
+Back cancels the unclaimed share and releases only its owned copies. It never dispatches a message just because an external app opened AIbert.
 
 ## Supported representations
 
@@ -44,7 +44,7 @@ One share accepts at most **20 file/provider items**. Oversized shares remain in
 
 ### Android Native Receiver
 - `modules/aibert-incoming-share/android/`: self-contained Expo module (`AIbertIncomingShareModule.kt`) and translucent receiver (`IncomingShareActivity.kt` with `taskAffinity=""`, `excludeFromRecents="true"`, `ACTION_SEND` + `ACTION_SEND_MULTIPLE` for `*/*`). Upstream `expo-sharing`'s Android intent receiver stays disabled so shared URLs are never auto-fetched and filenames are never written directly into `cacheDir`.
-- `IncomingShareIntake.kt`: enforces the 20-item limit and a 2 GiB whole-share copy budget while retaining at least 256 MiB of free storage; blocks `file://` URIs resolving inside Cindy's private data/files/cache directories; sanitizes filenames; classifies files by MIME, extension, and header magic bytes; copies via 64 KB streaming chunks into `<filesDir>/aibert-incoming-share/cindy-share-<UUID>/`; and rolls back all directories on any failure or cancellation. Cancellation closes the active provider stream and interrupts its per-share worker, so a blocked provider cannot queue later shares behind it.
+- `IncomingShareIntake.kt`: enforces the 20-item limit and a 2 GiB whole-share copy budget while retaining at least 256 MiB of free storage; blocks `file://` URIs resolving inside AIbert's private data/files/cache directories; sanitizes filenames; classifies files by MIME, extension, and header magic bytes; copies via 64 KB streaming chunks into `<filesDir>/aibert-incoming-share/cindy-share-<UUID>/`; and rolls back all directories on any failure or cancellation. Cancellation closes the active provider stream and interrupts its per-share worker, so a blocked provider cannot queue later shares behind it.
 - `IncomingShareSlot.kt`: exact Android counterpart to `IncomingShareSlot.swift`, coordinating intra-process threads (`ReentrantLock`) and cross-process access (`FileChannel.lock`/`tryLock`) over `<filesDir>/aibert-incoming-share/.aibert-incoming-share.lock` with synchronous `SharedPreferences.commit()` and independent rejection tombstones.
 - `IncomingShareStrings.kt` & `build.gradle`: packages `plugins/incoming-share-strings.json` as an Android asset (`incoming-share/incoming-share-strings.json`) so iOS and Android share one localized string source.
 - `IncomingShareActivity.kt` hands off to `MainActivity` via `Intent(ACTION_VIEW, "<cindy_incoming_share_scheme>://expo-sharing").setPackage(packageName)`, matching `app/+native-intent.ts` and `IncomingShareBridge.tsx` across CN, Global, Dev, and Beta flavors.

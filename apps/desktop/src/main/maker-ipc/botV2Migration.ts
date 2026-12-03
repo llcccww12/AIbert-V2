@@ -31,6 +31,7 @@ import { createLogger } from '../logger.js';
 import { readEffectiveBotModelChain } from '../maker-host/bot-model-chain-settings-store.js';
 import { activeOwnerScopeKey, ownerScopedUserDataPath } from '../appSessionState.js';
 import { botProfileDir, ensureBotWorkspaceDir } from './botProfileFolder.js';
+import { migrateProjectMetadata } from '../utils/legacyXdmakerMigration.js';
 import { ensureBotProjectAutomations, ensureTeammateProjectIgnored, ensureTeammateTemplate, ensureWorkspaceRepository, moveTeammateMemoryIntoProject } from './botProjectMode.js';
 import { nameBotProject, prepareBotProjectWorkspace } from './botProjectMode.desktop.js';
 import { TEAMMATE_V2_RECEIPT_FILE, teammateWorkspaceDir } from './botProjectMemory.js';
@@ -261,6 +262,7 @@ async function migrateTeammateOnce(botId: string, ownerRoot: string,
     const workspace = teammateWorkspaceDir(ownerRoot, botId);
     let ignore: 'ready' | 'failed' = 'failed';
     if (await exists(workspace)) {
+      if (!(await migrateProjectMetadata(workspace, true)).complete) return 'already';
       // Set up before the project ignored credentials, environments and worktrees: add those once,
       // before any version below is recorded. When that fails the teammate stays usable, but the
       // versions below are deferred (snapshotTeammateProject) and the next start tries again.

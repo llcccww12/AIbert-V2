@@ -53,8 +53,13 @@ vi.mock('@/components/title-bar/WindowControls', () => ({ WindowControls: () => 
 
 import { LoginPage } from '../LoginPage';
 
-const GLOBAL_TERMS_URL = 'https://cindy.app/terms';
-const GLOBAL_PRIVACY_URL = 'https://cindy.app/privacy';
+const { GLOBAL_TERMS_URL, GLOBAL_PRIVACY_URL } = vi.hoisted(() => {
+  const terms = 'https://international.example.invalid/terms';
+  const privacy = 'https://international.example.invalid/privacy';
+  vi.stubEnv('VITE_AIBERT_TERMS_OF_SERVICE_URL', terms);
+  vi.stubEnv('VITE_AIBERT_PRIVACY_POLICY_URL', privacy);
+  return { GLOBAL_TERMS_URL: terms, GLOBAL_PRIVACY_URL: privacy };
+});
 
 async function globalIdentifierState(scenario = 'providers:global-social'): Promise<AuthFlowState> {
   const client = new AIbertAuthClient({

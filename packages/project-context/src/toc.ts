@@ -1,9 +1,9 @@
 /**
  * TOC renderer + writer.
  *
- * Generates `.cindy/project-knowledge/TOC.md`, a pre-rendered index of all
+ * Generates `.aibert/project-knowledge/TOC.md`, a pre-rendered index of all
  * module/concern knowledge files plus per-entry short summaries. Consumers use
- * it as the stable on-demand entrypoint; Cindy Desktop injects only its path at
+ * it as the stable on-demand entrypoint; AIbert Desktop injects only its path at
  * session-create time instead of preloading the full body.
  *
  * Why pre-render (vs. dynamic extraction in the consumer):
@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 
-import { CONTEXT_DIR, type ResolvedPaths } from './config.js';
+import { CONTEXT_DIR, type ResolvedPaths, writeContextToc } from './config.js';
 import { readManifest } from './manifest.js';
 
 /** Output TOC byte cap. ~2.5k tokens. Beyond this we truncate summaries (table kept). */
@@ -89,10 +89,7 @@ export function renderToc(paths: ResolvedPaths): RenderTocResult {
  */
 export function writeToc(paths: ResolvedPaths): RenderTocResult {
   const result = renderToc(paths);
-  const tmpPath = `${paths.tocPath}.tmp`;
-  fs.mkdirSync(path.dirname(paths.tocPath), { recursive: true });
-  fs.writeFileSync(tmpPath, result.body, 'utf8');
-  fs.renameSync(tmpPath, paths.tocPath);
+  writeContextToc(paths.tocPath, result.body);
   return result;
 }
 

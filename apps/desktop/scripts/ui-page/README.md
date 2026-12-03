@@ -1,7 +1,7 @@
 # 单页 UI 快速验证
 
 只编译要看的真实 renderer 组件，在隔离窗口里按场景渲染、检查、截图后退出。不启动 Forge、
-Vite、main、登录、数据库、模型或插件，也不碰正式 Cindy 的数据。适合 Agent 在改完界面后
+Vite、main、登录、数据库、模型或插件，也不碰正式 AIbert 的数据。适合 Agent 在改完界面后
 自检，以及人工快速看一个页面。何时用它、何时必须回到完整 Desktop，见
 [`desktop-development.md`「按改动选择验证方式」](../../../../docs/dev-rules/desktop-development.md)。
 
@@ -106,7 +106,7 @@ FAIL group-chat.no-sidebar.dark.zh-CN.1280x800
 - 默认推到第一个不是上游仓库的 GitHub 远端（通常是 `origin`），可用 `--remote`／`--branch`
   指定；`--dry-run` 只生成内容不推送。
 
-普通界面改动用这些截图即可。登录、发送、跨设备等单页验证覆盖不到的变化，仍附完整 Cindy
+普通界面改动用这些截图即可。登录、发送、跨设备等单页验证覆盖不到的变化，仍附完整 AIbert
 截图；设计系统 PR 的证据要求见
 [`design-governance.md` §6](../../../../docs/design-rules/design-governance.md)。
 
@@ -228,7 +228,7 @@ Tailwind 配置由 Tailwind 直接从磁盘加载，两侧都用当前版本；�
 - 构建器支持 Vite 的 `?worker` 与 `?url` 导入：前者构建真实 worker，后者把文件原样
   输出为资源 URL（包括 PDF.js 的预构建 `.mjs` worker）。两者的源文件都参与改动扫描与
   对照指纹；`.mjs` 在 Electron 和 Chromium 检查模式中按 JavaScript 提供，不以替身绕过加载。
-- 默认 `--engine electron`：仓库里的 Electron，与 Cindy 同一个 Chromium。每次运行使用新的
+- 默认 `--engine electron`：仓库里的 Electron，与 AIbert 同一个 Chromium。每次运行使用新的
   临时 profile、拒绝权限与下载、只允许访问测试源，运行完删除临时数据；后台检查不显示窗口、
   不占 Dock。
 - `--engine chromium`：Playwright Chromium 或本机 Chrome（`--browser <路径>` 指定）。

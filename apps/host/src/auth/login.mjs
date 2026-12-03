@@ -1,5 +1,5 @@
 /**
- * Browser login for `cindy-host`, reusing the Desktop flow.
+ * Browser login for `aibert-host`, reusing the Desktop flow.
  *
  * Same authorize URL builder, same PKCE, same hosted-callback polling helper and
  * the same stored session record as the Electron main process. The only
@@ -44,7 +44,7 @@ async function pickMethod(providers, requested, choosePersonalMethod) {
   if (supported.length === 1) return supported[0];
   if (supported.length === 0) {
     throw new Error(
-      'no browser login is available for this account; email/phone sign-in is not implemented for cindy-host yet',
+      'no browser login is available for this account; email/phone sign-in is not implemented for aibert-host yet',
     );
   }
   if (choosePersonalMethod) {
@@ -76,11 +76,11 @@ function unfinishedLoginMessage(outcome) {
   switch (outcome?.status) {
     case 'binding_required':
       return `this account must bind ${outcome.bindType === 'email' ? 'an email address' : 'a phone number'} first; `
-        + 'sign in with the Cindy desktop app using the same method, finish binding there, then run cindy-host login again';
+        + 'sign in with the AIbert desktop app using the same method, finish binding there, then run aibert-host login again';
     case 'select_account':
-      return 'this sign-in matches several Cindy accounts and cindy-host login cannot choose one yet';
+      return 'this sign-in matches several AIbert accounts and aibert-host login cannot choose one yet';
     case 'sso_verification_required':
-      return 'this sign-in needs an extra verification code, which cindy-host login does not support yet';
+      return 'this sign-in needs an extra verification code, which aibert-host login does not support yet';
     default:
       return `authorization exchange returned an unsupported login outcome (${String(outcome?.status)})`;
   }
@@ -227,7 +227,7 @@ async function authorizeViaLoopback({ client, method, challenge, openBrowser, on
       return;
     }
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    response.end('<!doctype html><meta charset="utf-8"><title>Cindy</title>'
+    response.end('<!doctype html><meta charset="utf-8"><title>AIbert</title>'
       + '<p>Login received. You can close this window and return to the terminal.</p>');
     finish(result);
   });

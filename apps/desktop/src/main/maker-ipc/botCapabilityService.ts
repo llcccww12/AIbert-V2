@@ -5,6 +5,7 @@ import { hostname } from 'node:os';
 import { realpath } from 'node:fs/promises';
 import { readBoundedFileNoFollow } from '../utils/readBoundedFile.js';
 import { teammateWorkspaceDir } from './botProjectMemory.js';
+import { TEAMMATE_PROJECT_SETTINGS_DIR } from '@aibert/maker-shared/teammate-project';
 import { teammateProfilePatch, teammateGroupRequest, type BotCapabilityCallbacks, type BotControlState, type TeammateGroupRequest, type TeammateGroupBinding, type TeammateVoiceRequest } from '@aibert/mcps';
 import { and, eq } from 'drizzle-orm';
 import { botProfiles, botProfileVersions, botSessionLinks, sessions } from '../localDb/schema.js';
@@ -139,7 +140,7 @@ async function ownProject(ctx: Awaited<ReturnType<typeof context>>, callerSessio
 }
 
 async function projectDocument(workspace: string, filename: 'profile.json' | 'imessage.json') {
-  const raw = await readBoundedFileNoFollow(path.join(workspace, '.cindy', 'settings', filename), 128 * 1024,
+  const raw = await readBoundedFileNoFollow(path.join(workspace, TEAMMATE_PROJECT_SETTINGS_DIR, filename), 128 * 1024,
     { containWithin: workspace, nonBlocking: true, rejectHardLinks: true, verifyContentStability: true });
   try { return JSON.parse(raw?.toString('utf8') ?? 'null') as unknown; } catch { return null; }
 }
@@ -368,7 +369,7 @@ export function createBotCapabilityService(deps: BotCapabilityServiceDeps) {
         await ctx.refresh();
         const state: BotControlState = {
           ...(privateConversation ? { conversations, settings: {
-            directory: readBotProjectMode(ctx.config) ? '.cindy/settings' : null,
+            directory: readBotProjectMode(ctx.config) ? TEAMMATE_PROJECT_SETTINGS_DIR : null,
             device: hostname(), permissionMode: ctx.permissionMode, permissionAuthority: 'host' as const,
           } } : {}),
           profile: { id: ctx.botId, name: ctx.displayName, description: ctx.description,
@@ -502,7 +503,7 @@ export function createBotCapabilityService(deps: BotCapabilityServiceDeps) {
           if (input.avatarFile) {
             if (Object.keys(input).length !== 4) throw new Error('Apply the image separately');
             const workspace = await ownProject(ctx, input.callerSessionId);
-            const bytes = await readBoundedFileNoFollow(path.join(workspace, '.cindy', 'settings', input.avatarFile), BOT_AVATAR_MAX_BYTES,
+            const bytes = await readBoundedFileNoFollow(path.join(workspace, TEAMMATE_PROJECT_SETTINGS_DIR, input.avatarFile), BOT_AVATAR_MAX_BYTES,
               { containWithin: workspace, nonBlocking: true, rejectHardLinks: true, verifyContentStability: true });
             if (!bytes) throw new Error('Invalid image');
             ctx.assertOwner();

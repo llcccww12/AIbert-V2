@@ -59,7 +59,7 @@ export function createBridgeTokenReader(options: {
   check(): void;
   systemLogin: { reconcile(): Promise<void> };
   readAccessToken(providerId?: string): Promise<string | null> | string | null;
-  /** Coexistence plan A: whether a Cindy desktop app running on its own uses this profile. */
+  /** Coexistence plan A: whether an AIbert desktop app running on its own uses this profile. */
   isProfileHeld?: () => boolean;
   /** Logins upstream rejected while held (createHeldLoginRefusals). */
   refusals?: ReturnType<typeof createHeldLoginRefusals>;
@@ -119,7 +119,7 @@ export function createHeldLoginRefusals(isProfileHeld: () => boolean) {
       if (!entry) return;
       if (entry.token !== token) { rejected.delete(providerId); return; }
       throw new Error(`${HOST_PROFILE_IN_USE_BY_DESKTOP}: OpenAI rejected this ChatGPT sign-in (${entry.reason}). It is not marked `
-        + 'invalid while a Cindy desktop app running on its own uses this data. Quit that app, then try again.');
+        + 'invalid while an AIbert desktop app running on its own uses this data. Quit that app, then try again.');
     },
   };
 }
@@ -223,7 +223,7 @@ export function createHostCodexRuntime(options: {
   availabilityPolicy: ReturnType<typeof createAvailabilityPolicy>;
   mcp: ReturnType<typeof createHostMcpRuntime>;
   publish(channel: string, payload: unknown): void;
-  /** Coexistence plan A: whether a Cindy desktop app running on its own uses this profile. */
+  /** Coexistence plan A: whether an AIbert desktop app running on its own uses this profile. */
   isProfileHeld?: () => boolean;
 }) {
   const owner = activeOwnerScopeKey();

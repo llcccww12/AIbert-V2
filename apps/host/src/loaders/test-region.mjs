@@ -3,5 +3,6 @@
 // profile-path.mjs resolveHostRegion; VITE_AIBERT_AUTH_REGION is a desktop build variable that some
 // shells inherit. A test of another edition passes CINDY_HOST_REGION to its own child process.
 // Imported by the test command (package.json "test"); node --test hands it to every test file's process.
+delete process.env.AIBERT_HOST_REGION;
 delete process.env.CINDY_HOST_REGION;
 delete process.env.VITE_AIBERT_AUTH_REGION;

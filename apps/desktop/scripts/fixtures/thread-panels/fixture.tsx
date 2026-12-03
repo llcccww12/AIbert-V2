@@ -7,7 +7,7 @@ import { useWallpaperBackground } from '../../../src/renderer/hooks/useWallpaper
 import wallpaper from '../../../src/renderer/assets/wallpapers/aibert-window.webp';
 import type { BotGroupDetail } from '../../../src/shared/botGroupChat';
 import { getDefaultVoiceInputSettings } from '../../../src/shared/voiceInputData';
-import fixturePhoto from '../../../src/renderer/assets/bot-presets/aibert.png';
+import fixturePhoto from '../../../resources/albert-companions/island-albert.png';
 
 const sends: unknown[] = [];
 const imageCacheControl: { finish?: () => void } = {};

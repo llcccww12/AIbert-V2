@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "bin": {
-    "cindy-host": "./src/main.ts",
-    "cindy-host-login": "./src/main.ts"
+    "aibert-host": "./bin/aibert-host.mjs",
+    "aibert-host-login": "./bin/aibert-host-login.mjs",
+    "cindy-host": "./bin/aibert-host.mjs",
+    "cindy-host-login": "./bin/aibert-host-login.mjs"
   },
   "scripts": {
     "typecheck": "cross-env NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit -p tsconfig.json",

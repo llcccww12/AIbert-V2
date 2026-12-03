@@ -1327,8 +1327,8 @@ describe('Bot canonical Session lifecycle', () => {
       const key = `${COMPANION_MEMORY_PREFIX}${filename}`;
       h.sqlite!.prepare('UPDATE bot_profile_versions SET capabilities_json = ? WHERE bot_id = ?')
         .run(JSON.stringify({ projectMode: true }), botId);
-      await fsPromises.mkdir(join(source, '.cindy', 'memory'), { recursive: true });
-      await fsPromises.writeFile(join(source, '.cindy', 'memory', filename), 'keep this in the cloud');
+      await fsPromises.mkdir(join(source, '.aibert', 'memory'), { recursive: true });
+      await fsPromises.writeFile(join(source, '.aibert', 'memory', filename), 'keep this in the cloud');
       await requestWorkspaceMove(owner, botId, target, () => {});
       const { backup } = await workspaceMoveStatus(owner, botId);
       const receipts = join(owner, 'workspace-migrations');
@@ -2161,7 +2161,7 @@ describe('Bot canonical Session lifecycle', () => {
       if (state === 'deleted') h.providers = [];
       if (state === 'empty') readDefault.mockResolvedValue([]);
       const sharp = (await import('sharp')).default;
-      const bytes = await sharp(resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png')).resize(256, 256).jpeg({ quality: 80 }).toBuffer();
+      const bytes = await sharp(resolve(__dirname, '../../../../../resources/albert-companions/island-albert.png')).resize(256, 256).jpeg({ quality: 80 }).toBuffer();
       await expect(botRemoteManagement.invoke(context, {
         collectionId: 'teammates', resourceRef: resource.ref, actionId: resource.actions![0].id,
         client: { protocolVersion: 1, primitives: ['form'], locale: 'en' },
@@ -2174,7 +2174,7 @@ describe('Bot canonical Session lifecycle', () => {
   it('reconciles mobile creation after a lost receipt without bypassing invitation preparation', async () => {
     const { botRemoteManagement } = await import('../botRemoteManagement');
     const sharp = (await import('sharp')).default;
-    const bytes = await sharp(resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png')).resize(256, 256).jpeg({ quality: 80 }).toBuffer();
+    const bytes = await sharp(resolve(__dirname, '../../../../../resources/albert-companions/island-albert.png')).resize(256, 256).jpeg({ quality: 80 }).toBuffer();
     const context = { controllerDeviceId: 'mobile-creation-test' };
     const client = { protocolVersion: 1, primitives: ['form'], locale: 'zh-CN' };
     const input = { name: '手机创建的伙伴', avatarImageBase64: bytes.toString('base64'), requestId: 'mobile-creation-intent-001' };
@@ -2223,7 +2223,7 @@ describe('Bot canonical Session lifecycle', () => {
     await invoke('local-db:bots:create', { id: 'removed-cindy', name: 'Cindy', templateId: 'cindy' });
     h.sqlite!.prepare("UPDATE bot_profiles SET status = 'archived' WHERE id = 'removed-cindy'").run();
     await h.tx!('bots.deleteProfile', { botId: 'removed-cindy', sessionIds: [], keepTaskHistory: true, at: Date.now() });
-    const bytes = readFileSync(resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png'));
+    const bytes = readFileSync(resolve(__dirname, '../../../../../resources/albert-companions/island-albert.png'));
     const created = await invoke('local-db:bots:create', {
       id: 'new-cindy', name: 'Cindy', avatarImageBase64: bytes.toString('base64'),
     });
@@ -2235,13 +2235,13 @@ describe('Bot canonical Session lifecycle', () => {
     expect(renamed.templateId).toBeUndefined();
   });
 
-  it('saves a chosen Cindy portrait without changing the existing identity or canonical chat', async () => {
+  it('saves a chosen AIbert portrait without changing the existing identity or canonical chat', async () => {
     h.showOpenDialog.mockClear();
     const canonical = await invoke('local-db:bots:create-canonical-session', {
       botId: 'bot-1', expectedCanonicalSessionId: null, expectedProfileVersion: 1,
     });
     const before = await invoke('local-db:bots:get', 'bot-1');
-    const bytes = readFileSync(resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png'));
+    const bytes = readFileSync(resolve(__dirname, '../../../../../resources/albert-companions/island-albert.png'));
     const result = await invoke('local-db:bots:choose-avatar', {
       botId: 'bot-1', avatarImageBase64: bytes.toString('base64'),
     });
@@ -2269,7 +2269,7 @@ describe('Bot canonical Session lifecycle', () => {
   // avatars for an already-created Bot; source preparation must not mutate it.
   it('prepares a Bot avatar source in local mode without a profile write', async () => {
     h.ownerScopeKey = 'local:fixture:1';
-    const filePath = resolve(__dirname, '../../../../renderer/assets/bot-presets/aibert.png');
+    const filePath = resolve(__dirname, '../../../../../resources/albert-companions/island-albert.png');
     h.showOpenDialog.mockResolvedValueOnce({ canceled: false, filePaths: [filePath] });
     const before = await invoke('local-db:bots:get', 'bot-1');
     const source = await invoke('local-db:bots:choose-avatar-source', undefined);
@@ -5825,7 +5825,7 @@ describe('Bot self control uses the same profile authority as settings', () => {
     const current = await service.inspect({ callerSessionId: sessionId });
     if (!current.ok) throw new Error(current.message);
     const expectedVersion = current.state.profile.version;
-    const folder = join(profile.homeDir, 'workspace', '.cindy', 'settings');
+    const folder = join(profile.homeDir, 'workspace', '.aibert', 'settings');
     mkdirSync(folder, { recursive: true });
     const file = join(folder, 'profile.json');
     const request = { callerSessionId: sessionId, expectedVersion, fromProject: true as const };

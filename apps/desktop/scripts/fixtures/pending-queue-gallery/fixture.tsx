@@ -12,7 +12,7 @@ import { Spinner } from '../../../src/renderer/components/ui/spinner';
 import { getDefaultVoiceInputSettings } from '../../../src/shared/voiceInputData';
 import { CONTINUE_AFTER_ERROR_PROMPT } from '../../../src/shared/interruptedTurn';
 import type { QueuedMessage } from '../../../src/renderer/lib/makerChatStore';
-import photo from '../../../src/renderer/assets/bot-presets/aibert.png';
+import photo from '../../../resources/albert-companions/island-albert.png';
 const noop = () => {};
 if (!crypto.randomUUID) {
   let n = 0;

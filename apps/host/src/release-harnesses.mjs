@@ -1,16 +1,17 @@
 /** Agent harness runtimes a standalone Host release can bundle (`apps/<name>/<platform>`). */
+import { readHostEnv } from './operator-env.mjs';
 export const RELEASE_HARNESSES = Object.freeze(['claude-code-bin', 'codex-package-bin', 'pi-bin', 'ripgrep-bin']);
 
 /**
  * Choose which harnesses a release bundles. `--harnesses` takes precedence over
- * `CINDY_HOST_HARNESSES`; with neither, every harness is bundled as before.
+ * `AIBERT_HOST_HARNESSES`; with neither, every harness is bundled as before.
  * Unknown names fail fast so a typo cannot ship a release missing an agent.
  *
  * @param {{ option?: string, env?: NodeJS.ProcessEnv }} [input]
  * @returns {{ harnesses: string[], warnings: string[] }}
  */
 export function selectReleaseHarnesses({ option, env = process.env } = {}) {
-  const raw = option ?? env.CINDY_HOST_HARNESSES;
+  const raw = option ?? readHostEnv('HARNESSES', env);
   if (raw === undefined || raw.trim() === '') return { harnesses: [...RELEASE_HARNESSES], warnings: [] };
   const requested = new Set(raw.split(',').map(name => name.trim()).filter(Boolean));
   const unknown = [...requested].filter(name => !RELEASE_HARNESSES.includes(name));

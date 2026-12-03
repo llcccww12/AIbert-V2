@@ -246,7 +246,7 @@
   },
   "devServerEnvironment": {
     "title": "Ambiente do servidor",
-    "description": "Afeta apenas o backend ao qual o CindyDev se liga",
+    "description": "Afeta apenas o backend ao qual o AIbert Dev se liga",
     "accessibility": "Mudar o ambiente do servidor",
     "options": {
       "dev": "Dev",

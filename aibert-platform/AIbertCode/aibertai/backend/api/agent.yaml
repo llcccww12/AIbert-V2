@@ -243,7 +243,7 @@ paths:
   /api/public/v1/plugin-object:
     get:
       summary: 下载已授权的桌面插件制品
-      description: 部门插件需要当前 AIbert Bearer 令牌，并重新校验部门成员资格。全公司插件使用短期签名链接。
+      description: 部门插件的安装包和图标都需要当前 AIbert Bearer 令牌，并在每次读取时重新校验部门成员资格。全公司插件使用短期签名链接。
       security:
         - {}
         - OAuthAccessToken: []
@@ -252,7 +252,7 @@ paths:
         - {name: sha256, in: query, required: true, schema: {type: string}}
         - {name: exp, in: query, required: true, schema: {type: integer}}
         - {name: sig, in: query, required: true, schema: {type: string}}
-        - {name: kind, in: query, schema: {type: string, enum: [icon, department]}, description: 省略时下载全公司插件包。}
+        - {name: kind, in: query, schema: {type: string, enum: [icon, department, department-icon]}, description: 省略时下载全公司插件包。}
         - {name: mime, in: query, schema: {type: string}, description: 图标下载凭证里的图片类型。}
       responses:
         '200': {description: 制品字节。}

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { Button } from '@/components/ui/button';
 import { usesMacProtectionOverride } from '../../shared/macControlPermission';
 import {
@@ -1932,12 +1933,12 @@ export function VoiceInputOverlay() {
   // was kept"); every other code is an actual paste failure with its own hint.
   const controlHint = (pasteErrorCode === 'permission' || permissionPrompt === 'accessibility')
     && usesMacProtectionOverride(window.electronAPI.platform, window.electronAPI.osRelease)
-    ? t('macControlPermission.selectApp', { app: window.electronAPI.macPermissionAppName ?? 'Cindy' })
+    ? t('macControlPermission.selectApp', { app: window.electronAPI.macPermissionAppName ?? BRAND_NAME })
     : '';
   const pasteFailureHint = pasteErrorCode === 'retained'
     ? error ?? t('voiceInputOverlay.status.transcriptKept')
     : pasteErrorCode === 'appNotAllowed'
-      ? t('voiceInputOverlay.pasteErrors.appNotAllowed', { app: window.electronAPI.macPermissionAppName ?? 'Cindy' })
+      ? t('voiceInputOverlay.pasteErrors.appNotAllowed', { app: window.electronAPI.macPermissionAppName ?? BRAND_NAME })
       : (pasteErrorCode === 'permission' && controlHint) || t(getPasteErrorHintKey(pasteErrorCode));
   const permissionPromptHint = permissionPrompt &&
     ((permissionPrompt === 'accessibility' && controlHint) || t(`voiceInputOverlay.permissionPrompts.${permissionPrompt}.hint`));

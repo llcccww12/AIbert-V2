@@ -47,7 +47,7 @@ PDB `D4DDA3CA101D876E4C4C44205044422E1`。同构建、同诊断读操作依然�
 - [GitHub Copilot 社区报告 #4492](https://github.com/github/copilot-cli/issues/4492)
   报告同一个 Blink 函数和普通文本缺失 LayoutObject 的断言。报告者的绕过方式是关闭
   renderer accessibility，代价是损失辅助功能；关闭 AccessibilityBlockFlowIterator
-  则转成另一条路径的空指针崩溃。这是第三方报告，不是 Cindy 的实验结果，不能将两者所有触发条件等同。
+  则转成另一条路径的空指针崩溃。这是第三方报告，不是 AIbert 的实验结果，不能将两者所有触发条件等同。
 - 本轮检索未确认到覆盖当前复现的 Chromium / Electron 官方修复版本。
   [Chromium 主干源码](https://raw.githubusercontent.com/chromium/chromium/main/third_party/blink/renderer/modules/accessibility/ax_block_flow_iterator.cc)
   仍有该 CHECK；断言仍在不等于新版一定可崩，仍需用同一用例验证上游候选版本。

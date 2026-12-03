@@ -299,7 +299,7 @@ function createClaudeProxyAuth(gateway: HostGateway | null | undefined, native: 
           identity: grok?.grokAccountIdentity(opts.providerId), authSource: 'oauth' };
       }
       if (opts?.credentialMode === 'gateway-key') {
-        return gatewayKey() ? { authenticated: true, identity: 'API Key · Cindy AI', authSource: 'api-key' }
+        return gatewayKey() ? { authenticated: true, identity: 'API Key · AIbert', authSource: 'api-key' }
           : { authenticated: false, errorReason: 'no_key' };
       }
       if (opts?.credentialMode === 'provider-oauth') {
@@ -369,7 +369,7 @@ export function createClaudeGatewayAuth(gateway: HostGateway | null | undefined,
         try { await resolveRoute(opts.providerId, 'claude-code'); return { authenticated: true, authSource: 'api-key', identity: opts.providerId }; }
         catch { return { authenticated: false, errorReason: 'not_connected' }; }
       }
-      return gateway?.credential ? { authenticated: true, authSource: 'api-key', identity: 'Cindy gateway' }
+      return gateway?.credential ? { authenticated: true, authSource: 'api-key', identity: 'AIbert gateway' }
         : { authenticated: false, errorReason: 'no_key' };
     },
     triggerLogin: (options?: AuthLoginOptions) => native.triggerLogin(options),
@@ -429,7 +429,7 @@ export function createCodexLocalCliAuth(gateway: HostGateway | null | undefined,
       accountService.cancelCodexAccountLogin('openai');
       if (!current()) return;
       // The durable disconnect marker over the current file. auth.json stays: an explicit
-      // disconnect only stops Cindy's use of it (a shared login's link stays in place too),
+      // disconnect only stops AIbert's use of it (a shared login's link stays in place too),
       // except an unmigrated legacy hardlink whose nlink>1 would block native Codex writes.
       commitHostCodexDisconnectBoundary(codexHome, systemAuthPath);
       if (systemAuthPath && !isProfileHeld()) {
@@ -477,7 +477,7 @@ export function createCodexLocalCliAuth(gateway: HostGateway | null | undefined,
         catch { return { authenticated: false, errorReason: 'not_connected' }; }
       }
       const gatewayState: AuthState = gateway?.credential
-        ? { authenticated: true, authSource: 'api-key', identity: 'Cindy AI' }
+        ? { authenticated: true, authSource: 'api-key', identity: 'AIbert' }
         : { authenticated: false, errorReason: 'no_key' };
       if (opts?.credentialMode === 'gateway-key' || (['xd', 'cindy'] as Array<string | null | undefined>).includes(opts?.providerId)) return gatewayState;
       // As the desktop's readState: a server-invalidated login reports why until it is replaced.
@@ -784,7 +784,7 @@ export function createHostAgentGraph(options: HostAgentGraphOptions) {
       readGatewayKey: () => options.gateway?.credential ?? null,
       listProviderViews: () => config.publicViews(Boolean(options.gateway?.credential)),
     }),
-    // Skills the user disabled in Cindy, from the profile's activation preferences.
+    // Skills the user disabled in AIbert, from the profile's activation preferences.
     getDisabledSkillPaths: readDisabledSkillPaths,
     // The native recovery topic is only published by the Desktop assembly.
     nativeRecoveryObserver: undefined,
@@ -894,7 +894,7 @@ export function createHostAgentGraph(options: HostAgentGraphOptions) {
         getRemoteCodexTransport: undefined,
         // Only for the local-agent service's host-tools-only sessions, which the Host does not have (row 29).
         prepareCodexHostToolCatalog: undefined,
-        // Cindy Skill projection into the Codex home is not on the Host yet (row 25).
+        // AIbert Skill projection into the Codex home is not on the Host yet (row 25).
         prepareCodexSkills: undefined,
         // Teammate tasks are refused here too (section 4, M3).
         resolveSessionEnvironment: undefined,
@@ -944,7 +944,7 @@ export function createHostAgentGraph(options: HostAgentGraphOptions) {
         mcpProviders,
         resolvePiAgentHome: () => path.join(options.userDataDir, 'pi-agent-home'),
         // As the desktop (pi-host.ts): the user's own Pi context root (AGENTS.md and the like),
-        // separate from Cindy's models and auth runtime home.
+        // separate from AIbert models and auth runtime home.
         resolvePiGlobalContextHome: (remoteHostId) => {
           if (remoteHostId) return '$HOME/.pi/agent';
           const override = process.env.PI_CODING_AGENT_DIR;
@@ -978,7 +978,7 @@ export function createHostAgentGraph(options: HostAgentGraphOptions) {
         resolvePiNativeCompatOverride: (providerId, modelId, routeKey) =>
           piNativeCompatOverrides.readPiNativeCompatOverride(providerId, modelId, routeKey),
         // As the desktop (pi-host.ts): the shared resolver with the Host's ports (pi-native-providers.ts),
-        // and the Cindy gateway block's API and compat from the same probe state.
+        // and the AIbert gateway block's API and compat from the same probe state.
         resolvePiNativeProviders: (ctx) => piNativeProviders.resolvePiNativeProviders(ctx),
         // #12298: the Host's own subscription connection state (read-only), so subagent
         // routes skip a source the Host knows is disconnected.
@@ -1094,7 +1094,7 @@ export function createHostAgentGraph(options: HostAgentGraphOptions) {
     getMcpToolApprovalEvidence: undefined,
   });
   // As the desktop (register.ts): when the loopback proxy sees Claude's native Auto classifier
-  // fail, the task stays on Auto and its later approvals go to the Cindy reviewer above.
+  // fail, the task stays on Auto and its later approvals go to the AIbert reviewer above.
   // The latest graph owns the process-wide listener.
   const handleClassifierUnavailable = createClaudeAutoPermissionFallbackCoordinator({
     getSession: sessionId => maker.getSession(sessionId),

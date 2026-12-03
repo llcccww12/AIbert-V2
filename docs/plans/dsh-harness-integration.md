@@ -1,9 +1,9 @@
 # DSH harness 接入计划与证据入口
 
 > 状态：提案 / 参考，尚未实现；不代表维护者排期或发布承诺。
-> 核对日期：2026-11-07。Cindy 源码基线：`d920573a985f65645a15b34e91d84cd04e91616a`。
+> 核对日期：2026-11-07。AIbert 源码基线：`d920573a985f65645a15b34e91d84cd04e91616a`。
 
-目标是让用户在 Cindy 内使用 DeepSeek Harness（`dsh`）运行任务，保留任务历史、停止、
+目标是让用户在 AIbert 内使用 DeepSeek Harness（`dsh`）运行任务，保留任务历史、停止、
 权限确认与跨端控制。接入属于 Core 的 Agent 连接与任务生命周期能力，依据
 [核心产品原则](../product-rules/core-product-principles.md)；供应商能调用 DeepSeek 模型，
 与使用 DeepSeek Harness 是两件事。
@@ -24,7 +24,7 @@
 
 ### F0 历史记录需要按时间阅读
 
-早期记录的阻塞是固定 PyPI wheel 无法核验与源码的对应关系。随后记录了 Cindy 受控源码构建
+早期记录的阻塞是固定 PyPI wheel 无法核验与源码的对应关系。随后记录了 AIbert 受控源码构建
 路径；[2026-09-03 更新](https://github.com/makecindy/cindy/issues/3771#issuecomment-5518114765)
 仍标记 `INCOMPLETE`，缺少已推送的 CI 制品、来源证明与 Linux runner 证据，Windows smoke
 也被暂缓。不能将早期 wheel 阻塞当作当前唯一待办，也不能把后来的本地构建报告当作 CI 通过。
@@ -33,7 +33,7 @@
 ## 建议的接入路径
 
 按 #3770 已定的公开 ACP v1 路径接入受管 runtime，先核验固定 release 对所需能力的支持。
-Cindy Main 拥有任务归属、进程、权限交互和产品事件投影，DSH 拥有 Agent Loop。
+AIbert Main 拥有任务归属、进程、权限交互和产品事件投影，DSH 拥有 Agent Loop。
 参考上游 [ACP 契约](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/acp/acp/README.md)
 与独立的 [SDK 协议](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/sdk/protocol/README.md)。
 这些是可变分支链接，仅供理解协议差异；实现 PR 必须固定实际支持的上游 commit/release 与协议版本，
@@ -42,9 +42,9 @@ Cindy Main 拥有任务归属、进程、权限交互和产品事件投影，DSH
 上游 ACP 文档描述了任务创建/恢复/关闭、消息流、取消、权限请求与 MCP。接入前逐项验证：
 
 - 模型与推理档位如何发现、选择并传到实际执行层；不从其他 harness 的目录推断支持。
-- ACP 恢复不回放历史更新时，Cindy 如何恢复已有展示记录并继续接收新事件。
-- 每任务一个进行中 prompt 的约束如何与 Cindy 发送、排队、插话、停止入口衔接。
-- `session/request_permission` 与 Cindy 权限模式的映射，以及拒绝、取消、超时和迟到回执。
+- ACP 恢复不回放历史更新时，AIbert 如何恢复已有展示记录并继续接收新事件。
+- 每任务一个进行中 prompt 的约束如何与 AIbert 发送、排队、插话、停止入口衔接。
+- `session/request_permission` 与 AIbert 权限模式的映射，以及拒绝、取消、超时和迟到回执。
 - 由客户端提供的 MCP 命令、环境、URL、headers 的归属与授权；协议握手成功不等于用户授权。
 - 上游未暴露的能力（如 fork、历史回放、terminal）分别标为缺失或待实现，不能伪装成功。
 

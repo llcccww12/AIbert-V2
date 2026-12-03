@@ -21,6 +21,8 @@ Use Node.js 22.13 or later, the pnpm 11 version specified in the repository, and
 
 [Local development guide](scripts/aibert-dev/README.md)
 
+[Source delivery brand audit](docs/source-delivery-brand-audit.md)
+
 ## License
 
 See the accompanying license and notice for copyright and third-party attribution.

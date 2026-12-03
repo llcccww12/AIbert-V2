@@ -12,7 +12,7 @@ import { publish, publisher } from '../publish-feedback-credits.mjs';
 
 test('confirmed credit follows the implementation into its first published release', async t => {
   const before = process.cwd();
-  const dir = mkdtempSync(join(tmpdir(), 'cindy-credit-'));
+  const dir = mkdtempSync(join(tmpdir(), 'aibert-credit-'));
   process.chdir(dir);
   t.after(() => { process.chdir(before); rmSync(dir, { recursive: true, force: true }); });
   git('init', '-q', '-b', 'main');
@@ -67,7 +67,7 @@ test('confirmed credit follows the implementation into its first published relea
 });
 
 test('wall is public before notification and replay does not duplicate accepted or uncertain sends', async () => {
-  const sources = ['https://github.com/makecindy/cindy/issues/11', 'https://x.com/example/status/22',
+  const sources = ['https://github.com/llcccww12/AIbert-V2/issues/11', 'https://x.com/example/status/22',
     'https://discord.com/channels/1/2/33'];
   const rows = sources.map((replyTo, i) => ({ pr: i + 1, names: ['Reader'], change: 'Fix',
     version: 'v1.1.0', replyTo }));

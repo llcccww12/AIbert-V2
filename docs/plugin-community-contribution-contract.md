@@ -26,7 +26,7 @@ AI 不接触 Bearer、PUT URL 或原包路径。
 
 本节仅适用于 `scope=public` 的官方插件和个人社区插件。两类同属 public，`publisherKind:official|personal|null` 由固定的 `PluginAuthorship.kind` 派生；个人昵称为 Cindy 也不会成为官方。组织插件沿用原发布、署名、搜索和交付规则。
 
-- 官方来源继续通过 GitHub Actions OIDC、精确官方仓库名与不变 repository_id 校验，固定署名 Cindy，不能通过个人匿名设置隐藏或变更官方身份。
+- 官方来源继续通过 GitHub Actions OIDC、精确官方仓库名与不变 repository_id 校验，固定署名 AIbert，不能通过个人匿名设置隐藏或变更官方身份。
 - 个人首发在同一事务绑定已验证的 authority + membershipId；作者归属不随后续提交授权变更。预检或仅上传不占用归属。
 - 原作者提审时，Plugin 使用该请求的用户 Token 调用原 Auth `GET /api/me`，核对返回的 Membership id 和 kind 与当前提交身份一致，将昵称保存至已有 `PluginRelease.displayAuthor` 和该次回执的 `manifestView.author`。只读本人资料，Token 不持久化，不新增 Auth 作者 API、公开作者映射或机器凭证。
 - 改名不会自动同步旧版本；原作者下次提审保存新的昵称。其他维护者提审沿用已保存的原作者署名，不能改成维护者本人名字。绑定、昵称快照与审计信息继续完整记录。

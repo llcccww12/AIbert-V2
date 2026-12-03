@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TEAMMATE_PROJECT_SETTINGS_DIR } from "@aibert/maker-shared/teammate-project";
 import type { XdtHelperToolRegistry } from "../lizi_xdtHelperToolRegistry.js";
 import type { ControlResult, LiziMcpSessionContext } from "../types.js";
 import { errorPayload, okPayload } from "./_payload.js";
@@ -8,7 +9,7 @@ export const teammateProfilePatch = z.strictObject({
   name: z.string().trim().min(1).max(200).optional(),
   description: z.string().max(12000).optional(),
   avatar: z.string().min(1).max(256).optional(),
-  avatarFile: z.enum(['avatar.png', 'avatar.jpg', 'avatar.webp']).optional().describe('Image in your own .cindy/settings folder. Apply separately with expectedAvatar and expectedVersion.'),
+  avatarFile: z.enum(['avatar.png', 'avatar.jpg', 'avatar.webp']).optional().describe(`Image in your own ${TEAMMATE_PROJECT_SETTINGS_DIR} folder. Apply separately with expectedAvatar and expectedVersion.`),
   expectedAvatar: z.string().max(256).optional(),
   userContextSource: z.string().max(12000).optional(),
   identitySource: z.string().max(12000).optional(),
@@ -237,7 +238,7 @@ export function registerBotCapabilityTools(
     description: TEAMMATE_CONTROL_GUIDANCE,
     inputShape: {
       ...teammateProfilePatch.shape,
-      fromProject: z.literal(true).optional().describe('Apply .cindy/settings/profile.json in your own project at this expectedVersion. Use alone with expectedVersion.'),
+      fromProject: z.literal(true).optional().describe(`Apply ${TEAMMATE_PROJECT_SETTINGS_DIR}/profile.json in your own project at this expectedVersion. Use alone with expectedVersion.`),
     },
     handler: async (input) => {
       const callerSessionId = deps.getSessionContext().sessionId;

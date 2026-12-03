@@ -502,12 +502,12 @@ export function startCompanionCloud(input: {
           if (inserted > 0) state.update(keepBotId, keepActor.id, entry => { entry.pendingRebuild = true; });
         } });
       for (const actor of from) actor.disabled = true;
-      input.log?.info?.('Copies of Cindy merged', { actorId: keepActor.id, merged: summary.merged, messages: summary.messages });
+      input.log?.info?.('Copies of AIbert merged', { actorId: keepActor.id, merged: summary.merged, messages: summary.messages });
       await refreshForeground?.().catch(() => undefined);
       publish(); mirrors.kick(keepBotId); uploads.kick(keepBotId);
       return { ok: true, ...summary };
     } catch (error) {
-      input.log?.warn('Merging copies of Cindy will need another try', { code: errorCode(error) });
+      input.log?.warn('Merging copies of AIbert will need another try', { code: errorCode(error) });
       await refreshForeground?.().catch(() => undefined);
       publish();
       // A copy that got busy (or could not send) right before retiring: say why, as before the merge.
@@ -789,7 +789,7 @@ export function startCompanionCloud(input: {
         const previous = identityConflicts.get(botId);
         identityConflicts.set(botId, { actorId: actor.id, conflictingBotId: error.conflictingBotId });
         if (previous?.actorId !== actor.id || previous.conflictingBotId !== error.conflictingBotId) {
-          input.log?.warn('Companion take-over blocked by a different local Cindy; merge or move the identities explicitly', {
+          input.log?.warn('Companion take-over blocked by a different local AIbert; merge or move the identities explicitly', {
             actorId: actor.id, botId, conflictingBotId: error.conflictingBotId, code: errorCode(error),
           });
         }

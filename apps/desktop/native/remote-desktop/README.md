@@ -5,7 +5,7 @@
 The Windows helper explicitly attaches its input thread to `OpenInputDesktop`.
 The handle requests `DESKTOP_JOURNALPLAYBACK` together with its existing
 read/write/switch rights: Windows requires this access for `SendInput` on the
-attached desktop, even though Cindy installs no journaling hooks. Without the
+attached desktop, even though AIbert installs no journaling hooks. Without the
 right, attachment succeeds and the helper prints `ready`, but its first input
 is rejected with Win32 `ERROR_ACCESS_DENIED` (5). This affects controllers on
 any OS; it is a Windows host issue, not a Mac-to-Windows wire-format difference.
@@ -47,7 +47,7 @@ audit tokens; stdin, stdout and stderr must all belong to the direct Main parent
 and the current user. A regular pipe, redirected channel, missing identity or
 failed signature check exits with status 77 without returning clipboard content.
 
-Packaged builds require an Apple-signed, hardened Cindy Main executable in the
+Packaged builds require an Apple-signed, hardened AIbert Main executable in the
 same application bundle and with the helper's signing team. The application must
 seal the exact helper bytes in its signed resources. This prevents transplanting
 the helper into an older signed application with weaker Electron fuses. The

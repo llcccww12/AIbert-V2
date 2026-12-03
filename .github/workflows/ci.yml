@@ -139,8 +139,10 @@ jobs:
       - name: Check i18n key consistency
         run: pnpm check:i18n
 
-      - name: Check brand terminology
-        run: pnpm check:brand-terminology
+      - name: Check brand terminology and source delivery
+        run: |
+          pnpm check:brand-terminology
+          pnpm check:brand-source
 
       - name: Check i18n glossary
         run: pnpm check:i18n-glossary
@@ -655,7 +657,7 @@ jobs:
       - name: Keep temp files on the workspace drive
         shell: pwsh
         run: |
-          $temp = Join-Path (Split-Path -Qualifier $env:GITHUB_WORKSPACE) 'cindy-tmp'
+          $temp = Join-Path (Split-Path -Qualifier $env:GITHUB_WORKSPACE) 'aibert-tmp'
           New-Item -ItemType Directory -Force -Path $temp | Out-Null
           "TEMP=$temp" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "TMP=$temp" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -767,7 +769,7 @@ jobs:
       - name: Keep temp files on the workspace drive
         shell: pwsh
         run: |
-          $temp = Join-Path (Split-Path -Qualifier $env:GITHUB_WORKSPACE) 'cindy-tmp'
+          $temp = Join-Path (Split-Path -Qualifier $env:GITHUB_WORKSPACE) 'aibert-tmp'
           New-Item -ItemType Directory -Force -Path $temp | Out-Null
           "TEMP=$temp" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "TMP=$temp" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -820,7 +822,7 @@ jobs:
       - name: Keep temp files on the workspace drive
         shell: pwsh
         run: |
-          $temp = Join-Path (Split-Path -Qualifier $env:GITHUB_WORKSPACE) 'cindy-tmp'
+          $temp = Join-Path (Split-Path -Qualifier $env:GITHUB_WORKSPACE) 'aibert-tmp'
           New-Item -ItemType Directory -Force -Path $temp | Out-Null
           "TEMP=$temp" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "TMP=$temp" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8

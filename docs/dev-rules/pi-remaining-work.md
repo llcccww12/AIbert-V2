@@ -10,8 +10,8 @@
 
 - Pi pin 升至 v0.83.0；Mac Intel/Apple Silicon、Linux x64/arm64、Windows x64/arm64
   六平台资产有官方 digest pin，Forge 按目标平台 provision 完整目录并打包。
-- 文件附件、Extra Dirs（结构化写跟随会话权限）、minimal thinking、纯 BYOM 无 Cindy 登录已开放。
-- 精确 rewind 由 Pi `fork(entryId)` 裁剪对话，文件恢复复用 Cindy Git savepoint；与原会话树共用入口。
+- 文件附件、Extra Dirs（结构化写跟随会话权限）、minimal thinking、纯 BYOM 无 AIbert 登录已开放。
+- 精确 rewind 由 Pi `fork(entryId)` 裁剪对话，文件恢复复用 AIbert Git savepoint；与原会话树共用入口。
 - Pi Auto Memory 控制面已开放，自动/手动 compaction summary 写 searchable digest；reset 复用
   Maker Memory manager。
 - 真二进制覆盖 v0.82.1 → v0.83.0 resume、invalid resume CAS、rewind/fork 后 resume；scheduler
@@ -71,7 +71,7 @@ auto fail-closed、成本派生链、弹窗正文 harness 无关)。
 - **保留 `cindy` provider id**(custom-provider-store.ts RESERVED_IDS):撞 pi 网关 provider id
   会让其模型既被排除出网关块又不写原生块 → `--model` 校验失败。
 - **两处源码契约测试同步 pi 改动**:`sessionHeaderMenuParity`(导出 HTML / 压缩暂隐;
-  任务分支只在 Cindy 分叉家族时显示,仍是头部专属)、`automationGeneratedSessions`(
+  任务分支只在 AIbert 分叉家族时显示,仍是头部专属)、`automationGeneratedSessions`(
   自动组头图标改用 `agentKindToVendor`,pi 会话显示 π)。
 
 **已评估暂不修(设计权衡 / 边缘,后续按需)**:
@@ -102,7 +102,7 @@ onEvent 钩子。下方原设计说明保留作背景。
 
 ### (原调研)压缩即记忆的设计取舍
 
-**目标**:pi 压缩上下文时,把被丢弃内容的要点沉淀进 Cindy 记忆,新会话可召回。
+**目标**:pi 压缩上下文时,把被丢弃内容的要点沉淀进 AIbert 记忆,新会话可召回。
 
 **关键约束(调研结论)**:
 - CC 的 auto-memory / auto-dream 是 **CC 二进制内部能力**,pi 触达不到,不能复用。
@@ -142,7 +142,7 @@ onEvent 钩子。下方原设计说明保留作背景。
 **目标**:用户配自定义/本地模型(Ollama / vLLM / 自建端点),pi 直连,**不过 anthropic-compat
 代理**(设计原则:禁止「先转 Claude 再转 pi」双重转义)。
 
-**现状(可复用的基建 —— 比预想的多)**:Cindy 已有完整自定义 provider 体系 ——
+**现状(可复用的基建 —— 比预想的多)**:AIbert 已有完整自定义 provider 体系 ——
 `apps/desktop/src/main/maker-host/custom-provider-store.ts`(CRUD + DB schema)、
 `buildUserProvider`、`createDesktopProviderService.ts:384 setCustomProviders`、
 `active-catalog.ts`(base + custom 合并进目录,下游选择器/路由统一消费)。
@@ -167,7 +167,7 @@ Pi 的八种原生 API 保留，Codex / Claude Code 通过共享翻译与 Pi SDK
 
 ## ✅ 已交付:统一会话树(fork/分支树状升级,2026-07-31)
 
-**目标**:pi 原生是 append-only entry 树,支持分支、树导航、分支摘要。现在 Cindy 只用了最粗的
+**目标**:pi 原生是 append-only entry 树,支持分支、树导航、分支摘要。现在 AIbert 只用了最粗的
 fork(散落成平级会话)。升级成「同一会话内可切换的分支树」,**不引入新概念**,按现有 fork/分支
 迭代。
 
@@ -176,16 +176,16 @@ fork(散落成平级会话)。升级成「同一会话内可切换的分支树�
 摘要。
 
 **已落地**:
-- 统一成一个「会话分支」入口:外层继续展示 Cindy 原有 `parentSessionId` 会话分叉,当前 Pi
+- 统一成一个「会话分支」入口:外层继续展示 AIbert 原有 `parentSessionId` 会话分叉,当前 Pi
   会话节点内嵌 Pi append-only entry 树,没有再造第二套分支概念。
 - maker-core 增加 harness-neutral `sessionTree` capability / snapshot / navigate 契约;Pi 通过
   `get_tree` 读取,私有 bridge command 调 `ctx.navigateTree`,可选离开分支时调用模型生成摘要。
-- 切换 Pi 分支后,Cindy SQLite 在一笔事务内 soft-hide 旧可见投影并恢复活动路径;旧分支不删除。
+- 切换 Pi 分支后,AIbert SQLite 在一笔事务内 soft-hide 旧可见投影并恢复活动路径;旧分支不删除。
   选中 user entry 时原 prompt 回填编辑器;上下文占用从 Pi `get_session_stats.contextUsage`
   权威估算恢复。
 - IPC / preload / desktop remote transport / device-link allowlist / mobile transport contract 已全链路接通;
   老被控端仍按 `CHANNEL_NOT_ALLOWED` 能力降级。桌面 UI 用设计 token,Light/Dark 共用。
-- 明确边界:Pi 分支切换只改变模型对话上下文,不回滚工作区文件;Cindy fork 仍是独立会话/
+- 明确边界:Pi 分支切换只改变模型对话上下文,不回滚工作区文件;AIbert fork 仍是独立会话/
   worktree 的粗粒度分叉。
 
 ---

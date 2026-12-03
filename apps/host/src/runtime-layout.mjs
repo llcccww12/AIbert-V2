@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // Replaced by the release builder in every entry, including child workers.
 // A release never guesses a checkout or reads a neighboring desktop install.
-const release = typeof __CINDY_HOST_RELEASE__ === 'undefined' ? null : __CINDY_HOST_RELEASE__;
+const release = typeof __AIBERT_HOST_RELEASE__ === 'undefined' ? null : __AIBERT_HOST_RELEASE__;
 const root = release
   ? fileURLToPath(new URL('..', import.meta.url))
   : fileURLToPath(new URL('../../..', import.meta.url));

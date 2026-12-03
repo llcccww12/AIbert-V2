@@ -246,7 +246,7 @@
   },
   "devServerEnvironment": {
     "title": "Server Environment",
-    "description": "Only affects the backend CindyDev connects to",
+    "description": "Only affects the backend AIbert Dev connects to",
     "accessibility": "Switch server environment",
     "options": {
       "dev": "Dev",

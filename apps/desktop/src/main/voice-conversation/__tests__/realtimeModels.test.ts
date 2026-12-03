@@ -285,7 +285,7 @@ it('exposes the dedicated cindy/realtime and cindy/realtime-pro aliases without 
   expect(realtimeModels(deps)).toEqual([
     {
       id: CINDY_REALTIME_MODEL_ID,
-      name: 'Cindy Realtime',
+      name: 'AIbert Realtime',
       providerId: 'xd',
       providerName: 'Cindy AI',
       protocol: 'openai-realtime',
@@ -294,7 +294,7 @@ it('exposes the dedicated cindy/realtime and cindy/realtime-pro aliases without 
     },
     {
       id: CINDY_REALTIME_PRO_MODEL_ID,
-      name: 'Cindy Realtime Pro',
+      name: 'AIbert Realtime Pro',
       providerId: 'xd',
       providerName: 'Cindy AI',
       protocol: 'openai-realtime',

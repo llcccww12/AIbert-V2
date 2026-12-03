@@ -9,12 +9,12 @@ Pod::Spec.new do |s|
   s.description    = 'Expo module that initializes TapTapSDK Core TapDB analytics for AIbert mobile.'
   s.license        = { :type => 'Apache-2.0', :file => '../../../../../LICENSE' }
   s.author         = 'Cindy'
-  s.homepage       = 'https://github.com/makecindy/cindy'
+  s.homepage       = 'https://github.com/llcccww12/AIbert-V2'
   s.platforms      = {
     :ios => '15.1'
   }
   s.swift_version  = '5.9'
-  s.source         = { git: 'https://github.com/makecindy/cindy.git' }
+  s.source         = { git: 'https://github.com/llcccww12/AIbert-V2.git' }
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'

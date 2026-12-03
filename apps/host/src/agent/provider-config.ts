@@ -63,7 +63,7 @@ export function createHostCodexAccounts(
 /** Owner-bound configuration and the existing encrypted header migration. */
 export function createHostProviderConfig(options: { profileDir: string; ownerId: string; openExternal(url: string): Promise<void>;
   gatewayConnected?(): boolean; getCodexBinary?(): string | null; getClaudeBinary?(): string | null; publish?(channel: string, payload: unknown): void;
-  /** Coexistence plan A: whether a Cindy desktop app running on its own uses this profile (xai-held-login.ts). */
+  /** Coexistence plan A: whether an AIbert desktop app running on its own uses this profile (xai-held-login.ts). */
   isProfileHeld?(): boolean; credentials: {
   decrypt(value: string): string; read(key: string): string | null;
   write(key: string, value: string): void; remove(key: string): void;

@@ -246,7 +246,7 @@
   },
   "devServerEnvironment": {
     "title": "服务器环境",
-    "description": "仅影响 CindyDev 所连之业务服务器",
+    "description": "仅影响 AIbert Dev 所连之业务服务器",
     "accessibility": "易服务器环境",
     "options": {
       "dev": "Dev",

@@ -14,6 +14,7 @@ import {
   mobileClientBuildEnv,
 } from '../shared/client-endpoint-build-env.mjs';
 import { resolveReleaseCdnBaseUrl } from '../shared/release-env.mjs';
+import endpointConfig from '../shared/client-endpoint-build-env.cjs';
 
 const tempDirs = [];
 const originalReleaseCdn = process.env.XDT_CDN_BASE_URL;
@@ -60,6 +61,29 @@ test('desktop/mobile 构建从 region 清单的 cdnBaseUrl 生成自举环境变
     loadPeerEndpointManifestBaseUrl({ authRegion: 'cn', repoRoot }),
     'https://hotfix-global.example.invalid/app',
   );
+});
+
+test('Mobile native and bundle inputs allow an unconfigured local build and require only the primary CDN for an opted-in release', () => {
+  const repository = writeRepoFixtures();
+  const endpointDir = path.join(repository, 'private-endpoints');
+  fs.mkdirSync(endpointDir);
+  const file = path.join(endpointDir, 'endpoint.global.json');
+  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1 }));
+  const opts = { authRegion: 'global', endpointDir };
+
+  assert.equal(endpointConfig.loadMobileClientBuildEnv(opts).EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL, '');
+  assert.deepEqual(mobileClientBundleEnv(opts), {
+    EXPO_PUBLIC_AIBERT_AUTH_REGION: 'global',
+    EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL: '',
+    EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL: '',
+  });
+  assert.throws(() => endpointConfig.loadMobileClientBuildEnv({ ...opts, requireCdn: true }), /cdnBaseUrl/);
+  assert.throws(() => mobileClientBundleEnv({ ...opts, requireCdn: true }), /cdnBaseUrl/);
+
+  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, cdnBaseUrl: 'https://downloads.example.invalid/releases/' }));
+  const release = { ...opts, requireCdn: true };
+  assert.equal(endpointConfig.loadMobileClientBuildEnv(release).EXPO_PUBLIC_ENDPOINT_MANIFEST_BASE_URL, 'https://downloads.example.invalid/releases');
+  assert.equal(mobileClientBundleEnv(release).EXPO_PUBLIC_ENDPOINT_MANIFEST_PEER_BASE_URL, '');
 });
 
 test('Mobile bundling 进程环境只在 AIbertDev 保留 Release 清单基址', () => {

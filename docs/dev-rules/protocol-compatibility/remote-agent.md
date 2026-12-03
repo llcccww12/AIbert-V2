@@ -69,7 +69,7 @@ Desktop 与 Node Host 的共同发送事务仅在本次实际路由与待切换�
 - 回归入口：`oversized-attachment-recovery.test.ts` 验证无运行端 DB 的三种请求格式、去重及回滚；
   `roundtrip.test.ts` 经真实打开、宿主反向 HTTP 与文件工具验证分块保存、路径可读和关闭释放。
 
-Cindy 托管 Skill（2026-11-03）：内置 Skill 与插件带的 Skill 以任务所在电脑为准，用远程供应商与本机体验一致。
+AIbert 托管 Skill（2026-11-03）：内置 Skill 与插件带的 Skill 以任务所在电脑为准，用远程供应商与本机体验一致。
 `open.personal` 追加可选数组 `managedSkills: [{ command, dir }]`：任务所在电脑按本机任务同一来源列出托管 Skill，
 用本机停用偏好与伙伴授权过滤（`resolveAllowedManagedSkills`），本机停用的个人 Skill 也不再同步。伙伴授权只对隔离运行的伙伴（`isolatedBotProfile`）生效，与本机引擎一致：V2 伙伴在自己项目里的对话按普通任务带全部启用的托管 Skill，个人 Skill 同样按停用过滤。文件随
 `personal.files` 放在 Agent 找项目 Skill 的位置（Claude Code 为 `.claude/skills/<插件>-<Skill>`，Codex / Pi 为
@@ -186,7 +186,7 @@ Codex/Pi 在受邀者原有隔离目录分叉；新原生会话登记到既有�
 追加可选 `previousMirrorRoots`，使历史文件路径仍映射到控制端原项目，权限检查沿用真实路径。
 同账号远程任务也保留此映射，连续分叉和运行端重启后仍有效。
 执行前后检查账号、分享与转分享权限。分叉是一次写操作，超时或断线不自动重发；
-失败不创建 Cindy 子任务，不回退本机，不重建共享连接或影响其它 peer。
+失败不创建 AIbert 子任务，不回退本机，不重建共享连接或影响其它 peer。
 例外是 Claude Code 收到明确的 `REMOTE_AGENT_FORK_FAILED`：运行端在线、有权限，只是原生历史接不上
 (典型是压缩后底层对话换了编号，旧回复已不在当前原生记录里，运行端日志为 `Message <uuid> not found in session`)。
 控制端不再报错，改为复制可见历史并写入 `native-session-recovery` 交接，子任务保留原运行位置，
@@ -442,7 +442,7 @@ Codex 原生图片恢复（#6412）在既有 `maker:remote-agent:v1` 上追加�
   (`executor/workspace.ts` 的 `setVirtualRoot`，回归见 `executor/__tests__/executor.test.ts`)。
 - **回退**：`REMOTE_AGENT_METHODS` 含 `previewRewindFiles` / `commitRewindFiles`，B 在 `describeHandle`
   里声明支持后 A 才提供回退；文件按 A 本机的保存点链回退，对话由 B 截断。B 不支持时 A 关闭回退并提示
-  升级那台的 Cindy。
+  升级那台的 AIbert。
 - **持久化**：A 的 `sessions.agent_device_id`(migration 0123)记住 Agent 所在电脑；旧版本读不到该列，
   按本机任务处理。服务端代码无改动。
 - **供应商授权(「允许被远程调用」)**：B 在模型供应商设置里逐个打开，默认关；B 没开「允许远程控制」时

@@ -12,7 +12,7 @@
 > `apps/mobile/src/session/{pluginEngines,PluginEngineMark}*`、`apps/mobile/src/plugins/PluginModelPicker*`
 > **要点**：不要把「插件执行引擎（ACP）」「插件路由模型（`route`）」「插件自有任务选模」混为一谈；插件引擎默认按与内置引擎同等待遇设计，缺协议能力时显式降级或 fail-closed，绝不静默伪装或回落成 Claude Code。
 
-本文是 Cindy 插件引擎与插件模型产品行为的权威正本。工程不变量与实现入口见
+本文是 AIbert 插件引擎与插件模型产品行为的权威正本。工程不变量与实现入口见
 [ACP 插件执行引擎](../dev-rules/acp-plugin-harness.md)，跨端兼容与线协议细节见
 [插件任务执行引擎协议记录](../dev-rules/protocol-compatibility/plugin-harnesses.md) 与
 [插件提供的模型协议记录](../dev-rules/protocol-compatibility/plugin-provided-models.md)。
@@ -23,7 +23,7 @@
 
 | 维度 | 插件执行引擎（Plugin Engine / ACP） | 插件路由模型（Plugin Route Model） | 插件任务选模 / 宿主选模（Plugin Task Picker） |
 | --- | --- | --- | --- |
-| 面向用户的形态 | 一种模型供应商与执行引擎（如 Antigravity、DeepSeek Harness），直接运行整个任务 | 新任务模型选择器里的一个模型选项（如 AgentCompass），发首条消息前动态挑一个真实模型 | 插件自己的设置页／侧边栏／面板复用 Cindy 统一模型选择器，决定该插件发任务或快问快答用哪个模型 |
+| 面向用户的形态 | 一种模型供应商与执行引擎（如 Antigravity、DeepSeek Harness），直接运行整个任务 | 新任务模型选择器里的一个模型选项（如 AgentCompass），发首条消息前动态挑一个真实模型 | 插件自己的设置页／侧边栏／面板复用 AIbert 统一模型选择器，决定该插件发任务或快问快答用哪个模型 |
 | Manifest 声明 | v3 `harnesses`（`protocol: 'acp'`）+ `node.entries` | `models: { types: ['route'] }` + `subscribe.hooks: ['will-start-task']` | `GET /agent-models`、可选 `agent.modelPreferences`、`cindy.pickModel` / `window.cindyUI.pickModel` |
 | 身份与存储键 | `agentKind = 'acp'` + `providerId = 'acp-plugin:<插件实例>:<引擎 id>'`（独立拿出账号带 `~<8位>`） | `pluginModel = { pluginId, modelId }`（仅本机新任务草稿 `localStorage`） | 选中结果是真实模型路由（内置三引擎或已允许来源），存入插件自己的任务偏好或单次草稿 |
 | 生效入口 | 桌面新任务、已有任务、手机、远控、跨账号分享、伙伴、定时任务、Orca、IM、Goal、`/learn` | **仅限本机桌面新任务草稿**；不进执行目录，手机、远控、定时任务、伙伴、Orca 均不可见 | 插件自己的页面、设置卡与任务创建流程；远程来源需显式 `allowRemote: true` |
@@ -32,7 +32,7 @@
 
 ## 2. 核心产品原则
 
-1. **与内置引擎同等待遇（2026-11-25 用户裁决）**：插件执行引擎不是「边缘试用入口」，而是 Cindy 的第四类任务执行引擎。新增任何任务、模型、对话交互、协作、自动化、IM 或多端功能时，默认同时评估并支持插件引擎，除非受外部协议边界客观限制。
+1. **与内置引擎同等待遇（2026-11-25 用户裁决）**：插件执行引擎不是「边缘试用入口」，而是 AIbert 的第四类任务执行引擎。新增任何任务、模型、对话交互、协作、自动化、IM 或多端功能时，默认同时评估并支持插件引擎，除非受外部协议边界客观限制。
 2. **明确降级或 Fail-Closed，绝不静默误判**：插件引擎不支持某项操作时（例如未声明每轮权限闸、未声明插话、引擎已停用、模型已关闭），必须明确提示原因或按确定性规则降级（如插话自动改为排队并隐藏插话入口），**严禁**静默回落到 Claude Code、丢弃 `providerId` 或绕过权限边界执行。
 3. **身份全程同源**：插件引擎的显示名（含用户在「设置 → 模型供应商」改的名）与图标在供应商设置、模型选择器、任务行、切换分隔卡、用量、摘要与反馈元数据里同源，不把插件引擎显示成内置引擎。
 
@@ -50,13 +50,13 @@
 | 桌面远程控制 & 手机控制端 | 已支持 | 桌面远控与手机控制端均支持被控电脑自身、其同账号其他电脑及其收到的插件引擎分享（经 `maker:model-catalog:read`），覆盖新建、切换、收藏、用量、Worktree、Plan Mode、Skills、输入推荐、Orca Lead／本机 Worker、伙伴模型链与插件自动化草稿 | 旧被控端不支持 `maker:model-catalog:read` 时静默降级为只列被控电脑本机引擎，缺 `maker:list-plugin-engines` 时隐藏入口不报错；手机端对不支持插件 Lead 的旧被控端给出场景化提示 |
 | 任务中途切到插件引擎 | 已支持 | 本机有目标供应商和模型的有效窗口报告时，交接沿用内置引擎的长度规则：窗口的 30%，最多 100,000 估算 token，并为已知的下一条输入留空间 | 没有有效报告、在另一台电脑执行或使用分享引擎时，仍最多交接 16,000 字符；可按随交接附带的指引查询更早的原文 |
 | 同轮插话与排队 | 已支持 | 引擎握手声明 `_meta.steering.supported` 时支持 `_session/steering`（含 `injected` 与 `queued` 结局）；运行期撤回能力即时同步至各端 | 确知不支持时经 `steerUnsupported` 在桌面与手机隐藏插话入口，输入框与队列插话改为「本轮结束后发送」排队并提示，不报 `UNSUPPORTED_CAPABILITY` |
-| 问题卡、计划更新、分叉、回退、压缩、侧聊 | 已支持 | 通过 ACP `elicitation/create` 渲染原生问题卡（含选择 + 自填折叠）；支持 `plan` 更新、分叉、编辑／回退、压缩、侧聊与上下文溢出同引擎新会话续接 | 外部引擎不支持原生操作时由 Cindy 交接／重放模拟；无原生历史回退点时按已有降级文案提示；手动压缩在引擎上报自己的 `/compact` 时于原生会话内完成，不再交接 |
+| 问题卡、计划更新、分叉、回退、压缩、侧聊 | 已支持 | 通过 ACP `elicitation/create` 渲染原生问题卡（含选择 + 自填折叠）；支持 `plan` 更新、分叉、编辑／回退、压缩、侧聊与上下文溢出同引擎新会话续接 | 外部引擎不支持原生操作时由 AIbert 交接／重放模拟；无原生历史回退点时按已有降级文案提示；手动压缩在引擎上报自己的 `/compact` 时于原生会话内完成，不再交接 |
 | `/` 菜单 Skill 与首轮能力告知 | 已支持 | 新会话首轮按固定顺序在首条用户消息前告知插件花名册与 Skill 清单（内置 Pi 同范围）；输入框 `/` 菜单按 `acp` 向执行电脑读取 Skill 清单并展开调用 | 宿主注入文本清洗独立 `/命令` 防误触；旧被控端不支持 `maker:list-agent-skills(acp)` 时菜单按无 Skill 降级 |
 | Worktree | 已支持 | 覆盖本机、引擎在另一台电脑、远程控制项目、手机、协同 Worker 与定时任务；检出完整完成后才启动任务并发送首条消息 | 检出失败保留草稿与附件，不在原仓库目录启动 |
-| 个性化 → 自定义提示词 | 已支持（依赖插件声明） | 引擎握手声明 ACP `sessionCapabilities.systemPrompt` 时，新建、加载、恢复会话以 `append` 交出发起人启动时冻结的个性化正文（不含项目知识与协同说明）；本机、同账号远程与分享受邀者都用发起人自己的正文；隔离伙伴、只读 `/review` 与没有冻结值的入口（如目标模式恢复）不发 | 未声明的引擎与旧版 Cindy 不发，任务照常运行但不带自定义提示词；官方 Antigravity 插件在远程与分享模式下支持 |
+| 个性化 → 自定义提示词 | 已支持（依赖插件声明） | 引擎握手声明 ACP `sessionCapabilities.systemPrompt` 时，新建、加载、恢复会话以 `append` 交出发起人启动时冻结的个性化正文（不含项目知识与协同说明）；本机、同账号远程与分享受邀者都用发起人自己的正文；隔离伙伴、只读 `/review` 与没有冻结值的入口（如目标模式恢复）不发 | 未声明的引擎与旧版 AIbert 不发，任务照常运行但不带自定义提示词；官方 Antigravity 插件在远程与分享模式下支持 |
 | Orca 协同（Lead & Worker） | 已支持（含边界） | 支持作为 Orca Lead 与本机 Worker（含 worktree）；新任务草稿保留 Orca 插件引擎 Worker 选择。Lead 工具还可[显式指定同账号的工作电脑](../dev-rules/protocol-compatibility/orca-remote-worker.md)，并选择工作电脑可用且获授权的插件引擎，任务与文件留在工作电脑。2026-11-27 用户决定：本机普通插件引擎新会话（含 Antigravity、DeepSeek Harness）在全局协同启用、项目未禁用且 `initialize` 声明支持对应传输、`session/new` 请求带有 `aibert_orca` 并成功建立会话时，首轮复用内置引擎的协同发现说明；这不证明每个服务已连通或工具已可调用，不新增探活。已有角色时只附角色说明；宿主进程重启后不补发待发说明 | 同账号另一台电脑上运行的插件引擎普通任务暂不附协同发现说明，内置引擎在同场景会附（`apps/desktop/src/main/maker-host/index.ts` 启动钩子，原 2693–2702 行），待远程路径单独评审后再对齐。旧工作电脑未声明支持或模型来源未获授权时拒绝创建，不改用其他电脑或模型。SSH Lead 仍不支持插件引擎 Worker，`set_worker_runtime` 对插件引擎 Worker 返回 `UNSUPPORTED_CAPABILITY` |
 | 伙伴（Teammate）与群聊 | 已支持 | 伙伴模型设置与群内点名均可选择本机或普通会话可选的远程插件引擎，沿用引擎默认模型与档位规则 | 隔离伙伴不附普通任务花名册／Skill 清单；V2 项目伙伴照常附上；不支持的旧设置服务拒绝保存 |
-| 定时任务与绑定任务临时切换 | 已支持 | 支持每次新建任务（含 worktree、本机与同账号远程／有效分享插件引擎）以及本机普通任务的绑定自动化在插件引擎与内置引擎间临时切换并在下次普通发送前恢复原引擎、模型与权限档 | 拒绝持续会话、伙伴例行任务、SSH、项目级 `.cindy/automations/schedules.json` 与仅模型覆盖；绑定任务启动前准入失败须发失败通知 |
+| 定时任务与绑定任务临时切换 | 已支持 | 支持每次新建任务（含 worktree、本机与同账号远程／有效分享插件引擎）以及本机普通任务的绑定自动化在插件引擎与内置引擎间临时切换并在下次普通发送前恢复原引擎、模型与权限档 | 拒绝持续会话、伙伴例行任务、SSH、项目级 `.aibert/automations/schedules.json` 与仅模型覆盖；绑定任务启动前准入失败须发失败通知 |
 | 目标模式与 `/learn` | 已支持 | 目标任务可设、可休眠恢复并从回合 `usage` 计预算；`/learn` 在来源任务的同一插件引擎与模型上蒸馏（不自动给「全部允许」） | 无原生 `AskUserQuestion` 的引擎在目标首轮跳过澄清；另一台电脑上的插件引擎暂不接受 `/learn` |
 | IM 渠道与每轮权限闸 | 已支持（依赖扩展） | 个人 IM 与官方机器人可接管插件引擎任务、支持 `/model`（同引擎内）与 `/permission`；群聊／访客／个人微信的逐轮权限策略由 `_meta.permissionGate` 执行 | 引擎未声明 `_meta.permissionGate` 时，带逐轮策略的轮次一律 fail-closed 并提示「当前引擎不支持」；不带策略的私聊照常运行；渠道「新对话默认模型」暂只选内置引擎 |
 | Agent 工具（`send_to_session` / `list_available_models` / `get_task_digest`） | 已支持 | `send_to_session(create)` 与 `list_available_models` 支持 `agent_kind: 'acp'` + `provider_id`（含本机、远程来源与跨电脑新建）；`get_task_digest` 与反馈保留 ACP 身份 | 目标电脑未声明 `ordinaryCreatePluginEngine: 1` 或为 Node Host 时，跨电脑新建在发送前以 `REMOTE_UNSUPPORTED` 拒绝 |
@@ -70,7 +70,7 @@
 - **SSH 工作区**：插件引擎不能在 SSH 远端主机工作区中运行（跨电脑使用走同账号远程 Agent，不走 SSH）。
 - **辅助模型、媒体模型与子代理默认链**：不列插件引擎。
 - **Node Host 独立运行 ACP**：无桌面插件宿主环境，`acp` 新建与技能读取返回不支持／未注册。
-- **项目级自动化文件（`.cindy/automations/schedules.json`）**：不接受插件引擎（避免把依赖个人本机插件的声明提交进共享代码库）。
+- **项目级自动化文件（`.aibert/automations/schedules.json`）**：不接受插件引擎（避免把依赖个人本机插件的声明提交进共享代码库）。
 
 ## 5. 插件路由模型（`route`）产品契约
 

@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
 import type { ConversationSearchResponse } from '../../../shared/conversationSearch';
+import type { BotModelRoute } from '../../../shared/botModelChain';
 
 import { useAvailableAgents } from '@/hooks/useAvailableAgents';
 import { useProviders } from '@/hooks/useProviders';
@@ -19,7 +20,7 @@ import {
   useBotProfiles,
 } from './botStore';
 import { botImConnectionApi } from './botImConnectionClient';
-import type { BotCapabilityEntry, BotCapabilityKind, BotSettingsTarget } from './botSettingsTarget';
+import type { BotCapabilityCatalog, BotSettingsTarget } from './botSettingsTarget';
 
 const api = () => window.electronAPI.localDb.bots;
 // `projects` lists folders on this computer: a remote teammate's target never offers it.
@@ -34,26 +35,40 @@ const CATALOG_PATCH_KEYS = [
 /** The catalog the capability page lists, read from this computer's runtime. */
 async function loadCatalog(
   bot: { id: string; canonicalSessionId?: string },
-  modelChain: unknown,
+  modelChain: BotModelRoute[],
   isCurrent: () => boolean,
-): Promise<Partial<Record<BotCapabilityKind, BotCapabilityEntry[]>>> {
+): Promise<BotCapabilityCatalog> {
   if (!bot.canonicalSessionId) throw new Error('Missing canonical task');
-  const session = await sessionService.get(bot.canonicalSessionId);
-  if (!isCurrent()) return {};
+  const sessionId = bot.canonicalSessionId;
   const maker = window.electronAPI.maker;
-  const mcpResult = await maker.listCustomMcpServers({
-    agentKind:
-      session.runtimePending?.profile.agentKind ??
-      session.runtimeEffective?.agentKind ??
-      (session.agentKind === 'codex' || session.agentKind === 'pi' ? session.agentKind : 'claude-code'),
-    botSessionId: bot.canonicalSessionId,
-    modelChain: modelChain as never,
-  });
+  const runtimeCatalog = async () => {
+    const session = await sessionService.get(sessionId);
+    if (!isCurrent()) return;
+    const mcp = await maker.listCustomMcpServers({
+      agentKind:
+        session.runtimePending?.profile.agentKind ??
+        session.runtimeEffective?.agentKind ??
+        (session.agentKind === 'codex' || session.agentKind === 'pi' ? session.agentKind : 'claude-code'),
+      botSessionId: sessionId,
+      modelChain,
+    });
+    return { session, mcp };
+  };
+  const [personalResult, runtimeResult] = await Promise.allSettled([api().listSkills(bot.id), runtimeCatalog()]);
   if (!isCurrent()) return {};
-  const agentKind = mcpResult.agentKind;
-  if (!agentKind) throw new Error('Missing next-turn route');
-  const results = await Promise.allSettled([
-    api().listSkills(bot.id),
+  const next: BotCapabilityCatalog = {};
+  if (personalResult.status === 'fulfilled') next.learned = personalResult.value.map((item) => ({
+    id: `personal:${item.slug}`,
+    name: item.name,
+    description: item.description || undefined,
+    available: item.enabled !== false,
+  }));
+  if (runtimeResult.status !== 'fulfilled' || !runtimeResult.value) return next;
+  const { session, mcp } = runtimeResult.value;
+  next.mcp = mcp.servers.map((item) => ({ id: item.id, name: item.name, description: item.transport, available: item.available === true }));
+  const agentKind = mcp.agentKind;
+  if (!agentKind) return next;
+  const [skillResult, toolsetResult] = await Promise.allSettled([
     maker.listAgentSkills(agentKind, {
       forceReload: true,
       workingDir: session.workingDir ?? undefined,
@@ -65,8 +80,6 @@ async function loadCatalog(
       remoteHostId: session.remoteHostId,
     }),
   ]);
-  const [personalResult, skillResult, toolsetResult] = results;
-  const next: Partial<Record<BotCapabilityKind, BotCapabilityEntry[]>> = {};
   if (skillResult.status === 'fulfilled' && skillResult.value.success) {
     // Match the runtime: the last entry for a name wins, except that an active
     // Cindy official Skill keeps the name and disables its namesakes.
@@ -86,12 +99,6 @@ async function loadCatalog(
       available: item.enabled !== false && item.runtimeStatus !== 'failed',
     }));
   }
-  if (personalResult.status === 'fulfilled')
-    next.skill = [
-      ...personalResult.value.map((item) => ({ id: `personal:${item.slug}`, name: item.name, description: item.description || undefined, available: item.enabled !== false, personal: true })),
-      ...(next.skill ?? []),
-    ];
-  next.mcp = mcpResult.servers.map((item) => ({ id: item.id, name: item.name, available: item.available === true }));
   if (toolsetResult.status === 'fulfilled')
     next.toolset = toolsetResult.value
       .filter((item) => !['memory', 'xdt_helper', 'scheduler', 'lsp'].includes(item.id))
@@ -156,10 +163,12 @@ export const localBotSettingsTarget: BotSettingsTarget = {
         if (isDataOwnerPushCurrent(stamp)) changed(sessionId, patch);
       });
       const offMcp = window.electronAPI.maker.onMcpChanged(refresh);
+      const offSkills = window.electronAPI.skillhub?.onLocalStateChanged?.(refresh);
       return () => {
         offLocal();
         offPush?.();
         offMcp();
+        offSkills?.();
       };
     },
   },

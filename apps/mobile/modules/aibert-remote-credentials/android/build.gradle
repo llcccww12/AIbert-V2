@@ -4,13 +4,35 @@ plugins {
 }
 group = 'app.aibert.credentials'
 version = '0.1.0'
+
+def credentialDirectoryOrigin = { String variable ->
+  def value = providers.environmentVariable(variable).getOrElse('').trim()
+  if (value.isEmpty()) return '""'
+  java.net.URI uri
+  try {
+    uri = new java.net.URI(value)
+  } catch (java.net.URISyntaxException ignored) {
+    throw new GradleException("${variable} must be an HTTPS origin")
+  }
+  if (uri.scheme != 'https' || !uri.host || uri.userInfo != null || uri.query != null ||
+      uri.fragment != null || !(uri.path in ['', '/']) || uri.port == 0 || uri.port > 65535) {
+    throw new GradleException("${variable} must be an HTTPS origin")
+  }
+  return '"' + uri.toASCIIString().replaceFirst('/$', '') + '"'
+}
+
 android {
   namespace 'app.aibert.credentials'
+  buildFeatures { buildConfig true }
   defaultConfig {
     minSdkVersion 24
     versionCode 1
     versionName '0.1.0'
     consumerProguardFiles 'consumer-rules.pro'
+    buildConfigField 'String', 'CREDENTIAL_DIRECTORY_CN_ORIGIN',
+      credentialDirectoryOrigin('AIBERT_NATIVE_CREDENTIAL_DIRECTORY_CN_URL')
+    buildConfigField 'String', 'CREDENTIAL_DIRECTORY_GLOBAL_ORIGIN',
+      credentialDirectoryOrigin('AIBERT_NATIVE_CREDENTIAL_DIRECTORY_GLOBAL_URL')
   }
   sourceSets.main.assets.srcDirs += '../../../../../packages/remote-credentials-native/Sources/AIbertRemoteCredentials/Resources'
 }

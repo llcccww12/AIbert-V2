@@ -2022,7 +2022,7 @@
         "unlockSubmit": "Entsperren",
         "generateTitle": "Neuen SSH-Schlüssel generieren",
         "nameLabel": "Name (optional)",
-        "nameHint": "Wird unter ~/.ssh/<name> gespeichert. Standardmäßig „cindy“, bei Namenskonflikten mit -1, -2… ergänzt.",
+        "nameHint": "Wird unter ~/.ssh/<name> gespeichert. Standardmäßig „aibert“, bei Namenskonflikten mit -1, -2… ergänzt.",
         "encryptLabel": "Mit einer Passphrase verschlüsseln (empfohlen)",
         "encryptHint": "Die Passphrase wird jetzt einmal eingegeben. Danach speichert ssh-add den entschlüsselten Schlüssel im ssh-agent deines Systems zwischen. macOS speichert die Passphrase außerdem im Schlüsselbund, sodass sie Neustarts überdauert.",
         "passLabel": "Passphrase",
@@ -2816,7 +2816,7 @@
       "linuxUpdates": {
         "title": "Linux: Installation und Updates",
         "description": "Ubuntu verwendet System-.deb-Pakete. Arch Linux und Omarchy verwenden das verwaltete Benutzerinstallationsprogramm mit derselben verifizierten .deb-Nutzlast, ohne einen Debian-Paketmanager.",
-        "item1": "Ubuntu: sudo apt install ./cindy-<version>-<arch>.deb verwenden. Arch/Omarchy: der Anleitung zur Benutzerinstallation in docs/linux.md folgen.",
+        "item1": "Ubuntu: sudo apt install ./aibert-<version>-<arch>.deb verwenden. Arch/Omarchy: der Anleitung zur Benutzerinstallation in docs/linux.md folgen.",
         "item2": "Nach Auswahl von „Aktualisieren“ erfordern systemweite .deb-Installationen eine Autorisierung; verwaltete Benutzerinstallationen wechseln die Version ohne Systempasswort. Andere paketverwaltete Installationen verwenden ihren Paketmanager.",
         "item3": "Linux x64 und arm64 unterstützen den Beta-Kanal. Verwaltete Benutzerinstallationen können Updates im Leerlauf automatisch installieren; systemweite .deb-Installationen mit passwortloser Autorisierung können Updates ebenfalls im Leerlauf installieren, während andere systemweite .deb-Installationen Updates nur bei einem von dir gewählten Neustart anwenden."
       },
@@ -10391,10 +10391,10 @@
       "stepLinuxKeyring": "Entsperre den Schlüsselbund deines Desktops und prüfe, ob der Dienst zum Speichern geheimer Daten läuft.",
       "stepRestartMac": "Beende AIbert über das Menü (⌘Q) und öffne es erneut. Das Schließen des Fensters allein beendet die App nicht.",
       "stepRestart": "Beende AIbert über das Menü oder den Infobereich und öffne es erneut. Wenn du nur das Fenster schließt, läuft die App möglicherweise weiter.",
-      "stepSupport": "Wenn das Problem nach einem vollständigen Neustart weiter besteht, sende dein Betriebssystem, die AIbert-Version und den unten stehenden Fehlercode an feedback@cindy.app. Teile Protokolle nur vertraulich mit dem Support.",
+      "stepSupport": "Wenden Sie sich bei Abrechnungsfragen oder technischen Problemen an Ihren AIbert-Administrator.",
       "preserveData": "Behalte die gespeicherten Anmeldedaten und Schlüsselbundeinträge. Wenn du sie löschst, können andere verbundene Konten unbrauchbar werden.",
       "openLogs": "Protokollordner öffnen",
-      "logsFailed": "Der Protokollordner konnte nicht geöffnet werden. Versuche es erneut oder sende den Fehlercode an feedback@cindy.app.",
+      "logsFailed": "Wenden Sie sich bei Abrechnungsfragen oder technischen Problemen an Ihren AIbert-Administrator.",
       "confirm": "Hilfe schließen"
     },
     "recheck": "Anmeldung erneut versuchen"
@@ -10489,7 +10489,7 @@
       "reasons": {
         "HOST_ACCOUNT_MISMATCH": {
           "body": "Diese Daten gehören zu einem anderen Konto als die Anmeldung, die der AIbert-Hintergrunddienst gespeichert hat.",
-          "action": "Führe cindy-host login mit dem ursprünglichen Konto aus, starte dann den AIbert-Hintergrunddienst neu und öffne AIbert erneut."
+          "action": "Führe aibert-host login mit dem ursprünglichen Konto aus, starte dann den AIbert-Hintergrunddienst neu und öffne AIbert erneut."
         },
         "HOST_DATABASE_LOCKED": {
           "body": "Ein anderes AIbert-Programm verwendet diese Daten.",
@@ -10497,7 +10497,7 @@
         },
         "HOST_DATABASE_UNAVAILABLE": {
           "body": "Die Daten dieses Kontos lassen sich nicht öffnen.",
-          "action": "Falls du zuletzt eine neuere AIbert-Version genutzt hast, aktualisiere AIbert auf diesem Computer, starte den AIbert-Hintergrunddienst neu und öffne AIbert erneut. Sonst zeigt cindy-host status den Grund."
+          "action": "Falls du zuletzt eine neuere AIbert-Version genutzt hast, aktualisiere AIbert auf diesem Computer, starte den AIbert-Hintergrunddienst neu und öffne AIbert erneut. Sonst zeigt aibert-host status den Grund."
         },
         "HOST_SIGN_IN_SERVICE_UNREACHABLE": {
           "body": "Der AIbert-Hintergrunddienst konnte beim Start den Anmeldedienst nicht erreichen.",
@@ -10505,7 +10505,7 @@
         },
         "HOST_START_FAILED": {
           "body": "Beim Start des AIbert-Hintergrunddienstes ist ein Fehler aufgetreten.",
-          "action": "Starte den AIbert-Hintergrunddienst neu und öffne AIbert erneut. Wenn es wieder passiert, führe cindy-host status aus, um den Grund zu sehen."
+          "action": "Starte den AIbert-Hintergrunddienst neu und öffne AIbert erneut. Wenn es wieder passiert, führe aibert-host status aus, um den Grund zu sehen."
         }
       }
     },
@@ -10567,7 +10567,7 @@
       "unknownWait": "Der Server hat keine Wartezeit angegeben. Warte bitte, bevor du es erneut versuchst.",
       "intro": "Der Anmeldedienst begrenzt vorübergehend die Anfragen. Dies ist unabhängig von einem lokalen Fehler beim Speichern der Zugangsdaten.",
       "guidance": "Warte, bevor du einen weiteren Code anforderst. Ein Neustart, eine Neuinstallation oder ein Netzwerkwechsel garantiert nicht, dass die Begrenzung aufgehoben wird.",
-      "support": "Wenn das Problem nach dem Warten weiterhin besteht, sende die Protokolle vertraulich an feedback@cindy.app und gib dein Betriebssystem, die AIbert-Version, den Fehlerzeitpunkt und den unten stehenden Code an. Veröffentliche die Protokolle nicht."
+      "support": "Wenden Sie sich bei Abrechnungsfragen oder technischen Problemen an Ihren AIbert-Administrator."
     },
     "signup": {
       "title": "Noch kein AIbert-Konto",
@@ -12857,11 +12857,11 @@
         "actingFor": "{{name}} · für {{person}}",
         "checkout": {
           "preparing": "(AIbert) Das Projekt {{repo}} dieser Gruppe wird gerade in diesen Ordner auf diesem Computer heruntergeladen und sollte in wenigen Minuten bereit sein. Bis dahin kann der Ordner leer sein: Beantworte reine Gesprächsfragen sofort; Arbeit, die den Code braucht, erst wenn die Projektdateien da sind.",
-          "gitMissing": "(AIbert) Das Projekt {{repo}} der Gruppe ist noch nicht auf diesem Computer: git ist hier nicht installiert. {{guide}} Danach @Cindy erneut, dann lädt AIbert das Projekt herunter und arbeitet darin.",
-          "signInOpened": "(AIbert) Das Projekt {{repo}} der Gruppe ist noch nicht auf diesem Computer: Verbinde zuerst dein GitHub-Konto. AIbert hat die GitHub-Anmeldung auf diesem Computer geöffnet; nach der Anmeldung @Cindy erneut, dann lädt AIbert das Projekt herunter.",
-          "signIn": "(AIbert) Das Projekt {{repo}} der Gruppe ist noch nicht auf diesem Computer: Verbinde zuerst dein GitHub-Konto. Melde dich in AIbert auf diesem Computer bei GitHub an und @Cindy dann erneut.",
-          "unavailable": "(AIbert) Das Projekt {{repo}} der Gruppe konnte nicht auf diesen Computer geladen werden: Dein GitHub-Konto hat eventuell keinen Zugriff darauf, oder das Netzwerk ist nicht erreichbar. Prüfe, ob du das Repository auf GitHub öffnen kannst, und @Cindy dann erneut.",
-          "accessRequired": "(AIbert) Das Projekt {{repo}} der Gruppe konnte nicht auf diesen Computer geladen werden: git auf diesem Computer hat noch keinen Zugriff auf {{host}}. Klone das Repository einmal mit git auf diesem Computer (oder richte ein Zugriffstoken ein) und erwähne dann erneut @Cindy.",
+          "gitMissing": "(AIbert) Das Projekt {{repo}} der Gruppe ist noch nicht auf diesem Computer: git ist hier nicht installiert. {{guide}} Danach @AIbert erneut, dann lädt AIbert das Projekt herunter und arbeitet darin.",
+          "signInOpened": "(AIbert) Das Projekt {{repo}} der Gruppe ist noch nicht auf diesem Computer: Verbinde zuerst dein GitHub-Konto. AIbert hat die GitHub-Anmeldung auf diesem Computer geöffnet; nach der Anmeldung @AIbert erneut, dann lädt AIbert das Projekt herunter.",
+          "signIn": "(AIbert) Das Projekt {{repo}} der Gruppe ist noch nicht auf diesem Computer: Verbinde zuerst dein GitHub-Konto. Melde dich in AIbert auf diesem Computer bei GitHub an und @AIbert dann erneut.",
+          "unavailable": "(AIbert) Das Projekt {{repo}} der Gruppe konnte nicht auf diesen Computer geladen werden: Dein GitHub-Konto hat eventuell keinen Zugriff darauf, oder das Netzwerk ist nicht erreichbar. Prüfe, ob du das Repository auf GitHub öffnen kannst, und @AIbert dann erneut.",
+          "accessRequired": "(AIbert) Das Projekt {{repo}} der Gruppe konnte nicht auf diesen Computer geladen werden: git auf diesem Computer hat noch keinen Zugriff auf {{host}}. Klone das Repository einmal mit git auf diesem Computer (oder richte ein Zugriffstoken ein) und erwähne dann erneut @AIbert.",
           "installGit": {
             "darwin": "Führe im Terminal xcode-select --install aus und folge den Hinweisen.",
             "win32": "Lade Git von https://git-scm.com/download/win herunter und installiere es mit den Standardoptionen.",
@@ -13257,6 +13257,7 @@
         "description": "Wenn dieser Freund bei einer Anmeldung, einem Passwort oder einem Code ankommt, den er nicht selbst eingeben kann, kann er dich bitten, die Eingabe auf einem deiner Geräte zu übernehmen. Deine Eingaben werden niemals mit ihm geteilt."
       },
       "intro": "Wähle, welche Skills, Tools und MCP-Server dieser Freund nutzen kann. Änderungen gelten ab der nächsten Nachricht.",
+      "projectIntro": "Hier findest du erlernte Fähigkeiten sowie die Skills, Werkzeuge und MCP-Server der aktuellen Laufzeitumgebung dieses Begleiters.",
       "alwaysOn": "Immer an",
       "core": {
         "group": "Kern-Skill",
@@ -16171,7 +16172,7 @@
       "statBranchesLabel": "Lokale Branches",
       "statWorktreesLabel": "Isolierte Kopien (worktree)",
       "statCount": "{{count}}",
-      "statCindyBranches": "davon {{count}} cindy/*-Branches",
+      "statCindyBranches": "davon {{count}}-Branches",
       "statActiveProtected": "{{count}} aktiv (geschützt)",
       "statIdleOnly": "{{count}} ungenutzt prüfbar",
       "statIdleAndFailed": "{{idle}} ungenutzt · {{failed}} ausstehend",
@@ -16185,7 +16186,7 @@
       "snoozedToast": "Roter Punkt 7 Tage pausiert — Aufräumen bleibt im Branch-Menü verfügbar",
       "agentPromptFilled": "Nur-Lese-Prüfprompt eingefügt (nichts wird automatisch gelöscht). Enter zum Starten.",
       "promptIntro": "Bitte führe zuerst eine STRIKT SCHREIBGESCHÜTZTE Bestandsaufnahme der lokalen Branches und Git-worktrees durch (Phase 1 darf nichts löschen, resetten, auschecken, fetchen/prunen oder ein Voll-diff/cherry über alle Branches laufen lassen):",
-      "promptFocusMerged": "gemergte lokale und cindy/*-Branches (inkl. Squash-Merges: GitHub-Plugin-GraphQL-Batch bevorzugen und zwingend prüfen, ob lokale HEAD-SHA gleich oder Vorfahre der PR-headRefOid ist — niemals nur nach Branch-Namen gehen)",
+      "promptFocusMerged": "gemergte lokale und-Branches (inkl. Squash-Merges: GitHub-Plugin-GraphQL-Batch bevorzugen und zwingend prüfen, ob lokale HEAD-SHA gleich oder Vorfahre der PR-headRefOid ist — niemals nur nach Branch-Namen gehen)",
       "promptFocusWorktrees": "ungenutzte worktrees (Speicherplatz nur für Löschkandidaten schnell schätzen, niemals rekursives du auf das Hauptrepo; unter macOS APFS geteilte node_modules-CoW-Blöcke von echten Build-Artefakten trennen)",
       "promptFocusUnpushed": "Branches/worktrees mit nicht gepushten Commits, uncommitteten Änderungen oder git stash",
       "promptStepFocus": "1. Prüfumfang: {{focus}}.",
@@ -19286,7 +19287,7 @@
       },
       "cell": {
         "tag": "Projekt",
-        "tooltip": "Verwaltet über .cindy/automations/schedules.json — nicht in der UI bearbeitbar"
+        "tooltip": "Verwaltet über .aibert/automations/schedules.json — nicht in der UI bearbeitbar"
       }
     },
     "button": {
@@ -19334,7 +19335,7 @@
       "removeProject": {
         "menu": "Aus Projekt entfernen",
         "confirmTitle": "Aus Projektautomatisierung entfernen?",
-        "confirmDescription": "Entfernt „{{name}}“ aus .cindy/automations/schedules.json. Nach dem Commit betrifft dies alle Mitwirkenden.",
+        "confirmDescription": "Entfernt „{{name}}“ aus .aibert/automations/schedules.json. Nach dem Commit betrifft dies alle Mitwirkenden.",
         "confirm": "Entfernen",
         "demote": "Entfernen und persönliche Kopie behalten",
         "demoteSuccess": "Aus Projekt entfernt, als persönliche Kopie behalten"
@@ -21927,6 +21928,7 @@
     "sidebar": "Guthaben und Tarife",
     "settings": {
       "title": "Nutzung und Abrechnung",
+      "privateSupportHint": "Wenden Sie sich bei Abrechnungsfragen oder technischen Problemen an Ihren AIbert-Administrator.",
       "supportHint": "Gibt es ein Problem? Wende dich für Hilfe an {{email}}.",
       "subscriptionCard": {
         "title": "Aktueller Tarif",

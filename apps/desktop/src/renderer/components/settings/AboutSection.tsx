@@ -421,18 +421,21 @@ export function AboutSectionView({
 
 export function LegalLinksRows() {
   const { t } = useTranslation();
-  if (ALBERT_DESKTOP_BRAND) return null;
 
   return (
     <>
-      <LegalLinkRow
-        label={t('settings.about.legal.termsOfServiceLabel')}
-        url={LEGAL_LINKS.termsOfService}
-      />
-      <LegalLinkRow
-        label={t('settings.about.legal.privacyPolicyLabel')}
-        url={LEGAL_LINKS.privacyPolicy}
-      />
+      {LEGAL_LINKS.termsOfService && (
+        <LegalLinkRow
+          label={t('settings.about.legal.termsOfServiceLabel')}
+          url={LEGAL_LINKS.termsOfService}
+        />
+      )}
+      {LEGAL_LINKS.privacyPolicy && (
+        <LegalLinkRow
+          label={t('settings.about.legal.privacyPolicyLabel')}
+          url={LEGAL_LINKS.privacyPolicy}
+        />
+      )}
     </>
   );
 }

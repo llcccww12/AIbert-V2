@@ -10,13 +10,13 @@
 
 PR #1861 已经累积了大量 review 轮次和增量修复，导致调度基础、Discord Gateway 接入、
 交接排空和离线补偿无法在一个 diff 中被整体复核。本计划把已有结论按依赖顺序拆成小 PR，
-不重新设计产品行为，也不把跨 Cindy 账号的唯一绑定带入客户端。
+不重新设计产品行为，也不把跨 AIbert 账号的唯一绑定带入客户端。
 
 拆分的硬边界：
 
-- 只处理同一 Cindy 账号、多台 Desktop 的 Discord 个人 Bot 单 ingress。
+- 只处理同一 AIbert 账号、多台 Desktop 的 Discord 个人 Bot 单 ingress。
 - 不修改 Telegram、飞书、钉钉、企业微信、个人微信等其他 IM 的调度行为。
-- 不修改服务端，不实现跨 Cindy 账号 registry/CAS；#187 的跨账号唯一绑定另行处理。
+- 不修改服务端，不实现跨 AIbert 账号 registry/CAS；#187 的跨账号唯一绑定另行处理。
 - 不修改用户本地已有的 `cindy-protocol` submodule 工作区改动。
 - 从最新 `origin/main` 新建分支；不携带原 PR 的 37 个历史提交。
 - PR-A 合入前不创建或推进 PR-B；PR-C 只有在补偿消费侧能够干净解耦时才创建。

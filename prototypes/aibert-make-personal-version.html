@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cindy Make 个人版 · 设置页设计稿</title>
+<title>AIbert Make 个人版 · 设置页设计稿</title>
 <style>
 :root{--surface:#f8f8f6;--card:#fff;--board:#d7d7d4;--text:#262626;--text2:#737373;--text3:#a3a3a3;--chip:#e5e5e5;--success:#177C3C;--update:#92400e;--error:#dc2626;--cta-bg:#000;--cta-fg:#fff;--hover:#f0f0ee;--focus:#417CDD;--scrim:rgba(0,0,0,.32)}
 [data-theme=dark]{--surface:#1f1f1e;--card:#2c2c2a;--board:#3c3c3a;--text:#d4d4d4;--text2:#a3a3a3;--text3:#737373;--chip:#3c3c3a;--success:#2AAE5B;--update:#FBBF24;--error:#f87171;--cta-bg:#fff;--cta-fg:#000;--hover:#353533;--scrim:rgba(0,0,0,.55)}
@@ -101,7 +101,7 @@ details.tech[open] summary svg{transform:rotate(90deg)}
 </div>
 
 <main>
-  <h1>Cindy Make <span class="badge">Beta</span></h1>
+  <h1>AIbert Make <span class="badge">Beta</span></h1>
   <div class="tabs" role="tablist"><span class="tab on">版本控制</span><span class="tab">环境准备</span></div>
   <section class="card" id="banner" aria-live="polite"></section>
   <section class="card" id="overview"></section>
@@ -172,13 +172,13 @@ function renderScenarios(){
 
 function banner(){
   const b = S.banner, n = pendingCount();
-  if (b==='first') return `<div class="banner">${I.sparkle}<div><h2>做一个属于你的 Cindy</h2>
-    <p>告诉 Cindy 你想改什么，它会在官方最新版本上帮你改好，生成一个只属于你的「个人版」。原版一直保留，随时可以切回去。</p>
+  if (b==='first') return `<div class="banner">${I.sparkle}<div><h2>做一个属于你的 AIbert</h2>
+    <p>告诉 AIbert 你想改什么，它会在官方最新版本上帮你改好，生成一个只属于你的「个人版」。原版一直保留，随时可以切回去。</p>
     <ul><li>每一项修改都有记录，随时可以撤销</li><li>官方发布新版本时，你的修改会自动带过去</li><li>连接 GitHub 后，还能在别的电脑上用，也能把好的修改提交给官方</li></ul>
     <div class="acts"><button class="btn cta" onclick="toast('打开「创建个人版」对话框：写下你想改什么')">创建个人版</button></div></div></div>`;
   if (b==='newdevice') return `<div class="banner">${I.cloud}<div><h2>你的 GitHub 上已经有个人版</h2>
     <p>来自账号 <b>lizi</b>：官方 v1.4.2 + 你的 3 项修改。可以直接在这台电脑上使用，不用重新做。</p>
-    <div class="note">Cindy 会下载个人版并在这台电脑上生成一次（约 15 分钟，期间可以正常使用），完成后提示你切换。</div>
+    <div class="note">AIbert 会下载个人版并在这台电脑上生成一次（约 15 分钟，期间可以正常使用），完成后提示你切换。</div>
     <div class="acts"><button class="btn cta" onclick="toast('开始：下载个人版 → 准备环境 → 生成')">在这台电脑使用</button><button class="btn quiet" onclick="toast('打开「创建个人版」对话框')">重新做一个</button></div></div></div>`;
   if (b==='ok') return `<div class="banner"><span class="ok">${I.check}</span><div><h2>个人版是最新的</h2>
     <p>包含官方 v1.4.2 的全部内容，以及你的 ${activeCount()} 项修改。${S.github?'已同步到你的 GitHub。':''}</p></div></div>`;
@@ -194,19 +194,19 @@ function banner(){
     <p>重启后使用。账号、设置和任务都会保留。${S.github?'已同步到你的 GitHub，其他电脑也能取到。':''}</p>
     <div class="acts"><button class="btn cta" onclick="S.banner='ok';S.changes.forEach(c=>{if(c.status==='pending-add')c.status='active';if(c.status==='pending-remove')c.status='removed'});render();toast('（演示）已重启到新的个人版')">重启使用</button><button class="btn quiet" onclick="S.banner='ok';render()">稍后</button></div></div></div>`;
   if (b==='official') return `<div class="banner"><span class="up">${I.down}</span><div><h2>官方发布了 v1.4.3</h2>
-    <p>更新后，个人版会包含官方的新内容，你的 ${activeCount()} 项修改都会保留。Cindy 先在后台准备好新的个人版（约 15 分钟，期间照常使用），准备好后重启一次即可。</p>
+    <p>更新后，个人版会包含官方的新内容，你的 ${activeCount()} 项修改都会保留。AIbert 先在后台准备好新的个人版（约 15 分钟，期间照常使用），准备好后重启一次即可。</p>
     <div class="note">为了让原版和个人版能继续用同一份数据，重启时原版也会一起更新到 v1.4.3。</div>
     <div class="acts"><button class="btn cta" onclick="S.banner='building';render()">更新个人版</button><button class="btn quiet" onclick="toast('打开 v1.4.3 更新说明')">看看更新了什么</button></div></div></div>`;
   if (b==='conflict') return `<div class="banner"><span class="up">${I.warn}</span><div><h2>官方更新和你的 1 项修改改到了同一处</h2>
-    <p>Cindy 正在自动处理「侧栏任务标题显示完整日期」，处理完会自动继续更新到 v1.4.3。你现在用的个人版不受影响。</p>
+    <p>AIbert 正在自动处理「侧栏任务标题显示完整日期」，处理完会自动继续更新到 v1.4.3。你现在用的个人版不受影响。</p>
     <div class="acts"><button class="btn" onclick="toast('打开冲突处理任务')">查看处理进度</button><button class="btn quiet" onclick="toast('确认后停止本次更新，个人版保持 v1.4.2')">停止更新</button></div></div></div>`;
   if (b==='migrate') return `<div class="banner">${I.cloud}<div><h2>把个人版保存到你的 GitHub？</h2>
     <p>你已连接 GitHub 账号 <b>lizi</b>。保存后：</p>
-    <ul><li>用同一个 GitHub 账号的其他电脑，可以直接使用这个个人版</li><li>可以把你的修改提交给 Cindy 官方</li><li>之后每次生成成功都会自动同步，不用再管</li></ul>
-    <div class="note">会保存到 <b>lizi/cindy</b>，它是官方仓库的公开副本：<b>你的修改和修改标题在 GitHub 上所有人可见</b>。这台电脑上的个人版、修改记录和正在进行的制作都不会改变。</div>
+    <ul><li>用同一个 GitHub 账号的其他电脑，可以直接使用这个个人版</li><li>可以把你的修改提交给 AIbert 官方</li><li>之后每次生成成功都会自动同步，不用再管</li></ul>
+    <div class="note">会保存到 <b>example-team/aibert</b>，它是官方仓库的公开副本：<b>你的修改和修改标题在 GitHub 上所有人可见</b>。这台电脑上的个人版、修改记录和正在进行的制作都不会改变。</div>
     <div class="acts"><button class="btn cta" onclick="migrate()">保存到 GitHub</button><button class="btn" onclick="S.github=true;S.bound=false;S.declined=true;S.banner='ok';render();toast('好的，只留在这台电脑。以后可以在下面「保存位置」里改')">只留在这台电脑</button><button class="btn quiet" onclick="S.banner='ok';render()">以后再说</button></div></div></div>`;
   if (b==='migrating') return `<div class="banner">${I.load}<div><h2>正在保存到你的 GitHub</h2>
-    <ol class="steps"><li class="done">${I.check}整理这台电脑上的修改</li><li class="now">${I.load}创建 lizi/cindy</li><li>${I.circle}上传个人版</li></ol>
+    <ol class="steps"><li class="done">${I.check}整理这台电脑上的修改</li><li class="now">${I.load}创建 example-team/aibert</li><li>${I.circle}上传个人版</li></ol>
     <p>不影响你继续使用。网络中断也没关系，下次会接着做。</p></div></div>`;
   return '';
 }
@@ -218,7 +218,7 @@ function summaryPending(){
 }
 
 function overview(){
-  if (!S.hasPersonal) return `<div class="row"><div class="k">正在使用</div><div class="v"><div class="main">原版 · v1.4.2 正式版</div><div class="sub">官方发布的 Cindy</div></div></div>` + storageRow();
+  if (!S.hasPersonal) return `<div class="row"><div class="k">正在使用</div><div class="v"><div class="main">原版 · v1.4.2 正式版</div><div class="sub">官方发布的 AIbert</div></div></div>` + storageRow();
   const base = S.banner==='official'||S.banner==='conflict' ? 'v1.4.2' : 'v1.4.2';
   const latestRow = (S.banner==='official'||S.banner==='conflict')
     ? `<div class="main">v1.4.3 正式版 <span class="tag up">${I.down}个人版还没包含</span></div><div class="sub">9月30日发布</div>`
@@ -226,7 +226,7 @@ function overview(){
   const n = pendingCount();
   const using = S.using==='personal'
     ? `<div class="main">个人版</div><div class="sub">原版也保留在这台电脑上，切换会重启，账号、设置和任务都保留</div></div><button class="btn sm" onclick="S.using='original';render();toast('（演示）重启到原版')">切换到原版</button>`
-    : `<div class="main">原版</div><div class="sub">官方发布的 Cindy</div></div><button class="btn sm" onclick="S.using='personal';render();toast('（演示）重启到个人版')">切换到个人版</button>`;
+    : `<div class="main">原版</div><div class="sub">官方发布的 AIbert</div></div><button class="btn sm" onclick="S.using='personal';render();toast('（演示）重启到个人版')">切换到个人版</button>`;
   return `<div class="row"><div class="k">正在使用</div><div class="v">${using}</div>
   <div class="row"><div class="k">个人版</div><div class="v"><div class="main"><span class="formula">官方 ${base}<span class="plus">+</span>你的 ${activeCount()} 项修改</span>
       ${n?`<span class="tag up">${I.dot}${n} 项变化待生效</span>`:S.banner==='building'?`<span class="tag">${I.load}正在生成</span>`:`<span class="tag ok">${I.check}已生效</span>`}</div>
@@ -234,10 +234,10 @@ function overview(){
   <div class="row"><div class="k">官方最新</div><div class="v">${latestRow}</div></div>` + storageRow();
 }
 function storageRow(){
-  if (!S.hasPersonal && S.github && S.bound) return `<div class="row"><div class="k">保存位置</div><div class="v"><div class="main">你的 GitHub · lizi/cindy</div><div class="sub">上面有你在其他电脑上做的个人版</div></div></div>`;
-  if (S.github && S.bound) return `<div class="row"><div class="k">保存位置</div><div class="v"><div class="main">你的 GitHub · lizi/cindy
+  if (!S.hasPersonal && S.github && S.bound) return `<div class="row"><div class="k">保存位置</div><div class="v"><div class="main">你的 GitHub · example-team/aibert</div><div class="sub">上面有你在其他电脑上做的个人版</div></div></div>`;
+  if (S.github && S.bound) return `<div class="row"><div class="k">保存位置</div><div class="v"><div class="main">你的 GitHub · example-team/aibert
       ${S.banner==='pending'?`<span class="tag ok">${I.check}已取回另一台电脑的修改</span>`:S.banner==='building'?`<span class="tag">生成完成后自动同步</span>`:`<span class="tag ok">${I.check}已同步</span>`}</div>
-    <div class="sub">在其他电脑上用同一个 GitHub 账号登录，打开 Cindy Make 就能使用这个个人版</div></div>
+    <div class="sub">在其他电脑上用同一个 GitHub 账号登录，打开 AIbert Make 就能使用这个个人版</div></div>
     <button class="btn sm quiet" onclick="storageMenu()">管理</button></div>`;
   const declined = S.github && !S.bound;
   return `<div class="row"><div class="k">保存位置</div><div class="v"><div class="main">只在这台电脑</div>
@@ -265,7 +265,7 @@ function match(c){
 }
 function changes(){
   const head = `<div class="sec-head"><h3>修改记录</h3>${S.hasPersonal?`<button class="btn sm" onclick="toast('打开「新增修改」对话框：写下你想改什么')">${I.plus}新增修改</button>`:''}</div>`;
-  if (!S.hasPersonal) return head + `<div class="empty">还没有修改。创建个人版后，你让 Cindy 做的每一项修改都会记在这里，可以查看、撤销，也可以提交给官方。</div>`;
+  if (!S.hasPersonal) return head + `<div class="empty">还没有修改。创建个人版后，你让 AIbert 做的每一项修改都会记在这里，可以查看、撤销，也可以提交给官方。</div>`;
   const chips = `<div class="chips">${FILTERS.map(([k,l])=>`<button class="chip" aria-pressed="${S.filter===k}" onclick="S.filter='${k}';render()">${l}</button>`).join('')}</div>`;
   const list = S.changes.filter(match).map(item).join('') || `<div class="empty">没有符合条件的修改。</div>`;
   return head + chips + list;
@@ -291,10 +291,10 @@ function item(c){
 
 function tech(){
   return `<summary>${I.chev}技术详情（给开发者）</summary><dl>
-    <dt>个人版分支</dt><dd>cindy-personal · 3f2a9c1d8e04</dd>
+    <dt>个人版分支</dt><dd>aibert-personal · 3f2a9c1d8e04</dd>
     <dt>官方基线</dt><dd>v1.4.2 · 8b71d0e5a2c9</dd>
-    ${S.github&&S.bound?'<dt>GitHub 仓库</dt><dd>github.com/lizi/cindy</dd>':''}
-    <dt>源码目录</dt><dd>C:\\Users\\lizi\\AppData\\Roaming\\Cindy\\cindy-make\\source</dd>
+    ${S.github&&S.bound?'<dt>GitHub 仓库</dt><dd>github.com/example-team/aibert</dd>':''}
+    <dt>源码目录</dt><dd>C:\\Users\\lizi\\AppData\\Roaming\\AIbert\\aibert-make\\source</dd>
   </dl><div style="padding:0 16px 14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm">打开源码目录</button><button class="btn sm danger">清理源码</button></div>`;
 }
 
@@ -323,38 +323,38 @@ function redo(id){const c=S.changes.find(x=>x.id===id);c.status=c.status==='pend
 function openPr(id){
   const c=S.changes.find(x=>x.id===id);
   if(!(S.github&&S.bound)){
-    dialog(`<h2>提交给官方需要 GitHub</h2><p>修改会以你的 GitHub 账号提交给 Cindy 官方审核。连接后，个人版也会保存到你的 GitHub，其他电脑可以直接使用。</p>
+    dialog(`<h2>提交给官方需要 GitHub</h2><p>修改会以你的 GitHub 账号提交给 AIbert 官方审核。连接后，个人版也会保存到你的 GitHub，其他电脑可以直接使用。</p>
     <div class="acts"><button class="btn" onclick="closeDialog()">取消</button><button class="btn cta" onclick="closeDialog();${S.github?"S.banner='migrate';render()":'connect()'}">${S.github?'保存到 GitHub':'连接 GitHub'}</button></div>`);return;
   }
-  dialog(`<h2>把这项修改提交给 Cindy 官方</h2>
+  dialog(`<h2>把这项修改提交给 AIbert 官方</h2>
   <p>官方维护者审核后，可能采纳、请你修改或不采纳。采纳后会出现在之后的官方版本里，所有人都能用上。</p>
   <label class="f" for="prt">标题</label><input type="text" id="prt" value="${c.title}">
-  <label class="f" for="prd">说明（Cindy 已根据制作过程写好，可以修改）</label>
+  <label class="f" for="prd">说明（AIbert 已根据制作过程写好，可以修改）</label>
   <textarea id="prd">想解决的问题：${c.title}。
 
 改了什么：${(c.files||[]).length} 个文件，只包含这一项修改。
 
 怎么验证的：生成个人版时已通过自动测试和类型检查，并在隔离测试版里试用过。
 
-由 Cindy Make 制作。</textarea>
-  <div class="note">提交前 Cindy 会把这项修改单独放到官方最新代码上再检查一遍（约 10 分钟），不会带上你的其他修改。提交后在 GitHub 上公开可见。</div>
+由 AIbert Make 制作。</textarea>
+  <div class="note">提交前 AIbert 会把这项修改单独放到官方最新代码上再检查一遍（约 10 分钟），不会带上你的其他修改。提交后在 GitHub 上公开可见。</div>
   <label class="check"><input type="checkbox" id="dco" onchange="document.getElementById('prgo').disabled=!this.checked">我确认有权提交这项修改，并同意用我的 GitHub 账号（lizi）署名提交。</label>
   <div class="acts"><button class="btn" onclick="closeDialog()">取消</button><button class="btn cta" id="prgo" disabled onclick="submitPr(${id})">提交给官方</button></div>`);
 }
 function submitPr(id){S.changes.find(x=>x.id===id).pr='review';closeDialog();render();toast('已提交。官方的审核结果会显示在这条记录上');}
 function connect(){
-  dialog(`<h2>连接 GitHub</h2><p>Cindy 会打开 GitHub 授权页，按页面提示输入验证码即可，不需要安装任何东西。</p>
+  dialog(`<h2>连接 GitHub</h2><p>AIbert 会打开 GitHub 授权页，按页面提示输入验证码即可，不需要安装任何东西。</p>
   <p>还没有 GitHub 账号？可以在 github.com 免费注册一个。</p>
   <div class="acts"><button class="btn" onclick="closeDialog()">取消</button><button class="btn cta" onclick="closeDialog();S.github=true;S.bound=false;S.banner=S.hasPersonal?'migrate':'first';render();toast('（演示）已连接 GitHub 账号 lizi')">继续</button></div>`);
 }
-function migrate(){S.banner='migrating';render();setTimeout(()=>{S.bound=true;S.banner='ok';render();toast('已保存到 lizi/cindy，之后会自动同步');},1800);}
+function migrate(){S.banner='migrating';render();setTimeout(()=>{S.bound=true;S.banner='ok';render();toast('已保存到 example-team/aibert，之后会自动同步');},1800);}
 function confirmStop(){
   dialog(`<h2>停止生成个人版？</h2><p>这次加入的变化会退回到「待生效」，你现在用的个人版不变。之后可以再次生成。</p>
   <div class="acts"><button class="btn" onclick="closeDialog()">继续生成</button><button class="btn primary" onclick="closeDialog();S.banner=pendingCount()?'pending':'ok';render();toast('已停止')">停止</button></div>`);
 }
 function storageMenu(){
-  dialog(`<h2>保存位置</h2><p>个人版保存在你的 GitHub（lizi/cindy），每次生成成功后自动同步。</p>
-  <div class="acts" style="justify-content:flex-start"><button class="btn sm" onclick="toast('在 GitHub 打开 lizi/cindy')">在 GitHub 查看</button><button class="btn sm" onclick="toast('（演示）立即同步')">立即同步</button><button class="btn sm danger" onclick="closeDialog();S.bound=false;render();toast('已停止同步。GitHub 上的仓库和这台电脑的个人版都保留')">停止同步</button></div>
+  dialog(`<h2>保存位置</h2><p>个人版保存在你的 GitHub（example-team/aibert），每次生成成功后自动同步。</p>
+  <div class="acts" style="justify-content:flex-start"><button class="btn sm" onclick="toast('在 GitHub 打开 example-team/aibert')">在 GitHub 查看</button><button class="btn sm" onclick="toast('（演示）立即同步')">立即同步</button><button class="btn sm danger" onclick="closeDialog();S.bound=false;render();toast('已停止同步。GitHub 上的仓库和这台电脑的个人版都保留')">停止同步</button></div>
   <div class="acts"><button class="btn" onclick="closeDialog()">关闭</button></div>`);
 }
 function toggleTheme(){const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';}

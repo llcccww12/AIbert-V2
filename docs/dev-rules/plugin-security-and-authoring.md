@@ -1,7 +1,7 @@
 # 插件运行时安全与作者契约
 
 > **状态**：权威开发规则（authoritative）
-> **读取时机**：新增或修改插件（`.cindy`）的运行时、沙箱、权限、能力声明、面板供片、
+> **读取时机**：新增或修改插件（`.aibert`）的运行时、沙箱、权限、能力声明、面板供片、
 > 网络／凭证／文件交接、插件市场分页读取、安装扫描、实例核对、使用统计与远程插件状态读取，插件作者可见的
 > 身份卡、管子协议、打包与编写手册，或批准状态、安装布局、指纹格式等**存量安装读得到的任何东西**之前
 > **适用路径**：`apps/desktop/src/main/plugin-runtime/**`、`apps/desktop/src/main/plugin-*/**`、
@@ -12,7 +12,7 @@
 > `apps/host/src/plugins/**`、`apps/mobile/src/plugins/**`、`packages/plugin-protocol/**`、
 > `packages/aibert-tools/src/ghost/**`、`apps/desktop/resources/system-skills/plugin-creator/**`
 
-本文治理 Cindy 中运行的插件——以 `ghost.json` 为身份卡的 `.cindy` 包。它约束三件
+本文治理 AIbert 中运行的插件——以 `ghost.json` 为身份卡的 `.aibert` 包。它约束三件
 互为支撑的事：**运行时权限安全**（宿主如何隔离并授权插件）、**存量插件兼容**（升级
 不得让用户已装的插件失效或需要重装）和**作者契约同步**（改了作者可见的能力，必须同步
 编写手册与校验）。Electron 进程与协议安全另见
@@ -20,8 +20,8 @@
 媒体字节交接另见 [`media-storage-and-protocols.md`](media-storage-and-protocols.md)，插件在
 产品中的定位见 [`../product-rules/core-product-principles.md`](../product-rules/core-product-principles.md)。
 
-> **术语**：产品与对外措辞统一为「插件」；以 `ghost.json` 为身份卡的 `.cindy` 是插件包。
-> `.cindy` 后缀也用于主题等文件类型，不能单凭后缀认作插件；不再使用旧的概念称呼。
+> **术语**：产品与对外措辞统一为「插件」；以 `ghost.json` 为身份卡的 `.aibert` 是插件包。
+> `.aibert` 后缀也用于主题等文件类型，按包内 manifest 判断类型。历史 `.cindy` 包由同一兼容导入链路处理。
 > 代码标识仍沿用历史 `Ghost` / `cindy-brain` 命名（目录 `cindy-brain/`、`GhostRuntime`、
 > `ghost.json`、`cindy-ghost://`、`ghost_forge_guide` 等），与产品术语「插件」指同一事物；
 > 引用代码时照实使用这些标识，不因措辞改写。
@@ -42,7 +42,7 @@ Desktop 本机、远程查看与 Mobile 的页面 CSP 始终保留 `form-action 
 用量与供应商组读取（2026-11-16）：独立 `agent.hostTools:['usage']` 工具组提供
 `get_subscription_usage`、`get_provider_usage_history` 和 `get_provider_group`。与 `settings` 分开授权，沿用 Host 工具网关的安装批准、启用状态、
 版本和 owner 代次检查。当前安装说明覆盖本机订阅配额、已记录用量与估算、供应商组配置/状态，以及可见成员和设备信息；
-后两类可指定同账号已授权其它电脑，不新增权限组或版本化重批。订阅配额只读执行电脑当前 Cindy 账号已连接的 Claude/Codex 账号，通过
+后两类可指定同账号已授权其它电脑，不新增权限组或版本化重批。订阅配额只读执行电脑当前 AIbert 账号已连接的 Claude/Codex 账号，通过
 `subscription-accounts/usageView.ts` 白名单返回账号标识、套餐、额度窗口及观测时间；
 不展开原生账号对象、凭证、目录、邮箱、内部指纹或远程分享。参数不接受调用方身份、owner、路径
 或强制刷新；用量与组状态复用原管理通道和数据可见性，组内自动供应商名称中的订阅身份只在插件返回投影清除，Agent/UI 不变。
@@ -74,7 +74,7 @@ beta 存量同意范围扩展及维护者确认要求见[平台契约的授权�
 
 ## 1. 插件形态与代码术语
 
-- 插件 `.cindy` 包以 `ghost.json` 为身份卡，现行唯一形态为 `kind: 'chip'`。
+- 插件 `.aibert` 包以 `ghost.json` 为身份卡，现行唯一形态为 `kind: 'chip'`。
 - 桌面文件导入先经 `main/cindy-files/` 识别类型：根或单层包装目录内有 `ghost.json`
   时完整交回原插件安装／批准／更新流程，不要求旧包补字段、改包或重装。
   其余包读取 `cindy.json` 的通用 `formatVersion` 与 `type`；当前支持版本 1/2 的
@@ -176,16 +176,16 @@ Library 请求同时绑定迁移代次和安装批准，根解析、排队及开
 
 ### 1.2 Manifest v3 直接能力声明
 
-- 新插件统一使用 `schemaVersion: 3`，并填写插件实际依赖的首个 Cindy 正式版本作为
-  `minCindyVersion`。Manifest schema 不设置统一的 Cindy 版本下限；具体版本只属于插件包元数据。
+- 新插件统一使用 `schemaVersion: 3`，并填写插件实际依赖的首个 AIbert 正式版本作为
+  `minCindyVersion`。Manifest schema 不设置统一的 AIbert 版本下限；具体版本只属于插件包元数据。
   v3 **没有** `slots`；
   `tools`、`card`、`panel`、`mainView`、`taskView`、`subscribe`、`skill`、`cindy`、`agent`、`node`、`network`、
   `preview`、`mcpApps`、`browserExtension` 等顶层字段本身就是插件贡献项或自主 Host 能力的直接声明。
-- `browserExtension` 是宿主承接随包浏览器扩展连接的直接字段（2026-10-27 由 Cindy Chrome
+- `browserExtension` 是宿主承接随包浏览器扩展连接的直接字段（2026-10-27 由 AIbert Chrome
   插件自带接线进程迁入宿主）：`protocol` 必须是当前宿主实现的 `cindy-browser-extension/3`，
   `extensionIds` 是允许连接的扩展 id（装入时逐条展示并钉死），可选 `nativeHost{name,binary}`
   由宿主复制包内平台二进制并注册 Native Messaging：该程序在插件沙箱外运行且同一账号的所有
-  Cindy 共用注册名。任何已批准且声明 `node` 的实例都可注册自己的 `nativeHost`；
+  AIbert 共用注册名。任何已批准且声明 `node` 的实例都可注册自己的 `nativeHost`；
   安装确认展示注册名、扩展 ID 和沙箱外执行权限。同名注册已被占用时不静默覆盖，
   用户须在主窗口确认切换；配对数据按原实例和来源隔离。可选 `pageControl: true`
   表示扩展实现页面控制契约，可由用户在插件详情页选择为「我的浏览器」执行端。
@@ -194,8 +194,8 @@ Library 请求同时绑定迁移代次和安装批准，根解析、排队及开
   推送配对身份。不设站点名单（2026-10-30 决定：安全交给任务的权限档位与自动审核，与专用浏览器
   一致）；旧插件仍推送的 `setPolicy` 照常应答但不生效。本机与私网地址和公网网站一样可访问
   （2026-10-28 决定）。「我的浏览器」的能力对齐专用浏览器（截图、上传、evaluate、控制台、
-  网络事件、弹窗、坐标与拖拽、resize），底线只有不打扰用户（Agent 页面开在不抢焦点的 Cindy
-  窗口、截图不切走用户正在看的标签页、resize 只动 Cindy 窗口）和防冒充；不限制 Agent 能力：
+  网络事件、弹窗、坐标与拖拽、resize），底线只有不打扰用户（Agent 页面开在不抢焦点的 AIbert
+  窗口、截图不切走用户正在看的标签页、resize 只动 AIbert 窗口）和防冒充；不限制 Agent 能力：
   扩展不按字段类型拦截，密码／支付／验证码输入框与其它输入框一样可以被执行端操作，其余风险交给
   任务权限档位与自动审核（2026-10-30 决定，共同规则见 [Browser Use](browser-use.md)）。这不放宽
   [代输入](../product-rules/input-handoff.md)边界：登录密码、验证码等需要主人填写的值仍由
@@ -206,7 +206,7 @@ Library 请求同时绑定迁移代次和安装批准，根解析、排队及开
   扩展被停用，当前不这么做。所以不要再设计「首次需要时打开说明页让用户开启」的流程，也不要
   提供对应的设置开关；能力表如实报告 `pdf: false`、`rawProtocol: false`，需要时告知用户可
   改用专用浏览器，由用户决定。大文件上传走分块，不依赖调试接口。新增权限不得改变 Chrome 的
-  安装提示（`<all_urls>` 可加，`tabGroups` 只能做可选权限）。Agent 操作的页面显示红光边框与「Cindy 正在自动操作此页面」
+  安装提示（`<all_urls>` 可加，`tabGroups` 只能做可选权限）。Agent 操作的页面显示红光边框与「AIbert 正在自动操作此页面」
   标签，保持到最后一次动作后约 20 秒。新增 id 或新增 `pageControl` 视为权限变多，删减视为收权。
 - 无配置的布尔能力只接受字面量 `true`：`notify`、`badge`、`confirm`、`form`、`fs`、`library`、
   `sessionContext`、`pick`、`workspace`。不用就省略，写 `false` 是无效清单。
@@ -281,7 +281,7 @@ Library 请求同时绑定迁移代次和安装批准，根解析、排队及开
   私有通道均进入公共 `hostToolSlot`，共用整体安装批准、启用与 manifest 声明校验，不提供首次或逐次补批。
   `history` 组的本机查询通过共享 `historyToolCallbacks` 读取同一 owner 数据库，不建插件任务副本。
   两种执行宿主共用输入归属快照与任务动作授权器；群执行授权由各宿主的真实群运行时注入，缺失时拒绝。
-  宿主已有安装确认与显式交互的确认复用 `WindowConfirmationBridge`，只接受被选中、已认证控制端的回答；插件 host.call 不产生批准请求。Cindy 桌面
+  宿主已有安装确认与显式交互的确认复用 `WindowConfirmationBridge`，只接受被选中、已认证控制端的回答；插件 host.call 不产生批准请求。AIbert 桌面
   控制端再绑定真实顶层应用窗口，插件页面和其它窗口不能代答。无可用客户端、断线和超时均拒绝。
   确认载荷不进任务事件回放，不借用或伪造 Session；Node 仍按实际已装配 provider 报告能力。
   Node Host 当前不装配生产调度器；`aibert_scheduler` 返回 `UNSUPPORTED_CAPABILITY` 和执行环境不支持说明，
@@ -316,7 +316,7 @@ Library 请求同时绑定迁移代次和安装批准，根解析、排队及开
   同一批准也允许 IM 插件通过 `tasks.imProjects/create/followImProject` 复用侧栏项目与官方机器人
   的模型、来源和权限设置；仅接续插件自己的任务，不能搬动其他项目的任务。
   同一批准下，插件还可按群聊／私聊覆盖自己任务的模型与权限（`imOverride`）；比项目更宽的权限只在用户于
-  Cindy 自己的确认框里允许后生效，见本文「完全访问须来自用户在插件设置中的选择」一条的 2026-11-18 例外。
+  AIbert 自己的确认框里允许后生效，见本文「完全访问须来自用户在插件设置中的选择」一条的 2026-11-18 例外。
   顶层 `imEntrance` 只是展示声明（「IM 机器人」页列出插件），不新增权限项，不授予任何能力。
   增量字段、旧任务回执兼容与发送时复核见[插件 IM 共用项目与模型](protocol-compatibility/plugin-im-projects.md)。
 - `agent.observe` 是独立能力，不依赖 `agent.tasks`，单列 `agent:observe` 权限并要求 Host receipt 的 `observeCapabilityApproved` 显式批准。
@@ -330,8 +330,8 @@ Library 请求同时绑定迁移代次和安装批准，根解析、排队及开
   口径（产品决定，2026-11-03）：只设这一项通用权限，不为场景单开「思考」等专用权限；思考原文不开放，插件用工作阶段表达「思考中 / 执行工具中」。
   作答（产品决定，2026-11-03）：同时获准 `agent.targets` 的插件可以把主人在插件页面里给的回答交给伙伴——回答提问、拒绝工具、拒绝计划或提意见，等同投递主人的话，直接生效；
   「允许」（工具执行、按计划开工）不信任插件页面，必须由 Host 原生确认框（`dialog.showMessageBox`）展示真实请求、主人在框内点允许才生效，确认前快照请求、确认后重读核对未变；
-  框里必须能完整展示主人允许的全部操作（评审决定，2026-11-04）：整条命令或读取路径、≤1200 字的命令或计划、参数短到摘要不截断的工具调用才可经插件允许（`allowHere`）；写文件只显示位置不显示内容，与更长的请求一样返回 `ALLOW_IN_CINDY`，插件引导主人 `open` 到 Cindy 里允许；
-  Cindy 自己的确认（`hostOwnedConfirmation`、owner-only 工具、桌面独占确认、代输入）只能在 Cindy 里处理，插件只能 `open`。不能改写工具输入，也不能授予「本会话一直允许」。
+  框里必须能完整展示主人允许的全部操作（评审决定，2026-11-04）：整条命令或读取路径、≤1200 字的命令或计划、参数短到摘要不截断的工具调用才可经插件允许（`allowHere`）；写文件只显示位置不显示内容，与更长的请求一样返回 `ALLOW_IN_CINDY`，插件引导主人 `open` 到 AIbert 里允许；
+  AIbert 自己的确认（`hostOwnedConfirmation`、owner-only 工具、桌面独占确认、代输入）只能在 AIbert 里处理，插件只能 `open`。不能改写工具输入，也不能授予「本会话一直允许」。
   旧批准与历史未知字段不授予；首次调用复用既有宿主确认。实现见 [查看伙伴和状态](plugin-task-api-implementation.md#查看伙伴和状态增量接口尚未发布)。
 - `agent.hiddenTasks`（后台任务）只在与 `agent.tasks: true` 同时声明时有效：新包缺 tasks 或非布尔
   直接拒装；已安装快照里不成对的历史值原样保留但不授予。它单列为 `agent:hidden-tasks` 权限，
@@ -343,7 +343,7 @@ Library 请求同时绑定迁移代次和安装批准，根解析、排队及开
   `/model-preferences` 端点按已批准、已启用且该版本 manifest 声明现查守门，见下文
   [模型收藏与最近使用](#模型收藏与最近使用新增接口尚未发布)。
 - `harnesses`（任务执行引擎，2026-11-18，未发布）是 v3 顶层字段，声明插件提供的 ACP Agent：每项指向
-  `node.entries` 里的一个包内入口，Cindy 主进程以原样 stdio 启动它，从不执行插件给的命令。单列 `harnesses`
+  `node.entries` 里的一个包内入口，AIbert 主进程以原样 stdio 启动它，从不执行插件给的命令。单列 `harnesses`
   权限项（列出全部可运行引擎的名称，引擎集合与名称都进权限指纹），新增、改名、换 id 即「权限变多」。批准另记
   Host receipt 的 `approvedHarnesses`（只来自确认里显示过的这一行；服务端默认安装与随包种子视为已批准），
   旧 receipt 缺字段 = 未批准但插件照常可用，Host 认识该字段之前声明的引擎不随升级静默生效，下一次更新按新增
@@ -363,12 +363,12 @@ Library 请求同时绑定迁移代次和安装批准，根解析、排队及开
   作者手册 §4.25（`plugin-file-opener.md`）；回归见协议包 `manifest.test.ts`、Desktop `ghost.test.ts`、
   `fileOpenerSlot.test.ts` 与 `shellOpenPath.test.ts`。
 - **Agent 在途调用不需要重复登记具体操作。** 插件工具是否执行由当前
-  `ghost_call` 的 Cindy Agent 授权决定；普通网络和当前工作目录操作使用主机
+  `ghost_call` 的 AIbert Agent 授权决定；普通网络和当前工作目录操作使用主机
   下发且仍在途的 `callId`。随包代码与 CLI 继续使用已有 Node 工作进程，顶层
   `node` 字段只声明这一运行形态，不预登记具体命令。不得为具体 CLI、域名或路径
   新增 Slot、manifest 字段或客户端特例。只有插件要在 Panel、订阅、常驻进程、
   后台任务等**脱离当前 Agent 调用**的场景自主使用 Host 能力时，才需要
-  对应直接字段。需要 Cindy 尚未实现的真正新 Host 服务时，才提高
+  对应直接字段。需要 AIbert 尚未实现的真正新 Host 服务时，才提高
   `minCindyVersion` 并增加客户端实现。
 - `schemaVersion: 2` 只作存量兼容。Desktop 在验证边界把已知 `slots` 显式映射为同名的
   v3 直接字段；运行时只消费规范化后的直接字段。未知但格式合法的 v2 slot 不阻止安装，
@@ -380,7 +380,7 @@ Library 请求同时绑定迁移代次和安装批准，根解析、排队及开
   `defaultInstall` 下发的插件首装与后续更新都不确认。判据、入口与落位前复核见第 3.1 节。
   确认只决定这次安装／更新是否进行，不是运行期授权：插件自主 Host 能力仍须在 manifest
   如实声明、在插件详情展示，并由 Host 运行时强制守门；动态资源与 Agent 在途操作不重复
-  建权限实体，继续复用 Cindy 既有 Agent 授权系统，不新增 grant／申请状态机。
+  建权限实体，继续复用 AIbert 既有 Agent 授权系统，不新增 grant／申请状态机。
 
 ## 2. 运行时沙箱与进程隔离
 
@@ -515,7 +515,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   已有会话内容不因入口变化被清空。原生非模型命令不添加资料。
   `will-search-memory` 接在现有 `aibert_memory.memory_search`，不加工具或第二个记忆库，沿用
   原有启用与账号守卫；这是共享工具，按任务选择生效，不受发送入口限定。只投当前查询，Host 给完整条目标注插件来源，交替合并并遵守总 limit；
-  超时／停用／非法结果保留 Cindy 原结果。记忆节点只能配置 allow-on-failure，不允许插件阻断记忆检索。
+  超时／停用／非法结果保留 AIbert 原结果。记忆节点只能配置 allow-on-failure，不允许插件阻断记忆检索。
   多插件记忆按选择顺序填充，全局最多 50 条且 content 合计不超过 32768 字符，超出截断；
   memory_search 的 data 与被截短的插件条目以可选 truncated:true 标明。普通资料含来源与
   分隔符的装配总量不超过 32768 字符，不把多插件的单批上限累加成无界上下文。
@@ -541,7 +541,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
 `apps/desktop/src/main/maker-ipc/orcaWorkerCreationService.ts`、`register.ts` 与 `__tests__/orcaWorkerCreationService.test.ts`。
 插件批次目录在文件系统查询前拒绝 UNC/device 路径，并按宿主目录记录核验候选路径；不通过探测未登记别名发现授权目标。本地 Windows 盘符长路径保留支持。解析后仍复核真实目录；这不构成执行隔离，也不能阻止已授权目录内的链接置换。
 
-- 首次安装只来自明确依据：用户导入本地 `.cindy`、明确要求当前 Agent 调用
+- 首次安装只来自明确依据：用户导入本地 `.aibert`、明确要求当前 Agent 调用
   `ghost_forge_install`、用户点击某个市场条目的安装、当前 Agent 按用户请求与既有操作授权
   调用 `ghost_market_install` 安装选定的缺失插件，用户在「迁移助理」中选择并确认的
   市场插件（[新电脑设置](../product-rules/new-device-setup-migration.md)），或服务端为当前
@@ -561,7 +561,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
     邮件的 `mail`、`mailReader.tool`、逐个 reader host 和 `markRead: true` 分别进入权限投影；
     复用既有工具也不能隐藏新增邮件能力。域名重排／去重不算扩权，只移除邮件能力不要求确认。
     同一投影用于插件详情、首装与更新确认；不新增批准记录或要求存量插件重新配置。
-  - 入口与确认界面：插件页、拖入、双击 `.cindy` 与设置页导入由发起窗口弹确认框
+  - 入口与确认界面：插件页、拖入、双击 `.aibert` 与设置页导入由发起窗口弹确认框
     （`GhostInstallConsentWindowBridge` → `GhostInstallConsentHost`，只投给、也只接受发起安装
     的那个 webContents）；Agent 调用 `ghost_market_install`／`ghost_forge_install` 不论任务权限档
     （含 Full Access）都向调用所在任务投宿主权限确认卡（`permission` 交互 +
@@ -599,7 +599,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
     旧 Host 安装缺该事实时，只有当前默认资格、来源账本、已批准实例与包身份均匹配，才通过
     同一市场更新事务重新校验当前 Release 并补齐；保留启停态和同来源数据。落位前复核 owner、
     实例、批准 revision 与退订资格。没有有效安装 receipt 的后台恢复仍拒绝。
-    普通市场手动安装、自定义市场、本地 `.cindy`、Forge 以及已失去默认资格的插件仍走原确认流程；
+    普通市场手动安装、自定义市场、本地 `.aibert`、Forge 以及已失去默认资格的插件仍走原确认流程；
     市场审核结果、展示 manifest 或内置种子身份不能替代服务端默认下发资格。实现与真实 receipt
     组合回归见 `main/plugin-market/service.ts`、`main/plugin-runtime/ghostInstallConsent.ts` 及对应测试。
 - 市场安装账本是后续更新来源的唯一事实：服务端市场按 `pluginId + releaseId` 路由，
@@ -616,13 +616,13 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   记录。接管仍要求现有 receipt 已批准、未显式卸载退订、插件不忙，并在落位前于 ghost id 锁内
   重读 owner、来源、批准与退订事实；不得覆盖有效的公开／其它组织市场路由或 Git／本地自定义
   市场路由。`ghost_forge_install` 的首装与更新一律记录 `agent-forge`，作为作者本地自测保护，
-  不进入自动接管；普通 `.cindy` 导入仍是 `manual`，不享受这项保护。自动接管不得复用用户手动
+  不进入自动接管；普通 `.aibert` 导入仍是 `manual`，不享受这项保护。自动接管不得复用用户手动
   换源的退订语义，不写 `markRemoved` 或 default-install opt-out。普通本地／Forge 换源只把
   旧来源记录置为 `installed=false`，不得新增或清除 opt-out；只有用户显式卸载才写 opt-out。
   清除只来自显式市场安装／更新成功、历史断开路由的恢复与上述「已安装 + opt-out」修复；
   换源落位前失败的回滚只恢复原有 opt-out 状态。
 - 仍匹配稳定来源的已装插件自动更新，不限 public／organization；更新保持现有启用状态，
-  不弹成功 toast；插件正有调用、派活、Cindy 工作、文件/网络/交接/Node 在途请求、打开中的 MCP Apps
+  不弹成功 toast；插件正有调用、派活、AIbert 工作、文件/网络/交接/Node 在途请求、打开中的 MCP Apps
   视图或实时屏幕流，或它的任务执行引擎上有任务回合或回合间后台工作正在运行时跳过
   （会话建立中、消息准备发送中、回合运行中与回合间后台工作进行中都算忙；任务空闲时保留的引擎进程不算忙，以免更新被无限期推迟；`hasRunningPluginEngineTurn`）。
   Desktop 运行期后台自动更新统一经闲时更新门禁（`plugin-market/idleUpgradePolicy.ts`）：除冷启动
@@ -639,7 +639,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   默认下发资格的服务端 `defaultInstall` 插件不受此限，权限变多也静默更新。
 - 服务端市场按客户端版本投影最近发布、曾上架且仍有效的兼容
   Release；current 不兼容时回退兼容历史版本，没有兼容版本时不展示。Desktop 信任该投影，
-  不再用 `minCindyVersion` 二次筛选、跳过或弹兼容性确认。自定义市场和本地 `.cindy` 采用
+  不再用 `minCindyVersion` 二次筛选、跳过或弹兼容性确认。自定义市场和本地 `.aibert` 采用
   同一安装策略：`minCindyVersion` 是发布／发现元数据，不是客户端安装授权或确认闸门。
   真实包身份、Release 摘要、能力上限、Manifest schema 与当前 Host 是否能解析仍按各自
   安全边界校验，不能把包内容异常降级成“仍要安装”。
@@ -684,7 +684,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   OAuth `scopes` 换序或取子集属于收权，其它 OAuth、凭证标签与注入字段仍须保持在清单上限内；
   `setup.requires` 只能保留或删除市场已有的完整需求组，不能增加组、收紧 `anyOf` 或更换引用；
   真实包同名工具的 `parameters` JSON Schema 必须与市场规范值一致（仅对象键顺序可不同）。
-- 本地 `.cindy` 没有稳定来源，不自动更新；用户再次导入同 id 新包时原位更新（权限变多时
+- 本地 `.aibert` 没有稳定来源，不自动更新；用户再次导入同 id 新包时原位更新（权限变多时
   先确认），由 Main 保持当前启用状态。
 - 市场下载与本地安装使用一致的 Node 包体边界：压缩包最多 128 MiB、解包总量最多
   256 MiB、最多 2048 个条目；普通沙箱包仍为 8 MiB／32 MiB／256 个条目。
@@ -702,7 +702,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   事务（已按上文求得确认）写入 receipt，钉住 canonical manifest、trust、启停态与随机 `revision`；
   `ghostInstallApprovalToken()` 只是 Renderer 与 Main 之间防止并发漂移的前置条件，不是权限凭证。
   没有或损坏 receipt 的存量安装优先走自动迁移／对账，不能改成逐插件能力确认弹窗；安装确认只作用
-  于新的安装／更新事务，Cindy 升级后已装插件不因此需要重新确认（以当前已装版本为基准）。
+  于新的安装／更新事务，AIbert 升级后已装插件不因此需要重新确认（以当前已装版本为基准）。
 - receipt 不等于“安装目录从此不可变”的证明：普通 `packageSha256` 仍是安装时点来源指纹；
   真正越出沙箱的技能继续使用 receipt 绑定的字节指纹与 Host 状态根快照。不要把审计字段误写成
   全量运行时内容校验，也不要把安装确认当成完整性守门而删减现有校验。
@@ -717,8 +717,8 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   要求后调用独立的 `ghost_forge_install` 才安装或更新，不因 scaffold／pack 成功而隐式安装。
 - 存量插件技能投影在当前账号的 `<状态根>/agent-skills`，不写 `~/.agents/skills`
   或 `~/.claude/skills`。Claude 使用每插件独立的本地 plugin（命令带命名空间），
-  Codex 通过 Cindy 的 `CODEX_HOME/skills`，Pi 通过显式 `--skill` 加载；均保留技能
-  停用与 Bot 白名单。旧全局链接仅在能证明属于 Cindy 时迁移删除；用户文件与外来
+  Codex 通过 AIbert 的 `CODEX_HOME/skills`，Pi 通过显式 `--skill` 加载；均保留技能
+  停用与 Bot 白名单。旧全局链接仅在能证明属于 AIbert 时迁移删除；用户文件与外来
   链接保留。账号切换撤销私有投影与遗留全局投影。
 - `skill` 是唯一**越出沙箱**的能力：技能指令由主 Agent 以用户全部权限执行、全局
   生效、不随 workdir 级停用隐藏。其安全边界是**声明一致性**（manifest 里的
@@ -727,11 +727,11 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   校验 frontmatter 的 name／description，正文与辅助文件不在它的判据里）+
   **Host 固化快照与字节指纹**（安装／更新事务提交时把技能目录逐字节拷进
   `<状态根>/skill-snapshots/<id>/<revision>`，只收普通文件，同时把逐 item 的内容
-  指纹钉进 receipt 的 `skillContentSha256`——装入/更新时该指纹取自 **`.cindy` 包的
+  指纹钉进 receipt 的 `skillContentSha256`——装入/更新时该指纹取自 **`.aibert` 包的
   内存投影**(inspect 时已被 `packageSha256` 钉住的那份字节),不从已发布的可变安装
   目录首读:publish 与首次 hash 之间被换的字节应当在快照对账时被拒,而不是被首读钉成
   固化基线；安装事务校验的 SKILL.md 必须就是 Agent 之后
-  读到的那份，所以 Cindy 私有技能投影的链接指快照而不是可被改写的 `cindy-brain/<id>/<dir>`。
+  读到的那份，所以 AIbert 私有技能投影的链接指快照而不是可被改写的 `cindy-brain/<id>/<dir>`。
   快照缺失需要从安装目录重建时，**顺序本身就是安全性质**：先把字节复制进状态根的
   临时目录，再对**临时目录里那份即将成为快照的字节**做全部权威校验（尺寸上限 →
   指纹逐字节比对 → frontmatter 一致性），通过才 rename 就位。**不得改成"先校验安装
@@ -742,7 +742,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   喂入、不整份读进内存（技能目录里除 SKILL.md 之外的文件没有尺寸上限，整份读会被一个
   塞进来的超大辅助文件撑爆）。只靠 `checkSkillMdConsistency` 拦不住"frontmatter 不动、改写正文或塞
   辅助文件"，那会把一份未经合法安装／更新事务校验的指令在一次启用里固化成
-  宿主快照并挂载到 Cindy 会话。对不上一律 fail closed，要求重新安装合法包，不许就地自愈成新固化状态；
+  宿主快照并挂载到 AIbert 会话。对不上一律 fail closed，要求重新安装合法包，不许就地自愈成新固化状态；
   `skillContentSha256` 因此是
   **运行期判据**，与只作审计用的 `packageSha256` 不同，且必填——留"字段缺失就跳过
   校验"的可选口子等于给漂移开一条绕过路径）+ **链接对账**（`reconcileGhostSkillLinks` 只增删"目标落在
@@ -778,7 +778,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
     要求重新安装合法包——不得把一次纯格式升级直接变成全体用户的重新安装操作。
   - 同理，"源目录与受管根的包含关系"必须**双向**判（既不能落在受管根内，也不能是受管
     根的祖先）：单向判定下只要在 owner 数据目录里放一个 `ghost.json`，递归打包就会把
-    已安装插件字节、批准 receipt 与技能快照打进 `.cindy`。
+    已安装插件字节、批准 receipt 与技能快照打进 `.aibert`。
   - 随包种子是第一方输入；发现链接、junction、FIFO 等非普通条目必须整颗跳过并告警，
     不得在复制时静默丢弃后继续写批准 receipt。
 
@@ -822,13 +822,13 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   给沙箱。Agent 在途调用可凭严格 `callId` 访问未预声明的普通 HTTPS 地址，仍须通过
   主机 URL、SSRF、超时、体积与重定向守门。此途径不注入任何未在 manifest 中声明且
   未命中目标 host 的托管凭证。
-- 沙箱 `cindy.fetch` 可由 Host 附加《Cindy MCP Apps 页面生成手册》的 `Cindy-MCP-Apps-Manual` /
+- 沙箱 `cindy.fetch` 可由 Host 附加《AIbert MCP Apps 页面生成手册》的 `Cindy-MCP-Apps-Manual` /
   `Cindy-MCP-Apps-Manual-Sha256` 请求头（`mcpAppsManualHeaders.ts`）：缺省仅当 callId 对应的在途工具在
   `mcpApps.ui.tools` 中对模型可见时带上，`mcpAppsManual: true | false` 显式覆盖。它不是凭证，但与凭证头同样
   逐跳只发往 `network.hosts` / 连接地址中已声明的主机，插件自带的同名头（不区分大小写）一律剥除；版本无关
   （0.0.0）或找不到内置手册时不带。Node 工作进程的请求不带，只剥除同名头。
 - `source: "gh-cli"` 是按声明开放的宿主凭证来源；已批准且身份已确认的实例可使用。Host 优先读取
-  本机 `gh auth token`，不可用时才回落到同 key 经 `/secrets` 保存的 PAT，再回落到当前 Cindy 数据所有者的 GitHub App 用户令牌。三种 token
+  本机 `gh auth token`，不可用时才回落到同 key 经 `/secrets` 保存的 PAT，再回落到当前 AIbert 数据所有者的 GitHub App 用户令牌。三种 token
   均只在 Main 的 networkSlot 或受信本机账号检查中注入 `api.github.com` 的
   `Authorization: Bearer` 请求头，不得进入插件、Renderer、Agent、KV、日志或 Node
   Worker。App 用户令牌按本机所有者与服务端点加密隔离，续期与旧版本兼容见
@@ -853,7 +853,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   broker 刷新仍以原来源插件身份执行，不向受用插件授予 broker 资格。401 作废走原来源缓存，
   断开受用插件只删除该引用。复用结果只供宿主网络注入，`node.secretBindings` 返回
   `HOST_INJECTION_REQUIRED`，不能借旧 Node 明文绑定读取所引用的账号令牌。旧账号存储保持原义。
-  Cindy 自有详情区通过 trusted-renderer-only 的账号目录与操作 IPC 办理选择/停止使用，
+  AIbert 自有详情区通过 trusted-renderer-only 的账号目录与操作 IPC 办理选择/停止使用，
   插件页面不能调用。停止使用在 OAuth 原变更锁内复读当前记录，停用插件也可撤销；
   引用删除落库失败必须回失败，`/oauth` 同样不能返回 204 假称已断开。界面目录与请求结果
   按 owner generation 丢弃，不能在切换账号后显示旧账号资料。
@@ -871,7 +871,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   不新增 manifest 字段、凭证库、授权账本或跨调用批准缓存，手机端建立引用尚未开放。
   来源卸载复用已有 journal：先撤批准并隔离，再清理指向它的账号／已保存凭证引用，最后删除包。
   显式卸载在同一 journal 内清理该实例的私有状态。消费方锁、vault 或凭据删除失败会保留日志和包，
-  启动恢复成功前不能重装。此时安装提示 Cindy 会在下次启动时继续清理，清理完成后可重新安装。
+  启动恢复成功前不能重装。此时安装提示 AIbert 会在下次启动时继续清理，清理完成后可重新安装。
   同物理键重装不能继承旧复用。KV、插件私有文件、交接副本、下载缓存或插件
   引擎账号清理失败时，卸载照常完成，保留日志供下次启动续跑。重装时，若同一物理实例留有有效的卸载日志且
   包目录已确认不存在，安装在原变更队列内就地恢复一次。清理完成才继续原安装，仍失败则保留日志并提示稍后重试安装。
@@ -885,7 +885,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   通过现有 owner vault 一次只列派生引用键名，覆盖已从声明移除的孤儿引用，不打开普通凭证值；
   命中引用后按原消费方变更锁复读写入。
   锁顺序为安装 mutation 队列先于来源凭证锁，来源锁释放后才处理消费方引用，避免互相引用形成等待环。
-- `source: "oidc-token"` 是 Host 托管的短时 Cindy Connection JWT：只对当前企业
+- `source: "oidc-token"` 是 Host 托管的短时 AIbert Connection JWT：只对当前企业
   Membership 生效。资格有两条默认基座：当前组织的 Plugin Market organization 安装记录仍有效、
   且安装目录 `ghost.json` 的 raw SHA（旧记录迁移前为集中 legacy digest）与记录一致；
   Manifest 与身份必须来自同一次受限读取，禁止分两次读取后分别校验与消费；或企业作者显式使用 `ghost_forge_install`
@@ -935,7 +935,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
 - `network.secrets[].url` 可由 Host 作为 Setup 字段旁的辅助获取入口展示。该地址必须
   继续满足 manifest 安装期的 `https`、无内嵌凭证校验；它不是 Agent 文案或 plan
   的一部分，插件也不能通过 `settings.js` 动态替换 Setup 卡地址。
-- 模型调用一律走 Cindy 统一通道，不允许插件自建绕过通道的推理请求。
+- 模型调用一律走 AIbert 统一通道，不允许插件自建绕过通道的推理请求。
 - 插件是沙箱小程序，不等于 AI 代办。模型与任务相关能力必须分别描述：
   - 快问快答（`cindy.text.oneshot`）不创建任务、没有 Agent 工具；沿用其统一轻量模型通道。
     模型依次取插件详情的「模型」字段（与插件新建任务共用、钉死不回落）、身份卡
@@ -964,7 +964,7 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   完全访问须来自用户在插件设置中的选择；旧 `requestWriteAccess` 仍只支持 acceptEdits／auto，
   不增加完全访问确认弹窗，也不因复用该流程降低用户已授权的上限。
   **例外（维护者裁决，2026-11-18）**：IM 共用项目里的插件任务（带 `imProject`），可以让某个群聊或私聊用比
-  项目更宽的权限（含完全访问），条件是用户在 `confirmImPermission` 弹出的 Cindy 自有确认框里允许
+  项目更宽的权限（含完全访问），条件是用户在 `confirmImPermission` 弹出的 AIbert 自有确认框里允许
   （手机页面同样由宿主弹出）。理由：插件 IM 入口按群聊／私聊运行，项目权限是所有官方机器人共用的默认，
   放宽与否是用户自己的决定。约束：确认框写明插件、群聊或私聊、项目、目标权限与项目当前权限，群聊附成员
   可控内容的提醒；同一时间只开一个框（作者契约要求只在用户操作时调用，宿主不区分调用来源）；授权绑定
@@ -981,10 +981,10 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   [`media-storage-and-protocols.md`](media-storage-and-protocols.md) 的统一入库。
   `ghost_call` 的 `attachments`／`dir`／`save_dir` 在目标位于 workdir 外时，普通权限档
   仍沿用现有确认与授权记忆策略；Auto 只有一个审批负责人：本地活跃 Harness 已用原生
-  审批接管工具调用时，交接不再调用 Cindy 模型复审；以运行时 `autoReviewOwner` 为准，
+  审批接管工具调用时，交接不再调用 AIbert 模型复审；以运行时 `autoReviewOwner` 为准，
   不从订阅、模型名或数据库快照推断。免复审要求原始路径与 canonical 目标一致；
-  symlink/junction 解析改变目标时，由 Cindy 审核真实路径。仅接收 canonical 路径、
-  无法核对原始工具参数的 Host 文件系统回调同样保留审核。没有原生接管时交 Cindy 审阅器，
+  symlink/junction 解析改变目标时，由 AIbert 审核真实路径。仅接收 canonical 路径、
+  无法核对原始工具参数的 Host 文件系统回调同样保留审核。没有原生接管时交 AIbert 审阅器，
   allow 逐次放行、block 返回原因、ask 或服务故障才交用户确认。Full Access 旁路则仅当
   Host 能现读到**本地活跃会话**的运行时权限恰为
   `bypassPermissions`（Full Access）时自动批准。该判定不得读取启动期 MCP context 快照，
@@ -1034,14 +1034,14 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   （签发页面地址、页面读取、上传成功算使用，同一副本每小时最多续期写盘一次；`expiresAt` 是当前到期时间、
   会顺延，不是固定截止时间；访问时、启动后延迟及切换账号时清理），用户可在插件详情页逐个删除，或在访达／资源管理器中打开副本目录（按清理后的原文件名存放）；卸载删除、换源随
   归档实例键搬走（副本已落盘、派发未结束时换源等待；换源期间新的交接直接报错）。Node 工作进程不开放。回归见 `handoffStore.test.ts` 与 `ghostWorkdirGate.test.ts`。
-- 媒体模型接入分成两层：插件声明并封装业务能力，Cindy Core 提供低级目录和调用能力。
+- 媒体模型接入分成两层：插件声明并封装业务能力，AIbert Core 提供低级目录和调用能力。
   插件设置页／panel 只能通过同源只读 `/media-models?type=image|video` 配置模型；Host 按
   Gateway `mode` 切图片／视频大类，并结合插件 `cindy.image/video` 声明、Gateway
   `modalities`、Guide operation 与当前客户端协议支持度，只投影当前可执行模型。单模型
   Guide 失败必须局部隔离，不能阻断其余模型或插件面板。响应仍只把归一化后的
   `modalities.input/output` 原样交给插件，不得包含 Guide、endpoint、凭证或内部兼容判定；
   付费请求前 Core 必须再次校验。当前 Agent 可通过永久 Core `media` 工具生成媒体。
-  获准插件也可通过下述 Cindy AI 专用入口直接发起请求。存量 `cindy-request` 媒体代办保留
+  获准插件也可通过下述 AIbert AI 专用入口直接发起请求。存量 `cindy-request` 媒体代办保留
   原接口：Host 完成原有权限、配额、参考图归属与账号校验后，将旧参数适配到已有 Core
   `prepare/request/poll`；可用模型由 Server operation 的输入是否可表达决定，不按 Guide ID
   筛选。兼容入口不向插件开放任意 Core 操作，不另起 Agent，也不重复入仓。插件工具通过现有 `tool-result` 返回普通 JSON，
@@ -1050,9 +1050,9 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   `ghost_call.attachments` 显式交接；Host 复用已有的通用授权链，将授权后的指纹注入
   `args.attachments`，绝不把本地绝对路径暴露给插件。插件自行保存业务状态和更新 UI。
   Host 不自动回调插件，也不得新增画廊等插件业务语义。
-- Cindy AI 媒体直调复用 `cindy-request`。插件声明 `"cindy": { "models": ["media_request"] }`，
+- AIbert AI 媒体直调复用 `cindy-request`。插件声明 `"cindy": { "models": ["media_request"] }`，
   经现有安装或更新流程批准后，调用 `cindy.send({ type: 'cindy-request', kind: 'media_request',
-  operation, model, ...args })`。Host 只用当前账号的 Cindy AI 连接，校验实际模型和操作后代发。
+  operation, model, ...args })`。Host 只用当前账号的 AIbert AI 连接，校验实际模型和操作后代发。
   插件提供该模型的请求参数，Host 掌握 URL、方法、认证和路由头。此入口无需 Agent 会话。
   - `image.generate`、`video.generate`、`audio.speech` 使用 `body` 对象。
     图像和视频走该模型官方 Guide 中的 JSON 接口。Host 写入协议指定的模型字段。
@@ -1105,7 +1105,7 @@ UTF-8 字节计量；历史市场 release 入口 `validateStoredGhostManifest` �
 实现同步于协议正本与 Desktop 镜像；回归见协议包 `delivery.test.ts`、Desktop
 `ghost.test.ts` 与 `ghostLocalInstallIdentity.test.ts`（含安装、更新和 receipt 重载）。
 
-**红线**：插件系统的任何改动，都不得让用户本地**已安装、已启用**的插件在 Cindy 升级
+**红线**：插件系统的任何改动，都不得让用户本地**已安装、已启用**的插件在 AIbert 升级
 后变得不可用，也不得要求用户重新安装、额外确认、重新配置凭证或重新落一次技能。
 升级后的默认结果只有一个：用户什么都不做，插件照旧能用。
 
@@ -1115,7 +1115,7 @@ UTF-8 字节计量；历史市场 release 入口 `validateStoredGhostManifest` �
 - **触及范围**（改这些就命中本节，逐条按"老数据怎么办"设计）：宿主侧批准状态记录
   （receipt 一类）的 schema／字段必填性／落盘位置、指纹与摘要编码、
   `validateGhostManifest` 的校验规则、能力字段与参数形态、技能快照布局与链接命名、
-  安装根与状态根路径、`.cindy` 包格式、
+  安装根与状态根路径、`.aibert` 包格式、
   管子协议消息形态、随包种子与内置插件 id／前缀、市场侧的 id 与版本口径。
 - **新增校验或新增必填字段，默认必须自带迁移（backfill），不是自带拒绝。** 老数据缺
   新字段是**升级前的正常历史状态，不是攻击证据**，不得按篡改处理。迁移的判据是"能不能
@@ -1166,7 +1166,7 @@ UTF-8 字节计量；历史市场 release 入口 `validateStoredGhostManifest` �
 - **历史教训（本节的由来）**：2026-07-31 合入的批准 receipt 改造
   （`ghostInstallReceipt.ts`）把"无 receipt = 不构成运行授权"一次性作用到全部存量安装，
   只给随包内置插件留了自动补批准的路，市场与本地安装没有 backfill 路径，结果升级后用户
-  **所有非随包插件**同时变成停用、必须逐个重新确认，本地包还要求重新提供原始 `.cindy`
+  **所有非随包插件**同时变成停用、必须逐个重新确认，本地包还要求重新提供原始 `.aibert`
   文件（包已丢失就无从恢复）。安全方向是对的，落地方式把一次内部机制升级变成了全量
   用户故障。
 
@@ -1279,7 +1279,7 @@ Host receipt 的 `simulatorPreviousRelId` 只允许这对 ID 和 root 路径，�
 
 ## 6. 作者契约与编写手册同步
 
-随包作者手册只描述随包版本的当前能力，不写发布状态或首个可用版本；用到新能力时，`minCindyVersion` 填开发测试所用的 Cindy 版本。
+随包作者手册只描述随包版本的当前能力，不写发布状态或首个可用版本；用到新能力时，`minCindyVersion` 填开发测试所用的 AIbert 版本。
 
 本机工作目录菜单的 `workdir.menu` 复用原生菜单动作与具名页面。该位置沿用安装批准、任务归属和页面上下文边界，状态栏按钮的字号仅影响排版。旧端忽略新位置，存量插件无需重装或迁移。
 
@@ -1301,14 +1301,14 @@ MCP Apps，不能另建页面 SDK 或逐历史消息 render/query。`mcpApps.hos
 草稿快照及修改交给实际承载编辑器的窗口，只有无编辑器的分离侧栏和弹出页签回到主窗。
 辅助窗口沿受限 preload 调用，不另挂一份编辑器宿主或复制草稿。
 
-内置 `cindy-plugin-creator` Skill 是 Agent 替用户编写插件的**统一手册与流程入口**，正本位于
+内置 `aibert-plugin-creator` Skill 是 Agent 替用户编写插件的**统一手册与流程入口**，正本位于
 `apps/desktop/resources/system-skills/plugin-creator/`。`SKILL.md` 负责流程与按需阅读索引，
 `references/` 负责各章作者契约。创作流程以 §0a 的宿主版本与源码核验开头：先确认插件
 执行电脑，通过实际版本对应的已验证 tag 或构建 commit 定位官方仓库，再按需核对公开
 接口、宿主处理与测试。不能用 main 或未经核实的本地 HEAD 代替运行宿主；版本或源码
 不可核实时说明限制，继续完成随包手册和运行时结果可以支持的部分。源码核验的详细流程
 只维护在 `references/plugin-source-verification.md`，并由兼容手册入口读取同一份资料。
-插件页「让 Cindy 创建」从当前引擎的本机命令清单中选择
+插件页「让 AIbert 创建」从当前引擎的本机命令清单中选择
 已验证的内置 Skill，预填其实际命令名（Claude 同名冲突时带 `cindy:`）；始终优先内置版本，
 不可用时提示并保留原草稿，不回退到同名用户 Skill。使用普通新任务的技能调用链路；
 草稿保留内置身份，编辑正文、语音转写回填与切换 Agent 时不丢失；发送前按最终引擎和任务所在电脑的
@@ -1319,7 +1319,7 @@ MCP Apps，不能另建页面 SDK 或逐历史消息 render/query。`mcpApps.hos
 跨路由首条消息与远程交接恢复副本也携带同一意图；任务页面在协同／认证等待结束、实际分派前
 重新解析官方命令。恢复副本仅追加技能名和命令名，沿用按账号隔离及 7 天过期机制，兼容旧正文副本。
 未认领的远程 worktree 沿用原恢复账本回收。远程供应商沿用任务电脑的 Skill 资源；SSH
-没有 Cindy 内置清单时不回退本机。用户主动更换命令或替换草稿后不再保留原内置调用意图。
+没有 AIbert 内置清单时不回退本机。用户主动更换命令或替换草稿后不再保留原内置调用意图。
 技能随应用内置 bundle 升级，不另建安装或权限流程。
 `forgeGuide.ts` 从这些 Markdown 构造兼容的 `FORGE_GUIDE`，供旧 `ghost_forge_guide`
 调用按原章节号读取。不要在 TypeScript、工具描述或界面文案中另存一套编写流程。
@@ -1328,16 +1328,16 @@ MCP Apps，不能另建页面 SDK 或逐历史消息 render/query。`mcpApps.hos
 修改随包 Skill 字节时，在 `apps/desktop/resources/system-skills/_versions/` 新增一个记录文件
 （版本号 = `BUILT_IN_SKILLS_BUNDLE_VERSION_BASE` + 记录数；不要把旧式 `BUILT_IN_SKILLS_BUNDLE_VERSION = N`
 常量加回来，门禁会阻断），规则见 [`credentials-and-local-storage.md`](credentials-and-local-storage.md)
-「Cindy 托管的预装技能」。改动其中的《Cindy MCP Apps 页面生成手册》
+「AIbert 托管的预装技能」。改动其中的《AIbert MCP Apps 页面生成手册》
 （`PAGE-GENERATION.md`）时，还要在对应客户端上线前把新手册发布到各区域 CDN，用法与发版前检查见
-[`media-storage-and-protocols.md`](media-storage-and-protocols.md) 的《Cindy MCP Apps 页面生成手册》一条。
+[`media-storage-and-protocols.md`](media-storage-and-protocols.md) 的《AIbert MCP Apps 页面生成手册》一条。
 手册 CDN 路径带客户端版本号与 sha256（`mcp-apps/manual/<版本号>/<sha256>.md`），发布脚本从打包产出的
 `build-info.json` 读取版本号、区域与发版提交；开发版（0.0.0）没有发布的手册。客户端在 `cindy.fetch` 中自动带手册地址（见第 4 节）后，每个发版版本、每个区域都
 必须发布，否则该版本带出去的地址会 404，因此带地址的客户端上线前要先把发布接进发版流程。
 **手册过期 = AI 按旧规则写出过不了校验的插件包**（校验拒装只是兜底，用户体验是“AI
 反复打包反复被拒”）。
 
-`ghost_forge_pack` 的边界严格止于校验和生成 `.cindy` 产物；打包成功不构成安装依据，
+`ghost_forge_pack` 的边界严格止于校验和生成 `.aibert` 产物；打包成功不构成安装依据，
 不得顺带安装、更新或启用插件。安装由用户导入本地包、明确要求当前 Agent 调用独立的
 `ghost_forge_install`、点击市场安装或服务端 `defaultInstall` 明确触发；Forge 安装与本地
 导入必须复用同一套 Main 安装／更新事务。
@@ -1356,7 +1356,7 @@ Forge 新装默认 root，不按当前登录组织自动创建组织实例。已
 
 - (a) `ghost.json` 身份卡字段或校验规则（`shared/ghost.ts` 的 `validateGhostManifest`）；
 - (b) 管子协议（`cindy.send` / `cindy.onHostMessage` 的消息形态，`shared/ghost.ts` 管子类型）；
-- (c) Cindy 模型代办能力的 kind／参数／模型白名单；
+- (c) AIbert 模型代办能力的 kind／参数／模型白名单；
 - (d) 面板供片协议与注入的主题 token（`cindy-ghost://` 分支、`ghostPanelTheme.ts` 白名单）；
 - (e) 打包限制（`forge.ts` 的 `packGhostDir`）。
 - (f) 安装、来源绑定、自动更新与能力展示的用户可见行为。
@@ -1365,7 +1365,7 @@ Forge 新装默认 root，不按当前登录组织自动创建组织实例。已
 
 1. 协议正本 `packages/plugin-protocol/src/manifest.ts` 及其测试；
 2. Desktop 完整镜像 `apps/desktop/src/shared/ghost.ts` 及其测试；
-3. 内置 `cindy-plugin-creator/references/` 的对应章节（兼容导出为 `FORGE_GUIDE`）及 Forge 测试。
+3. 内置 `plugin-creator/references/` 的对应章节（兼容导出为 `FORGE_GUIDE`）及 Forge 测试。
 
 `mainView` 的现行协议在 `FORGE_GUIDE` §4.20；v2 的 `main-view` 只保留输入兼容。
 
@@ -1387,7 +1387,7 @@ panel / mainView 同一 Ghost WebView 沙箱（专属分区，仅有下述页面
 远程任务不投影本机插件的任务页；插件停用、卸载或不再声明 taskView 时页签隐藏。
 使用该能力的插件须声明实际支持且完成整包验收的最低宿主版本。旧 Host 可能保留未知顶层
 字段，但会拒绝 `locale.taskView` 或 v2 的 `task-view` 槽；运行时检测 API 不能替代安装兼容验证。
-`mainView.icon` 只接受 Cindy 系统线性图标
+`mainView.icon` 只接受 AIbert 系统线性图标
 `puzzle`、`globe`、`code`、`folder`、`database`、`chart-column`、`image`、
 `message-circle`、`calendar-days`，缺省回退 `puzzle`。枚举值直接等于图标名，不设别名；
 该字段只控制主视图侧边栏入口，不替代或修改根级 `icon` 品牌图片协议。后续扩展该枚举时也
@@ -1427,7 +1427,7 @@ panel / mainView 同一 Ghost WebView 沙箱（专属分区，仅有下述页面
 - 手机版仍需把历史 mivo 动作按钮降级为纯展示。
 - **安装内容字节仍可变、且加载时不校验。** 批准 receipt 钉住的是授权事实
   （manifest／trust／启停／revision），逻辑页代码仍从 `cindy-brain/<id>/` 现读；
-  `packageSha256` 只是批准时点的来源指纹（市场／本地包 = `.cindy` 文件哈希，随包种子 =
+  `packageSha256` 只是批准时点的来源指纹（市场／本地包 = `.aibert` 文件哈希，随包种子 =
   内容目录哈希），**没有任何运行期校验消费它**。因此能写这个目录的本机进程仍可替换
   代码，只是被限制在**此前已批准的权限集**内运行，且不能借改写 `ghost.json` 扩权。
   技能目录因为越出沙箱已单独拷成快照（第 3 节），其余内容的持续完整性校验仍未做——
@@ -1494,7 +1494,7 @@ topic 路由；产品层多端语义见
 5. 内联凭证是否只走 trusted Desktop 专用 IPC，未登记 device-link？Main 是否重新校验
    sender、request、revision、action、精确字段集合与 manifest 绑定？
 6. Forge（scaffold／pack／install）是否排除了 Host 受管根，按 realpath 双向判定并挡住
-   大小写与软链／junction 别名？`ghost_forge_pack` 是否仍然只产出 `.cindy`，没有隐式安装；
+   大小写与软链／junction 别名？`ghost_forge_pack` 是否仍然只产出 `.aibert`，没有隐式安装；
    `ghost_forge_install` 是否只在用户明确要求时调用并复用本地安装／更新事务？
    6.5. 新增的“读插件内容目录”代码是否走 `ghostContentTree.ts` 的统一分类、逐段路径解析和
    指纹格式，而不是就地复制一份 `readdir`／`stat` 实现？
@@ -1556,7 +1556,7 @@ App 双向同步，**不另建存储**：Main 复用 device-link 同一条 owner
 （`mobilePageService` 的 fetch 白名单未登记），不经 device-link 新增 IPC。旧 Host 404，插件退回只用 `/agent-models`。
 实现见 `plugin-runtime/ghostModelPreferences.ts`、`runtime/ghostPageHandler.ts`；回归见
 `electronSandboxAdapter.ownerPartition.test.ts`、`modelFavoritesSync.test.ts`、`recentModels.test.ts` 与 `ghost.tasks.test.ts`；
-作者契约见 `cindy-plugin-creator/references/plugin-agent-models.md` §4.0.3c。
+作者契约见 `plugin-creator/references/plugin-agent-models.md` §4.0.3c。
 
 ### 任务执行引擎（harnesses）
 
@@ -1585,18 +1585,18 @@ App 双向同步，**不另建存储**：Main 复用 device-link 同一条 owner
   声明列出。字段与旧端降级见 [plugin-harnesses.md](protocol-compatibility/plugin-harnesses.md)。
 - **注册表**：`plugin-runtime/pluginHarnesses.ts` 只列已启用、已批准、已声明、receipt 已批准且协议已支持的引擎，名称按
   界面语言选取；花名册广播、语言切换与状态发布后重算，内容不变不通知。`spawn` 现算列表，不在列表或已发布不可用即拒绝。
-- **引擎账号（2026-11-23，未发布）**：插件在 `PUT /harnesses` 发布 `accounts.methods` 后，Cindy 为每个添加的账号建一个按账号隔离的目录，
+- **引擎账号（2026-11-23，未发布）**：插件在 `PUT /harnesses` 发布 `accounts.methods` 后，AIbert 为每个添加的账号建一个按账号隔离的目录，
   启动时以宿主固定的 `--cindy-account-dir <目录>` 交给入口；注册表核对目录是这个引擎根目录下的一级子目录且引擎声明了登录方式，否则拒绝启动，
   插件仍没有参数面。账号状态、登录、取消与按账号用量只调用主 worker 的固定方法名，参数由注册表拼好，回包按协议白名单校验后才用
-  （身份只留邮箱、名字、说明与套餐，`fingerprint` 不出 Main）。**凭证交接的唯一例外**：用户为 `kind: 'secret'` 的方式在本机 Cindy 弹窗
-  里填的 Key，由 Main 原样交给该插件 worker 一次，用于写进这个账号目录里外部 Agent 自己的凭据存储——Cindy 不保存、不记日志、不进模型；
+  （身份只留邮箱、名字、说明与套餐，`fingerprint` 不出 Main）。**凭证交接的唯一例外**：用户为 `kind: 'secret'` 的方式在本机 AIbert 弹窗
+  里填的 Key，由 Main 原样交给该插件 worker 一次，用于写进这个账号目录里外部 Agent 自己的凭据存储——AIbert 不保存、不记日志、不进模型；
   带 Key 的命令只接受本机受信窗口，device-link 一律拒绝，Helper 工具没有这个参数。这与插件自己的设置页收 Key 是同一信任边界（插件 worker
   本来就能读写这台电脑的文件），不扩大权限。不增加 manifest 字段、权限行或批准状态，存量插件影响：无。字段与旧端降级见
   [plugin-harnesses.md](protocol-compatibility/plugin-harnesses.md#引擎账号多账号2026-11-23未发布)。
 
 存量插件影响：无。旧 Host 装下、manifest 已声明 `harnesses` 的插件升级后照常启用，只是引擎不生效；回归见
 `ghostLocalInstallIdentity.test.ts`（旧 receipt 升级）与 `ghostInstallConsent.test.ts`。协议记录见
-[插件任务执行引擎](protocol-compatibility/plugin-harnesses.md)，作者契约见 `cindy-plugin-creator/references/plugin-harnesses.md` §4.6.4。
+[插件任务执行引擎](protocol-compatibility/plugin-harnesses.md)，作者契约见 `plugin-creator/references/plugin-harnesses.md` §4.6.4。
 
 ### 插件页面打开自己引擎的供应商设置（2026-11-27，新增接口，尚未发布）
 
@@ -1620,7 +1620,7 @@ App 双向同步，**不另建存储**：Main 复用 device-link 同一条 owner
 不增加 manifest 字段、权限行或批准状态，存量插件影响：无。旧 Host 上该路径落到包内文件查找返回 404，页面据此
 保留文字引导。实现见 `runtime/ghostEngineSettingsEndpoint.ts`、`deepLink.ts` 的 `openMainWindowPluginEngineSettings`
 与 `ProvidersSection` 的 `pluginEngine` 参数；回归见 `ghostEngineSettingsEndpoint.test.ts`、`deepLink.test.ts`、
-`providersSectionDeepLink.test.tsx`；作者契约见 `cindy-plugin-creator/references/plugin-harnesses.md`
+`providersSectionDeepLink.test.tsx`；作者契约见 `plugin-creator/references/plugin-harnesses.md`
 「让用户到模型供应商里管理引擎」。
 
 ### 宿主统一模型选择器（新增接口，尚未发布）
@@ -1640,7 +1640,7 @@ Renderer 在原宿主窗口定位该 guest，把按钮坐标换算到宿主；�
 须检测接口并沿用电子脑 `pickModel({mobilePageId,...})` 的原生选模通道。
 
 电子脑 `cindy.pickModel({initial?,mobilePageId?,allowRemote?})` 与桌面页面同源 `POST /model-picker`
-复用 Cindy 的统一模型选择器，返回完整配置（模型、引擎、思考档位、Fast 与可选的 `agentDeviceId` 运行来源）。
+复用 AIbert 的统一模型选择器，返回完整配置（模型、引擎、思考档位、Fast 与可选的 `agentDeviceId` 运行来源）。
 选模不需要新的 manifest 权限、不改变存量批准，不修改默认或现有任务、不执行模型调用。
 任务创建仍走原任务能力批准。仅返回显式配置字段，不返回凭证、endpoint 或 ProviderView。
 
@@ -1666,7 +1666,7 @@ create / setModel 接受 `PluginTaskRoute.agentDeviceId`，send/accept 重读精
 不新增插件批准、不扩大工具/目录权限、不接管远程电脑上的任意任务；旧 route、批准和回执无迁移。
 实现、错误和来源保存规则见 [插件任务远程模型](plugin-task-api-implementation.md#插件任务使用远程模型2026-11-06未发布)。
 实现见 `ghostModelPicker.ts`、`PluginModelPickerHost.tsx`、`mobilePageService.ts`；
-作者契约见 `cindy-plugin-creator/references/plugin-agent-models.md`，回归见 `ghostModelPicker.test.ts`。
+作者契约见 `plugin-creator/references/plugin-agent-models.md`，回归见 `ghostModelPicker.test.ts`。
 
 
 ### 同账号插件资料同步
@@ -1708,7 +1708,7 @@ UNSUPPORTED_CAPABILITY，不降级为普通消息或另建任务。旧 Host 无�
 执行范围及原目标/批准事实。取消、撤权、换批准版本和恢复排队沿原接口复核。
 Main 从当前接受的输入、原批准和持久回执读取 scope，交给现有 Auto 审核投影；
 不伪造主人原话，不提升伙伴权限，不新增团队，Core 不包含业务插件流程。
-作者契约见 cindy-plugin-creator/references/plugin-agent-tasks.md §4.11.7。
+作者契约见 plugin-creator/references/plugin-agent-tasks.md §4.11.7。
 
 ## 通用 OAuth 宿主保护
 

@@ -82,7 +82,7 @@ yarn-error.log*
 downloads/
 # CODEX_HOME：包含 auth.json 与本机 skill symlink。
 apps/desktop/codex-home/
-# .cindy：本地私人配置与知识库，不入仓。
+# 本地私人配置与知识库不入仓，兼容旧安装生成的目录。
 .cindy/
 .aibert/
 
@@ -164,7 +164,7 @@ CLAUDE.local.md
 # GitHub 代码审查自动生成的产物（含会话级 review 数据），永不入仓。
 github-result-*.json
 
-# ── Cindy/XDMaker 开发者本地工作区 ───────────────────────────
+# ── AIbert 开发者本地工作区 ───────────────────────────
 # local 模式的端点清单(restart:desktop:local 从 config/endpoint.json 生成,api/auth/device-link 指 localhost)
 config/endpoint.local.json
 # dev 区端点清单为本地文件(内部/自托管环境各自维护,不入仓)。
@@ -201,7 +201,7 @@ github-result-*.json
 # 内置插件种子已废弃(改走 plugin-store 安装);历史克隆含私有插件与凭证,永不入仓。
 apps/desktop/resources/builtin-ghosts/
 
-# Cindy Headless local plans and gateway configuration
+# AIbert Headless local plans and gateway configuration
 .cindy-headless/
 .cindy-headless.json
 .aibert-headless/

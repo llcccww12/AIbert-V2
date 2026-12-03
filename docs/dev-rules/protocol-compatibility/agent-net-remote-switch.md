@@ -58,7 +58,7 @@
   已被本机清除或替换的远程操作不再执行（包括没有 pending 的普通关闭）。
 - **错误码**：都在 `IPC_ERROR` 的 message 里以 `[AGENT_NET_SWITCH_*]` 携带；`agentNetSwitchErrorCode()` 解析。
 
-**旧端与混用**：旧被控端没有这个通道，返回 `CHANNEL_NOT_ALLOWED`，发起端显示「需要更新 Cindy」，不靠版本号判断。
+**旧端与混用**：旧被控端没有这个通道，返回 `CHANNEL_NOT_ALLOWED`，发起端显示「需要更新 AIbert」，不靠版本号判断。
 旧发起端看不到入口，行为不变。手机不接受远程控制，不出现切换按钮；手机作为发起端暂未接入。
 
 **中转（含自建）**：没有新帧、能力位或 relay 行为，官方与自建中转都按普通 invoke 转发，`packages/device-link-relay`

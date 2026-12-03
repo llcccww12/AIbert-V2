@@ -16,12 +16,12 @@ import type {
 import { projectAutomationConsents, schedules, sessions } from '../localDb/schema';
 import { projectAutomationConsentToRow } from '../localDb/mapper';
 import { PROJECT_AUTOMATION_REL_SEGMENTS } from '../../shared/projectAutomationPaths';
-import { migrateLegacyXdmakerDir } from '../utils/legacyXdmakerMigration';
+import { migrateProjectMetadata } from '../utils/legacyXdmakerMigration';
 import type { DrizzleScheduleStorage, SchedulerDrizzleDb } from './storage.desktop';
 import type { TeammateProjectState } from './ownTeammateProject';
 
 /**
- * ProjectAutomationLoader reads .cindy/automations/schedules.json and syncs it
+ * ProjectAutomationLoader reads .aibert/automations/schedules.json and syncs it
  * into the scheduler DB.
  *
  * Repository changes are previews until the user confirms that exact snapshot.
@@ -460,7 +460,7 @@ export class ProjectAutomationLoader {
   }
 
   private async readProjectAutomationsFromDisk(workingDir: string): Promise<CachedRead> {
-    const migration = await migrateLegacyXdmakerDir(workingDir);
+    const migration = await migrateProjectMetadata(workingDir);
     if (!migration.complete) return { kind: 'migration-incomplete' };
     const filePath = path.join(workingDir, AUTOMATIONS_REL_PATH);
     let content: string;

@@ -1,7 +1,7 @@
-# Cindy Host：完整后台实施与验收
+# AIbert Host：完整后台实施与验收
 
 2026-11-10。接续 [维护计划](maintenance-plan.md) 的接口、连接恢复和真实浏览器验收。
-目标已从基础网页版扩展为：**同一套 Cindy 后台服务桌面、手机和网页，也能部署在没有
+目标已从基础网页版扩展为：**同一套 AIbert 后台服务桌面、手机和网页，也能部署在没有
 图形登录会话的 Linux 服务器上。** 本文是后续工作正本，不代表这些能力已经完成。
 
 状态：下文各批实施记录对应的改动已于 2026-11-10 随 [#9621](https://github.com/makecindy/cindy/pull/9621) 合入 main，
@@ -28,8 +28,8 @@ Host 仍是主动开启的实验功能。记录里的「本地」「未提交」
 | 阶段 | 内容 | 完成标志 |
 | --- | --- | --- |
 | 0 收口 | 已完成的独立修复走小 PR；现有分支和设计逐项归档 | 每条分支、每份设计都有归宿 |
-| 1 云端常开 Cindy | 后台独立运行在无图形的 Linux 服务器或云主机上，使用全新 profile、独立登录。桌面和手机把它当“远程电脑”连接，沿用 Device Link 远控。只开放已接通的能力，其余明确提示不支持。不碰现有桌面的 profile、凭据和安装方式。先内部使用（维护者自用、企业云主机试点），稳定后再让个人用户自愿开启 | 无图形 Linux 上能首次登录、跑真实任务；桌面和手机都能连上；重启后队列和历史保留 |
-| 2 后台补能力 | 定时任务、IM 机器人（逐个平台）、完整插件、伙伴与多智能体协作等，逐项在云端 Cindy 上线。都用全新资料，不涉及旧数据搬家 | 每项单独验收 |
+| 1 云端常开 AIbert | 后台独立运行在无图形的 Linux 服务器或云主机上，使用全新 profile、独立登录。桌面和手机把它当“远程电脑”连接，沿用 Device Link 远控。只开放已接通的能力，其余明确提示不支持。不碰现有桌面的 profile、凭据和安装方式。先内部使用（维护者自用、企业云主机试点），稳定后再让个人用户自愿开启 | 无图形 Linux 上能首次登录、跑真实任务；桌面和手机都能连上；重启后队列和历史保留 |
+| 2 后台补能力 | 定时任务、IM 机器人（逐个平台）、完整插件、伙伴与多智能体协作等，逐项在云端 AIbert 上线。都用全新资料，不涉及旧数据搬家 | 每项单独验收 |
 | 3 多端客户端 | 网页和手机作为正式客户端，多端共用一个后台 | 对应“最终验收场景”第 2–4 条 |
 | 4 本机界面与后台分离 | 桌面窗口连接本机后台。先给新安装或主动开启的用户，现有用户默认不变。从这一步起，界面升级不再中断任务 | — |
 | 5 现有用户迁移 | 现有 profile、凭据和安装方式迁移到新形态，按平台逐个开放，并保留回退。届时重新权衡是否接受一次性重启 | — |
@@ -37,7 +37,7 @@ Host 仍是主动开启的实验功能。记录里的「本地」「未提交」
 **截至 2026-11-29。** 阶段 0 的旧线已归档，三项独立修复已合入。阶段 1 已验收 macOS
 自用实例和无图形 Linux 自用实例；企业云主机试点仍由正式交付云主机验收中。
 阶段 2 已合入首批远控降级、普通任务派发、
-设备状态和登录改进，见[云端 Cindy 验收结果与剩余缺口](cloud-instance-status.md)。
+设备状态和登录改进，见[云端 AIbert 验收结果与剩余缺口](cloud-instance-status.md)。
 阶段 3–5 仍按表中的顺序安排。
 
 2026-11 写成的放行表（[个人版迁移放行表](personal-migration-release-table.md)）、协调器、
@@ -69,7 +69,7 @@ Host 仍是主动开启的实验功能。记录里的「本地」「未提交」
 | 账号、供应商、设置 | 仅部分功能接通，存在独立 Host 适配 | 共用账号和凭证服务；无图形首次登录、过期重登、供应商连接和退出必须能完成 |
 | 安装与运维 | 已有独立构建、固定依赖复制、网页打包与启动/状态/停止入口；新增模块后的产物仍需重建验收 | 构建独立发行产物，具有启动、状态、停止、日志与升级入口及明确兼容策略 |
 
-macOS 和无图形 Linux 自用实例的验证范围见[云端 Cindy 验收结果](cloud-instance-status.md)。
+macOS 和无图形 Linux 自用实例的验证范围见[云端 AIbert 验收结果](cloud-instance-status.md)。
 2026-11-29（UTC 11-28 23:40），无图形 Linux 自用实例的阶段 1 验收完成。
 企业云主机试点由正式交付云主机验收中，完整的多端验收尚未完成。
 完整插件仍待验收。原 PR 文档中的历史实验结果保留，但不是本计划的验收凭据。
@@ -295,7 +295,7 @@ Secret Service，没有引入明文降级或新密钥后端；无图形首次初
   `c48ee1cea6`，后续调度器抽取需另行回归。
   原生 Claude/Codex 的合成上游集成测试通过；Claude fixture 显式关闭原生工具搜索，
   使用授权工作区内的相对路径，生产权限判断没有放宽。
-- 隔离 mock 桌面实测发现首次冷启动会停在“唤醒 Cindy”：账号边界开始通知已发出，
+- 隔离 mock 桌面实测发现首次冷启动会停在“唤醒 AIbert”：账号边界开始通知已发出，
   静默恢复完成却未补发最终状态。修复后成功与失败均结清该边界，登录相关回归通过。
   新建空沙箱复测看到 pending → local 的最终通知及数据库 ready；既有沙箱还验证了
   模拟任务列表、真实历史页面、设置页面。没有登录真实账号或发送真实模型请求。
@@ -341,7 +341,7 @@ Host 173 项及已安装插件集成 fixture 再次通过；后者覆盖实际 C
 达到 `DESKTOP_DEV_VERDICT=ready`；任务列表、存储历史和自动化空状态已通过原生窗口观察。
 检查新建自动化表单时，电脑控制工具返回 `off_space_or_ax_unresolved`，停止后续点击。
 本检查点的新建表单、设置页面与视觉截图未通过验收；恢复窗口控制后仍需补测。
-隔离测试实例已退出，未停止正式 Cindy。
+隔离测试实例已退出，未停止正式 AIbert。
 
 完整 Desktop standard 回归执行 4,260 个文件：4,247 个文件、73,882 项通过，
 10 个文件／109 项既有跳过，耗时 941 秒；3 个失败均是原有结构检查仍读取抽取前的
@@ -421,7 +421,7 @@ SSE 推送；Device Link 标签入口也复用同一 Host 服务。搜索只将 
   可用；按本计划的装配和实机验收分别跟进。
 
 下一轮优先补网页附件接收及实际能力展示；设置读取不得再以成功形状的空值掩盖
-未实现的能力。远程仍关闭，本轮未登记新设备、推送代码、开 PR 或改动正式 Cindy。
+未实现的能力。远程仍关闭，本轮未登记新设备、推送代码、开 PR 或改动正式 AIbert。
 
 ## 发布前优先级与桌面兼容复核（2026-11-10）
 
@@ -468,7 +468,7 @@ Desktop 类型检查通过，44 个文件的 510 项相关测试通过；未重�
 没有修改仓库默认预算。产物源码标识与提交一致，ad-hoc 签名验证通过。
 静态检查 33 个主进程及 preload 入口存在，Node 插件 worker 新文件名与主进程引用
 匹配，worker 只依赖 Node 内置模块，Ghost preload 只依赖 Electron。没有启动打包
-应用：其启动会先注册系统深链，不能让测试接管正式 Cindy 的链接关联。
+应用：其启动会先注册系统深链，不能让测试接管正式 AIbert 的链接关联。
 这些是打包及静态证据，不代表包内 utilityProcess 启动已实测。
 
 该提交随后用全新隔离 profile 冷启动，返回 ready；实际日志记录账号边界从
@@ -584,7 +584,7 @@ withAccountFreeOwnerCommit：主线 notify=false 只发 pending，分支补发�
 | `linkPiUserEntry` | 可选 | 真实实现 | 同一持久队列 patch agentMeta.piEntryId。 |
 | `readPiUserEntry` | 可选 | 真实实现 | 复用 Pi 已持久消息入口；无条目为 undefined，读取失败不能吞成空。 |
 | `beforeDispatchDirectUserTurn` | 可选 | 不适用 | Host 当前无 Git 保存点服务；本批不宣称支持文件回退，不能生成伪造保存点。 |
-| `prepareProductTurn` | 可选 | 不适用 | Cindy Make 升级产品生命周期不在 Host 首批，相关任务需准入核对。 |
+| `prepareProductTurn` | 可选 | 不适用 | AIbert Make 升级产品生命周期不在 Host 首批，相关任务需准入核对。 |
 | `beforeProviderStart` | 可选 | 真实实现 | Host 在 provider 启动前 await markStarted 落盘，失败/取消不执行；桌面不注入。 |
 | `assertBeforeVendorDispatch` | 可选 | 真实实现 | owner、停止信号、clear、generation 最后同步闸门；不能在最后一个 await 之前检查完就放行。 |
 | `onUndispatchedDirectUserTurn` | 可选 | 不适用 | 与 Git 保存点成对；未装配就不产生该生命周期。 |
@@ -662,7 +662,7 @@ withAccountFreeOwnerCommit：主线 notify=false 只发 pending，分支补发�
 - `codexRouteTransaction.integration.test.ts` 的 36 项因未配置
   `CINDY_TEST_CODEX_BINARY` 全部跳过，**不是通过**；没有自动寻找正式安装的运行时或凭证。
 - 尚未做本批 Host 实际发送/插话/停止、真实模型与打包运行。已有隔离验收属于上一批，
-  不可当作本次接线的证据。正式 Cindy 未重启、正式 profile 未使用。
+  不可当作本次接线的证据。正式 AIbert 未重启、正式 profile 未使用。
 
 
 ### 发送接线检查点（2026-11-11，b75adc4b38 已独立复核）
@@ -701,7 +701,7 @@ Host 发送已调用 `createMakerSendTransaction`，不再自行拼发送的权�
   隔离 SQLite + 本机模拟上游，发送/回复落库/UUID/插话/运行时重开/停止通过。
   插话断言先失败，修正后通过；模拟上游不是真实模型，运行时重开不是进程重启。
 - 源码 Host 独立临时 profile 的启动、重复实例排斥、受保护停止、信号退出与进程重启通过。
-  未使用正式 profile、真实登录和凭证，未重启正式 Cindy。Windows、手机和本批打包版未验收。
+  未使用正式 profile、真实登录和凭证，未重启正式 AIbert。Windows、手机和本批打包版未验收。
 
 
 ### 任务设置对齐桌面（2026-11-11）
@@ -1132,7 +1132,7 @@ Host 生产接线继续保留：不能只给 REST 换地址却让 WebSocket 仍�
 Orca Worker 已逐批复核所有实现检查点至 `0a9ed3e0ec`，未报告未解决的阻断项；本次
 无冲突主线同步由 Lead 核对并重跑上述门禁。静态模块顺序、函数体比对、隔离进程实跑与
 真实桌面 GUI 是不同证据；真实登录桌面附件/设备互联、真实 Pi、打包运行、Windows 和
-手机仍未验收。正式 Cindy 与正式 profile 未被重启或用于本批测试。
+手机仍未验收。正式 AIbert 与正式 profile 未被重启或用于本批测试。
 
 为 PR 的测试价值说明单独运行改写或新增用例所在的文件，全部通过。命令墙钟耗时：
 Desktop `makerSendTransaction` 10.92 秒、`normalizeAttachmentsTemp` 1.57 秒、
@@ -1182,7 +1182,7 @@ CI 的三类测试位置问题同时修正：模型对账/手机说明 guard 指
   `as const` 循环、`Object.entries` 处理器表、透传参数的包装函数），0 处未解析。
   清单只写文件不写行号（行号在 `--json` 输出里），避免一合并就过期；也不加“清单必须
   最新”的 CI，这个仓每天有大量 PR 动 IPC。
-- **真实使用**：`--mock` 界面夹具（隔离沙箱 `host-usage`，没有登录 Cindy 账号）里用
+- **真实使用**：`--mock` 界面夹具（隔离沙箱 `host-usage`，没有登录 AIbert 账号）里用
   `apps/desktop/scripts/host-client-usage-tour.mjs` 走一遍 25 个夹具任务、20 个设置页、
   10 个主页面并新建任务发送一次，主进程按 `CINDY_IPC_USAGE_FILE` 计数（仅源码运行）。
   这是旧版脚本的历史采样；当前巡检只导航读取，不填入或发送消息。两份证据未重录，
@@ -1265,7 +1265,7 @@ Orca、伙伴与 IM、远程执行。S 与 R 已从 A 中单列，C-窗口本地
 - 启动时同步被丢（见下文“巡检顺带发现”）是既有问题，另开小修复。
 
 **为什么排行用普通模式而不是客户端模式**：Host 只有云端账号一种登录态，没有桌面的
-免账号本地模式；隔离 profile 里没有登录 Cindy 账号，窗口以客户端模式启动后停在登录页，
+免账号本地模式；隔离 profile 里没有登录 AIbert 账号，窗口以客户端模式启动后停在登录页，
 而真实登录会动到钥匙串凭证。所以客户端模式只实测了启动与登录页：隔离 Host（新沙箱
 `host-client`）+ 客户端模式开发窗口，页面落在 `#/login`，唯一一次未接调用
 `maker:remote-ssh:cc-mgr-list-pending-upgrades` 返回 `UNSUPPORTED_CAPABILITY` 并计入报告，
@@ -1384,7 +1384,7 @@ Host 构造三个 agent 时一个都没传，也没有启动钩子，只有 Code
 - **已接**：Host 传了同一项。
 - **行为不同**：没接，任务照常在 Host 上跑，但结果与桌面不同。这是“还差多少”的主体。
 - **Host 拒绝**：没接，但 Host 在发送、插话、恢复前就拒绝这类任务（`assertHostTaskExecutionSupported`：
-  远程执行、Orca、伙伴、审查与 Cindy Make 等托管任务），不会静默跑偏。
+  远程执行、Orca、伙伴、审查与 AIbert Make 等托管任务），不会静默跑偏。
 - **低**：只影响诊断或本机资源登记。
 
 | 依赖 | 桌面给 | Host | 说明 |
@@ -1396,7 +1396,7 @@ Host 构造三个 agent 时一个都没传，也没有启动钩子，只有 Code
 | `resolvePiNativeProviders` | Pi | 已接（m1-cp18b2；m1-cp18b 曾更正为“部分”） | 桌面同一份实现（`piNativeProvidersCore.ts`），Host 用自己的端口（`pi-native-providers.ts`）；之前 Host 只按自定义供应商配置生成，没有 ChatGPT、SuperGrok 订阅供应商。见放行表第 19、24 行 |
 | **`preparePiExtraSpawnConfig`**（Pi 的 MCP 桥） | Pi | **键名不对，实际未接** | Host 传的是 `prepareMcpBridge`，PiAgent 只读 `preparePiExtraSpawnConfig`（`runtime.mjs` 是 JS，没有类型检查拦住）。Host 上的 Pi 任务拿不到进程内 MCP（记忆、插件工具等）。单独小修复，不放进 1a |
 | 上下文窗口 5 个解析器 + 启动时应用任务预算 | 三个 | 行为不同 | 见上一节 |
-| 技能：`getDisabledSkillPaths`、`getManagedSkills`、`scanLocalCustomizations`、`prepareCodexSkills`、`resolveLocalMcpDuplicateChoices`；启动前共享项目 Skill 链接（`prepareStartOptions`、`onBeforeStart`） | 三个 | 行为不同 | 用户禁用的 Skill 仍会被加载；Cindy 内置与插件带的 Skill 不注入 |
+| 技能：`getDisabledSkillPaths`、`getManagedSkills`、`scanLocalCustomizations`、`prepareCodexSkills`、`resolveLocalMcpDuplicateChoices`；启动前共享项目 Skill 链接（`prepareStartOptions`、`onBeforeStart`） | 三个 | 行为不同 | 用户禁用的 Skill 仍会被加载；AIbert 内置与插件带的 Skill 不注入 |
 | 插件花名册与能力裁决：`getGhostRosterPrompt`、`capabilityRouting`、`resolveCapabilityRouting`、`capabilityAdditions` | 三个 | 行为不同 | 系统提示里没有插件花名册；与原生插件重叠的能力不做裁决 |
 | 复核：`reviewAutoPermissionAction`、`toolLoopReviewer`（agent 与 Maker 各一处） | 三个 | 行为不同 | Auto 模式在没有原生审查的路由上少一道复核；工具循环疑似时缺省放行，只保留最终上限 |
 | 视觉桥（已退役） | Desktop、Host | 同轮移除 | 不再提供额外代读，模型原生图片输入保留 |

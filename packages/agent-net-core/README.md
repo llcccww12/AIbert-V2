@@ -3,7 +3,7 @@
 agent-net 的自研传输核心。纯状态机，不碰网络和时钟，运行时零第三方依赖。
 方案见 [`docs/agent-net-plan.md`](../../docs/agent-net-plan.md) §0。
 
-这一层本质是通用的可靠 UDP 协议，目标是全面超越 KCP，不包含任何 Cindy 专属设计，未来可以单独拿出去给其他应用使用。
+这一层本质是通用的可靠 UDP 协议，目标是全面超越 KCP，不包含任何 AIbert 专属设计，未来可以单独拿出去给其他应用使用。
 边界规则见 [`docs/product-rules/agent-net.md`](../../docs/product-rules/agent-net.md)“传输核心的边界”。
 
 目前完成了第 1 到第 6 步，第 7 步的核心部分和本机验证做完了：一条连接里多条可靠字节流，带优先级，拥塞控制验证过和别的流量共用线路，
@@ -35,7 +35,7 @@ wasm 初始化把收发窗口设为 8192 个分片、每条流发送缓冲最多
 构建同时核对 Rust 源码、Cargo 清单/锁文件及 WASM 的 SHA-256；不匹配时拒绝暂存旧核心。
 修改核心后由开发者安装 `wasm32-unknown-unknown` 目标，再运行
 `node packages/agent-net-core/build.mjs --refresh-prebuilt`，同步提交预编译包和 manifest。
-这是分发/构建入口；Rust 核心仍是零运行时第三方依赖的通用协议，不含 Cindy 设备身份或业务路由。
+这是分发/构建入口；Rust 核心仍是零运行时第三方依赖的通用协议，不含 AIbert 设备身份或业务路由。
 
 调用方自己收发 UDP，把时间和包喂给核心：
 
@@ -187,7 +187,7 @@ if is_initiation(packet) {
 默认额度（`Admission`，`Endpoint::set_admission` 可改）：不要求证明地址时每秒 64 个、一下子最多 64 个；忙时每个证明过的地址每秒 8 个、一下子最多 16 个。
 不忙时和以前完全一样，忙时正常的发起方只多一个往返。cookie 回复不限流：它比任何请求都短，伪造来源只会让被冒充的地址收到更少的字节；
 限了它，伪造的请求会把额度用光，真的发起方反而拿不到 cookie（第一版这样做，测试里正常的发起方一直连不上）。
-认不认对方是上层的事：`listen` 的 `admit` 看过对方公钥和附带数据再决定，Cindy 在这里查账号签发的设备证书。
+认不认对方是上层的事：`listen` 的 `admit` 看过对方公钥和附带数据再决定，AIbert 在这里查账号签发的设备证书。
 
 实测（`sim/tests/secure.rs`，虚拟时间）：
 

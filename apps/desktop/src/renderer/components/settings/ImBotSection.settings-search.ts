@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { TAB_LABEL_KEY } from '@/lib/tabLabels';
 import { showCindyGroup } from './imBotVisibility';
 import { defineSettings, type SettingsSearchModule } from './settingsSearchTypes';
@@ -119,7 +120,7 @@ export const imBotSettings = defineSettings({
   },
   cindyX: {
     id: 'imBot.cindy.x',
-    isVisible: (identity) => identity.mode === 'cloud' && showCindyGroup(identity),
+    isVisible: (identity) => !ALBERT_DESKTOP_BRAND && identity.mode === 'cloud' && showCindyGroup(identity),
     fallbackTargetId: 'im-bot-apps',
     tab: 'im-bot',
     targetId: 'cindy-im-x',

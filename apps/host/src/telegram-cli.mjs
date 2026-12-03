@@ -24,7 +24,7 @@ export async function runTelegramCommand(profile, args, input = process.stdin, o
     const [, action = 'list', bindingId, ...extra] = args;
     if (!['connect', 'list', 'cancel', 'online', 'offline', 'remove'].includes(action) || extra.length ||
         (action === 'remove' ? !bindingId || bindingId.length > 128 : bindingId !== undefined)) {
-      throw new Error('Usage: cindy-host telegram official list|connect|cancel|online|offline|remove <binding-id>');
+      throw new Error('Usage: aibert-host telegram official list|connect|cancel|online|offline|remove <binding-id>');
     }
     if (action === 'connect' && !output.isTTY) {
       throw new Error('Use an interactive terminal to display the one-time Telegram authorization link.');
@@ -44,7 +44,7 @@ export async function runTelegramCommand(profile, args, input = process.stdin, o
   if (!ACTIONS.has(action) || extra.length || (action === 'connect'
     ? typeof ownerUserId !== 'string' || !/^\d{1,20}$/.test(ownerUserId)
     : ownerUserId !== undefined)) {
-    throw new Error('Usage: cindy-host telegram list|remove|online|offline, or cindy-host telegram connect <telegram-user-id> (token on stdin).');
+    throw new Error('Usage: aibert-host telegram list|remove|online|offline, or aibert-host telegram connect <telegram-user-id> (token on stdin).');
   }
   const body = action === 'connect' ? { ownerUserId, token: await readToken(input) } : {};
   return requestHostTelegram(profile, action, body);

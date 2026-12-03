@@ -1,22 +1,27 @@
-/** Local PR preview: one isolated profile, never the installed Cindy profile. */
+/** Local PR preview: one isolated profile, separate from the installed AIbert profile. */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
+import { readHostEnv } from '../apps/host/src/operator-env.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appData = process.platform === 'darwin' ? path.join(os.homedir(), 'Library', 'Application Support')
   : process.platform === 'win32' ? process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming')
     : process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
-// Defaults can be overridden for a second preview: CINDY_HOST_PREVIEW_NAME / _PORT / _REGION.
-const previewPort = process.env.CINDY_HOST_PREVIEW_PORT || '3466';
-const profile = path.join(appData, 'CindyHostPreview', process.env.CINDY_HOST_PREVIEW_NAME || 'pr-9246');
-const env = { ...process.env, CINDY_HOST_DATA_DIR: profile, XDT_USER_DATA_DIR: profile,
-  CINDY_HOST_PORT: previewPort, CINDY_HOST_REGION: process.env.CINDY_HOST_PREVIEW_REGION || 'global',
+// Defaults can be overridden for a second preview: AIBERT_HOST_PREVIEW_NAME / _PORT / _REGION.
+const previewPort = readHostEnv('PREVIEW_PORT') || '3466';
+const previewName = readHostEnv('PREVIEW_NAME') || 'pr-9246';
+const currentProfile = path.join(appData, 'AIbertHostPreview', previewName);
+const previousProfile = path.join(appData, 'CindyHostPreview', previewName);
+const profile = !fs.existsSync(currentProfile) && fs.existsSync(previousProfile) ? previousProfile : currentProfile;
+const env = { ...process.env, AIBERT_HOST_DATA_DIR: profile, XDT_USER_DATA_DIR: profile,
+  AIBERT_HOST_PORT: previewPort, AIBERT_HOST_REGION: readHostEnv('PREVIEW_REGION') || 'global',
   XDT_OFFICIAL_SHARED_PROFILE: '0' };
-// Do not inherit an owner or endpoint from the Cindy process hosting this task.
+// Do not inherit an owner or endpoint from the AIbert process hosting this task.
+delete env.AIBERT_HOST_OWNER;
 delete env.CINDY_HOST_OWNER;
 delete env.CINDY_HOST_OWNER_KEY;
 delete env.CINDY_HOST_API;

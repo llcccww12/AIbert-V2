@@ -22,7 +22,7 @@ pnpm --filter desktop preview:island-mascots
 放大档位只做 `scaleEffect` 视觉缩放、不改渲染尺寸，所以放大后看到的几何比例仍是真实的。
 调角色参数时**不要**靠放大后的观感下结论，最终一定要回到 1× 看。
 
-这条分支只创建普通窗口，不读 stdin、不创建刘海面板，因此不会干扰正在运行的 Cindy。
+这条分支只创建普通窗口，不读 stdin、不创建刘海面板，因此不会干扰正在运行的 AIbert。
 
 另有一个更早的单状态 harness：`XDT_AGENT_ISLAND_DEBUG=idle|completion|interaction`
 （见 `AgentIslandDebugHarness`），用来在真实刘海面板里看整块 UI，与角色预览互补。
@@ -102,7 +102,7 @@ pnpm --filter desktop preview:island-mascots
 设置页「在系统灵动岛显示任务」，默认开启，与我们自己的岛是否开启无关。有灵动岛的 Mac 显示在
 系统灵动岛，其他 27.3 Mac 显示在菜单栏右侧的实时活动区。
 
-- **只能由 Cindy 主进程发起**：ActivityKit 按发起进程的应用身份找 `NSSupportsLiveActivities` 与扩展；
+- **只能由 AIbert 主进程发起**：ActivityKit 按发起进程的应用身份找 `NSSupportsLiveActivities` 与扩展；
   本 helper 是父进程直接拉起的子进程，即使放进 `Contents/MacOS` 也会被拒（`unsupportedTarget`）。
   所以 main 通过 N-API 扩展 `cindy-agent-activity.node`（`addon.mm` + `AIbertAgentActivityController.swift`）
   调用，状态投影与节流在 `src/main/agent-island/liveActivity.ts`。

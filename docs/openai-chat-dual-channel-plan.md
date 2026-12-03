@@ -6,7 +6,7 @@
 
 ## 1. 目标与最终结论
 
-Cindy 当前内置 API-key 厂商均已具备 OpenAI Chat Completions 基础能力；最大的覆盖缺口是其中不少厂商没有完整 OpenAI Responses API，而 Codex 当前只说 Responses。因此本轮投入产出比最高的方案是：
+AIbert 当前内置 API-key 厂商均已具备 OpenAI Chat Completions 基础能力；最大的覆盖缺口是其中不少厂商没有完整 OpenAI Responses API，而 Codex 当前只说 Responses。因此本轮投入产出比最高的方案是：
 
 ```mermaid
 flowchart LR
@@ -28,18 +28,18 @@ flowchart LR
 
 实施边界：
 
-1. **不引入第二套常驻代理。** 沿用 Cindy 现有 loopback proxy 和 `RoutingDecision.localHandler`，不整体嵌入 OpenCodex 或 CC Switch。
+1. **不引入第二套常驻代理。** 沿用 AIbert 现有 loopback proxy 和 `RoutingDecision.localHandler`，不整体嵌入 OpenCodex 或 CC Switch。
 2. **不先建设大一统协议中台。** 新增边界明确、零 Electron 依赖的 Responses-to-Chat bridge；内部只为流式状态机使用最小规范化结构。
 3. **数据驱动选协议。** provider/runtime 显式声明 wire protocol，禁止按 `provider.id` 堆条件分支。
 4. **同协议永远优先透明直连。** 原生 Responses 不经过解析或重写；只有 Chat 上游进入 bridge。
-5. **桥接不等于原生完整兼容。** 产品区分“原生支持”“Cindy 桥接支持”“不支持”，并显示已知降级能力。
+5. **桥接不等于原生完整兼容。** 产品区分“原生支持”“AIbert 桥接支持”“不支持”，并显示已知降级能力。
 6. **Phase 2 后置。** Responses → Anthropic Messages、Gemini Native、多模态、failover 等不阻塞本轮。
 
 ## 2. 现状基线
 
 ### 2.1 与现有协议桥的关系和隔离边界
 
-Cindy 现有 `packages/anthropic-responses-bridge` 与本计划的新桥是共享代理基础设施的两条**兄弟路径**，不串联，也不是把现有翻译器倒过来使用：
+AIbert 现有 `packages/anthropic-responses-bridge` 与本计划的新桥是共享代理基础设施的两条**兄弟路径**，不串联，也不是把现有翻译器倒过来使用：
 
 | 维度 | 现有桥 | 本计划新桥 |
 |---|---|---|
@@ -65,7 +65,7 @@ Cindy 现有 `packages/anthropic-responses-bridge` 与本计划的新桥是共�
 
 ### 2.2 已有能力
 
-- 两个 runtime 都已经通过 Cindy 本地代理出站：
+- 两个 runtime 都已经通过 AIbert 本地代理出站：
   - Claude Code endpoint 由 `packages/maker-core/src/agents/claude-code/env-builder.ts` 和 `apps/desktop/src/main/maker-host/anthropic-compat-proxy-host.ts` 注入；
   - Codex Responses base URL 由 `apps/desktop/src/main/maker-host/codex-gateway-config.ts` 指向 `apps/desktop/src/main/maker-host/codex-proxy-host.ts`。
 - `packages/anthropic-compat-proxy` 已提供通用路由和 `localHandler` 插槽，能够在同一进程内完成协议转换，不增加额外 HTTP 跳数。
@@ -173,7 +173,7 @@ codex + openai-chat
 
 1. 路由必须基于 proxy 提供的**原始** `parsedBody` 与未改写 model 判定；bridge 命中后不得先跑 xAI/Responses 专用 transform，再转成 Chat；
 2. 路由 scope 与 model rewrite 使用同一判据，防止请求回落默认上游但 body 已被第三方规则改写；
-3. Chat bridge 使用路由阶段的原始 `parsedBody`，在内部按固定顺序执行 Cindy instructions 注入、model rewrite 和协议翻译，避免现有 Responses transforms 重复改写；
+3. Chat bridge 使用路由阶段的原始 `parsedBody`，在内部按固定顺序执行 AIbert instructions 注入、model rewrite 和协议翻译，避免现有 Responses transforms 重复改写；
 4. 鉴权沿用 safeStorage/generic OAuth reader；bridge config 和日志不含凭证明文；
 5. 第三方 Chat 上游前删除 ChatGPT 专属 header：`chatgpt-account-id`、`openai-beta`、`originator`、`session_id`，以及不属于目标上游的 credential header；
 6. native Responses 不解析、不重排响应事件，确保未来字段自然透传；
@@ -305,7 +305,7 @@ ID 在单请求内稳定、唯一、可测试；上游没有 tool-call ID 时，
 Codex runtime 增加“上游协议”选择：
 
 - OpenAI Responses（推荐、默认、原生）；
-- OpenAI Chat Completions（Cindy 桥接）。
+- OpenAI Chat Completions（AIbert 桥接）。
 
 Claude Code tab 继续明确要求 Anthropic-compatible endpoint，本轮不开放 Chat 选项。
 

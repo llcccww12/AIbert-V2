@@ -5,9 +5,11 @@
  * rule arrivals, createShadowSavepoint). Kept free of Electron and database modules: the Git snapshot
  * kernel, shared with the Node host, imports it.
  */
+import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
+import { PROJECT_METADATA_DIR } from '../../shared/projectAutomationPaths.js';
 import { createLogger } from '../logger.js';
 import { MANAGED_WORKTREE_DIR_NAMES } from '../../shared/managedWorktreePaths.js';
 
@@ -25,10 +27,7 @@ export const TEAMMATE_GITIGNORE_RECEIPT_FILE = 'project-gitignore.json';
  * before the rule could keep it out (maintainer review, 2026-11-24).
  */
 export async function isTeammateProjectIgnoreReady(workspace: string): Promise<boolean> {
-  return fs.lstat(path.join(path.dirname(workspace), TEAMMATE_GITIGNORE_RECEIPT_FILE)).then(() => true, (error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') return false;
-    throw error;
-  });
+  return (await readGitignoreReceiptVersion(workspace) ?? 0) >= GITIGNORE_RECEIPT_VERSION;
 }
 
 async function writeIfMissing(filePath: string, content: string): Promise<boolean> {
@@ -48,13 +47,13 @@ async function writeIfMissing(filePath: string, content: string): Promise<boolea
  * again over later deletions.
  */
 /** The memory folder, relative to the teammate's project (botProjectMemory.ts re-exports it). */
-export const TEAMMATE_PROJECT_MEMORY_SEGMENTS = ['.cindy', 'memory'] as const;
+export const TEAMMATE_PROJECT_MEMORY_SEGMENTS = [PROJECT_METADATA_DIR, 'memory'] as const;
 /**
  * The memory store's copy receipt, `MEMORY_STORAGE_MIGRATION_RECEIPT` in @aibert/maker-core, spelled
  * out so this module needs no package that the snapshot kernel's tests replace (botProjectMode.test.ts
  * checks they match).
  */
-const MEMORY_STORE_RECEIPT = '.cindy-memory-migration-v1.json';
+const MEMORY_STORE_RECEIPT = '.aibert-memory-migration-v1.json';
 const MEMORY_DIR = TEAMMATE_PROJECT_MEMORY_SEGMENTS.join('/');
 export const BOT_PROJECT_MEMORY_GITIGNORE = [
   `${MEMORY_DIR}/*`,
@@ -91,7 +90,7 @@ export const BOT_PROJECT_GITIGNORE = [
  * 2026-11-24); a file that already ends with it, like every new project's, is left as it is.
  */
 const TEAMMATE_PROJECT_IGNORE_BLOCK: readonly string[] = [...BOT_PROJECT_LOCAL_GITIGNORE, ...BOT_PROJECT_MEMORY_GITIGNORE];
-const BLOCK_COMMENT = '# Cindy: keep credentials, environments, worktrees and memory caches out of versions';
+const BLOCK_COMMENT = '# AIbert: keep credentials, environments, worktrees and memory caches out of versions';
 
 function endsWithBlock(current: string): boolean {
   const lines = current.split(/\r?\n/);
@@ -147,9 +146,11 @@ export function ensureTeammateProjectIgnored(input: { workspace: string; botId?:
 }
 
 
-const GITIGNORE_RECEIPT_VERSION = 2;
-const CORE_MEMORY_PATH = `${MEMORY_DIR}/MEMORY.md`;
-const CORE_MEMORY_UNIGNORE_COMMENT = '# Cindy: version core MEMORY.md in project Git';
+const GITIGNORE_RECEIPT_VERSION = 3;
+const LEGACY_IGNORE_COMMENTS = [
+  '# Cindy: keep credentials, environments, worktrees and memory caches out of versions',
+  '# Cindy: version core MEMORY.md in project Git',
+];
 
 async function readGitignoreReceiptVersion(workspace: string): Promise<number | null> {
   try {
@@ -163,35 +164,35 @@ async function readGitignoreReceiptVersion(workspace: string): Promise<number | 
   }
 }
 
-/**
- * Legacy v1 `.gitignore` blocks included `.cindy/memory/MEMORY.md`. On upgraded projects that
- * already carry a v1 receipt, append `!.cindy/memory/MEMORY.md` once so core MEMORY.md enters Git
- * snapshots without rewriting or losing any owner rules.
- */
-async function unignoreLegacyCoreMemory(workspace: string): Promise<'changed' | 'unchanged' | 'unavailable'> {
+async function migrateGitignore(workspace: string, v1: boolean): Promise<boolean> {
   const file = path.join(workspace, '.gitignore');
-  let stat;
-  try {
-    stat = await fs.lstat(file);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return 'unchanged';
+  const info = await fs.lstat(file).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return null;
     throw error;
-  }
-  if (!stat.isFile()) return 'unavailable';
+  });
+  if (!info) return false;
+  if (!info.isFile()) throw new Error('.gitignore is not a regular file');
   const current = await fs.readFile(file, 'utf8');
-  const lines = current.split(/\r?\n/);
-  let lastIgnoreIdx = -1;
-  let lastUnignoreIdx = -1;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (line === CORE_MEMORY_PATH) lastIgnoreIdx = i;
-    else if (line === `!${CORE_MEMORY_PATH}`) lastUnignoreIdx = i;
+  const updated = current.replace(/^(\!?\/?)\.cindy\/memory(?=\/)/gm, (_line, negation) => `${negation}${MEMORY_DIR}`)
+    .replaceAll('.cindy-memory-migration-v1.json', MEMORY_STORE_RECEIPT)
+    .replaceAll(LEGACY_IGNORE_COMMENTS[0], BLOCK_COMMENT)
+    .replaceAll(LEGACY_IGNORE_COMMENTS[1], '# AIbert: version core MEMORY.md in project Git');
+  const core = `${MEMORY_DIR}/MEMORY.md`;
+  const lines = updated.split(/\r?\n/);
+  const newline = updated.includes('\r\n') ? '\r\n' : '\n';
+  const next = v1 && lines.lastIndexOf(core) > lines.lastIndexOf(`!${core}`)
+    ? `${updated}${updated.endsWith('\n') ? '' : newline}!${core}${newline}`
+    : updated;
+  if (next === current) return false;
+  const temp = `${file}.${randomUUID()}.tmp`;
+  await fs.writeFile(temp, next, { encoding: 'utf8', flag: 'wx', mode: info.mode });
+  try {
+    if (await fs.readFile(file, 'utf8') !== current) throw new Error('.gitignore changed during migration');
+    await fs.rename(temp, file);
+  } finally {
+    await fs.rm(temp, { force: true });
   }
-  if (lastIgnoreIdx < 0 || lastUnignoreIdx > lastIgnoreIdx) return 'unchanged';
-  const newline = current.includes('\r\n') ? '\r\n' : '\n';
-  const separator = current === '' ? '' : current.endsWith('\n') ? newline : `${newline}${newline}`;
-  await fs.appendFile(file, `${separator}${CORE_MEMORY_UNIGNORE_COMMENT}${newline}!${CORE_MEMORY_PATH}${newline}`, 'utf8');
-  return 'changed';
+  return true;
 }
 
 async function completeTeammateProjectIgnore(input: { workspace: string; botId?: string }): Promise<'ready' | 'failed'> {
@@ -200,17 +201,15 @@ async function completeTeammateProjectIgnore(input: { workspace: string; botId?:
     const existingVersion = await readGitignoreReceiptVersion(input.workspace);
     if (existingVersion !== null && existingVersion >= GITIGNORE_RECEIPT_VERSION) return 'ready';
     if (existingVersion !== null) {
-      // Existing v1 project already has credential/worktree ignores; only unignore legacy MEMORY.md once.
-      const upgraded = await unignoreLegacyCoreMemory(input.workspace);
-      if (upgraded === 'unavailable') return 'ready';
+      const changed = await migrateGitignore(input.workspace, existingVersion === 1);
       await fs.writeFile(
         receiptPath,
-        `${JSON.stringify({ version: GITIGNORE_RECEIPT_VERSION, at: new Date().toISOString(), changed: upgraded === 'changed' }, null, 2)}\n`,
+        `${JSON.stringify({ version: GITIGNORE_RECEIPT_VERSION, at: new Date().toISOString(), changed }, null, 2)}\n`,
         'utf8',
       );
-      if (upgraded === 'changed') log.info('teammate project .gitignore upgraded to version MEMORY.md', { botId: input.botId });
       return 'ready';
     }
+    await migrateGitignore(input.workspace, false);
     const result = await ensureIgnored(input.workspace);
     // Left alone, but its entries are not in effect: no receipt, so versions keep waiting.
     if (result === 'unavailable') throw new Error('.gitignore is not a regular file');

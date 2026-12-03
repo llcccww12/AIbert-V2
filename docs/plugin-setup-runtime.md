@@ -229,7 +229,7 @@ interface PluginSetupAssessment {
   Provider id 分支。新增使用既有 Host capability 的插件时，无需改 Setup Runtime Core；
 - 模型服务就绪不作为插件级 setup 前置条件（#7581）：`cindy.*` 声明只是请求 Host 能力的
   权限，同一插件里不用模型的工具（如 Gmail 的 `media.deposit`、Web Search 的自带 Key
-  渠道）不得因模型服务未就绪被拦。用到模型或 Cindy 网关的那次能力调用，在 aibertSlot
+  渠道）不得因模型服务未就绪被拦。用到模型或 AIbert 网关的那次能力调用，在 aibertSlot
   里按实际选中的能力与供应商检查，未就绪时只让这次调用返回对因的错误。
 
 ### 4.2 Agent setup plan

@@ -74,7 +74,7 @@ const errorText = error => error instanceof Error ? error.message : String(error
  * renderer-boundary projection of the event; persistence and bookkeeping keep the original.
  */
 // The English of settings.piPackages.failure.runtimeRetirementFailed, for a main i18n that lacks it (ui-text.ts).
-const RUNTIME_RETIREMENT_FAILED_EN = 'Pi extensions could not be refreshed. Restart Cindy before using Pi again.';
+const RUNTIME_RETIREMENT_FAILED_EN = 'Pi extensions could not be refreshed. Restart AIbert before using Pi again.';
 
 export function publishAgentEvent(hub, sessionId, event, fields) {
   const clientEvent = redactEventForRenderer(event);

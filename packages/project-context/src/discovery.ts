@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import micromatch from 'micromatch';
+import { CONFIG_FILENAME, CONTEXT_DIR } from './config.js';
 import type { ConfigFile, DiscoveredModule } from './types.js';
 
 /**
@@ -150,13 +151,13 @@ function resolveModuleRoots(repoRoot: string, config: ConfigFile): string[] {
   if (fs.existsSync(goModPath) || fs.existsSync(cargoTomlPath)) {
     throw new Error(
       'Detected go.mod / Cargo.toml. MVP does not auto-discover non-JS module roots. ' +
-        'Please write `module_roots` (glob list) in .cindy/project-knowledge/config.yaml.',
+        `Please write \`module_roots\` (glob list) in ${CONTEXT_DIR}/${CONFIG_FILENAME}.`,
     );
   }
 
   throw new Error(
     'Could not auto-discover module roots. Please write `module_roots` ' +
-      '(e.g. ["packages/*", "apps/*"]) in .cindy/project-knowledge/config.yaml.',
+      `(e.g. ["packages/*", "apps/*"]) in ${CONTEXT_DIR}/${CONFIG_FILENAME}.`,
   );
 }
 

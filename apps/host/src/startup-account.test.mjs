@@ -15,6 +15,8 @@ import { AuthRefreshBackoff } from '../../desktop/src/main/authRefreshBackoff.ts
 import { isDefinitiveRefreshError } from '../../desktop/src/main/authRefreshError.ts';
 import { HostCrossRegionPersonalAccountError } from './auth/region-policy.ts';
 import { projectAdoptedSession } from './credentials/session.mjs';
+import { readHostEnv } from './operator-env.mjs';
+import { ownerDatabasePath } from './profile-path.mjs';
 import { OwnerDatabaseError } from '../../desktop/src/main/localDb/startupCore.ts';
 import { createDesktopScanner, HostProfileInUseError, nodeProfileScanPorts } from './agent/profile-coexistence.ts';
 import { spawn } from 'node:child_process';
@@ -81,8 +83,10 @@ function setup(overrides = {}) {
   const steps = [];
   const deps = {
     mapMembershipToAuthUser, decodeAccessTokenOrgSlug, resolveRuntimeDeviceId, resolveSessionDevice, canRegisterHostDevice, AUTH_SESSION_KEY,
+    readHostEnv,
     waitForRetainedDbClient,
     resolveHostDataDir: () => 'isolated-test-profile',
+    ownerDatabasePath,
     configureHostOwner: ({ ownerId }) => { steps.push(`owner:${ownerId}`); },
     // Row 25 (25a): the Host reads the Skill projection boundary for the owner it just configured.
     observeSkillProjectionBoundary: (ownerId) => { steps.push(`boundary:${ownerId}`); return 'stable'; },
@@ -433,6 +437,7 @@ function renewalHarness(t, server) {
   const invalidated = [];
   const deps = {
     mapMembershipToAuthUser, decodeAccessTokenOrgSlug, resolveRuntimeDeviceId, resolveSessionDevice, canRegisterHostDevice, AUTH_SESSION_KEY,
+    readHostEnv,
     waitForRetainedDbClient,
     resolveHostDataDir: () => 'isolated-test-profile', resolveHostRegion: () => 'global', hostPackageRegion: () => 'global',
     readAuthEndpoints: () => ({ authApiBaseUrl: 'https://example.invalid' }), assertHostSessionRegion, hostAuthFetch: () => assert.fail('no network'),
@@ -733,7 +738,7 @@ test('source serve keeps health responsive and refreshes an empty native profile
     endpointTimer = setTimeout(() => reject(new Error(serveTimeoutMessage('the endpoint', stderr))),
       SOURCE_SERVE_ENDPOINT_TIMEOUT_MS - (performance.now() - serveStarted));
     lines.on('line', line => {
-      const match = /^cindy-host listening on (http:\/\/127\.0\.0\.1:\d+)$/.exec(line);
+      const match = /^aibert-host listening on (http:\/\/127\.0\.0\.1:\d+)$/.exec(line);
       if (match) resolve(match[1]);
     });
     exited.then(() => reject(new Error('serve exited before listening: ' + stderr)), reject);

@@ -1,7 +1,7 @@
 /**
  * telegram/index.ts — 个人 Telegram bot 传输层(BYO token, 直连 Bot API)。
  * ---------------------------------------------------------------------------
- * 与官方 Cindy Telegram bot(hook-control, 经 relay server)完全平行的另一套
+ * 与官方 AIbert Telegram bot(hook-control, 经 relay server)完全平行的另一套
  * 通道: 用户在 BotFather 建自己的 bot, 桌面端拿 token 直连 getUpdates 长轮询,
  * 消息不经任何服务器中转 — 本地即可调试全链路体验。
  *
@@ -173,7 +173,7 @@ const defaultExpiredCardNotice = (): string =>
 /** 非 owner 显式召唤(私聊/群 @/reply)的礼貌回应 — per-user 冷却防刷屏。 */
 const STRANGER_NOTICE_COOLDOWN_MS = 60_000;
 const DEFAULT_STRANGER_NOTICE =
-  '👋 我是一位主人的个人 Cindy 助理，只响应主人本人的指令~\nI am a personal Cindy assistant and only respond to my owner.';
+  '👋 我是一位主人的个人 AIbert 助理，只响应主人本人的指令~\nI am a personal AIbert assistant and only respond to my owner.';
 
 // 只保留一次性动作确认(填 token 关联成功 / 手动断开)。生命周期播报(上线/
 // 下线/离线致歉)已整体移除 —— bot 随桌面端频繁重启, 每次都播报会刷屏;

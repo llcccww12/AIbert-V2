@@ -35,9 +35,9 @@
 //                                   该环境的机器打版本无关包时用它
 //
 // 产物: release/artifacts/<region>/<version|unversioned>/<platform-arch>/
-//   cindy-<version|unversioned>-Setup.exe / -<arch>.dmg /
+//   aibert-<version|unversioned>-Setup.exe / -<arch>.dmg /
 //              -<amd64|arm64>.deb                        安装包
-//   cindy-<version>-hotfix.zip                           热更包(仅有版本时)
+//   aibert-<version>-hotfix.zip                           热更包(仅有版本时)
 //   build-info.json                                      发布侧唯一输入(含 mcpAppsManual:
 //                                                        安装包内手册的 sha256/size,无则 null)
 // AIbert 产物放在 release/artifacts/aibert/ 下，文件名以 aibert- 开头。
@@ -546,7 +546,7 @@ async function main() {
   }
 
   console.log('='.repeat(60));
-  console.log(`==> Package ${aibert ? 'AIbert' : 'Cindy'} desktop`);
+  console.log('==> Package AIbert desktop');
   console.log(`    platform: ${archs.map((a) => `${platform}-${a}`).join(' + ')}`);
   console.log(`    region:   ${region}`);
   console.log(`    version:  ${versionless ? `(版本无关,占位 ${version},不参与热更新)` : version}`);
@@ -574,7 +574,7 @@ async function main() {
 
   runDbValidate();
 
-  // 有版本的包会内置《Cindy MCP Apps 页面生成手册》并按其 sha256 发布,手册必须与提交一致。
+  // 有版本的包会内置MCP Apps 页面生成手册并按其 sha256 发布,手册必须与提交一致。
   const pageManualRepoPath = path.join('resources', 'system-skills', ...PLUGIN_PAGE_MANUAL_SKILL_PATH.split('/'));
   assertPageManualCommitted({
     porcelain: versionless

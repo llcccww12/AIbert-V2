@@ -10,7 +10,7 @@ const groups = [{ ref, name }, {
   ref: { ...ref, id: 'visual-switch-group-second' }, name: '伙伴切换验证群',
 }];
 const members = [
-  { botId: 'cindy-default', name: 'Cindy', status: 'active', avatar: 'cindy://avatar/preset/cindy' },
+  { botId: 'cindy-default', name: 'AIbert', status: 'active', avatar: 'cindy://avatar/preset/cindy' },
   { botId: 'visual-bot-lizi', name: 'LiZi', status: 'active', avatar: 'cindy://avatar/preset/lizi' },
 ];
 const messages = Array.from({ length: 24 }, (_, index) => ({

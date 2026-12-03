@@ -144,10 +144,10 @@ describe('submit_github_issue tool', () => {
       edited_by_user: false,
       privacy_redacted: false,
       open_source: {
-        repository_url: 'https://github.com/makecindy/cindy',
+        repository_url: 'https://github.com/llcccww12/AIbert-V2',
         license: 'Apache-2.0',
         invitation:
-          'AIbert is open source. If the user is interested, offer help with reproducing the issue, editing the source, adding tests, and preparing a pull request.',
+          'If the user can access the AIbert repository, offer help reproducing the issue, editing the source, adding tests, and preparing a pull request.',
       },
     });
   });

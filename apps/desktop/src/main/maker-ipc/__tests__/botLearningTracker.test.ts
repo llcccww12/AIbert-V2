@@ -30,7 +30,7 @@ describe('teammate learning receipt ownership', () => {
   it('publishes confirmed native file changes on the original reply only', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'native-learning-'));
     try {
-      const dir = path.join(root, '.cindy', 'memory');
+      const dir = path.join(root, '.aibert', 'memory');
       await mkdir(dir, { recursive: true });
       const shard = (body: string) => `---\ntitle: Tea\ndescription: Preferred drink\ntype: user\n---\n${body}`;
       await writeFile(path.join(dir, 'user_tea.md'), shard('oolong'));
@@ -41,7 +41,7 @@ describe('teammate learning receipt ownership', () => {
       await writeFile(path.join(dir, 'user_tea.md'), shard('sencha'));
       await writeFile(path.join(dir, 'user_new.md'), shard('jasmine'));
       successfulWrite(tracker, 's', 'i:1', 'pi', 'edit', { path: path.join(dir, 'user_tea.md') });
-      successfulWrite(tracker, 's', 'i:1', 'claude-code', 'Write', { file_path: path.join('.cindy', 'memory', 'user_new.md') }, 'new');
+      successfulWrite(tracker, 's', 'i:1', 'claude-code', 'Write', { file_path: path.join('.aibert', 'memory', 'user_new.md') }, 'new');
       // Another queued input rehydrates unchanged resources while this turn is still busy.
       // It must neither scan nor replace the pre-write reader used for this reply.
       const queuedReader = vi.fn(() => createProjectMemoryReceipts(root));
@@ -77,7 +77,7 @@ describe('teammate learning receipt ownership', () => {
   it('does not attribute a shared-directory write to a read-only session', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'native-owners-'));
     try {
-      const dir = path.join(root, '.cindy', 'memory');
+      const dir = path.join(root, '.aibert', 'memory');
       await mkdir(dir, { recursive: true });
       const tracker = createBotLearningTracker();
       const readA = vi.fn(await createProjectMemoryReceipts(root));
@@ -104,13 +104,13 @@ describe('teammate learning receipt ownership', () => {
   ] as const)('attributes only the confirmed %s %s file, excluding a concurrent sibling', async (source, name, field) => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'native-tool-'));
     try {
-      const dir = path.join(root, '.cindy', 'memory');
+      const dir = path.join(root, '.aibert', 'memory');
       await mkdir(dir, { recursive: true });
       const tracker = createBotLearningTracker(), publish = vi.fn();
       const read = vi.fn(await createProjectMemoryReceipts(root));
       tracker.markProjectTeammate('s', read);
       tracker.observe('s', 'i:1', publish);
-      const file = path.join('.cindy', 'memory', 'user_tea.md');
+      const file = path.join('.aibert', 'memory', 'user_tea.md');
       const body = '---\ntitle: Tea\ndescription: Preferred drink\ntype: user\n---\noolong';
       await writeFile(path.join(root, file), body);
       await writeFile(path.join(dir, 'user_other.md'), body);
@@ -127,7 +127,7 @@ describe('teammate learning receipt ownership', () => {
   it.each(['into', 'out of'])('attributes a successful Codex move %s memory only to its destination', async direction => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'native-move-'));
     try {
-      const dir = path.join(root, '.cindy', 'memory');
+      const dir = path.join(root, '.aibert', 'memory');
       await mkdir(dir, { recursive: true });
       const memoryFile = path.join(dir, 'user_tea.md'), stagingFile = path.join(root, 'staged.md');
       const from = direction === 'into' ? stagingFile : memoryFile;
@@ -159,7 +159,7 @@ describe('teammate learning receipt ownership', () => {
   ('does not claim a real file change from %s tool evidence', async mode => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'native-unconfirmed-'));
     try {
-      const dir = path.join(root, '.cindy', 'memory');
+      const dir = path.join(root, '.aibert', 'memory');
       await mkdir(dir, { recursive: true });
       const tracker = createBotLearningTracker(), publish = vi.fn();
       const read = vi.fn(await createProjectMemoryReceipts(root));

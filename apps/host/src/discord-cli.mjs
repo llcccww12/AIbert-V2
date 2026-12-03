@@ -2,7 +2,7 @@ import { requestHostDiscord } from './control.mjs';
 import { parseDiscordConnectUrl } from '../../desktop/src/main/hook-control/discordDeepLink.js';
 
 const MAX_TOKEN_BYTES = 512;
-const USAGE = 'Usage: cindy-host discord list|remove|reconnect, or cindy-host discord connect <discord-user-id> (token on stdin).';
+const USAGE = 'Usage: aibert-host discord list|remove|reconnect, or aibert-host discord connect <discord-user-id> (token on stdin).';
 const SINGLE_RECEIVER = 'Enable the same Discord bot on only one computer. If it is connected elsewhere, it can reply twice. To move it here, disable it on the other computer first, then enable it here.';
 
 async function readToken(input) {
@@ -25,7 +25,7 @@ export async function runDiscordCommand(profile, args, input = process.stdin, no
     const [, action = 'list', bindingId, ...extra] = args;
     if (!['list', 'connect', 'cancel', 'remove'].includes(action) || extra.length ||
         (action === 'remove' ? !bindingId || bindingId.length > 128 : bindingId !== undefined)) {
-      throw new Error('Usage: cindy-host discord official list|connect|cancel|remove <binding-id>');
+      throw new Error('Usage: aibert-host discord official list|connect|cancel|remove <binding-id>');
     }
     if (action === 'connect' && !output.isTTY) {
       throw new Error('Use an interactive terminal for the one-time Discord association code.');
@@ -37,7 +37,7 @@ export async function runDiscordCommand(profile, args, input = process.stdin, no
       throw new Error('Discord authorization is invalid or expired.');
     }
     const { url } = parseDiscordConnectUrl(result.link);
-    output.write(`Add the Cindy app: ${url}\nIn Discord, send the bot this code in a DM or run /bind code:${result.bindCode}\n`);
+    output.write(`Add the configured Discord app: ${url}\nIn Discord, send the bot this code in a DM or run /bind code:${result.bindCode}\n`);
     return null;
   }
   const [action = 'list', userId, ...extra] = args;

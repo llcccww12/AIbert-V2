@@ -4,7 +4,7 @@
  * 开启后伙伴的 `workspace/` 就是一个普通 Cindy 项目：
  *   - 登记进项目列表(侧栏可见，名字是伙伴名)；
  *   - 根部的 AGENTS.md 是这个伙伴的项目规则(CLAUDE.md 用 `@AGENTS.md` 指过去)；
- *   - 记忆就是这个项目的记忆，放在项目里的 `.cindy/memory/`(随项目 Git 记版本)；技能就是项目里
+ *   - 记忆就是这个项目的记忆，放在项目里的 `.aibert/memory/`(随项目 Git 记版本)；技能就是项目里
  *     `.agents/skills` 下的技能；
  *   - 用 Git 记版本，沿用 Cindy 的快照与回退。
  *
@@ -29,6 +29,7 @@ import {
   teammateProjectMemoryDir,
   unlinkedTeammateProjectMemoryDir,
 } from './botProjectMemory.js';
+import { migrateProjectMetadata } from '../utils/legacyXdmakerMigration.js';
 import { BOT_PROJECT_GITIGNORE, ensureTeammateProjectIgnored, isTeammateProjectIgnoreReady } from './botProjectGitignore.js';
 import { setBotProjectSkillsDir } from './botSkillStore.js';
 import { TEAMMATE_TEMPLATE_VERSION, applyTeammateTemplate, type ReadPreviousTemplate } from './botProjectTemplate.js';
@@ -386,7 +387,7 @@ async function createInitialWorkspaceSnapshot(workspace: string): Promise<void> 
 /** Legacy per-teammate nightly review ID (retired in favor of unified Global Memory Tidy). */
 export const BOT_PROJECT_MEMORY_REVIEW_ID = 'teammate-memory-review';
 
-const MEMORY_REVIEW_INSTRUCTIONS = `. Keep only durable, useful knowledge in this project's memory and reusable, proven procedures in its skills. Search existing files first: update a related record or skill instead of adding a duplicate. Review related existing material for duplication, contradictions, obsolete status and unnecessary detail; keep concise facts and actionable steps, not conversation logs or one-off task progress. Preserve the owner's rules and intent. Before merging or removing content, verify the evidence and keep a recoverable copy or a targeted Git commit; leave uncertain items intact. Read .cindy/memory/README.md before memory maintenance. Skills live in .agents/skills; keep SKILL.md focused and move detailed examples to on-demand references when useful. Do not invent a skill just because a review ran. If no meaningful improvement is justified, finish quietly.`;
+const MEMORY_REVIEW_INSTRUCTIONS = `. Keep only durable, useful knowledge in this project's memory and reusable, proven procedures in its skills. Search existing files first: update a related record or skill instead of adding a duplicate. Review related existing material for duplication, contradictions, obsolete status and unnecessary detail; keep concise facts and actionable steps, not conversation logs or one-off task progress. Preserve the owner's rules and intent. Before merging or removing content, verify the evidence and keep a recoverable copy or a targeted Git commit; leave uncertain items intact. Read .aibert/memory/README.md before memory maintenance. Skills live in .agents/skills; keep SKILL.md focused and move detailed examples to on-demand references when useful. Do not invent a skill just because a review ran. If no meaningful improvement is justified, finish quietly.`;
 
 /** Default Bot tasks inherit at creation; their definitions never contain a model snapshot. */
 export type BotDefaultProjectSchedule = Omit<ProjectScheduleConfig,
@@ -462,6 +463,9 @@ export async function prepareBotProjectWorkspace(
   nameBotProject: ReturnType<typeof createBotProjectNamer>,
 ): Promise<BotProjectPreparation> {
   const workspace = await ensureBotWorkspaceDir(input.ownerRoot, input.botId, input.legacyUserDataDir);
+  if (!(await migrateProjectMetadata(workspace, true)).complete) {
+    throw new Error('AIbert project metadata could not be migrated without replacing existing files.');
+  }
   // An existing project's `.gitignore` gets the local entries before anything below records a version.
   // When it cannot, the teammate is still prepared; its versions (and a first commit) wait for the next start.
   const ignore = await ensureTeammateProjectIgnored({ botId: input.botId, workspace });

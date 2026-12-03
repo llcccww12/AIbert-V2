@@ -70,7 +70,7 @@ export interface InputHandoffTargetProblem {
  * their phone, so it names the way they have from there.
  */
 const SCREEN_LOCKED_NEXT = 'This computer\'s screen is locked (a display going to sleep locks it too), so nothing was read or typed. '
-  + 'Ask the owner to wake and unlock it. If they are away from it, they can try to unlock it through Cindy\'s remote desktop '
+  + 'Ask the owner to wake and unlock it. If they are away from it, they can try to unlock it through AIbert\'s remote desktop '
   + 'from an iPhone or another Mac that has automatic unlock turned on for this Mac (not from the single-window view on the input handoff card); '
   + 'if that is not available, ask them to unlock it at the computer. '
   + 'Request a window input handoff again only after they confirm it is unlocked. '
@@ -183,7 +183,7 @@ export function buildInputHandoffContinuation(result: HandoffResult): string {
     : result.status === 'succeeded'
     ? 'The owner\'s fields were typed in and confirmed. Check the current screen yourself and handle any buttons or options left; values they entered were not shared with you.'
     : result.failure === 'permission'
-      ? 'Cindy lacks macOS Accessibility permission for input handoff, or (macOS 27.3 and later) may control only apps the owner chose and this app is not one of them. Ask the owner to allow it on this computer, or continue another way.'
+      ? 'AIbert lacks macOS Accessibility permission for input handoff, or (macOS 27.3 and later) may control only apps the owner chose and this app is not one of them. Ask the owner to allow it on this computer, or continue another way.'
     : result.failure === 'screen_locked'
       ? SCREEN_LOCKED_NEXT
       : 'The handoff did not complete. Do not retry it automatically; tell the owner what is still needed or continue another way.';
@@ -250,8 +250,8 @@ export class InputHandoffService {
     if (resolved === 'permission') {
       return {
         errorCode: 'TARGET_PERMISSION_DENIED',
-        message: 'macOS did not allow Cindy to read windows in the target app. Ask the owner to allow the app in '
-          + 'System Settings > Privacy & Security > System & App Protection Override > Cindy. '
+        message: 'macOS did not allow AIbert to read windows in the target app. Ask the owner to allow the app in '
+          + 'System Settings > Privacy & Security > System & App Protection Override > AIbert. '
           + 'If macOS is asking for temporary access, have the owner respond on that Mac before trying again.',
       };
     }
@@ -294,8 +294,8 @@ export class InputHandoffService {
     if (namesHost || frontIsHost) {
       return {
         errorCode: 'TARGET_IS_AIBERT',
-        message: (frontIsHost ? 'Cindy itself is in front, and ' : '')
-          + 'Cindy\'s own window cannot be handed off. A screen shown inside Cindy (such as the device simulator) is not a '
+        message: (frontIsHost ? 'AIbert itself is in front, and ' : '')
+          + 'AIbert\'s own window cannot be handed off. A screen shown inside AIbert (such as the device simulator) is not a '
           + 'window here: for a sign-in QR code on it, call request_input_handoff with `image` set to a fresh screenshot; '
           + 'for other fields there, tell the owner what is needed.',
       };
@@ -334,8 +334,8 @@ export class InputHandoffService {
     }
     if (found && 'error' in found) {
       return found.error === 'not_image'
-        ? { ok: false, errorCode: 'NOT_AN_IMAGE', message: 'That file is not a picture Cindy can read (use PNG, JPEG or WebP).' }
-        : { ok: false, errorCode: 'QR_UNREADABLE', message: 'Cindy could not read that picture right now. Tell the owner what is needed instead.' };
+        ? { ok: false, errorCode: 'NOT_AN_IMAGE', message: 'That file is not a picture AIbert can read (use PNG, JPEG or WebP).' }
+        : { ok: false, errorCode: 'QR_UNREADABLE', message: 'AIbert could not read that picture right now. Tell the owner what is needed instead.' };
     }
     const qr = found ? qrContent(found.text) : null;
     if (!found || !qr) {

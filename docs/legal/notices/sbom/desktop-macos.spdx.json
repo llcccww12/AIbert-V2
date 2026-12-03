@@ -2,8 +2,8 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "cindy-desktop-macos",
-  "documentNamespace": "https://cindy.app/spdx/desktop-macos/2aa052b83a20f76a4107c745151acff9bda92b4efe13be80f18808cf6e0ab454",
+  "name": "aibert-desktop-macos",
+  "documentNamespace": "https://github.com/llcccww12/AIbert-V2/spdx/desktop-macos/2aa052b83a20f76a4107c745151acff9bda92b4efe13be80f18808cf6e0ab454",
   "creationInfo": {
     "created": "2026-12-01T03:18:04Z",
     "creators": [

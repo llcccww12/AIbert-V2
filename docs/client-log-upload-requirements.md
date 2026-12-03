@@ -9,7 +9,7 @@
 
 ## 1. 背景
 
-Cindy Desktop 目前把运行日志完整写在本机（`main-*.log`、`agent-*.ndjson`、
+AIbert Desktop 目前把运行日志完整写在本机（`main-*.log`、`agent-*.ndjson`、
 `sessions/<id>/*.ndjson`、cc-debug 原文），按天轮转、保留 30 天。崩溃相关的本地
 诊断也齐备：Crashpad minidump 本地留存、退出尸检 run marker、异常退出分类、
 crash dump 扫描。
@@ -142,7 +142,7 @@ URL query 参数值（搜索关键词等用户输入常在这里）、邮箱（�
 
 ### 4.3 同意与授权
 
-Cindy 已有「明示同意《隐私政策》」这个前置事实记录（与「使用统计」opt-out 开关是
+AIbert 已有「明示同意《隐私政策》」这个前置事实记录（与「使用统计」opt-out 开关是
 两件事）。日志上报的敏感度不低于使用统计，因此：
 
 - **手动上传**：要求已有全局隐私政策同意，或在桌面「关于」单独授予当前版本的手动上传授权。

@@ -14,36 +14,36 @@ export type OAuthResultPageLang = Exclude<SupportedLocale, 'zh-CN'> | 'zh';
 /** Receipt is not token-exchange success. The authoritative result stays in the cloud card. */
 export function getRemoteOAuthCallbackCopy(lang: OAuthResultPageLang): { title: string; body: string } {
   const copy = {
-    zh: { title: '已收到授权回调', body: '请返回 Cindy，查看远程设备的授权结果。' },
-    'zh-TW': { title: '已收到授權回呼', body: '請返回 Cindy，查看遠端裝置的授權結果。' },
-    en: { title: 'Authorization callback received', body: 'Return to Cindy to check the authorization result on the remote device.' },
-    ja: { title: '認証コールバックを受信しました', body: 'Cindy に戻り、リモートデバイスの認証結果を確認してください。' },
-    ko: { title: '인증 콜백을 받았습니다', body: 'Cindy로 돌아가 원격 기기의 인증 결과를 확인하세요.' },
+    zh: { title: '已收到授权回调', body: '请返回 {{appName}}，查看远程设备的授权结果。' },
+    'zh-TW': { title: '已收到授權回呼', body: '請返回 {{appName}}，查看遠端裝置的授權結果。' },
+    en: { title: 'Authorization callback received', body: 'Return to {{appName}} to check the authorization result on the remote device.' },
+    ja: { title: '認証コールバックを受信しました', body: '{{appName}} に戻り、リモートデバイスの認証結果を確認してください。' },
+    ko: { title: '인증 콜백을 받았습니다', body: '{{appName}}로 돌아가 원격 기기의 인증 결과를 확인하세요.' },
 
   "es": {
     "title": "Respuesta de autorización recibida",
-    "body": "Vuelve a Cindy para consultar el resultado de la autorización en el dispositivo remoto."
+    "body": "Vuelve a {{appName}} para consultar el resultado de la autorización en el dispositivo remoto."
   },
   "fr": {
     "title": "Rappel d'autorisation reçu",
-    "body": "Revenez dans Cindy pour vérifier le résultat de l'autorisation sur l'appareil distant."
+    "body": "Revenez dans {{appName}} pour vérifier le résultat de l'autorisation sur l'appareil distant."
   },
   "de": {
     "title": "Autorisierungsrückmeldung erhalten",
-    "body": "Kehre zu Cindy zurück, um das Ergebnis der Autorisierung auf dem Remote-Gerät zu prüfen."
+    "body": "Kehre zu {{appName}} zurück, um das Ergebnis der Autorisierung auf dem Remote-Gerät zu prüfen."
   },
   "pt-PT": {
     "title": "Resposta de autorização recebida",
-    "body": "Volte a Cindy para verificar o resultado da autorização no dispositivo remoto."
+    "body": "Volte a {{appName}} para verificar o resultado da autorização no dispositivo remoto."
   },
   "pt-BR": {
     "title": "Resposta de autorização recebida",
-    "body": "Volte para Cindy para verificar o resultado da autorização no dispositivo remoto."
+    "body": "Volte para {{appName}} para verificar o resultado da autorização no dispositivo remoto."
   },
-    'zh-Hant-x-lzh': { title: '授權回呼已至', body: '請歸 Cindy，察遠端裝置之授權結果。' },
-    'zh-Hans-x-lzh': { title: '授权回调已至', body: '请归 Cindy，察远程设备之授权结果。' },
+    'zh-Hant-x-lzh': { title: '授權回呼已至', body: '請歸 {{appName}}，察遠端裝置之授權結果。' },
+    'zh-Hans-x-lzh': { title: '授权回调已至', body: '请归 {{appName}}，察远程设备之授权结果。' },
 }[lang];
-  return { ...copy, body: copy.body.replace('Cindy', BRAND_NAME) };
+  return { ...copy, body: copy.body.replace('{{appName}}', BRAND_NAME) };
 }
 export type OAuthResultPageVariant = 'success' | 'warning' | 'error';
 export type OAuthResultPageTheme = 'light' | 'dark';

@@ -136,16 +136,16 @@ tier 中的相关测试；删除源码、fixture 变化或无法确定事件基�
 
 ## 未合入 Migration 与本地数据
 
-- 未进入 `main` 的 migration 禁止连接共享 Cindy userData 运行；否则分支换号或回退后会让
+- 未进入 `main` 的 migration 禁止连接共享 AIbert userData 运行；否则分支换号或回退后会让
   本地 `schema_version` 与真实结构永久分叉。
 - **已合入 `main`、但安装包还没带上的 migration 同样不得写进正式 profile。** unpackaged
-  writer 在 Cindy / AIbertGlobal / AIbertDev 上发现 pending 就 fail closed（2026-08-16：
+  writer 在 AIbert / AIbertGlobal / AIbertDev 上发现 pending 就 fail closed（2026-08-16：
   checkout 带着 0091 把 0.1.50 的共享库升到 91，安装版打不开）。要验证新 schema 必须
   `--isolated[=<名字>]`；等正式版发布后再用共享目录。
 - 需要启动验证时，按照 `desktop-development.md` 的参数说明使用显式
   `--isolated[=<名字>]` 沙箱。migration replay 自身使用临时数据库，不污染用户数据。
 - 不得为了测试 migration 临时改写、降级或删除用户数据库；需要历史状态时新增最小 fixture。
-- Cindy Make 托管个人版沿用来源原版的日常 profile，但对已有数据库使用同一严格
+- AIbert Make 托管个人版沿用来源原版的日常 profile，但对已有数据库使用同一严格
   `checkMigrationCompatibility` 只读准入，禁止个人版迁移／修复共享 schema。全新账号
   的数据库可以按与原版一致的 schema 初始化。版本切换比较已保存的 SQL＋companion
   指纹，并以窗口及认证／数据库共同就绪作为启动成功，失败不恢复旧数据库覆盖用户记录。
@@ -154,7 +154,7 @@ tier 中的相关测试；删除源码、fixture 变化或无法确定事件基�
 
 ### 删除任务与归档
 
-桌面删除任务时保留任务 ID 和删除状态，供同步与定时任务识别。正文、标题、列表预览、摘要、全文搜索记录和向量任务关联随删除事务一起清除。归档保留这些数据，可以恢复。0163 对历史上已标为删除的任务执行同样清理。若写入连接未加载 sqlite-vec，仅暂存待清理的向量行号，下次加载扩展时清除对应的索引行。此操作只涉及 Cindy 本机聊天数据库。
+桌面删除任务时保留任务 ID 和删除状态，供同步与定时任务识别。正文、标题、列表预览、摘要、全文搜索记录和向量任务关联随删除事务一起清除。归档保留这些数据，可以恢复。0163 对历史上已标为删除的任务执行同样清理。若写入连接未加载 sqlite-vec，仅暂存待清理的向量行号，下次加载扩展时清除对应的索引行。此操作只涉及 AIbert 本机聊天数据库。
 
 ### Schema 租约的发布与故障恢复（#7135）
 

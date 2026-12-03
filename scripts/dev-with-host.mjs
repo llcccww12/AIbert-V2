@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Run the desktop against a cindy-host.
+ * Run the desktop against AIbert Host.
  *
  * This explicit developer entry reads host-endpoint.json and sets CINDY_HOST_API
  * for its desktop child. Normal desktop startup does not discover a host.
@@ -40,7 +40,7 @@ const host = await ensureBackgroundHost({ profile: userDataDir, command: process
   args: ['--import', 'tsx', '--import', './apps/host/src/loaders/register-raw.mjs', 'apps/host/src/main.ts', 'serve'],
   cwd: repoRoot });
 console.log(`[dev:host] ${host.started ? 'started' : 'reusing'} background Host PID ${host.pid}`);
-console.log('[dev:host] Closing this desktop leaves tasks running. Use cindy-host stop to stop the backend explicitly.');
+console.log('[dev:host] Closing this desktop leaves tasks running. Run pnpm start-host stop to stop the backend.');
 // Recheck after preparation and never silently choose a replacement backend.
 const attached = await existingHost(userDataDir);
 if (attached?.instanceId !== host.instanceId) throw new Error('Host changed before desktop attachment; retry explicitly');

@@ -5,8 +5,8 @@ import { openHostBrowser } from './browser-open.mjs';
 // browser code goes to stdout, disk, query parameters or the referrer header.
 try {
   await openHostBrowser(resolveHostDataDir());
-  console.log('Opened Cindy Host in your browser.');
+  console.log('Opened AIbert Host in your browser.');
 } catch {
-  console.error('Cannot open Cindy Host. Start it first and use the same CINDY_HOST_DATA_DIR.');
+  console.error('Cannot open AIbert Host. Start it first and use the same AIBERT_HOST_DATA_DIR.');
   process.exitCode = 1;
 }

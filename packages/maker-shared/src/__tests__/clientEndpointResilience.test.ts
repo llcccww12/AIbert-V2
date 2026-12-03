@@ -9,6 +9,23 @@ import {
   type EndpointManifestFetchResult,
 } from '../clientEndpoints';
 
+// Controlled legacy snapshots exercise the compatibility code without bundling upstream routes.
+vi.mock('../../../../config/endpoint.json', () => ({ default: {
+  schemaVersion: 1,
+  authApiBaseUrl: 'https://auth.cindy.com.cn',
+  cdnBaseUrl: 'https://hotfix.cindy.com.cn/cindy',
+} }));
+vi.mock('../../../../config/endpoint.global.json', () => ({ default: {
+  schemaVersion: 1,
+  authApiBaseUrl: 'https://auth.cindy.app',
+  cdnBaseUrl: 'https://hotfix.cindy.app/cindy',
+} }));
+
+vi.mock('../../../../config/endpoint-manifest-mirrors.json', () => ({ default: {
+  cn: ['https://backup.example.com/cn/endpoint.json'],
+  global: ['https://backup.example.com/global/endpoint.json'],
+} }));
+
 const sourceUrl = (region: ClientEndpointRegion) =>
   `https://hotfix.cindy.${region === 'cn' ? 'com.cn' : 'app'}/cindy/endpoint.json`;
 const manifest = (region: ClientEndpointRegion, extra = {}) =>

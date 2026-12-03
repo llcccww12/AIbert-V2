@@ -246,7 +246,7 @@
   },
   "devServerEnvironment": {
     "title": "サーバー環境",
-    "description": "CindyDev が接続するバックエンドにのみ影響します",
+    "description": "AIbert Dev が接続するバックエンドにのみ影響します",
     "accessibility": "サーバー環境を切り替える",
     "options": {
       "dev": "Dev",

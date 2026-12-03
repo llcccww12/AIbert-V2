@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import chalk from 'chalk';
 import { findRepoRoot } from '../git.js';
-import { loadConfig, migrateLegacyContextRoot, resolvePaths } from '../config.js';
+import { CONTEXT_DIR, getContextPaths, loadConfig, repairLegacyTocPaths } from '../config.js';
 import { readKnowledgeFile, writeKnowledgeFile } from '../knowledge.js';
 import { readManifest, rebuildManifestFromDisk, writeManifest } from '../manifest.js';
 import { makeAdapter } from '../adapters/factory.js';
@@ -54,17 +54,16 @@ Avoid:
 export async function runRefresh(options: RefreshOptions): Promise<RefreshResult> {
   const cwd = options.cwd ?? process.cwd();
   const repoRoot = await findRepoRoot(cwd);
-  migrateLegacyContextRoot(repoRoot);
-  const paths = resolvePaths(repoRoot);
+  const sourcePaths = getContextPaths(repoRoot, 'read');
 
-  if (!fs.existsSync(paths.contextDir)) {
+  if (!fs.existsSync(sourcePaths.contextDir)) {
     throw new Error(
-      `No .cindy/project-knowledge/ found in ${repoRoot}. Run \`project-context init\` first.`,
+      `No ${CONTEXT_DIR}/ found in ${repoRoot}. Run \`project-context init\` first.`,
     );
   }
 
-  const config = loadConfig(paths.configPath);
-  const manifest = readManifest(paths.manifestPath);
+  const config = loadConfig(sourcePaths.configPath);
+  const manifest = readManifest(sourcePaths.manifestPath);
   if (manifest.entries.length === 0) {
     throw new Error('Manifest is empty. Run `project-context init` first.');
   }
@@ -75,19 +74,11 @@ export async function runRefresh(options: RefreshOptions): Promise<RefreshResult
     return { refreshed: [], skipped: [], failed: [] };
   }
 
-  // Lock against concurrent refresh/update.
-  const lockHandle = tryAcquireLock(paths.lockPath);
-  if (!lockHandle) {
-    console.log(chalk.dim('refresh: another instance is running (lock held). Skipping.'));
-    return { refreshed: [], skipped: [], failed: [] };
-  }
-
   console.log(chalk.bold(`project-context refresh`));
   console.log(`  targets: ${targets.length} (${describeScope(options)})`);
   if (options.checkOnly) {
     console.log(chalk.dim('  (check-only: no LLM calls, no files written)'));
     for (const t of targets) console.log(`    ? ${t.id}${t.stale ? chalk.yellow(' [stale]') : ''}`);
-    releaseLock(paths.lockPath, lockHandle);
     return {
       refreshed: [],
       skipped: targets.map((t) => ({ id: t.id, reason: 'check-only' })),
@@ -95,6 +86,7 @@ export async function runRefresh(options: RefreshOptions): Promise<RefreshResult
     };
   }
 
+  const paths = getContextPaths(repoRoot, 'write');
   const adapter = makeAdapter(config);
   const refreshed: string[] = [];
   const skipped: { id: string; reason: string }[] = [];
@@ -144,7 +136,15 @@ export async function runRefresh(options: RefreshOptions): Promise<RefreshResult
     }
   };
 
+  // Lock against concurrent refresh/update.
+  const lockHandle = tryAcquireLock(paths.lockPath);
+  if (!lockHandle) {
+    console.log(chalk.dim('refresh: another instance is running (lock held). Skipping.'));
+    return { refreshed: [], skipped: [], failed: [] };
+  }
+
   try {
+    repairLegacyTocPaths(paths);
     if (concurrency > 1) {
       console.log(chalk.dim(`  (parallel=${concurrency})`));
     }

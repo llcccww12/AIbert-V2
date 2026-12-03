@@ -13,11 +13,11 @@ export type BotCapabilityEntry = {
   name: string;
   description?: string;
   available: boolean;
-  personal?: boolean;
   aibertOfficial?: boolean;
   /** Kept from the companion's setup but not present on this computer. */
   missing?: boolean;
 };
+export type BotCapabilityCatalog = Partial<Record<BotCapabilityKind | 'learned', BotCapabilityEntry[]>>;
 
 type Bots = NonNullable<Window['electronAPI']['localDb']>['bots'];
 type VoiceApi = Window['electronAPI']['voiceConversation'];
@@ -59,7 +59,7 @@ export interface BotSettingsTarget {
   history: { search(body: { botId: string; query: string; limit: number }): Promise<ConversationSearchResponse> };
   capabilities: {
     /** `isCurrent` turns false once a newer load superseded this one, so it can stop before its next request. */
-    load(bot: BotProfile, modelChain: BotModelRoute[], isCurrent: () => boolean): Promise<Partial<Record<BotCapabilityKind, BotCapabilityEntry[]>>>;
+    load(bot: BotProfile, modelChain: BotModelRoute[], isCurrent: () => boolean): Promise<BotCapabilityCatalog>;
     /** Calls `refresh` when the catalog may have changed (runtime, MCP or profile changes). */
     watch(bot: BotProfile, refresh: () => void): () => void;
   };

@@ -34,23 +34,7 @@ func (m *market) visibleCatalog(r *http.Request) ([]plugin, string, error) {
 	if err != nil || !slices.ContainsFunc(items, func(p plugin) bool { return p.Enabled && len(p.AuthorizedGroups) > 0 }) {
 		return items, revision, err
 	}
-	user, ok := identity.UserFromContext(r.Context())
-	if !ok || m.groups == nil {
-		return nil, "", errors.New("plugin access context unavailable")
-	}
-	rows, err := m.groups.Query(r.Context(), `
-		WITH RECURSIVE member_groups AS (
-			SELECT g.id, g.parent_id FROM group_users gu JOIN groups g ON g.id = gu.group_id
-			WHERE gu.user_id = $1 AND gu.removed_at IS NULL AND g.deleted_at IS NULL
-			UNION
-			SELECT g.id, g.parent_id FROM groups g JOIN member_groups mg ON mg.parent_id = g.id
-			WHERE g.deleted_at IS NULL
-		)
-		SELECT id::text FROM member_groups`, user.ID)
-	if err != nil {
-		return nil, "", err
-	}
-	ids, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	ids, err := m.memberGroups(r)
 	if err != nil {
 		return nil, "", err
 	}
@@ -67,6 +51,26 @@ func (m *market) visibleCatalog(r *http.Request) ([]plugin, string, error) {
 	slices.Sort(ids)
 	key := sha256.Sum256([]byte(revision + "\x00" + strings.Join(ids, "\x00")))
 	return items, hex.EncodeToString(key[:]), nil
+}
+
+func (m *market) memberGroups(r *http.Request) ([]string, error) {
+	user, ok := identity.UserFromContext(r.Context())
+	if !ok || m.groups == nil {
+		return nil, errors.New("plugin access context unavailable")
+	}
+	rows, err := m.groups.Query(r.Context(), `
+		WITH RECURSIVE member_groups AS (
+			SELECT g.id, g.parent_id FROM group_users gu JOIN groups g ON g.id = gu.group_id
+			WHERE gu.user_id = $1 AND gu.removed_at IS NULL AND g.deleted_at IS NULL
+			UNION
+			SELECT g.id, g.parent_id FROM groups g JOIN member_groups mg ON mg.parent_id = g.id
+			WHERE g.deleted_at IS NULL
+		)
+		SELECT id::text FROM member_groups`, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[string])
 }
 
 type authorizationInput struct {

@@ -87,11 +87,12 @@ func Register(router, admin chi.Router, dir, origin string, authorize func(http.
 	router.With(authorize).Get("/api/plugins/{id}/releases/{release}/download", m.download)
 	memberObject := authorize(http.HandlerFunc(m.object))
 	router.Get(objectPath, func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Query().Get("kind") == "department" {
+		switch r.URL.Query().Get("kind") {
+		case "department", "department-icon":
 			memberObject.ServeHTTP(w, r)
-			return
+		default:
+			m.object(w, r)
 		}
-		m.object(w, r)
 	})
 	admin.Get("/plugin-market", m.adminList)
 	admin.Post("/plugin-market/preview", m.adminPreview)
@@ -417,21 +418,22 @@ func (m *market) object(w http.ResponseWriter, r *http.Request) {
 		web.NotFound(w, r)
 		return
 	}
-	if q.Get("kind") == "icon" {
+	kind := q.Get("kind")
+	if kind == "icon" || kind == "department-icon" {
 		mimeType := q.Get("mime")
-		if !allowedIconType(mimeType) || !hmac.Equal([]byte(m.signature("icon", id, digest, mimeType, exp)), []byte(q.Get("sig"))) {
+		if !allowedIconType(mimeType) || !hmac.Equal([]byte(m.signature(kind, id, digest, mimeType, exp)), []byte(q.Get("sig"))) {
 			web.NotFound(w, r)
 			return
 		}
-		m.serveIcon(w, r, id, digest, mimeType)
+		m.serveIcon(w, r, id, digest, mimeType, kind == "department-icon")
 		return
 	}
-	scoped := q.Get("kind") == "department"
+	scoped := kind == "department"
 	signature := m.signature(id, digest, exp)
 	if scoped {
 		signature = m.signature("department", id, digest, exp)
 	}
-	if (!scoped && q.Get("kind") != "") || !hmac.Equal([]byte(signature), []byte(q.Get("sig"))) {
+	if (!scoped && kind != "") || !hmac.Equal([]byte(signature), []byte(q.Get("sig"))) {
 		web.NotFound(w, r)
 		return
 	}

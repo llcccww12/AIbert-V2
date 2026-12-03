@@ -1,3 +1,4 @@
+import { readHostEnv } from '../operator-env.mjs';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -39,7 +40,7 @@ const versionMismatch: HostChromiumReadiness = {
 export function resolveHostChromiumExecutable(packaged: boolean, bundled: string | null): string | null {
   // Only the administrator's root-owned AppArmor policy can grant userns to a
   // path. Changing this preference does not move that permission to another executable.
-  const configured = process.platform === 'linux' ? process.env.CINDY_HOST_CHROMIUM_EXECUTABLE?.trim() : undefined;
+  const configured = process.platform === 'linux' ? readHostEnv('CHROMIUM_EXECUTABLE')?.trim() : undefined;
   return packaged ? (bundled ? configured || bundled : null) : chromium.executablePath();
 }
 

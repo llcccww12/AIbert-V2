@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cindy 启动提示原型</title>
+    <title>AIbert 启动提示原型</title>
     <style>
       :root {
         color-scheme: light;
@@ -426,7 +426,7 @@
     <main class="prototype-shell">
       <div class="prototype-toolbar">
         <div>
-          <div class="prototype-label">Cindy · Startup prompt prototype</div>
+          <div class="prototype-label">AIbert · Startup prompt prototype</div>
         </div>
         <div class="toolbar-controls" aria-label="原型控制">
           <select id="failure-kind" aria-label="失败类型">
@@ -443,11 +443,11 @@
         </div>
       </div>
 
-      <section class="app-stage" aria-label="Cindy 启动失败界面预览">
+      <section class="app-stage" aria-label="AIbert 启动失败界面预览">
         <div class="app-chrome" aria-hidden="true">
           <aside class="sidebar">
             <div class="brand">
-              <span class="brand-mark">C</span><span>Cindy</span>
+              <span class="brand-mark">A</span><span>AIbert</span>
             </div>
             <div class="nav-item active">新任务</div>
             <div class="nav-item">最近任务</div>
@@ -461,7 +461,7 @@
             <div class="empty-state">
               <div>
                 <div class="empty-orb"></div>
-                <p>Cindy 正在准备工作区。启动后，你可以在这里开始新的任务。</p>
+                <p>AIbert 正在准备工作区。启动后，你可以在这里开始新的任务。</p>
               </div>
             </div>
           </div>
@@ -477,10 +477,10 @@
           >
             <div class="dialog-head">
               <div class="status-icon" aria-hidden="true">!</div>
-              <h1 id="dialog-title" class="dialog-title">Cindy 暂时无法连接</h1>
+              <h1 id="dialog-title" class="dialog-title">AIbert 暂时无法连接</h1>
             </div>
             <p id="dialog-body" class="dialog-body">
-              启动时未能连接到 Cindy
+              启动时未能连接到 AIbert
               服务。请确认设备已联网，然后重新尝试启动。如果正在使用 Proxy
               或公司网络，可以切换网络后再试。
             </p>
@@ -499,7 +499,7 @@
                 data-action="retry"
                 type="button"
               >
-                重试启动 Cindy
+                重试启动 AIbert
               </button>
               <button
                 class="button button-secondary"
@@ -521,7 +521,7 @@
                 data-action="exit"
                 type="button"
               >
-                退出 Cindy
+                退出 AIbert
               </button>
             </div>
           </section>
@@ -534,13 +534,13 @@
     <script>
       const copy = {
         network: {
-          title: "Cindy 暂时无法连接",
-          body: "启动时未能连接到 Cindy 服务。请确认设备已联网，然后重新尝试启动。如果正在使用 Proxy 或公司网络，可以切换网络后再试。",
+          title: "AIbert 暂时无法连接",
+          body: "启动时未能连接到 AIbert 服务。请确认设备已联网，然后重新尝试启动。如果正在使用 Proxy 或公司网络，可以切换网络后再试。",
           reason: "fetch-failed:ERR_CONNECTION_RESET",
         },
         config: {
-          title: "Cindy 暂时无法启动",
-          body: "Cindy 暂时无法完成启动。请稍后重新尝试；如果问题持续出现，请联系技术支持。",
+          title: "AIbert 暂时无法启动",
+          body: "AIbert 暂时无法完成启动。请稍后重新尝试；如果问题持续出现，请联系技术支持。",
           reason: "invalid-json",
         },
       };
@@ -582,14 +582,14 @@
       function buildDiagnostics(kind) {
         const current = copy[kind];
         return [
-          "Cindy startup diagnostics",
+          "AIbert startup diagnostics",
           `kind=${kind}`,
           `reason=${current.reason}`,
-          "source=https://hotfix.cindy.app/cindy/endpoint.json",
+          "source=config/endpoint.dev.json",
           kind === "network"
             ? "diagnosis=proxy=DIRECT dns=ok tcp=ok tls=connection-reset"
             : "diagnosis=n/a",
-          "logPath=/Users/example/Library/Logs/Cindy/endpoint-netlog/capture.json",
+          "logPath=/Users/example/Library/Logs/AIbert/endpoint-netlog/capture.json",
           `savedConfiguration=${cacheSelect.value === "available" ? "available" : "none"}`,
         ].join("\n");
       }

@@ -67,7 +67,7 @@ function launch() {
   let output = '';
   const exit = once(child, 'exit').then(([code, signal]) => { children.delete(child); return { code, signal, output }; });
   const listening = new Promise((resolve, reject) => {
-    child.stdout.on('data', chunk => { output += chunk; if (output.includes('cindy-host listening on ')) resolve(); });
+    child.stdout.on('data', chunk => { output += chunk; if (output.includes('aibert-host listening on ')) resolve(); });
     child.stderr.on('data', chunk => { output += chunk; });
     child.once('error', reject);
     child.once('exit', (code, signal) => reject(new Error(

@@ -48,7 +48,7 @@ Desktop 保留其他账号的旧偏好，由已完成同步的主窗口 renderer
 写入无自动重试。复用 invoke/reply，无新增帧或中转字段，已部署自建中转按既有规则透传。
 
 Desktop 主窗口无法接收偏好写入时，通过现有 IPC 错误消息返回
-`[PRECONDITION_FAILED] worker-prefs-window-unavailable`。新版手机提示在任务所在的电脑打开 Cindy
+`[PRECONDITION_FAILED] worker-prefs-window-unavailable`。新版手机提示在任务所在的电脑打开 AIbert
 主窗口后重试，旧控制端沿用通用错误提示，旧执行端的同类错误也沿用通用提示。回执等待超时后，Desktop
 先重验原账号和调用授权，再读一次该账号的内存镜像。只有镜像确认已跟随默认才报成功，不重发写请求。
 角色记忆写入复用窗口判定，创建 Worker 后的记忆写入失败保持静默；写入只发给主窗口，

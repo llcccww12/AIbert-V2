@@ -29,7 +29,7 @@ export async function runFeishuCommand(profile, args, input = process.stdin, out
     if (!['list', 'connect', 'cancel', 'select', 'remove'].includes(action) || extra.length ||
         (action === 'connect' ? !isFeishuAppId(id)
           : bindingAction ? !id || id.length > 128 : id !== undefined)) {
-      throw new Error('Usage: cindy-host feishu official list|connect <app-id>|cancel|select <binding-id>|remove <binding-id>');
+      throw new Error('Usage: aibert-host feishu official list|connect <app-id>|cancel|select <binding-id>|remove <binding-id>');
     }
     if (action === 'connect' && !output.isTTY) {
       throw new Error('Use an interactive terminal for the one-time Feishu authorization link.');
@@ -50,7 +50,7 @@ export async function runFeishuCommand(profile, args, input = process.stdin, out
   let ownerOpenId;
   if (action === 'connect' && extra.length > 0) {
     if (extra.length !== 2 || extra[0] !== '--owner-open-id' || !FEISHU_OWNER_OPEN_ID_RE.test(extra[1])) {
-      throw new Error('Usage: cindy-host feishu connect <feishu|lark> <app-id> [--owner-open-id <open-id>] (app secret on stdin).');
+      throw new Error('Usage: aibert-host feishu connect <feishu|lark> <app-id> [--owner-open-id <open-id>] (app secret on stdin).');
     }
     ownerOpenId = extra[1];
   }
@@ -59,7 +59,7 @@ export async function runFeishuCommand(profile, args, input = process.stdin, out
       (action === 'connect'
         ? !['feishu', 'lark'].includes(brand) || !isFeishuAppId(appId)
         : brand !== undefined || appId !== undefined)) {
-    throw new Error('Usage: cindy-host feishu list|remove|reconnect, or cindy-host feishu connect <feishu|lark> <app-id> (app secret on stdin).');
+    throw new Error('Usage: aibert-host feishu list|remove|reconnect, or aibert-host feishu connect <feishu|lark> <app-id> (app secret on stdin).');
   }
   const body = action === 'connect' ? { service: brand, appId, appSecret: await readSecret(input), ...(ownerOpenId ? { ownerOpenId } : {}) } : {};
   return requestHostFeishu(profile, action, body);

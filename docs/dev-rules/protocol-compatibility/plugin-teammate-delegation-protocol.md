@@ -15,7 +15,7 @@ UNSUPPORTED_CAPABILITY；不得降级为普通消息或另建任务。旧 Host �
 委派只允许 bot + queue，scope 最多 8000 字符并参与请求摘要，持久回执保存版本、
 执行范围及原目标/批准事实。取消、撤权、换批准版本和恢复排队沿原接口复核。
 执行保持真实来源并使用既有 Auto 审核；不提升伙伴权限，不包含业务插件。
-作者契约见 cindy-plugin-creator/references/plugin-agent-tasks.md §4.11.7。
+作者契约见 plugin-creator/references/plugin-agent-tasks.md §4.11.7。
 
 Node 私有上传只接受 POST + uploadDir，短期 Bearer 不进入页面管道。旧 Host 无入口则不上传；不保存新凭据，不新增设置页授权协议。
 targets.get 按本插件 requestKey 查询原收据；settled 自然终态由原 inputClientId 的运行事件持久记录，取消另须确认原队列/执行结束。不开放伙伴历史。

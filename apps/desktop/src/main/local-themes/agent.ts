@@ -58,7 +58,7 @@ export async function importThemePackageFromTask(
   } catch (error) {
     if (!(error instanceof CindyFileError)) throw error;
     return { ok: false, errorCode: error.code === 'unsupported' ? 'UNSUPPORTED_CINDY_FILE' : 'INVALID_THEME_PACKAGE',
-      message: error.code === 'unsupported' ? '当前版本不支持此文件，请更新 Cindy 后重试。' : '主题包无效，原有主题保持不变。' };
+      message: error.code === 'unsupported' ? '当前版本不支持此文件，请更新 AIbert 后重试。' : '主题包无效，原有主题保持不变。' };
   }
   await revalidate();
   await broadcastLocalThemes();

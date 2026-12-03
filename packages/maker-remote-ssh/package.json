@@ -15,8 +15,7 @@
     "test:watch": "vitest"
   },
   "author": {
-    "name": "XD Inc.",
-    "email": "feedback@cindy.app"
+    "name": "XD Inc."
   },
   "license": "Apache-2.0",
   "dependencies": {

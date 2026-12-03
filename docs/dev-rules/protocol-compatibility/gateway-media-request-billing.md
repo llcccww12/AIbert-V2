@@ -2,7 +2,7 @@
 
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件只记录这一项能力的协议约定。
 
-此契约仅适用于 Cindy AI provider（内部 `providerId='xd'`），按实际供应商身份判断，
+此契约仅适用于 AIbert AI provider（内部 `providerId='xd'`），按实际供应商身份判断，
 与模型名称无关；自定义及第三方 provider 不走此计费头读取和落账链路。
 个人版与企业账号的返回结构一致，共用同一解析器，不按账号类型分支。
 

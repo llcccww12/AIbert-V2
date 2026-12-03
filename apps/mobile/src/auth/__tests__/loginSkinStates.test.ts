@@ -71,6 +71,7 @@ function productionRender(name: string, state: any, overrides: Record<string, un
     socialProviderModes: new Map([['apple', 'native'], ['google', 'browser']]),
     requireConsent: vi.fn((action: () => void) => action()), Platform: { OS: 'android' },
     LoginConsentRow: 'LoginConsentRow', consentAccepted: false, setConsentAccepted: vi.fn(), openLegalLink: vi.fn(),
+    LEGAL_LINKS: { termsOfService: '', privacyPolicy: '' },
     getSsoOrgHistorySnapshot: () => [], ssoOrgEditedRef: { current: false },
     verificationCode: '', bindingContact: '', bindingCode: '', ssoVerificationCode: '', styles: {},
     socialLabel: (provider: string) => provider, socialButtonTestId: (provider: string) => provider,

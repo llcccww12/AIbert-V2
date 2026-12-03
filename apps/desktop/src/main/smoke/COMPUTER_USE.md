@@ -37,7 +37,7 @@ macOS smoke does not certify Windows, every application, or every driver release
 
 `CINDY_CUA_SMOKE=folder-picker` selects the real new-task page in an isolated
 `--mock` instance. It uses that instance's public Computer MCP dispatcher, host
-guards and native driver; the already-running Cindy does not need the patch.
+guards and native driver; the already-running AIbert does not need the patch.
 Use an unlocked Windows desktop and a sandbox containing at least five project
 rows, including a uniquely searchable `wheel-project-00` fixture. Do not use a
 signed-in profile. From PowerShell in the task worktree:

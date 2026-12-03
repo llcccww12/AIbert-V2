@@ -1,12 +1,12 @@
 # 供应商配置导入链接（v1）
 
-供应商可以在已登录用户的 Key 管理页面提供「导入到 Cindy」按钮，无需登记 Cindy 预设、实现 OAuth 或部署新的服务。
+供应商可以在已登录用户的 Key 管理页面提供「导入到 AIbert」按钮，无需登记 AIbert 预设、实现 OAuth 或部署新的服务。
 
 ```text
 cindy://provider/import?v=1&data=<base64url(UTF-8 JSON)>
 ```
 
-历史 `xdt-maker://` scheme 接受同一格式。`data` 使用 URL-safe Base64，不带 `=` 填充；它是编码，不是加密。不要在公开文档、共享链接、分析事件或服务端日志中放真实 Key；应在用户主动点击时用该用户的 Key 生成链接。链接经过浏览器和操作系统，Cindy 无法消除这些环节的泄露风险。建议使用可撤销、有限额的专用 Key。
+历史 `xdt-maker://` scheme 接受同一格式。`data` 使用 URL-safe Base64，不带 `=` 填充；它是编码，不是加密。不要在公开文档、共享链接、分析事件或服务端日志中放真实 Key；应在用户主动点击时用该用户的 Key 生成链接。链接经过浏览器和操作系统，AIbert 无法消除这些环节的泄露风险。建议使用可撤销、有限额的专用 Key。
 
 ## 最简单的自定义供应商
 
@@ -21,7 +21,7 @@ cindy://provider/import?v=1&data=<base64url(UTF-8 JSON)>
 }
 ```
 
-无需模型清单。用户确认后 Cindy 获取模型；获取失败仍保存连接和 Key，并提示去供应商设置重试。可提供 `models: ["model-id"]` 避免获取，或使用 `{ "id": "model-id", "name": "Display name" }`。
+无需模型清单。用户确认后 AIbert 获取模型；获取失败仍保存连接和 Key，并提示去供应商设置重试。可提供 `models: ["model-id"]` 避免获取，或使用 `{ "id": "model-id", "name": "Display name" }`。
 
 导入确认中的 API Key / 免鉴权模型获取不跟随 HTTP 重定向，请提供最终端点。每次成功响应最多读取 1 MiB，错误响应最多 16 KiB；模型发现最多保留 10,000 个模型，ID 和名称各最多 256 字符。响应超限或模型校验失败时，仍保留已确认的连接和 Key，提示在设置中重试。后续手动刷新与 OAuth 登录复用原有流程，不属于此导入获取限制的覆盖范围。
 
@@ -39,7 +39,7 @@ cindy://provider/import?v=1&data=<base64url(UTF-8 JSON)>
 - 模型的 `group`、`maxOutputTokens`、上下文和推理配置等受支持字段完整经过同一校验和保存流程，不为适配链接长度裁剪。
 - 系统文件选择框和有界读取在 Main 执行，Renderer 只收到短期草稿 ID 与脱敏预览，不收到文件路径、正文、Key 或 Header 值。解析错误也不回显文件内容。
 - 选择文件不会写入连接、凭证或访问供应商；确认、取消、过期、同目标只换 Key、OAuth 和运行中 Codex 重载的语义与下节相同。草稿从选择文件时的账号代次开始绑定，选择期间切换账号必须重新选择。
-- JSON 文件可能包含明文 Key，请仅选择可信文件并自行妥善保管。Cindy 不复制、修改或删除源文件；这不是加密备份或批量导出格式。
+- JSON 文件可能包含明文 Key，请仅选择可信文件并自行妥善保管。AIbert 不复制、修改或删除源文件；这不是加密备份或批量导出格式。
 - 此入口管理使用该设置页的本机供应商，不读取 SSH 工作区或另一台电脑的路径。文件选择 IPC 不开放给 device-link / Mobile，与既有本机导入确认边界一致；不增加远程传输或中转要求。
 
 错误文件、超过上限或无法读取时会显示对应提示，用户可重新选择。文件导入复用深链接的草稿、预览和确认流程；链接仍保留原来的紧凑传输限制。
@@ -96,13 +96,13 @@ $url = 'cindy://provider/import?v=1&data=' . $data;
 
 ## 已有渠道与内置 Key
 
-使用 Cindy 当前目录里的预设时，可以省去端点和模型配置：
+使用 AIbert 当前目录里的预设时，可以省去端点和模型配置：
 
 ```json
 { "kind": "preset", "preset": "openrouter", "apiKey": "FAKE-EXAMPLE-KEY" }
 ```
 
-`preset` 必须是当前目录中的 API Key 预设 ID；不存在或无鉴权的预设会被拒绝。Cindy 复用添加向导的映射，保留 `catalogPresetId`，不把目录模型默认值误存为用户覆盖值。
+`preset` 必须是当前目录中的 API Key 预设 ID；不存在或无鉴权的预设会被拒绝。AIbert 复用添加向导的映射，保留 `catalogPresetId`，不把目录模型默认值误存为用户覆盖值。
 
 内置独立 API Key 槽位使用：
 
@@ -148,11 +148,11 @@ $url = 'cindy://provider/import?v=1&data=' . $data;
 
 省略 `targets` 时，Messages 可供三个引擎选择，Chat/Responses 可供 Codex 和 Pi 选择；Codex 优先 Responses，Pi 优先 Chat，Claude Code 只选 Messages。同一引擎出现同等优先级的多个入口时整条拒绝，供应商应显式指定 `targets`。无需鉴权使用 `auth: { "method": "none" }`，不要携带 Key；该模式仅支持本机回环服务（如 `http://127.0.0.1:4000/v1`），所有端点及可选 `modelsUrl` 都必须是回环地址，远程免鉴权链接在解析阶段即被拒绝。
 
-通用 OAuth 也可预填公开描述：`auth.method: "oauth"`，共用 `tokenUrl`、`clientId`、`scopes`，授权码流带 `authorizeUrl`，设备码流带 `flow: "device-code"` 和 `deviceAuthorizationUrl`。确认后先保存连接，再运行 Cindy 现有授权流程；失败或取消授权不删除连接，可重试。OAuth 不支持 Pi 导入；不接受 access/refresh token 或 client secret。可选 OAuth 模型发现地址必须与所有运行入口同源。
+通用 OAuth 也可预填公开描述：`auth.method: "oauth"`，共用 `tokenUrl`、`clientId`、`scopes`，授权码流带 `authorizeUrl`，设备码流带 `flow: "device-code"` 和 `deviceAuthorizationUrl`。确认后先保存连接，再运行 AIbert 现有授权流程；失败或取消授权不删除连接，可重试。OAuth 不支持 Pi 导入；不接受 access/refresh token 或 client secret。可选 OAuth 模型发现地址必须与所有运行入口同源。
 
 ## 用户确认与更新语义
 
-- 所有写入都需要在 Cindy 点击确认。点击链接只创建短期草稿，不写凭证、不请求供应商。
+- 所有写入都需要在 AIbert 点击确认。点击链接只创建短期草稿，不写凭证、不请求供应商。
 - 导入不跨应用重启保留。若点击链接恰逢更新重启，请在重启完成后重新点击原链接；不会将含凭证的导入参数复制给更新后的进程。
 - 自定义/预设导入默认新建唯一连接。相同站点的不同账号不会互相覆盖。
 - 若存在相同 Key 目的地（引擎、协议、base URL、request path）的用户添加 API Key 连接，用户可在确认窗主动选择它；原生 OAuth 和托管本地连接不在候选中。此时**只更新携带的 API Key**，保留原名称、模型、路由、Header 和其他引擎配置。URL 无权指定覆盖目标；可选 `id` 只是新连接 ID 的前缀提示。

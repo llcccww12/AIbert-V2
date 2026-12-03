@@ -1,4 +1,4 @@
-import { ALBERT_DESKTOP_BRAND, BRAND_NAME } from '@aibert/maker-shared/branding';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
 /**
  * Provider-documented attribution, scoped to the actual destination (not a model
@@ -33,7 +33,7 @@ export function withProviderAppAttribution(
     }
     if (value !== undefined && ![...names].some(key => explicit.has(key) || deleted.has(key))) result[name] = value;
   };
-  setDefault('HTTP-Referer', ALBERT_DESKTOP_BRAND ? undefined : 'https://cindy.app');
+  setDefault('HTTP-Referer', undefined);
   setDefault(openRouter ? 'X-OpenRouter-Title' : 'X-Title', BRAND_NAME,
     openRouter ? ['x-title'] : []);
   return result;

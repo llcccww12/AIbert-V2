@@ -78,10 +78,10 @@
 右键「对话」组头打开专属精简菜单，不冒泡触发全局显示设置：只提供「在对话中搜索」和
 「全部归档」，已归档视图将后者替换为「全部恢复」。范围为当前组的完整成员，含已置顶任务，
 不受最近活跃、Agent 筛选或组内折叠条数影响，仍遵守当前设备范围与任务状态；按设备分组时
-只含所属设备，不混入项目或 Cindy Make 任务。
+只含所属设备，不混入项目或 AIbert Make 任务。
 归档跳过运行中和已置顶的任务，并显示数量与确认提示；含 device-link 远程任务的组
 （包括本机与远程混合组）暂时禁用批量
-归档／恢复并显示原因，搜索仍可用。复用菜单与批量生命周期；项目行与 Cindy Make
+归档／恢复并显示原因，搜索仍可用。复用菜单与批量生命周期；项目行与 AIbert Make
 分组保留各自既有行为。Esc 关闭菜单或操作仅显示提示时，焦点返回组头；搜索框、确认弹窗或
 外部点击目标已取得焦点时保留其焦点。实现见 `ProjectsSection.tsx`，回归见
 `sessionGroupLampRendering.test.tsx` 与 `sessionGroupArchive.test.tsx`。
@@ -197,9 +197,9 @@
 刚动过的在前 / 新建的在前 / 拖动项目行），「优先级」的完整四档说明仍在悬停提示里。两项各自的语义、
 默认值与已存偏好不变。
 
-Cindy Make 分组固定在主列表顶部，不参与普通条目的优先级、最近活动、创建时间或自定义
+AIbert Make 分组固定在主列表顶部，不参与普通条目的优先级、最近活动、创建时间或自定义
 项目顺序竞争；按设备分组时固定在所属设备段顶部。组内任务仍遵循当前任务排序。
-本机 Cindy Make 组头在悬停或键盘聚焦时显示创建按钮，直接复用设置页的创建弹窗；
+本机 AIbert Make 组头在悬停或键盘聚焦时显示创建按钮，直接复用设置页的创建弹窗；
 远程设备专属分组不显示本机创建入口。实现见
 `mainListModel.ts` 与 `ProjectsSection.tsx`，排序回归见 `mainListModel.test.ts`。
 
@@ -333,7 +333,7 @@ Cindy Make 分组固定在主列表顶部，不参与普通条目的优先级、
 |---|---|---|
 | 最近活动时间 | **勾** | 现状行为 |
 | PR 状态 | | 状态 icon + 等宽 `#号`(与顶栏 PrChip 同款,2026-08-12 用户裁决):状态颜色只上在 icon 上(形状 + 颜色双编码,四态见 `gitContextPrVisuals`;open 绿按表面取 `#2EA043` / `#3FB950`,2026-08-17);`#号` 文字用信息槽常规灰;open/draft 且有未解决 review thread 时 icon 右上角 5px `--status-bar-accent` 静点;文字状态放 hover;无 PR 的任务不显示不占位 |
-| worktree | | Folders 图标,不写短名;默认不勾。仅本机 Desktop。侧栏与卡片共享 Cindy 官方登记和工具调用识别出的存活 Worktree;打开任务及工具消息落库后按需回溯遥测,不在列表挂载时逐行扫描 Git。识别结果在切换任务后保留于当前窗口,短名在聊天框底部 `仓库 (worktree)`。SSH / device-link / Mobile 不显示。外部 observed 不进入托管登记或回收,不可从侧栏 reveal。重新探测确认目录没了摘标。实现与回归见 `sessionWorktreeInfo.ts`、`worktreeContextRecycleRefresh.test.tsx`。 |
+| worktree | | Folders 图标,不写短名;默认不勾。仅本机 Desktop。侧栏与卡片共享 AIbert 官方登记和工具调用识别出的存活 Worktree;打开任务及工具消息落库后按需回溯遥测,不在列表挂载时逐行扫描 Git。识别结果在切换任务后保留于当前窗口,短名在聊天框底部 `仓库 (worktree)`。SSH / device-link / Mobile 不显示。外部 observed 不进入托管登记或回收,不可从侧栏 reveal。重新探测确认目录没了摘标。实现与回归见 `sessionWorktreeInfo.ts`、`worktreeContextRecycleRefresh.test.tsx`。 |
 | 累计 token | | `1.4M` / `320k` 缩写,无单位 |
 | 费用 | | 按 `totalCostCurrency` 显示 $/¥;无数据(如订阅模式)留空 |
 

@@ -124,7 +124,7 @@ export function HelpThreadView() {
           <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-[var(--settings-theme-card-border)] bg-[var(--settings-theme-card-bg)] py-1 pl-4 pr-1 focus-within:border-[var(--focus-ring)]">
             <input
               ref={inputRef}
-              data-settings-search-action="Enter a question for Cindy Help"
+              data-settings-search-action="Enter a question for AIbert Help"
               value={voice.displayText}
               readOnly={voice.isBusy}
               onChange={(event) => setValue(event.target.value)}

@@ -2,8 +2,8 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "cindy-desktop-linux",
-  "documentNamespace": "https://cindy.app/spdx/desktop-linux/925cff6b2fdd48c27977868118760cd33a3cfd173b72f3acd7d0a08bb8a38a44",
+  "name": "aibert-desktop-linux",
+  "documentNamespace": "https://github.com/llcccww12/AIbert-V2/spdx/desktop-linux/925cff6b2fdd48c27977868118760cd33a3cfd173b72f3acd7d0a08bb8a38a44",
   "creationInfo": {
     "created": "2026-12-01T03:18:04Z",
     "creators": [

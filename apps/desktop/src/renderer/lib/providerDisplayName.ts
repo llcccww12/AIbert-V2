@@ -20,9 +20,12 @@ export function providerDisplayName(provider: Pick<ProviderView, 'id' | 'name'>,
   const key = PROVIDER_TITLE_KEY[provider.id];
   // The host supplies its account's name, including for another computer or a share.
   // Older hosts/catalogs only know the technical name; do not infer their account here.
-  return provider.id === 'xd' && !provider.name?.startsWith('Cindy AI · ') && key
-    ? t(key)
-    : provider.name || (key ? t(key) : provider.id);
+  if (provider.id === 'xd') {
+    const title = t(PROVIDER_TITLE_KEY.xd);
+    const namedAccount = /^(?:AIbert|Cindy) AI( · .+)$/.exec(provider.name ?? '');
+    return namedAccount ? title + namedAccount[1] : title;
+  }
+  return provider.name || (key ? t(key) : provider.id);
 }
 
 /**

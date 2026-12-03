@@ -1,6 +1,6 @@
 ==============================================================================
 THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
-Cindy desktop application — Linux x64/arm64 glibc
+AIbert desktop application — Linux x64/arm64 glibc
 ==============================================================================
 
 Linux x64 与 arm64 glibc 桌面安装包的第三方开源组件声明。

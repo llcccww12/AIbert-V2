@@ -24,14 +24,13 @@
 //
 // 下载来源(按顺序尝试,任一成功即止):
 //   1) 上游 dl.google.com 的版本化 zip;
-//   2) 公司 OSS 兜底 —— 与 agent 二进制那条链路同一份 cdnBaseUrl 与 region 切换
-//      (cn → hotfix.cindy.com.cn / global → hotfix.cindy.app),见 ossZipUrlFor 的
-//      路径约定。国内打包机可设 CINDY_ANDROID_PLATFORM_TOOLS_PREFER_OSS=1 让 OSS
+//   2) 部署方的 OSS 兜底 —— 与 Agent 二进制使用相同的区域 cdnBaseUrl，见 ossZipUrlFor 的
+//      路径约定。国内打包机可设 AIBERT_ANDROID_PLATFORM_TOOLS_PREFER_OSS=1 让 OSS
 //      先行,免得每次先吃一轮 Google 的连接超时。
 // 无论来自哪个来源,校验都是本文件里硬 pin 的 sha256,不因来源放宽。
 //
 // 两个来源都不通时还有两条出路:
-//   1) CINDY_ANDROID_PLATFORM_TOOLS_ZIP=<本地 platform-tools-*.zip 路径> 走本地解压;
+//   1) AIBERT_ANDROID_PLATFORM_TOOLS_ZIP=<本地 platform-tools-*.zip 路径> 走本地解压;
 //   2) 手工把三个文件放进 apps/android-platform-tools-bin/<platformKey>/,
 //      sha256 匹配即视为就位(本脚本与 forge 都只校验哈希,不关心来源)。
 //
@@ -53,7 +52,7 @@ import {
 // 文案,不在这里重复实现哈希校验。
 import { sha256File, sha256Hex, assertSha256 } from '../../../tools/shared/verify-sha256.mjs';
 // OSS 兜底的基址与 agent 二进制那条链路同源:同一份 config/endpoint*.json 的
-// cdnBaseUrl,同一套 region 切换(cn → hotfix.cindy.com.cn,global → hotfix.cindy.app)。
+// cdnBaseUrl；未配置时只使用 Google 源或本地 ZIP。
 import { loadEndpointManifestBaseUrl } from '../../../scripts/shared/client-endpoint-build-env.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -133,10 +132,10 @@ export function downloadUrlFor(platformKey, version) {
  * OSS 兜底基址。每次调用都读 env,便于 region 切换与测试注入(语义对齐
  * agent-binary-cdn-fallback 的 getCdnBase)。
  */
-export function resolveOssBaseUrl() {
+export function resolveOssBaseUrl({ env = process.env, repoRoot } = {}) {
   return (
-    process.env.XDT_CDN_BASE_URL?.trim().replace(/\/+$/, '') ||
-    loadEndpointManifestBaseUrl({ authRegion: process.env.AIBERT_AUTH_REGION })
+    env.XDT_CDN_BASE_URL?.trim().replace(/\/+$/, '') ||
+    loadEndpointManifestBaseUrl({ authRegion: env.AIBERT_AUTH_REGION, repoRoot })
   );
 }
 
@@ -145,9 +144,6 @@ export function resolveOssBaseUrl() {
  * 上传方 curl 下来直接传即可,不用 gzip、不用改 manifest。
  *
  *   <cdnBaseUrl>/android-platform-tools/<version>/platform-tools_r<version>-<os>.zip
- *
- * 例(cn):  https://hotfix.cindy.com.cn/cindy/android-platform-tools/32.0.0/platform-tools_r32.0.0-windows.zip
- * 例(global): https://hotfix.cindy.app/cindy/android-platform-tools/32.0.0/platform-tools_r32.0.0-windows.zip
  *
  * 不需要 manifest:期望 sha256 硬 pin 在本文件里,比 agent 二进制那套"manifest
  * 版本对得上才校验"的 best-effort 更严 —— OSS 上的文件被换掉一样会被拦下。
@@ -258,10 +254,10 @@ export async function ensureAndroidPlatformTools({
   }
 
   // 本地 zip 出路优先:无外网/无法访问 Google 的打包机靠它离线完成。
-  const localZip = process.env.CINDY_ANDROID_PLATFORM_TOOLS_ZIP?.trim();
+  const localZip = (process.env.AIBERT_ANDROID_PLATFORM_TOOLS_ZIP ?? process.env.CINDY_ANDROID_PLATFORM_TOOLS_ZIP)?.trim();
   if (localZip) {
     if (!fs.existsSync(localZip)) {
-      throw new Error(`CINDY_ANDROID_PLATFORM_TOOLS_ZIP 指向的文件不存在:${localZip}`);
+      throw new Error(`AIBERT_ANDROID_PLATFORM_TOOLS_ZIP 指向的文件不存在:${localZip}`);
     }
     log(`${platformKey}: 使用本地 zip ${localZip}`);
     const files = await extractVerifiedFiles(fs.readFileSync(localZip), platformKey, destDir);
@@ -270,14 +266,14 @@ export async function ensureAndroidPlatformTools({
   }
 
   // 依次尝试各来源。默认 upstream 先、OSS 兜底(与 agent 二进制那条链路同序);
-  // 国内打包机可设 CINDY_ANDROID_PLATFORM_TOOLS_PREFER_OSS=1 直接走 OSS,免得每次
+  // 国内打包机可设 AIBERT_ANDROID_PLATFORM_TOOLS_PREFER_OSS=1 直接走 OSS,免得每次
   // 先吃一轮 dl.google.com 的连接超时。
   const preferOss = /^(1|true|yes)$/i.test(
-    process.env.CINDY_ANDROID_PLATFORM_TOOLS_PREFER_OSS?.trim() ?? '',
+    (process.env.AIBERT_ANDROID_PLATFORM_TOOLS_PREFER_OSS ?? process.env.CINDY_ANDROID_PLATFORM_TOOLS_PREFER_OSS)?.trim() ?? '',
   );
   const order = preferOss ? ['oss', 'upstream'] : ['upstream', 'oss'];
 
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cindy-platform-tools-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-platform-tools-'));
   const tmpZip = path.join(tmpDir, 'platform-tools.zip');
   const attempts = [];
   try {
@@ -332,7 +328,7 @@ export async function ensureAndroidPlatformTools({
     throw new Error(
       `无法就位 Android platform-tools ${platformKey}@${version}:所有来源均失败\n` +
         attempts.map((a) => `  - ${a}`).join('\n') + '\n' +
-        `  出路 1: 设 CINDY_ANDROID_PLATFORM_TOOLS_ZIP=<本地 zip 路径> 后重试;\n` +
+        `  出路 1: 设 AIBERT_ANDROID_PLATFORM_TOOLS_ZIP=<本地 zip 路径> 后重试;\n` +
         `  出路 2: 手工把 ${Object.keys(PINNED[platformKey].files).join(' / ')} 放进 ` +
         `apps/android-platform-tools-bin/${platformKey}/(sha256 需匹配)。`,
     );

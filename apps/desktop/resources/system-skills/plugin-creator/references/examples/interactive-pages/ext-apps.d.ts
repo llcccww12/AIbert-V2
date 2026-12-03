@@ -1,4 +1,4 @@
-/** Cindy built-in modules. Include this file in the author project's TS inputs; no npm package. */
+/** AIbert built-in modules. Include this file in the author project's TS inputs; no npm package. */
 declare module '@aibert/ext-apps' {
   export interface ConnectedApp {
     getHostCapabilities(): object & { experimental?: Record<string, unknown> } | undefined;

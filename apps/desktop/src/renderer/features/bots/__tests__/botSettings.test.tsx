@@ -951,14 +951,14 @@ describe('Bot settings unified autosave', () => {
     });
   });
 
-  it('saves Cindy from the settings gallery without changing the name or persona', async () => {
+  it('saves the AIbert portrait from the settings gallery without changing the name or persona', async () => {
     vi.stubGlobal('Image', class { src = ''; width = 256; height = 256; decode = async () => {}; });
     const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn() } as unknown as CanvasRenderingContext2D);
     const output = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,cG9ydHJhaXQ=');
     try {
       renderSettings();
       fireEvent.click(screen.getByRole('button', { name: 'bots.profile.changeAvatar' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Cindy' }));
+      fireEvent.click(screen.getByRole('button', { name: 'AIbert' }));
       await waitFor(() => expect(mocks.chooseBotAvatar).toHaveBeenCalledWith('bot-1', 'cG9ydHJhaXQ='));
       expect(mocks.updateBotProfile).not.toHaveBeenCalled();
       expect((screen.getByLabelText('bots.nameLabel') as HTMLInputElement).value).toBe('PR steward');
@@ -1272,8 +1272,10 @@ describe('same-Bot capability updates while editing settings', () => {
     await act(async () => { mocks.onMcpChanged.mock.calls[0]![0](); });
     expect(screen.queryByRole('switch', { name: /SSE Events/ })).toBeNull();
     await act(async () => { mocks.onMcpChanged.mock.calls[0]![0](); });
-    expect(mocks.listCustomMcpServers).toHaveBeenCalledTimes(3);
+    // The second notification leaves one pending refresh while the old result is in flight.
+    expect(mocks.listCustomMcpServers).toHaveBeenCalledTimes(2);
     await act(async () => { finishOld(sseCatalog('claude-code')); });
+    expect(mocks.listCustomMcpServers).toHaveBeenCalledTimes(3);
     expect(screen.queryByRole('switch', { name: /SSE Events/ })).toBeNull();
     expect(mocks.updateBotProfile).not.toHaveBeenCalled();
     view.unmount();

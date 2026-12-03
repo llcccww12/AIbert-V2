@@ -1,4 +1,4 @@
-# Cindy Desktop Interaction Audit for Mobile Remote Control
+# AIbert Desktop Interaction Audit for Mobile Remote Control
 
 > 反馈范围修订（2026-11-11）：本文旧有的 Issue Confirm「desktop-only／不做手机表单」限制及全屏表单方案仅作历史记录，已由[当前反馈卡片范围](remote-control-plan.md#反馈卡片当前范围)替代。
 
@@ -35,7 +35,7 @@
 手机版不应有独立的会话数据库、独立计划引擎、独立权限状态机或独立 agent runtime。正确边界是:
 
 - 桌面端: 会话、消息、队列、权限请求、计划、文件、worker、自动化、媒体资源的真相源。
-- 服务端: 账号与设备中继,不保存 Cindy 业务状态。
+- 服务端: 账号与设备中继,不保存 AIbert 业务状态。
 - 手机端: 通过 `device-link` 订阅和调用桌面能力,只保存 UI 状态、最近设备、短期缓存和本地草稿。
 
 ### 2.2 V1 范围

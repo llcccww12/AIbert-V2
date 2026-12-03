@@ -907,18 +907,18 @@ function LegalStatementText({
   testIdPrefix,
 }: {
   statement: string;
-  onOpenTerms: () => void;
-  onOpenPrivacy: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
   testIdPrefix: string;
 }) {
   return (
     <>
       {parseLegalSegments(statement).map((segment, index) => {
-        if (segment.kind === 'text') {
+        const open = segment.kind === 'terms' ? onOpenTerms : onOpenPrivacy;
+        if (segment.kind === 'text' || !open) {
           // eslint-disable-next-line react/no-array-index-key
           return <span key={index}>{segment.text}</span>;
         }
-        const isTerms = segment.kind === 'terms';
         return (
           <button
             // eslint-disable-next-line react/no-array-index-key
@@ -927,7 +927,7 @@ function LegalStatementText({
             data-testid={`${testIdPrefix}-${segment.kind}-link`}
             onClick={(event) => {
               event.stopPropagation();
-              (isTerms ? onOpenTerms : onOpenPrivacy)();
+              open();
             }}
             className={cn(
               'inline border-0 bg-transparent p-0 font-bold underline',
@@ -987,8 +987,8 @@ export function LoginConsentRow({
   checked: boolean;
   onToggle: () => void;
   statement: string;
-  onOpenTerms: () => void;
-  onOpenPrivacy: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
   compact?: boolean;
 }) {
   const { hitSize, ringSize, ringRadius, ringStroke } = CONSENT_ROW.radio;
@@ -1085,8 +1085,8 @@ export function LoginConsentDialog({
   disagreeLabel: string;
   onAgree: () => void;
   onDisagree: () => void;
-  onOpenTerms: () => void;
-  onOpenPrivacy: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
 }) {
   const agreeRef = useRef<HTMLButtonElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);

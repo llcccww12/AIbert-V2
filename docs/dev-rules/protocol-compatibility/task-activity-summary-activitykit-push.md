@@ -85,8 +85,8 @@ App 使用已有订阅重新读取执行电脑。对同一活动，每个冲突�
 出现，与 macOS 实时活动规则一致；标题授权沿用同一摘要的既有过滤。
 
 官方 `PUT /api/device-link/task-activity` 的 body 不变，仍只含任务 ID、截断标题和状态，所以
-手机退到后台后由 APNs 更新的内容仍显示 Cindy，直到服务端另行支持透传该字段。iOS 在
-`ContentState` 增加可选 `companion`，缺省（APNs、旧 Desktop、旧 JS）时显示原 Cindy 角色；
+手机退到后台后由 APNs 更新的内容仍显示 AIbert，直到服务端另行支持透传该字段。iOS 在
+`ContentState` 增加可选 `companion`，缺省（APNs、旧 Desktop、旧 JS）时显示原 AIbert 角色；
 字段格式不合法时只丢弃 `companion`，不丢弃整份摘要。旧手机忽略新增字段。中转继续透明传输
 原有 invoke/push 信封，无需变更自建中转。实现见 `apps/desktop/src/main/device-link/taskActivity.ts`
 与 `apps/mobile/src/widgets/foregroundTaskActivity.ts`，视图需随 iOS 原生包交付。

@@ -1,4 +1,4 @@
-import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import { ALBERT_BRAND_NAME } from '@aibert/maker-shared/branding';
 import albert from '../../../../resources/albert-companions/albert.webp';
 import dash from '../../../../resources/albert-companions/dash.webp';
 import lizi from '../../../../resources/albert-companions/lizi.webp';
@@ -6,7 +6,7 @@ import lizi from '../../../../resources/albert-companions/lizi.webp';
 export const albertCompanionArtwork = { albert, dash, lizi };
 
 export const albertCompanionPortraits = [
-  { label: BRAND_NAME, src: albert },
+  { label: ALBERT_BRAND_NAME, src: albert },
   { label: 'Dash', src: dash },
   { label: 'Lizi', src: lizi },
 ];

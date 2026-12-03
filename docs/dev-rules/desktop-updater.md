@@ -64,7 +64,7 @@ arm64 清单不写清单缓存、不通知监听者，引擎安装继续按进�
 
 ## Linux 无人值守安装
 
-空闲自动安装与启动时安装只对不需要人输密码的安装开放（`supportsUnattendedAppUpdate`）：Cindy
+空闲自动安装与启动时安装只对不需要人输密码的安装开放（`supportsUnattendedAppUpdate`）：AIbert
 标记的用户目录安装，或 polkit 已对当前用户免密放行 pkexec 的系统 `.deb`（`isLinuxPkexecPreauthorized`
 用不带交互的 `pkcheck` 判定，云桌面镜像会给桌面用户加这条规则）。启动时另用
 `canApplyUnattendedAppUpdateNow` 先核对与预检相同的条件，避免启动画面接受重启后才在预检失败。

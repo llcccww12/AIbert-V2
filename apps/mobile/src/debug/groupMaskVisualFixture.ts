@@ -2,7 +2,7 @@
 import { BOT_GROUP_CHAT_PRIMITIVE, BOT_GROUP_REMOTE_COLLECTION_ID, BOT_GROUP_REMOTE_RESOURCE_KIND,
   type ChatMaskState, type ChatMaskMention, type ChatMaskAction } from '@aibert/maker-shared/botGroupChat';
 const human = { id: 'mask-human', name: 'Alex', avatarUrl: '🙂' };
-const companion = { id: 'mask-companion', name: 'Cindy', avatarUrl: 'cindy://avatar/preset/cindy' };
+const companion = { id: 'mask-companion', name: 'AIbert', avatarUrl: 'cindy://avatar/preset/cindy' };
 let state: ChatMaskState = { toolAccessSupported: true, revision: 1, status: 'enabled', manualRunning: false,
   self: human, companions: [companion], settings: { companionId: companion.id, enabled: true, access: 'chat', trigger: 'always', start: '09:00', end: '18:00', timeZone: 'Asia/Shanghai', resumeMinutes: 15, collectTodos: true, digest: 'manual' } };
 const history: ChatMaskMention[] = [

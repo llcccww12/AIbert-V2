@@ -108,6 +108,6 @@ tests are not evidence that those end-to-end paths have passed.
   preview evidence, not native Mobile screenshots.
 - Five-language i18n consistency, terminology and generated-viewer synchronization
   checks passed. No release was made.
-- The physical iPhone Air now has a separately signed Cindy Aspect test app with
+- The physical iPhone Air now has a separately signed AIbert Aspect test app with
   an embedded JS bundle; app launch was verified. Full video/input acceptance
   remains separate from installation and startup.

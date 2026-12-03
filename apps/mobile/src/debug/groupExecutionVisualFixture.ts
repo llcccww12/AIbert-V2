@@ -57,9 +57,9 @@ export function groupExecutionVisualFixture(channel: string, args: unknown[]): u
     } }],
   };
   if (groupId.endsWith('-requesters')) return { ref: { collectionId: BOT_GROUP_REMOTE_COLLECTION_ID, kind: BOT_GROUP_REMOTE_RESOURCE_KIND, id: groupId },
-    revision: 'requester-attribution', display: { title: 'Cindy · 请求归属验收' }, actions: [], links: [], blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: '', data: {
-      id: groupId, name: 'Cindy · 请求归属验收', serverBacked: true, replyMode: 'mentioned', speakingMode: 'auto',
-      members: [{ ...members[0], name: 'Cindy', assistant: true }], plans: [], createdAt: NOW, updatedAt: NOW,
+    revision: 'requester-attribution', display: { title: 'AIbert · 请求归属验收' }, actions: [], links: [], blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: '', data: {
+      id: groupId, name: 'AIbert · 请求归属验收', serverBacked: true, replyMode: 'mentioned', speakingMode: 'auto',
+      members: [{ ...members[0], name: 'AIbert', assistant: true }], plans: [], createdAt: NOW, updatedAt: NOW,
       messages: [{ id: 'qa-request-ann', sequence: 1, kind: 'message', authorKind: 'user', isSelf: false, authorName: 'Ann', content: '@Cindy 请检查我的请求。', createdAt: NOW - 40_000 },
         { id: 'qa-request-nana', sequence: 2, kind: 'message', authorKind: 'user', isSelf: true, authorName: 'nana', content: '@Cindy 我也有一项请求。', createdAt: NOW - 20_000 }],
       round: { status: 'running', canContinue: false, speakers: [
@@ -112,7 +112,7 @@ export function groupExecutionVisualFixture(channel: string, args: unknown[]): u
     } }] };
   if (groupId.endsWith('-peer')) {
     const data = resource.blocks[0].data;
-    data.members = [{ ...members[0], botId: 'qa-cindy', actorId: 'qa-cindy', name: 'Cindy', isOwned: false }];
+    data.members = [{ ...members[0], botId: 'qa-cindy', actorId: 'qa-cindy', name: 'AIbert', isOwned: false }];
     data.canStopAll = false;
     Object.assign(data.round, { canStop: false, speakers: [
       { botId: 'qa-cindy', sessionId: null, activity: 'reply', executionId: 'qa-public-1', executionStatus: 'running' },
@@ -120,7 +120,7 @@ export function groupExecutionVisualFixture(channel: string, args: unknown[]): u
     ] });
     data.messages = [{ id: 'qa-public-reply', sequence: 1, kind: 'message', authorKind: 'bot', isSelf: false,
       content: '已收到，我会把结果发到群里。', createdAt: NOW - 40_000,
-      ...{ authorBotId: 'qa-cindy', authorName: 'Cindy' } }];
+      ...{ authorBotId: 'qa-cindy', authorName: 'AIbert' } }];
   }
   return resource;
 }

@@ -42,7 +42,7 @@ export function generateEndpointLocalFile({ repoRoot, region = 'global' }) {
     dev: 'endpoint.dev.json',
   }[region];
   if (!fileName) {
-    throw new Error(`Invalid Cindy auth region: ${region}; expected cn, global or dev`);
+    throw new Error(`Invalid AIbert auth region: ${region}; expected cn, global or dev`);
   }
   const sourcePath = path.join(repoRoot, 'config', fileName);
   const targetPath = path.join(repoRoot, 'config', 'endpoint.local.json');

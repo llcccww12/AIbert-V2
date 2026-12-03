@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import chalk from 'chalk';
 import { findRepoRoot, getCurrentHead, getDiff, getDiffText } from '../git.js';
-import { loadConfig, migrateLegacyContextRoot, resolvePaths } from '../config.js';
+import { CONTEXT_DIR, getContextPaths, loadConfig, repairLegacyTocPaths } from '../config.js';
 import { buildIgnoreFilter } from '../ignore.js';
 import { readKnowledgeFile, writeKnowledgeFile } from '../knowledge.js';
 import {
@@ -49,18 +49,17 @@ Rules:
 export async function runUpdate(options: UpdateOptions = {}): Promise<UpdateResult> {
   const cwd = options.cwd ?? process.cwd();
   const repoRoot = await findRepoRoot(cwd);
-  migrateLegacyContextRoot(repoRoot);
-  const paths = resolvePaths(repoRoot);
+  const paths = getContextPaths(repoRoot, options.checkOnly ? 'read' : 'write');
 
   if (!fs.existsSync(paths.contextDir)) {
     throw new Error(
-      `No .cindy/project-knowledge/ found in ${repoRoot}. Run \`project-context init\` first.`,
+      `No ${CONTEXT_DIR}/ found in ${repoRoot}. Run \`project-context init\` first.`,
     );
   }
 
   // Acquire lock to avoid concurrent update conflicts (§8.5).
-  const lockHandle = tryAcquireLock(paths.lockPath);
-  if (!lockHandle) {
+  const lockHandle = options.checkOnly ? null : tryAcquireLock(paths.lockPath);
+  if (!options.checkOnly && !lockHandle) {
     console.log(chalk.dim('update: another instance is running (lock held). Skipping.'));
     return {
       updated: [],
@@ -72,6 +71,7 @@ export async function runUpdate(options: UpdateOptions = {}): Promise<UpdateResu
   }
 
   try {
+    if (lockHandle) repairLegacyTocPaths(paths);
     const config = loadConfig(paths.configPath);
     const manifest = readManifest(paths.manifestPath);
     if (manifest.entries.length === 0) {
@@ -102,9 +102,11 @@ export async function runUpdate(options: UpdateOptions = {}): Promise<UpdateResu
     if (interestingFiles.length === 0) {
       console.log(chalk.dim(`update: no interesting changes between ${baseRef.slice(0, 7)}..${head.slice(0, 7)}.`));
       // Still bump last_synced_commit so we don't keep recomputing the same diff.
-      bumpAllSyncedCommits(paths.modulesDir, paths.concernsDir, head);
-      writeManifest(paths.manifestPath, rebuildManifestFromDisk(paths));
-      writeToc(paths);
+      if (!options.checkOnly) {
+        bumpAllSyncedCommits(paths.modulesDir, paths.concernsDir, head);
+        writeManifest(paths.manifestPath, rebuildManifestFromDisk(paths));
+        writeToc(paths);
+      }
       return {
         updated: [],
         staled: [],
@@ -251,7 +253,7 @@ export async function runUpdate(options: UpdateOptions = {}): Promise<UpdateResu
 
     return { updated, staled, readOnlySkipped, uncoveredFiles, skippedNoChange: false };
   } finally {
-    releaseLock(paths.lockPath, lockHandle);
+    if (lockHandle) releaseLock(paths.lockPath, lockHandle);
   }
 }
 

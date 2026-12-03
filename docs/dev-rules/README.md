@@ -42,5 +42,5 @@
 
 ## 可选的开发者高级工具
 
-仅在维护自己的源码版 Cindy 时使用：[开发者自用构建与签名交付](advanced/personal-build.md)。
+仅在维护自己的源码版 AIbert 时使用：[开发者自用构建与签名交付](advanced/personal-build.md)。
 这不是普通用户的安装、更新或 Push 配置前提。

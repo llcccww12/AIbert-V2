@@ -1,6 +1,6 @@
 # @aibert/wechat-ilink
 
-Host-agnostic Tencent iLink protocol client used by Cindy's personal WeChat IM
+Host-agnostic Tencent iLink protocol client used by AIbert's personal WeChat IM
 connector.
 
 The package owns wire encoding, QR authorization, long polling, text sending,

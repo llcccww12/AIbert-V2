@@ -1,7 +1,7 @@
+import { aibertDevStateDir } from './state-dir.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { linkSync, lstatSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -46,7 +46,7 @@ const [packagePath, id] = process.argv.slice(2);
 if (!packagePath?.endsWith('.cindy') || !/^c[a-z0-9]{24}$/.test(id ?? '') || process.argv.length !== 4) {
   throw new Error('用法 node --import tsx scripts/aibert-dev/publish-plugin.mjs <已审批的.cindy 文件> <固定的 c + 24 位小写字母或数字 ID>');
 }
-const dir = process.env.AIBERTAI_PLUGIN_MARKET_DIR ?? join(tmpdir(), 'cindy-aibert-platform-dev', 'plugin-market');
+const dir = process.env.AIBERTAI_PLUGIN_MARKET_DIR ?? join(aibertDevStateDir(), 'plugin-market');
 if (!lstatSync(dir).isDirectory()) throw new Error('插件市场目录需要先由管理员创建');
 const info = lstatSync(packagePath);
 if (!info.isFile() || info.size <= 0 || info.size > PLUGIN_MEMBER_UPLOAD_MAX_ARCHIVE_BYTES) {

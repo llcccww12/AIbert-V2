@@ -90,7 +90,7 @@ export const CODEX_PACKAGE_PLATFORMS = Object.freeze([
 ]);
 
 function ghHeaders() {
-  const headers = { 'User-Agent': 'cindy-codex-package-update' };
+  const headers = { 'User-Agent': 'aibert-codex-package-update' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   return headers;
 }

@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Cindy Make · 卡片预览</title>
+    <title>AIbert Make · 卡片预览</title>
     <style>
       /* Standalone design artifact. Tokens follow docs/design-rules/DESIGN.md
-         §§2–5, 10, 11 and 14. This file does not connect to Cindy or run tools. */
+         §§2–5, 10, 11 and 14. This file does not connect to AIbert or run tools. */
       @font-face {
         font-family: Inter;
         font-style: normal;
@@ -682,7 +682,7 @@
   <body>
     <header class="preview-header">
       <div class="preview-name">
-        <span>Cindy Make</span><span class="separator">/</span
+        <span>AIbert Make</span><span class="separator">/</span
         ><span class="caption" data-copy="preview"></span>
       </div>
       <div class="theme-switch" role="group" id="theme-switch"></div>
@@ -711,9 +711,9 @@
           ><span class="select-chevron"></span
         ></label>
       </div>
-      <div class="context"><span class="command-bubble">/cindy-make</span></div>
+      <div class="context"><span class="command-bubble">/aibert-make</span></div>
       <div class="assistant-line">
-        <span id="assistant-icon"></span><span>Cindy</span>
+        <span id="assistant-icon"></span><span>AIbert</span>
       </div>
       <article
         class="make-card"
@@ -778,7 +778,7 @@
           checking: "正在检查…",
           waiting: "待检查",
           rowDescriptions: [
-            "可在这台电脑上构建对应平台的 Cindy。",
+            "可在这台电脑上构建对应平台的 AIbert。",
             "使用本机现有的 Git，无需重复下载。",
             "Git LFS 用于拉取源码中的大文件。",
             "已找到符合当前构建要求的 Node.js 和 pnpm。",
@@ -786,7 +786,7 @@
             "源码存放位置可写，上游仓库和依赖下载源可访问。",
           ],
           lfsMissing:
-            "暂未找到 Git LFS。决定自行构建后，Cindy 会准备所需版本。",
+            "暂未找到 Git LFS。决定自行构建后，AIbert 会准备所需版本。",
           lfsReady: "本机 Git LFS 可直接使用。",
           networkError:
             "依赖下载源连接超时。检查网络后可重新检查，也可以先查询上游。",
@@ -857,7 +857,7 @@
           checking: "正在檢查…",
           waiting: "待檢查",
           rowDescriptions: [
-            "可在這台電腦上建置對應平台的 Cindy。",
+            "可在這台電腦上建置對應平台的 AIbert。",
             "使用本機現有的 Git，無需重複下載。",
             "Git LFS 用於取得原始碼中的大型檔案。",
             "已找到符合目前建置要求的 Node.js 和 pnpm。",
@@ -865,7 +865,7 @@
             "原始碼存放位置可寫入，上游儲存庫和相依套件下載來源可存取。",
           ],
           lfsMissing:
-            "尚未找到 Git LFS。決定自行建置後，Cindy 會準備所需版本。",
+            "尚未找到 Git LFS。決定自行建置後，AIbert 會準備所需版本。",
           lfsReady: "本機 Git LFS 可直接使用。",
           networkError:
             "相依套件下載來源連線逾時。檢查網路後可重新檢查，也可以先查詢上游。",
@@ -942,7 +942,7 @@
           checking: "Checking…",
           waiting: "Pending",
           rowDescriptions: [
-            "This computer can build Cindy for its platform.",
+            "This computer can build AIbert for its platform.",
             "Use the Git already installed on this computer. No extra download is needed.",
             "Git LFS retrieves large files in the source repository.",
             "Compatible versions of Node.js and pnpm were found.",
@@ -950,7 +950,7 @@
             "The source location is writable. The upstream repository and dependency sources are reachable.",
           ],
           lfsMissing:
-            "Git LFS was not found. Cindy will prepare it if you decide to build your own version.",
+            "Git LFS was not found. AIbert will prepare it if you decide to build your own version.",
           lfsReady: "The installed Git LFS is ready to use.",
           networkError:
             "The dependency source timed out. Check your network and try again, or explore upstream first.",
@@ -1027,7 +1027,7 @@
           checking: "確認中…",
           waiting: "確認待ち",
           rowDescriptions: [
-            "この端末のプラットフォーム向けに Cindy をビルドできます。",
+            "この端末のプラットフォーム向けに AIbert をビルドできます。",
             "インストール済みの Git を利用します。再ダウンロードは不要です。",
             "Git LFS はソースリポジトリ内の大きなファイルを取得します。",
             "ビルド要件を満たす Node.js と pnpm が見つかりました。",
@@ -1035,7 +1035,7 @@
             "ソースの保存先に書き込み可能です。上流リポジトリと依存関係の配布元に接続できます。",
           ],
           lfsMissing:
-            "Git LFS が見つかりません。独自版のビルドを選択した後に Cindy が準備します。",
+            "Git LFS が見つかりません。独自版のビルドを選択した後に AIbert が準備します。",
           lfsReady: "インストール済みの Git LFS を利用できます。",
           networkError:
             "依存関係の配布元への接続がタイムアウトしました。ネットワークを確認して再試行するか、先に上流を検索できます。",
@@ -1110,7 +1110,7 @@
           checking: "확인 중…",
           waiting: "확인 대기",
           rowDescriptions: [
-            "이 기기의 플랫폼에 맞는 Cindy를 빌드할 수 있습니다.",
+            "이 기기의 플랫폼에 맞는 AIbert를 빌드할 수 있습니다.",
             "이미 설치된 Git을 사용합니다. 다시 다운로드할 필요가 없습니다.",
             "Git LFS는 소스 저장소의 대용량 파일을 가져옵니다.",
             "현재 빌드 요구 사항과 호환되는 Node.js와 pnpm을 찾았습니다.",
@@ -1118,7 +1118,7 @@
             "소스 저장 위치에 쓸 수 있습니다. 업스트림 저장소와 의존성 배포처에 연결할 수 있습니다.",
           ],
           lfsMissing:
-            "Git LFS를 찾지 못했습니다. 직접 빌드하기로 결정하면 Cindy가 필요한 버전을 준비합니다.",
+            "Git LFS를 찾지 못했습니다. 직접 빌드하기로 결정하면 AIbert가 필요한 버전을 준비합니다.",
           lfsReady: "설치된 Git LFS를 사용할 수 있습니다.",
           networkError:
             "의존성 배포처 연결 시간이 초과되었습니다. 네트워크를 확인하고 재시도하거나 업스트림을 먼저 검색할 수 있습니다.",
@@ -1195,7 +1195,7 @@
         expanded: true,
         checksExpanded: false,
         details: new Set(),
-        command: `/cindy-make ${copy["zh-CN"].sampleRequest}`,
+        command: `/aibert-make ${copy["zh-CN"].sampleRequest}`,
         searching: false,
         queryPreview: false,
       };
@@ -1231,7 +1231,7 @@
 
       function commandRequest() {
         return (
-          state.command.match(/^\/cindy-make(?:\s+([\s\S]*))?$/)?.[1]?.trim() ||
+          state.command.match(/^\/aibert-make(?:\s+([\s\S]*))?$/)?.[1]?.trim() ||
           ""
         );
       }
@@ -1346,7 +1346,7 @@
             : upstreamSummary();
         $("#make-card").dataset.expanded = String(state.expanded);
         $("#make-card").innerHTML = `
-          <header class="card-header"><div class="feature-icon">${icon("wrench", "icon-large")}</div><div class="card-heading"><div class="title-row"><h1 id="card-title">Cindy Make</h1><span class="device-tag">${c().local} · ${platformData[state.platform].name}</span></div><p class="card-description">${escapeHtml(description)}</p></div><button type="button" id="card-toggle" class="icon-button" data-action="collapse" aria-expanded="${state.expanded}" aria-controls="card-content" aria-label="${state.expanded ? c().collapse : c().expand}">${icon("chevron", "chevron")}</button></header>
+          <header class="card-header"><div class="feature-icon">${icon("wrench", "icon-large")}</div><div class="card-heading"><div class="title-row"><h1 id="card-title">AIbert Make</h1><span class="device-tag">${c().local} · ${platformData[state.platform].name}</span></div><p class="card-description">${escapeHtml(description)}</p></div><button type="button" id="card-toggle" class="icon-button" data-action="collapse" aria-expanded="${state.expanded}" aria-controls="card-content" aria-label="${state.expanded ? c().collapse : c().expand}">${icon("chevron", "chevron")}</button></header>
           <div id="card-content" class="collapse-grid ${state.expanded ? "is-open" : ""}" ${state.expanded ? "" : "inert"}><div class="collapse-inner"><div class="steps">
             <section class="step ${first ? "is-active" : "is-done"}"><div class="step-number">${first ? "1" : icon("check", "icon-small")}</div><div class="step-bottom"><div class="step-heading"><div><h2>${c().step1}</h2><p class="step-summary">${escapeHtml(summary())}</p></div><div class="step-controls"><span class="step-indicator">${first ? c().current : c().done}</span>${!first ? `<button type="button" class="icon-button" data-action="check-details" aria-expanded="${showChecks}" aria-controls="checks-content" aria-label="${c().back}" title="${c().back}">${icon("chevron", "icon-small chevron")}</button>` : ""}</div></div><div id="checks-content" class="collapse-grid ${showChecks ? "is-open" : ""}" ${showChecks ? "" : "inert"}><div class="collapse-inner"><div class="check-list">${checkRows()}</div></div></div>${showChecks || state.scenario !== "ready" ? `<div class="preparation-note">${icon("info", "icon-small")}<p>${escapeHtml(note())}</p></div>` : ""}</div></section>
             <section class="step second-step ${state.queryPreview ? "is-done" : !first ? "is-active" : ""}"><div class="step-number">${state.queryPreview ? icon("check", "icon-small") : state.searching ? spin() : "2"}</div><div><div class="step-heading"><div><h2>${c().step2}</h2><p class="step-summary">${first ? c().step2Pending : upstreamSummary()}</p></div><span class="step-indicator">${first ? c().pending : state.queryPreview ? c().done : c().current}</span></div>
@@ -1363,7 +1363,7 @@
       function renderChrome() {
         document.documentElement.lang = state.locale;
         document.documentElement.dataset.theme = state.theme;
-        document.title = `Cindy Make · ${c().preview}`;
+        document.title = `AIbert Make · ${c().preview}`;
         document
           .querySelectorAll("[data-copy]")
           .forEach((node) => (node.textContent = c()[node.dataset.copy]));
@@ -1550,7 +1550,7 @@
       });
       $("#locale").addEventListener("change", (event) => {
         state.locale = event.target.value;
-        state.command = `/cindy-make ${c().sampleRequest}`;
+        state.command = `/aibert-make ${c().sampleRequest}`;
         renderChrome();
         renderCard();
       });

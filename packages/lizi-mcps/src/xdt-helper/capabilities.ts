@@ -18,7 +18,7 @@
  */
 
 import { RICH_ANSWER_GUIDE } from '@aibert/maker-shared/rich-answer-guide';
-import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import { AIBERT_SOURCE_URL, BRAND_NAME } from '@aibert/maker-shared/branding';
 
 export interface CapabilityEntry {
   key: string;
@@ -46,15 +46,15 @@ export const CAPABILITIES: readonly CapabilityEntry[] = [
   },
   {
     key: 'about-aibert',
-    title: `${BRAND_NAME} 自身信息(产品身份 / 开源仓库 / 源码位置)`,
-    oneLiner: `${BRAND_NAME} 是什么、谁做的、开不开源、源码在哪、agent 跑在哪、版本号怎么查, 以及模型接入(官方服务 / 复用 Coding Plan / 自带 API key / 本地模型)与分区域官网下载定价。`,
+    title: `${BRAND_NAME} 自身信息(产品身份 / 源码位置)`,
+    oneLiner: `${BRAND_NAME} 是什么、源码在哪、agent 跑在哪、版本号怎么查, 以及模型接入(官方服务 / 复用 Coding Plan / 自带 API key / 本地模型)。`,
     detail: [
-      `【是什么】${BRAND_NAME} 是 XD Inc. 出品的开源 AI 助手(open-source AI assistant), 以桌面 / 移动客户端形态交付, 源码 https://github.com/makecindy/cindy (Apache-2.0)。官网分区域: 中国大陆 https://cindy.cn, 国际版 https://cindy.app —— 给下载 / 定价链接前先确认用户所在区域, 不要一律给国际版。`,
+      `【是什么】${BRAND_NAME} 是面向企业的 AI 助手，提供桌面和移动端。源码仓库为 ${AIBERT_SOURCE_URL}，访问权限由仓库所有者管理。下载、定价和服务入口以部署管理员提供的信息为准。`,
       `【身份归本条, 执行位置不归】问"你是谁 / 你是什么"以本条为准, 不要用训练数据猜, 也不要凭工作目录路径或工具名反推。但 ${BRAND_NAME} 只是编排方(管会话、工具、上下文与 memory; 底层 harness 是 Claude Code 或 Codex, 可中途切换且上下文连续), 不代表代码在哪执行: agent 进程与 workdir 可能在本机, 也可能在 SSH 远程工作区的远端主机(文件与进程都在远端), 或经设备互联隧道驱动的被控桌面端。问"你跑在哪 / 文件在哪台机器"时以当前会话实际工作区为准, 拿不准就说明, 不要断言。`,
-      `【源码范围】该仓库是客户端本体(desktop、mobile 及共享 packages 的 pnpm monorepo), 服务端不在其中也不开源。安装版不携带源码, agent 侧无法推断用户是否 clone 过、clone 在哪: 要读改源码就让用户给路径或用工程模式打开, 不要假设固定路径, 更不要因为工作目录里出现品牌名就断定当前目录是源码仓库。`,
-      `【查源码排障】帮助文档(get_capabilities scope=help)没写到、或要确认 ${BRAND_NAME} 某个入口或行为的实际实现时, 可以只读查看 GitHub 上与用户版本对应的源码: 每个发布版本都有 tag(如 v0.1.118-beta; 当前版本号用 check_app_update 的 currentVersion 取), 用 gh 或网页按 tag 读取, 不要拿最新 main 对照旧版本。回答时说明结论来自源码; 服务端行为不在仓库里, 查不到就直说。`,
+      `【源码范围】该客户端由桌面、移动及共享 packages 组成。当前部署启用的服务以部署说明为准。安装版不携带源码, agent 侧无法推断用户是否 clone 过、clone 在哪: 要读改源码就让用户给路径或用工程模式打开, 不要假设固定路径, 更不要因为工作目录里出现品牌名就断定当前目录是源码仓库。`,
+      `【查源码排障】帮助文档(get_capabilities scope=help)没写到、或要确认 ${BRAND_NAME} 某个入口或行为的实际实现时, 具备仓库访问权限时，可只读查看与部署版本对应的源码。先用 check_app_update 的 currentVersion 核对客户端版本，再读取对应提交或发布标签。回答时说明结论来自源码; 服务端行为不在仓库里, 查不到就直说。`,
       `【版本号不要猜】本条不含版本号。所有版本都显示在侧栏左下角账号卡片上; CN 版的"设置 → 关于"也有, 国际版该页不展示(只有更新开关与 agent 二进制版本), 别把用户支使过去空找。agent 自己要版本号就调 check_app_update 读 currentVersion。用 submit_github_issue 提反馈时客户端版本 / OS / 界面语言由系统自动附加, 不用 agent 填。`,
-      `【模型怎么来】登录官方 ${BRAND_NAME} 服务按量透明扣费、授权已付费的 Claude Code / Codex Coding Plan 继续用(不重复付费)、接自己的 API key, 或跑本地模型。价格见对应区域官网。`,
+      `【模型怎么来】登录官方 ${BRAND_NAME} 服务按量透明扣费、授权已付费的 Claude Code / Codex Coding Plan 继续用(不重复付费)、接自己的 API key, 或跑本地模型。价格和用量策略以部署管理员的说明为准。`,
     ].join(' '),
   },
   {
@@ -270,7 +270,7 @@ export const CAPABILITIES: readonly CapabilityEntry[] = [
   {
     key: 'feishu-integration',
     title: '飞书集成(基础接入)',
-    oneLiner: '飞书 / Lark 机器人(私聊与群聊使用 Cindy、任务完成通知);飞书数据读写由企业档 xd-feishu 插件经 ghost 网关提供。',
+    oneLiner: '飞书 / Lark 机器人(私聊与群聊使用 AIbert、任务完成通知);飞书数据读写由企业档 xd-feishu 插件经 ghost 网关提供。',
     detail: [
       `飞书已不是 ${BRAND_NAME} 的登录方式(用 ${BRAND_NAME} 账号登录)。机器人在 设置 →「IM 机器人」→「个人」→「飞书 / Lark 机器人」配置:填自建应用的 App ID / App Secret 绑定,再私聊机器人一次完成主人绑定;可开「任务完成通知」(窗口失焦时私聊推送)与上下线「消息通知」。群里 @ 机器人会开话题回复,读群上下文需在飞书开放平台额外开通群消息权限。`,
       '出站通道 aibert_feishu_bot:普通桌面任务里经其 list_tools / call_tool 调 send_message_to_user / send_file_to_user,发到机器人主人的私聊(用户明确要求「发飞书给我」时才用);飞书轮次内另有作用域钉在当前对话的 send_text / send_markdown / send_file / 表情 / get_chat / get_message / 置顶 / call_api 等直通工具。',
@@ -345,7 +345,7 @@ export const CAPABILITIES: readonly CapabilityEntry[] = [
   {
     key: 'im-channels',
     title: 'IM 机器人渠道',
-    oneLiner: '在 Slack、Telegram、X、个人微信、企业微信、飞书 / Lark、钉钉、Discord 里使用 Cindy;设置 →「IM 机器人」配置。',
+    oneLiner: '在 Slack、Telegram、X、个人微信、企业微信、飞书 / Lark、钉钉、Discord 里使用 AIbert;设置 →「IM 机器人」配置。',
     detail: [
       '设置 →「IM 机器人」分两区:「官方」由 AIbert 提供并维护(Slack、Telegram、X 等卡片),无需自建机器人或凭证,按引导连接;「个人」用用户自己的账号或机器人:个人微信(扫码)、企业微信智能机器人、飞书 / Lark 机器人、钉钉机器人、Discord 机器人、Telegram 机器人,每个渠道的凭证、Agent / 模型与权限设置独立保存。可见渠道可能随账号与构建不同,以设置页实际显示为准。',
       '在 IM 里直接发消息即进入对应任务;常用命令有 /new、/stop、/model、/permission、/settings、/ctr(接管桌面任务,见 mobile-takeover)、/exctr、/help,各渠道支持程度不同。',

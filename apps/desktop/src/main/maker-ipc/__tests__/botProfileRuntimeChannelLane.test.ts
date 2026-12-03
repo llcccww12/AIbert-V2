@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import path from 'node:path';
 import os from 'node:os';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -47,7 +48,7 @@ describe('IM channel lanes hydrate the full Bot profile', () => {
     await hydrateBotProfileRuntime(opts, {}, { persistSnapshot: false });
     const text = prompt(opts);
     expect(text).toContain('我是小满');
-    expect(text.includes('cannot post to a Cindy group or @mention')).toBe(privateChat);
+    expect(text.includes(`cannot post to a ${BRAND_NAME} group or @mention`)).toBe(privateChat);
     expect(text.includes('nothing was sent')).toBe(privateChat);
     expect(text.includes('paste in the target group')).toBe(privateChat);
   });
@@ -71,7 +72,7 @@ describe('IM channel lanes hydrate the full Bot profile', () => {
     expect(opts.makerMemoryEnabled).toBe(true);
     // Native project memory still resolves from the unchanged group working directory.
     expect(opts.makerMemoryScopeKey ?? await resolveMemoryScopeKey(opts.workingDir)).toBe(path.resolve('/projects/group'));
-    expect(prompt(opts)).toContain(JSON.stringify(path.resolve('/bots/bot/workspace', '.cindy', 'memory')));
+    expect(prompt(opts)).toContain(JSON.stringify(path.resolve('/bots/bot/workspace', '.aibert', 'memory')));
   });
 
   // Review P2 (#12128): a tools lane without a group project runs in its own dialogue workspace outside
@@ -93,7 +94,7 @@ describe('IM channel lanes hydrate the full Bot profile', () => {
     try {
       const group = path.join(root, 'group');
       const home = path.join(root, 'bot');
-      const personal = path.join(home, 'workspace', '.cindy', 'memory');
+      const personal = path.join(home, 'workspace', '.aibert', 'memory');
       await mkdir(group);
       await mkdir(personal, { recursive: true });
       const groupKey = await resolveMemoryScopeKey(group);
@@ -144,13 +145,13 @@ describe('IM channel lanes hydrate the full Bot profile', () => {
     const opts = { id: 'off', agentKind, workingDir: '/bots/bot/workspace', model: 'm' } as MakerSessionCreateOpts;
     await hydrateBotProfileRuntime(opts, deps, { persistSnapshot: false });
     expect(opts.makerMemoryEnabled).toBe(false);
-    expect(prompt(opts)).toContain('Memory is disabled for this Cindy task');
+    expect(prompt(opts)).toContain(`Memory is disabled for this ${BRAND_NAME} task`);
     expect(prompt(opts)).toContain('Do not read, search, save or maintain memories');
     expect(prompt(opts)).toContain('overrides the project');
     seed('canonical', null, { projectMode: true, memory: true });
     await hydrateBotProfileRuntime(opts, deps, { persistSnapshot: false });
     expect(opts.makerMemoryEnabled).toBe(true);
-    expect(prompt(opts)).not.toContain('Memory is disabled for this Cindy task');
+    expect(prompt(opts)).not.toContain(`Memory is disabled for this ${BRAND_NAME} task`);
   });
   // Unit: account names reach private chats without relabeling visitors or changing stored profiles.
   it.each(['canonical', 'thread', 'routine', 'channel'])('supplies the account name only to its own chat (%s)', async role => {

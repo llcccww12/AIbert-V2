@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 const artwork =
   'data:image/png;base64,' +
   (
-    await readFile(new URL('../../../../mobile/assets/bot-presets/aibert.png', import.meta.url))
+    await readFile(new URL('../../../resources/albert-companions/island-albert.png', import.meta.url))
   ).toString('base64');
 export default {
   name: 'project-settings',
@@ -751,7 +751,7 @@ export default {
       name: 'aibert.png',
       mimeType: 'image/png',
       buffer: await readFile(
-        new URL('../../../../mobile/assets/bot-presets/aibert.png', import.meta.url),
+        new URL('../../../resources/albert-companions/island-albert.png', import.meta.url),
       ),
     });
     await page.locator('img[src^="data:image/png"]').first().waitFor();

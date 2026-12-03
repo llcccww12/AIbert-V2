@@ -29,17 +29,17 @@ test('Host reports its configured name or a relay-safe hostname fallback', t => 
 
   process.env.CINDY_HOST_DEVICE_NAME = '  ';
   const hostname = t.mock.method(os, 'hostname', () => 'fixture.local');
-  assert.equal(readHostDeviceName(), 'fixture.local · Cindy Host');
+  assert.equal(readHostDeviceName(), 'fixture.local · AIbert Host');
 
-  const fittingPrefix = 'x'.repeat(51);
+  const fittingPrefix = 'x'.repeat(50);
   hostname.mock.mockImplementation(() => fittingPrefix + 'y');
-  assert.equal(readHostDeviceName(), `${fittingPrefix} · Cindy Host`);
+  assert.equal(readHostDeviceName(), `${fittingPrefix} · AIbert Host`);
 
   hostname.mock.mockImplementation(() => '');
-  assert.equal(readHostDeviceName(), 'Unknown Device · Cindy Host');
+  assert.equal(readHostDeviceName(), 'Unknown Device · AIbert Host');
 
   hostname.mock.mockImplementation(() => '  lab\u0001-💡  ');
-  assert.equal(readHostDeviceName(), 'lab-💡 · Cindy Host');
+  assert.equal(readHostDeviceName(), 'lab-💡 · AIbert Host');
 });
 
 

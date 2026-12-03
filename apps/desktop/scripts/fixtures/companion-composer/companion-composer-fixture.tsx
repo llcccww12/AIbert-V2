@@ -14,7 +14,7 @@ import { getDraft } from '../../../src/renderer/lib/composerDraftStore';
 import { PluginUiProvider } from '../../../src/renderer/plugin-runtime/PluginUiContributions';
 import type { InstalledGhost } from '../../../src/shared/ghost';
 import { pluginUiInterestKey, type PluginUiInterest, type PluginUiControlItem } from '../../../src/shared/pluginUi';
-import fixturePhoto from '../../../src/renderer/assets/bot-presets/aibert.png';
+import fixturePhoto from '../../../resources/albert-companions/island-albert.png';
 import {
   __testing as promptRecommendations,
   beginPromptRecommendationPrediction,

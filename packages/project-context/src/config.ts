@@ -1,15 +1,14 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import type { ConfigFile } from './types.js';
 
-export const CONTEXT_DIR = '.cindy/project-knowledge';
-/**
- * 品牌迁移前的旧目录约定（2026-07-20 起硬切为 `.cindy/`）。只在命令入口做一次性
- * 搬迁（rename），除此之外代码不再识别 `.xdmaker` 路径。
- */
-export const LEGACY_CONTEXT_ROOT = '.xdmaker';
-export const CONTEXT_ROOT = '.cindy';
+const PROJECT_KNOWLEDGE_DIR = 'project-knowledge';
+export const CONTEXT_ROOT = '.aibert';
+// Compatibility with project knowledge created by older releases.
+export const LEGACY_CONTEXT_ROOTS = ['.cindy', '.xdmaker'] as const;
+export const CONTEXT_DIR = `${CONTEXT_ROOT}/${PROJECT_KNOWLEDGE_DIR}`;
 export const CONFIG_FILENAME = 'config.yaml';
 export const MANIFEST_FILENAME = 'manifest.yaml';
 export const MODULES_SUBDIR = 'modules';
@@ -46,8 +45,7 @@ export interface ResolvedPaths {
   tocPath: string;
 }
 
-export function resolvePaths(repoRoot: string): ResolvedPaths {
-  const contextDir = path.join(repoRoot, CONTEXT_DIR);
+function resolvePaths(repoRoot: string, contextDir: string): ResolvedPaths {
   return {
     repoRoot,
     contextDir,
@@ -60,56 +58,86 @@ export function resolvePaths(repoRoot: string): ResolvedPaths {
   };
 }
 
-/**
- * 一次性把旧 `.xdmaker/` 目录搬迁为 `.cindy/`（幂等，失败静默——调用方随后会按
- * `.cindy` 缺失的语义正常报错/初始化）。`.cindy` 已存在时逐个搬缺失的子项，
- * 搬空后删掉旧空壳；非空说明两边都有同名子项，保留旧目录让用户自行处置。
- */
-export function migrateLegacyContextRoot(repoRoot: string): void {
-  const oldRoot = path.join(repoRoot, LEGACY_CONTEXT_ROOT);
-  const newRoot = path.join(repoRoot, CONTEXT_ROOT);
-  try {
-    if (!fs.existsSync(oldRoot) || !fs.statSync(oldRoot).isDirectory()) return;
-    if (!fs.existsSync(newRoot)) {
-      fs.renameSync(oldRoot, newRoot);
-      return;
-    }
-    mergeDirSync(oldRoot, newRoot);
-  } catch (err) {
-    const newPk = path.join(newRoot, 'project-knowledge');
-    const oldPk = path.join(oldRoot, 'project-knowledge');
-    if (!fs.existsSync(newPk) && fs.existsSync(oldPk)) {
-      throw new Error(
-        `Failed to migrate ${LEGACY_CONTEXT_ROOT} → ${CONTEXT_ROOT}: ${err instanceof Error ? err.message : String(err)}. ` +
-          `Please rename "${oldRoot}" to "${newRoot}" manually.`,
-      );
-    }
-    return;
+/** Legacy knowledge remains readable until a command opens it for writing. */
+export function getContextPaths(repoRoot: string, mode: 'read' | 'write'): ResolvedPaths {
+  const currentDir = path.join(repoRoot, CONTEXT_DIR);
+  const candidates = [CONTEXT_ROOT, ...LEGACY_CONTEXT_ROOTS]
+    .map((root) => existingKnowledgeDir(repoRoot, root))
+    .filter((dir) => dir !== undefined);
+
+  if (candidates.length > 1) {
+    const dirs = candidates.map((dir) => path.relative(repoRoot, dir)).join(', ');
+    throw new Error(
+      `Project knowledge conflict: ${dirs}. Reconcile these directories into ${CONTEXT_DIR} before retrying.`,
+    );
   }
-  if (fs.existsSync(oldRoot)) {
-    const leftover = fs.readdirSync(oldRoot);
-    if (leftover.length === 0) {
-      fs.rmdirSync(oldRoot);
-    } else {
-      throw new Error(
-        `Migration incomplete: ${LEGACY_CONTEXT_ROOT} still contains conflicting entries (${leftover.join(', ')}). ` +
-          `Please merge "${oldRoot}" into "${newRoot}" manually, then remove "${oldRoot}".`,
-      );
+
+  const source = candidates[0];
+  if (mode === 'read') return resolvePaths(repoRoot, source ?? currentDir);
+
+  const paths = resolvePaths(repoRoot, currentDir);
+  if (source && source !== currentDir) {
+    if (fs.lstatSync(path.join(source, LOCK_FILENAME), { throwIfNoEntry: false })) {
+      throw new Error(`Project knowledge is locked at ${path.relative(repoRoot, source)}. Try migrating again after the current write finishes.`);
     }
+    fs.mkdirSync(path.dirname(paths.contextDir), { recursive: true });
+    try {
+      fs.renameSync(source, paths.contextDir);
+    } catch (error) {
+      const movedConcurrently =
+        (error as NodeJS.ErrnoException).code === 'ENOENT' &&
+        !fs.lstatSync(source, { throwIfNoEntry: false }) &&
+        fs.lstatSync(paths.contextDir, { throwIfNoEntry: false })?.isDirectory();
+      if (!movedConcurrently) {
+        throw new Error(
+          `Could not move project knowledge from ${path.relative(repoRoot, source)} to ${CONTEXT_DIR}: ${(error as Error).message}`,
+          { cause: error },
+        );
+      }
+    }
+  }
+  return paths;
+}
+
+export function repairLegacyTocPaths(paths: ResolvedPaths): void {
+  if (fs.lstatSync(paths.tocPath, { throwIfNoEntry: false })?.isFile()) {
+    const original = fs.readFileSync(paths.tocPath, 'utf8');
+    const updated = LEGACY_CONTEXT_ROOTS.reduce(
+      (toc, root) => toc.replaceAll(`\`${root}/${PROJECT_KNOWLEDGE_DIR}/`, `\`${CONTEXT_DIR}/`),
+      original,
+    );
+    if (updated !== original) writeContextToc(paths.tocPath, updated);
   }
 }
 
-function mergeDirSync(src: string, dst: string): void {
-  for (const entry of fs.readdirSync(src)) {
-    const from = path.join(src, entry);
-    const to = path.join(dst, entry);
-    if (!fs.existsSync(to)) {
-      fs.renameSync(from, to);
-    } else if (fs.statSync(from).isDirectory() && fs.statSync(to).isDirectory()) {
-      mergeDirSync(from, to);
+function existingKnowledgeDir(repoRoot: string, rootName: string): string | undefined {
+  const root = path.join(repoRoot, rootName);
+  const rootStat = fs.lstatSync(root, { throwIfNoEntry: false });
+  if (!rootStat) return;
+  const dir = path.join(root, PROJECT_KNOWLEDGE_DIR);
+  if (!rootStat.isDirectory()) {
+    if (rootName === CONTEXT_ROOT || (rootStat.isSymbolicLink() && fs.existsSync(dir))) {
+      throw new Error(`Project knowledge requires a real directory at ${rootName}.`);
     }
+    return;
   }
-  if (fs.readdirSync(src).length === 0) fs.rmdirSync(src);
+  const dirStat = fs.lstatSync(dir, { throwIfNoEntry: false });
+  if (!dirStat) return;
+  if (!dirStat.isDirectory()) {
+    throw new Error(`Project knowledge requires a real directory at ${path.relative(repoRoot, dir)}.`);
+  }
+  return dir;
+}
+
+export function writeContextToc(tocPath: string, body: string): void {
+  fs.mkdirSync(path.dirname(tocPath), { recursive: true });
+  const temporary = `${tocPath}.${randomUUID()}.tmp`;
+  try {
+    fs.writeFileSync(temporary, body, { encoding: 'utf8', flag: 'wx' });
+    fs.renameSync(temporary, tocPath);
+  } finally {
+    fs.rmSync(temporary, { force: true });
+  }
 }
 
 export function loadConfig(configPath: string): ConfigFile {
@@ -140,7 +168,7 @@ export function mergeConfig(partial: Partial<ConfigFile>): ConfigFile {
 
 export function writeDefaultConfigIfMissing(configPath: string): boolean {
   if (fs.existsSync(configPath)) return false;
-  const sample = `# project-context configuration. See the @cindy/project-context README for the full schema.
+  const sample = `# project-context configuration. See the project-context README for the full schema.
 #
 # module_roots: optional. Defaults to package-manager auto-discovery
 #   (pnpm-workspace.yaml / package.json workspaces).

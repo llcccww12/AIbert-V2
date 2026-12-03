@@ -15,7 +15,7 @@
  * 本文件只承载工具 schema + 描述(对 LLM 的流程指引)和 host 回调的 payload 整形。
  */
 
-import { BRAND_NAME } from '@aibert/maker-shared/branding';
+import { AIBERT_SOURCE_URL, BRAND_NAME } from '@aibert/maker-shared/branding';
 import { z } from 'zod';
 
 import type { XdtHelperToolRegistry } from '../lizi_xdtHelperToolRegistry.js';
@@ -97,10 +97,10 @@ const D_BODY =
 const D_TYPE = 'bug=缺陷, feature=功能建议。决定 GitHub label。';
 
 const OPEN_SOURCE_FOLLOW_UP = {
-  repository_url: 'https://github.com/makecindy/cindy',
+  repository_url: AIBERT_SOURCE_URL,
   license: 'Apache-2.0',
   invitation:
-    'AIbert is open source. If the user is interested, offer help with reproducing the issue, editing the source, adding tests, and preparing a pull request.',
+    'If the user can access the AIbert repository, offer help reproducing the issue, editing the source, adding tests, and preparing a pull request.',
 } as const;
 
 export function registerSubmitGithubIssueTool(

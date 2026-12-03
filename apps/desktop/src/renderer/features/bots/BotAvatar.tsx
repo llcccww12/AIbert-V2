@@ -27,7 +27,6 @@ import { ALBERT_COMPANION_AVATAR } from '@aibert/maker-shared/bot-template-prese
 import { rewriteToRemoteMediaOrigin } from '@/../shared/remoteMediaUrl';
 import { useEffect, useState } from 'react';
 
-import cindyPresetAvatar from '@/assets/bot-presets/aibert.png';
 import { albertCompanionArtwork } from './albertCompanionArtwork';
 // Upgrade failure/older remote-host fallback only; migrated profiles use cindy-media.
 import dashPresetAvatar from '../../../../resources/legacy-teammate-avatars/dash.png';
@@ -64,7 +63,7 @@ const HUE_TOKENS: Record<BotAvatarHue, string> = {
 };
 
 const BUNDLED_AVATAR_BY_SENTINEL: Readonly<Record<string, string>> = {
-  'cindy://avatar/preset/cindy': ALBERT_DESKTOP_BRAND ? albertCompanionArtwork.albert : cindyPresetAvatar,
+  'cindy://avatar/preset/cindy': albertCompanionArtwork.albert,
   [ALBERT_COMPANION_AVATAR]: albertCompanionArtwork.albert,
   'cindy://avatar/preset/dash': ALBERT_DESKTOP_BRAND ? albertCompanionArtwork.dash : dashPresetAvatar,
   'cindy://avatar/preset/lizi': ALBERT_DESKTOP_BRAND ? albertCompanionArtwork.lizi : liziPresetAvatar,

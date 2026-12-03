@@ -2,15 +2,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export function printHelp(log = console.log) {
-  log('\n  Cindy 客户端仓常用指令（按场景分组，说明在上、指令在下，可直接复制）');
+  log('\n  AIbert 客户端仓常用指令（按场景分组，说明在上、指令在下，可直接复制）');
 
   log('\n  桌面端启动:');
-  log('    # 推荐：先清理已有 Cindy dev 进程，再启动远程 API 模式');
-  log('    # Cindy（Global，默认），读取仓内 config/endpoint.global.json');
+  log('    # 推荐：先清理已有 AIbert 开发进程，再启动远程 API 模式');
+  log('    # AIbert（Global，默认），读取仓内 config/endpoint.global.json');
   log('    pnpm restart:desktop:remote');
   log('    # 中国大陆版，读取仓内 config/endpoint.json');
   log('    pnpm restart:desktop:remote --region=cn');
-  log('    # Cindy，读取 Global 线上 CDN 端点清单');
+  log('    # 共享端点清单模式下使用部署方提供的清单');
+  log('    pnpm restart:desktop:remote --endpoints-file=/path/to/endpoint.json');
+  log('    # 读取部署方配置的 Global CDN 清单');
   log('    pnpm restart:desktop:remote --endpoints-cdn');
   log('    # 共享正式版登录态/数据（旧行为；默认已是固定的 dev 独立沙箱）');
   log('    pnpm restart:desktop:remote -- --shared');
@@ -43,10 +45,10 @@ export function printHelp(log = console.log) {
   log('    pnpm update:codex-package 0.145.0');
   log('    pnpm update:ripgrep 15.1.0');
   log('    pnpm update:pi 0.83.0');
-  log('    # 发布到 CDN 不在本仓：见同级 cindy-binary-release 工程（pnpm release:<kind>）');
+  log('    # 运行时制品由部署方发布到自己的 CDN');
 
   log('\n  Mobile 本地开发:');
-  log('    # Cindy（Global，默认）：生成 iOS 工程、打开 Xcode 并启动 Metro');
+  log('    # AIbert（Global，默认）：生成 iOS 工程、打开 Xcode 并启动 Metro');
   log('    pnpm mobile:xcode');
   log('    # 中国大陆版：生成 iOS 工程、打开 Xcode 并启动 Metro');
   log('    pnpm mobile:xcode --region=cn');
@@ -57,7 +59,7 @@ export function printHelp(log = console.log) {
   log('    pnpm mobile:sim:start');
   log('    # 中国大陆版模拟器：先 rebuild 安装，再 start 启动 Metro');
   log('    pnpm mobile:sim:rebuild -- --region=cn');
-  log('    # Windows 一键复用/启动 cindy-api36、配置 adb reverse，并启动中国大陆版 Metro');
+  log('    # Windows 一键复用/启动已配置的 Android 模拟器、配置 adb reverse，并启动中国大陆版 Metro');
   log('    pnpm mobile:sim:start:cn');
   log('    # 等价的显式区域写法；--no-emulator 可只启动 Metro');
   log('    pnpm mobile:sim:start -- --region=cn');

@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description = s.summary
   s.license = { :type => 'Apache-2.0' }
   s.author = 'Cindy'
-  s.homepage = 'https://github.com/makecindy/cindy'
+  s.homepage = 'https://github.com/llcccww12/AIbert-V2'
   s.platforms = { :ios => '16.4' }
   s.swift_version = '5.9'
   s.source = { git: s.homepage }

@@ -1,6 +1,6 @@
-# Cindy Desktop
+# AIbert Desktop
 
-Electron + React + TypeScript desktop client for Cindy.
+Electron + React + TypeScript desktop client for AIbert.
 
 ## Development
 

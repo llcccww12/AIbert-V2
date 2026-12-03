@@ -62,7 +62,7 @@
 
 首次使用先运行 `pnpm preview:host login`（Google），或 `pnpm preview:host login --method=apple`。
 登录完成后启动服务；已启动时先停止再启动。测试登录态经系统凭证加密保存到独立目录，
-不复制正式 Cindy 的账号文件。预览目录固定为平台 appData 下的 `CindyHostPreview/pr-9246`，
+不复制正式 AIbert 的账号文件。预览目录固定为平台 appData 下的 `CindyHostPreview/pr-9246`，
 启动器不继承正式目录标记或外部指定的 owner。
 
 本机 macOS + Chrome 已完成真实验证：登录、首次创建数据库、获取账号模型连接、
@@ -143,7 +143,7 @@ pnpm preview:host
 | 后台重启与重新配对 | 留下未发送草稿；停止测试 Host，再运行 `pnpm preview:host`，在新页面完成配对后回到旧页 | 旧页恢复历史和真实状态，草稿保留，不必刷新旧页 |
 
 实际验收环境：macOS、Chrome、独立预览 profile、真实模型。网页使用当前源码构建，
-没有停止正式 Cindy、复制正式账号数据或改变普通桌面启动配置。
+没有停止正式 AIbert、复制正式账号数据或改变普通桌面启动配置。
 
 - 新建任务并得到真实模型回复通过；重启后原任务的持久消息仍为一条提问、一条回复。
 - 仅中断测试页的事件连接，让真实后台继续完成回复，再撤销故障：自动补收 **15 条事件**，

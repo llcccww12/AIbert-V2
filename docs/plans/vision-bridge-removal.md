@@ -6,7 +6,7 @@
 
 ## 1. 目标与交付边界
 
-完整移除 Cindy 自带的视觉桥：不再替其他模型读图，不再配置主／备用读图后端，不再由代理、消息发送或插件结果触发额外读图请求。
+完整移除 AIbert 自带的视觉桥：不再替其他模型读图，不再配置主／备用读图后端，不再由代理、消息发送或插件结果触发额外读图请求。
 这不是隐藏设置、默认关闭，也不是把同一功能改名、改成订阅调用或搬到后台继续运行。
 
 移除完成后：
@@ -30,7 +30,7 @@
 | 普通发送与插话 | `packages/maker-core/src/session.ts` 删除 `bridgedVisionMessage` 及 `send`、`steer` 调用；`maker.ts`、`agents/base-agent.ts`、`types/vision-bridge.ts`、`types/index.ts` 删除专属参数、字段、类型和导出。完整反查引用，不留下未使用 hook。 |
 | 代理层 | 删除 `packages/anthropic-compat-proxy/src/vision-bridge-transform.ts` 及专属测试、导出；解除 `main/maker-host/anthropicCompatProxyHostCore.ts`、`codex-proxy-host.ts` 的视觉转换挂载。通用 transform、Responses／Messages 协议转换和原生图片转换保留。 |
 | 专属路由 | 在 `main/maker-host/provider-route.ts` 删除 `resolveVisionBackendRoute` 及仅为它存在的 reader、类型、辅助函数；逐项确认无其他消费者。禁止删除正常会话的供应商路由、账号解析和共用协议判据。 |
-| Pi | 删除 `agents/pi/aibert-bridge-source.ts` 中 Cindy 注入的 `vision`、`vision-locate` 工具及专属请求、提示、解析、超时辅助；删除 `CINDY_PI_VISION_BRIDGE`、`resolvePiVisionBridgeEnv` 的注入链，覆盖 `agents/pi/index.ts`、`base-agent.ts`、Desktop `pi-host.ts`。保留整个通用 Cindy bridge 和 Pi 原生工具／用户扩展。 |
+| Pi | 删除 `agents/pi/aibert-bridge-source.ts` 中 AIbert 注入的 `vision`、`vision-locate` 工具及专属请求、提示、解析、超时辅助；删除 `CINDY_PI_VISION_BRIDGE`、`resolvePiVisionBridgeEnv` 的注入链，覆盖 `agents/pi/index.ts`、`base-agent.ts`、Desktop `pi-host.ts`。保留整个通用 AIbert bridge 和 Pi 原生工具／用户扩展。 |
 | 插件结果增强 | `main/mcp-integrations/ghost.ts` 删除 `buildToolResultImageDescriptions`、专属图片扫描／预算／告警，以及 `describeToolResultImage`、`onToolResultImagesFailed` 注入；`mcp-providers.ts` 删除转接字段。保留原始插件返回体、媒体确权、入库、权限检查及图片卡展示。 |
 | Node Host | 删除 `apps/host/src/agent/vision-bridge.ts` 及专属测试；在 `agent/runtime.ts` 和 `main.ts` 删除构建、activate、hook、Pi env、返回对象和关闭步骤。Desktop 与 Host 必须同轮完成。 |
 | 设置与选择器 | 删除 `VisionBridgeSection.tsx`、其 `.settings-search.ts`、专属渲染测试、`shared/visionBridgeSettings.ts`；清理 `SettingsView.tsx`、`PersonalizationSettings.settings-search.ts` 和相关 mock。`ModelSelector.tsx` 仅移除专属 `vision-bridge-local-proxy` 原因值，不改通用模型选择行为。 |
@@ -101,7 +101,7 @@
 | 非视觉模型发图 | 不调用主／备用读图服务，不生成伪描述；原有输入限制／上游失败明确记录，不能假定必须识图成功。 |
 | 取消与插话竞态 | 取消后不迟发；授权等待后旧 turn 的插话不能进入新 turn；不影响其他任务。 |
 | 插件图片结果 | 原始结果与图片卡保留，不自动补描述，不重复卡片；媒体授权和确权测试仍通过。 |
-| Pi | Cindy 专属两个工具不再注册、视觉凭据 env 不再注入；原生图片、其他 Cindy 工具和用户扩展仍可用。 |
+| Pi | AIbert 专属两个工具不再注册、视觉凭据 env 不再注入；原生图片、其他 AIbert 工具和用户扩展仍可用。 |
 | Desktop／Host | 启动与退出无缺失 import／残留控制器；两端均无视觉转换，不出现只删 Desktop 的差异。 |
 | 设置／Agent／Web 预览 | 不再提供入口、搜索项、可写配置或失效占位；通用设置与模型选择可用。 |
 | 升级／历史 | 带旧视觉桥配置可启动，既不读取其后端设置也不发额外代读请求；原生看图仍可用。旧消息和插件结果可打开；已有账号不要求重登或重配。 |

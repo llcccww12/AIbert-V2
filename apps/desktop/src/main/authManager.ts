@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { isDefinitiveRefreshError } from './authRefreshError.js';
 import { mapMembershipToAuthUser, type User, type CurrentUser } from '../shared/authUser.js';
 import { HOST_NOT_STARTED, readHostUnavailableReason, type HostUnavailable } from '../shared/hostStartFailure.js';
@@ -4620,7 +4621,7 @@ export function peekCommittedAuthIdentity(): CommittedAuthIdentity | null {
 
 /**
  * Public issue attribution may only use the raw auth membership display name.
- * UI fallbacks (`email` / "Cindy") are intentionally excluded for privacy.
+ * UI fallbacks (`email` / product name) are intentionally excluded for privacy.
  */
 export function getCurrentMembershipDisplayName(): string | undefined {
   const displayName = currentUser?.membershipDisplayName.trim();
@@ -4664,7 +4665,7 @@ function accountSummaryFromMetadata(
 ): DesktopSavedAccount {
   return {
     accountKey,
-    displayName: metadata.displayName || metadata.email || 'Cindy',
+    displayName: metadata.displayName || metadata.email || BRAND_NAME,
     email: metadata.email,
     avatarUrl: metadata.avatarUrl,
     kind: metadata.kind,

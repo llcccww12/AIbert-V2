@@ -28,6 +28,11 @@ describe('mobile env', () => {
     }
     expect(resolveMobileWechatConfig('global', env)).toEqual({ appId: '', universalLink: '' });
     expect(resolveMobileWechatConfig('cn', {})).toEqual({ appId: '', universalLink: '' });
+    expect(resolveMobileWechatConfig('cn', {
+      ...env,
+      EXPO_PUBLIC_AIBERT_WECHAT_APP_ID: 'private-wechat',
+      EXPO_PUBLIC_AIBERT_WECHAT_UNIVERSAL_LINK: 'https://private.example.invalid/wechat/',
+    })).toEqual({ appId: 'private-wechat', universalLink: 'https://private.example.invalid/wechat/' });
   });
   it('resolves the device-link relay base URL(显式值优先,否则回落 env/dev 默认)', () => {
     expect(resolveDeviceLinkApiBaseUrl(undefined)).toBe(DEFAULT_DEVICE_LINK_API_BASE_URL);
@@ -38,6 +43,10 @@ describe('mobile env', () => {
 
   it('uses region defaults and rejects malformed explicit auth-server URLs', () => {
     expect(getMobileConfigIssues({})).toEqual([]);
+    expect(getMobileConfigIssues({
+      EXPO_PUBLIC_AIBERT_AUTH_BASE_URL: 'ftp://auth.example.invalid',
+      EXPO_PUBLIC_CINDY_AUTH_BASE_URL: 'https://legacy.example.invalid',
+    }).map((issue) => issue.key)).toEqual(['EXPO_PUBLIC_AIBERT_AUTH_BASE_URL']);
     expect(
       getMobileConfigIssues({
         EXPO_PUBLIC_CINDY_AUTH_BASE_URL: 'ftp://auth.example.com',

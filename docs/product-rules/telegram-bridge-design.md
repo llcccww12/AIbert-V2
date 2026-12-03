@@ -110,7 +110,7 @@ type TelegramRoundIdentity = {
 | 个人 bot 群内正确 `@`、回复 bot 或有效命令     | 一群（及 topic）共享 per-chat lane                                                 |                                  是 | 群轮次沿用个人 bot 的低权限/强制确认策略；不因统一内核改成 owner bypass    | 过程消息与终稿发回原群/原 reply 位置              |
 | 个人 bot 群友/陌生人普通发言（`mention` 模式） | 写入共享群窗口，不取得 owner 身份                                                  |                                  否 | 仅作同群上下文；不能借 owner 轮次访问其它群或私聊                          | 无主动回复                                        |
 | 个人 bot 群 `always` 的 ambient 消息           | 同一群 lane，`ambient=true`                                                        |                    是（若正文有效） | 同上                                                                       | 不 typing、不打过程表情；模型可用 `NO_REPLY` 静默 |
-| 官方 bot 私聊，已绑定 principal                | `telegram:<principalId>`                                                           |                                  是 | 路由到该 principal 当前 `bindingId` 的 Cindy 桌面；使用官方既有权限口径    | 由绑定桌面驱动过程、交互和终稿                    |
+| 官方 bot 私聊，已绑定 principal                | `telegram:<principalId>`                                                           |                                  是 | 路由到该 principal 当前 `bindingId` 的 AIbert 桌面；使用官方既有权限口径    | 由绑定桌面驱动过程、交互和终稿                    |
 | 官方 bot 私聊，未绑定 principal                | 无有效 binding                                                                     |                                  否 | 不创建任务、不猜测其他人的桌面                                             | 限频关联/绑定提示                                 |
 | 官方 bot 群内，已绑定 principal 正确 `@`       | 主群 `telegram:group:…:<principal>`；topic `telegram:topic:…:<thread>:<principal>` |                                  是 | 只进入发言者自己的 binding；不把被 @ 的其他群友当主人                      | 回到该群；relay 的其他副本不等于该轮的回答        |
 | 官方 bot 群内，未绑定发言者 `@`                | 无有效 binding                                                                     |                                  否 | 不创建任务，不替未绑定用户执行                                             | 限频关联提示；不得把提示当作任务结果              |
@@ -122,7 +122,7 @@ type TelegramRoundIdentity = {
 ### 3.1 “官方 bot 关联任何被 @ 的人”具体含义
 
 官方 bot 的 `principalId` 是**发言人的 Telegram user ID**。`@Cindy` 不是把消息发送给
-被 @ 的任意群友，而是把这条触发路由到发言人自己绑定的 Cindy 桌面。群中其他已登记桌面
+被 @ 的任意群友，而是把这条触发路由到发言人自己绑定的 AIbert 桌面。群中其他已登记桌面
 可能收到 relay 上下文，但它们不是这条任务的 owner，也不能借 relay 结果回写回答。
 
 个人 bot 则是用户自持 token 的低权限入口；群里多人共用一条 per-chat lane 的既有行为
@@ -269,15 +269,15 @@ type BridgeIntent = {
 - 所有状态变更都检查 round identity。换绑、解绑、owner 变化和连接切换不能让旧回调写入
   新聊天。
 
-## 6. Cindy 的“过程载体 → 新鲜终稿 → 清理”算法
+## 6. AIbert 的“过程载体 → 新鲜终稿 → 清理”算法
 
 Hermes 的可借鉴点是同轮 draft 身份、草稿与持久消息的区分、终稿编辑失败后的立即补送、
 FloodWait/分段测试和 Rich 能力降级，不是逐字照搬它当前的终稿算法。对 2026-08-10 最新
 `upstream/main` 的复核显示：Hermes 对流式 Rich 消息优先用 `editMessageText + rich_message`
 原地定稿，只有最终编辑失败时才新发终稿，目的是避免清理竞态期间短暂出现两份答案。
 
-Cindy 这里仍选择“新鲜普通终稿先送达，旧过程载体后清理”，因为产品目标明确要求终稿不再
-被群 relay、迟到过程帧或旧载体更新替换。这是 Cindy 的一致性取舍，不应在实现说明里写成
+AIbert 这里仍选择“新鲜普通终稿先送达，旧过程载体后清理”，因为产品目标明确要求终稿不再
+被群 relay、迟到过程帧或旧载体更新替换。这是 AIbert 的一致性取舍，不应在实现说明里写成
 “Hermes 当前就是这样”。共享的原则仍是：同一轮只复用自己的过程载体；草稿不等于持久
 送达；终稿失败不长时间卡在等待；清理永远排在答案之后。
 
@@ -548,7 +548,7 @@ provider + accountId + bindingId/principalId + chatId + topicId + roundId + carr
 
 - 抽取并接入共享消息内核与 golden tests；
 - 先统一个人 bot 和官方 legacy 路径的终稿栅栏、迟到帧丢弃、清理非阻塞和状态可观测性；
-- 在个人 bot 上验证 Cindy 的“新终稿再清旧载体”，并复用 Hermes 已验证的失败补送、
+- 在个人 bot 上验证 AIbert 的“新终稿再清旧载体”，并复用 Hermes 已验证的失败补送、
   回执与能力降级经验；
 - 把 reaction、Rich、effect、custom emoji 作为可选能力，不支持时安全降级；
 - 保持官方/个人身份和群权限差异，不需要等待服务端 PR。
@@ -575,6 +575,6 @@ provider + accountId + bindingId/principalId + chatId + topicId + roundId + carr
 - Hermes 本地审计的 `telegram-rich-bot-api`、`messaging-response-design` skill、
   native draft patch，以及 2026-08-10 的最新 `upstream/main` Telegram adapter/tests：
   借鉴 draft 生命周期、最终编辑失败补送、分段、FloodWait、回执测试和 Rich Message
-  降级；Cindy 的“新终稿再清旧载体”是本项目自己的产品选择，没有把 Hermes 的当前实现
-  误写成 Cindy 已有能力或一模一样的算法。
+  降级；AIbert 的“新终稿再清旧载体”是本项目自己的产品选择，没有把 Hermes 的当前实现
+  误写成 AIbert 已有能力或一模一样的算法。
 - 能力差异台账：[`telegram-bot-parity.md`](telegram-bot-parity.md)。

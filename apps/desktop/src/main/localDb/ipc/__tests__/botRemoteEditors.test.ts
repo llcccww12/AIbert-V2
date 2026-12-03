@@ -134,7 +134,7 @@ describe('portable teammate editors', () => {
     const list = await f.resource('settings:bot-a/connections/skill');
     const detail = await f.resource(f.entries(list)[0].resourceId);
     expect(detail.actions![0].disabled).toBe(true);
-    expect(detail.blocks![0].fallbackMarkdown).toContain('Cindy');
+    expect(detail.blocks![0].fallbackMarkdown).toContain('AIbert');
     await expect(f.send(detail, { joined: false })).rejects.toThrow();
     expect(f.deps.update).not.toHaveBeenCalled();
   });
@@ -153,11 +153,11 @@ describe('portable teammate editors', () => {
     await f.deps.setSkillEnabled('bot-a', 'learned', false);
     const shelf = await f.resource('settings:bot-a/skills');
     expect(shelf.blocks!.map(block => block.id)).toEqual(['core', 'skills']);
-    expect(f.entries(shelf, 'core')).toMatchObject([{ resourceId: 'settings:bot-a/skills/_core', subtitle: { translations: { 'zh-CN': '所有伙伴共用 · 始终开启 · 随 Cindy 更新' } } }]);
+    expect(f.entries(shelf, 'core')).toMatchObject([{ resourceId: 'settings:bot-a/skills/_core', subtitle: { translations: { 'zh-CN': '所有伙伴共用 · 始终开启 · 随 AIbert 更新' } } }]);
     expect(f.entries(shelf, 'skills')).toMatchObject([{ resourceId: 'settings:bot-a/skills/learned', subtitle: { fallback: 'Off' } }]);
     const core = await f.resource('settings:bot-a/skills/_core');
     expect(core.actions ?? []).toEqual([]);
-    expect(core.blocks!.map(block => block.fallbackMarkdown)).toEqual([expect.stringContaining('了解与设置 Cindy'), '## teammate-guide']);
+    expect(core.blocks!.map(block => block.fallbackMarkdown)).toEqual([expect.stringContaining('了解与设置 AIbert'), '## teammate-guide']);
     // `_` never collides with a learned slug. The removed system Skills (`_routine`, `_follow`, `_todo`)
     // that older phones may still open answer NOT_FOUND.
     for (const id of ['_memory', '_todo', '_follow', '_routine']) {

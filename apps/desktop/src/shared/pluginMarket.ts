@@ -10,6 +10,11 @@ export type PluginMarketInstallState =
   | 'update-available'
   | 'conflict';
 
+export function isDepartmentPluginIconUrl(url: URL): boolean {
+  return url.pathname === '/api/public/v1/plugin-object' &&
+    url.searchParams.get('kind') === 'department-icon';
+}
+
 /** 市场项来源：服务端市场，或用户添加的 Git / 本地自定义市场。 */
 export type PluginMarketItemSource = 'server' | 'git-market' | 'local-market';
 

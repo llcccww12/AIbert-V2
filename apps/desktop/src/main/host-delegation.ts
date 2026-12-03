@@ -57,7 +57,7 @@ export function resolveHostDelegation(input: {
   try {
     token = fs.readFileSync(tokenPath, 'utf-8').trim();
   } catch {
-    throw new Error(`host delegation requires the profile API token at ${tokenPath}; run cindy-host once first`);
+    throw new Error(`host delegation requires the profile API token at ${tokenPath}; run aibert-host once first`);
   }
   if (!token) throw new Error('host delegation token is empty');
   const instanceId = input.env.CINDY_HOST_INSTANCE?.trim();

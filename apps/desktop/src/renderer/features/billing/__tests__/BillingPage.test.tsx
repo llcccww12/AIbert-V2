@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { act, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInstance } from 'i18next';
@@ -4063,26 +4064,42 @@ describe('BillingPage order history', () => {
     fireEvent.click(await screen.findByRole('button', { name: `billing.orders.${kind}.action` }));
   };
 
+  // Unit: private billing must still show the request details, with no upstream email action.
+  // The older public-footer coverage does not exercise this boundary. One paid order suffices.
+  it.runIf(ALBERT_DESKTOP_BRAND)('directs private billing requests to the deployment administrator', async () => {
+    const history = install([order()]);
+    const fixture = (await history()).records[0]!;
+    await act(async () => { render(<BillingPage />); });
+    expect(screen.queryByRole('link', { name: 'xd-billing@xd.com' })).toBeNull();
+    await openBillingRequest('refund');
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText('billing.settings.privateSupportHint')).toBeTruthy();
+    expect(within(dialog).getByText(fixture.sourceId)).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: 'billing.orders.refund.sendAction' })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'billing.actions.close' }));
+    expect(window.electronAPI.openExternal).not.toHaveBeenCalled();
+  });
+
   // 用户要求帮助入口位于内容末尾且能打开反馈邮件；原用例只覆盖纯文本。
   // 最小输入：无订单/一笔成功订单；unit/jsdom 验证真实页面，不启动邮件应用。
-  it.each([false, true])('opens feedback email from the page footer (has orders: %s)', async (hasOrders) => {
+  it.skipIf(ALBERT_DESKTOP_BRAND).each([false, true])('opens feedback email from the page footer (has orders: %s)', async (hasOrders) => {
     await i18n.changeLanguage('zh-CN');
     install(hasOrders ? [order()] : []);
 
     await act(async () => { render(<BillingPage />); });
 
-    const link = screen.getByRole('link', { name: 'feedback@cindy.app' });
-    expect(link.getAttribute('href')).toBe('mailto:feedback@cindy.app');
-    expect(link.parentElement?.textContent).toBe('遇到问题？可通过 feedback@cindy.app 寻求帮助。');
+    const link = screen.getByRole('link', { name: 'xd-billing@xd.com' });
+    expect(link.getAttribute('href')).toBe('mailto:xd-billing@xd.com');
+    expect(link.parentElement?.textContent).toBe('遇到问题？可通过 xd-billing@xd.com 寻求帮助。');
     if (hasOrders) {
       const lastOrder = screen.getAllByRole('listitem').at(-1)!;
       expect(lastOrder.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
     fireEvent.click(link);
-    await waitFor(() => expect(window.electronAPI.openExternal).toHaveBeenCalledWith('mailto:feedback@cindy.app'));
+    await waitFor(() => expect(window.electronAPI.openExternal).toHaveBeenCalledWith('mailto:xd-billing@xd.com'));
   });
 
-  it.each(['unsuccessful', 'rejected'])('keeps the feedback address available when the email app cannot open (%s)', async (failure) => {
+  it.skipIf(ALBERT_DESKTOP_BRAND).each(['unsuccessful', 'rejected'])('keeps the feedback address available when the email app cannot open (%s)', async (failure) => {
     install([]);
     if (failure === 'rejected') {
       vi.mocked(window.electronAPI.openExternal).mockRejectedValueOnce(new Error('mail app unavailable'));
@@ -4091,16 +4108,16 @@ describe('BillingPage order history', () => {
     }
     await act(async () => { render(<BillingPage />); });
 
-    fireEvent.click(screen.getByRole('link', { name: 'feedback@cindy.app' }));
+    fireEvent.click(screen.getByRole('link', { name: 'xd-billing@xd.com' }));
 
     await waitFor(() => expect(uiMocks.toastError).toHaveBeenCalledWith(
-      'billing.orders.invoice.sendFailed:{"email":"feedback@cindy.app"}',
+      'billing.orders.invoice.sendFailed:{"email":"xd-billing@xd.com"}',
     ));
   });
 
   // 用户确认的退款入口必须生成反馈邮箱草稿；原开票测试未覆盖该收件人和友好问题提示。
   // 最小输入：一笔成功充值，直接点击该行退款按钮；tier: unit/jsdom，无真实发信。
-  it('opens a refund draft for the feedback inbox with the friendly issue prompt', async () => {
+  it.skipIf(ALBERT_DESKTOP_BRAND)('opens a refund draft for the feedback inbox with the friendly issue prompt', async () => {
     await i18n.changeLanguage('zh-CN');
     const history = install([order()]);
     const fixture = (await history()).records[0]!;
@@ -4110,15 +4127,15 @@ describe('BillingPage order history', () => {
     await openBillingRequest('refund');
     const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText('alipay_refund_fixture')).toBeTruthy();
-    expect(within(dialog).getByRole('button', { name: 'feedback@cindy.app' })).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'xd-billing@xd.com' })).toBeTruthy();
     expect(within(dialog).queryByText('遇到的问题：请在邮件中简单描述您遇到的情况。')).toBeNull();
     expect(within(dialog).queryByText('billing.orders.invoice.fields.invoiceTitle')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'billing.orders.refund.sendAction' }));
 
     await waitFor(() => expect(window.electronAPI.openExternal).toHaveBeenCalledTimes(1));
     const mailto = new URL(vi.mocked(window.electronAPI.openExternal).mock.calls[0][0] as string);
-    expect(mailto.pathname).toBe('feedback@cindy.app');
-    expect(mailto.searchParams.get('subject')).toBe(`Cindy 退款申请 - ${fixture.sourceId}`);
+    expect(mailto.pathname).toBe('xd-billing@xd.com');
+    expect(mailto.searchParams.get('subject')).toBe(`AIbert 退款申请 - ${fixture.sourceId}`);
     const body = mailto.searchParams.get('body');
     expect(body).toContain(`订单号：${fixture.sourceId}`);
     expect(body).toContain('渠道交易号：alipay_refund_fixture');
@@ -4128,7 +4145,7 @@ describe('BillingPage order history', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
   });
 
-  it.each(Object.entries(billingLocales).map(([locale, resources], index) => ({
+  it.skipIf(ALBERT_DESKTOP_BRAND).each(Object.entries(billingLocales).map(([locale, resources], index) => ({
     locale, resources,
     provider: index % 3 === 0 ? 'alipay' : 'stripe',
     providerTransactionId: index % 3 === 0 ? '2026110522001400000000123456'
@@ -4149,16 +4166,16 @@ describe('BillingPage order history', () => {
       await openBillingRequest('refund');
       const dialog = await screen.findByRole('alertdialog');
       expect(within(dialog).getByText(providerTransactionId)).toBeTruthy();
-      fireEvent.click(within(dialog).getByRole('button', { name: 'feedback@cindy.app' }));
-      await waitFor(() => expect(uiMocks.clipboardWriteText).toHaveBeenCalledWith('feedback@cindy.app'));
+      fireEvent.click(within(dialog).getByRole('button', { name: 'xd-billing@xd.com' }));
+      await waitFor(() => expect(uiMocks.clipboardWriteText).toHaveBeenCalledWith('xd-billing@xd.com'));
       fireEvent.click(screen.getByRole('button', { name: 'billing.orders.refund.sendAction' }));
 
       await waitFor(() => expect(openExternal).toHaveBeenCalledTimes(2));
       const mailto = new URL(openExternal.mock.calls[0][0] as string);
       const gmail = new URL(openExternal.mock.calls[1][0] as string);
-      expect(mailto.pathname).toBe('feedback@cindy.app');
+      expect(mailto.pathname).toBe('xd-billing@xd.com');
       expect(gmail.origin + gmail.pathname).toBe('https://mail.google.com/mail/');
-      expect(gmail.searchParams.get('to')).toBe('feedback@cindy.app');
+      expect(gmail.searchParams.get('to')).toBe('xd-billing@xd.com');
       const body = mailto.searchParams.get('body')!;
       const { fields } = resources.billing.orders.invoice;
       expect(body.split('\n').find((line) => line.startsWith(fields.orderId))).toContain(fixture.sourceId);
@@ -4312,7 +4329,7 @@ describe('BillingPage order history', () => {
     expect(screen.getByText('billing.orders.states.completed')).toBeTruthy();
   });
 
-  it('opens a static invoice request prompt with the order details and support email', async () => {
+  it.skipIf(ALBERT_DESKTOP_BRAND)('opens a static invoice request prompt with the order details and support email', async () => {
     const fullOrderId = 'c2309a98-d776-4ad9-99b3-418951f13c7f';
     install([
       order({
@@ -4363,7 +4380,7 @@ describe('BillingPage order history', () => {
     expect(mailBody).toContain('Invoice title: ');
   });
 
-  it.each(Object.entries(invoiceLocales).flatMap(([locale, resources]) => [
+  it.skipIf(ALBERT_DESKTOP_BRAND).each(Object.entries(invoiceLocales).flatMap(([locale, resources]) => [
     { provider: 'alipay', sourceType: 'CREDIT_TOPUP', providerTransactionId: '2026110522001400000000123456' },
     { provider: 'alipay', sourceType: 'SUBSCRIPTION_INVOICE', providerTransactionId: '2026110522001400000000654321' },
     { provider: 'stripe', sourceType: 'CREDIT_TOPUP', providerTransactionId: 'pi_topup_fixture' },
@@ -4396,7 +4413,7 @@ describe('BillingPage order history', () => {
     },
   );
 
-  it.each(Object.entries(invoiceLocales))(
+  it.skipIf(ALBERT_DESKTOP_BRAND).each(Object.entries(invoiceLocales))(
     'shows the policy in the dialog and places title instructions beside the email field for %s',
     async (locale, resources) => {
       await i18n.changeLanguage(locale);
@@ -4412,7 +4429,7 @@ describe('BillingPage order history', () => {
       );
       if (locale === 'zh-CN') {
         expect(policy).toBe(
-          'Cindy 个人版充值默认开具个人抬头发票，抬头可填写姓名或“个人”。如需开具企业抬头发票用于公司报销，请提供加盖公司公章的报销说明，并在说明中注明开票抬头。',
+          'AIbert 个人版充值默认开具个人抬头发票，抬头可填写姓名或“个人”。如需开具企业抬头发票用于公司报销，请提供加盖公司公章的报销说明，并在说明中注明开票抬头。',
         );
       }
 
@@ -4458,7 +4475,7 @@ describe('BillingPage order history', () => {
     },
   );
 
-  it('opens a prefilled Gmail compose page when the mail app cannot be opened', async () => {
+  it.skipIf(ALBERT_DESKTOP_BRAND)('opens a prefilled Gmail compose page when the mail app cannot be opened', async () => {
     install([order({ orderId: 'o-gmail-fallback' })]);
     const openExternal = vi.mocked(window.electronAPI.openExternal);
     openExternal.mockResolvedValueOnce({ success: false }).mockResolvedValueOnce({ success: true });
@@ -4488,7 +4505,7 @@ describe('BillingPage order history', () => {
     });
   });
 
-  it('also tries Gmail when opening the mail app rejects', async () => {
+  it.skipIf(ALBERT_DESKTOP_BRAND)('also tries Gmail when opening the mail app rejects', async () => {
     install([order({ orderId: 'o-gmail-rejected' })]);
     const openExternal = vi.mocked(window.electronAPI.openExternal);
     openExternal
@@ -4507,7 +4524,7 @@ describe('BillingPage order history', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
-  it.each(['invoice', 'refund'] as const)('%s: does not open Gmail without explicit consent after the mail app fails', async (kind) => {
+  it.skipIf(ALBERT_DESKTOP_BRAND).each(['invoice', 'refund'] as const)('%s: does not open Gmail without explicit consent after the mail app fails', async (kind) => {
     install([order({ orderId: 'o-gmail-no-consent' })]);
     const openExternal = vi.mocked(window.electronAPI.openExternal);
     openExternal.mockResolvedValueOnce({ success: false });
@@ -4522,13 +4539,13 @@ describe('BillingPage order history', () => {
     await waitFor(() => expect(uiMocks.confirm).toHaveBeenCalledTimes(1));
     expect(openExternal).toHaveBeenCalledTimes(1);
     expect(uiMocks.toastError).toHaveBeenCalledWith(
-      `billing.orders.invoice.sendFailed:{"email":"${kind === 'invoice' ? 'xd-billing@xd.com' : 'feedback@cindy.app'}"}`,
+      `billing.orders.invoice.sendFailed:{"email":"xd-billing@xd.com"}`,
     );
     expect(screen.getByRole('alertdialog')).toBeTruthy();
     expect(screen.getByText('o-gmail-no-consent')).toBeTruthy();
   });
 
-  it.each(['invoice', 'refund'] as const)('%s: ignores repeated send activations while the mail request is pending', async (kind) => {
+  it.skipIf(ALBERT_DESKTOP_BRAND).each(['invoice', 'refund'] as const)('%s: ignores repeated send activations while the mail request is pending', async (kind) => {
     install([order({ orderId: 'o-gmail-double-click' })]);
     const openExternal = vi.mocked(window.electronAPI.openExternal);
     let resolveOpenExternal: ((result: { success: boolean }) => void) | undefined;

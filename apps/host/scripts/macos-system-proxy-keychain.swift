@@ -4,7 +4,7 @@ import Security
 
 let env = ProcessInfo.processInfo.environment
 guard env["GITHUB_ACTIONS"] == "true", env["RUNNER_ENVIRONMENT"] == "github-hosted",
-      env["CINDY_SYSTEM_PROXY_COMPARE"] == "1" else { exit(2) }
+      env["AIBERT_SYSTEM_PROXY_COMPARE"] == "1" else { exit(2) }
 
 let query: [String: Any] = [
     kSecClass as String: kSecClassGenericPassword,

@@ -2,7 +2,7 @@
 
 > 修改 `packages/maker-core/src/agents/pi/**`、`apps/desktop/src/main/maker-host/pi-host.ts`、
 > `apps/desktop/src/main/mcp-integrations/piEnvironment.ts`,或任何 PI 会话行为、权限、
-> 配置、system prompt 之前必读本文件。PI(github.com/earendil-works/pi)被定位为 Cindy
+> 配置、system prompt 之前必读本文件。PI(github.com/earendil-works/pi)被定位为 AIbert
 > 未来的基座 harness,集成原则与其余 harness 有别 —— 详见「设计原则」。
 >
 > **读取时机**：修改 PI harness 集成、PI 会话权限／配置／system prompt／桥接，或做 PI 相关的上线判断之前
@@ -15,13 +15,13 @@
 > `apps/desktop/src/renderer/components/settings/**/Pi*`、
 > `packages/lizi-mcps/src/xdt-helper/pi_runtime.ts`、`tools/pi/**`
 > **要点**：**Pi 原生能力非退化是红线**（§3.1）：Pi 原生允许的安装、更新、扩展加载与 Agent 自助修复，
-> Cindy 不得以静态分析、TUI／RPC 兼容提示、内容指纹、宿主审批或新增的“安全增强”为由拒绝、停用或变成
-> 不可逆流程；显式用户命令即授权。Cindy 只能增加可跳过的提示和更顺畅的 GUI，不能让 Cindy Pi 比同版本
+> AIbert 不得以静态分析、TUI／RPC 兼容提示、内容指纹、宿主审批或新增的“安全增强”为由拒绝、停用或变成
+> 不可逆流程；显式用户命令即授权。AIbert 只能增加可跳过的提示和更顺畅的 GUI，不能让 AIbert Pi 比同版本
 > 原生 Pi 更难用。
 
 ## 1. 架构总览
 
-Cindy 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 pi 事件映射进
+AIbert 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 pi 事件映射进
 统一 `AgentEvent`。关键装配点:
 
 - **provider/model**:`index.ts writeModelsJson` 把 host 注入的模型清单挂在单一自建
@@ -38,15 +38,15 @@ Cindy 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 pi
   prompt**(不用 `--system-prompt` 整体替换 —— 那会丢掉 pi 自己调好的工具用法/工程约定)。
   追加段的文本写在会话 `configHome/append-system-prompt.md`,命令行只传该文件路径(pi 接受
   `<text|path>`):伙伴提示词轻易两三万字符,内联会顶穿 Windows 的 spawn 命令行预算。
-- **权限执行**:pi 原生无工具审批(security.md 明确:非沙箱、不限制工具)。Cindy 用注入的
+- **权限执行**:pi 原生无工具审批(security.md 明确:非沙箱、不限制工具)。AIbert 用注入的
   `aibert-bridge.ts` 扩展在 pi 进程内 `pi.on('tool_call')` 拦截,经 `extension_ui_request`
-  子协议冒泡到 `index.ts handleExtensionUiRequest`,映射成 `InteractionRequest` 交 Cindy
+  子协议冒泡到 `index.ts handleExtensionUiRequest`,映射成 `InteractionRequest` 交 AIbert
   审批 UI。档位写 `<agentHome>/runtime/perm-<sessionId>.json`,bridge 每次 tool_call 现读
   (热切换)。
 - **Full access(`bypassPermissions`)契约(务必如实理解,勿夸大)**:该档与原生 Pi 对齐,
   **不得**用凭证路径 / `/proc/*/environ` 文本硬拦拒绝原生允许的读、搜、bash。Ask/Auto
   仍把这类调用升级为审批;Full access 选择即接受父进程环境里的代理 token / 网关 key /
-  BYOM key / 外部 MCP header **可能被读取**。允许保留的机械隔离仅限 Cindy 自身运行所必需:
+  BYOM key / 外部 MCP header **可能被读取**。允许保留的机械隔离仅限 AIbert 自身运行所必需:
   模型写 agent home(`models.json` / 权限档 / subagent 快照)必须强制用户确认,即使
   Full Access 也不得静默放行或静默拒绝。Extra Dirs 的结构化写跟随会话权限:本地
   Full Access 放行,Auto 交审阅,Ask 确认,禁止再在 bridge 里悄悄硬断。
@@ -62,7 +62,7 @@ Cindy 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 pi
   不得再因「不在会话工作目录内」悄悄硬断，把 Agent 晾在空转里。  aibert-docs 与电脑截图 /
   录制路径同样走这条会话权限，不得在工具层再静默 PATH_NOT_ALLOWED。  授权卡片与后续
   I/O 绑定已解析的规范路径，工作目录里的 symlink 不能把越界目标藏成相对路径。电脑
-  驱动契约只丢掉 Cindy 后加的兼容字段（目前是 `delivery_mode`），其它未知参数仍拒。Setup、OAuth、Secret 的信息
+  驱动契约只丢掉 AIbert 后加的兼容字段（目前是 `delivery_mode`），其它未知参数仍拒。Setup、OAuth、Secret 的信息
   输入与安装／更新策略保持原边界。instance 仅作为 opaque query 写入 Host 生成的 Pi MCP URL；桥接
   注册表不匹配时返回 401。旧 URL 缺 instance 时可兼容普通会话工具，但必须向工具隐藏
   instance，使 Full Access 自动交接保持 fail closed。
@@ -112,14 +112,14 @@ Cindy 以 `pi --mode rpc` spawn pi 二进制(JSONL/stdio),`translator.ts` 把 pi
   启动校正失败且没有显式计划意图时，发送前重新读取原生状态；仍未知则拒绝发送及包变更，
   读回后沿用原生档位并按正常接受边界消耗一次性计划意图，不默认关闭计划模式。
 
-> Cindy 自有子代理的委派、控制、结果收口与测试边界见 [Pi 子代理设计](../research/pi-subagent-delegation.md)。与 Orca 协作模式分别维护。
+> AIbert 自有子代理的委派、控制、结果收口与测试边界见 [Pi 子代理设计](../research/pi-subagent-delegation.md)。与 Orca 协作模式分别维护。
 
 ### Chat 网关工具 ID 与子代理兼容配置
 
 Chat Completions 网关在 Gemini 工具 ID 中携带签名时，切到受限后端可能超过
 下游的 64 字符限制。仅在目标模型配置显式声明 `compat.maxToolCallIdLength: 64` 时，
 bridge 才在 `openai-completions` 请求投影中缩短超长 ID，调用与结果使用同一映射，
-并避开已有短 ID；不写回会话历史。这是 Cindy bridge 消费的兼容选项，经过原生
+并避开已有短 ID；不写回会话历史。这是 AIbert bridge 消费的兼容选项，经过原生
 `models.json` 的模型 `compat` 传递，不作为 HTTP 请求字段发送；生产投影为官方
 OpenAI Chat 端点默认声明此约束。自定义网关通过持久 `perAgent.pi.maxToolCallIdLength`
 覆盖声明（见 [配置规则](configuration-and-overrides.md#pi-chat-工具-id-上限)），不编辑临时
@@ -148,7 +148,7 @@ Responses 沿用 Pi 原生归一化。子代理自带 bridge，
 宿主未提供时不注册，不另建卡片或答案队列。独立的 `request_input_handoff` 直接注册并复用宿主 schema，处理窗口与截图二维码；
 不承接普通提问。异步问题随本轮结束或被替换而失效，用户答案经同轮 steer 交回。
 
-## 2. 配置面:Cindy 显式设置 vs 放任 pi 默认
+## 2. 配置面:AIbert 显式设置 vs 放任 pi 默认
 
 ### 请求计时与档位核验
 
@@ -178,7 +178,7 @@ Responses 沿用 Pi 原生归一化。子代理自带 bridge，
 到 stderr；任一必需项失败、跳过或未发现都返回非零。它验证接线兼容性，不证明在线模型
 质量、上游服务可用性或真实网络速度。
 
-Gateway 的档位成员仍以供应商实报为准。目录支持 low 时，Cindy 能传 low；不支持时，
+Gateway 的档位成员仍以供应商实报为准。目录支持 low 时，AIbert 能传 low；不支持时，
 启动选择按现有默认档收敛，不能把直接调用 SDK 的 low→medium 结果冒充完整宿主路径。
 bundled map 对已支持档位的 remap 保留，medium 可能映射为 high，因此不能仅凭档位名称
 声称推理强度降低。`pi-agent.integration.test.ts` 用真实 Pi 和 loopback 假网关验证
@@ -212,7 +212,7 @@ Codex / Claude Code 复用的 `pi-provider-transport.ts` 原生桥接也沿用�
 活动目录的显式图片开关或模态声明优先于原生兜底资料，只有均未声明时才允许图片。
 此行为只决定图片是否进入原生 SDK 请求，不保证上游识图；回归见 `piProviderTransport.test.ts`。
 
-Cindy 显式设置:models.json、`settings.json` 的 `transport:sse` 与 `retry.maxRetries=6`
+AIbert 显式设置:models.json、`settings.json` 的 `transport:sse` 与 `retry.maxRetries=6`
 （`retry.provider.maxRetries` 保持 0）、`--append-system-prompt`、`--session-dir`、启动时 RPC
 `set_auto_compaction{enabled:true}` / `set_thinking_level`。切换模型成功后按目标模型的思考意图
 再下发一次 `set_thinking_level`（Pi 的 `set_model` 不重置 level；不收敛会让上一个模型的 off/旧档位
@@ -233,12 +233,12 @@ Cindy 显式设置:models.json、`settings.json` 的 `transport:sse` 与 `retry.
 从未显式下发过）仍无法携带，要完全对齐需给这些入口补载体（镜像已有 `getThinkingEnabledFromMemory`，
 目前只在会话启动钩子接入）。
 Pi 原生负责 threshold 与 overflow 压缩；
-Cindy 消费 compaction 事件做 UI、usage、digest 投影，并只在本机原生自动压缩确定性失败后锁存
+AIbert 消费 compaction 事件做 UI、usage、digest 投影，并只在本机原生自动压缩确定性失败后锁存
 下一次发送前换窗。Desktop 按供应商与模型提供统一压缩比例（默认 90%，所有 Harness 共用），
 在每次启动或恢复 Pi 任务时写入原生设置（`capacity - budget * pct/100`），
 模型覆盖写进 `compaction.modelOverrides`；旧 Pi 全局偏好不再参与 Desktop 运行时计算。
 模型容量用于 Pi 原生请求长度裁剪，不能随小预算缩到 1K；工作预算只调整原生压缩阈值，
-并作为已应用预算进入 Cindy 的用量快照。
+并作为已应用预算进入 AIbert 的用量快照。
 大窗切小窗先由 Desktop 的统一目标窗口事务按目标窗口 90% 固定压力线评估（独立于 Pi
 日常自动压缩百分比），命中时复用既有上下文接续事务；未命中时，已加载的 Pi 1.0 模型使用启动时写入的
 `compaction.modelOverrides["provider/modelId"].reserveTokens`，再用原生 `set_model` 与
@@ -263,7 +263,7 @@ Claude Code、Codex 共用同一模型比例，各自适配原生参数。env:`C
 
 用户重试已被 Pi 接受但零产出的失败输入时，用持久化的原生 user entry id 精确定位当前
 分支；确认后续只有空的错误响应及模型／推理档位变更记录，再通过原生树导航回到输入之前重发。
-导航只回退消息，保留当前模型和推理档位；重新打开任务时仍由 Cindy 已保存的选择恢复设置。
+导航只回退消息，保留当前模型和推理档位；重新打开任务时仍由 AIbert 已保存的选择恢复设置。
 回归见 `session-tree.test.ts` 与 `pi-provider-routing.test.ts`。旧失败分支完整保留，
 不按文本去重，也不重放已有工具结果。若该轮明确遇到请求体超限拒收（HTTP 413，或网关以 400
 `BadRequest.TooLarge` / `Exceeded limit on max bytes to request body` 拒收），用户这次重试在重发前
@@ -278,14 +278,14 @@ Desktop 复用既有工具链并行度设置，向本机 Pi 注入 `VITEST_MAX_F
 SSH 不套用本机限核值。沿用现有默认值与 override 存储，不新增 PI 专属开关。
 
 放任 pi 默认(未写 settings.json):`httpIdleTimeoutMs=300000`、`websocketConnectTimeoutMs`、
-`compaction.keepRecentTokens`、`defaultProjectTrust`。Cindy 会在每次 startSession 覆写
+`compaction.keepRecentTokens`、`defaultProjectTrust`。AIbert 会在每次 startSession 覆写
 `transport`、`retry.maxRetries=6`（provider 级保持 0）与 `compaction.reserveTokens`；
 非 Desktop 宿主未提供百分比且未缩小工作预算时不写 `reserveTokens`，沿用 Pi 默认 16384；
 Desktop 始终提供模型比例，未自定义为 90%。
 
 ### 运行中的模型目录与凭据更新
 
-模型目录更新沿用 Cindy 的统一目录和 Pi 的原生 provider 配置，不能另建一份模型权威表。
+模型目录更新沿用 AIbert 的统一目录和 Pi 的原生 provider 配置，不能另建一份模型权威表。
 先预览目标资料和容量，再在现有串行切换边界应用配置；扩展调用公开的
 `ctx.modelRegistry.refresh({ allowNetwork: false })` 刷新目录，
 即使 provider/model ID 未变也须通过 `set_model` 应用新 descriptor。刷新结果中的
@@ -298,8 +298,8 @@ Pi 内存，不进入 prompt、聊天历史、日志或明文配置文件。交�
 响应不等于配置成功，必须收到对应 nonce 的完成回执。来源一致性检查不可因热切而删除。
 
 **只适配官方 Pi，不修改 Pi 源码或二进制。** `refresh_models` 与
-`set_compaction_reserve_tokens` 不是官方 RPC，不得作为 Cindy 的运行依赖，也不再维护
-配套补丁。Pi 上游缺陷与 Cindy 适配缺陷分别记录；不得为了使检查变绿而定制 runtime。
+`set_compaction_reserve_tokens` 不是官方 RPC，不得作为 AIbert 的运行依赖，也不再维护
+配套补丁。Pi 上游缺陷与 AIbert 适配缺陷分别记录；不得为了使检查变绿而定制 runtime。
 
 同一私有桥接的只读 `inspect` 操作通过运行期 `pi.getSettings()` 返回配置副本与 Pi
 版本；不修改凭据、不重载扩展。旧版没有该 API 时使用启动时读取的私有设置快照。
@@ -316,14 +316,14 @@ Skill 停用适配同时保存物理身份与管理页已扫描的词法发现�
 启动时将额外发现的别名绑定到冻结的物理身份。会话内模型目录刷新、模型切换及上下文
 窗口重新校准都传递这份映射和原生包配置；写 settings 前剔除改指向路径，不从旧 JSON
 中的负路径重新推导物理身份。
-预算耗尽后保留已解析路径，不继续扫描；原生 Pi 仍负责资源加载，不能因 Cindy 的扫描
+预算耗尽后保留已解析路径，不继续扫描；原生 Pi 仍负责资源加载，不能因 AIbert 的扫描
 截断而拒绝加载其它资源。时间预算在文件系统调用之间检查，不是对单次系统调用的超时。
 
 ### 全局约定入口
 
 普通 Pi 任务从执行设备用户的 `~/.pi/agent` 继承约定，按 Pi 原生顺序选择首个文件：
 `AGENTS.override.md` → `AGENTS.md` → `AGENTS.MD` → `CLAUDE.md` → `CLAUDE.MD`。
-本机尊重启动 Cindy 时的 `PI_CODING_AGENT_DIR`
+本机尊重启动 AIbert 时的 `PI_CODING_AGENT_DIR`
 覆写（支持 `~`）。SSH 使用远端 `$HOME/.pi/agent`，不读取控制端个人文件；手机／设备互联
 控制本机任务复用桌面链路。Bot 保持 `--no-context-files`，不读取或复制这些全局约定。
 例外（2026-11-08，伙伴 V2）：主人私聊在伙伴自己项目里运行时（`botRuntimeProfile.projectContext`），
@@ -342,38 +342,38 @@ Skill 停用适配同时保存物理身份与管理页已扫描的词法发现�
 
 ## 3. 设计原则(Chris 2026-07-30 裁决)
 
-- PI 是 Cindy 未来的基座 harness。
+- PI 是 AIbert 未来的基座 harness。
 - **桥接/模型接入必须充分利用 pi 自身兼容层**(models.json 四种 api 形态 + per-model compat
   开关),**禁止「先转成 Claude 格式再转 pi 兼容」的双重转义**。BYOM 用户自定义/本地模型直接
   写 models.json 走 pi 原生 provider,不过 anthropic-compat 代理。
 
 ### 3.1 Pi 上游 GUI 非退化红线（Chris 2026-08-19 裁决）
 
-Cindy 是 Pi 的上游 GUI，不是 Pi 的二次安全产品。Cindy 的 Pi 集成验收基线首先是：**不得让
-同版本 Pi 原本能完成的事情，因为 Cindy 控制层新增的判断而失败、停用或无法由 Agent 恢复。**
+AIbert 是 Pi 的上游 GUI，不是 Pi 的二次安全产品。AIbert 的 Pi 集成验收基线首先是：**不得让
+同版本 Pi 原本能完成的事情，因为 AIbert 控制层新增的判断而失败、停用或无法由 Agent 恢复。**
 
 1. **原生成功是成功真源**：`pi install/update/remove` 的退出结果是包 mutation 的成功真源。
-   命令成功后，Cindy 的检查器、指纹器、快照器、兼容解析器或 UI 投影失败，不得把它改判成
-   安装失败，不得回滚或自动停用。宿主自己的分析失败只能显示为 Cindy 诊断不可用。
+   命令成功后，AIbert 的检查器、指纹器、快照器、兼容解析器或 UI 投影失败，不得把它改判成
+   安装失败，不得回滚或自动停用。宿主自己的分析失败只能显示为 AIbert 诊断不可用。
 2. **兼容检查永不阻断**：TUI API、RPC、静态语法、runtime range、未知资源及未来 Pi 格式的
    检查只用于详情提示。`partial`、`unsupported`、`unknown`、超时和解析异常都不能影响安装、
    更新、启用或运行；Pi 能加载就交给 Pi 加载，运行错误再按 Pi 原始错误呈现。
 3. **显式操作零附加审批**：用户直接发送完整确定性的 Pi 包命令，或在设置页点击明确的
    安装／更新／启用／停用／移除，即完成对应授权，不得再弹宿主确认。Agent 自主发起的工具
    调用可以沿用通用工具批准，但批准后不得再加第二层包审批。
-4. **宿主不确定时退回 Pi**：Cindy 无法识别 manifest、filter、symlink、构建产物、资源类型或
-   新版包格式时，必须优先使用 Pi 原生包发现／加载路径；禁止因 Cindy 未覆盖全部情况而
-   fail closed。Cindy 可以隔离自己的内部桥接文件，但不能据此隔离用户明确安装的 Pi 包。
-5. **Agent 必须有恢复路径**：失败回执至少区分 Pi 原生命令失败与 Cindy 辅助分析失败；前者
+4. **宿主不确定时退回 Pi**：AIbert 无法识别 manifest、filter、symlink、构建产物、资源类型或
+   新版包格式时，必须优先使用 Pi 原生包发现／加载路径；禁止因 AIbert 未覆盖全部情况而
+   fail closed。AIbert 可以隔离自己的内部桥接文件，但不能据此隔离用户明确安装的 Pi 包。
+5. **Agent 必须有恢复路径**：失败回执至少区分 Pi 原生命令失败与 AIbert 辅助分析失败；前者
    提供脱敏、可行动的错误类别，后者不得阻断。不得把原始可修复错误吞成只有“操作失败”的
    死路，也不得禁止 Agent 在用户授权后换 source/version、补构建或重试。
-6. **对等测试是硬门**：包管理改动必须覆盖“Pi 原生命令成功 + Cindy 分析失败／超时／未知格式”
-   仍安装并加载，以及失败后 Agent 可继续重试。任何以“安全增强”为理由接受 Cindy Pi 低于
+6. **对等测试是硬门**：包管理改动必须覆盖“Pi 原生命令成功 + AIbert 分析失败／超时／未知格式”
+   仍安装并加载，以及失败后 Agent 可继续重试。任何以“安全增强”为理由接受 AIbert Pi 低于
    原生 Pi 能力的测试预期都应删除或改写。
 
-允许保留的边界仅限 Cindy 自身运行所必需、且不改变 Pi 用户包结果的机械隔离（例如不把远端
-会话指向控制端本地路径、保护 Cindy 内部凭证不被写入包目录）。这类边界也不能被描述成
-Cindy 对 Pi 的产品安全升级，更不能拿来扩大阻断范围。
+允许保留的边界仅限 AIbert 自身运行所必需、且不改变 Pi 用户包结果的机械隔离（例如不把远端
+会话指向控制端本地路径、保护 AIbert 内部凭证不被写入包目录）。这类边界也不能被描述成
+AIbert 对 Pi 的产品安全升级，更不能拿来扩大阻断范围。
 
 Full access 读/搜/bash 与原生对齐的需求正本见 [`pi-full-access-native-parity.md`](pi-full-access-native-parity.md)。
 
@@ -395,13 +395,13 @@ Pi CLI 管理入口、内核自更新与旧工具兼容的执行边界见
    `/skill:`、本次 `get_commands` 证明 provenance 落在 Cindy-managed package 根内的命令，以及
    本次显式传入的项目 Skill/prompt/extension 路径所证明的命令。`/` 面板用同一套
    `authorizedSlashCommandNames`，不单看 managed package。其余扩展命令(如 `/plan`)
-   转义成字面，避免 Cindy 状态镜像脱同步，也堵住未装配来源的命令攻击面。
+   转义成字面，避免 AIbert 状态镜像脱同步，也堵住未装配来源的命令攻击面。
 4. **auto 档 dispatcher fail-closed**:分类抛错 / 无 resolver 一律不放行。
 5. **成本计量**:models.json 的 cost 来自 host 模型目录(`ModelDescriptor.cost`),缺省按 0;
    派生链 `catalog-to-descriptors.ts` → `capabilities.availableModels` → `writeModelsJson`。
 6. **权限弹窗正文**:`PermissionPrompt.formatToolInput` 必须 harness 无关(pi 小写工具名 +
    path/command 字段,CC 大写 + file_path),由 `formatToolInput.test.ts` 守。
-7. **统一会话树真相**:Cindy `parentSessionId` 是外层独立会话分叉;Pi JSONL entry tree 是当前
+7. **统一会话树真相**:AIbert `parentSessionId` 是外层独立会话分叉;Pi JSONL entry tree 是当前
    Pi 会话内分支。Pi 导航后必须通过 `session.treeRehydrate` 原子替换 SQLite 可见投影,旧行仅
    soft-hide;切换只改对话上下文,不得声称或尝试回滚工作区文件。
 8. **项目资源显式装配**:root、只读 subagent 与离线 fork 启动 Pi 时都必须显式传
@@ -412,7 +412,7 @@ Pi CLI 管理入口、内核自更新与旧工具兼容的执行边界见
    本地非 Review、非隔离 Bot（V2 伙伴项目里的主人私聊按普通任务）、非 SSH 的 root 任务用重复 `--skill` / `--prompt-template` /
    `--extension` 把仓库原路径交给 Pi：`.pi/skills` 与 cwd→git root 内 `.agents/skills`
    的目录型 Skill、`.pi/prompts/*.md`、`.pi/extensions/*.ts` 与 `*/index.ts`。越界 symlink
-   不传入。root 仍回装 Cindy 自有 bridge/subagent 与 pinned plan-mode；按普通任务装配的伙伴会话另挂伙伴自有技能（`ownSkills`）。Review、Bot、子代理、
+   不传入。root 仍回装 AIbert 自有 bridge/subagent 与 pinned plan-mode；按普通任务装配的伙伴会话另挂伙伴自有技能（`ownSkills`）。Review、Bot、子代理、
    离线 `forkSdkSession` 克隆进程与远端会话不带这些项目资源。随后以 `resumeSessionId`
    恢复的本地根任务（含 fork 之后的恢复）与普通本地任务相同，加载项目资源。
    不得读取/复制项目 `.pi/settings.json`，不得传 `--approve`，
@@ -426,10 +426,10 @@ Pi CLI 管理入口、内核自更新与旧工具兼容的执行边界见
    后台状态读取失败也保留运行时），由既有 lazy bootstrap
    以相同的显式装配语义重扫重建 —— 资源集合是 spawn argv 的输入，只能进程重建时重算；
    远端/Bot/受邀者会话无启动快照，不参与漂移检测。
-9. **Pi bash bounded timeout**:Cindy 覆盖的模型可调 `bash` 在 execute 入口强制默认
+9. **Pi bash bounded timeout**:AIbert 覆盖的模型可调 `bash` 在 execute 入口强制默认
    `300s`、上限 `1800s`。缺省或非正数用默认;大于上限或非有限数字 fail-fast(参数错误,
    不是 `Command timed out`);合法秒数原样交给 Pi 原生执行器。不另起 timer / AbortController。
-   覆盖范围是 Cindy 当前可达的模型 bash 路径(本地新进程、SSH 新进程、ask/auto/Full access)。
+   覆盖范围是 AIbert 当前可达的模型 bash 路径(本地新进程、SSH 新进程、ask/auto/Full access)。
    Pi RPC `{type:'bash'}` 与 MCP 工具不在此契约内。tool schema / description 必须与上述语义一致。
 10. **Pi 会话 spawn env 稳定性(轮 41,2026-08-12)**:同一 `sessionId` 的重建(断链重连 /
    恢复 / 重启挂回)spawn env 必须**逐字节稳定**(除显式换代)。远端 daemon 的
@@ -445,7 +445,7 @@ Pi CLI 管理入口、内核自更新与旧工具兼容的执行边界见
    `CINDY_PI_EXTENSION_BUNDLE_HASH` 只由源码确定,禁止随机数或时间戳;字节不变可 reattach,
    字节变化必须 restart。
 11. **正式包后台脚本启动边界**:Desktop 正式包保持 `RunAsNode=false`,因此 Main 的
-   `process.execPath` 是 Cindy 应用程序,**不是 Node 可执行文件**。Pi Subagent 的 durable
+   `process.execPath` 是 AIbert 应用程序,**不是 Node 可执行文件**。Pi Subagent 的 durable
    runner 必须经 host 注入的 `spawnPiSubagentRunner` 交给 Desktop
    `utilityProcess.fork` 固定入口执行;扩展与 maker-core 不得再拼
    `ELECTRON_RUN_AS_NODE=1` 或把 `process.execPath` 写入子代理 env。开发版 / Vitest 里
@@ -512,7 +512,7 @@ Pi CLI 管理入口、内核自更新与旧工具兼容的执行边界见
 - Pi 的 `Request was aborted` 只在无当前 generation 的 Host Stop 时归入请求断流失败；
   无错误正文的 bare abort 仍保持取消。复用既有错误收口及重试预算，不重放包命令或工具。
 - Pi 未归类的缺码临时服务故障（如 `Service temporarily unavailable` 或明确的模型
-  availability degraded）由 Cindy 的既有有界续跑守卫兜底；结构化状态／错误类别优先，
+  availability degraded）由 AIbert 的既有有界续跑守卫兜底；结构化状态／错误类别优先，
   不把裸 `unavailable`／`degraded` 当重试依据，不伪造 HTTP 503。已有正文或工具结果时
   发送续跑指令，保留已有结果；用户 Stop 取消待续跑。Pi `auto_retry_end(success=false)`
   已用尽原生预算时保持 `pi-gateway-drop` 终态，不再叠加 Host 重试。本规则不修改受管
@@ -541,7 +541,7 @@ Pi CLI 管理入口、内核自更新与旧工具兼容的执行边界见
 - 自动化安全网:maker-core PI 定向 + 端到端集成(真 pi 二进制 + 真 bridge + 假模型工具调用)
   覆盖安全命令静默执行 / 危险命令升级并 deny 拦截 / 区内写落盘 / 凭证读升级 / 普通读直通 /
   斜杠转义 / models.json 计费透传。
-- PR4 项目资源桥(2026-07,已废止):当时只装配 Cindy 明确批准的 Skill，项目 packages/extensions
+- PR4 项目资源桥(2026-07,已废止):当时只装配 AIbert 明确批准的 Skill，项目 packages/extensions
   不执行。现行口径见 §8：本地根任务用 `--skill` / `--prompt-template` / `--extension` 原地加载
   仓库原路径，不走批准快照；项目 `.pi/extensions` 会进入该会话。项目 packages 仍不自动安装。
 
@@ -613,7 +613,7 @@ Pi CLI 管理入口、内核自更新与旧工具兼容的执行边界见
       扩展并注册工具，检查 `jiti` / Babel 转换器等随包依赖。此验收不需要调用云端模型；
       修改安装包或关闭 Electron ASAR 完整性校验不属于正式修复路径。
       发布入口**不在本仓**:
-      二进制发布统一走 cindy 同级目录的独立工程 `cindy-binary-release`
+      原二进制发布由独立上游工程 `cindy-binary-release` 负责
       (`pnpm release:pi -- --region cn|global`,默认 canary 通道;配置与安全机制见
       该工程 README)。本仓只保留版本 pin 与暂存(`pnpm update:pi` / `install:pi`)。
 - [x] **协议/模型兼容自动矩阵**:Anthropic Messages、OpenAI Responses、OpenAI Chat 三种
@@ -623,7 +623,7 @@ Pi CLI 管理入口、内核自更新与旧工具兼容的执行边界见
       anthropic-compat 下至少跑一轮**带工具调用**的回合,逐个确认 thinking 格式 / tool
       streaming / redacted thinking 正确；这是额度/账号发布 smoke，不再是功能缺口。
 - [x] **compaction**:启动显式开启 Pi 原生 auto-compaction；threshold／overflow 压缩及续接由 Pi
-      负责，Cindy 只投影事件并在本机确定性失败后换窗。手动 compact、boundary/usage 翻译、
+      负责，AIbert 只投影事件并在本机确定性失败后换窗。手动 compact、boundary/usage 翻译、
       compaction digest 写入与缓存命中仍有测试。
 - [x] **无人值守**:scheduler 对 `agentKind=pi` 使用 Pi 默认模型与
       `bypassPermissions` 的契约测试已补；Pi bridge 的 auto allow/deny 也用真二进制覆盖。
@@ -702,8 +702,8 @@ Pi home 复用。settings/packages/extensions 仍属于后续独立安全评审�
   链路:ProviderConnectionDialog 连接设置(模型能力来自统一目录)→ custom-provider-store(pi runtime)→
   user-provider 派生 → pi-host `resolvePiNativeProviders` → PiAgent writeModelsJson 原生块 +
   provider 感知 setModel。真二进制测试证明直连原生端点、网关零请求。
-- ✅ **统一会话树**(已交付):Cindy session fork 与 Pi append-only entry tree 的后端/
-  对话框实现仍在。桌面头部 overflow「任务分支」只在存在 Cindy 分叉家族时显示,不再单凭
+- ✅ **统一会话树**(已交付):AIbert session fork 与 Pi append-only entry tree 的后端/
+  对话框实现仍在。桌面头部 overflow「任务分支」只在存在 AIbert 分叉家族时显示,不再单凭
   `agentKind=pi` 露出；手机版暂隐 Pi「任务分支」入口，保留树组件与 transport 能力。
   入口呈现见 `apps/mobile/src/session/SessionMenuSheet.tsx`。支持原生分支切换、可选分支摘要、选中 user entry 回填原 prompt、
   SQLite 可见时间线原子重投影与上下文 usage 恢复;device-link / mobile transport

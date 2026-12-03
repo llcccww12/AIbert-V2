@@ -1,6 +1,6 @@
 import { BRAND_NAME } from '@aibert/maker-shared/branding';
 
-export function buildDefaultBotIdentity(displayName: string, description = '', brand = BRAND_NAME): string {
+export function buildDefaultBotIdentity(displayName: string, description = '', brand: string = BRAND_NAME): string {
   // Preserve the user's supplied role verbatim when no separate SOUL was given.
   // It has the same size limit as identitySource; adding a wrapper could make a
   // valid description impossible to edit or duplicate through the profile API.
@@ -15,6 +15,6 @@ export function buildDefaultBotIdentity(displayName: string, description = '', b
 
 /** Upgrade only the exact legacy generated identity, preserving custom SOUL content. */
 export function projectBotIdentitySource(source: string, displayName: string): string {
-  if (BRAND_NAME === 'Cindy' || source !== buildDefaultBotIdentity(displayName, '', 'Cindy')) return source;
+  if (source !== buildDefaultBotIdentity(displayName, '', 'Cindy')) return source;
   return buildDefaultBotIdentity(displayName);
 }

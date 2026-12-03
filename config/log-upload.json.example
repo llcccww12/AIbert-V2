@@ -3,7 +3,7 @@
     "客户端日志上报的目标(SLS project + logstore + 服务区域)。",
     "",
     "本文件是**示例**。真值不进仓(主仓 .gitignore 忽略 config/log-upload.json),",
-    "唯一事实源在 cindy-build-scripts 仓根,打包机由 sync-desktop-release-kit.sh 拷回,",
+    "启用上报的构建使用部署方维护并提供的日志目标配置,",
     "与 config/endpoint.dev.json / apps/desktop/scripts/release-regions.json 同款约定。",
     "",
     "打包时由 scripts/shared/log-upload-build-env.mjs 读取、校验,并把**当前构建区域那一个**",

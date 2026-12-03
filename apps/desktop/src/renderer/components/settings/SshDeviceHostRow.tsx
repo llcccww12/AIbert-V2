@@ -135,7 +135,7 @@ export function SshDeviceHostRow({ view, name, onRestore }: {
         {command && view.hostId !== null && <SshCommandCopyButton command={command} />}
         {usable && (
           <Button
-            data-settings-search-action="Connect Cindy to this device's SSH host"
+            data-settings-search-action="Connect AIbert to this device's SSH host"
             variant="secondary"
             size="sm"
             compact

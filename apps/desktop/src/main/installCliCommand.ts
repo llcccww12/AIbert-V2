@@ -1,18 +1,18 @@
 /**
- * installCliCommand — 把 `cindy` 命令装到 shell PATH(macOS)
+ * installCliCommand — 把 `aibert` 命令装到 shell PATH(macOS)
  * ---------------------------------------------------------------------------
  * 类比 VS Code 的 "Install 'code' command in PATH",且**完全对齐其实现方式**:
- * 不往 PATH 里写一份生成的脚本,而是在 `/usr/local/bin/cindy` 建一个 **symlink**,
- * 指向随 app 分发的启动器脚本 `<Cindy.app>/Contents/Resources/cli/aibert`
+ * 不往 PATH 里写一份生成的脚本,而是在 `/usr/local/bin/aibert` 建一个 **symlink**,
+ * 指向随 app 分发的启动器脚本 `<AIbert.app>/Contents/Resources/cli/aibert`
  * (forge.config.ts 的 extraResource 注入,见 resources/cli/aibert)。之后终端里
- * `cindy .` 就能把当前工作目录作为工作目录在 Cindy 里打开。
+ * `aibert .` 就能把当前工作目录作为工作目录在 AIbert 里打开。
  *
  * symlink 而非写脚本的好处(与 VS Code 一致):升级 app 后无需重装,symlink 始终
  * 指向包内最新脚本;卸载只需删 symlink。启动器脚本自身会跟随 symlink 反推 .app 根,
  * 因此 app 移动位置后仍可用。
  *
  * 接收侧不需要新代码:app 已声明 `public.folder` 文档类型
- * (forge.config.ts CFBundleDocumentTypes),macOS 上 `open -a Cindy <目录>` 会通过
+ * (forge.config.ts CFBundleDocumentTypes),macOS 上 `open -a AIbert <目录>` 会通过
  * `open-file` 事件进入 bootstrap-electron 的 handleIncomingOpenFolder,落成
  * 「新建对话 + 预填工作目录」。
  *
@@ -26,7 +26,7 @@
  * 平台 / 构建门:
  *   - 仅 macOS(原生应用菜单本身就只在 darwin 装,见 installApplicationMenu)。
  *   - 仅 packaged:dev 模式下 process.resourcesPath 指向 Electron 自带 resources,
- *     包内 cli/aibert 不存在且 `open -a` 找不到 Cindy.app;dev 下给出说明弹窗而不动手。
+ *     包内 cli/aibert 不存在且 `open -a` 找不到 AIbert.app;dev 下给出说明弹窗而不动手。
  *
  * 卸载:导出 uninstallCindyCliCommand 作为命令行/测试入口,不挂菜单
  * (与 folderContextMenu.ts 的 unregisterFolderContextMenu 同一取舍)。
@@ -54,7 +54,7 @@ const log = createLogger('installCliCommand');
 
 /**
  * 装进 PATH 的命令名,**跟随本构建 edition 品牌**:由区域可执行名小写化而来
- * (global/cn 展示名统一为 Cindy → `cindy`;内部 dev 构建 → `cindydev`)。
+ * (global/cn 使用 AIbert 可执行文件名;内部 dev 构建使用独立命令)。
  * *nix 命令惯例用小写,与 forge 给 linux 包名用 `CINDY_EXE.toLowerCase()` 同一处理;
  * 未注入区域默认 global(见 brandRegion / region-and-editions.md §2.2)。
  */
@@ -228,7 +228,7 @@ export async function installCindyCliCommand(
         // 成功会从「应用程序」重新拉起并结束当前进程;失败则不建 symlink。
         app.moveToApplicationsFolder();
       } catch (err) {
-        log.warn('failed to move Cindy to Applications before CLI install', err);
+        log.warn('failed to move AIbert to Applications before CLI install', err);
       }
     }
     return;
@@ -239,7 +239,7 @@ export async function installCindyCliCommand(
 
   // 包内启动器脚本缺失(打包异常)→ 明确报错,不尝试建指向空的 symlink。
   if (!fs.existsSync(target)) {
-    log.warn('bundled cindy launcher missing; cannot install', { target: maskPath(target) });
+    log.warn('bundled CLI launcher missing; cannot install', { target: maskPath(target) });
     await showMessage(window, {
       type: 'error',
       message: labels.installCliErrorTitle,
@@ -250,7 +250,7 @@ export async function installCindyCliCommand(
 
   // 已正确安装:直接告知成功,不重复弹管理员授权。
   if (await isAlreadyLinked(source, target)) {
-    log.info('cindy CLI command already installed', { source: maskPath(source), target: maskPath(target) });
+    log.info('AIbert CLI command already installed', { source: maskPath(source), target: maskPath(target) });
     await showMessage(window, {
       type: 'info',
       message: fmt(labels.installCliSuccessTitle, source),
@@ -271,7 +271,7 @@ export async function installCindyCliCommand(
 
   try {
     await runWithAdmin(buildInstallShellCommand(target, source));
-    log.info('cindy CLI command installed', { source: maskPath(source), target: maskPath(target) });
+    log.info('AIbert CLI command installed', { source: maskPath(source), target: maskPath(target) });
     await showMessage(window, {
       type: 'info',
       message: fmt(labels.installCliSuccessTitle, source),
@@ -279,10 +279,10 @@ export async function installCindyCliCommand(
     });
   } catch (err) {
     if (isUserCancelledAdmin(err)) {
-      log.info('cindy CLI install cancelled by user at admin prompt');
+      log.info('AIbert CLI install cancelled by user at admin prompt');
       return;
     }
-    log.warn('failed to install cindy CLI command', err);
+    log.warn('failed to install AIbert CLI command', err);
     await showMessage(window, {
       type: 'error',
       message: labels.installCliErrorTitle,
@@ -306,7 +306,7 @@ export async function uninstallCindyCliCommand(): Promise<void> {
     stat = await fs.promises.lstat(source);
   } catch (err) {
     if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') return;
-    log.warn('failed to stat cindy CLI command for uninstall (non-fatal)', err);
+    log.warn('failed to stat AIbert CLI command for uninstall (non-fatal)', err);
     return;
   }
   if (!stat.isSymbolicLink()) {
@@ -316,22 +316,22 @@ export async function uninstallCindyCliCommand(): Promise<void> {
 
   try {
     await fs.promises.unlink(source);
-    log.info('cindy CLI command uninstalled', { source: maskPath(source) });
+    log.info('AIbert CLI command uninstalled', { source: maskPath(source) });
     return;
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
     if (code === 'ENOENT') return;
     if (!isPermissionError(err)) {
-      log.warn('failed to uninstall cindy CLI command (non-fatal)', err);
+      log.warn('failed to uninstall AIbert CLI command (non-fatal)', err);
       return;
     }
   }
   try {
     // elevated 命令自身也 symlink 把关(见 buildUninstallShellCommand),双保险。
     await runWithAdmin(buildUninstallShellCommand(source));
-    log.info('cindy CLI command uninstalled (elevated)', { source: maskPath(source) });
+    log.info('AIbert CLI command uninstalled (elevated)', { source: maskPath(source) });
   } catch (err) {
-    log.warn('failed to uninstall cindy CLI command with privileges (non-fatal)', err);
+    log.warn('failed to uninstall AIbert CLI command with privileges (non-fatal)', err);
   }
 }
 

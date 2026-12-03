@@ -1,8 +1,8 @@
+import { aibertDevStateDir } from './state-dir.mjs';
 import {
   copyFileSync, linkSync, lstatSync, mkdirSync, readFileSync,
   renameSync, rmSync, writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import {
@@ -106,7 +106,7 @@ function publish(buildInfoPath, noticePath) {
   if (noticePath && (notice?.version !== version || !hasRenderableContent(notice))) {
     throw new Error('更新说明必须与发布版本一致，且包含可显示的内容');
   }
-  const stateDir = join(tmpdir(), 'cindy-aibert-platform-dev');
+  const stateDir = aibertDevStateDir();
   const releaseDir = join(stateDir, 'desktop-releases');
   if (!lstatSync(stateDir).isDirectory() || !lstatSync(releaseDir).isDirectory()) {
     throw new Error('请先启动隔离后台以创建桌面发布目录');

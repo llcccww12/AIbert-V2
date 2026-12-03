@@ -262,7 +262,7 @@ omitting it retains normal companion defaults, and a rejected request can be cor
   Selected environment references use case-insensitive names on Windows and
   case-sensitive names on macOS/Linux, including nested MCP and delivery settings.
   Connection references resolve only from selected source entries, never from
-  Cindy's process environment. Values absent from the source remain missing
+  AIbert's process environment. Values absent from the source remain missing
   dependencies; a host-only variable is not offered as an importable credential.
   Ordinary companions without a binding or vault-only checkpoint need no cleanup
   writes or vault decryption. Deleting an imported companion stages a non-secret
@@ -279,7 +279,7 @@ omitting it retains normal companion defaults, and a rejected request can be cor
 - Claude Code, Codex and Pi use the shared `companion_connections` bridge for
   imported skills, commands and data queries. Only those host-owned subprocesses
   and connections receive imported variables; the model harness does not inherit
-  them. Values stay encrypted across restarts without changing Cindy's model route.
+  them. Values stay encrypted across restarts without changing AIbert's model route.
   Script, command, parser, source CLI and stdio MCP subprocesses inherit only OS execution
   basics plus their explicitly selected imported environment (and connection-local
   env). Unrelated launch tokens, proxy credentials and runtime injection variables
@@ -306,7 +306,7 @@ omitting it retains normal companion defaults, and a rejected request can be cor
   an omitted directory also uses that workspace. Environment references resolve
   only after selection, before anchoring relative paths. Discovery, takeover and
   runtime use the same directory, which must exist before launching the process;
-  invalid directories never fall back to Cindy's launch directory. External MCP
+  invalid directories never fall back to AIbert's launch directory. External MCP
   installations remain at their configured locations; their trees are not copied.
   `run_command` remains an authorized general command facility, with the existing
   companion workspace as its cwd; relative files and outputs use the same directory
@@ -383,7 +383,7 @@ omitting it retains normal companion defaults, and a rejected request can be cor
   Source-wide Hermes models and OpenClaw agent/default models use the existing
   model-mapping issue, just like a model specified on the job itself. Their
   automations remain paused and the source keeps running until mapped; the import
-  never silently substitutes Cindy's model during takeover.
+  never silently substitutes AIbert's model during takeover.
   Results stay in the automation's own task. Source delivery channels do not gate
   selection, verification or takeover; destinations saved by older checkpoints are
   kept in the encrypted binding but no longer probed or used.
@@ -544,7 +544,7 @@ is audited against the source inventory, not just the converted selection count.
 
 The owner-scoped `companion_connections.import_setup` tool lists remaining checks
 in pages, retries from the encrypted checkpoint, and permits explicit adoption of
-Cindy model/tool settings for selected entries with `use_cindy_settings`. That
+AIbert model/tool settings for selected entries with `use_cindy_settings`. That
 operation does not activate anything or waive context/workdir/data checks. Login
 uses the real existing account/plugin connection UI; credentials are never requested
 in chat. Ordinary conversation remains available while setup is deferred.
@@ -633,8 +633,8 @@ ignore them, but the host still rejects a conflicting selection before writing.
 An imported definition is not automatically equivalent to every source runtime.
 Selected source OAuth profiles remain private encrypted migration data under this
 import's explicit retain-selected-data requirement; they are not promoted to API
-key variables or used to implement Cindy's subscription login/refresh. Import
-does not read the Claude CLI credential store or change Cindy's normal
+key variables or used to implement AIbert's subscription login/refresh. Import
+does not read the Claude CLI credential store or change AIbert's normal
 subscription authentication path. Preserving a source profile does not mean its
 OAuth refresh is supported or its subscription can be used by another harness.
 The preview/result explicitly retains and identifies configurations requiring
@@ -668,7 +668,7 @@ build/data for recovery.
 
 Native OpenClaw `payload.kind=command` jobs retain argv, cwd, stdin, environment,
 wall-clock/idle timeouts and output limits in the encrypted definition. Since imported
-jobs became project automations they are not executed by Cindy: the paused automation
+jobs became project automations they are not executed by AIbert: the paused automation
 keeps the job's name and the source keeps running it. Native `heartbeat` payloads
 are preserved paused with their schedule and original definition; native context
 semantics remain explicitly pending, rather than being silently reduced to a reminder.
@@ -698,7 +698,7 @@ change is required.
 
 Native memory file links are restricted to canonical document vault roots named
 by `OBSIDIAN_VAULT_PATH` in the selected source's own config/.env. Memory files
-cannot add roots, and Cindy's process environment is not a grant. Other external
+cannot add roots, and AIbert's process environment is not a grant. Other external
 files and all external directory traversal remain rejected, including retries of
 old checkpoints that only contained a boolean link exception. Native command
 argv, cwd and stdin are now opaque to the read planner, even when a literal secret

@@ -4,13 +4,13 @@
 
 ## Can I set up a buddy offline, before any model inference?
 
-**Skip Sign-In** opens the desktop interface offline without a Cindy account.
-Cindy account-backed services require sign-in; connected third-party API models can still be used.
+**Skip Sign-In** opens the desktop interface offline without an AIbert account.
+AIbert account-backed services require sign-in; connected third-party API models can still be used.
 
 - **Creating a named buddy needs an available model.** Choose one in **Buddies → + → New buddy**.
   Preparation automatically starts its first hello, before you send a message.
   It is marked ready when the runtime accepts that turn, not when the full reply appears.
-- **The built-in Cindy can be listed while waiting for a model.** During pending or failed initial
+- **The built-in AIbert can be listed while waiting for a model.** During pending or failed initial
   preparation, name, self-introduction, personality and **What you know about me** remain read-only.
   Model settings stay available: use **Change Model** or retry preparation for the same buddy.
 - **There is no supported hand-authored declaration / zero-inference setup route**, including in

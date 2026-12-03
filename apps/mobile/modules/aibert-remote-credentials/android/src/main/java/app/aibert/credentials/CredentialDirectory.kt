@@ -90,10 +90,10 @@ private fun acquireExclusivePublishLock(lock: File, marker: File): Boolean {
 
 internal class CredentialDirectory(private val realm: String, private val member: String) {
   private val origin = when (realm) {
-    "global" -> "https://device-link.cindy.app"
-    "cn" -> "https://device-link.cindy.com.cn"
+    "global" -> BuildConfig.CREDENTIAL_DIRECTORY_GLOBAL_ORIGIN
+    "cn" -> BuildConfig.CREDENTIAL_DIRECTORY_CN_ORIGIN
     else -> throw CredentialFailure("CREDENTIAL_INVALID_IDENTITY")
-  }
+  }.ifEmpty { throw CredentialFailure("CREDENTIAL_UNAVAILABLE") }
   private suspend fun request(path: String, method: String, token: String, body: JSONObject? = null): JSONObject = withContext(Dispatchers.IO) {
     requireCredential(token.isNotEmpty() && token.length <= 16_384 && '\r' !in token && '\n' !in token, "CREDENTIAL_INVALID_IDENTITY")
     val connection = URL("$origin/api/device-link/identities$path").openConnection() as HttpsURLConnection

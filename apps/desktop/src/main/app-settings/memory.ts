@@ -79,7 +79,7 @@ interface MemorySectionDeps {
 /** The production settings entry; adapters inject the existing initialized runtime. */
 export function createMemorySettingsSection(deps: MemorySectionDeps): AppSettingsSection {
   return {
-    id: 'memory', title: '记忆开关', description: 'Cindy 记忆和各引擎记忆的开关。恢复默认只恢复开关，不删除已有记忆。',
+    id: 'memory', title: '记忆开关', description: 'AIbert 记忆和各引擎记忆的开关。恢复默认只恢复开关，不删除已有记忆。',
     effective: 'immediate-or-when-idle',
     schema: z.strictObject({ maker: z.boolean().optional(), claudeCode: z.boolean().optional(),
       codex: z.boolean().optional(), pi: z.boolean().optional() }),
@@ -92,7 +92,7 @@ export function createMemorySettingsSection(deps: MemorySectionDeps): AppSetting
       if (next.maker && conflictingFields.length) return {
         ok: false,
         errorCode: 'MEMORY_SETTINGS_CONFLICT',
-        message: 'Cindy 记忆开启时不能修改 Claude Code 或 Codex 原生记忆。请先将 maker 设为 false，再修改这些字段；本次未应用任何字段。',
+        message: 'AIbert 记忆开启时不能修改 Claude Code 或 Codex 原生记忆。请先将 maker 设为 false，再修改这些字段；本次未应用任何字段。',
         conflictingFields,
         requires: { maker: false },
       };

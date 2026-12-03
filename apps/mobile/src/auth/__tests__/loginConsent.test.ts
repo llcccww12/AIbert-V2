@@ -6,16 +6,23 @@ import ts from "typescript";
 
 import { parseLegalSegments } from "@/auth/legalText";
 import { LOGIN_CONSENT_ROW } from "@/auth/loginSkinLayout";
-import { LEGAL_LINKS } from "@/config/legalLinks";
 import { loginPalettes } from "@/theme/tokens";
 import { loginMessages } from "@/auth/loginMessages";
 
-it('evaluates the production regional legal links for the Global build', () => {
-  const source = readFileSync(resolve(process.cwd(), 'src/config/legalLinks.ts'), 'utf8');
-  const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const exports: any = {};
-  new Function('require', 'exports', compiled)(() => ({ AUTH_REGION: 'global' }), exports);
-  expect(exports.LEGAL_LINKS).toEqual({ termsOfService: 'https://cindy.app/terms', privacyPolicy: 'https://cindy.app/privacy' });
+it('opens only configured enterprise legal URLs', async () => {
+  vi.resetModules();
+  vi.stubEnv('EXPO_PUBLIC_AIBERT_TERMS_OF_SERVICE_URL', 'https://enterprise.example.invalid/terms');
+  vi.stubEnv('EXPO_PUBLIC_AIBERT_PRIVACY_POLICY_URL', 'https://enterprise.example.invalid/privacy');
+  try {
+    const { LEGAL_LINKS } = await import('@/config/legalLinks');
+    expect(LEGAL_LINKS).toEqual({
+      termsOfService: 'https://enterprise.example.invalid/terms',
+      privacyPolicy: 'https://enterprise.example.invalid/privacy',
+    });
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
 });
 
 // The P1 was clipped Android hit bounds and an unlabeled checkbox. Run the
@@ -85,15 +92,17 @@ describe("parseLegalSegments(单 key 内联链接标记,词序无关)", () => {
   });
 });
 
-describe("LEGAL_LINKS(区域分流,测试构建 = cn)", () => {
-  it("cn 构建 → cindy.cn 双链接", () => {
-    expect(LEGAL_LINKS.termsOfService).toBe(
-      "https://cindy.cn/terms",
-    );
-    expect(LEGAL_LINKS.privacyPolicy).toBe(
-      "https://cindy.cn/privacy",
-    );
-  });
+it('leaves legal destinations unavailable when unconfigured or invalid', async () => {
+  vi.resetModules();
+  vi.stubEnv('EXPO_PUBLIC_AIBERT_TERMS_OF_SERVICE_URL', undefined);
+  vi.stubEnv('EXPO_PUBLIC_AIBERT_PRIVACY_POLICY_URL', 'file:///privacy');
+  try {
+    const { LEGAL_LINKS } = await import('@/config/legalLinks');
+    expect(LEGAL_LINKS).toEqual({ termsOfService: '', privacyPolicy: '' });
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
 });
 
 describe("consent 双态色板(figma wave5 SVG 源码核对值,与桌面 --login-consent-* 同源)", () => {

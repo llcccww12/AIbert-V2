@@ -1,6 +1,6 @@
 # Issue #5406：Windows 无障碍文本崩溃复现
 
-这是独立 Electron 引擎实验，**不会启动 Cindy 应用或访问正式 profile**。仅载入合成文本，
+这是独立 Electron 引擎实验，**不会启动 AIbert 应用或访问正式 profile**。仅载入合成文本，
 无账号、模型、真实消息、插件、网络页面或 OS 输入注入。它不属于默认单测，也不修改应用
 的无障碍设置、Electron pin 或崩溃退出策略。
 
@@ -19,7 +19,7 @@
 - 本机 Windows 11 x64，Electron **41.10.3** / Chromium **146.0.7680.216**。
 - 12 个带 `content-visibility: auto` 的段落，每帧改一个段落内 `span.textContent`，
   同时通过 CDP 请求完整 AX 树，能产生与 #5406 摘要完全相同的签名。
-- 不需要 React、Markdown 重写、滚动、折叠、自动化输入或 Cindy 任务。
+- 不需要 React、Markdown 重写、滚动、折叠、自动化输入或 AIbert 任务。
   模拟器保留了每两帧一次 `getBoundingClientRect()`；尚未证明该读取是否必要。
 - 三个 seed（5406、5407、5408）分别于 **944、550、638 ms** 崩溃，均有独立 dump。
 - `--containment=off` 保持其他条件，120 秒 / 7,190 次文本更新 / 2,538 次 CDP 查询，未崩溃。
@@ -73,7 +73,7 @@ AXBlockFlowData::ComputeNeighborOnLine
 前者求下一行内节点，后者求上一行内节点。详见 [现场对照报告](FIELD-COMPARISON.md)。
 这些不是 Issue 所述的 0.1.96 原件，不能代替其独立复核，也未确认具体 DOM／React 组件。
 本实验经 CDP `getFullAXTree` 触发，不能据此认定历史现场或 Issue 原现场也调用了该工具。
-最小 DOM 用例没有载入 Cindy 组件；新增 `--scenario=component` 直接构建当前真实 MessageStream。
+最小 DOM 用例没有载入 AIbert 组件；新增 `--scenario=component` 直接构建当前真实 MessageStream。
 关闭 containment 的结果只是受控对照，不等于生产修复已验收。
 
 验证：签名解析器单测通过（精确匹配、错误码/RVA/GUID/age反例、损坏数据）；脚本语法检查

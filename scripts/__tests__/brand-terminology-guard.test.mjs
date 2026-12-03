@@ -7,6 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const guard = fileURLToPath(new URL('../brand-terminology-guard.mjs', import.meta.url));
+const sourceGuard = fileURLToPath(new URL('../check-source-brand.mjs', import.meta.url));
 
 // Real CLI and pipe, synthetic Git output and virtual files: no dependency on
 // checkout size or thousands of filesystem fixtures (#8132). The existing brand
@@ -91,4 +92,44 @@ test('brand CLI rejects working-tree source paths with the retired name', (t) =>
     assert.ok(result.stderr.includes(file), result.stderr);
   }
   assert.doesNotMatch(result.stderr, /cindy-migrated|cindy-generated|Cindy-history/);
+});
+
+// Whole-source delivery audit: the prior guard skipped some paths and deployment defaults.
+// One untracked endpoint example and one tracked legacy alias exercise CLI reporting and exit status.
+test('source audit reports retained references and rejects private deployment findings', (t) => {
+  const cwd = mkdtempSync(path.join(os.tmpdir(), 'source-brand-audit-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  const write = (name, text) => {
+    const file = path.join(cwd, name);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  };
+  const audit = () => spawnSync(process.execPath, [sourceGuard, '--json'], { cwd, encoding: 'utf8' });
+  git('init', '-q');
+  write('NOTICE', 'Cindy\n');
+  write('apps/host/package.json', JSON.stringify({ bin: { 'aibert-host': 'index.js', 'cindy-host': 'index.js' } }));
+  git('add', '--', 'NOTICE', 'apps/host/package.json');
+  const clean = audit();
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.deepEqual(JSON.parse(clean.stdout).matches[0], {
+    file: 'NOTICE', references: { 'licence-and-attribution': [1] },
+  });
+
+  write('config/endpoint.private.json.example', '{"service":"https://old.cindy.app"}\n');
+  write('docs/guide.md', 'Usage: `cindy-host serve`\n');
+  write('apps/desktop/src/main/updateService.ts', 'const state = { reason: "Restart Cindy." };\n');
+  write('aibert-platform/deploy/relay.Dockerfile', 'RUN pnpm --filter @cindy/relay build\n');
+  const blocked = audit();
+  assert.equal(blocked.status, 1, blocked.stderr);
+  assert.deepEqual(JSON.parse(blocked.stdout).blockers, [
+    { file: 'aibert-platform/deploy/relay.Dockerfile', line: 1, rule: 'old-workspace-filter-in-deployment' },
+    { file: 'apps/desktop/src/main/updateService.ts', line: 1, rule: 'old-brand-in-desktop-update-copy' },
+    { file: 'config/endpoint.private.json.example', line: 1, rule: 'old-service-in-private-deployment' },
+    { file: 'docs/guide.md', line: 1, rule: 'old-command-in-usage' },
+  ]);
+  assert.doesNotMatch(blocked.stdout, /https:\/\//);
 });

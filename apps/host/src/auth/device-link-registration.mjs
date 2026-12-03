@@ -1,5 +1,5 @@
 /**
- * After `cindy-host login`: let Device Link register this Host again.
+ * After `aibert-host login`: let Device Link register this Host again.
  *
  * A device removed from the account in Device Link registers again only with a token from an explicit sign-in made after
  * the removal (the server reads the token's sign-in methods and time; refreshed tokens carry neither). `serve` always

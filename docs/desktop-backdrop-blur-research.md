@@ -77,7 +77,7 @@ Fullscreen/Spaces and other macOS releases remain unverified.
 > [`design-rules/wallpaper.md`](design-rules/wallpaper.md).
 
 **Colorless material (2026-11-11).** Measured over a neutral gray desktop, the HUD
-material gave the sidebar a cooler hue than Cindy's surfaces (dark, 100%
+material gave the sidebar a cooler hue than AIbert's surfaces (dark, 100%
 transparency: sidebar `#7F8083` vs main area `#BFBFBF`; light: `#D1D2D5` vs `#BFBFBF`).
 On macOS 27 the `NSVisualEffectView` layer tree is a `CABackdropLayer`
 (`sdrNormalize`, `gaussianBlur` radius 30, `colorSaturate` 1.6 dark / 1.9 light)
@@ -102,7 +102,7 @@ selector) and applies a mask with a fixed opaque left cap and stretchable transp
 center. Its appearance follows the current light/dark theme. This reuses the
 placement/lifecycle described in [Electron's native window implementation](https://github.com/electron/electron/blob/v42.0.0/shell/browser/native_window_mac.mm).
 Width zero removes it. A local-only `theme:set-sidebar-width` IPC accepts a finite
-bounded width from a trusted top-level Cindy renderer; main derives the sender's
+bounded width from a trusted top-level AIbert renderer; main derives the sender's
 window, applies its zoom factor, and clamps to the content bounds. No renderer can
 submit a native handle or target another window. Geometry changes do not reapply
 the whole-window radius, update other windows or persist settings.

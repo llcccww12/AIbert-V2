@@ -1,7 +1,7 @@
 /**
  * 测试价值
  * - 生产入口与可观察结果：botProjectMemory 的 teammateMemoryDirs + readTeammateMemories，即云端伙伴上传
- *   （companion-cloud/host.ts）读到的记忆集合。V2 伙伴上传项目里 `.cindy/memory/` 的记忆；搬进项目没走完时
+ *   （companion-cloud/host.ts）读到的记忆集合。V2 伙伴上传项目里 `.aibert/memory/` 的记忆；搬进项目没走完时
  *   项目外旧位置里还没复制的记忆、升级没走完时旧文件夹里还没复制的记忆照样上传（不被误写墓碑）；
  *   两步都完成后只读项目里的记忆（项目里删掉的才会被墓碑）。
  * - 规则依据：cloud-companions.md §2.1 记忆一行；修复「V2 记忆从不离开这台电脑、V1 上传可能删掉项目里同名记忆」；
@@ -41,7 +41,7 @@ it('uploads a V2 teammate\'s project memories, with not-yet-copied earlier ones 
   const workspace = teammateWorkspaceDir(root, 'bot_mia');
   await mkdir(workspace, { recursive: true });
   const project = teammateProjectMemoryDir(workspace);
-  expect(project).toBe(path.join(workspace, '.cindy', 'memory'));
+  expect(project).toBe(path.join(workspace, '.aibert', 'memory'));
   await put(project, 'user_tea.md', 'project version');
   await put(project, 'MEMORY.md', 'index');
   await put(project, 'README.md', 'portable memory format guide');
@@ -71,26 +71,26 @@ it('refuses to read a project memory folder that is a link', async () => {
   const workspace = teammateWorkspaceDir(root, 'bot_mia');
   const outside = path.join(root, 'outside');
   await put(outside, 'user_notes.md', 'private');
-  await mkdir(path.join(workspace, '.cindy'), { recursive: true });
+  await mkdir(path.join(workspace, '.aibert'), { recursive: true });
   await symlink(outside, teammateProjectMemoryDir(workspace), process.platform === 'win32' ? 'junction' : 'dir');
   await expect(teammateMemoryDirs(root, 'bot_mia', true)).rejects.toThrow('link');
 });
 
 // #10568: root-workspace relocation preserves the owner-shaped scope and the
-// project memory path, without weakening the existing .cindy/memory link refusal.
+// project memory path, without weakening the existing .aibert/memory link refusal.
 it('reads and writes V2 project memory through a relocated workspace root', async () => {
   root = await mkdtemp(path.join(os.tmpdir(), 'teammate-memory-moved-'));
   const owner = path.join(root, 'owners', 'owner');
   const workspace = teammateWorkspaceDir(owner, 'bot_mia');
   const target = path.join(root, 'data-disk');
-  await put(path.join(target, '.cindy', 'memory'), 'project_notes.md', 'moved memory');
+  await put(path.join(target, '.aibert', 'memory'), 'project_notes.md', 'moved memory');
   await mkdir(path.dirname(workspace), { recursive: true });
   await symlink(target, workspace, process.platform === 'win32' ? 'junction' : 'dir');
   const memory = teammateProjectMemoryStorageDir(workspace, owner);
   expect(memory).toBe(teammateProjectMemoryDir(workspace));
   expect(await readTeammateMemories([memory!])).toEqual([{ filename: 'project_notes.md', content: 'moved memory' }]);
   await put(memory!, 'project_later.md', 'after restart');
-  expect(await readTeammateMemories([path.join(target, '.cindy', 'memory')])).toEqual([
+  expect(await readTeammateMemories([path.join(target, '.aibert', 'memory')])).toEqual([
     { filename: 'project_later.md', content: 'after restart' }, { filename: 'project_notes.md', content: 'moved memory' },
   ]);
 });

@@ -86,6 +86,7 @@
     "design:inventory:report": "node scripts/design-inventory.mjs --report",
     "i18n:glossary-doc": "node scripts/generate-glossary-doc.mjs",
     "check:brand-terminology": "node scripts/brand-terminology-guard.mjs",
+    "check:brand-source": "node scripts/check-source-brand.mjs",
     "check:endpoints": "node scripts/check-endpoint-literals.mjs",
     "generate:app-icons": "node apps/desktop/scripts/generate-app-icons.mjs",
     "generate:project-symbols": "node apps/desktop/scripts/generate-project-symbols.mjs",

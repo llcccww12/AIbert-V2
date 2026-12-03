@@ -23,7 +23,8 @@ import {
 
 const LOOP_LAG_SAMPLE_MS = 250;
 const KEY = "aibert.mobile.localDiagnostics.v1";
-const DEFAULT_ENABLED = process.env.EXPO_PUBLIC_CINDY_DIAGNOSTICS === "1";
+const DEFAULT_ENABLED = (process.env.EXPO_PUBLIC_AIBERT_DIAGNOSTICS
+  ?? process.env.EXPO_PUBLIC_CINDY_DIAGNOSTICS) === "1";
 let enabled = false;
 let override: boolean | undefined;
 let persistedOverride: boolean | undefined;

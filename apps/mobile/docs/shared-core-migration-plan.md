@@ -1,4 +1,4 @@
-# Cindy Mobile Shared Core Migration Plan
+# AIbert Mobile Shared Core Migration Plan
 
 > 反馈范围修订（2026-11-11）：本文旧有的 Issue Confirm「desktop-only／不做手机表单」限制及全屏表单方案仅作历史记录，已由[当前反馈卡片范围](remote-control-plan.md#反馈卡片当前范围)替代。
 

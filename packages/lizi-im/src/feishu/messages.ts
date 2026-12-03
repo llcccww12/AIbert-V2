@@ -20,7 +20,7 @@ export const messages = {
       return tt(`${K}.lifecycle.online`, '🟢 已上线，可以开聊啦~');
     },
     get offline(): string {
-      return tt(`${K}.lifecycle.offline`, '🔴 Cindy 已离线，暂时无法通过当前 IM 继续聊天。');
+      return tt(`${K}.lifecycle.offline`, '🔴 AIbert 已离线，暂时无法通过当前 IM 继续聊天。');
     },
     get offlineNotice(): string {
       return tt(`${K}.lifecycle.offlineNotice`, '🔔 我之前离线过一段时间，期间的消息可能没有收到哦~');
@@ -40,7 +40,7 @@ export const messages = {
      * 刻意保持中英双语、不随界面语言切换:读者是不认识主人的陌生人。
      */
     strangerNotice:
-      '👋 我是一位主人的个人 Cindy 助理，只响应主人本人的指令~\nI am a personal Cindy assistant and only respond to my owner.',
+      '👋 我是一位主人的个人 AIbert 助理，只响应主人本人的指令~\nI am a personal AIbert assistant and only respond to my owner.',
     /**
      * 开场白卡已发出但话题 id 无法恢复、撤回也失败时的兜底提示 — 回复落在
      * 开场白所在话题内, 本轮不起 turn(降级群 lane 会一边留着「思考中」的
@@ -105,12 +105,12 @@ export const messages = {
     },
     /** A later card of a multi-card final answer could not be sent. */
     get continuationFailed(): string {
-      return tt(`${K}.streaming.continuationFailed`, '⚠️ 后面的内容没能发出，完整回复可在 Cindy 桌面端查看。');
+      return tt(`${K}.streaming.continuationFailed`, '⚠️ 后面的内容没能发出，完整回复可在 AIbert 桌面端查看。');
     },
     get deliveryFailed(): string {
       return tt(
         `${K}.streaming.deliveryFailed`,
-        '⚠️ 这条回复过长或包含飞书暂不支持的内容，请在 Cindy 桌面端查看完整回复。',
+        '⚠️ 这条回复过长或包含飞书暂不支持的内容，请在 AIbert 桌面端查看完整回复。',
       );
     },
   },

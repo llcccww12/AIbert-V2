@@ -28,6 +28,7 @@ import { assertTrustedAppRendererEvent } from '../security/trustedAppRenderer.js
 import { requireObject, requireString, throwIpcError } from '../utils/ipcValidate.js';
 import { parseMarketSource } from './sources/parse.js';
 import { LocalIconRequestGate } from './localIconRequestGate.js';
+import { readDepartmentPluginIcon } from './departmentIcon.js';
 import {
   getPluginMarketService as service,
   type PluginIdleUpgradeRuntimeConfig,
@@ -269,6 +270,11 @@ export function registerPluginMarketIpc(): void {
     const id = requireString(operationId, 'operationId');
     if (!/^[A-Za-z0-9_-]{16,128}$/.test(id)) throwIpcError('INVALID_PARAMS', 'Invalid local share operation');
     return releaseLocalPluginShare(event.sender.id, id);
+  });
+  ipcMain.handle('plugin-market:department-icon', (event, source: unknown) => {
+    assertTrustedAppRendererEvent(event);
+    const url = requireString(source, 'source');
+    return readDepartmentPluginIcon(url).catch(() => undefined);
   });
   ipcMain.handle('plugin-market:local-icons', (event, raw: unknown) => {
     assertTrustedAppRendererEvent(event);

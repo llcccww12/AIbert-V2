@@ -6,6 +6,8 @@
  * project skip these; the teammate's own entries reach its tasks.
  */
 
+export const TEAMMATE_PROJECT_SETTINGS_DIR = '.aibert/settings';
+
 const TEAMMATE_PROJECT_PATH = /[\\/]owners[\\/][^\\/]+[\\/]bots[\\/]([^\\/]+)[\\/]workspace[\\/]*$/;
 
 /** The teammate folder name for a project path, or null when it is an ordinary project. */

@@ -17,7 +17,7 @@ export class HostAccountMismatchError extends Error {
 /** There is account data but no saved session: an ordinary signed-out start, not a failure. */
 export class HostSignInRequiredError extends Error {
   constructor() {
-    super('Sign in with `cindy-host login` before opening account data');
+    super('Sign in with `aibert-host login` before opening account data');
     this.name = 'HostSignInRequiredError';
   }
 }

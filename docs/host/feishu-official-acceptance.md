@@ -1,4 +1,4 @@
-# 云端 Cindy 官方飞书与 Lark 验收
+# 云端 AIbert 官方飞书与 Lark 验收
 
 代码级审查已完成，未实测，待同事实测。准备独立的 Linux 云端测试设备、已登录的测试桌面、非主力的飞书或 Lark 账号，
 以及同时启用测试组织应用和商店应用的测试组织。请组织管理员提供两个测试应用的 App ID。
@@ -9,23 +9,23 @@
 
 1. 由验收负责人部署候选包。先核对云端测试设备的独立身份、当前区域和现有绑定。
    在测试桌面和两个测试应用里分别记下现有绑定及工作电脑，作为前后对照。
-   未绑定时，`cindy-host feishu official list` 应显示 `disabled`，云端不连接官方 hook。
-2. 授权人在云端的交互终端执行 `cindy-host feishu official connect <app-id>`，
+   未绑定时，`aibert-host feishu official list` 应显示 `disabled`，云端不连接官方 hook。
+2. 授权人在云端的交互终端执行 `aibert-host feishu official connect <app-id>`，
    用测试账号在本人设备打开终端上显示的授权链接。重定向或管道输出应在发起前拒绝。
    链接只在授权人的终端显示。若服务端发现会替换已有绑定，Host 会自动取消本轮，终端显示绑定未完成的失败结果；
    不要在飞书侧继续确认。一个应用确认后再关联第二个。
    新绑定可能成为该应用的工作电脑，所以两个应用都须由测试账号操作。
-3. 各自回读 `cindy-host feishu official list`。看到 `authoritative: true` 后，
+3. 各自回读 `aibert-host feishu official list`。看到 `authoritative: true` 后，
    核对应用 ID、品牌、商店或组织应用类型，以及两条确切的 `bindingId`。
    旧服务协商为 `single-binding` 或 `current-app` 时，记录当前投影视图，组织与商店并存一项留待复验。
    状态、设置文件、远程投影和日志均不得含链接、关联码或票据。只记录脱敏的检查结果。
-4. 用 `cindy-host feishu official select <binding-id>` 选择云端为目标应用的工作电脑。
+4. 用 `aibert-host feishu official select <binding-id>` 选择云端为目标应用的工作电脑。
    该条绑定须已确认且 `canSelect: true`。成功后对照两个应用各自的工作电脑。
    仅在测试桌面上从本机设置把同一应用选回该桌面，再回读。重启云端或读取列表都不得改变选择。
    回执丢失时先查询状态，确认实际结果。
 5. 把两个测试应用的工作电脑分别设为云端。关闭控制端，从每个应用发一条短消息，
    对照回复与云端任务记录。由验收负责人重启云端后再发一条，核对现有绑定恢复、收发成功。
-6. 用 `cindy-host feishu official remove <binding-id>` 只解绑步骤 3 记录的本轮 ID。
+6. 用 `aibert-host feishu official remove <binding-id>` 只解绑步骤 3 记录的本轮 ID。
    先解绑一个，确认它的消息不再派给云端，另一个仍能收发。再解除本轮另一条绑定。
    重启后确认云端未配置、无官方飞书连接，和步骤 1 的记录逐项对照。
 

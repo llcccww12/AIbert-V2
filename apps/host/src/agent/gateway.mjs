@@ -1,5 +1,5 @@
 /**
- * Cindy gateway credentials for the host.
+ * AIbert gateway credentials for the host.
  *
  * Reads the same two artefacts the Desktop uses for its gateway-key lane: the
  * owner-scoped API key in `safe-storage` (Chromium OSCrypt, already implemented

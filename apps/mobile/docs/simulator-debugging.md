@@ -53,27 +53,27 @@ request still requires fresh bundle logs and visible page verification.
 ### Which iOS Simulator
 
 The repository does not pin a simulator; each developer chooses locally. By default
-(`CINDY_MOBILE_SIMULATOR=auto`) `whoami`, `rebuild` and `open` use Cindy's own simulator — the
+(`CINDY_MOBILE_SIMULATOR=auto`) `whoami`, `rebuild` and `open` use AIbert's own simulator — the
 official Baguette plugin's private device set at
-`~/Library/Application Support/BaguetteCindy/devices`, shown in Cindy's sidebar — and fall back
-to the system (Xcode) simulator only when Cindy's is not installed or its plugin setting has
-paused running. With nothing booted in Cindy's simulator they report `cindy-idle` with its
+`~/Library/Application Support/BaguetteCindy/devices`, shown in AIbert's sidebar — and fall back
+to the system (Xcode) simulator only when AIbert's is not installed or its plugin setting has
+paused running. With nothing booted in AIbert's simulator they report `cindy-idle` with its
 reusable devices instead of picking a system device; boot one through the plugin. `--udid` uses
-whichever of those sets holds that device. Using the system simulator while Cindy's is available
+whichever of those sets holds that device. Using the system simulator while AIbert's is available
 reports `system-while-cindy-available` (`simulatorNotice` in `whoami --json`). Keep a personal
 choice outside the repository, e.g. in your shell profile:
 
 | `CINDY_MOBILE_SIMULATOR` | Effect |
 |---|---|
-| `auto` (default) | Cindy while it is available, otherwise system |
-| `cindy` | Only Cindy's simulator; error when unavailable |
+| `auto` (default) | AIbert while it is available, otherwise system |
+| `cindy` | Only AIbert's simulator; error when unavailable |
 | `system` | Only the system simulator |
 | absolute path | Only that CoreSimulator device set |
 
 Devices outside the system set have no external window: `mobile:sim:open` refuses them and
-`whoami --viewer` reports the viewer as unavailable; view Cindy's devices in its sidebar.
+`whoami --viewer` reports the viewer as unavailable; view AIbert's devices in its sidebar.
 `rebuild` builds those with the generic Simulator destination (xcodebuild only sees the system
-set) and installs with `simctl --set`. Cindy's simulator shuts devices down after its idle
+set) and installs with `simctl --set`. AIbert's simulator shuts devices down after its idle
 setting (15 minutes by default; plugin input renews it, scripts do not). Native E2E (Maestro)
 still uses the system simulator.
 
@@ -138,10 +138,10 @@ Metro 每 5 秒核对启动时的项目目录。目录被回收、移动，或�
    机型要求，不能因另一型号已经启动就把它当作目标，也不使用已知被其他任务占用的设备。机型
    和个人选择都没有时可复用唯一已启动设备，否则询问。后续命令保持相同 region、UDID、模拟器
    后端和 mock 开关。
-   Cindy 模拟器经已安装的 `cindy-simulator` 插件操作：先查实时详情和 `devices`，按精确 UDID
+   AIbert 模拟器经已安装的 `cindy-simulator` 插件操作：先查实时详情和 `devices`，按精确 UDID
    操作，只用 `environment` 列出的已安装 runtime，同机型有可复用设备时不重复创建。`auto` 只在
    插件未安装或 `RUNTIME_DISABLED` 时回退系统模拟器；固定 `cindy` 时报告不可用，不替用户重新
-   启用插件。Cindy 模拟器的设备全部关机或都被其他任务占用，不是回退理由：通过插件复用或新建
+   启用插件。AIbert 模拟器的设备全部关机或都被其他任务占用，不是回退理由：通过插件复用或新建
    一台。Agent 不自行设置 `CINDY_MOBILE_SIMULATOR=system`，也不用 `simctl create` 在系统模拟器
    里建设备，除非用户明确要求或插件不可用。任务跨回合、rebase 或换提交后继续测试时，按当前
    流程和个人选择重新选设备，不因上次用过就沿用。
@@ -167,11 +167,11 @@ Metro 每 5 秒核对启动时的项目目录。目录被回收、移动，或�
    结果：`rebuild` 可能已经安装成功但因 Metro 未就绪而以非零退出；此时准备 Metro 后启动正确
    App，不必再次编译。只有 Metro 属于目标 worktree 后才 launch/reload App。
 6. 按下方身份合同确认 `whoami healthy: true`、`native-matched` 和本次新的 `iOS Bundled …`，
-   再进入真实目标页面。Cindy 模拟器用插件查看器（确认 `previewOpened`），系统外部窗口用
+   再进入真实目标页面。AIbert 模拟器用插件查看器（确认 `previewOpened`），系统外部窗口用
    `mobile:sim:open` 并以 `whoami --viewer` 检查；两者都需要实际截图/目检页面，窗口进程不等于画面。
 
 截图和 `mobile-identity.json`、本次 bundle 日志放进同一任务产物目录，记录页面/场景、设备
-UDID、方向、主题及未验证项。交付时简要说明模拟器后端（Cindy 或系统）与机型、设备/方向/主题、
+UDID、方向、主题及未验证项。交付时简要说明模拟器后端（AIbert 或系统）与机型、设备/方向/主题、
 区域与 bundle ID、worktree/分支、是否复用 Metro、身份与页面验证结果，并附实际图片；后端或机型
 不是默认选择时写明原因；失败时指出具体失败层级和下一步，不把
 device-link 故障说成模拟器故障。旧 checkout 缺少本流程所需入口（`--udid`、`--mock`、
@@ -297,7 +297,7 @@ Consequences:
   worktree, source, region and environment all match. If `8081` belongs to this
   worktree but its injected fingerprint no longer equals the current worktree, it
   refuses instead of claiming Metro is reusable.
-- An authorized `--takeover` stops only a confirmed Cindy Metro on `8081` (and
+- An authorized `--takeover` stops only a confirmed AIbert Metro on `8081` (and
   refreshes this worktree's own Metro after an amend/rebase/reset or edit);
   unknown/non-Metro owners are refused. Use `mobile:sim:whoami` to inspect ownership.
 - An explicit `--port <p>` starts Metro only. It refuses an occupied port, cannot
@@ -311,13 +311,13 @@ When `8081` serves another task and you are not authorized to take it over, give
 this task its own device and port instead of waiting or taking over:
 
 1. Use a device no other task is using, in the backend this task already selected:
-   for Cindy's simulator create or reuse one through the `cindy-simulator` plugin;
+   for AIbert's simulator create or reuse one through the `cindy-simulator` plugin;
    only for the system simulator use `xcrun simctl create`. Either set can
-   `xcrun simctl clone` a shut-down device to keep its login (for Cindy's, add the
+   `xcrun simctl clone` a shut-down device to keep its login (for AIbert's, add the
    `--set` below). One device follows one Metro; never repoint a device another task
    is testing on.
 2. Boot it and wait until ready: `xcrun simctl boot <UDID> && xcrun simctl bootstatus <UDID> -b`
-   (for a device in Cindy's simulator, add `--set "$HOME/Library/Application Support/BaguetteCindy/devices"`
+   (for a device in AIbert's simulator, add `--set "$HOME/Library/Application Support/BaguetteCindy/devices"`
    after `simctl`). `rebuild` only accepts a booted device and exits before
    installing otherwise.
 3. Install the matching native app on it:
@@ -329,7 +329,7 @@ this task its own device and port instead of waiting or taking over:
    as the other commands). `whoami` scans `8081`–`8086` plus the explicit
    `--port`, so any other free port also works.
 5. Point the device and relaunch the app (`<bundleId>` is `bundleId` in the
-   `whoami` JSON). For a device in Cindy's simulator, add
+   `whoami` JSON). For a device in AIbert's simulator, add
    `--set "$HOME/Library/Application Support/BaguetteCindy/devices"` after `simctl`:
 
    ```bash
@@ -610,7 +610,7 @@ reopening，但意图仍贴底而几何突然远离尾部，不能直接归因�
 构建并安装测试版后用日志验证。不要把「可以用真机测」理解成在电脑上镜像手机画面逐步点按：
 镜像只能看画面，看不到版本和日志，2026-10-17 曾因此耗掉整轮时间。
 
-需要在真机上与正式 Cindy 并存安装测试版时，用另一个 bundle ID，不覆盖用户的正式 App
+需要在真机上与正式 AIbert 并存安装测试版时，用另一个 bundle ID，不覆盖用户的正式 App
 （心动团队用 `com.aibert.mobiletest`，该 App ID 已有自动签名描述文件；临时新建的 ID 签名不可靠）：
 
 - 用临时 `self-host-regions.json` 覆盖 `iosBundleId`，通过 `CINDY_SELF_HOST_REGIONS_FILE`

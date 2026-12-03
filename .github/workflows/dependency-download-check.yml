@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.repository == 'makecindy/cindy' && github.ref == 'refs/heads/main'
+    if: vars.AIBERT_ENABLE_DEPENDENCY_CHECK == '1' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release-dependencies
@@ -37,23 +37,31 @@ jobs:
           CN_BUCKET: ${{ vars.CN_OSS_BUCKET }}
           GLOBAL_REGION: ${{ vars.GLOBAL_OSS_REGION }}
           GLOBAL_BUCKET: ${{ vars.GLOBAL_OSS_BUCKET }}
+          CN_DOWNLOAD_BASE: ${{ vars.CN_DEPENDENCY_DOWNLOAD_BASE_URL }}
+          GLOBAL_DOWNLOAD_BASE: ${{ vars.GLOBAL_DEPENDENCY_DOWNLOAD_BASE_URL }}
         run: |
           "$RUNNER_TEMP/oss/bin/python" - <<'PY'
           import os
           import time
           import urllib.request
+          from urllib.parse import urlsplit
 
           import oss2
 
           env = os.environ
           marker = f"{env['GITHUB_RUN_ID']}.{env['GITHUB_RUN_ATTEMPT']}\n".encode()
-          key = "cindy/dependencies/_checks/download.txt"
+          key = "aibert/dependencies/_checks/download.txt"
           auth = oss2.StsAuth(env["KEY_ID"], env["KEY_SECRET"], env["TOKEN"], auth_version=oss2.AUTH_VERSION_4)
-          for area, host in [("CN", "hotfix.cindy.com.cn"), ("GLOBAL", "hotfix.cindy.app")]:
+          bases = {area: env[f"{area}_DOWNLOAD_BASE"].rstrip("/") for area in ("CN", "GLOBAL")}
+          for area, base in bases.items():
+              parsed = urlsplit(base)
+              if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None or parsed.query or parsed.fragment:
+                  raise ValueError(f"{area}: set an HTTPS dependency download base without credentials")
+          for area, base in bases.items():
               region = env[f"{area}_REGION"]
               bucket = oss2.Bucket(auth, f"https://oss-{region}.aliyuncs.com", env[f"{area}_BUCKET"], region=region)
               bucket.put_object(key, marker, headers={"Cache-Control": "no-cache", "Content-Type": "text/plain"})
-              url = f"https://{host}/{key}"
+              url = f"{base}/{key}"
               for attempt in range(6):
                   try:
                       with urllib.request.urlopen(url, timeout=15) as response:

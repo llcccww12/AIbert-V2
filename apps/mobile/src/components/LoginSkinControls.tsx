@@ -110,15 +110,16 @@ function LegalStatementText({
   color: string;
   fontSize: number;
   lineHeight: number;
-  onOpenTerms: () => void;
-  onOpenPrivacy: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
   testIDPrefix: string;
 }) {
   const base = { color, fontSize, lineHeight } as const;
   return (
     <Text style={[base, { textAlign: 'center' }]}>
-      {parseLegalSegments(statement).map((segment, index) =>
-        segment.kind === 'text' ? (
+      {parseLegalSegments(statement).map((segment, index) => {
+        const open = segment.kind === 'terms' ? onOpenTerms : onOpenPrivacy;
+        return segment.kind === 'text' || !open ? (
           // eslint-disable-next-line react/no-array-index-key
           <Text key={index} style={base}>
             {segment.text}
@@ -128,7 +129,7 @@ function LegalStatementText({
             // eslint-disable-next-line react/no-array-index-key
             key={index}
             accessibilityRole="link"
-            onPress={segment.kind === 'terms' ? onOpenTerms : onOpenPrivacy}
+            onPress={open}
             suppressHighlighting
             style={[
               base,
@@ -138,8 +139,8 @@ function LegalStatementText({
           >
             {segment.text}
           </Text>
-        ),
-      )}
+        );
+      })}
     </Text>
   );
 }
@@ -176,8 +177,8 @@ export function LoginConsentRow({
   checked: boolean;
   onToggle: () => void;
   statement: string;
-  onOpenTerms: () => void;
-  onOpenPrivacy: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
 }) {
   const { colors } = useTheme();
   const login = colors.login;
@@ -352,8 +353,8 @@ export function LoginConsentDialog({
   disagreeLabel: string;
   onAgree: () => void;
   onDisagree: () => void;
-  onOpenTerms: () => void;
-  onOpenPrivacy: () => void;
+  onOpenTerms?: () => void;
+  onOpenPrivacy?: () => void;
 }) {
   const { colors } = useTheme();
   const login = colors.login;

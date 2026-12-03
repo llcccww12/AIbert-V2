@@ -82,7 +82,7 @@ describe('tt fallback', () => {
 
   it('keeps the bilingual stranger notice regardless of the resolver', () => {
     setTransportTextResolver(() => 'resolved');
-    expect(messages.group.strangerNotice).toContain('I am a personal Cindy assistant');
+    expect(messages.group.strangerNotice).toContain('I am a personal AIbert assistant');
   });
 });
 

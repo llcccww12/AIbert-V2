@@ -1,4 +1,4 @@
-# Cindy 生产 UI 台账
+# AIbert 生产 UI 台账
 
 > 台账真相正本。登记事实（surface ID / 平台 / 标题 / 生产入口 / 路由覆盖）在 GENERATED 区块；人工决策（owner / 迁移状态 / protected / 目标道路 / 下一动作）在其后，按 surface ID 对齐。
 > schema 见 [`design-governance.md`](./design-governance.md) §2.1。生成器只重写 GENERATED 区块。
@@ -191,7 +191,7 @@ Mobile 静态图跟随本地 import/reexport 与平台 TSX；根布局仅登记�
 
 ## 人工标注
 
-DS-8（#4268 已合并；以下为 2026-09-10 接管证据）：Desktop 的 522/541 注册项、11 内置主题静态覆盖与通用排版/间距/圆角/尺寸/动效已通过 DTCG→Terrazzo 2.7.1 接入原消费者；19 项暂留及维护方法见 [Token README](../../packages/design-tokens/README.md)。默认/内置冻结、用户主题兼容、全量单测与两模式代表样本已验证，可撤销源改风格演练已恢复。这是数值来源接管，不把下面任一完整 surface 自动升级为 migrated；图表命中、Permission、G2、69 图公开与平台待项仍按原责任跟进。实机审核以当前 Cindy 测试版为准，截图在桌面唯一主计划的 `附件/DS-8/`，不入 Git。
+DS-8（#4268 已合并；以下为 2026-09-10 接管证据）：Desktop 的 522/541 注册项、11 内置主题静态覆盖与通用排版/间距/圆角/尺寸/动效已通过 DTCG→Terrazzo 2.7.1 接入原消费者；19 项暂留及维护方法见 [Token README](../../packages/design-tokens/README.md)。默认/内置冻结、用户主题兼容、全量单测与两模式代表样本已验证，可撤销源改风格演练已恢复。这是数值来源接管，不把下面任一完整 surface 自动升级为 migrated；图表命中、Permission、G2、69 图公开与平台待项仍按原责任跟进。实机审核以当前 AIbert 测试版为准，截图在桌面唯一主计划的 `附件/DS-8/`，不入 Git。
 
 DS-9（2026-09-11 决定，09-12 随 #4300 合并）：用户已决定桌面授权三项，聊天与授权呈现统一使用既有数值链及薄封装。工程/运行证据与未验证范围见 [DS-9 索引](../design-evidence/2026-09-11/ds9-desktop-core.md)。长期 surface owner 不据此永久改派。没有把静态引用或组件样本等同整页 migrated。
 
@@ -233,7 +233,7 @@ Mobile 已由 DS-7 纳入同一台账（2026-09-10 静态入口发现），保�
 | `desktop.plugins.app-main` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | — | DS-9 保留现有专属表面；未改全局 Button/主题源，按共享依赖核影响 | 本批未直接改该入口；无真实实例的独立/原生/账号/插件场景保留原合同，未作完整运行验收；下一步待定 |
 | `desktop.plugins.installed` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | — | DS-9 保留现有专属表面；未改全局 Button/主题源，按共享依赖核影响 | 本批未直接改该入口；无真实实例的独立/原生/账号/插件场景保留原合同，未作完整运行验收；下一步待定 |
 | `desktop.settings` | kirozeng（DS-6 与用量图表跟进） | pilot | exceptions/color.md 语义豁免色族消费者；外部主题导入保护 token（资源用量类别色在独立窗）；DESIGN.md §5 登记成员 `usage-heatmap-day` / `usage-token-bar` | DS-4 / DS-4b 已落地；DS-6 两张表单与指定普通确认已随 #4135 合入，用户测试版手动审核通过；DS-8 数值同源 | DS-6 工程与真实测试版审核已交付，G2/公开附件/平台待项按证据复查；focus、ivory/elevated 见治理 §10。旧 alias 与 slot 按作用域生效，禁止仅因同值删除局部配色；DS-6/8/9 按实际消费者分批核对跨 surface alias，confirm-dialog 归 DS-6；用量图表形状与密度已随 #4064 恢复；DS-11 补 36px 任意日期入口，与图表共用 day 筛选（最终视觉验收另记）；09-08 蓝色热力图描边、多色柱图七日强调与微弹裁决见 [组件规范](./usage-history-charts.md)，此前移除的日期入口由 DS-11 用户授权重新补足；图表优化 #4076 已合入；DS-11 等价日期输入已实施，平台与用户验收仍须独立记录，不提前标记 migrated；DS-6 SC/G2/公开附件/平台待项见 [本批证据](../design-evidence/2026-09-08/ds6-forms.md)，不把局部通过当完整设置页 migrated；#6768（2026-10-22）补普通厂商空目录/发现失败时的通用型号手填回退，语音分组说明保持原位置；新增回归与双主题五语言单页证据随 PR 提供 |
-| `desktop.shell.main-layout` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | DESIGN.md §15 CINDY 皮肤族（侧栏 vibrancy / 选中 pill）；外部主题导入保护 token；DESIGN.md §5 登记成员 `workflow-status-cell`（background-tasks 面板详情） | 保持布局树与主题；聊天区域继承本批共用呈现 | 真实本地主窗口、侧栏与聊天可用；其它皮肤/平台待用户实看 |
+| `desktop.shell.main-layout` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | DESIGN.md §15 AIbert 皮肤族（侧栏 vibrancy / 选中 pill）；外部主题导入保护 token；DESIGN.md §5 登记成员 `workflow-status-cell`（background-tasks 面板详情） | 保持布局树与主题；聊天区域继承本批共用呈现 | 真实本地主窗口、侧栏与聊天可用；其它皮肤/平台待用户实看 |
 | `desktop.skillhub.local` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | — | SkillhubDiffPanel 继承 DiffView 排版，文件比较和发布逻辑不变 | 同一 DiffView 的真实 Worker/长行/大字号验证；Skill Hub 真实网络长反馈未联调 |
 | `desktop.skillhub.market` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | — | SkillhubDiffPanel 复用 DiffView，列表/网络逻辑不变 | 真实 Diff 组件验证不等于市场流程完成；真实远端联调按 DS-10 平台清单继续安排 |
 | `desktop.window.cloud-login` | unassigned | legacy | — | 查现有标准组件与治理 §12 当前路线；按人工下一动作接管 | 保持现状；发现问题记下一动作，本张不修视觉 |
@@ -247,7 +247,7 @@ Mobile 已由 DS-7 纳入同一台账（2026-09-10 静态入口发现），保�
 | `desktop.window.resource-usage` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | 外部主题导入保护 token（进程类别色） | DS-9 保留现有专属表面；未改全局 Button/主题源，按共享依赖核影响 | 本批未直接改该入口；无真实实例的独立/原生/账号/插件场景保留原合同，未作完整运行验收；下一步待定 |
 | `desktop.window.review-artifact-confirm` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | — | DS-9 保留现有专属表面；未改全局 Button/主题源，按共享依赖核影响 | 本批未直接改该入口；无真实实例的独立/原生/账号/插件场景保留原合同，未作完整运行验收；下一步待定 |
 | `desktop.window.session-drag-preview` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | — | DS-9 保留现有专属表面；未改全局 Button/主题源，按共享依赖核影响 | 本批未直接改该入口；无真实实例的独立/原生/账号/插件场景保留原合同，未作完整运行验收；下一步待定 |
-| `desktop.window.sidebar` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | DESIGN.md §15 CINDY 皮肤族 | DS-9 保留现有专属表面；未改全局 Button/主题源，按共享依赖核影响 | 本批未直接改该入口；无真实实例的独立/原生/账号/插件场景保留原合同，未作完整运行验收；下一步待定 |
+| `desktop.window.sidebar` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | DESIGN.md §15 AIbert 皮肤族 | DS-9 保留现有专属表面；未改全局 Button/主题源，按共享依赖核影响 | 本批未直接改该入口；无真实实例的独立/原生/账号/插件场景保留原合同，未作完整运行验收；下一步待定 |
 | `desktop.window.voice-dictionary-toast` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | — | DS-9 保留现有专属表面；未改全局 Button/主题源，按共享依赖核影响 | 本批未直接改该入口；无真实实例的独立/原生/账号/插件场景保留原合同，未作完整运行验收；下一步待定 |
 | `desktop.window.voice-overlay` | Codex（DS-9 影响核对）/ kirozeng（验收协调） | legacy | — | DS-9 保留现有专属表面；未改全局 Button/主题源，按共享依赖核影响 | 本批未直接改该入口；无真实实例的独立/原生/账号/插件场景保留原合同，未作完整运行验收；下一步待定 |
 | `mobile.account-deletion` | kirozeng 协调 / Codex 发现维护；页面 owner 待认领 | legacy | — | DS-7 已发现入口；Mobile 独立阶段接管，未迁移 | 待定；动态内容、平台实际呈现留 Mobile 独立阶段验证 |

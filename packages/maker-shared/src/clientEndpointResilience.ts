@@ -74,7 +74,11 @@ export function parseTrustedEndpointSnapshot(
   return parsed;
 }
 
-const bundledManifests = { cn: cnManifest, global: globalManifest };
+const bundledManifests: Record<ClientEndpointRegion, {
+  schemaVersion: number;
+  agentNetApiBaseUrl?: string;
+  cdnBaseUrl?: string;
+}> = { cn: cnManifest, global: globalManifest };
 
 function trimTrailingSlashes(value: string): string {
   let end = value.length;
@@ -92,10 +96,10 @@ export function getOfficialAgentNetPeerBase(apiBase: string): string | null {
   const normalized = trimTrailingSlashes(apiBase.trim());
   if (!normalized) return null;
   const cnBase = trimTrailingSlashes(
-    (cnManifest.agentNetApiBaseUrl ?? '').trim(),
+    (bundledManifests.cn.agentNetApiBaseUrl ?? '').trim(),
   );
   const globalBase = trimTrailingSlashes(
-    (globalManifest.agentNetApiBaseUrl ?? '').trim(),
+    (bundledManifests.global.agentNetApiBaseUrl ?? '').trim(),
   );
   if (!cnBase || !globalBase || cnBase === globalBase) return null;
   if (normalized === cnBase) return globalBase;
@@ -109,7 +113,7 @@ export function getBundledEndpointManifest(
   sourceUrl: string,
 ): string | null {
   const manifest = bundledManifests[region];
-  if (sourceUrl !== `${manifest.cdnBaseUrl}/endpoint.json`) return null;
+  if (!manifest.cdnBaseUrl || sourceUrl !== `${manifest.cdnBaseUrl}/endpoint.json`) return null;
   return JSON.stringify(manifest);
 }
 

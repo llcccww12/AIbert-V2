@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ignoreModule from 'ignore';
 import type { Ignore } from 'ignore';
+import { CONTEXT_ROOT, LEGACY_CONTEXT_ROOTS } from './config.js';
 
 // `ignore` ships as CJS (module.exports = factory). Under Node16 module resolution +
 // esModuleInterop the default import binds to the factory at runtime, but the
@@ -32,9 +33,8 @@ const BUILTIN_IGNORE: string[] = [
   '*.min.css',
   '*.snap',
   '*.map',
-  '.cindy',
-  // 旧目录约定（已迁移为 .cindy）；保留忽略项防止存量残留目录被当内容扫描。
-  '.xdmaker',
+  CONTEXT_ROOT,
+  ...LEGACY_CONTEXT_ROOTS,
 ];
 
 const LARGE_FILE_BYTES = 500 * 1024;

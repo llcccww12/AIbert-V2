@@ -26,7 +26,7 @@ import { electronProxyResults } from './macos-system-proxy-reference.mjs';
 import { createChromiumProxyHelper } from '../src/chromium-proxy.ts';
 
 if (process.platform !== 'win32' || process.env.GITHUB_ACTIONS !== 'true'
-  || process.env.RUNNER_ENVIRONMENT !== 'github-hosted' || process.env.CINDY_SYSTEM_PROXY_COMPARE !== '1') {
+  || process.env.RUNNER_ENVIRONMENT !== 'github-hosted' || process.env.AIBERT_SYSTEM_PROXY_COMPARE !== '1') {
   console.error('Refusing to run: this script changes the proxy settings and runs only in the system proxy comparison '
     + 'workflow on a GitHub-hosted Windows runner.');
   process.exit(2);

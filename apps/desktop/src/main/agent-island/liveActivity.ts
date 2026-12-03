@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -247,7 +248,7 @@ export class AgentIslandLiveActivity {
       darwinRelease: os.release(),
       load: defaultLoad,
       now: Date.now,
-      appName: 'Cindy',
+      appName: BRAND_NAME,
       hasVisibleWindow: () => BrowserWindow.getAllWindows().some((window) => window.isVisible() && !window.isMinimized()),
       ...deps,
     };

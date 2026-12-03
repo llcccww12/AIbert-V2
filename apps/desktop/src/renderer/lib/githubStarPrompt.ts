@@ -1,3 +1,4 @@
+import { AIBERT_SOURCE_URL } from '@aibert/maker-shared/branding';
 import i18n from '@/i18n';
 import { getDataOwnerGeneration, isDataOwnerGenerationCurrent, isDataOwnerIdCurrent } from '@/contexts/dataOwnerGeneration';
 import { getToastSnapshot, subscribeToastStore, toast, type ToastActionPoint } from './toast';
@@ -7,7 +8,7 @@ const ACTIVITY = ['pointerdown', 'keydown', 'wheel', 'focusin', 'focusout', 'inp
 const MIN_USAGE_AGE_MS = 2 * 24 * 60 * 60 * 1000;
 const QUIET_MS = 60_000;
 const OPPORTUNITY_MS = 5 * 60_000;
-const REPOSITORY_URL = 'https://github.com/makecindy/cindy';
+
 
 export interface PromptEnvironment {
   /** No running/queued work, unresolved requests, errors or foreground overlays. */
@@ -205,7 +206,7 @@ export function showGithubStarPrompt(
   isCurrent: () => boolean,
   actions: { star(): Promise<boolean | null>; open(): Promise<{ success: boolean }> } = {
     star: () => window.electronAPI.gitContext.starCindy(),
-    open: () => window.electronAPI.openExternal(REPOSITORY_URL),
+    open: () => window.electronAPI.openExternal(AIBERT_SOURCE_URL),
   },
 ): () => void {
   let closed = false;

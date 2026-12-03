@@ -3,14 +3,40 @@
  * @vitest-environment jsdom
  */
 
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { createRef, useLayoutEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { setDataOwnerGeneration } from '@/contexts/dataOwnerGeneration';
 import { GhostPluginIcon } from '../GhostPluginIcon';
 import { LEGACY_SCAFFOLD_ICON_DATA_URL } from './fixtures/legacyScaffoldIcon';
 
 describe('GhostPluginIcon', () => {
+  // Unit regression: a department URL used to flow directly to img without an account grant.
+  // Public URL tests cannot catch that bypass, or a response arriving across an account change.
+  it('renders a department package image through the account bridge and clears it on account change', async () => {
+    const url = 'https://market.test/api/public/v1/plugin-object?kind=department-icon';
+    const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNwcHD4DwADRAHA6ce2AgAAAABJRU5ErkJggg==';
+    const departmentIcon = vi.fn<(url: string) => Promise<string | undefined>>()
+      .mockResolvedValueOnce(image)
+      .mockResolvedValue(undefined);
+    vi.stubGlobal('electronAPI', { pluginMarket: { departmentIcon } });
+    setDataOwnerGeneration('member', 1);
+    try {
+      const { container } = render(
+        <GhostPluginIcon iconDataUrl={url} iconId="department-demo" iconName="Department demo" />,
+      );
+      expect(container.querySelector('img')).toBeNull();
+      await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe(image));
+      expect(departmentIcon).toHaveBeenCalledWith(url);
+      await act(async () => setDataOwnerGeneration('other-department', 2));
+      expect(container.querySelector('img')).toBeNull();
+      expect(container.querySelector('svg')).not.toBeNull();
+    } finally {
+      await act(async () => setDataOwnerGeneration(null, 0));
+      vi.unstubAllGlobals();
+    }
+  });
   // 旧脚手架 PNG 曾被当作有效图标；签名 URL 失败用例不覆盖此输入。Tier: unit。
   it('uses a functional symbol for the historical scaffold PNG and accepts an author replacement', () => {
     const onIconLoadError = vi.fn();

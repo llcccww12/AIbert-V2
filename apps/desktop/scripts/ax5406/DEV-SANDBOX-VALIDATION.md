@@ -10,7 +10,7 @@ pnpm restart:desktop:remote --region=global --isolated=@worktree --passive
 ```
 
 返回 `DESKTOP_DEV_VERDICT=ready`，实例 PID 3588，隔离名称
-`witty-feynman-6e38a1`。正式 Cindy 未被重启或替换。测试使用客户端提供的
+`witty-feynman-6e38a1`。正式 AIbert 未被重启或替换。测试使用客户端提供的
 “跳过登录”本地模式；OpenAI 模型由 dev 既有只读登录复用机制提供，没有复制凭证。
 `desktop:whoami` 把 Windows `/prefetch:4` 误拼进 userData 而报告 mismatch；
 实际启动状态文件、进程路径、窗口版本信息均指向本 worktree 的 `d656b0f` 基线。
@@ -75,7 +75,7 @@ pnpm restart:desktop:remote --region=global --isolated=@worktree --passive
 - `acceptance.html`：自包含真实截图报告；截图不提交仓库。
 - 23 项定向测试通过；Desktop typecheck 通过；`git diff --check` 通过。
 - Light/Dark 均目检；全窗原生截图也确认 CDP 截图侧栏黑底属于透明背景捕获差异。
-- 验收后通过窗口的“退出 Cindy”正常退出，确认 PID 3588、启动链进程及 CDP 9546
+- 验收后通过窗口的“退出 AIbert”正常退出，确认 PID 3588、启动链进程及 CDP 9546
   均已结束；隔离 profile 保留，正式实例未动。
 
 本次只覆盖 Windows dev 客户端和这些测试负载，不等于原 issue 现场转储已核对，

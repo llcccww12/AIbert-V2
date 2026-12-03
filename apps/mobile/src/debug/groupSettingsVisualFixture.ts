@@ -9,12 +9,12 @@ const NOW = 1793250000000;
 const person = (id: string, name: string, role: string, isSelf = false) => ({ botId: id, actorId: id, actorKind: 'human', name, avatar: '', isSelf, isOwned: isSelf, role, status: 'active' });
 const teammate = (id: string, name: string, owned: boolean, avatar: string) => ({ botId: id, actorId: id, actorKind: 'bot', name, avatar, isOwned: owned, role: 'member', status: 'active', guestAccess: 'chat' });
 let group = {
-  id: 'settings-qa', name: 'Cindy 讨论', topic: 'Cindy 产品与群聊体验', serverBacked: true, supportsSettingsManagement: true,
+  id: 'settings-qa', name: 'AIbert 讨论', topic: 'AIbert 产品与群聊体验', serverBacked: true, supportsSettingsManagement: true,
   supportsMentionAudiences: true, allowMentionAllBots: true,
   supportsMemberRemoval: true, supportsListRemoval: true, supportsGroupLeave: true, supportsDissolve: true, selfActorId: 'qa-me', revision: 3,
-  description: '讨论 Cindy 的产品方向、群聊体验和伙伴协作。\n提问时 @ 对应的伙伴；要写代码的事交给负责人安排分工，会在项目文件夹里新开分支。',
+  description: '讨论 AIbert 的产品方向、群聊体验和伙伴协作。\n提问时 @ 对应的伙伴；要写代码的事交给负责人安排分工，会在项目文件夹里新开分支。',
   replyMode: 'mentioned', speakingMode: 'auto', organizerBotId: 'qa-cindy', projectDir: null, projectDirName: 'cindy', archived: false,
-  members: [person('qa-me', 'chris', 'owner', true), teammate('qa-cindy', 'Cindy', true, 'cindy://avatar/preset/cindy'),
+  members: [person('qa-me', 'chris', 'owner', true), teammate('qa-cindy', 'AIbert', true, 'cindy://avatar/preset/cindy'),
     person('qa-wang', '王悦', 'admin'), teammate('qa-lizi', 'LiZi (王悦)', false, 'cindy://avatar/preset/lizi'),
     person('qa-lin', '林夏', 'member'), person('qa-nana', 'Nana', 'member'), person('qa-zhou', '周屿', 'member')],
 };
@@ -29,7 +29,7 @@ export function groupSettingsVisualFixture(channel: string, raw: unknown): unkno
     blocks: [{ id: 'chat', primitive: BOT_GROUP_CHAT_PRIMITIVE, fallbackMarkdown: group.description, data: {
       ...group, id, plans: [], createdAt: NOW, updatedAt: NOW,
       messages: id === 'process-qa' ? ['empty', 'unavailable', 'tools'].map((kind, index) => ({
-        id: `process-${kind}`, sequence: index + 1, kind: 'message', authorKind: 'bot', authorBotId: 'qa-cindy', authorName: 'Cindy',
+        id: `process-${kind}`, sequence: index + 1, kind: 'message', authorKind: 'bot', authorBotId: 'qa-cindy', authorName: 'AIbert',
         content: kind === 'tools' ? '已经查到天气信息。' : '想看哪个城市的天气？', createdAt: NOW + index,
         process: { groupId: id, executionId: `qa-${kind}`, sessionId: `qa-process-${kind}`, clientId: 'qa-source', durationMs: 250137 },
       })) : [{ id: 'qa-1', sequence: 1, kind: 'message', authorKind: 'user', authorBotId: 'qa-wang', authorName: '王悦', isSelf: false,

@@ -5,7 +5,7 @@
 ## 与实际界面的关系
 
 - 客户端直接导入 `MarketPluginDetailView`、`GhostPluginDetailView`、`PluginShareButton`、`ShareDialog`、`ToastContainer`，不复制这些组件的 JSX 或覆盖其样式。
-- 全量使用当前 worktree 的 `globals.css`、Tailwind 配置、Inter／HarmonyOS 字体、主题注册与 `ThemeService`，提供 Default 和 Cindy 的浅色、深色主题。画布像素即内容区域的 CSS 像素，不做缩放。
+- 全量使用当前 worktree 的 `globals.css`、Tailwind 配置、Inter／HarmonyOS 字体、主题注册与 `ThemeService`，提供 Default 和 AIbert 的浅色、深色主题。画布像素即内容区域的 CSS 像素，不做缩放。
 - 分享图、落地页直接由服务端同一 worktree 的 `createApp`、`createShareService`、`createPluginModule`、`pluginShareImage`、`renderPage` 输出。网页保持实际官网风格，不随客户端主题切换。
 - 外层页签和下拉框只是原型控制台，不是产品 UI。画布只呈现插件内容区域，不伪造客户端侧栏、系统标题栏或原生窗口毛玻璃。
 - Host 数据接口使用本地演示适配。只有本示例不会显示的设置、能力偏好、GitHub 账号及 Library 子视图被替换为空，实际详情、分享及提示组件均未替换。
@@ -13,7 +13,7 @@
 
 ## 示例资料
 
-`fixture.json` 的 Mermaid 名称、简介、工具、作者、版本和图标来自本地官方插件 `cindy-mermaid` 的清单及中英文 locale（生成时版本 `1.1.2`）。分享者昵称、账号资料引用、资源 ID 和发布时间为演示数据，不是已部署的市场记录。署名头像使用实际 Cindy 品牌资产。所有生成链接均为本机回环地址，二维码使用同一真实 SVG 模板。
+`fixture.json` 的 Mermaid 名称、简介、工具、作者、版本和图标来自本地官方插件 `cindy-mermaid` 的清单及中英文 locale（生成时版本 `1.1.2`）。分享者昵称、账号资料引用、资源 ID 和发布时间为演示数据，不是已部署的市场记录。署名头像使用实际 AIbert 品牌资产。所有生成链接均为本机回环地址，二维码使用同一真实 SVG 模板。
 
 ## 启动
 
@@ -35,7 +35,7 @@ node apps/desktop/scripts/fixtures/plugin-sharing/preview.mjs
 
 1. 在市场详情或已安装详情的顶栏右侧点击分享图标，查看实际分享面板。
 2. 切换署名开关，观察图片和链接一起重新生成；关闭面板后焦点返回原图标。
-3. 切换 Default／Cindy 的浅深主题，分别查看面板、控件与提示。
+3. 切换 Default／AIbert 的浅深主题，分别查看面板、控件与提示。
 4. 切换中国大陆／Global，查看中英文文案、带区域及语言的链接、分享图片和落地页。
 5. 选择未登录、资料不可用、加载、重试、下架、配置缺失、复制失败、取消或保存失败场景。落地页和独立图片页只开放各自适用的场景。
 6. 接收落地页增加“分享已停用”和“链接参数被修改”场景。后者会删除署名参数并修改插件和语言提示，实际仍按原分享记录展示。

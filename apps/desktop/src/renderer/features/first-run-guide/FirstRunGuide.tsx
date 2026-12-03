@@ -8,6 +8,7 @@
  * its detection, task import, teammate import). Steps that are finished on another page park the guide and
  * leave a small bar to come back; nothing here installs, writes settings or stores secrets.
  */
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { Children, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -382,7 +383,7 @@ function FirstRunGuideBody({ context, parked }: { context: FirstRunGuideContext;
             card offers sign-in; an account with no official service (organization-managed) omits it. */}
         {mode !== 'cloud' || onboarding.xdProvider ? (
           <OptionCard
-            icon={providerIcon('xd', 'Cindy AI')}
+            icon={providerIcon('xd', `${BRAND_NAME} AI`)}
             title={onboarding.xdProvider?.name ?? t('onboarding.connectProvider.cindy.title')}
             badge={t('firstRunGuide.models.cindy.badge')}
             body={t('firstRunGuide.models.cindy.body')}

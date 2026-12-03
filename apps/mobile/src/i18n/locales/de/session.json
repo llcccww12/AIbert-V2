@@ -332,7 +332,7 @@
     "firstMessageNotSent": "Die erste Nachricht wurde nicht gesendet. Ihr Inhalt wurde im Eingabefeld wiederhergestellt.",
     "attachmentsNotCarriedBack": "{{count}} Anhänge konnten nicht wiederhergestellt werden – füge sie bitte erneut hinzu.",
     "pendingAttachmentsNotCarriedBack": "Anhänge, die noch ausgewählt oder hochgeladen wurden, konnten nicht wiederhergestellt werden. Füge sie bitte erneut hinzu.",
-    "localStorageFull": "Cindys lokaler Speicher auf diesem Smartphone ist voll. Die Nachricht konnte daher nicht gespeichert werden. Versuch es erneut.",
+    "localStorageFull": "AIberts lokaler Speicher auf diesem Smartphone ist voll. Die Nachricht konnte daher nicht gespeichert werden. Versuch es erneut.",
     "commandWaitsForSession": "Die Sitzung wird noch erstellt – für diesen Befehl muss sie bereit sein. Versuch es gleich noch einmal.",
     "locateMessageNotFound": "Die Nachricht, zu der du springen möchtest, wurde nicht gefunden.",
     "shareNoLocalImage": "Die lokale Bilddatei konnte nicht geladen werden",

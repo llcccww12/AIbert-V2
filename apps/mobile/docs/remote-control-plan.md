@@ -1,4 +1,4 @@
-# Cindy Mobile Remote Control Plan
+# AIbert Mobile Remote Control Plan
 
 ## 反馈卡片当前范围
 
@@ -7,7 +7,7 @@
 > 自动化范围修订（2026-09-27）：手机已移除旧 Scheduler 管理页和 Routines，包括「所有任务」下拉及伙伴资料入口；不再把查看、创建、编辑或运行规则列为手机交付、后续计划或验收项。PC 管理与执行、已有任务数据和运行历史保留。本文所有旧自动化管理实现、原型验证和计划记录仅作历史背景，不代表待恢复功能；当前边界以[伙伴运行时合同](../../../docs/product-rules/cindy-bots-runtime.md)为准。
 
 > 版本: 2026-06-16
-> 范围: 手机版作为 `device-link` 控制端,远程连接同账号电脑,控制电脑上的 Cindy。
+> 范围: 手机版作为 `device-link` 控制端,远程连接同账号电脑,控制电脑上的 AIbert。
 > 分支前提: 手机版工作基于 `feat/device-link-remote-control`;该分支已经实现远程连接必需的桌面端、服务端和 `device-link` 基础能力。
 > 当前基线: `codex/mobile-device-link` 已 fast-forward 到 `feat/device-link-remote-control` HEAD `d04e654d0`。
 > 基线: 以桌面版现有源码语义为准,只针对手机触控、窄屏、后台/前台切换做交互优化。
@@ -320,7 +320,7 @@ Worktree 补充:
 
 ### 2.3 第一版明确边界
 
-第一版的目标不是“把桌面 UI 缩小”,而是“完整控制一台电脑上的单会话 Cindy”。因此:
+第一版的目标不是“把桌面 UI 缩小”,而是“完整控制一台电脑上的单会话 AIbert”。因此:
 
 - 必做:设备发现、会话列表、新建会话、消息流、发送/停止/队列、pending interactions、会话控制、fork/rewind、context/spend、媒体/diff、断线重连和撤权。
 - 必须按桌面源码统一:协议 shape、队列语义、interaction decision、session patch 回流、scheduler 排序和删除策略、远程媒体取件链路。
@@ -470,7 +470,7 @@ Worktree 补充:
 手机版 V1A:
 
 - 从某台电脑进入“新建远程会话”。
-- 先选工作区: 项目模式支持手动输入路径、最近项目 quick pick、被控端目录浏览;对话模式由被控端分配 Cindy 管理目录。
+- 先选工作区: 项目模式支持手动输入路径、最近项目 quick pick、被控端目录浏览;对话模式由被控端分配 AIbert 管理目录。
 - 再选 agent、model、effort、permission、fast。
 - 输入首条消息后,通过被控端 `maker:create-session` 创建 session,再由手机端 queue coordinator 发送首条消息。桌面 device-link 草稿当前就是这个协议;等被控端支持真正 lazy create 后再收敛。
 - 不做 worktree 创建 UI 的复杂分支:桌面 `NewMakerDraftRoute` 在 device-link 远程项目路径也明确跳过 worktree 创建。手机版 V1 只保留已有 session 的 worktree 状态显示,已完成列表 badge、subtitle 搜索和会话详情只读路径。

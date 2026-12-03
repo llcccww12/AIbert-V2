@@ -17,7 +17,7 @@ pnpm 11.25 起修复了 hoisted 依赖构建后的目录替换竞态（上游
 [pnpm#14242](https://github.com/pnpm/pnpm/pull/14242)）。保持默认依赖构建并发，
 不通过串行安装掩盖该问题；升级时仍须验证冻结安装、原生模块加载及已有补丁。
 
-Cindy Make 的环境诊断和托管 pnpm 同步到上述版本。Intel Mac 使用经过哈希校验的
+AIbert Make 的环境诊断和托管 pnpm 同步到上述版本。Intel Mac 使用经过哈希校验的
 官方 Node 包（保留相邻模块，并将入口暴露为 `pnpm`）；其它平台使用官方归档。
 未验证源码的安装和缓存预热同时屏蔽 npm 与 pnpm 11 的用户凭证、全局 YAML 配置；
 每次调用使用独立的临时空配置目录，位于内容无法控制的位置，并在成功或失败后清理。
@@ -34,8 +34,8 @@ git lfs version
 ## 安装
 
 ```bash
-git clone https://github.com/makecindy/cindy.git
-cd cindy
+git clone https://github.com/llcccww12/AIbert-V2.git
+cd AIbert-V2
 git lfs pull
 pnpm install
 ```
@@ -48,7 +48,7 @@ pnpm install
 
 macOS/Linux 的 `apps/codex-package-bin/<平台>/codex-path/codex` 由上述检查流程在
 完整包校验通过后补入，并更新目录清单；运行中的开发版不改包目录。脚本转发到同包的
-`bin/codex`，使任务里的 shell 使用与任务相同的版本；已有的非 Cindy 脚本不会被覆盖。
+`bin/codex`，使任务里的 shell 使用与任务相同的版本；已有的非 AIbert 脚本不会被覆盖。
 
 postinstall 最后还会按 Electron `install.js` 的语义复核 `node_modules/electron/dist`，
 缺失或版本不符就补装（`node scripts/ensure-deps.mjs --electron-binary`；设置了
@@ -68,7 +68,7 @@ Mobile 的 Global / CN 开发与打包只需仓内公开端点清单，不要求
 按 `config/endpoint.dev.json.example` 准备该文件，缺失时保持明确失败，不切换区域或端点。
 模拟器与运行源码身份检查使用 [Mobile 开发入口](mobile-development.md#日常模拟器入口)。
 
-Cindy Make 的设置入口和指令前置弹窗共用源码准备流程：切到 `cindy-personal` 后，
+AIbert Make 的设置入口和指令前置弹窗共用源码准备流程：切到 `cindy-personal` 后，
 按锁文件预热包含开发依赖的 pnpm store 缓存，成功后才标记源码就绪。预热使用
 `pnpm fetch --frozen-lockfile --prefer-offline --prod=false --ignore-scripts
 --config.node-linker=isolated --config.enable-modules-dir=false`，只下载／复用缓存，
@@ -76,7 +76,7 @@ Cindy Make 的设置入口和指令前置弹窗共用源码准备流程：切到
 每次准备都由 pnpm 校验当前锁文件和缓存，缺失或变化的包才补下载，不用就绪标记跳过校验。
 实现与回归见 [sourcePreparation.ts](../../apps/desktop/src/main/personal-build/sourcePreparation.ts)
 及其[测试](../../apps/desktop/src/main/personal-build/__tests__/sourcePreparation.test.ts)。
-用户继续后，开发任务的 worktree 使用已选定的系统或 Cindy 管理
+用户继续后，开发任务的 worktree 使用已选定的系统或 AIbert 管理
 工具（含原生依赖构建所需的 Python），并通过
 `pnpm install --frozen-lockfile --prefer-offline --prod=false` 优先复用
 准备阶段填充的 pnpm store 缓存，并执行必要的安装脚本；各 worktree 仍保留独立的 `node_modules`，不复制或
@@ -109,7 +109,7 @@ xcrun --show-sdk-path
 
 2026-10-18 已复现的组合为 Command Line Tools 的 Swift 6.4 与 macOS 27.0 SDK：
 一个只含 SwiftUI `@State` 的最小程序也因缺少该宏插件而无法编译。同机指定已安装的
-macOS 26.5 SDK 后，最小程序和 Cindy 菜单栏 helper 均编译成功。
+macOS 26.5 SDK 后，最小程序和 AIbert 菜单栏 helper 均编译成功。
 
 遇到这一组合且本机已有兼容 SDK 时，可在交互式 Terminal 中只为本次启动设置
 `SDKROOT`。标准输入和标准输出都必须连接 TTY；Agent 需要先为执行工具分配 PTY
@@ -213,7 +213,7 @@ sudo chmod 4755 chrome-sandbox
 
 ## 多 worktree 仓库的 git 自动维护
 
-挂了几十个 worktree 的部分克隆（`blob:none`，例如本地的 `cindy-src` 主 checkout）要把
+挂了几十个 worktree 的部分克隆（`blob:none`，例如本地的 `AIbert-V2` 主 checkout）要把
 git 自动维护留在前台：
 
 ```bash
@@ -223,7 +223,7 @@ git config maintenance.autoDetach false
 
 原因：git 2.54（Xcode 附带的 Apple Git-157）把 `maintenance run --auto --detach` 转入后台后
 会丢失 `maintenance.lock`，geometric-repack 又不经过 `gc.pid`，于是每次按需拉取、commit、
-rebase、fetch（包括 Cindy 自己的快照提交与 worktree 池 fetch）都可能再起一个重复压缩。
+rebase、fetch（包括 AIbert 自己的快照提交与 worktree 池 fetch）都可能再起一个重复压缩。
 2026-10-29 实测堆积了 649 组后台维护进程，占用 3297% CPU、48 GB 内存，对象库膨胀到 26 GB；
 改成前台后锁有效、只跑一个，偶尔某次操作慢十几秒属于正常。这是仓库级配置，与换 git 版本
 无关。症状复现时先 `ps aux | grep 'git maintenance'` 清掉积压，再手动 `git gc`。

@@ -7,39 +7,41 @@
  * do longer work in a task started in the project it belongs to, so that task carries that project's
  * rules and skills (2026-11-10). A later template version never overwrites a file the project
  * changed: an untouched file is updated, a changed one gets the new version beside it
- * (`.cindy/template/`) to merge.
+ * (`.aibert/template/`) to merge.
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { promises as fs, renameSync } from 'node:fs';
 import path from 'node:path';
 import { createTwoFilesPatch } from 'diff';
+import { PROJECT_METADATA_DIR } from '../../shared/projectAutomationPaths.js';
+import { LEGACY_PROJECT_METADATA_DIR, migrateProjectMetadata } from '../utils/legacyXdmakerMigration.js';
 import { canonicalJson, COMPANION_VALUE_MAX_BYTES } from '../companion-cloud/uploader.js';
 import { BOT_SKILL_MAX_BODY_BYTES, parseBotSkillFile, withBotSkillWrite } from './botSkillStore.js';
 import { PROJECT_SETTINGS_GUIDE, PROJECT_SETTINGS_PATH, isStandardProjectSkill } from './botProjectSettingsGuide.js';
 import { GROUP_REQUEST_GUIDANCE, GROUP_TEAMMATE_PROJECT_GUIDANCE } from './groupCollaborationSkillContent.js';
 
-export const TEAMMATE_TEMPLATE_VERSION = 11;
+export const TEAMMATE_TEMPLATE_VERSION = 12;
 /** What the project started from and which template files it still has untouched. */
-export const TEAMMATE_TEMPLATE_RECORD = path.join('.cindy', 'template.json');
-const PENDING_DIR = path.join('.cindy', 'template');
+export const TEAMMATE_TEMPLATE_RECORD = path.join(PROJECT_METADATA_DIR, 'template.json');
+const PENDING_DIR = path.join(PROJECT_METADATA_DIR, 'template');
 
 /**
- * Standard skills keep two layers in one file (2026-11-22 owner decision): Cindy's standard text,
+ * Standard skills keep two layers in one file (2026-11-22 owner decision): AIbert's standard text,
  * replaced whole on every template version, and the teammate's own rules below this heading, which
  * a version never touches. Changes made to the standard text before this layering are moved into
  * the own rules, so an older teammate gets the new standard without losing what it was told.
  */
 export const OWN_RULES_HEADING = '## Your own rules';
-const OWN_RULES_INTRO = 'Rules the owner asked for, or that you settled with the owner, go in this section. They take precedence over the standard text above. Cindy replaces everything above this section when it updates the standard and keeps this section as it is.';
-const CHANGES_NOTE = 'Changes made to an earlier version of this skill\'s standard, kept when Cindy updated it. Lines starting with + were added and lines starting with - removed; the other lines are that earlier standard, showing where each change was made. Keep the intent of these changes, in the section they were made in, together with the standard above. You may rewrite what still applies as plain rules in this section and then remove this block.';
+const OWN_RULES_INTRO = 'Rules the owner asked for, or that you settled with the owner, go in this section. They take precedence over the standard text above. AIbert replaces everything above this section when it updates the standard and keeps this section as it is.';
+const CHANGES_NOTE = 'Changes made to an earlier version of this skill\'s standard, kept when AIbert updated it. Lines starting with + were added and lines starting with - removed; the other lines are that earlier standard, showing where each change was made. Keep the intent of these changes, in the section they were made in, together with the standard above. You may rewrite what still applies as plain rules in this section and then remove this block.';
 const HEADER_NOTE = 'Frontmatter lines from the earlier version of this skill that the updated header does not have (for example a changed standard field). Decide whether to put them back in the header above, then remove this block.';
-const EARLIER_NOTE = 'This skill\'s earlier version, kept when Cindy took over its standard. Keep in this section, as plain rules, only what the owner asked for that the standard above does not already say, then remove this block.';
+const EARLIER_NOTE = 'This skill\'s earlier version, kept when AIbert took over its standard. Keep in this section, as plain rules, only what the owner asked for that the standard above does not already say, then remove this block.';
 function isLayeredFile(relative: string): boolean {
   const match = /^\.agents\/skills\/([^/]+)\/SKILL\.md$/.exec(relative);
   return !!match && isStandardProjectSkill(match[1]);
 }
 /** The standard text last written to a layered file: what a later change is compared with. */
-const STANDARD_DIR = path.join('.cindy', 'template-standard');
+const STANDARD_DIR = path.join(PROJECT_METADATA_DIR, 'template-standard');
 /** Finds an earlier template file by the hash the record kept (from the project's Git history). */
 export type ReadPreviousTemplate = (relative: string, sha256?: string) => Promise<string | null>;
 
@@ -143,10 +145,13 @@ function layeredContent(rawCurrent: string, rawPrevious: string | null, next: st
   // Only the intro the standard puts at the top of the section goes; the rest of the teammate's
   // section stays exactly as it was (a fenced example may repeat the heading).
   nextOwn.delete(OWN_RULES_HEADING);
+  nextOwn.add(legacyBrand(OWN_RULES_INTRO));
   const ownLines = own.split('\n');
   let first = 0;
   while (first < ownLines.length && (!ownLines[first].trim() || nextOwn.has(ownLines[first].trim()))) first++;
-  const ownRules = ownLines.slice(first).join('\n').trim();
+  const ownRules = ownLines.slice(first).join('\n').trim()
+    .replaceAll(legacyBrand(CHANGES_NOTE), CHANGES_NOTE)
+    .replaceAll(legacyBrand(EARLIER_NOTE), EARLIER_NOTE).trim();
   // Kept inside the skill: its text reaches every computer with the skill, unlike a side file.
   const sections = [ownRules, ...carried].filter(Boolean);
   return sections.length ? `${header.trimEnd()}\n\n${sections.join('\n\n')}\n` : header;
@@ -166,13 +171,18 @@ export function importedStandardSkill(slug: string) {
   } };
 }
 
-const SETTINGS_ROUTE = 'For your own configuration, read `.cindy/settings/README.md`.';
+const SETTINGS_ROUTE = `For your own configuration, read \`${PROJECT_SETTINGS_PATH}\`.`;
+const SKILL_UPDATES = 'AIbert replaces the rest of the skill when it updates its standard, and keeps that section.';
+const legacyBrand = (text: string) => text.replace('AIbert', 'Cindy');
+const canonicalTemplatePath = (relative: string) => relative.startsWith(`${LEGACY_PROJECT_METADATA_DIR}/`)
+  ? PROJECT_METADATA_DIR + relative.slice(LEGACY_PROJECT_METADATA_DIR.length)
+  : relative;
 
 const MEMORY_ROUTE = [
   '<!-- project-memory -->',
   '## Project memory',
   '',
-  'Durable memory lives in `.cindy/memory/` as plain Markdown files (use your native file tools). Keep `MEMORY.md` concise (under ~2 KB): it is loaded at session start for key preferences, hard corrections, and brief pointers to topic notes. Put detailed background or project notes in separate `.md` files beside it—update existing notes before creating duplicates, and skip logs or transient progress.',
+  'Durable memory lives in `.aibert/memory/` as plain Markdown files (use your native file tools). Keep `MEMORY.md` concise (under ~2 KB): it is loaded at session start for key preferences, hard corrections, and brief pointers to topic notes. Put detailed background or project notes in separate `.md` files beside it—update existing notes before creating duplicates, and skip logs or transient progress.',
   '<!-- /project-memory -->',
   '',
 ].join('\n');
@@ -192,7 +202,7 @@ export interface TeammateTemplateRecord {
   version: number;
   /** Template path → hash of the template content last written there. */
   files: Record<string, string>;
-  /** Template files the project had changed when a newer version arrived; the new copy waits in `.cindy/template/`. */
+  /** Template files the project had changed when a newer version arrived; the new copy waits in `.aibert/template/`. */
   pending?: string[];
 }
 
@@ -218,7 +228,7 @@ export function teammateTemplateFiles(displayName: string): Record<string, strin
       '',
       `- Write down how ${name} should work: steps, conventions, checklists, things to avoid.`,
       `- ${name} may edit this file and the skills in \`.agents/skills/\` to improve its own way of working. Changes apply to the next task; versions are kept, so any edit can be reviewed and undone.`,
-      `- In a skill that has a "${OWN_RULES_HEADING.replace(/^#+\s*/, '')}" section (such as hand-off), put changes in that section: Cindy replaces the rest of the skill when it updates its standard, and keeps that section.`,
+      `- In a skill that has a "${OWN_RULES_HEADING.replace(/^#+\s*/, '')}" section (such as hand-off), put changes in that section: ${SKILL_UPDATES}`,
       '- Who the buddy is (name, personality, relationship) stays in its profile, not here.',
       '',
       SETTINGS_ROUTE,
@@ -226,7 +236,7 @@ export function teammateTemplateFiles(displayName: string): Record<string, strin
       MEMORY_ROUTE,
     ].join('\n'),
     [PROJECT_SETTINGS_PATH]: PROJECT_SETTINGS_GUIDE,
-    '.cindy/memory/README.md': PROJECT_MEMORY_GUIDE,
+    '.aibert/memory/README.md': PROJECT_MEMORY_GUIDE,
     '.agents/skills/hand-off/SKILL.md': [
       '---',
       'name: hand-off',
@@ -380,7 +390,10 @@ async function previousStandard(workspace: string, relative: string, current: st
 export async function applyTeammateTemplate(workspace: string, displayName: string,
   version = TEAMMATE_TEMPLATE_VERSION, files = teammateTemplateFiles(displayName),
   readPrevious?: ReadPreviousTemplate): Promise<boolean> {
-  return withBotSkillWrite(path.dirname(workspace), () => applyTemplateFiles(workspace, version, files, readPrevious));
+  return withBotSkillWrite(path.dirname(workspace), async () => {
+    if (!(await migrateProjectMetadata(workspace, true)).complete) return false;
+    return applyTemplateFiles(workspace, version, files, readPrevious);
+  });
 }
 
 async function applyTemplateFiles(workspace: string, version: number, files: Record<string, string>,
@@ -393,6 +406,12 @@ async function applyTemplateFiles(workspace: string, version: number, files: Rec
   if (record && record.version > version) return false;
   if (!record || !Number.isInteger(record.version) || !record.files || typeof record.files !== 'object'
     || Array.isArray(record.files)) record = null;
+  if (record && record.version < TEAMMATE_TEMPLATE_VERSION) {
+    for (const [relative, base] of Object.entries(record.files)) {
+      const current = canonicalTemplatePath(relative);
+      if (current !== relative) record.files[current] ??= base;
+    }
+  }
   // Routing is additive even for an owner-edited AGENTS.md: the rest of that file is untouched.
   // Codex/Pi may select AGENTS.override.md; Claude may have a custom CLAUDE.md instead of @AGENTS.md.
   let projectChanged = false;
@@ -402,12 +421,17 @@ async function applyTemplateFiles(workspace: string, version: number, files: Rec
     if (current === null || (relative === 'CLAUDE.md' && /(?:^|\s)@AGENTS\.md(?:\s|$)/.test(current))) continue;
     // An untouched file can take the complete new template during an upgrade.
     if (relative === 'AGENTS.md' && record?.files[relative] === hash(current) && record.version < version) continue;
+    let updated = current
+      .replaceAll(legacyBrand(SKILL_UPDATES), SKILL_UPDATES)
+      .replaceAll(`${LEGACY_PROJECT_METADATA_DIR}/settings/`, `${PROJECT_METADATA_DIR}/settings/`)
+      .replaceAll(`${LEGACY_PROJECT_METADATA_DIR}/memory/`, `${PROJECT_METADATA_DIR}/memory/`)
+      .replaceAll(`${LEGACY_PROJECT_METADATA_DIR}/automations/`, `${PROJECT_METADATA_DIR}/automations/`);
     const missing = [
-      !current.includes('<!-- project-memory -->') && MEMORY_ROUTE,
-      !current.includes(PROJECT_SETTINGS_PATH) && SETTINGS_ROUTE,
+      !updated.includes('<!-- project-memory -->') && MEMORY_ROUTE,
+      !updated.includes(PROJECT_SETTINGS_PATH) && SETTINGS_ROUTE,
     ].filter(Boolean);
-    if (!missing.length) continue;
-    const updated = `${current}${current.endsWith('\n') ? '\n' : '\n\n'}${missing.join('\n\n')}\n`;
+    if (missing.length) updated += `${updated.endsWith('\n') ? '\n' : '\n\n'}${missing.join('\n\n')}\n`;
+    if (current === updated) continue;
     await write(path.join(workspace, relative), updated);
     if (record?.files[relative] === hash(current)) record.files[relative] = hash(updated);
     projectChanged = true;

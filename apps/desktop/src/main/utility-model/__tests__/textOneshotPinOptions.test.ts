@@ -110,8 +110,8 @@ describe('buildTextOneshotPinOptions', () => {
     expect(options).toEqual([
       {
         id: 'cat:xd:codex:codex/gpt-5.5',
-        label: 'Codex · GPT 5.5 折扣 · Cindy AI · 心动',
-        group: 'Cindy AI · 心动',
+        label: 'Codex · GPT 5.5 折扣 · AIbert AI · 心动',
+        group: 'AIbert AI · 心动',
         providerId: 'xd',
         agentKind: 'codex',
         modelId: 'codex/gpt-5.5',
@@ -336,8 +336,8 @@ describe('buildTextOneshotPinOptions', () => {
       undefined,
     );
     expect(options.map((o) => [o.id, o.label])).toEqual([
-      ['cat:xd:codex:gpt-5.5', 'Codex · GPT 5.5 · Cindy AI'],
-      ['cat:xd:claude-code:gpt-5.5', 'Claude Code · GPT 5.5 · Cindy AI'],
+      ['cat:xd:codex:gpt-5.5', 'Codex · GPT 5.5 · AIbert AI'],
+      ['cat:xd:claude-code:gpt-5.5', 'Claude Code · GPT 5.5 · AIbert AI'],
       ['cat:dual:codex:gpt-5.5', 'Codex · GPT 5.5 · Dual'],
       ['cat:dual:claude-code:gpt-5.5', 'Claude Code · GPT 5.5 · Dual'],
     ]);
@@ -366,7 +366,7 @@ describe('buildTextOneshotPinOptions', () => {
     );
 
     expect(options.map((o) => [o.id, o.label])).toEqual([
-      ['cat:xd:codex:gpt-5.5', 'Codex · GPT 5.5 · Cindy AI'],
+      ['cat:xd:codex:gpt-5.5', 'Codex · GPT 5.5 · AIbert AI'],
     ]);
   });
 

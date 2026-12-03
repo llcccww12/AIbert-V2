@@ -1041,7 +1041,7 @@ export function isMakerClientMode(): boolean {
 
 export function getMaker(): Maker {
   if (makerClientMode) {
-    throw new Error('cindy-host owns the runtime; this process is a client');
+    throw new Error('aibert-host owns the runtime; this process is a client');
   }
   if (!_maker) {
     makerStartupGate.assertComplete();

@@ -672,8 +672,8 @@ it.each([
 });
 
 it.each([
-  { value: 'cindy://avatar/preset/cindy', kind: 'media', image: 'aibert.png' },
-  { value: 'cindy://avatar/preset/dash', kind: 'asset', image: 'dash.png' },
+  { value: 'cindy://avatar/preset/cindy', kind: 'media', image: 'albert.webp' },
+  { value: 'cindy://avatar/preset/dash', kind: 'asset', image: 'dash.webp' },
   { value: '🤖', kind: 'media', image: null },
   { value: '👩🏽‍💻', kind: 'emoji', image: null },
 ])(
@@ -723,7 +723,7 @@ it.each(['gallery', 'file'])(
     fireEvent.click(screen.getByRole('button', { name: 'bots.profile.changeAvatar' }));
     let canClose: unknown;
     await act(async () => {
-      if (source === 'gallery') fireEvent.click(screen.getByRole('button', { name: 'Cindy' }));
+      if (source === 'gallery') fireEvent.click(screen.getByRole('button', { name: 'AIbert' }));
       else fireEvent.click(screen.getByRole('button', { name: 'bots.guided.upload' }));
       canClose = await close.current?.();
     });

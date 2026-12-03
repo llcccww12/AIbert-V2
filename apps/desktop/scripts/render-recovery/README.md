@@ -1,6 +1,6 @@
 # Windows 窗口恢复对照
 
-为 [Cindy #5627](https://github.com/makecindy/cindy/issues/5627) 提供不依赖提报者的
+为 [AIbert #5627](https://github.com/makecindy/cindy/issues/5627) 提供不依赖提报者的
 Electron 渲染实验。生产 Electron pin 已升级到 42.11.12；候选版本只安装到独立临时目录。
 
 ## 假设与版本选择
@@ -8,8 +8,8 @@ Electron 渲染实验。生产 Electron pin 已升级到 42.11.12；候选版本
 [Electron #42378](https://github.com/electron/electron/issues/42378) 报告了 Windows 上
 最小化期间关闭后台节流、恢复后等待 5～10 分钟才出现空白的路径。
 [修复 #52844](https://releases.electronjs.org/pr/52844) 已进入 43.4.1，矩阵使用该系列
-43.7.9 与 Cindy 当前的 41.10.3 对照。它修复的是窗口、view 和 compositor 的显隐同步，
-尚不能据此认定 Cindy 的这一次黑屏已经解决。
+43.7.9 与 AIbert 当前的 41.10.3 对照。它修复的是窗口、view 和 compositor 的显隐同步，
+尚不能据此认定 AIbert 的这一次黑屏已经解决。
 
 不在此改动中直接跨到 44：该系列还涉及剪贴板 API 迁移和 macOS 最低版本变化。
 后续的 [#54311](https://releases.electronjs.org/pr/54311) 修复“重新开启节流后仍继续绘制”，
@@ -39,7 +39,7 @@ node apps/desktop/scripts/render-recovery/run.mjs
 - 默认恢复后保持 900 秒不操作；`RENDER_PROBE_HIDDEN_SECONDS=8100` 可覆盖约 2 小时 15 分钟隐藏。
 - 完整对照为 8 组：2 个 Electron 版本 × hide/minimize × BrowserWindow/WebContentsView。
   Windows 使用无边框 Acrylic 窗口；WebContentsView 用例对应上游修复的直接回归形状。
-- 独立安装 Electron，不安装整仓依赖，不加载 Cindy、账号、任务、UU 或真实业务内容。
+- 独立安装 Electron，不安装整仓依赖，不加载 AIbert、账号、任务、UU 或真实业务内容。
   不关闭 GPU、不改变系统设置；记录运行环境的实际 GPU 功能状态。
 
 执行顺序：先证明基线色块和原生输入正常，再隐藏/最小化、关闭节流、等待隐藏时长、恢复，
@@ -63,13 +63,13 @@ node apps/desktop/scripts/render-recovery/run.mjs
 | `failed` / exit 1       | 基线正常，但恢复后的色块或输入检查失败                                            |
 | `inconclusive` / exit 2 | 基线不具备检测条件、窗口操作未生效、仅 rAF 超时、进程退出或探测超时；不能记为通过 |
 
-- 41 失败、43 通过：支持接入上游修复，接着验证完整 Cindy 的升级兼容性。
+- 41 失败、43 通过：支持接入上游修复，接着验证完整 AIbert 的升级兼容性。
 - 两版都通过：没有复现，不能关闭 #5627；先确认环境覆盖与新证据目标，不重复运行等价对照。
 - 两版都失败：先看截图、原生状态和退出记录，区分测试环境限制与候选版本仍有问题。
 - Windows runner 是虚拟机，不能代表提报者的 Windows 11、显示驱动、多显示器或 UU 环境。
   测试用注入的原生输入，不证明远程软件或真实鼠标输入链路正常。
 
-升级后仍需完整 Cindy 的启动、原生 SQLite/PTY、内嵌浏览器、远控检查。
+升级后仍需完整 AIbert 的启动、原生 SQLite/PTY、内嵌浏览器、远控检查。
 42 的兼容性检查重点还包括 Electron 二进制安装时机、macOS 通知签名要求、
 offscreen 默认缩放、`NativeImage.toBitmap()` 色彩空间和文件对话框默认目录变化。
 本轮实验和诊断修正不引入自动重载，也不改变后台任务运行策略。42.11.12 保留 #52844 的回移修复，

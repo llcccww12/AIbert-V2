@@ -8,7 +8,7 @@
  *
  * Replaced by the single host-managed, cadence-controlled Global Memory & Skill Tidy service
  * (`globalMemoryTidy.ts`). This migration safely cleans up only untouched bundled reviews:
- *  - removes `teammate-memory-review` from `workspace/.cindy/automations/schedules.json` and DB;
+ *  - removes `teammate-memory-review` from `workspace/.aibert/automations/schedules.json` and DB;
  *  - deletes untouched `.memory-review-check-v1.cjs` and `.memory-review-state-v1.json`;
  *  - archives pure automated review sessions (never touching canonical/thread/group/channel
  *    sessions or sessions with human user messages);
@@ -74,14 +74,14 @@ const KNOWN_PROJECT_SCHEDULE_KEYS = new Set([
 ]);
 const KNOWN_NOTIFY_KEYS = new Set(['desktop', 'feishu', 'wecomGroup']);
 const KNOWN_PRERUN_HOOK_KEYS = new Set(['command', 'timeoutMs']);
-const BUNDLED_REVIEW_INSTRUCTIONS = `. Keep only durable, useful knowledge in this project's memory and reusable, proven procedures in its skills. Search existing files first: update a related record or skill instead of adding a duplicate. Review related existing material for duplication, contradictions, obsolete status and unnecessary detail; keep concise facts and actionable steps, not conversation logs or one-off task progress. Preserve the owner's rules and intent. Before merging or removing content, verify the evidence and keep a recoverable copy or a targeted Git commit; leave uncertain items intact. Read .cindy/memory/README.md before memory maintenance. Skills live in .agents/skills; keep SKILL.md focused and move detailed examples to on-demand references when useful. Do not invent a skill just because a review ran. If no meaningful improvement is justified, finish quietly.`;
+const BUNDLED_REVIEW_INSTRUCTIONS = `. Keep only durable, useful knowledge in this project's memory and reusable, proven procedures in its skills. Search existing files first: update a related record or skill instead of adding a duplicate. Review related existing material for duplication, contradictions, obsolete status and unnecessary detail; keep concise facts and actionable steps, not conversation logs or one-off task progress. Preserve the owner's rules and intent. Before merging or removing content, verify the evidence and keep a recoverable copy or a targeted Git commit; leave uncertain items intact. Read .aibert/memory/README.md before memory maintenance. Skills live in .agents/skills; keep SKILL.md focused and move detailed examples to on-demand references when useful. Do not invent a skill just because a review ran. If no meaningful improvement is justified, finish quietly.`;
 const EARLIEST_REVIEW_SUFFIX = `'s conversations from the last day (teammate id `;
 const EARLIEST_REVIEW_TAIL = `) and keep what is worth remembering in this project's memory and skills. If nothing new is worth keeping, finish quietly.`;
 
 function extractBundledMemoryReviewPromptName(prompt: string | undefined): string | null {
   if (typeof prompt !== 'string') return null;
   const trimmed = prompt.trim();
-  if (trimmed.startsWith('Review ') && trimmed.endsWith(BUNDLED_REVIEW_INSTRUCTIONS)) {
+  if (trimmed.startsWith('Review ') && trimmed.replace('.cindy/memory/README.md', '.aibert/memory/README.md').endsWith(BUNDLED_REVIEW_INSTRUCTIONS)) {
     const sinceMarker = `'s conversations since the last completed review (teammate id `;
     const sinceIdx = trimmed.indexOf(sinceMarker);
     if (sinceIdx > 'Review '.length) return trimmed.slice('Review '.length, sinceIdx);
@@ -353,7 +353,7 @@ export async function retireLegacyTeammateMemoryReviews(
         }
       }
 
-      // 2. Remove schedule from workspace/.cindy/automations/schedules.json and scheduler DB.
+      // 2. Remove schedule from workspace/.aibert/automations/schedules.json and scheduler DB.
       if (projectReview) {
         try {
           await deps.removeProjectSchedule(workingDir, LEGACY_REVIEW_CONFIG_ID);

@@ -22,6 +22,9 @@ it('loads all ten immutable recipes with complete skills, knowledge, portraits, 
     const pkg = await readNativeBotPackage(root, id);
     const manifest = JSON.parse(await fs.readFile(path.join(root, id, version, 'manifest.json'), 'utf8'));
     expect(pkg.identity.packageHash).toBe(createHash('sha256').update(canonicalPackageJson(manifest)).digest('hex'));
+    expect(manifest.profile.identitySource).toContain('AIbert');
+    expect(manifest.profile.identitySource).not.toMatch(/Cindy/);
+    expect(pkg.entry.description).not.toMatch(/Cindy/);
     expect('author' in pkg.entry).toBe(false);
     // The detail-page bubble is authored per language and travels with the catalog entry.
     expect(pkg.entry.bubble).toBe(manifest.presentation.bubbleZh);
@@ -53,6 +56,7 @@ it('loads all ten immutable recipes with complete skills, knowledge, portraits, 
         for (const file of item.files) {
           expect(file.bytes.equals(await fs.readFile(path.join(root, id, version, 'skills', item.view.name, file.name)))).toBe(true);
           expect(file.executable).toBe(false);
+          if (file.name.endsWith('.md')) expect(file.bytes.toString('utf8')).not.toMatch(/Cindy/);
           if (file.name.endsWith('.py')) scripts++;
         }
       }

@@ -12,12 +12,12 @@
 
 独立 Electron `41.10.3` / Chromium `146.0.7680.216`，Windows x64；
 直接 import 未修改的 MessageStream、UserMessage、AssistantMessage、MarkdownRenderer 依赖图，
-使用仓库 Tailwind 配置、globals.css、默认字号、内置 Cindy Light 主题及相同字体包。
+使用仓库 Tailwind 配置、globals.css、默认字号、内置 AIbert Light 主题及相同字体包。
 截图与计算样式验证了真实消息布局：80 行、flex、14px gap、695px 高滚动容器、overflow-y:auto。
 
 外壳只提供 MemoryRouter、ConfirmDialogProvider、Tooltip.Provider、英文翻译资源，
 以及无特权的 `electronAPI.platform/logToMain` 测试值。没有真实 sessionId、账号、数据库或网络访问。
-不是完整 Cindy 客户端黑盒验收；复现阶段没有修改生产代码或提出已修复结论。
+不是完整 AIbert 客户端黑盒验收；复现阶段没有修改生产代码或提出已修复结论。
 
 ## 实验矩阵
 

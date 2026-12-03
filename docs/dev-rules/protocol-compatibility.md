@@ -64,7 +64,7 @@ Ghost manifest、自建中转同步维护与 Review 清单。每项具体能力�
   （安装包不带）；与同名商店安装按版本取新，规则见
   [插件安全 §3.1](plugin-security-and-authoring.md#31-安装与自动更新)。
 
-## 3. Ghost manifest 与 Cindy 专属界面能力
+## 3. Ghost manifest 与 AIbert 专属界面能力
 
 - [插件授权目录与文件操作](protocol-compatibility/plugin-authorized-files.md)
 - [插件宿主工具的平台服务](protocol-compatibility/plugin-host-tools-platform.md)
@@ -74,7 +74,7 @@ Ghost manifest、自建中转同步维护与 Review 清单。每项具体能力�
   `apps/desktop/src/shared/ghost.ts` 维护运行时 validator。除明确登记的 Desktop-only
   能力外，两份实现及相同的有效／无效 fixture 必须同步，作者契约同时写入
   `FORGE_GUIDE`。
-- `mainView` 是通用的 Cindy Host 界面能力，不是 `xd-sites` 专用 API；v2 的 `main-view`
+- `mainView` 是通用的 AIbert Host 界面能力，不是 `xd-sites` 专用 API；v2 的 `main-view`
   只保留输入兼容。协议中不出现 `xd-sites` 的端点、OIDC 流程或业务模型。具体插件可通过
   其它已声明且经运行时守门的能力调用自己的服务，基座只负责声明校验、导航和沙箱承载。
 - `mainView.icon` 是主视图入口的 Host 系统图标枚举，只作用于该入口；根级 `icon` 仍是插件
@@ -114,7 +114,7 @@ Ghost manifest、自建中转同步维护与 Review 清单。每项具体能力�
   旧端拒绝未知查询时按既有远程错误报告，聚合结果保留 `partial`，不当成空目录。
   `list_sessions.hiddenAt` 为可选增量字段，旧响应缺失不推断隐藏；跨电脑伙伴目录中的任务关系使用 `deviceId::sessionId`，伙伴 id 保持原值。
 - `read_session_attachment` 的公开工具结果为分块 base64（最多 64 KiB）与内容摘要，插件媒体与普通文件分别复用 grant / handoff。
-  第 10 项附件读取仅覆盖已有宿主授权的 Cindy 媒体及 grant / deposit / handoff 引用。历史 JSON 的 `files.path`、绝对路径与旧文件直读 URL 返回 `UNSUPPORTED_CAPABILITY`，不凭消息内容授权读文件或创建交接副本。
+  第 10 项附件读取仅覆盖已有宿主授权的 AIbert 媒体及 grant / deposit / handoff 引用。历史 JSON 的 `files.path`、绝对路径与旧文件直读 URL 返回 `UNSUPPORTED_CAPABILITY`，不凭消息内容授权读文件或创建交接副本。
   可选 `mediaHash` 仅续读已交接给当前插件的媒体：复核既有 grant 后按范围读总仓字节，复用内容寻址摘要；普通文件继续使用 `attachment_ref`。不新增缓存、授权事实或路径字段，旧端不识别续读参数时仍可从原消息读取。
   普通文件续读复用原交接句柄的范围读取和首次交接摘要，不逐页重读整份副本；调用方组装后校验，副本变化或摘要不符时通过既有授权交接流程重新取得。
   仅支持本机任务；跨电脑返回 `UNSUPPORTED_CAPABILITY`，不加入跨设备历史查询、文件传输或 Device Link channel。

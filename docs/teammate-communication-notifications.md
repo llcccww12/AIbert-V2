@@ -1,7 +1,7 @@
 # Teammate communication notifications
 
 Incoming teammate replies carry the teammate's name and avatar in iOS communication
-notifications. The OS supplies the Cindy app badge, layout, light/dark styling and
+notifications. The OS supplies the AIbert app badge, layout, light/dark styling and
 notification-preview privacy behavior. Ordinary task events keep their existing semantics.
 
 ## Wire contract and server prerequisite

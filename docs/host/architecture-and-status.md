@@ -1,4 +1,4 @@
-# Cindy Host：现状依赖图与迁移状态
+# AIbert Host：现状依赖图与迁移状态
 
 权威目标：[`iamcheyan/chezmoi#136`](https://github.com/iamcheyan/chezmoi/issues/136) 与
 [`iamcheyan/chezmoi#137`](https://github.com/iamcheyan/chezmoi/issues/137)。如本文与 issue 不一致，以 issue 为准。
@@ -52,8 +52,8 @@ flowchart LR
 | 能力 | 当前生产位置 | 当前边界与迁移约束 |
 | --- | --- | --- |
 | Agent Runtime | `packages/maker-core/src/maker.ts` (`Maker`)、`packages/maker-core/src/agents/`；Desktop 装配在 `apps/desktop/src/main/maker-host/index.ts` (`getMaker`) | `maker-core` 本身零 Electron；生产 `getMaker()` 约 2,300 行，构造期即读取 Electron 管理的二进制、创建 Desktop Memory Manager/Plugin Registry，并组装供应商、MCP 与宿主回调，不能直接从 Node Host 导入。Desktop 与 Host 必须最终共用注入式装配，不能保留两套不同的 Maker wiring。 |
-| Session 管理 | `Maker` 与 `Session` 在 `packages/maker-core/src/`；持久 metadata adapter 为 `apps/desktop/src/main/maker-host/session-storage.ts`；产品列表、历史与消息入口在 `apps/desktop/src/main/localDb/ipc/` | Host 必须接管现有 session/message 表与恢复路径；`apps/aibert-headless` 的 `headless_sessions` 是独立评测存储，不可作为 Cindy Host 数据源。 |
-| OAuth / Cindy 账号 | `apps/desktop/src/main/authManager.ts`；协议状态机在 `packages/auth-client`；loopback/hosted callback 辅助逻辑在 `authLoopbackCallback.ts`、`authHostedCallback.ts` | `authManager.ts` 直接依赖 `BrowserWindow`、Electron `net`、`safeStorage`、`shell`、`powerMonitor` 及 Desktop 生命周期/IPC。OAuth 必须抽出平台无关 owner/token 操作，沿用现凭据库，不复制 token 文件。 |
+| Session 管理 | `Maker` 与 `Session` 在 `packages/maker-core/src/`；持久 metadata adapter 为 `apps/desktop/src/main/maker-host/session-storage.ts`；产品列表、历史与消息入口在 `apps/desktop/src/main/localDb/ipc/` | Host 必须接管现有 session/message 表与恢复路径；`apps/aibert-headless` 的 `headless_sessions` 是独立评测存储，不可作为 AIbert Host 数据源。 |
+| OAuth / AIbert 账号 | `apps/desktop/src/main/authManager.ts`；协议状态机在 `packages/auth-client`；loopback/hosted callback 辅助逻辑在 `authLoopbackCallback.ts`、`authHostedCallback.ts` | `authManager.ts` 直接依赖 `BrowserWindow`、Electron `net`、`safeStorage`、`shell`、`powerMonitor` 及 Desktop 生命周期/IPC。OAuth 必须抽出平台无关 owner/token 操作，沿用现凭据库，不复制 token 文件。 |
 | Harness | Agent 实现位于 `packages/maker-core/src/agents/claude-code/`、`codex/`、`pi/`；安装与版本准备在 `apps/desktop/src/main/agent-binaries/` 与 `tools/` | Agent 类可由 Node 构造；生产可执行文件准备器直接读取 Electron `app.getPath('userData')`，Codex 启动器和代理配置也在 Main。Host 需要复用同一受校验二进制与用户数据路径。 |
 | Plugin | Plugin/意识运行时在 `apps/desktop/src/main/plugin-runtime/`；Plugin OAuth 在 `main/plugin-oauth/`；Maker MCP/插件能力由 `maker-host/index.ts` 装配 | 执行、审批、存储与登录边界在 Main。UI/IPC 入口不能作为 Host Runtime；抽取必须遵守插件存量兼容要求，已安装与已批准插件升级后无需重装或重批。 |
 | Local Storage | `apps/desktop/src/main/localDb/`、`apps/desktop/drizzle/`；凭据由 `authManager.ts` 与现有 Secret Store 管理 | Host 走 `localDb/startupCore.ts`：同一 `<userData>/cindy-<owner>.db`、同一 schema lease、同一 `runMigrations`、同一 CJK/vec 初始化。Desktop 的 `ensureReady` 仍负责对话框、瘦身 worker 与 dev drift 修复；两处收敛为待办，但不会同时写入同一 profile。 |
@@ -92,15 +92,15 @@ flowchart LR
 | 项 | 状态 | 证据/缺口 |
 | --- | --- | --- |
 | 插件列表（`GET /plugins`） | 部分 | 只读 canonical owner 命名空间（`owners/<sha20(owner)>/ghost-install-state/plugin-instances.v2.json` + 包内 `ghost.json`），并如实返回 `legacyNamespacePresent`；**不猜** legacy 原始 owner-id 目录的权威性，迁移仍归 Desktop 的独占认领流程。实测空 profile 返回 `{"plugins":[],"namespace":"canonical","legacyNamespacePresent":false}`。批准/启用状态与运行时态尚未投影。 |
-| `POST /chat`（SSE） | 已验证（网关 lane） | 认证后把 `Session.onEvent` 原样转发为 SSE。真实回合实测：复用本机 `safe-storage` 的 Cindy 网关 key + `model-access-credentials.json` 的 endpoint，Claude Code CLI 真实运行并返回 `text:"OK"`，随后 `done`。模型必须属于账号可用清单（本机为 `anthropic/claude-sonnet-5-5`）；默认模型会返回 `user_model_access_denied`（真实上游拒绝）。 |
+| `POST /chat`（SSE） | 已验证（网关 lane） | 认证后把 `Session.onEvent` 原样转发为 SSE。真实回合实测：复用本机 `safe-storage` 的 AIbert 网关 key + `model-access-credentials.json` 的 endpoint，Claude Code CLI 真实运行并返回 `text:"OK"`，随后 `done`。模型必须属于账号可用清单（本机为 `anthropic/claude-sonnet-5-5`）；默认模型会返回 `user_model_access_denied`（真实上游拒绝）。 |
 | 历史消息 API | 已验证 | `GET /sessions/:id/messages` 与 `POST /api/messages/list` 复用 `chatHistoryReader`，Bearer 保护；真实 profile 192 条会话及消息在 Web 与 Desktop 客户端模式均正常展示。 |
 | 本地 API（阶段 3 收敛） | 已验证 | loopback `127.0.0.1:3456`；`/health` 公开，其余接口需 `<dataDir>/host-api-token`（0600）的 `Authorization: Bearer`。覆盖会话、消息、输入队列、设置读写（外观/布局/快捷键）、项目别名、最近工作目录，以及 `/api/auth/state` 与 `/api/auth/refresh`。 |
 | `cindy-host` Node 进程与 `GET /health` | 已验证 | `apps/host/src/main.ts` 绑定 `127.0.0.1:3456`，作为 user systemd 单元 `aibert-host.service` 常驻运行。持有生产 profile（`~/.config/AIbertGlobal`）排他租约与 SQLite 写连接，`/health` 返回 `sessions: 192`、`runtime.state: ready`。 |
 | 真实 Maker/Agent Runtime | 已验证（Host 持有） | Host 进程独占持有真实 Maker/Session 运行时与数据库写锁；桌面客户端模式下通过 `setMakerClientMode(true)` 阻断本地装配，所有请求代理至 Host。 |
 | 现有 session/message SQLite 与历史恢复 | 已验证 | 生产 profile（owner `cmv9i0xz401c8yg013q3zkqb0`）全部 192 条存量任务与消息完整接管，数据库安全推至 seq 129，`fuser -v` 验证单写者，无数据丢失。 |
-| Cindy 登录（`cindy-host login`） | 部分 | 复用 Desktop 的 authorize URL、PKCE、托管回调轮询与 session 记录；实测已生成与 Desktop 同形的 authorize URL 并完成对真实 auth 服务的 `getProviders`。**用户交互后的 code 兑换尚未实测**。 | 
-| Cindy OAuth 与凭据持久化 | 已验证（单写者） | Host 接管凭据层与令牌刷新：直接读写 `safeStorage`（Chromium OSCrypt v11）；按 access token 的 exp 减 300 秒续期（与桌面同一个函数；access token 约 60 分钟（推算，未在服务端核实）），失败按桌面的退避重试，暴露 `/api/auth/refresh` 供 Desktop 代理调用，彻底解决多端并发 refresh token 轮转失效问题。 |
-| Claude 订阅判定（Host） | 部分 | Host 通过共享模块读出「CLI 是否订阅登录 + Cindy 是否获准使用」：真实 profile 与临时 profile 均实测返回 `{"cliLoggedIn":false,"allowed":false,"connected":false}`（本机 CLI 非订阅登录）。判定来源与 Desktop 同源，未读取或复制任何 Anthropic 凭证。 |
+| AIbert 登录（`aibert-host login`） | 部分 | 复用 Desktop 的 authorize URL、PKCE、托管回调轮询与 session 记录；实测已生成与 Desktop 同形的 authorize URL 并完成对真实 auth 服务的 `getProviders`。**用户交互后的 code 兑换尚未实测**。 |
+| AIbert OAuth 与凭据持久化 | 已验证（单写者） | Host 接管凭据层与令牌刷新：直接读写 `safeStorage`（Chromium OSCrypt v11）；按 access token 的 exp 减 300 秒续期（与桌面同一个函数；access token 约 60 分钟（推算，未在服务端核实）），失败按桌面的退避重试，暴露 `/api/auth/refresh` 供 Desktop 代理调用，彻底解决多端并发 refresh token 轮转失效问题。 |
+| Claude 订阅判定（Host） | 部分 | Host 通过共享模块读出「CLI 是否订阅登录 + AIbert 是否获准使用」：真实 profile 与临时 profile 均实测返回 `{"cliLoggedIn":false,"allowed":false,"connected":false}`（本机 CLI 非订阅登录）。判定来源与 Desktop 同源，未读取或复制任何 Anthropic 凭证。 |
 | Claude Code / Codex / Pi Harness | 部分 | 二进制就绪查询已抽成 `agent-binaries/binaryStatus.ts`，Desktop 与 Host 共用同一判定；实测 Host `/health` 对三种 Harness 均报告可用。Agent 启动所需的认证适配、代理、目录与 MCP 注入尚未迁出。 |
 | Plugin 执行与状态 | 未实现 | `cindy-brain`/plugin manager 依赖 Main 宿主接口与 Electron IPC；存量 plugin 向下兼容是阻断条件。 |
 | Web / `cindy-web` | 已验证 | Host 静态托管 renderer 构建产物并注入 `window.__cindyBoot`（包含当前用户、偏好与布局），`apps/web/shim.js` 通过共享契约与 SSE 桥接至 Host API，支持断线带序号重连补读。 |
@@ -124,7 +124,7 @@ flowchart LR
 
 ## 登录流程（阶段 2）
 
-- `cindy-host login [--org=<企业标识>] [--region=cn|global] [--method=<登录方式>]`：读取与 Desktop 相同的 `config/endpoint*.json`，构造 `AIbertAuthClient`（`client_type=desktop`、本机 deviceId），生成 PKCE 与 `client_state`，走托管回调轮询（无 `authDesktopCallbackUrl` 时回退本机 loopback 服务），成功后把 session 记录写回同一 `safeStorage` 文件。
+- `aibert-host login [--org=<企业标识>] [--region=cn|global] [--method=<登录方式>]`：读取与 Desktop 相同的 `config/endpoint*.json`，构造 `AIbertAuthClient`（`client_type=desktop`、本机 deviceId），生成 PKCE 与 `client_state`，走托管回调轮询（无 `authDesktopCallbackUrl` 时回退本机 loopback 服务），成功后把 session 记录写回同一 `safeStorage` 文件。
 - 企业 SSO 未指定 `--region` 时，一次并行探测国内和国际区。唯一有效结果决定 SSO、回调和凭据的区域。一侧命中、另一侧请求失败或超时时，CLI 在打开登录页前说明无法确认的区域、本次使用的区域和如何指定区域重试。另一侧明确未找到企业 SSO 时直接继续。两区都命中时，命令报错并提示用 `--region=cn` 或 `--region=global` 重试。显式指定后只查询该区。这里选择的是登录区域，安装包区域和资料目录保持原样。
 - 个人账号沿用浏览器社交登录，email/phone 验证码流程未实现。
 - 未验证：真实浏览器完成授权后的 code 兑换与落盘、重启免登录、与 Desktop 交替运行。
@@ -182,9 +182,9 @@ flowchart LR
 
 ### 待人工交互验证
 
-`cindy-host login --method=google` 需要本人在浏览器点同意。实现与自动化验证已完备：PKCE、
+`aibert-host login --method=google` 需要本人在浏览器点同意。实现与自动化验证已完备：PKCE、
 回环回调、托管轮询、code 兑换、凭据落盘、重启免登录、无 Secret Service 的显式失败、桩 IdP
-全链路。完成后跑 `cindy-host status --json`，把 `{"authenticated":…,"realm":…}` 补进
+全链路。完成后跑 `aibert-host status --json`，把 `{"authenticated":…,"realm":…}` 补进
 `evidence/stage2-login.md` 即闭环。
 
 ## 残余清单

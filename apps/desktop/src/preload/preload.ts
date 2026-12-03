@@ -1950,6 +1950,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.invoke('plugin-market:local-share-detail', snapshotId),
     installLocalShare: (snapshotId: string, expected: import('@aibert/plugin-protocol').LocalPluginShareSnapshot): Promise<{ ghost: import('../shared/ghost').InstalledGhost }> =>
       ipcRenderer.invoke('plugin-market:install-local-share', snapshotId, expected),
+    departmentIcon: (url: string): Promise<string | undefined> =>
+      ipcRenderer.invoke('plugin-market:department-icon', url),
     localIcons: (
       requests: import('../shared/pluginMarket').PluginMarketLocalIconRequest[],
     ): Promise<import('../shared/pluginMarket').PluginMarketLocalIconResult[]> =>

@@ -6,7 +6,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-# These helpers execute from Cindy's content-addressed built-in Skill bundle.
+# These helpers execute from AIbert's content-addressed built-in Skill bundle.
 # Keep the whole local import chain from mutating that immutable directory.
 sys.dont_write_bytecode = True
 

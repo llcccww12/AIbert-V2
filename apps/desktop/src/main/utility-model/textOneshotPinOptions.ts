@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { isOpenAiSubscriptionProvider } from '@aibert/model-providers';
 /**
  * textOneshotPinOptions.ts — 快问快答(text.oneshot)可选目录模型清单与路由解析。
@@ -184,8 +185,9 @@ function displayOrderedModels(models: readonly CatalogModel[]): CatalogModel[] {
 
 /** Product-facing provider name for the picker; keep the catalog id stable. */
 export function displayProviderName(provider: Provider): string {
-  return provider.id === 'xd' && !provider.name?.startsWith('Cindy AI · ')
-    ? 'Cindy AI' : provider.name;
+  if (provider.id !== 'xd') return provider.name;
+  const namedAccount = /^(?:AIbert|Cindy) AI( · .+)$/.exec(provider.name ?? '');
+  return `${BRAND_NAME} AI${namedAccount?.[1] ?? ''}`;
 }
 
 /**

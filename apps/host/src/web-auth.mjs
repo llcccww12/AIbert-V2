@@ -59,7 +59,7 @@ export function isLoopbackRequest(request) {
   } catch { return false; }
 }
 
-export const CONNECT_PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cindy Host</title><meta name="color-scheme" content="light dark"></head><body><main><h1>Cindy Host</h1><p id="status">Open this page using pnpm host:open on the Host computer.</p><script src="/connect.js"></script></main></body></html>`;
+export const CONNECT_PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIbert Host</title><meta name="color-scheme" content="light dark"></head><body><main><h1>AIbert Host</h1><p id="status">Open this page using pnpm host:open on the Host computer.</p><script src="/connect.js"></script></main></body></html>`;
 export const CONNECT_SCRIPT = `(() => {
   const status = document.getElementById('status');
   const zh = navigator.language.startsWith('zh');

@@ -11,8 +11,8 @@
 | 设备范围、任务显示等下拉菜单 | UIMenu | 菜单是系统的；触发按钮可由调用方提供。旧包缺原生模块时有自绘回退。[入口](../src/platform/chrome/NativePullDownMenu.tsx) |
 | 普通确认弹窗 | UIAlertController，经 React Native Alert 调用 | 自定义多步骤编辑不能一概算系统弹窗。[入口](../src/platform/chrome/showActionMenu.ts) |
 | 设置里的开关 | SwiftUI 系统开关，经 @expo/ui 使用 | 设置分组和说明布局仍是 RN，不代表整页 Settings 原生化。[实现](../src/platform/chrome/NativeSwitch.tsx) |
-| 顶栏圆形按钮、浮动新建按钮 | SwiftUI Button，原生玻璃/禁用反馈 | 保留 Cindy 业务图标，图标可以放在 RNHostView 里。首页浮动新建按钮外包一层原生形变视图：触摸由它接管（不播放按钮自身按压），按下即拉长成输入框药丸。[按钮](../src/platform/chrome/NativeChromeButton.ios.tsx)、[形变](../modules/aibert-composer-morph/ios/AIbertComposerMorphModule.swift) |
-| 登录页继续、Apple / SSO 等按钮 | SwiftUI Button + Cindy 的标签、品牌图案和布局 | 登录整页、手机号框、协议勾选与法律文字链接仍有自定义实现。[实现](../src/components/LoginNativeButton.ios.tsx) |
+| 顶栏圆形按钮、浮动新建按钮 | SwiftUI Button，原生玻璃/禁用反馈 | 保留 AIbert 业务图标，图标可以放在 RNHostView 里。首页浮动新建按钮外包一层原生形变视图：触摸由它接管（不播放按钮自身按压），按下即拉长成输入框药丸。[按钮](../src/platform/chrome/NativeChromeButton.ios.tsx)、[形变](../modules/aibert-composer-morph/ios/AIbertComposerMorphModule.swift) |
+| 登录页继续、Apple / SSO 等按钮 | SwiftUI Button + AIbert 的标签、品牌图案和布局 | 登录整页、手机号框、协议勾选与法律文字链接仍有自定义实现。[实现](../src/components/LoginNativeButton.ios.tsx) |
 | SSO 登录窗口 | ASWebAuthenticationSession | 登录网页由认证服务提供。[调用](../src/auth/AuthContext.tsx) |
 | 插件的已有任务选择器 | SwiftUI plain List、TextField、Button 与系统 BottomSheet | 无分组卡片，搜索常驻，系统填充背景与键盘；真实活跃任务按标题过滤，选择等待原生关闭完成后导航。此处搜索为 SwiftUI 输入框，不是目录页的 UIKit UISearchBar。[实现](../src/plugins/PluginTaskPickerView.ios.tsx) |
 | 任务内搜索 | SwiftUI TextField、Button、原生 sheet | 与首页的搜索框不是同一个实现。[实现](../src/session/SessionSearchNative.ios.tsx) |
@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | 任务详情面板 | 系统 BottomSheet、展开档位和拖拽关闭 | RN 内容、间距和业务信息布局；不能称整页系统 Form。[实现](../src/session/SessionDetailsNative.ios.tsx) |
 | 附件、伙伴等面板 | 原生 sheet；部分页面用 Form / Section / 原生按钮 | 普通 RN 内容由原生 ScrollView 滚动，按内容高度桥接，footer 位于滚动区之外；自带 RN ScrollView 的导入、待办保留原有 RN 滚动路径及待办的位置保持。[公共外壳](../src/session/ComposerSheet.ios.tsx)、[伙伴内容桥](../src/session/CompanionNativeContent.ios.tsx) |
-| 消息输入器 | UITextView 编辑核心与选择/撤销，原生展开控制器 | Cindy 编写的原生引用/文档逻辑、业务工具栏；外框在可用系统上用原生 GlassView。[编辑器](../src/session/ComposerNativeInput.ios.tsx)、[外框](../src/session/ComposerFrame.ios.tsx) |
+| 消息输入器 | UITextView 编辑核心与选择/撤销，原生展开控制器 | AIbert 编写的原生引用/文档逻辑、业务工具栏；外框在可用系统上用原生 GlassView。[编辑器](../src/session/ComposerNativeInput.ios.tsx)、[外框](../src/session/ComposerFrame.ios.tsx) |
 | 底部动作菜单 | 自定义原生 UIViewController / UITableView + 系统 UISheetPresentationController；旧包回退系统 ActionSheetIOS | 不是每一种动作菜单都直接使用系统 UIAlertController；背景仅在 Liquid Glass 可用时透明，否则用系统分组底色。[模块](../modules/xdt-ios-action-sheet/ios/XdtIosActionSheetModule.swift) |
 
 ## 仍主要由 React Native 定制的部分

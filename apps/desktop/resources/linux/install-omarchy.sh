@@ -2,32 +2,31 @@
 # Website/OSS bootstrap for Arch and Omarchy. Fetch one stable manifest snapshot,
 # then use the installer shipped INSIDE its verified DEB (never Git HEAD).
 # Keep the entry point last: a truncated curl | bash input must not start an install.
-cindy_bootstrap() (
+bootstrap_legacy_linux() (
   set -euo pipefail
   umask 077
   export LC_ALL=C
-  fail() { printf 'Cindy: %s\n' "$*" >&2; exit 1; }
+  fail() { printf 'AIbert Linux bootstrap: %s\n' "$*" >&2; exit 1; }
   usage() {
-    printf '%s\n' 'Usage: bash install-omarchy.sh [--region global|cn] [--prefix /absolute/path]' \
-      'Installs the latest stable Cindy on Arch Linux / Omarchy, without sudo.'
+    printf '%s\n' 'Usage: bash install-omarchy.sh --release-base-url HTTPS_URL [--region global|cn] [--prefix /absolute/path]' \
+      'Installs a compatible managed Linux package on Arch / Omarchy, without sudo.'
   }
   region=global
+  base_url=${AIBERT_LINUX_RELEASE_BASE_URL:-}
   prefix=''
   while (( $# )); do
     case "$1" in
+      --release-base-url) [[ $# -ge 2 && -n $2 ]] || fail 'Missing release base URL.'; base_url=$2; shift 2 ;;
       --region) [[ $# -ge 2 ]] || fail 'Missing region.'; region=$2; shift 2 ;;
       --prefix) [[ $# -ge 2 && -n $2 ]] || fail 'Missing prefix.'; prefix=$2; shift 2 ;;
       --help|-h) usage; exit 0 ;;
       *) usage >&2; fail "Unknown argument: $1" ;;
     esac
   done
-  # Match config/endpoint.global.json and config/endpoint.json. A website chooses
-  # its build via the command, not by guessing the user's IP or locale.
-  case "$region" in
-    global) base_url=https://hotfix.cindy.app/cindy ;;
-    cn) base_url=https://hotfix.cindy.com.cn/cindy ;;
-    *) fail 'Region must be global or cn.' ;;
-  esac
+  [[ $region == global || $region == cn ]] || fail 'Region must be global or cn.'
+  release_url_pattern='^https://([A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+\])(:[0-9]+)?(/[^[:space:]#?@]*)?$'
+  [[ $base_url =~ $release_url_pattern ]] || fail 'Set --release-base-url or AIBERT_LINUX_RELEASE_BASE_URL to the trusted regional HTTPS release base URL without credentials.'
+  base_url=${base_url%/}
   [[ $(uname -s) == Linux ]] || fail 'This installer requires Arch Linux / Omarchy.'
   [[ $EUID -ne 0 ]] || fail 'Run as your desktop user, not root or sudo.'
   [[ -r /etc/os-release ]] || fail 'Cannot identify this Linux distribution.'
@@ -60,14 +59,14 @@ cindy_bootstrap() (
   # Do not shadow a package-manager-owned install with a new user installation.
   for executable in /usr/lib/cindy/Cindy /usr/bin/cindy /usr/bin/Cindy; do
     if pacman -Qo -- "$executable" >/dev/null 2>&1; then
-      fail 'Cindy is managed by pacman/AUR. Update it through that package manager.'
+      fail 'The existing application is managed by pacman/AUR. Update it through that package manager.'
     fi
     if command -v dpkg-query >/dev/null && dpkg-query -S "$executable" >/dev/null 2>&1; then
-      fail 'Cindy is a system package. Update it through its package manager.'
+      fail 'The existing application is a system package. Update it through its package manager.'
     fi
   done
   if pgrep -u "$(id -u)" -x Cindy >/dev/null; then
-    fail 'Quit Cindy fully, then run this command again.'
+    fail 'Quit the running application fully, then run this command again.'
   fi
   user_home=$(realpath -e -- "$HOME")
   data_dir=$(realpath -m -- "${XDG_DATA_HOME:-$HOME/.local/share}")
@@ -111,7 +110,7 @@ cindy_bootstrap() (
     [[ ! -L $prefix && $(realpath -m -- "$prefix") == "$prefix" ]] || fail 'PREFIX changed during installation; retry.'
     if [[ -e $prefix ]]; then
       marker="$prefix/.cindy-user-install"
-      [[ -d $prefix && -O $prefix && -f $marker && ! -L $marker && -O $marker ]] || fail 'Existing PREFIX is not a managed, user-owned Cindy installation.'
+      [[ -d $prefix && -O $prefix && -f $marker && ! -L $marker && -O $marker ]] || fail 'Existing PREFIX is not a managed, user-owned installation.'
       identity=$(< "$marker")
       [[ $identity == "cindy-user-install-v1:$region" || $identity == cindy-user-install-v1:pending ]] || fail 'Do not mix release regions in one installation.'
     fi
@@ -127,10 +126,10 @@ cindy_bootstrap() (
     [[ -f $bootstrap_lock && -O $bootstrap_lock ]] || fail 'Invalid bootstrap lock.'
   fi
   exec 8>> "$bootstrap_lock"
-  flock -n 8 || fail 'Another Cindy bootstrap is in progress for this installation. Wait for it to finish, then retry.'
+  flock -n 8 || fail 'Another bootstrap is in progress for this installation. Wait for it to finish, then retry.'
   validate_prefix
 
-  temp=$(mktemp -d -t cindy-bootstrap.XXXXXXXX)
+  temp=$(mktemp -d -t aibert-bootstrap.XXXXXXXX)
   trap 'rm -rf -- "$temp"' EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM HUP
@@ -139,7 +138,7 @@ cindy_bootstrap() (
       --connect-timeout 15 --max-time "$4" --retry 2 --max-filesize "$3" \
       --output "$2" "$1"
   }
-  printf 'Checking the latest Cindy release...\n'
+  printf 'Checking the configured release feed...\n'
   fetch "$base_url/manifest-linux-$arch.json?t=$(date +%s)" "$temp/manifest.json" 1048576 60 || fail 'Could not fetch the latest release. Retry when the release service is reachable.'
   # Parse JSON as data, never shell code. Only relative, versioned asset paths
   # under the selected CDN are accepted, matching PlatformAsset.file.
@@ -166,7 +165,7 @@ cindy_bootstrap() (
     oldest=$(printf '%s\n%s\n' "$installed_version" "$version" | sort -V | head -n 1)
     [[ $oldest == "$installed_version" ]] || fail 'The published release is older than this installation; refusing to downgrade.'
   fi
-  printf 'Downloading Cindy %s (%s)...\n' "$version" "$arch"
+  printf 'Downloading version %s (%s)...\n' "$version" "$arch"
   fetch "$base_url/$file" "$temp/package.deb" "$size" 1800 || fail 'Package download failed. Run this command again to retry.'
   [[ $(stat -c %s -- "$temp/package.deb") == "$size" ]] || fail 'Package size mismatch; nothing was installed.'
   actual=$(sha256sum -- "$temp/package.deb")
@@ -195,10 +194,10 @@ cindy_bootstrap() (
   printf 'Installing to %s...\n' "$prefix"
   bash "$temp/install-user.sh" --install "$temp/package.deb" "$digest" "$prefix"
   if ! bash "$temp/register-desktop.sh" "$prefix"; then
-    printf 'Cindy was installed, but desktop registration failed. Retry with:\nbash %q %q\n' "$prefix/current/resources/linux/register-desktop.sh" "$prefix" >&2
+    printf 'The application was installed, but desktop registration failed. Retry with:\nbash %q %q\n' "$prefix/current/resources/linux/register-desktop.sh" "$prefix" >&2
     exit 1
   fi
-  printf 'Cindy %s is ready. Open Cindy from your application menu, or run:\n%q\n' "$version" "$prefix/launch"
+  printf 'Version %s is ready. Open the application from your application menu, or run:\n%q\n' "$version" "$prefix/launch"
 )
 
-cindy_bootstrap "$@"
+bootstrap_legacy_linux "$@"

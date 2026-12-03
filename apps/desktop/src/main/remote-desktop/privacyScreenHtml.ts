@@ -51,7 +51,7 @@ function driftKeyframes(reducedMotion: boolean): string {
 /**
  * The privacy screen, the same in every scene (away, after a remote session, during
  * one): black so the display reads as off (OLED pixels and local-dimming zones stay
- * dark), with the Cindy illustration and a status line so anyone nearby knows what is
+ * dark), with the AIbert illustration and a status line so anyone nearby knows what is
  * going on. The bright parts are protected from burn-in: full brightness for ten
  * seconds after the page loads (Main reloads it when someone moves the pointer), then
  * dimmed to about a third, and the whole group drifts slowly around the centre.
@@ -82,7 +82,7 @@ p{font-size:14px;line-height:1.8;color:#a3a3a3;margin:16px 0 0;text-wrap:balance
 @media(max-aspect-ratio:1/1){main{flex-direction:column;gap:16px;text-align:center}.hero{width:min(60vw,40vh)}.wordmark{margin:0 auto 20px}.copy{max-width:80vw}h1{font-size:20px}}
 </style></head><body><div class="dim"><div class="drift"><main>
 <img class="hero" src="${illustration}" alt="">
-<section class="copy"><img class="wordmark" src="${wordmark}" alt="Cindy">
+<section class="copy"><img class="wordmark" src="${wordmark}" alt="AIbert">
 <h1>${escapeHtml(status)}</h1><p>${escapeHtml(hint)}</p></section>
 </main></div></div></body></html>`;
 }

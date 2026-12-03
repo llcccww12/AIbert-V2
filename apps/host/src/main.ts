@@ -2,6 +2,7 @@
 import './boot-env.js';
 // Second: keeps unreadable user settings files instead of deleting them.
 import './boot-settings.js';
+import { readHostEnv } from './operator-env.mjs';
 import {confirmCloudGuestWhenOnline} from '@aibert/auth-client/linux-cloud';
 import { resolveAutomaticProjectIcon } from '../../desktop/src/main/projectAutomaticIcon.js';
 import { readProjectIconImage, readProjectInfo } from '../../desktop/src/main/projectInfoCore.js';
@@ -274,14 +275,14 @@ function parsePermissionMode(value: unknown): PermissionMode | undefined {
 
 const command = process.argv[2];
 const remoteUsage = 'remote [status|enable|disable|revoke <device-id>|agent-net-on|agent-net-off|rejoin|ssh-access [status|on|off|default]|ssh-key add <public-key-file> [label]|ssh-key remove <SHA256:fingerprint>]';
-const usage = `cindy-host [serve|login [--region=cn|global] [--org=<domain-or-id>] [--method=<id>]|open|status [--json]|pi [status|check|install --source=official|upstream --version=<semver>]|migration-preflight <profile-directory>|${remoteUsage}|telegram [list|connect <telegram-user-id>|online|offline|remove|official]|feishu [list|connect <feishu|lark> <app-id>|remove|reconnect|official]|discord [list|connect <discord-user-id>|remove|reconnect|official]|stop]`;
+const usage = `aibert-host [serve|login [--region=cn|global] [--org=<domain-or-id>] [--method=<id>]|open|status [--json]|pi [status|check|install --source=official|upstream --version=<semver>]|migration-preflight <profile-directory>|${remoteUsage}|telegram [list|connect <telegram-user-id>|online|offline|remove|official]|feishu [list|connect <feishu|lark> <app-id>|remove|reconnect|official]|discord [list|connect <discord-user-id>|remove|reconnect|official]|stop]`;
 
 /**
- * `cindy-host remote …` arguments → the control request. `ssh-key add` reads the public key file here (bounded, one line
+ * `aibert-host remote …` arguments → the control request. `ssh-key add` reads the public key file here (bounded, one line
  * is validated again by the running Host); private keys are never read: only `.pub` text is accepted.
  */
 async function parseRemoteCommand(command: string, rest: string[]): Promise<{ action: string; deviceId?: string; extra?: Record<string, string> }> {
-  const fail = () => { throw new Error(`Usage: cindy-host ${remoteUsage}`); };
+  const fail = () => { throw new Error(`Usage: aibert-host ${remoteUsage}`); };
   if (['status', 'enable', 'disable', 'revoke', 'agent-net-on', 'agent-net-off', 'rejoin'].includes(command)) return { action: command, deviceId: rest[0] };
   if (command === 'ssh-access') {
     const sub = rest[0] ?? 'status';
@@ -299,18 +300,18 @@ async function parseRemoteCommand(command: string, rest: string[]): Promise<{ ac
 /** The status command's boundary category: the running Host's, else a lock-free read of the profile. */
 function readStatusSkillProjectionBoundary(processStatus: { running: boolean | null; runtime?: { skillProjectionBoundary?: string } }) {
   if (processStatus.running) return processStatus.runtime?.skillProjectionBoundary ?? null;
-  const owner = process.env.CINDY_HOST_OWNER?.trim() || discoverHostOwner(resolveHostDataDir()).ownerId;
+  const owner = readHostEnv('OWNER')?.trim() || discoverHostOwner(resolveHostDataDir()).ownerId;
   if (!owner) return null;
   configureUserDataDir(resolveHostDataDir());
   return readSkillProjectionBoundaryStatus(owner);
 }
 
-// Every command, before it reads a profile: a release refuses a CINDY_HOST_REGION that names the other
+// Every command, before it reads a profile: a release refuses a AIBERT_HOST_REGION that names the other
 // edition (profile-path.mjs resolveHostRegion) instead of running as the wrong one.
 try {
   resolveHostRegion();
 } catch (error) {
-  console.error(`cindy-host: ${error instanceof Error ? error.message : String(error)}`);
+  console.error(`aibert-host: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);
 }
 // open, status, stop and remote only contact a local loopback endpoint.
@@ -318,14 +319,15 @@ const proxyWarmup = command === undefined || command === 'serve' || command === 
   ? startHostSystemProxySettings().catch((error: unknown) => {
     console.warn('[host] system proxy warmup failed:', error instanceof Error ? error.name : 'UnknownError');
   }) : undefined;
-if (command === '--help' || command === '-h') {
+if (command === '--help' || command === '-h'
+  || (command === 'login' && ['--help', '-h'].includes(process.argv[3]))) {
   console.log(`Usage: ${usage}`);
 } else if (command === 'open') {
   try {
     await openHostBrowser(resolveHostDataDir());
-    console.log('Opened Cindy Host in your browser.');
+    console.log('Opened AIbert Host in your browser.');
   } catch (error) {
-    console.error(`cindy-host open failed: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`aibert-host open failed: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 } else if (command === 'status') {
@@ -333,7 +335,7 @@ if (command === '--help' || command === '-h') {
   try {
     const login = await readAdoptedSessionState({
       userDataDir: resolveHostDataDir(),
-      keyringApplication: process.env.CINDY_HOST_KEYRING_APPLICATION?.trim() || undefined,
+      keyringApplication: readHostEnv('KEYRING_APPLICATION')?.trim() || undefined,
     }).catch(() => ({ authenticated: null, realm: null, credentialStoreUnavailable: true }));
     const processStatus = await readHostProcessStatus(resolveHostDataDir());
     const state = { ...login, ...processStatus,
@@ -358,12 +360,12 @@ if (command === '--help' || command === '-h') {
       if (state.error) console.error(state.error);
       // Row 25 (25b): an install signed in before the login published the projection owner.
       if (state.authenticated && (state.skillProjectionBoundary === 'missing-or-invalid' || state.skillProjectionBoundary === 'other-owner')) {
-        console.log('Run cindy-host login again to finish setting up this account\'s Skills.');
+        console.log('Run aibert-host login again to finish setting up this account\'s Skills.');
       }
       if ('credentialStoreUnavailable' in login) console.error('Credential store is unavailable; unlock it to inspect sign-in status.');
     }
   } catch (error) {
-    console.error(`cindy-host status failed: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`aibert-host status failed: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 } else if (command === 'pi') {
@@ -387,27 +389,27 @@ if (command === '--help' || command === '-h') {
       const sourceArg = process.argv.find(arg => arg.startsWith('--source='))?.slice('--source='.length);
       const versionArg = process.argv.find(arg => arg.startsWith('--version='))?.slice('--version='.length);
       if ((sourceArg !== 'official' && sourceArg !== 'upstream') || !versionArg || !/^\d+\.\d+\.\d+$/.test(versionArg))
-        throw new Error('Usage: cindy-host pi install --source=official|upstream --version=<semver>');
+        throw new Error('Usage: aibert-host pi install --source=official|upstream --version=<semver>');
       const version = await manager.install({ source: sourceArg, version: versionArg });
       console.log(json ? JSON.stringify({ version, restartRequired: true }) : `installed: ${version}\nrestart required: true`);
-    } else throw new Error('Usage: cindy-host pi [status|check|install --source=official|upstream --version=<semver>]');
+    } else throw new Error('Usage: aibert-host pi [status|check|install --source=official|upstream --version=<semver>]');
   } catch (error) {
-    console.error(`cindy-host pi failed: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`aibert-host pi failed: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 } else if (command === 'migration-preflight') {
   try {
     process.exitCode = await runLegacyPluginMigrationPreflight(process.argv.slice(3));
   } catch (error) {
-    console.error(`cindy-host migration-preflight failed: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`aibert-host migration-preflight failed: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 } else if (command === 'stop') {
   try {
     const result = await requestHostStop(resolveHostDataDir());
-    console.log(result.stopping ? 'Cindy Host is stopping.' : 'Cindy Host is not running.');
+    console.log(result.stopping ? 'AIbert Host is stopping.' : 'AIbert Host is not running.');
   } catch (error) {
-    console.error(`cindy-host stop failed: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`aibert-host stop failed: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
  } else if (command === 'remote') {
@@ -423,7 +425,7 @@ if (command === '--help' || command === '-h') {
     if (rejoin && typeof rejoin.hint === 'string') (rejoin.result === 'rejoined' ? console.log : console.error)(rejoin.hint);
     if (action === 'rejoin' && rejoin && rejoin.result !== 'rejoined') process.exitCode = 1;
   } catch (error) {
-    console.error(`cindy-host remote failed: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(`aibert-host remote failed: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 } else if (command === 'telegram') {
@@ -472,13 +474,13 @@ if (command === '--help' || command === '-h') {
   );
   process.exitCode = 2;
 } else {
-const PORT = Number(process.env.CINDY_HOST_PORT ?? '3456');
-if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) throw new Error('CINDY_HOST_PORT must be a valid port');
+const PORT = Number(readHostEnv('PORT') ?? '3456');
+if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) throw new Error('AIBERT_HOST_PORT must be a valid port');
 const profileDir = resolveHostDataDir();
 configureUserDataDir(profileDir);
 configureAppDataDir(resolveHostAppDataDir());
 // Release table row 25 (25b, decision (a)): serve never publishes the Skill projection owner; the
-// window, or `cindy-host login` on a Host's own profile, does. Before anything can commit.
+// window, or `aibert-host login` on a Host's own profile, does. Before anything can commit.
 refuseSkillProjectionOwnerCommit();
 // Background copy in the locale before the owner database opens (its startup failure is one), as
 // bootstrap-electron.ts configureUiText.
@@ -491,7 +493,7 @@ configureWindowsAtomicRename({
 });
 mkdirSync(profileDir, { recursive: true, mode: 0o700 });
 const serviceLease = acquireHostServiceLease(profileDir);
-if (!serviceLease.held) throw new Error(`Cindy Host profile is busy (${serviceLease.reason}). Use status or stop for this profile.`);
+if (!serviceLease.held) throw new Error(`AIbert Host profile is busy (${serviceLease.reason}). Use status or stop for this profile.`);
 initLogger({ userDataDir: profileDir, isPackaged: true, logDir: path.join(profileDir, 'logs') });
 // As the desktop at startup (bootstrap-electron.ts): the tailer that merges each session's
 // cc-debug raw file into its NDJSON follows XDT_CC_DEBUG_NET.
@@ -551,7 +553,7 @@ const harnessBinaries = createHostHarnessBinaries({
 
 function warnIfNoAgentBinaries(binaries: Record<string, string | boolean | null>) {
   if (Object.values(binaries).some(Boolean)) return;
-  hostLog.warn('No Agent engines are available. Install an engine and restart Cindy.', { missing: Object.keys(binaries) });
+  hostLog.warn('No Agent engines are available. Install an engine and restart AIbert.', { missing: Object.keys(binaries) });
 }
 
 /** The refusal a new send gets while a desktop uses this profile, in the system language. */
@@ -628,7 +630,7 @@ async function resolveAccountUser(expectedOwner: string | null = runtime.owner):
   const endpoints = readAuthEndpoints(realm);
   const store = await createCredentialStore({
     userDataDir: resolveHostDataDir(),
-    keyringApplication: process.env.CINDY_HOST_KEYRING_APPLICATION?.trim() || undefined,
+    keyringApplication: readHostEnv('KEYRING_APPLICATION')?.trim() || undefined,
   });
   const { machineIdSync } = createRequire(import.meta.url)('node-machine-id');
   const verifiedDeviceId = resolveSessionDevice(store.read(AUTH_SESSION_KEY), () => resolveRuntimeDeviceId(machineIdSync, '', resolveHostDataDir()));
@@ -641,7 +643,10 @@ async function resolveAccountUser(expectedOwner: string | null = runtime.owner):
   });
   const { sessionToken } = await refreshHostSession({
     store,
-    refresh: (token) => client.refresh(token),
+    refresh: (token) => {
+      if (!endpoints.authApiBaseUrl) throw new HostRefreshDeferredError('Host sign-in endpoint is not configured');
+      return client.refresh(token);
+    },
     withVaultLock: hostAccountVaultLock(resolveHostDataDir()),
     buildRegion: hostPackageRegion(),
   });
@@ -792,7 +797,7 @@ function invalidateHostSession(_reason: string): Promise<void> {
   invalidation = runOwnerBoundary(ownerBoundary, {
     beforeDispose: async () => {
       release = beginAppSessionBoundary();
-      account = { authenticated: false, realm: account.realm, error: 'Sign in again with cindy-host login' };
+      account = { authenticated: false, realm: account.realm, error: 'Sign in again with aibert-host login' };
       endAuthRefreshes();
       currentSessionToken = null;
       remoteIdentityReady = false;
@@ -925,7 +930,7 @@ async function ensureRuntime(ownerId: string): Promise<void> {
     runtime.state = 'blocked';
     runtime.owner = ownerId;
     runtime.storage = 'unopened';
-    runtime.detail = `runtime lease unavailable (${lease.reason}): another cindy-host owns this profile`;
+    runtime.detail = `runtime lease unavailable (${lease.reason}): another aibert-host owns this profile`;
     throw new OwnerDatabaseError('DB_SCHEMA_LOCKED', runtime.detail);
   }
   runtimeLease = lease;
@@ -947,14 +952,14 @@ async function ensureRuntime(ownerId: string): Promise<void> {
     runtime.state = 'blocked'; runtime.owner = ownerId; runtime.storage = 'unopened';
     runtime.coexistence = { state: 'desktop-running', desktops: [] };
     // The error code only: the message would carry the profile path into the status.
-    runtime.detail = `cannot tell whether a Cindy desktop app uses this profile (${(error as NodeJS.ErrnoException)?.code ?? 'unreadable'}); quit it and start cindy-host again`;
+    runtime.detail = `cannot tell whether an AIbert desktop app uses this profile (${(error as NodeJS.ErrnoException)?.code ?? 'unreadable'}); quit it and start aibert-host again`;
     throw new HostProfileInUseError(runtime.detail);
   }
   if (desktops.length) {
     runtimeLease = null; lease.release();
     runtime.state = 'blocked'; runtime.owner = ownerId; runtime.storage = 'unopened';
     runtime.coexistence = { state: 'desktop-running', desktops };
-    runtime.detail = `a Cindy desktop app (pid ${desktops.join(', ')}) is running on this profile; quit it and start cindy-host again`;
+    runtime.detail = `an AIbert desktop app (pid ${desktops.join(', ')}) is running on this profile; quit it and start aibert-host again`;
     throw new HostProfileInUseError(runtime.detail);
   }
 
@@ -964,7 +969,7 @@ async function ensureRuntime(ownerId: string): Promise<void> {
   if (!currentSessionToken) {
     const state = await readAdoptedSessionState({
       userDataDir: dataDir,
-      keyringApplication: process.env.CINDY_HOST_KEYRING_APPLICATION?.trim() || undefined,
+      keyringApplication: readHostEnv('KEYRING_APPLICATION')?.trim() || undefined,
     });
     account = { authenticated: false, realm: state.realm };
     if (!state.authenticated) throw new HostSignInRequiredError();
@@ -982,11 +987,12 @@ async function ensureRuntime(ownerId: string): Promise<void> {
   const opened = await openOwnerDatabase({
     userDataDir: dataDir,
     ownerId,
+    dbFilePath: ownerDatabasePath(dataDir, ownerId),
     // This remains an experimental writer: keep Desktop's development guard
     // against migrating a formal profile, including in a standalone artifact.
     isPackaged: false,
-    drizzleDir: process.env.CINDY_HOST_DRIZZLE_DIR?.trim() || layout.drizzleDir,
-    sqliteVecExtPath: process.env.CINDY_HOST_SQLITE_VEC_PATH?.trim()
+    drizzleDir: readHostEnv('DRIZZLE_DIR')?.trim() || layout.drizzleDir,
+    sqliteVecExtPath: readHostEnv('SQLITE_VEC_PATH')?.trim()
       || layout.sqliteVecPath,
   });
   const client = createDbClientForHandle({
@@ -1012,7 +1018,7 @@ async function ensureRuntime(ownerId: string): Promise<void> {
   await sweepLeftoverProvisionalSessions();
   await hostWorktreeProvisioning?.reconcileForCurrentOwner().catch(error =>
     hostLog.warn('worktree provisioning reconcile failed', { error }));
-  // As the desktop at startup (bootstrap-electron.ts): Cindy-owned Skill activation and the home-level
+  // As the desktop at startup (bootstrap-electron.ts): AIbert-managed Skill activation and the home-level
   // projections, through the stable-owner boundary. Not awaited: the core logs failures, and every launch
   // and Skill list runs it again before it needs the result, so startup does not wait on its locks.
   void sharedGlobalSkills.ensureSharedGlobalSkills();
@@ -1036,7 +1042,7 @@ async function ensureRuntime(ownerId: string): Promise<void> {
 
   const pluginOwner = activeOwnerScopeKey();
   const credentials = await createCredentialStore({ userDataDir: dataDir,
-    keyringApplication: process.env.CINDY_HOST_KEYRING_APPLICATION?.trim() || undefined });
+    keyringApplication: readHostEnv('KEYRING_APPLICATION')?.trim() || undefined });
   // The engine binaries this owner runtime uses, read once (the model settings use the same ones).
   const harnessBinaryPaths = await harnessBinaries.resolve();
   warnIfNoAgentBinaries(harnessBinaryPaths);
@@ -1976,7 +1982,7 @@ const piSubagentControl = createHostPiSubagentControl({
 });
 
 const apiToken = readOrCreateApiToken(resolveHostDataDir());
-const webDir = process.env.CINDY_HOST_WEB_DIR?.trim()
+const webDir = readHostEnv('WEB_DIR')?.trim()
   || layout.webDir;
 /** The profile the browser client reads: same account, same files, no copy. */
 function hostProfileInput() {
@@ -2216,7 +2222,7 @@ const serverDeps = {
           const endpoints = readAuthEndpoints(realm);
           const store = await createCredentialStore({
             userDataDir: resolveHostDataDir(),
-            keyringApplication: process.env.CINDY_HOST_KEYRING_APPLICATION?.trim() || undefined,
+            keyringApplication: readHostEnv('KEYRING_APPLICATION')?.trim() || undefined,
           });
           const { machineIdSync } = createRequire(import.meta.url)('node-machine-id');
           const client = new AIbertAuthClient({
@@ -2489,7 +2495,7 @@ const serverDeps = {
     enqueue: enqueueUserInput,
     inputStatus: (id: string, clientId: string) => inputQueue.inputStatus(id, clientId),
     events: eventHub,
-    defaultModel: process.env.CINDY_HOST_MODEL?.trim(),
+    defaultModel: readHostEnv('MODEL')?.trim(),
     // An owner boundary ends the open streams with the interrupted receipt (agent/owner-boundary.ts).
     onBoundaryStop: ownerBoundary.onStop,
   }),
@@ -2782,7 +2788,7 @@ async function disposeOwnerRuntime(): Promise<void> {
     // runtime.unavailable is not cleared here (甲, 2026-11-18): a refresh that ends a session the failed start
     // never adopted (none saved, or rejected) disposes again, and the window must keep seeing why the start
     // failed instead of a sign-in form. It ends only when the database opens (ensureRuntime), at an explicit
-    // sign-out (logout below), or at a completed sign-in; sign-in completes outside serve today (cindy-host
+    // sign-out (logout below), or at a completed sign-in; sign-in completes outside serve today (aibert-host
     // login), so the next start reports anew.
   }
   if (errors.length) throw new AggregateError(errors, 'Owner runtime cleanup failed');
@@ -2845,7 +2851,7 @@ function hostAgentNetPorts(): Parameters<typeof createHostDeviceLink>[0]['agentN
   let store: Promise<Awaited<ReturnType<typeof createCredentialStore>>> | null = null;
   // A store that could not open (keyring still locked) is tried again on the next use, not remembered as failed.
   const credentials = () => (store ??= createCredentialStore({ userDataDir: resolveHostDataDir(),
-    keyringApplication: process.env.CINDY_HOST_KEYRING_APPLICATION?.trim() || undefined }).catch((error: unknown) => { store = null; throw error; }));
+    keyringApplication: readHostEnv('KEYRING_APPLICATION')?.trim() || undefined }).catch((error: unknown) => { store = null; throw error; }));
   let core: Promise<WebAssembly.Module> | null = null;
   const agentNetLog = createLogger('agent-net');
   const fixedUdpPort = parseAgentNetUdpPort(process.env[AGENT_NET_UDP_PORT_ENV], agentNetLog);
@@ -3238,7 +3244,7 @@ function startDeviceLink(): void {
     deviceDirectory: () => readDeviceLinkDeviceIds(),
     listAccountDeviceViews: () => readDeviceLinkDeviceViews(realm),
     sshAccessMachine: nodeSshAccessMachine(),
-    // 「重新加入」 (`cindy-host remote rejoin`): the same official Device Link service and account token as the device list.
+    // 「重新加入」 (`aibert-host remote rejoin`): the same official Device Link service and account token as the device list.
     officialDeviceLinkFetch: (route, opts) => serverApi(route, { ...opts, baseUrl: endpoint, cache: 'no-store', redactErrorDetails: true }),
     invoke: service, subscribe: eventHub.subscribe,
     schedules: hostScheduler.operations,
@@ -3330,7 +3336,7 @@ async function disableShareAvailability(shareId: string) {
 }
 
 server.on('error', (error) => {
-  console.error(`cindy-host failed to listen: ${error.message}`);
+  console.error(`aibert-host failed to listen: ${error.message}`);
   process.exitCode = 1;
   stop();
 });
@@ -3344,20 +3350,20 @@ server.listen(PORT, '127.0.0.1', () => {
   try {
     removeEndpoint = publishHostEndpoint(profileDir, baseUrl, instanceId);
   } catch (error) {
-    console.error('cindy-host discovery failed:', error instanceof Error ? error.message : String(error));
+    console.error('aibert-host discovery failed:', error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
     stop();
     return;
   }
-  console.log(`cindy-host listening on ${baseUrl}`);
+  console.log(`aibert-host listening on ${baseUrl}`);
   // Packaged logging captures console.* to disk. Operators and service
   // supervisors still need the non-secret loopback readiness address on stdout.
-  process.stdout.write(`cindy-host listening on ${baseUrl}\n`);
+  process.stdout.write(`aibert-host listening on ${baseUrl}\n`);
   startup = (async () => {
     // The loopback endpoint already answers /health while a cold PAC loads.
     await proxyWarmup;
     if (shuttingDown) return;
-    let owner = process.env.CINDY_HOST_OWNER?.trim() || '';
+    let owner = readHostEnv('OWNER')?.trim() || '';
     let initialUser: AccountUser | null = null;
     if (!owner) {
       const discovered = discoverHostOwner(resolveHostDataDir());
@@ -3390,7 +3396,7 @@ server.listen(PORT, '127.0.0.1', () => {
     if (account.authenticated) { scheduleAuthRefresh(); return; }
     const state = await readAdoptedSessionState({
       userDataDir: resolveHostDataDir(),
-      keyringApplication: process.env.CINDY_HOST_KEYRING_APPLICATION?.trim() || undefined,
+      keyringApplication: readHostEnv('KEYRING_APPLICATION')?.trim() || undefined,
     });
     account = { authenticated: false, realm: state.realm };
     // A renewal that succeeds schedules the next one; one that fails for now retries with backoff.
@@ -3398,12 +3404,12 @@ server.listen(PORT, '127.0.0.1', () => {
   })().catch(async (error: unknown) => {
     const blocked = runtime.state === 'blocked';
     try { await disposeOwnerRuntime(); }
-    catch (cleanupError) { console.error('cindy-host startup cleanup failed:', cleanupError); }
+    catch (cleanupError) { console.error('aibert-host startup cleanup failed:', cleanupError); }
     finally { commitVolatileAppSession('signed-out', null, true); }
     runtime.state = blocked ? 'blocked' : 'error';
     runtime.detail = error instanceof Error ? error.message : String(error);
     runtime.unavailable = classifyHostStartFailure(error);
-    console.error('cindy-host initialization failed:', runtime.detail);
+    console.error('aibert-host initialization failed:', runtime.detail);
   });
 });
 
@@ -3426,7 +3432,7 @@ const stop = () => {
       // once the app-servers close, the parent chain proving these trees are the Host's is gone.
       // Only on this exit; an owner change or a window handoff leaves the Host running.
       try { reapCodexToolTreesSync(); }
-      catch (error) { console.error('cindy-host codex tool tree reap failed:', error instanceof Error ? error.message : String(error)); }
+      catch (error) { console.error('aibert-host codex tool tree reap failed:', error instanceof Error ? error.message : String(error)); }
       // Always drain every in-flight writer before releasing the profile lease,
       // including when another startup/auth operation rejected.
       const settled = await Promise.allSettled([startup, authRefreshFlight, requestsDrained]);
@@ -3453,7 +3459,7 @@ const stop = () => {
       } finally { process.removeListener('exit', releaseService); }
     }
   })().catch((error) => {
-    console.error('cindy-host shutdown failed:', error instanceof Error ? error.message : String(error));
+    console.error('aibert-host shutdown failed:', error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   });
 };

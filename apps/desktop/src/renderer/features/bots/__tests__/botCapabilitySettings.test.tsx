@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BotProfile } from '../botStore';
 
@@ -239,15 +239,16 @@ it('offers turning on an unavailable tool and keeps tool settings in the group h
   expect(view.queryByRole('switch', { name: 'Computer' })).toBeNull();
 });
 
-// 2026-11-10 owner (third-round review #1): a V2 teammate has the same capabilities in every
-// session, so its page offers no tool / MCP / Skill selection, only its own Skills.
-it('offers no capability selection for a V2 teammate', async () => {
+// Unit: project teammates inherit the runtime catalog. A V1 checkbox test cannot
+// detect the V2 list hiding an already available shared skill or custom MCP.
+it('finds inherited capabilities on a project teammate without offering per-teammate switches', async () => {
   Object.defineProperty(window, 'electronAPI', { configurable: true, value: {
     localDb: { sessionsPush: { onPatched: () => h.offPush }, bots: {
       listSkills: async () => [{ slug: 'hand-off', name: 'hand-off', enabled: true }],
     } },
-    maker: { onMcpChanged: () => h.offMcp, listCustomMcpServers: h.list,
-      listAgentSkills: async () => ({ success: true, skills: [{ name: 'agent-ops', enabled: true }] }),
+    maker: { onMcpChanged: () => h.offMcp,
+      listCustomMcpServers: async () => ({ agentKind: 'pi', servers: [{ id: 'internal-docs', name: 'Docs MCP', available: true }] }),
+      listAgentSkills: async () => ({ success: true, skills: [{ name: 'code-review', enabled: true }] }),
       plugins: { list: async () => [{ id: 'browser', name: 'Browser', available: true }] } },
   } });
   const view = render(<BotCapabilitySettings expanded
@@ -255,10 +256,64 @@ it('offers no capability selection for a V2 teammate', async () => {
     capabilities={{ modelChain: [], modelChainOverride: null, mcpServers: [], toolsets: [], projectMode: true } as unknown as BotProfile['capabilities']}
     skills={[]} onChange={vi.fn()} />);
   expect(await view.findByRole('switch', { name: 'hand-off' })).toBeTruthy();
-  await waitFor(() => expect(h.list).toHaveBeenCalled());
+  expect(await view.findByText('code-review')).toBeTruthy();
+  expect(view.getByText('Docs MCP')).toBeTruthy();
+  expect(view.getByText('Browser')).toBeTruthy();
   expect(view.queryByRole('switch', { name: 'Browser' })).toBeNull();
-  expect(view.queryByRole('switch', { name: 'agent-ops' })).toBeNull();
+  expect(view.queryByRole('switch', { name: 'code-review' })).toBeNull();
+  expect(view.queryByRole('switch', { name: 'Docs MCP' })).toBeNull();
+  fireEvent.change(view.getByRole('textbox'), { target: { value: 'internal-docs' } });
+  expect(view.getByText('Docs MCP')).toBeTruthy();
+  expect(view.queryByText('code-review')).toBeNull();
+  fireEvent.change(view.getByRole('textbox'), { target: { value: 'code-review' } });
+  expect(view.getByText('code-review')).toBeTruthy();
+  expect(view.queryByText('Docs MCP')).toBeNull();
   expect(view.queryByText('bots.capabilities.core.name')).toBeNull();
+});
+
+// Unit: a failed runtime catalog used to suppress the independent learned Skills
+// list; the minimal failure is one rejected MCP read with one stored learned Skill.
+it('keeps learned skills visible when the runtime catalog is unavailable', async () => {
+  Object.defineProperty(window, 'electronAPI', { configurable: true, value: {
+    localDb: { bots: { listSkills: async () => [{ slug: 'brief', name: 'Learned brief', enabled: true }] } },
+    maker: { onMcpChanged: () => h.offMcp, listCustomMcpServers: async () => { throw new Error('Unavailable'); } },
+  } });
+  const view = render(<BotCapabilitySettings expanded
+    bot={{ id: 'bot-1', canonicalSessionId: 's1' } as BotProfile}
+    capabilities={{ modelChain: [], modelChainOverride: null, mcpServers: [], toolsets: [], projectMode: true } as unknown as BotProfile['capabilities']}
+    skills={[]} onChange={vi.fn()} />);
+  expect(await view.findByRole('switch', { name: 'Learned brief' })).toBeTruthy();
+  expect(view.getByRole('button', { name: 'bots.retry' })).toBeTruthy();
+});
+
+// Unit: install notifications reach an open capability page. Opening a fresh
+// page cannot catch the missing subscription or a stale in-flight catalog result.
+it('refreshes an open search after searching for a skill installed during a catalog read', async () => {
+  let notify = () => {};
+  let settle: (value: { success: true; skills: [] }) => void = () => {};
+  const offSkills = vi.fn();
+  const listSkills = vi.fn()
+    .mockImplementationOnce(() => new Promise((resolve) => { settle = resolve; }))
+    .mockResolvedValue({ success: true, skills: [{ name: 'code-review', enabled: true }] });
+  Object.defineProperty(window, 'electronAPI', { configurable: true, value: {
+    skillhub: { onLocalStateChanged: (callback: () => void) => { notify = callback; return offSkills; } },
+    localDb: { bots: { listSkills: async () => [] } },
+    maker: { onMcpChanged: () => h.offMcp, listCustomMcpServers: h.list,
+      listAgentSkills: listSkills, plugins: { list: async () => [] } },
+  } });
+  const view = render(<BotCapabilitySettings expanded
+    bot={{ id: 'bot-1', canonicalSessionId: 's1' } as BotProfile}
+    capabilities={{ modelChain: [], modelChainOverride: null, mcpServers: [], toolsets: [], projectMode: true } as unknown as BotProfile['capabilities']}
+    skills={[]} onChange={vi.fn()} />);
+  await waitFor(() => expect(listSkills).toHaveBeenCalledOnce());
+  fireEvent.change(view.getByRole('textbox'), { target: { value: 'code-review' } });
+  act(() => { notify(); notify(); notify(); });
+  expect(listSkills).toHaveBeenCalledOnce();
+  await act(async () => settle({ success: true, skills: [] }));
+  expect(await view.findByText('code-review')).toBeTruthy();
+  expect(listSkills).toHaveBeenCalledTimes(2);
+  view.unmount();
+  expect(offSkills).toHaveBeenCalledOnce();
 });
 
 // Greptile #8330: back and closing settings must not silently drop an edited learned Skill.

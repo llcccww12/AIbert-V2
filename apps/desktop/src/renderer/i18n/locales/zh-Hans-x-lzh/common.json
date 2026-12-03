@@ -1992,7 +1992,7 @@
         "unlockSubmit": "启锁",
         "generateTitle": "生新 SSH 密钥",
         "nameLabel": "名(可选)",
-        "nameHint": "存为 ~/.ssh/<名字>。预设 \"cindy\"，重名则自加 -1 / -2 …",
+        "nameHint": "存为 ~/.ssh/<名字>。预设 \"aibert\"，重名则自加 -1 / -2 …",
         "encryptLabel": "以 passphrase 加密(宜之)",
         "encryptHint": "passphrase 今输一次，ssh-add 即将解密之密钥缓存于系统 ssh-agent。macOS 并存 passphrase 于 Keychain，重启后自复。",
         "passLabel": "Passphrase",
@@ -2786,7 +2786,7 @@
       "linuxUpdates": {
         "title": "Linux 装设与更新",
         "description": "Ubuntu 用系统 .deb 安装套件。Arch Linux 与 Omarchy 用受管之用户目录安装程序，采同一份已验之 .deb 内容，无须 Debian 套件管理器。",
-        "item1": "Ubuntu：用 sudo apt install ./cindy-<version>-<arch>.deb。Arch/Omarchy：请依 docs/linux.md 中之用户目录安装指南行之。",
+        "item1": "Ubuntu：用 sudo apt install ./aibert-<version>-<arch>.deb。Arch/Omarchy：请依 docs/linux.md 中之用户目录安装指南行之。",
         "item2": "点击更新后，系统 .deb 安装须授权；用户目录安装无须系统密码即可易版。他套件管理器所装之版，请经对应之套件管理器更新。",
         "item3": "Linux x64 与 arm64 支持 Beta 渠道。用户目录所装者，闲时可自行安装更新；已设免密授权的系统 .deb 所装者，闲时亦可自行安装更新，其余系统 .deb 所装者，唯于君择重新启动时施更新。"
       },
@@ -6748,7 +6748,7 @@
       },
       "hook": {
         "description": "将 Slack、Telegram、飞书 / Lark 诸渠道接入同一 AIbert：讯皆派至此台设备，共用此间案之清单与差事；每案之模型与权限，诸渠道共用一份，名籍绑定依渠道各自隔离。",
-        "slackDescription": "绑定 Slack workspace，于 Slack 中 @Cindy 派差事。",
+        "slackDescription": "绑定 Slack workspace，于 Slack 中 @AIbert 派差事。",
         "slackDisabledHint": "开此开关即发起 Slack 授权，绑定毕即可于 Slack 中派活。",
         "slackBoundHint": "绑定已毕。关此开关将解除绑定，重开须再授权。",
         "lifecycleAnnouncement": {
@@ -8846,14 +8846,14 @@
       },
       "install": "自卷纳之…",
       "empty": "宝匣犹空，静待第一件法器。",
-      "emptyHint": "可自法器坊纳之，或点右上角导入 .cindy 卷",
+      "emptyHint": "可自法器坊纳之，或点右上角导入 .aibert 卷",
       "reapproval": {
         "badge": "须复纳",
         "action": "重纳",
         "actionAria": "重纳法器「{{name}}」",
         "noticeTitle": "须复纳",
-        "bodyLegacy": "AIbert 不能验此法器完整之安装记录，故已暂止其行。请重纳原坊之版本，或重择相应之 .cindy 套件。",
-        "bodyInvalid": "此法器之安装验证记录已损，故已暂止其行。请重纳原坊之版本，或重择相应之 .cindy 套件。",
+        "bodyLegacy": "AIbert 不能验此法器完整之安装记录，故已暂止其行。请重纳原坊之版本，或重择相应之 .aibert 套件。",
+        "bodyInvalid": "此法器之安装验证记录已损，故已暂止其行。请重纳原坊之版本，或重择相应之 .aibert 套件。",
         "bodyBuiltinRestart": "此内置法器之安装验证记录有失。重启 AIbert 即自行恢复，无须他举。"
       },
       "legacyRecovery": {
@@ -8913,7 +8913,7 @@
         "installed": "「{{name}}」已收入囊中",
         "uninstalled": "已卸除「{{name}}」",
         "updated": "「{{name}}」已更新至 v{{version}}",
-        "exported": "已输「{{name}}」之 .cindy 卷",
+        "exported": "已输「{{name}}」之 .aibert 卷",
         "exportFailed": "输「{{name}}」未成，请再试",
         "projectDisabled": "已于此案禁用「{{name}}」",
         "projectEnabled": "「{{name}}」于此案复从全域之设"
@@ -8961,7 +8961,7 @@
         "originMarket": "出自 {{appName}} 法器坊",
         "originCustomMarket": "出自自订之坊「{{name}}」",
         "originCustomMarketUnnamed": "出自自订之坊",
-        "originLocalFile": "出自此机 .cindy 卷",
+        "originLocalFile": "出自此机 .aibert 卷",
         "originForge": "此机自造之法器",
         "initiatedByAgent": "由 Agent 所发 · {{origin}}",
         "confirmInstall": "纳",
@@ -9299,14 +9299,14 @@
         "confirmCancel": "罢"
       },
       "errors": {
-        "fileInvalid": "非合法之 .cindy 法器卷",
+        "fileInvalid": "非合法之 .aibert 法器卷",
         "hostUnsupported": "当前 AIbert 不能识此法器之清单格式。",
         "reinstallCleanupPending": "此法器尚未卸毕，请稍后再纳",
         "reinstallStartupCleanupPending": "此法器尚未卸毕。AIbert 下次启动时续理，清毕可复纳",
         "alreadyInstalled": "此法器已纳",
         "commandConflict": "其指令与已纳法器同名，请先卸除占用者，或请作者易名",
         "idReserved": "{{reservedGhostIdPrefixes}} 为官方法器保留前缀，不可经拖入、择档或自订法器坊纳之；请自 AIbert 法器坊纳相应之官方法器",
-        "brokerManualInstallNotAuthorized": "此机所纳之 .cindy 不得用授权 broker；请改自组织法器坊纳之",
+        "brokerManualInstallNotAuthorized": "此机所纳之 .aibert 不得用授权 broker；请改自组织法器坊纳之",
         "brokerRedirectPortRequired": "此法器声明授权 broker，然未于同一 OAuth 设置中声明 redirectPort。请作者补此字段，以确保授权末一跳能归此机所监听之连接端口。",
         "sourceMissing": "寻不得所择之卷",
         "generic": "操作未成，请稍后再试",
@@ -9368,7 +9368,7 @@
         "infoPackageSize": "包之体量",
         "infoPackageSizeWithVersion": "{{size}}（{{version}}）",
         "updateTitle": "易新版",
-        "updateDesc": "择新 .cindy 卷原处替换；生效之状与面板位置不变。",
+        "updateDesc": "择新 .aibert 卷原处替换；生效之状与面板位置不变。",
         "errandPrefs": {
           "title": "模型与差事",
           "desc": "此模型用于本法器之速问速答及其所新开之差事，预设从系统辅助模型；新开差事预设沿用发起差事之模型。",
@@ -9414,8 +9414,8 @@
         "disabledLabel": "已停",
         "useDisabled": "请先启法器",
         "moreActions": "余下法器操作",
-        "updateFromFile": "自 .cindy 卷更新…",
-        "exportPackage": "输 .cindy 卷…",
+        "updateFromFile": "自 .aibert 卷更新…",
+        "exportPackage": "输 .aibert 卷…",
         "exportFileType": "AIbert 法器",
         "settingsTitle": "{{name}} 之设",
         "settingsUnavailableUntilRestore": "复法器后，此设可续用。",
@@ -10347,10 +10347,10 @@
       "stepLinuxKeyring": "解锁桌面之密钥环，并确认系统密钥保存服务正在运行。",
       "stepRestartMac": "自 AIbert 菜单选择结束（⌘Q），再重新打开。仅关窗口不能结束应用程序。",
       "stepRestart": "自 AIbert 菜单或系统匣选择结束，再重新打开。仅关窗口或仍在背景运行。",
-      "stepSupport": "完整结束后仍未复，请联系 feedback@cindy.app，附操作系统、AIbert 版本及下方错误码。记录仅私下予支持人员。",
+      "stepSupport": "账务或用法有疑，宜问 AIbert 管理者。",
       "preserveData": "请保留已存之凭证与钥匙圈项目；删之，恐致其他已连名籍不可用。",
       "openLogs": "启记录卷匣",
-      "logsFailed": "记录卷匣无从打开，请再试，或将错误码遣至 feedback@cindy.app",
+      "logsFailed": "账务或用法有疑，宜问 AIbert 管理者。",
       "confirm": "阖说明"
     },
     "recheck": "再试登录"
@@ -10445,7 +10445,7 @@
       "reasons": {
         "HOST_ACCOUNT_MISMATCH": {
           "body": "这份数据属于另一个账号，和 AIbert 后台服务保存的登录不一致。",
-          "action": "请用原来的账号运行 cindy-host login，再重新启动 AIbert 后台服务，然后重新打开 AIbert。"
+          "action": "请用原来的账号运行 aibert-host login，再重新启动 AIbert 后台服务，然后重新打开 AIbert。"
         },
         "HOST_DATABASE_LOCKED": {
           "body": "另一个 AIbert 程序正在使用这份数据。",
@@ -10453,7 +10453,7 @@
         },
         "HOST_DATABASE_UNAVAILABLE": {
           "body": "这个账号的数据打不开。",
-          "action": "如果最近用过更新版本的 AIbert，请先把这台电脑上的 AIbert 更新到最新版本，再重新启动 AIbert 后台服务，然后重新打开 AIbert；否则运行 cindy-host status 查看原因。"
+          "action": "如果最近用过更新版本的 AIbert，请先把这台电脑上的 AIbert 更新到最新版本，再重新启动 AIbert 后台服务，然后重新打开 AIbert；否则运行 aibert-host status 查看原因。"
         },
         "HOST_SIGN_IN_SERVICE_UNREACHABLE": {
           "body": "AIbert 后台服务启动时连不上登录服务。",
@@ -10461,7 +10461,7 @@
         },
         "HOST_START_FAILED": {
           "body": "AIbert 后台服务启动时出错。",
-          "action": "请重新启动 AIbert 后台服务，然后重新打开 AIbert。如果还是出错，运行 cindy-host status 查看原因。"
+          "action": "请重新启动 AIbert 后台服务，然后重新打开 AIbert。如果还是出错，运行 aibert-host status 查看原因。"
         }
       }
     },
@@ -10523,7 +10523,7 @@
       "unknownWait": "服务器未示等待之时，请稍后再试，勿连续取验证码。",
       "intro": "登录服务暂限请求次数。此与本机凭证保存之异，乃两事也。",
       "guidance": "请稍待再取验证码。重新启动、重新安装或切换网络，皆不保解除限制。",
-      "support": "稍待之后仍无法登录，请将记录私下寄予 feedback@cindy.app，并附操作系统、AIbert 版本、出错时间及下方错误码。请勿公开发布记录。"
+      "support": "账务或用法有疑，宜问 AIbert 管理者。"
     },
     "signup": {
       "title": "尚无 AIbert 名籍",
@@ -12517,7 +12517,7 @@
         "loadEarlierFailed": "更早之讯未能载，请再试",
         "emptyTitle": "群议寂寂，尚无一言",
         "emptyDescription": "君先开言，群贤毕至，自当接续。@ 某同伴则仅令其答。",
-        "emptyDescriptionWithAssistant": "可 @Cindy，或自右上邀友与同伴。",
+        "emptyDescriptionWithAssistant": "可 @AIbert，或自右上邀友与同伴。",
         "emptyDescriptionInvite": "可自右上邀友与同伴。",
         "roundEnded": "同伴言毕",
         "stepTag": "第 {{count}} 步",
@@ -12807,11 +12807,11 @@
         "actingFor": "{{name}} · 代 {{person}}",
         "checkout": {
           "preparing": "（AIbert）此群之项目 {{repo}} 方载入此机今之目录，数分即成。未成之前，目录或空：但为言谈，即答之；需用其码者，待目录有其文再为之。",
-          "gitMissing": "（AIbert）此群之项目 {{repo}} 未至此机：此机未装 git。{{guide}}装毕，再 @Cindy，AIbert 自取项目而治之。",
-          "signInOpened": "（AIbert）此群之项目 {{repo}} 未至此机：须先连君之 GitHub。AIbert 已于此机启 GitHub 登录，登毕再 @Cindy，AIbert 自取项目。",
-          "signIn": "（AIbert）此群之项目 {{repo}} 未至此机：须先连君之 GitHub。请于此机之 AIbert 登 GitHub，而后再 @Cindy。",
-          "unavailable": "（AIbert）此群之项目 {{repo}} 未能取至此机：君之 GitHub 或无此库之权，或网路不通。能于 GitHub 启此库，再 @Cindy。",
-          "accessRequired": "（AIbert）此群之项目 {{repo}} 未能取至此机：此机之 git 尚不得访 {{host}}。先于此机以 git 克隆此库一次（或设访问令牌），再 @Cindy。",
+          "gitMissing": "（AIbert）此群之项目 {{repo}} 未至此机：此机未装 git。{{guide}}装毕，再 @AIbert，AIbert 自取项目而治之。",
+          "signInOpened": "（AIbert）此群之项目 {{repo}} 未至此机：须先连君之 GitHub。AIbert 已于此机启 GitHub 登录，登毕再 @AIbert，AIbert 自取项目。",
+          "signIn": "（AIbert）此群之项目 {{repo}} 未至此机：须先连君之 GitHub。请于此机之 AIbert 登 GitHub，而后再 @AIbert。",
+          "unavailable": "（AIbert）此群之项目 {{repo}} 未能取至此机：君之 GitHub 或无此库之权，或网路不通。能于 GitHub 启此库，再 @AIbert。",
+          "accessRequired": "（AIbert）此群之项目 {{repo}} 未能取至此机：此机之 git 尚不得访 {{host}}。先于此机以 git 克隆此库一次（或设访问令牌），再 @AIbert。",
           "installGit": {
             "darwin": "于「终端」行 xcode-select --install，循其示而装。",
             "win32": "自 https://git-scm.com/download/win 取 Git 而装，皆从其默认。",
@@ -13207,6 +13207,7 @@
         "description": "遇须君亲书之登录信息、密码或验证码，许此同伴请君于任一设备填之。君所填者不交予它。"
       },
       "intro": "择此同伴可用之技艺、器具与 MCP，自下一讯始行。",
+      "projectIntro": "阅此伙伴所习之技，及今运行之境所备之技能、器用与 MCP。",
       "alwaysOn": "常开",
       "core": {
         "group": "本技",
@@ -16103,7 +16104,7 @@
       "statBranchesLabel": "本机分支",
       "statWorktreesLabel": "别院副本 (worktree)",
       "statCount": "{{count}} 处",
-      "statCindyBranches": "含 cindy/* 旧枝 {{count}} 处",
+      "statCindyBranches": "含 旧枝 {{count}} 处",
       "statActiveProtected": "行役中 {{count}} 处（自护）",
       "statIdleOnly": "闲置 {{count}} 处可查",
       "statIdleAndFailed": "闲置 {{idle}} · 残件 {{failed}}",
@@ -16117,7 +16118,7 @@
       "snoozedToast": "已歇红点七日，随时仍可于分支浮层起查",
       "agentPromptFilled": "已填只读清点之敕（绝不自删，且就主坊），按回车即启",
       "promptIntro": "请先以【只读清点】之法厘理本仓本机分支与 worktree 别院（初阶严守只读，禁删、禁 reset、禁 checkout、禁 fetch/prune，大仓亦勿遍行 diff/cherry）：",
-      "promptFocusMerged": "已合之本机与 cindy/* 旧枝（含 Squash Merge：优先以 GitHub 法器 GraphQL 批量核验 PR，必验本机 HEAD SHA 与已合 PR 之 headRefOid 相同或为其祖，严禁徒凭同名妄断）",
+      "promptFocusMerged": "已合之本机与 旧枝（含 Squash Merge：优先以 GitHub 法器 GraphQL 批量核验 PR，必验本机 HEAD SHA 与已合 PR 之 headRefOid 相同或为其祖，严禁徒凭同名妄断）",
       "promptFocusWorktrees": "闲置 worktree 别院（仅于候选之院速估所占，绝不对主仓递归 du；macOS APFS 下须辨 node_modules 共享块与实占构建产物）",
       "promptFocusUnpushed": "尚存未推提交、未录修改或 git stash 须候裁决之枝院",
       "promptStepFocus": "1. 着重清查：{{focus}}。",
@@ -19198,7 +19199,7 @@
       },
       "cell": {
         "tag": "案",
-        "tooltip": "由 .cindy/automations/schedules.json 掌之，不可于界面中修"
+        "tooltip": "由 .aibert/automations/schedules.json 掌之，不可于界面中修"
       }
     },
     "button": {
@@ -19246,7 +19247,7 @@
       "removeProject": {
         "menu": "自案中去",
         "confirmTitle": "自案中去此自运？",
-        "confirmDescription": "将自 .cindy/automations/schedules.json 中删 \"{{name}}\"；commit 之后，凡协作者皆受其影响。",
+        "confirmDescription": "将自 .aibert/automations/schedules.json 中删 \"{{name}}\"；commit 之后，凡协作者皆受其影响。",
         "confirm": "去",
         "demote": "去而留私本",
         "demoteSuccess": "已去案之自运，留为私差"
@@ -20375,9 +20376,9 @@
       "descriptionRevealPath": "此路径唯于君许之后返予今之 Agent，并入言谈录；配对之设备或同步此录。此举不授法器读卷之权柄。",
       "descriptionFsWrite": "此法器请于今差事之工作目录写入下列之卷。许之，则本差事内其写同一目录不复询问。",
       "descriptionWorkspace": "此卷匣在今差事之工作目录外。许之，AIbert 将以之为工作目录，于侧栏立一空差事(已有差事则径复用)，不读其中之卷。",
-      "descriptionForgeSource": "下列目录在今差事之工作目录外。许之，Forge 将于此目录打包或生法器源码(将写入 .cindy 产物或骨架之卷)。",
+      "descriptionForgeSource": "下列目录在今差事之工作目录外。许之，Forge 将于此目录打包或生法器源码(将写入 .aibert 产物或骨架之卷)。",
       "descriptionForgeScaffold": "下列目录在今差事之工作目录外。许之，Forge 将于此目录生法器源码骨架。",
-      "descriptionForgePack": "下列目录在今差事之工作目录外。许之，Forge 将于此目录打包法器并写入 .cindy 产物。",
+      "descriptionForgePack": "下列目录在今差事之工作目录外。许之，Forge 将于此目录打包法器并写入 .aibert 产物。",
       "descriptionForgeInstall": "下列目录在今差事之工作目录外。许之，Forge 将打包此目录之法器，并装之、启之于此机。",
       "descriptionOutsideWorkdir": "下列路径在今差事之工作目录外。许之，今之工具可读写此处。",
       "descriptionOutsideRead": "下列路径在今差事之工作目录外。许之，今之工具可读此处。",
@@ -21837,6 +21838,7 @@
     "sidebar": "余资与订阅",
     "settings": {
       "title": "耗用与计费",
+      "privateSupportHint": "账务或用法有疑，宜问 AIbert 管理者。",
       "supportHint": "若有所困，可致函 {{email}} 求助。",
       "subscriptionCard": {
         "title": "今之套餐",

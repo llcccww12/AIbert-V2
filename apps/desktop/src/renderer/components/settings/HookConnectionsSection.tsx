@@ -1,3 +1,4 @@
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
 import { imBotSettings } from './ImBotSection.settings-search';
 /**
  * HookConnectionsSection —— 「IM 机器人」页「官方」栏(Cindy 渠道)。
@@ -1775,6 +1776,7 @@ export function HookConnectionsSection({ companion, projectsOnly = false, show, 
   );
 
   const renderProviderCard = (provider: NeutralCardProvider) => {
+    if (provider === 'x' && ALBERT_DESKTOP_BRAND) return null;
     const setting = provider === 'telegram'
       ? imBotSettings.cindyTelegram
       : provider === 'feishu'
@@ -2065,6 +2067,7 @@ export function HookConnectionsSection({ companion, projectsOnly = false, show, 
       companionBotId: hook.companionBotId ?? null },
   };
   for (const provider of ['telegram', 'feishu', 'discord', 'x'] as const) {
+    if (provider === 'x' && ALBERT_DESKTOP_BRAND) continue;
     const view = hook[provider] as ProviderHookView | undefined;
     if (!view) continue;
     const cs = providerCardState(provider, view);

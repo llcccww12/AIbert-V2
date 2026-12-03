@@ -1087,7 +1087,7 @@ export async function hydrateBotProfileRuntime(
         `Use the current project's memory tools for group project decisions. For this teammate's own preferences and reusable experience, read or update the Markdown records in ${JSON.stringify(unlinkedTeammateProjectMemoryDir(workspaceDir))} with file tools. Read its README.md before maintaining it.`,
       ] : []),
       ...(projectMode && config.memory === false ? [
-        `Memory is disabled for this ${BRAND_NAME} task. Do not read, search, save or maintain memories in ${JSON.stringify(path.join(workspaceDir, '.cindy', 'memory'))}, even when project instructions describe a memory route. This runtime setting overrides the project's memory instructions.`,
+        `Memory is disabled for this ${BRAND_NAME} task. Do not read, search, save or maintain memories in ${JSON.stringify(path.join(workspaceDir, '.aibert', 'memory'))}, even when project instructions describe a memory route. This runtime setting overrides the project's memory instructions.`,
       ] : []),
       buildBotProfileContextPrompt(profile.displayName),
       // Hermes-style Bot Mode is a property of the owner's Bot Chat (the permanent

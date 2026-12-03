@@ -380,7 +380,7 @@ Mobile 前台已有可靠直连可保留，进入后台仍释放；中继重连�
 > **读取时机**：新增或修改涉及 workdir 文件、agent 进程或会话数据的功能，新增／修改 IPC
 > channel 或推送事件，修改 device-link 的重试／超时／断链恢复逻辑，或设计功能入口之前
 
-Cindy 的产品形态不止本地桌面单机。同一个功能可能运行在三种场景里，而这三种缺口都
+AIbert 的产品形态不止本地桌面单机。同一个功能可能运行在三种场景里，而这三种缺口都
 **不报错、typecheck／单测拦不住**，只在对应场景的用户实际使用时才暴露成“功能在远程／
 手机上不工作”。多端的产品语义见
 [`../product-rules/core-product-principles.md`](../product-rules/core-product-principles.md)
@@ -1232,7 +1232,7 @@ mDNS 名，解析要靠双方都能收发组播；跨网段、组播被过滤或
   声明，个人版由 `scripts/personal-build/native-capabilities.mjs` 写入运行时，改动后要用
   更新过的构建工具重新生成运行时才生效。此外，同版本 Electron 主二进制原厂共享同一个 Mach-O
   `LC_UUID`，macOS 27.3 实测（2026-11-26）与开发态 `Electron.app` 或其他 Electron 应用撞
-  `LC_UUID` 时，`nehelper` 会静默继承拒绝、不弹系统授权框也不把 Cindy 列进系统设置；两处
+  `LC_UUID` 时，`nehelper` 会静默继承拒绝、不弹系统授权框也不把 AIbert 列进系统设置；两处
   构建入口都在签名前通过 [`scripts/macos-macho-uuid.mjs`](../../scripts/macos-macho-uuid.mjs)
   按 `(bundleId, electronVersion)` 为主二进制写入确定且唯一的 `LC_UUID`。
 - **应用内检测与提醒（2026-11-22，2026-11-26 改进）。** Apple 没有本地网络许可的查询接口，也区分不了「未询问」
@@ -1363,7 +1363,7 @@ Session 准备期柔性停止的 `SendOptions.signal` 由本机代理传到同�
 仅修改当前 run 的本地错误投影，不增加请求、恢复次数或副作用重放，不影响其他 peer；沿用已有
 wire 字段，旧执行端和官方／自建中转无需升级。回归见 `connectionPool.test.ts` 的 first-turn restart 场景。
 
-托管 Claude Code 的工具连接（2026-11-04）：设备托管时 Cindy 工具都是经隧道回到任务所在电脑的
+托管 Claude Code 的工具连接（2026-11-04）：设备托管时 AIbert 工具都是经隧道回到任务所在电脑的
 HTTP MCP，每次握手都要跨机往返。Claude Code 默认 `MCP_TIMEOUT` 只等 30s，到点即判连接失败，
 这一轮没有任何工具（实测中转变慢时 91 个工具全部被判断开，Agent 只能回复连不上）。托管会话启动时
 把它设为 `DEVICE_HOSTED_MCP_TIMEOUT_MS`（120s，与下文拉取的 2 分钟不可达窗口一致），用户自己
@@ -1474,7 +1474,7 @@ preparing，本机 Session 可正常关闭，下一条显式消息按原生会�
 **托管 Codex 的关键线程 RPC**(#5764)：Agent 所在电脑上的 Codex 经 exec-server 逐个读任务所在电脑的
 项目说明与 Skill，`thread/start` 实测约 35 轮串行往返，耗时 ≈ 轮数 × 链路往返，慢链路下合法地超过
 `CRITICAL_THREAD_RPC_TIMEOUT_MS`(60s)。`thread/start`、`thread/resume`、`turn/start` 因此在任务隧道
-还有往来(Agent 发出的 exec-server 消息、执行环境的回复或 Cindy 工具请求；执行环境主动推的后台命令
+还有往来(Agent 发出的 exec-server 消息、执行环境的回复或 AIbert 工具请求；执行环境主动推的后台命令
 输出不算，Agent 卡住时它照样会来)时顺延，隧道连续 30s 没有往来或从发出起满 5 分钟仍按超时收口；
 没有往来记录的会话(非托管、旧接线)保持固定 60s。只作用于这一个任务的这一次等待，不重试、不重放、
 不动 link 与其它任务。诊断：超时错误末尾带 exec-server 请求/回复数、最早未回复请求与等待时长、
@@ -1489,7 +1489,7 @@ preparing，本机 Session 可正常关闭，下一条显式消息按原生会�
 - **POSIX Agent → Windows 执行端的沙箱实现**（2026-10-28 真机）：固定 Codex 0.159.2
   从 macOS 发出受限权限时携带 `windowsSandboxLevel=disabled`，Windows 原生 exec-server
   因无法落实沙箱意图拒绝所有命令。控制端只把这种跨平台、`permissions.type=managed` 的
-  disabled 选择映射为 Windows 原生 `restricted-token`；权限条目、网络设置、Cindy 本机授权
+  disabled 选择映射为 Windows 原生 `restricted-token`；权限条目、网络设置、AIbert 本机授权
   闸门均保持原值，显式 Windows 选择和非受限请求不改。原生实现不能落实 deny-read 等规则时
   仍拒绝整个请求，不删规则、不转无沙箱、不重放命令，不安装 MXC、创建系统账号或改防火墙。
   这是 Windows 原生受限令牌的边界，不声称其网络隔离等同 macOS：网络约束沿用该原生实现。
@@ -1950,7 +1950,7 @@ Mobile 根据 manifest 发现卡片，不写死具体业务状态；`session-con
 动作的 disabled 是呈现提示，主机仍须按最新状态、账号与任务身份复核。重连只重读，
 不得重放写操作；旧客户端不识别此 placement 时继续原有消息流程。
 
-Desktop 的同账号远程 Cindy Make 任务同样消费该投影：准备与测试交接卡接管输入区，
+Desktop 的同账号远程 AIbert Make 任务同样消费该投影：准备与测试交接卡接管输入区，
 继续修改后的恢复动作放在输入区顶部，实时状态与动作均来自任务所属电脑。控制端沿用
 既有 sessions topic，不新增业务 IPC 或本地构建回退；离线、切账号和切任务后禁用旧卡片
 动作，重连与操作超时后只重读状态。旧主机不提供该 placement 时保留只读历史卡片。
@@ -2156,7 +2156,7 @@ Git 元数据查询可以成批并发，不能仅按总查询数推断耗时；�
 
 有延迟组创建耗时下降 71.7%；启动阶段元数据转发 157 → 29，总执行环境转发 164 → 36。
 这是模拟链路的样本，不是线上 SLA，也不等同于普通本地供应商的直接启动路径。
-四组均验证 Skill 描述进入模型、真实命令读回 Skill 正文，以及通过真实 Cindy MCP 网关完成
+四组均验证 Skill 描述进入模型、真实命令读回 Skill 正文，以及通过真实 AIbert MCP 网关完成
 `ghost_list` / `ghost_info` / `ghost_call` 并收到 mock 插件业务结果。运行端原生插件按 guest 隔离关闭，
 不包含第三方插件安装、原生插件运行时或 UI 验收。`mirror.test.ts` 另验证三种真实存在的插件清单
 在映射路径和原始绝对路径下仍转发，不会被判为不存在。

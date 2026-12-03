@@ -130,7 +130,7 @@ describe('nameBotProject', () => {
  * 测试价值
  * - 生产入口与可观察结果：moveTeammateMemoryIntoProject（启动时 botV2Migration 对已升级伙伴、以及
  *   prepareBotProjectWorkspace 调用）执行后项目里与项目外的记忆文件、回执、.gitignore 与版本快照。
- * - 规则依据：bot-runtime.md「V2 伙伴记忆」：伙伴记忆搬进伙伴项目 `.cindy/memory/` 只做一次，
+ * - 规则依据：bot-runtime.md「V2 伙伴记忆」：伙伴记忆搬进伙伴项目 `.aibert/memory/` 只做一次，
  *   不覆盖项目里已有（更新）的记录，旧位置原样保留；记录随项目 Git 记版本，派生文件不进 Git。
  * - 现有覆盖缺口：新增的一次性搬迁，无既有覆盖。
  * - 最小失败输入：项目外旧位置有一条同名旧记录 + 一条独有记录；项目里已有同名新记录；搬完后删掉一条再跑。
@@ -172,10 +172,10 @@ describe('moveTeammateMemoryIntoProject', () => {
     // Records, MEMORY.md and the store's copy receipt are versioned; what the store derives is not.
     const ignored = (file: string) => spawnSync('git', ['check-ignore', '-q', file], { cwd: workspace }).status === 0;
     for (const file of ['fts.db', 'fts.db-wal', 'meta.json', 'user_tea.md.12.ab.tmp']) {
-      expect(ignored(`.cindy/memory/${file}`), file).toBe(true);
+      expect(ignored(`.aibert/memory/${file}`), file).toBe(true);
     }
     for (const file of ['MEMORY.md', 'user_tea.md', MEMORY_STORAGE_MIGRATION_RECEIPT]) {
-      expect(ignored(`.cindy/memory/${file}`), file).toBe(false);
+      expect(ignored(`.aibert/memory/${file}`), file).toBe(false);
     }
 
     // Once: a record deleted in the project afterwards does not come back.
@@ -203,7 +203,7 @@ describe('ensureTeammateProjectIgnored', () => {
 
   // The list spells out the memory store's receipt so the snapshot kernel needs no maker-core.
   it('keeps the memory store receipt versioned under the name maker-core writes', () => {
-    expect(BOT_PROJECT_MEMORY_GITIGNORE).toContain(`!.cindy/memory/${MEMORY_STORAGE_MIGRATION_RECEIPT}`);
+    expect(BOT_PROJECT_MEMORY_GITIGNORE).toContain(`!.aibert/memory/${MEMORY_STORAGE_MIGRATION_RECEIPT}`);
   });
 
   it('appends the ordered block below the owner\'s lines, once', async () => {
@@ -218,7 +218,7 @@ describe('ensureTeammateProjectIgnored', () => {
     const text = await fs.readFile(path.join(workspace, '.gitignore'), 'utf8');
     // The whole ordered block goes below the owner's lines, even the `.env` it already had.
     expect(text).toBe(`${before}\r\n\r\n${[
-      '# Cindy: keep credentials, environments, worktrees and memory caches out of versions',
+      '# AIbert: keep credentials, environments, worktrees and memory caches out of versions',
       ...BOT_PROJECT_LOCAL_GITIGNORE, ...BOT_PROJECT_MEMORY_GITIGNORE,
     ].join('\r\n')}\r\n`);
     await expect(fs.readFile(path.join(workspace, '.env'), 'utf8')).resolves.toBe('COMMITTED=1');

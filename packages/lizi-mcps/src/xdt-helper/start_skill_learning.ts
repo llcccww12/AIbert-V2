@@ -40,7 +40,7 @@ export function registerStartSkillLearningTool(
     name: 'start_skill_learning',
     category: 'skills',
     description:
-      "Start Cindy's managed Learn flow for the current task. The host gathers evidence, distills into a separate task, stages the proposed Skill, and requires review before installation. Use only for an explicit /learn request. Call once and do not poll.",
+      "Start AIbert's managed Learn flow for the current task. The host gathers evidence, distills into a separate task, stages the proposed Skill, and requires review before installation. Use only for an explicit /learn request. Call once and do not poll.",
     inputShape: {
       source_kind: z.enum(['session', 'freetext', 'hub']),
       input: z.string().max(12_000).optional(),

@@ -4,9 +4,9 @@
 
 # Support
 
-Cindy is an open-source client. The community can help confirm reproducible
-issues and discuss improvements, but one-to-one troubleshooting for every
-custom environment or commercial support is not guaranteed.
+For sign-in, access, installation, or update issues in a private deployment, contact
+your organization administrator. If feedback is enabled, you can also send a report
+from **More → Report a problem** in the desktop client.
 
 ## Where to start
 
@@ -14,8 +14,8 @@ custom environment or commercial support is not guaranteed.
   [README.md](README.md) and [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 - Security vulnerabilities, credentials, or exploitable details: follow
   [SECURITY.en.md](SECURITY.en.md) and report privately.
-- Ordinary bugs: open a GitHub issue with the version, platform, reproduction
-  steps, and redacted logs.
+- Ordinary bugs: use your organization’s support channel or open a GitHub issue
+  if you have access. Include the version, platform, reproduction steps, and redacted logs.
 - Feature requests: use the feature request template and describe the use case
   and expected outcome.
 - Usage questions: open an issue with the “Usage question / 使用问题” form.

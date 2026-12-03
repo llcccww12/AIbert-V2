@@ -2,7 +2,7 @@
 
 > 通用规则与 Review 清单见[跨端协议兼容](../protocol-compatibility.md)；本文件只记录这一项能力的协议约定。
 
-有些组织供应商的上游（例如按用量分配席位的账号池）自己审批成员，管理员在 Cindy 授权模型组不代表上游已放行。
+有些组织供应商的上游（例如按用量分配席位的账号池）自己审批成员，管理员在 AIbert 授权模型组不代表上游已放行。
 成员目录 `GET /api/model-access/byok/providers?schemaVersion=3` 与 v2 相同，只给这类供应商增加一个可选对象：
 
 ```ts

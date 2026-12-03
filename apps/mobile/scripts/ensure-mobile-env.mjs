@@ -60,7 +60,9 @@ export function ensureMobileEnv({
     // replaceExisting 路径,否则 --region=global 静默不生效(既有用例钉住此语义)。
     if (!authRegion && hasPreservedEnvValue(content, key, exampleValues[key])) continue;
     const value = defaults[key];
-    if (!String(value ?? '').trim()) {
+    // A configured empty endpoint keeps that manifest disabled in this region.
+    const endpointDisabled = key !== 'EXPO_PUBLIC_AIBERT_AUTH_REGION' && value === '';
+    if (!endpointDisabled && !String(value ?? '').trim()) {
       if (hasPreservedEnvValue(content, key, exampleValues[key])) continue;
       throw new Error(`Missing ${key} in mobile env defaults or region endpoint manifest`);
     }

@@ -16,13 +16,13 @@
 | `pi install <source>`、`pi remove <source>`、`pi uninstall <source>` | 复用已有安装、移除服务 |
 | `pi list`、`pi --version`、`pi --help`、`pi <管理子命令> --help` | 受控查询；list 隐去安装目录及 URL 凭证 |
 | `pi config` | 明确提示需要交互式 TUI，指向既有包设置入口 |
-| `pi update --models` | 明确未适配 Cindy provider 目录，不能对无 provider 的包 home 刷新后宣称完成 |
+| `pi update --models` | 明确未适配 AIbert provider 目录，不能对无 provider 的包 home 刷新后宣称完成 |
 
 项目级 `-l/--local`、`--approve/-a` 不在本范围；明确报错，不扩大 project trust。
 `--no-approve/-na` 保留。未知参数、混合目标、缺少 source、多条 shell 命令明确报错，
 不再把未知 flag 静默解释为 package source。按字面参数解析，不执行 shell expansion。
 
-这不是全体 slash 命令放行。`/compact`、`/model`、`/session` 等维持 Cindy 原有生命周期
+这不是全体 slash 命令放行。`/compact`、`/model`、`/session` 等维持 AIbert 原有生命周期
 所有权；Pi RPC 的 get_commands 也不包含原生 TUI 内建命令。`/pi ...` 仅为本管理入口的
 完整文本别名，既有经 runtime 证实的扩展 slash 路径保持不变。
 
@@ -41,11 +41,11 @@ Full Access 使用通用档位，不再增加包审批；Ask/Auto、任务关闭
 
 [上游 config.ts](https://github.com/earendil-works/pi/blob/v0.85.1/packages/coding-agent/src/config.ts)
 对 bun-binary 的 getSelfUpdateCommand 返回 undefined；0.84.4 同样如此。
-因此只接上 native CLI 无法让 Cindy 的独立分发完成更新。
+因此只接上 native CLI 无法让 AIbert 的独立分发完成更新。
 
 About 的 Pi 单行菜单与受管 `pi update` 命令共用一个 Host 安装服务，直接下载 GitHub
 release 对应平台资产，不再尝试原地更新运行中的目录。上游安装要求官方 SHA-256 digest，
-恢复 Cindy 正式版使用当前区域 release manifest 的 Pi 资产与摘要（不跟随 beta/canary），
+恢复 AIbert 正式版使用当前区域 release manifest 的 Pi 资产与摘要（不跟随 beta/canary），
 均复用现有下载器和受限解包器。
 新目录在激活前执行真实 `--version`，移动到最终目录后再次核验，再写 `.verified`。
 最终目录为 `pi/<真实版本>-<唯一标识>/`，Unix 主可执行文件补齐 0755 权限。原子保存
@@ -78,7 +78,7 @@ URL 越界拒绝。Windows 安装布局使用平台注入测试，不声称 Wind
 可选公网 smoke：`CINDY_PI_BINARY_UPDATE_SMOKE=1 pnpm --filter desktop exec vitest run
 src/main/agent-binaries/__tests__/pi-self-update.test.ts`。仅临时目录，无本机用户配置或凭证；
 Vitest 无 Electron net，因此 smoke 用 Node fetch + SHA-256，实际解包与版本探针使用
-生产实现。生产 Electron 下载器仍由既有套件验证。当前运行的 Cindy/Pi 没有升级。
+生产实现。生产 Electron 下载器仍由既有套件验证。该验收未升级正在运行的桌面 Pi。
 
 工具 schema/描述发生一次稳定变化；不改 system prompt 拼接顺序、provider/model 路由、
 usage 或逐 token translator。mocked RPC 测试检查命令回执进入原有消息流且调用者保持存活。
@@ -87,7 +87,7 @@ About 每个 harness 保持一行，Pi 显示真实版本与检查／安装状�
 正式版恢复、重新检查及更新说明。安装确认绑定用户看到的精确版本，发行版本变化时重新
 检查，不静默换目标。检查失败保留上次结果并标失败；不会把联网失败显示成「已是最新」。
 新 IPC 只向本机可信主 Renderer 开放，手机与 IM 继续使用既有受管命令通道；SSH 不更新
-控制端电脑。安装前 Pi 未注册时提示重启 Cindy，不声称立即可创建 Pi 任务。
+控制端电脑。安装前 Pi 未注册时提示重启 AIbert，不声称立即可创建 Pi 任务。
 
 ### 测试环境
 

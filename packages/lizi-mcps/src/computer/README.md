@@ -46,7 +46,7 @@ CGEvent scripts and clipboard paste are not alternatives: they skip the session,
 the secure-field refusal, remote-input and user-activity yield and result
 verification. AIbert keeps them out of reach: the user's own `cua-driver` / `cua`
 MCP registrations are always denied for Claude Code (`maker-host/capability-routing.ts`;
-Cindy's Computer Use setting is the one switch for driving this desktop, and a
+AIbert's Computer Use setting is the one switch for driving this desktop, and a
 raw driver server would bypass it exactly when it is off), shell-synthesized
 input is denied by a Claude PreToolUse guard (local runtimes only; full-access
 included) and, under Ask / Auto, by the shared reviewer policy for the computer
@@ -79,7 +79,7 @@ is usually redundant.
   prose, so [recovery.ts](recovery.ts) matches the code and its name.
 - `list_windows` identities add `ios-simulator` (Simulator.app, Device Hub) with a
   hint that synthetic input is not delivered there, and a `set_value` hint for
-  Electron / browser targets. `set_value` was verified on Cindy's own composer:
+  Electron / browser targets. `set_value` was verified on AIbert's own composer:
   the field updates and its send button enables, without focus.
 
 ## Background pointer advice (2026-11-06)
@@ -118,7 +118,7 @@ the window center unless `x/y` is supplied. Use a screenshot point for nested we
 scrollers. A fresh observation must confirm movement; do not replay an uncertain
 scroll automatically. Background refusals and input guards still apply.
 
-This coordinate entry fixes Cindy's previously closed schema, which described
+This coordinate entry fixes AIbert's previously closed schema, which described
 point targeting but rejected `x/y`. It does not change the upstream element fallback.
 The MCP-entry regression covers coordinate delivery and malformed targets; native
 movement must be validated separately against the running version.
@@ -128,7 +128,7 @@ movement must be validated separately against the running version.
 For `type_text`, `background_unavailable` and `type_text_incomplete` preserve
 error codes and structured progress/uncertainty, but replace driver recovery
 prose with AIbert MCP guidance. The driver may suggest pixel-targeted typing or
-foreground retries; Cindy's `type_text` schema does not accept `x/y` and a refusal
+foreground retries; AIbert's `type_text` schema does not accept `x/y` and a refusal
 must not trigger an automatic route change. Inspect web-content fields with
 `get_window_state`; `set_value` with a fresh element token is the supported text
 route when continuing is appropriate. After incomplete typing, do not resend the

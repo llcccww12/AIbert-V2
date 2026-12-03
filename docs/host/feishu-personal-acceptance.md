@@ -1,4 +1,4 @@
-# 云端 Cindy 个人飞书／Lark 应用验收
+# 云端 AIbert 个人飞书／Lark 应用验收
 
 代码级审查已完成，未实测，待同事实测。这一笔使用独立的 Linux 测试资料、测试应用和非主力测试账号。部署与重启由验收负责人安排；
 桌面使用独立开发资料，手机使用模拟器。真实平台实测尚未完成，生产入口回环使用
@@ -8,7 +8,7 @@
 ## 测试材料
 
 - 飞书国内版和 Lark 国际版各一个可收消息的测试自建应用，记录各自的 App ID。App Secret
-  仅由授权人在运行云端 Cindy 的主机上输入，不进入聊天、命令参数、诊断包或日志。
+  仅由授权人在运行云端 AIbert 的主机上输入，不进入聊天、命令参数、诊断包或日志。
 - 对应品牌各两个非主力测试账号，用于验证主人与另一成员的私聊；如需验证群权限，另建测试群。
 - 验证两端切换时，使用上述测试应用和独立桌面资料，每次只启用一端。
 
@@ -25,12 +25,12 @@
 
 ## 云端收发与恢复
 
-1. 在主机上执行 `cindy-host feishu list`，确认未配置。授权人在本机终端输入 App Secret：
+1. 在主机上执行 `aibert-host feishu list`，确认未配置。授权人在本机终端输入 App Secret：
 
    ```bash
    set +x
    read -rs feishu_app_secret
-   printf '%s\n' "$feishu_app_secret" | cindy-host feishu connect feishu cli_0123456789abcdef --owner-open-id ou_test_owner
+   printf '%s\n' "$feishu_app_secret" | aibert-host feishu connect feishu cli_0123456789abcdef --owner-open-id ou_test_owner
    unset feishu_app_secret
    ```
 
@@ -44,10 +44,10 @@
 3. 由验收负责人重启服务，确认 `feishu list` 仍显示已配置且可以继续原对话。诊断日志和远程状态
    只允许出现状态、品牌与 App ID。凭据金丝雀审计只输出命中数。
 4. 在云端停止 Host 服务并确认原端已断开，再在独立桌面连接同一测试应用并验证收发。切回云端时先在桌面断开应用，
-   再启动 Host。若 Host 已启动但连接未恢复，执行 `cindy-host feishu reconnect`。平台会在并存连接之间随机派发消息，
+   再启动 Host。若 Host 已启动但连接未恢复，执行 `aibert-host feishu reconnect`。平台会在并存连接之间随机派发消息，
    因此整个切换过程保持单端启用。
-5. 执行 `cindy-host feishu remove`，确认状态未配置、连接停止；服务重启后仍未配置，旧消息不会再派发。
-   对 Lark 重复第 1、2、5 步。按 `cindy-host feishu list` 的 `service` 字段核对品牌，连接 URL 的查询参数不得写入记录。
+5. 执行 `aibert-host feishu remove`，确认状态未配置、连接停止；服务重启后仍未配置，旧消息不会再派发。
+   对 Lark 重复第 1、2、5 步。按 `aibert-host feishu list` 的 `service` 字段核对品牌，连接 URL 的查询参数不得写入记录。
 6. 在独立测试群，用默认群设置验证主人 @ 机器人能回复、非主人按默认权限处理，以及话题消息回到
    同一话题。远程与 CLI 的单群成员和权限管理留待后续。
 

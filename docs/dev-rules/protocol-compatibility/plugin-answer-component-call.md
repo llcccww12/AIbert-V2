@@ -16,7 +16,7 @@ JSON 不超过 64 KiB。结果只回到调用方，不写消息、不进模型�
 
 旧端降级：旧渲染器忽略 `call`，按钮按原本地按钮渲染、不会调用；新增的 `table`、`steps`、
 `badge` 在旧端显示为未识别节点的可读回退。新手机连旧电脑时返回 `CHANNEL_NOT_ALLOWED`，手机按钮
-下提示更新电脑上的 Cindy。旧手机连新电脑不受影响。服务端与 relay 不解析 payload，无需同步发布。
+下提示更新电脑上的 AIbert。旧手机连新电脑不受影响。服务端与 relay 不解析 payload，无需同步发布。
 
 实现：`packages/maker-shared/src/richAnswer.ts`（协议与求值）、
 `apps/desktop/src/main/mcp-apps/answerPluginCall.ts`（执行端）、

@@ -29,7 +29,7 @@ export async function listMemoryManagement(caller: ManagementCaller): Promise<Ma
     const manager = maker.makerMemory;
     entries.push({
       id: 'memory:cindy',
-      label: 'Cindy Memory',
+      label: 'AIbert Memory',
       status: 'available',
       actions: [
         {

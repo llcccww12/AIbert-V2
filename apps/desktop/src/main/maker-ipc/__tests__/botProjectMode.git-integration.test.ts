@@ -213,11 +213,11 @@ describe('buddy repository initialization (#10216)', () => {
     // Next start with a writable regular file: both lists are completed, still nothing versioned.
     if (kind === 'link') { await fs.rm(ignore); await fs.writeFile(ignore, 'node_modules/\n'); }
     await expect(prepare(botId)).resolves.toMatchObject({ workingDir: workspace });
-    for (const file of ['token.json', '.cindy/memory/fts.db', '.cindy/memory/meta.json']) {
+    for (const file of ['token.json', '.aibert/memory/fts.db', '.aibert/memory/meta.json']) {
       expect(await ignored(file), file).toBe(true);
     }
-    expect(await ignored('.cindy/memory/MEMORY.md')).toBe(false);
-    expect(await ignored('.cindy/memory/project_launch.md')).toBe(false);
+    expect(await ignored('.aibert/memory/MEMORY.md')).toBe(false);
+    expect(await ignored('.aibert/memory/project_launch.md')).toBe(false);
     expect(await versioned()).toBe(false);
   }
 
@@ -277,7 +277,7 @@ describe('buddy repository initialization (#10216)', () => {
     ['exceptions above .env.*', '!.env.example\n.env.*\n'],
     ['CRLF and a negated .env', 'node_modules/\r\n!.env\r\n'],
     ['no final newline', 'node_modules/'],
-    ['negated folders', '!.venv/\n!venv/\n!.cindy-worktrees/\n!.cindy/memory/MEMORY.md\n'],
+    ['negated folders', '!.venv/\n!venv/\n!.cindy-worktrees/\n!.aibert/memory/MEMORY.md\n'],
     ['the default list followed by negations', `${BOT_PROJECT_GITIGNORE}!token.json\n!*.pem\n`],
   ])('completes an old .gitignore with %s so Git ignores what the lists name', async (_name, rules) => {
     const workspace = teammateWorkspaceDir(root, `adversarial_${rules.length}_${_name.replace(/\W+/g, '_')}`);
@@ -288,10 +288,10 @@ describe('buddy repository initialization (#10216)', () => {
     expect((await fs.readFile(path.join(workspace, '.gitignore'), 'utf8')).startsWith(rules)).toBe(true);
     const ignored = (file: string) => gitExec(['check-ignore', '-q', file], workspace).then(() => true, () => false);
     for (const file of ['token.json', '.env', '.env.local', 'credentials.json', 'key.pem', '.venv/bin/python', 'venv/lib/x.py',
-      '.cindy-worktrees/t/a.txt', '.agents/skills/a/token.json', '.cindy/memory/fts.db']) {
+      '.cindy-worktrees/t/a.txt', '.agents/skills/a/token.json', '.aibert/memory/fts.db']) {
       expect(await ignored(file), file).toBe(true);
     }
-    for (const file of ['.env.example', '.cindy/memory/MEMORY.md', '.cindy/memory/project_launch.md', '.cindy/memory/.cindy-memory-migration-v1.json', 'notes.md']) {
+    for (const file of ['.env.example', '.aibert/memory/MEMORY.md', '.aibert/memory/project_launch.md', '.aibert/memory/.aibert-memory-migration-v1.json', 'notes.md']) {
       expect(await ignored(file), file).toBe(false);
     }
   });
@@ -361,7 +361,7 @@ describe('buddy repository initialization (#10216)', () => {
   });
 
   // Greptile P1 (git-integration): an existing V2 teammate project with a v1 project-gitignore.json
-  // receipt still has `.cindy/memory/MEMORY.md` ignored; ensureTeammateProjectIgnored upgrades it
+  // receipt still has `.aibert/memory/MEMORY.md` ignored; ensureTeammateProjectIgnored upgrades it
   // once so MEMORY.md enters Git versions while credentials stay ignored.
   it('upgrades a v1 teammate .gitignore receipt so core MEMORY.md is no longer ignored', async () => {
     const workspace = teammateWorkspaceDir(root, 'legacy_v1_ignore');
@@ -378,8 +378,8 @@ describe('buddy repository initialization (#10216)', () => {
     expect(await ignored('.cindy/memory/MEMORY.md')).toBe(true);
 
     await expect(ensureTeammateProjectIgnored({ workspace })).resolves.toBe('ready');
-    expect(await ignored('.cindy/memory/MEMORY.md')).toBe(false);
+    expect(await ignored('.aibert/memory/MEMORY.md')).toBe(false);
     expect(await ignored('token.json')).toBe(true);
-    expect(JSON.parse(await fs.readFile(receiptPath, 'utf8')).version).toBe(2);
+    expect(JSON.parse(await fs.readFile(receiptPath, 'utf8')).version).toBe(3);
   });
 });

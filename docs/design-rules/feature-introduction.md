@@ -6,8 +6,8 @@
 > **适用路径**：`apps/desktop/src/renderer/components/feature-intro/**`、`apps/desktop/src/renderer/features/cc-agent/sidebar/TaskInboxIntro.tsx`、`apps/desktop/src/renderer/features/cc-agent/sidebar/ProjectIntro.tsx`
 
 用户第一次用到某个功能时，弹出一页介绍：一个标识、一句标题、一句话说明、三张各带一段小动画的
-卡片，和一个开始按钮。它来自新装 Cindy 的开始引导欢迎页（2026-11-11 定稿），2026-11-18 用户
-要求把这种方式作为 Cindy 的功能引导方式，以后各处都可以考虑使用。第一个功能介绍是任务收件箱。
+卡片，和一个开始按钮。它来自新装 AIbert 的开始引导欢迎页（2026-11-11 定稿），2026-11-18 用户
+要求把这种方式作为 AIbert 的功能引导方式，以后各处都可以考虑使用。第一个功能介绍是任务收件箱。
 
 ## 什么时候用
 

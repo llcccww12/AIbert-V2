@@ -31,8 +31,8 @@
 手机端（`apps/mobile/src/session/readTeammateTasks.ts`）尚未跟进。实现与回归：`useRemoteBots.ts`、
 `remoteBots.test.tsx`。
 
-Task creator filtering resolves built-in Cindy identity through the existing local `listCindyCopies` read,
-which now returns even a single remaining cloud Cindy. The merge settings entry still requires two copies.
+Task creator filtering resolves built-in AIbert identity through the existing local `listCindyCopies` read,
+which now returns even a single remaining cloud AIbert. The merge settings entry still requires two copies.
 This allows old remote hosts without template metadata to participate in the unified filter without
 changing their wire protocol or triggering any companion merge. Identity is cached with the owner-scoped roster.
 
@@ -51,6 +51,6 @@ routine/channel Sessions. `taskTeammate` is a client-local display projection (I
 new wire field or permission. Its slim home cache keeps it with `companion`; optional read failure
 retains that host's previous attribution and successful absence clears it. Account/query invalidation
 and list mutation epochs fence all late results. Home and device list refreshes share this reader.
-Cloud Cindy identities come from the existing owner-scoped `/preferences` profile snapshots, using
+Cloud AIbert identities come from the existing owner-scoped `/preferences` profile snapshots, using
 the same exact preset identity helper as Desktop. Only their IDs enter the cloud-home display cache;
 profile bodies are not persisted. This adds no endpoint, database migration or native configuration.

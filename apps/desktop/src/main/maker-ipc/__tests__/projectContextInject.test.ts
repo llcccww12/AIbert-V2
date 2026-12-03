@@ -46,6 +46,21 @@ describe('tryInjectProjectContext', () => {
     });
   });
 
+  // Unit: opening a task must still offer the original TOC even before the CLI migrates it.
+  it.each(['.cindy', '.xdmaker'])('reads the TOC under %s without moving project knowledge', async (root) => {
+    const workingDir = await makeProject();
+    const knowledgeDir = path.join(workingDir, root, 'project-knowledge');
+    const tocPath = path.join(knowledgeDir, 'TOC.md');
+    await fs.mkdir(knowledgeDir, { recursive: true });
+    await fs.writeFile(tocPath, '# Existing project knowledge');
+
+    const result = await tryInjectProjectContext(workingDir);
+
+    expect(result.content).toContain(`${root}/project-knowledge/TOC.md`);
+    await expect(fs.readFile(tocPath, 'utf8')).resolves.toBe('# Existing project knowledge');
+    await expect(fs.access(path.join(workingDir, '.aibert'))).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
   it('skips missing and empty TOC files without blocking session creation', async () => {
     const missing = await tryInjectProjectContext(await makeProject());
     const empty = await tryInjectProjectContext(await makeProject('  \n'));

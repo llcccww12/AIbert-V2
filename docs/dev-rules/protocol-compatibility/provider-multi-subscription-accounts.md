@@ -83,7 +83,7 @@ providerId/model 不匹配时只沿用原物理成员调度，不推定新增容
 回归入口为 `subscription-accounts/__tests__/runtime.test.ts`、`SubscriptionAccountsSection.test.tsx`
 和 `useCodexRateLimits.test.ts`；没有进行真实双设备互通或上游扣卡验收。
 
-`openai` 目标代表默认账号。Windows 没有建链接权限时内置连接改走独立登录，Cindy 的 `codex-home`
+`openai` 目标代表默认账号。Windows 没有建链接权限时内置连接改走独立登录，AIbert 的 `codex-home`
 可能没有任何登录文件，而默认账号仍在 `~/.codex` 正常运行（2026-11-13 设置页一直显示配额更新失败）。
 2026-11-14 复现发现 `codex-home` 仍有旧私有登录及断开标记时，仅检查文件缺失会漏掉已授权的默认账号。
 `openai` 的读取、兑换与自动规则身份按账号池及当前 owner 的授权来源选择：池未断开、仍有非旧版默认账号，
@@ -110,8 +110,8 @@ owner 本机新文件 `subscription-account-placement.json`，不进入任何 wi
 回归入口：`subscription-accounts/__tests__/ipc.test.ts`（真实还原写入）、`runtime.test.ts`（任务跟着账号、内置供应商不再分配）、
 `maker-host/__tests__/providerCatalogRealmReload.test.ts`（目录投影与定时任务准入）；未做真实双设备新旧混用互通。
 
-同日第 2 批（用户主动并入／移动／拿出、Cindy 新建的订阅供应商）：
-- **目录字段**：`Provider.subscriptionPool?: 'openai' | 'anthropic'` 标记 Cindy 为订阅账号新建的供应商，ID 为
+同日第 2 批（用户主动并入／移动／拿出、AIbert 新建的订阅供应商）：
+- **目录字段**：`Provider.subscriptionPool?: 'openai' | 'anthropic'` 标记 AIbert 为订阅账号新建的供应商，ID 为
   `openai-sub-<8 位>`／`anthropic-sub-<8 位>`，由执行端按 placement 文件镜像同类订阅的路由；OpenAI 模型成员按本供应商
   账号各自发现的目录投影，不借用其它供应商的目录（不带平台 key 的图片／视频）。已有任务的完整路由目录另保留
   持久绑定 `via` 指向本来源的账号型号，供合并后的历史与自动任务恢复；有历史的已登录暂停账号可只读发现模型元数据，

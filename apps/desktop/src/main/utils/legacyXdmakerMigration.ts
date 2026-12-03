@@ -1,116 +1,132 @@
-/**
- * `.xdmaker/` → `.cindy/` 目录约定的一次性搬迁（2026-07-20 品牌迁移收尾）。
- *
- * 语义：发现 rootDir 下还有旧 `.xdmaker/` 目录时，把它搬成 `.cindy/`；此后所有
- * 读写路径只认 `.cindy`，不做回落读取。幂等、可并发（rename 原子性天然兜底：
- * 并发第二个调用者撞 ENOENT 视为已被搬走）、任何失败只 warn 不抛错——调用方
- * 随后按 `.cindy` 缺失的语义继续（等同"该目录没有配置"）。
- *
- * 搬迁规则：
- * - `.xdmaker` 不存在（或不是目录）→ no-op；
- * - `.cindy` 不存在 → 整目录 rename；
- * - `.cindy` 已存在 → 逐个搬 `.xdmaker` 下在 `.cindy` 里缺失的子项，
- *   搬空后删掉旧空壳；仍非空（两边有同名子项）则保留旧目录并 warn，
- *   由用户自行合并处置——绝不覆盖 `.cindy` 侧已有内容。
- */
-
-import { promises as fs } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { constants, createReadStream, promises as fs } from 'node:fs';
 import * as path from 'node:path';
 
+import { isTeammateProjectPath } from '@aibert/maker-shared/teammate-project';
+
+import { PROJECT_METADATA_DIR } from '../../shared/projectAutomationPaths.js';
 import { createLogger } from '../logger.js';
 
-const log = createLogger('legacy-xdmaker-migration');
+const log = createLogger('project-metadata-migration');
+export const LEGACY_PROJECT_METADATA_DIR = '.cindy';
+const LEGACY_DIRS = [LEGACY_PROJECT_METADATA_DIR, '.xdmaker'];
+const UNSUPPORTED_HARD_LINK = new Set(['ENOSYS', 'ENOTSUP', 'EOPNOTSUPP', 'EPERM', 'EXDEV']);
 
-export const LEGACY_DIR_NAME = '.xdmaker';
-export const CINDY_DIR_NAME = '.cindy';
-
-export interface MigrationResult {
-  /** true = migration complete (or nothing to migrate); false = conflict/failure, .cindy may be incomplete */
+interface MigrationResult {
+  /** False when stored metadata could not be moved safely. Do not reconcile it as deleted. */
   complete: boolean;
 }
 
-/**
- * 同一 root 只做一次（进程内），并发调用 await 同一个 Promise，
- * 确保迁移真正完成后后续读取才继续。
- *
- * Returns `{ complete: true }` when migration finished or was unnecessary.
- * Returns `{ complete: false }` when conflicts or failures leave `.xdmaker`
- * with unmerged content — callers should skip destructive reconcile.
- */
 const migrating = new Map<string, Promise<MigrationResult>>();
 
-export async function migrateLegacyXdmakerDir(rootDir: string): Promise<MigrationResult> {
-  if (!rootDir) return { complete: true };
-  const key = path.resolve(rootDir);
-  const existing = migrating.get(key);
-  if (existing) return existing;
-
-  const promise = doMigrate(key);
-  migrating.set(key, promise);
-  return promise;
+async function lstatIfPresent(file: string) {
+  return fs.lstat(file).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
 }
 
-async function mergeDir(src: string, dst: string): Promise<void> {
-  const entries = await fs.readdir(src);
-  for (const entry of entries) {
-    const from = path.join(src, entry);
-    const to = path.join(dst, entry);
-    const toStat = await fs.stat(to).catch(() => null);
-    if (!toStat) {
-      await fs.rename(from, to);
-    } else if (toStat.isDirectory() && (await fs.stat(from)).isDirectory()) {
-      await mergeDir(from, to);
+async function fileDigest(file: string): Promise<string> {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(file)) hash.update(chunk);
+  return hash.digest('hex');
+}
+
+/** Merge only real directories and files. A same-name entry is never replaced. */
+async function mergeEntry(source: string, target: string): Promise<boolean> {
+  const sourceStat = await lstatIfPresent(source);
+  if (!sourceStat) return true;
+  if (sourceStat.isDirectory()) {
+    await fs.mkdir(target).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EEXIST') throw error;
+    });
+    if (!(await lstatIfPresent(target))?.isDirectory()) return false;
+    let complete = true;
+    for (const name of await fs.readdir(source)) {
+      if (!await mergeEntry(path.join(source, name), path.join(target, name))) complete = false;
     }
+    if (complete) await fs.rmdir(source);
+    return complete;
   }
-  if ((await fs.readdir(src)).length === 0) await fs.rmdir(src);
-}
-
-async function doMigrate(key: string): Promise<MigrationResult> {
-  const oldRoot = path.join(key, LEGACY_DIR_NAME);
-  const newRoot = path.join(key, CINDY_DIR_NAME);
+  if (!sourceStat.isFile()) return false;
   try {
-    const oldStat = await fs.stat(oldRoot).catch(() => null);
-    if (!oldStat?.isDirectory()) return { complete: true };
-
-    const newExists = await fs
-      .stat(newRoot)
-      .then(() => true)
-      .catch(() => false);
-    if (!newExists) {
-      await fs.rename(oldRoot, newRoot);
-      log.info('migrated legacy .xdmaker dir to .cindy', { rootDir: key });
-      return { complete: true };
-    }
-
-    await mergeDir(oldRoot, newRoot);
-
-    const oldExists = await fs
-      .stat(oldRoot)
-      .then(() => true)
-      .catch(() => false);
-    if (!oldExists) {
-      log.info('merged legacy .xdmaker dir into existing .cindy', { rootDir: key });
-      return { complete: true };
-    }
-
-    migrating.delete(key);
-    const leftover = await fs.readdir(oldRoot);
-    log.warn('legacy .xdmaker dir left non-empty after merge (file conflicts in .cindy)', {
-      rootDir: key,
-      leftover,
+    await fs.link(source, target).catch((error: NodeJS.ErrnoException) => {
+      if (!error.code || !UNSUPPORTED_HARD_LINK.has(error.code)) throw error;
+      return fs.copyFile(source, target, constants.COPYFILE_EXCL);
     });
-    return { complete: false };
-  } catch (err) {
-    migrating.delete(key);
-    log.warn('failed to migrate legacy .xdmaker dir', {
-      rootDir: key,
-      error: err instanceof Error ? err.message : String(err),
-    });
-    return { complete: false };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    // An interrupted migration can leave both names in place after linking or copying.
+    const existing = await lstatIfPresent(target);
+    if (!existing?.isFile() || existing.size !== sourceStat.size) return false;
+    if (sourceStat.ino === 0 || existing.ino !== sourceStat.ino || existing.dev !== sourceStat.dev) {
+      const [sourceDigest, targetDigest] = await Promise.all([fileDigest(source), fileDigest(target)]);
+      if (sourceDigest !== targetDigest) return false;
+    }
   }
+  await fs.unlink(source);
+  return true;
 }
 
-/** 仅供测试：清掉进程内"已搬迁"标记。 */
-export function resetLegacyXdmakerMigrationCacheForTest(): void {
-  migrating.clear();
+async function migrate(project: string, teammate: boolean): Promise<MigrationResult> {
+  const target = path.join(project, PROJECT_METADATA_DIR);
+  let complete = true;
+  try {
+    for (const legacy of LEGACY_DIRS) {
+      const source = path.join(project, legacy);
+      const info = await lstatIfPresent(source);
+      if (info?.isSymbolicLink()) {
+        complete = false;
+        continue;
+      }
+      if (!info?.isDirectory()) continue;
+      // The project-context CLI owns its knowledge tree and generated links.
+      // In a regular project only move automation metadata owned by the app.
+      const entries = (await fs.readdir(source)).filter((entry) =>
+        entry !== 'project-knowledge' && (teammate || entry === 'automations'),
+      );
+      if (!entries.length) continue;
+      await fs.mkdir(target).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== 'EEXIST') throw error;
+      });
+      if (!(await lstatIfPresent(target))?.isDirectory()) {
+        complete = false;
+        continue;
+      }
+      for (const entry of entries) {
+        if (!await mergeEntry(path.join(source, entry), path.join(target, entry))) complete = false;
+      }
+      if ((await fs.readdir(source)).length === 0) await fs.rmdir(source);
+    }
+    if (teammate && (await lstatIfPresent(target))?.isDirectory()) {
+      // Pending template copies keep their original relative path below the pending directory.
+      const pending = path.join(target, 'template');
+      if ((await lstatIfPresent(pending))?.isDirectory()
+        && !await mergeEntry(path.join(pending, LEGACY_PROJECT_METADATA_DIR), path.join(pending, PROJECT_METADATA_DIR))) {
+        complete = false;
+      }
+      const memory = path.join(target, 'memory');
+      if ((await lstatIfPresent(memory))?.isDirectory()
+        && !await mergeEntry(path.join(memory, '.cindy-memory-migration-v1.json'), path.join(memory, '.aibert-memory-migration-v1.json'))) {
+        complete = false;
+      }
+    }
+  } catch (error) {
+    complete = false;
+    log.warn('Project metadata migration failed', { project, error: String(error) });
+  }
+  if (!complete) log.warn('Project metadata migration left conflicting or unavailable entries in place', { project });
+  return { complete };
+}
+
+export async function migrateProjectMetadata(
+  workingDir: string, teammate = isTeammateProjectPath(workingDir),
+): Promise<MigrationResult> {
+  if (!workingDir) return { complete: true };
+  const project = await fs.realpath(workingDir).catch(() => path.resolve(workingDir));
+  const existing = migrating.get(project);
+  if (existing) return existing;
+  const pending = migrate(project, teammate).finally(() => migrating.delete(project));
+  migrating.set(project, pending);
+  return pending;
 }

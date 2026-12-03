@@ -4,7 +4,7 @@
  * All three inputs are shared with the Desktop:
  *   - CLI login status, read with `readClaudeCliLoginStatusBySpawn` and cached by
  *     the same `claude-native-cli-status` module;
- *   - Cindy's usage permission (`nativeProviderAuthBinding`);
+ *   - AIbert usage permission (`nativeProviderAuthBinding`);
  *   - the combined verdict (`claude-native-auth`).
  *
  * Nothing here reads or copies Claude credentials: the CLI owns them.
@@ -36,7 +36,7 @@ export function configureHostOwner(options) {
     // The host has no signed-out temp namespace: an unresolved owner must fail
     // closed instead of writing into a shared directory.
     fallbackBaseDir: () => {
-      throw new Error('cindy-host has no active owner yet; run `cindy-host login`');
+      throw new Error('aibert-host has no active owner yet; run `aibert-host login`');
     },
   });
 }

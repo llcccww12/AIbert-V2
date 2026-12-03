@@ -25,7 +25,7 @@ Server 明确给出的 Pi `reasoning: false` / `reasoningEfforts` 属于通道�
 本地代理的原生 `model_provider` 必须与任务使用的 identity 一致；不能让进程固定为
 `aibert_gateway`，仅在 `thread/start` 或 `thread/resume` 传 `aibert_openai`。
 Codex 0.166.0 会在输入前复核进程配置并拒绝这种组合，0.159.2 未做同样限制。
-供应商选择沿用任务的实际来源：ChatGPT 订阅、Cindy AI 普通模型、Cindy AI `codex/*`
+供应商选择沿用任务的实际来源：ChatGPT 订阅、AIbert AI 普通模型、AIbert AI `codex/*`
 及自定义供应商分别保留自己的路由；进程持有 OAuth 不代表任务应改走订阅。
 
 不按版本号猜续接能力：先调用原生 resume，只有结构化 `modelProviderMismatch`
@@ -38,9 +38,9 @@ Codex 0.166.0 会在输入前复核进程配置并拒绝这种组合，0.159.2 �
 该回归使用真实 CLI、独立临时目录和本地 Responses 服务，覆盖并行供应商、续聊、跨来源
 切换、压缩回退与重开；不会读取账号凭证。它验证已知契约，不能保证未知上游破坏性变更自动兼容。
 
-### Cindy AI 网关的 Codex 工具兼容
+### AIbert AI 网关的 Codex 工具兼容
 
-Codex 经 Cindy AI 网关使用 `x-ai/grok*` 或 `x-ai-grok/grok*` 时，两个型号前缀
+Codex 经 AIbert AI 网关使用 `x-ai/grok*` 或 `x-ai-grok/grok*` 时，两个型号前缀
 使用同一套 Grok 工具兼容。需要转换 Responses 自定义工具的 Grok、DeepSeek 和
 豆包型号，将命名空间工具转换为上游支持的函数调用，并在流式响应与历史回放中还原。
 网关地址从当前端点解析，以实际请求的 origin、路径和查询参数匹配；其他供应商或不同
@@ -55,7 +55,7 @@ Codex 经 Cindy AI 网关使用 `x-ai/grok*` 或 `x-ai-grok/grok*` 时，两个�
 当前错误目录被当作 verified 写入；**仅凭旧任务或截图不能判断是哪一种**。
 
 Codex 的圆环总窗口由绑定的 CLI 配置和原生模型元数据解析；运行期的
-`modelContextWindow` 是预留空间后的可用容量，不能直接当作总窗口，也不能由 Cindy
+`modelContextWindow` 是预留空间后的可用容量，不能直接当作总窗口，也不能由 AIbert
 模型目录覆盖。总窗口、可用容量和自动压缩阈值分开展示；读取失败显示未知，不猜 272K。
 模型配置页的上下文上限统一写入该行所有引擎。未保存覆盖值时，Codex 也必须应用该供应商路由在设置页显示的默认窗口，不能只给自定义供应商注入窗口而漏掉 Gateway／订阅。Codex 使用每个任务独立的原生模型目录与
 thread 配置，同时设置窗口和 90% 自动压缩预算，保留原生 5% 可用空间预留及原有压缩方式。
@@ -69,7 +69,7 @@ SSH 共享 daemon 保留既有逐 thread 配置，不能传入本机目录路径
 才让它用自己的预算先压缩。记录缺席、旧型号不在列表内或记录已经是目标型号时，这次恢复使用目标窗口和压缩阈值。
 上次尝试失败也可能已经把目标型号写进索引，原生历史里的上一轮仍属于旧型号。原生发现目录、带供应商前缀的同名型号
 和智能子代理专用路由都不能证明根线程可用旧模型。
-这些路径先让原生尝试目标模型压缩，明确失败后才走既有 Cindy 兜底；真实 CLI 回归见
+这些路径先让原生尝试目标模型压缩，明确失败后才走既有 AIbert 兜底；真实 CLI 回归见
 `apps/desktop/src/main/maker-host/__tests__/codexContextSwitch.native.test.ts`。
 显式设置可以超过原生目录默认最大值；它改变 CLI 预算，不改变供应商实际能接受的长度。
 已运行任务在当前轮结束后重建执行句柄、保留原生历史；恢复默认删除 override。
@@ -107,7 +107,7 @@ Renderer 不提前写旧路由字段；恢复尾段表示路由已提交，后�
 以下描述既有默认陈列策略；默认开启的产品合同与实现差异见
 [架构入口的默认可见性说明](model-catalog-maintenance.md#visibility)。
 
-Cindy AI 每个厂商只选少量常用型号；同代优先具有实时图片输入能力的型号，然后比较版本变体和折扣。
+AIbert AI 每个厂商只选少量常用型号；同代优先具有实时图片输入能力的型号，然后比较版本变体和折扣。
 DS4 Flash Vision Exp 与 HY4 Preview 是已确认的 Gateway 推荐例外；只有 XD 的实时 chat 路线
 声明相应输入/输出能力时参与默认选择。不能只靠共享 Registry、模型名称或 Pi 内置数据将
 直连供应商／自定义 API 的同名预览版默认打开。缺能力、需付费、无可用默认 Harness 时回退其它候选。
@@ -142,7 +142,7 @@ Server 目录；不改 Gateway 的价格、成员、上下文与可用性。
 `renderer/lib/modelDescriptions.ts` 解析本地简介，文案放在五语 `common.json` 的
 `modelDescriptions`。只写简短用途，不从文案推导能力、协议、价格、窗口或默认档位。
 
-模型选择器的「全部」「收藏」分栏中，除任务所在电脑自己的 Cindy AI 外，模型的第二行优先展示供应商、
+模型选择器的「全部」「收藏」分栏中，除任务所在电脑自己的 AIbert AI 外，模型的第二行优先展示供应商、
 已识别账号及可用的订阅套餐余量；账号已包含在供应商名称中时不重复追加。余量仅用
 重置倒计时和剩余百分比表示，不显示图表或周期标题。耗量告警仅作用于百分比，
 倒计时保持普通辅助文字色；过期窗口最多显示 10 分钟「重置中」，随后显示未知值，
@@ -152,7 +152,7 @@ Server 目录；不改 Gateway 的价格、成员、上下文与可用性。
 给来源保留可见空间，悬停仍可查看完整来源与额度状态。远程目录不读取本机账号余量，改读被控端用量镜像
 （与会话用量 chip 共用同一缓存与推送，口径同 `useProviderWeeklyQuota.ts`）；统一模型选择器中原有的
 简介行改为供应商名称，但仍用本地简介是否存在来决定该行显隐，原单行型号不新增第二行。
-分享来的、同账号其他电脑上的 Cindy AI 以及外来收藏保留来源行，
+分享来的、同账号其他电脑上的 AIbert AI 以及外来收藏保留来源行，
 与其他供应商一样展示来源（如 `Cindy AI · 来自 Magi 的分享`、`Cindy AI · 工作室 Mac`，#6110）；是否属于
 本机目录由 `UnifiedModelPanel` 判断，可见行与定宽测量行共用同一判断，`UnifiedModelRow` 收到来源即展示。
 实现见 `renderer/components/new-chat/ModelSourceDetails.tsx` 和 `UnifiedModelRow.tsx`，行为覆盖见
@@ -199,7 +199,7 @@ Registry 的全部模型及其 routes，防止只翻译当前默认启用的几�
   未声明的路由使用 272K。
   用户显式模型窗口、公共型号与连接／引擎补丁仍优先；非 OpenAI 模型和媒体模型不套用此策略。
   导入、刷新、离线回退、组织同步与本地 addition 经同一活动目录出口投影，不把默认值写回发现快照或用户配置。
-- Codex CLI 0.153.0 已移除原生 Chat Completions。Cindy 的既有转换路径仍可使用，
+- Codex CLI 0.153.0 已移除原生 Chat Completions。AIbert 的既有转换路径仍可使用，
   但按 2026-09-07 用户更正，界面恢复「兼容模式」、默认关闭，允许用户手动开启。
   不新增「支持」协议分类；用户显式开关保持优先。GPT 窗口默认与自动压缩修复不回退。
 

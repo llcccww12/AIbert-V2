@@ -92,33 +92,34 @@ test('downloadUrlFor: 用版本化 URL 而不是 -latest-（否则 sha256 pin �
 
 test('ossZipUrlFor: 上传约定为「原始 zip 原名放在 <base>/android-platform-tools/<version>/」', () => {
   assert.equal(
-    ossZipUrlFor('win32-x64', '32.0.0', 'https://hotfix.cindy.com.cn/cindy'),
-    'https://hotfix.cindy.com.cn/cindy/android-platform-tools/32.0.0/platform-tools_r32.0.0-windows.zip',
+    ossZipUrlFor('win32-x64', '32.0.0', 'https://release-cn.example.invalid/aibert'),
+    'https://release-cn.example.invalid/aibert/android-platform-tools/32.0.0/platform-tools_r32.0.0-windows.zip',
   );
   // 海外 region 只换 base，路径结构不变。
   assert.equal(
-    ossZipUrlFor('win32-x64', '32.0.0', 'https://hotfix.cindy.app/cindy'),
-    'https://hotfix.cindy.app/cindy/android-platform-tools/32.0.0/platform-tools_r32.0.0-windows.zip',
+    ossZipUrlFor('win32-x64', '32.0.0', 'https://release-global.example.invalid/aibert'),
+    'https://release-global.example.invalid/aibert/android-platform-tools/32.0.0/platform-tools_r32.0.0-windows.zip',
   );
   assert.throws(() => ossZipUrlFor('darwin-arm64', '32.0.0', 'https://x.test'), /unsupported platform key/);
   assert.throws(() => ossZipUrlFor('win32-x64', '32.0.0', ''), /OSS base url unavailable/);
 });
 
 test('resolveOssBaseUrl: 优先 XDT_CDN_BASE_URL，否则回落端点清单的 cdnBaseUrl', (t) => {
-  const original = process.env.XDT_CDN_BASE_URL;
-  t.after(() => {
-    if (original === undefined) delete process.env.XDT_CDN_BASE_URL;
-    else process.env.XDT_CDN_BASE_URL = original;
-  });
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aibert-platform-tools-endpoint-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const config = path.join(repoRoot, 'config');
+  fs.mkdirSync(config);
+  const manifest = path.join(config, 'endpoint.global.json');
 
-  process.env.XDT_CDN_BASE_URL = 'https://override.test/base/';
-  // 尾部斜杠要被去掉，否则拼出来会是双斜杠。
-  assert.equal(resolveOssBaseUrl(), 'https://override.test/base');
+  fs.writeFileSync(manifest, JSON.stringify({ schemaVersion: 1 }));
+  const env = { AIBERT_AUTH_REGION: 'global' };
+  assert.throws(() => resolveOssBaseUrl({ env, repoRoot }), /cdnBaseUrl/);
+  assert.equal(resolveOssBaseUrl({
+    env: { ...env, XDT_CDN_BASE_URL: 'https://override.test/base/' }, repoRoot,
+  }), 'https://override.test/base');
 
-  delete process.env.XDT_CDN_BASE_URL;
-  const fromManifest = resolveOssBaseUrl();
-  assert.match(fromManifest, /^https:\/\//);
-  assert.doesNotMatch(fromManifest, /\/$/);
+  fs.writeFileSync(manifest, JSON.stringify({ schemaVersion: 1, cdnBaseUrl: 'https://configured.test/base/' }));
+  assert.equal(resolveOssBaseUrl({ env, repoRoot }), 'https://configured.test/base');
 });
 
 test('verifyInstalled: 缺少 source.properties 时不算就位', () => {

@@ -29,19 +29,25 @@ describe('isExplicitFailedToolResult', () => {
 });
 
 describe('collectGeneratedFiles', () => {
-  // Tier 1: the paired successful pack is the evidence for a generated plugin package;
-  // an identically named tool from another server or a publish hint is not.
-  it('carries the local Forge package into the turn and ignores publish tickets', () => {
-    const path = '/work/quiet/quiet-1.0.0.cindy';
+  // 8a3842fa, unit: collectGeneratedFiles must retain installable artifacts from
+  // both generations of persisted Forge results. Previously only the current
+  // Codex result with a mismatched extension was exercised.
+  const forgeToolNames = ['ghost_forge_pack', ...['aibert', 'aibert_ghosts', 'cindy', 'cindy_ghosts']
+    .flatMap(server => [`mcp__${server}__ghost_forge_pack`, `mcp:${server}:ghost_forge_pack`])];
+  it.each(forgeToolNames)('carries the local %s package into the turn and ignores publish tickets', toolName => {
+    const legacy = toolName.includes('cindy');
+    const filename = legacy ? 'quiet-1.0.0.cindy' : 'quiet-1.0.0.aibert';
+    const path = '/work/quiet/' + filename;
+    const payload = { [legacy ? 'cindyPath' : 'aibertPath']: path };
     const packed = (toolName: string, result: object) => collectGeneratedFiles([
       { ...toolUse(toolName, { dir: '/work/quiet' }), toolUseId: 'pack' },
       { role: 'tool_result', toolUseId: 'pack', content: JSON.stringify(result) },
     ], WORKDIR);
-    expect(packed('mcp__aibert__ghost_forge_pack', { ok: true, aibertPath: path }))
-      .toEqual([{ name: 'quiet-1.0.0.cindy', path, source: 'tool', artifactConfirmed: true, packageToolUseId: 'pack' }]);
-    expect(packed('mcp__aibert__ghost_forge_pack', { ok: true, aibertPath: path, publishToken: 'ticket' })).toEqual([]);
-    expect(packed('mcp__other__ghost_forge_pack', { ok: true, aibertPath: path })).toEqual([]);
-    expect(packed('mcp__aibert__ghost_forge_pack', { ok: false, aibertPath: path })).toEqual([]);
+    expect(packed(toolName, { ok: true, ...payload }))
+      .toEqual([{ name: filename, path, source: 'tool', artifactConfirmed: true, packageToolUseId: 'pack' }]);
+    expect(packed(toolName, { ok: true, ...payload, publishToken: 'ticket' })).toEqual([]);
+    expect(packed('mcp__other__ghost_forge_pack', { ok: true, ...payload })).toEqual([]);
+    expect(packed(toolName, { ok: false, ...payload })).toEqual([]);
   });
 
   it('accepts a Forge result inside the Windows share used by the task', () => {

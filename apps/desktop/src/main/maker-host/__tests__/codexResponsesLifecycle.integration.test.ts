@@ -6,6 +6,10 @@ import type { AddressInfo } from 'node:net';
 import { expect, it, vi } from 'vitest';
 import { buildUserProvider } from '@aibert/model-providers';
 import { CodexAgent } from '../../../../../../packages/maker-core/src/agents/codex/index.js';
+import { AppServerHost } from '../../../../../../packages/maker-core/src/agents/codex/app-server/host.js';
+import { createStdioTransport } from '../../../../../../packages/maker-core/src/agents/codex/app-server/stdioTransport.js';
+import type { ThreadResumeResponse } from '../../../../../../packages/maker-core/src/agents/codex/app-server/protocol.js';
+import { buildCodexProxySpawnArgs } from '../codex-gateway-config.js';
 import type { Logger } from '../../../../../../packages/maker-core/src/interfaces/logger.js';
 
 const fixture = vi.hoisted(() => ({ root: '' }));
@@ -197,3 +201,92 @@ it.skipIf(!binary).each([
     fs.rmSync(fixture.root, { recursive: true, force: true });
   }
 }, 60_000);
+
+// 8a3842fa, integration: save a native turn with each legacy provider ID,
+// then reopen the same isolated store with today's production spawn config.
+// Mocked config and RPC tests cannot prove that Codex reaches the history
+// fork or that the resulting thread still exposes the original turn.
+it.skipIf(!binary)('forks saved legacy-provider turns into current Codex routes with their history', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-provider-history-'));
+  const providerIds = ['gateway', 'openai', 'codex', 'summary'] as const;
+  const marker = 'Saved before the brand migration';
+  const server = createServer(async (req, res) => {
+    for await (const _ of req) { /* drain synthetic request */ }
+    const response = { id: 'fixture', usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 } };
+    const events = [
+      { type: 'response.created', response },
+      { type: 'response.output_item.done', item: { id: 'fixture-message', type: 'message', role: 'assistant',
+        content: [{ type: 'output_text', text: 'Saved response' }] } },
+      { type: 'response.completed', response },
+    ];
+    res.writeHead(200, { 'content-type': 'text/event-stream' })
+      .end(events.map(event => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(''));
+  });
+  const hosts: AppServerHost[] = [];
+  const createHost = (extraArgs: string[]) => {
+    const host = new AppServerHost({ logger, clientInfo: { name: 'provider-history-fixture', version: '1' },
+      createTransport: () => createStdioTransport({ binaryPath: binary!, cwd: root,
+        env: { PATH: process.env.PATH ?? '', HOME: root, USERPROFILE: root, CODEX_HOME: root,
+          XDT_CODEX_API_KEY: 'synthetic-key', NO_PROXY: '127.0.0.1,localhost',
+          ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) },
+        extraArgs: ['-c', 'check_for_update_on_startup=false', '-c', 'analytics.enabled=false', ...extraArgs],
+      }),
+    });
+    hosts.push(host);
+    return host;
+  };
+  try {
+    await new Promise<void>((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+    const endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
+    const stored = new Map<string, string>();
+    for (const id of providerIds) {
+      const provider = 'cindy_' + id;
+      const olderHost = createHost([
+        '-c', `model_provider="${provider}"`,
+        '-c', `model_providers.${provider}.name="Fixture"`,
+        '-c', `model_providers.${provider}.base_url="${endpoint}"`,
+        '-c', `model_providers.${provider}.wire_api="responses"`,
+        '-c', `model_providers.${provider}.env_key="XDT_CODEX_API_KEY"`,
+      ]);
+      const saved = await olderHost.request<ThreadResumeResponse>('thread/start', {
+        cwd: root, model: 'gpt-5.1-codex', modelProvider: provider,
+      });
+      expect(saved.modelProvider).toBe(provider);
+      let status: string | undefined;
+      olderHost.subscribeThread(saved.thread.id, { turnCompleted: event => { status = event.turn.status; } });
+      await olderHost.request('turn/start', {
+        threadId: saved.thread.id, input: [{ type: 'text', text: marker, text_elements: [] }],
+      });
+      await vi.waitFor(() => expect(status).toBe('completed'), { timeout: 10000 });
+      stored.set(id, saved.thread.id);
+      await olderHost.shutdown();
+    }
+
+    const args = buildCodexProxySpawnArgs(endpoint, 'env-key');
+    const forks: string[] = [];
+    for (const [id, threadId] of stored) {
+      const params = { threadId, cwd: root, modelProvider: 'aibert_' + id };
+      const currentHost = createHost(args.map(arg => arg.startsWith('model_provider=')
+        ? `model_provider="${params.modelProvider}"` : arg));
+      await expect(currentHost.request('thread/resume', params)).rejects.toMatchObject({
+        code: -32600, data: { type: 'modelProviderMismatch', modelProvider: 'cindy_' + id },
+      });
+      const fork = await currentHost.request<ThreadResumeResponse>('thread/fork', params);
+      expect(fork.thread.id).not.toBe(threadId);
+      expect(fork.modelProvider).toBe(params.modelProvider);
+      forks.push(fork.thread.id);
+      await currentHost.shutdown();
+    }
+
+    const restartedHost = createHost(args);
+    for (const threadId of forks) {
+      const { thread } = await restartedHost.request<ThreadResumeResponse>('thread/read', { threadId, includeTurns: true });
+      expect(JSON.stringify(thread.turns)).toContain(marker);
+      expect(JSON.stringify(thread.turns)).toContain('Saved response');
+    }
+  } finally {
+    await Promise.all(hosts.map(host => host.shutdown()));
+    await new Promise<void>(resolve => { server.closeAllConnections(); server.close(() => resolve()); });
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}, 60000);

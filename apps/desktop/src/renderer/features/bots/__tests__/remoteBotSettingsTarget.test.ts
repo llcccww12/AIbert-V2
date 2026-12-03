@@ -198,14 +198,23 @@ it('builds the capability lists from the host catalog without the fixed baseline
     personal: [{ slug: 'brief', name: 'Brief', description: '', updatedAt: '', enabled: false }],
     entries: {
       skill: [{ id: 'review', name: 'review', description: 'Review', available: true, joined: true }],
-      mcp: [{ id: 'm1', name: 'Docs', description: 'http', available: false, joined: false }],
+      mcp: [
+        { id: 'm1', name: 'Docs', description: 'http', available: false, joined: false },
+        // 8a3842fa, unit: one older peer-only marker must keep the row read-only.
+        { id: 'm2', name: 'Legacy official', available: true, cindyOfficial: true },
+        { id: 'm3', name: 'Current official', available: true, aibertOfficial: true },
+      ],
       toolset: [{ id: 'memory', name: 'Memory', description: '', available: true, joined: true }, { id: 'browser', name: 'Browser', description: '', available: true, joined: false }],
     },
   }));
   const catalog = await target.capabilities.load({ id: 'bot-1' } as never, [], () => true);
   expect(catalog.learned).toEqual([{ id: 'personal:brief', name: 'Brief', available: false }]);
   expect(catalog.skill).toEqual([{ id: 'review', name: 'review', description: 'Review', available: true }]);
-  expect(catalog.mcp).toEqual([{ id: 'm1', name: 'Docs', description: 'http', available: false }]);
+  expect(catalog.mcp).toEqual([
+    { id: 'm1', name: 'Docs', description: 'http', available: false },
+    { id: 'm2', name: 'Legacy official', available: true, aibertOfficial: true },
+    { id: 'm3', name: 'Current official', available: true, aibertOfficial: true },
+  ]);
   expect(catalog.toolset?.map((item) => item.id)).toEqual(['browser']);
 });
 

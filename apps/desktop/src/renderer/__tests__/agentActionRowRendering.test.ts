@@ -358,7 +358,10 @@ describe('AgentActionRow — 行主文案', () => {
     expect(screen.getByText('chat.agentActionRow.verb.used')).toBeTruthy();
   });
 
+  // 8a3842fa, unit/jsdom: an old Pi tools-list row and a normalized built-in
+  // MCP row must render their readable labels through AgentActionRow.
   it.each([
+    ['cindy_mcp_list_tools', { server: 'cindy' }, 'MCP · list tools'],
     ['aibert_mcp_list_tools', { server: 'cindy' }, 'MCP · list tools'],
     ['aibert_mcp_call_tool', { server: 'cindy', tool: 'ghost_info', args: {} }, 'AIbert · ghost info'],
     ['mcp__aibert__ghost_info', {}, 'AIbert · ghost info'],

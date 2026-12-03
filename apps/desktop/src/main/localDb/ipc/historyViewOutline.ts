@@ -36,7 +36,7 @@ export function historyOutlineContent(): SQL<string> {
     WHEN ${messages.role} = 'tool_use' THEN json_object(
       'toolName', json_extract(${body}, '$.toolName'),
       'toolUseId', json_extract(${body}, '$.toolUseId'),
-      'input', CASE WHEN json_extract(${body}, '$.toolName') = 'aibert_mcp_call_tool'
+      'input', CASE WHEN json_extract(${body}, '$.toolName') IN ('aibert_mcp_call_tool', 'cindy_mcp_call_tool')
         THEN json_object('server', json_extract(${body}, '$.input.server'), 'tool', json_extract(${body}, '$.input.tool'))
         ELSE json_object('file_path', json_extract(${body}, '$.input.file_path'),
           'path', json_extract(${body}, '$.input.path'),

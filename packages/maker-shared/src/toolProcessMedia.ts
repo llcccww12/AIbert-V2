@@ -55,14 +55,34 @@ export function isProcessMediaUrl(url: string): boolean {
   );
 }
 
+/** Cheap marker check before parsing or truncating a tool result. */
+export function hasToolProcessMediaMarker(text: string): boolean {
+  return /(?:aibert|cindy)_process_media/.test(text);
+}
+
+function processMediaItems(value: Record<string, unknown> | null): unknown[] | undefined {
+  if (Array.isArray(value?.aibert_process_media)) return value.aibert_process_media;
+  if (Array.isArray(value?.cindy_process_media)) return value.cindy_process_media;
+  return undefined;
+}
+
+function withoutProcessMedia(value: Record<string, unknown>): Record<string, unknown> {
+  const {
+    aibert_process_media: _media, aibert_process_media_omitted: _omitted,
+    cindy_process_media: _legacyMedia, cindy_process_media_omitted: _legacyOmitted,
+    ...body
+  } = value;
+  return body;
+}
+
 export function readToolProcessMedia(
   text: string | undefined,
 ): ProcessMediaRef[] {
-  if (!text?.includes("aibert_process_media")) return [];
+  if (!text || !hasToolProcessMediaMarker(text)) return [];
   try {
-    const parsed = record(JSON.parse(text));
-    if (!Array.isArray(parsed?.aibert_process_media)) return [];
-    return parsed.aibert_process_media.flatMap((value): ProcessMediaRef[] => {
+    const items = processMediaItems(record(JSON.parse(text)));
+    if (!items) return [];
+    return items.flatMap((value): ProcessMediaRef[] => {
       const item = record(value);
       return item &&
         (item.kind === "image" || item.kind === "video") &&
@@ -78,11 +98,11 @@ export function readToolProcessMedia(
 
 /** Strip only our presentation envelope; keep ordinary JSON tool output intact. */
 export function readToolProcessText(text: string | undefined): string | undefined {
-  if (!text?.includes("aibert_process_media")) return text;
+  if (!text || !hasToolProcessMediaMarker(text)) return text;
   try {
     const value = record(JSON.parse(text));
-    if (!Array.isArray(value?.aibert_process_media)) return text;
-    const { aibert_process_media: _media, aibert_process_media_omitted: _omitted, ...body } = value;
+    if (!value || !processMediaItems(value)) return text;
+    const body = withoutProcessMedia(value);
     return Object.keys(body).length === 1 && typeof body.text === "string"
       ? body.text : JSON.stringify(body, null, 2);
   } catch { return text; }
@@ -112,11 +132,10 @@ export function withToolProcessMedia(
     remaining -= cost;
   }
   const omitted = media.length - kept.length;
-  const encode = (value: Record<string, unknown>) => {
-    const { aibert_process_media: _media, aibert_process_media_omitted: _omitted, ...body } = value;
-    return JSON.stringify({ ...body, aibert_process_media: kept,
-      ...(omitted ? { aibert_process_media_omitted: omitted } : {}) });
-  };
+  const encode = (value: Record<string, unknown>) => JSON.stringify({
+    ...withoutProcessMedia(value), aibert_process_media: kept,
+    ...(omitted ? { aibert_process_media_omitted: omitted } : {}),
+  });
   const encoded = encode(payload);
   // Remote history has an 8KB byte budget. Truncate prose, never cut JSON or a URL.
   if (bytes.encode(encoded).length <= 8192) return encoded;

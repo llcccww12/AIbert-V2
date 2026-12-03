@@ -74,7 +74,7 @@ export function extractDisplayParam(
     case 'task':
       return descriptor.description ? { text: descriptor.description } : null;
     case 'mcp': {
-      const branded = ALBERT_DESKTOP_BRAND && descriptor.server === 'cindy';
+      const branded = ALBERT_DESKTOP_BRAND && (descriptor.server === 'aibert' || descriptor.server === 'cindy');
       const text = `${branded ? BRAND_NAME : descriptor.serverLabel} · ${descriptor.toolLabel}`;
       const title = branded ? text : descriptor.toolName;
       return {
@@ -118,7 +118,8 @@ export function extractDisplayParam(
       return null;
     }
     case 'generic':
-      if (ALBERT_DESKTOP_BRAND && descriptor.toolName === 'aibert_mcp_list_tools') {
+      if (ALBERT_DESKTOP_BRAND &&
+          (descriptor.toolName === 'aibert_mcp_list_tools' || descriptor.toolName === 'cindy_mcp_list_tools')) {
         return { text: 'MCP · list tools' };
       }
       return { text: descriptor.toolName };

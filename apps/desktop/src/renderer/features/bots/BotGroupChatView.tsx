@@ -1,4 +1,5 @@
 import { canStopBotGroupSpeaker } from '@aibert/maker-shared/botGroupChat';
+import { botGroupMentionLabels } from '@aibert/maker-shared/botGroupMentions';
 import { hasActionableGroupThreads, interleaveBotGroupWork, type BotGroupThreadFilter } from '@aibert/maker-shared/botGroupPresentation';
 import { copyChatSelection } from '@/components/chat/chatSelectionClipboard';
 import { usePluginUiMessageCandidates } from '@/plugin-runtime/PluginUiContributions';
@@ -748,7 +749,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
   const allLabel = t('bots.groupChat.mention.all');
   const allBotsLabel = t('bots.groupChat.mention.allBots');
   const mentionLabels = useMemo(
-    () => [allLabel, allBotsLabel, ...BOT_GROUP_BOT_BROADCAST_LABELS, ...members.flatMap((member) => [member.name, botGroupMemberDisplayName(member), member.nickname || member.displayName || member.name])],
+    () => [allLabel, allBotsLabel, ...BOT_GROUP_BOT_BROADCAST_LABELS, ...members.flatMap(member => [...botGroupMentionLabels(member), botGroupMemberDisplayName(member)])],
     [allLabel, allBotsLabel, members],
   );
 

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { botGroupMentionLabels } from '@aibert/maker-shared/botGroupMentions';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import type { BotGroupMemberView, BotGroupMention } from '../../../shared/botGroupChat';
 import { BotAvatar } from './BotAvatar';
@@ -31,7 +32,7 @@ export function botGroupMentionMember(label: string, members: readonly BotGroupM
   if ((mentions.allBots || fallback) && botBroadcast) return undefined;
   const mentioned = new Set(mentions.botIds);
   const matches = members.filter((member) => (fallback || mentioned.has(member.botId))
-    && [member.name, botGroupMemberDisplayName(member), member.nickname || member.displayName || member.name]
+    && [...botGroupMentionLabels(member), botGroupMemberDisplayName(member)]
       .some((candidate) => candidate?.trim() === name));
   return matches.length === 1 ? matches[0] : undefined;
 }

@@ -2455,7 +2455,8 @@ describe('Chat Server result delivery and refresh', () => {
 
   // bot-group-chat.md §4.0: teammates ask each other with @. The turn lists who is in the group
   // (owner and, where known, description); the reply's @ names go out as the completion's mentions.
-  it.each([[true, 'Cindy'], [true, 'Luna'], [false, 'Cindy']] as const)('returns a result to its named requester (mentions: %s, requester: %s)', async (supported, requesterName) => {
+  it.each([[true, 'Cindy', 'Cindy'], [true, 'Luna', 'Cindy'], [true, 'Luna', 'AIbert'], [false, 'Cindy', 'AIbert']] as const)(
+    'returns a result to its named requester (mentions: %s, requester: %s, group assistant label: %s)', async (supported, requesterName, assistantLabel) => {
     const luna = '20000000-0000-4000-8000-000000000002';
     // Incident 2026-11-13 (integration): a companion that shares only the short name of the
     // group's own Cindy must not be woken by 「@Cindy」; one @ names one identity.
@@ -2488,7 +2489,7 @@ describe('Chat Server result delivery and refresh', () => {
     expect(data.participants.rows).toContainEqual(['Bot (Owner)', 'bot', 'Owner', 'Writes the code', true]);
     expect(data.participants.rows).toContainEqual(['Luna (Owner)', 'bot', 'Owner']);
     expect(data.currentRequest.replyToMention).toBe(supported ? `@${requesterName} (Owner)` : undefined);
-    await service.settleLaneTurn({ ...terminal, resultText: `${data.currentRequest.replyToMention ?? ''} review done. @Bot is done. @Cindy, anything to add?` });
+    await service.settleLaneTurn({ ...terminal, resultText: `${data.currentRequest.replyToMention ?? ''} review done. @Bot is done. @${assistantLabel}, anything to add?` });
     if (supported) expect(deliveries()[0][2].mentions).toEqual([requesterId, groupCindy]);
     else expect(deliveries()[0][2]).not.toHaveProperty('mentions');
   });
@@ -2932,7 +2933,7 @@ describe('Chat Server result delivery and refresh', () => {
         expect(fixture.download.mock.calls).toEqual([2, 1].map(n => [roomId, file(n).mediaId]));
         expect(dispatched()[0]!.attachments).toEqual([downloaded(1)]);
         expect(notices()[0]?.[2].content[0].data).toEqual({ code: 'ATTACHMENTS_DOWNLOAD_FAILED' });
-        expect(dispatched()[0]!.message).toContain(t('bots.groupChat.notice.capability.ATTACHMENTS_DOWNLOAD_FAILED').replaceAll('{{name}}', 'Cindy'));
+        expect(dispatched()[0]!.message).toContain(t('bots.groupChat.notice.capability.ATTACHMENTS_DOWNLOAD_FAILED').replaceAll('{{name}}', 'AIbert'));
         expect(notices()).toHaveLength(1);
       });
 
@@ -2963,7 +2964,7 @@ describe('Chat Server result delivery and refresh', () => {
         expect(input.attachments).toEqual(expected);
         expect(fixture.download).toHaveBeenCalledTimes(expected.length);
         expect(notices()).toHaveLength(count === 1 ? 0 : 1);
-        if (count === 20) expect(input.message).toContain(t('bots.groupChat.notice.capability.ATTACHMENTS_LIMIT_REACHED').replaceAll('{{name}}', 'Cindy'));
+        if (count === 20) expect(input.message).toContain(t('bots.groupChat.notice.capability.ATTACHMENTS_LIMIT_REACHED').replaceAll('{{name}}', 'AIbert'));
       });
 
       it.each(['deleted', 'forbidden', 'missing', 'gone', 'other-thread', 'future'] as const)('does not deliver an unavailable quoted original: %s', async state => {
@@ -2996,7 +2997,7 @@ describe('Chat Server result delivery and refresh', () => {
         expect(input?.attachments).toEqual([downloaded(2)]);
         expect(verifiedOwnerRequestText(input.autoReviewUserText)).toContain('@Cindy read the lessons');
         expect(notices()).toHaveLength(failure === 'text-only' ? 0 : 1);
-        if (failure !== 'text-only') expect(input.message).toContain(t('bots.groupChat.notice.capability.ATTACHMENTS_DOWNLOAD_FAILED').replaceAll('{{name}}', 'Cindy'));
+        if (failure !== 'text-only') expect(input.message).toContain(t('bots.groupChat.notice.capability.ATTACHMENTS_DOWNLOAD_FAILED').replaceAll('{{name}}', 'AIbert'));
         expect(fixture.handle.mock.calls.filter(([route]) => route === `/conversations/${roomId}/messages/${message(1, peerId, '').id}`)).toHaveLength(1);
       });
 
@@ -3135,7 +3136,7 @@ describe('Chat Server result delivery and refresh', () => {
       await ask(5, '@Cindy please fix it');
       expect(fixture.requests.some(r => r.url.endsWith('/v1/executions/claim') && r.actor === cindyId)).toBe(true);
       expect(fixture.urls.some(url => url.includes('/mask/'))).toBe(false);
-      expect(deps.ensureGroupAssistantSession).toHaveBeenCalledExactlyOnceWith({ title: 'Group chat·Cindy · Room', projectDir: null });
+      expect(deps.ensureGroupAssistantSession).toHaveBeenCalledExactlyOnceWith({ title: 'Group chat·AIbert · Room', projectDir: null });
       const [input] = dispatched();
       expect(input).toMatchObject({ groupAssistantTask: true, targetSessionId: 'group-task-1', resumeWithStoredPermissionMode: true,
         message: `@Cindy please fix it\n\n${t('bots.groupChat.assistant.groupRecent')}\nAnn：The build is red again`,
@@ -3223,10 +3224,10 @@ describe('Chat Server result delivery and refresh', () => {
       const b = await send(6, 'Work B', rootB.id);
       const main = await send(7, 'Work main', null);
       expect(new Set([a.targetSessionId, b.targetSessionId, main.targetSessionId]).size).toBe(3);
-      expect(deps.refineTopicTitle).toHaveBeenCalledWith(a.targetSessionId, 'Group chat·Cindy · Work A',
-        { channel: 'Group chat', participant: 'Cindy', text: 'Topic A' });
-      expect(deps.refineTopicTitle).toHaveBeenCalledWith(b.targetSessionId, 'Group chat·Cindy · Work B',
-        { channel: 'Group chat', participant: 'Cindy', text: 'Topic B' });
+      expect(deps.refineTopicTitle).toHaveBeenCalledWith(a.targetSessionId, 'Group chat·AIbert · Work A',
+        { channel: 'Group chat', participant: 'AIbert', text: 'Topic A' });
+      expect(deps.refineTopicTitle).toHaveBeenCalledWith(b.targetSessionId, 'Group chat·AIbert · Work B',
+        { channel: 'Group chat', participant: 'AIbert', text: 'Topic B' });
       expect(main.targetSessionId).toBe('legacy-main');
       expect(a.message).toContain('A background');
       expect(a.message).not.toContain('Topic B');
@@ -3281,18 +3282,18 @@ describe('Chat Server result delivery and refresh', () => {
       deps.validateProjectDir = vi.fn(async (dir: string) => ({ ok: true as const, dir }));
       history.push(message(2, peerId, 'Old news'));
       await ask(3, 'first');
-      expect(deps.ensureGroupAssistantSession).toHaveBeenLastCalledWith({ title: 'Group chat·Cindy · Room', projectDir: '/projects/cindy' });
+      expect(deps.ensureGroupAssistantSession).toHaveBeenLastCalledWith({ title: 'Group chat·AIbert · Room', projectDir: '/projects/cindy' });
       await service.settleLaneTurn({ ...terminal, sessionId: 'group-task-1', activeInputClientId: dispatched()[0]!.clientId, resultText: 'Done' });
       history.push(message(4, cindyId, 'Done', { content: [{ type: 'text', text: 'Done' }, { type: 'card', namespace: 'cindy.work-record', schemaRevision: 1, fallback: '',
         data: { groupId: roomId, executionId: request(3).id, sessionId: 'group-task-1', clientId: dispatched()[0]!.clientId } }] }));
       history.push(message(6, peerId, 'New news'));
       await ask(7, 'second');
-      expect(deps.ensureGroupAssistantSession).toHaveBeenLastCalledWith({ sessionId: 'group-task-1', title: 'Group chat·Cindy · Room', projectDir: '/projects/cindy' });
+      expect(deps.ensureGroupAssistantSession).toHaveBeenLastCalledWith({ sessionId: 'group-task-1', title: 'Group chat·AIbert · Room', projectDir: '/projects/cindy' });
       expect(dispatched()[1]).toMatchObject({ targetSessionId: 'group-task-1', message: `second\n\n${t('bots.groupChat.assistant.groupNew')}\nAnn：New news` });
       await service.settleLaneTurn({ ...terminal, sessionId: 'group-task-1', activeInputClientId: dispatched()[1]!.clientId, resultText: 'Done' });
       workspaceSettings.set(roomId, { projectDir: '/projects/chosen', plans: {} });
       await ask(8, 'third');
-      expect(deps.ensureGroupAssistantSession).toHaveBeenLastCalledWith({ title: 'Group chat·Cindy · Room', projectDir: '/projects/chosen' });
+      expect(deps.ensureGroupAssistantSession).toHaveBeenLastCalledWith({ title: 'Group chat·AIbert · Room', projectDir: '/projects/chosen' });
       expect(dispatched()[2]).toMatchObject({ targetSessionId: 'group-task-2' });
       expect(assistantStore.value[roomId]).toMatchObject({ sessionId: 'group-task-2', projectDir: '/projects/chosen', deliveredSeq: { main: '8' } });
     });
@@ -3302,7 +3303,7 @@ describe('Chat Server result delivery and refresh', () => {
       deps.findProjectDirsForRepo = vi.fn(async () => []);
       deps.executorProject = vi.fn(async () => '/buddy/cindy');
       await ask(5, 'Where are the docs?');
-      expect(deps.ensureGroupAssistantSession).toHaveBeenLastCalledWith({ title: 'Group chat·Cindy · Room', projectDir: '/buddy/cindy' });
+      expect(deps.ensureGroupAssistantSession).toHaveBeenLastCalledWith({ title: 'Group chat·AIbert · Room', projectDir: '/buddy/cindy' });
       expect(deps.executorProject).toHaveBeenCalledWith('cindy-default');
     });
 
@@ -3547,7 +3548,7 @@ describe('Chat Server result delivery and refresh', () => {
       await vi.advanceTimersByTimeAsync(0);
       const card = fixture.handle.mock.calls.find(([route, method, body]) => route === `/conversations/${roomId}/messages` && method === 'POST'
         && body?.content?.[0]?.namespace === 'cindy.task');
-      expect(card?.[2].content[0].data).toMatchObject({ taskId: 'task-9', title: 'Fix CI', requesterName: 'Chris', botName: 'Cindy' });
+      expect(card?.[2].content[0].data).toMatchObject({ taskId: 'task-9', title: 'Fix CI', requesterName: 'Chris', botName: 'AIbert' });
       expect(fixture.requests.filter(r => r.url.endsWith(`/conversations/${roomId}/messages`)).every(r => r.actor === cindyId)).toBe(true);
     });
 
@@ -3573,7 +3574,7 @@ describe('Chat Server result delivery and refresh', () => {
       });
       const result = await service.getGroup(roomId);
       if (!result.ok) throw new Error(result.errorCode);
-      expect(result.group.messages.map(m => m.authorName)).toEqual(['Cindy', 'Cindy', 'Cindy', 'Ann']);
+      expect(result.group.messages.map(m => m.authorName)).toEqual(['AIbert', 'AIbert', 'AIbert', 'Ann']);
       expect(result.group.messages[1].liveTask?.openable).toBe(true);
       expect(result.group.messages[2].liveTask?.openable).toBeUndefined();
       expect(result.group.messages[3].maskAttribution).toEqual(attribution);
@@ -3735,7 +3736,7 @@ describe('Chat Server result delivery and refresh', () => {
       const result = await service.getGroup(roomId);
       if (!result.ok) throw new Error(result.errorCode);
       expect(result.group).toMatchObject({ supportsGroupAssistant: true, assistantEnabled: true, organizerBotId: null });
-      expect(result.group.members.find(m => m.actorId === cindyId)).toMatchObject({ assistant: true, name: 'Cindy', avatar: 'cindy://avatar/preset/cindy', isOwned: false });
+      expect(result.group.members.find(m => m.actorId === cindyId)).toMatchObject({ assistant: true, name: 'AIbert', avatar: 'cindy://avatar/preset/cindy', isOwned: false });
       expect(result.group.round.speakers).toEqual(expect.arrayContaining([
         expect.objectContaining({ requesterName: 'Chris', isSelfRequested: true }),
         expect.objectContaining({ requesterName: 'Ann', isSelfRequested: false }),

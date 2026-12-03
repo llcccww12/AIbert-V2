@@ -49,7 +49,7 @@ describe('generated icon renditions', () => {
     for (const file of [
       'packages/maker-shared/src/appIcons.generated.ts',
       'apps/mobile/src/settings/appIconPreviews.generated.ts',
-      'apps/mobile/assets/icon.png',
+      'apps/mobile/assets/albert-app-icon.png',
     ]) {
       fs.mkdirSync(path.dirname(path.join(temp, file)), { recursive: true });
       fs.copyFileSync(path.join(repoRoot, file), path.join(temp, file));

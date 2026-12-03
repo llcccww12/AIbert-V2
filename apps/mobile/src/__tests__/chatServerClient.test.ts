@@ -218,9 +218,11 @@ describe('direct group plans', () => {
       { ...human, id: id(13), kind: 'bot', name: 'Cindy', ownerActorId: '', assistant: true, groupAvatar: 'https://images.example.invalid/a.png' },
       { ...human, id: id(14), kind: 'bot', name: 'Cindy', avatar: 'https://images.example.invalid/b.png' },
     ] }, messages: [], before: null }, id(10)).members;
-    expect(members.filter(member => member.assistant).map(member => [member.avatar, member.avatarUrl]))
-      .toEqual([['cindy://avatar/preset/cindy', null], ['cindy://avatar/preset/cindy', null]]);
-    expect(members.find(member => member.botId === id(14))).toMatchObject({ avatar: '', avatarUrl: 'https://images.example.invalid/b.png' });
+    expect(members.filter(member => member.assistant)).toMatchObject([
+      { name: 'AIbert', displayName: 'AIbert', avatar: 'cindy://avatar/preset/cindy', avatarUrl: null },
+      { name: 'AIbert', displayName: 'AIbert', avatar: 'cindy://avatar/preset/cindy', avatarUrl: null },
+    ]);
+    expect(members.find(member => member.botId === id(14))).toMatchObject({ name: 'Cindy (Other member)', avatar: '', avatarUrl: 'https://images.example.invalid/b.png' });
   });
 
   it('projects the exact queued attempt and sends it with the displayed revision', async () => {

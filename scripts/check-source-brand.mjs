@@ -29,7 +29,7 @@ const fixtures = /(?:^|\/)(?:__tests__|__fixtures__|fixtures|testdata|__snapshot
 const upstreamReference = /makecindy\/cindy|(?:https?|wss?):\/\/[^\s"'<>]*\bcindy\.(?:app|cn|com\.cn)\b|@askmycindy/i;
 const compatibility = /(?:LEGACY|legacy|compatib|migrat|fallback|旧版|兼容|迁移|历史|原始)|(?:^|[^\w])(?:\.cindy\b|cindy[-\w]*:\/\/|x-cindy-|com\.cindy\.|application\/x-xd-cindy)/i;
 const currentGuide = /^(?:README(?:\.[\w-]+)?\.md$|AGENTS\.md$|docs\/(?:README\.md$|dev-rules\/|design-rules\/|product-rules\/|faq\.|feishu-store-guide\.|offline-buddy-setup\.))/i;
-const localeFile = /\/(?:i18n\/)?locales\/[^/]+\/(?:common|translation)\.json$/i;
+const localeFile = /^apps\/mobile\/src\/i18n\/locales\/[^/]+\/[^/]+\.json$|\/locales\/[^/]+\/(?:common|translation)\.json$/i;
 const markdownFile = /\.(?:md|mdx|markdown)$/i;
 
 function git(cwd, args) {
@@ -61,7 +61,9 @@ function rulesForLine(file, line, visibleMarkdown, role) {
   if (visibleMarkdown !== null && currentGuide.test(file) && oldWord.test(visibleMarkdown)
     && role === 'other-source-reference') rules.push('old-brand-in-current-guide');
   if (localeFile.test(file) && role === 'other-source-reference'
-    && oldWord.test(line.replace(/^\s*"[^"]+"\s*:/, ''))) rules.push('old-brand-in-locale-value');
+    && oldWord.test(line.replace(/^\s*"[^"]+"\s*:/, '').replace(/\\[nrt]/g, ' '))) {
+    rules.push('old-brand-in-locale-value');
+  }
   if (oldCommand.test(line) && !compatibility.test(line)) rules.push('old-command-in-usage');
   if (/^prototypes\/.*\.html$/i.test(file) && oldWord.test(line)) rules.push('old-product-in-prototype');
   const deliveryConfig = /(?:^|\/)deploy\/|^config\/endpoint[.\w-]*\.json(?:\.example)?$/i.test(file);

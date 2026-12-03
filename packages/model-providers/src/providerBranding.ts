@@ -35,7 +35,7 @@ const connectionBrandCatalog = {
   longcat: ['mark-longcat', 'LongCat'],
   antgroup: ['mark-antgroup', 'Ant Group'],
   'iflytek-maas': ['mark-iflytek-maas', 'iFLYTEK Spark'],
-  cindy: ['mark-cindy', 'Cindy AI'],
+  cindy: ['mark-cindy', 'AIbert AI'],
   xd: ['mark-xd', 'XD'],
   githubcopilot: ['mark-githubcopilot', 'GitHub Copilot'],
   huggingface: ['mark-huggingface', 'Hugging Face'],

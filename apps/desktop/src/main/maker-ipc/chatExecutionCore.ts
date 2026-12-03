@@ -674,7 +674,7 @@ export function createChatExecutionCore(ports: ChatExecutionCorePorts) {
     const bots = snapshot.members.filter(member => member.kind === 'bot' && member.state === 'joined');
     if (!bots.some(member => member.id !== speakerId)) return undefined;
     return bots.map(member => ({ botId: member.id, name: memberName(member, snapshot.members),
-      displayName: member.displayName, nickname: member.nickname }));
+      assistant: isAssistant(member), displayName: member.displayName, nickname: member.nickname }));
   }
 
   /** Only inputs actually handed to this speaker can identify what their public reply answers. */

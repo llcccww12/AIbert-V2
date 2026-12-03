@@ -6,6 +6,7 @@ export * from './botGroupProcess.js';
  */
 import type { BotGroupQuoteInput, BotGroupQuoteView } from './botGroupQuote';
 import type { BotGroupLiveTaskView, BotGroupTaskCardView } from './botGroupTask';
+import { BRAND_NAME } from './branding.js';
 import { isOwnBotGroupSpeaker, isOwnBotGroupWork } from './teammateStatus.js';
 
 export * from './botGroupQuote';
@@ -1224,8 +1225,8 @@ export const BOT_GROUP_CLIENT_ID = {
     `${BOT_GROUP_CLIENT_ID_PREFIX}${groupId}:plan:${planId}:${position}:${turnId}`,
 } as const;
 
-/** The group's own AIbert is called AIbert in every language, with Cindy's own artwork. */
-export const BOT_GROUP_ASSISTANT_NAME = 'Cindy';
+/** The group's built-in assistant uses the product display name in every language. */
+export const BOT_GROUP_ASSISTANT_NAME = BRAND_NAME;
 export const BOT_GROUP_ASSISTANT_AVATAR = 'cindy://avatar/preset/cindy';
 /**
  * A request to the group's Cindy, delivered as an ordinary visible message into this computer's

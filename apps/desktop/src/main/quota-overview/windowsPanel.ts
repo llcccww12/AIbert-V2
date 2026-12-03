@@ -1,4 +1,5 @@
 import { app, ipcMain, screen, type BrowserWindow, type IpcMainEvent, type Rectangle } from 'electron';
+import { BRAND_NAME } from '@aibert/maker-shared/branding';
 import { TRAY_EVENT, TRAY_VIEW } from '../../shared/quotaTray.js';
 import type { MenubarView } from '../../shared/menubarQuota.js';
 import { focusMainWindow } from '../deepLink.js';
@@ -38,7 +39,7 @@ export class WindowsQuotaPanel {
   private readonly controller = new ResourceUsageWindowController({
     createWindow: () => this.createWindow(),
     isOpenSender: sender => sender === this.owner()?.webContents,
-    resolveNativeTitle: () => 'Cindy',
+    resolveNativeTitle: () => BRAND_NAME,
     onBeforeShow: win => this.position(win),
     showWindow: win => withoutWindowAnimation(() => {
       if (this.preview) {
@@ -210,7 +211,7 @@ export class WindowsQuotaPanel {
 
   private createWindow(): BrowserWindow {
     const win = createResourceUsageWindow(undefined, {
-      title: 'Cindy', preload: 'quotaTrayPreload.js', query: 'quotaTray', hash: '/quota-tray',
+      title: BRAND_NAME, preload: 'quotaTrayPreload.js', query: 'quotaTray', hash: '/quota-tray',
       width: 360, height: 516, minWidth: 1, minHeight: 1, transparent: true, register: () => {},
     });
     this.window = win;

@@ -759,7 +759,7 @@ describe('mobileHome', () => {
 
     expect(home.emptyKind).toBe('noDevice');
     expect(home.emptyNoDevice).toEqual({ reason: 'firstRun', devices: [] });
-    expect(home.emptyTitle).toBe('连接你电脑上的 Cindy');
+    expect(home.emptyTitle).toBe('连接你电脑上的 AIbert');
     expect(home.emptyCopy).toContain('远程访问');
     expect(home.emptyCopy).toContain('运行在你的电脑上');
   });
@@ -784,7 +784,7 @@ describe('mobileHome', () => {
       ...patch,
     });
 
-    // 全部离线 → offline 引导(打开电脑上的 Cindy)。
+    // 全部离线 → offline 引导(打开电脑上的 AIbert)。
     const offline = buildMobileHomePresentation({
       devices: [device('mac-a', 'offline', { statusDetail: '3 小时前在线' })],
       sessions: [],
@@ -793,7 +793,7 @@ describe('mobileHome', () => {
       reason: 'offline',
       devices: [{ deviceId: 'mac-a', name: 'mac-a', statusDetail: '3 小时前在线' }],
     });
-    expect(offline.emptyTitle).toBe('打开电脑上的 Cindy');
+    expect(offline.emptyTitle).toBe('打开电脑上的 AIbert');
 
     // 在线但没开远程控制 → 精确到开关的一步引导,copy 指名设备。
     const remoteDisabled = buildMobileHomePresentation({

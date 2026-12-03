@@ -1,4 +1,5 @@
 import { getSessionListActivityAt } from './sessionActivity.js';
+import { BRAND_NAME } from './branding.js';
 import {
   compareSessionListStrings,
   groupAutomationListItems,
@@ -779,7 +780,7 @@ function classifyNoDevice(devices: readonly MobileHomeDeviceLike[]): MobileHomeN
   const remoteDisabled = byReason('remote_disabled');
   if (remoteDisabled.length > 0) return { reason: 'remoteDisabled', devices: remoteDisabled };
   if (devices.length > 0) {
-    // 剩余不可用设备统一按 offline 引导(含 unknown 等边缘态,「去电脑上打开 Cindy」总是对的下一步)。
+    // 剩余不可用设备统一按 offline 引导(含 unknown 等边缘态)。
     return {
       reason: 'offline',
       devices: devices.map((device) => ({
@@ -814,13 +815,13 @@ function noDeviceEmptyText(context: MobileHomeNoDeviceContext): { title: string;
       };
     case 'offline':
       return {
-        title: '打开电脑上的 Cindy',
-        copy: '连接过的电脑现在都不在线。在电脑上打开 AIbert 并保持登录，手机会自动连上。',
+        title: `打开电脑上的 ${BRAND_NAME}`,
+        copy: `连接过的电脑现在都不在线。在电脑上打开 ${BRAND_NAME} 并保持登录，手机会自动连上。`,
       };
     default:
       return {
-        title: '连接你电脑上的 Cindy',
-        copy: '目前 AIbert 都运行在你的电脑上，手机版通过远程访问来让你使用电脑上的 Agent。',
+        title: `连接你电脑上的 ${BRAND_NAME}`,
+        copy: `目前 ${BRAND_NAME} 都运行在你的电脑上，手机版通过远程访问来让你使用电脑上的 Agent。`,
       };
   }
 }

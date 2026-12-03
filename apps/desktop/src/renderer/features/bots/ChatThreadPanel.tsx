@@ -1,4 +1,5 @@
 import { canStopBotGroupSpeaker } from '@aibert/maker-shared/botGroupChat';
+import { botGroupMentionLabels } from '@aibert/maker-shared/botGroupMentions';
 import { interleaveBotGroupWork } from '@aibert/maker-shared/botGroupPresentation';
 import { BotGroupProgressStrip, BotGroupSpeakerInteraction, type BotGroupLiveSpeaker } from './BotGroupLiveStatus';
 import { copyChatSelection } from '@/components/chat/chatSelectionClipboard';
@@ -545,7 +546,7 @@ export function ChatThreadPanel({ group, rootId, speakers = [], onStop, stopping
 
   const members = group.members;
   const mentionLabels = useMemo(
-    () => [t('bots.groupChat.mention.all'), t('bots.groupChat.mention.allBots'), ...BOT_GROUP_BOT_BROADCAST_LABELS, ...members.flatMap((member) => [member.name, botGroupMemberDisplayName(member), member.nickname || member.displayName || member.name])],
+    () => [t('bots.groupChat.mention.all'), t('bots.groupChat.mention.allBots'), ...BOT_GROUP_BOT_BROADCAST_LABELS, ...members.flatMap(member => [...botGroupMentionLabels(member), botGroupMemberDisplayName(member)])],
     [members, t],
   );
   const memberById = useMemo(() => new Map(members.map((member) => [member.botId, member])), [members]);

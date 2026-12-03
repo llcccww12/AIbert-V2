@@ -17,9 +17,19 @@ export function botGroupMentionAudience(mentions: BotGroupMention): 'humans' | '
 export interface BotGroupMentionMember {
   botId: string;
   name: string;
+  assistant?: boolean;
   /** Chat Server's undecorated name, so an existing @name still resolves. */
   displayName?: string;
   nickname?: string | null;
+}
+
+const LEGACY_ASSISTANT_LABEL = 'Cindy';
+
+/** Labels used for typed mentions and historical messages. */
+export function botGroupMentionLabels(member: BotGroupMentionMember): string[] {
+  const labels = [member.name, member.nickname || member.displayName || member.name];
+  if (member.assistant) labels.push(LEGACY_ASSISTANT_LABEL);
+  return labels;
 }
 
 /** An explicitly picked mention; `label` is the text after `@`. */
@@ -96,11 +106,13 @@ function buildLabelEntries(
   }
   for (const member of members) {
     const name = member.name.trim();
-    for (const raw of [member.name, member.nickname || member.displayName || '']) {
+    for (const raw of botGroupMentionLabels(member)) {
       const label = raw.trim();
       if (!label || byLabel.get(label)?.all || byLabel.get(label)?.allBots) continue;
       const entry = byLabel.get(label) ?? { label, all: false, botIds: [], aliasIds: [] };
-      const owners = label === name ? entry.botIds : entry.aliasIds;
+      // Old drafts and replies still use the assistant's former full label.
+      const fullName = label === name || (member.assistant && label === LEGACY_ASSISTANT_LABEL);
+      const owners = fullName ? entry.botIds : entry.aliasIds;
       if (!owners.includes(member.botId)) owners.push(member.botId);
       byLabel.set(label, entry);
     }

@@ -2,6 +2,13 @@
 
 客户使用 AIbert 文档、构建入口和命令。私有服务地址由各自部署提供。已有插件、历史数据和设备连接仍由相应的兼容读取逻辑处理。
 
+## 展示名和品牌资源
+
+- 桌面和手机的产品展示名来自[共享品牌常量](../packages/maker-shared/src/branding.ts)。语言包在产品文案中使用 `{{appName}}`，系统启动提示和原生窗口标题在宿主侧读取品牌名。
+- 群聊按成员身份显示内置 AIbert，沿用已有成员 ID、消息内容和头像标识。旧称的群助手点名仍能识别，用户创建的伙伴保留自己的名称。
+- 手机的默认图标和设置预览使用同一份 [AIbert 图标](../apps/mobile/assets/albert-app-icon.png)。预览按[应用图标生成流程](../packages/maker-shared/app-icons/README.md)更新。
+- Web 管理端使用 AIbert 默认品牌，部署管理员仍可在后台设置 Logo 和名称。参见[企业平台说明](../aibert-platform/README.md#品牌与发布)。
+
 ## 私有部署
 
 - 桌面客户端在登录时选择私有服务器。独立 Host 使用 `aibert-host` 和 `aibert-host-login`，通过 `AIBERT_HOST_ENDPOINT_DIR` 指定部署方维护的端点目录。仓内区域清单默认关闭可选端点。详情见[客户端端点清单](../config/README.md)。
@@ -20,7 +27,7 @@ mkdir -p artifacts
 node scripts/check-source-brand.mjs --json > artifacts/source-brand-audit.json
 ```
 
-JSON 报告列出旧名命中的文件与行号。扫描会检查维护中的 Markdown 文档，包括链接地址、行内代码和围栏代码块中的旧服务端仓库及启动配置。企业群的操作入口为[本仓的私有部署联调](dev-rules/chat-server-local-test.md#两个隔离账号联调)。保留依据以本清单为准。扫描范围是工作树中的源码，Git 历史和已忽略的本地环境或构建产物有各自的交付范围。
+JSON 报告列出旧名命中的文件与行号。扫描覆盖桌面和手机语言包，也检查维护中的 Markdown 文档，包括链接地址、行内代码和围栏代码块中的旧服务端仓库及启动配置。企业群的操作入口为[本仓的私有部署联调](dev-rules/chat-server-local-test.md#两个隔离账号联调)。保留依据以本清单为准。扫描范围是工作树中的源码，Git 历史和已忽略的本地环境或构建产物有各自的交付范围。
 
 ## 兼容标识
 

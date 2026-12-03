@@ -145,7 +145,8 @@ test('Node history provider reads the current owner database and refuses a stale
   const service = createHostToolService({ profileDir: '/fixture', ownerId: 'owner', current: () => ownerCurrent,
     owner: () => ({ dataOwnerId: 'owner', ownerGeneration: 1 }), getGhost: () => ghost,
     getSession: () => undefined, manager: {}, confirmations, t: key => key });
-  const call = () => service.request('history', { type: 'host-tool-request', server: 'aibert_helper',
+  // 8a3842fa: legacy installed input must reach the same owner-bound history read.
+  const call = (server = 'aibert_helper') => service.request('history', { type: 'host-tool-request', server,
     tool: 'list_sessions', args: { limit: 10 } }, () => true);
   const body = result => JSON.parse(result.content.find(item => item.type === 'text').text);
   try {
@@ -153,6 +154,7 @@ test('Node history provider reads the current owner database and refuses a stale
     assert.equal(result.ok, true, JSON.stringify(result));
     assert.equal(result.sessions[0].id, 'existing-task');
     assert.equal(result.sessions[0].messageCount, 2);
+    assert.deepEqual(body(await call('cindy_helper')), result);
     afterRead = () => { ownerCurrent = false; };
     assert.equal(body(await call()).ok, false, 'an owner change during the read never returns the old account data');
     assert.equal(body(await call()).ok, false);
@@ -170,14 +172,18 @@ test('Node reports an unavailable scheduler as unsupported by the execution envi
   const service = createHostToolService({ profileDir: '/fixture', ownerId: 'owner', current: () => true,
     owner: () => ({ dataOwnerId: 'owner', ownerGeneration: 1 }), getGhost: () => ghost,
     getSession: () => undefined, manager: {}, confirmations, t: key => key });
-  const call = () => service.request('scheduler', { type: 'host-tool-request', server: 'aibert_scheduler',
+  const call = (server = 'aibert_scheduler') => service.request('scheduler', { type: 'host-tool-request', server,
     tool: 'schedule_list', args: {} }, () => true);
   const body = result => JSON.parse(result.content.find(item => item.type === 'text').text);
   try {
-    assert.deepEqual(body(await call()), { ok: false, errorCode: 'UNSUPPORTED_CAPABILITY',
-      message: 'This execution environment does not support the requested Host service.' });
+    // 8a3842fa: an old schedule_list request reaches the same runtime gate and
+    // preserves the installation check that the new-name fixture covered.
+    for (const server of ['aibert_scheduler', 'cindy_scheduler']) {
+      assert.deepEqual(body(await call(server)), { ok: false, errorCode: 'UNSUPPORTED_CAPABILITY',
+        message: 'This execution environment does not support the requested Host service.' });
+    }
     ghost.enabled = false;
-    assert.equal(body(await call()).errorCode, 'PERMISSION_DENIED');
+    assert.equal(body(await call('cindy_scheduler')).errorCode, 'PERMISSION_DENIED');
   } finally { service.close(); confirmations.close(); }
 });
 
@@ -205,8 +211,9 @@ test('Node plugins cannot create computer snapshots or execute, while Desktop pl
   const request = { type: 'host-tool-request', server: 'aibert_computer', tool: 'list_windows', args: {} };
   const body = value => JSON.parse(value.content.find(item => item.type === 'text').text);
   try {
-    for (let i = 0; i < 2; i++) {
-      const result = body(await service.request('computer', request, () => true));
+    // 8a3842fa: old and current names both reach the Node-specific refusal.
+    for (const server of ['aibert_computer', 'cindy_computer']) {
+      const result = body(await service.request('computer', { ...request, server }, () => true));
       assert.equal(result.errorCode, 'UNSUPPORTED_CAPABILITY');
       assert.match(result.message, /not connected/i);
     }

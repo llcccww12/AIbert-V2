@@ -1024,10 +1024,10 @@ owner、电子脑和安装批准代次。不新增权限组或批准记录，不
   并在票据库内重新解析核对，路径映射已变化时拒绝并要求重新确认。出票后真正读／写时仍须
   再次核对根与目标真身；保存文件必须排他创建且不跟随最终 symlink，不能让短命票据留下消费期
   TOCTOU。附件继续使用裁决前已读入的字节，不得在批准后重新跟随原始路径。
-- 对话文件交接：目标工具参数表把保留参数 `aibert_handoff_files` 声明为数组时，`ghost_call.attachments`
-  里的本地非媒体文件不进媒体仓，由 Host 存一份副本到 `owners/<账号>/ghost-handoff/<实例键>/`，
-  插件只收到 `handoff:<uuid>` 引用（`args.aibert_handoff_files`），未声明的工具行为不变。
-  该参数只由 Host 注入，模型或页面自带的同名值一律剥除。限额与配额（4 个／64 MiB／128 MiB；
+- 对话文件交接：目标工具参数表把 `aibert_handoff_files` 或旧版 `cindy_handoff_files` 声明为数组时，
+  `ghost_call.attachments` 里的本地非媒体文件由 Host 存一份副本到 `owners/<账号>/ghost-handoff/<实例键>/`。
+  Host 剥除模型或页面提供的值，并按工具声明的参数名注入 `handoff:<uuid>` 引用。
+  非数组的同名业务参数保留原值。限额与配额（4 个／64 MiB／128 MiB；
   每实例 512 MiB／200 个）在弹卡前判定；确认沿用附件两层策略（lane=`handoff`，不做目录会话
   记忆，自动放行不写人工授权），落盘的是裁决前读入的字节。副本只能经 `upload.handoff` 出网（按交出时的大小有界读取，文件被改长或改短即拒绝），
   或由本卡页面经签发的只读地址读取；插件不能读取字节或删除副本。副本连续 7 天未使用后由 Host 删除
@@ -1104,6 +1104,10 @@ UTF-8 字节计量；历史市场 release 入口 `validateStoredGhostManifest` �
 市场历史参数兼容独立于已装快照的 agent 声明兼容，不放宽新的能力声明。
 实现同步于协议正本与 Desktop 镜像；回归见协议包 `delivery.test.ts`、Desktop
 `ghost.test.ts` 与 `ghostLocalInstallIdentity.test.ts`（含安装、更新和 receipt 重载）。
+
+已装插件通过 Host 工具入口使用旧服务名时，只将 `cindy_helper`、`cindy_scheduler`、
+`cindy_browser`、`cindy_computer`、`cindy_ssh`、`cindy_docs` 归一化到对应的
+`aibert_*` 服务。权限检查、运行时调用和审计使用规范服务名，插件管理网关仍禁止通过此入口调用。
 
 **红线**：插件系统的任何改动，都不得让用户本地**已安装、已启用**的插件在 AIbert 升级
 后变得不可用，也不得要求用户重新安装、额外确认、重新配置凭证或重新落一次技能。

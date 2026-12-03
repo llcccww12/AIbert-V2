@@ -118,11 +118,14 @@ it('keeps native attachment calls within declared network hosts and finalizes th
 // #9987 regression, unit: the native producer's real bytes enter the existing
 // instance store/media deposit without Agent policy, a media birth query or grant.
 // Previously the real paste cache was rejected before reaching the provider.
-it.each(['disk-file', 'disk-image', 'cached-paste', 'bad-size', 'invalid-media', 'cancel', 'revoke', 'provider-error',
+// 8a3842fa, unit: the native attachment provider must inject the legacy
+// declared array and preserve the other name when it is a business field.
+it.each(['disk-file', 'legacy-file', 'disk-image', 'cached-paste', 'bad-size', 'invalid-media', 'cancel', 'revoke', 'provider-error',
   'cancel-media', 'revoke-media', 'provider-error-media'] as const)(
   'transfers native attachment bytes directly: %s', async mode => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'plugin-native-input-'));
   const handoff = new GhostHandoffStore({ root: () => path.join(root, 'handoff') });
+  const handoffKey = mode === 'legacy-file' ? 'cindy_handoff_files' : 'aibert_handoff_files';
   const media = mode !== 'invalid-media' && (mode === 'disk-image' || mode === 'cached-paste' || mode.endsWith('-media'));
   const bytes = media
     ? Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP1sAAAAASUVORK5CYII=', 'base64')
@@ -142,7 +145,8 @@ it.each(['disk-file', 'disk-image', 'cached-paste', 'bad-size', 'invalid-media',
       expect(args.attachments).toEqual([hash]);
       expect(args).not.toHaveProperty('aibert_handoff_files');
     } else {
-      const [file] = args.aibert_handoff_files as { ref: string; size: number }[];
+      const [file] = args[handoffKey] as { ref: string; size: number }[];
+      if (mode === 'legacy-file') expect(args.aibert_handoff_files).toBe('business');
       expect(file!.size).toBe(bytes.length);
       expect(await handoff.read('local__parse', file!.ref)).toMatchObject({ bytes });
       expect(await handoff.read('other__parse', file!.ref)).toBeNull();
@@ -154,7 +158,8 @@ it.each(['disk-file', 'disk-image', 'cached-paste', 'bad-size', 'invalid-media',
   try {
     await fs.writeFile(source, bytes);
     const pending = callPluginAttachmentProvider({ instance: 'local__parse', bytes, handoffDeclared: !media,
-      args: { attachments: ['declared-media'], aibert_handoff_files: ['forged'], attachment: {
+      handoffArgs: mode === 'legacy-file' ? [handoffKey] : undefined,
+      args: { attachments: ['declared-media'], ...(mode === 'legacy-file' ? { aibert_handoff_files: 'business' } : {}), [handoffKey]: ['forged'], attachment: {
         name: media ? 'clipboard.png' : 'picked.txt', size: bytes.length + (mode === 'bad-size' ? 1 : 0),
         mimeType: media || mode === 'invalid-media' ? 'image/png' : 'text/plain',
       } },
@@ -171,7 +176,7 @@ it.each(['disk-file', 'disk-image', 'cached-paste', 'bad-size', 'invalid-media',
     }
     else {
       expect(deposit).not.toHaveBeenCalled();
-      expect(await handoff.list('local__parse')).toHaveLength(mode === 'disk-file' ? 1 : 0);
+      expect(await handoff.list('local__parse')).toHaveLength(mode === 'disk-file' || mode === 'legacy-file' ? 1 : 0);
     }
   } finally { await fs.rm(root, { recursive: true, force: true }); }
 });

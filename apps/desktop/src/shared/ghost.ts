@@ -9937,6 +9937,9 @@ export const GHOST_FETCH_UPLOAD_FIELD_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** 宿主保留的工具参数名:声明即启用,值由宿主注入(模型或页面自带的值被剥除)。 */
 export const GHOST_HANDOFF_FILES_ARG = 'aibert_handoff_files';
+export const LEGACY_GHOST_HANDOFF_FILES_ARG = 'cindy_handoff_files';
+export const GHOST_HANDOFF_FILES_ARGS = [GHOST_HANDOFF_FILES_ARG, LEGACY_GHOST_HANDOFF_FILES_ARG] as const;
+export type GhostHandoffFilesArgName = typeof GHOST_HANDOFF_FILES_ARGS[number];
 /** 交接引用:`handoff:<uuid>`,只在交接给的那个插件实例里有效。 */
 export const GHOST_HANDOFF_REF_RE = /^handoff:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 /** 副本连续未使用多久后删除:每次使用(签发、页面读取、上传成功)从那一刻重新起算。 */
@@ -9957,12 +9960,18 @@ export const GHOST_HANDOFF_UNAVAILABLE = 'HANDOFF_UNAVAILABLE';
  * 工具参数表显式把保留参数声明为数组,才接收对话文件交接;同名但其它形态的
  * 存量业务参数保持原行为。
  */
-export function ghostToolDeclaresHandoff(tool: GhostToolDecl | undefined): boolean {
+export function declaredGhostHandoffArgs(tool: GhostToolDecl | undefined): GhostHandoffFilesArgName[] {
   const properties = tool?.parameters?.properties;
-  if (!properties || typeof properties !== 'object' || Array.isArray(properties) ||
-      !Object.prototype.hasOwnProperty.call(properties, GHOST_HANDOFF_FILES_ARG)) return false;
-  const schema = (properties as Record<string, unknown>)[GHOST_HANDOFF_FILES_ARG];
-  return Boolean(schema && typeof schema === 'object' && (schema as { type?: unknown }).type === 'array');
+  if (!properties || typeof properties !== 'object' || Array.isArray(properties)) return [];
+  return GHOST_HANDOFF_FILES_ARGS.filter(name => {
+    if (!Object.hasOwn(properties, name)) return false;
+    const schema = (properties as Record<string, unknown>)[name];
+    return !!schema && typeof schema === 'object' && (schema as { type?: unknown }).type === 'array';
+  });
+}
+
+export function ghostToolDeclaresHandoff(tool: GhostToolDecl | undefined): boolean {
+  return declaredGhostHandoffArgs(tool).length > 0;
 }
 
 /** 注入 args[GHOST_HANDOFF_FILES_ARG] 的单项,也是设置页列表的单项。 */
@@ -10658,9 +10667,13 @@ export type GhostToolCallResult =
  */
 export const GHOST_CALL_TOOL_NAMES: readonly string[] = [
   'mcp__aibert__ghost_call',
+  'mcp__aibert_ghosts__ghost_call',
+  'mcp__cindy__ghost_call',
   'mcp__cindy_ghosts__ghost_call',
   'mcp:aibert:ghost_call',
   'mcp:aibert_ghosts:ghost_call',
+  'mcp:cindy:ghost_call',
+  'mcp:cindy_ghosts:ghost_call',
 ];
 
 /** toolName 是否是 ghost_call(兼容新旧 server 名)。 */
@@ -10672,8 +10685,9 @@ export const STARTUP_GHOST_TOOL_PREFIX = 'ghost_start_';
 
 /** Named calls use the same result card protocol without the ghost_call input envelope. */
 export function isGhostStartupToolCallName(name: string): boolean {
-  return name.startsWith(`mcp__aibert__${STARTUP_GHOST_TOOL_PREFIX}`) ||
-    name.startsWith(`mcp:aibert:${STARTUP_GHOST_TOOL_PREFIX}`);
+  return ['aibert', 'aibert_ghosts', 'cindy', 'cindy_ghosts'].some(server =>
+    name.startsWith(`mcp__${server}__${STARTUP_GHOST_TOOL_PREFIX}`) ||
+    name.startsWith(`mcp:${server}:${STARTUP_GHOST_TOOL_PREFIX}`));
 }
 
 /** Plugin-to-host routine protocol; source identity always comes from the authenticated pipe. */

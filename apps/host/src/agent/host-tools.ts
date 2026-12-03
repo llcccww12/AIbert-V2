@@ -4,7 +4,7 @@ import { createLiziMcpProviders, type OrcaMcpDeps, type SchedulerMcpDeps, type T
 import type { Session } from '@aibert/maker-core';
 import type { DataOwnerPushStamp } from '../../../desktop/src/shared/dataOwnerPush.js';
 import type { InstalledGhost } from '../../../desktop/src/shared/ghost.js';
-import { handlePluginHostToolRequest } from '../../../desktop/src/main/plugin-runtime/hostToolSlot.js';
+import { canonicalPluginHostToolServer, handlePluginHostToolRequest } from '../../../desktop/src/main/plugin-runtime/hostToolSlot.js';
 import { createProviderHostToolRuntime, authorizePluginHostToolCall, getPluginHostToolCaller } from '../../../desktop/src/main/mcp-integrations/hostToolCaller.js';
 import { createTaskToolCallAuthorizer } from '../../../desktop/src/main/maker-ipc/taskToolCallAuthorizer.js';
 import { createDesktopTaskActionAuthorizer } from '../../../desktop/src/main/maker-ipc/taskActionHost.js';
@@ -232,7 +232,8 @@ export function createHostToolService(options: Options) {
         owner: options.owner, getGhost: options.getGhost,
         createRuntime: (server, caller) => supportsPluginServer(server) ? createProviderHostToolRuntime(providers, server, caller) : null,
         unavailableRuntimeError: { errorCode: 'UNSUPPORTED_CAPABILITY',
-          message: payload && typeof payload === 'object' && 'server' in payload && payload.server === 'aibert_computer'
+          message: payload && typeof payload === 'object' && 'server' in payload && typeof payload.server === 'string' &&
+            canonicalPluginHostToolServer(payload.server) === 'aibert_computer'
             ? 'Computer control is not connected to this Node plugin runtime.'
             : 'This execution environment does not support the requested Host service.' },
       });

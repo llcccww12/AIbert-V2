@@ -1,4 +1,4 @@
-import { GHOST_HANDOFF_MAX_BYTES_PER_FILE, GHOST_HANDOFF_MAX_FILES } from '../../shared/ghost.js';
+import { GHOST_HANDOFF_FILES_ARG, GHOST_HANDOFF_MAX_BYTES_PER_FILE, GHOST_HANDOFF_MAX_FILES, type GhostHandoffFilesArgName } from '../../shared/ghost.js';
 import type { PluginUiAttachmentResult } from '../../shared/pluginUi.js';
 import type { PluginFileAccess } from './pluginFiles.js';
 import { appDownloadName } from './downloadFile.js';
@@ -25,7 +25,8 @@ export async function callPluginAttachmentTool(input: {
 
 /** Main-owned, user-added input. This is a transfer, not an Agent file grant. */
 export async function callPluginAttachmentProvider(input: {
-  instance: string; bytes: Uint8Array; args: Record<string, unknown>; handoffDeclared: boolean;
+  instance: string; bytes: Uint8Array; args: Record<string, unknown>; handoffDeclared?: boolean;
+  handoffArgs?: readonly GhostHandoffFilesArgName[];
 }, ports: {
   signal: AbortSignal;
   assertCurrent(): Promise<void>;
@@ -57,19 +58,20 @@ export async function callPluginAttachmentProvider(input: {
   try {
     const args = { ...input.args };
     // Only Host supplies file references. Other declared arguments keep their original meaning.
-    delete args.aibert_handoff_files;
+    const handoffArgs = input.handoffArgs ?? [GHOST_HANDOFF_FILES_ARG];
+    for (const name of handoffArgs) delete args[name];
     if (mimeType) {
       const media = await ports.deposit(bytes, mimeType);
       cleanup = media.cleanup;
       args.attachments = [media.hash];
     } else {
-      if (!input.handoffDeclared) throw new Error('MCP_APP_INVALID_REQUEST');
+      if (!handoffArgs.length || (input.handoffArgs === undefined && !input.handoffDeclared)) throw new Error('MCP_APP_INVALID_REQUEST');
       release = ports.handoff.hold(input.instance) ?? undefined;
       if (!release) throw new Error('MCP_APP_SOURCE_UNAVAILABLE');
       const root = ports.handoff.currentRoot();
       const files = await ports.handoff.import(input.instance, [{ name: file.name, bytes }], ports.assertStillValid, root);
       cleanup = async () => { for (const file of files) await ports.handoff.delete(input.instance, file.ref, root); };
-      args.aibert_handoff_files = files;
+      for (const name of handoffArgs) args[name] = files;
     }
     await check();
     ports.assertReady();

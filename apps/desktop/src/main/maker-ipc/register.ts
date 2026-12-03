@@ -50,7 +50,7 @@ import { setPluginPageToolRunner, readPluginHostUi } from '../mcp-integrations/p
 import { callPluginAttachmentProvider, callPluginAttachmentTool } from '../mcp-apps/pluginAttachment.js';
 import { captureMediaRefCompensationScope } from '../local-media/refCompensationJournal.desktop.js';
 import { removeRefById } from '../local-media/ledger.js';
-import { ghostToolDeclaresHandoff } from '../../shared/ghost.js';
+import { declaredGhostHandoffArgs } from '../../shared/ghost.js';
 import { getCindyGhostsMcpDeps } from '../mcp-integrations/ghost.desktop.js';
 import { pluginAppResult } from '../mcp-apps/pluginCards.js';
 import { restorePluginPageSession } from '../mcp-apps/pluginPageCall.js';
@@ -20998,7 +20998,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
       const db = owner!.client.drizzle;
       const ownerScope = activeOwnerScopeKey();
       return callPluginAttachmentProvider({ instance: grant.instance, bytes: grant.attachmentBytes, args,
-        handoffDeclared: ghostToolDeclaresHandoff(entry.ghost.manifest.tools?.find(tool => tool.name === grant.tool)),
+        handoffArgs: declaredGhostHandoffArgs(entry.ghost.manifest.tools?.find(tool => tool.name === grant.tool)),
       }, {
         signal, assertStillValid, handoff: getGhostHandoffStore(), supportsMedia: isCindyMediaMime,
         assertCurrent: async () => { await grant.assertCurrent(); assertStillValid(); },

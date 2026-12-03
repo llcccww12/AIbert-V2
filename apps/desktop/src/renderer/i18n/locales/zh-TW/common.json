@@ -12660,6 +12660,28 @@
         "allHumansMentionForbidden": "僅群主和管理員可以 @所有人。",
         "turnAlreadyStarted": "這位夥伴已開始執行，不能略過"
       },
+      "materials": {
+        "title": "專案材料",
+        "hint": "與群組成員共享的紀錄和決定",
+        "emptyOwner": "新增一份材料，或從群聊整理草稿。",
+        "empty": "這個群聊還沒有專案材料。",
+        "more": "載入更多材料",
+        "back": "返回材料清單",
+        "add": "新增材料",
+        "draft": "從群聊整理草稿",
+        "edit": "編輯材料",
+        "remove": "刪除材料",
+        "save": "儲存材料",
+        "removeTitle": "刪除這份材料？",
+        "removeHint": "刪除後，這份材料將從群聊的專案材料中移除。",
+        "loading": "正在載入專案材料…",
+        "listError": "無法載入專案材料。",
+        "getError": "無法開啟這份材料。",
+        "saveError": "無法儲存材料。",
+        "deleteError": "無法刪除材料。",
+        "draftError": "無法從群聊整理材料草稿。",
+        "conflict": "這份資料已更新。請重新開啟後再試。"
+      },
       "organizer": "負責人",
       "plan": {
         "intro_one": "這件事分 {{count}} 步，我這樣分工：",

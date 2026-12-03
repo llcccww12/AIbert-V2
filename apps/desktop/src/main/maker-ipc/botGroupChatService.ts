@@ -130,6 +130,7 @@ export async function settleBotGroupLaneTerminal(
 }
 
 export interface BotGroupChatServiceDeps {
+  draftProjectMaterial?: (prompt: string, signal: AbortSignal) => Promise<string | null>;
   /** A durable, owner-captured UI projection; tests and hosts without persistence can omit it. */
   chatHistoryStore?: (endpoint: string, humanActorId: string, readerActorId: string, current: () => boolean) => import('@aibert/maker-shared/chat-history').ChatHistoryStore;
   /**

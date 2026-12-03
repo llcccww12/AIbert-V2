@@ -12678,6 +12678,28 @@
         "allHumansMentionForbidden": "仅群主和管理员可以 @所有人。",
         "turnAlreadyStarted": "这位伙伴已开始执行，不能跳过"
       },
+      "materials": {
+        "title": "项目材料",
+        "hint": "与群成员共享的记录和决定",
+        "emptyOwner": "添加一份材料，或从群聊整理草稿。",
+        "empty": "这个群聊还没有项目材料。",
+        "more": "加载更多材料",
+        "back": "返回材料列表",
+        "add": "添加材料",
+        "draft": "从群聊整理草稿",
+        "edit": "编辑材料",
+        "remove": "删除材料",
+        "save": "保存材料",
+        "removeTitle": "删除这份材料？",
+        "removeHint": "删除后，这份材料将从群聊的项目材料中移除。",
+        "loading": "正在加载项目材料…",
+        "listError": "未能加载项目材料。",
+        "getError": "未能打开这份材料。",
+        "saveError": "未能保存材料。",
+        "deleteError": "未能删除材料。",
+        "draftError": "未能从群聊整理材料草稿。",
+        "conflict": "这份材料已更新。重新打开后再试。"
+      },
       "organizer": "负责人",
       "plan": {
         "intro_one": "这件事分 {{count}} 步，我这样分工：",

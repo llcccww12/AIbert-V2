@@ -12710,6 +12710,28 @@
         "allHumansMentionForbidden": "Nur der Gruppeninhaber und Admins können @Alle verwenden.",
         "turnAlreadyStarted": "Dieser Freund hat bereits begonnen und kann nicht übersprungen werden"
       },
+      "materials": {
+        "title": "Projektunterlagen",
+        "hint": "Gemeinsame Notizen und Entscheidungen der Gruppe",
+        "emptyOwner": "Füge eine Unterlage hinzu oder erstelle einen Entwurf aus dem Chat.",
+        "empty": "In dieser Gruppe gibt es noch keine Projektunterlagen.",
+        "more": "Weitere Unterlagen laden",
+        "back": "Zurück zu den Unterlagen",
+        "add": "Unterlage hinzufügen",
+        "draft": "Entwurf aus dem Chat erstellen",
+        "edit": "Unterlage bearbeiten",
+        "remove": "Unterlage löschen",
+        "save": "Unterlage speichern",
+        "removeTitle": "Diese Unterlage löschen?",
+        "removeHint": "Sie wird aus den Projektunterlagen der Gruppe entfernt.",
+        "loading": "Projektunterlagen werden geladen…",
+        "listError": "Projektunterlagen konnten nicht geladen werden.",
+        "getError": "Diese Unterlage konnte nicht geöffnet werden.",
+        "saveError": "Die Unterlage konnte nicht gespeichert werden.",
+        "deleteError": "Die Unterlage konnte nicht gelöscht werden.",
+        "draftError": "Aus dem Chat konnte kein Entwurf erstellt werden.",
+        "conflict": "Das Material wurde aktualisiert. Öffne es erneut und versuche es noch einmal."
+      },
       "organizer": "Organisator",
       "plan": {
         "intro_one": "Dafür ist {{count}} Schritt nötig. Das übernimmt:",

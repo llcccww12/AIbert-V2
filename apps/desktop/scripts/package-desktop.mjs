@@ -50,6 +50,7 @@ import { fileURLToPath } from 'node:url';
 import { ensureBinary } from '../../../scripts/ensure-agent-binaries.mjs';
 import { desktopClientBuildEnv } from '../../../scripts/shared/client-endpoint-build-env.mjs';
 import { desktopLogUploadBuildEnv } from '../../../scripts/shared/log-upload-build-env.mjs';
+import { desktopWidgetsExtensionToolchain } from '../native/desktop-widgets/build.mjs';
 import {
   DESKTOP_ROOT,
   RELEASE_DIR,
@@ -512,6 +513,7 @@ async function main() {
     console.error(`ERROR: 不支持交叉打包(当前 ${process.platform},目标 ${platform});请在目标平台机器上执行。`);
     process.exit(1);
   }
+  if (platform === 'darwin') desktopWidgetsExtensionToolchain(archs[0]);
 
   // 版本号只解析一次,mac 双架构共用(canary 发布要求两 arch 同版本)。
   const { version, versionless } = await resolvePackageVersion(versionSpec, () => {

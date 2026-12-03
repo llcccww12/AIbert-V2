@@ -12728,6 +12728,28 @@
         "allHumansMentionForbidden": "Only the group owner and admins can @everyone.",
         "turnAlreadyStarted": "This buddy has already started and cannot be skipped"
       },
+      "materials": {
+        "title": "Project materials",
+        "hint": "Shared notes and decisions for this group",
+        "emptyOwner": "Add a material or draft one from the conversation.",
+        "empty": "There are no materials in this group yet.",
+        "more": "Load more materials",
+        "back": "Back to materials",
+        "add": "Add material",
+        "draft": "Draft from chat",
+        "edit": "Edit material",
+        "remove": "Delete material",
+        "save": "Save material",
+        "removeTitle": "Delete this material?",
+        "removeHint": "It will no longer appear in the group’s project materials.",
+        "loading": "Loading materials…",
+        "listError": "Could not load project materials.",
+        "getError": "Could not open this material.",
+        "saveError": "Could not save the material.",
+        "deleteError": "Could not delete the material.",
+        "draftError": "Could not draft a material from this chat.",
+        "conflict": "This material has changed. Reopen it and try again."
+      },
       "organizer": "Organizer",
       "plan": {
         "intro_one": "This takes {{count}} step. Here’s who does it:",

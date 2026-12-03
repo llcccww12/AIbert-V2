@@ -205,6 +205,7 @@ export function BotGroupComposer({
   divisionSteps = false,
   allowMentionAll = true,
   allowMentionAllBots = false,
+  textOnly = false,
   attachments: attachmentState = NO_ATTACHMENTS,
   attachmentScope = '',
   dragOver = false,
@@ -237,6 +238,7 @@ export function BotGroupComposer({
   divisionSteps?: boolean;
   allowMentionAll?: boolean;
   allowMentionAllBots?: boolean;
+  textOnly?: boolean;
   attachments?: BotGroupComposerAttachments;
   /** Scope for writing annotated images before send (see botGroupAttachmentScope). */
   attachmentScope?: string;
@@ -526,7 +528,7 @@ export function BotGroupComposer({
           textRef.current = entry.draft;
           restoreDraftText(entry.draft);
           mention.setTracked([...entry.tracked]);
-          const restoredDivision = entry.input.division === true;
+          const restoredDivision = !textOnly && entry.input.division === true;
           divisionRef.current = restoredDivision;
           if (restoredDivision) setDivision(true);
           // A quote picked meanwhile wins.
@@ -534,13 +536,13 @@ export function BotGroupComposer({
             quoteRef.current = entry.quote;
             onQuoteChangeRef.current?.(entry.quote);
           }
-          if (entry.files.length > 0) attachmentsRef.current = restoreAttachmentsRef.current(entry.files);
+          if (!textOnly && entry.files.length > 0) attachmentsRef.current = restoreAttachmentsRef.current(entry.files);
           persistDraft(entry.draft, [...entry.tracked]);
           return true;
         },
         notifyFailed: (errorKey) => toast.error(tRef.current(errorKey)),
       }),
-    [groupId, thread, ownsVoiceDraft, restoreDraftText],
+    [groupId, thread, textOnly, ownsVoiceDraft, restoreDraftText],
   );
 
   const send = async () => {
@@ -569,7 +571,7 @@ export function BotGroupComposer({
       ...(conversationKind ? { conversationKind } : {}),
       text: trimmed,
       mentions,
-      ...(division ? { division: true } : {}),
+      ...(division && !textOnly ? { division: true } : {}),
       ...(sentQuote ? { quote: { messageId: sentQuote.messageId } } : {}),
     };
     const signature = botGroupSendSignature({ ...fields, clientId: '' }, botGroupAttachmentSignature(files));
@@ -641,7 +643,7 @@ export function BotGroupComposer({
   /** Files copied in a file manager attach by path; a screenshot or copied image attaches as an image. */
   const handlePaste = (event: ClipboardEvent<HTMLElement>) => {
     if (disabled || sendingRef.current) return;
-    const items = event.clipboardData?.items;
+    const items = textOnly ? undefined : event.clipboardData?.items;
 
     const filesWithPath: File[] = [];
     let handled = false;
@@ -881,7 +883,7 @@ export function BotGroupComposer({
           />}
           <div className={BOT_GROUP_COMPOSER_FOOTER}>
             <div className={BOT_GROUP_COMPOSER_FOOTER_START}>
-              <input
+              {!textOnly && <><input
                 ref={fileInputRef}
                 type="file"
                 multiple
@@ -934,7 +936,7 @@ export function BotGroupComposer({
                     </span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
-              </DropdownMenu>
+              </DropdownMenu></>}
               {footerStart?.(sending)}
               {groupMask && !thread && conversationKind !== 'direct' && <GroupMaskIndicator groupId={groupId} onTakeOver={() => textareaRef.current?.focus()} />}
               <span className="min-w-0 truncate text-12 text-[var(--text-tertiary)]" aria-live="polite">

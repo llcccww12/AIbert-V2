@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ChatGroupSettings } from '../ChatGroupSettings';
 import { BotSettingsDrawer } from '../BotSettingsDrawer';
 import type { BotGroupMutationResult, BotGroupSummary } from '../../../../shared/botGroupChat';
-const mocks = vi.hoisted(() => ({ manage: vi.fn(), updateBotGroup: vi.fn(async (): Promise<BotGroupMutationResult> => ({ ok: true })), ownedBots: vi.fn(), refresh: vi.fn(), confirm: vi.fn(), toastSuccess: vi.fn(), toastError: vi.fn() }));
+const mocks = vi.hoisted(() => ({ manage: vi.fn(), updateBotGroup: vi.fn(async (): Promise<BotGroupMutationResult> => ({ ok: true })), ownedBots: vi.fn(), projectMaterials: vi.fn(), refresh: vi.fn(), confirm: vi.fn(), toastSuccess: vi.fn(), toastError: vi.fn() }));
 const profiles = vi.hoisted(() => ({
   list: [{ id: 'bot', name: 'Partner', status: 'active', sessions: [] as Array<{ id: string }>, capabilities: {}, skills: [] as string[] }],
 }));
@@ -30,13 +30,17 @@ vi.mock('../BotsHomeView', () => ({
 vi.mock('../ChatInviteDialog', () => ({ ChatInviteDialog: ({ groupId }: { groupId: string }) => <div data-testid="invite-link-dialog" data-group={groupId} /> }));
 vi.mock('@/lib/toast', () => ({ toast: { success: mocks.toastSuccess, error: mocks.toastError } }));
 vi.mock('@/components/ui/confirm-dialog-provider', () => ({ useConfirmDialog: () => ({ confirm: mocks.confirm }) }));
+vi.mock('@/components/chat/MarkdownRenderer', () => ({ MarkdownRenderer: ({ content }: { content: string }) => <div>{content}</div> }));
 vi.mock('@/components/settings/ProfileEditDialog', () => ({ ProfileEditDialog: ({ open, avatarEditor }: {
   open: boolean; avatarEditor?: { hint: string; save(avatar: { type: 'reset' }): Promise<void> };
 }) => open && avatarEditor ? <button onClick={() => void avatarEditor.save({ type: 'reset' })}>{avatarEditor.hint}</button> : null }));
 vi.mock('../botStore', () => ({ useBotProfiles: () => profiles.list }));
 vi.mock('../BotAvatar', () => ({ BotAvatar: () => null }));
 vi.mock('../botGroupStore', () => ({ refreshBotGroups: mocks.refresh }));
-vi.mock('@/contexts/dataOwnerGeneration', () => ({ getDataOwnerGeneration: () => 1, isDataOwnerGenerationCurrent: () => true }));
+vi.mock('@/contexts/dataOwnerGeneration', () => {
+  const scope = { dataOwnerId: 'account', generation: 1 };
+  return { getDataOwnerGeneration: () => scope, isDataOwnerGenerationCurrent: () => true, subscribeDataOwnerGeneration: () => () => {} };
+});
 const key = (name: string) => `bots.groupChat.server.settings.${name}`;
 const LEAVE = 'bots.groupChat.lifecycle.leave';
 /** A settings row's accessible name is its title followed by its one-line hint. */
@@ -146,6 +150,48 @@ function group(owned = false): BotGroupSummary {
     { actorId: 'bot', botId: 'bot', actorKind: 'bot', name: 'Partner', role: 'owner', isOwned: owned, guestAccess: 'chat', accessRevision: 1 },
   ] } as BotGroupSummary;
 }
+
+const material = { id: 'material', title: 'Decision log', body: 'Selected option A.', revision: 1, updatedAt: '2026-12-03T00:00:00Z' };
+const materialsKey = (name: string) => `bots.groupChat.materials.${name}`;
+
+// Unit: exercise the group settings drawer through the real subpage and material actions.
+// Material management belongs to the signed-in human group owner (enterprise disclosure).
+// Existing settings tests allow admins and owners of old group bots to manage the group;
+// a server advertising materials and a human admin is the minimum contradictory input.
+it.each(['member', 'admin'] as const)('allows a human %s to read materials with no write controls', async role => {
+  const data = { ...group(true), supportsProjectMaterials: true };
+  data.members[0]!.role = role;
+  mocks.projectMaterials.mockResolvedValueOnce({ ok: true, materials: [material], canManage: true })
+    .mockResolvedValueOnce({ ok: true, material });
+  renderAt(data);
+  fireEvent.click(row(materialsKey('title')));
+  fireEvent.click(await screen.findByRole('button', { name: material.title }));
+  expect(await screen.findByText(material.body)).toBeTruthy();
+  expect(mocks.projectMaterials.mock.calls.map(([request]) => request.action.type)).toEqual(['list', 'get']);
+  for (const action of ['add', 'draft', 'edit', 'remove']) {
+    expect(queryRow(materialsKey(action))).toBeNull();
+  }
+});
+
+// Unit: an owner requesting a chat draft should get an editable preview. The model response
+// itself may be mistaken or contain private text; no other group settings flow covers this.
+it('publishes a draft to the group only after the human owner saves it', async () => {
+  const data = { ...group(), supportsProjectMaterials: true };
+  data.members[0]!.role = 'owner';
+  const { title, body } = material;
+  mocks.projectMaterials.mockResolvedValueOnce({ ok: true, materials: [], canManage: true })
+    .mockResolvedValueOnce({ ok: true, draft: { title, body } })
+    .mockResolvedValueOnce({ ok: true, material });
+  renderAt(data, 'materials');
+  fireEvent.click(await screen.findByRole('button', { name: materialsKey('draft') }));
+  expect((await screen.findByRole('textbox', { name: 'bots.memory.titleLabel' }) as HTMLInputElement).value).toBe(title);
+  expect(mocks.projectMaterials.mock.calls.map(([request]) => request.action.type)).toEqual(['list', 'draft']);
+  const editedBody = `    ${body}\n`;
+  fireEvent.change(screen.getByRole('textbox', { name: 'bots.memory.bodyLabel' }), { target: { value: editedBody } });
+  fireEvent.click(screen.getByRole('button', { name: materialsKey('save') }));
+  expect(await screen.findByText(body)).toBeTruthy();
+  expect(mocks.projectMaterials).toHaveBeenLastCalledWith({ groupId: 'room', action: { type: 'create', title, body: editedBody } });
+});
 
 // Unit regression: original-name pinyin used to miss nicknamed members. Check that
 // adding those hits preserves the order of existing name and directory matches.
@@ -325,6 +371,7 @@ beforeEach(() => {
   vi.stubGlobal('AbortSignal', nativeAbortController.signal.constructor);
   profiles.list = [activeProfile('bot', 'Partner')];
   vi.clearAllMocks(); mocks.manage.mockResolvedValue({ ok: true }); mocks.ownedBots.mockResolvedValue({ ok: true, bots: [] });
+  mocks.projectMaterials.mockReset();
   mocks.confirm.mockResolvedValue(true);
   Object.defineProperty(window, 'electronAPI', { configurable: true, value: { maker: { chatServer: mocks, updateBotGroup: mocks.updateBotGroup } } });
 });

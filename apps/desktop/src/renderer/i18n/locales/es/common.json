@@ -12810,6 +12810,28 @@
         "allHumansMentionForbidden": "Solo el dueño del grupo y los administradores pueden usar @todos.",
         "turnAlreadyStarted": "Este amigo ya ha empezado y no se puede omitir"
       },
+      "materials": {
+        "title": "Materiales del proyecto",
+        "hint": "Notas y decisiones compartidas con el grupo",
+        "emptyOwner": "Añade material o prepara un borrador a partir del chat.",
+        "empty": "Este grupo aún no tiene materiales del proyecto.",
+        "more": "Cargar más materiales",
+        "back": "Volver a los materiales",
+        "add": "Añadir material",
+        "draft": "Crear borrador desde el chat",
+        "edit": "Editar material",
+        "remove": "Eliminar material",
+        "save": "Guardar material",
+        "removeTitle": "¿Eliminar este material?",
+        "removeHint": "Dejará de aparecer en los materiales del proyecto del grupo.",
+        "loading": "Cargando materiales…",
+        "listError": "No se pudieron cargar los materiales del proyecto.",
+        "getError": "No se pudo abrir este material.",
+        "saveError": "No se pudo guardar el material.",
+        "deleteError": "No se pudo eliminar el material.",
+        "draftError": "No se pudo crear un borrador a partir del chat.",
+        "conflict": "El material ha cambiado. Vuelve a abrirlo e inténtalo de nuevo."
+      },
       "organizer": "Organizador",
       "plan": {
         "intro_one": "Esto lleva {{count}} paso. Así se reparte:",

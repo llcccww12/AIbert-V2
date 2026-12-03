@@ -14,7 +14,16 @@ const videoPut = vi.hoisted(() => vi.fn());
 vi.mock('../../ossPublicUpload.js', () => ({ uploadPublicAsset: avatarUpload }));
 const fixture = vi.hoisted(() => ({ upload: vi.fn<(...args: Parameters<ReturnType<typeof import('../chatServerMedia.js').createChatMedia>['upload']>) => Promise<unknown[]>>(async () => []), download: vi.fn(), packaged: true, urls: [] as string[], wsUrls: [] as string[], exists: vi.fn(), config: '', handle: vi.fn(), profiles: [] as unknown[], sockets: [] as import('ws').WebSocket[], token: 'isolated-test-token', refresh: vi.fn(async () => true), requests: [] as Array<{ url: string; token: string; actor?: string }> }));
 vi.mock('../../authManager.js', () => ({ getAccessToken: () => fixture.token, refresh: fixture.refresh }));
-vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: () => 'https://chat.cindy.app' }));
+const privateChat = vi.hoisted(() => ({ origin: '', authorizationOrigin: '', accessToken: 'private-test-token' }));
+const privateSocketGrants = vi.hoisted(() => [] as Array<{ url: string; authorization: string }>);
+vi.mock('../../albertLogin.js', () => ({
+  getAlbertSharingIdentity: () => privateChat.origin ? { origin: privateChat.origin } : null,
+  getAlbertAuthorization: async () => privateChat.authorizationOrigin ? {
+    origin: privateChat.authorizationOrigin, accessToken: privateChat.accessToken,
+  } : null,
+}));
+const chatEndpoint = vi.hoisted(() => vi.fn(() => 'https://chat.cindy.app'));
+vi.mock('../../clientEndpointsService.js', () => ({ getClientEndpoint: chatEndpoint }));
 const replyFiles = vi.hoisted(() => ({ prepare: vi.fn(async (text: string, _sessionId?: string, _assertCurrent?: () => void, _fallbackId?: string | null, _omitOutsideWorkingDir?: boolean): Promise<{ text: string; attachments: unknown[]; omittedFiles?: number }> => ({ text, attachments: [] })) }));
 vi.mock('../chatServerReplyFiles.js', () => ({ prepareChatReplyFiles: replyFiles.prepare }));
 vi.mock('../chatServerMedia.js', () => ({ createChatMedia: () => ({ upload: fixture.upload, download: fixture.download }) }));
@@ -78,7 +87,8 @@ vi.mock('node:http', async () => {
     const req = Object.assign(new EventEmitter(), {
       end: (data?: string) => {
         void Promise.resolve().then(() => {
-          const route = new URL(url).pathname.slice(3) + new URL(url).search;
+          const address = new URL(url);
+          const route = address.pathname.replace(/^(?:\/api\/v1\/project-chat)?\/v1/, '') + address.search;
           const body = data ? JSON.parse(data) : undefined;
           // #8443 / unit HTTP boundary: notice POSTs obey the existing message
           // contract; accepting clientId here used to hide rejected real sends.
@@ -106,7 +116,12 @@ vi.mock('ws', async () => {
   const { EventEmitter } = await import('node:events');
   return { default: class extends EventEmitter {
     static OPEN = 1; readyState = 0; send = vi.fn();
-    constructor(url: URL) { super(); fixture.wsUrls.push(String(url)); fixture.sockets.push(this as unknown as import('ws').WebSocket); }
+    constructor(url: URL, options?: { headers: { Authorization: string } }) {
+      super();
+      fixture.wsUrls.push(String(url));
+      fixture.sockets.push(this as unknown as import('ws').WebSocket);
+      if (options) privateSocketGrants.push({ url: url.href, authorization: options.headers.Authorization });
+    }
     close() { this.emit('close'); }
   } };
 });
@@ -159,6 +174,105 @@ describe('Chat Server production connection', () => {
     expect(await service.chatServer!.status()).toEqual({ enabled: true, connected: false });
     expect(fixture.exists).not.toHaveBeenCalled();
     service.dispose();
+  });
+  // Unit: the real desktop facade uses the private account's token and same-origin routes.
+  // Legacy cloud fixtures cannot catch an opaque private token being sent to the wrong origin.
+  it('uses the signed-in private origin for groups and rejects a grant from a different origin', async () => {
+    fixture.packaged = true;
+    fixture.profiles = [];
+    fixture.requests = [];
+    privateChat.origin = 'http://aibert.localhost:15183';
+    privateChat.authorizationOrigin = privateChat.origin;
+    onTestFinished(() => { privateChat.origin = ''; privateChat.authorizationOrigin = ''; });
+    const groupId = '51000000-0000-4000-8000-000000000001';
+    const selfId = '52000000-0000-4000-8000-000000000001';
+    const service = withChatServer(local, deps);
+    try {
+      await fixture.handle.withImplementation(route => ({ body: route === '/me'
+        ? { actor: { id: selfId, kind: 'human', name: 'Owner' }, capabilities: { projectMaterials: 1 } }
+        : route === '/conversations' ? { id: groupId } : [] }), async () => {
+        expect(await service.createGroup({ name: 'Private project', botIds: [] })).toEqual({ ok: true, groupId });
+        expect(fixture.requests.length).toBeGreaterThan(0);
+        expect(fixture.requests.every(request => request.url.startsWith(`${privateChat.origin}/api/v1/project-chat/v1/`)
+          && request.token === `Bearer ${privateChat.accessToken}`)).toBe(true);
+        const previousCount = fixture.requests.length;
+        privateChat.authorizationOrigin = 'https://other.example.invalid';
+        expect(await service.createGroup({ name: 'Must not send', botIds: [] })).toMatchObject({ ok: false, errorCode: 'AUTH_REQUIRED' });
+        expect(fixture.requests).toHaveLength(previousCount);
+      });
+    } finally {
+      service.dispose();
+    }
+  });
+  // Unit: the private socket has an async credential guard. A closed socket used
+  // to occupy that guard and prevent the existing reconnect timer from starting.
+  it('reconnects a closed private chat socket with the current server grant', async () => {
+    vi.useFakeTimers();
+    fixture.packaged = true;
+    fixture.profiles = [];
+    fixture.sockets = [];
+    privateSocketGrants.length = 0;
+    const originalToken = privateChat.accessToken;
+    privateChat.origin = 'http://aibert.localhost:15183';
+    privateChat.authorizationOrigin = privateChat.origin;
+    const socketUrl = 'ws://aibert.localhost:15183/api/v1/project-chat/v1/ws';
+    const service = withChatServer(local, deps);
+    try {
+      await fixture.handle.withImplementation(route => ({ body: route === '/me'
+        ? { actor: { id: 'private-owner', kind: 'human', name: 'Owner' } } : [] }), async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(privateSocketGrants).toEqual([{ url: socketUrl, authorization: `Bearer ${originalToken}` }]);
+        fixture.sockets[0]!.close();
+        privateChat.accessToken = 'refreshed-private-grant';
+        await vi.advanceTimersByTimeAsync(499);
+        expect(fixture.sockets).toHaveLength(1);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(privateSocketGrants[1]).toEqual({ url: socketUrl, authorization: 'Bearer refreshed-private-grant' });
+      });
+    } finally {
+      service.dispose();
+      privateChat.origin = '';
+      privateChat.authorizationOrigin = '';
+      privateChat.accessToken = originalToken;
+      privateSocketGrants.length = 0;
+      vi.useRealTimers();
+    }
+  });
+  // Unit: the private client leaves the chat endpoint empty. Exercise the same service facade
+  // that reports availability and receives the create/list IPC calls. The configured-endpoint
+  // cases above cannot catch the dialog advertising cloud mode on an unconfigured build.
+  it('uses local groups only while the private deployment has no chat endpoint', async () => {
+    fixture.packaged = true;
+    fixture.urls = [];
+    chatEndpoint.mockReturnValue('');
+    onTestFinished(() => { chatEndpoint.mockReset(); });
+    const input = { name: 'Project discussion', botIds: ['first', 'second'] };
+    const createGroup = vi.fn<BotGroupChatService['createGroup']>(async () => ({ ok: true, groupId: 'local-group' }));
+    const service = withChatServer({
+      ...local,
+      createGroup,
+      listGroups: async () => ({ ok: true, groups: [] }),
+    }, deps);
+    try {
+      expect(service.chatServer).toBeUndefined();
+      expect(await service.createGroup(input)).toEqual({ ok: true, groupId: 'local-group' });
+      expect(createGroup).toHaveBeenCalledExactlyOnceWith(input);
+      expect(await service.listGroups()).toEqual({ ok: true, groups: [] });
+      expect(fixture.urls).toEqual([]);
+
+      chatEndpoint.mockReset();
+      await fixture.handle.withImplementation(async () => {
+        throw Object.assign(new Error('Service unreachable'), { code: 'ECONNREFUSED' });
+      }, async () => {
+        expect(await service.chatServer?.status()).toMatchObject({ enabled: true });
+        expect(await service.createGroup({ name: input.name, botIds: [] })).toMatchObject({
+          ok: false, errorCode: 'CHAT_UNAVAILABLE',
+        });
+        expect(createGroup).toHaveBeenCalledTimes(1);
+      });
+    } finally {
+      service.dispose();
+    }
   });
   it('enables an unpackaged application from the same endpoint manifest', async () => {
     fixture.packaged = false; vi.stubEnv('XDT_ISOLATED', '0');
@@ -2988,7 +3102,7 @@ describe('Chat Server result delivery and refresh', () => {
       // The owner's own words are the request; the label and the model's note read the same stamp.
       expect(verifiedOwnerRequestText(input!.autoReviewUserText)).toBe('@Cindy please fix it');
       expect(buildMessageSourceNote(messageSourceSenderFromMeta({ origin: input!.origin })))
-        .toContain(`由「Chris」(member_id: ${selfId})在群聊「Room」(group_id: ${roomId})里交给群里的 Cindy，发言人就是本机主人`);
+        .toContain(`由「Chris」(member_id: ${selfId})在群聊「Room」(group_id: ${roomId})里交给群里的 AIbert，发言人就是本机主人`);
       // The user's own turn in that task is not the group's reply.
       expect(await service.settleLaneTurn({ ...terminal, sessionId: 'group-task-1', activeInputClientId: 'typed-here', resultText: 'Mine' })).toBe(false);
       expect(await service.settleLaneTurn({ ...terminal, sessionId: 'group-task-1', activeInputClientId: input!.clientId, resultText: 'Fixed in #12' })).toBe(true);

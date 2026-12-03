@@ -18,6 +18,7 @@ export default defineConfig({
     },
     proxy: {
       "/api/agent-net": { target: apiBackend, changeOrigin: true, ws: true },
+      "^/api/v1/project-chat/v1/ws$": { target: apiBackend, changeOrigin: true, ws: true },
       "^/api/v1/endpoints/connect$": {
         target: apiBackend,
         changeOrigin: true,

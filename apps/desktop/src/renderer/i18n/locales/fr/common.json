@@ -12810,6 +12810,28 @@
         "allHumansMentionForbidden": "Seuls le propriétaire du groupe et les administrateurs peuvent utiliser @tous.",
         "turnAlreadyStarted": "Cet ami a déjà commencé et ne peut plus être ignoré"
       },
+      "materials": {
+        "title": "Documents du projet",
+        "hint": "Notes et décisions partagées dans le groupe",
+        "emptyOwner": "Ajoutez un document ou créez un brouillon à partir de la discussion.",
+        "empty": "Ce groupe ne contient encore aucun document de projet.",
+        "more": "Charger plus de documents",
+        "back": "Revenir aux documents",
+        "add": "Ajouter un document",
+        "draft": "Créer un brouillon à partir de la discussion",
+        "edit": "Modifier le document",
+        "remove": "Supprimer le document",
+        "save": "Enregistrer le document",
+        "removeTitle": "Supprimer ce document ?",
+        "removeHint": "Il disparaîtra des documents du projet du groupe.",
+        "loading": "Chargement des documents…",
+        "listError": "Impossible de charger les documents du projet.",
+        "getError": "Impossible d’ouvrir ce document.",
+        "saveError": "Impossible d’enregistrer le document.",
+        "deleteError": "Impossible de supprimer le document.",
+        "draftError": "Impossible de créer un brouillon à partir de la discussion.",
+        "conflict": "Le document a été mis à jour. Rouvrez-le et réessayez."
+      },
       "organizer": "Organisateur",
       "plan": {
         "intro_one": "Cela prend {{count}} étape. Voici qui s'en charge :",

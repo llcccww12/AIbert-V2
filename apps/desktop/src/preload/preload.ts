@@ -7235,6 +7235,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
         ipcRenderer.invoke('maker:chat-server:mentions', input),
       manage: (input: Parameters<import('../shared/botGroupChat').ChatServerApi['manage']>[0]): ReturnType<import('../shared/botGroupChat').ChatServerApi['manage']> =>
         ipcRenderer.invoke('maker:chat-server:manage', input),
+      projectMaterials: (input: Parameters<NonNullable<import('../shared/botGroupChat').ChatServerApi['projectMaterials']>>[0]): ReturnType<NonNullable<import('../shared/botGroupChat').ChatServerApi['projectMaterials']>> =>
+        ipcRenderer.invoke('maker:chat-server:project-materials', input),
       ownedBots: (): ReturnType<import('../shared/botGroupChat').ChatServerApi['ownedBots']> =>
         ipcRenderer.invoke('maker:chat-server:ownedBots'),
       refreshProfile: (): ReturnType<import('../shared/botGroupChat').ChatServerApi['refreshProfile']> =>

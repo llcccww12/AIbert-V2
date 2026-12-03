@@ -12660,6 +12660,28 @@
         "allHumansMentionForbidden": "惟群主與管事可 @所有人。",
         "turnAlreadyStarted": "此同伴已始行，不可略過"
       },
+      "materials": {
+        "title": "案牘",
+        "hint": "群中共覽之紀錄與決議",
+        "emptyOwner": "可增案牘，亦可依群議撰草。",
+        "empty": "本群尚無案牘。",
+        "more": "再載案牘",
+        "back": "歸案牘錄",
+        "add": "增案牘",
+        "draft": "依群議撰草",
+        "edit": "修案牘",
+        "remove": "刪案牘",
+        "save": "存案牘",
+        "removeTitle": "刪此案牘？",
+        "removeHint": "刪除後，此材料將自群中案牘移除。",
+        "loading": "方載案牘…",
+        "listError": "未能載入案牘。",
+        "getError": "未能開啟此案牘。",
+        "saveError": "未能存此案牘。",
+        "deleteError": "未能刪除案牘。",
+        "draftError": "未能依群議撰草。",
+        "conflict": "此材已更。請重啟而再試。"
+      },
       "organizer": "主事",
       "plan": {
         "intro_one": "此事分 {{count}} 步，吾如是分工：",

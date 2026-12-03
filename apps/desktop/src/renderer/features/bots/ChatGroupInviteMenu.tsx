@@ -39,7 +39,7 @@ type OwnedBot = { actorId: string; botId?: string; name: string };
 type OwnedBots = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; bots: OwnedBot[] };
 
 export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
-  group: Pick<BotGroupSummary, 'id' | 'members' | 'canInvite'>;
+  group: Pick<BotGroupSummary, 'id' | 'members' | 'canInvite' | 'projectChatTextOnly'>;
   /** `pill` in the settings hero, `icon` in the group header. */
   variant: 'pill' | 'icon';
   /** Consume the new-group entry request once this header menu is mounted. */
@@ -64,7 +64,7 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
 
   // Read the account's teammates each time the menu opens; they change outside this group.
   useEffect(() => {
-    if (!open) return;
+    if (!open || group.projectChatTextOnly === true) return;
     let stale = false;
     const generation = getDataOwnerGeneration();
     setOwned({ status: 'loading' });
@@ -72,7 +72,7 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
       if (!stale && isDataOwnerGenerationCurrent(generation)) setOwned(result.ok ? { status: 'ready', bots: result.bots } : { status: 'failed' });
     }).catch(() => { if (!stale) setOwned({ status: 'failed' }); });
     return () => { stale = true; };
-  }, [open, group.id]);
+  }, [open, group.id, group.projectChatTextOnly]);
 
   const addable = useMemo(() => owned.status === 'ready'
     ? owned.bots.filter(bot => !group.members.some(member => member.actorId === bot.actorId)) : [], [owned, group.members]);
@@ -133,14 +133,14 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
                   {t(key(group.canInvite ? 'inviteFriendsItemHint' : 'inviteFriendsLocked'))}</span>
               </span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="items-start gap-2.5" onSelect={event => { event.preventDefault(); setView('bots'); }}>
+            {group.projectChatTextOnly !== true && <DropdownMenuItem className="items-start gap-2.5" onSelect={event => { event.preventDefault(); setView('bots'); }}>
               <Bot size={16} aria-hidden className="mt-0.5 shrink-0 text-[var(--text-secondary)]" />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span>{t(key('inviteBotsItem'))}</span>
                 <span className="text-12 font-normal leading-[1.42] text-[var(--text-secondary)] [text-wrap:pretty]">{t(key('inviteBotsItemHint'))}</span>
               </span>
               <ChevronRight size={14} aria-hidden className="shrink-0 self-center text-[var(--text-tertiary)]" />
-            </DropdownMenuItem>
+            </DropdownMenuItem>}
           </> : <>
             <DropdownMenuItem className="gap-2.5 font-medium" onSelect={event => { event.preventDefault(); reset(); }}>
               <ChevronLeft size={16} aria-hidden className="shrink-0 text-[var(--text-secondary)]" />

@@ -12810,6 +12810,28 @@
         "allHumansMentionForbidden": "Apenas o proprietário do grupo e os administradores podem usar @todos.",
         "turnAlreadyStarted": "Este amigo já começou e não pode ser ignorado"
       },
+      "materials": {
+        "title": "Materiais do projeto",
+        "hint": "Notas e decisões partilhadas com o grupo",
+        "emptyOwner": "Adiciona um material ou cria um rascunho a partir da conversa.",
+        "empty": "Este grupo ainda não tem materiais do projeto.",
+        "more": "Carregar mais materiais",
+        "back": "Voltar aos materiais",
+        "add": "Adicionar material",
+        "draft": "Criar rascunho a partir da conversa",
+        "edit": "Editar material",
+        "remove": "Eliminar material",
+        "save": "Guardar material",
+        "removeTitle": "Eliminar este material?",
+        "removeHint": "Deixará de aparecer nos materiais do projeto do grupo.",
+        "loading": "A carregar os materiais…",
+        "listError": "Não foi possível carregar os materiais do projeto.",
+        "getError": "Não foi possível abrir este material.",
+        "saveError": "Não foi possível guardar o material.",
+        "deleteError": "Não foi possível eliminar o material.",
+        "draftError": "Não foi possível criar um rascunho a partir da conversa.",
+        "conflict": "O material foi atualizado. Volte a abri-lo e tente novamente."
+      },
       "organizer": "Organizador",
       "plan": {
         "intro_one": "É necessário {{count}} passo. Eis quem o executa:",

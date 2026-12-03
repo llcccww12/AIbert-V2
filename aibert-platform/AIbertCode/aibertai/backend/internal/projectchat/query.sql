@@ -1,0 +1,162 @@
+-- name: ListActors :many
+SELECT id, external_id, name
+FROM project_chat_actors WHERE owner_id = $1 ORDER BY id;
+
+-- name: SaveActor :one
+INSERT INTO project_chat_actors (owner_id, external_id, name) VALUES ($1, $2, $3)
+ON CONFLICT (owner_id, external_id) DO UPDATE SET name = excluded.name
+RETURNING id;
+
+-- name: RenameActor :execrows
+UPDATE project_chat_actors SET name = $3 WHERE id = $1 AND owner_id = $2;
+
+-- name: FindJoinedGroup :one
+SELECT g.* FROM project_chat_groups g
+JOIN project_chat_members m ON m.group_id = g.id
+WHERE g.id = $1 AND m.user_id = $2;
+
+-- name: LockJoinedGroup :one
+SELECT g.id FROM project_chat_groups g
+JOIN project_chat_members m ON m.group_id = g.id
+WHERE g.id = $1 AND m.user_id = $2
+FOR UPDATE OF g;
+
+-- name: ListJoinedGroups :many
+SELECT g.* FROM project_chat_groups g
+JOIN project_chat_members m ON m.group_id = g.id
+WHERE m.user_id = $1 AND (sqlc.narg(after_id)::uuid IS NULL OR g.id > sqlc.narg(after_id)::uuid)
+ORDER BY g.id LIMIT sqlc.arg(page_size);
+
+-- name: CreateGroup :one
+INSERT INTO project_chat_groups (owner_id, operation_id, name) VALUES ($1, $2, $3)
+ON CONFLICT (owner_id, operation_id) DO NOTHING
+RETURNING id;
+
+-- name: FindGroupByOperation :one
+SELECT id FROM project_chat_groups WHERE owner_id = $1 AND operation_id = $2;
+
+-- name: AddGroupOwner :exec
+INSERT INTO project_chat_members (group_id, user_id, role) VALUES ($1, $2, 'owner');
+
+-- name: AddOwnedGroupActor :execrows
+INSERT INTO project_chat_group_actors (group_id, actor_id)
+SELECT sqlc.arg(group_id)::uuid, id FROM project_chat_actors
+WHERE id = sqlc.arg(actor_id)::uuid AND owner_id = sqlc.arg(owner_id)::uuid;
+
+-- name: ListGroupMembers :many
+SELECT u.id, 'human'::text AS kind, u.name, m.role, ''::text AS owner_actor_id, ''::text AS owner_name
+FROM project_chat_members m JOIN users u ON u.id = m.user_id
+WHERE m.group_id = $1 AND u.status = 'active' AND u.deleted_at IS NULL
+UNION ALL
+SELECT a.id, 'bot'::text, a.name, 'member'::text, u.id::text, u.name
+FROM project_chat_group_actors ga
+JOIN project_chat_actors a ON a.id = ga.actor_id
+JOIN users u ON u.id = a.owner_id
+JOIN project_chat_members m ON m.group_id = ga.group_id AND m.user_id = u.id
+WHERE ga.group_id = $1 AND u.status = 'active' AND u.deleted_at IS NULL
+ORDER BY 2 DESC, 3, 1;
+
+-- name: UpdateGroup :exec
+UPDATE project_chat_groups
+SET name = coalesce(sqlc.narg(name)::text, name), topic = coalesce(sqlc.narg(topic)::text, topic),
+    description = coalesce(sqlc.narg(description)::text, description),
+    response_mode = coalesce(sqlc.narg(response_mode)::text, response_mode),
+    speaking_mode = coalesce(sqlc.narg(speaking_mode)::text, speaking_mode),
+    archived = coalesce(sqlc.narg(archived)::boolean, archived),
+    revision = revision + 1, head = head + 1, updated_at = now()
+WHERE id = sqlc.arg(id);
+
+-- name: AddGroupActor :exec
+INSERT INTO project_chat_group_actors (group_id, actor_id) VALUES ($1, $2)
+ON CONFLICT DO NOTHING;
+
+-- name: IsActorOwner :one
+SELECT EXISTS(SELECT FROM project_chat_actors WHERE id = $1 AND owner_id = $2);
+
+-- name: RemoveGroupMember :execrows
+DELETE FROM project_chat_members WHERE group_id = $1 AND user_id = $2 AND role = 'member';
+
+-- name: RemoveGroupActorsByOwner :exec
+DELETE FROM project_chat_group_actors ga USING project_chat_actors a
+WHERE ga.group_id = $1 AND ga.actor_id = a.id AND a.owner_id = $2;
+
+-- name: RemoveGroupActor :exec
+DELETE FROM project_chat_group_actors WHERE group_id = $1 AND actor_id = $2;
+
+-- name: BumpGroupRevision :exec
+UPDATE project_chat_groups SET head = head + 1, revision = revision + 1, updated_at = now() WHERE id = $1;
+
+-- name: GetMessage :one
+SELECT sqlc.embed(m), (SELECT count(*) FROM project_chat_messages replies
+                     WHERE replies.group_id = m.group_id AND replies.thread_root_id = m.id)::bigint AS reply_count
+FROM project_chat_messages m WHERE m.group_id = $1 AND m.id = $2;
+
+-- name: ListMessages :many
+SELECT sqlc.embed(m), (SELECT count(*) FROM project_chat_messages replies
+                     WHERE replies.group_id = m.group_id AND replies.thread_root_id = m.id)::bigint AS reply_count
+FROM project_chat_messages m
+WHERE m.group_id = sqlc.arg(group_id)
+  AND (sqlc.arg(include_all)::boolean OR m.thread_root_id IS NOT DISTINCT FROM sqlc.narg(root_id)::uuid)
+  AND (sqlc.narg(after_seq)::bigint IS NULL OR m.seq > sqlc.narg(after_seq)::bigint)
+  AND (sqlc.narg(before_seq)::bigint IS NULL OR m.seq < sqlc.narg(before_seq)::bigint)
+ORDER BY m.seq DESC LIMIT sqlc.arg(page_size);
+
+-- name: ListMessageChanges :many
+SELECT sqlc.embed(m), (SELECT count(*) FROM project_chat_messages replies
+                     WHERE replies.group_id = m.group_id AND replies.thread_root_id = m.id)::bigint AS reply_count
+FROM project_chat_messages m
+WHERE m.group_id = sqlc.arg(group_id) AND m.seq > sqlc.arg(after_seq)
+ORDER BY m.seq LIMIT sqlc.arg(page_size);
+
+-- name: GetRead :one
+SELECT read_seq FROM project_chat_members WHERE group_id = $1 AND user_id = $2;
+
+-- name: FindMessageByOperation :one
+SELECT id FROM project_chat_messages WHERE group_id = $1 AND author_id = $2 AND operation_id = $3;
+
+-- name: CreateMessage :one
+INSERT INTO project_chat_messages (group_id, author_id, author_name, operation_id, seq, content, mentions, thread_root_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id;
+
+-- name: SetGroupHead :exec
+UPDATE project_chat_groups SET head = $2, updated_at = now() WHERE id = $1;
+
+-- name: MarkRead :one
+UPDATE project_chat_members m SET read_seq = greatest(m.read_seq, least(g.head, sqlc.arg(read_seq)::bigint))
+FROM project_chat_groups g WHERE m.group_id = g.id AND g.id = sqlc.arg(group_id) AND m.user_id = sqlc.arg(user_id)
+RETURNING m.read_seq;
+
+-- name: CreateInvite :one
+INSERT INTO project_chat_invites (token, group_id, issuer_id, operation_id) VALUES ($1, $2, $3, $4)
+ON CONFLICT (group_id, issuer_id, operation_id) DO UPDATE SET operation_id = excluded.operation_id
+WHERE project_chat_invites.revoked_at IS NULL AND project_chat_invites.expires_at > now()
+RETURNING token, expires_at;
+
+-- name: ReadInvite :one
+SELECT g.id AS group_id, g.name, u.name AS inviter_name, i.expires_at
+FROM project_chat_invites i
+JOIN project_chat_groups g ON g.id = i.group_id
+JOIN users u ON u.id = i.issuer_id
+WHERE i.token = $1 AND NOT g.archived AND i.revoked_at IS NULL AND i.expires_at > now()
+  AND u.status = 'active' AND u.deleted_at IS NULL;
+
+-- name: HasGroupMember :one
+SELECT EXISTS(SELECT FROM project_chat_members WHERE group_id = $1 AND user_id = $2);
+
+-- name: LockGroup :one
+SELECT id FROM project_chat_groups WHERE id = $1 FOR UPDATE;
+
+-- name: JoinGroup :execrows
+INSERT INTO project_chat_members (group_id, user_id, role) VALUES ($1, $2, 'member') ON CONFLICT DO NOTHING;
+
+-- name: RevokeInvite :execrows
+UPDATE project_chat_invites SET revoked_at = coalesce(revoked_at, now()) WHERE token = $1 AND group_id = $2;
+
+-- name: ListGroupHeads :many
+SELECT m.group_id, g.head
+FROM project_chat_members m JOIN project_chat_groups g ON g.id = m.group_id
+WHERE m.user_id = sqlc.arg(user_id) AND m.group_id::text = ANY(sqlc.arg(group_ids)::text[]);
+
+-- name: ActorMembershipDigest :one
+SELECT md5(coalesce(string_agg(group_id::text, ',' ORDER BY group_id), ''))::text
+FROM project_chat_members WHERE user_id = $1;

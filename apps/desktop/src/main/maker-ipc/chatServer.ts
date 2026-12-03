@@ -7,6 +7,9 @@ import {
 import { hostname } from 'node:os';
 import { createChatWorkPolling, createWorkRequestGate, WorkRequestDeferred } from './chatWorkPolling.js';
 import { BOT_GROUP_PERSONAL_REPLIES_ENABLED, botGroupStopRunEpoch, canStopBotGroupPlan, patchBotGroupMessageAttachments } from '@aibert/maker-shared/botGroupChat';
+import { ALBERT_DESKTOP_BRAND } from '@aibert/maker-shared/branding';
+import { getAlbertAuthorization, getAlbertSharingIdentity } from '../albertLogin.js';
+import { parseAlbertServerUrl } from '../../shared/albertServerUrl.js';
 import { extractPlainText } from './agentHandoff.js';
 import { teammateChatActivity } from '@aibert/maker-shared/teammate-status';
 import type { ChatUploadAttachment } from './chatServerMedia.js';
@@ -31,6 +34,7 @@ import { migrateLocalGroups, type ChatContentBlock } from './chatServerMigration
 import { CHAT_AUTH_RETRY_MS, CHAT_REFRESHABLE_ERROR_CODES, ChatResponseError, LOCAL_FILE_REFUSALS, chatErrorDiagnostic, chatGroupFailure, chatRequestCaller, chatRetryDeadline, chatRouteNonIds, detailsDiagnostic, missingGroupCode, retryableResponse } from './chatServerErrors.js';
 import { chatInviteShareBase, createChatInviteShare, notifyChatInviteRevoked, resolveChatInviteShare } from './chatInviteShares.js';
 import { createChatMedia } from './chatServerMedia.js';
+import { createProjectMaterialsApi } from './chatProjectMaterials.js';
 import { chatServerWorkspaces } from './chatServerWorkspaces.js';
 import { ownerScopedUserDataPath } from '../appSessionState.js';
 import { onProjectCatalogChanged } from '../projectCatalogEvents.js';
@@ -217,6 +221,8 @@ export function splitChatMessageText(text: string, max = CHAT_MESSAGE_TEXT_MAX):
   if (rest) pieces.push(rest);
   return pieces;
 }
+const PRIVATE_CHAT_PATH = '/api/v1/project-chat';
+
 export function withChatServer(local: BotGroupChatService, deps: BotGroupChatServiceDeps): BotGroupChatService {
   const endpoint = () => {
     // Explicit isolated testing remains possible; an installed app never reads it.
@@ -225,43 +231,83 @@ export function withChatServer(local: BotGroupChatService, deps: BotGroupChatSer
       return z.object({ baseUrl: z.literal('http://127.0.0.1:3018'), auth: z.literal('cindy') }).strict()
         .parse(JSON.parse(readFileSync(file, 'utf8'))).baseUrl;
     }
-    return getClientEndpoint('chatApiBaseUrl');
+    const selectedServer = ALBERT_DESKTOP_BRAND ? getAlbertSharingIdentity()?.origin : undefined;
+    const origin = selectedServer && parseAlbertServerUrl(selectedServer);
+    return origin ? `${origin}${PRIVATE_CHAT_PATH}` : getClientEndpoint('chatApiBaseUrl');
   };
+  // An unconfigured private deployment supports local teammate groups. A configured
+  // endpoint keeps ownership of shared groups even when the network is down.
+  const createSharedService = (baseUrl: string) => ALBERT_DESKTOP_BRAND && !baseUrl
+    ? undefined
+    : createChatServer(local, deps, {
+        baseUrl,
+        privateOrigin: ALBERT_DESKTOP_BRAND && baseUrl.endsWith(PRIVATE_CHAT_PATH) ? new URL(baseUrl).origin : undefined,
+      });
   let baseUrl = endpoint();
   let activeScope = deps.captureOwnerScope?.();
-  let active = createChatServer(local, deps, { baseUrl });
+  let active = createSharedService(baseUrl);
+  const localGroupIds = new Set<string>();
+  let listedLocalGroups = false;
   const service = () => {
-    if (baseUrl !== endpoint() || (activeScope && deps.isOwnerScopeCurrent && !deps.isOwnerScopeCurrent(activeScope))) {
-      active.dispose();
-      baseUrl = endpoint();
+    const nextBaseUrl = endpoint();
+    if (baseUrl !== nextBaseUrl || (activeScope && deps.isOwnerScopeCurrent && !deps.isOwnerScopeCurrent(activeScope))) {
+      active?.dispose();
+      baseUrl = nextBaseUrl;
       activeScope = deps.captureOwnerScope?.();
-      active = createChatServer(local, deps, { baseUrl });
+      active = createSharedService(baseUrl);
+      localGroupIds.clear();
+      listedLocalGroups = false;
     }
-    return active;
+    return active ?? local;
   };
+  const privateShared = () => ALBERT_DESKTOP_BRAND && baseUrl.endsWith(PRIVATE_CHAT_PATH);
+  const forGroup = (groupId: unknown) => {
+    const selected = service();
+    return typeof groupId === 'string' && localGroupIds.has(groupId) ? local : selected;
+  };
+  const forInput = (input: unknown) => forGroup(input && typeof input === 'object' && 'groupId' in input ? input.groupId : undefined);
   return {
     get chatServer() { return service().chatServer; },
-    listGroups: (...args) => service().listGroups(...args),
-    getGroup: (...args) => service().getGroup(...args),
+    listGroups: async () => {
+      const selected = service();
+      if (!privateShared()) return selected.listGroups();
+      const [shared, onDevice] = await Promise.all([selected.listGroups(), local.listGroups()]);
+      if (selected !== service()) return chatGroupFailure(new Error('OWNER_CHANGED'));
+      if (!shared.ok || !onDevice.ok) return shared;
+      const sharedIds = new Set(shared.groups.map(group => group.id));
+      const localGroups = onDevice.groups.filter(group => !sharedIds.has(group.id));
+      localGroupIds.clear();
+      for (const group of localGroups) localGroupIds.add(group.id);
+      listedLocalGroups = true;
+      return { ok: true, groups: [...shared.groups, ...localGroups] };
+    },
+    getGroup: async (groupId, options) => {
+      const selected = forGroup(groupId);
+      if (selected !== local && privateShared() && !listedLocalGroups && typeof groupId === 'string') {
+        const existing = await local.getGroup(groupId, options);
+        if (existing.ok && selected === service()) { localGroupIds.add(groupId); return existing; }
+      }
+      return selected.getGroup(groupId, options);
+    },
     createGroup: (...args) => service().createGroup(...args),
-    sendMessage: (...args) => service().sendMessage(...args),
-    updateGroup: (...args) => service().updateGroup(...args),
-    setMembers: (...args) => service().setMembers(...args),
-    deleteGroup: (...args) => service().deleteGroup(...args),
-    continueRound: (...args) => service().continueRound(...args),
-    stopRound: (...args) => service().stopRound(...args),
-    startPlan: (...args) => service().startPlan(...args),
-    dismissPlan: (...args) => service().dismissPlan(...args),
-    continuePlan: (...args) => service().continuePlan(...args),
-    retryPlan: (...args) => service().retryPlan(...args),
-    editPlanStep: (...args) => service().editPlanStep(...args),
+    sendMessage: (...args) => forInput(args[0]).sendMessage(...args),
+    updateGroup: (...args) => forInput(args[0]).updateGroup(...args),
+    setMembers: (...args) => forInput(args[0]).setMembers(...args),
+    deleteGroup: (...args) => forGroup(args[0]).deleteGroup(...args),
+    continueRound: (...args) => forGroup(args[0]).continueRound(...args),
+    stopRound: (...args) => forGroup(args[0]).stopRound(...args),
+    startPlan: (...args) => forInput(args[0]).startPlan(...args),
+    dismissPlan: (...args) => forInput(args[0]).dismissPlan(...args),
+    continuePlan: (...args) => forInput(args[0]).continuePlan(...args),
+    retryPlan: (...args) => forInput(args[0]).retryPlan(...args),
+    editPlanStep: (...args) => forInput(args[0]).editPlanStep(...args),
     settleLaneTurn: (...args) => service().settleLaneTurn(...args),
     refreshPendingInteraction: local.refreshPendingInteraction,
-    dispose: () => { active.dispose(); local.dispose(); },
+    dispose: () => { active?.dispose(); local.dispose(); },
   };
 }
 
-function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceDeps, config: { baseUrl: string }): BotGroupChatService {
+function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceDeps, config: { baseUrl: string; privateOrigin?: string }): BotGroupChatService {
   const scope = deps.captureOwnerScope?.();
   let disposed = false;
   // Demotion persisted for this owner applies before the server has answered.
@@ -270,6 +316,12 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   let savedShadows = JSON.stringify(deps.companionCloud?.homes.persistedShadows() ?? []);
   let connected = false;
   const current = () => !disposed && (!scope || !deps.isOwnerScopeCurrent || deps.isOwnerScopeCurrent(scope));
+  const privateToken = async () => {
+    if (getAlbertSharingIdentity()?.origin !== config.privateOrigin) throw new Error('OWNER_CHANGED');
+    const authorization = await getAlbertAuthorization();
+    if (!current() || getAlbertSharingIdentity()?.origin !== config.privateOrigin) throw new Error('OWNER_CHANGED');
+    return authorization?.origin === config.privateOrigin ? authorization?.accessToken : undefined;
+  };
   const displayHistory = chatLocalHistory(config.baseUrl, current);
   const sendJournal = chatSendJournal<SavedChatSend>(config.baseUrl, current);
   const threadIndexCache = createChatThreadIndexCache(config.baseUrl, () => selfId, current);
@@ -388,6 +440,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   let independentReplies = false;
   /** The server keeps a group's shared GitHub project (capability groupProject). */
   let supportsGroupProject = false;
+  let supportsProjectMaterials = false;
   /** The group's repository may be on another git host (GitLab, CNB, ...), not only GitHub. */
   let supportsGroupProjectGit = false;
   /** A reply's @ wakes the teammates it names (capability groupTeammateMentions). */
@@ -652,13 +705,15 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     if (subscribed) pendingSnapshots.set(key, read);
     return read;
   }
-  function request<T>(route: string, method: string, data?: unknown, actorId?: string, retried = false, successStatus?: number, gate?: typeof workGate, transportRetried = false): Promise<T> {
+  async function request<T>(route: string, method: string, data?: unknown, actorId?: string, retried = false, successStatus?: number, gate?: typeof workGate, transportRetried = false): Promise<T> {
     if (!current()) return Promise.reject(new Error('OWNER_CHANGED'));
     try { gate?.check(); } catch (error) { return Promise.reject(error); }
     if (!config.baseUrl) return Promise.reject(new Error('CHAT_ENDPOINT_UNAVAILABLE'));
     const url = new URL(`${config.baseUrl}/v1${route}`);
-    if (url.protocol !== 'https:' && (app.isPackaged || url.origin !== 'http://127.0.0.1:3018')) return Promise.reject(new Error('INVALID_CHAT_ENDPOINT'));
-    const token = getAccessToken();
+    const allowed = config.privateOrigin ? url.origin === config.privateOrigin
+      : url.protocol === 'https:' || (!app.isPackaged && url.origin === 'http://127.0.0.1:3018');
+    if (!allowed) return Promise.reject(new Error('INVALID_CHAT_ENDPOINT'));
+    const token = config.privateOrigin ? await privateToken() : getAccessToken();
     if (!token) return Promise.reject(new Error('AUTH_REQUIRED'));
     const started = Date.now();
     // Read only when the server refuses the request as malformed (see the failure log below).
@@ -686,7 +741,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
         throw new ChatResponseError('INVALID_CHAT_RESPONSE', status >= 400 ? status : 502, retryAt, undefined, serviceRetryAt);
       }
       const code = typeof value?.error?.code === 'string' ? value.error.code : 'REQUEST_FAILED';
-      if (status === 401 && !retried && CHAT_REFRESHABLE_ERROR_CODES.has(code)) {
+      if (!config.privateOrigin && status === 401 && !retried && CHAT_REFRESHABLE_ERROR_CODES.has(code)) {
         if (await refreshRejectedToken(token, !!gate) && current()) {
           return request<T>(route, method, data, actorId, true, successStatus, gate, transportRetried);
         }
@@ -947,6 +1002,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     });
   }
   const beginUpgrade = () => {
+    if (config.privateOrigin) return;
     if (Date.now() >= upgradeRetryAt) {
       upgradeRetryAt = Infinity;
       upgrade = undefined;
@@ -983,6 +1039,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     const known = resolvedGroups.get(groupId);
     if (known) { void ensureRegistered(); return known; }
     await ensureRegistered();
+    if (config.privateOrigin) return groupId;
     if (upgradedGroups.has(groupId)) return upgradedGroups.get(groupId)!;
     // A server room has no local row; only an existing local history may still need its upgrade.
     const [localRow] = await getDbClient().drizzle.select({ id: botGroups.id }).from(botGroups).where(eq(botGroups.id, groupId)).limit(1);
@@ -1075,6 +1132,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       independentReplies = groupCaps.independentReplies;
       singleSpeaker = me.capabilities?.groupSingleSpeaker === 1;
       supportsGroupProject = (me.capabilities as { groupProject?: number } | undefined)?.groupProject === 1;
+      supportsProjectMaterials = me.capabilities?.projectMaterials === 1;
       supportsGroupProjectGit = supportsGroupProject && (me.capabilities as { groupProjectGit?: number } | undefined)?.groupProjectGit === 1;
       supportsTeammateMentions = (me.capabilities as { groupTeammateMentions?: number } | undefined)?.groupTeammateMentions === 1;
       assistantActorId = groupAssistantId(me);
@@ -1233,14 +1291,24 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     // A step that ended while nothing followed the room sends no event from this cursor on.
     if (fresh) autoContinuePlans(roomId);
   }
+  let openingPrivateSocket = false;
   function connect() {
+    if (!config.privateOrigin) { openSocket(); return; }
+    if (!current() || socket || openingPrivateSocket || reconnect) return;
+    openingPrivateSocket = true;
+    void privateToken().then(token => {
+      if (token && current() && !socket) openSocket(token);
+    }).catch(() => undefined).finally(() => { openingPrivateSocket = false; });
+  }
+  function openSocket(privateAccessToken?: string) {
     if (!current()) return;
     const url = new URL(`${config.baseUrl}/v1/ws`);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(url); socket = ws;
+    const ws = privateAccessToken ? new WebSocket(url, { headers: { Authorization: `Bearer ${privateAccessToken}` } }) : new WebSocket(url);
+    socket = ws;
     ws.on('open', () => {
       if (!current() || socket !== ws) { ws.close(); return; }
-      ws.send(JSON.stringify({ type: 'auth', token: getAccessToken() }));
+      ws.send(JSON.stringify(privateAccessToken ? { type: 'auth' } : { type: 'auth', token: getAccessToken() }));
     });
     let frames = Promise.resolve();
     let listRetry: ReturnType<typeof setTimeout> | undefined;
@@ -1495,6 +1563,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       for (const reset of resetRetries.values()) clearTimeout(reset.timer);
       resetRetries.clear();
       if (!current() || socket !== ws) return;
+      if (config.privateOrigin) socket = undefined;
       const wasConnected = connected;
       connected = false;
       // Already-scheduled connected waits must obey the disconnected fallback too.
@@ -1502,7 +1571,10 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       // A failed handshake introduced no new synchronization gap. Rechecking the
       // same HTTP cache on every failed attempt would repeatedly download snapshots.
       if (wasConnected) for (const cache of histories.values()) cache.reconnect();
-      reconnect = setTimeout(connect, reconnectDelay);
+      reconnect = setTimeout(() => {
+        reconnect = undefined;
+        connect();
+      }, reconnectDelay);
       reconnectDelay = Math.min(reconnectDelay * 2, 15000);
     });
   }
@@ -2430,6 +2502,8 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       teammateActivity: teammateChatActivity({ executions: executions.filter(e => !isBotGroupAssistantWaitPrivate(waitInput(e), selfId)), plans: serverPlans, planning: !!deciding,
         archived: s.room.archived, lastMessageAt: projected.lastMessage?.createdAt ?? 0 }),
       projectDir: folder.dir, ...(folder.dir && folder.auto ? { projectDirAuto: true } : {}),
+      ...(!direct && supportsProjectMaterials ? { supportsProjectMaterials: true } : {}),
+      ...(!direct && config.privateOrigin ? { projectChatTextOnly: true } : {}),
       ...(!direct && supportsGroupProject ? { supportsGroupProject: true, project: readGroupRepository(s.room.project), ...(supportsGroupProjectGit ? { supportsGroupProjectGit: true } : {}) } : {}),
       // Only servers that tell a 分工 from a queue (kind) can hand one on by itself.
       ...(singleSpeaker ? { autoContinue: workspace?.autoContinue === true } : {}), speakingBotIds: speakers.map(s => s.botId), planningBotId: planning.get(roomId)?.botId ?? null, openPlan: open ? { id: open.id, status: open.status, currentStep: open.currentStep, stepCount: open.steps.length, currentBotName: open.steps[open.currentStep ?? 0]?.botName ?? null, currentStepStatus: open.steps[open.currentStep ?? 0]?.status ?? null, ...(open.kind ? { kind: open.kind } : {}) } : null,
@@ -2654,6 +2728,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     },
   });
   function triggerClaim(botIds?: string[], reason?: string) {
+    if (config.privateOrigin) return;
     if (reason === 'reconnect') workPolling.reset();
     else workPolling.wake(botIds);
   }
@@ -2661,14 +2736,16 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     if (!current()) return;
     // Metadata refresh, discovery, and actor actions have separate lifetimes.
     // A long room scan or an unavailable /me cannot hold another actor's reply.
-    workPolling.tick();
-    executionCore.retrySettlements();
+    if (!config.privateOrigin) {
+      workPolling.tick();
+      executionCore.retrySettlements();
+    }
     if (polling || Date.now() < Math.max(registrationRetryAt, workGate.until)) return;
     polling = true;
     void register('background').then(() => {
       beginUpgrade();
       if (!socket) connect();
-      workPolling.tick();
+      if (!config.privateOrigin) workPolling.tick();
     }).catch(() => undefined).finally(() => { polling = false; });
   }, 2000);
   const heartbeat = setInterval(executionCore.heartbeat, 15000);
@@ -2720,6 +2797,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   };
   // Share references resolve only through this edition's configured Share Server.
   const inviteToken = async (link: string) => {
+    if (config.privateOrigin) return z.string().regex(/^[A-Za-z0-9_-]{43}$/).parse(parseChatInvitationToken(link) ?? '');
     const shareId = parseChatInvitationShareId(link);
     return z.string().regex(/^[A-Za-z0-9_-]{43}$/).parse(shareId ? await resolveChatInviteShare(shareId) : parseChatInvitationToken(link) ?? '');
   };
@@ -2745,6 +2823,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   const postedThreads = new Map<string, ThreadPost>();
   const commitThreadPost = (post: ThreadPost) => { post.prepared?.commit(); post.prepared = undefined; };
   const chatServer: ChatServerApi = {
+    projectMaterials: createProjectMaterialsApi(api, () => supportsProjectMaterials, current, deps.draftProjectMaterial),
     mask: input => result(async () => {
       await register('foreground');
       if (!supportsMaskHistory || (input.action && !personalMask)) throw new Error('UNSUPPORTED_OPERATION');
@@ -3044,11 +3123,11 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       const i = z.object({ groupId: id, clientId: operationId }).parse(input);
       const actor = invitationActor(await groupSnapshot(i.groupId));
       if (!actor) throw new Error('ROLE_REQUIRED');
-      chatInviteShareBase();
+      if (!config.privateOrigin) chatInviteShareBase();
       const invite = inviteResponse(z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{43}$/), ...inviteFields }).refine(validInvite),
         await api(`/conversations/${i.groupId}/invite-links`, 'POST', { operationId: i.clientId }, actor, false, 200),
       );
-      const link = await createChatInviteShare(i.groupId, invite.token, actor);
+      const link = config.privateOrigin ? `aibert://chat-invite/${invite.token}` : await createChatInviteShare(i.groupId, invite.token, actor);
       return { link, expiresAt: invite.expiresAt, ...(invite.reusable !== undefined ? { reusable: invite.reusable } : {}) };
     }),
     revokeInvite: input => result(async () => {
@@ -3107,6 +3186,8 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
     const i = z.object({ conversationKind: z.literal('direct').optional(), groupId: id, text: z.string().max(8000), clientId: z.string().min(8).max(160),
       mentions: z.object({ all: z.boolean(), allBots: z.boolean().optional(), botIds: z.array(z.string()) }), division: z.boolean().optional(), attachments: z.array(z.unknown()).optional(),
       quote: z.object({ messageId: id }).strict().optional() }).parse(input);
+    if (config.privateOrigin && i.attachments?.length) throw new Error('INVALID_ATTACHMENT');
+    if (config.privateOrigin && i.division) throw new Error('INVALID_INPUT');
     const journalKey = JSON.stringify([i.groupId, i.clientId, origin?.controllerDeviceId ?? null]);
     const signature = createHash('sha256').update(JSON.stringify({ ...i, attachments: undefined })).digest('hex');
     const journal = sendJournal.read(journalKey, signature);

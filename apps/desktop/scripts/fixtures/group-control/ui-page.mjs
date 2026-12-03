@@ -292,12 +292,12 @@ export default {
       assert.equal(await activeTask.locator('time').textContent(), new Intl.DateTimeFormat(ui.locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date('2026-12-15')));
       assert.equal(await dialog.getByRole('button', { name: await label('addTask') }).count(), owner ? 1 : 0);
       await dialog.getByText(sample.name, { exact: true }).waitFor();
-      // The old task cards had different footer positions when only one card had a description.
+      // The three columns start on the same row even when descriptions give cards different heights.
       if (owner && await page.evaluate(() => innerWidth >= 768)) {
         const rects = await dialog.getByRole('article').evaluateAll(cards =>
-          cards.map(card => { const { top, bottom } = card.getBoundingClientRect(); return { top, bottom }; }));
+          cards.map(card => { const { top } = card.getBoundingClientRect(); return top; }));
         assert.equal(rects.length, 3);
-        assert.ok(rects.every(rect => Math.abs(rect.top - rects[0].top) <= 1 && Math.abs(rect.bottom - rects[0].bottom) <= 1), 'summary cards align across all three lanes');
+        assert.ok(rects.every(top => Math.abs(top - rects[0]) <= 1), 'summary cards start at the same height across all three columns');
       }
       await ui.capture('task-board');
       const more = await ui.t('bots.list.moreActions', { name: sample.doing });
@@ -311,9 +311,12 @@ export default {
         await menu.getByRole('menuitemradio', { name: await label('done'), exact: true }).click();
         await dialog.getByRole('region', { name: await label('done') }).getByRole('heading', { name: sample.doing }).waitFor();
       }
+      await menu.waitFor({ state: 'hidden' });
       await dialog.getByRole('button', { name: sample.doing, exact: true }).click();
+      await dialog.getByRole('button', { name: await label('tasks'), exact: true }).waitFor();
       await dialog.getByRole('article').getByText(sample.description, { exact: true }).waitFor();
-      await dialog.getByRole('button', { name: await label('tasks'), exact: true }).click();
+      await page.keyboard.press('Escape');
+      await dialog.getByRole('button', { name: sample.doing, exact: true }).waitFor();
       await dialog.getByRole('tab', { name: await label('files') }).click();
       await dialog.getByText(sample.spreadsheet).waitFor();
       assert.equal(await dialog.getByRole('button', { name: await label('upload') }).count(), owner ? 1 : 0);
@@ -322,15 +325,24 @@ export default {
         await dialog.getByText(sample.report).waitFor();
       }
       await ui.capture('project-files');
+      await dialog.getByRole('tab', { name: await label('notes') }).click();
+      const notes = dialog.getByRole('button', { name: sample.notes });
+      await notes.waitFor();
+      const rangeStart = dialog.getByLabel(await ui.t('bots.groupChat.materials.rangeStart'));
+      assert.equal(await rangeStart.count(), 0, 'date range stays collapsed on the notes list');
+      await ui.capture('meeting-notes');
       if (owner) {
-        await dialog.getByRole('tab', { name: await label('notes') }).click();
-        await dialog.getByLabel(await ui.t('bots.groupChat.materials.rangeStart')).waitFor();
-        const notes = dialog.getByRole('button', { name: sample.notes });
-        await notes.waitFor();
-        await ui.capture('meeting-notes');
-        await notes.click();
-        await dialog.getByRole('tabpanel', { name: await label('notes') }).getByText(sample.description, { exact: true }).waitFor();
+        await dialog.getByRole('button', { name: await ui.t('bots.groupChat.materials.draft') }).click();
+        await rangeStart.waitFor();
+        await ui.capture('meeting-notes-draft-range');
+        await page.keyboard.press('Escape');
+        await rangeStart.waitFor({ state: 'hidden' });
       }
+      await notes.click();
+      const notesPanel = dialog.getByRole('tabpanel', { name: await label('notes') });
+      await notesPanel.getByText(sample.description, { exact: true }).waitFor();
+      await page.keyboard.press('Escape');
+      await notes.waitFor();
       return;
     }
     if (definition.data?.materialRole) {

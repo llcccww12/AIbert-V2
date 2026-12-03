@@ -5,9 +5,10 @@ import { MemoryRouter, RouterProvider, createMemoryRouter, useLocation } from 'r
 import { transferableAbortController } from 'node:util';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ChatGroupSettings } from '../ChatGroupSettings';
+import { GroupProjectSpace } from '../GroupProjectSpace';
 import { BotSettingsDrawer } from '../BotSettingsDrawer';
-import type { BotGroupMutationResult, BotGroupSummary } from '../../../../shared/botGroupChat';
-const mocks = vi.hoisted(() => ({ manage: vi.fn(), updateBotGroup: vi.fn(async (): Promise<BotGroupMutationResult> => ({ ok: true })), ownedBots: vi.fn(), projectInviteCandidates: vi.fn(), projectMaterials: vi.fn(), refresh: vi.fn(), confirm: vi.fn(), toastSuccess: vi.fn(), toastError: vi.fn() }));
+import type { BotGroupDetail, BotGroupMutationResult, BotGroupSummary } from '../../../../shared/botGroupChat';
+const mocks = vi.hoisted(() => ({ manage: vi.fn(), updateBotGroup: vi.fn(async (): Promise<BotGroupMutationResult> => ({ ok: true })), ownedBots: vi.fn(), projectInviteCandidates: vi.fn(), projectMaterials: vi.fn(), projectWorkspace: vi.fn(), refresh: vi.fn(), confirm: vi.fn(), toastSuccess: vi.fn(), toastError: vi.fn() }));
 const profiles = vi.hoisted(() => ({
   list: [{ id: 'bot', name: 'Partner', status: 'active', sessions: [] as Array<{ id: string }>, capabilities: {}, skills: [] as string[] }],
 }));
@@ -372,6 +373,8 @@ beforeEach(() => {
   profiles.list = [activeProfile('bot', 'Partner')];
   vi.clearAllMocks(); mocks.manage.mockResolvedValue({ ok: true }); mocks.ownedBots.mockResolvedValue({ ok: true, bots: [] });
   mocks.projectMaterials.mockReset();
+  mocks.projectWorkspace.mockReset();
+  mocks.projectInviteCandidates.mockReset();
   mocks.confirm.mockResolvedValue(true);
   Object.defineProperty(window, 'electronAPI', { configurable: true, value: { maker: { chatServer: mocks, updateBotGroup: mocks.updateBotGroup } } });
 });
@@ -707,6 +710,7 @@ it('gives every member the same invite menu: a friends link only with permission
     await waitFor(() => expect(mocks.manage).toHaveBeenCalledWith({ groupId: 'room', action: { type: 'member', actorId: 'spare', action: 'invite' } }));
     expect(mocks.toastSuccess).toHaveBeenCalledWith(`${key('inviteBotsAdded')}:Spare`);
     expect(mocks.refresh).toHaveBeenCalledOnce();
+    expect(screen.getByRole('menuitem', { name: new RegExp('Spare.*inviteAdded') }).getAttribute('aria-disabled')).toBe('true');
     expect(screen.queryByRole('menuitem', { name: 'Partner' })).toBeNull();
   } finally { height.mockRestore(); }
 });
@@ -714,7 +718,8 @@ it('gives every member the same invite menu: a friends link only with permission
 // Unit: an owner of a private text-only project group needs a real directory
 // action alongside the existing link. The public group test cannot cover that capability.
 it('shows the employee directory, AI partners and link invitation for a private project', async () => {
-  mocks.projectInviteCandidates.mockResolvedValue({ ok: true, employees: [
+  mocks.projectInviteCandidates.mockResolvedValueOnce({ ok: false, errorCode: 'REQUEST_FAILED' })
+    .mockResolvedValue({ ok: true, employees: [
     { id: 'employee-12345678', name: 'Ada' },
     { id: 'employee-87654321', name: 'Ada' },
   ], nextCursor: '' });
@@ -727,22 +732,59 @@ it('shows the employee directory, AI partners and link invitation for a private 
     expect(await screen.findByRole('menuitem', { name: name => name.startsWith(key('inviteAIPartners')) })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: name => name.startsWith(key('inviteByLink')) })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: name => name.startsWith(key('inviteEmployees')) }));
+    // A failed directory request stays in context and can be retried.
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'commonUi.retry' }));
     // Same names must expose distinct account IDs before selecting someone to share history with.
-    expect(await screen.findByText('ID …12345678')).toBeTruthy();
+    expect(await screen.findByText('…12345678')).toBeTruthy();
     const search = screen.getByLabelText(key('searchEmployees'));
     const maxQuery = 'x'.repeat(120);
     fireEvent.change(search, { target: { value: maxQuery } });
     await waitFor(() => expect(mocks.projectInviteCandidates).toHaveBeenCalledWith({
       groupId: 'room', query: maxQuery, cursor: undefined,
     }));
-    await screen.findByText('ID …87654321');
+    await screen.findByText('…87654321');
     fireEvent.change(search, { target: { value: maxQuery + 'x' } });
     expect(screen.queryByRole('status')).toBeNull();
-    fireEvent.click(screen.getByText('ID …87654321'));
+    fireEvent.click(screen.getByText('…87654321'));
     await waitFor(() => expect(mocks.manage).toHaveBeenCalledWith({
       groupId: 'room', action: { type: 'member', actorId: 'employee-87654321', action: 'addEmployee' },
     }));
+    expect(search).toBe(document.activeElement);
+    expect((search as HTMLInputElement).value).toBe(maxQuery);
+    fireEvent.click(screen.getByText('…12345678'));
+    await waitFor(() => expect(mocks.manage).toHaveBeenLastCalledWith({
+      groupId: 'room', action: { type: 'member', actorId: 'employee-12345678', action: 'addEmployee' },
+    }));
   } finally { height.mockRestore(); }
+});
+
+// Unit: the production dialog used to close even with an IME or an active editor.
+// A title typed in either tab is enough to exercise composition, discard, and the list fallback.
+it.each(['tasks', 'notes'] as const)('keeps project space open when escaping the %s editor', async tab => {
+  const data = { ...group(), members: [{ ...group().members[0]!, role: 'owner' }] } as BotGroupDetail;
+  mocks.projectWorkspace.mockResolvedValue({ ok: true, tasks: [], canManage: true });
+  mocks.projectMaterials.mockResolvedValue({ ok: true, materials: [], canManage: true });
+  const onClose = vi.fn();
+  render(<GroupProjectSpace group={data} onClose={onClose} />);
+  const project = within(screen.getByRole('dialog', { name: 'bots.groupChat.workspace.title' }));
+  if (tab === 'notes') fireEvent.click(project.getByRole('tab', { name: 'bots.groupChat.workspace.notes' }));
+  const addName = tab === 'tasks' ? 'bots.groupChat.workspace.addTask' : 'bots.groupChat.meetingNotes.add';
+  fireEvent.click((await project.findAllByRole('button', { name: addName }))[0]!);
+  const titleName = tab === 'tasks' ? 'bots.groupChat.workspace.taskTitle' : 'bots.memory.titleLabel';
+  const title = project.getByRole('textbox', { name: titleName });
+  fireEvent.change(title, { target: { value: 'Unsaved draft' } });
+  for (const ime of [{ isComposing: true }, { keyCode: 229 }]) {
+    fireEvent.keyDown(title, { key: 'Escape', ...ime });
+  }
+  expect(mocks.confirm).not.toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+  mocks.confirm.mockResolvedValueOnce(false);
+  await act(async () => { fireEvent.keyDown(title, { key: 'Escape' }); });
+  expect((title as HTMLInputElement).value).toBe('Unsaved draft');
+  await act(async () => { fireEvent.keyDown(title, { key: 'Escape' }); });
+  expect(project.queryByRole('textbox', { name: titleName })).toBeNull();
+  expect(await project.findAllByRole('button', { name: addName })).not.toHaveLength(0);
+  expect(onClose).not.toHaveBeenCalled();
 });
 
 // 测试价值

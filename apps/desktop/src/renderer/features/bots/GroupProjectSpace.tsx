@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
-import { ArrowLeft, Download, Ellipsis, FileText, Pencil, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore, type FormEvent, type Ref } from 'react';
+import { ArrowLeft, Calendar, Download, Ellipsis, FileText, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatBytes } from '@/components/chat/formatBytes';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +32,9 @@ import {
   type ProjectWorkspaceAction,
   type ProjectWorkspaceResult,
 } from '../../../shared/botGroupChat';
+import { toast } from '@/lib/toast';
+import { BotAvatar } from './BotAvatar';
+import { ProjectSpaceRefresh, type ProjectSpaceNavigation } from './projectSpaceControls';
 import { ChatGroupMaterials } from './ChatGroupMaterials';
 import { chatErrorKey } from './chatError';
 import { botGroupMemberDisplayName } from './BotGroupTimelineModel';
@@ -66,19 +69,61 @@ function WorkspaceDialog({ group, onClose }: { group: BotGroupDetail; onClose():
   const [visited, setVisited] = useState<ReadonlySet<(typeof tabs)[number]>>(() => new Set(['tasks']));
   const id = useId();
   const me = group.members.find(member => member.isSelf);
-  return <Dialog.Root open onOpenChange={open => { if (!open) onClose(); }}>
+  const tasksNavigation = useRef<ProjectSpaceNavigation>(null);
+  const notesNavigation = useRef<ProjectSpaceNavigation>(null);
+  const { confirm } = useConfirmDialog();
+  const confirming = useRef(false);
+
+  async function discardDrafts(leave: () => void) {
+    if (confirming.current) return;
+    confirming.current = true;
+    const scope = getDataOwnerGeneration();
+    try {
+      if (await confirm({ title: t('projectSettings.discardHint'), confirmText: t('bots.memory.discard'),
+        cancelText: t('projectSettings.keepEditing'), confirmVariant: 'destructive' })
+        && isDataOwnerGenerationCurrent(scope)) leave();
+    } finally {
+      confirming.current = false;
+    }
+  }
+
+  function close() {
+    const panels = [tasksNavigation.current, notesNavigation.current];
+    if (panels.some(panel => panel?.busy)) return;
+    if (panels.some(panel => panel?.dirty)) void discardDrafts(onClose);
+    else onClose();
+  }
+
+  function escape(event: KeyboardEvent) {
+    if (event.isComposing || event.keyCode === 229) {
+      event.preventDefault();
+      return;
+    }
+    const navigation = tab === 'tasks' ? tasksNavigation.current : tab === 'notes' ? notesNavigation.current : null;
+    if (!navigation?.back) return;
+    event.preventDefault();
+    if (navigation.busy) return;
+    if (navigation.dirty) void discardDrafts(navigation.back);
+    else navigation.back();
+  }
+
+  return <Dialog.Root open onOpenChange={open => { if (!open) close(); }}>
     <Dialog.Portal>
       <Dialog.Overlay className="modal-scrim fixed inset-0 z-modal" />
-      <Dialog.Content onPointerDownOutside={event => event.preventDefault()}
+      <Dialog.Content onEscapeKeyDown={escape} onPointerDownOutside={event => event.preventDefault()}
         className="modal-panel fixed left-1/2 top-1/2 z-modal flex max-h-[min(680px,calc(100vh-32px))] min-h-[min(400px,calc(100vh-32px))] w-[min(960px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden outline-none">
         <header className="flex shrink-0 items-start justify-between gap-4 px-6 pb-3 pt-5">
           <div className="min-w-0">
             <Dialog.Title className="text-20 font-medium">{t(projectSpaceKey('title'))}</Dialog.Title>
             <Dialog.Description className="truncate text-13 text-[var(--text-secondary)]">{group.name}</Dialog.Description>
           </div>
-          <Dialog.Close aria-label={t('bots.close')} className="flex size-8 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
-            <X size={18} aria-hidden />
-          </Dialog.Close>
+          <Tip text={t('bots.close')}>
+            <Dialog.Close asChild>
+              <Button variant="secondary" tone="quiet" size="md" className="aspect-square px-0" aria-label={t('bots.close')}>
+                <X size={16} aria-hidden />
+              </Button>
+            </Dialog.Close>
+          </Tip>
         </header>
         <UnderlineTabs value={tab} onValueChange={value => {
           setTab(value);
@@ -88,9 +133,9 @@ function WorkspaceDialog({ group, onClose }: { group: BotGroupDetail; onClose():
         {tabs.map(value => <div key={value} hidden={value !== tab} id={`${id}-${value}-panel`} role="tabpanel"
           aria-labelledby={`${id}-${value}`} className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
           {visited.has(value) && <SettingsDrawerScope>
-            {value === 'tasks' && <ProjectBoard group={group} />}
+            {value === 'tasks' && <ProjectBoard group={group} navigationRef={tasksNavigation} />}
             {value === 'files' && <ProjectFiles group={group} />}
-            {value === 'notes' && <ChatGroupMaterials groupId={group.id} owner={me?.role === 'owner' && !group.archived} allowRange />}
+            {value === 'notes' && <ChatGroupMaterials groupId={group.id} owner={me?.role === 'owner' && !group.archived} allowRange context="notes" navigationRef={notesNavigation} />}
           </SettingsDrawerScope>}
         </div>)}
       </Dialog.Content>
@@ -170,7 +215,7 @@ function WorkspaceFeedback({ pending, error, onRefresh }: { pending: boolean; er
   </>;
 }
 
-function ProjectBoard({ group }: { group: BotGroupDetail }) {
+function ProjectBoard({ group, navigationRef }: { group: BotGroupDetail; navigationRef: Ref<ProjectSpaceNavigation> }) {
   const { t, i18n } = useTranslation();
   const { confirm } = useConfirmDialog();
   const { items, setItems, access, nextCursor, pending, error, run, load } = useWorkspaceItems<ProjectTask>(group.id, 'tasks');
@@ -179,8 +224,8 @@ function ProjectBoard({ group }: { group: BotGroupDetail }) {
   const [selectedTaskId, setSelectedTaskId] = useState<string>();
   const selectedTask = items?.find(task => task.id === selectedTaskId);
   const people = group.members.flatMap(member => member.actorKind === 'human' && member.status === 'active' && member.actorId
-    ? [{ value: member.actorId, label: member.isSelf ? t('bots.groupChat.server.settings.you') : botGroupMemberDisplayName(member) }] : []);
-  const memberNames = new Map(people.map(member => [member.value, member.label]));
+    ? [{ member, value: member.actorId, label: member.isSelf ? t('bots.groupChat.server.settings.you') : botGroupMemberDisplayName(member) }] : []);
+  const assignees = new Map(people.map(person => [person.value, person]));
   const me = group.members.find(member => member.isSelf)?.actorId;
   const canManage = access.canManage && !group.archived;
   const emptyAssignee = t(projectSpaceKey(unassigned));
@@ -193,6 +238,15 @@ function ProjectBoard({ group }: { group: BotGroupDetail }) {
     || (filter === 'mine' && task.assigneeId === me));
   const invalidTitle = editing && Array.from(editing.fields.title.trim()).length > PROJECT_MATERIAL_TITLE_MAX;
   const invalidDescription = editing && new TextEncoder().encode(editing.fields.description).length > PROJECT_TASK_DESCRIPTION_MAX_BYTES;
+
+  const initialFields = editing?.original ?? newTask;
+  useImperativeHandle(navigationRef, () => ({
+    back: editing || selectedTask ? () => { setEditing(undefined); setSelectedTaskId(undefined); } : undefined,
+    dirty: !!editing && (editing.fields.title !== initialFields.title || editing.fields.description !== initialFields.description
+      || editing.fields.assigneeId !== initialFields.assigneeId || editing.fields.status !== initialFields.status
+      || editing.fields.dueDate !== initialFields.dueDate),
+    busy: !!editing && (pending === 'createTask' || pending === 'editTask'),
+  }));
 
   function receiveTask(result: Success, creating = false) {
     const task = result.task;
@@ -212,7 +266,7 @@ function ProjectBoard({ group }: { group: BotGroupDetail }) {
 
   async function remove(task: ProjectTask) {
     if (!canManage || pending) return;
-    if (!await confirm({ title: t(projectSpaceKey('deleteTask')), description: task.title, confirmText: t(projectSpaceKey('remove')),
+    if (!await confirm({ title: t(projectSpaceKey('deleteTask')), description: task.title, confirmText: t(projectSpaceKey('deleteTaskAction')),
       cancelText: t('bots.cancel'), confirmVariant: 'destructive' })) return;
     void run({ type: 'deleteTask', id: task.id, expectedRevision: task.revision }, () => {
       setItems(previous => previous?.filter(item => item.id !== task.id) ?? null);
@@ -221,10 +275,20 @@ function ProjectBoard({ group }: { group: BotGroupDetail }) {
   }
 
   function assignment(task: ProjectTask) {
-    const assignee = task.assigneeId ? memberNames.get(task.assigneeId) ?? t(projectSpaceKey('formerMember')) : emptyAssignee;
-    return <div className={`flex min-w-0 items-center justify-between gap-3 ${SETTINGS_HINT}`}>
-      <span className="truncate" title={assignee}>{assignee}</span>
-      {task.dueDate && <time className="shrink-0 tabular-nums" dateTime={task.dueDate}>{date.format(new Date(task.dueDate))}</time>}
+    const person = task.assigneeId ? assignees.get(task.assigneeId) : undefined;
+    const assignee = task.assigneeId ? person?.label ?? t(projectSpaceKey('formerMember')) : emptyAssignee;
+    const member = person?.member;
+    const due = task.dueDate ? date.format(new Date(task.dueDate)) : undefined;
+    return <div className={`flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 ${SETTINGS_HINT}`}>
+      <div className="flex min-w-0 items-center gap-1.5">
+        {member && <BotAvatar bot={{ name: botGroupMemberDisplayName(member), avatar: member.avatar,
+          avatarColor: member.avatarColor, avatarUrl: member.avatarUrl }} size="xs" />}
+        <span className="truncate" title={assignee}>{assignee}</span>
+      </div>
+      {due && <time className="inline-flex shrink-0 items-center gap-1 tabular-nums" dateTime={task.dueDate}
+        aria-label={`${t(projectSpaceKey('dueDate'))} ${due}`}>
+        <Calendar size={12} aria-hidden />{due}
+      </time>}
     </div>;
   }
 
@@ -264,12 +328,12 @@ function ProjectBoard({ group }: { group: BotGroupDetail }) {
 
   const updateFields = (values: Partial<ProjectTaskFields>) => setEditing(previous => previous && ({ ...previous, fields: { ...previous.fields, ...values } }));
   const assigneeOptions = [{ value: unassigned, label: emptyAssignee }, ...people];
-  if (editing?.fields.assigneeId && !memberNames.has(editing.fields.assigneeId)) {
+  if (editing?.fields.assigneeId && !assignees.has(editing.fields.assigneeId)) {
     assigneeOptions.push({ value: editing.fields.assigneeId, label: t(projectSpaceKey('formerMember')) });
   }
 
   return <div className="flex flex-col gap-3">
-    <WorkspaceFeedback error={error} pending={pending === 'tasks'} onRefresh={() => { setEditing(undefined); void load(undefined, filter); }} />
+    <WorkspaceFeedback error={error} pending={items === null && pending === 'tasks'} onRefresh={() => void load(undefined, filter)} />
     {editing && canManage ? <form className="flex min-w-0 flex-col gap-3" onSubmit={save}>
       <h3 className="text-16 font-medium">{t(projectSpaceKey(editing.original ? 'editTask' : 'addTask'))}</h3>
       <FormField label={t(projectSpaceKey('taskTitle'))} error={invalidTitle ? t('bots.memory.tooLong') : undefined}>{props =>
@@ -293,8 +357,8 @@ function ProjectBoard({ group }: { group: BotGroupDetail }) {
         </FormField>
       </div>
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" size="sm" disabled={!!pending} onClick={() => setEditing(undefined)}>{t('bots.cancel')}</Button>
-        <Button type="submit" variant="cta" size="sm" loading={pending === 'createTask' || pending === 'editTask'}
+        <Button variant="secondary" size="md" disabled={!!pending} onClick={() => setEditing(undefined)}>{t('bots.cancel')}</Button>
+        <Button type="submit" variant="cta" size="md" loading={pending === 'createTask' || pending === 'editTask'}
           disabled={!!pending || invalidTitle || invalidDescription || !editing.fields.title.trim()}>{t(projectSpaceKey('save'))}</Button>
       </div>
     </form> : selectedTask ? <>
@@ -325,10 +389,8 @@ function ProjectBoard({ group }: { group: BotGroupDetail }) {
           }}
           options={PROJECT_TASK_ASSIGNEE_FILTERS.map(value => ({ value, label: t(projectSpaceKey(value)) }))} />
         <div className="ml-auto flex flex-wrap gap-2">
-          <Tip text={t(projectSpaceKey('refresh'))}>
-            <Button variant="secondary" size="md" className="aspect-square px-0" aria-label={t(projectSpaceKey('refresh'))}
-              disabled={!!pending} onClick={() => void load(undefined, filter)}><RefreshCw size={14} aria-hidden /></Button>
-          </Tip>
+          <ProjectSpaceRefresh disabled={!!pending} loading={items !== null && pending === 'tasks'}
+            onClick={() => void load(undefined, filter)} />
           {canManage && <Button variant="cta" size="md" disabled={!!pending} onClick={() => setEditing({ fields: newTask })}>
             <Plus size={14} aria-hidden />{t(projectSpaceKey('addTask'))}
           </Button>}
@@ -337,22 +399,26 @@ function ProjectBoard({ group }: { group: BotGroupDetail }) {
       {items && <div className="grid items-start gap-3 md:grid-cols-3">
         {statusOptions.map(({ value, label }) => {
           const tasks = filtered.filter(task => task.status === value);
-          return <section key={value} className="flex min-w-0 flex-col gap-2" aria-label={label}>
+          return <section key={value} className="flex min-w-0 flex-col gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] p-2.5" aria-label={label}>
             <h3 className="flex items-center gap-2 px-1 pb-1 text-13 font-medium">{label}
               <Badge size="xs" className="tabular-nums">{count.format(tasks.length)}</Badge>
             </h3>
-            {tasks.length === 0 ? <SettingsNotice>{t(projectSpaceKey('emptyTasks'))}</SettingsNotice> : tasks.map(task => <SettingsCard key={task.id} role="article">
-              <div className="px-3 pb-2 pt-3">
-                <div className="flex min-w-0 items-center justify-between gap-1">
-                  <h4 className="min-w-0 flex-1 text-13 font-medium leading-[1.5]">
-                    <button type="button" title={task.title} className="block min-h-7 w-full truncate rounded text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-                      onClick={() => setSelectedTaskId(task.id)}>{task.title}</button>
-                  </h4>
-                  {taskActions(task)}
-                </div>
-                <div className={`mt-1 h-[1lh] ${SETTINGS_HINT}`}>
-                  {task.description && <p className="line-clamp-1 [overflow-wrap:anywhere]">{task.description}</p>}
-                </div>
+            {tasks.length === 0 ? <div className="px-1 pb-1 text-12 text-[var(--text-tertiary)]">
+              <p>{t(projectSpaceKey('emptyTasks'))}</p>
+              {canManage && value === 'todo' && filter === 'all' && <Button variant="secondary" tone="quiet" size="sm" compact
+                className="-ml-2 mt-1" disabled={!!pending} onClick={() => setEditing({ fields: newTask })}>
+                <Plus size={14} aria-hidden />{t(projectSpaceKey('addTask'))}
+              </Button>}
+            </div> : tasks.map(task => <SettingsCard key={task.id} role="article">
+              <div className="flex min-w-0 items-start gap-1 p-2">
+                <h4 className="min-w-0 flex-1" aria-label={task.title}>
+                  <button type="button" aria-label={task.title} className="block min-h-7 w-full rounded-lg px-1.5 py-1 text-left hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                    onClick={() => setSelectedTaskId(task.id)}>
+                    <span title={task.title} className="block truncate text-13 font-medium leading-[1.5]">{task.title}</span>
+                    {task.description && <span className={`mt-1 line-clamp-2 [overflow-wrap:anywhere] ${SETTINGS_HINT}`}>{task.description}</span>}
+                  </button>
+                </h4>
+                {taskActions(task)}
               </div>
               <div className="border-t border-[var(--border-default)] px-3 py-2">{assignment(task)}</div>
             </SettingsCard>)}
@@ -368,25 +434,29 @@ function ProjectFiles({ group }: { group: BotGroupDetail }) {
   const { t, i18n } = useTranslation();
   const { confirm } = useConfirmDialog();
   const { items, setItems, access, nextCursor, pending, error, run, load } = useWorkspaceItems<ProjectFile>(group.id, 'files');
-  const [upload, setUpload] = useState<Success>();
+  const [uploadFailures, setUploadFailures] = useState<Success['failed']>();
+  const [downloadId, setDownloadId] = useState<string>();
   const locale = i18n?.resolvedLanguage ?? i18n?.language;
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
   const canManage = access.canManage && !group.archived;
 
   async function addFiles() {
-    setUpload(undefined);
+    setUploadFailures(undefined);
     let uploaded = false;
     await run({ type: 'uploadFiles' }, result => {
       if (result.cancelled) return;
-      setUpload(result);
-      uploaded = Boolean(result.uploaded);
+      setUploadFailures(result.failed);
+      if (result.uploaded) {
+        toast.success(t(projectSpaceKey('uploaded'), { count: result.uploaded }));
+        uploaded = true;
+      }
     });
     if (uploaded) void load();
   }
 
   async function remove(file: ProjectFile) {
     if (!canManage || pending) return;
-    if (!await confirm({ title: t(projectSpaceKey('deleteFile')), description: file.name, confirmText: t(projectSpaceKey('remove')),
+    if (!await confirm({ title: t(projectSpaceKey('deleteFile')), description: file.name, confirmText: t(projectSpaceKey('deleteFileAction')),
       cancelText: t('bots.cancel'), confirmVariant: 'destructive' })) return;
     void run({ type: 'deleteFile', id: file.id }, () => setItems(previous => previous?.filter(item => item.id !== file.id) ?? null));
   }
@@ -397,25 +467,26 @@ function ProjectFiles({ group }: { group: BotGroupDetail }) {
         {t(projectSpaceKey('uploadHint'), { size: formatBytes(access.maxUploadBytes, locale) })}
       </p>}
       <div className="ml-auto flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" disabled={!!pending} onClick={() => void load()}>{t(projectSpaceKey('refresh'))}</Button>
-        {canManage && <Button variant="cta" size="sm" loading={pending === 'uploadFiles'} disabled={!!pending} onClick={() => void addFiles()}>
+        <ProjectSpaceRefresh disabled={!!pending} loading={items !== null && pending === 'files'} onClick={() => void load()} />
+        {canManage && <Button variant="cta" size="md" loading={pending === 'uploadFiles'} disabled={!!pending} onClick={() => void addFiles()}>
           <Upload size={14} aria-hidden />{t(projectSpaceKey('upload'))}
         </Button>}
       </div>
     </div>
-    <WorkspaceFeedback error={error} pending={pending === 'files' || pending === 'downloadFile'} onRefresh={() => void load()} />
-    {!!upload?.uploaded && <div role="status"><SettingsNotice>{t(projectSpaceKey('uploaded'), { count: upload.uploaded })}</SettingsNotice></div>}
-    {!!upload?.failed?.length && <SettingsNotice tone="error"><ul className="[overflow-wrap:anywhere]">
-      {upload.failed.map(({ name, errorCode }, index) => <li key={`${name}:${index}`}>{name} · {t(workspaceError(errorCode))}</li>)}
+    <WorkspaceFeedback error={error} pending={items === null && pending === 'files'} onRefresh={() => void load()} />
+    {!!uploadFailures?.length && <SettingsNotice tone="error"><ul className="[overflow-wrap:anywhere]">
+      {uploadFailures.map(({ name, errorCode }, index) => <li key={`${name}:${index}`}>{name} · {t(workspaceError(errorCode))}</li>)}
     </ul></SettingsNotice>}
     {items && (items.length ? <SettingsCard>{items.map(file => <SettingsRow key={file.id} wrap title={file.name}
       lead={<SettingsRowIcon><FileText size={16} aria-hidden /></SettingsRowIcon>}
       hint={`${formatBytes(file.sizeBytes, locale)} · ${date.format(new Date(file.createdAt))}`}
       trailing={<div className="flex flex-wrap items-center gap-1.5">
-        <Button size="xs" variant="secondary" disabled={!!pending} onClick={() => {
-          const { id, name, sizeBytes } = file;
-          void run({ type: 'downloadFile', file: { id, name, sizeBytes } }, () => {});
-        }}>
+        <Button size="xs" variant="secondary" disabled={!!pending} loading={pending === 'downloadFile' && downloadId === file.id}
+          onClick={() => {
+            const { id, name, sizeBytes } = file;
+            setDownloadId(id);
+            void run({ type: 'downloadFile', file: { id, name, sizeBytes } }, () => {});
+          }}>
           <Download size={14} aria-hidden />{t(projectSpaceKey('download'))}
         </Button>
         {canManage && <Button size="xs" variant="secondary" tone="danger" disabled={!!pending}

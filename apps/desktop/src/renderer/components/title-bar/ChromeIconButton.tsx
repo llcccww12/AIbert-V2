@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import { Tip, type TipProps } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -16,7 +16,7 @@ import '../ui/button.css';
  * 快捷键逻辑由各调用方自行注册，不进入本组件。
  */
 const CHROME_ICON_BUTTON_CLASS =
-  'cindy-button-frame inline-flex h-7 w-7 items-center justify-center rounded-full text-[hsl(var(--titlebar-icon))] transition-colors enabled:hover:[--button-face-bg:var(--surface-hover)] enabled:active:[--button-face-bg:var(--surface-hover)] enabled:hover:text-[var(--text-primary)]';
+  'cindy-button-frame inline-flex h-7 w-7 items-center justify-center rounded-full text-[hsl(var(--titlebar-icon))] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] enabled:hover:[--button-face-bg:var(--surface-hover)] enabled:active:[--button-face-bg:var(--surface-hover)] enabled:hover:text-[var(--text-primary)]';
 
 export function ChromeIconButton({
   children,
@@ -27,7 +27,7 @@ export function ChromeIconButton({
   tooltipDelay,
   title,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
+}: ComponentPropsWithRef<'button'> & {
   children?: ReactNode;
   tooltip?: ReactNode;
   /** 置灰时的 tooltip：说明为什么不可用（DESIGN §14.6），不传则沿用 tooltip。 */

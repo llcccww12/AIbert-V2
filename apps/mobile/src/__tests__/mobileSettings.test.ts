@@ -94,7 +94,7 @@ describe('mobile settings overview', () => {
 
   it('keeps the device-link hello name and settings device name on one source', () => {
     expect(buildMobileDeviceName({ constantsDeviceName: ' Carol iPhone ', platform: 'ios' })).toBe('Carol iPhone');
-    expect(buildMobileDeviceName({ constantsDeviceName: '   ', platform: 'android' })).toBe('Cindy android');
+    expect(buildMobileDeviceName({ constantsDeviceName: '   ', platform: 'android' })).toBe('AIbert android');
   });
 
   it('normalizes long and unsafe mobile Agent-Net hello names', () => {

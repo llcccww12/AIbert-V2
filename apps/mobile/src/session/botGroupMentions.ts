@@ -1,6 +1,6 @@
 import type { BotGroupMemberView, BotGroupMention } from '@aibert/maker-shared/botGroupChat';
 import { chatGroupHumanDisplayName, chatGroupMentionRoster } from '@aibert/maker-shared/botGroupPresentation';
-import { botGroupMentionRanges, resolveBotGroupMentions, splitBotGroupMentionSegments, type BotGroupTextSegment } from '@aibert/maker-shared/botGroupMentions';
+import { botGroupMentionLabels, botGroupMentionRanges, resolveBotGroupMentions, splitBotGroupMentionSegments, type BotGroupTextSegment } from '@aibert/maker-shared/botGroupMentions';
 
 // Sent text keeps its original locale and wording across product renames.
 // Share historical labels with segmentation so a shorter member name cannot split them.
@@ -30,8 +30,8 @@ export interface BotGroupMentionContext {
   onPress(member: BotGroupMemberView, anchor?: BotGroupMentionPoint): void;
 }
 
-function memberMentionLabels(member: BotGroupMemberView) {
-  return [member.name, botGroupMentionDisplayName(member), member.nickname || member.displayName || member.name];
+export function memberMentionLabels(member: BotGroupMemberView) {
+  return [...botGroupMentionLabels(member), botGroupMentionDisplayName(member)];
 }
 
 type MentionRange = { start: number; end: number };
@@ -73,7 +73,7 @@ function confirmedMobileMentionRanges(text: string, context: BotGroupMentionCont
   // member even without a pick. Check all labels, including unaddressed names,
   // so a longer match cannot explain away this occurrence.
   const roster = groups.some(ranges => ranges.length > 1) ? chatGroupMentionRoster(members) : [];
-  const typedLabels = roster.flatMap(member => [member.name, member.nickname || member.displayName || member.name]);
+  const typedLabels = roster.flatMap(botGroupMentionLabels);
   const possibleRanges = roster.length ? rangesFor([...context.labels, ...typedLabels, ...allLabels, ...allBotsLabels]) : [];
   const personal = groups.flatMap((ranges, index) => ranges.length === 1 ? ranges : ranges.filter(range => {
     if (possibleRanges.some(other => overlaps(other, range) && (other.start !== range.start || other.end > range.end))) return false;

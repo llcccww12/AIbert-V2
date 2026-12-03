@@ -10,6 +10,7 @@ import { readBotGroupQuoteCard } from './botGroupQuote.js';
 import { readBotGroupLiveTaskCard, readBotGroupTaskCard } from './botGroupTask.js';
 import { isPrHost } from './sessionPrRefs.js';
 import {
+  BOT_GROUP_ASSISTANT_NAME,
   isBotGroupPlanOpen,
   isBotGroupCapabilityNoticeCode,
   readBotGroupRuntimeFailureReason,
@@ -46,7 +47,7 @@ export function groupAssistantComputerOptions(
 }
 
 interface ChatGroupNamedMember {
-  id: string; kind: string; state: string; name: string; ownerActorId?: string; ownerName?: string;
+  id: string; kind: string; state: string; name: string; ownerActorId?: string; ownerName?: string; assistant?: boolean;
 }
 
 /** Language-neutral separator for an enterprise member's default org suffix (`Name · Org`). */
@@ -93,6 +94,7 @@ export function chatGroupOwnerName(member: ChatGroupNamedMember, members: readon
 
 /** Group-scoped labels shared by Desktop and the direct phone client; raw member records stay unchanged. */
 export function chatGroupMemberName(member: ChatGroupNamedMember, members: readonly ChatGroupNamedMember[]): string {
+  if (member.kind === 'bot' && member.assistant === true) return BOT_GROUP_ASSISTANT_NAME;
   const owner = chatGroupOwnerName(member, members);
   return member.kind === 'bot' && owner ? `${member.name} (${owner})` : member.name;
 }

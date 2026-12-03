@@ -402,7 +402,8 @@ export function chatGroupView(serverPage: ChatPage, selfId: string, actors: read
     ...chatMemberIdentity(member, ownerMembers), actorId: member.id, actorKind: member.kind, isSelf: member.id === selfId,
     isOwned: member.ownerActorId === selfId, role: member.role, ownerActorId: member.ownerActorId,
     ...(member.assistant === true ? { assistant: true } : {}),
-    ...(member.displayName !== undefined ? { displayName: member.displayName } : {}),
+    ...(member.kind === 'bot' && member.assistant === true ? { displayName: memberName(member, ownerMembers) }
+      : member.displayName !== undefined ? { displayName: member.displayName } : {}),
     ...(member.nickname !== undefined ? { nickname: member.nickname } : {}),
     ...(member.orgName ? { orgName: member.orgName } : {}),
     ...(member.department ? { department: member.department } : {}),

@@ -15,6 +15,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 
 const source = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(path.join(source, '../../../package.json'));
+const { productName } = require('./package.json');
 const MIN_SDK = [27, 3];
 const DEPLOYMENT_TARGET = 'arm64-apple-macos27.3';
 const MODULE_NAME = 'AIbertAgentActivity';
@@ -229,7 +230,7 @@ export function installAgentActivityExtension(appPath, arch = process.arch) {
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleDisplayName</key><string>Cindy</string>
+  <key>CFBundleDisplayName</key><string>${productName}</string>
   <key>CFBundleExecutable</key><string>${EXTENSION_NAME}</string>
   <key>CFBundleIdentifier</key><string>${appId}.agent-activity</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>

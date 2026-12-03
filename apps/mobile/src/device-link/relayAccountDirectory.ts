@@ -26,6 +26,7 @@ import {
 import { useAuth } from '@/auth/AuthContext';
 import { useChatClient } from '@/chat/useChatServer';
 import { chatRejection, type ChatRequest } from '@/chat/chatServerClient';
+import { MOBILE_BRAND_NAME } from '@/config/branding';
 
 const MAX_WRITE_ATTEMPTS = 4;
 const INVITE_POLL_MS = 2_000;
@@ -98,7 +99,7 @@ export async function requestRelayAccountInvite(input: {
   try {
     await editJoinBoard(request, (board) => {
       board.requests[deviceId] = {
-        requestId, deviceId, deviceName: input.deviceName.slice(0, 128) || 'Cindy', platform: input.platform,
+        requestId, deviceId, deviceName: input.deviceName.slice(0, 128) || MOBILE_BRAND_NAME, platform: input.platform,
         relayId: offer.relayId, ownerDeviceId: offer.ownerDeviceId, publicKey: input.publicKey, createdAt: Date.now(),
       };
       delete board.invites[deviceId];

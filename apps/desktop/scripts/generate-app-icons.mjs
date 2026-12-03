@@ -33,7 +33,7 @@ const DESKTOP_DIR = 'apps/desktop/resources/app-icons';
 const MOBILE_DIR = 'apps/mobile/assets/app-icons';
 const MOBILE_TS = 'apps/mobile/src/settings/appIconPreviews.generated.ts';
 /** The icon Mobile ships with; only its settings preview is derived here. */
-const MOBILE_DEFAULT_ICON = 'apps/mobile/assets/icon.png';
+const MOBILE_DEFAULT_ICON = 'apps/mobile/assets/albert-app-icon.png';
 const MOBILE_DEFAULT_PREVIEW = 'default';
 
 const MASTER_SIZE = 1024;

@@ -2183,7 +2183,7 @@
         "title": "SSH 호스트 키가 변경됨",
         "review": "호스트 키 확인",
         "explanation": "{{host}}의 호스트 키가 AIbert에 저장된 키와 일치하지 않습니다. 신뢰할 키를 업데이트하기 전에 서버 관리자에게 새 지문을 확인하세요.",
-        "details": "기존 지문: {{trusted}}\n새 지문: {{presented}}\n\n서버 재설치 또는 연결 대상 사칭으로 인해 변경되었을 수 있습니다. 서버 콘솔 등 신뢰할 수 있는 경로로 새 지문을 확인하세요.\n\nAIbert 신뢰 기록: {{file}}\nCindy는 ~/.ssh/known_hosts를 읽지 않습니다. 로그인 키를 변경하거나 호스트를 삭제한 뒤 다시 추가해도 해결되지 않습니다.\n\n업데이트하면 이 호스트의 지문만 교체하고 다시 연결합니다. 다른 호스트에는 영향을 주지 않습니다.",
+        "details": "기존 지문: {{trusted}}\n새 지문: {{presented}}\n\n서버 재설치 또는 연결 대상 사칭으로 인해 변경되었을 수 있습니다. 서버 콘솔 등 신뢰할 수 있는 경로로 새 지문을 확인하세요.\n\nAIbert 신뢰 기록: {{file}}\n{{appName}}는 ~/.ssh/known_hosts를 읽지 않습니다. 로그인 키를 변경하거나 호스트를 삭제한 뒤 다시 추가해도 해결되지 않습니다.\n\n업데이트하면 이 호스트의 지문만 교체하고 다시 연결합니다. 다른 호스트에는 영향을 주지 않습니다.",
         "cancel": "기존 키 유지",
         "trust": "새 키 신뢰 및 다시 연결",
         "updateFailed": "호스트 신뢰 기록을 업데이트할 수 없습니다. 연결 정보나 저장된 키가 변경되었거나 기록 파일에 쓸 수 없을 수 있습니다. 다시 연결하여 지문을 새로 확인하고 파일 권한을 확인하세요."
@@ -14816,7 +14816,7 @@
         "error": {
           "agentUnsupported": "⚠️ 현재 Agent는 개인 WeChat의 건별 권한 확인을 지원하지 않아 메시지를 시작할 수 없습니다.\n데스크톱 앱 설정에서 WeChat 채널의 Agent를 Claude Code 또는 Codex로 바꾸고, WeChat에서 /new를 보낸 뒤 다시 시도하세요.",
           "agentSwitchAlsoCheckPermissionMode": "새 Agent에서도 권한 모드 문제가 표시되면 WeChat에서 /permission을 보내 권한 모드를 조정한 뒤 다시 시도하세요.",
-          "permissionModeUnsupported": "이 메시지는 아직 실행되지 않았습니다: 현재 세션의 권한 모드로는 개인 WeChat에 필요한 작업 승인을 제공할 수 없습니다.\nCindy에서 현재 세션을 “자동 리뷰”로 바꾸거나, WeChat에서 /permission을 보내 조정한 뒤 다시 보내세요."
+          "permissionModeUnsupported": "이 메시지는 아직 실행되지 않았습니다: 현재 세션의 권한 모드로는 개인 WeChat에 필요한 작업 승인을 제공할 수 없습니다.\n{{appName}}에서 현재 세션을 “자동 리뷰”로 바꾸거나, WeChat에서 /permission을 보내 조정한 뒤 다시 보내세요."
         },
         "cards": {
           "permission": {

@@ -88,7 +88,7 @@ describe('workLouderCodexTaskActions', () => {
     await copyCurrentTaskMarkdown('session-1', { navigate: vi.fn(), t: (key) => key });
 
     expect(writeText).toHaveBeenCalledWith(
-      expect.stringMatching(/^## User\n\nhello\n\n## Cindy\n\nworld[\s\S]*## Cindy\n\nlatest$/),
+      expect.stringMatching(/^## User\n\nhello\n\n## AIbert\n\nworld[\s\S]*## AIbert\n\nlatest$/),
     );
     expect(mocks.listMessagesFor).toHaveBeenCalledTimes(2);
     expect(mocks.toast.success).toHaveBeenCalled();

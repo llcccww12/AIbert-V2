@@ -18,6 +18,13 @@ describe('botGroupMentionMember', () => {
     expect(botGroupMentionMember('@Nova', members, { all: false, botIds: ['b'] }, '所有人')?.botId).toBe('b');
   });
 
+  // Unit: saved AIbert mentions can contain the old label and a companion with that name.
+  it('opens the AIbert card from an older mention with its saved recipient', () => {
+    const assistant = { ...member('assistant', 'AIbert'), assistant: true };
+    const roster = [assistant, member('companion', 'Cindy')];
+    expect(botGroupMentionMember('@Cindy', roster, { all: false, botIds: ['assistant'] }, '所有人')).toBe(assistant);
+  });
+
   it('opens no card for the broadcast, even with a member named like it', () => {
     expect(botGroupMentionMember('@所有人', members, { all: true, botIds: [] }, '所有人')).toBeUndefined();
     expect(botGroupMentionMember('@所有人', members, { all: false, botIds: ['c'] }, '所有人')?.botId).toBe('c');

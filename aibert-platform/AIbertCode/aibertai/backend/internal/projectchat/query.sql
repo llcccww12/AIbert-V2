@@ -44,7 +44,7 @@ SELECT sqlc.arg(group_id)::uuid, id FROM project_chat_actors
 WHERE id = sqlc.arg(actor_id)::uuid AND owner_id = sqlc.arg(owner_id)::uuid;
 
 -- name: ListGroupMembers :many
-SELECT u.id, 'human'::text AS kind, u.name, m.role, ''::text AS owner_actor_id, ''::text AS owner_name
+SELECT u.id, 'human'::text AS kind, u.name, m.role, u.id::text AS owner_actor_id, ''::text AS owner_name
 FROM project_chat_members m JOIN users u ON u.id = m.user_id
 WHERE m.group_id = $1 AND u.status = 'active' AND u.deleted_at IS NULL
 UNION ALL
@@ -55,6 +55,31 @@ JOIN users u ON u.id = a.owner_id
 JOIN project_chat_members m ON m.group_id = ga.group_id AND m.user_id = u.id
 WHERE ga.group_id = $1 AND u.status = 'active' AND u.deleted_at IS NULL
 ORDER BY 2 DESC, 3, 1;
+
+-- name: ListInviteCandidates :many
+SELECT u.id, u.name
+FROM users u
+WHERE u.status = 'active' AND u.deleted_at IS NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM project_chat_members m WHERE m.group_id = sqlc.arg(group_id)::uuid AND m.user_id = u.id
+  )
+  AND strpos(lower(u.name), lower(sqlc.arg(search)::text)) > 0
+  AND (sqlc.narg(after_id)::uuid IS NULL OR (u.name, u.id) > (
+    SELECT c.name, c.id FROM users c WHERE c.id = sqlc.narg(after_id)::uuid
+  ))
+ORDER BY u.name, u.id
+LIMIT sqlc.arg(page_size);
+
+-- name: AddActiveEmployee :one
+WITH employee AS (
+  SELECT id FROM users WHERE id = sqlc.arg(user_id)::uuid
+    AND status = 'active' AND deleted_at IS NULL FOR SHARE
+), joined AS (
+  INSERT INTO project_chat_members (group_id, user_id, role)
+  SELECT sqlc.arg(group_id)::uuid, id, 'member' FROM employee
+  ON CONFLICT DO NOTHING RETURNING user_id
+)
+SELECT EXISTS(SELECT 1 FROM employee) AS eligible, EXISTS(SELECT 1 FROM joined) AS added;
 
 -- name: UpdateGroup :exec
 UPDATE project_chat_groups

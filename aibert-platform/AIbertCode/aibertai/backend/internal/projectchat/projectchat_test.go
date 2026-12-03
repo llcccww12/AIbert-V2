@@ -150,6 +150,19 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 	}
 	path := "/conversations/" + group
 	call("colleague", "GET", path+"/snapshot", nil, 404)
+	// A one-person group's snapshot must link its human owner to their account.
+	// Posting the invite alone misses the desktop check that enables the button.
+	var me struct{ Actor actor }
+	if err := json.Unmarshal(call("owner", "GET", "/me", nil, 200), &me); err != nil {
+		t.Fatal(err)
+	}
+	var initial struct{ Members []member }
+	if err := json.Unmarshal(call("owner", "GET", path+"/snapshot", nil, 200), &initial); err != nil {
+		t.Fatal(err)
+	}
+	if len(initial.Members) != 1 || initial.Members[0].Role != "owner" || initial.Members[0].OwnerActorID != me.Actor.ID {
+		t.Fatal("the desktop cannot resolve the signed-in human as the group's invitation actor")
+	}
 	token := get(call("owner", "POST", path+"/invite-links", map[string]any{"operationId": "create-invite-1"}, 200), "token")
 	if !tokenPattern.MatchString(token) {
 		t.Fatal("unexpected invitation shape")
@@ -227,6 +240,45 @@ func TestPrivateChatAcrossAccounts(t *testing.T) {
 	if err := json.Unmarshal(call("colleague", "GET", "/me", nil, 200), &self); err != nil {
 		t.Fatal(err)
 	}
+	// The production directory is group-scoped, and only the group owner may add
+	// an employee who has not joined. Link tests cannot cover direct admission.
+	var candidates struct{ Employees []actor }
+	readCandidates := func() []actor {
+		t.Helper()
+		candidates.Employees = nil
+		if err := json.Unmarshal(call("owner", "GET", path+"/invite-candidates?q=OUTSIDER", nil, 200), &candidates); err != nil {
+			t.Fatal(err)
+		}
+		return candidates.Employees
+	}
+	list := readCandidates()
+	if len(list) != 1 || list[0].Name != "outsider" {
+		t.Fatal("owner could not find an employee outside the group by name")
+	}
+	call("colleague", "GET", path+"/invite-candidates", nil, 403)
+	call("outsider", "GET", path+"/invite-candidates", nil, 404)
+	addEmployee := map[string]string{"actorId": list[0].ID, "action": "addEmployee"}
+	call("colleague", "POST", path+"/members", addEmployee, 403)
+	call("outsider", "GET", path+"/snapshot", nil, 404)
+	call("owner", "POST", path+"/members", addEmployee, 200)
+	call("owner", "POST", path+"/members", addEmployee, 200)
+	if len(readCandidates()) != 0 {
+		t.Fatal("the directory still offers an existing member")
+	}
+	if !bytes.Contains(call("outsider", "GET", path+"/messages?limit=100", nil, 200), []byte("Decision log")) {
+		t.Fatal("the directly added employee could not see the group's history")
+	}
+
+	bot := get(call("owner", "POST", "/actors", map[string]string{
+		"kind": "bot", "externalId": "owned-bot", "name": "Project partner", "operationId": "register-bot-1",
+	}, 200), "id")
+	inviteBot := map[string]string{"actorId": bot, "action": "invite"}
+	call("colleague", "POST", path+"/members", inviteBot, 403)
+	call("owner", "POST", path+"/members", inviteBot, 200)
+	if !bytes.Contains(call("owner", "GET", path+"/members", nil, 200), []byte("Project partner")) {
+		t.Fatal("the added AI partner was missing from the member list")
+	}
+
 	call("owner", "POST", path+"/members", map[string]any{"actorId": self.Actor.ID, "action": "remove"}, 200)
 	call("colleague", "GET", path+"/snapshot", nil, 404)
 	call("colleague", "POST", path+"/messages", map[string]any{"operationId": "message-0003", "content": []contentBlock{{Type: "text", Text: "Should not persist"}}}, 404)

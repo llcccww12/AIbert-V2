@@ -7,7 +7,7 @@
  */
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Bot, ChevronDown, ChevronLeft, ChevronRight, Link2, Plus, UserPlus } from 'lucide-react';
+import { Bot, ChevronDown, ChevronLeft, ChevronRight, Link2, Plus, UserPlus, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
@@ -39,7 +39,7 @@ type OwnedBot = { actorId: string; botId?: string; name: string };
 type OwnedBots = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; bots: OwnedBot[] };
 
 export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
-  group: Pick<BotGroupSummary, 'id' | 'members' | 'canInvite' | 'projectChatTextOnly'>;
+  group: Pick<BotGroupSummary, 'id' | 'members' | 'canInvite' | 'projectChatTextOnly' | 'supportsProjectInvitations'>;
   /** `pill` in the settings hero, `icon` in the group header. */
   variant: 'pill' | 'icon';
   /** Consume the new-group entry request once this header menu is mounted. */
@@ -48,11 +48,14 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
   const { t } = useTranslation();
   const profiles = useBotProfiles();
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState<'root' | 'bots'>('root');
+  const [view, setView] = useState<'root' | 'bots' | 'employees'>('root');
   const [query, setQuery] = useState('');
   const [owned, setOwned] = useState<OwnedBots>({ status: 'loading' });
   const [dialog, setDialog] = useState<'link' | 'create' | null>(null);
   const adding = useRef(false);
+  const canListEmployees = group.supportsProjectInvitations === true && group.canInvite === true;
+  const showBots = group.projectChatTextOnly !== true || group.supportsProjectInvitations === true;
+  const botsLabel = t(key(group.supportsProjectInvitations ? 'inviteAIPartners' : 'inviteBotsItem'));
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const didAutoOpen = useRef(false);
@@ -64,7 +67,7 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
 
   // Read the account's teammates each time the menu opens; they change outside this group.
   useEffect(() => {
-    if (!open || group.projectChatTextOnly === true) return;
+    if (!open || view !== 'bots' || !showBots) return;
     let stale = false;
     const generation = getDataOwnerGeneration();
     setOwned({ status: 'loading' });
@@ -72,7 +75,7 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
       if (!stale && isDataOwnerGenerationCurrent(generation)) setOwned(result.ok ? { status: 'ready', bots: result.bots } : { status: 'failed' });
     }).catch(() => { if (!stale) setOwned({ status: 'failed' }); });
     return () => { stale = true; };
-  }, [open, group.id, group.projectChatTextOnly]);
+  }, [open, view, group.id, showBots]);
 
   const addable = useMemo(() => owned.status === 'ready'
     ? owned.bots.filter(bot => !group.members.some(member => member.actorId === bot.actorId)) : [], [owned, group.members]);
@@ -81,16 +84,19 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
   const profileById = useMemo(() => new Map(profiles.map(profile => [profile.id, profile])), [profiles]);
 
   const reset = () => { setView('root'); setQuery(''); };
-  async function add(bot: OwnedBot) {
+  async function add(invitee: OwnedBot, kind: 'employee' | 'bot') {
     if (adding.current) return;
     adding.current = true;
     const generation = getDataOwnerGeneration();
     try {
-      const result = await api().manage({ groupId: group.id, action: { type: 'member', actorId: bot.actorId, action: 'invite' } });
+      const result = await api().manage({
+        groupId: group.id,
+        action: { type: 'member', actorId: invitee.actorId, action: kind === 'employee' ? 'addEmployee' : 'invite' },
+      });
       if (!isDataOwnerGenerationCurrent(generation)) return;
       if (!result.ok) { toast.error(t(chatErrorKey(result.errorCode))); return; }
       refreshBotGroups();
-      toast.success(t(key('inviteBotsAdded'), { name: bot.name }));
+      toast.success(t(key(kind === 'employee' ? 'inviteEmployeeAdded' : 'inviteBotsAdded'), { name: invitee.name }));
     } catch {
       if (isDataOwnerGenerationCurrent(generation)) toast.error(t(chatErrorKey('REQUEST_FAILED')));
     } finally { adding.current = false; }
@@ -120,23 +126,32 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
       {variant === 'icon' ? <Tip text={label}><DropdownMenuTrigger asChild>{triggerButton}</DropdownMenuTrigger></Tip>
         : <DropdownMenuTrigger asChild>{triggerButton}</DropdownMenuTrigger>}
       <DropdownMenuContent align="end" sideOffset={6} className="w-72 p-1.5" data-testid="chat-group-invite-menu"
-        onEscapeKeyDown={event => { if (view === 'bots') { event.preventDefault(); reset(); } }}
+        onEscapeKeyDown={event => { if (view !== 'root') { event.preventDefault(); reset(); } }}
         onCloseAutoFocus={event => { if (dialog) event.preventDefault(); }}>
         <div key={view} className="animate-fade-in">
           {view === 'root' ? <>
+            {canListEmployees && <DropdownMenuItem className="items-start gap-2.5"
+              onSelect={event => { event.preventDefault(); setView('employees'); }}>
+              <Users size={16} aria-hidden className="mt-0.5 shrink-0 text-[var(--text-secondary)]" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span>{t(key('inviteEmployees'))}</span>
+                <span className="text-12 font-normal leading-[1.42] text-[var(--text-secondary)]">{t(key('inviteEmployeesHint'))}</span>
+              </span>
+              <ChevronRight size={14} aria-hidden className="shrink-0 self-center text-[var(--text-tertiary)]" />
+            </DropdownMenuItem>}
             <DropdownMenuItem disabled={!group.canInvite} onSelect={() => setDialog('link')}
               className={cn('items-start gap-2.5', !group.canInvite && 'text-[var(--text-tertiary)] data-[disabled]:opacity-100')}>
               <Link2 size={16} aria-hidden className={cn('mt-0.5 shrink-0', group.canInvite ? 'text-[var(--text-secondary)]' : 'text-[var(--text-tertiary)]')} />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span>{t(key('inviteFriendsItem'))}</span>
+                <span>{t(key(group.supportsProjectInvitations ? 'inviteByLink' : 'inviteFriendsItem'))}</span>
                 <span className={cn('text-12 font-normal leading-[1.42] [text-wrap:pretty]', group.canInvite ? 'text-[var(--text-secondary)]' : 'text-[var(--text-tertiary)]')}>
                   {t(key(group.canInvite ? 'inviteFriendsItemHint' : 'inviteFriendsLocked'))}</span>
               </span>
             </DropdownMenuItem>
-            {group.projectChatTextOnly !== true && <DropdownMenuItem className="items-start gap-2.5" onSelect={event => { event.preventDefault(); setView('bots'); }}>
+            {showBots && <DropdownMenuItem className="items-start gap-2.5" onSelect={event => { event.preventDefault(); setView('bots'); }}>
               <Bot size={16} aria-hidden className="mt-0.5 shrink-0 text-[var(--text-secondary)]" />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span>{t(key('inviteBotsItem'))}</span>
+                <span>{botsLabel}</span>
                 <span className="text-12 font-normal leading-[1.42] text-[var(--text-secondary)] [text-wrap:pretty]">{t(key('inviteBotsItemHint'))}</span>
               </span>
               <ChevronRight size={14} aria-hidden className="shrink-0 self-center text-[var(--text-tertiary)]" />
@@ -144,29 +159,33 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
           </> : <>
             <DropdownMenuItem className="gap-2.5 font-medium" onSelect={event => { event.preventDefault(); reset(); }}>
               <ChevronLeft size={16} aria-hidden className="shrink-0 text-[var(--text-secondary)]" />
-              {t(key('inviteBotsItem'))}
+              {view === 'employees' ? t(key('inviteEmployees')) : botsLabel}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {owned.status === 'loading' && <div className="flex justify-center py-3 text-[var(--text-tertiary)]" role="status"><Spinner size={16} /></div>}
-            {owned.status === 'failed' && <p role="alert" className="px-2 py-2 text-13 leading-[1.54] text-[var(--text-secondary)]">{t(chatErrorKey('REQUEST_FAILED'))}</p>}
-            {owned.status === 'ready' && (owned.bots.length === 0 ? <>
-              <DropdownMenuLabel className="text-13">{t(key('noTeammates'))}</DropdownMenuLabel>
-              <DropdownMenuItem className="gap-2.5" onSelect={() => setDialog('create')}>
-                <Plus size={16} aria-hidden className="shrink-0 text-[var(--text-secondary)]" />{t(key('createTeammate'))}
-              </DropdownMenuItem>
-            </> : addable.length === 0
-              ? <p className="px-2 py-2 text-13 leading-[1.54] text-[var(--text-secondary)]">{t(key('inviteBotsAllIn'))}</p>
-              : <>
-                {addable.length >= SEARCH_FROM && <div {...menuSkipAttrs} className="mx-0.5 mb-1.5 mt-0.5">
-                  <SearchInput surface="panel" autoFocus value={query} onChange={setQuery} placeholder={t(key('searchTeammates'))} aria-label={t(key('searchTeammates'))}
-                    onKeyDown={searchKeys} />
-                </div>}
-                {shown.length === 0
-                  ? <p className="px-2 py-2 text-13 leading-[1.54] text-[var(--text-secondary)] [overflow-wrap:anywhere]">{t(key('inviteBotsNoMatch'), { query: query.trim() })}</p>
-                  : <InviteBotList listRef={list} bots={shown} avatarFor={bot => profileById.get(bot.botId ?? '')} onAdd={bot => void add(bot)} />}
-                {addable.length >= SEARCH_FROM && !needle && <div className="mt-1 border-t border-[var(--cmd-palette-border)] px-2 pb-0.5 pt-1.5 text-12 leading-[1.33] tabular-nums text-[var(--text-tertiary)]">
-                  {t(key('inviteBotsCount'), { count: addable.length })}</div>}
-              </>)}
+            {view === 'employees' && canListEmployees ? (
+              <InviteEmployeePage groupId={group.id} listRef={list} searchKeys={searchKeys} onAdd={employee => void add(employee, 'employee')} />
+            ) : view === 'bots' && <>
+              {owned.status === 'loading' && <div className="flex justify-center py-3 text-[var(--text-tertiary)]" role="status"><Spinner size={16} /></div>}
+              {owned.status === 'failed' && <p role="alert" className="px-2 py-2 text-13 leading-[1.54] text-[var(--text-secondary)]">{t(chatErrorKey('REQUEST_FAILED'))}</p>}
+              {owned.status === 'ready' && (owned.bots.length === 0 ? <>
+                <DropdownMenuLabel className="text-13">{t(key('noTeammates'))}</DropdownMenuLabel>
+                <DropdownMenuItem className="gap-2.5" onSelect={() => setDialog('create')}>
+                  <Plus size={16} aria-hidden className="shrink-0 text-[var(--text-secondary)]" />{t(key('createTeammate'))}
+                </DropdownMenuItem>
+              </> : addable.length === 0
+                ? <p className="px-2 py-2 text-13 leading-[1.54] text-[var(--text-secondary)]">{t(key('inviteBotsAllIn'))}</p>
+                : <>
+                  {addable.length >= SEARCH_FROM && <div {...menuSkipAttrs} className="mx-0.5 mb-1.5 mt-0.5">
+                    <SearchInput surface="panel" autoFocus value={query} onChange={setQuery} placeholder={t(key('searchTeammates'))} aria-label={t(key('searchTeammates'))}
+                      onKeyDown={searchKeys} />
+                  </div>}
+                  {shown.length === 0
+                    ? <p className="px-2 py-2 text-13 leading-[1.54] text-[var(--text-secondary)] [overflow-wrap:anywhere]">{t(key('inviteBotsNoMatch'), { query: query.trim() })}</p>
+                    : <InviteBotList listRef={list} bots={shown} avatarFor={bot => profileById.get(bot.botId ?? '')} onAdd={bot => void add(bot, 'bot')} />}
+                  {addable.length >= SEARCH_FROM && !needle && <div className="mt-1 border-t border-[var(--cmd-palette-border)] px-2 pb-0.5 pt-1.5 text-12 leading-[1.33] tabular-nums text-[var(--text-tertiary)]">
+                    {t(key('inviteBotsCount'), { count: addable.length })}</div>}
+                </>)}
+            </>}
           </>}
         </div>
       </DropdownMenuContent>
@@ -176,10 +195,65 @@ export function ChatGroupInviteMenu({ group, variant, consumeAutoOpen }: {
   </>;
 }
 
+function InviteEmployeePage({ groupId, listRef, searchKeys, onAdd }: {
+  groupId: string;
+  listRef: RefObject<HTMLDivElement | null>;
+  searchKeys: (event: KeyboardEvent<HTMLInputElement>) => void;
+  onAdd: (employee: OwnedBot) => void;
+}) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const [cursors, setCursors] = useState<string[]>([]);
+  const [state, setState] = useState<OwnedBots & { nextCursor?: string }>({ status: 'loading' });
+  const cursor = cursors.at(-1);
+  useEffect(() => {
+    const owner = getDataOwnerGeneration();
+    let active = true;
+    const update = (value: typeof state) => {
+      if (active && isDataOwnerGenerationCurrent(owner)) setState(value);
+    };
+    setState({ status: 'loading' });
+    const timer = setTimeout(async () => {
+      try {
+        const response = await api().projectInviteCandidates?.({ groupId, query: query.trim(), cursor });
+        update(response?.ok ? {
+          status: 'ready', bots: response.employees.map(employee => ({ actorId: employee.id, name: employee.name })),
+          nextCursor: response.nextCursor,
+        } : { status: 'failed' });
+      } catch {
+        update({ status: 'failed' });
+      }
+    }, query ? 220 : 0);
+    return () => { active = false; clearTimeout(timer); };
+  }, [groupId, query, cursor]);
+
+  return <>
+    <div {...menuSkipAttrs} className="mx-0.5 mb-1.5 mt-0.5">
+      <SearchInput surface="panel" autoFocus value={query}
+        onChange={value => { setQuery(value.slice(0, 120)); setCursors([]); setState({ status: 'loading' }); }}
+        placeholder={t(key('searchEmployees'))} aria-label={t(key('searchEmployees'))} onKeyDown={searchKeys} />
+    </div>
+    {state.status === 'loading' && <div className="flex justify-center py-3" role="status"><Spinner size={16} /></div>}
+    {state.status === 'failed' && <p role="alert" className="px-2 py-2 text-13 text-[var(--text-secondary)]">{t(chatErrorKey('REQUEST_FAILED'))}</p>}
+    {state.status === 'ready' && (state.bots.length
+      ? <InviteBotList listRef={listRef} bots={state.bots} onAdd={onAdd} />
+      : <p className="px-2 py-2 text-13 text-[var(--text-secondary)]">{t(key('inviteEmployeesEmpty'))}</p>)}
+    {cursor && <DropdownMenuItem onSelect={event => {
+      event.preventDefault(); setState({ status: 'loading' }); setCursors(previous => previous.slice(0, -1));
+    }}>{t(key('invitePreviousPage'))}</DropdownMenuItem>}
+    {state.nextCursor && <DropdownMenuItem onSelect={event => {
+      event.preventDefault();
+      const next = state.nextCursor;
+      if (!next) return;
+      setState({ status: 'loading' }); setCursors(previous => [...previous, next]);
+    }}>{t(key('inviteNextPage'))}</DropdownMenuItem>}
+  </>;
+}
+
 /** Only the rows in view are mounted, so ten thousand teammates scroll like ten. */
 function InviteBotList({ bots, avatarFor, onAdd, listRef }: {
   bots: readonly OwnedBot[];
-  avatarFor: (bot: OwnedBot) => { name: string; avatar?: string | null; avatarColor?: string | null; avatarUrl?: string | null } | undefined;
+  avatarFor?: (bot: OwnedBot) => { name: string; avatar?: string | null; avatarColor?: string | null; avatarUrl?: string | null } | undefined;
   onAdd: (bot: OwnedBot) => void;
   listRef: RefObject<HTMLDivElement | null>;
 }) {
@@ -195,7 +269,7 @@ function InviteBotList({ bots, avatarFor, onAdd, listRef }: {
     <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
       {virtualizer.getVirtualItems().map(item => {
         const bot = bots[item.index];
-        const profile = avatarFor(bot);
+        const profile = avatarFor?.(bot);
         return <DropdownMenuItem key={item.key} className="absolute left-0 top-0 w-full gap-2.5" style={{ transform: `translateY(${item.start}px)` }}
           onSelect={() => onAdd(bot)}>
           <BotAvatar bot={{ name: bot.name, avatar: profile?.avatar, avatarColor: profile?.avatarColor, avatarUrl: profile?.avatarUrl }} size="xs" />

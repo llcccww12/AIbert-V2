@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ChatGroupSettings } from '../ChatGroupSettings';
 import { BotSettingsDrawer } from '../BotSettingsDrawer';
 import type { BotGroupMutationResult, BotGroupSummary } from '../../../../shared/botGroupChat';
-const mocks = vi.hoisted(() => ({ manage: vi.fn(), updateBotGroup: vi.fn(async (): Promise<BotGroupMutationResult> => ({ ok: true })), ownedBots: vi.fn(), projectMaterials: vi.fn(), refresh: vi.fn(), confirm: vi.fn(), toastSuccess: vi.fn(), toastError: vi.fn() }));
+const mocks = vi.hoisted(() => ({ manage: vi.fn(), updateBotGroup: vi.fn(async (): Promise<BotGroupMutationResult> => ({ ok: true })), ownedBots: vi.fn(), projectInviteCandidates: vi.fn(), projectMaterials: vi.fn(), refresh: vi.fn(), confirm: vi.fn(), toastSuccess: vi.fn(), toastError: vi.fn() }));
 const profiles = vi.hoisted(() => ({
   list: [{ id: 'bot', name: 'Partner', status: 'active', sessions: [] as Array<{ id: string }>, capabilities: {}, skills: [] as string[] }],
 }));
@@ -666,6 +666,26 @@ it('gives every member the same invite menu: a friends link only with permission
     expect(mocks.toastSuccess).toHaveBeenCalledWith(`${key('inviteBotsAdded')}:Spare`);
     expect(mocks.refresh).toHaveBeenCalledOnce();
     expect(screen.queryByRole('menuitem', { name: 'Partner' })).toBeNull();
+  } finally { height.mockRestore(); }
+});
+
+// Unit: an owner of a private text-only project group needs a real directory
+// action alongside the existing link. The public group test cannot cover that capability.
+it('shows the employee directory, AI partners and link invitation for a private project', async () => {
+  mocks.projectInviteCandidates.mockResolvedValue({ ok: true, employees: [{ id: 'employee', name: 'Ada' }], nextCursor: '' });
+  const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.dataset.testid === 'chat-group-invite-bots' ? 296 : 0;
+  });
+  try {
+    renderAt({ ...group(true), canInvite: true, projectChatTextOnly: true, supportsProjectInvitations: true });
+    openMenu(screen.getByTestId('chat-group-invite'));
+    expect(await screen.findByRole('menuitem', { name: name => name.startsWith(key('inviteAIPartners')) })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: name => name.startsWith(key('inviteByLink')) })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: name => name.startsWith(key('inviteEmployees')) }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Ada' }));
+    await waitFor(() => expect(mocks.manage).toHaveBeenCalledWith({
+      groupId: 'room', action: { type: 'member', actorId: 'employee', action: 'addEmployee' },
+    }));
   } finally { height.mockRestore(); }
 });
 

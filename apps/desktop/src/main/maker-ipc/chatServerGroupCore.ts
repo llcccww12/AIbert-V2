@@ -401,7 +401,7 @@ export const groupActionInput = z.discriminatedUnion('type', [
     z.object({ type: z.literal('set'), data: z.instanceof(Uint8Array), mimeType: z.string() }).strict(),
   ]) }).strict(),
   actorAction.extend({ type: z.literal('nickname'), nickname: z.string().trim().max(BOT_GROUP_NAME_MAX_CHARS).nullable() }).strict(),
-  actorAction.extend({ type: z.literal('member'), action: z.enum(['invite', 'leave', 'remove', 'ban', 'unban', 'role']),
+  actorAction.extend({ type: z.literal('member'), action: z.enum(['invite', 'addEmployee', 'leave', 'remove', 'ban', 'unban', 'role']),
     role: z.enum(['admin', 'member']).optional() }).strict(),
   actorAction.extend({ type: z.literal('transfer') }).strict(),
   actorAction.extend({ type: z.literal('botAccess'), access: z.enum(['none', 'chat', 'tools']),

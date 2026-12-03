@@ -22,6 +22,35 @@ func (q *Queries) ActorMembershipDigest(ctx context.Context, userID string) (str
 	return column_1, err
 }
 
+const addActiveEmployee = `-- name: AddActiveEmployee :one
+WITH employee AS (
+  SELECT id FROM users WHERE id = $1::uuid
+    AND status = 'active' AND deleted_at IS NULL FOR SHARE
+), joined AS (
+  INSERT INTO project_chat_members (group_id, user_id, role)
+  SELECT $2::uuid, id, 'member' FROM employee
+  ON CONFLICT DO NOTHING RETURNING user_id
+)
+SELECT EXISTS(SELECT 1 FROM employee) AS eligible, EXISTS(SELECT 1 FROM joined) AS added
+`
+
+type AddActiveEmployeeParams struct {
+	UserID  string
+	GroupID string
+}
+
+type AddActiveEmployeeRow struct {
+	Eligible bool
+	Added    bool
+}
+
+func (q *Queries) AddActiveEmployee(ctx context.Context, arg AddActiveEmployeeParams) (AddActiveEmployeeRow, error) {
+	row := q.db.QueryRow(ctx, addActiveEmployee, arg.UserID, arg.GroupID)
+	var i AddActiveEmployeeRow
+	err := row.Scan(&i.Eligible, &i.Added)
+	return i, err
+}
+
 const addGroupActor = `-- name: AddGroupActor :exec
 INSERT INTO project_chat_group_actors (group_id, actor_id) VALUES ($1, $2)
 ON CONFLICT DO NOTHING
@@ -395,7 +424,7 @@ func (q *Queries) ListGroupHeads(ctx context.Context, arg ListGroupHeadsParams) 
 }
 
 const listGroupMembers = `-- name: ListGroupMembers :many
-SELECT u.id, 'human'::text AS kind, u.name, m.role, ''::text AS owner_actor_id, ''::text AS owner_name
+SELECT u.id, 'human'::text AS kind, u.name, m.role, u.id::text AS owner_actor_id, ''::text AS owner_name
 FROM project_chat_members m JOIN users u ON u.id = m.user_id
 WHERE m.group_id = $1 AND u.status = 'active' AND u.deleted_at IS NULL
 UNION ALL
@@ -434,6 +463,58 @@ func (q *Queries) ListGroupMembers(ctx context.Context, groupID string) ([]ListG
 			&i.OwnerActorID,
 			&i.OwnerName,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listInviteCandidates = `-- name: ListInviteCandidates :many
+SELECT u.id, u.name
+FROM users u
+WHERE u.status = 'active' AND u.deleted_at IS NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM project_chat_members m WHERE m.group_id = $1::uuid AND m.user_id = u.id
+  )
+  AND strpos(lower(u.name), lower($2::text)) > 0
+  AND ($3::uuid IS NULL OR (u.name, u.id) > (
+    SELECT c.name, c.id FROM users c WHERE c.id = $3::uuid
+  ))
+ORDER BY u.name, u.id
+LIMIT $4
+`
+
+type ListInviteCandidatesParams struct {
+	GroupID  string
+	Search   string
+	AfterID  *string
+	PageSize int32
+}
+
+type ListInviteCandidatesRow struct {
+	ID   string
+	Name string
+}
+
+func (q *Queries) ListInviteCandidates(ctx context.Context, arg ListInviteCandidatesParams) ([]ListInviteCandidatesRow, error) {
+	rows, err := q.db.Query(ctx, listInviteCandidates,
+		arg.GroupID,
+		arg.Search,
+		arg.AfterID,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListInviteCandidatesRow{}
+	for rows.Next() {
+		var i ListInviteCandidatesRow
+		if err := rows.Scan(&i.ID, &i.Name); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

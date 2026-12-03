@@ -835,6 +835,7 @@ export const MAKER_INVOKE = {
   CHAT_SERVER_PROJECT_WORKSPACE: 'maker:chat-server:project-workspace',
   CHAT_SERVER_MASK: 'maker:chat-server:mask',
   CHAT_SERVER_MENTIONS: 'maker:chat-server:mentions',
+  CHAT_SERVER_PROJECT_INVITE_CANDIDATES: 'maker:chat-server:project-invite-candidates',
   CHAT_SERVER_OWNEDBOTS: 'maker:chat-server:ownedBots',
   CHAT_SERVER_REFRESHPROFILE: 'maker:chat-server:refreshProfile',
   CHAT_SERVER_STATUS: 'maker:chat-server:status',

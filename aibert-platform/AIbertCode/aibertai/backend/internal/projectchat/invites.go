@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"aibertai.local/backend/internal/identity"
 	"aibertai.local/backend/internal/projectchat/sqlc"
@@ -18,6 +20,56 @@ type invitation struct {
 	InviterName string    `json:"inviterName,omitempty"`
 	ExpiresAt   time.Time `json:"expiresAt"`
 	Reusable    bool      `json:"reusable"`
+}
+
+const inviteCandidatePageSize = 40
+
+func (s *service) inviteCandidates(r *http.Request, user identity.User) (any, error) {
+	query := r.URL.Query()
+	search := strings.TrimSpace(query.Get("q"))
+	if utf8.RuneCountInString(search) > 120 {
+		return nil, invalid
+	}
+	var afterID *string
+	if after := query.Get("after"); after != "" {
+		if !uuidPattern.MatchString(after) {
+			return nil, invalid
+		}
+		afterID = &after
+	}
+
+	ctx := r.Context()
+	room, err := roomFor(ctx, s.queries, roomID(r), user.ID, false)
+	if err != nil {
+		return nil, err
+	}
+	if room.OwnerID != user.ID {
+		return nil, forbidden
+	}
+	if room.Archived {
+		return nil, archived
+	}
+
+	rows, err := s.queries.ListInviteCandidates(ctx, sqlc.ListInviteCandidatesParams{
+		GroupID: room.ID, Search: search, AfterID: afterID, PageSize: inviteCandidatePageSize + 1,
+	})
+	if err != nil {
+		return nil, err
+	}
+	var nextCursor string
+	if len(rows) > inviteCandidatePageSize {
+		rows = rows[:inviteCandidatePageSize]
+		nextCursor = rows[len(rows)-1].ID
+	}
+	type employee struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}
+	employees := make([]employee, 0, len(rows))
+	for _, row := range rows {
+		employees = append(employees, employee{ID: row.ID, Name: row.Name})
+	}
+	return map[string]any{"employees": employees, "nextCursor": nextCursor}, nil
 }
 
 func (s *service) createInvite(r *http.Request, user identity.User) (any, error) {

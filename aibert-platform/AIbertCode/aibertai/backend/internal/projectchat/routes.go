@@ -46,6 +46,7 @@ func Register(router chi.Router, pool *pgxpool.Pool, authorize func(http.Handler
 			r.Patch("/", respond(s.updateGroup))
 			r.Get("/snapshot", respond(s.snapshot))
 			r.Get("/members", respond(s.members))
+			r.Get("/invite-candidates", respond(s.inviteCandidates))
 			r.Post("/members", respond(s.changeMember))
 			r.Get("/executions", respond(s.emptyRoomCollection))
 			r.Get("/execution-failures", respond(s.emptyRoomCollection))

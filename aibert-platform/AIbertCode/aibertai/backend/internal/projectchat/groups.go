@@ -56,7 +56,7 @@ type member struct {
 func (s *service) me(r *http.Request, user identity.User) (any, error) {
 	principal, _ := identity.PrincipalFromContext(r.Context())
 	return map[string]any{"actor": actor{user.ID, "human", user.ID, user.Name},
-		"deviceId": principal.MachineID, "capabilities": map[string]int{"projectMaterials": 1, "projectWorkspace": 1, "independentReplies": 1}}, nil
+		"deviceId": principal.MachineID, "capabilities": map[string]int{"projectMaterials": 1, "projectWorkspace": 1, "projectInvitations": 1, "independentReplies": 1}}, nil
 }
 
 func (s *service) actors(r *http.Request, user identity.User) (any, error) {
@@ -335,6 +335,24 @@ func (s *service) changeMember(r *http.Request, user identity.User) (any, error)
 	}
 	var memberID string
 	switch body.Action {
+	case "addEmployee":
+		if err := requestActor(r, user); err != nil {
+			return nil, err
+		}
+		if room.OwnerID != user.ID {
+			return nil, forbidden
+		}
+		result, err := q.AddActiveEmployee(ctx, sqlc.AddActiveEmployeeParams{GroupID: room.ID, UserID: body.ActorId})
+		if err != nil {
+			return nil, err
+		}
+		if !result.Eligible {
+			return nil, notFound
+		}
+		if !result.Added {
+			return map[string]bool{"ok": true}, nil
+		}
+		memberID = body.ActorId
 	case "invite":
 		if err := requestActor(r, user); err != nil {
 			return nil, err

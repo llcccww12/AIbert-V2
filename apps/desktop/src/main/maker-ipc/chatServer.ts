@@ -445,6 +445,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
   let supportsGroupProject = false;
   let supportsProjectMaterials = false;
   let supportsProjectWorkspace = false;
+  let supportsProjectInvitations = false;
   /** The group's repository may be on another git host (GitLab, CNB, ...), not only GitHub. */
   let supportsGroupProjectGit = false;
   /** A reply's @ wakes the teammates it names (capability groupTeammateMentions). */
@@ -1138,6 +1139,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       supportsGroupProject = (me.capabilities as { groupProject?: number } | undefined)?.groupProject === 1;
       supportsProjectMaterials = me.capabilities?.projectMaterials === 1;
       supportsProjectWorkspace = Boolean(config.privateOrigin && me.capabilities?.projectWorkspace === 1);
+      supportsProjectInvitations = Boolean(config.privateOrigin && me.capabilities?.projectInvitations === 1);
       supportsGroupProjectGit = supportsGroupProject && (me.capabilities as { groupProjectGit?: number } | undefined)?.groupProjectGit === 1;
       supportsTeammateMentions = (me.capabilities as { groupTeammateMentions?: number } | undefined)?.groupTeammateMentions === 1;
       assistantActorId = groupAssistantId(me);
@@ -2509,6 +2511,7 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
       projectDir: folder.dir, ...(folder.dir && folder.auto ? { projectDirAuto: true } : {}),
       ...(!direct && supportsProjectMaterials ? { supportsProjectMaterials: true } : {}),
       ...(!direct && supportsProjectWorkspace ? { supportsProjectWorkspace: true } : {}),
+      ...(!direct && supportsProjectInvitations ? { supportsProjectInvitations: true } : {}),
       ...(!direct && config.privateOrigin ? { projectChatTextOnly: true } : {}),
       ...(!direct && supportsGroupProject ? { supportsGroupProject: true, project: readGroupRepository(s.room.project), ...(supportsGroupProjectGit ? { supportsGroupProjectGit: true } : {}) } : {}),
       // Only servers that tell a 分工 from a queue (kind) can hand one on by itself.
@@ -2888,6 +2891,17 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
           text:m.reply.content.map(block=>block.text ?? block.fallback ?? block.caption ?? '').join('\n')}} : {})}));
       return {mentions,hasMore:page.hasMore};
     }),
+    projectInviteCandidates: input => result(async () => {
+      const i = z.object({ groupId: id, query: z.string().trim().max(120), cursor: id.optional() }).strict().parse(input);
+      await register('foreground');
+      if (!supportsProjectInvitations) throw new Error('UNSUPPORTED_CAPABILITY');
+      const search = new URLSearchParams({ q: i.query });
+      if (i.cursor) search.set('after', i.cursor);
+      return z.object({
+        employees: z.array(z.object({ id, name: z.string() })).max(40),
+        nextCursor: z.union([id, z.literal('')]),
+      }).parse(await api(`/conversations/${i.groupId}/invite-candidates?${search}`));
+    }),
     ownedBots: () => result(async () => {
       await register('foreground');
       return { bots: groupManagement.ownedBots() };
@@ -2957,6 +2971,9 @@ function createChatServer(local: BotGroupChatService, deps: BotGroupChatServiceD
         // Deliberately no snapshot read: historical members can remove after leaving.
         await personalList.setHidden(api, target, true, randomUUID());
         changed(target); return { listState: personalList.get(target) };
+      }
+      if (action.type === 'member' && action.action === 'addEmployee' && !supportsProjectInvitations) {
+        throw new Error('UNSUPPORTED_CAPABILITY');
       }
       await groupManagement.manage(target, action);
       // Read receipts and notifications already published via writeReadState, or did not advance.

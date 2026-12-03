@@ -1157,7 +1157,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
           )}
           {/* One 邀请 entry for every member; what each can use inside follows the server. */}
           {showInviteMenu &&
-            <ChatGroupInviteMenu key={headerGroup.id} group={{ id: headerGroup.id, members, canInvite: headerGroup.canInvite, projectChatTextOnly: headerGroup.projectChatTextOnly }}
+            <ChatGroupInviteMenu key={headerGroup.id} group={{ id: headerGroup.id, members, canInvite: headerGroup.canInvite, projectChatTextOnly: headerGroup.projectChatTextOnly, supportsProjectInvitations: headerGroup.supportsProjectInvitations }}
               variant="icon" consumeAutoOpen={canAutoOpenInviteMenu ? consumeInviteMenuRequest : undefined} />}
           {headerGroup.supportsPersonalMentionHistory && !direct && (
             <GroupMentionHistoryButton key={`mentions-${headerGroup.id}`} groupId={headerGroup.id} onLocate={locateLoadedHistoryMention} />
@@ -1203,7 +1203,7 @@ function BotGroupChatContent({ groupId, direct }: { groupId: string; direct: boo
         </div>
       </div>
     );
-  }, [direct, headerGroup?.name, headerGroup?.external, headerGroup?.id, headerGroup?.serverBacked, headerGroup?.canInvite, headerGroup?.projectChatTextOnly, headerGroup?.supportsPersonalMentionHistory, headerGroup?.supportsProjectWorkspace, headerGroup?.dissolvedAt, showInviteMenu, canAutoOpenInviteMenu, consumeInviteMenuRequest, members, headerStatus, openSettings, separator, settingsLabel, threadsLabel, toggleThreadList, locateLoadedHistoryMention, threadPanelKey, hasUnreadThreads, threadListOpen, t]);
+  }, [direct, headerGroup?.name, headerGroup?.external, headerGroup?.id, headerGroup?.serverBacked, headerGroup?.canInvite, headerGroup?.projectChatTextOnly, headerGroup?.supportsProjectInvitations, headerGroup?.supportsPersonalMentionHistory, headerGroup?.supportsProjectWorkspace, headerGroup?.dissolvedAt, showInviteMenu, canAutoOpenInviteMenu, consumeInviteMenuRequest, members, headerStatus, openSettings, separator, settingsLabel, threadsLabel, toggleThreadList, locateLoadedHistoryMention, threadPanelKey, hasUnreadThreads, threadListOpen, t]);
   useRegisterContentHeader(header);
 
   // Group-level stopping remains available even when all visible work belongs to topics.
